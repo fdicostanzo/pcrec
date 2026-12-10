@@ -5876,6 +5876,15 @@ typedef struct CandPf {
      * the seed family, but it does so ONCE PER SEARCH and BEFORE the loop,
      * where `emit_scan_loop`'s own entry dispatch sees it. */
     bool   reseeds;
+    /* [r208 CONTRACT-2] IS THE ENTRY POSITION THIS FORM'S OWN FIRST ANSWER?
+     * True on `handoff` alone: the entry ran the pre-check once and starts
+     * the scan at its answer, so the form's block re-asks the same question
+     * at the first loop top and moves nothing (its move is "where that is
+     * AHEAD"). Its reseed therefore fires only at a LATER visit to the start
+     * state, which needs a step back into `s0`: on a machine where no step
+     * re-enters `s0` (a length-fold primed machine) it never fires, and
+     * `pf_reseed_can_fire` says so. A field for `reseeds`' own reason. */
+    bool   entry_first;
     /* [OPT-LITSCAN] S1 — DOES THIS FORM'S CANDIDATE TEST CARRY THE PINNED RUN
      * AS ONE TERM? True on the run-pinned pair alone. A field for `reseeds`'
      * own reason: it is a property of the form, declared beside its emitter,
@@ -10375,6 +10384,44 @@ static const char *req_handoff_stamp(Ctx *cx)
  * `forward` is not a parameter: axis B's candidates all carry an `s->forward`
  * clause, so the reverse and anchored machines select `none` through the
  * axis's own machinery and answer false without a branch here. */
+/* [r208 CONTRACT-2] Whether any step can put `d` back in its start state:
+ * a transition, a position view, a twin switch or a scan edge's landing
+ * that targets `s0`. Reads the same before and after the scan-edge pass (a
+ * deleted chain's interior shares its head's exit, which the head keeps, and
+ * a collapsed run's landing is `scan_next`), so the pass's question and the
+ * emitter's re-derivation get one answer. */
+static bool dfa_s0_reentered(const Dfa *d)
+{
+    for (int s = 0; s < d->n; s++) {
+        const DState *st = &d->st[s];
+        for (int c = 0; c < d->ncls; c++)
+            if (st->tr[c] == d->s0) return true;
+        if (st->eolvar == d->s0 || st->endvar == d->s0 || st->twin - 1 == d->s0)
+            return true;
+        if (st->scan_span != 0 && st->scan_next == d->s0) return true;
+    }
+    return false;
+}
+
+/* [r208 CONTRACT-2] Whether NEXT row `pf`'s reseed can ever write `d`'s state
+ * variable mid-scan: the form reseeds, the machine has a seed to write
+ * (`pcrec_dfa_reseed_writes`), and the block can run with a move to make. A
+ * form whose entry is its own first answer (`entry_first`) moves only at a
+ * later visit to `s0`, so on a machine no step re-enters `s0` its block never
+ * fires (the length-fold primed machines: `(?<=(?s).{64})x`). This is
+ * precondition (8)'s population, read by the pass (through
+ * `pcrec_dfa_scan_state_written`) and by `dfa_form_derive`'s re-derivation.
+ * THE EXEMPTION IS READ ON PRIMED MACHINES ONLY, by scope and not by
+ * soundness: it holds on a seeded machine too, where it moves 50 DEFAULT
+ * artifacts (`\b(cat|dog)\B`: edge none -> bitmap; u3bbfix sweep), a default
+ * change this lever fix may not make. Its own row: checkers.md's open list
+ * (`seeded-edge-fire`). */
+static bool pf_reseed_can_fire(const Dfa *d, const CandRow *pf)
+{
+    if (!pf->u.pf.reseeds || !pcrec_dfa_reseed_writes(d)) return false;
+    return !pf->u.pf.entry_first || !pcrec_dfa_primed(d) || dfa_s0_reentered(d);
+}
+
 bool pcrec_dfa_scan_state_written(Ctx *cx, const Dfa *d)
 {
     if (cand_route_of(cx) != CAND_ROUTE_DFA) return false;
@@ -10387,7 +10434,7 @@ bool pcrec_dfa_scan_state_written(Ctx *cx, const Dfa *d)
     const CandRow *pf = cand_select(CAND_SLOT_NEXT, &s, cx->opt->flags);
     PCREC_CAND_TRACE_REC("NEXT", CAND_ROUTE_NAME(s.route), pf->tok, "scan-state");
     CAND_HIT(CAND_SLOT_NEXT, &s, pf, "scan-state");
-    return pf->u.pf.reseeds;
+    return pf_reseed_can_fire(d, pf);
 }
 
 /* ---- AXIS F: the two directions ----------------------------------------- */
@@ -11806,7 +11853,8 @@ static const CandRow cand_rows[] = {
       .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "handoff", .map = CM_LOWERBOUND,
       .hands = CT_LOWER, .list = { [CAND_ROUTE_DFA] = { "prefilter", 5, "handoff" } },
       .desc = "forward scan of the caller-facing body or of a VM hybrid's inlined prefilter where the req-use table chose `handoff` and, under the byte-rate prior, the landmark's mean gap less K exceeds the mean gap of the start-byte set the row below scans (1/h - K > 1/m; K times h below one where no start-byte row applies): at each restart (start state, no accept pending) the pre-check's landmark is re-found from the scan position (the kept hit while still ahead; none is NOMATCH) and the scan moves to c - K where that is ahead, rounded up to a character start and re-seeded where the machine seeds ([REQ-HANDOFF-L1])",
-      CAND_DECLINE_RESEED, .u.pf = { .emit = pf_emit_handoff, .reseeds = true, .scan = PF_SCAN_LANDMARK } },
+      CAND_DECLINE_RESEED, .u.pf = { .emit = pf_emit_handoff, .reseeds = true, .entry_first = true,
+                .scan = PF_SCAN_LANDMARK } },
     /* [START-SET] stage 3: the DFA hat, `-bounded` only (see its section). */
     { .c = { "first-memchr-bounded", PCREC_NO_START_SET, pf_first_memchr_bounded_applies },
       .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "first-memchr-bounded",
@@ -14291,6 +14339,22 @@ static void emit_scan_edge(StrBuf *c, const DfaForm *f, int head)
 static void edge_guard(Ctx *cx, DfaForm *f);
 static bool fold_edge(const DfaForm *f);
 
+/* Precondition (8)'s re-derivation for ONE seed cell `t` (family `fam`, atom
+ * `u`, column row `row`): an internal error where a cell the form's reseed can
+ * write heads a scan edge the pass refuses there: a BOUNDED edge (its killed
+ * cell is read by the step after the write), or on an unprimed machine any
+ * edge (the unbounded exemption is primed-only by scope). `s0` is exempt for
+ * the pass's reason. */
+static void seed_cell_not_edge_head(const DfaForm *f, int t, const char *fam, int u, int row)
+{
+    const Dfa *d = f->d;
+    if (t < 0 || t >= d->n || t == d->s0 || d->st[t].scan_span == 0) return;
+    if (d->st[t].scan_span < 0 && pcrec_dfa_primed(d)) return;
+    pcrec_ctx_fail(f->cx, 0, "internal error: state %d carries a scan "
+             "edge and is named by seed family %s[%d] (column row %d), "
+             "on a machine whose '%s' prefilter reseeds", t, fam, u, row, f->pf->tok);
+}
+
 /* ONE MACHINE'S WHOLE FORM, built once into `*f`: the six axis selections,
  * the D11 flags and the state expression they pick, the candidate set and the
  * offset-k selection, the stay-skip states, the scan-edge heads, and the two
@@ -14305,8 +14369,8 @@ static bool fold_edge(const DfaForm *f);
  *
  * Three internal-error checks read `src/opt/scanedge.c`'s work back from the
  * other side — the heads occupy the machine's top rows in order, no state
- * carries both a stay skip and an edge, and no seed target is a head on a
- * machine whose prefilter reseeds — and they are worth having precisely
+ * carries both a stay skip and an edge, and no seed target heads a bounded
+ * edge on a machine whose prefilter's reseed can fire — and they are worth having precisely
  * because they cannot share a source with what they check. */
 static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
                             const DfaDir *dir, DfaForm *f)
@@ -14454,20 +14518,18 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
      *      start-index column's, every row of it (`pcrec_dfa_seed_of`; row 0
      *      is `s1u[]`, so a seeded machine reads what it always read), plus
      *      the `\G` family `s1g[]`: a primed reseed writes a column row past
-     *      0, which the `s1u[]`-only reading never saw. */
-    if (f->nscan > 0 && f->pf->u.pf.reseeds && pcrec_dfa_reseed_writes(d)) {
+     *      0, which the `s1u[]`-only reading never saw.
+     *      [r208 CONTRACT-2] Both narrowings of (8) are read here as the
+     *      pass reads them, each on primed machines only: an unbounded
+     *      head is not refused (it keeps its self-loop cell), and nothing
+     *      is where the reseed cannot fire (`pf_reseed_can_fire`). */
+    if (f->nscan > 0 && pf_reseed_can_fire(d, f->pf)) {
         const int rows = pcrec_dfa_seed_rows(d);
-        for (int u = 0; u < d->natoms; u++)
-            for (int row = 0; row <= rows; row++) {
-                const bool g = row == rows;      /* the last pass reads `s1g[]` */
-                int t = g ? d->s1g[u] : pcrec_dfa_seed_of(cx, d, row, u);
-                if (t < 0 || t >= d->n || t == d->s0) continue;
-                if (d->st[t].scan_span != 0)
-                    pcrec_ctx_fail(cx, 0, "internal error: state %d carries a scan "
-                             "edge and is named by seed family %s[%d] (column row %d), "
-                             "on a machine whose '%s' prefilter reseeds",
-                             t, g ? "s1g" : "seed", u, g ? 0 : row, f->pf->tok);
-            }
+        for (int u = 0; u < d->natoms; u++) {
+            for (int row = 0; row < rows; row++)
+                seed_cell_not_edge_head(f, pcrec_dfa_seed_of(cx, d, row, u), "seed", u, row);
+            seed_cell_not_edge_head(f, d->s1g[u], "s1g", u, 0);
+        }
     }
     /* [CC-DIFF] (b) THE FOLDS, and this is the ONLY place they are computed.
      * After the repr and acc selections above, because the transition cell's

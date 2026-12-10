@@ -9,6 +9,9 @@
 # read on one box in one window. Answers: every arm's output diffed against
 # the twin (an ANSWER DIFF line is RED). `scripts/loadshame --present` is
 # recorded first (the box is shared). Output: OUT/b8.tsv, OUT/loadshame.txt.
+# Lane u3bbfix (review r208 CONTRACT-2 ruling) adds the seventh cell,
+# `(?<=ab)a*` (the scan-edge mover class: an unbounded head on a primed
+# `handoff` machine; x1.63 instructions at c935b3e90, BASE's after the fix).
 set -u
 TREE=$1; OUT=$2
 BASE_HARNESS=${BASE_HARNESS:-/var/tmp/pcrec-pcrec/scratch/u3bb/base-harness}
@@ -26,6 +29,7 @@ $'asr-lb-varwidth\t(?<=a|é)x\t-e utf8\tsearch\t20000\t--utf8\tUS'
 $'asr-lb-neg\t(?<!日)本\t-e utf8\tsearch\t20000\t--utf8\tUS'
 $'lkb-neg\t(?<!item )done\t-\tsearch\t20000\t-\tSS'
 $'grow-lb-a300\t(?<=a{300})c+\t-\tfindall\t3\t-\tLT'
+$'edge-lb-ab-astar\t(?<=ab)a*\t-\tfindall\t3\t-\tLT'
 )
 out=$OUT/b8.tsv
 printf 'cell\tarm\tmode\titers\tinstructions\tcycles\tbranch_misses\tnext\trc\n' > "$out"
