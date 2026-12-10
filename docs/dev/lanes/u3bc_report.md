@@ -259,6 +259,7 @@ EMIT_SWEEP (`--ref 83a7ffa70 --twin-normalize`, full corpus, all streams):
   message).
 - Rulings file `u3bc_rulings.md`: empty at every read; last ruling: none
   (no R-n).
+- Owed keys: 200-main-u3bc-test; 300-main-u3bc-mech.
 - QUEUED (scripts/boxqueue, both `not-before 2026-12-10T01:00`, the owner's
   20:00-01:00 hold):
   - `200-main-u3bc-test`: make test, est 2700 s.
