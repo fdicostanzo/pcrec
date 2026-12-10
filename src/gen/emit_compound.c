@@ -125,17 +125,17 @@ void pcrec_emit_compound_search(Ctx *cx, StrBuf *c, const PcrecCompShell *sh,
  * where a search-filter form runs the whole attempt loop. The `finish-at`
  * emitter's PART form calls it, for each entry the closure keeps. */
 void pcrec_emit_compound_match(Ctx *cx, StrBuf *c, const PcrecCompShell *sh,
-                               PcrecEntry e, const char *fn, const char *upper)
+                               PcrecEntry e, const char *upper)
 {
     const char *a = pcrec_sb_fragf(&cx->arena, "%s__%s_search", cx->opt->prefix,
                                    sh->role[0]);
     const bool caps = e == PCREC_ENTRY_MATCH_CAPS;
-    if (caps)
-        pcrec_sb_printf(c, "\n%sptrdiff_t %s(const rx_ctx *ctx, ptrdiff_t (*capture_spans_out)[2])\n{\n",
-                        pcrec_entry_storage(cx, e), fn);
-    else
-        pcrec_sb_printf(c, "\n%sptrdiff_t %s(const rx_ctx *ctx)\n{\n",
-                        pcrec_entry_storage(cx, e), fn);
+    pcrec_sb_puts(c, "\n");
+    pcrec_entry_def_storage(cx, c, e);
+    pcrec_sb_puts(c, "ptrdiff_t ");
+    pcrec_entry_call_name(cx, c, e);
+    pcrec_sb_puts(c, caps ? "(const rx_ctx *ctx, ptrdiff_t (*capture_spans_out)[2])\n{\n"
+                          : "(const rx_ctx *ctx)\n{\n");
     pcrec_emit_startpos_guard(cx, c, "    ", "ctx->pos", "ctx->subject",
                               "ctx->len", true);
     pcrec_sb_printf(c,

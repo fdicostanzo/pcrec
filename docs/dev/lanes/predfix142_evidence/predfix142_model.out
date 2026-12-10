@@ -1,0 +1,58 @@
+== SUCC142: predfold1202b_model.py re-run
+   declarations: 26 DECLARED
+   predfold1202b_model.py rc 1; last line: predfold1202b_model: 8 checks, 3 failed (SUCC1202B, INLOOP1202B, FOLDS1202B); differing lines 26 (undeclared 0, declared but not seen 0)
+PASS SUCC142: 26 differing, all declared (its reds: SUCC1202B, INLOOP1202B, FOLDS1202B)
+== DOMAIN142: the absent part's domain (GENFORM-1, EXAMPLES-3)
+   domains: P1 56789, P2 56789
+   A group narrowed by its context: WHOLE `x` FAILS, `3x` FAILS, `7x` FAILS / SEARCHED `7x x` FAILS / FIND-ALL `7x 3x x` []
+   The same labels, spelled plainly: WHOLE `x` FAILS, `3x` FAILS, `7x` FAILS / SEARCHED `7x x` FAILS / FIND-ALL `7x 3x x` []
+   P1 with its group read alone (`\d`): WHOLE `x` HOLDS, `3x` FAILS, `7x` FAILS / SEARCHED `7x x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `x`@4, `x`@6]
+   a label no match can set (`/(?:(?<h>\d)(?<!\d))?x/`): domain []; `(h ?: <5)` on `x`: FAILS
+   `\d\d` domain: 100 texts, 00..99
+   Two digits: WHOLE `x` HOLDS, `10x` HOLDS, `05x` FAILS, `11x` FAILS / SEARCHED `05x x` `x`@2 / FIND-ALL `05x 11x 10x x` [`x`@2, `x`@6, `10x`@8, `x`@12]
+   the isdigit() reading on `05x`: HOLDS (the number domain: FAILS)
+PASS DOMAIN142: domains computed; W1 pair alike (5..9), alone parts on `x`; `\d\d` texts, `05` no number
+== ONEWIT142: each entry its own witness (GENFORM-4)
+   Two entries: WHOLE `x` HOLDS, `3x` FAILS, `8x` FAILS / SEARCHED `3x x` `x`@1 / FIND-ALL `3x x 8x` [`x`@1, `x`@3, `x`@6]
+   One entry: WHOLE `x` FAILS, `3x` FAILS, `8x` FAILS / SEARCHED `3x x` FAILS / FIND-ALL `3x x 8x` []
+PASS ONEWIT142: each entry its own witness: two entries hold on `x`, one entry never
+== ONEVAL142: one value per absent label in an entry (GENFORM-8)
+   One label read twice: WHOLE `x` FAILS, `1x` FAILS, `2x` FAILS / SEARCHED `1x x` FAILS / FIND-ALL `1x x 2x` []; a value per occurrence on `x`: HOLDS
+PASS ONEVAL142: one value: never; per occurrence would hold on `x`
+== ABILITY142: the compile error by ability (GENFORM-6, RULING-2 (c))
+   interval: a + 5 >= 5; `<8` met: True
+   Over an unbounded group: WHOLE `x` HOLDS, `2x` HOLDS, `3x` FAILS, `02x` FAILS, `12x` FAILS / SEARCHED `3x x` `x`@1 / FIND-ALL `3x 2x x` [`x`@1, `2x`@3, `x`@6]
+   An unbounded group, no arithmetic: WHOLE `x` HOLDS, `7x` HOLDS, `12x` FAILS, `07x` FAILS / SEARCHED `9x x` `x`@1 / FIND-ALL `9x 7x x` [`x`@1, `7x`@3, `x`@6]
+PASS ABILITY142: `\d+` decided by an interval; the rule by ability; the shape text gone
+== READSET142: a `$` read in a `?:` set (GENFORM-3)
+   `/(?<a>\d)(?<h>\d)?x/ & (h ?: <$a)`, h absent: `0x` FAILS, `5x` HOLDS
+   WHOLE `0x` FAILS, `5x` HOLDS, `53x` HOLDS, `57x` FAILS / SEARCHED `0x 5x` `5x`@3 / FIND-ALL `0x 5x 57x 53x` [`5x`@3, `7x`@7, `53x`@10]
+PASS READSET142: the absent answer depends on the match (FAILS `0x`, HOLDS `5x`): printed a compile error
+== IDENT142: the `!` identities and the fixed-outcome sentences (GENFORM-5)
+   `!(a: /\d/, b: /\d/)`: WHOLE `,` HOLDS, `5,` HOLDS, `,3` HOLDS, `5,3` FAILS / SEARCHED `5,3 ,` `5,`@0 / FIND-ALL `5,3 , 5,` [`5,`@0, `,`@4, `5,`@6]
+   `(a ?: ~/\d/) | (b ?: ~/\d/)`: WHOLE `,` FAILS, `5,` FAILS, `,3` FAILS, `5,3` FAILS / SEARCHED `5,3 ,` FAILS / FIND-ALL `5,3 , 5,` []
+PASS IDENT142: the record De Morgan parts on `,`; stale lines gone, qualified ones present
+== INLOOP142: the in-loop witness (EXAMPLES-2)
+   label: WHOLE `3;;` FAILS, `3;` HOLDS, `4;` HOLDS, `5;` FAILS / SEARCHED `3;;` `3;`@0 / FIND-ALL `3;; 7;3;` [`3;`@0, `7;3;`@4]
+   a bound of 4 or 6 gives another line: True; the carried capture holds on `3;;`: True
+PASS INLOOP142: the printed line with `4;` and `5;`; the bound is now witnessed
+== EXPORT142: export(sel), the `_`-only row (RULING-2 (a))
+   dates      export(everything)               ['leap', 'weekday_of']               by under,everything
+   dates      export("leap" | "_month_days")   ['leap']                             by under
+   dates      export("leep")                   ERROR: selects no name               by none
+   dates      no export                        []                                   by noexport
+   jsonl lib  export("jsonl")                  ['jsonl']                            by jsonl
+   dates      export("_month_days")            ERROR: selects no exportable name    by underonly
+PASS EXPORT142: 6 rows decided, the `_`-only row ERROR
+== QUOTES142: the rulings quote boundary (RULING-1)
+   extractor entries 33; 2026-12-01 items checked 133
+PASS QUOTES142: the quote boundary at the closing quote; every item agrees
+== FOLDS142: the doc fixes (RULING-3, RULING-4, EXAMPLES-4, GENFORM-4)
+PASS FOLDS142: present 13/13, stale left 0
+== CITES142: the six entries cited
+   6 entries, 23 tagged pieces
+PASS CITES142: every tagged piece cites its entry, the 2026-12-02 MANAGER entry included
+== BLOCKS142: the building-blocks checker
+   blocks_check: 8 checks, 0 failed; plants 8/8 caught; OK
+PASS BLOCKS142: blocks_check exit 0
+predfix142_model: 13 checks, 0 failed

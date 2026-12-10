@@ -1,0 +1,13 @@
+# process.md — r144 l2fix (coordinator crit-l2fix)
+- Freeze 2026-12-02 01:40: SUBJECT lane/l2fix2 1e48fd96c; REVIEWED lane/l2build fa39cf2c7; MAIN db59c8473 (src == ce2f1b7ef, lane parent). decisions.md/plan.md read at db59c8473.
+- R-1..R-3: record only in denied lane rulings file; quoted verbatim from launcher in COMMON (FREEZE NOTE).
+- Builds: subject worktree + reviewed archive -j4 nice, ~1 min; main binaries copied from r140's BASE build (ce2f1b7ef). 5 plants S3713-S3717 built, all apply rc=0, build rc=0.
+- Coordinator pre-check of detectors (run_facts_checks.sh, ~6 s each): subject 18/18 pass; S3713/S3715/S3716/S3717 each FAIL [facts-look] (1 red) on the named cells. S3714 (spanarms.rxt harness detector) not run by coordinator.
+- Populations regenerated at SUBJECT: 6,562 unique (8 new since r140), 551 pos-lookahead.
+- Critics launched 01:44 (both in one message, background, unnamed). gate (sonnet) done ~01:47 (3.5 min; file complete, lanecheck .done); fixes (opus) done ~01:58 (14 min; complete, .done). No resends, no nudges. Both final replies undeliverable (expected).
+- Findings: fixes 5 (4 CONFIRMED doc/test, 1 NOTED design), gate 1 CONFIRMED (REACH) + 1 NOTED. No overlaps. Coordinator verified all CONFIRMED inline (stamps/facts/grep, .coord/v): all HOLD. No verifier agent (every item a quote claim or one-call repro).
+- Blinding: no leaks noticed. The spec itself cites docs/dev/lanes/l2fix2_report.md; COMMON told critics to treat the figure as a claim.
+- Time to draft: ~5 min after the last critic.
+- Process observations: the round was cheap because r140's kit (tri/sweep/facts/stamps, oracle, quote_pop) was reused by sed-repointing; main's binaries were copied from r140's BASE build (src identical), saving a build. The detector run per plant takes ~6 s, so the coordinator can pre-run every plant before briefing (done here) and critics re-run it as a control.
+- Proposed changes: (1) skill §3/§5: on a fix-up round, REUSE the reviewed round's kit and its BASE build when src at BASE equals main's src (state the check: `git diff --stat <base> main -- src lib cli` empty). (2) plant builder: after building a plant, run the row's SAB_REACH against BOTH the plant and the unplanted compiler and flag a REACH that prints on both (GATE-1 found by hand).
+- Framework notes: LIGHT two-critic sizing fit a ~100-line fix-up delta: one opus ruling/answers lens + one sonnet identity/plants lens, 18 min wall to both files, no verifier needed.

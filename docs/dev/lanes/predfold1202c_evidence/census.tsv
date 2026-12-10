@@ -1,0 +1,31 @@
+file	kind	68a42968c	WORKTREE
+core.md	bare-member	82	83
+core.md	pcrec-member	1	5
+core.md	import-call	0	0
+core.md	answer-line	28	28
+library.md	bare-member	34	35
+library.md	pcrec-member	1	11
+library.md	module-line math	1	0
+library.md	module-line assert	2	0
+library.md	module-line json	1	0
+library.md	import-call	1	0
+library.md	answer-line	2	2
+parked.md	bare-member	2	2
+parked.md	pcrec-member	0	0
+parked.md	import-call	0	0
+parked.md	answer-line	0	0
+core_details.md	bare-member	3	3
+core_details.md	pcrec-member	0	1
+core_details.md	import-call	0	0
+core_details.md	answer-line	0	0
+library_details.md	bare-member	30	30
+library_details.md	pcrec-member	0	4
+library_details.md	import-call	2	3
+library_details.md	answer-line	0	0
+parked_details.md	bare-member	5	5
+parked_details.md	pcrec-member	0	0
+parked_details.md	import-call	0	0
+parked_details.md	answer-line	0	0
+library.md	module-line pcrec.math	0	1
+library.md	module-line pcrec.assert	0	2
+library.md	module-line pcrec.json	0	1

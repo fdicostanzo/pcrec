@@ -10805,7 +10805,7 @@ static void vm_init(Vm *v, Ctx *cx, Ast *root, GenNames *g)
      * `pcrec_nullable`, which `vm_cost`, `vm_count_slots`, `vm_lifts` and the
      * emitter all consult, reads `u.call.nonnullable` for a call. The emitter
      * used to run that fixpoint here, first; since K69 it is published by
-     * `pcrec_callgraph_build` (`cg_minw_publish`, read off `minw`), before the
+     * `pcrec_callgraph_build` (`cg_publish`, read off `minw`), before the
      * E1 seal, so every walk below reads the settled answer. */
     v->cg = cx->callgraph;
     v->has_calls = v->cg != NULL;
@@ -11715,7 +11715,9 @@ static void vm_emit_stamps(Vm *v, const VmPlan *pl, const VmEntry *en,
              * prefilter that is there instead. The measured NFA is the EXACT
              * machine's, i.e. the scale of what the collapse avoided. */
             pcrec_sb_stampf(c, v->up, "VM_PREFILTER_LANG_WHY",
-                      "\"dfa overflow retry, exact nfa %u\"",
+                      job->fit.prefilter_nfa_over
+                      ? "\"dfa overflow retry, exact nfa over %u\""
+                      : "\"dfa overflow retry, exact nfa %u\"",
                       job->fit.prefilter_nfa_states);
             break;
         case PFLW_SIZECAP:
@@ -11810,13 +11812,11 @@ static void vm_emit_stamps(Vm *v, const VmPlan *pl, const VmEntry *en,
     pcrec_sb_stamp_str(c, v->up, "UNROLL_K_WHY",
                  cx->size_term_why ? cx->size_term_why : "default");
     pcrec_sb_stampf(c, v->up, "MAX_EMIT_CODE_BYTES", "%llu",
-              cx->opt->max_emit_code_bytes
-                  ? (unsigned long long)cx->opt->max_emit_code_bytes
-                  : (unsigned long long)PCREC_MAX_VM_EMIT_CODE_BYTES);
+              (unsigned long long)pcrec_limit_value(
+                  cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES)));
     pcrec_sb_stampf(c, v->up, "MAX_EMIT_BYTES", "%llu",
-              cx->opt->max_emit_bytes
-                  ? (unsigned long long)cx->opt->max_emit_bytes
-                  : (unsigned long long)PCREC_MAX_EMIT_BYTES);
+              (unsigned long long)pcrec_limit_value(
+                  cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES)));
     /* [DD-14.EMPTY] THE ROOT MINIMUM-WIDTH STAMP, emitted only when the
      * search entry's root check above was emitted -- one condition, read
      * twice, never two conditions that could disagree. It is a NUMBER
@@ -12932,7 +12932,7 @@ static void vm_emit_vars_resolve(Vm *v, const VmEntry *en)
                             PCREC_ENCE_VAR_VALID)) {
         for (unsigned i = 0; i < cx->n_var_exps; i++) {
             pcrec_sb_puts(c, "    if (!");
-            pcrec_enc_twin_name(c, v->p, "var_valid");   /* the static twin, [FINDALL-NEXT] */
+            pcrec_entry_call_name(v->cx, c, PCREC_ENTRY_VAR_VALID);   /* the static twin, [FINDALL-NEXT] */
             pcrec_sb_printf(c,
                 "(run->var_value[%u], run->var_length[%u]))\n"
                 "        return PCREC_ERR_UNSET_VAR;\n", i, i);
@@ -13310,7 +13310,8 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
                 break;
             case VCR_KIT:
                 /* [CLS-TREE] S2 the `byte-kit` row, size-leaning positions only */
-                pcrec_clskit_emit_kit(c, pcrec_sb_fragf(&cx->arena, "%s_class_kit%d", v->p, i),
+                pcrec_clskit_emit_kit(c, &cx->arena,
+                                      pcrec_sb_fragf(&cx->arena, "%s_class_kit%d", v->p, i),
                                       &v->clsch[i].kit, 0xFFu);
                 break;
             case VCR_SITE:
@@ -13341,7 +13342,7 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
             const VmWcls *w = &v->wcls[i];
             const char *fn = pcrec_sb_fragf(&cx->arena, "%s_wcls%d", v->p, i);
             if (w->ch.form == CLSF_KIT)
-                pcrec_clskit_emit_kit(c, fn, &w->ch.kit, UINT_MAX);
+                pcrec_clskit_emit_kit(c, &cx->arena, fn, &w->ch.kit, UINT_MAX);
             else
                 pcrec_clskit_emit_whole(c, &cx->arena, fn, w->ch.form, w->iv, w->n);
         }

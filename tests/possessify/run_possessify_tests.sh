@@ -32,6 +32,7 @@ set -u
 # its own first run: the corpus sweep below reported 470 distinct patterns
 # where there are 793, so a third of the population was silently dropped from
 # the do-or-die and byte-identity gates. Byte comparison, explicitly.
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

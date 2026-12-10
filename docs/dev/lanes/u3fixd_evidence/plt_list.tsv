@@ -1,0 +1,27 @@
+lit	-fcomments	hello
+cls	-fcomments	[a-z]+ing
+alt	-fcomments	foo|bar|baz
+anch	-fcomments	^abc
+endz	-fcomments	abc\z
+null	-fcomments	a*
+wordb	-fcomments	\bfoo\b
+utf8	-fcomments -e utf8	é+x
+vmcap	-fcomments	a(b|c)+d
+vmback	-fcomments	(a)\1
+lkaneg_m_def	-fcomments	(?:item(?! done))\z
+lkapos_m_def	-fcomments	(?:item(?= done))\z
+lkaneg_m_lev	-fcomments --harness=product	(?:item(?! done))\z
+lkapos_m_lev	-fcomments --harness=product	(?:item(?= done))\z
+lkb_lev	-fcomments --harness=product	(?<!item )done
+lka_lev	-fcomments --harness=product	item(?= done)
+endz	-fcomments	abc\z
+wordb	-fcomments	\bfoo\b
+vmback	-fcomments	(a)\1
+lkaneg_m_def	-fcomments	(?:item(?! done))\z
+lkapos_m_def	-fcomments	(?:item(?= done))\z
+lkanon_m_def	-fcomments	(?:item(?=( done)))\z
+lkaneg_m_lev	-fcomments --harness=product	(?:item(?! done))\z
+lkapos_m_lev	-fcomments --harness=product	(?:item(?= done))\z
+lkb_lev	-fcomments --harness=product	(?<!item )done
+lka_lev	-fcomments --harness=product	item(?= done)
+reach_lev	-fcomments --harness=product	(?<=(?s).{64})x

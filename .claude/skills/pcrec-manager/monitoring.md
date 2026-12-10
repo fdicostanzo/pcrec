@@ -120,6 +120,7 @@ monitor); it adds a one-shot alarm at the expected end + 2 h.
   spawned lanes; never declare death from it. Trust order: completion
   trailers, WIP-commit age (`git -C WT log -1 --format=%ct`),
   uncommitted-delta mtimes (`find -newermt`), never a process grep.
+- A lane idle with a FINISHED run log (its background run ended, no commit since) gets one `lanewatch` look and a status SendMessage at once, not a 20-25 min wait: predfix151 idled ~4 h on a finished sabotage run (P-82, 2026-12-03).
 - Before finishing an "idle" lane's landing, check the worktree for fresh
   mtimes AND send a status message first; take over only on silence or an
   explicit handback.

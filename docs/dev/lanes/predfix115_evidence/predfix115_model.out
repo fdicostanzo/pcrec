@@ -1,0 +1,44 @@
+== library bodies (library.md): chars ([ch = /(?s:.)/])* ; length(S) := chars & (count((chars.ch: /(?s:.)/)): S) ; month_numbered(S) := months & (months.mname.index: S) ; between: >= lo & <= hi
+== months := [mname = [/Jan(?:uary)?/, /Feb(?:ruary)?/, /Mar(?:ch)?/, /Apr(?:il)?/, /May/, /June?/, /July?/, /Aug(?:ust)?/, /Sep(?:tember)?/, /Oct(?:ober)?/, /Nov(?:ember)?/, /Dec(?:ember)?/]]
+PATCH R-5 walk10: 3 lines replaced by 17
+PATCH R-5 path10: 2 lines replaced by 10
+PATCH R-5 g_eval: 2 lines replaced by 3
+== RULE115: the rulings on 32 programs (the ruled words, the record's pasted runs), each verdict, text and position typed by hand
+PASS RULE115: 32 programs; not as ruled: none
+== CENSUS115: every printed program of the BASE files using one of the four constructs the review's lesson names, at HEAD: judged by this model (a three-mode line run, a compile-error line refused, with no crash and no FALLBACK114), or an undecided cell or hand-run line, or in the declared unmodelled list UNMOD115; counts at 7fd1c4f03 and now, per construct and file
+   (a) a group written exactly around a hole: core.md 16 -> 16; core_details.md 23 -> 24; library.md 26 -> 26; library_details.md 33 -> 35; parked.md 0 -> 0; parked_details.md 2 -> 2
+   (b) a caller's label on a whole argument: core.md 63 -> 68; core_details.md 76 -> 78; library.md 6 -> 6; library_details.md 13 -> 13; parked.md 0 -> 0; parked_details.md 0 -> 0
+   (c) a symbol `x=`: core.md 48 -> 62; core_details.md 11 -> 20; library.md 9 -> 10; library_details.md 0 -> 0; parked.md 2 -> 2; parked_details.md 2 -> 3
+   (d) a reference argument: core.md 27 -> 29; core_details.md 11 -> 17; library.md 0 -> 0; library_details.md 0 -> 0; parked.md 1 -> 1; parked_details.md 3 -> 3
+PASS CENSUS115: 153 construct programs in base files (fallback 71, undecided or hand 1, walker 81); unjudged and undeclared 0; declared and not seen none
+== SWEEP115: every printed three-mode line RUN under this model (the hand-run lines left to HAND115); the starting commit 7fd1c4f03's lines under the control (X115 off: predfold1131 as merged) against these, keyed as predfold1131 keys them; every key gone or moved DECLARED
+   ADDED core.md:578 `[n = (P SEQ [o = /,(?<d>\d)/]?)] & (n.o.d: <5)`: WHOLE `3` FAILS, `7,3` HOLDS, `3,7` FAILS, `3,3` HOLDS / SEARCHED `3 7,7 7,3` `7,3`@6 / FIND-ALL `3 7,3 1,2 9` [`7,3`@2, `1,2`@6]
+   ADDED core.md:579 `[n = (P SEQ (/,(?<d>\d)/)?)] & (n.P.d: <5)`: WHOLE `3` HOLDS, `7,3` FAILS, `3,7` HOLDS, `3,3` HOLDS / SEARCHED `3 7,7 7,3` `3`@0 / FIND-ALL `3 7,3 1,2 9` [`3`@0, `3`@4, `1,2`@6]
+   ADDED core.md:2822 `W(x=, A) & (x.h: <5)`: WHOLE `<3>` HOLDS, `<7>` FAILS / SEARCHED `<7> <3>` `<3>`@4 / FIND-ALL `<3> <7> <4>` [`<3>`@0, `<4>`@8]
+   ADDED core.md:2823 `W(x=, A) & (A.h: <5)`: WHOLE `<3>` HOLDS, `<7>` FAILS / SEARCHED `<7> <3>` `<3>`@4 / FIND-ALL `<3> <7> <4>` [`<3>`@0, `<4>`@8]
+   ADDED core.md:2824 `W(x=, [a = A]) & (x.h: <5)`: WHOLE `<3>` HOLDS, `<7>` FAILS / SEARCHED `<7> <3>` `<3>`@4 / FIND-ALL `<3> <7> <4>` [`<3>`@0, `<4>`@8]
+   ADDED core.md:2825 `W(x=, [a = A]) & (a.h: <5)`: WHOLE `<3>` HOLDS, `<7>` FAILS / SEARCHED `<7> <3>` `<3>`@4 / FIND-ALL `<3> <7> <4>` [`<3>`@0, `<4>`@8]
+   ADDED core.md:2948 `[d = /\d/] & small2(d)`: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4]
+PASS SWEEP115: 508 printed lines now (DIFF 7, REFUSED 52, same 448, unparsed 1), 470 keys at the starting commit; not same and not inherited 0 (inherited 60); moved 0; gone 0 undeclared, 2 declared (unseen none); added 7
+== ERRSWEEP115: every printed compile-error line of the base files refused under this model, no crash (the hand-run lines left to HAND115); the lines this lane moved or added carry the phrase their rule gives (MSG115), and each is LEGAL under the control (X115 off): the front end is what refuses it
+PASS ERRSWEEP115: 168 compile-error lines read, each refused with no crash (FALLBACK114 refusals 52): bad none; ruled phrase missing none; message rows with no line none; control refusing none
+== HAND115: every line marked "run by hand translation": its printed WHOLE, SEARCHED and FIND-ALL answers against python `re` on a translation TYPED BY HAND from the program (HANDT115; the walker cannot build it)
+PASS HAND115: 2 hand-run lines, 2 translations; bad none
+== READINGS115: the open cells of the reference argument (review r115 GRID-3, GRID-4): the evidence engine's verdict on each as stated, and the reading's answers RUN where a spelling the engine reads states it
+   GRID-3 (a) a path as the argument: the front end refuses it (unmodelled): error at `small(d.year)`: a label reference names a label set where the call is written, not a pattern (argument-kinds line 7)
+   GRID-3 (a) its reading, the body's `n` the caller's `d.year`, spelled as the read: legal 1999-01-02 HOLDS; 2200-01-02 FAILS
+   GRID-3 (b) a forwarded reference: the front end refuses it as a placing (unmodelled): error at R2's definition: the body places or sets its reference `n`; a label reference is read, never placed or set (argument-
+   GRID-3 (b) its reading, inlined: legal 3 HOLDS; 1 FAILS
+   GRID-3 (c) a symbol's caller name as the argument: legal 3 HOLDS; 1 FAILS; 7 FAILS
+   GRID-4 `$n` in a value hole, the read reading: legal 3,3 HOLDS; 3,4 FAILS
+PASS READINGS115: 6 readings run; not as stated: none
+== SPELL115: no old spelling (a call or head argument `x:` as `x:)`/`x:,`, `l = x:`, a list head `((=`) on ANY line of the six documents outside a quote or a history: double-quoted spans and his own backticked text (`his `...``) removed; in details files the rulings, rejected and history fields skipped, and a readings item's evidence citation of an older lane's run (the text after an em-dash naming a `_model.py` or a PART) skipped; its control: the same search at 7fd1c4f03
+PASS SPELL115: old spellings on non-quote, non-history lines now 0 (none); the same search at 7fd1c4f03 finds 3 (its control: ['core_details.md', 'parked_details.md'])
+== QUOTES115: every base line this lane added or changed (against 7fd1c4f03): each double-quoted span of 12 characters or more (split at an elision `...`) a verbatim substring of the record at 99f837801 or of the documents at the start (a printed line's name), whitespace normalised
+PASS QUOTES115: 78 changed base lines, 48 quoted spans; not found: none
+== TAGS115: every piece in the `tags:` line of the five record entries this lane applies (two MANAGER, three OWNER RULING via R-1..R-3) (at 99f837801) has a details entry citing that entry's title
+PASS TAGS115: 5 entries, 18 tagged pieces; missing none
+== SUCCESSOR115: every in-force model re-run: predfold1131 in full (its SUCCESSOR1131 re-runs predfold1130 and the 25 before it); each red DECLARED in predfix115_succ_decl.tsv by predfix90's `red_key10` key (the red's own FAIL line), list literals read as sets (predfold1130's CANON1130); a traceback never
+   predfold1131  last line: predfold1131_model: 9 checks, 3 failed (SWEEP1131, ERRSWEEP1131, SUCCESSOR1131)
+PASS SUCCESSOR115: 1 model read (predfold1131, which reads the 26 before it), 3 reds, each against its declared key (3 declared): all as declared
+predfix115_model: 10 checks, 0 failed

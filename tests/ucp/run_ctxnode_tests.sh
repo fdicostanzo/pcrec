@@ -23,6 +23,7 @@
 # Prints `checks passed: N` / `checks failed: N` (the mech `ctxnode` arm
 # scrapes them). Exit 1 on any failure.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"
@@ -74,7 +75,10 @@ while IFS=$'\t' read -r id enc flags want_def want_den pat; do
     rows=$((rows + 1))
     [ "$flags" = "-" ] && flags=""
     got_def="$(engine_of "$enc" "$flags" "$pat")"
-    got_den="$(engine_of "$enc" "$flags -fno-ctx-node" "$pat")"
+    # [CHECKERS] U3 step 2 (checkers.md 6.3): the denied row falls to the
+    # `product` row, which hosts the lookaround on the DFA once on by
+    # default; its deny keeps this arm the VM route the manifest states
+    got_den="$(engine_of "$enc" "$flags -fno-ctx-node -fno-long-lookaround-dfa" "$pat")"
     if [ "$got_def" = "$want_def" ] && [ "$got_den" = "$want_den" ]; then
         pass=$((pass + 1))
     else

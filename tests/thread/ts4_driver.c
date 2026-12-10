@@ -42,6 +42,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "../lib/nodump.h"   /* [CRASH-MARKERS] the default arm dies of SIGSEGV on purpose (K33) */
 #include "gen.h"
 
 #define TS4_STACK_BYTES (128 * 1024)   /* musl's default thread stack size */

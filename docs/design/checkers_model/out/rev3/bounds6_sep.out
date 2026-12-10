@@ -1,0 +1,10 @@
+(?:(?<!ab{64})a|b(?<=aab{64}))+ | rev(switch=all) ADMIT 262 RESOLVE 6633 built 6895 entA 6761 entR 154703 jointmin 394 build 5.25s min 0.55s
+(?:(?<!ab{64})a|b(?<=aab{64}))+ | rev(switch=tent) ADMIT 262 RESOLVE 6437 built 6699 entA 6761 entR 141571 jointmin 394 build 3.56s min 0.47s
+(?:(?<!ab{100})a|b(?<=aab{100}))+ | rev(switch=all) ADMIT 406 RESOLVE 15759 built 16165 entA 15959 entR 556715 jointmin 610 build 27.14s min 3.08s
+(?:(?<!ab{100})a|b(?<=aab{100}))+ | rev(switch=tent) ADMIT 406 RESOLVE 15455 built 15861 entA 15959 entR 525403 jointmin 610 build 28.57s min 3.09s
+(?:(?<!ab{112})a|b(?<=aab{112}))+ | rev(switch=all) ADMIT 454 RESOLVE 19665 built 20119 entA 19889 entR 773375 jointmin 682 build 47.79s min 3.78s
+(?:(?<!ab{112})a|b(?<=aab{112}))+ | rev(switch=tent) ADMIT 454 RESOLVE 19325 built 19779 entA 19889 entR 734275 jointmin 682 build 43.44s min 4.19s
+(?:(?<!ab{118})a|b(?<=aab{118}))+ | rev(switch=all) ADMIT 478 RESOLVE 21780 built 22258 entA 22016 entR 900119 jointmin 718 build 52.80s min 4.84s
+(?:(?<!ab{118})a|b(?<=aab{118}))+ | rev(switch=tent) ADMIT 478 RESOLVE 21422 built 21900 entA 22016 entR 856801 jointmin 718 build 46.37s min 4.18s
+(?:(?<!ab{124})a|b(?<=aab{124}))+ | rev(switch=all) ADMIT 502 RESOLVE 24003 built 24505 entA 24251 entR 1040003 jointmin 754 build 62.63s min 5.56s
+(?:(?<!ab{124})a|b(?<=aab{124}))+ | rev(switch=tent) ADMIT 502 RESOLVE 23627 built 24129 entA 24251 entR 992251 jointmin 754 build 60.32s min 4.73s

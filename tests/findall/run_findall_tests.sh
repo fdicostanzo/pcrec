@@ -12,6 +12,7 @@
 # The `mg` corpus (global.rxt) rides test-corpus like every other .rxt file.
 # env: as run_iter_diff.sh; ASAN=0 skips part 2 (a build without libasan).
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fail=0
 # exit 77 = no libpcre2 oracle: the whole section SKIPS, loudly, with its own

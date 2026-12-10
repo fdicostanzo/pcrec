@@ -16,7 +16,7 @@
 # plan_hint" renders instead of refusing (arm memfnfinder, run_finder.sh part
 # `proof`; the same text is run_proof.sh's plant S1419).
 SAB_ID="S1419-window-old-field-accepted"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_check.c"
 SAB_SUITES="memfnfinder"
 SAB_DESC="the window family accepts a window site stating plan_hint (a renderer-interface field, the translation's and G2's) beside its window facts, instead of refusing it naming the field"
 SAB_DOC_FIGURE="Plant run 2026-10-22 (lane wsc6, run_proof.sh --plants): RED, 'A refuse a window site stating plan_hint: rendered'. Exact re-run command: bash tests/mech/run_sabotage_matrix.sh S1419."

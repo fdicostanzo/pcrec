@@ -1,0 +1,4 @@
+C3  `(?<n>a)\k<n>` whole aa  inserted True written True same
+C3  `(?<n>a)\k<n>` whole ab  inserted False written False same
+C3  `(?<n>a)\k<n>` whole a   inserted False written False same
+C11 libpcre2 `(a)\1`: whole `aa` True, `ab` False (pcrec proper's entry: today's engine choice; a backreference has no DFA, so a predicate program needs the VM, refused by the no-VM default)

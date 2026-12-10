@@ -1,0 +1,107 @@
+== V1 -fprefilter
+D rc=0 bytes=25190 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=1 REFUSED/none
+  L stderr: pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which carries no separate prefilter to force (pass --engine=vm, or drop -fprefilter) (pattern offset 0) 
+out: /var/tmp/pcrec-pcrec/scratch/crit-u3ready/.coord/v/pf
+== V2 attrib walk
+ * latest fired row that has something to say about this outcome". It is why
+ * a size-cap row followed by a [SEL-1] row (critB1 m2), or the reverse, needs
+ * no arm of its own. */
+static unsigned char fit_attrib_walk(const Ctx *cx, const EngineFit *fit, int *from)
+{
+    int src_unused;
+    if (!from) from = &src_unused;
+    *from = ESEL_FROM_FORCED;
+    if (cx->opt->engine != PCREC_ENGINE_AUTO) return ESEL_FORCED;
+    *from = ESEL_FROM_ADMIT;
+    if (fit->pf_admit->esel != ESEL_PASS) return fit->pf_admit->esel;
+    for (int i = cx->fit_nseq; i-- > 0; ) {
+        const unsigned char c = cx->fit_seq[i]->esel[fit->prefilter ? FIT_KEPT : FIT_OFF];
+        if (c == ESEL_PASS) continue;
+        *from = ESEL_FROM_ROW + i;
+        return c == ESEL_ROLE ? (cx->dfa_was_engine ? ESEL_OVERFLOWED_DFA
+                                                    : ESEL_OVERFLOWED_PREFILTER) : c;
+    }
+    *from = ESEL_FROM_NONE;
+    return ESEL_SELECTED;
+== V3 overflow why
+ * "feed the result back through the one FAIL setjmp" mechanism, not a special case
+ * (see the comment above). */
+static unsigned forces_dfa_overflow(Ctx *cx, const Ast *a, size_t *why_pos,
+                                    const char **why)
+{
+    (void)a;
+    if (!cx->dfa_disabled) return ENGM_DFA | ENGM_VM;
+    *why_pos = 0;
+    *why = cx->dfa_overflow_why;
+    return ENGM_VM;
+}
+        cx.fit_nseq = fit_nseq;
+        cx.dfa_memo = &dmemo;
+        cx.find_union = &find_union;
+        cx.meas_union = &meas_union;
+        if (dfa_disabled)
+            memcpy(cx.dfa_overflow_why, overflow_why, sizeof overflow_why);
+        /* [M4.7b/K7] Attach the compile's error channel to its allocators, so a
+         * failed malloc anywhere below is a diagnosed refusal instead of an
+== V4 deny
+/* Does row `r` admit `body` under `cx`: a denied row is TRANSPARENT (the walk
+ * continues past it), else its test, which fills `ev`. */
+static bool look_row_admits(Ctx *cx, const PcrecLookRow *r, const Ast *body,
+                            PcrecLookEvidence *ev)
+{
+    if (r->deny && pcrec_opt_has(cx->opt, r->deny)) return false;
+    return r->applies(cx, body, ev);
+}
+
+== V5 closed set
+        sel=$(stamp ENGINE_SEL "$art")
+        case "$sel" in
+          selected|forced|overflowed-dfa|overflowed-prefilter|collapsed-prefilter|declined-nullable|declined-nullable-default|size-cap-retry) ;;
+          *) n_sel_bad=$((n_sel_bad+1)); [ -z "$sel_ex" ] && sel_ex="$p (SEL '$sel')" ;;
+        esac
+wit why-caprescue     lowsize '-' 'cap-rescue'            '(?:a\K){0,10}ab'
+wit why-sizemodeldecl lowsize '-' 'size-model-declined'   '(?:a\K){0,10}b'
+wit why-capacitydecl  lowthr  '-' 'capacity-declined'     '(((?:a{0,2}b)+c){0,20}d){0,20}e' --engine=vm
+
+# --- the spec's hand-written sets, through the registry's extractors -------
+spec_sel="$(extract_md_table_values "$MATCHAPI" "<!-- value-set: RX_ENGINE_SEL -->")"
+spec_why="$(extract_md_table_values "$MATCHAPI" "<!-- value-set: RX_UNROLL_K_WHY -->")"
+
+== V6 plant
+        ('the harness read of measures removed', 'dead lever: VALUE row MEASURES', hdr,
+         deftext, unread),
+        ('a duplicate spelling', 'spelling "product": two lever rows', hdr,
+         deftext.replace('"no-min-width"', '"product"', 1), sources),
+    ]
+== V7 nfacap row
+1:tag
+7:pb0
+8:acells0
+9:exit0
+x:F7-nfacap	witness10	-	vm	overflowed-dfa	2	0	0	retry	-	0	0	0	35989472	24839	vm	30386869	22454	vm	cmp-equal	x(?=(?:y{1,50000}){3})
+== V8 fit_rung_denied
+static bool fit_rung_denied(const FitRung *r, uint64_t flags)
+{
+    return pcrec_flags_has(flags, r->deny) ||
+           (r->degrading && r->fof == FIT_FOF_IN && pcrec_flags_has(flags, PCREC_SIZE_CAP_REFUSE));
+}
+
+/* The rung row whose action is `act`. */
+== V9 why len
+ugrep: warning: /home/pcrec/projects/pcrec/worktrees/crit-u3ready/src/limits.def: No such file or directory
+== V10 score10 verdict
+    rows.append(x)
+
+
+def verdict(x, B):
+    if x["lb"] > B: return "A"
+    if x["pb0"] and x["ac"] > B: return "B"
+    if x["exit0"] != "done": return "C"
+    return "admit"
+
+== V11 pb in counter
+25:+long long u3c_budget; int u3c_pb;
+28:+    if (u3c_budget && u3c_pb && u3c_cells > u3c_budget) {
+81:+    { extern int u3c_pb; u3c_pb = 1; }
+132:+          { extern long long u3c_budget; extern int u3c_pb; const char *u3b = getenv("PCREC_U3_BUDGET"); u3c_budget = u3b ? atoll(u3b) : 0; u3c_pb = 0; }

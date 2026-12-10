@@ -1,0 +1,22 @@
+[emit_sweep] tree=/home/pcrec/projects/pcrec/worktrees/minfast out=/var/tmp/pcrec-pcrec/scratch/minfast/sweep cc=gcc jobs=4 comp_timeout=90 comp_jobs=4 streams=c-default,composition extra=[] arms=None trace=False
+[emit_sweep] reference=ref-bin:/home/pcrec/projects/pcrec/worktrees/minfast/build/pcrec working=bin:/var/tmp/pcrec-pcrec/scratch/minfast/probe/pcrec_vl corpus_dir=/home/pcrec/projects/pcrec/worktrees/minfast
+[emit_sweep] corpus: 7599 pattern rows (+0 from patterns files), 468 composition files
+
+===== SELF-CHECK (ref vs. independent rebuild of the same rev) =====
+-- stream: c-default --
+  population=7599 both_ok(reach)=7023 both_refuse=576 movers=0 asymmetric=0
+-- stream: composition --
+  population=468 both_ok(reach)=38 both_refuse=430 movers=0 asymmetric=0
+self-check reach: c-default=7023 composition=38 composition producing=38 artifacts=88
+SELF-CHECK PASSED: all-identical, no asymmetry, at full reach.
+
+===== REAL RUN: ref-bin:/home/pcrec/projects/pcrec/worktrees/minfast/build/pcrec  vs  bin:/var/tmp/pcrec-pcrec/scratch/minfast/probe/pcrec_vl =====
+-- stream: c-default --
+  population=7599 both_ok(reach)=7023 both_refuse=576 movers=0 asymmetric=0
+-- stream: composition --
+  population=468 both_ok(reach)=38 both_refuse=430 movers=0 asymmetric=0
+DELIVER witness: OK (at least one composition artifact carries the cross-group SET-pair shape; both named fixtures produced).
+
+population: argv=7599 composition_files=468 composition_producing=38 composition_artifacts=88
+elapsed: 67.6s
+emit_sweep: DONE rc=0

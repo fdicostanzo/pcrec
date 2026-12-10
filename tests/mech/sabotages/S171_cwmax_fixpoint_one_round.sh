@@ -26,22 +26,20 @@
 # `changed` GOES UNUSED UNDER THE EDIT and gcc says so (-Wunused-but-set-
 # variable); `-Werror` is deliberately not the default (CLAUDE.md, R5-Q1), so
 # the sabotaged tree still builds and the row scores on behaviour.
+#
+# [VLOOKBEHIND] stage 2 (lane vlbbuild, vlookbehind.md §6.2.7 "Existing rows that move", [r127 COST-1]): re-anchored to the one loop's IN-COMPONENT round loop (cg_loop):
+# Gauss-Seidel stops after round 1. Under the SCC order a DAG needs no second
+# round and the followed column saturates, so the plant now concerns the
+# OPAQUE columns (minw, cwmax) of a nontrivial component only; its
+# inlookaround.rxt witnesses read the table and no longer reach it. The
+# witness is review r127's five-group cycle (tests/recursion/k69.rxt is not
+# it): see SAB_DESC.
 SAB_ID="S171-cwmax-fixpoint-one-round"
 SAB_FILE="src/opt/callgraph.c"
 SAB_SUITES="harness"
-SAB_HARNESS_TARGET="tests/recursion/inlookaround.rxt"
-SAB_DESC="the call graph's cwmax iteration stops after one round, so a callee that calls another callee keeps its initial PCREC_W_UNBOUNDED and a lookbehind over a two-hop acyclic chain is refused"
-SAB_DOC_FIGURE="PREDICTED ([DD-14.LB]): exactly ONE block fails in tests/recursion/inlookaround.rxt -- the two-hop acyclic chain, as a pattern-compile failure. The one-hop cells settle in round 0 and are unmoved, which is precisely why a single-pass cwmax would have looked correct without this cell. MEASURED at [DD-14.LB], FINAL corpus: harness corpus:2fail/48pass, DETECTED -- the two-hop chain block's two cases and NOTHING ELSE out of 50, which is the row's whole claim: every one-hop cell settles in round 0 and a single-pass cwmax looks correct on all of them."
+SAB_HARNESS_TARGET="tests/recursion/mrl.rxt"
+SAB_DESC='the one loop iterates a nontrivial component of an opaque column (minw, cwmax) for ONE Gauss-Seidel round, so a call in a five-group cycle keeps its column'\''s top (minw = infinity) and the MRL prune refuses subjects that match'
+SAB_DOC_FIGURE='HAND-MEASURED by lane vlbbuild 2026-12-01 (tools/review/plant.sh S171, harness on tests/recursion/mrl.rxt): 6 FAIL lines, the round-bound block (xxaxxa answers no match; its five g lines cannot verify). The matrix figure is owed at the slot.'
 SAB_COUNT=1
-SAB_BEFORE='            pcrec_ast_visit(root, cg_cwmax_publish, &m);
-            for (int i = 0; i < n; i++) {
-                long long nv = pcrec_cwmax(cg->body[i]);
-                if (nv < val[i]) { val[i] = nv; changed = true; }
-            }
-            if (!changed) break;'
-SAB_AFTER='            pcrec_ast_visit(root, cg_cwmax_publish, &m);
-            for (int i = 0; i < n; i++) {
-                long long nv = pcrec_cwmax(cg->body[i]);
-                if (nv < val[i]) { val[i] = nv; changed = true; }
-            }
-            break;   /* SABOTAGE S171: one round only */'
+SAB_BEFORE='            if (!changed) break;'
+SAB_AFTER='            break;   /* SABOTAGE S171: one round only */'

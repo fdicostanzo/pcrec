@@ -54,8 +54,8 @@ that live here because an error in them is silent (wrong answers, no warning).
   ([TOUR-5]); building one needs a first customer (docs/dev/plan.md [ENG-CUT]).
 - Rewrites that change tree shape must not introduce capturing groups (altcls
   allocates only A_CLASS/A_CAT/A_ALT/A_EMPTY).
-- Changing emitted text from any pass = abi bump + identity-gate re-pin in the
-  same change (D76/D94); update `docs/spec/` (tuning.md, match_api.md) for any
+- Changing emitted scaffolding = abi bump + identity-gate re-pin in the same
+  change (D76/D94); program-only: no abi (D207); update `docs/spec/` (tuning.md, match_api.md) for any
   caller-visible change (D80).
 - Further standing rules (failure memory, scan-edge/view-edge gates, `$`-follow facts read off the node, verdict surfaces as stamps): moved verbatim to NOTES.md.
 - Do not carry a pass's soundness argument here: it lives in the file's own header
@@ -74,8 +74,8 @@ that live here because an error in them is silent (wrong answers, no warning).
   M (merge, adjacency test via desc.h `PdHead`), P, S, to a fixpoint, created
   lists re-run; bound `PCREC_MAX_ALTNF_WORK`. Callers altcls, UTF-8 lowering.
 - callgraph.c — [DD-14] THE CALL GRAPH: which groups are called, what they reach;
-  sole writer of `.body`; Kleene fixpoints for `minw`, `maxw` ([DD-14.LB], no cycle
-  test: saturation absorbs), `cwmin`; publishes `nonnullable` off `minw` ([K69],
+  sole writer of `.body`; one loop `cg_loop` (SCCs): `minw`, `cwmax`, the group
+  table (`pcrec_group_table`); publishes `nonnullable` off `minw` ([K69],
   least fixpoint); `cg_eligibility` decides `CALL_SPLICE` per TARGET (not in a
   cycle, expansion within `PCREC_MAX_SPLICE_NODES`, composing over nested splices,
   saturating; `-fno-splice-calls` returns before any of it). Does NOT compute
@@ -103,7 +103,7 @@ that live here because an error in them is silent (wrong answers, no warning).
   memfn/src/plan_cost.def); pcrec states the walk, `kset_walk`, as a fact and
   reads the family's phase-1 reply. Its header's MISCOMPILE-1 account (role A
   k0 vs role B the walk's frontier[0]) is docs/design/offset_k_skip.md's.)
-- select_engine.c — per-pattern ENGINE selection ([M4.5b], engine_m4.md §5.1), `--engine` and prefilter refusals, drives possessify.c on the chosen engine. Full entry in NOTES.md.
+- select_engine.c — per-pattern ENGINE selection (engine_m4.md §5.1; per node `engine_answer_rows[]`), `--engine`/prefilter refusals, drives possessify.c. Full entry in NOTES.md.
 - atomic.c — [M6.4.2] `pcrec_discharge_atomic` (the FREE DISCHARGE: deletes an
   `A_ATOMIC(A_REP(X))` cut whose TRANSPARENT possessify verdict is positive; GREEDY
   only; keyed on the GROUP; survey sees call sites [K93]); the seven no-`default:`
@@ -123,20 +123,18 @@ that live here because an error in them is silent (wrong answers, no warning).
   DECLINES (correctness requirement). Tests tests/rungselect/; sabotage S50-S52.
 - mrl.c — [M4.6d] width analyses: `pcrec_minw` (BYTES, MRL prune, exhaustive switch,
   saturating at `PCREC_MINW_MAX`; `A_CALL` reads `u.call.minw`; `A_BREF` contributes
-  0, exact), `pcrec_cwmin`/`pcrec_cwmax` (CHARACTERS; `A_CLASS` = 1; `maxw` retired
-  into `cwmax`; only caller is module `lookaround`'s width rule), `pcrec_nullable`
+  0, exact), `pcrec_cwmax` (CHARACTERS; `A_CLASS` = 1; `maxw` retired
+  into `cwmax`), `pcrec_lbw_lo/hi/hs` (lookbehind entries), `pcrec_nullable`
   ([PATFACTS] 3.5, one owner), `pcrec_sat_add`/`pcrec_sat_mul` ([PATFACTS] 3.6).
   `PCREC_W_UNBOUNDED == PCREC_MINW_MAX` so unbounded absorbs. Tests tests/mrl/
   (D27-blinded corpus; `maxw_check.c`, `cwmax_check.c`), tests/core/sat_arith_check.c.
 - scanedge.c — [OPT-5] DFA SCAN EDGE: after `pcrec_minimize_dfa`, DELETES scan-shaped state chains (a run over a byte-class SET, one class = size one, [SCANEDGE-SET]); eight preconditions, each a decline; gate `-fno-scan-edge` (docs/spec/tuning.md §2.18). Full entry in NOTES.md.
 - dfamemo.c — [OPT-RETRY-REUSE] MACHINE MEMO: `pcrec_build_min_dfa` (build +
-  minimize), every DFA build site in compile.c goes through it; memoized across retry
-  attempts by content key; only clean builds stored; compile_driver's local.
-- minimize.c — Moore-style DFA minimization with signature hashing; `eolvar` and
-  `endvar` (resolved through the EOL chain) join the signature; initial partition
-  splits on BOTH accept bits (`accept*2 + waccept`); `Dfa.s1w` and `Dfa.s1g[]` remap
-  in their own loops. Moore needs O(n) rounds (K25: `a{0,25000}` sets
-  tests/resource's CPU budget).
+  minimize) per a BUILD-SITE row (`pcrec_bs_*`: cap, prune, direction, mandatory/optional;
+  [CHECKERS] checkers.md §3.1), memoized by content key (a row's `memo` column; checker-bearing
+  builds bypass it); U2b's `checker_build` builds each checker, then the priming row (U2c-3); env `PCREC_DFA_BUILD_TRACE` prints one DFABUILD line per build. U3 site A (`look_lb_pass`) runs here.
+- minimize.c — DFA minimization on the shared primitive (`src/ir/partition.c`,
+  [DFA-MIN-FAST]); rebuild kept verbatim. Full entry in NOTES.md.
 - startanch.c, endwin.c — MOVED to `src/facts/` ([PATFACTS] step 3.0, D126); entries in
   src/facts/CLAUDE.md.
 - callout.c — [INLINE-C] module `callouts`' pass: site numbering, firing classes and `once`, position refusals, numbered-callout declarations; the `once` advice table (one row per culprit kind) and its verdict on the fix, asked only when a message is wanted (possessify's survey on a hypothetical seal, a lookaround retry predicate, a bounded witness builder).

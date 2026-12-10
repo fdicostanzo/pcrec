@@ -1,0 +1,15 @@
+PEEK_MODE=exempt | programs 90 subjects 2790 mismatches 0
+PEEK_MODE=member PEEK_LIFE=drop PEEK_READ=any | programs 90 subjects 2790 mismatches 0
+PEEK_MODE=member PEEK_LIFE=keep PEEK_READ=any | programs 90 subjects 2790 mismatches 0
+PEEK_MODE=member PEEK_LIFE=keep PEEK_READ=all | programs 90 subjects 2790 mismatches 603
+   ('/(?:${/^a/ & /./})+/', 'aa', 'model', (False, (0, 1), [(0, 1), (1, 2)]), 'pgraph', (True, (0, 2), [(0, 2)]))
+   ('/(?:${/^a/ & /./})+/', 'aaa', 'model', (False, (0, 1), [(0, 1), (1, 2), (2, 3)]), 'pgraph', (True, (0, 3), [(0, 3)]))
+   ('/(?:${/^a/ & /./})+/', 'aab', 'model', (False, (0, 1), [(0, 1), (1, 2)]), 'pgraph', (False, (0, 2), [(0, 2)]))
+   ('/(?:${/^a/ & /./})+/', 'baa', 'model', (False, (1, 2), [(1, 2), (2, 3)]), 'pgraph', (False, (1, 3), [(1, 3)]))
+   ('/(?:${/^a/ & /./})+/', 'aaaa', 'model', (False, (0, 1), [(0, 1), (1, 2), (2, 3), (3, 4)]), 'pgraph', (True, (0, 4), [(0, 4)]))
+PEEK_MODE=span | programs 90 subjects 2790 mismatches 2240
+   ('/^a/ & /./', 'a', 'model', (False, None, []), 'pgraph', (True, (0, 1), [(0, 1)]))
+   ('/^a/ & /./', 'aa', 'model', (False, None, []), 'pgraph', (False, (0, 1), [(0, 1), (1, 2)]))
+   ('/^a/ & /./', 'ab', 'model', (False, None, []), 'pgraph', (False, (0, 1), [(0, 1)]))
+   ('/^a/ & /./', 'ba', 'model', (False, None, []), 'pgraph', (False, (1, 2), [(1, 2)]))
+   ('/^a/ & /./', 'aaa', 'model', (False, None, []), 'pgraph', (False, (0, 1), [(0, 1), (1, 2), (2, 3)]))

@@ -1,0 +1,6 @@
+base  rc=0 as-expected 
+C3    rc=1 as-expected RED: ungated composed wrong 0 (the control: the ungated rows must be seen to fail)
+T7    rc=1 as-expected RED: plant control: THM-MISS 0 on planted machines with the gate off (the theorem shares the model's source)
+G1    rc=1 as-expected RED: plant control: the faithfulness gate rejected no planted artifact; RED: plant control: admit-UNSOUND 411233 with the gate on
+A1    rc=1 as-expected RED: admit-UNSOUND 40; RED: gated composed wrong 60 | A1 patterns: 2 ['(?<!ab)c(?:abc)*b', '(?<!abc)a(?:bca)*c']
+== rsmut VERDICT GREEN

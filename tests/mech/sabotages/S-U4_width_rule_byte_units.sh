@@ -25,12 +25,14 @@
 # "width 2..8") at gate 3's classification control. `(?<=a)x` never carried
 # it: a one-character body is a T3 context node built before any width rule.
 # The paragraphs above are the original record.
+#
+# [VLOOKBEHIND] stage 2 (lane vlbbuild, vlookbehind.md §6.2.7 "Existing rows that move"): re-anchored to the class arm of the width walk, now one walk under a mode (WMode, §6.2.1).
 SAB_ID="S-U4-width-rule-byte-units"
 SAB_FILE="src/opt/mrl.c"
 SAB_SUITES="harness lookaround"
 SAB_HARNESS_TARGET="tests/lookaround"
 SAB_DESC='pcrec_cwmax'\''s A_CLASS arm answers the encoding'\''s maximum code-unit length (the [M5.0] cross-note'\''s refuted cure) instead of the definitional 1 character; since [VLOOKBEHIND] stage 1 a class-bearing lookbehind branch of two characters or more becomes a VARYING branch (2..8 for (?<=ab)x) instead of refusing, a one-character body is a T3 context node the width rule never sees'
-SAB_DOC_FIGURE='PREDICTED (re-aimed, vlookbehind.md §7 S-U4, r2-1106 F5): run_lookaround_diff.sh §6 (gate 3, vlb_accept.py) red on its classification control -- (?<=ab)x and every multi-character fixed body judged `width K..4K` where libpcre2 at max_varlookbehind 0 accepts; probably also the cap/ceiling boundary cells where x4 crosses 255 or 65535 (W9/W9b in lookbehind_variable_witness.rxt). Answers on short bodies stay green (the extra candidates fail the end-check). Run at build: owed (report).'
+SAB_DOC_FIGURE='HAND-MEASURED by lane vlbbuild 2026-12-01 at the stage-2 re-anchor (tools/review/plant.sh, then the harness target or the witness on the planted compiler): tests/lookaround 18 FAIL cases (17387 pass). The matrix figure is owed at the slot.'
 # RE-ANCHORED at [PATFACTS] step 3.6 (R3, 2026-09-28, lane pf36):
 # `pcrec_mrl_sat_add` retired into the shared `pcrec_sat_add(a, b, cap)`
 # (src/opt/mrl.c); the disambiguating comment line above the call is
@@ -38,6 +40,6 @@ SAB_DOC_FIGURE='PREDICTED (re-aimed, vlookbehind.md §7 S-U4, r2-1106 F5): run_l
 # A_CLASS arm.
 SAB_COUNT=1
 SAB_BEFORE='            /* One CHARACTER, exactly and by definition — see the header. */
-            return pcrec_sat_add(acc, 1, MRL_MINW_MAX);'
+            return wm_add(m, acc, 1);'
 SAB_AFTER='            /* SABOTAGE S-U4: the cross-note cure — max code-unit length. */
-            return pcrec_sat_add(acc, 4, MRL_MINW_MAX);'
+            return wm_add(m, acc, 4);'

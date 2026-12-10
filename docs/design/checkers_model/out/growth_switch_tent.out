@@ -1,0 +1,11 @@
+(?<=ab{2})b*                 fwd 9->5 rev ADMIT 5 RESOLVE 8 ->13
+(?<=ab{4})b*                 fwd 13->7 rev ADMIT 7 RESOLVE 17 ->24
+(?<=ab{8})b*                 fwd 21->11 rev ADMIT 11 RESOLVE 47 ->58
+(?<=ab{16})b*                fwd 37->19 rev ADMIT 19 RESOLVE 155 ->174
+(?<=ab{32})b*                fwd 69->35 rev ADMIT 35 RESOLVE 563 ->598
+(?<=ab{64})b*                fwd 133->67 rev ADMIT 67 RESOLVE 2147 ->2214
+(?:(?<!ab{2})a|b(?<=aab{2}))+ fwd 17->9 rev ADMIT 14 RESOLVE 20 ->22
+(?:(?<!ab{4})a|b(?<=aab{4}))+ fwd 25->13 rev ADMIT 22 RESOLVE 47 ->34
+(?:(?<!ab{8})a|b(?<=aab{8}))+ fwd 41->21 rev ADMIT 38 RESOLVE 137 ->58
+(?:(?<!ab{16})a|b(?<=aab{16}))+ fwd 73->37 rev ADMIT 70 RESOLVE 461 ->106
+TOTAL cases=0 wrong=0 skipped=0 opts={'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past', 'count': '1', 'switch': 'tent'}

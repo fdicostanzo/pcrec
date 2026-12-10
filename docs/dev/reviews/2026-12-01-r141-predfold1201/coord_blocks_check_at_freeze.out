@@ -1,0 +1,27 @@
+blocks_check: 183 rows (73 blocks: cat 1 33, cat 2 27, cat 3 13; 110 noblock rows); 341 pieces in the three documents
+
+== checks
+C1 ids unique: PASS
+C2 dependencies exist: PASS
+C3 acyclic: PASS
+C4 every piece covered: FAIL (2)
+  finding: piece core/spellings/syntax-summary is covered by no block and has no noblock row
+  finding: piece lib/builtin/options/names is covered by no block and has no noblock row
+C5 every named piece exists: FAIL (2)
+  finding: lib-control names piece lib/control/peek, which no document has
+  finding: lib/structural/sorted names piece lib/structural/sorted, which no document has
+C6 category 1 closed: PASS
+C7 categories, status and builder: PASS
+C8 needs-derived edges: PASS
+
+== plants (one bad row per check; each must be caught)
+C1 ids unique: plant plant_c1 -> caught: duplicate id char-edge-case-mark (lines 2 and 2)
+C2 dependencies exist: plant plant_c2 -> caught: plant-c2 depends on no-such-block, which is no block
+C3 acyclic: plant plant_c3 -> caught: cycle: plant-c3a -> plant-c3b -> plant-c3a
+C4 every piece covered: plant plant_c4 -> caught: piece parked/ideas/free-within-literal is covered by no block and has no noblock row
+C5 every named piece exists: plant plant_c5 -> caught: plant-c5 names piece core/no/such-piece, which no document has
+C6 category 1 closed: plant plant_c6 -> caught: category-1 block plant-c6 depends on hole-name (category 3)
+C7 categories, status and builder: plant plant_c7 -> caught: block plant-c7 has category '4'
+C8 needs-derived edges: plant plant_c8 -> caught: derived pair operand-context-check -> hole-pattern is not in the graph (core/holes/in-filter needs core/holes/pattern): add the edge or a waiver
+
+blocks_check: 8 checks, 2 failed; plants 8/8 caught; FAILURE

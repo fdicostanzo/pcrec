@@ -95,6 +95,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
@@ -269,6 +270,42 @@ if emit reseed '\b[0-9]{2}-[0-9]{2}'; then
         && ok "§2b the seed table the reseed reads is emitted" \
         || bad "§2b the reseed reads rx_forward_seed_state[] but no such table is emitted"
 fi
+# K182: the CANDIDATE landing re-seeds only where the skip MOVED. At the scan's
+# own position the state is the scan's, and minimization may have merged an
+# in-flight loop thread into `s0` there (`(?<!b)XYZ(?:bXYZ)*c` after `XYZb`):
+# a reseed from the byte to the left drops it. The witnesses are
+# tests/offsetskip/'s K182 blocks, compiled as the corpus compiles them (the
+# default artifact), so a block that stopped taking its row is named here
+# ([MECH-REACH]); sabotage rows S4443/S4444 plant the unconditional reseed.
+k182_witness() { # k182_witness <label> <pattern> <expected stamp>
+    local lbl="$1" pat="$2" xs="$3" f="$WORKDIR/k182.c"
+    if ! pcrec_run "$PCREC" -p rx --features all -o "$f" --pattern "$pat" >/dev/null 2>&1; then
+        bad "§2b K182 [$lbl] '$pat' did not compile"; return
+    fi
+    local gs; gs="$(stamp "$f")"
+    [ "$gs" = "$xs" ] || { bad "§2b K182 [$lbl] '$pat' stamps \"$gs\", expected \"$xs\" — tests/offsetskip/'s K182 block no longer reaches the row whose reseed it guards"; return; }
+    # every candidate landing (`scan_position = cand;`) is the middle of the
+    # exact block: guard line, the assignment, the `forward_state = ` RESEED,
+    # the closing brace at the guard's indent. A reseed outside the guard (the
+    # bug) leaves the closing brace directly after the assignment. At least
+    # one landing exists.
+    if awk '{ L[NR] = $0 }
+            END { n = 0; bad = 0
+              for (i = 1; i <= NR; i++) if (L[i] ~ /^ +scan_position = cand;$/) {
+                n++
+                g = L[i-1]; sub(/\{$/, "", g); ind = g; sub(/if.*/, "", ind)
+                if (L[i-1] !~ /^ +if \(cand != scan_position\) \{$/ ||
+                    L[i+1] !~ /^ +forward_state = / || L[i+2] != ind "}") bad++
+              }
+              exit !(n > 0 && bad == 0) }' "$f"; then
+        ok "§2b K182 [$lbl] '$pat' ($gs) re-seeds the candidate landing only inside 'if (cand != scan_position) { ... }'"
+    else
+        bad "§2b K182 [$lbl] '$pat' ($gs) lands on the candidate without the exact 'if (cand != scan_position) { assign; reseed }' block (the reseed must be INSIDE the guard) — a reseed at the scan's own position drops a thread minimization merged into s0 (known_issues K182)"
+    fi
+}
+k182_witness "lb-offset"  '(?<!b)XYZ(?:bXYZ)*c'      offset-set-bounded
+k182_witness "wb-offset"  '\bab(?:cab)*d'            offset-set-bounded
+k182_witness "lb-run"     '(?<![a-z])abc(?:dabc)*e'  run-pinned-bounded
 
 # =========================================================================
 # §2c MISCOMPILE-1's OWN CHECK: the offset-0 verify is NOT `can_begin_match`

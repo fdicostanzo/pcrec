@@ -1,0 +1,8 @@
+HOLDS rows 25 (50 legs); rows whose pin/pinb legs never move (drill nothing): 4 a18 a25 a29 a31
+by K: K=-2 9, K=-3 5, K=-4 3, K=0 3, K=2 1
+shapes (moving rows): by-class 11, plain 9, viewed 1
+RULE 1 wrong on every moving HOLDS leg: 0 -> PASS
+RULE 2 pin:noreseed identical (cannot fail) on 0 rows; reachable 21; red on 21 (v1 v3 v2 v4 v5 v6 v7 v8 v10 v9 a01 a23 a26 a27 a28 a33 a34 wB wS f6 k1) -> PASS
+RULE 2 pinb:noretest identical (cannot fail) on 12 rows; reachable 9; red on 6 (v8 v9 a26 a27 a28 a34) -> PASS
+RULE 3 gF red: pin 4 of 4, pinb 4 of 4 -> PASS
+totals HOLDS pin+pinb first-match legs: matched 53686 (find-all 53016), moved landings 54298, replays 17448, fall-backs 5202

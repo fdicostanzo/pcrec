@@ -1,0 +1,438 @@
+[
+ {
+  "set": "syntax",
+  "pattern": "lka-neg@match",
+  "enc": "-",
+  "pat": "(?:item(?! done))\\z",
+  "nattempts": 1,
+  "acells0": 216,
+  "pb0": 1,
+  "exit0": "done",
+  "opt_overflowed0": "-",
+  "lb": 6,
+  "nlb": 1,
+  "chk_states": 6,
+  "pinL": {
+   "rc": 0,
+   "bytes": 18862,
+   "st": {
+    "RX_ENGINE": "dfa",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "-",
+    "RX_DFA_SCAN": "cover",
+    "RX_DFA_START": "attempt-start",
+    "RX_DFA_MATCH": "unwrapped"
+   }
+  },
+  "cmp_cnt_vs_plain": "equal",
+  "pinD": {
+   "rc": 0,
+   "bytes": 37463,
+   "st": {
+    "RX_ENGINE": "vm",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "(\\?!...) at pattern offset 7",
+    "RX_DFA_SCAN": "rev-end",
+    "RX_DFA_START": "reverse-pass",
+    "RX_DFA_MATCH": "-"
+   }
+  },
+  "pinN": {
+   "rc": 0,
+   "bytes": 18862,
+   "st": {
+    "RX_ENGINE": "dfa",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "-",
+    "RX_DFA_SCAN": "cover",
+    "RX_DFA_START": "attempt-start",
+    "RX_DFA_MATCH": "unwrapped"
+   }
+  },
+  "pinDN": {
+   "rc": 0,
+   "bytes": 39372,
+   "st": {
+    "RX_ENGINE": "vm",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "(\\?!...) at pattern offset 7",
+    "RX_DFA_SCAN": "unanchored",
+    "RX_DFA_START": "end-minus-width",
+    "RX_DFA_MATCH": "-"
+   }
+  },
+  "hdL": {
+   "rc": 0,
+   "bytes": 18862,
+   "st": {
+    "RX_ENGINE": "dfa",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "-",
+    "RX_DFA_SCAN": "cover",
+    "RX_DFA_START": "attempt-start",
+    "RX_DFA_MATCH": "unwrapped"
+   }
+  },
+  "hdD": {
+   "rc": 0,
+   "bytes": 37463,
+   "st": {
+    "RX_ENGINE": "vm",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "(\\?!...) at pattern offset 7",
+    "RX_DFA_SCAN": "rev-end",
+    "RX_DFA_START": "reverse-pass",
+    "RX_DFA_MATCH": "-"
+   }
+  },
+  "hdN": {
+   "rc": 0,
+   "bytes": 18862,
+   "st": {
+    "RX_ENGINE": "dfa",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "-",
+    "RX_DFA_SCAN": "cover",
+    "RX_DFA_START": "attempt-start",
+    "RX_DFA_MATCH": "unwrapped"
+   }
+  },
+  "cnt_rc": 0,
+  "cnt_stamps": {
+   "RX_ENGINE": "dfa",
+   "RX_ENGINE_SEL": "selected",
+   "RX_ENGINE_WHY": "-",
+   "RX_DFA_SCAN": "cover",
+   "RX_DFA_START": "attempt-start",
+   "RX_DFA_MATCH": "unwrapped"
+  },
+  "cnt_bytes": 18862
+ },
+ {
+  "set": "syntax",
+  "pattern": "lka-pos@match",
+  "enc": "-",
+  "pat": "(?:item(?= done))\\z",
+  "nattempts": 1,
+  "acells0": 198,
+  "pb0": 1,
+  "exit0": "done",
+  "opt_overflowed0": "-",
+  "lb": 6,
+  "nlb": 1,
+  "chk_states": 6,
+  "pinL": {
+   "rc": 0,
+   "bytes": 10988,
+   "st": {
+    "RX_ENGINE": "dfa",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "-",
+    "RX_DFA_SCAN": "empty",
+    "RX_DFA_START": "attempt-start",
+    "RX_DFA_MATCH": "nomatch"
+   }
+  },
+  "cmp_cnt_vs_plain": "equal",
+  "pinD": {
+   "rc": 0,
+   "bytes": 37291,
+   "st": {
+    "RX_ENGINE": "vm",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "(\\?=...) at pattern offset 7",
+    "RX_DFA_SCAN": "rev-end",
+    "RX_DFA_START": "reverse-pass",
+    "RX_DFA_MATCH": "-"
+   }
+  },
+  "pinN": {
+   "rc": 0,
+   "bytes": 10988,
+   "st": {
+    "RX_ENGINE": "dfa",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "-",
+    "RX_DFA_SCAN": "empty",
+    "RX_DFA_START": "attempt-start",
+    "RX_DFA_MATCH": "nomatch"
+   }
+  },
+  "pinDN": {
+   "rc": 0,
+   "bytes": 40561,
+   "st": {
+    "RX_ENGINE": "vm",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "(\\?=...) at pattern offset 7",
+    "RX_DFA_SCAN": "unanchored",
+    "RX_DFA_START": "end-minus-width",
+    "RX_DFA_MATCH": "-"
+   }
+  },
+  "hdL": {
+   "rc": 0,
+   "bytes": 10988,
+   "st": {
+    "RX_ENGINE": "dfa",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "-",
+    "RX_DFA_SCAN": "empty",
+    "RX_DFA_START": "attempt-start",
+    "RX_DFA_MATCH": "nomatch"
+   }
+  },
+  "hdD": {
+   "rc": 0,
+   "bytes": 37291,
+   "st": {
+    "RX_ENGINE": "vm",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "(\\?=...) at pattern offset 7",
+    "RX_DFA_SCAN": "rev-end",
+    "RX_DFA_START": "reverse-pass",
+    "RX_DFA_MATCH": "-"
+   }
+  },
+  "hdN": {
+   "rc": 0,
+   "bytes": 10988,
+   "st": {
+    "RX_ENGINE": "dfa",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "-",
+    "RX_DFA_SCAN": "empty",
+    "RX_DFA_START": "attempt-start",
+    "RX_DFA_MATCH": "nomatch"
+   }
+  },
+  "cnt_rc": 0,
+  "cnt_stamps": {
+   "RX_ENGINE": "dfa",
+   "RX_ENGINE_SEL": "selected",
+   "RX_ENGINE_WHY": "-",
+   "RX_DFA_SCAN": "empty",
+   "RX_DFA_START": "attempt-start",
+   "RX_DFA_MATCH": "nomatch"
+  },
+  "cnt_bytes": 10988
+ },
+ {
+  "set": "syntax",
+  "pattern": "lka-nonatomic@match",
+  "enc": "-",
+  "pat": "(?:(?*item)item)\\z",
+  "nattempts": 1,
+  "acells0": 140,
+  "pb0": 1,
+  "exit0": "done",
+  "opt_overflowed0": "-",
+  "lb": 5,
+  "nlb": 1,
+  "chk_states": 5,
+  "pinL": {
+   "rc": 0,
+   "bytes": 24570,
+   "st": {
+    "RX_ENGINE": "dfa",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "-",
+    "RX_DFA_SCAN": "rev-end",
+    "RX_DFA_START": "reverse-pass",
+    "RX_DFA_MATCH": "unwrapped"
+   }
+  },
+  "cmp_cnt_vs_plain": "equal",
+  "pinD": {
+   "rc": 0,
+   "bytes": 36821,
+   "st": {
+    "RX_ENGINE": "vm",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "(\\?*a) at pattern offset 3",
+    "RX_DFA_SCAN": "rev-end",
+    "RX_DFA_START": "reverse-pass",
+    "RX_DFA_MATCH": "-"
+   }
+  },
+  "pinN": {
+   "rc": 0,
+   "bytes": 18684,
+   "st": {
+    "RX_ENGINE": "dfa",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "-",
+    "RX_DFA_SCAN": "cover",
+    "RX_DFA_START": "attempt-start",
+    "RX_DFA_MATCH": "unwrapped"
+   }
+  },
+  "pinDN": {
+   "rc": 0,
+   "bytes": 38730,
+   "st": {
+    "RX_ENGINE": "vm",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "(\\?*a) at pattern offset 3",
+    "RX_DFA_SCAN": "unanchored",
+    "RX_DFA_START": "end-minus-width",
+    "RX_DFA_MATCH": "-"
+   }
+  },
+  "hdL": {
+   "rc": 0,
+   "bytes": 24570,
+   "st": {
+    "RX_ENGINE": "dfa",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "-",
+    "RX_DFA_SCAN": "rev-end",
+    "RX_DFA_START": "reverse-pass",
+    "RX_DFA_MATCH": "unwrapped"
+   }
+  },
+  "hdD": {
+   "rc": 0,
+   "bytes": 36821,
+   "st": {
+    "RX_ENGINE": "vm",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "(\\?*a) at pattern offset 3",
+    "RX_DFA_SCAN": "rev-end",
+    "RX_DFA_START": "reverse-pass",
+    "RX_DFA_MATCH": "-"
+   }
+  },
+  "hdN": {
+   "rc": 0,
+   "bytes": 18684,
+   "st": {
+    "RX_ENGINE": "dfa",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "-",
+    "RX_DFA_SCAN": "cover",
+    "RX_DFA_START": "attempt-start",
+    "RX_DFA_MATCH": "unwrapped"
+   }
+  },
+  "cnt_rc": 0,
+  "cnt_stamps": {
+   "RX_ENGINE": "dfa",
+   "RX_ENGINE_SEL": "selected",
+   "RX_ENGINE_WHY": "-",
+   "RX_DFA_SCAN": "rev-end",
+   "RX_DFA_START": "reverse-pass",
+   "RX_DFA_MATCH": "unwrapped"
+  },
+  "cnt_bytes": 24570
+ },
+ {
+  "set": "syntax",
+  "pattern": "lkb-neg@match",
+  "enc": "-",
+  "pat": "(?:(?<!item )done)\\z",
+  "nattempts": 1,
+  "acells0": 432,
+  "pb0": 1,
+  "exit0": "done",
+  "opt_overflowed0": "-",
+  "lb": 6,
+  "nlb": 1,
+  "chk_states": 6,
+  "pinL": {
+   "rc": 0,
+   "bytes": 33649,
+   "st": {
+    "RX_ENGINE": "dfa",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "-",
+    "RX_DFA_SCAN": "rev-end",
+    "RX_DFA_START": "reverse-pass",
+    "RX_DFA_MATCH": "unwrapped"
+   }
+  },
+  "cmp_cnt_vs_plain": "equal",
+  "pinD": {
+   "rc": 0,
+   "bytes": 39451,
+   "st": {
+    "RX_ENGINE": "vm",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "(\\?<!...) at pattern offset 3",
+    "RX_DFA_SCAN": "rev-end",
+    "RX_DFA_START": "reverse-pass",
+    "RX_DFA_MATCH": "-"
+   }
+  },
+  "pinN": {
+   "rc": 0,
+   "bytes": 30567,
+   "st": {
+    "RX_ENGINE": "dfa",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "-",
+    "RX_DFA_SCAN": "unanchored",
+    "RX_DFA_START": "end-minus-width",
+    "RX_DFA_MATCH": "unwrapped"
+   }
+  },
+  "pinDN": {
+   "rc": 0,
+   "bytes": 42432,
+   "st": {
+    "RX_ENGINE": "vm",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "(\\?<!...) at pattern offset 3",
+    "RX_DFA_SCAN": "unanchored",
+    "RX_DFA_START": "end-minus-width",
+    "RX_DFA_MATCH": "-"
+   }
+  },
+  "hdL": {
+   "rc": 0,
+   "bytes": 33649,
+   "st": {
+    "RX_ENGINE": "dfa",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "-",
+    "RX_DFA_SCAN": "rev-end",
+    "RX_DFA_START": "reverse-pass",
+    "RX_DFA_MATCH": "unwrapped"
+   }
+  },
+  "hdD": {
+   "rc": 0,
+   "bytes": 39451,
+   "st": {
+    "RX_ENGINE": "vm",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "(\\?<!...) at pattern offset 3",
+    "RX_DFA_SCAN": "rev-end",
+    "RX_DFA_START": "reverse-pass",
+    "RX_DFA_MATCH": "-"
+   }
+  },
+  "hdN": {
+   "rc": 0,
+   "bytes": 30567,
+   "st": {
+    "RX_ENGINE": "dfa",
+    "RX_ENGINE_SEL": "selected",
+    "RX_ENGINE_WHY": "-",
+    "RX_DFA_SCAN": "unanchored",
+    "RX_DFA_START": "end-minus-width",
+    "RX_DFA_MATCH": "unwrapped"
+   }
+  },
+  "cnt_rc": 0,
+  "cnt_stamps": {
+   "RX_ENGINE": "dfa",
+   "RX_ENGINE_SEL": "selected",
+   "RX_ENGINE_WHY": "-",
+   "RX_DFA_SCAN": "rev-end",
+   "RX_DFA_START": "reverse-pass",
+   "RX_DFA_MATCH": "unwrapped"
+  },
+  "cnt_bytes": 33649
+ }
+]

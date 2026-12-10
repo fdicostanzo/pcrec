@@ -1,0 +1,12 @@
+SUBSUME=1
+(?:([a-z]+ & .*x.*),)+                               design states=5  pgraph min=4  WHOLE vs python re + pgraph: 0 mismatches / 5461 subjects (len 0-6)
+(?:([a-z]+ & ~.*x.*),)+                              design states=5  pgraph min=4  WHOLE vs python re + pgraph: 0 mismatches / 5461 subjects (len 0-6)
+(?:(a(?=ab)|[ab]) & [ab]b?),)+ lookahead+span in a loop design states=6
+SUBSUME=0
+(?:([a-z]+ & .*x.*),)+                               design states=5  pgraph min=4  WHOLE vs python re + pgraph: 0 mismatches / 5461 subjects (len 0-6)
+(?:([a-z]+ & ~.*x.*),)+                              design states=5  pgraph min=4  WHOLE vs python re + pgraph: 0 mismatches / 5461 subjects (len 0-6)
+(?:(a(?=ab)|[ab]) & [ab]b?),)+ lookahead+span in a loop design states=6
+RES_MODE=literal (mutated arm)
+(?:([a-z]+ & .*x.*),)+                               design states=5  pgraph min=4  WHOLE vs python re + pgraph: 0 mismatches / 5461 subjects (len 0-6)
+(?:([a-z]+ & ~.*x.*),)+                              design states=4  pgraph min=4  WHOLE vs python re + pgraph: 0 mismatches / 5461 subjects (len 0-6)
+(?:(a(?=ab)|[ab]) & [ab]b?),)+ lookahead+span in a loop design states=7

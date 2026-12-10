@@ -4,6 +4,7 @@
 # (`gh run rerun --failed`, no event) and reported as CLOUD-INFRA, not CLOUD-DONE RED, if the second attempt is infra too.
 # A real red run stays CLOUD-DONE RED and is never rerun. Against a FAKE `gh` on PATH. No network.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
 . "$here/../tests/lib/timeout_bin.sh" 2>/dev/null
 TO=${TIMEOUT_BIN:-timeout}

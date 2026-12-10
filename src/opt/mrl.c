@@ -1,15 +1,18 @@
 /* [M4.6d] MINIMUM-REMAINING-LENGTH (MRL) pruning: the width analysis.
  *
- * THREE FUNCTIONS LIVE HERE, in two units. `pcrec_minw` is [M4.6d]'s BYTE
- * minimum and is what this header describes. `pcrec_cwmin`/`pcrec_cwmax`
- * (further down) are the CHARACTER pair module `lookaround`'s fixed-width
- * rule consumes — same saturating arithmetic, same exhaustive-switch
- * obligation, and for `cwmax` the OPPOSITE sound direction; read each one's
- * own header before touching an arm. (`pcrec_cwmax` was born `pcrec_maxw`,
- * documented as bytes, at [M6.6.2] wave A; [M5.0] stage 2 re-aimed it into
- * characters — utf8_design.md §5.6.2 — after a grep found its ONLY consumer
- * was the rule that needed characters all along. Two units under `byte` are
- * one number, which is why nothing observable moved at the re-aim.)
+ * THREE WALKS LIVE HERE, in two units. `pcrec_minw` is [M4.6d]'s BYTE
+ * minimum and is what this header describes. `cwmin_walk`/`cwmax_walk`
+ * (further down) are the CHARACTER pair: the global entry
+ * `pcrec_cwmax` (the call graph's published `cwmax`,
+ * src/facts/endwin.c, startanch.c) and [VLOOKBEHIND] stage 2's lookbehind
+ * entries `pcrec_lbw_lo`/`_hi`/`_hs`, which the width rule and the group
+ * table read — same exhaustive-switch obligation, and for `cwmax` the
+ * OPPOSITE sound direction; read each one's own header before touching an
+ * arm. (`pcrec_cwmax` was born `pcrec_maxw`, documented as bytes, at [M6.6.2]
+ * wave A; [M5.0] stage 2 re-aimed it into characters — utf8_design.md
+ * §5.6.2 — after a grep found its only consumer then was the rule that
+ * needed characters all along. Two units under `byte` are one number, which
+ * is why nothing observable moved at the re-aim.)
  * A FOURTH joined at [PATFACTS] 3.5: `pcrec_nullable`, the one node-
  * nullability function (born `vm_nullable` in src/gen/emit_vm.c), beside
  * `pcrec_minw` because `minw == 0` is the same question asked through widths
@@ -26,6 +29,13 @@
  * class, so the prune bound counts real encoded bytes with no arm changing.
  * The character pair serves the lookbehind width rule, asked of the
  * UN-lowered tree — where a class is one CHARACTER by definition.
+ * [VLOOKBEHIND] stage 2's walk MODE (`WMode`: the group table, the value a
+ * match-time length counts, the clamped arithmetic) is not a unit either,
+ * and does not break this rule: every arm still answers one question, the
+ * width in characters; the table changes only what an edge (`A_BREF`,
+ * `A_CALL`) reads, `any` only what a match-time length counts, and the
+ * arithmetic only where a finite value saturates (at U - 1,
+ * distinguishable from unbounded, or at U).
  *
  * docs/design/k23_impl/k23_design.md §4.3, adopted by D51 ruling 1 as K23's
  * fix of record. `pcrec_minw(a)` is the least number of subject bytes any
@@ -478,10 +488,115 @@ bool pcrec_nullable(const Ast *a)
     }
 }
 
+/* [VLOOKBEHIND] stage 2 (vlookbehind.md §6.2.1, "The clamp's FORM") THE
+ * CLAMPED PAIR: `pcrec_sat_add`/`pcrec_sat_mul` with a FINITE ceiling one
+ * below `PCREC_W_UNBOUNDED`, so a finite length past 2^40 stays finite and
+ * only an unbounded operand gives unbounded. A guarded wrapper over the house
+ * primitive, not a second spelling of it: `pcrec_sat_add(a, b, U - 1)` alone
+ * would turn an UNBOUNDED operand into U - 1, a cycle read as bounded, so
+ * the guard ([PATFACTS] 3.6 deleted it from callgraph.c's old copy as
+ * redundant at a ceiling of U) is load-bearing here. The product tests a
+ * zero operand FIRST: `UNBOUNDED * 0 == 0` is the `(?:)*` answer §0 G1
+ * states. Read only by the lookbehind entries below; the global entries keep
+ * the plain pair, so endwin.c and startanch.c do not move.
+ * tests/core/sat_arith_check.c holds the four cells. */
+long long pcrec_wclamp_add(long long a, long long b)
+{
+    if (a >= PCREC_W_UNBOUNDED || b >= PCREC_W_UNBOUNDED) return PCREC_W_UNBOUNDED;
+    return pcrec_sat_add(a, b, PCREC_W_UNBOUNDED - 1);
+}
+
+/* The clamped product: 0 when either operand is 0, unbounded when either is
+ * unbounded, otherwise the product saturated at `PCREC_W_UNBOUNDED - 1`. */
+long long pcrec_wclamp_mul(long long a, long long b)
+{
+    if (a <= 0 || b <= 0) return 0;
+    if (a >= PCREC_W_UNBOUNDED || b >= PCREC_W_UNBOUNDED) return PCREC_W_UNBOUNDED;
+    return pcrec_sat_mul(a, b, PCREC_W_UNBOUNDED - 1);
+}
+
+/* THE WALK'S MODE: the parameters that travel together (§6.2.3). None of
+ * them is a UNIT — every arm still answers one question, the width in
+ * characters — they change only what an edge (`A_BREF`, `A_CALL`) or a
+ * match-time length reads and where a finite value saturates. A repeat's
+ * maximum of 0 is 0 in EVERY mode (the owner's ruling 2026-12-02,
+ * "zero-count-accept: width": a `{0}` section is width 0 inside a
+ * lookbehind too, so `hs` is arithmetic like `hi`; vlookbehind.md's
+ * REVISION note).
+ *   - `tab`: the group table (src/opt/callgraph.c); NULL for every global
+ *     entry. With it, a backreference reads its group's row and a call its
+ *     target's row.
+ *   - `clamp`: the arithmetic, `pcrec_wclamp_*` (finite saturates at U - 1)
+ *     or `pcrec_sat_*` at `MRL_MINW_MAX` (finite saturates at U).
+ *   - `any`: what a node whose kind row says ANY counts (`row_cwmax`).
+ *   - `col`: which table column a row read takes (0 lo, 1 hi, 2 hs). */
+typedef struct {
+    const PcrecGroupTab *tab;
+    long long any;
+    bool      clamp;
+    int       col;
+} WMode;
+
+enum { WCOL_LO, WCOL_HI, WCOL_HS };
+
+static const WMode wm_global_max = { NULL, PCREC_W_UNBOUNDED, false, WCOL_HI };
+
+/* The mode's sum: the clamped pair or the plain one. */
+static long long wm_add(const WMode *m, long long a, long long b)
+{
+    return m->clamp ? pcrec_wclamp_add(a, b) : pcrec_sat_add(a, b, MRL_MINW_MAX);
+}
+
+/* The mode's product: the clamped pair or the plain one. */
+static long long wm_mul(const WMode *m, long long a, long long b)
+{
+    return m->clamp ? pcrec_wclamp_mul(a, b) : pcrec_sat_mul(a, b, MRL_MINW_MAX);
+}
+
+/* Group `g`'s value in the mode's column. A group that is not a row of the
+ * table cannot be read here (the rows are closed under the edges every
+ * lookbehind entry follows, §6.2.1 "Rows"); if one were, the answer is the
+ * column's safe top for a maximum and 0 for the minimum, which refuses. */
+static long long wm_row(const WMode *m, int g)
+{
+    const PcrecGroupTab *t = m->tab;
+    if (g < 0 || g > t->ncap || !t->row[g] || !t->settled[g])
+        return m->col == WCOL_LO ? 0 : PCREC_W_UNBOUNDED;
+    return m->col == WCOL_LO ? t->lo[g] : m->col == WCOL_HI ? t->hi[g] : t->hs[g];
+}
+
+/* A backreference's value from the table: its group's row, or over a
+ * duplicated name's run the widest (the narrowest for the minimum). */
+static long long wm_bref(const WMode *m, const Ast *a)
+{
+    long long v = m->col == WCOL_LO ? LLONG_MAX : 0;
+    for (int i = 0; i < a->u.bref.nrefs; i++) {
+        long long r = wm_row(m, a->u.bref.refs[i]);
+        if (m->col == WCOL_LO ? r < v : r > v) v = r;
+    }
+    return a->u.bref.nrefs > 0 ? v : 0;
+}
+
+/* An inline group `a` (an `A_CAP`) that is a SETTLED row of the table and
+ * is that row's region root: its row already holds the walk of its body, so
+ * the walk reads it in O(1) instead of re-walking. Never at the table's own
+ * evaluation of the row (it walks the root's CHILD, and the row is not
+ * settled yet). Returns false when the shortcut does not apply. */
+static bool wm_cap_row(const WMode *m, const Ast *a, long long *out)
+{
+    const PcrecGroupTab *t = m->tab;
+    if (!t) return false;
+    int g = a->u.cap.no;
+    if (g <= 0 || g > t->ncap || !t->row[g] || !t->settled[g] || t->root[g] != a)
+        return false;
+    *out = wm_row(m, g);
+    return true;
+}
+
 /* The widest character count of a node whose kind row answers for its
  * text: none for ZERO, `any` for ANY (a match-time length: unbounded for
- * `pcrec_cwmax`, 1 for `pcrec_cwmax_static`). An OWN kind has its own arm
- * and never asks; it would get the safe top. */
+ * `pcrec_cwmax` and `hi`, 1 for the bound `hs`). An OWN kind has its own
+ * arm and never asks; it would get the safe top. */
 static long long row_cwmax(const Ast *a, long long any)
 {
     switch (pcrec_ast_row(a).text) {
@@ -492,30 +607,43 @@ static long long row_cwmax(const Ast *a, long long any)
     return PCREC_W_UNBOUNDED;
 }
 
+/* The narrowest character count of a node whose kind row answers for its
+ * text: 0 for ZERO and for ANY (a match-time length can be empty, so 0 is
+ * exact: a group can publish an empty capture, a variable can be empty), and
+ * the safe 0 for an OWN kind, which has its own arm and never asks. */
+static long long row_cwmin(const Ast *a)
+{
+    switch (pcrec_ast_row(a).text) {
+    case KTEXT_ZERO: return 0;
+    case KTEXT_ANY:  return 0;
+    case KTEXT_OWN:  break;
+    }
+    return 0;
+}
+
 /* [M6.6.2 wave A, RE-AIMED AT M5.0 STAGE 2] THE MAXIMUM WIDTH IN
  * **CHARACTERS** — `pcrec_cwmax`, which until the utf8 backend landed was
  * spelled `pcrec_maxw` and documented as BYTES. utf8_design.md §5.6 measured
- * that the unit its ONE consumer (module `lookaround`'s fixed-width rule, at
- * both of its timings) always needed is the one 10.46 measures lookbehind
- * length in — CHARACTERS: `(?<=[a\x{3b1}])x`, one branch that is one
- * character and one-OR-two bytes, compiles there with MAXLOOKBEHIND = 1 —
- * and that the recurrence already computed it (every class counted 1, which
- * in bytes was an assumption the encoding could break and in characters is a
- * DEFINITION no encoding can). Under `byte` the two units coincide, so the
- * re-aim moved no published value; `pcrec_maxw` the BYTE-unit function
- * RETIRED with the rename, because §5.6.2's grep found it had no other
- * consumer in the product at all.
+ * that the unit the lookbehind width rule (at both of its timings) always
+ * needed is the one 10.46 measures lookbehind length in — CHARACTERS:
+ * `(?<=[a\x{3b1}])x`, one branch that is one character and one-OR-two bytes,
+ * compiles there with MAXLOOKBEHIND = 1 — and that the recurrence already
+ * computed it (every class counted 1, which in bytes was an assumption the
+ * encoding could break and in characters is a DEFINITION no encoding can).
+ * Under `byte` the two units coincide, so the re-aim moved no published
+ * value. Its readers: the lookbehind entries below (`hi`, `hs`), the call
+ * graph's published `cwmax`, and the global `pcrec_cwmax` (src/facts/
+ * endwin.c, startanch.c).
  *
- * It is `pcrec_cwmin`'s partner, and for the lookbehind consumer the pair
- * must be EXACT ([VLOOKBEHIND] vlookbehind.md §5.2): the stored pair
- * `[cwmin, cwmax]` per branch picks the emission row (one-length when equal,
- * the candidate range otherwise) and switches the 255 cap on for every
- * branch once any varies. A loose answer is the wrong row and a wrong cap: an
- * over-estimate makes a one-length branch vary (moved bytes, and refusals
- * libpcre2 does not make); an UNDER-estimate drops the farthest candidates
- * (the artifact never tries a start the body can reach), the silent
- * miscompile. Where an arm cannot answer exactly, PCREC_W_UNBOUNDED is its
- * answer, and the width rule refuses.
+ * For the lookbehind rule the pair must be EXACT ([VLOOKBEHIND]
+ * vlookbehind.md §5.2): the stored pair `[lo, hi]` per branch picks the
+ * emission row (one-length when equal, the candidate range otherwise) and
+ * switches the 255 cap on for every branch once any varies. A loose answer is
+ * the wrong row and a wrong cap: an over-estimate makes a one-length branch
+ * vary (moved bytes, and refusals libpcre2 does not make); an UNDER-estimate
+ * drops the farthest candidates (the artifact never tries a start the body
+ * can reach), the silent miscompile. Where an arm cannot answer exactly,
+ * PCREC_W_UNBOUNDED is its answer, and the width rule refuses.
  *
  * THE SWITCH IS EXHAUSTIVE WITH NO DEFAULT ARM for `pcrec_minw`'s reason, one
  * step stronger: a new kind inheriting a `default: return 0` here would claim
@@ -529,20 +657,16 @@ static long long row_cwmax(const Ast *a, long long any)
  *
  * WHAT IS UNBOUNDED, and each is a decision rather than a fallthrough:
  *   - `rmax == -1`: no static ceiling on the repetition count.
- *   - `A_BREF`: a backreference consumes its referenced capture, a
- *     MATCH-TIME quantity. `pcrec_cwmin` answers 0 EXACTLY (a group can
- *     publish an empty capture); the upper end has no such exact answer,
- *     because the referenced group's own width is not reachable from this
- *     node (it holds candidate NUMBERS, not the group's AST) and a quantified
- *     group's published capture is whatever its LAST iteration consumed. So:
- *     unbounded, deliberately. libpcre2 bounds a backreference by its
- *     group's width and accepts `(a)(?<=\1)x`; pcrec does not build that
- *     yet ([VLOOKBEHIND] stage 2), and `pcrec_cwmax_static` below is how the
- *     lookbehind rule tells "not built" from "unbounded" (review r4 F1).
+ *   - `A_BREF` WITHOUT A TABLE: a backreference consumes its referenced
+ *     capture, a MATCH-TIME quantity, and the referenced group's width is
+ *     not reachable from this node (it holds group NUMBERS, not the group's
+ *     AST). So the global entries answer the kind row's ANY: unbounded, as
+ *     they always have. WITH the group table ([VLOOKBEHIND] stage 2, §6.2.3)
+ *     it reads its group's row, which is libpcre2's bound: a backreference
+ *     is at most as long as its group.
  *
- * `any` is what a node whose kind row says ANY counts (`row_cwmax`); the two
- * public entries below are this one walk with its two values. */
-static long long cwmax_walk(const Ast *a, long long any)
+ * `m` is the mode (`WMode` above); the global entry passes the plain one. */
+static long long cwmax_walk(const Ast *a, const WMode *m)
 {
     long long acc = 0;
 
@@ -557,10 +681,10 @@ static long long cwmax_walk(const Ast *a, long long any)
          * multi-byte encoding first. Its own arm, not `A_CLASS`'s label
          * list: the census's no-shared-arm rule (run_wclass_census.sh [5b]). */
         case A_WCLASS:
-            return pcrec_sat_add(acc, 1, MRL_MINW_MAX);
+            return wm_add(m, acc, 1);
         case A_CLASS:
             /* One CHARACTER, exactly and by definition — see the header. */
-            return pcrec_sat_add(acc, 1, MRL_MINW_MAX);
+            return wm_add(m, acc, 1);
         case A_EMPTY:
         case A_EOL:
         /* The assertions consume no byte at their widest either: `\b`/`\B`
@@ -574,67 +698,61 @@ static long long cwmax_walk(const Ast *a, long long any)
         /* [M6.6.2] 0 for `pcrec_minw`'s arm's reason, read at the other end of
          * the interval: a lookaround consumes nothing on EVERY path, not
          * merely on some, so 0 is exact at the maximum as well as at the
-         * minimum. See that arm for why a lookbehind's width does not appear
-         * here either.
+         * minimum.
          *
-         * THIS IS THE ARM WHOSE OWN CONSUMER IS THE FIXED-WIDTH RULE, so the
+         * THIS IS THE ARM WHOSE OWN READER IS THE FIXED-WIDTH RULE, so the
          * exactness matters twice: a NESTED lookaround inside a lookbehind
          * branch (`(?<=a(?=b)c)`) contributes 0 at both ends, which makes that
          * branch fixed-width 2 rather than variable — the answer libpcre2
          * gives. The body is not descended into. */
         case A_LOOK:
-        /* UNBOUNDED — see the header. This is where minw's "and it is EXACT"
-         * argument does not carry over to maxw. */
-        case A_BREF:
         case A_VAR:
         case A_CALLOUT:
             /* [INLINE-C] 1a: the kind's ROW answers (`row_cwmax`): its text
-             * column is ZERO for every kind above the backreference and ANY
-             * for the two below it. */
-            return pcrec_sat_add(acc, row_cwmax(a, any), MRL_MINW_MAX);
-        /* [DD-14] UNBOUNDED UNLESS THE FIXPOINT HAS SAID OTHERWISE, and the
-         * asymmetry with `pcrec_minw`'s arm is the whole point of this file
-         * having two headers.
+             * column is ZERO for every kind above the variable and ANY for
+             * the variable and a consuming callout (`any`: unbounded for a
+             * maximum, 1 for the bound `hs`). */
+            return wm_add(m, acc, row_cwmax(a, m->any));
+        /* A backreference: its group's row with the table, the kind row's ANY
+         * without one — see the header. */
+        case A_BREF:
+            return wm_add(m, acc, m->tab ? wm_bref(m, a) : row_cwmax(a, m->any));
+        /* [DD-14] WITH THE TABLE, the target's row ([VLOOKBEHIND] stage 2:
+         * a call in a lookbehind reads the same table a reference does).
+         * WITHOUT ONE, UNBOUNDED UNLESS THE FIXPOINT HAS SAID OTHERWISE.
          *
          * This function's safe direction is OVER-estimating, and unbounded is
          * the top of it. A recursive callee's maximum width genuinely IS
          * unbounded, and design §3.4(d) measured that libpcre2 refuses exactly
-         * that inside a lookbehind (error 125). `A_BREF`'s arm one up stops
-         * there for the same reason and has no fixpoint to consult.
+         * that inside a lookbehind (error 125).
          *
          * [DD-14.LB] TIGHTENED FOR AN ACYCLIC CALLEE, AND ONLY THROUGH THE
-         * MEMO — which is the tightening the wave-B+C text at this arm
-         * chartered, in the words it chartered it in: "for an ACYCLIC callee
-         * `callgraph.c` can supply an exact finite maximum, and a fixed-width
-         * lookbehind branch containing a non-recursive call would then
-         * compile. Tightening this arm is safe only THROUGH that memo —
-         * deriving it here by following `u.call.body` is design §4.4's hang,
-         * and an under-estimate is this file's silent miscompile."
+         * MEMO: deriving it here by following `u.call.body` is design §4.4's
+         * hang, and an under-estimate is this file's silent miscompile.
          *
-         * `cwmax_known` IS WHAT MAKES READING IT SAFE AT EVERY TIMING. This
-         * function is called from module `lookaround`'s parse hook, where the
-         * fixpoint has NOT run and `.body` is NULL — and the arena zeroes
-         * `cwmax_known` to false, so at that timing this arm answers exactly
-         * what it answered before the memo existed. The flag is the field, not
-         * a guard on it: a bare `cwmax` would have an arena zero of 0, which is
-         * an UNDER-estimate, which is this file's silent miscompile and on a
-         * negative lookbehind a false match.
-         *
-         * P13 IS DISCHARGED FOR THE SWITCH AND NOW FOR THE FIXPOINT. Design
-         * §4.4b made this arm conditional on `lookaround_design.md` §11 wave A
-         * having landed, because `pcrec_maxw` did not exist when the design was
-         * written; the pair is symmetric here and, since [DD-14.LB], in
-         * `src/opt/callgraph.c` as well. */
+         * `cwmax_known` IS WHAT MAKES READING THE PUBLISHED VALUE SAFE AT
+         * EVERY TIMING. The global entry may be asked before the fixpoint
+         * has run, where `.body` is NULL — and the arena zeroes `cwmax_known`
+         * to false, so at that timing this arm answers exactly what it
+         * answered before the memo existed. The flag is the field, not a
+         * guard on it: a bare `cwmax` would have an arena zero of 0, an
+         * UNDER-estimate. (The lookbehind entries do not read it: a
+         * lookbehind with a call is judged at `pcrec_postresolve`, with the
+         * table.) */
         case A_CALL:
-            return pcrec_sat_add(acc, a->u.call.cwmax_known ? a->u.call.cwmax
-                                                          : PCREC_W_UNBOUNDED, MRL_MINW_MAX);
+            if (m->tab) return wm_add(m, acc, wm_row(m, a->u.call.target));
+            return wm_add(m, acc, a->u.call.cwmax_known ? a->u.call.cwmax
+                                                        : PCREC_W_UNBOUNDED);
         case A_CAT:
-            acc = pcrec_sat_add(acc, cwmax_walk(a->r, any), MRL_MINW_MAX);
+            acc = wm_add(m, acc, cwmax_walk(a->r, m));
             a = a->l;
             continue;
-        case A_CAP:
+        case A_CAP: {
+            long long v;
+            if (wm_cap_row(m, a, &v)) return wm_add(m, acc, v);
             a = a->l;
             continue;
+        }
         /* `cwmax(A_ATOMIC(X)) <= cwmax(X)`, and the bound is used as an upper
          * one so `<=` is all this file needs. `pcrec_minw`'s arm calls the
          * atomic group TRANSPARENT because the cut removes MATCHES and never
@@ -648,12 +766,12 @@ static long long cwmax_walk(const Ast *a, long long any)
             continue;
         case A_ALT: {
             /* The left-nested spine, iteratively: `pcrec_minw`'s arm. */
-            long long m = LLONG_MIN;
+            long long mx = LLONG_MIN;
             PCREC_SPINE_EACH(b, a, A_ALT) {
-                long long r = cwmax_walk(b, any);
-                if (r > m) m = r;
+                long long r = cwmax_walk(b, m);
+                if (r > mx) mx = r;
             }
-            return pcrec_sat_add(acc, m, MRL_MINW_MAX);
+            return wm_add(m, acc, mx);
         }
         case A_REP: {
             /* `rmax == -1` (unbounded) IS special here, unlike in `minw`:
@@ -662,14 +780,21 @@ static long long cwmax_walk(const Ast *a, long long any)
              *
              * Note what the saturating multiply then does for free, and it
              * is the whole reason PCREC_W_UNBOUNDED shares MRL_MINW_MAX's
-             * value: `pcrec_sat_mul(UNBOUNDED, 0, MRL_MINW_MAX)` is 0, so
-             * `(?:\b)*` and `(?:)*` answer 0 rather than "unbounded" — a
-             * zero-width body repeated any number of times still consumes
-             * nothing, and a lookbehind branch made of them is legitimately
-             * fixed-width. */
-            long long reps = a->u.rep.rmax < 0 ? PCREC_W_UNBOUNDED
-                                               : (long long)a->u.rep.rmax;
-            return pcrec_sat_add(acc, pcrec_sat_mul(reps, cwmax_walk(a->l, any), MRL_MINW_MAX), MRL_MINW_MAX);
+             * value: `UNBOUNDED * 0` is 0 in both pairs, so `(?:\b)*` and
+             * `(?:)*` answer 0 rather than "unbounded" — a zero-width body
+             * repeated any number of times still consumes nothing, and a
+             * lookbehind branch made of them is legitimately fixed-width.
+             *
+             * A count of 0 answers without walking the body: `0 * x` is 0
+             * in both pairs. In EVERY mode, the bound `hs` included
+             * ([VLOOKBEHIND], the owner's ruling 2026-12-02,
+             * "zero-count-accept: width"): `(?<=(?:a+){0}x)y` is width 1
+             * and compiles, where libpcre2's lexical check refuses it
+             * (err 125) -- pcrec accepts more (pattern_language.md §7.4). */
+            const long long reps = a->u.rep.rmax < 0 ? PCREC_W_UNBOUNDED
+                                                     : (long long)a->u.rep.rmax;
+            if (reps == 0) return acc;
+            return wm_add(m, acc, wm_mul(m, reps, cwmax_walk(a->l, m)));
         }
         }
         /* No default arm: see `pcrec_minw`'s trap and the header. Returning
@@ -681,84 +806,77 @@ static long long cwmax_walk(const Ast *a, long long any)
 }
 
 /* The greatest width in CHARACTERS, a match-time length (a backreference,
- * a variable, a consuming callout) unbounded: the header above. */
+ * a variable, a consuming callout) unbounded: the header above. The global
+ * entry: no table, plain arithmetic. */
 long long pcrec_cwmax(const Ast *a)
 {
-    return cwmax_walk(a, PCREC_W_UNBOUNDED);
-}
-
-/* The greatest width in CHARACTERS with every match-time length counted as
- * one character: what the pattern's own text bounds. Finite where
- * `pcrec_cwmax` is unbounded exactly when the match-time lengths' own sizes
- * are the only unbounded part, which is the lookbehind rule's "not built"
- * case rather than its "unbounded" one (`mod_lookaround.c` `la_widths`). One
- * rather than 0 so an unbounded repeat of one (`\1{2,}`, `(?:${v})*`) stays
- * unbounded, as libpcre2 judges it (err 125). Never a width to emit from:
- * it is not a bound on anything. */
-long long pcrec_cwmax_static(const Ast *a)
-{
-    return cwmax_walk(a, 1);
+    return cwmax_walk(a, &wm_global_max);
 }
 
 /* [M5.0 stage 2] THE MINIMUM WIDTH IN CHARACTERS — `pcrec_cwmax`'s partner
  * and `pcrec_minw`'s twin one unit over (utf8_design.md §5.6.3). Its one
- * consumer is the lookbehind width rule `pcrec_cwmax` serves, and there the
+ * reader is the lookbehind entry `lo` below (with the group table, or
+ * none at parse; tests/mrl/cwmax_check.c sweeps it with none). The global
+ * `pcrec_cwmin` had no production reader left and was deleted (r146
+ * STRUCTURE-10). There the
  * answer must be EXACT ([VLOOKBEHIND] vlookbehind.md §5.2): an under-estimate
- * opens the pair (`cwmin != cwmax`), which moves a one-length branch to the
+ * opens the pair (`lo != hi`), which moves a one-length branch to the
  * candidate range (moved bytes) and switches the 255 cap on (refusals
  * libpcre2 does not make); an over-estimate drops the nearest candidates.
- * `u.call.cwmin`'s arena zero is the value before the call graph's fixpoint
- * writes it; until then `cwmax_known` is false, the call's width is
- * unbounded, and the parse hook defers the rule to `pcrec_postresolve`
- * (internal.h's own table).
+ *
+ * WITHOUT A TABLE a backreference, a variable and a consuming callout answer
+ * 0 EXACTLY, `pcrec_minw`'s measured argument (a group can publish an empty
+ * capture; the kind row's ANY), and a call answers 0, the safe direction for
+ * a reader without the table. WITH the group table a backreference reads
+ * its group's `lo` and a call its target's.
  *
  * `A_CLASS` IS EXACTLY 1 IN EVERY ENCODING — a class is one character by
  * definition — which with `cwmax`'s identical arm is what makes every
  * fixed-character variable-byte body (`.`, `[^a]`, `[a\x{3b1}]`) read
- * `cwmin == cwmax == 1` and compile as a fixed-width lookbehind, the §5.6
+ * `lo == hi == 1` and compile as a fixed-width lookbehind, the §5.6
  * population 10.46 accepts at MAXLOOKBEHIND 1.
  *
  * The switch is exhaustive with no default arm, `pcrec_minw`'s reason; the
  * iterative spine discipline is `pcrec_minw`'s too (K20). */
-long long pcrec_cwmin(const Ast *a)
+static long long cwmin_walk(const Ast *a, const WMode *m)
 {
     long long acc = 0;
 
     for (;;) {
         switch (a->k) {
-        /* [CLS-TREE] S4 (D-2): one character, `pcrec_cwmax`'s arm. */
+        /* [CLS-TREE] S4 (D-2): one character, `cwmax_walk`'s arm. */
         case A_WCLASS:
-            return pcrec_sat_add(acc, 1, MRL_MINW_MAX);
+            return wm_add(m, acc, 1);
         case A_CLASS:
-            return pcrec_sat_add(acc, 1, MRL_MINW_MAX);
+            return wm_add(m, acc, 1);
+        /* The kind row's TEXT column answers (`row_cwmin`), as `cwmax_walk`
+         * reads it through `row_cwmax`: ZERO kinds consume nothing, and an
+         * ANY kind's minimum is 0 (a match-time length can be empty). A
+         * lookaround consumes nothing in either unit; its body is not
+         * descended into, `pcrec_minw`'s arm's reason. */
         case A_EMPTY:
         case A_EOL:
         case A_CTX:
-        /* A backreference's minimum is 0 EXACTLY, `pcrec_minw`'s own measured
-         * argument (a group can publish an empty capture), and the unit does
-         * not change it: zero bytes is zero characters. */
-        case A_BREF:
         case A_VAR:
         case A_CALLOUT:
         case A_GSTART:
         case A_KRESET:
-        /* A lookaround consumes nothing in either unit; the body is not
-         * descended into, `pcrec_minw`'s arm's reason. */
         case A_LOOK:
-            return acc;
-        /* The callee's own minimum in CHARACTERS, read off the node —
-         * `u.call.cwmin`, filled by src/opt/callgraph.c's third fixpoint.
-         * The arena's zero is this function's SAFE direction (see the
-         * header), so a walker running before the fixpoint reads a sound 0. */
+            return wm_add(m, acc, row_cwmin(a));
+        case A_BREF:
+            return wm_add(m, acc, m->tab ? wm_bref(m, a) : row_cwmin(a));
         case A_CALL:
-            return pcrec_sat_add(acc, a->u.call.cwmin, MRL_MINW_MAX);
+            return wm_add(m, acc, m->tab ? wm_row(m, a->u.call.target) : 0);
         case A_CAT:
-            acc = pcrec_sat_add(acc, pcrec_cwmin(a->r), MRL_MINW_MAX);
+            acc = wm_add(m, acc, cwmin_walk(a->r, m));
             a = a->l;
             continue;
-        case A_CAP:
+        case A_CAP: {
+            long long v;
+            if (wm_cap_row(m, a, &v)) return wm_add(m, acc, v);
             a = a->l;
             continue;
+        }
         /* Transparent for `pcrec_minw`'s A_ATOMIC reason: the cut removes
          * MATCHES, never characters, so a lower bound on the body is a lower
          * bound on the group. */
@@ -767,20 +885,55 @@ long long pcrec_cwmin(const Ast *a)
             continue;
         case A_ALT: {
             /* The left-nested spine, iteratively: `pcrec_minw`'s arm. */
-            long long m = LLONG_MAX;
+            long long mn = LLONG_MAX;
             PCREC_SPINE_EACH(b, a, A_ALT) {
-                long long r = pcrec_cwmin(b);
-                if (r < m) m = r;
+                long long r = cwmin_walk(b, m);
+                if (r < mn) mn = r;
             }
-            return pcrec_sat_add(acc, m, MRL_MINW_MAX);
+            return wm_add(m, acc, mn);
         }
         case A_REP:
-            return pcrec_sat_add(acc,
-                               pcrec_sat_mul(a->u.rep.rmin, pcrec_cwmin(a->l), MRL_MINW_MAX),
-                               MRL_MINW_MAX);
+            /* A minimum of 0 answers without walking the body: `0 * x` is 0
+             * in both pairs. */
+            if (a->u.rep.rmin == 0) return acc;
+            return wm_add(m, acc, wm_mul(m, a->u.rep.rmin, cwmin_walk(a->l, m)));
         }
         /* No default arm: `pcrec_minw`'s trap, same safe value (0 under-
-         * estimates, which for THIS consumer means refuse). */
+         * estimates, which for THIS reader means refuse). */
         return 0;
     }
+}
+
+/* [VLOOKBEHIND] stage 2 THE LOOKBEHIND ENTRIES (vlookbehind.md §6.2.3): the
+ * three values the width rule reads per branch, in CHARACTERS, with the
+ * group table (NULL for a lookbehind settled at parse, which holds no
+ * reference and no call) and the CLAMPED arithmetic at both timings, so a
+ * finite length is never read as unbounded (§6.2.1, "Finite values clamp").
+ * The group table's own rows are filled by these same entries
+ * (src/opt/callgraph.c).
+ *   - `lo`: the least length (`cwmin_walk`);
+ *   - `hi`: the greatest length, a match-time length unbounded;
+ *   - `hs`: the BOUND: `hi`'s recurrence with a match-time length counted
+ *     as one character (a repeat maximum of 0 is 0, as in `hi`: the
+ *     owner's ruling 2026-12-02, "zero-count-accept: width"). It
+ *     replaces `pcrec_cwmax_static` (folded and deleted): `hs` unbounded is
+ *     the unbounded refusal, `hi` unbounded with `hs` finite is rule 0. */
+long long pcrec_lbw_lo(const Ast *a, const PcrecGroupTab *tab)
+{
+    const WMode m = { tab, 0, true, WCOL_LO };
+    return cwmin_walk(a, &m);
+}
+
+/* `hi`: see `pcrec_lbw_lo`'s header. */
+long long pcrec_lbw_hi(const Ast *a, const PcrecGroupTab *tab)
+{
+    const WMode m = { tab, PCREC_W_UNBOUNDED, true, WCOL_HI };
+    return cwmax_walk(a, &m);
+}
+
+/* `hs`: see `pcrec_lbw_lo`'s header. */
+long long pcrec_lbw_hs(const Ast *a, const PcrecGroupTab *tab)
+{
+    const WMode m = { tab, 1, true, WCOL_HS };
+    return cwmax_walk(a, &m);
 }

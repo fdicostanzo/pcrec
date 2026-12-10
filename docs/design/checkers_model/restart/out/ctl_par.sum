@@ -1,0 +1,98 @@
+
+== artifacts (build, status, kind): count
+   ('dflt', 'gap', None) 7
+   ('dflt', 'no-dfa', None) 70
+   ('dflt', 'no-scan', None) 9
+   ('dflt', 'ok', 'constant') 18
+   ('dflt', 'ok', 'seeded') 16
+   ('lever', 'gap', None) 17
+   ('lever', 'no-scan', None) 15
+   ('lever', 'ok', 'constant') 18
+   ('lever', 'ok', 'primed') 54
+   ('lever', 'ok', 'seeded') 16
+
+== model gaps / crashes (build, reason): count
+   ('lever', 'tables unread') 17
+   ('dflt', 'tables unread') 7
+
+== THE FOUR COUNTS (restart instances, every artifact that passed the faithfulness gate)
+  admit-sound     59970948
+  reject-UNSOUND  502172
+  admit-UNSOUND   0
+  reject-sound    17226247
+
+== theorem prediction vs actual: {'thm-ok': 77699367}
+
+== composed runs (row|gated|answer-right): count
+   ct|False|True 3001688
+   ct|True|True 3001688
+   d|False|True 3001688
+   d|True|True 3001688
+   g|False|False 2
+   g|False|True 3001686
+   g|True|True 3001688
+
+== per restart kind (tag, landing class, machine kind): admit-sound / reject-UNSOUND / admit-UNSOUND / reject-sound
+   entry-obs g constant                     1804968         0     0         0
+   entry-obs g primed                       3375397         0     0         0
+   entry-obs g seeded                       2145050         0     0         0
+   entry-skipacc g constant                 1804968         0     0         0
+   entry-skipacc g primed                   3210877     24750     0    139770
+   entry-skipacc g seeded                   1982666     14216     0    148168
+   fresh-move-extra-end-read ct constant     588538         0     0         0
+   fresh-move-extra-end-read ct primed       514506     24118     0    139634
+   fresh-move-extra-end-read ct seeded       880480     48236     0    279268
+   fresh-move-extra-end-read d primed         22368         0     0    117894
+   fresh-move-extra-end-read d seeded         62726         0     0         0
+   fresh-move-read ct constant              3459110         0     0         0
+   fresh-move-read ct primed                4633884         0     0         0
+   fresh-move-read ct seeded                2429108         0     0         0
+   fresh-move-read d primed                  885712         0     0         0
+   fresh-move-read d seeded                  308496         0     0         0
+   fresh-move-read g seeded                       0         6     0         0
+   fresh-move-unread ct constant            2870572         0     0         0
+   fresh-move-unread ct primed              3955626         0     0         0
+   fresh-move-unread ct seeded              1221124         0     0         0
+   fresh-move-unread d primed                745450         0     0         0
+   fresh-move-unread d seeded                245770         0     0         0
+   fresh-move-unread g seeded                     0         6     0         0
+   fresh-nomove-extra-end-read ct constant    253694         0     0         0
+   fresh-nomove-extra-end-read ct primed     240113         0     0    121411
+   fresh-nomove-extra-end-read ct seeded     404828         0     0    143248
+   fresh-nomove-read ct constant            1887388         0     0         0
+   fresh-nomove-read ct primed              2604787         0     0         0
+   fresh-nomove-read ct seeded              1228116         2     0      6638
+   fresh-nomove-unread ct constant          1633694         0     0         0
+   fresh-nomove-unread ct primed            2243263         0     0         0
+   fresh-nomove-unread ct seeded             680040         2     0      6638
+   none ct constant                         1405448         0     0         0
+   none ct primed                           1929692         0     0         0
+   none ct seeded                            849440         0     0         0
+   none d primed                             329093         0     0         0
+   none d seeded                             215736         0     0         0
+   none g seeded                                  0         2     0         0
+   stale-move-extra-end-read ct constant     588538         0     0         0
+   stale-move-extra-end-read ct primed            0     23635     0    654623
+   stale-move-extra-end-read ct seeded            0     52252     0   1155732
+   stale-move-extra-end-read d primed             0     12426     0    127836
+   stale-move-extra-end-read d seeded             0      2464     0     60262
+   stale-move-read ct constant              3459110         0     0         0
+   stale-move-read ct primed                      0     58703     0   4575181
+   stale-move-read ct seeded                      0     88202     0   2340906
+   stale-move-read d primed                       0     33990     0    851722
+   stale-move-read d seeded                       0     14516     0    293980
+   stale-move-read g seeded                       0         6     0         0
+   stale-move-unread ct constant            2870572         0     0         0
+   stale-move-unread ct primed                    0     35068     0   3920558
+   stale-move-unread ct seeded                    0     35950     0   1185174
+   stale-move-unread d primed                     0     21564     0    723886
+   stale-move-unread d seeded                     0     12052     0    233718
+   stale-move-unread g seeded                     0         6     0         0
+
+== machine level (per artifact): EN, s0-fresh, and whether a FRESH read-accept restart is unsound in bounds
+   ('constant', 'EN', 's0fresh', 'none-unsound', '-')                                             36  e.g. (?:a|bc)(?:b|)\b [dflt]; (?:a|bc)(?:b|)\b [lever]; (?:a|bc)(?:b|)c? [dflt]; (?:a|bc)(?:b|)c? [lever]
+   ('primed', 'EN', 's0fresh', 'none-unsound', '-')                                               54  e.g. (?:ab)*b(?<=ab) [lever]; (?<!a)(?<!bc)a* [lever]; (?<!ab)ac [lever]; (?<!bc)(?<!a)(?<!a) [lever]
+   ('seeded', 'EN', 's0fresh', 'none-unsound', '-')                                               30  e.g. (?:ab)*\b(?<=a) [dflt]; (?:ab)*\b(?<=a) [lever]; (?<!a)(?:a|bc)c? [dflt]; (?<!a)(?:a|bc)c? [lever]
+   ('seeded', 'en-false', 's0f-false', 'unsound-fresh-restart', '-')                               2  e.g. \bab(?:bcab)*c [dflt]; \bab(?:bcab)*c [lever]
+
+== known-defect rows (G2) and their unsound kinds

@@ -17,6 +17,7 @@
 #   scripts/boxqueue status                     runner, running job, each
 #                        pending job's last answer, recent ends
 #   scripts/boxqueue state KEY      the latest state of a job (exit 0 = green)
+#                        (every KEY argument below takes the SHORT key OWNER-REST or the FULL PRIO-OWNER-REST; norm_key)
 #   scripts/boxqueue after KEY      a readiness helper: 0 when KEY is green,
 #                        75 while it is pending/running/failed, 77 cancelled; 77 too
 #                        once KEY has been FAILED longer than BOXQUEUE_PREREQ_GRACE (1800 s,
@@ -262,8 +263,12 @@ command -v flock > /dev/null && [ -d /proc/self ] || { echo "boxqueue: needs flo
 mkq() { mkdir -p "$Q/pending" "$Q/running" "$Q/done" "$Q/failed" "$Q/.state" "$Q/.work" "$Q/.incoming"; }
 qlog() { printf '%s\n' "$*" >> "$Q/queue.log"; }
 
-valid_name() { [[ $1 =~ ^[0-9]+-[A-Za-z0-9_]+-[A-Za-z0-9_.-]+$ ]] && [[ $1 != *--* ]]; }
+valid_name() { [[ $1 =~ ^[0-9]+-([A-Za-z0-9_]+)-[A-Za-z0-9_.-]+$ ]] && [[ $1 != *--* ]] && [[ ${BASH_REMATCH[1]} =~ [A-Za-z_] ]]; }   # OWNER holds a non-digit
 key_of() { printf '%s\n' "${1#*-}"; }
+# norm_key K: the ONE reader of a job key given by a caller (state/after/retry/cancel; lanecheck asks through `state`). A job
+# has the FULL key PRIO-OWNER-REST (its pending/ name) and the SHORT key OWNER-REST; both forms are accepted everywhere and
+# reduce to the short one. A leading all-digit field followed by two more fields is a PRIO (an OWNER is a name: valid_name refuses an all-digit one, so a short key never reads as a full one).
+norm_key() { if [[ $1 =~ ^[0-9]+-[A-Za-z0-9_]+-[A-Za-z0-9_.-]+$ ]] && [[ $1 != *--* ]]; then printf '%s\n' "${1#*-}"; else printf '%s\n' "$1"; fi; }
 owner_of() { local k=${1#*-}; printf '%s\n' "${k%%-*}"; }
 prio_of() { printf '%s\n' "${1%%-*}"; }
 pending_jobs() { # names, in queue order
@@ -995,11 +1000,18 @@ cmd_start() {
     ensure_monitor
     if runner_live; then echo "boxqueue: runner live: $(cat "$Q/runner.pid" 2>/dev/null)"; return 0; fi
     rm -f "$Q/runner.pid"
+    # The LIVE queue's detached runner is the MAIN tree's script, never a lane worktree's copy (wtprune removes the copy
+    # under the runner; queuemon died so 2026-12-06). A scratch queue (PCREC_BOXQUEUE_DIR, every self-test) keeps $self.
+    local rself=$self
+    if [ -z "${PCREC_BOXQUEUE_DIR:-}" ]; then
+        local mcommon; mcommon=$(git -C "$here" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) \
+            && [ -f "$(dirname "$mcommon")/scripts/boxqueue" ] && rself=$(dirname "$mcommon")/scripts/boxqueue
+    fi
     (   # CLOSE-INHERITED-FDS: an `add` from inside a boxlock holder (a chain stage) must not hand the
         # detached runner the holder's lock fd, or the box lock lives as long as the runner
         for f in /proc/$BASHPID/fd/*; do f=${f##*/}; [ "$f" -gt 2 ] 2>/dev/null && [ "$f" -lt 255 ] && eval "exec $f>&-"; done
         unset PCREC_BOXLOCK_HELD
-        exec setsid bash "$self" run ${args[@]+"${args[@]}"} < /dev/null >> "$Q/runner.out" 2>&1
+        exec setsid bash "$rself" run ${args[@]+"${args[@]}"} < /dev/null >> "$Q/runner.out" 2>&1
     ) &
     disown
     local i; for i in $(seq 50); do [ -s "$Q/runner.pid" ] && break; sleep 0.1; done
@@ -1119,7 +1131,7 @@ JOB
 }
 
 cmd_state() { # state KEY -> pending|running|green|failed|cancelled|requeued|none
-    local k=$1 d oc
+    local k d oc; k=$(norm_key "$1")
     find_pending "$k" > /dev/null && { echo pending; return 1; }
     find_running "$k" > /dev/null && { echo running; return 1; }
     d=$(latest_end "$k") || { echo none; return 1; }
@@ -1127,7 +1139,8 @@ cmd_state() { # state KEY -> pending|running|green|failed|cancelled|requeued|non
     echo "$oc"; [ "$oc" = green ]
 }
 cmd_after() {
-    local s; s=$(cmd_state "$1")
+    local s k; k=$(norm_key "$1"); s=$(cmd_state "$1")
+    set -- "$k"
     case "$s" in
         green) exit 0 ;;
         pending|running) echo "waiting on $1 ($s)"; exit 75 ;;
@@ -1141,14 +1154,14 @@ cmd_after() {
 cmd_retry() {
     local ns=""; [ "${1:-}" = --no-start ] && { ns=--no-start; shift; }
     [ $# = 1 ] || die "usage: boxqueue retry [--no-start] KEY"
-    local k=$1 d n
+    local k d n; k=$(norm_key "$1")
     find_pending "$k" > /dev/null || find_running "$k" > /dev/null && { echo "boxqueue: $k is already pending/running" >&2; exit 65; }
     d=$(latest_end "$k") || { echo "boxqueue: no ended run of $k" >&2; exit 65; }
     n=${d##*/}; n=${n#*-}
     bash "$self" add --name "$n" $ns "$d/job"
 }
 cmd_cancel() {
-    local k=$1 n rd
+    local k n rd; k=$(norm_key "$1")
     n=$(find_pending "$k") || {
         if rd=$(find_running "$k"); then cancel_running "$rd"; return 0; fi
         echo "boxqueue: $k is not pending" >&2; exit 65; }

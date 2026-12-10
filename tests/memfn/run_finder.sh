@@ -12,6 +12,7 @@
 #
 # Env: CC (tests/lib/cc_resolve.sh's), LIB, TMPDIR.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 . "$ROOT/tests/lib/cc_resolve.sh"
@@ -194,12 +195,19 @@ for row in E-func:$PURITY_TRACED_EFUNC E-generic:$PURITY_TRACED_EGENERIC; do
 done
 "$WORK/fx" --purity-control > "$WORK/control.log" 2>&1
 purity_plant() {   # purity_plant NAME OLD NEW: one-line plant, RED + control moved
-    local name=$1 old=$2 new=$3 pd="$WORK/plant_$1" pn pbuilt=1
+    # keyed by content (window_split.md §7.4): the one family file holding the line
+    local name=$1 old=$2 new=$3 pd="$WORK/plant_$1" pn pbuilt=1 pf_ f_
     mkdir -p "$pd/src" "$pd/obj"
     cp "$ROOT"/memfn/src/*.c "$ROOT"/memfn/src/*.h "$ROOT"/memfn/src/*.def "$pd/src/"
+    pf_=
+    for f_ in $(cd "$ROOT/memfn/src" && ls window*.c kit_pick.c kit_pos.c 2>/dev/null); do
+        grep -qxF -- "$old" "$ROOT/memfn/src/$f_" && pf_="$pf_ $f_"
+    done
+    pf_=${pf_# }
+    case "$pf_" in ''|*' '*) pf_=window.c ;; esac   # none or several: the one-line check below reads red
     awk -v o="$old" -v n="$new" '$0 == o { print n; next } { print }' \
-        "$ROOT/memfn/src/window.c" > "$pd/src/window.c"
-    pn=$(diff "$ROOT/memfn/src/window.c" "$pd/src/window.c" | grep -c '^>')
+        "$ROOT/memfn/src/$pf_" > "$pd/src/$pf_"
+    pn=$(diff "$ROOT/memfn/src/$pf_" "$pd/src/$pf_" | grep -c '^>')
     for s in "$pd"/src/*.c; do
         "$CC" -std=gnu11 -O1 -I"$ROOT/memfn/include" -I"$ROOT/memfn/src" -c \
             -o "$pd/obj/$(basename "${s%.c}").o" "$s" || pbuilt=0

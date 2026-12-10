@@ -8,7 +8,7 @@
 # floored by `default deny witnesses`.
 # Re-aimed by lane bsu1 (R-47 U1, block_span.md §10.2): wf_span_head retired into THE SPAN FORM TABLE (wfS); the plant is now T-deny's predicate never holding.
 SAB_ID="S3281-span-loop-deny-ignored"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_span.c"
 SAB_SUITES="g2win"
 SAB_DESC="the span form table's T-deny never holds: --memfn=no-span-loop loops past the head, G2's window family's long-row deny witnesses must red"
 SAB_DOC_FIGURE="G2's WINDOW family (memfn/tests/run_g2_win.sh, arm g2win), the long rows' deny witnesses: lane formsfixb 2026-11-17. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3281."

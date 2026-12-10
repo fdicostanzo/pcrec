@@ -20,6 +20,7 @@
 # "core/internal.h"` planted, which must FAIL. The population — include
 # lines read, undefined symbols listed — is printed and must be non-zero.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 ROOT="$1"
 W="${2:-$(mktemp -d)}"

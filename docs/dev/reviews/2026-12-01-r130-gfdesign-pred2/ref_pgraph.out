@@ -1,0 +1,14 @@
+left   /a/ & /b*/                   'a': WHOLE F SEARCHED None FIND-ALL []
+left   /a/ & ~/b*/                  'a': WHOLE H SEARCHED ('a', 0) FIND-ALL [('a', 0)]
+left   /ab/ & /a/                   'ab': WHOLE F SEARCHED None FIND-ALL []
+left   /\d+/ & /^\d$/               '1': WHOLE H SEARCHED ('1', 0) FIND-ALL [('1', 0)] | '12': WHOLE F SEARCHED ('1', 0) FIND-ALL [('1', 0), ('2', 1)] | 'a12 1': WHOLE F SEARCHED ('1', 1) FIND-ALL [('1', 1), ('2', 2), ('1', 4)] | '12 3': WHOLE F SEARCHED ('1', 0) FIND-ALL [('1', 0), ('2', 1), ('3', 3)]
+left   /x${/a$/ & /a/}y/            'xay': WHOLE H SEARCHED ('xay', 0) FIND-ALL [('xay', 0)]
+left   /a(?=b)/ & /a/               ERROR operand-context (operand-context: a lookahead may read past the operand's end)
+left   /(?i)${/(?![ab])./}/         'A': WHOLE F SEARCHED None FIND-ALL [] | 'a': WHOLE F SEARCHED None FIND-ALL [] | 'c': WHOLE H SEARCHED ('c', 0) FIND-ALL [('c', 0)] | 'C': WHOLE H SEARCHED ('C', 0) FIND-ALL [('C', 0)]
+left   /a(?<=xa)/ & /a/             ERROR operand-context (operand-context: a lookbehind may read before the operand's start)
+left   /a\b/ & /a/                  ERROR operand-context (operand-context: a lookahead may read past the operand's end)
+left   /a/ & /a(?=b)/               ERROR operand-context (operand-context: a lookahead may read past the operand's end)
+left   /b/ & /(?<=a)b/              ERROR operand-context (operand-context: a lookbehind may read before the operand's start)
+left   /(?<=a)b/ & /b/              ERROR operand-context (operand-context: a lookbehind may read before the operand's start)
+left   /x${/a$b?/ & /a/}y/          'xay': WHOLE H SEARCHED ('xay', 0) FIND-ALL [('xay', 0)]
+left   /x${/^a/ & /a/}y/            'xay': WHOLE H SEARCHED ('xay', 0) FIND-ALL [('xay', 0)]

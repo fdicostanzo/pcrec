@@ -1,0 +1,10 @@
+  dflt-chk     WRONG            4
+  dflt-chk     ok               1
+  dflt-def     WRONG            4
+  dflt-def     ok               1
+  lever-chk    WRONG            4
+  lever-chk    ok               1
+  lever-def    WRONG            4
+  lever-def    ok               1
+== rsexec DONE 5 patterns, 16 bad artifacts
+== rsexec VERDICT RED

@@ -89,6 +89,7 @@ trace are never read to find a mover. Prints `checks passed: N` /
 `checks failed: N`.
 """
 import argparse
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 import concurrent.futures
 import os
 import re
@@ -177,6 +178,32 @@ C9_MARCH = [[], ['-march=x86-64'], ['-march=x86-64-v2'], ['-march=sandybridge'],
             ['-march=x86-64-v3'], ['-march=x86-64-v4'], ['-mgeneral-regs-only']]
 
 
+# K177 (limits.md 8.5 para 3b): a VM artifact that declined its DFA over the
+# emitted-size cap stamps the DECLINED artifact's own byte figure, in the define
+# and in the struct initializer. That figure is the artifact's SIZE, so it moves
+# with the target text exactly as the artifact's size does (a few stamp bytes);
+# it is no mover and no scaffolding. It is set aside on every text leg, and
+# bounded instead (fig_issues): ON's figure may exceed OFF's by at most ON's
+# own SIMD_GUARDED_BYTES, and never below OFF's.
+FIGURE = re.compile(r'(emitted-size cap: )(\d+)( bytes)')
+
+
+def fig_norm(text):
+    return FIGURE.sub(r'\1N\3', text)
+
+
+def fig_issues(toff, ton):
+    fo, fn = FIGURE.findall(toff), FIGURE.findall(ton)
+    if [m[1] for m in fo] == [m[1] for m in fn]:
+        return []
+    g = GUARDED.search(ton)
+    bound = int(g.group(1), 16) if g else 0
+    if len(fo) != len(fn):
+        return ['size figure: %d stamp(s) OFF, %d ON' % (len(fo), len(fn))]
+    return ['size figure: ON %s vs OFF %s moved by more than SIMD_GUARDED_BYTES %d' % (b[1], a[1], bound)
+            for a, b in zip(fo, fn) if not 0 <= int(b[1]) - int(a[1]) <= bound]
+
+
 def sh(cmd, timeout=120, **kw):
     try:
         return subprocess.run(cmd, capture_output=True, timeout=timeout, **kw)
@@ -202,7 +229,8 @@ def diff_lines(a, b):
 
 def text_legs(toff, ton, t, adm, aside=0):
     """The text-only legs on one cell: (mover, {fn: vw}, [issue])."""
-    issues = []
+    issues = fig_issues(toff, ton)
+    toff, ton = fig_norm(toff), fig_norm(ton)
     fam_target = '%s:%s' % (t['family'], t['name'])
     vws = {l['vw'] for l in adm}
     headers = {l['header'] for l in adm}
@@ -493,6 +521,7 @@ def main():
                 with open(offpp, 'w', encoding='utf-8', errors='surrogateescape') as f:
                     f.write(toffm)
             x, y = pp(offpp), pp(onpp)
+            x, y = (fig_norm(x) if x else x), (fig_norm(y) if y else y)
             if x is None or y is None:
                 rec['issues'].append('(b) preprocessing failed')
             else:

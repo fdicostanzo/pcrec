@@ -94,3 +94,8 @@ tests/startset/reseed.rxt:176	--features all	283f3a5c62283f3c216129617c615b78795
 tests/startset/reseed.rxt:250	--features all	5c42283f3c3d62632964
 tests/startset/reseed.rxt:54	--features all	283f3a5c627c7a5b78795d2979
 tests/startset/reseed.rxt:86	--features all	283f3a20207c5c627c2078792979
+# pinregen k178tri: K178 never-match movers (accepted d3 records fall) (2026-12-06): +4 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/lookaround/product_never.rxt:22	--features lookaround	283f3c3d616229283f3c21622963
+tests/lookaround/product_never.rxt:37	--features lookaround	283f3c3d61626329283f3c21632964
+tests/lookaround/product_never.rxt:47	--features lookaround	283f3c3d615b62635d29283f3c215b62635d2978
+tests/lookaround/product_never.rxt:57	--features lookaround	283f3c3d616129283f3c21612978

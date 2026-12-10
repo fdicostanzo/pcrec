@@ -176,6 +176,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
@@ -219,10 +220,9 @@ die()    { bad "$1"; finish; }
 # design's four-axis identity gate (subroutines_design.md §9, [DD-14] wave
 # E) succeeds it, pinned at post-wave-A main. Filtering the #define lines
 # out of the comparison was considered and rejected: "a filtered gate is a
-# check-design failure" is this file's own precedent. So: REFUSE, loudly.
-if grep -q 'PCREC_ERR_INTERNAL' "$ROOT_DIR/src/gen/emit_dfa.c" 2>/dev/null; then
-    die "RETIRED: the subject tree carries [DD-14] wave A's ABI event (PCREC_ERR_INTERNAL in src/gen/emit_dfa.c), which changed every artifact's #define block; this gate's pre-A_LOOK reference cannot be moved past it (positive control (a)). Its last valid run is recorded at [M6.6]'s close (1a8541e); the [DD-14] identity gate (wave E) is its successor. To re-run it historically, check out a subject before 0c75c96."
-fi
+# check-design failure" is this file's own precedent. So: REFUSE, loudly (a `RETIRED:` banner, exit status 3).
+. "$ROOT_DIR/tests/lib/retired_gate.sh"
+retired_gate "$ROOT_DIR" "this gate's pre-A_LOOK reference cannot be moved past it (positive control (a)). Its last valid run is recorded at [M6.6]'s close (1a8541e); the [DD-14] identity gate (wave E) is its successor. To re-run it historically, check out a subject before 0c75c96."
 
 # ---- the reference compiler, from the PINNED PRE-REFACTOR COMMIT ----------
 REFSRC="$WORKDIR/ref"

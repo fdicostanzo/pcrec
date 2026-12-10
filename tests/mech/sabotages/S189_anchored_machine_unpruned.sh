@@ -34,7 +34,7 @@
 # than the structural check: a row whose corpus arm is expected GREEN has to
 # say so, or the next reader reads a half-detection.
 SAB_ID="S189-anchored-machine-unpruned"
-SAB_FILE="src/core/compile.c"
+SAB_FILE="src/opt/dfamemo.c"
 SAB_SUITES="anchdiff harness"
 SAB_HARNESS_TARGET="tests/base/alternation.rxt"
 SAB_DESC="the anchored MATCH-HERE machine is built with prune=false (the reverse machine's parameter), so <prefix>_match reports the LONGEST match from ctx->pos instead of the leftmost-first one — 'a|ab' at pos 0 over \"ab\" returns 2 where it must return 1. No .rxt cell and no structural check can see it: the corpus drives <prefix>_search and the structural check reads the artifact's shape"
@@ -49,5 +49,8 @@ SAB_COUNT=1
 # pcrec_build_min_dfa (build + minimize, memoized across retry attempts);
 # `prune` is part of the memo's key, so the plant still builds -- and ships --
 # an unpruned anchored machine.
-SAB_BEFORE='    pcrec_build_min_dfa(cx, &cx->job->nfa, &cx->job->adfa, true, false,'
-SAB_AFTER='    pcrec_build_min_dfa(cx, &cx->job->nfa, &cx->job->adfa, false, false,   /* SABOTAGE S189 */'
+# Re-anchored by lane gfu2 ([CHECKERS] U2, 2026-12-02): the prune bit moved
+# from the call's hand argument into the match-here row of the build-site
+# table (checkers.md §3.1), so the plant edits that row.
+SAB_BEFORE='    { "match-here", LIM_ANCH, LIM_CELLS, true, false, true,'
+SAB_AFTER='    { "match-here", LIM_ANCH, LIM_CELLS, false, false, true,   /* SABOTAGE S189 */'

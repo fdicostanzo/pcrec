@@ -83,8 +83,9 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
 
 ## Standing rules: failure memory, scan/view-edge gates, verdict surfaces
 
-- Failure memory: `minimize.c`'s local tables are the only compile-path
-  allocations the Job does not own: free by hand before `pcrec_ctx_nomem`. A new
+- Failure memory: `minimize.c`'s local tables (and `pcrec_refine_coarsest`'s,
+  allocated from its scope) are SCOPE entries ([ARENA-SCOPES] F1): the close
+  frees them, the arena's teardown frees them on a refusal. A new
   input read in `src/ir/dfa.c` or dfamemo.c MUST join the dfamemo key.
 - A `Ctx`-less walker (`pcrec_minw`/`pcrec_maxw`/predicates) cannot see a memo
   except via node fields; pcrec_minw is legitimately called before the graph
@@ -115,3 +116,18 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
   [DD-11.5] `pcrec_poss_ctx_admits` never narrows a row reading an absent side.
   Exports `pcrec_uniq_scratch`/`pcrec_uniq_iteration`. Tests tests/possessify/;
   sabotage S45-S49, S84, S560-S565, S586-S588, S601-S604, S612.
+
+## minimize.c (moved from CLAUDE.md at [DFA-MIN-FAST] B2, lane minbuild, 2026-12-01)
+
+- minimize.c — DFA minimization as the coarsest stable partition, computed by
+  `pcrec_refine_coarsest` (`src/ir/partition.c`, n log n, [VL08]/[Val12];
+  docs/design/min_fast.md). Labels: byte classes 0..ncls-1, the EOL view (ncls)
+  and the END view (ncls+1, ALWAYS present: with no `endvar` it duplicates EOL and
+  splits nothing), both resolved through the EOL chain; a dead edge is no
+  transition (partial function). The initial partition is built by the primitive
+  too: refine by {states with bit b of atom u's accept value} for every (u, b),
+  exactly the accept-VALUE key equality (D164 B3 tagged machines included). The
+  rebuild block (renumber by lowest member, re-canonicalize eolvar/endvar, remap
+  `s0`/`s1u[]`/`s1g[]`) is unchanged and depends on the final partition only, so
+  output is byte-identical to Moore's. Moore needed O(n) rounds on a chain (K25,
+  now FIXED); tests/resource Section 1d is the witness, sabotage S3664 its reach.

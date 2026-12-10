@@ -55,6 +55,35 @@
  *       `w5_run()`; see the [W5] block above `main`
  *   W6  the COMPOUND WALK: nested part compiles whose heap results the
  *       arena owns ("^abc|x+$"; [K155], its row's comment)
+ *   W7  [ARENA-SCOPES] THE ARENA WINDOW, over each of W1-W4 and W6: a second
+ *       counter (`arena_n`) of ARENA allocations made inside a WINDOW, each
+ *       a trial point failed through the arena's real failure path. An
+ *       arena allocation that fits its block takes no malloc, so W1-W6's
+ *       malloc counter cannot fail it where it matters (how K163 and the
+ *       `uprops_produce` strand hid). The windows: a scope is open on the
+ *       allocating arena (`pcrec_arena_open_p`), or the arena's Ctx is LENT
+ *       to a nested part compile (`pcrec_ctx_lent_p`, F4: its own row over
+ *       W6, empty by construction after the K163 fix, so an INFO line and
+ *       never a PASS; every lent point is a trial), or a HAND-KEPT arena is
+ *       live (Ctx-bound, not its Ctx's own `&cx->arena`, not a scope's
+ *       child, holding a block). The hook is the test link's alone:
+ *       `-Wl,--wrap=pcrec_arena_alloc,--wrap=pcrec_arena_free` (both links:
+ *       tests/core/run_alloc_tests.sh and tests/resource/run_resource_tests.sh);
+ *       nothing under src/ is edited. Its control (the SEEN gate,
+ *       docs/design/arena_scopes.md "Tests and sabotage") is the planted
+ *       witness `W7 control`, a hand-kept arena stranded on purpose, which
+ *       every trial must read as STRANDED.
+ *       THE STRIDE (lane arenabuild2, ruling R-1): every point in the
+ *       hand-kept window is a trial; a point in the scope window ONLY is a
+ *       trial every W7_SCOPE_STRIDE-th (4) of them, the first included.
+ *       Measured at R-1: W7/W3 runs 535 trials (9 hand-kept + 526 of 2,102
+ *       scope-window points), against 2,111 unstrided at F1.
+ *       THE MEMO EXCLUSION (a recorded design deviation, ruling R-1): the
+ *       DFA memo arena is not hand-kept. Its premise, that compile_driver
+ *       frees it on EVERY arrival, refusals included, is BOUND here: every
+ *       child of every witness (malloc and arena trials, the profiling pass)
+ *       exits 6, a FAIL, if a memo arena still holds a block when the
+ *       compile returns (sabotage S3603 drops one of those frees).
  *
  * [K60FIX] (2026-09-18, lane k60fix, docs/dev/decisions.md D109): W4's own
  * mechanism (the [ART-SIZE] ladder catch absorbing a genuine pcrec_ctx_nomem) is
@@ -119,6 +148,9 @@
  *                  refusal was luck.
  *   --both         both sweeps, plus the per-witness comparison table.
  *
+ *   --decline      [CHECKERS] U2c-2 W8 alone (the setjmp-memory gate, below):
+ *                  single-shot over the DECLINE WINDOW only.
+ *
  *   --sites        (modifier) print one line per NON-PASSING trial naming
  *                  the `file:line` of the allocation that was forced to
  *                  fail — the injector's own `__FILE__`/`__LINE__`
@@ -128,15 +160,13 @@
  *                  be attributed from.
  */
 
-#define _GNU_SOURCE   /* dladdr */
+#include "../lib/nodump.h"   /* [CRASH-MARKERS] forked trial children may die by signal on purpose (K7) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
 #include <unistd.h>
 #include <malloc.h>
-#include <dlfcn.h>
-#include <execinfo.h>
 #include <sys/wait.h>
 
 /* core/internal.h (not just pcrec.h): pcrec_enabled_set_spec, the W3
@@ -187,35 +217,14 @@ static int inject_should_fail(const char *file, int line)
 }
 
 /* [K155] THE LIVE BLOCKS' OWN ALLOCATION SITES, in a small open-addressed
- * table (pointer -> the `file:line` that allocated it): what tells a FILED
- * stranding (every stranded block from a KNOWN_STRANDED file, below) from a
- * new one, and what --sites prints for each stranded trial. */
+ * table (pointer -> the `file:line` that allocated it): what --sites prints
+ * for each stranded trial. (The filed-stranding table that excused named
+ * places, with its allocation-stack recording, is deleted: its last row,
+ * K155's `target_headers_render`, closed at [ARENA-SCOPES] F3, and a table
+ * no row can reach is a check of nothing, learnings.md section 3.) */
 #define LIVE_CAP 65536
 static int show_sites = 0;   /* --sites */
-
-/* [K155] THE FILED STRANDINGS: a trial whose stranded blocks ALL come from
- * one of these files is the filed defect, counted and named, not a FAIL.
- * Each entry must be REACHED by the run (a fixed defect leaves a stale
- * exception, which FAILS: learnings.md section 3, an allowlist entry that
- * stops matching). Empty the list when its row is fixed. */
-/* `fn`, when set, narrows a row to the blocks allocated UNDER that function
- * (a frame of the block's allocation stack, inlined frames included): a
- * StrBuf's blocks all come from sb.c, so the file alone would excuse every
- * heap builder in the tree. The stack is recorded only for blocks from a
- * `fn` row's file (STACK_FILE) and symbolized only for stranded ones. */
-static const struct { const char *file, *fn, *row; } known_stranded[] = {
-    /* the DFA minimizer's seven heap tables are live across its arena
-     * allocations (an OOM-only stranding); the arena would hold them for the
-     * whole compile: a scoped arena is the row's fix */
-    { "src/opt/minimize.c", NULL, "[ARENA-SCOPES] (minimize.c tables)" },
-    /* K155's own site: the whole-artifact rewrite buffer of csb */
-    { "src/core/sb.c", "target_headers_render", "[ARENA-SCOPES] (K155, target_headers_render nb)" },
-};
-#define STACK_FILE "src/core/sb.c"
-#define STACK_N 12
-#define N_KNOWN_STRANDED (sizeof known_stranded / sizeof known_stranded[0])
-static long long known_stranded_seen[N_KNOWN_STRANDED];
-typedef struct { void *p; const char *file; int line, nbt; void *bt[STACK_N]; } LiveEnt;
+typedef struct { void *p; const char *file; int line; } LiveEnt;
 static LiveEnt live_tab[LIVE_CAP];
 static size_t live_slot(void *p)
 {
@@ -228,32 +237,8 @@ static void live_note(void *p, const char *file, int line)
     if (!p) return;
     size_t h = live_slot(p);
     live_tab[h].p = p; live_tab[h].file = file; live_tab[h].line = line;
-    live_tab[h].nbt = strstr(file, STACK_FILE) ? backtrace(live_tab[h].bt, STACK_N) : 0;
 }
 
-/* [K155] does the recorded allocation stack of `e` pass through function
- * `fn` (addr2line -i: inlined frames count)? */
-static int stack_has(const LiveEnt *e, const char *fn)
-{
-    for (int i = 0; i < e->nbt; i++) {
-        Dl_info di;
-        if (!dladdr(e->bt[i], &di) || !di.dli_fname) continue;
-        char cmd[1024], line[512];
-        snprintf(cmd, sizeof cmd, "addr2line -f -i -e '%s' 0x%lx 2>/dev/null", di.dli_fname,
-                 (unsigned long)((char *)e->bt[i] - (char *)di.dli_fbase - 1));
-        FILE *f = popen(cmd, "r");
-        if (!f) continue;
-        int hit = 0, odd = 1;
-        while (fgets(line, sizeof line, f)) {
-            line[strcspn(line, "\n")] = 0;
-            if (odd && !strcmp(line, fn)) hit = 1;
-            odd = !odd;
-        }
-        pclose(f);
-        if (hit) return 1;
-    }
-    return 0;
-}
 /* [K155] is `p` a block this injector counted (review r96 CHECK-6)? A
  * block libc returned on its own (`realpath(.., NULL)`, a FILE's buffer)
  * was never added, so its free must not lower the balance: subtracting it
@@ -284,6 +269,94 @@ static void *live_add_at(void *p, const char *file, int line)
     return p;
 }
 #define live_add(p) live_add_at((p), file, line)
+
+/* [ARENA-SCOPES] W7 THE ARENA WINDOW (see the header): the arena-trial
+ * counter, the trial to fail, and the live HAND-KEPT arenas. */
+static long long arena_n = 0;
+static long long arena_fail_at = 0;   /* 0 = never fail */
+static int arena_mode = 0;            /* this sweep's trial points are W7's */
+#define HK_CAP 64
+static const Arena *hk[HK_CAP];
+static int hk_n = 0;
+/* R-1: a point in the scope window only is a trial every W7_SCOPE_STRIDE-th
+ * time (the first included). Why 4: F1's unstrided W7 ran 2,112 trials in
+ * 58 s against the design's budget of 2,000; the scope window's points all
+ * fail inside the same few minimize tables, so every 4th still reaches each
+ * table, and the hand-kept window (the strands W7 exists to find) is kept
+ * whole. */
+#define W7_SCOPE_STRIDE 4
+static long long scope_pt_n = 0;
+/* [K163] F4: this sweep's trial points are the LENT window's only (the
+ * allocating arena's Ctx is lent to a nested part compile), every one a trial */
+static int lent_only = 0;
+/* [r163 R-2] W5 eol: count (and fail) only the arena allocations made while
+ * a SUB-PARSE is open (`Ctx.psave`), the window `pcrec_eol_tail` opens inside
+ * the forced `end_mark` derivation. */
+static int sub_only = 0;
+/* R-1: the live DFA memo arenas (a block taken, not yet freed). */
+static const Arena *mm[HK_CAP];
+static int mm_n = 0;
+
+static void hk_forget(const Arena *a)
+{
+    for (int i = 0; i < hk_n; i++)
+        if (hk[i] == a) { hk[i] = hk[--hk_n]; break; }
+    for (int i = 0; i < mm_n; i++)
+        if (mm[i] == a) { mm[i] = mm[--mm_n]; break; }
+}
+
+/* The Ctx's DFA memo arena (`cx->dfa_memo`, S7). */
+static int is_memo(const Arena *a)
+{
+    return a->cx && a->cx->dfa_memo && a == &a->cx->dfa_memo->arena;
+}
+
+/* A HAND-KEPT arena: Ctx-bound, not its Ctx's own `&cx->arena`, not a
+ * scope's child (the registry frees those), and not the Ctx's DFA memo
+ * (`cx->dfa_memo`, S7: compile_driver frees it by hand on EVERY arrival, the
+ * handler's included, so it cannot strand; its window would span the whole
+ * compile and multiply W7's population for trials that cannot fail). */
+static int hand_kept(const Arena *a)
+{
+    return a->cx && a != &a->cx->arena && !a->child && !is_memo(a);
+}
+
+void *__real_pcrec_arena_alloc(Arena *a, size_t sz);
+void __real_pcrec_arena_free(Arena *a);
+
+/* Every arena allocation from outside arena.c lands here (the test link's
+ * --wrap): inside a window it is a W7 trial point, failed on the chosen
+ * trial through the real failure path; a hand-kept arena's first block
+ * opens the hand-kept window. */
+void *__wrap_pcrec_arena_alloc(Arena *a, size_t sz)
+{
+    int lent = pcrec_ctx_lent_p(a->cx);
+    if (sub_only ? a->cx && a->cx->psave
+        : lent_only ? lent
+                  : hk_n > 0 || lent || (pcrec_arena_open_p(a) && scope_pt_n++ % W7_SCOPE_STRIDE == 0)) {
+        arena_n++;
+        if (arena_fail_at && arena_n == arena_fail_at) {
+            if (!fail_site[0])
+                snprintf(fail_site, sizeof fail_site, "arena window trial %lld", arena_n);
+            if (a->cx) pcrec_ctx_nomem(a->cx);
+            abort();
+        }
+    }
+    ABlock *h0 = a->head;
+    void *p = __real_pcrec_arena_alloc(a, sz);
+    if (!h0 && a->head && hand_kept(a) && hk_n < HK_CAP)
+        hk[hk_n++] = a;
+    if (!h0 && a->head && is_memo(a) && mm_n < HK_CAP)
+        mm[mm_n++] = a;
+    return p;
+}
+
+/* A hand-kept arena's release closes its window; a memo's leaves the list. */
+void __wrap_pcrec_arena_free(Arena *a)
+{
+    hk_forget(a);
+    __real_pcrec_arena_free(a);
+}
 
 void *pcrec_inject_malloc_at(size_t sz, const char *file, int line)
 {
@@ -381,6 +454,21 @@ typedef struct {
     long long   expect_absorbed_single;
     long long   expect_absorbed_sustained;
     const char *absorbed_why;   /* NULL iff both expectations are zero */
+    /* [ARENA-SCOPES] a PLANTED witness runs this instead of pcrec_compile
+     * (the W7 control); it returns the compile-shaped rc and fills `err` */
+    int (*run)(pcrec_error *err);
+    /* W7: every trial must read STRANDED (the control that can fail) */
+    int expect_all_stranded;
+    /* [K163] W7's LENT window alone (F4): population 0 by construction on
+     * the fixed tree (0 trials prints an INFO line, never a PASS: K35). It is
+     * NOT a pre-fix control anyone can repeat (the BASE tree has no lent
+     * window to read). It is a control by sabotage S3654: the member back AND
+     * walk_part's refusal neutered, where it sweeps and FAILS (r110 B2). */
+    int lent_window;
+    /* [CHECKERS] U2c-2 W8: sweep only the DECLINE WINDOW, the allocations
+     * between an OPTIONAL DFA build's entry (its decline frame's arming) and
+     * its decline, measured by the profiling pass (`__wrap_pcrec_build_dfa`) */
+    int decline_window;
 } Witness;
 
 /* [K60MEAS] what a child hands back: the profiling total (mode 0 only) and
@@ -389,19 +477,48 @@ typedef struct {
 typedef struct {
     long long total;
     long long leaked;   /* [K155] the live heap's balance after the compile */
-    int       known;    /* [K155] the filed stranding's index, or negative */
+    long long win_lo, win_hi;   /* W8: the decline window (-1: none) */
     char      site[96];
 } ChildReport;
+
+/* [CHECKERS] U2c-2 W8 THE DECLINE WINDOW (the owner's setjmp-memory
+ * direction, 2026-12-03: "If you're putting another setjmp path be sure the
+ * memory management is solid"). An OPTIONAL DFA build arms a DECLINE frame
+ * (src/core/frame.c) and a decline jumps to it; between the two, every
+ * allocation the build makes (the Dfa's `st`/`tab`, arena blocks) is one
+ * this sweep fails, and a failure there must land in the compile's FAIL
+ * frame, diagnosed, nothing stranded (the frame never absorbs it: K60's
+ * class, D109 addendum). The window is the call counter around the LAST
+ * optional build that returned `overflowed`, read through a link-time wrap
+ * of `pcrec_build_dfa` (`-Wl,--wrap=pcrec_build_dfa` in both links of this
+ * file); nothing under src/ is edited. */
+static long long dw_lo = -1, dw_hi = -1;
+void __real_pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
+                            int maxstates, int maxcells, int root, bool optional);
+void __wrap_pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
+                            int maxstates, int maxcells, int root, bool optional)
+{
+    long long lo = call_n;
+    __real_pcrec_build_dfa(cx, nfa, d, prune, reverse, maxstates, maxcells, root, optional);
+    if (optional && d->overflowed) { dw_lo = lo; dw_hi = call_n; }
+}
 
 /* One CHILD attempt: N == 0 means "never fail" (the profiling pass);
  * N > 0 forces the Nth allocation to return NULL (and, under `sustained`,
  * every allocation after it). */
 static void child_attempt(const Witness *w, long long n, int sust, int fd)
 {
-    fail_at = n;
+    fail_at = arena_mode ? 0 : n;
+    arena_fail_at = arena_mode ? n : 0;
+    arena_n = 0;
+    hk_n = 0;
+    scope_pt_n = 0;
+    lent_only = w->lent_window;
+    mm_n = 0;
     sustained = sust;
     call_n = 0;
     live_bytes = 0;
+    dw_lo = dw_hi = -1;
     memset(live_tab, 0, sizeof live_tab);   /* nothing inherited from the parent */
     fail_site[0] = 0;
 
@@ -418,49 +535,45 @@ static void child_attempt(const Witness *w, long long n, int sust, int fd)
 
     pcrec_output out; memset(&out, 0, sizeof out);
     pcrec_error err; memset(&err, 0, sizeof err);
-    int rc = pcrec_compile(w->pattern, &opt, &out, &err);
-    long long total = call_n;
+    int rc = w->run ? w->run(&err) : pcrec_compile(w->pattern, &opt, &out, &err);
+    long long total = arena_mode ? arena_n : call_n;
     /* [K155] the caller's output goes back before the balance is read: on
      * either answer the compile must leave the live heap where it found it */
-    if (rc == 0) pcrec_output_free(&out);
+    if (rc == 0 && !w->run) pcrec_output_free(&out);
 
     ChildReport rep;
     memset(&rep, 0, sizeof rep);
     rep.total = total;
     rep.leaked = live_bytes;
+    rep.win_lo = dw_lo;
+    rep.win_hi = dw_hi;
     memcpy(rep.site, fail_site, sizeof rep.site);
 
-    /* [K155] which filed stranding, if every stranded block is one file's */
-    int known = -1;
-    if (live_bytes)
-        for (size_t h = 0; h < LIVE_CAP; h++) {
-            if (!live_tab[h].p) continue;
-            if (show_sites)
+    if (live_bytes && show_sites)
+        for (size_t h = 0; h < LIVE_CAP; h++)
+            if (live_tab[h].p)
                 printf("  LIVE %s N=%lld block %zu bytes from %s:%d\n", w->name, n,
                        malloc_usable_size(live_tab[h].p), live_tab[h].file,
                        live_tab[h].line);
-            int k = -1;
-            for (size_t j = 0; j < N_KNOWN_STRANDED; j++)
-                if (strstr(live_tab[h].file, known_stranded[j].file)
-                    && (!known_stranded[j].fn || stack_has(&live_tab[h], known_stranded[j].fn)))
-                    k = (int)j;
-            known = known == -2 || k < 0 || (known >= 0 && known != k) ? -2 : k;
-        }
-    rep.known = known;
     if (fd >= 0) { ssize_t wr = write(fd, &rep, sizeof rep); (void)wr; }
     fflush(stdout);
     if (n == 0) {
         /* profiling pass: the total is the report; the compile must succeed
-         * and give back every block */
-        _exit(rc == 0 && live_bytes == 0 ? 0 : 1);
+         * and give back every block, the memo's included */
+        _exit(rc == 0 && live_bytes == 0 && !mm_n ? 0 : 1);
     }
+    /* R-1: the memo exclusion's premise, on every arrival */
+    if (mm_n) _exit(6);
 
     if (rc == 0)
         _exit(2);   /* forced failure at N was not on the path taken -- success is fine, but flag it for the caller to note */
     if (!err.msg[0]) _exit(3);
-    /* [K155] diagnosed, but a block was stranded: a filed one (5) or new (4) */
-    _exit(!live_bytes ? 0 : known >= 0 ? 5 : 4);
+    /* [K155] diagnosed, but a block was stranded (4) */
+    _exit(!live_bytes ? 0 : 4);
 }
+
+/* W8: the decline window the last profiling pass measured (-1: none). */
+static long long prof_lo = -1, prof_hi = -1;
 
 /* Measure K: the total allocation count over a run where nothing fails.
  * Returns -1 on any anomaly (the profiling compile itself must succeed). */
@@ -486,6 +599,8 @@ static long long profile(const Witness *w)
     waitpid(pid, &status, 0);
     if (r != (ssize_t)sizeof rep) return -1;
     if (!(WIFEXITED(status) && WEXITSTATUS(status) == 0)) return -1;
+    prof_lo = rep.win_lo;
+    prof_hi = rep.win_hi;
     return rep.total;
 }
 
@@ -494,8 +609,7 @@ static long long profile(const Witness *w)
  *   100+signum = killed by a signal, -1 = wait() anomaly.
  * `site_out` (optional) receives the forced allocation's own file:line. */
 static int trial(const Witness *w, long long n, int sust,
-                 char *site_out, size_t site_cap, long long *leaked_out,
-                 int *known_out)
+                 char *site_out, size_t site_cap, long long *leaked_out)
 {
     int pipefd[2];
     if (pipe(pipefd) != 0) return -1;
@@ -514,7 +628,6 @@ static int trial(const Witness *w, long long n, int sust,
     ssize_t r = read(pipefd[0], &rep, sizeof rep);
     close(pipefd[0]);
     if (leaked_out) *leaked_out = r == (ssize_t)sizeof rep ? rep.leaked : 0;
-    if (known_out) *known_out = r == (ssize_t)sizeof rep ? rep.known : -1;
     if (site_out && site_cap) {
         /* A child killed by a signal never wrote its report — say so rather
          * than leaving the caller a stale or empty string. */
@@ -532,10 +645,11 @@ static int trial(const Witness *w, long long n, int sust,
  * than merely printed one after the other. */
 typedef struct {
     long long total, n_succeeded, n_silent, n_signalled, n_anomaly;
+    long long n_memo, first_memo_n;   /* R-1: a DFA memo arena live at return */
     long long first_succeeded_n, first_silent_n, first_signal_n, first_signal_code;
     /* [K155] diagnosed refusals that stranded heap: how many, the first N,
      * its byte balance and the forced allocation's site */
-    long long n_leaked, first_leaked_n, first_leaked_bytes, n_known_stranded;
+    long long n_leaked, first_leaked_n, first_leaked_bytes;
     char      first_leaked_site[96];
 } Tally;
 
@@ -549,32 +663,58 @@ static int sweep_mode(const Witness *w, int sust, Tally *t)
     t->first_signal_code = -1;
 
     long long total = profile(w);
+    if (total == 0 && w->lent_window)
+        return 1;   /* [K163] the empty lent window: report() prints its INFO line */
     if (total <= 0) {
         bad("%s: profiling pass did not succeed cleanly (K=%lld; a failed compile, or one that left heap live after pcrec_output_free) -- cannot sweep", w->name, total);
         return 0;
     }
     t->total = total;
+    long long n_from = 1, n_to = total;
+    if (w->decline_window) {
+        /* W8: no optional build declined in the profiling pass is a witness
+         * that stopped reaching its window (K35): a FAIL, never a sweep of
+         * nothing */
+        if (prof_lo < 0 || prof_hi <= prof_lo) {
+            bad("%s: the profiling pass saw NO optional DFA build decline (window %lld..%lld): "
+                "the witness no longer reaches the decline frame", w->name, prof_lo, prof_hi);
+            return 0;
+        }
+        n_from = prof_lo + 1;
+        n_to = prof_hi;
+        t->total = n_to - n_from + 1;
+        printf("INFO: %s: decline window = allocations %lld..%lld of %lld\n",
+               w->name, n_from, n_to, total);
+    }
 
     /* Full histogram, not just the first miss: "succeeded anyway" and
      * "killed by a signal" are DIFFERENT findings (K7's abort() class vs.
      * a masked-retry class) and a reader must be able to tell which
      * population is which without re-running the sweep by hand. */
-    for (long long n = 1; n <= total; n++) {
+    /* W8: every allocation site in the window, with its trial count (the
+     * gate's "every allocation on the path, by file:line") */
+    enum { DW_SITES = 64 };
+    char dw_site[DW_SITES][96];
+    long long dw_cnt[DW_SITES];
+    int dw_n = 0;
+    for (long long n = n_from; n <= n_to; n++) {
         char site[96];
         long long leaked = 0;
-        int known = -1;
-        int code = trial(w, n, sust, site, sizeof site, &leaked, &known);
+        int code = trial(w, n, sust, site, sizeof site, &leaked);
+        if (w->decline_window) {
+            int k = 0;
+            while (k < dw_n && strcmp(dw_site[k], site)) k++;
+            if (k == dw_n && dw_n < DW_SITES) {
+                snprintf(dw_site[dw_n], sizeof dw_site[dw_n], "%s", site);
+                dw_cnt[dw_n++] = 0;
+            }
+            if (k < dw_n) dw_cnt[k]++;
+        }
         if (code != 0 && show_sites)
             printf("  SITE %s mode=%s N=%lld code=%d at %s%s\n",
                    w->name, sust ? "sustained" : "single", n, code, site,
-                   code == 4 ? " (stranded heap)" :
-                   code == 5 ? " (stranded heap, filed)" : "");
+                   code == 4 ? " (stranded heap)" : "");
         if (code == 0) continue;
-        if (code == 5 && known >= 0 && (size_t)known < N_KNOWN_STRANDED) {
-            known_stranded_seen[known]++;
-            t->n_known_stranded++;
-            continue;
-        }
         if (code == 4) {
             if (t->first_leaked_n < 0) {
                 t->first_leaked_n = n;
@@ -586,9 +726,12 @@ static int sweep_mode(const Witness *w, int sust, Tally *t)
         }
         if (code == 2) { t->n_succeeded++; if (t->first_succeeded_n < 0) t->first_succeeded_n = n; }
         else if (code == 3) { t->n_silent++; if (t->first_silent_n < 0) t->first_silent_n = n; }
+        else if (code == 6) { t->n_memo++; if (!t->first_memo_n) t->first_memo_n = n; }
         else if (code >= 100) { t->n_signalled++; if (t->first_signal_n < 0) { t->first_signal_n = n; t->first_signal_code = code - 100; } }
         else t->n_anomaly++;
     }
+    for (int k = 0; k < dw_n; k++)
+        printf("INFO: %s: window site %s x%lld\n", w->name, dw_site[k], dw_cnt[k]);
     return 1;
 }
 
@@ -606,7 +749,26 @@ static void report(const Witness *w, const Tally *t, int sust)
      * (above the pin: a new absorption; below: the stale-pin line). */
     int pinned = want > 0 && w->absorbed_why && t->n_succeeded == want;
     long long bad_n = (pinned ? 0 : t->n_succeeded) + t->n_silent + t->n_signalled
-                    + t->n_anomaly + t->n_leaked;
+                    + t->n_anomaly + t->n_leaked + t->n_memo;
+    /* [K163] the lent window on the fixed tree: no trial point exists, which
+     * is a reading, never a PASS (K35); a nonzero population is judged below
+     * like any other (a stranded trial is the K163 class back) */
+    if (w->lent_window && t->total == 0) {
+        printf("INFO: %s%s: 0 trial points (the lent window is empty by construction after F4: "
+               "a control only under sabotage S3654, not a gate)\n", w->name, tag);
+        return;
+    }
+    /* [ARENA-SCOPES] the W7 control: a planted strand every trial must SEE */
+    if (w->expect_all_stranded) {
+        if (t->total >= w->min_total && t->n_leaked == t->total)
+            ok("%s%s: all %lld trial(s) read STRANDED (the planted hand-kept arena): the window SEES a stranded arena",
+               w->name, tag, t->total);
+        else
+            bad("%s%s: the planted strand was NOT seen: %lld trial(s), %lld read stranded (floor %lld): "
+                "the hand-kept window or the stranded-heap property is blind",
+                w->name, tag, t->total, t->n_leaked, w->min_total);
+        return;
+    }
     /* [D110] THE POPULATION FLOOR, checked before any verdict: a witness
      * that stopped reaching the compile, or whose allocation shape
      * collapsed, reports "every forced failure was diagnosed" over a
@@ -633,10 +795,6 @@ static void report(const Witness *w, const Tally *t, int sust)
     if (pinned)
         printf("NOTE: %s%s: %lld of %lld forced allocations succeeded through the pinned "
                "fallback (%s)\n", w->name, tag, t->n_succeeded, t->total, w->absorbed_why);
-    if (t->n_known_stranded)
-        printf("NOTE: %s%s: %lld of %lld forced allocations stranded heap in a FILED place only "
-               "(the known_stranded table: every stranded block from its file/function)\n",
-               w->name, tag, t->n_known_stranded, t->total);
     if (bad_n == 0) {
         ok("%s%s: every one of %lld forced allocation failures was diagnosed (rc == -1, non-empty message), never abort/signal/success, no new stranded heap",
            w->name, tag, t->total);
@@ -659,6 +817,16 @@ static void report(const Witness *w, const Tally *t, int sust)
         bad("%s%s: %lld of %lld forced allocations were diagnosed with an EMPTY message -- first at N=%lld (rc == -1, err.msg[0] == 0)",
             w->name, tag, t->n_silent, t->total, t->first_silent_n);
     }
+    if (t->n_memo && w->lent_window)
+        bad("%s%s: %lld of %lld forced allocations through the LENT outer channel returned with the part's inner "
+            "compile STRANDED (a DFA memo arena still holding a block; first N=%lld): the K163 strand -- a nested "
+            "part compile allocated through the enclosing compile's error channel, so its failure landed at the "
+            "OUTER recovery point and skipped the inner teardown. Sabotage S3654 plants exactly this",
+            w->name, tag, t->n_memo, t->total, t->first_memo_n);
+    else if (t->n_memo)
+        bad("%s%s: %lld of %lld forced allocations returned with a DFA memo arena still holding a block (first N=%lld): "
+            "compile_driver did not free cx->dfa_memo on that arrival, the premise of W7's memo exclusion (R-1)",
+            w->name, tag, t->n_memo, t->total, t->first_memo_n);
     if (t->n_anomaly) {
         bad("%s%s: %lld of %lld forced allocations produced a wait() anomaly", w->name, tag, t->n_anomaly, t->total);
     }
@@ -679,10 +847,11 @@ static void report(const Witness *w, const Tally *t, int sust)
  * INSIDE a forced fact derivation (docs/design/dec_fallback.md §4.2, B0
  * deliverable 10; critB1 MAJOR-3).
  *
- * THE PROPERTY. src/core/compile.c's recovery point tests `pf.forcing`
- * FIRST, ahead of the K60 nomem arm: a failure inside a FORCED ask (one only
- * the listing made, after the artifact and every stamp exist) becomes
- * `decline:force-failed` on that one fact and the loop resumes, so
+ * THE PROPERTY. Each FORCED ask (one only the listing made, after the
+ * artifact and every stamp exist) runs under its OWN FAIL frame (r163 R-2:
+ * src/facts/facts.c `pf_force_one`; before r163 it was compile.c's `forcing`
+ * fit row, ahead of the K60 nomem row): a failure inside it becomes
+ * `decline:force-failed` on that one fact and the loop goes on, so
  * `pcrec_emit_facts` still answers (non-NULL text) with exactly that row. W1-
  * W4 cannot reach the arm — they drive pcrec_compile(), which never forces —
  * and no corpus compile does either, so before W5 the arm had no witness.
@@ -710,7 +879,7 @@ static void report(const Witness *w, const Tally *t, int sust)
  *
  *   in-loop trials   (N in [d, d+L))   must return text carrying EXACTLY ONE
  *                    `decline:force-failed` row. Anything else is a FAIL: NULL
- *                    (the arm did not absorb, or sits below the nomem arm —
+ *                    (the per-ask frame did not receive the failure —
  *                    design §4.4 S-F0), text without the row, a signal.
  *   margin before    (the 6 calls before d: the compile's own last
  *                    allocations) must be DIAGNOSED (NULL + message): W1-W4's
@@ -752,8 +921,31 @@ static void report(const Witness *w, const Tally *t, int sust)
  * derivation allocates (see "WHICH PATTERN" above); w5_pattern is set by
  * w5_run. */
 static const int w5_counts[] = { 700, 600, 750, 500, 900, 1000, 400, 1200, 300, 1500 };
-static char w5_pattern_buf[32];
+static char w5_pattern_buf[48];
 static const char *w5_pattern = "(?:a?){700}";
+/* [r163 R-2] THE W5 ROWS. Row 0 is the malloc sweep below over the
+ * `(?:a?){N}` family. Row 1, `eol`, is the forced `end_mark` derivation's
+ * SUB-PARSE (`pcrec_eol_tail` re-enters the parser on `\Z`'s definition)
+ * under --engine=vm, where no pass asks `end_mark`: every ARENA allocation
+ * made while that sub-parse is open fails in turn (`sub_only`), and each
+ * must answer with exactly one `decline:force-failed` row, on `end_mark`.
+ * Arena allocations, not mallocs, because the sub-parse opens a block only
+ * when one happens to fill there (a coin no fixed pattern keeps). The
+ * per-ask frame's landing restores the parse context (the `parse-context`
+ * row); under `make asan` nothing reads through a dead stack frame or a
+ * stranded pointer. */
+typedef struct {
+    const char *name, *family;  /* `family` is a printf format with one %d */
+    int         engine;         /* 0 = auto; else PCREC_ENGINE_* */
+    const char *want_fact;      /* NULL: any fact */
+} W5Row;
+static const W5Row w5_rows[] = {
+    { "W5 (force loop, --emit-facts)", "(?:a?){%d}", 0, NULL },
+    { "W5 eol (end_mark's sub-parse in the force loop, --engine=vm)", "abc$",
+      PCREC_ENGINE_VM, "end_mark" },
+};
+#define W5_EOL_MIN 3   /* the sub-parse's arena allocations, floor (K35); measured value printed */
+static const W5Row *w5_row = &w5_rows[0];
 
 typedef struct { long long n; const char *f[TRACE_CAP]; int l[TRACE_CAP]; } Trace;
 static Trace tr_hookless, tr_hooked, tr_emit;
@@ -785,6 +977,7 @@ static long long w5_profile(int mode, Trace *t)
     pcrec_options o;
     pcrec_default_options(&o);
     o.header_name = NULL;
+    if (w5_row->engine) o.engine = w5_row->engine;
     pcrec_error err; memset(&err, 0, sizeof err);
     fail_at = 0; sustained = 0; call_n = 0; trace_on = 1; hooked_at = -1;
     int ok_run;
@@ -805,10 +998,29 @@ static long long w5_profile(int mode, Trace *t)
     return total;
 }
 
+/* [r165 R-2] THE ABSENT VALUE: read after the force loop by the facts
+ * hook of a second, identical driver run (the same allocation fails: the
+ * `sub_only` count restarts), `end_mark` cached `absent` must hold its EMPTY
+ * value, never the failed derivation's partial one (the per-ask landing
+ * left `ntails 1, complete true, tail` at r165). -1 = not absent, 0 = empty,
+ * 1 = a partial value. */
+static int em_partial = -1;
+
+static void em_hook(Ctx *cx, const char *artifact, size_t len, void *ud)
+{
+    (void)artifact; (void)len; (void)ud;
+    const PatFacts *pf = &cx->job->pf;
+    const EndMark *em = &pf->end_mark;
+    em_partial = pf->why[PF_END_MARK].status != PF_ST_ABSENT ? -1
+               : em->ntails != 0 || em->complete || em->tail || em->body ? 1 : 0;
+}
+
 /* One trial: the Nth allocation of a real pcrec_emit_facts fails.
  * Child verdicts: 20 = text with exactly one force-failed row,
- * 21 = text without it, 22 = NULL + message, 23 = NULL, no message. */
-static int w5_trial(long long n, char *site_out, size_t site_cap)
+ * 21 = text without it, 22 = NULL + message, 23 = NULL, no message,
+ * 24 = (the `eol` row) 20, but `end_mark` kept a partial value (r165 R-2).
+ * `*on_want` (optional) is set when the one row is the row's `want_fact`. */
+static int w5_trial(long long n, char *site_out, size_t site_cap, int *on_want)
 {
     int pipefd[2];
     if (pipe(pipefd) != 0) return -1;
@@ -818,20 +1030,42 @@ static int w5_trial(long long n, char *site_out, size_t site_cap)
     if (pid < 0) { close(pipefd[0]); close(pipefd[1]); return -1; }
     if (pid == 0) {
         close(pipefd[0]);
-        fail_at = n; sustained = 0; call_n = 0; fail_site[0] = 0; trace_on = 0;
+        if (sub_only) { arena_fail_at = n; arena_n = 0; fail_at = 0; }
+        else fail_at = n;
+        sustained = 0; call_n = 0; fail_site[0] = 0; trace_on = 0;
         pcrec_options o; pcrec_default_options(&o);
+        if (w5_row->engine) o.engine = w5_row->engine;
         pcrec_error err; memset(&err, 0, sizeof err);
         char *txt = pcrec_emit_facts(w5_pattern, &o, NULL, NULL, 0, &err);
-        int code;
+        int code, want = 0;
         if (txt) {
             int rows = 0;
-            for (const char *p = txt; (p = strstr(p, "decline:force-failed")); p++) rows++;
+            const char *row = NULL;
+            for (const char *p = txt; (p = strstr(p, "decline:force-failed")); p++) { rows++; row = p; }
             code = rows == 1 ? 20 : 21;
+            if (rows == 1 && w5_row->want_fact) {
+                /* the row's line: `<encoding>\t<fact>\t...` */
+                const char *ls = row;
+                while (ls > txt && ls[-1] != '\n') ls--;
+                const char *f = strchr(ls, '\t');
+                size_t wl = strlen(w5_row->want_fact);
+                want = f && strncmp(f + 1, w5_row->want_fact, wl) == 0 && f[1 + wl] == '\t';
+            }
         } else {
             code = err.msg[0] ? 22 : 23;
         }
+        if (code == 20 && sub_only) {
+            pcrec_output out; memset(&out, 0, sizeof out);
+            arena_n = 0; em_partial = -1;
+            memset(&err, 0, sizeof err);
+            if (pcrec_compile_driver(w5_pattern, &o, &out, &err, NULL, NULL, NULL,
+                                     em_hook, NULL, NULL) == 0)
+                pcrec_output_free(&out);
+            if (em_partial != 0) code = 24;
+        }
         ChildReport rep; memset(&rep, 0, sizeof rep);
         rep.total = code;
+        rep.win_lo = want;
         memcpy(rep.site, fail_site, sizeof rep.site);
         ssize_t wr = write(pipefd[1], &rep, sizeof rep); (void)wr;
         _exit(0);
@@ -844,18 +1078,26 @@ static int w5_trial(long long n, char *site_out, size_t site_cap)
     waitpid(pid, &status, 0);
     if (site_out && site_cap)
         snprintf(site_out, site_cap, "%s", r == (ssize_t)sizeof rep && rep.site[0] ? rep.site : "(no report)");
+    if (on_want) *on_want = r == (ssize_t)sizeof rep && rep.win_lo == 1;
     if (WIFSIGNALED(status)) return 100 + WTERMSIG(status);
     if (r != (ssize_t)sizeof rep || !WIFEXITED(status)) return -1;
     return (int)rep.total;
 }
 
-static void w5_run(void)
+static long long w5_first_diff(void)
 {
-    const char *nm = "W5 (force loop, --emit-facts)";
+    long long d = 1;
+    while (d <= tr_hookless.n && d <= tr_hooked.n && w5_same(&tr_hookless, &tr_hooked, d - 1)) d++;
+    return d;
+}
+
+static void w5_run_row(void)
+{
+    const char *nm = w5_row->name;
     long long k_less = 0, k_hook = 0, hooked_n = 0, k_emit = 0, L = 0;
     int tried = 0;
     for (size_t c = 0; c < sizeof w5_counts / sizeof w5_counts[0]; c++) {
-        snprintf(w5_pattern_buf, sizeof w5_pattern_buf, "(?:a?){%d}", w5_counts[c]);
+        snprintf(w5_pattern_buf, sizeof w5_pattern_buf, w5_row->family, w5_counts[c]);
         w5_pattern = w5_pattern_buf;
         k_less = w5_profile(0, &tr_hookless);
         k_hook = w5_profile(1, &tr_hooked);
@@ -874,8 +1116,7 @@ static void w5_run(void)
     }
     /* d: 1-based index of the first call where the hooked trace leaves the
      * hook-less one. L: the loop's length. */
-    long long d = 1;
-    while (d <= tr_hookless.n && d <= tr_hooked.n && w5_same(&tr_hookless, &tr_hooked, d - 1)) d++;
+    long long d = w5_first_diff();
     if (L < W5_MIN_INLOOP) {
         bad("%s: none of the %d candidate patterns (last '%s') makes the force loop allocate (floor %d) -- this witness stopped reaching the arm (K35): extend w5_counts or find a pattern whose forced derivation opens an arena block",
             nm, tried, w5_pattern, W5_MIN_INLOOP);
@@ -898,7 +1139,7 @@ static void w5_run(void)
               post_diag = 0, post_other = 0, post_forcefail = 0;
     for (long long n = lo; n <= k_emit; n++) {
         char site[96];
-        int code = w5_trial(n, site, sizeof site);
+        int code = w5_trial(n, site, sizeof site, NULL);
         int in = n >= d && n < d + L;
         if (in) {
             n_in++;
@@ -906,7 +1147,7 @@ static void w5_run(void)
                 in_bad++;
                 bad("%s: N=%lld is IN the force loop (failing site %s) and the listing %s -- expected rc 0 with exactly one `decline:force-failed` row (code %d)",
                     nm, n, site,
-                    code == 22 ? "was REFUSED (NULL + message: the forcing arm did not absorb, or sits below the nomem arm)"
+                    code == 22 ? "was REFUSED (NULL + message: the per-ask FAIL frame did not receive it)"
                   : code == 23 ? "failed with an EMPTY message"
                   : code == 21 ? "answered WITHOUT a force-failed row"
                   : code >= 100 ? "KILLED THE PROCESS BY SIGNAL" : "had a wait() anomaly",
@@ -938,18 +1179,185 @@ static void w5_run(void)
            nm, post_total, post_diag, post_sig, post_other);
 }
 
+/* Row `eol`: the population is the sub-parse's arena allocations in a
+ * profiling child (no failure), counted by the `sub_only` wrap; each is then
+ * failed in its own child. */
+static void w5_eol_run(void)
+{
+    const char *nm = w5_row->name;
+    w5_pattern = w5_row->family;
+    sub_only = 1;
+    int n_sub;
+    /* the profiling count: a run that fails nothing, in-process */
+    {
+        pcrec_options o; pcrec_default_options(&o);
+        o.engine = w5_row->engine;
+        pcrec_error err; memset(&err, 0, sizeof err);
+        arena_fail_at = 0; arena_n = 0; fail_at = 0;
+        char *txt = pcrec_emit_facts(w5_pattern, &o, NULL, NULL, 0, &err);
+        n_sub = txt ? (int)arena_n : -1;
+        free(txt);
+    }
+    if (n_sub < W5_EOL_MIN) {
+        bad("%s: the sub-parse window holds %d arena allocation(s), floor %d -- the forced end_mark derivation no longer re-enters the parser on '%s' (K35)",
+            nm, n_sub, W5_EOL_MIN, w5_pattern);
+        sub_only = 0;
+        return;
+    }
+    int bad_n = 0;
+    for (int n = 1; n <= n_sub; n++) {
+        int on = 0;
+        int code = w5_trial(n, NULL, 0, &on);
+        if (code != 20 || !on) {
+            bad_n++;
+            bad("%s: sub-parse arena allocation %d of %d failed and the listing %s (code %d) -- expected rc 0 with exactly one `decline:force-failed` row, on end_mark",
+                nm, n, n_sub,
+                code == 20 ? "marked ANOTHER fact" : code == 22 ? "was REFUSED"
+              : code == 24 ? "kept the failed derivation's PARTIAL end_mark value, or the second run did not cache it absent (r165 R-2)"
+              : code == 21 ? "answered without exactly one force-failed row"
+              : code >= 100 ? "KILLED THE PROCESS BY SIGNAL" : "misbehaved", code);
+        }
+    }
+    if (!bad_n)
+        ok("%s: every one of the %d arena allocations inside the sub-parse ('%s') failed in turn answered rc 0 with exactly one `decline:force-failed` row, on end_mark, its cached value the EMPTY one (r165 R-2)",
+           nm, n_sub, w5_pattern);
+    sub_only = 0;
+    arena_fail_at = 0;
+}
+
+static void w5_run(void)
+{
+    w5_row = &w5_rows[0];
+    w5_run_row();
+    w5_row = &w5_rows[1];
+    w5_eol_run();
+}
+
+/* [ARENA-SCOPES] THE W7 CONTROL (the SEEN gate's (i)): a hand-kept arena
+ * (Ctx-bound, not the Ctx's own) takes a block, then an arena allocation W7
+ * fails while it is live; the longjmp skips its free, exactly
+ * `uprops_produce`'s shape. Every trial must read STRANDED: a window or a
+ * stranded-heap property that cannot see this cannot see the real one. */
+static Ctx w7_cx;
+static Arena w7_tmp;
+static int w7_plant(pcrec_error *err)
+{
+    memset(&w7_cx, 0, sizeof w7_cx);
+    memset(&w7_tmp, 0, sizeof w7_tmp);
+    w7_cx.err = err;
+    w7_cx.arena.cx = &w7_cx;
+    if (setjmp(w7_cx.jb)) {
+        pcrec_arena_free(&w7_cx.arena);   /* the teardown: w7_tmp is not its */
+        return -1;
+    }
+    w7_tmp.cx = &w7_cx;
+    (void)pcrec_arena_alloc(&w7_tmp, 16);       /* the hand-kept block */
+    (void)pcrec_arena_alloc(&w7_cx.arena, 16);  /* a W7 trial point */
+    pcrec_arena_free(&w7_tmp);
+    pcrec_arena_free(&w7_cx.arena);
+    return 0;
+}
+
+/* W7's compile rows: a malloc witness whose compile has a NONEMPTY window.
+ * Measured at F1: W1, W2, W4 and W6 have none (their minimize merges
+ * nothing and they hold no hand-kept arena), so they have no row (a row of
+ * population 0 is a gate that passes by emptiness, K35); W3 has its
+ * windows in minimize's scope and `uprops_produce`'s (F6: a scope on the attempt
+ * arena, so the class constructor's allocations are scope-window points). `min_total`
+ * is half the population measured after F6 (528, from `ALLOC_ARGS=--w7-only make alloc`, lane f2f6; 535 at R-1,
+ * lane arenabuild2, when the hand-kept `uprops_produce` window was in it; D110). */
+#define W7_ROWS \
+    { "W7/W3 (unicode-props/utf8)", "\\p{L}", PCREC_ENC_UTF8, 1, 0, 264, 0, 0, NULL, NULL, 0, 0, 0 }, \
+
+
+/* [CHECKERS] U2c-2 W8b: the PRODUCT kind of optional decline, which no
+ * caller of pcrec_compile reaches (the checker product is dark): a compose
+ * hook points every lookaround at a checker-hosted test row and builds the
+ * forward product NFA's OPTIONAL match-here machine alone (product_check.c's
+ * optional decline row, k = 20, where K7 is crossed MID-CLOSURE). The hook's
+ * Nfa/Dfa heap is this driver's and is freed after the driver returns, on
+ * both paths (the CALLER-OWNS rule), through the injected free so the live
+ * balance sees it. */
+static const PcrecLookRow w8_chk_row = {
+    "w8-product-test", 0, "test-local (tests/core/alloc_check.c W8b)", NULL,
+    LOOK_BUILD_LOOK, LOOK_DFA_CHECKER, LOOK_VM_INLINE, ENGM_VM, LOOK_REACH_WIDTHS,
+    LEVER_NONE, 0
+};
+static Nfa w8_nfa;
+static Dfa w8_dfa;
+static int w8_ran;
+typedef struct { Ast *a[64]; const PcrecLookRow *row[64]; int n; } W8Saved;
+static void w8_save(void *ud, const Ast *a)
+{
+    W8Saved *sv = ud;
+    if (a->k != A_LOOK || sv->n == 64) return;
+    sv->a[sv->n] = (Ast *)a;
+    sv->row[sv->n++] = a->u.look.row;
+}
+static Ast *w8_hook(Ctx *cx, Ast *root)
+{
+    if (w8_ran++) return root;
+    W8Saved sv = { .n = 0 };
+    pcrec_ast_visit(root, w8_save, &sv);
+    for (int i = 0; i < sv.n; i++) sv.a[i]->u.look.row = &w8_chk_row;
+    pcrec_build_nfa(cx, root, &w8_nfa, false, false, &pcrec_nfa_lower_product, false);
+    pcrec_nfa_wrap_unanchored(cx, &w8_nfa, PCREC_WRAP_GATE_COMPILE);
+    pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &w8_nfa, &w8_dfa, w8_nfa.anch_start);
+    cx->dfa_overflowed = false;
+    cx->dfa_overflow_why[0] = 0;
+    for (int i = 0; i < sv.n; i++) sv.a[i]->u.look.row = sv.row[i];
+    return root;
+}
+static int w8_product_run(pcrec_error *err)
+{
+    static const char k20[] =
+        "(?:(?=a{1}b)|)(?:(?=a{2}b)|)(?:(?=a{3}b)|)(?:(?=a{4}b)|)(?:(?=a{5}b)|)"
+        "(?:(?=a{6}b)|)(?:(?=a{7}b)|)(?:(?=a{8}b)|)(?:(?=a{9}b)|)(?:(?=a{10}b)|)"
+        "(?:(?=a{11}b)|)(?:(?=a{12}b)|)(?:(?=a{13}b)|)(?:(?=a{14}b)|)(?:(?=a{15}b)|)"
+        "(?:(?=a{16}b)|)(?:(?=a{17}b)|)(?:(?=a{18}b)|)(?:(?=a{19}b)|)(?:(?=a{20}b)|)a";
+    pcrec_options o;
+    pcrec_default_options(&o);
+    o.engine = PCREC_ENGINE_VM;
+    o.features = "all";
+    pcrec_output out;
+    memset(&out, 0, sizeof out);
+    memset(&w8_nfa, 0, sizeof w8_nfa);
+    memset(&w8_dfa, 0, sizeof w8_dfa);
+    w8_ran = 0;
+    int rc = pcrec_compile_driver(k20, &o, &out, err, NULL, NULL, w8_hook,
+                                  NULL, NULL, NULL);
+    pcrec_inject_free_at(w8_nfa.st, __FILE__, __LINE__);
+    pcrec_inject_free_at(w8_dfa.st, __FILE__, __LINE__);
+    pcrec_inject_free_at(w8_dfa.tab, __FILE__, __LINE__);
+    if (rc == 0) pcrec_output_free(&out);
+    return rc;
+}
+
 int main(int argc, char **argv)
 {
-    int do_single = 1, do_sustained = 0;
-    { void *warm[2]; (void)backtrace(warm, 2); }   /* loads the unwinder once, before any fork */
+    int do_single = 1, do_sustained = 0, w7_only = 0, decline_only = 0, w5_only = 0;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--sustained")) { do_single = 0; do_sustained = 1; }
         else if (!strcmp(argv[i], "--both")) { do_single = 1; do_sustained = 1; }
         else if (!strcmp(argv[i], "--sites")) { show_sites = 1; }
+        else if (!strcmp(argv[i], "--w7-only")) { w7_only = 1; }   /* measuring W7 alone */
+        else if (!strcmp(argv[i], "--decline")) { decline_only = 1; }   /* W8 alone */
+        else if (!strcmp(argv[i], "--w5-only")) { w5_only = 1; }   /* W5 alone (both rows) */
         else {
-            fprintf(stderr, "usage: %s [--sustained|--both] [--sites]\n", argv[0]);
+            fprintf(stderr, "usage: %s [--sustained|--both] [--sites] [--w7-only|--decline|--w5-only]\n", argv[0]);
             return 2;
         }
+    }
+
+    /* every statement after the witness loops that judges the WHOLE run (the
+     * K60 table, W5) is gated by this one
+     * predicate: --w7-only runs one witness and cannot judge the whole run
+     * (r105 CHECKS-5). */
+    const int whole_run = !w7_only;
+    if (w5_only) {
+        w5_run();
+        printf("\nchecks passed: %d\nchecks failed: %d\n", pass_n, fail_n);
+        return fail_n ? 1 : 0;
     }
 
     static const Witness witnesses[] = {
@@ -966,7 +1374,7 @@ int main(int argc, char **argv)
          * [D110] `min_total` IS A FLOOR: 28 (half of 57, measured
          * 2026-09-18). See the struct comment for the ruling. */
         { "W1 (DFA)",              "[a-z]+",     PCREC_ENC_BYTE, 0, 0,
-          28, 0, 0, NULL },
+          28, 0, 0, NULL, NULL, 0, 0, 0 },
         /* W2 forces --engine=vm: [a-z]{2,10} is capture-free and AUTO
          * selection routes it to the DFA by default (measured -- see
          * docs/dev/lanes/waveu_report.md), which never reaches
@@ -976,10 +1384,10 @@ int main(int argc, char **argv)
          *
          * [D110] `min_total` floor: 5 (half of 11). */
         { "W2 (VM cursor rung)",   "[a-z]{2,10}", PCREC_ENC_BYTE, 0, PCREC_ENGINE_VM,
-          5, 0, 0, NULL },
+          5, 0, 0, NULL, NULL, 0, 0, 0 },
         /* [D110] `min_total` floor: 151 (half of 303). */
         { "W3 (unicode-props/utf8)", "\\p{L}",   PCREC_ENC_UTF8, 1, 0,
-          151, 0, 0, NULL },
+          151, 0, 0, NULL, NULL, 0, 0, 0 },
         /* [K60MEAS] W4 — THE SIZE-TERM LADDER, added because K60 names the
          * ladder's blanket "this K is out" catch as a mechanism and NONE of
          * W1-W3 enters the ladder at all (W1/W3 are DFA-engine artifacts,
@@ -1016,32 +1424,79 @@ int main(int argc, char **argv)
         { "W4 (size-term ladder)",
           "((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,8}(){2,3}){1,2}){2,3}",
           PCREC_ENC_BYTE, 0, 0,
-          81, 0, 0, NULL },
+          81, 0, 0, NULL, NULL, 0, 0, 0 },
         /* [K155] W6 — THE COMPOUND WALK (review r96 GENFORM-1/CHECK-5): a
          * floor arm beside an end-pinned arm admits the `split` compound
          * row, so nested part compiles run and hand their heap `c_src` to
-         * the arena (`pcrec_arena_own`, compound.c). W1-W5 never run the
+         * the arena (an arena hold, `pcrec_arena_hold`, compound.c). W1-W5 never run the
          * walk. Measured 2026-11-24: BASE (before K155's fix) strands a
          * part's c_src on 10 diagnosed refusals; with the fix 0 new.
          *
          * THE ABSORPTION PIN IS BY DESIGN, not a filed defect: a part that
          * refuses ends the compound row and the compile falls back to the
          * plain artifact (compound.c: "Nothing here refuses the compile"),
-         * so single-shot failures inside a part's compile succeed (982 of
-         * 1008); under sustained failure the fallback fails too (0). The
+         * so single-shot failures inside a part's compile succeed (1080 of
+         * 1141 at [DFA-MIN-FAST] B2, lane minbuild, 2026-12-01: minimization's
+         * scope now holds the partition primitive's tables, 14 heap entries
+         * per call where Moore had 5 plus a freed key list, so every
+         * minimize call in a part compile adds absorbed points and every one
+         * in the outer compile adds diagnosed ones; re-pinned UP from 1016 of
+         * 1061 at [ARENA-SCOPES] F4, `make alloc`, lane f4, re-pinned UP from
+         * 1014 of 1057: per part, +1 hold record (an outer-point failure,
+         * diagnosed) and +1 heap forms copy made through the PART's own
+         * channel ([K163]: its failure refuses the part, absorbed by the
+         * fallback, where before it was an outer-arena copy); at F3, from 1010 of 1045 (F1): the
+         * S11 `splice_mark`'s scope records (a MARK and a STRBUF, two heap
+         * calls) are new in each of the two part compiles (S12 is skipped
+         * there and S10 returns before its open), absorbed by the same fallback; `make alloc`, lane f3;
+         * F1 re-pinned UP from 982 of 1008; lane arenabuild2's R-3 array read
+         * 984 of 1011 and was reverted, lane arenabuild3's R-5); under
+         * sustained failure the fallback fails too (0). The
          * pin is exact (D110); allocation-shape churn on the compound path
-         * re-pins it. `min_total` floor: 504 (half of 1008). */
+         * re-pins it. `min_total` floor: 504 (half of 1008, kept).
+         *
+         * [K178] re-pinned UP 1080 -> 1100 (of 1166; sustained still 0 of 1166,
+         * every outer-point failure still diagnosed): the never-match proof now
+         * reads the REACHABLE states of each part's machine, a walk that
+         * allocates inside every part compile, so those points join the
+         * absorbed ones (the part refuses, the plain-artifact fallback
+         * answers). Lane k178fix3, from the K178 land-ready tip's log. */
         { "W6 (compound split)",   "^abc|x+$",   PCREC_ENC_BYTE, 0, 0,
-          504, 982, 0,
+          504, 1100, 0,
           "the compound row's by-design fallback: a refused part compile "
-          "leaves the plain artifact (compound.c)" },
+          "leaves the plain artifact (compound.c)", NULL, 0, 0, 0 },
     };
     const size_t nw = sizeof witnesses / sizeof witnesses[0];
+
+    if (decline_only) {
+        /* [CHECKERS] U2c-2 W8, single-shot over each decline window. W8a:
+         * a CHECKER-FREE optional decline every default compile can reach
+         * (the anchored match-here machine of `[ab]*a[ab]{12}c` passes its
+         * 4,096-state cap at `intern`; the search builds, 8,193 states).
+         * W8b: the PRODUCT kind, K7 crossed mid-closure (above). Floors: half
+         * the measured window (D110): 10 of W8a's 20 trials, 47 of W8b's 94
+         * (u2c2 build, re-measured r160; until r160 F-7 both read 1). The
+         * gate procedure (this sweep, LSan and valgrind on the in-process
+         * optional rows) is docs/testing.md "The setjmp-memory gate". */
+        static const Witness w8[] = {
+            { "W8a (optional decline, checker-free, state cap)", "[ab]*a[ab]{12}c",
+              PCREC_ENC_BYTE, 0, 0, 10, 0, 0, NULL, NULL, 0, 0, 1 },
+            { "W8b (optional decline, product, K7 mid-closure)", "",
+              PCREC_ENC_BYTE, 0, 0, 47, 0, 0, NULL, w8_product_run, 0, 0, 1 },
+        };
+        for (size_t i = 0; i < sizeof w8 / sizeof w8[0]; i++) {
+            Tally t;
+            if (sweep_mode(&w8[i], 0, &t)) report(&w8[i], &t, 0);
+        }
+        printf("\nchecks passed: %d\n", pass_n);
+        printf("checks failed: %d\n", fail_n);
+        return fail_n ? 1 : 0;
+    }
 
     Tally single[8], sust[8];
     int have_single[8] = { 0 }, have_sust[8] = { 0 };
 
-    for (size_t i = 0; i < nw; i++) {
+    for (size_t i = 0; i < nw && !w7_only; i++) {
         if (do_single) {
             have_single[i] = sweep_mode(&witnesses[i], 0, &single[i]);
             if (have_single[i]) report(&witnesses[i], &single[i], 0);
@@ -1052,7 +1507,34 @@ int main(int argc, char **argv)
         }
     }
 
-    if (do_single && do_sustained) {
+    /* [ARENA-SCOPES] W7, single-shot: the control first, then the arena
+     * window over each compile witness. Each row's own floor and pin. */
+    {
+        static const Witness w7[] = {
+            { "W7 control (planted hand-kept strand)", "", PCREC_ENC_BYTE, 0, 0,
+              1, 0, 0, NULL, w7_plant, 1, 0, 0 },
+            W7_ROWS
+            /* [K163] F4: W7's LENT window over W6's compound walk. On the
+             * pre-F4 tree (C0(d), lane arenabuild) its points were the
+             * part's forms copy into the outer arena, and failing each
+             * stranded the part's compile; after F4 the copy is the part's
+             * own heap allocation, so the window is EMPTY by construction
+             * (floor 0, an INFO line, never a PASS). Sabotage S3653 restores
+             * the copy: the profiling compile refuses on the lent count, so
+             * this row never sweeps there; S3654 (the copy back AND the
+             * refusal neutered) makes it sweep, and it FAILS (r110 B2). */
+            { "W7/W6 lent window (compound split)", "^abc|x+$", PCREC_ENC_BYTE, 0, 0,
+              0, 0, 0, NULL, NULL, 0, 1, 0 },
+        };
+        arena_mode = 1;
+        for (size_t i = 0; i < sizeof w7 / sizeof w7[0]; i++) {
+            Tally t;
+            if (sweep_mode(&w7[i], 0, &t)) report(&w7[i], &t, 0);
+        }
+        arena_mode = 0;
+    }
+
+    if (whole_run && do_single && do_sustained) {
         /* [K60MEAS] THE DECISIVE COMPARISON, printed as data rather than
          * asserted: an absorption count that SURVIVES sustained failure is a
          * fallback path that genuinely does not need the memory; one that
@@ -1070,22 +1552,8 @@ int main(int argc, char **argv)
         }
     }
 
-    /* [K155] every filed stranding must still be reached: one no witness
-     * strands any more is fixed (or out of reach), and its exception is
-     * stale -- the allowlist that quietly stops matching. */
-    for (size_t j = 0; j < N_KNOWN_STRANDED; j++) {
-        if (known_stranded_seen[j])
-            ok("known stranding %s (%s%s%s): reached, %lld trial(s)", known_stranded[j].row,
-               known_stranded[j].file, known_stranded[j].fn ? " under " : "",
-               known_stranded[j].fn ? known_stranded[j].fn : "", known_stranded_seen[j]);
-        else
-            bad("known stranding %s (%s) was NOT REACHED by any witness: fixed, or out of "
-                "reach -- remove its known_stranded entry (and close the row) or re-aim a witness",
-                known_stranded[j].row, known_stranded[j].file);
-    }
-
     /* [W5] single-shot only, see its comment block. */
-    if (do_single) w5_run();
+    if (whole_run && do_single) w5_run();
 
     printf("\nchecks passed: %d\n", pass_n);
     printf("checks failed: %d\n", fail_n);

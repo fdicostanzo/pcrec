@@ -66,6 +66,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FLOORS="$SCRIPT_DIR/floors.tsv"
 HISTORY="$SCRIPT_DIR/run_history.tsv"

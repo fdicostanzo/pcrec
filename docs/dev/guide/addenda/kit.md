@@ -14,8 +14,9 @@ are read when changing search or scan emission. **Source:** D146, D147,
 `memfn/CLAUDE.md`.
 
 ## A kit byte move is a pcrec abi event
-A change to bytes the kit returns that land in emitted text bumps the abi, with
-the identity re-pin and spec hunk, in the same commit. **Source:** D76/D94,
+A change to bytes the kit returns that land in emitted INTERFACE or scaffolding
+bumps the abi, with the identity re-pin and spec hunk, in the same commit; one
+that only alters search code is program-only: a re-pin, no abi step (D207). **Source:** D76/D94,
 `coding.md` §3.1, root `CLAUDE.md` situation index.
 
 ## One table per slot

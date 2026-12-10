@@ -147,6 +147,27 @@ def main():
     for pat, extra_feat, why in BACKREF_REFUSALS:
         fact = pcre2_fact(pat) + " / " + py_fact(pat)
         feats = "lookaround," + extra_feat
+        if pcre2_ok(pat):
+            # [VLOOKBEHIND] stage 2 (lane vlbbuild, R-2): a backreference in
+            # a lookbehind counts its group's length, so both rows ANSWER;
+            # expectations from libpcre2 10.46 only, as stage 1's rows above.
+            b = Block(pat, feats)
+            for s in VARLB_SUBJECTS:
+                r = pcre2_search(pat, s, 0)
+                if r is None:
+                    b.n(s)
+                else:
+                    span, groups = r
+                    b.m(s, span[0], span[1])
+                    for i, g in enumerate(groups, start=1):
+                        b.g(i, g[0], g[1]) if g else b.gunset(i)
+            rf.add(b, comment="sec 2.5 backreference in a lookbehind, ANSWERED "
+                   "since [VLOOKBEHIND] stage 2 (refused until then; "
+                   "expectations from libpcre2 10.46 only; the row was: " +
+                   why + "). Oracle facts: " + fact,
+                   pcre2_only=not py_fact(pat).endswith(": ok"))
+            n_ok += 1
+            continue
         emit_perr(rf, pat, feats,
                   "sec 2.5 backreference-width refusal. " + why +
                   ". Oracle facts: " + fact)

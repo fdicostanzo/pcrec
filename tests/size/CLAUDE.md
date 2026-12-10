@@ -8,14 +8,14 @@ population that is the whole tree's rather than one of their own, discovered by
 ## Files
 
 - **run_size_log.sh** — drop-in replacement for `test-corpus`'s own `bash tests/harness/run.sh` recipe line (see the Makefile's `test-corpus:` target): threads `SIZELOG` ...
+- **log_path.sh** — sourced by both: which log is written/read (scratch by default; `ARTSIZE_COMMIT=1` = the tracked file).
 - **check_size_tripwire.sh** — THE ONE RED THIS ROW PRODUCES: the corpus-level max size and max gcc-CPU time seen in `docs/dev/artifact_size_log.tsv` (or `$ARTSIZE_LOG`), ...
 - `docs/dev/artifact_size_log.tsv` — section "Format of `docs/dev/artifact_size_log.tsv`" (history file)
 
 ## Why `docs/dev/artifact_size_log.tsv` stays TRACKED (admin88, 2026-09-30)
 
-The log shows dirty in `git status` after every full `test-corpus` run
-because `run_size_log.sh` rewrites it (new commit/date/load1 header, fresh
-timings). That is by design, not a leak, and the verdict is KEEP IT TRACKED
+Before 2026-11-25 the log showed dirty after every full `test-corpus` run
+(`run_size_log.sh` rewrote it); the verdict then and now is KEEP IT TRACKED
 (untracking it was considered and rejected). Evidence:
 
 - **A check reads the committed copy.** `check_size_tripwire.sh` (and so
@@ -24,17 +24,20 @@ timings). That is by design, not a leak, and the verdict is KEEP IT TRACKED
   is what `make test-size` has before any corpus run, and it is the
   baseline `scripts/size_diff OLD NEW` and `docs/dev/optdial_size_sweep.md`-
   style comparisons diff against. (Inside one `make test` the corpus
-  rewrites it first, so the tripwire reads the fresh copy there.)
+  writes the scratch log first, so the tripwire reads the fresh copy there.)
 - **The log IS the deliverable** (Frank's [ART-SIZE.1b] ruling: per-pattern
   movement is "a `git diff` a reviewer reads"). `git log` holds 44 commits
   on it, committed deliberately at gates ("size log re-archived at the
   <gate> (0 movers)"), which is the ratchet's whole history.
 
-Working rule: a dirty copy after an ordinary run is noise — leave it out of
-your commit (`git restore docs/dev/artifact_size_log.tsv`). Commit it only
-as a deliberate gate re-archive from a CLEAN, FULL, DEFAULT-axes run (never a
-`HARNESS_BATCH` run: batch-mode SIZELOG CPU/wall are compile-only,
-`docs/dev/tt4m_time.md`), after reading `scripts/size_diff` for movers.
+Working rule (wtclean, 2026-11-25): an ordinary run no longer touches the
+tracked copy. `log_path.sh` sends the log to
+`$PCREC_TMPDIR/scratch/size/<tree>/artifact_size_log.tsv`; only
+`ARTSIZE_COMMIT=1` (or `ARTSIZE_LOG=<file>`) writes elsewhere. Re-archive
+the tracked file only as a deliberate gate step from a CLEAN, FULL,
+DEFAULT-axes run (never a `HARNESS_BATCH` run: batch-mode SIZELOG CPU/wall
+are compile-only, `docs/dev/tt4m_time.md`), after reading `scripts/size_diff`
+for movers.
 
 ## Conventions
 
@@ -48,7 +51,7 @@ Maintenance: update this file when files are added/removed or the log
 format changes.
 
 - **size_term.rxt** — [ART-SIZE] STEP 2's ANSWER cells (added 2026-08-29).
-  The only `.rxt` in this directory, and it is here because it belongs to the
+  It is here because it belongs to the
   size row rather than to any construct's module. Everything structural about
   the size term — its stamps, its two caps, `cap-rescue` — lives in
   `tests/codegen/run_size_term.sh`; this file holds only what a MATCH would
@@ -58,6 +61,18 @@ format changes.
   for the blocker. `engine vm` on that block is REQUIRED — on the default axis
   the pattern refuses earlier at NFA construction, and the cell would then
   pass for a reason unrelated to what it tests.
+
+- **size_decline_dfa.rxt** — K177 (lane k177fix, 2026-12-06): the answer
+  cells of the size-cap ladder's `decline-dfa-size` row: an auto DFA artifact
+  over the total cap after its own rungs ships on the VM. libpcre2-verified;
+  the stamps and refusals are `tests/codegen/run_fallback_table.sh`'s. A second
+  block (k177fix2, r183 CON-3) pins the declined VM's give-up (`gu frames`) and
+  its libpcre2 agreement where it answers (limits.md §8.4¶4a).
+
+- **size_decline_nfa.rxt** — K179 (lane k179fix, 2026-12-06): the answer
+  cells of the NFA-state-cap decline (`a{0,65535}b` over PCREC_MAX_NFA_STATES
+  ships on the VM under auto). libpcre2-verified; the sequence, ENGINE_WHY and
+  refusals are `tests/codegen/run_fallback_table.sh`'s (`seq-nfa*`).
 
 - **tune_dial_fixtures.rxtin** — [OPT-DIAL] design section 6.2a's NEAR-CAP
   FIXTURE FAMILY (added 2026-09-17, lane dialimpl), the r53 precedent

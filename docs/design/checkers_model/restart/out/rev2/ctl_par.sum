@@ -1,0 +1,144 @@
+TRAILER {'DONE': 120, 'seconds': 20}
+
+== artifacts (build, status, kind): count
+   ('dflt', 'no-dfa', None) 59
+   ('dflt', 'no-scan', None) 15
+   ('dflt', 'ok', 'constant') 20
+   ('dflt', 'ok', 'seeded') 26
+   ('lever', 'no-scan', None) 24
+   ('lever', 'ok', 'constant') 23
+   ('lever', 'ok', 'primed') 47
+   ('lever', 'ok', 'seeded') 26
+
+== model gaps / crashes (build, reason): count
+
+== distinct machines (hash of tables, init cells, W, loop form) vs artifacts, per kind / loop form
+   * / *                          artifacts    142  machines     96
+   * / accept-first               artifacts     63  machines     50
+   * / block-first                artifacts     30  machines     15
+   * / by-class                   artifacts     49  machines     31
+   constant / *                   artifacts     43  machines     23
+   primed / *                     artifacts     47  machines     47
+   seeded / *                     artifacts     52  machines     26
+
+== THE FOUR COUNTS (restart instances, every artifact that passed the faithfulness gate)
+  admit-sound     78872211
+  reject-UNSOUND  482804
+  admit-UNSOUND   0
+  reject-sound    16946502
+
+== theorem prediction vs actual: {'thm-ok': 96301517}
+
+== composed runs (row|gated|answer-right): count
+    ct0|False|True 3493768
+    ct0|True|True 3493768
+    ct|False|True 3493768
+    ct|True|True 3493768
+    d|False|True 3493768
+    d|True|True 3493768
+    g|False|True 3493768
+    g|True|True 3493768
+   gated wrong 0; ungated wrong 0 (moved landings under each row's rule; `ct0` also writes FRESH on a no-move landing)
+
+== per restart kind (tag, landing class, machine kind, loop form): admit-sound / reject-UNSOUND / admit-UNSOUND / reject-sound
+   entry-obs g constant accept-first                      1849411         0     0         0
+   entry-obs g constant by-class                           650626         0     0         0
+   entry-obs g primed accept-first                        2268010         0     0         0
+   entry-obs g primed by-class                             909368         0     0         0
+   entry-obs g seeded block-first                         2133200         0     0         0
+   entry-obs g seeded by-class                            1122400         0     0         0
+   entry-skipacc g constant accept-first                  1849411         0     0         0
+   entry-skipacc g constant by-class                       475504     37768     0    137354
+   entry-skipacc g primed accept-first                    2240215     11802     0     15993
+   entry-skipacc g primed by-class                         792578     16040     0    100750
+   entry-skipacc g seeded block-first                     2133200         0     0         0
+   entry-skipacc g seeded by-class                         831222     63816     0    227362
+   fresh-move-extra-end-read ct constant by-class         1343498         0     0         0
+   fresh-move-extra-end-read ct primed by-class           1131964         0     0         0
+   fresh-move-extra-end-read ct seeded by-class            958410     48236     0    279268
+   fresh-move-extra-end-read d primed by-class              86958         0     0    111681
+   fresh-move-extra-end-read d seeded by-class              92682         0     0     24006
+   fresh-move-read ct constant accept-first               3714163         0     0         0
+   fresh-move-read ct constant by-class                   1343498         0     0         0
+   fresh-move-read ct primed accept-first                 3150604         0     0         0
+   fresh-move-read ct primed by-class                     1131964         0     0         0
+   fresh-move-read ct seeded block-first                  2146752         0     0         0
+   fresh-move-read ct seeded by-class                     1285914         0     0         0
+   fresh-move-read d primed accept-first                   624515         0     0         0
+   fresh-move-read d primed by-class                       198639         0     0         0
+   fresh-move-read d seeded block-first                    471946         0     0         0
+   fresh-move-read d seeded by-class                       116688         0     0         0
+   fresh-move-unread ct constant accept-first             3714163         0     0         0
+   fresh-move-unread ct primed accept-first               3150604         0     0         0
+   fresh-move-unread d primed accept-first                 624515         0     0         0
+   fresh-nomove-extra-end-read ct constant by-class        838578         0     0         0
+   fresh-nomove-extra-end-read ct primed by-class          539992         0     0     53067
+   fresh-nomove-extra-end-read ct seeded by-class          481380        90     0    162838
+   fresh-nomove-read ct constant accept-first             1799573         0     0         0
+   fresh-nomove-read ct constant by-class                  838578         0     0         0
+   fresh-nomove-read ct primed accept-first               1701858         0     0         0
+   fresh-nomove-read ct primed by-class                    593059         0     0         0
+   fresh-nomove-read ct seeded block-first                1129352         0     0         0
+   fresh-nomove-read ct seeded by-class                    644308         0     0         0
+   fresh-nomove-unread ct constant accept-first           1799573         0     0         0
+   fresh-nomove-unread ct primed accept-first             1701858         0     0         0
+   none ct constant accept-first                          1557591         0     0         0
+   none ct constant by-class                               529440         0     0         0
+   none ct primed accept-first                            1379822         0     0         0
+   none ct primed by-class                                 467185         0     0         0
+   none ct seeded block-first                              923552         0     0         0
+   none ct seeded by-class                                 377810         0     0         0
+   none d primed accept-first                              194322         0     0         0
+   none d primed by-class                                   69328         0     0         0
+   none d seeded block-first                               124986         0     0         0
+   none d seeded by-class                                  130540         0     0         0
+   park-bounded-read p constant accept-first               665844         0     0         0
+   park-bounded-read p constant by-class                   190440         0     0    146988
+   park-bounded-read p primed accept-first                 602433         0     0         0
+   park-bounded-read p primed by-class                     198195         0     0         0
+   park-bounded-read p seeded block-first                  366372         0     0         0
+   park-bounded-read p seeded by-class                     158412         0     0     43920
+   park-bounded-unread p constant accept-first             665844         0     0         0
+   park-bounded-unread p primed accept-first               602433         0     0         0
+   park-none p constant accept-first                       786968         0     0         0
+   park-none p constant by-class                           232876         0     0    146424
+   park-none p primed accept-first                         760137         0     0         0
+   park-none p primed by-class                             247726         0     0         1
+   park-none p seeded block-first                          461124         0     0         0
+   park-none p seeded by-class                             210460         6     0     46226
+   park-unbounded-read p constant accept-first             430474         0     0         0
+   park-unbounded-read p constant by-class                 120624         0     0     92844
+   park-unbounded-read p primed accept-first               390154         0     0         0
+   park-unbounded-read p primed by-class                   133074         0     0         0
+   park-unbounded-read p seeded block-first                244836         0     0         0
+   park-unbounded-read p seeded by-class                   102528         0     0     27480
+   park-unbounded-unread p constant accept-first           430474         0     0         0
+   park-unbounded-unread p primed accept-first             390154         0     0         0
+   stale-move-extra-end-read ct constant by-class         1343498         0     0         0
+   stale-move-extra-end-read ct primed by-class                 0      7154     0   1124810
+   stale-move-extra-end-read ct seeded by-class                 0     53574     0   1232340
+   stale-move-extra-end-read d primed by-class                  0      6917     0    191722
+   stale-move-extra-end-read d seeded by-class                  0     17218     0     99470
+   stale-move-read ct constant accept-first               3714163         0     0         0
+   stale-move-read ct constant by-class                   1343498         0     0         0
+   stale-move-read ct primed accept-first                       0     15385     0   3135219
+   stale-move-read ct primed by-class                           0      7154     0   1124810
+   stale-move-read ct seeded block-first                        0     19326     0   2127426
+   stale-move-read ct seeded by-class                           0     53574     0   1232340
+   stale-move-read d primed accept-first                        0     19705     0    604810
+   stale-move-read d primed by-class                            0      6917     0    191722
+   stale-move-read d seeded block-first                         0     45554     0    426392
+   stale-move-read d seeded by-class                            0     17478     0     99210
+   stale-move-unread ct constant accept-first             3714163         0     0         0
+   stale-move-unread ct primed accept-first                     0     15385     0   3135219
+   stale-move-unread d primed accept-first                      0     19705     0    604810
+
+== machine level (per DISTINCT machine): EN, s0-fresh, and whether a FRESH read-accept restart is unsound in bounds
+   ('constant', 'EN', 's0fresh', 'none-unsound', '-')                                             23  e.g. (?:ab)*(?:ab)*(?=a) [dflt]; (?:ab)*c(?:a|bc) [dflt]; (?:a|bc)a(?:b|) [dflt]; (?:a|bc)b+b+ [dflt]
+   ('primed', 'EN', 's0fresh', 'none-unsound', '-')                                               47  e.g. (?:ab)*(?<!ab)\b [lever]; (?:b|)\B(?<=ab) [lever]; (?<!a)(?<!bc)(?<!ab) [lever]; (?<!ab)c?a{2} [lever]
+   ('seeded', 'EN', 's0fresh', 'none-unsound', '-')                                               26  e.g. (?<!a)(?:ba)+(?:ba)+ [dflt]; (?<=a)(?:a|bc)(?:ab)* [dflt]; (?=a)(?:b|)(?<!a) [dflt]; \B(?<!a) [dflt]
+
+== known-defect rows (G2) and the W = 3 family (G3, r202 RS-16), and their unsound kinds
+
+RED: ungated composed wrong 0 (the control: the ungated rows must be seen to fail)
+VERDICT RED

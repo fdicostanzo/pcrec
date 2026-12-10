@@ -534,7 +534,7 @@ So the admission gains a conjunct BEFORE (c), on the AST, before any NFA is buil
   conjunct and its control are the same either way.
 - **Why not an optional NFA build or a retry rung** (the review's other two options). An optional
   mode needs a failure return threaded through every recursive arm of the builder (its cap's only
-  exit today is the longjmp), or a second `setjmp`, which the compiler avoids by design
+  exit today is the longjmp), or a second `setjmp` [since built: an optional DFA build's DECLINE frame, which receives only that machine's declines, checkers.md §3.11], which the compiler avoids by design
   (select_engine.c: "exactly one `setjmp` … feeding the result back means running the pass again
   with one more input bit"). A retry rung on the NFA cap costs a whole extra attempt and needs an
   arrival label telling this branch's cap from the pattern's own. The bound is cheaper than both

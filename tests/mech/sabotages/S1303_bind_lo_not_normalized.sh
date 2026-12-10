@@ -1,4 +1,4 @@
-# S1303 -- [FINDALL-NEXT] I1 (lane i1build; docs/design/findall_iter.md §6.7,
+# S1303 -- [FINDALL-NEXT] I1 (lane i1build; docs/design/findall_iterator/findall_iter.md §6.7,
 # docs/spec/match_api.md §3.8).
 #
 # Plant: the init writes lo = 1, not the neutral 0, so an iterator with no rx_iter_at starts at 1.

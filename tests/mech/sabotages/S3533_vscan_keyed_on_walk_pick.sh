@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # S3533 -- plant (f) of block_span.md §10.2 (R-47 unit U4): T-vscan is keyed on the finder's pick FF_WALK (rev 2's key) instead of the brow R7w. D1w shares R7w's pick, so ab[0-9]{26} under --memfn=no-fd-d1 (D1w, k 26) gains a selector call it must not have. Caught by T-table pin cell 15 (tests/memfn/span_pins.py, run inside C18), the only cell that separates the two keys.
 SAB_ID='S3533-vscan-keyed-on-walk-pick'
-SAB_FILE='memfn/src/window.c'
+SAB_FILE='memfn/src/window_span.c'
 SAB_SUITES='simdfloor'
 SAB_DESC='T-vscan holds on the finder pick FF_WALK instead of the brow R7w, so a D1w site (k 26) renders the vector span'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3533. docs/dev/lanes/bsu4p_report.md carries the lane run.'

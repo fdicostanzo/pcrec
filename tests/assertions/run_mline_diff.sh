@@ -39,6 +39,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/resolve_pcre2.sh"   # [ORACLE-LINK] D98: pcre2_oracle.c direct-links now
@@ -207,14 +208,14 @@ for pat in "${PATTERNS[@]}"; do
             esac
             printf '%s\t%s\t%s\t%s\n' "$pat" "$(basename "$f")" "$sp" "$want" \
                 >> "$WORKDIR/oracle.tsv"
-            got="$("$d/t" "$f" "$sp" 2>/dev/null)"
+            got="$(gen_cell "$d/t" "$f" "$sp" 2>/dev/null)"
             ncells=$((ncells + 1))
             if [ "$got" != "$want" ]; then
                 ndiff=$((ndiff + 1))
                 printf 'DFA %s [%s] startpos %s: pcrec %s / libpcre2 %s\n' \
                     "$pat" "$(basename "$f")" "$sp" "$got" "$want" >> "$WORKDIR/diffs.txt"
             fi
-            gotv="$("$dv/t" "$f" "$sp" 2>/dev/null)"
+            gotv="$(gen_cell "$dv/t" "$f" "$sp" 2>/dev/null)"
             nvm=$((nvm + 1))
             if [ "$gotv" != "$want" ]; then
                 ndiff=$((ndiff + 1))

@@ -24,95 +24,6 @@
 
 #include "kit.h"
 
-/* ---- kb ------------------------------------------------------------------ */
-
-void kb_init(kb *b, mf_arena *a)
-{
-    memset(b, 0, sizeof *b);
-    b->a = a;
-}
-
-/* Grows to hold `need` more bytes plus a terminator, by doubling; the old
- * block stays in the arena (the arena owns it). */
-static int kb_reserve(kb *b, size_t need)
-{
-    if (b->oom) return 0;
-    if (b->len + need + 1 <= b->cap) return 1;
-    size_t cap = b->cap ? b->cap : 256;
-    while (cap < b->len + need + 1) cap *= 2;
-    char *p = b->a->alloc(b->a->u, cap);
-    if (!p) { b->oom = 1; return 0; }
-    if (b->len) memcpy(p, b->p, b->len);
-    p[b->len] = '\0';
-    b->p = p;
-    b->cap = cap;
-    return 1;
-}
-
-void kb_putn(kb *b, const char *s, size_t n)
-{
-    if (!kb_reserve(b, n)) return;
-    memcpy(b->p + b->len, s, n);
-    b->len += n;
-    b->p[b->len] = '\0';
-}
-
-void kb_puts(kb *b, const char *s)
-{
-    kb_putn(b, s, strlen(s));
-}
-
-void kb_printf(kb *b, const char *fmt, ...)
-{
-    va_list ap;
-    va_start(ap, fmt);
-    int need = vsnprintf(NULL, 0, fmt, ap);
-    va_end(ap);
-    if (need < 0 || !kb_reserve(b, (size_t)need)) return;
-    va_start(ap, fmt);
-    vsnprintf(b->p + b->len, (size_t)need + 1, fmt, ap);
-    va_end(ap);
-    b->len += (size_t)need;
-}
-
-int kit_fail(mf_art *art, const char *fmt, ...)
-{
-    if (art && !art->err[0]) {
-        va_list ap;
-        va_start(ap, fmt);
-        vsnprintf(art->err, sizeof art->err, fmt, ap);
-        va_end(ap);
-    }
-    return -1;
-}
-
-/* Writes a finished buffer to the sink; fails loudly on a dropped write. */
-int kit_flush(mf_art *art, kb *b, mf_sink *out, const char *who)
-{
-    if (b->oom) return kit_fail(art, "%s: out of memory", who);
-    if (b->len) {
-        if (!out || !out->puts)
-            return kit_fail(art, "%s: no sink to write to", who);
-        out->puts(out->u, b->p);
-    }
-    return 0;
-}
-
-int kit_sink_ok(mf_art *art, const mf_sink *o, const char *who)
-{
-    if (!o || !o->puts || !o->vprintf)
-        return kit_fail(art, "%s: the sink offers no puts/vprintf", who);
-    return 0;
-}
-
-void kit_out(mf_sink *o, const char *fmt, ...)
-{
-    va_list ap;
-    va_start(ap, fmt);
-    o->vprintf(o->u, fmt, ap);
-    va_end(ap);
-}
-
 /* ---- the selection table --------------------------------------------------
  *
  * First passing row wins (the house's first-match idiom). A row the kit
@@ -701,8 +612,7 @@ static const char *pres_run_check(const mf_site *s, unsigned i)
                "successful attempt holds the whole run inside the subject)";
     for (unsigned j = 0; j < w->len; j++) {
         if (w->table_ref[j]) return "a run presence position offers no table (`table_ref` 0)";
-        unsigned m = 0;
-        for (unsigned b = 0; b < 32; b++) m += (unsigned)__builtin_popcount(w->set[j][b]);
+        unsigned m = kit_pos_count(w->set[j]);
         if (!m)
             return "a run presence position states the EMPTY set (the span would never hold, "
                    "D187)";
@@ -771,8 +681,7 @@ const char *kit_presence_check(const mf_site *s)
         if (t->kind != MF_T_SET)
             return "a member presence span is ONE SET term (MF_SITE_ABI 27: the run is "
                    "stated in set form, `nterm` 0, never as a RUN term)";
-        unsigned m = 0;
-        for (unsigned b = 0; b < 32; b++) m += (unsigned)__builtin_popcount(t->set[b]);
+        unsigned m = kit_pos_count(t->set);
         if (m != 1) return "a SET presence span is ONE member (PR-5: unpicked)";
         if (p->member_order == 0)
             return "a member presence span leaves `member_order` UNSTATED (0)";
@@ -803,15 +712,13 @@ static int part_is_byte(const mf_pred *p, int b, mf_need need)
         p->need != need)
         return 0;
     for (unsigned x = 0; x < 256; x++)
-        if ((p->term[0].set[x >> 3] >> (x & 7) & 1) != ((int)x == b)) return 0;
+        if (kit_pos_in(p->term[0].set, x) != ((int)x == b)) return 0;
     return 1;
 }
 
 static int span_byte(const mf_pred *p)
 {
-    for (unsigned x = 0; x < 256; x++)
-        if (p->term[0].set[x >> 3] >> (x & 7) & 1) return (int)x;
-    return -1;
+    return kit_pos_first(p->term[0].set);
 }
 
 static const char *pres_layout_check(const mf_art *art, const mf_site *s, const mf_class *c)

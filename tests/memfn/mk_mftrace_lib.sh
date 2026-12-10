@@ -8,6 +8,7 @@
 # builds the same swap for itself; this file is the make-side copy, kept to
 # the same recipe (every memfn/src/*.c, -O1, each member exactly once in LIB).
 set -eu
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 out=$1; lib=$2; shift 2
 CC="${CC:-cc}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

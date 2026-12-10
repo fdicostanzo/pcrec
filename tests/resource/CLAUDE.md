@@ -8,16 +8,16 @@ could see.
 
 ## Files
 
-- **run_resource_tests.sh** — the [M4.7b] K7 pin, now SEVEN sections (this list itself was stale — missing 1b — until [SIZECAP-CPU] below; 1c is [K67]'s): 0. **[REVW.U** ...
+- **run_resource_tests.sh** — the [M4.7b] K7 pin, now NINE sections (this list itself was stale — missing 1b — until [SIZECAP-CPU]; 1c is [K67]'s; 1d is [DFA-MIN-FAST]'s minimization witnesses, 1 s of CPU each, reach proof S3664; 1e is [VLOOKBEHIND] stage 2's two compile-time growth witnesses, review r146, budget `VLBGROW_CPU` default 1 s): 0. **[REVW.U** ...
 
 ## Env
 
 `PCREC` (default `build/pcrec`), `K7_MEM`, `K7_SECS`, `K7_CPU` (section 1's
 own bound; see the script's own header for its current defaults, which have
 moved since this paragraph was written and are not re-copied here per this
-file's own K35 lesson). `SIZECAP_CPU` (default `90`, [SIZECAP-CPU]
-2026-09-18) is section 1b's OWN, wider CPU budget — see that section's entry
-above. Same revisit-when as D45's budgets: a LEGITIMATE case measured needing
+file's own K35 lesson). `MINFAST_CPU` is section 1d's bound. `SIZECAP_CPU`/
+`SIZECAP_SECS` ([SIZECAP-CPU]) were DELETED at [DFA-MIN-FAST] B2: section 1b
+uses K7_CPU again (record: NOTES.md). Same revisit-when as D45's budgets: a LEGITIMATE case measured needing
 more raises the default with the measurement recorded, never silently.
 
 Maintenance: update this file when files are added/removed or their roles change.

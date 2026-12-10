@@ -87,7 +87,18 @@
 # HAND from the pattern (never read off the compiler). One witness is the
 # pin's WIDENED DOMAIN (design §9 "Why 3.4 is flagged" (i)): the pin is set
 # on an artifact whose forward scan has no offset-0 prefilter, and no pass
-# asked for it — every pin reader carries the kind gate.
+# asked for it — every pin reader carries the kind gate. SINCE K178 (lane
+# k178fix4, 2026-12-06) THE DOMAIN HAS NO LIVE WITNESS: its only one, `\zabc`,
+# is proven never-matching and ships the empty engine (route `empty`, a
+# FOURTH route: E3 is still derived there, by compile_driver's unanchored
+# arm, before the engine is chosen). A sweep of the whole corpus (6201
+# distinct patterns, byte and utf8, `--features all`, default and the deny
+# sets below; 45456 compiles) found 2702 unanchored + DFA_PF_NONE artifacts,
+# every one with pin `none`: no MATCHABLE pattern is on the widened domain.
+# The check therefore (a) keeps `\zabc` as the empty-route witness, whose pin
+# on a DFA_PF_NONE artifact still proves the kind gate (used=no), and (b)
+# asserts ZERO widened-domain pins on the unanchored route: one appearing is
+# a finding to read (a live witness exists again: move it to the live count).
 #
 # Usage: bash tests/codegen/run_facts_checks.sh
 # Env: PCREC (default <root>/build/pcrec); the objects are read from
@@ -95,6 +106,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 # [K37] every compiler call below is bounded by `$TIMEOUT_BIN`.
@@ -116,6 +128,12 @@ bad()  { echo "FAIL: $1" >&2; fail=$((fail + 1)); }
 
 DEF="$TREE/src/facts/facts.def"
 HDR="$TREE/src/facts/facts.h"
+# The PUBLIC headers whose names a non-owner may reference: the consumer
+# header, plus the NFA-grain width walk's own surface (nfa_width.h: a pure
+# function over an NFA that kset.c defines and the checker build calls,
+# review r161 / lane u2c3tri). A symbol declared ONLY in facts_derive.h stays
+# private. desc.h needs no row: desc.c is not an owner (CARVE below).
+PUBLIC_HDRS="$HDR $TREE/src/facts/nfa_width.h"
 
 # ---- the owner list, from the table's text --------------------------------
 # THE NODE-GRAIN CARVE-OUT (src/facts/CLAUDE.md; docs/design/alt_normal_form.md
@@ -164,7 +182,7 @@ elif [ ! -d "$OBJ_DIR" ]; then
 else
     # Mach-O prepends `_` to every C symbol; ELF does not.
     under=""; [ "$(uname -s)" = Darwin ] && under="_"
-    grep -oE 'pcrec_[A-Za-z0-9_]+' "$HDR" | LC_ALL=C sort -u > "$WORKDIR/public"
+    cat $PUBLIC_HDRS | grep -oE 'pcrec_[A-Za-z0-9_]+' | LC_ALL=C sort -u > "$WORKDIR/public"
     : > "$WORKDIR/defined"
     while read -r f; do
         o="$OBJ_DIR/${f#src/}"; o="${o%.c}.o"
@@ -439,7 +457,7 @@ fi
 # (the {x,y} cube joins it), so its pin at 6 keeps the exact stretch `/u`
 # (6:6+2) where abi 58's exact run `/user` read `6`; since R-38 K38-2 the pin
 # reads the WHOLE run `/abcd[xy]/user` (no cut window), so its exact stretch
-# at 6 is `/user` again, 6:6+5. `\zabc` is the widened-
+# at 6 is `/user` again, 6:6+5. `\zabc` was the widened-
 # domain witness (a pin on an artifact whose NEXT row is `none`); since
 # [REQ-HANDOFF-L1] (abi 75) its run handoff re-enters (`handoff`), so it is
 # compiled under `-fno-req-handoff` to stay on that domain. Since D172 S3 the
@@ -455,11 +473,11 @@ printf '%s\n' \
     'E3W	--memfn=no-window-search	/abcd[xy]/user	unanchored	47,97,98,99,100,[2],47,117,115,101,114	6:6+5' \
     'E3W	-fno-req-run --memfn=no-window-search	/abcd[xy]/user	unanchored	47,97,98,99,100,[2],47,117,115,101,114	none' \
     'E3W	--engine=vm -fprefilter	abc+d	unanchored	97,98,99,[2]	0' \
-    'E3W	-fno-req-handoff -fno-landmark-walk	\zabc	unanchored	97,98,99	0' \
+    'E3W	-	\zabc	empty	97,98,99	0' \
     'E3W	-	^abc	attempt	-	-' \
     'E3W	--engine=vm -fprefilter	^foo(?=bar)baz	attempt	-	-' \
     'E3W	-	(a)\1b	none	-	-' > "$WORKDIR/e3w"
-nwit3=0; nwide=0; e3bad=""
+nwit3=0; nwide=0; nlive=0; e3bad=""
 : > "$WORKDIR/e3routes"
 while IFS=$'\t' read -r _ xf pat wroute wwalk wpin; do
     nwit3=$((nwit3 + 1))
@@ -476,7 +494,7 @@ while IFS=$'\t' read -r _ xf pat wroute wwalk wpin; do
         e3bad="$e3bad '$pat': the artifact's route is [$route], by hand [$wroute];"; continue
     fi
     case "$route" in
-        unanchored) wst=derived; wwhy="" ;;
+        unanchored|empty) wst=derived; wwhy="" ;;
         attempt)    wst=absent;  wwhy="decline:attempt-unwrapped-nfa" ;;
         *)          wst=absent;  wwhy="decline:no-forward-nfa" ;;
     esac
@@ -486,7 +504,7 @@ while IFS=$'\t' read -r _ xf pat wroute wwalk wpin; do
         gst="$(col status <<< "$row")"; gwhy="$(col why <<< "$row")"; gval="$(col value <<< "$row")"
         [ "$gst" = "$wst" ] && [ "$gwhy" = "$wwhy" ] ||
             e3bad="$e3bad '$pat' ($route): $fact is [$gst/$gwhy], the route implies [$wst/$wwhy];"
-        if [ "$route" = unanchored ]; then
+        if [ "$route" = unanchored ] || [ "$route" = empty ]; then
             want="$wwalk"; [ "$fact" = run_pin ] && want="$wpin"
             [ "$gval" = "$want" ] || e3bad="$e3bad '$pat': $fact [$gval], by hand [$want];"
         elif [ -n "$gval" ]; then
@@ -496,21 +514,23 @@ while IFS=$'\t' read -r _ xf pat wroute wwalk wpin; do
     # The widened domain: a pin no pass asked for, on an artifact with no
     # offset-0 prefilter to carry an offset row.
     prow="$(grep -F "$(printf 'fact=run_pin\t')" "$WORKDIR/e3.f")"
-    if [ "$route" = unanchored ] && [ "$(col value <<< "$prow")" != none ] &&
+    if { [ "$route" = unanchored ] || [ "$route" = empty ]; } && [ "$(col value <<< "$prow")" != none ] &&
        grep -q '^#define RX_DFA_PREFILTER "none"$' "$WORKDIR/e3.c"; then
-        nwide=$((nwide + 1))
+        if [ "$route" = unanchored ]; then nlive=$((nlive + 1)); else nwide=$((nwide + 1)); fi
         [ "$(col used <<< "$prow")" = no ] ||
             e3bad="$e3bad '$pat': a pin on a DFA_PF_NONE artifact was ASKED by a pass (a reader without the kind gate);"
     fi
 done < "$WORKDIR/e3w"
 nroutes="$(LC_ALL=C sort -u "$WORKDIR/e3routes" | wc -l | tr -d ' ')"
-echo "REACH: $nwit3 E3 witness(es) over $nroutes of 3 route(s); $nwide on the pin's widened domain"
-if [ "$nwit3" -eq 0 ] || [ "$nroutes" -ne 3 ] || [ "$nwide" -eq 0 ]; then
-    bad "[facts-e3] the witnesses reach $nroutes of the 3 routes and $nwide widened-domain pin(s) — the check is vacuous where it is short"
+echo "REACH: $nwit3 E3 witness(es) over $nroutes of 4 route(s); $nwide widened-domain pin(s) on the never-matching empty route, $nlive on a matchable unanchored one"
+if [ "$nwit3" -eq 0 ] || [ "$nroutes" -ne 4 ] || [ "$nwide" -eq 0 ]; then
+    bad "[facts-e3] the witnesses reach $nroutes of the 4 routes and $nwide empty-route widened-domain pin(s) — the check is vacuous where it is short"
+elif [ "$nlive" -ne 0 ]; then
+    bad "[facts-e3] $nlive widened-domain pin(s) on a MATCHABLE unanchored artifact: after K178 there was none (k178fix4 sweep); a live witness exists again — read it, then count it as live"
 elif [ -n "$e3bad" ]; then
     bad "[facts-e3] the E3 facts disagree with the artifact's route or the pattern:$e3bad"
 else
-    ok "[facts-e3] $nwit3 witnesses: E3 is derived on the unanchored route alone, each other route declines by name, and the walk and pin are the ones written by hand ($nwide widened-domain pin, asked by no pass)"
+    ok "[facts-e3] $nwit3 witnesses: E3 is derived on the unanchored and empty routes alone, each other route declines by name, and the walk and pin are the ones written by hand ($nwide widened-domain pin on the never-matching empty route, asked by no pass; none live since K178)"
 fi
 
 # 9. [START-LANDING] SL1 THE HAND-WITNESS TABLE (start_landing.md §7.2,
@@ -914,7 +934,8 @@ fi
 #     set; under `--harness=restore=look` the plain unit again (the set and
 #     the masked run of the base, `harness:look` on all three walk facts);
 #   - `a(?=b)[bc]` (W-S1's row): the byte moves from `a` to `b`;
-#   - W-L4 `bar(?=baz)`: at reach 0 TOP keeps no guard, the run stays `bar`;
+#   - W-L4 `bar(?=baz)`: TOP's AHEAD row (span_arms L2) joins the trailing
+#     lookahead's bytes, `barbaz` at K 0 (at L1 it stayed `bar`);
 #   - W-D1 `foo(?=bar)baz`, W-D2 `(?<=ab)(?<=cb)c`, W-D8 `x[^\x00-\xff]y`
 #     and W-D9 `x(?=[^\x00-\xff])y` (the empty position as an `A_CTX` item,
 #     r55 C; under `-fno-ctx-node` too) list `dead` (`dead` ranks above
@@ -938,7 +959,10 @@ fi
 #     set byte at all, `req_byte` none;
 #   - W-T3's listing row `(?<=a{20})b{20}`: `a^20 b^12` at -20, the FIRST 32
 #     positions (a keep-last `++` states `a^12 b^20`);
-#   - `(?<=foo)bar(?=baz)` stays `foobar` at -3: the `++ rg` clause is L2's;
+#   - `(?<=foo)bar(?=baz)` is `foobarbaz` at -3 under `--engine=vm` (BACK's
+#     `++ rg` clause, span_arms L2), consumed `[3,6)`: `req_byte` stays `b`
+#     (98, never `z`) and the pin `0:3+3` (an unchanged-value row: the pin
+#     claims only what the k-set walk proves, review r132 EXTENT-1);
 #   - W-D2 `(?<=ab)(?<=cb)c` is still `dead`, and its run is now BACK's `bc`
 #     at -1 (D-4's BACK row has no never conjunct; any run is sound for a
 #     pattern that never matches).
@@ -968,6 +992,53 @@ fi
 # plants (CHECK-4): S3482 (no empty-best disjunct, red on `(?<=foo)`),
 # S3483 (no unbounded disjunct, red on `(?<=xyz)a+xyz`), S3484 (no engine
 # clause, red on the `--engine=vm` cells).
+# span arms L2 (span_arms.md §14.4 L2, AHEAD; review r131/r132): a right
+# guard standing at the root joins the consumed tail (the head where the root
+# is one string) as a run reaching past the match end, at the tail's K, its
+# consumed extent the tail's. An AHEAD candidate displaces a consumed run
+# only where its K is bounded, or where BACK's clauses (1)/(2) hold, on EVERY
+# route (R-1). By hand from the census table (rev 3.7), every answer
+# libpcre2's (tests/litscan/spanarms.rxt):
+#   - `bar(?=baz)` `barbaz` at 0 on default and vm; `xyz(?=abc)` `xyzabc`;
+#     `[a-z]?[a-z]a(?=bc)` (W-L9) `[a-z]abc` at K 1; `(?<=foo)bar(?=baz)`
+#     AHEAD's `barbaz` at 0 where `fwd_reentry` holds (default, `--engine=vm
+#     -fprefilter`: BACK refused), `foobarbaz` at -3 elsewhere;
+#   - DISPLACES-1's witnesses `qz\w*x(?=yz)` and `xyz\d*(?=abcd)` keep today's
+#     run at K 0 on default AND `--engine=vm` (the unbounded `xyz` / `abcd`
+#     is refused; plants S3675 always-true, S3677 BACK's `!fwd_reentry`
+#     disjunct given to AHEAD, the latter red on the vm cells); S3676 (the
+#     bounded disjunct dropped) is red on `bar(?=baz)`'s default cell;
+#   - EMPTY-4: `(?=abc)` `abc` at 0 with no consumed byte (`req_byte` none),
+#     `a*(?=bc)` `bc` unbounded, `[a-c]?(?=qz)` `qz` at K 1, `(?<=foo)(?=bar)`
+#     `foobar` at -3 on both routes;
+#   - POP-11's spellings `item(*pla: done)` and `ab(?*cd)` read as `(?=`;
+#   - W-T2 `a{20}(?=b^20)`: `a^20 b^12`, the FIRST 32 positions (S3680, a
+#     keep-last join, states `a^12 b^20`);
+#   - S3673 (BACK's `++ rg` dropped) is red on `(?<=foo)bar(?=baz)`'s vm run
+#     cell; S3674 (BACK's extent `hi = r.n`) on its vm `req_byte`
+#     cell (98 -> 122; no longer the no-handoff one, l2fix R-3).
+# Review r140 (lane l2fix):
+#   - MOVERS-1 `(?<=foo)\w*(?=bar)`: BACK displaces the empty consumed best
+#     with `foo` at -3, and AHEAD's unbounded `bar` is then judged against
+#     that RUNNING best and refused, on default and vm (S3713, the cells
+#     reading the consumed best again, lists `bar` unbounded); l2fix R-1:
+#     only a run that clears the run floor is judged, so `(?<=f)\w*(?=bar)`'s
+#     unlisted one-position `f` does not block `bar` unbounded (S3715, the
+#     floor test dropped, lists no run there);
+#   - CHECK-2 `\d*xyz(?=abcd)`: AHEAD admitted by clause (2) of
+#     `rb_top_landmark_free` (the consumed `xyz` at no static bound, the
+#     candidate keeping a consumed position): `xyzabcd` (S3483 red here too);
+#   - CHECK-4 `ab\d?c(?=de)`: a NON-EMPTY head before a trailing lookahead on
+#     a root that is not one string: AHEAD's run is the tail's `cde` at K 3,
+#     never the head's (S3714, the head joined where non-empty, states `abde`).
+# l2fix R-3 (lane l2fix2): TOP joins the right guard only where a handoff row
+# may take the run (`rb_top_rg`), so under `-fno-req-handoff` every run is
+# L3's: `z(?=abc)` lists no run (its landmark `z`, req_byte 122),
+# `bar(?=baz)` `626172`, `(?<=foo)bar(?=baz)` `666f6f626172` at -3 (BACK's
+# `++ rg` gone too); `--engine=vm` keeps AHEAD (its attempt loop's handoff
+# rows take it). S3716 (the condition dropped) is red on the `z(?=abc)` and
+# `bar(?=baz)` cells; S3717 (BACK reading `rg` past it) on
+# `(?<=foo)bar(?=baz)`'s `-fno-req-handoff` run cell.
 lbad=""; nlk=0
 if [ ! -x "$HBIN" ]; then
     lbad=" $HBIN is missing (make builds it);"
@@ -984,7 +1055,7 @@ else
         [ "$gwhy" = "$wwhy" ] || lbad="$lbad '$pat'${arm:+ restore=$arm} $fact why [$gwhy], want [$wwhy];"
     done <<'LKEOF'
 p	-	xy(?=bc)[bc]c	req_whole_run	78796263	rate:builtin-prior
-p	-	bar(?=baz)	req_whole_run	626172	rate:builtin-prior
+p	-	bar(?=baz)	req_whole_run	62617262617a	rate:builtin-prior
 p	-	xy(?=bc)[bc]c	req_set	98,99,120,121	-
 p	-	xy(?=bc)[bc]c	req_set_maxoff	98:2,99:3,120:0,121:1	-
 h	look	xy(?=bc)[bc]c	req_whole_run	78796263/fffffeff	harness:look
@@ -1033,7 +1104,7 @@ p	--engine=vm	(?<=a{32})b	req_byte	98	rate:builtin-prior
 p	-fno-req-handoff	(?<=a{32})b	run_pin	none	-
 p	--engine=vm	(?<=a{20})b{20}	req_whole_run	6161616161616161616161616161616161616161626262626262626262626262	rate:builtin-prior
 p	--engine=vm	(?<=a{20})b{20}	req_landmark_maxoff	-20	-
-p	--engine=vm	(?<=foo)bar(?=baz)	req_whole_run	666f6f626172	rate:builtin-prior
+p	--engine=vm	(?<=foo)bar(?=baz)	req_whole_run	666f6f62617262617a	rate:builtin-prior
 p	-	(?<=foo)bar	req_whole_run	626172	rate:builtin-prior
 p	-	(?<=foo)bar	req_landmark_maxoff	0	-
 p	-	(?<=qz)x?a:	req_whole_run	613a	rate:builtin-prior
@@ -1052,6 +1123,56 @@ p	--engine=vm	(?<=qz)(?:a.|.a)	req_whole_run	717a	rate:builtin-prior
 p	--engine=vm	(?<=qz)(?:a.|.a)	req_landmark_maxoff	-2	-
 p	-	(?<=a)(b)\1x	req_whole_run	6162	rate:builtin-prior
 p	-	(?<=a)(b)\1x	req_landmark_maxoff	-1	-
+p	-	bar(?=baz)	req_landmark_maxoff	0	-
+p	-	bar(?=baz)	req_byte	98	rate:builtin-prior
+p	--engine=vm	bar(?=baz)	req_whole_run	62617262617a	rate:builtin-prior
+p	-	xyz(?=abc)	req_whole_run	78797a616263	rate:builtin-prior
+p	-	[a-z]?[a-z]a(?=bc)	req_whole_run	[61-7a]616263	rate:builtin-prior
+p	-	[a-z]?[a-z]a(?=bc)	req_landmark_maxoff	1	-
+p	--engine=vm	[a-z]?[a-z]a(?=bc)	req_landmark_maxoff	1	-
+p	-	(?<=foo)bar(?=baz)	req_whole_run	62617262617a	rate:builtin-prior
+p	-	(?<=foo)bar(?=baz)	req_landmark_maxoff	0	-
+p	--engine=vm -fprefilter	(?<=foo)bar(?=baz)	req_whole_run	62617262617a	rate:builtin-prior
+p	--engine=vm	(?<=foo)bar(?=baz)	req_landmark_maxoff	-3	-
+p	--engine=vm	(?<=foo)bar(?=baz)	req_byte	98	rate:builtin-prior
+p	-fno-req-handoff	(?<=foo)bar(?=baz)	req_whole_run	666f6f626172	rate:builtin-prior
+p	-fno-req-handoff	(?<=foo)bar(?=baz)	req_byte	98	rate:builtin-prior
+p	-fno-req-handoff	(?<=foo)bar(?=baz)	run_pin	0:3+3	-
+p	-	qz\w*x(?=yz)	req_whole_run	717a	rate:builtin-prior
+p	-	qz\w*x(?=yz)	req_landmark_maxoff	0	-
+p	--engine=vm	qz\w*x(?=yz)	req_whole_run	717a	rate:builtin-prior
+p	--engine=vm	qz\w*x(?=yz)	req_landmark_maxoff	0	-
+p	-	xyz\d*(?=abcd)	req_whole_run	78797a	rate:builtin-prior
+p	-	xyz\d*(?=abcd)	req_landmark_maxoff	0	-
+p	--engine=vm	xyz\d*(?=abcd)	req_whole_run	78797a	rate:builtin-prior
+p	--engine=vm	xyz\d*(?=abcd)	req_landmark_maxoff	0	-
+p	-	(?=abc)	req_whole_run	616263	rate:builtin-prior
+p	-	(?=abc)	req_byte	none	-
+p	-	a*(?=bc)	req_whole_run	6263	rate:builtin-prior
+p	-	a*(?=bc)	req_landmark_maxoff	unbounded	decline:unbounded
+p	-	[a-c]?(?=qz)	req_whole_run	717a	rate:builtin-prior
+p	-	[a-c]?(?=qz)	req_landmark_maxoff	1	-
+p	-	(?<=foo)(?=bar)	req_whole_run	666f6f626172	rate:builtin-prior
+p	-	(?<=foo)(?=bar)	req_landmark_maxoff	-3	-
+p	--engine=vm	(?<=foo)(?=bar)	req_whole_run	666f6f626172	rate:builtin-prior
+p	-	item(*pla: done)	req_whole_run	6974656d20646f6e65	rate:builtin-prior
+p	-	ab(?*cd)	req_whole_run	61626364	rate:builtin-prior
+p	-	a{20}(?=bbbbbbbbbbbbbbbbbbbb)	req_whole_run	6161616161616161616161616161616161616161626262626262626262626262	rate:builtin-prior
+p	-	(?<=foo)\w*(?=bar)	req_whole_run	666f6f	rate:builtin-prior
+p	-	(?<=foo)\w*(?=bar)	req_landmark_maxoff	-3	-
+p	--engine=vm	(?<=foo)\w*(?=bar)	req_whole_run	666f6f	rate:builtin-prior
+p	--engine=vm	(?<=foo)\w*(?=bar)	req_landmark_maxoff	-3	-
+p	-	(?<=f)\w*(?=bar)	req_whole_run	626172	rate:builtin-prior
+p	-	(?<=f)\w*(?=bar)	req_landmark_maxoff	unbounded	decline:unbounded
+p	--engine=vm	(?<=f)\w*(?=bar)	req_whole_run	626172	rate:builtin-prior
+p	-	\d*xyz(?=abcd)	req_whole_run	78797a61626364	rate:builtin-prior
+p	--engine=vm	\d*xyz(?=abcd)	req_whole_run	78797a61626364	rate:builtin-prior
+p	-	ab\d?c(?=de)	req_whole_run	636465	rate:builtin-prior
+p	-	ab\d?c(?=de)	req_landmark_maxoff	3	-
+p	--engine=vm	ab\d?c(?=de)	req_whole_run	636465	rate:builtin-prior
+p	-fno-req-handoff	z(?=abc)	req_whole_run	none	-
+p	-fno-req-handoff	z(?=abc)	req_byte	122	rate:builtin-prior
+p	-fno-req-handoff	bar(?=baz)	req_whole_run	626172	rate:builtin-prior
 LKEOF
     for pat in 'a(?=b)[bc]' 'ab[xy](?=(?<=x)y)[xy]'; do
         nlk=$((nlk + 1))

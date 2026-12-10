@@ -1,0 +1,97 @@
+# CRITIC GENFORM — r150 predfold1202f
+
+## Findings
+
+### GENFORM-1 — `::` kills the LATER branches of an enclosing `|`, and `A :: B | C` parses into exactly that shape; the documents say only "nothing before the point is retried"
+CONFIRMED. Severity: answer/doc (a reader's expectation `L(X | C) ⊇ L(C)` fails). Effort: one bullet + one printed line. Blast radius: core/patterns/no-go-back, core/patterns/alternation, core/arrays/lift (an array of patterns lifts to an alternation: a member holding `::` silences every later member), core/operators/precedence row 4.
+Subject: core/patterns/no-go-back: "once A has matched up to it, if B rejects, nothing before the point is retried". A branch of an ENCLOSING `|` written after the `::` branch is not "before the point" in the text, yet it is never tried: PCRE abandons the whole attempt at this start. Precedence row 4 puts `::` tighter than `|`, so `"a" :: "c" | "ab"` IS `("a" :: "c") | "ab"`.
+Repro (genform/cases1.py, R/kit/pcre2h.py, base AND default options identical): `(?:(?:a(*SKIP)c)|ab)` = `"a" :: "c" | "ab"`: WHOLE `ab` FAILS (control `(?:ac|ab)` HOLDS); SEARCHED `xab` FAILS (control `ab`@1); FIND-ALL `ab ac` [`ac`@3] (control [`ab`@0, `ac`@3]). Inner form `(/a/ :: "b" | "ac") .. "d"` = `(?:a(*SKIP)b|ac)d`: WHOLE `acd` FAILS.
+General form: `::` is not a property of its sequence; it is a cut over the whole attempt at one start ("every choice made before the point, in this attempt, anywhere in the pattern, including alternatives not yet tried"). The documents' sentence covers choices to the left only.
+Unlock: the PCRE skip-fail idiom, "Y except inside X": `X :: !^"" | Y` = `X(*SKIP)(?!)|Y` (run: `(?:"[^"]*"(*SKIP)(?!)|\w+)` FIND-ALL `"ab" cd "e" f` [`cd`@5, `f`@12]: words outside quotes). It is expressible today (`!^""` never matches) and is the commonest real use of `(*SKIP)`; no line says so.
+Trigger: when the next fold touches core/patterns/no-go-back (now): state "an attempt" not "before the point", print the `| "ab"` line; file the skip-fail idiom as a library candidate (`outside(X, Y)`, a placeholder) when a user program asks for "not inside quotes/comments".
+
+### GENFORM-2 — `::` inside a lookahead escapes it: it moves the OUTER search's start, and it makes a NEGATIVE lookahead true without trying every inner path; core/patterns/lookaround says the opposite of the second, nothing on the first
+CONFIRMED. Severity: answer/design. Effort: a ruling (admit, confine, or refuse `::` inside `^`/`!^`/rx-text lookarounds). Blast radius: core/patterns/lookaround ("A negative lookahead tries every inner path before it succeeds"), core/patterns/lookaround/ahead ("`^A` is atomic, as PCRE's lookahead is"), core/filters/family, lib/control/when (its test is a lookahead).
+Repro (genform/cases1.py, cases2.py; libpcre2 10.46, base and default options identical):
+- Negative: `"x" .. !^(/a|ab/ :: "c")` = `x(?!(?:a|ab)(*SKIP)c)`: SEARCHED `xabc` `x`@0 (HOLDS); without `::` `x(?!(?:a|ab)c)` FAILS. The `ab` path that makes the inner pattern match is never tried: the negative is true.
+- Positive, reaching out: `"x" .. ^(/a|ab/ :: "c") | /./` = `(?:x(?=(?:a|ab)(*SKIP)c)|.)`: SEARCHED `xabc` `b`@2. The `/./` branch at 0 and the start 1 are skipped: the search resumed at the point INSIDE the lookahead's text, which the outer match never consumed. Control without `::` reports `x`@0.
+- Lookbehind (rx text, `(?<=a(*SKIP)b)c`): no observable change in the pool (held).
+General form: a lookaround is atomic for backtracking INTO it after it completes; `(*SKIP)` reached while it is still running acts on the enclosing attempt. So `^A`'s "atomic" is half of the fact, and "tries every inner path" is false once A holds a point.
+Unlock: a confinement rule would make `^A`/`!^A` pure tests again (the general form "a zero-width test never moves the search"), which the operand-context and filter-family rules assume.
+Trigger: when the owner rules where `::` may stand (it "stands wherever a sequence puts a point": a sequence inside `^A` is such a place, so it is admitted today by the text); ask before any example uses `::` under `^`/`!^`/`when`.
+
+### GENFORM-3 — `&` symmetry broken: "`&` is symmetric for whether a program holds" fails in SEARCHED once the left operand holds a `::`; whether an `&` rejection reaches the point is never stated
+CONFIRMED (under core/model/match's own rule "on a reject the pattern returns to its most recent choice"; a callout emulation). Severity: answer/doc. Effort: one bullet in core/filters/and + core/patterns/no-go-back, one printed pair. Blast radius: core/filters/and, core/principles/left-decides, the reading "`A :: B & C` is `(A :: B) & C`" (precedence row 4).
+Repro (genform/amp.py): P = `/\w\w/ :: /c?/`, Q = `"bb"`. `P & Q` emulated as P then a callout judging Q whole on the stretch (reject backtracks): SEARCHED `abbc` FAILS, `abb` FAILS. `Q & P` (P judged whole on Q's stretch): SEARCHED `abbc` `bb`@1. Without the point `P & Q` gives `bb`@1. WHOLE agrees both ways (`bb` HOLDS, `abbc` FAILS).
+The subject decides only "if B rejects" (B the operand after the point); a rejection by a LATER `&` operand or condition backtracks into B and then into the point, the same cut, not written in either piece. The manager's reading that `A :: B & C` groups as `(A :: B) & C` is a parse; its answer is not printed.
+General form: a point cuts on ANY rejection that backtracks across it (a condition, an `&` operand, an enclosing sequence part, a FIND-ALL argument's template), not only B's. Then `&` is symmetric for WHOLE only.
+Unlock: stating it gives `::` a clean rule ("the point is an event in the attempt") and lets core/filters/and keep its symmetry sentence with the qualifier "without a point in the left operand, or in WHOLE".
+Trigger: now (the precedence reading is new in this fold and its answer is the first question a reader asks).
+
+### GENFORM-4 — A binding or FIND-ALL argument holding `::` reaches out of its body: `contains`, `occurrences`, `hits` lose occurrences their argument's own search finds, and `p | X` loses X
+CONFIRMED. Severity: answer/design (composition: a binding's contribution is no longer its set of matches). Effort: a ruling + one line per search macro. Blast radius: lib/search/contains, lib/search/occurrences, lib/search/hits, starts_with/ends_with, every pattern-hole template, core/principles/binding-fixed and composed-at-point, core/patterns/sequence ("Each operand is spliced in as one non-capturing group").
+Repro (genform/cases1.py, cases2.py), X = `/a|ab/ :: "c"`:
+- FIND-ALL of X alone on `abac acab`: [`ac`@2, `ac`@5]; SEARCHED `acab` `ac`@0.
+- `contains(X)` = `(?s:.*)(?:X)(?s:.*)` WHOLE `acab` FAILS (control without `::` HOLDS); `xabc` FAILS (control HOLDS).
+- `occurrences(X, min := 1)` WHOLE `abac` FAILS, `acab` FAILS (controls HOLD); `hits(X)` WHOLE `abac` FAILS (control HOLDS; `::` inside hits' atomic group still fires, the atomic is not yet complete).
+- Spliced binding: `p := X; p | /abc/` = `(?:(?:a|ab)(*SKIP)c)|abc` WHOLE `abc` FAILS. As a PCRE subroutine call (`(?&p)`) the same is CONFINED and HOLDS: PCRE's own confinement exists, the language's splicing discards it.
+The subject's "applies only where written" is true of the text but not of its effect: the cut acts on whatever template the argument is spliced into, so the answer of `contains(X)` depends on the template's gap shape (greedy `.*` finds `abac`'s `ac`, lazy `.*?` does not).
+General form: a pattern with a point is not a set of matches; every place that composes patterns (holes, macros, the search templates, array lifts) must say whether a point inside an operand is confined to it (PCRE subroutine/atomic-assertion semantics) or global (textual splice).
+Unlock: confined-by-default would keep "a match is an rx" (core/values/one-type) and the macros' defined-by-rewrite bodies exact; global keeps it PCRE-literal. Either is a one-line rule over every composition site.
+Trigger: when any library macro body or a hole template is written with a pattern argument (now: 4 search bodies), or when the stream/kit compiles a macro other than by textual splice; until then, a compile error (`::` inside an argument place) is the conservative-first form.
+
+### GENFORM-5 — Loops, atomic and two points: the documents decide none of them; each answer is PCRE's but none is stated or printed
+CONFIRMED (runs) / doc gap. Severity: doc. Effort: three printed lines. Blast radius: core/patterns/no-go-back, core/patterns/atomic, core/patterns/quantifiers.
+Repro (genform/cases1-3.py):
+- In a loop: `(rx.word :: "")`-shaped `(?:\w(*SKIP))+x` WHOLE `aax` FAILS, FIND-ALL `aax bx` [] (control `\w+x` [`aax`@0, `bx`@4]): a point per pass makes the loop give nothing back AND skips the search past it; stronger than possessive.
+- Two points: `/\w/ :: /\w/ :: "c"` = `\w(*SKIP)\w(*SKIP)c` on `abdc`: FAILS (the later point wins); with the first point only, `bdc`@1. "a search resumes after it": which "it" is unstated.
+- Atomic around a COMPLETED point: `atomic(/\w\w/ :: "") .. "c"`-shaped `(?>\w\w(*SKIP))c` SEARCHED `abbc` `bbc`@1, while `\w\w(*SKIP)c` FAILS: a point inside a finished atomic part is inert; inside an unfinished one (`atomic(/a|ab/ :: "c")`, WHOLE `abc` FAILS) it fires. core/patterns/atomic says `::` "is a different thing, not atomic" but not how they nest.
+- At an edge: `A ::` (trailing, before conditions only) and `:: A` (leading) have no grammar line; rx text admits `(*SKIP)` anywhere (`(*SKIP)ab` legal, inert). The doc's own example `X :: (h ?: <5)` puts the point before a condition only: with conditions removed the point is trailing.
+General form: "the most recent point passed on the path being abandoned, in this attempt; a point inside a completed atomic part or lookaround is no longer on the path".
+Unlock: with that one sentence every case above is decided, and the parked stronger verbs ((*COMMIT), (*PRUNE)) slot in as "abandon the whole search" / "this start only" with the same scoping.
+Trigger: the next fold of core/patterns/no-go-back.
+
+### GENFORM-6 — Does the domain pattern keep the point? Unstated, and it changes the domain (and so a `?:` answer) wherever the point is followed by more pattern
+CONFIRMED (both domains computed through libpcre2) / the documents' choice open. Severity: answer/design. Effort: one clause in core/conditions/form/optional-general's DOMAIN PATTERN bullet. Blast radius: optional-general, optional-entry, optional-edges, the evidence models' domain functions.
+Subject: "The pattern is the DOMAIN PATTERN: the final pattern ... with its conditions removed, every `&` pattern operand, `~` and lookaround applied". `::` is not a condition, so by the letter it stays; no line says so, and the one printed `::` program (`/(?:(?<=a)(?<h>\d))?x/ :: (h ?: <5)`) has the point TRAILING once the condition is removed, where it is inert (held: domain `0`..`9` with or without it, genform/domain.py "skip-before-cond-only").
+Repro (genform/domain.py; every path, every start, subjects to length 5 over `1qx`): `[h = /1/ | /11/ .. [h = /q/]]?`-shaped `(?:(?<h>1)|11(?<g>q))?` then `:: "x"`: domain {`1`}; without the point {`1`, `q`}. So `... :: "x" .. (h ?: "q")` on `x` is `pcrec.test.never` if the point is kept, HOLDS if dropped (`12qx` would set h = `q` without the point). The `q` branch is reachable only after the first branch fails before the point, which the point forbids.
+General form: the domain is "values on some path that survives the pattern's own control (atomic, possessive, points), conditions excluded"; the atomic case already behaves so (`(?>1|1(?<h>1))?x`: domain {}, held), so keeping the point is the consistent reading.
+Unlock: "control kept, conditions removed" is one rule that covers atomic, possessive, `::` and the parked verbs alike; it also answers the owner's "tricky" (domain-context): a point cannot ADD values, only remove them.
+Trigger: now, with the point's fold (the domain bullet and the point were folded in the same range and do not mention each other).
+
+### GENFORM-7 — "in some match" vs "on some path": the domain sentence says match, the models compute paths, and a label set only on a non-first path separates them
+CONFIRMED. Severity: doc (wording; the answers follow the models). Effort: one word in two bullets. Blast radius: core/conditions/form/optional-entry ("the DOMAIN is the values the label holds in some match of the pattern"), optional-general (same words), the domain-context reading "where no surrounding text lets a match set the label".
+Repro (genform/domain.py "first-vs-any"; and a callout run): `/(?:1|(?<h>1))?x/`: every REPORTED match leaves h unset (SEARCHED `1x` h = none), yet the plain entry `& (h: "1")` HOLDS on `1x` (the second path, core/model/match: a reject sends the pattern to its next path; run: callout WHOLE `1x` True, h = `1`). Domain by reported matches {}; by paths {`1`}. `(h ?: "1")` on `x`: never vs HOLDS. The models (predfix142 DOMAIN142 "every path that reaches the end"; predfold1202e domain_b, a test returning False on every path) use PATHS.
+Held: a label set only on a path no search can reach (atomic `(?>1|1(?<h>1))?x`) has an empty domain under both readings.
+General form: core/model/match already defines PATH ("one complete way the pattern matches"); the domain is over paths.
+Unlock: none beyond exactness; it removes a reading in which the domain is smaller than what the plain entry can see.
+Trigger: the next touch of the domain bullets (with GENFORM-6).
+
+### GENFORM-8 — Tokens that now read two ways: `x?::y`, the doubled colon `(h::S)`, and a spaced `:: ::` against the reserved `::::`
+SUSPECTED (reading of the grammar rules; no implementation to run). Severity: doc/design. Effort: three lines in core/operators/precedence + the errors table. Blast radius: core/operators/precedence ("Tokens are read longest first, no spacing rule: `..`, `::`, `?:` are one token each"), core/spellings/syntax-summary exception 9, core/diagnostics/errors.
+- `rx.digit?::"x"` (optional digit, then the point): longest first reads `?:` then `:`, not `?` then `::`. The only parenthesis rule ("a postfix `?` on a value before a colon needs parentheses", optional-entry) is written for entries; a pattern before a point is the new case. `+?::`, `??::`, `*?::` lex as intended; `?::` alone does not. Confirm: the precedence bullet would say which, and whether it is the compile error "write `(x?) :: y`".
+- The doubled colon: `(month::"12")` for `(month: "12")`. Exception 2 makes `month` a LABEL only "left of `:` or `?:`"; left of `::` it is a BINDING, so where `month` is both a binding and a label (the house style, `[month = month]`) the slip is a legal parenthesised sequence with a point, silently. It is the dropped-dot risk's twin ("a dropped dot ... is a member access, legal"), and only the dot one is named as kept.
+- Runs: "three or more colons" is reserved, but `A :: ::B` (two points, spaced) and `A ::::B` (a reserved run) then differ only by a blank, against "we don't use whitespace in the grammar". Whether `::` may begin an operand (`..`'s mark "cannot begin an operand") is unstated, so whether `A :: ::B` is legal is open.
+- Held: `[a = X]::B`, `a.b::c`, `date..month`, `(?:` in rx text, `&`, `_` holes: no second reading found.
+General form: one lexical rule, "a run of `.` or `:` is one token; its length picks the operator; a `?` before a colon run is the entry mark only in an entry".
+Unlock: the doubled-colon slip becomes catchable: a `::` whose left operand is a bare name that is also a label in scope draws a warning (`pcrec.point.label`, a placeholder), as the dropped dot could.
+Trigger: when the parser for level 4 is written, or the first user program writes `?::`.
+
+### GENFORM-9 — The colon-run reservation is a one-way special case of a ladder of cut scopes; PCRE's weaker verbs have no slot, and the owner's Perl 6 source uses the colons for the other end of it
+SUSPECTED (the Raku/Perl 6 reading is from knowledge, not run; the PCRE ladder is PCRE2's documented order). Severity: design. Effort: a parked-idea paragraph. Blast radius: parked/ideas/atomic, core/patterns/no-go-back ("A run of three or more colons is reserved, a compile error, for a stronger verb").
+The general form is one ladder of how much a rejection abandons: the last atom (possessive, `x++`) < the enclosing alternation (`(*THEN)`) < this start, advance one (`(*PRUNE)`) < this start, resume at the point (`(*SKIP)`, `::`) < the whole search (`(*COMMIT)`). The reservation ("longer = stronger") has room only ABOVE `::`; `(*PRUNE)` and `(*THEN)`, both weaker, cannot be spelled as colon runs because one colon is the condition. In Perl 6/Raku (his "PERL6 ... used colons") the backtracking colons are `:` (the atom), `::` (fail the enclosing alternation, PCRE's `(*THEN)`), `:::` (fail the whole rule): his remembered `::` is the THEN rung, and pcrec's `::` is SKIP. Atomic and possessive are already in the language as names/quantifiers, so the ladder is half-spelled.
+Unlock: one table (rung, scope abandoned, resume position, spelling) under core/patterns/no-go-back would place atomic, possessive, `::`, the parked verbs and the reserved runs, and make "a stronger verb" a row, not a reservation; the confinement rules of GENFORM-2/4/5 are the table's "scope" column.
+Trigger: when the owner asks for `(*COMMIT)`/`(*PRUNE)`/`(*THEN)` or "fail this alternative", or when parked/ideas/atomic's trigger fires ("when he asks"); tell him the Raku difference when the stronger verb is next discussed.
+
+## PROBED-AND-HELD
+
+
+- Options: 38 probe patterns (genform/cases1-3.py) run under the helper's BASE_OPTS (NO_START_OPTIMIZE, NO_AUTO_POSSESS, NO_DOTSTAR_ANCHOR) AND under default options (0): 0 of 38 differ in WHOLE, SEARCHED or FIND-ALL. The model's option choice changes no `(*SKIP)` answer in this pool.
+- Domain (b), genform/domain.py (every path, every start, all subjects to length 5 over a 2-5 letter pool; 10 patterns): lookbehind AND lookahead both outside the stretch (`(?:(?<=a)(?<h>[13]))?x(?=b)`: {1,3}), a negative lookbehind outside and a negative lookahead outside ({1,3} each), `\b` against `(?<=a)` (`{}`, the printed "No text lets the label be set" reproduced), `\b` inside a lookahead against a following lookahead (`{}`), a label set only on a path no search reaches (atomic, `{}`): the statement "one domain for every mode, decided at compile time; empty where no surrounding text lets a match set the label" HOLDS for all 6. The owner's own `::` example: the point trails once the condition is removed and leaves the domain `0`..`9` (held). `::` changes the domain only where more pattern follows it (GENFORM-6).
+- `::` cases held as consistent with PCRE (no doc contradiction, only silence, folded into GENFORM-5): twice in a sequence, in a loop, around atomic, in a lookbehind (no observable effect), leading `(*SKIP)` in rx text (inert).
+- Tokens held: `[a = X]::B`, `a.b::c`, `date..month`, `(?:` in rx text, `&`, `_` holes, `+?::`, `??::`.
+- `&` symmetry: holds in WHOLE on `bb`, `abb`, `abbc` (3 subjects); breaks in SEARCHED (GENFORM-3).
+- Counts: 38 PCRE probe patterns x 2 option sets; 2 `&` emulations x 3 subjects; 10 domain patterns over at most 3,906 subjects each; 9 findings (7 CONFIRMED, 2 SUSPECTED).
+- MINIMUM WITNESS LENGTH reached: 2 characters (`ab`, GENFORM-1: `"a" :: "c" | "ab"` WHOLE `ab` FAILS); domain witnesses need 4 (`12qx`).
+
+CRITIC COMPLETE

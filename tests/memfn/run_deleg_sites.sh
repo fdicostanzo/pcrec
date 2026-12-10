@@ -45,6 +45,7 @@
 # or a macro, and a row whose op is right but whose site emits through a
 # different op (pcrec's `deleg_check` refuses that at compile time).
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"   # TIMEOUT_BIN: a bare gnutimeout is this box's name only
 LIB="${LIB:-$ROOT_DIR/build/libpcrec.a}"

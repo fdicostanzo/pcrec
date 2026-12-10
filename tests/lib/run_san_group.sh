@@ -38,6 +38,7 @@
 #
 # Exit status: 0 iff every script exited 0. Otherwise nonzero.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C   # K35 — same reasoning as run_group.sh's own header
 
 if [ "$#" -eq 0 ]; then

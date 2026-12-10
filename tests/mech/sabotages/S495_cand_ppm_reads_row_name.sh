@@ -19,7 +19,9 @@ SAB_DESC="pcrec_dfa_cand_ppm recognises a byte-class row by strcmp on its NAME a
 SAB_DOC_FIGURE="Validated by plant at landing (docs/dev/lanes/ssbuild01_report.md); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S495."
 # [MECH-REACH] the planted line is reached: a VM hybrid whose prefilter is a
 # byte-class row prices its adaptive re-seed through the SET arm.
-SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''[a-z](?=the)'\'' && grep -q '\''^#define RX_VM_RESEED "adaptive-dense"'\'' "$REACH_TMP/o.c" && grep -q '\''^#define RX_DFA_PREFILTER "byte-class"'\'' "$REACH_TMP/o.c" && echo REACH-HYBRID-RESEED'
+# re-aimed by u3s2 ([CHECKERS] U3 step 2, 2026-12-08): the probe means the VM path, so it carries the
+# `product` row's deny (a default no-op until the flip; under a simulated flip the undenied probe misses)
+SAB_REACH='"$PCREC" -fno-long-lookaround-dfa --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''[a-z](?=[a-z][a-z])'\'' && grep -q '\''^#define RX_VM_RESEED "adaptive-dense"'\'' "$REACH_TMP/o.c" && grep -q '\''^#define RX_DFA_PREFILTER "byte-class"'\'' "$REACH_TMP/o.c" && echo REACH-HYBRID-RESEED'
 SAB_REACH_EXPECT="REACH-HYBRID-RESEED"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
@@ -39,3 +41,7 @@ SAB_AFTER='        UnanchStart s495_us;
             (strcmp(dfa_pf_read(cx, CAND_SLOT_RETRY, &s495_us)->c.name, "byte-class") &&
              strcmp(dfa_pf_read(cx, CAND_SLOT_RETRY, &s495_us)->c.name, "byte-class-bounded")))   /* SABOTAGE S495 */
             return 1000000u;'
+# RE-AIMED 2026-12-01 (lane l2build, span_arms L2; reason restated by lane l2fix, review r140 RESEED-1):
+# the old witness `[a-z](?=the)` moved ONE stamp this reach reads: L2 lists `[a-z]the`, so
+# `RX_DFA_PREFILTER` moved `byte-class` -> `handoff` (`RX_VM_RESEED` stayed `adaptive-dense`). The re-aim
+# was needed; `[a-z](?=[a-z][a-z])` (a body under the run floor) keeps the byte-class hybrid.

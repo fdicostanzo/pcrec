@@ -5,6 +5,7 @@
 # has as cwd, and an old entry a process holds open all stay; nothing outside the
 # root is touched; an empty / relative / "/" root prunes nothing.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
 R=$(mktemp -d "${TMPDIR:-/var/tmp}/tmpdir.test.XXXXXX")
 trap 'kill $P1 $P2 2>/dev/null; rm -rf "$R"' EXIT

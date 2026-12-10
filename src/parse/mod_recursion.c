@@ -455,15 +455,19 @@ ExtResult pcrec_call_by_name(Ctx *cx, const RegRow *rw, ExtWant want,
  * the `{0}` layout rule the R34 verifier forced already IS DEFINE's
  * semantics."
  *
- * SO THIS PORT PRODUCES THE NODE THE `{0}` IDIOM PRODUCES AND NOTHING ELSE.
+ * SO THIS PORT PRODUCES THE NODE THE `{0}` IDIOM PRODUCES, PLUS ONE MARK.
  * An `A_REP` with `rmin == rmax == 0` over the parsed body — the same shape
  * `p_rep` builds for `(?:BODY){0}` — so `callgraph.c`, `vm_count_slots`,
- * `emit_vm.c` and the linkage see a construct they already handle and NOT ONE
- * LINE was added to any of them for this row. That is D71 item 4's "one row,
- * zero new mechanism" taken literally, and the corpus asserts it the way it
- * has to be asserted: `tests/recursion/zerodef.rxt` carries the `{0}`
- * spelling and `tests/recursion/define.rxt` the DEFINE spelling of the same
- * cells, and they must agree.
+ * `emit_vm.c` and the linkage see a construct they already handle and no
+ * line was added to any of them for this row. That is D71 item 4's "one row,
+ * zero new mechanism", and the corpus asserts it the way it has to be
+ * asserted: `tests/recursion/zerodef.rxt` carries the `{0}` spelling and
+ * `tests/recursion/define.rxt` the DEFINE spelling of the same cells, and
+ * they must agree. The ONE difference is `u.rep.defonly` ([VLOOKBEHIND]
+ * stage 2, ruling G1): libpcre2's lookbehind LENGTH rule skips a DEFINE body
+ * and checks a `{0}` body (`(?<=a(?(DEFINE)(?<g>b+)))x` compiles,
+ * `(?<=a(?:b+){0})x` is err 125), so the node carries that fact; it is never
+ * emitted, so the two spellings' artifacts still agree.
  *
  * THE ROW IS ON THE `(?(` DOORWAY AND TAILED `DEFINE)`, which is why the rest
  * of `(?(` stays module `conditionals`': one byte, two constructs, told apart
@@ -562,14 +566,18 @@ ExtResult pcrec_rcport_define(Ctx *cx, const RegRow *rw, ExtWant want,
     /* THE `{0}` NODE, and every field is `p_rep`'s for `(?:BODY){0}`.
      * `greedy` is semantically dead at a zero repetition — the emitter writes
      * "X{0}: matches empty, no code" — but it is set from the SAME scoped
-     * `(?U)` state `p_rep` reads, so the two spellings produce structurally
-     * identical trees and the corpus can assert that rather than assume it. */
+     * `(?U)` state `p_rep` reads, so the two spellings produce the same
+     * tree EXCEPT for one field: [VLOOKBEHIND] stage 2's DEFINITION-ONLY
+     * mark (`u.rep.defonly`, ruling G1), which libpcre2's lookbehind length
+     * rule reads (it skips a DEFINE body and checks a `{0}` body). The mark
+     * is not emitted, so the two spellings' ARTIFACTS stay identical. */
     Ast *a = pcrec_ast_node(cx, A_REP);
     pcrec_ast_stamp(a, rw, at);
     a->l = body;
     a->u.rep.rmin = 0;
     a->u.rep.rmax = 0;
     a->u.rep.greedy = !cx->mods->ungreedy;
+    a->u.rep.defonly = true;
 
     return rc_result_node(a, at, end, want);
 }

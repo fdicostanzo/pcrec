@@ -78,7 +78,7 @@ restructuring discharges all three:
 |---|---|---|---|
 | CE-1 | BLOCKER | `+1`'s decline is artifact row T1, ahead of every part row, so it gives the `0` object exactly. The load-bearing [OPT-1] `_deep` `noinline` is OWNED (row P1), kept at every position. P3 (single caller) keeps the `0` layout and adds no attribute | §3.4 (T1, P1, P3), §3.1 (A2) |
 | CE-2 (+F7) | BLOCKER | A1 (the VM entry chain) is OWNED by P1, so no position row writes its functions. The two dial rows are "co-resident, not unified", with disjoint subjects, and that is checked | §3.4 (P1 note), §3.7, §3.6 (disjointness) |
-| F3 (+CE-11) | BLOCKER | I4: the `0` layout is the owning design's (today's attributes, and after I1 `findall_iter.md` §2.2's). T0 replaces L0. §2.2's table is KEPT as the `0` cell's content. P2 keeps §2.2's explicit `static noinline` on label-table bodies | §3.0 I4, §3.4 T0, §3.8 |
+| F3 (+CE-11) | BLOCKER | I4: the `0` layout is the owning design's (today's attributes, and after I1 `findall_iterator/findall_iter.md` §2.2's). T0 replaces L0. §2.2's table is KEPT as the `0` cell's content. P2 keeps §2.2's explicit `static noinline` on label-table bodies | §3.0 I4, §3.4 T0, §3.8 |
 | CE-3 (+F2) | MAJOR | the part population is enumerated in three classes (subject / owned / not a part) and every emitted function must fall in one; `_deep`, clskit's `<p>_wcls%d`, the DFA state helpers and the λ row are named | §3.1 |
 | CE-4 | MAJOR | each adjacent pair has an emitted witness or is UNWITNESSED with its candidate population; `<p>__q_match` withdrawn (not emitted); the 25-29 Ir figure labelled R2; the census counts per ROW | §3.2 (rank table), §3.2.1, §3.6 |
 | CE-5 | MAJOR | `0`/`+1` declared-coincident until a set carries `θ_hot` | §3.2.1 |
@@ -93,7 +93,7 @@ restructuring discharges all three:
 | LK-5 (+CE-13) | MAJOR | I3 is a precondition of the first live cell; the `-fPIC` "no flip" row is qualified | §3.0 I3, §3.4.1, §5.1 E1′ |
 | LK-7 (+CE-12) | MAJOR | `<PREFIX>_PART_LAYOUT` dropped (`RX_TUNE` names the position); only `_WHY` and `_THETA` are stamped, by `+1`, from its first live cell, with D80 hunks, D94 readers and the suites named | §3.4.1, §5.1 E1′ |
 | F1 | MAJOR | honest recount: one built decision (A1), one designed (§2.2), four fixed writers, the kit's; "past the unification threshold" DROPPED | §3.1, §0 item 5 |
-| F4 (+LK-1, CE-4 on R3) | MAJOR | every `findall_iter.md` §2.1 helper listed with callers, rank and row; the retry is not a part; the batch-fill R3 witness HELD with Q2 | §3.8, §3.2 |
+| F4 (+LK-1, CE-4 on R3) | MAJOR | every `findall_iterator/findall_iter.md` §2.1 helper listed with callers, rank and row; the retry is not a part; the batch-fill R3 witness HELD with Q2 | §3.8, §3.2 |
 | CE-10 | MINOR | the `0` check cites only `emit_sweep.py` against pre-E1 main | §3.6 |
 | CE-12 | MINOR | (with LK-7) the decline is an artifact-level row evaluated once | §3.4 T1/T2 |
 | CE-13 | MINOR | (with LK-5) the `−1`/`0` pair has no DFA-wrapper population until I3 | §3.2.1, §3.0 I3 |
@@ -118,7 +118,7 @@ Sabotage ids in §3.6 are PROPOSALS (S999-S1008, allocated by the manager 2026-1
 | Q1 | the part-layout POLICY is a pinned dial cell per position (D103); only `hot-inline`'s threshold is read from the measurement set (D166), with its mover census | §3.2 (policy per position), §3.3 (the threshold `θ_hot`, its derivation inputs, its decline when absent) |
 | Q2 | `0` stays as emitted; FIVE DISTINCT layouts; hard constraints are rows no position overrides | §3.2's five policies and §3.4's first-match table (constraint rows first); §3.2.1 shows where adjacent positions differ and which population makes them differ |
 | Q3 | the iterator's parity gate binds `0`, `+1`, `+2`; at `−1`/`−2` the gap is the cell's stated cost | §3.5 (marked RULED) |
-| Q4 | E0 before I1; then a short revision of `findall_iter.md`, its panel, then I1 | §5.1 (order unchanged); §3.8 lists what that revision consumes from this row, without editing `findall_iter.md` |
+| Q4 | E0 before I1; then a short revision of `findall_iterator/findall_iter.md`, its panel, then I1 | §5.1 (order unchanged); §3.8 lists what that revision consumes from this row, without editing `findall_iterator/findall_iter.md` |
 | Q5 | no exported entry calls an exported sibling; static twins; applied where a change already moves the bytes | §3.0 invariant I3; §3.4 keeps H5 OUT of the layout table (it is a linkage rule of `entry_rows[]`, not a position) |
 | brief | sibling-of-a-family lens | §3.7 |
 
@@ -222,7 +222,7 @@ design-text change.
 |---|---|---|
 | **LOCATE** | the candidate finder: the kit's one window request (D161 add. 3/7/9/11/14 and its clarification: pre-scan, presence and candidate search are one request) plus pcrec's own locators (`cand_rows[]` LOCATE: `composite`, `rev-end`, `empty`) | inside the search body; kit sites as `static inline` FUNC helpers (`rx_ofsskip`/`rx_reqrun` and their `__body` + D155 selector) |
 | **FINISH** | one of four rows on the DFA or VM hat (`locate_finish.md` §1.3: `nomatch`, `report`, `verify-at`, `search-from`) | inside the search body; `verify-at` as `_match`'s body (`unwrapped`), the VM's `match_anchored` |
-| **STATE** | `rx_iter` (D165; `findall_iter.md` §1) | not built |
+| **STATE** | `rx_iter` (D165; `findall_iterator/findall_iter.md` §1) | not built |
 | **residual** | the encoding's `_next_pos`, `_valid_upto`, `_var_valid` and the inline seam (`_span_match*`, `_back_step`) | exported leaves; the seam `static inline` since [LOSS-REVIEW] candidate 1 (abi 76) |
 | **prologue** | the startpos guard, `-futf-check`, `startpos > n` | written into each entry head (`pcrec_emit_search_head`, `emit_dfa.c:1836`); owned by the controller on a compound (`compound.md` §A.6) |
 | **sub-machine** | a compound part (`<p>__<role>_search`), the hybrid's embedded DFA (`rx_prefilter`), the VM `_run` bodies | `static` functions (`emit_compound.c:101`, `emit_vm.c:12773`) |
@@ -241,8 +241,8 @@ sibling with the same answer, binding storage or not) and `iterate` (§4.2).
 | `<p>_next_pos`, `<p>_valid_upto`, `<p>_var_valid` | leaf (residual) | — | `pcrec_emit_residual` (`src/enc/`) |
 | `<p>_info` | data, one per artifact (D88 add. 1) | — | `emit_info_def` |
 | `main` | a driver over `_search` | — | `pcrec_emit_main` |
-| `<p>_next` (designed) | `iterate(STATE; first-nonzero(R@q, SEARCH@next_pos(q)))` | STATE, the search controller, the retry R | `findall_iter.md` §2.1, not built |
-| `<p>_next_n` (held) | `iterate` with a batch sink | as `next` | `findall_iter.md` §2.3, HELD (its Q2) |
+| `<p>_next` (designed) | `iterate(STATE; first-nonzero(R@q, SEARCH@next_pos(q)))` | STATE, the search controller, the retry R | `findall_iterator/findall_iter.md` §2.1, not built |
+| `<p>_next_n` (held) | `iterate` with a batch sink | as `next` | `findall_iterator/findall_iter.md` §2.3, HELD (its Q2) |
 
 **Compound controllers are the same table's rows with parts instead of an in-Job body.** Split
 is `first-nonzero` over two parts; captures-on-demand (§D.1) is `select-by-arg(caps == NULL;
@@ -285,12 +285,12 @@ Two things the table shows that no document records:
 
 | gap | state today | what fills it |
 |---|---|---|
-| **the STATE part** | not built; `findall_iter.md` §1.3's storage-row table is designed | I1 (§5.1); the parts that hold rows SUM in a compound (D165 item 4) |
+| **the STATE part** | not built; `findall_iterator/findall_iter.md` §1.3's storage-row table is designed | I1 (§5.1); the parts that hold rows SUM in a compound (D165 item 4) |
 | **the kit's stream part** | the kit's FIND sites are FUNC helpers inside the body (`static inline`), stateless; R17-b's stateful mask (`mask8_swar`) lives on the kit's branch and needs the iterator's region (D165 add. 1) | I2 (R17-b″): the kit's site gets a region of `st`; the mode M reaches the kit's dispatch (§3.6) |
 | **captures** | `_match_caps` is its own entry; `_search` delivers captures when given `caps`; captures-on-demand is a filed client (`compound.md` §D.1, B7) | a `select-by-arg` row of the entry table; `CompPart.groups` (built at B4) is the slot map |
-| **callouts / vars** | vars change `_search`'s signature (`match_api.md` §3¶3; 18 corpus patterns); `rx_ctx` entries read vars from ctx; callouts unbuilt; the call-site code table (`emit_compound.c:56`) is shared by design | `rx_iter` carries vars, so `next` is uniform (`findall_iter.md` F8); callouts are a callee kind of the same table (`compound.md` §A.2's typed external callee) |
-| **give-up codes (D158)** | DFA parts never give up; the call-site table emits rows 1, 2, 8; one meter per exported call is ruled (D163 add. 6 Q1) | VM parts light rows 3, 4, 7 (B6); an iterator call's retry has its own budget (`findall_iter.md` §3.4) |
-| **utf-check** | one prologue per entry; on a compound, ONE prologue computed from P, parts guards-off | unchanged: the prologue is the controller's, never a part's; the iterator validates once per iterator (`findall_iter.md` U2) |
+| **callouts / vars** | vars change `_search`'s signature (`match_api.md` §3¶3; 18 corpus patterns); `rx_ctx` entries read vars from ctx; callouts unbuilt; the call-site code table (`emit_compound.c:56`) is shared by design | `rx_iter` carries vars, so `next` is uniform (`findall_iterator/findall_iter.md` F8); callouts are a callee kind of the same table (`compound.md` §A.2's typed external callee) |
+| **give-up codes (D158)** | DFA parts never give up; the call-site table emits rows 1, 2, 8; one meter per exported call is ruled (D163 add. 6 Q1) | VM parts light rows 3, 4, 7 (B6); an iterator call's retry has its own budget (`findall_iterator/findall_iter.md` §3.4) |
+| **utf-check** | one prologue per entry; on a compound, ONE prologue computed from P, parts guards-off | unchanged: the prologue is the controller's, never a part's; the iterator validates once per iterator (`findall_iterator/findall_iter.md` U2) |
 
 ---
 
@@ -303,7 +303,7 @@ Probe `probe_layout.py` forces each static part `always_inline` and records gcc'
 
 | constraint | witness | gcc's words | population |
 |---|---|---|---|
-| **H1 a static label table** | split's F part; every DFA `attempt`-scan body | "function 'rx__f_search' can never be copied because it saves address of local label in a static variable" | 233 of 4,243 compiled byte corpus artifacts carry it in `_search` (`findall_iter.md` F5); every split compound's F (97 admitted (pattern, arm) rows, `tests/compound/admitted.tsv`) |
+| **H1 a static label table** | split's F part; every DFA `attempt`-scan body | "function 'rx__f_search' can never be copied because it saves address of local label in a static variable" | 233 of 4,243 compiled byte corpus artifacts carry it in `_search` (`findall_iterator/findall_iter.md` F5); every split compound's F (97 admitted (pattern, arm) rows, `tests/compound/admitted.tsv`) |
 | **H2 a computed goto** | the framed VM's `match_anchored` | "function 'rx_match_anchored' can never be inlined because it contains a computed goto" | every framed VM artifact; the entry chain's rungs 2-4 already decline on it (tuning.md §2.21¶3) |
 | **H3 a part with one caller is never shared** | split's Q (one caller, `_search`) | — (not an error: a measured loss) | shared costs +112 B `.text`, Ir −11 to +5 per iteration over four subjects (a few instructions either way) |
 | **H4 `info` and `main` are not static** | — | `pcrec_entry_shape` (`entries.c`) refuses a request that keeps them static | every artifact |
@@ -408,7 +408,7 @@ fixed rung.
 - **I4. The `0` layout is the owning design's layout** [r3 F3, CE-11]. [r4] The control
   value `auto` means exactly this layout. At `0` every function
   keeps the attributes its emitter writes today (§3.1's writers) and, after I1, the iterator's
-  `findall_iter.md` §2.2 attributes, which are that design's `0` cell. "As emitted" in this
+  `findall_iterator/findall_iter.md` §2.2 attributes, which are that design's `0` cell. "As emitted" in this
   note always means this: the part's `0` layout, written by its owner, which is often but not
   always "no attribute".
 - **I5. The layout is rendered after every length decision** [r3 LK-8]. The rows' attribute
@@ -438,7 +438,7 @@ into three groups.
 | A7 | the kit's FUNC helpers and D155 selector | `memfn/src/ofsskip.c` and siblings | `static inline` | the kit's (D157) |
 
 **Group B: designed, not built.** The iterator's `__find`, `__adv`, `__step`, `__enter`
-(`findall_iter.md` §2.1-§2.2): `__find` is `always_inline` or `static noinline` by §2.2's
+(`findall_iterator/findall_iter.md` §2.1-§2.2): `__find` is `always_inline` or `static noinline` by §2.2's
 two-row table; the other three are `always_inline`.
 
 **Group C: no attribute; gcc decides, and the link regime (§1.3).** The hybrid's embedded
@@ -487,8 +487,8 @@ function is in exactly one control class, and the census checks that too:
 |---|---|---|
 | `prefilter` | the hybrid's `<p>_prefilter` | gcc (group C) |
 | `compound` | compound parts `<p>__<role>_search` | gcc (group C) |
-| `find` | after I1, the iterator's parts: `__find`, `__step`, `__enter` | `findall_iter.md` §2.2 for `__find`, §2.1's `always_inline` for the other two (group B) |
-| `wrap` | after I3, the static twins of wrapper bodies and of the residual leaves (the iterator's `__adv` is one) | gcc, or `findall_iter.md` §2.1's `always_inline` for `__adv` |
+| `find` | after I1, the iterator's parts: `__find`, `__step`, `__enter` | `findall_iterator/findall_iter.md` §2.2 for `__find`, §2.1's `always_inline` for the other two (group B) |
+| `wrap` | after I3, the static twins of wrapper bodies and of the residual leaves (the iterator's `__adv` is one) | gcc, or `findall_iterator/findall_iter.md` §2.1's `always_inline` for `__adv` |
 
 The OWNED and NOT-A-PART functions have no control class, so no control can name them.
 That is the first half of "no control overrides a load-bearing row". The second half is the
@@ -515,7 +515,7 @@ the higher rank. A part's rank is the highest rank among its in-edges.
 
 | rank | edge kind | calls of the part per exported call | witnesses |
 |---|---|---|---|
-| R3 `inner` | inside a per-candidate or per-attempt loop | unbounded; grows with the subject | the hybrid's `_search_run` → `<p>_prefilter` edge on an artifact whose retry re-enters the prefilter: an MRL clamp (`nclamp > 0`) or an ADAPTIVE re-seed row (`hyb_reseed.md`, the `retry_win`/`retry_seed` text in the VM emitter). UNWITNESSED among this note's measured artifacts: `(a)b`'s prefilter is called only from the entry [r3 CE-4]. The iterator's internal batch fill is ruled as a direction (D165 add. 2 Q2) but not designed in `findall_iter.md`, so it is HELD with `findall_iter.md`'s Q2 and is not a witness [r3 F4] |
+| R3 `inner` | inside a per-candidate or per-attempt loop | unbounded; grows with the subject | the hybrid's `_search_run` → `<p>_prefilter` edge on an artifact whose retry re-enters the prefilter: an MRL clamp (`nclamp > 0`) or an ADAPTIVE re-seed row (`hyb_reseed.md`, the `retry_win`/`retry_seed` text in the VM emitter). UNWITNESSED among this note's measured artifacts: `(a)b`'s prefilter is called only from the entry [r3 CE-4]. The iterator's internal batch fill is ruled as a direction (D165 add. 2 Q2) but not designed in `findall_iterator/findall_iter.md`, so it is HELD with `findall_iterator/findall_iter.md`'s Q2 and is not a witness [r3 F4] |
 | R2 `per-call` | once on every call | 1 | the same `_search_run` → `<p>_prefilter` edge where no retry re-enters (the `(a)b` hybrid, measured); split's Q from `_search`; `__find` from `_search` and `_next` (designed) |
 | R1 `conditional` | on a data-dependent subset of calls | at most 1 | split's F (while the floor can be live). F is not copyable (H1), so no position row (and [r4] no control) moves an R1 part today: R1 has no movable witness |
 | R0 `rare` | an error, tie or fallback path | about 0 | the DFA `rev-end` tie's verify (`entry_edges[]`'s `SEARCH → MATCH` edge, `sh_dfa_tie`). It is an exported-to-exported edge today, so it becomes a part only by I3 [r3 CE-4]: revision 2's `<p>__q_match` is not emitted by any `src/gen` file |
@@ -686,7 +686,7 @@ time**. "`.o`" is the whole object file, which also carries the symbol table and
 | `prefilter:inline` | UP | `(a)b` +64 B (+4.4%) / `.o` +160 B; `(foo\|bar\|baz\|qux\|quux)\d+` +320 B (+8.9%) / +352 B; `([a-z]+)@([a-z]+)\.com` +704 B (+17.9%) / +1,112 B (+12.4%). The inlined copy is 0.55× to 1.75× the standalone body | faster per call | −5 to −29 Ir per call; `(a)b` −13.3% Ir dense (revision 1, MEASURED Ir). Time UNMEASURED |
 | `prefilter:shared` | 0 where gcc already keeps it out of line (all three witnesses above); where it has one caller, held by P3 (shared there would cost +128 B, measured, framed `(a\|ab)(c\|bcd)(d*)`) | as left | 0, or +5 to +29 Ir per call where it moves | as left |
 | `compound:` any | 0: every member is held today (F by P2, Q by P3) | split: shared would cost +112 B / `.o` +208 B, which P3 prevents | 0 | F-4 |
-| `find:inline` / `find:shared` | inline UP, shared DOWN | `_next` 433-1,079 B inlined against 321-666 B shared (`findall_iter.md` twin, MEASURED compile-only, not scratch) | inline faster, by the parity gate's `I` vs `I_shared` arms | owed (the parity gate, `findall_iter.md` §5.3) |
+| `find:inline` / `find:shared` | inline UP, shared DOWN | `_next` 433-1,079 B inlined against 321-666 B shared (`findall_iterator/findall_iter.md` twin, MEASURED compile-only, not scratch) | inline faster, by the parity gate's `I` vs `I_shared` arms | owed (the parity gate, `findall_iterator/findall_iter.md` §5.3) |
 | `wrap:shared` (W1 forwards) | DOWN | proxy: gcc's own `-fPIC` layout turns the `_in` copies into 9 B tail jumps: split 1,256 → 1,080 B (−14%), DFA attempt 984 → 808 B (−18%), frameless hybrid 1,448 → 1,416 B (−2.2%); +6.7% on the vars witness (revision 1, MEASURED) | about 0 for a W1 forward (one `jmp`); a W2 wrapper keeps a frame and a call | revision 1 §1.3, §2.3 |
 | `wrap:inline` | UP | the non-`-fPIC` layout gcc already picks on most witnesses (the 110-142 B copies) | about 0 | — |
 | `part-inline-rank` lower (`none` → `R3` → … → `R0`) | monotone UP: each step adds the parts of the next rank, each at its class's `inline` cost | the sum of the class rows above over the newly reached parts | monotone faster per call, a few % Ir at most on the measured witnesses | revision 1 §2.2 |
@@ -924,7 +924,7 @@ none either. The stamp makes it visible to a build script, and the listing to a 
 
 ### 3.5 Interaction with the iterator's parity gate and the mode M
 
-- **The parity gate** (D165 item 5, `findall_iter.md` §5.3): `next` at parity or better than
+- **The parity gate** (D165 item 5, `findall_iterator/findall_iter.md` §5.3): `next` at parity or better than
   today's `_search` loop on dense tiny matches. **RULED (Q3):** the gate binds positions
   `0`, `+1` and `+2`; at `−1`/`−2` the gap is that cell's cited time cost, reported, not
   gated. `__find` is rank R2 (one call per `_search` or `_next`), so `−1` shares it like
@@ -936,7 +936,7 @@ none either. The stamp makes it visible to a build script, and the listing to a 
   `--part-residual=shared`) asks for the `I_shared` layout and takes its cost, as a caller
   who types `--vm-entry-shape=1` takes `plain`'s. The gate's two arms are exactly those two
   control values, so it measures what the controls do.
-- **M folds only where the locate part is inlined.** `findall_iter.md` §4.2 makes the call
+- **M folds only where the locate part is inlined.** `findall_iterator/findall_iter.md` §4.2 makes the call
   mode M a parameter of `__find`: a compile-time constant in each entry when inlined, one
   runtime branch per call when shared. So the layout controls also decide whether the kit's
   dispatch on M (regime_tables.md R1-R3) costs a branch: it costs one wherever `__find` is
@@ -1066,7 +1066,7 @@ revision 4's rows; the three new plants take S1035-S1037, in table order):
 | candidate family | member? | why |
 |---|---|---|
 | **the dial's policy table** (tuning.md §5.4, D103) | **YES: the presets are rows of it** [r4] | The presets are new COLUMNS of the dial's table (`part_residual`, `part_inline_rank`, one per class), each cell a control value, as the `--vm-entry-shape` term column already is for A1. Its acceptance is the dial's: answer identity at every position, `balanced` byte-identical. `measured` is the first cell value that reads a measurement set (`θ_hot`, Q1's D103 clarification). Its nearest siblings in that table are the λ row, the `--vm-entry-shape` term row and the `-fno-tiered-entry` row (§3.1) [r3 F2] |
-| **the inline/shared writers** (§3.1) | **co-resident, not unified** [r3 CE-2, F7] | Two decisions exist (A1, §2.2) and four fixed writers. The row SUBJECTS are group C plus the designed iterator parts; the owners A1, A2 and A4 are kept by P1. `findall_iter.md` §2.2's table stays as the `0` cell's content (§3.8). A1 joins only by its own ruled diff (§3.4). Until that diff lands, two dial rows lay out parts on a VM artifact with disjoint subjects, which §3.6 checks |
+| **the inline/shared writers** (§3.1) | **co-resident, not unified** [r3 CE-2, F7] | Two decisions exist (A1, §2.2) and four fixed writers. The row SUBJECTS are group C plus the designed iterator parts; the owners A1, A2 and A4 are kept by P1. `findall_iterator/findall_iter.md` §2.2's table stays as the `0` cell's content (§3.8). A1 joins only by its own ruled diff (§3.4). Until that diff lands, two dial rows lay out parts on a VM artifact with disjoint subjects, which §3.6 checks |
 | **`entry_rows[]` and `compound_place[]`** (§4.1, `compound.md` §A.2) | **sibling, not merged** | All three answer "where does a part's body live". `compound_place[]` decides whether a second machine is an in-Job row or a compound part (machine composition); `entry_rows[]` decides which parts an entry calls (the edges); this row decides how an existing part is linked to its callers. The layout row reads `entry_rows[]`'s edges and is applied by it. Merging it with `compound_place[]` would mix a semantic choice (which machines) with an answer-free one (copies) |
 | **engine selection** (`select_engine.c`, `--engine`) | no | Engine selection chooses the machine and can move answers and refusals (GATE 2). Part layout sits below the machine and moves neither |
 | **the deny/force axes** (`axes.def`, tuning.md §2) | **no** [r4, measured against the bit budget] | A deny/force spelling per class would be `-fno-part-inline-CLASS` / `-fpart-inline-CLASS`: two bits per class, eight for four classes, plus the threshold, which is not two-valued at all. `lib/pcrec.h` has 57 of 64 bits allocated (0-54, 56; bit 55 reserved for the kit's `-fno-kit-size-drop`), so seven remain, and eight would cross [IFACE-PUSH]'s hard trigger (≤ 4 free) twice over. A deny/force pair is also only three-valued (deny, force, neither), and the class controls are four-valued (unset, `auto`, `shared`, `inline`). So the controls are VALUED, consume no flag bits, and are not `axes.def` rows |
@@ -1079,12 +1079,12 @@ sibling of `compound_place[]` under that table, not a new family and not a new a
 Its controls are three new members of the value-parameter family, and its presets are
 columns of the dial's table; neither is a new mechanism.
 
-### 3.8 Where the iterator consumes this row (for `findall_iter.md`'s short revision; not edited here)
+### 3.8 Where the iterator consumes this row (for `findall_iterator/findall_iter.md`'s short revision; not edited here)
 
-Q4 puts a short revision of `findall_iter.md` after E0. This is what that revision would
-read from this row. This note does not edit `findall_iter.md`.
+Q4 puts a short revision of `findall_iterator/findall_iter.md` after E0. This is what that revision would
+read from this row. This note does not edit `findall_iterator/findall_iter.md`.
 
-| `findall_iter.md` piece | what it becomes under the row |
+| `findall_iterator/findall_iter.md` piece | what it becomes under the row |
 |---|---|
 | §2.2's two-row emission rule (`shared` for a label table, else `inline`) | **KEPT, as the `0` cell's content** [r3 F3]: by I4 it is `__find`'s `0` layout, and T0 leaves it untouched. Under any non-trivial control `__find` is a subject part: P2 for the attempt route (the same `static noinline` as §2.2's `shared` row, now with `noclone`), then the control rows. §2.2's explicit `static noinline` is what makes `_search` a 9-byte tail jump, and P2 keeps it |
 | §2.2's trigger: "inline until `I_shared` is measured" (D77) | **KEPT, as unlock U1's trigger** [r3 F5]. `I_shared` is the `−1`/`−2` layout of `__find`, and the gate measures it anyway (Q3). If `I_shared` is within the noise floor of `I`, promoting "shared for every body" to the `0` cell is a ruled diff of the ITERATOR's design, not of this row |
@@ -1093,7 +1093,7 @@ read from this row. This note does not edit `findall_iter.md`.
 | `__step` | 1 caller (`_next`); rank R2; class `find` [r4]; P3 [r3 F4] |
 | `__enter` | 1 caller (`_next`); rank R2; class `find` [r4]; P3 [r3 F4] |
 | the NOTEMPTY retry R | NOT a part: it is a body inside `__step` with no symbol of its own [r3 F4]. Revision 2's "`θ_hot` = R1 inlines the retry" is withdrawn. If the retry becomes its own static part (the `first-nonzero` emitter's shape, §4.2), it is rank R1 and a subject |
-| `_next_n`'s calls | HELD with `findall_iter.md` Q2 (D165 add. 2 Q2 reframes it as internal batching) |
+| `_next_n`'s calls | HELD with `findall_iterator/findall_iter.md` Q2 (D165 add. 2 Q2 reframes it as internal batching) |
 | the parity gate's `I` and `I_shared` arms (§5.3) | `I` = the `0` / `+1` / `+2` layout of `__find`; `I_shared` = the `−2` / `−1` layout. [r4] In controls: `I` = `find:auto` (or `inline`), `I_shared` = `find:shared`. The gate binds the presets `0`, `+1`, `+2` (Q3) |
 | M as a constant (§4.2) | constant where `__find` is inlined, a branch where it is shared (§3.5) |
 
@@ -1174,11 +1174,11 @@ re-seed row), never a scan of the text.
 
 ### 4.2 What the iterator design would change to be expressed as a controller
 
-| iterator piece (`findall_iter.md`) | as a row of the table |
+| iterator piece (`findall_iterator/findall_iter.md`) | as a row of the table |
 |---|---|
 | `__find(…, M)`, one body, two entries (§2.1) | the search controller's body as a part, called by `_search` (M = ONESHOT) and `_next` (M = ITER) |
 | §2.2's two-row rule (`shared` for a label table, else `inline`) | the `0` cell's content (I4), kept; under a non-trivial control the part table's P2 and control rows (§3.4, §3.8) |
-| the NOTEMPTY retry (`findall_iter.md` §3.3) | `first-nonzero(R@q, SEARCH@next_pos(q))`: split's combinator, with R = FINISH `verify-at` on the notempty root (an in-Job machine role, `compound_place` row 3) on the DFA, or the VM's guarded attempt |
+| the NOTEMPTY retry (`findall_iterator/findall_iter.md` §3.3) | `first-nonzero(R@q, SEARCH@next_pos(q))`: split's combinator, with R = FINISH `verify-at` on the notempty root (an in-Job machine role, `compound_place` row 3) on the DFA, or the VM's guarded attempt |
 | `__step`, `__enter`, `__adv` | `iterate(STATE; …)`: `__enter` is the state part's bind/check, `__adv` the residual's static twin (H5) |
 | the storage-row table (§1.3) | the STATE part's declared rows; a compound's parts SUM (D165 item 4) |
 | `next_n` (§2.3) | another `iterate` row with a batch sink, behind Q2's trigger |
@@ -1187,7 +1187,7 @@ The one real change: the retry stops being iterator-specific machinery and becom
 combinator that already exists. Everything else is the same code under a row.
 
 **Can it stay zero-mover?** I0 is already zero-mover (facts, `iter_rows.def`, tests,
-`findall_iter.md` §6.9). I1 is one abi event whatever its spelling, because it adds an
+`findall_iterator/findall_iter.md` §6.9). I1 is one abi event whatever its spelling, because it adds an
 exported symbol to every artifact. Expressing I1 as a row moves nothing beyond I1's own event
 IF the table already exists, which is why E0 goes first (§5.1).
 
@@ -1199,7 +1199,7 @@ IF the table already exists, which is why E0 goes first (§5.1).
 | B5 S+F | the same row, wider admission |
 | B6 VM parts | the call-site table's rows 3, 4, 7 (no table change) |
 | B7 captures on demand | a `select-by-arg` row: the first run-time selector, emitted as a first-match row list (D163 add. 4) |
-| B8 the cross-call hook | dissolves into the STATE part (`findall_iter.md` F7) |
+| B8 the cross-call hook | dissolves into the STATE part (`findall_iterator/findall_iter.md` F7) |
 | §D.5 arch variants | a `dispatch` row: the artifact-grain twin of the kit's site-grain selector (D155) |
 
 ### 4.4 Arch dispatch and the regime table
@@ -1226,7 +1226,7 @@ IF the table already exists, which is why E0 goes first (§5.1).
 | **E0c** | each emitter's entries written through the row's combinator emitter | ZERO (emit_sweep, every stream) | none |
 | **E1** | [r4] the CONTROLS and the presets' mechanism: `part_layout.def`, the three `pcrec_options` fields and CLI spellings, §3.4's artifact table (K, T1, T2, T0, T3), part table P1-P10 and wrapper table W1-W2 as declared tables, read by `entry_rows[]` and rendered after every length decision (I5); the `TUNE_TABLE` columns with every layout cell `†`; the stamps, the `--list-axes` section and the `--emit-facts` section. Explicit controls are LIVE; every preset resolves to T0. The checks of §3.6, all reachable at E1 through flags, including the stamp arm and the answer-identity sweep of the controls. The D80 hunks of §3.9 and the D94 reader grep for the two new stamps (`stamp_kinds.c`, `memfn_stamps.c`, the registry's stamp tests), then `make test-codegen` and the registry suites | ZERO default artifacts (emit_sweep, every stream, with no control and with the all-`auto` control set); new artifacts only where a caller sets a control | one, if the manager reads D94 as moving the abi with the stamp VOCABULARY, which the leaning says it does (a reader gains words even though no default byte moves); the `pcrec_options` fields are a library-API change, not an artifact abi change |
 | **E1′** | each preset CELL, by its own ruled diff with its size and time measurement (D103 item 3). PRECONDITION: I3 holds for every part the cell lays out, from I1 (residual twins, F-1) or from the cell's own diff (wrapper twins) [r3 LK-5]. No new stamp: E1 already ships them | that position's artifacts | one per cell diff (bytes move at that position) |
-| I0 | `findall_iter.md` §6.9, unchanged | ZERO | none |
+| I0 | `findall_iterator/findall_iter.md` §6.9, unchanged | ZERO | none |
 | I1 | `next` as an `iterate` row; the retry as `first-nonzero`; the STATE part | every artifact | ONE (as designed) |
 | F-1 fix | the compound controller calls static twins of `_next_pos`/`_valid_upto` | compound artifacts (97 corpus, bench 0) | fold into I1, which adds `__adv` anyway |
 
@@ -1263,7 +1263,7 @@ push respells them with the rest.
    object against a separate evaluator's expected set, built from an attribute-stripped
    `-fno-inline` call graph, the owners' attributes, the hand rank fixture and §5.4's
    policy text; it shares no code with the table (§3.6, [r3 CE-7, CE-8]). H1/H2 are gcc's
-   own errors. Population: the 233 label-table artifacts (`findall_iter.md`'s census), the
+   own errors. Population: the 233 label-table artifacts (`findall_iterator/findall_iter.md`'s census), the
    97 admitted compounds (`admitted.tsv`), VM framed/frameless from the size log; a K35
    floor per ROW and position at E1 [r3 CE-4]. [r4] The presets are checked against
    tuning.md §5.4's text, not `tune.c` (`run_tune_dial.sh`'s existing discipline). The
@@ -1283,7 +1283,7 @@ push respells them with the rest.
 
 | # | unlock | trigger |
 |---|---|---|
-| U1 | the presets' non-zero cells (their policies are fixed by §3.2, their spelling in controls by §3.2.4; each lifts from `†` by its own diff) | a measured short-call cell where `C_part` is material: the parity gate's `I_shared` arm, which is `findall_iter.md` §2.2's own D77 trigger, kept [r3 F5], or a bench cell traced to a shared part. `+1` additionally needs `θ_hot`'s inputs in a set |
+| U1 | the presets' non-zero cells (their policies are fixed by §3.2, their spelling in controls by §3.2.4; each lifts from `†` by its own diff) | a measured short-call cell where `C_part` is material: the parity gate's `I_shared` arm, which is `findall_iterator/findall_iter.md` §2.2's own D77 trigger, kept [r3 F5], or a bench cell traced to a shared part. `+1` additionally needs `θ_hot`'s inputs in a set |
 | U2 | `rx_entries` (one struct of entry pointers, [V-E] item 1, [ART-MGR] S1): the EXPORTED rows are its fields | [IFACE-PUSH] |
 | U3 | the public [EMIT-ENTRIES] request (a caller names the entry set): the rows already carry it | [IFACE-PUSH] |
 | U4 | one-attempt `_match` on every attempt route (`compound.md` A-U1): a `finish-at` row swap | `locate_finish.md` Q7's measurement |
@@ -1308,7 +1308,7 @@ push respells them with the rest.
 | Q1 pinned cell or measured selection | the POLICY is a pinned cell per position (D103); only `hot-inline`'s threshold comes from the set (D166), with its mover census; a D103 clarification | §3.2, §3.3 |
 | Q2 `balanced` | stays as emitted; FIVE distinct positions; hard constraints are rows no position overrides | §3.2, §3.2.1, §3.4 |
 | Q3 parity gate | binds `0`, `+1`, `+2`; at `−1`/`−2` the gap is the cell's cost | §3.5 |
-| Q4 E0 before I1 | yes; then the short `findall_iter.md` revision, its panel, then I1 | §5.1, §3.8 |
+| Q4 E0 before I1 | yes; then the short `findall_iterator/findall_iter.md` revision, its panel, then I1 | §5.1, §3.8 |
 | Q5 exported-to-exported calls | never; static twins; applied where a change already moves the bytes | §3.0 I3 |
 | Q6 (revision 2's) `+1` with no `θ_hot` | (D163 addendum 8) fall back to the `0` layout, two distinct stamped reasons | §3.3, §3.4 T1/T2, §5.5 |
 | addendum 8's rule | the part layout is caller-settable controls, finer than the five positions; the positions are presets (declared rows of control values); an explicit control overrides the preset; supersedes U10 | §3.2.2-§3.2.4, §3.4, §3.9, §5.3 |
@@ -1404,7 +1404,7 @@ cell.
   and canary. A size end must be chosen by size, as the existing VM term does.
 - **F-6. The NOTEMPTY retry is split's combinator** (§4.2): `first-nonzero(R@q,
   SEARCH@next_pos(q))`. The iterator and the compound share their one combinator emitter.
-- **F-7. [r4] `findall_iter.md` revision 2 cites revision 3's position rows.** Its §2.2 says
+- **F-7. [r4] `findall_iterator/findall_iter.md` revision 2 cites revision 3's position rows.** Its §2.2 says
   "the position's row (P4/P6 shared at `−2`/`−1`, P7/P8 at `+1` by `θ_hot`, P9 inline at
   `+2`)". Revision 4 renumbers them as control rows (P4-P10; §3.4's last column is the
   translation). It is not edited here. Its next revision, or its D6 panel, picks this up.

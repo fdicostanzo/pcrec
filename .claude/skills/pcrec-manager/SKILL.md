@@ -72,6 +72,9 @@ Always on, whatever the situation:
   landed four days earlier; [REQ-LOOKAROUND] read not-started with a nine-day-old build go; [LANDWALK] not-started
   with its stage 1 built). Before saying "not started" or "waiting": `grep -n TAG docs/dev/dev_journal.md | tail`
   and `git log --oneline --grep=TAG main | head`.
+- **A brief's BOX line names every hold in its window** (2026-12-08: "finish before 00:30" for the bench let a
+  make test start at 20:00:11 inside the owner's 20:00-01:00 hold): queue with `boxqueue: not-before` when a run
+  cannot finish before 20:00.
 - **Lane-launch mechanics that each cost a round trip on 2026-11-18**: a deliver file's `files:` paths are separated
   by `;` (lanecheck splits on it); `scripts/lanewatch --follow` takes ONE name; `scripts/cloudrun` gets an explicit
   sha in `--ref` and the sha on its DONE line is read (a `--ref HEAD` from a worktree subshell pushed main's tip);

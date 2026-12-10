@@ -1,0 +1,339 @@
+# predfold1202g census: the moved names (pcrec-first-level) in code spans per file, at the cut and now: OLD
+# (no home in front), NEW (`sys.`, `date.`, `file.`, `text.` in front); every OLD left with its class (CENSUS1202G rules)
+# totals: OLD 401 -> 330; NEW 0 -> 179
+core.md: OLD 77 -> 33; NEW 0 -> 70; doubled homes 0; OLD now by class: QUOTE 1, DEF 1, USER 4, WARNNAME 3, KEEP 1, MEMBER 19, HAND 4
+  core.md:2340	DEF	days	days := [w = {/Mon/, /Tue/, /Wed/}]
+  core.md:2344	USER	days	days
+  core.md:2344	USER	days	days.w.index
+  core.md:2347	USER	days	/${days}/ & (days.w.index: >= 2)
+  core.md:2347	USER	days	/${days}/ & (days.w.index: >= 2)
+  core.md:3168	QUOTE	weekday_of	weekday_of((=year, =month, =day))
+  core.md:3170	KEEP	weekday_of	weekday_of(=(=year, =month, =day))
+  core.md:3503	MEMBER	export	export
+  core.md:3503	MEMBER	import	import
+  core.md:3508	MEMBER	import	import
+  core.md:3508	MEMBER	export	export
+  core.md:3508	MEMBER	options	options
+  core.md:3508	MEMBER	warn	warn
+  core.md:3508	MEMBER	eval	eval
+  core.md:3509	MEMBER	days	days
+  core.md:3509	MEMBER	weekday_of	weekday_of
+  core.md:3509	MEMBER	days_in	days_in
+  core.md:3509	MEMBER	month_numbered	month_numbered
+  core.md:3511	MEMBER	file_text	file_text
+  core.md:3511	MEMBER	file_literals	file_literals
+  core.md:3511	MEMBER	records	records
+  core.md:3512	MEMBER	quoted	quoted
+  core.md:3512	MEMBER	padded	padded
+  core.md:3512	MEMBER	padded_to	padded_to
+  core.md:3512	MEMBER	upper_start	upper_start
+  core.md:3512	MEMBER	luhn	luhn
+  core.md:3515	HAND	options	options.on(…)
+  core.md:3515	HAND	export	export(…)
+  core.md:3533	HAND	options	options
+  core.md:3534	HAND	options	options.on(…)
+  core.md:3688	WARNNAME	warn	pcrec.warn.unused
+  core.md:3696	WARNNAME	warn	pcrec.warn.unused
+  core.md:3705	WARNNAME	warn	pcrec.warn.unused
+library.md: OLD 102 -> 25; NEW 0 -> 92; doubled homes 0; OLD now by class: DEF 3, WARNNAME 1, KEEP 10, MEMBER 9, HAND 2
+  library.md:14	MEMBER	import	import
+  library.md:14	MEMBER	export	export
+  library.md:14	MEMBER	options	options
+  library.md:14	MEMBER	warn	warn
+  library.md:14	MEMBER	eval	eval
+  library.md:132	KEEP	import	import("file1"|"file2", search(string))
+  library.md:193	HAND	eval	eval
+  library.md:214	WARNNAME	warn	pcrec.warn.unused
+  library.md:319	HAND	eval	eval
+  library.md:332	DEF	padded	padded(x) := /0*${[{*} = x]}/
+  library.md:343	DEF	padded_to	padded_to(x, n) := ([{*} = x] & /(?s:.){${n},}/) | (/0*${[{*} = x]}/ & /(?s:.){${n}}/)
+  library.md:347	KEEP	padded	padded(blah, 4)
+  library.md:407	KEEP	padded	limited(padded(digits), 5)
+  library.md:407	KEEP	padded	padded(limited(digits, 5))
+  library.md:428	DEF	month_numbered	month_numbered(S) := months & (months.mname.index: S)
+  library.md:911	KEEP	file_literals	file_literals("w.txt")[~starts_with("#") & length(<=20)]
+  library.md:1113	KEEP	days	d := math.sub(days($b), days($a))
+  library.md:1113	KEEP	days	d := math.sub(days($b), days($a))
+  library.md:1113	KEEP	weekday_of	wd := weekday_of($rest.year, $rest.month, $rest.day)
+  library.md:1114	KEEP	days_in	dim := days_in($year, $month)
+  library.md:1114	KEEP	luhn	card := /\d{4}( ?\d{4}){3}/ & luhn & starts_with("4")
+  library.md:1119	MEMBER	days	days
+  library.md:1119	MEMBER	weekday_of	weekday_of
+  library.md:1119	MEMBER	days_in	days_in
+  library.md:1120	MEMBER	luhn	luhn
+parked.md: OLD 11 -> 2; NEW 0 -> 9; doubled homes 0; OLD now by class: KEEP 2
+  parked.md:271	KEEP	padded	padded(blah)
+  parked.md:271	KEEP	padded	padded(blah, 4)
+core_details.md: OLD 74 -> 96; NEW 0 -> 1; doubled homes 0; OLD now by class: DETAILS 96
+  core_details.md:244	DETAILS	padded	padded
+  core_details.md:287	DETAILS	padded	limited(padded(digits), 5)
+  core_details.md:294	DETAILS	padded	padded
+  core_details.md:755	DETAILS	import	(left,right) := import("blah", /left|right/)
+  core_details.md:755	DETAILS	import	parked/import-symbols/import
+  core_details.md:1523	DETAILS	export	pcrec.export(...)
+  core_details.md:1535	DETAILS	days	days.w.index
+  core_details.md:1880	DETAILS	days	days
+  core_details.md:1880	DETAILS	days	days.w.index
+  core_details.md:1882	DETAILS	days	days.w.index
+  core_details.md:1885	DETAILS	month_numbered	month_numbered
+  core_details.md:1889	DETAILS	month_numbered	month_numbered
+  core_details.md:2781	DETAILS	padded	padded($y - 1, strlen($y))
+  core_details.md:2800	DETAILS	padded	padded
+  core_details.md:2842	DETAILS	padded	padded
+  core_details.md:2888	DETAILS	days	/${days}/ & (w.index: >= 2)
+  core_details.md:2892	DETAILS	days	/${days}/ & (w.index: >= 2)
+  core_details.md:2892	DETAILS	days	/${days}/ & (days.w.index: >= 2)
+  core_details.md:2892	DETAILS	days	/${days}/ & (days.w.index: >= 2)
+  core_details.md:3633	DETAILS	month_numbered	month_numbered
+  core_details.md:4037	DETAILS	weekday_of	weekday_of
+  core_details.md:4113	DETAILS	padded	padded(rx)
+  core_details.md:4113	DETAILS	padded	padded(rx, n)
+  core_details.md:4160	DETAILS	import	(=) := import(..)
+  core_details.md:4166	DETAILS	eval	eval
+  core_details.md:4172	DETAILS	options	pcrec.options.on(…)
+  core_details.md:4174	DETAILS	eval	pcrec.eval
+  core_details.md:4174	DETAILS	eval	eval
+  core_details.md:4175	DETAILS	eval	pcrec.eval
+  core_details.md:4188	DETAILS	import	rx := import("rx")
+  core_details.md:4188	DETAILS	export	export(rx)
+  core_details.md:4188	DETAILS	import	rx := import("rx")
+  core_details.md:4188	DETAILS	export	export("rx")
+  core_details.md:4206	DETAILS	export	export(…)
+  core_details.md:4206	DETAILS	export	export
+  core_details.md:4237	DETAILS	import	(left,right) := import("blah", /left|right/)
+  core_details.md:4238	DETAILS	import	(left, right) := import("blah")
+  core_details.md:4275	DETAILS	import	(=) := import(<the default module>)
+  core_details.md:4283	DETAILS	export	export(…)
+  core_details.md:4311	DETAILS	import	{*} := import(…)
+  core_details.md:4320	DETAILS	eval	eval
+  core_details.md:4320	DETAILS	eval	pcrec.eval
+  core_details.md:4320	DETAILS	eval	eval
+  core_details.md:4321	DETAILS	eval	eval
+  core_details.md:4322	DETAILS	import	import
+  core_details.md:4322	DETAILS	export	export
+  core_details.md:4322	DETAILS	options	options
+  core_details.md:4322	DETAILS	warn	warn
+  core_details.md:4322	DETAILS	eval	eval
+  core_details.md:4322	DETAILS	export	export
+  core_details.md:4327	DETAILS	luhn	luhn
+  core_details.md:4330	DETAILS	import	import
+  core_details.md:4330	DETAILS	export	export
+  core_details.md:4330	DETAILS	options	options
+  core_details.md:4330	DETAILS	warn	warn
+  core_details.md:4330	DETAILS	eval	eval
+  core_details.md:4338	DETAILS	eval	eval
+  core_details.md:4338	DETAILS	eval	pcrec.eval
+  core_details.md:4338	DETAILS	eval	eval
+  core_details.md:4338	DETAILS	eval	eval
+  core_details.md:4339	DETAILS	eval	eval
+  core_details.md:4340	DETAILS	eval	eval
+  core_details.md:4340	DETAILS	eval	pcrec.eval
+  core_details.md:4346	DETAILS	eval	eval
+  core_details.md:4347	DETAILS	import	import
+  core_details.md:4347	DETAILS	export	export
+  core_details.md:4347	DETAILS	options	options
+  core_details.md:4347	DETAILS	warn	warn
+  core_details.md:4347	DETAILS	eval	eval
+  core_details.md:4347	DETAILS	export	export
+  core_details.md:4349	DETAILS	options	options
+  core_details.md:4349	DETAILS	warn	warn
+  core_details.md:4353	DETAILS	options	options.on(…)
+  core_details.md:4391	DETAILS	export	pcrec.export(...)
+  core_details.md:4393	DETAILS	export	export([leap])
+  core_details.md:4394	DETAILS	export	export(leap, weekday)
+  core_details.md:4395	DETAILS	export	export
+  core_details.md:4397	DETAILS	export	export(["leap", !startsWith("_")])
+  core_details.md:4405	DETAILS	export	export("_x")
+  core_details.md:4414	DETAILS	days	days
+  core_details.md:4414	DETAILS	weekday_of	weekday_of
+  core_details.md:4414	DETAILS	days_in	days_in
+  core_details.md:4414	DETAILS	luhn	luhn
+  core_details.md:4427	DETAILS	padded	padded
+  core_details.md:4493	DETAILS	options	options.on("vm")
+  core_details.md:4497	DETAILS	options	options.on("eval")
+  core_details.md:4497	DETAILS	options	options.on("vm")
+  core_details.md:4499	DETAILS	eval	eval
+  core_details.md:4499	DETAILS	options	options.on("eval")
+  core_details.md:4534	DETAILS	warn	warn.error
+  core_details.md:4537	DETAILS	warn	warn.unused
+  core_details.md:4541	DETAILS	padded	padded(/^5/)
+  core_details.md:4558	DETAILS	warn	pcrec.warn.unused
+  core_details.md:4575	DETAILS	warn	pcrec.warn.unused
+  core_details.md:4581	DETAILS	warn	warn.error
+  core_details.md:4673	DETAILS	padded_to	padded_to
+library_details.md: OLD 115 -> 152; NEW 0 -> 7; doubled homes 0; OLD now by class: DETAILS 152
+  library_details.md:116	DETAILS	import	import
+  library_details.md:116	DETAILS	export	export
+  library_details.md:116	DETAILS	options	options
+  library_details.md:116	DETAILS	warn	warn
+  library_details.md:116	DETAILS	eval	eval
+  library_details.md:116	DETAILS	export	export
+  library_details.md:119	DETAILS	import	import weekday as wd
+  library_details.md:126	DETAILS	import	d := import("isodate")
+  library_details.md:132	DETAILS	import	import("pcrec"|"numbers")
+  library_details.md:132	DETAILS	import	import("isodate"|"numbers")
+  library_details.md:146	DETAILS	import	import("blah", /left|right/)
+  library_details.md:157	DETAILS	export	pcrec.export(...)
+  library_details.md:159	DETAILS	export	export("_x")
+  library_details.md:161	DETAILS	import	rx := import("rx")
+  library_details.md:161	DETAILS	export	export(rx)
+  library_details.md:161	DETAILS	import	rx := import("rx")
+  library_details.md:161	DETAILS	export	export("rx")
+  library_details.md:162	DETAILS	import	import
+  library_details.md:162	DETAILS	export	export
+  library_details.md:162	DETAILS	options	options
+  library_details.md:162	DETAILS	warn	warn
+  library_details.md:162	DETAILS	eval	eval
+  library_details.md:162	DETAILS	export	export
+  library_details.md:164	DETAILS	export	export([leap])
+  library_details.md:165	DETAILS	export	export(leap, weekday)
+  library_details.md:166	DETAILS	export	export
+  library_details.md:168	DETAILS	export	export([leap = leap, ...])
+  library_details.md:168	DETAILS	export	export(leap, weekday)
+  library_details.md:169	DETAILS	export	export(["leap", /[^_].*/])
+  library_details.md:169	DETAILS	export	export(/[^_].*/)
+  library_details.md:169	DETAILS	export	export(["leap", !startsWith("_")])
+  library_details.md:173	DETAILS	export	export(…)
+  library_details.md:174	DETAILS	export	export("jsonl")
+  library_details.md:175	DETAILS	export	export("_x")
+  library_details.md:176	DETAILS	import	rx := import("rx")
+  library_details.md:176	DETAILS	export	export(rx)
+  library_details.md:176	DETAILS	export	export("rx")
+  library_details.md:183	DETAILS	export	export(names)
+  library_details.md:184	DETAILS	export	export("_x")
+  library_details.md:185	DETAILS	export	pcrec.export(sel)
+  library_details.md:185	DETAILS	export	pcrec.export(pcrec.everything)
+  library_details.md:223	DETAILS	eval	module: pcrec.eval
+  library_details.md:223	DETAILS	eval	eval
+  library_details.md:226	DETAILS	eval	eval
+  library_details.md:226	DETAILS	eval	pcrec.eval
+  library_details.md:226	DETAILS	eval	eval
+  library_details.md:229	DETAILS	import	import
+  library_details.md:229	DETAILS	export	export
+  library_details.md:229	DETAILS	options	options
+  library_details.md:229	DETAILS	warn	warn
+  library_details.md:229	DETAILS	eval	eval
+  library_details.md:229	DETAILS	export	export
+  library_details.md:232	DETAILS	eval	x := eval(...)
+  library_details.md:232	DETAILS	records	records()
+  library_details.md:233	DETAILS	options	options.on("eval")
+  library_details.md:239	DETAILS	eval	module: eval
+  library_details.md:239	DETAILS	eval	module: pcrec.eval
+  library_details.md:239	DETAILS	eval	eval
+  library_details.md:239	DETAILS	eval	pcrec.eval
+  library_details.md:239	DETAILS	eval	eval
+  library_details.md:240	DETAILS	eval	eval
+  library_details.md:240	DETAILS	eval	pcrec.eval
+  library_details.md:240	DETAILS	eval	eval
+  library_details.md:240	DETAILS	options	options.on("eval")
+  library_details.md:240	DETAILS	eval	eval
+  library_details.md:241	DETAILS	eval	pcrec.eval
+  library_details.md:243	DETAILS	eval	module: pcrec.eval
+  library_details.md:253	DETAILS	warn	warn.off
+  library_details.md:253	DETAILS	warn	warn.on
+  library_details.md:253	DETAILS	warn	warn.error
+  library_details.md:253	DETAILS	options	options.strict
+  library_details.md:253	DETAILS	options	options.on()
+  library_details.md:255	DETAILS	import	import
+  library_details.md:255	DETAILS	export	export
+  library_details.md:255	DETAILS	options	options
+  library_details.md:255	DETAILS	warn	warn
+  library_details.md:255	DETAILS	eval	eval
+  library_details.md:255	DETAILS	export	export
+  library_details.md:257	DETAILS	warn	warn.unused
+  library_details.md:260	DETAILS	warn	warn.off(sel)
+  library_details.md:266	DETAILS	warn	pcrec.warn.unused
+  library_details.md:286	DETAILS	warn	warn.off
+  library_details.md:286	DETAILS	warn	warn.on
+  library_details.md:286	DETAILS	warn	warn.error
+  library_details.md:286	DETAILS	options	options.strict
+  library_details.md:286	DETAILS	options	options.on()
+  library_details.md:287	DETAILS	import	import
+  library_details.md:287	DETAILS	export	export
+  library_details.md:287	DETAILS	options	options
+  library_details.md:287	DETAILS	warn	warn
+  library_details.md:287	DETAILS	eval	eval
+  library_details.md:287	DETAILS	export	export
+  library_details.md:325	DETAILS	warn	warn.off
+  library_details.md:325	DETAILS	warn	warn.on
+  library_details.md:325	DETAILS	warn	warn.error
+  library_details.md:325	DETAILS	options	options.strict
+  library_details.md:325	DETAILS	options	options.on()
+  library_details.md:326	DETAILS	export	pcrec.export(...)
+  library_details.md:337	DETAILS	warn	pcrec.warn.unused
+  library_details.md:367	DETAILS	options	options.off("vm")
+  library_details.md:367	DETAILS	options	options.on("simd-dfa")
+  library_details.md:369	DETAILS	options	options.off
+  library_details.md:372	DETAILS	eval	eval
+  library_details.md:380	DETAILS	padded	padded
+  library_details.md:380	DETAILS	padded	padded(rx) := /0*${rx}/
+  library_details.md:383	DETAILS	padded	padded
+  library_details.md:392	DETAILS	padded	padded(/^5/)
+  library_details.md:392	DETAILS	padded	padded("5")
+  library_details.md:394	DETAILS	padded	/(?<h>\d{1,2}):(?<m>\d\d)/ & (h: padded(between(9, 10)))
+  library_details.md:397	DETAILS	padded	padded(rx, n) := (rx & /(?s:.){${n},}/) | (/0*${rx}/ & /(?s:.){${n}}/)
+  library_details.md:398	DETAILS	padded	padded(/^5/)
+  library_details.md:398	DETAILS	padded	padded(between(0, 255))
+  library_details.md:398	DETAILS	padded	padded(between(1, 12))
+  library_details.md:399	DETAILS	padded	padded
+  library_details.md:414	DETAILS	padded	padded(rx)
+  library_details.md:414	DETAILS	padded	padded(rx, n)
+  library_details.md:414	DETAILS	padded	padded(rx) := /0*${rx}/
+  library_details.md:414	DETAILS	padded	padded(rx, n) := (rx & /(?s:.){${n},}/) | (/0*${rx}/ & /(?s:.){${n}}/)
+  library_details.md:415	DETAILS	padded	padded(rx)
+  library_details.md:415	DETAILS	padded	padded(rx, n)
+  library_details.md:415	DETAILS	padded	/${padded(/(?:\d\d)+?/, 3)}/
+  library_details.md:415	DETAILS	padded_to	padded_to
+  library_details.md:426	DETAILS	padded	padded(rx, n = _)
+  library_details.md:428	DETAILS	padded_to	padded_to
+  library_details.md:434	DETAILS	padded_to	padded_to
+  library_details.md:445	DETAILS	quoted	quoted(S) := /"(?:${S})"/
+  library_details.md:445	DETAILS	quoted	quoted(/^a\w*/)
+  library_details.md:450	DETAILS	padded	padded
+  library_details.md:450	DETAILS	quoted	quoted
+  library_details.md:450	DETAILS	month_numbered	month_numbered
+  library_details.md:459	DETAILS	quoted	quoted(S)
+  library_details.md:505	DETAILS	padded	limited(padded(digits), 5)
+  library_details.md:505	DETAILS	padded	padded(digits)
+  library_details.md:509	DETAILS	padded	padded
+  library_details.md:555	DETAILS	month_numbered	month_numbered(between(1, 6))
+  library_details.md:565	DETAILS	month_numbered	month_numbered(S)
+  library_details.md:933	DETAILS	padded	padded
+  library_details.md:1093	DETAILS	eval	eval
+  library_details.md:1163	DETAILS	upper_start	upper_start
+  library_details.md:1185	DETAILS	import	assert := import("assert")
+  library_details.md:1188	DETAILS	import	assert := import("assert")
+  library_details.md:1197	DETAILS	import	assert := import("assert")
+  library_details.md:1284	DETAILS	file_literals	alts := file_literals("...")
+  library_details.md:1284	DETAILS	file_literals	file_literals
+  library_details.md:1284	DETAILS	records	records(file_text(p), lines)
+  library_details.md:1284	DETAILS	file_text	records(file_text(p), lines)
+  library_details.md:1374	DETAILS	export	export capture(x) := ...
+  library_details.md:1519	DETAILS	days_in	days_in
+  library_details.md:1524	DETAILS	weekday_of	weekday_of
+  library_details.md:1525	DETAILS	days	d := days($b) - days($a)
+  library_details.md:1525	DETAILS	days	d := days($b) - days($a)
+  library_details.md:1526	DETAILS	luhn	luhn
+parked_details.md: OLD 22 -> 22; NEW 0 -> 0; doubled homes 0; OLD now by class: DETAILS 22
+  parked_details.md:43	DETAILS	padded	padded
+  parked_details.md:51	DETAILS	padded	((h, name): padded(>= (9, "M")))
+  parked_details.md:52	DETAILS	padded	(padded(S), T)
+  parked_details.md:406	DETAILS	records	records
+  parked_details.md:417	DETAILS	records	records
+  parked_details.md:433	DETAILS	records	records
+  parked_details.md:462	DETAILS	padded	t2 & ((h, m): padded(>= (9, 30)))
+  parked_details.md:533	DETAILS	eval	eval
+  parked_details.md:605	DETAILS	records	records
+  parked_details.md:623	DETAILS	warn	warn.off
+  parked_details.md:623	DETAILS	warn	warn.on
+  parked_details.md:623	DETAILS	warn	warn.error
+  parked_details.md:623	DETAILS	options	options.strict
+  parked_details.md:623	DETAILS	options	options.on()
+  parked_details.md:1228	DETAILS	padded	padded
+  parked_details.md:1233	DETAILS	padded	padded
+  parked_details.md:1235	DETAILS	padded	padded
+  parked_details.md:1236	DETAILS	padded	limited(padded(digits), 5)
+  parked_details.md:1236	DETAILS	padded	padded(limited(digits, 5))
+  parked_details.md:1236	DETAILS	padded	padded
+  parked_details.md:1238	DETAILS	padded	padded
+  parked_details.md:1484	DETAILS	options	options.on("vm")

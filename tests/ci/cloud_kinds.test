@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # cloud_kinds self-test ([CLOUD-SUITE] B, requirement 7): the kinds table reader on the real table and on planted copies.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")" && pwd); K=$here/cloud_kinds.sh
 T=$(mktemp -d "${TMPDIR:-/var/tmp}/cloud_kinds.test.XXXXXX"); trap 'rm -rf "$T"' EXIT
 pass=0 fail=0
@@ -25,6 +26,12 @@ for k in $(bash "$K" kinds); do
     [ -n "$(bash "$K" population "$k")" ] && { [ -f "$here/../../$(bash "$K" get "$k" selector)" ] || [ "$(bash "$K" get "$k" selector)" = - ]; } && [ "$(bash "$K" shards "$k" | wc -w)" -ge 1 ] \
         && ok "kind $k: population check declared, selector exists, shards resolve" || bad "kind $k: population/selector/shards"
 done
+# K173: suite-kinds lists exactly the suite=1 rows AND exits 0 (its loop ended in a test on the last row, rc 1)
+sk=$(bash "$K" suite-kinds); rc=$?
+[ $rc = 0 ] && [ -n "$sk" ] && ok "suite-kinds exits 0 and lists kinds" || bad "suite-kinds rc=$rc"
+# every subcommand ends in an explicit status: the last row of a planted table is NOT a suite kind
+printf 'kind\tcommand\tselector\tshards\tmax_parallel\tlimit_min\tneeds\towners\tpopulation\tmeasured\treweight_margin\tsetup_s\treweigh\tsuite\nyes\tx\t-\t1\t1\t1\t-\t*\t-\t-\t-\t-\t-\t1\nno\tx\t-\t1\t1\t1\t-\t*\t-\t-\t-\t-\t-\t0\n' > "$T/s.tsv"
+[ "$(KINDS_TSV=$T/s.tsv bash "$K" suite-kinds; echo rc=$?)" = "$(printf 'yes\nrc=0')" ] && ok "suite-kinds rc 0 when the last row is not a suite kind" || bad "planted suite-kinds"
 for k in axes ubsan asan; do bash "$K" get "$k" command >/dev/null 2>&1 || bad "the $k row is missing"; done
 # cloud_table.sh reads a planted table: N, a shard's items, the column-name line skipped
 printf '# shards=2\nunit\tshard\tweight_s\tweight_source\na b\t1\t1\tx\nc\t2\t1\tx\n' > "$T/t.tsv"

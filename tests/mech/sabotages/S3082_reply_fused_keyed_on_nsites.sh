@@ -6,7 +6,7 @@
 # --purity, plain and, since 3.0b, the MF_TRACE fixture driver too); the
 # population probe pins that run_finder.sh still runs the pass this row needs.
 SAB_ID="S3082-reply-fused-keyed-on-nsites"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_ask.c"
 SAB_SUITES="memfnfinder"
 SAB_DESC='the reply'"'"'s fused is keyed on the art'"'"'s site count (FN iff nsites > 0, 1d'"'"'s plant pattern): the purity harness'"'"'s whole-reply memcmp after interleaved defines is red and its hex-dump control moves'
 SAB_DOC_FIGURE='Validated by plant at 3.0b (lane b30b, docs/dev/lanes/b30b_report.md), by hand on a copy of memfn/src: plain fx --purity 88 failed, traced 1323. Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3082.'

@@ -1,0 +1,67 @@
+== SUCC151
+   predfold1202h_model: rc 1; last line: predfold1202h_model: 12 checks, 6 failed (SUCC1202H, BARE1202H, CAPCOPY1202H, READINGS1202H, NAMESPACE1202H, NAMEGRID1202H)
+   FAIL lines 6: declared 6, undeclared 0, declared but not seen 0
+PASS SUCC151: predfold1202h_model: 6 FAIL lines, each declared by its text with a reason; last "predfold1202h_model: 12 checks, 6 failed (SUCC1202H, BARE1202H, CAPCOPY1202H, READINGS1202H, NAMESPACE1202H, NAMEGRID1202H)"; tracked tree unchanged by the run
+== F1_151
+PASS F1_151: R-4: the nine written-out lines of the cut: dropped 3, error 1, renamed 1, respelled 4; 5 lines re-run equal (the two respelled path lines, the shorthand and "Alone first", the R-8 renamed line); every statement of the four readings; no pending mark left
+== F2_151
+PASS F2_151: "a label of the definition" gone from the base files; "a label written in the definition (a part label or a named group…)" at 5 sites (pattern x2, default-set, the errors row, syntax-summary exception 2)
+== F3_151
+PASS F3_151: default-set's clause first marked a reading pending clash-spread-names, then (R-5) ruled; all-symbols states the later-addition cost; slug and reading in the details
+== CALL151
+PASS CALL151: the shares/differs sentence stated; libpcre2 10.46 2025-08-27, both option sets: `(?<x>ab),(?i)(?&x)` WHOLE `ab,AB` FAILS where pcrec places `(?<x>ab),(?i:ab)`, HOLDS; `(?J)(?:(?'x'a)|(?'x'b))(?&x)` WHOLE `ab` FAILS, `ba` HOLDS, `aa` HOLDS
+== F5_151
+PASS F5_151: the module-member reading marked "the reading inside (a), taken with it" at export, import, map and 4 details rulings items; "now the ruled mechanism" gone
+== F6_151
+PASS F6_151: the two rule-stating items marked RULED (bare-label-pattern at core/modules/names and lib/builtin/pattern; rx-skip-scope OPEN at no-go-back), the 3 namespace-construction "queued" items marked; none unmarked; NOTED, not touched: 3 "queued as pcrec-first-level (not asked)" items
+== F7_151
+PASS F7_151: flow: "never a name outside it, with x set only after"; the warnings history: the wording of option (a), the manager's
+== EDGES151
+PASS EDGES151: F8 readings and F9 edges stated (pattern piece, errors index); libpcre2 both option sets: lookbehind "length of lookbehind assertion is not limited"; left recursion "nested recursion at the same subject position"; forward call `(?&x),(?<x>\d+)` WHOLE `12,345` HOLDS
+== PLACED151
+   the line: `[x = /(?<d>\d)/] .. x & (d: <5)`: WHOLE `37` HOLDS / WHOLE `73` FAILS / SEARCHED `73 37` `37`@3 / FIND-ALL `37 73 41` [`37`@0, `41`@6]
+   the copy's d instead (the last mention), for contrast: WHOLE `37` FAILS / WHOLE `73` HOLDS / SEARCHED `73 37` `73`@0 / FIND-ALL `37 73 41` [`73`@3, `41`@6]
+PASS PLACED151: reading (3) gone from the base files; placed-part stated for a bare label's copy; `[x = /(?<d>\d)/] .. x & (d: <5)` re-run: HOLDS / FAILS / `37`@3 / [`37`@0, `41`@6] (the group's d; PCRE's `(?<x>(?<d>\d))(?&x)` equal, both option sets); witness `(?<x>(?<d>\d)+),(?&x)` rc 3, d = `2`, PCRE's contrast only; "Labels inside a placed copy" re-run (d = `2`)
+== PLAN151
+PASS PLAN151: F9 PLAN binding-own-name and F11 site lines (the hole to ask later as bare-name-in-hole) in lib/builtin/pattern's readings; F12 (a) noted; F12 (b)-(d) parked (parked/ideas/recursion-kinds, parked/ideas/namespace-node, parked/ideas/skip-warning-site), triggers equal to the filed review's words
+== PLACEMENT151
+   core             core/conditions/form                     +3  R-1: his table, "the PLACEMENT, the group where it is set", "the placement", "its own placement" (his sense)
+   core             core/labels/flow                         +1  R-1: "its own placement, as the condition written outside" (his sense)
+   core_details     core/conditions/defaults                 +1  his question quoted
+   core_details     core/conditions/form                     +8  the DISCUSSION citation: his words (3), the record title (1), "a bare label is the placement" (1); R-1's item "the placement", "both the placement", "its own placement" (3)
+   core_details     core/conditions/form/optional-edges      +1  his question quoted
+   core_details     core/conditions/form/value-left          +1  his question quoted: "a pattern not a placement"
+   core_details     core/labels/flow                         +1  R-1's item: "its own placement"
+   core_details     core/labels/paths/placed-part            +7  the DISCUSSION citation: his words (3), the record title (1), "his placement is the labelled group" (1), the census remark (2)
+   library          lib/builtin/pattern                      -1  F10: "label the placement to read anything" (the pattern sense) removed with reading (3)
+   library_details  lib/builtin/pattern                      +7  the DISCUSSION citation: his words (3), the record title (1), "the placement (the group where it is set" (1); R-1's item "the label is the placement" (1); the history item quoting the removed pattern-sense text (1)
+PASS PLACEMENT151: the six files: 234 occurrences of "placement" in 53 (file, piece) cells; 10 cells moved against the cut, each declared (1 pattern-sense use removed; the rest his sense or his words quoted); no pattern-sense phrase
+== CITES151
+PASS CITES151: 9 record entries in range (2026-12-02 OWNER DISCUSSION — bare-name- .. 2026-12-02 OWNER RULING — strict-spelling: ye, END pinned at strict-spelling, extended by R-1..R-7) cited at all 32 tags of the 9 folded, his words verbatim; the 5 slugs placed
+== NAMEGRID151
+   label only   x pattern position | "in pattern position a bare name that is a label written in t…" | `[x = /\d+/] .. "," .. x`: WHOLE `12,12` HOLDS / SEARCHED `a 12,345 7,7` `12,345`@2 / FIND-ALL `1,2 3,3 45,6` [`1,2`@0, `3,3`@4, `45,6`@8]
+   binding only x pattern position | "A bare name is a LABEL in a label slot (left of `:` or `?:`,…" | `A .. "," .. A`, A := `/\d+/`: WHOLE `12,345` HOLDS / SEARCHED `a 12,345 7,7` `12,345`@2 / FIND-ALL `1,2 3,3 45,6` [`1,2`@0, `3,3`@4, `45,6`@8]
+   both         x pattern position | "a bare name that is both a label written in the definition (…" | compile error (`[x = /\d+/] .. "," .. x` with x := `/\w/` in scope)
+   own name     x pattern position | "Ruled, UNDER CONSTRUCTION (own-name recursion): inside `[x =…" | under construction (`[x = "a" .. x? .. "b"]`, the meaning to come: HOLDS / `aaabbb`@1 / [`ab`@0, `aabb`@3, `ab`@9])
+   label only   x left of `:`      | "Ruled (bare-name-conditions), his table: left of `:` a bare …" | `/(?<h>\d)x/ & (h: <5)`: WHOLE `3x` HOLDS / SEARCHED `a7x 3x` `3x`@4 / FIND-ALL `3x 7x 4x` [`3x`@0, `4x`@6]
+   binding only x left of `:`      | "a name only a binding there is a compile error…" | compile error (`/\dx/ & (A: "1")`, A := `/\d/`)
+   both         x left of `:`      | "a name both is the placement…" | the label (`/(?<h>\d)x/ & (h: <5)`, h := `/z/` in scope): WHOLE `3x` HOLDS / SEARCHED `a7x 3x` `3x`@4 / FIND-ALL `3x 7x 4x` [`3x`@0, `4x`@6]
+   own name     x left of `:`      | "a label's own name inside `[x = …]` is its own placement, as…" | `[x = /\d/ & (x: <5)]` as `[x = /\d/] & (x: <5)`: WHOLE `3` HOLDS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4]
+   label only   x value side       | "On the value side a bare name only a label is its PATTERN…" | `/(?<h>\d)(?<s>[5-9])/ & (h: s)`: WHOLE `75` HOLDS / WHOLE `88` HOLDS / WHOLE `38` FAILS / SEARCHED `17 75 88` `75`@3 / FIND-ALL `75 38 66 95` [`75`@0, `66`@6, `95`@9] (the line "A label's pattern on the value side")
+   binding only x value side       | "a binding its value…" | `/(?<h>\d)x/ & (h: S)`, S := `/[0-4]/`: WHOLE `3x` HOLDS / SEARCHED `a7x 3x` `3x`@4 / FIND-ALL `3x 7x 4x` [`3x`@0, `4x`@6]
+   both         x value side       | "both the clash compile error…" | compile error (`/(?<h>\d)(?<s>\d)x/ & (h: s)`, s := `/[0-4]/` in scope) — MOVED: at the cut the binding, with `pcrec.label.hidden` (predfold1202h NAMEGRID1202H): WHOLE `39x` HOLDS / SEARCHED `a71x 39x` `39x`@5 / FIND-ALL `39x 71x 44x` [`39x`@0, `44x`@8]
+   own name     x value side       | "the label's own name recursion (under construction)…" | under construction (`[x = /\d/ & (h: x)]`)
+PASS NAMEGRID151: 12 cells, all decided by bare-name-conditions or earlier rulings (each sentence present; 7 runs, 3 compile errors, 2 under construction); 1 cell MOVED (both x value side: the binding -> the clash compile error); the two value-side lines re-run (python3 -I re), programs equal to their declared texts
+== OPTDOLLAR151
+PASS OPTDOLLAR151: 3 lines re-run (python3 -I re, match ends enumerated; the absent case derived: h's domain `\d` meets `<5`, True): `(h ?: <5)` = `($h ?: <5)` HOLDS / HOLDS / FAILS / `x`@1 / [`x`@0, `3x`@2, `x`@6]; `(h: <5)` FAILS / HOLDS / FAILS / `3x`@5 / [`3x`@2]; equal to the record's table
+== ALWAYS151
+PASS ALWAYS151: `[d = rx.digit] .. (d ?: "4")` and `(d: "4")` re-run (python3 -I re): HOLDS / FAILS / `4`@2 / [`4`@0, `4`@4], equal; d set in all 14 matches tried; the warnings row and its three sites (optional-entry, match-so-far, defaults) generalized
+== REVIEW151
+PASS REVIEW151: filed: the draft body verbatim, "Dispositions RULED" quoting all 14 lines of r151_dispositions.md (scratch), 5 critic/coordinator files, the INDEX line
+== HELD151
+PASS HELD151: NOT RULED phrases unchanged in the base files; label-rhs-binding and clash-spread-names ruled (no pending mark left), bare-name-in-hole and binding-own-name to ask later, none written as ruled; `(*COMMIT)`, `(*PRUNE)`, `(*THEN)` only parked or refused
+== SPREAD151
+PASS SPREAD151: R-5/R-7 stated (default-set, all-symbols, warn, the row `pcrec.names.spread`, the parked option with its trigger); R-6: 4 label settings named like a spread name left in the base files, 3 of them a line ABOUT the error (call-prefix's "A part label named like the macro", now a compile error), the rest his quoted example; 2 printed lines renamed `hits` -> `found`, each the cut line renamed; 2 prose examples renamed (`left` -> `l`, `date` -> `dt`)
+== LINT151
+PASS LINT151: pred_doc_lint: checks passed 13277, failed 0
+predfix151_model: 20 checks, 0 failed

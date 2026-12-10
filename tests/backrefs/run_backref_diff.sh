@@ -62,6 +62,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/resolve_pcre2.sh"   # [ORACLE-LINK] D98: exports PCREC_PCRE2_PATH for the python ctypes oracle this script invokes
@@ -237,7 +238,7 @@ build_and_run() {
         bad "$key ($extra): the generated matcher for '$pat' did not compile: $(head -3 "$d/cc.log" | tr '\n' ' ')"
         return 1
     fi
-    "$d/drv" < "$WORKDIR/cells.txt" > "$out" 2>"$d/run.log" || {
+    gen_run "backref '$key'" "$d/drv" < "$WORKDIR/cells.txt" > "$out" 2>"$d/run.log" || {
         bad "$key ($extra): the driver for '$pat' exited nonzero: $(head -2 "$d/run.log")"
         return 1
     }
@@ -340,7 +341,8 @@ while IFS=$'\t' read -r key ng pat; do
         bad "§4 '$pat': the --no-captures matcher did not compile: $(head -3 "$d/cc.log" | tr '\n' ' ')"
         continue
     fi
-    "$d/drv" < "$WORKDIR/cells.txt" > "$d/got" 2>/dev/null
+    gen_run "backref cells '$d'" "$d/drv" < "$WORKDIR/cells.txt" > "$d/got" 2>/dev/null \
+        || { bad "'$pat': the driver hung or failed (RUN-FAIL rc=$?)"; continue; }
     nocap_pat=$((nocap_pat + 1))
     # The MATCH must be identical; the groups are simply not reported, so the
     # comparison is against the oracle answer with its group columns dropped.
@@ -383,7 +385,8 @@ while IFS=$'\t' read -r key ng pat; do
     python3 "$SCRIPT_DIR/bref_oracle.py" "$d/hpat.tsv" "$WORKDIR/subjects" \
         "$d/hor.tsv" 2>/dev/null || continue
     awk -F'\t' '{ print $4 }' "$d/hor.tsv" > "$d/hwant"
-    "$d/drv" < "$WORKDIR/cells.txt" > "$d/got" 2>/dev/null
+    gen_run "backref cells '$d'" "$d/drv" < "$WORKDIR/cells.txt" > "$d/got" 2>/dev/null \
+        || { bad "'$pat': the driver hung or failed (RUN-FAIL rc=$?)"; continue; }
     n=0
     while IFS= read -r hwant && IFS=$'\t' read -r se mt mc <&3; do
         n=$((n + 1)); ent_cmp=$((ent_cmp + 1))
@@ -484,7 +487,7 @@ while IFS=$'\t' read -r key ng pat; do
         2>"$d/cc.log" || { bad "§6 '$pat': find-all driver did not compile"; continue; }
     : > "$d/got"
     for s in "$WORKDIR"/subjects/*; do
-        printf '%s\t%s\n' "$(basename "$s")" "$("$d/drv" "$s")" >> "$d/got"
+        printf '%s\t%s\n' "$(basename "$s")" "$(gen_cell "$d/drv" "$s")" >> "$d/got"
     done
     awk -F'\t' -v k="$key" '$1 == k { print $2 "\t" $3 }' "$WORKDIR/fa.want" \
         > "$d/want"
@@ -619,7 +622,7 @@ PY
     fi
     $CC $GENCFLAGS -I"$d" -o "$d/drv" "$SCRIPT_DIR/bref_batch.c" "$d/gen.c" \
         2>/dev/null || { bad "§8 '$key': did not compile"; span_bad=$((span_bad+1)); continue; }
-    got=$(printf '%s\t0\n' "$d/subj" | "$d/drv")
+    got=$(printf '%s\t0\n' "$d/subj" | gen_cell "$d/drv")
     want=$(printf '%s' "$res" | awk '{print $1}')
     wantline="match ${want%%,*} ${want##*,}"
     case "$got" in
@@ -657,7 +660,7 @@ elif ! $CC $GENCFLAGS -I"$FOLD" -I"$ROOT_DIR/src" -I"$ROOT_DIR/lib" \
         -o "$FOLD/chk" "$SCRIPT_DIR/fold_agreement_check.c" "$LIBA" 2>"$FOLD/cc.log"; then
     bad "§9: the fold-agreement check did not compile: $(head -5 "$FOLD/cc.log" | tr '\n' ' ')"
 else
-    if foldout=$("$FOLD/chk" 2>&1); then
+    if foldout=$(gen_run "backref fold chk" "$FOLD/chk" 2>&1); then
         ok "§9 fold agreement: $foldout"
     else
         bad "§9 FOLD AGREEMENT: $(printf '%s' "$foldout" | head -5 | tr '\n' ' ')"
@@ -685,7 +688,7 @@ elif ! $CC $GENCFLAGS -I"$FOLDU" -I"$ROOT_DIR/src" -I"$ROOT_DIR/lib" \
         "$LIBA" 2>"$FOLDU/cc.log"; then
     bad "§9b: the utf8 fold-agreement check did not compile: $(head -5 "$FOLDU/cc.log" | tr '\n' ' ')"
 else
-    if folduout=$("$FOLDU/chk" 2>&1); then
+    if folduout=$(gen_run "backref fold chk (utf8)" "$FOLDU/chk" 2>&1); then
         ok "§9b fold agreement (utf8): $folduout"
     else
         bad "§9b FOLD AGREEMENT (utf8): $(printf '%s' "$folduout" | head -5 | tr '\n' ' ')"
@@ -708,7 +711,7 @@ elif ! $CC $GENCFLAGS -I"$FOLDL" -I"$ROOT_DIR/src" -I"$ROOT_DIR/lib" \
         "$LIBA" 2>"$FOLDL/cc.log"; then
     bad "§9c: the --ucp fold-agreement check did not compile: $(head -5 "$FOLDL/cc.log" | tr '\n' ' ')"
 else
-    if foldlout=$("$FOLDL/chk" 2>&1); then
+    if foldlout=$(gen_run "backref fold chk (latin1)" "$FOLDL/chk" 2>&1); then
         ok "§9c fold agreement (--ucp): $foldlout"
     else
         bad "§9c FOLD AGREEMENT (--ucp): $(printf '%s' "$foldlout" | head -5 | tr '\n' ' ')"

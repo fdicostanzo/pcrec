@@ -1,0 +1,14 @@
+/a+?/ & /a*/             aaa    SEARCHED design=(0, 1) pgraph=('a', 0) | WHOLE design=True pgraph=True
+/a+?/ & /a*/             xaaa   SEARCHED design=(1, 2) pgraph=('a', 1) | WHOLE design=False pgraph=False
+/a*/ & /a+?/             aaa    SEARCHED design=(0, 3) pgraph=('aaa', 0) | WHOLE design=True pgraph=True
+/a*/ & /a+?/             xaaa   SEARCHED design=(1, 4) pgraph=('aaa', 1) | WHOLE design=False pgraph=False
+/a+/ & /a*a*/            aaa    SEARCHED design=(0, 3) pgraph=('aaa', 0) | WHOLE design=True pgraph=True
+/(?:a|ab)(?:b|)/ & /ab/  ab     SEARCHED design=(0, 2) pgraph=('ab', 0) | WHOLE design=True pgraph=True
+/(?:a|ab)(?:b|)/ & /ab/  xab    SEARCHED design=(1, 3) pgraph=('ab', 1) | WHOLE design=False pgraph=False
+/[ab]+/ & /a.*/          bab    SEARCHED design=(1, 3) pgraph=('ab', 1) | WHOLE design=False pgraph=False
+/[ab]+/ & /a.*/          abab   SEARCHED design=(0, 4) pgraph=('abab', 0) | WHOLE design=True pgraph=True
+/\d+/ & ~/7\d*/          a7 12  SEARCHED design=(3, 5) pgraph=('12', 3) | WHOLE design=False pgraph=False
+/\d+/ & ~/7\d*/          712    SEARCHED design=(1, 3) pgraph=('12', 1) | WHOLE design=False pgraph=False
+/\d+/ & ~/7\d*/          17     SEARCHED design=(0, 2) pgraph=('17', 0) | WHOLE design=True pgraph=True
+/(?=a+)a/ & /a/          aa     SEARCHED design=(0, 1) pgraph=('a', 0) | WHOLE design=False pgraph=False
+/(?=a+)a/ & /a/          ab     SEARCHED design=(0, 1) pgraph=('a', 0) | WHOLE design=False pgraph=False

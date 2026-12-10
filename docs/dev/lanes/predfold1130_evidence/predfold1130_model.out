@@ -1,0 +1,91 @@
+== library bodies (library.md): chars ([ch = /(?s:.)/])* ; length(S) := chars & (count((chars.ch: /(?s:.)/)): S) ; month_numbered(S) := months & (months.mname.index: S) ; between: >= lo & <= hi
+== months := [mname = [/Jan(?:uary)?/, /Feb(?:ruary)?/, /Mar(?:ch)?/, /Apr(?:il)?/, /May/, /June?/, /July?/, /Aug(?:ust)?/, /Sep(?:tember)?/, /Oct(?:ober)?/, /Nov(?:ember)?/, /Dec(?:ember)?/]]
+PATCH R-5 walk10: 3 lines replaced by 17
+PATCH R-5 path10: 2 lines replaced by 10
+PATCH R-5 g_eval: 2 lines replaced by 3
+== RULE1130: the four rulings on 60 programs (the asked statements, the table's rows, the record's pasted runs), plus predfix114's RULE114 rows with the three the rulings moved re-typed, each verdict typed from the ruled words
+PASS RULE1130: 60 programs; not as ruled: none
+== CENSUS1130: every printed program of the six documents AT 8354e1746 (before any edit), predfix114 against this model: each legality move is DECLARED (MOVES1130, a ruling each), each declared move seen; the reads the reader cannot parse counted
+PASS CENSUS1130: 547 printed programs (469 in base files); 159 programs the evidence reader cannot parse (FALLBACK114 or a crash); 260 three-mode or compile-error lines with no program read; 16 legality moves (base 14, details 2), each declared; three-mode lines whose answers move 10; undeclared none; declared and not seen none
+== SWEEP1130: every printed three-mode line RUN under this model; the starting commit 8354e1746's lines under the control (X1130 off: predfix114 as merged) against these, keyed by the program; every key gone or moved DECLARED (GONE1130 below)
+   GONE BY A RULING core.md:545 `[n = (P | /a(?<d>\d)/)] & (n.d: <5)`: gate-beside-direct-branch: `n.d` an error naming `n.P.d`
+   GONE BY A RULING core.md:580 `X & (X.y.c.p.a.h: <5)`: argument-level-names: the caller's `a` adds no level; `X.y.c.p.h` printed
+   GONE BY A RULING core.md:676 `/(?<g>${A})x/ & (g.A.h: <5)`: group-over-hole: `g.A.h` names A under the group, an error naming `g.h`
+   GONE BY A RULING core.md:678 `/(?<g>${A})x/ & (A.h: <5)`: group-over-hole: `A.h`, the use is named `g`, an error naming `g.h`
+   GONE BY A RULING core.md:715 `B([a = A]) & (B.p.a.h: <5)`: argument-level-names: `B.p.a.h` an error; `B.p.h` printed
+   GONE BY A RULING core.md:771 `Y & (Y.c.p.a.h: <5)`: argument-level-names: `Y.c.p.a.h` an error; `Y.c.p.h` printed
+   GONE BY A RULING core.md:775 `[k = [c = B([a = A])]] & (c.p.a.h: <5)`: argument-level-names: `c.p.a.h` an error; `c.p.h` printed
+   GONE BY A RULING core.md:1198 `identity([a = A]) & (identity.a.h: <5)`: argument-level-names: `identity.a.h` an error; `identity.h` printed
+   GONE BY A RULING core.md:1417 `[pub = B([A = A])] & (pub.p.A.h: <5)`: argument-level-names: `pub.p.A.h` an error; `pub.p.h` printed
+   ADDED core.md:513 `[a = A] & (a.h: <5)`: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4]
+   ADDED core.md:515 `B([a = A]) & (B.p.h: <5)`: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8]
+   ADDED core.md:516 `B([a = A]) & (a.h: <5)`: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8]
+   ADDED core.md:517 `[p = X] & (p.a.h: <5)`: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4]
+   ADDED core.md:556 `[n = ([(=) = P] | /a(?<d>\d)/)] & (n.d: < 5)`: WHOLE `3` HOLDS, `7` FAILS, `a3` HOLDS, `a7` FAILS / SEARCHED `7 a3` `a3`@2 / FIND-ALL `3 a7 a4` [`3`@0, `a4`@5]
+   ADDED core.md:593 `X & (X.y.c.p.h: <5)`: WHOLE `3xx!;` HOLDS, `7xx!;` FAILS / SEARCHED `7xx!; 3xx!;` `3xx!;`@6 / FIND-ALL `3xx!; 7xx!; 4xx!;` [`3xx!;`@0, `4xx!;`@12]
+   ADDED core.md:692 `/(?<g>${A})x/ & (g.h: <5)`: WHOLE `3x` HOLDS, `7x` FAILS / SEARCHED `7x 3x` `3x`@3 / FIND-ALL `3x 7x 4x` [`3x`@0, `4x`@6]
+   ADDED core.md:695 `/(?<g>a${A})x/ & (g.A.h: <5)`: WHOLE `a3x` HOLDS, `a7x` FAILS / SEARCHED `a7x a3x` `a3x`@4 / FIND-ALL `a3x a7x a4x` [`a3x`@0, `a4x`@8]
+   ADDED core.md:791 `Y & (Y.c.p.h: <5)`: WHOLE `3xx!` HOLDS, `7xx!` FAILS / SEARCHED `7xx! 3xx!` `3xx!`@5 / FIND-ALL `3xx! 7xx! 4xx!` [`3xx!`@0, `4xx!`@10]
+   ADDED core.md:796 `[k = [c = B([a = A])]] & (c.p.h: <5)`: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8]
+   ADDED core.md:1224 `identity([a = A]) & (identity.h: <5)`: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4]
+   ADDED core.md:1449 `[pub = B([A = A])] & (pub.p.h: <5)`: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8]
+   ADDED core.md:2848 `isodate SEQ " " SEQ isodate & before2100(isodate)`: WHOLE `2200-01-01 1999-01-01` HOLDS, `1999-01-01 2200-01-01` FAILS / SEARCHED `1999-01-01 2200-01-01 2000-01-01` `2200-01-01 2000-01-01`@11 / FIND-ALL
+PASS SWEEP1130: 488 printed lines now (DIFF 7, REFUSED 52, same 428, unparsed 1), 455 keys at the starting commit; not same and not inherited 0 (inherited 60); moved 0; gone 0; declared 9; added 13; stale 0
+== ERRSWEEP1130: every printed compile-error line of the base files refused under this model, no crash; the lines the rulings wrote carry the phrase their ruling gives (MSG1130); FALLBACK refusals counted
+PASS ERRSWEEP1130: 151 compile-error lines read, each refused with no crash (FALLBACK114 refusals 49, the in-force engine's, loud): bad none; ruled phrase missing none; message rows with no line none
+== QUOTES1130: every bullet of the base files naming his words or his principle and one of the four rulings: each quoted span (12 characters or more, split at an elision `...`) a verbatim substring of the record at the PINNED commit d95e8dc83, whitespace normalised
+PASS QUOTES1130: 8 bullets, 19 quoted spans; not in the record: none
+== STALE1130: the retired wording, searched over all six documents with continuation lines joined: the record's own WITHDRAWN quote (taken mechanically from the group-over-hole entry at d95e8dc83) and the printed phrases the census found moving (taken from the documents AT 8354e1746, never from the edited text); a base hit is stale; a details hit only in slugs/rejected/readings/history or a marked item
+PASS STALE1130: 9 search strings (1 from the record); hits allowed 10; stale none
+== TAGS1130: every piece in the `tags:` line of each record entry this lane folds (from "group-over-hole" to the end, at d95e8dc83) has a details entry whose rulings field cites that entry's title
+PASS TAGS1130: 10 entries, 36 tagged pieces; missing none
+== READINGS1130: each manager's reading the brief names, RUN against a verdict and texts typed from the reading's words; each reading the rulings retired or leave open, BOTH sides run (the printed one and the other by its switch or its own spelling)
+   (a) a group holding more than the hole: g.A.h: legal a3x HOLDS; a7x FAILS
+   (a) a group holding more than the hole: g.h: error (`g.h`: a `h` sits behind a gate, which is never skipped: write `g.A.h` (a compile error, label-names-gate))
+   (a) hits' hit, a group exactly around the hole: the walker's verdict on H.hit.g: legal
+   (b) Y.a.h stays legal: legal 3xx! HOLDS; 7xx! FAILS
+   (b) a label inside a larger argument is structure: rx.a.g: legal 3x HOLDS; 7x FAILS
+   (b) a label inside a larger argument: rx.g skips the gate a: error (`rx.g`: a `g` sits behind a gate, which is never skipped: write `rx.a.g` (a compile error, label-names-gate))
+   (b) M([x = [date = isodate]]): rx.date.year: legal 1999-01-01 HOLDS; 2200-01-01 FAILS
+   (b) M([x = [date = isodate]]): rx.x.date.year, no x there: error (`rx.x.date.year`: no label `x` is reached from `rx` (a compile error: it is not there, or behind a wall))
+   (b) D := [date = isodate], M(D): rx.date.year: legal 1999-01-01 HOLDS; 2200-01-01 FAILS
+   (b) identity([a = A]): identity.h through the list: legal 3 HOLDS; 7 FAILS
+   (b) pair([x = A]): the caller's x.d stands: legal 7,3 HOLDS; 3,7 FAILS
+   a label over a literal as the whole argument: B.p.d: legal 3xx HOLDS; 7xx FAILS
+   a label over a literal as the whole argument: B.p.f.d: error (`B.p.f.d`: no label `f` is reached from `B.p` (a compile error: it is not there, or behind a wall))
+   sent-over-body-label re-derived: x.p.h: legal 3xx HOLDS; 7xx FAILS
+   sent-over-body-label re-derived: x.h: error (`x.h`: a `h` sits behind a gate, which is never skipped: write `x.p.h` or `p.h` (a compile error, label-names-)
+   sent-over-body-label, the other reading's spelling (x the caller's name): x.h: legal 3xx HOLDS; 7xx FAILS
+   group-over-hole, the retired printed reading (predfix114's engine): g.A.h: legal 3x HOLDS; 7x FAILS
+   gate-beside-direct-branch, the retired printed reading (BR1130 off): n.d: legal 3 HOLDS; a3 HOLDS; 7 FAILS
+   reference-placed-twice, the retired reading (predfix114's engine): an error: error (FALLBACK114: GATE129 cannot read it (binding before2100((=year)) := (year: < 2100)); the in-force engine refus)
+   argument-level-names, the retired reading (predfix114's engine): B.p.a.h: legal 3xx HOLDS; 7xx FAILS
+PASS READINGS1130: 20 readings run; not as stated: none
+== SUCCESSOR1130: every in-force model re-run: predfix114 in full (its SUCCESSOR114 re-runs predfold1129 and the 23 before it, their outputs dumped beside it); each red DECLARED in predfold1130_succ_decl.tsv by predfix90's `red_key10` key (the red's own FAIL line, no document line numbers), every list literal in it read as a set (CANON1130); a traceback never
+   predarr       last line: predarr_model: 17 checks, 1 failed (DOC)
+   predbound     last line: predbound_model: 21 checks, 3 failed (SWEEP, MARKS, DOC)
+   predcall      last line: predcall_model: 14 checks, 5 failed (CLOSED, MARKS, SCAN, PREDREF, DOC)
+   preddef       last line: preddef_model: 22 checks, 5 failed (UNMARKED, SUCCESSOR, SWEEP, MARKS, DOC)
+   predfix111    last line: predfix111_model: 14 checks, 6 failed (TABLE111, SWEEP111, ERRSWEEP111, SPECLINES111, QUOTES111, SUCCESSOR111)
+   predfix112    last line: predfix112_model: 11 checks, 6 failed (TABLE112, SWEEP112, ERRSWEEP112, SPECLINES112, QUOTES112, SUCCESSOR112)
+   predfix113    last line: predfix113_model: 11 checks, 6 failed (SWEEP113, ERRSWEEP113, SPECLINES113, MARK113, TEXT113, SUCCESSOR113)
+   predfix114    last line: predfix114_model: 10 checks, 4 failed (SWEEP114, ERRSWEEP114, QUOTES114, SUCCESSOR114)
+   predfix77     last line: predfix77_model: 20 checks, 2 failed (MARKS, DOC)
+   predfix82     last line: predfix82_model: 22 checks, 5 failed (REPRINT, SUCCESSOR, SWEEP, MARKS, DOC)
+   predfix83     last line: predfix83_model: 25 checks, 6 failed (GRID, UNMARKED, SWEEP, SUCCESSOR, MARKS, DOC)
+   predfix84     last line: predfix84_model: 37 checks, 3 failed (GRID, SWEEP, DOC)
+   predfix86     last line: predfix86_model: 29 checks, 2 failed (SWEEP, DOC)
+   predfix88     last line: predfix88_model: 25 checks, 8 failed (UNSPEC, SHORTHAND, STACKCHAIN, SPOTON, TABLE, NAMEGRID, SWEEP, DOC)
+   predfix90     last line: predfix90_model: 26 checks, 9 failed (TABLE, NAMEGRID, PATHS10, GRID, TABLE10, STACKCHAIN10, SWEEP, ERRSWEEP, DOC)
+   predfold1123  last line: predfold1123_model: 18 checks, 3 failed (SWEEP, NULLABLE, DOC)
+   predfold1123b last line: predfold1123b_model: 18 checks, 2 failed (SWEEP, DOC)
+   predfold1124  last line: predfold1124_model: 20 checks, 6 failed (TABLE, NAMEGRID, FLAGS, SWEEP, ERRSWEEP, DOC)
+   predfold1125  last line: predfold1125_model: 15 checks, 6 failed (CENSUS11, SWEEP11, ERRSWEEP11, SUCCESSOR11, QUOTES11, DOC11)
+   predfold1127  last line: predfold1127_model: 13 checks, 6 failed (TABLE1127, SWEEP1127, ERRSWEEP1127, SPECLINES1127, QUOTES1127, SUCCESSOR1127)
+   predfold1128  last line: predfold1128_model: 16 checks, 7 failed (TABLE128, SWEEP128, ERRSWEEP128, SPECLINES128, MARK128, QUOTES128, SUCCESSOR128)
+   predfold1129  last line: predfold1129_model: 10 checks, 4 failed (SWEEP129, ERRSWEEP129, QUOTES129, SUCCESSOR129)
+   predref       last line: predref_model: 8 checks, 3 failed (SCAN, MARKS, DOC)
+   predscope     last line: predscope_model: 20 checks, 2 failed (CLOSEDB, DOC)
+   predspot      last line: predspot_model: 27 checks, 3 failed (GRID, FSWEEP, DOC)
+PASS SUCCESSOR1130: 25 models read, 113 reds, each against its declared key (113 declared); CANON1130 order-blind on 41 keys with a list (each reversed): all as declared
+predfold1130_model: 9 checks, 0 failed

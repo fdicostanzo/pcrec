@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "../lib/nodump.h"   /* [CRASH-MARKERS] `checks trap NAME` dies on purpose */
 #include "va.h"
 #include "vb.h"
 #include "vk.h"

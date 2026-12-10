@@ -38,6 +38,7 @@ tests/mech scrapes. Exit 1 on any FAIL.
 """
 
 import glob
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 import os
 import re
 import shutil

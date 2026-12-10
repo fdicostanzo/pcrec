@@ -1,22 +1,38 @@
-# vlbland — landing of [VLOOKBEHIND] stage 1 (2026-11-07, lane vlbland, sonnet)
+# vlbland report
 
 ## STATE AT HANDOFF
+Code commits are final at 103c9abe7 (three: S3711 bound, DD-13 ceiling, floor re-pin). Rulings file was empty throughout (no entries applied).
+OWED: none
+Queued, verdicts NOT read yet (watched by queuewatch/monread, owner vlbland): box batch `b202612030049493234833` (build, strict, test, floors, mech) and the three cloud runs under CLOUD RUNS.
 
-LANDED on main. Premise test passed: lane/vlbbuild tip was 482f15d87, main was 65722f996, tree clean apart from the allowed untracked files.
+## FLOOR REPIN
+Commit 103c9abe7. `VARIANT_PINS` in scripts/emit_sweep.py is re-pinned from a measurement ON THIS TREE (62c938174, corpus 7,880 rows), not from vlbfix2's scratch numbers: those are for main f979cbfbd, whose corpus differs, and vlbfix2's `floors_base` run never wrote a pins file.
+- Job `300-vlbland-b202612030028393382850.floorsmeas`: `emit_sweep.py --ref 62c938174 --tree-rev 62c938174 --variant all --no-self-check --emit-pins`, 819 s, a == b.
+- It read the same reds as main: `TAG FLOOR side a/b: no-callout 44 < 45` in every cell and `no-dfa-overflow 1 < 3`. So the defect is pre-existing on main, as vlbfix2 found; the commit says so and closes the small-fix list's stale VARIANT_PINS item.
+- Pasted through pprint (width 120); the re-read dict equals the pins file cell for cell. TRACE_VARIANT_RECORDS_FLOOR is untouched.
 
-- **Merge sha:** c44649a69 (`git merge --no-ff lane/vlbbuild`, run alone). Pin and filing commit: 109cd82ff.
-- **Conflicts and resolutions** (three files, all append-style, both sides kept):
-  - `docs/dev/decisions.md`: main's D188 and the branch's D189 both kept (D189 was free).
-  - `docs/dev/known_issues.md`: K139, K138 (from main) and K137 FIXED (branch header; main's header said OPEN) all kept.
-  - `docs/dev/history/claude_md/docs__dev__lanes.md`: both lanes' index lines kept.
-  - decisions.md was not on the brief's list; its conflict was two independent trailing entries, resolved the same way as the listed ledger files. Flagged here for the manager.
-  - `tests/registry/limits_check.sh` auto-merged with no conflict: count 78 -> 80 and the two lookbehind names. Main's S2a added no rows there, so no S2a pin was missing; `limits_check.sh` runs 41 passed, 0 failed.
-- **Gates:**
-  - `make -j4` clean; `make strict`: "whole tree compiles clean".
-  - `make test-registry`, `make test-codegen`, `make test-plan-lint`: every "checks failed" line reads 0, no `*** [test-` line.
-  - `make test-recursion-identity` with FILEPIN = ABASEPIN = c44649a69 (re-pinned from 97eadaca4, cause in the pin comment): checks passed 15, failed 0, rc=0. Log: `$PCREC_TMPDIR/scratch/vlbland/id.log`.
-- **Filings:** [ENC-SIDE-EMIT] note (SEAM-6, VM_PROGRAM_BYTES); new row [ENC-ONE-RULE] (not-started, trigger: a third encoding); F18 on [DEC-RUNG]; F4a in [VLOOKBEHIND] with its status = stage 1 LANDED at c44649a69. `scripts/plan_lint.sh`: 311 rows, 0 violations. Notes sit in the row charters, because plan_lint PL10 refuses free lines before the attribute lines.
-- **Identity triage:** `id1tri_report.md` and `id1tri_judge_v2.py` copied into docs/dev/lanes/ with a history-index line.
-- **Ledger:** `full_suite_ledger.md` gains a major line for c44649a69 (major 1, minor 4). D177: row 5 already fires (4 minors); row 4 needs 2-3 majors (un-fired). No full suite queued.
-- **Push and prune:** pushed (see handback). `wtprune` dry run lists vlbbuild as KEEP ("uncommitted changes": only `docs/dev/artifact_size_log.tsv` in that worktree); `branchprune` lists lane/vlbbuild as "checked out in a worktree". Not forced, so the worktree and branch remain.
-- **Owed:** compliance refresh (`docs/pcre2_compliance.md`, per the vlbbuild report, the `compliance-refresh` skill); not run by this lane.
+## S3711 BOUND
+Commit ed3464c9a. Cause: vlbfix5 capped gate 10(a) only. Section 6 of run_lookaround_diff.sh runs tests/lookaround/vlb_accept.py, whose two doubling-chain cells (k = 2000, 2001) compile under a bare 60 s `subprocess` timeout. On the S3711 plant that compile reaches 4.2 GB in 8.3 s (measured under `scripts/watchdog -m 4g`), so a 60 s timeout lets it reach tens of GB: the lost runner of cloud shard 66 (run 47027275422).
+- Fix: patterns over 4096 bytes in vlb_accept.py go through `scripts/watchdog` with `pcrec_run --hostile`'s bounds (wall 60, CPU 20, RSS `PCRECRUNMEM` = 512m). A watchdog kill (122/123/124) and a bare timeout are CRASH, never a refusal. Short patterns keep the bare call: watchdog costs ~170 ms a call (gen_timeout.sh's measurement) and the other 470 cells cannot blow up this way.
+- Python cannot source gen_timeout.sh, so the same watchdog flags are written in vlb_accept.py; the script's own call sites already use `pcrec_run`, and the token is in no data string.
+- Clean run (`PCREC=build/pcrec`, under `watchdog -m 4g`): rc=0, 11 passed / 0 failed, 91 s.
+- S3711 plant (tools/review/plant.sh, built into scratch): rc=1, 9 passed / 2 failed: section 6 (`bad=2`, both chains CRASH) and gate 10(a). 94 s, against 194 s before the fix.
+- Peak memory: build/watchdog.log shows every kill at 630-640 MB peak (inner watchdog, 512m cap, sampled). The outer `-m 4g` watchdog's own peak line (224 MB) does not see the setsid'd inner tree, so it is not the evidence; the per-compile kill lines are. All are far under 2 GB.
+
+## LANDING CHECKS
+- DD-13 ceiling: tests/codegen/run_dfa_stamps.sh pinned 655. The `make test` log of vlbfix4's box job (`304-vlbfix4-b202612021738152507740.test`) reads `618 refused`, so N + 24 = 642 and the pin did NOT already equal it. Re-pinned to 642 (commit 45c58599e), comment updated. The final `make test` below re-measures it.
+- vlb_accept pins: the clean run above passes section 6 (`total=472 both=255 divergent=35 pcre2only=4 bad=0` and the second line).
+- `make -s test-plan-lint`: PASS (45 plants, 18 rules). `make test-claudemd-size`: 466 files within limits, 13/13.
+
+## GATES
+Box batch `b202612030049493234833`, owner vlbland, at 103c9abe7: `300-...build` (make -j16), `301-...strict`, `302-...test` (perfrun), `303-...floors` (emit_sweep --variant all, floors ON, exits nonzero on a red), `304-...mech` (S3711 plus the 19 other shard-66 rows from tests/ci/cloud_mech_shards.tsv; the matrix exits nonzero on an undetected row). All OWED.
+
+## CLOUD RUNS
+Dispatched with `scripts/cloudrun --owner main --kind K --name vlbland-103c9ab --ref 103c9abe7cb78afc63c8116f69d6de117a81c13a` for test, mech, axes. `git ls-remote origin 'refs/heads/cloud/main/*/vlbland*'`:
+
+```
+103c9abe7cb78afc63c8116f69d6de117a81c13a	refs/heads/cloud/main/axes/vlbland-103c9ab
+103c9abe7cb78afc63c8116f69d6de117a81c13a	refs/heads/cloud/main/mech/vlbland-103c9ab
+103c9abe7cb78afc63c8116f69d6de117a81c13a	refs/heads/cloud/main/test/vlbland-103c9ab
+```
+Verdicts arrive as CLOUD-DONE to main.

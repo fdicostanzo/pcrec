@@ -38,6 +38,7 @@
 # Verdict: this script's own `checks failed: 0` line, and under make, the
 # absence of `*** [test-findings] Error` (BOILERPLATE, r2 S-F13).
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C   # [K35] every sort below compares structured names
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -453,7 +454,7 @@ for enc in byte utf8; do
         fi
         for s in aaaaaaaaaaaaaaaaZb aaaaaaaaaaaaaaaaaZb aaaaaaaaaaaaaaaa@b aaaaaaaaaaaaaaaaa@b; do
             gu_n=$((gu_n + 1))
-            "$exe" "$s" >/dev/null 2>&1; rc=$?
+            gen_run "findings K65 witness '$s'" "$exe" "$s" >/dev/null 2>&1; rc=$?
             if [ "$rc" != 1 ]; then
                 bad "§9 K65 witness under ${an:-default}/$enc on '$s' exits $rc, want 1 (NOMATCH) — a rate switched a give-up"
                 gu_fail=1

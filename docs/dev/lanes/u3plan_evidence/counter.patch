@@ -1,0 +1,137 @@
+--- a/src/ir/dfa.c	2026-12-08 00:20:31.746290320 -0500
++++ b/src/ir/dfa.c	2026-12-08 00:20:25.285052909 -0500
+@@ -1719,6 +1719,8 @@
+     for (int i = 0; i < ncons; i++) cur[i] = cm[i]->start;
+     IdTab t;
+     idtab_open(&t, cx, pm, true, 0, cur, ncons);
++    extern long long u3c_cells; extern int u3c_opt;
++    int u3prev = t.n; if (!u3c_opt) u3c_cells += (long long)t.n * ncls;
+     int *tr = NULL;
+     size_t trcap = 0;
+     for (int r = 0; r < t.n; r++) {
+@@ -1730,6 +1732,7 @@
+                        : m->tr[(size_t)cur[i] * (size_t)m->ncls + m->clsmap[rep[q]]];
+             }
+             int id = idtab_intern(&t, nxt, ncons);
++            if (t.n > u3prev) { if (!u3c_opt) u3c_cells += (long long)(t.n - u3prev) * ncls; u3prev = t.n; extern void u3c_check(void); u3c_check(); }
+             /* each ROW is tested at interning (§3.6), against both columns */
+             if (id >= lim)
+                 dfa_decline(cx, pm, DK_STATES,
+@@ -2723,6 +2726,15 @@
+  * EARLIER view's shares that view's storage, so a machine with no class axis
+  * still allocates exactly one list per state and charges K7's budget exactly
+  * once, as it did before either wave. */
++long long u3c_cells; int u3c_opt; /* u3rev10 scratch counter */
++long long u3c_budget; int u3c_pb;
++void u3c_check(void)
++{
++    if (u3c_budget && u3c_pb && u3c_cells > u3c_budget) {
++        fprintf(stderr, "DFABUILD\tdecline=product\tsite=cells\tacells=%lld\n", u3c_cells);
++        fflush(stderr); exit(8);
++    }
++}
+ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar,
+                   int gchk, int phase)
+ {
+@@ -2749,6 +2761,8 @@
+      * `--engine=auto` with neither force flag) and refuses. */
+     if (d->n >= d->maxstates)
+         dfa_decline(cx, d, DK_STATES, (DeclineArg){ d->maxstates, 0, "states" });
++    if (!u3c_opt) u3c_cells += d->ncls + (d->island ? d->nchr : 0);
++    u3c_check();
+     /* Which views need storage of their own, and which alias an earlier one.
+      * Computed BEFORE anything is spent so the K7 charge below counts exactly
+      * the lists this state will really own. */
+--- a/src/opt/dfamemo.c	2026-12-08 00:20:31.750290376 -0500
++++ b/src/opt/dfamemo.c	2026-12-08 00:20:25.285256132 -0500
+@@ -213,6 +213,7 @@
+  * elements it charged to the subset counter (which BOTH element budgets
+  * read, the auto route's first), the minimized count, and whether the memo
+  * answered. The count pins of §3.11 read it. */
++extern long long u3c_cells; extern int u3c_opt;
+ static bool trace_on(void)
+ {
+     const char *e = getenv("PCREC_DFA_BUILD_TRACE");
+@@ -224,7 +225,7 @@
+ void pcrec_build_trace_refused(const Ctx *cx)
+ {
+     if (!trace_on() || !cx->build_site) return;
+-    fprintf(stderr, "DFABUILD\tsite=%s\trefused\n", cx->build_site);
++    fprintf(stderr, "DFABUILD\tsite=%s\trefused\tacells=%lld\n", cx->build_site, u3c_cells);
+ }
+ 
+ static void build_trace(const Ctx *cx, const PcrecBuildSite *site, const Dfa *d,
+@@ -242,9 +243,10 @@
+         snprintf(rs, sizeof rs, "\tresolve=%d\tminimized_resolve=%d",
+                  built_resolve, min_resolve);
+     fprintf(stderr, "DFABUILD\tsite=%s\tinterned=%d\tcharged=%lld\t"
+-            "minimized=%d%s\t%s\n", site->name, built_n, charged,
++            "minimized=%d%s\t%s\tncell=%d\topt=%d\tacells=%lld\n", site->name, built_n, charged,
+             d->overflowed ? -1 : d->n, rs,
+-            hit ? "memo=hit" : d->overflowed ? "overflowed" : "built");
++            hit ? "memo=hit" : d->overflowed ? "overflowed" : "built",
++            d->ncls + (d->island ? d->nchr : 0), (int)site->optional, u3c_cells);
+     (void)cx;
+ }
+ 
+@@ -303,6 +305,7 @@
+      * would drop a new member silently */
+     NfaLower lo = host->lower;
+     lo.look = NFA_LOOK_ERASE;
++    { extern int u3c_pb; u3c_pb = 1; }
+     /* [CHECKERS] U2e ADMISSION-COPY: the admission was decided ONCE, by the
+      * row recorded on the node (a node reaches an `N_CHK` only through a row
+      * whose DFA host is the checker); assert it, never re-decide it */
+@@ -321,6 +324,8 @@
+      * the suffix wrap (the projection's and the priming window's `w_c`) */
+     long long bmin, bmax;
+     pcrec_width_walk(cx, bn, &bmin, &bmax);
++    if (trace_on()) fprintf(stderr, "DFACHK\tbmin=%lld\tbmax=%lld\treverse=%d\n", bmin, bmax, (int)reverse);
++    if (getenv("PCREC_U3_STOP")) { fflush(stderr); exit(7); }
+     const int reach = bmax < 0 || bmax == PCREC_W_UNBOUNDED || bmax > INT_MAX
+                       ? -1 : (int)bmax;
+     /* [CHECKERS] U2e the wrap's gate is NONE (§3.1): a start-gated
+@@ -371,15 +376,16 @@
+     const long long before = cx->subset_elems;
+     const char *outer = cx->build_site;
+     cx->build_site = site->name;
++    const int u3o = u3c_opt; u3c_opt = optional;
+     const bool built = pcrec_prime_walk(cx, nfa, build_limit(cx, site->cap),
+                                         build_limit(cx, site->cells), host,
+                                         optional);
+-    cx->build_site = outer;
++    cx->build_site = outer; u3c_opt = u3o;
+     if (!trace_on() || (built && !nfa->prime)) return built;
+     fprintf(stderr, "DFABUILD\tsite=%s\tinterned=%d\tcharged=%lld\t"
+-            "minimized=%d\t%s\n", site->name, built ? nfa->prime->nrows : 0,
++            "minimized=%d\t%s\tncell=%d\topt=%d\tacells=%lld\n", site->name, built ? nfa->prime->nrows : 0,
+             cx->subset_elems - before, built ? nfa->prime->nrows : -1,
+-            built ? "built" : "overflowed");
++            built ? "built" : "overflowed", built ? nfa->prime->ncls : -1, (int)optional, u3c_cells);
+     return built;
+ }
+ 
+@@ -450,8 +456,10 @@
+     }
+     const char *outer = cx->build_site;
+     cx->build_site = site->name;
++    const int u3o = u3c_opt; u3c_opt = optional;
+     pcrec_build_dfa(cx, nfa, d, prune, reverse, maxstates, maxcells, root,
+                     optional);
++    u3c_opt = u3o;
+     cx->build_site = outer;
+     const int built_n = d->n, built_resolve = trace_on() ? resolve_count(d) : 0;
+     if (d->overflowed) {         /* not minimized, and not memoized */
+--- a/src/core/compile.c	2026-12-08 00:20:31.753290418 -0500
++++ b/src/core/compile.c	2026-12-08 00:20:25.285870691 -0500
+@@ -2486,6 +2486,10 @@
+         memset(&cx, 0, sizeof(cx));
+         cx.pat = pattern;
+         cx.patlen = pattern ? strlen(pattern) : 0;
++        { extern long long u3c_cells; extern int u3c_opt; u3c_cells = 0; u3c_opt = 0;
++          { extern long long u3c_budget; extern int u3c_pb; const char *u3b = getenv("PCREC_U3_BUDGET"); u3c_budget = u3b ? atoll(u3b) : 0; u3c_pb = 0; }
++          const char *u3e = getenv("PCREC_DFA_BUILD_TRACE");
++          if (u3e && strcmp(u3e, "0")) fprintf(stderr, "DFABUILD\tattempt=%d\n", (int)attempt); }
+         cx.err = err;
+         cx.opt = &defo;
+         cx.user_prefix = user_prefix;

@@ -1,0 +1,104 @@
+== library bodies (library.md): chars ([ch = /(?s:.)/])* ; length(S) := chars & (count((chars.ch: /(?s:.)/)): S) ; month_numbered(S) := months & (months.mname.index: S) ; between: >= lo & <= hi
+== months := [mname = [/Jan(?:uary)?/, /Feb(?:ruary)?/, /Mar(?:ch)?/, /Apr(?:il)?/, /May/, /June?/, /July?/, /Aug(?:ust)?/, /Sep(?:tember)?/, /Oct(?:ober)?/, /Nov(?:ember)?/, /Dec(?:ember)?/]]
+PATCH R-5 walk10: 3 lines replaced by 17
+PATCH R-5 path10: 2 lines replaced by 10
+PATCH R-5 g_eval: 2 lines replaced by 3
+== RULE1132: the rulings on 23 programs (the ruled words, the record's pasted runs, the manager's readings), each verdict, text and position typed by hand; E = the in-force engine behind REF1132, R = RESOLVE1132
+PASS RULE1132: 23 programs; not as ruled: none
+== RECORD1132: the record's pasted result-first / sides-first table (resolve-then-insert), re-run by RESOLVE1132 in both modes under `(?i)` (texts and truth values typed from the record), and the four flag-in-text vs widened-result counts over the 781 texts of `xaAbB` to length 4 (patterns of this lane's choosing except the negative lookahead, whose four texts the record names); and the old any_case count (16 of 820 texts of `aAbBxXzZ7` to length 3 under sides-first) against 0 under result-first
+   /[a-z]x/ & /[A-Z]x/    ax    result-first False sides-first True
+   /[a-z]x/ & /[A-Z]x/    AX    result-first False sides-first True
+   /[a-z]x/ & /[A-Z]x/    Ax    result-first False sides-first True
+   /[abAB]{2}/ & ~/ab/    aB    result-first True  sides-first False
+   /[abAB]{2}/ & ~/ab/    ab    result-first True  sides-first False
+   /[abAB]{2}/ & ~/ab/    AB    result-first True  sides-first False
+   /[abAB]{2}/ & ~/ab/    aa    result-first True  sides-first True
+   /[a-z]+/ & ~/[A-Z]+/   blah  result-first True  sides-first False
+   /[a-z]+/ & ~/[A-Z]+/   BLAH  result-first True  sides-first False
+   /[a-z]+/ & ~/[A-Z]+/   Blah  result-first True  sides-first False
+   /[a-z]+/ & /b.*/       blah  result-first True  sides-first True
+   /[a-z]+/ & /b.*/       BLAH  result-first True  sides-first True
+   /[a-z]+/ & /b.*/       xlah  result-first False sides-first False
+   row1 (?i:(?-i:ho)) [('ho', True), ('HO', False), ('Ho', False)]
+   concat/alt/star/class  texts 781, flag-in-text differs from widened-result on 0 []
+   backreference          texts 781, flag-in-text differs from widened-result on 0 []
+   negative lookahead     texts 781, flag-in-text differs from widened-result on 4 ['xab', 'xaB', 'xAb', 'xAB']
+   positive lookahead     texts 781, flag-in-text differs from widened-result on 0 []
+   any_case row three over 820 texts of `aAbBxXzZ7` to length 3: result-first 0, sides-first 16 (the old documents' count 16)
+PASS RECORD1132: 13 pasted rows, 4 cost counts, the 820-text count; not as pasted: none
+== CENSUS1132: the census at START1132 re-run: every printed program judged under the rules before this fold (the control: REF1132 off, RESOLVE1132 sides-first) and under the rulings; the programs whose verdict or answers differ are the moves, against MOVES1132 (typed from the rulings)
+   START1132: 787 printed programs, 49 with a reclassified construct, moved under the rulings: ['/(?i)${C}/', 'any_case(/[a-z]x/ & /[A-Z]x/)']
+PASS CENSUS1132: 787 programs, 49 with a construct; moves ['/(?i)${C}/', 'any_case(/[a-z]x/ & /[A-Z]x/)'] against the typed ['/(?i)${C}/', 'any_case(/[a-z]x/ & /[A-Z]x/)']
+== SWEEP1132: every printed three-mode line of the six documents at the fold, re-run under the rulings (the in-force engine behind REF1132, or RESOLVE1132 for a flagged place or `any_case`): a line kept verbatim from START1132 keeps its START1132 control verdict (the predecessors' sweeps own a line this evidence cannot run or reads otherwise: a ratchet), a moved program excepted; a new or changed line gives its printed answers in every mode; every START1132 program no line prints any more is declared (GONE1132)
+   NEW OR CHANGED core.md:1352 `/${A},${A}/ & (A.d: <5)`
+   NEW OR CHANGED core.md:1353 `twice(A) & (A.d: <5)`
+   NEW OR CHANGED core.md:1354 `twice(A) & some(@A.d, <5)`
+   NEW OR CHANGED core.md:1355 `twice(A) & (A.d[1]: <5)`
+   NEW OR CHANGED core.md:1376 `pair(A) & (A.d: <5)`
+   NEW OR CHANGED core.md:2292 `/(?i)${/[abAB]{2}/ & ~/ab/}/`
+   NEW OR CHANGED core.md:2293 `/(?i)${/[abAB]{2}/ & ~/(?i)ab/}/`
+   NEW OR CHANGED core.md:2294 `/(?i)${/x(?!ab)../}/`
+   NEW OR CHANGED core.md:2515 `/(?i)${C}/`
+   NEW OR CHANGED core.md:2779 `D(x=) & (x: <5)`
+   NEW OR CHANGED core.md:2780 `D(x=) & some(@x, <5)`
+   NEW OR CHANGED core.md:2964 `[d = isodate] & small(d.year)`
+   NEW OR CHANGED core.md:2966 `[d = digit] & fwd(d)`
+   NEW OR CHANGED core.md:2967 `S(x=) & big(x)`
+   NEW OR CHANGED core.md:2969 `twice(A) & anysmall(A.d)`
+   NEW OR CHANGED library.md:290 `any_case("ho")`
+   NEW OR CHANGED library.md:291 `any_case(/(?-i)ho/)`
+   NEW OR CHANGED library.md:292 `any_case(/[abAB]{2}/ & ~/ab/)`
+   NEW OR CHANGED library.md:293 `any_case(/[a-z]x/ & /[A-Z]x/)`
+   599 three-mode lines (580 kept verbatim, 19 new or changed, each run); gone from the documents: []
+PASS SWEEP1132: 599 three-mode lines, 19 new or changed; bad none; gone undeclared or declared but printed none
+== ERRSWEEP1132: every printed compile-error line at the fold: a line kept verbatim keeps its START1132 control verdict (a ratchet); a new or changed one is refused under the rulings, by the kind the ruling names (RESOLVE: compile or unruled; the engine: its refusal)
+   NEW OR CHANGED ERROR LINE core.md:2295 `/(?i)${/([a-z])\1/ & /[a-z]{2}/}/` RESOLVE refused (compile) an `&` under an explicit `i` whose sides are not regular (a backreference) cannot be formed into one pattern: 
+   NEW OR CHANGED ERROR LINE core.md:2965 `[d = isodate] & small(d.yr)` engine refused `d.yr`: no label `yr` is reached from `d` (a compile error: it is not there, or behind a wall)
+   NEW OR CHANGED ERROR LINE core.md:2968 `S(_=) & big(a)` engine refused at `big(a)`: `a` is not a label set where the call is written (argument-kinds lines 5 and 7)
+PASS ERRSWEEP1132: 205 compile-error lines (3 new or changed); bad none
+== RESOLVESWEEP1132: every printed line RESOLVE1132 judges (a flagged `&`/`~` place, `any_case`, an explicit flag over an expression written in a hole): at START1132 under sides-first (the CONTROL: it must reproduce every such line as printed then, MOVES1132 included), at the fold under result-first (every such line as printed now)
+   START1132 sides-first core.md:2508 `/(?i)id-${/[a-z]+/ & /b.*/}/` same
+   START1132 sides-first core.md:2509 `/(?i)${C}/` same
+   START1132 sides-first core.md:2510 `/id-${C}/` same
+   START1132 sides-first core.md:2511 `/id-${/[a-z]+/ & /b.*/}/` same
+   START1132 sides-first library.md:284 `any_case("ho")` same
+   START1132 sides-first library.md:285 `any_case(/[a-z]x/ & /[A-Z]x/)` same
+   fold result-first     core.md:2292 `/(?i)${/[abAB]{2}/ & ~/ab/}/` same
+   fold result-first     core.md:2293 `/(?i)${/[abAB]{2}/ & ~/(?i)ab/}/` same
+   fold result-first     core.md:2294 `/(?i)${/x(?!ab)../}/` same
+   fold result-first     core.md:2514 `/(?i)id-${/[a-z]+/ & /b.*/}/` same
+   fold result-first     core.md:2515 `/(?i)${C}/` same
+   fold result-first     core.md:2516 `/id-${C}/` same
+   fold result-first     core.md:2517 `/id-${/[a-z]+/ & /b.*/}/` same
+   fold result-first     library.md:290 `any_case("ho")` same
+   fold result-first     library.md:291 `any_case(/(?-i)ho/)` same
+   fold result-first     library.md:292 `any_case(/[abAB]{2}/ & ~/ab/)` same
+   fold result-first     library.md:293 `any_case(/[a-z]x/ & /[A-Z]x/)` same
+   fold result-first     core.md:2295 `/(?i)${/([a-z])\1/ & /[a-z]{2}/}/` refused compile
+PASS RESOLVESWEEP1132: 6 lines at START1132 (sides-first), 12 at the fold (result-first); not as printed none
+== SPELL1132: every non-quote, non-history line (predfix115's reader, verbatim: rulings, rejected and history skipped, a reading's evidence tail and every double-quoted span dropped; a reading marked SUPERSEDED skipped) carries none of the retired forms (the warning's name, "the flag first", the count in the text, the candidate body, the two open cells) nor predfix115's old spellings; the control: the same reader at START1132 finds the retired forms
+   control at START1132: 22 hits ([('core.md', 'Counted in the text'), ('core.md', 'counted in the TEXT'), ('core.md', 'counted in the text'), ('core.md', 'open warning-count'), ('core.md', 'pcrec.flags.filter'), ('core_details.md', 'pcrec.flags.filter'), ('library.md', 'candidate body'), ('library.md', 'open any-case-body')])
+PASS SPELL1132: retired forms now 0, predfix115's old spellings now 0; the control at START1132 finds 22
+== QUOTES1132: every base line this lane added or changed (against START1132): each double-quoted span of 12 characters or more (split at an elision `...`) a verbatim substring of the record at REC1132 or of the documents at START1132 (a printed line's name), whitespace normalised
+PASS QUOTES1132: 94 changed base lines, 54 quoted spans; not found: none
+== TAGS1132: every piece in the `tags:` line of the 8 record entries this lane applies (three OWNER RULING, their LEAN, PROPOSAL and STATEMENT entries) has a details entry citing that entry's title
+   entries: ['2026-11-28 OWNER RULING — settings-counted-where-set: "agree counted w', '2026-11-28 OWNER RULING — reference-forms: "agree with lean and senten', '2026-11-28 OWNER, a LEAN and a question on any-case-body (NOT answered', '2026-11-28 OWNER, a STATEMENT of his model on any-case-body: an argume', '2026-11-28 OWNER PROPOSAL — resolve, then insert: an argument and a ho', '2026-11-28 OWNER, a LEAN on resolve-then-insert (NOT answered): "leani', '2026-11-28 OWNER, a STATEMENT OF PRINCIPLE on resolve-then-insert: a m', '2026-11-28 OWNER RULING — resolve-then-insert: "yes" (an argument and ']
+PASS TAGS1132: 8 entries, 41 tagged pieces; missing none
+== SUCCESSOR1132: every in-force model re-run: predfix115 in full (its SUCCESSOR115 re-runs predfold1131 and the 26 before it); each red DECLARED in predfold1132_succ_decl.tsv by predfix90's `red_key10` key under predfold1130's CANON1130; a traceback never
+   predfix115    last line: predfix115_model: 10 checks, 3 failed (SWEEP115, QUOTES115, SUCCESSOR115)
+PASS SUCCESSOR1132: 1 model read (predfix115, which reads the 27 before it), 3 reds, each against its declared key (3 declared): all as declared
+   PLANT s1 -> RULE1132: CAUGHT; FAIL lines: ['FAIL RULE1132: 23 programs; not as ruled: ["R3 row three, result-first (the record\'s paste']
+   PLANT s2 -> RULE1132: CAUGHT; FAIL lines: ['FAIL RULE1132: 23 programs; not as ruled: ["R2 line 2 passed on, the record\'s pasted FWD r', "FAIL SWEEP1132: 599 three-mode lines, 19 new or changed; bad [('core.md', 2966, '[d = digi"]
+   PLANT s3 -> RULE1132: CAUGHT; FAIL lines: ['FAIL RULE1132: 23 programs; not as ruled: ["R3 row two, result-first (the record\'s pasted ', "FAIL RECORD1132: 13 pasted rows, 4 cost counts, the 820-text count; not as pasted: [('/[ab", "FAIL CENSUS1132: 787 programs, 49 with a construct; moves ['/(?i)${C}/', '/(?i)id-${/[a-z]", "FAIL SWEEP1132: 599 three-mode lines, 19 new or changed; bad [('core.md', 2292, '/(?i)${/[", 'FAIL RESOLVESWEEP1132: 6 lines at START1132 (sides-first), 12 at the fold (result-first); ']
+   PLANT s4 -> RULE1132: CAUGHT; FAIL lines: ['FAIL RULE1132: 23 programs; not as ruled: ["R3 row two, result-first (the record\'s pasted ', "FAIL RECORD1132: 13 pasted rows, 4 cost counts, the 820-text count; not as pasted: [('820'", "FAIL CENSUS1132: 787 programs, 49 with a construct; moves ['/(?i)${C}/'] against the typed", "FAIL SWEEP1132: 599 three-mode lines, 19 new or changed; bad [('library.md', 290, 'any_cas", 'FAIL RESOLVESWEEP1132: 6 lines at START1132 (sides-first), 12 at the fold (result-first); ']
+   PLANT s5 -> RECORD1132: CAUGHT; FAIL lines: ["FAIL RECORD1132: 13 pasted rows, 4 cost counts, the 820-text count; not as pasted: [('/[a-"]
+   PLANT s6 -> CENSUS1132: CAUGHT; FAIL lines: ["FAIL CENSUS1132: 787 programs, 49 with a construct; moves ['/(?i)${C}/', 'any_case(/[a-z]x"]
+   PLANT s7 -> SWEEP1132: CAUGHT; FAIL lines: ["FAIL SWEEP1132: 599 three-mode lines, 19 new or changed; bad [('core.md', 2515, '/(?i)${C}"]
+   PLANT s8 -> ERRSWEEP1132: CAUGHT; FAIL lines: ["FAIL ERRSWEEP1132: 205 compile-error lines (3 new or changed); bad [('core.md', 2968, 'S(_"]
+   PLANT s9 -> SPELL1132: CAUGHT; FAIL lines: ["FAIL SPELL1132: retired forms now 1, predfix115's old spellings now 0; the control at STAR"]
+   PLANT s10 -> QUOTES1132: CAUGHT; FAIL lines: ["FAIL QUOTES1132: 94 changed base lines, 54 quoted spans; not found: [('core.md', 'settings"]
+   PLANT s11 -> TAGS1132: CAUGHT; FAIL lines: ["FAIL TAGS1132: 8 entries, 41 tagged pieces; missing [('core/labels/paths/binding-prefix', "]
+   PLANT s12 -> SUCCESSOR1132: CAUGHT; FAIL lines: ['FAIL SUCCESSOR1132: 1 model read (predfix115, which reads the 27 before it), 3 reds, each ']
+   PLANT s13 -> RESOLVESWEEP1132: CAUGHT; FAIL lines: ['FAIL RESOLVESWEEP1132: 6 lines at START1132 (sides-first), 12 at the fold (result-first); ']
+PASS PLANTS1132: 13 plants, caught 13
+predfold1132_model: 11 checks, 0 failed

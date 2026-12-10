@@ -1,0 +1,4 @@
+== SUBSUME=0
+PLANT= SUBSUME=False RES_MODE=rev1 seed=7: {'pats': 400, 'built': 317, 'subj': 21857, 's_mis': 0, 'w_mis': 0, 'f_mis': 0, 'minlen': None}
+== SUBRULE=rev0
+PLANT= SUBSUME=True RES_MODE=rev1 seed=7: {'pats': 400, 'built': 317, 'subj': 21857, 's_mis': 0, 'w_mis': 0, 'f_mis': 0, 'minlen': None}

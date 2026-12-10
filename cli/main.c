@@ -96,11 +96,15 @@ static char *hm_dup(const char *p, size_t n)
     return d;
 }
 
+/* Loads a measurement set file for `--harness=measures=`: the set, or NULL
+ * after its diagnostic. The set lives for the PROCESS (never freed: a test
+ * build's one-shot CLI; a refused file's partial set too). */
 static const mf_measures *harness_measures_load(const char *path)
 {
     FILE *f = fopen(path, "r");
-    if (!f) { cli_err("--harness=measures=%s: cannot open", path); exit(2); }
+    if (!f) { cli_err("--harness=measures=%s: cannot open", path); return NULL; }
     mf_measures *ms = calloc(1, sizeof *ms);
+    if (!ms) { perror("calloc"); exit(1); }
     mf_measure *rows = NULL;
     size_t cap = 0;
     char line[8192], cols[16][32];
@@ -161,7 +165,11 @@ static const mf_measures *harness_measures_load(const char *path)
             }
             char *v = hm_dup(get[3], gl[3]), *end;
             long long x = strtoll(v, &end, 10);
-            if (*end) { cli_err("--harness=measures=%s: value_e6 %s is not an integer", path, v); exit(2); }
+            if (*end) {
+                cli_err("--harness=measures=%s: value_e6 %s is not an integer", path, v);
+                fclose(f);
+                return NULL;
+            }
             free(v);
             rows[ms->nrows++] = (mf_measure){ hm_dup(get[0], gl[0]), x,
                                               get[2] ? hm_dup(get[2], gl[2]) : NULL,
@@ -171,7 +179,7 @@ static const mf_measures *harness_measures_load(const char *path)
     }
     fclose(f);
     ms->rows = rows;
-    if (!ms->id) { cli_err("--harness=measures=%s: no `id` in its header section", path); exit(2); }
+    if (!ms->id) { cli_err("--harness=measures=%s: no `id` in its header section", path); return NULL; }
     return ms;
 }
 #endif
@@ -183,9 +191,12 @@ static int parse_raise_only(const char *arg, const char *flag,
                             unsigned long long floor, uint64_t *slot)
 {
     char *end = NULL;
+    errno = 0;
     unsigned long long v = strtoull(arg, &end, 10);
-    if (!end || *end || arg[0] == '-' || v == 0) {
-        cli_err("%s wants a positive integer (got '%s')",
+    /* ERANGE: a number past 2^64 - 1 is not a value of the field; strtoull
+     * would hand back ULLONG_MAX for it (r197 F1). */
+    if (!end || *end || arg[0] == '-' || v == 0 || errno == ERANGE) {
+        cli_err("%s wants a positive integer below 2^64 (got '%s')",
                 flag, arg);
         return 1;
     }
@@ -207,8 +218,9 @@ static int parse_raise_only(const char *arg, const char *flag,
  * its ONE error message; this table is what DISPATCHES an argv token to it —
  * a flag's argv spelling, the built-in floor it may only rise above, and the
  * `pcrec_options` field it writes, addressed by `offsetof` rather than a
- * hand-written setter. A seventh raise-only cap costs one row here, not one
- * more `else if` block in `cli_parse`'s chain below.
+ * hand-written setter. Its rows are src/core/raise_only.def's, the ONE
+ * declaration the library's accessor and its own refusal also expand
+ * (RAISE-ONLY-FAMILY, r197 F1b): a new raise-only cap is one row THERE.
  *
  * `PCREC_MAX_DFA_STATES_TABLE` carries NO row: its consumer is the
  * table-engine's EMITTED cell type (a C `short`/`unsigned short`,
@@ -222,18 +234,10 @@ typedef struct {
 } RaiseOnlyLimit;
 
 static const RaiseOnlyLimit raise_only_limits[] = {
-    { "--max-emit-code-bytes", PCREC_MAX_VM_EMIT_CODE_BYTES,
-      offsetof(pcrec_options, max_emit_code_bytes) },
-    { "--max-emit-bytes",      PCREC_MAX_EMIT_BYTES,
-      offsetof(pcrec_options, max_emit_bytes) },
-    { "--max-nfa-states",      PCREC_MAX_NFA_STATES,
-      offsetof(pcrec_options, max_nfa_states) },
-    { "--max-dfa-states-goto", PCREC_MAX_DFA_STATES_GOTO,
-      offsetof(pcrec_options, max_dfa_states_goto) },
-    { "--max-subset-elems",    PCREC_MAX_SUBSET_ELEMS,
-      offsetof(pcrec_options, max_subset_elems) },
-    { "--max-auto-dfa-elems",  PCREC_MAX_AUTO_DFA_ELEMS,
-      offsetof(pcrec_options, max_auto_dfa_elems) },
+#define PCREC_RAISE_ONLY(row, field, flag) \
+    { flag, (row), offsetof(pcrec_options, field) },
+#include "core/raise_only.def"
+#undef PCREC_RAISE_ONLY
 };
 #define N_RAISE_ONLY_LIMITS \
     ((int)(sizeof raise_only_limits / sizeof raise_only_limits[0]))
@@ -398,6 +402,14 @@ static void usage(FILE *f)
           "                 the DFA attempt is abandoned and the compile\n"
           "                 falls back to the VM. --engine=dfa is unaffected\n"
           "                 and pays --max-subset-elems' own cap instead\n"
+          "  --max-lookaround-dfa-cells=N\n"
+          "                 RAISE the cells budget of a compile attempt whose\n"
+          "                 lookarounds the DFA hosts (default 16,384 table\n"
+          "                 cells, summed over the attempt's machines). Over\n"
+          "                 it the lookaround DFA is declined: the compile\n"
+          "                 ships the artifact it builds without it, or, under\n"
+          "                 --engine=dfa, refuses where that compile does.\n"
+          "                 Raise-only\n"
           "  --backtrack-frames=N  the resume-stack capacity. Default: sized\n"
           "                 exactly where the pattern's depth is statically\n"
           "                 bounded, a stamped default otherwise\n"
@@ -451,7 +463,8 @@ static void usage(FILE *f)
           "  --flavour NAME    restrict either query to a flavour (only 'pcre2'\n"
           "                    exists today; a second one arrives with SR-7)\n"
           "  --count-groups --pattern PATTERN\n"
-          "                    parse only; print the number of capturing\n"
+          "                    check the pattern as a compile does, emit\n"
+          "                    nothing, and print the number of capturing\n"
           "                    groups. A pattern pcrec refuses is refused\n"
           "                    here too, with the same diagnostic\n"
           "  --callout N:ATTRS declare numbered callout N's attributes for\n"
@@ -628,6 +641,82 @@ static int write_file(const char *path, const char *text)
  * than being inferred from `opt.prefix` for exactly that reason — `-p` sets
  * a field inside `opt`, so the span cannot see it, and this is how it is
  * brought back under the same guard. */
+#ifdef PCREC_HARNESS
+/* K172: ONE gate over the WHOLE lever record (it is zeroed at start, so a
+ * member added to PcrecHarnessOptions joins by existing): any set member
+ * makes a `.rxt` compile carry the emit input, as `--pattern`'s does. */
+static int harness_any(const PcrecHarnessOptions *h)
+{
+    static const PcrecHarnessOptions zero;
+    return memcmp(h, &zero, sizeof zero) != 0;
+}
+
+/* [CHECKERS] U2e-2 R3: the VALUED levers' parsers (harness_levers.def's
+ * `parse` column), each given the text after `--harness=SPELLING`; 0 on
+ * success, 1 after its diagnostic. */
+/* [MEMFN] R17-b' B1: the set handed to the kit (a test build's); it lives
+ * for the process (r170 MEMSTRUCT-1: a repeated lever leaves the earlier
+ * set allocated, never read) */
+static int lever_parse_measures(const char *v, PcrecHarnessOptions *h)
+{
+    h->measures = harness_measures_load(v);
+    return h->measures ? 0 : 1;
+}
+
+/* [MEMFN] R-45: the kit's valued lever, the span forms' inline head. N is
+ * parsed here as strictly as mf_lever parses it (plain decimal digits, no
+ * sign or space; review r35 F23), its top the kit's own constant, so a
+ * refusal is the option's, never a compile's. */
+static int lever_parse_span_head(const char *v, PcrecHarnessOptions *h)
+{
+    unsigned long n = 0;
+    int bad = !*v;
+    for (; *v && !bad; v++)
+        bad = *v < '0' || *v > '9' ||
+              (n = n * 10 + (unsigned long)(*v - '0')) > MF_SPAN_HEAD_MAX;
+    if (bad) {
+        cli_err("--harness=span-head= wants a head of 0..%d positions in decimal digits",
+                MF_SPAN_HEAD_MAX);
+        return 1;
+    }
+    h->span_head = (unsigned)n + 1;
+    return 0;
+}
+
+/* [REQ-EMPTYCAT] span_arms §3.7: the necessary-run walk's restored arms,
+ * names joined by '+' (src/facts/walk_arms.def). */
+static int lever_parse_restore(const char *v, PcrecHarnessOptions *h)
+{
+    int bad = pcrec_walk_arms_parse(v, &h->walk_arms);
+    if (bad >= 0) {
+        const char *bp = v + bad;
+        cli_err("--harness=restore= wants walk arm names joined by '+' "
+                "(no arm '%.*s')", (int)strcspn(bp, "+"), bp);
+        return 1;
+    }
+    return 0;
+}
+
+/* [CHECKERS] U2e-2 R3: `--harness=` + `x` against every lever row: -1 no
+ * row's spelling (the caller's unknown-option path), 0 set, 1 a valued
+ * lever's parser refused (its diagnostic printed). A bit row matches its
+ * whole spelling, a valued row (spelling ends `=`) its prefix. */
+static int harness_lever_arg(const char *x, PcrecHarnessOptions *h)
+{
+#define LEVER_ARG_BIT(SPELLING, FIELD, PARSE) \
+    if (!strcmp(x, SPELLING)) { h->FIELD = 1; return 0; }
+#define LEVER_ARG_VALUE(SPELLING, FIELD, PARSE) \
+    if (!strncmp(x, SPELLING, sizeof SPELLING - 1)) \
+        return PARSE(x + sizeof SPELLING - 1, h);
+#define PCREC_LEVER(ID, KIND, SPELLING, FIELD, PARSE) \
+    LEVER_ARG_##KIND(SPELLING, FIELD, PARSE)
+#include "core/harness_levers.def"
+#undef PCREC_LEVER
+#undef LEVER_ARG_VALUE
+#undef LEVER_ARG_BIT
+    return -1;
+}
+#endif
 typedef struct {
     pcrec_options opt;
 
@@ -1275,6 +1364,17 @@ static int cli_push_code_header(CliState *st, const char *v)
     return 0;
 }
 
+/* Refuses the unknown option `a` met in `where` (the usage text too on the
+ * command line); returns 1. */
+static int cli_unknown_option(const char *a, const char *where)
+{
+    cli_err("unknown option '%s' in the %s (use -- "
+                    "before a pattern that starts with '-')",
+            a, where);
+    if (!strcmp(where, "command line")) usage(stderr);
+    return 1;
+}
+
 static int cli_parse(int argc, char **argv, CliState *st, const char *where, CliUnadmitted *u)
 {
     pcrec_options opt = st->opt;
@@ -1535,51 +1635,15 @@ static int cli_parse(int argc, char **argv, CliState *st, const char *where, Cli
          * later flag wins (any value option's argv rule). */
         else if (!strncmp(a, "--memfn=", 8)) opt.memfn = a + 8;
 #ifdef PCREC_HARNESS
-        /* [COMPOUND] the harness build's one extra option (§A.11). */
-        else if (!strcmp(a, "--harness=no-compound")) st->harness.compound_off = 1;
-        /* [MEMFN] R17-b' B1: the set handed to the kit (a test build's) */
-        else if (!strncmp(a, "--harness=measures=", 19))
-            st->harness.measures = harness_measures_load(a + 19);
-        /* [MEMFN] R17-b' B2 (R-MS6): the kit's arm-entry counter */
-        else if (!strcmp(a, "--harness=arm-reach")) st->harness.arm_reach = 1;
-        /* [KIT-VERIFY] U1 Z2: changes no byte (the default routes `cover`);
-           read by the KITPROOF trace record; retirement filed under
-           [KIT-VERIFY] */
-        else if (!strcmp(a, "--harness=kit-proof")) st->harness.kit_proof = 1;
-        /* [MEMFN] R-30: the kit's old pre-check form, the window part kept */
-        /* [MEMFN] R-38 K38-2a: the kit's probe lever, run ties leftmost */
-        else if (!strcmp(a, "--harness=run-tie-left")) st->harness.run_tie_left = 1;
-        /* [FIND-MINW] the minimum-width stop's inverse lever */
-        else if (!strcmp(a, "--harness=no-min-width")) st->harness.no_min_width = 1;
-        else if (!strcmp(a, "--harness=mfind")) st->harness.mfind = 1;
-        /* [MEMFN] R-45: the kit's valued lever, the span forms' inline head.
-           N is parsed here as strictly as mf_lever parses it (plain decimal
-           digits, no sign or space; review r35 F23), its top the kit's own
-           constant, so a refusal is the option's, never a compile's */
-        else if (!strncmp(a, "--harness=span-head=", 20)) {
-            const char *v = a + 20;
-            unsigned long n = 0;
-            int bad = !*v;
-            for (; *v && !bad; v++)
-                bad = *v < '0' || *v > '9' ||
-                      (n = n * 10 + (unsigned long)(*v - '0')) > MF_SPAN_HEAD_MAX;
-            if (bad) {
-                cli_err("--harness=span-head= wants a head of 0..%d positions in decimal digits",
-                        MF_SPAN_HEAD_MAX);
-                return 1;
-            }
-            st->harness.span_head = (unsigned)n + 1;
-        }
-        /* [REQ-EMPTYCAT] span_arms §3.7: the necessary-run walk's restored
-           arms, names joined by '+' (src/facts/walk_arms.def) */
-        else if (!strncmp(a, "--harness=restore=", 18)) {
-            int bad = pcrec_walk_arms_parse(a + 18, &st->harness.walk_arms);
-            if (bad >= 0) {
-                const char *bp = a + 18 + bad;
-                cli_err("--harness=restore= wants walk arm names joined by '+' "
-                        "(no arm '%.*s')", (int)strcspn(bp, "+"), bp);
-                return 1;
-            }
+        /* [CHECKERS] U2e-2 R3 (checkers.md (h)): every test-only lever,
+           matched against src/core/harness_levers.def's rows by
+           `harness_lever_arg` (one X-macro-unrolled test per row, first
+           match wins; bit rows are bit-fields, so there is no offsetof
+           table to loop over) */
+        else if (!strncmp(a, "--harness=", 10)) {
+            const int hl = harness_lever_arg(a + 10, &st->harness);
+            if (hl < 0) return cli_unknown_option(a, where);
+            if (hl) return 1;
         }
 #endif
         else if (!strncmp(a, "--engine=", 9)) {
@@ -1862,13 +1926,7 @@ static int cli_parse(int argc, char **argv, CliState *st, const char *where, Cli
             }
             if (libdir_push(st, argv[++i]) != 0) return 1;
         }
-        else if (a[0] == '-' && a[1]) {
-            cli_err("unknown option '%s' in the %s (use -- "
-                            "before a pattern that starts with '-')",
-                    a, where);
-            if (!strcmp(where, "command line")) usage(stderr);
-            return 1;
-        }
+        else if (a[0] == '-' && a[1]) return cli_unknown_option(a, where);
         else if (cli_operand(st, a) != 0) return 1;
     }
     st->opt = opt;
@@ -2499,7 +2557,7 @@ static int compile_sources(const CliState *cli)
             crc = pcrec_compile_defs(ot->t->pattern, &topt, ot->t->defs,
                                      (ndecl || nh || topt.allow_code
 #ifdef PCREC_HARNESS
-                                      || cli->harness.walk_arms
+                                      || harness_any(&cli->harness)
 #endif
                                       ) ? &tin : NULL,
                                      &out, &cerr);
@@ -2964,9 +3022,10 @@ static int cli_dispatch(CliState st)
     const unsigned modes     = cli_modes_active(&st);
 
     /* --count-groups is the one query that TAKES a pattern — it runs the real
-     * parser (parse only, nothing emitted) and prints the running capture
-     * count's end-of-parse value (§18.1; the channel tests/spec_mod0/check02
-     * compares against libpcre2). A pattern pcrec refuses is refused here
+     * parser and the compile's checks after it (`pcrec_count_groups`,
+     * compile_driver's DESCRIBE STOP; nothing emitted) and prints the running
+     * capture count's end-of-parse value (§18.1; the channel
+     * tests/spec_mod0/check02 compares against libpcre2). A pattern pcrec refuses is refused here
      * with pcrec_compile's exact diagnostic — leftmost refusal, so a count is
      * never reported for a pattern whose constructs pcrec does not know. */
     /* --features installs the enabled set BEFORE anything consults the gate
@@ -3312,7 +3371,10 @@ static int cli_dispatch(CliState st)
             return 1;
         }
         pcrec_error err;
-        int n = pcrec_count_groups(pattern, &err);
+        /* [VLOOKBEHIND] stage 2: the resolved gate is HANDED OVER (the
+         * route drives the compile's front half, which reads only
+         * `opt.features`, never the global installed above). */
+        int n = pcrec_count_groups(pattern, opt.features, &err);
         if (n < 0) {
             cli_err("%s (pattern offset %zu)", err.msg, err.pos);
             return 1;

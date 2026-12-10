@@ -1,0 +1,47 @@
+# tests/resource re-time, rev 1 (lane minfast2, 2026-12-01, tree d8fb0df66). CPU s = user+sys of the child (/usr/bin/time %U+%S), one run each, Linux dev box 7700X, load 2.1-4.2.
+# command: PCREC=twrap.sh bash tests/resource/run_resource_tests.sh under scripts/boxlock run; twrap.sh execs /usr/bin/time on TWRAP_REAL = build/pcrec (today) or mkprobe.sh's pcrec_vl (B1+B2 prototype). Both runs: 42 PASS, checks failed 0.
+# REFCAP cell (built inside the script, not wrapped): gcc -O1 -DPCREC_MAX_EMIT_BYTES=100000 of the tree's sources (today) or with minimize_vl.c (proto); '(a|b){0,12000}' -fno-scan-edge -fno-start-pinned -fprefilter, 3 runs: today 2.13-2.15, proto 0.02.
+call	budget	today_cpu	proto_cpu	args
+1	K7_CPU	0.00	0.00	-p rx -o o.c --pattern a\{0\,65535\} 
+2	K7_CPU	0.00	0.00	-p rx -o o.c --pattern a\{\,65535\} 
+3	K7_CPU	0.00	0.00	-p rx -o o.c --pattern a\{1\,65535\} 
+4	K7_CPU	0.01	0.02	-p rx -o o.c --pattern a\{0\,40000\} 
+5	K7_CPU	14.34	0.04	-p rx -o o.c --pattern a\{0\,25000\} 
+6	K7_CPU	8.99	0.03	-p rx -o o.c --pattern a\{0\,20000\} 
+7	K7_CPU	0.27	0.28	-p rx -o o.c --pattern a\{65535\} 
+8	K7_CPU	0.26	0.28	-p rx -o o.c --pattern a\{20000\} 
+9	K7_CPU	0.00	0.00	-p rx -o o.c --pattern \(ab\)\{0\,30000\} 
+10	K7_CPU	20.45	0.08	-p rx -o o.c --pattern \[a-z\]\{0\,30000\} 
+11	K7_CPU	0.00	0.00	-p rx -o o.c --pattern \(a\|b\)\{0\,30000\} 
+12	SIZECAP_CPU	11.58	0.11	-p rx -o o.c --pattern \(\?:\[a-z\]\[0-9\]\)\{1\,13000\} 
+13	SIZECAP_CPU	11.39	0.06	-p rx --max-emit-bytes=9000000 -o o.c --pattern \(\?:\[a-z\]\[0-9\]\)\{1\,13000\} 
+14	SIZECAP_CPU	13.52	0.07	-p rx -fno-scan-edge -fno-prefilter-collapse -fprefilter -fno-start-pinned -o o.c --pattern \(a\|b\)\{5\,30000\} 
+15	SIZECAP_CPU	13.55	0.08	-p rx -fno-scan-edge -fno-prefilter-collapse -fprefilter -fno-start-pinned --max-emit-bytes=9000000 -o o.c --pattern \(a\|b\)\{5\,30000\} 
+16	K7_CPU	9.38	0.12	-p rx -fno-scan-edge -fno-start-pinned -o o.c --pattern a\{5\,25000\} 
+17	K7_CPU	0.00	0.00	-p rx -fno-scan-edge -o o.c --pattern \(a\|b\)\{0\,30000\} 
+18	K7_CPU	13.83	0.08	-p rx -fno-scan-edge -fno-start-landing -o o.c --pattern \(a\|b\)\{1\,30000\} 
+19	K7_CPU	0.00	0.00	-p rx -o o.c --pattern \(a\|b\)\{0\,30000\} 
+20	K67_CPU	0.13	0.12	-p rx --features all -e utf8 -fno-start-landing -o k67.c --pattern \\p\{L\}+ 
+21	K67_CPU	0.20	0.20	-p rx --features all -e utf8 -o k67.c --pattern \(\?:\\p\{L\}\?\)+ 
+22	K7_SECS(wall,enomem)	0.16	0.16	-p rx -o e.c --pattern a\{9000\} 
+23	K7_SECS(wall,enomem)	0.25	0.26	-p rx -o e.c --pattern \(\(a\)\|bc\)\{0\,4000\}d 
+24	K7_SECS(wall,enomem)	0.12	0.13	-p rx -o e.c --pattern \[a-zA-Z0-9_.-\]\{9000\} 
+25	K7_SECS(wall,enomem)	0.11	0.10	-p rx -o e.c --pattern a\{8000\} 
+26	K7_CPU	0.10	0.10	-p rx -o pfd/x.c -e utf8 --features assertions --pattern \(\\p\{Xwd\}\)\\b 
+27	K7_CPU	0.02	0.02	-p rx -o pfn/x.c -e utf8 --features assertions -fno-prefilter --pattern \(\\p\{Xwd\}\)\\b 
+28	K7_CPU	0.10	0.10	-p rx -o pfd/f.c -e utf8 --features assertions --pattern \(\\p\{Xwd\}\)\\b 
+29	K7_CPU	0.08	0.08	-p rx -o pfd/f.c --size-cap=refuse -e utf8 --features assertions --pattern \(\\p\{Xwd\}\)\\b 
+30	K7_CPU	14.00	0.06	-p rx -o pfd/f.c -fno-scan-edge -fno-start-landing --pattern \(a\|b\)\{1\,30000\} 
+31	K7_CPU	13.89	0.06	-p rx -o pfd/f.c --size-cap=refuse -fno-scan-edge -fno-start-landing --pattern \(a\|b\)\{1\,30000\} 
+32	K7_CPU	0.11	0.11	-p rx -o pfd/f.c -e utf8 --pattern \\p\{L\}\\p\{N\}\\p\{Lu\} 
+33	K7_CPU	0.08	0.08	-p rx -o pfd/f.c --size-cap=refuse -e utf8 --pattern \\p\{L\}\\p\{N\}\\p\{Lu\} 
+34	K7_CPU	0.20	0.21	-p rx -o pfd/f.c -e utf8 --pattern \[\^\\p\{C\}\\p\{M\}\\p\{P\}\]\\p\{Lo\}xy 
+35	K7_CPU	0.12	0.12	-p rx -o pfd/f.c --size-cap=refuse -e utf8 --pattern \[\^\\p\{C\}\\p\{M\}\\p\{P\}\]\\p\{Lo\}xy 
+36	K7_CPU	0.04	0.04	-p rx -o pfd/y.c -e utf8 --pattern \(\\p\{L\}\) 
+37	K7_CPU	0.04	0.04	-p rx -o pfn/y.c -e utf8 --size-cap=refuse --pattern \(\\p\{L\}\) 
+38	K7_CPU	0.00	0.00	-p rx -o w.c --pattern a\{0\,65535\} 
+39	K7_CPU	0.43	0.43	-p rx --engine=dfa -o w.c --pattern a\{65535\} 
+40	K7_CPU	0.42	0.43	-p rx --engine=dfa -o w.c --pattern a\{65535\} 
+41	K7_CPU	0.29	0.27	-p rx -o w3.c --pattern a\{65535\} 
+42	K7_CPU	0.00	0.00	-p rx --no-captures --engine=dfa -o w2.c --pattern \(a\|b\)\*a\(a\|b\)\{20\} 
+refcap	K7_CPU	2.14	0.02	(REFCAP) -p rx -fno-scan-edge -fno-start-pinned -fprefilter --pattern (a|b){0,12000}

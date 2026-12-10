@@ -119,6 +119,15 @@ _lib.pcre2_get_error_message_8.restype = ctypes.c_int
 _lib.pcre2_get_error_message_8.argtypes = [
     ctypes.c_int, ctypes.c_char_p, ctypes.c_size_t]
 
+# [VLOOKBEHIND] stage 2 gate 3: `rx_VALID_LB == PCRE2_INFO_MAXLOOKBEHIND`
+# (vlookbehind.md §6.2.6). The info code is 15 on 10.46's pcre2.h, measured
+# by lane vlbrev5 (docs/dev/lanes/vlbrev5_evidence/ora.py) against known
+# lookbehind lengths, as PCRE2_CONFIG_VERSION below was.
+_lib.pcre2_pattern_info_8.restype = ctypes.c_int
+_lib.pcre2_pattern_info_8.argtypes = [
+    ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p]
+PCRE2_INFO_MAXLOOKBEHIND = 15
+
 _lib.pcre2_config_8.restype = ctypes.c_int
 _lib.pcre2_config_8.argtypes = [ctypes.c_uint32, ctypes.c_void_p]
 
@@ -177,6 +186,15 @@ class Compiled:
                               % (erroff.value, _errmsg(errcode.value)),
                              errcode.value)
         self._code = code
+
+    def max_lookbehind(self):
+        """PCRE2_INFO_MAXLOOKBEHIND: the longest lookbehind, in characters."""
+        v = ctypes.c_uint32(0)
+        rc = _lib.pcre2_pattern_info_8(self._code, PCRE2_INFO_MAXLOOKBEHIND,
+                                       ctypes.byref(v))
+        if rc != 0:
+            raise Pcre2Error("pcre2_pattern_info(MAXLOOKBEHIND) error %d" % rc)
+        return v.value
 
     def __del__(self):
         if getattr(self, "_code", None):

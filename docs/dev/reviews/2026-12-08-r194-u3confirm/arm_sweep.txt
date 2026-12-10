@@ -1,0 +1,219 @@
+== (?<=ab)c [auto]
+D rc=0 bytes=22158 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=15560 ins=- cells_sum=33 cells_max=16  RX_ENGINE "dfa"; RX_ENGINE_SEL "selected"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+CMP D!=L differ
+C rc=0 ins=-
+  C DFABUILD	attempt=0
+  C DFACHK	bmin=2	bmax=2	reverse=0
+  C DFABUILD	site=checker-forward	interned=3	charged=7	minimized=3	built	ncell=3	opt=0	acells=9
+  C DFABUILD	site=priming-forward	interned=3	charged=9	minimized=3	built	ncell=3	opt=0	acells=18
+  C DFABUILD	site=search	interned=4	charged=47	minimized=4	built	ncell=4	opt=0	acells=34
+  C DFACHK	bmin=2	bmax=2	reverse=1
+  C DFABUILD	site=checker-reverse	interned=3	charged=2	minimized=3	built	ncell=3	opt=0	acells=43
+  C DFABUILD	site=reverse	interned=7	charged=2102	minimized=7	resolve=3	minimized_resolve=3	built	ncell=4	opt=0	acells=71
+  C DFABUILD	site=match-here	interned=2	charged=15	minimized=2	built	ncell=4	opt=1	acells=71
+== (?<=ab)c [dfa]
+D rc=1 REFUSED/none
+  D stderr: pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset 0) 
+L rc=0 bytes=15558 ins=- cells_sum=33 cells_max=16  RX_ENGINE "dfa"; RX_ENGINE_SEL "forced"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+C rc=0 ins=-
+  C DFABUILD	attempt=0
+  C DFACHK	bmin=2	bmax=2	reverse=0
+  C DFABUILD	site=checker-forward	interned=3	charged=7	minimized=3	built	ncell=3	opt=0	acells=9
+  C DFABUILD	site=priming-forward	interned=3	charged=9	minimized=3	built	ncell=3	opt=0	acells=18
+  C DFABUILD	site=search	interned=4	charged=47	minimized=4	built	ncell=4	opt=0	acells=34
+  C DFACHK	bmin=2	bmax=2	reverse=1
+  C DFABUILD	site=checker-reverse	interned=3	charged=2	minimized=3	built	ncell=3	opt=0	acells=43
+  C DFABUILD	site=reverse	interned=7	charged=2102	minimized=7	resolve=3	minimized_resolve=3	built	ncell=4	opt=0	acells=71
+  C DFABUILD	site=match-here	interned=2	charged=15	minimized=2	built	ncell=4	opt=1	acells=71
+== (?<=ab)c [pf]
+D rc=0 bytes=22158 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=1 REFUSED/none
+  L stderr: pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which carries no separate prefilter to force (pass --engine=vm, or drop -fprefilter) (pattern offset 0) 
+C rc=1 ins=-
+  C DFABUILD	attempt=0
+== (?<=ab)c [utf8]
+D rc=0 bytes=28085 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=19521 ins=- cells_sum=33 cells_max=16  RX_ENGINE "dfa"; RX_ENGINE_SEL "selected"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+CMP D!=L differ
+C rc=0 ins=-
+  C DFABUILD	attempt=0
+  C DFACHK	bmin=2	bmax=2	reverse=0
+  C DFABUILD	site=checker-forward	interned=3	charged=7	minimized=3	built	ncell=3	opt=0	acells=9
+  C DFABUILD	site=priming-forward	interned=3	charged=9	minimized=3	built	ncell=3	opt=0	acells=18
+  C DFABUILD	site=search	interned=4	charged=47	minimized=4	built	ncell=4	opt=0	acells=34
+  C DFACHK	bmin=2	bmax=2	reverse=1
+  C DFABUILD	site=checker-reverse	interned=3	charged=2	minimized=3	built	ncell=3	opt=0	acells=43
+  C DFABUILD	site=reverse	interned=7	charged=2102	minimized=7	resolve=3	minimized_resolve=3	built	ncell=4	opt=0	acells=71
+  C DFABUILD	site=match-here	interned=2	charged=15	minimized=2	built	ncell=4	opt=1	acells=71
+== (?<=ab)c [ucp]
+D rc=0 bytes=28095 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=19531 ins=- cells_sum=33 cells_max=16  RX_ENGINE "dfa"; RX_ENGINE_SEL "selected"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+CMP D!=L differ
+C rc=0 ins=-
+  C DFABUILD	attempt=0
+  C DFACHK	bmin=2	bmax=2	reverse=0
+  C DFABUILD	site=checker-forward	interned=3	charged=7	minimized=3	built	ncell=3	opt=0	acells=9
+  C DFABUILD	site=priming-forward	interned=3	charged=9	minimized=3	built	ncell=3	opt=0	acells=18
+  C DFABUILD	site=search	interned=4	charged=47	minimized=4	built	ncell=4	opt=0	acells=34
+  C DFACHK	bmin=2	bmax=2	reverse=1
+  C DFABUILD	site=checker-reverse	interned=3	charged=2	minimized=3	built	ncell=3	opt=0	acells=43
+  C DFABUILD	site=reverse	interned=7	charged=2102	minimized=7	resolve=3	minimized_resolve=3	built	ncell=4	opt=0	acells=71
+  C DFABUILD	site=match-here	interned=2	charged=15	minimized=2	built	ncell=4	opt=1	acells=71
+== (?<=ab)c [cmt]
+D rc=0 bytes=37239 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=24419 ins=- cells_sum=33 cells_max=16  RX_ENGINE "dfa"; RX_ENGINE_SEL "selected"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+CMP D!=L differ
+C rc=0 ins=-
+  C DFABUILD	attempt=0
+  C DFACHK	bmin=2	bmax=2	reverse=0
+  C DFABUILD	site=checker-forward	interned=3	charged=7	minimized=3	built	ncell=3	opt=0	acells=9
+  C DFABUILD	site=priming-forward	interned=3	charged=9	minimized=3	built	ncell=3	opt=0	acells=18
+  C DFABUILD	site=search	interned=4	charged=47	minimized=4	built	ncell=4	opt=0	acells=34
+  C DFACHK	bmin=2	bmax=2	reverse=1
+  C DFABUILD	site=checker-reverse	interned=3	charged=2	minimized=3	built	ncell=3	opt=0	acells=43
+  C DFABUILD	site=reverse	interned=7	charged=2102	minimized=7	resolve=3	minimized_resolve=3	built	ncell=4	opt=0	acells=71
+  C DFABUILD	site=match-here	interned=2	charged=15	minimized=2	built	ncell=4	opt=1	acells=71
+== (?<=ab)c [noctx]
+D rc=0 bytes=22158 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=15560 ins=- cells_sum=33 cells_max=16  RX_ENGINE "dfa"; RX_ENGINE_SEL "selected"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+CMP D!=L differ
+C rc=0 ins=-
+  C DFABUILD	attempt=0
+  C DFACHK	bmin=2	bmax=2	reverse=0
+  C DFABUILD	site=checker-forward	interned=3	charged=7	minimized=3	built	ncell=3	opt=0	acells=9
+  C DFABUILD	site=priming-forward	interned=3	charged=9	minimized=3	built	ncell=3	opt=0	acells=18
+  C DFABUILD	site=search	interned=4	charged=47	minimized=4	built	ncell=4	opt=0	acells=34
+  C DFACHK	bmin=2	bmax=2	reverse=1
+  C DFABUILD	site=checker-reverse	interned=3	charged=2	minimized=3	built	ncell=3	opt=0	acells=43
+  C DFABUILD	site=reverse	interned=7	charged=2102	minimized=7	resolve=3	minimized_resolve=3	built	ncell=4	opt=0	acells=71
+  C DFABUILD	site=match-here	interned=2	charged=15	minimized=2	built	ncell=4	opt=1	acells=71
+== (?<=a{65535})x [auto]
+D rc=0 bytes=23058 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=20606 ins=- cells_sum=0 cells_max=0  RX_ENGINE "vm"; RX_ENGINE_SEL "overflowed-dfa"; RX_ENGINE_WHY "dfa overflowed: subset construction exceeds 30000000 elements (N1 auto budget) at pattern offset 0";
+  L stderr: pcrec: note: auto route's DFA attempt exceeded the work budget (--max-auto-dfa-elems); falling back to the VM instead of refusing. --engine=dfa pays the full --max-subset-elems cap instead. 
+CMP D!=L differ
+C rc=0 ins=-
+  C DFABUILD	attempt=0
+  C DFACHK	bmin=65535	bmax=65535	reverse=0
+  C DFABUILD	site=checker-forward	refused	acells=15490
+  C DFABUILD	attempt=1
+== (?<=a{65535})x [dfa]
+D rc=1 REFUSED/none
+  D stderr: pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset 0) 
+L rc=1 REFUSED/none
+  L stderr: pcrec: pattern too complex for the DFA engine (subset construction exceeds 48000000 state-set elements; try --engine=vm, or raise with --max-subset-elems) (pattern offset 0) 
+C rc=8 ins=-
+  C DFABUILD	attempt=0
+  C DFACHK	bmin=65535	bmax=65535	reverse=0
+  C DFABUILD	decline=product	site=cells	acells=16386
+== (?<=a{65535})x [pf]
+D rc=0 bytes=23058 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=1 REFUSED/none
+  L stderr: pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which carries no separate prefilter to force (pass --engine=vm, or drop -fprefilter) (pattern offset 0) 
+C rc=1 ins=-
+  C DFABUILD	attempt=0
+== (?<=a{65535})x [utf8]
+D rc=0 bytes=28947 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=26495 ins=- cells_sum=0 cells_max=0  RX_ENGINE "vm"; RX_ENGINE_SEL "overflowed-dfa"; RX_ENGINE_WHY "dfa overflowed: subset construction exceeds 30000000 elements (N1 auto budget) at pattern offset 0";
+  L stderr: pcrec: note: auto route's DFA attempt exceeded the work budget (--max-auto-dfa-elems); falling back to the VM instead of refusing. --engine=dfa pays the full --max-subset-elems cap instead. 
+CMP D!=L differ
+C rc=0 ins=-
+  C DFABUILD	attempt=0
+  C DFACHK	bmin=65535	bmax=65535	reverse=0
+  C DFABUILD	site=checker-forward	refused	acells=15490
+  C DFABUILD	attempt=1
+== (?<=a{65535})x [ucp]
+D rc=0 bytes=28957 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=26505 ins=- cells_sum=0 cells_max=0  RX_ENGINE "vm"; RX_ENGINE_SEL "overflowed-dfa"; RX_ENGINE_WHY "dfa overflowed: subset construction exceeds 30000000 elements (N1 auto budget) at pattern offset 0";
+  L stderr: pcrec: note: auto route's DFA attempt exceeded the work budget (--max-auto-dfa-elems); falling back to the VM instead of refusing. --engine=dfa pays the full --max-subset-elems cap instead. 
+CMP D!=L differ
+C rc=0 ins=-
+  C DFABUILD	attempt=0
+  C DFACHK	bmin=65535	bmax=65535	reverse=0
+  C DFABUILD	site=checker-forward	refused	acells=15490
+  C DFABUILD	attempt=1
+== (?<=a{65535})x [cmt]
+D rc=0 bytes=38109 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=31422 ins=- cells_sum=0 cells_max=0  RX_ENGINE "vm"; RX_ENGINE_SEL "overflowed-dfa"; RX_ENGINE_WHY "dfa overflowed: subset construction exceeds 30000000 elements (N1 auto budget) at pattern offset 0";
+  L stderr: pcrec: note: auto route's DFA attempt exceeded the work budget (--max-auto-dfa-elems); falling back to the VM instead of refusing. --engine=dfa pays the full --max-subset-elems cap instead. 
+CMP D!=L differ
+C rc=0 ins=-
+  C DFABUILD	attempt=0
+  C DFACHK	bmin=65535	bmax=65535	reverse=0
+  C DFABUILD	site=checker-forward	refused	acells=15490
+  C DFABUILD	attempt=1
+== (?<=a{65535})x [noctx]
+D rc=0 bytes=23058 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=20606 ins=- cells_sum=0 cells_max=0  RX_ENGINE "vm"; RX_ENGINE_SEL "overflowed-dfa"; RX_ENGINE_WHY "dfa overflowed: subset construction exceeds 30000000 elements (N1 auto budget) at pattern offset 0";
+  L stderr: pcrec: note: auto route's DFA attempt exceeded the work budget (--max-auto-dfa-elems); falling back to the VM instead of refusing. --engine=dfa pays the full --max-subset-elems cap instead. 
+CMP D!=L differ
+C rc=0 ins=-
+  C DFABUILD	attempt=0
+  C DFACHK	bmin=65535	bmax=65535	reverse=0
+  C DFABUILD	site=checker-forward	refused	acells=15490
+  C DFABUILD	attempt=1
+== (?<=\d\w{10})\s [auto]
+D rc=0 bytes=25190 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=203519 ins=- cells_sum=14348 cells_max=8196  RX_ENGINE "dfa"; RX_ENGINE_SEL "selected"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+CMP D!=L differ
+C rc=8 ins=-
+  C DFABUILD	attempt=0
+  C DFACHK	bmin=11	bmax=11	reverse=0
+  C DFABUILD	site=checker-forward	interned=2048	charged=14336	minimized=2048	built	ncell=3	opt=0	acells=6144
+  C DFABUILD	site=priming-forward	interned=2048	charged=2054	minimized=2048	built	ncell=3	opt=0	acells=12288
+  C DFABUILD	decline=product	site=cells	acells=16388
+== (?<=\d\w{10})\s [dfa]
+D rc=1 REFUSED/none
+  D stderr: pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset 0) 
+L rc=0 bytes=203517 ins=- cells_sum=14348 cells_max=8196  RX_ENGINE "dfa"; RX_ENGINE_SEL "forced"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+C rc=8 ins=-
+  C DFABUILD	attempt=0
+  C DFACHK	bmin=11	bmax=11	reverse=0
+  C DFABUILD	site=checker-forward	interned=2048	charged=14336	minimized=2048	built	ncell=3	opt=0	acells=6144
+  C DFABUILD	site=priming-forward	interned=2048	charged=2054	minimized=2048	built	ncell=3	opt=0	acells=12288
+  C DFABUILD	decline=product	site=cells	acells=16388
+== (?<=\d\w{10})\s [pf]
+D rc=0 bytes=25190 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=1 REFUSED/none
+  L stderr: pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which carries no separate prefilter to force (pass --engine=vm, or drop -fprefilter) (pattern offset 0) 
+C rc=1 ins=-
+  C DFABUILD	attempt=0
+== (?<=\d\w{10})\s [utf8]
+D rc=0 bytes=31079 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=207263 ins=- cells_sum=14348 cells_max=8196  RX_ENGINE "dfa"; RX_ENGINE_SEL "selected"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+CMP D!=L differ
+C rc=8 ins=-
+  C DFABUILD	attempt=0
+  C DFACHK	bmin=11	bmax=11	reverse=0
+  C DFABUILD	site=checker-forward	interned=2048	charged=14336	minimized=2048	built	ncell=3	opt=0	acells=6144
+  C DFABUILD	site=priming-forward	interned=2048	charged=2054	minimized=2048	built	ncell=3	opt=0	acells=12288
+  C DFABUILD	decline=product	site=cells	acells=16388
+== (?<=\d\w{10})\s [ucp]
+D rc=0 bytes=55854 ins=- cells_sum=140 cells_max=140  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "landing";
+L rc=0 bytes=50505 ins=- cells_sum=0 cells_max=0  RX_ENGINE "vm"; RX_ENGINE_SEL "overflowed-dfa"; RX_ENGINE_WHY "dfa overflowed: >20618 states at pattern offset 0";
+CMP D!=L differ
+C rc=8 ins=-
+  C DFABUILD	attempt=0
+  C DFACHK	bmin=11	bmax=44	reverse=0
+  C DFABUILD	decline=product	site=cells	acells=16393
+== (?<=\d\w{10})\s [cmt]
+D rc=0 bytes=40467 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=212565 ins=- cells_sum=14348 cells_max=8196  RX_ENGINE "dfa"; RX_ENGINE_SEL "selected"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+CMP D!=L differ
+C rc=8 ins=-
+  C DFABUILD	attempt=0
+  C DFACHK	bmin=11	bmax=11	reverse=0
+  C DFABUILD	site=checker-forward	interned=2048	charged=14336	minimized=2048	built	ncell=3	opt=0	acells=6144
+  C DFABUILD	site=priming-forward	interned=2048	charged=2054	minimized=2048	built	ncell=3	opt=0	acells=12288
+  C DFABUILD	decline=product	site=cells	acells=16388
+== (?<=\d\w{10})\s [noctx]
+D rc=0 bytes=25190 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=203519 ins=- cells_sum=14348 cells_max=8196  RX_ENGINE "dfa"; RX_ENGINE_SEL "selected"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+CMP D!=L differ
+C rc=8 ins=-
+  C DFABUILD	attempt=0
+  C DFACHK	bmin=11	bmax=11	reverse=0
+  C DFABUILD	site=checker-forward	interned=2048	charged=14336	minimized=2048	built	ncell=3	opt=0	acells=6144
+  C DFABUILD	site=priming-forward	interned=2048	charged=2054	minimized=2048	built	ncell=3	opt=0	acells=12288
+  C DFABUILD	decline=product	site=cells	acells=16388

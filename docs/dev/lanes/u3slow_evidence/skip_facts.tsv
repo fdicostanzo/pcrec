@@ -1,0 +1,15 @@
+lever_asr-lb-neg_plain.c	handoff=-	state0_skip=memchr(230)	scan_edges=0	prime_W=3
+lever_asr-lb-varwidth_plain.c	handoff=120	state0_skip=table(2 bytes: 97,195)	scan_edges=0	prime_W=2
+lever_end-lb-c-z_plain.c	handoff=-	state0_skip=-	scan_edges=0	prime_W=-
+lever_end-nlb-c-z_plain.c	handoff=-	state0_skip=-	scan_edges=0	prime_W=-
+lever_grow-lb-a300_plain.c	handoff=99	state0_skip=memchr(97)	scan_edges=1	prime_W=300
+lever_grow-lb-ab64_plain.c	handoff=-	state0_skip=-	scan_edges=5	prime_W=65
+lever_grow-lb-alnum36_plain.c	handoff=33	state0_skip=memchr(97)	scan_edges=0	prime_W=36
+lever_grow-nlb-x300_plain.c	handoff=99	state0_skip=table(2 bytes: 99,120)	scan_edges=2	prime_W=300
+lever_layered-k4_plain.c	handoff=-	state0_skip=table(26 bytes: 97,98,99,100,101,102,103,104)	scan_edges=0	prime_W=-
+lever_lka-neg_plain.c	handoff=-	state0_skip=other	scan_edges=0	prime_W=-
+lever_lka-nonatomic_plain.c	handoff=-	state0_skip=-	scan_edges=0	prime_W=-
+lever_lka-pos_plain.c	handoff=-	state0_skip=other	scan_edges=0	prime_W=-
+lever_lkb-neg_plain.c	handoff=-	state0_skip=table(2 bytes: 100,105)	scan_edges=0	prime_W=5
+lever_reach-dense_plain.c	handoff=120	state0_skip=-	scan_edges=1	prime_W=64
+lever_witness_plain.c	handoff=-	state0_skip=-	scan_edges=0	prime_W=-

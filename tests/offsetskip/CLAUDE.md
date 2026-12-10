@@ -62,6 +62,15 @@ ones `tests/codegen/run_offset_skip.sh` §2 and `run_prechecks.sh` §5.10
 require to take the rows. It passes identically on the pre-S1 compiler
 (51/51 at `27a63314`), which is what answer-identity means here.
 
+## K182 blocks (both files)
+
+`offset_skip.rxt` §9 and `run_pinned.rxt`'s K182 block are the lost-match
+witnesses of a reseed at the scan's own position (a loop thread minimization
+merged into `s0`, dropped by a fresh start whose context refuses it;
+docs/dev/known_issues.md K182). `run_offset_skip.sh` §2b holds their row
+selection and the move guard; sabotage rows S4443/S4444 plant the
+unconditional reseed back.
+
 ## Oracle
 
 python3 `re` (CLAUDE.md's base tier), through `tests/harness/verify_rxt.py`.

@@ -129,6 +129,21 @@ else
     echo "wtprune: cannot read process cwds (no /proc, no lsof) — keeping everything" >&2
     exit 2
 fi
+# Linux also: every live process's argv words (NUL-separated /proc/PID/cmdline, one word per line), so a process running a
+# FILE under a target (a monitor exec'd from a lane's scripts/ copy: queuemon died 2026-12-06) keeps it. Not on darwin
+# (no /proc; the lsof cwd check above is all there is: a known gap).
+cmds=
+if [ -d /proc/self ] && [ -r /proc/self/cmdline ]; then
+    cmdraw=$(for p in /proc/[0-9]*; do [ "${p#/proc/}" = "$$" ] && continue; { tr '\0' '\n' < "$p/cmdline"; } 2>/dev/null; done)
+    cmds=$(printf '%s\n' "$cmdraw" | sed -n 's|^-[^=/]*=\(/\)|\1|p; s|^/|/|p')   # absolute words, and the PATH of --opt=PATH
+fi
+# Also (Linux): every readable open fd's target, so a process holding a file under a target keeps it however it was
+# launched (relative argv, --opt=PATH, a -c string, a symlinked spelling, a script bash reads from a file, a log or lock).
+# Other users' processes are unreadable and skipped.
+fds=
+if [ -d /proc/self/fd ]; then
+    fds=$(for p in /proc/[0-9]*; do [ "${p#/proc/}" = "$$" ] && continue; readlink "$p"/fd/* 2>/dev/null; done | grep '^/')
+fi
 [ -n "$cwds" ] || { echo "wtprune: read no process cwds — refusing (no evidence, no rm)" >&2; exit 2; }
 
 lock_owner=
@@ -142,6 +157,15 @@ busy() {
     if [ -n "$lock_owner" ] && [ "$lock_owner" = "$name" ]; then echo "owns .mac-suite.lock"; return 0; fi
     hit=$(printf '%s\n' "$cwds" | awk -v p="$path" '$0==p || index($0, p "/")==1' | head -1)
     [ -n "$hit" ] && { echo "a process has cwd $hit"; return 0; }
+    if [ -n "$cmds" ]; then
+        hit=$(printf '%s\n' "$cmds" | awk -v p="$path" '$0==p || index($0, p "/")==1' | head -1)
+        [ -n "$hit" ] && { echo "a process names $hit in its command line"; return 0; }
+    fi
+    if [ -n "$fds" ]; then
+        hit=$(printf '%s\n' "$fds" | awk -v p="$path" -v q="$(realpath -- "$path" 2>/dev/null)" \
+            '$0==p || index($0, p "/")==1 || (q != "" && ($0==q || index($0, q "/")==1))' | head -1)
+        [ -n "$hit" ] && { echo "a process holds $hit open"; return 0; }
+    fi
     hit=$(find "$path" -mmin -"$quiet" -print -quit 2>/dev/null)
     [ -n "$hit" ] && { echo "modified <${quiet}min: ${hit#$path/}"; return 0; }
     return 1

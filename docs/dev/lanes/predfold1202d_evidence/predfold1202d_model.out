@@ -1,0 +1,52 @@
+== SUCC1202D: predfold1202c_model.py re-run
+   declarations: 36 DECLARED
+   predfold1202c_model.py rc 1; last line: predfold1202c_model: 5 checks, 3 failed (SUCC1202C, MODULE1202C, BLOCKS1202C); differing lines 36 (undeclared 0, declared but not seen 0)
+PASS SUCC1202D: 36 differing, 0 undeclared, 0 declared but not seen (its reds: SUCC1202C, MODULE1202C, BLOCKS1202C)
+== PRINCIPLE1202D: source-terms-diagnostics
+   asked statement parts quoted from the record: 7 of 7
+   concern words read from the record: 666 characters, cited verbatim: True
+   lowered-form phrases listed in the report: 5, present: 5
+   pred_doc_lint: checks passed 12620, failed 0
+PASS PRINCIPLE1202D: piece, 7 quoted parts, both links, concern verbatim, P-79 named; lint failed 0
+== EVAL1202D: `eval` into `pcrec`; R2 (no answer moves)
+   module lines naming eval: pcrec.eval
+   core.md: 632 answer lines at 195549592, 632 now, 0 differing
+   library.md: 110 answer lines at 195549592, 111 now, 1 differing
+   parked.md: 1 answer lines at 195549592, 1 now, 0 differing
+PASS EVAL1202D: `pcrec.eval`; census re-run equal; R2: 0 answer lines moved (1 added, item 3)
+== EVERY1202D: every's item form with `?:`
+   S = "7" shape (?:(\d)?,)+        pool 5461: 0 differing; on `,`: item form HOLDS, every HOLDS
+   S = "7" shape (?:(\d)?,)*x       pool 5461: 0 differing; on `,x`: item form HOLDS, every HOLDS
+   S = "7" shape (?:(\d),)*x        pool 5461: 0 differing; on `,x`: item form FAILS, every FAILS
+   S = "7" shape (?:(\d),)+         pool 5461: 0 differing; on `,`: item form FAILS, every FAILS
+   S = <5  shape (?:(\d)?,)+        pool 5461: 0 differing; on `,`: item form HOLDS, every HOLDS
+   S = <5  shape (?:(\d)?,)*x       pool 5461: 0 differing; on `,x`: item form HOLDS, every HOLDS
+   S = <5  shape (?:(\d),)*x        pool 5461: 0 differing; on `,x`: item form FAILS, every FAILS
+   S = <5  shape (?:(\d),)+         pool 5461: 0 differing; on `,`: item form FAILS, every FAILS
+   S = "x" shape (?:(\d)?,)+        pool 5461: 4368 differing; on `,`: item form FAILS, every HOLDS
+   S = "x" shape (?:(\d)?,)*x       pool 5461: 1485 differing; on `,x`: item form FAILS, every HOLDS
+   S = "x" shape (?:(\d),)*x        pool 5461: 0 differing; on `,x`: item form FAILS, every FAILS
+   S = "x" shape (?:(\d),)+         pool 5461: 0 differing; on `,`: item form FAILS, every FAILS
+   printed: The item form, `?:`: WHOLE `7,7,` HOLDS, `7,,` HOLDS, `7,1,` FAILS, `,` HOLDS / SEARCHED `1, 7,,` `,`@1 / FIND
+   libpcre2: WHOLE `7,7,` HOLDS, `7,,` HOLDS, `7,1,` FAILS, `,` HOLDS / SEARCHED `1, 7,,` `,`@1 / FIND-ALL `7,, 7,1, 7,7,` [`7,,`@0, `7,`@4, `,`@7, `7,7,`@9]
+PASS EVERY1202D: item form `?:` = every where the domain meets S (2 sets x 4 shapes x 5461 strings, 0 differing); printed line reproduced
+== HISTORY1202D: history lines only
+   base pieces core/holes/count, core/patterns/sequence identical to 195549592: True
+PASS HISTORY1202D: two history lines; no base sentence moved
+== CITES1202D: the RULING entries cited; the widened extractor
+   predfix142 extractor: no-words after one entries() 1, after a second 2 (the launch "2": 2026-12-02 OWNER RULING (on main's side, via M-6) — zero-cou)
+   entries read with words: predfix142 35, widened 36; words differ on: ['2026-12-02 OWNER RULING — source-terms-diagnostics: agree']
+   RULING entries in the range: 2; tag citations found: 5
+   widened extractor: add_rulings: 0 items (dry run); RULING entries with no words: 0
+PASS CITES1202D: 2 RULING entries cited at all 5 tags; widened extractor adds 0, 0 without words
+== JOIN1202D: R1 (can-never-match at a sequence join)
+   A := /a(?=b)/, B := /c/: ([False], None, []); A := /\d+/, B := /(?<=5)x/: ([True], ('25x', 4), [('15x', 0), ('5x', 8)])
+   the concern's A := /a(?=b)/ & /[a-z]+/: A ... /c/ matches on []; A alone on `ab ac`: [(0, 1)]
+   (?:a(?=b))(?:c)            matches somewhere in 0 of 5461 strings
+   (?:(\w+)\1(?=b))(?:c)      matches somewhere in 0 of 5461 strings
+   (?:\w+\w+(?=b))(?:c)       matches somewhere in 0 of 5461 strings
+PASS JOIN1202D: R1 consistent with `pcrec.match.never` ("known at compile time"); core/holes/pattern's edge line unqualified (reported)
+== BLOCKS1202D: the carried building-blocks table
+   blocks_check: 8 checks, 0 failed; plants 8/8 caught; OK
+PASS BLOCKS1202D: blocks_check exit 0
+predfold1202d_model: 8 checks, 0 failed

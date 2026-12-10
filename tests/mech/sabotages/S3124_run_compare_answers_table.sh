@@ -7,7 +7,7 @@
 # (tests/memfn/d27_frame/): obs_plan_test_table_text_runcmp (TABLE where the text reads no offer), and
 # on its traced runs the kit's agreement, whose define-side reading kept the ruling.
 SAB_ID="S3124-run-compare-answers-table"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_ask.c"
 SAB_SUITES="memfnd27frame"
 SAB_DESC='plan_test answers TABLE for an offered position inside a run compare, whose text reads no table (D27 finding F4)'
 SAB_DOC_FIGURE='Validated by plant (lane d27fix, docs/dev/lanes/d27fix_report.md), by hand on a copy of the tree: D27_QUICK=1 tests/memfn/d27_frame/run.sh red. Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3124.'

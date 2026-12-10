@@ -24,6 +24,7 @@
 # a gate on purpose; someone moves the refinement next to the other
 # refinements in eqclasses, where every one of its neighbours is
 # unconditional, and the diff looks tidier than what it replaced.
+# Re-anchored (lane u2c2, 2026-12-03): ctx_collect is void since U2c-2 (its cap is the one decline exit), the trailing `return true;` is gone.
 SAB_ID="S71-wordctx-alphabet-unconditional"
 SAB_FILE="src/ir/dfa.c"
 SAB_SUITES="wordctxidentity harness"
@@ -33,7 +34,6 @@ SAB_COUNT=1
 SAB_BEFORE='            if (r == CTXROW_CTX) cbit[i] = (int8_t)k;
         }
     }
-    return true;
 }'
 SAB_AFTER='            if (r == CTXROW_CTX) cbit[i] = (int8_t)k;
         }
@@ -43,7 +43,6 @@ SAB_AFTER='            if (r == CTXROW_CTX) cbit[i] = (int8_t)k;
         cs->name = "ctx"; cs->desc = "SABOTAGE S71"; cs->row = CTXROW_CTX;
         memcpy(cs->bits, pcrec_cls_word_esc, 32);
     }
-    return true;
 }'
 
 # ---------------------------------------------------------------------------

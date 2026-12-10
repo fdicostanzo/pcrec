@@ -1,0 +1,529 @@
+m3	corpus	2213	2122	checker-forward:10 priming-forward:9 search:52 checker-reverse:3 reverse:2122 match-here:17	(?<=[a\\x{3b1}])x
+m245	corpus	2220	2122	checker-forward:10 priming-forward:9 search:59 checker-reverse:3 reverse:2122 match-here:17	(?<![a\\x{3b1}])x
+m247	corpus	2851	2392	checker-forward:178 priming-forward:15 search:206 checker-reverse:21 reverse:2392 match-here:39	(?<=.)x
+m248	corpus	2962	2392	checker-forward:178 priming-forward:15 search:317 checker-reverse:21 reverse:2392 match-here:39	(?<!.)x
+m250	corpus	2851	2392	checker-forward:178 priming-forward:15 search:206 checker-reverse:21 reverse:2392 match-here:39	(?<=[^a])x
+m251	corpus	2962	2392	checker-forward:178 priming-forward:15 search:317 checker-reverse:21 reverse:2392 match-here:39	(?<![^a])x
+m256	corpus	159012	93781	checker-forward:11818 priming-forward:305 search:30699 checker-reverse:21914 reverse:93781 match-here:495	(?<=\\p{L})x
+m257	corpus	188414	93781	checker-forward:11818 priming-forward:305 search:60101 checker-reverse:21914 reverse:93781 match-here:495	(?<!\\p{L})x
+m259	corpus	2851	2392	checker-forward:178 priming-forward:15 search:206 checker-reverse:21 reverse:2392 match-here:39	(?<=[\\x{0}-\\x{10FFFF}])x
+m260	corpus	2962	2392	checker-forward:178 priming-forward:15 search:317 checker-reverse:21 reverse:2392 match-here:39	(?<![\\x{0}-\\x{10FFFF}])x
+m262	corpus	2213	2122	checker-forward:10 priming-forward:9 search:52 checker-reverse:3 reverse:2122 match-here:17	(?<=(?i)s)x
+m263	corpus	2220	2122	checker-forward:10 priming-forward:9 search:59 checker-reverse:3 reverse:2122 match-here:17	(?<!(?i)s)x
+m265	corpus	2378	2218	checker-forward:23 priming-forward:11 search:95 checker-reverse:6 reverse:2218 match-here:25	(?<=(?i)[a-z])x
+m266	corpus	2410	2218	checker-forward:23 priming-forward:11 search:127 checker-reverse:6 reverse:2218 match-here:25	(?<!(?i)[a-z])x
+m272	corpus	2903	2357	checker-forward:178 priming-forward:20 search:277 checker-reverse:21 reverse:2357 retry:19 match-here:31	(?<!.)
+m305	corpus	2851	2392	checker-forward:178 priming-forward:15 search:206 checker-reverse:21 reverse:2392 match-here:39	(?<=[^a])a
+m306	corpus	6176	2663	checker-forward:24 search:2663 checker-reverse:85 priming-reverse:9 reverse:31 retry:1032 match-here:2332	(?![^a])
+m363	corpus	20	5	checker-forward:0 search:5 checker-reverse:1 priming-reverse:1 reverse:5 retry:3 match-here:5	(?=)
+m943	corpus	2290	2121	checker-forward:7 priming-forward:11 search:108 checker-reverse:2 reverse:2121 match-here:41	(?<=a)b|(?<=bc)d
+m949	corpus	2301	2094	checker-forward:7 priming-forward:13 search:130 checker-reverse:2 reverse:2094 match-here:55	\\b(?:(?<=bc)d|w)
+m950	corpus	2349	2130	checker-forward:7 priming-forward:11 search:140 checker-reverse:2 reverse:2130 match-here:59	(?<=ab)z|\\bw
+m951	corpus	2191	2077	checker-forward:7 priming-forward:11 search:68 checker-reverse:2 reverse:2077 match-here:26	\\b(?<=bc)d
+m952	corpus	2444	2162	checker-forward:10 priming-forward:12 search:190 checker-reverse:3 reverse:2162 match-here:67	(?<=abc)d|\\bx
+m970	corpus	2349	2130	checker-forward:7 priming-forward:11 search:140 checker-reverse:2 reverse:2130 match-here:59	(?:(?<=\xc3\xa9)a|\\bw)
+m979	corpus	40	19	search:12 reverse:19 match-here:9	(?<![a-])(?<!\\W)[ab]*?(?:ab|b)+
+m1000	corpus	2225	2109	checker-forward:7 priming-forward:11 search:70 checker-reverse:2 reverse:2109 match-here:26	\\B(?<=bc)d
+m1049	corpus	29	9	checker-forward:0 search:5 checker-reverse:1 priming-reverse:1 reverse:8 retry:9 match-here:5	[a-c]*?(?:(?=)|)
+m1068	corpus	106	56	checker-forward:0 search:56 checker-reverse:1 priming-reverse:1 reverse:22 match-here:26	[ab]{1,2}(?:(?=)|)A
+m1084	corpus	67	27	checker-forward:0 search:27 checker-reverse:1 priming-reverse:1 reverse:12 retry:11 match-here:15	-?(?:(?=)|)$
+m1089	corpus	71	29	checker-forward:0 search:29 checker-reverse:1 priming-reverse:1 reverse:22 match-here:18	[a-c]{1,2}(?:(?=)|)\\B
+m1097	corpus	80	43	checker-forward:0 search:43 checker-reverse:1 priming-reverse:1 reverse:16 match-here:19	\\w{1,2}(?:(?=)|)$
+m1105	corpus	64	28	checker-forward:0 search:28 checker-reverse:1 priming-reverse:1 reverse:19 match-here:15	\\s+(?:(?=)|)\\b
+m1121	corpus	53	21	checker-forward:0 search:21 checker-reverse:1 priming-reverse:1 reverse:14 match-here:16	[a-c]*(?:(?=)|)\\W
+m1122	corpus	164	91	checker-forward:0 search:91 checker-reverse:1 priming-reverse:1 reverse:28 match-here:43	[a-]{2,}(?:(?=)|)\\w
+m1130	corpus	77	48	checker-forward:0 search:48 checker-reverse:1 priming-reverse:1 reverse:9 match-here:18	[ab]{1,3}?(?!)-
+m1136	corpus	2393	2185	checker-forward:10 priming-forward:14 search:89 checker-reverse:3 reverse:2185 retry:46 match-here:46	\\w{0,}?(?<!a|bc)\\b
+m1145	corpus	2435	2094	checker-forward:10 priming-forward:21 search:230 checker-reverse:3 reverse:2094 match-here:77	[a-]{1,3}(?<=a|bc)\\b
+m1147	corpus	40	13	checker-forward:0 search:13 checker-reverse:1 priming-reverse:1 reverse:9 retry:8 match-here:8	[ab]{0,}?(?!)a*
+m1151	corpus	102	51	checker-forward:1 search:51 checker-reverse:2 priming-reverse:3 reverse:24 match-here:21	\\W{2}(?=a|)\\W
+m1153	corpus	2349	2094	checker-forward:10 priming-forward:21 search:142 checker-reverse:3 reverse:2094 match-here:79	\\d{1,3}(?<!a|bc)\\w
+m1170	corpus	70	23	checker-forward:0 search:13 checker-reverse:1 priming-reverse:1 reverse:19 retry:23 match-here:13	[^a]*(?=)b?
+m1173	corpus	120	49	checker-forward:1 search:49 checker-reverse:2 priming-reverse:3 reverse:28 match-here:37	-{0,2}?(?=a|)b
+m1180	corpus	142	73	checker-forward:1 search:38 checker-reverse:2 priming-reverse:5 reverse:73 match-here:23	[a-c]{2,}(?=a|)a*
+m1182	corpus	52	28	checker-forward:0 search:28 checker-reverse:1 priming-reverse:1 reverse:9 match-here:13	\\s+(?!)a*
+m1184	corpus	138	73	checker-forward:0 search:73 checker-reverse:1 priming-reverse:1 reverse:26 match-here:37	[a-]{1,2}(?=)\\W
+m1187	corpus	32	13	checker-forward:0 search:13 checker-reverse:1 priming-reverse:1 reverse:9 match-here:8	[a-]?(?!)b
+m1192	corpus	2379	2118	checker-forward:10 priming-forward:14 search:173 checker-reverse:3 reverse:2118 match-here:61	.+(?<=a|bc)\\b
+m1193	corpus	2271	2070	checker-forward:10 priming-forward:21 search:123 checker-reverse:3 reverse:2070 match-here:44	\\W{1,3}(?<=a|bc)b
+m1208	corpus	35	13	checker-forward:0 search:13 checker-reverse:1 priming-reverse:1 reverse:4 retry:8 match-here:8	.?(?!)\\b
+m1210	corpus	60	39	checker-forward:0 search:39 checker-reverse:1 priming-reverse:1 reverse:4 match-here:15	[a-]{1,3}(?!)
+m1231	corpus	58	25	checker-forward:1 search:25 checker-reverse:2 priming-reverse:2 reverse:15 match-here:13	[^a]{2}(?=a|)
+m1233	corpus	52	28	checker-forward:0 search:28 checker-reverse:1 priming-reverse:1 reverse:9 match-here:13	\\d{0,2}?(?!)\\w
+m1675	corpus	2254	2133	checker-forward:8 priming-forward:14 search:64 checker-reverse:2 reverse:2133 match-here:33	a*(?<=aa)b
+m1676	corpus	2262	2131	checker-forward:8 priming-forward:14 search:69 checker-reverse:2 reverse:2131 match-here:38	a*(?<!aa)b
+m1677	corpus	2220	2116	checker-forward:8 priming-forward:14 search:40 checker-reverse:2 reverse:2116 retry:23 match-here:17	a*?(?<=aa)
+m1678	corpus	2279	2126	checker-forward:8 priming-forward:14 search:69 checker-reverse:2 reverse:2126 retry:29 match-here:31	\\w*(?<=\\w\\w)\\b
+m1681	corpus	2142	2079	checker-forward:10 priming-forward:8 search:31 checker-reverse:2 reverse:2079 match-here:12	(?<=\\w\\W|\\W)\\w+
+m1899	corpus	37	13	checker-forward:0 checker-forward:0 search:13 checker-reverse:1 checker-reverse:1 priming-reverse:2 reverse:11 match-here:9	(?=(?m))+a
+m2002	corpus	5269	2100	checker-forward:2 search:2100 checker-reverse:7 priming-reverse:6 reverse:24 retry:1040 match-here:2090	(?=ab)|a
+m2032	corpus	2226	2122	checker-forward:12 priming-forward:9 search:60 checker-reverse:6 reverse:2122 match-here:17	(?<=(?:ab|ac|a{1,2}))x
+m2033	corpus	2226	2122	checker-forward:12 priming-forward:9 search:60 checker-reverse:6 reverse:2122 match-here:17	(?<=ab|ac|a{1,2})x
+m2034	corpus	2425	2251	checker-forward:26 priming-forward:12 search:102 checker-reverse:12 reverse:2251 match-here:22	(?<=foo|fob|fo{2,3}x)y
+m2035	corpus	2435	2239	checker-forward:28 priming-forward:12 search:117 checker-reverse:11 reverse:2239 match-here:28	(?<=x(?:abc|abd|aed)|y{1,2})z
+m2036	corpus	2427	2272	checker-forward:14 priming-forward:11 search:98 checker-reverse:9 reverse:2272 match-here:23	(?<=(?:abc|abde|ab))z
+m2037	corpus	2280	2116	checker-forward:70 priming-forward:9 search:57 checker-reverse:9 reverse:2116 match-here:19	(?<=(?:cat|bat|at){1,2})s
+m2040	corpus	2290	2173	checker-forward:11 priming-forward:10 search:70 checker-reverse:8 reverse:2173 match-here:18	(?<!(?:ab|ac)c?)x
+m2042	corpus	2299	2163	checker-forward:23 priming-forward:10 search:75 checker-reverse:6 reverse:2163 match-here:22	(?i)(?<=\xce\xb2|b{1,2})x
+m2043	corpus	2329	2186	checker-forward:26 priming-forward:10 search:75 checker-reverse:10 reverse:2186 match-here:22	(?<=\xc3\xa9a|\xc3\xa9b|\xc3\xa7{1,2})x
+m2044	corpus	2218	2104	checker-forward:5 priming-forward:8 search:69 checker-reverse:2 reverse:2104 match-here:30	(?<=a{1,2})(?:foo|fob|fox)
+m2045	corpus	2337	2094	checker-forward:33 priming-forward:13 search:134 checker-reverse:7 reverse:2094 match-here:56	(?:cat|bat)(?<=[cb]at|a{1,3}t)s
+m2046	corpus	2203	2082	checker-forward:10 priming-forward:6 search:72 checker-reverse:3 reverse:2082 match-here:30	(?:ab|ac)(?<=b|c{1,2})d
+m2048	corpus	2290	2113	checker-forward:5 checker-forward:7 priming-forward:20 search:99 checker-reverse:2 checker-reverse:3 reverse:2113 match-here:41	(?:ab(?<=b{1,2})c|ab(?<=ab|a)d)
+m2049	corpus	2397	2170	checker-forward:12 priming-forward:9 search:138 checker-reverse:4 reverse:2170 match-here:64	(?i)(?<=\xc3\xa9{1,2})(?:\xce\xb2a|\xce\xb2b)
+m2059	corpus	4466	2222	checker-forward:2 search:2222 checker-reverse:7 priming-reverse:10 reverse:93 match-here:2132	(?:ab|(?=ad)a|ad)
+m2135	corpus	2182	2102	checker-forward:7 priming-forward:9 search:47 checker-reverse:2 reverse:2102 match-here:15	(?<=ab)x
+m2136	corpus	4269	2116	checker-forward:3 search:2116 checker-reverse:10 priming-reverse:6 reverse:41 match-here:2093	(?=a|bc)\\w
+m2137	corpus	47	16	checker-forward:1 search:16 checker-reverse:2 priming-reverse:3 reverse:14 match-here:11	(?=a?)b
+m2644	corpus	2294	2136	checker-forward:8 priming-forward:9 search:108 checker-reverse:2 reverse:2136 match-here:31	(?<![a-z]{2})cat
+m2671	corpus	2269	2116	checker-forward:10 priming-forward:10 search:106 checker-reverse:2 reverse:2116 match-here:25	(?<=q.)ab
+m2681	corpus	2337	2156	checker-forward:10 priming-forward:10 search:112 checker-reverse:3 reverse:2156 match-here:46	(?<=xyz)a+xyz
+m2704	corpus	4429	2229	checker-forward:3 search:2229 checker-reverse:10 priming-reverse:5 reverse:45 match-here:2137	abc(?=def)
+m2745	corpus	2300	2140	checker-forward:7 priming-forward:9 search:98 checker-reverse:2 reverse:2140 match-here:44	(?<=qz)x?a:
+m2753	corpus	3278	2460	checker-forward:251 priming-forward:27 search:394 checker-reverse:20 reverse:2460 match-here:126	(?<=a{20})b{20}
+m2754	corpus	6503	3702	checker-forward:20 search:3702 checker-reverse:251 priming-reverse:22 reverse:148 match-here:2360	a{20}(?=bbbbbbbbbbbbbbbbbbbb)
+m2769	corpus	2332	2150	checker-forward:7 priming-forward:9 search:116 checker-reverse:2 reverse:2150 match-here:48	(?<=ab)(?i:cdef)
+m2791	corpus	2385	2122	checker-forward:7 priming-forward:7 search:176 checker-reverse:2 reverse:2122 match-here:68 landmark:3	xyz(?<=yz)abc
+m2792	corpus	2313	2153	checker-forward:10 priming-forward:10 search:101 checker-reverse:3 reverse:2153 match-here:36	(?<=foo)bar
+m2793	corpus	2283	2099	checker-forward:7 priming-forward:7 search:120 checker-reverse:2 reverse:2099 match-here:48	xy(?<!ab)cd
+m2803	corpus	4319	2164	checker-forward:2 search:2164 checker-reverse:7 priming-reverse:7 reverse:38 match-here:2101	x(?!ab)ac
+m2808	corpus	4441	2221	checker-forward:2 search:2221 checker-reverse:7 priming-reverse:7 reverse:75 match-here:2129	xy(?=ab)abzw
+m2809	corpus	6534	2252	checker-forward:2 checker-forward:7 priming-forward:9 search:2252 checker-reverse:2 checker-reverse:7 priming-reverse:9 reverse:2115 match-here:2131	ab(?!cd)(?<!xy)ce
+m2814	corpus	4305	2143	checker-forward:2 search:2143 checker-reverse:7 priming-reverse:7 reverse:47 match-here:2099	xy(?=bc)[bc]c
+m2817	corpus	2477	2109	checker-forward:10 checker-forward:8 priming-forward:24 search:259 checker-reverse:2 checker-reverse:3 reverse:2109 match-here:62	[ac][ac]cc(?<=acc)(?<=cc)d
+m2818	corpus	4270	2122	checker-forward:2 search:2122 checker-reverse:7 priming-reverse:7 reverse:40 match-here:2092	x(?=qr)[pq]r
+m2819	corpus	4414	2219	checker-forward:3 search:2219 checker-reverse:10 priming-reverse:10 reverse:43 match-here:2127 landmark:2	foo(?=bar)baz
+m2820	corpus	2218	2100	checker-forward:7 checker-forward:7 priming-forward:24 search:69 checker-reverse:2 checker-reverse:2 reverse:2100 match-here:7	(?<=ab)(?<=cb)c
+m2822	corpus	4414	2189	checker-forward:4 search:2189 checker-reverse:13 priming-reverse:13 reverse:72 match-here:2123	x(?:(?=abcd)ab)cd
+m2823	corpus	4741	2325	checker-forward:3 search:2325 checker-reverse:10 priming-reverse:17 reverse:189 match-here:2197	[xy](?:(?=apq)a.?)[pq][qz]zz
+m2825	corpus	4581	2306	checker-forward:3 search:2306 checker-reverse:10 priming-reverse:10 reverse:80 match-here:2172	x(?:foo(?=bar)baz)?y
+m2826	corpus	4546	2304	checker-forward:3 search:2304 checker-reverse:10 priming-reverse:10 reverse:67 match-here:2152	(?:foo(?=bar)baz|q)
+m2828	corpus	4	2	search:2 reverse:1 match-here:1	(?:foo(?=bar)baz){0}x
+m2829	corpus	4304	2131	checker-forward:3 search:2131 checker-reverse:14 priming-reverse:7 reverse:52 match-here:2097	x(?=ab|ac)a.
+m2830	corpus	4358	2160	checker-forward:4 search:2160 checker-reverse:13 priming-reverse:13 reverse:59 match-here:2109	(?:(?=abcd)ab)cd
+m2831	corpus	2185	2078	checker-forward:10 priming-forward:6 search:63 checker-reverse:2 reverse:2078 match-here:26	[ac]b(?<=ab|b)c
+m2832	corpus	4407	2155	checker-forward:3 search:2155 checker-reverse:10 priming-reverse:17 reverse:104 match-here:2118	(?:(?=abc)a.?)[bc]c
+m2833	corpus	2196	2083	checker-forward:7 priming-forward:7 search:68 checker-reverse:2 reverse:2083 match-here:29	y(?:x(?<=yx))z
+m2834	corpus	2497	2129	checker-forward:10 priming-forward:15 search:231 checker-reverse:3 reverse:2129 match-here:109	y*(?:ab(?<=xab)c)
+m2835	corpus	2418	2131	checker-forward:7 priming-forward:9 search:192 checker-reverse:2 reverse:2131 match-here:77	xy[ac]b(?:(?<=ab)b|c)
+m2837	corpus	4360	2178	checker-forward:2 search:2178 checker-reverse:7 priming-reverse:9 reverse:49 match-here:2115	x(?=ab)?a[bc]
+m2838	corpus	4463	2246	checker-forward:2 checker-forward:2 search:2246 checker-reverse:7 checker-reverse:7 priming-reverse:11 reverse:58 match-here:2130	(?:abc(?=ab)){2}
+m2840	corpus	4328	2164	checker-forward:2 search:2164 checker-reverse:7 priming-reverse:7 reverse:47 match-here:2101	x(?!ab)a[bc]
+m2841	corpus	2156	2085	checker-forward:10 priming-forward:8 search:37 checker-reverse:2 reverse:2085 match-here:14	(?<=ab|b)c
+m2842	corpus	2447	2195	checker-forward:7 priming-forward:9 search:187 checker-reverse:2 reverse:2195 match-here:47	(?<=ab)ab[a-z]*q
+m2846	corpus	3148	2655	checker-forward:49 priming-forward:23 search:358 checker-reverse:16 reverse:2655 match-here:47	(?<=Content-Length: )\\d
+m2847	corpus	2480	2240	checker-forward:19 priming-forward:13 search:164 checker-reverse:6 reverse:2240 match-here:38	(?<=foobar)\\d*x
+m2848	corpus	2181	2105	checker-forward:10 priming-forward:10 search:38 checker-reverse:3 reverse:2105 retry:6 match-here:9	(?<=foo)
+m2849	corpus	3564	2545	checker-forward:593 priming-forward:39 search:312 checker-reverse:32 reverse:2545 match-here:43	(?<=a{32})b
+m2850	corpus	3422	2522	checker-forward:251 priming-forward:27 search:455 checker-reverse:20 reverse:2522 match-here:147	(?<=aaaaaaaaaaaaaaaaaaaa)bbbbbbbbzbbbbbbbbbbb
+m2851	corpus	2281	2145	checker-forward:10 priming-forward:10 search:85 checker-reverse:3 reverse:2145 match-here:28	(?<=\xc3\xa9a)bc
+m2852	corpus	2182	2102	checker-forward:7 priming-forward:9 search:47 checker-reverse:2 reverse:2102 match-here:15	(?<=\\xc3\\xa9)x
+m2853	corpus	2528	2251	checker-forward:16 priming-forward:12 search:183 checker-reverse:5 reverse:2251 match-here:61	(?<=item )done
+m2856	corpus	6584	2231	checker-forward:10 checker-forward:3 priming-forward:10 search:2231 checker-reverse:10 checker-reverse:3 priming-reverse:5 reverse:2172 match-here:2140	(?<=foo)bar(?=baz)
+m2857	corpus	2830	2310	checker-forward:76 priming-forward:17 search:343 checker-reverse:10 reverse:2310 match-here:74	(?<=e{10})eeeeeqzx
+m2858	corpus	4436	2251	checker-forward:2 search:2251 checker-reverse:7 priming-reverse:4 reverse:35 match-here:2137	[a-z]?[a-z]a(?=bc)
+m2859	corpus	4579	2337	checker-forward:3 search:2337 checker-reverse:10 priming-reverse:5 reverse:59 match-here:2165	[0-9]?xyz(?=abc)
+m2860	corpus	6792	4012	checker-forward:20 search:4012 checker-reverse:167 priming-reverse:22 reverse:169 match-here:2402	aaaaaaaaaaaaaaaaaaaa(?=bbbbbzbbbbbbbbbbbbbb)
+m2861	corpus	5287	2127	checker-forward:3 search:2127 checker-reverse:10 priming-reverse:5 reverse:15 retry:1032 match-here:2095	(?=abc)
+m2862	corpus	6364	2140	checker-forward:2 search:2140 checker-reverse:7 priming-reverse:4 reverse:19 retry:2090 match-here:2102	[a-c]?(?=qz)
+m2863	corpus	4582	2336	checker-forward:2 search:2336 checker-reverse:7 priming-reverse:4 reverse:73 match-here:2160	qz\\w*x(?=yz)
+m2864	corpus	4666	2374	checker-forward:5 search:2374 checker-reverse:16 priming-reverse:7 reverse:68 match-here:2196	item(*pla: done)
+m2865	corpus	4448	2233	checker-forward:2 search:2233 checker-reverse:7 priming-reverse:4 reverse:61 match-here:2141	ab\\d?c(?=de)
+m2866	corpus	9153	2477	checker-forward:10 checker-forward:3 priming-forward:10 search:2477 checker-reverse:10 checker-reverse:3 priming-reverse:5 reverse:2274 retry:2180 match-here:2181	(?<=foo)\\w*(?=bar)
+m2867	corpus	4644	2380	checker-forward:4 search:2380 checker-reverse:13 priming-reverse:6 reverse:57 match-here:2180 landmark:4	\\d*xyz(?=abcd)
+m4985	corpus	4270	2131	checker-forward:2 search:2131 checker-reverse:7 priming-reverse:7 reverse:36 match-here:2087	(?=ab)abc
+m4998	corpus	66	31	checker-forward:0 search:31 checker-reverse:1 priming-reverse:1 reverse:17 match-here:16	a(?=)b
+m4999	corpus	32	13	checker-forward:0 search:13 checker-reverse:1 priming-reverse:1 reverse:9 match-here:8	a(?!)b
+m5000	corpus	43	13	checker-forward:0 search:13 checker-reverse:1 priming-reverse:1 reverse:10 retry:9 match-here:9	(?:(?!))|a
+m5004	corpus	4305	2127	checker-forward:3 search:2127 checker-reverse:10 priming-reverse:9 reverse:61 match-here:2095	(?=abc)ab
+m5005	corpus	4273	2132	checker-forward:2 search:2132 checker-reverse:7 priming-reverse:7 reverse:38 match-here:2087	(?=a)(?=ab)abc
+m5008	corpus	4325	2134	checker-forward:4 search:2134 checker-reverse:10 priming-reverse:14 reverse:66 match-here:2097	(?=(?:aa|a)b)a+b
+m5009	corpus	2232	2128	checker-forward:10 priming-forward:10 search:63 checker-reverse:3 reverse:2128 match-here:18	(?<=abc)x
+m5010	corpus	2182	2102	checker-forward:7 priming-forward:9 search:47 checker-reverse:2 reverse:2102 match-here:15	(?<=[ab][cd])x
+m5011	corpus	2201	2110	checker-forward:13 priming-forward:10 search:51 checker-reverse:3 reverse:2110 match-here:14	(?<=a{3})x
+m5012	corpus	2250	2136	checker-forward:15 priming-forward:11 search:67 checker-reverse:4 reverse:2136 match-here:17	(?<=(?:ab){2})x
+m5013	corpus	2254	2137	checker-forward:14 priming-forward:10 search:69 checker-reverse:4 reverse:2137 match-here:20	(?<=ab|cd)x
+m5014	corpus	2340	2180	checker-forward:23 priming-forward:11 search:95 checker-reverse:6 reverse:2180 match-here:25	(?<=ab|cd|ef)x
+m5015	corpus	2286	2152	checker-forward:14 priming-forward:10 search:86 checker-reverse:4 reverse:2152 match-here:20	(?<!ab|cd)x
+m5016	corpus	34	14	checker-forward:1 priming-forward:1 search:14 checker-reverse:0 reverse:9 match-here:9	(?<=)x
+m5017	corpus	20	8	checker-forward:1 priming-forward:1 search:8 checker-reverse:0 reverse:7 match-here:3	(?<!)x
+m5028	corpus	2168	2074	checker-forward:7 priming-forward:11 search:57 checker-reverse:2 reverse:2074 match-here:17	(?<=a)(?<=ab)c
+m5029	corpus	2192	2102	checker-forward:7 priming-forward:9 search:55 checker-reverse:2 reverse:2102 match-here:17	(?<=ab)(?<=b)c
+m5031	corpus	2169	2095	checker-forward:8 priming-forward:9 search:42 checker-reverse:2 reverse:2095 match-here:13	(?<=a{2})b
+m5032	corpus	2183	2104	checker-forward:8 priming-forward:9 search:47 checker-reverse:2 reverse:2104 match-here:13	(?<!a{2})b
+m5033	corpus	2254	2137	checker-forward:14 priming-forward:10 search:69 checker-reverse:4 reverse:2137 match-here:20	(?<=(?:ab|cd))x
+m5034	corpus	2340	2180	checker-forward:23 priming-forward:11 search:95 checker-reverse:6 reverse:2180 match-here:25	(?<=(?:ab|cd|ef))x
+m5035	corpus	2293	2163	checker-forward:18 priming-forward:10 search:75 checker-reverse:5 reverse:2163 match-here:22	(?<=(?:ab|cd)|e)x
+m5036	corpus	2293	2163	checker-forward:18 priming-forward:10 search:75 checker-reverse:5 reverse:2163 match-here:22	(?<=e|(?:ab|cd))x
+m5038	corpus	2254	2137	checker-forward:14 priming-forward:10 search:69 checker-reverse:4 reverse:2137 match-here:20	(?<=(?i:ab|cd))x
+m5039	corpus	2254	2137	checker-forward:14 priming-forward:10 search:69 checker-reverse:4 reverse:2137 match-here:20	(*plb:(?:ab|cd))x
+m5040	corpus	2286	2152	checker-forward:14 priming-forward:10 search:86 checker-reverse:4 reverse:2152 match-here:20	(?<!(?:ab|cd))x
+m5041	corpus	2262	2128	checker-forward:18 priming-forward:11 search:82 checker-reverse:4 reverse:2128 match-here:19	(?<=(?:a{2}|bc))x
+m5042	corpus	2292	2155	checker-forward:16 priming-forward:10 search:81 checker-reverse:6 reverse:2155 match-here:24	(?<=(?:a(?:b|c)|d(?:e|f)))x
+m5043	corpus	2213	2122	checker-forward:10 priming-forward:9 search:52 checker-reverse:3 reverse:2122 match-here:17	(?<=(?:a|bc))x
+m5044	corpus	2213	2122	checker-forward:10 priming-forward:9 search:52 checker-reverse:3 reverse:2122 match-here:17	(?<=(?i:a|bc))x
+m5045	corpus	2233	2131	checker-forward:13 priming-forward:9 search:57 checker-reverse:4 reverse:2131 match-here:19	(?<=(?:a|bc)|d)x
+m5046	corpus	2220	2122	checker-forward:10 priming-forward:9 search:59 checker-reverse:3 reverse:2122 match-here:17	(?<!(?:a|bc))x
+m5049	corpus	2171	2095	checker-forward:9 priming-forward:9 search:42 checker-reverse:3 reverse:2095 match-here:13	(?<=a{2,3})x
+m5050	corpus	51	21	checker-forward:2 priming-forward:5 search:21 checker-reverse:1 reverse:11 match-here:11	(?<=a?)x
+m5051	corpus	64	23	checker-forward:9 priming-forward:7 search:23 checker-reverse:3 reverse:11 match-here:11	(?<=a{0,3})x
+m5052	corpus	2269	2152	checker-forward:14 priming-forward:10 search:69 checker-reverse:4 reverse:2152 match-here:20	(?<=(?:a|bc)d)x
+m5057	corpus	51	21	checker-forward:2 priming-forward:5 search:21 checker-reverse:1 reverse:11 match-here:11	(?<=\\w?)x
+m5059	corpus	2140	2080	checker-forward:5 priming-forward:8 search:33 checker-reverse:2 reverse:2080 match-here:12	(?<=a{1,2})x
+m5061	corpus	2129	2075	checker-forward:5 priming-forward:8 search:29 checker-reverse:2 reverse:2075 match-here:10	(?<=a{1,2})a
+m5062	corpus	2193	2113	checker-forward:7 priming-forward:9 search:46 checker-reverse:3 reverse:2113 match-here:15	(?<!ab?)x
+m5066	corpus	2140	2080	checker-forward:5 priming-forward:8 search:33 checker-reverse:2 reverse:2080 match-here:12	(?<=a{1,2})b
+m5068	corpus	35283	32895	checker-forward:32895 priming-forward:8 search:33 checker-reverse:255 reverse:2080 match-here:12	(?<=a{1,255})x
+m5075	corpus	2157	2085	checker-forward:10 priming-forward:8 search:37 checker-reverse:3 reverse:2085 match-here:14	(?<=a{1,2}|b)x
+m5076	corpus	2218	2122	checker-forward:14 priming-forward:9 search:52 checker-reverse:4 reverse:2122 match-here:17	(?<=a{1,2}|bc)x
+m5077	corpus	2222	2113	checker-forward:15 priming-forward:10 search:64 checker-reverse:4 reverse:2113 match-here:16	(?<=a{2,3}|b)x
+m5078	corpus	2211	2102	checker-forward:30 priming-forward:9 search:47 checker-reverse:8 reverse:2102 match-here:15	(?<=\xc3\xa9{2,3}|\xc3\xa9)x
+m5079	corpus	2196	2080	checker-forward:54 priming-forward:8 search:33 checker-reverse:9 reverse:2080 match-here:12	(?<=a{1,9})x
+m5080	corpus	2159	2085	checker-forward:11 priming-forward:8 search:37 checker-reverse:4 reverse:2085 match-here:14	(?<=a{1,2}|b{1,2})x
+m5082	corpus	84	40	checker-forward:2 priming-forward:3 search:40 checker-reverse:1 reverse:19 match-here:19	\xc3\xa9(?<=a{0,1})
+m5089	corpus	2213	2122	checker-forward:10 priming-forward:9 search:52 checker-reverse:3 reverse:2122 match-here:17	(?<=bc|d)x
+m5090	corpus	2220	2122	checker-forward:10 priming-forward:9 search:59 checker-reverse:3 reverse:2122 match-here:17	(?<!bc|d)x
+m5092	corpus	2213	2122	checker-forward:10 priming-forward:9 search:52 checker-reverse:3 reverse:2122 match-here:17	(?<=a|bc)x
+m5093	corpus	2378	2218	checker-forward:23 priming-forward:11 search:95 checker-reverse:6 reverse:2218 match-here:25	(?<=a|bc|def)x
+m5094	corpus	2220	2122	checker-forward:10 priming-forward:9 search:59 checker-reverse:3 reverse:2122 match-here:17	(?<!a|bc)x
+m5098	corpus	2269	2152	checker-forward:14 priming-forward:10 search:69 checker-reverse:4 reverse:2152 match-here:20	(?<=x|abc)y
+m5099	corpus	2213	2122	checker-forward:10 priming-forward:9 search:52 checker-reverse:3 reverse:2122 match-here:17	(?<=ab|c)x
+m5100	corpus	2234	2122	checker-forward:10 priming-forward:12 search:70 checker-reverse:3 reverse:2122 match-here:17	(?<=a|bc)*x
+m5101	corpus	2266	2075	checker-forward:14 priming-forward:12 search:109 checker-reverse:4 reverse:2075 match-here:52	a(?<=a|xbc)b
+m5102	corpus	51	21	checker-forward:2 priming-forward:5 search:21 checker-reverse:1 reverse:11 match-here:11	(?<=|a)x
+m5103	corpus	51	21	checker-forward:2 priming-forward:5 search:21 checker-reverse:1 reverse:11 match-here:11	(?<=a|)x
+m5104	corpus	32	13	checker-forward:2 priming-forward:5 search:13 checker-reverse:1 reverse:8 match-here:3	(?<!a|)x
+m5113	corpus	4270	2131	checker-forward:2 search:2131 checker-reverse:7 priming-reverse:7 reverse:36 match-here:2087	(?*ab)abc
+m5118	corpus	2182	2102	checker-forward:7 priming-forward:9 search:47 checker-reverse:2 reverse:2102 match-here:15	(?<*ab)c
+m5119	corpus	2213	2122	checker-forward:10 priming-forward:9 search:52 checker-reverse:3 reverse:2122 match-here:17	(?<*a|bc)x
+m5132	corpus	2221	2131	checker-forward:7 priming-forward:9 search:55 checker-reverse:2 reverse:2131 match-here:17	(?<!ab)c+
+m5133	corpus	2254	2129	checker-forward:7 priming-forward:9 search:67 checker-reverse:2 reverse:2129 retry:23 match-here:17	(?<!b\\n)c*$
+m5134	corpus	2391	2171	checker-forward:7 priming-forward:9 search:150 checker-reverse:2 reverse:2171 match-here:52	(?<!ab)c+\\d{4}
+m5135	corpus	2254	2129	checker-forward:7 priming-forward:9 search:67 checker-reverse:2 reverse:2129 retry:23 match-here:17	(?<!ab)c*\\z
+m5136	corpus	2198	2085	checker-forward:8 priming-forward:9 search:72 checker-reverse:2 reverse:2085 match-here:22	(?<![a-z]{2})\\b\\w+
+m5137	corpus	2259	2144	checker-forward:8 priming-forward:9 search:74 checker-reverse:2 reverse:2144 match-here:22	(?<![a-z]{2})\\B\\w+
+m5138	corpus	2282	2095	checker-forward:7 priming-forward:14 search:120 checker-reverse:2 reverse:2095 match-here:44	[ab]+(?<=ab)$
+m5139	corpus	2295	2098	checker-forward:7 priming-forward:14 search:125 checker-reverse:2 reverse:2098 match-here:49	[ab]+(?<!ab)$
+m5140	corpus	2183	2108	checker-forward:8 priming-forward:9 search:43 checker-reverse:2 reverse:2108 match-here:13	(?<![\\s\\S]{2})c+
+m5141	corpus	60461	45751	checker-forward:45751 priming-forward:307 search:4519 checker-reverse:300 reverse:9271 match-here:313	(?<!x{300})c+
+m5142	corpus	2369	2117	checker-forward:7 priming-forward:13 search:148 checker-reverse:2 reverse:2117 match-here:82	c$|\\Z\\w(?<=\\nb)$
+m5143	corpus	2533	2142	checker-forward:8 priming-forward:18 search:265 checker-reverse:2 reverse:2142 match-here:98	c|\\z\\w+(?<=[^a]b)
+m5144	corpus	2164	2074	checker-forward:7 priming-forward:9 search:55 checker-reverse:2 reverse:2074 match-here:17	(?<=ab)(?<!b)c
+m5145	corpus	2194	2077	checker-forward:10 priming-forward:10 search:73 checker-reverse:3 reverse:2077 match-here:21	(?<=abc)(?<!c)d
+m5146	corpus	2164	2074	checker-forward:7 priming-forward:9 search:55 checker-reverse:2 reverse:2074 match-here:17	(?<=a[bc])(?<![bc])x
+m5147	corpus	2154	2071	checker-forward:8 priming-forward:9 search:49 checker-reverse:2 reverse:2071 match-here:15	(?<=aa)(?<!a)x
+m5148	corpus	2206	2100	checker-forward:7 checker-forward:7 priming-forward:24 search:57 checker-reverse:2 checker-reverse:2 reverse:2100 match-here:7	(?<=b)(?<!ab)(?<=ab)c
+m5150	corpus	2182	2102	checker-forward:7 priming-forward:9 search:47 checker-reverse:2 reverse:2102 match-here:15	(?<=ab)c
+m5151	corpus	2182	2102	checker-forward:7 priming-forward:9 search:47 checker-reverse:2 reverse:2102 match-here:15	(?<=a[bc])x
+m5152	corpus	2199	2113	checker-forward:7 priming-forward:9 search:53 checker-reverse:2 reverse:2113 match-here:15	(?<!ab)c
+m5153	corpus	2183	2085	checker-forward:7 priming-forward:9 search:53 checker-reverse:2 reverse:2085 match-here:27	x(?<=ax)
+m5154	corpus	2196	2085	checker-forward:7 priming-forward:11 search:62 checker-reverse:2 reverse:2085 match-here:29	(?<=a)b(?<=ab)
+m5155	corpus	4322	2130	checker-forward:2 search:2130 checker-reverse:7 priming-reverse:11 reverse:68 match-here:2104	x*(?=ab)[ab]+
+m5156	corpus	2234	2125	checker-forward:19 priming-forward:11 search:60 checker-reverse:4 reverse:2125 match-here:15	(?<=aaaa)x
+m5157	corpus	2216	2119	checker-forward:11 priming-forward:10 search:57 checker-reverse:3 reverse:2119 match-here:16	(?<=aab)x
+m5158	corpus	2192	2108	checker-forward:7 priming-forward:9 search:49 checker-reverse:2 reverse:2108 match-here:17	(?<=ab)c+
+m5159	corpus	2266	2179	checker-forward:13 priming-forward:10 search:47 checker-reverse:3 reverse:2179 match-here:14	(?<=b{3})b+
+m5160	corpus	2193	2122	checker-forward:8 priming-forward:9 search:39 checker-reverse:2 reverse:2122 match-here:13	(?<=[a-z]{2})[a-z]+
+m5161	corpus	2372	2266	checker-forward:13 priming-forward:11 search:49 checker-reverse:4 reverse:2266 retry:17 match-here:12	(?<=ab{3})b*
+m5162	corpus	2324	2176	checker-forward:19 priming-forward:13 search:89 checker-reverse:6 reverse:2176 match-here:21	(?<=a\\d{5})c+
+m5163	corpus	2504	2193	checker-forward:7 priming-forward:9 search:192 checker-reverse:2 reverse:2193 match-here:101	(?<=ab)\\d{4,8}c
+m5164	corpus	2237	2106	checker-forward:7 priming-forward:9 search:73 checker-reverse:2 reverse:2106 retry:23 match-here:17	(?<=ab)c*\\z
+m5165	corpus	4383	2207	checker-forward:3 search:2207 checker-reverse:10 priming-reverse:5 reverse:37 match-here:2121	bar(?=baz)
+m5166	corpus	4238	2116	checker-forward:2 search:2116 checker-reverse:7 priming-reverse:4 reverse:19 match-here:2090	z(?=ab)
+m5167	corpus	60098	45751	checker-forward:300 search:8067 checker-reverse:45751 priming-reverse:302 reverse:613 match-here:5065	x(?=y{300})
+m5168	corpus	2142	2140	checker-forward:2 attempt:2140	^(?:abcd\\b|ab(?=cd))
+m5169	corpus	2092	2090	checker-forward:2 attempt:2090	^a(?=bc)
+m5170	corpus	4593	2245	checker-forward:2 search:2245 checker-reverse:7 priming-reverse:11 reverse:180 match-here:2148	abcd\\b|ab(?=cd)d*
+m5171	corpus	4403	2195	checker-forward:2 search:2195 checker-reverse:7 priming-reverse:8 reverse:74 match-here:2114 landmark:3	[a-z]+@(?=x\\n)x$
+m5172	corpus	2254	2160	checker-forward:14 priming-forward:10 search:36 checker-reverse:4 reverse:2160 retry:18 match-here:12	(?<=c|zca)a*
+m5173	corpus	55967	45751	checker-forward:45751 priming-forward:307 search:2726 checker-reverse:300 reverse:6570 match-here:313	(?<=a{300})c+
+m5219	corpus	2440	2231	checker-forward:34 priming-forward:12 search:125 checker-reverse:8 reverse:2231 match-here:30	(?<=ab|cd|ef|gh)x
+m5220	corpus	2601	2268	checker-forward:34 priming-forward:14 search:218 checker-reverse:8 reverse:2268 match-here:59	(?<=ab|cd|ef|gh)x|q
+m5221	corpus	2514	2254	checker-forward:34 priming-forward:12 search:176 checker-reverse:8 reverse:2254 match-here:30	(?<!ab|cd|ef|gh)x
+m5225	corpus	2291	2147	checker-forward:25 priming-forward:12 search:84 checker-reverse:5 reverse:2147 match-here:18	(?<=a{3}|bb)x
+m5226	corpus	2178	2095	checker-forward:14 priming-forward:9 search:42 checker-reverse:5 reverse:2095 match-here:13	(?<=(?:a{2})|(?:a{3}))x
+m5233	corpus	2571	2266	checker-forward:71 priming-forward:17 search:180 checker-reverse:10 reverse:2266 match-here:27	(?<=a|bb|ccc|dddd)X
+m5234	corpus	34	13	checker-forward:0 search:13 checker-reverse:1 priming-reverse:1 reverse:10 match-here:9	(?=)z
+m5235	corpus	34	13	checker-forward:0 search:13 checker-reverse:1 priming-reverse:1 reverse:10 match-here:9	z(?=)
+m5236	corpus	66	31	checker-forward:0 search:31 checker-reverse:1 priming-reverse:1 reverse:17 match-here:16	y(?=)z
+m5237	corpus	56	21	checker-forward:0 search:21 checker-reverse:1 priming-reverse:1 reverse:17 match-here:16	(?:(?=)z|w)
+m5238	corpus	34	13	checker-forward:0 search:13 checker-reverse:1 priming-reverse:1 reverse:10 match-here:9	(?=)*z
+m5255	corpus	4212	2077	checker-forward:3 search:2077 checker-reverse:10 priming-reverse:7 reverse:47 match-here:2068	(?=abc)z
+m5256	corpus	4299	2151	checker-forward:3 search:2151 checker-reverse:10 priming-reverse:5 reverse:23 match-here:2107	z(?=abc)
+m5257	corpus	4245	2096	checker-forward:3 search:2096 checker-reverse:10 priming-reverse:7 reverse:51 match-here:2078	y(?=abc)z
+m5258	corpus	4304	2102	checker-forward:3 search:2102 checker-reverse:10 priming-reverse:9 reverse:94 match-here:2086	(?:(?=abc)z|w)
+m5259	corpus	4256	2096	checker-forward:3 search:2096 checker-reverse:10 priming-reverse:10 reverse:55 match-here:2082	(?=abc)*z
+m5262	corpus	4226	2080	checker-forward:4 search:2080 checker-reverse:14 priming-reverse:7 reverse:51 match-here:2070	(?=ab|cd)z
+m5263	corpus	4324	2163	checker-forward:4 search:2163 checker-reverse:14 priming-reverse:5 reverse:25 match-here:2113	z(?=ab|cd)
+m5264	corpus	4262	2101	checker-forward:4 search:2101 checker-reverse:14 priming-reverse:7 reverse:55 match-here:2081	y(?=ab|cd)z
+m5265	corpus	4328	2108	checker-forward:4 search:2108 checker-reverse:14 priming-reverse:9 reverse:103 match-here:2090	(?:(?=ab|cd)z|w)
+m5266	corpus	4276	2102	checker-forward:4 search:2102 checker-reverse:14 priming-reverse:10 reverse:60 match-here:2086	(?=ab|cd)*z
+m5269	corpus	4200	2077	checker-forward:3 search:2077 checker-reverse:10 priming-reverse:6 reverse:36 match-here:2068	(?=a|bc)z
+m5270	corpus	4274	2133	checker-forward:3 search:2133 checker-reverse:10 priming-reverse:4 reverse:21 match-here:2103	z(?=a|bc)
+m5271	corpus	4232	2096	checker-forward:3 search:2096 checker-reverse:10 priming-reverse:6 reverse:39 match-here:2078	y(?=a|bc)z
+m5272	corpus	4282	2102	checker-forward:3 search:2102 checker-reverse:10 priming-reverse:8 reverse:73 match-here:2086	(?:(?=a|bc)z|w)
+m5273	corpus	4244	2096	checker-forward:3 search:2096 checker-reverse:10 priming-reverse:9 reverse:44 match-here:2082	(?=a|bc)*z
+m5297	corpus	20	8	checker-forward:0 search:7 checker-reverse:1 priming-reverse:1 reverse:8 match-here:3	(?!)z
+m5298	corpus	24	11	checker-forward:0 search:11 checker-reverse:1 priming-reverse:1 reverse:4 match-here:7	z(?!)
+m5299	corpus	32	13	checker-forward:0 search:13 checker-reverse:1 priming-reverse:1 reverse:9 match-here:8	y(?!)z
+m5300	corpus	46	17	checker-forward:0 search:16 checker-reverse:1 priming-reverse:1 reverse:17 match-here:11	(?:(?!)z|w)
+m5301	corpus	34	13	checker-forward:0 search:13 checker-reverse:1 priming-reverse:1 reverse:10 match-here:9	(?!)*z
+m5318	corpus	4236	2089	checker-forward:3 search:2089 checker-reverse:10 priming-reverse:7 reverse:52 match-here:2075	(?!abc)z
+m5319	corpus	4336	2172	checker-forward:3 search:2172 checker-reverse:10 priming-reverse:5 reverse:23 match-here:2123	z(?!abc)
+m5320	corpus	4297	2126	checker-forward:3 search:2126 checker-reverse:10 priming-reverse:7 reverse:65 match-here:2086	y(?!abc)z
+m5321	corpus	4320	2110	checker-forward:3 search:2110 checker-reverse:10 priming-reverse:9 reverse:94 match-here:2094	(?:(?!abc)z|w)
+m5322	corpus	4256	2096	checker-forward:3 search:2096 checker-reverse:10 priming-reverse:10 reverse:55 match-here:2082	(?!abc)*z
+m5325	corpus	4254	2094	checker-forward:4 search:2094 checker-reverse:14 priming-reverse:7 reverse:57 match-here:2078	(?!ab|cd)z
+m5326	corpus	4348	2178	checker-forward:4 search:2178 checker-reverse:14 priming-reverse:5 reverse:25 match-here:2122	z(?!ab|cd)
+m5327	corpus	4321	2135	checker-forward:4 search:2135 checker-reverse:14 priming-reverse:7 reverse:71 match-here:2090	y(?!ab|cd)z
+m5328	corpus	4346	2117	checker-forward:4 search:2117 checker-reverse:14 priming-reverse:9 reverse:103 match-here:2099	(?:(?!ab|cd)z|w)
+m5329	corpus	4276	2102	checker-forward:4 search:2102 checker-reverse:14 priming-reverse:10 reverse:60 match-here:2086	(?!ab|cd)*z
+m5332	corpus	4224	2089	checker-forward:3 search:2089 checker-reverse:10 priming-reverse:6 reverse:41 match-here:2075	(?!a|bc)z
+m5333	corpus	4279	2138	checker-forward:3 search:2138 checker-reverse:10 priming-reverse:4 reverse:21 match-here:2103	z(?!a|bc)
+m5334	corpus	4284	2126	checker-forward:3 search:2126 checker-reverse:10 priming-reverse:6 reverse:53 match-here:2086	y(?!a|bc)z
+m5335	corpus	4298	2110	checker-forward:3 search:2110 checker-reverse:10 priming-reverse:8 reverse:73 match-here:2094	(?:(?!a|bc)z|w)
+m5336	corpus	4244	2096	checker-forward:3 search:2096 checker-reverse:10 priming-reverse:9 reverse:44 match-here:2082	(?!a|bc)*z
+m5360	corpus	34	14	checker-forward:1 priming-forward:1 search:14 checker-reverse:0 reverse:9 match-here:9	(?<=)z
+m5361	corpus	34	14	checker-forward:1 priming-forward:1 search:14 checker-reverse:0 reverse:9 match-here:9	z(?<=)
+m5362	corpus	66	32	checker-forward:1 priming-forward:1 search:32 checker-reverse:0 reverse:16 match-here:16	y(?<=)z
+m5363	corpus	56	22	checker-forward:1 priming-forward:1 search:22 checker-reverse:0 reverse:16 match-here:16	(?:(?<=)z|w)
+m5364	corpus	34	14	checker-forward:1 priming-forward:1 search:14 checker-reverse:0 reverse:9 match-here:9	(?<=)*z
+m5379	corpus	2232	2128	checker-forward:10 priming-forward:10 search:63 checker-reverse:3 reverse:2128 match-here:18	(?<=abc)z
+m5380	corpus	2211	2063	checker-forward:10 priming-forward:12 search:83 checker-reverse:3 reverse:2063 match-here:40	z(?<=abc)
+m5381	corpus	2232	2072	checker-forward:10 priming-forward:12 search:91 checker-reverse:3 reverse:2072 match-here:44	y(?<=abc)z
+m5382	corpus	2319	2151	checker-forward:10 priming-forward:12 search:106 checker-reverse:3 reverse:2151 match-here:37	(?:(?<=abc)z|w)
+m5383	corpus	2261	2128	checker-forward:10 priming-forward:13 search:89 checker-reverse:3 reverse:2128 match-here:18	(?<=abc)*z
+m5386	corpus	2254	2137	checker-forward:14 priming-forward:10 search:69 checker-reverse:4 reverse:2137 match-here:20	(?<=ab|cd)z
+m5387	corpus	2225	2064	checker-forward:14 priming-forward:10 search:89 checker-reverse:4 reverse:2064 match-here:44	z(?<=ab|cd)
+m5388	corpus	2247	2074	checker-forward:14 priming-forward:10 search:97 checker-reverse:4 reverse:2074 match-here:48	y(?<=ab|cd)z
+m5389	corpus	2349	2162	checker-forward:14 priming-forward:12 search:116 checker-reverse:4 reverse:2162 match-here:41	(?:(?<=ab|cd)z|w)
+m5390	corpus	2286	2137	checker-forward:14 priming-forward:13 search:98 checker-reverse:4 reverse:2137 match-here:20	(?<=ab|cd)*z
+m5393	corpus	2213	2122	checker-forward:10 priming-forward:9 search:52 checker-reverse:3 reverse:2122 match-here:17	(?<=a|bc)z
+m5394	corpus	2177	2063	checker-forward:10 priming-forward:9 search:62 checker-reverse:3 reverse:2063 match-here:30	z(?<=a|bc)
+m5395	corpus	2195	2072	checker-forward:10 priming-forward:9 search:68 checker-reverse:3 reverse:2072 match-here:33	y(?<=a|bc)z
+m5396	corpus	2290	2145	checker-forward:10 priming-forward:11 search:85 checker-reverse:3 reverse:2145 match-here:36	(?:(?<=a|bc)z|w)
+m5397	corpus	2234	2122	checker-forward:10 priming-forward:12 search:70 checker-reverse:3 reverse:2122 match-here:17	(?<=a|bc)*z
+m5414	corpus	20	8	checker-forward:1 priming-forward:1 search:8 checker-reverse:0 reverse:7 match-here:3	(?<!)z
+m5415	corpus	24	12	checker-forward:1 priming-forward:1 search:12 checker-reverse:0 reverse:3 match-here:7	z(?<!)
+m5416	corpus	32	14	checker-forward:1 priming-forward:1 search:14 checker-reverse:0 reverse:8 match-here:8	y(?<!)z
+m5417	corpus	46	17	checker-forward:1 priming-forward:1 search:17 checker-reverse:0 reverse:16 match-here:11	(?:(?<!)z|w)
+m5418	corpus	34	14	checker-forward:1 priming-forward:1 search:14 checker-reverse:0 reverse:9 match-here:9	(?<!)*z
+m5433	corpus	2273	2154	checker-forward:10 priming-forward:10 search:78 checker-reverse:3 reverse:2154 match-here:18	(?<!abc)z
+m5434	corpus	2226	2068	checker-forward:10 priming-forward:12 search:88 checker-reverse:3 reverse:2068 match-here:45	z(?<!abc)
+m5435	corpus	2282	2078	checker-forward:10 priming-forward:12 search:121 checker-reverse:3 reverse:2078 match-here:58	y(?<!abc)z
+m5436	corpus	2367	2181	checker-forward:10 priming-forward:12 search:123 checker-reverse:3 reverse:2181 match-here:38	(?:(?<!abc)z|w)
+m5437	corpus	2287	2154	checker-forward:10 priming-forward:13 search:89 checker-reverse:3 reverse:2154 match-here:18	(?<!abc)*z
+m5440	corpus	2286	2152	checker-forward:14 priming-forward:10 search:86 checker-reverse:4 reverse:2152 match-here:20	(?<!ab|cd)z
+m5441	corpus	2243	2070	checker-forward:14 priming-forward:10 search:95 checker-reverse:4 reverse:2070 match-here:50	z(?<!ab|cd)
+m5442	corpus	2304	2081	checker-forward:14 priming-forward:10 search:131 checker-reverse:4 reverse:2081 match-here:64	y(?<!ab|cd)z
+m5443	corpus	2386	2179	checker-forward:14 priming-forward:12 search:135 checker-reverse:4 reverse:2179 match-here:42	(?:(?<!ab|cd)z|w)
+m5444	corpus	2301	2152	checker-forward:14 priming-forward:13 search:98 checker-reverse:4 reverse:2152 match-here:20	(?<!ab|cd)*z
+m5447	corpus	2220	2122	checker-forward:10 priming-forward:9 search:59 checker-reverse:3 reverse:2122 match-here:17	(?<!a|bc)z
+m5448	corpus	2192	2068	checker-forward:10 priming-forward:9 search:67 checker-reverse:3 reverse:2068 match-here:35	z(?<!a|bc)
+m5449	corpus	2245	2078	checker-forward:10 priming-forward:9 search:98 checker-reverse:3 reverse:2078 match-here:47	y(?<!a|bc)z
+m5450	corpus	2298	2145	checker-forward:10 priming-forward:11 search:93 checker-reverse:3 reverse:2145 match-here:36	(?:(?<!a|bc)z|w)
+m5451	corpus	2234	2122	checker-forward:10 priming-forward:12 search:70 checker-reverse:3 reverse:2122 match-here:17	(?<!a|bc)*z
+m5468	corpus	34	13	checker-forward:0 search:13 checker-reverse:1 priming-reverse:1 reverse:10 match-here:9	(?*)z
+m5469	corpus	34	13	checker-forward:0 search:13 checker-reverse:1 priming-reverse:1 reverse:10 match-here:9	z(?*)
+m5470	corpus	66	31	checker-forward:0 search:31 checker-reverse:1 priming-reverse:1 reverse:17 match-here:16	y(?*)z
+m5471	corpus	56	21	checker-forward:0 search:21 checker-reverse:1 priming-reverse:1 reverse:17 match-here:16	(?:(?*)z|w)
+m5472	corpus	34	13	checker-forward:0 search:13 checker-reverse:1 priming-reverse:1 reverse:10 match-here:9	(?*)*z
+m5489	corpus	4212	2077	checker-forward:3 search:2077 checker-reverse:10 priming-reverse:7 reverse:47 match-here:2068	(?*abc)z
+m5490	corpus	4299	2151	checker-forward:3 search:2151 checker-reverse:10 priming-reverse:5 reverse:23 match-here:2107	z(?*abc)
+m5491	corpus	4245	2096	checker-forward:3 search:2096 checker-reverse:10 priming-reverse:7 reverse:51 match-here:2078	y(?*abc)z
+m5492	corpus	4304	2102	checker-forward:3 search:2102 checker-reverse:10 priming-reverse:9 reverse:94 match-here:2086	(?:(?*abc)z|w)
+m5493	corpus	4256	2096	checker-forward:3 search:2096 checker-reverse:10 priming-reverse:10 reverse:55 match-here:2082	(?*abc)*z
+m5496	corpus	4226	2080	checker-forward:4 search:2080 checker-reverse:14 priming-reverse:7 reverse:51 match-here:2070	(?*ab|cd)z
+m5497	corpus	4324	2163	checker-forward:4 search:2163 checker-reverse:14 priming-reverse:5 reverse:25 match-here:2113	z(?*ab|cd)
+m5498	corpus	4262	2101	checker-forward:4 search:2101 checker-reverse:14 priming-reverse:7 reverse:55 match-here:2081	y(?*ab|cd)z
+m5499	corpus	4328	2108	checker-forward:4 search:2108 checker-reverse:14 priming-reverse:9 reverse:103 match-here:2090	(?:(?*ab|cd)z|w)
+m5500	corpus	4276	2102	checker-forward:4 search:2102 checker-reverse:14 priming-reverse:10 reverse:60 match-here:2086	(?*ab|cd)*z
+m5503	corpus	4200	2077	checker-forward:3 search:2077 checker-reverse:10 priming-reverse:6 reverse:36 match-here:2068	(?*a|bc)z
+m5504	corpus	4274	2133	checker-forward:3 search:2133 checker-reverse:10 priming-reverse:4 reverse:21 match-here:2103	z(?*a|bc)
+m5505	corpus	4232	2096	checker-forward:3 search:2096 checker-reverse:10 priming-reverse:6 reverse:39 match-here:2078	y(?*a|bc)z
+m5506	corpus	4282	2102	checker-forward:3 search:2102 checker-reverse:10 priming-reverse:8 reverse:73 match-here:2086	(?:(?*a|bc)z|w)
+m5507	corpus	4244	2096	checker-forward:3 search:2096 checker-reverse:10 priming-reverse:9 reverse:44 match-here:2082	(?*a|bc)*z
+m5531	corpus	34	14	checker-forward:1 priming-forward:1 search:14 checker-reverse:0 reverse:9 match-here:9	(?<*)z
+m5532	corpus	34	14	checker-forward:1 priming-forward:1 search:14 checker-reverse:0 reverse:9 match-here:9	z(?<*)
+m5533	corpus	66	32	checker-forward:1 priming-forward:1 search:32 checker-reverse:0 reverse:16 match-here:16	y(?<*)z
+m5534	corpus	56	22	checker-forward:1 priming-forward:1 search:22 checker-reverse:0 reverse:16 match-here:16	(?:(?<*)z|w)
+m5535	corpus	34	14	checker-forward:1 priming-forward:1 search:14 checker-reverse:0 reverse:9 match-here:9	(?<*)*z
+m5550	corpus	2232	2128	checker-forward:10 priming-forward:10 search:63 checker-reverse:3 reverse:2128 match-here:18	(?<*abc)z
+m5551	corpus	2211	2063	checker-forward:10 priming-forward:12 search:83 checker-reverse:3 reverse:2063 match-here:40	z(?<*abc)
+m5552	corpus	2232	2072	checker-forward:10 priming-forward:12 search:91 checker-reverse:3 reverse:2072 match-here:44	y(?<*abc)z
+m5553	corpus	2319	2151	checker-forward:10 priming-forward:12 search:106 checker-reverse:3 reverse:2151 match-here:37	(?:(?<*abc)z|w)
+m5554	corpus	2261	2128	checker-forward:10 priming-forward:13 search:89 checker-reverse:3 reverse:2128 match-here:18	(?<*abc)*z
+m5557	corpus	2254	2137	checker-forward:14 priming-forward:10 search:69 checker-reverse:4 reverse:2137 match-here:20	(?<*ab|cd)z
+m5558	corpus	2225	2064	checker-forward:14 priming-forward:10 search:89 checker-reverse:4 reverse:2064 match-here:44	z(?<*ab|cd)
+m5559	corpus	2247	2074	checker-forward:14 priming-forward:10 search:97 checker-reverse:4 reverse:2074 match-here:48	y(?<*ab|cd)z
+m5560	corpus	2349	2162	checker-forward:14 priming-forward:12 search:116 checker-reverse:4 reverse:2162 match-here:41	(?:(?<*ab|cd)z|w)
+m5561	corpus	2286	2137	checker-forward:14 priming-forward:13 search:98 checker-reverse:4 reverse:2137 match-here:20	(?<*ab|cd)*z
+m5564	corpus	2213	2122	checker-forward:10 priming-forward:9 search:52 checker-reverse:3 reverse:2122 match-here:17	(?<*a|bc)z
+m5565	corpus	2177	2063	checker-forward:10 priming-forward:9 search:62 checker-reverse:3 reverse:2063 match-here:30	z(?<*a|bc)
+m5566	corpus	2195	2072	checker-forward:10 priming-forward:9 search:68 checker-reverse:3 reverse:2072 match-here:33	y(?<*a|bc)z
+m5567	corpus	2290	2145	checker-forward:10 priming-forward:11 search:85 checker-reverse:3 reverse:2145 match-here:36	(?:(?<*a|bc)z|w)
+m5568	corpus	2234	2122	checker-forward:10 priming-forward:12 search:70 checker-reverse:3 reverse:2122 match-here:17	(?<*a|bc)*z
+m5586	corpus	2252	2147	checker-forward:11 priming-forward:10 search:64 checker-reverse:4 reverse:2147 match-here:16	(?<=a{2}b{0,1})x
+m5611	corpus	66	32	checker-forward:1 priming-forward:1 search:32 checker-reverse:0 reverse:16 match-here:16	a(?<=)b
+m5612	corpus	32	14	checker-forward:1 priming-forward:1 search:14 checker-reverse:0 reverse:8 match-here:8	a(?<!)b
+m5718	corpus	2132	2080	checker-forward:4 priming-forward:6 search:29 checker-reverse:1 reverse:2080 match-here:12	(?<=(?:a{0,2}){0}x)y
+m5719	corpus	2157	2085	checker-forward:10 priming-forward:8 search:37 checker-reverse:3 reverse:2085 match-here:14	(?<=(?:a{1,300}){0}x|b{1,2})y
+m5721	corpus	2132	2080	checker-forward:4 priming-forward:6 search:29 checker-reverse:1 reverse:2080 match-here:12	(?<=(?:a{30000}){0}(?:b{30000}){0}(?:c{30000}){0}x)y
+m5722	corpus	2132	2080	checker-forward:4 priming-forward:6 search:29 checker-reverse:1 reverse:2080 match-here:12	(?<=(?:a{30000}b{35535}){0}x)y
+m5723	corpus	2132	2080	checker-forward:4 priming-forward:6 search:29 checker-reverse:1 reverse:2080 match-here:12	(?<=a(?:b){0})x
+m5724	corpus	2132	2080	checker-forward:4 priming-forward:6 search:29 checker-reverse:1 reverse:2080 match-here:12	(?<=(?:ab){0}c)x
+m5742	corpus	2145	2080	checker-forward:9 priming-forward:8 search:33 checker-reverse:3 reverse:2080 match-here:12	(?<=a{1,3})x
+m5746	corpus	2132	2080	checker-forward:4 priming-forward:6 search:29 checker-reverse:1 reverse:2080 match-here:12	(?<=(?:a{30000}b{35536}){0}x)y
+m5875	corpus	2215	2119	checker-forward:10 priming-forward:10 search:57 checker-reverse:3 reverse:2119 match-here:16	(?<=foo)b
+m5876	corpus	2310	2137	checker-forward:7 priming-forward:9 search:109 checker-reverse:2 reverse:2137 match-here:46	(?<=qz)(?:a.|.a)
+m5877	corpus	2224	2116	checker-forward:7 priming-forward:9 search:66 checker-reverse:2 reverse:2116 match-here:24	(?<=ab)cd
+m5878	corpus	2313	2153	checker-forward:10 priming-forward:10 search:101 checker-reverse:3 reverse:2153 match-here:36	(?<=(?i)foo)bar
+m5879	corpus	2313	2153	checker-forward:10 priming-forward:10 search:101 checker-reverse:3 reverse:2153 match-here:36	(?<=foo)(?i)bar
+m5880	corpus	2182	2102	checker-forward:7 priming-forward:9 search:47 checker-reverse:2 reverse:2102 match-here:15	(?<=\xc3\xa9)x
+m5881	corpus	2533	2267	checker-forward:20 priming-forward:13 search:176 checker-reverse:6 reverse:2267 match-here:51	(?<=\xe6\x97\xa5\xe6\x9c\xac)\xe8\xaa\x9e
+m5883	corpus	2235	2116	checker-forward:7 priming-forward:9 search:75 checker-reverse:2 reverse:2116 match-here:26	(?<=ab)(?<=b)cd
+m5884	corpus	2358	2133	checker-forward:8 checker-forward:10 priming-forward:28 search:144 checker-reverse:2 checker-reverse:2 reverse:2133 match-here:31	(?<=.b)(?<=a.)cd
+m5887	corpus	2313	2153	checker-forward:10 priming-forward:10 search:101 checker-reverse:3 reverse:2153 match-here:36	(?<=(?:fo)o)bar
+m5889	corpus	2368	2161	checker-forward:10 checker-forward:10 priming-forward:27 search:118 checker-reverse:3 checker-reverse:3 reverse:2161 match-here:36	(?:(?<=foo)bar)+
+m5897	corpus	2560	2198	checker-forward:10 priming-forward:12 search:242 checker-reverse:3 reverse:2198 match-here:95	(?<=foo)bar|baz
+m5899	corpus	2537	2260	checker-forward:10 checker-forward:10 priming-forward:24 search:159 checker-reverse:3 checker-reverse:3 reverse:2260 match-here:68	(?<=foo)bar|(?<=foo)baz
+m5900	corpus	2182	2102	checker-forward:7 priming-forward:9 search:47 checker-reverse:2 reverse:2102 match-here:15	(?<=a[bc])d
+m5901	corpus	2307	2155	checker-forward:14 priming-forward:10 search:93 checker-reverse:4 reverse:2155 match-here:31	(?<=ab|cd)ef
+m5902	corpus	2232	2128	checker-forward:10 priming-forward:10 search:63 checker-reverse:3 reverse:2128 match-here:18	(?<=abc)\\d
+m5903	corpus	2182	2102	checker-forward:7 priming-forward:9 search:47 checker-reverse:2 reverse:2102 match-here:15	(?<=\\x00\\xff)z
+m5904	corpus	7248	5230	checker-forward:109 priming-forward:43 search:1713 checker-reverse:36 reverse:5230 match-here:117	(?<=abcdefghijklmnopqrstuvwxyz0123456789)!
+m5905	corpus	2230	2114	checker-forward:7 priming-forward:9 search:71 checker-reverse:2 reverse:2114 match-here:27	(?<=ab)c{3}
+m5906	corpus	2247	2123	checker-forward:7 priming-forward:9 search:74 checker-reverse:2 reverse:2123 match-here:32	(?<=ab)c?d
+m5907	corpus	2292	2132	checker-forward:7 priming-forward:9 search:106 checker-reverse:2 reverse:2132 match-here:36	(?<=ab)x*cd
+m5908	corpus	2224	2116	checker-forward:7 priming-forward:9 search:66 checker-reverse:2 reverse:2116 match-here:24	(?<=ab)(?:cd|ce)
+m5910	corpus	6503	2177	checker-forward:10 checker-forward:3 priming-forward:10 search:2175 checker-reverse:10 checker-reverse:3 priming-reverse:7 reverse:2177 match-here:2108	(?<=foo)(?=bar)b
+m5911	corpus	2420	2175	checker-forward:10 checker-forward:13 priming-forward:34 search:135 checker-reverse:4 checker-reverse:3 reverse:2175 match-here:46	(?<=foo)bar(?<=obar)
+m5912	corpus	2283	2128	checker-forward:7 checker-forward:7 priming-forward:24 search:85 checker-reverse:2 checker-reverse:2 reverse:2128 match-here:28	(?<=ab)c(?<=bc)d
+m5915	corpus	2429	2210	checker-forward:22 priming-forward:12 search:137 checker-reverse:6 reverse:2210 match-here:42	(?<=foo|bar)baz
+m5917	corpus	2266	2118	checker-forward:7 checker-forward:7 priming-forward:24 search:87 checker-reverse:2 checker-reverse:2 reverse:2118 match-here:19	(?<=ab)(?<!xb)c
+m5919	corpus	2201	2110	checker-forward:13 priming-forward:10 search:51 checker-reverse:3 reverse:2110 match-here:14	(?<=\\d{3})x
+m5920	corpus	2150	2090	checker-forward:7 priming-forward:9 search:29 checker-reverse:2 reverse:2090 retry:5 match-here:8	(?<=ab)
+m5921	corpus	2224	2140	checker-forward:7 priming-forward:9 search:49 checker-reverse:2 reverse:2140 match-here:17	(?<=xy)\\w+
+m5923	corpus	2228	2105	checker-forward:7 checker-forward:7 priming-forward:24 search:74 checker-reverse:2 checker-reverse:2 reverse:2105 match-here:7	(?<=ab)(?<=cb)d
+m5926	corpus	2168	2082	checker-forward:7 priming-forward:7 search:49 checker-reverse:2 reverse:2082 match-here:19 landmark:2	ab(?<=xb)c
+m5927	corpus	2284	2065	checker-forward:10 checker-forward:10 priming-forward:26 search:127 checker-reverse:3 checker-reverse:3 reverse:2065 match-here:40	(?<=foo)bar(?<=baz)
+m5929	corpus	2194	2084	checker-forward:7 checker-forward:7 priming-forward:22 search:64 checker-reverse:2 checker-reverse:2 reverse:2084 match-here:6	(?<=\xc3\xa9)(?<=\xc3\xa8)x
+m5930	corpus	2220	2087	checker-forward:7 checker-forward:8 priming-forward:24 search:83 checker-reverse:2 checker-reverse:2 reverse:2087 match-here:7	(?<=a[bc])(?<=.d)e
+m5934	corpus	2209	2089	checker-forward:7 checker-forward:7 priming-forward:24 search:64 checker-reverse:2 checker-reverse:2 reverse:2089 match-here:14	(?<=ab)c(?<=xc)
+m5937	corpus	2202	2064	checker-forward:10 priming-forward:10 search:83 checker-reverse:3 reverse:2064 match-here:30 landmark:2	foo(?<=bar)
+m5941	corpus	2212	2075	checker-forward:10 checker-forward:10 priming-forward:24 search:73 checker-reverse:3 checker-reverse:3 reverse:2075 retry:7 match-here:7	(?<=foo)(?<=fox)
+m5942	corpus	2164	2074	checker-forward:7 priming-forward:9 search:55 checker-reverse:2 reverse:2074 match-here:17	(?<=ab)(?<=a)c
+m5943	corpus	2202	2075	checker-forward:7 checker-forward:7 priming-forward:18 search:71 checker-reverse:2 checker-reverse:2 reverse:2075 match-here:20	(?<=ab)cd(?<=ad)
+m5944	corpus	2376	2183	checker-forward:10 priming-forward:10 search:134 checker-reverse:3 reverse:2183 match-here:36	(?<!foo)bar
+m5946	corpus	2331	2186	checker-forward:18 priming-forward:11 search:88 checker-reverse:5 reverse:2186 match-here:23	(?<=ab|cde)f
+m5947	corpus	2213	2122	checker-forward:10 priming-forward:9 search:52 checker-reverse:3 reverse:2122 match-here:17	(?<=a|bc)d
+m5950	corpus	2768	2217	checker-forward:10 priming-forward:17 search:383 checker-reverse:3 reverse:2217 match-here:138	\\w+(?<=foo)bar
+m5951	corpus	2145	2080	checker-forward:9 priming-forward:8 search:33 checker-reverse:3 reverse:2080 match-here:12	(?<=a{1,3})b
+m5952	corpus	2359	2153	checker-forward:10 priming-forward:12 search:145 checker-reverse:3 reverse:2153 match-here:36	(?<=foo)?bar
+m5953	corpus	14	8	search:8 reverse:3 match-here:3	(?<=foo){0}bar
+m5955	corpus	5272	2117	checker-forward:3 search:2117 checker-reverse:11 priming-reverse:5 reverse:14 retry:1032 match-here:2090	(?=foo)
+m5967	corpus	2226	2111	checker-forward:7 checker-forward:7 priming-forward:20 search:62 checker-reverse:2 checker-reverse:2 reverse:2111 match-here:15	(?<=\xc3\xa9)(?<=\xc3\x89)x
+m5968	corpus	2187	2123	checker-forward:10 priming-forward:10 search:26 checker-reverse:3 reverse:2123 retry:6 match-here:9	(?<!foo)
+m5969	corpus	2201	2113	checker-forward:7 priming-forward:9 search:54 checker-reverse:3 reverse:2113 match-here:15	(?<=a\\d?)b
+m5970	corpus	2188	2100	checker-forward:7 priming-forward:9 search:52 checker-reverse:2 reverse:2100 match-here:18	(?<=ab)ab
+m5971	corpus	2224	2105	checker-forward:8 priming-forward:9 search:77 checker-reverse:2 reverse:2105 match-here:23	(?<=aa)aab
+m5973	corpus	2219	2115	checker-forward:11 priming-forward:10 search:61 checker-reverse:3 reverse:2115 match-here:19	(?<=aba)ba
+m5974	corpus	2203	2105	checker-forward:7 priming-forward:9 search:57 checker-reverse:2 reverse:2105 match-here:23	(?<=ab)a+b
+m5975	corpus	2219	2117	checker-forward:7 priming-forward:9 search:59 checker-reverse:2 reverse:2117 match-here:25	(?<=ab)(?:ab)+
+m5976	corpus	2169	2095	checker-forward:7 priming-forward:9 search:31 checker-reverse:2 reverse:2095 retry:15 match-here:10	(?<=ab)a*
+m5978	corpus	2300	2142	checker-forward:7 checker-forward:7 priming-forward:26 search:91 checker-reverse:2 checker-reverse:2 reverse:2142 match-here:23	(?<=ab)c|(?<=ca)b
+m5979	corpus	2203	2106	checker-forward:7 priming-forward:11 search:47 checker-reverse:2 reverse:2106 retry:15 match-here:15	(?<=ab)|c
+m5980	corpus	2181	2095	checker-forward:7 priming-forward:11 search:51 checker-reverse:2 reverse:2095 match-here:15	(?<=a)(?<=ba)b
+m5981	corpus	2168	2095	checker-forward:7 priming-forward:9 search:42 checker-reverse:2 reverse:2095 match-here:13	(?<=ab)b
+m5982	corpus	2239	2125	checker-forward:10 priming-forward:10 search:69 checker-reverse:3 reverse:2125 match-here:22	(?<=\xc3\xa9a)\xc3\xa9
+m5983	corpus	6350	2118	checker-forward:7 checker-forward:2 priming-forward:9 search:2118 checker-reverse:7 checker-reverse:2 priming-reverse:6 reverse:2117 match-here:2082	(?<=ab)(?=ba)b
+m5985	corpus	2194	2113	checker-forward:10 priming-forward:10 search:42 checker-reverse:3 reverse:2113 retry:6 match-here:10	(?<=abc)
+m5986	corpus	2241	2114	checker-forward:7 checker-forward:7 priming-forward:24 search:66 checker-reverse:2 checker-reverse:2 reverse:2114 match-here:19	(?<=ab)c(?<=bc)
+m5987	corpus	2207	2109	checker-forward:7 priming-forward:9 search:62 checker-reverse:2 reverse:2109 match-here:18	(?<!ab)ab
+m5988	corpus	2208	2090	checker-forward:7 priming-forward:9 search:68 checker-reverse:2 reverse:2090 match-here:32	a(?<=ba)b
+m5989	corpus	2277	2144	checker-forward:7 priming-forward:14 search:72 checker-reverse:2 reverse:2144 match-here:38	b*(?<=ab)c
+m5990	corpus	2211	2095	checker-forward:7 checker-forward:8 priming-forward:24 search:66 checker-reverse:2 checker-reverse:2 reverse:2095 match-here:7	(?<=ab)(?<=bb)a
+m5991	corpus	4321	2134	checker-forward:3 search:2134 checker-reverse:10 priming-reverse:10 reverse:67 match-here:2097	(?=kev)...
+m5992	corpus	2340	2092	checker-forward:10 priming-forward:10 search:168 checker-reverse:3 reverse:2092 match-here:57	...(?<=kev)
+m5993	corpus	4336	2155	checker-forward:2 search:2155 checker-reverse:7 priming-reverse:7 reverse:60 match-here:2105	jo(?=wl)..
+m5994	corpus	2320	2099	checker-forward:7 priming-forward:7 search:152 checker-reverse:2 reverse:2099 match-here:53	..(?<=jo)wl
+m5995	corpus	4336	2155	checker-forward:2 search:2155 checker-reverse:7 priming-reverse:7 reverse:60 match-here:2105	m(?=pq)[a-z][a-z]r
+m5996	corpus	2250	2087	checker-forward:7 priming-forward:7 search:107 checker-reverse:2 reverse:2087 match-here:40	[a-z][a-z](?<=hz)!
+m5997	corpus	4346	2185	checker-forward:2 search:2185 checker-reverse:7 priming-reverse:9 reverse:50 match-here:2093	(?=uv).{4}
+m5998	corpus	2284	2089	checker-forward:7 priming-forward:9 search:136 checker-reverse:2 reverse:2089 match-here:41	.{4}(?<=gh)
+m5999	corpus	6501	2234	checker-forward:7 checker-forward:2 priming-forward:7 search:2234 checker-reverse:7 checker-reverse:2 priming-reverse:7 reverse:2118 match-here:2117	..(?<=ws)(?=tk)..
+m6002	corpus	4320	2155	checker-forward:2 search:2155 checker-reverse:7 priming-reverse:7 reverse:52 match-here:2097	(?=[pq]x)[o-r][w-z]y
+m6003	corpus	4325	2134	checker-forward:3 search:2134 checker-reverse:10 priming-reverse:12 reverse:69 match-here:2097	(?=fgh)\\w{3}
+m6004	corpus	4351	2153	checker-forward:2 checker-forward:2 search:2153 checker-reverse:7 checker-reverse:7 priming-reverse:14 reverse:63 match-here:2103	(?:(?=ln)..){2}
+m6005	corpus	4321	2134	checker-forward:3 search:2134 checker-reverse:10 priming-reverse:10 reverse:67 match-here:2097	(?i)(?=dov)\\w\\w\\w
+m6006	corpus	2340	2092	checker-forward:10 priming-forward:10 search:168 checker-reverse:3 reverse:2092 match-here:57	(?i)...(?-i)(?<=dov)
+m6007	corpus	4347	2178	checker-forward:2 search:2178 checker-reverse:7 priming-reverse:7 reverse:54 match-here:2099	(?=47)\\d\\d-\\d
+m6008	corpus	2334	2099	checker-forward:7 priming-forward:7 search:166 checker-reverse:2 reverse:2099 match-here:53	bu..(?<=ck)
+m6011	corpus	4439	2207	checker-forward:3 search:2207 checker-reverse:10 priming-reverse:9 reverse:96 match-here:2114	..(?=wvz)..
+m6012	corpus	2281	2145	checker-forward:10 priming-forward:10 search:85 checker-reverse:3 reverse:2145 match-here:28	(?<=nop)st
+m6013	corpus	2250	2087	checker-forward:7 priming-forward:7 search:107 checker-reverse:2 reverse:2087 match-here:40	.m(?<=jm)k
+m6014	corpus	5566	2620	checker-forward:2 search:2620 checker-reverse:7 priming-reverse:38 reverse:638 match-here:2261	(?=\\x{e9}).e
+m6015	corpus	4336	2155	checker-forward:2 search:2155 checker-reverse:7 priming-reverse:7 reverse:60 match-here:2105	(?:x|y)(?=cb)..z
+m6016	corpus	4710	2206	checker-forward:2 checker-forward:3 checker-forward:3 search:2206 checker-reverse:24 checker-reverse:16 checker-reverse:7 priming-reverse:91 reverse:226 match-here:2132	(?=go)(?=.o.)(?=..l)...f
+m6017	corpus	4294	2149	checker-forward:2 search:2149 checker-reverse:7 priming-reverse:7 reverse:28 match-here:2099 landmark:2	qx(?=mn)mp
+m6018	corpus	4214	2097	checker-forward:2 search:2097 checker-reverse:7 priming-reverse:7 reverse:24 match-here:2077	(?=ab)ac
+m6019	corpus	2152	2073	checker-forward:7 priming-forward:7 search:44 checker-reverse:2 reverse:2073 match-here:17 landmark:2	ab(?<=xb)
+m6020	corpus	4374	2119	checker-forward:2 checker-forward:2 search:2119 checker-reverse:7 checker-reverse:7 priming-reverse:28 reverse:113 match-here:2096	(?=xy)(?=xz)\\w+
+m6023	corpus	4214	2097	checker-forward:2 search:2097 checker-reverse:7 priming-reverse:7 reverse:24 match-here:2077	(?i)(?=ab)ac
+m6025	corpus	2152	2073	checker-forward:7 priming-forward:7 search:44 checker-reverse:2 reverse:2073 match-here:17 landmark:2	[0-4]q(?<=[5-9]q)
+m6027	corpus	2170	2071	checker-forward:8 priming-forward:7 search:59 checker-reverse:2 reverse:2071 match-here:20 landmark:3	aab(?<=bb)
+m6028	corpus	4621	2107	checker-forward:2 search:2107 checker-reverse:7 priming-reverse:18 reverse:399 match-here:2088	(?=\\x{e9})e.
+m6029	corpus	4366	2165	checker-forward:3 search:2165 checker-reverse:24 priming-reverse:14 reverse:51 match-here:2109	a(?=.{2}z)bcy
+m6030	corpus	2262	2090	checker-forward:24 priming-forward:14 search:95 checker-reverse:3 reverse:2090 match-here:34 landmark:2	abc(?<=x..)
+m6032	corpus	4265	2120	checker-forward:3 search:2120 checker-reverse:10 priming-reverse:10 reverse:34 match-here:2088	(?=xyz)xy[^z]
+m6033	corpus	2220	2087	checker-forward:7 checker-forward:8 priming-forward:24 search:83 checker-reverse:2 checker-reverse:2 reverse:2087 match-here:7	(?<=ro)(?<=.p)t
+m6034	corpus	4378	2203	checker-forward:2 search:2203 checker-reverse:7 priming-reverse:7 reverse:39 match-here:2120	(?:qx(?=mn)mp)?r
+m6035	corpus	4326	2167	checker-forward:2 search:2167 checker-reverse:7 priming-reverse:7 reverse:42 match-here:2101	(?=ab)ac|ab
+m6036	corpus	4276	2143	checker-forward:2 search:2143 checker-reverse:7 priming-reverse:7 reverse:28 match-here:2089	(?!ab)ac
+m6041	corpus	4429	2197	checker-forward:2 checker-forward:2 search:2197 checker-reverse:7 checker-reverse:7 priming-reverse:18 reverse:73 match-here:2123	(?:(?=ab)ac|(?=ad)ad)x
+m6042	corpus	2172	2077	checker-forward:7 priming-forward:7 search:56 checker-reverse:2 reverse:2077 match-here:23	(?<!x)ab(?<!xb)
+m6043	corpus	4236	2101	checker-forward:3 search:2101 checker-reverse:14 priming-reverse:7 reverse:30 match-here:2081	(?=ab|ac)ac
+m6044	corpus	4325	2134	checker-forward:3 search:2134 checker-reverse:10 priming-reverse:12 reverse:69 match-here:2097	(?=kev)[a-z]{3}
+m6045	corpus	2344	2092	checker-forward:10 priming-forward:12 search:170 checker-reverse:3 reverse:2092 match-here:57	[a-z]{3}(?<=kev)
+m6046	corpus	4336	2155	checker-forward:2 search:2155 checker-reverse:7 priming-reverse:7 reverse:60 match-here:2105	jo(?=wl)[a-z][a-z]
+m6047	corpus	2320	2099	checker-forward:7 priming-forward:7 search:152 checker-reverse:2 reverse:2099 match-here:53	[a-z][a-z](?<=jo)wl
+m6048	corpus	4346	2185	checker-forward:2 search:2185 checker-reverse:7 priming-reverse:9 reverse:50 match-here:2093	(?=uv)[0-9a-z]{4}
+m6049	corpus	2284	2089	checker-forward:7 priming-forward:9 search:136 checker-reverse:2 reverse:2089 match-here:41	[0-9a-z]{4}(?<=gh)
+m6050	corpus	6509	2236	checker-forward:7 checker-forward:2 priming-forward:9 search:2236 checker-reverse:7 checker-reverse:2 priming-reverse:9 reverse:2120 match-here:2117	[a-z]{2}(?<=ws)(?=tk)[a-z]{2}
+m6053	corpus	4359	2153	checker-forward:2 checker-forward:2 search:2153 checker-reverse:7 checker-reverse:7 priming-reverse:18 reverse:67 match-here:2103	(?:(?=ln)[a-z]{2}){2}
+m6054	corpus	2338	2099	checker-forward:7 priming-forward:9 search:168 checker-reverse:2 reverse:2099 match-here:53	bu[a-z]{2}(?<=ck)
+m6055	corpus	4443	2207	checker-forward:3 search:2207 checker-reverse:10 priming-reverse:11 reverse:98 match-here:2114	[a-z]{2}(?=wvz)[a-z]{2}
+m6056	corpus	2250	2087	checker-forward:7 priming-forward:7 search:107 checker-reverse:2 reverse:2087 match-here:40	[a-z]m(?<=jm)k
+m6057	corpus	4298	2143	checker-forward:2 search:2143 checker-reverse:7 priming-reverse:7 reverse:47 match-here:2092	(?=\\x{e9})[\\x{e0}-\\x{ff}]e
+m6058	corpus	4340	2155	checker-forward:2 search:2155 checker-reverse:7 priming-reverse:9 reverse:62 match-here:2105	(?:x|y)(?=cb)[a-c]{2}z
+m6059	corpus	4678	2204	checker-forward:2 checker-forward:2 checker-forward:3 search:2204 checker-reverse:24 checker-reverse:10 checker-reverse:7 priming-reverse:86 reverse:210 match-here:2130	(?=go)(?=[a-z]o)(?=[a-z]{2}l)[a-z]{3}f
+m6060	corpus	4325	2134	checker-forward:3 search:2134 checker-reverse:10 priming-reverse:12 reverse:69 match-here:2097	(?i)(?=dov)[a-z]{3}
+m6061	corpus	4302	2143	checker-forward:2 search:2143 checker-reverse:7 priming-reverse:9 reverse:49 match-here:2092	(?=wo)[\\w]{2}[!?]
+m6062	corpus	4325	2134	checker-forward:3 search:2134 checker-reverse:10 priming-reverse:12 reverse:69 match-here:2097	(?=kev)[\\x01-\\x80]{3}
+m6063	corpus	4325	2134	checker-forward:3 search:2134 checker-reverse:10 priming-reverse:12 reverse:69 match-here:2097	(?=kev)[\\x00-\\x80]{3}
+m6064	corpus	4366	2165	checker-forward:3 search:2165 checker-reverse:24 priming-reverse:14 reverse:51 match-here:2109	a(?=[a-z]{2}z)bcy
+m6065	corpus	2262	2090	checker-forward:24 priming-forward:14 search:95 checker-reverse:3 reverse:2090 match-here:34 landmark:2	abc(?<=x[a-z]{2})
+m6066	corpus	4281	2129	checker-forward:3 search:2129 checker-reverse:10 priming-reverse:10 reverse:37 match-here:2092	(?=xyz)xy[a-y]
+m6069	corpus	4366	2165	checker-forward:3 search:2165 checker-reverse:24 priming-reverse:14 reverse:51 match-here:2109	a(?=[a-z][a-z]z)bcy
+m6070	corpus	2245	2090	checker-forward:17 priming-forward:12 search:89 checker-reverse:3 reverse:2090 match-here:32 landmark:2	abc(?<=x[a-y]c)
+m6071	corpus	2245	2090	checker-forward:17 priming-forward:12 search:89 checker-reverse:3 reverse:2090 match-here:32 landmark:2	abc(?<=x[^z]c)
+m6072	corpus	4298	2112	checker-forward:2 checker-forward:2 search:2112 checker-reverse:7 checker-reverse:7 priming-reverse:20 reverse:59 match-here:2089	(?=xy)(?=xz)\\w\\w
+m6073	corpus	5284	2106	checker-forward:2 checker-forward:2 search:2106 checker-reverse:7 checker-reverse:7 priming-reverse:14 reverse:21 retry:1039 match-here:2086	(?=xy)(?=xz)
+m6074	corpus	2344	2092	checker-forward:10 priming-forward:12 search:170 checker-reverse:3 reverse:2092 match-here:57	(?i)[a-z]{3}(?-i)(?<=dov)
+m6076	corpus	4562	2249	checker-forward:4 search:2249 checker-reverse:40 priming-reverse:22 reverse:144 match-here:2103	(?=a[a-z]{2}l)[a-z]{4}
+m6077	corpus	4562	2249	checker-forward:4 search:2249 checker-reverse:40 priming-reverse:22 reverse:144 match-here:2103	(?=a[a-z][a-z]l)[a-z]{4}
+m6334	bench:syntax	4771	2431	checker-forward:5 search:2431 checker-reverse:16 priming-reverse:7 reverse:68 match-here:2244	item(?! done)
+m6335	bench:syntax	4358	2160	checker-forward:4 search:2160 checker-reverse:13 priming-reverse:13 reverse:59 match-here:2109	(?*item)item
+m6336	bench:syntax	4666	2374	checker-forward:5 search:2374 checker-reverse:16 priming-reverse:7 reverse:68 match-here:2196	item(?= done)
+m6337	bench:syntax	2692	2335	checker-forward:16 priming-forward:12 search:263 checker-reverse:5 reverse:2335 match-here:61	(?<!item )done
+m6410	bench:utf8	2213	2122	checker-forward:10 priming-forward:9 search:52 checker-reverse:3 reverse:2122 match-here:17	(?<=a|\xc3\xa9)x
+m6411	bench:utf8	2376	2183	checker-forward:10 priming-forward:10 search:134 checker-reverse:3 reverse:2183 match-here:36	(?<!\xe6\x97\xa5)\xe6\x9c\xac
+w:r161rep1	witness	0	0		(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+w:r161rep2	witness	0	0		(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+w:r161rep5	witness	0	0		(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+w:r161rep10	witness	0	0		(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+w:(?<=ab{64})b*	witness	254538	253456	checker-forward:196 priming-forward:72 search:598 checker-reverse:65 reverse:253456 retry:78 match-here:73	(?<=ab{64})b*
+w:(?<!e-acute)\w+ utf8 ucp	witness	7315215	5736725	checker-forward:7 priming-forward:9 search:1425949 checker-reverse:2 reverse:5736725 match-here:152523	(?<!\xc3\xa9)\\w+
+w:(?<=ab{32})b*	witness	38730	38160	checker-forward:100 priming-forward:40 search:310 checker-reverse:33 reverse:38160 retry:46 match-here:41	(?<=ab{32})b*
+w:(?<=ab{36})b*	witness	52514	51880	checker-forward:112 priming-forward:44 search:346 checker-reverse:37 reverse:51880 retry:50 match-here:45	(?<=ab{36})b*
+w:x(?=y{300})	witness	60098	45751	checker-forward:300 search:8067 checker-reverse:45751 priming-reverse:302 reverse:613 match-here:5065	x(?=y{300})

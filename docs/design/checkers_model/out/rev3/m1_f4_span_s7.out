@@ -1,0 +1,5 @@
+PLANT= SUBSUME=True RES_MODE=rev2 seed=7: {'pats': 400, 'built': 317, 'subj': 21857, 's_mis': 0, 'w_mis': 46, 'win_mis': 0, 'wap_mis': 921, 'f_mis': 0, 'minlen': 1}
+  MISMATCH ('(?:(?:(?:.?c|[ab])(?!c{1,2}))[ab]*?(?!(?:[bc]b{1,2}){1,2})|a??c*b)??', 'baaa', ['WHOLE re=True design=False'])
+  MISMATCH ('(?:(?:(?:.?c|[ab])(?!c{1,2}))[ab]*?(?!(?:[bc]b{1,2}){1,2})|a??c*b)??', 'ab', ['WHOLE re=True design=False'])
+  MISMATCH ('(?:(?:(?:.?c|[ab])(?!c{1,2}))[ab]*?(?!(?:[bc]b{1,2}){1,2})|a??c*b)??', 'abb', ['WHOLE re=True design=False'])
+  MISMATCH ('(?:(?:(?:.?c|[ab])(?!c{1,2}))[ab]*?(?!(?:[bc]b{1,2}){1,2})|a??c*b)??', 'aab', ['WHOLE re=True design=False'])

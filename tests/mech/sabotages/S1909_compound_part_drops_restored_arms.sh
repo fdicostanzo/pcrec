@@ -4,7 +4,7 @@
 #
 # A split artifact's parts are compiled by src/core/compound.c, which hands
 # each the walking attempt's inherited set (`PcrecMeasInherit`); the restored
-# walk arms ride it (`walk_arms`). This plant drops them there, so under
+# walk arms ride the caller's whole harness record (K172; formerly `PcrecMeasInherit.walk_arms`). This plant drops them there, so under
 # `--harness=restore=empty` the top compile is restored and the part is not (a
 # half-restored artifact; `make test-axes`' internal arm then compares the new
 # form with itself on every split artifact). Detector:
@@ -18,8 +18,8 @@ SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --features all --harness=restore=
 SAB_REACH_EXPECT="REACH-PART-RESTORED"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                                            ? w->cx->emit_in->harness->walk_arms : 0 };'
-SAB_AFTER='                                            ? 0 : 0 };   /* SABOTAGE S1909 */'
+SAB_BEFORE='                                w->cx->emit_in ? w->cx->emit_in->harness : NULL,'
+SAB_AFTER='                                NULL,   /* SABOTAGE S1909 */'
 # RE-AIMED REACH (lane sar1fix, 2026-11-09, review r5): the restored part's
 # halves tie and go to the rarer scan byte: `abcd` at 1.
 # RE-AIMED REACH (lane k382n, 2026-11-12; cloud mech 43261368093 shard 5

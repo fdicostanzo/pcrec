@@ -1,0 +1,26 @@
+== F1: a DEAD lookaround, (?:(?<=ab)x){0}[ab]*a[ab]{12}c
+pcrec: warning: large artifact: 338535 bytes of emitted C source (28924 of code), over --warn-emit-bytes=250000. Unroll factor K=8 (default); prefilter language exact. See docs/spec/tuning.md for the levers, or raise/disable the warning with --warn-emit-bytes.
+default: RX_ENGINE "vm" RX_ENGINE_SEL "selected" 334211
+pcrec: warning: large artifact: 326736 bytes of emitted C source (17125 of code), over --warn-emit-bytes=250000. Unroll factor K=8 (default); prefilter language n/a (no VM prefilter). See docs/spec/tuning.md for the levers, or raise/disable the warning with --warn-emit-bytes.
+lever: RX_ENGINE "dfa" RX_ENGINE_SEL "selected" 321740
+counter at budget 16384 (rc, then the trace's last lines):
+rc=0
+DFABUILD	attempt=0
+DFABUILD	site=search	interned=8193	charged=77824	minimized=8193	built	ncell=4	opt=0	acells=32772
+DFABUILD	site=reverse	interned=15	charged=15	minimized=15	built	ncell=4	opt=0	acells=32832
+DFABUILD	site=match-here	interned=0	charged=32768	minimized=-1	overflowed	ncell=4	opt=1	acells=32832
+== F5: (?<=a{8000})x under --engine=dfa
+pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset 0)
+default rc=1
+pcrec: warning: large artifact: 568547 bytes of emitted C source (15977 of code), over --warn-emit-bytes=250000. Unroll factor K=8 (default); prefilter language n/a (no VM prefilter). See docs/spec/tuning.md for the levers, or raise/disable the warning with --warn-emit-bytes.
+lever rc=0 RX_ENGINE "dfa" RX_ENGINE_SEL "forced" 563534
+DFABUILD	decline=product	site=cells	acells=16386
+counter rc=8
+== F6: ^(?s)(?=.{2}).{12000} (the attempt machine's >10000-state cap behind site B)
+default: RX_ENGINE "vm" RX_ENGINE_SEL "collapsed-prefilter" 21673
+lever: RX_ENGINE "vm" RX_ENGINE_SEL "collapsed-prefilter" 21715
+RX_ENGINE_WHY "dfa overflowed: >10000 states at pattern offset 0"
+DFABUILD	attempt=0
+DFACHK	bmin=2	bmax=2	reverse=0
+DFABUILD	site=checker-forward	interned=3	charged=2	minimized=3	built	ncell=1	opt=0	acells=3
+DFABUILD	site=attempt	refused	acells=10003

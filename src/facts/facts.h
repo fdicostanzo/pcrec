@@ -64,7 +64,11 @@ static inline PfBound pcrec_bound_none(void)
  * spells "a bound that may be none or unbounded" three ways: `PfBound` here,
  * `WidthIv` (`bmin == bmax == -1` none, `bmax == PCREC_W_UNBOUNDED`
  * unbounded) and `Ast.u.call.cwmax` + `cwmax_known`, with `EndMark.width`'s
- * -1 a weaker fourth (no unbounded state) ([BOUND-ENCODINGS]). */
+ * -1 a weaker fourth (no unbounded state) and the group table's FOLLOWED
+ * column (`PcrecGroupTab.lo`/`hi`/`hs`, [VLOOKBEHIND] stage 2) a fifth: no
+ * none state, `PCREC_W_UNBOUNDED` unbounded, and a FINITE value clamped at
+ * `PCREC_W_UNBOUNDED - 1` so it is never read as unbounded
+ * ([BOUND-ENCODINGS]). */
 PfBound pcrec_bound_of(long long off);
 /* Is anything stated? */
 static inline bool pcrec_bound_stated(PfBound b) { return b.st != PF_OFF_NONE; }
@@ -113,10 +117,11 @@ typedef struct {
      * pre-check's first hit (after it, at K < 0). Since R-38 K38-2 it is K
      * wherever a run is the landmark. */
     long long whole_maxoff;
-    /* span_arms L3 (§14.3 D-5) THE CONSUMED EXTENT: the positions `[cons_lo,
-     * cons_hi)` of the run every match CONSUMES; the rest lie inside a
-     * lookbehind, before the attempt start. `[0, whole_len)` for every run
-     * but one TOP's BACK row chose, and possibly EMPTY there (`(?<=foo)`).
+    /* span_arms L3, L2 (§14.3 D-5) THE CONSUMED EXTENT: the positions
+     * `[cons_lo, cons_hi)` of the run every match CONSUMES; the rest lie
+     * inside a lookbehind, before the attempt start, or inside a lookahead,
+     * past the match end. `[0, whole_len)` for every run but one a TOP row
+     * (BACK, AHEAD) chose, and possibly EMPTY there (`(?<=foo)`, `(?=abc)`).
      * Read through `pcrec_run_cons` only: `req_byte`'s pick and the run pin
      * lie inside it (D-6); the kit may scan any run position (D191.2). */
     int cons_lo, cons_hi;
@@ -227,7 +232,7 @@ typedef struct {
 
 /* [OPT-ANCHOR-VM] THE START ANCHOR — at which positions can a match BEGIN?
  * ONE predicate, read by both emitters (src/facts/startanch.c's header carries
- * the whole account, including why the DFA's own `dfa_interior_dead` pair
+ * the whole account, including why the DFA's own interior-dead pair
  * becomes a CONFIRMATION of this answer rather than a second source of it,
  * and why the implication runs in only one direction). `_NONE` is the safe
  * answer and every undecidable arm gives it. */
@@ -318,7 +323,7 @@ typedef struct {
 /* D164 B3 THE END MARK's TAILS (fact `end_mark`, E2 derived,
  * docs/design/endmark.md §1.1, §R.2): the path-final non-multiline `$`/`\Z`
  * nodes of the lowered tree (`tail[0..ntails)`, arena), which the NFA builder
- * lowers to the tail `T` under the mark when asked (`pcrec_build_nfa_marked`); and
+ * lowers to the tail `T` under the mark when asked (`NfaLower`'s tails); and
  * `complete`, true where lowering them leaves every match ending at `\z`
  * (every `eol` pin is a tail), the precondition of the one-walk `tagged`
  * form. Declined (empty: no tails) where the pin is not `eol`, or where the
@@ -481,7 +486,7 @@ typedef enum {
     PF_WHY_PIECES_WALL,
     PF_WHY_PIECES_OVER,
     PF_WHY_PIECES_ONE,
-    /* [UCP] U3 a byte walk over an ISLAND NFA (`Nfa.island`): its character
+    /* [UCP] U3 a byte walk over an ISLAND NFA (`Nfa.lower.island`): its character
      * edges consume one to four bytes, so no byte position is stated. */
     PF_WHY_ISLAND,
     /* span_arms L1 (§14.3 D-9): `req_whole_run`'s walk proved no attempt can
@@ -505,6 +510,12 @@ typedef struct {
 typedef struct {
     uint32_t have;           /* one bit per fact: asked and cached */
     uint32_t used;           /* one bit per fact: asked by a PASS (§11.4) */
+    /* The depth of the QUIET walks open now (emit_dfa.c's check walks: a
+     * world that was not built marks nothing): a pass's ask inside one sets
+     * no `used` bit. A window value, so the recovery frame's `facts-quiet`
+     * row unwinds it (src/core/frame.c); `used` itself accumulates and is no
+     * row. */
+    unsigned quiet;
     PfEpoch  epoch;          /* advanced ONLY by compile_driver at the seals */
     const struct Ast *root;  /* the tree sealed at the latest epoch */
     /* E1 structural, forced at `pcrec_facts_seal_e1`: the `PF_KIND_*` mask,
@@ -583,15 +594,6 @@ typedef struct {
      * derivation's own `arms` becomes, so a derived fact inherits the token
      * along its DEPENDS-ON edges. */
     unsigned  arms_seen;
-    /* `--emit-facts`' FORCE LOOP (design §11.4, ruled Q10): true while it
-     * asks the facts no pass asked, after the artifact is complete, and
-     * `force_next` is the row it is on. `compile_driver`'s recovery point
-     * tests `forcing` FIRST: a forced ask that fails marks that one fact
-     * `absent` and the loop resumes at the next row, so the listing never
-     * refuses a compile that succeeded. Both live here, in the heap `Job`,
-     * because they cross that `longjmp`. */
-    bool      forcing;
-    int       force_next;
 } PatFacts;
 
 /* ---- the seals -------------------------------------------------------- */
@@ -687,11 +689,10 @@ PfNever         pcrec_fact_never_matches(Ctx *cx);
  * and derivation, never a recomputation beside it — marking them `used no`.
  * `compile_driver` calls it only AFTER the artifact and every stamp exist,
  * so a forced ask cannot move the artifact, and never past a seal the route
- * did not write. `pcrec_facts_force_failed` is the recovery point's one arm
- * for a forced ask that `longjmp`ed: that fact becomes `absent`
- * (`decline:force-failed`) and the loop moves on. */
+ * did not write. Each ask runs in its own FAIL recovery frame (r163 R-7): a
+ * forced ask that fails becomes that one fact's `absent`
+ * (`decline:force-failed`) row and the loop moves on. */
 void pcrec_facts_force_all(Ctx *cx);
-void pcrec_facts_force_failed(Ctx *cx);
 
 /* ---- the renderers (design §11.3 item 4, §11.5; ruled Q9) -------------
  *

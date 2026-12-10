@@ -1,0 +1,8 @@
+# r129 A1 (REVSIM p1): ADMIT states whose RESOLVE futures differ
+(?<=ba)c|ba[cd]
+ba[cd]|(?<=ba)c
+(?<=ba)d|ba[cd]
+ba[dc]|(?<=ba)d
+(?<!ba)c|ba[cd]
+(?<=b)ac|b?a[bc]
+(?<=ab)c|b[cd]

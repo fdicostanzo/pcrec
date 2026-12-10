@@ -129,6 +129,18 @@ static void pf_store_empty(PatFacts *pf, PfFactId f)
     }
 }
 
+/* Caches `f` WITHOUT a derived value: its empty value, then its `why`
+ * (absent or denied). THE ONE WRITER of a not-derived cache entry (r165
+ * R-2): a writer that cached `have` + `absent` beside a derivation's
+ * PARTIAL value (the per-ask landing did) would hand a later forced
+ * dependent a fragment it lists `derived`. */
+static void pf_cache_empty(PatFacts *pf, PfFactId f, PfWhy why)
+{
+    pf->have |= pf_bit(f);
+    pf_store_empty(pf, f);
+    pf->why[f] = why;
+}
+
 /* True where `f` is an E3 fact and this route sealed E2 but never E3: the
  * one epoch gap that is a route's DECLINE rather than an asker's error. */
 static bool pf_route_unsealed(const PatFacts *pf, PfFactId f)
@@ -146,17 +158,15 @@ static bool pf_enter(Ctx *cx, PfFactId f, bool pass)
 {
     PatFacts *pf = &cx->job->pf;
     uint64_t d;
-    if (pass) pf->used |= pf_bit(f);
+    if (pass && !pf->quiet) pf->used |= pf_bit(f);
     if (pf_route_unsealed(pf, f)) {
         /* E3 IS PER BRANCH (design §3, r1 A3): not an internal error but the
          * route's decline. A forward NFA that exists here was never wrapped
          * (`ENG_ATTEMPT`); none at all means no DFA scan was built. The
          * reason is the machine's state, stored with the empty value. */
-        pf->have |= pf_bit(f);
-        pf_store_empty(pf, f);
-        pf->why[f] = (PfWhy){ PF_ST_ABSENT,
-                              cx->job->nfa.n > 0 ? PF_WHY_ATTEMPT_UNWRAPPED
-                                                 : PF_WHY_NO_FORWARD_NFA, 0, 0 };
+        pf_cache_empty(pf, f, (PfWhy){ PF_ST_ABSENT,
+                                       cx->job->nfa.n > 0 ? PF_WHY_ATTEMPT_UNWRAPPED
+                                                          : PF_WHY_NO_FORWARD_NFA, 0, 0 });
         return false;
     }
     if ((int)pf->epoch < (int)pf_epoch[f])
@@ -165,9 +175,7 @@ static bool pf_enter(Ctx *cx, PfFactId f, bool pass)
     if (pf->have & pf_bit(f)) return false;
     d = pcrec_flags_masked(cx->opt->flags, pf_deny[f]);
     if (d) {
-        pf->have |= pf_bit(f);
-        pf_store_empty(pf, f);
-        pf->why[f] = (PfWhy){ PF_ST_DENIED, PF_WHY_DENY, d & (~d + 1), 0 };
+        pf_cache_empty(pf, f, (PfWhy){ PF_ST_DENIED, PF_WHY_DENY, d & (~d + 1), 0 });
         return false;
     }
     return true;
@@ -227,8 +235,8 @@ static unsigned char pf_walk_arms_of(unsigned restored, PfFactId f)
  * each: `-fno-req-run-fold` is read as the position bound (1, the single
  * byte), so the walk reads no option and the deny narrows the fact for every
  * consumer at once (D126 Q3); the harness lever's restored arms are read off
- * the emission input (NULL on every shipped path), or, in a compound part,
- * off the walking attempt's inherited set (`PcrecMeasInherit.walk_arms`). No second path reaches the
+ * the emission input (NULL on every shipped path; a compound part is handed
+ * the caller's whole record, [K172]). No second path reaches the
  * walk, and `facts.def`'s deny column keeps its one meaning (it EMPTIES a
  * fact, `pf_enter`); a parameter changes how the walk derives it. The
  * byte-rate is asked here, FIRST and whatever the pattern (findings design
@@ -238,13 +246,12 @@ static unsigned char pf_walk_arms_of(unsigned restored, PfFactId f)
 static void pf_derive_req_walk(Ctx *cx)
 {
     PatFacts *pf = &cx->job->pf;
-    const PcrecHarnessOptions *h = cx->emit_in ? cx->emit_in->harness : NULL;
+    const PcrecHarnessOptions *h = pcrec_harness_of(cx);
     const ReqWalkParams p = {
         .pos_set    = pcrec_opt_has(cx->opt, PCREC_NO_REQ_RUN_FOLD) ? 1
                     : PCREC_MAX_REQ_RUN_POS_SET,
         .max_pieces = PCREC_MAX_REQ_PIECES,
-        .restored   = h ? h->walk_arms
-                    : cx->emit_in && cx->emit_in->meas ? cx->emit_in->meas->walk_arms : 0,
+        .restored   = h ? h->walk_arms : 0,
         .rate       = pcrec_find_byte_rate(cx),
         /* the encoding descriptor, resolved here once (design §4.2.2
          * carve-out (d)), as `land_char`'s is */
@@ -259,13 +266,16 @@ static void pf_derive_req_walk(Ctx *cx)
         .fwd_reentry = !pcrec_opt_has(cx->opt, PCREC_NO_REQ_HANDOFF) &&
                        (cx->opt->engine != PCREC_ENGINE_VM ||
                         pcrec_opt_has(cx->opt, PCREC_FORCE_PREFILTER)),
+        /* l2fix R-3: a handoff row exists to take a run past the match end */
+        .handoff     = !pcrec_opt_has(cx->opt, PCREC_NO_REQ_HANDOFF),
     };
     RbSet set;
-    RbRun run;
+    RbCand top;
     PdDesc pieces;
     bool never;
-    int bits = 0, cons_lo, cons_hi;
-    pcrec_req_walk(cx, pf->root, &p, &set, &run, &cons_lo, &cons_hi, &pieces, &never);
+    int bits = 0;
+    pcrec_req_walk(cx, pf->root, &p, &set, &top, &pieces, &never);
+    const RbRun run = top.run;
     for (int i = 0; i < run.n; i++) bits += pcrec_req_info(run.pos[i]);
     if (pf_enter(cx, PF_REQ_SET, false)) {
         memcpy(pf->req_set.bits, set.bits, sizeof set.bits);
@@ -294,8 +304,8 @@ static void pf_derive_req_walk(Ctx *cx)
              * where it begins inside a lookbehind, span_arms L3) */
             pf->req_run.whole_maxoff = run.off;
             /* span_arms L3 (D-5): the positions every match consumes */
-            pf->req_run.cons_lo = cons_lo;
-            pf->req_run.cons_hi = cons_hi;
+            pf->req_run.cons_lo = top.lo;
+            pf->req_run.cons_hi = top.hi;
         }
         /* span_arms L1 (D-9): the walk's root NEVER bit is this fact's why
          * `dead`, ahead of the rate rule (facts_listing.md §4.1.3¶1) */
@@ -694,12 +704,40 @@ PfNever pcrec_fact_never_matches(Ctx *cx)
     return cx->job->pf.never_matches;
 }
 
+/* ONE FORCED ASK in its own FAIL frame (r163 R-7; src/core/frame.c): the
+ * frame's marks are the ask's entry values, so a failure anywhere inside the
+ * derivation (an allocation, anything that reaches `pcrec_ctx_fail`) lands
+ * HERE with every registry the derivation raised put back (the sub-parse's
+ * parse context, `arms_seen`, the scopes), and only that one fact becomes
+ * `absent` (`decline:force-failed`): the listing never refuses a compile that
+ * succeeded (facts_listing.md §5¶1). The landing consumes the arrival: its
+ * message and its allocation label are spent here, not left for a later
+ * arrival at the attempt's frame to misread. A thin function, so no local is
+ * modified between the `setjmp` and the jump (coding.md §1.4). */
+static void pf_force_one(Ctx *cx, PfFactId f)
+{
+    jmp_buf jb;
+    PcrecFrame fr;
+    pcrec_frame_arm(cx, &fr, &jb, PCREC_FRAME_FAIL);
+    if (setjmp(jb)) {
+        PatFacts *pf = &cx->job->pf;
+        pcrec_frame_land(cx, &fr);
+        pcrec_frame_pop(cx, &fr);
+        /* the failed derivation's partial value is never cached (r165 R-2) */
+        pf_cache_empty(pf, f, (PfWhy){ PF_ST_ABSENT, PF_WHY_FORCE_FAILED, 0, 0 });
+        if (cx->err) cx->err->msg[0] = 0;
+        cx->failed_nomem = false;
+        return;
+    }
+    pf_ask(cx, f, false);
+    pcrec_frame_pop(cx, &fr);
+}
+
 void pcrec_facts_force_all(Ctx *cx)
 {
     PatFacts *pf = &cx->job->pf;
-    pf->forcing = true;
-    for (; pf->force_next < PF_NFACTS; pf->force_next++) {
-        PfFactId f = (PfFactId)pf->force_next;
+    for (int i = 0; i < PF_NFACTS; i++) {
+        PfFactId f = (PfFactId)i;
         /* Never past a seal this route did not write: forcing it would walk
          * a machine the compile never built, or one whose meaning is not the
          * fact's (design §3, §11.4). An E3 fact on a route that sealed E2 is
@@ -707,19 +745,7 @@ void pcrec_facts_force_all(Ctx *cx)
          * decline without deriving — so its row names the reason. */
         if ((int)pf->epoch < (int)pf_epoch[f] && !pf_route_unsealed(pf, f))
             continue;
-        pf_ask(cx, f, false);
-    }
-    pf->forcing = false;
-}
-
-void pcrec_facts_force_failed(Ctx *cx)
-{
-    PatFacts *pf = &cx->job->pf;
-    if (pf->force_next < PF_NFACTS) {
-        PfFactId f = (PfFactId)pf->force_next;
-        pf->have |= pf_bit(f);
-        pf->why[f] = (PfWhy){ PF_ST_ABSENT, PF_WHY_FORCE_FAILED, 0, 0 };
-        pf->force_next++;
+        pf_force_one(cx, f);
     }
 }
 

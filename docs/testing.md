@@ -184,8 +184,20 @@ once in `scripts/tmpdir.sh`.
   `PCREC_TMPDIR=...`. Suites that call `mktemp` inherit it.
 - `scripts/boxqueue`, `chainrun`, `battery.sh`, `fullsuite_job.sh` and
   `measure.sh` source `scripts/tmpdir.sh` (so does any shell: `. scripts/tmpdir.sh`).
-  A suite script run by hand without it still falls back to its own
-  `${TMPDIR:-/tmp}`; export TMPDIR first.
+  EVERY shell test script (`tests/**/*.sh`, `scripts/tests/*.test`) that
+  creates a temp file or dir sources it itself (`. "$(dirname "$0")/../../scripts/tmpdir.sh"`)
+  before its first `mktemp`, and every python test using `tempfile` imports
+  `tests/lib/pcrec_tmproot.py` (sets `tempfile.tempdir` AND `TMPDIR`, so child
+  processes follow; tmporphan, 2026-12-05: ~200 sites had fallen back to `/tmp`
+  when run by hand). The census is `tests/lib/scan_bare_tmp.py`,
+  run by `make test-gentimeout` section 8 with a per-form plant drill; a new
+  bare `mktemp`/`tempfile` site goes red there. The census prints its size (files, sites) and fails
+  when empty or under its floors; it covers `*.sh`/`*.test`/`*.py` and extensionless
+  files with a sh/python shebang under tests/ and scripts/, and the scanner itself
+  was mutation-tested against the plant drill at r178b (r178 CHECK-4; harness not in the tree). Not caught (blind
+  spots in the scanner header): eval/xargs/`bash -c` text, `command`/`nice`/
+  `timeout` prefixes, python aliases beyond `import ... as`/`from tempfile import`,
+  hard-coded `/tmp/...` paths.
 - Lane scratch is `$PCREC_TMPDIR/scratch/<lane>/`.
 - PRUNE: the queue runner, at each job start, removes entries (the root's
   children and `scratch/`'s children) older than `PCREC_TMP_PRUNE_DAYS`
@@ -425,6 +437,11 @@ diagnostic naming the wrong module. What DOES fail the run: a span
 refuses — the direction that would mean the width rule had gone soft), a build
 failure, or a give-up. Measured at the wave: 9,240 cells, 9,240 agree, 0
 disagree, 220 pcrec-refuses with bad_refusal 0, 268 both-refuse, 0 pcrec-only.
+Since [VLOOKBEHIND] stage 1 (D189) a pcrec refusal of a pattern libpcre2
+compiles FAILS the run (the ruled limit is gone; the paragraph above is the
+wave's history), and stage 2 adds three callees holding a backreference
+(fixed, varying, unbounded). Measured at stage 2 (2026-12-01): 1,406 patterns,
+20,108 cells, 20,108 agree, 0 pcrec-refuses, 492 both-refuse, 0 pcrec-only.
 
 **[ENG-BREP] (2026-08-16) — the D45 positive control needed `-fno-revdet`, and
 that is D46's own scenario reached from the outside.** `run_gen_timeout_tests.sh`
@@ -682,6 +699,13 @@ checks (`docs/design/compound.md` §F; `tests/compound/CLAUDE.md`). It keeps
 every 8th distinct corpus pattern by default (`EVERY=1` is the whole corpus):
 MEASURED on the Linux dev box at 16 workers, 25 s at `EVERY=8` and about
 6 min at `EVERY=1`.
+
+Its G7 harness-lever fence (`tests/compound/run_lever_fence.sh`) scopes
+check (c) to the PUBLIC SURFACE (docs/guide, README*, examples/, lib/; in
+docs/spec only a line carrying the `harness-only` marker, which
+tests/compound/run_lever_fence.sh's check (c) requires). tests/, scripts/, src/ and cli/ are out of scope,
+so a new test-only lever needs no allowlist row; controls: an unmarked spec
+or docs/guide mention reds, a marked spec line and a tests/ mention pass.
 
 Each target depends on `all`, so a stale binary never reads as a pass.
 `make mech`, `make bench`, `make fuzz`, and `make strict` already had their
@@ -1287,6 +1311,18 @@ and run in the cloud `test` kind's extra shard only. INFRA vs RED: a shard whose
 (GitHub 5xx; runs 43092896361, 43093102021) is INFRA, not RED -- the verdict says `VERDICT INFRA`, `scripts/queuewatch` reruns the
 failed jobs ONCE (`scripts/cloudrun --rerun-infra`), and a second infra failure is reported as `CLOUD-INFRA`.
 
+## `test-checkers-d27` ([CHECKERS], 2026-12-06, lane u2fwire)
+
+A `TEST_SECTIONS` member (ruled in, not opt-in): the D27 blinded cells of `tests/checkers_d27/` (~140k cells, `gen.py`;
+orientation in that directory's CLAUDE.md). Runs under `PROCS` workers (default `tests/lib/procs_default.sh`), writes
+only under the temp root, bounded by `$TIMEOUT_BIN` (3600 s), SKIPS LOUDLY without `libpcre2-8.so.0`, fails naming
+the first 60 findings. Measured runtime (r187, dev box, load 12-17): ~280 CPU-s; `-j 8` 36 s, `-j 4` 70 s wall; its
+`tests/ci` shard weight (90) is an ESTIMATE until a CI run records it. Exit codes of `gen.py`: 1 = cells not holding or a promise
+group below its cell-count floor (the committed `summary.txt`; re-pin deliberately with `gen.py --record` on a full, all-holding
+run), 2 = a harness error (a unit raised; the findings row names promise, pattern and flags). It SKIPS loudly when libpcre2 is not
+10.46 (`lib.ORACLE_VERSION`), the version the cells were verified against. `summary.txt` also records how many P9 size-band VM
+answer cells were a give-up (allowed per subject; no floor until the extract states one).
+
 ## The atomic landing gate ([M6.4.4], 2026-08-22) — OPT-IN, and its archived result
 
 `tests/codegen/run_atomic_identity.sh` is module `atomic-groups`' byte-identity
@@ -1555,8 +1591,8 @@ and on every VM hybrid, and move nothing inside the program region.
 **[TT-11]/D76 (2026-08-25): the two pins have two different OWNERS, and the
 FILE pin's guard is now STRUCTURAL.** (A)'s pin was the MODULE's promise
 (pre-module, never moves; re-based 2026-10-29, see "[RECID-A]" below). (B)'s pin is owned by the emitted `abi` NUMBER
-(`rx_info.abi`, stamped by `src/gen/emit_dfa.c`): it IS, by definition, the
-commit that introduced the CURRENT `abi`, and any change to emitted
+(`rx_info.abi`, stamped by `src/gen/emit_dfa.c`): it IS the
+commit that last moved the call-free corpus's bytes (D207: a program-only change re-pins it at the same `abi`; before D207 it was the commit that introduced the CURRENT `abi`), and any change to emitted
 scaffolding — comments, declarations, layout — is an `abi` bump AND a re-pin
 of (B) to that change's last `src`-touching commit, in the SAME change. The
 gate used to guard the pin with an ad-hoc `grep -q RESUME_FRAME_SIZE` against
@@ -1825,6 +1861,29 @@ against `pcrec_ascii_fold` (src/core/fold.c), which `cls_casefold` derives its
 widening from. Ordered PAIRS, not the 52-byte set, because equality under a fold
 is a RELATION and two sides could agree on WHICH bytes fold while disagreeing
 about what they fold TO.
+
+## Regenerating the corpus pins ([CORPUS-PIN-REGEN], 2026-12-06)
+
+A new, edited or removed `.rxt` file moves three population pins: `tests/rxtsource/run_rxtsource_tests.sh`
+(CENSUS/RUNSH/C3 counts), `tests/startset/manifests/manifest_s2_vm_{auto,forced}.tsv` + `manifest_s3_dfa.tsv`, and the
+D3-FLOOR census (`tests/memfn/d3_census.tsv`, `d3_floor.tsv`; outside `make test`, so it goes stale silently until the next
+axes run). The pins stay (they catch accidental corpus loss); their upkeep is one step:
+`scripts/boxlock run -- python3 -I scripts/regen_pins.py [--note LANE]` (~3 min on the Linux box, needs `build/pcrec`;
+`--only rxtsource,startset,d3` (an unknown word is an error), `--check` writes nothing and restores what a generator touched).
+It prints per pin what moved (old -> new, gained, re-keyed = same options and hex under a new id, LOST) and exits 1 when
+anything was LOST (a count that must not fall, a manifest row or census member with no twin, an `.rxt` file deleted, a
+`pattern` line removed against the base and not re-added) or C3 is unhealthy or the base cannot be resolved. A LOSS IS NOT
+WRITTEN: the pin keeps its committed value (for the count pins `make test` stays red; a refused manifest is left UNWRITTEN whole, and the readers key on (id, options) so a hex change or a name-level loss is reported only by regen's exit 1, not by `make test`); `--accept-loss` writes it and lists every accepted loss by
+name, and that list goes in the commit message. Growth with lost=0 is the normal case. Commit the diff in the same change as
+the corpus file and read it in review. Every corpus pin in `run_rxtsource_tests.sh` is covered, because its measure mode
+(`RXTSOURCE_MEASURE_OUT`) prints `NAME=value TIERS` for each one and regen edits what it is given: a NEW pin is covered by one
+line in that list, none in regen. RUNSH_* is counted over run.sh's own discovered population (`RXT_LIST_POPULATION=1`), not
+derived from the census, so regen's RECON_OK comparison (not `make test`) is the control (regen refuses to write RUNSH_* if the two disagree). A moved C3_CRASHED_HEADBEARING or an unhealthy C3 is a finding, never re-pinned; a d3 records fall or a moved d3 failed-compile count is a LOSS (refused without `--accept-loss`, written with it and named in the accepted-loss list).
+Run it on the lane BEFORE merging, or pass `--base <pre-merge main>`: on main after a merge the default base (merge-base with
+main) is HEAD and sees no committed deletion. A killed run (SIGTERM/INT/HUP) or an error stops every generator tree and
+restores every pin file. Limits: the manifest hex column is compared too (a hex that changes under an unchanged id is a LOST
+plus a gained row); the python-version-sensitive C3 split is only written under the reference python (3.14); pcrec-bench rows
+are kept, never refreshed; a SIGKILL of regen itself cannot restore.
 
 ## `test-rxtsource` — INV-COMPAT ([DD-13b.W1.1], 2026-08-30)
 
@@ -2314,7 +2373,15 @@ counted in the completion trailer beside `undetected` and `anomalies`, and the
 sabotaged tree is **not built or run** — the verdict is already known.
 
     == mech run COMPLETE: N rows (unexpected: X, undetected: U, unreached: R,
-       anomalies: A, oracle-skipped: S) at <SHA> ==
+       anomalies: A, oracle-skipped: S, git-skipped: G, retired-skipped: T)
+       at <SHA> ==
+
+`oracle-skipped`/`git-skipped`/`retired-skipped` count rows by the CLASS of
+a skipped arm (`skip_arm NAME CLASS`; the row cell and verdict carry
+`SKIPPED-<class>:<arm>`): `no-oracle` (libpcre2 absent), `no-git-history`
+(the plant tree has no `.git`), `retired` (a `RETIRED:` banner, exit 3,
+`tests/lib/retired_gate.sh`). A skip is never a detection; a row whose
+every arm skipped is INCONCLUSIVE and names the arms and classes.
 
 `bash tests/mech/run_sabotage_matrix.sh --help` prints the full field list.
 `tests/mech/sabotages/CLAUDE.md` carries the conventions and the traps.
@@ -3289,7 +3356,9 @@ at the measured shape) — owed at the next merge/close battery alongside
 finding D45 did not anticipate: CPU-TIME ACCOUNTING ITSELF inflates under
 real contention (memory-subsystem thrash, reduced instructions-per-cycle
 under SMT/cache pressure), not merely wall stretching around fixed work.
-`tests/resource`'s 45s compile-CPU cap (`K7_CPU`, already wired through
+`tests/resource`'s 45s compile-CPU cap (`K7_CPU`; 10s since [DFA-MIN-FAST]
+B2 removed the K25 minimization cost it priced, and the 45s/15.4s figures in
+this section are that era's record; already wired through
 `scripts/watchdog -c` — CPU summed across the process tree, not wall) still
 went RED under real load: on a box at load average 31 on 12 cores (ratio
 2.58), the cap failed at a MEASURED 53s of CPU, and the A/B control (the
@@ -3532,6 +3601,15 @@ existed — never a hard failure over a missing binary. The resolved choice
 is printed once per top-level script to stderr, only when it differs from
 plain `timeout`, so a log names which binary ran without spamming a log
 sourced by every one of a suite's per-case subshells.
+
+**A consumer reads a sourcing script's STDOUT, never its stderr, as the
+protocol** (lane tt6fix, 2026-11-24). This notice, `cc_resolve.sh`'s
+`[MACPORT]` and `resolve_pcre2.sh`'s `[ORACLE-LINK]` are advisory stderr
+lines that appear on some boxes and not others; a checker that scored any
+stderr as a fault (`scripts/m6read_check_sab_anchors.py`'s plant pass) was
+red on every box whose bare `timeout` is not GNU. Show stderr to the reader;
+decide on stdout and the exit code; do not pre-set an `*_ANNOUNCED` gate to
+silence one notice (the next helper's notice breaks it again).
 
 `tests/lib/gen_timeout.sh` sources it (its `gen_cc` wall wrapper was the
 single highest-traffic call site) and every other file in the tree that
@@ -3984,6 +4062,11 @@ flag text, because an answer sweep reads AGREE on a flag that never arrived.
 `axesmemfn`, S1026). `tests/axes/CLAUDE.md` has the mechanism and
 `docs/dev/lanes/runaxes_report.md` the measured table.
 
+Mech arm `axesreg` (armfix, 2026-12-04) runs `tests/registry/axes_registry_check.sh` from the plant tree
+(its `build/pcrec` + `build/pcrec-harness`); the `registry` arm never ran that script, so S3953 (the lever listed
+without `harness-only:`) read UNDETECTED. `scripts/check_sab_reach_arms.py` ([REACHARM], in `make test-codegen`)
+holds every row's `.sh`/`.py` REACH_POP target to be run by a declared arm.
+
 ### The classification rule (manager's ruling, 2026-08-26)
 
 The FIRST full-corpus run of `make test-axes` FAILED four axes with **zero
@@ -4360,16 +4443,26 @@ reads, never a gate). This section is the implementation record: the
 recording mechanism, its measured overhead, the log format, the tripwire,
 and the sabotage validation.
 
-### Why the log stays tracked, and is dirty after every run (admin88, 2026-09-30)
+### Why the log stays tracked, and is NOT written by an ordinary run (admin88 2026-09-30; wtclean 2026-11-25)
 
-`docs/dev/artifact_size_log.tsv` shows modified in `git status` after every
-full `test-corpus` run, because the wrapper rewrites it. It stays tracked on
-purpose: `tests/size/check_size_tripwire.sh` (`make test-size`) reads it and
-fails if it is missing, and the committed history (44 commits, re-archived
-at gates) is the ratchet's deliverable — per-pattern movement is a `git diff`
-or `scripts/size_diff`, per Frank's ruling above. Leave an ordinary run's
-rewrite out of commits (`git restore` it); re-archive it only deliberately
-from a clean full default-axes run. The rule and evidence are in
+`docs/dev/artifact_size_log.tsv` stays tracked on purpose:
+`tests/size/check_size_tripwire.sh` (`make test-size`) reads it as the
+baseline on a fresh tree and fails if it is missing, and the committed
+history (53 commits, re-archived at gates) is the ratchet's deliverable —
+per-pattern movement is a `git diff` or `scripts/size_diff`, per Frank's
+ruling above.
+
+Until 2026-11-25 every full `test-corpus` run REWROTE it, so every tree that
+ran the suite read dirty to `scripts/wtprune` (about 50 of 286 kept
+worktrees on that day) and lanes sometimes committed the rewrite inside
+unrelated work. Now `tests/size/log_path.sh` (sourced by both scripts) picks
+the file: `ARTSIZE_LOG=<file>` if set; else the committed file only when
+`ARTSIZE_COMMIT=1`; else a per-tree scratch file,
+`$PCREC_TMPDIR/scratch/size/<tree-name>/artifact_size_log.tsv`. The writer
+never falls back; the tripwire reads the scratch file if it exists, else the
+committed baseline. A deliberate re-archive is a clean, full, default-axes
+run as `ARTSIZE_COMMIT=1 make test` (or `ARTSIZE_COMMIT=1 bash
+tests/size/run_size_log.sh`), then commit the file. Rule and evidence:
 `tests/size/CLAUDE.md`.
 
 ### Where it rides
@@ -5081,6 +5174,64 @@ clean including the batch-link-fallback row) is the manager's STEP 2d
 acceptance battery, not yet run as of this section's writing — see
 `docs/dev/lanes/tt4m3_report.md` for exactly which commands are OWED.
 
+## The setjmp-memory gate ([CHECKERS] U2c-2, r159/r160/r163)
+
+The owner's setjmp-memory direction (2026-12-03: "If you're putting another
+setjmp path be sure the memory management is solid.") is a BUILD GATE for any
+change to a non-local exit (src/core/frame.c, `dfa_decline`, a new frame or
+row). It is opt-in, not in `make test` (an injected and an ASan library), and
+the change's report quotes each step's result:
+
+1. W8, the fail-at-N sweep over each decline window, single-shot:
+   `make BUILD_DIR=build-alloc CFLAGS="-O1 -g -include $PWD/tests/core/alloc_inject.h" build-alloc/libpcrec.a`,
+   then `ALLOC_ARGS=--decline bash tests/core/run_alloc_tests.sh`. PASS: both
+   W8 rows, every forced failure diagnosed, nothing stranded, each window at
+   least its floor (alloc_check.c: 10 and 47, half the measured 20 and 94).
+2. valgrind on the in-process optional decline rows (k = 20, k = 26, and the
+   priming-decline row: every body `decline_framed` runs, r165 R-1) and the
+   frame drills: link `tests/core/product_check.c` and
+   `tests/core/scope_check.c` against `build/libpcrec.a` through
+   `unit_build`'s flags, then `valgrind --leak-check=full
+   --errors-for-leak-kinds=definite,indirect --error-exitcode=9
+   product_check optdecline` (and `scope_check`). PASS: 0 errors, 0 bytes
+   definitely or indirectly lost.
+3. LSan (ASan) on the same: `build-asan/libpcrec.a` (`make asan`'s tree, or
+   `make BUILD_DIR=build-asan CFLAGS="-O1 -g -fsanitize=address,leak -DPCREC_ARENA_POISON" build-asan/libpcrec.a`),
+   product_check linked with run_core_tests.sh's sanitizer flags
+   (`-DGROWTH_HEAPCAP -Wl,--wrap=malloc,...`), `ASAN_OPTIONS=detect_leaks=1
+   product_check optdecline`; scope_check likewise. PASS: no report.
+4. THE POISON CONTROL [r163 R-1]. Every `make asan` tree (and run_growth.sh's
+   ASan driver) builds the arena's POISON variant, `-DPCREC_ARENA_POISON`
+   (src/core/arena.c): taking a mark FILLS the arena's newest block, so every
+   byte allocated after a mark lives in a block opened after it, which the
+   release FREES instead of cutting back for reuse. A read through a pointer
+   the `arena-top` row released is then a heap-use-after-free ASan reports,
+   where the plain variant would reuse the bytes silently. The proof that no
+   such pointer survives a declined build is at the `arena-top` row in
+   src/core/frame.c; this is its in-tree control. scope_check's drill (4p)
+   asserts the variant is on (the first allocation above a mark is in a block
+   the release freed). Drilled r163: a planted read at the decline landing
+   through a pointer allocated inside the build is a heap-use-after-free under
+   the poison tree (product_check optdecline, rc 1) and silent (2 passed) in a
+   plain ASan tree. The variant moves no default byte: it is a sanitizer-tree
+   flag, and the arena's answers are the same, only its block reuse differs.
+5. W5 [r163 R-2], linked WITH the injector (step 1's library):
+   `tests/core/alloc_check --w5-only` runs the force-loop rows alone: the
+   `(?:a?){N}` malloc sweep and the `eol` row, every arena allocation inside
+   `end_mark`'s sub-parse (`pcrec_eol_tail`, `abc$` under `--engine=vm`)
+   failed in turn (7 measured, floor 3), each answering rc 0 with exactly one
+   `decline:force-failed` row, on `end_mark`, whose cached value is the EMPTY
+   one (a facts hook on a second identical run reads it; r165 R-2: the
+   landing once kept the failed derivation's partial value).
+
+What `make test` already holds of it: product_check's optional rows (the
+charge in (K7, 2 x K7) and the arena held across the declined build, r160
+F-14), the one-state-cap line (the declined view emptied, r163 R-3),
+scope_check's frame drills (1)-(7b) (r163: (6)/(6b) a failure under a decline
+frame received by a per-ask FAIL frame on its own `jmp_buf`; (7) the
+`parse-context` row restores two nested sub-parses; (7b) the `facts-arms`
+row). The gate adds the injected and sanitized runs.
+
 ## The unit tier and the allocation-failure injector ([REVW.U], 2026-09-17)
 
 **The unit tier has a name now.** `docs/dev/reviews/lens_reports/lens5_unit_seams.md`
@@ -5141,21 +5292,26 @@ DIAGNOSED refusal is no longer enough: the injector also frees-tracks
 (`free` is redirected too) and keeps the injected tree's live heap, and a
 trial whose refusal leaves any block live after `pcrec_compile` returns
 FAILS ("diagnosed but STRANDED HEAP"; `--sites` names each block's
-allocating `file:line`). The exceptions are the `known_stranded` table,
-filed defects each tied to a plan row and each required to be REACHED
-(stale = FAIL); a row may narrow itself to blocks allocated UNDER one
-function (the allocation stack, symbolized with `addr2line -i` only for
-stranded blocks), because every StrBuf's storage comes from `sb.c`. Today:
-`minimize.c`'s tables and K155's `target_headers_render` rewrite buffer,
-both [ARENA-SCOPES] clients. Its static complement is
+allocating `file:line`). There are no exceptions: the filed-stranding table
+(`known_stranded`, each row tied to a plan row and required REACHED, a row
+narrowable to one function by its symbolized allocation stack) held
+`minimize.c`'s tables and K155's `target_headers_render` rewrite buffer
+until both moved onto [ARENA-SCOPES] scopes (F1, F3), and was deleted with
+its last row (an unreachable table checks nothing). Its static complement is
 `tests/core/scratch_builder_check.py` (in `make test` via test-core): the
 census of compile-path heap builders, which sees the sites no witness
 reaches. Witness W6 (`^abc|x+$`, review r96) runs the compound walk, the one
 fixed shape (a callee's heap result handed to the arena) the scan cannot
-see: BASE strands a part's text on 10 refusals, the fix 0; its 982
-single-shot absorptions are the compound row's by-design fallback, pinned
+see: BASE strands a part's text on 10 refusals, the fix 0; its 1080
+of 1141 ([DFA-MIN-FAST] B2: minimization's scope holds the partition
+primitive's tables; 1016 of 1061 at [ARENA-SCOPES] F4: per part, a second hold and the forms
+string's heap copy through the part's own channel, K163; 1014 of 1057 at F3;
+1010 of 1045 at F1, 982 of 1008 before F1's registry
+records; a one-array registry, tried and reverted, read 984; F3's S11
+`splice_mark` scope, 2 records in each of 2 part compiles, added 4; S10/S12 do not run in a part compile) single-shot absorptions are the compound row's by-design fallback, pinned
 exactly with that reason (a pinned count prints a NOTE, any other count
-FAILS); sabotage S3580 drops `pcrec_arena_own` and only W6 sees it. The
+FAILS); sabotage S3580 drops the store into the part text's arena hold
+(`pcrec_arena_hold`, [ARENA-SCOPES] F1) and only W6 sees it. The
 injected `free` lowers the balance only for a block it counted (CHECK-6).
 
 ## The long-prefix sweep and the irsb byte-neutrality arm ([REVW.1] wave 1 stage 0, 2026-09-18)

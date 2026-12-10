@@ -16,6 +16,7 @@
 # SKIPS LOUDLY when libpcre2 is absent. Env: PCREC, CC, KEEP=1.
 set -u
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+. "$ROOT_DIR/scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make (BASH_SOURCE-keyed: also right when sourced or called by another script)
 . "$ROOT_DIR/tests/lib/resolve_pcre2.sh"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 . "$ROOT_DIR/tests/lib/gen_timeout.sh"
@@ -73,7 +74,7 @@ while IFS=$'\t' read -r key ng pat; do
     if ! $CC $GENCFLAGS -I"$d" -o "$d/drv" "$BREF/bref_batch.c" "$d/gen.c" 2>"$d/cc.log"; then
         bad "$key: generated matcher for '$pat' did not compile: $(head -3 "$d/cc.log" | tr '\n' ' ')"; continue
     fi
-    "$d/drv" < "$WORKDIR/cells.txt" > "$d/got" 2>"$d/run.log" || { bad "$key: driver failed"; continue; }
+    gen_run "module_diff '$key'" "$d/drv" < "$WORKDIR/cells.txt" > "$d/got" 2>"$d/run.log" || { bad "$key: driver failed (RUN-FAIL rc=$?)"; continue; }
     if [ "$(wc -l < "$d/got")" -ne "$NPERPAT" ]; then bad "$key: driver line count shifted"; continue; fi
     n=0
     while IFS= read -r want && IFS= read -r got <&3; do

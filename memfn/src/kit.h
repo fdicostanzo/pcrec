@@ -399,7 +399,7 @@ void kit_pres_picks(const mf_art *art, const mf_site *s, const mf_pres_proof *pr
 #define fd_pres_run MF_NS(fd_pres_run)
 int fd_pres_run(const mf_art *art, const mf_site *s, mf_run_reply *out, const char **why);
 
-/* THE BYTE-RATE and its ONE mass primitive (presence.c; span_pick.md rev
+/* THE BYTE-RATE (presence.c) and its ONE mass primitive (kit_pos.c; span_pick.md rev
  * 5.2 U4, unit 1b; set-only since unit 1c, D187), read by the PRES ports and
  * the window family. The rate is the analysis object's `byte-rate` table
  * (ppm per byte, uint32_t[256]) or NULL where it carries none (no object,
@@ -407,7 +407,7 @@ int fd_pres_run(const mf_art *art, const mf_site *s, mf_run_reply *out, const ch
  * POSITION MULTISET: `n` consecutive 256-bit byte sets at `set` (32 bytes
  * each, one position's members), a byte repeated across positions counted at
  * each; capped at 1e6 or not; NONE (rate NULL) is the declared NONE row, the
- * uniform mass of the multiset's member count (presence.c). Every priced
+ * uniform mass of the multiset's member count (kit_pos.c). Every priced
  * position is a SET (D187): a RUN term's position becomes one through
  * kit_run_set, never travels as a cube beside it. */
 typedef enum { KIT_MASS_SUM, KIT_MASS_CAP } kit_mass_cap;
@@ -460,6 +460,22 @@ typedef enum { KIT_POS_WIDE, KIT_POS_ONE, KIT_POS_CUBE } kit_pos_class;
 #define kit_pos_spelled  MF_NS(kit_pos_spelled)
 kit_pos_class kit_pos_class_of(const uint8_t set[32]);
 int kit_pos_spelled(const uint8_t set[32]);
+/* THE SET FAMILY (kit_pos.c; ARV-5, H3): a position's membership, member
+ * count, least member (-1: empty), shape (1: one member *a; 2: a two-member
+ * cube *a < *b; 0: neither), two members ascending, and fullness. Kit-wide
+ * by H3 whatever its callers today (window_split.md §10's exception). */
+#define kit_pos_in    MF_NS(kit_pos_in)
+#define kit_pos_count MF_NS(kit_pos_count)
+#define kit_pos_first MF_NS(kit_pos_first)
+#define kit_pos_shape MF_NS(kit_pos_shape)
+#define kit_pos_two   MF_NS(kit_pos_two)
+#define kit_pos_full  MF_NS(kit_pos_full)
+int kit_pos_in(const uint8_t s[32], unsigned b);
+unsigned kit_pos_count(const uint8_t s[32]);
+int kit_pos_first(const uint8_t s[32]);
+int kit_pos_shape(const uint8_t s[32], int *a, int *b);
+void kit_pos_two(const uint8_t s[32], int m[2]);
+int kit_pos_full(const uint8_t s[32]);
 
 /* THE RUN DECISION (presence.c; R-38 K38-1, span_runs_sheet.md rev 1.3
  * §2.3): a run's scan position and the stretch its check verifies, ONE
@@ -505,16 +521,16 @@ const uint8_t *kit_run_at(const void *src, unsigned j, uint8_t buf[32]);
  * the answer below: whether a candidate keyed `c`, equal to the best keyed
  * `b` (met first in the walk), takes the tie. Keys are offsets (the run
  * member's are its run-relative indices, a translation of them), except
- * T_PRES_MEMBER's: kit_tie_member_key (member order above the byte). Every
- * pick asks it through kit_pick_takes below. NOT through it: window.c reads
- * `wf_ties[T_CMODEL/T_MARGIN].to` directly (an exchange sort and a
- * rejection, not a pick); P2 and P4 compare with no TIE row. */
+ * T_PRES_MEMBER's (presence.c's member key: member order above the byte).
+ * Every pick asks it through kit_pick_takes below; the two reads that are no
+ * pick (C-model's exchange sort, MARGIN's rejection) through the two
+ * predicates (kit_pick.c, O3); P2 and P4 compare with no TIE row. */
 enum { T_MASS_STRETCH, T_MASS_SET, T_MODEL, T_CMODEL, T_MARGIN, T_WINDOW, T_PRES_MEMBER,
        T_RUN_LEFT, T_N };
-#define kit_tie_takes      MF_NS(kit_tie_takes)
-#define kit_tie_member_key MF_NS(kit_tie_member_key)
-int kit_tie_takes(int r, int32_t c, int32_t b);
-int32_t kit_tie_member_key(unsigned member_order, int byte);
+#define kit_tie_exchanges MF_NS(kit_tie_exchanges)
+#define kit_tie_reseeds   MF_NS(kit_tie_reseeds)
+int kit_tie_exchanges(int r);
+int kit_tie_reseeds(int r);
 
 /* THE PICK's ONE before-relation (window.c; span_pick.md unit 1d): the best
  * candidate so far of an argmin over (value, TIE row), `pos` -1 for none, and
@@ -1186,8 +1202,7 @@ struct wf_plan;
 #define wf_prepare      MF_NS(wf_prepare)
 #define wf_plan_class   MF_NS(wf_plan_class)
 #define wf_plan_row     MF_NS(wf_plan_row)
-#define wf_floor_arm    MF_NS(wf_floor_arm)
-#define wf_find_arm     MF_NS(wf_find_arm)
+
 #define wf_plan_reads_table MF_NS(wf_plan_reads_table)
 #define wf_plan_brow    MF_NS(wf_plan_brow)
 #define wf_plan_bren    MF_NS(wf_plan_bren)
@@ -1216,14 +1231,11 @@ int wf_prepare(const mf_art *art, const mf_site *s, const mf_hooks *def,
 /* THE PARTS (the kit manager's wsc3 ruling 3: window facts PER PART). 1 iff
  * some `preds[]` entry of `s` states window facts. */
 #define wf_has_parts     MF_NS(wf_has_parts)
-#define wf_part_site     MF_NS(wf_part_site)
+
 #define wf_parts_check   MF_NS(wf_parts_check)
 #define wf_parts_prepare MF_NS(wf_parts_prepare)
 int wf_has_parts(const mf_site *s);
-/* Fills `*out` with FUNC part `i` of pre-check site `s` as the FIND site the
- * family decides: the offset-skip function's frame (FUNC/RETURN, miss `n`),
- * the part's predicate, and its window facts as the site's. */
-void wf_part_site(const mf_site *s, unsigned i, mf_site *out);
+
 /* NULL iff every part's window statement is one the family describes in that
  * frame (wf_check) and only FUNC parts of an ALL_PRESENT site state one. */
 const char *wf_parts_check(const mf_site *s);
@@ -1281,10 +1293,7 @@ const char *wf_plan_bren(const struct wf_plan *plan);
 #define wf_plan_frame   MF_NS(wf_plan_frame)
 const char *wf_plan_frame(const struct wf_plan *plan);
 int  wf_plan_reads_table(const struct wf_plan *plan);
-/* The floor row (Table E's E-generic; window_site.md §2 "floor: generic")
- * and E-find's row (D172 S3: the family's own find-then-verify text). */
-extern const arm wf_floor_arm;
-extern const arm wf_find_arm;
+
 
 /* ---- MF_TRACE: the selection records (gate.c; trace_format.md) ---------- */
 

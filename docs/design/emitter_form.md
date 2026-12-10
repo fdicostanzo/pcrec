@@ -132,8 +132,9 @@ all" case, which today is an `if (viewsel)` at each of the two call sites.
 
 | # | object | applies when |
 |---|---|---|
-| 1 | `seeded` | `dfa_needs_seed(d)` — mechanism 4, the context byte decides the start state |
-| 2 | `constant` | always |
+| 1 | `primed` | `pcrec_dfa_seed_rows(d) > 1` — a consumed-side checker: the priming window walk, then the start-index column at the walked row (checkers.md U2e-2 (a)) |
+| 2 | `seeded` | `dfa_needs_seed(d)` — mechanism 4, the context byte decides the start state |
+| 3 | `constant` | always |
 
 ### Axis E — WHERE THE ACCEPT IS RECORDED (per machine)
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # S890 (D164 B3, lane b3build; docs/design/endmark.md §R.7.2 P10; docs/dev/lanes/b3build_report.md) -- the tagged form's forward (and anchored) machine built WITHOUT the end mark's lowering: a mixed artifact (S1)
-# Detector: tests/endmark/b3_rows.rxt under -fno-anchored-dfa (endmark arm): `(?:\s+|x\s*?)$` on "x\n" relocates over the view-based forward machine and the tagged reverse one, which disagree about the end, and loses (0,1).
+# Detector: tests/endmark/b3_rows.rxt under -fno-anchored-dfa (endmark arm): `(?:\s+|x\s*?)$` on "x\n" relocates over the view-based forward machine and the tagged reverse one, which disagree about the end, and (as written) loses (0,1). TODAY the plant is LOUD instead (r147 S890-HEADER, also at BASE): `internal error: mark_prio found no tie` on every tagged compile, so detection is by that compile failure.
 # Reach: `(?:\s+|x\s*?)$` under -fno-anchored-dfa takes form tagged, mark_prio state-dependent (--emit-facts' end_mark: the form is internal bookkeeping with no
 # stamp, D164 add. 2 Q4, and a DFA artifact has no --emit-ir listing).
 SAB_ID='S890-forward-unlowered'
@@ -12,5 +12,5 @@ SAB_REACH='"$PCREC" --emit-facts --features all -fno-anchored-dfa --pattern "(?:
 SAB_REACH_EXPECT='REACH-FORM'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    pcrec_build_nfa_marked(cx, root, &job->xnfa, false, &lo);'
-SAB_AFTER='    pcrec_build_nfa_marked(cx, root, &job->xnfa, false, NULL);   /* SABOTAGE S890 */'
+SAB_BEFORE='    pcrec_build_nfa(cx, root, &job->xnfa, false, false, &lo, true);'
+SAB_AFTER='    pcrec_build_nfa(cx, root, &job->xnfa, false, false, &pcrec_nfa_lower_erase, true);   /* SABOTAGE S890 */'

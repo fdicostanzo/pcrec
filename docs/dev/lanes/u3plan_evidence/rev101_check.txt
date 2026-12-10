@@ -1,0 +1,3 @@
+movers (corpus/bench, lever DFA, default VM): 520
+movers' median bytes ratio L/D: 0.6325   instructions ratio: 0.6466
+site C (?<=a{8000})x: probe 3633589655, default 60161498, compile (probe + default)/default = x61.40

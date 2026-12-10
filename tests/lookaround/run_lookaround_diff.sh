@@ -34,15 +34,20 @@
 #       Both polarities are swept here, at every width, because the second is
 #       the direction a span-comparing suite is least likely to be pointed at.
 #
-#   §4  THE ENGINE ARMS: the DEFAULT selection and `--engine=vm`, asserted to
-#       agree cell for cell over the whole population. Both are VM artifacts
-#       (all six registry rows are VM_ONLY and SR-8 stamps them), but they
-#       reach that state by different routes and only the DEFAULT one carries
-#       the DFA PREFILTER — which is built from the lookaround-ERASED pattern
-#       (src/ir/nfa.c lowers an A_LOOK to an epsilon). That erasure is sound as
-#       a filter and a MISCOMPILE as a machine, and only SR-8's VM_ONLY stamp
-#       stands between the two readings. Sabotage S126 removes the stamp; this
-#       arm and the corpus's own capture-free `(?=a)b` cell are what see it.
+#   §4  THE ENGINE ARMS AND THE ANSWER GATE ([CHECKERS] U2e-2 gate item 3,
+#       docs/design/checkers.md): every cell of the DEFAULT selection's
+#       artifact compared with libpcre2 (the VERDICT), and `--engine=vm`'s
+#       artifact compared with libpcre2 too as a SECOND OPINION (a VM
+#       disagreement is a counted NOTE naming the cell, never the verdict).
+#       Without a lever the default is a VM artifact that carries the DFA
+#       PREFILTER, built from the lookaround-ERASED pattern (src/ir/nfa.c
+#       lowers an A_LOOK to an epsilon): sound as a filter and a MISCOMPILE as
+#       a machine, and only SR-8's VM_ONLY stamp stands between the two
+#       readings (sabotage S126 removes the stamp; this arm and the corpus's
+#       own capture-free `(?=a)b` cell are what see it). Under
+#       LOOK_FLAGS=--harness=product the default is the checker PRODUCT's DFA
+#       artifact, and the per-site COUNT floors below say it reached every
+#       emitter site the gate names.
 #
 # EVERY POPULATION IS ASSERTED EXACT, NEVER PRINTED, and never as a floor. A
 # sweep that generated nothing prints the same silence as one that agreed
@@ -59,16 +64,25 @@
 # `RX_NCAPS` group pair. Both are what this module needs, unchanged.
 #
 # Usage: bash tests/lookaround/run_lookaround_diff.sh
-# Env: PCREC, CC, GENCFLAGS, KEEP=1
+# Env: PCREC, CC, GENCFLAGS, KEEP=1, LOOK_FLAGS
+#
+# LOOK_FLAGS ([CHECKERS] U2e; checkers.md 6.3, r126 A10): extra compiler flags
+# appended to EVERY compile this script runs except vlb_accept.py's (its own
+# driver), e.g. LOOK_FLAGS=--harness=product with PCREC=build/pcrec-harness
+# (build/pcrec rejects `--harness=`). Under the U2e lever this checks the
+# lever route's declines and the VM's answers; it becomes the product
+# machine's answer gate only with U2e-2's emitter.
 #
 # SKIPS LOUDLY when libpcre2 is absent (PC-3's pattern), never silently.
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/resolve_pcre2.sh"   # [ORACLE-LINK] D98: exports PCREC_PCRE2_PATH for the python ctypes oracle this script invokes
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
+LOOK_FLAGS="${LOOK_FLAGS:-}"
 . "${ROOT_DIR}/tests/lib/gen_timeout.sh"  # [K37] pcrec_run
 . "$ROOT_DIR/tests/lib/cc_resolve.sh"   # [MACPORT] resolves a real GNU gcc when bare gcc is Apple clang
 KEEP="${KEEP:-0}"
@@ -139,8 +153,9 @@ run_arm() {
     local pat="$1" extra="$2" out="$3"
     local d="$WORKDIR/arm$RANDOM$RANDOM"
     mkdir -p "$d"
+    printf '%s\n' "$d" > "$WORKDIR/last_arm"   # §4's site floors read the artifact (a file: callers run this in $(...))
     # shellcheck disable=SC2086
-    if ! pcrec_run "$PCREC" --features "$FEATS" -p rx $extra -o "$d/gen.c" --pattern "$pat" \
+    if ! pcrec_run "$PCREC" $LOOK_FLAGS --features "$FEATS" -p rx $extra -o "$d/gen.c" --pattern "$pat" \
             2>"$d/err"; then
         echo "COMPILE-FAIL"; sed 's/^/    /' "$d/err" >&2; return 1
     fi
@@ -160,7 +175,11 @@ run_arm() {
             sp=$((sp + 1))
         done
     done
-    "$d/t" < "$WORKDIR/cells" > "$out" || return 1
+    # D45: a generated matcher runs under gen_run's wall/CPU/memory bound. A quantified lookaround whose empty-iteration
+    # guard is lost (sabotage S127) loops with no step budget in this driver, and an unbounded run read as "still running"
+    # for 3 h in cloud shard 58 (run 47534748940). A bound that fires is a FAILURE naming the pattern (return 1 -> bad).
+    gen_run "lookaround run_arm '$pat'" "$d/t" < "$WORKDIR/cells" > "$out" || {
+        echo "RUN-FAIL(rc=$?)"; return 1; }
     echo $((ncaps - 1))
 }
 
@@ -272,9 +291,13 @@ PY
 # alpha_spellings.rxt +1 (`(*plb:(a|bc))x`), lookbehind_group_alt.rxt +4;
 # then 85 -> 117: lookbehind_variable_witness.rxt's 32 answer-bearing
 # sabotage witnesses (W1-W16). Re-derived from the extractor over the tree.
+# [VLOOKBEHIND] stage 2 117 -> 118: lookbehind_variable.rxt's
+# `(a|bc)(?<=\1)x`, a `perr` until stage 2, now answers, and python refuses
+# it (lane vlbbuild; the extractor's diff against base 8ff7e28c9 is exactly
+# that one row).
 NPO=$(grep -c . "$WORKDIR/po_pats" || true)
-if [ "$NPO" -ne 117 ]; then
-    die "§1's population is $NPO pcre2-only answer-bearing blocks, not the 117 this guard is computed against — a cell was added or lost. Re-derive the number from this run and change it DELIBERATELY; do not relax it to a floor"
+if [ "$NPO" -ne 118 ]; then
+    die "§1's population is $NPO pcre2-only answer-bearing blocks, not the 118 this guard is computed against — a cell was added or lost. Re-derive the number from this run and change it DELIBERATELY; do not relax it to a floor"
 fi
 po_cells=0; po_bad=0
 while IFS=$'\t' read -r f pat; do
@@ -348,31 +371,130 @@ else
 fi
 
 # =========================================================================
-# §4 THE ENGINE ARMS
+# §4 THE ENGINE ARMS AND THE ANSWER GATE
 # =========================================================================
-eng_bad=0; eng_pat=0
+# THE POPULATION ([CHECKERS] U2e-2 gate item 3): the lookahead files the arm
+# always swept, the four lookbehind/startpos files, and the REVERSE-PASS
+# family (a primed reverse column needs a LOOKAHEAD, r168 B4): resolve
+# hosts, a reverse chain on a resolves machine (`(?<=ab)\d{4,8}c`), primed
+# reverse columns (`(?=ab)|a`, `x*(?=ab)[ab]+`), the forward by-class wide
+# table (`abcd\b|ab(?=cd)d*`) and distance cells above 255. Pinned EXACTLY
+# (K35), never a floor.
+# THE SUBJECTS: §4's OWN set, the shared 26 plus the cells the family needs
+# (the newline views, the chain widths, a^300 for the wide distances), read
+# by §4 only, so the shared set's pin and §1/§2's pins do not move.
+SUBJ4="$WORKDIR/subjects4"
+mkdir -p "$SUBJ4"
+cp "$SUBJDIR"/* "$SUBJ4"/
+A300="$(printf 'a%.0s' $(seq 300))"
+i=0
+for s in 'ab\n' 'abc\n' 'c\n' '\n' 'ab1111c' 'ab11111111c' 'a12345c' 'a12345cc' \
+         'abcda' 'xxab' 'xba' "$A300" "${A300}c" "${A300}cc"; do
+    printf '%b' "$s" > "$SUBJ4/$(printf 't%02d' "$i")"
+    i=$((i + 1))
+done
+NSUBJ4=$(ls "$SUBJ4" | wc -l)
+[ "$NSUBJ4" -eq 40 ] || die "§4's subject set is $NSUBJ4 files, not 40 (the shared 26 + 14)"
+REVPASS='(?<=ab)c+
+(?<!ab)c+
+(?<=c|zca)a*
+(?<=ab)c*\z
+(?<=ab)c+$
+(?<=ab)c[^c]*
+(?<=a\d{5})c+
+(?<!b\n)c*$
+(?<=ab)\d{4,8}c
+(?=ab)|a
+x*(?=ab)[ab]+
+abcd\b|ab(?=cd)d*
+(?<=a{300})c+
+(?<=a{300})c*\z'
+# The per-site COUNT floors (lever arm only: the VM artifact carries none of
+# these tables), each `name|the artifact text|a second text it needs too
+# (empty: none)`, counted over the default arm's artifacts and pinned
+# EXACTLY two-sided below (re-derive DELIBERATELY when the population or the
+# emitter moves). The member the gate names as carrying each: resolve-twin
+# `(?<=ab)c+` (every lookbehind member), reverse-min `(?<=c|zca)a*`,
+# edge-table `(?<!ab)c+`, primed-forward `(?<=ab)c+`, primed-reverse
+# `(?=ab)|a` and `x*(?=ab)[ab]+`, forward-decode `(?=ab)|a`,
+# reverse-chain-on-resolves `(?<=ab)\d{4,8}c`, by-class-dist
+# `abcd\b|ab(?=cd)d*`.
+SITES='resolve-twin|rx_reverse_twin[|
+reverse-min|accept_cell - 1|
+edge-table|rx_reverse_is_accepting_at_edge[|
+primed-forward|forward_primed_seed_state[|
+primed-reverse|reverse_primed_seed_state[|
+forward-decode|forward_accept_value|
+reverse-chain-on-resolves|rx_reverse_twin[|reverse_scan
+by-class-dist|is_accepting_by_class|forward_accept_value'
+# primed-forward 41 -> 40 (2026-12-10, u3balook): `(?<=a)(?<=ab)c` (lookbehind.rxt:257) is
+# a never-match (the byte before c cannot be both a and b); K178's fix (d5bf65ea0, abi
+# 113 -> 114) moved its artifact to the empty engine (RX_DFA_SCAN "empty"), so it no
+# longer carries forward_primed_seed_state[. Not 3d-A: main's binary counts 40 too.
+SITES_WANT='resolve-twin=11 reverse-min=11 edge-table=2 primed-forward=40 primed-reverse=3 forward-decode=3 reverse-chain-on-resolves=1 by-class-dist=1'
+case " $LOOK_FLAGS " in *" --harness=product "*) count_sites=1 ;; *) count_sites=0 ;; esac
+: > "$WORKDIR/site_hits"
+SUBJ_SHARED="$SUBJDIR"
+SUBJDIR="$SUBJ4"   # run_arm / run_oracle read it: §4's own set from here to the section's end
+eng_bad=0; eng_pat=0; eng_cells=0; vm_notes=0
 while IFS= read -r pat; do
     [ -n "$pat" ] || continue
     eng_pat=$((eng_pat + 1))
-    if ! run_arm "$pat" "" "$WORKDIR/e_def" >/dev/null; then
-        bad "§4 default arm could not build $pat"; eng_bad=$((eng_bad + 1)); continue
+    if ! n=$(compare_one "$pat" "" "§4 $pat"); then eng_bad=$((eng_bad + 1)); continue; fi
+    eng_cells=$((eng_cells + n))
+    if [ "$count_sites" -eq 1 ]; then
+        art="$(cat "$WORKDIR/last_arm")/gen.c"
+        while IFS='|' read -r sname stext stext2; do
+            grep -qF "$stext" "$art" || continue
+            [ -z "$stext2" ] || grep -qF "$stext2" "$art" || continue
+            printf '%s\n' "$sname" >> "$WORKDIR/site_hits"
+        done <<< "$SITES"
     fi
+    # the SECOND OPINION: --engine=vm against libpcre2's answers (`theirs`,
+    # the cells compare_one just compared), a NOTE, never the verdict
     if ! run_arm "$pat" "--engine=vm" "$WORKDIR/e_vm" >/dev/null; then
-        bad "§4 --engine=vm arm could not build $pat"; eng_bad=$((eng_bad + 1)); continue
+        echo "NOTE: §4 the --engine=vm second opinion could not build $pat"; vm_notes=$((vm_notes + 1))
+    elif ! diff -q "$WORKDIR/e_vm" "$WORKDIR/theirs" >/dev/null; then
+        echo "NOTE: §4 the --engine=vm second opinion disagrees with libpcre2 on $(diff "$WORKDIR/e_vm" "$WORKDIR/theirs" | grep -c '^<') cells of $pat"
+        vm_notes=$((vm_notes + 1))
     fi
-    if ! diff -q "$WORKDIR/e_def" "$WORKDIR/e_vm" >/dev/null; then
-        bad "§4 the DEFAULT selection and --engine=vm disagree on $pat — only the default carries the prefilter, which is built from the lookaround-ERASED pattern"
-        eng_bad=$((eng_bad + 1))
-    fi
-done < <(grep -h '^pattern ' "$SCRIPT_DIR"/lookahead.rxt \
+done < <({ grep -h '^pattern ' "$SCRIPT_DIR"/lookahead.rxt \
              "$SCRIPT_DIR"/captures.rxt "$SCRIPT_DIR"/quantified.rxt \
-             "$SCRIPT_DIR"/nonatomic_ahead.rxt | sed 's/^pattern //')
-if [ "$eng_pat" -lt 55 ]; then
-    bad "§4 swept only $eng_pat patterns (floor 55) — the arm is not populated"
+             "$SCRIPT_DIR"/nonatomic_ahead.rxt "$SCRIPT_DIR"/lookbehind.rxt \
+             "$SCRIPT_DIR"/lookbehind_widths.rxt "$SCRIPT_DIR"/lookbehind_group_alt.rxt \
+             "$SCRIPT_DIR"/startpos.rxt | sed 's/^pattern //'; printf '%s\n' "$REVPASS"; })
+SUBJDIR="$SUBJ_SHARED"
+if [ "$eng_pat" -ne 156 ]; then
+    bad "§4 swept $eng_pat patterns, not the 156 this pin is computed against (72 lookahead-file + 70 lookbehind/startpos-file blocks + 14 reverse-pass; re-derive DELIBERATELY, never a floor)"
 elif [ "$eng_bad" -eq 0 ]; then
-    ok "§4 the engine arms: $eng_pat patterns × $NSUBJ subjects × every startpos, DEFAULT and --engine=vm identical cell for cell. The default is the arm that carries the erased-lookaround prefilter, and an erased lookaround is loudly wrong — \`(?=a)b\` erased is \`b\`, which MATCHES \"b\" where the truth is NOMATCH"
+    ok "§4 the answer gate: $eng_pat patterns / $eng_cells cells over §4's $NSUBJ4 subjects × every startpos, the DEFAULT selection's artifact (LOOK_FLAGS='$LOOK_FLAGS') equal to libpcre2 cell for cell, every group span; --engine=vm second opinion: $vm_notes NOTE(s)"
 else
-    bad "§4 the engine arms: $eng_bad of $eng_pat patterns disagree between the default selection and --engine=vm"
+    bad "§4 the answer gate: $eng_bad of $eng_pat patterns disagree with libpcre2 (LOOK_FLAGS='$LOOK_FLAGS')"
+fi
+if [ "$count_sites" -eq 1 ]; then
+    got_sites=""
+    while IFS='|' read -r sname _ _; do
+        k=$sname
+        got_sites="$got_sites $k=$(grep -cx "$k" "$WORKDIR/site_hits" || true)"
+    done <<< "$SITES"
+    got_sites="${got_sites# }"
+    if [ "$got_sites" = "$SITES_WANT" ]; then
+        ok "§4 the lever's site floors (artifacts per emitter site, pinned two-sided): $got_sites"
+    else
+        bad "§4 the lever's site floors moved: '$got_sites', pinned '$SITES_WANT' (a site at 0 is a gate member the lever no longer reaches; re-derive a moved count DELIBERATELY)"
+    fi
+fi
+# THE REFUSAL ROW (gate item 3, e2): a product lookaround beside a word
+# boundary over the Unicode word set REFUSES (the island's exclusion), on
+# either arm; the expectation is the refusal itself.
+r4d="$WORKDIR/r4"; mkdir -p "$r4d"
+if pcrec_run "$PCREC" $LOOK_FLAGS --features "$FEATS" -e utf8 --ucp -p rx -o "$r4d/gen.c" \
+        --pattern '(?<=ab)\bc' 2>"$r4d/err"; then
+    bad "§4 the refusal row: -e utf8 --ucp '(?<=ab)\\bc' compiled; it must refuse (the Unicode word set's island exclusion)"
+elif ! grep -q 'Unicode word set' "$r4d/err"; then
+    bad "§4 the refusal row: -e utf8 --ucp '(?<=ab)\\bc' refused for another reason: $(head -1 "$r4d/err")"
+else
+    ok "§4 the refusal row: -e utf8 --ucp '(?<=ab)\\bc' refuses, naming the Unicode word set"
 fi
 
 # =========================================================================
@@ -393,7 +515,7 @@ fi
 VLB_POP_EXPECT="vlb_cells: byte=373 utf8=233 utf8-clip=48 utf8-invalid=7"
 # The call-to-a-bounded-group cells need `recursion` beside the module set.
 FEATS="$FEATS,recursion"
-export PCREC CC GENCFLAGS TIMEOUT_BIN ORACLE BATCH FEATS
+export PCREC LOOK_FLAGS CC GENCFLAGS TIMEOUT_BIN ORACLE BATCH FEATS
 export VLB_SUBJ="$WORKDIR/vlbsubj" VLB_WORK="$WORKDIR/vlbwork"
 mkdir -p "$VLB_WORK"
 if ! python3 "$SCRIPT_DIR/vlb_cells.py" "$WORKDIR/vlb_pats" "$VLB_SUBJ" \
@@ -437,17 +559,28 @@ fi
 # §6 THE ACCEPT SET AND THE CLASSIFICATION CONTROL ([VLOOKBEHIND] gate 3)
 # =========================================================================
 # tests/lookaround/vlb_accept.py: every lookbehind pcrec compiles, libpcre2
-# compiles (one stated divergence, the zero-width unbounded repeat, counted
-# on its own), and pcrec's per-branch `width LO..HI` judgment holds exactly
-# where libpcre2 at max_varlookbehind = 0 refuses. Its population and every
-# bucket are pinned EXACTLY (K35): a bucket that moved is a decision.
-VLB_ACC_EXPECT="vlb_accept: total=234 both=154 divergent=32 pcre2only=2 bad=0"
+# compiles (the stated divergences counted on their own: the zero-width
+# unbounded repeat and a reference to a group holding one, a `{0}` body over
+# the ceiling, a `{0}` section's width of 0 (`zc`, the owner's ruling
+# 2026-12-02 "zero-count-accept: width", lane vlbfix2: 17 rows that refused
+# `bound`/`dup`/`reentry` under stage 2's lexical bound; two more moved
+# `bound` -> `ceiling`, 80000 by width; the four `(?:a{0})*` BODIES rows moved
+# s1 -> divergent), the k = 2001 doubling chain libpcre2 finds too complicated),
+# pcrec's per-branch 'width LO..HI' judgment holds exactly where libpcre2 at
+# max_varlookbehind = 0 refuses, and ([VLOOKBEHIND] stage 2) rx_VALID_LB
+# equals libpcre2's PCRE2_INFO_MAXLOOKBEHIND on every shared accept. Its
+# population and every bucket are pinned EXACTLY (K35): a bucket that moved
+# is a decision. `pcre2only` is the four LATENT rows (modules `branch-reset`
+# and `verbs`), `pcre2bug` the two DEFINE-in-a-lookbehind cells (§0 G1).
+VLB_ACC_EXPECT="vlb_accept: total=472 both=255 divergent=35 pcre2only=4 bad=0"
+VLB_ACC_EXPECT2="vlb_accept2: lb=255 ceil0=3 zc=17 budget=1 pcre2bug=2 refuse=bound:45,callout:2,cap:6,ceiling:11,dup:8,reentry:31,resolve:6,s1:46"
 "$TIMEOUT_BIN" 1800 python3 "$SCRIPT_DIR/vlb_accept.py" "$PCREC" > "$WORKDIR/vlb_acc" 2>&1
-vlb_acc_last="$(tail -1 "$WORKDIR/vlb_acc")"
-if [ "$vlb_acc_last" = "$VLB_ACC_EXPECT" ]; then
-    ok "§6 the accept set: 234 cells, pcrec's accepts inside libpcre2's (32 zero-width-repeat cells the stated divergence, 2 backreference rows libpcre2 alone accepts until stage 2), and on all 154 shared accepts pcrec's 'width LO..HI' judgment equals libpcre2's refusal at max_varlookbehind = 0"
+vlb_acc_last="$(tail -2 "$WORKDIR/vlb_acc" | head -1)"
+vlb_acc_last2="$(tail -1 "$WORKDIR/vlb_acc")"
+if [ "$vlb_acc_last" = "$VLB_ACC_EXPECT" ] && [ "$vlb_acc_last2" = "$VLB_ACC_EXPECT2" ]; then
+    ok "§6 the accept set: 472 cells, pcrec's accepts inside libpcre2's (35 zero-width-repeat cells, 3 \`{0}\`-ceiling cells, 17 \`{0}\`-width cells and the k = 2001 chain the stated divergences; 4 latent rows libpcre2 alone accepts until modules branch-reset/verbs; 2 DEFINE-in-a-lookbehind cells pcrec refuses, §0 G1), on all 255 shared accepts pcrec's 'width LO..HI' judgment equals libpcre2's refusal at max_varlookbehind = 0 and rx_VALID_LB equals PCRE2_INFO_MAXLOOKBEHIND"
 else
-    bad "§6 the accept set: '$vlb_acc_last', not '$VLB_ACC_EXPECT'"
+    bad "§6 the accept set: '$vlb_acc_last' / '$vlb_acc_last2', not '$VLB_ACC_EXPECT' / '$VLB_ACC_EXPECT2'"
     head -10 "$WORKDIR/vlb_acc" >&2
 fi
 
@@ -475,11 +608,18 @@ for spec in "(?<=a{1,255})b 60000 answer" "(?<=a{1,254}b) 4000 answer" \
     read -r g4pat g4n g4want <<< "$spec"
     head -c "$g4n" /dev/zero | tr '\0' a > "$WORKDIR/g4subj"
     g4d="$WORKDIR/g4$RANDOM"; mkdir -p "$g4d"
-    if ! pcrec_run "$PCREC" --features "$FEATS" -p rx -o "$g4d/gen.c" --pattern "$g4pat" 2>/dev/null \
+    if ! pcrec_run "$PCREC" $LOOK_FLAGS --features "$FEATS" -p rx -o "$g4d/gen.c" --pattern "$g4pat" 2>/dev/null \
        || ! $CC $GENCFLAGS -I"$g4d" -o "$g4d/t" "$BATCH" "$g4d/gen.c" 2>/dev/null; then
         bad "§7 could not build $g4pat"; g4_bad=$((g4_bad + 1)); continue
     fi
     g4mine="$(printf '%s\t0\n' "$WORKDIR/g4subj" | "$TIMEOUT_BIN" 60 "$g4d/t")"
+    # [CHECKERS] U2e-2 r175 COORD-1: the give-up class is the VM's (its work
+    # budget); a DFA artifact (LOOK_FLAGS=--harness=product) has no budget
+    # and answers libpcre2's nomatch, so the expectation is the ENGINE's
+    if [ "$g4want" = giveup ] && cat "$g4d/gen.c" "$g4d/gen.h" 2>/dev/null |
+            grep -q '^#define RX_ENGINE "dfa"'; then
+        g4want=answer
+    fi
     case "$g4want:$g4mine" in
         answer:nomatch) ;;
         giveup:"giveup -2"|giveup:"giveup -4") ;;
@@ -488,7 +628,96 @@ for spec in "(?<=a{1,255})b 60000 answer" "(?<=a{1,254}b) 4000 answer" \
     esac
 done
 if [ "$g4_bad" -eq 0 ]; then
-    ok "§7 the budget cell: the common path answers nomatch (= libpcre2) at 60,000 bytes; the worst case answers at 4,000 and gives up with PCREC_ERR_STEPS/WORK at 20,000 (measured boundary 7,890), never PCREC_ERR_FRAMES"
+    ok "§7 the budget cell: the common path answers nomatch (= libpcre2) at 60,000 bytes; the worst case answers at 4,000 and, on a VM artifact, gives up with PCREC_ERR_STEPS/WORK at 20,000 (measured boundary 7,890), never PCREC_ERR_FRAMES (a DFA artifact answers libpcre2's nomatch there)"
+fi
+
+# =========================================================================
+# §8 [VLOOKBEHIND] STAGE 2: BACKREFERENCES INSIDE A LOOKBEHIND
+#    (vlookbehind.md §6.2.6 gates 1, 8 and 10(a))
+# =========================================================================
+# (a) GATE 1, the oracle differential. tests/lookaround/vlb2_cells.py crosses
+# the reference's position, the referenced group's class, the ten spellings,
+# (?i) and the three polarities (pairwise, its docstring), drops the cells
+# libpcre2 refuses (counted), and each pattern runs through §5's vlb_one.sh
+# over its own subject set: span and every group, every startpos. K35: the
+# population is pinned EXACTLY, the swept cells floored. MEASURED 2026-12-01
+# (lane vlbbuild): byte 129,408, utf8 4,770, utf8-invalid 261 cells; each
+# floor is that less one percent.
+VLB2_POP_EXPECT="vlb2_cells: byte=96 utf8=90 utf8-invalid=9 dropped=1"
+export VLB_SUBJ="$WORKDIR/vlb2subj"
+if ! python3 "$SCRIPT_DIR/vlb2_cells.py" "$WORKDIR/vlb2_pats" "$VLB_SUBJ" \
+        2>"$WORKDIR/vlb2_pop"; then
+    bad "§8 the stage-2 cell generator failed: $(head -2 "$WORKDIR/vlb2_pop")"
+elif [ "$(tail -1 "$WORKDIR/vlb2_pop")" != "$VLB2_POP_EXPECT" ]; then
+    bad "§8 the stage-2 population is '$(tail -1 "$WORKDIR/vlb2_pop")', not '$VLB2_POP_EXPECT' — re-derive the pin DELIBERATELY"
+else
+    tr '\n' '\0' < "$WORKDIR/vlb2_pats" \
+        | xargs -0 -n 1 -P "${PROCS:-8}" bash "$SCRIPT_DIR/vlb_one.sh" \
+        > "$WORKDIR/vlb2_out"
+    v2_fail=$(grep -c '^FAIL' "$WORKDIR/vlb2_out" || true)
+    v2_n=$(grep -c . "$WORKDIR/vlb2_out" || true)
+    if [ "$v2_fail" -ne 0 ] || [ "$v2_n" -ne "$(grep -c . "$WORKDIR/vlb2_pats")" ]; then
+        bad "§8 $v2_fail of $v2_n stage-2 patterns disagree with libpcre2 (or did not report)"
+        grep '^FAIL' "$WORKDIR/vlb2_out" | head -10 >&2
+    else
+        read -r v2b v2u v2i <<< "$(awk -F'\t' '{ c[$2] += $3 }
+            END { printf "%d %d %d", c["byte"], c["utf8"], c["utf8-invalid"] }' "$WORKDIR/vlb2_out")"
+        if [ "$v2b" -lt 128113 ] || [ "$v2u" -lt 4722 ] || [ "$v2i" -lt 258 ]; then
+            bad "§8 a stage-2 mode swept too few cells: byte=$v2b utf8=$v2u utf8-invalid=$v2i (floors 128113/4722/258)"
+        else
+            ok "§8 backreferences in a lookbehind: $v2_n patterns, byte=$v2b utf8=$v2u utf8-invalid=$v2i cells, every startpos and every group span, 0 disagreements with libpcre2 10.46"
+        fi
+    fi
+fi
+
+# (b) GATE 8, the facts control (F3): the reference width is read by the
+# lookbehind rule only, so no end-window fact learns it. The first cell is
+# the plain control (no deferred lookbehind, no table); the second is SV4's
+# witness, which a scoping leak turns into a finite window.
+f8_bad=0
+for f8pat in '(a|bc)\1$' '(a|bc)(?<=\1)\1$'; do
+    f8="$(pcrec_run "$PCREC" $LOOK_FLAGS --features "$FEATS" --emit-facts --pattern "$f8pat" 2>&1 | awk -F'\t' '$2 == "RX_END_WINDOW" { print $3 }')"
+    if [ "$f8" != '"none"' ]; then
+        bad "§8 facts: $f8pat has RX_END_WINDOW '$f8', not \"none\" (the reference width leaked out of the lookbehind rule)"
+        f8_bad=$((f8_bad + 1))
+    fi
+done
+[ "$f8_bad" -eq 0 ] && ok "§8 facts: (a|bc)\\1\$ and (a|bc)(?<=\\1)\\1\$ keep RX_END_WINDOW \"none\""
+
+# (c) GATE 10(a), the EXPONENTIAL growth witness: ONE COMPILE of the
+# zero-width doubling chain at k = 2000 (21,787 bytes, generated here). A
+# walk without the CLEAN mark enters about 2^2000 bodies and never ends; the
+# marked walk is linear (MEASURED 2026-12-01: 0.09 s for the whole compile).
+# The firing bound (time or memory) is the red, and any bound discriminates
+# exponential from linear. Under lb-budget side A it COMPILES with length 0
+# (`rx_VALID_LB 0`). The emitted-size caps are raised: the artifact is
+# 3.7 MB, a resource answer this cell does not ask. The artifact is NOT
+# built or run: gcc takes ~60 s on it, and at the default VM budgets it
+# answers PCREC_ERR_FRAMES on `x` from k ~ 1500, exactly as the
+# lookbehind-free twin `()(\1\1)...x` does (pattern_language.md §9's
+# give-up class, not this gate's question). It is also the judging walk's
+# STACK witness (a path 2000 deep, on arena frames).
+# THE BOUND IS MEMORY AS WELL AS TIME (lane vlbfix5, 2026-12-02): the walk
+# without the CLEAN mark pushes its frames into the arena, so the
+# exponential walk is a RUNAWAY ALLOCATION before it is a timeout -- MEASURED
+# on mech row S3711's plant: 3.2 GB peak RSS at 5 s, 6.4 GB at 10 s (~640
+# MB/s; the clean compile: 0.07 s, 50 MB). A bare 60 s timeout let it reach
+# tens of GB: cloud mech shard 66 (run 46986844589) lost its runner to it.
+# So the compile goes through `pcrec_run --hostile` (tests/lib/gen_timeout.sh,
+# K37's runaway-allocation path: scripts/watchdog's wall + tree-RSS + CPU,
+# PCRECRUNMEM default 512m), which kills it at the RSS cap in under a second.
+g10="$(python3 -c 'print("()" + "".join("(\\%d\\%d)" % (i, i) for i in range(1, 2000)) + "(?<=\\2000)x", end="")')"
+g10d="$WORKDIR/g10"; mkdir -p "$g10d"
+if [ "${#g10}" -ne 21787 ]; then
+    bad "§8 gate 10(a): the generated chain is ${#g10} bytes, not 21,787"
+elif ! pcrec_run --hostile "$PCREC" $LOOK_FLAGS --features "$FEATS" -p rx --max-emit-bytes=100000000 \
+        --max-emit-code-bytes=100000000 --warn-emit-bytes=0 -o "$g10d/gen.c" \
+        --pattern "$g10" 2>"$g10d/err"; then
+    bad "§8 gate 10(a): the k = 2000 doubling chain did not compile inside pcrec_run's hostile bound (wall, CPU, ${PCRECRUNMEM:-512m} RSS): $(head -1 "$g10d/err")"
+elif ! cat "$g10d/gen.c" "$g10d/gen.h" 2>/dev/null | grep -qx '#define rx_VALID_LB 0'; then
+    bad "§8 gate 10(a): the k = 2000 artifact's lookbehind reach is not 0"
+else
+    ok "§8 gate 10(a): the k = 2000 zero-width doubling chain compiles inside the timeout (lb-budget side A), lookbehind length 0"
 fi
 
 finish

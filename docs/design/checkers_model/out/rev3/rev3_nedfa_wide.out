@@ -1,0 +1,5 @@
+bar(?=baz)                     cases=  7737 wrong=    0 states=(8, 8) minwit=-
+(?<=foo)bar                    cases= 22461 wrong=    0 states=(8, 5) minwit=-
+x(?!ab)..                      cases=  2005 wrong=    0 states=(6, 6) minwit=-
+(?<=fo|o)ba?r                  cases= 22461 wrong=    0 states=(6, 5) minwit=-
+TOTAL site=nedfa gen=exh cases=54664 wrong=0 skipped=0 ne=nonew {} {'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past'} deadgate=col

@@ -1,0 +1,31 @@
+== SUCC1202C: predfix142_model.py re-run
+   declarations: 33 DECLARED
+   predfix142_model.py rc 1; last line: predfix142_model: 13 checks, 3 failed (SUCC142, DOMAIN142, BLOCKS142); differing lines 33 (undeclared 0, declared but not seen 0)
+PASS SUCC1202C: 33 differing, 0 undeclared, 0 declared but not seen (its reds: SUCC142, DOMAIN142, BLOCKS142)
+== DOMAIN1202C: absent-domain (a) re-greened; R1 (`\d\d`)
+   record entry tags: core/conditions/form/optional-general core/conditions/form/optional-entry; cited at 2
+   predfix142 extractor: add_rulings: 0 items (dry run); RULING entries with no words: 0
+   `(?<a>\d\d)?` domain: 100 texts 00..99; numbers among them: 90 (10..99)
+   Two digits: WHOLE `x` HOLDS, `10x` HOLDS, `05x` FAILS, `11x` FAILS / SEARCHED `05x x` `x`@2 / FIND-ALL `05x 11x 10x x` [`x`@2, `x`@6, `10x`@8, `x`@12]
+PASS DOMAIN1202C: ruled sentence in, record entry cited at its 2 tags, extractor adds 0; R1: `05x` FAILS as printed
+== MODULE1202C: math, assert, json into `pcrec`; R2 (no answer moves)
+   module lines naming them: pcrec.math, pcrec.assert, pcrec.assert, pcrec.json
+   core.md: 632 answer lines at 68a42968c, 632 now, 0 differing
+   library.md: 110 answer lines at 68a42968c, 110 now, 0 differing
+   parked.md: 1 answer lines at 68a42968c, 1 now, 0 differing
+PASS MODULE1202C: math/assert/json in `pcrec`; census re-run equal; R2: 0 answer lines moved
+== GENFORM1202C: the GENFORM-7 parked piece; one D-entry
+   review GENFORM-7 unlocks: 3, in the piece: 3
+   the domain of h in `(?<h>\d)?x`: 0123456789
+   same The entry `?:`: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `3x`@3, `x`@6]
+   same The plain entry: WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x` FAILS / FIND-ALL `7x 3x x` [`3x`@3]
+   same The default inside the set: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `3x`@3, `x`@6]
+   same Under `!`: WHOLE `x` FAILS, `3x` FAILS, `7x` HOLDS / SEARCHED `7x x` `7x`@0 / FIND-ALL `7x 3x x` [`7x`@0]
+   same No value of the group in the set: WHOLE `x` FAILS, `3x` FAILS / SEARCHED `3x x` FAILS / FIND-ALL `3x x` []
+   same Its not, the plain entry: WHOLE `x` HOLDS, `3x` FAILS, `7x` HOLDS / SEARCHED `3x 7x` `x`@1 / FIND-ALL `7x 3x x` [`7x`@0, `x`@4, `x`@6]
+   same (defaults) WHOLE `x` HOLDS, `3x` FAILS, `7x` HOLDS / SEARCHED `3x x` `x`@1 / FIND-ALL `7x 3x x` [`7x`@0, `x`@4, `x`@6]
+PASS GENFORM1202C: the parked piece: form, 3 facts, 3 unlocks with triggers; 7 printed lines from one D-entry
+== BLOCKS1202C: the carried building-blocks table
+   blocks_check: 8 checks, 0 failed; plants 8/8 caught; OK
+PASS BLOCKS1202C: blocks_check exit 0
+predfold1202c_model: 5 checks, 0 failed

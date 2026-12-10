@@ -1157,3 +1157,578 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - NEXT: fold lane predfold1124 once label-tree is answered (scope: shorthand-is-callers, capture-in-set,
   exact-count-unspecified, label-tree, the three closures that stand (options-position's position half, the
   argument half of options-reach-constants), the parked effects piece).
+
+## 2026-11-23 — main merged P-28; r90 reserved
+
+- Main: P-28 (0dda97065) merged on main (push follows CI). Review number r90 is reserved for predfold1124's round.
+- Last REVIEWED tip is now 0dda97065. Waiting on the owner: label-tree, then options-reach-constants.
+
+## 2026-11-23 — path-rules RULED; fold lane predfold1124 launched (review r90 to follow)
+
+- His four path rules (a start and a target in the label DAG; no underscore label on the path unless it is the
+  start; any label of the binding may start; a middle label may be skipped where unambiguous) + my two readings +
+  rules 5 and 6 across bindings: RULED ("path-rules: yes"). It replaces label-tree and my readings (b), (c) of
+  label-doors; stacked-chain answered (the chain is legal); two printed lines become compile errors.
+- LAUNCHED lane predfold1124 (opus; worktree `worktrees/predfold1124`, cut at 172930848; deliver + empty rulings
+  first; lanewatch armed). Scope: shorthand-is-callers, capture-in-set, exact-count-unspecified, path-rules, two
+  standing closures (options mid-file; an argument literal takes the caller's file's options), the parked
+  effects piece. Not ruled, kept open: the constant half of options-reach-constants (ASKED).
+- NEXT: at its delivery: merge, lints, coordinator `crit-predfold1124` for r90 (design; ruling lens on the ASKED
+  statements, examples + expansion drill, fix-induced + general form, names grid over the path rules, check
+  adequacy incl. the header-mutation drill), rule, fix lane, P-29.
+- LESSON (third time this session a closure or extension of mine was overturned by his next message: by anyone
+  the body included; never chain; X.m.h an error): when I "apply his sentence literally" I keep extending it
+  past the case it was asked on. Before closing a queued question on the record, check WHICH CASE his sentence
+  was asked about and say so; a closure outside that case is asked, in one line, not closed.
+
+## 2026-11-23 — close (/close): predfold1124 delivered and merged; r90 NOT launched
+
+- RULED by the owner before the close: options-reach-constants: yes; option-hole-explicit: explicit (both sent to
+  the running lane as R-1, R-2 and folded). ASKED, not answered: not-test.
+- Lane predfold1124 delivered (lanecheck DONE; R-2 the last ruling applied): MERGED; lint 8,811 / 0 after I added
+  the two `rulings:` items it could not cite; plan-lint green; model 20 / 0, 20 plants caught, 15 predecessors
+  re-run, 50 reds declared verbatim; full run 66 s. Lane stopped.
+- NOT a delivery: the fold is unreviewed. r90 (reserved by main) is the FIRST act of the next session.
+- wake.md REWRITTEN from scratch; owner.md current; P-29 (pausing) posted; main told. Nothing in flight; no cron.
+
+## 2026-11-25 — ninth session: wake; r90 launched
+
+- Registered (session_role pred). Main merged into `lane/pred-rev28` (clean; tip 07a46f018); lint 8,811 / 0;
+  plan-lint green. M-3 read ([PRED-MUT-CHECK]: the 282 hand-copied mutants of scripts/tests/pred_doc/mut.py; the
+  class fix is mine, nothing asked now).
+- LAUNCHED coordinator `crit-predfold1124` (opus, background): review r90, design mode, subject the branch frozen at
+  its tip, scope `git diff 0dda97065..tip -- docs/design/predicates/`, record range from after "review r88
+  (predfold1123b): the dispositions" to the end; lenses asked: ruling (which case each sentence was asked on),
+  examples / mode closure + expansion drill, fix-induced + general form, name grid over the path rules, check
+  adequacy; denylist given; no known result told. Main told (no reply needed).
+- Read whole: core.md, library.md, parked.md; the record's eighth-session entries.
+- NEXT: re-ask not-test; on r90's hand-back: rule, one opus fix lane (files the review), merge, lints, P-30.
+
+## 2026-11-25 — drop-not in discussion; the all-DFA goal; r90 ruled; fix lane predfix90 launched
+
+- Owner (8 record entries, all classed; none a ruling): not-test re-asked -> "is not ... a logical statement?" ->
+  "Couldn't ! Handle it?" (record check: NOT on a condition was MY proposal, spelled `!` then) -> drop-not ASKED
+  (NOT leaves; `!` on a pattern, set or condition; the negative peek a body over `(?!...)`) -> the peek family ->
+  his spelling lean `peeknot` -> "a complement on a lookahead is not meaningful" (yes; run) -> his IDEA `peek(!A)`
+  (the peek detects a complement, as a hole's position decides) -> my general form: `!B` is "no path of B in the
+  place's text and mode" (place table), so `peek(!A)` is `(?!A)` by definition; the wider in-place rule would make
+  `when(!x, z)` work and reverse lone-complement-match: put to him, NOT answered.
+- GOAL he stated, amended: "goal is all dfa unless specified by user. I don't want "when" to force vm". Recorded;
+  P-30 notice to main (lookaround over a regular body in the automaton, product, complement: M-2's layer).
+- r90 hand-back (coordinator stopped): 12 A items, 9 B, 9 C, 1 rejected; no ruled answer changes. RULED (record
+  entry "review r90 (predfold1124): the dispositions"): all FIX-NOW but A12's unified statement and A11's group
+  node (PLAN) and the full mutant gate (PLAN); four owner questions queued: sent-label-wall, skip-past-wall,
+  equivalence-inside, shorthand-outside; open line alone-as-middle.
+- LAUNCHED lane predfix90 (opus; worktree `worktrees/predfix90`, cut at 33abd6926; deliver + empty rulings first;
+  lanewatch armed): applies r90, adds the path GRID against a separate rule evaluator, files the review.
+- NEXT: his answer on drop-not; at predfix90's delivery: merge, lints, P-31 `done:`, tell main.
+
+## 2026-11-25 — drop-not RULED; array-argument asked; predfix90 merged; P-31 done:
+
+- RULED by the owner: drop-not ("I agree with our conclusions: peek(!A)"): `NOT` leaves; `!` on a pattern, set or
+  condition; the negative peek is `peek(!A)`; `!peek(A)` and the bare `when(!x, z)` stay errors; not-test closed.
+  NOT folded (its own lane, after the budget question).
+- His standing request: each feature discussed carries its DFA category (yes / never / maybe + weight); memory
+  `pcrec-pred-dfa-category`; the peek and `when` forms classed for him.
+- /q: group-truth asked -> his idea: the group questions take the ARRAY form (`@d`) -> array-argument ASKED (four
+  lines; group-truth closes inside it) -> he asked to discuss the "against" (a condition as a ready-made argument):
+  census of printed calls told (every running call is one entry in place). NOT answered.
+- Lane predfix90 DELIVERED (lanecheck DONE), MERGED; lint 9,106 / 0; plan-lint green; the model re-run at the merged
+  tip 26 / 0. C3 ruled on the lane's flag (a crash is its own declared class). Lane and coordinator stopped.
+- P-31 `done:` posted; main told. SLOW-BURN WEEK (memory, seen late): no other lane or round this week unless the
+  owner says so; the drop-not (+ array-argument, if ruled) fold waits.
+- NEXT: his answer on array-argument; then the r90 questions one at a time (sent-label-wall, skip-past-wall,
+  equivalence-inside, shorthand-outside, alone-as-middle); the fold lane when he says go or the week resets.
+
+## 2026-11-25 — array-argument and brace-counts RULED; main merged P-31; maps: lane predmap launched
+
+- Main: `lane/pred-rev28` 16625c1f7 MERGED into main (r90's fold); P-30 journaled for [COND-FAMILY]; P-31's skill
+  edits join main's owed doc lane; predfold1124 and predfix90 to be pruned by main.
+- RULED by the owner: array-argument "yes including every" (the group questions take `@d` and a set; `every`
+  back, over the array; group-truth and every-pass-spelling closed; record-in-some dissolved, my reading);
+  brace-counts "I rule we should do this" (`x{a,b}` postfix, lazy and possessive forms; `rx.repeat` stays).
+  With drop-not: THREE rulings in the record, not in the documents; one fold lane owed (waits for his go or the
+  weekly reset).
+- His ideas parked (pieces owed at the fold): one name for two of a library's labels by the export list; a
+  selection of an array's settings by position.
+- MAPS (his order: maps, then strings): his proposal of a map creator recorded; map-creator ASKED (five lines);
+  he LEANS yes and asked for a lane on the accessor's uses: lane predmap LAUNCHED (sonnet, a study; worktree
+  `worktrees/predmap`, cut at 956869507; deliver + empty rulings first; lanewatch armed; no subagents). My own
+  thought on his "sequence map" told to him: one map, the joining chosen by the name applied (`join`, `any_order`).
+- NEXT: predmap's report -> put map-creator back to him with its findings; then strings; then the r90 questions.
+
+## 2026-11-25 — close: map-creator and string-literals RULED; predmap merged; nothing folded
+
+- Lane predmap DELIVERED (lanecheck DONE; `predmap_runs: 54 cases, 0 failed`), MERGED; stopped. A study, no
+  document change.
+- RULED by the owner: map-creator "Yes to all seven" (after: no deduplication, "a search which might be empty",
+  "F.z must exist or error", the key's order, his `.index` example); string-literals "Yes all five" (the triple
+  quote reserved, parked).
+- MY ERROR, recorded: I withdrew the key's-order answer on meaning-not-spelling without running it; he asked
+  "why otherwise"; the two spellings enumerate alike; withdrawal withdrawn.
+- FIVE rulings and his all-DFA goal are in the record, NOT in the documents. The fold lane (predfold1125) waits
+  for his go or the weekly reset (slow-burn week).
+- wake.md REWRITTEN from scratch; owner.md current; P-32 (pausing) posted; main told. Nothing in flight; no cron.
+
+## 2026-11-27 — tenth session: the owner reopens `!`; bang-split asked, not answered; review r109 launched
+
+- Wake: session registered; main merged into the branch (history index conflict, both sides kept); lints green;
+  main told. The whole-file read of core.md was NOT done (the owner opened with `!` at once; pieces read by tag).
+- The owner's discussion of `!` (twelve record entries, each with runs): his idea (no `!B` object; `!` on
+  conditions; an `&!` operator; something for `when`); entry operators for "outside" (`:!`, `?:!` after his `!`,
+  `?!`); `when` over conditions only (his `(0: A)` form validates only if the test means "A matches from here";
+  `0` is the match so far); `C &! A` as the guard REFUTED by run; his peek operators `^A`, `^!A`, then `~A`, `~!A`
+  and "keep ! out of the language"; his question whether prefix `!A` as `(?!A)` is a mistake.
+- bang-split ASKED (six lines). NOT answered: he dislikes `^!(cond)` ("looks like abuse"), leans to `!(cond)` as
+  the one bare form, and asked for a critic round with a suggestion on `!`.
+- My corrections, recorded: "same characters, same meaning" for `(h: !<5)` / `:!` holds for single atoms only
+  (99 of 1000 differ on a compound set); "drop the prefix `!`" withdrawn, then re-derived when the premise
+  changed; "`!` is never an operator by itself" withdrawn and restored with its ground.
+- Review r109 (predbang, design, sized small; number from main): coordinator crit-predbang launched (opus);
+  subject `docs/dev/pred/bang_candidate.md`, evidence `docs/dev/lanes/predbang_evidence/`. Round dir
+  `$PCREC_TMPDIR/scratch/crit-predbang/`.
+- Still owed: the fold of the five rulings of 2026-11-25 (waits; it will fold with whatever he rules on `!`).
+- NEXT: the round's draft -> rule dispositions -> put its answers and suggestion to him -> bang-split re-asked.
+
+### 2026-11-27 — tenth session: r109 handed back and ruled; bang-split RULED
+- Review r109 (predbang) handed back, dispositions ruled by the manager, filed
+  (`docs/dev/reviews/2026-11-27-r109-predbang.md`); coordinator stopped. Reported to the owner with a re-asked
+  bang-split (the round's V-C).
+- The owner replaced it with his own form: `!` the logical not of a test, `~` the complement (today's ruled
+  complement respelled), no `:!`/`?:!`/`&!`. Validated by run (`predbang_evidence/tilde.py`), re-asked, and RULED:
+  "bang-split: yes". His question on binding a complement is answered by complement-place (2026-11-18).
+- r109's F1, F4, F6 (`&!`, `:!` in a record) have no subject under the ruling; F5, F7, F13 go to the fold brief.
+- Waiting: his go for the fold lane (six rulings now). Nothing running.
+- and-not RULED ("agree drop &!"); his "Budget is fine" read as the fold's go. Review number r111 from main.
+  LAUNCHED lane predfold1125 (opus; worktree worktrees/predfold1125 cut at 212e234e6; deliver + empty rulings
+  written first; lanewatch --follow armed). Seven rulings in its brief. Waiting on the lane's delivery.
+- Asked and RULED while the lane ran (each sent to it as R-1..R-6): sent-label-wall (error), label-needs-mark
+  (yes), skip-past-wall (legal paths only), equivalence-inside (no label `t`), alone-as-middle ("yes to the
+  gate": a part used alone may be named as a step, never skipped; the manager's first lean withdrawn on his
+  point), shorthand-outside (error). group-node framed and ASKED (runs: predbang_evidence/groupnode.py).
+- Lane predfold1125 DELIVERED (lanewatch DONE; lint 9770/0; model 15/0; 15 plants caught), merged at ddad6c680
+  (lint 9795/0, plan-lint green), stopped. Owed by me at the fix: a rulings item per R-1..R-6 citing the record.
+- LAUNCHED critic round r111 (crit-predfold1125, opus coordinator, three critics, design mode, freeze ddad6c680).
+  Waiting on its draft and on the owner's group-node answer.
+- group-node RULED (a group is a step; an underscore group walls), his backreference recollection checked;
+  peek-name RULED keep (reviewable). Review r111 handed back (26 findings), dispositions ruled, coordinator
+  stopped. LAUNCHED fix lane predfix111 (opus; worktree cut at cec257072; applies r111, folds group-node and
+  peek-name, files the review; lanewatch armed). Owner questions from the round: gate-beside-label,
+  gate-twice-scope (answers go to the lane's rulings file as R-n).
+- Lane predfix111 DELIVERED (lanewatch DONE; lint 9998/0; model 14/0; 14 plants caught; 67 successor reds
+  declared), merged at aa3f2c296, stopped. Review r111 filed by it. P-34 done line written; main told. Open with the
+  owner: gate-beside-label (asked; the lane printed (ii) as a marked reading; `g.h` over `/(?<g>${A})x/` is the
+  same cell), gate-twice-scope (next). Marked readings told to him at the r111 report.
+- Main merged lane/pred-rev28 at dd873d4b4 into main and pushed (17468e317); it prunes predfold1125 and
+  predfix111. Waiting on the owner: gate-beside-label, then gate-twice-scope.
+- gate-beside-label RULED (error). His proposal of a one-path rule for skipping, a census run (onepath.py), then
+  one-path RULED ("yes all five"; it answers gate-twice-scope; the array form exempt). Merged main back (637a5e79c).
+  LAUNCHED fold lane predfold1127 (opus; the two rulings; lanewatch armed). Review number r112 from main for its
+  small critic round. One question the lane will bring back: the array form over a part used alone.
+- Lane predfold1127 DELIVERED (lanewatch DONE; lint 10099/0; model 13/0; 15 plants caught), merged at 860331f12,
+  stopped. Eight printed reads moved to compile errors (three more than the census four). LAUNCHED critic round
+  r112 (crit-predfold1127, opus coordinator, two critics). Owner questions from the lane: array-gate (asked),
+  body-own-name (next). A stray predfold1125.out my census driver left in the worktree root was moved to scratch.
+- array-gate RULED (error). Review r112 handed back (F1 to F8, COORD-1), dispositions ruled, coordinator stopped;
+  it corrected my telling of one-path's cost (seven reads move, not four; five have no full path): told to the
+  owner, who did not reopen one-path. body-own-name RULED ("agree": a path that skips nothing is always legal).
+  LAUNCHED fix lane predfix112 (opus; worktree cut at 2d7718d4e; applies r112, folds array-gate and
+  body-own-name, files the review; lanewatch armed). Waiting on its delivery.
+- His lean: a path never goes through an argument's place, with the manager's carve-out for labels a body passes
+  on by an export list ("a strong lean yes"; not ruled); and a lean that `[(=foo) = rx]` with an argument lacking
+  `foo` is an error at the use. He asked for other unanticipated problems: LAUNCHED study lane predarg (opus,
+  read-only on the documents, worktree cut at 88cda0d38; lanewatch armed) beside the running fix lane predfix112.
+- Lane predfix112 DELIVERED (lanewatch DONE; lint 10121/0; model 11/0; 12 plants caught), merged at af340ff45, stopped.
+  Review r112 filed by it. P-35 done line; main told. One cell for the owner: gate-beside-direct. Study lane
+  predarg still running.
+- Main merged P-35 (b35175102). Study lane predarg DELIVERED (lanewatch DONE), merged (the routine history-index
+  conflict, both sides kept), stopped: 111 reads classed, 9 printed lines move, 11 problems, 7 questions. My
+  carve-out wording was ambiguous (door vs own labels). Open with the owner: gate-beside-direct; then the seven,
+  carve-out-reading first.
+- Rulings after the study: gate-beside-direct (legal), carve-out-reading (the door), caller-label-export,
+  named-list-use, param-reference (yes all four; his idea of a list in a macro's head; "declared then enforced").
+  He stopped questions for the night: "Fold now". Merged main back (8e7cca4a9). LAUNCHED fold lane predfold1128
+  (opus; the five rulings; his strong lean no-path-through-argument applied and MARKED; lanewatch armed). Review
+  number r113 from main. wake.md rewritten in flight. Next, mine: accept, merge, critic round r113, fix, P-36.
+- Lane predfold1128 DELIVERED (lanewatch DONE; lint 10524/0; model 16/0; 18 plants caught), merged at 5248d8a1c,
+  stopped. It caught a false telling of mine in param-reference line 4 ("as today"): recorded; a question for the
+  owner (reference-example-checked). LAUNCHED critic round r113 (crit-predfold1128, two critics).
+- Review r113 handed back (no answer-level finding), dispositions ruled, coordinator stopped. LAUNCHED fix lane
+  predfix113 (opus; worktree cut at 8fa0108f9; applies r113, files the review; no new ruling; lanewatch armed).
+  After it: merge, P-36 done line, tell main.
+- Lane predfix113 DELIVERED (lanewatch DONE; lint 10603/0; model 11/0; 14 plants caught; marker at 40 sites),
+  merged at 30c3ca5a1, stopped. Review r113 filed by it. P-36 done line; main told. Nothing running. Seven owner
+  questions open; the owner is away for the night.
+- Main merged P-36 (lane/pred-rev28 at a59768a50) into main and pushed (ba4d73c20); it prunes predarg,
+  predfold1128, predfix113. Session at rest: nothing running; seven owner questions queued (wake.md).
+- 2026-11-28: main reports CI red on the P-36 merge: `make test-doc-lint`'s budget check (`entry -g .` page 1,
+  4102 of 4096 bytes: the new long predicate entries). Not a document fault; main fixes `scripts/entry`. From now
+  on `make -s test-doc-lint` is a pre-delivery check of mine and of every lane brief (reproduced on the branch:
+  17 passed, 1 failed, 2.5 s). Asked main to add it to the skill's "no make except" line.
+- Main's `scripts/entry` fix (c5d95a2e4) merged back; the branch is green on pred_doc_lint, test-plan-lint and
+  test-doc-lint. The skill's make line now names both targets (main's edit). At rest.
+
+## 2026-11-28 — eleventh session (continues the tenth after a compaction)
+- Owner back with /q. SEVEN rulings, each recorded verbatim the same hour (record entries dated 2026-11-28):
+  reference-example-checked (the sentence STANDS; my lean, falls, not taken), named-list-body-read (legal),
+  label-names-gate (yes all five: a label on an outside binding/call/parameter is the gate's name, never
+  skipped), argument-is-gate (yes all five: ENDS the strong lean no-path-through-argument; `Y.c.a.h` legal),
+  part-of-argument (lines 1-4; a placed path makes no implicit label), last-placement (reverses binding-prefix's
+  error), same-path-last (one-path counts distinct full paths; my wording of one-path corrected to his sentence).
+- Lane predfold1129 (opus) LAUNCHED on branch lane/predfold1129 from 43bbce01f: census first, then the fold.
+  IN FLIGHT. Review number to be asked of main before the critic round.
+- Queue left for him: sent-over-body-label, list-over-label (the lane prints what the gate rule derives);
+  the derived answers of label-above-call and forwarded-place to SHOW him; the later list in wake.md.
+- Main gave review number r114 for predfold1129 (design); main is closed for reset, next free r115.
+- Lane predfold1129 DELIVERED (tip f154e5d0b), accepted, merged at a156faf93, stopped: lint 10658/0; model 10
+  checks 0 failed; plan-lint and doc-lint green. Census at 43bbce01f: 413 printed programs, 120 not parsed, 227
+  reads judged; error to legal 17 base + 10 details; legal to error 13 base (each re-spelled, equal answers);
+  marker 40 -> 0. New pieces core/labels/rule/gates, core/labels/paths/placed-part. Lane's new question:
+  stacked-across-place (`Y.c.p.h`). Critic round r114 LAUNCHED (coordinator crit-predfold1129). IN FLIGHT.
+- Asked the owner branch-in-loop (run in the record); sent-over-body-label and list-over-label told as derived.
+- Owner CORRECTED my derived reading: stacked labels are ordered steps, the label on the crossing is the gate
+  (`x.h` an error, `x.p.h` legal). My telling "`Y.c.a.h` becomes legal" was wrong (it skips the body's gate `p`);
+  told to him. His answer: `[p = [(=) = rx]]` as `[p = rx]`. Open with him: list-opens-one-step (the other order;
+  my lean now his reading), branch-in-loop.
+- Review r114 back: 28 findings, 0 rejected; all dispositions ACCEPTED (scratch crit-predfold1129/dispositions.md;
+  record entry). Coordinator stopped. Fix lane predfix114 (opus) LAUNCHED from b935b91b6; it files the review.
+  IN FLIGHT. Late rulings go to its rulings file as R-n.
+- To tell him later: F8 (a reference argument placed twice), F14 (a caller's label changes a body's `rx.g`);
+  questions group-over-hole (F6), gate-beside-direct-branch (F7).
+- RULED by the owner: list-opens-one-step (his words: a list is no path element; `p` under a list hidden from
+  above), the empty list a compile error, branch-in-loop "error for now. Ambiguous". Sent to predfix114 as R-1..R-3.
+- Lane predfix114 DELIVERED (tip 05b3b98d0), merged at b1594aeda, stopped: lint 10817/0, model 10 checks 0
+  failed, 18 plants caught; r114 filed. 12 programs legal to error (stacked labels ordered), `B1.h` to legal.
+  Three checks green on the branch. P-37 written; main told. Asked the owner group-over-hole.
+- Main merged P-37 at 0e9b4366c and pushed; main merged back into the branch, three checks green.
+
+- Owner RULED group-over-hole ("agree with lean": the group is the gate's name). Recorded. A direct fold was tried
+  and taken back: predfix114_model's SWEEP114 and ERRSWEEP114 go red on the three moved lines (its engine holds the
+  printed reading, no switch), so the fold needs a successor model and waits for the next fold lane. wake.md
+  rewritten, owner.md refreshed. Next question asked: gate-beside-direct-branch.
+
+- Evening rulings recorded: gate-beside-direct-branch (error), reference-placed-twice (last placement),
+  argument-level-names (yes to the table, after his lean "that's no good" on r114 F14 and a discussion entry).
+  Fold lane predfold1130 (opus) launched from 8354e1746 with the four rulings; worktree worktrees/predfold1130;
+  late rulings go to its rulings file as R-n. Open with him: caller-reads-placed-part. After the lane: ask main
+  for a review number, critic round, fix lane, deliver.
+
+- More rulings recorded: caller-reads-placed-part (three statements; R-1 to the lane), last-placement-warning (off
+  by default; R-2), chain-setting, argument-kinds (all eight; his proposal entry before it). The last two are NOT
+  in lane predfold1130: next fold. Lane predfold1130 has folded six rulings and is in its evidence runs
+  (lanecheck not DONE yet). A flake it found: predfix113 SPECLINES113's FAIL line lists a set in hash order.
+- Lane predfold1130 DELIVERED (lanecheck DONE rc=0; model 9 checks 0 failed; plants 15/15; 14 base programs change
+  legality: 4 error to legal, 10 legal to error; no answer of a legal program moved) and MERGED into the branch at
+  10cc6fde1 (record conflict resolved with the branch's superset copy); three checks green (lint 10994/0). Lane
+  stopped. symbol-two-names ruled (argument-kinds line 3 withdrawn; chain dropped, parked). Lane predfold1131
+  (opus) launched from 10cc6fde1: argument-kinds, symbol-two-names, the `a:` to `a=` respelling. ONE critic round
+  is planned over both folds after it delivers (ask main for the number then).
+- Lane predfold1131 DELIVERED (lanecheck DONE rc=0; model 9 checks 0 failed; plants 14/14; 46 base lines
+  respelled, one legality move `C(_=)` error to legal) and MERGED at 1afeaa30c; three checks green (lint
+  11141/0); lane stopped. Main gave r115 (next free r116). Critic round crit-predfold1131 (opus coordinator)
+  launched over 0e9b4366c..1afeaa30c; draft expected under scratch/crit-predfold1131/. sent-over-body-label closed
+  as decided by his words (MANAGER record entry). To tell or ask him: `$a` on a symbol in its body (my reading:
+  legal); omitted symbol argument (waits).
+- Review r115 draft back (24 findings in 19 items; one answer-level: `hits.g`, `occurrences.n` still printed
+  legal). All accepted; dispositions at scratch/crit-predfold1131/dispositions.md and a MANAGER record entry.
+  Coordinator stopped. Fix lane predfix115 (opus) launched from 7fd1c4f03; it files the review. Owner questions
+  from the review, asked one per turn: symbol-through-call, two caller names on one level, gate-beside-optional,
+  the warning's count. Answers go to the lane as R-n. After the lane: merge, three checks, P-38 to main, with the
+  two process lines (examples lens greps every use of a reclassified construct; spelling census over every
+  non-quote line).
+- Rulings recorded and sent to predfix115 as R-1..R-3: symbol-through-call (the parameter's name is internal),
+  two-caller-names (both legal), gate-beside-optional (the sentence). Lane predfix115 DELIVERED (lanecheck DONE
+  rc=0; model 10 checks 0 failed; plants 16/16; `hits.g`, `occurrences.n` to errors) and MERGED at d8198e58d;
+  three checks green (lint 11309/0); review r115 filed. P-38 written. Asked, open: settings-counted-where-set
+  (review GENERAL-2). PLAN left from r115: GENERAL-3+GRID-5 (one defining sentence for a level and its sides),
+  GENERAL-6.
+- Main merged P-38 at 85610ad5d and pushed; merged back (fast-forward); three checks green. INCIDENT: main found
+  its root CLAUDE.md deleted at 17:57; cause found in the r115 coordinator's transcript (rm over `$(ls glob)` with
+  bare names, cwd the main tree); told to main (restore is main's) and to the owner; P-39 notice with a proposed
+  critic-skill line.
+- Main restored its CLAUDE.md (byte-identical; tree clean). Owner RULED settings-counted-where-set; recorded; not
+  folded (next fold, with r115's PLAN items GENERAL-3+GRID-5, GENERAL-6). wake.md rewritten.
+- Night rulings recorded: reference-forms; resolve-then-insert (five lines; REVERSES flags-in-filter of 2026-11-19
+  for `&`/`~`, withdraws the flags.filter warning, makes `any_case` its body, closes any-case-body) after his
+  model statements (macros are functions with local scope; one rule for macros and holes). Three items dropped
+  from the queue as already answered by the record (omitted symbol; `!A`; lookbehind). Fold lane predfold1132
+  (opus) launched from af66eb13a: settings-counted-where-set, reference-forms, resolve-then-insert, plus r115
+  PLAN units (A) one sentence for a level, (B) the last placement once. Then: ask main for r116, critic round,
+  fix lane, P-40.
+- Lane predfold1132 DELIVERED (lanecheck DONE rc=0; model 10 checks 0 failed; plants 13/13; two lines HOLDS to
+  FAILS; units (A), (B) done, no answer moved) and MERGED at cf2c854a4; three checks green (lint 11412/0); lane
+  stopped. Owner typed /close: CLOSED here. Not reviewed, not delivered: first work next session is review r116
+  (ask main), fix lane, P-40. wake.md rewritten, owner.md refreshed.
+
+## 2026-11-30 — twelfth session
+
+- Woke; registered `pred`; branch lane/pred-rev28 up to date with main (85610ad5d). Main not up: took r116 (main's
+  wake earmarks it), P-41 notice. Launched coordinator crit-predfold1132 (opus, design) on af66eb13a..cf2c854a4 with
+  the three standing lenses (ruling; printed examples in every mode, every printed use; general form + unlocks).
+- Asked minus-i-over-result (run: scratch pred/minusi.out). Owner instead asked (recorded): (1) a review for one-off
+  rules against the general semantics; (2) a summary of how `&`, `~`, lookaheads are planned to be implemented and
+  at what level. Launched r117 crit-predconsist (opus coordinator, whole definition); P-42. Answering (2) from
+  APPROACH.md §2, cond_family.md C3/C4, D193, [ENG-LOOK], [ENG-TDFA].
+- r116 draft back (23 findings; move audit held: exactly the two moves). All dispositions accepted (MANAGER record
+  entry). Consistency-shaped questions (F-1, F-12, F-23, F-13) held for r117's list. Fix lane predfix116 (opus)
+  launched from 2c-tip of lane/pred-rev28; it files the review. Answered the owner's implementation question
+  (checker product over the automaton graph; cond_family C3/C4, D193, [ENG-LOOK], [ENG-TDFA]).
+- r117 draft back (25 ranked items; 38 HOLDS / 7 PARTLY / 0 refuted); dispositions ruled (MANAGER record entry);
+  coordinators stopped. Overview told to the owner; one-scope-rule ASKED (bound/written-in-hole lines re-run, match
+  the printed ones).
+- predfix116 DELIVERED (lanecheck DONE rc=0; 11 checks 0 failed; 13/13 plants; two declared successor reds);
+  merged at cec2dffda; three checks green (lint 11462/0); lane stopped. P-43 done line. r117 to be filed with the
+  next fold.
+- one-scope-rule RULED after two checks (file of the literals decides; explicit `i` to the finished pattern).
+  case-flag-by-spelling RULED (option (a) in his graph form; own flags survive). His PROPOSAL: a six-property graph
+  form; REQUEST: a spike. Lane predgraph1 (opus) launched from 5431b1912 (prototype + oracle tests + limits table);
+  P-44 notice. Next questions after the spike: minus-i-over-result (now framed by the form), bound-argument-in-loop.
+- Owner asked for a literature review (recorded). Agent predlit1 (opus, read-only, writes scratch predlit1/
+  literature.md: tracking table, notes, synthesis, REFERENCES.md entries). On delivery: commit as
+  docs/dev/pred/literature.md (the tracked list); REFERENCES.md entries go in when a design document first cites.
+- predgraph1 DELIVERED (lanecheck DONE rc=0; pgraph_tests RESULT: PASS; 32/32 ruled programs x 3 modes; 30,652
+  differential runs vs libpcre2 10.46 / re, 0 mismatches; 14 plants redden all 16 check families). Merged. Verdict:
+  the form is POSSIBLE; only a non-regular side has no automaton. New question: and-edge-mark (the case mark of an
+  edge made by `&`; left-side rule breaks `&`'s symmetry; the spike leans "own if own on either side"). Costly:
+  `~` blowup, evaluated text size, B's labels lost (tagged DFA), finite backrefs refused by syntax, case beyond
+  ASCII needs a ruling. Process slip in the lane: it used `pgrep -f` once before safekill (house rule forbids);
+  told to main with P-45.
+- predlit1 delivered (33 sources: 6 full, 18 partial, 9 abstract); filed docs/dev/pred/literature.md; 26 new
+  REFERENCES.md entries; 4 corrections to existing entries sent to main (P-46). Its open question 1
+  (choose-then-filter vs choose-among-filtered) is ANSWERED by the ruled core/filters/and ("P's first path with
+  every path of Q, then P's next"; printed `/\d+/ & /^\d$/` SEARCHED `a12 1` -> `1`@1).
+- Owner: shared graph form with main, captures-in-DFA as target (recorded, proposal); graph-form-order RULED
+  (steps 1-2: a findings document for main; a tags-through-product spike); his state-growth question recorded.
+  Manager's quick runs with pgraph (scratch pred/growth/g.py): a+ 4, a{1,3} 5, a{1,100} 102; .*a.{n} 2^(n+1)+2
+  (8,194 at 12); .*a[^a]{0,n}a linear. Lanes launched (opus, from db64f4866): predgraph2 (tags through the
+  product), predblow1 (growth census + steering). After both: the findings document (step 1) for main.
+- predblow1 DELIVERED (lanecheck DONE rc=0; growth.py RESULT: PASS, 9 checks, 7 sabotages each red) and merged.
+  CORRECTION of my own earlier statement to the owner: my g.py printed BUILT counts and called them minimal (it
+  discarded minimize()'s returned DFA); minimal a+ is 3, .*a.{12} 8,193; conclusions unchanged; told to him. Also a
+  pgraph defect (minimize IndexError when all states share one accept bit), noted for the findings document.
+- Owner: "`&` of regular filters is the main form"; asked where E-JSONL sits. Manager's run (scratch
+  pred/growth/jsonl.py, pgraph + predblow1's growth.py, the draft §12.1 rows written as regex; the date range
+  approximated by `2024-0[1-3]-(0[1-9]|[12]\d|3[01])`): minimal DFA, one row 59-63; rows k=1..6: 63, 150, 350,
+  786, 1,714, 3,618 (x2.1-2.4 per row; E-JSONL k=3 = 350). The 2^k factor is the language's own (hand-worked
+  Myhill-Nerode: every subset of satisfied rows is a distinct state), not the construction's. Escape for large k:
+  run the k checkers in lockstep, unmaterialized (the manager's reading, unmeasured) or a lazy DFA. Goes into the
+  findings document.
+- predgraph2 DELIVERED (lanecheck DONE rc=0; ptags RESULT: PASS; 504 programs, 20,664 subjects, 0 mismatches vs
+  libpcre2 10.46 and the definition's backtracker; 0 label leaks under `~`; 15 plants redden 54 families). Merged.
+  Two operations defined WITH tags (B's checker = B's ordered tagged thread list; lookahead obligation first-path +
+  shadow set + duplicate merge). New question look-label-past-stretch. Right-side tags can cost 2^(k+1); a two-pass
+  option makes it linear. Next: the findings document for main (step 1).
+- predfind1 DELIVERED (lanecheck DONE rc=0; lockstep RESULT: PASS: JSONL k=8 product 17,474 states / 646,538
+  entries vs lockstep 461 / 11,224; lazy visited 11,540; 0 mismatches over 6,400 runs; REACH: the product of
+  minimal operands is already minimal in 16/16 cases) and merged; docs/dev/pred/graph_form_findings.md (737 lines,
+  10 sections; six source tensions in 9.3). Review r118 (crit-predfind1, small) launched; P-47.
+- r118 draft back (no answer/speed findings; 16/16 quotes exact; ~120 numbers held; 6 design-level from the reader
+  lens: D196 add. 2, today's src unread, D23, the reverse direction/D153 overlap, siblings, missing owner cells).
+  All dispositions accepted (MANAGER record entry); fix lane predfix118 (opus) launched from 761e09626; it files r118.
+- predfix118 DELIVERED (lanecheck DONE rc=0) and merged; r118 filed; findings document 964 lines. CORRECTION to
+  the owner: I said 35-53% of generated `&`+lookaround programs were refused; the committed counts give 41-47%
+  (first spike's three populations) and 27% (tags spike). P-48 done line to main.
+- Owner PROPOSAL proposal-to-proceed (three categories; complete set 1's design, then architecture; core pieces
+  serve pcrec) and RULING first-set-test (decompose into building blocks, group blocks, dependency tree gives
+  phases, leaves-that-are-depended-upon first). Lane predblocks1 (opus) launched from 453292888: blocks.tsv +
+  checker + docs/dev/pred/building_blocks.md (proposed grouping, phases, partial pieces, set-1 open questions).
+- predblocks1 DELIVERED (lanecheck DONE rc=0; blocks_check 7/0, plants 7/7) and merged: 72 blocks (29/30/13), 13
+  core phases, first candidates char-edge-case-mark, compile-error-refusal, expression-parser. Manager's note: the
+  lane's proposal 2 (conditions/lookarounds on the VM first; tagged-dfa-registers cat 2) sits against the owner's
+  graph-form-order target ("Design it with captures in dfa as a target") and all-dfa: put to him. r119 launched; P-49.
+- predfix119 DELIVERED (lanecheck DONE rc=0) and merged: r119 filed; categories 32/27/13, builder column, C8 (needs-
+  derived edges, 16 added); stop-rule items: FREEZE-1 recut to avoid a cycle; vm-engine stays set 1 (only the
+  checker call is the opt-in; whether he meant the VM engine itself is OPEN). Owner asked to re-explain
+  explicit-case-category (done, hand-worked examples). P-52 done line.
+- Owner ruled explicit-case-category: category 2; asked whether a hole's flag goes both directions (answered from
+  hole-flags 2026-11-18: yes, the file's i is weak; own flags win; -i over a result unruled, cat 2). Owner
+  direction: review main's designs for predicate needs (memory; P-53; main agreed). Main delivered
+  docs/design/graph_form_arch.md (lane/graphform-arch cde2d3a5f, its round r120 running); my predicate-needs
+  round r121 (crit-gfarch-pred, small) launched.
+- 2026-12-01: owner ruled zero-in-set-one (set 1), who-orders-shared (confirm; "integrate with existing as it
+  goes"; P-54), effects-capture-category (set 1, plain request); discussion on labels vs captures recorded. r121
+  (predicate needs on main's graph_form_arch.md) back: F1 closure must keep per-edge marks (own flag survives), F3
+  origin not kind decides evaluation point, both RUN; filed; P-55 to main as input to its r120. Next: building-blocks
+  fold (zero, effects-capture, explicit-case cat 2) when the grouping questions settle; size-policy and VM-scope
+  questions after main's r120 rulings.
+- 2026-12-01: r123 (one-critic re-check of graph_form_arch rev 1) filed, P-56: N1 (rev 1 decided minus-i-over-result)
+  FIX-NOW, accepted by main. Reading routed from main (r122 RULING-5): "open" covers `file` (recorded, told to
+  owner). Main ACCEPTED graph_form_arch.md at rev 2 (main 7a172e979); the design step needs Frank's go; main asks
+  him lookaround-pause-lift, compare-means, e2-placement, vm-fallback-regex-text. Mine: vm-scope, size-policy (with
+  the cap behaviour), unused-definition-error.
+
+## 2026-12-01 — owner back; vm-scope ruled
+- vm-scope: WIDE (record entry "vm-scope: wide"): the program specifies whether it may compile into the VM; the
+  default (not allowed) is his lean, held loosely. Not folded: next fold moves vm-engine to category 2 for the
+  predicate side (manager's reading 1). Next question: size-policy.
+- size-policy answered (record "size-policy answered by its motivation"): the restriction mechanism is set 1;
+  restriction by TARGET (SIMD/GPU DFA) a proposal; my silent-lockstep lean not adopted. P-57 to main (vm-scope +
+  size-policy; answers r123 N4). Next: unused-definition-error.
+- Main asked (P-53) for a predicate-needs review of its design docs/design/graph_form.md rev 0 (398cdf8c0): r125,
+  coordinator crit-gfdesign-pred launched (opus, background; draft scratch crit-gfdesign-pred/review.md); main's
+  blind r126 runs alongside; main rules after both. P-57 answers included as requirements.
+- unused-definition-error RULED (an error; libraries checked; P-58). restriction-targets RULED (both; targets are
+  bundles of switches; his amendment: switches override a bundle either way). Fold list grows: vm-scope,
+  size-policy, unused-definition-error, restriction-targets (building_blocks + core).
+- r125 (gfdesign-pred) back: 15 findings, all ACCEPTED (FIX-NOW F1-F4, F6-F12; DOC F5, F13, F14; NOTED F15). Filed
+  with critic files and models; P-61 to main. Owner questions queued: F4 (iii) (mark of a case-free class under an
+  inline flag), F12 (the mark `(?^)` writes). plan-lint PL14 caught two plan line citations in the filed texts; fixed.
+- Main acked r125: merges it, rules beside r126 (running); puts vm-fallback-regex-text to the owner scoped to
+  patterns outside predicate programs; rev 1 comes to me for a light re-check; the skill edit goes in its next
+  skill-edit lane. Waiting on main's rev 1; nothing in flight here.
+- Main's graph_form.md rev 1 merged (29ea9b08a; r125 + r126 applied). Light re-check r130 launched: one opus critic
+  crit-gfdesign-pred2 (scratch crit-gfdesign-pred2/review.md); main's blind r129 in parallel.
+- r130 back and ruled (all accepted; filed; P-62). 13/15 of r125 applied; new FIX-NOW N1 (formability by reach), N2
+  (host anchors), N4 (per-section room per stage), N6. Owner question queued: default-target-extras (N5).
+- graph_form.md rev 2 merged on main (75fc7d30a; r130 + r129 applied, N5 REQ-OPEN). Light re-check r134 launched:
+  one opus critic crit-gfdesign-pred3; main's blind r133 in parallel.
+- r134 back and ruled (all accepted; filed; P-63): rev 2 applied r130 except N7 (changed into a WHOLE post-filter,
+  M3); new answer-level M1 (dead span rows vs PEEK members) and M3; M3's one-artifact question answered by me (no
+  predicate need; main's packaging). Lesson: each fix round has introduced one answer-level defect at the seam it
+  touched (r130 N1 from F2's fix, r134 M1 from N6's, M3 from N7's): keep re-checks running the full witness set.
+- Main merged P-63; M1/M3/M5 go into graph_form rev 3 with its r133; main's lean on M3: one artifact per mode (WHOLE
+  build with the end inside). Waiting for rev 3 (re-check with the full witness set from r125/r130/r134).
+- graph_form.md rev 3 merged on main (bc3fca12a; r134 + r133). Light re-check r136 launched (crit-gfdesign-pred4),
+  full r125/r130/r134 witness set; main's r135 in parallel.
+- r136 back and ruled (all accepted; filed; P-64): full witness set 0 DIFF under rev 3; one FIX-NOW K1 (PEEK member
+  lifetime; again at the seam the last fix touched, now a finiteness/lifetime gap rather than a death rule). Offered
+  main a seam-only check if rev 4 touches only K1-K3.
+- Main merged P-64; K1-K3 into rev 4 with its r135; it will ask for the seam check + witness re-run if rev 4 is
+  limited to those. Waiting.
+- graph_form.md rev 4 merged on main (bae396b09; K1-K4 + r135 text). Main: the last gate before it asks the owner for
+  the build go. Seam check r137 launched (crit-gfdesign-pred5): the rev 3->4 diff, K1-K4, the full witness set,
+  main's adopted predmodel.py and its plant.
+- r137 seam check: rev 4 MEETS the predicate needs for a build go (filed; P-65). DOC J1-J3 ride the first unit.
+  Graph-form review chain closed on the predicate side: r121, r123 (arch); r125, r130, r134, r136, r137 (design).
+  The build go is the owner's, asked by main. Open owner questions still REQ-OPEN in the design:
+  default-target-extras (set 1), and-edge-mark, case-free-class-mark, paren-caret-mark (category 2).
+- Main merged P-65; J1-J3 (+ its J5) ride the first unit's brief; main is asking the owner for the build go now.
+- Owner rulings today (all recorded; to main P-57..P-70): vm-scope, size-policy, unused-definition-error,
+  restriction-targets (+ per-section idea, names his), default-target-extras (+ restrictions are on what is written),
+  and-edge-mark (b) + warning, case-free-class-mark (set rule), paren-caret-mark (own). Parked idea to file at the
+  next fold: "back to open" within one literal. NEXT FOLD LANE carries all of these + the earlier unfolded list.
+- Owner requested a SYNTAX consistency review (record entry). r138 (from main) launched: coordinator crit-predsyntax
+  (opus), subject the documents at 5070662899 + record entries after the last fold; lenses inventory, exception
+  hunt, general form, ruling; denylist the r117 draft.
+- r138 syntax review back and ruled (58 items; 31 owner questions under G1-G6, asked rule first); filed; P-71
+  (S-47 case-mark rename asked of main). Lesson: run pred_doc_lint after every record append (two bad tags lines
+  went red unnoticed: S-58).
+- Main's answer to P-74: a label-only group has little value in plain pcrec today (a caller wanting a labelled span
+  asks for a capture, named captures already serve; no-capture readers are naming-only, unmeasured; a pcrec-only
+  dialect fork with no answer behind it). Main files a Boonies row (trigger: the first pcrec-proper reader needing a
+  name without a capture). The predicate literal's label group stays the one named exception. Told to the owner.
+- 2026-12-01 syntax rulings from r138: rx-text-boundary (holes only; label-only group the one exception; main: no
+  pcrec-proper value now, Boonies), trailing-literal-flags keep, words-and-strings (+ options by any pattern),
+  at-sign-roles, statement-end (`;`; programs export, `return(A)`), index-by-kind, dollar-in-pattern, one-equals
+  (adopt all). Proposals: built-ins namespace (naming step). Month map discussion: general value mapping to park.
+  Lesson: run pred_doc_lint BEFORE committing a record entry (three red tags today, caught after or before commit).
+- 2026-12-01 18:05 fold lane predfold1201 (opus) launched at the owner's word ("Start the fold lane"): record
+  entries from r117's dispositions (11-30) through plus-quantifier-or-addition (12-01), in four phases (meaning;
+  syntax + respell by script with a token census; r138 FOLD/KEEP + a syntax summary; parked pieces); r117 filed by
+  it. Watcher: lanewatch --follow. Open (not in the lane): underscore-group-name (asked), naming items,
+  numeral-as-label, hit-name, restriction vocabulary.
+- 2026-12-01 predfold1201 delivered P1 + P4 (lanecheck DONE; merged 548aa703b, lints green): r117 filed; one-scope,
+  case marks fixed/free/weak, restrictions piece lib/builtin/options/restrictions (with R4), building_blocks 73 blocks,
+  six parked pieces. P2 (respell + census + NAME-GRID) and P3 (r138 folds, syntax summary) NOT done: a fresh lane,
+  after the naming-pass answer. Answers changed: `/(?<x>ab),(?i)${pattern($x)}/` on `ab,AB` now HOLDS; `/(?i)${A & A}/`,
+  A := `/(?-i)ab/`, on `AB` now FAILS. Its question (options statement set 1?): the manager's reading: the restriction
+  mechanism is set 1 (size-policy) and lives in options (R4), so the options STATEMENT's shape is set 1; the matching
+  options it can carry (file case etc.) stay category 2. Slip: the lane ran one `rm -rf` on its own empty scratch dir.
+- 2026-12-01 ruled: hit-name-or-call-label (label the call), restriction-word-and-home (options; stricter wins; P-75
+  to main), brace-count-underscore (`_` the unspecified count everywhere), naming-pass (adopt the set). Every r138
+  owner question is now answered. Launched predrespell1201 (opus; worktree cut at 9fb6eec59): predfold1201's P2
+  respell + P3 r138 folds and syntax summary, all of today's syntax/naming rulings. Watcher armed. Next: on delivery,
+  merge, ask main for a review number, critic round on the fold, deliver.
+- 2026-12-01 predrespell1201 delivered P2 + P3 (tip d66c6afd6; merged f963d383b; lints green): respell 774 lines +
+  hand folds, census 0 unexplained, syntax summary (8 exceptions), r138 FOLD items, 6 answers moved, the empty-loop
+  line corrected to libpcre2 (record correction entry). Predecessor chain red (predfold1125 reads `else = //`),
+  declared verbatim. Next: review number from main, critic round on the whole 12-01 fold (predfold1201 + respell).
+- 2026-12-01 main assigned r141; launched coordinator crit-predfold1201 (opus, design mode) on lane/pred-rev28 at
+  c491d5601: the whole 12-01 fold; standing lenses RULING, EXAMPLES, GENERAL FORM/UNLOCKS; denylist both lane reports.
+- 2026-12-01 r141 draft (58 findings -> 26 items + 3 unlocks) RULED (all proposed dispositions accepted; choices in
+  /var/tmp/pcrec-pcrec/scratch/pred/r141_dispositions.md, filed by the fix lane). C1: MY empty-loop correction was
+  wrong (I certified the capture, the line reads the label); withdrawn in the record (ab8ba7598); told the owner.
+  C24: the pre-respell successor chain retired. New owner questions: tuple-brackets, default-equals,
+  vm-switch-in-set-one, restriction-limit-spelling. Launched predfix141 (opus). LESSON: a libpcre2 certification of
+  a LABEL answer reads a per-pass marker, never the capture's ovector.
+- 2026-12-01 predfix141 delivered (tip 48a9c89ea; merged; lints green; model 10/0, plants 10/10; blocks 8/8): r141
+  filed; C1 label answers restored (R1LOOP141 per-pass marker); C24 chain retired. default-equals settled by
+  one-equals (`:=`), my call, recorded. Asking tuple-brackets next.
+- 2026-12-01 ruled: tuple-brackets (a); default-equals (= kept, his; my := call withdrawn); vm-switch-in-set-one (a),
+  default no VM CONFIRMED; default-imports (a). Observation: VM need is a compile verdict (`(\w)\1` = aa|bb|..), P-76 to
+  main. Launched predfold1202 (opus) to fold these five; then deliver the whole 12-01 fold (r141 filed) to main.
+- 2026-12-01 predfold1202 merged (12/0; braces-vs-tuples and the (\w)\1 alternation SUPPORTED by run); I respelled the
+  last three building_blocks cells + blocks.tsv (blocks_check byte-identical; model re-run identical). Delivered the
+  whole 12-01 fold to main as P-77 (tip 4c88e9715 with the notice) + SendMessage; three r141 lessons proposed as skill
+  edits. Slip: a SendMessage to the stopped predfold1202 RESUMED it; stopped again at once (lesson: never message a
+  stopped lane; the reply belongs in the journal).
+- 2026-12-01 main merged P-77 at e662c54bd; my branch brought up to date with main. The four 12-01 worktrees will be pruned
+  at main's next sweep; the r141 skill edits are queued in main's skill-edit lane.
+- 2026-12-01 noted: main's docs/design/min_fast.md ([DFA-MIN-FAST], rev 1, design closed by main's r128 ruling; an
+  answer-identical speed change to minimization, not announced to me). Predicate need to raise when the graph form's
+  tag/case-mark edges reach minimization: the partition must keep per-edge case marks and tag operations distinct
+  (graph_form F1). No action now; a line to main if its B3 [REFINE-BY-PRIM] or a predicate client touches it.
+- 2026-12-01/02 ruled: export-choice (explicit pcrec.export; pcrec.everything a filter usable anywhere; _ removed);
+  condition-group + number-in-loop closed by later rulings; optional-general (a) refined (compile-time absent case);
+  nested-binding-list (agree, low priority); pcrec.rx told. Launched predfold1202b (opus) to fold them. Deferred:
+  tuple-parts, zero-bound-alone, restriction-limit-spelling (their own triggers).
+- 2026-12-02 predfold1202b merged (model 8/0; lints green); consequences told (absent vs empty label; `(h ?: S)` never
+  holds where the group cannot meet S; `!` identities narrowed); lane questions settled in the record. main assigned r142;
+  launched light coordinator crit-predfold1202b (RULING+EXAMPLES, GENERAL FORM+CONSEQUENCES).
+- 2026-12-02 r142 draft ruled (2 answer, 2 design, 8 doc, 1 maintenance; all accepted; choices in
+  /var/tmp/pcrec-pcrec/scratch/pred/r142_dispositions.md: GENFORM-6 fixed now by ABILITY within the budget, his "fail if
+  it can't figure it out statically"; GENFORM-3 `$` in a `?:` set a compile error for now; GENFORM-8 one value per absent
+  label). Launched predfix142 (opus). Asking the owner absent-domain (W1 pair run: isolation reading holds on `x`,
+  program reading fails).
+- 2026-12-02 predfix142 merged (13/0; lints green; the `\d+` + 5 < 8 line now decided by interval). Delivered P-78.
+  GENFORM-7 (one "absent part = a set D" statement) has no home yet: give it a parked piece at the next fold.
+- 2026-12-02 main merged P-78 clean; branch synced with main.
+
+2026-12-02 absent-domain RULED (a) by the owner (record entry "2026-12-02 OWNER RULING — absent-domain"); folded
+directly (core.md domain bullet Ruled; core_details rulings item, readings line, history line); pred_doc_lint green.
+Evidence: predfix142_model now 13 checks, 2 failed (SUCC142, DOMAIN142): DOMAIN142 "sentence missing: The DOMAIN (the
+manager's reading, put t" (the fold changed that sentence), CITES141 in the chain (1 RULING entry to cite: this one).
+Both reds are this fold's text moves; the successor declaration goes to the next fold lane (predfold1202c), launched next.
+2026-12-02 lane predfold1202c launched (opus; worktree worktrees/predfold1202c): evidence re-green after absent-domain, math/assert/json into pcrec, GENFORM-7 parked piece.
+2026-12-02 predfold1202c delivered and merged (lanecheck DONE; model 5/0 re-run by me; plan/doc/pred lints green).
+eval into pcrec settled (record MANAGER entry), queued for the next fold with the every-item-form line. This fold and
+the absent-domain direct fold are not yet reviewed: a light critic round goes with the next fold before delivery to main.
+2026-12-02 M-5/M-6: zero-count-lookbehind asked, then closed by the owner's main-side ruling zero-count-accept: width (recorded); history line queued for the next fold.
+2026-12-02 source-terms-diagnostics RULED (agree); P-79 to main (graph-form origin need + review number asked). Lane predfold1202d launched (principle, eval, every line, history lines).
+2026-12-02 main carried P-79 into [GRAPH-FORM] (836e19ecc). Numbers: r148 (light round on the absent-domain fold + predfold1202c; coordinator crit-predfold1202c launched), r149 (for predfold1202d, after it lands).
+2026-12-02 predfold1202d STOPPED on its premise (my error: record entries appended after predfold1202c made the chain head red and an uncited tag failed lint L5; the extractor misses 'His words to main, verbatim'). Restarted under R-1 (re-worded premise; extractor-side fix; record untouched). r148 coordinator told: judge the evidence at 41c4fe113. Lesson: a brief's premise test must be re-run by me at the cut commit, not assumed from the last delivery.
+2026-12-02 predfold1202d merged (lanecheck DONE, model 8/0 re-run by me, lints green). Form calls ruled for predfix148: qualify core/holes/pattern's edge warning by 'where the compiler can decide'; eval: the name comes with {*}, using it needs options.on("eval") as the VM does (manager's reading, told); the five lowered-form diagnostics restated in source terms now.
+2026-12-02 predfix148 launched (r148 dispositions + form calls; files r148). Premise checked by me at the cut (model 8/0, lint 0).
+2026-12-02 predfix148 merged (lanecheck DONE; model 12/0 and lints re-run by me). r148 filed. r149 launching on predfold1202d + predfix148.
+2026-12-02 r149 back (no answer-level finding); all dispositions ruled; predfix149 launched (premise checked at cut: predfix148_model 12/1 CITES148, the three new entries).
+2026-12-02 predfix149 merged (model 11/0 re-run, lints green); r149 filed. Delivered to main as P-80. My re-export reading withdrawn as written (export("rx")).
+2026-12-02 main merged P-80 (07768da42); branch synced with main. Lanes to main's prune batch; skill edits in main's queue.
+2026-12-02 domain-context RULED (b). Lane predfold1202e launched (premise run by me at the cut: predfix149_model 11/2, the three uncited entries). Next question: no-go-back.
+2026-12-02 predfold1202e merged (domain-context (b) folded; lanecheck DONE; lints green). Chain head at my tip: 9 checks, 1 failed (SUCC1202E), from the no-go-back RULING entry appended after its range (R-1): the next fold (no-go-back + sequence-mark) cites it. Review of 1202e owed, with that fold.
+2026-12-02 sequence-mark RULED (.. / ::, no spacing rule); predfold1202f launched (premise run by me at the cut: predfold1202e_model 9/1 SUCC1202E). r150 assigned by main for 1202e+1202f.
+2026-12-02 predfold1202f merged (model 12/0 at its merge; lints green). My told 'WHOLE never changes' WITHDRAWN (lane pool + my libpcre2 re-run). Launched predfold1202g (pcrec-first-level respell; premise run by me at b077f6219: 1202f_model 12/1 SUCC1202F) and r150 (on 1202e+1202f, frozen at 2f38a37e6).
+2026-12-02 predfold1202g merged (pcrec-first-level respell; model 11/0 at the tip, range pinned; lints green). predfix150 next (r150 dispositions).
+2026-12-02 predfix150 launched (r150 dispositions; premise 1202g_model 11/0 at the cut). point-scope asked.
+2026-12-02 predfix150 merged (r150 filed; model 16/0; lints green). r150 RULING-8(3) fixed directly (core_details no-go-back R4 reading cites the withdrawal); RULING-9 (domain's second sense) for the next fold. Delivered as P-81.
+2026-12-02 main merged P-81 (ef30dacf0, pushed); branch synced; wake.md rewritten at a natural pause.
+2026-12-02 rulings: rx-skip-scope (a), bare-label-pattern, bare-label-clash, own-name recursion (under construction), namespace-construction (a)/(b) later. predfold1202h launched (cut c66447a16; premise predfix150_model 16/0 after fixing an unknown tag in my own record entry). Question queue empty.
+2026-12-02 predfold1202h merged (fa8694bf9; model 12/0; lints green). NAME-GRID left 3 cells undecided (label-only bare name on a condition's value side; own name left of : and on the value side): queued as owner question bare-name-conditions. Review number asked of main.
+2026-12-03 predfix151 merged (a3543ad81; r151 filed; model 20/0; lints green); one answer moved (call-prefix part label named like the macro: now an error). P-82 delivered. Session closing on /close; wake.md rewritten.
+2026-12-03 fourteenth session up (heartbeat 7,37; role pred; branch merged main adec08455). M-7 read. Asking named-group-binding-name (example run: scratch/pred/q_ngb.py).
+2026-12-03 named-group-binding-name RULED "no" (record entry same title); folded directly (core argument-default sentence; default-set and errors-table qualified "part label"; details ruling/readings/history). Lints green. Chain head predfix151_model now 20 checks, 3 failed (F1_151 "core lacks: a label set to the name of a binding in scope, `B([A = A])`" - the errors cell now says "a part label"; PLACEMENT151 "argument-default moved +1 undeclared"; SPREAD151 reads the new `(?<count>…)` example as a spread-name label set, legal by this ruling): this fold's own text moves; successor declaration goes to the next fold lane. Readings (1)-(3) UNTESTED, listed for it.
+2026-12-03 owner DISCUSSION: reservations on named-group-binding-name (spelling-dependent legality). Asked one-label-rule; RULED yes: a label may not share a binding's name in scope however set; named-group-binding-name REVERSED. Folded directly (same three sites restated; details: discussion + ruling items, readings superseded, new readings (1)-(4) UNTESTED for the next fold lane). Lints green. Chain head predfix151_model 20/3 (F1_151, PLACEMENT151, SPREAD151), same three, this fold's own text moves: successor declaration owed by the next fold lane.
+2026-12-03 bare-name-in-hole RULED (agree: a bare label in a pattern-position hole is its pattern). Folded directly (lib/builtin/pattern bullet; details). Lints green. Chain head predfix151_model 20/4: F1_151, PLACEMENT151, SPREAD151 (one-label-rule fold) + HELD151 "bare-name-in-hole written as ruled" (this ruling): all this session's own text moves; the next fold lane declares a successor. Question queue empty.
+2026-12-03 lane predfold1203 launched (opus; worktree worktrees/predfold1203, cut f6015320e): successor model to predfix151 (4 declared reds), readings tests (one-label-rule 1-4, other hole positions, printed-line sweep), NAME-GRID extended. Review r152 (main) for the light round after it lands. lanewatch --follow armed.
+2026-12-03 predfold1203 merged (3563fd4db; lanewatch DONE; model 9/0 re-run by me; plan-lint green; lane stopped). Readings: 5 supported, 2 not supported (restated: other hole positions cannot offer `$x`; clash bullet), 1 untestable (error text); bare-label-clash keeps a case (a hole's own binding) so no retirement question. r152 coordinator crit-predfold1203 launched (light).
+2026-12-03 heartbeat DROPPED (nothing in flight; waiting on the owner: one-kind-per-name, then binding-names-own-group; the r152 fix lane waits on the first). Recreate the cron when a lane or round starts.
+- 2026-12-03 09:25 one-kind-per-name: yes, recorded verbatim. His remark "I can't think of a legitimate need for shadowing names" reaches naming-pass (5) (shadowing legal): recorded as OBSERVATION, queued as no-shadowing. Next: launch the r152 fix lane (A1-A7 + one-kind-per-name).
+- 2026-12-03 09:30 predfix152 (opus) launched from 2d53b18cd: r152 A1-A7 + one-kind-per-name; heartbeat recreated (7,37); lanewatch armed.
+- 2026-12-03 predfix152 accepted (tip 3fd4d80ea; model 9/0 re-run by me; lints green), merged eb316f51d, stopped. P-83 to main. no-shadowing: discussion recorded (9caa054e7); asked to confirm the stated rule.
+- 2026-12-03 main merged P-83 as ef17fc9b1 (prunes and skill edits taken). Nothing in flight: heartbeat DROPPED.
+- 2026-12-03 09:46 no-shadowing: yes recorded (9d1d5d06c); predfold1203b (opus) launched from it; heartbeat recreated; lanewatch armed.
+- 2026-12-03 binding-names-own-group: error recorded (5e6791d8d); sent to predfold1203b as R-1 (rulings file). Question queue empty.
+- 2026-12-03 10:14 predfold1203b accepted (model 9/0 re-run; lints green), merged fe46abdd4 (ff), stopped. Review number asked of main for crit-predfold1203b.
+- 2026-12-03 10:15 r157 from main; coordinator crit-predfold1203b (opus) launched on fe46abdd4.
+- 2026-12-03 10:36 r157 draft ruled (dispositions in scratch; record 05e78dac4); predfix157 (opus) launched; coordinator stopped; label-paths asked.
+- 2026-12-03 label-paths: agree with lean, recorded (0145c22fb); sent to predfix157 as R-1.
+- 2026-12-03 predfix157 accepted (model 10/0 re-run; lints green), merged fa1bd61f6 (ff), stopped. P-84 to main.

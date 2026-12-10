@@ -182,15 +182,46 @@ m "aabx" 3 4
 n "abx"
 n "zx"
 
-# sec 2.5 backreference-width refusal. backref to a FIXED-width group -- still refused (conservative, sec 2.5). Oracle facts: pcre2: ok / python: ok
+# sec 2.5 backreference in a lookbehind, ANSWERED since [VLOOKBEHIND] stage 2 (refused until then; expectations from libpcre2 10.46 only; the row was: backref to a FIXED-width group -- still refused (conservative, sec 2.5)). Oracle facts: pcre2: ok / python: ok
 pattern (a)(?<=\1)x
 features lookaround,backrefs
-perr
+n "x"
+m "ax" 0 2
+g 1 0 1
+m "aax" 1 3
+g 1 1 2
+m "aaax" 2 4
+g 1 2 3
+n "bcx"
+n "abcx"
+n "adx"
+n "bcdx"
+n "cdx"
+n "aabx"
+n "abx"
+n "zx"
 
-# sec 2.5 backreference-width refusal. backref to a VARIABLE-width group (G3). Oracle facts: pcre2: ok / python: PatternError: look-behind requires fixed-width pattern
+# sec 2.5 backreference in a lookbehind, ANSWERED since [VLOOKBEHIND] stage 2 (refused until then; expectations from libpcre2 10.46 only; the row was: backref to a VARIABLE-width group (G3)). Oracle facts: pcre2: ok / python: PatternError: look-behind requires fixed-width pattern
+# pcre2-only
 pattern (a|bc)(?<=\1)x
 features lookaround,backrefs
-perr
+n "x"
+m "ax" 0 2
+g 1 0 1
+m "aax" 1 3
+g 1 1 2
+m "aaax" 2 4
+g 1 2 3
+m "bcx" 0 3
+g 1 0 2
+m "abcx" 1 4
+g 1 1 3
+n "adx"
+n "bcdx"
+n "cdx"
+n "aabx"
+n "abx"
+n "zx"
 
 # sec 2.1 spelling refusal (pcrec agrees with pcre2's own refusal here -- this is a construct PCRE2 does not have either). no non-atomic NEGATIVE lookahead form -- pcre2 err 195 too. Oracle facts: pcre2: err 195 '(*alpha_assertion) not recognized' / python: PatternError: nothing to repeat at position 1
 pattern (*nanla:a)b

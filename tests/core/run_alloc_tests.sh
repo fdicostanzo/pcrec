@@ -34,6 +34,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 # THIS DEFAULT MUST BE SET BEFORE unit_cc.sh IS SOURCED: that file's own
@@ -61,7 +62,9 @@ ok()  { echo "PASS: $1"; pass=$((pass + 1)); }
 bad() { echo "FAIL: $1" >&2; fail=$((fail + 1)); }
 
 BIN="$WORKDIR/alloc_check"
-if ! unit_build "$BIN" "$SCRIPT_DIR/alloc_check.c"; then
+# [ARENA-SCOPES] W7: the arena-window hook is this link's alone (alloc_check.c
+# defines __wrap_pcrec_arena_alloc/_free; the resource arm links the same way)
+if ! unit_build "$BIN" "$SCRIPT_DIR/alloc_check.c" -Wl,--wrap=pcrec_arena_alloc -Wl,--wrap=pcrec_arena_free -Wl,--wrap=pcrec_build_dfa; then
     echo "alloc: FAILED TO BUILD alloc_check.c" >&2
     exit 1
 fi

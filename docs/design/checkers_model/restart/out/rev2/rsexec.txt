@@ -1,0 +1,9 @@
+  dflt-chk     ok               7477
+  dflt-chk     refused          7851
+  dflt-def     ok               15328
+  lever-chk    ok               15308
+  lever-chk    refused          20
+  lever-def    ok               15308
+  lever-def    refused          20
+== rsexec DONE 15328 patterns, 0 bad artifacts
+== rsexec VERDICT GREEN

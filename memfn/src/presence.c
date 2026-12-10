@@ -54,67 +54,27 @@ const uint32_t *kit_byte_rate(const mf_art *art)
     return NULL;
 }
 
-/* THE MASS of a position multiset: the summed byte rates of every member
- * byte of every listed position, a byte repeated across positions counted at
- * each (a run window's `zzzzzzz~J` sums z seven times; a union set would
- * count it once and move the window). `cap` KIT_MASS_CAP caps the sum at 1e6
- * (pcrec_find_set_mass's arithmetic), KIT_MASS_SUM leaves it (PICK's
- * position mass, pcrec_find_pick / run_rank). The sets are positions, never
- * cubes (D187): normal form is a CHECKED fact at the input boundary
- * (kit_presence_check refuses a presence run byte outside its mask), so a
- * run's set and the cube pcrec meant are the same bytes.
- *
- * THE NONE ROW (span_pick.md rev 5.2 [rev5.1 R2], D186 add. 2): with no rates
- * handed, the mass is the uniform rate's over the multiset's member count k,
- * floor(k x 1e6 / 256), taken ONCE over the whole count (16 bytes: 62,500,
- * not 16 x 3,906 = 62,496); so the rules rank by member count and their own
- * tie rows break an equal count. Its density readers (HORS_MIN, MARGIN) are
- * the named exception (span_pick.md §The tables), and so is P2's dominance
- * compare (kit_pres_picks): it reads the raw rate table, so under NONE it
- * answers "not dominated" where this row's equal counts would answer yes. */
-uint32_t kit_mass(const uint32_t *rate, const uint8_t *set, unsigned n, kit_mass_cap cap)
-{
-    unsigned long long m = 0, k = 0;
-    for (unsigned i = 0; i < n; i++, set += 32)
-        for (unsigned b = 0; b < 256; b++)
-            if (set[b >> 3] >> (b & 7) & 1) { k++; if (rate) m += rate[b]; }
-    uint32_t t = rate ? (uint32_t)m : (uint32_t)(k * 1000000u / 256u);
-    return cap == KIT_MASS_CAP && t > 1000000u ? 1000000u : t;
-}
-
-void kit_run_set(const mf_term *t, unsigned j, uint8_t set[32])
-{
-    unsigned mask = t->mask ? t->mask[j] : 0xFFu;
-    memset(set, 0, 32);
-    for (unsigned b = 0; b < 256; b++)
-        if ((b & mask) == t->run[j]) set[b >> 3] |= (uint8_t)(1u << (b & 7));
-}
-
 /* ---- the spans ---------------------------------------------------------------- */
 
-static int set_first_member(const uint8_t set[32])
-{
-    for (unsigned b = 0; b < 256; b++)
-        if (set[b >> 3] >> (b & 7) & 1) return (int)b;
-    return -1;
-}
 
 static int one_byte(const mf_term *t)
 {
-    return set_first_member(t->set);
+    return kit_pos_first(t->set);
+}
+
+/* The presence-member row's key of a one-byte member span: its pattern order
+ * above its byte, an UNKNOWN order as 0, below every known one (a stated
+ * order is 1..256, kit_presence_check). */
+static int32_t kit_tie_member_key(unsigned member_order, int byte)
+{
+    unsigned o = member_order == MF_ORDER_UNKNOWN ? 0 : member_order;
+    return (int32_t)(o << 8 | (unsigned)byte);
 }
 
 /* A member span's key under the TIE table's presence-member row. */
 static int32_t member_key(const mf_pred *p)
 {
     return kit_tie_member_key(p->member_order, one_byte(&p->term[0]));
-}
-
-/* The run member's reader of a RUN term (`src`): position j as its set. */
-const uint8_t *kit_run_at(const void *src, unsigned j, uint8_t buf[32])
-{
-    kit_run_set(src, j, buf);
-    return buf;
 }
 
 const uint8_t *kit_wspan_at(const void *src, unsigned j, uint8_t buf[32])
@@ -188,12 +148,6 @@ static void stretch_window(const uint32_t *rate, kit_pos_at *at, const void *src
     r->ver_len = MF_PRES_WINDOW;
 }
 
-static int one_member(const uint8_t set[32])
-{
-    unsigned m = 0;
-    for (unsigned i = 0; i < 32; i++) m += (unsigned)__builtin_popcount(set[i]);
-    return m == 1;
-}
 
 /* The maximal stretch of exact (one-member) positions around the scan
  * (the window site's verify-NO run, today's run-pinned compare). */
@@ -203,8 +157,8 @@ static void stretch_exact(const uint32_t *rate, kit_pos_at *at, const void *src,
     (void)rate;
     uint8_t buf[32];
     unsigned lo = r->scan, hi = (unsigned)r->scan + 1;
-    while (lo > 0 && one_member(at(src, lo - 1, buf))) lo--;
-    while (hi < n && one_member(at(src, hi, buf))) hi++;
+    while (lo > 0 && kit_pos_count(at(src, lo - 1, buf)) == 1) lo--;
+    while (hi < n && kit_pos_count(at(src, hi, buf)) == 1) hi++;
     r->ver_lo = (uint16_t)lo;
     r->ver_len = (uint16_t)(hi - lo);
 }
@@ -342,7 +296,7 @@ void kit_pres_picks(const mf_art *art, const mf_site *s, const mf_pres_proof *pr
        set's pick leads, the proof's `run` not required: part_d.md §2.4
        item 2 [r2pd P3]) */
     {
-        int lead = rsc && one_member(rs->set[rr.scan]) ? set_first_member(rs->set[rr.scan]) : q;
+        int lead = rsc && kit_pos_count(rs->set[rr.scan]) == 1 ? kit_pos_first(rs->set[rr.scan]) : q;
         int dom;
         if (!proof || proof->byte < 0) dom = 0;
         else if (rsc && !proof->run) dom = 0;

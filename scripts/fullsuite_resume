@@ -10,6 +10,7 @@
 # --dry-run prints the job's own dry run and queues nothing. Default name 301-main-fullsuite-resume.
 # BOXQUEUE overrides the boxqueue script (the self-test points it at a scratch queue).
 set -u
+. "$(dirname "${BASH_SOURCE[0]}")/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run directly under make
 MAIN=/home/pcrec/projects/pcrec
 BQ=${BOXQUEUE:-$MAIN/scripts/boxqueue}
 JOB=${FULLSUITE_JOB:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fullsuite_job.sh}
@@ -28,7 +29,7 @@ run=$(cd "$run" 2>/dev/null && pwd) || { echo "fullsuite_resume: no such run dir
 command grep -q 'SUITE-RESUME' "$JOB" 2>/dev/null || { echo "fullsuite_resume: $JOB does not support --resume (merge [SUITE-RESUME] first)" >&2; exit 64; }
 bash "$JOB" --resume "$run" --dry-run || exit $?
 [ "$dry" = 0 ] || exit 0
-scratch=$(mktemp -d "${TMPDIR:-/tmp}/fsresume.XXXXXX") || exit 1
+scratch=$(mktemp -d "$TMPDIR/fsresume.XXXXXX") || exit 1
 trap 'rm -rf "$scratch"' EXIT
 f=$scratch/resume-${run##*/}
 printf '#!/usr/bin/env bash\nexec bash %q --resume %q "$@"\n' "$JOB" "$run" > "$f"

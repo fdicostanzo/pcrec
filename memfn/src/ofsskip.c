@@ -60,21 +60,6 @@
 
 #include "kit.h"
 
-/* How many bytes the 256-bit set holds. */
-static int set_count(const uint8_t set[32])
-{
-    int n = 0;
-    for (int i = 0; i < 32; i++) n += __builtin_popcount(set[i]);
-    return n;
-}
-
-/* The set's lowest byte (its only one, where it holds one). */
-static int set_first(const uint8_t set[32])
-{
-    for (int b = 0; b < 256; b++)
-        if ((set[b >> 3] >> (b & 7)) & 1) return b;
-    return -1;
-}
 
 /* The mask byte of RUN term `t` at position `j` (0xFF where exact). */
 static int run_mask_at(const mf_term *t, int j)
@@ -123,7 +108,7 @@ int ofs_fn_applies(const mf_pred *p, const mf_hooks *def, int derived)
             if (!run_cmp_sat(t)) return 0;
             runs++;
         } else {
-            int c = set_count(t->set);
+            int c = kit_pos_count(t->set);
             if (c == 0 || (c > 1 && !(derived && !t->table_ref) &&
                            (!t->table_ref || !def->table_name)))
                 return 0;
@@ -132,7 +117,7 @@ int ofs_fn_applies(const mf_pred *p, const mf_hooks *def, int derived)
     }
     if (scanless) return runs <= 1 && checked > 0;
     const mf_term *sc = &p->term[p->plan_hint];
-    if (sc->kind == MF_T_SET && set_count(sc->set) != 1) return 0;
+    if (sc->kind == MF_T_SET && kit_pos_count(sc->set) != 1) return 0;
     if (sc->kind == MF_T_RUN) {
         if (p->plan_pos >= sc->run_len) return 0;
         int m = run_mask_at(sc, p->plan_pos);
@@ -154,7 +139,7 @@ void ofs_fn_scan(const mf_pred *p, int *k, int *a, int *b)
     const mf_term *sc = &p->term[p->plan_hint];
     if (sc->kind == MF_T_SET) {
         *k = sc->offset;
-        *a = set_first(sc->set);
+        *a = kit_pos_first(sc->set);
         *b = -1;
         return;
     }
@@ -183,7 +168,7 @@ static int table_params(mf_art *art, const mf_hooks *h, const mf_pred *p,
 {
     for (unsigned i = 0; i < p->nterm; i++) {
         const mf_term *t = &p->term[i];
-        if (scan_only(p, i) || t->kind != MF_T_SET || set_count(t->set) <= 1 ||
+        if (scan_only(p, i) || t->kind != MF_T_SET || kit_pos_count(t->set) <= 1 ||
             !t->table_ref)
             continue;
         const char *tbl = table_of(art, h, t);
@@ -213,9 +198,9 @@ static int verify_chain(mf_art *art, const mf_hooks *h, const fn_in *x,
         if (t->kind == MF_T_RUN) {
             if (run_cmp_render(art, t, "subject + cand", t->offset, o))
                 return -1;
-        } else if (set_count(t->set) == 1) {
-            if (t->offset == 0) kit_out(o, "subject[cand] == %d", set_first(t->set));
-            else kit_out(o, "subject[cand + %d] == %d", t->offset, set_first(t->set));
+        } else if (kit_pos_count(t->set) == 1) {
+            if (t->offset == 0) kit_out(o, "subject[cand] == %d", kit_pos_first(t->set));
+            else kit_out(o, "subject[cand + %d] == %d", t->offset, kit_pos_first(t->set));
         } else if (!t->table_ref) {
             kb byte, test;
             kb_init(&byte, art->a);
@@ -886,8 +871,8 @@ static int legend_at(const mf_pred *p, int o, int *byte, int *count, int *inrun)
     for (unsigned i = 0; i < p->nterm; i++) {
         const mf_term *t = &p->term[i];
         if (t->kind == MF_T_SET && t->offset == o) {
-            *count = set_count(t->set);
-            *byte = *count == 1 ? set_first(t->set) : -1;
+            *count = kit_pos_count(t->set);
+            *byte = *count == 1 ? kit_pos_first(t->set) : -1;
             return 1;
         }
     }

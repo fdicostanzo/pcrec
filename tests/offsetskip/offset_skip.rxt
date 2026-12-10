@@ -330,3 +330,62 @@ m "x-0000-" 1 7
 n "-1234-"
 n " -1234-"
 n "ab-123-"
+
+# ---- §9 K182: the reseed fires only where the skip MOVED -------------------
+#
+# A construct a longer past turns false (`(?<!b)`, `\b`) plus a loop makes an
+# in-flight thread's future equal to the start state's: after `XYZb` the loop
+# wants exactly what a match from the subject's start wants, so minimization
+# merges the two states and the scan sits in `s0` with no accept. The skip
+# then finds a candidate AT the scan position; re-seeding there from the byte
+# to its left (`b`: `(?<!b)` false) dropped the thread begun at 0 and the
+# search answered NOMATCH. Every `m` row below with a loop iteration is that
+# lost match (known_issues K182); sabotage rows S4443 (this block) and S4444
+# (run_pinned.rxt's K182 block) restore the unconditional reseed. The `n`
+# rows hold the context's refusal, so the `m` rows cannot pass by a reseed
+# that never fires. Each pattern takes `offset-set-bounded`
+# (tests/codegen/run_offset_skip.sh §2b). Oracle: python3 `re` and libpcre2
+# 10.46, both.
+pattern (?<!b)XYZ(?:bXYZ)*c
+features lookaround
+m "XYZbXYZc" 0 8
+m "?XYZbXYZc" 1 9
+m "-XYZbXYZbXYZc" 1 13
+m "XYZc" 0 4
+n "bXYZbXYZc"
+n "XYZbXYZ"
+
+pattern \bXYZ(?:bXYZ)*c
+features assertions
+m "XYZbXYZc" 0 8
+m "?XYZbXYZc" 1 9
+m "XYZbXYZbXYZc" 0 12
+n "aXYZbXYZc"
+
+pattern \bab(?:cab)*d
+features assertions
+m "abcabd" 0 6
+m " abcabd" 1 7
+m "xx abcabcabd" 3 12
+m " abcabdab" 1 7
+n "xabcabd"
+
+pattern \bAB(?:_AB)*c
+features assertions
+m "AB_ABc" 0 6
+m "AB_AB_ABc" 0 9
+m "-AB_ABc" 1 7
+n "xAB_ABc"
+
+pattern \bitem(?:xitem)* done
+features assertions
+m "itemxitem done" 0 14
+m "item done" 0 9
+n "xitemxitem done"
+n "itemxitem don"
+
+pattern (?<!x)hello(?:xhello)*world
+features lookaround
+m "helloxhelloworld" 0 16
+m "helloworld" 0 10
+n "xhelloxhelloworld"

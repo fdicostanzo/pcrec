@@ -53,6 +53,7 @@
 # (BUILD-FAILED) from then until this re-aim. The fork now walks
 # `u < fd->natoms`, as the selection's own P3 loop does; intent unchanged
 # (widened read, invariance clause dropped).
+# RE-AIMED 2026-12-09 (lane s222tri): the fork's seed guard `dfa_needs_seed` became the accessor `pcrec_dfa_needs_seed` (u3s1, 64b516d26 / 3e8a38baf), so the AFTER stopped compiling (cloud mech ANOMALY, run 48415078121). Intent unchanged.
 SAB_ID="S222-start-stamp-forked-from-selection"
 SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="searchpinned"
@@ -103,7 +104,7 @@ static const char *dfa_search_start_name(Ctx *cx)
     int fs = fd->s0;
     if (fs < 0 || fs >= fd->n) return "reverse-pass";
     if (!state_acc_any(fd, &fd->st[fs])) return "reverse-pass";
-    if (dfa_needs_seed(fd)) {
+    if (pcrec_dfa_needs_seed(fd)) {
         for (int u = 0; u < fd->natoms; u++) {
             int su = fd->s1u[u];
             if (su < 0 || su >= fd->n) return "reverse-pass";

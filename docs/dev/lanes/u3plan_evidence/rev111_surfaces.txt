@@ -1,0 +1,66 @@
+== pattern (?<=ab)c
+artifact .c []: 3 lines
+    23:#define RX_ENGINE_SEL "selected"
+    24:#define RX_ENGINE_WHY "(\?<=...) at pattern offset 0"
+    574:    .engine_why = "(\?<=...) at pattern offset 0",
+artifact .h []: 0 stamp-value lines (the struct field's declaration is not a stamp)
+artifact .c [-fcomments]: 4 lines
+    70:/* Engine: vm (forced by: (?<=...) at pattern offset 0) */
+    73:#define RX_ENGINE_SEL "selected"
+    74:#define RX_ENGINE_WHY "(\?<=...) at pattern offset 0"
+    830:    .engine_why = "(\?<=...) at pattern offset 0",
+artifact .h [-fcomments]: 0 stamp-value lines (the struct field's declaration is not a stamp)
+--emit-facts: 2 lines
+    byte	RX_ENGINE_SEL	"selected"
+    byte	RX_ENGINE_WHY	"(\?<=...) at pattern offset 0"
+--emit-facts=byte,utf8: 4 lines
+    byte	RX_ENGINE_SEL	"selected"
+    byte	RX_ENGINE_WHY	"(\?<=...) at pattern offset 0"
+    utf8	RX_ENGINE_SEL	"selected"
+    utf8	RX_ENGINE_WHY	"(\?<=...) at pattern offset 0"
+--emit-ir: 1 lines
+    engine	vm	forced by: (?<=...) at pattern offset 0
+--emit-ir -fcomments: 1 lines
+    engine	vm	forced by: (?<=...) at pattern offset 0
+== pattern a+b
+artifact .c []: 2 lines
+    23:#define RX_ENGINE_SEL "selected"
+    507:    .engine_why = NULL,
+artifact .h []: 0 stamp-value lines (the struct field's declaration is not a stamp)
+artifact .c [-fcomments]: 2 lines
+    73:#define RX_ENGINE_SEL "selected"
+    800:    .engine_why = NULL,
+artifact .h [-fcomments]: 0 stamp-value lines (the struct field's declaration is not a stamp)
+--emit-facts: 1 lines
+    byte	RX_ENGINE_SEL	"selected"
+--emit-facts=byte,utf8: 2 lines
+    byte	RX_ENGINE_SEL	"selected"
+    utf8	RX_ENGINE_SEL	"selected"
+--emit-ir: 0 lines
+--emit-ir -fcomments: 0 lines
+== readers of the WHY text under src/gen (git grep)
+src/gen/emit_vm.c:9941:            vm_rolef(v, "forced by: %s", st->why ? st->why : "--engine=vm"));
+src/gen/emit_vm.c:11572:              job->fit.why ? job->fit.why : "--engine=vm");
+src/gen/emit_vm.c:11583:    pcrec_emit_c_string_literal(c, job->fit.why ? job->fit.why : "--engine=vm",
+src/gen/emit_vm.c:11584:                                strlen(job->fit.why ? job->fit.why : "--engine=vm"));
+src/gen/emit_vm.c:14431:        pcrec_emit_info(cx, g, 2, job->fit.why,
+src/gen/emit_vm.c:14457:        st.why = job->fit.why;
+== the stamp's producers/consumers by NAME under src cli lib scripts tests/lib
+lib/pcrec.h
+scripts/compile_time_census.py
+scripts/emit_sweep.py
+src/core/compile.c
+src/core/internal.h
+src/core/limits.def
+src/core/limits.h
+src/dump/axes_dump.c
+src/gen/emit_dfa.c
+src/gen/emit_vm.c
+src/gen/stamp_kinds.c
+src/opt/NOTES.md
+src/opt/select_engine.c
+src/parse/NOTES.md
+src/parse/ctxnode.c
+src/parse/mod_assertions.c
+src/parse/mod_atomic_groups.c
+src/parse/parse.c

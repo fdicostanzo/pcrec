@@ -1,0 +1,158 @@
+pin_tag	arm	SITE_rev11	SITE_designed	pattern
+A-x65	auto	A	A	(?<=a{65535})x
+A-x65	dfa	A	A	(?<=a{65535})x
+A-x65	pf	yields	yields	(?<=a{65535})x
+A-x65b	auto	A	A	(?<=(?:a{1000}){65})x
+A-x65b	dfa	A	A	(?<=(?:a{1000}){65})x
+A-x65b	pf	yields	yields	(?<=(?:a{1000}){65})x
+A-31999	auto	A	A	(?<=a{31999})x
+A-31999	dfa	A	A	(?<=a{31999})x
+A-31999	pf	yields	yields	(?<=a{31999})x
+A-32000	auto	A	A	(?<=a{32000})x
+A-32000	dfa	A	A	(?<=a{32000})x
+A-32000	pf	yields	yields	(?<=a{32000})x
+A-ahead32000	auto	A	A	x(?=y{32000})
+A-ahead32000	dfa	A	A	x(?=y{32000})
+A-ahead32000	pf	yields	yields	x(?=y{32000})
+A-nest	auto	A	A	(?<=(?:ab{99}){400})x
+A-nest	dfa	A	A	(?<=(?:ab{99}){400})x
+A-nest	pf	yields	yields	(?<=(?:ab{99}){400})x
+A-two9000	auto	C	A	(?<=a{9000})x(?=y{9000})
+A-two9000	dfa	A	A	(?<=a{9000})x(?=y{9000})
+A-two9000	pf	yields	yields	(?<=a{9000})x(?=y{9000})
+B-pL	auto	B	B	(?<=\\p{L})x
+B-pL	dfa	B	B	(?<=\\p{L})x
+B-pL	pf	yields	yields	(?<=\\p{L})x
+B-npL	auto	B	B	(?<!\\p{L})x
+B-npL	dfa	B	B	(?<!\\p{L})x
+B-npL	pf	yields	yields	(?<!\\p{L})x
+B-r161-1	auto	B	B	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-1	dfa	B	B	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-1	pf	yields	yields	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-2	auto	B	B	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-2	dfa	B	B	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-2	pf	yields	yields	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-5	auto	B	B	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-5	dfa	B	B	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-5	pf	yields	yields	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-10	auto	B	B	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-10	dfa	B	B	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-10	pf	yields	yields	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-ucp	auto	B	B	(?<!\xe9)\\w+
+B-ucp	dfa	B	B	(?<!\xe9)\\w+
+B-ucp	pf	yields	yields	(?<!\xe9)\\w+
+B-aab13	auto	B	B	(?<=a[ab]{13})b*
+B-aab13	dfa	B	B	(?<=a[ab]{13})b*
+B-aab13	pf	yields	yields	(?<=a[ab]{13})b*
+B-AZ12	auto	B	B	(?<=[A-Z][A-Za-z]{12})x
+B-AZ12	dfa	B	B	(?<=[A-Z][A-Za-z]{12})x
+B-AZ12	pf	yields	yields	(?<=[A-Z][A-Za-z]{12})x
+B-adot12	auto	B	B	(?<=a.{12})x
+B-adot12	dfa	B	B	(?<=a.{12})x
+B-adot12	pf	yields	yields	(?<=a.{12})x
+B-dw10	auto	B	B	(?<=\\d\\w{10})\\s
+B-dw10	dfa	B	B	(?<=\\d\\w{10})\\s
+B-dw10	pf	yields	yields	(?<=\\d\\w{10})\\s
+B-a2000	auto	B	B	(?<=a{2000})x
+B-a2000	dfa	B	B	(?<=a{2000})x
+B-a2000	pf	yields	yields	(?<=a{2000})x
+B-adot13	auto	B	B	(?<=a.{13})x
+B-adot13	dfa	B	B	(?<=a.{13})x
+B-adot13	pf	yields	yields	(?<=a.{13})x
+B-adot14	auto	B	B	(?<=a.{14})x
+B-adot14	dfa	B	B	(?<=a.{14})x
+B-adot14	pf	yields	yields	(?<=a.{14})x
+B-aab14	auto	B	B	(?<=a[ab]{14})b*
+B-aab14	dfa	B	B	(?<=a[ab]{14})b*
+B-aab14	pf	yields	yields	(?<=a[ab]{14})b*
+B-zz12	auto	B	B	(?<=zz)[ab]*a[ab]{12}c
+B-zz12	dfa	B	B	(?<=zz)[ab]*a[ab]{12}c
+B-zz12	pf	yields	yields	(?<=zz)[ab]*a[ab]{12}c
+B-zz13	auto	B	B	(?<=zz)[ab]*a[ab]{13}c
+B-zz13	dfa	B	B	(?<=zz)[ab]*a[ab]{13}c
+B-zz13	pf	yields	yields	(?<=zz)[ab]*a[ab]{13}c
+B-layered5	auto	B	B	(?<=[a-z]{3})(?<!x[0-9])(?<=[a-m][a-z]{2})[a-z0-9]{2,6}(?=[a-z0-9]{4})(?![aeiou]
+B-layered5	dfa	B	B	(?<=[a-z]{3})(?<!x[0-9])(?<=[a-m][a-z]{2})[a-z0-9]{2,6}(?=[a-z0-9]{4})(?![aeiou]
+B-layered5	pf	yields	yields	(?<=[a-z]{3})(?<!x[0-9])(?<=[a-m][a-z]{2})[a-z0-9]{2,6}(?=[a-z0-9]{4})(?![aeiou]
+B-crep	auto	B	B	(?<=ab)c{20000}
+B-crep	dfa	B	B	(?<=ab)c{20000}
+B-crep	pf	yields	yields	(?<=ab)c{20000}
+B-dblexit	auto	B	B	(?<=ab)c[ab]*a[ab]{20}
+B-dblexit	dfa	B	B	(?<=ab)c[ab]*a[ab]{20}
+B-dblexit	pf	yields	yields	(?<=ab)c[ab]*a[ab]{20}
+B-two3000	auto	B	B	(?<=a{3000})x(?=y{3000})
+B-two3000	dfa	B	B	(?<=a{3000})x(?=y{3000})
+B-two3000	pf	yields	yields	(?<=a{3000})x(?=y{3000})
+B-ahead9000	auto	B	B	x(?=y{9000})
+B-ahead9000	dfa	B	B	x(?=y{9000})
+B-ahead9000	pf	yields	yields	x(?=y{9000})
+B-dead	auto	B	B	(?:(?<=ab)x){0}[ab]*a[ab]{12}c
+B-dead	dfa	B	B	(?:(?<=ab)x){0}[ab]*a[ab]{12}c
+B-dead	pf	yields	yields	(?:(?<=ab)x){0}[ab]*a[ab]{12}c
+C-a8000	auto	C	C	(?<=a{8000})x
+C-a8000	dfa	B	B	(?<=a{8000})x
+C-a8000	pf	yields	yields	(?<=a{8000})x
+C-nfacap	auto	C	C	x(?=(?:y{1,50000}){3})
+C-nfacap	dfa	none	C	x(?=(?:y{1,50000}){3})
+C-nfacap	pf	yields	yields	x(?=(?:y{1,50000}){3})
+C-goto	auto	C	C	^(?s)(?=.{2}).{12000}
+C-goto	dfa	C	C	^(?s)(?=.{2}).{12000}
+C-goto	pf	yields	yields	^(?s)(?=.{2}).{12000}
+C-nfacap-pre	auto	C	C	(?:y{1,50000}){3}(?<=ab)c
+C-nfacap-pre	dfa	none	C	(?:y{1,50000}){3}(?<=ab)c
+C-nfacap-pre	pf	yields	yields	(?:y{1,50000}){3}(?<=ab)c
+adm-m5904	auto	admit	admit	(?<=abcdefghijklmnopqrstuvwxyz0123456789)!
+adm-m5904	dfa	admit	admit	(?<=abcdefghijklmnopqrstuvwxyz0123456789)!
+adm-m5904	pf	yields	yields	(?<=abcdefghijklmnopqrstuvwxyz0123456789)!
+adm-x300	auto	admit	admit	(?<!x{300})c+
+adm-x300	dfa	admit	admit	(?<!x{300})c+
+adm-x300	pf	yields	yields	(?<!x{300})c+
+adm-a300	auto	admit	admit	(?<=a{300})c+
+adm-a300	dfa	admit	admit	(?<=a{300})c+
+adm-a300	pf	yields	yields	(?<=a{300})c+
+adm-ab64	auto	admit	admit	(?<=ab{64})b*
+adm-ab64	dfa	admit	admit	(?<=ab{64})b*
+adm-ab64	pf	yields	yields	(?<=ab{64})b*
+adm-ab32	auto	admit	admit	(?<=ab{32})b*
+adm-ab32	dfa	admit	admit	(?<=ab{32})b*
+adm-ab32	pf	yields	yields	(?<=ab{32})b*
+adm-y300	auto	admit	admit	x(?=y{300})
+adm-y300	dfa	admit	admit	x(?=y{300})
+adm-y300	pf	yields	yields	x(?=y{300})
+adm-dead40000	auto	admit	admit	(?:(?<=a{40000})x){0}y
+adm-dead40000	dfa	admit	admit	(?:(?<=a{40000})x){0}y
+adm-dead40000	pf	yields	yields	(?:(?<=a{40000})x){0}y
+adm-layered4	auto	admit	admit	(?<=[a-z]{3})(?<!x[0-9])[a-z0-9]{2,6}(?=[a-z0-9]{4})(?![aeiou]{3})
+adm-layered4	dfa	admit	admit	(?<=[a-z]{3})(?<!x[0-9])[a-z0-9]{2,6}(?=[a-z0-9]{4})(?![aeiou]{3})
+adm-layered4	pf	yields	yields	(?<=[a-z]{3})(?<!x[0-9])[a-z0-9]{2,6}(?=[a-z0-9]{4})(?![aeiou]{3})
+adm-define9000	auto	admit	admit	(?(DEFINE)(?<=a{9000})x)(?<=ab{3})y
+adm-define9000	dfa	admit	admit	(?(DEFINE)(?<=a{9000})x)(?<=ab{3})y
+adm-define9000	pf	yields	yields	(?(DEFINE)(?<=a{9000})x)(?<=ab{3})y
+adm-define20000	auto	admit	admit	(?(DEFINE)(?<=a{20000})x)(?<=ab{3})y
+adm-define20000	dfa	admit	admit	(?(DEFINE)(?<=a{20000})x)(?<=ab{3})y
+adm-define20000	pf	yields	yields	(?(DEFINE)(?<=a{20000})x)(?<=ab{3})y
+adm-row1	auto	admit	admit	(?<=ab{3})x(?:(?<=x)){5000}y
+adm-row1	dfa	admit	admit	(?<=ab{3})x(?:(?<=x)){5000}y
+adm-row1	pf	yields	yields	(?<=ab{3})x(?:(?<=x)){5000}y
+adm-rep2	auto	admit	admit	(?:(?<=ab{40})c){2,}
+adm-rep2	dfa	admit	admit	(?:(?<=ab{40})c){2,}
+adm-rep2	pf	yields	yields	(?:(?<=ab{40})c){2,}
+adm-e100	auto	admit	admit	(?<=\xe9{100})x
+adm-e100	dfa	admit	admit	(?<=\xe9{100})x
+adm-e100	pf	yields	yields	(?<=\xe9{100})x
+
+pin rows per arm (auto): 47
+cells where SITE_designed != SITE_rev11: 3
+  (?<=a{9000})x(?=y{9000}) / auto: C -> A: the designed pass sums both entries (18,002) before any checker; the counter has no pass: it refuses its first checker at N1 first (lb 9,001), so its SITE reads C
+  x(?=(?:y{1,50000}){3}) / dfa: none -> C: the NFA cap fires under --engine=dfa too (today's default refuses there as well, with a different text); the column's rc-only test read `none`
+  (?:y{1,50000}){3}(?<=ab)c / dfa: none -> C: the same NFA cap, before any entry; same reason as the pin above
+override keys matching no row: 0
+count arm=auto site=A: 7
+count arm=auto site=B: 23
+count arm=auto site=C: 4
+count arm=auto site=admit: 13
+count arm=dfa site=A: 7
+count arm=dfa site=B: 24
+count arm=dfa site=C: 3
+count arm=dfa site=admit: 13
+count arm=pf site=yields: 47

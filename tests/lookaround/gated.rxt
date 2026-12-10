@@ -110,11 +110,13 @@ m "bcx" 2 3
 g 1 0 2
 n "cx"
 
-# THE CAPABILITY TIER, after stage 1: a backreference inside a lookbehind.
-# Module `lookaround` is enabled, the row is `built`, the construct is real
-# and libpcre2 compiles it; pcrec refuses it until [VLOOKBEHIND] stage 2,
-# with a capability message rather than a gate or `unbuilt` wording. So the
-# three tiers still sit in one file.
+# THE CAPABILITY TIER, after [VLOOKBEHIND] stage 2: a lookbehind whose length
+# depends on a module `vars` variable (known only when matching). Module
+# `lookaround` is enabled, the row is `built`, the construct is real and
+# libpcre2 compiles the text; pcrec refuses it with a capability message
+# rather than a gate or `unbuilt` wording. So the three tiers still sit in
+# one file. (Until stage 2 this tier was held by `(a)(?<=\1)x`, which
+# compiles now.)
 # MEASURED: libpcre2 10.46 ACCEPTS this pattern -- pcrec's refusal is a
 # CAPABILITY limit, stated as one (D26 tier 2: which constructs are real is
 # exact, what pcrec builds is a separate statement); python3 `re` ACCEPTS it
@@ -124,8 +126,8 @@ n "cx"
 # constructs are `# pcre2-only` blocks like any other python-inexpressible
 # pattern.
 # pcre2-only
-pattern (a)(?<=\1)x
-features lookaround,backrefs
+pattern (?<=${v})x
+features lookaround,vars
 perr
 
 # R33 C2-5's MASKING SHAPE, PINNED. Without `assertions` this cell is refused

@@ -1,0 +1,16 @@
+CLOSURE=1 (?i)${C}, C:=[a-z]x & [A-Z]x       WHOLE ax:F AX:F aX:F Ax:F
+CLOSURE=1 (?i)${A & A}, A:=(?-i)ab           WHOLE AB:F ab:H aB:F
+CLOSURE=1 (?i)${/ab/ & /(?-i)a./}            WHOLE AB:H ab:H aB:H Ab:H
+CLOSURE=1 (?i)${/(?-i)a./ & /ab/}            WHOLE AB:F ab:H aB:H Ab:F
+CLOSURE=1 (?i)${/[abAB]{2}/ & ~/ab/}         WHOLE ab:H aB:H AB:H ac:F
+CLOSURE=1 (?i)${/[abAB]{2}/ & ~/(?i)ab/}     WHOLE ab:F AB:F aa:H Ab:F
+CLOSURE=1 (?i)${/x(?!ab)../ & /x.*/}         WHOLE xab:H xAb:H xcd:H
+CLOSURE=0 (?i)${C}, C:=[a-z]x & [A-Z]x       WHOLE ax:F AX:F aX:F Ax:F
+CLOSURE=0 (?i)${A & A}, A:=(?-i)ab           WHOLE AB:F ab:H aB:F
+CLOSURE=0 (?i)${/ab/ & /(?-i)a./}            WHOLE AB:F ab:H aB:F Ab:F
+CLOSURE=0 (?i)${/(?-i)a./ & /ab/}            WHOLE AB:F ab:H aB:F Ab:F
+CLOSURE=0 (?i)${/[abAB]{2}/ & ~/ab/}         WHOLE ab:F aB:H AB:H ac:F
+CLOSURE=0 (?i)${/[abAB]{2}/ & ~/(?i)ab/}     WHOLE ab:F AB:F aa:H Ab:F
+CLOSURE=0 (?i)${/x(?!ab)../ & /x.*/}         WHOLE xab:F xAb:H xcd:H
+host dot as a class written under (?-i): marks ['own', 'own']
+CLOSURE=1 (?i)${/(?-i)a<dot as own class>/ & /ab/} WHOLE AB:F ab:H aB:F Ab:F

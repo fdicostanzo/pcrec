@@ -35,6 +35,7 @@
 # is unchanged and still the fix. Read the flag as "put the emitter back in
 # the configuration where this hazard exists".
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
@@ -111,8 +112,8 @@ fi
 # --- 5. AND IT ANSWERS CORRECTLY (oracle: the literal bytes /*!*/ ) --------
 if pcrec_run "$PCREC" -p rx -fcomments --engine=dfa --emit-main -o "$WORK/wafm.c" --pattern "$WITNESS" >/dev/null 2>&1 \
    && "$CC" -O1 -o "$WORK/wafm" "$WORK/wafm.c" 2>"$WORK/wafm.cc.err"; then
-    got1="$("$WORK/wafm" 'a/*!*/b' 2>/dev/null)"
-    got2="$("$WORK/wafm" 'nomatch' 2>/dev/null)"
+    got1="$(gen_cell "$WORK/wafm" 'a/*!*/b' 2>/dev/null)"
+    got2="$(gen_cell "$WORK/wafm" 'nomatch' 2>/dev/null)"
     if [ "$got1" = "match 0 7" ] && [ "$got2" = "nomatch" ]; then
         ok "F1 witness: the compiled matcher answers correctly (a/*!*/b -> (0,7); a hazard-free subject -> nomatch)"
     else
@@ -144,9 +145,9 @@ CLS='a[*/]b'
 if pcrec_run "$PCREC" -p rx -fcomments --engine=dfa --emit-main -o "$WORK/cls.c" --pattern "$CLS" >"$WORK/cls.log" 2>&1 \
    && "$CC" $GENCFLAGS_TEST -o "$WORK/clsbin" "$WORK/cls.c" 2>"$WORK/cls.cc.err"; then
     ok "class witness '$CLS' compiles cleanly"
-    g1="$("$WORK/clsbin" 'a*b' 2>/dev/null)"
-    g2="$("$WORK/clsbin" 'a/b' 2>/dev/null)"
-    g3="$("$WORK/clsbin" 'axb' 2>/dev/null)"
+    g1="$(gen_cell "$WORK/clsbin" 'a*b' 2>/dev/null)"
+    g2="$(gen_cell "$WORK/clsbin" 'a/b' 2>/dev/null)"
+    g3="$(gen_cell "$WORK/clsbin" 'axb' 2>/dev/null)"
     if [ "$g1" = "match 0 3" ] && [ "$g2" = "match 0 3" ] && [ "$g3" = "nomatch" ]; then
         ok "class witness: answers correctly on both class members and the non-member"
     else

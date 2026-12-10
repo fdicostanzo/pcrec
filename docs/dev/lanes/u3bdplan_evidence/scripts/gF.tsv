@@ -1,0 +1,4 @@
+c1	(?<!bc)XYZ(?:bcXYZ)*d	XYZ,bcXYZ,bc,b,c,d,x,?
+c2	(?<!-x)XY(?:-xXY)*!	XY,-xXY,-x,-,x,!,a,?
+w5	(?<=YZQW)(?<!bYZQW)(?:bYZQW)*[^b]	YZQW,bYZQW,b,x,Y,?
+w1	(?<=zq)(?<!bzq)X(?:bzqX)*c	zq,bzqX,zqX,b,X,c,?

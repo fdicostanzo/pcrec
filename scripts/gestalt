@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # gestalt -- one-shot, read-only status of the box and its sessions, for the manager heartbeats.
-#   scripts/gestalt [--owner main|kit] [--all]
+#   scripts/gestalt [--owner main|kit|pred] [--all]
 # DEFAULT OUTPUT = only the lines whose THRESHOLD ROW holds (the table "ROWS" near the end; Frank 2026-11-10:
 # "only output items that pass threshold so that you're not considering noise"). When none holds it prints
 # NOTHING (not even the DONE line); exit 0 either way. `--all` prints every NON-EMPTY line (a row whose line is empty prints nothing), then the DONE line.
@@ -41,7 +41,8 @@
 #   ci        last run on main via gh (`ci: unavailable` when gh fails)
 #   git       main tree: branch, +ahead/-behind, modified/untracked counts (names if <= 3), HEAD sha + age;
 #             pcrec-bench as a compact suffix
-#   unread    monitor lines waiting for main and kit (scripts/monread OWNER --peek: the cursor is NOT moved)
+#   unread    monitor lines waiting for main, kit and pred (scripts/monread OWNER --peek: the cursor is NOT moved)
+#   cloud-slow  an in-progress cloud shard running past min(2x its kind's measured time, the midpoint of measured and its step limit) (no measured time, or measured >= the step limit: half the step limit; r178 ruling 2, r178b ruling 3): `cloud-slow: RUN shard K/N running Xm (measured Ym)`; scripts/cloud_slow; silent otherwise
 #   docs      pair-form tracker indexes over their soft cap (`scripts/entry --over-cap`, one line, `timeout 2`); empty = no line
 # --owner puts that owner's unread count first, marked `*`. Never kills, never takes the box lock, writes
 # nothing. Exit 0 always; with --all the last line is `gestalt: DONE rc=0`.
@@ -58,7 +59,7 @@ while [ $# -gt 0 ]; do
     esac
     shift
 done
-case $owner in main|kit) ;; *) owner=main ;; esac
+case $owner in main|kit|pred) ;; *) owner=main ;; esac
 trap '[ "$all" = 1 ] && echo "gestalt: DONE rc=0"; exit 0' EXIT
 TO=timeout
 now=$(date +%s)
@@ -148,7 +149,7 @@ if [ -d "$roledir" ]; then
     for rf in "$roledir"/*; do
         [ -f "$rf" ] || continue
         r=$(head -1 "$rf" 2>/dev/null)
-        case $r in main|kit) case $liveroles in *" $r "*) ;; *) goneroles="$goneroles $r" ;; esac ;; esac
+        case $r in main|kit|pred) case $liveroles in *" $r "*) ;; *) goneroles="$goneroles $r" ;; esac ;; esac
     done
 fi
 L_session="$L_session${goneroles:+; GONE:$goneroles}"
@@ -184,7 +185,7 @@ if [ -d "$roledir" ]; then
         sid=$(basename "$rf")
         case $sid in *[!A-Za-z0-9_-]*) continue ;; esac
         role=$(head -1 "$rf" 2>/dev/null)
-        case $role in main|kit) ;; *) continue ;; esac
+        case $role in main|kit|pred) ;; *) continue ;; esac
         sf=$sdir/session-$sid.json
         if [ -f "$sf" ]; then
             r=$($TO 2 jq -r '[.captured_at // 0, (.context_window.current_usage // null | if . == null then "" else ((.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0)) end), (.context_window.context_window_size // "")] | @tsv' "$sf" 2>/dev/null)
@@ -228,7 +229,7 @@ if [ -d "$roledir" ]; then
     for rf in "$roledir"/*; do
         [ -f "$rf" ] || continue
         sid=$(basename "$rf"); case $sid in *[!A-Za-z0-9_-]*) continue ;; esac
-        role=$(head -1 "$rf" 2>/dev/null); case $role in main|kit) ;; *) continue ;; esac
+        role=$(head -1 "$rf" 2>/dev/null); case $role in main|kit|pred) ;; *) continue ;; esac
         tf=$(ls "$projects"/*/"$sid".jsonl 2>/dev/null | head -1); [ -n "$tf" ] || continue
         mb=$(( $(stat -c %s "$tf" 2>/dev/null || echo 0) / 1048576 ))
         ll="$ll${ll:+ / }$role ${mb}M$([ "$mb" -ge 50 ] && echo ' LARGE')"
@@ -291,10 +292,18 @@ if [ -n "$ci" ]; then
     case ${1%/} in completed/success|completed/skipped|in_progress*|queued*|waiting*|pending*) ci_bad=0 ;; *) ci_bad=1 ;; esac
 else L_ci="ci: unavailable"; ci_bad=1; fi
 
+# --- cloud-slow ([CLOUD-SLOW]): an in-progress cloud shard past min(2x measured, midpoint of measured and the step limit), else half the step limit (r178 ruling 2); scripts/cloud_slow
+L_cloudslow=$($TO 25 python3 -I "${GESTALT_CLOUD_SLOW:-$here/cloud_slow}" 2>/dev/null | head -1)
+
 # --- unread monitor lines (peek: cursor untouched)
 um=$($TO 10 bash "$here/monread" main --peek 2>/dev/null | wc -l)
 uk=$($TO 10 bash "$here/monread" kit --peek 2>/dev/null | wc -l)
-if [ "$owner" = kit ]; then L_unread="unread: *kit=$uk main=$um"; else L_unread="unread: *main=$um kit=$uk"; fi
+up=$($TO 10 bash "$here/monread" pred --peek 2>/dev/null | wc -l)
+case $owner in
+    kit) L_unread="unread: *kit=$uk main=$um pred=$up" ;;
+    pred) L_unread="unread: *pred=$up main=$um kit=$uk" ;;
+    *) L_unread="unread: *main=$um kit=$uk pred=$up" ;;
+esac
 
 # --- idle-held: a NON-queue box-lock holder (a hand `boxlock run`; a queue job is boxqueue's IDLE-SUSPECT, a holder
 # blocking a waiting job is its HOLDER-IDLE-SUSPECT) that is alive while load1 stayed under IDLE_LOAD in two readings
@@ -399,7 +408,10 @@ fi
 # questions: unanswered entries of owner.md "Questions for you" (a top-level `- ` item not starting "(answered"; `- FYI` items
 # are information, not questions). Age = the first date in the entry's first line; NO date = counted and said "undated",
 # never guessed from the file's mtime. An undated entry prints the row (its age cannot be shown to be under the threshold).
-ownmd=${GESTALT_OWNER_MD:-$main/docs/dev/owner.md}
+ownmd=$main/docs/dev/owner.md
+# the predicate manager's view is docs/dev/pred/owner.md (gitignored), in its worktree when it has one
+[ "$owner" = pred ] && { ownmd=$main/worktrees/pred/docs/dev/pred/owner.md; [ -f "$ownmd" ] || ownmd=$main/docs/dev/pred/owner.md; }
+ownmd=${GESTALT_OWNER_MD:-$ownmd}
 qrows=$(awk '/^## /{ inq = ($0 ~ /^## Questions for you/); next } inq && /^- / { print }' "$ownmd" 2>/dev/null \
     | grep -v -e '^- (answered' -e '^- FYI')
 nq=0; nund=0; nold=0; oldq=0
@@ -505,6 +517,7 @@ context      | [ -n "$ctxhot" ]                   | L_context
 subscription | false                              | L_subscription
 git          | false                              | L_git
 ci           | [ "$ci_bad" = 1 ]                  | L_ci
+cloud-slow   | [ -n "$L_cloudslow" ]              | L_cloudslow
 unread       | false                              | L_unread
 idle-held    | [ -n "$idleheld" ]                 | L_idleheld
 docs         | [ -n "$docbad" ]                   | L_docs

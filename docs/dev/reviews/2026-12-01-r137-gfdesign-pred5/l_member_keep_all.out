@@ -1,0 +1,5 @@
+PEEK_MODE=member PEEK_LIFE=keep PEEK_READ=all | /^a|b/ & /./               SEARCHED states None | after 'b' at pos 1 (n_end far): certain=None tentative-accepts=[[('P', 0, 1, True)]]
+PEEK_MODE=member PEEK_LIFE=keep PEEK_READ=all | /x${/^a/ & /a/}y/          SEARCHED states None | after 'b' at pos 1 (n_end far): certain=None tentative-accepts=[]
+PEEK_MODE=member PEEK_LIFE=keep PEEK_READ=all | /(?:${/^a|b/ & /./})+/     SEARCHED states None | after 'b' at pos 1 (n_end far): certain=None tentative-accepts=[[('P', 0, 1, True)]]
+PEEK_MODE=member PEEK_LIFE=keep PEEK_READ=all | /(?:x${/^a|b/ & /./})+/    SEARCHED states None | after 'b' at pos 1 (n_end far): certain=None tentative-accepts=[]
+PEEK_MODE=member PEEK_LIFE=keep PEEK_READ=all | /(?:${/b|^a/ & /.+/})+/    SEARCHED states None | after 'b' at pos 1 (n_end far): certain=None tentative-accepts=[[('P', 0, 1, True)]]

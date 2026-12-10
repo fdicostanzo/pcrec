@@ -57,6 +57,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
@@ -360,10 +361,14 @@ abc%%none
 (?m)abc$%%none
 a+$%%none
 \Gabc$%%none
-abc(?=x)$%%4
+abc(?=\n)$%%4
 abc(?=\z)%%none
 (\1)?abc$%%none
 ROWS
+# [K178] the lookahead row was `abc(?=x)$`: the never-match proof now reads only
+# reachable states and sees `x` then end-of-subject contradict, so that
+# pattern is the empty engine (stamp "none"); `abc(?=\n)$` is the same
+# zero-width-lookahead witness that CAN match ("abc\n"), window 4 unchanged.
 
 # §2.2 — THE DENIAL LEAVES NO TRACE, `-fno-end-window` on a witness that
 # otherwise carries a bound.

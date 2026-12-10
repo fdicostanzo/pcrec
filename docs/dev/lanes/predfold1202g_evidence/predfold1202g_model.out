@@ -1,0 +1,35 @@
+== SUCC1202G
+   predfold1202f_model.py rc 1; last line: predfold1202f_model: 12 checks, 4 failed (SUCC1202F, NOGOBACK1202F, R5_1202F, HELD1202F)
+   FAIL lines 4: declared 4, undeclared 0, declared but not seen 0
+PASS SUCC1202G: 4 FAIL lines, all declared by their text (last: predfold1202f_model: 12 checks, 4 failed (SUCC1202F, NOGOBACK1202F, R5_1202F, HELD1202F))
+== CENSUS1202G
+   core.md: OLD 77 -> 33; NEW 0 -> 70; doubled homes 0; OLD now by class: QUOTE 1, DEF 1, USER 4, WARNNAME 3, KEEP 1, MEMBER 19, HAND 4
+   library.md: OLD 102 -> 25; NEW 0 -> 92; doubled homes 0; OLD now by class: DEF 3, WARNNAME 1, KEEP 10, MEMBER 9, HAND 2
+   parked.md: OLD 11 -> 2; NEW 0 -> 9; doubled homes 0; OLD now by class: KEEP 2
+   core_details.md: OLD 74 -> 96; NEW 0 -> 1; doubled homes 0; OLD now by class: DETAILS 96
+   library_details.md: OLD 115 -> 152; NEW 0 -> 7; doubled homes 0; OLD now by class: DETAILS 152
+   parked_details.md: OLD 22 -> 22; NEW 0 -> 0; doubled homes 0; OLD now by class: DETAILS 22
+   totals: OLD 401 -> 330; NEW 0 -> 179
+PASS CENSUS1202G: every remaining old spelling classified (census.out); none unlisted in a base file; no doubled home
+== MODULE1202G
+   record table: first level 30 names; as today ['assert', 'math', 'rx']; sys ['eval', 'export', 'import', 'options', 'warn']; families {'date': ['days', 'days_in', 'month_numbered', 'weekday_of'], 'json': [], 'file': ['file_literals', 'file_text', 'records'], 'text': ['luhn', 'padded', 'padded_to', 'quoted', 'upper_start']}
+PASS MODULE1202G: 60 library pieces, every module line filled and equal to modules.tsv; 69 heading names homed by the record table or a listed reading
+== NOGOBACK1202G
+PASS NOGOBACK1202G: 5 printed lines (2 new, on `abc`), 16 answers re-run through libpcre2 10.46 2025-08-27, programs equal to the run; the piece states it; no WHOLE-never sentence
+== CITES1202G
+PASS CITES1202G: 3 record entries in range (2026-12-02 MANAGER — `A  .. 2026-12-02 MANAGER — pre) and the two RULING entries at core/patterns/no-go-back cited at all 13 tags
+== ATOMIC1202G
+PASS ATOMIC1202G: 5 `(?>A)B` lines, each marked the manager's equation, corrected; no base line equates `::` with atomic
+== R1_1202G
+PASS R1_1202G: SUPPORTED: 158 lines changed by the respell commit, each by the homes only; all 749 base answer lines now were answer lines at the cut (homes off) but the 2 new no-go-back lines
+== R2_1202G
+   bare under `{*} := pcrec`: 48 names (30 first level, 10 the manager's placements, 8 sub-namespaces); 19 members below
+   not a clash of the table: printed-program bindings of a family name (`date := ...` etc.) 7, heads with such a parameter 4 (they hide it, the shadow rule)
+PASS R2_1202G: SUPPORTED: 48 bare names distinct; no member of `sys` or a family shares a spelling with a bare name or another member
+== R3_1202G
+PASS R3_1202G: SUPPORTED: the pcrec.sys pieces name exactly ['eval', 'export', 'import', 'options', 'warn'] (pieces under them, no name of their own: (lib/builtin/import/filter), (lib/builtin/options/names), (lib/builtin/options/restrictions)); the core says so
+== HELD1202G
+PASS HELD1202G: NOT RULED phrases unchanged in the base files; `(*COMMIT)`, `(*PRUNE)` only parked or refused
+== LINT1202G
+PASS LINT1202G: pred_doc_lint: checks passed 12865, failed 0
+predfold1202g_model: 11 checks, 0 failed

@@ -1,0 +1,22 @@
+# Rules for DESIGN-mode rounds on predicate-language documents
+
+Read when the subject is under docs/design/predicates/ or docs/dev/pred/. One rule per line; each cites its review.
+
+- FOLD CENSUS: a fold's stale-text check takes its search strings from the record's own REVISES/REVERSES sentences and from every piece in each ruling's tags line, and it covers EVERY non-quote, non-history line, not only printed programs (r114 (1), 2026-11-28; r115 (2), 2026-11-28).
+- RECLASSIFICATION: when a ruling reclassifies a construct, the examples/simulate lens lists every printed line using the construct in ALL documents and re-derives each, not only the diff's lines (r115 (1), 2026-11-28: `hits.g` sat outside the diff).
+- PROBE KIT: a design round whose evidence has an engine ships a probe kit that loads the engine with a CONTROL switch, and drills each of the engine's fallback paths with a program the new rule moves (r114 (2)+(3), 2026-11-28).
+- ENGINE VS SENTENCES: the simulate lens diffs each evidence engine's tests against the subject's sentences, line by line; an extra guard (a prefilter) that silently answers an open cell is a finding (r116 (1), 2026-11-30).
+- RUN-KIT SAMPLING: before COMMON says a run kit reproduces printed rows, sample it per SECTION and list the constructs the kit cannot model (r117 (3), 2026-11-30).
+- CONSISTENCY AUDIT: staff it by ROOT CONCEPT (principles, positions, flags, names, outcome tiers), one lens per root; lens-table row (this file is its home): D | a whole-definition consistency audit | **root concept** | find the rule that is a one-off beside its siblings, one lens per root | opus (r117 (4), 2026-11-30).
+- LABEL VS CAPTURE: a libpcre2 certification of a LABEL answer reads the label through a per-pass marker group; a check reading the carried capture certifies PCRE only. A MANAGER correction or consequences entry that moves printed answers gets the examples-lens run and the tags/rulings check of an owner ruling; its SETTLED items contradict a lane's NOT STATED lines (r141 C1, P-77; r142 RULING-2).
+- RESPELL RE-RUN: a fold that respells text makes the coordinator's freeze re-run EVERY checker that reads the subject (blocks_check, the successor chain), not only the lane's own model (r141 C23, C24, P-77).
+- CENSUS OLD ROWS: a census's OLD rows are derived from the ruling entries' as-put tables, never a regex that can be None (r141 C25, P-77).
+- CHAIN HEAD AT THE FREEZE: when the record has moved past the fold, re-run the chain head ALSO at the commit holding exactly the in-scope entries and report both verdicts (r148, P-80); when the freeze is a merge, re-run it at the lane tip AND at the merge before briefing (r150, P-81).
+- SIBLING COUNT: a FIX-NOW disposition that names its sites carries a sibling grep count (r149 RULING-1: a third statement was missed).
+- DEFINED TERMS: a fold that DEFINES a term greps the term's existing senses first (r149 GENFORM-4: "final pattern" collided).
+- PRINTED PROGRAM: evidence that compares printed answers also compares the printed PROGRAM it ran (r149 EXAMPLES-2).
+- EXPANSIONS: when a ruling reclassifies a name or form, re-derive every documented shorthand expansion (`B(A)` = `B([A = A])` became illegal under two same-night rulings; r151 F1, P-82).
+- FOLD CENSUS, OLD WORDS: a fold that narrows or widens a diagnostic's population also greps the diagnostic's OLD trigger words and prose synonyms ("hide-label warning", "wins", "hiding") over all six files, parked included (a tag census missed seven stale sites; r152 A2, A3, P-83). It also greps `rulings:` lines for state words about the reversed text ("stays as written", "pending", "asked as") and renames program text in details readings and parked restated rules (r157 A6, P-84).
+- NAME KINDS: a reading that classifies a name kind is checked against every kind the documents distinguish under that name (marked/unmarked parameter, symbol, reference), each its own grid row (r152 A1, P-83).
+- EXEMPTIONS FOLLOW NEW RULES: when a fold adds a rule beside older rules with stated exemptions, the ruling and grid lenses check that each exemption names the NEW rule too (r157 A1: about 20 printed lines at risk, P-84).
+- GRID VERDICTS ARE DATA: pin a NAMEGRID cell table and its count, tie each verdict to its sentence, never cite such a grid as SUPPORT for a reading; a round's mutation driver is the fix lane's acceptance gate (r157 A10, P-84).

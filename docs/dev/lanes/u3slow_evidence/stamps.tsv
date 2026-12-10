@@ -1,0 +1,84 @@
+lever_asr-lb-neg_plain	30987	dfa	unanchored	end-minus-width	
+lever_asr-lb-neg_whole	33841	dfa	rev-end	reverse-pass	
+lever_asr-lb-varwidth_plain	30788	dfa	unanchored	end-minus-width	
+lever_asr-lb-varwidth_whole	31432	dfa	rev-end	reverse-pass	
+lever_end-lb-c-z_plain	34654	dfa	rev-end	reverse-pass	
+lever_end-lb-c-z_whole	34674	dfa	rev-end	reverse-pass	
+lever_end-nlb-c-z_plain	34740	dfa	rev-end	reverse-pass	
+lever_end-nlb-c-z_whole	34760	dfa	rev-end	reverse-pass	
+lever_grow-lb-a300_plain	80830	dfa	unanchored	reverse-pass	
+lever_grow-lb-a300_whole	68228	dfa	rev-end	reverse-pass	
+lever_grow-lb-ab64_plain	154448	dfa	unanchored	reverse-pass	
+lever_grow-lb-ab64_whole	161045	dfa	rev-end	reverse-pass	
+lever_grow-lb-alnum36_plain	56159	dfa	unanchored	end-minus-width	
+lever_grow-lb-alnum36_whole	89790	dfa	rev-end	reverse-pass	
+lever_grow-nlb-x300_plain	136735	dfa	unanchored	reverse-pass	
+lever_grow-nlb-x300_whole	125953	dfa	rev-end	reverse-pass	
+lever_layered-k4_plain	83584	dfa	unanchored	reverse-pass	
+lever_layered-k4_whole	11151	dfa	empty	attempt-start	
+lever_lka-neg_plain	29628	dfa	unanchored	end-minus-width	
+lever_lka-neg_whole	18878	dfa	cover	attempt-start	
+lever_lka-nonatomic_plain	18490	dfa	cover	attempt-start	
+lever_lka-nonatomic_whole	24592	dfa	rev-end	reverse-pass	
+lever_lka-pos_plain	29670	dfa	unanchored	end-minus-width	
+lever_lka-pos_whole	11004	dfa	empty	attempt-start	
+lever_lkb-neg_plain	28499	dfa	unanchored	end-minus-width	
+lever_lkb-neg_whole	33665	dfa	rev-end	reverse-pass	
+lever_reach-dense_plain	28778	dfa	unanchored	end-minus-width	
+lever_reach-dense_whole	30872	dfa	rev-end	reverse-pass	
+levnr_asr-lb-neg_plain	30987	dfa	unanchored	end-minus-width	
+levnr_asr-lb-neg_whole	32804	dfa	unanchored	end-minus-width	
+levnr_asr-lb-varwidth_plain	30788	dfa	unanchored	end-minus-width	
+levnr_asr-lb-varwidth_whole	32473	dfa	unanchored	end-minus-width	
+levnr_end-lb-c-z_plain	43578	dfa	unanchored	reverse-pass	
+levnr_end-lb-c-z_whole	43598	dfa	unanchored	reverse-pass	
+levnr_end-nlb-c-z_plain	41966	dfa	unanchored	reverse-pass	
+levnr_end-nlb-c-z_whole	41986	dfa	unanchored	reverse-pass	
+levnr_grow-lb-a300_plain	80830	dfa	unanchored	reverse-pass	
+levnr_grow-lb-a300_whole	89538	dfa	unanchored	reverse-pass	
+levnr_grow-lb-ab64_plain	154448	dfa	unanchored	reverse-pass	
+levnr_grow-lb-ab64_whole	172628	dfa	unanchored	reverse-pass	
+levnr_grow-lb-alnum36_plain	56159	dfa	unanchored	end-minus-width	
+levnr_grow-lb-alnum36_whole	58886	dfa	unanchored	end-minus-width	
+levnr_grow-nlb-x300_plain	136735	dfa	unanchored	reverse-pass	
+levnr_grow-nlb-x300_whole	149843	dfa	unanchored	reverse-pass	
+levnr_layered-k4_plain	83584	dfa	unanchored	reverse-pass	
+levnr_layered-k4_whole	11151	dfa	empty	attempt-start	
+levnr_lka-neg_plain	29628	dfa	unanchored	end-minus-width	
+levnr_lka-neg_whole	18878	dfa	cover	attempt-start	
+levnr_lka-nonatomic_plain	18490	dfa	cover	attempt-start	
+levnr_lka-nonatomic_whole	18706	dfa	cover	attempt-start	
+levnr_lka-pos_plain	29670	dfa	unanchored	end-minus-width	
+levnr_lka-pos_whole	11004	dfa	empty	attempt-start	
+levnr_lkb-neg_plain	28499	dfa	unanchored	end-minus-width	
+levnr_lkb-neg_whole	30583	dfa	unanchored	end-minus-width	
+levnr_reach-dense_plain	28778	dfa	unanchored	end-minus-width	
+levnr_reach-dense_whole	31418	dfa	unanchored	end-minus-width	
+twin_asr-lb-neg_plain	47914	vm	unanchored	end-minus-width	(\?<!...) at pattern offset 0
+twin_asr-lb-neg_whole	45532	vm	rev-end	reverse-pass	(\?<!...) at pattern offset 3
+twin_asr-lb-varwidth_plain	44575	vm	unanchored	end-minus-width	(\?<=...) at pattern offset 0
+twin_asr-lb-varwidth_whole	45063	vm	rev-end	reverse-pass	(\?<=...) at pattern offset 3
+twin_end-lb-c-z_plain	36445	vm			(\?<=...) at pattern offset 0
+twin_end-lb-c-z_whole	36671	vm			(\?<=...) at pattern offset 3
+twin_end-nlb-c-z_plain	34981	vm			(\?<!...) at pattern offset 0
+twin_end-nlb-c-z_whole	35211	vm			(\?<!...) at pattern offset 3
+twin_grow-lb-a300_plain	39601	vm	unanchored	landing	(\?<=...) at pattern offset 0
+twin_grow-lb-a300_whole	39908	vm	rev-end	reverse-pass	(\?<=...) at pattern offset 3
+twin_grow-lb-ab64_plain	38177	vm			(\?<=...) at pattern offset 0
+twin_grow-lb-ab64_whole	38407	vm			(\?<=...) at pattern offset 3
+twin_grow-lb-alnum36_plain	37276	vm	unanchored	end-minus-width	(\?<=...) at pattern offset 0
+twin_grow-lb-alnum36_whole	38051	vm	rev-end	reverse-pass	(\?<=...) at pattern offset 3
+twin_grow-nlb-x300_plain	39926	vm	unanchored	landing	(\?<!...) at pattern offset 0
+twin_grow-nlb-x300_whole	40235	vm	rev-end	reverse-pass	(\?<!...) at pattern offset 3
+twin_layered-k4_plain	61202	vm	unanchored	reverse-pass	(\?<=...) at pattern offset 0
+twin_layered-k4_whole	49101	vm	rev-end	reverse-pass	(\?<=...) at pattern offset 3
+twin_lka-neg_plain	37964	vm	unanchored	end-minus-width	(\?!...) at pattern offset 4
+twin_lka-neg_whole	37478	vm	rev-end	reverse-pass	(\?!...) at pattern offset 7
+twin_lka-nonatomic_plain	37327	vm	unanchored	end-minus-width	(\?*a) at pattern offset 0
+twin_lka-nonatomic_whole	36842	vm	rev-end	reverse-pass	(\?*a) at pattern offset 3
+twin_lka-pos_plain	39153	vm	unanchored	end-minus-width	(\?=...) at pattern offset 4
+twin_lka-pos_whole	37306	vm	rev-end	reverse-pass	(\?=...) at pattern offset 7
+twin_lkb-neg_plain	41024	vm	unanchored	end-minus-width	(\?<!...) at pattern offset 0
+twin_lkb-neg_whole	39466	vm	rev-end	reverse-pass	(\?<!...) at pattern offset 3
+twin_reach-dense_plain	38070	vm	unanchored	end-minus-width	(\?<=...) at pattern offset 0
+twin_reach-dense_whole	38848	vm	rev-end	reverse-pass	(\?<=...) at pattern offset 3

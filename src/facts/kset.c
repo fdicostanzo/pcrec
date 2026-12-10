@@ -71,6 +71,7 @@
 
 #include "core/internal.h"
 #include "facts/facts_derive.h"
+#include "facts/nfa_width.h"
 
 /* ---- THE WALK ------------------------------------------------------------
  *
@@ -117,7 +118,7 @@ static void wdrain(Walk *w, bool pass, int *ndefer)
         switch (st->k) {
         case N_CLASS:
         /* [UCP] U3 unreachable: every entry below declines an island NFA,
-         * whose character edges are not one byte (`Nfa.island`). Listed for
+         * whose character edges are not one byte (`Nfa.lower.island`). Listed for
          * the absent `default:`'s reason above. */
         case N_WCHAR:
             w->cur[w->ncur++] = s;
@@ -150,6 +151,9 @@ static void wdrain(Walk *w, bool pass, int *ndefer)
          * because the absent `default:` above requires every kind to be
          * classified, and an unreachable kind still has a right answer. */
         case N_CSTART:
+        /* [CHECKERS] U2 a checker row is an assertion too, and passing it
+         * is this file's sound direction (a wider frontier skips less). */
+        case N_CHK:
             w->asrt = true;
             if (pass) wpush(w, st->t1);
             else      w->defer[(*ndefer)++] = st->t1;
@@ -185,6 +189,11 @@ static void wclose(Walk *w, const int *seeds, int nseeds)
  * no generation) and closes it over the pattern's own anchored start. */
 static void wstart(Ctx *cx, Walk *w, const Nfa *nfa)
 {
+    /* [CHECKERS] U2b a checker-bearing NFA walks like any other: wdrain
+     * PASSES an N_CHK as an assertion, so the frontier is the ERASE
+     * lowering's superset, the walk every reader of this file has today
+     * (checkers.md §3.10's decline readers are U2e's, and a wider frontier
+     * only skips less). */
     w->nfa = nfa;
     w->gen = 0;
     w->seen  = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n);
@@ -230,7 +239,7 @@ void pcrec_kset_walk(Ctx *cx, const Nfa *nfa, KsetWalk *o)
     /* [UCP] U3 an island NFA's character edges are not one byte each, so it
      * has no byte offsets to state: the walk says nothing (`nwalk == 0`). */
     if (nfa->n <= 0 || nfa->anch_start < 0 || nfa->anch_start >= nfa->n ||
-        nfa->island)
+        nfa->lower.island)
         return;
 
     Walk w;
@@ -290,12 +299,12 @@ static bool pin_proved(const KsetWalk *o, const ReqRun *r, int k, int j)
 
 /* The pin of the stretch around run position `x` of `r` (an exact one) into
  * `*pin`, unpinned where none: the maximal exact stretch `[s0, e0)` holding
- * `x` inside the run's consumed extent `[clo, chi)` (span_arms L3, D-6: a
- * position inside a lookbehind is no consumed byte, so no pin claims it),
- * placed at every walk offset `ro` for its start; at each placement the
- * pinned part is the LONGEST sub-stretch around `x` the walk proves
- * (`pin_proved`), and the pin is the longest over every placement, ties to
- * the smallest offset. Where the whole stretch is proved that is exactly the
+ * `x` inside the run's consumed extent `[clo, chi)` (span_arms L3/L2, D-6: a
+ * position inside a lookbehind or a lookahead is no consumed byte, so no pin
+ * claims it), placed at every walk offset `ro` for its start; at each
+ * placement the pinned part is the LONGEST sub-stretch around `x` the walk
+ * proves (`pin_proved`), and the pin is the longest over every placement,
+ * ties to the smallest offset. Where the whole stretch is proved that is exactly the
  * whole-or-nothing pin (review r55 B), and it is never shorter. */
 static void pin_around(const KsetWalk *o, const ReqRun *r, int x, RunPin *pin)
 {
@@ -355,11 +364,11 @@ static void pin_around(const KsetWalk *o, const ReqRun *r, int x, RunPin *pin)
  * is unchanged; a position the walk cannot prove no longer takes the pick
  * from one it can.
  *
- * ONLY THE CONSUMED EXTENT (span_arms §14.3 D-6, L3): the pick's candidates
+ * ONLY THE CONSUMED EXTENT (span_arms §14.3 D-6, L3/L2): the pick's candidates
  * and the stretch lie inside `pcrec_run_cons`'s `[lo, hi)`, so a run that
- * begins inside a lookbehind pins only bytes a match consumes (an empty
- * extent pins nothing); the gen readers' widening (`walk_proves`' `d >= 0`
- * refusal) keeps the stated span consumed too. */
+ * begins inside a lookbehind or ends inside a lookahead pins only bytes a
+ * match consumes (an empty extent pins nothing); the gen readers' widening
+ * (`walk_proves`' `d >= 0` refusal) keeps the stated span consumed too. */
 void pcrec_run_pin(const KsetWalk *o, const ReqRun *r, const uint32_t *rate,
                    RunPin *pin)
 {
@@ -391,7 +400,7 @@ void pcrec_run_pin(const KsetWalk *o, const ReqRun *r, const uint32_t *rate,
  * `PCREC_W_UNBOUNDED` where a frontier is still live past the NFA's state
  * count: every consuming state consumes one byte, so a path that long repeats
  * a state, which is a cycle. `bmin` is -1 where no depth accepts. BYTES, from
- * the NFA, never `pcrec_cwmin`/`pcrec_cwmax` (characters, §3.1's table).
+ * the NFA, never `pcrec_cwmax`/`pcrec_lbw_*` (characters, §3.1's table).
  *
  * [K159] THE REPEATED-FRONTIER STOP. The walk's carried state is the closed
  * frontier's consuming SET `w.cur` alone: `wadvance` reads nothing else (the
@@ -420,7 +429,7 @@ void pcrec_width_walk(Ctx *cx, const Nfa *nfa, long long *bmin, long long *bmax)
         return;
     /* [UCP] U3 an island NFA counts characters, not bytes: the only byte
      * bounds it proves are the trivial ones, [0, unbounded]. */
-    if (nfa->island) {
+    if (nfa->lower.island) {
         *bmin = 0;
         *bmax = PCREC_W_UNBOUNDED;
         return;
@@ -580,7 +589,7 @@ PfWhyCode pcrec_land_char(Ctx *cx, const Nfa *nfa, const PcrecEnc *e, bool *wide
     *wide = false;
     if (nfa->n <= 0 || nfa->anch_start < 0 || nfa->anch_start >= nfa->n)
         return PF_WHY_DEAD_START;
-    if (nfa->island) return PF_WHY_ISLAND;   /* [UCP] U3: not byte-stepped */
+    if (nfa->lower.island) return PF_WHY_ISLAND;   /* [UCP] U3: not byte-stepped */
     LandWalk L;
     memset(&L, 0, sizeof L);
     L.scls = e->start_cls;
@@ -613,7 +622,7 @@ PfWhyCode pcrec_land_char(Ctx *cx, const Nfa *nfa, const PcrecEnc *e, bool *wide
 /* [NEVER-MATCH] Which proof shows the pattern matches nothing: `MACHINE`
  * where the machines this compile built admit no match, by the empty LOCATE
  * row's own test on this route (src/gen/emit_dfa.c `locate_empty_applies`):
- * no state accepts on the attempt route, the unanchored pair admits nothing
+ * no reachable view accepts on the attempt route (K178), the unanchored pair admits nothing
  * on the other. Reads `Job.fit` and the machines, not the tree; refuses to
  * be asked before the driver marks the machines final, so the answer cannot
  * depend on when it was asked. A compile with no DFA scan (a VM artifact

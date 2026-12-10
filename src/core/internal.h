@@ -27,6 +27,11 @@ typedef struct Ctx Ctx;
  * `Ctx.mods` and src/parse/parse_mods.h. */
 typedef struct ParseMods ParseMods;
 
+/* [VLOOKBEHIND] stage 2 the group table (src/opt/callgraph.c), declared this
+ * early because `Ctx.grouptab` names it; its layout sits with the width
+ * entries that read it. */
+typedef struct PcrecGroupTab PcrecGroupTab;
+
 /* [REVW.3] THE COMPOSER HOOK's type. Declared this early because `Ctx`
  * carries one and `Ast` is not defined yet; see `Ctx.compose` for what it
  * is for and `src/core/compile_defs.c` for the only thing that sets it. */
@@ -203,6 +208,12 @@ typedef struct {
      * mfind-w32 helpers) instead of fn-memchr, an unpicked measuring
      * instrument (D197). Off on every shipped compile. */
     unsigned mfind : 1;
+    /* [CHECKERS] U2e the thirteenth, `--harness=product`, the TEST-ONLY
+     * LEVER of the lookaround lowering table's `product` row (checkers.md
+     * §2.1, U2's "reached ONLY through a test-only lever"; the owner's
+     * flag-follows-caller-effect rule): the row admits only under it. Off on
+     * every shipped compile. */
+    unsigned product : 1;
     /* [MEMFN] R-45 (r45_reply rev 6 §3 "The head lever"): the twelfth,
      * `--harness=span-head=N`, the kit's VALUED test-only lever
      * (mf_lever(art, "span-head=N")): the span forms' inline head h on the
@@ -221,6 +232,35 @@ typedef struct {
     unsigned walk_arms;
     const struct mf_measures *measures;
 } PcrecHarnessOptions;
+
+/* [CHECKERS] U2e-2 R3 (checkers.md (h)): the lever IDS, one per row of
+ * src/core/harness_levers.def (the one declaration of every member above;
+ * tests/core/harness_levers_check.py holds the two to each other).
+ * LEVER_NONE (0): "no lever", a look row's `lever` cell when it has none. */
+typedef enum {
+    LEVER_NONE = 0,
+#define PCREC_LEVER(ID, KIND, SPELLING, FIELD, PARSE) LEVER_##ID,
+#include "harness_levers.def"
+#undef PCREC_LEVER
+} PcrecLeverId;
+
+/* Is lever `id` set in `h` (NULL: no harness, every shipped compile)? A bit
+ * row's field is 1, a valued row's field nonzero. The ONE way a compile
+ * reads a bit lever (the check's dead-lever arm counts these calls). */
+static inline bool pcrec_harness_lever_on(const PcrecHarnessOptions *h,
+                                          PcrecLeverId id)
+{
+    if (!h) return false;
+    switch (id) {
+    case LEVER_NONE: return false;
+#define PCREC_LEVER(ID, KIND, SPELLING, FIELD, PARSE) \
+    case LEVER_##ID: return h->FIELD != 0;
+#include "harness_levers.def"
+#undef PCREC_LEVER
+    }
+    return false;   /* no `default:` (-Wswitch) */
+}
+
 /* The lever's RESERVED symbol prefix: the namespace table refuses a user
  * prefix beginning with it, and the archive carries exactly one global
  * under it (the lever fence). Not part of the caller contract. */
@@ -341,25 +381,40 @@ typedef struct ABlock {
     char mem[];
 } ABlock;
 
-/* [K155] A heap block the arena OWNS: freed with it (pcrec_arena_free). */
-typedef struct AOwn { struct AOwn *next; void *p; } AOwn;
+/* [ARENA-SCOPES] an entry record of an arena's REGISTRY (arena.c). */
+typedef struct LEnt LEnt;
 
-/* `cx` is the owning compile, or NULL for an arena with no error channel to
- * report through (there are none today; every Arena is a Ctx's own).
- * `owned` lists the heap blocks handed to it (pcrec_arena_own). */
-typedef struct { ABlock *head; Ctx *cx; AOwn *owned; } Arena;
+/* Two kinds and a scope's child ([ARENA-SCOPES] D-10). A Ctx's own (`cx` set,
+ * freed by its teardown). Ctx-bound and freed by hand (`DfaMemo.arena`: `.cx`
+ * re-pointed per attempt, freed by `compile_driver`'s hand calls). Detached
+ * (`cx` NULL, freed by its owner; a failure aborts). A scope's child (`child`
+ * set, an ARENA entry: freed at its scope's close, or by its parent's
+ * teardown; no scope opens on it): clskit's and `uprops_produce`'s scratch.
+ * `top`/`open`/`gen` are the registry (`pcrec_scope_open`), written and read
+ * by arena.c only; `child` is set only by `pcrec_scope_arena`. Every field's
+ * zero is valid, so a zeroed or `{ .cx = cx }` Arena is an empty one. */
+typedef struct {
+    ABlock  *head; Ctx *cx;
+    LEnt    *top;   /* the registry, newest first; the holds at the bottom */
+    LEnt    *open;  /* the innermost open scope's MARK; NULL when none is open */
+    uint64_t gen;   /* the last scope stamp issued on this arena (L1) */
+    bool     child; /* a scope's child arena: no scope opens on it (L5) */
+} Arena;
 
 void *pcrec_arena_alloc(Arena *a, size_t sz);   /* zeroed, 16-aligned */
+/* Releases the registry (open scopes, their entries, the holds), then the
+ * blocks: the arena's one teardown. */
 void  pcrec_arena_free(Arena *a);
-/* [K155] HANDING A HEAP RESULT TO THE ARENA, in two steps so nothing can
- * strand it: `pcrec_arena_own_slot` takes the record from the arena BEFORE
- * the heap block exists (the one step that can fail, while there is nothing
- * to lose), and `pcrec_arena_own` links the block into it and allocates
- * nothing, so no refusal can fall between the block's birth and its owner.
- * For a result a callee returns on the heap (a part compile's text) that
- * must live, and die, with the compile's arena. */
-AOwn *pcrec_arena_own_slot(Arena *a);
-void  pcrec_arena_own(Arena *a, AOwn *slot, void *heap);
+/* The arena's top as a mark (its newest block and that block's fill), and
+ * the release of every byte allocated since one: the recovery frame's
+ * `arena-top` row (src/core/frame.c, a DECLINE landing). */
+void  pcrec_arena_top(Arena *a, ABlock **blk, size_t *used);
+/* True in the POISON variant (`-DPCREC_ARENA_POISON`, `make asan`'s trees):
+ * a mark fills the newest block, so a release FREES every byte allocated
+ * since the mark instead of cutting it back for reuse (arena.c). */
+extern const bool pcrec_arena_poison;
+void  pcrec_arena_release_to(Arena *a, ABlock *blk, size_t used);
+
 
 /* ---- the C-stack rule for a recursive walk ([DD-10]) ----
  *
@@ -390,6 +445,26 @@ void  pcrec_arena_own(Arena *a, AOwn *slot, void *heap);
     for (const Ast *e##_at_ = (root), *e;                                       \
          e##_at_ && (e = e##_at_->k == (kind) ? e##_at_->r : e##_at_, 1);       \
          e##_at_ = e##_at_->k == (kind) ? e##_at_->l : NULL)
+
+/* The row a declared FIRST-MATCH table answers: a pointer to the first row of
+ * the array `tab` for which `test` holds, `row` naming the row under test (a
+ * pointer to it), or the LAST row, taken without asking, when no earlier row
+ * holds. So every table it walks ends in a row that always applies (its
+ * fallback), and `test` runs at most once per row, in table order, so a test
+ * that fills an out-parameter leaves it filled for the row returned (the
+ * fallback's test never runs). THE FIRST-ROW WALKER (architecture.md's
+ * register row 19): a new declared first-match table is walked by it, never
+ * by a hand-written loop; the older hand walkers that remain move onto it as
+ * ride-alongs (row 19 lists them). An all-rows (COMBINING) walk
+ * and a table with no fallback row are other shapes (src/facts/req.c's
+ * `RB_ROW_EACH`/`RB_ROW_SCAN`). `tab` must be an array, not a pointer. */
+#define PCREC_FIRST_ROW(tab, row, test)                                        \
+    ({  size_t pfr_i_ = 0;                                                      \
+        for (; pfr_i_ + 1 < sizeof (tab) / sizeof (tab)[0]; pfr_i_++) {          \
+            __typeof__(&(tab)[0]) row = &(tab)[pfr_i_];                         \
+            if (test) break;                                                    \
+        }                                                                       \
+        &(tab)[pfr_i_]; })
 
 /* ---- growable string buffer (codegen output) ---- */
 
@@ -516,6 +591,66 @@ static inline StrBuf pcrec_sb_scratch(Arena *a)
     return (StrBuf){ .cx = a->cx, .ar = a };
 }
 
+/* [ARENA-SCOPES] SCOPED LIFETIMES (docs/design/arena_scopes.md). A SCOPE is
+ * a mark in an arena's registry; what a scope owns (a heap block, a heap
+ * StrBuf, a child arena) is released at its close, newest first, or by the
+ * arena's teardown when a refusal longjmps past it, so nothing strands. The
+ * handle is the client's, by value, and never escapes its function (L4).
+ * Rules, each checked: scopes on one arena close innermost first and once
+ * (every handle-taking call checks the handle against the innermost open
+ * mark and its generation stamp, L1); every scope a function opens it closes
+ * on every RETURN (L2; a successful attempt ends with none open); allocating
+ * into an outer level, the attempt arena's blocks included, is legal (L3);
+ * no scope opens on a child arena (L5). A violation is an internal-error
+ * refusal (an abort on a detached arena). */
+typedef struct { Arena *a; LEnt *mark; uint64_t gen; } Scope;
+Scope   pcrec_scope_open(Arena *a);
+void    pcrec_scope_close(Scope *s);
+void   *pcrec_scope_malloc(Scope *s, size_t n);          /* a HEAP entry */
+void   *pcrec_scope_calloc(Scope *s, size_t n, size_t sz);
+/* Releases one HEAP entry of the INNERMOST scope early (L6). */
+void    pcrec_scope_free(Scope *s, void *p);
+/* A zeroed heap StrBuf (`.cx` = the arena's) freed at the close. */
+StrBuf *pcrec_scope_sb(Scope *s);
+/* A zeroed child arena (`.cx` = the arena's; no block until first use)
+ * freed at the close. */
+Arena  *pcrec_scope_arena(Scope *s);
+/* Closes every scope of `a` opened above `mark` (an earlier value of
+ * `a->open`; NULL = every open scope), innermost first: the recovery
+ * frame's scope row (`pcrec_frame_land`, src/core/frame.c). A `mark` that is
+ * not on the open chain is an internal error. */
+void    pcrec_scope_unwind_to(Arena *a, const LEnt *mark);
+/* L2 at a successful attempt's end: an open scope is an internal error. */
+void    pcrec_scope_check_closed(Arena *a);
+/* READ-ONLY, for tests/core/alloc_check.c's W7 only: is a scope open on `a`. */
+bool    pcrec_arena_open_p(const Arena *a);
+/* A HEAP slot (holding NULL) that lives, and is freed, with the arena: a
+ * heap result a callee returns is stored into it the moment it exists, so no
+ * refusal can fall between its birth and its owner. Taken before the result
+ * exists (the one step that can fail); refused while a scope is open (L7). */
+void  **pcrec_arena_hold(Arena *a);
+/* The one error-channel read: every refusal or nomem made through an
+ * Arena's or a StrBuf's `.cx` in arena.c and sb.c takes its Ctx from it, and
+ * every allocating entry that holds a channel calls it unconditionally
+ * (`pcrec_arena_alloc`, `rec_take`, `sb_grow` past its capacity return,
+ * `pcrec_sb_take`, `pcrec_sb_render_prefix`), so a use through a LENT Ctx is
+ * counted whether or not it fails (D-7; the scanner's scope). NULL (a
+ * detached arena) is legal and counts nothing. The count covers ALLOCATING
+ * uses only (it is read after the part returns; a refusal longjmps first):
+ * the refusal-only half is covered by the scanner's seam rule "seam types
+ * carry no outer channel". The `sb->cx` refusals in vm_stmt.c and enc.c read
+ * the Ctx directly: outside the count. */
+Ctx    *pcrec_err_chan(Ctx *cx);
+/* [K163] THE LENT PAIR (D-7), called by compound.c `walk_part` only, around
+ * a nested part compile: while lent, `pcrec_err_chan` counts each use of
+ * `cx`'s channel (counted, never failed); `pcrec_ctx_unlend` ends the window
+ * and returns the count, which the caller refuses at its own point when
+ * nonzero. Neither allocates. */
+void     pcrec_ctx_lend(Ctx *cx);
+unsigned pcrec_ctx_unlend(Ctx *cx);
+/* READ-ONLY, for tests/core/alloc_check.c's W7 only: is `cx` lent (NULL: no). */
+bool     pcrec_ctx_lent_p(const Ctx *cx);
+
 /* The two comment CLASSES, decided at the emission site (D112 item 2).
  * ESSENTIAL is provenance and the embedder's contract — what the file IS and
  * what it MATCHES — and is emitted under every setting. NON-ESSENTIAL is
@@ -637,6 +772,14 @@ void  pcrec_sb_vprintf(StrBuf *sb, const char *fmt, va_list ap)
       __attribute__((format(printf, 2, 0)));
 char *pcrec_sb_take(StrBuf *sb);                /* transfer ownership, resets sb */
 void  pcrec_sb_free(StrBuf *sb);
+/* [ARENA-SCOPES] R1 (D-6) Moves `src`'s text storage into `dst`, frees
+ * `dst`'s old storage and leaves `src` empty: a whole-artifact rewrite built
+ * in a fresh heap buffer replaces the one it rewrote with no copy. `dst` and
+ * `src` must be DISTINCT buffers (adopting a buffer into itself empties it).
+ * Heap to heap only; a scratch (`.ar`) buffer on either side is an internal-error
+ * refusal (an abort on a detached buffer). The other StrBuf records
+ * (`layout_bytes`, the brackets) stay the caller's (RM-1). */
+void  pcrec_sb_adopt(StrBuf *dst, StrBuf *src);
 
 /* ---- THE TEXT LAYER ([REVW.1] wave 1; D108) -----------------------------
  *
@@ -1190,7 +1333,7 @@ typedef enum {
      * rather than because it was inherited (design §3.1(d)). A LOOKAHEAD
      * inspects bytes ahead of the cursor and consumes none; a LOOKBEHIND's
      * bytes are BEHIND the cursor, and `pcrec_minw` (bytes) and the character
-     * pair `pcrec_cwmin`/`pcrec_cwmax` all count what is still to be
+     * analyses `pcrec_cwmax` and `pcrec_lbw_lo`/`_hi`/`_hs` all count what is still to be
      * CONSUMED. `pcrec_nullable` must answer TRUE for the same fact,
      * or a quantified lookaround loses its empty-iteration guard — and design
      * §2.6 measured that quantified lookaround SHIPS (all fourteen forms
@@ -1513,6 +1656,16 @@ static inline bool ctxfn_reads_absent_prev(uint16_t fn)
         if (ctxfn_cell(fn, 2, q) != ctxfn_cell(fn, 0, q)) return true;
     return false;
 }
+/* Is a node a BOT-family node, the routing's own per-node predicate: `\G`
+ * (`gstart`), or a context (`ctx`) whose truth function reads "no previous
+ * character" (`^`, `\A`, `(?m)^`)? ONE predicate, asked by two walks: the
+ * NFA's (`pcrec_nfa_has_bot`, routing to ENG_ATTEMPT) and the AST's
+ * (`start_anchor_visit`, src/ir/nfa.c, behind `pcrec_start_anchor_of`), so
+ * "has a start anchor" has one definition. */
+static inline bool pcrec_bot_node(bool gstart, bool ctx, uint16_t fn)
+{
+    return gstart || (ctx && ctxfn_reads_absent_prev(fn));
+}
 /* The absent column differs from the out column. */
 static inline bool ctxfn_reads_absent_next(uint16_t fn)
 {
@@ -1530,7 +1683,7 @@ static inline bool ctxfn_reads_membership(uint16_t fn)
     return false;
 }
 /* [VLOOKBEHIND] One lookbehind branch's width in CHARACTERS, an EXACT range
- * (`pcrec_cwmin`, `pcrec_cwmax`): `lo == hi` is a one-length branch, `lo <
+ * (`pcrec_lbw_lo`, `pcrec_lbw_hi`): `lo == hi` is a one-length branch, `lo <
  * hi` a varying one (vlookbehind.md §5.2). */
 typedef struct { int lo, hi; } LookWidth;
 
@@ -1579,6 +1732,10 @@ struct Ast {
      * from "the first DFA-excluding node's ROW" — so a mask alone would have
      * needed a second stamp beside it anyway. `pcrec_ast_engines()` below is
      * the one reader, and it is the only thing that may interpret this field.
+     * FOR AN A_LOOK the stamp carries the NAME and OFFSET only: its engines
+     * are its lowering row's mask (read by the `look-row` row,
+     * src/opt/select_engine.c), and an unstamped A_LOOK is a loud internal
+     * error at the engine verdict, not a node claiming both engines.
      *
      * NULL MEANS ANY_ENGINE, which is D67 contract note 2's requirement that a
      * FORGOTTEN STAMP FAIL IN THE UNSOUND DIRECTION: the arena zeroes, so a
@@ -1746,6 +1903,18 @@ struct Ast {
              * names the construct that breaks the promise. */
             size_t      at;
             bool        at_known;
+            /* [VLOOKBEHIND] stage 2 (vlookbehind.md §6.2.1, ruling G1): a
+             * DEFINITION-ONLY `{0}` node, whose body is never matched where
+             * it is written and exists to be called or referenced. A fact
+             * about the node, not a test of DEFINE's shape. WRITTEN by every
+             * builder of such a node (`pcrec_rcport_define`, rxt_compose.c's
+             * definitions injection); kept by every pass that copies a node
+             * (`*r = *a`). READ by the lookbehind length rule only: libpcre2
+             * skips a DEFINE body in a lookbehind's length and checks a `{0}`
+             * body, so the bound (`hs`) counts a marked node 0 and the edge
+             * walks do not enter it. The arena zero is the `{0}` idiom's own
+             * answer. Not emitted: no artifact byte reads it. */
+            bool        defonly;
         } rep;
 
         /* [INLINE-C] 1b A_ALT: the pattern offset of the `|` this node was
@@ -1923,23 +2092,25 @@ struct Ast {
              * compile must be rejected with a pattern OFFSET, not discovered
              * by the emitter — and once the hook has computed the widths,
              * recomputing them downstream is a second derivation that can
-             * disagree with the first. `pcrec_cwmin`/`pcrec_cwmax` (src/opt/mrl.c;
-             * CHARACTERS since [M5.0] stage 2, the unit 10.46 measures
-             * lookbehind length in) are what the hook computes them WITH, and
-             * both must be EXACT: a loose end turns a one-length branch into
+             * disagree with the first. The lookbehind width entries
+             * `pcrec_lbw_lo`/`_hi`/`_hs` (src/opt/mrl.c; CHARACTERS, the unit
+             * 10.46 measures lookbehind length in) are what the judging walk
+             * computes them WITH, and both ends must be EXACT: a loose end turns a one-length branch into
              * a varying one (other bytes, and the 255 cap applied where
-             * libpcre2 applies none). WRITTEN by the parse hook (wave D),
-             * READ by `vm_look_behind`, the count and cost passes and
-             * `la_lb_raise`. Sabotage row S-LA11.
+             * libpcre2 applies none). WRITTEN by the judging walk
+             * (src/parse/mod_lookaround.c, at either timing), READ by `vm_look_behind`, the count and cost passes and
+             * `pcrec_look_reach_chars` (the lowering row's reach column). Sabotage row S-LA11.
              *
-             * [DD-14.LB] `NULL` ON A LOOKBEHIND MEANS **PENDING**, and that is
-             * this field's one extra state rather than a second field. The
-             * hook cannot compute the table when the body carries an `A_CALL`
-             * — `pcrec_cwmax`'s `A_CALL` arm answers `PCREC_W_UNBOUNDED` there
-             * because the callee is not bound until `pcrec_callgraph_build`
-             * runs over the FINAL tree — so it records the assertion instead
-             * (`at` below) and `pcrec_postresolve` (src/opt/postresolve.c)
-             * fills this in or refuses. THE THREE STATES ARE DISJOINT AND
+             * [DD-14.LB] `NULL` ON A LOOKBEHIND MEANS **PENDING** (not yet
+             * judged), and that is this field's one extra state rather than a
+             * second field. Every lookbehind is recorded so (`at` below); the
+             * hook judges an OUTERMOST one whose body holds no reference and
+             * no call at its close, and every other waits: a body with a
+             * reference or a call reads the group table, which
+             * `pcrec_callgraph_build` builds over the FINAL tree, and a nested
+             * one is judged in its outermost's walk ([VLOOKBEHIND] stage 2).
+             * `pcrec_postresolve` (src/opt/postresolve.c) then fills the
+             * waiting ones in or refuses. THE THREE STATES ARE DISJOINT AND
              * EXHAUSTIVE: `!behind` -> NULL and `nbranch == 0` (a lookahead
              * has no width rule); `behind && widths` -> resolved; `behind &&
              * !widths` -> pending, `nbranch` already correct. `vm_look_behind`
@@ -1957,13 +2128,14 @@ struct Ast {
             /* [DD-14.LB] THE ASSERTION'S OWN PATTERN OFFSET — the `at` the
              * parse hook was dispatched on, i.e. the offset of the construct's
              * opening `(`. WRITTEN by the parse hook for EVERY A_LOOK, READ by
-             * `pcrec_lookaround_fix_widths` when it refuses a body whose width
-             * could only be decided after the call graph existed.
+             * the judging walk when it refuses (the hook's or
+             * `pcrec_postresolve`'s), and by its pending driver's ascending
+             * order.
              *
              * IT EXISTS BECAUSE `Ast` CARRIES NO POSITION OF ANY KIND
              * (PARSE-1's own note), and a deferred refusal with no offset
-             * would be the tier-2 regression D26 forbids: the hook's own
-             * refusals for call-FREE bodies point at the assertion, and the
+             * would be the tier-2 regression D26 forbids: the refusals judged
+             * at parse point at the assertion, and the
              * deferred one must point at the same byte or the two timings
              * would be observably different diagnostics for one rule. It is
              * written UNCONDITIONALLY rather than only when pending, because
@@ -1971,6 +2143,17 @@ struct Ast {
              * lookaround and a conditionally-valid field is a field a later
              * reader gets wrong. */
             size_t      at;
+            /* [CHECKERS] THE LOWERING ROW that built this node
+             * (`pcrec_look_rows`, src/parse/ctxnode.c; checkers.md §2.1):
+             * WRITTEN by the row's own action for every A_LOOK it builds,
+             * READ ONLY through `pcrec_look_row_of` and then by its columns
+             * (the CHARACTERS reach, `pcrec_look_reach_chars`; the engine
+             * verdict's `look-row`; the machine builder's erase,
+             * `pcrec_look_erased`), never by its position in the table. A
+             * POINTER to the row, not the design's index + 1: NULL is the
+             * arena's UNDECIDED all the same, and the accessor fails loudly on
+             * it at the first reader in pass order (the reach raise). */
+            const struct PcrecLookRow *row;
         } look;
 
         /* [DD-14] A_CALL: the subroutine-call payload — ONE RESOLVED TARGET,
@@ -2159,15 +2342,15 @@ struct Ast {
              *                 every node before it emits a byte.
              *
              * `cwmax` WAS `maxw` (bytes) UNTIL [M5.0] STAGE 2 RE-AIMED THE
-             * FIXPOINT INTO CHARACTERS (utf8_design.md §5.6.2/§5.6.3) — the
-             * consumer, module `lookaround`'s fixed-width rule, always wanted
+             * FIXPOINT INTO CHARACTERS (utf8_design.md §5.6.2/§5.6.3) — its
+             * reader then, module `lookaround`'s fixed-width rule, wanted
              * the number 10.46 measures lookbehind length in (CHARACTERS,
              * §5.6's table: `(?<=[a\x{3b1}])x` compiles at MAXLOOKBEHIND 1),
              * and under `byte` the two units coincide so every published
              * value is numerically what `maxw` published. The paragraph that
              * argued for the pair shape is kept because it is still exactly
              * right: `pcrec_cwmax`'s safe direction is the OPPOSITE of
-             * `minw`'s/`cwmin`'s, so a plain `long long cwmax` whose arena
+             * `minw`'s, so a plain `long long cwmax` whose arena
              * zero is `0` would be its SILENT MISCOMPILE — an under-estimated
              * maximum lets a variable-width branch through the lookbehind
              * rule as fixed, which on a NEGATIVE lookbehind is a false match.
@@ -2176,16 +2359,13 @@ struct Ast {
              * polarity is, and `pcrec_cwmax`'s arm reads `cwmax` ONLY
              * through it.
              *
-             * THE CONSUMER RUNS AT TWO TIMINGS (the parse hook, and
-             * `pcrec_postresolve` after `pcrec_callgraph_build` — see that
-             * declaration and docs/design/subroutines_design.md §3.4(d)'s
-             * 2026-08-24 amendment), and the memo is read where it exists.
+             * ITS READERS are the global `pcrec_cwmax` (src/facts/endwin.c,
+             * startanch.c, and the column's own recurrence). Since
+             * [VLOOKBEHIND] stage 2 the lookbehind rule reads the GROUP
+             * TABLE instead (`PcrecGroupTab`, references followed), never
+             * this field; the character MINIMUM `cwmin` that sat beside it
+             * retired with that move.
              *
-             *   `cwmin`      the callee's least width in CHARACTERS, EXACT
-             *                once written ([VLOOKBEHIND]: the pair picks the
-             *                emission row and the 255 cap). The arena's zero
-             *                is never read as an answer: before the fixpoint
-             *                `cwmax_known` is false and the rule defers.
              *   `cwmax`      the callee's greatest width in CHARACTERS,
              *                VALID ONLY when `cwmax_known`.
              *                `PCREC_W_UNBOUNDED` is a legal value and is the
@@ -2194,19 +2374,19 @@ struct Ast {
              *   `cwmax_known` false — i.e. "answer PCREC_W_UNBOUNDED". The
              *                arena's zero is the SOUND direction for this
              *                pair for the reason above, so a walker that
-             *                legitimately runs before the fixpoint (the
-             *                parse hook itself) sees the pre-memo behaviour.
+             *                legitimately runs before the fixpoint sees the
+             *                pre-memo behaviour.
              *
-             * WRITTEN by `src/opt/callgraph.c`'s three fixpoints (`minw` —
+             * WRITTEN by `src/opt/callgraph.c`'s two opaque columns (`minw` —
              * BYTES, the MRL prune's, and `nonnullable` read off it since
-             * K69; `cwmin`; `cwmax`/`cwmax_known`) and by
+             * K69; `cwmax`/`cwmax_known`), through each target's site list,
+             * and by
              * `src/gen/emit_vm.c` (`save`/`nsave`, whose SLOT
              * INDICES are the emitter's own layout and exist nowhere else).
              * `minw` (bytes) and the character pair are TWO FACTS for TWO
              * consumers, numerically equal under `byte` — see mrl.c's header
              * for why a unit-parameterised single walk was declined. */
             long long   minw;
-            long long   cwmin;
             long long   cwmax;
             bool        cwmax_known;
             bool        nonnullable;
@@ -2320,8 +2500,9 @@ static inline bool cls_has(const uint8_t *b, unsigned c){ return (b[c >> 3] >> (
 
 /* ---- FNV-1a 32-bit fold (L3-F3, 2026-09-17 code review) ----------------
  * The published FNV-1a constants were open-coded at 9 sites in two files
- * (src/ir/dfa.c's state-interning `dhash`, src/opt/minimize.c's signature
- * hash) with nothing naming the algorithm. Both fold to the same
+ * (src/ir/dfa.c's state-interning `dhash`, and src/opt/minimize.c's
+ * signature hash until [DFA-MIN-FAST] B2 removed it: minimization no longer
+ * hashes) with nothing naming the algorithm. Both folded to the same
  * init/xor/multiply shape; this pair is that shape, not a new one — the
  * arithmetic and evaluation order are unchanged, so this is byte-preserving
  * (neither hash's VALUE reaches an emitted artifact: dfa.c's own comment
@@ -2479,12 +2660,158 @@ typedef enum {
     /* [UCP] U3 consume ONE CHARACTER, goto t1: an ASCII byte in `cls`, a
      * whole non-ASCII character whose code point is in `wiv`/`wn`, or (when
      * `bot`) one ill-formed byte, the ⊥ rule (ucp_design.md §3.5). Built only
-     * by an ISLAND machine's NFA (`pcrec_build_nfa_island`), whose every
+     * by an ISLAND machine's NFA (`NfaLower.island`), whose every
      * non-ASCII consumer is one of these and whose `N_CLASS` states are
      * ASCII-only; no byte-level NFA holds one. */
     N_WCHAR,
-    N_ACCEPT
+    N_ACCEPT,
+    /* [CHECKERS] U2 a CHECKER ROW's node (docs/design/checkers.md §3.1),
+     * goto t1: epsilon-like, it consumes nothing. `chk` indexes the build's
+     * checker list, `side` says which text the checker reads relative to
+     * THIS machine's direction (consumed: a lookbehind forward, a lookahead
+     * reverse; upcoming: the other two, the one place direction appears in
+     * the NFA, as `sides_of` is for N_CTX), `pol` whether the node holds
+     * when the checker accepts or when it does not. (U2 later stage:) built
+     * only by a lookaround whose lowering row hosts it as checker components,
+     * in a build whose record says `look = PRODUCT` (`NfaLower`); no writer
+     * exists at stage A, so every build holds none. Placed last so no earlier kind's value moves. */
+    N_CHK
 } NKind;
+
+/* [CHECKERS] U2 an `N_CHK`'s side and polarity (checkers.md §3.1). */
+typedef enum { CHK_CONSUMED, CHK_UPCOMING } ChkSide;
+typedef enum { CHK_HOLDS_IN, CHK_HOLDS_OUT } ChkPol;
+
+/* [CHECKERS] U2 the CASE MARK of a class edge (checkers.md §5.1): where
+ * its case behaviour came from. The first value (zero) is UNRECORDED, never
+ * OPEN: no writer exists before U8, so every edge carries it today, and its
+ * consumer (the place-walk, U9) fails loudly on it. Ordinal. */
+typedef enum { CASE_UNRECORDED, CASE_OPEN, CASE_FILE, CASE_OWN } CaseMark;
+
+/* [CHECKERS] U2 the `look` member of a build's lowering record
+ * (`NfaLower`, below): how a lookaround hosted in the DFA as checker
+ * components lowers in that build. */
+typedef enum {
+    NFA_LOOK_ERASE,     /* a checker-hosted lookaround lowers to epsilon */
+    NFA_LOOK_PRODUCT    /* ... to an `N_CHK` (the product, §3.1) */
+} NfaLook;
+
+/* [CHECKERS] U2 THE BUILD's LOWERING RECORD (docs/design/checkers.md
+ * §3.1, ARCH S26): one record per NFA build CALL SITE, naming how the
+ * variant constructs lower in that build. Three members:
+ *
+ *  - the END MARK's tails (D164 B3, endmark.md §R.2): the tail `$`/`\Z` nodes
+ *    (`tails[0..ntails)`, the `end_mark` fact's) build `body`, the tail `T`
+ *    read off `\Z`'s definitions row (`pcrec_eol_tail`), with every byte it
+ *    consumes marked `NState.tail`; `ntails == 0` builds none (every site
+ *    but the rev-end marked builds'). Then the PAIR construction
+ *    (`pcrec_nfa_mark_distances`) gives each thread its distance.
+ *  - `look`: how a lookaround whose lowering row hosts it in the DFA as
+ *    CHECKER COMPONENTS lowers here: ERASE (an epsilon, a superset, today's
+ *    lowering and the one every OPTIONAL machine §3.10 declines builds) or
+ *    PRODUCT (an `N_CHK` over the build's checker list). Only a row whose
+ *    DFA host is the checker reads it (`pcrec_look_erased`); for every other
+ *    row the member changes nothing.
+ *  - `island` ([UCP] U3; r147/r153 ISLAND-VARIANT, the third variant as a
+ *    member, not a builder): an ISLAND build, every `A_WCLASS` one
+ *    `N_WCHAR` over its code points and every `A_CTX` whole (ucp_design.md
+ *    §3.1), so every DFA built from it is character-stepped.
+ *
+ * Each build site states its record (§3.1's build-site table); none is
+ * defaulted. ONE builder reads it (`pcrec_build_nfa`), and the build keeps
+ * a copy (`Nfa.lower`), so a later reader (the checker build's "the host's
+ * record minus `look`", checkers.md §3.3) reads the record, never a
+ * constant. */
+typedef struct NfaLower {
+    const struct Ast *const *tails;
+    int                      ntails;
+    const struct Ast        *body;
+    NfaLook                  look;
+    bool                     island;
+} NfaLower;
+
+/* [CHECKERS] U2b a CHECKER (checkers.md §3.3): one lookaround body's
+ * minimized DFA, CONSTRUCTION-LOCAL (arena-owned for the host build, never
+ * emitted or walked on its own: its states fold into the product's
+ * identity). Its own byte classes (`clsmap`, `ncls`; they refine the host's
+ * alphabet, §3.5), `n` states, `tr[q * ncls + class]` the next state or -1
+ * (dead, absorbing), `acc[q]` nonzero when state q accepts, `start` the
+ * state before any byte (-1: the body matches nothing). The form (SUFFIX
+ * Σ*·X for a consumed side, ANCHORED X for an upcoming one) and the body's
+ * direction are the host build's, fixed when it was built
+ * (`pcrec_build_min_dfa`, src/opt/dfamemo.c). */
+typedef struct PcrecChkMachine {
+    int      n, start, ncls;
+    uint8_t  clsmap[256];
+    int     *tr;
+    uint8_t *acc;
+    /* [CHECKERS] U2c-3 the body's REACH in BYTES, `w_c` (checkers.md
+     * §3.2 item 4): the longest byte string the body matches, from its own
+     * NFA (`pcrec_width_walk`), -1 when unbounded. Past `reach` bytes a
+     * SUFFIX checker's state depends only on the last `reach` bytes, which
+     * is what the projection and the priming window read. */
+    int      reach;
+} PcrecChkMachine;
+
+/* [CHECKERS] U3 step 3d-A the emitted priming walk's SHAPE, first match
+ * over `prime_walk_rows[]` (src/ir/dfa.c; checkers.md step 3d-A): FOLD a
+ * one-class table whose row after k bytes is k for every k <= `before`
+ * (`row = min(k, before)`, no table read); SYNC some class synchronizing
+ * (scan back for its latest byte in the window, walk on from its row);
+ * WALK the plain window walk. Named on `PCREC_DFA_BUILD_TRACE`'s priming
+ * line as `prime=fold|sync|walk`. */
+typedef enum { PCREC_PRIME_FOLD, PCREC_PRIME_SYNC, PCREC_PRIME_WALK,
+               PCREC_PRIME_NSHAPES } PcrecPrimeWalk;
+
+/* [CHECKERS] U2b one entry of a build's CHECKER LIST (checkers.md §3.1):
+ * the lookaround it hosts (its body is `look->l`), its side and polarity
+ * (the ONE home of both: an `N_CHK` carries only its index, r153
+ * SIDE-POL-TWO-HOMES), and the checker machine, filled by the build site
+ * before the subset construction reads it (`pcrec_build_min_dfa`), once
+ * per entry. `look` is a CONSTRUCTION back-pointer: an obligation or `gchk`
+ * component names its entry, so during construction its lookaround (and
+ * its `reg_at`) is reachable. It is not a source-origin record that
+ * survives minimization: that is answered by on-demand replay
+ * (checkers.md's carried-items table, ORIGIN-LOST, trigger U7/S24). */
+typedef struct {
+    const struct Ast      *look;
+    uint8_t                side, pol;    /* `ChkSide`, `ChkPol` */
+    const PcrecChkMachine *m;
+} PcrecChk;
+
+/* [CHECKERS] U2c-3 THE PRIMING TABLE of one direction (checkers.md §3.6):
+ * a DFA over UNPROJECTED tuples of the build's CONSUMED-side checker states
+ * (one component per consumed checker, in checker-list order), rooted at the
+ * start tuple (row 0: nothing consumed), its transitions each component's
+ * own step. Machine-independent (it reads the checker list and the
+ * direction only), so ONE table per `Nfa` serves every machine built over it;
+ * each machine selects its start state through its own START-INDEX COLUMN
+ * (`Dfa.seedcol`, `pcrec_dfa_seed_of`). Built by `pcrec_prime_walk`
+ * (src/ir/dfa.c) at its own build-site row; arena-owned. `before` is the
+ * window the run-time priming steps (the widest consumed checker's reach in
+ * bytes, -1 unbounded). */
+typedef struct PcrecPrime {
+    int      nrows, ncons, ncls;
+    uint8_t  clsmap[256];
+    int     *tr;       /* [row * ncls + class] the next row */
+    int     *tup;      /* [row * ncons] the row's checker states */
+    int      before;
+    /* [CHECKERS] r161 COMPLEXITY-3 the projection's walk table (dfa.c
+     * `near_table`, checkers.md §3.2 item 4): per NFA state `s`, the
+     * consumed-side slots whose `N_CHK` it reaches in fewer than `w_c`
+     * bytes, `near_slot[near_off[s] .. near_off[s + 1])`. Per Nfa, like the
+     * table. */
+    const int *near_off, *near_slot;
+    /* [CHECKERS] U3 step 3d-A the walk's two short-circuits, FACTS of the
+     * table computed once with it (`prime_walk_facts`, src/ir/dfa.c):
+     * `sync[q]` the row every row steps to on class q when q's column of
+     * `tr` is one row for every row (q SYNCHRONIZING), else -1; `walk` the
+     * shape the one emitted walk takes (`PcrecPrimeWalk`). */
+    const int *sync;
+    PcrecPrimeWalk walk;
+} PcrecPrime;
+
+const char *pcrec_prime_walk_name(PcrecPrimeWalk w);
 
 typedef struct {
     NKind   k;
@@ -2497,9 +2824,18 @@ typedef struct {
      * on an N_CLASS consumed by a LOWERED `$`/`\Z` tail, where each byte adds
      * one to the thread's mark distance; `dist` on an N_ACCEPT, the distance
      * the accept reports (the closure records bit `dist`). Both 0 on every
-     * machine built without the mark (`pcrec_build_nfa_marked`). */
+     * machine built without the mark (a record with no tails). */
     uint8_t tail;
     uint8_t dist;
+    /* [CHECKERS] U2 `mark`: an N_CLASS's case mark (`CaseMark`), lowered
+     * from its class's AST mark (UNRECORDED until U8's writer, so zero on
+     * every machine today). `chk`: an N_CHK's index into the build's
+     * checker list, the ONE home of its row: side and polarity are read
+     * from `Nfa.chks[chk]` (r153 SIDE-POL-TWO-HOMES: the node's own copies
+     * were written by one writer and read beside the entry's, unchecked);
+     * zero on every other kind. */
+    uint8_t mark;       /* a `CaseMark`; readers switch on `(CaseMark)st->mark` */
+    int     chk;
     /* [UCP] U3 an island machine's NON-ASCII set: the code points an
      * `N_WCHAR` consumes as whole characters, or the set an `N_CTX` reads
      * (its ASCII part is `cls`). The interval list is the AST's own (shared,
@@ -2535,11 +2871,42 @@ typedef struct {
      * erasures a reader must keep in step with the lowering
      * (`pcrec_vm_prefilter_window`). Reset by each build. */
     unsigned erased;
-    /* [UCP] U3 built by `pcrec_build_nfa_island`: non-ASCII text is consumed
-     * only by `N_WCHAR` (whole characters) and context sets keep their
-     * non-ASCII members, so every DFA built from it is character-stepped.
-     * Reset by each build. */
-    bool island;
+    /* [CHECKERS] r153 ISLAND-VARIANT the build's LOWERING RECORD
+     * (`NfaLower`), copied by each build: `lower.island` ([UCP] U3: non-ASCII
+     * text is consumed only by `N_WCHAR`, whole characters, and context sets
+     * keep their non-ASCII members, so every DFA built from it is
+     * character-stepped) and `lower.look` (a construction input the DFA memo
+     * keys, src/opt/dfamemo.c) are its members, read here; the checker build
+     * reads the whole record (checkers.md §3.3). Its `tails`/`body` point
+     * into the attempt's AST. */
+    NfaLower lower;
+    /* K179 the NFA's machine is OPTIONAL (a build input, `pcrec_build_nfa`'s
+     * last argument): its state-cap crossing is a plain refusal with no
+     * [SEL-1] record (`decline_kinds[]`, row `nfa-states`). */
+    bool optional;
+    /* [CHECKERS] U2 the build's CHECKER LIST length: the number of checker
+     * entries it made (checkers.md §3.1), the ONE definition. A checker's
+     * SPAN pair is two `N_CHK` nodes for one entry, so the node count is not
+     * `nchk`; the invariant is `nchk != 0` iff some state is `N_CHK`
+     * (asserted at `pcrec_build_dfa`'s entry scan). Zero on every build until
+     * the product row is admitted; a non-zero list makes the DFA build bypass
+     * the memo (§3.2 item 6). Reset by each build. `chks[0..nchk)` the list
+     * itself (arena; `chkcap` its capacity), written by nfa.c's checker arm. */
+    int nchk;
+    PcrecChk *chks;
+    int chkcap;
+    /* [CHECKERS] r195 R1-1: the node -> entry index over `chks[]`, a
+     * pointer-keyed open-addressing table (arena; `chkmapcap` slots, a power
+     * of two, each 0 or entry index + 1), so the per-copy lookup of a hosted
+     * node is O(1) rather than a scan of the list. Written by nfa.c's
+     * checker arm alone; reset with `nchk`. */
+    int *chkmap;
+    unsigned chkmapcap;
+    /* [CHECKERS] U2c-3 this NFA's PRIMING TABLE (`PcrecPrime`), built once
+     * by the first machine build over it that has a consumed-side checker
+     * (`pcrec_build_min_dfa`); NULL before that and on every NFA without
+     * one. Reset by each NFA build, with the checker list. */
+    const PcrecPrime *prime;
 } Nfa;
 
 /* [OPT-REVEND] L0 the erasure kinds `Nfa.erased` records (src/ir/nfa.c). A
@@ -2673,6 +3040,20 @@ static inline bool pcrec_never_by_row(Ctx *cx, KindNever n, bool any, bool every
     enum { name = (value) };
 #include "core/limits.def"
 #undef PCREC_LIMIT_INTERNAL_H
+
+/* [CHECKERS] r147 CAP-NARROWED's general form: EVERY limits.def row's ID,
+ * so a table naming a limit names its row (`PCREC_LIMIT_ID(PCREC_MAX_...)`)
+ * rather than a narrowed copy of it, and reads it through ONE accessor,
+ * `pcrec_limit_value` (src/core/limits.c). Generated from the full row
+ * macro, so a new row has an ID with no edit here. */
+#define PCREC_LIMIT(name, value, unit, kind, override, anchor, desc, home) \
+    PCREC_LIMID_##name,
+typedef enum {
+#include "core/limits.def"
+    PCREC_LIMID_N_
+} PcrecLimitId;
+#undef PCREC_LIMIT
+#define PCREC_LIMIT_ID(name) PCREC_LIMID_##name
 /* MEASURED (make strict): gcc's enum-widening extension picks an UNSIGNED
  * underlying type for PCREC_MINW_MAX's enumerator (1LL << 40 exceeds
  * UINT_MAX, and gcc's "smallest sufficient type" rule prefers unsigned for
@@ -2730,7 +3111,71 @@ typedef struct {
     int     *list;     /* priority-ordered N_CLASS state ids (arena) */
     int      nlist;
     uint8_t  accept;   /* match ends here */
+    /* [CHECKERS] U2b (checkers.md §3.2 items 1, 5) two columns a
+     * checker-free machine leaves zero/NULL, so its bytes cannot move:
+     * `pay[i]`, the PAYLOAD id of thread `list[i]` (its pending obligations
+     * and, on a tentative accept, the bytes read since it: dfa.c's payload
+     * table; NULL when every thread's payload is the empty one), and
+     * `adist`, the distance in BYTES of the accept `accept` reports (the
+     * match ended `adist` bytes before this position; forward the first
+     * certain accept in priority order, reverse the least). Read outside
+     * dfa.c through `pcrec_dfa_view_adist` (PR-4's accessor). */
+    int     *pay;
+    int      adist;
+    /* [CHECKERS] r153 REV-EDGE (checkers.md §3.4, "The EDGE ACCEPT"):
+     * the accept this view reports at the reverse walk's TERMINATION at
+     * subject position 0, where every pending (lookbehind) obligation
+     * resolves as if its checker died. 0 = the same as (`accept`, `adist`),
+     * the value on every forward and every checker-free machine, so their
+     * bytes cannot move; else 1 + the edge distance. Read only through
+     * `pcrec_dfa_view_edge`. */
+    int      edge;
 } DView;
+
+/* [CHECKERS] r154 ACCEPT-TWO-HOMES THE ONE ORDER of a view's accept
+ * OUTPUT (checkers.md §3.2 item 5): `accept`, then `adist`, then the EDGE
+ * ACCEPT, as stored; 0 = the same output. The intern table (dfa.c's
+ * `view_same`) and minimization's initial partition (src/opt/minimize.c)
+ * both key on it, so a new accept member joins here, once, and both see it.
+ * An all-zero view is the "accepts nothing" key. */
+/* [CHECKERS] u2efix (r164 R-4) the accept output's POSITION members alone:
+ * the distance and the EDGE accept, for a reader that compares the accept
+ * value its own way (scanedge.c's `member_ok`) and the positions here. */
+static inline int pcrec_dview_dist_cmp(const DView *a, const DView *b)
+{
+    if (a->adist != b->adist) return a->adist < b->adist ? -1 : 1;
+    if (a->edge != b->edge) return a->edge < b->edge ? -1 : 1;
+    return 0;
+}
+
+static inline int pcrec_dview_accept_cmp(const DView *a, const DView *b)
+{
+    if (a->accept != b->accept) return a->accept < b->accept ? -1 : 1;
+    return pcrec_dview_dist_cmp(a, b);
+}
+
+/* True when the view accepts anything: its output differs from the all-zero
+ * "accepts nothing" key, by the order above (r155 ACCEPT-2: read by
+ * minimization's filter and the never-match walk behind
+ * `pcrec_dfa_accepts_nowhere` (K178), so no accept member is listed by hand
+ * at either). */
+static inline bool pcrec_dview_accepts(const DView *v)
+{
+    const DView none = {0};
+    return pcrec_dview_accept_cmp(v, &none) != 0;
+}
+
+/* ... and THE ONE HASH of it, view `u`'s salted mix into `h`; the product
+ * members join only where nonzero, so a checker-free machine's probe
+ * sequences are the pre-product ones. The salt is not part of FNV-1a and
+ * stays open-coded (fnv1a_32_mix's header says why). */
+static inline uint32_t pcrec_dview_accept_hash(uint32_t h, const DView *v, int u)
+{
+    h = fnv1a_32_mix(h, (uint32_t)v->accept + 0x9e37u + (uint32_t)u * 0x2545u);
+    if (v->adist) h = fnv1a_32_mix(h, (uint32_t)v->adist);
+    if (v->edge) h = fnv1a_32_mix(h, (uint32_t)v->edge + 0x7f4au);
+    return h;
+}
 
 typedef struct {
     /* [M6.2 wave B, generalized in wave C] THE CLASS VIEWS — the SAME pre-set
@@ -2777,6 +3222,29 @@ typedef struct {
      * exact opposite of the zero-regression property this convention buys.
      * tests/codegen/run_endvar_identity.sh is the check that says so. */
     int      endvar;
+    /* [CHECKERS] U2b the GLOBAL checker vector `gchk` (checkers.md §3.2
+     * item 4): the interned tuple of the consumed-side checkers' states, part
+     * of the state's identity; 0 on a machine with no consumed-side checker
+     * (and the start tuple on one with). Construction-only, and NOT zeroed
+     * by minimization in general (r153 GCHK-ZERO-CLAIM): only a rebuild that
+     * merges states (`nparts < n`) starts from zeroed storage; a machine of
+     * at most one state, one with no merge, and an unminimized one keep
+     * their tuples. No reader after construction exists; U2c's priming
+     * reader must not rely on either value. */
+    int      gchk;
+    /* [CHECKERS] U2d THE PHASE AND THE SWITCH (checkers.md §3.9), present
+     * only on a REVERSE machine with an UPCOMING-side checker (a lookbehind):
+     * `phase` is part of the state's identity (PCREC_PHASE_ADMIT, the zero
+     * every other machine's states carry, or PCREC_PHASE_RESOLVE: below
+     * `search_from`, where no new accept may be made); `twin` is the switch
+     * `SW`, a labelled PARTIAL transition from an ADMIT state to its RESOLVE
+     * twin, encoded 1 + the twin's index, 0 = no switch (STOP: the twin is
+     * the dead state, or the state is RESOLVE, or the machine has no phase).
+     * Both are minimization inputs (the phase in the initial partition,
+     * `SW` a label) and both survive it. Read through `pcrec_dfa_phase` /
+     * `pcrec_dfa_twin`. */
+    uint8_t  phase;
+    int      twin;
     int     *tr;       /* [ncls] target dfa state or -1 = dead (arena) */
     /* [OPT-5] THE SCAN EDGE (src/opt/scanedge.c, docs/spec/tuning.md S2.18).
      * A maximal run of states that differ only in HOW MANY bytes of one fixed
@@ -2861,6 +3329,37 @@ typedef struct {
     const PcrecCpRange *iv;
     int         niv;
 } PcrecCtxSet;
+
+/* [CHECKERS] U2c-3 a machine's DECLINE FACTS (checkers.md §3.10), each one
+ * derivation stored with the machine and read by the reader whose hazard it
+ * names, never a stand-in:
+ *   resolves      the build has an UPCOMING-side checker: on the reverse
+ *                 machine, a RESOLVE phase below `search_from` (rev-end)
+ *   dist_accepts  some RUN-reachable accepting view carries `adist != 0`
+ *                 (view-aware, K174): the match end is not the accepting
+ *                 position (cover's walk depth)
+ * The third, `primed` (its start depends on more than the byte before: the
+ * seed and reseed sites), is the start-index column's and is read off it
+ * (`pcrec_dfa_primed`, r161: the machine fact, not the checker list's).
+ * All false on every checker-free machine. */
+typedef struct {
+    bool resolves, dist_accepts;
+    /* [NEVER-MATCH] K178 no RUN-reachable view accepts (the same walk as
+     * `dist_accepts`, from the live starts: an infeasible start-index cell
+     * is no start). Derived on EVERY machine at the build, before any pass
+     * rewrites `tr`; read through `pcrec_dfa_accepts_nowhere`. False = no
+     * proof, so a zeroed record claims nothing. */
+    bool accepts_nowhere;
+    /* [CHECKERS] U2e-2 r175 ANSWERS-2: on a `resolves` machine, the
+     * population `dist_accepts` is a fact about, per state: 1 where a
+     * REVERSE run reads that state as a view (`pcrec_dfa_edge_views`).
+     * Written by `pcrec_build_min_dfa` on the minimized machine, BEFORE any
+     * pass rewrites `tr` (the scan-edge pass deletes a chain's interior
+     * from the table, and the walk over `tr` would then miss the chain's
+     * members); read by the emitter's edge guard, fold and table. NULL
+     * elsewhere. Arena. */
+    const uint8_t *edge_read;
+} PcrecDfaFacts;
 
 typedef struct {
     DState  *st;       /* heap (realloc'd) */
@@ -2962,8 +3461,10 @@ typedef struct {
      * that compiles today cannot start failing because an optional machine
      * did not fit. */
     bool     optional;
-    /* [ENG-ABS] Set by `intern` when an OPTIONAL machine hit a cap. The
-     * machine is then partially built and must not be emitted; the emitter's
+    /* [ENG-ABS] Set when an OPTIONAL machine hit a cap: by `pcrec_build_dfa`'s
+     * DECLINE frame, the one writer, after the decline exit (`dfa_decline`,
+     * any cap, mid-closure or not; [CHECKERS] U2c-2). The machine is then
+     * partially built and must not be emitted; the emitter's
      * axis-G candidate reads this (through `Job.anchored_ok`) and selects the
      * search-and-filter fallback. Never set on a mandatory machine — that
      * path still `pcrec_ctx_fail`s. */
@@ -2995,6 +3496,28 @@ typedef struct {
      * state after the first byte is the ordinary construction's. An INPUT, so
      * `pcrec_build_min_dfa`'s memo keys on it; the build never writes it. */
     bool     notempty;
+    /* [CHECKERS] U2c-3 THE START-INDEX COLUMN (checkers.md §3.6), the
+     * generalization of `s1u[]`: `seedcol[row * natoms + u]` is the start
+     * state of a scan whose bytes before it drove the build NFA's priming
+     * table (`Nfa.prime`) to `row` and whose previous byte has context atom
+     * `u` (-1: dead). Row 0 is the start tuple, so row 0's entries ARE
+     * `s1u[]`. `nprime` 0 and `seedcol` NULL on a machine with no
+     * consumed-side checker, whose column is `s1u[]` itself. A remapped ROOT
+     * of minimization and of the scan-edge pass (§3.2 item 5). Read only
+     * through `pcrec_dfa_seed_of`. Arena. */
+    int      nprime;
+    int     *seedcol;
+    /* [CHECKERS] U2c-3 THE MACHINE-FACT RECORD (checkers.md §3.10): what a
+     * DECLINE reader asks of the machine, derived once by the build. */
+    PcrecDfaFacts facts;
+    /* [CHECKERS] r162 CHECKS-2 A TEST-ONLY LEVER: set by `pcrec_build_dfa`
+     * on a checker-product build when the environment names
+     * PCREC_DFA_HASH_COLLIDE, it makes every state hash to slot 0, so every
+     * intern lookup probes every state and the KEY COMPARE alone keeps
+     * states apart (the phase in the key: an ADMIT and a RESOLVE state of
+     * equal content). product_check's `collide` pass is its one reader;
+     * quadratic intern, never set on a default build. */
+    bool     hash_collide;
     int     *tab;      /* hash table (heap) */
     size_t   tabcap;
 } Dfa;
@@ -3097,6 +3620,10 @@ typedef struct {
      * knee is gone — but PFLW_SEL1 reports it, because the scale of the machine
      * the collapse avoided is the fact a reader of that value wants. */
     unsigned    prefilter_nfa_states;
+    /* K179 the exact NFA was never built (an NFA-cap arrival's retry builds
+     * the collapsed one directly): `prefilter_nfa_states` is then the cap it
+     * crossed, a lower bound. */
+    bool        prefilter_nfa_over;
     unsigned char prefilter_lang_why;
 
     /* [OPT-4] the emitted size that triggered PFLW_SIZECAP, and the cap it
@@ -3248,7 +3775,13 @@ enum {
      * filed repro — refuses at every position but `--tune=-2`/bare
      * `-fno-premul-table` before this rung; compiles at every position
      * after). */
-    ESEL_SIZE_CAP_RETRY       = 7
+    ESEL_SIZE_CAP_RETRY       = 7,
+    /* [CHECKERS] U3 step 3 (D206) `fit_rungs[]`'s `decline-product`: a
+     * compile whose lookaround the DFA hosted crossed a limit and shipped the
+     * compile without the lookaround DFA (limits.md §3.3.4a). APPENDED, so
+     * both range tests above keep their meaning; it outranks every other
+     * row's value (`FitCells.attrib_first`). */
+    ESEL_DECLINED_LOOK_DFA    = 8
 };
 
 /* [OPT-4] `EngineFit.prefilter_lang_why`. Ordered so that everything from
@@ -3282,8 +3815,9 @@ enum {
  * K53: a machine the design calls OPTIONAL was refusing patterns that compile
  * without it. `docs/design/anchored_match_unwrapped.md` §2/§5.2 promises "an
  * overflow is a selection outcome, never a diagnostic", and `build_anchored_
- * dfa` (src/core/compile.c) keeps that promise for the SUBSET-ELEMS budget by
- * saving and restoring `Ctx.dfa_overflowed` around the build. It could not
+ * dfa` (src/core/compile.c) keeps that promise for the SUBSET-ELEMS budget
+ * (an optional overflow declines and writes no `Ctx.dfa_overflowed`,
+ * src/ir/dfa.c `decline_arrival`). It could not
  * keep it for the emitted-BYTES budget, because that cap is applied to the
  * whole artifact AFTER all three machines have been emitted — at which point
  * the only instrument that can act is the driver's retry loop, which is what
@@ -3385,7 +3919,7 @@ enum {
  * ROLE is one cell with two spellings, keyed on the latched
  * `Ctx.dfa_was_engine`: `overflowed-dfa` or `overflowed-prefilter`. */
 enum {
-    ESEL_PASS = ESEL_SIZE_CAP_RETRY + 1,   /* this row attributes nothing here */
+    ESEL_PASS = ESEL_DECLINED_LOOK_DFA + 1, /* this row attributes nothing here */
     ESEL_ROLE                              /* the [SEL-1] role: overflowed-dfa/-prefilter */
 };
 enum { PFLW_PASS = PFLW_SIZECAP + 1 };     /* this row sets no collapse language */
@@ -3401,6 +3935,12 @@ typedef struct {
     unsigned char esel[2];   /* [FIT_KEPT]/[FIT_OFF]: an ESEL_* value, ESEL_PASS or ESEL_ROLE */
     unsigned char pflw;      /* a PFLW_* value, or PFLW_PASS */
     const char   *pfwhy;     /* a `"…%llu > %llu"` format over the carried size-cap figures */
+    /* [CHECKERS] U3 step 3 the ROW'S STAMP OUTRANKS THE WALK: the
+     * attribution walk returns the FIRST fired row carrying it ahead of the
+     * admission row and the latest ladder row (`fit_attrib_walk`). At most
+     * one row sets it (`fit_tables_selfcheck`); an omitted trailing member
+     * of a positional initializer is false, so no other row states it. */
+    bool          attrib_first;
 } FitCells;
 
 /* [DEC-FALLBACK] B6: A ROW'S `--list-axes` CELL (§4.2). The three fallback
@@ -3525,10 +4065,6 @@ struct PcrecMeasInherit {
     const struct mf_measures *kit;
     const PcrecFindChain *chain;
     const struct mf_analysis *analysis;
-    /* [REQ-EMPTYCAT] the walking attempt's restored walk arms (the harness
-     * lever's `restore=`, `PcrecHarnessOptions.walk_arms`): a part's walk
-     * takes the same parameters, so a split artifact is restored whole. */
-    unsigned walk_arms;
 };
 
 /* `ReqRun` and `ReqSet` — the necessary-run and necessary-set facts' value
@@ -3685,6 +4221,13 @@ typedef struct {
     Nfa    lmnfa;
     Dfa    lmdfa;
     bool   lm_built;
+    /* [CHECKERS] U2b the CHECKER BUILDS' scratch (checkers.md §3.3):
+     * each checker of a product build is built here (`pcrec_build_min_dfa`,
+     * src/opt/dfamemo.c) and copied out into the compile's arena as a
+     * `PcrecChkMachine` before the next; heap-held like the machines above,
+     * freed by `job_cleanup`, so a refusal mid-build strands nothing. */
+    Nfa    chknfa;
+    Dfa    chkdfa;
     /* the tree the gate read (the driver's `root`, NULL before the gate) */
     struct Ast *lm_root;
     int    engine;   /* PCREC_ENG_*: which DFA SHAPE (unanch/attempt) */
@@ -3870,6 +4413,10 @@ typedef struct {
      * once per attempt by `pcrec_entry_shape`, before the first entry;
      * `entry_shaped` says it has been. */
     unsigned entry_exported, entry_static;
+    /* [U3 3d-C] the public matcher entries another emitted function calls,
+     * each written once as its static twin `<prefix>__<name>`
+     * (`pcrec_entry_twinned`); same mask as the two above. */
+    unsigned entry_twin;
     bool entry_shaped;
     /* [COMPOUND] E0c: each entry's combinator on this attempt's shape, from
      * its `entry_rows[]` row (PcrecEntryComb + 1; 0 where the entry has no
@@ -4046,12 +4593,19 @@ typedef struct PendingRef {
     struct PendingRef  *next;
 } PendingRef;
 
+typedef struct PcrecFrame PcrecFrame;
+
 struct Ctx {
     Arena                arena;
     /* [XARCH-DEV] U3 the compile's one CPU target, derived once per attempt
      * (`pcrec_memfn_target_derive`, src/gen/memfn_sites.h's type) and read
      * through `pcrec_memfn_target`; NULL before. */
     const struct PcrecCpuTarget *cpu_target;
+    /* [CHECKERS] U3 step 3d-A which sides' priming walk `prime_pool_emit`
+     * emitted (index 0 forward, 1 reverse; src/gen/emit_dfa.c): the seed
+     * site's call is checked against THIS record, not against the
+     * predicate that decided the emission (r205 R-13 (c)). */
+    bool                 prime_walk_emitted[2];
     const char          *pat;
     size_t               patlen;
     size_t               pos;      /* parser cursor */
@@ -4137,8 +4691,8 @@ struct Ctx {
      * presence of a `(`. Seeded from PCREC_NO_CAPTURES at compile entry and
      * read at exactly one place, p_group_body's capturing-`(` hook, which is
      * what makes "--no-captures reproduces today's AST" true by construction
-     * rather than by a later erasure pass. Cleared for pcrec_count_groups and
-     * the syntax-query surfaces, which never emit. */
+     * rather than by a later erasure pass. Cleared for pcrec_count_groups'
+     * describe stop and the syntax-query surfaces, which never emit. */
     bool                 want_caps;
     /* [M4.5c] Produce the emitted-program listing alongside the artifact
      * (DD-8's `--emit-ir`). A QUERY, not a generation axis: it changes what
@@ -4180,8 +4734,10 @@ struct Ctx {
      * A PARSE-TIME RUNNING MAX, as it is in PCRE2, with ONE WRITER PER
      * CONSTRUCT and no walk: `\A`, `\b` and `\B` raise it to 1
      * (src/parse/mod_assertions.c), and a lookbehind raises it to its widest
-     * branch in characters (src/parse/mod_lookaround.c — at parse time for a
-     * call-free body, in `pcrec_lookaround_fix_widths` for a deferred one).
+     * branch in characters (src/parse/mod_lookaround.c — wherever its
+     * judging walk settles the width table: at parse time for an OUTERMOST
+     * body with no reference and no call, at `pcrec_postresolve` for a
+     * deferred one).
      * It is NOT derivable from the tree afterwards, which is why it is not a
      * fact accessor: `\A` and `^` are one node (the SUBJECT_START row) and
      * only `\A` counts, a one-character lookbehind becomes an A_CTX node, and
@@ -4199,6 +4755,13 @@ struct Ctx {
      * bounded — see PCREC_MAX_SUBSET_ELEMS in limits.h for the growth law and
      * the number. Charged in src/ir/dfa.c's intern(). */
     long long            subset_elems;
+    /* [CHECKERS] r162 (u2c3fix follow-up) THE CHECKER-READ COUNT: every
+     * tuple-slot examination a closure's checker read makes (src/ir/dfa.c
+     * `slot_live`, the one place a slot is examined), summed over the
+     * compile. An instrument, read by tests/core/product_check.c's READ
+     * RATIO row (a deterministic operation count in place of a CPU ratio);
+     * gates nothing. A read that bypassed `slot_live` would not count. */
+    long long            chk_reads;
     /* [OPT-RETRY-REUSE] The compile's machine memo (src/opt/dfamemo.c),
      * owned by `compile_driver` and lent to every attempt; NULL = none, and
      * `pcrec_build_min_dfa` then builds exactly as the two calls it wraps. */
@@ -4222,17 +4785,19 @@ struct Ctx {
      *
      * THE GENERAL MECHANISM: the DFA build reports "over budget" as a
      * RESULT the selector's existing fixpoint consumes, not as a special
-     * case at the `pcrec_ctx_fail` site. There is exactly one recovery point in
-     * this compiler (`compile_driver`'s single `setjmp`), so the fallback is
+     * case at the `pcrec_ctx_fail` site. There is exactly one FAIL recovery point in
+     * a compile (`compile_driver`'s `setjmp`; an optional DFA build's DECLINE
+     * frame receives only its declines, src/core/frame.c), so the fallback is
      * a ONE-SHOT RETRY of the whole pipeline rather than a second recovery
      * point wrapped around the DFA build — `src/core/compile.c`'s retry
      * loop is the only place that decides to retry, and
      * `src/opt/select_engine.c`'s `forces_dfa_overflow` is the only place
      * that reads these fields.
      *
-     * `dfa_overflowed` and `dfa_overflow_why` are WRITTEN by the two
-     * "pattern too complex" `pcrec_ctx_fail` sites in src/ir/dfa.c, immediately
-     * before the `longjmp` — plain fields on `Ctx` rather than arena text,
+     * `dfa_overflowed` and `dfa_overflow_why` are WRITTEN only by
+     * `decline_arrival`'s MANDATORY arm (src/ir/dfa.c; every cap incl. the NFA
+     * state cap, K179, is a row of `decline_kinds[]`), immediately before its
+     * refusal's `longjmp` (an optional decline writes neither, r160 F-1) — plain fields on `Ctx` rather than arena text,
      * because the retry decision runs in `compile_driver` AFTER
      * `job_cleanup`'s `pcrec_arena_free` has already run on the failed attempt.
      * `dfa_disabled` is the retry's own INPUT, seeded true only on the
@@ -4253,6 +4818,55 @@ struct Ctx {
      * the driver (src/core/compile.c builds island NFAs on it, and offers
      * no [SEL-1] retry: the VM cannot read the set). */
     bool                 island_route;
+    /* [CHECKERS] U3 step 1 PRODUCT-NODE-RECORD (checkers.md U3 step 1,
+     * r193 F2 ruling 1; r170 ruling 3 (a)): THE ATTEMPT's PRODUCT RECORD,
+     * written where the lowering row is recorded (src/parse/ctxnode.c
+     * `look_build_look`, on every A_LOOK whose row hosts the DFA as a
+     * checker), read by the askers of "is there a product node" (engine
+     * selection's island exclusion, `attempt-look`, the ONE WHY walk) in
+     * place of their whole-AST walks. `first`: the earliest (least
+     * `reg_at`) product node; `first_lb`: the earliest product LOOKBEHIND.
+     * NULL = none. The attempt is PRODUCT-BEARING exactly when `first` is
+     * set (the size policy's one meaning). Per attempt by construction: the
+     * driver zeroes the Ctx and parses again on every attempt. Read through
+     * `pcrec_look_product_first`/`_lb`. */
+    struct {
+        const struct Ast *first;
+        const struct Ast *first_lb;
+        /* [CHECKERS] U3 step 3 THE LATCHED DFA CONJUNCT (checkers.md U3
+         * "PRODUCT-BEARING HAS ONE MEANING", r194 F5): the attempt's engine
+         * choice was the DFA, written ONCE where selection writes the fit
+         * (src/opt/select_engine.c) and never recomputed from
+         * `job->fit.chosen`, whose later writer ([NEVER-MATCH],
+         * compile.c) must not make an attempt product-bearing. */
+        bool              dfa;
+    } product;
+    /* [CHECKERS] U3 step 3 SITE B (checkers.md U3 "The decline"): the
+     * running count of table cells this attempt's MANDATORY machines
+     * interned (a state's `ncls`, + `nchr` on an island; a priming row's
+     * `ncls`), counted at `intern` and the priming row loop (src/ir/dfa.c),
+     * tested against PCREC_MAX_LOOKAROUND_DFA_CELLS only on a
+     * product-bearing attempt. The trace's `acells`. */
+    long long            look_cells;
+    /* [CHECKERS] U3 step 3 SITE A ran on this attempt (the lower bound over
+     * the first mandatory NFA's checker entries, src/opt/dfamemo.c). */
+    bool                 look_lb_done;
+    /* [CHECKERS] U3 step 3 THE LAST MANDATORY DECLINE ARRIVAL, as DATA
+     * (`decline_arrival`, src/ir/dfa.c, beside `dfa_overflowed`): its
+     * `decline_kinds[]` row and argument, so `pcrec_decline_render` renders
+     * its WHY under any prefix and `pcrec_decline_site` names it, without
+     * parsing `dfa_overflow_why` (u9's first step). */
+    struct {
+        bool        set;
+        int         kind;
+        long long   limit, limit2;
+        const char *what;
+    } decline;
+    /* [CHECKERS] U3 step 3 the declined lookaround DFA's WHY on the retry
+     * (seeded by `compile_driver` from the `decline-product` row's carry
+     * when that row fired; "" otherwise), read by selection's
+     * `look-declined` row (src/opt/select_engine.c). */
+    char                 look_decline_why[PCREC_DFA_OVERFLOW_WHY_LEN];
 
     /* [OPT-4] WHY THIS ATTEMPT IS BUILDING THE COLLAPSED PREFILTER, or
      * `CR_NONE` if it is not. Ruling B's whole selector: the collapse is never
@@ -4307,6 +4921,13 @@ struct Ctx {
      * `req-use` rows and the hybrid prefilter's re-entry (`Job.req_handoff_vm`
      * names what they emit). A DFA artifact's handoff is untouched. */
     bool                 req_handoff_dropped;
+    /* K177 did the ladder's `decline-dfa-size` row FIRE on this compile? Then
+     * `dfa_disabled` is the DFA's SIZE, not an overflow: `dfa_overflow_why`
+     * carries the refused figures, and a DFA drop rung may have fired before
+     * it (`esel_of`'s premise check excludes this case). Its prefilter
+     * admission row is `overflow-drop`, whose listing `--emit-ir` never
+     * shows here: it refuses a DFA-chosen pattern before any size exists. */
+    bool                 dfa_size_declined;
 
     /* [OPT-4] ON THE ATTEMPT THAT OVERFLOWED, was the DFA to be the ENGINE?
      * Seeded by `compile_driver` alongside `dfa_disabled` and meaningful only
@@ -4325,24 +4946,48 @@ struct Ctx {
      * site reads the `pfwhy` cell. Grown by `fit_record` since B3. */
     const FitCells *const *fit_seq;
     int                  fit_nseq;
+    /* [CHECKERS] U2 the site of the build in progress (set by
+     * `pcrec_build_min_dfa`), read only by `pcrec_build_trace_refused`. */
+    const char          *build_site;
     bool                 dfa_overflowed;
     char                 dfa_overflow_why[PCREC_DFA_OVERFLOW_WHY_LEN];
     /* [LIM-2] N1: true iff THIS overflow is the auto-route work-budget
      * fallback (PCREC_MAX_AUTO_DFA_ELEMS) rather than a hard cap
      * (PCREC_MAX_SUBSET_ELEMS, the two state-count caps). Set ONLY at
      * dfa.c's new check, alongside `dfa_overflowed`/`dfa_overflow_why` and
-     * with the same "recorded unconditionally, read only by the retry"
-     * discipline. `compile_driver` reads it once, at the same point it
+     * with the same "written on the mandatory arm only, read only by the
+     * retry" discipline. `compile_driver` reads it once, at the same point it
      * reads `dfa_was_engine`, to decide whether the one-line stderr note
      * belongs on a successful fallback -- a hard-cap overflow's own
      * successful fallback prints nothing new, exactly as it does today. */
     bool                 dfa_overflow_is_budget;
+    /* K179 nonzero iff THIS overflow is the NFA state cap (`decline_kinds[]`'s
+     * `nfa-states` row, src/ir/dfa.c): the limit crossed. The exact NFA is the
+     * machine that just crossed it, so the retry's collapse rung builds the
+     * count-collapsed NFA directly (src/core/compile.c). Same discipline as
+     * `dfa_overflow_is_budget`; `compile_driver` latches and seeds it. */
+    long long            dfa_overflow_nfa_cap;
     /* [DD-14 wave B+C] THE CALL GRAPH, or NULL for a call-free pattern.
      * Built by `pcrec_callgraph_build` (src/opt/callgraph.c) AFTER every
      * rewriting pass and before emission — see that function's declaration for
      * why the position is load-bearing rather than convenient. Arena-owned and
-     * opaque: its readers are the emitter and nothing else. */
+     * opaque. Its readers: the emitter (src/gen/emit_vm.c), the splice bound
+     * (src/ir/nfa.c) and src/opt/lower_enc.c's assert; it stays NULL for a
+     * call-free pattern even when the group table below exists. */
     struct CallGraph    *callgraph;
+    /* [VLOOKBEHIND] stage 2 THE GROUP TABLE (`PcrecGroupTab`, declared with
+     * the width entries), or NULL when the pattern has neither a call nor a
+     * deferred lookbehind. WRITER: `pcrec_callgraph_build`, the only one.
+     * READERS, through the accessor `pcrec_group_table`: the judging walk
+     * (src/parse/mod_lookaround.c, at `pcrec_postresolve`) and the lookbehind
+     * entries (src/opt/mrl.c, by parameter). */
+    const PcrecGroupTab *grouptab;
+    /* [VLOOKBEHIND] stage 2: how many lookbehind bodies the parser is inside
+     * right now. A lookbehind closing at depth 0 is OUTERMOST and is judged
+     * there (or deferred); a nested one waits for its outermost's walk
+     * (vlookbehind.md §6.2.2 step 5). Written only by module `lookaround`'s
+     * port, around its body parse. */
+    int                  lb_open;
     /* [M6.3] module `named-groups`: every DECLARED (name, group-number)
      * pair, threaded as an arena-allocated singly linked list in
      * declaration (opening-paren) order — `named_groups` is the head,
@@ -4468,6 +5113,21 @@ struct Ctx {
      * above already have this shape; this field is the same idiom applied
      * to `pcrec_ctx_nomem`'s own arrival. */
     bool                 failed_nomem;
+    /* [ARENA-SCOPES] D-7 THE LENT CHANNEL ([K163]): true while a nested part
+     * compile runs under this Ctx (`pcrec_ctx_lend`/`pcrec_ctx_unlend`,
+     * compound.c `walk_part` only), and the uses of this Ctx's error channel
+     * counted meanwhile by `pcrec_err_chan` (an ALLOCATION through an Arena
+     * or a StrBuf whose `.cx` is this Ctx, made from inside the inner
+     * compile's recovery point; a refusal-only use longjmps before the
+     * count is read and is covered by the scanner's seam rule instead).
+     * The count is `chan_uses - lent_base`: `pcrec_err_chan` bumps
+     * `chan_uses` on EVERY use, lent or not (one add on the hot path, no
+     * flag read, lane f4flag), and `pcrec_ctx_lend` snapshots it into
+     * `lent_base`. WRITTEN and READ by arena.c only; zeroed per attempt by
+     * the same memset as `failed_nomem`. */
+    bool                 lent;
+    uint64_t             chan_uses;
+    uint64_t             lent_base;
     /* [REL-1.11] THE PER-COMPILE ENABLED FEATURE SET. Resolved ONCE by
      * `compile_driver` from `pcrec_options.features` (NULL = the CLI's own
      * bare-invocation default, `pcrec_default_features`), via the PURE
@@ -4488,12 +5148,27 @@ struct Ctx {
     char                 enabled_label[24];
     char                 enabled_modules[512];
     jmp_buf              jb;
+    /* [CHECKERS] U2c-2 THE INNERMOST RECOVERY FRAME (`PcrecFrame`, below;
+     * src/core/frame.c): the stack every landing arms and lands through.
+     * `compile_driver`'s FAIL frame (its buffer is `jb` above) is the bottom;
+     * an optional DFA build's DECLINE frame sits above it while the build
+     * runs, and `--emit-facts`' force loop arms a FAIL frame per forced ask
+     * (r163 R-7). `pcrec_ctx_fail`/`pcrec_ctx_nomem` raise to the innermost
+     * frame that receives them (`pcrec_frame_raise`); NULL where no frame is
+     * armed (a throwaway Ctx's doorway: the raise falls back to `jb`). */
+    PcrecFrame          *frame;
+    /* [CHECKERS] r163 R-2 THE OPEN SUB-PARSES (`ParseSave`, below), newest
+     * first: each holds the parse context its sub-parse swapped out, so the
+     * recovery frame's `parse-context` row can put the context back when a
+     * jump skips the sub-parse's own restore. NULL while no sub-parse runs. */
+    struct ParseSave    *psave;
     pcrec_error         *err;
     const pcrec_options *opt;
     /* [K79] the CALLER's `-p` prefix. `opt->prefix` is the placeholder
      * (PCREC_PREFIX_PLACEHOLDER) on every emitting compile; this is what
      * `pcrec_sb_render_prefix` and `pcrec_ctx_fail`'s message render put
-     * back. NULL on a compile that emits nothing (`pcrec_count_groups`). */
+     * back. The default options' prefix on the describe route
+     * (`pcrec_count_groups`), which renders nothing. */
     const char          *user_prefix;
     /* [EMIT-ENTRIES] the driver-tier emission input (PcrecEmitIn above), or
      * NULL: the default request. Read only through `pcrec_entry_linkage`. */
@@ -4540,12 +5215,19 @@ struct Ctx {
     Job                 *job;
 };
 
+/* [CHECKERS] U2e-2 R3: the compile's harness levers (NULL on every shipped
+ * compile: `PcrecEmitIn.harness` is the harness entry's alone). */
+static inline const PcrecHarnessOptions *pcrec_harness_of(const Ctx *cx)
+{
+    return cx->emit_in ? cx->emit_in->harness : NULL;
+}
+
 /* [KIT-VERIFY] U1 Z2 is this compile the harness lever's `--harness=kit-proof`
  * (PcrecHarnessOptions.kit_proof)? Read only by the KITPROOF trace record
  * (the lever changes no byte). False on every shipped compile. */
 static inline bool pcrec_kit_proof_routed(const Ctx *cx)
 {
-    return cx->emit_in && cx->emit_in->harness && cx->emit_in->harness->kit_proof;
+    return pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_KIT_PROOF);
 }
 
 /* [UTF-VALID] Raises `Ctx.lb_max` (PCRE2's `max_lookbehind` fact) to `n`
@@ -4568,6 +5250,66 @@ static inline int pcrec_lb_max(const Ctx *cx)
  * includes it, so "no post-parse pass reads cx->mods" is a compile error
  * rather than a review finding. Seed it before any parse or doorway call. */
 void pcrec_parse_mods_init(Ctx *cx);         /* src/parse/parse.c */
+
+/* [CHECKERS] r163 R-2 A SUB-PARSE's saved PARSE CONTEXT: every Ctx field the
+ * parser reads or writes as its running state, as it stood before the
+ * sub-parse swapped in another text (`\Z`'s definition, src/parse/
+ * definitions.c; an `.rxt` definition, src/parse/rxt_compose.c), and the
+ * sub-parse's own options. ONE spelling of the swap for both, and arena
+ * memory, never a stack frame: `Ctx.opt` points at `subopt` while the
+ * sub-parse runs, and a jump that skips the sub-parse's return must leave
+ * nothing pointing into a dead frame. `pcrec_parse_sub_enter` pushes one
+ * (on `Ctx.psave`), `pcrec_parse_sub_leave` restores and pops it on the
+ * normal return; the recovery frame's `parse-context` row (src/core/
+ * frame.c) restores and pops every record above its mark on a jump. */
+typedef struct ParseSave {
+    struct ParseSave    *outer;
+    const char          *pat;
+    size_t               patlen, pos, optrun_end;
+    int                  depth, lb_open;
+    bool                 in_quote;
+    unsigned             ncap, enabled_features;
+    ParseMods           *mods;
+    const pcrec_options *opt;
+    NamedGroup          *named_groups;
+    unsigned             n_named_groups;
+    PendingRef          *pending_refs;
+    unsigned             n_pending_refs;
+    const struct RxtDef *code_def;
+    pcrec_options        subopt;
+} ParseSave;
+
+/* Puts `s`'s saved context back into `cx`: the one restore, read by
+ * `pcrec_parse_sub_leave` and by the frame's row. */
+static inline void pcrec_parse_ctx_restore(Ctx *cx, const ParseSave *s)
+{
+    cx->pat = s->pat;
+    cx->patlen = s->patlen;
+    cx->pos = s->pos;
+    cx->optrun_end = s->optrun_end;
+    cx->depth = s->depth;
+    cx->lb_open = s->lb_open;
+    cx->in_quote = s->in_quote;
+    cx->ncap = s->ncap;
+    cx->enabled_features = s->enabled_features;
+    cx->mods = s->mods;
+    cx->opt = s->opt;
+    cx->named_groups = s->named_groups;
+    cx->n_named_groups = s->n_named_groups;
+    cx->pending_refs = s->pending_refs;
+    cx->n_pending_refs = s->n_pending_refs;
+    cx->code_def = s->code_def;
+}
+
+/* Starts a sub-parse of `pat` (src/parse/parse.c): saves the context, sets
+ * the cursor to the text's start at depth 0 outside any quote, and swaps in
+ * a copy of the caller's options whose flag word is `flags`. Everything else
+ * (the capture count, the group lists, the feature set, the code port's
+ * definition) is the caller's to set after, and then the caller seeds the
+ * scoped modifiers (`pcrec_parse_mods_init`, which reads the swapped flags
+ * and the feature set). `pcrec_parse_sub_leave` restores the saved context. */
+void pcrec_parse_sub_enter(Ctx *cx, const char *pat, uint64_t flags);
+void pcrec_parse_sub_leave(Ctx *cx);
 
 /* PARSE-1: what `p_alt` reports about the alternation it just parsed.
  *
@@ -4603,6 +5345,81 @@ void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
  * `pos` is 0 (whole-pattern) at every site: an allocation failure is a property
  * of the pattern's total cost, not of a byte in it. */
 void pcrec_ctx_nomem(Ctx *cx) __attribute__((noreturn));
+
+/* [CHECKERS] U2c-2 THE RECOVERY FRAME (docs/design/checkers.md §3.11, "The
+ * ONE decline exit"; decisions.md D109 addendum, which quotes the owner's
+ * frame-unwind direction of 2026-12-03 in full). A FRAME is one landing of a
+ * non-local exit inside a compile ATTEMPT: its `jmp_buf`, its KIND, the
+ * frame below it, and the MARK of every per-attempt registry a jump to it
+ * can skip, taken when it is armed. The registries are ONE declared table
+ * (`unwind_rows[]`, frame.c): a row is a mark, an unwind-to-mark and the
+ * frame kinds it applies to, so no landing carries cleanup code of its own.
+ * Heap a jump can skip is forbidden by construction (it is Dfa- or
+ * Job-owned, a scope entry, or arena), so the rows are the state a jump
+ * strands: the arena's scopes and (DECLINE frames only) its top, the Ctx
+ * and Job fields an attempt raises around a window (`cx->opt`, the build
+ * site, the facts' quiet depth and arms, the open sub-parses' context) and,
+ * in a trace build, the candidate predicate stack, its quiet depth and the
+ * running conjunct.
+ *
+ * WHICH FRAME RECEIVES AN EXIT is ONE declared table too (r160 U1, r163
+ * R-7; `frame_receives[]`, frame.c): a raise walks from the innermost frame
+ * outward and lands in the first frame that RECEIVES its exit, passing the
+ * frames that PASS it; a frame that REFUSES it is an internal error.
+ *
+ *   FAIL     receives `pcrec_ctx_fail`/`pcrec_ctx_nomem`: `compile_driver`'s,
+ *            armed per attempt on `cx.jb`, and `--emit-facts`' per forced
+ *            ask (src/facts/facts.c), whose landing marks that one fact
+ *            `absent` and RESUMES the loop at the next;
+ *   DECLINE  receives only the declines of an OPTIONAL construction
+ *            (`dfa_decline`'s table, src/ir/dfa.c), and PASSES a failure:
+ *            armed by `decline_framed` (src/ir/dfa.c) around either body
+ *            of an optional machine (its build, or the NFA's priming walk
+ *            under its host's frame). Never a refusal or an allocation
+ *            failure (K60's class, D109 addendum).
+ *
+ * `pcrec_frame_arm` takes the marks and pushes the frame; `pcrec_frame_land`
+ * unwinds every row that applies to the frame's kind to its mark (newest row
+ * first) and makes the frame the innermost again, discarding any frame the
+ * jump skipped (a stale arm), running the rows with the frame already
+ * popped so a raising row goes outward and the landing never re-enters
+ * itself (r165 R-3); `pcrec_frame_pop` is the normal exit (out of
+ * order: internal error); `pcrec_frame_raise` is the ONE jump. Landings
+ * OUTSIDE an attempt are out of the mechanism by construction: the three
+ * `syntax_dump.c` doorways and the unit-test drivers own a one-shot Ctx that
+ * dies at their landing and arm no frame (FRAME-DOORWAYS); a failure there
+ * raises to `Ctx.jb`. */
+typedef enum { PCREC_FRAME_FAIL, PCREC_FRAME_DECLINE, PCREC_FRAME_KINDS } PcrecFrameKind;
+/* The exits a raise carries (the rows of `frame_receives[]`). */
+typedef enum { PCREC_EXIT_FAIL, PCREC_EXIT_DECLINE, PCREC_EXIT_N } PcrecExit;
+enum {
+    PCREC_UNWIND_ARENA_TOP,   /* the arena's top (DECLINE frames; unwound last) */
+    PCREC_UNWIND_SCOPES,      /* the arena's open scopes (`Arena.open`) */
+    PCREC_UNWIND_OPT,         /* `Ctx.opt`, swapped around a world's fill */
+    PCREC_UNWIND_BUILD_SITE,  /* `Ctx.build_site`, set around a DFA build */
+    PCREC_UNWIND_FACTS_QUIET, /* `PatFacts.quiet`, raised around a quiet walk */
+    PCREC_UNWIND_FACTS_ARMS,  /* `PatFacts.arms_seen`, swapped per derivation */
+    PCREC_UNWIND_PARSE,       /* `Ctx.psave`, the open sub-parses' context */
+#ifdef PCREC_CAND_TRACE
+    PCREC_UNWIND_CAND,        /* [CAND-PATH-READS] the predicate stack + quiet */
+    PCREC_UNWIND_COMP_READING,/* the running conjunct (`pcrec_comp_reading`) */
+#endif
+    PCREC_UNWIND_N
+};
+/* One row's mark: two words, each row's own meaning (frame.c). */
+typedef struct { uintptr_t a, b; } PcrecMark;
+struct PcrecFrame {
+    jmp_buf        *jb;
+    PcrecFrameKind  kind;
+    PcrecFrame     *outer;
+    PcrecMark       mark[PCREC_UNWIND_N];
+    bool            landing;   /* its rows are running (r165 R-3: no re-entry) */
+};
+void pcrec_frame_arm(Ctx *cx, PcrecFrame *f, jmp_buf *jb, PcrecFrameKind kind);
+void pcrec_frame_land(Ctx *cx, PcrecFrame *f);
+void pcrec_frame_pop(Ctx *cx, PcrecFrame *f);
+void pcrec_frame_raise(Ctx *cx, PcrecExit e) __attribute__((noreturn));
+void pcrec_frame_decline(Ctx *cx) __attribute__((noreturn));
 
 /* ---- syntax construct registry (D24 / SR-1) ----
  *
@@ -5317,19 +6134,118 @@ Ast *pcrec_ast_ctx(Ctx *cx, const PcrecCpRange *iv, int n, uint16_t fn);
  * CTXFN_SUBJECT_END) as the context node: no set, spelled as an anchor. */
 Ast *pcrec_ast_pin(Ctx *cx, uint16_t fn);
 
-/* [UCP] U2 T3, a lookaround's lowering (src/parse/ctxnode.c): the ordered
- * first-match rows as DATA — name, deny flag, one-line predicate, its test,
- * and whether the row builds the context node — and the walk. */
+/* [CHECKERS] THE ONE LOWERING TABLE of a lookaround (src/parse/ctxnode.c;
+ * docs/design/checkers.md §2.1, widened from [UCP] U2's T3): ordered
+ * first-match rows, walked by `PCREC_FIRST_ROW`; each row is DATA (name, deny
+ * flag, one-line predicate, its test) plus its ACTION record (what it builds)
+ * and its per-host columns, read off a built node through
+ * `pcrec_look_row_of`, never by position. Rows `ctx-node` and `lookaround`;
+ * `product` (U2) and `end-mark` (U4) join with the units that admit them,
+ * with their host and reach values. */
+typedef enum {
+    LOOK_BUILD_CTX,     /* replaces the lookaround with an A_CTX */
+    LOOK_BUILD_LOOK     /* builds the A_LOOK, stamped and carrying its row */
+} PcrecLookAct;
+/* What runs the node on the DFA. The erase a build records is DERIVED from
+ * this column (`pcrec_look_erased`), never declared. */
+typedef enum {
+    LOOK_DFA_CTX,       /* the A_CTX the row builds */
+    LOOK_DFA_NONE,      /* excluded: the DFA erases it */
+    /* [CHECKERS] U2b CHECKER COMPONENTS (checkers.md §3): under a
+     * PRODUCT record the node lowers to an `N_CHK` over the build's checker
+     * list, under ERASE to an epsilon. No row of `pcrec_look_rows[]` names
+     * it yet (the `product` row is U2c's), so only a caller that points a
+     * node at its own row reaches it (tests/core/product_check.c). */
+    LOOK_DFA_CHECKER
+} PcrecLookDfaHost;
+/* [CHECKERS] U2e the `product` row's admission (checkers.md §6.1), the ONE
+ * home of "this body can be a checker" (ADMISSION-COPY): a capture-free,
+ * assertion-free, cut-free, reference-free body whose every repeat is
+ * bounded. The checker build ASSERTS the recorded row and keeps only a
+ * structural invariant over the NFA kinds. */
+bool pcrec_look_product_body_ok(const Ast *body);
+/* What runs the node on the VM. */
+typedef enum {
+    LOOK_VM_CTX,        /* the A_CTX the row builds */
+    LOOK_VM_INLINE      /* `vm_look`/`vm_look_behind`, today's inline code */
+} PcrecLookVmHost;
+/* The CHARACTERS reach before the position (PCRE2's `max_lookbehind`, the
+ * value `pcrec_lb_raise` takes), as a function of the node. [CHECKERS]
+ * U2e-2 R4: the "two BYTES columns" this comment once reserved are RETIRED
+ * (checkers.md (b), r167 D5): the byte reach depends on the encoding's
+ * lowering of the body, so it is measured on the BUILT checker
+ * (`PcrecChkMachine.reach`) and folded per side by `pcrec_nfa_side_reach`;
+ * this column stays the character reach, known at the port. */
+typedef enum {
+    LOOK_REACH_ONE,     /* one character (a lookbehind) */
+    LOOK_REACH_WIDTHS   /* the widest branch of the width table, 0 pending */
+} PcrecLookReach;
+/* What a row's test fills when it admits: the context node's set. */
 typedef struct {
-    const char *name;
-    uint64_t    deny;
-    const char *applies_desc;
-    bool (*applies)(Ctx *cx, const Ast *body, PcrecCpSet *set);
-    bool        ctx;
+    PcrecCpSet set;
+} PcrecLookEvidence;
+/* The lookaround the port parsed, handed to the row action: the body, the
+ * three flags, the offset and dispatching registry row (the stamp's NAME and
+ * OFFSET carrier, K110), and `nbranch`. There is no width-table input: every
+ * lookbehind is PENDING at lowering and the judging walk settles the table,
+ * so the A_LOOK action writes `widths = NULL`. */
+typedef struct {
+    Ast             *body;
+    bool             behind, neg, atomic;
+    size_t           at;
+    const RegRow    *rw;
+    int              nbranch;
+} PcrecLookIn;
+typedef struct PcrecLookRow {
+    const char       *name;
+    uint64_t          deny;
+    const char       *applies_desc;
+    bool            (*applies)(Ctx *cx, const Ast *body, PcrecLookEvidence *ev);
+    PcrecLookAct      act;
+    PcrecLookDfaHost  dfa_host;
+    PcrecLookVmHost   vm_host;
+    unsigned          mask;    /* ENGM_* the node admits (the engine verdict's `look-row`) */
+    PcrecLookReach    reach;
+    /* [CHECKERS] U2e the row's TEST-ONLY lever (not listed by
+     * `--list-axes`, whose `cli_flag` cell is the deny's spelling, U3 step
+     * 2); U2e-2 R3: a lever ID of src/core/harness_levers.def (LEVER_NONE:
+     * none, the row is live or denied by `deny`). NOT READ by the
+     * admission since U3 step 2: `t3_product_applies` is the gate (it reads
+     * LEVER_PRODUCT itself); the column is display-free and goes at step
+     * 4a/4c (r196 CHECKS-3). */
+    PcrecLeverId      lever;
+    /* [CHECKERS] U3 step 2 (r193 F1): a flag KEY under which the row is
+     * TRANSPARENT exactly as under `deny`: a caller's force of a route the
+     * row's DFA host contradicts (`PCREC_FORCE_PREFILTER` on the `product`
+     * row: a forced VM hybrid keeps the lookaround on the VM). 0: none. */
+    uint64_t          yields_to;
 } PcrecLookRow;
 extern const PcrecLookRow pcrec_look_rows[];
 extern const int pcrec_look_nrows;
-Ast *pcrec_look_t3(Ctx *cx, const Ast *body, bool behind, bool neg);
+/* The node the first admitting, undenied row builds for the lookaround `in`
+ * (an A_CTX, or the A_LOOK carrying its row). */
+Ast *pcrec_look_lower(Ctx *cx, const PcrecLookIn *in);
+/* The lowering row an A_LOOK records, the ONE read of its `row` field; a loud
+ * internal error on a node with none (a skipped writer) or on a non-A_LOOK. */
+const PcrecLookRow *pcrec_look_row_of(Ctx *cx, const Ast *a);
+/* True when `a` is a lookaround whose recorded lowering row hosts the DFA as
+ * a checker product (`LOOK_DFA_CHECKER`): the ONE per-node product test
+ * (r168b F6), read by engine selection's rows and the checker build. */
+bool pcrec_look_is_product(Ctx *cx, const Ast *a);
+/* [CHECKERS] U3 step 1 PRODUCT-NODE-RECORD: the attempt's earliest product
+ * node (the product-bearing bit) and earliest product lookbehind, NULL =
+ * none; the record `look_build_look` writes (`Ctx.product`). */
+static inline const Ast *pcrec_look_product_first(const Ctx *cx) { return cx->product.first; }
+static inline const Ast *pcrec_look_product_first_lb(const Ctx *cx) { return cx->product.first_lb; }
+/* [CHECKERS] U3 step 3 THE PRODUCT-BEARING BIT (checkers.md U3, the size
+ * policy's one meaning): a product node is recorded AND the attempt's latched
+ * engine choice is the DFA. Sites A, B and C and `decline-product` read it. */
+static inline bool pcrec_look_product_bearing(const Ctx *cx)
+{
+    return cx->product.first && cx->product.dfa;
+}
+/* The CHARACTERS reach of an A_LOOK, read through its row's column. */
+int pcrec_look_reach_chars(Ctx *cx, const Ast *look);
 /* [M6.4.2 / SR-8, D67] THE STAMP, and the ONE call that applies it.
  *
  * A module's producer calls this on every node it creates, with the row it was
@@ -5342,7 +6258,9 @@ Ast *pcrec_look_t3(Ctx *cx, const Ast *body, bool behind, bool neg);
  * moments and drifting, and a node that survives a rewrite keeps its offset.
  *
  * A PRODUCER THAT FORGETS TO CALL IT yields nodes claiming BOTH engines, which
- * is the UNSOUND direction on purpose (D67 contract note 2). What catches that
+ * is the UNSOUND direction on purpose (D67 contract note 2) -- EXCEPT for an
+ * A_LOOK, whose unstamped node is a loud internal error at the engine verdict
+ * (plant S3719). What catches the rest
  * is `tests/registry/registry_check.c`'s generic tripwire — every VM_ONLY row
  * with a producer must refuse `--engine=dfa` BY NAME — not a lucky default. */
 void pcrec_ast_stamp(Ast *a, const RegRow *rw, size_t at);
@@ -5880,7 +6798,9 @@ struct RegRow {
 
 /* [M6.4.2 / SR-8] The engines mask a node contributes to the pattern-wide AND.
  * ONE reader of `Ast.reg`, so "an unstamped node claims both engines" is
- * written once rather than at every consultation site. */
+ * written once rather than at every consultation site. Not asked for an
+ * A_LOOK: its engines are its lowering row's mask (the engine verdict's
+ * `look-row`, src/opt/select_engine.c); its stamp names it. */
 static inline unsigned pcrec_ast_engines(const Ast *a)
 {
     return a->reg ? a->reg->engines : (ENGM_DFA | ENGM_VM);
@@ -5908,7 +6828,10 @@ static inline unsigned pcrec_ast_engines(const Ast *a)
  * also redundant, since a callee is visited at its own LEXICAL position by
  * this same walk regardless. Both callers of this function run BEFORE the
  * call graph binds `.body`, when it is still NULL, so the decline is
- * load-bearing rather than merely correct. */
+ * load-bearing rather than merely correct. (r195 EQUIV-4: that was the two
+ * original callers; the engine selector's record-binding visit runs AFTER the
+ * call graph binds `.body`, where the non-follow is what keeps `(a(?1))` from
+ * looping.) */
 typedef void (*AstVisit)(void *ud, const Ast *a);
 
 /* Iterative pre-order visit over the AST, bounded by NESTING depth rather than
@@ -6190,29 +7113,34 @@ const RegDef *pcrec_def_resolve_operand(const Ctx *cx, const RegRow *rw,
 /* [DD-14.LB] MODULE `lookaround`'s HALF OF THE DEFERRED WIDTH RE-CHECK — the
  * §2.5 fixed-width rule, asked a SECOND TIME, at a second TIMING.
  *
- * THE RULE STAYS IN THE MODULE AND THE TIMING LIVES IN THE PASS. That split
- * is the whole point of these two declarations: `pcrec_postresolve` knows
- * WHEN the graph exists and in what ORDER to visit, and knows nothing about
- * lookbehind widths; this file's implementation knows the width rule and its
- * three refusal sentences, and knows nothing about the call graph. A pass
- * that inlined the rule would be a SECOND derivation of "is this branch
- * fixed-width" for the hook's to disagree with — the failure `u.look.widths`
- * is stored to prevent one level down.
+ * THE RULE STAYS IN THE MODULE AND THE TIMING LIVES IN THE PASS:
+ * `pcrec_postresolve` knows WHEN the group table exists; this module's
+ * implementation owns the rest (the pending lookbehinds' collection and
+ * ascending ORDER, the judging walk, the refusal sentences), in one driver
+ * both timings call. A pass that inlined the rule would be a SECOND
+ * derivation of the rule for the hook's to disagree with — the failure
+ * `u.look.widths` is stored to prevent one level down.
  *
- * `_pending` answers "did the hook defer this node": true exactly for an
- * `A_LOOK` that is a lookbehind whose `widths` is still NULL. `_fix_widths`
- * resolves such a node — filling `u.look.widths` — or refuses via `pcrec_ctx_fail`
- * at `u.look.at` with the hook's own wording, BYTE FOR BYTE (the doorway
- * epilogue `pcrec_ext_finish` is itself `pcrec_ctx_fail(cx, at, "%s", msg)`, so the
- * two paths render identically by construction and not by transcription). It
- * is a no-op on any node `_pending` declines, so a future second caller
- * cannot use it to re-derive an already-resolved table. */
+ * `_pending` answers "is this lookbehind not yet JUDGED": true exactly for
+ * an `A_LOOK` that is a lookbehind whose `widths` is still NULL. A refusal
+ * at either timing renders with the hook's own wording, BYTE FOR BYTE (the
+ * doorway epilogue `pcrec_ext_finish` is itself `pcrec_ctx_fail(cx, at, "%s",
+ * msg)`, so the two paths render identically by construction and not by
+ * transcription). */
 bool pcrec_lookaround_width_pending(const Ast *a);
-/* K127: `recurses` is the call graph's answer to "does this lookbehind's
- * length computation re-enter a group containing the lookbehind"
- * (`pcrec_callgraph_lookbehind_recurses`); true refuses as UNBOUNDED, at
- * the recorded offset, before the width rule is asked. */
-void pcrec_lookaround_fix_widths(Ctx *cx, Ast *a, bool recurses);
+/* [VLOOKBEHIND] stage 2 THE JUDGING WALK's postresolve entry
+ * (vlookbehind.md §6.2.2): judges every lookbehind still pending in the
+ * final tree `root`, in ASCENDING `u.look.at`, with the group table — each
+ * walked in libpcre2's written order, meeting and judging the lookbehinds on
+ * the way — and fills each `u.look.widths`, or refuses (`pcrec_ctx_fail`)
+ * at the offset of the INNERMOST lookbehind being walked. It is the parse
+ * hook's own pending driver run at the later timing (r146 STRUCTURE-6), and
+ * a no-op that allocates nothing when nothing is pending. */
+void pcrec_lookaround_judge_pending(Ctx *cx, Ast *root);
+/* Does `root`'s tree hold a lookbehind still pending (one
+ * `pcrec_lookaround_judge_pending` would judge)? O(N); the describe route's
+ * early-stop ask (compile_driver). */
+bool pcrec_lookaround_any_pending(const Ast *root);
 
 /* K123: splits a lookbehind body into its `nbr` TOP-LEVEL branches, written
  * order, into `out[0..nbr-1]`. `nbr` (the parse's `AltInfo.nbr`, stored as
@@ -6294,8 +7222,10 @@ ExtResult pcrec_rcport_rel(Ctx *cx, const RegRow *rw, ExtWant want,
 /*   pcrec_rcport_define  `(?(DEFINE)...)` — D71 item 4. NOT a call: it is the
  *                        DEFINITION half, lowered as the `{0}`-callee shape
  *                        (an `A_REP` with rmin == rmax == 0 over the body,
- *                        the node `(?:BODY){0}` already produces), so no
- *                        pass below the parser gained a line for it. Its row
+ *                        the node `(?:BODY){0}` already produces) plus
+ *                        the DEFINITION-ONLY mark `u.rep.defonly`, which
+ *                        only the lookbehind length rule reads ([VLOOKBEHIND]
+ *                        stage 2); no emitting pass reads it. Its row
  *                        is tailed `DEFINE)` on the `(?(` doorway and is the
  *                        one row in this module that is NOT VM_ONLY — see
  *                        the port's own header for the measurement. */
@@ -6345,7 +7275,11 @@ Ast *pcrec_bref_resolve(Ctx *cx, Ast *root);
  * atomic/possessive operator, and even where it IS a superset its leftmost
  * SPAN differs from the true one on a large fraction of subjects — measured,
  * §7.2 — so the exact anchored window `engine_m4.md` §6.1's hybrid needs
- * cannot be had. src/opt/atomic.c, beside the other two tree predicates. */
+ * cannot be had. Also read by module `lookaround`'s parse hook
+ * ([VLOOKBEHIND] stage 2, vlookbehind.md §6.2.2): an outermost lookbehind
+ * whose body holds a backreference (or a call) is DEFERRED to postresolve,
+ * where the group table exists. src/opt/atomic.c, beside the other two
+ * tree predicates. */
 bool pcrec_has_bref(const Ast *a);
 
 /* THE MARKED SET (§3.2.4): `mark[g]` becomes true for every group number some
@@ -6406,16 +7340,24 @@ bool pcrec_has_live_capture(const Ast *a);
  * header carries the full argument and the two witnesses. It must equally run
  * BEFORE emission, since the emitter reads `.body`, `link` and `minw`.
  *
- * IT DOES FOUR THINGS: binds `.body` for every call from the FINAL tree; sets
- * `link = CALL_LINKAGE` on every node (§6.3 — the arena's `CALL_SPLICE` is
- * the wrong default in the unsound direction, a spliced recursive call being
- * an infinite emitter); runs §4.4b's `minw` Kleene fixpoint; and runs
- * [DD-14.LB]'s `maxw` fixpoint, its MIRROR IN EVERY SENSE INCLUDING THE ONE
- * THAT MATTERS (it descends from `PCREC_W_UNBOUNDED` where `minw` descends
- * from `PCREC_MINW_MAX`, because over-estimating is `pcrec_cwmax`'s free
- * direction and under-estimating is its miscompile); and runs [M5.0] stage
- * 2's `cwmin` fixpoint beside them (CHARACTERS — the `maxw` fixpoint became
- * `cwmax` in the same change, utf8_design.md §5.6.2).
+ * WHAT IT DOES, for a pattern with a call: binds `.body` for every call from
+ * the FINAL tree; sets `link = CALL_LINKAGE` on every node (§6.3 — the
+ * arena's `CALL_SPLICE` is the wrong default in the unsound direction, a
+ * spliced recursive call being an infinite emitter); decides splice/link;
+ * and fills the two OPAQUE columns with ONE loop (`cg_loop`): §4.4b's `minw`
+ * and [DD-14.LB]'s `cwmax` (characters), its MIRROR IN EVERY SENSE
+ * INCLUDING THE ONE THAT MATTERS (it descends from `PCREC_W_UNBOUNDED` where
+ * `minw` descends from `PCREC_MINW_MAX`, because over-estimating is
+ * `pcrec_cwmax`'s free direction and under-estimating is its miscompile),
+ * each published onto the `A_CALL` sites. And ([VLOOKBEHIND] stage 2) it
+ * builds THE GROUP TABLE (`cx->grouptab`) for a pattern with a call OR a
+ * deferred lookbehind, with the FOLLOWED column (`lo`/`hi`/`hs`, references
+ * and calls as edges, the same loop saturating its cycles) when a
+ * lookbehind waits for it. A pattern with neither a call nor a deferred
+ * lookbehind returns after one scan, `cx->callgraph` and `cx->grouptab`
+ * NULL; a call-free one with a deferred lookbehind gets the table and no
+ * graph. The `cwmin` fixpoint is retired (its reader reads the table's
+ * `lo`).
  *
  * IT ASKS NO MODULE'S QUESTION. Wave B+C's draft re-asked module
  * `lookaround`'s §2.7 `\K` refusal here, and MEASUREMENT deleted the check
@@ -6430,8 +7372,8 @@ void pcrec_callgraph_build(Ctx *cx, Ast *root);
  * every rule that (a) must refuse a pattern AT A PATTERN OFFSET and (b) cannot
  * be decided until the call graph exists.
  *
- * IT IS A GENERAL MECHANISM WITH ONE CUSTOMER TODAY, not a fold of that
- * customer. The shape it generalises is a TIMING gap, and the gap is
+ * IT IS A GENERAL MECHANISM WITH ONE CUSTOMER TODAY (module `lookaround`'s
+ * lookbehind judging), not a fold of that customer. The shape it generalises is a TIMING gap, and the gap is
  * structural rather than incidental: a module's parse hook is the only place
  * in this compiler that holds a pattern offset, and `Ast` carries no position
  * of any kind (PARSE-1), so a rule that needs the graph has nowhere to raise
@@ -6439,19 +7381,24 @@ void pcrec_callgraph_build(Ctx *cx, Ast *root);
  * later pass reads it back. Every future rule of that shape (§6.3's splice
  * eligibility, a variable-length lookbehind follow-on, a call inside a
  * construct some module has not met yet) is the same three moves, so the
- * pass owns the WALK and the ORDER and each module owns its own RULE.
+ * pass owns the TIMING and each module owns its own RULE (module
+ * `lookaround`'s includes the collection and the order, in one driver its
+ * parse hook calls too).
  *
- * ORDER IS PART OF THE CONTRACT: it visits the recorded constructs in
+ * ORDER IS PART OF THE CONTRACT: the recorded constructs are judged in
  * ASCENDING PATTERN OFFSET, so a pattern with two offending lookbehinds
  * refuses at the FIRST, which is what the parse hook would have done and what
- * every other diagnostic in this compiler does. A walk order would have
- * reported whichever the tree spine reached first, which for a left-nested
- * `A_CAT` is the LAST one written.
+ * every other diagnostic in this compiler does; a lookbehind the walk of an
+ * earlier one MEETS is judged inside that ascending step (vlookbehind.md
+ * §6.2.2). A visit order would have reported whichever the tree spine
+ * reached first, which for a left-nested `A_CAT` is the LAST one written.
  *
  * IT RUNS AFTER `pcrec_callgraph_build` AND BEFORE THE MACHINE BUILDS, and it
- * is a NO-OP for a call-free pattern (`cx->callgraph == NULL` and nothing was
- * ever recorded), which is what keeps such a pattern's compile byte-identical
- * to what it was before module `recursion` existed. */
+ * is a NO-OP for a pattern that recorded nothing — no lookbehind waiting
+ * for the group table (one visit, no allocation) — which is what keeps such
+ * a pattern's compile byte-identical to what it was before this pass
+ * existed. It is NOT a no-op for every call-free pattern: `(a)(?<=\1)x`
+ * records a lookbehind and is judged here with the group table. */
 void pcrec_postresolve(Ctx *cx, Ast *root);
 
 /* [M5.0] THE ENCODING LOWERING (src/opt/lower_enc.c) — the AST→AST rewrite that
@@ -6493,15 +7440,17 @@ bool        pcrec_callgraph_reaches(const struct CallGraph *cg, int i, int j);
  * SHARED REGION for `i` at all — a target with no linked site has no region,
  * no entry label, no exit label and no second `goto *`. */
 bool        pcrec_callgraph_spliced(const struct CallGraph *cg, int i);
-/* K127: does lookbehind `look`'s length computation RE-ENTER ITSELF — does a
- * call in its body, followed through callees' calls, reach a group whose
- * region contains `look`? Calls inside a nested lookahead are not followed
- * (they contribute no length); calls inside a nested lookbehind are. libpcre2
- * 10.46 refuses exactly these with err 125 "length of lookbehind assertion is
- * not limited": `(?<=(?R))x`, `((?<=(?1))a)`, `((?<=(?2))a)(b|(?1))`,
- * `(a(?=(?<=(?1))))`, `((?<=(?2)))(a(?<=(?1)))`, while `(a)(?<=(?1))`,
- * `(?<=a(?=(?R)))x` and `((?<=(?2)))(a(?=(?1)))` compile. */
-bool        pcrec_callgraph_lookbehind_recurses(Ctx *cx, const Ast *look);
+/* [VLOOKBEHIND] stage 2: the group table's accessor (`Ctx.grouptab`, NULL
+ * when the pattern has neither a call nor a deferred lookbehind) and its
+ * region-root lookup by group number (the `A_CAP`; the tree for 0; NULL for a
+ * group with no region). The parse layer's judging walk reads the table
+ * through these and the lookbehind entries' parameter, never its layout.
+ * (K127's `pcrec_callgraph_lookbehind_recurses` retired into that walk.) */
+const PcrecGroupTab *pcrec_group_table(const Ctx *cx);
+const Ast  *pcrec_group_root(const PcrecGroupTab *tab, int g);
+/* The table's highest group number (0 for a NULL table): the size of a
+ * per-group array a reader keys by group number (r146 STRUCTURE-8). */
+int         pcrec_group_count(const PcrecGroupTab *tab);
 
 /* src/parse/mod_uprops.c — module `unicode-props` (MOD-0.6 phase 2). No
  * producer: `\p`/`\P` always REFUSE, but with a REFINED, load-bearing-offset
@@ -6536,21 +7485,9 @@ bool pcrec_registry_uprops_recognise(const char *at, size_t avail,
 ExtResult pcrec_modport_uprops(Ctx *cx, const RegRow *rw, ExtWant want,
                                bool in_class, size_t at, size_t from);
 
-/* THE PROPERTY TABLE, READ-ONLY, FOR ONE CHECK ([M5.0] stage 5).
- * `tests/registry/pcre2_check.c` sweeps every name pcrec ships and asks the
- * LIVE libpcre2 whether it is real — the one arbiter that did not produce the
- * table.  `ns` is the row's namespace mask (`PCREC_UPROP_NS_*`, defined by
- * the generated `uprops_tables.inc`): a general-category row answers in the
- * bare namespace only, a script row also in `sc=`/`scx=`.  Row ORDER is the
- * generator's and is not a contract; nothing on the compile path calls
- * these.  `pcrec_uprops_unicode_version` is the PIN, to be compared against
- * `pcre2_abi_unicode_version`'s report of the oracle's. */
-/* [UCP] a bare-namespace property's case-sensitive interval span by its
- * normalised name, NULL if absent (mod_ucp.c's set recipes read it). */
-const PcrecCpRange *pcrec_uprops_span(const char *normname, int *n);
-size_t pcrec_uprops_row_count(void);
-const char *pcrec_uprops_row_name(size_t i, unsigned *ns);
-const char *pcrec_uprops_unicode_version(void);
+/* THE UNICODE PROPERTY TABLES are `src/parse/ucd_tables.h`'s interface
+ * (`pcrec_ucd_find`, `_contains`, `_row_*`, `_unicode_version`); that module
+ * alone knows how they are stored. */
 
 /* ---- doorway 3's NAME tables (Q1) --------------------------------------
  *
@@ -7953,9 +8890,6 @@ Ast *pcrec_parse_body(Ctx *cx, AltInfo *info);
  * sole customer is the VM hybrid's prefilter (docs/design/
  * prefilter_count_independence.md §3). It also RESETS `nfa->n`, so the same
  * `Nfa` can be measured exact and then rebuilt collapsed in place. */
-/* [UCP] U3 the ISLAND build of `root` (`Nfa.island`): wide classes as
- * `N_WCHAR` character edges, context sets whole (src/ir/nfa.c). */
-void pcrec_build_nfa_island(Ctx *cx, Ast *root, Nfa *nfa, bool reverse);
 /* [UCP] U3 T4 row 1's fact: does `root` hold a context set this encoding
  * cannot express byte by byte, so that no all-byte DFA is exact? The first
  * such `A_CTX` (its `reg_at` is the diagnostic's offset), or NULL. */
@@ -7964,22 +8898,53 @@ const Ast *pcrec_island_needed(Ctx *cx, const Ast *root);
  * `(?m)^`: what `pcrec_nfa_has_bot` finds in an NFA), or NULL. Selection's
  * `island` row reads it (src/opt/select_engine.c). */
 const Ast *pcrec_start_anchor_of(const Ast *root);
+/* The records of a build that lowers no end-mark tail: by its `look`, and
+ * the island build's (ERASE: 6.1's island row excludes the product). */
+extern const NfaLower pcrec_nfa_lower_erase;
+extern const NfaLower pcrec_nfa_lower_product;
+extern const NfaLower pcrec_nfa_lower_island;
 void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa,  /* src/ir/nfa.c */
-                     bool reverse, bool collapse);
-
-/* D164 B3 THE END MARK's LOWERING, an NFA-build parameter (docs/design/
- * endmark.md §R.2): the tail `$`/`\Z` nodes (`tails[0..ntails)`, the
- * `end_mark` fact's) build `body`, the tail `T` read off `\Z`'s definitions
- * row (`pcrec_eol_tail`), with every byte it consumes marked `NState.tail`;
- * every other node builds as `pcrec_build_nfa` builds it. Then the PAIR
- * construction (`pcrec_nfa_mark_distances`) gives each thread its distance. */
-typedef struct {
-    const struct Ast *const *tails;
-    int                      ntails;
-    const struct Ast        *body;
-} EolLower;
-void pcrec_build_nfa_marked(Ctx *cx, Ast *root, Nfa *nfa, bool reverse,
-                            const EolLower *lower);
+                     bool reverse, bool collapse, const NfaLower *lower,
+                     bool optional);
+/* K179 the NFA state cap's arrival, one row of src/ir/dfa.c `decline_kinds[]`
+ * (never returns); `optional` is the NFA's machine's. */
+void pcrec_nfa_cap_decline(Ctx *cx, bool optional, long long limit)
+    __attribute__((noreturn));
+/* [CHECKERS] U3 step 3 SITE A's arrival (src/ir/dfa.c): the lower bound
+ * `lb` crossed the cells budget `limit`; the `lookaround-cells` row of
+ * `decline_kinds[]`, mandatory, never returns. */
+void pcrec_look_lb_decline(Ctx *cx, long long limit, long long lb)
+    __attribute__((noreturn));
+/* Renders the attempt's recorded decline arrival (`Ctx.decline`) as its
+ * row's WHY with `prefix` in place of "dfa overflowed: " into `buf`; ""
+ * when none was recorded. */
+void pcrec_decline_render(const Ctx *cx, char *buf, size_t n, const char *prefix);
+/* The recorded arrival's site for the `decline=product` trace line: "lb"
+ * or "cells" for the lookaround budget's own arrivals, else the
+ * `decline_kinds[]` row's name; NULL when none was recorded. */
+const char *pcrec_decline_site(const Ctx *cx);
+/* The erase bit a build records for a node lowered by `row` under the
+ * build's record `lower` (checkers.md §2.1, "the erase column is DERIVED"):
+ * from the row's DFA-host column and the record's `look`. Every host today
+ * lowers the node to an epsilon, a superset, so `NFA_ERASED_LOOK` whatever
+ * `lower` says; the checker host (U2's mechanism) is the one host whose
+ * erase the record decides. No `default:`, so the new host is a -Wswitch
+ * decision (mrl.c:18-24's rule). */
+static inline unsigned pcrec_look_erased(const PcrecLookRow *row,
+                                         const NfaLower *lower)
+{
+    switch (row->dfa_host) {
+    case LOOK_DFA_CTX:
+    case LOOK_DFA_NONE:
+        return NFA_ERASED_LOOK;
+    case LOOK_DFA_CHECKER:   /* the one host whose erase the record decides */
+        switch (lower->look) {
+        case NFA_LOOK_ERASE:   return NFA_ERASED_LOOK;
+        case NFA_LOOK_PRODUCT: return 0;
+        }
+    }
+    return NFA_ERASED_LOOK;
+}
 /* D164 B3 the thread distance as NFA state (endmark.md §R.1.2): rebuilds
  * `nfa` in place as its reachable pairs (state, d), d in 0..maxd, where a
  * `tail` byte steps d by one and each N_ACCEPT reports its pair's d
@@ -7988,9 +8953,24 @@ void pcrec_build_nfa_marked(Ctx *cx, Ast *root, Nfa *nfa, bool reverse,
  * byte would pass `maxd`. */
 int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd);
 
-void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa);        /* lowest-priority start self-loop */
+/* [CHECKERS] U2e the wrap's GATE, an input (checkers.md §3.1): COMPILE is
+ * the artifact's, decided by the compile's own nullability
+ * (`pcrec_startgate_needed`) and self-checked against the NFA it wraps;
+ * NONE builds no character-boundary gate and checks nothing, the checker
+ * build's, whose suffix machine is stepped only at the character boundaries
+ * of valid input (a body's encoding cannot begin mid-character). */
+typedef enum { PCREC_WRAP_GATE_COMPILE, PCREC_WRAP_GATE_NONE } PcrecWrapGate;
+void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa, PcrecWrapGate gate);   /* lowest-priority start self-loop */
 
-bool pcrec_nfa_has_bot(const Nfa *nfa);   /* ^ present: still needs ENG_ATTEMPT */
+bool pcrec_nfa_has_bot(const Nfa *nfa);
+/* [CHECKERS] U2e-2 R4 (checkers.md (b) "Reads", r167 D5): THE BYTE REACH of
+ * one side of a product build: the widest `side` checker's
+ * `PcrecChkMachine.reach` (measured on the BUILT body, so a fact of the
+ * encoding's lowering), -1 when one is unbounded, 0 with none. The ONE fold
+ * per side: the priming walk's `before` (CHK_CONSUMED); CHK_UPCOMING has
+ * no src reader since the resolve floor was deleted (lane u2e2b5, r173b
+ * NETS-1; product_check's R4 agreement check reads it). Not the CHARACTER reach (`pcrec_look_reach_chars`): two questions. */
+int pcrec_nfa_side_reach(const Nfa *nfa, ChkSide side);   /* ^ present: still needs ENG_ATTEMPT */
 
 /* [ENG-ABS] `root` and `optional` are PARAMETERS rather than a second
  * construction. `root` used to be `nfa->start` implicitly; every call site now
@@ -7998,18 +8978,167 @@ bool pcrec_nfa_has_bot(const Nfa *nfa);   /* ^ present: still needs ENG_ATTEMPT 
  * what makes the anchored MATCH-HERE machine a parameter of this function and
  * not a copy of it. `optional` is documented on `Dfa.optional`. */
 void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *dfa,   /* src/ir/dfa.c */
-                     bool prune, bool reverse, int maxstates,
+                     bool prune, bool reverse, int maxstates, int maxcells,
                      int root, bool optional);
 
 /* [NEVER-MATCH] the machine-level never-match proofs (src/ir/dfa.c): no
- * state accepts; the unanchored pair admits no match. */
+ * run-reachable view accepts; the unanchored pair admits no match. */
 bool pcrec_dfa_accepts_nowhere(const Dfa *d);
+/* [CHECKERS] U2b PR-4's accessor pair (checkers.md §3.2 item 5): view
+ * `u` of state `s` accepts (truth), and the distance in bytes its accept
+ * reports (0 on every checker-free machine). Every reader of `adist` goes
+ * through these from its first line. */
+bool pcrec_dfa_view_accept(const Dfa *d, int s, int u);
+int  pcrec_dfa_view_adist(const Dfa *d, int s, int u);
+/* [CHECKERS] r153 REV-EDGE the EDGE ACCEPT of view `u` of state `s`
+ * (checkers.md §3.4): the distance its accept reports when read at the
+ * reverse walk's termination at subject position 0, or -1 for no accept
+ * there. Equals `accept ? adist : -1` on every machine without the column. */
+int  pcrec_dfa_view_edge(const Dfa *d, int s, int u);
+/* [CHECKERS] U2e-2 r175 ANSWERS-2: marks every view a REVERSE run of `d`
+ * can read in `read` (`d->n` bytes, zeroed by the caller): the population
+ * `dist_accepts` is a fact about (src/ir/dfa.c). `pt` is the build NFA's
+ * priming table (`Nfa.prime`), whose rows decide which start-index cells a
+ * run can start in (K178). */
+void pcrec_dfa_edge_views(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
+                          uint8_t *read);
+/* [CHECKERS] U2d the reverse machine's two phases (checkers.md §3.9;
+ * `DState.phase`) and the switch's accessors: the phase of state `s`, and
+ * the RESOLVE twin `SW` takes `s` to, -1 = STOP (no twin: dead, a RESOLVE
+ * state, or a machine without the phase). */
+enum { PCREC_PHASE_ADMIT, PCREC_PHASE_RESOLVE };   /* ADMIT is the zero */
+static inline int pcrec_dfa_phase(const Dfa *d, int s) { return d->st[s].phase; }
+static inline int pcrec_dfa_twin(const Dfa *d, int s) { return d->st[s].twin - 1; }
 bool pcrec_dfa_pair_matches_nothing(const Dfa *fd, const Dfa *rd);
+/* [CHECKERS] U2c-3 the START-INDEX COLUMN's one accessor (checkers.md
+ * §3.6): the start state of `d` for priming row `row` (0 when the build has
+ * no consumed-side checker, or when nothing was consumed) and previous-byte
+ * context atom `u`; -1 = dead. A row out of range is an internal error. */
+int  pcrec_dfa_seed_of(Ctx *cx, const Dfa *d, int row, int u);
+/* [CHECKERS] U2c-3 the machine-fact record's readers (`PcrecDfaFacts`). */
+/* `primed`: some start-index column row past 0 differs from row 0 (a
+ * constant column is not primed, whatever the checker list holds). */
+bool pcrec_dfa_primed(const Dfa *d);
+static inline bool pcrec_dfa_resolves(const Dfa *d) { return d->facts.resolves; }
+static inline bool pcrec_dfa_dist_accepts(const Dfa *d) { return d->facts.dist_accepts; }
+/* [CHECKERS] U2e ACCEPT-UNIFORM (checkers.md's carried row): true when
+ * state `st`'s accept OUTPUT (accept, `adist`, the EDGE accept: the one
+ * compare `pcrec_dview_accept_cmp`) is the same under every class view, so
+ * it does not depend on the next byte. The one home of the question the
+ * scan-edge pass (`class_invariant`) and the stay skip (`state_acc_varies`)
+ * both ask: on a product machine `adist` can differ per view while
+ * `accept` agrees. */
+static inline bool pcrec_dstate_accept_uniform(const Dfa *d, const DState *st)
+{
+    for (int u = 1; u < d->natoms; u++)
+        if (pcrec_dview_accept_cmp(&st->up[u], &st->up[0]) != 0) return false;
+    return true;
+}
+/* [CHECKERS] U2e THE DECLINE READERS (checkers.md §3.10, "DECLINE is a
+ * machine FACT, read by every site"): each site whose form is exact only
+ * on a machine WITHOUT a hazard names itself here, and `decline_rows[]`
+ * (src/ir/dfa.c) declares which member of the machine-fact record that
+ * hazard is. A site asks `pcrec_dfa_site_declines(d, SITE)` of the machine
+ * its form runs, never a fact of its own choosing (rev 2 read `primed` for
+ * rev-end and cover, the wrong member for both). */
+typedef enum {
+    PCREC_DSITE_RESEED,        /* a NEXT form that RE-SEEDS mid-subject (`reseeds`) */
+    PCREC_DSITE_WINDOW_RESEED, /* the window offer's RESEED alternative */
+    PCREC_DSITE_PINNED,        /* RECOVER `pinned`: every live seed accepts */
+    PCREC_DSITE_LANDING,       /* RECOVER `landing`: an unseeded machine (L3) */
+    PCREC_DSITE_SCAN_HEAD,     /* a seed may head a scan edge (over-answers) */
+    PCREC_DSITE_REV_END,       /* LOCATE `rev-end`: a walk with no RESOLVE phase */
+    PCREC_DSITE_COVER_ENTRY,   /* LOCATE `cover` C6: one entry row from `s1u[]` */
+    PCREC_DSITE_COVER_ACCEPT,  /* LOCATE `cover` C5: the walk depth is the end */
+    PCREC_DSITE_LANDMARK,      /* [CHECKERS] U2e-2 R5: the landmark verify (adfa),
+                                  at its BUILD gate (`pcrec_lmwalk_admits`) */
+    PCREC_DSITE_N
+} PcrecDeclineSite;
+/* True when the site's form must not run on `d`: the machine has the
+ * hazard `decline_rows[site]` declares. */
+bool pcrec_dfa_site_declines(const Dfa *d, PcrecDeclineSite site);
+/* The site's row name, for traces and checks. */
+const char *pcrec_dfa_site_name(PcrecDeclineSite site);
+/* [CHECKERS] U2e a DEAD cell in the start-index column (checkers.md §3.10's
+ * dead-start row): some priming row's start state for some context atom is
+ * dead. False on a machine with no column (its column is `s1u[]`, which the
+ * emitter's seed-table readers ask themselves). */
+bool pcrec_dfa_seedcol_has_dead(const Dfa *d);
+/* [CHECKERS] u2efix (r164 R-6) the start-index column's rows a start is
+ * read from: `nprime` on a primed machine, else 1. `> 1` is "the start
+ * depends on more than the byte before"; the one spelling of it. */
+int  pcrec_dfa_seed_rows(const Dfa *d);
+/* [CHECKERS] U3 step 1 SEED-FACT-ACCESSORS (r189 F4): the seed facts, one
+ * home each (src/ir/dfa.c), read by the emitter and known.c.
+ * `needs_seed`: the one-byte family `s1u[]` varies over context atoms;
+ * `needs_gseed`: the `\G` family `s1g[]` differs from `s1u[]`;
+ * `boundary_start`: a boundary `s0` other than the interior one;
+ * `start_beyond_seed`: boundary_start, or primed;
+ * `start_from_context`: needs_seed || start_beyond_seed;
+ * `interior_seeded`: needs_seed || primed (an interior start's context). */
+bool pcrec_dfa_needs_seed(const Dfa *d);
+bool pcrec_dfa_needs_gseed(const Dfa *d);
+bool pcrec_dfa_gseed_varies(const Dfa *d);
+bool pcrec_dfa_boundary_start(const Dfa *d);
+bool pcrec_dfa_start_beyond_seed(const Dfa *d);
+bool pcrec_dfa_start_from_context(const Dfa *d);
+bool pcrec_dfa_interior_seeded(const Dfa *d);
+/* [CHECKERS] u2efix (r164 R-1) every interior start dead: no start-index
+ * column cell (every row, every context atom; `s1u[]` on a machine with no
+ * primed column) is live. The "every start dead" question's one home. */
+bool pcrec_dfa_interior_dead(const Dfa *d);
+/* [CHECKERS] U2c-3 THE PRIMING WALK (checkers.md §3.6; its build-site row
+ * `pcrec_bs_priming_*`, src/opt/dfamemo.c): writes `nfa->prime`, the
+ * priming table of `nfa`'s consumed-side checkers (each already built; NULL
+ * when none is consumed-side) with the projection's walk table, its rows
+ * capped at `maxrows` and rows x classes at `maxcells`, each row tested AT
+ * INTERNING. It runs for HOST machine `host` and an overflow declines with
+ * the host's kind through the one decline exit (r161 IDENTITY-1): a
+ * mandatory host refuses the compile, an OPTIONAL one declines (returns
+ * false, `host->overflowed` set, `nfa->prime` left NULL), whatever order
+ * the builds over the Nfa run in. */
+bool pcrec_prime_walk(Ctx *cx, Nfa *nfa, int maxrows, int maxcells,
+                      Dfa *host, bool optional);
 
-/* [ENG-ABS] What `intern` returns to an OPTIONAL machine that has overflowed:
- * the value `DState.tr[]` already carries for "dead", so a partially built
- * optional machine is well-formed rather than corrupt on the way out. */
+/* The value `DState.tr[]` carries for "dead" (no successor). [CHECKERS]
+ * U2c-2: no longer what `intern` returns to an overflowed optional machine
+ * (an overflow leaves the build through its decline frame); the island
+ * machine's never-stepped non-ASCII byte column (dfa.c) still holds it. */
 enum { PCREC_DFA_DEAD = -1 };
+
+/* [DFA-MIN-FAST] PR-1 THE PARTITION-REFINEMENT PRIMITIVE (src/ir/partition.c;
+ * docs/design/min_fast.md §"The primitive", contract clauses (a)-(e) in the
+ * file's header). A refinable partition of the elements 0..n-1 over
+ * `pcrec_partition_words(n)` ints the caller owns. Invariant: no block is
+ * empty, so nb <= n. */
+typedef struct {
+    int  n, nb;          /* elements; blocks in use */
+    int *elem, *loc;     /* elements grouped by block; each element's position */
+    int *blk;            /* each element's block */
+    int *first, *past;   /* each block's [first, past) range in elem */
+    int *nmark, *touched; int ntouched;   /* marks per block; blocks with marks */
+} PcrecPartition;
+
+size_t pcrec_partition_words(int n);   /* ints of storage for n elements AND n blocks */
+void   pcrec_partition_init(PcrecPartition *p, int n, int *storage);   /* one block */
+void   pcrec_partition_mark(PcrecPartition *p, int e);   /* IDEMPOTENT until the next split */
+void   pcrec_partition_split(PcrecPartition *p);
+void   pcrec_partition_refine_by(PcrecPartition *p, const int *members, int k);   /* mark all, split */
+int    pcrec_partition_canon(const PcrecPartition *p, int *out);   /* blocks ranked by LOWEST element; returns the count */
+
+/* The coarsest partition of 0..n-1 that refines `init` and is stable under
+ * the labelled PARTIAL function given as m transitions (tail, label, head);
+ * labels are opaque ints 0..nlabel-1 the caller interns, an unused one makes
+ * no cord. Its RESULT assumes at most one transition per (tail, label); any
+ * input whose ids are in range (init[e] < ninit, label[t] < nlabel, tail[t]
+ * and head[t] < n) is memory-safe; an out-of-range id is a heap overflow and
+ * is NOT checked (one caller, ids in range by construction). Writes the canonical numbering; allocates from `sc`,
+ * the caller's innermost open scope. */
+typedef struct {
+    int n;  const int *init;  int ninit;   /* initial block of each element, 0..ninit-1 */
+    int m;  const int *tail, *label, *head;  int nlabel;
+} PcrecRefineIn;
+int pcrec_refine_coarsest(Scope *sc, const PcrecRefineIn *in, int *block_of);
 
 
 /* ---- opt -- defined under src/opt/ ----------------------------------*/
@@ -8033,8 +9162,64 @@ typedef struct DfaMemo {
     Arena       arena;   /* every entry, keys and machines both */
     DfaMemoEnt *head;
 } DfaMemo;
-void pcrec_build_min_dfa(Ctx *cx, Nfa *nfa, Dfa *dfa, bool prune,
-                         bool reverse, int maxstates, int root, bool optional);
+/* [CHECKERS] U2 THE BUILD-SITE TABLE (docs/design/checkers.md §3.1,
+ * r133 BOUNDS-11 (a)): ONE declaration per `pcrec_build_min_dfa` call site
+ * (the `mark_prio` probe's `pcrec_build_dfa` is driver-local, §3.3) of
+ * what the build reads besides its NFA — prune and direction, the STATE CAP
+ * the build is charged to, and whether the machine is MANDATORY (an
+ * overflow is the artifact's overflow: `--engine=auto` declines to the VM,
+ * `--engine=dfa` refuses) or OPTIONAL (an overflow is recorded on
+ * `Dfa.overflowed` and the machine DECLINES). `next` is PROSE naming what
+ * runs instead, for a human and the docs: no code reads it, and the "named
+ * next row" form (an outcome column with a target row) waits for its first
+ * reader (r147 NEXT-PROSE, D77). Its one rule, `next` set iff `optional`,
+ * is checked at `pcrec_build_min_dfa`'s entry.
+ * A new machine role adds an object here, never a hand argument at its call
+ * site. Each object is named; no reader takes a position. */
+typedef struct {
+    const char   *name;      /* the site, as `PCREC_DFA_BUILD_TRACE` names it */
+    /* the LIMIT COLUMNS (r147 CAP-NARROWED, checkers.md's LATER-ROWS-FIT
+     * (iii)): each names a limits.def row by ID, read through
+     * `pcrec_limit_value` (its raise-only override included) */
+    PcrecLimitId  cap;       /* the build's states */
+    PcrecLimitId  cells;     /* its states x classes (table entries) */
+    bool          prune, reverse, optional;
+    const char   *next;      /* an optional machine's decline, as prose (unread) */
+    bool          memo;      /* may the machine memo store and restore it */
+} PcrecBuildSite;
+extern const PcrecBuildSite pcrec_bs_search, pcrec_bs_attempt, pcrec_bs_reverse,
+    pcrec_bs_match_here, pcrec_bs_retry, pcrec_bs_revend_forward,
+    pcrec_bs_revend_reverse, pcrec_bs_revend_match_here, pcrec_bs_landmark,
+    pcrec_bs_checker_forward, pcrec_bs_checker_reverse,
+    pcrec_bs_priming_forward, pcrec_bs_priming_reverse;
+/* The value of limits.def row `id` for this compile: its built-in value, or
+ * the compile's raise-only override where the row has one (`pcrec_options`'
+ * field, 0 = the built-in). A row read by ID is declared in src/core/
+ * limits.c's reader table; reading an undeclared one is an internal error. */
+uint64_t pcrec_limit_value(Ctx *cx, PcrecLimitId id);
+/* The same value as a signed count for a `long long` comparison, SATURATED at
+ * LLONG_MAX rather than cast: a raise-only override of 2^63 or more asks for
+ * "as large as the count can express", never a wrap to a negative budget
+ * (r197 F1; `build_limit`, src/opt/dfamemo.c, is the `int` twin). Every
+ * `long long` reader of a limit row reads this, never a cast of the above. */
+long long pcrec_limit_count(Ctx *cx, PcrecLimitId id);
+/* Does `o` set a raise-only `max_*` field (src/core/raise_only.def) below
+ * its built-in? If so, writes the malformed-option message to `msg` and
+ * answers true; the library refuses such a compile before any attempt
+ * (limits.md §3.3.2¶1, match_api.md §8.2¶2; r197 F1b). */
+bool pcrec_raise_only_check(const pcrec_options *o, char *msg, size_t n);
+/* `PCREC_DFA_BUILD_TRACE`'s `refused` line: a MANDATORY build's overflow
+ * leaves through `pcrec_ctx_fail`, so it is printed at the refusal record,
+ * before the exit (an after-call hook never runs). */
+void pcrec_build_trace_refused(const Ctx *cx);
+/* [CHECKERS] U3 step 3 the trace's attempt marker and the driver's
+ * `decline=product` line (src/opt/dfamemo.c; env-gated like the rest). */
+void pcrec_build_trace_attempt(int attempt);
+void pcrec_build_trace_decline(const char *site);
+/* Builds and minimizes `d` over `nfa` rooted at `root` as `site` declares,
+ * through the memo. */
+void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa,
+                         Dfa *dfa, int root);
 void pcrec_dfa_memo_free(DfaMemo *m);
 
 /* [OPT-5] THE SCAN-EDGE PASS (src/opt/scanedge.c). Runs on EVERY machine,
@@ -8366,28 +9551,72 @@ long long pcrec_sat_mul(long long a, long long b, long long cap);  /* src/opt/mr
  * (utf8_design.md §5.6: 10.46 measures lookbehind length in CHARACTERS, and
  * the emitted back-step walks characters through the encoding seam).
  *
- * `pcrec_cwmin` may UNDER-estimate for free (the pair opens and the rule
- * REFUSES — an over-rejection). `pcrec_cwmax` may OVER-estimate for free,
- * and under-estimating is the silent-miscompile direction: a cwmax below the
- * truth admits a VARIABLE-width branch as fixed and the emitted back-step
- * steps the wrong distance. Every conservative arm in src/opt/mrl.c's
- * `pcrec_cwmax` therefore rounds UP, and `PCREC_W_UNBOUNDED` is where
- * rounding up runs out. (`pcrec_cwmax` was `pcrec_maxw`, in BYTES, until
- * [M5.0] stage 2 re-aimed the whole chain — §5.6.2; under `byte` the units
- * coincide and nothing observable moved.)
+ * For the lookbehind rule BOTH ENDS MUST BE EXACT ([VLOOKBEHIND]
+ * vlookbehind.md §5.2): an under-estimated minimum or an over-estimated
+ * maximum makes a one-length branch vary (moved bytes, the 255 cap switched
+ * on), and an under-estimated maximum drops the farthest candidates, the
+ * silent miscompile. Where an arm cannot answer exactly the maximum rounds
+ * UP to `PCREC_W_UNBOUNDED` (the rule refuses) and the minimum DOWN to 0.
+ * (`pcrec_cwmax` was `pcrec_maxw`, in BYTES, until [M5.0] stage 2 re-aimed
+ * the whole chain — §5.6.2; under `byte` the units coincide and nothing
+ * observable moved.)
  *
- * `cwmax(a) >= cwmin(a)` for every node of every tree, and that is checked
- * rather than asserted: tests/mrl/cwmax_check.c sweeps it over every node of
- * every pattern in the whole `.rxt` corpus. */
-long long pcrec_cwmin(const Ast *a);                 /* src/opt/mrl.c */
-
+ * The global maximum takes no table: a backreference is ANY (unbounded), a
+ * call reads its published `cwmax`. Its readers are the call graph's
+ * published `cwmax`, src/facts/endwin.c and startanch.c, and
+ * tests/mrl/cwmax_check.c. The minimum is read only through the lookbehind
+ * entry `pcrec_lbw_lo` below (the global `pcrec_cwmin` was deleted, r146
+ * STRUCTURE-10).
+ *
+ * `cwmax(a) >= lo(a)` and `hi(a) >= lo(a)` (no table) for every node of every
+ * tree, and that is checked rather than asserted: tests/mrl/cwmax_check.c
+ * sweeps it over every node of every pattern in the whole `.rxt` corpus. */
 long long pcrec_cwmax(const Ast *a);                 /* src/opt/mrl.c */
 
-/* `pcrec_cwmax` with every match-time length (a backreference, a variable,
- * a consuming callout) counted as one character, so finite where only their
- * sizes are unbounded: the lookbehind rule's "not built" test (review r4
- * F1). Not a bound on anything; never a width to emit from. */
-long long pcrec_cwmax_static(const Ast *a);          /* src/opt/mrl.c */
+/* [VLOOKBEHIND] stage 2 THE CLAMPED PAIR (vlookbehind.md §6.2.1, "The
+ * clamp's FORM"): `pcrec_sat_add`/`pcrec_sat_mul` guarded so a FINITE result
+ * saturates at `PCREC_W_UNBOUNDED - 1` and only an unbounded operand gives
+ * `PCREC_W_UNBOUNDED`; the product answers 0 for a zero operand first.
+ * The lookbehind entries' arithmetic; tests/core/sat_arith_check.c. */
+long long pcrec_wclamp_add(long long a, long long b);   /* src/opt/mrl.c */
+long long pcrec_wclamp_mul(long long a, long long b);   /* src/opt/mrl.c */
+
+/* [VLOOKBEHIND] stage 2 THE GROUP TABLE (vlookbehind.md §6.2.1): one table
+ * keyed by GROUP NUMBER (0 is the whole pattern, the `(?R)` target).
+ * WRITER: `pcrec_callgraph_build` (src/opt/callgraph.c), the only one, over
+ * the final tree. READERS: `pcrec_postresolve`, the judging walk
+ * (src/parse/mod_lookaround.c, through `pcrec_group_table` and
+ * `pcrec_group_root` only, never this layout) and the lookbehind entries
+ * below (src/opt/mrl.c, which read the columns).
+ *
+ * Its columns: the FOLLOWED column `lo`/`hi`/`hs` over the rows a deferred
+ * lookbehind's width path reaches (references and calls followed; published
+ * nowhere). A followed value is a BOUND ENCODING of its own: a finite value
+ * clamps at `PCREC_W_UNBOUNDED - 1` and `PCREC_W_UNBOUNDED` means unbounded
+ * (src/facts/facts.h [BOUND-ENCODINGS]). `row[g]`: g is a row of the
+ * followed column; `settled[g]`: its values are final. The OPAQUE columns
+ * `minw` and `cwmax` over the call targets (references opaque) are computed
+ * by the same loop but LIVE ON THE SITES, published onto each `A_CALL`
+ * (`u.call.minw`/`u.call.cwmax`) for their readers; the table holds no copy
+ * (r146 STRUCTURE-3: a copy nobody read, and its arena zero for a
+ * non-target was the unsound `cwmax` direction). */
+struct PcrecGroupTab {
+    int          ncap;
+    const Ast  **root;      /* region root by group number (the A_CAP; 0: the tree) */
+    unsigned char *row;     /* followed-column membership */
+    unsigned char *settled; /* followed values final */
+    long long   *lo, *hi, *hs;   /* the followed column, characters */
+};
+
+/* [VLOOKBEHIND] stage 2 THE LOOKBEHIND ENTRIES: a branch's least length
+ * (`lo`), greatest length (`hi`) and lexical bound (`hs`) in CHARACTERS,
+ * with the group table (NULL for a lookbehind settled at parse) and the
+ * clamped arithmetic. `hs` counts a repeat maximum of 0 as 1 (a
+ * definition-only node as 0, not entered) and a match-time length as one
+ * character; it replaces `pcrec_cwmax_static`. Header: src/opt/mrl.c. */
+long long pcrec_lbw_lo(const Ast *a, const PcrecGroupTab *tab);  /* src/opt/mrl.c */
+long long pcrec_lbw_hi(const Ast *a, const PcrecGroupTab *tab);  /* src/opt/mrl.c */
+long long pcrec_lbw_hs(const Ast *a, const PcrecGroupTab *tab);  /* src/opt/mrl.c */
 
 /* [OPT-ANCHOR-VM] `PCREC_SANCH_*` and its renderer `pcrec_start_anchor_name`
  * are the start-anchor FACT's value vocabulary: src/facts/facts.h. */
@@ -8484,7 +9713,14 @@ long long pcrec_vm_fmul(long long a, long long b);         /* src/gen/emit_vm.c 
  * indistinguishable from a genuinely unbounded one. That is maxw's SAFE
  * direction (it reads as "no static bound", the conservative answer) and it
  * is why the sharing is written down here rather than discovered later.
- * A consumer asks `w >= PCREC_W_UNBOUNDED`, never `w == `. */
+ * A consumer asks `w >= PCREC_W_UNBOUNDED`, never `w == `.
+ *
+ * THE LOOKBEHIND ENTRIES DO NOT SHARE THAT COST ([VLOOKBEHIND] stage 2,
+ * vlookbehind.md §6.2.3): `pcrec_lbw_lo/hi/hs` compute through the CLAMPED
+ * pair `pcrec_wclamp_add`/`pcrec_wclamp_mul`, where a finite result
+ * saturates at `PCREC_W_UNBOUNDED - 1`. So a lookbehind past 2^40
+ * characters reads as finite and over the 65535 ceiling ("more than
+ * 65535"), never as unbounded. */
 #define PCREC_W_UNBOUNDED PCREC_MINW_MAX
 
 /* engine_m4.md §2: the backtracking VM as emitted specialized C. Emits the
@@ -8598,6 +9834,37 @@ PcrecEntryComb pcrec_entry_comb(const Ctx *cx, PcrecEntry e);
  * OMITTED (to drop from the artifact's mask) and kept STATIC. */
 unsigned pcrec_entry_enc_omit(const Ctx *cx);
 unsigned pcrec_entry_enc_static(const Ctx *cx);
+/* [U3 3d-C] ONE TWIN RULE FOR EVERY ENTRY, [FINDALL-NEXT] F-1's extended to
+ * the matcher entries (docs/design/checkers.md step 3d-C): an entry another
+ * emitted function calls is written ONCE as `static <prefix>__<name>`, every
+ * call inside the artifact goes to that twin, and an EXPORTED one is also a
+ * forwarder to it, so under `-fPIC` no call inside the artifact reaches an
+ * interposable exported symbol (a PLT call); a kept one is the twin alone.
+ * True iff `e` is written as its twin: a public matcher entry with a caller
+ * among the emitted entries, or a residual (src/enc/) entry, which F-1 twins
+ * wherever it is emitted. */
+bool pcrec_entry_twinned(const Ctx *cx, PcrecEntry e);
+/* THE ONE ACCESSOR: writes into `sb` the name every call inside the artifact
+ * (and every definition head) uses for `e`, `<prefix>__<name>` where twinned,
+ * else `<prefix>_<name>`; the twin's second `_` is `pcrec_enc_twin_mark`'s
+ * scaffold byte, so a renamed reference is the length it was. */
+void pcrec_entry_call_name(const Ctx *cx, StrBuf *sb, PcrecEntry e);
+/* The same name as arena text, spelled by the accessor above, for a caller
+ * that writes it inside an open scaffold bracket: every byte there is
+ * scaffold, so the text costs a length decision what the accessor's does. */
+const char *pcrec_entry_call_text(Ctx *cx, PcrecEntry e);
+/* Writes `e`'s definition storage at the start of its head line: "static "
+ * for a kept entry, nothing for an exported one, and for an EXPORTED TWIN
+ * `static` on a scaffold line of its own (inline inside an open bracket), so
+ * the head is the length it was. */
+void pcrec_entry_def_storage(const Ctx *cx, StrBuf *sb, PcrecEntry e);
+/* The EXPORTED spelling's member of the same family: writes `<prefix>_<name>`
+ * whatever the twin rule says, for the places that name the exported symbol
+ * itself (the header's declaration, a forwarder's head, `rx_info`'s record). */
+void pcrec_entry_exported_name(const Ctx *cx, StrBuf *sb, PcrecEntry e);
+/* True iff `e` is EXPORTED and twinned: its exported symbol is a forwarder
+ * to the static twin, so the entry is written twice. */
+bool pcrec_entry_forwarded(const Ctx *cx, PcrecEntry e);
 
 /* ---- [ATTR-TABLE] THE ONE VALUE-TO-GUARDED-TEXT TABLE (src/gen/attr_text.c)
  *
@@ -9042,8 +10309,11 @@ struct PcrecPartFacts {
     PcrecEmitSize simd_size;/* their caps breakdown, carried into the shell */
     size_t scaf_guarded;    /* [FINDALL-NEXT] its scaffold bytes, and */
     PcrecEmitSize scaf_size;/* their breakdown, carried into the shell */
-    Arena *into;            /* in: where the strings below are copied */
-    const char *memfn_forms;/* its `MEMFN_FORMS` value (in `into`) */
+    void **hold;            /* in: the OUTER compile's arena hold that owns
+                               the heap string below ([K163]; compound.c
+                               `walk_part` writes it before the part compiles,
+                               the part's compile_driver stores into it) */
+    const char *memfn_forms;/* its `MEMFN_FORMS` value (heap, in `*hold`) */
     unsigned find_consulted;/* the queries any of its attempts consulted
                                (a bit per `PCREC_FQ_*` row), for the shell's
                                knowledge stamp (window_contract.md §3.7.3a) */
@@ -9127,8 +10397,8 @@ void pcrec_compound_walk(Ctx *cx, const struct Ast *root);
  * residuals, `rx_info` and `main` -- the compound's ONE artifact -- and in
  * place of P's engine and entries the parts' texts and the controller
  * (src/gen/emit_compound.c). Owned by `Job.comp_shell`; the shell is
- * arena, and so are the texts: each part's heap output is handed to the
- * arena as its compile returns (`pcrec_arena_own`, [K155]). */
+ * arena, and so are the texts: each part's heap output is stored into an
+ * arena hold as its compile returns (`pcrec_arena_hold`, [K155]). */
 #define PCREC_COMP_MAXPARTS 2
 typedef struct PcrecCompShell {
     const char *row;                          /* the admitted row's name */
@@ -9154,9 +10424,9 @@ void pcrec_emit_compound_search(Ctx *cx, StrBuf *c, const PcrecCompShell *sh,
                                 const char *searchfn, PcrecEntry ent,
                                 const char *upper);
 /* The first part's one bounded attempt at `ctx->pos`, as `e` (`_match` or
- * `_match_caps`) named `fn` (§B.3). */
+ * `_match_caps`), its name by the one accessor (§B.3). */
 void pcrec_emit_compound_match(Ctx *cx, StrBuf *c, const PcrecCompShell *sh,
-                               PcrecEntry e, const char *fn, const char *upper);
+                               PcrecEntry e, const char *upper);
 
 /* ---- [COMPOUND] E0c THE COMBINATOR EMITTERS (src/gen/emit_comb.c;
  * docs/design/compound_entries.md §4.1, §5.1) -----------------------------
@@ -9248,7 +10518,7 @@ bool pcrec_emit_entry(Ctx *cx, const GenNames *g, PcrecEntry e,
 /* src/gen/emit_dfa.c -- the anchored match-here entry (axis G's
  * `unwrapped` form): the anchored machine's accessor block and `_match`'s
  * own body. The `finish-at` emitter's VERIFY form calls it. */
-void pcrec_emit_dfa_anchored_match(Ctx *cx, StrBuf *c, const GenNames *g);
+void pcrec_emit_dfa_anchored_match(Ctx *cx, StrBuf *c);
 
 /* src/gen/emit_dfa.c -- the DFA search entry's head (K24's `noclone`, the
  * signature, P's caller-position prologue), shared with the controller. */
@@ -9263,7 +10533,7 @@ void pcrec_emit_dfa_retry(Ctx *cx, StrBuf *c);
  * `iterate`'s one emitter (the bind, the step, `<prefix>_next`). */
 void pcrec_emit_iter_abi_types(StrBuf *sb);
 void pcrec_emit_iter_buffers_setter(StrBuf *sb, const char *prefix);
-void pcrec_emit_next_decl(StrBuf *sb, const char *prefix, bool batch);
+void pcrec_emit_next_decl(StrBuf *sb, Ctx *cx, bool batch, bool twin);
 /* Does the entry request name the find-all iterator (`next` or `next_n`)? */
 bool pcrec_iter_requested(const Ctx *cx);
 void pcrec_emit_iterate(Ctx *cx, StrBuf *c, const GenNames *g,
@@ -9376,10 +10646,14 @@ int pcrec_dfa_ncaps(Ctx *cx);
 extern _Thread_local const CompConj *pcrec_comp_reading;
 #endif
 
-/* src/core/compile.c — parse-only: the running capture count's end-of-parse
- * value (§18.1; the CLI's --count-groups channel), or -1 with `err` filled
- * on the same refusal pcrec_compile would give. Internal, like the dumps. */
-int pcrec_count_groups(const char *pattern, pcrec_error *err);
+/* src/core/compile.c — the describe route: the running capture count
+ * (§18.1; the CLI's --count-groups channel), or -1 with `err` filled on the
+ * same refusal pcrec_compile would give — by construction since
+ * [VLOOKBEHIND] stage 2, which drives the compile's passes through
+ * `pcrec_postresolve` and emits nothing. `features` is the caller's resolved
+ * spec (NULL: the empty mask). Internal, like the dumps. */
+int pcrec_count_groups(const char *pattern, const char *features,
+                       pcrec_error *err);
 
 /* src/core/compile.c — THE PIPELINE DRIVER'S ONE EXPORTED FACE. `compile.c`
  * holds the tree's only compile `setjmp` and one `static compile_driver`
@@ -9389,7 +10663,7 @@ int pcrec_count_groups(const char *pattern, pcrec_error *err);
  * names no `rxt_*` symbol ([REVW.3], lens 6's R1) — reaches it.
  *
  * It is a face and not a second pipeline: its whole body is the forward,
- * and there is still exactly one `setjmp`, one retry ladder and one
+ * and there is still exactly one FAIL `setjmp`, one retry ladder and one
  * compile. The static function keeps its own name deliberately — see the
  * definition site for why (a bare `compile_driver` in a library's symbol
  * table, against ~30 comments across the tree that cite the driver by
@@ -9723,12 +10997,16 @@ void pcrec_cand_hit_vm(Ctx *cx, CandSlot slot, const CandVmFacts *vm,
  * have (coding_guide §1.5), thread-local so concurrent compiles in a trace
  * build stay independent. Defined in src/gen/emit_dfa.c. */
 extern _Thread_local int pcrec_cand_trace_quiet;
-/* [CAND-PATH-READS] empties the trace build's PREDICATE STACK (emit_dfa.c's
+/* [CAND-PATH-READS] the trace build's PREDICATE STACK (emit_dfa.c's
  * `cand_applies`: the start-table slots whose predicates are running, so a
- * selection made inside one is checked as that slot's read). A longjmp out of
- * a predicate leaves the stack raised, so the compile's recovery point calls
- * this. Defined in src/gen/emit_dfa.c. */
-void pcrec_cand_eval_reset(void);
+ * selection made inside one is checked as that slot's read), as a
+ * recovery-frame registry: its state as a mark, and the restore to one. A
+ * longjmp out of a predicate leaves the stack raised, so every landing
+ * restores it to its frame's mark (the `cand-eval` row of src/core/frame.c;
+ * `compile_driver`'s frame is armed with the stack at its state when the
+ * attempt began). Defined in src/gen/emit_dfa.c. */
+uintptr_t pcrec_cand_eval_mark(void);
+void      pcrec_cand_eval_unwind_to(uintptr_t mark);
 #define PCREC_CAND_TRACE_REC(slot, route, row, site)                           \
     (pcrec_cand_trace_quiet ? (void)0                                          \
      : (void)fprintf(stderr, "CANDTRACE\t%s\t%s\t%s\t%s\n", (slot), (route),  \

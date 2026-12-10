@@ -1,0 +1,13 @@
+# PREDFIX148_SABOTAGE=sN for s1..s12 at the delivered tip: each exits 1 with only its own check FAIL
+s1 rc=1 FAIL SUCC148: 1 undeclared, 0 not seen, last predfold1202d_model: 8 checks, 5 failed (SUCC1202D, PRINCIPLE1202D, EVAL1202D, HISTORY1202D, JO | predfix148_model: 12 checks, 1 failed (SUCC148)
+s2 rc=1 FAIL FIX148: ['missing GENFORM-1 general', 'stale GENFORM-1 general'] | predfix148_model: 12 checks, 1 failed (FIX148)
+s3 rc=1 FAIL FORM148: ['(a)'] | predfix148_model: 12 checks, 1 failed (FORM148)
+s4 rc=1 FAIL DOMAIN148: ['`&` line', 'not the plain spelling', 'the alternative does not differ'] | predfix148_model: 12 checks, 1 failed (DOMAIN148)
+s5 rc=1 FAIL COND148: ['the printed line', 'the condition narrowed the domain'] | predfix148_model: 12 checks, 1 failed (COND148)
+s6 rc=1 FAIL IDENT148: ['"0" identity not parted'] | predfix148_model: 12 checks, 1 failed (IDENT148)
+s7 rc=1 FAIL TWODEPTH148: ['the printed line'] | predfix148_model: 12 checks, 1 failed (TWODEPTH148)
+s8 rc=1 FAIL PARKED148: ['dual on 0-9', 'dual on {}'] | predfix148_model: 12 checks, 1 failed (PARKED148)
+s9 rc=1 FAIL ANSWERS148: ['-and whose body is not yet converted. A `see:` line points a', '+and whose body is not yet converted. A `see:` line point | predfix148_model: 12 checks, 1 failed (ANSWERS148)
+s10 rc=1 FAIL CITES148: ['rulings item: core/conditions/form/optional-entry', 'rulings item: core/conditions/form/optional-general'] | predfix148_model: 12 checks, 1 failed (CITES148)
+s11 rc=1 FAIL REVIEW148: ['INDEX line'] | predfix148_model: 12 checks, 1 failed (REVIEW148)
+s12 rc=1 FAIL BLOCKS148: blocks_check exit 1; label-domain between the product and defaults-optional | predfix148_model: 12 checks, 1 failed (BLOCKS148)

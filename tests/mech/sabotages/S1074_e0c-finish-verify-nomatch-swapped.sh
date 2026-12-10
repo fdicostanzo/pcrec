@@ -7,5 +7,5 @@ SAB_DESC='every unwrapped <prefix>_match answers -1 at once (the nomatch body) a
 SAB_DOC_FIGURE='HAND-MEASURED by lane e0c 2026-10-16 (plant applied to a git-archive HEAD tree, run_anchored_match.sh): anchoredmatch 21fail/13pass -- the unwrapped witnesses carry the nomatch body and no anchored machine. The matrix figure is owed at the slot.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (f->form == PCREC_FIN_VERIFY) pcrec_emit_dfa_anchored_match(cx, c, g);'
-SAB_AFTER='        if (f->form != PCREC_FIN_VERIFY) pcrec_emit_dfa_anchored_match(cx, c, g);   /* SABOTAGE S1074 */'
+SAB_BEFORE='        if (f->form == PCREC_FIN_VERIFY) pcrec_emit_dfa_anchored_match(cx, c);'
+SAB_AFTER='        if (f->form != PCREC_FIN_VERIFY) pcrec_emit_dfa_anchored_match(cx, c);   /* SABOTAGE S1074 */'

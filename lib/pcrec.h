@@ -1217,6 +1217,18 @@ enum {
  * Deny only. A `#define` for bit 32's reason. */
 #define PCREC_NO_LANDMARK_WALK PCREC_BIT(57)
 
+/* [CHECKERS] U3 (D206) `-fno-long-lookaround-dfa` -- deny the DFA's checker
+ * product for a LONG lookaround (docs/spec/tuning.md §2.57): row 2 of the
+ * lookaround lowering table (§2.32), a lookaround row 2 admits and row 1
+ * (the context node) does not take: a body that is not a set of single
+ * one-byte characters (longer, nullable, or non-ASCII under `-e utf8`), or
+ * any admitted body when `-fno-ctx-node` denies row 1. Denied, such a
+ * lookaround keeps its VM sub-match, as before the checker product. It
+ * accepts exactly the same subjects either way, so it is masked out of
+ * `rx_info.flags`. Row 1 is not affected. Deny only. A `#define` for bit
+ * 32's reason. */
+#define PCREC_NO_LONG_LOOKAROUND_DFA PCREC_BIT(58)
+
 /* [ENG-BREP] the counter rung's UNROLL FACTOR, K (counterk_design.md §4.1;
  * eng_brep_design.md §4.5's "K must not become a per-pattern heuristic in v1",
  * held strictly by D47's ADDENDUM). ONE per-artifact constant: every
@@ -1493,10 +1505,9 @@ typedef struct {
      * (`PCREC_MAX_NFA_STATES` / `PCREC_MAX_DFA_STATES_GOTO` /
      * `PCREC_MAX_SUBSET_ELEMS` / `PCREC_MAX_AUTO_DFA_ELEMS`,
      * src/core/limits.def), and a value BELOW that default is refused as a
-     * malformed option rather than honoured (RAISE-ONLY: cli/main.c's ONE
-     * generic table drives every one of these six flags now, replacing what
-     * had been two hand-written `--max-emit-*` blocks -- see cli/main.c's
-     * `raise_only_limits[]`). `PCREC_MAX_DFA_STATES_TABLE` is DELIBERATELY
+     * malformed option rather than honoured, by `pcrec_compile` and the CLI
+     * alike (RAISE-ONLY: one declaration per lever, src/core/raise_only.def,
+     * read by the accessor, the library's refusal and the CLI's table). `PCREC_MAX_DFA_STATES_TABLE` is DELIBERATELY
      * ABSENT from this list: its consumer is the table-engine's EMITTED cell
      * type, a C `short`/`unsigned short` (src/gen/emit_dfa.c), so the cap is
      * a structural fact about what the ARTIFACT can represent rather than a
@@ -1743,6 +1754,20 @@ typedef struct {
      * untrusted subjects accepts that worst case. docs/spec/limits.md
      * §3.12, docs/spec/tuning.md §2.56. */
     int         window_search_width;
+
+    /* [CHECKERS] U3 (D206) THE LOOKAROUND DFA's SIZE DIAL: the cells budget
+     * (`PCREC_MAX_LOOKAROUND_DFA_CELLS`, 16,384) a compile whose lookaround
+     * the DFA hosts (docs/spec/tuning.md §2.32 row 2) may spend on its
+     * machines before that lookaround is DECLINED to the artifact the
+     * compiler would have built without it (`<PREFIX>_ENGINE_SEL
+     * "declined-lookaround-dfa"`). The same raise-only rule as the caps
+     * `max_emit_code_bytes` .. `max_auto_dfa_elems` (0 = the built-in,
+     * below it refused): lowering it could only turn more such compiles
+     * into today's artifact, or into a refusal under `--engine=dfa`, which
+     * is a refusal no caller should be able to manufacture for someone
+     * else (D206 addendum `size-dial-direction`). Appended (lib/CLAUDE.md: no offset
+     * moves). docs/spec/limits.md §3.3.4a. */
+    uint64_t    max_lookaround_dfa_cells;
 } pcrec_options;
 
 /* [M4.4] (subst note §9 Q8, D42.4): which input string pcrec_error.pos

@@ -48,6 +48,38 @@ g 1 1 3
 ms 1 "zbcx" 3 4
 g 1 1 3
 
+# [VLOOKBEHIND] stage 2: A BACKREFERENCE INSIDE A LOOKBEHIND counts its
+# group's length (pattern_language.md §7.4¶5c). Refused (refused.rxt) until
+# stage 2; the group is fixed, so the lookbehind is one length.
+pattern (a)(?<=\1)x
+features lookaround,backrefs
+m "aax" 1 3
+g 1 1 2
+m "ax" 0 2
+g 1 0 1
+n "abx"
+m "baax" 2 4
+g 1 2 3
+
+# ...and a reference to a VARIABLE-length group: the lookbehind's range is
+# the group's, 1..2, and the end-check picks the length the reference took
+# (`bcx` -> [0-3)).
+# python DIVERGES here, measured rather than assumed: 'ax' @0 pcre2=('m', 0,
+# 2, (0, 1)) python=('ERR', 'look-behind requires fixed-width pattern') (5
+# cells in this block)
+# pcre2-only
+pattern (a|bc)(?<=\1)x
+features lookaround,backrefs
+m "ax" 0 2
+g 1 0 1
+m "bcx" 0 3
+g 1 0 2
+m "abcx" 1 4
+g 1 1 3
+m "bcax" 2 4
+g 1 2 3
+n "cx"
+
 # A bounded variable body, two lengths: G2's cell.
 # python DIVERGES here, measured rather than assumed: 'aax' @0 pcre2=('m', 2,
 # 3) python=('ERR', 'look-behind requires fixed-width pattern') (5 cells in

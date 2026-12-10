@@ -52,12 +52,19 @@ static unsigned part_kept(unsigned need)
  * `unrendered` keeps the placeholder prefix, for text the compound splices
  * into its own (which renders it). `meas` is the walking attempt's
  * measurement set and analysis chain/object, which the part reads instead of
- * resolving `parent`'s options again (NULL: no walk, as from `pcrec_compile_part`). The part is
- * already checked. */
+ * resolving `parent`'s options again (NULL: no walk, as from `pcrec_compile_part`).
+ * `harness` is the caller's whole lever record (NULL: none), as `--pattern`'s
+ * compile carries it. `defs`/`compose` are the PARENT's definition set and
+ * composer, the same two the parent compiled with (NULL, NULL: none, as from
+ * `pcrec_compile_part`): the part's pattern is the target's own text, whose
+ * `(?&d)` calls resolve only through them [K175]. The part is already
+ * checked. */
 static int part_compile(const char *pattern, const pcrec_options *parent,
                         const CompPart *part, PcrecDeriveReport *report,
                         PcrecPartFacts *facts, bool unrendered, PcrecEntry pe,
                         const PcrecMeasInherit *meas,
+                        const PcrecHarnessOptions *harness,
+                        const RxtDefs *defs, PcrecComposeFn compose,
                         pcrec_output *out, pcrec_error *err)
 {
     pcrec_options o;
@@ -71,8 +78,8 @@ static int part_compile(const char *pattern, const pcrec_options *parent,
                              .part_entry = pe,
                              .bound = part->bound, .derive = part->derive->fn,
                              .derive_report = report, .unrendered = unrendered,
-                             .facts = facts, .harness = NULL, .meas = meas };
-    return pcrec_compile_driver(pattern, &o, out, err, NULL, NULL, NULL, NULL,
+                             .facts = facts, .harness = harness, .meas = meas };
+    return pcrec_compile_driver(pattern, &o, out, err, NULL, defs, compose, NULL,
                                 NULL, &in);
 }
 
@@ -112,7 +119,7 @@ int pcrec_compile_part(const char *pattern, const pcrec_options *parent,
         return -1;
     }
     return part_compile(pattern, parent, part, report, NULL, false,
-                        PCREC_ENTRY_COMP_A, NULL, out, err);
+                        PCREC_ENTRY_COMP_A, NULL, NULL, NULL, NULL, out, err);
 }
 
 /* ---- [COMPOUND] B4: THE ROW TABLE, THE PLACEMENT TABLE AND THE WALK -------
@@ -165,31 +172,52 @@ struct CompWalk {
  * refused). Its parent options are P's own (the placeholder prefix: the text
  * is spliced unrendered, so K79 holds across the compound), and so is its
  * measurement set: this attempt's resolved one, never resolved again. Its
- * text (heap, the part compile's output) is handed to the compile's arena
- * the moment it exists ([K155], pcrec_arena_own): no refusal later in the
- * walk, the next part's compile included, can strand it, and the shell
- * reads it from there. A part has no header (`part_compile`). */
+ * two heap results, its text (the part compile's output) and its facts'
+ * forms string (copied by the part's own compile through ITS OWN channel),
+ * are each stored into an arena HOLD this level takes before the part
+ * compiles ([K155], [K163], pcrec_arena_hold) the moment it exists: no
+ * refusal later in the walk, the next part's compile included, can strand
+ * either, this arena frees them, and the shell reads them from there. The
+ * part compiles with this Ctx LENT (D-4's order, design arena_scopes.md): a
+ * use of this Ctx's channel from inside the part's recovery point (the K163
+ * class: a failure there would land HERE and strand the part's teardown) is
+ * counted, and a nonzero count is an internal-error refusal at this point,
+ * after both stores, so it strands nothing. A part has no header (`part_compile`). */
 static int walk_part(CompWalk *w, int i)
 {
     if (!w->tried[i]) {
         const Job *job = w->cx->job;
         const PcrecMeasInherit meas = { job->meas, job->meas_stamp, job->mf_ms,
-                                        &job->find.chain, job->analysis,
-                                        w->cx->emit_in && w->cx->emit_in->harness
-                                            ? w->cx->emit_in->harness->walk_arms : 0 };
+                                        &job->find.chain, job->analysis };
         w->tried[i] = true;
         w->rep[i].killed = -1;   /* stays -1 unless the derivation ran */
-        w->facts[i].into = &w->cx->arena;
-        AOwn *own = pcrec_arena_own_slot(&w->cx->arena);
+        void **forms = pcrec_arena_hold(&w->cx->arena);
+        void **text = pcrec_arena_hold(&w->cx->arena);
+        w->facts[i].hold = forms;
+        pcrec_ctx_lend(w->cx);
         w->rc[i] = part_compile(w->cx->pat, w->cx->opt, &w->row->parts[i],
                                 &w->rep[i], &w->facts[i], true,
                                 /* [ENTRY-TABLE] E1 the shell row the part's
                                  * part-layout mark names: its operand's */
                                 i == w->row->arg[0] ? PCREC_ENTRY_COMP_A
                                                     : PCREC_ENTRY_COMP_B,
-                                &meas, &w->out[i],
+                                &meas,
+                                /* [K172] the caller's WHOLE harness record,
+                                 * not a field list: a lever reaches a part
+                                 * as it reaches its parent (NULL: none) */
+                                w->cx->emit_in ? w->cx->emit_in->harness : NULL,
+                                /* [K175] the parent's definition set and
+                                 * composer, the SAME record it compiled
+                                 * with: the target's own text calls `(?&d)`
+                                 * and cannot resolve it without them */
+                                w->cx->defs, w->cx->compose,
+                                &w->out[i],
                                 &w->err[i]);
-        if (w->rc[i] == 0) pcrec_arena_own(&w->cx->arena, own, w->out[i].c_src);
+        unsigned uses = pcrec_ctx_unlend(w->cx);
+        if (w->rc[i] == 0) *text = w->out[i].c_src;
+        if (uses)
+            pcrec_ctx_fail(w->cx, 0, "internal error: a part compile used the "
+                           "enclosing compile's error channel %u time(s) [K163]", uses);
     }
     return w->rc[i];
 }
@@ -209,6 +237,18 @@ static bool a1_attempt_all(CompWalk *w)
            pcrec_cand_body_route(cx) == CAND_ROUTE_ATTEMPT &&
            !strcmp(pcrec_cand_plain_selection(cx, CAND_SLOT_BOUND, CAND_ROUTE_ATTEMPT), "all") &&
            pcrec_cand_plain_locate_asks_next(cx, CAND_ROUTE_ATTEMPT);
+}
+
+/* A1b [K175]: Q's part compile was not refused for a reason of its own. A
+ * part that cannot compile (the K175 bug was one: the target's own text
+ * re-parsed without its definition set) is a NAMED decline, `A1b`, never an
+ * anonymous one: before this row the refused Q read as `A2` and the cause
+ * was lost. The derivation's own decline (`rep.decline`: the tree has no
+ * floor anchor to kill) also refuses the compile, and stays A2's. F's refusal
+ * is A4's (it compiles only once A1-A3 hold). */
+static bool a1b_q_compiles(CompWalk *w)
+{
+    return walk_part(w, SPLIT_Q) == 0 || w->rep[SPLIT_Q].decline;
 }
 
 /* A2: Q's derivation ran and did not decline (it killed a floor anchor and
@@ -250,6 +290,8 @@ static bool a5_pin_only(CompWalk *w)
 static const CompConj split_conj[] = {
     { "A1", "P's plain compile attempts every start (DFA attempt route, BOUND all)",
       CC_PRE, a1_attempt_all, a1_reads, 2 },
+    { "A1b", "Q's part compile was not refused outside the derivation (a refused part is a named decline)",
+      CC_PRE, a1b_q_compiles, NULL, 0 },
     { "A2", "the derivation killed a floor anchor, left no \\G, and kept no group as a never arm",
       CC_PRE, a2_derived, NULL, 0 },
     { "A3", "no construct observes or changes the attempt sequence",

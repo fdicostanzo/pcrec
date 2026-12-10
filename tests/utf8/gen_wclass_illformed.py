@@ -23,6 +23,7 @@ Run from the repo root: python3 tests/utf8/gen_wclass_illformed.py
 generator is the record of how it was made.
 """
 import os, subprocess, sys, tempfile
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PCREC = os.path.join(ROOT, "build", "pcrec")

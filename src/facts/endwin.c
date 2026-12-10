@@ -265,7 +265,7 @@ long long pcrec_end_window(const PcrecEnc *e, const Ast *root, int pin,
  * its body (the body re-enters at the mark, not after the tail: §1.1's
  * planted `through-rep`). A path-final non-multiline `$`/`\Z` there is
  * `(?=\n?\z)` in tail position, which lowers EXACTLY to the mark then `\n?\z`
- * (§1.2): its lowering is an NFA-build parameter (`pcrec_build_nfa_marked`),
+ * (§1.2): its lowering is an NFA-build parameter (`NfaLower`'s tails),
  * never a rewrite of this tree (§R.2). `\z` consumes nothing and is never a
  * tail; a lookahead is not lowered by B3. */
 

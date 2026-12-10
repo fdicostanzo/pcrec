@@ -1,0 +1,17 @@
+pattern_hex	dflt_ENGINE	dflt_DFA_PREFILTER	dflt_REQ_HANDOFF	dflt_DFA_START	dflt_REQ_RUN	dflt_kind	lev_ENGINE	lev_DFA_PREFILTER	lev_REQ_HANDOFF	lev_DFA_START	lev_REQ_RUN	lev_kind	plnt_ENGINE	plnt_DFA_PREFILTER	plnt_REQ_HANDOFF	plnt_DFA_START	plnt_REQ_RUN	plnt_kind	lev_s0fresh
+205c773f2b5c62	vm	memchr-bounded	none	reverse-pass	none	plain	vm	memchr-bounded	none	reverse-pass	none	plain	vm	memchr-bounded	none	reverse-pass	none	plain	-
+282a6e6f6e5f61746f6d69635f706f7369746976655f6c6f6f6b626568696e643a612962	dfa	none	none	attempt-start	none	plain	dfa	none	none	attempt-start	none	plain	dfa	none	none	attempt-start	none	plain	-
+283f3a283f6929297b307d61	dfa	none	none	attempt-start	none	plain	dfa	none	none	attempt-start	none	plain	dfa	none	none	attempt-start	none	plain	-
+283f3c2161623f2978	vm	memchr	none	end-minus-width	none	plain	dfa	byte-class	0	end-minus-width	none	primed	dfa	handoff	0	end-minus-width	none	primed	HOLDS
+283f3c3d666f6f29626172	vm	run-pinned	none	end-minus-width	626172@0	plain	dfa	memchr	0	end-minus-width	626172@0	primed	dfa	handoff	0	end-minus-width	626172@0	primed	HOLDS
+283f3e615c5a7c616229	vm	memchr-bounded	none	reverse-pass	none	plain	vm	memchr-bounded	none	reverse-pass	none	plain	vm	memchr-bounded	none	reverse-pass	none	plain	-
+285c572a29283f31295c625c77	vm	byte-class-bounded	none	reverse-pass	none	seeded	vm	byte-class-bounded	none	reverse-pass	none	seeded	vm	byte-class-bounded	none	reverse-pass	none	seeded	-
+28613f297b312c327d3f283f3d61295c313f3f61	vm	?	none	?	none	plain	vm	?	none	?	none	plain	vm	?	none	?	none	plain	-
+4142434445464748494a4b4c4d4e4f5051	dfa	none	none	attempt-start	4142434445464748494a4b4c4d4e4f5051@16	plain	dfa	none	none	attempt-start	4142434445464748494a4b4c4d4e4f5051@16	plain	dfa	none	none	attempt-start	4142434445464748494a4b4c4d4e4f5051@16	plain	-
+5b612d635d2b5c6242	dfa	none	none	attempt-start	none	plain	dfa	none	none	attempt-start	none	plain	dfa	none	none	attempt-start	none	plain	-
+5c507b5e57686974655f53706163657d	dfa	none	none	attempt-start	none	plain	dfa	none	none	attempt-start	none	plain	dfa	none	none	attempt-start	none	plain	-
+5c707b494453427d	dfa	none	none	attempt-start	none	plain	dfa	none	none	attempt-start	none	plain	dfa	none	none	attempt-start	none	plain	-
+5e28283f3e61296229283f312924	vm	none	none	attempt-start	6162	plain	vm	none	none	attempt-start	6162	plain	vm	none	none	attempt-start	6162	plain	-
+5e5b5c685c765d24	dfa	none	none	attempt-start	none	plain	dfa	none	none	attempt-start	none	plain	dfa	none	none	attempt-start	none	plain	-
+616263	dfa	none	none	attempt-start	616263@1	plain	dfa	none	none	attempt-start	616263@1	plain	dfa	none	none	attempt-start	616263@1	plain	-
+79283f2a616263297a	vm	offset-set	0	end-minus-width	797a6263@1	plain	dfa	none	none	attempt-start	797a6263	plain	dfa	none	none	attempt-start	797a6263	plain	-
