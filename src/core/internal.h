@@ -9077,6 +9077,11 @@ int  pcrec_dfa_seed_rows(const Dfa *d);
  * `start_from_context`: needs_seed || start_beyond_seed;
  * `interior_seeded`: needs_seed || primed (an interior start's context). */
 bool pcrec_dfa_needs_seed(const Dfa *d);
+/* [CHECKERS] U3 3d-B R-1: does a NEXT row's restart WRITE the scan's state
+ * (a reseed at the landing)? The ONE predicate of the four sites that must
+ * agree on it: the reseed's own guard, the candidate landing, and the two
+ * mirrors of precondition (8) (src/gen/emit_dfa.c). */
+bool pcrec_dfa_reseed_writes(const Dfa *d);
 bool pcrec_dfa_needs_gseed(const Dfa *d);
 bool pcrec_dfa_gseed_varies(const Dfa *d);
 bool pcrec_dfa_boundary_start(const Dfa *d);

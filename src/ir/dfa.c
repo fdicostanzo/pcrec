@@ -4198,6 +4198,13 @@ bool pcrec_dfa_needs_seed(const Dfa *d)
     return false;
 }
 
+/* [CHECKERS] U3 3d-B R-1: a NEXT row's restart writes the scan's state where
+ * the one-byte family varies over context atoms (internal.h). */
+bool pcrec_dfa_reseed_writes(const Dfa *d)
+{
+    return pcrec_dfa_needs_seed(d);
+}
+
 /* Does this machine distinguish an attempt beginning AT `startpos` from one beginning after it?
  *
  * [M6.2 wave D] Does this machine distinguish "the attempt begins AT

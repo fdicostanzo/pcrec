@@ -33,5 +33,5 @@ SAB_HARNESS_TARGET="tests/offsetskip/offset_skip.rxt"
 SAB_DESC="the emitted offset-k skip does not re-seed the DFA state from s[cand-1] when it lands, so a machine carrying a word context (\\b) evaluates the assertion in the no-context start state and reports a FALSE MATCH after a word character"
 SAB_DOC_FIGURE="PRE-VALIDATED (2026-08-28, lane optk): DETECTED against a clean 19pass/0fail + 80pass/0fail baseline -- offsetskip:1fail/18pass (S2b alone, the check localising), corpus:1fail/79pass, and the corpus case is a FALSE MATCH."
 SAB_COUNT=1
-SAB_BEFORE='    if (!pcrec_dfa_needs_seed(f->d)) return;'
-SAB_AFTER='    if (1 || !pcrec_dfa_needs_seed(f->d)) return;   /* SABOTAGE S186 */'
+SAB_BEFORE='    if (!pcrec_dfa_reseed_writes(f->d)) return;'
+SAB_AFTER='    if (1 || !pcrec_dfa_reseed_writes(f->d)) return;   /* SABOTAGE S186 */'

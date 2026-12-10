@@ -8580,7 +8580,7 @@ static void pf_ofs_call(StrBuf *c, const DfaForm *f)
  * and this emits nothing. */
 static void pf_emit_ofs_reseed(StrBuf *c, const DfaForm *f, const char *ind)
 {
-    if (!pcrec_dfa_needs_seed(f->d)) return;
+    if (!pcrec_dfa_reseed_writes(f->d)) return;
     pcrec_sb_printf(c, "%s%s = %s ? %s_%s_seed_state[%s_%s_byte_class[subject[%s - 1]]] : %d;\n",
               ind, f->dir->statev, f->dir->posv,
               f->p, f->dir->c.name, f->p, f->dir->c.name, f->dir->posv,
@@ -8628,7 +8628,7 @@ static void pf_emit_ofs_reseed(StrBuf *c, const DfaForm *f, const char *ind)
  * On a machine with no seed the landing is the plain assignment. */
 static void pf_emit_ofs_land(StrBuf *c, const DfaForm *f, const char *ind)
 {
-    if (!pcrec_dfa_needs_seed(f->d)) {
+    if (!pcrec_dfa_reseed_writes(f->d)) {
         pcrec_sb_printf(c, "%sscan_position = cand;\n", ind);
         return;
     }
@@ -10257,8 +10257,8 @@ static const char *req_handoff_stamp(Ctx *cx)
  * emitter itself uses rather than a restatement of it: axis B's own selection
  * (so the deny mask, the `s->forward` clause and every `applies` predicate are
  * asked once, here, exactly as `dfa_form_derive` asks them), and
- * `pcrec_dfa_needs_seed`, which is `pf_emit_ofs_reseed`'s own guard — with no seed
- * there is one start state, no context to carry, and the reseed emits nothing.
+ * `pcrec_dfa_reseed_writes`, which is `pf_emit_ofs_reseed`'s own guard — where it
+ * is false the reseed emits nothing and the restart leaves the state alone.
  *
  * IT IS CALLED BEFORE THE PASS RUNS, WHICH IS EARLIER THAN THE EMITTER ASKS,
  * AND THE ANSWER IS THE SAME ONE. `unanch_start` is INVARIANT under
@@ -10283,7 +10283,7 @@ static const char *req_handoff_stamp(Ctx *cx)
 bool pcrec_dfa_scan_state_written(Ctx *cx, const Dfa *d)
 {
     if (cand_route_of(cx) != CAND_ROUTE_DFA) return false;
-    if (!pcrec_dfa_needs_seed(d)) return false;
+    if (!pcrec_dfa_reseed_writes(d)) return false;
     UnanchStart us;
     unanch_start(cx, &us);
     if (us.empty) return false;
@@ -14337,7 +14337,7 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
      *      enters. `s0` is exempt for the pass's own reason: the entry
      *      dispatch sends it to the edge path, and so it does every other
      *      head-valued seed since STEP 1.1. */
-    if (f->nscan > 0 && f->pf->u.pf.reseeds && pcrec_dfa_needs_seed(d))
+    if (f->nscan > 0 && f->pf->u.pf.reseeds && pcrec_dfa_reseed_writes(d))
         for (int u = 0; u < d->natoms; u++)
             for (int fam = 0; fam < 2; fam++) {
                 int t = fam ? d->s1g[u] : d->s1u[u];
