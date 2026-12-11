@@ -24,14 +24,11 @@ The kit manager (`/pcrec-memfn-manager`). Register first: `scripts/session_role 
 - **lane/memfn-classscan**: the owner's class-run scan STUDY (non-binding). B (the scalar jump) ~30x on text, 250x near-miss, but it LOSES where runs pass. Table-vs-range is labelled MAC-ONLY (owner).
 - **lane/memfn-classjump = lane/classjump @ 72ac356ea**: R-52 [KIT-CLASSJUMP] design rev 1 (four arms; R-52 am. 1-3; R-8 caveat).
 
-## IN FLIGHT
-1. **classjump2** (opus, worktree classjump2, branch lane/classjump2 off 7eb9ec929): rev 2 answering **r216** (filed + RULED at 7eb9ec929: NOT READY).
-   - F1 is ANSWER-level: the uniform-window fact over plan positions admits an untested hole; 6,421/36,994 real-artifact mismatches. Today's code is unaffected.
-   - On hand-back: check every id and the F1 splice (0 mismatches + control), then ask main for a RE-CHECK round number (soundness with the real-artifact splice, now a pcrec-critic lens; plus measurement).
-   - L0 (job 300-classjump-dirtime) is queued only AFTER rev 2 (F27-F31, F6). The owner's `classjump-window` question reads "01:00 on 12-12 if rev 2 is in".
-   - Main's answers are in its rulings R-10: F22 broader D207 reading; F20 withdrawn until rev 2 names the cells; F17 derived iff scripted.
-2. **Owner-deferred:** F21 (NEON arm 4 under add. 8.1, at U3's trigger), F14 (a Mac reading filling the arm64 membership column, at U1's build go; lean yes for arm64 only), Q-2 (K-1 at \d, with L0's numbers).
-3. **Main's overnight queue (01:00 12-11):** the split's L7-L11. P1 for NEON N2 after it.
+## IN FLIGHT (updated 02:50 12-11)
+1. **cjl0fix** (sonnet, worktree cjl0fix off c5f7a1bdf): fixes the QUEUED L0 job's defects (r217 F1-F8; F1 = the REGISTERED floor). Due 15:00. On hand-back: check the drills and the Rosetta rehearsal (DONE rc=0, no 0-case arm), push, and send main the sha. Main re-points worktrees/classjump (`checkout --detach`), dry-runs it and confirms; it PULLS the job at 18:00 if no sha has come.
+2. **L0** 300-classjump-dirtime: 12-12 01:00 on Linux, cap 9000. Verdict and out/ paths via main. Then re-run decide.py's post-run fixes (F7, F9-F13) on the raw lines.
+3. **Rev 3 of class_jump.md** starts AFTER L0 (r217 RULING at f532da23d on lane/memfn-classjump: U2 items fix-now, U3 items PLAN, F11 text). Then a light re-check, then the BUILD-GO question to the owner (with Q-2 on L0's numbers, and F14).
+4. **Main's open items:** F32 (may [COVER-WIDTH-KIT] read L0 cells in place of CJV?); push the pcrec-critic splice lens row. The split's L7-L11 overnight; then the R-50 PR. P1 for NEON N2.
 
 ## Owner rulings 12-10 (verbatim in journal.md)
 D204 add. 1; D147 add. 8.1 ("SLOT-4: agree with lean"); "NEON V: go"; "Q-3: agree with your lean" (add. 8.2); the class-run scan idea and "Yes raise it with main. Then do a study ... (so three versions)"; "class-jump-design: yes with the fourth arm"; R-52 am. 1/2/3 (V reuse; a derived backward cut-over; three compositions); "For the table lookups vs range: make sure you note that's Mac measurements...".
