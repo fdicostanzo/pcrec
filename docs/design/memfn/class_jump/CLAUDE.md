@@ -35,6 +35,7 @@ Sources
   includes it on x86_64. `oracle_x86.sh` — its oracle (Rosetta 2 on the Mac: correctness only).
 - `linux_job.sh` — the Linux-first directional queue job `300-classjump-dirtime` (class_jump.md §4.2 L0); rehearsed
   on the Mac with `CLASSJUMP_REHEARSE=1` (`rehearse_run.txt`).
+- [cjl0fix] `l0fix_drills.sh` (+ `l0fix_drills_run.txt`) — the drills of the r217 L0 job fixes (FLOOR's three terms, no cut-over, counts manifest, HEAD refusal, DONE on every failure path, artcheck K 128 and `cases 0` FAIL); `out/decide_g16_floor.txt` — decide.py over the Mac batch under the corrected FLOOR.
 - `oracle.sh` — cj.h's versions against classscan's python3-`re` cases (both guard layouts) and the mutants.
 
 Outputs

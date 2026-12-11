@@ -1,0 +1,103 @@
+# l0fix_drills.sh full run, lane cjl0fix, 2026-12-11, Mac, tree c5f7a1bdf + the fixes
+== DRILL 1 FLOOR [L0JOB-5]: the Mac batch (class_jump/out/rev2*), --w 16
+-- before (rc 0): # decide.py: rounds [1, 2], cells 8, regimes 7; A/A max deviation 0.176; FLOOR 0.176; match-count disagreements 0
+   rows flagged ABOVE FLOOR: 10; LOSS marks 41, WIN marks 323
+-- after (rc 0): # decide.py: rounds [1, 2], cells 8, regimes 7; A/A max deviation 0.176; max round spread 0.466; FLOOR 0.466; match-count disagreements 0
+   rows flagged ABOVE FLOOR: 0; LOSS marks 26, WIN marks 107
+-- before: the flagged rows (max round spread above the 0.176 FLOOR it applied):
+     b4h2    d256   rand 0.72+ eng 0.63+ dlog 1.15 hitde 0.18+ nearm 0.99 exact 0.25+ solid 0.15+ (max round spread 0.252, ABOVE FLOOR)
+     b4h4    d256   rand 0.73+ eng 0.61+ dlog 0.58+ hitde 0.19+ nearm 0.99 exact 0.25+ solid 0.16+ (max round spread 0.423, ABOVE FLOOR)
+     c4ah2   d256   rand 0.67+ eng 0.55+ dlog 0.71+ hitde 0.18+ nearm 0.99 exact 0.24+ solid 0.15+ (max round spread 0.252, ABOVE FLOOR)
+     c4ah4   d256   rand 0.67+ eng 0.56+ dlog 0.42+ hitde 0.18+ nearm 0.99 exact 0.26+ solid 0.16+ (max round spread 0.252, ABOVE FLOOR)
+     c4ch2   d128   rand 0.79+ eng 0.76+ dlog 0.92 hitde 0.33+ nearm 1.00 exact 0.28+ solid 0.23+ (max round spread 0.448, ABOVE FLOOR)
+     c4ch2   d256   rand 0.68+ eng 0.56+ dlog 1.24* hitde 0.19+ nearm 0.99 exact 0.15+ solid 0.15+ (max round spread 0.252, ABOVE FLOOR)
+     c4ch4   d256   rand 0.69+ eng 0.55+ dlog 0.42+ hitde 0.20+ nearm 0.99 exact 0.16+ solid 0.15+ (max round spread 0.252, ABOVE FLOOR)
+     c4avh4  d256   rand 0.67+ eng 0.56+ dlog 0.42+ hitde 0.18+ nearm 0.99 exact 0.26+ solid 0.16+ (max round spread 0.252, ABOVE FLOOR)
+     c4cvh4  d128   rand 0.80+ eng 0.73+ dlog 0.63+ hitde 0.34+ nearm 1.00 exact 0.29+ solid 0.25+ (max round spread 0.466, ABOVE FLOOR)
+     c4cvh4  d256   rand 0.69+ eng 0.60+ dlog 0.42+ hitde 0.20+ nearm 0.99 exact 0.16+ solid 0.15+ (max round spread 0.252, ABOVE FLOOR)
+-- after: rows flagged: 0 (every spread is <= FLOOR by construction)
+-- verdict flips (the summary lines, before '<' -> after '>'):
+   1,2c1,2
+   <   d32    exactk 1.20 LOSS  solid 1.16 tie
+   <   d64    exactk 1.21 LOSS  solid 1.18 LOSS
+   ---
+   >   d32    exactk 1.20 tie  solid 1.16 tie
+   >   d64    exactk 1.21 tie  solid 1.18 tie
+   6,8c6,8
+   < K_MIN (MEASURED, smallest \d K from which the row reads no LOSS and a WIN at every larger K): b4h2 none  b4h4 64  c4ah2 none  c4ah4 64  c4ch2 none  c4ch4 64  c4avh4 64  c4cvh4 64
+   < K_MIN at [0-9a-f] (h32, h64; vs bft): b4h2 64  b4h4 64  c4ah2 64  c4ah4 64  c4ch2 64  c4ch4 64  c4avh4 64  c4cvh4 64
+   <   4c wins 7 cells, loses 1: REGIME TRADE
+   ---
+   > K_MIN (MEASURED, smallest \d K from which the row reads no LOSS and a WIN at every larger K): b4h2 64  b4h4 64  c4ah2 64  c4ah4 64  c4ch2 none  c4ch4 64  c4avh4 64  c4cvh4 64
+   > K_MIN at [0-9a-f] (h32, h64; vs bft): b4h2 64  b4h4 none  c4ah2 64  c4ah4 none  c4ch2 64  c4ch4 none  c4avh4 none  c4cvh4 none
+   >   4c wins 0 cells, loses 0: 4c (no LOSS)
+
+== DRILL 2 no cut-over [L0JOB-6]: d1000 b4 solid x10 (c_s W <= c_b)
+-- before:
+     File "/var/tmp/pcrec-claude/scratch/cjl0fix/drill/old_decide.py", line 187, in <module>
+       d = next(d for d in range(1, 100000) if c_s * d > cb * math.ceil(d / W) + F)
+   StopIteration
+   rc 1
+-- after:
+   rc 0
+   92:  d* (c_s J* 0.3996, F 9.04): no cut-over: the SIMD back step never pays at W 16 (c_s W <= c_b)
+   93:  d* (c_s J* 0.3996, F 10.92): no cut-over: the SIMD back step never pays at W 16 (c_s W <= c_b)
+   94:  d* (c_s J-loop 0.4543, F 9.04): no cut-over: the SIMD back step never pays at W 16 (c_s W <= c_b)
+   95:  d* (c_s J-loop 0.4543, F 10.92): no cut-over: the SIMD back step never pays at W 16 (c_s W <= c_b)
+   96:  c4ah4: K_MIN measured 64, K_derived none (no cut-over: the SIMD back step never pays at W 16): DISAGREE: the regime split governs (see ARM 4)
+   97:  c4ch4: K_MIN measured 64, K_derived none (no cut-over: the SIMD back step never pays at W 16): DISAGREE: the regime split governs (see ARM 4)
+   98:  b4h4: K_MIN measured 64, K_derived none (no cut-over: the SIMD back step never pays at W 16): DISAGREE: the regime split governs (see ARM 4)
+   100:## HEAD ([r216 F17])
+   114:## COMPOSE 4a vs 4c at head 4 ([r216 F8]): ratio 4c/4a per regime
+   125:## F-V vs F-LANE (c4avh4/c4ah4, c4cvh4/c4ch4)
+   135:decide: DONE
+
+== DRILL 3 counts that do not parse [L0JOB-4]: an empty --counts file
+-- before:
+   
+   decide: DONE
+   rc 0
+-- after:
+   decide: counts file /var/tmp/pcrec-claude/scratch/cjl0fix/drill/empty.txt lacks [('rand', 'd', 32), ('rand', 'd', 64), ('eng', 'd', 32), ('eng', 'd', 64), ('dlog', 'd', 32), ('dlog', 'd', 64), ('dlog'
+   rc 1
+
+== DRILL 4 provenance [L0JOB-7]: CLASSJUMP_REV is not the tree's HEAD
+-- HEAD c5f7a1bdf46626de454b6446eb37437773996318
+   classjump-dirtime: REFUSED: /Users/claude/pcrec/worktrees/cjl0fix HEAD c5f7a1bdf46626de454b6446eb37437773996318 != CLASSJUMP_REV deadbeef
+   classjump-dirtime: DONE rc=1
+   rc 1
+
+== DRILL 5 the brace group [L0JOB-1]: before (the critic's repro), and the subshell
+   before: rc 1 (no DONE line above)
+job: DONE rc=1
+   after: rc 1 (the DONE line above)
+
+== DRILL 6 forced count failure [L0JOB-1]: a CC wrapper makes count.c's binary exit 3; the whole job, rehearsal
+   rc 1
+   classjump-dirtime: count (/var/tmp/pcrec-claude/scratch/cjl0fix/pt/scratch/classjump/rehearse/out/count_lin.txt)
+   classjump-dirtime: DONE rc=1
+
+== DRILL 7 artcheck at K 128 [L0JOB-2]: a built d128 arm against the new and the OLD generator's cases
+-- new generator: artcheck class 0 K 128: cases 1080 x 2 layouts, mismatches 0
+-- old generator: artcheck class 0 K 128: cases 0 x 2 layouts, mismatches 0   <- the vacuous pass
+-- classscan/artcheck_all.sh on that arm with the old cases FAILS it:
+   k_a_d128: artcheck class 0 K 128: cases 0 x 2 layouts, mismatches 0 rc=0
+   k_a_d128: VACUOUS (cases 0)
+   artcheck_all x86: 1 binaries, 1 failing
+-- the whole job with the OLD generator (a python3 shim): the 0-case arms FAIL, DONE rc=1
+   rc 1
+   classjump-dirtime: 32 timed arms disagree with the oracle or ran 0 cases (/var/tmp/pcrec-claude/scratch/cjl0fix/pt/scratch/classjump/rehearse/artcheck_lin.txt)
+   classjump-dirtime: DONE rc=1
+   artcheck_lin.txt VACUOUS lines: 32
+
+drills: done
+drills rc=0
+# REHEARSAL of the fixed job (lane cjl0fix): CLASSJUMP_REHEARSE=1 CLASSJUMP_CC='clang -arch x86_64' CLASSJUMP_REV=c5f7a1bdf; artcheck: 318 arms, 0 'cases 0', 0 mismatches, 32 d128 arms with cases 1080
+# provenance: tree c5f7a1bdf46626de454b6446eb37437773996318 (CLASSJUMP_REV c5f7a1bdf); build/pcrec sha256 217025009ede94b768097aef04d4db0ddfe9ddf12c625012cf03b5bb4b5983de; cc clang -arch x86_64; timeout timeout
+# provenance: pcrec pcrec 0.2.0-beta
+# provenance: tree c5f7a1bdf46626de454b6446eb37437773996318 (CLASSJUMP_REV c5f7a1bdf); build/pcrec sha256 217025009ede94b768097aef04d4db0ddfe9ddf12c625012cf03b5bb4b5983de; cc clang -arch x86_64; timeout timeout
+# provenance: pcrec pcrec 0.2.0-beta
+decide: REHEARSAL manifest complete (134 arm-cells, rounds [1], regimes ['rand']); no decision read
+poshead: REHEARSAL manifest complete (45 arm-cells, rounds [1]); no decision read
+classjump-dirtime: DONE rc=0
+rehearsal rc=0

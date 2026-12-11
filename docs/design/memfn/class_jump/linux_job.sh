@@ -12,9 +12,12 @@
 # rounds and the counts by its stated rules and exits 1 on an incomplete manifest (F27).
 #
 # The boxqueue contract (docs/dev/lanes/RUNS.md "Queue template"): --dry-run / --ready / the work.
-#   TREE  a checkout of lane/classjump on the box (default below), built (`make -j16`) by this job if build/pcrec is absent.
-# Output: $S/out/lin_{1,2}.txt (time.sh lines), $S/out/tables_lin.txt, $S/artcheck_lin.txt; the last line of the work
-# is `classjump-dirtime: DONE rc=0` (or rc=N).
+#   TREE  a checkout of the rev-2 commit on the box (default below; origin's ref is lane/memfn-classjump, local name
+#         lane/classjump2), built (`make -j16`) by this job if build/pcrec is absent. CLASSJUMP_REV (when set) is the
+#         commit the job must be running: the job REFUSES (`DONE rc=1`) if `git -C TREE rev-parse HEAD` does not start with it.
+# Output (all under $S): out/lin_{1,2}.txt, out/linph_{1,2}.txt (time.sh rev2 / poshead lines), out/count_lin.txt,
+# out/cjcount_lin.txt, out/decide_lin.txt (its head records the tree's HEAD and build/pcrec's sha256), out/poshead_lin.txt,
+# artcheck_lin.txt, cases.bin. Every exit path ends with `classjump-dirtime: DONE rc=N` (rc=0 only when every step passed).
 set -u
 export LC_ALL=C
 TREE=${CLASSJUMP_TREE:-/home/pcrec/projects/pcrec/worktrees/classjump}
@@ -33,7 +36,7 @@ case "${1:-}" in
     --dry-run)
         for f in "$D/cj.h" "$D/cj_avx2.h" "$D/cj_comp.h" "$D/splice.py" "$D/splice.sh" "$D/render_extra.sh" "$D/cjdrv.c" \
                  "$D/time.sh" "$D/decide.py" "$D/count.c" "$D/cjcount.c" "$C/render.sh" \
-                 "$C/classscan.h" "$C/oracle_gen.py" "$C/artcheck.c"; do
+                 "$C/classscan.h" "$C/oracle_gen.py" "$C/artcheck.c" "$TREE/tests/lib/timeout_bin.sh"; do
             [ -f "$f" ] || { echo "classjump-dirtime: missing $f" >&2; exit 1; }
         done
         [ "$REH" = 1 ] || command -v taskset >/dev/null || { echo "classjump-dirtime: no taskset" >&2; exit 1; }
@@ -50,6 +53,13 @@ esac
 mkdir -p "$S/tmp" "$S/out"; export TMPDIR=$S/tmp
 R=$S/r; O=$R/x86; rm -rf "$R"; mkdir -p "$O"
 fail() { echo "classjump-dirtime: $*"; echo "classjump-dirtime: DONE rc=1"; exit 1; }
+# [L0JOB-3] GNU timeout (the Linux dev box's bare `timeout` is uutils: ~105 ms a call, an unpinned polling timer)
+. "$TREE/tests/lib/timeout_bin.sh" || fail "tests/lib/timeout_bin.sh missing in $TREE"
+# [L0JOB-7] provenance: the tree's commit, refused when it is not the commit the owner queued
+HEAD_SHA=$(git -C "$TREE" rev-parse HEAD 2>/dev/null) || fail "$TREE is not a git checkout"
+if [ -n "${CLASSJUMP_REV:-}" ]; then
+    case $HEAD_SHA in "$CLASSJUMP_REV"*) ;; *) fail "REFUSED: $TREE HEAD $HEAD_SHA != CLASSJUMP_REV $CLASSJUMP_REV";; esac
+fi
 [ -x "$TREE/build/pcrec" ] || (cd "$TREE" && make -j16 >"$S/make.log" 2>&1) || fail "make failed ($S/make.log)"
 PATH=$TREE/build:$PATH bash "$C/render.sh" "$TREE" "$R" >"$S/render.log" 2>&1 || fail "render failed ($S/render.log)"
 for c in "d16 16 d" "d20 20 d" "d32 32 d" "d64 64 d" "d1000 1000 d" "h32 32 h" "w40 40 w"; do   # d16, d20: R-11's POS-HEAD cells
@@ -96,17 +106,19 @@ done; done
 # r216 F30: the per-probe counts on THIS box's libc rand() (decide.py reads hits and the walk histogram from them)
 $CC -O2 -o "$O/count" "$D/count.c" || fail "count.c"
 $CC -O2 -mavx2 -mbmi -mbmi2 -DCJ_HEAD=4 -I"$R" -o "$O/cjcount" "$D/cjcount.c" || fail "cjcount.c"   # -I$R: cs_scalar.h
-{ for c in "d 32" "d 64" "d 1000" "h 32" "w 40"; do for m in $MODES; do "$O/count" $m $c || exit 1; done; done; } \
+# [L0JOB-1] a SUBSHELL: `exit` in a { } group ends the job itself, before `fail` can print the DONE line
+( for c in "d 32" "d 64" "d 1000" "h 32" "w 40"; do for m in $MODES; do "$O/count" $m $c || exit 1; done; done ) \
     >"$S/out/count_lin.txt" 2>&1 || fail "count ($S/out/count_lin.txt)"
-{ for c in "d 32" "d 64" "d 1000" "w 40" "w 1000"; do for m in $MODES; do "$O/cjcount" $m $c || exit 1; done; done; } \
+( for c in "d 32" "d 64" "d 1000" "w 40" "w 1000"; do for m in $MODES; do "$O/cjcount" $m $c || exit 1; done; done ) \
     >"$S/out/cjcount_lin.txt" 2>&1 || fail "cjcount ($S/out/cjcount_lin.txt)"
-python3 -I "$C/oracle_gen.py" "$S/cases.bin" 1 >"$S/oracle_gen.log" || fail "oracle_gen"
+python3 -I "$C/oracle_gen.py" "$S/cases.bin" 1 >"$S/oracle_gen.log" || fail "oracle_gen"   # KS includes 128 [L0JOB-2]
 bad=0; : >"$S/artcheck_lin.txt"
 for k in "$O"/k_*; do a=$(basename "$k"); cell=${a##*_}
     case $cell in d*) id=0; K=${cell#d};; h*) id=1; K=${cell#h};; w40) id=2; K=40;; esac
-    out=$(timeout 300 "$k" "$S/cases.bin" $id $K) || bad=$((bad + 1)); echo "$a $out" >>"$S/artcheck_lin.txt"
+    out=$("$TIMEOUT_BIN" 300 "$k" "$S/cases.bin" $id $K) || bad=$((bad + 1)); echo "$a $out" >>"$S/artcheck_lin.txt"
+    case $out in *": cases 0 x"*) bad=$((bad + 1)); echo "$a VACUOUS: cases 0" >>"$S/artcheck_lin.txt";; esac   # [L0JOB-2] no vacuous pass
 done
-[ "$bad" = 0 ] || fail "$bad timed arms disagree with the oracle ($S/artcheck_lin.txt)"
+[ "$bad" = 0 ] || fail "$bad timed arms disagree with the oracle or ran 0 cases ($S/artcheck_lin.txt)"
 for rnd in $ROUNDS; do
     CJ_PIN="$PIN" CJ_MODES="$MODES" bash "$D/time.sh" "$R" x86 "$rnd" rev2 >"$S/out/lin_$rnd.txt" 2>&1 \
         || fail "time.sh round $rnd: missing or failed arms ($S/out/lin_$rnd.txt)"
@@ -115,7 +127,10 @@ for rnd in $ROUNDS; do
 done
 TF=(); for rnd in $ROUNDS; do TF+=("$S/out/lin_$rnd.txt"); done
 if [ "$REH" = 1 ]; then DX=(--regimes "$(echo $MODES | tr ' ' ,)" --min-rounds 1); else DX=(); fi
-python3 -I "$D/decide.py" --counts "$S/out/count_lin.txt" --w 32 "${DX[@]}" "${TF[@]}" >"$S/out/decide_lin.txt"; rc=$?
+{ echo "# provenance: tree $HEAD_SHA (CLASSJUMP_REV ${CLASSJUMP_REV:-unset}); build/pcrec sha256 $( (sha256sum "$TREE/build/pcrec" || shasum -a 256 "$TREE/build/pcrec") 2>/dev/null | cut -d' ' -f1); cc $CC; timeout $TIMEOUT_BIN"
+  echo "# provenance: pcrec $("$TREE/build/pcrec" --version 2>&1 | head -1)"; } >"$S/out/decide_lin.txt"
+head -2 "$S/out/decide_lin.txt"
+python3 -I "$D/decide.py" --counts "$S/out/count_lin.txt" --w 32 "${DX[@]}" "${TF[@]}" >>"$S/out/decide_lin.txt"; rc=$?
 tail -3 "$S/out/decide_lin.txt"
 PF=(); for rnd in $ROUNDS; do PF+=("$S/out/linph_$rnd.txt"); done
 python3 -I "$D/poshead.py" "${DX[@]}" "${PF[@]}" >"$S/out/poshead_lin.txt"; prc=$?   # R-11's reading

@@ -1,6 +1,7 @@
 """decide.py --counts COUNTS --w W [--regimes R,..] [--min-rounds N] TIMEFILE... -- class_jump.md rev 2's DECISIONS from a `time.sh ... rev2` batch
 (two rounds), by rules written BEFORE the data ([r216 F27]; §4.2 states the same rules in prose). Exit 1 on a missing,
-blank or failed arm (the manifest, [r216 F28]) or on a round missing; exit 0 otherwise, the decisions printed.
+blank or failed arm (the manifest, [r216 F28]), on a round missing, or (with --counts) on counts that do not parse
+(the 4 probe-hit keys rand/eng x d32/d64 and the 4 dlog histogram keys d32/d64/h32/w40); exit 0 otherwise, the decisions printed.
 
 The rules (each a fixed reading of the raw lines; nothing here is tuned to a result):
   VALUE      a (cell, regime, arm)'s ns/B is the MEAN of its two rounds' medians; its spread |r2/r1 - 1| is printed.
@@ -82,11 +83,12 @@ val = {k: statistics.mean(x for x, _ in v.values()) for k, v in raw.items()}
 spr = {k: abs(v[rounds[-1]][0] / v[rounds[0]][0] - 1) for k, v in raw.items()}
 mism = [k for k in {(c, m) for c, m, _ in raw} if len({mt for (c2, m2, _), v in raw.items() if (c2, m2) == k
                                                        for _, mt in v.values()}) != 1]
+rs = max(spr.values())    # the largest round spread over every value the decisions read (every manifest arm-cell)
 aa = max(abs(val[(c, m, ('bftaa' if c[0] in 'hw' else 'bfaa'))] / val[(c, m, ('bft' if c[0] in 'hw' else 'bf'))] - 1)
          for c in CELLS for m in REGIMES)
-FLOOR = max(0.15, aa)
-print('# decide.py: rounds %s, cells %d, regimes %d; A/A max deviation %.3f; FLOOR %.3f; match-count disagreements %d'
-      % (rounds, len(CELLS), len(REGIMES), aa, FLOOR, len(mism)))
+FLOOR = max(0.15, aa, rs)   # the REGISTERED rule (class_jump.md §4.2): all three terms
+print('# decide.py: rounds %s, cells %d, regimes %d; A/A max deviation %.3f; max round spread %.3f; FLOOR %.3f; match-count disagreements %d'
+      % (rounds, len(CELLS), len(REGIMES), aa, rs, FLOOR, len(mism)))
 if mism:
     print('MATCH COUNTS DISAGREE: %s' % sorted(mism))
     sys.exit(1)
@@ -167,12 +169,30 @@ if counts:
         if m and cur:
             hits[cur] = float(m.group(1)) * 1024
             pd[cur] = dict(zip((1, 2, 4, 8), (float(m.group(i)) for i in (2, 3, 4, 5))))
+if counts:
+    need = [('%s' % m, 'd', K) for m in ('rand', 'eng') for K in (32, 64)]
+    needp = [('dlog', c, K) for c, K in (('d', 32), ('d', 64), ('h', 32), ('w', 40))]
+    miss = [k for k in need if k not in hits] + [k for k in needp if k not in pd]
+    if miss:
+        print('decide: counts file %s lacks %s: NO DERIVED READING' % (counts, miss))
+        sys.exit(1)
 Kd = 1000
 mt = raw[('d1000', 'solid', J)][rounds[0]][1]
 N = 1 << 20
+if mt == 0:
+    print('decide: solid d1000 found no matches (mt 0): c_s, c_b undefined; NO DERIVED READING')
+    sys.exit(1)
 cs = {a: val[('d1000', 'solid', a)] * N / (mt * (Kd - 1)) for a in ('b', 'bf', 'bu')}
 cb = val[('d1000', 'solid', 'b4')] * N / (mt * math.ceil((Kd - 1) / W))
 print('c_s (ns/byte, solid d1000): ' + '  '.join('%s %.4f' % kv for kv in cs.items()) + ';  c_b (ns/block) %.4f' % cb)
+
+
+def dstar_of(c_s, F):
+    """the least d with c_s d > c_b ceil(d / W) + F, or None when none exists (c_s W <= c_b: the SIMD back step never pays at W)"""
+    if c_s * W <= cb:
+        return None
+    return next((d for d in range(1, 100000) if c_s * d > cb * math.ceil(d / W) + F), None)
+
 Fs = []
 for c in ('d32', 'd64'):
     for m in ('rand', 'eng'):
@@ -184,17 +204,24 @@ for c in ('d32', 'd64'):
 if Fs:
     for lab, c_s in (('J*', cs[J]), ('J-loop', cs['b'])):
         for F in (min(Fs), max(Fs)):
-            d = next(d for d in range(1, 100000) if c_s * d > cb * math.ceil(d / W) + F)
-            print('  d* (c_s %s %.4f, F %.2f) = %d  -> K_derived 2d* = %d' % (lab, c_s, F, d, 2 * d))
+            d = dstar_of(c_s, F)
+            if d is None:
+                print('  d* (c_s %s %.4f, F %.2f): no cut-over: the SIMD back step never pays at W %d (c_s W <= c_b)' % (lab, c_s, F, W))
+            else:
+                print('  d* (c_s %s %.4f, F %.2f) = %d  -> K_derived 2d* = %d' % (lab, c_s, F, d, 2 * d))
 else:
     print('  no counts: F not derived (pass --counts)')
 dstar = None
 if Fs:
-    dstar = next(d for d in range(1, 100000) if cs[J] * d > cb * math.ceil(d / W) + max(Fs))
-    kd = 2 * dstar
+    dstar = dstar_of(cs[J], max(Fs))
+    kd = 2 * dstar if dstar is not None else None
     measured = sorted(K for c, K in CELLS.items() if c[0] == 'd')
-    first = next((K for K in measured if K >= kd), None)
+    first = next((K for K in measured if K >= kd), None) if kd is not None else None
     for row in ('c4ah4', 'c4ch4', 'b4h4'):
+        if kd is None:
+            print('  %s: K_MIN measured %s, K_derived none (no cut-over: the SIMD back step never pays at W %d): %s' % (
+                row, kmin[row], W, 'AGREE' if kmin[row] is None else 'DISAGREE: the regime split governs (see ARM 4)'))
+            continue
         agree = kmin[row] is not None and kmin[row] == first
         print('  %s: K_MIN measured %s, K_derived %d (first measured K >= it: %s): %s' % (
             row, kmin[row], kd, first, 'AGREE' if agree else 'DISAGREE: the regime split governs (see ARM 4)'))

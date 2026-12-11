@@ -23,7 +23,7 @@ CLASSES = [
     (rb'[^\x00]', lambda b: b != 0),                    # 255 members
     (rb'[^\x00-\xff]', lambda b: False),                # empty
 ]
-KS = list(range(1, 71)) + [100, 256, 1000]
+KS = list(range(1, 71)) + [100, 128, 256, 1000]   # 128: the class_jump d128 cell (L0JOB-2)
 
 
 def members(pred):

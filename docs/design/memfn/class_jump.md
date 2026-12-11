@@ -977,10 +977,15 @@ and `cards.py` entry ship IN THE SAME CHANGE as its form (R-2).
 
 ### 4.4 Exact Linux commands (owed to the manager; none queued by this lane)
 
-L0, when main queues it (the owner's window: 01:00 on 2026-12-12 once rev 2 is in, R-12; the box needs a checkout of the branch rev 2 lands on, named
-here as `lane/classjump2`; nothing builds into the main tree):
+L0, when main queues it (the owner's window: 01:00 on 2026-12-12 once rev 2 is in, R-12; the box needs a checkout of the commit rev 2 lands on: origin
+carries it as `origin/lane/memfn-classjump` (the local lane name `lane/classjump2` exists only on the Mac), pinned by SHA; nothing builds into the main tree):
 
-    git -C /home/pcrec/projects/pcrec fetch && git -C /home/pcrec/projects/pcrec worktree add worktrees/classjump lane/classjump2
+    git -C /home/pcrec/projects/pcrec fetch origin && git -C /home/pcrec/projects/pcrec worktree add --detach worktrees/classjump <REV>
+
+`<REV>` is the commit the manager names at queue time; the job is queued with `CLASSJUMP_REV=<REV>` in its environment
+(an `export CLASSJUMP_REV=<REV>` line at the top of the queued copy)
+and REFUSES (`classjump-dirtime: REFUSED: ... HEAD ... != CLASSJUMP_REV ..`, then `DONE rc=1`) when the tree's HEAD does not start
+with it. `decide_lin.txt`'s first two lines record the tree's HEAD, `build/pcrec`'s sha256, the compiler and the timeout binary.
     cp /home/pcrec/projects/pcrec/worktrees/classjump/docs/design/memfn/class_jump/linux_job.sh <queue jobs dir>/300-classjump-dirtime
     scripts/boxqueue add --name 300-classjump-dirtime <queue jobs dir>/300-classjump-dirtime
 
@@ -1367,9 +1372,12 @@ All of it is the Mac's; L0 reads Zen 4.
   the premise re-run of §5.6, which overlapped the `\d{128}` / `\d{256}` cells: the batch's largest round spreads,
   0.25-0.47, are there, and `decide.py` flags each as ABOVE FLOOR); both rounds' manifests complete (time.sh rc 0, 0
   MISSING / FAILED); every timed binary 0 mismatches against the oracle's cases (`artcheck_rev2.txt`: 196 arms + the
-  h64 arms; the K 128 / 256 cells have no oracle cases (`oracle_gen.py` draws K <= 64 and 1000), so those arms are
-  checked by the splice battery's wide part and by their K-generic source only). The A/A arm's largest deviation is
-  0.176 (`\d{256}` dlog), so this batch's FLOOR is 0.176, not 0.15.
+  h64 arms; that record's K 128 cells had NO oracle cases (the generator then drew K <= 70, 100, 256, 1000: the r217
+  L0JOB-2 finding), so those arms were checked by the splice battery's wide part and by their K-generic source only; the
+  generator now draws K 128 and the L0 job fails an arm that ran `cases 0`). The A/A arm's largest deviation is
+  0.176 (`\d{256}` dlog); the batch's largest round spread is 0.466. [L0JOB-5, cjl0fix: the rev-2 decide.py applied
+  FLOOR = max(0.15, A/A) = 0.176, dropping §4.2's third term; with the registered rule the Mac batch's FLOOR is 0.466
+  (`class_jump/out/decide_g16_floor.txt`) and the verdicts above that were read at 0.176 move: see the cjl0fix report.]
 - **Decisions**: `out/decide_g16.txt` (`decide.py --counts count_run.txt --w 16`), read in §2.5 (constants, cut-over,
   head), §2.6 (compositions, `F-v`), §7 (Q-1, Q-2). Raw lines: `out/rev2_g16_{1,2}.txt`, `out/rev2h64_g16_{1,2}.txt`.
 

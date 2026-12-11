@@ -14,6 +14,8 @@
 # rev 2 [r216 F28]: an arm with no binary prints MISSING, a run without a timing line prints FAILED; either makes
 #   the batch exit 1 (rev 1 skipped them silently).
 R=$1; TAG=$2; RND=$3; WHAT=${4:-grid}; O=$R/$TAG; bad=0
+# [L0JOB-3] GNU timeout: tests/lib/timeout_bin.sh's $TIMEOUT_BIN (gnutimeout on the Linux dev box, bare GNU timeout on the Mac)
+[ -n "${TIMEOUT_BIN:-}" ] || . "$(dirname "$0")/../../../../tests/lib/timeout_bin.sh"
 uptime
 while read -r cell cls K; do
   case " ${CJ_CELLS:-$cell} " in *" $cell "*) ;; *) continue;; esac   # CJ_CELLS: a subset (a re-run of added cells)
@@ -57,7 +59,7 @@ while read -r cell cls K; do
   for m in $modes; do for a in $arms; do
     bin=$O/${t}_${a%aa}_$cell    # an `aa` arm is the A/A duplicate: the SAME binary under a second label
     if [ ! -x "$bin" ]; then echo "$RND $TAG $cell $a MISSING"; bad=$((bad + 1)); continue; fi
-    out=$(timeout 300 ${CJ_PIN:-} "$bin" $m $cls $K); rc=$?   # CJ_PIN: linux_job.sh's taskset prefix
+    out=$("$TIMEOUT_BIN" 300 ${CJ_PIN:-} "$bin" $m $cls $K); rc=$?   # CJ_PIN: linux_job.sh's taskset prefix
     case "$out" in *" ns/B "*) [ $rc = 0 ] && { echo "$RND $TAG $cell $a $out"; continue; };; esac
     echo "$RND $TAG $cell $a $m FAILED rc=$rc"; bad=$((bad + 1))
   done; done
