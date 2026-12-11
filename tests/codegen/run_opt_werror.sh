@@ -42,6 +42,20 @@ bad() { printf 'FAIL: %s\n' "$1"; fail=$((fail+1)); }
 [ -x "$HARNESS" ] || { echo "run_opt_werror: no $HARNESS (make first)"; exit 1; }
 n=$(grep -cvE '^(#|$)' "$MANIFEST")
 [ "$n" -gt 0 ] || { echo "run_opt_werror: empty manifest $MANIFEST (K35)"; exit 1; }
+# FLOOR (r218 CHECK-2): deleting a witness must not stay green. The manifest
+# holds the three K185 shapes (two red on the unfixed tree + a control);
+# MIN_WITNESSES moves only WITH a deliberate manifest change.
+MIN_WITNESSES="${OPT_WERROR_MIN_WITNESSES:-3}"
+[ "$n" -ge "$MIN_WITNESSES" ] || { echo "run_opt_werror: manifest has $n witnesses, floor is $MIN_WITNESSES (r218 CHECK-2)"; exit 1; }
+# GCC ONLY (r218 CHECK-3): -Warray-bounds at -O2 on the dead-sentinel read is
+# gcc's value-range analysis; a clang "PASS" cannot see K185. SKIP loudly.
+if "$CC" -dM -E -x c /dev/null 2>/dev/null | grep -q '__clang__' ||
+   ! "$CC" -dM -E -x c /dev/null 2>/dev/null | grep -q '__GNUC__'; then
+    echo "SKIP: opt-werror: CC=$CC is not GNU gcc; the -O2 -Warray-bounds check (K185)" >&2
+    echo "SKIP: opt-werror: is gcc's own analysis, so a green here would certify nothing." >&2
+    echo "SKIP: opt-werror: the -O2/-O3 -Werror population did not run." >&2
+    exit 0
+fi
 
 # --- 1. reach: every witness still emits the seeded scan-edge entry -----------
 i=0
@@ -69,6 +83,12 @@ CC="$CC" python3 -I "$SCRIPT_DIR/opt_werror_sweep.py" --harness "$HARNESS" \
 rc=$?
 sed 's/^/  /' "$out"
 arms=$(grep -c '^# arm .*: emitted' "$out")
+# PARTIAL REFUSAL (r218 CHECK-4): the manifest is known-good, so a witness the
+# harness refuses on any arm is a FAIL, not a "refused N" footnote.
+refused=$(sed -n 's/^# arm .*: emitted [0-9]*, refused \([0-9]*\),.*/\1/p' "$out" | awk '$1>0' | wc -l)
+if [ "$refused" -gt 0 ]; then
+    bad "$refused arm(s) refused a manifest witness (the manifest is known-good; see '# arm' lines above)"
+fi
 case "$rc" in
     0) [ "$arms" -eq 4 ] && ok "$n witnesses x 4 arms compile clean at -O2 and -O3 under -Wall -Wextra -Werror ($CC)" \
                          || bad "the sweep reported $arms of 4 arms" ;;
