@@ -982,7 +982,7 @@ void pcrec_render_prefix_msg(char *msg, size_t cap, const char *prefix);
  * `${ [!] selector [ operator word ] }`, parsed ONCE and shared by both
  * consumers — a variable inside a PATTERN (module `vars`) and a variable
  * inside a REPLACEMENT template (module `subst-pcrec`, not built).
- * docs/design/variables_common.md §1 owns the grammar; §1.1's table is the
+ * docs/design/variables_and_replace/variables_common.md §1 owns the grammar; §1.1's table is the
  * list of forms that are here and the list of forms that are declined, each
  * with its own reason.
  *
@@ -1423,7 +1423,7 @@ typedef enum {
     /* [VAR] `${name}` `${!name}` `${name:-word}` and the rest of
      * `variables_common.md` §1.1's operator table — A CALLER VARIABLE: match
      * the bytes the CALLER supplied for this name, at this position
-     * (docs/design/variables_pattern.md §1).
+     * (docs/design/variables_and_replace/variables_pattern.md §1).
      *
      * IT IS `A_BREF` WITH THE SPAN SOURCE SWAPPED, and that sentence is the
      * whole design (design §1.2). A backreference reads a `(start, end)` pair

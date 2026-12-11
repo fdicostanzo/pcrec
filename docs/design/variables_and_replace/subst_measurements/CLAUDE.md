@@ -1,4 +1,4 @@
-# docs/design/subst_measurements/
+# docs/design/variables_and_replace/subst_measurements/
 
 The probe behind `../replace_design.md` §R2 (lane subst, 2026-10-21, design
 only). Answer measurements, no timing.

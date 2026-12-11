@@ -1,4 +1,4 @@
-# S1501 -- [M4-SUBST] (lane substb2; docs/design/replace_design.md §R4,
+# S1501 -- [M4-SUBST] (lane substb2; docs/design/variables_and_replace/replace_design.md §R4,
 # docs/spec/subst_api.md §4¶14).
 #
 # Plant: the element's room test is removed, so it writes pieces past o->cap.

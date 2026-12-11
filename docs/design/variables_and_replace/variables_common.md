@@ -15,7 +15,7 @@ records the three findings that decided where the seam actually falls.
 
 ## How claims in this note are marked
 
-House style, as `subst_template_design.md` and `utf8_design.md` use it.
+House style, as `subst_template_design.md` and `../utf8_design.md` use it.
 
 | mark | meaning |
 |---|---|
@@ -33,7 +33,7 @@ mis-read every section below.
 
 ### 0.1 The replacement side's `${name}` is already taken, and it is ruled
 
-**[RATIFIED]** `docs/design/subst_template_design.md` §3.1, ruled wholesale by
+**[RATIFIED]** `docs/design/variables_and_replace/subst_template_design.md` §3.1, ruled wholesale by
 **D38** (2026-08-14, all fourteen of its §9 questions): in a *replacement
 template*, `$0`/`${0}` is the whole match, `$n`/`${n}` is capture group *n*,
 `${name}` is the *named capture group*, and `$$` is a literal `$`. D38 Q2
@@ -400,7 +400,7 @@ that the silent-and-widening failure gets the loud default.
 `--prefix`-scoped, joining the family of fixed-literal ABI types: `rx_ctx`,
 `rx_matchfn`, `rx_callout_ref` (fixed at D41 ruling 1, cited as D41.1) and
 `rx_info`, `rx_group_entry` (fixed later, at D43 and D44 respectively — see
-`match_api_m4.md`'s own changelog):
+`../match_api_m4.md`'s own changelog):
 
 ```c
 typedef struct {
@@ -743,14 +743,14 @@ Nothing new is needed in either consumer.
   and with the module off a pattern containing `${` is a NAMED REFUSAL
   ("requires module 'vars'"), not a fall-through to `$`'s ordinary
   end-of-line-assertion parse. The house rule (D34 ruling 5 /
-  `extension_design.md` §12) is that a recogniser is always live and
+  `../extension_design.md` §12) is that a recogniser is always live and
   production is gated — `${` is recognised whether or not the module is
   enabled, and the module gate decides whether recognition PRODUCES an
   `A_VAR` node or a refusal — so "today's parse stands in full" was never
   the right description of a gated construct's off state; it described a
   spelling nothing recognises at all, which `${` never was. The collision
   rule below is still satisfied, and by a stronger argument than the ordinary
-  module-gating mechanism gives most constructs: `design_callout_abi.md` §3's
+  module-gating mechanism gives most constructs: `../design_callout_abi.md` §3's
   rule exists to protect a currently-*working* pattern from reinterpretation,
   and §0.2 proves the colliding spelling matches nothing under any option
   combination, so the population the refusal protects is exactly zero
@@ -810,7 +810,7 @@ Three obligations pcrec cannot discharge, stated so they are in the contract
 rather than discovered — the third new with the by-name ruling above:
 
 - **Lifetime.** `rx_var.p` must stay valid for the duration of the call. This
-  is F9's rule for `rx_ctx.caps` (`design_callout_abi.md` §5) pointed the
+  is F9's rule for `rx_ctx.caps` (`../design_callout_abi.md` §5) pointed the
   other way, and like F9 it is the embedder's bug when violated, with nothing
   in the generated code detecting it.
 - **`rx_var.name`'s lifetime is the same rule, one field over.** It, too,
@@ -865,7 +865,7 @@ optimistic.
 |---|---|
 | **specific vs general** | **GENERAL.** One grammar, one parser, one evaluator, one value model, serving two consumers that already exist in the plan as separate rows (`[FEAT-VAR]`, `[M4-SUBST]`). The alternative — a bespoke substitution syntax for templates and a different bespoke one for patterns — is the parallel-mechanism shape memory `pcrec-general-mechanisms-not-special-cases` names. The one per-consumer difference (§1.3) is a *scope* resolution, not a second grammar, and it is forced by what exists at each expansion point rather than chosen. |
 | **core vs derived** | **DERIVED on the expansion half, CORE on one narrow line of the insertion half.** The expansion is a new pass over new input that touches no automaton, no table and no existing analysis. The insertion adds one AST kind and one encoding-seam entry; determinization, minimization, both emitters' existing paths and every optimization pass are untouched except for the forced-audit arms (`variables_pattern.md` §2), each of which takes the neutral element that `A_BREF` already takes. |
-| **applicable vs assumption-changing** | **APPLICABLE**, with one assumption named and closed. A build with module `vars` disabled is unchanged in emitted code for every var-free artifact, because recognition is live but production is gated (`extension_design.md` §12, D34 ruling 5) and §0.2 proves the gated spelling matches nothing — except for the shared ABI block's `abi` digit, which every artifact carries once `PCREC_ERR_UNSET_VAR` lands in it, gated to EMISSION not existence (`variables_pattern.md` §5's precise statement). The one assumption that *would* change is "a value may be pattern syntax" — §4.2 refuses it, permanently and with its reason, precisely so the assumption stays where it is. |
+| **applicable vs assumption-changing** | **APPLICABLE**, with one assumption named and closed. A build with module `vars` disabled is unchanged in emitted code for every var-free artifact, because recognition is live but production is gated (`../extension_design.md` §12, D34 ruling 5) and §0.2 proves the gated spelling matches nothing — except for the shared ABI block's `abi` digit, which every artifact carries once `PCREC_ERR_UNSET_VAR` lands in it, gated to EMISSION not existence (`variables_pattern.md` §5's precise statement). The one assumption that *would* change is "a value may be pattern syntax" — §4.2 refuses it, permanently and with its reason, precisely so the assumption stays where it is. |
 | **fits-arch vs refactor** | **FITS.** Every piece has a home that predates it: the module gate (D37/`--features`), the registry row carrying `ENGM_VM` (SR-8, so engine selection needs no line in `select_engine.c` — though the PREFILTER decline does need one, a third construct-named predicate joining `has_bref`/`has_call`'s existing shape, `variables_pattern.md` §3), the encoding seam's entry table (`src/enc/enc.h`'s `PcrecEncEntry[]`), the fixed-literal ABI type family (D41.1 for `rx_ctx`/`rx_matchfn`/`rx_callout_ref`, D43/D44 for `rx_info`/`rx_group_entry`), the per-artifact stamp and `rx_info` append rule, the `limits.def` row for the nesting bound, and `axes.def` for the deny flag. Nothing here asks for a new *kind* of thing. The one structural debt it adds — six analysis/predicate sites to keep in step, five analysis declines plus the new prefilter predicate — is exactly what `[PATFACTS]` (D120) is chartered to absorb, and `variables_pattern.md` §2 names it as that row's first outside customer. |
 
 ---

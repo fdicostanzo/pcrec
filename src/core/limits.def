@@ -399,7 +399,7 @@ PCREC_LIMIT(PCREC_STARTPOS_GUARD_TEXT_MAX, 1024, "bytes", "identifier cap", NONE
 PCREC_LIMIT(PCREC_MIN_SCAN_CHAIN, 2, "states", "selection knee", NONE, "", "[OPT-5] precondition (5): the SHORTEST bounded counted-class run src/opt/scanedge.c will collapse into a scan edge (the unbounded self-loop is admitted at any length). MEASURED 2026-09-04 against the STEP 1.1 loop -- studies/scan_edge_ladder/run_floor.sh, 3 runs x 15 rounds, edge vs -fno-scan-edge on the same pattern: at m=2, 3 and 4 the two arms are NOT separated by more than the per-round range on either family, so D77 no-gap-no-move keeps this at 2; the only resolvable separation is m=8 nullable, edge/noedge 0.9855 median [IQR 0.0243]. The edge SIZE win is unconditional and is the standing reason to admit m=2. RE-CONFIRMED 2026-09-21 on the fixed harness (I-82, D117): 0 of 16 cells separate, still keeping this at 2", INTERNAL_H)
 
 /* [VAR] module `vars` — the expansion grammar's own two bounds
- * (docs/design/variables_common.md §1.7 for the nesting one, which that
+ * (docs/design/variables_and_replace/variables_common.md §1.7 for the nesting one, which that
  * section requires be a row here rather than a bare number). Both are
  * COMPILE-time: a pattern crossing either is refused by name at the
  * doorway, so both are caller-observable and carry docs/spec/limits.md

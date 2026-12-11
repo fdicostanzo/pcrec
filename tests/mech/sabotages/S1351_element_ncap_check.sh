@@ -1,5 +1,5 @@
 # S1351 -- [M4-SUBST] (lane substb2 re-anchored it on the R4 interface;
-# docs/design/replace_design.md §R4, docs/spec/subst_api.md).
+# docs/design/variables_and_replace/replace_design.md §R4, docs/spec/subst_api.md).
 #
 # Plant: the element's slot < ctx->ncap test on a map entry is removed.
 # Witness: every referencing cell's mis arm (a map whose entries are all ncaps, the element over it without the check) must return MISMATCH.

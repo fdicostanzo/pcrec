@@ -1,5 +1,5 @@
 # S1348 -- [M4-SUBST] (lane substb2 re-anchored it on the R4 interface;
-# docs/design/replace_design.md §R4, docs/spec/subst_api.md).
+# docs/design/variables_and_replace/replace_design.md §R4, docs/spec/subst_api.md).
 #
 # Plant: a map run resolves to its first entry whatever participated (the single-slot binding of R2).
 # Witness: the `duprun` cell (`(?J)(?<n>a)|(?<n>b)`, `[${n}]` on "xaby"): x[a][b]y expected, x[a][]y planted.

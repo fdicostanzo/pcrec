@@ -1,5 +1,5 @@
 # S1370 -- [M4-SUBST] (lane substb2 re-anchored it on the R4 interface;
-# docs/design/replace_design.md §R4, docs/spec/subst_api.md).
+# docs/design/variables_and_replace/replace_design.md §R4, docs/spec/subst_api.md).
 #
 # Plant: `$_` renders the match, not the subject.
 # Witness: cell `us` (pcre2 agrees on the subject).

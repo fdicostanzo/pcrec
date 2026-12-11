@@ -332,7 +332,7 @@ provisional `now` carries the plan profile's `?` mark (§10 unit 2).
 **Unit 1's live population: 26 decisions cites in 11 files**:
 docs/dev/spec_survey.md 15; docs/design/prior_cost_unify.md 2,
 sel_cost.md 2, compare_stack.md, litscan_k82h.md, memfn/span_cards.md,
-patfacts/design.md, variables_pattern.md, where_to_start.md;
+patfacts/design.md, variables_and_replace/variables_pattern.md, where_to_start.md;
 docs/dev/known_issues.md 1 (a decisions cite inside the known file, rewritable
 at unit 1 because known_issues.md is not split yet); docs/dev/chain_profile.md 1.
 Plus forms the rev-2 pattern missed, all in spec_survey.md: two `decisions.md:~N` cites and one comma list

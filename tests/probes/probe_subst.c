@@ -1,6 +1,6 @@
 /* tests/probes/probe_subst.c — M4-SUBST design-measurement probe.
  *
- * PURPOSE. docs/design/subst_template_design.md states a capture-offset
+ * PURPOSE. docs/design/variables_and_replace/subst_template_design.md states a capture-offset
  * contract and a template language. Both restate semantics that PCRE2 owns,
  * and this project's standing rule is that fiddly semantics are MEASURED
  * against libpcre2, never read from documentation alone (the Q2/K4 lesson,

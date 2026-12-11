@@ -4,3 +4,10 @@ docs/design/findall_iter/	docs/design/findall_iterator/findall_iter/	2026-12-06
 docs/design/findall_iter_i2.md	docs/design/findall_iterator/findall_iter_i2.md	2026-12-06
 docs/design/inline_c.md	docs/design/inline_c/inline_c.md	2026-12-11
 docs/design/inline_c_requirements.md	docs/design/inline_c/inline_c_requirements.md	2026-12-11
+docs/design/variables_common.md	docs/design/variables_and_replace/variables_common.md	2026-12-11
+docs/design/variables_pattern.md	docs/design/variables_and_replace/variables_pattern.md	2026-12-11
+docs/design/variables_roadmap.md	docs/design/variables_and_replace/variables_roadmap.md	2026-12-11
+docs/design/replace_design.md	docs/design/variables_and_replace/replace_design.md	2026-12-11
+docs/design/subst_api_r4_draft.md	docs/design/variables_and_replace/subst_api_r4_draft.md	2026-12-11
+docs/design/subst_measurements/	docs/design/variables_and_replace/subst_measurements/	2026-12-11
+docs/design/subst_template_design.md	docs/design/variables_and_replace/subst_template_design.md	2026-12-11

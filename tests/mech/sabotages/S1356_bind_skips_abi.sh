@@ -1,5 +1,5 @@
 # S1356 -- [M4-SUBST] (lane substb2 re-anchored it on the R4 interface;
-# docs/design/replace_design.md §R4, docs/spec/subst_api.md).
+# docs/design/variables_and_replace/replace_design.md §R4, docs/spec/subst_api.md).
 #
 # Plant: the check no longer compares the subst record's abi with the header's.
 # Witness: every cell's babi arm (the check against a record copy with abi + 1) must be MISMATCH.

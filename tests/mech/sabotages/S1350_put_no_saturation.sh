@@ -1,5 +1,5 @@
 # S1350 -- [M4-SUBST] (lane substb2 re-anchored it on the R4 interface;
-# docs/design/replace_design.md §R4, docs/spec/subst_api.md).
+# docs/design/variables_and_replace/replace_design.md §R4, docs/spec/subst_api.md).
 #
 # Plant: pcrec_subst_flatten's saturation is removed, so a total past SIZE_MAX wraps.
 # Witness: the driver's unit line: pieces of SIZE_MAX - 3 and 5 bytes must total SIZE_MAX.

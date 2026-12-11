@@ -10,7 +10,7 @@ with a requirements lane"). Nothing under `src/`, `cli/`, `lib/`, `memfn/` or
 design note chooses the real ones.
 
 Inputs read: `docs/design/design_callout_abi.md`,
-`docs/design/compound_callout_alignment.md`, `docs/design/replace_design.md`,
+`docs/design/compound_callout_alignment.md`, `docs/design/variables_and_replace/replace_design.md`,
 `docs/spec/{rxt_format,subst_api,match_api,cli}.md`, decisions D22, D26, D36,
 D38, D163 (addenda 5 and 6), plan rows [M4-CALLOUTS], [MATCH-EVENTS], APPROACH.md.
 

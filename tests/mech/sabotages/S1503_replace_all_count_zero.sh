@@ -1,4 +1,4 @@
-# S1503 -- [M4-SUBST] (lane substb2; docs/design/replace_design.md §R4,
+# S1503 -- [M4-SUBST] (lane substb2; docs/design/variables_and_replace/replace_design.md §R4,
 # docs/spec/subst_api.md §10¶7).
 #
 # Plant: replace-all returns 0, not the match count.

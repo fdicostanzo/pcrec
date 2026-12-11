@@ -3,10 +3,10 @@ docs/design/poss_arms.md	1478	`match_api.md` §6's abi change-log paragraph	`doc
 docs/design/prefilter_count_independence.md	271	`docs/spec/match_api.md` §6's "abi is N" sentence	`docs/spec/match_api.md#abi` (§6)'s "abi is N" sentence	REPOINTED	abi rule/current number is #abi
 docs/design/premultiplied_dfa_table.md	467	`docs/spec/match_api.md` §6.3's (a)/(b) split	`docs/spec/match_api.md` §6.3's (a)/(b) split (`#stamp-scoping`)	REPOINTED	two-families rule is in 6.3.1 #stamp-scoping
 docs/design/premultiplied_dfa_table.md	621	`docs/spec/match_api.md` §6 — the "`rx_info.abi` is `7`" sentence (two sites:    the §1 note and §6's bullet)	`docs/spec/match_api.md#abi` — the "`rx_info.abi` is `7`" sentence (two sites:    the §1 note and §6's bullet)	REPOINTED	abi sentence now #abi (historical abi 7)
-docs/design/replace_design.md	45	`docs/spec/match_api.md` §2, with its	same	VALID	rx_renderfn is in section 2 (#abi-types)
-docs/design/replace_design.md	215	`docs/spec/match_api.md` §2 carries it today	same	VALID	rx_renderfn in section 2
-docs/design/replace_design.md	354	`docs/spec/match_api.md` §3.1's *caller-driven* find-all loop	`docs/spec/match_api.md` §3.1's (`#find-all-lossy`) *caller-driven* find-all loop	REPOINTED	lossy-loop paragraph has its own anchor
-docs/design/replace_design.md	607	`docs/spec/match_api.md` §2 today	same	VALID	rx_renderfn in section 2
+docs/design/variables_and_replace/replace_design.md	45	`docs/spec/match_api.md` §2, with its	same	VALID	rx_renderfn is in section 2 (#abi-types)
+docs/design/variables_and_replace/replace_design.md	215	`docs/spec/match_api.md` §2 carries it today	same	VALID	rx_renderfn in section 2
+docs/design/variables_and_replace/replace_design.md	354	`docs/spec/match_api.md` §3.1's *caller-driven* find-all loop	`docs/spec/match_api.md` §3.1's (`#find-all-lossy`) *caller-driven* find-all loop	REPOINTED	lossy-loop paragraph has its own anchor
+docs/design/variables_and_replace/replace_design.md	607	`docs/spec/match_api.md` §2 today	same	VALID	rx_renderfn in section 2
 docs/design/reqpos_2b.md	292	`docs/spec/match_api.md` §6's precedent	`docs/spec/match_api.md#abi` (§6)'s precedent	REPOINTED	abi rule is #abi
 docs/design/reqpos_2b.md	373	`match_api.md`   §3.1 permits a legal empty subject	`match_api.md`   §3.1 (`#search-conventions`) permits a legal empty subject	REPOINTED	s may be NULL only when n==0 is in #search-conventions
 docs/design/revend.md	436	match_api.md:302,305 / :2318 / §6's change log	`docs/spec/match_api.md#abi-guard` (the TU-guard example), `#abi` (the abi sentence), and   `docs/dev/history/abi_changelog.md` (the change log)	REPOINTED	line cites -> anchors; abi change log moved
@@ -39,22 +39,22 @@ docs/design/xcall.md	239	`match_api.md` §6.3's value set	same	VALID	6.3 unchang
 docs/design/xcall.md	271	(match_api.md §6, the abi-49 paragraph)	(`docs/dev/history/abi_changelog.md`, the abi-49 paragraph; was match_api.md §6)	REPOINTED	abi change log moved to history file
 docs/design/xcall.md	317	CONTRADICTS match_api.md §3.1's "no batch find-all primitive	CONTRADICTS match_api.md §3.1's (`#find-all`) "no batch find-all primitive	REPOINTED	new text: "There is no batch find-all primitive." (#find-all); the "none is planned for v1" half is no longer stated
 docs/design/xcall.md	322	(match_api.md §2's   fixed ABI types)	same	VALID	2 unchanged
-docs/design/variables_common.md	180	`docs/spec/match_api.md` §5.3 forbids	same	VALID	5.3 concurrency, no-mutable-state sentence is there (#concurrency)
-docs/design/variables_common.md	324	`docs/spec/match_api.md` §4 already defines	same	VALID	4 unchanged
-docs/design/variables_common.md	339	`docs/spec/match_api.md` §5: `PCREC_UNSET	same	VALID	5 unchanged
-docs/design/variables_common.md	550	`docs/spec/match_api.md`'s own `<prefix>_search_in` = the un-suffixed twin	same	VALID	bare mention, no section
-docs/design/variables_common.md	564	`docs/spec/match_api.md` §5.3 is    a binding contract	same	VALID	5.3 unchanged
-docs/design/variables_common.md	566	§10.5	same	VALID	cites section number only, in the match_api.md context of the previous cite; 10.5 unchanged (#buffers-concurrency)
-docs/design/variables_pattern.md	423	match_api.md:915-918; match_api.md:1238	(`docs/spec/match_api.md#abi-types`; `match_api.md#abi-block`/`lib/pcrec.h:1326`	REPOINTED	line cites -> rx_matchfn fixed-literal ABI type (#abi-types) and the shared ABI block (#abi-block)
-docs/design/variables_pattern.md	478	**Why a bound state is refused, in one line each:** `docs/spec/match_api.md` §5.3 is	same	VALID	5.3 unchanged
-docs/design/variables_pattern.md	554	`docs/spec/match_api.md` hunk	same	VALID	bare mention, no section
-docs/design/variables_pattern.md	630	match_api.md` §4 defines a class *below*	same	VALID	4 unchanged
-docs/design/variables_pattern.md	640	match_api.md:178-179	`docs/dev/history/abi_changelog.md` (the K50 entry; was `match_api.md:178-179`) records moving abi 24→25	REPOINTED	line cite -> abi change log, now in history file (STARTPOS (-7) entry at changelog line 1057)
-docs/design/variables_pattern.md	822	`docs/spec/match_api.md` §3.1's loop passes `vars`	same	VALID	find-all loop stays 3.1 (#find-all)
-docs/design/variables_roadmap.md	54	`docs/spec/match_api.md` §2, **reserved	same	VALID	2 unchanged
-docs/design/variables_roadmap.md	113	the `docs/spec/match_api.md` hunk, `rx_info.nvars` appended	same	VALID	bare mention, no section
-docs/design/variables_roadmap.md	167	`docs/spec/match_api.md` vars hunk and	same	VALID	bare mention, no section
-docs/design/variables_roadmap.md	349	**not** `match_api.md` §3.1's caller loop	same	VALID	find-all loop stays 3.1 (#find-all)
+docs/design/variables_and_replace/variables_common.md	180	`docs/spec/match_api.md` §5.3 forbids	same	VALID	5.3 concurrency, no-mutable-state sentence is there (#concurrency)
+docs/design/variables_and_replace/variables_common.md	324	`docs/spec/match_api.md` §4 already defines	same	VALID	4 unchanged
+docs/design/variables_and_replace/variables_common.md	339	`docs/spec/match_api.md` §5: `PCREC_UNSET	same	VALID	5 unchanged
+docs/design/variables_and_replace/variables_common.md	550	`docs/spec/match_api.md`'s own `<prefix>_search_in` = the un-suffixed twin	same	VALID	bare mention, no section
+docs/design/variables_and_replace/variables_common.md	564	`docs/spec/match_api.md` §5.3 is    a binding contract	same	VALID	5.3 unchanged
+docs/design/variables_and_replace/variables_common.md	566	§10.5	same	VALID	cites section number only, in the match_api.md context of the previous cite; 10.5 unchanged (#buffers-concurrency)
+docs/design/variables_and_replace/variables_pattern.md	423	match_api.md:915-918; match_api.md:1238	(`docs/spec/match_api.md#abi-types`; `match_api.md#abi-block`/`lib/pcrec.h:1326`	REPOINTED	line cites -> rx_matchfn fixed-literal ABI type (#abi-types) and the shared ABI block (#abi-block)
+docs/design/variables_and_replace/variables_pattern.md	478	**Why a bound state is refused, in one line each:** `docs/spec/match_api.md` §5.3 is	same	VALID	5.3 unchanged
+docs/design/variables_and_replace/variables_pattern.md	554	`docs/spec/match_api.md` hunk	same	VALID	bare mention, no section
+docs/design/variables_and_replace/variables_pattern.md	630	match_api.md` §4 defines a class *below*	same	VALID	4 unchanged
+docs/design/variables_and_replace/variables_pattern.md	640	match_api.md:178-179	`docs/dev/history/abi_changelog.md` (the K50 entry; was `match_api.md:178-179`) records moving abi 24→25	REPOINTED	line cite -> abi change log, now in history file (STARTPOS (-7) entry at changelog line 1057)
+docs/design/variables_and_replace/variables_pattern.md	822	`docs/spec/match_api.md` §3.1's loop passes `vars`	same	VALID	find-all loop stays 3.1 (#find-all)
+docs/design/variables_and_replace/variables_roadmap.md	54	`docs/spec/match_api.md` §2, **reserved	same	VALID	2 unchanged
+docs/design/variables_and_replace/variables_roadmap.md	113	the `docs/spec/match_api.md` hunk, `rx_info.nvars` appended	same	VALID	bare mention, no section
+docs/design/variables_and_replace/variables_roadmap.md	167	`docs/spec/match_api.md` vars hunk and	same	VALID	bare mention, no section
+docs/design/variables_and_replace/variables_roadmap.md	349	**not** `match_api.md` §3.1's caller loop	same	VALID	find-all loop stays 3.1 (#find-all)
 docs/design/utf_valid_design.md	233	match_api §3.1	same	VALID	find-all loop stays 3.1
 docs/design/utf_valid_design.md	254	match_api §3.1	tolerance, match_api §9.4, `#utf-check`)	REPOINTED	invalid-tolerant default is now 9.4 (and #stamp-utf-check)
 docs/design/utf_valid_design.md	400	match_api §1	same	VALID	1 unchanged

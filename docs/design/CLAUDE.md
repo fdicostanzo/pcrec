@@ -97,7 +97,7 @@ Search, start, scan and engine optimization notes
 - `c3_three_way.md` — C3 tier narrowing (built); `tt4m_harness_batching.md` — [TT-4M] step 2b.
 
 Engines, bounded repeat, budgets
-- `engine_m4.md` — [M4.2] backtracking-VM design; `match_api_m4.md` — [M4.1] match-API freeze; `subst_template_design.md` — [M4-SUBST]; `design_callout_abi.md` — callout ABI (D38, paneled R21).
+- `engine_m4.md` — [M4.2] backtracking-VM design; `match_api_m4.md` — [M4.1] match-API freeze; `variables_and_replace/subst_template_design.md` — [M4-SUBST]; `design_callout_abi.md` — callout ABI (D38, paneled R21).
 - `k18_memo_design.md` + `k18_measurements/`; `eng_brep_design.md` + `eng_brep_measurements/`, `possessify_impl/`, `rungselect_impl/`, `counterk_impl/` — [ENG-BREP] lanes.
 - `anchored_match_unwrapped.md` — [ENG-ABS] second mechanism (unwrapped forward DFA).
 - `k23_impl/` (K23 / MRL design), `mrl_impl/` ([M4.6d]), `m46a_impl/` (budget calibration), `k24bisect_impl/` (K24), `m46e_impl/` ([M4.6e]).
@@ -116,8 +116,7 @@ Modules (design notes with `*_measurements/` siblings)
 - `uprop_more.md` — [UPROP-MORE] `\p{}` binary properties + Bidi_Class (PCRE2 catch-up) and Block/Age (extension) design (PROPOSED).
 - `utf8_design.md` + `utf8_measurements/` + `utf8_d27_extract.md` ([M5.0]); `ucp_design.md` + `ucp_measurements/` ([UCP]); `utf_valid_design.md` + `utf_valid_evidence/` ([UTF-VALID], D133); `encoding_data_layout.md`.
 - `definitions_table.md` — [DD-11]; `dd13_format/` — [DD-13] file format; `findings/` — [FINDINGS] (D83); `patfacts/` — [PATFACTS] (D120); `oracle_interface.md` — oracle interface/answer store.
-- `variables_common.md`, `variables_pattern.md`, `replace_design.md`, `variables_roadmap.md` — [VAR] design set (paneled r1, revised; pattern half landed 2026-09-23).
-- `subst_api_r4_draft.md` — [M4-SUBST] the DRAFT `docs/spec/subst_api.md` was generated from for `replace_design.md` §R4; RETIRED to a pointer: `subst_measurements/` — §R2 glue and §R4.13 `subst-extended` probes vs libpcre2.
+- `variables_and_replace/` — variables and replace design notes; its CLAUDE.md lists the files.
 - `design_registry_selectors.md` — SR-9 selectors (superseded by R6); `registry_built_status_memo.md` — registry built-status memo.
 - `m6read_samples/` — [M6-READ] approved sample commented artifacts (style of record).
 - `plan_row_bodies/` — long-form plan.md rows ([PLAN-LINT] step 2; the row is the status of record). `doc_index_format.md` + appendix — index + details (rev 3).

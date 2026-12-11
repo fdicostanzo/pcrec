@@ -1,5 +1,5 @@
 # S1346 -- [M4-SUBST] (lane substb2 re-anchored it on the R4 interface;
-# docs/design/replace_design.md §R4, docs/spec/subst_api.md).
+# docs/design/variables_and_replace/replace_design.md §R4, docs/spec/subst_api.md).
 #
 # Plant: the element's start < previous-end span check is removed, so an overlapping span's gap wraps.
 # Witness: the `overlap` cell (`x|(?<=(?1))y|(\Kx)` on "xy", `[$0]`): BADSPAN expected; the wrapped gap is a SIZE_MAX-long piece.

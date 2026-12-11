@@ -2,7 +2,7 @@ docs/design/patfacts/design.md
 docs/design/poss_arms.md
 docs/design/prefilter_count_independence.md
 docs/design/premultiplied_dfa_table.md
-docs/design/replace_design.md
+docs/design/variables_and_replace/replace_design.md
 docs/design/reqpos_2b.md
 docs/design/revend.md
 docs/design/startset.md
@@ -15,9 +15,9 @@ docs/design/utf8_design.md
 docs/design/utf8_measurements/out/startbnd.txt
 docs/design/utf8_measurements/probes/probe_startbnd.py
 docs/design/utf_valid_design.md
-docs/design/variables_common.md
-docs/design/variables_pattern.md
-docs/design/variables_roadmap.md
+docs/design/variables_and_replace/variables_common.md
+docs/design/variables_and_replace/variables_pattern.md
+docs/design/variables_and_replace/variables_roadmap.md
 docs/design/xcall.md
 docs/dev/coding_guide.md
 docs/dev/decisions.md

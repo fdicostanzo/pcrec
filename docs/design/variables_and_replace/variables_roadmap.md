@@ -35,7 +35,7 @@ are what a reader of this roadmap most needs to know before reading the
 phases.
 
 1. **Substitution is already designed and ruled.**
-   `docs/design/subst_template_design.md` is 1,256 lines and D38 (2026-08-14)
+   `docs/design/variables_and_replace/subst_template_design.md` is 1,256 lines and D38 (2026-08-14)
    ruled all fourteen of its open questions, including the template language,
    the unset-group default, the output-length contract, the module tiering,
    `--replace`, first-vs-global, and the extension namespace. `replace_design.md`
@@ -183,8 +183,8 @@ half cannot start before those spec hunks land.
   UNSET vs EMPTY vs SET (`variables_common.md` §2.2/`variables_pattern.md`
   §5), variable-under-quantifier-or-alternation (`variables_pattern.md` §9
   Q3), same-name-twice (§9 Q4) — but nothing has yet assembled them into a
-  sized population target the way `eng_brep_design.md`'s or
-  `backrefs_design.md`'s own censuses did. Before M10 lands, a follow-on
+  sized population target the way `../eng_brep_design.md`'s or
+  `../backrefs_design.md`'s own censuses did. Before M10 lands, a follow-on
   note (or an M10 sub-item) should enumerate this cross-product with a
   `gen_corpus.py`-style plan, naming what gets exhaustive coverage and what
   gets sampled — K35's shape ("populations nobody counts") stated before the
@@ -223,7 +223,7 @@ D77: nothing here is built ahead of one.
 | item | size | opens on |
 |---|---|---|
 | `rx_renderfn` producers: the template syntax that names a renderer, the `extern` declaration emitted only when named, the `out == NULL` sizing pass | **M** | `[M4-SUBST]`'s core landing. The ABI type, the return discipline and the sizing convention are all already ruled (D38 Q11/Q13) — this is the producer for a reservation that has none |
-| a renderer's access to the variable environment | **S** | the ruling on `replace_design.md` §5 Q2 — whether `rx_ctx` gains a member, which is `design_callout_abi.md`'s to rule once |
+| a renderer's access to the variable environment | **S** | the ruling on `replace_design.md` §5 Q2 — whether `rx_ctx` gains a member, which is `../design_callout_abi.md`'s to rule once |
 
 ### Phase 4 — the streaming sink
 

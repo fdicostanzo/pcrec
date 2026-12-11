@@ -45,7 +45,7 @@ Parser structure (PARSE-1):
 - enabled.c — the enabled feature set (`--features`, `std1` named set, `pcrec_default_features`, `pcrec_enabled_set_label/_modules`)
 - parse.c — base grammar, AST, case fold T2 (`fold_rows`), `\Q\E` lexing, bare-anchor helpers, `pcrec_ast_pin`, `pcrec_parse_body`, `pcrec_parse_mods_init`
 - parse_mods.h — ModState/ParseMods definition; included by nothing outside this directory
-- subst_template.c — [M4-SUBST] the substitution-template parser (`pcrec_subst_parse` -> `SubstTmpl`): PCRE2's non-extended grammar (`$n` `${n}` `$name` `${name}` `$$`, `${!name}` via `src/core/varexp.c`), offsets on every refusal; operator forms refuse as module `subst-extended` unless it is selected, when escapes (the definitions layer's digit-run and `\cX` values), conditionals and case events parse too. Contract `docs/spec/subst_api.md` §2
+- subst_template.c — [M4-SUBST] the substitution-template parser (`pcrec_subst_parse` -> `SubstTmpl`); refusals carry offsets. Contract `docs/spec/subst_api.md` §2; full entry in NOTES.md.
 - registry.c — construct registry (D24/SR-1): all non-base rows, `bare_rows[]`, index rows, arbitration, `pcrec_registry_verb_name_row`
 - ext.c — three of the four doorways (`pcrec_ext_escape`, `pcrec_ext_group`, `pcrec_ext_class_bracket`), `pcrec_ext_gate`, `pcrec_ext_finish`
 - ctxnode.c — lookaround lowering table `pcrec_look_rows` ([CHECKERS]; `pcrec_look_row_of`; `ctx-node`, lever-only `product`)
@@ -74,7 +74,7 @@ Parser structure (PARSE-1):
 
 ## Pointers
 
-APPROACH.md; docs/design/{lookaround_design,assertions_design,atomic_groups_design,backrefs_design,subroutines_design,ucp_design,utf_valid_design,variables_common,variables_pattern,definitions_table,registry_built_status_memo,design_notes_mod06}.md; docs/design/dd13_format/{format_design,w1_impl}.md; docs/design/findings/design.md; docs/design/measure_sets.md; docs/spec/{registry,rxt_format,table_contract,vars,findings,match_api,limits}.md; docs/dev/decisions.md (D20, D24-D33, D37, D62, D65, D67, D71, D85, D87, D89, D100, D130, D133); tests/registry/CLAUDE.md, tests/rxtsource/CLAUDE.md, tests/parse/CLAUDE.md; memfn/CLAUDE.md.
+APPROACH.md; docs/design/{lookaround_design,assertions_design,atomic_groups_design,backrefs_design,subroutines_design,ucp_design,utf_valid_design,definitions_table,registry_built_status_memo,design_notes_mod06}.md; docs/design/variables_and_replace/{variables_common,variables_pattern}.md; docs/design/dd13_format/{format_design,w1_impl}.md; docs/design/findings/design.md; docs/design/measure_sets.md; docs/spec/{registry,rxt_format,table_contract,vars,findings,match_api,limits}.md; docs/dev/decisions.md (D20, D24-D33, D37, D62, D65, D67, D71, D85, D87, D89, D100, D130, D133); tests/registry/CLAUDE.md, tests/rxtsource/CLAUDE.md, tests/parse/CLAUDE.md; memfn/CLAUDE.md.
 
 History (long narrative, dated notes, measurements, per-lane records; not auto-injected): docs/dev/history/claude_md/src__parse.md
 

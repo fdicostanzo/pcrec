@@ -1569,7 +1569,7 @@ storage rows) is placed in the entry table.
 | U5 | the reseed hint row ([OPT-HYB-RESEED-XCALL]) | its restated trigger (a bench find-all cell averaging > 1 re-seed per call, losing to `-fno-hyb-reseed`) + GIVEUP1's direction check |
 | U6 | [FINDALL-REENTRY] carried DFA state | a bench find-all cell where re-entry is a measured share |
 | U7 | the hand-off re-entry's landmark cache | K105's witness re-measured under the iterator |
-| U8 | the substitution global loop ([M4-SUBST]) = an `iterate` row with a splice sink. ../replace_design.md §3.8's "the §3.1 loop cannot express the retry" seam DISSOLVES | [M4-SUBST] opens |
+| U8 | the substitution global loop ([M4-SUBST]) = an `iterate` row with a splice sink. ../variables_and_replace/replace_design.md §3.8's "the §3.1 loop cannot express the retry" seam DISSOLVES | [M4-SUBST] opens |
 | U9 | `rx_entries.next` ([V-E] item (1), [ART-MGR] S1): the uniform signature `(rx_iter *, caps)` is ready | [V-E]'s trigger |
 | U10 | a streaming sibling `rx_stream` ([M3]) | [M3] opens |
 | U11 | `empty_pref`, the structural narrowing of the retry gate | a measured cost of the futile retry on a gate-true, non-diverging pattern |

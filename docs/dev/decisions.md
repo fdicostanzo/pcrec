@@ -3388,7 +3388,7 @@ get" re-opens WITH that promotion, not before.
 
 **Decision (Frank, eighteenth session, ruled interactively over the three
 pre-freeze design inputs — docs/design/design_callout_abi.md,
-docs/design/subst_template_design.md, docs/pcre2_options.md).** This entry
+docs/design/variables_and_replace/subst_template_design.md, docs/pcre2_options.md).** This entry
 is the authoritative record; the three documents carry the applied text.
 
 **Callout / match ABI:**

@@ -1,4 +1,4 @@
-# S1500 -- [M4-SUBST] (lane substb2; docs/design/replace_design.md §R4,
+# S1500 -- [M4-SUBST] (lane substb2; docs/design/variables_and_replace/replace_design.md §R4,
 # docs/spec/subst_api.md §10¶7; re-anchored by lane substland2 to
 # PCREC_SUBST_BATCH_PAIRS, the support unit's own bound after D175).
 #

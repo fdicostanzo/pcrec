@@ -3,7 +3,7 @@
 **The caller-observable contract for module `vars`.** What a pattern may
 spell, what a caller must supply, what the artifact answers, and every way
 the module can refuse. Design and reasoning live in
-`docs/design/variables_common.md` and `docs/design/variables_pattern.md`;
+`docs/design/variables_and_replace/variables_common.md` and `docs/design/variables_and_replace/variables_pattern.md`;
 this page is the promise.
 
 Enable it with `--features vars` (or any set that names it). With the module
@@ -181,5 +181,5 @@ and the subject side is not folded.
 
 `${name#pat}`, `${name%pat}`, `${name:off:len}`, `${name^^}`, `${#name}` and
 the rest of the shell's operator suite are phased, not declined —
-`docs/design/variables_roadmap.md` §3 carries each with what would open it.
+`docs/design/variables_and_replace/variables_roadmap.md` §3 carries each with what would open it.
 A variable in a REPLACEMENT template is a different consumer and is not built.

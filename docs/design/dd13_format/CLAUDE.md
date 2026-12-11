@@ -27,7 +27,7 @@ files stay valid and unchanged (R-COMPAT-1).
 
 ## Pointers
 
-docs/dev/plan.md [DD-13], docs/dev/decisions.md D87 / D99 / D80, docs/spec/rxt_format.md, docs/dev/reviews/ (r27, r44, r45, r57, r58, r59), docs/dev/known_issues.md K57, docs/design/subst_template_design.md.
+docs/dev/plan.md [DD-13], docs/dev/decisions.md D87 / D99 / D80, docs/spec/rxt_format.md, docs/dev/reviews/ (r27, r44, r45, r57, r58, r59), docs/dev/known_issues.md K57, docs/design/variables_and_replace/subst_template_design.md.
 
 Maintenance: update this file when files are added/removed or change roles.
 

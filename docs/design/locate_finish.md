@@ -125,7 +125,7 @@ candidate with a trigger, §7). Line numbers are this revision's sections.
 
 | id | status | what changed, and where |
 |---|---|---|
-| E1 | A | rev-inner's precondition G4 (`S` holds no reference into `P`'s groups: backreference, group condition, and conservatively `${...}`); without G4 it hands `LOWER(s*(j₀))` to the attempt loop (§4.6). `where_to_start.md` §2.2 step 1, §2.4 and §3 are CORRECTED in place with `[r2 E1]` notes. On `${...}`: a pattern variable names a CALLER value, never a group (`variables_pattern.md`), so its inclusion is conservative, not necessary; it is kept because the disposition names it and it costs nothing. |
+| E1 | A | rev-inner's precondition G4 (`S` holds no reference into `P`'s groups: backreference, group condition, and conservatively `${...}`); without G4 it hands `LOWER(s*(j₀))` to the attempt loop (§4.6). `where_to_start.md` §2.2 step 1, §2.4 and §3 are CORRECTED in place with `[r2 E1]` notes. On `${...}`: a pattern variable names a CALLER value, never a group (`variables_and_replace/variables_pattern.md`), so its inclusion is conservative, not necessary; it is kept because the disposition names it and it costs nothing. |
 | E2 | A | O4 is a subsequence of (start, ceiling) PAIRS, plus an explicit obligation that every ceiling is ≥ the priority end at its start (D51's unsound direction: a WRONG answer, not a posture) (§1.4). |
 | E3 | A | F6's case kept (search-from VM, §2.3); its sabotage witness re-aimed to the lazy tie `(\s+?){2}$` (window compare), and the give-up hazard marked UNWITNESSED (§4.3, §5 L3). |
 | E4 | A | §4.5's fold is the REFERENCE's own compare fold (ascii / latin1 under `--ucp` byte since K94 / utf8 simple fold), not "the 52-byte `cls_casefold` set" (§4.5). |
@@ -1188,7 +1188,7 @@ bench or real-world end-pinned backreference cell that pays the VM's attempt loo
   - FAIL CLOSED: `A_CALL` (a called body inherits the caller's captures, so a
     reference inside it can read `P`'s groups; refinable later by recursing into the
     callee with a cycle guard, not needed today), `A_VAR` (conservative: a variable
-    names a caller value, never a group, `variables_pattern.md`; kept because it
+    names a caller value, never a group, `variables_and_replace/variables_pattern.md`; kept because it
     costs nothing);
   - not built today, and FAIL CLOSED when built: group conditions (`(?(1)...)`) and
     callouts. Neither has a node kind, so neither reaches the switch; whichever lands

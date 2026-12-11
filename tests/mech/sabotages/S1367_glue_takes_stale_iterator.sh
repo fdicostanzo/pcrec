@@ -1,5 +1,5 @@
 # S1367 -- [M4-SUBST] (lane substb2 re-anchored it on the R4 interface;
-# docs/design/replace_design.md §R4, docs/spec/subst_api.md).
+# docs/design/variables_and_replace/replace_design.md §R4, docs/spec/subst_api.md).
 #
 # Plant: replace-all runs over an iterator that is neither FRESH nor BOUND.
 # Witness: every LIMIT-all cell's `stale` arm (replace-all over an ENDED iterator) wants PCREC_ERR_ITER.

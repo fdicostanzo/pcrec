@@ -5,7 +5,7 @@
 > This document's FIRST panel review (R21,
 > `docs/dev/reviews/2026-08-14-r21-m4-design.md`; dispositions ratified in
 > `docs/dev/decisions.md` D44) reviewed it as a ruled input alongside
-> `match_api_m4.md` and `engine_m4.md`. Two annotations land this round,
+> `../match_api_m4.md` and `../engine_m4.md`. Two annotations land this round,
 > both FIX-NOW, house style (append/annotate, don't silently rewrite):
 > §2.4's `rx_ctx` sketch is marked SUPERSEDED — `subject` should already
 > read `const unsigned char *` and the struct gained `void *user` at
@@ -13,7 +13,7 @@
 > block shows (A-13); §2.4(a)'s "`rx_search` keeps a compatibility
 > signature" idea is marked OVERRULED — D38 Q12 and D44.2 both closed
 > that door, no compatibility signature survives (A-13). §5.2 gains a
-> staleness banner: it predates D41–D44, `match_api_m4.md` is the applied
+> staleness banner: it predates D41–D44, `../match_api_m4.md` is the applied
 > surface, and `rx_subst`'s return space gains `RX_ERR_*` codes plus the
 > A-9 compile-time-error obligation (D44.7).
 
@@ -42,7 +42,7 @@ Nothing here is implementation. No code was written for the template
 compiler; the only code this note added is a measurement probe
 (`tests/probes/probe_subst.c`).
 
-**AMENDED 2026-08-14** against `design_callout_abi.md` (Frank's R-a/R-b/R-c
+**AMENDED 2026-08-14** against `../design_callout_abi.md` (Frank's R-a/R-b/R-c
 rulings, committed at `bfc07b0`), which lands after this note's first draft
 and whose **F3** and **F6** bind it. The capture-offset contract adopts
 `rx_ctx.caps` — `ptrdiff_t[2]` pairs, `{-1,-1}` = unset — instead of the
@@ -175,7 +175,7 @@ restatement of the ratified UTF architecture, not a new constraint on it.
 Under **[M5]** the template compiler stays entirely encoding-blind: it copies
 byte ranges the matcher identified.
 
-**AMENDED 2026-08-14** (callout-ABI ruling, `design_callout_abi.md` F3): the
+**AMENDED 2026-08-14** (callout-ABI ruling, `../design_callout_abi.md` F3): the
 element type is **`ptrdiff_t`**, not `size_t`, and the pair is
 `ptrdiff_t[2]`. §2.4 works through the adoption and what it costs.
 
@@ -309,15 +309,15 @@ typedef struct rx_ctx {
 **SUPERSEDED (D38.1/D38.2, backported per R21 A-13) — kept as history,
 not the current shape.** This block still shows `const char *subject`
 and a five-field struct with no `void *user`. Two corrections landed the
-same session, both already applied at `design_callout_abi.md` §1 and
-carried forward into `match_api_m4.md` §4, neither reflected here: (1)
+same session, both already applied at `../design_callout_abi.md` §1 and
+carried forward into `../match_api_m4.md` §4, neither reflected here: (1)
 `subject` is `const unsigned char *` (D38, applying this section's own
 finding (c) below — `char`'s signedness is implementation-defined and the
 emitter indexes 256-entry class tables with subject bytes); (2) the
 struct gains a `void *user` field via the `rx_callout_ref` binding-unit
 struct (D38.1, the callout-ABI's per-binding state mechanism) — this
 sketch predates that ruling and shows the struct without it. The CURRENT
-`rx_ctx` shape is `design_callout_abi.md` §1's, not this block; this
+`rx_ctx` shape is `../design_callout_abi.md` §1's, not this block; this
 block is preserved as the state of the design at the point this note's
 adoption argument was written, per this document's own house style.
 
@@ -352,7 +352,7 @@ outright rather than converting it to a `ptrdiff_t[2]` typedef: the
 search entry's FINAL shape at [M4.4] is `int <prefix>_search(...,
 ptrdiff_t (*caps)[2])`, a caps-array PARAMETER, with `caps[0]` the
 whole-match span and no second name or second signature for it anywhere
-(`match_api_m4.md` §1.0). "Keeps a compatibility signature" is therefore
+(`../match_api_m4.md` §1.0). "Keeps a compatibility signature" is therefore
 not merely unadopted — it was actively ruled OUT twice, once by the
 no-conversion-seam principle and once by the panel's own measured
 stack-smash finding against the array-typedef shape a compatibility
@@ -660,7 +660,7 @@ int rx_search(const unsigned char *s, size_t n, size_t startpos, rx_span *m);
 predates D41–D44 and shows the PRE-reshape surface: an `RX_NCAPS`
 constant with no companion `caps` parameter shown on `rx_subst` itself,
 and no reference to `rx_info`, the `slot` column, or the search-entry
-reshape. `match_api_m4.md` is the applied surface for anything this
+reshape. `../match_api_m4.md` is the applied surface for anything this
 sample conflicts with — this sample is not rewritten to track it, per
 house style. Two concrete corrections carried forward from D44.7/A-14,
 not shown in the code block below:
@@ -677,7 +677,7 @@ not shown in the code block below:
   (D44.7, ratifying R21 A-9) applies to exactly the kind of template this
   sample shows (`--replace '<$1>'` against a pattern compiled
   `--no-captures` would be rejected at compile time, not silently
-  rendered as `<>`) — see `match_api_m4.md` §11 item 12 for the ruled
+  rendered as `<>`) — see `../match_api_m4.md` §11 item 12 for the ruled
   obligation text.
 
 **[PROPOSED]**, for `pcrec -p rx --replace '<$1>' -o out.c '(a+)b'`:
@@ -688,7 +688,7 @@ not shown in the code block below:
 /* Feature set: <D37 stamp, unchanged; 'subst' appears in its module list> */
 
 /* The capture-offset contract, shared verbatim with the callout ABI (F3). */
-typedef struct rx_ctx rx_ctx;         /* see design_callout_abi.md §1 */
+typedef struct rx_ctx rx_ctx;         /* see ../design_callout_abi.md §1 */
 
 #define RX_NCAPS 2                    /* $0..$1 — the caps[] element count */
 #define RX_UNSET ((ptrdiff_t)-1)      /* C5: an unset capture, both slots */
@@ -895,7 +895,7 @@ dialects, so the namespace is available (probe §13):
 enabled. Spelling is Frank's to rule (§9 question 5); the *requirement* above
 is the part this note asks to be adopted regardless of spelling.
 
-**Convergence worth recording (2026-08-14).** `design_callout_abi.md` §3
+**Convergence worth recording (2026-08-14).** `../design_callout_abi.md` §3
 arrives at the same principle from the pattern side, and names this note as
 sharing the discipline: *"a spelling that reinterprets a currently-valid
 pattern must be MODULE-GATED"* — `(<x>)` is today a group matching the
@@ -920,7 +920,7 @@ inventing a third answer.
 ### 7.2 Callback segments
 
 **AMENDED 2026-08-14.** The first draft invented a bespoke signature taking
-`(in, inlen, out, outcap, outlen)`. `design_callout_abi.md` **F6** rules that
+`(in, inlen, out, outcap, outlen)`. `../design_callout_abi.md` **F6** rules that
 out: *"[M4-SUBST]'s callback template segments reuse this same
 `rx_matchfn`/`rx_ctx` primitive verbatim; the subst design note should consume
 the §1 typedef rather than invent a sibling."* What follows is the amended
@@ -1161,7 +1161,7 @@ Numbered for reference. Recommendations are this note's, not rulings.
    error *independently of dialect* (§7.1). Separately, and more important
    than the spelling: is §7.1's **requirement** (every pcrec-only template
    form must be a PCRE2 error, testably) adopted as a rule? It is the
-   template-side sibling of `design_callout_abi.md` §3's module-gated
+   template-side sibling of `../design_callout_abi.md` §3's module-gated
    collision rule — that doc names this note as sharing the discipline — and
    §7.1 argues the template side should hold the stronger form, since its
    namespace is empty where the pattern side's is not.
@@ -1173,12 +1173,12 @@ Numbered for reference. Recommendations are this note's, not rulings.
    2026-08-14 amendment.* Segment renderers now take `const rx_ctx *`
    verbatim (§7.2), so the question is no longer whether they get a context —
    it is whether `rx_ctx` itself should carry a user-data pointer, which is
-   `design_callout_abi.md`'s **own question 1** and should be ruled there
+   `../design_callout_abi.md`'s **own question 1** and should be ruled there
    once, not twice. D19 (usable *from* threads) is the argument for yes: a
    renderer with no user data must reach for a global. What remains here is
    only the sink form's `void *ctx` (§7.2 option (c)), which is the sink's,
    not the renderer's. *Recommend: rule it on the ABI side; yes on the sink.*
-   **RULED (D38, 2026-08-14):** subsumed by `design_callout_abi.md`'s
+   **RULED (D38, 2026-08-14):** subsumed by `../design_callout_abi.md`'s
    ruling — `rx_ctx` gains `void *user` via the `rx_callout_ref` binding
    unit (§1.1 there); segment renderers consume `rx_ctx` verbatim, so
    this question does not need a separate answer here.
@@ -1259,7 +1259,7 @@ Numbered for reference. Recommendations are this note's, not rulings.
     8-bit clean. This is a defect report against the ABI proposal, surfaced
     here because this note is its second consumer.
     **RULED (D38, 2026-08-14):** `const unsigned char *subject` — already
-    applied in `design_callout_abi.md` §1.
+    applied in `../design_callout_abi.md` §1.
 
 ---
 

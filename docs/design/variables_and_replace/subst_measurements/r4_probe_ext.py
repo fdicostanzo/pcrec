@@ -1,6 +1,6 @@
 """substr4 probe: libpcre2-8 10.46 pcre2_substitute under SUBSTITUTE_EXTENDED."""
 import sys, ctypes as C
-import os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../tests/subst/d27/lib'))
+import os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../../tests/subst/d27/lib'))
 import ref_pcre2 as R
 L = R.L
 S_EXT = 0x200

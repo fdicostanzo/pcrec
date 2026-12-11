@@ -2,7 +2,7 @@
  * below any artifact and below any match.
  *
  * WHAT IS CHECKED, and what is deliberately NOT. `src/core/varexp.c` is a
- * pure function from TEXT to a tree (docs/design/variables_common.md §1);
+ * pure function from TEXT to a tree (docs/design/variables_and_replace/variables_common.md §1);
  * this file checks that function and nothing else. It does NOT check what an
  * expansion EVALUATES to, because there is no evaluator in this tree to check
  * — evaluation needs the caller's environment, which arrives at match time,

@@ -1,5 +1,5 @@
 # S1368 -- [M4-SUBST] (lane substb2 re-anchored it on the R4 interface;
-# docs/design/replace_design.md §R4, docs/spec/subst_api.md).
+# docs/design/variables_and_replace/replace_design.md §R4, docs/spec/subst_api.md).
 #
 # Plant: the check and the by-name helper (both sites, COUNT 2) take a template of another encoding.
 # Witness: cells `encbind`/`encbind2` want the check MISMATCH.

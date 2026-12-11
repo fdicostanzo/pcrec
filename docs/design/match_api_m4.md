@@ -68,7 +68,7 @@ Every substantive claim below carries one of three marks:
 
 Two documents carry the applied rulings today and are the ones this freeze
 reconciles: `docs/design/design_callout_abi.md` (the callout/match ABI, F1–F8)
-and `docs/design/subst_template_design.md` (the capture-offset contract,
+and `docs/design/variables_and_replace/subst_template_design.md` (the capture-offset contract,
 C1–C11, §9's fourteen rulings). On any conflict between this document and
 `docs/dev/decisions.md` D38/D39, **the decision log wins** — this document is
 a restatement, not a new source of authority.
@@ -1088,12 +1088,12 @@ namespaces; the table separates them because they follow different rules.
 | `rx_ctx`, `rx_matchfn`, `rx_callout_ref` | **neither — fixed literal** | **no, RULED (D41.1, confirming §12.7)** | as spelled throughout `design_callout_abi.md`; RULED (D44/A-2, §11 item 2) — include guard is `PCREC_RX_ABI_H`, prefix-independent, so two differently-prefixed generated headers compile together in one TU |
 | `rx_group_entry` | **neither — fixed literal** | **no, RULED (D44/A-2)** | FINAL shape `{name, number, slot, ref}` (D44.3, §5) — `slot` column added, fixed-literal status confirmed, not merely proposed |
 | `rx_info` | **neither — fixed literal** | **no, RULED (D44/A-2)** | FINAL layout (D44.5, §5) — `abi` first member, widened `flags`/`step_budget`, `ncaps`/`ngroups`/`nnames` three-count split, `engine`+`engine_why` split, `pattern`+`pattern_len`, `frame_capacity`+`subject_ceiling` |
-| `rx_renderfn` | **neither — fixed literal** | **no, RULED (D44, ratifying A-14)** | REGISTERED here as a fixed-literal ABI type — subst_template_design.md §7.2's renderer signature (`rx_matchfn` extended by an output buffer) was previously absent from this table and from §11's emission checklist, both corrected (item 2 below); inherits the same `PCREC_RX_ABI_H`-family guard obligation A-2 raises for the rest of this row-group |
+| `rx_renderfn` | **neither — fixed literal** | **no, RULED (D44, ratifying A-14)** | REGISTERED here as a fixed-literal ABI type — variables_and_replace/subst_template_design.md §7.2's renderer signature (`rx_matchfn` extended by an output buffer) was previously absent from this table and from §11's emission checklist, both corrected (item 2 below); inherits the same `PCREC_RX_ABI_H`-family guard obligation A-2 raises for the rest of this row-group |
 | `<prefix>_info` | 1 (per-artifact) | yes | new (D43.1): `extern const rx_info <prefix>_info` |
 | `rx_callout_<name>` | fixed literal `rx_callout_` prefix + the callout's own name | no | RULED (D38) shape |
 | `pcrec_err_input`, `PCREC_ERR_INPUT_*` | 2 (library-fixed) | no | RULED (D42.4): spelling accepted; V-A compat alias obligation recorded (§6) |
 | `PCREC_CASELESS`, `PCREC_EMIT_MAIN`, `PCREC_NO_CAPTURES` | 2 (library-fixed) | no | RULED (D44.8): `PCREC_CASELESS` — see §8 |
-| `RX_ERR_*` on `rx_subst`'s return space | 2-adjacent (per-artifact error codes) | yes (uppercased prefix) | RULED (D44, ratifying A-14): `rx_subst` (subst_template_design.md §5.2) MISSED the D42.3 negative-space sweep when that ruling landed — its return space gains `RX_ERR_*` codes on the same reservation basis as `<prefix>_search`'s (§1.1), so a budget/frame-carrying substituter can report engine give-up rather than collapsing it into "no substitutions" |
+| `RX_ERR_*` on `rx_subst`'s return space | 2-adjacent (per-artifact error codes) | yes (uppercased prefix) | RULED (D44, ratifying A-14): `rx_subst` (variables_and_replace/subst_template_design.md §5.2) MISSED the D42.3 negative-space sweep when that ruling landed — its return space gains `RX_ERR_*` codes on the same reservation basis as `<prefix>_search`'s (§1.1), so a budget/frame-carrying substituter can report engine give-up rather than collapsing it into "no substitutions" |
 
 **PROPOSED-here (§12.6), the match-here entry's name.** Neither ruling picks
 a literal spelling. Following the SAME collision-avoidance reasoning that
@@ -1349,7 +1349,7 @@ executable rather than merely descriptive:
    (`#ifndef PCREC_RX_ABI_H` / `#define PCREC_RX_ABI_H`), separate from
    whatever per-prefix guard wraps the rest of the header. **Also
    registered here (RULED D44, ratifying A-14): `rx_renderfn`
-   (subst_template_design.md §7.2) joins this emission group and inherits
+   (variables_and_replace/subst_template_design.md §7.2) joins this emission group and inherits
    the same guard** — it was previously present in the subst design note
    but absent from this checklist and from §7's naming table (both
    corrected this round), so a build emitting a callback-bearing
@@ -1444,7 +1444,7 @@ executable rather than merely descriptive:
     ground: a `--no-captures` build emits `RX_NCAPS 1` (D42.2), so
     `caps[1]` does not exist, and a template referencing `$1` against such
     a build would render the exact silent-`<>`-empty failure §5.7 of
-    subst_template_design.md already rejected as candidate (a) when it
+    variables_and_replace/subst_template_design.md already rejected as candidate (a) when it
     considered leaving unset slots at `RX_UNSET` — the difference here is
     the slot does not exist AT ALL, which is worse, not better, than the
     rejected candidate. [M4.4] does not itself implement the check (no
@@ -1749,7 +1749,7 @@ integrated in place at the section cited, not merely annotated:
    `PCREC_RX_ABI_H`, §11 item 2) — the panel MEASURED the composition
    failure the prior guard shape was exposed to; `rx_renderfn` is
    registered into the same fixed-literal family and the same guard
-   obligation (A-14), having been present in subst_template_design.md but
+   obligation (A-14), having been present in variables_and_replace/subst_template_design.md but
    absent from this document's own naming table and emission checklist.
 6. **The counter-landing correction lands** (C-1): "[M4.5] wires the
    mechanism, [M4.6] calibrates" replaces every "[M4.6] wires" phrasing in
