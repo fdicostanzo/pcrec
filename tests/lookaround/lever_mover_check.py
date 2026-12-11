@@ -54,6 +54,8 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(TREE, "scripts"))
+sys.path.insert(0, os.path.join(TREE, "tests", "lib"))
+import pcrec_tmproot  # noqa: E402,F401  (roots tempfile + TMPDIR under the temp root, never /tmp)
 import emit_sweep  # noqa: E402  (the corpus enumeration, shared on purpose)
 
 STAMPS = ("RX_ENGINE", "RX_DFA_PREFILTER", "RX_DFA_SCAN_EDGE", "RX_VM_PREFILTER",

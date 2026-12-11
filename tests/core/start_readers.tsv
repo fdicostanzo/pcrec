@@ -66,3 +66,6 @@ src/gen/emit_dfa.c	isl_forward	EMIT	s0	as emit_island
 src/gen/emit_dfa.c	isl_tables	EMIT	s1u	as emit_island (the island seed table)
 src/gen/emit_dfa.c	start_pinned_assert_routing	ROUTE	s0,s1u +pcrec_dfa_start_beyond_seed +pcrec_dfa_needs_gseed	internal-error assertions of the routing's premises: the failure message reads s0 and s1u[PLAIN] for its text; the guard itself is pcrec_dfa_start_beyond_seed || pcrec_dfa_needs_gseed (loud, never an answer)
 src/gen/emit_dfa.c	emit_state_legend	LEGEND	s0	the emitted orientation comment
+src/gen/emit_dfa.c	dfa_s0_reentered	FACT	s0	U3 3d-B (r208 CONTRACT-2): whether any transition, position view, twin switch or scan-edge landing targets `s0` (precondition (8)'s population; the pass and dfa_form_derive read the same answer)
+src/gen/emit_dfa.c	seed_cell_not_edge_head	FACT	s0	U3 3d-B precondition (8) re-derivation for one seed cell: `s0` is exempt (the pass's reason); an internal error where a written cell heads a scan edge the pass refuses
+src/ir/dfa.c	pcrec_dfa_s0_fresh_over_budget	FACT	s0	U3 3d-B r208 FACT-1: the s0-fresh walk's budget exit compare (an `s0 < 0` machine never exceeds it); one home read by the walk and the build trace

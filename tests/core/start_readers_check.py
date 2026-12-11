@@ -96,6 +96,10 @@ HAND_COPY = re.compile(r"s1u\s*\[\s*\w+\s*\]\s*!=\s*[\w>.-]*s1u\s*\[\s*UPC_PLAIN
                        r"|s1g\s*\[\s*\w+\s*\]\s*[!=]=\s*[\w>.-]*s1g\s*\[\s*UPC_PLAIN\s*\]"
                        r"|s1g\s*\[\s*UPC_PLAIN\s*\]\s*[!=]=\s*[\w>.-]*s1g\s*\[\s*\w+\s*\]")
 SITES_MIN = 9   # 8 at U2e, + `landmark` (U2e-2 R5)
+# the `.decline.site` column is read by exactly TWO calls: `cand_select` (the walk,
+# U2e-2 R7) and `window_reseed_admitted` (K186, u3bbfix r208 ANSWERS-2: the window
+# reply reads the keyed rows' own declines, so the two cannot drift)
+COLREADS = 2
 POP_MIN = 19   # half the measured 39 reader functions (2026-12-04)
 
 
@@ -243,15 +247,15 @@ sites = [e for e in re.findall(r"PCREC_DSITE_\w+", m.group(1) if m else "")
          if e != "PCREC_DSITE_N"]
 bad = [f"{e} x{calls.get(e, 0)}" for e in sites if calls.get(e, 0) != 1]
 extra = sorted(set(calls) - set(sites) - {"PCREC_DSITE_N"})
-if len(sites) >= SITES_MIN and not bad and not extra and len(colreads) == 1:
+if len(sites) >= SITES_MIN and not bad and not extra and len(colreads) == COLREADS:
     print(f"PASS: decline sites: each of {len(sites)} `PcrecDeclineSite` rows is named "
           f"exactly once, by a literal `pcrec_dfa_site_declines` call outside src/ir/dfa.c "
           f"or a `cand_rows[]` `.decline` initializer, and the column is read by exactly "
-          f"one call ({colreads[0]}; U2e-2 R7)")
+          f"{COLREADS} calls ({', '.join(colreads)}; U2e-2 R7, K186)")
 else:
     print(f"FAIL: decline sites: {len(sites)} declared (floor {SITES_MIN}); not named exactly "
           f"once: {', '.join(bad) or '-'}; unknown names: {', '.join(extra) or '-'}; "
-          f"column reads {len(colreads)} (want 1: {', '.join(colreads) or '-'})"); fails += 1
+          f"column reads {len(colreads)} (want {COLREADS}: {', '.join(colreads) or '-'})"); fails += 1
 # (2b) r170 CHECKSNEW-3: each column initializer's role, both ways
 role_bad = [f"{e} {','.join(drole.get(e, [])) or 'no initializer'} (want {r})"
             for e, r in sorted(EXPECT_ROLE.items()) if drole.get(e) != [r]]
