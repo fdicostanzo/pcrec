@@ -18,5 +18,4 @@ believed wrong is reported.
   every start offset + find-all vs python `re`; `RAND=n` random subjects, `CTRL=1` the oracle-blind
   control). `make test-restart-sweep` runs default + lever; OPT-IN, minutes, not in `make test`.
   `PCREC_BUILD_ROOT=<checkout>` points it at another checkout's `build/`; add `--engine=vm` as extra args.
-- `tools/checkrxt.py` — case-by-case check of generated files (`RESTART_OUT=<dir>` to aim at a dir).
 - `AUTHOR_REPORT.md` — the author's results (0 failures default, lever, vm).

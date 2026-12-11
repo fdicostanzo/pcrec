@@ -1,6 +1,6 @@
 # restartd27 (D27 blind author, sonnet) — author's report, transcribed by the manager
 
-Cases: 305 (ms/ns/mc) over 76 patterns in combined/empty/long/lookahead/lookbehind/mid.rxt; generator + runners tools/sweep.py, tools/checkrxt.py; `pcrec --list-source` accepts all six.
+Cases: 305 (ms/ns/mc) over 76 patterns in combined/empty/long/lookahead/lookbehind/mid.rxt; generator + runners tools/sweep.py (checkrxt.py deleted at r219: run.sh checks every case); `pcrec --list-source` accepts all six.
 Failures: 0 on build/pcrec (default) and pcrec-harness --harness=product (lever), cell build = main cf8cf3980.
 Exhaustive sweep: every subject over {a,b,c} to length 6, every start offset, plus find-all, ~547k checks per configuration (default, lever, --engine=vm): 0. Random sweep 150 subjects/pattern (10-600 bytes), ~136k checks/config: 0.
 Control: an oracle blind to text before the start offset disagreed 32,575 times, all on lookbehind patterns (the sweep sees its target class).

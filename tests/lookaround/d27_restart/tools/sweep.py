@@ -231,12 +231,12 @@ def build(mode, pc, d, extra=()):
 
 def run(mode, extra=()):
     os.makedirs(SCR, exist_ok=True)
-    fails = []; checks = 0
+    fails = []; checks = 0; broken = 0
     for g, pc, py, alpha, subs in P + [(g, pc, py or pc, "abc", s) for g, pc, py, s in LONG]:
         d = tempfile.mkdtemp(dir=SCR)
         err = build(mode, pc, d, extra)
         if err:
-            print("BUILDFAIL", pc, err[:200]); shutil.rmtree(d); continue
+            print("BUILDFAIL", pc, err[:200]); broken += 1; shutil.rmtree(d); continue
         rx = re.compile(py)
         if os.environ.get("RAND"):
             import random
@@ -278,7 +278,7 @@ def run(mode, extra=()):
         r = subprocess.run(["timeout", "300", "nice", d + "/t"], input="".join(l for l, _ in keep), capture_output=True, text=True)
         outl = r.stdout.splitlines()
         if len(outl) != len(keep):
-            print("DRIVERFAIL", pc, len(outl), len(keep), r.stderr[:100]); shutil.rmtree(d); continue
+            print("DRIVERFAIL", pc, len(outl), len(keep), r.stderr[:100]); broken += 1; shutil.rmtree(d); continue
         bad = 0
         for (l, e), o in zip(keep, outl):
             checks += 1
@@ -291,9 +291,12 @@ def run(mode, extra=()):
     for pc, l, e, o in fails[:60]:
         k, p, h = l.split()
         print("FAIL", pc, k, p, bytes.fromhex(h).decode(), "expected", e, "got", o)
+    if fails or broken or not checks:   # F3 (r219): red on any failure, build/driver break, or zero checks
+        print("SWEEP RED: fails=%d broken=%d checks=%d" % (len(fails), broken, checks))
+        sys.exit(1)
 
 if __name__ == "__main__":
     if sys.argv[1] == "gen":
         gen()
     else:
-        run(sys.argv[2], sys.argv[3:])
+        run(sys.argv[2], sys.argv[3:])  # exits nonzero on any failure
