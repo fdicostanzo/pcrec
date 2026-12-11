@@ -5042,3 +5042,12 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - R-52 am. 2 (owner via main, verbatim: "Thinking about that, there is probably a length for which the reverse is worth simd. For a length L, it will jump forward and probably hit no more on average than half way through the L. Therefore, if half L isn't at least some N, it isn't worth it."): the backward step SIMD-vs-scalar is a DERIVED cut-over (main). Added to classjump rulings R-5.
 - OWNER, directly to the kit, verbatim: "There are different approaches to the B plus simd. One could also scan forward (simd?) looking for the end then jump back the fixed width and block test. If the block was variable min/max then scanning backwards to the front might be better. Or, you could jump back full width and scan forwards for the start which also allows constant forward scans but involves more bookkeeping as you might jump a gap." Added to classjump's rulings as R-6: arm 4 compositions 4a (back-first), 4b (forward-first, end then a fixed-width block), 4c (jump back full width, scan forward), all measured. Relayed to main as a proposed R-52 am. 3.
 - OWNER, verbatim: "For the table lookups vs range: make sure you note that's Mac measurements because that kind of detail might not hold on i86". Labelled in classscan.md (caveat section, lane/memfn-classscan) and added to classjump rulings R-8: the class-test spelling is an open, possibly per-ISA choice until Linux measures it.
+- classjump DESIGN rev 1 delivered: lane/memfn-classjump @ 72ac356ea, docs/design/memfn/class_jump.md (R-1..R-8). lanecheck rc=0; docs only.
+  - Arm 3 (B) at D-hors windows beats today in every regime, but only WITH a 256-byte table. At \d it loses the pass regimes 1.16-2.3x.
+  - Arm 4's derived JUMP_V_K_MIN (40, Mac) exceeds the C15 width 32: it reaches nothing until the width moves (Q-4/Q-7).
+  - Composition rule: 4c iff K < W*F/c_b, else 4a; 4b filed.
+  - HORS_MIN stays; K>32 is out of R-52.
+  - Units: R0 (skip-as-range, via pcrec-architect), L0 (Linux timing), U1 (the membership row), U2 (arm 3), U3 (arm 4, waits on the width + N1), U4.
+  - Linux job 300-classjump-dirtime (linux_job.sh, EST 3700 s, CAP 7200 s; Rosetta rehearsal 135 arms 0 mismatches).
+  - Open: Q-1..Q-10; Q-2 (K-1 strictly at \d?) is the owner's, recommended "strict for now, re-ask with L0".
+  - Next: critic round (number from main) and L0 in a window main clears.
