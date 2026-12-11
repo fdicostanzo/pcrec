@@ -5038,3 +5038,4 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
     - D-hors is off \d by HORS_MIN.
     - Kit row changes only; no pcrec request.
 - OWNER via main, verbatim: "class-jump-design: yes with the fourth arm", after asking "On the successful hit of the scalar jump, is there simd value in either scanning back or the subsequent verification of the span?". Main filed R-52 + [KIT-CLASSJUMP] (main-local). Acked; design lane classjump launched.
+- R-52 am. 1 (owner via main, verbatim: "You were already working on the simd class span test. The last verify part is just that test"): arm 4 composes B with the existing V block test; the only new SIMD piece is the backward last-failing-lane reduction. Added to classjump rulings R-4.
