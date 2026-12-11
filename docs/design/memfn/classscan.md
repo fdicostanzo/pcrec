@@ -386,3 +386,7 @@ as good. A kit B row would pick the spelling by the class's range count.
 - **Q-5 (kit)**: C2's table re-load per block (gcc-16 did not hoist `ldr q29`, as neon_v SOUND-1 saw at K >= 33)
   costs it at every window; a C2 with the restart computed off the critical path (e.g. B's constant jump first,
   the lane mask only on a hit) was not tried.
+
+## Caveat added 2026-12-10 (kit manager, at the owner's request)
+
+The owner, verbatim: "For the table lookups vs range: make sure you note that's Mac measurements because that kind of detail might not hold on i86". Every finding here about the class-membership spelling (the 256-byte table against pcrec's range predicate, and the \w{40} hit-dense reversal) was measured on the Mac (M1 Max, aarch64; gcc-16 and Apple clang). It is directional ONLY and may not hold on x86. It is an open choice until the Linux dev box (Zen 4) measures it (R-52, class_jump.md's measurement plan).
