@@ -1959,6 +1959,12 @@ def distinct_patterns(patterns, every=1):
 # pattern no kit row serves (TARGET_CONTROL) differ by exactly that text, and
 # the arm's compiles are compared with it set aside. A side whose arm writes
 # no such text (a build before U3, or a non-SIMD arm) sets nothing aside.
+# The control's EXPECTATION comes from the target table (target_row /
+# target_declares_text), not from the output it checks: a target that
+# declares text but wrote none fails (a vacuous arm); one that declares none
+# (the portable target: generic, armv8-a until the NEON row) and wrote none
+# passes; one that declares none and wrote some fails. Without a tree there
+# is no table and every `=` arm must write text, as before.
 TARGET_CONTROL = b"a"
 TARGET_STAMP_RE = re.compile(rb"^#define \w+_(?:TARGETS|SIMD_GUARDED_BYTES) [^\n]*\n", re.M)
 
@@ -1993,6 +1999,22 @@ def target_table(tree):
         if r.returncode != 0:
             sys.exit("emit_sweep: the levels dumper did not build:\n" + r.stderr)
         return target_text.read_table(exe)[1]
+
+
+def target_row(targets, flag):
+    """The target-table row the arm's `-fmemfn-simd=NAME` flag names, or None."""
+    for tok in shlex.split(flag):
+        if tok.startswith("-fmemfn-simd="):
+            for t in targets:
+                if t["name"] == tok.split("=", 1)[1]:
+                    return t
+    return None
+
+
+def target_declares_text(row):
+    """True when the kit's table gives the row target text (region open or
+    close, family guard); the portable target declares none by design."""
+    return bool(row["open"] or row["close"] or row["guard"])
 
 
 def same_but_target(ta, tb, fixed_a, fixed_b, targets):
@@ -2060,10 +2082,26 @@ def sweep_arms(arms, pats, bin_a, bin_b, timeout, jobs, tree=None):
             fixed[(0, base, flag)] = target_fixed_text(bin_a, base_args, flag, timeout)
             fixed[(1, base, flag)] = (fixed[(0, base, flag)] if mirror else
                                       target_fixed_text(bin_b, base_args, flag, timeout))
-            if "memfn-simd=" in flag and not (fixed[(0, base, flag)] and fixed[(1, base, flag)]):
-                # an `=` arm names a target, so it writes target text; none read
-                # would set nothing aside and let a vacuous arm pass
-                sys.exit(f"emit_sweep: arm {flag} wrote no target text on the control pattern")
+            if "memfn-simd=" in flag:
+                # the expectation is the TARGET TABLE's own fact (the kit's
+                # declared open/close/guard text for the named row), never the
+                # kit's output alone: a target that declares text must write
+                # it (else the arm is vacuous), one that declares none (the
+                # portable target) must write none. No table (no tree) or no
+                # row of that name: today's rule, text required.
+                row = target_row(targets, flag)
+                wrote = (bool(fixed[(0, base, flag)]), bool(fixed[(1, base, flag)]))
+                if row is None:
+                    want = True
+                    if tree:
+                        print(f"emit_sweep: arm {flag}: no target-table row of that name; "
+                              "target text required", file=sys.stderr)
+                else:
+                    want = target_declares_text(row)
+                if any(w != want for w in wrote):
+                    sys.exit(f"emit_sweep: arm {flag} "
+                             + ("wrote no target text on the control pattern" if want else
+                                "wrote target text its table row does not declare"))
 
     def compile_pair(p, engine, args):
         a = compile_stream_c(bin_a, p, timeout, engine=engine, extra=args)
