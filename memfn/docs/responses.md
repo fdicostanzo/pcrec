@@ -3887,3 +3887,8 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
   - The lean, as presented to him: Mac pcrec-bench readings are verdict-grade for the NEON V's own cells only. That admits no x86 form, no other ARM form, and nothing that turns SIMD on by default (still its own ruled event). The readings carry the core-class record, and runs on efficiency cores are refused. The official verdict is still a pcrec-bench run on this Mac.
   - **Proposed D147 addendum (to add. 8):** for the NEON V form's cells (docs/design/memfn/neon_v.md), Mac (aarch64) pcrec-bench readings are verdict-grade, scoped to those cells. Add. 8 still governs every other aarch64 SIMD form.
   - **Consequence for main:** NEON V's Q-1 (an arm64 SIMD-on testee in pcrec-bench) becomes a real need at the build. It is a bench inbox item when main judges.
+
+- **notice: two owner items given to the kit, 2026-12-10 (NEON V), with proposed decision text for main to file.**
+  - The build go, verbatim: "NEON V: go". It covers neon_v.md rev 2.2 as designed (lane/memfn-neonv f7a55c08c; reviews r209/r212/r214 ruled), and was relayed to main by message the same evening. Main filed [KIT-NEONV].
+  - Q-3, verbatim: "Q-3: agree with your lean". The lean, as presented to him: a repeated LOSS in the Apple-clang cell (`on-a64-clang`) does NOT block the NEON V; it is reported, as the x86 V's C6c clang cell was. gcc-16 is the house compiler on the Mac.
+  - **Proposed D147 addendum (beside add. 8.1):** for the NEON V form, the C6-N acceptance reads the gcc-16 cells. An Apple-clang cell is a REPORTED reading: a LOSS there is recorded in the card and the bench report and never blocks, and it re-opens nothing on its own. This follows the C6c precedent for the x86 V.
