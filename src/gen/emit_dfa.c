@@ -8663,6 +8663,15 @@ static bool reseed_cell_accepts(const DfaForm *f);
 static void pf_emit_ofs_reseed(StrBuf *c, const DfaForm *f, const char *ind)
 {
     if (!pcrec_dfa_reseed_writes(f->d)) return;
+    /* THE RESEED WRITES A SEED CELL WITH NO DEAD TEST (K185's class, r218
+     * GENFORM-1): an emitted dead test leaves the walk, and this write has
+     * none. Unreached today (a tripwire over the corpus's 24676 four-arm
+     * emits reached this line 435 times and never held a dead cell); a future
+     * seed that can hold one fails here, loudly, instead of reading the
+     * sentinel at the loop-top accept. */
+    if (dfa_seed_has_dead(f->d))
+        pcrec_ctx_fail(f->cx, 0, "internal error: the offset-set reseed would write "
+                       "a dead seed cell and names no statement for it (K185 class)");
     pcrec_sb_printf(c, "%s%s = %s;\n", ind, f->dir->statev, seed_cell_at(f, f->dir->posv));
     if (reseed_cell_accepts(f)) acc_emit_top_at(c, f, ind);
 }
