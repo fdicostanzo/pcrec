@@ -5037,3 +5037,4 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
     - The jump loses at hit-dense \w{40} against the DFA run counter (a table fixes it).
     - D-hors is off \d by HORS_MIN.
     - Kit row changes only; no pcrec request.
+- OWNER via main, verbatim: "class-jump-design: yes with the fourth arm", after asking "On the successful hit of the scalar jump, is there simd value in either scanning back or the subsequent verification of the span?". Main filed R-52 + [KIT-CLASSJUMP] (main-local). Acked; design lane classjump launched.
