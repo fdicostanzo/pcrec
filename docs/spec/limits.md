@@ -389,7 +389,7 @@ char *pcrec_limits_tsv(void);   /* lib/pcrec.h; caller frees with free() */
 pcrec: note: the emitted-size cap forced a smaller artifact: dropped the
 optional anchored match-here machine -- loses the [OPT-2] fast path --
 <prefix>_match falls back to search-and-filter, which the anchored machine
-exists specifically to avoid (docs/design/anchored_match_unwrapped.md).
+exists specifically to avoid (docs/design/dfa_engine/anchored_match_unwrapped.md).
 Raise --max-emit-bytes/--max-emit-code-bytes to keep the faster form, or
 accept the fit.
 ```

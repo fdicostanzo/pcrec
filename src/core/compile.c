@@ -1498,7 +1498,7 @@ static const FitRung fit_rungs[] = {
                 "loses the [OPT-2] fast path -- <prefix>_match "
                 "falls back to search-and-filter, which the "
                 "anchored machine exists specifically to avoid "
-                "(docs/design/anchored_match_unwrapped.md)" } },
+                "(docs/design/dfa_engine/anchored_match_unwrapped.md)" } },
     { .name = "drop-premul",        .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
       .applies = fit_premul_applies, .act = FIT_DROP_PREMUL, .on = FIT_L_SIZE,
       .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_TO_PREMUL, PCREC_NO_PREMUL_TABLE, 0,
