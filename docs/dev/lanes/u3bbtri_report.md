@@ -9,7 +9,7 @@ Four test defects inherited from 3d-B's fix commits (found by lane k185tri's tri
 3. test-cloud-population: `make cloud-reweight KIND=mech` (nice -j2, ~minutes, no measuring) rewrote tests/ci/cloud_mech_shards.tsv; `bash tests/ci/cloud_population.sh`: all four kinds PASS (S4489 now in a shard).
 4. test-compound G7: the three unmarked mentions (docs/spec/tuning.md §2.18¶5, §2.41¶8a; docs/spec/match_api.md `"handoff"` row) now carry the `harness-only` marker the fence requires. `bash tests/compound/run_lever_fence.sh`: PASS (3 checks, 7 controls). `make test-doc-lint` PASS.
 5. Re-queued (not before 01:00; hours guard 01:00-17:30): `192-main-u3bbtri-reach` (REACH_ONLY=1 mech on S186 S4253 S4481 S4487 S4488 S4489; read the `mech-reach-only: DONE rc=0` trailer) and `195-main-u3bbtri-sweep` (tip default-stream sweep: emit_sweep.py ref base-pcrec vs the HEAD build, default streams, movers must be 0; out scratch/u3bbtri/sw). Both run ahead of 200-main-u3bbfix-test. The sweep invocation was reconstructed from sweep_c2c's log header (u3bbfix recorded no command); flags may differ from the original in unrecorded ways.
-6. lane/k185 rebased: see STATE AT HANDOFF.
+6. lane/k185 rebased onto u3bb 2ef42bdbe without conflicts (4 commits replayed); new k185 tip cd816e152. 200-main-k185tri-test runs on it.
 
 ## STATE AT HANDOFF
 - Not run (box hold): make test, mech, sweep. Checks run: only the individual ones named above.
