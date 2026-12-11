@@ -1,0 +1,26 @@
+22:16  up 15 days, 22:05, 10 users, load averages: 2.61 4.57 5.18
+1 drv.c d32 nv_on rand       0.6431 ns/B  (min 0.6422 max 0.7062)
+1 drv.c d32 nv_neon2 rand       0.7255 ns/B  (min 0.7224 max 0.7883)
+1 drv.c d32 nv_on eng        0.7356 ns/B  (min 0.7338 max 0.7367)
+1 drv.c d32 nv_neon2 eng        0.8274 ns/B  (min 0.8249 max 0.8387)
+1 drv.c d32 nv_on dlog       2.6669 ns/B  (min 2.5391 max 2.9486)
+1 drv.c d32 nv_neon2 dlog       2.3059 ns/B  (min 2.2612 max 2.3578)
+1 drv.c d32 nv_on nmi_short  4.0771 ns/B  (min 4.0636 max 4.1106)
+1 drv.c d32 nv_neon2 nmi_short  3.7714 ns/B  (min 3.7658 max 3.7769)
+1 csdrv d32 nv_on rand       0.6429 ns/B (min 0.6410 max 0.6980) matches 0
+1 csdrv d32 a rand       0.6435 ns/B (min 0.6409 max 0.6933) matches 0
+1 csdrv d32 nv_neon2 rand       0.7238 ns/B (min 0.7217 max 0.7745) matches 0
+1 csdrv d32 ref rand       0.7274 ns/B (min 0.7259 max 0.7784) matches 0
+1 csdrv d32 nv_on eng        0.7357 ns/B (min 0.7340 max 0.7393) matches 0
+1 csdrv d32 a eng        0.7353 ns/B (min 0.7338 max 0.7367) matches 0
+1 csdrv d32 nv_neon2 eng        0.8277 ns/B (min 0.8269 max 0.8301) matches 0
+1 csdrv d32 ref eng        0.8283 ns/B (min 0.8272 max 0.8348) matches 0
+1 csdrv d32 nv_on dlog       2.5529 ns/B (min 2.5461 max 2.5697) matches 0
+1 csdrv d32 a dlog       2.5526 ns/B (min 2.5434 max 2.5680) matches 0
+1 csdrv d32 nv_neon2 dlog       2.2154 ns/B (min 2.2052 max 2.2169) matches 0
+1 csdrv d32 ref dlog       2.2133 ns/B (min 2.2055 max 2.2243) matches 0
+1 csdrv d32 nv_on nmi_short  4.0769 ns/B (min 4.0711 max 4.1121) matches 0
+1 csdrv d32 a nmi_short  4.0810 ns/B (min 4.0775 max 4.1050) matches 0
+1 csdrv d32 nv_neon2 nmi_short  3.8669 ns/B (min 3.7709 max 3.9454) matches 0
+1 csdrv d32 ref nmi_short  3.9588 ns/B (min 3.9365 max 5.0591) matches 0
+22:16  up 15 days, 22:05, 10 users, load averages: 2.56 4.53 5.16

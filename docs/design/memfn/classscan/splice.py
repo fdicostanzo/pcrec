@@ -14,6 +14,7 @@ new statement reads just before rx__search):
               Used where D-hors does not fire (\\d: HORS_MIN); at h32/w40 the native render
               is timed too, as the transplant's control.
   b_CELL.c    cs_B, c_CELL.c cs_C, c2_CELL.c cs_C2, ref_CELL.c cs_REF (classscan.h).
+  bt_CELL.c, ct_CELL.c  (classes h and w) cs_B and cs_C with a 256-byte membership table.
 
 CS_IN(x) is the class predicate pcrec itself spells in the skip loop, lifted from the text;
 CS_TAB the class bitmap from CLASS's members.
@@ -77,4 +78,13 @@ cs_helpers = ('#define CS_K %d\n#define CS_IN(x) (%s)\n'
               '#include "classscan.h"\n' % (K, P('(x)'), ', '.join(str(x) for x in tab)))
 for name, f in (('b', 'cs_B'), ('c', 'cs_C'), ('c2', 'cs_C2'), ('ref', 'cs_REF')):
     write(name, cs_helpers, '    scan_position = %s(subject, subject_length, scan_position);\n' % f)
+# ---- bt, ct (h, w only): B and C with CS_IN a 256-byte table load instead of pcrec's range
+#      predicate (the DFA's own scan1[] spelling; a branch-free membership for multi-range classes) ----
+if cls in ('h', 'w'):
+    itab = ', '.join('1' if inm(b) else '0' for b in range(256))
+    tab_helpers = ('static const unsigned char cs_in_tab[256] = { %s };\n#define CS_K %d\n#define CS_IN(x) (cs_in_tab[(x)])\n'
+                   'static const unsigned char cs_tab[32] = { %s };\n#define CS_TAB cs_tab\n'
+                   '#include "classscan.h"\n' % (itab, K, ', '.join(str(x) for x in tab)))
+    for name, f in (('bt', 'cs_B'), ('ct', 'cs_C')):
+        write(name, tab_helpers, '    scan_position = %s(subject, subject_length, scan_position);\n' % f)
 print('splice %s: K %d class %s; wrote b0t b c c2 ref' % (cell, K, cls))

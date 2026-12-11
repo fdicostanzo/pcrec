@@ -19,6 +19,8 @@ k_b_d32: artcheck class 0 K 32: cases 1050 x 2 layouts, mismatches 0 rc=0
 k_b_d64: artcheck class 0 K 64: cases 1003 x 2 layouts, mismatches 0 rc=0
 k_b_h32: artcheck class 1 K 32: cases 948 x 2 layouts, mismatches 0 rc=0
 k_b_w40: artcheck class 2 K 40: cases 1051 x 2 layouts, mismatches 0 rc=0
+k_bt_h32: artcheck class 1 K 32: cases 948 x 2 layouts, mismatches 0 rc=0
+k_bt_w40: artcheck class 2 K 40: cases 1051 x 2 layouts, mismatches 0 rc=0
 k_c2_d1000: artcheck class 0 K 1000: cases 486 x 2 layouts, mismatches 0 rc=0
 k_c2_d16: artcheck class 0 K 16: cases 932 x 2 layouts, mismatches 0 rc=0
 k_c2_d20: artcheck class 0 K 20: cases 986 x 2 layouts, mismatches 0 rc=0
@@ -33,6 +35,8 @@ k_c_d32: artcheck class 0 K 32: cases 1050 x 2 layouts, mismatches 0 rc=0
 k_c_d64: artcheck class 0 K 64: cases 1003 x 2 layouts, mismatches 0 rc=0
 k_c_h32: artcheck class 1 K 32: cases 948 x 2 layouts, mismatches 0 rc=0
 k_c_w40: artcheck class 2 K 40: cases 1051 x 2 layouts, mismatches 0 rc=0
+k_ct_h32: artcheck class 1 K 32: cases 948 x 2 layouts, mismatches 0 rc=0
+k_ct_w40: artcheck class 2 K 40: cases 1051 x 2 layouts, mismatches 0 rc=0
 k_dflt_d1000: artcheck class 0 K 1000: cases 486 x 2 layouts, mismatches 0 rc=0
 k_dflt_d16: artcheck class 0 K 16: cases 932 x 2 layouts, mismatches 0 rc=0
 k_dflt_d20: artcheck class 0 K 20: cases 986 x 2 layouts, mismatches 0 rc=0
@@ -56,4 +60,4 @@ k_ref_d32: artcheck class 0 K 32: cases 1050 x 2 layouts, mismatches 0 rc=0
 k_ref_d64: artcheck class 0 K 64: cases 1003 x 2 layouts, mismatches 0 rc=0
 k_ref_h32: artcheck class 1 K 32: cases 948 x 2 layouts, mismatches 0 rc=0
 k_ref_w40: artcheck class 2 K 40: cases 1051 x 2 layouts, mismatches 0 rc=0
-artcheck_all clang: 58 binaries, 0 failing
+artcheck_all clang: 62 binaries, 0 failing

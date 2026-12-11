@@ -1,0 +1,196 @@
+_rx__search:
+LFB8:
+	cmp	x2, x1
+	bhi	L2
+	.p2align 5,,15
+L3:
+	cmp	x2, x1
+	bcs	L4
+L16:
+	ldrb	w4, [x0, x2]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bls	L4
+	add	x2, x2, 1
+	cmp	x2, x1
+	bcc	L16
+	.p2align 5,,15
+L4:
+	add	x6, x2, 31
+	cmp	x6, x1
+	bcs	L2
+	add	x5, x2, 1
+	ldrb	w4, [x0, x5]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	add	x7, x0, x2
+	ldrb	w4, [x7, 2]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 3]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 4]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 5]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 6]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 7]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 8]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 9]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 10]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 11]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 12]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 13]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 14]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 15]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 16]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 17]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 18]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 19]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 20]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 21]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 22]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 23]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 24]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 25]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 26]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 27]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 28]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 29]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x7, 30]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	ldrb	w4, [x0, x6]
+	sub	w4, w4, #48
+	and	w4, w4, 255
+	cmp	w4, 9
+	bhi	L8
+	cmp	x2, x1
+	beq	L2
+	cbz	x3, L11
+	add	x0, x2, 32
+	stp	x2, x0, [x3]
+L11:
+	mov	w0, 1
+	ret
+	.p2align 2,,3
+L8:
+	mov	x2, x5
+	b	L3
+	.p2align 2,,3
+L2:
+	mov	w0, 0
+	ret
+LFE8:
