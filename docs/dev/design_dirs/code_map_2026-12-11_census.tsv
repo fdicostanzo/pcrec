@@ -1,0 +1,406 @@
+# DIR src/gen
+attr_text.c	70	inc0	claude=1 code=4 docs=43 history=11 sab=8 script/test=3
+callsite_rows.c	20	inc0	code=2 docs=5 history=7 sab=6
+callsite_rows.h	6	inc4	code=3 docs=1 history=1 make=1
+clskit.c	764	inc0	anchor/codegen=2 claude=2 code=6 docs=600 history=56 make=1 other=58 sab=19 script/test=13 spec=7
+clskit.h	138	inc5	docs=134 history=3 make=1
+emit_code.c	25	inc0	code=2 docs=5 history=15 sab=3
+emit_comb.c	196	inc0	code=16 docs=139 history=22 sab=19
+emit_compound.c	99	inc0	code=9 docs=70 history=15 sab=4 script/test=1
+emit_dfa.c	12843	inc0	anchor/codegen=30 claude=16 code=131 docs=7542 history=1239 other=450 sab=330 script/test=3102 spec=3
+emit_iter.c	46	inc0	code=5 docs=8 history=19 sab=13 spec=1
+emit_subst.c	75	inc0	claude=1 code=2 docs=4 history=27 sab=37 script/test=4
+emit_vm.c	8890	inc0	anchor/codegen=38 ci=2 claude=19 code=64 docs=3439 history=548 other=396 sab=188 script/test=4195 spec=1
+entries.c	263	inc0	anchor/codegen=1 claude=2 code=8 docs=199 history=49 sab=2 script/test=2
+known.c	198	inc0	anchor/codegen=2 claude=1 code=7 docs=21 history=135 sab=31 script/test=1
+known.h	28	inc2	code=1 docs=3 history=22 make=2
+lmwalk.c	75	inc0	code=5 docs=22 history=41 sab=5 script/test=2
+memfn_sites.c	700	inc0	claude=2 code=8 docs=435 history=208 other=10 sab=24 script/test=13
+memfn_sites.def	62	inc5	claude=1 docs=22 history=30 make=2 other=3 sab=2 script/test=2
+memfn_sites.h	124	inc13	code=3 docs=92 history=22 make=2 sab=4 script/test=1
+memfn_stamps.c	311	inc0	code=7 docs=219 history=45 other=21 sab=18 script/test=1
+memfn_targets.c	43	inc0	code=4 docs=4 history=24 sab=7 script/test=2 spec=2
+part_layout.c	351	inc0	claude=1 code=11 docs=304 history=26 sab=8 script/test=1
+stamp_kinds.c	56	inc0	code=5 docs=33 history=17 sab=1
+tblpool.c	7	inc0	code=2 docs=1 history=4
+vm_stmt.c	80	inc0	anchor/codegen=9 docs=10 history=28 sab=32 script/test=1
+vm_stmt.h	28	inc2	anchor/codegen=2 docs=7 history=18 make=1
+# DIR src/core
+arena.c	163	inc0	code=2 docs=41 history=62 make=1 other=3 sab=10 script/test=44
+axes.def	157	inc9	anchor/codegen=4 claude=4 code=14 docs=40 history=68 make=5 other=4 sab=3 script/test=9 spec=6
+case_tables.inc	23	inc4	claude=3 code=2 docs=2 history=6 make=1 sab=3 script/test=6
+compile.c	3217	inc0	anchor/codegen=7 claude=9 code=72 docs=2009 history=417 other=154 sab=112 script/test=434 spec=3
+compile_defs.c	30	inc0	code=5 docs=10 history=5 other=2 script/test=8
+compound.c	363	inc0	code=2 docs=269 history=68 sab=18 script/test=6
+cpset.c	386	inc0	anchor/codegen=9 claude=1 code=4 docs=210 history=36 other=18 sab=10 script/test=97 spec=1
+ctxfn.def	81	inc13	claude=2 code=8 docs=33 history=22 make=2 sab=9 script/test=5
+findings.c	768	inc0	anchor/codegen=4 claude=5 code=12 docs=577 history=68 make=1 other=39 sab=43 script/test=19
+findings.h	137	inc4	code=2 docs=121 history=11 make=2 script/test=1
+findings_store.inc	14	inc1	claude=2 docs=3 history=3 make=4 script/test=2
+findings_table.inc	19	inc1	claude=1 code=1 docs=3 history=10 make=3 script/test=1
+fold.c	706	inc0	anchor/codegen=3 code=4 docs=118 history=16 other=12 sab=8 script/test=545
+fold_tables.inc	19	inc1	claude=1 code=1 docs=3 history=4 make=2 sab=3 script/test=5
+frame.c	77	inc0	claude=1 code=17 docs=14 history=29 sab=14 script/test=2
+harness_levers.def	22	inc4	claude=1 code=3 docs=4 history=8 make=2 sab=1 script/test=3
+internal.h	2465	inc156	anchor/codegen=10 claude=5 code=9 docs=1679 history=428 make=6 other=23 sab=17 script/test=286 spec=2
+kindrow.def	76	inc5	claude=1 code=2 docs=16 history=37 make=2 sab=15 script/test=3
+ks_measures.c	76	inc0	code=4 docs=4 history=45 other=1 sab=17 script/test=5
+ks_measures.h	11	inc10	history=4 make=3 sab=1 script/test=3
+ksrc.c	146	inc0	code=5 docs=107 history=17 sab=10 script/test=7
+ksrc.h	107	inc22	code=1 docs=98 make=5 script/test=3
+ksrc_kinds.c	15	inc0	code=2 docs=9 history=3 script/test=1
+limits.c	24	inc0	code=3 docs=4 history=13 sab=3 script/test=1
+limits.def	325	inc14	anchor/codegen=3 claude=7 code=27 docs=64 history=175 make=6 other=7 sab=10 script/test=23 spec=3
+limits.h	199	inc18	anchor/codegen=1 claude=2 code=8 docs=126 history=42 make=2 sab=3 script/test=14 spec=1
+measures.c	12	inc0	code=2 history=5 make=1 sab=3 script/test=1
+measures_store.inc	12	inc2	claude=2 code=1 docs=1 history=4 make=2 sab=1 script/test=1
+measures_table.inc	23	inc3	claude=2 code=1 docs=4 history=9 make=2 sab=1 script/test=4
+part_layout.def	14	inc11	claude=2 code=3 docs=3 history=4 script/test=1 spec=1
+raise_only.def	15	inc5	anchor/codegen=1 claude=1 code=5 docs=2 history=1 make=2 sab=1 script/test=2
+sb.c	568	inc0	anchor/codegen=3 claude=1 code=7 docs=305 history=85 other=19 sab=14 script/test=132 spec=2
+tune.c	383	inc0	anchor/codegen=8 code=14 docs=160 history=44 other=18 sab=13 script/test=123 spec=3
+varexp.c	104	inc0	claude=3 code=6 docs=80 history=12 script/test=3
+# DIR src/parse
+cls_bits.inc	24	inc1	claude=1 code=3 docs=10 history=2 make=3 script/test=5
+codelang.def	13	inc4	code=7 docs=1 history=2 make=2 script/test=1
+ctxnode.c	213	inc0	anchor/codegen=2 claude=2 code=7 docs=108 history=64 other=9 sab=18 script/test=2 spec=1
+definitions.c	278	inc0	anchor/codegen=1 code=11 docs=133 history=29 other=6 sab=3 script/test=94 spec=1
+enabled.c	294	inc0	anchor/codegen=2 claude=2 code=14 docs=127 history=44 other=5 sab=1 script/test=99
+ext.c	260	inc0	code=7 docs=107 history=13 other=6 sab=4 script/test=123
+ks_analysis.c	94	inc0	code=5 docs=69 history=14 sab=4 script/test=2
+ks_lib.c	21	inc0	code=4 docs=11 history=4 sab=2
+mod_assertions.c	79	inc0	code=5 docs=33 history=8 other=2 sab=1 script/test=30
+mod_atomic_groups.c	55	inc0	code=2 docs=27 history=5 other=3 sab=1 script/test=17
+mod_backrefs.c	450	inc0	claude=1 code=9 docs=145 history=23 other=12 sab=5 script/test=255
+mod_callouts.c	16	inc0	code=3 history=10 sab=3
+mod_classes.c	31	inc0	code=1 docs=9 history=1 script/test=20
+mod_code.c	19	inc0	code=1 docs=2 history=12 sab=4
+mod_lookaround.c	373	inc0	claude=2 code=13 docs=141 history=74 other=12 sab=34 script/test=97
+mod_modifiers.c	270	inc0	claude=1 code=5 docs=106 history=17 other=15 sab=6 script/test=120
+mod_named_groups.c	106	inc0	claude=1 code=3 docs=34 history=13 sab=4 script/test=51
+mod_recursion.c	293	inc0	anchor/codegen=4 code=5 docs=108 history=15 other=3 sab=3 script/test=155
+mod_ucp.c	183	inc0	code=2 docs=153 history=22 other=3 sab=3
+mod_uprops.c	295	inc0	code=1 docs=124 history=24 other=15 sab=7 script/test=124
+mod_vars.c	105	inc0	code=2 docs=88 history=14 script/test=1
+mod_verbs.c	372	inc0	code=4 docs=109 history=10 other=12 sab=4 script/test=233
+parse.c	1186	inc0	anchor/codegen=5 claude=2 code=24 docs=570 history=104 other=33 sab=26 script/test=422
+parse_mods.h	56	inc13	claude=1 code=6 docs=32 history=3 script/test=14
+registry.c	2373	inc0	anchor/codegen=1 claude=2 code=9 docs=857 history=83 other=27 sab=10 script/test=1384
+rxt_compose.c	400	inc0	code=5 docs=138 history=58 other=3 script/test=196
+rxt_find.c	150	inc0	code=2 docs=122 history=9 other=9 sab=7 script/test=1
+rxt_schema.c	302	inc0	code=1 docs=136 history=13 script/test=152
+rxt_schema.def	169	inc11	code=6 docs=95 history=16 make=3 other=27 sab=16 script/test=6
+rxt_source.c	2839	inc0	anchor/codegen=1 claude=2 code=4 docs=797 history=148 other=18 sab=14 script/test=1855
+scans.c	86	inc0	code=3 docs=29 history=5 script/test=49
+subst_template.c	32	inc0	code=4 docs=1 history=15 sab=12
+ucd_tables.c	20	inc0	claude=1 history=5 sab=8 script/test=6
+ucd_tables.h	16	inc25	claude=2 code=1 history=3 other=2 sab=1 script/test=7
+ucd_tables.inc	21	inc4	claude=1 docs=1 history=10 make=2 sab=3 script/test=4
+# DIR src/opt
+altcls.c	255	inc0	anchor/codegen=5 claude=4 code=9 docs=119 history=45 other=3 script/test=69 spec=1
+altnf.c	80	inc0	anchor/codegen=8 claude=1 code=12 docs=7 history=37 sab=10 script/test=4 spec=1
+atomic.c	363	inc0	anchor/codegen=2 code=30 docs=187 history=72 other=18 sab=12 script/test=41 spec=1
+callgraph.c	572	inc0	anchor/codegen=2 claude=1 code=37 docs=275 history=62 other=15 sab=16 script/test=164
+callout.c	63	inc0	anchor/codegen=2 code=10 docs=3 history=34 sab=14
+derive.c	173	inc0	anchor/codegen=1 claude=1 code=5 docs=124 history=35 sab=5 script/test=2
+dfamemo.c	192	inc0	claude=3 code=16 docs=68 history=89 sab=9 script/test=7
+lower_enc.c	545	inc0	anchor/codegen=6 code=9 docs=199 history=64 other=13 sab=7 script/test=247
+minimize.c	186	inc0	anchor/codegen=1 claude=3 code=5 docs=52 history=49 other=3 sab=9 script/test=64
+mrl.c	420	inc0	claude=3 code=40 docs=183 history=118 other=21 sab=25 script/test=30
+possessify.c	1109	inc0	anchor/codegen=2 claude=5 code=18 docs=773 history=91 other=70 sab=45 script/test=103 spec=2
+postresolve.c	94	inc0	code=5 docs=48 history=17 other=3 sab=1 script/test=20
+revdet.c	332	inc0	anchor/codegen=2 claude=2 code=23 docs=167 history=34 other=15 sab=9 script/test=80
+scanedge.c	448	inc0	anchor/codegen=6 claude=2 code=28 docs=151 history=107 other=12 sab=20 script/test=120 spec=2
+select_engine.c	1042	inc0	anchor/codegen=1 claude=6 code=64 docs=598 history=157 other=59 sab=34 script/test=120 spec=3
+# DIR tests
+altcls	2160	inc0	anchor/codegen=3 ci=8 claude=2 code=1 docs=1563 history=251 make=2 other=134 sab=26 script/test=168 spec=2
+anchored	2813	inc0	ci=9 code=1 docs=2746 history=42 make=2 other=1 sab=4 script/test=8
+assertions	105540	inc0	anchor/codegen=11 ci=16 claude=14 code=4 docs=101675 history=809 make=6 other=2326 sab=73 script/test=601 spec=5
+atomic_groups	15749	inc0	anchor/codegen=1 ci=4 claude=3 code=1 docs=14058 history=419 make=1 other=1007 sab=24 script/test=229 spec=2
+axes	1654	inc0	anchor/codegen=2 ci=5 claude=4 code=5 docs=1091 history=476 make=4 other=38 sab=6 script/test=19 spec=4
+backrefs	12020	inc0	anchor/codegen=7 ci=8 claude=7 code=8 docs=10384 history=350 make=3 other=1067 sab=40 script/test=146
+base	58013	inc0	anchor/codegen=35 claude=14 code=3 docs=50532 history=1444 other=4832 sab=94 script/test=1055 spec=4
+bench	160	inc0	anchor/codegen=1 claude=4 docs=70 history=66 make=1 other=3 script/test=15
+callouts	192	inc0	anchor/codegen=1 ci=5 code=1 docs=4 history=81 make=3 sab=1 script/test=96
+captures	4722	inc0	claude=1 docs=3774 history=172 other=592 sab=14 script/test=169
+checkers_d27	55	inc0	docs=6 history=44 make=2 other=1 script/test=2
+ci	597	inc0	claude=4 docs=61 history=431 make=14 other=14 script/test=73
+classes	2660	inc0	claude=3 code=1 docs=2070 history=132 other=334 sab=13 script/test=107
+claudemd_size	2	inc0	make=1 script/test=1
+cli	423	inc0	anchor/codegen=8 ci=4 claude=5 code=2 docs=199 history=168 make=3 other=4 sab=11 script/test=18 spec=1
+clskit	1493	inc0	claude=6 code=8 docs=1434 history=38 make=2 sab=1 script/test=4
+code	251	inc0	anchor/codegen=1 ci=4 claude=1 code=1 docs=21 history=125 make=3 sab=20 script/test=73 spec=2
+codegen	48923	inc0	ci=28 claude=60 code=76 docs=45977 history=1790 make=65 other=382 sab=294 script/test=225 spec=26
+compound	1545	inc0	anchor/codegen=11 claude=11 code=3 docs=937 history=458 make=2 sab=25 script/test=98
+core	1044	inc0	anchor/codegen=1 ci=4 claude=12 code=22 docs=110 history=551 make=16 sab=307 script/test=21
+counterk	9947	inc0	anchor/codegen=4 claude=3 code=2 docs=9457 history=106 make=2 other=316 sab=4 script/test=52 spec=1
+definitions	52	inc0	claude=1 docs=18 history=21 make=1 other=7 script/test=4
+doc_lint	48	inc0	claude=2 docs=5 history=37 make=1 script/test=3
+encseam	143	inc0	ci=4 claude=2 docs=85 history=23 make=1 other=22 script/test=5 spec=1
+endmark	175	inc0	anchor/codegen=1 code=1 docs=78 history=58 make=1 sab=15 script/test=21
+examples	19	inc0	claude=5 docs=4 history=6 make=1 other=2 script/test=1
+families	16	inc0	claude=1 docs=1 history=12 script/test=2
+findall	197	inc0	anchor/codegen=3 ci=4 claude=5 docs=26 history=120 make=2 sab=8 script/test=29
+findings	1046	inc0	anchor/codegen=3 claude=17 code=6 docs=743 history=197 make=10 other=4 sab=15 script/test=49 spec=2
+fuzz	374	inc0	claude=18 code=2 docs=131 history=98 make=4 other=10 script/test=110 spec=1
+growth	163	inc0	ci=8 claude=5 docs=29 history=101 make=3 sab=1 script/test=16
+harness	4863	inc0	anchor/codegen=8 ci=6 claude=59 code=15 docs=3812 history=564 make=6 other=135 sab=35 script/test=196 spec=27
+island	1796	inc0	anchor/codegen=1 docs=1545 history=80 make=3 other=136 sab=5 script/test=25 spec=1
+kitproof	196	inc0	ci=2 claude=6 code=1 docs=11 history=121 make=2 sab=49 script/test=4
+knowledge	128	inc0	claude=4 code=4 docs=30 history=66 make=2 other=4 sab=4 script/test=14
+known_fail	317	inc0	anchor/codegen=2 ci=4 claude=10 docs=93 history=108 make=1 other=3 script/test=94 spec=2
+landwalk	164	inc0	anchor/codegen=5 docs=2 history=78 sab=5 script/test=74
+lib	14828	inc0	anchor/codegen=180 ci=12 claude=48 code=8 docs=13449 history=554 make=49 other=28 sab=7 script/test=486 spec=7
+litscan	3130	inc0	anchor/codegen=12 claude=1 code=1 docs=985 history=729 make=1 other=228 sab=125 script/test=1047 spec=1
+lookaround	45539	inc0	anchor/codegen=6 ci=14 claude=2 code=3 docs=34945 history=3740 make=13 other=4027 sab=167 script/test=2622
+mech	5580	inc0	anchor/codegen=24 ci=10 claude=24 code=4 docs=3353 history=1616 make=2 other=419 script/test=127 spec=1
+memfn	5137	inc0	anchor/codegen=5 ci=2 claude=44 code=21 docs=2624 history=1938 make=43 other=62 sab=194 script/test=200 spec=4
+modifiers	2513	inc0	anchor/codegen=1 claude=3 docs=2020 history=109 other=237 sab=21 script/test=122
+mrl	4566	inc0	ci=4 claude=9 code=4 docs=4064 history=133 make=3 other=273 sab=19 script/test=55 spec=2
+named_groups	2072	inc0	claude=1 docs=1658 history=82 other=256 sab=4 script/test=71
+offsetskip	1879	inc0	anchor/codegen=6 docs=1599 history=66 other=133 sab=24 script/test=51
+oracle	78	inc0	claude=6 code=1 docs=14 history=40 make=1 other=3 sab=1 script/test=10 spec=2
+parse	46	inc0	ci=4 claude=2 code=1 docs=12 history=21 make=1 other=2 script/test=3
+partlayout	105	inc0	claude=2 code=2 docs=67 history=26 make=2 sab=2 script/test=4
+plan_lint	53	inc0	claude=1 docs=15 history=29 make=1 script/test=7
+possessify	27188	inc0	anchor/codegen=5 ci=8 claude=23 code=4 docs=23115 history=1537 make=3 other=1415 sab=71 script/test=1003 spec=4
+prefilter	128	inc0	claude=4 docs=60 history=36 make=2 other=18 sab=4 script/test=3 spec=1
+probes	147	inc0	claude=12 code=20 docs=47 history=32 other=2 sab=4 script/test=29 spec=1
+quoting	2853	inc0	code=1 docs=2381 history=80 other=271 sab=11 script/test=109
+recursion	22489	inc0	anchor/codegen=16 ci=4 claude=5 code=14 docs=19429 history=801 make=7 other=1932 sab=85 script/test=191 spec=5
+registry	1625	inc0	ci=4 claude=23 code=57 docs=814 history=540 make=3 other=79 sab=23 script/test=61 spec=21
+reject	514	inc0	anchor/codegen=3 ci=4 claude=22 code=27 docs=156 history=173 make=2 other=11 sab=44 script/test=69 spec=3
+resource	1549	inc0	anchor/codegen=11 claude=7 code=6 docs=1230 history=234 make=1 other=23 sab=18 script/test=19
+revend	1138	inc0	claude=6 docs=678 history=194 make=2 other=1 sab=1 script/test=255 spec=1
+rungselect	14092	inc0	anchor/codegen=3 ci=8 claude=6 docs=13652 history=106 make=2 other=253 sab=12 script/test=49 spec=1
+rxtsource	1067	inc0	anchor/codegen=6 claude=10 code=5 docs=554 history=403 make=1 other=25 sab=26 script/test=35 spec=2
+size	5175	inc0	anchor/codegen=2 claude=6 code=1 docs=5045 history=79 make=3 other=11 sab=7 script/test=19 spec=2
+spec_history	129	inc0	claude=8 docs=24 history=74 make=2 other=2 sab=2 script/test=13 spec=4
+spec_mod0	124	inc0	code=10 docs=38 history=57 make=2 other=1 script/test=14 spec=2
+startset	4241	inc0	anchor/codegen=3 claude=13 code=1 docs=3781 history=263 make=3 other=92 sab=6 script/test=78 spec=1
+subst	150	inc0	anchor/codegen=1 claude=3 docs=10 history=59 make=4 sab=53 script/test=16 spec=4
+subst-extended	12	inc0	docs=3 history=5 sab=2 script/test=2
+thread	391	inc0	claude=2 code=4 docs=205 history=133 make=6 other=9 sab=6 script/test=24 spec=2
+ucp	2326	inc0	anchor/codegen=1 claude=10 docs=1380 history=307 make=2 other=276 sab=18 script/test=330 spec=2
+uprops	1697	inc0	anchor/codegen=2 claude=11 code=1 docs=153 history=999 make=4 other=18 sab=3 script/test=505 spec=1
+utf8	33215	inc0	anchor/codegen=8 ci=4 claude=11 code=2 docs=28644 history=1165 make=2 other=2310 sab=71 script/test=995 spec=3
+utfcheck	408	inc0	claude=2 docs=343 history=30 make=1 other=11 sab=11 script/test=6 spec=4
+vars	1075	inc0	ci=4 claude=2 code=1 docs=887 history=77 make=2 other=78 sab=9 script/test=15
+vm	1475	inc0	anchor/codegen=1 ci=7 claude=6 code=2 docs=1292 history=132 make=4 sab=6 script/test=23 spec=2
+# DIR tests/lookaround
+alpha_spellings.rxt	1501	inc0	docs=1191 history=111 other=144 script/test=55
+captures.rxt	620	inc0	docs=487 history=39 other=68 script/test=26
+card_decline_cost.sh	4	inc0	docs=1 history=3
+d27	31303	inc0	claude=1 docs=25239 history=1781 other=2814 sab=4 script/test=1464
+d27_l1	383	inc0	docs=2 history=252 make=2 script/test=127
+d27_l2	6	inc0	docs=1 history=4 make=1
+d27_l3	672	inc0	anchor/codegen=1 docs=5 history=282 make=1 script/test=383
+d27_restart	77	inc0	ci=2 docs=3 history=10 make=4 script/test=58
+decline_witnesses.py	6	inc0	history=4 script/test=2
+expand_corpus.py	1	inc0	history=1
+gated.rxt	253	inc0	docs=184 history=22 other=36 sab=1 script/test=10
+gen_corpus.py	31	inc0	docs=5 history=8 other=1 script/test=17
+lever_ierr_census.py	6	inc0	docs=3 history=3
+lever_ierr_cousins.txt	1	inc0	history=1
+lever_mover_check.py	2	inc0	docs=1 history=1
+lever_movers_3db.tsv	1	inc0	history=1
+lookahead.rxt	1618	inc0	anchor/codegen=2 docs=1299 history=84 other=165 sab=10 script/test=58
+lookbehind.rxt	2486	inc0	docs=1899 history=239 other=245 sab=2 script/test=101
+lookbehind_group_alt.gen.py	1	inc0	script/test=1
+lookbehind_group_alt.rxt	105	inc0	docs=1 history=85 sab=2 script/test=17
+lookbehind_variable.rxt	54	inc0	history=24 script/test=30
+lookbehind_variable_witness.gen.py	0	inc0	
+lookbehind_variable_witness.rxt	148	inc0	docs=1 history=84 sab=30 script/test=33
+lookbehind_widths.rxt	1026	inc0	anchor/codegen=1 docs=794 history=75 other=114 script/test=42
+nonatomic_ahead.rxt	559	inc0	docs=437 history=33 other=63 sab=2 script/test=24
+nonatomic_behind.rxt	688	inc0	docs=530 history=60 other=69 script/test=29
+prefilter.rxt	678	inc0	anchor/codegen=1 code=1 docs=559 history=31 other=61 sab=9 script/test=16
+product_edge.gen.py	1	inc0	history=1
+product_edge.rxt	51	inc0	docs=1 history=15 sab=4 script/test=31
+product_never.gen.py	1	inc0	script/test=1
+product_never.rxt	19	inc0	history=5 sab=1 script/test=13
+product_prime.gen.py	3	inc0	history=3
+product_prime.rxt	63	inc0	history=20 sab=4 script/test=39
+product_reseed.gen.py	0	inc0	
+product_reseed.rxt	55	inc0	docs=1 history=26 sab=12 script/test=16
+product_resolve.gen.py	0	inc0	
+product_resolve.rxt	37	inc0	history=17 sab=4 script/test=16
+product_state_count.tsv	4	inc0	history=3 script/test=1
+product_value.gen.py	0	inc0	
+product_value.rxt	42	inc0	history=8 sab=9 script/test=25
+product_walk.gen.py	0	inc0	
+product_walk.rxt	33	inc0	history=18 sab=6 script/test=9
+quantified.rxt	853	inc0	docs=653 history=70 other=77 sab=1 script/test=52
+refused.rxt	572	inc0	code=1 docs=402 history=59 other=110
+run_decline_pins.py	28	inc0	history=3 make=1 sab=21 script/test=3
+run_decline_pins.sh	4	inc0	ci=2 history=1 script/test=1
+run_expansion_diff.sh	276	inc0	ci=4 docs=251 history=12 make=1 other=3 script/test=5
+run_lookaround_diff.sh	318	inc0	ci=4 docs=265 history=45 make=1 script/test=3
+run_product_emit.sh	104	inc0	ci=2 code=1 docs=3 history=55 make=1 sab=23 script/test=19
+startpos.rxt	577	inc0	docs=520 history=21 other=25 sab=5 script/test=6
+vlb2_cells.py	1	inc0	script/test=1
+vlb_accept.py	6	inc0	docs=1 history=4 script/test=1
+vlb_cells.py	1	inc0	script/test=1
+vlb_one.sh	10	inc0	docs=2 history=8
+workbudget.rxt	241	inc0	docs=180 history=19 other=30 script/test=12
+# DIR memfn/src
+compose.c	465	inc0	code=1 docs=261 history=130 other=30 sab=41 script/test=2
+fields.def	21	inc4	docs=6 history=14 make=1
+finder.c	285	inc0	claude=1 code=1 docs=152 history=96 sab=33 script/test=2
+formhash.c	59	inc0	docs=4 history=53 sab=2
+gate.c	61	inc0	docs=25 history=32 sab=3 script/test=1
+generic.c	204	inc0	docs=116 history=36 other=36 sab=11 script/test=5
+includes_c.def	4	inc1	docs=1 history=3
+k1_ref.c	4	inc0	history=4
+kit.h	88	inc45	docs=6 history=73 make=1 sab=3 script/test=5
+kit_kb.c	0	inc0	
+kit_pick.c	0	inc0	
+kit_pos.c	2	inc0	history=1 sab=1
+levels.c	10	inc0	docs=1 history=8 sab=1
+levels.def	55	inc4	docs=36 history=8 make=1 sab=2 script/test=8
+mismatch.c	176	inc0	docs=114 history=15 other=36 sab=10 script/test=1
+ofsskip.c	517	inc0	code=2 docs=315 history=80 other=78 sab=35 script/test=7
+options.c	21	inc0	docs=15 history=5 sab=1
+options.def	66	inc2	code=1 docs=16 history=39 make=1 script/test=9
+pffind.c	187	inc0	docs=124 history=30 other=12 sab=15 script/test=6
+plan_cost.def	23	inc1	claude=1 history=19 make=1 script/test=1 spec=1
+precheck.c	185	inc0	anchor/codegen=1 code=2 docs=126 history=30 other=12 sab=12 script/test=2
+presence.c	210	inc0	docs=93 history=82 sab=32 script/test=3
+runcmp.c	249	inc0	anchor/codegen=1 claude=3 code=5 docs=143 history=30 other=45 sab=16 script/test=4 spec=2
+targets.c	16	inc0	docs=1 history=11 sab=4
+targets.def	42	inc13	history=11 make=3 sab=11 script/test=17
+targets_c.def	7	inc3	history=2 make=3 sab=2
+vany.c	26	inc0	docs=1 history=15 sab=6 script/test=4
+vrun.c	406	inc0	docs=314 history=48 sab=32 script/test=12
+window.h	9	inc21	docs=4 history=3 make=1 sab=1
+window_ask.c	17	inc0	history=1 sab=16
+window_cands.c	0	inc0	
+window_check.c	1	inc0	sab=1
+window_decide.c	2	inc0	docs=1 sab=1
+window_efind.c	1	inc0	sab=1
+window_find.c	2	inc0	sab=2
+window_floor.c	0	inc0	
+window_frame.c	0	inc0	
+window_legacy.c	5	inc0	history=2 sab=3
+window_margin.c	1	inc0	sab=1
+window_parts.c	7	inc0	sab=7
+window_plan.c	0	inc0	
+window_ren.c	2	inc0	sab=2
+window_span.c	9	inc0	sab=9
+window_stop.c	1	inc0	sab=1
+window_test.c	0	inc0	
+window_text.c	4	inc0	sab=4
+window_verify.c	2	inc0	sab=2
+window_vform.c	10	inc0	docs=1 history=3 sab=6
+# DIR memfn/tests
+G2M4_REPORT.md	3	inc0	history=3
+G2M6_REPORT.md	2	inc0	history=2
+G2M7_REPORT.md	3	inc0	history=2 script/test=1
+G2ROWS_REPORT.md	2	inc0	history=1 script/test=1
+G2U_REPORT.md	3	inc0	history=3
+G2X_REPORT.md	0	inc0	
+check_targets.sh	50	inc0	claude=2 code=4 docs=3 history=26 make=6 sab=6 script/test=3
+g2	211	inc0	claude=2 docs=18 history=162 sab=11 script/test=18
+g2_parts.py	5	inc0	claude=1 history=3 script/test=1
+g2_parts_selftest.sh	1	inc0	history=1
+g2_units.tsv	10	inc0	claude=1 history=9
+g2_vspan.py	26	inc0	docs=1 history=18 sab=1 script/test=6
+parpool.py	24	inc0	history=20 script/test=4
+run_g2.sh	68	inc0	docs=3 history=44 make=2 script/test=19
+run_g2_any.py	8	inc0	code=1 history=6 script/test=1
+run_g2_gate.sh	13	inc0	history=9 script/test=4
+run_g2_mfind.py	22	inc0	code=1 history=20 script/test=1
+run_g2_pres.sh	182	inc0	docs=10 history=58 sab=102 script/test=12
+run_g2_simd.py	34	inc0	claude=1 code=1 docs=1 history=22 sab=4 script/test=5
+run_g2_win.sh	183	inc0	claude=1 docs=16 history=137 sab=17 script/test=12
+span_forms	111	inc0	claude=1 code=1 docs=8 history=97 script/test=4
+# DIR tests/memfn
+arch_blind_check.py	117	inc0	claude=1 docs=95 history=14 other=6 sab=1
+arm_fixtures.c	141	inc0	claude=4 code=2 docs=14 history=91 make=1 other=2 sab=13 script/test=14
+c10_onebyte.tsv	8	inc0	docs=4 history=2 script/test=2
+c10_presence.tsv	25	inc0	docs=9 history=12 sab=2 script/test=2
+c12_ceilings.tsv	19	inc0	history=15 make=1 sab=1 script/test=2
+c15_allowlist.txt	4	inc0	docs=1 history=1 script/test=2
+c17_lex.py	3	inc0	history=1 script/test=2
+c4_allowlist.tsv	48	inc0	claude=1 docs=20 history=15 make=1 other=6 sab=2 script/test=3
+c4_populations	3	inc0	history=2 script/test=1
+d27_frame	30	inc0	docs=1 history=12 make=1 sab=10 script/test=6
+d27_region	12	inc0	history=8 make=1 script/test=3
+d3_census.tsv	21	inc0	docs=2 history=13 script/test=6
+d3_floor.py	10	inc0	history=7 script/test=3
+d3_floor.tsv	16	inc0	history=14 script/test=2
+decider_census.py	66	inc0	code=1 docs=3 history=55 make=2 sab=2 script/test=3
+decider_census.tsv	47	inc0	docs=7 history=36 make=1 script/test=3
+finder_check.py	88	inc0	claude=1 docs=8 history=61 sab=13 script/test=5
+form_checks.py	14	inc0	docs=3 history=9 sab=2
+g1_span_vector.py	16	inc0	history=16
+gen_span_seed.py	6	inc0	docs=1 history=4 script/test=1
+libc_census.py	194	inc0	docs=176 history=12 other=6
+mass_check.c	19	inc0	docs=1 history=16 script/test=2
+mk_mftrace_lib.sh	23	inc0	docs=9 history=10 make=2 script/test=2
+n2_sample_patterns.txt	9	inc0	history=3 sab=4 script/test=2
+occurrence_oracle.py	17	inc0	claude=2 docs=2 history=8 sab=2 script/test=3
+occurrence_oracle_selftest.py	1	inc0	history=1
+pins	84	inc0	claude=5 docs=18 history=45 make=1 other=2 script/test=13
+policy_check.c	12	inc0	docs=1 history=8 sab=1 script/test=2
+pr11_front.py	3	inc0	docs=1 script/test=2
+pr11_witnesses.tsv	2	inc0	script/test=2
+pres_pick_witnesses.tsv	12	inc0	anchor/codegen=1 history=9 sab=1 script/test=1
+proof_check.c	16	inc0	docs=1 history=8 sab=4 script/test=3
+proof_meta.h	7	inc2	docs=2 history=5
+proof_run.c	9	inc0	history=7 script/test=2
+prov_check.c	15	inc0	docs=1 history=12 script/test=2
+proven_check.c	16	inc0	claude=1 code=3 docs=1 history=8 script/test=3
+purity_rows.tsv	10	inc0	docs=2 history=6 script/test=2
+rank_check.py	64	inc0	docs=57 history=6 script/test=1
+reach_equal.py	30	inc0	docs=1 history=28 script/test=1
+renderer_rows.tsv	18	inc0	code=1 docs=4 history=10 script/test=3
+routing_shape.py	23	inc0	docs=3 history=16 sab=2 script/test=2
+row_floors.tsv	65	inc0	claude=3 docs=12 history=40 make=3 script/test=7
+row_map.py	3	inc0	history=2 script/test=1
+row_map.tsv	22	inc0	claude=1 docs=1 history=12 script/test=8
+rows.tsv	53	inc0	claude=1 docs=8 history=37 make=1 script/test=6
+rows_check.py	70	inc0	docs=25 history=37 other=2 script/test=5 spec=1
+run_arch_blind.sh	129	inc0	docs=74 history=43 make=1 sab=6 script/test=5
+run_arm_pins.sh	46	inc0	claude=4 docs=21 history=11 make=1 other=1 sab=3 script/test=5
+run_arm_reach.sh	28	inc0	claude=3 docs=10 history=12 script/test=3
+run_d27_frame.sh	6	inc0	claude=1 history=2 make=2 script/test=1
+run_d27_region.sh	5	inc0	history=3 make=1 script/test=1
+run_d3floor.sh	45	inc0	ci=2 claude=1 history=30 make=3 script/test=9
+run_decide_check.c	20	inc0	docs=3 history=9 sab=6 script/test=2
+run_deleg_sites.sh	51	inc0	claude=1 code=1 docs=24 history=17 make=1 sab=2 script/test=5
+run_finder.sh	149	inc0	code=1 docs=43 history=55 make=2 sab=35 script/test=13
+run_form_checks.sh	16	inc0	docs=2 history=5 make=1 sab=3 script/test=5
+run_handoff_reach.sh	45	inc0	claude=2 docs=4 history=15 make=1 sab=17 script/test=6
+run_libc_census.sh	206	inc0	claude=1 code=1 docs=180 history=15 make=1 other=3 script/test=4 spec=1
+run_link_checks.sh	38	inc0	claude=6 docs=6 history=22 make=1 script/test=3
+run_n2_sample.sh	14	inc0	claude=1 history=6 sab=3 script/test=4
+run_pr11.sh	10	inc0	docs=1 history=4 script/test=5
+run_pres_picks.sh	40	inc0	anchor/codegen=2 code=1 docs=9 history=26 script/test=2
+run_presence.sh	58	inc0	claude=1 code=1 docs=29 history=13 script/test=14
+run_proof.sh	84	inc0	claude=1 docs=10 history=58 sab=4 script/test=11
+run_purity_reach.sh	26	inc0	docs=4 history=17 script/test=5
+run_rank.sh	91	inc0	code=2 docs=77 history=4 make=1 sab=2 script/test=5
+run_rows.sh	41	inc0	docs=20 history=18 make=1 script/test=2
+run_simd_floor.sh	218	inc0	docs=201 history=11 make=2 script/test=4
+run_simd_guarded.sh	473	inc0	code=1 docs=452 history=9 make=1 other=3 script/test=6 spec=1
+run_site_manifest.sh	55	inc0	docs=30 history=11 make=1 other=1 sab=5 script/test=7
+run_targets.sh	40	inc0	anchor/codegen=1 docs=1 history=21 make=1 sab=12 script/test=4
+run_wreply.sh	52	inc0	docs=3 history=45 script/test=4
+search_vocab.tsv	83	inc0	docs=55 history=6 make=1 other=12 sab=5 script/test=4
+simd_accept.tsv	14	inc0	docs=6 history=7 script/test=1
+simd_bounds.tsv	20	inc0	claude=1 code=3 docs=1 history=10 make=1 script/test=3 spec=1
+simd_floor_check.py	245	inc0	docs=204 history=36 sab=4 script/test=1
+simd_guarded_check.py	465	inc0	code=1 docs=430 history=28 other=2 sab=3 script/test=1
+simd_levels.c	21	inc0	claude=1 docs=1 history=10 sab=1 script/test=8
+site_census.py	25	inc0	claude=3 docs=6 history=12 sab=1 script/test=3
+site_manifest.tsv	166	inc0	claude=2 code=1 docs=77 history=57 make=1 other=12 sab=12 script/test=4
+site_manifest_check.py	32	inc0	docs=30 history=2
+span_ksource.py	9	inc0	docs=2 history=4 script/test=3
+span_pins.py	22	inc0	docs=1 history=16 sab=3 script/test=2
+span_seed.rxt	215	inc0	docs=4 history=143 script/test=68
+span_vector_identity.py	18	inc0	docs=1 history=17
+stamp_mover_census.py	15	inc0	anchor/codegen=1 history=10 other=4
+stream_support.tsv	22	inc0	code=1 docs=4 history=13 script/test=4
+target_text.py	14	inc0	docs=1 history=11 script/test=2
+targets_check.c	16	inc0	history=9 make=1 sab=6
