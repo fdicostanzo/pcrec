@@ -8,3 +8,4 @@
 - Ledger: minor (test-only corpus + runner, no src/ change); counter now major 1, minor 3.
 - Journal entry appended. No prune done.
 - Push: see the push line in the handback (CI check on the tip precedes it).
+- Push: CI on origin tip 20e8d82c3 completed success; pushed main 20e8d82c3..a88e18905 (merge, bookkeeping commit e41a9b93a, history index a88e18905).
