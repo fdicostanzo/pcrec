@@ -2187,7 +2187,7 @@ are the whole set:
 | `"run-pinned-bounded"` | the run-pinned form under a view or word context, bounded at `n - 1` |
 | `"first-memchr-bounded"` | on a SEEDED machine (a `\b`, a lookbehind, a `(?m)` context) whose plain skip would test the start state's escape set `E`, the skip tests the pattern's start set `T` (the `start_set` fact) where `T` is a proper subset of `E` — here one byte, searched for as one candidate byte; bounded at `n - 1`; a skip that moved re-seeds the scan state from the byte before its landing (`tuning.md` §2.42). Removed by `-fno-start-set` |
 | `"first-class-bounded"` | the same with several start-set bytes: a 256-entry `<prefix>_start_bytes` table walk, bounded at `n - 1`. There is no unbounded start-set form: a seeded machine always carries the D11 bound |
-| `"handoff"` | the pre-check's handoff RE-ENTERED (`tuning.md` §2.41): where `<PREFIX>_REQ_HANDOFF` is a number `K`, at each point the forward scan is back at its start state with nothing accepted, the pre-check's landmark (the run, or the one byte `<PREFIX>_REQ_BYTE`) is found again from the scan position by the same gate (the hit the entry kept, while it is still ahead), no hit returns 0, and the scan moves to `hit - K` where that is ahead, rounded up to a character start and re-seeded where the machine seeds. Never where `K` is negative (`tuning.md` §2.41¶8a). Applies only where, under the byte-rate prior (`<PREFIX>_FINDINGS`), the landmark's mean gap less `K` exceeds the mean gap of the start-byte set the row would otherwise scan (`tuning.md` §2.41¶8a). Removed by `-fno-req-handoff`, with the handoff itself |
+| `"handoff"` | the pre-check's handoff RE-ENTERED (`tuning.md` §2.41): where `<PREFIX>_REQ_HANDOFF` is a number `K`, at each point the forward scan is back at its start state with nothing accepted, the pre-check's landmark (the run, or the one byte `<PREFIX>_REQ_BYTE`) is found again from the scan position by the same gate (the hit the entry kept, while it is still ahead), no hit returns 0, and the scan moves to `hit - K` where that is ahead, rounded up to a character start and re-seeded where the machine seeds. Never where `K` is negative, except on a primed machine (the test-only lever `--harness=product`, harness-only) whose start state is fresh wherever it can be re-entered (`tuning.md` §2.41¶8a). Applies only where, under the byte-rate prior (`<PREFIX>_FINDINGS`), the landmark's mean gap less `K` exceeds the mean gap of the start-byte set the row would otherwise scan (`tuning.md` §2.41¶8a). Removed by `-fno-req-handoff`, with the handoff itself |
 
 <a id="s6-3-4-p4"></a>[6.3.4¶4] The `-bounded` forms are a real difference in what the mechanism buys: under
 a view, a skip may not pass a position whose accept has not been evaluated,
@@ -2583,7 +2583,8 @@ under `-e utf8` reads `"2"`, because `(?i)s` matches U+017F, two bytes, before
 the run `TRA`; `(?:\d{1,3}\.){3}\d{1,3}` reads `"3"`, the most digits
 before the first `.`; `(?:ab|cd)xabcdefghijkq` reads `"2"` on a DFA artifact
 too, the whole 13-position run's position 0 (`x`) lying at most 2 bytes in. Where `_DFA_PREFILTER` is `"handoff"` the forward scan
-also re-enters the handoff at each restart (§6.3.4); never at `K < 0`. A non-`"none"` value never
+also re-enters the handoff at each restart (§6.3.4); never at `K < 0`, except on a primed machine under the
+test-only lever (`tuning.md` §2.41¶8a). A non-`"none"` value never
 changes an answer; on a DFA-scan route it never changes a give-up either, and
 on the attempt-loop rows a give-up may become the unbounded answer (§3.1¶15a).
 

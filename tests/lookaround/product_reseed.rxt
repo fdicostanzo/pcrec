@@ -1,0 +1,162 @@
+# tests/lookaround/product_reseed.rxt -- [CHECKERS] U3 step 3d-B THE PRIMED
+# RESEED (docs/design/checkers.md, step 3d, unit 3d-B; lane u3bb): the
+# witnesses of a restart on a PRIMED machine whose RESEED decline admits it
+# (fact `s0-fresh` holds), each a product whose NEXT row re-seeds through the
+# start-index column at a MOVED landing:
+#   `state = landing ? <m>_primed_seed_state[<p>_prime_fwd(subject, n,
+#   landing) * ncls + cls[subject[landing - 1]]] : s0;`
+# then, on a `scalar-plain` loop where a reseeded cell can accept, the loop's
+# own top accept statement replayed at the landing (ADMIT's `accept read`).
+# run_product_emit.sh compiles every block under `--harness=product
+# --engine=dfa` and requires that reseed text in each artifact (REACH).
+# Each block names the plant it kills (tests/mech/sabotages):
+#   S4483 (S-NEW-6)   the primed reseed writes the ONE-BYTE seed instead;
+#   S4484 (S-NEW-11)  the replayed top accept dropped (plain-order loop);
+#   S4485 (S-NEW-11b) the replay emitted on every form, reading the plain
+#                     table (a by-class loop's end-of-subject bit);
+#   S4486 (S-NEW-13)  `pf_emit_ofs_land` keeps the one-byte predicate (no
+#                     reseed at a run-pinned landing: `pinned-reach`, the
+#                     constructed witnesses `(?<=xy)x(?!ab)ac` and its
+#                     bounded twin, primed, `s0-fresh` HOLDS);
+#   S4487 (S-NEW-12) and S4488 (C-B2): `(?<!cc)c{8}d`, a column cell that
+#                     would head a BOUNDED scan chain (review r208 CONTRACT-2:
+#                     precondition (8) binds bounded heads only).
+# The last four blocks are K186's fact-FAILS cousins (review r208 ANSWERS-2):
+# primed, `s0-fresh` FAILS, a pinned run at offset 0. Before the K186 fix the
+# lever REFUSED them (an internal error: the window reply set RE-SEED and no
+# row could re-seed); now they must compile, decline the reseed (NEXT
+# `memchr[-bounded]`, run_product_emit.sh's DECLINED list: no reseed text) and
+# answer libpcre2's.
+#
+# Run two ways: by test-corpus like every file here (a default compile, the
+# VM answers), and by run_product_emit.sh under the levers.
+#
+# EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
+# p2probe).
+
+# S-NEW-6 (`handoff`, K 0, primed one-atom): a moved landing's state is the
+# column's cell for the window `item `, never `s1u` (one byte of context).
+pattern (?<!item )done
+features lookaround
+n "item done x item done"
+m "x item done done" 12 16
+m "done" 0 4
+m "xdone item done" 1 5
+mg "done item done done" 2
+
+# F-3's control (`handoff`, K -4, fact HOLDS): a restart inside the loop's
+# reach keeps the in-flight match (`s0-fresh`).
+pattern (?<=YZQW)(?:bYZQW)*[^b]
+features lookaround
+m "YZQWbYZQWx" 4 10
+m "?YZQWbYZQWx" 5 11
+n "aYZQWbYZQWbYZQWbx"
+n "YZQWb"
+mg "YZQWxYZQWbYZQWy" 2
+
+# S-NEW-11 (`handoff`, K -3, scalar-plain): the landing's reseeded cell
+# ACCEPTS (`y*` is empty), read only by the replayed top accept.
+pattern (?<=abc)(?<!xabc)y*
+features lookaround
+m "xabccabc" 8 8
+m "xabccabcyy" 8 10
+m "abc" 3 3
+n "xabcxabc"
+m "cabcyabcyy" 4 5
+
+# S-NEW-11b (`handoff`, K -3, by-class): the landing's accept is read after
+# the block, by class; the plain table's bit there is the END bit.
+pattern (?<=abc)\b
+features lookaround,assertions
+n "abcbabca"
+m "abc" 3 3
+m "xabc!" 4 4
+m "abcabc" 6 6
+m "abc abc abc" 3 3
+
+# `handoff`, K 0, by-class: fact HOLDS (r201's HAT_RESEED witness, moved).
+pattern (?<=ab)c\b
+features lookaround,assertions
+m "acabc" 4 5
+m "abcc abc" 7 8
+n "abcab"
+mg "abc abc" 2
+
+# S-NEW-13 (`run-pinned`, constructed for `pinned-reach`): the moved
+# candidate landing re-seeds through the column (`(?<=xy)` read there).
+pattern (?<=xy)x(?!ab)ac
+features lookaround
+m "xyxac" 2 5
+m "zxacxyxac" 6 9
+m "xyxabxyxac" 7 10
+n "xac"
+mg "xyxacxyxac" 2
+
+# S-NEW-13's bounded twin (`run-pinned-bounded`, K 0): its candidate
+# landings and the fall-back.
+pattern (?<=xy)x(?!ab)a[bc]
+features lookaround
+m "xyxac" 2 5
+n "zxacxyxab"
+n "xaxyxab"
+n "xyxa"
+mg "xyxabxyxac" 1
+
+# `run-pinned` (constructed): a longer run behind a two-byte lookbehind.
+pattern (?<=xy)xy/users\d+
+features lookaround,classes
+m "xyxy/users12" 2 12
+m "axy/users1xyxy/users9" 12 21
+n "xy/users1"
+mg "xyxy/users1xyxy/users2" 2
+
+# S-NEW-12 / C-B2 (`handoff`, K 0, a BOUNDED scan chain, review r208
+# CONTRACT-2): the column cell for the window `cc` would head the `c{8}`
+# chain; precondition (8) trims it (the edge starts one link later).
+pattern (?<!cc)c{8}d
+features lookaround
+m "ccccccccd" 0 9
+m "xccccccccd" 1 10
+m "cccccccccd" 1 10
+n "ccccccccccd"
+m "cccccccxccccccccd" 8 17
+mg "ccccccccdxccccccccd" 2
+
+# K186 cousin (fact FAILS, `memchr`): must compile; the restart declines.
+pattern (?<!xc)xac(?:xcxac)*w
+features lookaround
+m "xacw" 0 4
+n "xcxacw"
+m "xacxcxacw" 0 9
+m "zxacxcxacw" 1 10
+n "xcxacxcxacxw"
+mg "xacwxacxcxacw" 2
+
+# K186 cousin (fact FAILS, `memchr`, a lookahead in the run).
+pattern (?<!xb)x(?!ab)ac(?:xbx(?!ab)ac)*w
+features lookaround
+m "xacw" 0 4
+n "xbxacw"
+m "xacxbxacw" 0 9
+m "xabxacxbxacw" 3 12
+mg "xacwxacxbxacw" 2
+
+# K186 cousin (fact FAILS, `memchr`, a three-byte lookbehind).
+pattern (?<!xbc)xac(?:xbcxac)*d
+features lookaround
+m "xacd" 0 4
+n "xbcxacd"
+m "xacxbcxacd" 0 10
+n "zxbcxacxbcxacd"
+mg "xacdxacxbcxacd" 2
+
+# K186 cousin (fact FAILS, `memchr-bounded`).
+pattern (?<!xc)x(?!ab)a[bc](?:xcx(?!ab)a[bc])*w
+features lookaround
+m "xacw" 0 4
+n "xcxacw"
+m "xacxcxacw" 0 9
+m "zxacxcxacw" 1 10
+n "xabw"
+mg "xacwxacxcxacw" 2
+

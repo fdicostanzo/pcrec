@@ -4198,6 +4198,16 @@ bool pcrec_dfa_needs_seed(const Dfa *d)
     return false;
 }
 
+/* [CHECKERS] U3 3d-B: a NEXT row's restart writes the scan's state where the
+ * one-byte family varies over context atoms, or where the machine is PRIMED
+ * and its RESEED decline admits it (`s0-fresh`: no `DFACT_S0_STALE`), the
+ * column's cell at the walked row then (internal.h). */
+bool pcrec_dfa_reseed_writes(const Dfa *d)
+{
+    return pcrec_dfa_needs_seed(d) ||
+           (pcrec_dfa_primed(d) && !pcrec_dfa_site_declines(d, PCREC_DSITE_RESEED));
+}
+
 /* Does this machine distinguish an attempt beginning AT `startpos` from one beginning after it?
  *
  * [M6.2 wave D] Does this machine distinguish "the attempt begins AT
@@ -4315,6 +4325,95 @@ int pcrec_dfa_seed_of(Ctx *cx, const Dfa *d, int row, int u)
     return seed_cell(d, row, u);
 }
 
+/* [CHECKERS] U3 3d-B R-2 THE FACT `s0-fresh` of a primed forward machine `d`
+ * over its priming table `pt`: at every configuration the forward scan can
+ * reach in which its state is `s0`, the start-index column's cell for that
+ * configuration's priming row and last byte's class is `s0` too, so a fresh
+ * start there IS the running state (restart theory REVISION 2 §3.2: it
+ * implies EN). A configuration is (forward state, priming row, class of the
+ * last byte, or none), explored from every entry the scan can take (`s0`,
+ * row 0, no byte, at position 0; for every reachable priming row and every
+ * byte after it, the column's cell at the row that byte leads to) and stepped
+ * by every joint (forward class, priming class) of a byte. Read on the
+ * machine's final numbering, before any pass rewrites `tr` (the call site,
+ * `pcrec_build_min_dfa`). BOUNDED BY A COMPARE AGAINST PCREC_MAX_TABLE_ENTRIES
+ * (r208 FACT-2: a per-call compare, not an accumulated charge): the walk's
+ * whole configuration space (states x rows x (classes + 1)) plus the start
+ * enumeration (rows x 256), before walking; over it the walk answers FALSE,
+ * which declines (never wrong; `pcrec_dfa_s0_fresh_over_budget`). The space
+ * is a product, so a machine whose states and rows are correlated can exceed
+ * the bound while its reachable configurations are few (FACT-1; charging the
+ * configurations the walk visits is checkers.md's open row `s0-fresh-charge`). */
+/* The walk's BUDGET EXIT (r208 FACT-1): its whole configuration space plus
+ * the start enumeration exceeds PCREC_MAX_TABLE_ENTRIES, so the walk answers
+ * false without walking (a decline, never wrong). One home for the compare:
+ * the walk reads it, and the build's trace reports it (`s0_fresh=budget`). */
+bool pcrec_dfa_s0_fresh_over_budget(Ctx *cx, const Dfa *d, const PcrecPrime *pt)
+{
+    if (d->s0 < 0) return false;
+    const long long nrow = pt->nrows, nlast = (long long)d->ncls + 1;
+    const long long space = (long long)d->n * nrow * nlast;
+    const long long limit = pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_TABLE_ENTRIES));
+    return space + nrow * 256 > limit;
+}
+
+bool pcrec_dfa_s0_fresh(Ctx *cx, const Dfa *d, const PcrecPrime *pt)
+{
+    if (d->s0 < 0) return true;              /* the scan never holds `s0` */
+    if (pcrec_dfa_s0_fresh_over_budget(cx, d, pt)) return false;
+    const long long nrow = pt->nrows, ncl = d->ncls, nlast = ncl + 1;
+    const long long space = (long long)d->n * nrow * nlast;
+    /* the joint byte classes, one representative byte each */
+    int rep[256], nrep = 0;
+    for (int b = 0; b < 256; b++) {
+        int k = 0;
+        while (k < nrep && !(d->clsmap[rep[k]] == d->clsmap[b]
+                             && pt->clsmap[rep[k]] == pt->clsmap[b])) k++;
+        if (k == nrep) rep[nrep++] = b;
+    }
+    Scope sc = pcrec_scope_open(&cx->arena);
+    uint8_t *seen = pcrec_scope_calloc(&sc, (size_t)space, 1);
+    int *queue = pcrec_scope_malloc(&sc, (size_t)space * sizeof *queue);
+    uint8_t *rowseen = pcrec_scope_calloc(&sc, (size_t)nrow, 1);
+    int *rows = pcrec_scope_malloc(&sc, (size_t)nrow * sizeof *rows);
+    long long qn = 0, rn = 0;
+#define FRESH_PUSH(st_, r_, l_) do { \
+        long long key_ = ((long long)(st_) * nrow + (r_)) * nlast + (l_); \
+        if ((st_) >= 0 && !seen[key_]) { seen[key_] = 1; queue[qn++] = (int)key_; } \
+    } while (0)
+    rows[rn++] = 0; rowseen[0] = 1;              /* the reachable priming rows */
+    for (long long i = 0; i < rn; i++)
+        for (int q = 0; q < pt->ncls; q++) {
+            int r2 = pt->tr[(size_t)rows[i] * (size_t)pt->ncls + (size_t)q];
+            if (!rowseen[r2]) { rowseen[r2] = 1; rows[rn++] = r2; }
+        }
+    FRESH_PUSH(d->s0, 0, ncl);                   /* position 0: no byte before */
+    for (long long i = 0; i < rn; i++)
+        for (int b = 0; b < 256; b++) {
+            int r = pt->tr[(size_t)rows[i] * (size_t)pt->ncls + pt->clsmap[b]];
+            int c = d->clsmap[b];
+            FRESH_PUSH(pcrec_dfa_seed_of(cx, d, r, d->catom[c]), r, c);
+        }
+    bool fresh = true;
+    for (long long h = 0; h < qn && fresh; h++) {
+        const long long key = queue[h];
+        const int last = (int)(key % nlast), r = (int)(key / nlast % nrow);
+        const int st = (int)(key / nlast / nrow);
+        if (st == d->s0 && last < ncl && pcrec_dfa_seed_of(cx, d, r, d->catom[last]) != d->s0) {
+            fresh = false;
+            break;
+        }
+        for (int k = 0; k < nrep; k++) {
+            const int b = rep[k];
+            FRESH_PUSH(d->st[st].tr[d->clsmap[b]],
+                       pt->tr[(size_t)r * (size_t)pt->ncls + pt->clsmap[b]], d->clsmap[b]);
+        }
+    }
+#undef FRESH_PUSH
+    pcrec_scope_close(&sc);
+    return fresh;
+}
+
 /* [CHECKERS] U2e the decline readers' declared rows (internal.h
  * `PcrecDeclineSite`; checkers.md §3.10's seed-site table): each site's
  * HAZARD, as the member of the machine-fact record that states it.
@@ -4327,7 +4426,8 @@ int pcrec_dfa_seed_of(Ctx *cx, const Dfa *d, int row, int u)
  * singleton, its text and answers unchanged); the site declines when any
  * member holds. `dfact_rows[]` is each bit's member, asked in bit order. */
 enum { DFACT_PRIMED = 1u << 0, DFACT_RESOLVES = 1u << 1,
-       DFACT_DIST_ACCEPTS = 1u << 2, DFACT_TAGGED = 1u << 3 };
+       DFACT_DIST_ACCEPTS = 1u << 2, DFACT_TAGGED = 1u << 3,
+       DFACT_S0_STALE = 1u << 4 };
 /* `tagged` (D164 B3): the accept value is a mark-distance set, so an
  * accept's position is not the match end either (U2e-2 R7: `cc_unmarked`'s
  * hand test joined `cover-accept`'s set).
@@ -4351,8 +4451,14 @@ enum { DFACT_PRIMED = 1u << 0, DFACT_RESOLVES = 1u << 1,
  * route that asks the cover over a tagged machine; the plant that empties the
  * row (S4422) is not per-bit and is not meant to catch this one. */
 static bool dfact_tagged(const Dfa *d) { return d->tagged; }
+/* [CHECKERS] U3 3d-B `s0-stale`: PRIMED and `s0-fresh` not proved
+ * (`PcrecDfaFacts.s0_fresh`, `pcrec_dfa_s0_fresh`): a FRESH restart there can
+ * drop a thread a minimization merge carries in `s0` (restart theory
+ * REVISION 2 §3.3, ADMIT's `move, FRESH` row without EN; F-4's witnesses). */
+static bool dfact_s0_stale(const Dfa *d) { return pcrec_dfa_primed(d) && !d->facts.s0_fresh; }
 static bool (*const dfact_rows[])(const Dfa *) = {
     pcrec_dfa_primed, pcrec_dfa_resolves, pcrec_dfa_dist_accepts, dfact_tagged,
+    dfact_s0_stale,
 };
 /* [CHECKERS] U3 step 1 FOLD-FAMILY (2) ONE-DECLINE-TABLE (r175 GENERAL-5,
  * ruling R-2): `witness` is each site's answer witness, the cells
@@ -4371,10 +4477,22 @@ static const struct {
     unsigned    facts;     /* DFACT_* bits */
     const char *witness;   /* its answer cells, or "cost" (above) */
 } decline_rows[PCREC_DSITE_N] = {
-    [PCREC_DSITE_RESEED]        = { "reseed",        DFACT_PRIMED,
-        "s|acabc|0|4,5|(?<=ab)c\\b" },
+    /* reseed (U3 3d-B): the HAZARD is a fresh restart on a primed machine
+     * whose `s0` carries an in-flight thread (fact `s0-fresh` fails); the
+     * witnesses are F-3's and F-4's fact-FAILS rows, which the restart rows
+     * (`handoff-reentry`, `run-pinned[-bounded]`) would serve if admitted */
+    [PCREC_DSITE_RESEED]        = { "reseed",        DFACT_S0_STALE,
+        "s|?zqXbzqXc|0|3,9|(?<=zq)(?<!bzq)X(?:bzqX)*c\n"
+        "s|?YZQWbYZQWx|0|5,11|(?<=YZQW)(?<!bYZQW)(?:bYZQW)*[^b]\n"
+        "s|XYZbcXYZd|0|0,9|(?<!bc)XYZ(?:bcXYZ)*d" },
+    /* window-reseed (U3 3d-B): a PRICE, not a hazard: a primed reseed costs a
+     * `before`-byte walk the kit's window choice cannot see (D157: no fact
+     * crosses the seam unasked); emptied, it moves no answer and (since
+     * K186: the RE-SEED alternatives read the keyed rows' own declines) no
+     * refusal, only NEXT stamps (`handoff` -> `offset-set`): its net is
+     * run_product_emit.sh's STAMPS section, plant S4489 (r208 CHECK-3) */
     [PCREC_DSITE_WINDOW_RESEED] = { "window-reseed", DFACT_PRIMED,
-        "s|abcdf|0|2,5|(?<=ab)c[de]f" },
+        "cost" },
     [PCREC_DSITE_PINNED]        = { "pinned",        DFACT_PRIMED,
         "s|abc|2|3,3|(?<!ab)c*" },
     /* landing (lane landproof): a checker context byte `x` OUTSIDE the
@@ -4403,6 +4521,16 @@ static const struct {
      * prime from every seed (O(seeds x before)); declined at the BUILD gate */
     [PCREC_DSITE_LANDMARK]      = { "landmark",      DFACT_PRIMED,
         "cost" },
+    /* hat-reseed (U3 3d-B): a PREMISE, the DFA hat's reseed is the ONE-BYTE
+     * seed (`dfa_reseed_exact`), wrong on a primed multi-atom machine; its
+     * witness is fact-FAILS, so RESEED still declines the earlier restart
+     * rows and the hat is what a deleted row would reach. Emptied (S4482),
+     * the red is NOT an answer: pcrec emits C that gcc rejects (the hat reads
+     * `<m>_seed_state`, never emitted on a primed machine; r208 CHECK-5). A
+     * premise breach should be pcrec's internal error instead (PLAN, trigger:
+     * the next touch of `dfa_reseed_exact`; checkers.md's open list). */
+    [PCREC_DSITE_HAT_RESEED]    = { "hat-reseed",    DFACT_PRIMED,
+        "s|XYZbcXYZd|0|0,9|(?<!bc)\\bXYZ(?:bcXYZ)*d" },
 };
 
 bool pcrec_dfa_site_declines(const Dfa *d, PcrecDeclineSite site)

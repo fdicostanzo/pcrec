@@ -1,0 +1,3 @@
+S4481-hybrid-lowered-from-product	src/core/compile.c	a VM hybrid is lowered from the product NFA, so its prefilter is primed (outside the erased scope; 3d-B C-B1)	prodemit	reach:ok(2/2),prodemit:6fail/30pass	DETECTED
+S4481-hybrid-lowered-from-product  src/core/compile.c  a VM hybrid is lowered from the product NFA, so its prefilter is primed (outside the erased scope; 3d-B C-B1)  prodemit    reach:ok(2/2),prodemit:6fail/30pass  DETECTED
+== mech run COMPLETE: 1 rows (unexpected: 0, undetected: 0, unreached: 0, anomalies: 0, oracle-skipped: 0, git-skipped: 0, retired-skipped: 0) at 3b41e888eb90d4907a9adf55ab616455965183ba ==

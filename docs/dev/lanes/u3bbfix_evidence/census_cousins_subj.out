@@ -1,0 +1,2 @@
+IERR	byte	(?<!xc)xac(?:xcxac)*w	pcrec: internal error: the window family's reply sets RE-SEED (path parked+pin) and NEXT took `memchr`, which does not re-seed (src/gen/emit_dfa.c, dfa_form_derive) (pattern offset 0)
+== lever_ierr_census DONE patterns=425 corpus=0 compiles=850 ierr=4 timeout=0

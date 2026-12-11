@@ -3359,6 +3359,16 @@ typedef struct {
      * members); read by the emitter's edge guard, fold and table. NULL
      * elsewhere. Arena. */
     const uint8_t *edge_read;
+    /* [CHECKERS] U3 3d-B R-2 `s0-fresh` (`pcrec_dfa_s0_fresh`): on a PRIMED
+     * forward machine, every reachable configuration whose state is `s0`
+     * has `s0` as its fresh primed start. Written by `pcrec_build_min_dfa`
+     * after the machine's last minimization and before any pass rewrites
+     * `tr`; false = no proof (a zeroed record claims nothing). */
+    bool s0_fresh;
+    /* r208 FACT-1: `s0_fresh` is false because the walk's bound was exceeded
+     * (`pcrec_dfa_s0_fresh_over_budget`), not because a configuration failed;
+     * read by the trace (`s0_fresh=budget`) and product_check only. */
+    bool s0_fresh_budget;
 } PcrecDfaFacts;
 
 typedef struct {
@@ -9052,6 +9062,8 @@ typedef enum {
     PCREC_DSITE_COVER_ACCEPT,  /* LOCATE `cover` C5: the walk depth is the end */
     PCREC_DSITE_LANDMARK,      /* [CHECKERS] U2e-2 R5: the landmark verify (adfa),
                                   at its BUILD gate (`pcrec_lmwalk_admits`) */
+    PCREC_DSITE_HAT_RESEED,    /* [CHECKERS] U3 3d-B: the DFA hat's one-byte reseed
+                                  (`dfa_reseed_exact`, a premise) */
     PCREC_DSITE_N
 } PcrecDeclineSite;
 /* True when the site's form must not run on `d`: the machine has the
@@ -9077,6 +9089,16 @@ int  pcrec_dfa_seed_rows(const Dfa *d);
  * `start_from_context`: needs_seed || start_beyond_seed;
  * `interior_seeded`: needs_seed || primed (an interior start's context). */
 bool pcrec_dfa_needs_seed(const Dfa *d);
+/* [CHECKERS] U3 3d-B R-1: does a NEXT row's restart WRITE the scan's state
+ * (a reseed at the landing)? The ONE predicate of the four sites that must
+ * agree on it: the reseed's own guard, the candidate landing, and the two
+ * mirrors of precondition (8) (src/gen/emit_dfa.c). */
+bool pcrec_dfa_reseed_writes(const Dfa *d);
+/* [CHECKERS] U3 3d-B R-2 the machine fact `s0-fresh` of a primed forward
+ * machine over its priming table (src/ir/dfa.c, the walk and its charge);
+ * computed once at `pcrec_build_min_dfa`, stored in `PcrecDfaFacts`. */
+bool pcrec_dfa_s0_fresh(Ctx *cx, const Dfa *d, const PcrecPrime *pt);
+bool pcrec_dfa_s0_fresh_over_budget(Ctx *cx, const Dfa *d, const PcrecPrime *pt);
 bool pcrec_dfa_needs_gseed(const Dfa *d);
 bool pcrec_dfa_gseed_varies(const Dfa *d);
 bool pcrec_dfa_boundary_start(const Dfa *d);

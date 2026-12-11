@@ -104,6 +104,7 @@ tests/lookaround/product_resolve.rxt|rx_reverse_twin\[
 tests/lookaround/product_edge.rxt|rx_reverse_is_accepting_at_edge\[
 tests/lookaround/product_never.rxt|_DFA_SCAN *"empty"
 tests/lookaround/product_walk.rxt|_prime_\(fwd\|rev\)(subject, subject_length,
+tests/lookaround/product_reseed.rxt|_primed_seed_state\[rx_prime_fwd(subject, subject_length, scan_position)
 '
 # (K178) product_never.rxt's "table" is the empty engine's stamp: each block
 # can never match and its only accept hangs off an infeasible start-index
@@ -125,6 +126,18 @@ EDGE_FOLDS='
 tests/lookaround/product_edge.rxt|[ab]+(?<=ab)$
 tests/lookaround/product_edge.rxt|c$|\Z\w(?<=\nb)$
 tests/lookaround/product_edge.rxt|c|\z\w+(?<=[^a]b)
+'
+# DECLINED (K186, review r208 ANSWERS-2): `file|pattern` blocks that must
+# compile under the levers WITHOUT the row's table: product_reseed.rxt's
+# fact-FAILS cousins, whose restart the RESEED decline refuses (no primed
+# reseed text). Before K186's fix the lever refused their compile with an
+# internal error (a window reply set RE-SEED that no row could honour), so the
+# compile is the red; a reseed text on one is RESEED's decline lost.
+DECLINED='
+tests/lookaround/product_reseed.rxt|(?<!xc)xac(?:xcxac)*w
+tests/lookaround/product_reseed.rxt|(?<!xb)x(?!ab)ac(?:xbx(?!ab)ac)*w
+tests/lookaround/product_reseed.rxt|(?<!xbc)xac(?:xbcxac)*d
+tests/lookaround/product_reseed.rxt|(?<!xc)x(?!ab)a[bc](?:xcx(?!ab)a[bc])*w
 '
 # file | subject | startpos | end of `_match` (`-` none), libpcre2 ANCHORED | pattern (last: it may hold '|')
 MATCHES='
@@ -220,8 +233,10 @@ RESOLVE='
 # artifact AND its answer: compiled under the levers, `entry` s = `_search`
 # from startpos (answer `a,b` or `-`), m = `_match` (answer the end or `-`);
 # every answer libpcre2 10.46's (ANCHORED for m), the subject read with printf
-# %b. The reader-deletion plants are S4253-S4258, S4301, S4302 (window-reseed's
-# and pinned's go red as a COMPILE failure: a second guard behind the reader,
+# %b. The reader-deletion plants are S4253, S4255-S4258, S4301, S4302 (S4254,
+# window-reseed's, retired by U3 3d-B with the row's `cost` kind: its net is
+# now S4489 on the STAMPS section, review r208 CHECK-3; pinned's go
+# red as a COMPILE failure: a second guard behind the reader,
 # checkers.md (i); S4412/S4413 remove those guards too); the GENERATED plants
 # (DECLINE_PLANTS below, `--plants`) empty each witnessed row's fact set.
 # A row of the declared kind `cost` (DECLINE_COST: `landmark`, which declines
@@ -243,7 +258,14 @@ DECLINE_COST="$(printf '%s\n' "$DECLINE_ROWS" | sed -n 's/|cost$//p')"
 # holds it to the witnessed rows both ways. Applied through tests/lib/plants.py
 # (dialect wreply); `--plant-check` is scripts/m6read_check_sab_anchors.py's
 # pass (no build, no lock).
-DECLINE_PLANTS="reseed=S4415 window-reseed=S4416 pinned=S4417 landing=S4418 scan-head=S4419 rev-end=S4420 cover-entry=S4421 cover-accept=S4422"
+# U3 3d-B (lane u3bb): window-reseed=S4416 RETIRED (the row is a `cost` row:
+# emptied, it moves no answer; until K186's fix it made fact-FAILS compiles
+# REFUSE, which the class fix removed, so its net is a stamp: S4489, the
+# STAMPS section, r208 CHECK-3); hat-reseed=S4482 added (its witness
+# fact-FAILS; red as a gcc compile failure of the emitted C, not an answer:
+# the one-byte `<m>_seed_state` is not emitted on a primed machine, r208
+# CHECK-5).
+DECLINE_PLANTS="reseed=S4415 pinned=S4417 landing=S4418 scan-head=S4419 rev-end=S4420 cover-entry=S4421 cover-accept=S4422 hat-reseed=S4482"
 PLANTS="$(for kv in $DECLINE_PLANTS; do printf '%s ' "${kv#*=}"; done)"
 PLANT_TWINS=""
 # plant_spec ID: the plant's one edit, generated from the row's text in dfa.c
@@ -251,9 +273,9 @@ plant_spec() {
     local kv site="" from
     for kv in $DECLINE_PLANTS; do [ "${kv#*=}" = "$1" ] && site="${kv%%=*}"; done
     [ -n "$site" ] || return 1
-    from="$(grep -oE "= \{ \"$site\", +[A-Z_ |]+," "$ROOT/src/ir/dfa.c")" || return 1
+    from="$(grep -oE "= \{ \"$site\", +[A-Z0-9_ |]+," "$ROOT/src/ir/dfa.c")" || return 1
     case "$1" in
-        *) echo "src/ir/dfa.c@@$from@@$(printf '%s' "$from" | sed -E 's/, +[A-Z_ |]+,$/, 0,/')" ;;
+        *) echo "src/ir/dfa.c@@$from@@$(printf '%s' "$from" | sed -E 's/, +[A-Z0-9_ |]+,$/, 0,/')" ;;
     esac
 }
 tracked_files() { (cd "$ROOT" && git ls-files -z); }
@@ -328,7 +350,7 @@ x*(?!a)
 [ -x "$PCREC" ] || { echo "product-emit: $PCREC not built" >&2; exit 2; }
 WORK="$(mktemp -d "$TMPDIR/product_emit.XXXXXX")" || exit 2
 trap 'rm -rf "$WORK"' EXIT
-fails=0 passes=0 nfiles=0 nblocks=0 nmatch=0 nfolds=0
+fails=0 passes=0 nfiles=0 nblocks=0 nmatch=0 nfolds=0 ndeclined=0
 bad() { echo "FAIL: product-emit: $*"; fails=$((fails + 1)); }
 ok()  { echo "PASS: product-emit: $*"; passes=$((passes + 1)); }
 
@@ -368,6 +390,11 @@ while IFS='|' read -r file table; do
                 bad "$file: '$pat' should FOLD its edge table (twin, no edge table)"; continue
             fi
             nfolds=$((nfolds + 1))
+        elif printf '%s\n' "$DECLINED" | grep -qxF "$file|$pat"; then
+            if grep -q "$table" "$WORK/art.c"; then
+                bad "$file: '$pat' should DECLINE the reseed (it carries $table)"; continue
+            fi
+            ndeclined=$((ndeclined + 1))
         elif ! grep -q "$table" "$WORK/art.c"; then bad "$file: '$pat' carries no $table"; continue; fi
         reached=$((reached + 1))
     done < <("$TIMEOUT_BIN" 60 "$PCREC" --list-source "$file" |
@@ -379,6 +406,54 @@ while IFS='|' read -r file table; do
         bad "$file: $reached of $blocks blocks reach '$table'"
     fi
 done <<< "$FILES"
+
+# HYBRID (review r208 CHECK-1, U3 3d-B C-B1): every compile above forces
+# `--engine=dfa`, where a VM hybrid is never built, so the scope assertion in
+# dfa_form_derive (a lever hybrid's prefilter machine must be unprimed) had no
+# cell here that could fail THROUGH it. These are UN-FORCED lever compiles of
+# lookbehind VM hybrids (K < 0): each must exit 0 and stamp `hybrid`. Its
+# sabotage row S4481 (the hybrid lowered from the product) is red here by
+# the assertion's own refusal, on this witness, which is its REACH.
+HYBRIDS='
+((?<=xyz)a+xyz)
+'
+nhyb=0
+while IFS= read -r pat; do
+    [ -n "$pat" ] || continue
+    if ! "$TIMEOUT_BIN" 120 "$PCREC" --harness=product -p rx --features all -o "$WORK/art.c" \
+            --pattern "$pat" 2>"$WORK/err"; then
+        bad "hybrid: '$pat' does not compile un-forced under the lever: $(head -1 "$WORK/err")"; continue
+    fi
+    if ! grep -q '^#define RX_VM_PREFILTER "hybrid"' "$WORK/art.c"; then
+        bad "hybrid: '$pat' is not a VM hybrid under the lever"; continue
+    fi
+    nhyb=$((nhyb + 1))
+done <<< "$HYBRIDS"
+[ "$nhyb" -gt 0 ] && ok "hybrid: $nhyb lever VM hybrid(s) compile un-forced" ||
+    bad "hybrid: no lever VM hybrid compiled (K35)"
+
+# STAMPS (review r208 CHECK-3): a `cost` decline row has no answer red by
+# construction (decline_rows[], src/ir/dfa.c), so its net is the NEXT stamp
+# of a primed artifact it keeps off a row family. WINDOW_RESEED (a price)
+# keeps the window's RESEED alternative, and so the offset-set rows, off
+# primed machines: emptied (S4489), these movers take `offset-set` instead of
+# `handoff` (30 of the 153 byte lever movers move, u3bbfix V2 run).
+# `stamp|pattern`, compiled under the levers.
+STAMPS='
+handoff|(?<!item )done
+handoff|(?<=foo)bar
+'
+nstamp=0
+while IFS='|' read -r want pat; do
+    [ -n "$want" ] || continue
+    if ! compile "$pat" all; then bad "stamp: '$pat' does not compile: $(head -1 "$WORK/err")"; continue; fi
+    got=$(sed -n 's/^#define RX_DFA_PREFILTER "\(.*\)"$/\1/p' "$WORK/art.c")
+    if [ "$got" != "$want" ]; then bad "stamp: '$pat' NEXT is '$got', want '$want'"; continue; fi
+    nstamp=$((nstamp + 1))
+done <<< "$STAMPS"
+nstamp_want=$(printf '%s\n' "$STAMPS" | grep -c .)
+[ "$nstamp" -eq "$nstamp_want" ] && ok "stamps: $nstamp NEXT stamps as declared" ||
+    bad "stamps: $nstamp of $nstamp_want NEXT stamps as declared"
 
 # `_match` from a start position (no `.rxt` line reaches it)
 cat > "$WORK/drv.c" <<'EOF'
@@ -526,8 +601,9 @@ while IFS='|' read -r dsite dent dsubj dpos dwant dpat; do
 done <<< "$DECLINE"
 # r195 NEWCHECKS-1: the cell count is PINNED (a deleted cell was green at 9; the
 # reader reds a malformed one, so a cell cannot be skipped by a dropped field)
-[ "$ndecl" -eq 10 ] || bad "decline: $ndecl witness cells ran, pinned 10 (re-derive DELIBERATELY)"
-if [ "$ndecl" -eq 10 ] && [ "$fails" -eq "$xfails0" ]; then
+# U3 3d-B: 12 (reseed 1 -> 3, window-reseed 1 -> cost, hat-reseed 1 new)
+[ "$ndecl" -eq 12 ] || bad "decline: $ndecl witness cells ran, pinned 12 (re-derive DELIBERATELY)"
+if [ "$ndecl" -eq 12 ] && [ "$fails" -eq "$xfails0" ]; then
     ok "decline: $ndecl decline-site witnesses answer libpcre2's (U2e-2 (i))"
 fi
 # THE TIE to the site table (r175 CHECKS-3): the table's names, read from the
@@ -543,11 +619,11 @@ miss="$(comm -23 <(printf '%s\n' "$tsites") <(printf '%s\n' "$listed" | cut -d' 
 extra="$(comm -13 <(printf '%s\n' "$tsites") <(printf '%s\n' "$listed" | cut -d' ' -f1 | sort -u) | tr '\n' ' ')"
 [ -z "$miss" ] || bad "decline tie: decline_rows[] site(s) with no cell or cost row: $miss"
 [ -z "$extra" ] || bad "decline tie: listed site(s) not in decline_rows[]: $extra"
-[ "$ntsites" -eq 9 ] || bad "decline tie: decline_rows[] has $ntsites named rows, pinned 9 (re-derive DELIBERATELY)"
+[ "$ntsites" -eq 10 ] || bad "decline tie: decline_rows[] has $ntsites named rows, pinned 10 (re-derive DELIBERATELY; U3 3d-B added hat-reseed)"
 wsites="$(printf '%s' "$ranwsites" | grep . | sort -u)"   # the cells that RAN
 psites="$(for kv in $DECLINE_PLANTS; do echo "${kv%%=*}"; done | sort)"
 [ "$wsites" = "$psites" ] || bad "decline tie: the generated plants' sites ($(echo $psites)) are not the witnessed rows ($(echo $wsites))"
-[ -z "$dup$miss$extra" ] && [ "$ntsites" -eq 9 ] && [ "$wsites" = "$psites" ] &&
+[ -z "$dup$miss$extra" ] && [ "$ntsites" -eq 10 ] && [ "$wsites" = "$psites" ] &&
     ok "decline tie: the $ntsites decline_rows[] sites are each one cell or cost row, each witnessed row one generated plant"
 
 # STATE COUNT (U2e-2 gate item 4, lane u2e2b6): tests/lookaround/
@@ -671,10 +747,12 @@ fi
 
 nfolds_want=$(printf '%s\n' "$EDGE_FOLDS" | grep -c .)
 [ "$nfolds" -eq "$nfolds_want" ] || bad "edge folds: $nfolds of $nfolds_want listed blocks fold (STRUCTURE-2)"
+ndeclined_want=$(printf '%s\n' "$DECLINED" | grep -c .)
+[ "$ndeclined" -eq "$ndeclined_want" ] || bad "declined: $ndeclined of $ndeclined_want listed blocks compile and decline the reseed (K186)"
 if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ] || [ "$nroles" -eq 0 ] || [ "$ndead" -eq 0 ] || [ "$ncost" -eq 0 ] || [ "$nfind" -eq 0 ] || [ "$nres" -eq 0 ] || [ "$ndecl" -eq 0 ] || [ "$nsc" -eq 0 ] || [ "$nchkb" -eq 0 ]; then
     bad "an empty population ($nfiles files, $nblocks blocks, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells, $ndecl decline cells, $nsc state-count rows, $nchkb checker-build rows)"
 fi
-echo "product-emit: $nfiles file(s), $nblocks blocks ($nfolds edge folds), $nmatch _match cells, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells"
+echo "product-emit: $nfiles file(s), $nblocks blocks ($nfolds edge folds, $ndeclined declined), $nmatch _match cells, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells"
 echo "checks passed: $passes"
 echo "checks failed: $fails"
 [ "$fails" -eq 0 ]

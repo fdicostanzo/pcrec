@@ -217,8 +217,13 @@ fi
 # U3 step 3d-A (u3ba): 844 -> 845: the window premise's pair-walk row (r201 A-5).
 # s3909tri: +1 (the 8-node count row); s3904fix: +1 (the 16 vs 32 distinct-node
 # READ ratio row, S3904's witness): 847.
-PRODUCT_CHECK_PASS=847
-PRODUCT_CHECK_NOTE=82
+# U3 3d-B R-2 (u3bb): 847/82 -> 894/91: F-4's four fact-FAILS rows, the
+# `s0-fresh` letter's control (+46 PASS, +9 NOTE), and the letter's line (+1).
+# r208 FACT-3 (u3bbfix): the budget-exit case (`(?<=[^a]{7})aYZQW|...`, its
+# s0-fresh walk declined by its bound): 894/91 -> 896/106 (+2 PASS, +15 NOTE:
+# its machines' no-positive-subject notes; the s0-fresh line gains a count).
+PRODUCT_CHECK_PASS=896
+PRODUCT_CHECK_NOTE=106
 # r162 CHECKS-2 the COLLIDE pass (`product_check collide`): the answer cases
 # again with every product state hashed to one slot (src/ir/dfa.c's
 # test-only `Dfa.hash_collide`), so intern's KEY COMPARE alone keeps ADMIT
@@ -238,8 +243,11 @@ PRODUCT_CHECK_NOTE=82
 # K178 (k178fix): the control case again: 812/79 -> 822/82.
 # U3 step 3d-A (u3ba): +1, the "window premise" line (the pair walk's premise
 # check, tests/core/product_check.c): 823.
-PRODUCT_CHECK_COLLIDE_PASS=823
-PRODUCT_CHECK_COLLIDE_NOTE=82
+# U3 3d-B R-2 (u3bb): the four control cases again and the `s0-fresh` line
+# (floor 31 hold: no CK_UTF8 case here): 823/82 -> 870/91.
+# r208 FACT-3 (u3bbfix): the budget-exit case again: 870/91 -> 872/106.
+PRODUCT_CHECK_COLLIDE_PASS=872
+PRODUCT_CHECK_COLLIDE_NOTE=106
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with
 # inconclusive subjects stays a PASS while one positive remains, so only a

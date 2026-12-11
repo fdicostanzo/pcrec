@@ -1,0 +1,4 @@
+UNEXPECTED	(?:(?<=foo)bar)+	RX_DFA_PREFILTER	memchr	offset-set
+UNEXPECTED	(?<![a-z]{2})cat	RX_DFA_PREFILTER	byte-class	offset-set
+UNEXPECTED	(?<!ab)ab	RX_DFA_PREFILTER	memchr	offset-set
+== lever_mover_check DONE patterns=6169 moves=198 unexpected=40 missing=31 vm=0 timeout=0

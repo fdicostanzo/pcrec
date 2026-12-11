@@ -17,5 +17,7 @@ SAB_REACH_EXPECT='REACH-SEEDED-HANDOFF'
 SAB_REACH_POP='tests/litscan/handoff.rxt|^pattern \\bcat\\b$|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='              f->dir->seed_cond ? f->dir->seed_cond : f->from,'
-SAB_AFTER='              f->dir->seed_cond ? f->dir->seed_cond : "search_from", /* SABOTAGE S468 */'
+# RE-ANCHORED 2026-12-10 (lane u3bb, U3 3d-B B-2): the initializer's text moved into the one cell
+# expression `seed_cell_expr`, which `seed_init_line` calls with the same condition argument.
+SAB_BEFORE='              seed_cell_expr(f, f->dir->seed_cond ? f->dir->seed_cond : f->from,'
+SAB_AFTER='              seed_cell_expr(f, f->dir->seed_cond ? f->dir->seed_cond : "search_from", /* SABOTAGE S468 */'

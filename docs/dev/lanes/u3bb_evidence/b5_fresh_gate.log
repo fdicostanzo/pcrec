@@ -1,0 +1,6 @@
+build=0 indep=0 census=F4: 4
+build=1 indep=1 census=1: 202
+build=1 indep=1 census=unread: 2
+build=skip-pcre2 indep=1 census=1: 1
+== fresh_gate: 208 rows, 0 BAD
+rc=0
