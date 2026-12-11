@@ -7,8 +7,12 @@
 # `comp`: R-6's compositions 4a/4b/4c (cj_comp.h) at heads 0 and 4 beside B (t2_ARM).
 # `heads`: arm 4's scalar head CJ_HEAD 2/4/8/22 (R-5) beside B and BF, every regime (t2_ARM).
 # `unroll`: B's unrolled-chain variants (splice.py: bf, bu) and arm 4's scalar head (b4h2, b4h4)
-#   beside A, DFLT, B0, B, B4 in every regime of cjdrv.c (t2_ARM); an arm with no binary is skipped.
-R=$1; TAG=$2; RND=$3; WHAT=${4:-grid}; O=$R/$TAG
+#   beside A, DFLT, B0, B, B4 in every regime of cjdrv.c (t2_ARM).
+# `rev2`: class_jump.md rev 2's batch (§8.6): every arm-4 row against J-front in ONE batch, cells d32..d1000 (d128, d256:
+#   render_extra.sh), h32, w40, an A/A duplicate of J-front (`bfaa`).
+# rev 2 [r216 F28]: an arm with no binary prints MISSING, a run without a timing line prints FAILED; either makes
+#   the batch exit 1 (rev 1 skipped them silently).
+R=$1; TAG=$2; RND=$3; WHAT=${4:-grid}; O=$R/$TAG; bad=0
 uptime
 while read -r cell cls K; do
   arms="dflt a b0t b b4 b4b b4f c2"
@@ -37,17 +41,31 @@ while read -r cell cls K; do
     case $cell in h32|w40) arms="bt bft b4t b4h2t b4h4t b4h8t b4h22t";; esac
     case $cell in d16|d20) continue;; esac
   fi
+  if [ "$WHAT" = rev2 ]; then    # rev 2 [r216 F6/F7/F8]: arm 4 re-measured against J-front IN ONE BATCH, heads 2/4,
+    modes=${CJ_MODES:-rand eng dlog hitdense nearmiss exactk solid}; t=t2   # 4a/4c with F-lane and F-v, K 32..1000, an A/A arm
+    arms="a dflt b bf bfaa bu b4 b4b b4h2 b4h4 c4ah2 c4ah4 c4ch2 c4ch4 c4avh4 c4cvh4"
+    case $cell in h32|w40) arms="dflt b bf bu bt bft bftaa but b4t b4bt b4h2t b4h4t c4ah2t c4ah4t c4ch2t c4ch4t c4avh4t c4cvh4t";; esac
+    case $cell in d16|d20) continue;; esac
+  else case $cell in d128|d256) continue;; esac
+  fi
   for m in $modes; do for a in $arms; do
-    [ -x "$O/${t}_${a}_$cell" ] || continue
-    echo "$RND $TAG $cell $a $(timeout 300 "$O/${t}_${a}_$cell" $m $cls $K)"
+    bin=$O/${t}_${a%aa}_$cell    # an `aa` arm is the A/A duplicate: the SAME binary under a second label
+    if [ ! -x "$bin" ]; then echo "$RND $TAG $cell $a MISSING"; bad=$((bad + 1)); continue; fi
+    out=$(timeout 300 ${CJ_PIN:-} "$bin" $m $cls $K); rc=$?   # CJ_PIN: linux_job.sh's taskset prefix
+    case "$out" in *" ns/B "*) [ $rc = 0 ] && { echo "$RND $TAG $cell $a $out"; continue; };; esac
+    echo "$RND $TAG $cell $a $m FAILED rc=$rc"; bad=$((bad + 1))
   done; done
 done <<'CELLS'
 d32 d 32
 d16 d 16
 d20 d 20
 d64 d 64
+d128 d 128
+d256 d 256
 d1000 d 1000
 h32 h 32
 w40 w 40
 CELLS
 uptime
+echo "time.sh: $bad missing or failed arm-runs"
+exit $(( bad > 0 ))

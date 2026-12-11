@@ -5,6 +5,11 @@
 # compositions 4a/4b/4c at heads 0 and 4 (C4AH0 .. C4CH4T, cj_comp.h), and R-8's table-vs-range cell at \\d, [0-9a-f], \\w
 # (every `t` arm beside its range arm: scalar B, BF, BU and arm 4; bt_d* from splice.py), every regime of cjdrv.c, two rounds. A STUDY job (no kit form exists): it moves nothing and gates nothing; it
 # is the D144 add. 1 reading the Mac numbers of class_jump.md §8 stand in for. Written by lane classjump, 2026-12-10.
+# REV 2 (lane classjump2, 2026-12-11; review r216 F6/F7/F8/F27-F31): the arms of time.sh's `rev2` batch (arm 4 against
+# J-front in ONE batch; heads 2, 4; F-lane and F-v; an A/A duplicate `bfaa`) over cells d32 d64 d128 d256 d1000 h32
+# w40 (render_extra.sh adds d128/d256); AVX2 flags ONLY on the b4*/c4* arms (F31); count.c / cjcount.c run HERE on the
+# box's libc (F30); every arm in a manifest (time.sh prints MISSING / FAILED and exits 1, F28); decide.py reads the two
+# rounds and the counts by its stated rules and exits 1 on an incomplete manifest (F27).
 #
 # The boxqueue contract (docs/dev/lanes/RUNS.md "Queue template"): --dry-run / --ready / the work.
 #   TREE  a checkout of lane/classjump on the box (default below), built (`make -j16`) by this job if build/pcrec is absent.
@@ -23,17 +28,19 @@ CPU_PIN=${CLASSJUMP_CPU:-15}
 CC=${CLASSJUMP_CC:-gcc}; REH=${CLASSJUMP_REHEARSE:-0}
 PIN="taskset -c $CPU_PIN"; MODES="rand eng dlog hitdense nearmiss exactk solid"; ROUNDS="1 2"
 [ "$REH" = 1 ] && { PIN=""; MODES=rand; ROUNDS=1; S=$P/scratch/classjump/rehearse; }
-EST=3700 CAP=7200
+EST=5400 CAP=9000   # rev 2: 7 cells x 30 arms x 7 regimes x 2 rounds (Mac rehearsal of the batch: about 20 min a round)
 case "${1:-}" in
     --dry-run)
-        for f in "$D/cj.h" "$D/cj_avx2.h" "$D/splice.py" "$D/splice.sh" "$D/cjdrv.c" "$D/tables.py" "$C/render.sh" \
+        for f in "$D/cj.h" "$D/cj_avx2.h" "$D/cj_comp.h" "$D/splice.py" "$D/splice.sh" "$D/render_extra.sh" "$D/cjdrv.c" \
+                 "$D/time.sh" "$D/decide.py" "$D/count.c" "$D/cjcount.c" "$C/render.sh" \
                  "$C/classscan.h" "$C/oracle_gen.py" "$C/artcheck.c"; do
             [ -f "$f" ] || { echo "classjump-dirtime: missing $f" >&2; exit 1; }
         done
         [ "$REH" = 1 ] || command -v taskset >/dev/null || { echo "classjump-dirtime: no taskset" >&2; exit 1; }
         echo "would run in $TREE: make -j16 (if unbuilt); classscan/render.sh; splice (classscan, splice.py, splice.sh, x86 tables);"
-        echo "  build \$CC (gcc) -O2 -mavx2 -mbmi -mbmi2; artcheck every timed arm against oracle_gen.py's cases; two rounds of"
-        echo "  taskset -c $CPU_PIN cjdrv over 5 cells x 7 regimes; tables.py"
+        echo "  build \$CC (gcc) -O2 (+ -mavx2 -mbmi -mbmi2 on b4*/c4* only); count.c/cjcount.c on this libc; artcheck every"
+        echo "  timed arm against oracle_gen.py's cases; two rounds of time.sh rev2 (taskset -c $CPU_PIN) over 7 cells x 7 regimes;"
+        echo "  decide.py --w 32"
         echo "boxqueue: cap $CAP"; echo "boxqueue: patience none"; echo "boxqueue: est $EST"; echo "boxqueue: idle-ok"
         echo 'boxqueue: expect done=1 lines=^classjump-dirtime: DONE rc=0$'
         exit 0 ;;
@@ -46,9 +53,10 @@ fail() { echo "classjump-dirtime: $*"; echo "classjump-dirtime: DONE rc=1"; exit
 [ -x "$TREE/build/pcrec" ] || (cd "$TREE" && make -j16 >"$S/make.log" 2>&1) || fail "make failed ($S/make.log)"
 PATH=$TREE/build:$PATH bash "$C/render.sh" "$TREE" "$R" >"$S/render.log" 2>&1 || fail "render failed ($S/render.log)"
 for c in "d32 32 d" "d64 64 d" "d1000 1000 d" "h32 32 h" "w40 40 w"; do
-    set -- $c; [ "$1" = d1000 ] && continue
+    set -- $c
     python3 -I "$D/splice.py" "$R" $c >>"$S/render.log" || fail "splice.py $1"
 done
+bash "$D/render_extra.sh" "$TREE" "$R" >>"$S/render.log" 2>&1 || fail "render_extra.sh"
 bash "$D/splice.sh" "$R" >>"$S/render.log" || fail "splice.sh"
 # x86: classscan.h (NEON) is replaced by its scalar half (cs_A, cs_B cut verbatim) for every arm that includes it
 { echo '#include <stddef.h>'; echo '#include <stdint.h>'
@@ -61,7 +69,7 @@ import glob, os, re, sys
 R = sys.argv[1]
 M = {'d': lambda b: 48 <= b <= 57, 'h': lambda b: 48 <= b <= 57 or 97 <= b <= 102,
      'w': lambda b: 48 <= b <= 57 or 65 <= b <= 90 or 97 <= b <= 122 or b == 95}
-for f in glob.glob(os.path.join(R, 'b4h*_*.c')) + glob.glob(os.path.join(R, 'b4_*.c')) + glob.glob(os.path.join(R, 'b4t_*.c')) + glob.glob(os.path.join(R, 'c4*_*.c')):
+for f in glob.glob(os.path.join(R, 'b4*_*.c')) + glob.glob(os.path.join(R, 'c4*_*.c')):   # rev 2: b4b* too
     cell = os.path.basename(f)[:-2].split('_', 1)[1]
     inm = M[cell[0]]
     lo, hi = [0] * 16, [0] * 16
@@ -76,12 +84,21 @@ for f in glob.glob(os.path.join(R, 'b4h*_*.c')) + glob.glob(os.path.join(R, 'b4_
                   '#define CJX_LO cjx_lo\n#define CJX_HI cjx_hi\n#include "cj.h"' % (t(lo), t(hi)), 1)
     open(f, 'w').write(s)
 PY
-ARMS="dflt a hors b0t b bt bf bft bu but b4 b4t b4h2 b4h2t b4h4 b4h4t b4h22 b4h22t c4ah0 c4ah0t c4bh0 c4bh0t c4ch0 c4ch0t c4ah4 c4ah4t c4bh4 c4bh4t c4ch4 c4ch4t"
-for cell in d32 d64 d1000 h32 w40; do for a in $ARMS; do
+# the rev2 batch's arms (time.sh), plus hors/b0t for D-hors's own reading; a missing source is a MISSING line at time.sh
+ARMS="a dflt hors b0t b bf bu bt bft but b4 b4t b4b b4bt b4h2 b4h2t b4h4 b4h4t c4ah2 c4ah2t c4ah4 c4ah4t c4ch2 c4ch2t c4ch4 c4ch4t c4avh4 c4avh4t c4cvh4 c4cvh4t"
+for cell in d32 d64 d128 d256 d1000 h32 w40; do for a in $ARMS; do
     f=$R/${a}_$cell.c; [ -f "$f" ] || continue
-    $CC -O2 -mavx2 -mbmi -mbmi2 -w -Dmain=genmain -I"$R" -c -o "$O/${a}_$cell.o" "$f" || fail "compile $a $cell"
+    case $a in b4*|c4*) XF="-mavx2 -mbmi -mbmi2";; *) XF="";; esac   # r216 F31: the SIMD-off arms compile as the scalar layer
+    $CC -O2 $XF -w -Dmain=genmain -I"$R" -c -o "$O/${a}_$cell.o" "$f" || fail "compile $a $cell"
     $CC -O2 -o "$O/t2_${a}_$cell" "$D/cjdrv.c" "$O/${a}_$cell.o" && $CC -O2 -o "$O/k_${a}_$cell" "$C/artcheck.c" "$O/${a}_$cell.o" || fail "link $a $cell"
 done; done
+# r216 F30: the per-probe counts on THIS box's libc rand() (decide.py reads hits and the walk histogram from them)
+$CC -O2 -I"$C" -o "$O/count" "$D/count.c" 2>/dev/null || $CC -O2 -DCJ_HEAD=0 -I"$C" -o "$O/count" "$D/count.c" || fail "count.c"
+$CC -O2 -mavx2 -mbmi -mbmi2 -DCJ_HEAD=4 -I"$C" -I"$D" -o "$O/cjcount" "$D/cjcount.c" || fail "cjcount.c"
+{ for c in "d 32" "d 64" "d 1000" "h 32" "w 40"; do for m in $MODES; do "$O/count" $m $c || exit 1; done; done; } \
+    >"$S/out/count_lin.txt" 2>&1 || fail "count ($S/out/count_lin.txt)"
+{ for c in "d 32" "d 64" "d 1000" "w 40" "w 1000"; do for m in $MODES; do "$O/cjcount" $m $c || exit 1; done; done; } \
+    >"$S/out/cjcount_lin.txt" 2>&1 || fail "cjcount ($S/out/cjcount_lin.txt)"
 python3 -I "$C/oracle_gen.py" "$S/cases.bin" 1 >"$S/oracle_gen.log" || fail "oracle_gen"
 bad=0; : >"$S/artcheck_lin.txt"
 for k in "$O"/k_*; do a=$(basename "$k"); cell=${a##*_}
@@ -90,21 +107,12 @@ for k in "$O"/k_*; do a=$(basename "$k"); cell=${a##*_}
 done
 [ "$bad" = 0 ] || fail "$bad timed arms disagree with the oracle ($S/artcheck_lin.txt)"
 for rnd in $ROUNDS; do
-    { uptime
-      while read -r cell cls K; do for m in $MODES; do for a in $ARMS; do
-          t=$O/t2_${a}_$cell; [ -x "$t" ] || continue
-          echo "$rnd lin $cell $a $(timeout 300 $PIN "$t" $m $cls $K)"
-      done; done; done <<'CELLS'
-d32 d 32
-d64 d 64
-d1000 d 1000
-h32 h 32
-w40 w 40
-CELLS
-      uptime; } >"$S/out/lin_$rnd.txt" 2>&1
+    CJ_PIN="$PIN" CJ_MODES="$MODES" bash "$D/time.sh" "$R" x86 "$rnd" rev2 >"$S/out/lin_$rnd.txt" 2>&1 \
+        || fail "time.sh round $rnd: missing or failed arms ($S/out/lin_$rnd.txt)"
 done
-TF=(); for rnd in $ROUNDS; do cp "$S/out/lin_$rnd.txt" "$S/out/lin_unroll_$rnd.txt"; TF+=("$S/out/lin_unroll_$rnd.txt"); done
-python3 -I "$D/tables.py" "${TF[@]}" >"$S/out/tables_lin.txt"; rc=$?
-tail -2 "$S/out/tables_lin.txt"
+TF=(); for rnd in $ROUNDS; do TF+=("$S/out/lin_$rnd.txt"); done
+if [ "$REH" = 1 ]; then DX=(--regimes "$(echo $MODES | tr ' ' ,)" --min-rounds 1); else DX=(); fi
+python3 -I "$D/decide.py" --counts "$S/out/count_lin.txt" --w 32 "${DX[@]}" "${TF[@]}" >"$S/out/decide_lin.txt"; rc=$?
+tail -3 "$S/out/decide_lin.txt"
 echo "classjump-dirtime: DONE rc=$rc"
 exit $rc

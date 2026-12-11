@@ -1,0 +1,12 @@
+[0-9a-f]{8}[\s\S][0-9a-f]{7}: 
+  loop: runs 36994 mismatches 6421
+  front: runs 36994 mismatches 6421
+  rev: runs 36994 mismatches 6421
+[0-9a-f]{12}(?s:.)[0-9a-f]{12}: 
+  loop: runs 27329 mismatches 3573
+  front: runs 27329 mismatches 3573
+  rev: runs 27329 mismatches 3573
+[0-9a-f]{16}: 
+  loop: runs 42392 mismatches 0
+  front: runs 42392 mismatches 0
+  rev: runs 42392 mismatches 0

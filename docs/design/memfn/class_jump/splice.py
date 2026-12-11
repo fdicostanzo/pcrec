@@ -17,6 +17,7 @@ import os
 import re
 import sys
 
+WF_SPAN_HEAD = 64   # memfn/src/window.h: the span forms' inline head (rev 2: unrolled rows cap here)
 MEMBERS = {
     'd': lambda b: 48 <= b <= 57,
     'h': lambda b: 48 <= b <= 57 or 97 <= b <= 102,
@@ -41,11 +42,15 @@ def body(order, IN):
     t = ['({ const unsigned char *s = (const unsigned char *)(subject); size_t n = subject_length; '
          'size_t p = scan_position, r = n; if (n >= %d) { const size_t last = n - %d; '
          'while (p <= last) { const size_t e = p + %d; if (!(%s)) { p = e + 1; continue; } ' % (K, K, K - 1, IN('s[e]'))]
-    for i in range(K - 1):
+    H = min(K - 1, WF_SPAN_HEAD)
+    for i in range(H):
         if order == 'f':
             t.append('if (!(%s)) { p += %d; continue; } ' % (IN('s[p + %d]' % i), i + 1))
         else:
             t.append('if (!(%s)) { p = e - %d; continue; } ' % (IN('s[e - %d]' % (i + 1)), i))
+    if H < K - 1:   # rev 2 [r216 F6]: past WF_SPAN_HEAD inline positions the row continues as J-loop (class_jump.md §2.3)
+        lo, hi = ('p + %d' % H, 'e') if order == 'f' else ('p', 'e - %d' % H)
+        t.append('{ size_t q = %s; while (q > %s && (%s)) q--; if (q > %s) { p = q; continue; } } ' % (hi, lo, IN('s[q - 1]'), lo))
     t.append('r = p; break; } } r; })')
     return ''.join(t)
 

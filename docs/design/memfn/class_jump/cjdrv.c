@@ -59,6 +59,6 @@ int main(int argc, char **argv)
         r[q] = (now() - t0) / it / n;
     }
     for (int a = 0; a < 7; a++) for (int c = a + 1; c < 7; c++) if (r[c] < r[a]) { double x = r[a]; r[a] = r[c]; r[c] = x; }
-    printf("%-10s %.4f ns/B (min %.4f max %.4f) matches %ld\n", mode, r[3], r[0], r[6], hits);
+    printf("%-10s %.6f ns/B (min %.6f max %.6f) matches %ld\n", mode, r[3], r[0], r[6], hits);
     return 0;
 }

@@ -8,9 +8,9 @@ D=$(cd "$(dirname "$0")" && pwd); C=$D/../classscan; CASES=$1; S=$2; mkdir -p "$
 mk() {  # DIR HEADER-SOURCE
   local d=$1; mkdir -p "$d"; cp "$C/classscan.h" "$D/cj_comp.h" "$d/"; cp "$2" "$d/cj.h"
   sed -e 's/#include "classscan.h"/#include "cj.h"/' \
-      -e 's/^static const struct { const char \*name; fn f; } V\[\] = {$/static size_t vB4(const unsigned char *s, size_t n, size_t p) { return cs_B4(s, n, p); }\nstatic size_t vB4b(const unsigned char *s, size_t n, size_t p) { return cs_B4b(s, n, p); }\nstatic size_t vB4f(const unsigned char *s, size_t n, size_t p) { return cs_B4f(s, n, p); }\nstatic size_t vB4h(const unsigned char *s, size_t n, size_t p) { return cs_B4h(s, n, p); }\nstatic size_t vC4a(const unsigned char *s, size_t n, size_t p) { return cs_C4a(s, n, p); }\nstatic size_t vC4b(const unsigned char *s, size_t n, size_t p) { return cs_C4b(s, n, p); }\nstatic size_t vC4c(const unsigned char *s, size_t n, size_t p) { return cs_C4c(s, n, p); }\n&/' \
-      -e 's/    { "A", vA }, { "B", vB }, { "C", vC }, { "C2", vC2 }, { "REF", vR },/    { "B", vB }, { "B4", vB4 }, { "B4b", vB4b }, { "B4f", vB4f }, { "B4h", vB4h }, { "C4a", vC4a }, { "C4b", vC4b }, { "C4c", vC4c },/' \
-      -e 's/(versions A B C C2 REF x 2/(versions B B4 B4b B4f B4h C4a C4b C4c x 2/' \
+      -e 's/^static const struct { const char \*name; fn f; } V\[\] = {$/static size_t vB4(const unsigned char *s, size_t n, size_t p) { return cs_B4(s, n, p); }\nstatic size_t vB4b(const unsigned char *s, size_t n, size_t p) { return cs_B4b(s, n, p); }\nstatic size_t vB4f(const unsigned char *s, size_t n, size_t p) { return cs_B4f(s, n, p); }\nstatic size_t vB4h(const unsigned char *s, size_t n, size_t p) { return cs_B4h(s, n, p); }\nstatic size_t vC4a(const unsigned char *s, size_t n, size_t p) { return cs_C4a(s, n, p); }\nstatic size_t vC4b(const unsigned char *s, size_t n, size_t p) { return cs_C4b(s, n, p); }\nstatic size_t vC4c(const unsigned char *s, size_t n, size_t p) { return cs_C4c(s, n, p); }\nstatic size_t vC4av(const unsigned char *s, size_t n, size_t p) { return cs_C4av(s, n, p); }\nstatic size_t vC4cv(const unsigned char *s, size_t n, size_t p) { return cs_C4cv(s, n, p); }\n&/' \
+      -e 's/    { "A", vA }, { "B", vB }, { "C", vC }, { "C2", vC2 }, { "REF", vR },/    { "B", vB }, { "B4", vB4 }, { "B4b", vB4b }, { "B4f", vB4f }, { "B4h", vB4h }, { "C4a", vC4a }, { "C4b", vC4b }, { "C4c", vC4c }, { "C4av", vC4av }, { "C4cv", vC4cv },/' \
+      -e 's/(versions A B C C2 REF x 2/(versions B B4 B4b B4f B4h C4a C4b C4c C4av C4cv x 2/' \
       "$C/oracle_test.c" > "$d/cj_oracle.c"
   grep -q '"B4h", vB4h' "$d/cj_oracle.c" || { echo "oracle.sh: version table not swapped"; exit 2; }
   gcc-16 -O2 -march=armv8-a ${CJ_CFLAGS:-} -o "$d/t" "$d/cj_oracle.c"
@@ -60,3 +60,7 @@ mutc lastup_keep_first    's/if (m) x = bs + CJ_HI(m);/if (m \&\& x == CJ_NONE) 
 mutc lastup_no_tail       's/    if (bs < q) {/    if (0) {/'
 mutc lastup_tail_below_p  's/const size_t ts = q >= p + CJ_W ? q - CJ_W : p;/const size_t ts = q >= CJ_W ? q - CJ_W : 0;/'
 mut b4b_known_over     '/cs_B4b(const/,/^}/s/        g = e + 1;/        g = e + 2;/'
+# rev 2 ([r216 F10]): the F-v rows (cs_C4av, cs_C4cv), whose default status rev 1 never oracle-ran
+mutc fv_g_past_e          '/cs_C4av(const/,/^}/s/        g = e + 1;/        g = e + 2;/'
+mutc fv_resume_r+2        '/cs_C4av(const/,/^}/s/        p = r + 1;/        p = r + 2;/'
+mutc fv_no_last_guard     '/cs_C4cv(const/,/^}/s/        if (r > last) return n;/        ;/'

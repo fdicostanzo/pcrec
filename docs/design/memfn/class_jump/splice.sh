@@ -18,7 +18,7 @@ for f in "$R"/b_*.c "$R"/bt_*.c; do
     sed -e "s/#include \"classscan.h\"/#define CJ_HEAD $h\\n#include \"cj.h\"/" -e "s/scan_position = cs_B(subject/scan_position = cs_B4h(subject/" "$f" > "$out"
     grep -q "cs_B4h(subject" "$out" && grep -q "define CJ_HEAD $h" "$out" || { echo "splice.sh: no swap in $out"; exit 2; }
   done
-  for h in 0 4; do for v in a b c; do   # R-6's compositions (cj_comp.h cs_C4a/b/c): c4VhH (c4VhHt over bt_)
+  for h in 0 2 4; do for v in a b c av cv; do   # R-6's compositions (cj_comp.h cs_C4a/b/c; rev 2: head 2 and the F-v rows av/cv, [r216 F6/F10]): c4VhH (c4VhHt over bt_)
     out="$R/c4${v}h${h}${suf}_$cell.c"
     sed -e "s/#include \"classscan.h\"/#define CJ_HEAD $h\\n#include \"cj.h\"/" -e "s/scan_position = cs_B(subject/scan_position = cs_C4$v(subject/" "$f" > "$out"
     grep -q "cs_C4$v(subject" "$out" && grep -q "define CJ_HEAD $h" "$out" || { echo "splice.sh: no swap in $out"; exit 2; }

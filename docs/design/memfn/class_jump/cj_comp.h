@@ -19,6 +19,9 @@
  *          rightmost miss y in [lo, z-K), the match y+1 (p if none). Not found (the cap: the run
  *          reaches past e+K): as 4a's back step, and [r, e+1+K) is then known, so r matches with no
  *          forward confirm.
+ *   cs_C4av, cs_C4cv (class_jump.md rev 2, [r216 F10]): 4a and 4c with the forward confirm's F-v resume
+ *          (V's block test read as a BOOL: a failure resumes at r + 1 with the known floor g = e + 1,
+ *          never past the failing lane); the F-lane rows (cs_C4a, cs_C4c) resume past m + 1.
  *   cs_C4c JUMP-BACK-FULL-WIDTH (the owner's second): [lo, q) by blocks UP, keeping the LAST miss x
  *          (the gap bookkeeping: a later block's miss replaces an earlier one). Ascending loads only;
  *          it always reads all of [lo, q). None: p matches. Else as 4a: r = x+1, V's forward confirm.
@@ -169,6 +172,23 @@ CS_INL size_t cs_C4b(const unsigned char *s, size_t n, size_t pos)
     return n;
 }
 
+/* F-v (rev 2, [r216 F10]): the forward confirm as a bool; [r + 1, e] members, so g = e + 1 */
+CS_INL size_t cs_C4av(const unsigned char *s, size_t n, size_t pos)
+{
+    CJ_PROLOGUE()
+    while (p <= last) {
+        CJ_PROBE_HEAD()
+        const size_t x = cjc_back(s, p, lo, q, &T);
+        if (x == CJ_NONE) return p;
+        const size_t r = x + 1;
+        if (r > last) return n;
+        if (cjc_fwd(s, e + 1, r + K, &T) == CJ_NONE) return r;
+        p = r + 1;
+        g = e + 1;
+    }
+    return n;
+}
+
 CS_INL size_t cs_C4c(const unsigned char *s, size_t n, size_t pos)
 {
     CJ_PROLOGUE()
@@ -182,6 +202,22 @@ CS_INL size_t cs_C4c(const unsigned char *s, size_t n, size_t pos)
         if (m == CJ_NONE) return r;
         p = m + 1;
         g = p;
+    }
+    return n;
+}
+/* F-v (rev 2, [r216 F10]): as cs_C4av over 4c's up-walk */
+CS_INL size_t cs_C4cv(const unsigned char *s, size_t n, size_t pos)
+{
+    CJ_PROLOGUE()
+    while (p <= last) {
+        CJ_PROBE_HEAD()
+        const size_t x = cjc_lastup(s, p, lo, q, &T);
+        if (x == CJ_NONE) return p;
+        const size_t r = x + 1;
+        if (r > last) return n;
+        if (cjc_fwd(s, e + 1, r + K, &T) == CJ_NONE) return r;
+        p = r + 1;
+        g = e + 1;
     }
     return n;
 }
