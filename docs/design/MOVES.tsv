@@ -15,3 +15,13 @@ docs/design/checkers.md	docs/design/checkers/checkers.md	2026-12-11
 docs/design/checkers_arch.md	docs/design/checkers/checkers_arch.md	2026-12-11
 docs/design/checkers_d27_extract.md	docs/design/checkers/checkers_d27_extract.md	2026-12-11
 docs/design/checkers_model/	docs/design/checkers/checkers_model/	2026-12-11
+docs/design/engine_m4.md	docs/design/backtracking_vm/engine_m4.md	2026-12-11
+docs/design/match_api_m4.md	docs/design/backtracking_vm/match_api_m4.md	2026-12-11
+docs/design/design_callout_abi.md	docs/design/backtracking_vm/design_callout_abi.md	2026-12-11
+docs/design/k18_memo_design.md	docs/design/backtracking_vm/k18_memo_design.md	2026-12-11
+docs/design/k18_measurements/	docs/design/backtracking_vm/k18_measurements/	2026-12-11
+docs/design/k23_impl/	docs/design/backtracking_vm/k23_impl/	2026-12-11
+docs/design/mrl_impl/	docs/design/backtracking_vm/mrl_impl/	2026-12-11
+docs/design/m46a_impl/	docs/design/backtracking_vm/m46a_impl/	2026-12-11
+docs/design/k24bisect_impl/	docs/design/backtracking_vm/k24bisect_impl/	2026-12-11
+docs/design/m46e_impl/	docs/design/backtracking_vm/m46e_impl/	2026-12-11

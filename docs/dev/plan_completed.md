@@ -1587,7 +1587,7 @@ Known M1 limitations (tracked for later milestones):
   any flag remains a deliberate re-measurement event.
 
 - [M4.1] STATE:completed (2026-08-14, merge 65b16c6) — DESIGN: the MATCH-API FREEZE document
-  (docs/design/match_api_m4.md). Collects every ruled obligation into one
+  (docs/design/backtracking_vm/match_api_m4.md). Collects every ruled obligation into one
   freezable contract: the rx_span → `ptrdiff_t[2]` pair break (D38 Q12 —
   a DD-3 versioning event at the M4 boundary, D37's announced-boundary
   shape), the caps array + RX_NCAPS/RX_UNSET surface satisfying subst
@@ -1613,7 +1613,7 @@ Known M1 limitations (tracked for later milestones):
   that step's close.
 
 - [M4.2] STATE:completed (2026-08-14, merge b726386) — DESIGN: the ENGINE document, its own design
-  doc at docs/design/engine_m4.md (Frank, 2026-08-14) — the
+  doc at docs/design/backtracking_vm/engine_m4.md (Frank, 2026-08-14) — the
   backtracking VM as EMITTED SPECIALIZED C (no runtime interpreter, per
   the project mandate), capture tracking with PCRE2's leftmost/priority
   semantics, DD-2's step budget (robustness tier, not a security
@@ -1698,7 +1698,7 @@ Known M1 limitations (tracked for later milestones):
   CORRECTED 2026-08-14 (R21 C-4): this clause previously said "rx_span
   becomes the pair type" and "(empty-ref) group index retrofitted",
   both stale against D44's search-signature reshape and D43.1's rx_info
-  fold — see docs/design/match_api_m4.md §1.0/§5. Coverage
+  fold — see docs/design/backtracking_vm/match_api_m4.md §1.0/§5. Coverage
   conservation per the STD1 re-baseline shape: suite populations
   conserved and accounted, one announced break commit. AMENDED
   2026-08-14 (D42, D43): the same boundary also carries the
@@ -1837,7 +1837,7 @@ Known M1 limitations (tracked for later milestones):
 
 - [K18-FIX] STATE:completed 2026-08-15 (lane k18-rewrite, branch
   `k18-rewrite`) — IMPL: the path-sensitive epsilon closure, built from
-  `docs/design/k18_memo_design.md` as amended by R23. Scheduled DESIGN-FIRST
+  `docs/design/backtracking_vm/k18_memo_design.md` as amended by R23. Scheduled DESIGN-FIRST
   at R21 close and gating [M4.6]; that gate is now DISCHARGED.
   `src/ir/dfa.c`'s closure memo is keyed on (state, OPEN-LOOP CONTEXT) and
   the empty-iteration redirect fires on "this loop is OPEN on my path",
@@ -2085,7 +2085,7 @@ Known M1 limitations (tracked for later milestones):
   milestone (Frank, 2026-08-17, D50 — evidence-gated, new row
   [ENG-ISL]). What M4.6 actually delivers, as substeps:
   - [M4.6a] STATE:completed 2026-08-17 — BUDGET CALIBRATION done
-    (lane m46a merged 0078ce1; docs/design/m46a_impl/ carries the
+    (lane m46a merged 0078ce1; docs/design/backtracking_vm/m46a_impl/ carries the
     instrument + archived sweep; §4.6 EXTENDED to all four bounds via
     one real-meter run, DEFAULT-engine numbers only — the forced
     --engine=vm split was the sweep's key methodological catch).
@@ -2132,7 +2132,7 @@ Known M1 limitations (tracked for later milestones):
     lacks median/spread; re-run only after a driver upgrade or when a
     K answer is actually needed.
   - [M4.6c] STATE:completed (2026-08-17, same session start-to-accept) —
-    K23 DESIGN-FIRST note, **ACCEPTED**: docs/design/k23_impl/
+    K23 DESIGN-FIRST note, **ACCEPTED**: docs/design/backtracking_vm/k23_impl/
     k23_design.md on lane/k23 (31 commits, docs-only). MRL PRUNING
     recommended and twice-panel-verified (R26 + same-day verification:
     the lattice-rounded clamp, stride/residue corpus, 1,059 cells /
@@ -2222,7 +2222,7 @@ Known M1 limitations (tracked for later milestones):
     established price for a selection axis). Both items' seams are left
     exactly as engine_m4.md designed them, unimplemented; three independent
     pinned runs (taskset, best-of-9) archived per D35 in
-    `docs/design/m46e_impl/out/`, probes in `docs/design/m46e_impl/probes/`,
+    `docs/design/backtracking_vm/m46e_impl/out/`, probes in `docs/design/backtracking_vm/m46e_impl/probes/`,
     engine_m4.md's ASK-6/§2.2 item 4/§6.4 carry the findings in place. No
     runtime match code touched — see the lane's own CLAUDE.md for the full
     validation-scope reasoning.
@@ -2521,7 +2521,7 @@ Known M1 limitations (tracked for later milestones):
     the SOURCE spelling, not 3, the matched-byte count — the cell that
     would catch a field reporting the wrong one). test-codegen 41/41,
     test-cli 260/260, test-registry (incl. PC-4 62,872 cells) clean.
-    Contract text: docs/design/match_api_m4.md §5's `rx_info` layout table
+    Contract text: docs/design/backtracking_vm/match_api_m4.md §5's `rx_info` layout table
     already carries `pattern_len` at D44.5's own ruling — no further
     contract-text change needed; [M4.7f]'s spec graduation inherits it
     as-is. docs/dev/known_issues.md K9 gets a dated landed-note; K9 STAYS
@@ -5157,7 +5157,7 @@ plan_completed.md's 2026-08-14 group; the subst-template design note
 merged 3d5a9e8 with all fourteen of §9's questions fully ruled
 (docs/design/variables_and_replace/subst_template_design.md); the M4-CALLOUTS callout-ABI
 alignment proposal has its rulings applied
-(docs/design/design_callout_abi.md) with only the syntax spelling (§6 Q5)
+(docs/design/backtracking_vm/design_callout_abi.md) with only the syntax spelling (§6 Q5)
 and the embedded-code restrictions (§6 Q6) left open. [M4.0] EXPANDED
 into substeps M4.1–M4.7 (2026-08-14, Frank's go). AS OF THE NINETEENTH
 SESSION'S CLOSE (2026-08-14): M4.1, M4.2 and M4.3 are ALL COMPLETED —

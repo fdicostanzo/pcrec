@@ -19,7 +19,7 @@
  * Generated code is self-contained: no dependency on pcrec at build or run
  * time.
  *
- * [M4.4] (docs/design/match_api_m4.md, the MATCH-API FREEZE): the API BREAK
+ * [M4.4] (docs/design/backtracking_vm/match_api_m4.md, the MATCH-API FREEZE): the API BREAK
  * lands mechanically here. `<prefix>_span`/`emit_span_typedef` are RETIRED
  * (D44.2) in favor of a caps-array `<prefix>_search` parameter that is
  * already its FINAL shape; the fixed-literal ABI types (`rx_ctx`,
@@ -615,7 +615,7 @@ static void emit_search_decl(StrBuf *sb, Ctx *cx, bool twin)
  * [K24] `noclone` IS THE FIX FOR K24 AND MUST NOT BE DELETED — it is not
  * decoration and it is not a micro-optimization. Full evidence chain:
  * docs/dev/known_issues.md K24 (closure entry) and
- * docs/design/k24bisect_impl/ (the bisect note plus this lane's head-to-head).
+ * docs/design/backtracking_vm/k24bisect_impl/ (the bisect note plus this lane's head-to-head).
  *
  * WHAT IT PREVENTS: gcc -O2's partial-inlining pass (`-fpartial-inlining`,
  * on by default) sees this function's cheap entry guard in front of a large
@@ -2298,7 +2298,7 @@ static void emit_rx_abi_types(StrBuf *sb)
          * inconsistency (a width analysis disagreeing with what the
          * emitter walked, src/gen/emit_vm.c's lookbehind negative-arm
          * end-check), never a resource give-up. F2's obligation
-         * (docs/design/design_callout_abi.md) is exactly this: a composed
+         * (docs/design/backtracking_vm/design_callout_abi.md) is exactly this: a composed
          * call site invoking an rx_matchfn once enforced
          * `if (ret < PCREC_ERR_FLOOR) __builtin_trap();`; D163 addendum 6
          * Q3 superseded that for INTERNAL: a call site PROPAGATES it, as a

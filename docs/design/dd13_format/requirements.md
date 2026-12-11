@@ -327,7 +327,7 @@ APPROACH.md names "derived-law-plus-induction" as a real, already-used
 method: "the K23-region method: prove a closed-form law by exhaustive
 small-N induction, generate expectations from the law, re-verify
 independently" — this is not hypothetical, it is the method
-`docs/design/k23_impl/CLAUDE.md`'s design note actually used). The format
+`docs/design/backtracking_vm/k23_impl/CLAUDE.md`'s design note actually used). The format
 needs a place to carry: a set of tier tags, a hazard-class tag, a size
 class, and a verification-method tag PER CASE (not per file — APPROACH.md
 §5 is explicit that expectations can legitimately be verified by different

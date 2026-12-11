@@ -19,7 +19,7 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
 
 - Emission is DISCOVERED-BY-EMITTING for some facts (`Job.enc_mask`, class pool, cursor local, `has_push`): the prologue is written AFTER the program body; `job->enc_mask` is copied before use per the timing rule in `enc/CLAUDE.md`.
 - Strategy-denial and force-pair flags are masked out of `rx_info.flags` (`emit_info_def`; mask DERIVED from `src/core/axes.def` minus the `kept` set, [FLAGBITS]): an axis that changes no answer must not make behaviorally identical artifacts differ; the activity record is `<PREFIX>_VM_STRATS` etc.
-- `<prefix>_search` carries `__attribute__((noclone))` ([K24]): do NOT delete as decoration or replace with `hot`/`cold`; the lever must live in emitted text. One site serves both engines (`emit_search_head`). Reasoning: docs/dev/known_issues.md K24, docs/design/k24bisect_impl/k24_fix_note.md.
+- `<prefix>_search` carries `__attribute__((noclone))` ([K24]): do NOT delete as decoration or replace with `hot`/`cold`; the lever must live in emitted text. One site serves both engines (`emit_search_head`). Reasoning: docs/dev/known_issues.md K24, docs/design/backtracking_vm/k24bisect_impl/k24_fix_note.md.
 
 ## [FINDALL-NEXT] lane iterland: additions carried from lane/itertri (verbatim)
 

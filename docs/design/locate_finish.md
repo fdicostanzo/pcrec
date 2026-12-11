@@ -209,7 +209,7 @@ A locator is a DFA walk with four parameters:
 | **seed** | `search_from` with every start state live (the unanchored forward scan); a candidate position (a NEXT row's hit, `hit − k`, the predecessor byte + 1); the END of a match (RECOVER); the subject end `n` and `n − 1` (REVEND); a landmark hit `j` (rev-inner); the caller's position (the match-here entry, `[r2 C1]`) |
 | **direction** | forward; reverse |
 | **slice** | the whole pattern; the prefix `P` of `P·L·S` (rev-inner) |
-| **language** | EXACT (the capture-erased pattern, D31: the same machine, `engine_m4.md` §6.1) or a SUPERSET (lookaround → ε, atomic transparent, count collapse, and §4.5's backreference relaxation; `pf_know.md` §0: `L(P) ⊆ L(erase(P))` for every erasure `src/ir/nfa.c` performs) |
+| **language** | EXACT (the capture-erased pattern, D31: the same machine, `backtracking_vm/engine_m4.md` §6.1) or a SUPERSET (lookaround → ε, atomic transparent, count collapse, and §4.5's backreference relaxation; `pf_know.md` §0: `L(P) ⊆ L(erase(P))` for every erasure `src/ir/nfa.c` performs) |
 
 A locator may be a COMPOSITE: the shipped forward+reverse locator is the chain
 WINDOW → PRESENCE → FIRST → NEXT → (VERIFIER: the forward machine) → RECOVER, every

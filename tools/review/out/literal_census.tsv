@@ -6621,7 +6621,7 @@ src/gen/emit_vm.c	8847	STR	" instead of refusing (SEL-1)"	" instead of refusing 
 src/gen/emit_vm.c	8854	NUM	0	int nisl = 0, ncallout = 0;
 src/gen/emit_vm.c	8854	NUM	0	int nisl = 0, ncallout = 0;
 src/gen/emit_vm.c	8855	NUM	0	for (int i = 0; i < v->nev; i++) {
-src/gen/emit_vm.c	8860	STR	"# pcrec VM program listing (DD-8; docs/design/engine_m4.md S10)\n"	pcrec_sb_puts(o, "# pcrec VM program listing (DD-8; docs/design/engine_m4.md S10)\n");
+src/gen/emit_vm.c	8860	STR	"# pcrec VM program listing (DD-8; docs/design/backtracking_vm/engine_m4.md S10)\n"	pcrec_sb_puts(o, "# pcrec VM program listing (DD-8; docs/design/backtracking_vm/engine_m4.md S10)\n");
 src/gen/emit_vm.c	8861	STR	"#\n"	pcrec_sb_puts(o, "#\n");
 src/gen/emit_vm.c	8862	STR	"# Produced BY the emitter's own walk, not by a second walk over the\n"	pcrec_sb_puts(o, "# Produced BY the emitter's own walk, not by a second walk over the\n");
 src/gen/emit_vm.c	8863	STR	"# AST: every row below was written by the same call that wrote the\n"	pcrec_sb_puts(o, "# AST: every row below was written by the same call that wrote the\n");

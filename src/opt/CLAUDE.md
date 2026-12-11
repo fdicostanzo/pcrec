@@ -146,7 +146,7 @@ that live here because an error in them is silent (wrong answers, no warning).
 
 ## Pointers
 
-APPROACH.md §5; docs/design/engine_m4.md (§2.5, §5.1, §5.2, §6.1); eng_brep_design.md;
+APPROACH.md §5; docs/design/backtracking_vm/engine_m4.md (§2.5, §5.1, §5.2, §6.1); eng_brep_design.md;
 atomic_groups_design.md; subroutines_design.md (§3-§5, §8-§9); lookaround_design.md;
 utf8_design.md §2; offset_k_skip.md; opt5 docs (docs/dev/opt5_step0_profile.md,
 docs/design/opt5_step2_twopass.md); poss_arms.md; dec_fallback.md; reqpos_2b.md;

@@ -30,7 +30,7 @@ docs/design/m6read_samples/dfa_after.h
 docs/design/m6read_samples/dfa_before.h
 docs/design/m6read_samples/vm_after.h
 docs/design/m6read_samples/vm_before.h
-docs/design/match_api_m4.md
+docs/design/backtracking_vm/match_api_m4.md
 docs/design/memfn/integration.md
 docs/design/memfn/isa_evaluation.md
 docs/design/memfn/isa_selection.md

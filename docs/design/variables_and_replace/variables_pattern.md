@@ -349,7 +349,7 @@ pcrec_has_linked_call(root)` (`:648`, `[DD-14]`'s own precedent for exactly
 this shape — module `recursion`'s subroutine calls, `internal.h:4398`), each
 feeding a `-fprefilter` refusal that names the construct in its own text
 (`:653-657`). A VM-only pattern normally still gets a hybrid DFA prefilter
-(`../engine_m4.md` §6.1, `[OPT-4]`), so "VM-only" and "no prefilter" are two
+(`../backtracking_vm/engine_m4.md` §6.1, `[OPT-4]`), so "VM-only" and "no prefilter" are two
 facts with two mechanisms, and `A_VAR` needs the second one stated: `src/ir/
 nfa.c`'s `compile_ast` (`:583`, switch `:586`) sends `A_BREF` and a linked
 `A_CALL` to a loud internal error at `:908` — "a backreference and a linked
@@ -508,7 +508,7 @@ before the seam entry is called.
 
 ### 4.2 The callout-ABI precedent, and where it draws the line differently than the withdrawn draft thought
 
-`../design_callout_abi.md` §1.1 is worth citing precisely, because it is the
+`../backtracking_vm/design_callout_abi.md` §1.1 is worth citing precisely, because it is the
 nearest thing in the tree to "caller-supplied data reaching the engine," and
 its ruling constrains this design's shape without supplying it directly:
 

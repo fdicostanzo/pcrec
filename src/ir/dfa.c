@@ -867,7 +867,7 @@ static void marks_next(Marks *mk)
  * arrivals that LAND on a loop entry, and K18 was the arrival that has to
  * reach one THROUGH an already-seen ordinary epsilon state, which the global
  * memo killed one hop short. Read docs/dev/known_issues.md K17 and K18
- * together, and docs/design/k18_memo_design.md §1 for the traced example.
+ * together, and docs/design/backtracking_vm/k18_memo_design.md §1 for the traced example.
  *
  * The repair keys the memo on (state, OPEN-LOOP CONTEXT) and re-states the
  * redirect as "this loop is OPEN on my path". BOTH halves are needed and

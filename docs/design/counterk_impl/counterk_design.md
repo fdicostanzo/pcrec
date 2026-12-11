@@ -3,7 +3,7 @@
 The [ENG-BREP] COUNTER-K lane's design note, written BEFORE the code on this
 project's design-first precedent (K18's scheduling, the possessify and
 rung-select lanes' own notes). Design of record: `../eng_brep_design.md` §4
-(the K axis), `../engine_m4.md` §2.5 (the ladder) and §4 (the step budget and
+(the K axis), `../backtracking_vm/engine_m4.md` §2.5 (the ladder) and §4 (the step budget and
 DD-2's two bounds). Rulings consumed: D45 (+ its three addenda), D46
 (observability + controllability), D47 (all six ENG-BREP rulings, D47.1's
 ladder order and D47.2's K-as-a-named-constant most of all), D47's ADDENDUM
@@ -174,7 +174,7 @@ possessive shape.
 
 ### 2.1 It is a TRAILED SLOT in `stv`, one per quantifier
 
-`../engine_m4.md` §2.4's `stv` layout table already has the row —
+`../backtracking_vm/engine_m4.md` §2.4's `stv` layout table already has the row —
 "bounded-repeat counters (`{m,n}`)" — with no producer today
 (`nstate = 2*ncaps + nguard + nlow + nmark + 3*nrev`, no counter term). This
 rung fills it in, allocated by a `vm_slot_ctr` base following `vm_slot_mark`'s
@@ -198,7 +198,7 @@ coincidence" without giving the reason. The reason is §2.2.
 ### 2.2 Why the counter is a trailed slot: two alternatives, two different failures
 
 The tempting alternative is to keep the counter untrailed, the way `pos` and
-the cursor are kept untrailed (`../engine_m4.md` §2.5's ruled discipline: "a
+the cursor are kept untrailed (`../backtracking_vm/engine_m4.md` §2.5's ruled discipline: "a
 resume frame IS its save point"), and save it in the resume frame. It is even
 FREE: the emitted frame is `{const void *k; size_t pos; unsigned mark;}`, which
 gcc lays out at 24 bytes with four bytes of tail padding, and an `unsigned it`
@@ -1063,7 +1063,7 @@ recorded at `emit_vm.c:1743-1748`.
 **Under the ruling the returned value is the NEW code, not `R_STEPS`**
 (`../../dev/decisions.md` D47 SECOND ADDENDUM). Mechanically this costs one
 more internal sentinel beside `RX_INTERNAL_STEPS` and one more arm in the
-search wrapper's translation (`../engine_m4.md` §4.4's
+search wrapper's translation (`../backtracking_vm/engine_m4.md` §4.4's
 `if (r == RX_INTERNAL_STEPS) return RX_ERR_STEPS;`) — and it BUYS the thing
 the ruling was taken for: a caller that hits the new bound is told the forward
 work blew up, not that it ran out of backtracks. §10.5 proposes the spellings.
@@ -1663,7 +1663,7 @@ retracted rather than that it vanished.
 > the recommendation below was adopted on its stated grounds**: the bare
 > `<prefix>_match` carries the distinct negative codes, D42.3's collapse is
 > superseded, the `< -1` space partitions into a give-up block and an abort
-> block with a NAMED floor, and `../design_callout_abi.md` F2's trap respells
+> block with a NAMED floor, and `../backtracking_vm/design_callout_abi.md` F2's trap respells
 > against that floor. **(3) The §10.5.3 spellings are manager-accepted as
 > proposed**, including the two things they deliberately did NOT settle
 > (`RX_ERR_WORK`'s numeric value stays unpinned against ASK 5's
@@ -1706,7 +1706,7 @@ number on Frank's desk for a reason.
 > must change does not exist yet.**
 
 The question, restated. `<prefix>_search` already returns distinct negative
-codes (`RX_ERR_STEPS`, `RX_ERR_FRAMES`; D42.3, `../match_api_m4.md` §1) and
+codes (`RX_ERR_STEPS`, `RX_ERR_FRAMES`; D42.3, `../backtracking_vm/match_api_m4.md` §1) and
 `<prefix>_match_caps` is proposed to (§3.1, "NOT an `rx_matchfn` … its
 negative return space below `-1` is pcrec's own"). Only the bare
 `<prefix>_match` collapses give-up to −1, and D42.3's own text says why: the
@@ -1720,7 +1720,7 @@ What each caller class must do:
 | caller of `<prefix>_match` | (a) status quo: −1 collapse | (b) uniform distinct codes |
 |---|---|---|
 | direct embedder, hand-written C | cannot tell "no match" from any of three give-ups; must abandon the anchored primitive for `<prefix>_search`/`_match_caps` to find out | `ret >= 0` matched, `ret == -1` no match, any other negative is a give-up code naming WHICH bound; `if (ret < 0)` code is unaffected, only exact `== -1` tests move |
-| generated callout call site (composition, `../design_callout_abi.md` §1.1) | three lines: advance on `>= 0`, fail this path on `-1`, `__builtin_trap()` below — and an inner give-up silently becomes a path failure, so the OUTER can report a clean match or no-match where a bound was actually blown | one line more: propagate the code up before the trap check, and derive the trap's floor rather than writing `-1`. **This codegen does not exist** — module `callouts` has no producer |
+| generated callout call site (composition, `../backtracking_vm/design_callout_abi.md` §1.1) | three lines: advance on `>= 0`, fail this path on `-1`, `__builtin_trap()` below — and an inner give-up silently becomes a path failure, so the OUTER can report a clean match or no-match where a bound was actually blown | one line more: propagate the code up before the trap check, and derive the trap's floor rather than writing `-1`. **This codegen does not exist** — module `callouts` has no producer |
 | embedder-WRITTEN callout (same typedef, opposite direction) | has no spelling for "I gave up": anything below −1 traps the process, so its only option is −1 and the fact is lost | gains a legitimate way to report exhaustion from its own bounded work — a capability, not just a diagnostic |
 | `rx_renderfn` (`../variables_and_replace/subst_template_design.md`: `rx_matchfn` plus an output buffer) | inherits whichever contract `rx_matchfn` has | inherits it too, at no cost of its own |
 
@@ -1745,7 +1745,7 @@ has ZERO emitted instances today. `emit_vm.c:131` marks `VE_CALLOUT`
 "reserved: no producer (module 'callouts')" and `emit_vm.c:2562` emits "(none:
 module 'callouts' has no producer)" into the artifact's own listing, so no
 generated file anywhere contains `if (ret < -1) __builtin_trap();`. The rule
-is a design obligation (`../design_callout_abi.md` F2) with nothing yet
+is a design obligation (`../backtracking_vm/design_callout_abi.md` F2) with nothing yet
 obeying it, and changing an obligation costs a paragraph where changing a
 generator costs a migration.
 
@@ -1769,15 +1769,15 @@ else.
 ### 10.5.3 Names for the new surface — ACCEPTED AS PROPOSED (D49)
 
 Spellings only — the mechanism is ruled, the names are not. Each follows the
-convention its neighbours already set (`../match_api_m4.md` §5's `rx_info`
-member list; `emit_vm.c`'s existing defaults; `../engine_m4.md` §4.4's
+convention its neighbours already set (`../backtracking_vm/match_api_m4.md` §5's `rx_info`
+member list; `emit_vm.c`'s existing defaults; `../backtracking_vm/engine_m4.md` §4.4's
 internal-to-external translation).
 
 | what | PROPOSED | where, and the sibling it matches |
 |---|---|---|
 | `rx_info` member | `int64_t work_budget;` | beside `step_budget` in D44.5's scalar group; **`-1` = none**, exactly `step_budget`'s sentinel. "Budget" and not "capacity" because it DEPLETES — `frame_capacity` is a stack depth, this is a quantity spent |
 | emitted error code | `RX_ERR_WORK` | beside `RX_ERR_STEPS` / `RX_ERR_FRAMES`. **Do NOT pin its value to −4 in this note**: ASK 5's `RX_ERR_TRAIL` (§10.3) wants a value from the same space and landing order decides which gets which |
-| internal sentinel | `RX_INTERNAL_WORK` | beside `RX_INTERNAL_STEPS`; the search wrapper gains one translation arm (`../engine_m4.md` §4.4) |
+| internal sentinel | `RX_INTERNAL_WORK` | beside `RX_INTERNAL_STEPS`; the search wrapper gains one translation arm (`../backtracking_vm/engine_m4.md` §4.4) |
 | emitted default | `VM_DEFAULT_WORK_BUDGET` | `src/gen/emit_vm.c`, beside `VM_DEFAULT_STEP_BUDGET 1000000LL`. **NOT `src/core/limits.h`** — see the note below |
 | public sentinels, IF it gets its own flag | `PCREC_WORK_BUDGET_DEFAULT = 0`, `PCREC_WORK_BUDGET_NONE = -1` | `lib/pcrec.h`, matching the `PCREC_STEP_BUDGET_*` pair exactly |
 | CLI | `--work-budget=N`, value only | no `--fno-work-budget` in v1 — see the gating proposal below |

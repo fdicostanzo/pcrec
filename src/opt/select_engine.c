@@ -1,4 +1,4 @@
-/* Per-pattern engine selection (docs/design/engine_m4.md §5).
+/* Per-pattern engine selection (docs/design/backtracking_vm/engine_m4.md §5).
  *
  * Before [M4.5b] this was one `if` inline in compile.c's driver, and it chose
  * between the two DFA SHAPES (ENG_UNANCH vs ENG_ATTEMPT) rather than between

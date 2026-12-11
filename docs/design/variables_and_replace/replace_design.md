@@ -1886,7 +1886,7 @@ shipped).
 | 7 | first vs global as a GENERATION AXIS (two emitted functions) | std §5.3; this note §4.3 | the loop is the iterator's; the element renders ONE match | **SUPERSEDED** — no axis; R2.4's `limit` |
 | 8 | several templates over one matcher as entries of one file, `--replace` repeatable | std §5.5; D38 Q7; this note §4.4 | D88 add. 1: one exported call interface per file | **SUPERSEDED** — one template per subst artifact; 1:N and M:N by linking (R2.5) |
 | 9 | references resolved and bounds-checked AT COMPILE TIME | charter; std §4 | there is no rx at template-compile time | **MOVED** — resolved ONCE at bind, before any substitution (R2.2); the D26 promise ("never discovered at substitute time") holds |
-| 10 | `--no-captures` × a `$n` template is a compile-time error | D44.7; `../match_api_m4.md` §11 item 12 | the template no longer sees the rx's options | **MOVED** — a bind refusal: the rx delivers no slot for group n (`ncaps == 1`) |
+| 10 | `--no-captures` × a `$n` template is a compile-time error | D44.7; `../backtracking_vm/match_api_m4.md` §11 item 12 | the template no longer sees the rx's options | **MOVED** — a bind refusal: the rx delivers no slot for group n (`ncaps == 1`) |
 | 11 | duplicate names (`(?J)`) deferred to module `named-groups` | D38 Q10 | `named-groups` and `(?J)` shipped; §5.4¶5-¶6 publish the run and the "first that participated" algorithm `\k<name>` uses | **DUE** — R2.2 binds a name to its run; render applies §5.4¶6 |
 | 12 | `${name}` gated on module `named-groups` | std §3.1, C10 | shipped | **MOVED** — the gate is on the RX (it must have been compiled with the module to have names); the template compiler needs no module to spell `${name}` |
 | 13 | the template language: tiers `subst` / `subst-extended` / `subst-pcrec`; §3.2's grammar corners; §3.3's case forcing; §7.1's namespace rule; Q1 `$0` core; Q2 bare `$name`; Q3 unset = generation axis, default empty; Q4 length-only, no NUL; Q5 `${!...}`; Q8 the which-input error tag; Q9 encoding-blind; Q11 exact sizing; Q13 `rx_renderfn` | std §3, §7; D38 | unchanged by the coupling | **STANDS** — all of it is about the template, not about who loops |
@@ -2581,7 +2581,7 @@ One verdict each: **MVP**, **ROADMAP** (with what would open it), or
 The charter says "I think we support that." The precise state of the tree:
 
 - **The callout ABI does not carry a string return, and deliberately.**
-  `../design_callout_abi.md` §2 ruled native callouts **match-or-fail only**:
+  `../backtracking_vm/design_callout_abi.md` §2 ruled native callouts **match-or-fail only**:
   `rx_matchfn` returns a length or `-1`, and values below `RX_ERR_FLOOR` are
   reserved and **enforced today** at every generated call site with
   `if (ret < RX_ERR_FLOOR) __builtin_trap();`. `abort()` and `longjmp` were
@@ -2691,7 +2691,7 @@ if-then-else the charter asks about is a ruled `subst-extended` form, not an
 extension. Nothing to design.
 
 The richer form — a predicate over the value rather than over its
-set/unset-ness — is `../design_callout_abi.md` §3's **embedded code** direction
+set/unset-ness — is `../backtracking_vm/design_callout_abi.md` §3's **embedded code** direction
 (Frank's `\{ strlen($1) == 5 }` sketch), which that note records as *distant
 future* with its restriction set explicitly TBD, and which §6 Q6 there leaves
 open by Frank's own ruling. **DECLINE** for this design; it is a different

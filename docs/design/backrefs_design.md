@@ -10,7 +10,7 @@ ruling — **`(?J)`/DUPNAMES, which is implemented here**.
 built. The D6 panel (R32) reviews this document before [M6.5.2] starts.
 
 **LANDING ORDER.** [M6.4] (`atomic-groups`) lands FIRST and owns the first
-implementation of `engine_m4.md` §5.2's `discharge` socket. This module's
+implementation of `backtracking_vm/engine_m4.md` §5.2's `discharge` socket. This module's
 finite-language expansion would be that socket's SECOND customer — and §6
 below recommends it NOT be built in this module at all, on measured grounds,
 so the cross-dependency reduces to reading whatever shape [M6.4] lands.
@@ -138,7 +138,7 @@ so the next revision cannot repeat that.
 ### 0.1 Claim marking
 
 Adopted verbatim from `assertions_design.md` §0.1, which took it from
-`engine_m4.md` §0.1, so the panel reads one vocabulary:
+`backtracking_vm/engine_m4.md` §0.1, so the panel reads one vocabulary:
 
 - **MEASURED** — a number or behaviour from an instrument, with its source
   cited. If the source is not cited it is not MEASURED.
@@ -1410,7 +1410,7 @@ the branch that gives advice which does not help.
 Frank's 2026-08-12 design note (plan.md, the backrefs paragraph) is right in
 its premise: when the referenced group's language is FINITE the backreference
 is regular and compiles away — `(abc)\1` is `abcabc`, `(a|b)\1` is `aa|bb`.
-`engine_m4.md` §5.2 makes it a `discharge` hook with a size-estimate
+`backtracking_vm/engine_m4.md` §5.2 makes it a `discharge` hook with a size-estimate
 obligation. The question this gate must answer is whether it ships now.
 
 **MEASUREMENT 1 — the customer set is empty on a default build.** MEASURED,
@@ -1494,7 +1494,7 @@ So the number is a property of the compiler's caps, not of a run.
 > engine (>32000 states)".
 
 The *cap* is at 10,525 words. The *usable* budget is far below it: 676 words
-already costs 321 KB of source. So `engine_m4.md` §5.2's "the rewrite author
+already costs 321 KB of source. So `backtracking_vm/engine_m4.md` §5.2's "the rewrite author
 must size-estimate before committing and DECLINE rather than blow the caps"
 is not a formality — the honest threshold is a **source-size** budget in the
 low thousands of words, not the state cap, and choosing it needs the
@@ -1532,7 +1532,7 @@ and the DECLINE threshold's measurement instrument exists and is committed.
 **An `A_BREF`-bearing pattern gets NO prefilter: `fit.prefilter = false`,
 VM-only search.**
 
-`engine_m4.md` §6.1's hybrid does not merely need a filter that cannot
+`backtracking_vm/engine_m4.md` §6.1's hybrid does not merely need a filter that cannot
 false-negative. It needs the forward+reverse pair to hand the VM the **exact**
 anchored window `[start, end)`, and that section marks the erasure half
 STRUCTURAL for capture-only patterns *because there is no approximation step*:
@@ -1689,7 +1689,7 @@ pointing in opposite directions:
 
 Span divergence is independent of the assertion question: it is large even on
 the families where the superset property holds. So the erasure fails
-`engine_m4.md` §6.1's exact-window role twice over, and §7.1's rule stands.
+`backtracking_vm/engine_m4.md` §6.1's exact-window role twice over, and §7.1's rule stands.
 
 ### 7.3 What it costs, measured on the shipped compiler
 

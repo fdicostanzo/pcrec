@@ -190,7 +190,7 @@ caller wants. It stays a correctness-shaped floor.
 artifact is byte-for-byte the emitter's own pre-MRL output.
 
 **Measured:** identity (`mrldiff`: 146 pairs agreed, 202,458 cells) and the
-step blow-up avoided (`docs/design/k23_impl/`: 10.6M steps -> 1).
+step blow-up avoided (`docs/design/backtracking_vm/k23_impl/`: 10.6M steps -> 1).
 
 **Bucket: NOT A TRADE AT ALL.** With no size cost there is nothing for a dial
 to buy. It belongs off the dial for the opposite reason to a pure win: not

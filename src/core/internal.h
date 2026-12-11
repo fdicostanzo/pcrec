@@ -9305,7 +9305,7 @@ typedef struct {
 } PcrecAnfStats;
 int pcrec_altnf(Ctx *cx, Ast **br, int n, PcrecAnfRules rules, PcrecAnfStats *st);
 
-/* ---- [M4.5b] the VM engine (docs/design/engine_m4.md) ---- */
+/* ---- [M4.5b] the VM engine (docs/design/backtracking_vm/engine_m4.md) ---- */
 
 /* engine_m4.md §5.1: per-pattern engine selection as a PASS, run after parse
  * and before machine construction. Fills cx->job->fit, and ctx_fails with the

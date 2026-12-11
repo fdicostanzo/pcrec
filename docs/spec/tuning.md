@@ -184,7 +184,7 @@
 <a id="s2-2"></a>
 ### 2.2 `-fno-revdet` — `PCREC_NO_REVDET` (bit 5)
 
-<a id="s2-2-p1"></a>[2.2¶1] **Denies** the REVERSE-DETERMINISTIC cursor rung (`docs/design/engine_m4.md` §2.5): a quantifier that would take the rung drops one rung further, to literal replication with frames. Default: the rung runs where it applies. ANSWER-IDENTICAL, masked out of `rx_info.flags`. **The stamp** is the `<PREFIX>_VM_RUNGS` bitmask's `PCREC_VM_RUNG_REVDET` bit.
+<a id="s2-2-p1"></a>[2.2¶1] **Denies** the REVERSE-DETERMINISTIC cursor rung (`docs/design/backtracking_vm/engine_m4.md` §2.5): a quantifier that would take the rung drops one rung further, to literal replication with frames. Default: the rung runs where it applies. ANSWER-IDENTICAL, masked out of `rx_info.flags`. **The stamp** is the `<PREFIX>_VM_RUNGS` bitmask's `PCREC_VM_RUNG_REVDET` bit.
 
 <a id="s2-2-p2"></a>[2.2¶2] **Differential:** `tests/rungselect/run_rungdiff.sh`, on the shared driver of §2.1.
 
@@ -204,7 +204,7 @@
 <a id="s2-4"></a>
 ### 2.4 `-fno-length-prune` — `PCREC_NO_LENGTH_PRUNE` (bit 7)
 
-<a id="s2-4-p1"></a>[2.4¶1] **Denies** MINIMUM-REMAINING-LENGTH (MRL) pruning (`docs/design/k23_impl/k23_design.md`, D51): a bound, emitted on whichever rung a quantifier took, that abandons a loop iteration once the subject left is too short for the rest of the pattern. Default: MRL prunes where a bound is derivable. ANSWER-IDENTICAL, masked out of `rx_info.flags`. It changes no rung, no slot and no capacity, so the denied artifact is the emitter's program without the bounds. **The stamp** is the `<PREFIX>_VM_PRUNES` bitmask (`PCREC_VM_PRUNE_CLAMPED` / `PCREC_VM_PRUNE_UNCLAMPED`), beside `<PREFIX>_VM_PRUNE_CEILING`, the ceiling the bounds are measured against.
+<a id="s2-4-p1"></a>[2.4¶1] **Denies** MINIMUM-REMAINING-LENGTH (MRL) pruning (`docs/design/backtracking_vm/k23_impl/k23_design.md`, D51): a bound, emitted on whichever rung a quantifier took, that abandons a loop iteration once the subject left is too short for the rest of the pattern. Default: MRL prunes where a bound is derivable. ANSWER-IDENTICAL, masked out of `rx_info.flags`. It changes no rung, no slot and no capacity, so the denied artifact is the emitter's program without the bounds. **The stamp** is the `<PREFIX>_VM_PRUNES` bitmask (`PCREC_VM_PRUNE_CLAMPED` / `PCREC_VM_PRUNE_UNCLAMPED`), beside `<PREFIX>_VM_PRUNE_CEILING`, the ceiling the bounds are measured against.
 
 <a id="s2-4-p2"></a>[2.4¶2] **Differential:** `tests/mrl/run_mrldiff.sh`, on the shared driver of §2.1, over both engines: the default route's prefilter-windowed ceiling and `--engine=vm`'s subject-end ceiling are different arithmetic, so both run.
 
@@ -213,7 +213,7 @@
 <a id="s2-5"></a>
 ### 2.5 `-fno-prefilter` / `-fprefilter` — `PCREC_NO_PREFILTER` (bit 8) / `PCREC_FORCE_PREFILTER` (bit 9)
 
-<a id="s2-5-p1"></a>[2.5¶1] **Controls** whether a VM artifact runs the HYBRID PREFILTER: a capture-erased DFA, inlined as `static <prefix>_prefilter`, that runs ahead of the VM program and hands it candidate windows (`fit.prefilter`, `src/opt/select_engine.c`; design `docs/design/engine_m4.md` §6.1, §4.7). It is one verdict for the whole artifact, decided jointly with the engine, so the axis is a FORCE PAIR: `-fno-prefilter` asks for the OFF state under `auto`, and `-fprefilter` for the ON state under `--engine=vm`. Default: selected with the engine — `auto` turns it on for a VM-routed pattern the prefilter admits (the `prefilter-admit` axis of `--list-axes`), and `--engine=vm` turns it off.
+<a id="s2-5-p1"></a>[2.5¶1] **Controls** whether a VM artifact runs the HYBRID PREFILTER: a capture-erased DFA, inlined as `static <prefix>_prefilter`, that runs ahead of the VM program and hands it candidate windows (`fit.prefilter`, `src/opt/select_engine.c`; design `docs/design/backtracking_vm/engine_m4.md` §6.1, §4.7). It is one verdict for the whole artifact, decided jointly with the engine, so the axis is a FORCE PAIR: `-fno-prefilter` asks for the OFF state under `auto`, and `-fprefilter` for the ON state under `--engine=vm`. Default: selected with the engine — `auto` turns it on for a VM-routed pattern the prefilter admits (the `prefilter-admit` axis of `--list-axes`), and `--engine=vm` turns it off.
 
 <a id="s2-5-p2"></a>[2.5¶2] ANSWER-IDENTICAL in one direction and DO-OR-DIE in the other. `-fno-prefilter` never refuses: `--engine=vm` already ships that configuration. `-fprefilter` on a pattern that compiles to the DFA engine refuses with a diagnostic, because there is no VM artifact to attach a prefilter to. Both bits are masked out of `rx_info.flags`. **The stamp** is `<PREFIX>_VM_PREFILTER`, `"hybrid"` or `"none"`; a hybrid also carries the DFA scan's own stamps (§3.1).
 

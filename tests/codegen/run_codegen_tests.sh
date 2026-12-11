@@ -969,7 +969,7 @@ elif pcrec_run "$PCREC" -p rx --no-captures -o - --pattern '(alpha|beta|gamma|de
     fi
 
     if [ "$(grep -c '__attribute__((noclone))' "$WORKDIR/k24.c")" -lt 1 ]; then
-        bad "[K24]: emitted artifact carries no __attribute__((noclone)) at all — the K24 lever has been removed from emit_search_head (docs/dev/known_issues.md K24, docs/design/k24bisect_impl/k24_fix_note.md)"
+        bad "[K24]: emitted artifact carries no __attribute__((noclone)) at all — the K24 lever has been removed from emit_search_head (docs/dev/known_issues.md K24, docs/design/backtracking_vm/k24bisect_impl/k24_fix_note.md)"
     elif ! gen_cc "K24 noclone subject" "$CC" -c $K24FLAGS -o "$WORKDIR/k24.o" "$WORKDIR/k24.c"; then
         bad "[K24]: the artifact failed to compile at -O2 -Werror: $(printf '%s' "$GEN_CC_LOG" | head -3 | tr '\n' ' ')"
     elif [ "${k24_left:-999}" -ne 0 ]; then
@@ -981,7 +981,7 @@ elif pcrec_run "$PCREC" -p rx --no-captures -o - --pattern '(alpha|beta|gamma|de
         k24_clones="$(nm "$WORKDIR/k24.o" | grep -cE 'rx__?search\.(part|constprop|isra)\.[0-9]+' || true)"
         k24_ctl_clones="$(nm "$WORKDIR/k24_stripped.o" | grep -cE 'rx__?search\.(part|constprop|isra)\.[0-9]+' || true)"
         if [ "$k24_ctl_clones" -eq 0 ]; then
-            bad "[K24]: the CONTROL did not fire — with the accessor calls de-sugared and __attribute__((noclone)) stripped, $CC at -O2 still emitted no rx_search clone, so this check has NO POPULATION and cannot certify the lever. Do not delete the attribute on the strength of a green run here; find out why the compiler stopped splitting first (docs/design/k24bisect_impl/k24_fix_note.md, docs/design/emitter_form.md §10.1)"
+            bad "[K24]: the CONTROL did not fire — with the accessor calls de-sugared and __attribute__((noclone)) stripped, $CC at -O2 still emitted no rx_search clone, so this check has NO POPULATION and cannot certify the lever. Do not delete the attribute on the strength of a green run here; find out why the compiler stopped splitting first (docs/design/backtracking_vm/k24bisect_impl/k24_fix_note.md, docs/design/emitter_form.md §10.1)"
         elif [ "$k24_clones" -ne 0 ]; then
             bad "[K24]: rx_search is SPLIT at -O2 despite the noclone attribute ($(nm "$WORKDIR/k24.o" | grep -oE 'rx__?search\.[a-z]+\.[0-9]+' | paste -sd, -)) — the partial-inlining regression is back; case (c)'s D12 floor will follow"
         else

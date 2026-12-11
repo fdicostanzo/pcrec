@@ -1,4 +1,4 @@
-/* The backtracking VM as EMITTED SPECIALIZED C (docs/design/engine_m4.md §2).
+/* The backtracking VM as EMITTED SPECIALIZED C (docs/design/backtracking_vm/engine_m4.md §2).
  *
  * THERE IS NO INTERPRETER. APPROACH's opening sentence is that the generated
  * matcher "has no runtime interpreter, no dispatch tables to walk
@@ -100,7 +100,7 @@
  * residual unbounded class carries a stamped subject_ceiling instead of
  * pretending the limit is not there. RECALIBRATED [M4.6a] 2026-08-17 (was
  * 1024/1536 ≈ 49 KB, a bring-up value): the corpus-and-scale sweep
- * (docs/design/m46a_impl/) measured the shipped default's real reach on the
+ * (docs/design/backtracking_vm/m46a_impl/) measured the shipped default's real reach on the
  * exposed shape class (same-trailing-byte capturing alternations, which miss
  * the revdet rung and fall to frames-unbounded) at a 256-byte
  * subject_ceiling — small for legitimate multi-token text; 2x doubles reach
@@ -190,7 +190,7 @@ enum {
  * moves says what it means.
  *
  * The 20M measured-conservative option is the road not taken; it is recorded
- * in docs/design/m46a_impl/'s proposal table. A bring-up-calibrated value the
+ * in docs/design/backtracking_vm/m46a_impl/'s proposal table. A bring-up-calibrated value the
  * project can move again with evidence, in [M4.6a]'s own posture.
  *
  * [LIM-1] (D90) generated above, with VM_DEFAULT_WORK_BUDGET below, from the
@@ -3814,7 +3814,7 @@ static void vm_rung_mark(Vm *v, int lblid, VmRungKind k, bool possessive,
 
 /* ---- [M4.6d] MINIMUM-REMAINING-LENGTH PRUNING ---------------------------
  *
- * docs/design/k23_impl/k23_design.md, adopted by D51 ruling 1. At a program
+ * docs/design/backtracking_vm/k23_impl/k23_design.md, adopted by D51 ruling 1. At a program
  * point `q` the emitter knows `minrest(q)` — a compile-time lower bound on
  * the bytes any accepting continuation from `q` must still consume — as
  * `pcrec_minw(node) + v->fmin`. A position with fewer bytes left than that is
@@ -13006,7 +13006,7 @@ static void vm_emit_search_run_prologue(Vm *v, const GenNames *g, const VmEntry 
  * `<prefix>_trail_gc_floor` that `<prefix>_run_state_bind` sets the run's
  * first trigger from (K134, D183).
  *
- * TRAIL-SEG (docs/design/engine_m4.md §2.4a). The live frames' `trail_mark`s
+ * TRAIL-SEG (docs/design/backtracking_vm/engine_m4.md §2.4a). The live frames' `trail_mark`s
  * cut the trail into segments. An unwind to a live frame restores every
  * entry above its mark newest-first, so for each slot the OLDEST entry above
  * the mark is the value that survives; within one segment every later entry

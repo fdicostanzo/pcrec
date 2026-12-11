@@ -97,10 +97,8 @@ Search, start, scan and engine optimization notes
 - `c3_three_way.md` — C3 tier narrowing (built); `tt4m_harness_batching.md` — [TT-4M] step 2b.
 
 Engines, bounded repeat, budgets
-- `engine_m4.md` — [M4.2] backtracking-VM design; `match_api_m4.md` — [M4.1] match-API freeze; `variables_and_replace/subst_template_design.md` — [M4-SUBST]; `design_callout_abi.md` — callout ABI (D38, paneled R21).
-- `k18_memo_design.md` + `k18_measurements/`; `eng_brep_design.md` + `eng_brep_measurements/`, `possessify_impl/`, `rungselect_impl/`, `counterk_impl/` — [ENG-BREP] lanes.
+- `backtracking_vm/` — backtracking vm design notes; its CLAUDE.md lists the files.
 - `anchored_match_unwrapped.md` — [ENG-ABS] second mechanism (unwrapped forward DFA).
-- `k23_impl/` (K23 / MRL design), `mrl_impl/` ([M4.6d]), `m46a_impl/` (budget calibration), `k24bisect_impl/` (K24), `m46e_impl/` ([M4.6e]).
 
 Modules (design notes with `*_measurements/` siblings)
 - `extension_design.md` — module/extension architecture (D34; Part II is the redesign of record); `design_notes_mod06.md` (`unicode-props`), `design_notes_mod07.md` (`--explain`).

@@ -141,8 +141,8 @@ docs/design/m6read_samples/vm_after.h	114	match_api.md S3.1.	same	VALID	sample o
 docs/design/m6read_samples/vm_after.h	134	match_api.md S3.1	same	VALID	sample of emitted text (a header sample); S3.1 still the find-all/search entry
 docs/design/m6read_samples/vm_before.h	114	match_api.md S3.1.	same	VALID	sample of emitted text (a header sample); S3.1 still the find-all/search entry
 docs/design/m6read_samples/vm_before.h	132	match_api.md S3.1	same	VALID	sample of emitted text (a header sample); S3.1 still the find-all/search entry
-docs/design/match_api_m4.md	314	match_api.md §4	same	VALID	same topic in new doc
-docs/design/match_api_m4.md	531	match_api.md §4	same	VALID	same topic in new doc
+docs/design/backtracking_vm/match_api_m4.md	314	match_api.md §4	same	VALID	same topic in new doc
+docs/design/backtracking_vm/match_api_m4.md	531	match_api.md §4	same	VALID	same topic in new doc
 docs/design/memfn/integration.md	402	match_api.md §6	same	VALID	same topic in new doc
 docs/design/memfn/integration.md	864	match_api.md §6.3	same	VALID	same topic in new doc
 docs/design/memfn/integration.md	1347	match_api.md §5.3	same	VALID	same topic in new doc

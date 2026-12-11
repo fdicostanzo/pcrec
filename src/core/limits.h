@@ -169,7 +169,7 @@
  *
  * [M4.5b] PCREC_MAX_VM_NODES: The VM emitter's own size backstop, and the
  * reason it needs one separate from the NFA cap above: a bounded repeat
- * REPLICATES its body (docs/design/engine_m4.md §3.3's RULED reading — `X{m,n}`
+ * REPLICATES its body (docs/design/backtracking_vm/engine_m4.md §3.3's RULED reading — `X{m,n}`
  * is m mandatory copies plus n-m optional ones, with no counter and no
  * suppression test), so `(a|b){0,10000}` emits ten thousand copies of the
  * body's labels. The NFA cap normally binds first, because the NFA

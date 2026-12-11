@@ -41,7 +41,7 @@ SAB_ID="S60-mrl-clamp-underflow-guard"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="mrldiff mrl"
 SAB_DESC="the clamp's underflow guard made vacuous, so ceil - minrest - scan_position wraps and the folded scan bound becomes enormous: the span loop reads past the end of the subject (ASAN heap-buffer-overflow) while the body keeps matching"
-SAB_DOC_FIGURE="docs/design/k23_impl/k23_design.md §4.1's guard; §14.3's self-rounding note"
+SAB_DOC_FIGURE="docs/design/backtracking_vm/k23_impl/k23_design.md §4.1's guard; §14.3's self-rounding note"
 SAB_COUNT=1
 SAB_BEFORE='            "    ((%s_window_end) < (size_t)(mr_) || (%s_window_end) - (size_t)(mr_) < (p_))\n"'
 # The two %s are KEPT (harmlessly, inside a comment) so the pcrec_sb_printf's

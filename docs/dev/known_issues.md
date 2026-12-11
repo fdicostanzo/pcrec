@@ -2924,7 +2924,7 @@ adds the general structural coverage: `pattern_len` is the pattern's ordinary
 byte count, and — the cell that would have caught a field that quietly
 reported the MATCHED-byte count instead of the SOURCE-byte count — `'a\nb'`
 (4 source bytes: `a`, `\`, `n`, `b`) stamps `pattern_len = 4`, not 3 (the
-bytes the matcher itself walks). Contract text: docs/design/match_api_m4.md
+bytes the matcher itself walks). Contract text: docs/design/backtracking_vm/match_api_m4.md
 §5's `rx_info` layout table already carries `pattern_len` at D44.5's own
 ruling; no further contract-text change was needed here, and [M4.7f]'s spec
 graduation inherits it as-is. **STILL OPEN**: the compile-ENTRY half (a length
@@ -3783,7 +3783,7 @@ Until then: the known_fail ratchet holds it visible; [M4.5]'s three-way
 span differential is the net; [M4.6] does NOT open with K18 unfixed
 (same precondition status as K17, R21 review E-1 disposition).
 
-**DESIGN NOTE DELIVERED 2026-08-15: `docs/design/k18_memo_design.md`**
+**DESIGN NOTE DELIVERED 2026-08-15: `docs/design/backtracking_vm/k18_memo_design.md`**
 (PROPOSED, **AMENDED PER R23** — `docs/dev/reviews/2026-08-15-r23-k18-memo.md`;
 the rewrite lane has NOT opened and this entry stays OPEN). It recommends the
 (state, open-loop-context) memo this entry sketched, plus an empty-context
@@ -4261,7 +4261,7 @@ milestone [M4.6] until a better owner exists. Regression:
 
 **K23 CLOSED 2026-08-17 ([M4.6d], the mrl lane).** THE FIX IS
 MINIMUM-REMAINING-LENGTH (MRL) PRUNING, adopted by D51 ruling 1 on the
-twice-panel-verified design note (`docs/design/k23_impl/k23_design.md`; the
+twice-panel-verified design note (`docs/design/backtracking_vm/k23_impl/k23_design.md`; the
 build outcome is that note's §14). At every point where the emitted VM commits
 to a subject position it now knows a compile-time lower bound on the bytes any
 accepting continuation must still consume, and a position with fewer bytes
@@ -4358,7 +4358,7 @@ conventions); the floor row is DELIBERATELY LEFT at 388.615 so gate.sh
 reports (c) RED as the live flag until this closes.
 
 **ROOT CAUSE FOUND 2026-08-17 (k24bisect lane, merged cb6c708 —
-full evidence docs/design/k24bisect_impl/k24_bisect_note.md):** first
+full evidence docs/design/backtracking_vm/k24bisect_impl/k24_bisect_note.md):** first
 bad = 1dbb6ce, the [M4.4] API break — NOT K18 (exonerated: the emitted
 DFA for this pattern is byte-identical from 1dbb6ce to HEAD). The
 mechanism is COMPILER LAYOUT, not our algorithm: adding
@@ -4481,7 +4481,7 @@ and audited with `nm` for every `.part`/`.constprop`/`.isra` clone:
   shape. Measured neutral on the capture-bearing hybrid case (j): 150.237 MB/s
   before, 150.433 after (floor 150.369, spread ≤1.01x either way).
 
-Measurement archive: docs/design/k24bisect_impl/k24_fix_note.md (this lane's
+Measurement archive: docs/design/backtracking_vm/k24bisect_impl/k24_fix_note.md (this lane's
 head-to-head, the sweep tables and the reproduction recipe), alongside the
 bisect lane's k24_bisect_note.md that the fix answers.
 
@@ -5851,7 +5851,7 @@ size, not an independent fact about the pattern.
 
 **Cause.** The pattern's `{28,30}`-repeated alternation over a nested
 `{5,10}`-repeated body replicates enormously under the VM's bounded-repeat
-lowering (`docs/design/engine_m4.md` §3.3: no counter, no suppression test
+lowering (`docs/design/backtracking_vm/engine_m4.md` §3.3: no counter, no suppression test
 — [ENG-BREP]'s counter rung does not reach every nested shape), and
 nothing in `src/gen/emit_vm.c` bounds the emitted PROGRAM SIZE the way
 `src/core/limits.h`'s DFA-side caps bound state counts. Before [SEL-1] this

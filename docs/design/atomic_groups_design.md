@@ -150,7 +150,7 @@ it now carries what the first round did and did not move.
 ### 0.1 Claim marking
 
 Adopted verbatim from `assertions_design.md` §0.1, which took it from
-`engine_m4.md` §0.1, so the panel reads one vocabulary:
+`backtracking_vm/engine_m4.md` §0.1, so the panel reads one vocabulary:
 
 - **MEASURED** — a number or behaviour from an instrument, with its source
   cited. If the source is not cited it is not MEASURED.
@@ -251,7 +251,7 @@ archived here as `out/wswitch_alarm_rerun.txt`.
 
 ## 2. The mechanism, stated once
 
-The VM's mutable state is two stacks (`engine_m4.md` §2.4), and the emitted
+The VM's mutable state is two stacks (`backtracking_vm/engine_m4.md` §2.4), and the emitted
 declarations are `src/gen/emit_vm.c:4672-4673`:
 
 ```c
@@ -891,14 +891,14 @@ Appendix A's corpus.
 
 The default path for a capture-bearing or VM-forced pattern is the
 capture-erased forward+reverse DFA pair as a prefilter, plus the VM
-(`engine_m4.md` §6.1). Frank's 2026-08-12 companion note states the trap
+(`backtracking_vm/engine_m4.md` §6.1). Frank's 2026-08-12 companion note states the trap
 exactly: *"a DFA never backtracks in the first place — subset construction
 keeps every alternative alive, which is exactly the NON-possessive semantics."*
 So `src/ir/nfa.c`'s `A_ATOMIC` arm has only one sound choice — lower the body
 transparently, i.e. build the machine for the **UNCUT** language — and the
 prefilter therefore answers for a strict SUPERSET.
 
-`engine_m4.md` §6.1's exactness claim **already excludes this module by name**:
+`backtracking_vm/engine_m4.md` §6.1's exactness claim **already excludes this module by name**:
 it is stated "for a pattern whose only VM-forcing feature is capturing groups —
 no backrefs, lookaround, callouts, `\K`, atomic/possessive, `\G`". This section
 is what that exclusion cashes out to.
@@ -1003,7 +1003,7 @@ status.**
 
 > **R31 D3: the first revision attributed a quotation to `decisions.md` D51
 > that is not in it, and reordered the words while inserting "correctness".**
-> The real source is `docs/design/k23_impl/k23_design.md:1806-1811`, quoted
+> The real source is `docs/design/backtracking_vm/k23_impl/k23_design.md:1806-1811`, quoted
 > verbatim here:
 >
 > > "**That argument is written down and is NOT what makes this safe.** It
@@ -1079,7 +1079,7 @@ Two alternatives, both rejected with reasons:
   uncut (0,2) — a gap of 2 on a 4-byte subject), and any bound would have to be
   derived from the cut structure, which is the full construction §5.5 defers.
 - *Turn the prefilter off entirely for cut patterns.* That discards H1 and H2
-  as well. `engine_m4.md` §4.7 makes losing the prefilter a DD-2 regression —
+  as well. `backtracking_vm/engine_m4.md` §4.7 makes losing the prefilter a DD-2 regression —
   its own worked example is `a*b` over 8 MB of `a`, answered by the prefilter
   in one pass where a naive VM needs ~7e13 resumptions. **R31 D5: the atomic
   instance `(?>a*)b` is this document's extrapolation from that example, not a
@@ -1276,7 +1276,7 @@ with `+` suffixes injected, which this lane did not do).
 
 ### 5.4 WHERE the discharge runs — NOT in the `discharge` socket
 
-`engine_m4.md` §5.2 designed the `EngineAnalysis.discharge` hook with this
+`backtracking_vm/engine_m4.md` §5.2 designed the `EngineAnalysis.discharge` hook with this
 module named as a customer. **This design declines to use it, for the two
 reasons `run_possessify`'s own header already gives** (`select_engine.c:194-231`),
 plus one this lane measured:
@@ -1369,7 +1369,7 @@ return; }` — and `src/ir/dfa.c:1027`'s `make_state`).
 
 > **A citation-drift note, reported because the panel will check both.**
 > `assertions_design.md` §2 cites `src/ir/dfa.c:632-651` for `make_state` and
-> `engine_m4.md` cites `src/core/compile.c:216` for the priority prune. Neither
+> `backtracking_vm/engine_m4.md` cites `src/core/compile.c:216` for the priority prune. Neither
 > is where those things are on this HEAD: `make_state` is at `:1027` and the
 > prune is at `:649-654`. Both moved after those documents were written. This
 > lane re-derived every line it cites rather than inheriting one, which is

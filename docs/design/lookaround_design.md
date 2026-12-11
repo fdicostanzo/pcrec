@@ -144,7 +144,7 @@ verifier's items** (defects 12 and 13 in
 ### 0.1 Claim marking
 
 Adopted verbatim from `backrefs_design.md` §0.1, which took it from
-`assertions_design.md` §0.1, which took it from `engine_m4.md` §0.1, so the
+`assertions_design.md` §0.1, which took it from `backtracking_vm/engine_m4.md` §0.1, so the
 panel reads one vocabulary:
 
 - **MEASURED** — a number or behaviour from an instrument, with its source
@@ -1565,7 +1565,7 @@ ruling look free when it is necessary.
    one-line proof), no population can produce an H1 or H2 "FAIL": those
    columns are a PLUMBING CHECK that the comparison is wired up, not evidence
    that the property holds. They are relabelled as such in §5.4. Dropping the prefilter would be a
-   DD-2 regression by `engine_m4.md` §4.7's own standard and would cost the
+   DD-2 regression by `backtracking_vm/engine_m4.md` §4.7's own standard and would cost the
    one-to-two orders of magnitude `backrefs_design.md` §7.3 measured for the
    module that had to.
 2. **The WINDOW-END CEILING IS DROPPED for any pattern containing a

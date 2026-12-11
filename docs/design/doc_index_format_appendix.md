@@ -337,7 +337,7 @@ docs/dev/known_issues.md 1 (a decisions cite inside the known file, rewritable
 at unit 1 because known_issues.md is not split yet); docs/dev/chain_profile.md 1.
 Plus forms the rev-2 pattern missed, all in spec_survey.md: two `decisions.md:~N` cites and one comma list
 of four line numbers; and a relative `../dev/decisions.md:N` cite in
-docs/design/engine_m4.md (written here with `N`, so this file is no C8 case). The
+docs/design/backtracking_vm/engine_m4.md (written here with `N`, so this file is no C8 case). The
 `known_issues.md:N` cites (rev 2's "~36" mixed them in) wait for unit 3,
 including the one in a live docs/dev/plan.md row (a `known_issues.md:N` cite).
 

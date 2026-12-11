@@ -52,7 +52,7 @@ those. **The start is unneeded only when the machine is UNWRAPPED and run
 from `ctx->pos`.** A runtime "anchored" flag on the existing tables cannot
 reach this — the start-anywhere self-loop is baked into the subset
 construction and the merged states erase which start a thread came from
-(DD-7 / `engine_m4.md` §7.3: the wrap is STRUCTURAL).
+(DD-7 / `backtracking_vm/engine_m4.md` §7.3: the wrap is STRUCTURAL).
 
 The number to beat, from `opt2m` §(a): **at or below the VM on matching
 subjects, ~0.57× on short valid emails**, and a failing match-here that is

@@ -3387,7 +3387,7 @@ get" re-opens WITH that promotion, not before.
 ## D38 — M4 pre-freeze rulings: callout/match ABI, substitution contract, PC-5 dispositions (2026-08-14)
 
 **Decision (Frank, eighteenth session, ruled interactively over the three
-pre-freeze design inputs — docs/design/design_callout_abi.md,
+pre-freeze design inputs — docs/design/backtracking_vm/design_callout_abi.md,
 docs/design/variables_and_replace/subst_template_design.md, docs/pcre2_options.md).** This entry
 is the authoritative record; the three documents carry the applied text.
 
@@ -3589,7 +3589,7 @@ is what we WANT to build; docs/spec is what we DID build "and becomes our
 contract. we can change it but its a deliberate deliverable." So the
 as-built match-API contract graduates into docs/spec/ once M4's
 implementation lands ([M4.7] close carries the deliverable) — actively
-maintained, no build history, referencing docs/design/match_api_m4.md for
+maintained, no build history, referencing docs/design/backtracking_vm/match_api_m4.md for
 reasoning per the spec charter. That spec document is the natural
 enumeration a future v1 declaration points at; post-v1, changing it is a
 deliberate compatibility event per D40's regime 2.
@@ -4366,9 +4366,9 @@ evidence exists or if M4.6e's measurements surprise.
 
 ## D51 — the three K23-arc rulings: MRL adopted, the prefilter-window ceiling in v1, step default 500M (Frank, 2026-08-17, twenty-eighth session)
 
-Taken together on the R26-verified K23 design note (docs/design/
+Taken together on the R26-verified K23 design note (docs/design/backtracking_vm/
 k23_impl/k23_design.md, ACCEPTED) and [M4.6a]'s calibration measurement
-(docs/design/m46a_impl/). All three build at [M4.6d].
+(docs/design/backtracking_vm/m46a_impl/). All three build at [M4.6d].
 
 **1. MRL PRUNING ADOPTED as K23's fix of record.** The compile-time
 minimum-remaining-length bound, cut-before-push, lattice-rounded per
@@ -4471,7 +4471,7 @@ at long-subject scale (which would change the microseconds argument).
 
 Both of engine_m4.md §12 ASK-6's candidates were measured on real
 emitted artifacts (three independent pinned runs each, per-core
-occupancy checked first; archived docs/design/m46e_impl/) and NEITHER
+occupancy checked first; archived docs/design/backtracking_vm/m46e_impl/) and NEITHER
 was built. (1) RX_HYBRID_MIN is refuted on its own VARIABLE: the
 hybrid-vs-VM-only crossover is a function of MATCH OFFSET
 (single-to-low-double-digit bytes; the VM's start++ retry pays a full
@@ -6968,7 +6968,7 @@ source change at all — only their own manual build recipe
 (`tests/probes/CLAUDE.md`) gained the new `-I`/`-l` flags, since three of
 those probes make an independent second `dlopen()` call for a symbol
 beyond the header's own set, unaffected by how the header itself binds.
-`docs/design/k18_measurements/capdiff/pcre2_batch_oracle.c` and
+`docs/design/backtracking_vm/k18_measurements/capdiff/pcre2_batch_oracle.c` and
 `tests/parse/branch_count_check.c` (a from-scratch dlopen, never routed
 through this header) are deliberately untouched — the first is a frozen
 historical evidence artifact like the probes, the second is an independent

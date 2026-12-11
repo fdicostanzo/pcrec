@@ -223,7 +223,7 @@ D77: nothing here is built ahead of one.
 | item | size | opens on |
 |---|---|---|
 | `rx_renderfn` producers: the template syntax that names a renderer, the `extern` declaration emitted only when named, the `out == NULL` sizing pass | **M** | `[M4-SUBST]`'s core landing. The ABI type, the return discipline and the sizing convention are all already ruled (D38 Q11/Q13) — this is the producer for a reservation that has none |
-| a renderer's access to the variable environment | **S** | the ruling on `replace_design.md` §5 Q2 — whether `rx_ctx` gains a member, which is `../design_callout_abi.md`'s to rule once |
+| a renderer's access to the variable environment | **S** | the ruling on `replace_design.md` §5 Q2 — whether `rx_ctx` gains a member, which is `../backtracking_vm/design_callout_abi.md`'s to rule once |
 
 ### Phase 4 — the streaming sink
 

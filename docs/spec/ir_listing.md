@@ -26,7 +26,7 @@
 - <a id="s1-p1"></a>[1¶1] It is a DEBUG listing. It is complete for CONTROL STRUCTURE (every label, every instruction, every branch target, every choice point and its preference order) and LOSSY ON OPERANDS: a class scan shows its rung role, not its class membership; MRL clamp arithmetic, encoding-seam specifics and exact budgets are summarized rather than serialized. A reader can reconstruct the SHAPE and the backtracking behaviour of the emitted matcher; a reader cannot regenerate the matcher.
 - <a id="s1-p2"></a>[1¶2] It is not an IR in the compiler sense. `--emit-ir` is a byproduct of the emitter's walk, not an input anything consumes.
 - <a id="s1-p3"></a>[1¶3] It is VM-only. `--emit-ir` on a pure-DFA artifact REFUSES, naming `--engine=vm` as the way to get a VM program. There is no DFA or prefilter listing section and no `--emit-dot`.
-- <a id="s1-p4"></a>[1¶4] It derives from the emitter's own walk, and this is the format's one absolute constraint (`docs/design/engine_m4.md` §10): every row is rendered from the `VEvent` stream the emitting call itself appended. The listing is never a second description of what the emitter does. A renderer consumes that event stream and does not re-walk the AST or the DFA.
+- <a id="s1-p4"></a>[1¶4] It derives from the emitter's own walk, and this is the format's one absolute constraint (`docs/design/backtracking_vm/engine_m4.md` §10): every row is rendered from the `VEvent` stream the emitting call itself appended. The listing is never a second description of what the emitter does. A renderer consumes that event stream and does not re-walk the AST or the DFA.
 - <a id="s1-p5"></a>[1¶5] It is a query like `--emit-facts` (`facts_listing.md` §2): it takes a pattern and no `-o`, and `--emit-ir --emit-facts` is refused as two separate queries.
 
 <a id="s2"></a>
@@ -103,7 +103,7 @@
 <a id="s3-2"></a>
 ### 3.2 `slots` — `family | slot | holds | note`
 
-- <a id="s3-2-p1"></a>[3.2¶1] The `slot_values` layout (`docs/design/engine_m4.md` §2.4), derived from the same accessors the emitter indexes with. "Written" is derived from the `VE_SET` events, so a slot the layout reserves and the program never writes shows up as exactly that.
+- <a id="s3-2-p1"></a>[3.2¶1] The `slot_values` layout (`docs/design/backtracking_vm/engine_m4.md` §2.4), derived from the same accessors the emitter indexes with. "Written" is derived from the `VE_SET` events, so a slot the layout reserves and the program never writes shows up as exactly that.
 - <a id="s3-2-p2"></a>[3.2¶2] `family` is a fixed vocabulary, append-only: `group`, `guard`, `low`, `mark`, `revdet`, `lookmark`, `lookpos`.
 - <a id="s3-2-p3"></a>[3.2¶3] Every family contributes at least one row. A family with no slots emits one row with `slot` and `holds` empty, carrying its explanation (where it has one) in `note`. "Which families does this artifact use" is therefore a projection of a declared column.
 - <a id="s3-2-p4"></a>[3.2¶4] `group` is the one family whose `slot` cell names a PAIR (`2,3`): a capture group owns its start and its end together and the written verdict is a property of the pair. Every other family's `slot` is a single number.

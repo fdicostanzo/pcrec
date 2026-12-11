@@ -283,7 +283,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-10-29): stage 3 LANDED (merge b156d8f18; pins, definition-site view, --list-callouts, --include-block, F27, F38; docs/dev/lanes/ic3_report.md); stages 0-2 LANDED (abi 88-90); F28/[OPT-SCOPE] not built.
   ready: stage 4 (verify; its first act is the census brief), then stage 5 (PCRE2 wrapper); before it landed: stage 3 b156d8f18 and stages 0-2 (abi 88-90); priority over not-started work when the close-out freeze lifts (Frank 2026-11-10)
   next: stage 4 (verify; needs a census brief), then stage 5 (PCRE2 wrapper).
-  refs: [M4-CALLOUTS]; [M4-SUBST]; D36 D38 D163; docs/design/design_callout_abi.md; notes and rulings: docs/design/plan_row_bodies/INLINE-C.md
+  refs: [M4-CALLOUTS]; [M4-SUBST]; D36 D38 D163; docs/design/backtracking_vm/design_callout_abi.md; notes and rulings: docs/design/plan_row_bodies/INLINE-C.md
   A new capability: its gate is Frank's word, not a measured need (no existing pattern can carry the feature). Pattern side rides PCRE2's legal brace callout string and forces the VM unless a post-match mode applies; the template side runs after the match and needs no VM.
 
 

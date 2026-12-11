@@ -6,7 +6,7 @@ whose MANAGER RULINGS section binds this revision).** Design only: no build
 go, nothing under `src/`, `tests/` or `docs/spec/` touched. Inputs:
 `docs/design/inline_c/inline_c_requirements.md` (its section 8 "Frank's answers" Q1-Q8
 are BINDING), Frank's six further rulings of 2026-10-26 on the plan row
-[INLINE-C] (cited here as FR1-FR6), `docs/design/design_callout_abi.md` (D38),
+[INLINE-C] (cited here as FR1-FR6), `docs/design/backtracking_vm/design_callout_abi.md` (D38),
 plan rows [INLINE-C] and [M4-CALLOUTS] (D36), `docs/spec/match_api.md`,
 `docs/spec/rxt_format.md`, `docs/design/locate_finish.md` (D156),
 `docs/design/compound.md` and `../compound_callout_alignment.md` (D163), the
@@ -249,7 +249,7 @@ supplied by its caller:
 
 | view source | who calls | `pos`, `caps` |
 |---|---|---|
-| `vm-slots` | the VM program at a site | the VM's current position; the VM's working slot array viewed as `ptrdiff_t (*)[2]` (../engine_m4.md §3.4: the capture region is first) |
+| `vm-slots` | the VM program at a site | the VM's current position; the VM's working slot array viewed as `ptrdiff_t (*)[2]` (../backtracking_vm/engine_m4.md §3.4: the capture region is first) |
 | `finish-hand` | `verify`'s FINISH row (section 4) at a candidate end | the hand's end `e`; a two-word local holding `{s, PCREC_UNSET}` (no other group exists there: 4.3) |
 
 It emits, in this order:
@@ -277,11 +277,11 @@ its return value is its only effect on the match. The view is `match_api.md`
 §5's representation, with three site rules:
 
 - **`ncap` is the artifact's group count plus one, at every site** `[r1 A2]`.
-  Rev 0's lexical constant (../engine_m4.md §3.4: "1 + the highest group whose
+  Rev 0's lexical constant (../backtracking_vm/engine_m4.md §3.4: "1 + the highest group whose
   opening parenthesis precedes the site") hid groups PCRE2 shows: in
   `(?:(?C1)(a))+` on `aa` the second fire sees group 1 from the first
   iteration (`capture_top=2, g1=[0,1)`, libpcre2 10.46), and the lexical rule
-  gave that site `ncap = 1`. ../engine_m4.md §3.4 is a design text, not a ruling;
+  gave that site `ncap = 1`. ../backtracking_vm/engine_m4.md §3.4 is a design text, not a ruling;
   D38 item 6 rules a WATERMARK, and the widest constant is a sound one: a group
   not yet written reads `{-1,-1}` either way, which is what PCRE2's
   `capture_top` hides. The view still does not depend on the path. "The
@@ -581,7 +581,7 @@ with a check vetoing position 1, on `ab`, would answer "no match" where the
 answer is `[0,2)`.) `verify`'s end proof is a different fact, computed on a
 different machine (section 4.3).
 
-This corrects ../engine_m4.md's recommendation (c) ("apply the prefilter to
+This corrects ../backtracking_vm/engine_m4.md's recommendation (c) ("apply the prefilter to
 callout patterns uniformly"), written when callouts were zero-width predicates
 only (section 10a, conflict 3). Stage 1b declines the prefilter for callout
 patterns outright (one `pf_admits` construct row, stating how `-fprefilter`
@@ -1926,7 +1926,7 @@ Two semantics questions remain, in plain words:
    negative block contract as the native ABI. Ruled (manager, 2026-10-26): the
    text is stale; D38's `rx_callout_ref`/`rx_matchfn` governs and the PCRE2
    block lives in the compat layer (D38 §4); the row's body is amended.
-3. **../engine_m4.md's prefilter recommendation (c) vs D38's consuming
+3. **../backtracking_vm/engine_m4.md's prefilter recommendation (c) vs D38's consuming
    callouts.** Ruled: erasure by width class (1.8), and `[r1 A3]` recorded as
    inexact, so a callout pattern's prefilter proves a start, never an end.
 4. **Q4 ("the DFA finds the match") vs D36/F7 ("a pattern containing a

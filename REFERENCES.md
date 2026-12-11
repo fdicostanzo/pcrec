@@ -594,7 +594,7 @@ Todd Mytkowicz, Amer Diwan, Matthias Hauswirth, Peter F. Sweeney —
 2009* (14th International Conference on Architectural Support for
 Programming Languages and Operating Systems).
 DOI: <https://doi.org/10.1145/1508244.1508275>. Accessed 2026-09-04.
-Cited by: `docs/design/k24bisect_impl/k24_bisect_note.md` (retrofitted,
+Cited by: `docs/design/backtracking_vm/k24bisect_impl/k24_bisect_note.md` (retrofitted,
 this change).
 
 ### [NF25] Nicol, J. & Frohme, M. (2025)

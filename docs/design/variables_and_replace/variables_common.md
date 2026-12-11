@@ -400,7 +400,7 @@ that the silent-and-widening failure gets the loud default.
 `--prefix`-scoped, joining the family of fixed-literal ABI types: `rx_ctx`,
 `rx_matchfn`, `rx_callout_ref` (fixed at D41 ruling 1, cited as D41.1) and
 `rx_info`, `rx_group_entry` (fixed later, at D43 and D44 respectively — see
-`../match_api_m4.md`'s own changelog):
+`../backtracking_vm/match_api_m4.md`'s own changelog):
 
 ```c
 typedef struct {
@@ -750,7 +750,7 @@ Nothing new is needed in either consumer.
   the right description of a gated construct's off state; it described a
   spelling nothing recognises at all, which `${` never was. The collision
   rule below is still satisfied, and by a stronger argument than the ordinary
-  module-gating mechanism gives most constructs: `../design_callout_abi.md` §3's
+  module-gating mechanism gives most constructs: `../backtracking_vm/design_callout_abi.md` §3's
   rule exists to protect a currently-*working* pattern from reinterpretation,
   and §0.2 proves the colliding spelling matches nothing under any option
   combination, so the population the refusal protects is exactly zero
@@ -810,7 +810,7 @@ Three obligations pcrec cannot discharge, stated so they are in the contract
 rather than discovered — the third new with the by-name ruling above:
 
 - **Lifetime.** `rx_var.p` must stay valid for the duration of the call. This
-  is F9's rule for `rx_ctx.caps` (`../design_callout_abi.md` §5) pointed the
+  is F9's rule for `rx_ctx.caps` (`../backtracking_vm/design_callout_abi.md` §5) pointed the
   other way, and like F9 it is the embedder's bug when violated, with nothing
   in the generated code detecting it.
 - **`rx_var.name`'s lifetime is the same rule, one field over.** It, too,

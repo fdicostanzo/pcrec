@@ -103,7 +103,7 @@ figures, `../dev/decisions.md`, and the four other sites citing 0/720+180/720
 
 ### 0.1 Claim marking
 
-Adopted verbatim from `engine_m4.md` §0.1, so the panel reads one vocabulary:
+Adopted verbatim from `backtracking_vm/engine_m4.md` §0.1, so the panel reads one vocabulary:
 
 - **MEASURED** — a number or behaviour from an instrument, with its source
   cited. If the source is not cited it is not MEASURED.
@@ -599,7 +599,7 @@ The prototype builds exactly the automaton this design proposes — DFA state =
 (NFA pre-set, previous byte was a word character), closure parameterised by
 `(prev_is_word, next_is_word)` in the same way `src/ir/dfa.c:640-641`
 parameterises by `eol_ok`, with the unanchored self-loop
-(`pcrec_nfa_wrap_unanchored`, `src/ir/nfa.c:652` — corrected here; `engine_m4.md`
+(`pcrec_nfa_wrap_unanchored`, `src/ir/nfa.c:652` — corrected here; `backtracking_vm/engine_m4.md`
 §7.3 still cites the pre-move `:590`, see §4.1's cite note) and **Moore
 minimisation**, because
 pcrec minimises and an unminimised count would overstate the cost: the entire
@@ -1590,7 +1590,7 @@ value — not a compile-time constant like `\A`'s `pos == 0`, but equally free.
 
 ### 4.1 §7.3's structural finding does not block this, and the toggle is not needed
 
-`engine_m4.md` §7.3 records, confirmed STRUCTURAL, that
+`backtracking_vm/engine_m4.md` §7.3 records, confirmed STRUCTURAL, that
 `pcrec_nfa_wrap_unanchored` bakes the self-loop into the NFA in place with no way to
 recover the anchored machine, and concludes that "`\G` wants the unanchored
 engine's SHAPE without the self-loop, which is a toggle on the wrap".
@@ -1599,7 +1599,7 @@ engine's SHAPE without the self-loop, which is a toggle on the wrap".
 > this document repeated that line verbatim in §3.5 and in
 > `probe_wordctx_states.py` without re-deriving it. **It is stale**: the
 > function is at **`:652`** today, and `:590` is now inside the K7
-> bounded-repeat fix, unrelated code. Corrected here; `engine_m4.md` is not
+> bounded-repeat fix, unrelated code. Corrected here; `backtracking_vm/engine_m4.md` is not
 > this lane's to edit, so the stale cite there joins the M3 list of
 > manager-at-merge items. This is the carried-forward-comment failure the R20
 > checkpoint already named, and it reached this document because a cite copied
@@ -1843,7 +1843,7 @@ minimisation story); it is not proposed here, and it is not refuted here either.
 ### 6.2 How it lands
 
 `src/opt/select_engine.c:74-82` is a socket with, by its own comment, "exactly
-one row" (`forces_captures()`), and `engine_m4.md` §5.2 designed it for
+one row" (`forces_captures()`), and `backtracking_vm/engine_m4.md` §5.2 designed it for
 customers that did not exist. `\K` is the second row: a pattern containing `\K`
 forces `ENGM_VM`. In the VM the construct is one line — `caps[0][0] = pos`,
 trailed like any other capture write (`src/gen/emit_vm.c` §3.2's write-and-undo
@@ -1904,7 +1904,7 @@ exactly as a group start is.
 ### 6.3 The hybrid interaction, which is the part that can silently break
 
 **STRUCTURAL and load-bearing.** The default path for a capture-bearing pattern
-is the DFA *prefilter* plus the VM (`engine_m4.md` §6): the DFA derives the span
+is the DFA *prefilter* plus the VM (`backtracking_vm/engine_m4.md` §6): the DFA derives the span
 and the VM derives the captures. With `\K`, the DFA's span start is the
 **pre-`\K`** start and the VM's `caps[0][0]` is the **post-`\K`** start. These
 disagree by design.
