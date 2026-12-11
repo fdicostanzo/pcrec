@@ -99,6 +99,7 @@ message when the draft is ready.
    verbatim and gives a ready plain-grep exclude string for that file (2026-11-07 r12 planframe1: a plain grep leaked one
    denied journal line while a critic looked for the ruling).
    Design mode, COMMITTED EVIDENCE (models, drills, lint): the coordinator RE-RUNS every evidence script of the subject BEFORE briefing
+   Design mode, a design PROVED ON A STUDY HARNESS (its own loop copies, not pcrec's output): one lens SPLICES the design's text into the REAL emitted artifact of each site class it claims and runs the oracle there, with an unspliced control (r216 memfn-classjump F1-F3: an untested-hole window missed 6,421/36,994 matches only in the real artifact).
    A drill's CONTROL is checked for reach before briefing: compare its subject and control output per row; a row where they are identical is unreachable for that control, and a PASS resting on it is a finding (r207: F-8 SKIP equal to KEEP on half its rows).
    A DECLARED MOVER LIST is checked on the whole artifact: diff each mover's full emitted text BASE vs SUBJECT and classify every changed line; a stamp-only list misses a second axis (r208: the forward scan edge vanished on movers, x1.63).
    A design that ADDS A ROW to a table that checks enumerate (levels, targets, sites) gets ONE lens that runs every enumerating check over the new row (r209 memfn-neonvd: 7 of 30 findings had that shape).
