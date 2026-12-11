@@ -74,7 +74,7 @@ fi
 
 # ---------------------------------------------------------------------------
 # 1b. [DD-11.5] CK-8: THE A_CTX TRUTH TABLE AGAINST LIBPCRE2
-#     (ctxfn_table_check.py; docs/design/ctx_span.md §6). Every row of
+#     (ctxfn_table_check.py; docs/design/kit_notes/ctx_span.md §6). Every row of
 #     src/core/ctxfn.def, its nine cells derived from libpcre2 through the
 #     row's canonical lookaround spelling (and its native ones where it has
 #     them: \b, \B, (?m)^, (?m)$, \A, ^, \z) over the {a,-,\n} family; every row must

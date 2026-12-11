@@ -1596,7 +1596,7 @@ typedef enum {
 typedef struct { unsigned lo, hi; } PcrecCpRange;
 
 /* [UCP] U2, [DD-11.5] part 2: A_CTX's truth functions are the rows of ONE
- * declared 9-cell table, src/core/ctxfn.def (docs/design/ctx_span.md §4.2).
+ * declared 9-cell table, src/core/ctxfn.def (docs/design/kit_notes/ctx_span.md §4.2).
  * Bit `3p + q` is the answer when the previous character is `p` and the next
  * is `q`, each 0 (out of the set), 1 (in it) or 2 (absent: no character).
  * The value is derived from the grid; the row's stated HEX must agree. */

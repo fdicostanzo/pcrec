@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S3266 ([COVER-CAP] stage 2 B7, lane covs2g; docs/design/cover_cap.md §11.6.3 SEAM ASSERTION
+# S3266 ([COVER-CAP] stage 2 B7, lane covs2g; docs/design/kit_notes/cover_cap.md §11.6.3 SEAM ASSERTION
 # REMOVED, plant (d) re-aimed; r45read W1) -- the build-time assertion beside cc_fits that the
 # ceiling PCREC_ANCHORED_MAX_STATES fits the kit's declared window bounds is deleted, so a -D can
 # raise the ceiling past what the kit can state.

@@ -403,7 +403,7 @@ static void build_anchored_dfa(Ctx *cx)
      * ceiling, LOWER than the mandatory pair's `PCREC_MAX_DFA_STATES_TABLE`
      * (its derivation: src/core/limits.h [ENG-ABS]); past it this optional
      * machine is not built and the pattern runs without it. It also bounds
-     * the `cover` route's exact stretch (docs/design/cover_cap.md §3.1).
+     * the `cover` route's exact stretch (docs/design/kit_notes/cover_cap.md §3.1).
      * tests/codegen/run_anchored_match.sh lowers it to drive the overflow
      * arm. */
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &cx->job->nfa, &cx->job->adfa,

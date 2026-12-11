@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S3265 ([COVER-CAP] stage 2 B7, lane covs2g; docs/design/cover_cap.md §11.6.3 PROOF RANGE CUT TO
+# S3265 ([COVER-CAP] stage 2 B7, lane covs2g; docs/design/kit_notes/cover_cap.md §11.6.3 PROOF RANGE CUT TO
 # k + 1, plants P3 + P4) -- C14's comparison stops at offset k (P3, rev 5's formula: the range
 # [-1, k + 1)), AND the cover's text also tests offset k + 1 with the reply saying so (P4, F1's
 # OPPOSITE error). P4 is planted on pcrec's side, as one more stated span at k + 1 holding byte 97

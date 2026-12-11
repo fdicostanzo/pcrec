@@ -269,7 +269,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/design/definitions_table.md; src/ir/nfa.c; [CTX-FACTS-NEG] (part (b), split out 2026-11-16)
   CHARTER (re-scoped by D168 add. 1; the old "wire the table-driven text substitution into compilation" charter is withdrawn, see git history): (1) design the D168 span-context producer in `span_facts` (per-offset sets at negative offsets / past the end, {set, includes-absent, exact}; `\b` via the fold, fixed positive lookbehind, width-1 negative lookbehind), shared with kit_proof UL-0; (2) review the idea (Frank: simplification alone qualifies; measured as the special-case sites it deletes) that `A_BOL`/`A_EOL` retire into A_CTX with an absent-aware truth function (abi event + identity gate if built). The definitions table stays documentation + oracle.
   Dependency: [DD-11.6] no longer waits on this row (the survey §2: its customers re-homed); its fate is the survey's §2 proposal, Frank's.
-  NOTE (2026-11-15): [COVER-CAP] design rev 4.1 (docs/design/cover_cap.md) DELETES the NFA span slice that part 1 built on; when COVER-CAP stage 1 gets its build go, this row must be re-scoped before its next step. STATE unchanged.
+  NOTE (2026-11-15): [COVER-CAP] design rev 4.1 (docs/design/kit_notes/cover_cap.md) DELETES the NFA span slice that part 1 built on; when COVER-CAP stage 1 gets its build go, this row must be re-scoped before its next step. STATE unchanged.
   NOTE (2026-11-15, after [COVER-CAP] stage 1, abi 108, merge fff636eda): stage 1 DELETED the NFA span slice named in the CHARTER, the status line and Z2's "span_facts slice" (`pcrec_span_walk`, the `span_facts` fact and its accessor, `MkLang`, `pcrec_known_derive`, the 48-deep horizon, the 24-deep exact loop, `KN_CAP`, the limit `PCREC_SPAN_WALK_SUBSETS`, sabotage S1149; docs/dev/lanes/covs1_report.md DELETED). Those mentions are history; part 1's producer is no longer in the tree. STATE unchanged.
   RULING (2026-11-16, the manager's, not the owner's): the 2026-11-15 re-scope proposal from lane s1tail is ACCEPTED. (i) [DD-11.5] keeps ONLY part (a); part 1 is closed as overtaken by [COVER-CAP] stage 1 (the NFA span slice it built on was deleted, abi 108, merge fff636eda); the timing look and B1 as written are moot. (ii) part (b), the D168 context facts at negative offsets / past the end, is filed as its own row [CTX-FACTS-NEG] (not-started). STATE stays started: this Active row has an open part (a) and the format has no state for a review row that has not begun.
 - [DATA-PLAN] STATE:started — LARGE DATA IS PAID ONLY WHERE USED AND SHARED WHERE REPEATED (Unicode tables first)
@@ -513,19 +513,19 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     filed: 2026-11-15 manager (review 2026-11-15-r7-covcap-r4, standing questions, PLAN; lane covcap6 wrote the row)
     status (2026-11-15): filed; nothing built
     trigger: the next conjunct folded into the cover walk, or [MATCH-KNOWN]'s fraction case reading the rows at L
-    refs: docs/design/cover_cap.md §3.1 (rev 4.1); docs/dev/reviews/2026-11-15-r7-covcap-r4.md FI-3; [ROWCONJ]
+    refs: docs/design/kit_notes/cover_cap.md §3.1 (rev 4.1); docs/dev/reviews/2026-11-15-r7-covcap-r4.md FI-3; [ROWCONJ]
     The conjuncts folded into the walk each read a DEPTH RANGE (C9 depths 0..k, C10/C11 depth k, C12 depth 0) and nothing states which; rev 4 dropped C9's depth k by restructuring the walk (FI-3, an answer had it been built). One column (`all`, `k`, `0`, `walk`) in `cover_conj[]`, checked against the walk's single record, makes such a drop a red, not a review find.
   - [NFA-PROV-CONJ] STATE:not-started — one NFA-provenance conjunct kind (erased, island, marked) shared by the conjunct tables
     filed: 2026-11-15 manager (review 2026-11-15-r7-covcap-r4, standing questions, PLAN; lane covcap6 wrote the row)
     status (2026-11-15): filed; nothing built
     trigger: the decisions-why section of cover_cap.md §3.3 NOTED (R-14) is built, which would list the kind once
-    refs: docs/design/cover_cap.md §3.1, §3.3; docs/dev/reviews/2026-11-15-r7-covcap-r4.md FI-6; [ROWCONJ]
+    refs: docs/design/kit_notes/cover_cap.md §3.1, §3.3; docs/dev/reviews/2026-11-15-r7-covcap-r4.md FI-6; [ROWCONJ]
     The NFA-provenance facts are read by more than one conjunct table separately: the cover's kept `erased`/`island` guards (rev 4.1) and lmwalk.c's own copy of `nfa->erased`; `split_conj[]` is the third table. One shared row kind, read by `cover_conj[]`, `lmwalk_conj[]` and `split_conj[]`, replaces the per-table copies.
   - [COVER-WIDTH-KIT] STATE:not-started — the cover width becomes the kit's per-layer take/decline; pcrec keeps hard ceilings only
     filed: 2026-11-21 manager, from Frank's width-owner answer (D202)
     status (2026-11-21): filed; no build go ("can be fixed assumption now"); today pcrec's limits.def row decides at 32
     trigger: the owner's build go, or [COVER-WIDTH-SIMD]'s measurement (a second layer's row makes one pcrec number wrong for one of them)
-    refs: decisions D202, D198 add. 1, D157; docs/design/cover_cap.md §11.2
+    refs: decisions D202, D198 add. 1, D157; docs/design/kit_notes/cover_cap.md §11.2
   - [ENGINE-COST-UNIT] STATE:not-started — pcrec states an engine cost unit to the kit (what the engine route would cost; inexact allowed)
     filed: 2026-11-21 manager, from Frank ("we need a cost unit that pcrec provides to kit for engine usage. Even if inexact"; D202)
     status (2026-11-21): filed; the kit may use a fixed assumption until it exists; pricing in general stays deferred (memory pcrec-pilot-is-pricing-baseline)
@@ -536,19 +536,19 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     filed: 2026-11-21 manager, from Frank ("it needs simd for reference _eventually_ or it's not actionable"; D202)
     status (2026-11-21): filed; the block span's vector wrapper (R-47 U2+U2b) landed 2026-11-21 at abi 110; its SIMD-on form still waits on the bench runs ([BSPAN-ZEN1-C6])
     trigger: the block span's SIMD form delivered; rides its Zen 1 bench run ([BSPAN-ZEN1-C6]) on the targeted hardware
-    refs: decisions D202, D201; docs/design/cover_cap.md §11.4
+    refs: decisions D202, D201; docs/design/kit_notes/cover_cap.md §11.4
   - [COVER-NEARMISS-SKIP] STATE:not-started — the kit's near-miss skip for the long cover (O(n*k) on a dense near miss)
     filed: 2026-11-16 manager (review r32 (2026-11-16, round covs2code), PLAN; lane covs2fix wrote the row)
     status (2026-11-16): filed; nothing built
     trigger: cover_cap.md §11.4's timing, or the first caller of --window-search-width above 32
-    refs: review r32 (2026-11-16, round covs2code) F2; docs/design/cover_cap.md §11.2 [R-45 reply]; docs/spec/tuning.md §2.56¶1
+    refs: review r32 (2026-11-16, round covs2code) F2; docs/design/kit_notes/cover_cap.md §11.2 [R-45 reply]; docs/spec/tuning.md §2.56¶1
     NOTE (2026-11-21, Frank's idea, his words in part: "search for g at last plus min width ... it starts verify span back 32, sees the g and stops"): check the span's LAST position first, verify backward, and on a miss at p restart at p+1. Manager's simulation (docs/dev/cover_nearmiss/span_sim.py): agrees with brute force on every 16-byte text for k=3..5; on `[0-9a-f]{32}` over 31 hex + g repeated, 0.031 reads per byte vs 16.5 for restart-one-later and 1.0 for a forward skip; worst seen 1.12 reads per byte. The kit owns the method (D157).
     The long cover re-tests up to k-1 positions per byte on a subject dense with near misses ([0-9a-f]{1000}: ~211x the engine). "No fix in the first build" is ruled; the caller contract now states the cost. A kit request when the trigger fires; pcrec states facts only (D157).
   - [COVER-C15-CONJ] STATE:not-started — C15 reads the width alone: drop cc_fits' three kit-bound conjuncts
     filed: 2026-11-16 manager (review r32 (2026-11-16, round covs2code), PLAN; lane covs2fix wrote the row)
     status (2026-11-16): filed; nothing built
     trigger: the next change that re-reads the cover plant anchors (S1131, S3223, S3234, S3266) or touches cc_fits
-    refs: review r32 (2026-11-16, round covs2code) F4; src/gen/known.c cc_fits; docs/design/cover_cap.md §11.1 B2
+    refs: review r32 (2026-11-16, round covs2code) F4; src/gen/known.c cc_fits; docs/design/kit_notes/cover_cap.md §11.1 B2
     k <= width <= PCREC_ANCHORED_MAX_STATES - 1 and the seam assertion imply the MF_WSPAN_POS/MF_WREACH/MF_MAX_FWD conjuncts at every legal build; one fact is spelled four times. Remove them (route-identical by derivation, 0 movers to prove), re-aim the plant anchors in the same change. Simplification benefit.
   - [COVER-PLANT-PIN] STATE:not-started — S3264/S3265: pin each combined plant's detection to its wrong answer
     filed: 2026-11-16 manager (review r32 (2026-11-16, round covs2code), PLAN; lane covs2fix wrote the row)
@@ -572,7 +572,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     filed: 2026-11-16 manager (review r32 (2026-11-16, round covs2code), PLAN; lane covs2fix wrote the row)
     status (2026-11-16): filed; nothing built
     trigger: the next axes run on main after the stage-2 landing
-    refs: review r32 (2026-11-16, round covs2code) F13; tests/axes/run_axes.sh (the [COVER-CAP] stage 2 B7 block); docs/design/cover_cap.md §6
+    refs: review r32 (2026-11-16, round covs2code) F13; tests/axes/run_axes.sh (the [COVER-CAP] stage 2 B7 block); docs/design/kit_notes/cover_cap.md §6
     SUSPECTED: nothing counts that the batched width arm's compiles move RX_DFA_SCAN to cover, so a dropped option would be answer-identical by vacuity. Count the movers on the next run and floor them at cover_cap.md §6's mover count.
   - [COVER-ANSWERS-SYNC] STATE:not-started — kitproof: check cases.tsv answer rows against answers.tsv
     filed: 2026-11-16 manager (review r32 (2026-11-16, round covs2code), PLAN; lane covs2fix wrote the row)
@@ -938,7 +938,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-10-18 Frank
   status (2026-10-22): census SCHEDULED by Frank ("not a priority"), after the kit's S3 report numbers; scope: rwquest + bench (not only the short-literal corpus), plus leading proven-span length per pattern (real patterns use spans like `http://`)
   trigger: the census below; D142's trigger for the VM-route FINISH row (bench syntax/grp-named-quote is already a member)
-  refs: docs/dev/reviews/2026-10-18-r3-kit-proof-u1.md (k3-family Q1/UL-1, k3-sound U1b); docs/design/kit_proof.md; docs/design/pf_know.md; docs/design/start_landing.md; decisions D142 D161 D163
+  refs: docs/dev/reviews/2026-10-18-r3-kit-proof-u1.md (k3-family Q1/UL-1, k3-sound U1b); docs/design/kit_notes/kit_proof.md; docs/design/pf_know.md; docs/design/start_landing.md; decisions D142 D161 D163
   ONE FINISH `report` row on the VM/hybrid routes with a group map, folding [PF-KNOW] det_all, start_landing U1 (fixed-margin captures) and kit_proof U1b. The fact is TAG-DETERMINISM per accepting state of the anchored machine (all paths agree on each group's offsets, or UNSET; `(a)|b` decided by the state reached). Frank: it can work PARTIALLY: for `(abc)(\w+)` group 1 is determined and group 2 needs "the rest of the VM", so the finisher writes the determined groups and enters the VM after the determined part (a compile-time VM state: no open choice, no skipped assertion, no meter change). `caps == NULL` callers are compound's CAPTURES-ON-DEMAND client.
   GENERAL FORM (Frank): PARTIAL EVALUATION, "running the vm virtually on static data": execute the VM program at compile time over the proven bytes, stopping at the first instruction needing unknown data (an unproven byte, an undecidable choice, a meter difference); the residual state (pc, offset, written groups, static frames) is the VM's entry. Whole-cover, DFA entry past a proof and tag-determinism are instances. Open: static frames for pushed choices; meters (D158/GIVEUP1); libpcre2 agreement on groups. First step: a compile-only census of how far the static VM runs, per pattern and per GROUP, over the hybrid/VM population (85 corpus + 3 bench fully fixed-offset already counted).
 - [ADAPTIVE-ARM] STATE:not-started — one runtime-adaptive arm for decisions made on the compile-time prior alone
@@ -1329,7 +1329,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-11-16 manager (admin1116; part (b) split out of [DD-11.5] by the manager's ruling of 2026-11-16)
   status (2026-11-16): filed; no build before a measured need (D77); the producer is no longer an NFA span slice (deleted by [COVER-CAP] stage 1, abi 108)
   trigger: a client that needs the facts: the S4 [REQ-LOOKAROUND] work or kit_proof UL-0
-  refs: [DD-11.5] (part (a) stays there); [COVER-CAP]; [REQ-LOOKAROUND]; decisions D168; kit_proof UL-0; docs/design/ctx_span.md
+  refs: [DD-11.5] (part (a) stays there); [COVER-CAP]; [REQ-LOOKAROUND]; decisions D168; kit_proof UL-0; docs/design/kit_notes/ctx_span.md
   The D168 context facts at negative offsets / past the end (per-offset sets {set, includes-absent, exact}: `\b`, fixed positive lookbehind, width-1 negative lookbehind), to be produced from the anchored DFA the cover route reads, shared with kit_proof UL-0.
   NOTE (2026-11-18): RE-SCOPED by Frank's context-producer-home ruling ([REQ-LOOKAROUND] body file): fixed lookbehinds come from the lookaround item (one producer); this row keeps only what the item cannot state (`\b`, past the end, thread context)
   NOTE (2026-11-19): D168 addendum 4 filed at the L1 landing: this row keeps `\b`/`\B` folded at an offset, the width-1 negative lookbehind's complement, sets past the subject's end, and thread context
@@ -1425,7 +1425,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN)
   status (2026-11-18): SCHEDULED by the owner (proved-ending-scope): next after [REQ-LOOKAROUND] L1-L3 land, as its own step; delivers his `(?<=foo)bar` "proved, search over" ending; trigger fired 2026-10-23 (bc675b020)
   trigger: a second machine-side consumer of a context side, or cover B1 (kit_proof.md §7)
-  refs: docs/design/span_arms.md §5.3, §10; docs/design/ctx_span.md §3.10; D168; [DD-11.5]
+  refs: docs/design/span_arms.md §5.3, §10; docs/design/kit_notes/ctx_span.md §3.10; D168; [DD-11.5]
   One producer of subject sets at signed offsets (D168); the machine reading becomes its control (ctx_span.md's UL-8 shape).
 - [PRES-OMIN-TRUE] STATE:not-started — the kit's true positive presence omin, from the run's [omin, maxoff] interval
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN)
@@ -1497,13 +1497,13 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-11-15 Frank (to session 132), manager wrote the row (lane file1115b)
   status (2026-11-15): filed; no reader takes exact plus hull positions yet (D77); N is UNMEASURED, a tuning constant until a measurement names it
   trigger: the first search statement that offers the kit an exact stretch extended by hull positions (cover_cap.md section 1.1 (i))
-  refs: [COVER-CAP]; docs/design/cover_cap.md (section 3.4, the hull and N); decisions D198
+  refs: [COVER-CAP]; docs/design/kit_notes/cover_cap.md (section 3.4, the hull and N); decisions D198
   Frank 2026-11-15: "the purpose of the hull positions is to get better candidates but the work is thrown out. how far to go to get these is a judgement call. i would say that if the span exceeds N positions, the hull is not needed. the hull positions can be used to extend a short span and get something to filter candidates."
 - [LIMIT-PREFIX-K-LABEL] STATE:not-started — label PCREC_PREFIX_K_MAX (24) in src/core/limits.def with its rationale
   filed: 2026-11-15 manager (review docs/dev/reviews/2026-11-15-r5-covcap-r2.md finding C-12), lane file1115b
   status (2026-11-15): the limits row carries no rationale; "headroom over a measured corpus maximum of 13" lives only in docs/design/offset_k_skip.md section 3.3; low priority
   next: add the rationale to the limits row (a limits-table and doc item, no behaviour change; check the limits_check count and the limits doc readers)
-  refs: docs/design/offset_k_skip.md; docs/design/cover_cap.md section 3.4; [HULL-N]
+  refs: docs/design/offset_k_skip.md; docs/design/kit_notes/cover_cap.md section 3.4; [HULL-N]
 - [REACH-PROBE-GAP] STATE:not-started — sabotage rows with NO reach probe (the [MECH-REACH] discipline, 652 of 1,299 on 2026-11-15)
   filed: 2026-11-15 manager (reach sweep, box job 650-s486re-reach), lane file1115b
   status (2026-11-15): sweep of 1,299 sabotage rows: 631 reached, 0 unreached, 16 declared-unreached, 652 with NO reach probe (the completed [MECH-REACH] row covered the 180-row matrix of 2026-08-25)
@@ -2833,9 +2833,9 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-09-30 Frank
   status (2026-09-30): not started; CHARTERED as DESIGN-ONLY by Frank 2026-09-30, eighty-seventh session: aspirational new functionality, "nothing concrete yet, a direction document to refine over time"…
   trigger: a measured level gain on ubuntubudu (isa_evaluation.md §3.3 L-2/L-1).
-  refs: docs/design/artifact_manager.md; docs/design/memfn/isa_evaluation.md; decisions D19 D77; known_issues K79 K80
+  refs: docs/design/kit_notes/artifact_manager.md; docs/design/memfn/isa_evaluation.md; decisions D19 D77; known_issues K79 K80
   organizing MANY pattern artifacts in one program. Frank's items: (1) STATIC — an array of rx_info plus helper scripts, rx_info carrying function links to every user entry; (2) DYNAMIC — load .so files as needed; (3) compile-on-demand, a quasi-JIT; (4) unload; (5) a dynamic file cache; (6) a new runtime library + pcrec changes + a CLI consumer (a `pcrecgrep`?); (7) finder tools, static and dynamic.
-  DESIGN DOC: docs/design/artifact_manager.md (lane artmgr) — requirements R1-R8 traced to those items, the layering (L0/L1 generated and dependency-free = [V-E]'s rx_info entry-pointer struct and sorted catalog; L2 a SEPARATE hosted loader library that artifacts never reference; L3 pcrec changes incl. a pcrec-published cache key; L4 CLI; L5 finders), hazards (K80 is L1's prerequisite; K79 blocks a canonical cache prefix; RTLD_GLOBAL default on macOS; D19 — the loader is the first mutable-state component; unload by refcounted handles; the cache dir executes code, and compile-on-demand makes the emitter's pattern escaping an injection boundary; freestanding bounds L0/L1), stages S1-S7 each with its D77 trigger, and nine open questions with recommendations (§9).
+  DESIGN DOC: docs/design/kit_notes/artifact_manager.md (lane artmgr) — requirements R1-R8 traced to those items, the layering (L0/L1 generated and dependency-free = [V-E]'s rx_info entry-pointer struct and sorted catalog; L2 a SEPARATE hosted loader library that artifacts never reference; L3 pcrec changes incl. a pcrec-published cache key; L4 CLI; L5 finders), hazards (K80 is L1's prerequisite; K79 blocks a canonical cache prefix; RTLD_GLOBAL default on macOS; D19 — the loader is the first mutable-state component; unload by refcounted handles; the cache dir executes code, and compile-on-demand makes the emitter's pattern escaping an injection boundary; freestanding bounds L0/L1), stages S1-S7 each with its D77 trigger, and nine open questions with recommendations (§9).
   FIRST STEP = S1, [V-E] item (1) (a counted `const struct rx_entries *` of the five prefix-independent entries, plus `prefix` and `version`, appended to rx_info as one abi event), gated on [V-E]'s own trigger (the bench shim's first multi-pattern sub-bench, or retiring dispatch_gen.sh's switch). Cross-references: [V-E] builds L0/L1 and stays the row that does ([ART-MGR] adds L2-L5 on top, never re-charters it); [EMIT-SET] (the surface's optional emission); [MULTI-PAT] (a fused pattern set is ONE catalog member); [LIB] (the word 'library' stays its); [FREESTANDING]; [PFX-1]; [DD-3] (the loader's abi forward-compat policy). Terms ruled provisional in the doc: CATALOG / LOADER / CACHE (not set/unit/registry/store). Not started unprompted; nothing is built before its stage's trigger.
   ISA SELECTION CROSS-NOTE (2026-10-04, [MEMFN] R1c, docs/design/memfn/isa_evaluation.md §5): the L1 catalog (S2) and L2 loader (S3/S4) are the recommended place to pick among per-ISA VARIANTS of one request (Frank's "(d) multi-artifact selection"): pcrec emits N declared-ISA artifacts (psABI v1/v3/v4, v1 mandatory), each stamped in rx_info; L1 = a composer-emitted variant group + a pure first-match `<catalog>_pick(group, level)` + a baseline `<catalog>_cpu_level()`, the CALLER holding the result (L1 is const); L2 picks before dlopen. Hazard: static-catalog variants must NOT carry GNU_PROPERTY_X86_ISA_1_NEEDED (OR-merged across the link). Depends on S1 (rx_entries) and [MEMFN]'s A3 stamp; K79/K80 discharged. D77 trigger: a measured level gain on ubuntubudu (isa_evaluation.md §3.3 L-2/L-1). Questions Q7-Q11 open to Frank.
 - [V-F] STATE:not-started — the source-scan transformer

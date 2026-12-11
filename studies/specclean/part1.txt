@@ -1,7 +1,7 @@
 APPROACH.md
 CHANGELOG.md
 docs/design/dfa_engine/anchored_match_unwrapped.md
-docs/design/artifact_manager.md
+docs/design/kit_notes/artifact_manager.md
 docs/design/artifact_size_term.md
 docs/design/assertions_design.md
 docs/design/assertions_measurements/probes/probe_startpos_context.py

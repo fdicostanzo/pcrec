@@ -1,6 +1,6 @@
 # tests/kitproof/loader.sh -- sourced by run_cover.sh and reach.sh: the ONE
 # reading of a cases.tsv FLAGS/PATTERN pair ([COVER-CAP] stage 2,
-# docs/design/cover_cap.md §11.6.2), so the check and the sabotage rows'
+# docs/design/kit_notes/cover_cap.md §11.6.2), so the check and the sabotage rows'
 # REACH probe can never read a row two ways.
 #
 #   kp_limits PCREC   reads PCREC_DEFAULT_WINDOW_SEARCH_WIDTH (KP_D) and

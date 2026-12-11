@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S3220 ([COVER-CAP] stage 1, lane covs1; docs/design/cover_cap.md §5.4 plant (a)) -- a length bound is put back on the cover walk (j < 32): the exact stretch of a longer shape is cut at 32 positions and its record states 32
+# S3220 ([COVER-CAP] stage 1, lane covs1; docs/design/kit_notes/cover_cap.md §5.4 plant (a)) -- a length bound is put back on the cover walk (j < 32): the exact stretch of a longer shape is cut at 32 positions and its record states 32
 # Witness: facts `a{600}(?:b|cc)`: width-limit|601|601|... becomes a 32-position record; no other plant cuts a one-row line short.
 # RE-AIMED 2026-11-15 (lane covs2a, [COVER-CAP] stage 2 A4, cover_cap.md §11.2/§11.6.2): C15 is named width-limit and the
 # witness moves from a{40}(?:b|cc) (k = 41, which a default of 41 or more would cover) to a{600}(?:b|cc), past every admissible default.

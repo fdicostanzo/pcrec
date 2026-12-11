@@ -59,9 +59,9 @@ CHANGELOG.md	122	match_api.md §3.1	same	VALID	same topic in new doc
 docs/design/dfa_engine/anchored_match_unwrapped.md	31	match_api.md §3.2	same	VALID	same topic in new doc
 docs/design/dfa_engine/anchored_match_unwrapped.md	592	match_api.md §6	same	VALID	same topic in new doc
 docs/design/dfa_engine/anchored_match_unwrapped.md	959	match_api.md §3.2	same	VALID	same topic in new doc
-docs/design/artifact_manager.md	44	match_api.md §6.	same	VALID	same topic in new doc
-docs/design/artifact_manager.md	55	match_api.md §3	same	VALID	same topic in new doc
-docs/design/artifact_manager.md	542	match_api.md §6	same	VALID	same topic in new doc
+docs/design/kit_notes/artifact_manager.md	44	match_api.md §6.	same	VALID	same topic in new doc
+docs/design/kit_notes/artifact_manager.md	55	match_api.md §3	same	VALID	same topic in new doc
+docs/design/kit_notes/artifact_manager.md	542	match_api.md §6	same	VALID	same topic in new doc
 docs/design/artifact_size_term.md	1868	match_api.md §6	same	VALID	same topic in new doc
 docs/design/artifact_size_term.md	1942	match_api.md §6	same	VALID	same topic in new doc
 docs/design/artifact_size_term.md	2098	match_api.md §6.3	same	VALID	same topic in new doc

@@ -76,9 +76,7 @@ Memory functions, kit, compound, iterator
 - `inline_c/` — inline c design notes; its CLAUDE.md lists the files.
 - `match_split_requirements.md` — [MATCH-SPLIT] requirements; `match_split_pinonly.md` — SUPERSEDED (D163) by `compound.md`.
 - `findall_iterator/` — find-all iterator design, probes, I4 (its CLAUDE.md lists them). `MOVES.tsv` — old->new paths.
-- `kit_proof.md` — [KIT-VERIFY] U1 report without an engine; `kit_proof/` — evidence; `cover_cap.md` [COVER-CAP] cap lift.
-- `ctx_span.md` — [DD-11.5] span-context producer, `A_BOL`/`A_EOL` into `A_CTX` (D168); `ctx_span/` — evidence.
-- `artifact_manager.md` — [ART-MGR] many-artifact catalog/loader direction document.
+- `kit_notes/` — kit notes design notes; its CLAUDE.md lists the files.
 
 Search, start, scan and engine optimization notes
 - `dfa_engine/` — dfa engine design notes; its CLAUDE.md lists the files.

@@ -921,8 +921,8 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 
 - **Status**: divergence-by-design (documented behaviour; constrains our
   oracles). Not a report candidate as it stands; see the last point.
-- **Repro** (`docs/design/kit_proof/x0/u20_probe.c`, transcript
-  `docs/design/kit_proof/x0/out/u20_probe.txt`, libpcre2-8 10.46 2025-08-27,
+- **Repro** (`docs/design/kit_notes/kit_proof/x0/u20_probe.c`, transcript
+  `docs/design/kit_notes/kit_proof/x0/out/u20_probe.txt`, libpcre2-8 10.46 2025-08-27,
   Linux dev box): pattern `a` compiled `PCRE2_UTF | PCRE2_MATCH_INVALID_UTF`,
   subject `"\x80a"`, startoffset 0, `PCRE2_ANCHORED` (at match time or at
   compile time) → match (1,2), a match that does not start at the startoffset.

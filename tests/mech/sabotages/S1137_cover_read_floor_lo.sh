@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S1137 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_proof.md §6.3) -- the cover site states read_floor MF_FLOOR_LO, so its before-context item reads below the origin's floor
+# S1137 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_notes/kit_proof.md §6.3) -- the cover site states read_floor MF_FLOOR_LO, so its before-context item reads below the origin's floor
 # kit_proof.md §6.3 S1137: under §3.5's rule the kit refuses the site, C13 fails and `cover` declines on `\bcat\b`.
 SAB_ID='S1137-cover_read_floor_lo'
 SAB_FILE='src/gen/known.c'

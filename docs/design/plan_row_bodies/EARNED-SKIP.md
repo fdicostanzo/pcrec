@@ -16,7 +16,7 @@ the remainder or editing out the proven span states." RECORD: for the partial ca
 a fraction of the pattern, the engine running the rest), the engine side has two candidate forms: (a) build a DFA for
 the REMAINDER of the pattern, or (b) take the existing DFA and EDIT OUT the states the proven stretch already walked.
 Neither is designed or scheduled (this row stays PARKED); the note is the owner's statement of the end state's two
-routes, for whoever designs it. See decisions D198 and docs/design/cover_cap.md (end-state section).
+routes, for whoever designs it. See decisions D198 and docs/design/kit_notes/cover_cap.md (end-state section).
 
 **2026-11-15 (manager, from [COVER-CAP] rev 5.1, review r13 F23/F24).** [COVER-CAP] stage 2
 bounds the cover ROUTE by a per-compile width (`--window-search-width=N`, default measured): a

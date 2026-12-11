@@ -159,7 +159,7 @@ the binary), the shared-cache requirements (one group, umask 002, setgid
 directories) and LRU cleanup under a size limit (5 GB default).
 URL: <https://ccache.dev/manual/latest.html>.
 Accessed 2026-09-30.
-Cited by: `docs/design/artifact_manager.md` §8.
+Cited by: `docs/design/kit_notes/artifact_manager.md` §8.
 
 ### [Cam14+] Cameron, R. D., Shermer, T. C., Shriraman, A., Herdy, K. S., Lin, D., Hull, B. R., Lin, M. (2014)
 
@@ -505,7 +505,7 @@ database contains pointers and alignment requirements and cannot be copied
 or relocated directly.
 URL: <https://intel.github.io/hyperscan/dev-reference/serialization.html>.
 Accessed 2026-09-30.
-Cited by: `docs/design/artifact_manager.md` §8.
+Cited by: `docs/design/kit_notes/artifact_manager.md` §8.
 
 ### [KL21] Keiser, J. & Lemire, D. (2021)
 
@@ -685,7 +685,7 @@ PARTIAL_SOFT modes), JIT code being freed only with the whole compiled
 pattern (`pcre2_code_free`), and the per-thread JIT-stack rule.
 URL: <https://www.pcre.org/current/doc/html/pcre2jit.html>.
 Accessed 2026-09-30.
-Cited by: `docs/design/artifact_manager.md` §8.
+Cited by: `docs/design/kit_notes/artifact_manager.md` §8.
 
 ### [PCRE2serialize] PCRE2 `pcre2serialize` documentation (software documentation, not a paper)
 
@@ -696,7 +696,7 @@ consistency checking, not complete validation", and the facility being
 intended for trusted data within one application.
 URL: <https://www.pcre.org/current/doc/html/pcre2serialize.html>.
 Accessed 2026-09-30.
-Cited by: `docs/design/artifact_manager.md` §8.
+Cited by: `docs/design/kit_notes/artifact_manager.md` §8.
 
 ### [PCRE2pattern] PCRE2 `pcre2pattern` documentation (software documentation, not a paper)
 
@@ -1057,7 +1057,7 @@ lane m5paper); `docs/dev/optloop/captures_via_dfa_survey.md` §2.8, §2.11;
 also referenced informally by name ("Hyperscan") in
 `docs/dev/decisions.md`, `docs/dev/plan.md` and `docs/dev/dev_journal.md`
 without a specific-paper citation — see "To retrofit" below;
-`docs/design/artifact_manager.md` §8; `docs/design/memfn/survey.md` §4.4
+`docs/design/kit_notes/artifact_manager.md` §8; `docs/design/memfn/survey.md` §4.4
 (Teddy, shufti, truffle as the published design of the kernels surveyed).
 
 ### [Wat01] Watson, B. W. (2001)

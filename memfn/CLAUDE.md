@@ -50,6 +50,6 @@
 
 ## Pointers
 
-`docs/design/memfn/integration.md` (rev 4.9; read §R4.9, §R4.8, §R4.7 first; §22 skeleton), `setfind.md`, `r17b_prime.md`, `regime_eval.md`, `docs/design/kit_proof.md`, `docs/design/regime_tables.md`; decisions D144-D166; lane reports `docs/dev/lanes/*_report.md`; memfn/docs/requests.md and responses.md.
+`docs/design/memfn/integration.md` (rev 4.9; read §R4.9, §R4.8, §R4.7 first; §22 skeleton), `setfind.md`, `r17b_prime.md`, `regime_eval.md`, `docs/design/kit_notes/kit_proof.md`, `docs/design/regime_tables.md`; decisions D144-D166; lane reports `docs/dev/lanes/*_report.md`; memfn/docs/requests.md and responses.md.
 
 History (long narrative, dated notes, measurements, per-lane records; not auto-injected): docs/dev/history/claude_md/memfn.md

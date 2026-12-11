@@ -641,7 +641,7 @@
  * `-DPCREC_NO_ENDVAR` (`src/ir/dfa.c`'s header states the rule); never
  * overridden in a shipped build.
  *
- * LOWER-ONLY BY `-D` ([COVER-CAP] stage 2, docs/design/cover_cap.md §11.1
+ * LOWER-ONLY BY `-D` ([COVER-CAP] stage 2, docs/design/kit_notes/cover_cap.md §11.1
  * B2). The ceiling also bounds the cover: the cover walk ends before it, so
  * a cover states at most the ceiling less one positions to the memfn kit.
  * A `-D` may lower the ceiling; a raise past the kit's declared bounds
@@ -775,7 +775,7 @@
 #define PCREC_DEFAULT_WINDOW_SEARCH_WIDTH PCREC_DEFAULT_WINDOW_SEARCH_WIDTH_DEFAULT
 #endif
 
-/* [COVER-CAP] stage 2 (docs/design/cover_cap.md §11.2): the window search's
+/* [COVER-CAP] stage 2 (docs/design/kit_notes/cover_cap.md §11.2): the window search's
  * built-in width must be a legal width, 1 .. the anchored ceiling less one
  * (the cover walk ends by then). A `_Static_assert`, never `#if`: the
  * ceiling is an `enum` at the default and reads as 0 in `#if`. A builder

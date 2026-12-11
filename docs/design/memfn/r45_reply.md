@@ -55,7 +55,7 @@ Tree read: main `ea83fbc01` (worktree `worktrees/r45`); rev 3 re-counts every li
 at origin/main `56c315567`, whose code under `src/`, `memfn/`, `lib/`, `tests/` and `cli/` is
 byte-identical to `ea83fbc01` (r22 "Subject"), so the cites hold at both. Every `file:line` below
 also names its symbol, because lines drift on other branches (r20 F17). The request
-is `memfn/docs/requests.md` R-45. pcrec's side is `docs/design/cover_cap.md` §11 (rev 5.2),
+is `memfn/docs/requests.md` R-45. pcrec's side is `docs/design/kit_notes/cover_cap.md` §11 (rev 5.2),
 reviews r13 (`docs/dev/reviews/2026-11-15-r13-covs2d.md`) and r15
 (`docs/dev/reviews/2026-11-15-r15-covs2e.md`), and r9's EMITTED-2
 (`docs/dev/reviews/2026-11-15-r9-covs1.md`). The kit's 2026-11-15 ideas entries (long exact spans
@@ -2130,10 +2130,10 @@ the new `mf_wreply` comment unchanged.
 **(h) Doc readers of the changed names** (design tier; stale sentences, not contract breaks; found
 by `git grep`). They are updated in the build or flagged in its report:
 - `memfn/include/CLAUDE.md`;
-- `docs/design/kit_proof.md` (§4.2's fixed range);
+- `docs/design/kit_notes/kit_proof.md` (§4.2's fixed range);
 - `docs/design/memfn/window_site.md` (§1.1), `window_contract.md`, `plan_frame.md`
   (`MF_WPLAN_MAX`), `part_d.md`, `span_runs_sheet.md`;
-- `docs/design/ctx_span.md`, `span_arms.md`, `run_pos_set_stage3_readiness.md`,
+- `docs/design/kit_notes/ctx_span.md`, `span_arms.md`, `run_pos_set_stage3_readiness.md`,
   `stream/approach.md`;
 - `docs/dev/kvcensus.md`.
 `docs/spec/` has none. `memfn.h`'s own comments (`:147-148`, `:297-316`, `:650-667`,
