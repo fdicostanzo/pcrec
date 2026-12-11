@@ -30,12 +30,12 @@ fail=$(printf '%s\n' "$out" | sed -n 's/^cases failed: //p')
 cerr=$(printf '%s\n' "$out" | sed -n 's/^pattern-compile failures (distinct): //p')
 # reach: compile every distinct (pattern, features) block under the lever, count the primed NEXT reseed
 reach=0
-art="$(mktemp -p "$PCREC_TMPDIR" lever_art.XXXXXX)" || exit 2
+art="$(mktemp -p "${PCREC_TMPDIR}" lever_art.XXXXXX)" || exit 2
 trap 'rm -f "$art"' EXIT
 while IFS=$'\t' read -r pat feat; do
     "$TIMEOUT_BIN" 120 "$PCREC" --harness=product -p rx --features "${feat:-all}" -o "$art" --pattern "$pat" >/dev/null 2>&1 || continue
     grep -qF 'rx_prime_fwd(subject, subject_length, scan_position)' "$art" && reach=$((reach + 1))
-done < <(awk '/^pattern /{p=substr($0,9); f=""; next} /^features /{f=substr($0,10); if(p!=""){print p "\t" f; p=""} next} /^[a-z]/{ if(p!=""){print p "\t"; p=""} }' "$D27_DIR"/*.rxt | sort -u)
+done < <(awk '/^pattern /{p=substr($0,9); f=""; next} /^features /{f=substr($0,10); if(p!=""){print p "\t" f; p=""} next} /^[a-z]/{ if(p!=""){print p "\t"; p=""} }' "$D27_DIR"/*.rxt | LC_ALL=C sort -u)
 rc=0
 if [ "${pass:-0}" -eq "$CASES" ] && [ "${fail:-1}" -eq 0 ] && [ "${cerr:-1}" -eq 0 ] && [ "$reach" -ge "$REACH_FLOOR" ]; then
     echo "PASS d27_restart under --harness=product: $pass cases (pinned $CASES), $reach primed-reseed blocks (floor $REACH_FLOOR)"
