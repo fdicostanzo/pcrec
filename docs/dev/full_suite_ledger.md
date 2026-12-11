@@ -29,6 +29,8 @@ Trigger state (D177), recounted 2026-11-16: row 1 (tonight, 2026-10-23) discharg
 
 ### minor
 
+- 2026-12-11 7c46e2e10 minor — merge lane/u3bb: [CHECKERS] U3 step 3d-B (lever-gated restart machinery, r208 fixes, S4002 re-anchored, S4254 deleted); default output byte-identical, not a flip or abi event, so minor not major (D177 row 3 not fired); gates green: reach, sweep, B-8 timing, make test (after S4002 fix), codegen 22/22, mech, lookdiff.
+
 - 2026-11-16 ce6bfe8d5 minor — lane/memfn-d3wire, the kit's R-44 D3 floor gate (tests only; no emitted byte, no abi event); full line: the loose `Landing 2026-11-16 ce6bfe8d5` line at the end of the Runs section. Not an ancestor of e43603862, so it stays counted.
 
 ### none (not counted)
