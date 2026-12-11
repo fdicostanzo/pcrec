@@ -29044,3 +29044,7 @@ Merged lane/u3bb (tip 407010aea) as 7c46e2e10 with --no-ff. The only conflict wa
 ## 2026-12-11 — land1211b: K185 landed
 
 Merged lane/k185 (tip bc1909fc5) as a2b7160e1 with --no-ff, no conflicts. S227, the one sabotage row the lane re-anchored, ran on the final k185 tree under the box lock and was CAUGHT (1 row, 0 unexpected). `make strict` and `make test-plan-lint` are clean. The plan row [CHECKERS] now says K185 is landed, so step 4 (the default flip) has that precondition met. The ledger line is classed minor: emitted bytes move on the scan-edge entry of 26 artifacts, but the change is program-only, abi 115 is unchanged per D207, and no interface or scaffolding bytes moved.
+
+## 2026-12-11 — land1211b: kit window split landed
+
+Merged origin/lane/memfn-winsplit (kit PR #3) as 35e9ff4c0 with --no-ff. The only conflict was the lanes history index; both sides were kept. `make strict` and `make test-plan-lint` are clean. [KIT-WINSPLIT] moved to plan_completed.md as DONE. The ledger line is classed major: a refactor of a shared kit mechanism, answer-identical, with zero movers per commit on the Linux arms.
