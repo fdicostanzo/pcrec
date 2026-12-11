@@ -5022,3 +5022,18 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - test-memfn-targets on the Mac stays red ONLY on run_targets.sh's x86-only parts-3/4 guard. That is pre-existing; ENUM-1's arm64 branch lands at N2.
   - Linux legs owed (neonn0 report §Gates 1-6): test-memfn-targets, strict, test-memfn-simdfloor, PCREC_DIFF_BRANCH=compare test-memfn-simdfloor, test-memfn-stamps, and the memfntargets/simdfloor mech rows.
   - With N1's legs, these go to main as ONE command list once N2..N4 are in, or earlier if main has a window.
+- Study classscan ACCEPTED (NON-BINDING, Mac directional): lane/memfn-classscan @ 4ecad482a, note docs/design/memfn/classscan.md.
+  - Correctness: oracle 390,195 cases x 5 arms x 2 guard layouts, 0 mismatches; ASan clean; mutants 9/10 killed + 1 equivalent.
+  - Ratio to A (today's emitted COVER) at \d{32}, gcc-16, in the order rand / eng / dlog / hitdense / nearmiss:
+    - B (scalar jump + reverse resume): .034 / .032 / .067 / .29 / .004
+    - C (NEON stride): .050 / .044 / .013 / .34 / .033
+    - REF (NEON V verify): 1.12 / 1.12 / .87 / .41 / .29
+    - B0 (D-hors): .17 / .15 / .13 / 1.15 / .024
+  - Manager re-ran A/B/C rand+nearmiss under load 4: .034/.050 and .0043/.034, reproduced.
+  - Findings:
+    - B alone closes the scan gap, with no SIMD. C fails D147 against B except dlog/nmi_short.
+    - B is 5x B0 at the same instruction count: B0 has a dependent sh[] load.
+    - B0 loses 1.05-1.24x at every hit-dense cell (an existing-form finding).
+    - The jump loses at hit-dense \w{40} against the DFA run counter (a table fixes it).
+    - D-hors is off \d by HORS_MIN.
+    - Kit row changes only; no pcrec request.
