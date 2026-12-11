@@ -240,7 +240,7 @@ def run(mode, extra=()):
         rx = re.compile(py)
         if os.environ.get("RAND"):
             import random
-            import zlib; rnd = random.Random(zlib.crc32(pc.encode()))
+            import hashlib; rnd = random.Random(int.from_bytes(hashlib.sha256(pc.encode()).digest()[:8], 'big'))
             subjects = []
             for _ in range(int(os.environ["RAND"])):
                 L = rnd.choice([10, 30, 100, 300, 600])

@@ -13,8 +13,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 . "$ROOT/scripts/tmpdir.sh"
 cd "$ROOT" || exit 2
 . tests/lib/timeout_bin.sh
-HARN="${PCREC_HARNESS:-$(dirname "${PCREC:-build/pcrec}")/pcrec-harness}"
-out="$(PCREC="$HARN" RXTFLAGS="--harness=product" "$TIMEOUT_BIN" 1200 bash tests/harness/run.sh tests/lookaround/d27_restart 2>&1)"
+export PCREC="${PCREC_HARNESS:-$(dirname "${PCREC:-build/pcrec}")/pcrec-harness}"   # a PCREC= assignment invokes nothing (K37)
+out="$(RXTFLAGS="--harness=product" "$TIMEOUT_BIN" 1200 bash tests/harness/run.sh tests/lookaround/d27_restart 2>&1)"
 pass=$(printf '%s\n' "$out" | sed -n 's/^cases passed: //p')
 fail=$(printf '%s\n' "$out" | sed -n 's/^cases failed: //p')
 cerr=$(printf '%s\n' "$out" | sed -n 's/^pattern-compile failures (distinct): //p')
