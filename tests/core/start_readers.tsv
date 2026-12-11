@@ -20,6 +20,7 @@
 # u2efix_report.md "Census by role".
 src/ir/dfa.c	build_dfa_body	BUILD	nprime,prime,s0,s1g,s1u,seedcol	the builder: assigns s0/s1u/s1g and builds the column (row 0 = s1u)
 src/ir/dfa.c	dist_accept_walk	FACT	s0,s1g +pcrec_dfa_seed_rows +pcrec_dfa_seed_of	K174 (1): every start is a root of the run reachability (also the edge-read population, r175 ANSWERS-2, and since K178 the never-match fact) (s0, the \G family, every column cell a priming run can select, through the accessors and seed_cells_live)
+src/ir/dfa.c	pcrec_dfa_s0_fresh	FACT	s0 +pcrec_dfa_seed_of +pcrec_dfa_seed_of	U3 3d-B `s0-fresh` (lane u3bb): the configuration walk compares every reachable `s0` configuration's column cell (through the accessor) with `s0`, and starts at every primed entry (row 0 at position 0: `s0`; every reachable row's cell)
 src/ir/dfa.c	seed_cells_live	FACT	nprime,seedcol	K178: which column cells a priming run can select (row 0 whole; a later row only with the atom of a byte stepping into it), the live starts of dist_accept_walk; a NULL column (no seedcol) is every cell
 src/ir/dfa.c	decline_framed	BUILD	nprime,s0,s1g,s1u,seedcol	the decline landing empties the view: s0/s1u/s1g -1, seedcol NULL, nprime 0 (r163 R-3 + u2efix)
 src/ir/dfa.c	seed_cell	ACCESSOR	s1u,seedcol	the one cell read of the column (s1u when there is none)
@@ -48,14 +49,14 @@ src/ir/dfa.c	pcrec_dfa_boundary_start	SEED	s0,s1u	THE SEED-FACT ACCESSOR (lane u
 src/ir/dfa.c	pcrec_dfa_needs_seed	SEED	s1u	THE SEED-FACT ACCESSOR (U3 step 1): the one-byte family's own question; a primed machine's extra rows are asked beside it (pcrec_dfa_start_from_context, pcrec_dfa_interior_seeded, unanch_start)
 src/ir/dfa.c	pcrec_dfa_needs_gseed	SEED	s1g,s1u	THE SEED-FACT ACCESSOR (U3 step 1): the \G family (no column)
 src/ir/dfa.c	pcrec_dfa_gseed_varies	SEED	s1g	THE SEED-FACT ACCESSOR (r195 EQUIV-2): the \G family varies over the atoms, the gseed[] table is real (emit_dfa.c gtbl was a hand copy)
-src/gen/emit_dfa.c	dfa_reseed_exact	SEED	s0,s1u	under the NEXT rows that reseed: declined by `reseed` (primed) at cand_select
+src/gen/emit_dfa.c	dfa_reseed_exact	SEED	s0,s1u	under the DFA hat's NEXT rows (the one-byte reseed): declined by `hat-reseed` (primed) at cand_select (U3 3d-B; the other re-seeding rows read the column through `seed_cell_at`)
 src/gen/emit_dfa.c	dfa_seed_can_be_scan_head	SEED	s1g,s1u +pcrec_dfa_site_declines	declined by `scan-head` (primed) before it reads s1u/s1g
 src/gen/emit_dfa.c	start_pinned_applies	SEED	s0,s1u	declined by `pinned` (primed) before P3 reads s1u: its `cand_rows[]` row's `.decline` column, asked by `cand_select` before this predicate (U2e-2 R7; the census's site rule holds the initializer)
 src/gen/emit_dfa.c	revend_seed_state	SEED	s0,s1u	under rev-end only: declined by `rev-end` (resolves); whether a primed rdfa owes the row too is R-5, PLAN in U2e-2's row
 src/gen/emit_dfa.c	revend_nl_last	SEED	s0	under rev-end only (as revend_seed_state)
 src/gen/emit_dfa.c	cand_from_live_seeds	SEED	s1u	ENG_ATTEMPT's start candidates from s1u: no product machine reaches ENG_ATTEMPT until U2e-2; its `attempt-look` admission row is owed there (R-2)
 src/gen/emit_dfa.c	emit_attempt	EMIT	s0,s1g,s1u	ENG_ATTEMPT's per-attempt seed dispatch: dark; `attempt-look` owed by U2e-2 (R-2)
-src/gen/emit_dfa.c	dfa_form_derive	EMIT	s0,s1g,s1u	skip states and seed targets of the emitted form: dark (U2e-2 (a), the emitted column)
+src/gen/emit_dfa.c	dfa_form_derive	EMIT	s0,s1g	skip states and seed targets of the emitted form: dark (U2e-2 (a), the emitted column); U3 3d-B C-B2: the agreement check reads every start-index column row through `pcrec_dfa_seed_of` (row 0 is `s1u[]`), so `s1u` is no longer read directly
 src/gen/emit_dfa.c	dfa_prime_of	ACCESSOR	nprime,prime	THE ROLE ACCESSOR, the priming table's one emitter reader (checkers.md r167 D6): Job.dfa/adfa/nedfa -> Job.nfa.prime, Job.rdfa -> Job.rnfa.prime; asserts nprime == prime->nrows on every call
 src/gen/emit_dfa.c	prime_pool_emit	EMIT	nprime +dfa_prime_of	the pool emit site (r167 D3): every Job machine with nprime > 0 must be mapped by dfa_prime_of (an internal error otherwise, S4032); pools and emits each mapped table once
 src/gen/emit_dfa.c	dfa_s0_cell	START0	s0	the s0 cell (position 0)
@@ -65,3 +66,6 @@ src/gen/emit_dfa.c	isl_forward	EMIT	s0	as emit_island
 src/gen/emit_dfa.c	isl_tables	EMIT	s1u	as emit_island (the island seed table)
 src/gen/emit_dfa.c	start_pinned_assert_routing	ROUTE	s0,s1u +pcrec_dfa_start_beyond_seed +pcrec_dfa_needs_gseed	internal-error assertions of the routing's premises: the failure message reads s0 and s1u[PLAIN] for its text; the guard itself is pcrec_dfa_start_beyond_seed || pcrec_dfa_needs_gseed (loud, never an answer)
 src/gen/emit_dfa.c	emit_state_legend	LEGEND	s0	the emitted orientation comment
+src/gen/emit_dfa.c	dfa_s0_reentered	FACT	s0	U3 3d-B (r208 CONTRACT-2): whether any transition, position view, twin switch or scan-edge landing targets `s0` (precondition (8)'s population; the pass and dfa_form_derive read the same answer)
+src/gen/emit_dfa.c	seed_cell_not_edge_head	FACT	s0	U3 3d-B precondition (8) re-derivation for one seed cell: `s0` is exempt (the pass's reason); an internal error where a written cell heads a scan edge the pass refuses
+src/ir/dfa.c	pcrec_dfa_s0_fresh_over_budget	FACT	s0	U3 3d-B r208 FACT-1: the s0-fresh walk's budget exit compare (an `s0 < 0` machine never exceeds it); one home read by the walk and the build trace

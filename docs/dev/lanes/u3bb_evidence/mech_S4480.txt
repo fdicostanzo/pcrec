@@ -1,0 +1,3 @@
+S4480-s0-fresh-on-unminimized	src/opt/dfamemo.c	the s0-fresh walk runs on the unminimized machine (above pcrec_minimize_dfa), where the merge it states has not happened (3d-B S-NEW-10)	core	pop:tests/core/product_check.c:/\(\?<!bc\)XYZ\(\?:bcXYZ\)\*d/=1(want>=1),core:4fail/24pass	DETECTED
+S4480-s0-fresh-on-unminimized  src/opt/dfamemo.c  the s0-fresh walk runs on the unminimized machine (above pcrec_minimize_dfa), where the merge it states has not happened (3d-B S-NEW-10)  core        pop:tests/core/product_check.c:/\(\?<!bc\)XYZ\(\?:bcXYZ\)\*d/=1(want>=1),core:4fail/24pass  DETECTED
+== mech run COMPLETE: 1 rows (unexpected: 0, undetected: 0, unreached: 0, anomalies: 0, oracle-skipped: 0, git-skipped: 0, retired-skipped: 0) at bdee91fc5d6f07e6ca115ad1d85220eac28b507b ==

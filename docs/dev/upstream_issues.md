@@ -1196,3 +1196,43 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
   python `re` on the pattern where it compiles, else on the `{0}`-deleted
   reduction (marked HAND in vlb2_oracle.tsv). The 12 `perr` blocks of the
   class left vlb2_refuse.rxt.
+
+## U29 — libpcre2 10.46 (PCRE2_UTF): `\b`/`\B` inside a lookbehind cannot see the character before the lookbehind's reach, so the answer depends on the start offset; byte mode and the documentation say otherwise (lane utf8btri, review r208 ANSWERS-1, 2026-12-10)
+
+- **Status**: suspected-bug (candidate upstream report; NOT filed: filing is
+  the owner's call). Interpreter only (no JIT probed); 10.49 not re-tested.
+- **Repro** (plain `PCRE2_UTF`, no `MATCH_INVALID_UTF` needed; ASCII subject;
+  `PCRE2_UCP` makes no difference): `(?<=\B.)c` on `abc`, start offset 2
+  (the `c`): byte mode matches (2,3); UTF mode NO MATCH. Offsets 0 and 1
+  match in both (the search runs on to the `c`). The same row with a
+  `\b` that is true only because nothing precedes: `(?<=\b.)c` on `abc` at
+  offset 2 is no-match in byte mode, MATCH (2,3) in UTF mode, i.e. the
+  character before the `.` is treated as absent. Review r208's shape:
+  `(?<=\Bab)c` on `xabc` at offset 3: byte (3,4), UTF none. Negative and
+  alternated forms follow the same rule.
+- **Isolation**: the answer flips when an unrelated extra lookbehind that
+  only raises the pattern's maximum lookbehind is added:
+  `(?<=\B.)(?<=..)c` on `abc` at offset 2 matches in UTF mode (so does
+  `(?<=\B.)(?<=...)c`). The `\b`/`\B` that is the lookbehind's first item
+  looks one character further back than the lookbehind's own reach; in UTF
+  mode that character lies outside the window the matcher treats as
+  readable, so it reads as the subject start.
+- **Documented behaviour**: pcre2api, "Setting startoffset differs from
+  passing over a shortened string..." (`\Biss\B` with startoffset 4: "it is
+  able to look behind the starting point to discover that it is preceded by a
+  letter"), and the UTF-check paragraph: the checked region starts "at the
+  length of the longest lookbehind before the starting offset ... Note that
+  the sequences \b and \B are one-character lookbehinds". The accounting
+  counts a `\b`/`\B` nested in a lookbehind as one character, not as one
+  more than the lookbehind's move (the same page warns
+  `PCRE2_INFO_MAXLOOKBEHIND` is unreliable for nested lookbehinds). Nothing
+  documented makes `\b`/`\B` start-offset-dependent in UTF mode only; byte
+  mode shows the documented behaviour.
+- **Impact on pcrec**: none on correctness; pcrec follows the documented
+  semantics and agrees with libpcre2's byte mode in both `-e byte` and
+  `-e utf8` at every offset (checked on the repro shapes). Any differential
+  that runs a UTF search from a start offset on a pattern with `\b`/`\B` as
+  the first item of a lookbehind will show a spurious DIFF at the offset
+  where match position minus the lookbehind's reach equals the start offset
+  (none in the committed corpora today, which pass); such cells need a
+  `# pcre2-only`-style exclusion or an offset skip when they appear.

@@ -1,0 +1,46 @@
+[TT-6] TIMEOUT_BIN=/usr/bin/gnutimeout (default 'timeout' is not GNU coreutils; docs/testing.md "The timeout binary itself")
+PASS: product-emit: tests/lookaround/product_prime.rxt: 80 cases under the levers
+PASS: product-emit: tests/lookaround/product_prime.rxt: 9 of 9 blocks reach 'primed_seed_state' on RX_ENGINE "dfa"
+PASS: product-emit: tests/lookaround/product_value.rxt: 59 cases under the levers
+PASS: product-emit: tests/lookaround/product_value.rxt: 10 of 10 blocks reach 'accept_value - 1\|accept_cell - 1\|accept_position = scan_position - [0-9]' on RX_ENGINE "dfa"
+PASS: product-emit: tests/lookaround/product_resolve.rxt: 104 cases under the levers
+PASS: product-emit: tests/lookaround/product_resolve.rxt: 9 of 9 blocks reach 'rx_reverse_twin\[' on RX_ENGINE "dfa"
+PASS: product-emit: tests/lookaround/product_edge.rxt: 171 cases under the levers
+PASS: product-emit: tests/lookaround/product_edge.rxt: 12 of 12 blocks reach 'rx_reverse_is_accepting_at_edge\[' on RX_ENGINE "dfa"
+PASS: product-emit: tests/lookaround/product_never.rxt: 54 cases under the levers
+PASS: product-emit: tests/lookaround/product_never.rxt: 6 of 6 blocks reach '_DFA_SCAN *"empty"' on RX_ENGINE "dfa"
+PASS: product-emit: tests/lookaround/product_walk.rxt: 59 cases under the levers
+PASS: product-emit: tests/lookaround/product_walk.rxt: 8 of 8 blocks reach '_prime_\(fwd\|rev\)(subject, subject_length,' on RX_ENGINE "dfa"
+PASS: product-emit: tests/lookaround/product_reseed.rxt: 66 cases under the levers
+PASS: product-emit: tests/lookaround/product_reseed.rxt: 13 of 13 blocks reach '_primed_seed_state\[rx_prime_fwd(subject, subject_length, scan_position)' on RX_ENGINE "dfa"
+FAIL: product-emit: hybrid: '((?<=xyz)a+xyz)' does not compile un-forced under the lever: pcrec: internal error: a VM hybrid's DFA machine is primed (an exact product outside the erased prefilter's scope; src/gen/emit_dfa.c, dfa_form_derive) (pattern offset 0)
+FAIL: product-emit: hybrid: no lever VM hybrid compiled (K35)
+PASS: product-emit: stamps: 2 NEXT stamps as declared
+PASS: product-emit: _match: 18 cells answer libpcre2's
+PASS: product-emit: role '(?<=ab)c?' carries retry_primed_seed_state[
+PASS: product-emit: role '(?<=ab)c' carries anchored_primed_seed_state[
+PASS: product-emit: role '(?<=ab)c' carries forward_primed_seed_state[
+PASS: product-emit: role 'x*(?=ab)[ab]+' carries reverse_primed_seed_state[
+PASS: product-emit: shape '(?<=ab)c' (fwd) is sync
+PASS: product-emit: shape 'a+(?=baz)' (rev) is sync
+PASS: product-emit: shape '(?<=(?s).{3})x' (fwd) is fold
+PASS: product-emit: shape 'a+(?=(?s).{4})' (rev) is fold
+PASS: product-emit: shape '(?<=a(?s).{2})x' (fwd) is walk
+PASS: product-emit: shape 'x+(?=(?s).a)' (rev) is walk
+PASS: product-emit: deadstart: 9 cells keep K176's test, never take it, answer libpcre2's, sanitizer-clean under ASan+UBSan
+PASS: product-emit: decline: 12 decline-site witnesses answer libpcre2's (U2e-2 (i))
+PASS: product-emit: decline tie: the 10 decline_rows[] sites are each one cell or cost row, each witnessed row one generated plant
+FAIL: product-emit: state count tests/lookaround/d27/matrix.rxt:1196 '((?<=abc)z)': minimized 5, pinned 2 (re-pin only with a reason)
+FAIL: product-emit: state count tests/lookaround/d27/matrix.rxt:1252 '((?<=ab|cd)z)': minimized 5, pinned 2 (re-pin only with a reason)
+FAIL: product-emit: state count tests/lookaround/d27/matrix.rxt:1684 '((?<!abc)z)': minimized 5, pinned 2 (re-pin only with a reason)
+FAIL: product-emit: state count tests/lookaround/d27/matrix.rxt:1744 '((?<!ab|cd)z)': minimized 5, pinned 2 (re-pin only with a reason)
+FAIL: product-emit: state count tests/lookaround/d27/matrix.rxt:2745 '((?<*abc)z)': minimized 5, pinned 2 (re-pin only with a reason)
+FAIL: product-emit: state count tests/lookaround/d27/matrix.rxt:2808 '((?<*ab|cd)z)': minimized 5, pinned 2 (re-pin only with a reason)
+PASS: product-emit: checker builds: 11 rows build one checker per hosted node per NFA (NESTED-LOOP-GROWTH R1)
+PASS: product-emit: resolve: 15 cells reach their twin/floor/layout text, answer libpcre2's, sanitizer-clean under ASan+UBSan
+PASS: product-emit: findall: 3 lists answer libpcre2's
+PASS: product-emit: deadcost: 4 default artifacts carry no unreachable dead-entry test
+product-emit: 7 file(s), 67 blocks (3 edge folds, 4 declined), 18 _match cells, 4 roles, 9 deadstart cells, 4 deadcost rows, 3 findall lists, 15 resolve cells
+checks passed: 33
+checks failed: 8
+rc=1

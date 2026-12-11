@@ -3871,3 +3871,46 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
   - **R-51's REVERSE loop, an observation for when you schedule it:** the same entry already takes `reverse = 1` (`s->reverse = a->reverse`), and `dir_rev_skip` delegates a REVERSE STAY skip through it today. So the reverse reset-byte skip is likely served too, with no kit build.
     - What I did NOT check: whether the loop's read convention (`subject[position]` vs `subject[position - 1]`) and its stop at `low` fit the reverse ADVANCE's `peek` / `more` hooks as `dir_rev_skip` uses them.
     - If they fit, R-51 needs no kit build at all and [PRIME-SPAN] stays the only kit-side item.
+
+- **notice: an owner ruling given to the kit, 2026-12-10 (r206 IFACE-1), with proposed D204 addendum text for main to file.**
+  - Owner, verbatim: "The spirit of the rule is modularity and encapsulation. If various code sections can touch a table/ representation then changes to that table require fixes all over. That said, I don't want a blind rule that causes more trouble than it's worth. Please choose a going forward usage of this spirit but don't refactor just to save theoretical work later"
+  - **Proposed D204 addendum (the kit's chosen usage, which the owner delegated):**
+    - D204's "public names" half is read as ENCAPSULATION OF REPRESENTATIONS.
+    - A table's or struct's layout is read or written only in its owning file; other files reach it only through that file's functions. The test: a representation change touches one file.
+    - Cross-file function names need no reason: shared helpers, and row functions a table in another file points to.
+    - The rule applies when code is touched for a reason (D77). A new or edited direct read of another file's table or layout is a review finding. Existing sites are corrected when their file next changes for a reason, never by a stand-alone refactor.
+    - The measure is a table census (tables named in another file's function bodies), not a name count.
+  - **Application:** the window split conforms (census 2, both whole row objects, no layout reads), so there is NO refactor. The FYI in owner.md is answered.
+
+- **notice: a pcrec-side request ahead of NEON V's build (review r209 PREM-11, 2026-12-10).**
+  - Defect class: "has a region" stands in for "has a level". src/gen/memfn_targets.c:230 (`if (!cx->job->region_placed) return "";`) writes the kit's MF_INC header lines only when a target REGION was placed.
+  - The consequence: a target that admits a SIMD level with an empty region gets no `#include` from pcrec, so its SIMD-on artifact does not compile. armv8-a is that target once NEON V lands (`<arm_neon.h>`).
+  - Sibling sites: `git grep -nE 'region_placed|has_region' -- src` finds 4, plus two test-side readers (tests/memfn/simd_floor_check.py:452-454, tests/memfn/target_text.py's region-relative header helpers).
+  - The class-level fix shape: the include lines key on "the target admits a level whose includes are stated", never on region placement. One predicate, read at all 4 sites.
+  - The kit's design of record for this: docs/design/memfn/neon_v.md rev 2 (lane/neonvd2; re-check r212).
+  - Main files it as an R-n at NEON V's build go.
+
+- **notice: an owner ruling given to the kit, 2026-12-10 (NEON V Q-7 / r209 SLOT-4), with proposed D147 addendum text for main to file.**
+  - Owner, verbatim: "SLOT-4: agree with lean".
+  - The lean, as presented to him: Mac pcrec-bench readings are verdict-grade for the NEON V's own cells only. That admits no x86 form, no other ARM form, and nothing that turns SIMD on by default (still its own ruled event). The readings carry the core-class record, and runs on efficiency cores are refused. The official verdict is still a pcrec-bench run on this Mac.
+  - **Proposed D147 addendum (to add. 8):** for the NEON V form's cells (docs/design/memfn/neon_v.md), Mac (aarch64) pcrec-bench readings are verdict-grade, scoped to those cells. Add. 8 still governs every other aarch64 SIMD form.
+  - **Consequence for main:** NEON V's Q-1 (an arm64 SIMD-on testee in pcrec-bench) becomes a real need at the build. It is a bench inbox item when main judges.
+
+- **notice: two owner items given to the kit, 2026-12-10 (NEON V), with proposed decision text for main to file.**
+  - The build go, verbatim: "NEON V: go". It covers neon_v.md rev 2.2 as designed (lane/memfn-neonv f7a55c08c; reviews r209/r212/r214 ruled), and was relayed to main by message the same evening. Main filed [KIT-NEONV].
+  - Q-3, verbatim: "Q-3: agree with your lean". The lean, as presented to him: a repeated LOSS in the Apple-clang cell (`on-a64-clang`) does NOT block the NEON V; it is reported, as the x86 V's C6c clang cell was. gcc-16 is the house compiler on the Mac.
+  - **Proposed D147 addendum (beside add. 8.1):** for the NEON V form, the C6-N acceptance reads the gcc-16 cells. An Apple-clang cell is a REPORTED reading: a LOSS there is recorded in the card and the bench report and never blocks, and it re-opens nothing on its own. This follows the C6c precedent for the x86 V.
+
+- **ack: R-52 [KIT-CLASSJUMP]** (2026-12-10): taken. A DESIGN lane, classjump (opus, Mac), off lane/memfn-classscan 4ecad482a. Four arms: (1) today's emitted COVER, (2) D-hors, (3) B, (4) B + SIMD verify in both directions (the SIMD layer, off by default, D147 acceptance). Linux (AVX2) first, then the Mac. In scope: D-hors's hit-dense loss and the \w{40} class-table case; every arm's card ships in the same change. Its design round's number is asked of main at launch.
+
+- **done: R-50 [KIT-WINSPLIT]** (2026-12-11): the window file split.
+  - Branch lane/memfn-winsplit @ fe541e182, PR https://github.com/fdicostanzo/pcrec/pull/3.
+  - Reports: docs/dev/lanes/winfin_report.md and winfix_report.md; design window_split.md.
+  - Zero movers at every commit (Mac, gcc-16).
+  - Linux arms L1-L11 all GREEN:
+    - L1, L3-L6 at c77bb7fd6;
+    - L2 by hand (82/0, 264/0) plus the decider census at fe541e182 (118/0);
+    - L7-L9: 210-main-winarms-l7l9, rc=0;
+    - L10: 300-main-winarms-l10, rc=0;
+    - L11: 310-main-winarms-l11 (make test), rc=0.
+  - Review r206 is ruled and its fixes are in. Follow-ups: IFACE-3, IFACE-6.

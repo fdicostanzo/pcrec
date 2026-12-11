@@ -155,12 +155,15 @@
  *       the STEP is guarded by the stop test;
  *       the ENTRY SEED installs an arbitrary member of the seed family, and
  *         since [OPT-EDGE] STEP 1.1 the loop's entry dispatch asks the
- *         general question about it (`is_stop && !is_dead`, the loop's own
- *         test) instead of an equality against `s0`, so a seeded head
+ *         general question about it (`is_stop`, the loop's own test;
+ *         no dead conjunct, K185) instead of an equality against `s0`, so a seeded head
  *         reaches the edge path;
  *       the RESEED writes MID-BODY, after the stop test has been passed, and
- *         nothing can see it — so precondition (8) refuses the head
- *         outright, on the machines whose prefilter reseeds;
+ *         nothing can see it — so precondition (8) refuses a BOUNDED
+ *         chain's head outright, on the machines whose prefilter reseeds
+ *         where the reseed can fire (`pcrec_dfa_scan_state_written`); an
+ *         unbounded head keeps its self-loop cell, so the step after the
+ *         write lands on it again and the stop test sees it (r208);
  *       the view SELECT and the twin SWITCH each write the variable and are
  *         followed by an ordinary STEP with no stop test between, so a head
  *         they install is stepped from at once, its killed cell read —
@@ -529,7 +532,7 @@ static int collect(const Dfa *d, int cls, const int *indeg, const bool *ok,
          *    refuses every other seed target — so the entry's correctness was
          *    a fact about this pass, written down in a comment in the
          *    emitter. STEP 1.1 gave the entry the general question
-         *    (`is_stop && !is_dead`, the loop's own), and the obligation is
+         *    (`is_stop`, the loop's own; no dead conjunct, K185), and the obligation is
          *    discharged where it belongs.
          *
          * MEASURED, which is why the narrowing is a change and not a tidy-up:
@@ -545,8 +548,22 @@ static int collect(const Dfa *d, int cls, const int *indeg, const bool *ok,
          * being a VIEW target and is not this one. `src/gen/emit_dfa.c`'s
          * `dfa_form_derive` RE-DERIVES this rule from the machine it is about
          * to emit, so a form that turns out to reseed after all is a loud
-         * internal error rather than a scan the loop never enters. */
-        if (prefilter_reseeds && seedtgt[s]) continue;
+         * internal error rather than a scan the loop never enters.
+         *
+         * [r208 CONTRACT-2] IT BINDS THE BOUNDED FORM ONLY, and so it is
+         * tested below the unbounded branch rather than here. The hazard is
+         * the step after the write reading `tr[head][C]`, the cell the pass
+         * KILLS; an unbounded head's cell is its own self-loop and is never
+         * killed (see the branch), so the step from a reseeded unbounded head
+         * lands on that head again and the ONE stop test sends it down the
+         * edge path. Refusing it cost a speed regression and protected
+         * nothing (`(?<=ab)a*` under the lever: x1.63 instructions).
+         * READ ON PRIMED MACHINES ONLY, by scope and not by soundness: on a
+         * seeded machine the same exemption moves 50 DEFAULT artifacts
+         * (`\b(cat|dog)\b`: edge none -> bitmap; lane u3bbfix's sweep), a
+         * default change this lever fix may not make; checkers.md's open
+         * list carries it (`seeded-edge-fire`). */
+        if (prefilter_reseeds && seedtgt[s] && !pcrec_dfa_primed(d)) continue;
         int a = acc_of(d, s), nx = d->st[s].tr[cls];
 
         /* THE UNBOUNDED FORM: the head's class edge is its own self-loop.
@@ -575,6 +592,8 @@ static int collect(const Dfa *d, int cls, const int *indeg, const bool *ok,
             continue;
         }
 
+        /* precondition (8), above: a reseedable head of a BOUNDED chain */
+        if (prefilter_reseeds && seedtgt[s]) continue;
         /* THE BOUNDED FORM. Extend while the next state is a compatible
          * member AND is reachable ONLY through this chain — a member some
          * other part of the graph can also reach stays, and the chain is

@@ -5440,3 +5440,15 @@ tests/lookaround/product_walk.rxt:53	--features lookaround,modifiers	612b283f3d2
 tests/lookaround/product_walk.rxt:64	--features lookaround	283f3c3d61627c78797a2963
 tests/lookaround/product_walk.rxt:78	--features lookaround	612b283f3d62617a29
 tests/lookaround/product_walk.rxt:89	--features lookaround,modifiers	283f3c3d61283f73292e7b327d2978
+# pinregen (2026-12-10): +5 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+# pinregen (2026-12-10): +10 rows (corpus, census_s1.py NO_BENCH=1), -5 gone (5 re-keyed same options and hex, 0 lost)
+tests/lookaround/product_reseed.rxt:106	--features lookaround,classes	283f3c3d78792978792f75736572735c642b
+tests/lookaround/product_reseed.rxt:116	--features lookaround	283f3c21636329637b387d64
+tests/lookaround/product_reseed.rxt:126	--features lookaround	283f3c21786329786163283f3a7863786163292a77
+tests/lookaround/product_reseed.rxt:136	--features lookaround	283f3c2178622978283f216162296163283f3a786278283f216162296163292a77
+tests/lookaround/product_reseed.rxt:145	--features lookaround	283f3c2178626329786163283f3a786263786163292a64
+tests/lookaround/product_reseed.rxt:154	--features lookaround	283f3c2178632978283f21616229615b62635d283f3a786378283f21616229615b62635d292a77
+tests/lookaround/product_reseed.rxt:39	--features lookaround	283f3c216974656d2029646f6e65
+tests/lookaround/product_reseed.rxt:78	--features lookaround,assertions	283f3c3d616229635c62
+tests/lookaround/product_reseed.rxt:87	--features lookaround	283f3c3d78792978283f216162296163
+tests/lookaround/product_reseed.rxt:97	--features lookaround	283f3c3d78792978283f21616229615b62635d

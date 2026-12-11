@@ -27,9 +27,11 @@ each hit attributed to its enclosing top-level function by brace depth):
      ROLE (the machine `cand_select` asks) stated by hand in EXPECT_ROLE
      below, from checkers.md R7's text ("keeps each site's machine EXACTLY
      as today"): a role slipped to `CDR_NONE` (no decline asked at all) or to
-     another machine was green in every other check for `pinned`, `landing`
-     and `reseed` (no lever row reaches them). The table is the control and
-     is written by hand, never read from emit_dfa.c.
+     another machine was green in every other check for `pinned` and
+     `landing` (no lever row reaches them) and, until U3 3d-B, `reseed` (since
+     3d-B three lever rows reach it on `s0-fresh` primed machines, and the
+     DFA hat's rows ask `hat-reseed`). The table is the control and is
+     written by hand, never read from emit_dfa.c.
 
 (2c) [CHECKERS] U3 step 1 SEED-FACT-ACCESSORS (r189 F4): the seed facts
      have ONE home each, src/ir/dfa.c (SEED_FACTS below, by hand): each is
@@ -77,6 +79,7 @@ EXPECT_ROLE = {
     "PCREC_DSITE_REV_END": "CDR_JOB_RDFA",  # the job's reverse machine
     "PCREC_DSITE_PINNED": "CDR_SEL",
     "PCREC_DSITE_LANDING": "CDR_JOB_DFA",   # the job's forward machine
+    "PCREC_DSITE_HAT_RESEED": "CDR_SEL",    # U3 3d-B: the DFA hat rows' own machine
 }
 # U3 step 1 (r189 F4): the seed facts' accessors, by hand from checkers.md
 SEED_FACTS = ("pcrec_dfa_needs_seed", "pcrec_dfa_needs_gseed", "pcrec_dfa_gseed_varies", "pcrec_dfa_boundary_start", "pcrec_dfa_start_beyond_seed",
@@ -93,6 +96,10 @@ HAND_COPY = re.compile(r"s1u\s*\[\s*\w+\s*\]\s*!=\s*[\w>.-]*s1u\s*\[\s*UPC_PLAIN
                        r"|s1g\s*\[\s*\w+\s*\]\s*[!=]=\s*[\w>.-]*s1g\s*\[\s*UPC_PLAIN\s*\]"
                        r"|s1g\s*\[\s*UPC_PLAIN\s*\]\s*[!=]=\s*[\w>.-]*s1g\s*\[\s*\w+\s*\]")
 SITES_MIN = 9   # 8 at U2e, + `landmark` (U2e-2 R5)
+# the `.decline.site` column is read by exactly ONE call, its one reader
+# `cand_row_declined` (U2e-2 R7); its askers (`cand_select`, the walk, and K186's
+# `window_reseed_admitted`) ask through it, never by hand (lane u3bbcol)
+COLREADS = 1
 POP_MIN = 19   # half the measured 39 reader functions (2026-12-04)
 
 
@@ -240,15 +247,15 @@ sites = [e for e in re.findall(r"PCREC_DSITE_\w+", m.group(1) if m else "")
          if e != "PCREC_DSITE_N"]
 bad = [f"{e} x{calls.get(e, 0)}" for e in sites if calls.get(e, 0) != 1]
 extra = sorted(set(calls) - set(sites) - {"PCREC_DSITE_N"})
-if len(sites) >= SITES_MIN and not bad and not extra and len(colreads) == 1:
+if len(sites) >= SITES_MIN and not bad and not extra and len(colreads) == COLREADS:
     print(f"PASS: decline sites: each of {len(sites)} `PcrecDeclineSite` rows is named "
           f"exactly once, by a literal `pcrec_dfa_site_declines` call outside src/ir/dfa.c "
           f"or a `cand_rows[]` `.decline` initializer, and the column is read by exactly "
-          f"one call ({colreads[0]}; U2e-2 R7)")
+          f"{COLREADS} calls ({', '.join(colreads)}; U2e-2 R7, K186)")
 else:
     print(f"FAIL: decline sites: {len(sites)} declared (floor {SITES_MIN}); not named exactly "
           f"once: {', '.join(bad) or '-'}; unknown names: {', '.join(extra) or '-'}; "
-          f"column reads {len(colreads)} (want 1: {', '.join(colreads) or '-'})"); fails += 1
+          f"column reads {len(colreads)} (want {COLREADS}: {', '.join(colreads) or '-'})"); fails += 1
 # (2b) r170 CHECKSNEW-3: each column initializer's role, both ways
 role_bad = [f"{e} {','.join(drole.get(e, [])) or 'no initializer'} (want {r})"
             for e, r in sorted(EXPECT_ROLE.items()) if drole.get(e) != [r]]
