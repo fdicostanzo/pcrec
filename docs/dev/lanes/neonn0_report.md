@@ -167,6 +167,8 @@ tests/memfn/run_targets.sh`), and `VALIDATE_ONLY=1` reads the mech rows' fields.
 
 ## STATE AT HANDOFF
 
+OWED: none (no queued run; the Linux legs go to the manager as commands, per the brief).
+
 N0 is BUILT on lane/neonn0: the diff primitive (1e6142cd9, first and separable) and the check rules (24acb4664),
 plus this report. Mac gates as in Gates (the targets section moved to N2 by r212's RULING; every other named Mac
 gate green; zero movers on both emit_sweep arms). Linux legs 1-6 are the manager's, as commands with their pass
