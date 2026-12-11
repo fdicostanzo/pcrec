@@ -77,6 +77,12 @@ vector span's functions (`<p>_mf<h>_vs<j>` and its parts) carry their declared
 heads (`V head`: always_inline, `__body` also unused; review r75 CHECKS-8),
 with one planted control (V_PLANTS) on a clean V mover at V_CONTROL_TARGETS.
 
+THE LINE DIFF every leg reads is target_text.diff_records (GNU diff where it is
+GNU, else the config-isolated git branch; a tool rc but 0/1 is a FAIL), and its
+STANDING CONTROL runs first on every run (DIFF_CONTROL; `--diff-control` runs it
+alone): a known pair's ordered records, and the x86-64-v3 `(?i)cat` cell read as
+a mover (neon_v.md §8.4; an empty diff once read every Mac cell "not a mover").
+
 CONTROLS, on every run: each target's first mover is judged again with one
 plant at a time (a stray `#pragma` outside the region, the region close
 dropped, the guard moved after an `#include`, a stray `#if` around a level
@@ -105,7 +111,8 @@ sys.path.insert(0, HERE)
 import emit_sweep as es  # noqa: E402
 import routing_shape  # noqa: E402
 import span_pins  # noqa: E402
-from target_text import admitted, cut, moved_headers_aside, moved_out, read_table  # noqa: E402
+from target_text import (DiffError, admitted, cut, diff_branch, diff_lines, diff_records,  # noqa: E402
+                         moved_headers_aside, moved_out, read_table)
 
 # Floors per target, pinned AT the measure (deterministic counts of emitted
 # text). History of the pre-seam single count: 44 at w16 (R-13); 33 at D172
@@ -209,22 +216,6 @@ def sh(cmd, timeout=120, **kw):
         return subprocess.run(cmd, capture_output=True, timeout=timeout, **kw)
     except subprocess.TimeoutExpired:
         return None
-
-
-def diff_lines(a, b):
-    """(deleted, inserted) lines of a -> b, by `diff` (an outside tool)."""
-    with tempfile.NamedTemporaryFile('w', delete=False, dir=os.environ.get('TMPDIR')) as fa, \
-         tempfile.NamedTemporaryFile('w', delete=False, dir=os.environ.get('TMPDIR')) as fb:
-        fa.write(a)
-        fb.write(b)
-    r = subprocess.run(['diff', '--unchanged-line-format=', '--old-line-format=-%L',
-                        '--new-line-format=+%L', fa.name, fb.name], capture_output=True)
-    os.unlink(fa.name)
-    os.unlink(fb.name)
-    out = r.stdout.decode('utf-8', 'surrogateescape').split('\n')
-    dele = [l[1:] for l in out if l.startswith('-')]
-    ins = [l[1:] for l in out if l.startswith('+')]
-    return dele, ins
 
 
 def text_legs(toff, ton, t, adm, aside=0):
@@ -415,15 +406,63 @@ V_O0_CONTROL = ("the level helper's pshufb replaced by a packuswb",
 V_CONTROL_TARGETS = ('x86-64-v3',)
 
 
+# THE DIFF PRIMITIVE'S STANDING CONTROL (neon_v.md §8.4, r212 N0E-6, r214 N0-6), on
+# every run, before the population: a known record list, then the x86-64-v3 `(?i)cat`
+# cell (NAMED's first witness, at a target every host renders) must read a MOVER
+# whose SIMD FUNC replaced its floor call. Its failing direction is the defect it
+# was written for: a tool that reads an empty diff (Apple diff refusing GNU's line
+# formats) makes every cell "not a mover"; a tool rc other than 0/1 is DiffError.
+DIFF_CONTROL = ('x86-64-v3', '(?i)cat', [])
+DIFF_KNOWN = ('a\nb\nc\nd\n', 'a\nB\nc\nd\ne\n',
+              [(' ', 'a\n'), ('-', 'b\n'), ('+', 'B\n'), (' ', 'c\n'), (' ', 'd\n'), ('+', 'e\n')])
+
+
+def diff_control(emit, work, alltargets, levels, ok, bad):
+    a, b, want = DIFF_KNOWN
+    try:
+        got = diff_records(a, b)
+    except DiffError as e:
+        got = 'DiffError: %s' % e
+    if got == want:
+        ok('diff control: the %s branch reads the known pair\'s %d ordered records' % (diff_branch(), len(want)))
+    else:
+        bad('diff control: the %s branch reads the known pair as %r' % (diff_branch(), got))
+    tn, p, extra = DIFF_CONTROL
+    t = next((x for x in alltargets if x['name'] == tn), None)
+    d = os.path.join(work, 'diffctl')
+    off = emit(p, extra, '-fno-memfn-simd', d + '/off')
+    on = emit(p, extra, '-fmemfn-simd=' + tn, d + '/on') if t else None
+    if t is None or off is None or on is None:
+        bad('diff control: %s %r did not compile (target row %s)' % (tn, p, 'found' if t else 'MISSING'))
+        return
+    toff = open(off, encoding='utf-8', errors='surrogateescape').read()
+    raw = open(on, encoding='utf-8', errors='surrogateescape').read()
+    try:
+        ton = moved_headers_aside(raw, toff, t)
+        mover, sel, _ = text_legs(moved_out(toff, raw, t), ton, t, admitted(t, levels))
+    except DiffError as e:
+        bad('diff control: %s %r: the diff primitive failed: %s' % (tn, p, e))
+        return
+    if mover and sel:
+        ok('diff control: %s %r reads mover (%s branch; SIMD FUNC(s) %s)'
+           % (tn, p, diff_branch(), ' '.join(sorted(sel))))
+    else:
+        bad('diff control: %s %r reads NOT a mover (%s branch): the diff reads empty?' % (tn, p, diff_branch()))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--pcrec', required=True)
     ap.add_argument('--levels', required=True, help='the simd_levels binary')
-    ap.add_argument('--harness', required=True, help='the pcrec-harness binary (the span pins\' k source)')
-    ap.add_argument('--trace', required=True, help='the harness build linked against the traced kit')
+    ap.add_argument('--harness', help='the pcrec-harness binary (the span pins\' k source)')
+    ap.add_argument('--trace', help='the harness build linked against the traced kit')
     ap.add_argument('--every', type=int, default=1)
     ap.add_argument('--jobs', type=int, default=4)
+    ap.add_argument('--diff-control', action='store_true',
+                    help='run only the diff primitive\'s standing control (DIFF_CONTROL) and stop')
     a = ap.parse_args()
+    if not a.diff_control and not (a.harness and a.trace):
+        ap.error('--harness and --trace are required (all but --diff-control)')
     passed, failed = [0], []
 
     def ok(msg=None):
@@ -453,13 +492,6 @@ def main():
         if not (t['open'] and t['close'] and t['guard']):
             bad('target %s: the kit declares an empty region or guard text' % t['name'])
 
-    corpus = es.enumerate_corpus(a.pcrec, TREE, 30)
-    pats = sorted({p for _, _, p in corpus})
-    pats = [p for i, p in enumerate(pats) if i % a.every == 0]
-    pop = [('named:' + e[0], e[1], e[2]) for e in NAMED]
-    pop += [('corpus', p, x) for p in pats for x in ([], ['--engine=vm'])]
-    print('== C18/C9: %d population cells (%d corpus patterns x 2 engines, %d named) x %d targets'
-          % (len(pop), len(pats), len(NAMED), len(targets)))
     work = tempfile.mkdtemp(prefix='simdfloor.', dir=os.environ.get('TMPDIR'))
 
     def emit(p, extra, flag, d):
@@ -471,11 +503,35 @@ def main():
             return None
         return out
 
+    diff_control(emit, work, alltargets, levels, ok, bad)
+    if a.diff_control:
+        subprocess.run(['rm', '-rf', work])
+        print('checks passed: %d' % passed[0])
+        print('checks failed: %d' % len(failed))
+        return 1 if failed else 0
+
+    corpus = es.enumerate_corpus(a.pcrec, TREE, 30)
+    pats = sorted({p for _, _, p in corpus})
+    pats = [p for i, p in enumerate(pats) if i % a.every == 0]
+    pop = [('named:' + e[0], e[1], e[2]) for e in NAMED]
+    pop += [('corpus', p, x) for p in pats for x in ([], ['--engine=vm'])]
+    print('== C18/C9: %d population cells (%d corpus patterns x 2 engines, %d named) x %d targets'
+          % (len(pop), len(pats), len(NAMED), len(targets)))
+
     def pp(path):
         r = sh(['gcc', '-E', '-P', path], 60, cwd=os.path.dirname(path))
         return r.stdout.decode('utf-8', 'surrogateescape') if r and r.returncode == 0 else None
 
     def one(job):
+        # a diff tool failure is a FAIL of every cell of this pattern, never an empty diff
+        try:
+            return one_cell(job)
+        except DiffError as e:
+            idx, (key, p, extra) = job
+            return [{'key': key, 'p': p, 'extra': extra, 'target': t['name'], 'mover': False, 'sel': {},
+                     'issues': ['the diff primitive failed: %s' % e]} for t in targets]
+
+    def one_cell(job):
         idx, (key, p, extra) = job
         base = os.path.join(work, str(idx))
         off = emit(p, extra, '-fno-memfn-simd', base + '/off')
@@ -686,6 +742,16 @@ def main():
                % (tn, funcs, SPAN_NAMED_FLOOR))
     # R-47 U4: the T-table pin cells and SPAN-SEED's V-site census (tests/memfn/span_pins.py)
     span_pins.run(a.pcrec, a.harness, a.trace, ok, bad, a.jobs)
+    if diff_branch() == 'compare':
+        # r214 N0-6's one-off (PCREC_DIFF_BRANCH=compare, a box with GNU diff): every diff
+        # this run made, by GNU diff and by the git branch, the ordered records compared
+        import target_text
+        c = target_text.COMPARE
+        for x, y, g, gt in c['differ'][:5]:
+            print('DIFFER: %d GNU records vs %d git records; first difference at record %d'
+                  % (len(g), len(gt), next((i for i, (u, v) in enumerate(zip(g, gt)) if u != v), min(len(g), len(gt)))))
+        (ok if c['calls'] and not c['differ'] else bad)(
+            'diff branches compared: %d calls, %d with different records' % (c['calls'], len(c['differ'])))
     print('checks passed: %d' % passed[0])
     print('checks failed: %d' % len(failed))
     return 1 if failed else 0
