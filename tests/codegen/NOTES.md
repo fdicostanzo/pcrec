@@ -84,3 +84,22 @@ bench's to re-read at step 4). Delta = (3d-C tip - base 83a7ffa70), per call:
 Disassembly (static, filter): `rx_search: endbr64; jmp rx__search`, so the
 forwarder is the promised `jmp`; the sporadic +3..+7 cells are inlining and
 layout shifts, not the hop. A record, not a gate.
+
+## run_opt_werror.sh + opt_werror_sweep.py (K185, lane k185, 2026-12-10)
+
+`run_opt_werror.sh` (in `make test-codegen`) compiles the witnesses in
+`manifests/opt_werror_witnesses.txt` under four arms (byte, utf8, and both under
+the test-only lever `--harness=product`) at gcc `-O2` and `-O3` with `-Wall
+-Wextra -Werror`; the harness builds every matcher at -O1, where gcc's value
+ranges do not follow the paths that K185's `-Warray-bounds` came from. Each
+witness must still reach the seeded scan-edge entry (a seed table plus the
+`... goto <m>_scan_edge;   // seeded straight ...` line, either spelling), or the
+row fails. `opt_werror_sweep.py` with no `--patterns-file` is the whole-corpus
+population instrument (distinct `.rxt` patterns, each distinct artifact compiled
+once per level); queue it, it is far above the 50-compile sweep cap. Red on the
+unfixed tree: `PCREC_HARNESS=<pre-K185 pcrec-harness> bash
+tests/codegen/run_opt_werror.sh` (docs/dev/lanes/k185_report.md).
+
+## run_case_spelling_identity.sh (moved from CLAUDE.md for size, 2026-12-10)
+
+[CASESPELL] (2026-10-23): patterns differing ONLY in the letter case of their caseless text emit the same matcher (declared spelling groups, dfa/vm x byte/utf8; emitted C identical after a count-checked pattern-echo mask).
