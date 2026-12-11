@@ -82,8 +82,7 @@ Search, start, scan and engine optimization notes
 - `dfa_engine/` — dfa engine design notes; its CLAUDE.md lists the files.
 - `pf_know.md` — [PF-KNOW] what a prefilter proves to the VM.
 - `startset.md` + `startset/`, `where_to_start.md` + `where_to_start/`, `start_table.md` + `start_table/`, `start_landing.md`, `locate_finish.md` (D156), `revend.md` ([OPT-REVEND]), `endmark.md` + `endmark/` (D164) — the start/locate/finish family.
-- `litscan_s1.md`, `litscan_s4.md`, `litscan_k82b.md`, `litscan_k82h.md`, `compare_stack.md` — [OPT-LITSCAN] notes and the compare-stack coordination map.
-- `reqbyte_freq_pick.md`, `reqpos_2b.md` — [OPTLOOP.2] cycle-2 notes.
+- `literal_scan/` — literal scan design notes; its CLAUDE.md lists the files.
 - `alt_dispatch_study.md` — [ENG-ISL.S0] alternation-dispatch study (`studies/alt_dispatch/`).
 - `alt_normal_form.md` — [RUN-POS-SET] one rewrite owner for alternations and one description per fixed-width piece for facts; positions as sets at the seam; `run_pos_set_stage3_readiness.md` — stage 3 readiness (S2); `span_arms.md` — its REP, EMPTY, LOOKAROUND arms; `req_lookaround_arch.md` — L1-L3's arch note.
 - `stream/` — "one instruction stream" end state: `manifesto.md`, `roadmap.md`, `approach.md`, `arev.md`, `round1/` (full entry in NOTES.md).

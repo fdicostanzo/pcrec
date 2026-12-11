@@ -94,7 +94,7 @@ same-change discipline D80 applies to the spec.
 | **L2 across-position compare** | do these k bytes at offsets o..o+k match this run | six spellings (§3 D6) | Operand axis: compile-time (literal) vs run-time (`$_span_match`, [VAR]). Direction axis: forward vs backward (`vm_rev_emit`, lookbehind). **No DFA-route site exists.** |
 | **L3 candidate finding** | where could a match start / is a necessary run present | four `memchr` sites + the byte-class walks + the stay/scan-edge skips (§2.4) | An L3 search is an L0.5 operand (a byte or cube to find) plus an L2 verify at the hit. The REQ_RUN loop is already exactly that shape. `dfa_pfs[]` is the engine-neutral candidate-finding table (D122 addendum 4): S1 added rows to it; `OfsTest` holds no `Dfa` and `pf_block_ofs` reads only the prefix, the `Ctx` and the `OfsTest` off its form, so `[OPT-VMSEED]`'s later consumer hook fills the same test from its own facts. |
 | **L4 placement / elision / carried facts** | is this pass emitted at all, and what does the next pass inherit | `req_admit` (`emit_dfa.c:5514`); `[PATFACTS]` (D120) for the facts | Unchanged. The router/keyword elision widens G1 from "same byte" to "same run at the candidate start". |
-| cross-cutting | frequency prior, the dial (λ), the subject-end guard under ASan/UBSan, SIMD last | prior: `prefix_k.c:89`; dial: `opt_dial_design.md`; guard: `[WORD-FOLD]` row + K27 | SIMD lands only inside an L2/L3 primitive, once. |
+| cross-cutting | frequency prior, the dial (λ), the subject-end guard under ASan/UBSan, SIMD last | prior: `prefix_k.c:89`; dial: `../opt_dial_design.md`; guard: `[WORD-FOLD]` row + K27 | SIMD lands only inside an L2/L3 primitive, once. |
 
 ---
 
@@ -321,6 +321,6 @@ D122 + ADDENDUM (`docs/dev/decisions.md:8288`); plan rows `[OPT-LITSCAN]`,
 `[ENG-PGO]`; `docs/dev/optloop/wordfold_census.md` (+ `wf/`);
 `docs/dev/optloop/vmlit_trigger_read.md`; `docs/dev/cls_tree_study.md`;
 `docs/dev/optloop/cycle2_batch2_reading.md` §4.1; `docs/design/offset_k_skip.md`,
-`reqpos_2b.md` §3, `reqbyte_freq_pick.md` §3, `opt_dial_design.md`;
+`reqpos_2b.md` §3, `reqbyte_freq_pick.md` §3, `../opt_dial_design.md`;
 `src/core/fold.c` header; `tests/backrefs/fold_agreement_check.c`,
 `fold_agreement_utf8_check.c`; `tests/mech/sabotages/S116_fold_table_off_by_one.sh`.

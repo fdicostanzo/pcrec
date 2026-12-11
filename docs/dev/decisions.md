@@ -8372,7 +8372,7 @@ present only where the case needs it. What (1) rules out is only the
 failure it names: two implementations of the SAME search, differing by
 where they are called from.
 
-D122 ADDENDUM 2 (Frank, 2026-09-25, answering docs/design/compare_stack.md §7):
+D122 ADDENDUM 2 (Frank, 2026-09-25, answering docs/design/literal_scan/compare_stack.md §7):
 (1) ORDER: S3 (the WAF attribution read) runs before S2 ([OPT-VMLIT]); S1
 (router/keyword elision, exact) and S3 may run side by side.
 (2) THE CUBE'S HOME — Frank: "is it a lib/ type situation?" YES: the byte

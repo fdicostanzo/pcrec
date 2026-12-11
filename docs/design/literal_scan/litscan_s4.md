@@ -576,7 +576,7 @@ K' = Ka & Kb & ~(Ta ^ Tb)        T' = Ta & K'
   build's §5.1 mover manifest is the byte evidence, over every corpus
   pattern under auto AND `--engine=vm` and the bench patterns under all
   four configs.
-- `info` is `log2(256/|set|)` summed. That is `findings/design.md` §6.2's
+- `info` is `log2(256/|set|)` summed. That is `../findings/design.md` §6.2's
   per-position cardinality model, so the walk's key and the pick's NONE
   answer are the same model (D126 Q4).
 
@@ -673,14 +673,14 @@ int pcrec_find_pick(const uint32_t *rate, const unsigned char *cand,
   artifacts change window, index or `req_byte`).
 - **The NONE answer is spelled once, in the primitive** ("`rightmost`",
   before any cost is read). No reader holds a `rate == NULL` branch, so this
-  is still one PICK kind with one NONE answer (`findings/design.md` §6.2),
+  is still one PICK kind with one NONE answer (`../findings/design.md` §6.2),
   now over cube candidates. A cube of four or more members would be priced
   the same way; the run's position domain makes every candidate one or two
   members (§2.3.1), but the primitive does not assume it.
 - **The member sum is the existing MASS definition** (`pcrec_find_set_mass`
   over the cube's members), so the pick and the window price a pair the
   same way, and no new number enters (§2.3.6).
-- **`findings/design.md` §6.1/§6.2 hunk, in C3's commit:** §6.1's PICK
+- **`../findings/design.md` §6.1/§6.2 hunk, in C3's commit:** §6.1's PICK
   signature and comment become the block above; §6.2's kind table reads
   "PICK | `pcrec_find_pick` | `cand[rightmost]` | C1, C2a, C8", unchanged
   but for a note that a candidate is a cube and a byte is the cube with care
@@ -1210,7 +1210,7 @@ for `-fno-lit-run`.
 what makes base/deny the noise floor (§6.1). The structural check proves it
 per witness (§5.4).
 
-**The dial (`opt_dial_design.md` §3, the PINNED CONTRACT, D103).** The policy
+**The dial (`../opt_dial_design.md` §3, the PINNED CONTRACT, D103).** The policy
 table gains three rows, all ON at every position. That is a ruled diff the
 landing lane carries:
 - a masked run is smaller than the chain it replaces;
@@ -1352,7 +1352,7 @@ that C3 MOVES:
 | `match_api.md` §6.3 | the `REQ_BYTE`, `REQ_RUN` (suffix grammar, example) and `REQ_WHY` (`"none"` iff) entries |
 | `findings.md` §4 (line 128's table) | the scan-member row: PICK over POSITIONS in reverse, cost = the position's member-set mass; the window row: MASS over positions. The rightmost-first rule is restated, not changed. "Every member is necessary" is restated for a pair: the run is compared whole at each hit of either member |
 | `facts_listing.md` §`facts`, `value` column (line 95) | "a run as lowercase hex (with `@idx` …)" gains "and `/` + the per-position mask in hex where any position is not exact"; [r2 R2-C3] `run_pin`'s value gains the `o:at+len` form for a sub-window pin |
-| `findings/design.md` §6.1/§6.2 (a design record, not `docs/spec/`) | [r2 R2-C1] the extended PICK signature and its cube-candidate note (§2.3.3) |
+| `../findings/design.md` §6.1/§6.2 (a design record, not `docs/spec/`) | [r2 R2-C1] the extended PICK signature and its cube-candidate note (§2.3.3) |
 | `limits.md` §3 | two new rows (`PCREC_MIN_REQ_RUN_BITS`, `PCREC_MAX_REQ_RUN_POS_SET`), the new unit token `bits`, `PCREC_MAX_REQ_RUN_EMIT`'s unit `positions` |
 | `table_contract.md` | **no hunk, with the reason.** The `--emit-facts` header and its column set do not change: the mask rides inside the existing `value` cell, by the one renderer the stamp shares (D126 Q9). A new column would be a second spelling of one value. The contract's HEADER TRUTHFULNESS check sees an unchanged header. The panel asked for "mask/pair columns". Round 0's stored `pair` field is dropped (§2.3.2), so there is no pair column to publish |
 | `compare_stack.md` §5 | the pre-check's run compare is masked (C1's row table), now with two arms (one stream, the pair) |
@@ -1723,7 +1723,7 @@ are bench patterns. The build lane must commit them as corpus cells
 | **C0** | `pcrec_cube_of`/`pcrec_cls_cube` in `cpset.c`; clskit's `cube_of` becomes a caller; fold-agreement part (b); S440 (S361 re-aimed) | +90 / −40 | none (zero movers by `cls_identity.py` + `emit_sweep.py`) |
 | **C1** | `src/gen/runcmp.c`/`.h` (rows, helpers, emitter); P4's three callers re-pointed and `pcrec_emit_exact_compare` retired; the prologue's helper decision; bit 42 + axes row + `--list-axes` + `RUN_WORDS`; tuning §2.37; structural checks; S442/S443; litrun cells at L 3..20; P4 anchor re-aims | +420 / −30 | +1 |
 | **C2** | `pcrec_lit_run` cube admission; `vm_lit` takes `PcrecRun`; bit 43 + `VM_LIT_MASKED`; listing op; tuning §2.38 + §2.31 + limits §3.1; `caseless.rxt`; fold-agreement part (c); S441/S444; recursion identity (A) excuse | +160 / −20 | +1 |
-| **C3** [r1, r2] | `req.c`: (T, K) positions in the ONE triple, the hull, `rn_better`, `rr_pos`'s canonical-form refusal [r2 R2-S3]; the floor at `pf_derive_req_walk`; `ReqRun`'s two mask arrays + `pcrec_req_run_masked`; [r2 R2-C1] `pcrec_find_pick`'s cube candidates and the two `findings.c` run readers over (T, K); `pcrec_req_pick`'s exact-member clause; [r2 R2-C3] `pcrec_run_pin`'s exact stretch, `RunPin`'s `at`/`len`/`idx` and their emitter readers, `run_pin`'s `o:at+len` render; `req_admit` + its two restating early returns; `done[]`; both `ofs_test_run` sites masked and `ofsk_emit_verify`'s run term masked [r2 R2-S2]; the pair arm with its re-keyed dispatch and every search in the loop [r2 R2-S1/S2]; `REQ_RUN`/`req_whole_run` suffix; two `limits.def` rows + the `bits` unit; bit 44 + its `run_axes.sh` group; the spec hunks of §4, the `findings/design.md` §6.1/§6.2 hunk and CHANGELOG; `reqcube.rxt` (§5.1's planned cells); S445-S455 | +340 / −30 (r2 adds the cube PICK, the stretch pin and its readers, and the in-loop pair arm) | +1 |
+| **C3** [r1, r2] | `req.c`: (T, K) positions in the ONE triple, the hull, `rn_better`, `rr_pos`'s canonical-form refusal [r2 R2-S3]; the floor at `pf_derive_req_walk`; `ReqRun`'s two mask arrays + `pcrec_req_run_masked`; [r2 R2-C1] `pcrec_find_pick`'s cube candidates and the two `findings.c` run readers over (T, K); `pcrec_req_pick`'s exact-member clause; [r2 R2-C3] `pcrec_run_pin`'s exact stretch, `RunPin`'s `at`/`len`/`idx` and their emitter readers, `run_pin`'s `o:at+len` render; `req_admit` + its two restating early returns; `done[]`; both `ofs_test_run` sites masked and `ofsk_emit_verify`'s run term masked [r2 R2-S2]; the pair arm with its re-keyed dispatch and every search in the loop [r2 R2-S1/S2]; `REQ_RUN`/`req_whole_run` suffix; two `limits.def` rows + the `bits` unit; bit 44 + its `run_axes.sh` group; the spec hunks of §4, the `../findings/design.md` §6.1/§6.2 hunk and CHANGELOG; `reqcube.rxt` (§5.1's planned cells); S445-S455 | +340 / −30 (r2 adds the cube PICK, the stretch pin and its readers, and the in-loop pair arm) | +1 |
 | (C4) | `[FINDINGS.B4]`: bigram + `run-rarity` with C6 as its first reader. Its own lane and its own commit (Q7) | — | +1 if the pick moves |
 
 **Totals:**
@@ -1828,7 +1828,7 @@ alpha's other half. The full battery is the batch gate's.
    picks `select` (×1.64 on `union-select`, still behind re2), against the
    letter argmin, which picks `from` (×2.09 on the bench, and wrong in
    deployment). **Recommendation: cardinality.** It is the NONE answer
-   `findings/design.md` §6.2 already names, it is deployment-sane, and it
+   `../findings/design.md` §6.2 already names, it is deployment-sane, and it
    is spelled once (D126 Q4).
 7. **`[FINDINGS.B4]`'s data half:** in C3's commit, or the next one?
    **Recommendation: the next commit, in the same round.** Then S4(a)'s
@@ -1920,7 +1920,7 @@ under a 60 s `timeout`, none fired).
 | R2-S1 | HIGH | pair-arm pre-loop searches outside the K27 guard: wrapped length, `memchr(NULL, c, 0)` | **FIXED** as asked: no search above the loop. A `fresh` flag makes the first iteration search both streams, every search under `pos + maxk < n` (the emitted block is written out). Empty- and short-subject `reqcube.rxt` cells (n = 0..5 on `(?i)select`, 0 and 11 on the K66 witness); the ASan/UBSan sweep runs them at exact subject length; the `[K27]` NULL-subject driver gains the pair-arm witnesses; a text check that every `memchr(` sits inside the loop; S454 plants the hoisted search | §2.3.4, §5.1, §5.2, §5.4, §5.5 |
 | R2-S2 | MED | dispatch trap: `scan_byte >= 0` is always true, so the `memchr` arm wins and scans `T` only | **FIXED** as asked: one ordered dispatch, `run_mask && run_mask[scan_k - run_o] != 0xFF` → the pair arm FIRST, then `memchr`, then the unreachable failure. S453 plants the old order; its detector is a lowercase `reqcube.rxt` block plus a two-`memchr` text check. `ofsk_emit_verify`'s run term reads `run_mask` through C1's `pcrec_emit_run_compare`, in `t[0]` and `t[1]` alike | §2.3.4, §4 rows 21-22, §5.1, §5.4, §5.5 |
 | R2-S3 | LOW | unstated invariant `T & ~K == 0` | **FIXED**: stated (T is the lower member; what breaks if not). Enforced at the walk's one position constructor `rr_pos` (internal error, never a silent normalization) and checked from outside by an `--emit-facts` pass over the manifest and the corpus with a population floor. S455 plants an upper-member hull | §2.3.1, §5.4, §5.5 |
-| R2-C1 | HIGH | the pair pick needed a reader-side `rate == NULL` branch | **FIXED** as asked: `pcrec_find_pick` takes cube candidates (`care`, NULL = bytes), cost = the rate summed over members, NONE = `rightmost` inside the primitive. Existing readers byte-identical (set pick passes NULL; an exact run's mask is all `0xFF`); the window lists members into one `seq_mass` call. `findings/design.md` §6.1/§6.2 hunk named for C3's commit (a kind row EXTENDED, no new kind). `bar(?i:x)` under utf8/NONE (pair at `X` over the exact `r`) stated as accepted, with its trigger | §2.3.3, §2.3.6, §4 rows 7-7a |
+| R2-C1 | HIGH | the pair pick needed a reader-side `rate == NULL` branch | **FIXED** as asked: `pcrec_find_pick` takes cube candidates (`care`, NULL = bytes), cost = the rate summed over members, NONE = `rightmost` inside the primitive. Existing readers byte-identical (set pick passes NULL; an exact run's mask is all `0xFF`); the window lists members into one `seq_mass` call. `../findings/design.md` §6.1/§6.2 hunk named for C3's commit (a kind row EXTENDED, no new kind). `bar(?i:x)` under utf8/NONE (pair at `X` over the exact `r`) stated as accepted, with its trigger | §2.3.3, §2.3.6, §4 rows 7-7a |
 | R2-C2 | MED | "0 of 603 byte-identical" verified the run FACT only | **FIXED**: reworded as facts everywhere it appeared (§2.3.1, §2.3.7, §5.1, §9, §10 Q5). r2's census widens the fact check to window + `idx`, `req_byte` and `run_pin` (still 0 of 603). The §5.1 mover manifest is the byte evidence, over corpus auto + `--engine=vm` and the bench's four configs | §2.3.1, §2.3.7, §5.1, §9, §10 |
 | R2-C3 | MED | two sound pins dropped (`a[bc]de`, `(?i)x/1234`) | **FIXED: the exact positions are pinned.** r1's refusing conjunct is withdrawn; `pcrec_run_pin` pins the maximal exact stretch around the window's rarest exact byte (one PICK call), `RunPin` gains `at`/`len`/`idx`, and G1's "verifies the run" is read over cubes. **Census:** both witnesses keep `run-pinned` (`run_pin` `2:2+2`, `1:1+5`: the same offsets and stretches as today's runs); of r1's 10 lost pins 9 keep the same offset and 1 (`slack`, `offset-set`, a row that does not read it) is lost; **0 selections move** (r1: 2); **1 G1 verdict moves** (`a[bc]de` → `emitted`, offset 1 untested; `(?i)x/1234` stays `dominated`). Mover counts unchanged: A1 ∪ C = 41. Kept-pin cells in `reqcube.rxt`; S447 re-aimed to the run term; bit 44 the interim kill switch | §0 item 7, §2.3.5, §2.3.7, §4 rows 8, 13-15, 23, §5.1, §5.4, §5.5 |
 | R2-C4 | MED | the slack control is inconsistent | **FIXED** with an ordering caveat: C2's slack control is read on C2's own commit only, never across C3 (`slack` is a C3 mover); `syslogbase-expanded` (class A0 under C3) is the control that survives C3 | §6.2 |

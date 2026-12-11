@@ -877,7 +877,7 @@ enum {
  * instead of running the attempt loop. Measured population: 27.3% of
  * `capability@0.1`'s patterns and 18.6% of pcrec's own `.rxt` corpus, with
  * five bench patterns whose necessary BYTE is present in the throughput
- * subject and whose RUN is absent (docs/design/reqpos_2b.md §1).
+ * subject and whose RUN is absent (docs/design/literal_scan/reqpos_2b.md §1).
  *
  * A SEPARATE BIT FROM `PCREC_NO_REQ_BYTE`, and the asymmetry is
  * deliberate: this one adds emitted code, adds a stamp and has its own
@@ -910,7 +910,7 @@ enum {
  * byte a second time. The pre-check is then dominated and not emitted
  * (`<PREFIX>_REQ_WHY "dominated"`). `<PREFIX>_DFA_PREFILTER` reads
  * `"run-pinned"` or `"run-pinned-bounded"` on such an artifact
- * (docs/design/litscan_s1.md).
+ * (docs/design/literal_scan/litscan_s1.md).
  *
  * ANSWER-IDENTITY-PRESERVING: every refusal is a byte the walk proves every
  * match carries at that offset, so the skip refuses only starts the stepped
@@ -1066,7 +1066,7 @@ enum {
  * so it is masked out of `rx_info.flags`. A `#define` for bit 32's reason. */
 #define PCREC_NO_VIEW_EDGE PCREC_BIT(42)
 /* [OPT-LITSCAN] S4 the run compare's OVERLAP row (docs/spec/tuning.md §2.38,
- * docs/design/litscan_s4.md §1.3). An exact literal-run compare of length 3,
+ * docs/design/literal_scan/litscan_s4.md §1.3). An exact literal-run compare of length 3,
  * 5-7 or 9-15 — where gcc's constant `memcmp` decomposes into 2-4
  * non-overlapping pieces — is written as two overlapping natural-width word
  * compares. Denied, every run compare is the constant-length `memcmp` this
@@ -1077,7 +1077,7 @@ enum {
  * 2 (4)). A `#define` for bit 32's reason. */
 #define PCREC_NO_RUN_OVERLAP PCREC_BIT(43)
 /* [OPT-LITSCAN] S4 C3 `-fno-req-run-fold` — deny the CASELESS NECESSARY RUN
- * (docs/spec/tuning.md §2.39, docs/design/litscan_s4.md §2.3). The
+ * (docs/spec/tuning.md §2.39, docs/design/literal_scan/litscan_s4.md §2.3). The
  * necessary-run analysis admits, beside a single byte, a position whose byte
  * set is one two-member cube (a caseless letter `[Ss]`, `[jk]`, an
  * alternation's one-bit hull), ranks every run by the information its

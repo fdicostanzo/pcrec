@@ -391,7 +391,7 @@ static const char *dfa_fragf(Ctx *cx, const char *fmt, ...)
  * the pinned run (one constant-length compare, P4). ONE derivation,
  * `ofs_test_of`, and every reader that asks what the block tests reads it:
  * the block and its verify chain, its table parameters and tables, its
- * emitted comment, the OFFSETS stamp and G1 (docs/design/litscan_s1.md §1.3).
+ * emitted comment, the OFFSETS stamp and G1 (docs/design/literal_scan/litscan_s1.md §1.3).
  *
  * It holds no `Dfa` and no `DfaForm`. (The run pre-check filled one from
  * its own facts until R-38 K38-2; since then it states the run's presence
@@ -9675,7 +9675,7 @@ static bool req_route_one_attempt(Ctx *cx)
  * is the accessor's, not this function's: where it answers NONE (today, any
  * encoding but `byte` under the default analysis, whose 0x80-0xFF half is
  * the floor and would call a UTF-8 lead byte the rarest thing there is —
- * docs/design/reqbyte_freq_pick.md §3) the primitive answers `false` and only
+ * docs/design/literal_scan/reqbyte_freq_pick.md §3) the primitive answers `false` and only
  * IDENTITY elides. Identity needs no rate and is sound under every encoding:
  * the same byte scanned twice dismisses exactly the same windows, which is
  * the shape `wild-codegrammar-json-array-begin` measured at +32.6%.
@@ -9906,7 +9906,7 @@ static const char *req_why_name(ReqAdmit a)
     return "none";
 }
 
-/* [K82] (B) THE HANDOFF ROW's predicate (docs/design/litscan_k82h.md §1.4):
+/* [K82] (B) THE HANDOFF ROW's predicate (docs/design/literal_scan/litscan_k82h.md §1.4):
  * the pre-check's candidate `c` can become the body's scan start
  * `max(search_from, c - K)`, with K the LANDMARK's maximum byte offset from
  * the attempt start (the `req_landmark_maxoff` fact: the run window where a

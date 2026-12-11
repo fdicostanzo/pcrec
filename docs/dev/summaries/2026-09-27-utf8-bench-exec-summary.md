@@ -117,7 +117,7 @@ closed 2026-09-26, same day as this sample) traces it to
 `src/opt/reqbyte.c`'s `rn_scan_index` returning index 0 whenever the
 encoding is non-byte, and fixes it to scan the run's **rightmost** byte
 instead — matching the sibling single-byte path `rb_pick`'s own rightmost
-rule (`docs/design/reqpos_2b.md` §2.3). abi 37→38, merged to `main`.
+rule (`docs/design/literal_scan/reqpos_2b.md` §2.3). abi 37→38, merged to `main`.
 
 **C. R6 (engine-selection surprises) reads clean — nothing pcrec chose is
 wrong.** A full stamp-level check (the two-lead-byte class `[α-ω]+`, every

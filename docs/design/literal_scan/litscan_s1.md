@@ -255,7 +255,7 @@ delivery-bar item.** The build lane must construct the check (or the
 synthetic seeded-C1 witness it needs), RUN it, and LOG the outcome — not
 choose in advance between "construct a witness" and "record unreachable".
 `UNREACHED`-with-derivation stays an allowed OUTCOME of that run (the S219
-precedent, `opt5_step2_twopass.md` §5.6b), never a decision made without
+precedent, `../opt5_step2_twopass.md` §5.6b), never a decision made without
 running it.
 
 **R3-12. MANAGER RULINGS on revision 2 §9's N1-N3 (axis panel's own asks).**
@@ -273,11 +273,11 @@ running it.
   resolved by R3-11 above — a hard delivery-bar item, not a pre-decided
   choice.
 
-**R3-13. A coordination paragraph, in BOTH this note and `findings/
+**R3-13. A coordination paragraph, in BOTH this note and `../findings/
 design.md` (s1crit-consumer).** S1 and `[FINDINGS]` B1 both edit
 `req_admit`/G1 at the same site (`emit_dfa.c:5514` and neighbourhood). S1
 lands first — it is ahead in the queue. `[FINDINGS]` B1 REBASES onto S1's
-G1 and re-derives `findings/design.md` §6.2a's C3 row against the WIDENED
+G1 and re-derives `../findings/design.md` §6.2a's C3 row against the WIDENED
 conjunct S1 ships (today's C3 row is written against the un-widened
 `req_byte_dominated_by`, which S1 replaces). S1's own §1.5 (below) states
 that G1/L4 admission's RATE-TABLE dependence is OUT of S1's "what S1 must
@@ -310,7 +310,7 @@ rather than only asserting the two properties.
      scans `/`. The run IS pinned. `prefix_k.c`'s walk proves offsets 0..4 are
      exactly `/`,`u`,`s`,`e`,`r`. The k-set model declines it anyway, because
      `/` is the rarest byte and the measured "scan must move" rule
-     (`offset_k_skip.md` §7.4) refuses a scan at offset 0. So the prefilter
+     (`../offset_k_skip.md` §7.4) refuses a scan at offset 0. So the prefilter
      never learns the run.
    - `keyword-prefix-order` (`in|instanceof`) ships `RX_DFA_PREFILTER
      "offset-set"` with `OFFSETS "0,1*"`: scan `n` at offset 1, verify `i` at
@@ -729,11 +729,11 @@ implement-then-replace.
 invariant "no rate table may move an answer or a give-up" against TODAY's
 un-widened conjunct. **S1 lands first** (it is ahead in the queue); when
 `[FINDINGS]` B1 lands it must REBASE onto S1's `req_admit` and re-derive
-`findings/design.md` §6.2a's C3 row against the WIDENED conjunct above (a
+`../findings/design.md` §6.2a's C3 row against the WIDENED conjunct above (a
 wider `p`, a `verifies(t, o, L)` term, `OfsTest` in place of a bare byte
 compare) rather than against the conjunct C3 was written for. This is
 stated in both documents (this paragraph, and a matching note added to
-`findings/design.md` §6.2a in the same change as this revision). **G1/L4
+`../findings/design.md` §6.2a in the same change as this revision). **G1/L4
 admission's rate-TABLE dependence is explicitly OUT of S1's "must not
 preclude" scope above**, and the reason is that S1 and `[FINDINGS]` change
 DIFFERENT things about the same conjunct: S1 changes WHAT G1 elides (a
@@ -947,7 +947,7 @@ called, so revision 1's model, constants and predictions stand:
 | router/keyword thr+srch **vm-caps, vm-in-caps** (8 cells) | 4.44-4.64M thr | **unchanged**: no DFA scan, `REQ_WHY "emitted"`, program-identical save the abi line | 0 | +9.2..10.7% (owned by `[OPT-VMSEED]`) |
 
 **The one real uncertainty is router's (i) share, 0 to −14%**, the `bignum`
-question (`offset_k_skip.md` §7.4). (ii) is the hard bar. (i) is the
+question (`../offset_k_skip.md` §7.4). (ii) is the hard bar. (i) is the
 measured question, and arm (b) − (c) answers it directly (§10).
 
 `twin_counts.txt` was NOT re-run. The counted programs are the same text

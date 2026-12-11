@@ -14,7 +14,7 @@ Inputs: plan.md [PRIOR-COST-UNIFY] (with its SHARED VOCABULARY note),
 rev 2 §1 F1; `src/opt/prefix_k.c` `model_cost`; D126 Q4/Q5, D141, D144 add. 4,
 D146, D148, D149, D151, D152, D153, D157, D158 (+add. 1), D160; K102, K105;
 `rlhbuild_report.md` §1.4, §7; `match_split_requirements.md` §3.3, §5.1;
-`litscan_k82b.md`; `where_to_start.md` §2.4; `rewtwin_report.md`.
+`literal_scan/litscan_k82b.md`; `where_to_start.md` §2.4; `rewtwin_report.md`.
 
 ## §R2 — what revision 2 changed, by finding id
 
@@ -863,7 +863,7 @@ main (3,871 → 5,949 µs).
   `RX_DFA_PREFILTER "handoff"` to `"byte-class"`: the K admission (#4) reads
   the exemplar's rates and declines the re-entry. The FIRST row's entry
   handoff stays (`RX_REQ_HANDOFF "101"`). That is consistent with
-  `litscan_k82b.md`'s finding that exemplar rates call every K82 cell right.
+  `literal_scan/litscan_k82b.md`'s finding that exemplar rates call every K82 cell right.
   Whether the exemplar build recovers the ×1.537 in TIME is not measured here.
   It is K105's own cell, owed with Q4's decision.
 - **Without an exemplar** (the bench, the default analysis), the fix is a
@@ -1084,7 +1084,7 @@ on text that contradicts the prior (hcolon_in).
 - **The exemplar route exists today.** A caller who passes an exemplar
   bundle (`--analysis`) gets the right compile-time answer with no build: the
   witness's NEXT row reverts to `byte-class` (§5.3, measured compile-side).
-  `litscan_k82b.md` found exemplar rates call every K82 cell right. Its cost
+  `literal_scan/litscan_k82b.md` found exemplar rates call every K82 cell right. Its cost
   is that the CALLER must have and pass representative text. The bench and
   the default compile do not.
 - **The arm is the only no-exemplar fix**, and it is not a new mechanism. It

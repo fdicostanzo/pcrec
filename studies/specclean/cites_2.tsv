@@ -7,8 +7,8 @@ docs/design/variables_and_replace/replace_design.md	45	`docs/spec/match_api.md` 
 docs/design/variables_and_replace/replace_design.md	215	`docs/spec/match_api.md` §2 carries it today	same	VALID	rx_renderfn in section 2
 docs/design/variables_and_replace/replace_design.md	354	`docs/spec/match_api.md` §3.1's *caller-driven* find-all loop	`docs/spec/match_api.md` §3.1's (`#find-all-lossy`) *caller-driven* find-all loop	REPOINTED	lossy-loop paragraph has its own anchor
 docs/design/variables_and_replace/replace_design.md	607	`docs/spec/match_api.md` §2 today	same	VALID	rx_renderfn in section 2
-docs/design/reqpos_2b.md	292	`docs/spec/match_api.md` §6's precedent	`docs/spec/match_api.md#abi` (§6)'s precedent	REPOINTED	abi rule is #abi
-docs/design/reqpos_2b.md	373	`match_api.md`   §3.1 permits a legal empty subject	`match_api.md`   §3.1 (`#search-conventions`) permits a legal empty subject	REPOINTED	s may be NULL only when n==0 is in #search-conventions
+docs/design/literal_scan/reqpos_2b.md	292	`docs/spec/match_api.md` §6's precedent	`docs/spec/match_api.md#abi` (§6)'s precedent	REPOINTED	abi rule is #abi
+docs/design/literal_scan/reqpos_2b.md	373	`match_api.md`   §3.1 permits a legal empty subject	`match_api.md`   §3.1 (`#search-conventions`) permits a legal empty subject	REPOINTED	s may be NULL only when n==0 is in #search-conventions
 docs/design/revend.md	436	match_api.md:302,305 / :2318 / §6's change log	`docs/spec/match_api.md#abi-guard` (the TU-guard example), `#abi` (the abi sentence), and   `docs/dev/history/abi_changelog.md` (the change log)	REPOINTED	line cites -> anchors; abi change log moved
 docs/design/revend.md	464	`match_api.md`	same	VALID	bare file mention, no section
 docs/design/revend.md	753	`match_api.md` `END_WINDOW` vocabulary ..., the abi sentence and TU-guard example	`match_api.md` `END_WINDOW` vocabulary (`#stamp-end-window`) + `"rev-end"`, the abi sentence (`#abi`) and TU-guard example (`#abi-guard`)	REPOINTED	added anchors

@@ -1,6 +1,6 @@
 # K82 cause (B): the HANDOFF — the run pre-check's candidate becomes the scan start
 
-**BUILT 2026-10-05 on `lane/k82hbuild` (abi 60 -> 61; `../dev/lanes/k82hbuild_report.md`,
+**BUILT 2026-10-05 on `lane/k82hbuild` (abi 60 -> 61; `../../dev/lanes/k82hbuild_report.md`,
 pending merge), to this revision and the rulings at its end (Q9: keep (d');
 Q10: decline on count-collapsed prefilters). Where the build departs from the
 text below, the report's §9 says so; this note is not edited past this line.**
@@ -14,12 +14,12 @@ no threshold. The expected-cost model and its [FINDINGS.B4] reader are parked
 behind a census of unbounded-offset runs that still lose after this lands
 (§3.3 gives that population).
 
-**LINEAGE — THIS IS FRANK'S 2026-09-22 RECOMMENDATION, RETURNING (added by the manager 2026-10-05 at Frank's request).** On [OPT-REQBYTE]'s landing Frank asked: *"Could it use the position of the REQBYTE to set the search start if it was at a potentially known offset or start back then forward?"* (`docs/dev/plan_completed.md:4715`, the [OPT-REQPOS] FILED clause; journal `docs/dev/dev_journal.md:25059`). It was filed as [OPT-REQPOS] **tier 2** ("BOUNDED offset range ... jump to q − dmax", the same mechanism as this note's lo = c − K). Lane c2prep's census then **DECLINED** tier 2 on population: it covered 6-8% of patterns with TWO losing cells, so it did not clear D77 (`docs/design/reqpos_2b.md:14-31` and its population table at `:77`; ratified with the 2b BUILD at `:791-794`, "BUILD 2b / DECLINE tier 2"; row closed 2026-09-26 with tier 2 still declined). The VM-route half was re-opened 2026-09-25 as [OPT-VMSEED] (`docs/dev/plan.md`, "[OPT-REQPOS] tier 2's re-opening"; Frank: "vm is important when caps, etc are on so it matters") and as [ENG-TACTICS] tactic (c), "REVERSE-THEN-SKIP (Frank's shape)". Both are unscheduled. **What is different now:** C3 (abi 59) made the discarded candidate a measured LOSS rather than a missed gain. The K82 cause-(B) cells lose up to +0.70 ns/B to the rescan (mod-i 1.39 vs 0.76 ns/B with the gate off; T3 twin 0.81), and the population is 47 bench / 160 corpus movers (§3.3), not 6-8% with two losing cells. This note is the DFA-route (and hybrid first-call) instance of tier 2. [OPT-VMSEED] remains the VM-route instance; Q7 here files it rather than building it.
+**LINEAGE — THIS IS FRANK'S 2026-09-22 RECOMMENDATION, RETURNING (added by the manager 2026-10-05 at Frank's request).** On [OPT-REQBYTE]'s landing Frank asked: *"Could it use the position of the REQBYTE to set the search start if it was at a potentially known offset or start back then forward?"* (`docs/dev/plan_completed.md:4715`, the [OPT-REQPOS] FILED clause; journal `docs/dev/dev_journal.md:25059`). It was filed as [OPT-REQPOS] **tier 2** ("BOUNDED offset range ... jump to q − dmax", the same mechanism as this note's lo = c − K). Lane c2prep's census then **DECLINED** tier 2 on population: it covered 6-8% of patterns with TWO losing cells, so it did not clear D77 (`docs/design/literal_scan/reqpos_2b.md:14-31` and its population table at `:77`; ratified with the 2b BUILD at `:791-794`, "BUILD 2b / DECLINE tier 2"; row closed 2026-09-26 with tier 2 still declined). The VM-route half was re-opened 2026-09-25 as [OPT-VMSEED] (`docs/dev/plan.md`, "[OPT-REQPOS] tier 2's re-opening"; Frank: "vm is important when caps, etc are on so it matters") and as [ENG-TACTICS] tactic (c), "REVERSE-THEN-SKIP (Frank's shape)". Both are unscheduled. **What is different now:** C3 (abi 59) made the discarded candidate a measured LOSS rather than a missed gain. The K82 cause-(B) cells lose up to +0.70 ns/B to the rescan (mod-i 1.39 vs 0.76 ns/B with the gate off; T3 twin 0.81), and the population is 47 bench / 160 corpus movers (§3.3), not 6-8% with two losing cells. This note is the DFA-route (and hybrid first-call) instance of tier 2. [OPT-VMSEED] remains the VM-route instance; Q7 here files it rather than building it.
 
 **SECOND LINEAGE — D122 item 3, "CARRY VERIFIED FACTS FORWARD" (Frank, 2026-09-25, `docs/dev/decisions.md:8314-8319`):** *"a prefilter or pre-pass that verified a literal at a candidate knows things the matcher then re-checks — e.g. the DFA can enter at δ*(s0, run) instead of s0 and skip re-reading the run; the VM can resume after the literal; bounds checks covered by the verified span are dead."* Built so far for ONE fact only, the dominated pre-check's elision (R10, `docs/design/patfacts/inventory.md:592`). The VM-resume and dead-bounds-check halves sit in [OPT-VMLIT], STATE:not-started. The reverse-DFA forms are [ENG-TACTICS] tactics (b)/(c), unscheduled. The handoff is the narrowest carried fact, "no match starts before c − K", consumed as a start bound. D122(3)'s richer facts (enter at δ*(s0, run), skip re-verifying the run) remain open and compose with it.
 
 **REVISION 2 (lane `k82hrev`, 2026-10-04): the light D6 panel r1
-(`../dev/reviews/2026-10-04-r1-k82-handoff.md`, two critics, 17 findings,
+(`../../dev/reviews/2026-10-04-r1-k82-handoff.md`, two critics, 17 findings,
 all ACCEPTED by the manager) is applied in place.** Each change is marked
 `[r1 <id>]` where it lands; §R maps every finding to the section that now
 answers it. The mechanism survived measurement (~60 shapes, 0 diffs at
@@ -33,7 +33,7 @@ enumerated by grep (§2.3a), and every sabotage row has an in-suite detector
 and a constructed reaching witness (§4.4). The Frank questions are revised
 (§Q); Q3's recommendation is reversed.
 
-Instruments: `../dev/optloop/s4/k82hand/` (its own `CLAUDE.md`):
+Instruments: `../../dev/optloop/s4/k82hand/` (its own `CLAUDE.md`):
 - `proto_maxoff.diff`: a prototype of the §1.3 offset derivation, used only
   to count;
 - `k82h_census.py` / `k82h_census.out`: the predicted-mover census.
@@ -41,9 +41,9 @@ Instruments: `../dev/optloop/s4/k82hand/` (its own `CLAUDE.md`):
   same classifier over two more corpus configs and over the corpus's
   budget/give-up blocks.
 
-Timings quoted are k82cost's twin T3 on the Mac (`../dev/optloop/s4/
+Timings quoted are k82cost's twin T3 on the Mac (`../../dev/optloop/s4/
 k82cost/t3_mac.out`). They are DIRECTIONAL (D144 addendum 1). Linux figures
-are r1alpha's (`../dev/lanes/r1read_report.md` §3).
+are r1alpha's (`../../dev/lanes/r1read_report.md` §3).
 
 ## 0. Findings first
 
@@ -504,7 +504,7 @@ The table is asked only where the admission emitted a run pre-check:
   the attempt fails and no later start is tried). Skipping that attempt
   would then turn a NOMATCH into a match. So the predicate declines on any
   verb or callout node in the pattern. It reads the same fact
-  [OPT-HYB-RESEED]'s callouts/verbs decline reads (`dfa_engine/hyb_reseed.md` §6,
+  [OPT-HYB-RESEED]'s callouts/verbs decline reads (`../dfa_engine/hyb_reseed.md` §6,
   lane reseedfix), never a second spelling of it. Today the conjunct is
   structurally unreachable: `(*COMMIT)` is refused ("outside pcrec's
   scope") and `(?C1)` is refused by module `callouts` ("not implemented
@@ -940,7 +940,7 @@ round's batch gate, not to this row.
    - **The measured allowance population is zero**: every hybrid mover
      in every config, corpus and bench, reads `exact` (§3.1a). The
      count-collapsed prefilter is a fallback-only ladder rung (ruling B,
-     `prefilter_count_independence.md` §10a). So the build constructs one
+     `../prefilter_count_independence.md` §10a). So the build constructs one
      count-collapsed hybrid mover (a pattern whose exact prefilter
      overflows the state cap, with a run after the counted repeat) and
      runs it as the allowance's witness; if none can be constructed, the
@@ -1408,7 +1408,7 @@ recommendation. Q3 is reversed by [r1 C-C1]; Q9 and Q10 are new.
 
 ## §R. Revision 2: the r1 panel's findings and where each is answered
 
-Panel record: `../dev/reviews/2026-10-04-r1-k82-handoff.md` (critics
+Panel record: `../../dev/reviews/2026-10-04-r1-k82-handoff.md` (critics
 k82hcrit1, opus, measuring; k82hcrit2, sonnet, reading). All 17 findings
 ACCEPTED by the manager; this table maps each to the text that now answers
 it. Every change is marked `[r1 <id>]` in place.

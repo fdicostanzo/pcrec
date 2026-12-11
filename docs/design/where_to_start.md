@@ -16,7 +16,7 @@ Frank's row, tactics (a)/(b)/(c) and its "no general planner, first-match tactic
 rows" principle), `[OPT-REVEND]` (:340) + `docs/dev/optloop/revend_census.md`,
 `[OPT-A]`, `[OPT-VMSEED]`/`[OPT-FIRSTSET]` = START-SET (`startset.md`, D148 +
 addenda), `[OPT-K]` (`offset_k_skip.md`), `[OPT-REQPOS]`/`[OPT-REQBYTE]`/K82
-(`litscan_k82h.md`), D124, the first-match-table memory, `[PATFACTS]`,
+(`literal_scan/litscan_k82h.md`), D124, the first-match-table memory, `[PATFACTS]`,
 `decisions.md:1032`'s reverse-inner lead, and the `[ARTREV]` pilot
 (`report_pilot.md` §5 #2, `generalize.md` I1).
 
@@ -135,7 +135,7 @@ places:
 2. **Two tables answering "where can the scan begin".** `dfa_pfs[]` (`:6658`)
    decides how the forward machine finds its NEXT candidate; `req_uses[]`
    (`:7129`) decides where its FIRST scan begins. A LOWER-BOUND row is a
-   candidate row whose candidate is "scan from here"; `litscan_k82h.md` §2.1 kept
+   candidate row whose candidate is "scan from here"; `literal_scan/litscan_k82h.md` §2.1 kept
    them separate because `dfa_pfs[]` was DFA-only and loop-internal. Since
    START-SET made `dfa_pfs[]` engine-neutral (`CAND_ROUTE_VM`, D148), the
    separation is no longer forced.
@@ -396,7 +396,7 @@ set). Under `-e utf8` it is the byte alphabet of `P`'s lowered automaton, and
 - **utf8.** A landmark that is a whole character (or an ASCII byte) is found at
   character boundaries only (UTF-8 is self-synchronizing), and the walk accepts
   only character starts. A landmark that is a NON-INITIAL byte of a multibyte
-  character (a "rarest byte" pick can choose one: `reqbyte_freq_pick.md` §3's
+  character (a "rarest byte" pick can choose one: `literal_scan/reqbyte_freq_pick.md` §3's
   0xC3 hazard in reverse) needs the hit rounded to its character start before the
   walk — the same round-up the handoff already emits (`PCREC_START0_ROUNDUP`,
   `emit_dfa.c:1123`). The utf8 model run (L ∈ {`é`, `Xé`, `éa`, …}) is clean with
@@ -473,7 +473,7 @@ Two separate costs, only one of which is new:
   engine retries with the core engine from the start. **pcrec should not start
   over.** The measured `fallback` row is the better give-up: hand the current
   `s*` to the ordinary unanchored scan as its startpos (0 wrong, §2.6). That is
-  the K82 handoff's own startpos contract (`litscan_k82h.md` §1.2, Claims 1-3)
+  the K82 handoff's own startpos contract (`literal_scan/litscan_k82h.md` §1.2, Claims 1-3)
   with an exact lower bound instead of `c − K`, and it is linear.
 - **On the VM route** each verify is an anchored attempt at a position the plain
   attempt loop would also have tried; the tactic tries a SUBSET of the loop's

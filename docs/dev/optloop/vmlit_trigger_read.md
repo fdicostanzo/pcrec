@@ -22,7 +22,7 @@ the row names, and states plainly that the row's own named population
 
 ## 1. What gcc already does — closes the row's "never memcmp" clause
 
-**This is not a new question.** `docs/design/reqpos_2b.md` §3.2 (lines
+**This is not a new question.** `docs/design/literal_scan/reqpos_2b.md` §3.2 (lines
 45-50) already measured that `gcc-16 -O2` lowers a constant-length
 `memcmp` to one word load + one compare, no call — `memcmp(p, "abcd", 4)`
 to a 32-bit load, `memcmp(p, "github_p", 8)` to a 64-bit load (note: the

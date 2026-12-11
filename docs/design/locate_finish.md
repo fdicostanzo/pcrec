@@ -29,7 +29,7 @@ the shipped code at this pin (`src/gen/emit_dfa.c` `cand_rows` `:8160`,
 `pcrec_artifact_has_dfa_scan` `:437`, `pcrec_emit_dfa_engine` `:11212`;
 `src/gen/emit_vm.c`'s hybrid entry `:12703-12733`, `:13146-13426`;
 `src/core/compile.c` `:227-231`, `:2381`); `revend.md` revision 2 (§R2, §0, §5.2 —
-superseded here, §5.1); `litscan_k82h.md` (§1.1a, §3.1a, the rulings); `pf_know.md`
+superseded here, §5.1); `literal_scan/litscan_k82h.md` (§1.1a, §3.1a, the rulings); `pf_know.md`
 §0-§3; `../dev/walk_survey.md` K3/K4 (§7.3 here).
 
 ---
@@ -417,7 +417,7 @@ relocate, is `search-from` with the DFA hat — shipped twice already (the K82 h
   whole characters (`revend.md` §3.6).
 - **O7 views, `\G` and `\K` at the span edge `[r2 E8]`.** Left context at `s − 1` and
   right context at `e` come from the real subject. `\G` reads the CALLER's
-  `search_from`, never `s` and never a relocated `lo` (`litscan_k82h.md` Claim 2′):
+  `search_from`, never `s` and never a relocated `lo` (`literal_scan/litscan_k82h.md` Claim 2′):
   relocate hands `lo` as a SCAN START, exactly as FIRST's handoff does, and leaves
   `search_from` alone; a relocate producer that cannot keep the two apart declines
   `\G`. A `\K` pattern's REPORTED start is the VM's.

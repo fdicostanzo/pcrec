@@ -204,7 +204,7 @@ constructing functions TAILORED to the need rather than a fixed set?
 
 Inputs: `requirements.md` (R1: F1-F13, B1a/B1b/B2/B3, RB-*, N-*),
 `isa_selection.md` (R1b), `isa_evaluation.md` (R1c), `survey.md` (R2),
-`docs/design/compare_stack.md` (the L0-L4 layers, §2's site inventory),
+`docs/design/literal_scan/compare_stack.md` (the L0-L4 layers, §2's site inventory),
 D82 (the form slot), D91 (scalar first, two budgets), D119, D122 and its
 addenda 2-3 (every form choice a `DFA_SELECT`-style row; SIMD later = one
 row; SWAR admitted now), D139 (one class-form table, sites as bits), D144

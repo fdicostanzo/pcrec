@@ -329,7 +329,7 @@ description, a sound superset (`facts.h:95-96`) with no reader. A unit that need
    (`pcrec_pd_pow`, name at build), and the run walk's `A_REP` arm calling the CAT step on the
    body's value. A `req.c`-local `rr_rep` would be a second spelling of CAT; the power reuses
    `rr_cat` and `pcrec_pd_cat` and adds only the copy loop.
-2. **The iteration-boundary join is sound because it is the CAT join.** reqpos_2b.md §2.4 item 4
+2. **The iteration-boundary join is sound because it is the CAT join.** literal_scan/reqpos_2b.md §2.4 item 4
    declined it "for want of a witness family", not for a soundness gap. The join between copy i's
    tail and copy i+1's head is `rr_cat`'s own `join` (`req.c:450-468`). §3.6 is the family.
 3. **The copy count is DERIVED from the run's storage bound, no constant** `[r1 F6]`. Unrolling

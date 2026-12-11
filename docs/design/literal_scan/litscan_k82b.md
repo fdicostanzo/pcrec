@@ -4,15 +4,15 @@
 `940fa06e`).** Nothing under `src/`, `tests/` or `docs/spec/` moves here.
 Frank's ruling (`known_issues.md` K82, "PLAN RULED"): cause (B) gets no
 compile-time cutoff (the 16-bit `run-common` row of
-`../dev/lanes/k82diag_report.md` §4.2 was declined as a knob). Instead, the
+`../../dev/lanes/k82diag_report.md` §4.2 was declined as a knob). Instead, the
 admission is an EXPECTED-COST COMPARISON of the candidate guards. The RATES
 come from the analysis bundle, and the COST TERMS are measured machine
 quantities. Lane `k82fix` builds causes (A) and (C) in parallel. This note
 assumes its rows exist: `set-leads` and PICK's NONE argmin, as in the
 `lane/k82fix` worktree's `req_admits[]`.
 
-Instruments and transcripts: `../dev/optloop/s4/k82cost/` (its own
-`CLAUDE.md`). Linux numbers are r1alpha's (`../dev/lanes/r1read_report.md`
+Instruments and transcripts: `../../dev/optloop/s4/k82cost/` (its own
+`CLAUDE.md`). Linux numbers are r1alpha's (`../../dev/lanes/r1read_report.md`
 §3) and k82diag's. Mac numbers are DIRECTIONAL (D144 addendum 1).
 
 ## 0. Findings first
@@ -161,7 +161,7 @@ calibration** (§5 Q4).
     ns/B Linux) and the `memchr`-family forms (`memchr`, `offset-set`,
     `*-bounded`, `run-pinned`) are priced by THIS SAME MODEL over the
     prefilter's own scan byte. That is `[OPT-FIRSTSET]`'s identity,
-    `(L·b + w·a + c)/(L + w)` (`../dev/optloop/firstset_design.md`), which
+    `(L·b + w·a + c)/(L + w)` (`../../dev/optloop/firstset_design.md`), which
     predicted its skipped fraction to 0.03%.
   - **The VM hybrid's** E is its DFA prefilter's E, because the VM runs
     only on candidates.

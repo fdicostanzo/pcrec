@@ -3,7 +3,7 @@ docs/design/poss_arms.md
 docs/design/prefilter_count_independence.md
 docs/design/dfa_engine/premultiplied_dfa_table.md
 docs/design/variables_and_replace/replace_design.md
-docs/design/reqpos_2b.md
+docs/design/literal_scan/reqpos_2b.md
 docs/design/revend.md
 docs/design/startset.md
 docs/design/start_table.md

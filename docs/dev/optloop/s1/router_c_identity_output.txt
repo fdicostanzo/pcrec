@@ -51,4 +51,4 @@ to decide behaviour), or rx_info's .abi/.vars/.nvars fields. Every
 function body, every table and the whole program's control flow are
 byte-identical. This is the "only header/abi/.vars/stamps differ"
 claim C1 asked for an artifact behind, and it is what
-`docs/design/litscan_s1.md` cites as router's arm (c) at both pins.
+`docs/design/literal_scan/litscan_s1.md` cites as router's arm (c) at both pins.

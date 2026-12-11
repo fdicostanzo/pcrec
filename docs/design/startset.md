@@ -141,7 +141,7 @@ ruling's text or basis; it is not applied, only proposed (§9b).
 ## 1. The question and its population
 
 **The question.** Given a position `p`, what is the next position `≥ p` where a
-match could start? `compare_stack.md` calls this layer L3. It is the question
+match could start? `literal_scan/compare_stack.md` calls this layer L3. It is the question
 `dfa_pfs[]` already answers for the DFA (D122 addendum 4 item 2). D124 has one
 table answer it for both emissions, with the engine as a row predicate and a
 consumer hat.
@@ -274,7 +274,7 @@ sound-F7:
   (§4.1a).
 
 Where `T == E` the four new rows are transparent and every artifact is
-byte-identical (S1's prepend argument, `litscan_s1.md` §1.2). On an UNSEEDED
+byte-identical (S1's prepend argument, `literal_scan/litscan_s1.md` §1.2). On an UNSEEDED
 machine `E ⊆ S` (§6.2), so `T == E` and nothing moves by construction.
 
 **The route mask (checks-F6).** `dfa_select` (`emit_dfa.c:5071-5086`) calls
@@ -326,7 +326,7 @@ is not a cost comparison (D146).
 
 **One deny, both hats** (`-fno-start-set`, `PCREC_NO_START_SET`, the next free
 bit 47, in `strategy_denials`). The deny names the mechanism, not an engine,
-as `litscan_s1.md` §1.5 item 3 rules. So test-axes proves both hats against
+as `literal_scan/litscan_s1.md` §1.5 item 3 rules. So test-axes proves both hats against
 one arm. **No force flag** is proposed (Q3). Most optimization axes are
 deny-only (`axes.def:43`, `:90`; rev 2, checks-F11), and "force a first-set row over an offset row"
 would be a selection override with no measured customer.
@@ -965,7 +965,7 @@ single-byte `S` read by `memchr` per failed attempt:
   whose value is the row name (`"first-class"`; `"first-memchr"` only if
   Q-R5 keeps that VM form). **It goes on EVERY artifact of both engine
   families**, with `"none"` where the hat does not apply.
-  - **Why**: Frank's ruling on k82h Q3 (`litscan_k82h.md`, Rulings):
+  - **Why**: Frank's ruling on k82h Q3 (`literal_scan/litscan_k82h.md`, Rulings):
     "stamps vary only by engine family, never by presence within a family,
     and 'does not apply' is a value". `<PREFIX>_REQ_HANDOFF` was built that
     way, on every artifact of both engines (`k82hbuild_report.md`).

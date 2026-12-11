@@ -1,4 +1,4 @@
-# docs/dev/optloop/s1/ — the instruments behind docs/design/litscan_s1.md
+# docs/dev/optloop/s1/ — the instruments behind docs/design/literal_scan/litscan_s1.md
 
 Lane `s1design`, 2026-09-25, from main `b5c1423b`. Design-time COUNTS only:
 nothing here reads a clock (darwin timing is never citable). Read-only
