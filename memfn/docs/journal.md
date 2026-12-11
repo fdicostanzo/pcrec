@@ -5014,3 +5014,11 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - Zero movers on all three emit_sweep arms (22/22 streams, population 7979). Mac gates green; G-4(b) 0 intrinsics (manager re-grep 0); no #if added; largest stack frame 3488 B.
   - Deviations accepted: kit_level_c takes the art (kit_fail needs it); the rung rule is admission implication (the levels.def ORDER fact; a literal needs-subset fails since avx2 does not list sse2); vs_span_fn returns the name. One window.h line (wf_rc.opts, the deny column's input) against rev 2.2's "zero window.h lines" goal: accepted as the deny column's only route to mf_site.opts, and noted for N2's Goal-2 count.
   - Linux legs owed (to main at delivery): test-memfn-targets/g2/simdfloor, run_g2_win.sh --v, mech S3535 S3534 S3515 S3525 S3526 S3536 S2996, make test.
+- N0 ACCEPTED and merged into lane/memfn-neonv (merge commit after 6786a1785).
+  - One conflict: both lanes added a line to the lanes history index; kept both. make strict (gcc-16) is clean.
+  - Manager re-ran memfn/tests/check_targets.sh at the tip: 0 MISMATCH, "targets-check: ok" (base: 3 MISMATCH).
+  - Zero movers on both emit_sweep arms; drills 18/0 (built) and 23/0 (design); the four plant-checks 0 bad.
+  - Mac C18 now reads 24562 pass / 1450 fail, every fail toolchain-bound (bare gcc), so the diff legs join the Mac column.
+  - test-memfn-targets on the Mac stays red ONLY on run_targets.sh's x86-only parts-3/4 guard. That is pre-existing; ENUM-1's arm64 branch lands at N2.
+  - Linux legs owed (neonn0 report §Gates 1-6): test-memfn-targets, strict, test-memfn-simdfloor, PCREC_DIFF_BRANCH=compare test-memfn-simdfloor, test-memfn-stamps, and the memfntargets/simdfloor mech rows.
+  - With N1's legs, these go to main as ONE command list once N2..N4 are in, or earlier if main has a window.
