@@ -112,14 +112,9 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: [ARCH-STEP]; docs/design/plan_row_bodies/KIT-ARCH-STEP.md; memfn/docs/requests.md (R-49); .claude/skills/pcrec-memfn-manager; pcrec-architect; pcrec-critic (mode arch)
   - [KIT-NEONV] STATE:started — kit: the V form on aarch64/NEON (R-48), SIMD layer only, off by default
     filed: 2026-12-10 owner BUILD GO ("NEON V: go") on docs/design/memfn/neon_v.md rev 2.2 (lane/memfn-neonv f7a55c08c; reviews r209, r212, r214)
-    status (2026-12-10): build started on the Mac: N0 (check fixes + one diff primitive) and N1 (V levels table, 0 movers at x86); main's P1 = [MF-INC-LEVEL] before N2
+    status (2026-12-10): build started on the Mac: N0 (check fixes + one diff primitive) and N1 (V levels table, 0 movers at x86); P1 landed 88125ae57 ([MF-INC-LEVEL]); N2 may start
     next: N2 the NEON row (abi event per D207; spec match_api §6.3.10/§10.7; bench Q-1 inbox); N3 G2-V arm64 + D27 author + sabotage rows (S4500-S4519 reserved); N4; C6-N timing in a cleared window; pcrec-bench (D147 add. 8.1)
     refs: memfn/docs/requests.md R-48; D147 add. 8, 8.1; D204 add. 1; [KIT-WINSPLIT] (its base); open owner Q-3 (Apple clang loss) at the timing verdict
-    - [MF-INC-LEVEL] STATE:not-started — kit include lines follow the target LEVEL, not a placed region (NEON V's P1)
-      filed: 2026-12-10 kit (NEON V rev 2.2 PREM-11 / P1; notice 8b4cb6c82 on lane/memfn-r51); owner go "NEON V: go"
-      status (2026-12-10): not started; src/gen/memfn_targets.c writes MF_INC include lines only where a target REGION was placed; armv8-a has none, so <arm_neon.h> would never be emitted; class: "has a region" stands in for "has a level" (4 grep sites)
-      next: a small main lane before [KIT-NEONV] N2: fix the class at all 4 sites, 0 movers at x86 (byte identity), a check red on the old shape
-      refs: [KIT-NEONV]; docs/design/memfn/neon_v.md (P1); memfn/docs/responses.md
   - [KIT-CLASSJUMP] STATE:started — kit: a class-run JUMP form for the COVER site (R-52), design first
     filed: 2026-12-10 owner ("class-jump-design: yes with the fourth arm"); study lane/memfn-classscan 4ecad482a (Mac, non-binding: ~30x on text at \d{32})
     status (2026-12-10): design lane next (kit); four arms (today, D-hors, B scalar jump, B + SIMD verify), Linux first
@@ -1191,6 +1186,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   TRIGGER: the growth diagnosis. Round-3 overlap: shares the view-edge site with K81 (3b-8), so file/diagnose before K81 is designed.
 
 ## Backlog
+- [UTF8-RESTART-CELLS] STATE:not-started — UTF-8 restart cell set (block points and landings inside a character; START0 SEEK)
+  filed: 2026-12-11 manager (land1211c, from rd27rch's report, review r219)
+  status (2026-12-11): not started; the scan-restart D27 corpus (tests/lookaround/d27_restart) does not cover RS-5 cells inside a multibyte character
+  trigger: [CHECKERS] U3 step 4 default flip, or any change to the utf8 landing/seek emitters; ask first whether another corpus already covers it
+  refs: docs/dev/lanes/rd27rch_report.md; docs/dev/reviews/2026-12-11-r219-rd27code.md; [CHECKERS]
 
 - [CHAIN-VALUE-DEL] STATE:not-started — delete the scan-edge chain's dead value store (`accv = v` on re-probed arms)
   filed: 2026-12-05 manager (r173 ruling 3, STRUCTURE-1)
@@ -2656,6 +2656,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/reviews/2026-12-09-r204-u3bc.md; src/gen/entries.c
 
 ## Boonies
+- [RESTART-REACH-MATRIX] STATE:not-started — site x (corpus block x arm) reach matrix for restart sites, from gcov of the theory site anchors
+  filed: 2026-12-11 manager (land1211c, from rd27rch's report, review r219)
+  status (2026-12-11): not started; BOONIES weight; floor >= 1 SENSITIVE case per admitted ADMIT row, plus a landing-aware CTRL in sweep.py (stale and 1-byte reseed)
+  trigger: a new or changed ADMIT row (3d-D un-deferred), [CHECKERS] U3 step 4's flip (retires run_lever.sh; the useful arm becomes the VM twin), or the next change to pf_emit_ofs_reseed or pf_moved_reseed_of
+  refs: docs/dev/lanes/rd27rch_report.md; tests/lookaround/d27_restart; [CHECKERS]
 - [NODUMP-OPTION] STATE:not-started — an opt-in for pcrec builds or generated matchers to run non-dumpable (no core / crash report)
   filed: 2026-12-05 owner: "For the crash no dump, is it always on for pcrec compiler? Unscheduled item to turn it on for production build or otherwise make optional."
   status (2026-12-05): unscheduled; today the guard (tests/lib/nodump.h, prctl PR_SET_DUMPABLE 0) is TEST-ONLY: test drivers and test-built matchers; neither the pcrec compiler nor emitted product code sets it

@@ -29048,3 +29048,11 @@ Merged lane/k185 (tip bc1909fc5) as a2b7160e1 with --no-ff, no conflicts. S227, 
 ## 2026-12-11 — land1211b: kit window split landed
 
 Merged origin/lane/memfn-winsplit (kit PR #3) as 35e9ff4c0 with --no-ff. The only conflict was the lanes history index; both sides were kept. `make strict` and `make test-plan-lint` are clean. [KIT-WINSPLIT] moved to plan_completed.md as DONE. The ledger line is classed major: a refactor of a shared kit mechanism, answer-identical, with zero movers per commit on the Linux arms.
+
+## 2026-12-11 — land1211c: scan-restart D27 corpus landed
+
+Merged restartd27 with --no-ff, no conflicts. `make strict` and `make test-plan-lint` are clean. The runner (tests/lookaround/d27_restart/run_lever.sh) passes 332 cases with reach floor 15, and `make test-cloud-population` passes. A stale window.o in build/libpcrec.a (left by the window.c rename) broke the first link; deleting the gitignored archive and rebuilding fixed it. Plan rows [UTF8-RESTART-CELLS] and [RESTART-REACH-MATRIX] added. Ledger line classed minor: test-only corpus and runner, no src/ change.
+
+## 2026-12-11 — land1211d: P1 ([MF-INC-LEVEL]) and fresh-archive fix landed
+
+Merged lane/p1inc (88125ae57) then lane/arfresh (dfb419666), both --no-ff, no conflicts. `make strict` and `make test-plan-lint` clean after both. [MF-INC-LEVEL] moved to plan_completed.md as done; [KIT-NEONV] status says N2 may start. Ledger: both minor (P1 zero emitted-byte movers; arfresh build-system fix), counter minor 5.

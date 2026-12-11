@@ -6727,3 +6727,9 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   next: BUILD GO (owner 2026-11-24 "winsplit-build-go: yes"; R-50) on rev 2.2 (lane/memfn-wsplit 6cf64ed2f; r95, r98, r99); kit builds, one code PR, main merges locally
   refs: D204; memfn/docs/arch_review_2026-11.md §7 ARV-5, ARV-9, ARV-16, §8 H1/H2/H3/H8, §9; architecture.md register row 43; memfn/docs/responses.md (OWNER RULING window-file-split)
   Charter: owner 2026-11-24: "yes on trigger but once you do split, make it count. Consider where reasonable the interface of the file. If there is a table and functions that search it specifically, they belong together in that file. Then the public names are just those functions." ARV-5 (set questions join kit_pos_*), ARV-16 (primitives one home) and ARV-9 (the split) are one unit; ARV-7's text-buffer leaf goes before or with it.
+- [MF-INC-LEVEL] STATE:done — kit include lines follow the target LEVEL, not a placed region (NEON V's P1)
+  filed: 2026-12-10 kit (NEON V rev 2.2 PREM-11 / P1; notice 8b4cb6c82 on lane/memfn-r51); owner go "NEON V: go"
+  status (2026-12-10): not started; src/gen/memfn_targets.c writes MF_INC include lines only where a target REGION was placed; armv8-a has none, so <arm_neon.h> would never be emitted; class: "has a region" stands in for "has a level" (4 grep sites)
+  status (2026-12-11): DONE, merged 88125ae57 (lane/p1inc; review r220 READY; identity sweep 200-p1inc-identity 0 movers, 5 targets; r220 re-confirmed 0 movers)
+  next: a small main lane before [KIT-NEONV] N2: fix the class at all 4 sites, 0 movers at x86 (byte identity), a check red on the old shape
+  refs: [KIT-NEONV]; docs/design/memfn/neon_v.md (P1); memfn/docs/responses.md

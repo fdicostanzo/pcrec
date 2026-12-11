@@ -32,6 +32,7 @@ gen/%.o: gen/.stamp
 	$(CC) -O2 -I gen -c -o $@ gen/$*.c
 
 libmatchers.a: $(OBJS)
+	rm -f $@
 	$(AR) rcs $@ $(OBJS)
 
 example: main.c libmatchers.a

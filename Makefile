@@ -413,6 +413,7 @@ $(KS_STORES:%=gen-%): gen-%: $(FIND_STAGE0)/ksgen
 	@mv $(KS_TABLE_$*).tmp $(KS_TABLE_$*)
 
 $(BUILD_DIR)/libpcrec.a: $(LIBOBJS) $(KITOBJS) $(SHAREDOBJS)
+	@rm -f $@
 	ar rcs $@ $^
 
 $(BUILD_DIR)/pcrec: cli/main.c $(BUILD_DIR)/libpcrec.a lib/pcrec.h src/core/axes.def src/core/internal.h $(FACTS_HDRS)
@@ -1282,6 +1283,15 @@ test-lookaround: all
 	python3 tests/lookaround/d27_l1/check_listing.py build/pcrec
 	python3 tests/lookaround/d27_l1/check_listing.py build/pcrec tests/lookaround/d27_l3
 	python3 -I tests/lookaround/d27_l2/l2_check.py --pcrec build/pcrec
+	bash tests/lookaround/d27_restart/run_lever.sh
+
+# [restart D27] OPT-IN (not in `make test`; minutes): the blind author's exhaustive
+# find-all sweep (every subject over {a,b,c} to length 6 x every start offset, vs
+# python `re`) over the restart corpus's 76 patterns, default and lever arms.
+# tests/lookaround/d27_restart/CLAUDE.md. PCREC_BUILD_ROOT=<checkout> sweeps another build.
+test-restart-sweep: all
+	python3 tests/lookaround/d27_restart/tools/sweep.py run default
+	python3 tests/lookaround/d27_restart/tools/sweep.py run product
 
 # [DD-14] wave B+C: module `recursion`. Its `.rxt` corpus rides `test-corpus`
 # like every other module's; THIS target is the behavioural instrument, and it

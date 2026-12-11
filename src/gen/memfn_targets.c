@@ -182,9 +182,9 @@ void pcrec_emit_target_guard(Ctx *cx, StrBuf *c)
 
 /* The mark the artifact's TARGET HEADERS replace (`pcrec_memfn_target_headers`,
  * rendered by the finishing pass, src/gen/memfn_stamps.c): file scope, after
- * the prologue's own `#include` lines and ahead of the region open, in its
- * own bracket so no length decision reads it. Every artifact but a part
- * carries it until the render, which leaves "" where no header is owed. */
+ * the prologue's own `#include` lines and ahead of the region open (or where
+ * a region would open), in its own bracket so no length decision reads it.
+ * Every artifact but a part carries it until the render, which leaves "" where no header is owed. */
 void pcrec_emit_target_headers_mark(Ctx *cx, StrBuf *c)
 {
     if (pcrec_is_part(cx)) return;
@@ -222,12 +222,14 @@ static bool has_line(const char *text, size_t n, const char *line)
  * functions the target in force where it is FIRST included, so a header
  * first read inside the region breaks every later use of it outside (a
  * fortified `memcpy`, a consumer's intrinsics, a second artifact; review
- * 2026-11-08-r5-xarch X-1, X-2). "" without a region (no level renders, and
- * nothing is held). Read once, after the last emit. */
+ * 2026-11-08-r5-xarch X-1, X-2). Where the target has no region (armv8-a,
+ * the portable target, SIMD-off) nothing is held and the prologue's lines
+ * are already ahead of the mark, so the text is the kit's header facts not
+ * already `ahead`: "" when the art has none. Read once, after the last
+ * emit. */
 const char *pcrec_memfn_target_headers(Ctx *cx, const char *ahead, size_t nahead,
                                        const char *held)
 {
-    if (!cx->job->region_placed) return "";
     const PcrecCompShell *sh = cx->job->comp_shell;
     uint32_t inc = pcrec_memfn_art_includes(cx);
     for (int i = 0; sh && i < PCREC_COMP_MAXPARTS; i++)
