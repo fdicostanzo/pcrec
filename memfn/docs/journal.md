@@ -5051,3 +5051,4 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - Linux job 300-classjump-dirtime (linux_job.sh, EST 3700 s, CAP 7200 s; Rosetta rehearsal 135 arms 0 mismatches).
   - Open: Q-1..Q-10; Q-2 (K-1 strictly at \d?) is the owner's, recommended "strict for now, re-ask with L0".
   - Next: critic round (number from main) and L0 in a window main clears.
+- Main on classjump rev 1: L0 window put to the owner as `classjump-window` (lean: 01:00 on 12-12, first job); r216 memfn-classjump assigned and LAUNCHED (opus coordinator, design mode); Q-3 no, Q-4 yes, Q-10 yes (main); Q-2 waits for L0 numbers.
