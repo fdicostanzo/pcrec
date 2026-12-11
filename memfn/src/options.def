@@ -128,15 +128,27 @@ MF_OPT("span-loop", MF_OPT_PAIR, MF_B_ANY, MF_L_SCALAR,
  * form table's V rows take (finder row D-hors with 16 to 1000 positions, or
  * R7w with 24 to 64, its positions tested by the kit's own set test) is
  * tested by a call of a selector function at EVERY layer: at -fno-memfn-simd
- * (and a target with no 32-byte vectors) its one body is the stretch's
- * inline text; at a target admitting w32 (unit U3) the selector calls the
- * block helper. Layer `scalar` on purpose: the deny is LIVE at both
- * settings (`wrap-deny`), un-wrapping the stretch too, so
- * `--memfn=no-span-vector` restores the bytes of the build before the
- * vector span at every layer and target, the wrapper's escape hatch and its
- * control. */
+ * (and a target admitting no level the V form serves) its one body is the
+ * stretch's inline text; at a target admitting a level the V form serves
+ * (window_vform.c's V level table: w32 at x86-64-v3, q16 at armv8-a) the
+ * selector calls that level's block helper. Layer `scalar` on purpose: the
+ * deny is LIVE at both settings (`wrap-deny`), un-wrapping the stretch too,
+ * so `--memfn=no-span-vector` restores the bytes of the build before the
+ * vector span at every layer, level and target, the wrapper's escape hatch
+ * and its control. */
 MF_OPT("span-vector", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
        "long window spans of one byte set are tested by a call of a function, at every setting: "
-       "its one body is the inline test, or, where the SIMD layer admits a 32-byte level, a "
-       "block test of 32 (under 32 positions, 16) bytes per step; denied, the span is "
-       "tested inline as before, at every setting")
+       "its one body is the inline test, or, where the SIMD layer admits a level the vector "
+       "span serves, a block test of that level's width (under it, 16) bytes per step; "
+       "denied, the span is tested inline as before, at every setting")
+/* R-48 (docs/design/memfn/neon_v.md §5; D144 item 4, the change's own deny):
+ * the vector span's arm64 LEVEL, keyed by (form, level) on the
+ * vrun-w16/vrun-w32 precedent. Read by window_vform.c's V level table (its
+ * deny column): denied, the q16 row is skipped, the stretch keeps its
+ * wrapper and the selector calls `__body` (the bytes before R-48 at
+ * armv8-a). Layer SIMD: inert at -fno-memfn-simd. `span-vector` still denies
+ * every level, q16 included. */
+MF_OPT("span-vector-q16", MF_OPT_DENY, MF_B_ANY, MF_L_SIMD,
+       "a long window span of one byte set is tested 16 bytes per step with the target's 16-byte "
+       "vector table lookups (arm64); denied, the span's function tests it byte by byte as at "
+       "-fno-memfn-simd")

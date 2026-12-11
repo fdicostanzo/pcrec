@@ -305,6 +305,10 @@ static void fh_simd_close(void *u) { (void)u; }
  *                row the MEMFN_FORMS token `span-vector@w32`; off (k 31) at no
  *                level, V's SIMD-off wrapper, its row D-hors. Its card is
  *                kit-grid@8, UNMEASURED
+ *   span-vector-q16  (R-48, neon_v.md §6.1) the same shape at armv8-a, k
+ *                31, the q16 level's one block width (B 16); its row the
+ *                MEMFN_FORMS token `span-vector@q16`; its card C6-N
+ *                (kit-grid@9), UNMEASURED
  * A caseless run states its letters' upper case under mask 0xDF (T & ~K must
  * be 0: run_pos_sat).
  *
@@ -360,6 +364,12 @@ static const mf_form_entry entries[] = {
     { "span-vector", "b16", 1, MF_FH_WINDOW, "span-vector@w32", "0123456789abcdef", 0, 0, MF_EMPTY_MISS, 0, NULL,      "x86-64-v3",        NULL, NULL, 31, 60000 },
     { "span-vector", "b32", 0, MF_FH_WINDOW, "span-vector@w32", "0123456789abcdef", 0, 0, MF_EMPTY_MISS, 0, NULL,      "x86-64-v3",        NULL, NULL, 40, 60000 },
     { "span-vector", "off", 0, MF_FH_WINDOW, "D-hors",          "0123456789abcdef", 0, 0, MF_EMPTY_MISS, 0, NULL,      "generic",          NULL, NULL, 31, 60000 },
+    /* R-48 (neon_v.md §6.1): V at the arm64 level, its OWN form id so an
+       ARM text change stales only its card C6-N (kit-grid@9, UNMEASURED)
+       and x86 C6's `kit:form.span-vector` does not move. One instance, k
+       31 at armv8-a (B 16 at every k there, §3.4); its row the MEMFN_FORMS
+       token `span-vector@q16` */
+    { "span-vector-q16", "-", 1, MF_FH_WINDOW, "span-vector@q16", "0123456789abcdef", 0, 0, MF_EMPTY_MISS, 0, NULL, "armv8-a",          NULL, NULL, 31, 60000 },
 };
 #define NENTRIES (sizeof entries / sizeof entries[0])
 

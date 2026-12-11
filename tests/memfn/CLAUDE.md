@@ -55,8 +55,8 @@ pcrec's checks on the search-code kit (`memfn/`, D146/D147;
 - RUNNER PLANTS (the four shell runners: run_proof.sh, run_wreply.sh, memfn/tests' run_g2_win/run_g2_pres): applied ONLY by `tests/lib/plants.py`; `--plant-check` feeds [SABANCHOR]'s plant pass. Add to `plant_spec` AND `PLANTS`, move its PLANT_PINS pin; a mech-shared id: in PLANT_TWINS's literal, its row's arm runs it.
 ### The guarded-bytes check (RQ-3, D155 add. 2)
 - **run_simd_guarded.sh**, **simd_guarded_check.py**, **simd_bounds.tsv** — `make test-memfn-guarded` (in TEST_SECTIONS; mech arm `simdguarded`).
-### The SIMD floor rule, C9-x86 (R-13)
-- **run_simd_floor.sh**, **simd_floor_check.py**, **simd_levels.c**, **target_text.py** (C11, emit_sweep; the one line diff; NOTES.md) — `make test-memfn-simdfloor` (in TEST_SECTIONS; mech arm `simdfloor`).
+### The SIMD floor rule, C9 (R-13)
+- **run_simd_floor.sh**, **simd_floor_check.py**, **simd_levels.c**, **target_text.py** (C11, emit_sweep; the one line diff; NOTES.md) — `make test-memfn-simdfloor` (in TEST_SECTIONS; mech arm `simdfloor`); N2: NOTES.md.
 - **simd_bounds.tsv** gains each SIMD row's measured bound (`vrun-w16`, `vrun-w32`); a MEMFN_FORMS token `FORM@L1+L2` is bounded by the sum of its rows `FORM-Lk` ...
 - **libc_census.py** (C11): its SIMD-on half is the MOVERS half since R-13: an ON compile equals the default exactly where its `MEMFN_FORMS` reads `none` (`MOVERS_FLOOR`, ...
 - **simd_accept.tsv** — THE SIMD ACCEPTANCE RECORD (integration.md §R4.9.6): one line per SIMD row x level x official CPU class (zen1, zen4), every line CANDIDATE at ...

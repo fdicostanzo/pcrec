@@ -7,16 +7,20 @@ rev 4.2 §10.2, the "G2-V unit" and "G2-V whole" rows). run_g2_win.sh's section 
   g2_vspan.py unit  --root ROOT --lib LIB --work DIR [--seed N]
   g2_vspan.py whole --root ROOT --lib LIB --work DIR [--seed N]
 
-UNIT. Every V rendering over a GENERATED space, at the x86-64-v3 target (the only target whose
-text has the `w32` level block): sets of 1..8 byte ranges in both polarities, sets of bytes
+UNIT. Every V rendering over a GENERATED space, at TARGET (default x86-64-v3; --target names
+another, e.g. armv8-a; N3 makes it a per-host-family fact): the LEVEL is the widest level the
+dumper (tests/memfn/simd_levels.c, built here against LIB, read by target_text.read_table) says
+TARGET admits, and its stamp `<s>`, register width vw and family come from that row: sets of 1..8 byte ranges in both polarities, sets of bytes
 >= 0x80, the empty set, 255-member sets, single-byte-removed sets; k at every rung edge (16, 17,
 31, 32, 33, 63, 64, 65, 999, 1000) and random interior k; two byte-rate regimes per set (`dense`,
 whose stop set is common, so the site routes D-hors: T-vwin; `rare`, R7w's walk: T-vscan).
 The generator (g2/g2_vspan_gen.c, the one kit caller) renders each case twice: at x86-64-v3,
 the text under test, and at the portable target under the lever span-head=0, THE k SOURCE
 (§10.1: `J = LO; for (; J < END;`, k = END - LO). This runner reads LO, K and the row's kind
-off those texts, holds the kit's own numbers in its `__w32` text (`p = S + C + LO`, the loop's K,
-B) to them (printing both; a disagreement is a failure), and drives g2/g2_vspan_drv.c: every
+off those texts, holds the kit's own numbers in its `__<s>` text (`p = S + C + LO`, the loop's K,
+B; the `_b` calls may carry trailing arguments, arm64's `_b(p + i, t, b)`) to them, with B the
+LEVEL's rule `vw if K >= vw else 16` (neon_v.md §3.4: x86's w32 reads 32 at K >= 32, arm64's q16
+reads 16 at every K) (printing both; a disagreement is a failure), and drives g2/g2_vspan_drv.c: every
 window FLUSH AGAINST A PROT_NONE PAGE at its low end, and again at its high end. THE CONTROL:
 python `all(re.fullmatch(cls, bytes([b])) for b in window)`, with `cls` the class this file
 WRITES (a regex string), never the kit's set and never a table the kit computed. The bytes the
@@ -44,7 +48,10 @@ the calls flush against the low guard and against the high guard (each must equa
 / half the runs described); the whole's runs are floored per layer (SIMD-on and SIMD-off) and
 for SIMD-on artifacts with a V site, the unit's staircase windows have their own floor.
 
-Floors are LITERALS below (K35), measured on the Linux dev box, seed 20261122, less ~10%.
+Floors are LITERALS below (K35), measured on the Linux dev box, seed 20261122, less ~10%. The
+(row, B) floors are keyed per level FAMILY (the B values a family's rule can produce: amd64 b16 and
+b32, arm64 b16 only); a family with no measured floors (arm64 until unit N3 measures them on the
+Mac) FAILS its floor check, loudly, never passes it.
 Prints `checks passed: N` / `checks failed: M`; exit 0 iff M == 0.
 """
 import argparse
@@ -85,8 +92,9 @@ def guards(where, out):
 
 # ---- THE FLOORS (K35): hand-written literals, measured 2026-11-22 (lane bsu4g, seed 20261122,
 # the dev box), each the measure less ~10%. Raise when the space grows; never lower one to pass.
-UNIT_FLOORS = {            # V renderings per (row, rung): the cases whose x86-64-v3 text is tested
-    ("vwin", 16): 172, ("vwin", 32): 518, ("vscan", 16): 124, ("vscan", 32): 279,   # (192 576 138 310)
+UNIT_FLOORS = {            # per family: V renderings per (row, B): the cases whose TARGET text is tested
+    "amd64": {("vwin", 16): 172, ("vwin", 32): 518, ("vscan", 16): 124, ("vscan", 32): 279},  # (192 576 138 310)
+    # "arm64": b16 keys only (B is 16 at every K); measured by unit N3 on the Mac, not here
 }
 UNIT_EDGE_KS = [16, 17, 31, 32, 33, 63, 64, 65, 999, 1000]   # each must be reached at vwin
 UNIT_VSCAN_KS = [24, 31, 32, 33, 63, 64]                     # each must be reached at vscan
@@ -95,8 +103,9 @@ UNIT_FLOOR_FALSE = 549000      # windows whose answer is 0: a non-member somewhe
 UNIT_FLOOR_KINDS = {"ranges": 273, "neg": 273, "high": 85, "named": 68, "full255": 102,
                     "removed": 290}   # V cases per set kind (304 304 95 76 114 323)
 UNIT_EMPTY_CASES = 19      # empty-set cases generated (22): the kit refuses each (no window can match), counted
-WHOLE_FLOORS = {            # V sites per (row, rung), one per (pattern, width), by the k source
-    ("vwin", 16): 31, ("vwin", 32): 18, ("vscan", 16): 17, ("vscan", 32): 11,   # (35 20 19 13)
+WHOLE_FLOORS = {            # per family: V sites per (row, B), one per (pattern, width), by the k source
+    "amd64": {("vwin", 16): 31, ("vwin", 32): 18, ("vscan", 16): 17, ("vscan", 32): 11},   # (35 20 19 13)
+    # "arm64": b16 keys only; unit N3's
 }
 WHOLE_FLOOR_SUBJECTS = 10150   # (11280)
 WHOLE_FLOOR_STAIR = 9400       # staircase subjects, a failing index per stretch position (10440)
@@ -109,7 +118,8 @@ WHOLE_FLOOR_VON = 20400     # SIMD-on runs of an artifact whose (pattern, width)
 # Every placement is counted by ADDRESS in the drivers (`flush low N high M`) and must equal the
 # runs / windows described; each driver's guards witness themselves (GUARD-*-LIVE) at start-up.
 
-TARGET = "x86-64-v3"
+TARGET = "x86-64-v3"          # the default; --target overrides (N3: per host family)
+LEVEL = {}                    # TARGET's widest admitted level, from the dumper (load_level)
 PASS = [0]
 FAIL = [0]
 
@@ -137,6 +147,48 @@ def run(argv, timeout=900, **kw):
 
 def cc():
     return os.environ.get("CC", "gcc")
+
+
+def load_level(a):
+    """TARGET's level from the kit's own listing: the dumper built against LIB, its rows read by
+    tests/memfn/target_text.py; the widest level TARGET admits. Its stamp, vw and family are the
+    only per-level facts this file uses (never a `w32` literal)."""
+    import target_text           # tests/memfn, on the path by load_ksource
+    dmp = os.path.join(a.work, "simd_levels")
+    os.makedirs(a.work, exist_ok=True)
+    r = run([cc(), "-O2", "-I" + os.path.join(a.root, "memfn", "include"), "-o", dmp,
+             os.path.join(a.root, "tests", "memfn", "simd_levels.c"), a.lib], timeout=600)
+    if r.returncode:
+        sys.exit("g2_vspan: the levels dumper does not build: " + r.stderr.decode()[:400])
+    levels, targets = target_text.read_table(dmp)
+    t = [x for x in targets if x["name"] == TARGET]
+    adm = target_text.admitted(t[0], levels) if len(t) == 1 else []
+    if not adm:
+        sys.exit("g2_vspan: the dumper lists no level target %s admits" % TARGET)
+    top = max(adm, key=lambda l: int(l["vw"]))
+    LEVEL.update(stamp=top["stamp"], vw=int(top["vw"]), family=top["family"], token=top["token"])
+    print("G2V level %s at %s: family %s stamp %s vw %d" % (top["token"], TARGET, top["family"], top["stamp"],
+                                                          LEVEL["vw"]))
+
+
+def block_b(k):
+    """B at a stretch of k bytes: the LEVEL's rule (neon_v.md §3.4), vw from the dumper."""
+    return LEVEL["vw"] if k >= LEVEL["vw"] else 16
+
+
+def family_floors(table, what):
+    """The (row, B) floors of the LEVEL's family; their keys must be the rows x the B values the
+    family's rule can produce. A family with no measured row fails (once), never passes."""
+    fl = table.get(LEVEL["family"])
+    want_keys = {(r_, b_) for r_ in ("vwin", "vscan") for b_ in {16, LEVEL["vw"]}}
+    if fl is None:
+        bad("%s: no (row, B) floors measured for family %s (unit N3's); a population with no floor is not "
+            "a pass" % (what, LEVEL["family"]))
+        return {k: 0 for k in want_keys}, False
+    if set(fl) != want_keys:
+        bad("%s: family %s floors keyed %s, its B rule (vw %d) gives %s"
+            % (what, LEVEL["family"], sorted(fl), LEVEL["vw"], sorted(want_keys)))
+    return fl, True
 
 
 # ======================================================================================
@@ -217,12 +269,15 @@ def read_case(work, cid):
     p = "g2vu%d_mf1_" % cid
     f = {"loops": loops, "hors": "%ssh[256]" % p in v, "text": v}
     f["sel_calls"] = len(re.findall(r"\b%svs\d+\(%ss, %sc\)" % (p, p, p), v.split("/* ---- body ---- */")[-1]))
-    f["w32_calls"] = len(re.findall(r"return %svs0__w32\(%ss, %sc\);" % (p, p, p), v))
+    st = re.escape(LEVEL["stamp"])
+    targs = r"(?:, \w+)*"         # a `_b` call's trailing arguments (arm64: `, t, b`; x86: none)
+    f["lvl_calls"] = len(re.findall(r"return %svs0__%s\(%ss, %sc\);" % (p, st, p, p), v))
     m = re.search(r"const unsigned char \*p = %ss \+ %sc(?: \+ (\d+)| - (\d+))?;" % (p, p), v)
     f["kit_lo"] = None if not m else (int(m.group(1)) if m.group(1) else -int(m.group(2)) if m.group(2) else 0)
-    m = re.search(r"for \(; i \+ (\d+) < (\d+); i \+= (\d+)\) if \(!%svs0__w32_b\(p \+ i\)\) return 0;" % p, v)
-    f["kit_b"], f["kit_k"] = (int(m.group(1)), int(m.group(2))) if m else (None, None)
-    m = re.search(r"return %svs0__w32_b\(p \+ \((\d+) - (\d+)\)\);" % p, v)
+    m = re.search(r"for \(; i \+ (\d+) < (\d+); i \+= (\d+)\) if \(!%svs0__%s_b\(p \+ i%s\)\) return 0;"
+                  % (p, st, targs), v)
+    f["kit_b"], f["kit_k"] = (int(m.group(1)), int(m.group(2))) if m and m.group(1) == m.group(3) else (None, None)
+    m = re.search(r"return %svs0__%s_b\(p \+ \((\d+) - (\d+)\)%s\);" % (p, st, targs), v)
     f["kit_tail"] = (int(m.group(1)), int(m.group(2))) if m else None
     return f
 
@@ -287,7 +342,7 @@ def unit(a):
         lo, end = f["loops"][0]
         K = end - lo
         row = "vwin" if f["hors"] else "vscan"
-        B = 32 if K >= 32 else 16
+        B = block_b(K)
         # the k source's geometry against the case's OWN k and row (r78 G2V-2): the stretch the
         # test asked for (k positions, the probe the pattern's last), at LO 0 on T-vwin's window
         # and LO 1 on T-vscan's walk (its first position is the walk's own byte)
@@ -298,12 +353,12 @@ def unit(a):
         # the kit's own numbers beside the k source's
         kit = (f["kit_lo"], f["kit_k"], f["kit_b"], f["kit_tail"])
         if (f["kit_lo"], f["kit_k"], f["kit_b"], f["kit_tail"]) != (lo, K, B, (K, B)):
-            bad("unit case %d (%s, k %d): the k source reads LO %d K %d B %d, the kit's __w32 text %r"
-                % (cid, cls, k, lo, K, B, kit))
+            bad("unit case %d (%s, k %d): the k source reads LO %d K %d (the level's rule: B %d), the kit's "
+                "__%s text %r" % (cid, cls, k, lo, K, B, LEVEL["stamp"], kit))
             continue
-        if f["sel_calls"] != 1 or f["w32_calls"] != 1:
-            bad("unit case %d: %d selector calls in the walk, %d __w32 calls in the selector (1 and 1)"
-                % (cid, f["sel_calls"], f["w32_calls"]))
+        if f["sel_calls"] != 1 or f["lvl_calls"] != 1:
+            bad("unit case %d: %d selector calls in the walk, %d __%s calls in the selector (1 and 1)"
+                % (cid, f["sel_calls"], f["lvl_calls"], LEVEL["stamp"]))
             continue
         ok()
         pop[(row, B)] = pop.get((row, B), 0) + 1
@@ -311,11 +366,13 @@ def unit(a):
         kinds_seen[kind] = kinds_seen.get(kind, 0) + 1
         vcases.append((cid, cls, mem, rx, lo, K, row, B))
     print("G2VU cases %d rendered-V %d refused %d (empty-set cases %d)" % (len(cases), len(vcases), len(refused), empty))
+    ufl, measured = family_floors(UNIT_FLOORS, "unit")
     print("G2VU population " + " ".join("%s/b%d=%d" % (r_, b_, pop.get((r_, b_), 0))
-                                        for r_, b_ in sorted(UNIT_FLOORS)))
+                                        for r_, b_ in sorted(ufl)))
     print("G2VU kinds " + " ".join("%s=%d" % (k_, kinds_seen.get(k_, 0)) for k_ in sorted(UNIT_FLOOR_KINDS)))
-    for key, want in sorted(UNIT_FLOORS.items()):
-        floor("unit %s/b%d" % key, pop.get(key, 0), want)
+    for key, want in sorted(ufl.items()):
+        if measured:
+            floor("unit %s/b%d" % key, pop.get(key, 0), want)
     for k_ in UNIT_EDGE_KS:
         floor("unit vwin reaches k %d" % k_, int(k_ in edge_seen.get("vwin", set())), 1)
     for k_ in UNIT_VSCAN_KS:
@@ -399,8 +456,8 @@ def unit(a):
         r = run([drv], stdin=wf, timeout=900)
     out = r.stdout.decode()
     if r.returncode == 4:
-        print("SKIPPED ARM w32: %s; G2-V unit's %d cases NOT run" % (out.strip(), len(vcases)))
-        bad("unit: the host cannot run the x86-64-v3 text (a skip is not a pass)")
+        print("SKIPPED ARM %s: %s; G2-V unit's %d cases NOT run" % (LEVEL["stamp"], out.strip(), len(vcases)))
+        bad("unit: the host cannot run the %s text (a skip is not a pass)" % TARGET)
         return
     guards("unit", out)
     for m in re.finditer(r"^FAULT .*$", out, re.M):
@@ -648,7 +705,7 @@ def whole(a):
                 bad("whole %s at %d: %s" % (rx, width, err))
                 continue
             for site, (row, k) in v.items():
-                key = ("vwin" if row == "D-hors" else "vscan", 32 if k >= 32 else 16)
+                key = ("vwin" if row == "D-hors" else "vscan", block_b(k))
                 pop[key] = pop.get(key, 0) + 1
             if v:
                 vsite_pats.add(pi)
@@ -665,25 +722,29 @@ def whole(a):
                     continue
                 txt = open(c, encoding="latin-1").read()
                 # the kit's own answer beside the k source's: one walk call of a selector per V site,
-                # and (SIMD-on only) one __w32 call in each selector
+                # and (SIMD-on only) one __<s> call in each selector
                 calls = {int(m.group(1)) for m in re.finditer(r"\b%s_mf(\d+)_vs\d+\(%s_mf\1_s, %s_mf\1_c\)" % (pfx, pfx, pfx), txt)}
-                w32 = len(re.findall(r"return %s_mf\d+_vs\d+__w32\(%s_mf\d+_s, %s_mf\d+_c\);" % (pfx, pfx, pfx), txt))
-                want_w32 = len(v) if layer == "on" else 0
-                if calls != set(v) or w32 != want_w32:
+                lvl = len(re.findall(r"return %s_mf\d+_vs\d+__%s\(%s_mf\d+_s, %s_mf\d+_c\);"
+                                     % (pfx, re.escape(LEVEL["stamp"]), pfx, pfx), txt))
+                want_lvl = len(v) if layer == "on" else 0
+                if calls != set(v) or lvl != want_lvl:
                     kit_disagree += 1
                     bad("whole %s at %d %s: the k source routes V at sites %s, the kit's text calls a selector at %s "
-                        "(__w32 calls %d, %d expected)" % (rx, width, layer, sorted(v), sorted(calls), w32, want_w32))
+                        "(__%s calls %d, %d expected)" % (rx, width, layer, sorted(v), sorted(calls), LEVEL["stamp"],
+                                                          lvl, want_lvl))
                 else:
                     ok()
                 if v:
                     vsite_arts.add(len(arts))
                 arts.append((pi, width, layer, pfx))
     print("G2VW patterns %d artifacts %d subjects %d (staircase %d)" % (len(pats), len(arts), len(subjects), nstair))
+    wfl, measured = family_floors(WHOLE_FLOORS, "whole")
     print("G2VW population (k source, per pattern x width) " + " ".join(
-        "%s/b%d=%d" % (r_, b_, pop.get((r_, b_), 0)) for r_, b_ in sorted(WHOLE_FLOORS)))
+        "%s/b%d=%d" % (r_, b_, pop.get((r_, b_), 0)) for r_, b_ in sorted(wfl)))
     print("G2VW mixed patterns x widths with a V site %d; kit/k-source disagreements %d" % (mixed_v, kit_disagree))
-    for key, want in sorted(WHOLE_FLOORS.items()):
-        floor("whole %s/b%d" % key, pop.get(key, 0), want)
+    for key, want in sorted(wfl.items()):
+        if measured:
+            floor("whole %s/b%d" % key, pop.get(key, 0), want)
     floor("whole mixed V", mixed_v, WHOLE_FLOOR_MIXED)
     floor("whole staircase subjects", nstair, WHOLE_FLOOR_STAIR)
     floor("whole subjects", len(subjects), WHOLE_FLOOR_SUBJECTS)
@@ -721,8 +782,8 @@ def whole(a):
     r = run([drv, sfile], timeout=900)
     out = r.stdout.decode()
     if r.returncode == 4:
-        print("SKIPPED ARM w32: %s; G2-V whole NOT run" % out.strip())
-        bad("whole: the host cannot run the x86-64-v3 artifacts (a skip is not a pass)")
+        print("SKIPPED ARM %s: %s; G2-V whole NOT run" % (LEVEL["stamp"], out.strip()))
+        bad("whole: the host cannot run the %s artifacts (a skip is not a pass)" % TARGET)
         return
     guards("whole", out)
     for m in re.finditer(r"^FAULT (\d+) (\d+) (\S+) (-?\d+) (\S+).*$", out, re.M):
@@ -793,8 +854,12 @@ def main():
     ap.add_argument("--lib", required=True)
     ap.add_argument("--work", required=True)
     ap.add_argument("--seed", type=int, default=20261122)
+    ap.add_argument("--target", default=TARGET, help="the target whose widest admitted level is tested "
+                    "(default %s)" % TARGET)
     a = ap.parse_args()
+    globals()["TARGET"] = a.target
     load_ksource(a.root)
+    load_level(a)
     if a.what in ("unit", "both"):
         unit(a)
     if a.what in ("whole", "both"):

@@ -1887,6 +1887,8 @@ static const struct { const char *id, *cls, *from, *to; } hash_edits[] = {
     { "span-vector", "b16", "i += 16",  "i += 15" },
     { "span-vector", "b32", "i += 32",  "i += 31" },
     { "span-vector", "off", "mf_mf1_c + 30]", "mf_mf1_c + 29]" },
+    /* R-48 N2: V at q16 (k 31, B 16; neon_v.md §3.3) */
+    { "span-vector-q16", "-", "i += 16", "i += 15" },
 };
 static const struct { const char *from, *to; } hash_renames[] = {
     { "subject", "buf" }, { "pos", "cursor" }, { "n", "len" },
@@ -1938,7 +1940,7 @@ static int hash_mode(void)
 {
     static const char *const ids[] = { "walk", "libc", "pair", "settest", "rc-words", "rc-memcmp",
                                        "every-pos", "mfind-swar", "mfind-w16", "mfind-w32",
-                                       "fn-memchr", "span-vector", "V1", "W64", "NONE", "dispatch-twin", NULL };
+                                       "fn-memchr", "span-vector", "span-vector-q16", "V1", "W64", "NONE", "dispatch-twin", NULL };
     for (unsigned i = 0; ids[i]; i++) {
         char h[17] = "-";
         int rc = mf_form_hash(ids[i], h);

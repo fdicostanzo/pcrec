@@ -208,11 +208,11 @@ own guard `PCREC_RX_SPAN_H`, on the same condition.
 refused.** The block opens
 
 ```c
-#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 115
-#error "pcrec: this artifact (abi 115) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
+#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 116
+#error "pcrec: this artifact (abi 116) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
 #endif
 #ifndef PCREC_RX_ABI_H
-#define PCREC_RX_ABI_H 115
+#define PCREC_RX_ABI_H 116
 ```
 
 so artifacts of one `abi` share the first block, and an artifact of another
@@ -1660,7 +1660,7 @@ compile time, where one exists.
 
 | # | field | type | meaning | mirror |
 |---|---|---|---|---|
-| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `115` | — |
+| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `116` | — |
 | 2 | `flags` | `uint64_t` | the `PCREC_*` option bits as compiled, with the answer-preserving testing/tuning denials masked out ([below](#s6-p16)) | — |
 | 3 | `encoding` | `int` | `PCREC_ENC_*`: `0` byte, `1` utf8 (§9.1) | — |
 | 4 | `ncaps` | `int` | this artifact's caps slot count, all-in; always `== <PREFIX>_NCAPS` | `<PREFIX>_NCAPS` |
@@ -1818,7 +1818,7 @@ possessification costs a frame. To see what was asked for on a masked axis,
 
 <a id="s6-p17"></a>[6¶17] **`abi` is the version of the emitted SCAFFOLDING as a whole** (D76) — every
 declaration, comment and macro the artifact carries, not only
-`struct rx_info`'s layout. It is `115` on every artifact pcrec emits today; it
+`struct rx_info`'s layout. It is `116` on every artifact pcrec emits today; it
 is mirrored by the `PCREC_RX_ABI_H` guard value (§1) and by the provenance
 line (below), and by no macro.
 
@@ -2877,14 +2877,19 @@ kit rendered, and which C library functions the artifact calls.
   (D147 addendum 10, Q55). At `-fmemfn-simd` it names the SIMD rows rendered,
   one token per FUNC they reach, in site order (`vrun@w32+w16`; the rows are
   `registry.md` §6¶8a). The levels are the RENDERED ones, top-down: exactly
-  the levels the compile's CPU target admits (`<PREFIX>_TARGETS`,
-  §6.3.10¶14), so `-fmemfn-simd` alone on an amd64 host (its default list,
+  the levels the compile's CPU target admits THAT THE FORM SERVES (a form with
+  no row for an admitted level renders its body there: `vrun` at `armv8-a`
+  reads `none`; the vector span there reads `span-vector@q16`)
+  (`<PREFIX>_TARGETS`, §6.3.10¶14), so `-fmemfn-simd` alone on an amd64 host (its default list,
   the baseline target) reads `vrun@w16` and `-fmemfn-simd=x86-64-v3`
   `vrun@w32+w16`. The text carries no CPU `#if`: the FUNC's selector calls its
   top rendered level, which falls to the next on a short tail, and the
   target's region (§6.3.10¶15) supplies the ISA whatever the consumer's
-  `-march`. **Moving between targets:** an artifact carries the levels of ONE
-  target and runs them whatever the consumer's `-march`; it does not follow
+  `-march`, where the target has a region; a region-less target's levels
+  (`armv8-a`) need its baseline enabled in the consumer's compile (§10.7¶4).
+  **Moving between targets:** an artifact carries the levels of ONE
+  target and runs them whatever the consumer's `-march`, where the target has
+  a region (a region-less target's, under the family's baseline); it does not follow
   the consumer's flags. Plain `-fmemfn-simd` on amd64 reads `vrun@w16` under
   any consumer `-march` (the 32-byte level is `-fmemfn-simd=x86-64-v3`'s), an
   `x86-64-v3` artifact needs a CPU with that target's features, a compile for
@@ -2942,7 +2947,8 @@ the symbol prefix is counted at a fixed width, so neither `-fno-comments` nor
 every artifact compiled at the default `-fno-memfn-simd`, and every list that
 resolves to it (`-fmemfn-simd=generic`). At a target with a family every
 artifact carries a nonzero count, the guard at least (a target with no region
-carries the guard alone; `tuning.md` §2.43¶3a; the bounds are `limits.md`
+carries the guard, plus, where a form renders a level, its header line and the
+level's text; `tuning.md` §2.43¶3a; the bounds are `limits.md`
 §8.3¶3). It is the artifact's size beyond its SIMD-off compile, the stamp
 lines aside (the `<PREFIX>_TARGETS` value's own length differs, as
 `tuning.md` §2.43¶4 sets it aside) and less a header line the target moves
@@ -3024,14 +3030,24 @@ artifacts.
   the target's features for the functions inside it whatever the consumer's
   `-march` (§10.7¶4). A target has a region exactly where its region text
   is not empty: a target whose features every compiler for its family
-  assumes enables nothing and has the guard alone (`armv8-a`), while
+  assumes enables nothing and has NO region (`armv8-a`), while
   `x86-64`, amd64's baseline target, keeps a region (`target("sse2")`),
-  which §10.7¶4 relies on. The region
+  which §10.7¶4 relies on. An `armv8-a` artifact whose `MEMFN_FORMS` names
+  an arm64 level holds vector code for that baseline, with `<arm_neon.h>`
+  included at file scope where a region would open, and does NOT compile
+  under `-march=armv8-a+nosimd` or `-mgeneral-regs-only` (gcc and clang);
+  every other `armv8-a` artifact compiles under them. (The header is written
+  exactly where a level's form renders, so this holds under clang too, whose
+  `-mgeneral-regs-only` refuses `<arm_neon.h>` itself.) The region
   holds no `#include`: every header the artifact's code needs, the
   intrinsic headers, a compound part's own, `--emit-main`'s and a `--trace`
-  VM's included, is included at file scope ahead of the region's open, once
-  (a line pcrec would write inside the region is moved ahead of it, not
-  repeated). (gcc gives a header's inline
+  VM's included, is included at file scope ahead of the region's open (or,
+  at a target with no region, at the place it would open), and where a
+  region holds a line pcrec would write inside it, that line is moved ahead
+  of it, not repeated. At a target with no region nothing is moved: a
+  compound part's own header line stays in the part's text, so the same
+  header can also be written at that place (a second inclusion of a
+  standard header changes nothing). (gcc gives a header's inline
   functions the target in force where the header is first included, so a
   header first read inside the region would break a later use of it outside.)
   A consumer translation unit may therefore `#include` the artifact and then
@@ -3911,8 +3927,12 @@ slice works.
 
 <a id="s10-7-p4"></a>[10.7¶4] **A consumer that forbids vector registers uses the default target.** A
 SIMD target's region (§6.3.10¶15) enables that target's features for the
-artifact's functions, so its baseline region compiles, and runs vector code,
-under `-mno-sse2` or `-mgeneral-regs-only`; a consumer that may not touch
+artifact's functions, so an amd64 target's region compiles, and runs vector code,
+under `-mno-sse2` or `-mgeneral-regs-only`; a target with no region (`armv8-a`,
+whose baseline every compiler for its family assumes) needs that baseline
+enabled in the consumer's compile, and an artifact of it naming an arm64 level
+does not compile under `-march=armv8-a+nosimd` or `-mgeneral-regs-only`
+(§6.3.10¶15). A consumer that may not touch
 vector registers (a kernel, an interrupt handler) compiles at the default
 `-fno-memfn-simd`, whose artifact carries no CPU-specific code.
 

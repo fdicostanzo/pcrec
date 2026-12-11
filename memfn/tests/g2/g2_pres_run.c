@@ -76,14 +76,20 @@
  *   W-aligned heap block (W 16 and 32), the block's bytes below the subject
  *   poisoned (W-K4b's), its length run_len + rnd(2W + 24) so W's arm can be
  *   entered (K38-3). A fault is a failure.
- *   THE PER-LEVEL CELLS (R-38 K38-3, G2P_REC builds): per (width, layout),
- *   the use calls that ENTER the arm of width W (execute a W-byte load),
+ *   THE PER-LEVEL CELLS (R-38 K38-3, G2P_REC builds): per (level, layout),
+ *   the use calls that ENTER the level's arm (execute a load of its width W),
  *   counted inside entry and re-entry calls only; layouts L and A are
  *   COUNT-ONLY calls (no record), A as its own placement loop on its own
  *   stream (lay_a_count), so the records and every rnd-drawn pin stay
- *   K38-2's. `G2P cells` prints them; the runner holds the family rule.
+ *   K38-2's. A load BOOKS to a level through the (family, vw) -> stamp map
+ *   the runner HANDS the driver (`--level FAMILY:VW:STAMP`, one per kit
+ *   level, the kit's own listing) for the host family it names (`--family
+ *   F`), never by load size alone (neon_v.md §8.4, [r214 ENUM-2]): a 16-byte
+ *   load at armv8-a books to q16, at x86-64 to w16. `G2P cells` prints one
+ *   ` <stamp>=U,L,A` per level of that family; the runner holds the family
+ *   rule ([r212 N0E-8]: cells keyed by STAMP).
  *
- *   g2p_run [--records FILE] [--seed N]
+ *   g2p_run [--records FILE] [--seed N] [--family F --level FAMILY:VW:STAMP...]
  */
 #define _GNU_SOURCE
 #include <setjmp.h>
@@ -237,8 +243,15 @@ static void rd_begin(const unsigned char *s, size_t n)
    build): its run part's loads are live, so its arm entries are counted, and
    it writes no record (the oracle's population is layout U's alone) */
 static int g_count;
-static unsigned g_wseen;                 /* this use call's loads by width: bit 0 W 16, bit 1 W 32
-                                            (set by the recording build's hooks; 0 elsewhere) */
+static unsigned g_wseen;                 /* this use call's loads by booked level: bit k the map's
+                                            entry k (set by the recording build's hooks; 0 elsewhere) */
+/* THE (family, vw) -> stamp MAP ([r214 ENUM-2]): handed by the runner, never
+   derived here; g_lfam the host family the loads book under */
+#define G2P_MAXLV 16
+static struct { char fam[32], stamp[32]; unsigned vw; } g_lv[G2P_MAXLV];
+static int g_nlv;
+static const char *g_lfam;
+static inline int lv_books(int k) { return g_lfam && !strcmp(g_lv[k].fam, g_lfam); }
 
 #ifdef G2P_REC
 /* the compiler's outlined access checks (-fsanitize=kernel-address,
@@ -248,8 +261,8 @@ static void rdv(const void *p, size_t n)
 {
     if (g_active && (const unsigned char *)p >= g_sb - PAD && (const unsigned char *)p < g_sb + g_sn + PAD) {
         if (n >= 16 && !g_count) g_vec++;
-        if (n == 16) g_wseen |= 1;
-        if (n == 32) g_wseen |= 2;
+        for (int k = 0; k < g_nlv; k++)
+            if (lv_books(k) && g_lv[k].vw == n) g_wseen |= 1u << k;
     }
     rd(p, n);
 }
@@ -600,28 +613,28 @@ static __attribute__((noinline)) int call_use(g2p_use_fn f, const unsigned char 
 /* THE PER-LEVEL CELLS (R-38 K38-3; span_runs_sheet.md §5 K38-3 (1), [r1s1
  * S1-10], [r2s1 RK383-1]): per (width, layout), the use calls that ENTER a
  * level's arm, i.e. execute a load of its width W (the recording build's
- * hooks, by size), counted only inside an entry or re-entry call, so the
+ * hooks, booked through the handed map), counted only inside an entry or re-entry call, so the
  * classifier's direct part calls are not. Populations: U, every layout-U use
  * call; L, W-K4a's (omin in -8..-32 and the origin below -omin); A, the
  * count-only placements at W (lay_a_count). The runner floors each cell a
  * target admits and holds every other at exactly 0. */
 enum { CELL_U, CELL_L, CELL_A, CELL_N };
-static long g_cell[2][CELL_N], g_cpop[CELL_N + 1];  /* pop: U, L, A at W 16, A at W 32 */
+static long g_cell[G2P_MAXLV][CELL_N], g_cpop[CELL_N + 1];  /* pop: U, L, A at W 16, A at W 32 */
 
 /* one use call (call_use), its arm entries counted into `cell` when `pop`:
- * every width, or (wi >= 0, layout A) the placement's width alone; a call
- * outside layout U is count-only (no record) */
+ * every level, or (pw > 0, layout A) the levels of the placement's width pw
+ * alone; a call outside layout U is count-only (no record) */
 static int use_call(g2p_use_fn f, const unsigned char *s, size_t n, size_t lo, size_t *out, int cell,
-                    int wi, int pop)
+                    unsigned pw, int pop)
 {
     g_wseen = 0;
     g_count = cell != CELL_U;
     int hit = call_use(f, s, n, lo, out);
     g_count = 0;
     if (pop && !g_faulted) {
-        g_cpop[cell + (wi > 0)]++;
-        for (int w = 0; w < 2; w++)
-            if ((wi < 0 || wi == w) && (g_wseen >> w & 1)) g_cell[w][cell]++;
+        g_cpop[cell + (pw == 32)]++;
+        for (int k = 0; k < g_nlv; k++)
+            if ((!pw || pw == g_lv[k].vw) && (g_wseen >> k & 1)) g_cell[k][cell]++;
     }
     return hit;
 }
@@ -686,7 +699,7 @@ static void uses(const g2p_site *x, int lay)
         unsigned char *s = place(lay, buf, n);
         g_hs = s; g_hn = n; g_hlo = lo;                  /* the caller boundary (ORC-1) */
         g_call = lay == LAY_U ? "entry" : NULL;
-        int hit = use_call(x->entry, s, n, lo, &out, lay, -1,
+        int hit = use_call(x->entry, s, n, lo, &out, lay, 0,
                            lay == LAY_U || (wk4 && lo < (size_t)-(long long)x->omin));
         g_lay_calls[lay]++;
         CHECK(x, !g_faulted, "LAYOUT", "%s: the entry faulted (n %zu, lo %zu)", lay_name[lay], n, lo);
@@ -695,7 +708,7 @@ static void uses(const g2p_site *x, int lay)
             size_t pv = rnd((unsigned)n + 1);
             g_hlo = pv;
             g_call = lay == LAY_U ? "reentry" : NULL;
-            hit = use_call(x->reentry, s, n, pv, &out, lay, -1,
+            hit = use_call(x->reentry, s, n, pv, &out, lay, 0,
                            lay == LAY_U || (wk4 && pv < (size_t)-(long long)x->omin));
             g_lay_calls[lay]++;
             CHECK(x, !g_faulted, "LAYOUT", "%s: the re-entry faulted (n %zu, lo %zu)", lay_name[lay], n, pv);
@@ -765,8 +778,8 @@ static void lay_a_count(const g2p_site *x)
             unsigned char *s = (unsigned char *)blk + off;
             memcpy(s, buf, n);
             g_hs = s; g_hn = n;
-            use_call(x->entry, s, n, g_hlo = rnd3((unsigned)n + 1), &out, CELL_A, (int)wi, 1);
-            if (x->reentry) use_call(x->reentry, s, n, g_hlo = rnd3((unsigned)n + 1), &out, CELL_A, (int)wi, 1);
+            use_call(x->entry, s, n, g_hlo = rnd3((unsigned)n + 1), &out, CELL_A, ws[wi], 1);
+            if (x->reentry) use_call(x->reentry, s, n, g_hlo = rnd3((unsigned)n + 1), &out, CELL_A, ws[wi], 1);
             free(blk);
         }
 }
@@ -857,8 +870,41 @@ int main(int argc, char **argv)
             g_rng3 ^= sd;
 #endif
         }
-        else { fprintf(stderr, "usage: g2p_run [--records FILE] [--seed N]\n"); return 2; }
+        else if (!strcmp(argv[i], "--family") && i + 1 < argc) g_lfam = argv[++i];
+        else if (!strcmp(argv[i], "--level") && i + 1 < argc) {
+            /* FAMILY:VW:STAMP, one (family, vw) -> stamp entry of the handed map */
+            const char *a = argv[++i], *c1 = strchr(a, ':'), *c2 = c1 ? strchr(c1 + 1, ':') : NULL;
+            char *e = NULL;
+            unsigned long vw = c1 ? strtoul(c1 + 1, &e, 10) : 0;
+            if (g_nlv == G2P_MAXLV || !c2 || e != c2 || !vw || c1 == a || !c2[1] ||
+                (size_t)(c1 - a) >= sizeof g_lv[0].fam || strlen(c2 + 1) >= sizeof g_lv[0].stamp) {
+                fprintf(stderr, "g2p_run: --level %s: not FAMILY:VW:STAMP (or more than %d)\n", a, G2P_MAXLV);
+                return 2;
+            }
+            memcpy(g_lv[g_nlv].fam, a, (size_t)(c1 - a));
+            strcpy(g_lv[g_nlv].stamp, c2 + 1);
+            g_lv[g_nlv].vw = (unsigned)vw;
+            for (int k = 0; k < g_nlv; k++)
+                if (!strcmp(g_lv[k].stamp, g_lv[g_nlv].stamp) ||
+                    (!strcmp(g_lv[k].fam, g_lv[g_nlv].fam) && g_lv[k].vw == g_lv[g_nlv].vw)) {
+                    /* the map must be a map: one stamp per (family, vw), one entry per stamp */
+                    fprintf(stderr, "g2p_run: --level %s: (family, vw) or stamp already mapped (%s:%u:%s)\n",
+                            a, g_lv[k].fam, g_lv[k].vw, g_lv[k].stamp);
+                    return 2;
+                }
+            g_nlv++;
+        }
+        else {
+            fprintf(stderr, "usage: g2p_run [--records FILE] [--seed N] [--family F --level FAMILY:VW:STAMP...]\n");
+            return 2;
+        }
     }
+#ifdef G2P_REC
+    if (!g_lfam || !g_nlv) {   /* the cells book only through the handed map: none handed is a setup error */
+        fprintf(stderr, "g2p_run: the recording build needs --family and its --level map\n");
+        return 2;
+    }
+#endif
     g_page = sysconf(_SC_PAGESIZE);
     g_map = mmap(NULL, 3 * (size_t)g_page, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (g_map == MAP_FAILED) { perror("mmap"); return 2; }
@@ -989,10 +1035,12 @@ int main(int argc, char **argv)
 #endif
 #ifdef G2P_REC
     printf("G2P vec_reads=%ld\n", g_vec);
-    printf("G2P cells vw16=%ld,%ld,%ld vw32=%ld,%ld,%ld pop=%ld,%ld,%ld,%ld (arm entries U,L,A; "
-           "populations U,L,A16,A32)\n", g_cell[0][CELL_U], g_cell[0][CELL_L], g_cell[0][CELL_A],
-           g_cell[1][CELL_U], g_cell[1][CELL_L], g_cell[1][CELL_A], g_cpop[CELL_U], g_cpop[CELL_L],
-           g_cpop[CELL_A], g_cpop[CELL_A + 1]);
+    printf("G2P cells family=%s", g_lfam);   /* one ` <stamp>=U,L,A` per level the family books */
+    for (int k = 0; k < g_nlv; k++)
+        if (lv_books(k))
+            printf(" %s=%ld,%ld,%ld", g_lv[k].stamp, g_cell[k][CELL_U], g_cell[k][CELL_L], g_cell[k][CELL_A]);
+    printf(" pop=%ld,%ld,%ld,%ld (arm entries U,L,A; populations U,L,A16,A32)\n", g_cpop[CELL_U],
+           g_cpop[CELL_L], g_cpop[CELL_A], g_cpop[CELL_A + 1]);
 #endif
     printf("checks passed: %ld\nchecks failed: %ld\n", g_pass, g_fail);
     return g_fail ? 1 : 0;

@@ -3,12 +3,18 @@
 V-site census (R-47 U4, docs/design/memfn/block_span.md §10.1, §10.2). Run
 inside C18's section (simd_floor_check.py calls `run`), or alone:
 
-    span_pins.py --pcrec BIN --harness BIN --trace BIN [--tree TREE]
+    span_pins.py --pcrec BIN --harness BIN --trace BIN [--tree TREE] [--levels DUMPER]
+
+(without a dumper, run() builds one from the tree: simd_levels.c against
+build/libpcrec.a with $CC)
 
 THE PIN CELLS (22, §10.2's table). Each cell is a pattern, a width and flags,
 rendered by pcrec, and the check COUNTS TEXT: the selector calls
 `<p>_mf<h>_vs<j>(<p>_mf<h>_s, <p>_mf<h>_c)` and, at the SIMD layer,
-`__w32(<p>_mf<h>_s, <p>_mf<h>_c)` ("present" = 1 and 1, "absent" = 0 and 0;
+`__<s>(<p>_mf<h>_s, <p>_mf<h>_c)` ("present" = 1 and 1, "absent" = 0 and 0;
+`<s>` the stamp of the widest level the SIMD layer's target admits, READ from
+the levels dumper tests/memfn/simd_levels.c through target_text.read_table,
+never a literal;
 the definition heads match neither spelling). The counts are WHOLE-FILE
 counts of those spellings, not "in the walk" / "in the selector": WHERE the
 call sits (the walk calls the selector, the selector calls its level) is the
@@ -55,8 +61,12 @@ TREE = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(TREE, 'scripts'))
 sys.path.insert(0, HERE)
 import span_ksource as ks    # noqa: E402  (the one k-source reader, r78 PINS-7)
+sys.path.insert(0, os.path.join(TREE, 'tests', 'lib'))
+import pcrec_tmproot    # noqa: E402,F401  roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 
-V3 = '-fmemfn-simd=x86-64-v3'
+V3_TARGET = 'x86-64-v3'
+V3 = '-fmemfn-simd=' + V3_TARGET
+LEVEL = {}       # V3_TARGET's widest admitted level (stamp, call regex), set by run() from the dumper
 OFF = '-fno-memfn-simd'
 HEX = '[0-9a-f]'
 DIG = '[0-9]'
@@ -100,7 +110,28 @@ OVERRIDE = ('--harness=span-head=', '--memfn=span-loop', '--memfn=no-span-loop')
 KSRC_DROP = ('--memfn=no-span-loop',)
 
 CALL = re.compile(r'rxa_mf(\d+)_vs\d+\(rxa_mf\1_s, rxa_mf\1_c\)')
-W32 = re.compile(r'__w32\(rxa_mf(\d+)_s, rxa_mf\1_c\)')
+
+
+def load_level(levels, tree):
+    """LEVEL from the dumper (built from `tree` when `levels` is None): the widest level V3_TARGET
+    admits, its stamp, and the level call spelled around it. Returns an error string or None."""
+    import target_text
+    if levels is None:
+        import tempfile
+        levels = os.path.join(tempfile.mkdtemp(prefix='span_pins.'), 'simd_levels')   # rooted (pcrec_tmproot)
+        r = sh([os.environ.get('CC', 'gcc'), '-O2', '-I', os.path.join(tree, 'memfn/include'), '-o', levels,
+                os.path.join(tree, 'tests/memfn/simd_levels.c'), os.path.join(tree, 'build/libpcrec.a')], 300)
+        if r is None or r.returncode:
+            return 'the levels dumper does not build: %s' % (r.stderr.decode()[:300] if r else 'timeout')
+    lv, tg = target_text.read_table(levels)
+    t = [x for x in tg if x['name'] == V3_TARGET]
+    adm = target_text.admitted(t[0], lv) if len(t) == 1 else []
+    if not adm:
+        return 'the dumper lists no level %s admits' % V3_TARGET
+    top = max(adm, key=lambda l: int(l['vw']))
+    LEVEL['stamp'] = top['stamp']
+    LEVEL['call'] = re.compile(r'__' + re.escape(top['stamp']) + r'\(rxa_mf(\d+)_s, rxa_mf\1_c\)')
+    return None
 # the selector call and the subject offset of the test right after it (PINS-4: the call is the
 # first stretch's when the next test reads the first stretch's END)
 CALL_NEXT = re.compile(r'rxa_mf(\d+)_vs\d+\(rxa_mf\1_s, rxa_mf\1_c\) && \(+rxa_mf\1_s\[rxa_mf\1_c \+ (\d+)\]')
@@ -174,11 +205,11 @@ def pin_cell(c, pcrec, harness, trace):
         if text is None:
             out.append((False, 'cell %d %s %s: pcrec failed to render' % (num, pat, ly)))
             continue
-        sel, w32 = len(CALL.findall(text)), len(W32.findall(text))
-        want_w32 = calls if ly == 'v3' else 0
-        out.append((sel == calls and w32 == want_w32,
-                    'cell %d %s w%d %s %s: %d selector call(s), %d __w32 call(s) in the file (literal %d, %d)'
-                    % (num, pat, width, ly, ' '.join(flags), sel, w32, calls, want_w32)))
+        sel, lvl = len(CALL.findall(text)), len(LEVEL['call'].findall(text))
+        want_lvl = calls if ly == 'v3' else 0
+        out.append((sel == calls and lvl == want_lvl,
+                    'cell %d %s w%d %s %s: %d selector call(s), %d __%s call(s) in the file (literal %d, %d)'
+                    % (num, pat, width, ly, ' '.join(flags), sel, lvl, LEVEL['stamp'], calls, want_lvl)))
         if isinstance(k, tuple) and calls and would_v:
             # the selector call is the FIRST stretch's test: the test after it reads the first
             # stretch's END (the second stretch's first byte)
@@ -217,8 +248,12 @@ def check_cells(bad):
     return True
 
 
-def run(pcrec, harness, trace, ok, bad, jobs=4, tree=TREE):
+def run(pcrec, harness, trace, ok, bad, jobs=4, tree=TREE, levels=None):
     import emit_sweep as es
+    err = load_level(levels, tree)
+    if err:
+        bad('span pins: ' + err)
+        return
     # the k source's predicate, term by term, on synthetic records (span_ksource.SELFTEST):
     # the terms SPAN-SEED's population cannot reach (C-own, frame) are failable here
     for name, good, got in ks.selftest():
@@ -271,6 +306,7 @@ def main():
     ap.add_argument('--harness', required=True)
     ap.add_argument('--trace', required=True)
     ap.add_argument('--tree', default=TREE)
+    ap.add_argument('--levels', default=None, help='the simd_levels dumper (default: built from --tree)')
     a = ap.parse_args()
     passed, failed = [0], []
 
@@ -283,7 +319,7 @@ def main():
         failed.append(msg)
         print('FAIL: ' + msg)
 
-    run(a.pcrec, a.harness, a.trace, ok, bad, tree=a.tree)
+    run(a.pcrec, a.harness, a.trace, ok, bad, tree=a.tree, levels=a.levels)
     print('checks passed: %d' % passed[0])
     print('checks failed: %d' % len(failed))
     return 1 if failed else 0

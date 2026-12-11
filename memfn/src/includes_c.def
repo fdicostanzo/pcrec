@@ -22,3 +22,4 @@
 MF_INCLUDE_C(MF_INC_STRING_H,  "#include <string.h>\n")
 MF_INCLUDE_C(MF_INC_LEVEL_W16, "#include <emmintrin.h>\n")
 MF_INCLUDE_C(MF_INC_LEVEL_W32, "#include <immintrin.h>\n")
+MF_INCLUDE_C(MF_INC_LEVEL_Q16, "#include <arm_neon.h>\n")

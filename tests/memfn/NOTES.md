@@ -115,3 +115,9 @@ The T-table pin cells and SPAN-SEED's V-site census, called from C18's main (one
 
 ## Purity harness index entry (moved verbatim from CLAUDE.md, lane plantfix, 2026-11-24, for the 12 KB limit)
 - `arm_fixtures.c --purity` / `--purity-control` (span_pick 1d): THE PURITY HARNESS (11 sites; NONE and framed replies, fresh art vs interleaved defines, whole-reply memcmp; the sticky-err fence; 3.0b's fixtures: NOTES.md "Purity harness"). run_finder.sh floors it EXACTLY, runs it plain and on the MF_TRACE driver `fxt` (E-func/E-generic define counts EXACT), plants `nsites`-keyed A-mass and M-parked rows (RED, control moved), and runs **run_purity_reach.sh** over **purity_rows.tsv**: each window.c table row dropped must move a reply or be declared unreached.
+
+## NEON V N2 (lane neonn2, 2026-12-11; docs/design/memfn/neon_v.md §8.4)
+- simd_floor_check.py (C18) reads the HOST family from `platform.machine()`: the text legs run at every target; the toolchain legs ((b), C9, the -O0 rule and its control) run for the host family only, the other family's SKIPPED and counted. The dumper's (`simd_levels.c`) `target` rows end in the target's `needs` column; an empty region is legal exactly where needs are empty. arm64 C9 compilers: gcc-16 and /usr/bin/clang.
+- libc_census.py (C11): the ON arm is `-fmemfn-simd=armv8-a` on an arm64 host, `-fmemfn-simd=x86-64` otherwise; `MOVERS_FLOOR` per family.
+- run_targets.sh part 4: an arm64 host runs the armv8-a consumer cells (own floor `ARM_CONSUMER_CELLS`); the x86 cells are SKIPPED and counted there.
+- span_vector_identity.py: the level block shape per family (amd64 block_span.md §4.1, arm64 neon_v.md §3.3); layer `a64` (armv8-a); `--ref-deny` runs the reference under the span-vector deny.

@@ -546,6 +546,7 @@ typedef enum { MF_USE_POSITION, MF_USE_DISCARD, MF_USE_ENTRY } mf_use_kind;
 #define MF_INC_STRING_H    (1u << 0)
 #define MF_INC_LEVEL_W16   (1u << 1)   /* the w16 level's vector header       */
 #define MF_INC_LEVEL_W32   (1u << 2)   /* the w32 level's vector header       */
+#define MF_INC_LEVEL_Q16   (1u << 3)   /* the q16 (arm64) level's vector header */
 
 /* The comment tier a kit comment opens with when no hook carries one (the
  * word-load helpers' comment, §14.8): pcrec's PCREC_CMT_NONESSENTIAL, which
@@ -1010,7 +1011,7 @@ typedef struct {
  * the host. pcrec counts the bracketed bytes out of every length decision
  * (RQ-3). NULL = not offered: an art then renders no guarded text at all
  * (a host that cannot count it never receives it); mf_kernel_find_any
- * refuses such a sink where its target admits a level. */
+ * refuses such a sink where its target admits a level the kernel serves. */
 typedef struct mf_sink {
     void *u;
     void (*puts)(void *u, const char *s);
@@ -2047,7 +2048,7 @@ int mf_opts_check(const char *str, char *err, size_t n);
 /* ---- the kit's ISA levels (R4e' batch 1; memfn/src/levels.def) ---------
  *
  * The levels a SIMD row's text may sit under, in levels.def's order
- * (ascending width). pcrec never reads this: it is the enumeration point
+ * (ascending width within a family). pcrec never reads this: it is the enumeration point
  * the kit's own tests compile against (each level's `test_march`, [r9
  * F-13]), with a literal floor on its count in the tests (K35). Every
  * string is DATA: this header names no architecture (C4). */
@@ -2244,20 +2245,24 @@ size_t mf_ref_skip_blocks(const uint8_t *s, size_t n, const uint8_t (*sets)[32],
 
 /* F2 as a kernel (lane simdset): writes to `o` (its `puts` and `vprintf`;
  * `simd_open`/`simd_close` bracket each level's text, and are REQUIRED where
- * `t` admits a level) a self-contained family of `static inline size_t
+ * `t` admits a level the kernel serves) a self-contained family of `static inline size_t
  * f(const unsigned char *subject, size_t n, size_t pos)` functions, each
  * returning the least i in [pos, n) with subject[i] equal to one of
  * bytes[0..k), else n, and reading only [pos, n): `<fn>__body` (portable
- * C), one helper per level target `t` admits (as mf_art_target admits; no
- * CPU `#if`: the text is right inside t's region), and the selector `<fn>`,
- * ONE call to the highest admitted level, else to the body. `*includes`
- * gets the MF_INC_* bits of the headers the text needs (0 when no level is
- * admitted), which the host writes at file scope ahead of t's region
+ * C), one helper per level target `t` admits that the kernel serves (as
+ * mf_art_target admits; no CPU `#if`: the text is right inside t's region),
+ * and the selector `<fn>`, ONE call to the highest such level, else to the
+ * body. The kernel serves the amd64 levels w16 and w32 only: a level
+ * levels.def gains without a form here is not served, and the kernel renders
+ * its body and selector there. `*includes`
+ * gets the MF_INC_* bits of the headers the text needs (0 when no served
+ * level is admitted), which the host writes at file scope ahead of t's region
  * (mf_include_c), as for an art's mf_includes. k is 2..3 (duplicates
- * allowed); a target admitting no level (the portable one) renders the body
- * and selector alone. Returns 0, or -1 with the refusal text in
- * err[0..errn) (a bad sink, a sink without the bracket ops where t admits a
- * level, `fn`, k, `includes` NULL, or `t` not a row of the table). */
+ * allowed); a target admitting no level this kernel serves (the portable
+ * one, and armv8-a) renders the body and selector alone. Returns 0, or -1
+ * with the refusal text in err[0..errn) (a bad sink, a sink without the
+ * bracket ops where t admits a level the kernel serves, `fn`, k, `includes`
+ * NULL, or `t` not a row of the table). */
 int mf_kernel_find_any(mf_sink *o, const char *fn, const uint8_t *bytes, unsigned k,
                        const mf_target *t, uint32_t *includes, char *err, size_t errn);
 

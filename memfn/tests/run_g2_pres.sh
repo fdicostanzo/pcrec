@@ -42,11 +42,13 @@
 #      §3.5 witnesses, both read off the stated rule, not the row;
 #   6. the floors (K35): literals below, sharing no source with the family;
 #   7. (R-38 K38-3) THE PER-LEVEL CELLS: per (level, layout U/L/A), the use
-#      calls that ENTER the level's arm, floored where the pass's target
-#      admits the level and exactly 0 where it does not (the kit's level
-#      list and admission, read through tests/memfn/simd_levels.c and
-#      target_text.py), and the level-list coverage (every kit level run by
-#      a pass target on this host).
+#      calls that ENTER the level's arm, keyed by the level's STAMP (N2,
+#      [r212 N0E-8]), floored where the pass's target admits the level AND
+#      vrun serves it (vrun.c's declared `vrun_levels`, [r214 ENUM-2]) and
+#      exactly 0 otherwise (the kit's level list and admission, read through
+#      tests/memfn/simd_levels.c and target_text.py), and the level-list
+#      coverage (every SERVED kit level of this host's family run by a pass
+#      target on this host; another family's level SKIPPED and counted).
 #
 #   --plant ID / --plants   the same passes over a COPY of memfn/src with one
 #                           planted defect (the table below); no ASan, except
@@ -78,6 +80,12 @@ NSITES="${G2P_SITES:-400}"
 NWIDE="${G2P_WIDE:-300}"   # R-38 Part D: the WIDE stream's sites, after today's (their own rng)
 SEED="${G2P_SEED:-20261110}"
 TARGETS="x86-64-v3 x86-64 generic"
+# (N2, docs/design/memfn/neon_v.md §8.3/§8.4, [r212 N1-9]) the arm64 pass
+# target, added on its OWN line so the line above (mech row S3104's anchor
+# and its tests/memfn/c4_allowlist.tsv row) never moves. Every host lists it:
+# a target of another family than the host's is SKIPPED and counted, never a
+# failure (host_has, by family)
+TARGETS="$TARGETS armv8-a"
 ORACLE="$ROOT/tests/memfn/occurrence_oracle.py"
 RECFLAGS="-fsanitize=kernel-address --param asan-instrumentation-with-call-threshold=0 --param asan-stack=0 --param asan-globals=0"
 
@@ -142,7 +150,7 @@ FLOOR_CTL_TWO=318         # F14 (iii): tested sites laid out with two derived pa
 # the vector loads of the subject the recording build saw (the arms RAN).
 # x86-64-v3 admits both levels, x86-64 w16 alone, generic (the OFF layer)
 # none: a level the target does not admit must render NOTHING (exactly 0).
-SIMD_FLOORS="x86-64-v3:19:19:1600 x86-64:19:0:1340 generic:0:0:0"   # (22 22 1786; 22 0 1495; 0 0)
+SIMD_FLOORS="x86-64-v3:19:19:1600 x86-64:19:0:1340 generic:0:0:0 armv8-a:0:0:0"   # (22 22 1786; 22 0 1495; 0 0; armv8-a 0 0: no __w16/__w32 text)
 # THE PER-LEVEL CELLS (R-38 K38-3; span_runs_sheet.md §5 K38-3 (1), [r1s1
 # S1-10, S1-14, S1-15], [r2s1 RK383-1, RK383-5]): per (level, layout), the
 # use calls that ENTER the level's arm (execute a load of its width W; the
@@ -157,8 +165,16 @@ SIMD_FLOORS="x86-64-v3:19:19:1600 x86-64:19:0:1340 generic:0:0:0"   # (22 22 178
 # a generic pass, the OFF cell) EXACTLY 0. Every kit level needs a target
 # the pass list runs on this host. MEASURED 2026-11-12 by lane k383 on the
 # Linux dev box (main a9fc6dbd8, seed 20261110, 400 sites; the least over the
-# admitting passes in parentheses):
-CELL_FLOORS="w16:163:75:158 w32:100:72:455"   # level:U:L:A  (w16 181 84 176; w32 111 80 506)
+# admitting passes in parentheses).
+# N2 (docs/design/memfn/neon_v.md §8.4, [r212 N0E-8], [r214 ENUM-2]): cells
+# keyed by STAMP, floors PER FAMILY (family/stamp:U:L:A; the amd64 values
+# k383's, unchanged); the population is "admitted AND served by vrun" (its
+# declared `vrun_levels`), so a level vrun does not serve reads EXACTLY 0 at
+# every pass, admitted or not, and needs no floor. No arm64 level is served
+# today (vrun_levels: w16, w32): the armv8-a pass's q16 cells are the
+# exactly-0 witness. A served level of a family with no literal here is a
+# CELLFAIL ("has no CELL_FLOORS literal"), never a silent pass.
+CELL_FLOORS="amd64/w16:163:75:158 amd64/w32:100:72:455"   # family/level:U:L:A  (w16 181 84 176; w32 111 80 506)
 # R-38 PART D (docs/design/memfn/part_d.md rev 4 §5.1.1, §5.2; lane partd):
 # THE SITE FILE'S HASH ([r3pd FIX-3]): today's stream (NWIDE 0) renders the
 # SAME site file as the base did, byte for byte, per pass. sha-256 of
@@ -449,7 +465,24 @@ kit_objs() {   # kit_objs SRCDIR OUTDIR [CFLAGS..]: every kit source compiled in
     done
 }
 
-host_has() {   # host_has TARGET: 0 iff this host runs TARGET's text
+# THE HOST FAMILY (N2, neon_v.md §8.4, PREM-8): the kit family whose text
+# this host executes, by `uname -m` (the kit's family names, as the dumper
+# prints them; level_table holds it to a family some kit target names)
+case "$(uname -m)" in
+x86_64|amd64) HOST_FAMILY=amd64 ;;
+arm64|aarch64) HOST_FAMILY=arm64 ;;
+*) HOST_FAMILY="unknown-$(uname -m)" ;;
+esac
+
+target_family() {   # target_family TARGET: its kit family ("-" the portable target), from levels.txt
+    awk -v t="$1" '$1 == "target" && $2 == t { print $3 }' "$WORK/levels.txt"
+}
+host_other_family() {   # host_other_family TARGET: 0 iff TARGET is of a family this host does not run
+    local f; f="$(target_family "$1")"
+    [ -n "$f" ] && [ "$f" != - ] && [ "$f" != "$HOST_FAMILY" ]
+}
+host_has() {   # host_has TARGET: 0 iff this host runs TARGET's text (by family, then the ISA)
+    host_other_family "$1" && return 1
     case "$1" in
     x86-64-v3) grep -qw avx2 /proc/cpuinfo 2>/dev/null && grep -qw bmi2 /proc/cpuinfo 2>/dev/null ;;
     *) return 0 ;;
@@ -482,7 +515,8 @@ one_pass() {
         && "$CC" -std=gnu11 -O1 -Wall -Wextra -Werror -DG2P_REC -I"$G2" "$G2/g2_pres_run.c" \
             "$WORK/$tag.rec.o" -o "$WORK/$tag.rec" 2>> "$WORK/$tag.recbuild" \
         || { echo "FAIL: $tag: the recording build fails"; head -20 "$WORK/$tag.recbuild"; return 1; }
-    "$TIMEOUT_BIN" 600 "$WORK/$tag.rec" --records "$WORK/$tag.rec.tsv" --seed "$SEED" \
+    # shellcheck disable=SC2086
+    "$TIMEOUT_BIN" 600 "$WORK/$tag.rec" --records "$WORK/$tag.rec.tsv" --seed "$SEED" $LVARGS \
         > "$WORK/$tag.run.log" 2>&1
     rc=$((rc || $?))
     if [ -z "${G2P_NOASAN:-}" ]; then
@@ -513,56 +547,90 @@ d3_pass() {
     python3 -I "$G2/run_part_census.py" --census0 "$4" --tag "$tag" "$WORK/$tag.tr.err" "$WORK/$tag.run.log"
 }
 
-# level_table: the kit's levels and each pass target's admitted levels,
-# into $WORK/levels.txt ("level STAMP VW", "admits TARGET STAMP..."): the
-# kit's own listing (tests/memfn/simd_levels.c against $LIB, the tree's
-# committed kit even under --plant) through target_text.admitted()
+# level_table: the kit's levels, each pass target's family and admitted
+# levels, and the levels vrun SERVES, into $WORK/levels.txt ("level STAMP VW
+# FAMILY", "target NAME FAMILY", "admits TARGET STAMP...", "served
+# STAMP..."): the kit's own listing (tests/memfn/simd_levels.c against $LIB,
+# the tree's committed kit even under --plant) through target_text.admitted();
+# the served set from the ONE line vrun DECLARES ([r214 ENUM-2]: memfn/src/
+# vrun.c's `static const unsigned vrun_levels = (1u << LV_..) | ..;`, its LV_
+# tokens mapped to stamps through the dumper's `token` column), never from a
+# level's name: no such line, or a term outside that grammar, is a setup FAIL.
+# Then LVARGS, the (family, vw) -> stamp map the recording driver books
+# through (every kit level, and this host's family)
 level_table() {
     "$CC" -std=gnu11 -O2 -I"$ROOT/memfn/include" -o "$WORK/simd_levels" "$ROOT/tests/memfn/simd_levels.c" \
         "$LIB" 2> "$WORK/simd_levels.build" || { head -5 "$WORK/simd_levels.build"; return 1; }
-    python3 -I - "$ROOT/tests/memfn" "$WORK/simd_levels" $TARGETS > "$WORK/levels.txt" <<'EOF' || return 1
-import sys
+    python3 -I - "$ROOT/tests/memfn" "$WORK/simd_levels" "$ROOT/memfn/src/vrun.c" "$HOST_FAMILY" $TARGETS \
+        > "$WORK/levels.txt" <<'EOF' || return 1
+import re, sys
 sys.path.insert(0, sys.argv[1])
 import target_text
 levels, targets = target_text.read_table(sys.argv[2])
 if not levels:
     sys.exit("the kit lists no level")
 for l in levels:
-    print("level", l["stamp"], l["vw"])
+    print("level", l["stamp"], l["vw"], l["family"])
 by = {t["name"]: t for t in targets}
-for name in sys.argv[3:]:
+if sys.argv[4] not in {t["family"] for t in targets}:
+    sys.exit("this host's family %s is no kit target's family" % sys.argv[4])
+for name in sys.argv[5:]:
     if name not in by:
         sys.exit("pass target %s is no kit target" % name)
+    print("target", name, by[name]["family"])
     print("admits", name, *[l["stamp"] for l in target_text.admitted(by[name], levels)])
+decl = re.findall(r"^static const unsigned vrun_levels = ([^;\n]*);$", open(sys.argv[3]).read(), re.M)
+if len(decl) != 1:
+    sys.exit("%s: %d lines `static const unsigned vrun_levels = ...;` (want exactly 1)" % (sys.argv[3], len(decl)))
+tok = {l["token"]: l["stamp"] for l in levels}
+served = []
+if decl[0].strip() not in ("0", "0u"):
+    for term in decl[0].split("|"):
+        m = re.fullmatch(r"\s*\(1u << (LV_[A-Z0-9_]+)\)\s*", term)
+        if not m:
+            sys.exit("vrun_levels: the term %r is not `(1u << LV_..)`" % term)
+        if m.group(1) not in tok:
+            sys.exit("vrun_levels: %s is no level token of the kit's listing" % m.group(1))
+        served.append(tok[m.group(1)])
+print("served", *served)
 EOF
+    LVARGS="--family $HOST_FAMILY$(awk '$1 == "level" { printf " --level %s:%s:%s", $4, $3, $2 }' "$WORK/levels.txt")"
 }
 
 # cell_checks TAG TARGET: the per-level cells of one pass's recording log, by
-# the family rule; one line per check, "CELLOK ..." or "CELLFAIL: ..."
+# the family rule; one line per check, "CELLOK ...", "CELLSKIP ..." (a level
+# of another family than this host's: counted, never read) or "CELLFAIL: ...".
+# A cell is read by its level's STAMP (` <stamp>=U,L,A`, [r212 N0E-8]); its
+# population is "admitted by the pass target AND served by vrun" ([r214
+# ENUM-2]): floored there, EXACTLY 0 everywhere else
 cell_checks() {
-    local tag="$1" tgt="$2" line adm stamp vw lay i c f v fl
+    local tag="$1" tgt="$2" line adm srv stamp vw fam lay i c f v fl why
     line=$(grep -h '^G2P cells ' "$WORK/$tag.run.log")
     [ -n "$line" ] || { echo "CELLFAIL: $tag: the recording driver printed no cells line"; return; }
     adm=" $(awk -v t="$tgt" '$1 == "admits" && $2 == t { $1 = ""; $2 = ""; print }' "$WORK/levels.txt") "
-    while read -r _ stamp vw; do
-        v=$(echo "$line" | grep -oE " vw$vw=[0-9]+,[0-9]+,[0-9]+" | cut -d= -f2)
-        [ -n "$v" ] || { echo "CELLFAIL: $tag: level $stamp (W $vw): the driver counts no W-$vw cell"; continue; }
-        fl=$(echo " $CELL_FLOORS " | grep -oE " $stamp:[0-9]+:[0-9]+:[0-9]+ " | tr -d ' ')
-        case "$adm" in *" $stamp "*) [ -n "$fl" ] || { echo "CELLFAIL: level $stamp has no CELL_FLOORS literal"; continue; } ;; esac
+    srv=" $(awk '$1 == "served" { $1 = ""; print }' "$WORK/levels.txt") "
+    while read -r _ stamp vw fam; do
+        if [ "$fam" != "$HOST_FAMILY" ]; then
+            echo "CELLSKIP $tag $stamp: family $fam, this host's $HOST_FAMILY (SKIPPED, counted)"; continue
+        fi
+        v=$(echo "$line" | grep -oE " $stamp=[0-9]+,[0-9]+,[0-9]+" | cut -d= -f2)
+        [ -n "$v" ] || { echo "CELLFAIL: $tag: level $stamp (W $vw): the driver counts no $stamp cell"; continue; }
+        why=""
+        case "$adm" in *" $stamp "*) ;; *) why="where the target admits none" ;; esac
+        [ -n "$why" ] || case "$srv" in *" $stamp "*) ;; *) why="where vrun serves none (admitted, not served)" ;; esac
+        fl=$(echo " $CELL_FLOORS " | grep -oE " $fam/$stamp:[0-9]+:[0-9]+:[0-9]+ " | tr -d ' ')
+        [ -n "$why" ] || [ -n "$fl" ] || { echo "CELLFAIL: level $fam/$stamp has no CELL_FLOORS literal"; continue; }
         i=0
         for lay in U L A; do
             i=$((i + 1))
             c=$(echo "$v" | cut -d, -f$i)
-            case "$adm" in
-            *" $stamp "*)
+            if [ -z "$why" ]; then
                 f=$(echo "$fl" | cut -d: -f$((i + 1)))
                 if [ "$c" = 0 ]; then echo "CELLFAIL: $tag: $stamp $lay: 0 arm entries (a cell that measures 0)"
                 elif [ "$c" -lt "$f" ]; then echo "CELLFAIL: $tag: $stamp $lay: $c arm entries < floor $f"
-                else echo "CELLOK $tag $stamp $lay $c"; fi ;;
-            *)
-                if [ "$c" = 0 ]; then echo "CELLOK $tag $stamp $lay 0"
-                else echo "CELLFAIL: $tag: $stamp $lay: $c arm entries where the target admits none"; fi ;;
-            esac
+                else echo "CELLOK $tag $stamp $lay $c"; fi
+            elif [ "$c" = 0 ]; then echo "CELLOK $tag $stamp $lay 0"
+            else echo "CELLFAIL: $tag: $stamp $lay: $c arm entries $why"; fi
         done
     done < <(grep '^level ' "$WORK/levels.txt")
 }
@@ -647,7 +715,7 @@ if [ "${1:-}" = "--reach" ]; then
     level_table || { echo "the kit's level listing could not be read"; exit 1; }
     m=$(grep -c '^level ' "$WORK/levels.txt")
     a=$(grep '^level ' "$WORK/levels.txt" | while read -r _ st _; do
-        grep -qE "^admits [^ ]+( .*)? $st( |$)" "$WORK/levels.txt" && echo "$st"; done | wc -l)
+        grep -qE "^admits [^ ]+( .*)? $st( |$)" "$WORK/levels.txt" && echo "$st"; done | wc -l | tr -d " ")   # tr: BSD wc pads
     [ "${m:-0}" -ge 2 ] && [ "$a" = "$m" ] && echo "REACH-G2P-LEVELS n=$m"
     exit 0
 fi
@@ -793,16 +861,28 @@ fi
 
 # --- the run ----------------------------------------------------------------------
 [ -f "$LIB" ] || fail_setup "$LIB not built (make all first)"
-tp=0 tf=0 skipped=0
+tp=0 tf=0 skipped=0 cellskip=0
 build_gen main "$LIB" || fail_setup "the generator does not build"
 kit_objs "$ROOT/memfn/src" "$WORK/trk" -DMF_TRACE || fail_setup "the trace kit (-DMF_TRACE) does not compile"
 build_gen trace "$WORK/trk"/*.o || fail_setup "the trace generator does not build"
 site_hashes main
 level_table || fail_setup "the kit's level listing (tests/memfn/simd_levels.c, target_text.py) could not be read"
-# THE LEVEL-LIST COVERAGE (K38-3, [r1s1 S1-15]): every level the kit lists is
-# admitted by a target this run's pass list runs on this host, else its
-# cells are never measured: a named failure, not a skip
-while read -r _ stamp _; do
+# THE LEVEL-LIST COVERAGE (K38-3, [r1s1 S1-15]; N2 [r214 ENUM-2], PREM-8):
+# every level the kit lists of THIS HOST's family that vrun SERVES is admitted
+# by a target this run's pass list runs on this host, else its cells are never
+# measured: a named failure, not a skip. Another family's level is SKIPPED and
+# counted; a level vrun does not serve has no floored cell to measure
+# (reported and counted, its cells held at exactly 0 by cell_checks)
+skipped_lv=0 unserved_lv=0 skipped_fam=0
+srv=" $(awk '$1 == "served" { $1 = ""; print }' "$WORK/levels.txt") "
+while read -r _ stamp _ fam; do
+    if [ "$fam" != "$HOST_FAMILY" ]; then
+        echo "level $stamp: SKIPPED (family $fam, this host's $HOST_FAMILY)"; skipped_lv=$((skipped_lv + 1)); continue
+    fi
+    case "$srv" in *" $stamp "*) ;; *)
+        echo "level $stamp: not served by vrun: no cells (vrun_levels; its cells held at exactly 0)"
+        unserved_lv=$((unserved_lv + 1)); continue ;;
+    esac
     run_by=""
     for tgt in $TARGETS; do
         case " ${G2P_SKIP_ARMS:-} " in *" $tgt "*) continue ;; esac
@@ -813,6 +893,11 @@ while read -r _ stamp _; do
     else note "level $stamp has no runnable target (pass list: $TARGETS)"; fi
 done < <(grep '^level ' "$WORK/levels.txt")
 for tgt in $TARGETS; do
+    if host_other_family "$tgt"; then
+        echo "SKIPPED ARM $tgt: family $(target_family "$tgt"), this host's $HOST_FAMILY (another family: counted, not a failure)"
+        skipped_fam=$((skipped_fam + 1))
+        continue
+    fi
     case " ${G2P_SKIP_ARMS:-} " in *" $tgt "*) skip_why="G2P_SKIP_ARMS" ;; *) skip_why="" ;; esac
     [ -n "$skip_why" ] || host_has "$tgt" || skip_why="this host lacks the target's ISA"
     if [ -n "$skip_why" ]; then
@@ -920,7 +1005,7 @@ for tgt in $TARGETS; do
         # the per-level cells (K38-3): arm ENTRIES per (level, layout)
         grep -h '^G2P cells ' "$WORK/$tag.run.log"
         while read -r cl; do
-            case "$cl" in CELLOK*) tp=$((tp + 1)) ;; *) note "${cl#CELLFAIL: }" ;; esac
+            case "$cl" in CELLOK*) tp=$((tp + 1)) ;; CELLSKIP*) cellskip=$((cellskip + 1)) ;; *) note "${cl#CELLFAIL: }" ;; esac
         done < <(cell_checks "$tag" "$tgt")
     done
     # the lever's reach (plant C's witness): every witness's scan moved
@@ -1008,6 +1093,7 @@ OWED) note "ORACLE OWED: $ORACLE is absent; $nrec records written, NOT checked" 
 *)    note "the oracle: $o (see its VIOLATION lines)"; grep -m 20 '^VIOLATION' "$WORK/oracle.log" ;;
 esac
 echo "skipped arms: $skipped"
+echo "other-family (host $HOST_FAMILY): $skipped_fam arm(s) and $skipped_lv level(s) SKIPPED, $cellskip cell line(s) SKIPPED (counted, not failures); levels not served by vrun: $unserved_lv"
 [ "$skipped" -eq 0 ] || note "$skipped target arm(s) skipped: the family's floors are per pass, a skip is not a pass"
 echo "checks passed: $tp"
 echo "checks failed: $tf"
