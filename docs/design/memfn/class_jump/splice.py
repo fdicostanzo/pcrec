@@ -7,7 +7,9 @@ cover) and, as classscan/splice.py does, replaces ONLY the scan statement of rx_
              order and size); a failure at p+i resumes at p+i+1 (any start in [p, p+i] covers it).
   bu_CELL.c  B-unrolled-reverse: the same, the chain BACK to front from e-1 (no remembered
              members: the chain is a constant text); a failure at e-1-i resumes at e-i.
-  bft/but_CELL.c (h, w): the same with CS_IN a 256-byte membership table (classscan's BT spelling).
+  bft/but_CELL.c: the same with CS_IN a 256-byte membership table (classscan's BT spelling).
+  bt_CELL.c (d only; R-8): classscan's b_CELL.c with its CS_IN define swapped for the 256-byte table, so
+             the table-vs-range cell exists at \\d too (classscan writes bt_ for h, w only).
 
 CS_IN is pcrec's own predicate lifted from the skip loop (classscan/splice.py's method).
 """
@@ -57,10 +59,17 @@ def write(name, helpers, IN, order):
 P = lambda e: pred.replace('rx_mf1_s[rx_mf1_c]', '(%s)' % e)
 write('bf', '', P, 'f')
 write('bu', '', P, 'u')
-if cls in ('h', 'w'):
-    itab = ', '.join('1' if inm(b) else '0' for b in range(256))
-    th = 'static const unsigned char cj_in_tab[256] = { %s };\n' % itab
-    T = lambda e: 'cj_in_tab[%s]' % e
-    write('bft', th, T, 'f')
-    write('but', th, T, 'u')
-print('splice %s: K %d class %s; wrote bf bu%s' % (cell, K, cls, ' bft but' if cls in 'hw' else ''))
+itab = ', '.join('1' if inm(b) else '0' for b in range(256))
+th = 'static const unsigned char cj_in_tab[256] = { %s };\n' % itab
+T = lambda e: 'cj_in_tab[%s]' % e
+write('bft', th, T, 'f')
+write('but', th, T, 'u')
+extra = ''
+if cls == 'd':
+    bsrc = open(os.path.join(d, 'b_%s.c' % cell)).read()
+    bm = re.search(r'#define CS_IN\(x\) \(.*\)\n', bsrc)
+    assert bm, 'no CS_IN define in b_%s.c' % cell
+    bt = bsrc.replace(bm.group(0), th + '#define CS_IN(x) (cj_in_tab[(x)])\n', 1)
+    open(os.path.join(d, 'bt_%s.c' % cell), 'w').write(bt)
+    extra = ' bt'
+print('splice %s: K %d class %s; wrote bf bu bft but%s' % (cell, K, cls, extra))

@@ -17,6 +17,9 @@
 static unsigned char in[256];
 static size_t K;
 static struct { long loads, probes, vbytes, fails, fadv, dep, matches; } c[3];
+/* R-5: B's back-walk distance per probe hit: d = bytes the walk reads (the miss included; a proved window:
+ * its unremembered span). hist[i]: d in (2^(i-1), 2^i], hist[0]: d = 0 (nothing left to walk). */
+static long hist[12], hits, proved, dsum;
 
 static size_t vA(const unsigned char *s, size_t n, size_t pos)
 {
@@ -62,6 +65,10 @@ static size_t vB(const unsigned char *s, size_t n, size_t pos)
         const size_t lo = g > p ? g : p;
         size_t q = e;
         while (q > lo && (c[2].loads++, c[2].vbytes++, in[s[q - 1]])) q--;
+        {   const long d = q == lo ? (long)(e - lo) : (long)(e - q + 1);
+            int bk = 0; while (bk < 11 && (1L << bk) < d) bk++;
+            if (d) bk++; if (bk > 11) bk = 11;
+            hist[bk]++; hits++; dsum += d; if (q == lo) proved++; }
         if (q == lo) return p;
         c[2].fails++; c[2].fadv += (long)(q - p);
         g = e + 1;
@@ -110,5 +117,14 @@ int main(int argc, char **argv)
         printf("  %-3s %9.1f %9.1f %9.1f %9.1f %10.2f %9.1f\n", name[v], c[v].loads / 1024.0, c[v].probes / 1024.0,
                c[v].vbytes / 1024.0, c[v].fails / 1024.0, c[v].fails ? (double)c[v].fadv / (double)c[v].fails : 0.0,
                c[v].dep / 1024.0);
+    printf("  B back walk: hits/KiB %.1f proved %.3f mean d %.2f; P(d<=1) %.3f P(d<=2) %.3f P(d<=4) %.3f P(d<=8) %.3f P(d>16) %.3f\n",
+           hits / 1024.0, hits ? (double)proved / hits : 0.0, hits ? (double)dsum / hits : 0.0,
+           hits ? (double)(hist[0] + hist[1]) / hits : 0.0, hits ? (double)(hist[0] + hist[1] + hist[2]) / hits : 0.0,
+           hits ? (double)(hist[0] + hist[1] + hist[2] + hist[3]) / hits : 0.0,
+           hits ? (double)(hist[0] + hist[1] + hist[2] + hist[3] + hist[4]) / hits : 0.0,
+           hits ? 1.0 - (double)(hist[0] + hist[1] + hist[2] + hist[3] + hist[4] + hist[5]) / hits : 0.0);
+    printf("  B back hist (d=0,1,2,3-4,5-8,..,>512):");
+    for (int i = 0; i < 12; i++) printf(" %ld", hist[i]);
+    printf("\n");
     return 0;
 }

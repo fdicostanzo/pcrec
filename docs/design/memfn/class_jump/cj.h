@@ -177,5 +177,19 @@ CS_INL size_t cs_B4h(const unsigned char *s, size_t n, size_t pos)
     }
     return n;
 }
+/* ---- R-6's three compositions (cj_comp.h) at NEON width 16 ---- */
+typedef struct { uint8x16x2_t t; uint8x16_t b; } cj_t;
+CS_INL cj_t cj_tinit(void)
+{
+    cj_t T = { { { vld1q_u8(CS_TAB), vld1q_u8(CS_TAB + 16) } }, vld1q_u8(cs_bits) };
+    return T;
+}
+#define CJ_W 16
+#define CJ_TINIT() cj_tinit()
+#define CJ_FAIL(p, T) cs_failmask((p), (T)->t, (T)->b)
+#define CJ_HI(m) CJ_LANE_HI(m)
+#define CJ_LO(m) CJ_LANE_LO(m)
+#define CJ_ABOVE(m, k) ((m) & ~((1ull << (4u * (unsigned)(k))) - 1u))
+#include "cj_comp.h"
 #endif   /* !__x86_64__ */
 #endif

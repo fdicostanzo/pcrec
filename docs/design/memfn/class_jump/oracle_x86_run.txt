@@ -1,3 +1,4 @@
-CJ_HEAD=0: oracle_test: cases 390195, version runs 3121560 (versions A B B4x B4hx x 2 guard layouts), mismatches 0
-CJ_HEAD=2: oracle_test: cases 390195, version runs 3121560 (versions A B B4x B4hx x 2 guard layouts), mismatches 0
-CJ_HEAD=4: oracle_test: cases 390195, version runs 3121560 (versions A B B4x B4hx x 2 guard layouts), mismatches 0
+CJ_HEAD=0: oracle_test: cases 390195, version runs 5462730 (versions A B B4x B4hx C4ax C4bx C4cx x 2 guard layouts), mismatches 0
+CJ_HEAD=2: oracle_test: cases 390195, version runs 5462730 (versions A B B4x B4hx C4ax C4bx C4cx x 2 guard layouts), mismatches 0
+CJ_HEAD=4: oracle_test: cases 390195, version runs 5462730 (versions A B B4x B4hx C4ax C4bx C4cx x 2 guard layouts), mismatches 0
+oracle_x86.sh rc=0

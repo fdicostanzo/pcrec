@@ -7,13 +7,17 @@ artcheck.c, oracle_test.c, oracle_gen.py) and never edits it.
 
 Sources
 - `cj.h` — arm 4's variants over classscan.h: `cs_B4` (B's probe, SIMD back walk and SIMD forward confirm),
-  `cs_B4b` (back only), `cs_B4f` (forward only), `cs_B4h` (a scalar head of `CJ_HEAD` bytes, then B4).
+  `cs_B4b` (back only), `cs_B4f` (forward only), `cs_B4h` (a scalar head of `CJ_HEAD` bytes, then B4; `splice.sh` makes heads 2, 4, 8, 22).
+- `cj_comp.h` — R-6's three compositions of arm 4, width-generic (`cs_C4a` back-first, `cs_C4b` forward-first,
+  `cs_C4c` jump-back-full-width), included by cj.h (NEON W 16) and cj_avx2.h (AVX2 W 32).
+- `cjcount.c` — scalar loads and block tests of B, 4a, 4b, 4c per regime (box-independent; `cjcount_run.txt`).
 - `splice.py` — B's unrolled-verify variants on the rendered cover site: `bf` (front chain, resume past the first
-  failure), `bu` (reverse chain), `bft`/`but` (a 256-byte membership table).
-- `splice.sh` — arm-4 timed arms from classscan's spliced `b_`/`bt_` files (`b4*`, `b4h2`, `b4h4`).
+  failure), `bu` (reverse chain), `bft`/`but` (a 256-byte membership table), and `bt_d*` (R-8's table cell at `\d`).
+- `splice.sh` — arm-4 timed arms from classscan's spliced `b_`/`bt_` files (`b4*`, `b4hH`, and `c4VhH` for R-6).
 - `cjdrv.c` — classscan's csdrv.c plus the pass-dominated regimes `exactk` and `solid`.
-- `count.c` — per-probe counts of A, B0 (D-hors) and B per regime (box-independent).
-- `build.sh`, `time.sh` (`grid` | `pass` | `unroll`), `tables.py` — build, one timing batch (under the Mac suite
+- `count.c` — per-probe counts of A, B0 (D-hors) and B per regime, and B's back-walk distance histogram (R-5,
+  class_jump.md §2.5); box-independent.
+- `build.sh`, `time.sh` (`grid` | `pass` | `unroll` | `heads` | `comp` | `dtab`), `tables.py` — build, one timing batch (under the Mac suite
   lock, owner classjump), the ratio tables with the match-count agreement check.
 - `cj_avx2.h` — arm 4 at x86 AVX2 (`cs_B4`, `cs_B4h`), the kit's x86 V block test returning its fail mask; cj.h
   includes it on x86_64. `oracle_x86.sh` — its oracle (Rosetta 2 on the Mac: correctness only).
@@ -22,6 +26,7 @@ Sources
 - `oracle.sh` — cj.h's versions against classscan's python3-`re` cases (both guard layouts) and the mutants.
 
 Outputs
-- `oracle_run.txt` (cj.h's versions and 14 mutants), `oracle_x86_run.txt`, `artcheck_b4.txt`, `artcheck_unroll.txt` (every timed arm
+- `oracle_run.txt` (cj.h's versions and 14 mutants), `oracle_x86_run.txt`, `artcheck_b4.txt`, `artcheck_unroll.txt`, `artcheck_heads.txt`, `artcheck_comp.txt`, `artcheck_dtab.txt` (every timed arm
   against the cases), `count_run.txt`, `out/grid_g16_{1,2}.txt`, `out/pass_g16_{1,2}.txt`,
-  `out/unroll_g16_{1,2}.txt`, `out/tables.txt`, `out/tables_unroll.txt`.
+  `out/unroll_g16_{1,2}.txt`, `out/heads_g16_{1,2}.txt` (§2.5's head sweep), `out/comp_g16_{1,2}.txt` (§2.6),
+  `out/dtab_g16_{1,2}.txt` (§3.2, MAC table vs range at `\d`), `cjcount_run.txt`, `out/tables.txt`, `out/tables_unroll.txt`.

@@ -1,0 +1,16 @@
+k_bt_d32 artcheck class 0 K 32: cases 1050 x 2 layouts, mismatches 0
+k_bt_d64 artcheck class 0 K 64: cases 1003 x 2 layouts, mismatches 0
+k_bft_d32 artcheck class 0 K 32: cases 1050 x 2 layouts, mismatches 0
+k_bft_d64 artcheck class 0 K 64: cases 1003 x 2 layouts, mismatches 0
+k_but_d32 artcheck class 0 K 32: cases 1050 x 2 layouts, mismatches 0
+k_but_d64 artcheck class 0 K 64: cases 1003 x 2 layouts, mismatches 0
+k_b4t_d32 artcheck class 0 K 32: cases 1050 x 2 layouts, mismatches 0
+k_b4t_d64 artcheck class 0 K 64: cases 1003 x 2 layouts, mismatches 0
+k_b4h4t_d32 artcheck class 0 K 32: cases 1050 x 2 layouts, mismatches 0
+k_b4h4t_d64 artcheck class 0 K 64: cases 1003 x 2 layouts, mismatches 0
+k_c4ah4t_d32 artcheck class 0 K 32: cases 1050 x 2 layouts, mismatches 0
+k_c4ah4t_d64 artcheck class 0 K 64: cases 1003 x 2 layouts, mismatches 0
+k_c4bh4t_d32 artcheck class 0 K 32: cases 1050 x 2 layouts, mismatches 0
+k_c4bh4t_d64 artcheck class 0 K 64: cases 1003 x 2 layouts, mismatches 0
+k_c4ch4t_d32 artcheck class 0 K 32: cases 1050 x 2 layouts, mismatches 0
+k_c4ch4t_d64 artcheck class 0 K 64: cases 1003 x 2 layouts, mismatches 0

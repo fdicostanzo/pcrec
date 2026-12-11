@@ -139,4 +139,14 @@ CS_INL size_t cs_B4h(const unsigned char *s, size_t n, size_t pos)
     }
     return n;
 }
+
+/* ---- R-6's three compositions (cj_comp.h) at AVX2 width 32 ---- */
+typedef cjx_t cj_t;
+#define CJ_W 32
+#define CJ_TINIT() cjx_tables()
+#define CJ_FAIL(p, T) ((uint64_t)cjx_failmask((p), (T)))
+#define CJ_HI(m) (63u - (unsigned)__builtin_clzll(m))
+#define CJ_LO(m) ((unsigned)__builtin_ctzll(m))
+#define CJ_ABOVE(m, k) ((m) & ~((1ull << (unsigned)(k)) - 1u))
+#include "cj_comp.h"
 #endif

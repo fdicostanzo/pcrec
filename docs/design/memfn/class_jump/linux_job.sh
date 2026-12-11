@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # 300-classjump-dirtime: R-52 class_jump.md §4.2 step L0, the LINUX-FIRST DIRECTIONAL reading (Zen 4, gcc, pinned CPU)
-# of today's cover (A), DFLT, D-hors (B0), B and its spellings (BT, BF, BFT, BU, BUT) and arm 4 at AVX2 (B4, B4T, B4H2,
-# B4H2T), every regime of cjdrv.c, two rounds. A STUDY job (no kit form exists): it moves nothing and gates nothing; it
+# of today's cover (A), DFLT, D-hors (B0), B and its spellings (BT, BF, BFT, BU, BUT) and arm 4 at AVX2 (B4, B4T, and
+# heads 2, 4, 22: B4H2, B4H4, B4H22 with T forms; §2.5's constants c_s, c_b, F re-derive from B and B4), R-6's three
+# compositions 4a/4b/4c at heads 0 and 4 (C4AH0 .. C4CH4T, cj_comp.h), and R-8's table-vs-range cell at \\d, [0-9a-f], \\w
+# (every `t` arm beside its range arm: scalar B, BF, BU and arm 4; bt_d* from splice.py), every regime of cjdrv.c, two rounds. A STUDY job (no kit form exists): it moves nothing and gates nothing; it
 # is the D144 add. 1 reading the Mac numbers of class_jump.md §8 stand in for. Written by lane classjump, 2026-12-10.
 #
 # The boxqueue contract (docs/dev/lanes/RUNS.md "Queue template"): --dry-run / --ready / the work.
@@ -21,7 +23,7 @@ CPU_PIN=${CLASSJUMP_CPU:-15}
 CC=${CLASSJUMP_CC:-gcc}; REH=${CLASSJUMP_REHEARSE:-0}
 PIN="taskset -c $CPU_PIN"; MODES="rand eng dlog hitdense nearmiss exactk solid"; ROUNDS="1 2"
 [ "$REH" = 1 ] && { PIN=""; MODES=rand; ROUNDS=1; S=$P/scratch/classjump/rehearse; }
-EST=1500 CAP=4800
+EST=3700 CAP=7200
 case "${1:-}" in
     --dry-run)
         for f in "$D/cj.h" "$D/cj_avx2.h" "$D/splice.py" "$D/splice.sh" "$D/cjdrv.c" "$D/tables.py" "$C/render.sh" \
@@ -52,14 +54,14 @@ bash "$D/splice.sh" "$R" >>"$S/render.log" || fail "splice.sh"
 { echo '#include <stddef.h>'; echo '#include <stdint.h>'
   echo '#define CS_INL static inline __attribute__((always_inline, unused))'
   sed -n '/^CS_INL size_t cs_A(/,/^}/p' "$C/classscan.h"; sed -n '/^CS_INL size_t cs_B(/,/^}/p' "$C/classscan.h"; } > "$R/cs_scalar.h"
-cp "$R/cs_scalar.h" "$R/classscan.h"; cp "$D/cj_avx2.h" "$R/"
+cp "$R/cs_scalar.h" "$R/classscan.h"; cp "$D/cj_avx2.h" "$D/cj_comp.h" "$R/"
 # arm 4's nibble tables as constants (as the kit emits them, window_vform.c), per class
 python3 -I - "$R" <<'PY' || fail "x86 tables"
 import glob, os, re, sys
 R = sys.argv[1]
 M = {'d': lambda b: 48 <= b <= 57, 'h': lambda b: 48 <= b <= 57 or 97 <= b <= 102,
      'w': lambda b: 48 <= b <= 57 or 65 <= b <= 90 or 97 <= b <= 122 or b == 95}
-for f in glob.glob(os.path.join(R, 'b4h[24]*_*.c')) + glob.glob(os.path.join(R, 'b4_*.c')) + glob.glob(os.path.join(R, 'b4t_*.c')):
+for f in glob.glob(os.path.join(R, 'b4h*_*.c')) + glob.glob(os.path.join(R, 'b4_*.c')) + glob.glob(os.path.join(R, 'b4t_*.c')) + glob.glob(os.path.join(R, 'c4*_*.c')):
     cell = os.path.basename(f)[:-2].split('_', 1)[1]
     inm = M[cell[0]]
     lo, hi = [0] * 16, [0] * 16
@@ -74,7 +76,7 @@ for f in glob.glob(os.path.join(R, 'b4h[24]*_*.c')) + glob.glob(os.path.join(R, 
                   '#define CJX_LO cjx_lo\n#define CJX_HI cjx_hi\n#include "cj.h"' % (t(lo), t(hi)), 1)
     open(f, 'w').write(s)
 PY
-ARMS="dflt a hors b0t b bt bf bft bu but b4 b4t b4h2 b4h2t"
+ARMS="dflt a hors b0t b bt bf bft bu but b4 b4t b4h2 b4h2t b4h4 b4h4t b4h22 b4h22t c4ah0 c4ah0t c4bh0 c4bh0t c4ch0 c4ch0t c4ah4 c4ah4t c4bh4 c4bh4t c4ch4 c4ch4t"
 for cell in d32 d64 d1000 h32 w40; do for a in $ARMS; do
     f=$R/${a}_$cell.c; [ -f "$f" ] || continue
     $CC -O2 -mavx2 -mbmi -mbmi2 -w -Dmain=genmain -I"$R" -c -o "$O/${a}_$cell.o" "$f" || fail "compile $a $cell"
