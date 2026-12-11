@@ -9079,6 +9079,8 @@ This generalizes D91 (scalar-first, "the SIMD crutch must not hide inefficiencie
 
 **D147 addendum 8.1 (Frank, 2026-12-10, to the kit via /q; NEON V Q-7 / review r209 SLOT-4):** owner, verbatim: "SLOT-4: agree with lean". For the NEON V form's OWN cells (docs/design/memfn/neon_v.md), Mac (aarch64) pcrec-bench readings are verdict-grade. It admits no x86 form, no other aarch64 form, and no SIMD-on default flip (still its own ruled event). Readings carry the core-class record; efficiency-core runs are refused; the official verdict is a pcrec-bench run on the Mac. Addendum 8 still governs every other aarch64 SIMD form. Consequence: NEON V's Q-1 (an arm64 SIMD-on testee in pcrec-bench) is a real need at its build, a bench inbox item then. Record: the kit's [responses] notice on lane/memfn-r51.
 
+**D147 addendum 8.2 (Frank, 2026-12-10, to the kit; NEON V Q-3; and the BUILD GO "NEON V: go" on neon_v.md rev 2.2, plan row [KIT-NEONV]):** owner, verbatim: "Q-3: agree with your lean". For the NEON V form, the C6-N acceptance reads the gcc-16 cells (gcc-16 is the house compiler on the Mac). An Apple-clang cell (`on-a64-clang`) is a REPORTED reading: a LOSS there is recorded in the card and the bench report, never blocks, and re-opens nothing on its own (the C6c precedent for the x86 V). Record: the kit's [responses] notice d6e2dc4f5 on lane/memfn-r51.
+
 **D147 addendum 9 (Frank, 2026-10-05):**
 - **Rulings:** [MEMFN] Q44 (the dial interaction is ruled at R4d as a D103 diff), Q45 (state in the spec whose libc is measured), Q46 (two single-writer files), Q48 (optional sites: file, don't build) and Q49 (opt-in-only kit arms need no abi bump at landing; own pins and axes) are all YES as recommended.
 - **Q47 REFINED, the KIT'S OWN OPTION SPACE:**
