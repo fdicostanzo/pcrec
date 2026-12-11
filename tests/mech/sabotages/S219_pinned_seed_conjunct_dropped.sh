@@ -1,3 +1,9 @@
+# ===== FLIPPED 2026-12-11 (cloud mech 8ebbb88, shard 2): NOW DETECTED ================
+# The D27 restart corpus (restartland, tests/lookaround/d27_restart/empty.rxt) landed
+# after the declaration below was measured, and its empty-match rows at startpos > 0
+# (`(?<!a)`, `(?<![ab])`) are the first witnesses to make P3's drop change an answer.
+# The "SHIPS DECLARED UNDETECTED" text that follows is the 2026-09-03 history, kept as
+# the derivation; the expectation is now DETECTED, measured (SAB_DOC_FIGURE).
 # S219 ([OPT-5] STEP 2) — P3, THE SEED CONJUNCT, IS DROPPED ENTIRELY (BOTH
 # ARMS: the P1/P2 half AND the LIVENESS half).
 #
@@ -113,8 +119,8 @@ SAB_ID="S219-pinned-seed-conjunct-dropped"
 SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="searchpinned harness"
 SAB_DESC="P3 is dropped from the start-pinned predicate, both arms at once: the elision no longer requires the seed states a search at startpos > 0 actually begins in to be live, nor to satisfy P1 and P2. On a machine with a dead seed it would report an empty match at a startpos where there is none; on one with a non-accepting seed it would report a caps[0][0] that is too small"
-SAB_EXPECT=UNDETECTED
-SAB_DOC_FIGURE="MEASURED 2026-09-03 (r51fix item 6, solo mech run, tree 26644f50edcafbceb056616650f6cca2f80f4d89): UNDETECTED (EXPECTED), unexpected: 0 -- reach:ok(1/1), searchpinned:0fail/17pass, corpus:0fail/26883pass. Confirms the flip from a mis-declared UNREACHED: the seed-needing conjunct's surrounding loop IS reached (reach:ok), and dropping it changes no answer on the whole corpus, matching docs/design/opt5_step2_twopass.md §5.6b's derivation and §7 item 10's instrumented sweep (zero P3 evaluations across three axes over 2,850 patterns)."
+SAB_EXPECT=DETECTED
+SAB_DOC_FIGURE="MEASURED 2026-12-11 (mech1211tri, solo mech run at 30ef369d9): DETECTED, reach:ok(1/1), searchpinned:0fail/17pass, corpus:4fail/120420pass -- all four in tests/lookaround/d27_restart/empty.rxt (lines 22, 23, 55, 56: `(?<!a)` and `(?<![ab])` at startpos 1 answer `match 1 2` / `match 1 3` where the oracle has `match 2 2` / `match 3 3`, and count 3 where it has 2). The earlier UNDETECTED figure (2026-09-03, corpus 0fail/26883pass) predates that corpus."
 # [MECH-REACH] THE PROBE demonstrates that P3's seed-needing LOOP is
 # regularly EXECUTED on this corpus (`\bx*` and `\ba|c*` both need a seed,
 # so `pcrec_dfa_needs_seed(fd)` is true and the removed for-loop runs on both) --
