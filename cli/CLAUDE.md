@@ -35,6 +35,6 @@ Entry point: the `pcrec` command-line tool. Parses flags, calls `pcrec_compile()
 
 ## Pointers
 
-`docs/spec/cli.md` (contract, §1/§1.1 compile modes, §2 listings); `docs/spec/registry.md`; `docs/dev/decisions.md` D18, D24, D26, D37, D47.3, D58, D80, D111, D118, D123, D126, D133; `docs/design/engine_m4.md`; lib/CLAUDE.md (option bits); `docs/dev/lanes/clicensus_report.md`.
+`docs/spec/cli.md` (contract, §1/§1.1 compile modes, §2 listings); `docs/spec/registry.md`; `docs/dev/decisions.md` D18, D24, D26, D37, D47.3, D58, D80, D111, D118, D123, D126, D133; `docs/design/backtracking_vm/engine_m4.md`; lib/CLAUDE.md (option bits); `docs/dev/lanes/clicensus_report.md`.
 
 History (long narrative, dated notes, measurements, per-lane records; not auto-injected): docs/dev/history/claude_md/cli.md

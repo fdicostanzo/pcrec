@@ -190,7 +190,7 @@ caller wants. It stays a correctness-shaped floor.
 artifact is byte-for-byte the emitter's own pre-MRL output.
 
 **Measured:** identity (`mrldiff`: 146 pairs agreed, 202,458 cells) and the
-step blow-up avoided (`docs/design/k23_impl/`: 10.6M steps -> 1).
+step blow-up avoided (`docs/design/backtracking_vm/k23_impl/`: 10.6M steps -> 1).
 
 **Bucket: NOT A TRADE AT ALL.** With no size cost there is nothing for a dial
 to buy. It belongs off the dial for the opposite reason to a pure win: not
@@ -386,7 +386,7 @@ does not exist.
 **Measured on both axes:**
 
 - Time: **1.794x** on the shipped emitter
-  (`docs/design/premultiplied_dfa_table.md` §13), revising STEP 1's 1.276x
+  (`docs/design/dfa_engine/premultiplied_dfa_table.md` §13), revising STEP 1's 1.276x
   (`docs/dev/opt3_dfa_scan_measurement.md`).
 - Size: denying (the indexed form) is **~22-25% smaller** on every
   DFA-scan-bearing pattern (`docs/dev/artifact_size_census.md` item 2) — i.e.

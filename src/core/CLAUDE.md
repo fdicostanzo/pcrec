@@ -55,7 +55,7 @@ Maintenance: update this file when files are added/removed or their roles change
 
 ## Pointers
 
-`APPROACH.md`; `docs/design/utf8_design.md` (§2.2 cpset, §4 folds); `docs/design/subroutines_design.md`; `docs/design/findings/design.md` §6; `docs/design/compound.md`; `docs/design/dec_fallback.md`; `docs/design/ctx_span.md`; `docs/design/measure_sets.md`; `docs/design/compound_entries.md`; `docs/design/variables_common.md`; `docs/spec/limits.md` §8; `docs/spec/tuning.md`; `docs/spec/measures.md`; `docs/spec/findings.md`; `docs/dev/guide/`; decisions D26, D31, D46, D58, D62, D65, D67, D70, D76, D77, D80, D81, D82, D94, D103, D108, D111/D112, D126, D135, D146/D147, D157. See `src/gen/CLAUDE.md`, `src/opt/CLAUDE.md`, `src/parse/CLAUDE.md`.
+`APPROACH.md`; `docs/design/utf8_design.md` (§2.2 cpset, §4 folds); `docs/design/subroutines_design.md`; `docs/design/findings/design.md` §6; `docs/design/compound.md`; `docs/design/dec_fallback.md`; `docs/design/ctx_span.md`; `docs/design/measure_sets.md`; `docs/design/compound_entries.md`; `docs/design/variables_and_replace/variables_common.md`; `docs/spec/limits.md` §8; `docs/spec/tuning.md`; `docs/spec/measures.md`; `docs/spec/findings.md`; `docs/dev/guide/`; decisions D26, D31, D46, D58, D62, D65, D67, D70, D76, D77, D80, D81, D82, D94, D103, D108, D111/D112, D126, D135, D146/D147, D157. See `src/gen/CLAUDE.md`, `src/opt/CLAUDE.md`, `src/parse/CLAUDE.md`.
 
 History (long narrative, dated notes, measurements, per-lane records; not auto-injected): docs/dev/history/claude_md/src__core.md
 

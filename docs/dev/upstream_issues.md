@@ -1015,7 +1015,7 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
   although `MATCH_INVALID_UTF` admitted an ill-formed subject.
 - **Impact on pcrec**: no oracle exists for these cells. pcrec's subst
   module defines its own answer (ill-formed bytes copied unchanged and
-  counted one each in the scratch sizing pass; `docs/design/
+  counted one each in the scratch sizing pass; `docs/design/variables_and_replace/
   subst_api_r4_draft.md` §2¶14a and §9 row 19), and these cells are kept
   OUT of the libpcre2 differential driver, because they crash the reference
   process.

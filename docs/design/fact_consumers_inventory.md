@@ -557,7 +557,7 @@ its trigger).
 
 ### 7.2 What [COND-FAMILY] and DFA captures would add
 
-From `docs/design/cond_family.md` §3 and `docs/design/dfa_captures_research.md` §5.2:
+From `docs/design/cond_family.md` §3 and `docs/design/dfa_engine/dfa_captures_research.md` §5.2:
 - **M1 `A_COND` node:** every no-`default:` derivation switch in `src/facts/` (`kset.c`,
   `startset.c`, `sa_walk`, `ew_walk_marked`, `em_set`, the req walk's kind rows) gains an arm. Those
   are derivations, not consumers, but each new arm can change a fact's value for every consumer at

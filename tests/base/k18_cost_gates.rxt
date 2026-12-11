@@ -1,4 +1,4 @@
-# K18 COST GATES (docs/design/k18_memo_design.md §5 item 6; K18 fixed
+# K18 COST GATES (docs/design/backtracking_vm/k18_memo_design.md §5 item 6; K18 fixed
 # 2026-08-15). These blocks are here for their COMPILE TIME, not only for
 # their spans — the correctness of the answers is guarded by the other three
 # k18_*.rxt files, and what this one adds is that the two families whose cost

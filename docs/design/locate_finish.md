@@ -125,7 +125,7 @@ candidate with a trigger, §7). Line numbers are this revision's sections.
 
 | id | status | what changed, and where |
 |---|---|---|
-| E1 | A | rev-inner's precondition G4 (`S` holds no reference into `P`'s groups: backreference, group condition, and conservatively `${...}`); without G4 it hands `LOWER(s*(j₀))` to the attempt loop (§4.6). `where_to_start.md` §2.2 step 1, §2.4 and §3 are CORRECTED in place with `[r2 E1]` notes. On `${...}`: a pattern variable names a CALLER value, never a group (`variables_pattern.md`), so its inclusion is conservative, not necessary; it is kept because the disposition names it and it costs nothing. |
+| E1 | A | rev-inner's precondition G4 (`S` holds no reference into `P`'s groups: backreference, group condition, and conservatively `${...}`); without G4 it hands `LOWER(s*(j₀))` to the attempt loop (§4.6). `where_to_start.md` §2.2 step 1, §2.4 and §3 are CORRECTED in place with `[r2 E1]` notes. On `${...}`: a pattern variable names a CALLER value, never a group (`variables_and_replace/variables_pattern.md`), so its inclusion is conservative, not necessary; it is kept because the disposition names it and it costs nothing. |
 | E2 | A | O4 is a subsequence of (start, ceiling) PAIRS, plus an explicit obligation that every ceiling is ≥ the priority end at its start (D51's unsound direction: a WRONG answer, not a posture) (§1.4). |
 | E3 | A | F6's case kept (search-from VM, §2.3); its sabotage witness re-aimed to the lazy tie `(\s+?){2}$` (window compare), and the give-up hazard marked UNWITNESSED (§4.3, §5 L3). |
 | E4 | A | §4.5's fold is the REFERENCE's own compare fold (ascii / latin1 under `--ucp` byte since K94 / utf8 simple fold), not "the 52-byte `cls_casefold` set" (§4.5). |
@@ -209,7 +209,7 @@ A locator is a DFA walk with four parameters:
 | **seed** | `search_from` with every start state live (the unanchored forward scan); a candidate position (a NEXT row's hit, `hit − k`, the predecessor byte + 1); the END of a match (RECOVER); the subject end `n` and `n − 1` (REVEND); a landmark hit `j` (rev-inner); the caller's position (the match-here entry, `[r2 C1]`) |
 | **direction** | forward; reverse |
 | **slice** | the whole pattern; the prefix `P` of `P·L·S` (rev-inner) |
-| **language** | EXACT (the capture-erased pattern, D31: the same machine, `engine_m4.md` §6.1) or a SUPERSET (lookaround → ε, atomic transparent, count collapse, and §4.5's backreference relaxation; `pf_know.md` §0: `L(P) ⊆ L(erase(P))` for every erasure `src/ir/nfa.c` performs) |
+| **language** | EXACT (the capture-erased pattern, D31: the same machine, `backtracking_vm/engine_m4.md` §6.1) or a SUPERSET (lookaround → ε, atomic transparent, count collapse, and §4.5's backreference relaxation; `pf_know.md` §0: `L(P) ⊆ L(erase(P))` for every erasure `src/ir/nfa.c` performs) |
 
 A locator may be a COMPOSITE: the shipped forward+reverse locator is the chain
 WINDOW → PRESENCE → FIRST → NEXT → (VERIFIER: the forward machine) → RECOVER, every
@@ -596,7 +596,7 @@ on ENG_ATTEMPT: `build_anchored_dfa` is called only on the ENG_UNANCH branch,
 discards a later start — O(n) on a failing call where one anchored run of the attempt
 machine would answer. Taking `AT` there is a real improvement and a MOVER (308 corpus /
 20 bench `DFA_MATCH "search-filter"` artifacts change form; answers identical), which
-is `anchored_match_unwrapped.md` §10's filed "ENG_ATTEMPT's own match-here form" and,
+is `dfa_engine/anchored_match_unwrapped.md` §10's filed "ENG_ATTEMPT's own match-here form" and,
 with LR-G12, one row across three routes (§7.7). L0 is a no-mover, so the cell omits
 `AT`; §8 Q7 carries the mover.
 
@@ -1188,7 +1188,7 @@ bench or real-world end-pinned backreference cell that pays the VM's attempt loo
   - FAIL CLOSED: `A_CALL` (a called body inherits the caller's captures, so a
     reference inside it can read `P`'s groups; refinable later by recursing into the
     callee with a cycle guard, not needed today), `A_VAR` (conservative: a variable
-    names a caller value, never a group, `variables_pattern.md`; kept because it
+    names a caller value, never a group, `variables_and_replace/variables_pattern.md`; kept because it
     costs nothing);
   - not built today, and FAIL CLOSED when built: group conditions (`(?(1)...)`) and
     callouts. Neither has a node kind, so neither reaches the switch; whichever lands

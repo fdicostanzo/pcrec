@@ -39,7 +39,7 @@ RELEVANT; if not, say why in one line.
   (`docs/dev/lanes/<lane>_report.md`) and edit the note in a separate,
   deliberate revision; mark corrections inline with the panel/round tag.
 - `*_d27_extract.md` files (`la_d27_extract.md`, `sr_d27_extract.md`,
-  `utf8_d27_extract.md`, `checkers_d27_extract.md` [CHECKERS] U2f) are the D27 blinded extracts of a
+  `utf8_d27_extract.md`, `checkers/checkers_d27_extract.md` [CHECKERS] U2f) are the D27 blinded extracts of a
   design note: regenerate ONLY by re-cutting from the source; never edit them
   independently of it.
 - `*_impl/` and `*_measurements/` directories are kept separate from the
@@ -73,8 +73,7 @@ Option sets, selection, cost
 Memory functions, kit, compound, iterator
 - `memfn/` — [MEMFN] design record (requirements, ISA selection, survey, integration revisions through 4.9, twins, Linux results, later r17 notes); own CLAUDE.md; revision history in `memfn/CLAUDE.md`.
 - `compound.md` — [COMPOUND] compound artifact (rev 2.2), first client [MATCH-SPLIT]; `compound/` — twin; `compound_callout_alignment.md` — compound/callout seams (D163 add. 5); `compound_entries.md` — every entry as a compound controller; `compound_entries/` — probes.
-- `inline_c_requirements.md` — [INLINE-C] REQUIREMENTS (no build go; full entry in NOTES.md).
-- `inline_c.md` — [INLINE-C] DESIGN, pattern side: one `A_CALLOUT` node, the trust gate, stages 0-5 (full entry in NOTES.md).
+- `inline_c/` — inline c design notes; its CLAUDE.md lists the files.
 - `match_split_requirements.md` — [MATCH-SPLIT] requirements; `match_split_pinonly.md` — SUPERSEDED (D163) by `compound.md`.
 - `findall_iterator/` — find-all iterator design, probes, I4 (its CLAUDE.md lists them). `MOVES.tsv` — old->new paths.
 - `kit_proof.md` — [KIT-VERIFY] U1 report without an engine; `kit_proof/` — evidence; `cover_cap.md` [COVER-CAP] cap lift.
@@ -82,12 +81,11 @@ Memory functions, kit, compound, iterator
 - `artifact_manager.md` — [ART-MGR] many-artifact catalog/loader direction document.
 
 Search, start, scan and engine optimization notes
-- `xcall.md` — [OPT-HYB-RESEED-XCALL]; `hyb_reseed.md` — [OPT-HYB-RESEED] (built).
+- `dfa_engine/` — dfa engine design notes; its CLAUDE.md lists the files.
 - `pf_know.md` — [PF-KNOW] what a prefilter proves to the VM.
 - `startset.md` + `startset/`, `where_to_start.md` + `where_to_start/`, `start_table.md` + `start_table/`, `start_landing.md`, `locate_finish.md` (D156), `revend.md` ([OPT-REVEND]), `endmark.md` + `endmark/` (D164) — the start/locate/finish family.
 - `litscan_s1.md`, `litscan_s4.md`, `litscan_k82b.md`, `litscan_k82h.md`, `compare_stack.md` — [OPT-LITSCAN] notes and the compare-stack coordination map.
 - `reqbyte_freq_pick.md`, `reqpos_2b.md` — [OPTLOOP.2] cycle-2 notes.
-- `premultiplied_dfa_table.md` [OPT-3], `offset_k_skip.md` [OPT-K], `artifact_size_term.md` [ART-SIZE] (+ `artsize_impl/`), `prefilter_count_independence.md` [OPT-4] (+ `opt4_impl/`), `opt5_step2_twopass.md` [OPT-5], `two_tier_entry.md` [OPT-1] step 2, `emitter_form.md` [ENG-FORM] (D82).
 - `alt_dispatch_study.md` — [ENG-ISL.S0] alternation-dispatch study (`studies/alt_dispatch/`).
 - `alt_normal_form.md` — [RUN-POS-SET] one rewrite owner for alternations and one description per fixed-width piece for facts; positions as sets at the seam; `run_pos_set_stage3_readiness.md` — stage 3 readiness (S2); `span_arms.md` — its REP, EMPTY, LOOKAROUND arms; `req_lookaround_arch.md` — L1-L3's arch note.
 - `stream/` — "one instruction stream" end state: `manifesto.md`, `roadmap.md`, `approach.md`, `arev.md`, `round1/` (full entry in NOTES.md).
@@ -98,10 +96,7 @@ Search, start, scan and engine optimization notes
 - `c3_three_way.md` — C3 tier narrowing (built); `tt4m_harness_batching.md` — [TT-4M] step 2b.
 
 Engines, bounded repeat, budgets
-- `engine_m4.md` — [M4.2] backtracking-VM design; `match_api_m4.md` — [M4.1] match-API freeze; `subst_template_design.md` — [M4-SUBST]; `design_callout_abi.md` — callout ABI (D38, paneled R21).
-- `k18_memo_design.md` + `k18_measurements/`; `eng_brep_design.md` + `eng_brep_measurements/`, `possessify_impl/`, `rungselect_impl/`, `counterk_impl/` — [ENG-BREP] lanes.
-- `anchored_match_unwrapped.md` — [ENG-ABS] second mechanism (unwrapped forward DFA).
-- `k23_impl/` (K23 / MRL design), `mrl_impl/` ([M4.6d]), `m46a_impl/` (budget calibration), `k24bisect_impl/` (K24), `m46e_impl/` ([M4.6e]).
+- `backtracking_vm/` — backtracking vm design notes; its CLAUDE.md lists the files.
 
 Modules (design notes with `*_measurements/` siblings)
 - `extension_design.md` — module/extension architecture (D34; Part II is the redesign of record); `design_notes_mod06.md` (`unicode-props`), `design_notes_mod07.md` (`--explain`).
@@ -110,15 +105,12 @@ Modules (design notes with `*_measurements/` siblings)
 - `cond_family.md` — [COND-FAMILY] survey; `cond_family_syntax_survey.md` — spellings; `predicates_draft.md` — spec (DRAFT); `joint_condition.md` — (RULED); `condition_kind.md` — condition as its own kind (EXPLORATION); `predicates_future.md` — parked ideas; `fact_consumers_inventory.md` — [FACT-READS].
 - `predicates/` — the predicate language as three base + details pairs (core, library, parked; own CLAUDE.md); `predicates_draft.md` stays the source until a section converts.
 - `rx_module.md` — patterns without rx literals: an `rx` construct module, a sequence operator (item 21; PROPOSED).
-- `dfa_captures_research.md` — [ENG-TDFA] captures without the VM.
-- `checkers_arch.md`, `checkers.md` — [CHECKERS] arch note; design (+ `checkers_model/`); `eng_compose_arch.md` — [ENG-COMPOSE] arch.
-- `min_fast.md` + `min_fast/` — [DFA-MIN-FAST] design (PR-1).
+- `checkers/` — checkers design notes; its CLAUDE.md lists the files.
 - `data_plan.md` — [DATA-PLAN] large data paid only where used, shared where repeated: pcrec's own UCD tables (A) and Unicode data in matchers (B) (PROPOSED); `data_plan/` — its instruments.
 - `uprop_more.md` — [UPROP-MORE] `\p{}` binary properties + Bidi_Class (PCRE2 catch-up) and Block/Age (extension) design (PROPOSED).
 - `utf8_design.md` + `utf8_measurements/` + `utf8_d27_extract.md` ([M5.0]); `ucp_design.md` + `ucp_measurements/` ([UCP]); `utf_valid_design.md` + `utf_valid_evidence/` ([UTF-VALID], D133); `encoding_data_layout.md`.
 - `definitions_table.md` — [DD-11]; `dd13_format/` — [DD-13] file format; `findings/` — [FINDINGS] (D83); `patfacts/` — [PATFACTS] (D120); `oracle_interface.md` — oracle interface/answer store.
-- `variables_common.md`, `variables_pattern.md`, `replace_design.md`, `variables_roadmap.md` — [VAR] design set (paneled r1, revised; pattern half landed 2026-09-23).
-- `subst_api_r4_draft.md` — [M4-SUBST] the DRAFT `docs/spec/subst_api.md` was generated from for `replace_design.md` §R4; RETIRED to a pointer: `subst_measurements/` — §R2 glue and §R4.13 `subst-extended` probes vs libpcre2.
+- `variables_and_replace/` — variables and replace design notes; its CLAUDE.md lists the files.
 - `design_registry_selectors.md` — SR-9 selectors (superseded by R6); `registry_built_status_memo.md` — registry built-status memo.
 - `m6read_samples/` — [M6-READ] approved sample commented artifacts (style of record).
 - `plan_row_bodies/` — long-form plan.md rows ([PLAN-LINT] step 2; the row is the status of record). `doc_index_format.md` + appendix — index + details (rev 3).

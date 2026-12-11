@@ -1,6 +1,6 @@
 APPROACH.md
 CHANGELOG.md
-docs/design/anchored_match_unwrapped.md
+docs/design/dfa_engine/anchored_match_unwrapped.md
 docs/design/artifact_manager.md
 docs/design/artifact_size_term.md
 docs/design/assertions_design.md
@@ -20,7 +20,7 @@ docs/design/emitter_form.md
 docs/design/encoding_data_layout.md
 docs/design/findings/design.md
 docs/design/frame_buffer_design.md
-docs/design/hyb_reseed.md
+docs/design/dfa_engine/hyb_reseed.md
 docs/design/litscan_k82b.md
 docs/design/litscan_k82h.md
 docs/design/litscan_s1.md
@@ -30,7 +30,7 @@ docs/design/m6read_samples/dfa_after.h
 docs/design/m6read_samples/dfa_before.h
 docs/design/m6read_samples/vm_after.h
 docs/design/m6read_samples/vm_before.h
-docs/design/match_api_m4.md
+docs/design/backtracking_vm/match_api_m4.md
 docs/design/memfn/integration.md
 docs/design/memfn/isa_evaluation.md
 docs/design/memfn/isa_selection.md

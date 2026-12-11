@@ -220,7 +220,7 @@ What the table says:
    table's accept arrays are indexed by cell, not by state.
    `rx_forward_is_accepting[29900]` holds 100 ones and 29,800 zeros. The two
    accept arrays are 59.8 KB of `\p{L}`'s 180 KB (33%). This is deliberate
-   (`premultiplied_dfa_table.md`: the probe reads the new premultiplied state
+   (`dfa_engine/premultiplied_dfa_table.md`: the probe reads the new premultiplied state
    with no divide). A per-state form would need a renumbering (accepting
    states contiguous, so that accepting means `state >= A`), and that would
    meet the top-of-range stop test and the dead row. Recorded as an idea with

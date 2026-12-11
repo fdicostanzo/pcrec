@@ -1,5 +1,5 @@
 # tests/lookaround/product_reseed.rxt -- [CHECKERS] U3 step 3d-B THE PRIMED
-# RESEED (docs/design/checkers.md, step 3d, unit 3d-B; lane u3bb): the
+# RESEED (docs/design/checkers/checkers.md, step 3d, unit 3d-B; lane u3bb): the
 # witnesses of a restart on a PRIMED machine whose RESEED decline admits it
 # (fact `s0-fresh` holds), each a product whose NEXT row re-seeds through the
 # start-index column at a MOVED landing:

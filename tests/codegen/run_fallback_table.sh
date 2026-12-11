@@ -739,7 +739,7 @@ echo "== (e) the drop notes: each fired size-cap rung's stderr note, in rung ord
 
 NOTE_HEAD='pcrec: note: the emitted-size cap forced a smaller artifact: dropped'
 NOTE_TAIL='. Raise --max-emit-bytes/--max-emit-code-bytes to keep the faster form, or accept the fit.'
-N_ANCH="$NOTE_HEAD the optional anchored match-here machine -- loses the [OPT-2] fast path -- <prefix>_match falls back to search-and-filter, which the anchored machine exists specifically to avoid (docs/design/anchored_match_unwrapped.md)$NOTE_TAIL"
+N_ANCH="$NOTE_HEAD the optional anchored match-here machine -- loses the [OPT-2] fast path -- <prefix>_match falls back to search-and-filter, which the anchored machine exists specifically to avoid (docs/design/dfa_engine/anchored_match_unwrapped.md)$NOTE_TAIL"
 N_PREM="$NOTE_HEAD the premultiplied DFA transition table -- slower per-byte scan dispatch, measured ~1.27x on scan-bound subjects (docs/dev/opt3_dfa_scan_measurement.md)$NOTE_TAIL"
 N_HO="$NOTE_HEAD the VM's required-run handoff -- the VM no longer jumps its attempts to the necessary run's next occurrence, measured up to ~2.5x more instructions where it is rare (docs/dev/lanes/reqvm1_report.md)$NOTE_TAIL"
 N_PF="$NOTE_HEAD the VM hybrid's prefilter -- the VM tries every start position itself, measured up to ~4x slower where matches are sparse (docs/dev/lanes/pfdrop_report.md)$NOTE_TAIL"

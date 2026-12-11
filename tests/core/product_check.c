@@ -1,7 +1,7 @@
 /* tests/core/product_check.c — [CHECKERS] U2b: the checker-product
  * mechanism (src/ir/dfa.c, the checker build in src/opt/dfamemo.c, the
  * `N_CHK` lowering in src/ir/nfa.c) against libpcre2, below any emitter
- * (docs/design/checkers.md §3.2-§3.5, §3.9's notempty root, §3.11's
+ * (docs/design/checkers/checkers.md §3.2-§3.5, §3.9's notempty root, §3.11's
  * families).
  *
  * The mechanism is DARK: no row of `pcrec_look_rows[]` hosts a lookaround as

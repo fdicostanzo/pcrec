@@ -156,7 +156,7 @@ static bool valid_prefix(const char *p)
  * name inside one translation unit. A new reservation is a row, never a
  * second refusal. `docs/spec/cli.md` lists the rows beside `-p`'s grammar.
  * Row 2 (`callout-bindings`, `rx_callout_<name>`) arrived with its first
- * producer ([INLINE-C] stage 1b, docs/design/inline_c.md §1.4). The binding
+ * producer ([INLINE-C] stage 1b, docs/design/inline_c/inline_c.md §1.4). The binding
  * NAME's own rule (no `__`) is the parser's, at the `(?C"name")` port
  * (src/parse/mod_callouts.c): it is a pattern fact, not a prefix one. */
 typedef struct {
@@ -1089,7 +1089,7 @@ static bool fit_collapse_applies(const FitSel *s)
  * ladder again, one budget over. K53: the artifact was refused by
  * an emitted-size cap and it CONTAINS a machine whose own design
  * says its cost is never allowed to become a diagnostic
- * (`docs/design/anchored_match_unwrapped.md` §2/§5.2). Drop it and
+ * (`docs/design/dfa_engine/anchored_match_unwrapped.md` §2/§5.2). Drop it and
  * re-emit; the caller gets an artifact that answers identically
  * and pays [OPT-2]'s reverse pass in `<prefix>_match`, which is
  * strictly better than the refusal it gets today.
@@ -1498,7 +1498,7 @@ static const FitRung fit_rungs[] = {
                 "loses the [OPT-2] fast path -- <prefix>_match "
                 "falls back to search-and-filter, which the "
                 "anchored machine exists specifically to avoid "
-                "(docs/design/anchored_match_unwrapped.md)" } },
+                "(docs/design/dfa_engine/anchored_match_unwrapped.md)" } },
     { .name = "drop-premul",        .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
       .applies = fit_premul_applies, .act = FIT_DROP_PREMUL, .on = FIT_L_SIZE,
       .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_TO_PREMUL, PCREC_NO_PREMUL_TABLE, 0,
@@ -4053,7 +4053,7 @@ int pcrec_harness_compile(const char *pattern, const pcrec_options *opt,
  * input: 1b's numbered callout declarations (`--callout N:attrs`), and
  * stage 2's code position (`#line`) and `--code-header` lines, plus the
  * harness lever's options when `in->harness` is set. There is no library
- * member for the declarations or the headers in v1 (docs/design/
+ * member for the declarations or the headers in v1 (docs/design/inline_c/
  * inline_c.md §2.2, §3.3; [IFACE-PUSH]). */
 int pcrec_compile_in(const char *pattern, const pcrec_options *opt,
                      const PcrecEmitIn *in, pcrec_output *out,

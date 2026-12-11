@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""population.py -- the census's captures-only class (docs/design/dfa_captures/
+"""population.py -- the census's captures-only class (docs/design/dfa_engine/dfa_captures/
 capture_forced.tsv, engine_nc == dfa: 815 rows) through the spike.
 
 Per row: admission into the spike's subset (or the reason it is out), then
@@ -26,7 +26,7 @@ import tdfa
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-TSV = os.path.join(ROOT, "docs", "design", "dfa_captures", "capture_forced.tsv")
+TSV = os.path.join(ROOT, "docs", "design", "dfa_engine", "dfa_captures", "capture_forced.tsv")
 TESTS = os.path.join(ROOT, "tests")
 BENCH = os.environ.get("BENCH", "/home/pcrec/projects/pcrec-bench/bench")
 PCREC = oracle.PCREC

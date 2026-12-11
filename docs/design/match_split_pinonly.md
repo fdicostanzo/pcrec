@@ -142,7 +142,7 @@ are exactly P's non-floor paths. `f` is the floor: 0 when S is the only floor ki
   and the documented loss of `match_api.md` §3.1.3. On `"xend"` the walk gives `(1,4)`. On
   `"x"` it gives no second match. On `"end\n"`, the walk seeded at `n−1` reaches 0, but it is
   floored at 1, so `(0,0)` only, as today. NOTEMPTY (the emitted substitution loop of
-  `replace_design.md` §3.8, and [FINDALL-NEXT]): the restriction is FINISH's. The floor
+  `variables_and_replace/replace_design.md` §3.8, and [FINDALL-NEXT]): the restriction is FINISH's. The floor
   attempt runs the full machine, so under "empty not permitted" it finds `(0,3)` itself. A
   future NOTEMPTY mode carries one obligation: if FINISH rejects an E candidate at `s*` (an
   empty E match), the walk must be retaken from `s* + 1`. No such mode exists today.

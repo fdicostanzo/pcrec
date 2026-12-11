@@ -59,7 +59,7 @@ fix.** It carries the analysis, the strategy ladder, the measurements that
 picked between the candidates, a termination argument, and the validation plan
 an implementation lane should execute.
 
-Written against `engine_m4.md` §2.5 (the rung ladder), §5.2 (the
+Written against `backtracking_vm/engine_m4.md` §2.5 (the rung ladder), §5.2 (the
 verdict-discharging rewrite socket) and §6.3/§6.4 (disjoint-follow
 possessification, "built M4.6"), and against the plan row's own rulings and
 three amendments.
@@ -73,7 +73,7 @@ entered `src/`, `build/`, or the known-fail ratchet's line of sight.
 
 ## 0. How to read this
 
-### 0.1 Claim marking (house style, inherited from `k18_memo_design.md`)
+### 0.1 Claim marking (house style, inherited from `backtracking_vm/k18_memo_design.md`)
 
 Every claim below is marked **STRUCTURAL** (follows from the code's own
 construction, and the note says which construction), **MEASURED** (a number
@@ -758,7 +758,7 @@ the two engines possessify different sets is not a compatibility defect,
 because both compute the same answers.
 
 **Where this note's rule and pcrec's own prior design disagree** [R24 C-F1].
-`engine_m4.md` §6.3 names disjoint-follow possessification as "the one real
+`backtracking_vm/engine_m4.md` §6.3 names disjoint-follow possessification as "the one real
 piece of new analysis M4.6 owes" and states it in exactly the form §2.4
 measured unsound; §6.4's status table calls it "designed, built M4.6". Both
 are now annotated in place to point here, and §2.5's `z(ab)*y` example is
@@ -789,7 +789,7 @@ of the 5 rungs. What exists in `emit_vm.c` today is a two-way choice made per
 cursor; everything else falls through to frames, bounded or unbounded. D46
 stamps the choice per quantifier and `--emit-ir` reports it.
 
-**A naming note, because this note and `engine_m4.md` count rungs
+**A naming note, because this note and `backtracking_vm/engine_m4.md` count rungs
 differently** [R24 C-F3]. `--emit-ir` stamps the three values `cursor`,
 `frames-bounded` and `frames-unbounded`, and the census below is keyed on
 those stamps — so "cursor" here is an EMITTED-STRATEGY name, not a ladder

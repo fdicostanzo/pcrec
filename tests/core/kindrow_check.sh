@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tests/core/kindrow_check.sh ROOT [WORKDIR] — [INLINE-C] stage 1a THE
 # PER-KIND ATTRIBUTE ROW IS COMPLETE (src/core/kindrow.def;
-# docs/design/inline_c.md §1.8): every `AKind` has exactly one row, in enum
+# docs/design/inline_c/inline_c.md §1.8): every `AKind` has exactly one row, in enum
 # order, and a kind without a row FAILS TO COMPILE.
 #
 # The promise is a COMPILER property (internal.h builds `pcrec_kind_row`'s

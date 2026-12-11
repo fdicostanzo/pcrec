@@ -1,5 +1,5 @@
 # S1358 -- [M4-SUBST] (lane substb2 re-anchored it on the R4 interface;
-# docs/design/replace_design.md §R4, docs/spec/subst_api.md).
+# docs/design/variables_and_replace/replace_design.md §R4, docs/spec/subst_api.md).
 #
 # Plant: with no map, the check passes a numbered reference up to ngroups + 1 whatever ncaps delivers.
 # Witness: the `nosuchnum` cell (`$1$2` on `(a)`): the nmchk arm (the check with no map) wants MISSING_REF row 1.

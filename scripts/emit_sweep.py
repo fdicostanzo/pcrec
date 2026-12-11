@@ -1118,7 +1118,7 @@ def compile_stream_ir(pcrec_bin, pattern, timeout, extra=()):
     return ok, (out if ok else None), ("" if ok else _err_tail(err))
 
 
-# [CHECKERS] U3 step 3 THE DECLINE NORMALIZER (docs/design/checkers.md U3,
+# [CHECKERS] U3 step 3 THE DECLINE NORMALIZER (docs/design/checkers/checkers.md U3,
 # GU1, r194 F1; `--decline-normalize`): a compile whose lookaround DFA was
 # DECLINED differs from today's ONLY in THE STAMP LINE SET, and this is ONE
 # table of (stream kind, line pattern) rows built from that set's two

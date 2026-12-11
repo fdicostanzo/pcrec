@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # tests/checkers_d27/run_checkers_d27.sh -- `make test-checkers-d27`: the D27 blinded spec-first
-# cells for [CHECKERS]' caller-visible promises (docs/design/checkers_d27_extract.md).
+# cells for [CHECKERS]' caller-visible promises (docs/design/checkers/checkers_d27_extract.md).
 #
 # Runs gen.py (~140k cells; every cell compares pcrec's artifact or refusal with libpcre2 or with
 # the extract's stated engine/diagnostic) and fails if any cell does not hold, printing findings.tsv.

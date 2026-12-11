@@ -1,5 +1,5 @@
 # tests/callouts/shapes.rxt — module `callouts`' NAMED SHAPES ([INLINE-C]
-# stage 1b; docs/spec/match_api.md §11; docs/design/inline_c.md §9.1).
+# stage 1b; docs/spec/match_api.md §11; docs/design/inline_c/inline_c.md §9.1).
 #
 # Every binding named here is a row of behaviors.h, defined in stubs.c and
 # linked into each driver through this directory's harness.manifest. The

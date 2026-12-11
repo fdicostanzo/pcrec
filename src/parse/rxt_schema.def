@@ -224,7 +224,7 @@ PCREC_RXT_SCHEMA(BLOCK, "gp",             CASE,  0, NONE,  REPEAT,      "", FORM
 PCREC_RXT_SCHEMA(BLOCK, "gu",             CASE,  0, NONE,  REPEAT,      "", FORMAT, PCREC,       1)
 
 /* [VAR] module `vars`' TWO BINDING LINES ([VAR] M10, 2026-09-23;
- * `docs/design/variables_common.md` §3.5, spelling ruled by the manager under
+ * `docs/design/variables_and_replace/variables_common.md` §3.5, spelling ruled by the manager under
  * DD-13b). ONE LINE PER VARIABLE PER BLOCK, block-scoped and repeatable, and
  * the SAME two lines serve BOTH consumers — a block that matches a pattern
  * and (when the replacement side lands) a block that substitutes read them

@@ -610,7 +610,7 @@ landmark behind an unbounded prefix. Add it as one row family with:
 - a PREFIX reverse machine (`pcrec_build_nfa` over `P`'s sub-tree, reverse,
   exact; the existing minimizer and emitter), seeded at the hit;
 - two hats: the DFA hat runs the anchored forward machine from `s*` (the shipped
-  `anchored_match_unwrapped.md` entry); the VM hat runs one anchored attempt —
+  `dfa_engine/anchored_match_unwrapped.md` entry); the VM hat runs one anchored attempt —
   the VM's FIRST prefilter for backref/linked-call patterns;
 - a give-up that is a HANDOFF (§2.7's `fallback`): on a tripped forward-verify
   guard, the current `s*` becomes the unanchored scan's startpos. One more row in

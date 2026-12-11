@@ -3,7 +3,7 @@
 **[INLINE-C] stage 2, 2026-10-27.** ``(?C`c: ...`)``: a code segment in the
 pattern, compiled into the artifact as a file-local function the site calls
 through the ONE call form. Contract `docs/spec/match_api.md` §11.9-§11.10;
-design `docs/design/inline_c.md`. `make test-code` runs `run_code_tests.sh`
+design `docs/design/inline_c/inline_c.md`. `make test-code` runs `run_code_tests.sh`
 (mech arm `code`). The `(?{ ... })` spelling is row [SCANNER-DOGFOOD]'s.
 
 ## Files

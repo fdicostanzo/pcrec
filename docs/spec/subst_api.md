@@ -29,7 +29,7 @@ header's shared types block (§3¶8, §7¶3). The larger shared functions (the
 by-name helper, the flatten, the replace-all function and the case mapping)
 are in one SUPPORT UNIT, which a program compiles once, and only when it uses
 one of them (§10). Background, informational only:
-`docs/design/replace_design.md` §R4.
+`docs/design/variables_and_replace/replace_design.md` §R4.
 
 <a id="s1"></a>
 ## 1. The artifact
@@ -871,7 +871,7 @@ reads the subject and the variables, and never writes them.
 <a id="s7-p1a"></a>[7¶1a] **No overlap.** `o->scratch[0, scap)` must not overlap the subject,
 any variable's bytes, `pc[0, cap)`, `caps` or `o` itself, and `pc` must not
 overlap any of those either; otherwise the behaviour is UNDEFINED. An
-in-place caller (`docs/design/replace_design.md` §R4.8) keeps its scratch and
+in-place caller (`docs/design/variables_and_replace/replace_design.md` §R4.8) keeps its scratch and
 its piece array apart from the buffer it rewrites.
 
 <a id="s7-p2"></a>[7¶2] **After a negative return,** `n`, `sn` and `prev` are as

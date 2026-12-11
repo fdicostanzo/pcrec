@@ -1,5 +1,5 @@
 # tests/lookaround/product_edge.rxt -- [CHECKERS] U2e-2 (d) EDGE-EMIT
-# (docs/design/checkers.md, "U2e-2: the emitter", item (d) and gate item 3a):
+# (docs/design/checkers/checkers.md, "U2e-2: the emitter", item (d) and gate item 3a):
 # the FOURTH emitter commit's own file. Every block is a lookbehind hosted as
 # a checker PRODUCT on a REVERSE-PASS artifact (a fixed-width host takes
 # `end-minus-width` and never reads the edge: green by construction, r167

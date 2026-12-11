@@ -137,7 +137,7 @@ that live here because an error in them is silent (wrong answers, no warning).
   [DFA-MIN-FAST]); rebuild kept verbatim. Full entry in NOTES.md.
 - startanch.c, endwin.c — MOVED to `src/facts/` ([PATFACTS] step 3.0, D126); entries in
   src/facts/CLAUDE.md.
-- callout.c — [INLINE-C] module `callouts`' pass: site numbering, firing classes and `once`, position refusals, numbered-callout declarations; the `once` advice table (one row per culprit kind) and its verdict on the fix, asked only when a message is wanted (possessify's survey on a hypothetical seal, a lookaround retry predicate, a bounded witness builder).
+- callout.c — [INLINE-C] module `callouts`' pass: site numbering, firing classes and `once`, position refusals, numbered-callout declarations. Full entry in NOTES.md.
 - reqbyte.c — DELETED ([FINDINGS] B1 = [PATFACTS] 3.1, D126): walk -> `src/facts/req.c`, picks -> `src/core/findings.c`; its still-binding rules are in NOTES.md.
 
 ## Per-topic entries (kept as one-line tags; cited by tests/mech sabotage rows)
@@ -146,7 +146,7 @@ that live here because an error in them is silent (wrong answers, no warning).
 
 ## Pointers
 
-APPROACH.md §5; docs/design/engine_m4.md (§2.5, §5.1, §5.2, §6.1); eng_brep_design.md;
+APPROACH.md §5; docs/design/backtracking_vm/engine_m4.md (§2.5, §5.1, §5.2, §6.1); eng_brep_design.md;
 atomic_groups_design.md; subroutines_design.md (§3-§5, §8-§9); lookaround_design.md;
 utf8_design.md §2; offset_k_skip.md; opt5 docs (docs/dev/opt5_step0_profile.md,
 docs/design/opt5_step2_twopass.md); poss_arms.md; dec_fallback.md; reqpos_2b.md;

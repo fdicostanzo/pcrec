@@ -1,6 +1,6 @@
 /* src/core/frame.c — [CHECKERS] U2c-2 THE RECOVERY FRAME: one mechanism for
  * every landing of a non-local exit inside a compile ATTEMPT
- * (docs/design/checkers.md §3.11, "The ONE decline exit"; decisions.md D109
+ * (docs/design/checkers/checkers.md §3.11, "The ONE decline exit"; decisions.md D109
  * addendum 2026-12-03, which records the owner's frame-unwind direction in
  * full: "Can we standardize the policy like (illustrative not proscribed)
  * the target knows to unwrap the arenas to that point. I'd rather not have

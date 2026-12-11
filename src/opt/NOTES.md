@@ -121,7 +121,7 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
 
 - minimize.c — DFA minimization as the coarsest stable partition, computed by
   `pcrec_refine_coarsest` (`src/ir/partition.c`, n log n, [VL08]/[Val12];
-  docs/design/min_fast.md). Labels: byte classes 0..ncls-1, the EOL view (ncls)
+  docs/design/dfa_engine/min_fast.md). Labels: byte classes 0..ncls-1, the EOL view (ncls)
   and the END view (ncls+1, ALWAYS present: with no `endvar` it duplicates EOL and
   splits nothing), both resolved through the EOL chain; a dead edge is no
   transition (partial function). The initial partition is built by the primitive
@@ -131,3 +131,7 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
   `s0`/`s1u[]`/`s1g[]`) is unchanged and depends on the final partition only, so
   output is byte-identical to Moore's. Moore needed O(n) rounds on a chain (K25,
   now FIXED); tests/resource Section 1d is the witness, sabotage S3664 its reach.
+
+## Moved out of CLAUDE.md (dirmove2, 2026-12-11; [DESIGN-DIRS] R-4 de-bulk)
+
+- callout.c — [INLINE-C] module `callouts`' pass: site numbering, firing classes and `once`, position refusals, numbered-callout declarations; the `once` advice table (one row per culprit kind) and its verdict on the fix, asked only when a message is wanted (possessify's survey on a hypothetical seal, a lookaround retry predicate, a bounded witness builder).

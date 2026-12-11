@@ -104,7 +104,7 @@ enum {
      * K) arrive with the strategies they deny. */
     PCREC_NO_POSSESSIFY = PCREC_BIT(4),
     /* [ENG-BREP] `-fno-revdet`: DENY the REVERSE-DETERMINISTIC rung
-     * (docs/design/engine_m4.md §2.5, D47.3), the second member of the family
+     * (docs/design/backtracking_vm/engine_m4.md §2.5, D47.3), the second member of the family
      * the bit above opened.
      *
      * Same shape and same reasons. The rung changes no answer — a quantifier
@@ -141,7 +141,7 @@ enum {
      * sweep and by the strategy's own N-independence instead. */
     PCREC_NO_COUNTER    = PCREC_BIT(6),
     /* [M4.6d] `-fno-length-prune`: DENY MINIMUM-REMAINING-LENGTH pruning
-     * (docs/design/k23_impl/k23_design.md, D51 ruling 1), the family's FOURTH
+     * (docs/design/backtracking_vm/k23_impl/k23_design.md, D51 ruling 1), the family's FOURTH
      * member and D46's controllability half for this optimization.
      *
      * Same shape and same reasons as the three above, with one difference
@@ -154,7 +154,7 @@ enum {
      * capture slot (§7.4's pcrec-vs-pcrec instrument). */
     PCREC_NO_LENGTH_PRUNE = PCREC_BIT(7),
     /* [M4.6f] `-fno-prefilter`/`-fprefilter`: the D46 close-out for the
-     * PREFILTER axis (docs/design/engine_m4.md §6.1/§4.7, D46/D47.3).
+     * PREFILTER axis (docs/design/backtracking_vm/engine_m4.md §6.1/§4.7, D46/D47.3).
      *
      * A DIFFERENT SHAPE from the four bits above, and deliberately so.
      * Those deny a per-QUANTIFIER strategy, which is why D47.3 rules DENY
@@ -322,7 +322,7 @@ enum {
      * is checked against. */
     PCREC_NO_TIERED_ENTRY = PCREC_BIT(14),
     /* [OPT-3] `-fno-premul-table`: DENY the PRE-MULTIPLIED DFA TRANSITION
-     * TABLE (docs/design/premultiplied_dfa_table.md, docs/spec/tuning.md
+     * TABLE (docs/design/dfa_engine/premultiplied_dfa_table.md, docs/spec/tuning.md
      * §2.13), D46's controllability half for the DFA scan's table-form axis.
      *
      * WHAT IT DENIES. A DFA scan's transition table normally holds
@@ -405,7 +405,7 @@ enum {
      * emits a THIRD machine instead: the same subset construction over the
      * same NFA, rooted at the pattern's own first state rather than at the
      * start-anywhere self-loop, run forward from `ctx->pos` with no reverse
-     * pass and no candidate skip (docs/design/anchored_match_unwrapped.md).
+     * pass and no candidate skip (docs/design/dfa_engine/anchored_match_unwrapped.md).
      *
      * ANSWER-IDENTITY-preserving, and the argument is §3.3 of that note: the
      * wrapped machine's state is the anchored machine's state followed by the
@@ -988,7 +988,7 @@ enum {
  * reason. */
 #define PCREC_NO_CLS_PACK PCREC_BIT(38)
 /* [OPT-HYB-RESEED] the VM hybrid's ADAPTIVE retry re-seed
- * (docs/spec/tuning.md §2.35, docs/design/hyb_reseed.md). When the hybrid's
+ * (docs/spec/tuning.md §2.35, docs/design/dfa_engine/hyb_reseed.md). When the hybrid's
  * prefilter answers for a LARGER language than the pattern's (a lookaround or
  * a cut erased, or the count collapse), an attempt can fail at a prefilter
  * answer; the retry then either steps one character or asks the prefilter
@@ -1314,7 +1314,7 @@ enum {
     ((word) = (uint32_t)(((word) & ~(3u << (2u * (unsigned)(cls)))) |        \
                          (((uint32_t)(v) & 3u) << (2u * (unsigned)(cls)))))
 
-/* [M4.5b] (docs/design/engine_m4.md §5.6): the per-pattern engine override.
+/* [M4.5b] (docs/design/backtracking_vm/engine_m4.md §5.6): the per-pattern engine override.
  * AUTO is APPROACH §2's "automatic per pattern"; the other two are diagnostic
  * (reproduce a bug, measure the hybrid against VM-only) and REFUSE cleanly
  * rather than falling back silently. PCREC_ENGINE_VM additionally DISABLES
@@ -1798,7 +1798,7 @@ void pcrec_default_options(pcrec_options *opt);
 int pcrec_compile(const char *pattern, const pcrec_options *opt,
                   pcrec_output *out, pcrec_error *err);
 
-/* Generated searcher contract, RESHAPED at [M4.4] (D44.2, docs/design/
+/* Generated searcher contract, RESHAPED at [M4.4] (D44.2, docs/design/backtracking_vm/
  * match_api_m4.md §1.0) — the prior `<prefix>_span` out-struct form is
  * RETIRED, with no compatibility alias, in favor of a caps-array parameter
  * that is already the FINAL shape (<PREFIX>_NCAPS simply grows from 1 upward at
@@ -1887,7 +1887,7 @@ int pcrec_compile(const char *pattern, const pcrec_options *opt,
  * surface, exactly like `<prefix>_search` itself. The CONTRACT for all of
  * this — every entry point, the give-up codes, capture semantics, the
  * reflection surface — is docs/spec/match_api.md, which is authoritative;
- * docs/design/match_api_m4.md is the design record behind it.
+ * docs/design/backtracking_vm/match_api_m4.md is the design record behind it.
  *
  * The one-shot search form above is the WHOLE generated search contract
  * today. The streaming interface APPROACH.md §6 specifies (<prefix>_stream_init/

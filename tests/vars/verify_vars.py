@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tests/vars/verify_vars.py — module `vars`' PATTERN-SIDE ORACLE
-([VAR] M10; docs/design/variables_common.md §3.6).
+([VAR] M10; docs/design/variables_and_replace/variables_common.md §3.6).
 
 WHAT IT CHECKS, AND WHY IT IS NOT THE CORPUS AGAIN. Every `m`/`n` cell in
 tests/vars/ is scored by the harness against an expectation a human wrote.

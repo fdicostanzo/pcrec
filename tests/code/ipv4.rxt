@@ -1,4 +1,4 @@
-# tests/code/ipv4.rxt — UC-1a and UC-1b (docs/design/inline_c_requirements.md
+# tests/code/ipv4.rxt — UC-1a and UC-1b (docs/design/inline_c/inline_c_requirements.md
 # DT-1.1..DT-1.6): an IPv4 dotted quad whose octets a code segment checks.
 # Module `code-c` ([INLINE-C] stage 2; docs/spec/match_api.md §11.9): the
 # grant is this directory's harness.manifest `allow-code c`; octet.h is found

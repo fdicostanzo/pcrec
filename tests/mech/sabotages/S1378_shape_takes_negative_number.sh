@@ -1,5 +1,5 @@
 # S1378 -- [M4-SUBST] (lane substb2 re-anchored it on the R4 interface;
-# docs/design/replace_design.md §R4, docs/spec/subst_api.md).
+# docs/design/variables_and_replace/replace_design.md §R4, docs/spec/subst_api.md).
 #
 # Plant: the by-name helper takes a numbered reference below 1 (-1 then reads as PCREC_SUBST_NOGROUP).
 # Witness: the driver's unit line: a reference numbered -1 must be MISSING_REF.

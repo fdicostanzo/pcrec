@@ -1,6 +1,6 @@
 # lib — public library API
 
-The only header installed for embedding pcrec as a library (`pcrec.h`). Declares the FOUR public functions (`pcrec_compile`, `pcrec_output_free`, `pcrec_default_options`, `pcrec_limits_tsv`) and the options/output/error structs. Sole public interface; everything under `src/` is internal. Generated code has no runtime dependency on pcrec. Types of the generated artifacts (`rx_ctx`, `rx_matchfn`, `rx_info`, ...) live in the GENERATED .c/.h, per artifact, never here (`docs/spec/match_api.md`, `docs/design/match_api_m4.md`).
+The only header installed for embedding pcrec as a library (`pcrec.h`). Declares the FOUR public functions (`pcrec_compile`, `pcrec_output_free`, `pcrec_default_options`, `pcrec_limits_tsv`) and the options/output/error structs. Sole public interface; everything under `src/` is internal. Generated code has no runtime dependency on pcrec. Types of the generated artifacts (`rx_ctx`, `rx_matchfn`, `rx_info`, ...) live in the GENERATED .c/.h, per artifact, never here (`docs/spec/match_api.md`, `docs/design/backtracking_vm/match_api_m4.md`).
 
 ## Standing rules
 
@@ -30,6 +30,6 @@ The only header installed for embedding pcrec as a library (`pcrec.h`). Declares
 
 ## Pointers
 
-`docs/spec/match_api.md`, `docs/spec/tuning.md`, `docs/spec/limits.md`, `docs/spec/findings.md`; `docs/design/match_api_m4.md`, `docs/design/engine_m4.md` (§4.6, §6.1); `src/core/axes.def`, `src/core/limits.def`; D18, D42, D43.2, D44, D46, D47.3, D49, D58, D60, D76, D77, D90, D94, D115, D133, D148, D156; cli/CLAUDE.md; src/gen/CLAUDE.md (mask paragraph).
+`docs/spec/match_api.md`, `docs/spec/tuning.md`, `docs/spec/limits.md`, `docs/spec/findings.md`; `docs/design/backtracking_vm/match_api_m4.md`, `docs/design/backtracking_vm/engine_m4.md` (§4.6, §6.1); `src/core/axes.def`, `src/core/limits.def`; D18, D42, D43.2, D44, D46, D47.3, D49, D58, D60, D76, D77, D90, D94, D115, D133, D148, D156; cli/CLAUDE.md; src/gen/CLAUDE.md (mask paragraph).
 
 History (long narrative, dated notes, measurements, per-lane records; not auto-injected): docs/dev/history/claude_md/lib.md

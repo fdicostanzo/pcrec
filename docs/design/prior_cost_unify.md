@@ -521,10 +521,10 @@ Columns:
 | DU.skip_byte, DR.skip_byte, DR.step_byte | — | UNMEASURED | — | M2.10 (`emit_dfa.c:4766-4776`): a reverse byte-at-a-time skip lost ~27% to the reverse table walk, i.e. DR.skip ≥ DR.step on that cell |
 | DA.* | — | UNMEASURED | — | no member prices the attempt route |
 | DR.walk_byte | — | UNMEASURED | rev-end timed whole-call only (O-96, K103/K104; rewtwin) | read by u2 and u4 |
-| VL.attempt | 1.6 ns | MEASURED, Mac M1, gcc-16, scratch | `hyb_reseed.md` §3 | |
+| VL.attempt | 1.6 ns | MEASURED, Mac M1, gcc-16, scratch | `dfa_engine/hyb_reseed.md` §3 | |
 | VF.attempt | 8.6 ns | MEASURED, Mac M1 | same | |
 | HY.reseed | ~25 ns, "about constant" | MEASURED, Mac M1 | same | |
-| VL/VF R4 `gap` | 16 / 4 bytes | **MEASURED crossover: the smallest of its class's witnesses** (frameless 16 from 16/26/30 B; framed 4 from `(?<=a\|é)x`'s ~3 B, with `(?<!日)本` crossing at 9-12 B) | `hyb_reseed.md:96-101`, `emit_vm.c:11033` | **not a cost cell, and not derived.** ⌈reseed/attempt⌉ is REFUTED by its own table (frameless 16 vs 16/26/30; framed (?<!日)本 ≈13 vs 9-12). It stays in `vm_reseed_cal`, owned by the runtime-arm family (§4.4). A gap formula needs a model reproducing 26/30 first |
+| VL/VF R4 `gap` | 16 / 4 bytes | **MEASURED crossover: the smallest of its class's witnesses** (frameless 16 from 16/26/30 B; framed 4 from `(?<=a\|é)x`'s ~3 B, with `(?<!日)本` crossing at 9-12 B) | `dfa_engine/hyb_reseed.md:96-101`, `emit_vm.c:11033` | **not a cost cell, and not derived.** ⌈reseed/attempt⌉ is REFUTED by its own table (frameless 16 vs 16/26/30; framed (?<!日)本 ≈13 vs 9-12). It stays in `vm_reseed_cal`, owned by the runtime-arm family (§4.4). A gap formula needs a model reproducing 26/30 first |
 | VL/VF block, cap, first | 64/1024/64, 16/64/2 | chosen settings, except frameless `first` (one pattern) | `vm_reseed_cal` | the runtime-arm family's parameters (§4.4) |
 | *.scan_byte | `C_MEMCHR` 0.055 c/B, `C_BITMAP` 1.16 c/B | MEASURED Zen 1 glibc AVX2 | `prefix_k.c:65-66` | KIT-ESTIMATE (§3.4, Q1) |
 | VL/VF resume, work_byte, frame, trail | — | UNMEASURED in this plane | K102's numbers are COUNTS | [EFFORT-BUDGET]'s study |

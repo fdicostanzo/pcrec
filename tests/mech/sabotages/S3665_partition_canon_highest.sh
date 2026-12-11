@@ -1,5 +1,5 @@
 # S3665 -- [DFA-MIN-FAST] B1, design row S-c (lane minbuild, 2026-12-01;
-# docs/design/min_fast.md §"Sabotage rows"): pcrec_partition_canon ranks blocks
+# docs/design/dfa_engine/min_fast.md §"Sabotage rows"): pcrec_partition_canon ranks blocks
 # by their HIGHEST element instead of their lowest (contract (e)).
 #
 # Not an emitted-byte net: minimize.c's kept rebuild re-ranks by lowest member

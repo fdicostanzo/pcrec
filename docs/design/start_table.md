@@ -359,7 +359,7 @@ Three postures exist today, and the refactor writes each down per row:
 - `ONE_WAY`: the row skips VM attempts the deny arm runs, so a give-up may become
   an answer, never the reverse (D148 Q6 + Q-R3: steps, work, frames, trail, the
   `_in` buffers). Rows: `first-class` (VM hat), the `anchored`/`gstart` VM bound
-  rows, `adaptive-dense`/`adaptive` (`hyb_reseed.md` §4's contract), `ceiling`.
+  rows, `adaptive-dense`/`adaptive` (`dfa_engine/hyb_reseed.md` §4's contract), `ceiling`.
 - `FIXED`: the row must never move the give-up surface. Rows: `handoff`
   (Frank's Q10: declined on a count-collapsed prefilter so the deny flag never
   moves it), and PRESENCE's route-keyed `noscan` payload, K65 set-rest and K66
@@ -1689,7 +1689,7 @@ sabotage rows. Nothing below is built by the refactor. Each declares its
   row from `where_to_start.md` §2.6's mutation table.
 - **Mapping:** `EXACTREV`; `hands = CAND`, and on give-up `LOWER` (edge E11).
   **Give-up:** `ONE_WAY` (D151 Q4). **Hat:** DFA: the anchored forward machine
-  from `s*` (`anchored_match_unwrapped.md`'s entry). VM: one anchored attempt.
+  from `s*` (`dfa_engine/anchored_match_unwrapped.md`'s entry). VM: one anchored attempt.
 - **Slot FIRST, one row** `handoff-rev`, before F1: the candidate loop's
   give-up hands the current `s*` to the unanchored scan as its startpos
   (`where_to_start.md` §2.7's measured `fallback`), a `LOWER` handoff whose

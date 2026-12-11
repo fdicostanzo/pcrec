@@ -1,7 +1,7 @@
 # studies/hyb_reseed_cal/bakeoff/ — [OPT-HYB-RESEED-FORM] A2's form bake-off
 
 Lane `rsform` (2026-10-03). The x86 gcc+clang bake-off that picks A2's
-emitted form before any emitter text is written (`docs/design/xcall.md` §4
+emitted form before any emitter text is written (`docs/design/dfa_engine/xcall.md` §4
 A2 and §6; manager ruling on §7 Q4). Scratch tier; nothing here is built by
 `make` or run by `make test`. Run instructions: `README.md`.
 

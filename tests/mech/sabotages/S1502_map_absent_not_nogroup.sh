@@ -1,4 +1,4 @@
-# S1502 -- [M4-SUBST] (lane substb2; docs/design/replace_design.md §R4,
+# S1502 -- [M4-SUBST] (lane substb2; docs/design/variables_and_replace/replace_design.md §R4,
 # docs/spec/subst_api.md §3¶15).
 #
 # Plant: under PCREC_SUBST_MAP_ABSENT the helper maps a reference the rx lacks to slot 0, not PCREC_SUBST_NOGROUP.

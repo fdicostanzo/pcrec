@@ -88,7 +88,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     filed: 2026-12-01 manager, ruling on review r128
     status (2026-12-01): designed as min_fast.md B3; split off by r128's ruling: needs the dedupe of repeated sets ([^a]{0,31000} +26% without it) and the island fix
     next: after B1+B2 land; its own design check (dedupe of repeated sets; isl_na readers; a sweep that sees island machines)
-    refs: docs/design/min_fast.md (B3); docs/dev/reviews/2026-12-01-r128-minfast.md (COMPLEXITY-2, SOUNDNESS-1/-2, READINESS-5)
+    refs: docs/design/dfa_engine/min_fast.md (B3); docs/dev/reviews/2026-12-01-r128-minfast.md (COMPLEXITY-2, SOUNDNESS-1/-2, READINESS-5)
   - [KSET-QUAD] STATE:not-started — kset.c's wdrain/wclose quadratic on counted word alternations
     filed: 2026-12-01 manager, from lane minfast (found after the minimization prototype removed the larger cost)
     status (2026-12-01): measured, not designed: (?:get|post|...){1,k} 7.25 s at k=2000; also non-merging (?:[^"]|\\")\{1,n\} (r128 COMPLEXITY-4)
@@ -213,8 +213,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-09-23 Frank
   status (2026-10-26): pattern half MERGED (809aab12, module `vars`); M9 gate MET: [M4-SUBST] core landed 9ae59f5d4 (replace half = compiled substitution); M9 itself not started. Long form and older status: docs/design/plan_row_bodies/VAR.md
   ready: M9, variables in the replacement (the replace half); before it landed: pattern half 809aab12 (module vars) and the M9 gate [M4-SUBST] core 9ae59f5d4; priority over not-started work when the close-out freeze lifts (Frank 2026-11-10)
-  refs: docs/design/plan_row_bodies/VAR.md; docs/spec/vars.md; docs/design/variables_common.md; decisions D6 D77 D121; known_issues K50
-  shell-style variable insertion (bash/zsh syntax, `${name}`, `:-`/`:+`) for patterns and replacements, one common variable design plus two consumers: docs/design/variables_common.md, variables_pattern.md, replace_design.md, variables_roadmap.md (reports vardesign, varmvp, vartriage, varfollow). The central claim, which survived every panel lens: a pattern variable IS a backreference with a caller-supplied span (so caseless is the backref's own compare). ABSORBED [FEAT-VAR] (SUPERSEDED 2026-10-12): its four design questions are answered ((b)(c) answered, (d) a signature change, (a) the DFA string-edge variant stays deferred). FULL TEXT (long-form charter and history, moved 2026-10-12): docs/design/plan_row_bodies/VAR.md.
+  refs: docs/design/plan_row_bodies/VAR.md; docs/spec/vars.md; docs/design/variables_and_replace/variables_common.md; decisions D6 D77 D121; known_issues K50
+  shell-style variable insertion (bash/zsh syntax, `${name}`, `:-`/`:+`) for patterns and replacements, one common variable design plus two consumers: docs/design/variables_and_replace/variables_common.md, variables_pattern.md, replace_design.md, variables_roadmap.md (reports vardesign, varmvp, vartriage, varfollow). The central claim, which survived every panel lens: a pattern variable IS a backreference with a caller-supplied span (so caseless is the backref's own compare). ABSORBED [FEAT-VAR] (SUPERSEDED 2026-10-12): its four design questions are answered ((b)(c) answered, (d) a signature change, (a) the DFA string-edge variant stays deferred). FULL TEXT (long-form charter and history, moved 2026-10-12): docs/design/plan_row_bodies/VAR.md.
 - [MEMFN] STATE:ongoing — MEMORY FUNCTIONS
   filed: 2026-10-04 Frank
   status (2026-10-12): the scalar-layer migrations M1-M7 (precheck/ofsskip, PF, STAY/EDGE/VMSPAN, MLINE, N7, VMSTRIDE) are MERGED at zero movers (N6 retired by D147 add. 12; VMLAZY and N7U settled by R-12)…
@@ -283,7 +283,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-10-29): stage 3 LANDED (merge b156d8f18; pins, definition-site view, --list-callouts, --include-block, F27, F38; docs/dev/lanes/ic3_report.md); stages 0-2 LANDED (abi 88-90); F28/[OPT-SCOPE] not built.
   ready: stage 4 (verify; its first act is the census brief), then stage 5 (PCRE2 wrapper); before it landed: stage 3 b156d8f18 and stages 0-2 (abi 88-90); priority over not-started work when the close-out freeze lifts (Frank 2026-11-10)
   next: stage 4 (verify; needs a census brief), then stage 5 (PCRE2 wrapper).
-  refs: [M4-CALLOUTS]; [M4-SUBST]; D36 D38 D163; docs/design/design_callout_abi.md; notes and rulings: docs/design/plan_row_bodies/INLINE-C.md
+  refs: [M4-CALLOUTS]; [M4-SUBST]; D36 D38 D163; docs/design/backtracking_vm/design_callout_abi.md; notes and rulings: docs/design/plan_row_bodies/INLINE-C.md
   A new capability: its gate is Frank's word, not a measured need (no existing pattern can carry the feature). Pattern side rides PCRE2's legal brace callout string and forces the VM unless a post-match mode applies; the template side runs after the match and needs no VM.
 
 
@@ -958,10 +958,10 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-09-29 lane reseed
   status (2026-09-29): not started; FILED 2026-09-29 by lane reseed, per the charter: the cross-call hint is OUT of [OPT-HYB-RESEED]'s scope
   trigger: a measured short-subject / find-all cell losing to [OPT-HYB-RESEED]'s per-call probe on the bench (Mac scratch witnesses, re-run 2026-09-30 by lane reseedfix with the noise floor stated: `item(?= done)` on match-dense prose x0.62 where `item` is a third of the words (x0.94 on lane reseed's sparser…
-  refs: docs/dev/reseed/timing_mac.md; docs/design/hyb_reseed.md; docs/dev/summaries/2026-10-03-bench-o79-o82-notes.md; docs/design/xcall.md; decisions D77 D125 D137
+  refs: docs/dev/reseed/timing_mac.md; docs/design/dfa_engine/hyb_reseed.md; docs/dev/summaries/2026-10-03-bench-o79-o82-notes.md; docs/design/dfa_engine/xcall.md; decisions D77 D125 D137
   carry a "last run" density hint ACROSS calls so a find-all over a match-dense subject does not re-learn the candidate density on every call (Frank's "if last run, or last 2 runs before next try < N"). The matchers are stateless and reentrant by contract (match_api.md §5.3), so the hint would ride the CALLER (a find-all loop argument, an `_in` descriptor field, or a caller-owned state object), never a global.
-  D77 TRIGGER: a measured short-subject / find-all cell losing to [OPT-HYB-RESEED]'s per-call probe on the bench (Mac scratch witnesses, re-run 2026-09-30 by lane reseedfix with the noise floor stated: `item(?= done)` on match-dense prose x0.62 where `item` is a third of the words (x0.94 on lane reseed's sparser realization) — MET on the Mac scratch tier; `(?<!日)本` at a one-character CJK gap x0.94, `(?<=a|é)x` synth-dense x0.93 — docs/dev/reseed/timing_mac.md; the bench's `lka-pos` cell decides). A cheaper re-seed (seeding from the candidate scan without the verifying DFA pair, docs/design/hyb_reseed.md §6) is the alternative lever for the same cells.
-  [2026-10-03 bench O-81 (ledger 2026-10-02-b120-b121-fc719ca4): the D77 trigger is MET on the bench tier — 10 of 27 syntax adaptive cells >5% slower (x1.0536-x1.2281), capability logparse-atomic short-search x1.0690, 3 synthetic cells 6.5-7.4% slower; scheduling stays under [OPTLOOP]'s D125 hold — NOT scheduled. Summary: docs/dev/summaries/2026-10-03-bench-o79-o82-notes.md.] RULED 2026-10-03 (Frank, eighty-ninth session): not scheduled now; brought to the post-close-out stock-take as the strongest measured [OPTLOOP] candidate (D125 hold stands). HELD 2026-10-03 per docs/design/xcall.md (lane xcalldes; manager ruling on its §7 Q1/Q5): the hint reaches 1 of the 14 O-81 cells — the slow cost is the emitted retry's SHAPE, not per-call re-learning — so round 1's slot went to [OPT-HYB-RESEED-FORM].
+  D77 TRIGGER: a measured short-subject / find-all cell losing to [OPT-HYB-RESEED]'s per-call probe on the bench (Mac scratch witnesses, re-run 2026-09-30 by lane reseedfix with the noise floor stated: `item(?= done)` on match-dense prose x0.62 where `item` is a third of the words (x0.94 on lane reseed's sparser realization) — MET on the Mac scratch tier; `(?<!日)本` at a one-character CJK gap x0.94, `(?<=a|é)x` synth-dense x0.93 — docs/dev/reseed/timing_mac.md; the bench's `lka-pos` cell decides). A cheaper re-seed (seeding from the candidate scan without the verifying DFA pair, docs/design/dfa_engine/hyb_reseed.md §6) is the alternative lever for the same cells.
+  [2026-10-03 bench O-81 (ledger 2026-10-02-b120-b121-fc719ca4): the D77 trigger is MET on the bench tier — 10 of 27 syntax adaptive cells >5% slower (x1.0536-x1.2281), capability logparse-atomic short-search x1.0690, 3 synthetic cells 6.5-7.4% slower; scheduling stays under [OPTLOOP]'s D125 hold — NOT scheduled. Summary: docs/dev/summaries/2026-10-03-bench-o79-o82-notes.md.] RULED 2026-10-03 (Frank, eighty-ninth session): not scheduled now; brought to the post-close-out stock-take as the strongest measured [OPTLOOP] candidate (D125 hold stands). HELD 2026-10-03 per docs/design/dfa_engine/xcall.md (lane xcalldes; manager ruling on its §7 Q1/Q5): the hint reaches 1 of the 14 O-81 cells — the slow cost is the emitted retry's SHAPE, not per-call re-learning — so round 1's slot went to [OPT-HYB-RESEED-FORM].
   RESTATED D77 TRIGGER: a bench find-all cell averaging >1 re-seed per call that loses to `-fno-hyb-reseed`. API OF RECORD: B2, one entry `<p>_search_ex(..., const rx_buffers *, pcrec_search_state *)` + an opaque unprefixed `pcrec_search_state` (xcall.md §5); B3 (a find-all iterator, contradicts match_api.md §3.1's v1 sentence) to be raised with Frank.
 - [OPT-ENDWIN-ENC] STATE:not-started — end-window length reject declines under utf8 (`^.{5}$`)
   filed: 2026-09-27 lane utf8attrib
@@ -1196,7 +1196,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-12-05 manager (r173 ruling 3, STRUCTURE-1)
   status (2026-12-05): the store is KEPT and its value half UNWITNESSED (checkers.md (c) census row); it is dead on every form found, including the DEFAULT `tagged` site `(\s+)$` (`revend_dist = 3u;`, plant VC1), so deleting it moves default B3 bytes
   trigger: the next default abi event of the [CHECKERS] series (it rides that bump and its identity-gate re-pin; no abi bump is forced for a dead store)
-  refs: docs/design/checkers.md (c) census, the scan-edge chain row; docs/dev/reviews/2026-12-05-r173-u2e2b4.md STRUCTURE-1
+  refs: docs/design/checkers/checkers.md (c) census, the scan-edge chain row; docs/dev/reviews/2026-12-05-r173-u2e2b4.md STRUCTURE-1
 
 - [LOOK-MERGE] STATE:not-started — fold fixed-length lookarounds into the pattern: overlays merge, consumed text + start/end marks
   filed: 2026-12-04 owner, ruling lookbehind-merge: "I want this because I predicate is based on layering patterns on top of each other ... For any (reasonable) number of overlays. Also, I feel that intersection is another variation on this so they should be part of the same or related efforts"
@@ -1235,7 +1235,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     filed: 2026-12-04 manager, with [GROUP0]
     status (2026-12-04): needs capture tracking (D193: "inside an alternation needs capture tracking"): the span's two ends become two tags, so it rides [CHECKERS] U5 (tag edges, [ENG-TDFA]); until then such patterns stay on the VM
     trigger: [GROUP0] built AND [CHECKERS] U5 landed
-    refs: docs/design/checkers.md (U5 row); [ENG-TDFA]
+    refs: docs/design/checkers/checkers.md (U5 row); [ENG-TDFA]
 - [GROUP-NUMBERS] STATE:not-started — `(?<N>...)`: a group that writes existing capture slot N, taking no number of its own
   filed: 2026-12-04 owner (with [GROUP0]); the idea is his of 2026-11-09 ("other numbers are OK if understood as REPEATING a number")
   status (2026-12-04): unscheduled; every rule below is a manager LEANING, none ruled
@@ -1273,12 +1273,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-12-01 owner via the predicate manager (P-66, default-target-extras ruling): "an output of pcrec that we can use down the line on simd dfa engines"; restrictions are purely a compile-time check on what is written (a feature that cannot become a DFA, or costs too many states), refused like today's --engine=dfa; what a realizer does after the graph is its own in-situ business ("any option or optimization in situ is open and ok" for today's CPU) (P-67 corrects P-66)
   status (2026-12-01): unscheduled; a requirement on [CHECKERS]'s machines. Predicate manager's READING (not ruled): distance (`adist`) and priming must be expressible ON the graph, not only as CPU-loop bookkeeping; [CHECKERS] U2's code round checks it
   next: when a second realizer is chartered, design the graph's text form (memory: plan-as-text seam)
-  refs: [CHECKERS]; docs/design/checkers.md (r130 N5, now closed); [SIMD-DFA] rows if any; D196
+  refs: [CHECKERS]; docs/design/checkers/checkers.md (r130 N5, now closed); [SIMD-DFA] rows if any; D196
 - [EQUIV-REPORTED] STATE:not-started — a reported-match equivalence mode beside the set-equivalence tool (priority-aware product)
   filed: 2026-12-01 manager (owner on compare-means: "this is you asking about your own feature ... does it do what you need?"; main's answer: the set mode alone does not prove a leftmost-first rewrite safe)
   status (2026-12-01): unscheduled; waits for the first optimizer rewrite that changes the built machine and needs a machine-checked proof
   next: when that rewrite is designed, design the priority-aware construction (witness: `a|ab` vs `ab|a` on `ab` reports 0-1 vs 0-2, so it must say NOT equivalent)
-  refs: D196 add. 2; docs/design/checkers_arch.md (compare-means); [CHECKERS]
+  refs: D196 add. 2; docs/design/checkers/checkers_arch.md (compare-means); [CHECKERS]
 - [DFA-WIDE-STATES] STATE:not-started — table DFAs above 32,000 states: a wider state number, its speed cost and the cache cliff
   filed: 2026-12-01 Frank, UNSCHEDULED: "We might need to be able to support more than 32000 states. Do we currently allow one to specify higher and widen the state int type? Also, I'd be curious what the speed penalty is for such an engine and when the cpu cache drop off might occur as well as remedies (eg organizing state tables around common paths for cache)"
   status (2026-12-01): unscheduled. Today PCREC_MAX_DFA_STATES_TABLE (32000) is NOT raisable: the emitted cell is a 16-bit short (src/core/limits.def); the goto engine's 10000 and the NFA cap are raisable by flag. Nothing measured on speed or the cache cliff.
@@ -1754,7 +1754,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-10-27 Frank ("Ok scanner dogfood")
   status (2026-10-27): not started. The pattern is in tests/recursion/cscan.rxt (76 cases, libpcre2-verified; merge of lane/scandog) and went to the bench as I-165.
   next: after [INLINE-C] stage 2 merges: build the `(?{ ... })` spelling ONCE, on the generated cscan matcher (Frank 2026-10-27: no throw-away hand-written scanner; stage 2 ships the tagged (?C`c:`) spelling only); cscan.rxt is its table; decision entry for the bootstrapping rule.
-  refs: [INLINE-C]; docs/design/inline_c.md §2.3; the corpus pattern from lane scandog
+  refs: [INLINE-C]; docs/design/inline_c/inline_c.md §2.3; the corpus pattern from lane scandog
   Bootstrapping: the generated .c is COMMITTED and refreshed by a make gen-* target (third_party tables are the precedent); a check fails when the committed file differs from a fresh generation; the first build never needs a working pcrec.
 - [TMP-PRUNE-AGE] STATE:not-started — scratch data is lost after 3 days by the temp-root prune
   filed: 2026-11-03 file1103 (session 128 carry-over)
@@ -1796,13 +1796,13 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-10-27 Frank (the 2026-10-26 "published as a header from ONE source" ruling, clarified: "we can do it later but i want them to be the same source later so they don't drift")
   status (2026-10-27): filed, not scheduled. [INLINE-C] stage 2 emits the helpers (rx_span, rx_eq ...) into each code artifact's .h from one text in src/gen/emit_code.c, guarded by PCREC_RX_SPAN_H.
   trigger: the first shared helper or predicate library (code included by several matchers through code-header) that wants the helpers without an artifact.
-  refs: docs/design/inline_c.md; src/gen/emit_code.c (span_helpers); review 2026-10-27 r1 ic2 F37
+  refs: docs/design/inline_c/inline_c.md; src/gen/emit_code.c (span_helpers); review 2026-10-27 r1 ic2 F37
   Frank 2026-10-27: the header and the per-artifact copies must WORK TOGETHER: one #ifdef region, so a program that includes an artifact's .c/.h AND the header defines the static helpers once, in either order. Manager: the guard also carries the helper-set version, so a mismatched pair is a compile error, not a silent pick of whichever came first.
 - [SITE-FRAMELESS] STATE:not-started — AN UNREACHED CODE OR CALLOUT SITE COSTS THE WHOLE ARTIFACT ITS FRAMELESS / INLINE-ENTRY VM
   filed: 2026-10-27 manager (review 2026-10-27 r1 ic2 F18, PLAN half; the DOC half restates [INLINE-C] goal 3b)
   status (2026-10-27): filed, not scheduled. An empty-predicate segment costs ~1.9x its --engine=vm twin on paths that never reach it (56.32M vs 29.32M instr); BASE's (?C"x") binding costs the same, so not a stage-2 regression.
   trigger: a bench or user pattern with a callout or code site whose non-reaching paths dominate its time (the bench's callout rows; [SCANNER-DOGFOOD]'s scanner).
-  refs: review 2026-10-27 r1 ic2 (F18, emitted critic EMIT-2); docs/design/inline_c.md goal 3b
+  refs: review 2026-10-27 r1 ic2 (F18, emitted critic EMIT-2); docs/design/inline_c/inline_c.md goal 3b
   Cause: the site moves the VM off frameless/inline-entry and adds publish-at-close slots, and framelessness is decided per ARTIFACT, not per path. Candidate general form: decide it per path (or per entry) from the sites that path can reach.
 - [OPT-SCOPE] STATE:not-started — THE D20 PER-OPTION SCOPE ROW: WHO MAY SET EACH OPTION (CLI, FILE, LIBRARY, CONFIG), DECLARED ONCE
   filed: 2026-10-27 manager (review 2026-10-27 r1 ic2 F28: the row was never filed and its trigger fired when stage 2 added --allow-code and --code-header to the by-name chain)
@@ -1845,7 +1845,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-10-26 manager, from review 2026-10-26-r1-inline-c-design D17
   status (2026-10-26): filed; `(?C256)`, `(?Cx)`, `(?C1x)` answer "requires module 'callouts'" (a reality-tier misstatement, D26); a small parser fix, independent of [INLINE-C]
   next: a small lane when convenient
-  refs: docs/design/inline_c.md section 9.4; D26
+  refs: docs/design/inline_c/inline_c.md section 9.4; D26
 - [REWRITE-ADJ] STATE:not-started — TREE REWRITES FROM A RUN AND ITS NEIGHBOUR: ONE DECLARED TABLE, A HOME FOR THE FAMILY
   filed: 2026-10-26 Frank + manager (from the `\s+$` discussion); a tracking row: related findings add a dated note here
   status (2026-10-26): filed to gather information; nothing designed or built. Today's rewrites are separate passes (altcls.c, atomic.c, possessify.c) with no shared mechanism.
@@ -2670,7 +2670,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-12-10 manager (checkers.md 12.4 open question seeded-k-neg, ruled)
   status (2026-12-10): not started; proved sound with no fact (restart_theory.md §6); no measured need.
   next: trigger: a seeded bench or user cell that loses for want of it (D77); then a design note citing Theorem 4
-  refs: [CHECKERS] U3 3d-B; docs/design/checkers_model/restart_theory.md §6; review r207
+  refs: [CHECKERS] U3 3d-B; docs/design/checkers/checkers_model/restart_theory.md §6; review r207
 - [EN-OR-FRESH] STATE:not-started — the EN walk for machines where EN and s0-fresh differ (r202 RS-13's PLAN)
   filed: 2026-12-10 manager (r202 RS-13 PLAN; checkers.md 12.4 open question en-or-fresh-row)
   status (2026-12-10): not started; rev 2 measured 9,120 of 9,255 machines EN; 3d-B keeps s0-fresh.
@@ -3060,7 +3060,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-10-26 manager (split from [M4-SUBST] at its close)
   status (2026-10-26): not built; [M4-SUBST] closed with core, interface and extended forms landed 9ae59f5d4; in-place and C callbacks have their own rows ([SUBST-INPLACE], [INLINE-C])
   trigger: streaming re-opens (Frank parked streaming 2026-10-23, confirmed 2026-10-26); then this mode with it.
-  refs: docs/design/replace_design.md; docs/design/subst_template_design.md; plan_completed.md [M4-SUBST] charter (2); [DD-14.FB] BufSurface precedent
+  refs: docs/design/variables_and_replace/replace_design.md; docs/design/variables_and_replace/subst_template_design.md; plan_completed.md [M4-SUBST] charter (2); [DD-14.FB] BufSurface precedent
   Charter (Frank, 2026-09-06, quoted from [M4-SUBST]): "STREAMING, with the AOT-specific win: a streaming replace needs a HOLDBACK buffer for a partial match at the chunk boundary, and pcrec knows the pattern's maximum width AT COMPILE TIME (cwmax/maxw, already load-bearing for lookbehind) — so a bounded-width pattern's artifact STAMPS ITS OWN REQUIRED HOLDBACK CAPACITY (caller supplies a fixed buffer of stamped size, zero allocation), and an unbounded-width pattern REFUSES streaming mode honestly by name."
 - [XARCH] STATE:deferred — CROSS-ARCH COMPILER + MATCHER RATES, macOS/M1/gcc-16 vs Linux/Ryzen/gcc-15.2 on identical emitted C
   filed: 2026-09-06 Frank

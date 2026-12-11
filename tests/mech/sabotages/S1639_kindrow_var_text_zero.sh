@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S1639 (S-IC22; [INLINE-C] stage 1a, lane ic1a, 2026-10-26; docs/design/inline_c.md §1.8, docs/dev/lanes/ic1a_report.md) -- the PER-KIND ROW's TEXT column for the variable flips ANY -> ZERO: every text reader (`row_cwmax` in mrl.c, `rb_row_into` in req.c, `ss_row` in startset.c, possessify's text_first) reads `${v}` as matching the empty string only, so the start set of `${v}x` narrows to {x}, the maximum width collapses, and `^${v}$` stops matching any non-empty value. The text family's row read.
+# S1639 (S-IC22; [INLINE-C] stage 1a, lane ic1a, 2026-10-26; docs/design/inline_c/inline_c.md §1.8, docs/dev/lanes/ic1a_report.md) -- the PER-KIND ROW's TEXT column for the variable flips ANY -> ZERO: every text reader (`row_cwmax` in mrl.c, `rb_row_into` in req.c, `ss_row` in startset.c, possessify's text_first) reads `${v}` as matching the empty string only, so the start set of `${v}x` narrows to {x}, the maximum width collapses, and `^${v}$` stops matching any non-empty value. The text family's row read.
 # Detector: tests/vars/run_vars_tests.sh (the `vars` arm). MEASURED by plant at landing: 28 of 88 corpus cases fail.
 SAB_ID='S1639-kindrow-var-text-zero'
 SAB_FILE='src/core/kindrow.def'

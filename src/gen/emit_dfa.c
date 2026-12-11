@@ -19,7 +19,7 @@
  * Generated code is self-contained: no dependency on pcrec at build or run
  * time.
  *
- * [M4.4] (docs/design/match_api_m4.md, the MATCH-API FREEZE): the API BREAK
+ * [M4.4] (docs/design/backtracking_vm/match_api_m4.md, the MATCH-API FREEZE): the API BREAK
  * lands mechanically here. `<prefix>_span`/`emit_span_typedef` are RETIRED
  * (D44.2) in favor of a caps-array `<prefix>_search` parameter that is
  * already its FINAL shape; the fixed-literal ABI types (`rx_ctx`,
@@ -615,7 +615,7 @@ static void emit_search_decl(StrBuf *sb, Ctx *cx, bool twin)
  * [K24] `noclone` IS THE FIX FOR K24 AND MUST NOT BE DELETED — it is not
  * decoration and it is not a micro-optimization. Full evidence chain:
  * docs/dev/known_issues.md K24 (closure entry) and
- * docs/design/k24bisect_impl/ (the bisect note plus this lane's head-to-head).
+ * docs/design/backtracking_vm/k24bisect_impl/ (the bisect note plus this lane's head-to-head).
  *
  * WHAT IT PREVENTS: gcc -O2's partial-inlining pass (`-fpartial-inlining`,
  * on by default) sees this function's cheap entry guard in front of a large
@@ -2298,7 +2298,7 @@ static void emit_rx_abi_types(StrBuf *sb)
          * inconsistency (a width analysis disagreeing with what the
          * emitter walked, src/gen/emit_vm.c's lookbehind negative-arm
          * end-check), never a resource give-up. F2's obligation
-         * (docs/design/design_callout_abi.md) is exactly this: a composed
+         * (docs/design/backtracking_vm/design_callout_abi.md) is exactly this: a composed
          * call site invoking an rx_matchfn once enforced
          * `if (ret < PCREC_ERR_FLOOR) __builtin_trap();`; D163 addendum 6
          * Q3 superseded that for INTERNAL: a call site PROPAGATES it, as a
@@ -2522,7 +2522,7 @@ static void emit_rx_abi_types(StrBuf *sb)
          * every artifact in the corpus (2,875 of them), the above-the-member
          * shape puts in 0. `scan` and `prefilter` above keep the trailing shape
          * — changing them is not this row's to do, and the observation is
-         * recorded in docs/design/anchored_match_unwrapped.md §8 instead. */
+         * recorded in docs/design/dfa_engine/anchored_match_unwrapped.md §8 instead. */
         "    /* [ENG-ABS] HOW <prefix>_match answers: \"unwrapped\" (its own\n"
         "       anchored machine, run from ctx->pos) or \"search-filter\" (the\n"
         "       unanchored search, with non-ctx->pos starts rejected),\n"
@@ -3877,7 +3877,7 @@ static void emit_u8_table(StrBuf *c, const char *p, const char *tag,
 
 /* ---- [OPT-3] THE PRE-MULTIPLIED TABLE FORM ------------------------------
  *
- * docs/design/premultiplied_dfa_table.md is the note; what lives here is the
+ * docs/design/dfa_engine/premultiplied_dfa_table.md is the note; what lives here is the
  * rule and the two constants it turns on. In the PRE-MULTIPLIED form a
  * transition cell holds `next_state * ncls` rather than `next_state`, so the
  * emitted step is `state = table[state + class]` and the loop's carried
@@ -5195,7 +5195,7 @@ static bool dfa_engine_is_empty(Ctx *cx);
 /* Names which table representation this artifact's DFA scan carries.
  *
  * [OPT-3] WHICH TABLE FORM this artifact's DFA scan carries
- * (docs/design/premultiplied_dfa_table.md §8, docs/spec/match_api.md §6.3).
+ * (docs/design/dfa_engine/premultiplied_dfa_table.md §8, docs/spec/match_api.md §6.3).
  *
  * ONE DERIVATION, THREE READERS — `dfa_premul`, called here, by
  * `emit_unanchored`'s loop and by the orientation block's "READING THE TABLES"
@@ -9155,7 +9155,7 @@ static void vm_start_assert_starts(Ctx *cx, const StartSet *ss)
  *     the AST has no node kind for one, so there is nothing to read; the
  *     kind that adds one must decline here. Sabotage S496 ships UNREACHED.
  *     A CALLOUT IS NOT A CONJUNCT ([INLINE-C] stage 1b retired that half,
- *     docs/design/inline_c.md §1.8 D4): a skipped attempt is one the erased
+ *     docs/design/inline_c/inline_c.md §1.8 D4): a skipped attempt is one the erased
  *     SUPERSET language cannot match (the kind row's `text_width` erases a
  *     check to the empty string and a consumer to any bytes), a pattern with
  *     vetoes matches a subset of that, and fires on attempts the engine skips
@@ -9936,7 +9936,7 @@ static const char *req_why_name(ReqAdmit a)
  *     there is nothing to read; the kind that adds one must add a `PF_KIND_*`
  *     bit (src/facts/kinds.c) and decline here. Sabotage row S475 ships
  *     UNREACHED. The CALLOUT half is retired ([INLINE-C] stage 1b,
- *     docs/design/inline_c.md §1.8 D4), with `PF_KIND_CALLOUT` built and
+ *     docs/design/inline_c/inline_c.md §1.8 D4), with `PF_KIND_CALLOUT` built and
  *     deliberately not read here: an attempt below the scan start is one the
  *     erased SUPERSET language cannot match (a check erases to the empty
  *     string, a consumer to any bytes), a pattern with vetoes matches a
@@ -10657,7 +10657,7 @@ static const DfaDir dfa_dir_reverse = {
  * `Nfa.anch_start` rather than the start-anywhere self-loop, so it answers
  * "where does the match that begins AT `search_from` end?" rather than "where
  * does the first match at or after `search_from` end?"
- * (docs/design/anchored_match_unwrapped.md §2, §3.3).
+ * (docs/design/dfa_engine/anchored_match_unwrapped.md §2, §3.3).
  *
  * THE TWO EXCEPTIONS.
  *
@@ -10752,7 +10752,7 @@ static const DfaDir dfa_dir_lmverify = {
 
 /* ---- AXIS G: WHICH FORM THE ANCHORED MATCH-HERE ENTRY TAKES -------------
  *
- * [ENG-ABS] (docs/design/anchored_match_unwrapped.md §5.1). Two forms, and
+ * [ENG-ABS] (docs/design/dfa_engine/anchored_match_unwrapped.md §5.1). Two forms, and
  * the choice is per ARTIFACT rather than per machine — it is a question about
  * an ENTRY POINT: the two bodies are different enough (one has tables and a
  * scan loop, the other is four lines around a call to `<prefix>_search`) that
@@ -11949,7 +11949,7 @@ static const CandRow cand_rows[] = {
      * attempt loop's bound (`attempt_max`, [OPT-ANCHOR-VM]) returns after the
      * first failed attempt, so the retry is never reached and an adaptive tail
      * would be dead text that gcc cannot prove dead — the seed comes from the
-     * prefilter ([OPT-HYB-RESEED-FORM] A1, docs/design/xcall.md §4). The two
+     * prefilter ([OPT-HYB-RESEED-FORM] A1, docs/design/dfa_engine/xcall.md §4). The two
      * adaptive rows run ONE machine and differ only in the starting state
      * their payload names: `adaptive-dense` starts inside a capped step block
      * that is armed, `adaptive` starts with the class's `first` probation,
@@ -16557,7 +16557,7 @@ static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent)
 /* ---- [ENG-ABS]: THE ANCHORED MATCH-HERE ENTRIES ------------------------- */
 
 /* THE ANCHORED MACHINE'S START ANALYSIS, and the point is how little of one
- * it is (docs/design/anchored_match_unwrapped.md §5.3).
+ * it is (docs/design/dfa_engine/anchored_match_unwrapped.md §5.3).
  *
  * `dfa_form_derive` reads an `UnanchStart` for three things: the prefilter
  * verdict, the candidate set, and the position-view flags. The anchored
@@ -16628,7 +16628,7 @@ static void emit_anchored_scan(StrBuf *c, const DfaForm *f)
  * machine, run forward from `ctx->pos`, with no reverse pass and no
  * candidate skip. The identity argument (this reports the same length the
  * search-and-filter form reports, on every input) is
- * docs/design/anchored_match_unwrapped.md §3; the four-line summary is:
+ * docs/design/dfa_engine/anchored_match_unwrapped.md §3; the four-line summary is:
  *
  *   1. The wrapped forward machine's state is THIS machine's state followed
  *      by the threads of later starts, because the unanchored wrap's

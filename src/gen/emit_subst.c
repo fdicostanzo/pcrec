@@ -2,7 +2,7 @@
  * compiled substitution template as an element that turns matches into
  * PIECES, and the one file of shared functions every program compiles once.
  *
- * Design: docs/design/replace_design.md §R4 (pieces §R4.5, the map §R4.3,
+ * Design: docs/design/variables_and_replace/replace_design.md §R4 (pieces §R4.5, the map §R4.3,
  * one validation §R4.4, the support unit §R4.14, replace-all §R4.16, R13
  * §R4.17). Contract: docs/spec/subst_api.md.
  *

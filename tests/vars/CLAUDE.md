@@ -2,7 +2,7 @@
 
 **[VAR] M10, 2026-09-23.** `${name}` in a pattern, whose bytes the caller
 supplies per call. The contract is `docs/spec/vars.md`; the design is
-`docs/design/variables_common.md` and `variables_pattern.md`.
+`docs/design/variables_and_replace/variables_common.md` and `variables_pattern.md`.
 
 ## Files
 

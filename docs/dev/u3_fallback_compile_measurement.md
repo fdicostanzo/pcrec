@@ -5,7 +5,7 @@ Premise: main HEAD e975ad7fb, `git status --short src cli lib` empty, build/pcre
 ## (1) Pattern and artifacts
 Pattern (r161 family, k=13, R=250, rep 10; generated in scratch `pat10.txt`):
 `(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250})|s(?<=fs{1,250})|t(?<=gt{1,250})|u(?<=hu{1,250})|v(?<=iv{1,250})|w(?<=jw{1,250})|x(?<=kx{1,250})|y(?<=ly{1,250})|z(?<=mz{1,250})){10}`
-(built from docs/design/checkers.md E-4 / the r161 PROJECTION pin; `--features all -p rx`). Lever = `build/pcrec-harness --harness=product` (tuning.md §2.32 row 2).
+(built from docs/design/checkers/checkers.md E-4 / the r161 PROJECTION pin; `--features all -p rx`). Lever = `build/pcrec-harness --harness=product` (tuning.md §2.32 row 2).
 
 | | default (build/pcrec) | lever |
 |---|---|---|

@@ -1,6 +1,6 @@
 # tests/checkers_d27 — the D27 blinded spec-first cells for [CHECKERS]
 
-~140k cells over the caller-visible promises of `docs/design/checkers_d27_extract.md` (P1..P12, R, S1): answers
+~140k cells over the caller-visible promises of `docs/design/checkers/checkers_d27_extract.md` (P1..P12, R, S1): answers
 against libpcre2, the engine chosen under the lever and the default, refusals with their pattern offsets, the
 emitted-size and state caps (P9), the earliest-node naming (P10), `never_matches` facts (P8). `make test` section
 `test-checkers-d27`.

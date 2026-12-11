@@ -6,7 +6,7 @@ WHAT IT ANSWERS. Does any pattern refuse with an `internal error:` under the
 test-only product lever (`--harness=product`, docs/spec/tuning.md §2.32¶1)?
 An internal error is pcrec's own defect class (a premise one site relies on
 and another broke), never a pattern's fault, and U3 step 4 (the lever's
-default flip) does not flip with one open (docs/design/checkers.md, step 4's
+default flip) does not flip with one open (docs/design/checkers/checkers.md, step 4's
 preconditions). The census reads 0 or it is red.
 
 POPULATION. Every distinct pattern of every `.rxt` row in the tree

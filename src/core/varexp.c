@@ -1,7 +1,7 @@
 /* varexp.c — [VAR] M1: THE EXPANSION GRAMMAR, parsed once, shared by both
  * consumers.
  *
- * Design: docs/design/variables_common.md §1 (the survey and the production),
+ * Design: docs/design/variables_and_replace/variables_common.md §1 (the survey and the production),
  * §1.3 (the one place the two consumers differ), §1.7 (nesting) and §2.2 (the
  * UNSET/EMPTY value model the operators are defined against). Read §1.1's
  * table before touching this file: every operator here is a row in it, and

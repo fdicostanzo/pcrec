@@ -65,7 +65,7 @@ Under `--harness=product` a primed machine whose re-seeding NEXT rows are declin
 
 Repro (main a0014fae3): `build/pcrec-harness --harness=product -p rx -o X.c --features lookaround --pattern '(?<=xy)x(?!ab)ac'` -> the internal error. On lane/u3bb before the fix (c935b3e90, fact HOLDS there) that pattern compiles, and the fact-FAILS cousins refuse instead: `(?<!xc)xac(?:xcxac)*w`, `(?<!xb)x(?!ab)ac(?:xbx(?!ab)ac)*w`, `(?<!xbc)xac(?:xbcxac)*d`, `(?<!xc)x(?!ab)a[bc](?:xcx(?!ab)a[bc])*w` (the last `memchr-bounded`).
 
-Fix shape (class level, BUILT): the class is "a window reply offered on a fact its consumers no longer share": an alternative whose plan sets RE-SEED is offered on a machine where every row that reply keys (`next_keys`: the offset rows, `PF_SCAN_OFS`) is declined by its own `.decline` column. The mechanism broken is the decline table's rule that every reader of a hazard reads its row (src/ir/dfa.c `decline_rows[]`; checkers.md §3.10). Sibling sites: `grep -n 'MF_ENTRY_RESEED\|1 + parked_r' src/gen/emit_dfa.c` = the two RE-SEED-setting alternatives in `pf_window_of` (the RESEED alternative, which read only the `cost` row WINDOW_RESEED, and PARKED's C-pin run), reached by its two callers (the offset-0 prefilter and the DFA hat's window). Fix: one admission, `window_reseed_admitted`, derived from the keyed rows' own `.decline` columns, read by both alternatives; where it is false the reply is PARKED alone (a clean decline). WINDOW_RESEED is then a pure price row (emptying it moves stamps, never a refusal). Census: `tests/lookaround/lever_ierr_census.py` (every `.rxt` pattern, byte and utf8, plus `lever_ierr_cousins.txt`, r208's pools) reads 0 internal errors on the fix and 4 on c935b3e90 (its control). Witness rows: the cousins' blocks in tests/lookaround/product_reseed.rxt (must compile; answers libpcre2 10.46's). **U3 step 4 does not flip with any lever internal error open** (docs/design/checkers.md, step 4's preconditions).
+Fix shape (class level, BUILT): the class is "a window reply offered on a fact its consumers no longer share": an alternative whose plan sets RE-SEED is offered on a machine where every row that reply keys (`next_keys`: the offset rows, `PF_SCAN_OFS`) is declined by its own `.decline` column. The mechanism broken is the decline table's rule that every reader of a hazard reads its row (src/ir/dfa.c `decline_rows[]`; checkers.md §3.10). Sibling sites: `grep -n 'MF_ENTRY_RESEED\|1 + parked_r' src/gen/emit_dfa.c` = the two RE-SEED-setting alternatives in `pf_window_of` (the RESEED alternative, which read only the `cost` row WINDOW_RESEED, and PARKED's C-pin run), reached by its two callers (the offset-0 prefilter and the DFA hat's window). Fix: one admission, `window_reseed_admitted`, derived from the keyed rows' own `.decline` columns, read by both alternatives; where it is false the reply is PARKED alone (a clean decline). WINDOW_RESEED is then a pure price row (emptying it moves stamps, never a refusal). Census: `tests/lookaround/lever_ierr_census.py` (every `.rxt` pattern, byte and utf8, plus `lever_ierr_cousins.txt`, r208's pools) reads 0 internal errors on the fix and 4 on c935b3e90 (its control). Witness rows: the cousins' blocks in tests/lookaround/product_reseed.rxt (must compile; answers libpcre2 10.46's). **U3 step 4 does not flip with any lever internal error open** (docs/design/checkers/checkers.md, step 4's preconditions).
 
 ## K185 — FIXED (2026-12-10, lane k185, commit 91493dfd6 on lane/k185 (rebased onto main 2026-12-11; last src-touching commit): the seeded scan-edge entry drops its fall-through `&& !is_dead` conjunct; check `tests/codegen/run_opt_werror.sh` in `make test-codegen`; docs/dev/lanes/k185_report.md. Found by review r205 R-14, 2026-12-10; pre-existing, BOTH arms of the lever; a bug, D203) — `gcc -O2 -Wall -Wextra -Werror` fails on 15 of 225 `--harness=product` artifacts: `array subscript 65535 is outside array bounds of rx_forward_is_accepting`
 
@@ -73,7 +73,7 @@ Found by review r205's emitted lens (lane/u3ba and its BASE alike): 15 of the 22
 
 Repro: `build/pcrec-harness --harness=product --engine=dfa -p rx --features lookaround -o k.c --pattern '(?<=ab)c+' && gcc -O2 -Wall -Wextra -Werror -c k.c -o k.o` fails; the same compile at `-O1` is clean. Reproduced 2026-12-10 on lane/u3bafix for `(?<=ab)c+`, `(?<=(?s).{3})x` and `(?<![a-z]{2})cat`.
 
-Fix shape (class level): the class is "an emitted state read that may hold the dead sentinel is not guarded where the compiler can see it": the discipline broken is the dead-sentinel rule (emit_dfa.c's PREMUL_DEAD comment: a consumer of a state tests `is_dead` before indexing). Sibling sites: `grep -c '_accepts(' src/gen/emit_dfa.c` = 11 lines; only the seeded-entry read is flagged today, so the audit is whether each seeded entry (primed, seeded, constant) guards the sentinel before its first accept read; then one fix at the seed emitter (test `is_dead` once after the seed read, as the scan-edge goto already does) rather than per pattern. Check against the mechanism it relies on: the guard must not move default bytes (D207: an abi event if it does) and must keep K182's first-iteration accept order. **Gate: U3 step 4 does not flip while this is open** (docs/design/checkers.md, "Step 4 PRECONDITION").
+Fix shape (class level): the class is "an emitted state read that may hold the dead sentinel is not guarded where the compiler can see it": the discipline broken is the dead-sentinel rule (emit_dfa.c's PREMUL_DEAD comment: a consumer of a state tests `is_dead` before indexing). Sibling sites: `grep -c '_accepts(' src/gen/emit_dfa.c` = 11 lines; only the seeded-entry read is flagged today, so the audit is whether each seeded entry (primed, seeded, constant) guards the sentinel before its first accept read; then one fix at the seed emitter (test `is_dead` once after the seed read, as the scan-edge goto already does) rather than per pattern. Check against the mechanism it relies on: the guard must not move default bytes (D207: an abi event if it does) and must keep K182's first-iteration accept order. **Gate: U3 step 4 does not flip while this is open** (docs/design/checkers/checkers.md, "Step 4 PRECONDITION").
 
 
 FIX (lane k185; docs/dev/lanes/k185_report.md). DIAGNOSIS: the state is NOT run-reachable as the sentinel there: a form that can be entered dead already leaves through its dead statement (`f->dead`, K176) above the test, and a primed or premultiplied seed table holds no dead cell. The sentinel path is MANUFACTURED by the emitted entry test itself, `if (is_stop(s) && !is_dead(s)) goto edge;`: its fall-through arm includes `s == 65535` (dead is above the stop floor, so `is_stop` holds), and that arm runs straight into the loop-top `accepting[s]` read, which gcc -O2/-O3 value ranges follow. CLASS: an emitted dead test whose true arm does not leave the walk (the house rule: a dead test LEAVES, `break`/the direction's dead statement; the sentinel never reaches a table read). SIBLINGS: emitted dead tests in src/gen are 5 `is_dead` statement sites plus 1 sentinel compare (`view_live`); 4 leave (`emit_resolve_switch`'s twin switch, the K176 entry statement, the two loop `break`s), `view_live` guards a view cell and writes a live state, and the entry conjunct was the only non-leaving one. FIX: the conjunct is dropped (`is_stop(s)` alone, which is exact because the state cannot be dead at that line); program text only, `abi` unchanged (D207); identity gate (B) self-pinned. Re-anchored: S227 and `run_scan_edge_census.sh` (2), both on the entry's text. CHECK: `run_opt_werror.sh` compiles the population's red witnesses x {byte, utf8, product-byte, product-utf8} at gcc -O2/-O3 -Wall -Wextra -Werror with a per-witness reach on the seeded entry; red on the unfixed binary (all product witnesses), green on the fix. Population numbers (whole corpus, both arms, byte and utf8, -O2/-O3): the report.
@@ -95,7 +95,7 @@ Repro (lever, pcrec-harness): `build/pcrec-harness -p rx --features all --harnes
 
 CAUSE (two instances, one class). (1) Product: src/ir/dfa.c:3654-3680 builds the start-index column `Dfa.seedcol` as the full cross product (priming row r) x (previous-byte context atom u), a seed state for every cell. A cell whose row says "the last byte was b" (row after `ab`) and whose atom says "the last byte is not b" is infeasible: no subject reaches it. Its seed is the state with `(?<=ab)` true and `(?<!b)` true, from which `c` accepts. In the emitted table (`rx_forward_primed_seed_state`) that is entries `[8],[9],[11]` = state 4, whose `c` step lands on the accepting state; only `[10]` (the feasible cell) is state 0. (2) Default: `a$b` emits `rx_forward_next_state[5] = 9` (accepting), a step on `b` from state 3, which is the EOL-view variant of the state after `a`; a variant is entered only when the next byte is `\n`, so its `b` transition is unreachable. In both, `pcrec_dfa_accepts_nowhere` (src/ir/dfa.c:3864) scans EVERY state and view, reachable or not, and finds the accept.
 
-CLASS: a proof that reads the machine's whole state table where the table is not reachability-closed. The mechanism it breaks is the design's own premise: docs/design/checkers.md section 3.8, "construction-built machines are reachable by construction, so it is exact on them (READING)", and src/ir/CLAUDE.md's description of the two machine-level empty tests as the shared derivation for the empty LOCATE row and the fact. The READING is false in two ways: the seed column's cross product, and the variant states' off-guard byte transitions.
+CLASS: a proof that reads the machine's whole state table where the table is not reachability-closed. The mechanism it breaks is the design's own premise: docs/design/checkers/checkers.md section 3.8, "construction-built machines are reachable by construction, so it is exact on them (READING)", and src/ir/CLAUDE.md's description of the two machine-level empty tests as the shared derivation for the empty LOCATE row and the fact. The READING is false in two ways: the seed column's cross product, and the variant states' off-guard byte transitions.
 
 SIBLING SITES: callers of `pcrec_dfa_accepts_nowhere`: 5 (`git grep -n "pcrec_dfa_accepts_nowhere(" -- src` minus comments: src/facts/kset.c:638, src/gen/emit_dfa.c:4812, :5131, :5133, src/ir/dfa.c:3919); all inherit the miss, the emit_dfa.c ones as a missed static-NOMATCH LOCATE row / a missed "empty" stamp. Readers of `seedcol`: `git grep -l "seedcol\|pcrec_dfa_seed_of" -- src` = 6 files (internal.h, emit_dfa.c, ir/CLAUDE.md, dfa.c, opt/minimize.c, opt/scanedge.c); the infeasible cells also cost states and cap charge (`subset_charge` at dfa.c:3672) on every primed machine, which is F1-adjacent (K177). Default probe: 6 of 8 never-matching default dfa patterns missed (`a$b`, `^a$b`, `$a`, `\Aa\zb`, `a\Zb`, `(?m)a$b`); 2 proved.
 
@@ -200,7 +200,7 @@ CLASS (re-cut, measured by review r146's complexity critic): the PRE-EXISTING LI
 
 ## K166 — OPEN (found by review 2026-12-01 r129 graphform2, P1 / COMPLEXITY-5, by measurement; filed by the manager; no plan row: a bug, D203) — today's DFA attempt spends quadratic, uncharged memory on many multi-character lookarounds before the emit-size refusal
 
-CLASS: an uncharged per-state store (a sibling of K7's budget and of K165 / [REFUSE-EARLY]: work done before a size refusal). Fix shape: charge the store to an existing cap, or bound it before the attempt. Seen by [CHECKERS] U2's RSS pin. Repro and numbers: docs/dev/reviews/2026-12-01-r129-graphform2/COMPLEXITY.md; docs/design/checkers.md §3.11.
+CLASS: an uncharged per-state store (a sibling of K7's budget and of K165 / [REFUSE-EARLY]: work done before a size refusal). Fix shape: charge the store to an existing cap, or bound it before the attempt. Seen by [CHECKERS] U2's RSS pin. Repro and numbers: docs/dev/reviews/2026-12-01-r129-graphform2/COMPLEXITY.md; docs/design/checkers/checkers.md §3.11.
 
 ## K164 — OPEN (found by review 2026-12-01 r124 vlb5, COMPLEXITY-3, by measurement; filed by the manager; no plan row: a bug, D203) — `pcrec_callgraph_build` is cubic in call targets
 
@@ -2924,7 +2924,7 @@ adds the general structural coverage: `pattern_len` is the pattern's ordinary
 byte count, and — the cell that would have caught a field that quietly
 reported the MATCHED-byte count instead of the SOURCE-byte count — `'a\nb'`
 (4 source bytes: `a`, `\`, `n`, `b`) stamps `pattern_len = 4`, not 3 (the
-bytes the matcher itself walks). Contract text: docs/design/match_api_m4.md
+bytes the matcher itself walks). Contract text: docs/design/backtracking_vm/match_api_m4.md
 §5's `rx_info` layout table already carries `pattern_len` at D44.5's own
 ruling; no further contract-text change was needed here, and [M4.7f]'s spec
 graduation inherits it as-is. **STILL OPEN**: the compile-ENTRY half (a length
@@ -3783,7 +3783,7 @@ Until then: the known_fail ratchet holds it visible; [M4.5]'s three-way
 span differential is the net; [M4.6] does NOT open with K18 unfixed
 (same precondition status as K17, R21 review E-1 disposition).
 
-**DESIGN NOTE DELIVERED 2026-08-15: `docs/design/k18_memo_design.md`**
+**DESIGN NOTE DELIVERED 2026-08-15: `docs/design/backtracking_vm/k18_memo_design.md`**
 (PROPOSED, **AMENDED PER R23** — `docs/dev/reviews/2026-08-15-r23-k18-memo.md`;
 the rewrite lane has NOT opened and this entry stays OPEN). It recommends the
 (state, open-loop-context) memo this entry sketched, plus an empty-context
@@ -4261,7 +4261,7 @@ milestone [M4.6] until a better owner exists. Regression:
 
 **K23 CLOSED 2026-08-17 ([M4.6d], the mrl lane).** THE FIX IS
 MINIMUM-REMAINING-LENGTH (MRL) PRUNING, adopted by D51 ruling 1 on the
-twice-panel-verified design note (`docs/design/k23_impl/k23_design.md`; the
+twice-panel-verified design note (`docs/design/backtracking_vm/k23_impl/k23_design.md`; the
 build outcome is that note's §14). At every point where the emitted VM commits
 to a subject position it now knows a compile-time lower bound on the bytes any
 accepting continuation must still consume, and a position with fewer bytes
@@ -4358,7 +4358,7 @@ conventions); the floor row is DELIBERATELY LEFT at 388.615 so gate.sh
 reports (c) RED as the live flag until this closes.
 
 **ROOT CAUSE FOUND 2026-08-17 (k24bisect lane, merged cb6c708 —
-full evidence docs/design/k24bisect_impl/k24_bisect_note.md):** first
+full evidence docs/design/backtracking_vm/k24bisect_impl/k24_bisect_note.md):** first
 bad = 1dbb6ce, the [M4.4] API break — NOT K18 (exonerated: the emitted
 DFA for this pattern is byte-identical from 1dbb6ce to HEAD). The
 mechanism is COMPILER LAYOUT, not our algorithm: adding
@@ -4481,7 +4481,7 @@ and audited with `nm` for every `.part`/`.constprop`/`.isra` clone:
   shape. Measured neutral on the capture-bearing hybrid case (j): 150.237 MB/s
   before, 150.433 after (floor 150.369, spread ≤1.01x either way).
 
-Measurement archive: docs/design/k24bisect_impl/k24_fix_note.md (this lane's
+Measurement archive: docs/design/backtracking_vm/k24bisect_impl/k24_fix_note.md (this lane's
 head-to-head, the sweep tables and the reproduction recipe), alongside the
 bisect lane's k24_bisect_note.md that the fix answers.
 
@@ -4489,7 +4489,7 @@ bisect lane's k24_bisect_note.md that the fix answers.
 ## K25 — FIXED at [DFA-MIN-FAST] B2 (lane minbuild, 2026-12-01), found 2026-08-18 ([M4.7b], while pinning K7's resource bounds)
 
 **FIXED.** `pcrec_minimize_dfa` now runs on the n log n partition-refinement
-primitive (`src/ir/partition.c`, [VL08]/[Val12]; docs/design/min_fast.md),
+primitive (`src/ir/partition.c`, [VL08]/[Val12]; docs/design/dfa_engine/min_fast.md),
 byte-identical output (emit_sweep movers 0). `[a-z]{0,30000}` and
 `(?:a|b){1,31000}` under `--engine=dfa` went from 20.8 s / ~14 s of CPU to
 about 0.05 s; tests/resource Section 1d now asserts them under 1 s of CPU
@@ -5851,7 +5851,7 @@ size, not an independent fact about the pattern.
 
 **Cause.** The pattern's `{28,30}`-repeated alternation over a nested
 `{5,10}`-repeated body replicates enormously under the VM's bounded-repeat
-lowering (`docs/design/engine_m4.md` §3.3: no counter, no suppression test
+lowering (`docs/design/backtracking_vm/engine_m4.md` §3.3: no counter, no suppression test
 — [ENG-BREP]'s counter rung does not reach every nested shape), and
 nothing in `src/gen/emit_vm.c` bounds the emitted PROGRAM SIZE the way
 `src/core/limits.h`'s DFA-side caps bound state counts. Before [SEL-1] this
@@ -6705,7 +6705,7 @@ With the OPTIONAL anchored machine dropped (`-fno-anchored-dfa`) the same
 pattern emits **772,412 bytes and compiles**; with `-fno-premul-table`,
 478,719.
 
-`docs/design/anchored_match_unwrapped.md` §2/§5.2 says that third machine is
+`docs/design/dfa_engine/anchored_match_unwrapped.md` §2/§5.2 says that third machine is
 **"built OPTIONAL (an overflow is a selection outcome, never a
 diagnostic)"**, and `src/core/compile.c`'s `build_anchored_dfa` keeps that
 promise for the SUBSET-ELEMS budget — it saves and restores

@@ -1664,7 +1664,7 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   stopped lane; the reply belongs in the journal).
 - 2026-12-01 main merged P-77 at e662c54bd; my branch brought up to date with main. The four 12-01 worktrees will be pruned
   at main's next sweep; the r141 skill edits are queued in main's skill-edit lane.
-- 2026-12-01 noted: main's docs/design/min_fast.md ([DFA-MIN-FAST], rev 1, design closed by main's r128 ruling; an
+- 2026-12-01 noted: main's docs/design/dfa_engine/min_fast.md ([DFA-MIN-FAST], rev 1, design closed by main's r128 ruling; an
   answer-identical speed change to minimization, not announced to me). Predicate need to raise when the graph form's
   tag/case-mark edges reach minimization: the partition must keep per-edge case marks and tag operations distinct
   (graph_form F1). No action now; a line to main if its B3 [REFINE-BY-PRIM] or a predicate client touches it.

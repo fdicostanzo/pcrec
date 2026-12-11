@@ -1,6 +1,6 @@
 # tests/rungselect — the [ENG-BREP] REVERSE-DETERMINISTIC rung's validation
 
-`docs/design/engine_m4.md` §2.5 and `docs/design/eng_brep_design.md` §3 are the
+`docs/design/backtracking_vm/engine_m4.md` §2.5 and `docs/design/eng_brep_design.md` §3 are the
 design; `docs/design/rungselect_impl/rungselect_design.md` is the emitted-shape
 sketch; `src/opt/revdet.c` is the analysis; `src/gen/emit_vm.c` is what acts on
 it. This directory is the evidence that it changes no answer.

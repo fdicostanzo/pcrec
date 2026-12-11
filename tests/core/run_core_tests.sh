@@ -116,7 +116,7 @@ fi
 # [DFA-MIN-FAST] B1 — the partition-refinement primitive (src/ir/partition.c)
 # against its contract clauses (a)-(e) on literals and against a pair-table
 # reference written from the DEFINITION of the coarsest stable partition
-# (docs/design/min_fast.md §B1). Sabotage S3663 (labels ignored) and S3665
+# (docs/design/dfa_engine/min_fast.md §B1). Sabotage S3663 (labels ignored) and S3665
 # (canonical numbering by highest element) red here. See the check's header.
 # ---------------------------------------------------------------------------
 BINP="$WORKDIR/partition_check"

@@ -50,7 +50,7 @@ usage() {
     echo "  against the lane's brief (R22 found the old hardcoded default was" >&2
     echo "  stale for post-M4.5 authors and would have leaked the K17/K18 fuzz" >&2
     echo "  alphabet). Example (the R22 capture-author cell):" >&2
-    echo "    scripts/mk_d27_cell.sh capauthor docs/design/match_api_m4.md docs/testing.md" >&2
+    echo "    scripts/mk_d27_cell.sh capauthor docs/design/backtracking_vm/match_api_m4.md docs/testing.md" >&2
     exit 2
 }
 

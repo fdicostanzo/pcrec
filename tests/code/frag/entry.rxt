@@ -1,4 +1,4 @@
-# tests/code/frag/entry.rxt — the harness rule of docs/design/inline_c.md
+# tests/code/frag/entry.rxt — the harness rule of docs/design/inline_c/inline_c.md
 # §5.2: this ENTRY file's segments are compiled under the section's grant;
 # the fragment it includes (frag_code.rxt) is not, so its segment is refused
 # (its block expects the refusal). Sabotage S-IC29 (the harness passes the

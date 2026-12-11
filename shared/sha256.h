@@ -1,6 +1,6 @@
 /* sha256.h -- one-shot SHA-256 (FIPS 180-4), zero dependencies.
  *
- * The tree's ONE SHA-256 (docs/design/inline_c.md §5.5). Two binaries
+ * The tree's ONE SHA-256 (docs/design/inline_c/inline_c.md §5.5). Two binaries
  * compile it separately and neither links the other: `build/pcrec-analyze`
  * (the provenance digest of an exemplar file, "sha256 HEX") and `libpcrec`
  * (an `include`/`lib` line's `sha256 <hex64>` pin, checked over the bytes

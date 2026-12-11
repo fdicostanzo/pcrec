@@ -560,7 +560,7 @@ L5  the ask's hand carries existence (§4.3)       rev-end asks without it
 Not a conjunct: Λ.2 (asserted, §2.4). Not nullable (Λ.1), so no clash with `pinned`,
 which needs an accepting start state.
 
-**L3 on a PRIMED machine (lane landproof, 2026-12-07; checkers.md's LANDING-DELETE-OR-PROVE,
+**L3 on a PRIMED machine (lane landproof, 2026-12-07; checkers/checkers.md's LANDING-DELETE-OR-PROVE,
 closed).** Λ.1 does NOT imply L3 once the [CHECKERS] product exists: a lookbehind past the
 first character (`[ab](?:c(?<=xac)|)`) leaves Λ true and makes the forward machine PRIMED
 (some start-index row past 0 starts an atom in a different state from row 0). L3 is therefore a CONJUNCT for that case,

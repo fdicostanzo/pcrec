@@ -2,9 +2,9 @@
  * text to a flat item list, one item per PIECE, plus its REFERENCE LIST (the
  * groups it references, in first-appearance order).
  *
- * Design: docs/design/replace_design.md §R4 (the pieces this list becomes,
+ * Design: docs/design/variables_and_replace/replace_design.md §R4 (the pieces this list becomes,
  * §R4.5; the reference list a map indexes, §R4.3),
- * docs/design/subst_template_design.md §3.1-§3.2 (the core language and the
+ * docs/design/variables_and_replace/subst_template_design.md §3.1-§3.2 (the core language and the
  * measured grammar corners it must reproduce), D38 Q1/Q2/Q5. Spec:
  * docs/spec/subst_api.md §2.
  *

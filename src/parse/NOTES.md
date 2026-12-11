@@ -83,3 +83,7 @@ Moved verbatim from CLAUDE.md; the guide keeps a one-line pointer where a rule s
 - The group case is three functions: `p_group` owns entry/exit bookkeeping (`cx->depth`), `p_group_body` owns everything between `(` and `)` and neither end. Keep it so a `return` in the body stays balanced. `pcrec_ctx_fail`'s longjmp bypassing the exit is structural: `src/core/compile.c` holds the compile's FAIL `setjmp` (dump doorways: own).
 
 - `pcrec_ext_verb` lives in mod_verbs.c as a direct call (not a port); ext.c still owns `DECLINE` (class-bracket only); `REFUSE`/`BAD_ROW` macros are shared via internal.h.
+
+## Moved out of CLAUDE.md (dirmove2, 2026-12-11; [DESIGN-DIRS] R-4 de-bulk)
+
+- subst_template.c — [M4-SUBST] the substitution-template parser (`pcrec_subst_parse` -> `SubstTmpl`): PCRE2's non-extended grammar (`$n` `${n}` `$name` `${name}` `$$`, `${!name}` via `src/core/varexp.c`), offsets on every refusal; operator forms refuse as module `subst-extended` unless it is selected, when escapes (the definitions layer's digit-run and `\cX` values), conditionals and case events parse too. Contract `docs/spec/subst_api.md` §2

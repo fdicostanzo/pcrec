@@ -35,7 +35,7 @@
 #       the direction a span-comparing suite is least likely to be pointed at.
 #
 #   §4  THE ENGINE ARMS AND THE ANSWER GATE ([CHECKERS] U2e-2 gate item 3,
-#       docs/design/checkers.md): every cell of the DEFAULT selection's
+#       docs/design/checkers/checkers.md): every cell of the DEFAULT selection's
 #       artifact compared with libpcre2 (the VERDICT), and `--engine=vm`'s
 #       artifact compared with libpcre2 too as a SECOND OPINION (a VM
 #       disagreement is a counted NOTE naming the cell, never the verdict).

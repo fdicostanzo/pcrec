@@ -17,7 +17,7 @@
 #     nothing about what it answers.
 #
 # So an anchored form that reported the WRONG LENGTH would leave every check
-# in this tree green. `docs/design/anchored_match_unwrapped.md` §3 is an
+# in this tree green. `docs/design/dfa_engine/anchored_match_unwrapped.md` §3 is an
 # argument, and an argument is what a differential is for.
 #
 # THE GROUND TRUTH IS THE DENIED BUILD, and that is not circular: under
@@ -216,7 +216,7 @@ echo "cells: $cells (pattern × subject × every position 0..n+1 × 4 anchored e
 
 [ "$n_div" -eq 0 ] \
     && ok "the unwrapped form and the search-and-filter form agree on every anchored entry, every capture slot and every position over $cells cells" \
-    || { bad "$n_div patterns DIVERGE between the unwrapped form and the search-and-filter form — the identity argument (docs/design/anchored_match_unwrapped.md §3) is refuted on a real input"; grep '^BAD_DIVERGE: ' "$WORKDIR/all.out" >&2; }
+    || { bad "$n_div patterns DIVERGE between the unwrapped form and the search-and-filter form — the identity argument (docs/design/dfa_engine/anchored_match_unwrapped.md §3) is refuted on a real input"; grep '^BAD_DIVERGE: ' "$WORKDIR/all.out" >&2; }
 
 [ "$n_infra" -eq 0 ] \
     && ok "every compared artifact pair RAN to a verdict — no watchdog kill, no loader failure, no malformed subject" \

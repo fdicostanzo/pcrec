@@ -1686,7 +1686,7 @@ reservation does not.
 
 - **`make test-premul-table`** (`tests/codegen/run_premul_table.sh`) —
   [OPT-3]'s PRE-MULTIPLIED DFA TRANSITION TABLE
-  (`docs/design/premultiplied_dfa_table.md`). **In `make test`, deliberately
+  (`docs/design/dfa_engine/premultiplied_dfa_table.md`). **In `make test`, deliberately
   NOT in `SMOKE_SECTIONS`**: it sweeps the whole corpus and compiles and runs
   sixteen matchers, measured **~6 minutes** on this box at 2026-08-26, and
   `make smoke` includes `test-codegen` and is already at its target. That is
@@ -1701,7 +1701,7 @@ reservation does not.
   `tests/codegen/CLAUDE.md`.
 
 - **`make test-anchored-match`** — [ENG-ABS]'s ANCHORED MATCH-HERE FORM
-  (`docs/design/anchored_match_unwrapped.md`), a `run_group` of TWO scripts
+  (`docs/design/dfa_engine/anchored_match_unwrapped.md`), a `run_group` of TWO scripts
   that check different things and do not substitute for each other. **In
   `make test`, deliberately NOT in `SMOKE_SECTIONS`**, `test-premul-table`'s
   argument: the pair sweeps the whole corpus twice, compiles and RUNS 1,213

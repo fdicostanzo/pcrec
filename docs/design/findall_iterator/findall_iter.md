@@ -352,7 +352,7 @@ iterator, not live inside one call. The composition rules are revision 1's:
 | `checked` | pcrec | a bit of `flags` | FIXED | every artifact | §1.2 | I1 |
 | `kit-find` | kit | 5 → 40 B, align 8: `base`, `top`, the u64 mask, H's previous step span, `valid_until` | BUFFER | a site whose kit form keeps state (A3 and its SIMD siblings) | r17b_prime.md §6 (rev 2, on `lane/memfn-r17` `c90d65e53`): 24 B (D165 add. 1) + H 8 B + the presence carry 8 B | I2 (R17-b″) |
 | `pair-hits` | pcrec | 2 → 16 B: `ha`, `hb` | BUFFER | the two-stream run pre-check (K5) | walk_survey.md K5 | I3; KEPT by A10 |
-| `reseed-hint` | pcrec | 1 → 8 B: two `uint32_t` | BUFFER | adaptive VM hybrids | ../xcall.md §5 | FILED (U5) |
+| `reseed-hint` | pcrec | 1 → 8 B: two `uint32_t` | BUFFER | adaptive VM hybrids | ../dfa_engine/xcall.md §5 | FILED (U5) |
 
 **Today's value: S = 40 + 16 + 8 = 64 B, align 8.** The worst path is revision 1's: one FIND
 site (PF, MLINE, OFS or the VM hat; r17b_prime.md F1 counted one `__next_candidate` site on
@@ -789,7 +789,7 @@ one-character advance is exact now. The newline-aware arm is filed as U16 (IT14)
     `(?=b)|b`, the CSV idiom, `ab\K`, each over 2-4 subjects incl. the empty one.
 - **DFA.** No guard exists in a DFA. The retry is a NOTEMPTY START ROOT of the anchored
   (unwrapped) machine, a parameter of the same subset construction rooted at
-  `Nfa.anch_start` (`../anchored_match_unwrapped.md` §2).
+  `Nfa.anch_start` (`../dfa_engine/anchored_match_unwrapped.md` §2).
   - The root is the start closure with its ACCEPTING threads removed and with NO accept
     pruning. In a leftmost-first construction those threads are the empty matches. Removing
     them lets lower-priority non-empty threads continue, which is exactly "the preferred
@@ -1540,7 +1540,7 @@ batching apart (`B64`), so each keeps its own evidence.
 | the storage-row declarations (revision 1's proposed `src/gen/iter_rows.def`) | rows (owner, words, align, held-when) | **the STATE part's column in `entry_rows[]`** (`../compound_entries.md` §4.1), with the kit's rows arriving as its form's declared words on `mf_result` | Revision 1 proposed a standalone file. The entry table already lists each entry's parts, and "held at once on a path" is a closure over exactly those part references (a compound's parts SUM because they are the same row's parts). A separate file would restate the part list. The kit's words stay the kit's facts (D157). If E0 lands without a per-part declaration slot, the fallback is revision 1's file beside `entries.c`, named as a debt. `entry_rows[]` does not exist yet (`../compound_entries.md` §3.0 I2 and §4.1). Since S lands at I2 (rev 3), the slot is needed by I2, not by I1 |
 | S | a derived constant | the shared block's literal, checked against the declarations | already revision 1's; A10 changes only the unit (words) |
 | `reports_empty` | an E1 fact | **PATFACTS** (`src/facts/`, D120), listed by `--emit-facts` (`docs/spec/facts_listing.md`) | a per-pattern analysis fact; PATFACTS is its home by charter |
-| the notempty root | a machine ROLE | the machine-role vocabulary of the anchored machine (`../anchored_match_unwrapped.md` §2), placed by `compound_place[]` as an in-Job role (`../compound_entries.md` §4.2, the notempty-retry row) | a parameter of an existing construction, not a new machine kind |
+| the notempty root | a machine ROLE | the machine-role vocabulary of the anchored machine (`../dfa_engine/anchored_match_unwrapped.md` §2), placed by `compound_place[]` as an in-Job role (`../compound_entries.md` §4.2, the notempty-retry row) | a parameter of an existing construction, not a new machine kind |
 | the `first-nonzero` row's guard and `meter` columns | two columns | `../compound.md` §A.2's combinator table | split's guard exists in prose (§B.2); the meter column records a difference the two rows already have |
 | the `iterate` combinator | a row of the combinator vocabulary | `../compound.md` §A.2 / `../compound_entries.md` §4.1's `CompComb` enum (which already names `iterate`) | no new table |
 | the `mode` (M) per entry | a column | `entry_rows[]`'s `mode` (`../compound_entries.md` §4.1) | already there |
@@ -1569,7 +1569,7 @@ storage rows) is placed in the entry table.
 | U5 | the reseed hint row ([OPT-HYB-RESEED-XCALL]) | its restated trigger (a bench find-all cell averaging > 1 re-seed per call, losing to `-fno-hyb-reseed`) + GIVEUP1's direction check |
 | U6 | [FINDALL-REENTRY] carried DFA state | a bench find-all cell where re-entry is a measured share |
 | U7 | the hand-off re-entry's landmark cache | K105's witness re-measured under the iterator |
-| U8 | the substitution global loop ([M4-SUBST]) = an `iterate` row with a splice sink. ../replace_design.md §3.8's "the §3.1 loop cannot express the retry" seam DISSOLVES | [M4-SUBST] opens |
+| U8 | the substitution global loop ([M4-SUBST]) = an `iterate` row with a splice sink. ../variables_and_replace/replace_design.md §3.8's "the §3.1 loop cannot express the retry" seam DISSOLVES | [M4-SUBST] opens |
 | U9 | `rx_entries.next` ([V-E] item (1), [ART-MGR] S1): the uniform signature `(rx_iter *, caps)` is ready | [V-E]'s trigger |
 | U10 | a streaming sibling `rx_stream` ([M3]) | [M3] opens |
 | U11 | `empty_pref`, the structural narrowing of the retry gate | a measured cost of the futile retry on a gate-true, non-diverging pattern |

@@ -1,4 +1,4 @@
-# S1357 -- [M4-SUBST] phase B (lane substb2; docs/design/replace_design.md §R3,
+# S1357 -- [M4-SUBST] phase B (lane substb2; docs/design/variables_and_replace/replace_design.md §R3,
 # docs/spec/subst_api.md).
 #
 # Plant: pcrec_subst_group_run does not walk back to the run's head after the bsearch.

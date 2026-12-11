@@ -2539,7 +2539,7 @@ STR	"# other two are whole-file or content questions with no row to\n"	1	1	src/d
 STR	"# override: \"flag\" (a CLI flag or pcrec_options field moves it per\n"	1	1	src/dump/limits_dump.c
 STR	"# pcrec --list-source: the .rxt SOURCE file AS WRITTEN (DD-13b W1).\n"	1	1	src/parse/rxt_source.c
 STR	"# pcrec .rxt FORMAT SCHEMA (docs/spec/rxt_format.md,\n"	1	1	src/dump/schema_dump.c
-STR	"# pcrec VM program listing (DD-8; docs/design/engine_m4.md S10)\n"	1	1	src/gen/emit_vm.c
+STR	"# pcrec VM program listing (DD-8; docs/design/backtracking_vm/engine_m4.md S10)\n"	1	1	src/gen/emit_vm.c
 STR	"# pcrec definitions table (D85, docs/design/definitions_table.md). "	1	1	src/dump/syntax_dump.c
 STR	"# pcrec numeric-limits registry (docs/spec/table_contract.md, the\n"	1	1	src/dump/limits_dump.c
 STR	"# pcrec optimization-axis registry (docs/spec/registry.md, the FOURTH\n"	1	1	src/dump/axes_dump.c
@@ -3025,7 +3025,7 @@ STR	"(a)(a)(a)(a)(a)(a)(a)(a)(a)(?-9)"	1	1	src/parse/registry.c
 STR	"(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(?-10)"	1	1	src/parse/registry.c
 STR	"(an engine axis, not a module: no --features "	1	1	src/core/compile.c
 STR	"(counter-derived) plus the follow do not fit"	1	1	src/gen/emit_vm.c
-STR	"(docs/design/anchored_match_unwrapped.md)"	1	1	src/core/compile.c
+STR	"(docs/design/dfa_engine/anchored_match_unwrapped.md)"	1	1	src/core/compile.c
 STR	"(docs/dev/opt3_dfa_scan_measurement.md)"	1	1	src/core/compile.c
 STR	"(empty class)"	1	1	src/gen/emit_vm.c
 STR	"(eng_brep_design.md S2) or an atomic group's ([M6.4.2])"	1	1	src/gen/emit_vm.c

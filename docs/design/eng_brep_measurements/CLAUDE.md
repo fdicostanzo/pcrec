@@ -37,7 +37,7 @@ harnesses.
   (index-based consumers); it tests only the OUTERMOST quantifier
   (`info[0]`); quantifier-bearing PREFIXES must not inherit index targeting
   without re-deriving it (use `probe_possess_nested.py`).
-- Pattern harvesting reuses `../k18_measurements/harvest_patterns.py`.
+- Pattern harvesting reuses `../backtracking_vm/k18_measurements/harvest_patterns.py`.
 - Known limits: the probe's model widens `\d`/`\w`/unmodelled constructs to
   all 256 bytes (census rates are LOWER bounds); `probe_rungs.py` splits on
   tabs (tab-containing patterns shift fields; `census_rungs.py` drops
@@ -78,6 +78,6 @@ harnesses.
 
 `../eng_brep_design.md` (§1.4, §2.4, §2.5, §2.6, §3, §4.3, §6, §8, §10.2),
 `docs/dev/decisions.md` D47.6, D35, `docs/dev/upstream_issues.md` U9,
-`docs/dev/reviews/2026-08-15-r24-eng-brep.md`, `../k18_measurements/`.
+`docs/dev/reviews/2026-08-15-r24-eng-brep.md`, `../backtracking_vm/k18_measurements/`.
 
 History (long narrative, dated notes, measurements, per-lane records; not auto-injected): docs/dev/history/claude_md/docs__design__eng_brep_measurements.md
