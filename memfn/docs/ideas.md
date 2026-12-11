@@ -901,3 +901,17 @@ Frank's words, in part (relayed by main): "search for g at last plus min width .
 - Owner (Frank 2026-12-09): "file unscheduled with a note to the kit. I'd want to have the item look for the general case and a census." pcrec plan row [PRIME-SPAN] (deferred).
 - Kit notes, unevaluated: a BACKWARD span (trailing run length, capped) is a form the kit does not have today; the forward counter is the forward twin. No kit work scheduled.
 - UNSCHEDULED.
+
+- 2026-12-10 (kit manager): `memfn/tests/run_g2_pres.sh --plants` runs past 2 h on the Linux dev box (main's arms job 200-main-winarms-l1l9 hit its cap mid-L7; the presence plants compile slowly, the job was working, not hung). The plants are independent units, so this is a memfn/tests/parpool.py candidate under the owner's standing parallelism rule (2026-11-23). Control: the parallel run's per-plant RED/GREEN lines equal the serial run's. Trigger: the next change to run_g2_pres.sh, or the next time a gate's cap is hit on it.
+
+## 2026-12-10 — a kit-owned scan for class runs: stride-sampled blocks (the owner)
+Owner, verbatim: "Were kit to handle the scan, could it search for the opening span using a similar method? So test every 16 bytes. If you're looking for 16+ span width of a class, then you'd want it to find a stretch that ended in a span. At the very least, it could quickly find a 16 byte window to start the byte search"
+- Context: NEON V's scan-site loss (neon_v.md §13 item 9, F-5). pcrec's own skip loop walks one byte at a time; the V block only verifies.
+- The derivation: a run of K >= 16 class bytes fully contains every 16-byte window that starts within its first K-15 positions. So testing all-in-class blocks at stride K-15 hits at least one block inside every run. For K 32 that is one 16-byte test per 17 bytes, against 17 byte tests today.
+  - On a failing block, the next test goes 17 further on.
+  - On a passing block, extend back to the run's start and forward to K.
+  - Leftmost holds: any earlier run covers an earlier tested block.
+- The lane-mask variant (any K, no stride condition): restart just past the LAST failing lane in the window [p, p+K), the class analogue of Horspool's skip.
+- The scalar layer has it too: test byte p+K-1 first, and on a miss skip K. That lifts SIMD-off as well, and per D147 it raises the bar SIMD must beat.
+- Relation to today: vrun (x86 w16/w32 only, RUN <= 32, offset-skip and pre-check sites) filters 16/32 candidate STARTS per block on one or two positions; it does not skip by the run's length. The \d{32} scan site in NEON's measurements is pcrec's skip loop (not delegated).
+- Needs: main's DELEG decision for that scan site (its C17 manifest state), a request, a measured trigger (D77). A candidate answer to F-5 and to the scan role NEON V is expected to narrow away.

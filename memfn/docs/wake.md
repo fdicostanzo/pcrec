@@ -1,48 +1,44 @@
 # memfn kit — wake-up brief
 
-Updated 2026-11-24 ~16:00 (EST) by the kit session ON THE MAC (M1 Max, arm64), before an expected context compaction. The kit runs on the Mac now (owner, 2026-11-23): ONE kit at a time.
+Rewritten 2026-12-11 ~00:45 by the kit session on the MAC (aarch64, M1 Max). ONE kit at a time.
 
 ## Who you are
-The kit manager (`/pcrec-memfn-manager`). Register with `scripts/session_role kit`.
-- **The Mac:**
-  - the repo is /Users/claude/pcrec;
-  - gcc is Homebrew `gcc-16` (tests/lib/cc_resolve.sh); bare `gcc` is Apple clang;
-  - there is NO box queue (boxqueue and monread are Linux-only); heavy runs take `worktrees/.mac-suite.lock` (directory form + an `owner` line);
-  - `scripts/gestalt` prints a false "GONE: kit" here (main is filing the fix).
-- **PUSH** (owner, kit-push, in the skill §0):
-  - you may push your own `lane/memfn-*` branches;
-  - a CODE delivery also opens ONE PR into main (review and Linux CI only; main merges locally);
-  - docs-only: push and message main;
-  - tell main the branch and sha at every push.
-- **Peers:** main is `pcrec-main`, over Remote Control on the dev box. Nested agents hand back to "main" (that is YOU); their send to "pcrec-memfn" is refused (it is your own name).
-- **Reviews:** numbers come from main. The per-review index is `docs/dev/reviews/INDEX.md` (not reviews/CLAUDE.md).
-- **lanewatch:** reports a false QUIET (rc 10) when a lane's long runs write only to scratch. Check `$PCREC_TMPDIR/scratch/NAME` mtimes, then re-arm.
+The kit manager (`/pcrec-memfn-manager`). Register first: `scripts/session_role kit`; heartbeat cron `17,47` (prompt: pcrec-manager/monitoring.md §1, OWNER=kit).
+- On the Mac: gestalt (/proc, xargs -d), monread and boxqueue are Linux-only; gestalt's "GONE: kit" is a false alarm. The box queue is main's (Linux): send main exact command lists, and main queues them.
+- Mac: `gcc-16` = GNU gcc, plain `gcc` = clang. Heavy Mac runs take worktrees/.mac-suite.lock (owner line). Critic COORDINATORS take it for their critics (adopted 12-10).
+- The hook blocks `cd worktrees/... && ...`: use absolute paths, git -C, or a (cd X && ...) subshell.
+- `lanewatch --follow` takes ONE name. Lanes that wait on the lock or work in scratch read falsely QUIET: use `--quiet-min 120`+ and check `ps` before acting.
+- Review numbers: ASK MAIN. Main merges locally on Linux and pushes later: read origin/main after a fetch.
+- NOTE: the post-compact hook injects worktrees/memfn/memfn/docs/wake.md (the stale 11-24 copy). THIS file (worktrees/memfn-r51/memfn/docs/wake.md) is current.
 
-## Read in order
-1. This file.
-2. memfn/docs/journal.md, the 2026-11-24 entries (on each kit branch: the tips below).
-3. memfn/docs/responses.md, the 2026-11-24 items.
+## Branches (kit; all pushed)
+- **lane/memfn-r51**: the ledger and journal for 12-10/11 (R-51 am. 1, D204 add. 1, PREM-11 notice 8b4cb6c82, SLOT-4, the NEON go + Q-3 notice d6e2dc4f5, ack R-52), ideas.md, this wake. Main merges it.
+- **lane/memfn-winsplit @ fe541e182**: the WINDOW SPLIT (R-50), verified on the Mac. Linux L1/L3-L6 green, L2 green by hand; L7-L11 in main's 01:00 queue on 12-11.
+  - WHEN GREEN: ONE PR into main; `[responses] done: R-50`; message main.
+- **lane/memfn-neonv @ 41ff39f35** (worktree memfn-neon): NEON V (R-48, owner "NEON V: go"). Design rev 2.2 ACCEPTED (r209/r212/r214). N1 714729829 and N0 6786a1785 are MERGED (zero movers, Mac gates green).
+  - Linux legs OWED, to send at delivery:
+    - N1: test-memfn-targets/g2/simdfloor; run_g2_win.sh --v; mech S3535 S3534 S3515 S3525 S3526 S3536 S2996; make test.
+    - N0: report §Gates 1-6.
+  - NEXT: N2 (the NEON row; abi event, deny, spec hunks, card) WAITS on main's P1 [MF-INC-LEVEL] lane. Then N3+N4 share a lane, then C6-N timing in a window main clears, then the bench.
+  - Sabotage ids S4500-S4519 reserved (none used yet). Q-3 is answered (an Apple-clang LOSS is reported, never blocking: D147 add. 8.2).
+- **lane/memfn-classscan**: the owner's class-run scan STUDY (non-binding). B (the scalar jump) ~30x on text, 250x near-miss, but it LOSES where runs pass. Table-vs-range is labelled MAC-ONLY (owner).
+- **lane/memfn-classjump = lane/classjump @ 72ac356ea**: R-52 [KIT-CLASSJUMP] design rev 1 (four arms; R-52 am. 1-3; R-8 caveat).
 
-## STATE (kit branches; worktrees under /Users/claude/pcrec/worktrees/)
-- **R-49 is DONE and merged on main.** The arch review memfn/docs/arch_review_2026-11.md is ACCEPTED rev 4 (reviews r91-r93). lane/memfn-arch was pushed at 5d2cfc351, then 55062c6e2 and 4d25fda9a; all are merged by main.
-- **Owner ruling D204** (window-file-split, verbatim in the journal): split window.c at NEON V's trigger, ONCE, before NEON V; many small, concisely defined files; a table and the functions that search it go in one file, with only those functions public. The primitives (ARV-5 + ARV-16) move once, in the split, with kit_mass. "Yes on trigger" is the DIRECTION: the BUILD GO comes from Frank after the design re-check.
-- **lane/memfn-wsplit** (worktrees/memfn-wsplit): the split DESIGN, docs/design/memfn/window_split.md.
-  - rev 1 is merged; review r95 is RULED (a0742283a): NOT READY. FIX-NOW: the cut does not compile as a literal move (W15-W17); no gate runs re-aimed G2 plants (W22); the identity sweep misses the V w32 block (W28); and others.
-  - O1-O7 ruled as recommended (O1: split frame/ren).
-  - IN FLIGHT: lane **wsplitd2** (opus, worktrees/wsplitd2) writes rev 2 with a CUT ASSEMBLER + gcc-16 -fsyntax-only of every assembled file.
-  - NEXT: merge it, then re-check **r98 memfn-winsplit2** (1-2 critics: fix-induced + readiness). Then the build-go summary to Frank via main, with O1-O7 and their numbers.
-- **lane/memfn-plantcheck** (worktrees/memfn-plantcheck): the runner-plant check fix (D203 class fix, main's ruling: kit builds all of it).
-  - plantfix is merged (tests/lib/plants.py, the [SABANCHOR] plant pass, the 4 re-aims). Review r94 is RULED (c1efbe938): FIX-NOW CA-1..8, GF-1 twin equality YES, GF-2 runner S1540 -> S1544 (confirmed free; the kit range is S1541-S1559), PAR-1/2/3.
-  - IN FLIGHT: lane **plantfix2** (opus, worktrees/plantfix2). Its acceptance gate is the 35-mutant harness at /var/tmp/pcrec-claude/scratch/crit-memfn-plantcheck/checkadequacy/h/harness.py.
-  - NEXT: review its diff, merge, push lane/memfn-plantcheck plus ONE code PR (`gh pr create`), and message main.
-  - OWED on Linux: the 7 pres x86-SIMD plants ("red but not by detector" on aarch64).
-- **NEON V (R-48):** HELD until the split lands (D204). It then needs its own architecture note, design, critic round and build go. x86 V is filed for the dev box.
-- **Known Mac-only reds (pre-existing):** test-codegen's run_size_term.sh (python 3.9), run_case_spelling_identity.sh and run_residual_twins.sh (Mach-O); make strict rc 2 on the aarch64 targets-check.
-- **Heartbeat:** cron 17,47 (session-only; re-create after a restart, not after a compaction).
+## IN FLIGHT (updated 02:50 12-11)
+1. **cjl0fix** (sonnet, worktree cjl0fix off c5f7a1bdf): fixes the QUEUED L0 job's defects (r217 F1-F8; F1 = the REGISTERED floor). Due 15:00. On hand-back: check the drills and the Rosetta rehearsal (DONE rc=0, no 0-case arm), push, and send main the sha. Main re-points worktrees/classjump (`checkout --detach`), dry-runs it and confirms; it PULLS the job at 18:00 if no sha has come.
+2. **L0** 300-classjump-dirtime: 12-12 01:00 on Linux, cap 9000. Verdict and out/ paths via main. Then re-run decide.py's post-run fixes (F7, F9-F13) on the raw lines.
+3. **Rev 3 of class_jump.md** starts AFTER L0 (r217 RULING at f532da23d on lane/memfn-classjump: U2 items fix-now, U3 items PLAN, F11 text). Then a light re-check, then the BUILD-GO question to the owner (with Q-2 on L0's numbers, and F14).
+4. **Main's open items:** F32 (may [COVER-WIDTH-KIT] read L0 cells in place of CJV?); push the pcrec-critic splice lens row. The split's L7-L11 overnight; then the R-50 PR. P1 for NEON N2.
 
-## Lessons (2026-11-24)
-- A peer's ask does not override the skill (the push ask; main withdrew it, and Frank then ruled kit-push).
-- Check the repo's own resolver (tests/lib/cc_resolve.sh) before asking whether a tool exists.
-- Name censuses miss compile breaks: a MOVE design carries a cut assembler + -fsyntax-only.
-- A check needs a standing self-test; a control that lives only as lane evidence is no control.
-- Owner words go into the journal VERBATIM, the same day.
+## Owner rulings 12-10 (verbatim in journal.md)
+D204 add. 1; D147 add. 8.1 ("SLOT-4: agree with lean"); "NEON V: go"; "Q-3: agree with your lean" (add. 8.2); the class-run scan idea and "Yes raise it with main. Then do a study ... (so three versions)"; "class-jump-design: yes with the fourth arm"; R-52 am. 1/2/3 (V reuse; a derived backward cut-over; three compositions); "For the table lookups vs range: make sure you note that's Mac measurements...".
+
+## Filed, not built
+- run_g2_pres.sh --plants under parpool; IFACE-3/IFACE-6 (main's rows at the split's landing); PREM-6 tables.py keying; ~30 stale window.c cites (fix on touch); the run-END hand-off (R-52 am. 3 trigger); older OWED from 11-24 (re-triage after NEON).
+
+## Lessons (2026-12-10/11)
+- An owed-arm command list is dry-run by its lane on the exact layout stated.
+- Coordinators and lanes idle on background notifications: nudge them to poll.
+- A nested agent cannot see main-local commits: paste the texts.
+- A study's "hit-dense" can be failure-dominated: name pass-dominated regimes (exact-K, solid) explicitly.
+- A design proved on a study harness must be spliced into the REAL artifact (r216 F1-F3).
