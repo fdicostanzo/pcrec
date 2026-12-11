@@ -138,7 +138,7 @@ KITOBJS  := $(patsubst memfn/src/%.c,$(BUILD_DIR)/obj/memfn/%.o,$(KITSRCS))
 # includes levels.def, so a levels or target row edit rebuilt NOTHING before
 # (a hand plant of levels.def read a stale build)
 KITHDRS  := memfn/include/memfn.h memfn/src/kit.h memfn/src/window.h memfn/src/options.def memfn/src/fields.def \
-            memfn/src/plan_cost.def memfn/src/levels.def memfn/src/targets.def memfn/src/targets_c.def
+            memfn/src/plan_cost.def memfn/src/levels.def memfn/src/levels_c.def memfn/src/targets.def memfn/src/targets_c.def
 KITFLAGS  = $(CFLAGS) $(WARN) -std=gnu11
 
 # [INLINE-C] stage 3: shared/, the dependency-free LEAF sources compiled

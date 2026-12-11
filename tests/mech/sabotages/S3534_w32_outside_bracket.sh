@@ -9,5 +9,7 @@ SAB_REACH='"$PCREC" --features all -fmemfn-simd=x86-64-v3 -p rx -o - --pattern "
 SAB_REACH_EXPECT='static inline __attribute__((always_inline)) int rx_mf1_vs0__w32(const unsigned char *rx_mf1_s, size_t rx_mf1_c)'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
+# Re-aimed at R-48 unit N1 (its design note §8.3): the head is vs_span_fn's, which re-opens the bracket
+# with the V level table row's level (the bracket itself opens in wf_span_v_define).
 SAB_BEFORE='    vs_head(o, "always_inline", fn, rc->S, rc->C);'
-SAB_AFTER='    o->simd_close(o->u); vs_head(o, "always_inline", fn, rc->S, rc->C); o->simd_open(o->u, LV_X86_W32);   /* SABOTAGE S3534 */'
+SAB_AFTER='    o->simd_close(o->u); vs_head(o, "always_inline", fn, rc->S, rc->C); o->simd_open(o->u, (int)row->level);   /* SABOTAGE S3534 */'

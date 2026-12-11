@@ -11,5 +11,6 @@ SAB_REACH='"$PCREC" --features all -fmemfn-simd=x86-64-v3 -p rx -o - --pattern "
 SAB_REACH_EXPECT='    return rx_mf1_vs0__w32_b(p + (24 - 16));'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    kit_out(o, "    return %s(p + (%u - %u));\n}\n\n", blk, k, b);'
-SAB_AFTER='    kit_out(o, "    return %s(p + (%u - %u + 1));\n}\n\n", blk, k, b);   /* SABOTAGE S3526 */'
+# Re-aimed at R-48 unit N1 (its design note §8.3): the flush-last line moved into the shared vs_span_fn.
+SAB_BEFORE='    kit_out(o, "    return %s(p + (%u - %u)%s);\n}\n\n", blk, k, b, args);'
+SAB_AFTER='    kit_out(o, "    return %s(p + (%u - %u + 1)%s);\n}\n\n", blk, k, b, args);   /* SABOTAGE S3526 */'

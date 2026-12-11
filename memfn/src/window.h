@@ -295,7 +295,7 @@ typedef struct wf_rc wf_rc;      /* the renderer's context (E-FIND's TEXT, below
  * the safety floor: below it no 16-byte block fits the stretch (§4.2), so a
  * re-measure may raise it, never lower it. */
 enum { WF_VWIN_LO = 16, WF_VWIN_HI = 1000, WF_VSCAN_LO = 24, WF_VSCAN_HI = 64,
-      WF_VBLK_MIN = 16, WF_VBLK_MAX = 32 };
+      WF_VBLK_MIN = 16 };
 #define WF_SPAN_VECTOR_ID "span-vector"
 typedef struct ren_skel_row {
     ren_key     k;
@@ -355,6 +355,8 @@ struct wf_rc {
     const char           *FN;           /* B-fn's offset-skip function       */
     const char           *J;            /* a span loop's offset (wf_loop)     */
     const char           *VS;           /* a V stretch's selector, less its j  */
+    const char           *opts;         /* the site's --memfn= words (mf_site
+                                           .opts): the V level table's deny  */
     unsigned              used;     /* PARAM_* the text reads                  */
 };
 

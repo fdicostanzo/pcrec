@@ -11,5 +11,7 @@ SAB_REACH='"$PCREC" --features all -fmemfn-simd=x86-64-v3 -p rx -o - --pattern "
 SAB_REACH_EXPECT='    return rx_mf1_vs0__w32_b(p + (16 - 16));'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (kit_pos_in(w->set[st->i], x)) {'
-SAB_AFTER='        if (kit_pos_in(w->set[st->i], x) && ({ unsigned y_ = x + 1; while (y_ < 256 && !kit_pos_in(w->set[st->i], y_)) y_++; y_ < 256; })) {   /* SABOTAGE S3525 */'
+# Re-aimed at R-48 unit N1 (its design note §8.3): the set walk moved into the shared vs_set_bitmap,
+# whose bitmap every block writer's tables are computed from.
+SAB_BEFORE='        if (kit_pos_in(w->set[st->i], x)) bm[x >> 3] |= (uint8_t)(1u << (x & 7));'
+SAB_AFTER='        if (kit_pos_in(w->set[st->i], x) && ({ unsigned y_ = x + 1; while (y_ < 256 && !kit_pos_in(w->set[st->i], y_)) y_++; y_ < 256; })) bm[x >> 3] |= (uint8_t)(1u << (x & 7));   /* SABOTAGE S3525 */'

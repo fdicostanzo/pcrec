@@ -183,21 +183,33 @@ static void vany_level(mf_sink *o, const char *fn, unsigned lv, const char *fall
     o->simd_close(o->u);
 }
 
-/* The selector `<fn>`: ONE call (D155; unit U2), to the top rendered level,
- * else to the body; the call naming a level is bracketed (it depends on the
- * target). */
-static void vany_selector(mf_sink *o, const char *fn, uint32_t levels)
+/* The selector's line writers (kit_selector): its head, and its one call
+ * line `    return <callee>(subject, n, pos);` (ctx: the body's name). */
+static int vany_sel_head(const void *ctx, const char *name, mf_sink *o)
 {
-    vany_head(o, fn, "");
-    if (levels) {
-        unsigned lv = 31u - (unsigned)__builtin_clz(levels);
-        o->simd_open(o->u, (int)lv);
-        kit_out(o, "    return %s__%s(subject, n, pos);\n", fn, kit_level(lv)->stamp);
-        o->simd_close(o->u);
-    } else {
-        kit_out(o, "    return %s__body(subject, n, pos);\n", fn);
-    }
-    o->puts(o->u, "}\n\n");
+    (void)ctx;
+    vany_head(o, name, "");
+    return 0;
+}
+
+static int vany_sel_call(const void *ctx, const char *callee, mf_sink *o)
+{
+    (void)ctx;
+    kit_out(o, "    return %s(subject, n, pos);\n", callee);
+    return 0;
+}
+
+/* The selector `<fn>`: ONE call (D155; unit U2), to the top rendered level,
+ * else to the body, by the kit-wide selector writer (ARV-6), which brackets
+ * the call naming a level (it depends on the target). */
+static int vany_selector(mf_sink *o, const char *fn, uint32_t levels)
+{
+    char body[256], top[256];
+    snprintf(body, sizeof body, "%s__body", fn);
+    unsigned lv = levels ? 31u - (unsigned)__builtin_clz(levels) : 0;
+    if (levels) snprintf(top, sizeof top, "%s__%s", fn, kit_level(lv)->stamp);
+    return kit_selector(fn, body, levels ? top : NULL, (int)lv, vany_sel_head, vany_sel_call,
+                        body, o);
 }
 
 int mf_kernel_find_any(mf_sink *o, const char *fn, const uint8_t *bytes, unsigned k,
@@ -241,6 +253,5 @@ int mf_kernel_find_any(mf_sink *o, const char *fn, const uint8_t *bytes, unsigne
         vany_level(o, fn, lv, fall, m, nm);
         snprintf(fall, sizeof fall, "%s__%s", fn, kit_level(lv)->stamp);
     }
-    vany_selector(o, fn, levels);
-    return 0;
+    return vany_selector(o, fn, levels);
 }

@@ -6,7 +6,9 @@
  * (R4e' batch 1; integration.md §R4.9.2.2): mf_levels() for the tests,
  * kit_level() for the seam and the rows, and kit_target_levels(), THE
  * ADMISSION of a level by a target (unit U2, R-37; target_seam.md §3). All
- * read the one table built here.
+ * read the one table built here. And the levels' C-spelling half
+ * (levels_c.def, ARV-11; neon_v.md §4.3), read only here, through
+ * kit_level_c().
  */
 #include <stddef.h>
 #include <string.h>
@@ -68,4 +70,56 @@ unsigned kit_target_levels(const mf_target *t)
     for (unsigned lv = 0; t && lv < MF_NLEVEL; lv++)
         if (admits(t, &level_table[lv])) m |= 1u << lv;
     return m;
+}
+
+/* THE LEVELS' C SPELLINGS (levels_c.def): one cell per (level, op), NULL
+ * where the level spells no such op. Its layout is read here alone
+ * (D204 add. 1). */
+static const char *const level_c[MF_NLEVEL][LC_NOP] = {
+#define MF_LEVEL_OP(op)
+#define MF_LEVEL_C(level, op, text) [level][op] = text,
+#include "levels_c.def"
+#undef MF_LEVEL_C
+#undef MF_LEVEL_OP
+};
+
+/* 1 iff level `lv` IMPLIES level `l2`: every target of the table admitting
+ * lv admits l2 too (the fact the table check holds for a family's levels,
+ * levels.def's ORDER), and some target admits lv. */
+static int implies(unsigned lv, unsigned l2)
+{
+    size_t n;
+    const mf_target *t = mf_targets(&n);
+    int some = 0;
+    for (size_t i = 0; i < n; i++) {
+        if (!admits(&t[i], &level_table[lv])) continue;
+        if (!admits(&t[i], &level_table[l2])) return 0;
+        some = 1;
+    }
+    return some;
+}
+
+const char *kit_level_c(mf_art *art, unsigned lv, unsigned b, unsigned op)
+{
+    if (lv >= MF_NLEVEL || op >= LC_NOP) {
+        kit_fail(art, "levels: no level %u or op %u", lv, op);
+        return NULL;
+    }
+    unsigned rung = lv, found = 0;
+    if (level_table[lv].vw != b) {
+        for (unsigned l2 = 0; l2 < MF_NLEVEL; l2++)
+            if (l2 != lv && level_table[l2].vw == b &&
+                !strcmp(level_table[l2].family, level_table[lv].family) && implies(lv, l2)) {
+                rung = l2;
+                found++;
+            }
+        if (found != 1) {
+            kit_fail(art, "levels: level %s has %s %u-byte rung", level_table[lv].stamp,
+                     found ? "more than one" : "no", b);
+            return NULL;
+        }
+    }
+    const char *c = level_c[rung][op];
+    if (!c) kit_fail(art, "levels: level %s spells no op %u", level_table[rung].stamp, op);
+    return c;
 }

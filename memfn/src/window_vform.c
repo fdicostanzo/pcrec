@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: 0BSD
  * Provenance: original pcrec-memory-functions text (memfn/PROVENANCE.md).
  *
- * memfn/src/window_vform.c — THE V FORM: wf_span_v, its define and the level admission block (where NEON V's text lands, §9).
+ * memfn/src/window_vform.c — THE V FORM: wf_span_v, its define, the V LEVEL TABLE (at which level a V
+ * stretch's block renders) and its block writers, one per algorithm (neon_v.md §4.1-§4.2).
  */
 #include <stddef.h>
 #include <stdio.h>
@@ -67,7 +68,7 @@ static int vs_sel_call(const void *ctx, const char *callee, mf_sink *o)
 
 /* One nibble table of the block helper into `o`: `t` (16 entries, the bits
  * of the high nibbles h0..h0+7 of each low nibble) written HIGHEST LANE FIRST
- * (`_mm*_set_epi8`'s order: t[15] .. t[0]) `copies` times, a value over 127
+ * (the set op's order: t[15] .. t[0]) `copies` times, a value over 127
  * as its signed char (block_span.md §4.1 "Lane order"). */
 static void vs_table(mf_sink *o, const uint8_t t[16], unsigned copies)
 {
@@ -76,79 +77,150 @@ static void vs_table(mf_sink *o, const uint8_t t[16], unsigned copies)
             kit_out(o, "%s%d", c || l < 15 ? ", " : "", t[l] > 127 ? (int)t[l] - 256 : (int)t[l]);
 }
 
-/* V's LEVEL BLOCK at w32 for stretch `st` (block_span.md §4.1): the block
- * helper `blk`, which tests B bytes from `p` by the nibble test, then `fn`,
- * which tests the stretch's K bytes S[C + LO] .. S[C + LO + K - 1] by blocks
- * of B, the last block flush with the stretch's end. B is 32 where K >= 32,
- * else 16 (an SSSE3 xmm stream inside the w32 region, §4.4). Bracketed
- * whole by the sink's simd_open/simd_close; the level's header is a fact,
- * its bit on the art (ofsskip's fn_level_block idiom). READS exactly the
- * stretch's bytes (§4.2: every trip reads [p + i, p + i + B) with i + B < K,
- * the last [p + K - B, p + K), K >= B), which the hoisted bound placed inside
- * the subject. So K >= 16 is a SAFETY precondition: below it no block fits,
- * and the renderer refuses (a kit_fail, never a decline). */
-static int vs_w32_block(wf_rc *rc, const struct wf_stretch *st, const char *blk, const char *fn,
-                        mf_sink *o)
+/* A V BLOCK WRITER (the V level table's column): writes the block helper
+ * `blk`, which tests B = `b` bytes from `p` against the stretch's set `bm`
+ * (a 256-bit bitmap, bit x of byte x >> 3) by the writer's ALGORITHM, every
+ * op spelled by the level's cells (kit_level_c; no intrinsic is spelled
+ * here), and returns the level's two per-call facts: `*setup`, the lines the
+ * span function writes after its head, and `*args`, the trailing arguments
+ * of its calls of `blk`. 0, or -1 recorded on the art. */
+typedef int (*vs_block_writer)(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char *blk,
+                               const uint8_t bm[32], const char **setup, const char **args);
+
+/* The ops the nibble test spells (vs_nib_b). */
+static const unsigned nib_ops[] = { LC_TYPE, LC_LOAD, LC_SHUFFLE, LC_SETV, LC_XOR, LC_SET1, LC_OR,
+                                    LC_AND, LC_SRLI16, LC_MOVEMASK, LC_CMPEQ, LC_SETZERO };
+
+/* THE NIBBLE TEST (block_span.md §4.1; x86): the two nibble tables of the
+ * set (spike708.py nibble_tables), each looked up by the low nibble (the
+ * high half of the byte range through the top bit's flip), OR-ed, and AND-ed
+ * with the high nibble's bit: every byte of the block is a member iff no
+ * lane is zero. B is 32 or 16 (an xmm stream inside the w32 region, §4.4).
+ * No setup lines and no extra arguments. */
+static int vs_nib_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char *blk,
+                    const uint8_t bm[32], const char **setup, const char **args)
 {
-    mf_art *art = rc->art;
-    const struct wf_plan *w = rc->w;
-    const unsigned k = st->k;
-    if (k < WF_VBLK_MIN)
-        return kit_fail(art, "window family: a vector span of %u positions (%u at least)", k,
-                        (unsigned)WF_VBLK_MIN);
-    const unsigned b = k >= WF_VBLK_MAX ? WF_VBLK_MAX : WF_VBLK_MIN;
-    const char *v = b == 32 ? "__m256i" : "__m128i", *mm = b == 32 ? "_mm256" : "_mm";
-    const char *si = b == 32 ? "si256" : "si128";
-    /* the nibble tables of the stretch's set (spike708.py nibble_tables) */
+    const char *c[LC_NOP] = { 0 };
+    for (size_t i = 0; i < sizeof nib_ops / sizeof nib_ops[0]; i++)
+        if (!(c[nib_ops[i]] = kit_level_c(art, lv, b, nib_ops[i]))) return -1;
+    const char *v = c[LC_TYPE], *shuf = c[LC_SHUFFLE], *setv = c[LC_SETV];
     uint8_t lo_t[16] = { 0 }, hi_t[16] = { 0 };
     for (unsigned x = 0; x < 256; x++)
-        if (kit_pos_in(w->set[st->i], x)) {
+        if (bm[x >> 3] >> (x & 7) & 1) {
             if (x >> 4 < 8) lo_t[x & 15] |= (uint8_t)(1u << (x >> 4));
             else            hi_t[x & 15] |= (uint8_t)(1u << ((x >> 4) - 8));
         }
+    vs_head(o, "always_inline", blk, "p", NULL);
+    kit_out(o, "    const %s x = %s((const %s *)p);\n", v, c[LC_LOAD], v);
+    kit_out(o, "    const %s b0 = %s(%s(", v, shuf, setv);
+    vs_table(o, lo_t, b / 16);
+    kit_out(o, "), x);\n    const %s b1 = %s(%s(", v, shuf, setv);
+    vs_table(o, hi_t, b / 16);
+    kit_out(o, "), %s(x, %s(-128)));\n", c[LC_XOR], c[LC_SET1]);
+    kit_out(o, "    const %s bm = %s(b0, b1);\n", v, c[LC_OR]);
+    kit_out(o, "    const %s hn = %s(%s(x, 4), %s(15));\n", v, c[LC_AND], c[LC_SRLI16], c[LC_SET1]);
+    kit_out(o, "    const %s bit = %s(%s(", v, shuf, setv);
+    for (unsigned g = 0; g < b / 8; g++)
+        kit_out(o, "%s-128, 64, 32, 16, 8, 4, 2, 1", g ? ", " : "");
+    kit_out(o, "), hn);\n    return %s(%s(%s(bm, bit), %s())) == 0;\n}\n\n", c[LC_MOVEMASK],
+            c[LC_CMPEQ], c[LC_AND], c[LC_SETZERO]);
+    *setup = "";
+    *args = "";
+    return 0;
+}
+
+/* THE V LEVEL TABLE (neon_v.md §4.2): at which level a V stretch's block
+ * renders, first match over the art's admitted levels, widest first; a row
+ * names its level, its block writer and the deny (an options.def row, or
+ * NULL) that drops it. No row: the stretch keeps its wrapper and the
+ * selector calls `__body`. Read only by vs_level_of and wf_span_v_define
+ * (D204 add. 1); no level is named elsewhere in this file. */
+struct vs_level {
+    unsigned        level;
+    vs_block_writer writer;
+    const char     *deny;
+};
+static const struct vs_level v_levels[] = {
+    { LV_X86_W32, vs_nib_b, NULL },   /* x86 V has no SIMD-layer deny today (neon_v.md §14 F-4) */
+};
+
+/* The V level table's searcher: the first row whose level the art admits
+ * and whose deny `opts` does not deny, or NULL. */
+static const struct vs_level *vs_level_of(const mf_art *art, const char *opts)
+{
+    for (size_t i = 0; i < sizeof v_levels / sizeof v_levels[0]; i++) {
+        const struct vs_level *r = &v_levels[i];
+        if (art->levels >> r->level & 1 && (!r->deny || !kit_opt_denied(opts, r->deny))) return r;
+    }
+    return NULL;
+}
+
+/* The set of stretch `st` as a 256-bit bitmap (bit x of bm[x >> 3]), from
+ * which every block writer computes its own tables. */
+static void vs_set_bitmap(const struct wf_plan *w, const struct wf_stretch *st, uint8_t bm[32])
+{
+    memset(bm, 0, 32);
+    for (unsigned x = 0; x < 256; x++)
+        if (kit_pos_in(w->set[st->i], x)) bm[x >> 3] |= (uint8_t)(1u << (x & 7));
+}
+
+/* V's SPAN FUNCTION at level row `row` for stretch `st` (block_span.md
+ * §4.1), one writer for every level: the block helper `<fn>_b` by the row's
+ * writer, then `<fn>` = `<p>_mf<h>_vs<j>__<stamp>`, which tests the
+ * stretch's K bytes S[C + LO] .. S[C + LO + K - 1] by blocks of B = `b`,
+ * the last block flush with the stretch's end. Inside the caller's bracket.
+ * READS exactly the stretch's bytes (§4.2: every trip reads [p + i, p + i +
+ * B) with i + B < K, the last [p + K - B, p + K), K >= B), which the hoisted
+ * bound placed inside the subject. So K >= 16 is a SAFETY precondition:
+ * below it no block fits, and the renderer refuses (a kit_fail, never a
+ * decline). `<fn>`'s name, or NULL recorded on the art. */
+static const char *vs_span_fn(mf_sink *o, wf_rc *rc, const struct wf_stretch *st,
+                              const struct vs_level *row, const char *stamp, unsigned b)
+{
+    mf_art *art = rc->art;
+    const unsigned k = st->k;
+    if (k < WF_VBLK_MIN) {
+        kit_fail(art, "window family: a vector span of %u positions (%u at least)", k,
+                 (unsigned)WF_VBLK_MIN);
+        return NULL;
+    }
+    uint8_t bm[32];
+    vs_set_bitmap(rc->w, st, bm);
+    const char *fn = vs_name(rc, st, stamp, 0), *blk = vs_name(rc, st, stamp, 1);
+    if (!fn || !blk) return NULL;
     kb base;
     kb_init(&base, art->a);
     kb_printf(&base, "%s + %s", rc->S, rc->C);
     kb at;
     kb_init(&at, art->a);
-    wf_at(&at, base.p ? base.p : "", w->off[st->i]);
-    if (base.oom || at.oom || !at.p) return kit_fail(art, "window family: out of memory");
-
-    o->simd_open(o->u, LV_X86_W32);
-    art->includes |= kit_level(LV_X86_W32)->includes;
-    vs_head(o, "always_inline", blk, "p", NULL);
-    kit_out(o, "    const %s x = %s_loadu_%s((const %s *)p);\n", v, mm, si, v);
-    kit_out(o, "    const %s b0 = %s_shuffle_epi8(%s_set_epi8(", v, mm, mm);
-    vs_table(o, lo_t, b / 16);
-    kit_out(o, "), x);\n    const %s b1 = %s_shuffle_epi8(%s_set_epi8(", v, mm, mm);
-    vs_table(o, hi_t, b / 16);
-    kit_out(o, "), %s_xor_%s(x, %s_set1_epi8(-128)));\n", mm, si, mm);
-    kit_out(o, "    const %s bm = %s_or_%s(b0, b1);\n", v, mm, si);
-    kit_out(o, "    const %s hn = %s_and_%s(%s_srli_epi16(x, 4), %s_set1_epi8(15));\n", v, mm, si, mm, mm);
-    kit_out(o, "    const %s bit = %s_shuffle_epi8(%s_set_epi8(", v, mm, mm);
-    for (unsigned g = 0; g < b / 8; g++)
-        kit_out(o, "%s-128, 64, 32, 16, 8, 4, 2, 1", g ? ", " : "");
-    kit_out(o, "), hn);\n    return %s_movemask_epi8(%s_cmpeq_epi8(%s_and_%s(bm, bit), %s_setzero_%s())) "
-               "== 0;\n}\n\n", mm, mm, mm, si, mm, si);
+    wf_at(&at, base.p ? base.p : "", rc->w->off[st->i]);
+    if (base.oom || at.oom || !at.p) {
+        kit_fail(art, "window family: out of memory");
+        return NULL;
+    }
+    const char *setup, *args;
+    if (row->writer(o, art, row->level, b, blk, bm, &setup, &args)) return NULL;
     vs_head(o, "always_inline", fn, rc->S, rc->C);
+    if (*setup) kit_out(o, "%s", setup);
     kit_out(o, "    const unsigned char *p = %s;\n    size_t i = 0;\n", at.p);
-    kit_out(o, "    for (; i + %u < %u; i += %u) if (!%s(p + i)) return 0;\n", b, k, b, blk);
-    kit_out(o, "    return %s(p + (%u - %u));\n}\n\n", blk, k, b);
-    o->simd_close(o->u);
-    return 0;
+    kit_out(o, "    for (; i + %u < %u; i += %u) if (!%s(p + i%s)) return 0;\n", b, k, b, blk, args);
+    kit_out(o, "    return %s(p + (%u - %u)%s);\n}\n\n", blk, k, b, args);
+    return fn;
 }
 
 /* V's file-scope text for the site's V stretch `st` (block_span.md §5):
  * `<p>_mf<h>_vs<j>__body`, whose value is the stretch's text in its T-head
- * form (wf_span_h at st->h); at a target admitting w32, the level block
- * (vs_w32_block); then the selector `<p>_mf<h>_vs<j>`, ONE call (to `__w32`
- * where the block is written, else to `__body`) by the kit-wide selector
- * writer, whose call line it brackets, and the site's MEMFN_FORMS token
- * `span-vector@w32`. Every function is always_inline: the wrapper is code
- * organization in source (D201 add. 2); `__body` is also `unused`, so its
- * head is the same line at every layer (C18 (c)). The parameters keep the
- * walk's own names, so the body's text is the walk's, unchanged. A target
- * admitting w32 whose sink offers no bracket gets the body alone (ofsskip's
+ * form (wf_span_h at st->h); where the V level table gives a row and the
+ * sink offers the bracket, the row's level block, bracketed whole, its
+ * header a fact on the art (ofsskip's fn_level_block idiom), B the level's
+ * vw where K >= vw, else WF_VBLK_MIN; then the selector `<p>_mf<h>_vs<j>`,
+ * ONE call (to `__<stamp>` where the block is written, else to `__body`) by
+ * the kit-wide selector writer, whose call line it brackets, and the site's
+ * MEMFN_FORMS token `span-vector@<stamp>`. Every function is always_inline:
+ * the wrapper is code organization in source (D201 add. 2); `__body` is also
+ * `unused`, so its head is the same line at every layer (C18 (c)). The
+ * parameters keep the walk's own names, so the body's text is the walk's,
+ * unchanged. A sink with no bracket gets the body alone (ofsskip's
  * prefix_holds: a host that cannot count guarded bytes gets no level). */
 int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out)
 {
@@ -160,16 +232,22 @@ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out)
     if (t.oom || !t.p) return kit_fail(art, "window family: out of memory");
     vs_head(out, "always_inline, unused", body, rc->S, rc->C);
     kit_out(out, "    return %s;\n}\n\n", t.p);
-    const char *top = NULL;
-    if (art->levels >> LV_X86_W32 & 1 && out->simd_open && out->simd_close) {
-        const char *stamp = kit_level(LV_X86_W32)->stamp;
-        const char *blk = vs_name(rc, st, stamp, 1);
-        top = vs_name(rc, st, stamp, 0);
-        if (!blk || !top || vs_w32_block(rc, st, blk, top, out)) return -1;
+    const struct vs_level *row = vs_level_of(art, rc->opts);
+    const char *top = NULL, *stamp = NULL;
+    if (row && out->simd_open && out->simd_close) {
+        const mf_level *L = kit_level(row->level);
+        const unsigned b = st->k >= L->vw ? L->vw : WF_VBLK_MIN;
+        stamp = L->stamp;
+        out->simd_open(out->u, (int)row->level);
+        art->includes |= L->includes;
+        top = vs_span_fn(out, rc, st, row, stamp, b);
+        out->simd_close(out->u);
+        if (!top) return -1;
     }
-    if (kit_selector(fn, body, top, LV_X86_W32, vs_sel_head, vs_sel_call, rc, out)) return -1;
+    /* no row: `top` is NULL and kit_selector reads no level */
+    if (kit_selector(fn, body, top, row ? (int)row->level : -1, vs_sel_head, vs_sel_call, rc, out))
+        return -1;
     if (top)
-        kb_printf(&art->forms, "%s%s@%s", art->forms.len ? "," : "", WF_SPAN_VECTOR_ID,
-                  kit_level(LV_X86_W32)->stamp);
+        kb_printf(&art->forms, "%s%s@%s", art->forms.len ? "," : "", WF_SPAN_VECTOR_ID, stamp);
     return 0;
 }

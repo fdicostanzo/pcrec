@@ -1005,6 +1005,24 @@ const mf_level *kit_level(unsigned lv);
  * whose needs t's features supply; 0 for NULL and for the portable target. */
 unsigned kit_target_levels(const mf_target *t);
 
+/* THE LEVEL C-SPELLING HALF (ARV-11; levels_c.def, neon_v.md §4.3): the
+ * ops a level's writers spell, LC_* in levels_c.def's order. */
+enum {
+#define MF_LEVEL_OP(op) op,
+#define MF_LEVEL_C(level, op, text)
+#include "levels_c.def"
+#undef MF_LEVEL_C
+#undef MF_LEVEL_OP
+    LC_NOP
+};
+#define kit_level_c MF_NS(kit_level_c)
+/* The C spelling of op `op` (LC_*) for a `b`-byte block inside level `lv`
+ * (LV_*): lv's own cell where its vw is b, else the cell of the ONE level
+ * of lv's family with vw b that lv implies (every target admitting lv
+ * admits it: x86's 16-byte block inside w32 reads w16's). No such level,
+ * two of them, or no cell: NULL after kit_fail on `art`. */
+const char *kit_level_c(mf_art *art, unsigned lv, unsigned b, unsigned op);
+
 /* ---- the offset-skip function, shared by two sites (ofsskip.c) ----------
  *
  * The offset-skip block is ONE renderer with two customers: the offset-skip

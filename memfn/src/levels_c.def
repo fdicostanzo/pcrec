@@ -1,0 +1,69 @@
+/* SPDX-License-Identifier: 0BSD
+ * Provenance: original pcrec-memory-functions text; no third-party source
+ *   (memfn/PROVENANCE.md).
+ *
+ * memfn/src/levels_c.def — THE C EMITTER'S SPELLING of each ISA level's
+ * vector ops (ARV-11, the level C-spelling half of levels.def's facts, as
+ * targets_c.def and includes_c.def spell theirs; D146 add. 1;
+ * docs/design/memfn/neon_v.md §4.3). Kit-private, compiled into levels.c,
+ * reached only by kit_level_c(art, lv, b, op): the row layout is read in
+ * levels.c alone (D204 add. 1). Served today: the V form's block writers
+ * (window_vform.c). vany.c's and vrun.c's own spelling tables move here when
+ * their files next change for a reason (neon_v.md §4.3, r212 N1-2).
+ *
+ * MF_LEVEL_OP(op)
+ *   op     an op's id (kit.h's LC_* enum, generated from these lines in this
+ *          order: no second hand-kept list). Adding an op touches this file
+ *          alone.
+ * MF_LEVEL_C(level, op, text)
+ *   level  a levels.def token
+ *   op     an LC_* id
+ *   text   the op's WHOLE C spelling at that level (no fragment ops, no
+ *          width composed by a writer). A writer that asks for an op its
+ *          level has no cell for is refused (kit_fail), never handed NULL.
+ *
+ * A block narrower than its level's register reads the cells of the level
+ * the wider one implies (levels.c's rung rule: x86's 16-byte block inside
+ * w32 reads w16's row).
+ */
+
+/* the two-form vocabulary (ops at least two of the kit's forms spell) */
+MF_LEVEL_OP(LC_TYPE)
+MF_LEVEL_OP(LC_SET1)
+MF_LEVEL_OP(LC_LOAD)
+MF_LEVEL_OP(LC_AND)
+MF_LEVEL_OP(LC_OR)
+MF_LEVEL_OP(LC_CMPEQ)
+MF_LEVEL_OP(LC_MOVEMASK)
+/* x86's nibble-test algorithm ops (the V block writer vs_nib_b) */
+MF_LEVEL_OP(LC_SHUFFLE)
+MF_LEVEL_OP(LC_SETV)
+MF_LEVEL_OP(LC_XOR)
+MF_LEVEL_OP(LC_SRLI16)
+MF_LEVEL_OP(LC_SETZERO)
+
+MF_LEVEL_C(LV_X86_W16, LC_TYPE,     "__m128i")
+MF_LEVEL_C(LV_X86_W16, LC_SET1,     "_mm_set1_epi8")
+MF_LEVEL_C(LV_X86_W16, LC_LOAD,     "_mm_loadu_si128")
+MF_LEVEL_C(LV_X86_W16, LC_AND,      "_mm_and_si128")
+MF_LEVEL_C(LV_X86_W16, LC_OR,       "_mm_or_si128")
+MF_LEVEL_C(LV_X86_W16, LC_CMPEQ,    "_mm_cmpeq_epi8")
+MF_LEVEL_C(LV_X86_W16, LC_MOVEMASK, "_mm_movemask_epi8")
+MF_LEVEL_C(LV_X86_W16, LC_SHUFFLE,  "_mm_shuffle_epi8")
+MF_LEVEL_C(LV_X86_W16, LC_SETV,     "_mm_set_epi8")
+MF_LEVEL_C(LV_X86_W16, LC_XOR,      "_mm_xor_si128")
+MF_LEVEL_C(LV_X86_W16, LC_SRLI16,   "_mm_srli_epi16")
+MF_LEVEL_C(LV_X86_W16, LC_SETZERO,  "_mm_setzero_si128")
+
+MF_LEVEL_C(LV_X86_W32, LC_TYPE,     "__m256i")
+MF_LEVEL_C(LV_X86_W32, LC_SET1,     "_mm256_set1_epi8")
+MF_LEVEL_C(LV_X86_W32, LC_LOAD,     "_mm256_loadu_si256")
+MF_LEVEL_C(LV_X86_W32, LC_AND,      "_mm256_and_si256")
+MF_LEVEL_C(LV_X86_W32, LC_OR,       "_mm256_or_si256")
+MF_LEVEL_C(LV_X86_W32, LC_CMPEQ,    "_mm256_cmpeq_epi8")
+MF_LEVEL_C(LV_X86_W32, LC_MOVEMASK, "_mm256_movemask_epi8")
+MF_LEVEL_C(LV_X86_W32, LC_SHUFFLE,  "_mm256_shuffle_epi8")
+MF_LEVEL_C(LV_X86_W32, LC_SETV,     "_mm256_set_epi8")
+MF_LEVEL_C(LV_X86_W32, LC_XOR,      "_mm256_xor_si256")
+MF_LEVEL_C(LV_X86_W32, LC_SRLI16,   "_mm256_srli_epi16")
+MF_LEVEL_C(LV_X86_W32, LC_SETZERO,  "_mm256_setzero_si256")
