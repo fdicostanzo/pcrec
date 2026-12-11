@@ -12135,24 +12135,50 @@ static const CandRow cand_rows[] = {
 };
 #define CAND_NROWS (sizeof cand_rows / sizeof cand_rows[0])
 
+/* [CHECKERS] U2e-2 R7 the machine a row's `.decline` role names (NULL: no
+ * decline, or no machine to ask). */
+static const Dfa *cand_decline_machine(const CandSel *s, CandDeclineRole role)
+{
+    switch (role) {
+    case CDR_NONE:     return NULL;
+    case CDR_SEL:      return s->d;
+    case CDR_JOB_DFA:  return &s->cx->job->dfa;
+    case CDR_JOB_RDFA: return &s->cx->job->rdfa;
+    }
+    return NULL;   /* no `default:` (-Wswitch) */
+}
+
+/* [CHECKERS] U2e-2 R7 THE DECLINE COLUMN's ONE READER: does row `r`'s
+ * `.decline` rule it out for selection `s` (its site asked of the machine its
+ * role names for `s`; no role, or no machine, declines nothing)? Every asker
+ * of the column asks it here (`cand_select`, `window_reseed_admitted`), so
+ * the role-to-machine mapping and the site read cannot drift apart. */
+static bool cand_row_declined(const CandRow *r, const CandSel *s)
+{
+    const Dfa *dm = cand_decline_machine(s, r->decline.role);
+    return dm && pcrec_dfa_site_declines(dm, r->decline.site);
+}
+
 /* [K186] Whether a window reply's RE-SEED bit can reach a row that re-seeds
  * on the forward machine: some NEXT row the reply keys (`next_keys`: the
  * offset rows, `PF_SCAN_OFS`, which all re-seed) is not declined by its own
- * `.decline` column. Read off the rows, so a keyed row's decline and this
- * answer cannot drift apart. Where it is false `pf_window_of` offers no
- * alternative whose plan sets RE-SEED (the RESEED alternative, PARKED's C-pin
- * run), so the reply is PARKED alone: a clean decline, never
- * `dfa_form_derive`'s "sets RE-SEED ... does not re-seed" internal error. */
+ * `.decline` column, asked through `cand_row_declined` for the selection
+ * those rows are selected under (`dfa_pf_of`'s: the forward machine, the DFA
+ * route). Read off the rows, so a keyed row's decline and this answer cannot
+ * drift apart. Where it is false `pf_window_of` offers no alternative whose
+ * plan sets RE-SEED (the RESEED alternative, PARKED's C-pin run), so the
+ * reply is PARKED alone: a clean decline, never `dfa_form_derive`'s "sets
+ * RE-SEED ... does not re-seed" internal error. */
 static bool window_reseed_admitted(Ctx *cx)
 {
-    const Dfa *d = &cx->job->dfa;
+    const CandSel s = { .cx = cx, .d = &cx->job->dfa, .us = NULL, .forward = true, .st = -1,
+                        .route = CAND_ROUTE_DFA };
     for (size_t i = 0; i < CAND_NROWS; i++) {
         const CandRow *r = &cand_rows[i];
-        if (r->slot != CAND_SLOT_NEXT || !(r->routes & CAND_ON(CAND_ROUTE_DFA)) ||
+        if (r->slot != CAND_SLOT_NEXT || !(r->routes & CAND_ON(s.route)) ||
             r->u.pf.scan != PF_SCAN_OFS)
             continue;
-        if (r->decline.role == CDR_NONE || !pcrec_dfa_site_declines(d, r->decline.site))
-            return true;
+        if (!cand_row_declined(r, &s)) return true;
     }
     return false;
 }
@@ -12254,19 +12280,6 @@ static bool cand_applies(CandSlot slot, const CandRow *r, const CandSel *s,
 #define cand_applies(slot, r, s, flags) ((r)->c.applies(s))
 #endif
 
-/* [CHECKERS] U2e-2 R7 the machine a row's `.decline` role names (NULL: no
- * decline, or no machine to ask). */
-static const Dfa *cand_decline_machine(const CandSel *s, CandDeclineRole role)
-{
-    switch (role) {
-    case CDR_NONE:     return NULL;
-    case CDR_SEL:      return s->d;
-    case CDR_JOB_DFA:  return &s->cx->job->dfa;
-    case CDR_JOB_RDFA: return &s->cx->job->rdfa;
-    }
-    return NULL;   /* no `default:` (-Wswitch) */
-}
-
 static const CandRow *cand_select(CandSlot slot, const CandSel *s, uint64_t flags)
 {
     cand_nested_read(slot, s);
@@ -12278,11 +12291,11 @@ static const CandRow *cand_select(CandSlot slot, const CandSel *s, uint64_t flag
         if ((CN(slot) & CAND_HANDED_SLOTS) && !cand_takes(r, s)) continue;
         /* [CHECKERS] U2e-2 R7 THE DECLINE COLUMN, asked ONCE here, BEFORE
          * the predicate (the hat's assertions follow its declines,
-         * checkers.md §3.10), so every asker of every slot agrees: e.g. a
+         * checkers.md §3.10) through the column's one reader
+         * (`cand_row_declined`), so every asker of every slot agrees: e.g. a
          * form that RE-SEEDS mid-subject writes a one-byte seed, wrong on a
          * machine whose `reseed` row holds */
-        const Dfa *dm = cand_decline_machine(s, r->decline.role);
-        if (dm && pcrec_dfa_site_declines(dm, r->decline.site)) continue;
+        if (cand_row_declined(r, s)) continue;
         if (cand_applies(slot, r, s, flags)) return r;
     }
     return NULL;

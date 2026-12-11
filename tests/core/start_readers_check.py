@@ -96,10 +96,10 @@ HAND_COPY = re.compile(r"s1u\s*\[\s*\w+\s*\]\s*!=\s*[\w>.-]*s1u\s*\[\s*UPC_PLAIN
                        r"|s1g\s*\[\s*\w+\s*\]\s*[!=]=\s*[\w>.-]*s1g\s*\[\s*UPC_PLAIN\s*\]"
                        r"|s1g\s*\[\s*UPC_PLAIN\s*\]\s*[!=]=\s*[\w>.-]*s1g\s*\[\s*\w+\s*\]")
 SITES_MIN = 9   # 8 at U2e, + `landmark` (U2e-2 R5)
-# the `.decline.site` column is read by exactly TWO calls: `cand_select` (the walk,
-# U2e-2 R7) and `window_reseed_admitted` (K186, u3bbfix r208 ANSWERS-2: the window
-# reply reads the keyed rows' own declines, so the two cannot drift)
-COLREADS = 2
+# the `.decline.site` column is read by exactly ONE call, its one reader
+# `cand_row_declined` (U2e-2 R7); its askers (`cand_select`, the walk, and K186's
+# `window_reseed_admitted`) ask through it, never by hand (lane u3bbcol)
+COLREADS = 1
 POP_MIN = 19   # half the measured 39 reader functions (2026-12-04)
 
 
