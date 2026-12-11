@@ -4,12 +4,12 @@
 inlinecdes, paneled r1 (`docs/dev/reviews/2026-10-26-r1-inline-c-design.md`,
 whose MANAGER RULINGS section binds this revision).** Design only: no build
 go, nothing under `src/`, `tests/` or `docs/spec/` touched. Inputs:
-`docs/design/inline_c_requirements.md` (its section 8 "Frank's answers" Q1-Q8
+`docs/design/inline_c/inline_c_requirements.md` (its section 8 "Frank's answers" Q1-Q8
 are BINDING), Frank's six further rulings of 2026-10-26 on the plan row
 [INLINE-C] (cited here as FR1-FR6), `docs/design/design_callout_abi.md` (D38),
 plan rows [INLINE-C] and [M4-CALLOUTS] (D36), `docs/spec/match_api.md`,
 `docs/spec/rxt_format.md`, `docs/design/locate_finish.md` (D156),
-`docs/design/compound.md` and `compound_callout_alignment.md` (D163), the
+`docs/design/compound.md` and `../compound_callout_alignment.md` (D163), the
 parser registry, the engine selector and the VM emitter as they stand at
 `86a0fed00`. Spelling choices below are the manager's to change (memory "dd13b
 syntax is manager's"); section 10 holds what is Frank's. Ids in this note
@@ -249,7 +249,7 @@ supplied by its caller:
 
 | view source | who calls | `pos`, `caps` |
 |---|---|---|
-| `vm-slots` | the VM program at a site | the VM's current position; the VM's working slot array viewed as `ptrdiff_t (*)[2]` (engine_m4.md §3.4: the capture region is first) |
+| `vm-slots` | the VM program at a site | the VM's current position; the VM's working slot array viewed as `ptrdiff_t (*)[2]` (../engine_m4.md §3.4: the capture region is first) |
 | `finish-hand` | `verify`'s FINISH row (section 4) at a candidate end | the hand's end `e`; a two-word local holding `{s, PCREC_UNSET}` (no other group exists there: 4.3) |
 
 It emits, in this order:
@@ -277,11 +277,11 @@ its return value is its only effect on the match. The view is `match_api.md`
 §5's representation, with three site rules:
 
 - **`ncap` is the artifact's group count plus one, at every site** `[r1 A2]`.
-  Rev 0's lexical constant (engine_m4.md §3.4: "1 + the highest group whose
+  Rev 0's lexical constant (../engine_m4.md §3.4: "1 + the highest group whose
   opening parenthesis precedes the site") hid groups PCRE2 shows: in
   `(?:(?C1)(a))+` on `aa` the second fire sees group 1 from the first
   iteration (`capture_top=2, g1=[0,1)`, libpcre2 10.46), and the lexical rule
-  gave that site `ncap = 1`. engine_m4.md §3.4 is a design text, not a ruling;
+  gave that site `ncap = 1`. ../engine_m4.md §3.4 is a design text, not a ruling;
   D38 item 6 rules a WATERMARK, and the widest constant is a sound one: a group
   not yet written reads `{-1,-1}` either way, which is what PCRE2's
   `capture_top` hides. The view still does not depend on the path. "The
@@ -399,7 +399,7 @@ binding can use them too; a length is just the number.
 ### 1.6 The return table (extends `match_api.md` §4¶10)
 
 `[r1 D5]` The table already exists: `callsite_rows[]` in
-`src/gen/emit_compound.c` (compound.md §A.14, "shared by parts and (when they
+`src/gen/emit_compound.c` (../compound.md §A.14, "shared by parts and (when they
 build) callouts"), a table-kit root with a reach witness per row. A callout
 site is its second producer; the table does not get a copy in the VM emitter.
 Stage 1b LIFTS it to the shared emit layer (a file both emitters include; the
@@ -524,7 +524,7 @@ alarm is the house's enumeration of sites; and `A_BREF` is the wrong analog
 callout has none of).
 
 The general form is decision family 8's per-`AKind` attribute row
-([DEC-KINDATTR], decision_families_survey.md §3.8) together with family 14's
+([DEC-KINDATTR], ../decision_families_survey.md §3.8) together with family 14's
 per-kind rows table ([POSS-CTX-TABLE], §3.14). A_CALLOUT is the recorded
 TRIGGER of both ("the next module that adds an AST kind"; "the next per-kind
 possessify edit after [ART-POSS-ARMS]"). Per the manager's D3 ruling, the
@@ -581,7 +581,7 @@ with a check vetoing position 1, on `ab`, would answer "no match" where the
 answer is `[0,2)`.) `verify`'s end proof is a different fact, computed on a
 different machine (section 4.3).
 
-This corrects engine_m4.md's recommendation (c) ("apply the prefilter to
+This corrects ../engine_m4.md's recommendation (c) ("apply the prefilter to
 callout patterns uniformly"), written when callouts were zero-width predicates
 only (section 10a, conflict 3). Stage 1b declines the prefilter for callout
 patterns outright (one `pf_admits` construct row, stating how `-fprefilter`
@@ -748,7 +748,7 @@ with different preconditions:
   it (FR4).
 - **A pcrec-matcher callee charges the caller's meter.** This needs the
   carrier the alignment note names (`rx_ctx` gains one `rx_session *`,
-  compound_callout_alignment.md §7.3/§9, an [IFACE-PUSH] abi event), which
+  ../compound_callout_alignment.md §7.3/§9, an [IFACE-PUSH] abi event), which
   this note does not build. **Interim row, explicitly TEMPORARY** (the
   manager's D9 ruling): until the session lands, a pcrec artifact bound as a
   callee runs each fire on its own fresh budget, as every un-suffixed entry
@@ -915,7 +915,7 @@ emitted LAST in the `.c`, after the matcher. Putting them last means no
 the output file name; gcc inlines a later-defined `static` function at `-O2`
 as readily as an earlier one (probed in the round: 0 calls left).
 `[r1 PREM-16f]` The bytes DO depend on the input path as typed (`#line
-"../x/ipv4.rxt"` vs `"ipv4.rxt"`), so the identity gate and any
+"../../x/ipv4.rxt"` vs `"ipv4.rxt"`), so the identity gate and any
 reproducibility claim pin the invocation's spelling.
 
 The layout at the end of the `.c` `[r1 A8]`:
@@ -1109,10 +1109,10 @@ vetoes are rare and loses when they are common (standing question 1).
 ### 4.2 Realization: one FINISH row on `CR_VM` (D156)
 
 Rev 0 built `verify` as a new row in the hybrid's attempt loop. The round
-found that it re-derives FINISH (D156, `locate_finish.md` §1.3/§2.3: "after
+found that it re-derives FINISH (D156, `../locate_finish.md` §1.3/§2.3: "after
 L0, 'verify a candidate' has ONE home") and is the third member of the
 "locate with a DFA, check at the end, finish on the VM" family (compound
-clients 7 and 8; compound_callout_alignment.md unlock U6,
+clients 7 and 8; ../compound_callout_alignment.md unlock U6,
 `locate-then-finish(Q; external verifier)`). **Ruled (manager, D1):** `verify`
 is a FINISH row on `CR_VM` in D156's vocabulary, so "verify a candidate" keeps
 one home; the compound controller over U6 is the END STATE, filed (section
@@ -1236,7 +1236,7 @@ or fewer. `--allow-code` takes no bit (5.1).
   a check that parses `[RX_START, RX_POS)` itself) is the row's case.
 - `[r1 D1]` **The end state: the compound controller.** `verify` is literally
   U6, `locate-then-finish(DFA part over R; external verifier = the tail
-  checks; VM part as the veto finisher)`, compound.md §A.2's type check already
+  checks; VM part as the veto finisher)`, ../compound.md §A.2's type check already
   admits the external callee, and client 8 (lookahead-as-check) is the same
   shape with an anchored DFA as the check. When the compound's controller
   reaches B-steps that host a VM part, the FINISH row moves to it with the
@@ -1599,7 +1599,7 @@ the build lane re-runs the grep at its own base and adds what it finds.
 | stage | spec files and sections |
 |---|---|
 | 0 (INTERNAL comment) | `match_api.md` §2 (the shared block's quoted `rx_matchfn` comment) |
-| 1a | none (no caller-observable change); `decision_families_survey.md` §3.8/§3.14 and the plan rows [DEC-KINDATTR]/[POSS-CTX-TABLE] record the table |
+| 1a | none (no caller-observable change); `../decision_families_survey.md` §3.8/§3.14 and the plan rows [DEC-KINDATTR]/[POSS-CTX-TABLE] record the table |
 | 1b | `match_api.md`: §1 (the callout-artifact fixed-literal family; §1¶5-¶6 amended for a conditional family), §2¶6 ("every emitted call site sets `ncap = 0`": a callout site sets the group count plus one), §4¶1 (`PCREC_ERR_ABORT` −17 reserved; the STEPS row counts fires), §4¶3 last sentence and §10.9¶6 (a callee's give-up, 1.6), §4¶4 (the temporary callee-budget multiplier, 1.11), §4¶10 (the callout site as the table's second producer, the `conv` column, rows 9-10, the row order), §5 (the site view: `ncap`, publish-at-close for every group, slot 0, the `--no-captures` keep set), a new callouts section (binding rows, fire contract, the defined answer and the PCRE2 compatibility sentence, width classes, attributes, firing classes and `once`, positions, unbound bindings), §6.3 stamp inventory (`_CALLOUTS`, `_CALLOUT_BINDINGS`); `cli.md` (module `callouts`; `--callout`; `--emit-main`'s refusal; the namespace table's row 2 "not yet enforced" becomes enforced, plus the `__` binding-name row); `rxt_format.md` §1.1 (the `callout` head line) and §1.13 (its schema row); `ir_listing.md` §3.7¶1 (the `callouts` section gains its producer and columns); `pattern_language.md` (the `(?C` forms and owner rows, the attribute grammar, the malformed row); `registry.md` (PC-3 for the `(?C` rows); `docs/pcre2_compliance.md` (the `(?C` row, via the compliance-refresh skill) |
 | 2 | `match_api.md` (segment function, macro set, `_CODE_LANGS`; §6's ASCII paragraph scoped: "every byte is ASCII and compiles clean under `-Wbidi-chars`, except the bytes of a code segment and a `code-header` line, which are the user's as written"; bidi controls in segments are refused), the library options (§8.2's `pcrec_options` table: `allow_code`); `rxt_format.md` §1.1 (`code-header` row) and §1.13 (schema rows); `cli.md` (`--allow-code`, `--code-header`, the `pcrec`-line refusal, the module roster: `code-c` is invoker-only and outside `all`, §1.17¶3; the entry-point table's describe-only modes, §2.10/§2.13); `registry.md` (the module roster and GRANT column; PC-3's extension treatment of the `(?{` rows, which PCRE2 refuses with error 111); `pattern_language.md` (the `(?{` spelling and the tagged `(?C` owner, the bidi refusal); compliance (the `(?{` row: pcrec extension, Perl difference; the tagged `(?C`: PCRE2-accepted, pcrec meaning) |
 | 3 | `rxt_format.md` §1.1 (`sha256 <hex64>` on `include` and `lib`; the `lib` row's "nothing else" gains `code-header` lines), §1.6¶8 (pcrec now checks `include`/`lib` pins), §1.13; `cli.md` (`--list-callouts`, the trust rules of section 5); `match_api.md`'s callouts section (§1.9 rows 3b/4 lifted, the definition-site view) |
@@ -1926,7 +1926,7 @@ Two semantics questions remain, in plain words:
    negative block contract as the native ABI. Ruled (manager, 2026-10-26): the
    text is stale; D38's `rx_callout_ref`/`rx_matchfn` governs and the PCRE2
    block lives in the compat layer (D38 §4); the row's body is amended.
-3. **engine_m4.md's prefilter recommendation (c) vs D38's consuming
+3. **../engine_m4.md's prefilter recommendation (c) vs D38's consuming
    callouts.** Ruled: erasure by width class (1.8), and `[r1 A3]` recorded as
    inexact, so a callout pattern's prefilter proves a start, never an end.
 4. **Q4 ("the DFA finds the match") vs D36/F7 ("a pattern containing a

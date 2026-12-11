@@ -458,7 +458,7 @@ SHOULD = wanted, may be cut by a ruling; each has a one-line reason.
   for the same text: SHOULD, since they avoid the `}}` tax for C code full of
   braces; `$` and `` ` `` are the least C-colliding.
 - **R-P3 What the code can see.** MUST (the contents of `rx_ctx` for the
-  call, design_callout_abi.md §1): `subject` and `len`; the current position
+  call, ../design_callout_abi.md §1): `subject` and `len`; the current position
   `pos`; the captures completed so far by NUMBER, with `ncap` as the
   watermark and `{-1,-1}` for unset (match_api.md §2¶6); the user context
   pointer (R-P7). The code must NOT be given a pointer it may write through:
@@ -716,7 +716,7 @@ SHOULD = wanted, may be cut by a ruling; each has a one-line reason.
 
 A callout fires at a pattern position (between two items, mid-alternation,
 inside a quantified group). The DFA has no pattern positions, only states;
-captures-so-far need the VM's capture machinery (design_callout_abi.md §2).
+captures-so-far need the VM's capture machinery (../design_callout_abi.md §2).
 So an in-pattern callout forces the VM for the WHOLE pattern (no mixed
 engine for one pattern except the DFA-island/compound machinery of D163,
 which declines callouts today under A3 until the purity contract lands). It

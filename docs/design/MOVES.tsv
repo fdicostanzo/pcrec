@@ -2,3 +2,5 @@ old	new	date
 docs/design/findall_iter.md	docs/design/findall_iterator/findall_iter.md	2026-12-06
 docs/design/findall_iter/	docs/design/findall_iterator/findall_iter/	2026-12-06
 docs/design/findall_iter_i2.md	docs/design/findall_iterator/findall_iter_i2.md	2026-12-06
+docs/design/inline_c.md	docs/design/inline_c/inline_c.md	2026-12-11
+docs/design/inline_c_requirements.md	docs/design/inline_c/inline_c_requirements.md	2026-12-11

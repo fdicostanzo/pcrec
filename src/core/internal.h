@@ -1490,7 +1490,7 @@ typedef enum {
      * flattens to five byte elements, and `pcrec_lit_run` reads a five-byte
      * run), and a wrapper that stopped that would move artifacts. */
     A_WCLASS,
-    /* [INLINE-C] stage 1b A CALLOUT SITE (docs/design/inline_c.md §1;
+    /* [INLINE-C] stage 1b A CALLOUT SITE (docs/design/inline_c/inline_c.md §1;
      * module `callouts`, [M4-CALLOUTS] step 2): the engine calls an
      * `rx_matchfn` here, with a read-only view of the subject, the position
      * and every group, and routes its return through the call-site return
@@ -1535,7 +1535,7 @@ typedef enum {
 } CallLink;
 
 /* [INLINE-C] stage 1b WHO A CALLOUT SITE CALLS: the binding rows of
- * docs/design/inline_c.md §1.4, first match. Row 1 (`code`, an embedded
+ * docs/design/inline_c/inline_c.md §1.4, first match. Row 1 (`code`, an embedded
  * segment) arrives with module `code-c` at stage 2. */
 typedef enum {
     CO_NAME = 1,   /* `(?C"name")`: rx_callout_<name> */
@@ -2392,7 +2392,7 @@ struct Ast {
             bool        nonnullable;
         } call;
 
-        /* [INLINE-C] stage 1b A_CALLOUT (docs/design/inline_c.md §1.1).
+        /* [INLINE-C] stage 1b A_CALLOUT (docs/design/inline_c/inline_c.md §1.1).
          *
          * `bind` picks the callee from the binding rows (§1.4): a NAMED
          * binding is `rx_callout_<name>`, a NUMBERED one `rx_callout_<num>`;
@@ -2923,7 +2923,7 @@ enum {
 };
 
 /* ---- [INLINE-C] stage 1a THE PER-KIND ATTRIBUTE ROW (src/core/kindrow.def;
- *      docs/design/inline_c.md §1.8) ----
+ *      docs/design/inline_c/inline_c.md §1.8) ----
  *
  * One row of kind-level facts per `AKind`, read by the pass families that
  * used to decide them arm by arm: the text/width readers read `text`, the
@@ -5551,7 +5551,7 @@ enum {
      * Also owns `(*UTF)`/`(*UTF8)`, which restate `--encoding=utf8`. An
      * encoding may IMPLY it (`PcrecEnc.implied_features`, O-71). */
     FEAT_UCP              = 1u << 18,
-    /* [INLINE-C] stage 2 module `code-c` (docs/design/inline_c.md §2, §5):
+    /* [INLINE-C] stage 2 module `code-c` (docs/design/inline_c/inline_c.md §2, §5):
      * embedded C in a pattern, ``(?C`c: ...`)``. Its rows
      * carry RF_INVOKER_ONLY: no `features` text grants it and `all` does not
      * contain it; only `--allow-code=c` / `pcrec_options.allow_code` does
@@ -5810,7 +5810,7 @@ enum {
      * column per name. A new row states it here. */
     RF_CROSSES_ATTEMPTS = 1u << 7,
 
-    /* [INLINE-C] stage 2 THE GRANT COLUMN (docs/design/inline_c.md §5.1):
+    /* [INLINE-C] stage 2 THE GRANT COLUMN (docs/design/inline_c/inline_c.md §5.1):
      * the row's module is INVOKER-ONLY. A row without the flag is `any`: a
      * `features` text anywhere (a block, a config, a `pcrec` line,
      * `--features`, `pcrec_options.features`) and the named sets may enable

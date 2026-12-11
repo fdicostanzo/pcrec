@@ -1,4 +1,4 @@
-# tests/code/geoip.rxt — UC-3 (docs/design/inline_c_requirements.md DT-3.1,
+# tests/code/geoip.rxt — UC-3 (docs/design/inline_c/inline_c_requirements.md DT-3.1,
 # DT-3.2): a code segment calls a function the user DEFINES in their own
 # source (geoip.c, linked by harness.manifest) and declares in their own
 # header (geoip.h, one `code-header` line). DT-3.3 and DT-3.4 are build

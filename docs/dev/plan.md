@@ -1754,7 +1754,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-10-27 Frank ("Ok scanner dogfood")
   status (2026-10-27): not started. The pattern is in tests/recursion/cscan.rxt (76 cases, libpcre2-verified; merge of lane/scandog) and went to the bench as I-165.
   next: after [INLINE-C] stage 2 merges: build the `(?{ ... })` spelling ONCE, on the generated cscan matcher (Frank 2026-10-27: no throw-away hand-written scanner; stage 2 ships the tagged (?C`c:`) spelling only); cscan.rxt is its table; decision entry for the bootstrapping rule.
-  refs: [INLINE-C]; docs/design/inline_c.md §2.3; the corpus pattern from lane scandog
+  refs: [INLINE-C]; docs/design/inline_c/inline_c.md §2.3; the corpus pattern from lane scandog
   Bootstrapping: the generated .c is COMMITTED and refreshed by a make gen-* target (third_party tables are the precedent); a check fails when the committed file differs from a fresh generation; the first build never needs a working pcrec.
 - [TMP-PRUNE-AGE] STATE:not-started — scratch data is lost after 3 days by the temp-root prune
   filed: 2026-11-03 file1103 (session 128 carry-over)
@@ -1796,13 +1796,13 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-10-27 Frank (the 2026-10-26 "published as a header from ONE source" ruling, clarified: "we can do it later but i want them to be the same source later so they don't drift")
   status (2026-10-27): filed, not scheduled. [INLINE-C] stage 2 emits the helpers (rx_span, rx_eq ...) into each code artifact's .h from one text in src/gen/emit_code.c, guarded by PCREC_RX_SPAN_H.
   trigger: the first shared helper or predicate library (code included by several matchers through code-header) that wants the helpers without an artifact.
-  refs: docs/design/inline_c.md; src/gen/emit_code.c (span_helpers); review 2026-10-27 r1 ic2 F37
+  refs: docs/design/inline_c/inline_c.md; src/gen/emit_code.c (span_helpers); review 2026-10-27 r1 ic2 F37
   Frank 2026-10-27: the header and the per-artifact copies must WORK TOGETHER: one #ifdef region, so a program that includes an artifact's .c/.h AND the header defines the static helpers once, in either order. Manager: the guard also carries the helper-set version, so a mismatched pair is a compile error, not a silent pick of whichever came first.
 - [SITE-FRAMELESS] STATE:not-started — AN UNREACHED CODE OR CALLOUT SITE COSTS THE WHOLE ARTIFACT ITS FRAMELESS / INLINE-ENTRY VM
   filed: 2026-10-27 manager (review 2026-10-27 r1 ic2 F18, PLAN half; the DOC half restates [INLINE-C] goal 3b)
   status (2026-10-27): filed, not scheduled. An empty-predicate segment costs ~1.9x its --engine=vm twin on paths that never reach it (56.32M vs 29.32M instr); BASE's (?C"x") binding costs the same, so not a stage-2 regression.
   trigger: a bench or user pattern with a callout or code site whose non-reaching paths dominate its time (the bench's callout rows; [SCANNER-DOGFOOD]'s scanner).
-  refs: review 2026-10-27 r1 ic2 (F18, emitted critic EMIT-2); docs/design/inline_c.md goal 3b
+  refs: review 2026-10-27 r1 ic2 (F18, emitted critic EMIT-2); docs/design/inline_c/inline_c.md goal 3b
   Cause: the site moves the VM off frameless/inline-entry and adds publish-at-close slots, and framelessness is decided per ARTIFACT, not per path. Candidate general form: decide it per path (or per entry) from the sites that path can reach.
 - [OPT-SCOPE] STATE:not-started — THE D20 PER-OPTION SCOPE ROW: WHO MAY SET EACH OPTION (CLI, FILE, LIBRARY, CONFIG), DECLARED ONCE
   filed: 2026-10-27 manager (review 2026-10-27 r1 ic2 F28: the row was never filed and its trigger fired when stage 2 added --allow-code and --code-header to the by-name chain)
@@ -1845,7 +1845,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-10-26 manager, from review 2026-10-26-r1-inline-c-design D17
   status (2026-10-26): filed; `(?C256)`, `(?Cx)`, `(?C1x)` answer "requires module 'callouts'" (a reality-tier misstatement, D26); a small parser fix, independent of [INLINE-C]
   next: a small lane when convenient
-  refs: docs/design/inline_c.md section 9.4; D26
+  refs: docs/design/inline_c/inline_c.md section 9.4; D26
 - [REWRITE-ADJ] STATE:not-started — TREE REWRITES FROM A RUN AND ITS NEIGHBOUR: ONE DECLARED TABLE, A HOME FOR THE FAMILY
   filed: 2026-10-26 Frank + manager (from the `\s+$` discussion); a tracking row: related findings add a dated note here
   status (2026-10-26): filed to gather information; nothing designed or built. Today's rewrites are separate passes (altcls.c, atomic.c, possessify.c) with no shared mechanism.

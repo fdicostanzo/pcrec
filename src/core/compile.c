@@ -156,7 +156,7 @@ static bool valid_prefix(const char *p)
  * name inside one translation unit. A new reservation is a row, never a
  * second refusal. `docs/spec/cli.md` lists the rows beside `-p`'s grammar.
  * Row 2 (`callout-bindings`, `rx_callout_<name>`) arrived with its first
- * producer ([INLINE-C] stage 1b, docs/design/inline_c.md §1.4). The binding
+ * producer ([INLINE-C] stage 1b, docs/design/inline_c/inline_c.md §1.4). The binding
  * NAME's own rule (no `__`) is the parser's, at the `(?C"name")` port
  * (src/parse/mod_callouts.c): it is a pattern fact, not a prefix one. */
 typedef struct {
@@ -4053,7 +4053,7 @@ int pcrec_harness_compile(const char *pattern, const pcrec_options *opt,
  * input: 1b's numbered callout declarations (`--callout N:attrs`), and
  * stage 2's code position (`#line`) and `--code-header` lines, plus the
  * harness lever's options when `in->harness` is set. There is no library
- * member for the declarations or the headers in v1 (docs/design/
+ * member for the declarations or the headers in v1 (docs/design/inline_c/
  * inline_c.md §2.2, §3.3; [IFACE-PUSH]). */
 int pcrec_compile_in(const char *pattern, const pcrec_options *opt,
                      const PcrecEmitIn *in, pcrec_output *out,

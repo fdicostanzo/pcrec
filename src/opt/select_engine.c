@@ -882,7 +882,7 @@ static const PfAdmit pf_admits[] = {
       " with v = x matches axb, the erased ab does not), and its bytes do"
       " not exist until the call; no flag changes this, and -fprefilter"
       " refuses", .axlist = FB_NO_LIST },
-    /* [INLINE-C] 1b THE FOURTH CONSTRUCT ROW (docs/design/inline_c.md §1.8):
+    /* [INLINE-C] 1b THE FOURTH CONSTRUCT ROW (docs/design/inline_c/inline_c.md §1.8):
      * a callout pattern has no prefilter at stage 1b. The erasure IS a
      * superset (a check erases to the empty string, a consumer to any
      * bytes) and records itself inexact (`NFA_ERASED_CALLOUT`), so the

@@ -9155,7 +9155,7 @@ static void vm_start_assert_starts(Ctx *cx, const StartSet *ss)
  *     the AST has no node kind for one, so there is nothing to read; the
  *     kind that adds one must decline here. Sabotage S496 ships UNREACHED.
  *     A CALLOUT IS NOT A CONJUNCT ([INLINE-C] stage 1b retired that half,
- *     docs/design/inline_c.md §1.8 D4): a skipped attempt is one the erased
+ *     docs/design/inline_c/inline_c.md §1.8 D4): a skipped attempt is one the erased
  *     SUPERSET language cannot match (the kind row's `text_width` erases a
  *     check to the empty string and a consumer to any bytes), a pattern with
  *     vetoes matches a subset of that, and fires on attempts the engine skips
@@ -9936,7 +9936,7 @@ static const char *req_why_name(ReqAdmit a)
  *     there is nothing to read; the kind that adds one must add a `PF_KIND_*`
  *     bit (src/facts/kinds.c) and decline here. Sabotage row S475 ships
  *     UNREACHED. The CALLOUT half is retired ([INLINE-C] stage 1b,
- *     docs/design/inline_c.md §1.8 D4), with `PF_KIND_CALLOUT` built and
+ *     docs/design/inline_c/inline_c.md §1.8 D4), with `PF_KIND_CALLOUT` built and
  *     deliberately not read here: an attempt below the scan start is one the
  *     erased SUPERSET language cannot match (a check erases to the empty
  *     string, a consumer to any bytes), a pattern with vetoes matches a

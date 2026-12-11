@@ -3,7 +3,7 @@
 **[INLINE-C] stage 1b, 2026-10-26.** `(?C)`, `(?Cn)`, `(?C"name")`: a call
 out of the match to an `extern const rx_callout_ref` the user defines. The
 contract is `docs/spec/match_api.md` §11; the design is
-`docs/design/inline_c.md`. `make test-callouts` runs
+`docs/design/inline_c/inline_c.md`. `make test-callouts` runs
 `run_callouts_tests.sh` (mech arm `callouts`).
 
 ## Files

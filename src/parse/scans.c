@@ -253,7 +253,7 @@ bool pcrec_callout_malformed_recognise(const char *at, size_t avail,
     return !pcrec_callout_recognise(at, avail, tail);
 }
 
-/* ---- [INLINE-C] stage 2: embedded code (docs/design/inline_c.md §2) ----- */
+/* ---- [INLINE-C] stage 2: embedded code (docs/design/inline_c/inline_c.md §2) ----- */
 
 /* A byte of a language tag or an attribute name (`[a-z0-9_]`). */
 static bool code_name_byte(char c)

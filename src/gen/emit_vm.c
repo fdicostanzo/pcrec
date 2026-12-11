@@ -9328,7 +9328,7 @@ static void vm_emit(Vm *v, int entry, const Ast *a, int next)
 }
 
 /* [INLINE-C] 1b THE CALLOUT SITE: `VE_CALLOUT`'s producer, the ONE emitter
- * of a call out of the pattern (docs/design/inline_c.md §1.2), here with the
+ * of a call out of the pattern (docs/design/inline_c/inline_c.md §1.2), here with the
  * `vm-slots` view source. In order:
  *
  *   1. ONE STEP charged to the match budget (§1.11): a fire is a step, so a
