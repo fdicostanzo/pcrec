@@ -1,0 +1,3 @@
+oracle_test: cases 390195, version runs 3901950 (versions A B C C2 REF x 2 guard layouts), mismatches 0
+oracle_test: cases 390195, version runs 3901950 (versions A B C C2 REF x 2 heap copies), mismatches 0
+oracle_test: cases 390195, version runs 3901950 (versions A B C C2 REF x 2 guard layouts), mismatches 0
