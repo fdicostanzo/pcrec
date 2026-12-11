@@ -1699,7 +1699,7 @@ test-compound: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-compound.ran"; fi
 	EVERY=$${EVERY:-8} bash tests/compound/run_compound_unit.sh
 
-# [KIT-VERIFY] Z2 (docs/design/kit_proof.md §6.3, §6.4, §7): the `cover`
+# [KIT-VERIFY] Z2 (docs/design/kit_notes/kit_proof.md §6.3, §6.4, §7): the `cover`
 # row's verdicts on the harness-routed artifacts, the span slice's
 # statements, and every answer against libpcre2 10.46's committed answers.
 # tests/kitproof/.
@@ -1917,6 +1917,7 @@ test-plan-lint:
 test-doc-lint:
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-doc-lint.ran"; fi
 	bash tests/doc_lint/run_doc_lint.sh
+	python3 -I scripts/doc_census.py --check
 
 # CLAUDE.md files are orientation guides, not history or notes (Frank,
 # 2026-10-22): scripts/check_claudemd_size.sh --all over the tree (limits in

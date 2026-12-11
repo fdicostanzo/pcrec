@@ -853,7 +853,7 @@ writer) was (b). **Rev 1 splits along the seam:**
 | METHOD CARDS | the kit: `memfn/data/cards/kit-grid.tsv` `ver 3` rows (§2.4) | no (data) |
 | the ESTIMATOR, the GATES, the NULL rule | SPEC text: `docs/spec/measures.md`'s new sections 3.4-3.5 (the format's own rule for a set that publishes cells), written so M3's C driver implements the same text | no (text) |
 | the WRITER | pcrec's canonical writer, `pcrec --list-measurements=FILE` (`measures.md` §6¶2; `[rev1.2 READY-5]` the `=` form: the bare flag prints the index); the format-2 digest by `tests/knowledge/ks_ref.py`, verified by the C loader on load (two independent implementations) | yes (existing) |
-| THIS RUN's harness: driver, subject generator, the slot's implementation of the spec's estimator, the job scripts, `[rev1.2 READY-6]` the RUN RECORD it writes (§3.5) and `[rev1.2 READY-5]` its sabotage runner | a SLOT HARNESS (`measure_sets.md` §7.1 (d), "slots only", for this one run): `docs/design/memfn/span_cards/slot/`, evidence like `docs/design/kit_proof/measure/` (the 650 template) and grid1's `docs/dev/lanes/grid1/` | no, never |
+| THIS RUN's harness: driver, subject generator, the slot's implementation of the spec's estimator, the job scripts, `[rev1.2 READY-6]` the RUN RECORD it writes (§3.5) and `[rev1.2 READY-5]` its sabotage runner | a SLOT HARNESS (`measure_sets.md` §7.1 (d), "slots only", for this one run): `docs/design/memfn/span_cards/slot/`, evidence like `docs/design/kit_notes/kit_proof/measure/` (the 650 template) and grid1's `docs/dev/lanes/grid1/` | no, never |
 | the RECOMPUTE CHECK (Goal 3) | pcrec: `tests/knowledge/`, written from the spec's text, sharing no source with the slot harness | yes (`make test`'s measures section) |
 
 **Why a slot harness, and why that is not (b) or (c).** M3 is unbuilt and unscheduled (D77: no measured need
@@ -1044,7 +1044,7 @@ D188's fact (b) is the same class of question (what code a fixture actually cont
 
 ### 3.3 The job shape
 
-Template: `docs/design/kit_proof/measure/650-covertime-slot`. Each job: `--dry-run` builds every arm, links
+Template: `docs/design/kit_notes/kit_proof/measure/650-covertime-slot`. Each job: `--dry-run` builds every arm, links
 the job's seven launch executables (§3.2) and asserts the placement constraints and `ctl`'s sha, and runs the
 answer gate (no clock); it prints `boxqueue: cap`, `patience none`, `idle-ok`, `est`, and `expect groups=N
 lines=^== s2 GROUP done` (a population the work prints per group, so a short job is POPULATION-SHORT, not

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S1132 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_proof.md §6.3) -- C10's no-live-successor test is dropped, so a row at k that can consume further is admitted
+# S1132 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_notes/kit_proof.md §6.3) -- C10's no-live-successor test is dropped, so a row at k that can consume further is admitted
 # kit_proof.md §6.3 S1132: `abc|ab` on "abc": PCRE2 (0,3), the plant (0,2).
 SAB_ID='S1132-cover_c10_successor_dropped'
 SAB_FILE='src/gen/known.c'

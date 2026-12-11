@@ -1,5 +1,5 @@
 # tests/offsetskip/run_pinned.rxt — [OPT-LITSCAN] S1, the RUN-PINNED
-# prefilter rows (docs/design/litscan_s1.md §3.4's witness file).
+# prefilter rows (docs/design/literal_scan/litscan_s1.md §3.4's witness file).
 #
 # The run rows verify the pattern's necessary run as ONE compare inside the
 # `<p>_ofsskip` block at the offset the walk pins it to, and G1 then elides

@@ -60,7 +60,7 @@ and is excluded from the verdict.
 
 Column notes: `prefilter row` = RX_DFA_PREFILTER family; `RX_DFA_PREFILTER_OFFSETS`
 (`*` marks the scanned offset); `REQ_RUN` hex run `@idx`; `REQ_WHY`. "K82 handoff"
-reads `docs/design/litscan_k82h.md` §(e): the handoff applies where `req_admit`
+reads `docs/design/literal_scan/litscan_k82h.md` §(e): the handoff applies where `req_admit`
 returned EMITTED/SET_LEADS with a run, i.e. `REQ_WHY=emitted`; `dominated` rows
 have the pre-check elided and the handoff does not apply. K82's handoff landed
 at abi 61 AFTER this pin (k82halpha_report.md; known_issues K82 (B), K88).

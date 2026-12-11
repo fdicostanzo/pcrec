@@ -89,7 +89,7 @@ re-run and reproduced). The structural unsatisfiability proof above is the
 primary evidence; this corpus count is corroboration, reproducible by the
 command cited, not the argument itself.
 
-**Why this matters more than the zero.** `docs/design/reqbyte_freq_pick.md`'s
+**Why this matters more than the zero.** `docs/design/literal_scan/reqbyte_freq_pick.md`'s
 own lesson — restated in `c2design_report.md` — is that *a population of zero
 is the state in which a hazard ships unobserved*, so a zero count is normally
 a reason for suspicion rather than comfort. Here it is not the evidence: the

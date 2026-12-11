@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S1148 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_proof.md §6.3) -- the cover site states span 0's first position OPTIONAL (a REPORT site states every position REQUIRED)
+# S1148 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_notes/kit_proof.md §6.3) -- the cover site states span 0's first position OPTIONAL (a REPORT site states every position REQUIRED)
 # kit_proof.md §6.3 S1148: R-26.3's refusal (or the DEFAULT build's class check) declines `\d{4}`.
 SAB_ID='S1148-cover_optional_position'
 SAB_FILE='src/gen/known.c'

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S1135 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_proof.md §6.3) -- the cover report writes caps[0] and returns without the dead-group fill (K78), so a group the pattern never sets is left unwritten
+# S1135 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_notes/kit_proof.md §6.3) -- the cover report writes caps[0] and returns without the dead-group fill (K78), so a group the pattern never sets is left unwritten
 # kit_proof.md §6.3 S1135: bench `syntax/rec-define` on "12:34": group 1 left unwritten (the driver pre-fills the array, so an unwritten slot reads its sentinel, not PCREC_UNSET).
 SAB_ID='S1135-cover_report_skips_fill'
 SAB_FILE='src/gen/emit_dfa.c'

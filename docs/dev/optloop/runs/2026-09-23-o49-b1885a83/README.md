@@ -20,9 +20,9 @@ copies remain the source of record.
   **Read this one for what the reading's §4.3 and §4.5 are about**: I-95
   names seven `(pattern, regime)` cells as TARGETS, and two of them
   (`tag-depth3-bound`, `tag-pair-match`) are classified as CARVE-OUTS by
-  `docs/design/reqpos_2b.md` §6.2, which predicts no improvement on either;
+  `docs/design/literal_scan/reqpos_2b.md` §6.2, which predicts no improvement on either;
   and it calls `nested-comment-rec` "the pick's one losing cell" where
-  `docs/design/reqbyte_freq_pick.md` §7.1 names its two cells as THE TARGET
+  `docs/design/literal_scan/reqbyte_freq_pick.md` §7.1 names its two cells as THE TARGET
   CELLS.
 
 ## What was NOT archived, and why

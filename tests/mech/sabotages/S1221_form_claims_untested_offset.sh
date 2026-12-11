@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S1221 ([MEMFN] R-26 Z1, lane r26z1fix; docs/design/kit_proof.md §3-§4, docs/dev/lanes/r26z1_report.md §4) --
+# S1221 ([MEMFN] R-26 Z1, lane r26z1fix; docs/design/kit_notes/kit_proof.md §3-§4, docs/dev/lanes/r26z1_report.md §4) --
 # A FORM CLAIMING AN UNTESTED OFFSET.
 #
 # WHAT IT BREAKS. Compose.c's class proof marks one position past each RUN term as proven: a byte the form never tested is claimed, and the per-offset proof oracle finds a proven position the byte-loop does not.

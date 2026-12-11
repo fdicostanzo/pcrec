@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # tests/codegen/run_cls_fold_agreement.sh — THE VM CLASS-FOLD SHAPE, TIED TO
-# src/core/fold.c's TABLE (docs/design/compare_stack.md §duplications).
+# src/core/fold.c's TABLE (docs/design/literal_scan/compare_stack.md §duplications).
 #
 # WHAT IS MISSING TODAY, AND WHY IT IS A GAP. The class-form table's fold
 # rows (src/gen/clskit.c `is_ascii_fold_pair`; `vm_cls_shape` before abi 51)

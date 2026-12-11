@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S1141 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_proof.md §6.3) -- C1 is keyed on the LOCATOR route: a VM-finisher hybrid whose inlined prefilter is a DFA body is admitted
+# S1141 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_notes/kit_proof.md §6.3) -- C1 is keyed on the LOCATOR route: a VM-finisher hybrid whose inlined prefilter is a DFA body is admitted
 # kit_proof.md §6.3 S1141: bench `syntax/grp-named-quote` (`(?'w'cat)`, a hybrid) reads RX_DFA_SCAN "cover".
 # DECLARED EQUIVALENT at Z2 (lane z2fix, 2026-10-21): the plant cannot admit a
 # hybrid, because C4 (anchored-A) declines every one. The anchored machine A is
@@ -9,7 +9,7 @@
 # the witness's first failing row moves from C1 finisher-dfa to C4 anchored-A
 # (MEASURED, trace build) and its artifact is unchanged; the population figure
 # (every census item C1 declines, re-decided planted: cover admissions 0) is
-# docs/design/kit_proof/z2/s1141pop.py's, run by the queued z2fix job. What
+# docs/design/kit_notes/kit_proof/z2/s1141pop.py's, run by the queued z2fix job. What
 # would make it DETECTED: a VM-route FINISH row that declares the anchored
 # machine; then C1 is the only guard and kitproof's (?'w'cat) verdict fires.
 SAB_ID='S1141-cover_c1_locator_route'

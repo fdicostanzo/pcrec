@@ -479,7 +479,7 @@ fi
 # =========================================================================
 # §4c THE CEILING MAY ONLY BE LOWERED BY -D (the cover seam's assertion)
 # =========================================================================
-# [COVER-CAP] stage 2 B2 (docs/design/cover_cap.md §11.6.3, the SEAM ASSERTION
+# [COVER-CAP] stage 2 B2 (docs/design/kit_notes/cover_cap.md §11.6.3, the SEAM ASSERTION
 # REMOVED row; limits.md §3.12¶3): src/gen/known.c asserts at build time that
 # the ceiling fits the memfn kit's DECLARED window bounds, so a -D may lower
 # PCREC_ANCHORED_MAX_STATES and never raise it past them. The reference

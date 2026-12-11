@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S1224 ([MEMFN] R-26 Z1, lane r26z1fix; docs/design/kit_proof.md §3-§4, docs/dev/lanes/r26z1_report.md §4) --
+# S1224 ([MEMFN] R-26 Z1, lane r26z1fix; docs/design/kit_notes/kit_proof.md §3-§4, docs/dev/lanes/r26z1_report.md §4) --
 # A PROOF BIT SET ONLY BY A SIMD ROW.
 #
 # WHAT IT BREAKS. Compose.c's ask clears proven[0] bit 0 when the art's stated CPU target admits a SIMD level: the proof depends on the layer, and C-PROOF (the proof identical across every kit target) finds it.

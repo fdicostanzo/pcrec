@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Option-B census PROBE (lane s1b, 2026-09-25; docs/design/litscan_s1.md §6.1).
+"""Option-B census PROBE (lane s1b, 2026-09-25; docs/design/literal_scan/litscan_s1.md §6.1).
 
 A superset of probe_patch.py's probe: the SAME `S1\t...` stderr line with the
 SAME keys (so census.py's classify() reads it unchanged), plus the facts the

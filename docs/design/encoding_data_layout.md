@@ -57,7 +57,7 @@ include-graph back-edge list (§2.5) and the unconstrained `when`/`via` pair (§
 7. **A third encoding touches 15 places today, and 9 of them are avoidable** (§2.7,
    the table).
 8. **The byte-frequency prior is no longer "keyed by its contents".**
-   `reqbyte_freq_pick.md` §3.2's complaint was answered by D123-4: the table moved to
+   `literal_scan/reqbyte_freq_pick.md` §3.2's complaint was answered by D123-4: the table moved to
    `src/findings/default.rxt` with `serves byte-rate when byte via unigram`, a
    DECLARED key. One residue is left: that block says `encoding ascii` while
    carrying 128 rows ≥ 0x80 at the floor (§2.6). [U8-PICK]'s utf8 prior belongs in
@@ -336,7 +336,7 @@ store's self-checking header and hash discipline.
 - `src/enc/` is one file per encoding, and the backend is a row of data plus text.
 - `.rxt` blocks and findings blocks carry the encoding as DECLARED data, validated
   against the registry (F2, H1). D123-4 removed the "keyed by contents" problem that
-  `reqbyte_freq_pick.md` §3.2 named.
+  `literal_scan/reqbyte_freq_pick.md` §3.2 named.
 - `--list-analysis` (F6) already enumerates the registry, so per-encoding findings
   coverage is listable today.
 - `third_party/` is organized by source, with the generator beside its data and
@@ -359,7 +359,7 @@ store's self-checking header and hash discipline.
 ENCODER/LOWERING) → bytes. A source never produces encoding-named data. An encoding
 never owns repertoire data, only the function that maps it to bytes. One UCD bump
 therefore moves every encoding's derived bytes through one regeneration, and one new
-encoding needs no new UCD output. That is the property `reqbyte_freq_pick.md` §3.5
+encoding needs no new UCD output. That is the property `literal_scan/reqbyte_freq_pick.md` §3.5
 wanted for priors ("one generator … serving every encoding, instead of an N×M grid"),
 applied to all repertoire data.
 
@@ -436,7 +436,7 @@ against, and the list of KINDS is the control for any later machine check (§6, 
 The findings shape is already right. A bundle is a fact about a corpus, a block's
 `serves when` line is its encoding key, and a `cpfreq` block serves any encoding
 through that encoding's encoder. Splitting priors per encoding
-(`src/enc/utf8/prior.rxt`) would rebuild the N×M grid that `reqbyte_freq_pick.md`
+(`src/enc/utf8/prior.rxt`) would rebuild the N×M grid that `literal_scan/reqbyte_freq_pick.md`
 §3.5 rejected. The encoding-specific part of a prior is the DERIVATION, which belongs
 to the encoder (§3.3 item 1). The one fix in this area is D1's `encoding` line, which
 should state what the authored block is (Q4).

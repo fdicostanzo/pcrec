@@ -4,7 +4,7 @@ are the budget CONTROLS and the one `# pcre2-only` block is stated in the
 file's header with its 10.46 probe. Re-run after editing the case list:
     python3 tests/litscan/gen_reqcube.py
 
-[OPT-LITSCAN] S4 C3, the caseless necessary run (docs/design/litscan_s4.md
+[OPT-LITSCAN] S4 C3, the caseless necessary run (docs/design/literal_scan/litscan_s4.md
 §2.3, §5.1's planned cells). Every block is written TWICE, on the default
 route and under `engine vm`, because the pre-check is emitted into both
 engines' search entries and the routes differ in what else proves absence.
@@ -106,7 +106,7 @@ def cell(rx, c):
 
 out = [
 "# tests/litscan/reqcube.rxt -- [OPT-LITSCAN] S4 C3: THE CASELESS NECESSARY RUN",
-"# (docs/design/litscan_s4.md §2.3; src/facts/req.c, src/gen/emit_dfa.c's pair arm,",
+"# (docs/design/literal_scan/litscan_s4.md §2.3; src/facts/req.c, src/gen/emit_dfa.c's pair arm,",
 "# src/gen/runcmp.c's masked rows; docs/spec/tuning.md §2.28, §2.39).",
 "#",
 "# Written by gen_reqcube.py; every m/n/ms/ns expectation was produced by python3",

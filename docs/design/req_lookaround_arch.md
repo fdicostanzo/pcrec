@@ -66,7 +66,7 @@ LOCATION, not by an identifier grep [r50 A13].
 | `docs/design/plan_row_bodies/POSTFACT.md`, 2026-11-08 entries | 934ccc63d | span intersection (lookahead removal; lookahead to DFA) as "a general form of this row"; lookbehind removal by `\K` with an earlier scan and a floor; the end-of-match mark |
 | D168 and addenda 1-3 | 57fcb5737 | ONE producer of per-offset context sets; a fixed positive lookbehind enters directly |
 | plan rows [CTX-FACTS-NEG], [NEVER-MATCH], [DESC-DEAD] (`scripts/entry TAG -l 2`) | main HEAD 2843924a1 (unchanged since T) | [CTX-FACTS-NEG]: "D168 context facts at negative offsets / past the end ... (per-offset sets {set, includes-absent, exact}: `\b`, fixed positive lookbehind, width-1 negative lookbehind), to be produced from the anchored DFA the cover route reads"; trigger "a client that needs the facts: the S4 [REQ-LOOKAROUND] work or kit_proof UL-0". [NEVER-MATCH]: trigger "(D77) a corpus count ... or span_arms L1's landing (its DEAD bit makes the whole-pattern case nearly free)" [r50 A4] |
-| `docs/design/cover_cap.md` rev 5.2 (stage 1 BUILT) | d96d533f2 | the span slice (D168's built home) is DELETED; the cover's context comes from the anchored machine's walk (`known.c`) |
+| `docs/design/kit_notes/cover_cap.md` rev 5.2 (stage 1 BUILT) | d96d533f2 | the span slice (D168's built home) is DELETED; the cover's context comes from the anchored machine's walk (`known.c`) |
 | `memfn/include/memfn.h` MF_SITE_ABI 29 (R-38 K38-2, then R-38 Part D + R-41) | 57fcb5737 | the kit's side of span_arms §8.2 parts A and B in §12a's end-state form (site 16), and the unbounded K stated by name: "mf_site.head_max's stated "unbounded" K (R-41, MF_SITE_ABI 29): equal to pcrec's PCREC_W_UNBOUNDED ... stated by NAME (never the number)" (C16) [r50 A1] |
 | `docs/dev/guide/architecture.md`, `docs/design/plan_row_bodies/ARCH-STEP.md` | 3c40ba007 | the standard; the 2026-11-17/18 rulings. The owner's words, 2026-11-18: "the key is having a defined interface vs representation. Reading a field can be part of that interface."; "I agree. Also, looking for functionality wholly dependent on eg the AST, can be built in the AST area. Eg a graph walk" (the record: such functionality "can be built in that structure's own area"; that the owning unit IS the home is the manager's reading) [r50 A9 a, b] |
 
@@ -535,7 +535,7 @@ All at `T=57fcb5737`; `G='git grep -n -E'`. Counts are hit lines at T. Rev 1's o
   shape (the `decisions` section's `#define` parse).
 - F-6: register row 19's WHERE omits req.c's `RB_ROW_SCAN`, a macro with an arm column and a
   fourth first-row walker; whether row 19 absorbs it is the manager's call.
-- F-7: span_arms carries ten "*(superseded by cover_cap.md rev 4, 2026-11-15)*" markers (§5.3's
+- F-7: span_arms carries ten "*(superseded by kit_notes/cover_cap.md rev 4, 2026-11-15)*" markers (§5.3's
   "Where it lives" and §12's D168-addendum text among them); what is missing is the REPLACEMENT
   text naming D168's producer after [COVER-CAP] stage 1 (owner question
   **context-producer-home**) [r50 A9 d].

@@ -27,9 +27,9 @@ only; no clock is read, gcc is never run on an artifact.
   view at a subject-final `\n` (`Machine.vnl`, `acc_end`, reported as
   `view_d`), so the hull is the TRUE byte set. `starts()` now raises when no
   entry constant is emitted. The committed census tables below were produced
-  with the old reading; `../../design/kit_proof/x0/exposure.py` counts the
+  with the old reading; `../../design/kit_notes/kit_proof/x0/exposure.py` counts the
   machines either change reaches.
-  Measured (lane x0read, `../../design/kit_proof/x0/out/exposure.txt`, over every census
+  Measured (lane x0read, `../../design/kit_notes/kit_proof/x0/out/exposure.txt`, over every census
   pattern at its own flags): R1 reaches machines whose emitted entry is not row 0, all
   view-carrying (anchored 7 seeded + 74 unseeded, forward 1 + 33, anchored-language 32
   unseeded, on each encoding; `-fno-rev-end` adds 9 + 80 forward); R2 reaches 5 patterns

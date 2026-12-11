@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # tests/kitproof/run_cover.sh — [KIT-VERIFY] Z2's `cover` checks (`make
-# test-kitproof`; docs/design/kit_proof.md §6.3, §6.4, §7 Z2).
+# test-kitproof`; docs/design/kit_notes/kit_proof.md §6.3, §6.4, §7 Z2).
 #
 # The `cover` LOCATE row is routed only through the test harness's lever
 # (PcrecHarnessOptions.kit_proof), so every artifact here is compiled by
@@ -20,7 +20,7 @@
 # THE INDEPENDENT CONTROLS: the answers are libpcre2's, written by a program
 # (oracle.c) that knows no pcrec; the facts values are the ones X0's stated
 # check holds against libpcre2; the verdicts are kit_proof.md's witness list
-# and docs/design/cover_cap.md §5.3's.
+# and docs/design/kit_notes/cover_cap.md §5.3's.
 #
 # Usage: bash tests/kitproof/run_cover.sh [ROOT]
 set -u

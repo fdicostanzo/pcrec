@@ -1596,7 +1596,7 @@ typedef enum {
 typedef struct { unsigned lo, hi; } PcrecCpRange;
 
 /* [UCP] U2, [DD-11.5] part 2: A_CTX's truth functions are the rows of ONE
- * declared 9-cell table, src/core/ctxfn.def (docs/design/ctx_span.md §4.2).
+ * declared 9-cell table, src/core/ctxfn.def (docs/design/kit_notes/ctx_span.md §4.2).
  * Bit `3p + q` is the answer when the previous character is `p` and the next
  * is `q`, each 0 (out of the set), 1 (in it) or 2 (absent: no character).
  * The value is derived from the grid; the row's stated HEX must agree. */
@@ -8592,7 +8592,7 @@ void pcrec_emit_min_width_check(StrBuf *c, const char *indent, const char *posva
  * [K82] RETURNS THE EXPRESSION the body's ONE start site reads: `posvar`, or
  * `"handoff_position"` where the `req-use` table's `handoff` row applies and
  * the pre-check's candidate was kept as the scan start
- * (docs/design/litscan_k82h.md §2.1). Every caller passes it to that site
+ * (docs/design/literal_scan/litscan_k82h.md §2.1). Every caller passes it to that site
  * and to nothing else: a `\G` keeps reading `posvar`. */
 const char *pcrec_emit_req_byte_check(Ctx *cx, StrBuf *c, const char *indent,
                                       const char *posvar, const char *subjvar,
@@ -8708,7 +8708,7 @@ typedef enum {
     /* [K82] the SIBLING MODE: the same predicate advancing `posvar` to the
      * next character start from wherever it is, not only from offset 0, and
      * for every pattern, nullable or not (the handoff's round-up,
-     * docs/design/litscan_k82h.md §1.4 (e)). Bounded by the predicate's own
+     * docs/design/literal_scan/litscan_k82h.md §1.4 (e)). Bounded by the predicate's own
      * `>= len` clause and by nothing else. */
     PCREC_START0_ROUNDUP
 } PcrecStart0;

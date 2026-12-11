@@ -1,6 +1,6 @@
 # docs/dev/optloop/s4/k82hand/ — K82 cause (B)'s HANDOFF design instruments (lane `k82hand`, 2026-10-04)
 
-The numbers behind `docs/design/litscan_k82h.md`. Reference material, never
+The numbers behind `docs/design/literal_scan/litscan_k82h.md`. Reference material, never
 built or run by `make`. Compile-only: nothing here runs an artifact or reads
 a clock.
 

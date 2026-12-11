@@ -52,7 +52,7 @@ is only ever visible by planting the change.
 
 ## `run_pinned.rxt` — [OPT-LITSCAN] S1's run-pinned rows
 
-The second file here is `docs/design/litscan_s1.md` §3.4's witness corpus
+The second file here is `docs/design/literal_scan/litscan_s1.md` §3.4's witness corpus
 for the run-pinned prefilter rows (`RX_DFA_PREFILTER "run-pinned"` /
 `"run-pinned-bounded"`), which reuse this directory's `<p>_ofsskip` block
 with the necessary run as one compare. Same discipline as the file above:

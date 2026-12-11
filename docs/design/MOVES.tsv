@@ -33,3 +33,16 @@ docs/design/min_fast/	docs/design/dfa_engine/min_fast/	2026-12-11
 docs/design/premultiplied_dfa_table.md	docs/design/dfa_engine/premultiplied_dfa_table.md	2026-12-11
 docs/design/hyb_reseed.md	docs/design/dfa_engine/hyb_reseed.md	2026-12-11
 docs/design/xcall.md	docs/design/dfa_engine/xcall.md	2026-12-11
+docs/design/kit_proof.md	docs/design/kit_notes/kit_proof.md	2026-12-11
+docs/design/kit_proof/	docs/design/kit_notes/kit_proof/	2026-12-11
+docs/design/cover_cap.md	docs/design/kit_notes/cover_cap.md	2026-12-11
+docs/design/ctx_span.md	docs/design/kit_notes/ctx_span.md	2026-12-11
+docs/design/ctx_span/	docs/design/kit_notes/ctx_span/	2026-12-11
+docs/design/artifact_manager.md	docs/design/kit_notes/artifact_manager.md	2026-12-11
+docs/design/litscan_s1.md	docs/design/literal_scan/litscan_s1.md	2026-12-11
+docs/design/litscan_s4.md	docs/design/literal_scan/litscan_s4.md	2026-12-11
+docs/design/litscan_k82b.md	docs/design/literal_scan/litscan_k82b.md	2026-12-11
+docs/design/litscan_k82h.md	docs/design/literal_scan/litscan_k82h.md	2026-12-11
+docs/design/compare_stack.md	docs/design/literal_scan/compare_stack.md	2026-12-11
+docs/design/reqbyte_freq_pick.md	docs/design/literal_scan/reqbyte_freq_pick.md	2026-12-11
+docs/design/reqpos_2b.md	docs/design/literal_scan/reqpos_2b.md	2026-12-11

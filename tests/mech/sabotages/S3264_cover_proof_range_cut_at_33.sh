@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S3264 ([COVER-CAP] stage 2 B7, lane covs2g; docs/design/cover_cap.md §11.6.3 PROOF RANGE CUT AT
+# S3264 ([COVER-CAP] stage 2 B7, lane covs2g; docs/design/kit_notes/cover_cap.md §11.6.3 PROOF RANGE CUT AT
 # OFFSET 33, plants P1 + P2) -- C14's comparison stops at offset 33 (P1, BY VALUE: the literal 33,
 # stage 1's MF_MAX_FWD) AND the statement pcrec passes the kit narrows offset 36 of a cover (P2:
 # 0-9 dropped there). Together a cover past 33 is admitted with a narrowed text: on the W arm

@@ -42,7 +42,7 @@
  * direction in which this walk can refuse a start the scan would have
  * accepted.
  *
- * [OPT-LITSCAN] S1 — THE PIN (fact `run_pin`, docs/design/litscan_s1.md
+ * [OPT-LITSCAN] S1 — THE PIN (fact `run_pin`, docs/design/literal_scan/litscan_s1.md
  * §1.1): whether the necessary run the `req_run` fact carries sits at a
  * fixed offset from every match's start — the smallest `o` at which the
  * walk's own singletons spell the run byte for byte. It is the coincidence of

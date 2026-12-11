@@ -4075,7 +4075,7 @@ fi
 
 # =========================================================================
 # [OPT-LITSCAN S4] THE RUN COMPARE (src/gen/runcmp.c, abi 58;
-# docs/design/litscan_s4.md §5.4, docs/spec/tuning.md §2.38)
+# docs/design/literal_scan/litscan_s4.md §5.4, docs/spec/tuning.md §2.38)
 # =========================================================================
 # The overlap row is ANSWER-IDENTITY-preserving, so the corpus cannot see a
 # word that over-reads behind a guard that happens to hold, a last word that
@@ -4100,7 +4100,7 @@ fi
 # =========================================================================
 # [OPT-LITSCAN S4 C3] THE CASELESS NECESSARY RUN (src/facts/req.c, the pair
 # arm in src/gen/emit_dfa.c, runcmp.c's masked rows; abi 59;
-# docs/design/litscan_s4.md §5.4, docs/spec/tuning.md §2.39)
+# docs/design/literal_scan/litscan_s4.md §5.4, docs/spec/tuning.md §2.39)
 # =========================================================================
 # Answer-identity-preserving: a masked verify spelling a mask the fact does
 # not carry, a pair block scanning one member, a search hoisted above the

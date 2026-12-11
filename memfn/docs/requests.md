@@ -564,7 +564,7 @@ The floor rule holds: SIMD-off artifacts are byte-identical to main's. Prove it 
 
 ## R-26 (2026-10-21, pcrec manager) — the per-offset proof, prefix exactness, CONTEXT spans in `mf_site.ctx[]` with an absent rule, the read floor, and the REPORT consumer
 
-**Customer:** [KIT-VERIFY] U1, `docs/design/kit_proof.md` rev 2.1 (D161 add. 16; reviews
+**Customer:** [KIT-VERIFY] U1, `docs/design/kit_notes/kit_proof.md` rev 2.1 (D161 add. 16; reviews
 r2, r3; census docs/dev/kvcensus.md). **After R-25** (`proven0` honours `need`; 524 of
 650 native OFS sites send OPTIONAL offset-0 terms today) and **after R17-b′ B3b**
 (span 0's BOUNDED class).
@@ -640,7 +640,7 @@ all). The dense wins are real and wanted.
 
 | item | what pcrec needs (facts) | landing bar |
 |---|---|---|
-| R-27.1 | on a REPORT site, the cost of scanning a subject region that holds NO candidate is not above the default build's cost on the same pattern and subject (the default build's site for these 8 cells is today's routed row) | main re-runs the 650 harness (`docs/design/kit_proof/measure/`) on the kit's delivery: no `real`/`none` throughput or search_short cell SLOWER beyond its floor, and the `dense` class not slower than today's COV numbers above. Zero answer changes (the harness's gate) |
+| R-27.1 | on a REPORT site, the cost of scanning a subject region that holds NO candidate is not above the default build's cost on the same pattern and subject (the default build's site for these 8 cells is today's routed row) | main re-runs the 650 harness (`docs/design/kit_notes/kit_proof/measure/`) on the kit's delivery: no `real`/`none` throughput or search_short cell SLOWER beyond its floor, and the `dense` class not slower than today's COV numbers above. Zero answer changes (the harness's gate) |
 
 **Not asked:** any method (D157). Which row or form serves the region with no candidate is the kit's.
 
@@ -954,7 +954,7 @@ are allocating).
 - Deliver: a kit branch for merge review.
 
 ## R-45 (2026-11-15, pcrec manager) — window spans of up to 4095 positions ([COVER-CAP] stage 2)
-- GO: the owner's build go covers stage 2 ("Go on all stages", Frank 2026-11-15). pcrec's stage-2 design (docs/design/cover_cap.md §11, rev 5.2) passed its critic round (r13) and a readiness re-check (r15, docs/dev/reviews/2026-11-15-r15-covs2e.md); the owner ruled the reading of the width limit (D198 addendum 1, "route-or-stretch: agree"). Your reply's form comes before any build; one joint landing with pcrec's stage 2.
+- GO: the owner's build go covers stage 2 ("Go on all stages", Frank 2026-11-15). pcrec's stage-2 design (docs/design/kit_notes/cover_cap.md §11, rev 5.2) passed its critic round (r13) and a readiness re-check (r15, docs/dev/reviews/2026-11-15-r15-covs2e.md); the owner ruled the reading of the width limit (D198 addendum 1, "route-or-stretch: agree"). Your reply's form comes before any build; one joint landing with pcrec's stage 2.
 - FACT (statement). pcrec states one REPORT window site per cover: span 0 of `k` exact positions, `1 <= k <= 4095` (4095 = pcrec's anchored-machine ceiling, 4096 states, less one), with a context position at -1 and at `k` where they constrain. Today the statement stops at 32 positions. Nothing about repeats, runs or forms is stated: repeated sets are visible in the sets passed.
 - FACT (the three bounds pcrec relies on). Today pcrec admits a cover only where all three of your bounds hold: `k <= MF_WSPAN_POS` (positions per span), `k + 1 <= MF_WREACH` (the after-context span sits at offset `k`), `k < MF_MAX_FWD` (offset `k` is inside the proof range). For `k` = 4095 that is: positions per span >= 4095, reach >= 4096, proof range forward >= 4096. pcrec will assert its ceiling against all three at its build time (a `_Static_assert`). pcrec checks every window statement against your bounds BY NAME in one function with no site kind (`window_bounds_check`, `src/gen/memfn_sites.c`, two callers: the site path and the part path); every non-cover window site states at most 32 positions and reach 64 today.
 - FACT (how pcrec reads the proof). pcrec compares the reply's WHOLE counted proof range with its statement: the stated set at each of offsets 0..k-1, the stated context at -1 and `k`, and "nothing proven" (all 256 bytes) at every other offset, every offset past `k` included. A reply whose range ends before offset `k` is a pcrec internal error. The comparison reads membership only (`mf_class.proven`'s own definition): a text that needs a byte to exist past `k` without testing its value is invisible to it, and pcrec's answer checks against libpcre2 (subjects ending exactly at the match end) are what see it.

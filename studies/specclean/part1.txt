@@ -1,7 +1,7 @@
 APPROACH.md
 CHANGELOG.md
 docs/design/dfa_engine/anchored_match_unwrapped.md
-docs/design/artifact_manager.md
+docs/design/kit_notes/artifact_manager.md
 docs/design/artifact_size_term.md
 docs/design/assertions_design.md
 docs/design/assertions_measurements/probes/probe_startpos_context.py
@@ -21,10 +21,10 @@ docs/design/encoding_data_layout.md
 docs/design/findings/design.md
 docs/design/frame_buffer_design.md
 docs/design/dfa_engine/hyb_reseed.md
-docs/design/litscan_k82b.md
-docs/design/litscan_k82h.md
-docs/design/litscan_s1.md
-docs/design/litscan_s4.md
+docs/design/literal_scan/litscan_k82b.md
+docs/design/literal_scan/litscan_k82h.md
+docs/design/literal_scan/litscan_s1.md
+docs/design/literal_scan/litscan_s4.md
 docs/design/locate_finish.md
 docs/design/m6read_samples/dfa_after.h
 docs/design/m6read_samples/dfa_before.h

@@ -1,5 +1,5 @@
 /* src/gen/known.h — [KIT-VERIFY] U1: what is KNOWN at a `cover` candidate
- * (docs/design/kit_proof.md §5.1; [MATCH-KNOWN]'s first member).
+ * (docs/design/kit_notes/kit_proof.md §5.1; [MATCH-KNOWN]'s first member).
  *
  * Two records, both gen's:
  *   - `MkEnd`, a MACHINE fact read off the route's anchored machine A
@@ -9,7 +9,7 @@
  *     point `(at, src)`, never a copy of it.
  * The admission is `cover_conj[]` (known.c), read in order, whose first
  * failing row is the `why`. The exact stretch has ONE producer, the walk of
- * A (docs/design/cover_cap.md §3.1); its record is `PcrecCover`'s. */
+ * A (docs/design/kit_notes/cover_cap.md §3.1); its record is `PcrecCover`'s. */
 #ifndef PCREC_GEN_KNOWN_H
 #define PCREC_GEN_KNOWN_H
 
