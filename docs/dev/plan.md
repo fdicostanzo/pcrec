@@ -1191,6 +1191,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   TRIGGER: the growth diagnosis. Round-3 overlap: shares the view-edge site with K81 (3b-8), so file/diagnose before K81 is designed.
 
 ## Backlog
+- [UTF8-RESTART-CELLS] STATE:not-started — UTF-8 restart cell set (block points and landings inside a character; START0 SEEK)
+  filed: 2026-12-11 manager (land1211c, from rd27rch's report, review r219)
+  status (2026-12-11): not started; the scan-restart D27 corpus (tests/lookaround/d27_restart) does not cover RS-5 cells inside a multibyte character
+  trigger: [CHECKERS] U3 step 4 default flip, or any change to the utf8 landing/seek emitters; ask first whether another corpus already covers it
+  refs: docs/dev/lanes/rd27rch_report.md; docs/dev/reviews/2026-12-11-r219-rd27code.md; [CHECKERS]
 
 - [CHAIN-VALUE-DEL] STATE:not-started — delete the scan-edge chain's dead value store (`accv = v` on re-probed arms)
   filed: 2026-12-05 manager (r173 ruling 3, STRUCTURE-1)
@@ -2656,6 +2661,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/reviews/2026-12-09-r204-u3bc.md; src/gen/entries.c
 
 ## Boonies
+- [RESTART-REACH-MATRIX] STATE:not-started — site x (corpus block x arm) reach matrix for restart sites, from gcov of the theory site anchors
+  filed: 2026-12-11 manager (land1211c, from rd27rch's report, review r219)
+  status (2026-12-11): not started; BOONIES weight; floor >= 1 SENSITIVE case per admitted ADMIT row, plus a landing-aware CTRL in sweep.py (stale and 1-byte reseed)
+  trigger: a new or changed ADMIT row (3d-D un-deferred), [CHECKERS] U3 step 4's flip (retires run_lever.sh; the useful arm becomes the VM twin), or the next change to pf_emit_ofs_reseed or pf_moved_reseed_of
+  refs: docs/dev/lanes/rd27rch_report.md; tests/lookaround/d27_restart; [CHECKERS]
 - [NODUMP-OPTION] STATE:not-started — an opt-in for pcrec builds or generated matchers to run non-dumpable (no core / crash report)
   filed: 2026-12-05 owner: "For the crash no dump, is it always on for pcrec compiler? Unscheduled item to turn it on for production build or otherwise make optional."
   status (2026-12-05): unscheduled; today the guard (tests/lib/nodump.h, prctl PR_SET_DUMPABLE 0) is TEST-ONLY: test drivers and test-built matchers; neither the pcrec compiler nor emitted product code sets it
