@@ -32,5 +32,6 @@ artcheck_lin.txt: 318 arms, 0 mismatches, 0 `cases 0` arms; time.sh: 0 missing o
 A rehearsal of the committed tip with CLASSJUMP_REV set to it was not repeated (the commit changes only the report); the HEAD check is drill 4.
 
 ## STATE AT HANDOFF
+OWED: none
 Rulings file read by name before commit; last entry applied: R-1 (items 1-6 and Lower). Nothing owed, nothing queued. The manager passes the delivery commit as CLASSJUMP_REV when queuing.
 Scratch: /var/tmp/pcrec-claude/scratch/cjl0fix/ (drills_full.txt, rehearsal.txt, rep/before.txt, rep/after.txt).
