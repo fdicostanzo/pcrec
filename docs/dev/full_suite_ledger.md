@@ -548,3 +548,5 @@ Runs: 2026-12-06/07 cloud full suite on 01d5cdaa1 (owner full-suite-now 'go'): t
 
 2026-12-10 e9f41bd50 alloc=green lint=green log=build/alloclint/20261210_e9f41bd50
 - RUN 2026-12-10 e9f41bd50 / 5c286f04c / 5b19f333f CLOUD suite (suite-e9f41bd) + local alloc/lint: test, axes, ubsan, asan, recidentity GREEN on e9f41bd50; alloc + lint GREEN; mech RED on 4 rows, all test-row drift, no product defect: S3909/S3904 (count/read-window margins after U3 step 1; re-aimed, lane s3904fix, cloud rows GREEN on 850694ae4), S512/S3934 (reach lines anchored on text 3d-A/s44tri changed; lane unreachtri, cloud rows GREEN on 5b19f333f). Covers U3 3d-C (abi 115), 3d-A, K182. Owner ruling full-suite-3dc.
+
+2026-12-11 09c993a41 alloc=green lint=green log=build/alloclint/20261211_09c993a41
