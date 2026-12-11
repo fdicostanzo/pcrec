@@ -5061,3 +5061,4 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - cjl0fix ACCEPTED (34a5af9ae; drills re-run by the manager: old StopIteration, new DONE rc=1 on bad input; Rosetta rehearsal DONE rc=0, 318 arms 0 mismatches, 0 empty). Merged into lane/memfn-classjump = 04f230c3d (pushed). Main asked to re-point L0 there with CLASSJUMP_REV exported. Mac-batch FLOOR flips under the registered floor (0.466): \d{32}/{64} exactk LOSS -> tie, \d{64} solid LOSS -> tie; COMPOSE -> 4c no LOSS. The Mac floor is wide; L0 decides.
 - Split Linux arms: L7-L9 (210-main-winarms-l7l9) GREEN, rc=0, wall 10913 s, ended 05:50. L10/L11 next.
 - Split L10 (300-main-winarms-l10, REACH_ONLY mech) GREEN, rc=0, 100 s, 05:54. L11 next.
+- Split L11 (310-main-winarms-l11, make test) GREEN, rc=0, 2495 s, 06:36: all Linux arms L1-L11 green. Opened PR #3 (lane/memfn-winsplit fe541e182 -> main); [responses] done: R-50 posted.
