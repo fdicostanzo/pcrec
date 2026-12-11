@@ -1,6 +1,6 @@
 # memfn kit — wake-up brief
 
-Rewritten 2026-12-10 ~18:20 by the kit session on the MAC (Franks-MacBook-Pro, aarch64, M1 Max). ONE kit at a time.
+Rewritten 2026-12-10 ~18:20, updated 20:45 by the kit session on the MAC (Franks-MacBook-Pro, aarch64, M1 Max). ONE kit at a time.
 
 ## Who you are
 The kit manager (`/pcrec-memfn-manager`). Register first: `scripts/session_role kit`; heartbeat cron `17,47` (prompt: pcrec-manager/monitoring.md §1, OWNER=kit).
@@ -16,18 +16,18 @@ The kit manager (`/pcrec-memfn-manager`). Register first: `scripts/session_role 
   - Mac: 25/25 commits green, zero movers per commit, at the tip and at the merge.
   - r206 memfn-winbuild is filed and ruled; all FIX-NOW items are in.
 - **lane/memfn-r51** (pushed): the kit's ledger and journal commits today. It holds the R-51 am.1 answer, the D204 add. 1 notice, the PREM-11 request notice (8b4cb6c82), the SLOT-4 owner ruling (ad7d2f200), journal entries, ideas.md and this wake.md. Main merges it.
-- **lane/memfn-neonv = lane/neonvd3 @ 493f3abc0** (pushed): the NEON V DESIGN (R-48), docs/design/memfn/neon_v.md rev 2.1 plus neon_v/ (probes, drills). Reviews r209 and r212 are filed and ruled on it, and r214 is running.
+- **lane/memfn-neonv = lane/neonvd4 @ f7a55c08c** (pushed): the NEON V DESIGN (R-48), neon_v.md rev 2.2 ACCEPTED (r209/r212/r214 filed+ruled). OWNER GO "NEON V: go"; main filed [KIT-NEONV] + P1 child [MF-INC-LEVEL] (main's lane, before N2).
 
 ## IN FLIGHT
 1. **The split's Linux arms (main's queue):** L1 and L3-L6 GREEN at c77bb7fd6. L2's red was the kit's command-list error; main's hand re-run gave 82/0 + 264/0, and the decider census is green at fe541e182 (118/0, hits 78). Job A hit its 2 h cap mid-L7 (slow presence plants). L7-L9 are re-queued from 01:00 with a larger cap, then L10 (REACH_ONLY mech, 58 ids) and L11 (make test). Main sends the verdicts.
    - WHEN GREEN: open ONE PR from lane/memfn-winsplit into main (review + Linux CI only; main merges locally). Post `[responses] done: R-50` with the tip, report paths (docs/dev/lanes/winfin_report.md, winfix_report.md) and the verdicts. Message main.
-2. **r214 memfn-neonvd3** (coordinator crit-memfn-neonvd3, scratch /var/tmp/pcrec-claude/scratch/crit-memfn-neonvd3/): a light re-check of rev 2.1 on N0, N4 and §8.4. The other units were READY WITH TEXT FIXES at r212; check them yourself at acceptance against r212's RULING.
-   - Its open Q-9: is the real-site-WIN acceptance (N34-2) reachable at C6's 15 % floor? If not, it goes to the OWNER with options. Do NOT weaken "beat the current scalar where code runs" without him.
-   - On READY: file r214 (no spec cites by LINE; grep `\.md:[0-9]` before committing), then the BUILD-GO summary to Frank via main. It covers the units N0, P1 (pcrec-side, main files R-n from notice 8b4cb6c82), N1, N2 (abi event, deny, Q-1 bench testee), N3, N4, plus the D27 G2-N author.
+2. **NEON V build lanes (Mac, opus), both off f7a55c08c:** neonn0 (N0: the check fixes + the one diff primitive, ids S4500-S4509) and neonn1 (N1: ARV-11 for V + the V level table, zero movers, ids S4510-S4519). lanewatch is armed per lane. On hand-back: review (zero movers on every arm, drills RED/GREEN, gates by last line), merge into a kit NEON branch, queue their Linux legs via main. Then N2 waits for P1. Then N3+N4 share a lane, then C6-N timing in a window main clears.
 
 ## Owner rulings today (verbatim in journal.md)
 - D204 add. 1 (filed by main): encapsulation of REPRESENTATIONS, not names; applied on touch; no stand-alone refactor.
 - D147 add. 8.1 (filed by main): "SLOT-4: agree with lean". Mac pcrec-bench readings are verdict-grade for NEON V's OWN cells only.
+- "NEON V: go"; "Q-3: agree with your lean" (an Apple-clang LOSS is reported, never blocking; notice d6e2dc4f5, main to file).
+- docs/design/memfn/CLAUDE.md is over its 12 KB cap: trim it on the next touch (main's ask).
 
 ## Filed, not built
 - run_g2_pres.sh --plants under parpool (ideas.md 2026-12-10).
