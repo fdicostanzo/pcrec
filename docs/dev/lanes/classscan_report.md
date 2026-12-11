@@ -141,6 +141,8 @@ Classscan.md §8 has these in full.
 
 ## STATE AT HANDOFF
 
+OWED: none
+
 - Delivered and committed on lane/classscan. Validation is complete:
   - correctness: 0 mismatches;
   - timings: premise plus 3 grid rounds.
