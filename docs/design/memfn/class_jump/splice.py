@@ -37,11 +37,29 @@ fn = src.index('int rx__search(const unsigned char *subject, size_t subject_leng
 ins = src.rindex('#ifndef __has_attribute', 0, fn)
 
 
+def poshead(IN):
+    """R-11's POS-HEAD (class_jump.md §2.3, rev 2): once per search, the byte AT the start; a member runs A's
+    front chain from p + 1 (no probe), a failure resumes past it into the jump; a non-member enters the jump"""
+    H = min(K - 1, WF_SPAN_HEAD)
+    t = ['if (p <= last && (%s)) { ' % IN('s[p]')]
+    for i in range(1, H + 1):
+        t.append('if (!(%s)) { p += %d; goto cj_jump; } ' % (IN('s[p + %d]' % i), i + 1))
+    if H < K - 1:
+        t.append('{ size_t q = p + %d; while (q > p + %d && (%s)) q--; if (q > p + %d) { p = q; goto cj_jump; } } '
+                 % (K, H + 1, IN('s[q - 1]'), H + 1))
+    t.append('r = p; goto cj_done; } cj_jump: ')
+    return ''.join(t)
+
+
 def body(order, IN):
-    """the scan as one statement expression: probe, then the unrolled chain in `order`"""
-    t = ['({ const unsigned char *s = (const unsigned char *)(subject); size_t n = subject_length; '
-         'size_t p = scan_position, r = n; if (n >= %d) { const size_t last = n - %d; '
-         'while (p <= last) { const size_t e = p + %d; if (!(%s)) { p = e + 1; continue; } ' % (K, K, K - 1, IN('s[e]'))]
+    """the scan as one statement expression: probe, then the unrolled chain in `order` ('p': POS-HEAD, then 'f')"""
+    t = ['({ %sconst unsigned char *s = (const unsigned char *)(subject); size_t n = subject_length; '
+         'size_t p = scan_position, r = n; if (n >= %d) { const size_t last = n - %d; %s'
+         'while (p <= last) { const size_t e = p + %d; if (!(%s)) { p = e + 1; continue; } '
+         % ('__label__ cj_jump, cj_done; ' if order == 'p' else '', K, K, poshead(IN) if order == 'p' else '', K - 1, IN('s[e]'))]
+    ph = order == 'p'   # the other rows' text is byte-identical to rev 1's (no labels)
+    if ph:
+        order = 'f'
     H = min(K - 1, WF_SPAN_HEAD)
     for i in range(H):
         if order == 'f':
@@ -51,7 +69,7 @@ def body(order, IN):
     if H < K - 1:   # rev 2 [r216 F6]: past WF_SPAN_HEAD inline positions the row continues as J-loop (class_jump.md §2.3)
         lo, hi = ('p + %d' % H, 'e') if order == 'f' else ('p', 'e - %d' % H)
         t.append('{ size_t q = %s; while (q > %s && (%s)) q--; if (q > %s) { p = q; continue; } } ' % (hi, lo, IN('s[q - 1]'), lo))
-    t.append('r = p; break; } } r; })')
+    t.append('r = p; break; } } %sr; })' % ('cj_done: ; ' if ph else ''))
     return ''.join(t)
 
 
@@ -64,11 +82,13 @@ def write(name, helpers, IN, order):
 P = lambda e: pred.replace('rx_mf1_s[rx_mf1_c]', '(%s)' % e)
 write('bf', '', P, 'f')
 write('bu', '', P, 'u')
+write('bp', '', P, 'p')      # rev 2, R-11: POS-HEAD + J-front
 itab = ', '.join('1' if inm(b) else '0' for b in range(256))
 th = 'static const unsigned char cj_in_tab[256] = { %s };\n' % itab
 T = lambda e: 'cj_in_tab[%s]' % e
 write('bft', th, T, 'f')
 write('but', th, T, 'u')
+write('bpt', th, T, 'p')
 extra = ''
 if cls == 'd':
     bsrc = open(os.path.join(d, 'b_%s.c' % cell)).read()
@@ -77,4 +97,4 @@ if cls == 'd':
     bt = bsrc.replace(bm.group(0), th + '#define CS_IN(x) (cj_in_tab[(x)])\n', 1)
     open(os.path.join(d, 'bt_%s.c' % cell), 'w').write(bt)
     extra = ' bt'
-print('splice %s: K %d class %s; wrote bf bu bft but%s' % (cell, K, cls, extra))
+print('splice %s: K %d class %s; wrote bf bu bp bft but bpt%s' % (cell, K, cls, extra))

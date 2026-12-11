@@ -4,7 +4,7 @@ Splice class_jump.md rev 2's B-jump TEXT (the fenced block between the doc's `sp
 `splice-text:end` markers, read from DOC itself: no second copy of the text exists) into the scan statement
 of a REAL rendered cover artifact ART (build/pcrec -p PFX output, D-hors's scan), and write OUT.
 
-ROW: J-loop | J-front | J-rev | 4a/F-v | 4a/F-lane | 4c/F-v | 4c/F-lane.
+ROW: J-loop | J-front | J-rev | 4a/F-v | 4a/F-lane | 4c/F-v | 4c/F-lane | P/J-front (R-11's POS-HEAD, then J-front).
 
 The site facts are READ FROM THE ARTIFACT, never from the pattern:
   - the window [WLO, WHI] is D-hors's: the probe offset is WHI, WLO = 0 (cover_window's span 0 core; r216 V3);
@@ -154,6 +154,11 @@ def unroll(key, rng):
     return '\n'.join(T[key].replace('C + i', 'C + (%d)' % i) for i in rng)
 
 
+row0 = row
+ph = ''
+if row.startswith('P/'):   # R-11: POS-HEAD once per search, then the row
+    row = row[2:]
+    ph = '\n'.join([T['POSHEAD'], unroll('POSHEAD-i', range(WLO + 1, WHI + 1)), T['POSHEAD-end']])
 if row == 'J-loop':
     walk = T['J-loop']
 elif row == 'J-front':
@@ -170,12 +175,13 @@ pre = ('#define CJ_IN(B) (%s)\n' % X +
        'typedef unsigned long long FMASK;\n'
        'static inline FMASK cj_failmask(const unsigned char *p) { FMASK m = 0; '
        'for (int i = 0; i < %d; i++) m |= (FMASK)!CJ_IN(p[i]) << i; return m; }\n' % Wd)
-body = '\n'.join([T['STATE'], 'for (;;) {', T['HEAD'], walk, T['PROVED'],
+body = '\n'.join([T['STATE'], ph, 'for (;;) {', T['HEAD'], walk, 'PROVED: ;' if ph else '', T['PROVED'],
                   'if (%s) { F = 1; break; }' % test, T['NEXT'], '}'])
 for name, val in (('WLO', '(%d)' % WLO), ('WHI', '(%d)' % WHI), ('CHI', '(%d)' % CHI), ('K', '(%d)' % K),
                   ('JUMP_HEAD', '(%s)' % opt['--head']), ('W', '(%d)' % Wd)):
     body = re.sub(r'\b%s\b' % name, val, body)
 body = re.sub(r'\bIN\(', 'CJ_IN(', body)
+body = body.replace('goto PROVED;', 'goto cj_proved;').replace('PROVED: ;', 'cj_proved: ;')
 body = body.replace('FAILMASK(', 'cj_failmask(').replace('LASTLANE(m)', '(63 - __builtin_clzll(m))')
 new = ('    scan_position = ({ const unsigned char *S = (const unsigned char *)(subject); size_t N = subject_length; '
        'size_t C = scan_position + %d; int F = 0;\n%s\nF ? C - %d : (subject_length); });\n') % (R, body, R)
@@ -183,4 +189,4 @@ ins = 0   # the prelude needs no header: it goes first
 outsrc = src[:ins] + pre + src[ins:]
 outsrc = outsrc.replace(stmt, new, 1)
 open(out, 'w').write(outsrc)
-print('admit %s K=%d WLO=%d WHI=%d CHI=%d rest=%d fact=%s' % (row, K, WLO, WHI, CHI, len(rest), opt['--fact']))
+print('admit %s K=%d WLO=%d WHI=%d CHI=%d rest=%d fact=%s' % (row0, K, WLO, WHI, CHI, len(rest), opt['--fact']))

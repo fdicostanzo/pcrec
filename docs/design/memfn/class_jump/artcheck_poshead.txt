@@ -1,0 +1,19 @@
+# R-11's POS-HEAD arms (splice.py bp, bpt) and the d16/d20 J-front/table arms, Mac gcc-16, against classscan's oracle cases, both guard layouts; lane classjump2 2026-12-11
+k_bp_d16 artcheck class 0 K 16: cases 932 x 2 layouts, mismatches 0
+k_bp_d20 artcheck class 0 K 20: cases 986 x 2 layouts, mismatches 0
+k_bp_d32 artcheck class 0 K 32: cases 1050 x 2 layouts, mismatches 0
+k_bp_d64 artcheck class 0 K 64: cases 1003 x 2 layouts, mismatches 0
+k_bp_h32 artcheck class 1 K 32: cases 948 x 2 layouts, mismatches 0
+k_bp_w40 artcheck class 2 K 40: cases 1051 x 2 layouts, mismatches 0
+k_bpt_d16 artcheck class 0 K 16: cases 932 x 2 layouts, mismatches 0
+k_bpt_d20 artcheck class 0 K 20: cases 986 x 2 layouts, mismatches 0
+k_bpt_d32 artcheck class 0 K 32: cases 1050 x 2 layouts, mismatches 0
+k_bpt_d64 artcheck class 0 K 64: cases 1003 x 2 layouts, mismatches 0
+k_bpt_h32 artcheck class 1 K 32: cases 948 x 2 layouts, mismatches 0
+k_bpt_w40 artcheck class 2 K 40: cases 1051 x 2 layouts, mismatches 0
+k_bt_d16 artcheck class 0 K 16: cases 932 x 2 layouts, mismatches 0
+k_bf_d16 artcheck class 0 K 16: cases 932 x 2 layouts, mismatches 0
+k_bft_d16 artcheck class 0 K 16: cases 932 x 2 layouts, mismatches 0
+k_bt_d20 artcheck class 0 K 20: cases 986 x 2 layouts, mismatches 0
+k_bf_d20 artcheck class 0 K 20: cases 986 x 2 layouts, mismatches 0
+k_bft_d20 artcheck class 0 K 20: cases 986 x 2 layouts, mismatches 0

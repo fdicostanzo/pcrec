@@ -28,7 +28,7 @@ CPU_PIN=${CLASSJUMP_CPU:-15}
 CC=${CLASSJUMP_CC:-gcc}; REH=${CLASSJUMP_REHEARSE:-0}
 PIN="taskset -c $CPU_PIN"; MODES="rand eng dlog hitdense nearmiss exactk solid"; ROUNDS="1 2"
 [ "$REH" = 1 ] && { PIN=""; MODES=rand; ROUNDS=1; S=$P/scratch/classjump/rehearse; }
-EST=5400 CAP=9000   # rev 2: 7 cells x 30 arms x 7 regimes x 2 rounds (Mac rehearsal of the batch: about 20 min a round)
+EST=5400 CAP=9000   # rev 2: 7 cells x 30 arms x 7 regimes x 2 rounds (Mac: about 20 min a round) + R-11 poshead 5 cells x 9 arms (Mac: 2 min a round)
 case "${1:-}" in
     --dry-run)
         for f in "$D/cj.h" "$D/cj_avx2.h" "$D/cj_comp.h" "$D/splice.py" "$D/splice.sh" "$D/render_extra.sh" "$D/cjdrv.c" \
@@ -39,8 +39,8 @@ case "${1:-}" in
         [ "$REH" = 1 ] || command -v taskset >/dev/null || { echo "classjump-dirtime: no taskset" >&2; exit 1; }
         echo "would run in $TREE: make -j16 (if unbuilt); classscan/render.sh; splice (classscan, splice.py, splice.sh, x86 tables);"
         echo "  build \$CC (gcc) -O2 (+ -mavx2 -mbmi -mbmi2 on b4*/c4* only); count.c/cjcount.c on this libc; artcheck every"
-        echo "  timed arm against oracle_gen.py's cases; two rounds of time.sh rev2 (taskset -c $CPU_PIN) over 8 cells x 7 regimes;"
-        echo "  decide.py --w 32"
+        echo "  timed arm against oracle_gen.py's cases; two rounds of time.sh rev2 (taskset -c $CPU_PIN) over 8 cells x 7 regimes, and of time.sh poshead (R-11: 5 cells);"
+        echo "  decide.py --w 32, poshead.py"
         echo "boxqueue: cap $CAP"; echo "boxqueue: patience none"; echo "boxqueue: est $EST"; echo "boxqueue: idle-ok"
         echo 'boxqueue: expect done=1 lines=^classjump-dirtime: DONE rc=0$'
         exit 0 ;;
@@ -52,7 +52,7 @@ R=$S/r; O=$R/x86; rm -rf "$R"; mkdir -p "$O"
 fail() { echo "classjump-dirtime: $*"; echo "classjump-dirtime: DONE rc=1"; exit 1; }
 [ -x "$TREE/build/pcrec" ] || (cd "$TREE" && make -j16 >"$S/make.log" 2>&1) || fail "make failed ($S/make.log)"
 PATH=$TREE/build:$PATH bash "$C/render.sh" "$TREE" "$R" >"$S/render.log" 2>&1 || fail "render failed ($S/render.log)"
-for c in "d32 32 d" "d64 64 d" "d1000 1000 d" "h32 32 h" "w40 40 w"; do
+for c in "d16 16 d" "d20 20 d" "d32 32 d" "d64 64 d" "d1000 1000 d" "h32 32 h" "w40 40 w"; do   # d16, d20: R-11's POS-HEAD cells
     set -- $c
     python3 -I "$D/splice.py" "$R" $c >>"$S/render.log" || fail "splice.py $1"
 done
@@ -85,8 +85,8 @@ for f in glob.glob(os.path.join(R, 'b4*_*.c')) + glob.glob(os.path.join(R, 'c4*_
     open(f, 'w').write(s)
 PY
 # the rev2 batch's arms (time.sh), plus hors/b0t for D-hors's own reading; a missing source is a MISSING line at time.sh
-ARMS="a dflt hors b0t b bf bu bt bft but b4 b4t b4b b4bt b4h2 b4h2t b4h4 b4h4t c4ah2 c4ah2t c4ah4 c4ah4t c4ch2 c4ch2t c4ch4 c4ch4t c4avh4 c4avh4t c4cvh4 c4cvh4t"
-for cell in d32 d64 d128 d256 d1000 h32 h64 w40; do for a in $ARMS; do
+ARMS="a dflt hors b0t b bf bu bt bft but b4 b4t b4b b4bt b4h2 b4h2t b4h4 b4h4t c4ah2 c4ah2t c4ah4 c4ah4t c4ch2 c4ch2t c4ch4 c4ch4t c4avh4 c4avh4t c4cvh4 c4cvh4t bp bpt"   # bp, bpt: R-11's POS-HEAD (splice.py)
+for cell in d16 d20 d32 d64 d128 d256 d1000 h32 h64 w40; do for a in $ARMS; do
     f=$R/${a}_$cell.c; [ -f "$f" ] || continue
     case $a.$cell in b0t.d256|b0t.d1000) continue;; esac   # classscan's B0 transplant: its uint8 shift table wraps at K >= 256 (K 256 hangs); not a rev2 arm
     case $a in b4*|c4*) XF="-mavx2 -mbmi -mbmi2";; *) XF="";; esac   # r216 F31: the SIMD-off arms compile as the scalar layer
@@ -110,10 +110,15 @@ done
 for rnd in $ROUNDS; do
     CJ_PIN="$PIN" CJ_MODES="$MODES" bash "$D/time.sh" "$R" x86 "$rnd" rev2 >"$S/out/lin_$rnd.txt" 2>&1 \
         || fail "time.sh round $rnd: missing or failed arms ($S/out/lin_$rnd.txt)"
+    CJ_PIN="$PIN" CJ_MODES="$MODES" bash "$D/time.sh" "$R" x86 "$rnd" poshead >"$S/out/linph_$rnd.txt" 2>&1 \
+        || fail "time.sh poshead round $rnd: missing or failed arms ($S/out/linph_$rnd.txt)"   # R-11
 done
 TF=(); for rnd in $ROUNDS; do TF+=("$S/out/lin_$rnd.txt"); done
 if [ "$REH" = 1 ]; then DX=(--regimes "$(echo $MODES | tr ' ' ,)" --min-rounds 1); else DX=(); fi
 python3 -I "$D/decide.py" --counts "$S/out/count_lin.txt" --w 32 "${DX[@]}" "${TF[@]}" >"$S/out/decide_lin.txt"; rc=$?
 tail -3 "$S/out/decide_lin.txt"
+PF=(); for rnd in $ROUNDS; do PF+=("$S/out/linph_$rnd.txt"); done
+python3 -I "$D/poshead.py" "${DX[@]}" "${PF[@]}" >"$S/out/poshead_lin.txt"; prc=$?   # R-11's reading
+tail -1 "$S/out/poshead_lin.txt"; [ $prc = 0 ] || rc=1
 echo "classjump-dirtime: DONE rc=$rc"
 exit $rc

@@ -16,26 +16,32 @@ D176 Q2 (HORS_MIN is to be deleted for a priced Horspool method), D204 (3) (a ta
 add. 1 is the representations / on-touch reading, §1.4) [r216 F41], D202 + add. 1, 2 (the cover width is the KIT's,
 per layer, per content kind: [COVER-WIDTH-KIT], [COVER-WIDTH-SIMD]) [r216 F19], D207 (abi marks the interface), D77
 (measured triggers). Rev 2 adds the kit manager's R-9 (r216 is ruled) and main's R-10 (answers to F22, F20, F17; L0 not
-queued) (`docs/dev/lanes/classjump2_rulings.md`, gitignored).
+queued), the owner's R-11 (POS-HEAD, "Add it") and main's R-12 (L0's window; the job final)
+(`docs/dev/lanes/classjump2_rulings.md`, gitignored).
 
 **Read §R2, then §0, §2.3 and §8.6 first.** The study timed B only where windows mostly FAIL. Rev 1 also timed it
 where windows mostly PASS (§8.3), and there the owner's B as specified LOSES to today's text (Linux job 711's LOSS,
 memfn/docs/journal.md 2026-11-20 20:35). Rev 2, answering review r216:
 - **Soundness** [r216 F1-F4, F9]: the uniform-window fact is over OFFSETS (rev 1's plan-position fact admitted windows
   with an UNTESTED offset, and B lost real matches). The design's text is now ONE block (§2.3) that a battery splices
-  into W's real emitted artifacts and checks at every resume (§5.6): 88 hole sites decline with 0 mismatches (2.48 M runs) where rev 1's fact mismatches (492,296), 432 admitted control sites and 77 re-based shapes read 0 mismatches (9.2 M runs), and 9 of 10 text mutants bite (the tenth is equivalent).
+  into W's real emitted artifacts and checks at every resume (§5.6): 88 hole sites decline with 0 mismatches (2.48 M runs) where rev 1's fact mismatches (492,296), 432 admitted control sites and 77 re-based shapes read 0 mismatches (9.2 M runs), and 9 of 10 text mutants bite (the tenth is equivalent). R-11's POS-HEAD text reads 0 mismatches at 34 sites (0.85 M runs) and its 3 mutants bite.
 - **Measurement** [r216 F6-F8]: arm 4 re-measured against `J-front` (the provisional scalar default) in one batch. Its
   cut-over is SOLVED, not approximated: at `\d` the derived 54-64 agrees with the measured boundary 64; at the dense
   classes the derived 30-40 is refuted by an `exactk` loss, so the regime split is stated and the measured boundary
   governs (§2.5). Every arm-4 boundary exceeds the cover width 32, so **arm 4 reaches no cover site at today's width**
   and waits on [COVER-WIDTH-KIT] (D202, §3.4). The composition is a measured REGIME TRADE with 4c the default (§2.6).
-- **L0's job** [r216 F27-F31] now decides by a committed script with rules written before the data (`decide.py`),
-  fails on a missing or crashed arm, runs its counts on the box, and compiles the scalar arms without AVX flags; it is
-  re-rehearsed under Rosetta (§4.4). It is NOT queued (R-10).
+- **POS-HEAD** (R-11, the owner's "Add it"): one byte test at the search's start, A's chain on a member. Built,
+  proved, spliced and timed (§2.6a): it does NOT remove the `\d` pass-regime LOSS (`exactk` 1.19-1.24x A, as
+  `J-front`), because `exactk`'s searches start on the separator and `solid`'s residual is not the per-match probe.
+  It costs nothing against `J-front`. Not proposed as D-jump's spelling; L0 re-reads it.
+- **L0's job** [r216 F27-F31] now decides by committed scripts with rules written before the Zen 4 data (`decide.py`,
+  and `poshead.py` for R-11). It fails on a missing or crashed arm, runs its counts on the box, and compiles the scalar
+  arms without AVX flags. It is FINAL and re-rehearsed under Rosetta (§4.4); main queues it for the owner's window,
+  01:00 2026-12-12 (R-12).
 Every table-vs-range statement is MAC DIRECTIONAL (R-8); the spelling is a portable generic column at SIMD-off and a
 per-target column at SIMD-on, both measured (§3.2).
 
-## §R2 — what rev 2 changes, by review id (review r216, ruled 2026-12-11 by the kit manager; R-9, R-10)
+## §R2 — what rev 2 changes, by review id (review r216, ruled 2026-12-11 by the kit manager; R-9, R-10; R-11, R-12)
 
 Every finding id of r216 is answered here and, where it changes text, in place with the tag `[r216 F<n>]`. Rev 2's
 emitted-text claims were checked by SPLICING THIS FILE'S OWN TEXT (the block between the `splice-text` markers in
@@ -89,6 +95,8 @@ add. 1); the decisions they feed are Zen 4's (L0).
 | F42 | FIX-NOW | §2.4 | F-v labelled MEASURED (Mac) / UNMEASURED DEFAULT (Zen 4); JUMP_V_K_MIN's floor a `_Static_assert` on WF_VBLK_MIN |
 | F43 | FIX-NOW | §2.6 | 4c's tail clamp: start max(q - W, p) |
 | F44 | FIX-NOW | `class_jump/cjcount_run.txt` | the `\w{1000}` cells committed |
+| R-11 | OWNER ("Add it") | §2.3, §2.6a, §4.2, §5.6 part P, §7 Q-2 | POS-HEAD built as a measured variant (`splice.py` `bp`/`bpt`; the doc's `@POSHEAD` text), proved leftmost and no-over-read, spliced into the real artifact (part P), timed at `\d{16..64}` and `[0-9a-f]{32}` in both spellings: it does NOT remove the `\d` pass-regime LOSS (Q-2 not moot), costs nothing against `J-front`, so it is NOT proposed as D-jump's spelling; its arms are in the L0 job |
+| R-12 | main | §4.2, §4.4 | L0 runs at the owner's window (01:00 2026-12-12) once rev 2 is in: the job is FINAL and re-rehearsed with R-11's arms |
 
 **Open at rev 2** (§7): Q-3' answered by main (R-10, applied); F20 for main to re-ask with the named cells; F17
 answered (R-10, applied); F21 and F14 the owner's, deferred as R-9 rules; Q-2 asked with L0.
@@ -313,7 +321,13 @@ size_t y = 0; int ok = 1; for (size_t f = e + 1; f < r + WHI + 1; f += W) {
     if (m) { y = bs + LASTLANE(m); ok = 0; break; } }
 if (!ok) { G = e + 1; C = y + 1 - WLO; continue; }
 C = r;
-/* @PROVED  every row, before TEST [r216 F9] */
+/* @POSHEAD  R-11 (rev 2): ONCE per search, after STATE, before the loop: the byte AT the start (offset WLO) */
+if (C + CHI < N && IN(S[C + WLO])) do {
+/* @POSHEAD-i  one line per i = WLO + 1 .. WHI, ascending: A's front chain; a miss resumes past it, into the jump */
+if (!IN(S[C + i])) { size_t x = C + i; C = x + 1 - WLO; break; }
+/* @POSHEAD-end  every offset of [WLO, WHI] holds X: C is proved; the jump to PROVED skips the probe */
+goto PROVED; } while (0);
+/* @PROVED  every row, before TEST [r216 F9]; on a POS-HEAD row it carries the label PROVED */
 G = C + WHI + 1;
 /* @TEST  wf_test_to less the proved offsets [WLO, WHI] (R0); `1` when nothing is left */
 /* @NEXT */
@@ -351,6 +365,14 @@ over the rest (rev 2's timed `bf`/`bu` arms at K 128..1000 are spelled so: `clas
 the deny (forces `J-loop`, the owner's spelling). **Default, PROVISIONAL (R-9, Q-1)**: `J-front`, the minimax spelling
 of the MAC DIRECTIONAL reading (R-8) [r216 F39]: at `\d` (range spelling) its worst cell is 1.24x A, against 2.3x for
 `J-loop` (§8.3). L0 decides it by `decide.py`'s Q-1 rule on Zen 4 (§4.2).
+
+**POS-HEAD (R-11, the owner's "Add it"; a MEASURED VARIANT, not a default)**: before the loop, ONCE per search, test
+the byte AT the start (`@POSHEAD`, offset wlo). A member runs A's front chain over wlo + 1 .. whi (`@POSHEAD-i`, the
+`J-front` line text with `break` for `continue`); its first miss x resumes at C = x + 1 - wlo, INTO the jump, with no
+known byte re-read (the chain read [C + wlo, x], all of them below the new window's probe). A full pass jumps to
+`@PROVED` (the probe at whi is already tested). A non-member enters the loop unchanged: the jump probes as B does.
+It composes with any row (`P/J-front` is the one built and timed: `class_jump/splice.py` `bp`/`bpt`). Its reading is
+§2.6a: it does NOT remove the `\d` pass-regime LOSS, so it is not proposed as D-jump's spelling.
 
 **Admission** (the `D-jump` row's facts, first match in `fd_rows[]`):
 - SF_HORS_WINDOW (D2's window fact: >= 2 positions, whi >= 0) AND SF_UNIFORM_WINDOW (S10) AND the set is neither
@@ -390,6 +412,12 @@ Denied, a uniform window walks on to D-hors, so today's bytes are the deny arm.
   TESTS X. A candidate C' whose offset over x is untested (a full-set offset the plan dropped) is NOT excluded by a
   miss at x. Hence SF_UNIFORM_WINDOW over OFFSETS (§1.4); rev 1's plan-position fact admitted such windows.
 - A rest-test failure excludes C only (C + 1, as today).
+- POS-HEAD (R-11): its chain is J-front's at the entry candidate, so a miss at x = C + i (wlo < i <= whi) excludes
+  [C, x - wlo] by the same lemma (each such C' has C' + wlo <= x <= C' + whi); C = x + 1 - wlo keeps (I). G stays at
+  the entry C0 + wlo, below the new C + wlo: (G) holds (an empty-or-member interval only shrinks the walk's floor; no
+  row reads G as a proof of a byte above it). A full pass proves every offset of [wlo, whi] (all X, the OFFSET fact),
+  so the candidate goes to `@PROVED` / `@TEST` exactly as a probe-and-walk pass would. Reads: under `C + chi < N`
+  (the HEAD's own bound), offsets wlo .. whi only; a non-member start reads one byte, S[C + wlo], inside the window.
 - Reads: S[C + whi] under the hoisted bound (C + chi < N, chi >= whi). The back walk reads S[q - 1] for q > lo >=
   C + wlo, which wf_raise placed at or past max(F, 0). So no read lies outside [max(F, 0), N).
 - Termination: C strictly grows on every `continue`.
@@ -424,8 +452,10 @@ probe hit:
    - `F-lane`, the same block reduced by the back step's lane output (the HIGHEST failing lane m of the first failing
      block): resume at m + 1 - wlo. Any miss m in [e + 1, r + K) excludes every start in [r, m], and the oracle mutant
      "lowest lane" is sound too (§5.2). Rev 2 built `F-v` (`cj_comp.h` `cs_C4av`, `cs_C4cv`), ran it through the oracle
-     with three mutants (§5.2), the splice battery (§5.6) and the timing batch (§8.6) [r216 F10]. `F-v` is the default
-     until CJV reads `F-lane` a standing WIN: it is V's test read as a bool, no added output on the forward path.
+     with three mutants (§5.2), the splice battery (§5.6) and the timing batch (§8.6) [r216 F10]. The default is
+     PER COMPOSITION (§2.6 item 5): `F-lane` under 4c (the default composition), where `F-v` reads the one LOSS
+     (`\d{128}` dlog 1.60); `F-v` under 4a, where the two tie everywhere. `F-lane` adds no interface: the FAIL MASK
+     it reduces is the one the back step already needs (F11).
 
 **Does V's interface already yield the lane? No. It needs ONE added output: the block writer's FAIL MASK, returned
 to the caller, which reduces it** [r216 F11]. V's block reduction is all-lanes: NEON `vminvq_u8(ok) == 255` (neon_v
@@ -482,7 +512,7 @@ NO cover site; U3 waits on [COVER-WIDTH-KIT] (D202: the kit's own per-layer widt
 
 **D149 labels**: the block width W DERIVED (the level's); JUMP_HEAD and JUMP_V_K_MIN DERIVED by `decide.py` from
 the MF_COST rows and the card's cells (§2.5; R-10); the lane choices DERIVED (the proof); the forward-resume default
-`F-v`: MEASURED on the Mac (§8.6, directional), an `UNMEASURED DEFAULT:` on Zen 4 until CJV [r216 F42].
+per composition (`F-lane` with 4c, `F-v` with 4a): MEASURED on the Mac (§8.6, directional), an `UNMEASURED DEFAULT:` on Zen 4 until CJV [r216 F42].
 
 **The owner's question** (R-1: "is there simd value in either scanning back or the subsequent verification of the
 span?"), answered directionally (§8.4): **yes, in the BACK step, where windows PASS**.
@@ -658,8 +688,11 @@ last column, < 1 means 4c is faster):
 4. **4b never wins a regime by a margin** (rev 1's reading, unchanged and not re-timed: rev 1's best 4b cell, `\d{64}`
    dlog 0.79 against 4a's 0.89, is inside the batch spread) and reads twice the blocks at `solid` (128 vs 64 / KiB). It
    is FILED, not built (D77). Trigger: a site whose contract can carry the END (below).
-5. **`F-v` vs `F-lane`** [r216 F10]: ties everywhere at FLOOR (0.93-1.14; `F-v` 1.12-1.14 at `\w{40}` eng / dlog). So
-   the default stays `F-v` (no added output on the forward path).
+5. **`F-v` vs `F-lane`** [r216 F10]: under 4a they tie everywhere at FLOOR (0.94-1.13; `F-v` 1.12-1.13 at `\w{40}`
+   eng / dlog). Under 4c they tie everywhere but ONE cell: `\d{128}` dlog, `F-v` 1.60 (a LOSS in both rounds: 1.29,
+   1.91; 4c's full-width back read meets dlog's short runs, and `F-v`'s r + 1 resume re-enters them where `F-lane`
+   resumes past the failing lane). So the forward resume is chosen PER COMPOSITION: `F-lane` with 4c (the default),
+   `F-v` with 4a. `F-lane` needs no new output: it reduces the FAIL MASK the back step already returns (F11).
 
 **When knowing the run END pays (the kit's reading of a {min, max} run; [r216 F40]), and whose question it is.** For R-52's fixed-K window,
 the match is [r, r + K); the run's end changes no answer and saves no work, as measured. For a VARIABLE run X{min, max}
@@ -668,6 +701,53 @@ end, so the matcher would not re-scan the run. Whether a cover site's contract c
 start) is a **pcrec question**, not the kit's: the site contract, `match_api.md`'s search entry, and the engine that
 re-scans. **Trigger** (R-7): the matcher's re-scan of a run measured as a cost on a REAL cell. Not designed here; it is
 the follow-up hand-off value.
+
+### 2.6a POS-HEAD (R-11): measured, does NOT remove the `\d` pass-regime LOSS
+
+R-11 (the owner's question "Q-2: does it lose \d because it uses a range? Why not use the table for it then?", the
+kit's answer "the loss is structural, B's probe/jump bookkeeping per back-to-back match", the owner's "Add it"): the
+variant of §2.3 **POS-HEAD**, measured beside A, today, B and `J-front` in both spellings, every regime, at `\d{16}`,
+`\d{20}`, `\d{32}`, `\d{64}` and `[0-9a-f]{32}` (`time.sh poshead`, two rounds under the Mac suite lock, load 2.79 ->
+2.32; `out/poshead_g16_{1,2}.txt`; read by `poshead.py`, whose rules are decide.py's FLOOR / LOSS-TIE-WIN plus R-11's
+text, `out/poshead_g16.txt`; A/A 0.060, FLOOR 0.15). MAC DIRECTIONAL (D144 add. 1); L0 re-reads it (§4.2). Every timed
+arm is oracle-checked (`artcheck_poshead.txt`, 12 POS-HEAD arms + the d16/d20 J-front and table arms, 0 mismatches),
+and the text is spliced into the real artifact (§5.6 part P).
+
+Ratios (+ WIN, - LOSS at FLOOR 0.15), range spelling `bp`, then table `bpt`:
+
+| cell | vs | rand | eng | dlog | hitdense | nearmiss | exactk | solid |
+|---|---|---|---|---|---|---|---|---|
+| `\d{16}` | bp / A (= today) | 0.07+ | 0.07+ | 0.16+ | 0.49+ | 0.01+ | **1.24-** | **1.18-** |
+| `\d{20}` | bp / A (= today) | 0.05+ | 0.05+ | 0.13+ | 0.42+ | 0.01+ | **1.23-** | 1.12 |
+| `\d{32}` | bp / A (= today) | 0.03+ | 0.03+ | 0.08+ | 0.24+ | 0.00+ | **1.19-** | 1.14 |
+| `\d{64}` | bp / A | 0.02+ | 0.01+ | 0.03+ | 0.10+ | 0.00+ | **1.22-** | **1.17-** |
+| `\d{64}` | bp / today (D-hors) | 0.02+ | 0.01+ | 0.04+ | 0.54+ | 0.02+ | 0.52+ | 0.50+ |
+| `\d{16..64}` | bp / `J-front` | 0.69-0.73+ | 0.65-0.70+ | 0.94-0.99 | 0.98-1.02 | 0.90-1.00 | 1.00 | 0.97-1.03 |
+| `\d{16..64}` | bpt / A | 0.02-0.06+ | 0.01-0.06+ | 0.04-0.17+ | 0.10-0.46+ | 0.00-0.01+ | 1.10-**1.18-** | 1.05-1.13 |
+| `\d{16..64}` | bpt / `J-front` table | 0.60-0.77+ | 0.63-0.70+ | 1.00-1.07 | 0.98-1.02 | 0.50-1.00 | 1.01-1.12 | 1.00-1.09 |
+| `[0-9a-f]{32}` | bp / today | 0.30+ | 0.72+ | 0.71+ | 0.15+ | 0.20+ | 0.91 | 1.10 |
+| `[0-9a-f]{32}` | bpt / today | 0.19+ | 0.75+ | 0.74+ | 0.09+ | 0.13+ | 0.46+ | 0.57+ |
+
+The readings R-11 asks for:
+- **Does it remove the `\d` pass-regime LOSS? NO** (`poshead.py`: Q-2 NOT MOOT). Against A, POS-HEAD's `exactk`
+  is 1.19-1.24 (range) and its `solid` 1.12-1.18, the SAME as `J-front`'s own (bp / `J-front` 1.00 in exactk,
+  0.97-1.03 in solid). The table spelling narrows it (exactk 1.10-1.18, solid 1.05-1.13) but `\d{20}` exactk still
+  reads a LOSS (1.18).
+- **Why the kit's rationale fails, from the regimes' own shape** (no new run): in `exactk` (K members, a separator)
+  find-all resumes at the match END, which is the SEPARATOR, so every search starts on a NON-member and POS-HEAD
+  falls straight into the jump: back-to-back matches do not start on a member there. In `solid` every search does
+  start on a member and POS-HEAD reads exactly A's bytes minus nothing (B's probe saved), yet the ratio to A stays
+  1.12-1.18: so the residual is not the per-match probe/jump bookkeeping. It is the loop's shape around the chain
+  (A's emitted loop against the chain inside B's `while`), which no per-search head changes. Q-2 stays OPEN (§7).
+- **What it costs** on rand / eng / dlog / nearmiss against `J-front` in the same spelling: nothing that reads a LOSS
+  (worst 1.00 range, 1.07 table: `\d{32}` dlog). It READS FASTER at `\d` in rand and eng (0.65-0.73) though it runs
+  once per search and a no-match find-all is one search: that is code layout (the same chain, a different loop entry),
+  MAC DIRECTIONAL, and it says J-front's loop at `\d` is layout-sensitive; L0 re-reads it on Zen 4.
+- **Wins every regime? NO**: against today it loses `exactk` (all four `\d` cells, range) and `solid` (`\d{16}`,
+  range), and `exactk` at `\d{20}` (table). So rev 2 does NOT propose POS-HEAD as D-jump's spelling, and it gives U4
+  no admission past SF_HORS_DENSE. At the admitted dense site `[0-9a-f]{32}` it reads no LOSS against today (table:
+  WIN in every regime; range: `solid` 1.10, a tie) and no LOSS against `J-front`; it stays a measured VARIANT in the
+  L0 job (`bp`, `bpt` at d16, d20, d32, d64, h32), and L0's `poshead.py` re-reads every question above on Zen 4.
 
 ## 3. Scope items (R-2)
 
@@ -842,14 +922,17 @@ column `range` until L0, the landing moves no predicate byte on any box until a 
 ### 4.2 Order of readings
 
 - **L0 FIRST (Linux, before any build, R0 included; a study job, moves nothing)** [r216 F24]: `300-classjump-dirtime`
-  (`class_jump/linux_job.sh`, rev 2). NOT queued (R-9, R-10): it waits for rev 2's job fixes, which this revision
-  lands, and for the window main is clearing with the owner. It runs time.sh's `rev2` batch on Zen 4 (taskset-pinned):
+  (`class_jump/linux_job.sh`, rev 2, FINAL and rehearsed: §4.4). Not queued by this lane: main queues it for the
+  owner's window, 01:00 on 2026-12-12 once rev 2 is in (R-10, R-12). It runs time.sh's `rev2` batch on Zen 4
+  (taskset-pinned), then time.sh's `poshead` batch (R-11):
   - arms: A (today at `\d`), DFLT (today), HORS / B0 (D-hors), `J-loop` (B), `J-front` (BF) and its A/A duplicate
     BFAA, `J-rev` (BU), the table forms BT / BFT / BUT, arm 4 at AVX2 (B4, B4b, heads 2 and 4: B4H2, B4H4), R-6's 4a /
     4c at heads 2 and 4 with `F-lane` (C4AH2 .. C4CH4) and `F-v` (C4AVH4, C4CVH4), each with its T form at the
     multi-range cells (R-8's table-vs-range cell at the scalar layer and inside arm 4); 4b stays filed (§2.6);
   - cells `\d{32}`, `\d{64}`, `\d{128}`, `\d{256}` (rev 2 [r216 F8]: K between 64 and 1000), `\d{1000}`,
     `[0-9a-f]{32}`, `[0-9a-f]{64}` (rev 2 [r216 F7]: the dense class past K 40), `\w{40}`; regimes rand, eng, dlog, hitdense, nearmiss, exactk, solid; two rounds;
+  - R-11's `poshead` batch: POS-HEAD (`bp`, `bpt`) beside A, DFLT, B, BT, BF, BFT and BFAA at `\d{16}`, `\d{20}`,
+    `\d{32}`, `\d{64}`, `[0-9a-f]{32}`, every regime, two rounds, read by `class_jump/poshead.py` (§2.6a's rules);
   - fidelity [r216 F28-F31]: every arm in a manifest (time.sh prints MISSING / FAILED and the round fails), every
     timed arm first checked against the oracle's cases, `%.6f` ns/B, AVX2 flags only on the arm-4 arms, the counts
     (`count.c`, `cjcount.c`) run on the box's own libc in the job.
@@ -894,7 +977,7 @@ and `cards.py` entry ship IN THE SAME CHANGE as its form (R-2).
 
 ### 4.4 Exact Linux commands (owed to the manager; none queued by this lane)
 
-L0, when the kit manager queues it (NOT queued: R-10; the box needs a checkout of the branch rev 2 lands on, named
+L0, when main queues it (the owner's window: 01:00 on 2026-12-12 once rev 2 is in, R-12; the box needs a checkout of the branch rev 2 lands on, named
 here as `lane/classjump2`; nothing builds into the main tree):
 
     git -C /home/pcrec/projects/pcrec fetch && git -C /home/pcrec/projects/pcrec worktree add worktrees/classjump lane/classjump2
@@ -904,13 +987,20 @@ here as `lane/classjump2`; nothing builds into the main tree):
 - dry run prints `boxqueue: cap 9000`, `est 5400`, `idle-ok`, `expect done=1 lines=^classjump-dirtime: DONE rc=0$`;
 - **completion line**: `classjump-dirtime: DONE rc=0`;
 - outputs: `$PCREC_TMPDIR/scratch/classjump/lin/out/decide_lin.txt` (the decisions), `lin_{1,2}.txt` (raw lines),
+  `poshead_lin.txt` (R-11's reading) and `linph_{1,2}.txt` (its raw lines),
   `count_lin.txt`, `cjcount_lin.txt` (the box's own counts), `artcheck_lin.txt`;
 - a red is `DONE rc=1` with the failing step named (`classjump-dirtime: <step> failed (<log>)`).
 
 **Dry-run on the Mac**:
 - `CLASSJUMP_TREE=<worktree> CLASSJUMP_REHEARSE=1 bash linux_job.sh --dry-run`: rc 0, the declarations above;
 - the WORK in rehearsal (`CLASSJUMP_REHEARSE=1 CLASSJUMP_CC="clang -arch x86_64"`, one round, one regime, under
-  Rosetta 2, no timing value), re-run for rev 2 [r216 F27-F31]: `--dry-run` rc 0 with the declarations above; the work `classjump-dirtime: DONE rc=0`, 238 x86 arms built and each 0 mismatches against the oracle's cases, the counts on the box's libc (W 32), the rehearsal's one-regime manifest complete (134 arm-cells); and the manifest's sabotage: an arm's lines deleted, an arm's line replaced by FAILED, or one round given, each makes `decide.py` exit 1. Two defects the rehearsal found and rev 2 fixed: the AVX2 header lacked `cs_B4b`, and classscan's B0 transplant (`b0t`, not edited) HANGS at K 256 (its uint8 shift wraps to 0), so the job skips `b0t` at K >= 256 (`class_jump/rehearse_run.txt`). Not
+  Rosetta 2, no timing value), re-run for rev 2 [r216 F27-F31] with R-11's arms, the job as FINAL (R-12): `--dry-run`
+  rc 0 with the declarations above; the work `classjump-dirtime: DONE rc=0`, 318 x86 arms built (20 of them POS-HEAD)
+  and each 0 mismatches against the oracle's cases, the counts on the box's libc (W 32), both one-regime manifests
+  complete (`decide.py` 134 arm-cells, `poshead.py` 45); and the manifests' sabotage: an arm's lines deleted, an arm's
+  line replaced by FAILED, or one round given, each makes `decide.py` and `poshead.py` exit 1. Three defects the rehearsal found and rev 2 fixed: the AVX2 header lacked `cs_B4b`, and classscan's B0 transplant (`b0t`, not edited) HANGS at K 256 (its uint8 shift wraps to 0), so the job skips `b0t` at K >= 256; and clang refuses an unused `__label__` (splice.py now declares the POS-HEAD
+  labels only on POS-HEAD rows; the other rows' text is unchanged, and their objects are byte-identical to the timed
+  ones) (`class_jump/rehearse_run.txt`). Not
   rehearsable on the Mac: `taskset`, gcc's x86 codegen, the timings.
 
 L1/L2 are the card jobs of U2/U3, written by those units on `cards.py time`'s pattern (job 710's
@@ -1057,8 +1147,13 @@ splice or build failure is a FAILURE of the case, never a silent fallback. Parts
 - **D, mutants of the doc text**: each a sabotage plant of §5.3 (M1 resume one past, M2 `G = C` before raise, M3 shift
   K + 1, M4 G one far, M5 no forward bound, M6 back clamp below the window, M7 4c keep-first, M8 PROVED G one far, M9
   `F-lane` plus one, M10 `F-v` G past e); each must MISMATCH or fault.
+- **P, R-11's POS-HEAD** (`P/J-front`: `@POSHEAD`, `@POSHEAD-i`, `@POSHEAD-end`, then `J-front`): the four classes at
+  K 16, 17, 20, 24, 31, 32, `[0-9a-f]` and `\w` at K 40, 64 (width 4095), four re-based shapes (wlo < 0 and wlo > 0, a
+  REST), and two hole sites (must decline); 0 mismatches required. Its own text mutants: MP1 resume one past, MP2 the
+  start byte untested (the chain's offset wlo never read), MP3 no bound on the start test; each must MISMATCH or fault.
 
-**Result** (DOC = this file at its commit; `class_jump/jsplice_run.txt`): 
+**Result** (DOC = this file at its commit; `class_jump/jsplice_run.txt`, the block's sha256 prefix e009372436faeafb
+with R-11's `@POSHEAD` lines; parts A-D re-ran on it with the same totals as on the block before them): 
 
 | part | cases | runs | mismatches | required |
 |---|---|---|---|---|
@@ -1067,6 +1162,8 @@ splice or build failure is a FAILURE of the case, never a silent fallback. Parts
 | B, admitted uniform sites (w32 / wide; every row) | 208 / 224 (190 admitted, 34 decline: K > 64 for the unrolled rows) | 5,520,640 / 1,608,065 | **0 / 0** | 0 |
 | C, re-based shapes (wlo < 0, a REST) | 77 | 2,071,289 | **0** | 0 |
 | D, text mutants | 10 | 257,460 | 9 bite (7 mismatch, M5 / M6 FAULT on the guard page) | each bites |
+| P, POS-HEAD (R-11): admitted, wide, re-based / holes | 32 admitted / 2 decline | 850,594 | **0** | 0 |
+| P, POS-HEAD text mutants | 3 | 81,305 | 3 bite (MP1, MP2 mismatch; MP3 FAULTS on the guard page) | each bites |
 
 The r216-named sites, rev 1's fact -> rev 2's: `[0-9a-f]{8}[\s\S][0-9a-f]{7}` 5,815 / 39,429 mismatches (each of
 `J-loop`, `J-front`, `J-rev`) -> decline "offset 8 untested", 0 / 49,392; `[0-9a-f]{12}(?s:.)[0-9a-f]{12}` 3,294 /
@@ -1088,7 +1185,7 @@ and the splice asks only "does rev 2's text change any answer", which is the cla
 
 | unit | what | gates |
 |---|---|---|
-| **L0** FIRST (Linux study, §4.2) [r216 F24] | the directional Zen 4 reading, rev 2's job; NOT queued until the kit manager clears it (R-10) | `classjump-dirtime: DONE rc=0`; `decide_lin.txt` decides Q-1, reads Q-2, the constants, the composition |
+| **L0** FIRST (Linux study, §4.2) [r216 F24] | the directional Zen 4 reading, rev 2's job; NOT queued until the kit manager clears it (R-10) | `classjump-dirtime: DONE rc=0`; `decide_lin.txt` decides Q-1, reads Q-2, the constants, the composition; `poshead_lin.txt` reads R-11's POS-HEAD |
 | **R0 remodel** (zero-mover; through **pcrec-architect** first: it widens a row interface). TRIGGER: L0 reads an x86 admission for D-jump [r216 F24] | `skip` becomes a proved RANGE of plan entries (`skip_lo`, `skip_hi`; -1: none). ALL FIVE `w->skip` readers move together [r216 F26]: `wf_test_to` drops the range; `hors_skip` / `stop_skip` return a range of one; `wf_stretches` and `wf_loop_len` (window_span.c) enumerate past the range. `struct wf_plan` is remodelled on touch (D204 add. 1) | byte identity over the corpus (`emit_sweep` 0 movers, both layers); G2 window family; `skippins`; S3500/S3501 re-anchored; S<TBD-15>; `m6read_check_sab_anchors.py` |
 | **G2-J author** (D27, R-9) | a spec-first author denied `memfn/src` writes uniform-window sites (holes included) from §1.4/§2.3 | its seed file reaches `D-jump` and its declines under REACH_ONLY |
 | **U2** arm 3 + the membership row (scalar; moves bytes) [r216 F23] | `D-jump` in `fd_rows[]` (interim, §2.3), SF_UNIFORM_WINDOW over offsets and SF_JUMP_K in `wf_find_decide`, the `uniform` `fd_stop` field, `FF_JUMP`, B-jump in `ren_search[]`, `support:JUMP`, `wf_jumprows[]` (default `J-front` or L0's Q-1 row), deny; `wf_memrows[]` with its generic column (`range` until a reading says table), `M-own-table`, deny; the SIMD-on admission held on CJ's `on` pair (§2.3) | cards CJ and CJm NO LOSS (Linux, then every bench box); G2-J (with holes), G2-M; S<TBD-1..6>, S<TBD-9>, S<TBD-14>; REACH_ONLY; the D207 package (§5.5: program-only); the C6 re-aim (Q-6); the §1.5 binders |
@@ -1122,6 +1219,9 @@ U2 makes `J-front` (or L0's Q-1 row).
   `exactk` 1.20 / 1.21 and `solid` 1.16 / 1.18 at K 32 / 64 (LOSS at FLOOR), ties at K 128 (1.16-1.17), and WINS-to-
   ties at K 256 and 1000 (0.87-0.92) [r216 F38] (rev 2 batch, `decide.py` Q-2). Is a bounded pass-regime loss acceptable for that gain, or does
   K-1 hold strictly? **Recommend: K-1 strictly for now** (rev 1's admission). Re-ask with L0's Zen 4 numbers in hand.
+  **R-11's POS-HEAD does not make Q-2 moot** (§2.6a): its `exactk` / `solid` against A equal `J-front`'s (1.19-1.24 /
+  1.12-1.18, range); the owner's "why not use the table" reads a narrower loss with the table (1.10-1.18 / 1.05-1.13,
+  `\d{20}` exactk still a LOSS), MAC DIRECTIONAL. L0 re-reads both (`decide.py` Q-2, `poshead.py`).
 - **Q-3 (main)**: RULED no (R-9). **Q-3' (main; r216 F22)**: are a form's own file-scope helper DECLARATIONS, and a
   helper several forms share, program text under D207? **ANSWERED (R-10)**: a static, on-demand file-scope
   declaration is program text, one form's or shared; rev 2 applies it (§5.5: no abi step at U2) with main's reverting
@@ -1157,9 +1257,10 @@ U2 makes `J-front` (or L0's Q-1 row).
   stated rule and the card records the inputs. Rev 2 applies it: JUMP_HEAD and JUMP_V_K_MIN ship with `decide.py`'s
   rules (§2.5).
 - **Q-8 (kit)**: the forward resume after a failed V confirm: `F-v` (V's test as a bool, resume r + 1) or `F-lane`
-  (the LAST lane of the first failing block, resume past it). **Recommend `F-v`**: R-4's "just that test", no new output
-  on the forward path; rev 2 timed both [r216 F10]: ties at every cell at FLOOR (§2.6 item 5). CJV promotes `F-lane` only
-  on a standing WIN.
+  (the LAST lane of the first failing block, resume past it). Rev 1 recommended `F-v`: R-4's "just that test", no new output
+  on the forward path; rev 2 timed both [r216 F10]: ties under 4a, and under 4c one `F-v` LOSS (`\d{128}` dlog 1.60,
+  §2.6 item 5). **Recommend per composition**: `F-lane` with 4c (the default composition; no new output, the FAIL
+  MASK is the back step's), `F-v` with 4a. CJV reads both at every K >= JUMP_V_K_MIN.
 
 ## 8. Directional evidence (Mac M1 Max, gcc-16 16.2 `-O2 -march=armv8-a`; D144 add. 1)
 
@@ -1282,3 +1383,6 @@ J-front and today at the admitted class and at `\w{40}` (ratio to today = DFLT; 
 | `\w{40}` (today the DFA run counter, width 32) | J-front range / table | 0.04 / 0.04 | 0.33 / 0.29 | 0.52 / 0.41 | 1.11 / 0.53 | 0.04 / 0.04 | 1.16 / 0.48 | 1.11 / 0.46 |
 | | J-loop range / table | 0.04 / 0.03 | 0.14 / 0.11 | 0.18 / 0.14 | **3.79** / 0.66 | 0.04 / 0.03 | **6.39** / 0.80 | **6.43** / 0.73 |
 
+
+R-11's POS-HEAD batch ran after this one, under the same lock, in its own two rounds (`time.sh poshead`, load 2.79 ->
+2.32, `out/poshead_g16_{1,2}.txt`, read by `poshead.py`: `out/poshead_g16.txt`); its reading is §2.6a.

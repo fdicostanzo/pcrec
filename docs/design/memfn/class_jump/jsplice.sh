@@ -7,6 +7,8 @@
 #   B  admitted uniform sites (controls): every row, 0 mismatches required.
 #   C  re-based shapes on real artifacts (wlo < 0 and a REST: no cover site reaches them today): every row, 0.
 #   D  doc-text mutants (each a sabotage plant of §5.3): each must MISMATCH or CRASH (guard page).
+#   P  rev 2, R-11: the POS-HEAD row (P/J-front) at admitted, wide, re-based and hole sites: 0 mismatches;
+#      P_mutants: its own doc-text mutants, each must MISMATCH or CRASH.
 # Prints one line per case and a SUMMARY per part. Directional evidence; never built or run by make.
 H=$(cd "$(dirname "$0")" && pwd)
 DOC=$1 OUT=$2; mkdir -p "$OUT"
@@ -95,8 +97,23 @@ for pat in '[0-9a-f]{20}[\s\S][0-9a-f]{43}' '\w{39}[\s\S]' '[0-9a-f]{50}[\s\S][0
   WIDTH=4095 run "$DOC" "$pat" 4a/F-v "$a" 6000 400 --fact rev1 --w 16 --head 4
 done > "$OUT/A_wide.txt"
 
+echo "== P: R-11's POS-HEAD (P/J-front): admitted, re-based, wide, and its own doc-text mutants"
+{
+  for X in '[0-9a-f]' '\w' '[a-z]' '[A-Za-z0-9_-]'; do for K in 16 17 20 24 31 32; do
+    run "$DOC" "$X{$K}" P/J-front "$(alpha_of "$X")" 20000 80; done; done
+  for X in '[0-9a-f]' '\w'; do for K in 40 64; do WIDTH=4095 run "$DOC" "$X{$K}" P/J-front "$(alpha_of "$X")" 6000 $((4*K)); done; done
+  run "$DOC" '[0-9a-f]{24}' P/J-front $HEX 20000 80 --win 2 17 --base 0; run "$DOC" '[0-9a-f]{24}' P/J-front $HEX 20000 80 --win 2 17 --base 4
+  run "$DOC" '\w{32}' P/J-front "$WRD" 20000 80 --win 0 15 --base 5; run "$DOC" '\w{32}' P/J-front "$WRD" 20000 80 --win 8 31 --base 12
+  for pat in '[0-9a-f]{8}[\s\S][0-9a-f]{7}' '[\s\S][0-9a-f]{15}'; do run "$DOC" "$pat" P/J-front $HEX 20000 80; done
+} > "$OUT/P_poshead.txt"
+{
+  mut MP1-resume-one-past 'size_t x = C + i; C = x + 1 - WLO; break; }' 'size_t x = C + i; C = x + 2 - WLO; break; }' '[0-9a-f]{16}' P/J-front $HEX 20000 80
+  mut MP2-start-untested 'if (C + CHI < N && IN(S[C + WLO])) do {' 'if (C + CHI < N && IN(S[C + WLO + 1])) do {' '[0-9a-f]{16}' P/J-front $HEX 20000 80
+  mut MP3-no-bound 'if (C + CHI < N && IN(S[C + WLO])) do {' 'if (IN(S[C + WLO])) do {' '[0-9a-f]{16}' P/J-front $HEX 20000 80
+} > "$OUT/P_mutants.txt"
+
 echo "== SUMMARY"
-for f in A_w32 A_wide B_w32 B_wide C_rebased D_mutants; do
+for f in A_w32 A_wide B_w32 B_wide C_rebased D_mutants P_poshead P_mutants; do
   python3 -I - "$OUT/$f.txt" "$f" <<'EOF'
 import re, sys
 L = [l for l in open(sys.argv[1]) if ': ' in l]
@@ -110,12 +127,12 @@ for l in L:
     if 'admit' in l: adm += 1
     if 'not-D-hors' in l: nd += 1
     if 'BUILD-FAIL' in l or 'SPLICE-FAIL' in l: bad += 1
-    if 'fact=rev1' in l or sys.argv[2] == 'D_mutants':
+    if 'fact=rev1' in l or sys.argv[2] in ('D_mutants', 'P_mutants'):
         if x == 0 and 'CRASH' not in l and 'admit' in l: plantmiss.append(l.strip()[:120])
     else:
         mm += x
 print('%-10s cases %d (admit %d, decline %d, not-D-hors %d) runs %d mismatches(required 0) %d crash %d fail %d plants-not-biting %d'
-      % (sys.argv[2], cases, adm, dec, nd, runs, mm, crash if sys.argv[2] != 'D_mutants' else 0, bad, len(plantmiss)))
+      % (sys.argv[2], cases, adm, dec, nd, runs, mm, crash if sys.argv[2] not in ('D_mutants', 'P_mutants') else 0, bad, len(plantmiss)))
 for p in plantmiss: print('   NOT BITING: ' + p)
 EOF
 done

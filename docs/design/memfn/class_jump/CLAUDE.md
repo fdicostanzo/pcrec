@@ -15,18 +15,20 @@ Sources
 - [rev2] `jsplice.py`, `jsplice.sh`, `jsplice_one.sh`, `jdrv.c` — the REAL-ARTIFACT splice battery (class_jump.md §5.6):
   splices class_jump.md's own `splice-text` block into W's `build/pcrec -p rj` artifact and compares find-all answers
   with the unmodified `-p ro` artifact at every resume, guard pages; parts A (holes: rev 2 declines, rev 1 bites), B
-  (admitted sites), C (re-based wlo < 0 / REST shapes), D (doc-text mutants). Output `jsplice_run.txt`.
+  (admitted sites), C (re-based wlo < 0 / REST shapes), D (doc-text mutants), [rev2] P (R-11 POS-HEAD + its mutants). Output `jsplice_run.txt`.
 - [rev2] `premise.sh` + `r216_sound/` (r216 SOUND's bj.py/drv.c, as written) — the F1 premise re-run, `premise_run.txt`.
 - [rev2] `decide.py` — the DECISIONS from a `time.sh ... rev2` batch by rules written before the data (Q-1, Q-2, arm 4
   vs J-front, JUMP_V_K_MIN measured and solved, JUMP_HEAD, composition, F-v); exit 1 on an incomplete manifest.
+- [rev2] `poshead.py` — R-11's POS-HEAD reading from a `time.sh ... poshead` batch (Q-2 moot?, cost, wins every
+  regime?); exit 1 on an incomplete manifest. The L0 job runs it after decide.py.
 - [rev2] `render_extra.sh` — the d128 / d256 cells (classscan/render.sh's three calls, unchanged reuse).
 - `splice.py` — B's unrolled-verify variants on the rendered cover site: `bf` (front chain, resume past the first
-  failure), `bu` (reverse chain), `bft`/`but` (a 256-byte membership table), and `bt_d*` (R-8's table cell at `\d`).
+  failure), `bu` (reverse chain), [rev2] `bp` (R-11's POS-HEAD, then `bf`), `bft`/`but`/`bpt` (a 256-byte membership table), and `bt_d*` (R-8's table cell at `\d`).
 - `splice.sh` — arm-4 timed arms from classscan's spliced `b_`/`bt_` files (`b4*`, `b4hH`, and `c4VhH` for R-6).
 - `cjdrv.c` — classscan's csdrv.c plus the pass-dominated regimes `exactk` and `solid`.
 - `count.c` — per-probe counts of A, B0 (D-hors) and B per regime, and B's back-walk distance histogram (R-5,
   class_jump.md §2.5); per libc (`rand()`), re-run on the box by linux_job.sh [rev2, r216 F30].
-- `build.sh`, `time.sh` (`grid` | `pass` | `unroll` | `heads` | `comp` | `dtab` | [rev2] `rev2`), `tables.py` — build, one
+- `build.sh`, `time.sh` (`grid` | `pass` | `unroll` | `heads` | `comp` | `dtab` | [rev2] `rev2`, `poshead`), `tables.py` — build, one
   timing batch (under the Mac suite lock), the ratio tables with the match-count agreement check. [rev2] time.sh prints
   MISSING / FAILED and exits 1; build.sh builds `c4*`; splice.py caps the unrolled rows at WF_SPAN_HEAD 64.
 - `cj_avx2.h` — arm 4 at x86 AVX2 (`cs_B4`, `cs_B4h`, [rev2] `cs_B4b`), the kit's x86 V block test returning its fail mask; cj.h
@@ -38,7 +40,8 @@ Sources
 Outputs
 - [rev2] `jsplice_run.txt`, `premise_run.txt`, `out/rev2_g16_{1,2}.txt` + `out/rev2h64_g16_{1,2}.txt` (the rev2 batch),
   `out/decide_g16.txt` (decide.py over the four), `artcheck_rev2.txt`, `out/load_rev2.txt`; `oracle_run.txt`,
-  `oracle_x86_run.txt` and `rehearse_run.txt` re-run for rev 2 (rev 1's are in git history); `cjcount_run.txt` gains
+  `oracle_x86_run.txt` and `rehearse_run.txt` re-run for rev 2; R-11: `out/poshead_g16_{1,2}.txt`, `out/poshead_g16.txt`
+  (poshead.py's reading), `artcheck_poshead.txt` (rev 1's are in git history); `cjcount_run.txt` gains
   the `\w{1000}` cells.
 - `oracle_run.txt` (cj.h's versions and the mutants), `oracle_x86_run.txt`, `artcheck_b4.txt`, `artcheck_unroll.txt`, `artcheck_heads.txt`, `artcheck_comp.txt`, `artcheck_dtab.txt` (every timed arm
   against the cases), `count_run.txt`, `out/grid_g16_{1,2}.txt`, `out/pass_g16_{1,2}.txt`,

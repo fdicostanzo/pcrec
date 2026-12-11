@@ -10,6 +10,7 @@
 #   beside A, DFLT, B0, B, B4 in every regime of cjdrv.c (t2_ARM).
 # `rev2`: class_jump.md rev 2's batch (§8.6): every arm-4 row against J-front in ONE batch, cells d32..d1000 (d128, d256:
 #   render_extra.sh), h32, w40, an A/A duplicate of J-front (`bfaa`).
+# `poshead`: R-11's POS-HEAD (splice.py bp/bpt) beside A, today (dflt), B, J-front, range and table, \d{16..64} and h32.
 # rev 2 [r216 F28]: an arm with no binary prints MISSING, a run without a timing line prints FAILED; either makes
 #   the batch exit 1 (rev 1 skipped them silently).
 R=$1; TAG=$2; RND=$3; WHAT=${4:-grid}; O=$R/$TAG; bad=0
@@ -47,6 +48,10 @@ while read -r cell cls K; do
     arms="a dflt b bf bfaa bu b4 b4b b4h2 b4h4 c4ah2 c4ah4 c4ch2 c4ch4 c4avh4 c4cvh4"
     case $cell in h32|w40|h64) arms="dflt b bf bu bt bft bftaa but b4t b4bt b4h2t b4h4t c4ah2t c4ah4t c4ch2t c4ch4t c4avh4t c4cvh4t";; esac
     case $cell in d16|d20) continue;; esac
+  elif [ "$WHAT" = poshead ]; then   # rev 2, R-11: POS-HEAD (bp, bpt) beside A, today, B, J-front, both spellings
+    modes=${CJ_MODES:-rand eng dlog hitdense nearmiss exactk solid}; t=t2
+    arms="a dflt b bt bf bft bfaa bp bpt"
+    case $cell in d16|d20|d32|d64|h32) ;; *) continue;; esac
   else case $cell in d128|d256|h64) continue;; esac
   fi
   for m in $modes; do for a in $arms; do
