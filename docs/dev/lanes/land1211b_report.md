@@ -24,3 +24,6 @@ Also committed: the two untracked reports k185red_report.md and rd27pin_report.m
 ## Bookkeeping
 plan [CHECKERS] now says K185 LANDED; [KIT-WINSPLIT] moved to plan_completed.md as DONE with the merge sha; the NEON V parent row's next text updated; journal entries for K185 and the split.
 No worktree or branch pruned.
+
+## Push
+CI on origin/main's tip before the push (8c94b4d36): success. Pushed main 8c94b4d36..20e8d82c3. The CI run on the new tip is not yet read.
