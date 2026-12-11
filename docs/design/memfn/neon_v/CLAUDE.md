@@ -54,3 +54,9 @@ REV 2.2 (lane neonvd4): r214's re-drills, run BEFORE the changed rules were writ
   needs `LIBPCREC` or `TREE/build/libpcrec.a` [§13 item 11].
 - `n4ws/` — the r214 n4 critic's whole-search instruments in C6's own regimes, kept as the critic wrote them:
   `drvall.c`, `subj.py`, `splice_n4.py`, outputs `run1.txt`, `run2.txt` [§13 item 12].
+
+N0 BUILD (lane neonn0): the rules re-run against the BUILT check
+
+- `n0_built_drill.sh SCRATCHDIR` — §8.4 rules 1-3 and 4-5 on memfn/tests/check_targets.sh itself (planted copies of
+  the check or its tables; a prototype arm64 q16 row with N2's §3.3 helpers spliced into g2_vspan_gen's real armv8-a
+  text via G2_TEXT_DIR; the x86 cells by Apple clang -target x86_64): each plant RED, the tree GREEN; Mac only.
