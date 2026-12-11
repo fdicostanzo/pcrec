@@ -3462,7 +3462,7 @@ typedef struct {
      * without it? False on every machine the ENGINE needs — the forward and
      * reverse pair, ENG_ATTEMPT's single machine — and true only on the
      * anchored MATCH-HERE machine, which is a FORM the emitter may or may not
-     * select (docs/design/anchored_match_unwrapped.md §5.2).
+     * select (docs/design/dfa_engine/anchored_match_unwrapped.md §5.2).
      *
      * It is read at exactly one place: `intern`'s two "pattern too complex"
      * sites, where an optional machine RECORDS the overflow and returns
@@ -3823,7 +3823,7 @@ enum {
 /* [K53-SELRETRY] `Ctx.size_drop_rung` — THE OPTIONAL-CONTRIBUTOR DROP LADDER.
  *
  * K53: a machine the design calls OPTIONAL was refusing patterns that compile
- * without it. `docs/design/anchored_match_unwrapped.md` §2/§5.2 promises "an
+ * without it. `docs/design/dfa_engine/anchored_match_unwrapped.md` §2/§5.2 promises "an
  * overflow is a selection outcome, never a diagnostic", and `build_anchored_
  * dfa` (src/core/compile.c) keeps that promise for the SUBSET-ELEMS budget
  * (an optional overflow declines and writes no `Ctx.dfa_overflowed`,
@@ -4172,7 +4172,7 @@ typedef struct {
      * leaves addressable — so it is the forward machine WITHOUT the
      * start-anywhere self-loop. `<prefix>_match` runs it from `ctx->pos` and
      * needs no reverse pass, because the start is the question rather than an
-     * answer. docs/design/anchored_match_unwrapped.md §2/§3. */
+     * answer. docs/design/dfa_engine/anchored_match_unwrapped.md §2/§3. */
     Dfa    adfa;
     /* [FINDALL-NEXT] I1 THE RETRY MACHINE (findall_iter.md §3.3): the anchored
      * construction over the plain `nfa` rooted at `nfa.anch_start` with the
@@ -9129,7 +9129,7 @@ bool pcrec_prime_walk(Ctx *cx, Nfa *nfa, int maxrows, int maxcells,
 enum { PCREC_DFA_DEAD = -1 };
 
 /* [DFA-MIN-FAST] PR-1 THE PARTITION-REFINEMENT PRIMITIVE (src/ir/partition.c;
- * docs/design/min_fast.md §"The primitive", contract clauses (a)-(e) in the
+ * docs/design/dfa_engine/min_fast.md §"The primitive", contract clauses (a)-(e) in the
  * file's header). A refinable partition of the elements 0..n-1 over
  * `pcrec_partition_words(n)` ints the caller owns. Invariant: no block is
  * empty, so nb <= n. */

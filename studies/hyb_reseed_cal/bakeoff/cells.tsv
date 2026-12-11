@@ -1,4 +1,4 @@
-# A2 bake-off cells (docs/design/xcall.md §6): id, pattern, pcrec flags ("-" for none),
+# A2 bake-off cells (docs/design/dfa_engine/xcall.md §6): id, pattern, pcrec flags ("-" for none),
 # role (improve | keep | a1), sdrv mode (s short search | f find-all), subject globs
 # relative to the pack. a1 = [OPT-HYB-RESEED-FORM] A1's own cell: `a` is main's
 # artifact, `d` the branch's (equal to its deny); it gets no form variants.

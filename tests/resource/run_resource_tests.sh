@@ -89,7 +89,7 @@ K7_SECS="${K7_SECS:-120}"
 # (K25: O(n) rounds on an n-state chain); [DFA-MIN-FAST] B2 moved minimization
 # onto the n log n partition primitive (src/ir/partition.c) and the budget came
 # back down to the ~10 s this comment always named as "what the construction
-# side alone would need" (for every cell this budget bounds). MEASURED (docs/design/min_fast/retime_r1.tsv, every
+# side alone would need" (for every cell this budget bounds). MEASURED (docs/design/dfa_engine/min_fast/retime_r1.tsv, every
 # cell this budget bounds, dev box 7700X, on the B1+B2 prototype; re-run on the
 # built tree in docs/dev/lanes/minbuild_report.md): the slowest cell is
 # 0.43 s (`a{65535} --engine=dfa`, the wording cell, not minimization), then
@@ -1063,7 +1063,7 @@ rm -f "$WORKDIR/o.c"
 # compiler that always takes the size rung), and the CPU margin against
 # K7_CPU went from 3.99x to 24.6x at the 45 s budget — wide enough that no
 # box's contention reached it. [DFA-MIN-FAST] B2 (n log n minimization) then
-# took this cell to 0.02 s of CPU (docs/design/min_fast/retime_r1.tsv, REFCAP
+# took this cell to 0.02 s of CPU (docs/design/dfa_engine/min_fast/retime_r1.tsv, REFCAP
 # row), 500x under the lowered 10 s K7_CPU. VERIFIED at N=12000/cap=100000: default axis (no
 # -fprefilter) stamps RX_ENGINE_SEL "declined-nullable-default" /
 # RX_VM_PREFILTER "none" at 12,114 B; under -fprefilter it stamps
@@ -1190,7 +1190,7 @@ echo
 
 # ---------------------------------------------------------------------------
 # Section 1d — [DFA-MIN-FAST] B2: DFA MINIMIZATION IS NOT QUADRATIC
-# (docs/design/min_fast.md §"Witnesses"; closes K25).
+# (docs/design/dfa_engine/min_fast.md §"Witnesses"; closes K25).
 #
 # Moore's partition refinement needed O(n) rounds on an n-state chain that is
 # already minimal; the shared primitive (src/ir/partition.c, [VL08]/[Val12])

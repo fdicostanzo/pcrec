@@ -504,7 +504,7 @@ The table is asked only where the admission emitted a run pre-check:
   the attempt fails and no later start is tried). Skipping that attempt
   would then turn a NOMATCH into a match. So the predicate declines on any
   verb or callout node in the pattern. It reads the same fact
-  [OPT-HYB-RESEED]'s callouts/verbs decline reads (`hyb_reseed.md` §6,
+  [OPT-HYB-RESEED]'s callouts/verbs decline reads (`dfa_engine/hyb_reseed.md` §6,
   lane reseedfix), never a second spelling of it. Today the conjunct is
   structurally unreachable: `(*COMMIT)` is refused ("outside pcrec's
   scope") and `(?C1)` is refused by module `callouts` ("not implemented

@@ -4489,7 +4489,7 @@ bisect lane's k24_bisect_note.md that the fix answers.
 ## K25 — FIXED at [DFA-MIN-FAST] B2 (lane minbuild, 2026-12-01), found 2026-08-18 ([M4.7b], while pinning K7's resource bounds)
 
 **FIXED.** `pcrec_minimize_dfa` now runs on the n log n partition-refinement
-primitive (`src/ir/partition.c`, [VL08]/[Val12]; docs/design/min_fast.md),
+primitive (`src/ir/partition.c`, [VL08]/[Val12]; docs/design/dfa_engine/min_fast.md),
 byte-identical output (emit_sweep movers 0). `[a-z]{0,30000}` and
 `(?:a|b){1,31000}` under `--engine=dfa` went from 20.8 s / ~14 s of CPU to
 about 0.05 s; tests/resource Section 1d now asserts them under 1 s of CPU
@@ -6705,7 +6705,7 @@ With the OPTIONAL anchored machine dropped (`-fno-anchored-dfa`) the same
 pattern emits **772,412 bytes and compiles**; with `-fno-premul-table`,
 478,719.
 
-`docs/design/anchored_match_unwrapped.md` §2/§5.2 says that third machine is
+`docs/design/dfa_engine/anchored_match_unwrapped.md` §2/§5.2 says that third machine is
 **"built OPTIONAL (an overflow is a selection outcome, never a
 diagnostic)"**, and `src/core/compile.c`'s `build_anchored_dfa` keeps that
 promise for the SUBSET-ELEMS budget — it saves and restores

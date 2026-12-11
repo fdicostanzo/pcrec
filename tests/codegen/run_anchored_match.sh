@@ -17,7 +17,7 @@
 # carries a THIRD machine — the same subset construction over the same NFA,
 # rooted at the pattern's own first state rather than at the start-anywhere
 # self-loop — and runs it forward from `ctx->pos`, with no reverse pass and no
-# candidate-start skip. `docs/design/anchored_match_unwrapped.md` is the note;
+# candidate-start skip. `docs/design/dfa_engine/anchored_match_unwrapped.md` is the note;
 # §3 there is the argument that the two forms report the same length on every
 # input, and `make test-axes`'s `-fno-anchored-dfa` sweep is what tests THAT.
 #
@@ -136,7 +136,7 @@ match_caps_body() { sed -n '/^ptrdiff_t rx__match_caps(const rx_ctx \*ctx, /,/^}
 # =========================================================================
 # §1 THE NAMED WITNESSES — one pattern per documented value
 # =========================================================================
-# Expectations are LITERALS from docs/design/anchored_match_unwrapped.md §5.1
+# Expectations are LITERALS from docs/design/dfa_engine/anchored_match_unwrapped.md §5.1
 # and docs/spec/match_api.md §3.2, never read back out of the artifact. Every
 # row also asserts the MECHANISM, so a witness cannot pass by stamping a value
 # whose machinery is absent.
@@ -214,7 +214,7 @@ pf_scan() { # pf_scan <label> <pattern> [extra pcrec args...]
     body="$(match_body "$f")"
     [ -n "$body" ] || { bad "§2 [$lbl] could not extract the rx_match body — the entry's signature moved and this section is now vacuous"; return; }
     printf '%s\n' "$body" | grep -q 'memchr(subject + scan_position' \
-        && bad "§2 [$lbl] '$pat' emits a memchr candidate-start skip INSIDE rx_match — the skip chooses where the scan begins, and under a match-here the start is the caller's (docs/design/anchored_match_unwrapped.md §3.7)"
+        && bad "§2 [$lbl] '$pat' emits a memchr candidate-start skip INSIDE rx_match — the skip chooses where the scan begins, and under a match-here the start is the caller's (docs/design/dfa_engine/anchored_match_unwrapped.md §3.7)"
     printf '%s\n' "$body" | grep -q 'rx_can_begin_match\[' \
         && bad "§2 [$lbl] '$pat' emits the can_begin_match bitmap walk INSIDE rx_match — same defect, bitmap arm"
     printf '%s\n' "$body" | grep -q 'rx_start_bytes\[' \

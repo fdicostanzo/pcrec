@@ -2522,7 +2522,7 @@ static void emit_rx_abi_types(StrBuf *sb)
          * every artifact in the corpus (2,875 of them), the above-the-member
          * shape puts in 0. `scan` and `prefilter` above keep the trailing shape
          * — changing them is not this row's to do, and the observation is
-         * recorded in docs/design/anchored_match_unwrapped.md §8 instead. */
+         * recorded in docs/design/dfa_engine/anchored_match_unwrapped.md §8 instead. */
         "    /* [ENG-ABS] HOW <prefix>_match answers: \"unwrapped\" (its own\n"
         "       anchored machine, run from ctx->pos) or \"search-filter\" (the\n"
         "       unanchored search, with non-ctx->pos starts rejected),\n"
@@ -3877,7 +3877,7 @@ static void emit_u8_table(StrBuf *c, const char *p, const char *tag,
 
 /* ---- [OPT-3] THE PRE-MULTIPLIED TABLE FORM ------------------------------
  *
- * docs/design/premultiplied_dfa_table.md is the note; what lives here is the
+ * docs/design/dfa_engine/premultiplied_dfa_table.md is the note; what lives here is the
  * rule and the two constants it turns on. In the PRE-MULTIPLIED form a
  * transition cell holds `next_state * ncls` rather than `next_state`, so the
  * emitted step is `state = table[state + class]` and the loop's carried
@@ -5195,7 +5195,7 @@ static bool dfa_engine_is_empty(Ctx *cx);
 /* Names which table representation this artifact's DFA scan carries.
  *
  * [OPT-3] WHICH TABLE FORM this artifact's DFA scan carries
- * (docs/design/premultiplied_dfa_table.md §8, docs/spec/match_api.md §6.3).
+ * (docs/design/dfa_engine/premultiplied_dfa_table.md §8, docs/spec/match_api.md §6.3).
  *
  * ONE DERIVATION, THREE READERS — `dfa_premul`, called here, by
  * `emit_unanchored`'s loop and by the orientation block's "READING THE TABLES"
@@ -10657,7 +10657,7 @@ static const DfaDir dfa_dir_reverse = {
  * `Nfa.anch_start` rather than the start-anywhere self-loop, so it answers
  * "where does the match that begins AT `search_from` end?" rather than "where
  * does the first match at or after `search_from` end?"
- * (docs/design/anchored_match_unwrapped.md §2, §3.3).
+ * (docs/design/dfa_engine/anchored_match_unwrapped.md §2, §3.3).
  *
  * THE TWO EXCEPTIONS.
  *
@@ -10752,7 +10752,7 @@ static const DfaDir dfa_dir_lmverify = {
 
 /* ---- AXIS G: WHICH FORM THE ANCHORED MATCH-HERE ENTRY TAKES -------------
  *
- * [ENG-ABS] (docs/design/anchored_match_unwrapped.md §5.1). Two forms, and
+ * [ENG-ABS] (docs/design/dfa_engine/anchored_match_unwrapped.md §5.1). Two forms, and
  * the choice is per ARTIFACT rather than per machine — it is a question about
  * an ENTRY POINT: the two bodies are different enough (one has tables and a
  * scan loop, the other is four lines around a call to `<prefix>_search`) that
@@ -11949,7 +11949,7 @@ static const CandRow cand_rows[] = {
      * attempt loop's bound (`attempt_max`, [OPT-ANCHOR-VM]) returns after the
      * first failed attempt, so the retry is never reached and an adaptive tail
      * would be dead text that gcc cannot prove dead — the seed comes from the
-     * prefilter ([OPT-HYB-RESEED-FORM] A1, docs/design/xcall.md §4). The two
+     * prefilter ([OPT-HYB-RESEED-FORM] A1, docs/design/dfa_engine/xcall.md §4). The two
      * adaptive rows run ONE machine and differ only in the starting state
      * their payload names: `adaptive-dense` starts inside a capped step block
      * that is armed, `adaptive` starts with the class's `first` probation,
@@ -16557,7 +16557,7 @@ static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent)
 /* ---- [ENG-ABS]: THE ANCHORED MATCH-HERE ENTRIES ------------------------- */
 
 /* THE ANCHORED MACHINE'S START ANALYSIS, and the point is how little of one
- * it is (docs/design/anchored_match_unwrapped.md §5.3).
+ * it is (docs/design/dfa_engine/anchored_match_unwrapped.md §5.3).
  *
  * `dfa_form_derive` reads an `UnanchStart` for three things: the prefilter
  * verdict, the candidate set, and the position-view flags. The anchored
@@ -16628,7 +16628,7 @@ static void emit_anchored_scan(StrBuf *c, const DfaForm *f)
  * machine, run forward from `ctx->pos`, with no reverse pass and no
  * candidate skip. The identity argument (this reports the same length the
  * search-and-filter form reports, on every input) is
- * docs/design/anchored_match_unwrapped.md §3; the four-line summary is:
+ * docs/design/dfa_engine/anchored_match_unwrapped.md §3; the four-line summary is:
  *
  *   1. The wrapped forward machine's state is THIS machine's state followed
  *      by the threads of later starts, because the unanchored wrap's

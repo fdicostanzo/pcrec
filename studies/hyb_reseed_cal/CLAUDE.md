@@ -4,7 +4,7 @@ Committed by lane `reseedfix` (2026-09-30) after the r1 panel found the
 calibration not reproducible from the repo (chk F4): lane `reseed`'s
 generators, driver, hand-twin transformer and bench scripts lived only in
 its session scratchpad. Nothing here is built by `make` or run by
-`make test`. The design is `docs/design/hyb_reseed.md` (§3 cites this
+`make test`. The design is `docs/design/dfa_engine/hyb_reseed.md` (§3 cites this
 harness) and the results it produced are `docs/dev/reseed/timing_mac.md`
 and `docs/dev/reseed/clamped.md`.
 
@@ -26,7 +26,7 @@ and `docs/dev/reseed/clamped.md`.
   kept as they ran, paths parameterized.
 - `shape/` — lane xcalldes's O-81 slow-cell attribution probes (2026-10-03):
   short-search/match/find-all driver, counting driver, the F1/F2/F3 emitted-
-  form rewriters, bench-subject regeneration. Backs `docs/design/xcall.md`.
+  form rewriters, bench-subject regeneration. Backs `docs/design/dfa_engine/xcall.md`.
   See its own CLAUDE.md.
 - `bakeoff/` — lane rsform's [OPT-HYB-RESEED-FORM] A2 form bake-off
   (2026-10-03): the pack builder, the six-form rewriter and the Linux-side

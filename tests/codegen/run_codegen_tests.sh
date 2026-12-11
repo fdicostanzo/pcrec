@@ -2326,7 +2326,7 @@ if pcrec_run "$PCREC" -p rx --no-captures -o "$WORKDIR/dent.c" --pattern 'a(b|c)
     else
         if ! grep -qF 'size_t search_from = ctx->pos;' "$WORKDIR/dent.match" \
           || ! grep -qF 'return (ptrdiff_t)(last_accept_position - search_from);' "$WORKDIR/dent.match"; then
-            bad "[M6.2-KRESET rule 3b] ([ENG-ABS]): the DFA artifact's rx_match calls no rx_search but is not the anchored form either — it must bind search_from from ctx->pos and return the scan's own last accept minus it (docs/design/anchored_match_unwrapped.md §3). A body that is neither documented form is one nothing in this tree describes"
+            bad "[M6.2-KRESET rule 3b] ([ENG-ABS]): the DFA artifact's rx_match calls no rx_search but is not the anchored form either — it must bind search_from from ctx->pos and return the scan's own last accept minus it (docs/design/dfa_engine/anchored_match_unwrapped.md §3). A body that is neither documented form is one nothing in this tree describes"
         elif grep -qF 'capture_spans[0][0]' "$WORKDIR/dent.match"; then
             bad "[M6.2-KRESET rule 3b] ([ENG-ABS]): the DFA artifact's anchored rx_match still reads capture_spans[0][0]. The anchored form knows its start — it IS ctx->pos — so a caps-derived start there is the search form's shape imported into a body that has no search to derive it from"
         else

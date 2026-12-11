@@ -322,7 +322,7 @@ enum {
      * is checked against. */
     PCREC_NO_TIERED_ENTRY = PCREC_BIT(14),
     /* [OPT-3] `-fno-premul-table`: DENY the PRE-MULTIPLIED DFA TRANSITION
-     * TABLE (docs/design/premultiplied_dfa_table.md, docs/spec/tuning.md
+     * TABLE (docs/design/dfa_engine/premultiplied_dfa_table.md, docs/spec/tuning.md
      * §2.13), D46's controllability half for the DFA scan's table-form axis.
      *
      * WHAT IT DENIES. A DFA scan's transition table normally holds
@@ -405,7 +405,7 @@ enum {
      * emits a THIRD machine instead: the same subset construction over the
      * same NFA, rooted at the pattern's own first state rather than at the
      * start-anywhere self-loop, run forward from `ctx->pos` with no reverse
-     * pass and no candidate skip (docs/design/anchored_match_unwrapped.md).
+     * pass and no candidate skip (docs/design/dfa_engine/anchored_match_unwrapped.md).
      *
      * ANSWER-IDENTITY-preserving, and the argument is §3.3 of that note: the
      * wrapped machine's state is the anchored machine's state followed by the
@@ -988,7 +988,7 @@ enum {
  * reason. */
 #define PCREC_NO_CLS_PACK PCREC_BIT(38)
 /* [OPT-HYB-RESEED] the VM hybrid's ADAPTIVE retry re-seed
- * (docs/spec/tuning.md §2.35, docs/design/hyb_reseed.md). When the hybrid's
+ * (docs/spec/tuning.md §2.35, docs/design/dfa_engine/hyb_reseed.md). When the hybrid's
  * prefilter answers for a LARGER language than the pattern's (a lookaround or
  * a cut erased, or the count collapse), an attempt can fail at a prefilter
  * answer; the retry then either steps one character or asks the prefilter

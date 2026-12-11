@@ -81,12 +81,11 @@ Memory functions, kit, compound, iterator
 - `artifact_manager.md` — [ART-MGR] many-artifact catalog/loader direction document.
 
 Search, start, scan and engine optimization notes
-- `xcall.md` — [OPT-HYB-RESEED-XCALL]; `hyb_reseed.md` — [OPT-HYB-RESEED] (built).
+- `dfa_engine/` — dfa engine design notes; its CLAUDE.md lists the files.
 - `pf_know.md` — [PF-KNOW] what a prefilter proves to the VM.
 - `startset.md` + `startset/`, `where_to_start.md` + `where_to_start/`, `start_table.md` + `start_table/`, `start_landing.md`, `locate_finish.md` (D156), `revend.md` ([OPT-REVEND]), `endmark.md` + `endmark/` (D164) — the start/locate/finish family.
 - `litscan_s1.md`, `litscan_s4.md`, `litscan_k82b.md`, `litscan_k82h.md`, `compare_stack.md` — [OPT-LITSCAN] notes and the compare-stack coordination map.
 - `reqbyte_freq_pick.md`, `reqpos_2b.md` — [OPTLOOP.2] cycle-2 notes.
-- `premultiplied_dfa_table.md` [OPT-3], `offset_k_skip.md` [OPT-K], `artifact_size_term.md` [ART-SIZE] (+ `artsize_impl/`), `prefilter_count_independence.md` [OPT-4] (+ `opt4_impl/`), `opt5_step2_twopass.md` [OPT-5], `two_tier_entry.md` [OPT-1] step 2, `emitter_form.md` [ENG-FORM] (D82).
 - `alt_dispatch_study.md` — [ENG-ISL.S0] alternation-dispatch study (`studies/alt_dispatch/`).
 - `alt_normal_form.md` — [RUN-POS-SET] one rewrite owner for alternations and one description per fixed-width piece for facts; positions as sets at the seam; `run_pos_set_stage3_readiness.md` — stage 3 readiness (S2); `span_arms.md` — its REP, EMPTY, LOOKAROUND arms; `req_lookaround_arch.md` — L1-L3's arch note.
 - `stream/` — "one instruction stream" end state: `manifesto.md`, `roadmap.md`, `approach.md`, `arev.md`, `round1/` (full entry in NOTES.md).
@@ -98,7 +97,6 @@ Search, start, scan and engine optimization notes
 
 Engines, bounded repeat, budgets
 - `backtracking_vm/` — backtracking vm design notes; its CLAUDE.md lists the files.
-- `anchored_match_unwrapped.md` — [ENG-ABS] second mechanism (unwrapped forward DFA).
 
 Modules (design notes with `*_measurements/` siblings)
 - `extension_design.md` — module/extension architecture (D34; Part II is the redesign of record); `design_notes_mod06.md` (`unicode-props`), `design_notes_mod07.md` (`--explain`).
@@ -107,9 +105,7 @@ Modules (design notes with `*_measurements/` siblings)
 - `cond_family.md` — [COND-FAMILY] survey; `cond_family_syntax_survey.md` — spellings; `predicates_draft.md` — spec (DRAFT); `joint_condition.md` — (RULED); `condition_kind.md` — condition as its own kind (EXPLORATION); `predicates_future.md` — parked ideas; `fact_consumers_inventory.md` — [FACT-READS].
 - `predicates/` — the predicate language as three base + details pairs (core, library, parked; own CLAUDE.md); `predicates_draft.md` stays the source until a section converts.
 - `rx_module.md` — patterns without rx literals: an `rx` construct module, a sequence operator (item 21; PROPOSED).
-- `dfa_captures_research.md` — [ENG-TDFA] captures without the VM.
 - `checkers/` — checkers design notes; its CLAUDE.md lists the files.
-- `min_fast.md` + `min_fast/` — [DFA-MIN-FAST] design (PR-1).
 - `data_plan.md` — [DATA-PLAN] large data paid only where used, shared where repeated: pcrec's own UCD tables (A) and Unicode data in matchers (B) (PROPOSED); `data_plan/` — its instruments.
 - `uprop_more.md` — [UPROP-MORE] `\p{}` binary properties + Bidi_Class (PCRE2 catch-up) and Block/Age (extension) design (PROPOSED).
 - `utf8_design.md` + `utf8_measurements/` + `utf8_d27_extract.md` ([M5.0]); `ucp_design.md` + `ucp_measurements/` ([UCP]); `utf_valid_design.md` + `utf_valid_evidence/` ([UTF-VALID], D133); `encoding_data_layout.md`.

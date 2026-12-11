@@ -892,7 +892,7 @@ no search loop.
   tables without the start-anywhere self-loop — and runs it forward from
   `ctx->pos`. A failing probe stops at the first byte that cannot continue a
   match beginning there; a succeeding one costs one forward scan
-  (`docs/design/anchored_match_unwrapped.md` §3 argues the reported length
+  (`docs/design/dfa_engine/anchored_match_unwrapped.md` §3 argues the reported length
   equals the other form's on every input).
 - <a id="s3-2-p6"></a>[3.2¶6] **`"search-filter"`**: the entry runs the artifact's unanchored search and
   rejects any match whose start is not `ctx->pos`. On a FAILING match-here the
@@ -1004,7 +1004,7 @@ every other `\z`-bearing pattern.
   `<prefix>_match` runs the artifact's own anchored machine (§3.2
   `"unwrapped"`). Measured over the comparative bench's 85 compliance
   subjects: the matching split is 1.031× the backtracking VM's time and short
-  valid emails 0.482× (`docs/design/anchored_match_unwrapped.md` §7.1).
+  valid emails 0.482× (`docs/design/dfa_engine/anchored_match_unwrapped.md` §7.1).
 - <a id="s3-6-p5"></a>[3.6¶5] **Its stamps** (§6.3): `(?:foo|bar)\z` stamps `RX_DFA_SCAN "unanchored"` (the
   idiom anchors only the end) and `RX_DFA_PREFILTER "byte-class-bounded"`;
   `(?:foo)\z` stamps `"memchr-bounded"`. `RX_DFA_SCAN "attempt"` comes from a
@@ -2211,7 +2211,7 @@ is always a member. It is a second stamp rather than a widening of
 FORMS, while this one is a fact about the individual machine.
 
 <a id="s6-3-4-p7"></a>[6.3.4¶7] **`<PREFIX>_DFA_TABLE`** — the encoding of the scan's transition tables
-(`docs/design/premultiplied_dfa_table.md`, `tuning.md` §2.13, §3). A
+(`docs/design/dfa_engine/premultiplied_dfa_table.md`, `tuning.md` §2.13, §3). A
 selection fact, read off the predicate the emitted loop branches on. No
 `rx_info` mirror.
 
@@ -2373,7 +2373,7 @@ No `rx_info` mirror.
   artifact always reads `<PREFIX>_VM_PRUNE_CEILING "subject-end"`.
 
 <a id="s6-3-5-p7"></a>[6.3.5¶7] **`<PREFIX>_VM_RESEED`** — what the hybrid's RETRY does after a failed attempt
-(`tuning.md` §2.35, `docs/design/hyb_reseed.md`); same scope as
+(`tuning.md` §2.35, `docs/design/dfa_engine/hyb_reseed.md`); same scope as
 `_VM_PREFILTER_LANG`. The value is the name of the first-match row that fired
 (`pcrec --list-axes`, axis `hyb-reseed`). No `rx_info` mirror.
 

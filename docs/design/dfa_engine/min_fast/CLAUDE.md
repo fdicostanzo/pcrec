@@ -1,4 +1,4 @@
-# docs/design/min_fast/ — instruments and evidence for `docs/design/min_fast.md`
+# docs/design/dfa_engine/min_fast/ — instruments and evidence for `docs/design/dfa_engine/min_fast.md`
 
 Design-lane evidence ([DFA-MIN-FAST], lane minfast, 2026-12-01). Never built or run by pcrec's make.
 

@@ -89,7 +89,7 @@ DOI: <https://doi.org/10.1016/j.tcs.2016.09.006>.
 `(unverified: NOT READ; known from search-result abstracts and a citing
 summary only; no claim beyond the model's definition is made.)`
 Accessed 2026-11-12.
-Cited by: `docs/design/dfa_captures_research.md` §2.1, §2.2.
+Cited by: `docs/design/dfa_engine/dfa_captures_research.md` §2.1, §2.2.
 
 ### [Ber21+] Berglund, M., van der Merwe, B., van Litsenborgh, S. (2021)
 
@@ -109,7 +109,7 @@ nondeterministic finite automata", *Software: Practice and Experience*
 Suzuki's POSIX disambiguation [OS10] with correctness argument.
 DOI: <https://doi.org/10.1002/spe.2881>. Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.4, §2.10;
-`docs/design/dfa_captures_research.md`.
+`docs/design/dfa_engine/dfa_captures_research.md`.
 
 ### [BT22] Borsotti, A. & Trofimovich, U. (2022)
 
@@ -128,7 +128,7 @@ abstract page. The paper's abstract makes NO complexity claim; the citing
 document says so rather than supplying one.)`
 Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.4, §2.10, §2.12;
-`docs/design/dfa_captures_research.md`.
+`docs/design/dfa_engine/dfa_captures_research.md`.
 
 ### [Bro14+] Broda, S., Machiavelo, A., Moreira, N., Reis, R. (2014)
 
@@ -241,7 +241,7 @@ start) and the OnePass / BitState / NFA engines that assign captures on the
 span it found.
 DOI/URL: <https://swtch.com/~rsc/regexp/regexp3.html>. Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.1, §2.12;
-`docs/design/dfa_captures_research.md`.
+`docs/design/dfa_engine/dfa_captures_research.md`.
 
 ### [Cam03+] Câmpeanu, C., Salomaa, K., Yu, S. (2003)
 
@@ -378,7 +378,7 @@ suffix is unconfirmed).
 only the semantics definition and the empty-body problem, read from the
 introduction via search results.)`
 Accessed 2026-11-12.
-Cited by: `docs/design/dfa_captures_research.md` §2.1, §2.2.
+Cited by: `docs/design/dfa_engine/dfa_captures_research.md` §2.1, §2.2.
 
 ### [Gal23] Gallant, A. (2023)
 
@@ -443,7 +443,7 @@ ambiguity about what branch to take"*), the `NumCap` capture count, and the
 1,000-instruction abandonment threshold.
 URL: <https://go.dev/src/regexp/onepass.go>. Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.7, §2.11, §3.3;
-`docs/design/dfa_captures_research.md`.
+`docs/design/dfa_engine/dfa_captures_research.md`.
 
 ### [GH14] Gruber, H. & Holzer, M. (2014)
 
@@ -467,7 +467,7 @@ instance of the empty-iteration rule a priority construction must encode.
 URL: <https://github.com/golang/go/issues/46123>.
 `(unverified: read from a search-result summary of the thread, not the full
 thread.)` Accessed 2026-11-12.
-Cited by: `docs/design/dfa_captures_research.md` §2.2.
+Cited by: `docs/design/dfa_engine/dfa_captures_research.md` §2.2.
 
 ### [Hop71] Hopcroft, J. E. (1971)
 
@@ -477,7 +477,7 @@ eds.), Academic Press (1971), pp. 189-196 `(unverified: editors and pages
 from memory; the fetch of the publisher page did not return)`.
 DOI: <https://doi.org/10.1016/B978-0-12-417750-5.50022-1> `(unverified)`.
 First cited 2026-12-01.
-Cited by: `docs/design/min_fast.md` (the complete-function algorithm the
+Cited by: `docs/design/dfa_engine/min_fast.md` (the complete-function algorithm the
 design compares against).
 
 ### [HSdoc] Hyperscan developer reference, "Compiling Patterns" (software documentation, not a paper)
@@ -492,7 +492,7 @@ Vectorscan is a fork and inherits the model.
 URL: <https://intel.github.io/hyperscan/dev-reference/compilation.html>.
 Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.8, §2.11;
-`docs/design/dfa_captures_research.md`.
+`docs/design/dfa_engine/dfa_captures_research.md`.
 
 ### [HSserialize] Hyperscan developer reference, "Serialization" (software documentation, not a paper)
 
@@ -537,7 +537,7 @@ register operations, and the termination proof.
 DOI: <https://doi.org/10.1109/SPIRE.2000.878194>; author's copy
 <http://laurikari.net/ville/spire2000-tnfa.pdf>. Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.3, §2.11;
-`docs/design/dfa_captures_research.md`.
+`docs/design/dfa_engine/dfa_captures_research.md`.
 
 ### [Lau01] Laurikari, V. (2001)
 
@@ -550,7 +550,7 @@ is identified from secondary references ([TDFAwiki], [RegexTDFA],
 [TREreadme]) and from [Tro19]'s own citation of it.)`
 Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.3;
-`docs/design/dfa_captures_research.md`.
+`docs/design/dfa_engine/dfa_captures_research.md`.
 
 ### [MC24] Mamouras, K. & Chattopadhyay, A. (2024)
 
@@ -585,7 +585,7 @@ DOI: <https://doi.org/10.1145/3591262>; publisher record
 <https://www.microsoft.com/en-us/research/publication/derivative-based-nonbacktracking-real-world-regex-matching-with-backtracking-semantics/>.
 Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.6, §2.11, §2.12;
-`docs/design/dfa_captures_research.md`.
+`docs/design/dfa_engine/dfa_captures_research.md`.
 
 ### [Myt09+] Mytkowicz, T., Diwan, A., Hauswirth, M., Sweeney, P. (2009)
 
@@ -621,7 +621,7 @@ of syntax trees in linear time under the POSIX leftmost-longest rule;
 upstream of the POSIX correctness work in [BT21]/[BT22].
 DOI: <https://doi.org/10.1007/978-3-642-18098-9_25>. Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.4, §2.10;
-`docs/design/dfa_captures_research.md`.
+`docs/design/dfa_engine/dfa_captures_research.md`.
 
 ### [Owe09+] Owens, S., Reppy, J., Turon, A. (2009)
 
@@ -675,7 +675,7 @@ backreference conditionals, script runs, scan-substring assertions, `\K`,
 URL: <https://www.pcre.org/current/doc/html/pcre2matching.html>.
 Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.9, §2.11;
-`docs/design/dfa_captures_research.md`.
+`docs/design/dfa_engine/dfa_captures_research.md`.
 
 ### [PCRE2jit] PCRE2 `pcre2jit` documentation (software documentation, not a paper)
 
@@ -716,7 +716,7 @@ characters moves on to the next item. D26: pcrec follows PCRE2.
 URL: <https://lists.exim.org/lurker/message/20200504.084330.2352ea95.es.html>.
 `(unverified: read from a search-result summary of the post.)`
 Accessed 2026-11-12.
-Cited by: `docs/design/dfa_captures_research.md` §2.2.
+Cited by: `docs/design/dfa_engine/dfa_captures_research.md` §2.2.
 
 ### [Pou15] Pous, D. (2015)
 
@@ -751,7 +751,7 @@ URL:
 <https://docs.rs/regex-automata/latest/regex_automata/dfa/onepass/struct.DFA.html>.
 Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.2, §2.11, §3.3;
-`docs/design/dfa_captures_research.md`.
+`docs/design/dfa_engine/dfa_captures_research.md`.
 
 ### [RArevinner] Rust `regex-automata` reverse-inner strategy and its leftmost fix (source, not a paper)
 
@@ -806,7 +806,7 @@ performance bottleneck in the NFA implementation."*
 URL: <https://github.com/google/re2/blob/main/re2/onepass.cc>.
 Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.1, §2.11, §3.3;
-`docs/design/dfa_captures_research.md`.
+`docs/design/dfa_engine/dfa_captures_research.md`.
 
 ### [RegexTDFA] Haskell `regex-tdfa` package (software documentation, not a paper)
 
@@ -819,7 +819,7 @@ and its own caveat that *"regexes with large character classes combined with
 that answered whether a TDFA can do POSIX disambiguation correctly.
 URL: <https://hackage.haskell.org/package/regex-tdfa>. Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.5, §2.11;
-`docs/design/dfa_captures_research.md`.
+`docs/design/dfa_engine/dfa_captures_research.md`.
 
 ### [re2cman] re2c manual (software documentation, not a paper)
 
@@ -831,7 +831,7 @@ syntax section, which documents `*`, `+`, `?` and `{n,m}` and NO lazy
 operator.
 URL: <https://re2c.org/manual/manual_c.html>. Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.4, §2.11, §3.2;
-`docs/design/dfa_captures_research.md`.
+`docs/design/dfa_engine/dfa_captures_research.md`.
 
 ### [re2cIssue208] re2c issue #208, "Is there a way to support Non-greedy match?" (issue tracker, not a paper)
 
@@ -853,7 +853,7 @@ re2c. The fundamental problem is, a DFA may fuse non-greedy and greedy paths
 into one"*, with the example `(a*)|(a*?)`.
 URL: <https://github.com/skvadrik/re2c/issues/208>. Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.4;
-`docs/design/dfa_captures_research.md`.
+`docs/design/dfa_engine/dfa_captures_research.md`.
 
 ### [Saa19+] Saarikivi, O., Veanes, M., Wan, T., Xu, E. (2019)
 
@@ -893,7 +893,7 @@ proofs. The citing lane read this from the later work's own abstract, not
 from a line-by-line comparison.)`
 Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.10;
-`docs/design/dfa_captures_research.md`.
+`docs/design/dfa_engine/dfa_captures_research.md`.
 
 ### [SS14] Sulzmann, M. & van Steenhoven, P. (2014)
 
@@ -963,7 +963,7 @@ URL: <https://arxiv.org/abs/1907.08837>; re2c.org copy
 Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.4, §2.5, §2.11,
 §3.2;
-`docs/design/dfa_captures_research.md`.
+`docs/design/dfa_engine/dfa_captures_research.md`.
 
 ### [Tro20] Trofimovich, U. (2020)
 
@@ -974,7 +974,7 @@ DOI: <https://doi.org/10.1016/j.scico.2020.102510>; author's copy
 <https://re2c.org/2020_trofimovich_re2c_a_lexer_generator_based_on_lookahead_tdfa.pdf>.
 Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.4;
-`docs/design/dfa_captures_research.md`.
+`docs/design/dfa_engine/dfa_captures_research.md`.
 
 ### [Val12] Valmari, A. (2012)
 
@@ -984,7 +984,7 @@ pages from memory; the bound O(n + m log m) in m defined transitions as
 min_fast.md states it is READINGS T1 there, to check against the paper)`.
 DOI: <https://doi.org/10.1016/j.ipl.2011.12.004> `(unverified)`.
 First cited 2026-12-01.
-Cited by: `docs/design/min_fast.md` (the chosen algorithm's program form:
+Cited by: `docs/design/dfa_engine/min_fast.md` (the chosen algorithm's program form:
 two refinable partitions, smaller-half splits).
 
 ### [VL08] Valmari, A. & Lehtinen, P. (2008)
@@ -994,7 +994,7 @@ transition functions", *STACS 2008*, LIPIcs vol. 1, pp. 645-656
 `(unverified: LIPIcs volume and pages from memory)`.
 arXiv: <https://arxiv.org/abs/0802.2826> `(unverified)`.
 First cited 2026-12-01.
-Cited by: `docs/design/min_fast.md` (the chosen algorithm: partial
+Cited by: `docs/design/dfa_engine/min_fast.md` (the chosen algorithm: partial
 transition functions without completion).
 
 ### [Var23+] Varatalu, I. E., Veanes, M., Ernits, J.-P. (2023)

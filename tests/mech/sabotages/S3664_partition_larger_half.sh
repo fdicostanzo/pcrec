@@ -1,5 +1,5 @@
 # S3664 -- [DFA-MIN-FAST] B2, design row S-b (lane minbuild, 2026-12-01;
-# docs/design/min_fast.md §"Sabotage rows"): pcrec_partition_split gives the
+# docs/design/dfa_engine/min_fast.md §"Sabotage rows"): pcrec_partition_split gives the
 # new block index to the MARKED part regardless of size, so the refinement
 # processes the LARGER half of a split.
 #

@@ -596,7 +596,7 @@ on ENG_ATTEMPT: `build_anchored_dfa` is called only on the ENG_UNANCH branch,
 discards a later start — O(n) on a failing call where one anchored run of the attempt
 machine would answer. Taking `AT` there is a real improvement and a MOVER (308 corpus /
 20 bench `DFA_MATCH "search-filter"` artifacts change form; answers identical), which
-is `anchored_match_unwrapped.md` §10's filed "ENG_ATTEMPT's own match-here form" and,
+is `dfa_engine/anchored_match_unwrapped.md` §10's filed "ENG_ATTEMPT's own match-here form" and,
 with LR-G12, one row across three routes (§7.7). L0 is a no-mover, so the cell omits
 `AT`; §8 Q7 carries the mover.
 

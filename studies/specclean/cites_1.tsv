@@ -30,7 +30,7 @@ docs/design/findings/design.md	72	match_api.md ~:2755	match_api.md#stamp-req-byt
 docs/design/findings/design.md	1093	match_api.md §6 change-log line	docs/dev/history/abi_changelog.md	REPOINTED	change log moved
 docs/design/findings/design.md	1607	§6 abi change-log line	docs/dev/history/abi_changelog.md	REPOINTED	change log moved
 docs/design/findings/design.md	1607	match_api.md:~2755	match_api.md#stamp-req-byte	REPOINTED	REQ_BYTE stamp
-docs/design/hyb_reseed.md	148	match_api.md §6's abi-49 paragraph	docs/dev/history/abi_changelog.md abi 49	REPOINTED	abi bump text moved to history
+docs/design/dfa_engine/hyb_reseed.md	148	match_api.md §6's abi-49 paragraph	docs/dev/history/abi_changelog.md abi 49	REPOINTED	abi bump text moved to history
 docs/design/litscan_k82h.md	673	match_api.md:302	match_api.md#abi-guard	REPOINTED	K80 #error text (abi guard)
 docs/design/litscan_k82h.md	674	match_api.md:2299 / §6 change log	match_api.md#abi / docs/dev/history/abi_changelog.md	REPOINTED	abi sentence; change log moved
 docs/design/litscan_k82h.md	320	match_api.md §3.1 (K73/K75)	match_api.md §9.2 #startpos, §3.1 #find-all	REPOINTED	startpos boundary rule moved to 9
@@ -56,9 +56,9 @@ docs/design/locate_finish.md	1019	match_api.md :788-796 / :4829-4839 / :4686-470
 APPROACH.md	179	match_api.md §3.1.1	same	VALID	same topic in new doc
 CHANGELOG.md	8	match_api.md §6	same	VALID	same topic in new doc
 CHANGELOG.md	122	match_api.md §3.1	same	VALID	same topic in new doc
-docs/design/anchored_match_unwrapped.md	31	match_api.md §3.2	same	VALID	same topic in new doc
-docs/design/anchored_match_unwrapped.md	592	match_api.md §6	same	VALID	same topic in new doc
-docs/design/anchored_match_unwrapped.md	959	match_api.md §3.2	same	VALID	same topic in new doc
+docs/design/dfa_engine/anchored_match_unwrapped.md	31	match_api.md §3.2	same	VALID	same topic in new doc
+docs/design/dfa_engine/anchored_match_unwrapped.md	592	match_api.md §6	same	VALID	same topic in new doc
+docs/design/dfa_engine/anchored_match_unwrapped.md	959	match_api.md §3.2	same	VALID	same topic in new doc
 docs/design/artifact_manager.md	44	match_api.md §6.	same	VALID	same topic in new doc
 docs/design/artifact_manager.md	55	match_api.md §3	same	VALID	same topic in new doc
 docs/design/artifact_manager.md	542	match_api.md §6	same	VALID	same topic in new doc

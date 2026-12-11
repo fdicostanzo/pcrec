@@ -1,6 +1,6 @@
 # CPU s (user+sys, /usr/bin/time %U+%S), Linux dev box 7700X, gcc 15.2 -O2, base 6460ba642.
 # moore = the base minimizer (build/pcrec, or the prototype binary under MINFAST_MOORE=1, same code);
-# vl = docs/design/min_fast/vl_prototype_block.c spliced in place of Moore's loop (scratch build).
+# vl = docs/design/dfa_engine/min_fast/vl_prototype_block.c spliced in place of Moore's loop (scratch build).
 pattern	flags	moore	vl	note
 (?:a|b){1,8192}	-o FILE	0.98	0.01	premise test (build/pcrec), perf: 98.08% self pcrec_minimize_dfa + 1.20% memset
 (?:a|b){1,16384}	--engine=dfa	4.04	0.02	vl profile: refine_by 41%, make_state 10%, pcrec_minimize_dfa 9%

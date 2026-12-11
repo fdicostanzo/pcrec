@@ -3025,7 +3025,7 @@ STR	"(a)(a)(a)(a)(a)(a)(a)(a)(a)(?-9)"	1	1	src/parse/registry.c
 STR	"(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(?-10)"	1	1	src/parse/registry.c
 STR	"(an engine axis, not a module: no --features "	1	1	src/core/compile.c
 STR	"(counter-derived) plus the follow do not fit"	1	1	src/gen/emit_vm.c
-STR	"(docs/design/anchored_match_unwrapped.md)"	1	1	src/core/compile.c
+STR	"(docs/design/dfa_engine/anchored_match_unwrapped.md)"	1	1	src/core/compile.c
 STR	"(docs/dev/opt3_dfa_scan_measurement.md)"	1	1	src/core/compile.c
 STR	"(empty class)"	1	1	src/gen/emit_vm.c
 STR	"(eng_brep_design.md S2) or an atomic group's ([M6.4.2])"	1	1	src/gen/emit_vm.c

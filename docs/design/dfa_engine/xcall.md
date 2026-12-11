@@ -4,7 +4,7 @@ Lane `xcalldes`, 2026-10-03. DESIGN ONLY: nothing under `src/`, `lib/`,
 `tests/` or `docs/spec/` changes in this lane. This is round 1 of the
 [OPTLOOP] cycle opened under D144. The row is `docs/dev/plan.md`
 `[OPT-HYB-RESEED-XCALL]`, which has two occurrences. The mechanism it extends
-is `docs/design/hyb_reseed.md`. Its trigger is bench O-81
+is `docs/design/dfa_engine/hyb_reseed.md`. Its trigger is bench O-81
 (`docs/dev/summaries/2026-10-03-bench-o79-o82-notes.md`). Every number in
 §2-§4 is in `studies/hyb_reseed_cal/shape/results/shape_2026-10-03.md`, and
 the probes that produced them are next to it.
@@ -412,7 +412,7 @@ lane's own ssh suite run):
   `clang -O2`, the bench's two compilers.
 - **Subjects.** syntax@0.1 from `shape/regen_bench_subjects.py` (sha-verified
   against the bench manifests), capability's logparse subjects regenerated
-  the same way, and `../subjects.py` for synth-* and lka_*.
+  the same way, and `../../subjects.py` for synth-* and lka_*.
 - **Running.**
   - `taskset -c N` on one core, the same core for all arms.
   - 15 fresh launches per binary, round-robin (I-114: the x86 bimodal

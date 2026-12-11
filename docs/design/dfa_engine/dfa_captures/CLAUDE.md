@@ -1,4 +1,4 @@
-# docs/design/dfa_captures/ — census instruments for dfa_captures_research.md
+# docs/design/dfa_engine/dfa_captures/ — census instruments for dfa_captures_research.md
 
 Compile-side COUNTS only (no subject matched, nothing timed), lane `dfacap`
 2026-11-12. Reads pcrec-bench read-only; writes nothing outside where its

@@ -417,7 +417,7 @@ skip_without_git "$ROOT_DIR" "its two pinned commits (the pre-module reference a
 # PROGRAM BYTES, and that is the difference worth one paragraph. [DD-13],
 # [OPT-1] and [DD-13c] were all scaffolding (the last one plus a struct
 # append), and each of their notes below says so. The PRE-MULTIPLIED DFA
-# TRANSITION TABLE (docs/design/premultiplied_dfa_table.md) changes the DFA
+# TRANSITION TABLE (docs/design/dfa_engine/premultiplied_dfa_table.md) changes the DFA
 # scan's tables, its state variables, its dead test and its transition line on
 # every artifact that CONTAINS such a scan — DFA artifacts and VM HYBRIDS
 # alike, since the hybrid inlines `emit_unanchored`'s own output.
@@ -511,7 +511,7 @@ skip_without_git "$ROOT_DIR" "its two pinned commits (the pre-module reference a
 # pin follows the last src commit rather than the first.
 #
 # [ENG-ABS], 2026-08-29: `abi` 9 -> 10, (B) re-pinned to `14d1feb`. The
-# ANCHORED MATCH-HERE FORM (docs/design/anchored_match_unwrapped.md) gives
+# ANCHORED MATCH-HERE FORM (docs/design/dfa_engine/anchored_match_unwrapped.md) gives
 # every DFA artifact a `<PREFIX>_DFA_MATCH` stamp line, every artifact of
 # EITHER engine an `rx_info.match_form` member, and an artifact that SELECTS
 # the form a file-scope `<prefix>_anchored_state` accessor block, a THIRD

@@ -1,6 +1,6 @@
 # DFA minimization in n log n, as the one partition-refinement primitive ([DFA-MIN-FAST] step 2, PR-1): design
 STATUS: PROPOSED rev 1 (lane minfast2, 2026-12-01; rev 0 lane minfast). Design only; the build of B1+B2 is the next lane (no further design round: manager ruling on r128), followed by a CODE round with a soundness lens on the primitive's contract. Build go: owner 2026-12-01, "min-fast-go: go".
-TREE: rev 0's base B = 6460ba642; rev 1 re-checked at d8fb0df66 (`git diff --stat 6460ba642 d8fb0df66 -- src cli lib tests scripts Makefile` is empty, so every rev 0 `path:line` still holds unless a `[r128 ...]` mark corrects it). Every number carries its command; scratch under `$PCREC_TMPDIR/scratch/minfast/` (rev 0) and `.../minfast2/` (rev 1); evidence committed in `docs/design/min_fast/` (its CLAUDE.md lists it). Review: `docs/dev/reviews/2026-12-01-r128-minfast.md` (critic texts and repros in its directory).
+TREE: rev 0's base B = 6460ba642; rev 1 re-checked at d8fb0df66 (`git diff --stat 6460ba642 d8fb0df66 -- src cli lib tests scripts Makefile` is empty, so every rev 0 `path:line` still holds unless a `[r128 ...]` mark corrects it). Every number carries its command; scratch under `$PCREC_TMPDIR/scratch/minfast/` (rev 0) and `.../minfast2/` (rev 1); evidence committed in `docs/design/dfa_engine/min_fast/` (its CLAUDE.md lists it). Review: `docs/dev/reviews/2026-12-01-r128-minfast.md` (critic texts and repros in its directory).
 
 ## REVISION 1 (2026-12-01, lane minfast2: review r128 applied, every "Manager rulings" disposition)
 
@@ -103,7 +103,7 @@ Non-goals:
 - **(c) The witnesses' bound** is a fixed CPU number checked by `scripts/watchdog -c`, not a number the code under test reports.
 - **Population (K35).**
   - The sweep counts its own population: 7,599 pattern rows and 468 composition files at B; reach 7,023 rows, plus 38 producing composition files.
-  - The MINIMIZATION population inside it is counted by `docs/design/min_fast/reach.py`: 14,911 calls, 1,248 of them merging states.
+  - The MINIMIZATION population inside it is counted by `docs/design/dfa_engine/min_fast/reach.py`: 14,911 calls, 1,248 of them merging states.
   - [r128 READINESS-7] That is the INPUT population. Byte identity checks only the calls whose machine reaches the emitted artifact. A minimize call on a machine that is later abandoned (an auto DFA attempt over budget falling back to the VM, an optional machine dropped, a refusal after minimizing) is counted by reach.py but invisible to the sweep. The number of merging calls that the sweep actually compares is unmeasured.
   - What covers the algorithm itself is (b), plus r128's self-checking binary, which compared Moore and the design form on every call (15,045 of 15,045 equal; simulate.md).
   - reach.py is re-run by the build lane and recorded, not gated (harness minimal).
@@ -163,7 +163,7 @@ Every one of them reads state NUMBERS, so numbering is part of the contract.
 - `perf record -F 1000 ... '(?:a|b){1,8192}'; perf report --no-children`: **98.08% `pcrec_minimize_dfa`**, 1.20% memset, 0.38% `refine_by`.
 - PREMISE HOLDS. (Rev 1's premise test is in the REVISION 1 block.)
 
-### What the machines look like (measured, `docs/design/min_fast/mkprobe.sh` then `reach.py`)
+### What the machines look like (measured, `docs/design/dfa_engine/min_fast/mkprobe.sh` then `reach.py`)
 
 An instrumented scratch copy of minimize.c prints one line per call (`MINPROBE n ncls natoms has_end tagged keys0 rounds final defined cells`).
 - **The quadratic witnesses are chains that are ALREADY minimal; Moore spends n rounds proving it:**
@@ -174,7 +174,7 @@ An instrumented scratch copy of minimize.c prints one line per call (`MINPROBE n
   - `(?:a|b){1,2048}`: 2,048-2,049 defined of 4,098 cells;
   - `((a)|ab){1000}c`: 3,001 of 8,008 on its second machine.
   The transition function is partial in practice, not only in type.
-- **Over the corpus** (`python3 -I docs/design/min_fast/reach.py TREE OUT/pcrec_probe OUT`, under `scripts/boxlock run`; `reach.log`):
+- **Over the corpus** (`python3 -I docs/design/dfa_engine/min_fast/reach.py TREE OUT/pcrec_probe OUT`, under `scripts/boxlock run`; `reach.log`):
   - 7,599 pattern rows;
   - **14,911 minimize calls, 1,248 of them merging states**;
   - max rounds 4,002;
@@ -256,7 +256,7 @@ Not chosen:
    - [r128 READINESS-9 (6)] Do NOT touch `src/ir/dfa.c`'s own `has_end` field (:1647, "a `pos == n`-only view must be computed") or sabotage row S1159 (`S1159_has_end_ignores_absent_next.sh`). It is an unrelated name in another file.
 
 **Measured, not only argued.**
-- The prototype (`docs/design/min_fast/vl_prototype_block.c`, built by `mkprobe.sh` into a scratch compiler) was compared against `build/pcrec` at B:
+- The prototype (`docs/design/dfa_engine/min_fast/vl_prototype_block.c`, built by `mkprobe.sh` into a scratch compiler) was compared against `build/pcrec` at B:
   `scripts/boxlock run --label minfast-protosweep -- python3 scripts/emit_sweep.py --ref-bin build/pcrec --bin $S/probe/pcrec_vl --streams c-default,composition --jobs 4 --out $S/sweep`
   - self-check PASSED;
   - real run: **c-default population 7,599, reach 7,023, movers 0, asymmetric 0; composition 468 files, 38 producing, 88 artifacts, movers 0** (`protosweep.log`, 67.6 s).
@@ -355,17 +355,17 @@ int pcrec_refine_coarsest(Scope *sc, const PcrecRefineIn *in, int *block_of);
 | `ctx_atoms` (:381) | groups classes by context membership vector, atoms SORTED by vector value, with the empty vector present even when unrealized | NO | [r128 COMPLEXITY-5: reason corrected] its numbering contract is by key VALUE (sorted), not by lowest element, and its `atomvec` values are themselves output; expressing it through the primitive needs a key sort after, a second rule beside the primitive's. (Rev 0's "universe at most 16 atoms" was wrong: the elements are the ncls byte classes plus the island's nchr atoms; 16, PCREC_MAX_CTX_ATOMS, bounds the BLOCKS.) Cost Θ((ncls + nchr)·(nctx + 16)), nothing superlinear |
 | `island_atoms` (:504) | segments of the code space between cut points, grouped by set-membership vector; the vectors are themselves output (`chrvec`) | NO | its universe is intervals over 0x80..0x10FFFF, not elements; the vectors must be computed anyway for `chrvec`, after which grouping is a lookup; the primitive would add work, not remove it |
 | `pcrec_clskit_atoms` (src/gen/clskit.c:492-523) [r128 COMPLEXITY-5: added] | the shared byte->atom table over `nset` byte sets: an atom is a distinct per-byte SIGNATURE, interned by `intern_records`, numbered by first occurrence over bytes 0..255 | NO | the per-byte signatures are needed anyway to build each class's 64-bit atom mask (clskit.c:517-521), so grouping is a by-product of work it must do (island_atoms' reason); the primitive would add work. Same canonical rule, so a future change of mind is answer-free |
-| a checker's own sets (checkers/checkers.md §3.5's "fourth `refine_by` call kind") | not built | YES when built, through [REFINE-BY-PRIM] | it is a `refine_by` call; the checker's sets are exactly the repeated-set multiset the dedupe serves (r128 "Freeze drift") |
+| a checker's own sets (../checkers/checkers.md §3.5's "fourth `refine_by` call kind") | not built | YES when built, through [REFINE-BY-PRIM] | it is a `refine_by` call; the checker's sets are exactly the repeated-set multiset the dedupe serves (r128 "Freeze drift") |
 
-### The op-list seam (checkers/checkers.md "The refinement input"; [ENG-TDFA]; not built)
+### The op-list seam (../checkers/checkers.md "The refinement input"; [ENG-TDFA]; not built)
 
 **What a label is.** A transition's LABEL is whatever makes two transitions interchangeable.
 - Today minimize.c interns label = column: 0..ncls-1, EOL = ncls, END = ncls+1.
 - When transitions carry operation lists, minimize.c interns label = (column, op-list id). That is a dense id from a small table, or `column * nops + opid` when that fits.
 
-**Why partiality is enough.** Take two states whose `a`-transitions reach equivalent blocks with different operations. They then sit in different `(a, ops)` cords, and neither has the other's label, so partiality splits them. That is exactly checkers/checkers.md's rule (verbatim): "Two states with equal targets and different operations never merge".
+**Why partiality is enough.** Take two states whose `a`-transitions reach equivalent blocks with different operations. They then sit in different `(a, ops)` cords, and neither has the other's label, so partiality splits them. That is exactly ../checkers/checkers.md's rule (verbatim): "Two states with equal targets and different operations never merge".
 
-**Accept-side operations.** Final ops, and the accept record compared via `accept_same` (checkers/checkers.md rev 1 :357), enter the INITIAL partition the same way the accept value does: as further refining sets, or a caller-built `init`. They never need a primitive change.
+**Accept-side operations.** Final ops, and the accept record compared via `accept_same` (../checkers/checkers.md rev 1 :357), enter the INITIAL partition the same way the accept value does: as further refining sets, or a caller-built `init`. They never need a primitive change.
 
 **The contract clauses still hold.** By contract (b), an interned but unused (column, op) label makes no cord.
 
@@ -433,7 +433,7 @@ Each row's verdict is read as DETECTED. `REACH_ONLY=1` is additionally run for S
 | `(?:a|b){1,30000}` | `--engine=dfa` | 13.60 s | 0.05 s | 5.66 s | 1 s CPU | `RX_ENGINE_SEL "forced"` |
 | `(?:get|post|put|delete|patch){1,1000}` reverse machine MERGES (28,001 -> 26,001 at k=2000) | `--engine=dfa` | 1.84 s (rev 0, auto, k=1000) | 0.36 s (rev 0) | | none: see below | |
 
-Medians of 3 (`docs/design/min_fast/wit_r1.tsv`, its header has the command; load 2.5-3.6). At 16384 (rev 0's size) S-b took only 1.71-1.80 s on `(?:a|b)`, the 1.85x margin r128 flagged.
+Medians of 3 (`docs/design/dfa_engine/min_fast/wit_r1.tsv`, its header has the command; load 2.5-3.6). At 16384 (rev 0's size) S-b took only 1.71-1.80 s on `(?:a|b)`, the 1.85x margin r128 flagged.
 
 - **The bound is 1 s CPU**, Frank's "at least under a second".
   - The fixed code is 20x under it on both rows (0.05 s), so even ubuntubudu's 2.6x slower core leaves about 7.7x.
@@ -461,7 +461,7 @@ Rev 0 said: lower both budgets to "~3x the slowest legitimate case" (~0.2-0.3 s)
 **Results.**
 - Both runs: 42 PASS, `checks failed: 0`, `checks inconclusive: 0`.
 - Load 2.1-4.2 (16 cores).
-- Every call is in `docs/design/min_fast/retime_r1.tsv`, with its budget.
+- Every call is in `docs/design/dfa_engine/min_fast/retime_r1.tsv`, with its budget.
 
 | budget | cells | slowest today (Moore) | slowest after (prototype) | which cell is slowest after |
 |---|---|---|---|---|
@@ -571,7 +571,7 @@ Its **prerequisites**, stated here and not designed in full:
 
 ## Unlocks (filed with triggers, not built) [r128 COMPLEXITY-6]
 
-- **Island machines minimized** (dfamemo.c:156, ucp_design.md §3.1 GEN-3).
+- **Island machines minimized** (dfamemo.c:156, ../ucp_design.md §3.1 GEN-3).
   - The primitive takes any label count, so an island machine's `ncls + nchr` columns are just labels.
   - It MOVES bytes (island machines shrink), so it is not this row.
   - Trigger, a named measurement: mincensus's method run over the `-e utf8` corpus rows, counting island machine states before and after a scratch minimization (`mkprobe.sh`'s MINPROBE line on a copy that drops the `!d->island` guard). Its abi bump goes by ritual.
@@ -586,7 +586,7 @@ Cross-reference (not an unlock): [AUTOMATON-KIT]'s "ONE partition refinement" is
 
 ## Prototype (how the measured claims were made)
 
-`bash docs/design/min_fast/mkprobe.sh TREE $S/probe` builds two scratch compilers from TREE's `build/obj`. No file under TREE is written.
+`bash docs/design/dfa_engine/min_fast/mkprobe.sh TREE $S/probe` builds two scratch compilers from TREE's `build/obj`. No file under TREE is written.
 - `pcrec_probe`: B's minimizer plus the MINPROBE line.
 - `pcrec_vl`: the prototype block spliced in before Moore's loop. `MINFAST_MOORE=1` runs the old loop in the same binary.
 

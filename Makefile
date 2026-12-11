@@ -772,7 +772,7 @@ test-codegen: all
 	    'bash tests/codegen/run_opt_werror.sh'
 
 # [OPT-3] the PRE-MULTIPLIED DFA TRANSITION TABLE's own checks
-# (docs/design/premultiplied_dfa_table.md). Its OWN section rather than a
+# (docs/design/dfa_engine/premultiplied_dfa_table.md). Its OWN section rather than a
 # fourth script in `test-codegen`'s group above, for the reason
 # `run_endvar_identity.sh` runs under `test-assertions` and
 # `run_ir_listing.sh` under `test-vm`: `make smoke` includes `test-codegen`
@@ -805,7 +805,7 @@ test-cand-oracle: all
 	CC='$(CC)' bash tests/codegen/run_cand_oracle.sh
 
 # [ENG-ABS] the ANCHORED MATCH-HERE form's own checks
-# (docs/design/anchored_match_unwrapped.md). Its OWN section rather than a
+# (docs/design/dfa_engine/anchored_match_unwrapped.md). Its OWN section rather than a
 # fifth script in `test-codegen`'s group above, on `test-premul-table`'s
 # measured argument: `make smoke` includes `test-codegen` and is already at
 # its 60s target, and this script sweeps the whole corpus AND builds a second

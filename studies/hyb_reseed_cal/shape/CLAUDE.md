@@ -1,7 +1,7 @@
 # studies/hyb_reseed_cal/shape/ — the O-81 slow-cell attribution probes
 
 Lane `xcalldes` (2026-10-03, design only). The probes behind
-`docs/design/xcall.md` §2-§4: what the bench's O-81 slow cells actually pay,
+`docs/design/dfa_engine/xcall.md` §2-§4: what the bench's O-81 slow cells actually pay,
 and the emitted-form variants priced against `-fno-hyb-reseed`. Scratch
 tier; nothing here is built by `make` or run by `make test`.
 

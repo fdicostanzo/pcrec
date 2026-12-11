@@ -11386,7 +11386,7 @@ static void vm_plan_entry(Vm *v, const VmPlan *pl, VmEntry *en)
 
 /* ---- [OPT-HYB-RESEED] THE HYBRID RETRY'S RE-SEED DECISION ---------------
  *
- * docs/design/hyb_reseed.md is the note; docs/spec/tuning.md §2.35 the
+ * docs/design/dfa_engine/hyb_reseed.md is the note; docs/spec/tuning.md §2.35 the
  * contract. After a failed attempt the hybrid's loop either STEPS to the
  * next character or asks the prefilter again (RE-SEEDS). A failed attempt
  * can only follow a prefilter answer when the prefilter's language is larger

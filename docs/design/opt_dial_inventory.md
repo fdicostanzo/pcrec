@@ -386,7 +386,7 @@ does not exist.
 **Measured on both axes:**
 
 - Time: **1.794x** on the shipped emitter
-  (`docs/design/premultiplied_dfa_table.md` §13), revising STEP 1's 1.276x
+  (`docs/design/dfa_engine/premultiplied_dfa_table.md` §13), revising STEP 1's 1.276x
   (`docs/dev/opt3_dfa_scan_measurement.md`).
 - Size: denying (the indexed form) is **~22-25% smaller** on every
   DFA-scan-bearing pattern (`docs/dev/artifact_size_census.md` item 2) — i.e.

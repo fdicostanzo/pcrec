@@ -52,7 +52,7 @@ those. **The start is unneeded only when the machine is UNWRAPPED and run
 from `ctx->pos`.** A runtime "anchored" flag on the existing tables cannot
 reach this — the start-anywhere self-loop is baked into the subset
 construction and the merged states erase which start a thread came from
-(DD-7 / `backtracking_vm/engine_m4.md` §7.3: the wrap is STRUCTURAL).
+(DD-7 / `../backtracking_vm/engine_m4.md` §7.3: the wrap is STRUCTURAL).
 
 The number to beat, from `opt2m` §(a): **at or below the VM on matching
 subjects, ~0.57× on short valid emails**, and a failing match-here that is
@@ -369,7 +369,7 @@ target is at-or-better than the isolation's 1.046× / 0.571×.
 
 ### 5.1 It is a SELECTION, spelled as axis G
 
-`emitter_form.md`'s six axes are candidate lists whose chosen object's
+`../emitter_form.md`'s six axes are candidate lists whose chosen object's
 `name` IS the stamp value, so a stamp cannot disagree with the emitted body.
 This row adds **axis G — the MATCH-HERE FORM**, two objects:
 

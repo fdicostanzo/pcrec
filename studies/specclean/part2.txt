@@ -1,7 +1,7 @@
 docs/design/patfacts/design.md
 docs/design/poss_arms.md
 docs/design/prefilter_count_independence.md
-docs/design/premultiplied_dfa_table.md
+docs/design/dfa_engine/premultiplied_dfa_table.md
 docs/design/variables_and_replace/replace_design.md
 docs/design/reqpos_2b.md
 docs/design/revend.md
@@ -18,7 +18,7 @@ docs/design/utf_valid_design.md
 docs/design/variables_and_replace/variables_common.md
 docs/design/variables_and_replace/variables_pattern.md
 docs/design/variables_and_replace/variables_roadmap.md
-docs/design/xcall.md
+docs/design/dfa_engine/xcall.md
 docs/dev/coding_guide.md
 docs/dev/decisions.md
 docs/dev/dev_journal.md

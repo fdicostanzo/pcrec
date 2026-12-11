@@ -1126,7 +1126,7 @@ src/core/compile.c	1902	STR	"the optional anchored match-here machine"	size_drop
 src/core/compile.c	1903	STR	"loses the [OPT-2] fast path -- <prefix>_match "	"loses the [OPT-2] fast path -- <prefix>_match "
 src/core/compile.c	1904	STR	"falls back to search-and-filter, which the "	"falls back to search-and-filter, which the "
 src/core/compile.c	1905	STR	"anchored machine exists specifically to avoid "	"anchored machine exists specifically to avoid "
-src/core/compile.c	1906	STR	"(docs/design/anchored_match_unwrapped.md)"	"(docs/design/anchored_match_unwrapped.md)");
+src/core/compile.c	1906	STR	"(docs/design/dfa_engine/anchored_match_unwrapped.md)"	"(docs/design/dfa_engine/anchored_match_unwrapped.md)");
 src/core/compile.c	1908	STR	"the premultiplied DFA transition table"	size_drop_note("the premultiplied DFA transition table",
 src/core/compile.c	1909	STR	"slower per-byte scan dispatch, measured ~1.27x "	"slower per-byte scan dispatch, measured ~1.27x "
 src/core/compile.c	1910	STR	"on scan-bound subjects "	"on scan-bound subjects "

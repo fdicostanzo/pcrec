@@ -1,7 +1,7 @@
 # S189 (S-ENGABS1) — [ENG-ABS] THE ANCHORED MACHINE'S ACCEPT DISCIPLINE, BROKEN
 # BY ONE TOKEN, AND EVERY .rxt CELL IN THE TREE STAYS GREEN.
 #
-# `docs/design/anchored_match_unwrapped.md` §3.3 is the row's identity
+# `docs/design/dfa_engine/anchored_match_unwrapped.md` §3.3 is the row's identity
 # argument, and its last paragraph names the two machines' `prune` settings as
 # load-bearing IN OPPOSITE DIRECTIONS: the anchored machine must PRUNE (D3's
 # accept-pruning is what makes its last accept the LEFTMOST-FIRST end rather

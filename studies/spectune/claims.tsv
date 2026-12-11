@@ -324,7 +324,7 @@ old_section	old_unit	old_line	old_text	disposition	new	note
 2.34	5	3231	**What it changes.** `.rodata`: 256 bytes in place of `32N`. The	KEPT	2.34¶2	
 2.34	6	3236	**The stamp.** `<PREFIX>_VM_CLS_ATOMS` is the shared table's atom count,	KEPT	2.34¶3	
 2.34	7	3240	**Denied** (by this flag, or by `-fno-cls-kit`, which denies the whole kit),	KEPT+HISTORY	2.34¶1, 2.33¶6	
-2.35	1	3247	**[OPT-HYB-RESEED], `abi` 49 (`docs/design/hyb_reseed.md`).	KEPT+HISTORY	2.35¶1, 2.35¶4	
+2.35	1	3247	**[OPT-HYB-RESEED], `abi` 49 (`docs/design/dfa_engine/hyb_reseed.md`).	KEPT+HISTORY	2.35¶1, 2.35¶4	
 2.35	2	3254	**What it is.** A hybrid seeds each search from its DFA prefilter. When an	KEPT	2.35¶1	
 2.35	3	3257	- it STEPS to the next character and attempts there, or	KEPT	2.35¶1	
 2.35	4	3258	- it RE-SEEDS, asking the prefilter where the next candidate starts.	KEPT	2.35¶1	

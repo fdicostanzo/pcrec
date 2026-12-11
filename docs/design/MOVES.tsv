@@ -25,3 +25,11 @@ docs/design/mrl_impl/	docs/design/backtracking_vm/mrl_impl/	2026-12-11
 docs/design/m46a_impl/	docs/design/backtracking_vm/m46a_impl/	2026-12-11
 docs/design/k24bisect_impl/	docs/design/backtracking_vm/k24bisect_impl/	2026-12-11
 docs/design/m46e_impl/	docs/design/backtracking_vm/m46e_impl/	2026-12-11
+docs/design/anchored_match_unwrapped.md	docs/design/dfa_engine/anchored_match_unwrapped.md	2026-12-11
+docs/design/dfa_captures_research.md	docs/design/dfa_engine/dfa_captures_research.md	2026-12-11
+docs/design/dfa_captures/	docs/design/dfa_engine/dfa_captures/	2026-12-11
+docs/design/min_fast.md	docs/design/dfa_engine/min_fast.md	2026-12-11
+docs/design/min_fast/	docs/design/dfa_engine/min_fast/	2026-12-11
+docs/design/premultiplied_dfa_table.md	docs/design/dfa_engine/premultiplied_dfa_table.md	2026-12-11
+docs/design/hyb_reseed.md	docs/design/dfa_engine/hyb_reseed.md	2026-12-11
+docs/design/xcall.md	docs/design/dfa_engine/xcall.md	2026-12-11

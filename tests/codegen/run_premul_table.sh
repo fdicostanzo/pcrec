@@ -5,7 +5,7 @@
 # =========================================================================
 # WHAT IS BEING DEFENDED
 # =========================================================================
-# `docs/design/premultiplied_dfa_table.md`. A DFA scan's transition cell holds
+# `docs/design/dfa_engine/premultiplied_dfa_table.md`. A DFA scan's transition cell holds
 # `next_state * classes` rather than `next_state`, so the emitted step is
 #
 #     forward_state = rx_forward_next_state[forward_state + rx_forward_byte_class[subject[scan_position++]]];

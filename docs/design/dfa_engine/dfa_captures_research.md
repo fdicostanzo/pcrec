@@ -9,7 +9,7 @@ Rulings in force: research only ("It's not the right time to act on");
 scheduled "not a priority"; D26 makes capture offsets exact (tier 1); D194
 sets: this memo feeds a future set and starts nothing.
 
-Census instruments and outputs: `docs/design/dfa_captures/` (its own
+Census instruments and outputs: `docs/design/dfa_engine/dfa_captures/` (its own
 CLAUDE.md). Plan-row and decision proposals are in §7; the manager files them.
 
 ## Goals
@@ -119,10 +119,10 @@ real risk.
 | One-pass reach: 31.46% of capture-bearing corpus patterns (29.41% of the 17 capture-forced capability hybrids); UTF-8 barely moves it; `pcrec_altcls` adds 3.16 points | `onepass_census.md` M-A | SETTLED. NEW reading: 543 of the 1,173 capture-bearing patterns were excluded by node KIND (lookaround, backref, call), so among patterns a capture DFA could serve at all, reach is 369 / 630 = **59%** (INFERRED arithmetic from that table) |
 | The VM pass's share of time: throughput median 0.00%, match regime median 32.75% on tiny subjects (confounded by per-call overhead); verdict SPLIT | `onepass_census.md` M-B; [CAPTURES-DFA-MB] | SETTLED; that row's trigger is reused in §6 |
 | A successful exact hybrid makes the VM's leading fixed-width, choice-free segment redundant; the WHOLE program for `det_all` (164 of 569 exact hybrids, 29%); measured x1.13 match-dense, x1.00 sparse | `docs/design/pf_know.md` §0; D142 item 1 | SETTLED; `det_all` is Stage 1's trivial member |
-| [CAPS-KNOWN]: tag-determinism per accepting state; partial finish plus VM resume; GENERAL FORM = partial evaluation of the VM over proven bytes | plan row [CAPS-KNOWN]; `start_landing.md` U1 | SETTLED as a row; NEW reading in §4.4: it is a restriction of the tagged construction |
+| [CAPS-KNOWN]: tag-determinism per accepting state; partial finish plus VM resume; GENERAL FORM = partial evaluation of the VM over proven bytes | plan row [CAPS-KNOWN]; `../start_landing.md` U1 | SETTLED as a row; NEW reading in §4.4: it is a restriction of the tagged construction |
 | [ENG-TDFA]: two uses, START tags (the general form of start-landing) and CAPTURE tags; first step when opened = a study by measurement against leftmost-first semantics | plan row [ENG-TDFA] | SETTLED; this memo is that study's literature and census half |
 | Compound tool: "DFA LOCATE + VM FINISH" is client 2; one captures array across parts (D163 add. 3); a DFA part produces no group spans except where derivable | D163 add. 1-3 | SETTLED; a tagged DFA is exactly a DFA part that DOES produce spans |
-| Lookarounds become DFA-able through ONE checker product with (start, read) rows; captures inside a lookaround body keep the VM unless the finishing pass honours them | `cond_family.md` §2.1 (P8, P11, P12), §3 (M4, M7), §5 | SETTLED; §3.1 counts the overlap |
+| Lookarounds become DFA-able through ONE checker product with (start, read) rows; captures inside a lookaround body keep the VM unless the finishing pass honours them | `../cond_family.md` §2.1 (P8, P11, P12), §3 (M4, M7), §5 | SETTLED; §3.1 counts the overlap |
 | D3: forward DFA states are priority-ordered NFA state lists; leftmost-first spans (greedy and lazy) from a pure DFA; "Revisit-when: captures (M4) need tagged automata or VM anyway" | decisions.md D3; `src/ir/dfa.c` header | SETTLED, and §2.2's main lever |
 
 **Stop rule applied:** the survey answers "who does it and how" in full, so §2
@@ -279,7 +279,7 @@ captures"):
 |---|---|---|---|---|
 | **captures ONLY** (`--no-captures` gives the DFA) | **815** | 793 | **22** | a capture-assigning DFA (this memo) |
 | captures + lookaround only, capture outside the lookaround (TEXT) | 37 (+6 `(*positive_lookahead:` etc. spellings) | 36 | 1 | capture DFA AND [COND-FAMILY]'s checker product, both |
-| captures + lookaround only, a capture INSIDE the lookaround (TEXT) | 88 | 88 | 0 | neither: a lookahead's captures come from an atomic sub-match, VM (`cond_family.md` M7) |
+| captures + lookaround only, a capture INSIDE the lookaround (TEXT) | 88 | 88 | 0 | neither: a lookahead's captures come from an atomic sub-match, VM (`../cond_family.md` M7) |
 | captures + lookaround + another cause (TEXT) | 98 | 97 | 1 | not by these two steps |
 | captures + backreference | 369 | 359 | 10 | never (a DFA cannot express it) |
 | captures + call/recursion (not spliceable) | 60 | 57 | 3 | never |
@@ -325,7 +325,7 @@ and syntax's seven group/recursion-spelling rows (calls that splice).
 | a capture repeated (quantified, or inside a quantified group) | 296 (36%) | TEXT | last-iteration semantics: register COPIES (Stage 2) unless one-pass |
 | a counted repeat `{n,m}` anywhere | 251 (31%) | TEXT | pcrec's NFA expands counts, so tags are duplicated per copy ([BT22] avoids desugaring for this reason) |
 | one-pass (no ambiguity at any choice, anchored) | about 59% of KIND-eligible capture-bearing patterns | `onepass_census.md`, INFERRED arithmetic §1 | copy-free: each transition writes a position into a fixed slot |
-| fully fixed-offset (`det_all`): every capture at a constant offset from start or end | 164 of 569 exact hybrids (29%); [CAPS-KNOWN]: 85 corpus + 3 bench | `pf_know.md` §4; [CAPS-KNOWN] | no registers at all: constants added to the window bounds |
+| fully fixed-offset (`det_all`): every capture at a constant offset from start or end | 164 of 569 exact hybrids (29%); [CAPS-KNOWN]: 85 corpus + 3 bench | `../pf_know.md` §4; [CAPS-KNOWN] | no registers at all: constants added to the window bounds |
 | captures that need only the match bounds (a single group around the whole match, e.g. syntax `(cat)`) | inside the fixed-offset class | — | zero cost: group 1 = group 0 |
 
 So, roughly: about a fifth to a third of the 815 need nothing but constant
@@ -397,14 +397,14 @@ product unchanged, so "captures outside a capture-free lookaround" composes
 PCRE2 sets them from the body's first successful (atomic) sub-match at that
 position, which may extend past the main match, and only if the assertion
 succeeds. A tagged checker would need its own priority order and a commit
-point. That stays VM (`cond_family.md` M7, honour-on-close), as does a
+point. That stays VM (`../cond_family.md` M7, honour-on-close), as does a
 non-atomic lookaround with captures (P11).
 
 ### 4.6 `\K`, alternation-reset, named groups, partial matches
 
 - **`\K`**: a start mark is a tag on group 0's start (the last `\K` executed on
   the winning path wins, ordinary tag semantics). This is [ENG-TDFA]'s
-  START-tag use and `cond_family.md` M8. It would move 14 + 74 VM rows. A
+  START-tag use and `../cond_family.md` M8. It would move 14 + 74 VM rows. A
   `\K` inside a lookaround is refused today and stays so.
 - **Alternation-reset `(?|...)`** (refused, [BRANCH-RESET]): numbering only.
   Two arms writing the same slot is natural for registers.
@@ -483,7 +483,7 @@ is K17/K18 territory; and sabotage rows for the tag ops.
 
 | stage | what | size (rough, by analogy with prefilter-class features; not estimated line by line) | frees (from §3) | D77 trigger |
 |---|---|---|---|---|
-| **0** | compile-only COUNTING probe in `studies/` or `docs/design/dfa_captures/` (links libpcrec, no `src/` edit): build the tagged priority construction for the 815 + 43 rows, report tagged/untagged states, registers, copies per transition, the copy-free share, and differential spans against the VM on the corpus subjects | one opus lane | nothing; it tests §2.2's INFERRED claim and prices Stages 1-2 | [CAPTURES-DFA-MB]'s trigger (match-dense bench cell, hybrid VM share at least 10% of time on Linux) OR Frank's word |
+| **0** | compile-only COUNTING probe in `studies/` or `docs/design/dfa_engine/dfa_captures/` (links libpcrec, no `src/` edit): build the tagged priority construction for the 815 + 43 rows, report tagged/untagged states, registers, copies per transition, the copy-free share, and differential spans against the VM on the corpus subjects | one opus lane | nothing; it tests §2.2's INFERRED claim and prices Stages 1-2 | [CAPTURES-DFA-MB]'s trigger (match-dense bench cell, hybrid VM share at least 10% of time on Linux) OR Frank's word |
 | **1** | copy-free tagged construction, anchored, in the hybrid window; admission = no register copies (one-pass and fixed-offset, `det_all` and the [CAPTURES-DFA-MB] whole-program skip folded in) | one large opus lane + D6 panel + D27 tag corpus; abi event | about 60% of the 815 (INFERRED), including the 5 one-pass capability hybrids | Stage 0 shows copy-free reach of at least ~30% of the 815 and no differential mismatch |
 | **2** | registers with copies (general leftmost-first TDFA with lookahead and register allocation) | a second large lane; the correctness risk lives here (§4.3) | the remaining ambiguous captures-only rows within caps (up to about 330) | Stage 1 shipped AND a bench cell among the ambiguous rows (moment-iso8601, ipv4: M-B's "has a target" rows) |
 | **3** | with [COND-FAMILY]'s checker product: tags in the main component | small once both exist | 43 rows (bench 1) | both pieces built |
@@ -537,7 +537,7 @@ possessives on the DFA, a separate question.
 
 ## 7. Proposed plan-row and decision changes (the manager files)
 
-- **[ENG-TDFA]**: add `refs: docs/design/dfa_captures_research.md`, and a
+- **[ENG-TDFA]**: add `refs: docs/design/dfa_engine/dfa_captures_research.md`, and a
   `next:` line: "Stage 0 counting probe (§5.4) on [CAPTURES-DFA-MB]'s
   trigger; one construction with copy-free admission first; no separate
   one-pass engine." Keep it unscheduled.
@@ -558,12 +558,12 @@ possessives on the DFA, a separate question.
 
 ## Evidence and reproduction
 
-- `docs/design/dfa_captures/census.py`: population and the two passes;
+- `docs/design/dfa_engine/dfa_captures/census.py`: population and the two passes;
   `classify.py` and `classify_out.txt`: §3.1; `shape.py` and `shape_out.txt`:
   §3.2; `capture_forced.tsv`: the 1,557 capture-forced rows with their pass-2
   answers.
 - Run: `PCREC=build/pcrec TESTS=tests BENCH=<pcrec-bench>/bench nice -n 10
-  python3 docs/design/dfa_captures/census.py > census.tsv`, then
+  python3 docs/design/dfa_engine/dfa_captures/census.py > census.tsv`, then
   `python3 classify.py census.tsv` and `python3 shape.py census.tsv`.
 - Premise check (brief): `build/pcrec --emit-facts -p rx --pattern '(a+)(b+)'`
   prints `RX_ENGINE "vm"`, `RX_ENGINE_WHY "capture group at pattern offset 0"`.

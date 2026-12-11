@@ -1089,7 +1089,7 @@ static bool fit_collapse_applies(const FitSel *s)
  * ladder again, one budget over. K53: the artifact was refused by
  * an emitted-size cap and it CONTAINS a machine whose own design
  * says its cost is never allowed to become a diagnostic
- * (`docs/design/anchored_match_unwrapped.md` §2/§5.2). Drop it and
+ * (`docs/design/dfa_engine/anchored_match_unwrapped.md` §2/§5.2). Drop it and
  * re-emit; the caller gets an artifact that answers identically
  * and pays [OPT-2]'s reverse pass in `<prefix>_match`, which is
  * strictly better than the refusal it gets today.

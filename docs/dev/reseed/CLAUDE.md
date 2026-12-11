@@ -1,6 +1,6 @@
 # docs/dev/reseed/ — [OPT-HYB-RESEED]'s instruments and results
 
-Lane `reseed`, 2026-09-29. The design is `docs/design/hyb_reseed.md` and the
+Lane `reseed`, 2026-09-29. The design is `docs/design/dfa_engine/hyb_reseed.md` and the
 delivery record is `docs/dev/lanes/reseed_report.md`. Everything here was
 run against a branch-point compiler built from `git archive` into the
 session scratchpad, never from a checkout.
