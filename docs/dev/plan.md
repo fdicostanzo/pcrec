@@ -112,14 +112,9 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: [ARCH-STEP]; docs/design/plan_row_bodies/KIT-ARCH-STEP.md; memfn/docs/requests.md (R-49); .claude/skills/pcrec-memfn-manager; pcrec-architect; pcrec-critic (mode arch)
   - [KIT-NEONV] STATE:started — kit: the V form on aarch64/NEON (R-48), SIMD layer only, off by default
     filed: 2026-12-10 owner BUILD GO ("NEON V: go") on docs/design/memfn/neon_v.md rev 2.2 (lane/memfn-neonv f7a55c08c; reviews r209, r212, r214)
-    status (2026-12-10): build started on the Mac: N0 (check fixes + one diff primitive) and N1 (V levels table, 0 movers at x86); main's P1 = [MF-INC-LEVEL] before N2
+    status (2026-12-10): build started on the Mac: N0 (check fixes + one diff primitive) and N1 (V levels table, 0 movers at x86); P1 landed 88125ae57 ([MF-INC-LEVEL]); N2 may start
     next: N2 the NEON row (abi event per D207; spec match_api §6.3.10/§10.7; bench Q-1 inbox); N3 G2-V arm64 + D27 author + sabotage rows (S4500-S4519 reserved); N4; C6-N timing in a cleared window; pcrec-bench (D147 add. 8.1)
     refs: memfn/docs/requests.md R-48; D147 add. 8, 8.1; D204 add. 1; [KIT-WINSPLIT] (its base); open owner Q-3 (Apple clang loss) at the timing verdict
-    - [MF-INC-LEVEL] STATE:not-started — kit include lines follow the target LEVEL, not a placed region (NEON V's P1)
-      filed: 2026-12-10 kit (NEON V rev 2.2 PREM-11 / P1; notice 8b4cb6c82 on lane/memfn-r51); owner go "NEON V: go"
-      status (2026-12-10): not started; src/gen/memfn_targets.c writes MF_INC include lines only where a target REGION was placed; armv8-a has none, so <arm_neon.h> would never be emitted; class: "has a region" stands in for "has a level" (4 grep sites)
-      next: a small main lane before [KIT-NEONV] N2: fix the class at all 4 sites, 0 movers at x86 (byte identity), a check red on the old shape
-      refs: [KIT-NEONV]; docs/design/memfn/neon_v.md (P1); memfn/docs/responses.md
   - [KIT-CLASSJUMP] STATE:started — kit: a class-run JUMP form for the COVER site (R-52), design first
     filed: 2026-12-10 owner ("class-jump-design: yes with the fourth arm"); study lane/memfn-classscan 4ecad482a (Mac, non-binding: ~30x on text at \d{32})
     status (2026-12-10): design lane next (kit); four arms (today, D-hors, B scalar jump, B + SIMD verify), Linux first

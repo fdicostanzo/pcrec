@@ -4732,3 +4732,4 @@ never edited afterwards.
 - `rd27fix_report.md` — fixes for review r219 on the scan-restart D27 corpus (2026-12-11, lane rd27fix; branch restartd27).
 - `rd27rch_report.md` — scan-restart D27 corpus reach floor and runner hygiene (2026-12-11, lane rd27rch; proposes [UTF8-RESTART-CELLS], [RESTART-REACH-MATRIX]).
 - `land1211c_report.md` — landing of restartd27 (scan-restart D27 corpus, 332 cases, reach floor 15) on main (2026-12-11, lane land1211c, sonnet; clean merge, stale libpcrec.a link failure cleared).
+- `land1211d_report.md` — landing of p1inc ([MF-INC-LEVEL], NEON V P1) and arfresh (fresh library archive) on main (2026-12-11, lane land1211d, sonnet; clean merges).
