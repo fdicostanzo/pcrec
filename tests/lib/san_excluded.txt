@@ -48,6 +48,7 @@ tests/codegen/run_n1_budget.sh	DEFER-PLAIN	compiles with plain $CC, no $GENCFLAG
 tests/codegen/run_nomatch_caps.sh	TODO-WIRE	takes $GENCFLAGS but is absent from the manifest
 tests/codegen/run_object_neutrality.sh	DEFER-PLAIN	compiles with plain $CC, no $GENCFLAGS (compiler axis only if wired)
 tests/codegen/run_offset_skip.sh	DEFER-PLAIN	compiles with plain $CC, no $GENCFLAGS (compiler axis only if wired)
+tests/codegen/run_opt_werror.sh	OWN-TIER	K185: its whole point is gcc's OWN -O2/-O3 -Werror on emitted artifacts (compile only, nothing run); a sanitizer flag set would change the instrument
 tests/codegen/run_prechecks.sh	DEFER-PLAIN	compiles with plain $CC, no $GENCFLAGS (compiler axis only if wired)
 tests/codegen/run_prefilter_collapse.sh	DEFER-PLAIN	compiles with plain $CC, no $GENCFLAGS (compiler axis only if wired)
 tests/codegen/run_prefix_invariance.sh	NO-C-RUN	no compiler invocation: reads files, emitted text or CLI output

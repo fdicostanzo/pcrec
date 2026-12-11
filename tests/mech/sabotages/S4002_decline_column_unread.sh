@@ -11,9 +11,9 @@
 SAB_ID="S4002-decline-column-unread"
 SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="core"
-SAB_DESC='the one `.decline` column read in cand_select removed (R7)'
+SAB_DESC='the one `.decline` column read in cand_row_declined removed (R7; the single reader since u3bbcol)'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4002."
 SAB_REACH_POP='tests/core/start_readers_check.py|colreads[.]append[(]f[)]|1'
 SAB_COUNT=1
-SAB_BEFORE='        if (dm && pcrec_dfa_site_declines(dm, r->decline.site)) continue;'
-SAB_AFTER='        (void)dm;   /* SABOTAGE S4002: the decline column is not read */'
+SAB_BEFORE='    return dm && pcrec_dfa_site_declines(dm, r->decline.site);'
+SAB_AFTER='    return (void)dm, false;   /* SABOTAGE S4002: the decline column is not read */'

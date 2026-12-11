@@ -1,0 +1,4 @@
+UNEXPECTED	((?!)z)	RX_DFA_PREFILTER	memchr	none
+UNEXPECTED	((?!)z)	RX_ENGINE	vm	dfa
+UNEXPECTED	((?!)z)	RX_VM_PREFILTER	hybrid	-
+== lever_mover_check DONE patterns=6169 moves=378 unexpected=189 missing=0 vm=189 timeout=0

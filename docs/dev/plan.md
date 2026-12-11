@@ -97,7 +97,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 proposals (then called the graph form) and the findings delivered by the predicate session (P-48)
   status (2026-12-07): U2e-2 complete; U2f CLOSED 34a4e4412 (tests/checkers_d27: 142,586 D27 cells, 0 wrong vs libpcre2 in both modes; found K177, K178, both fixed; review r187). Lever-only, default byte-identical. U3 (the default flip) not started.
-  next: U3 steps 1-3c LANDED (r195-r197); step 0(a) re-count; bench I-181 tonight = step 0(d); then step 4 (the flip) + step 5; then U4+
+  next: U3 steps 1-3c LANDED (r195-r197); 3d-A LANDED 5eec0ed43; 3d-B DONE (merge 7c46e2e10, lane/u3bb, review r208 fixes); next = step 4 (the default flip), preconditions: K185 LANDED (merge a2b7160e1, lane/k185), B-8 read, bench re-request; then step 5; then U4+
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
   NOTE (2026-12-05, r175 GENERAL-4): U3 prerequisites (the default flip): r161 rep 10's moved fallback artifact + its instructions:u figure; a size policy (product artifacts x3-x13 the VM's on heavy rows); the island refusal wording (D174); rev-end vs unanchored cost with a `-fno-rev-end` arm; LANDING-DELETE-OR-PROVE (CLOSED 2026-12-07, lane landproof: decline kept, theorem refuted on primed machines); r188 F7 the `pinned` assert (CLOSED 2026-12-07, lane pinproof: decline kept, premise refuted on primed machines, the assert reads the primed fact) and cover-entry settled first; a public deny + its spec section; the carried rows naming the flip. Record: docs/dev/reviews/2026-12-05-r175-u2e2b6.md
   2026-12-06 (manager, lane u2fcheck, scratch u2fcheck/report.md): U2f was never defined in the units table. RULED (manager, answer-free): U2f = lane gfu2's definition (gfu2_report.md:80, "the plants and pins to close U2, plus a D27 spec-first author against graph_form.md's promises"), narrowed: U2e-2 landed the plants and pins, so U2f is the D27 spec-first author (a CELL, scripts/mk_d27_cell.sh) testing checkers.md's caller-visible promises under the `product` lever. checkers.md:286's other "U2f" (split the shared pcrec_bs_search rows or print look= in the build trace, "before 3.11's pins are written") is MOOT: its trigger passed (CK_COUNT pins 1363d6385, 2026-12-03) and no check, pin or reader needs it; a one-fprintf look= line is the form if a trace reader ever does.
@@ -108,15 +108,23 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [KIT-ARCH-STEP] STATE:started — the memfn kit adopts the architecture step, in stages (stage 2 DONE; stage 3 in force)
   filed: 2026-11-22 owner (ruling kit-arch-step)
   status (2026-11-24): stage 1 done; stage 2 DONE (R-49: note rev 4 accepted after r91-r93; its suggestions filed below, owner ruling window-file-split = D204); stage 3 (an arch review per new kit feature, the kit manager skill's trigger row) is IN FORCE
-  next: stage 3 runs per new kit feature; the children below each wait on their own trigger; [KIT-WINSPLIT] is first (NEON V's trigger)
+  next: stage 3 runs per new kit feature; the children below each wait on their own trigger; [KIT-WINSPLIT] DONE 35e9ff4c0 (NEON V's trigger met)
   refs: [ARCH-STEP]; docs/design/plan_row_bodies/KIT-ARCH-STEP.md; memfn/docs/requests.md (R-49); .claude/skills/pcrec-memfn-manager; pcrec-architect; pcrec-critic (mode arch)
-  - [KIT-WINSPLIT] STATE:started — kit: split window.c once, one file per table and its search functions (ARV-5 + ARV-9 + ARV-16)
-    filed: 2026-11-24 kit arch review (R-49, note rev 4 accepted; suggestions filed, not built)
-    status (2026-11-24): direction ruled (D204: yes on trigger, split lands BEFORE NEON V, answer-identical); the position primitives move once, in the split, to a file taking kit_mass (the presence<->window cycle goes); design not written
-    waits: Step 0 (Linux gate job 200-main-step0 at 01f342d9f, green before the moves); then C0a, then one move per commit (kit)
-    next: BUILD GO (owner 2026-11-24 "winsplit-build-go: yes"; R-50) on rev 2.2 (lane/memfn-wsplit 6cf64ed2f; r95, r98, r99); kit builds, one code PR, main merges locally
-    refs: D204; memfn/docs/arch_review_2026-11.md §7 ARV-5, ARV-9, ARV-16, §8 H1/H2/H3/H8, §9; architecture.md register row 43; memfn/docs/responses.md (OWNER RULING window-file-split)
-    Charter: owner 2026-11-24: "yes on trigger but once you do split, make it count. Consider where reasonable the interface of the file. If there is a table and functions that search it specifically, they belong together in that file. Then the public names are just those functions." ARV-5 (set questions join kit_pos_*), ARV-16 (primitives one home) and ARV-9 (the split) are one unit; ARV-7's text-buffer leaf goes before or with it.
+  - [KIT-NEONV] STATE:started — kit: the V form on aarch64/NEON (R-48), SIMD layer only, off by default
+    filed: 2026-12-10 owner BUILD GO ("NEON V: go") on docs/design/memfn/neon_v.md rev 2.2 (lane/memfn-neonv f7a55c08c; reviews r209, r212, r214)
+    status (2026-12-10): build started on the Mac: N0 (check fixes + one diff primitive) and N1 (V levels table, 0 movers at x86); main's P1 = [MF-INC-LEVEL] before N2
+    next: N2 the NEON row (abi event per D207; spec match_api §6.3.10/§10.7; bench Q-1 inbox); N3 G2-V arm64 + D27 author + sabotage rows (S4500-S4519 reserved); N4; C6-N timing in a cleared window; pcrec-bench (D147 add. 8.1)
+    refs: memfn/docs/requests.md R-48; D147 add. 8, 8.1; D204 add. 1; [KIT-WINSPLIT] (its base); open owner Q-3 (Apple clang loss) at the timing verdict
+    - [MF-INC-LEVEL] STATE:not-started — kit include lines follow the target LEVEL, not a placed region (NEON V's P1)
+      filed: 2026-12-10 kit (NEON V rev 2.2 PREM-11 / P1; notice 8b4cb6c82 on lane/memfn-r51); owner go "NEON V: go"
+      status (2026-12-10): not started; src/gen/memfn_targets.c writes MF_INC include lines only where a target REGION was placed; armv8-a has none, so <arm_neon.h> would never be emitted; class: "has a region" stands in for "has a level" (4 grep sites)
+      next: a small main lane before [KIT-NEONV] N2: fix the class at all 4 sites, 0 movers at x86 (byte identity), a check red on the old shape
+      refs: [KIT-NEONV]; docs/design/memfn/neon_v.md (P1); memfn/docs/responses.md
+  - [KIT-CLASSJUMP] STATE:started — kit: a class-run JUMP form for the COVER site (R-52), design first
+    filed: 2026-12-10 owner ("class-jump-design: yes with the fourth arm"); study lane/memfn-classscan 4ecad482a (Mac, non-binding: ~30x on text at \d{32})
+    status (2026-12-10): design lane next (kit); four arms (today, D-hors, B scalar jump, B + SIMD verify), Linux first
+    next: kit design -> design critic round -> owner build go
+    refs: memfn/docs/requests.md R-52; docs/design/memfn/classscan.md; tests/memfn/site_manifest.tsv (COVER delegated)
   - [ARV-1-NONE-NOTED] STATE:not-started — kit: noted-deviation register rows for the 2 NONE-density readers (hors_facts, m_margin_holds)
     filed: 2026-11-24 kit arch review (R-49, note rev 4 accepted; suggestions filed, not built)
     status (2026-11-24): the two register rows are written (architecture.md part 3) by lane arvfile; each retires at its own census trigger; no check is edited
@@ -736,9 +744,14 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-11-14): filed, after S2 close; budget hours not days; reuse checks on the diff. Catchable reds today: duplicated arm floor, --emit-pins ignored under --arms, rxt keyword COLLISION, verify_rxt hang (K145), VRUN_U8 vocabulary; execution-only: S686 no-op plant
   next: cheapest first: one source per floor; tools refuse ignored flags; rxt + vocabulary checks on changed files; mechrows on edited files; review test-code diffs too (Frank); lever-name grep (G7 fence: a comment spelling a test-only lever flag trips it)
   refs: lane/s2land s2tri_report.md (test-island row); docs/spec/limits.md §8.4¶2b; [RUN-POS-SET] (set runs add handoff/verify bytes)
+- [GROUP-DEMAND] STATE:not-started — per-group capture demand: a group the caller never reads is a label `(?<:name>...)`, not a capture
+  filed: 2026-12-10 Frank ("group-demand: yes"; D208)
+  status (2026-12-10): ruled, not scheduled; `--no-captures` already strips every group no backreference or call names (br_strip_caps); this makes it per group and adds the label spelling (a PCRE2 compile error today, so an extension)
+  next: when the predicate front end needs labels or a measured caller does (D77): design the per-group input (syntax + whether an option joins [IFACE-PUSH]), then build
+  refs: D208; [BACKREF-FINITE]; [BREF-SPAN]; [IFACE-PUSH]; docs/dev/pred/building_blocks.md (label-tags-runtime, pcre-literal-parse)
 - [BACKREF-FINITE] STATE:not-started — a backreference to a FINITE group is regular: enumerate and substitute instead of the VM
   filed: 2026-11-14 Frank (agreed lean on predx_report.md §11 Q10: a general engine question, not #6)
-  status (2026-12-01): unscheduled; a SECOND client (pred P-76): predicate programs default to no VM, so `/(\w)\1/` compiles only if the DFA side expands it (63 doubled ASCII letters); also serves --engine=dfa; budget = the size policy; answers must stay identical
+  status (2026-12-10): unscheduled; D208: for every caller where provable; client 2: pred P-76: predicate programs default to no VM, so `/(\w)\1/` compiles only if the DFA side expands it (63 doubled ASCII letters); also serves --engine=dfa; budget = the size policy; answers must stay identical
   next: when scheduled: census corpus patterns whose every backreferenced group is finite and small; measure VM vs enumerated DFA speed; design the budget
 - [PRED-SPLIT] STATE:not-started — automatically demote an exploding predicate to a verify step; DFA keeps the rest
   filed: 2026-11-13 manager (Frank: "isolate expensive operations ... DFA for most of it but this one check is VM ... a non-manual method?"; "file away for later optimization")
@@ -1672,8 +1685,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   The guarantees, from the 2026-11-14 record (not new): PURE (the compiler may reorder, skip, run only on DFA-validated candidates), BOUNDED (linear, stated limit), TOTAL (bad input = filter false, never a match-time error), ORACLE-TESTED, and DECLARES ITS REGULAR TWIN where one exists; emitted C text, so the artifact stays self-contained; opt-in by the `functions` capability (independent of `vm`). What is new 2026-11-15: the owner's sentence above (such a callout is exposed to the DFA, not only the VM) and its first named client, the re-reading transforms ([PRED-REREAD]: `json.quoted`, decode the matched literal and test the filter).
 - [ROWCONJ] STATE:not-started — one declared conjunct type for every row's admission/form sub-table
   filed: 2026-10-29 lane p1dsg2
-  status (2026-10-29): filed from review r1 D2 (sibling-of-a-family); three members today, the landmark walk's would be the fourth
-  trigger: the stage-1 build of [LANDWALK], which writes the fourth member
+  status (2026-12-10): trigger FIRED unacted (lmwalk_conj[], 6a86bb830, found by ENG-COMPOSE rev 2); manager: carried ON TOUCH (D204 add. 1's spirit), not a stand-alone refactor
+  trigger: the next edit, for its own reason, of any of the four conjunct tables (split_conj, cover_conj, revend_forms, lmwalk_conj) or a fifth member
   refs: docs/dev/reviews/2026-10-29-r1-landwalk.md; docs/dev/lanes/p1dsg2_report.md; [LIST-TABLES]
   `split_conj[]` (CompConj), `cover_conj[]` (CoverConj) and `revend_forms[]` (RevendFormRow) are three private structs and walkers for one shape: a declared list walked first-match whose first failing row is the decline reason (or whose first holding row is the form). One `RowConj { id; desc; phase PRE/POST; deny; holds; form }`, one walker returning {why, form}, one listing projection (`<row>-admit`), the three migrated as no-mover commits; the deleted structs are the benefit.
 - [GIVEUP-DIFF] STATE:not-started — GIVEUP1 made direction-checked, before the first VM-finisher LOCATE row
@@ -2630,9 +2643,9 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: [ENG-COMPOSE] (a span scan inside a DFA walk is an island: owner 2026-12-09); [CHECKERS] U3 step 3d; lane/u3ba report; u3slow report; [CAND-SPAN]; [SPAN-ISEL]; memfn ideas 2026-12-09
 - [ENG-COMPOSE] STATE:not-started — architecture note: engine composition (islands, hand-offs, fallbacks, one attempt budget)
   filed: 2026-12-08 Frank ("islands framework: agree with lean with the caveat that we'll make the decision after the research note")
-  status (2026-12-08): not started. Islands grew piecemeal: [ENG-ISL], [SIZE-ISLANDS], [CLS-TREE] (ii-b) / [UCP] U4, char-step \b, U3's checker product, scan-edge/run hand-off, the decline/fit ladder, and no shared attempt budget (u3s3 F7: x1.7-x3.15).
+  status (2026-12-10): architecture note ACCEPTED (docs/design/eng_compose_arch.md rev 3.2; reviews r210/r211/r213/r215); owner adopt-shape: confirm with amendments; optional-spend-cap and vm-guest-under-restriction open
   waits: [CHECKERS] U3 step 4
-  next: AFTER U3's flip lands: one pcrec-architect lane writes the note (site map of every island/hand-off/fallback by grep, shared shape, tables it replaces, remodels first); arch critic round; THEN the owner decides whether to adopt
+  next: AFTER U3's flip, main's FIRST item (owner compose-first: agree (a), 2026-12-10): a pcrec-architect lane writes the note with the predicate building blocks (docs/dev/pred/building_blocks.md) as requirements; arch critic round; then tagged-dfa-registers
   refs: [ENG-ISL]; [SIZE-ISLANDS]; [ISL-PRICE]; [PRIME-SPAN]; [FIT-RUNG-ORDER]; [ALT-ISL-HOPELESS]; [UCP-LOOKBUDGET]; [UCP] U4; docs/design/cls_tree_design.md §3.4; checkers.md GENERAL FORM
   Held until the owner's decision after the note: [UCP-LOOKBUDGET], [SIZE-ISLANDS], [ENG-ISL-S2], [ISL-PRICE], and the optional-attempt budget table.
 

@@ -4997,3 +4997,106 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - Fixed on the build branch (376937eb8): a NOT_RUNNERS row. The check is now rc 0.
   - LESSON (for briefs): a lane reports a check's verdict by its rc and its last line, never by its own reading of a 'note'.
 - main merged PR #2 (tt6fix) locally after CI went green; the TEMPORARY boilerplate line is gone. Main's push waits on its own red (a scratch-check site from the dpcompact x K155 merge; fix queued). NOTE: the build branch was cut from 01f342d9f, before PR #2, so merge origin/main into it before the build's PR.
+
+## 2026-12-10 (kit session, Mac; first since 2026-11-24)
+
+- Woke after 16 days of silence. The latest kit state is on lane/memfn-winsplit (journal 2026-11-24 22:23). Lane winbuild built C0b and U1..U24 (tip f08232f4d, U24 = window.c -> window_decide.c), then stopped with NO report; its scratch evidence is gone, so every commit is unverified. Local main was stale; read origin/main a39b9fcff instead.
+- main asked about R-51 amendment 1. Answer: YES, the forward byte-set skip is served today, as the ADVANCE SKIP that pcrec_memfn_advance_site builds and that DELEG_STAY's dir_fwd_skip already uses. The reverse loop is likely served the same way (dir_rev_skip); I did not check its read convention. Posted as [responses] aa05f1d17 on lane/memfn-r51 (pushed). Main is merging it and will do the pcrec-side delegation of both loops in its own lane.
+- main: nothing holds or overtakes the winsplit build. Merge main before delivery (abi 115, U3 3d-C/3d-A) and re-run the identity pins on the merge (D207: an abi event only for interface/scaffolding bytes).
+- Lane winfin (opus) launched on lane/winfin (cut from f08232f4d). Its job: per-commit Mac gates, run in parallel; tip identity; merge origin/main; Mac tip gates; the missing report. The Linux arms are listed for main to run. lanewatch is armed.
+- Mac notes: gestalt (/proc, xargs -d), monread and boxqueue are Linux-only.
+- winfin DELIVERED (lane/winfin 57607150d; lanecheck DONE rc=0, run in the worktree). 25/25 commits green per commit on the Mac G1 arms + G2 default, zero movers. All 3 G2 arms show zero movers at the pre-merge tip and at the merge of origin/main edac5b629; w32reach 28/20. G3 win plants 39/39 RED, proof 6/6; G4 +82/-3; G6 max 3488 B; G7 30/4/11. No code fixes. Two harness setup reds, both explained in the report: the anchor check needs .git, and emit_sweep needs build/libpcrec.a. src/cli/lib are identical to edac5b629. Merged into lane/memfn-winsplit (c77bb7fd6, pushed); winfin stopped. The Linux arms L1-L11 went to main as a command list. r206 memfn-winbuild (light code round) coordinator launched. The PR opens when r206 and the Linux arms are green.
+- OWNER, verbatim (to the kit, 2026-12-10, on r206 IFACE-1, D204's "public names"): "The spirit of the rule is modularity and encapsulation. If various code sections can touch a table/ representation then changes to that table require fixes all over. That said, I don't want a blind rule that causes more trouble than it's worth. Please choose a going forward usage of this spirit but don't refactor just to save theoretical work later"
+- Kit's chosen usage, the D204 ENCAPSULATION READING:
+  (1) The rule protects REPRESENTATIONS, not names. A table's or struct's layout is read or written only in its owning file; every other file reaches it through that file's functions. The test: a change to a table's representation touches one file.
+  (2) Cross-file FUNCTION names need no reason: shared helpers, and row functions named in another file's table. A call couples to no representation.
+  (3) It applies when code is touched for a reason (D77). A new or edited site that reads another file's table or layout directly is a review finding. Existing sites are fixed when their file next changes for a reason, never by a refactor on its own.
+  (4) The measure is the design's table census (tables.py: "tables named in another file's function bodies"), not a name count.
+  The window split conforms: every table is file-static, and the census counts 2 cross-file uses, both whole row objects (wf_find_arm, wf_floor_arm), not layout reads. No refactor. IFACE-1 is closed as DOC under this reading.
+- The owner offered spare tokens tonight, so per R-48 I started the NEON V DESIGN. neonvd (opus) DELIVERED docs/design/memfn/neon_v.md rev 1 (lane/neonvd b5fe60f43, lanecheck DONE rc=0; pushed as lane/memfn-neonv).
+  - Recommendation: the TABLE route. N1 builds ARV-11's levels_c.def plus a static V level table in window_vform.c, with zero movers at x86. NEON is then one row per table plus its own writer.
+  - The form: B=16, a vqtbl2q bitmap test with vminvq for the all-lanes check. IFACE-4: the wrap bounds are shared by every level, and a level only narrows k.
+  - Probes, M1 Max: whole-span reads 7-40x faster; a first-byte miss is SLOWER (0.74 vs 1.30 ns), the near-miss risk the card decides. 1.06M exhaustive cells, 0 mismatches.
+  - Finding: check_targets.sh is red on the Mac (unit N0).
+  - Q-1..Q-6 are open.
+  neonvd stopped. Launched r209 memfn-neonvd (design round coordinator).
+- r209 memfn-neonvd RULED NOT READY (9295a785f on lane/neonvd2). The algorithm is sound; the placement is not (PREM-11 includes, SLOT-1 vany, SOUND-2 contract, MEAS-1, six enumerating checks, SLOT-4).
+  - Manager choices: SOUND-2 (a); vany skips to body; drop the accessors (D204 add. 1 (3)); SOUND-1 hoist.
+  - SLOT-4 (D147 add. 8) asked of the owner directly; no answer yet.
+  - main: PREM-11 is filed at the build go (notice 8b4cb6c82); process change 1 is adopted (da8226139); r212 is assigned.
+- neonvd2 DELIVERED rev 2 (19f15b392; lanecheck DONE rc=0; docs only; pushed to lane/memfn-neonv). 34 findings answered by id. The probes are committed under neon_v/. window_split.md §9's bullet is corrected.
+  - MEAS-2: the fail0 per-call delta depends on the harness and decides nothing.
+  - MEAS-1 holds: \d{32} rand/eng is +13 %. The first-byte pre-test does NOT fix it, so the trigger fires scan-role narrowing + the pre-test. Open for r212: should the narrowing be the default?
+  - PREM-11 becomes unit P1: drop the region_placed early return; 0 movers.
+  - Launched r212 memfn-neonvd2 (per-unit readiness).
+- main, Linux arms at c77bb7fd6: L1, L3, L4, L5 and L6 are GREEN; L7-L9 are running; L10/L11 likely run from 01:00. L2 read RED from the job script: syncheck was handed a bare memfn/ copy. That was the kit's own command-list error: winfin's report said "$C = a copy of memfn/", but syncheck needs a tree holding memfn/ AND tests/memfn. main's hand re-run gave syncheck 82 PASS / 0 FAIL (gcc), with the other sub-checks 264/0. LESSON (for briefs): an owed-arm command list is dry-run by the lane on a scratch layout exactly as stated, before handing it off.
+- OWNER RULING, verbatim (to the kit, 2026-12-10, presented by /q, on r209 SLOT-4 / NEON V Q-7, D147 add. 8): "SLOT-4: agree with lean". THE LEAN HE AGREED TO: Mac pcrec-bench readings are verdict-grade for the NEON V's OWN cells only. That admits no x86 form, no other ARM form, and nothing that flips SIMD on by default (still its own ruled event). The readings carry their core-class record, and runs on efficiency cores are refused. The official verdict stays a pcrec-bench run on this Mac (D144 add. 4). Consequence: Q-1 (an arm64 SIMD-on bench testee) becomes needed at the build.
+- r212 memfn-neonvd2 RULED NOT READY (1d059ce10 on lane/neonvd3); all fixes text, no answer defect.
+  - Decisions: N1-2 (ARV-11 serves V only; vany/vrun spellings stay put); N1-3 (full per-level spellings); N34-1 (re-time real-site TIEs above the trigger).
+  - N34-2: acceptance needs no LOSS and no TIE above the trigger at any real site, plus a real-site WIN.
+  - N34-3: narrow, else block.
+  - Lane neonvd3 (opus) is writing rev 2.1 with drills; a light re-check follows on N0, N4 and §8.4.
+- neonvd3 DELIVERED rev 2.1 (lane/neonvd3, 35baab390; lanecheck DONE rc=0; docs only). Every r212 id is answered as ruled.
+  - Drills committed: c6n_drill.py ("19 drills, 0 failed"; drill B NOT ACCEPTED; drill G NARROWED then ACCEPTED) and n0_drill.sh ("7 drills, 0 failed"; the needs-'' plant RED).
+  - Manager CONFIRMED the lane's three choices inside the ruling: N1-3 (every V op is a row cell, so G-4(b) = no intrinsic in window_vform.c); N34-3 (a narrowing must leave at least one real site served, else BLOCK); N0E-3 (the G2 cell renders every generator).
+  - New Q-9 (is the real-site-WIN acceptance reachable at C6's 15 % floor?) goes to r214's N4 critic.
+- My slip: r209/r212's filed review texts cited registry.md by LINE (the spec-history check rejects that). Fixed to section cites, 493f3abc0.
+- neonvd3 stopped; pushed to lane/memfn-neonv. Launched r214 memfn-neonvd3, light: N0, N4, §8.4.
+- r214 memfn-neonvd3 RULED NOT READY narrowly (32fe52d3f). Q-9 is REACHABLE (window sites 0.20-0.32), so the acceptance rule stands unweakened. neonvd4 (opus) delivered rev 2.2 (3edee450b). The manager ACCEPTED it (f7a55c08c): both drills re-run (n0 23/0; c6n 45/0, 12 mutants killed), 0 unmapped ids, rules 4/5 unchanged, so no re-check. Kit-ruled: Q-4 (aarch64_be admitted, untested), Q-5 (plain array), Q-10 (BLOCK). Pushed to lane/memfn-neonv. The BUILD-GO summary went to main; the go and Q-3 (Apple clang LOSS) were put to Frank directly.
+- OWNER BUILD GO, verbatim (to the kit, 2026-12-10, after the build-go summary and a plain explanation of the form): "NEON V: go". It covers neon_v.md rev 2.2 as designed (lane/memfn-neonv f7a55c08c): units N0, N1, N2, N3, N4, then the C6-N timing in a window main clears, then pcrec-bench. P1 is main's. Q-3 (Apple clang LOSS) is NOT answered; it is needed only at the timing verdict.
+- OWNER Q-3, verbatim (to the kit, 2026-12-10): "Q-3: agree with your lean". The lean: a repeated LOSS under Apple clang does NOT block NEON V; it is REPORTED, as the x86 V's C6c clang cell was. gcc-16 is the house compiler on the Mac. The notice in responses.md carries the proposed decision text for main to file.
+- Main reserved sabotage ids S4500-S4519 for NEON V (the highest in use is S4489, on lane/u3bb). Split: neonn0 takes S4500-S4509, neonn1 takes S4510-S4519. Main filed [KIT-NEONV] (STATE:started) with P1 as its child [MF-INC-LEVEL].
+- Launched NEON V build lanes neonn0 (N0: the check fixes + the one diff primitive) and neonn1 (N1: ARV-11 for V + the V level table, zero movers). Both opus, both branched from lane/neonvd4 f7a55c08c.
+- OWNER, verbatim, on the stride-sampled class-run scan (ideas.md 2026-12-10): "Yes raise it with main. Then do a study and see how it would work with a non binding performance test. Also, test the scalar version that jumps as well (so three versions)". Raised with main: delegate the class-run scan site to the kit? Launched study lane classscan (opus, Mac, non-binding) off f7a55c08c.
+- N1 ACCEPTED and merged (fast-forward) into lane/memfn-neonv @ 714729829 (worktree memfn-neon). It adds levels_c.def/kit_level_c (ARV-11, V only), the V level table with its deny column, and vs_span_fn.
+  - Zero movers on all three emit_sweep arms (22/22 streams, population 7979). Mac gates green; G-4(b) 0 intrinsics (manager re-grep 0); no #if added; largest stack frame 3488 B.
+  - Deviations accepted: kit_level_c takes the art (kit_fail needs it); the rung rule is admission implication (the levels.def ORDER fact; a literal needs-subset fails since avx2 does not list sse2); vs_span_fn returns the name. One window.h line (wf_rc.opts, the deny column's input) against rev 2.2's "zero window.h lines" goal: accepted as the deny column's only route to mf_site.opts, and noted for N2's Goal-2 count.
+  - Linux legs owed (to main at delivery): test-memfn-targets/g2/simdfloor, run_g2_win.sh --v, mech S3535 S3534 S3515 S3525 S3526 S3536 S2996, make test.
+- N0 ACCEPTED and merged into lane/memfn-neonv (merge commit after 6786a1785).
+  - One conflict: both lanes added a line to the lanes history index; kept both. make strict (gcc-16) is clean.
+  - Manager re-ran memfn/tests/check_targets.sh at the tip: 0 MISMATCH, "targets-check: ok" (base: 3 MISMATCH).
+  - Zero movers on both emit_sweep arms; drills 18/0 (built) and 23/0 (design); the four plant-checks 0 bad.
+  - Mac C18 now reads 24562 pass / 1450 fail, every fail toolchain-bound (bare gcc), so the diff legs join the Mac column.
+  - test-memfn-targets on the Mac stays red ONLY on run_targets.sh's x86-only parts-3/4 guard. That is pre-existing; ENUM-1's arm64 branch lands at N2.
+  - Linux legs owed (neonn0 report §Gates 1-6): test-memfn-targets, strict, test-memfn-simdfloor, PCREC_DIFF_BRANCH=compare test-memfn-simdfloor, test-memfn-stamps, and the memfntargets/simdfloor mech rows.
+  - With N1's legs, these go to main as ONE command list once N2..N4 are in, or earlier if main has a window.
+- Study classscan ACCEPTED (NON-BINDING, Mac directional): lane/memfn-classscan @ 4ecad482a, note docs/design/memfn/classscan.md.
+  - Correctness: oracle 390,195 cases x 5 arms x 2 guard layouts, 0 mismatches; ASan clean; mutants 9/10 killed + 1 equivalent.
+  - Ratio to A (today's emitted COVER) at \d{32}, gcc-16, in the order rand / eng / dlog / hitdense / nearmiss:
+    - B (scalar jump + reverse resume): .034 / .032 / .067 / .29 / .004
+    - C (NEON stride): .050 / .044 / .013 / .34 / .033
+    - REF (NEON V verify): 1.12 / 1.12 / .87 / .41 / .29
+    - B0 (D-hors): .17 / .15 / .13 / 1.15 / .024
+  - Manager re-ran A/B/C rand+nearmiss under load 4: .034/.050 and .0043/.034, reproduced.
+  - Findings:
+    - B alone closes the scan gap, with no SIMD. C fails D147 against B except dlog/nmi_short.
+    - B is 5x B0 at the same instruction count: B0 has a dependent sh[] load.
+    - B0 loses 1.05-1.24x at every hit-dense cell (an existing-form finding).
+    - The jump loses at hit-dense \w{40} against the DFA run counter (a table fixes it).
+    - D-hors is off \d by HORS_MIN.
+    - Kit row changes only; no pcrec request.
+- OWNER via main, verbatim: "class-jump-design: yes with the fourth arm", after asking "On the successful hit of the scalar jump, is there simd value in either scanning back or the subsequent verification of the span?". Main filed R-52 + [KIT-CLASSJUMP] (main-local). Acked; design lane classjump launched.
+- R-52 am. 1 (owner via main, verbatim: "You were already working on the simd class span test. The last verify part is just that test"): arm 4 composes B with the existing V block test; the only new SIMD piece is the backward last-failing-lane reduction. Added to classjump rulings R-4.
+- R-52 am. 2 (owner via main, verbatim: "Thinking about that, there is probably a length for which the reverse is worth simd. For a length L, it will jump forward and probably hit no more on average than half way through the L. Therefore, if half L isn't at least some N, it isn't worth it."): the backward step SIMD-vs-scalar is a DERIVED cut-over (main). Added to classjump rulings R-5.
+- OWNER, directly to the kit, verbatim: "There are different approaches to the B plus simd. One could also scan forward (simd?) looking for the end then jump back the fixed width and block test. If the block was variable min/max then scanning backwards to the front might be better. Or, you could jump back full width and scan forwards for the start which also allows constant forward scans but involves more bookkeeping as you might jump a gap." Added to classjump's rulings as R-6: arm 4 compositions 4a (back-first), 4b (forward-first, end then a fixed-width block), 4c (jump back full width, scan forward), all measured. Relayed to main as a proposed R-52 am. 3.
+- OWNER, verbatim: "For the table lookups vs range: make sure you note that's Mac measurements because that kind of detail might not hold on i86". Labelled in classscan.md (caveat section, lane/memfn-classscan) and added to classjump rulings R-8: the class-test spelling is an open, possibly per-ISA choice until Linux measures it.
+- classjump DESIGN rev 1 delivered: lane/memfn-classjump @ 72ac356ea, docs/design/memfn/class_jump.md (R-1..R-8). lanecheck rc=0; docs only.
+  - Arm 3 (B) at D-hors windows beats today in every regime, but only WITH a 256-byte table. At \d it loses the pass regimes 1.16-2.3x.
+  - Arm 4's derived JUMP_V_K_MIN (40, Mac) exceeds the C15 width 32: it reaches nothing until the width moves (Q-4/Q-7).
+  - Composition rule: 4c iff K < W*F/c_b, else 4a; 4b filed.
+  - HORS_MIN stays; K>32 is out of R-52.
+  - Units: R0 (skip-as-range, via pcrec-architect), L0 (Linux timing), U1 (the membership row), U2 (arm 3), U3 (arm 4, waits on the width + N1), U4.
+  - Linux job 300-classjump-dirtime (linux_job.sh, EST 3700 s, CAP 7200 s; Rosetta rehearsal 135 arms 0 mismatches).
+  - Open: Q-1..Q-10; Q-2 (K-1 strictly at \d?) is the owner's, recommended "strict for now, re-ask with L0".
+  - Next: critic round (number from main) and L0 in a window main clears.
+- Main on classjump rev 1: L0 window put to the owner as `classjump-window` (lean: 01:00 on 12-12, first job); r216 memfn-classjump assigned and LAUNCHED (opus coordinator, design mode); Q-3 no, Q-4 yes, Q-10 yes (main); Q-2 waits for L0 numbers.
+- r216 memfn-classjump RULED NOT READY (7eb9ec929 on lane/classjump2): 44 findings, 17 verified HOLD. ANSWER-level F1: the uniform-window fact over plan positions admits an untested hole, and B's text then misses matches (6,421/36,994 on W's real artifact, control 0). It is a design defect; today's code is unaffected. Rev 2 in lane classjump2 (opus), then a re-check round. L0 waits for rev 2. The D27 G2-J author is accepted as a unit before U2. Main: Q-3'/F22 broader D207 reading; F20 withdrawn; F17 derived iff scripted; the splice-into-real-artifact lens adopted into pcrec-critic. Wake rewritten.
+- OWNER asked (verbatim): "Q-2: does it lose \d because it uses a range? Why not use the table for it then?" Kit answer: no; at \d the class test is one range and the table moves 0-14 %; the pass-regime loss is structural (probe/jump bookkeeping per back-to-back match). Kit proposed a POS-HEAD variant (test the byte at the start position; a member takes A's forward confirm, a non-member jumps). OWNER, verbatim: "Add it". In classjump2 rulings R-11, measured on the same cells and added to L0.
+- classjump2 delivered rev 2 (c5f7a1bdf, pushed to lane/memfn-classjump); manager acceptance check: lanecheck rc=0, docs only, F1-F44 mapped. F1 splice on the real artifact: 88 hole sites decline, 0/2.48M; rev 1 fact bites 252/260 plants; controls 0/9.2M. POS-HEAD does NOT remove the \d pass loss (exactk 1.19-1.24x), so Q-2 stays for the owner with L0. JUMP_V_K_MIN 64 (measured; derivation agrees at \d, refuted at hex: regime split stated); JUMP_HEAD per class (4 \d, 8 hex/\w). L0 job final (318 arms, 0 mismatches under Rosetta): sent to main for 12-12 01:00. Re-check round number asked.
+- Main: L0 QUEUED (300-classjump-dirtime at c5f7a1bdf, 12-12 01:00, cap 9000). r217 memfn-classjump2 (re-check: the splice soundness lens, measurement on the re-derived constants, by-id) LAUNCHED. Q-4 YES: the K 64/1000 cells are read by [COVER-WIDTH-KIT] under D202.
+- r217 memfn-classjump2 RULED (f532da23d): NOT READY, soundness HELD (0/1,208 splice). L0 job defects F1-F8: pre-run fixes in lane cjl0fix (sonnet, due 15:00; main re-points the queued job, or pulls it at 18:00). F1 = the registered FLOOR. Rev 3 waits for L0 (12-12): U2 items FIX-NOW, U3 items PLAN (arm 4 reaches nothing until [COVER-WIDTH-KIT]); F11 is text-only (U3 must not move NEON V bytes). F32 to main.
+- Main on r217: the splice lens IS on origin (6afa6ca8e, pushed 01:23); my "not on origin" was a stale-ref error (the coordinator did not fetch). r217 lessons added beside it. F32: YES as TRIGGER evidence: [COVER-WIDTH-KIT] may read L0 study cells to decide whether to move the width; ACCEPTANCE still reads real-artifact cards (CJV after the move). For rev 3's brief.
+- cjl0fix ACCEPTED (34a5af9ae; drills re-run by the manager: old StopIteration, new DONE rc=1 on bad input; Rosetta rehearsal DONE rc=0, 318 arms 0 mismatches, 0 empty). Merged into lane/memfn-classjump = 04f230c3d (pushed). Main asked to re-point L0 there with CLASSJUMP_REV exported. Mac-batch FLOOR flips under the registered floor (0.466): \d{32}/{64} exactk LOSS -> tie, \d{64} solid LOSS -> tie; COMPOSE -> 4c no LOSS. The Mac floor is wide; L0 decides.
+- Split Linux arms: L7-L9 (210-main-winarms-l7l9) GREEN, rc=0, wall 10913 s, ended 05:50. L10/L11 next.
+- Split L10 (300-main-winarms-l10, REACH_ONLY mech) GREEN, rc=0, 100 s, 05:54. L11 next.
+- Split L11 (310-main-winarms-l11, make test) GREEN, rc=0, 2495 s, 06:36: all Linux arms L1-L11 green. Opened PR #3 (lane/memfn-winsplit fe541e182 -> main); [responses] done: R-50 posted.

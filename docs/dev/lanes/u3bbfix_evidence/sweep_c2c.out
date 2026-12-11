@@ -1,0 +1,29 @@
+default rc=0
+lever rc=1
+  population=7992 both_ok(reach)=7322 both_refuse=670 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7322 both_refuse=670 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7346 both_refuse=646 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7340 both_refuse=652 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7992 both_refuse=0 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7992 both_refuse=0 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7992 both_refuse=0 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7992 both_refuse=0 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7992 both_refuse=0 movers=0 asymmetric=0
+  population=481 both_ok(reach)=39 both_refuse=442 movers=0 asymmetric=0
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7322 both_refuse=670 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7322 both_refuse=670 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7346 both_refuse=646 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7340 both_refuse=652 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7992 both_refuse=0 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7992 both_refuse=0 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7992 both_refuse=0 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7992 both_refuse=0 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7992 both_refuse=0 movers=0 asymmetric=0
+  population=481 both_ok(reach)=39 both_refuse=442 movers=0 asymmetric=0
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7318 both_refuse=674 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7992 both_refuse=0 movers=0 asymmetric=0
+  population=7992 both_ok(reach)=7318 both_refuse=670 movers=10 asymmetric=4
+  population=7992 both_ok(reach)=7992 both_refuse=0 movers=4 asymmetric=0
+SWEEP_DONE

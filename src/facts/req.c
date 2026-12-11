@@ -1787,7 +1787,12 @@ static bool rb_top_landmark_free(const RbRun *best, const RbSet *set, const RbCa
 
 /* BACK's displacement condition (span_arms §14.4 L3, REV 3.3 addendum, review
  * r65 A): a forward scan declines its re-entry at K < 0
- * (`req_k_reentry_sound`, src/gen/emit_dfa.c), so on a compile that may
+ * (`req_k_reentry_sound`, src/gen/emit_dfa.c) unless the forward machine is
+ * PRIMED and its `s0-fresh` holds (U3 3d-B), which this stage cannot know
+ * (the run choice is made before the machine is built), so the rule keeps
+ * the landmark: a cost choice, never an answer; trigger to read the primed
+ * half (D77): a primed fact-HOLDS bench cell whose BACK run was refused and
+ * that loses for want of it. So on a compile that may
  * re-enter a forward scan (`fwd_reentry`) a BACK run that displaced the
  * LANDMARK the re-entry keeps traded that re-entry for a start-byte scan, up
  * to x10 slower than what it displaced. There BACK displaces only where no

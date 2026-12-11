@@ -1,0 +1,20 @@
+cell	arm	mode	iters	instructions	cycles	branch_misses	next	rc
+grow-lb-ab64	twin	search	20000	1638170701	604177079	126905	vm	0
+grow-lb-ab64	lever	search	20000	1257390680	470115412	170394	handoff	0
+grow-lb-ab64	base	search	20000	1156250689	490398616	86200	none	0
+end-lb-c-z	twin	search	20000	1991310760	734843368	72828	vm	0
+end-lb-c-z	lever	search	20000	1907310727	586070470	75285	handoff	0
+end-lb-c-z	base	search	20000	2040950703	503585041	99047	memchr-bounded	0
+asr-lb-varwidth	twin	search	20000	410932671	100227767	6914	memchr	0
+asr-lb-varwidth	lever	search	20000	232652662	68498585	5964	handoff	0
+asr-lb-varwidth	base	search	20000	217392660	67863959	5973	byte-class	0
+asr-lb-neg	twin	search	20000	432032679	105281240	6445	offset-set	0
+asr-lb-neg	lever	search	20000	276212667	72027976	6035	handoff	0
+asr-lb-neg	base	search	20000	276172666	72950024	6044	memchr	0
+lkb-neg	twin	search	20000	182879596	49000672	5144	offset-set	0
+lkb-neg	lever	search	20000	140079580	37436722	4566	handoff	0
+lkb-neg	base	search	20000	134199593	35285580	4596	byte-class	0
+grow-lb-a300	twin	findall	3	54394653	16525206	200116	memchr	0
+grow-lb-a300	lever	findall	3	19766642	10809721	189921	handoff	0
+grow-lb-a300	base	findall	3	26897616	12106714	143030	memchr	0
+B8_DONE
