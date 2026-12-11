@@ -29040,3 +29040,7 @@ LESSONS (class): (1) the arch census missed existing tables THREE times, each by
 ## 2026-12-11 — land1211: U3 step 3d-B landed
 
 Merged lane/u3bb (tip 407010aea) as 7c46e2e10 with --no-ff. The only conflict was the lanes history index, resolved by keeping both sides' lines. `make strict` and `make test-plan-lint` are clean. The plan row [CHECKERS] now says 3d-B is DONE. The next step is 4 (the default flip), which needs K185 landed, B-8 read, and a bench re-request. The ledger line is classed minor, because the default output is byte-identical and there is no abi event. lane/u3bb stays unpruned because lane/k185 is rebased on it.
+
+## 2026-12-11 — land1211b: K185 landed
+
+Merged lane/k185 (tip bc1909fc5) as a2b7160e1 with --no-ff, no conflicts. S227, the one sabotage row the lane re-anchored, ran on the final k185 tree under the box lock and was CAUGHT (1 row, 0 unexpected). `make strict` and `make test-plan-lint` are clean. The plan row [CHECKERS] now says K185 is landed, so step 4 (the default flip) has that precondition met. The ledger line is classed minor: emitted bytes move on the scan-edge entry of 26 artifacts, but the change is program-only, abi 115 is unchanged per D207, and no interface or scaffolding bytes moved.
