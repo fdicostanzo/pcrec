@@ -27,6 +27,7 @@ Usage: opt_werror_sweep.py --harness BIN [--arms LIST] [--levels -O2,-O3]
        [--every K] [--patterns-file F] [--jobs N] [--out DIR]
 Exit: 0 no failure, 1 a failure, 2 a population problem.
 """
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 import argparse
 import hashlib
 import os
