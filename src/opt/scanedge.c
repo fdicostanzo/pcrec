@@ -155,8 +155,8 @@
  *       the STEP is guarded by the stop test;
  *       the ENTRY SEED installs an arbitrary member of the seed family, and
  *         since [OPT-EDGE] STEP 1.1 the loop's entry dispatch asks the
- *         general question about it (`is_stop && !is_dead`, the loop's own
- *         test) instead of an equality against `s0`, so a seeded head
+ *         general question about it (`is_stop`, the loop's own test;
+ *         no dead conjunct, K185) instead of an equality against `s0`, so a seeded head
  *         reaches the edge path;
  *       the RESEED writes MID-BODY, after the stop test has been passed, and
  *         nothing can see it — so precondition (8) refuses a BOUNDED
@@ -532,7 +532,7 @@ static int collect(const Dfa *d, int cls, const int *indeg, const bool *ok,
          *    refuses every other seed target — so the entry's correctness was
          *    a fact about this pass, written down in a comment in the
          *    emitter. STEP 1.1 gave the entry the general question
-         *    (`is_stop && !is_dead`, the loop's own), and the obligation is
+         *    (`is_stop`, the loop's own; no dead conjunct, K185), and the obligation is
          *    discharged where it belongs.
          *
          * MEASURED, which is why the narrowing is a change and not a tidy-up:

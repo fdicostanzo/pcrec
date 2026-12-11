@@ -443,7 +443,7 @@ if (forward_state == 0) {
 }
 ```
 
-<a id="s2-18-p3"></a>[2.18¶3] The edge blocks sit off the loop's generic path. A machine's edge heads are numbered as its top rows, and the loop's one per-iteration state test is `<prefix>_<m>_is_stop`, which answers "dead or a head" in one unsigned compare; the edge blocks are reached only from that test, so the generic path carries no per-edge compare. The loop's entry asks the same question once per search, because the start seed can land the state on a head: `if (<m>_is_stop(state) && !<m>_is_dead(state)) goto <prefix>_forward_scan_edge;`, folded away on a machine with no seed.
+<a id="s2-18-p3"></a>[2.18¶3] The edge blocks sit off the loop's generic path. A machine's edge heads are numbered as its top rows, and the loop's one per-iteration state test is `<prefix>_<m>_is_stop`, which answers "dead or a head" in one unsigned compare; the edge blocks are reached only from that test, so the generic path carries no per-edge compare. The loop's entry asks the same question once per search, because the start seed can land the state on a head: `if (<m>_is_stop(state)) goto <prefix>_forward_scan_edge;`, folded away on a machine with no seed. The entry carries no dead conjunct: a walk that can be entered dead has already left through its own dead statement above that line, so the state cannot be dead there, and a conjunct whose true arm fell through would be the one dead test in the walk that does not leave.
 
 ```c
 for (;;) {

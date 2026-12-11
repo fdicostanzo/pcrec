@@ -14912,7 +14912,7 @@ static void avk_hand_close_tagged(StrBuf *c, const DfaForm *fwd)
 /* Emits `f`'s whole per-byte state-machine loop: the ordinary table-step
  * body, plus one dispatch to each [OPT-5] scan edge's own bounded-count
  * body via `emit_scan_edge`. The entry test is the loop's OWN stop test
- * (`is_stop && !is_dead`), not an equality against a fixed start state —
+ * (`is_stop`; no dead conjunct, K185 below), not an equality against a fixed start state —
  * [OPT-EDGE] STEP 1.1's fix, needed because a `seeded` machine's
  * initializer can land the state variable on any member of the seed
  * family, not only `s0`. `s0head`/`seedhead` decide which shape applies. */
@@ -14970,8 +14970,10 @@ static void emit_scan_loop(StrBuf *c, const DfaForm *f)
      *
      * NO DEAD TEST HERE (K185): an emitted dead test LEAVES the walk, always.
      * The state cannot be dead at this line: a form that can be entered dead
-     * left through `f->dead` just above, and one that cannot never holds the
-     * sentinel. An `&& !is_dead` conjunct was the one dead test in the walk
+     * left through `f->dead` just above, and one that cannot be dead holds no
+     * sentinel AT RUN TIME (on the seeder/RECOVER arm the initializer TEXT may
+     * still carry the sentinel, in a seed cell the narrowed question proves
+     * unreachable). An `&& !is_dead` conjunct was the one dead test in the walk
      * whose true arm fell through, and that arm is a path, in the emitted
      * program, on which the sentinel reaches the loop-top accept read
      * (`accepting[65535]`): gcc -O2's value ranges see it and
