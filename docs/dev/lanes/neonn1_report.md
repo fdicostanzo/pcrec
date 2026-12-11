@@ -159,5 +159,5 @@ Linux-only legs, OWED to main (each dry-run here on this worktree's layout: the 
 ## STATE AT HANDOFF
 
 STATE: delivered. Branch lane/neonn1. Last rulings entry applied: R-6 (R-5's id range not needed;
-R-6 informational). Lock `worktrees/.mac-suite.lock` released at the end. Owed: the Linux legs
-listed in Gates (main's). Nothing queued on any box.
+R-6 informational). Lock `worktrees/.mac-suite.lock` released at the end. Nothing queued on any box.
+OWED: none (no run of this lane's is pending; the Linux-only legs in Gates are main's, as the brief assigns).
