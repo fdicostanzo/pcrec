@@ -5100,3 +5100,4 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - Split Linux arms: L7-L9 (210-main-winarms-l7l9) GREEN, rc=0, wall 10913 s, ended 05:50. L10/L11 next.
 - Split L10 (300-main-winarms-l10, REACH_ONLY mech) GREEN, rc=0, 100 s, 05:54. L11 next.
 - Split L11 (310-main-winarms-l11, make test) GREEN, rc=0, 2495 s, 06:36: all Linux arms L1-L11 green. Opened PR #3 (lane/memfn-winsplit fe541e182 -> main); [responses] done: R-50 posted.
+- MERGED on main (20e8d82c3): the window split PR #3 = 35e9ff4c0, lane/memfn-r51 = 08daa255c (K185 a2b7160e1 before them). The split is ledgered MAJOR, so main offers the owner a full suite. Kit branches updated with main: lane/memfn-neonv 6a83f6435 (strict clean; main changed only memfn/docs, so N0/N1 zero movers stand) and lane/memfn-classjump aea79dd06 (strict red only on the known pre-N0 Mac check_targets MISMATCH; the design branch lacks N0). P1 starts next.
