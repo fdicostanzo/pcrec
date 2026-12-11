@@ -222,8 +222,8 @@ static bool has_line(const char *text, size_t n, const char *line)
  * functions the target in force where it is FIRST included, so a header
  * first read inside the region breaks every later use of it outside (a
  * fortified `memcpy`, a consumer's intrinsics, a second artifact; review
- * 2026-11-08-r5-xarch X-1, X-2). Where the target has no region (armv8-a,
- * the portable target, SIMD-off) nothing is held and the prologue's lines
+ * 2026-11-08-r5-xarch X-1, X-2). Where the target has no region (the portable target,
+ * SIMD-off) nothing is held and the prologue's lines
  * are already ahead of the mark, so the text is the kit's header facts not
  * already `ahead`: "" when the art has none. Read once, after the last
  * emit. */
