@@ -1917,6 +1917,7 @@ test-plan-lint:
 test-doc-lint:
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-doc-lint.ran"; fi
 	bash tests/doc_lint/run_doc_lint.sh
+	python3 -I scripts/doc_census.py --check
 
 # CLAUDE.md files are orientation guides, not history or notes (Frank,
 # 2026-10-22): scripts/check_claudemd_size.sh --all over the tree (limits in
