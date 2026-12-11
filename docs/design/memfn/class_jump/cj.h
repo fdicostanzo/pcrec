@@ -29,6 +29,10 @@
  */
 #ifndef CJ_H
 #define CJ_H
+#if defined(__x86_64__)
+/* x86: arm 4 at AVX2 (cs_B4, cs_B4h only), cj_avx2.h */
+#include "cj_avx2.h"
+#else
 #include "classscan.h"
 
 #define CJ_LANE_HI(m) ((63u - (unsigned)__builtin_clzll(m)) >> 2)
@@ -173,4 +177,5 @@ CS_INL size_t cs_B4h(const unsigned char *s, size_t n, size_t pos)
     }
     return n;
 }
+#endif   /* !__x86_64__ */
 #endif
