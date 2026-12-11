@@ -34,7 +34,7 @@ import sys
 
 LINE = re.compile(r'^(\d+) (\S+) (\S+) (\S+) (\S+)\s+([\d.]+) ns/B \(min ([\d.]+) max ([\d.]+)\) matches (\d+)')
 BAD = re.compile(r'^(\d+) \S+ (\S+) (\S+) (MISSING|\S+ FAILED)')
-CELLS = {'d32': 32, 'd64': 64, 'd128': 128, 'd256': 256, 'd1000': 1000, 'h32': 32, 'w40': 40}
+CELLS = {'d32': 32, 'd64': 64, 'd128': 128, 'd256': 256, 'd1000': 1000, 'h32': 32, 'h64': 64, 'w40': 40}
 REGIMES = ['rand', 'eng', 'dlog', 'hitdense', 'nearmiss', 'exactk', 'solid']
 ARMS_D = 'a dflt b bf bfaa bu b4 b4b b4h2 b4h4 c4ah2 c4ah4 c4ch2 c4ch4 c4avh4 c4cvh4'.split()
 ARMS_T = 'dflt b bf bu bt bft bftaa but b4t b4bt b4h2t b4h4t c4ah2t c4ah4t c4ch2t c4ch4t c4avh4t c4cvh4t'.split()
@@ -147,6 +147,12 @@ for row in ROWS4:
 print('  (* LOSS, + WIN at FLOOR %.3f)' % FLOOR)
 print('K_MIN (MEASURED, smallest \\d K from which the row reads no LOSS and a WIN at every larger K): '
       + '  '.join('%s %s' % (k, v if v else 'none') for k, v in kmin.items()))
+kmin_h = {}
+for row in ROWS4:   # the dense class ([0-9a-f]: h32, h64), table spelling: the regime split's other side ([r216 F7])
+    ks = [(CELLS[c], all(verdict(r(c, m, row + 't', best['table'])) != 'LOSS' for m in REGIMES)
+           and any(verdict(r(c, m, row + 't', best['table'])) == 'WIN' for m in REGIMES)) for c in ('h32', 'h64')]
+    kmin_h[row] = next((K for i, (K, g) in enumerate(ks) if all(x for _, x in ks[i:])), None)
+print('K_MIN at [0-9a-f] (h32, h64; vs %s): ' % best['table'] + '  '.join('%s %s' % (k, v if v else 'none') for k, v in kmin_h.items()))
 
 # ---- derived ----
 print('\n## DERIVED (R-5 solved, [r216 F7]); W %d' % W)

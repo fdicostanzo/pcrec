@@ -1,5 +1,5 @@
 #!/bin/bash
-# oracle_x86.sh CASES.bin SCRATCH [CC...] -- cj_avx2.h (arm 4 at AVX2: cs_B4, cs_B4h and R-6's cs_C4a/b/c, rev 2's F-v rows
+# oracle_x86.sh CASES.bin SCRATCH [CC...] -- cj_avx2.h (arm 4 at AVX2: cs_B4, cs_B4h, rev 2's cs_B4b, R-6's cs_C4a/b/c, rev 2's F-v rows
 # cs_C4av/cs_C4cv, at CJ_HEAD 0, 2, 4), then the x86 MUTANTS (rev 2, [r216 F36]: the 32-lane mask's lane reads can fail)
 # against classscan's python3-`re` cases, both guard layouts, by classscan's oracle_test.c with its
 # include and version table swapped; cs_scalar.h is cs_A and cs_B cut VERBATIM from classscan.h.
@@ -18,9 +18,9 @@ mkscalar() {  # DIR: cs_scalar.h from classscan.h, the two functions verbatim
 mkscalar "$d"; cp "$D/cj.h" "$D/cj_avx2.h" "$D/cj_comp.h" "$d/"
 sed -e 's/#include "classscan.h"/#include "cj.h"/' \
     -e '/^static size_t vC(/d' -e '/^static size_t vC2(/d' -e '/^static size_t vR(/d' \
-    -e 's/^static const struct { const char \*name; fn f; } V\[\] = {$/static size_t vB4(const unsigned char *s, size_t n, size_t p) { return cs_B4(s, n, p); }\nstatic size_t vB4h(const unsigned char *s, size_t n, size_t p) { return cs_B4h(s, n, p); }\nstatic size_t vC4a(const unsigned char *s, size_t n, size_t p) { return cs_C4a(s, n, p); }\nstatic size_t vC4b(const unsigned char *s, size_t n, size_t p) { return cs_C4b(s, n, p); }\nstatic size_t vC4c(const unsigned char *s, size_t n, size_t p) { return cs_C4c(s, n, p); }\nstatic size_t vC4av(const unsigned char *s, size_t n, size_t p) { return cs_C4av(s, n, p); }\nstatic size_t vC4cv(const unsigned char *s, size_t n, size_t p) { return cs_C4cv(s, n, p); }\n&/' \
-    -e 's/    { "A", vA }, { "B", vB }, { "C", vC }, { "C2", vC2 }, { "REF", vR },/    { "A", vA }, { "B", vB }, { "B4", vB4 }, { "B4h", vB4h }, { "C4a", vC4a }, { "C4b", vC4b }, { "C4c", vC4c }, { "C4av", vC4av }, { "C4cv", vC4cv },/' \
-    -e 's/(versions A B C C2 REF x 2/(versions A B B4x B4hx C4ax C4bx C4cx C4avx C4cvx x 2/' \
+    -e 's/^static const struct { const char \*name; fn f; } V\[\] = {$/static size_t vB4(const unsigned char *s, size_t n, size_t p) { return cs_B4(s, n, p); }\nstatic size_t vB4h(const unsigned char *s, size_t n, size_t p) { return cs_B4h(s, n, p); }\nstatic size_t vB4b(const unsigned char *s, size_t n, size_t p) { return cs_B4b(s, n, p); }\nstatic size_t vC4a(const unsigned char *s, size_t n, size_t p) { return cs_C4a(s, n, p); }\nstatic size_t vC4b(const unsigned char *s, size_t n, size_t p) { return cs_C4b(s, n, p); }\nstatic size_t vC4c(const unsigned char *s, size_t n, size_t p) { return cs_C4c(s, n, p); }\nstatic size_t vC4av(const unsigned char *s, size_t n, size_t p) { return cs_C4av(s, n, p); }\nstatic size_t vC4cv(const unsigned char *s, size_t n, size_t p) { return cs_C4cv(s, n, p); }\n&/' \
+    -e 's/    { "A", vA }, { "B", vB }, { "C", vC }, { "C2", vC2 }, { "REF", vR },/    { "A", vA }, { "B", vB }, { "B4", vB4 }, { "B4h", vB4h }, { "B4b", vB4b }, { "C4a", vC4a }, { "C4b", vC4b }, { "C4c", vC4c }, { "C4av", vC4av }, { "C4cv", vC4cv },/' \
+    -e 's/(versions A B C C2 REF x 2/(versions A B B4x B4hx B4bx C4ax C4bx C4cx C4avx C4cvx x 2/' \
     "$C/oracle_test.c" > "$d/o.c"
 grep -q '"B4h", vB4h' "$d/o.c" || { echo "oracle_x86.sh: version table not swapped"; exit 2; }
 for h in 0 2 4; do

@@ -44,15 +44,15 @@ int main(int argc, char **argv)
     size_t (*V[4])(const unsigned char *, size_t, size_t) = { cs_B, cs_C4a, cs_C4b, cs_C4c };
     const char *name[4] = { "B", "4a", "4b", "4c" };
     long m0 = -1;
-    printf("%s %s K=%zu head %d; per KiB of subject: scalar loads, blocks (W 16), bytes examined (loads + 16 x blocks)\n",
-           mode, argv[2], g_K, (int)(CJ_HEAD));
+    printf("%s %s K=%zu head %d; per KiB of subject: scalar loads, blocks (W %d), bytes examined (loads + %d x blocks)\n",
+           mode, argv[2], g_K, (int)(CJ_HEAD), (int)(CJ_W), (int)(CJ_W));   /* rev 2: the level's W (32 on x86) */
     for (int v = 0; v < 4; v++) {
         long m = 0; size_t pos = 0; g_sc = g_bk = 0;
         for (;;) { size_t r = V[v](b, n, pos); if (r >= n) break; m++; pos = r + g_K; }
         if (m0 < 0) m0 = m;
         else if (m != m0) { fprintf(stderr, "cjcount: match counts differ (%s)\n", name[v]); return 1; }
         printf("  %-2s matches %6ld  scalar %9.1f  blocks %8.1f  bytes %9.1f\n", name[v], m, g_sc / 1024.0, g_bk / 1024.0,
-               (g_sc + 16.0 * g_bk) / 1024.0);
+               (g_sc + (double)(CJ_W) * g_bk) / 1024.0);
     }
     return 0;
 }

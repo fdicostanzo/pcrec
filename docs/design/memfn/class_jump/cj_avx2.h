@@ -111,6 +111,28 @@ CS_INL size_t cs_B4(const unsigned char *s, size_t n, size_t pos)
     return n;
 }
 
+/* cs_B4b at AVX2 (rev 2, [r216 F7]): the BACK step alone (cj.h's cs_B4b at block 32): the arm decide.py's F reads on
+ * Zen 4 (F = B4b - B per probe hit); rev 1's AVX2 header lacked it, so L0 could not re-derive F from the back step */
+CS_INL size_t cs_B4b(const unsigned char *s, size_t n, size_t pos)
+{
+    const size_t K = (size_t)(CS_K);
+    if (K < 32) return cs_B(s, n, pos);
+    if (n < K) return n;
+    const size_t last = n - K;
+    const cjx_t t = cjx_tables();
+    size_t p = pos, g = pos;
+    while (p <= last) {
+        const size_t e = p + K - 1;
+        if (!CS_IN(s[e])) { p = e + 1; g = p; continue; }
+        const size_t lo = g > p ? g : p;
+        const size_t x = cjx_back(s, p, lo, e, &t);
+        if (x == (size_t)-1) return p;
+        g = e + 1;
+        p = x + 1;
+    }
+    return n;
+}
+
 CS_INL size_t cs_B4h(const unsigned char *s, size_t n, size_t pos)
 {
     const size_t K = (size_t)(CS_K);

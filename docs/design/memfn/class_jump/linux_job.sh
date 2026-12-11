@@ -39,7 +39,7 @@ case "${1:-}" in
         [ "$REH" = 1 ] || command -v taskset >/dev/null || { echo "classjump-dirtime: no taskset" >&2; exit 1; }
         echo "would run in $TREE: make -j16 (if unbuilt); classscan/render.sh; splice (classscan, splice.py, splice.sh, x86 tables);"
         echo "  build \$CC (gcc) -O2 (+ -mavx2 -mbmi -mbmi2 on b4*/c4* only); count.c/cjcount.c on this libc; artcheck every"
-        echo "  timed arm against oracle_gen.py's cases; two rounds of time.sh rev2 (taskset -c $CPU_PIN) over 7 cells x 7 regimes;"
+        echo "  timed arm against oracle_gen.py's cases; two rounds of time.sh rev2 (taskset -c $CPU_PIN) over 8 cells x 7 regimes;"
         echo "  decide.py --w 32"
         echo "boxqueue: cap $CAP"; echo "boxqueue: patience none"; echo "boxqueue: est $EST"; echo "boxqueue: idle-ok"
         echo 'boxqueue: expect done=1 lines=^classjump-dirtime: DONE rc=0$'
@@ -86,15 +86,16 @@ for f in glob.glob(os.path.join(R, 'b4*_*.c')) + glob.glob(os.path.join(R, 'c4*_
 PY
 # the rev2 batch's arms (time.sh), plus hors/b0t for D-hors's own reading; a missing source is a MISSING line at time.sh
 ARMS="a dflt hors b0t b bf bu bt bft but b4 b4t b4b b4bt b4h2 b4h2t b4h4 b4h4t c4ah2 c4ah2t c4ah4 c4ah4t c4ch2 c4ch2t c4ch4 c4ch4t c4avh4 c4avh4t c4cvh4 c4cvh4t"
-for cell in d32 d64 d128 d256 d1000 h32 w40; do for a in $ARMS; do
+for cell in d32 d64 d128 d256 d1000 h32 h64 w40; do for a in $ARMS; do
     f=$R/${a}_$cell.c; [ -f "$f" ] || continue
+    case $a.$cell in b0t.d256|b0t.d1000) continue;; esac   # classscan's B0 transplant: its uint8 shift table wraps at K >= 256 (K 256 hangs); not a rev2 arm
     case $a in b4*|c4*) XF="-mavx2 -mbmi -mbmi2";; *) XF="";; esac   # r216 F31: the SIMD-off arms compile as the scalar layer
     $CC -O2 $XF -w -Dmain=genmain -I"$R" -c -o "$O/${a}_$cell.o" "$f" || fail "compile $a $cell"
     $CC -O2 -o "$O/t2_${a}_$cell" "$D/cjdrv.c" "$O/${a}_$cell.o" && $CC -O2 -o "$O/k_${a}_$cell" "$C/artcheck.c" "$O/${a}_$cell.o" || fail "link $a $cell"
 done; done
 # r216 F30: the per-probe counts on THIS box's libc rand() (decide.py reads hits and the walk histogram from them)
-$CC -O2 -I"$C" -o "$O/count" "$D/count.c" 2>/dev/null || $CC -O2 -DCJ_HEAD=0 -I"$C" -o "$O/count" "$D/count.c" || fail "count.c"
-$CC -O2 -mavx2 -mbmi -mbmi2 -DCJ_HEAD=4 -I"$C" -I"$D" -o "$O/cjcount" "$D/cjcount.c" || fail "cjcount.c"
+$CC -O2 -o "$O/count" "$D/count.c" || fail "count.c"
+$CC -O2 -mavx2 -mbmi -mbmi2 -DCJ_HEAD=4 -I"$R" -o "$O/cjcount" "$D/cjcount.c" || fail "cjcount.c"   # -I$R: cs_scalar.h
 { for c in "d 32" "d 64" "d 1000" "h 32" "w 40"; do for m in $MODES; do "$O/count" $m $c || exit 1; done; done; } \
     >"$S/out/count_lin.txt" 2>&1 || fail "count ($S/out/count_lin.txt)"
 { for c in "d 32" "d 64" "d 1000" "w 40" "w 1000"; do for m in $MODES; do "$O/cjcount" $m $c || exit 1; done; done; } \
@@ -102,7 +103,7 @@ $CC -O2 -mavx2 -mbmi -mbmi2 -DCJ_HEAD=4 -I"$C" -I"$D" -o "$O/cjcount" "$D/cjcoun
 python3 -I "$C/oracle_gen.py" "$S/cases.bin" 1 >"$S/oracle_gen.log" || fail "oracle_gen"
 bad=0; : >"$S/artcheck_lin.txt"
 for k in "$O"/k_*; do a=$(basename "$k"); cell=${a##*_}
-    case $cell in d*) id=0; K=${cell#d};; h32) id=1; K=32;; w40) id=2; K=40;; esac
+    case $cell in d*) id=0; K=${cell#d};; h*) id=1; K=${cell#h};; w40) id=2; K=40;; esac
     out=$(timeout 300 "$k" "$S/cases.bin" $id $K) || bad=$((bad + 1)); echo "$a $out" >>"$S/artcheck_lin.txt"
 done
 [ "$bad" = 0 ] || fail "$bad timed arms disagree with the oracle ($S/artcheck_lin.txt)"

@@ -29,15 +29,17 @@ Sources
 - `build.sh`, `time.sh` (`grid` | `pass` | `unroll` | `heads` | `comp` | `dtab` | [rev2] `rev2`), `tables.py` — build, one
   timing batch (under the Mac suite lock), the ratio tables with the match-count agreement check. [rev2] time.sh prints
   MISSING / FAILED and exits 1; build.sh builds `c4*`; splice.py caps the unrolled rows at WF_SPAN_HEAD 64.
-- `cj_avx2.h` — arm 4 at x86 AVX2 (`cs_B4`, `cs_B4h`), the kit's x86 V block test returning its fail mask; cj.h
+- `cj_avx2.h` — arm 4 at x86 AVX2 (`cs_B4`, `cs_B4h`, [rev2] `cs_B4b`), the kit's x86 V block test returning its fail mask; cj.h
   includes it on x86_64. `oracle_x86.sh` — its oracle (Rosetta 2 on the Mac: correctness only).
 - `linux_job.sh` — the Linux-first directional queue job `300-classjump-dirtime` (class_jump.md §4.2 L0); rehearsed
   on the Mac with `CLASSJUMP_REHEARSE=1` (`rehearse_run.txt`).
 - `oracle.sh` — cj.h's versions against classscan's python3-`re` cases (both guard layouts) and the mutants.
 
 Outputs
-- [rev2] `jsplice_run.txt`, `premise_run.txt`, `out/rev2_g16_{1,2}.txt` (the rev2 batch), `out/decide_g16.txt`,
-  `artcheck_rev2.txt`, `out/load_rev2.txt`.
+- [rev2] `jsplice_run.txt`, `premise_run.txt`, `out/rev2_g16_{1,2}.txt` + `out/rev2h64_g16_{1,2}.txt` (the rev2 batch),
+  `out/decide_g16.txt` (decide.py over the four), `artcheck_rev2.txt`, `out/load_rev2.txt`; `oracle_run.txt`,
+  `oracle_x86_run.txt` and `rehearse_run.txt` re-run for rev 2 (rev 1's are in git history); `cjcount_run.txt` gains
+  the `\w{1000}` cells.
 - `oracle_run.txt` (cj.h's versions and the mutants), `oracle_x86_run.txt`, `artcheck_b4.txt`, `artcheck_unroll.txt`, `artcheck_heads.txt`, `artcheck_comp.txt`, `artcheck_dtab.txt` (every timed arm
   against the cases), `count_run.txt`, `out/grid_g16_{1,2}.txt`, `out/pass_g16_{1,2}.txt`,
   `out/unroll_g16_{1,2}.txt`, `out/heads_g16_{1,2}.txt` (§2.5's head sweep), `out/comp_g16_{1,2}.txt` (§2.6),

@@ -18,15 +18,22 @@ per layer, per content kind: [COVER-WIDTH-KIT], [COVER-WIDTH-SIMD]) [r216 F19], 
 (measured triggers). Rev 2 adds the kit manager's R-9 (r216 is ruled) and main's R-10 (answers to F22, F20, F17; L0 not
 queued) (`docs/dev/lanes/classjump2_rulings.md`, gitignored).
 
-**Read §0, then §3 and §8.3 first.** The study timed B only where windows mostly FAIL. Here B was also timed where
-windows mostly PASS (§8.3), and there the owner's B as specified LOSES to today's text. That reproduces Linux job 711's
-LOSS (memfn/docs/journal.md 2026-11-20 20:35). The design is shaped around that fact. The admission is scoped
-(§2.3, §3.3), the verify spelling is a declared table (§2.3), and a Linux reading comes before any build (§4.2 L0).
-Arm 4 composes V (R-4) and its backward step's cut-over is derived (R-5, §2.5). The derived JUMP_V_K_MIN (about 40 on
-the Mac) exceeds the cover's width limit 32, so **arm 4 reaches no cover site at today's width** (Q-4, Q-7). Of R-6's
-three compositions, jump-back-full-width (4c) wins the pass regimes and back-first (4a) the long-K ones; a derived
-K-rule picks between them, and forward-first (4b) is filed (§2.6). Every table-vs-range statement is MAC DIRECTIONAL
-and the spelling is a per-target measured column (R-8, §3.2); the admission of arm 3 depends on it (§3.1).
+**Read §R2, then §0, §2.3 and §8.6 first.** The study timed B only where windows mostly FAIL. Rev 1 also timed it
+where windows mostly PASS (§8.3), and there the owner's B as specified LOSES to today's text (Linux job 711's LOSS,
+memfn/docs/journal.md 2026-11-20 20:35). Rev 2, answering review r216:
+- **Soundness** [r216 F1-F4, F9]: the uniform-window fact is over OFFSETS (rev 1's plan-position fact admitted windows
+  with an UNTESTED offset, and B lost real matches). The design's text is now ONE block (§2.3) that a battery splices
+  into W's real emitted artifacts and checks at every resume (§5.6): 88 hole sites decline with 0 mismatches (2.48 M runs) where rev 1's fact mismatches (492,296), 432 admitted control sites and 77 re-based shapes read 0 mismatches (9.2 M runs), and 9 of 10 text mutants bite (the tenth is equivalent).
+- **Measurement** [r216 F6-F8]: arm 4 re-measured against `J-front` (the provisional scalar default) in one batch. Its
+  cut-over is SOLVED, not approximated: at `\d` the derived 54-64 agrees with the measured boundary 64; at the dense
+  classes the derived 30-40 is refuted by an `exactk` loss, so the regime split is stated and the measured boundary
+  governs (§2.5). Every arm-4 boundary exceeds the cover width 32, so **arm 4 reaches no cover site at today's width**
+  and waits on [COVER-WIDTH-KIT] (D202, §3.4). The composition is a measured REGIME TRADE with 4c the default (§2.6).
+- **L0's job** [r216 F27-F31] now decides by a committed script with rules written before the data (`decide.py`),
+  fails on a missing or crashed arm, runs its counts on the box, and compiles the scalar arms without AVX flags; it is
+  re-rehearsed under Rosetta (§4.4). It is NOT queued (R-10).
+Every table-vs-range statement is MAC DIRECTIONAL (R-8); the spelling is a portable generic column at SIMD-off and a
+per-target column at SIMD-on, both measured (§3.2).
 
 ## §R2 — what rev 2 changes, by review id (review r216, ruled 2026-12-11 by the kit manager; R-9, R-10)
 
@@ -38,7 +45,7 @@ add. 1); the decisions they feed are Zen 4's (L0).
 
 | id | ruling | where | what rev 2 does |
 |---|---|---|---|
-| F1 | FIX-NOW | §1.4, §2.3, §5.1, §5.3, §5.6 | SF_UNIFORM_WINDOW is over OFFSETS: every offset of [wlo, whi] holds a plan entry (count == K), each in the core, each testing X, the probe offset whi among them. Splice of the real artifact: <F1-RESULT>. G2-J draws holes; S<TBD-14> plants rev 1's fact with the F1 witness. Rev 2 also found three hole shapes r216 did not name (§5.6) |
+| F1 | FIX-NOW | §1.4, §2.3, §5.1, §5.3, §5.6 | SF_UNIFORM_WINDOW is over OFFSETS: every offset of [wlo, whi] holds a plan entry (count == K), each in the core, each testing X, the probe offset whi among them. Splice of the real artifact: 88 hole cases (84 at width 32, 4 wide) all DECLINE under rev 2's fact, 2,479,523 runs, **0 mismatches**; the same sites under rev 1's fact bite at 252 of 260 plants (492,296 mismatches; the 8 non-biting are two-set controls and one unparsable wide helper, §5.6); the control (admitted uniform sites, 432 cases, 7,128,705 runs) **0 mismatches**. G2-J draws holes; S<TBD-14> plants rev 1's fact with the F1 witness. Rev 2 also found three hole shapes r216 did not name (§5.6) |
 | F2 | FIX-NOW | §2.3 | one convention: q is one ABOVE the miss; the miss is named `x = q - 1`, as §2.4; S<TBD-2> re-spelled on x |
 | F3 | FIX-NOW | §2.3 | LOOP STATE `G = C + wlo`, written AFTER RAISE; splice-checked at wlo < 0 (§5.6 part C) and its mutant M2 bites |
 | F4 | FIX-NOW | §2.4 | arm 4's exits re-enter the skeleton: the forward bound is `r + chi < N` (last = N - 1 - chi); a pass sets C = r and falls to PROVED and TEST; never a return |
@@ -494,7 +501,8 @@ backward distance, never a hand-picked N. Main's reading to test: about L/2 wher
 geometric in the class density where a lone class byte is hit.
 
 **The backward distance, measured** (`class_jump/count.c`, B's walk per probe hit; d = the bytes the walk reads, the
-miss included; box-independent; `count_run.txt`):
+miss included; per libc: the subjects are libc `rand()`'s, so L0 re-runs the counts on the box [r216 F30];
+`count_run.txt`):
 
 | regime (cell) | mean d | P(d <= 1) | P(d <= 2) | P(d <= 4) | P(d > 16) | shape |
 |---|---|---|---|---|---|---|
@@ -510,63 +518,67 @@ miss included; box-independent; `count_run.txt`):
 **Main's reading holds on both counts.** With runs, d is about L/2 (16.0 at K 32, 31.95 at K 64, 500 at K 1000). With
 lone class bytes, d is geometric with mean 1/(1 - p): 1.03-1.07 for `\d`, 1.32 for `\w`.
 
-**The cost constants, measured** (Mac, directional; exact hit counts from `count_run.txt`'s histograms; L0 re-derives
-every one on Zen 4 from the same arms, `b` and `b4`, which the Linux job builds):
-- c_s, the scalar walk per byte: **0.455 ns**. Source: `solid` `\d{1000}`, B at 0.4546 ns/B, 1,048 walks of 999 bytes;
-- c_b, one SIMD block in a predictable walk: **0.79 ns**. Source: B4 at 0.0492 ns/B in the same cell, 62.4 blocks per
-  walk; so c_b / c_s = 1.7;
-- F, the fixed cost of ENTERING the SIMD step on an unpredictable short walk: **6.6-8.9 ns** (B4 - B per hit, head 0)
-  and 9.3-10.8 ns (B4b - B), in rand and eng at `\d{32}` and `\d{64}`. It is a mispredicted exit plus the next probe's
-  address waiting on the lane reduction (load -> table -> narrow -> clz). In `solid` it does not appear: 2 blocks per
-  hit cost 4.7 ns against B's 12.8.
+**Rev 2 re-measures every number below against `J-front`** [r216 F6, F7] (the rev2 batch, §8.6: both rounds, the
+value a round mean, FLOOR 0.176 = this batch's A/A deviation, above FLOOR_MIN 0.15; `class_jump/out/decide_g16.txt`
+is `decide.py`'s output, which recomputes every constant and boundary here from the raw lines). Rev 1 measured arm 4
+against `J-loop` (B), a reference the design does not ship; against `J-front` rev 1's "dlog 1.01-1.07 not a LOSS",
+its head-4 minimax and its composition reading all changed (r216 V9).
 
-**The derived cut-over.** For a walk of d bytes, the SIMD step pays iff c_s · d > c_b · ceil(d / W) + F_r. F_r is about
-0 where the walk's outcome is predictable (long passing runs) and about F where it is not. Its compile-time projection:
-- **N = ceil(F / c_s) = 15-20 bytes** (B4's fit; 21-24 by B4b's): a walk must be about this long before the SIMD step
-  pays in a variable regime. With the owner's "hit no more than half way", **JUMP_V_K_MIN = 2N = 40** (Mac, from B4's
-  largest F; the fits span 30-48). L0 replaces the constants with Zen 4's.
-- **JUMP_HEAD**: the derived break-even for predictable walks is ceil(c_b / c_s) = 2. For variable walks it is N.
-  These differ, so the head is a regime trade.
+**The cost constants** (MAC DIRECTIONAL; MF_COST rows per target at the build, §4.1 (3), [r216 F16]):
+- c_s, the scalar verify per byte, from `solid` `\d{1000}` (999 bytes per match): `J-front` **0.400 ns**, `J-loop`
+  0.454, `J-rev` 0.406;
+- c_b, one SIMD block (W 16) in the same cell, from B4: **0.781 ns**;
+- F, the fixed cost of ENTERING the back step, from the BACK-STEP arm alone (B4b - B per probe hit; rev 1 took B4 - B,
+  which charges the forward blocks too) [r216 F7], with the hit counts of `count_run.txt`: `\d{32}` 10.9 / 10.7 ns
+  (rand / eng), `\d{64}` 10.0 / 9.0; at the ADMITTED class with the table spelling (B4bT - BT) `[0-9a-f]{32}` 6.3 / 4.2,
+  `\w{40}` rand 6.4 (eng / dlog 0.5-2.6: their walks are long enough to be predictable, so F_r is small, as rev 1's
+  model says).
 
-**The test of the derivation** (`class_jump/out/heads_g16_{1,2}.txt`, heads 2, 4, 8 and 22 (N by B4b's fit), ratio to B or BT, round
-2; spread median 0.12 %, max 8 %):
+**The cut-over, SOLVED** [r216 F7]. For a walk of d bytes the SIMD step pays iff c_s · d > c_b · ceil(d / W) + F. Rev 1
+wrote N = ceil(F / c_s), which is not that inequality's solution. `decide.py` solves it (the least d that satisfies it,
+d*) and takes the owner's "half L at least N": K_derived = 2 d*.
+- **`\d` (the cells whose arms agree)**: F 9.0-10.9, c_s 0.400 -> d* 27-32 -> **K_derived 54-64**. The MEASURED
+  boundary (`decide.py` K_MIN: the smallest measured `\d` K from which an arm-4 row reads no LOSS against `J-front` in
+  any regime and a WIN, at every larger K) is **64** for every head-4 row (4a, 4c, `F-v` and `F-lane`; B4h4); K 32 loses
+  `exactk` 1.31-1.61. The first measured K at or above K_derived is 64: **AGREE**.
+- **The dense classes (`[0-9a-f]`, `\w`): the REGIME SPLIT, stated** [r216 F7]. F 4.2-6.4 gives d* 15-20 and K_derived
+  **30-40**, which would admit arm 4 at `[0-9a-f]{32}` and `\w{40}`. The measured cells refute that: at `[0-9a-f]{32}`
+  every arm-4 row LOSES `exactk` (1.41-1.75 against `J-front`-table), and at `\w{40}` 4a loses `exactk` (1.46) while 4c
+  reads 1.16-1.17 (a tie at this batch's FLOOR, a LOSS at FLOOR_MIN 0.15). At `[0-9a-f]{64}` (rev 2's added cell, width 4095) no arm-4 row loses any regime and every one wins (4c `exactk` 0.78, `solid` 0.53), so the dense class's measured boundary lies in (32, 64]. The split's cause: the
+  inequality prices one WALK; `exactk` loses on the per-MATCH cost of the arm (the forward confirm and the composition's
+  bookkeeping) against `J-front`'s unrolled chain, which is fastest exactly there (§8.3), and that cost is not in the
+  inequality. So **JUMP_V_K_MIN = max(K_derived, the measured `exactk` boundary)** per class, both computed by
+  `decide.py`; on the Mac: 64 at `\d`, 64 at `[0-9a-f]`. Every value exceeds the cover's width 32 (§3.4).
+- The admitted cells (`[0-9a-f]{32}` at width 32) therefore take NO arm-4 site on either reading: rev 1's worry
+  (r216 F7: F at the dense classes would put arm 4 inside today's width) is answered by the measured boundary.
 
-| cell | head | rand | eng | dlog | hitdense | exactk | solid |
-|---|---|---|---|---|---|---|---|
-| `\d{32}` | 2 / 4 / 22 | 0.99 / 0.99 / 1.00 | 1.00 / 1.00 / 1.00 | 1.08 / 1.01 / 1.00 | 0.76 / 0.82 / 0.94 | 0.83 / 0.90 / **1.33** | 0.49 / 0.54 / 0.83 |
-| `\d{64}` | 2 / 4 / 22 | 1.01 / 1.02 / 1.02 | 0.99 / 0.99 / 0.99 | **1.16** / 1.01 / 1.02 | 0.52 / 0.56 / 0.72 | 0.50 / 0.51 / 0.79 | 0.29 / 0.31 / 0.51 |
-| `\d{1000}` | 2 / 4 / 22 | 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 | **1.36** / 1.07 / 1.07 | 0.14 / 0.15 / 0.16 | 0.14 / 0.13 / 0.16 | 0.11 / 0.11 / 0.12 |
-| `[0-9a-f]{32}` | 2 / 4 / 22 | 0.93 / 0.92 / 0.93 | 1.08 / 1.07 / 1.09 | 1.05 / 1.06 / 1.07 | 0.77 / 0.81 / 0.93 | 0.93 / 1.04 / **1.28** | 0.49 / 0.54 / 0.83 |
-| `\w{40}` | 2 / 4 / 22 | **1.40 / 1.31 / 1.34** | 0.90 / 0.92 / 1.03 | 0.90 / 0.95 / 1.03 | 0.79 / 0.79 / 0.89 | 0.81 / 0.86 / 1.12 | 0.45 / 0.49 / 0.82 |
+**JUMP_HEAD, DERIVED with its script** (R-10; [r216 F17]). The quantity it stands for: the shortest head that keeps
+the walks of short real runs out of the SIMD step, i.e. **the least h in {1, 2, 4, 8} with P(d <= h) >= 0.99 in
+`dlog` at the site's class** (`count.c`'s histogram; `decide.py` HEAD). Mac counts: **4 at `\d`** (P(d <= 4) = 1.000
+at K 32 and 64), **8 at `[0-9a-f]` and `\w`** (their dlog walks reach 5-8 bytes). The measured check at the `\d`
+cells where arm 4 is admitted (K >= 64): head 4 is the minimax against head 2 for 4a and 4c (head 2 loses `\d{1000}`
+dlog: 4a 1.19, 4c 5.13 against `J-front`, where 4c's full-width read meets every short run). At the dense classes the
+derived 8 is unmeasured (no dense cell with K >= JUMP_V_K_MIN was timed at head 8); card CJV records it. The card
+records the inputs `decide.py` read (the count file's sha, the classes).
 
-Reading:
-1. **A head of about N (22) does what the derivation says.** It ties B on every miss cell (0.99-1.07), but at K <= 40 it gives
-   up the pass gains (exactk 1.12-1.33, a LOSS). At K 64 it keeps them (0.51-0.79), and at K 1000 all of them. That is
-   the owner's rule: the gain needs L/2 well past N.
-2. **No single compile-time head holds every regime (K-1).** A short head wins the pass regimes but loses `dlog` at
-   large K (head 2: 1.16, 1.36): real short runs of 3-4 bytes enter the SIMD step below N. A long head reverses that.
-3. **The regime split**:
-   - miss-dominated (rand, eng at `\d`, nearmiss): any head >= 2 ties B;
-   - short real runs (dlog, eng at `\w`): head >= 4, since dlog's `\d` walks are at most 4 (P(d <= 4) = 1.000);
-   - pass-dominated and failure-dense (solid, exactk, hitdense): the shortest head, and K >= 2N.
-   The minimax over the sweep is **head 4**. Its worst cells are 1.07 (`\d{1000}` dlog, `[0-9a-f]{32}` eng) and
-   exactk 1.04 at `[0-9a-f]{32}`, plus `\w{40}` rand.
-4. **`\w{40}` rand loses 1.30-1.40 at EVERY head, 22 included**, so the back step is not the cause: with head 22 almost
-   no walk reaches it. It is a code-shape cost of the arm-4 function on the probe path (open: Q-7; L0 reads Zen 4).
-5. **Rev 1's admission therefore reads**: JUMP_V_K_MIN = 2 · ceil(F / c_s) (Mac: 40; DERIVED per box at L0 from B4's
-   fit) and JUMP_HEAD = 4 (MEASURED minimax; the derived bounds are 2 for predictable walks and N for variable ones,
-   and the card CJV reads the trade per regime). Under K-1, arm 4 at K >= 40 carries the stated residual: dlog 1.01-1.07
-   at head 4, inside the card's FLOOR_MIN 0.15, so not a LOSS. Rev 1 does not admit `\w{40}` rand's 1.31, and it does
-   not arise at a rev-1 site (§3.4: K 40 is past width 32). That is the bar CJV must clear on Zen 4.
+**What rev 1 said and rev 2 withdraws** [r216 F29, F38]: "JUMP_V_K_MIN = 2N = 40 (fits 30-48)" (not the solution;
+re-derived above); "JUMP_HEAD = 4 (MEASURED minimax)" (now derived per class, measured at `\d`); the head table's
+`\d{1000}` ratios 1.07, 1.36 and 1.20, which were one-ULP ratios of `%.4f` output (now `%.6f`, re-measured in §8.6);
+"In `solid` ... 2 blocks per hit cost 4.7 ns" (not in the outputs; dropped).
 
 ### 2.6 Arm 4's three compositions: back-first, forward-first, jump-back-full-width (R-6, R-7)
 
 The owner (R-6, verbatim): "There are different approaches to the B plus simd. One could also scan forward (simd?) looking
 for the end then jump back the fixed width and block test. If the block was variable min/max then scanning backwards to
 the front might be better. Or, you could jump back full width and scan forwards for the start which also allows constant
-forward scans but involves more bookkeeping as you might jump a gap." The kit manager: design and MEASURE all three on
-the same cells; a rule chooses only if no single one wins every regime (K-1). Main (R-7): each composes V and states its
-cut-over; the run-END question is NOTED with a trigger, not designed here.
+forward scans but involves more bookkeeping as you might jump a gap." Attributions [r216 F40], both from the lane's
+rulings file (gitignored; quoted here, the only committed copy): the kit manager's reading under R-6, "Design and MEASURE
+all three on the same cells; argue none from text alone. A rule chooses between them only if no single one wins every
+regime (K-1)"; main's R-7, "R-52 am. 3 is FILED as R-6 states (4a/4b/4c, each composing V and stating its cut-over per
+am. 2)" and the run-END question NOTED with a trigger, not designed here. The owner's middle sentence ("If the block
+was variable min/max then scanning backwards to the front might be better") favours BACK-to-the-front, i.e. 4a, for a
+{min, max} block; rev 1 filed the FORWARD-first composition under "the owner's {min, max} case", which reverses it.
+The run-END reading below is the KIT's, not the owner's.
 
 **The three, as built for measurement** (`class_jump/cj_comp.h`, width-generic, NEON W 16 and AVX2 W 32). All three
 share B's probe and the scalar head (§2.5); they differ after a probe hit at e = p + K - 1 whose head passed (q = e -
@@ -585,12 +597,13 @@ head):
     and K - 2 is KILLED at head 0 (3,604 mismatches). On `solid` text the run end is unbounded, so the cap is always
     reached.
 - **4c JUMP-BACK-FULL-WIDTH** (`cs_C4c`): [lo, q) by blocks UP, every block read. The gap bookkeeping keeps the LAST
-  miss: a later block's miss replaces an earlier one, and the tail block is clamped to end at q. Loads are ascending
+  miss: a later block's miss replaces an earlier one, and the tail block is clamped to END at q, starting at
+  max(q - W, p) (rev 1 said "clamped to end at q", which reads below p when q - p < W; the code and §2.3's `@4c` start
+  it at the window's first byte) [r216 F43]. Loads are ascending
   only, and no block's exit depends on its mask. None: p matches. Else r = x + 1 and V's forward confirm, as 4a.
 
 **Correctness**: classscan's python3-`re` oracle, both guard layouts.
-- NEON, at heads 0, 1, 2, 4, 7: 8 versions, 6,243,120 runs, 0 mismatches (`oracle_run.txt`).
-- AVX2 under Rosetta, at heads 0, 2, 4: 3 more, 5,462,730 runs, 0 mismatches (`oracle_x86_run.txt`).
+- NEON, at heads 0, 1, 2, 4, 7, and AVX2 under Rosetta at heads 0, 2, 4, with rev 2's `F-v` rows: §5.2.
 - 11 new mutants (each read in `oracle_run.txt`):
   - 8 killed: the resume z + 2, the window from z - K + 1, the below-window miss read as a fail, the uncleared
     tail lanes (a FAULT), the first lane read high, the keep-first bookkeeping, the missing tail, the tail below p;
@@ -605,42 +618,50 @@ head):
 | `\d{1000}` | 0 | 0.1 / 0.1 / **2.8** | 0.1 / 0.1 / **3.5** | 0.7 / 0.8 / **23.7** | 43.7 / 58.6 / 64.7 | 65.4 (all) | 64.5 / **128.9** / 64.5 |
 | `\d{32}`, `\d{64}`, `\d{1000}` | 4 | 0 (all) | 0 (all) | 0 (all) | as head 0 | as head 0 | as head 0 |
 | `\w{40}` | 4 | 0 / 0 / 0.1 | 12.8 / 13.6 / **24.3** | 12.9 / 13.6 / **24.1** | 54.8 / 75.1 / 74.4 | 99.9 (all) | 76.8 / **153.6** / 76.8 |
-| `\w{1000}` (count only) | 4 | - | 0.5 / 0.5 / **16.4** | 0.5 / 0.5 / **16.6** | - | - | - |
+| `\w{1000}` (count only; rev 2 commits the cells, [r216 F44]) | 4 | - | 0.5 / 0.5 / **16.4** | 0.5 / 0.5 / **16.6** | - | - | - |
 
-**Timed** (Mac, MAC DIRECTIONAL; `out/comp_g16_{1,2}.txt`, round 2, spread median 0.12 %; ratio to B, or to BT at
-`[0-9a-f]{32}` and `\w{40}`; head 4, the rev-1 head):
+**Timed, rev 2: against `J-front`, at head 4** [r216 F6, F8] (MAC DIRECTIONAL; `out/rev2_g16_{1,2}.txt`, both rounds;
+ratio to `J-front` in the same spelling: BF at `\d`, BFT at `[0-9a-f]`/`\w`; LOSS / WIN at FLOOR 0.176; 4c / 4a in the
+last column, < 1 means 4c is faster):
 
-| cell | 4a / 4b / 4c: rand | eng | dlog | hitdense | nearmiss | exactk | solid |
-|---|---|---|---|---|---|---|---|
-| `\d{32}` | 0.95 / 0.94 / 0.96 | 0.92 / 0.89 / 0.95 | 0.99 / 0.95 / 0.95 | 0.81 / 1.04 / **0.79** | 1.04 / 1.00 / 1.04 | 0.91 / 0.86 / **0.74** | 0.54 / 0.79 / **0.46** |
-| `\d{64}` | 0.97 / 0.95 / 1.00 | 0.76 / 0.73 / 0.78 | 0.89 / **0.79** / 0.82 | 0.55 / 0.71 / **0.52** | 1.00 (all) | 0.51 / 0.49 / **0.37** | 0.31 / 0.50 / **0.30** |
-| `\d{1000}` | 1.00 (all) | 1.00 / 0.83 / 1.00 | 1.07 (all) | **0.14** / 0.19 / 0.18 | 1.20 / 1.00 / 1.20 | 0.13 / 0.14 / **0.11** | **0.11** / 0.22 / **0.11** |
-| `[0-9a-f]{32}` | 0.82 / 0.86 / 0.86 | 1.08 / 1.07 / 1.09 | 1.03 / 1.03 / 1.02 | 0.81 / 1.05 / **0.79** | 1.00 (all) | 0.94 / 0.98 / **0.82** | 0.54 / 0.77 / **0.46** |
-| `\w{40}` | 1.16 / **1.04** / 1.19 | 0.92 / 0.90 / 0.96 | 0.97 / 0.99 / 1.01 | 0.77 / 1.00 / **0.75** | 0.92 / 1.07 / 0.92 | 0.87 / 0.87 / **0.70** | 0.49 / 0.71 / **0.47** |
+| cell | row | rand | eng | dlog | hitdense | nearmiss | exactk | solid |
+|---|---|---|---|---|---|---|---|---|
+| `\d{32}` | 4a / 4c | 0.69 / 0.70 | 0.66 / 0.68 | 0.82 / 0.81 | 1.01 / 0.98 | 0.88 / 0.88 | **1.61 / 1.32** | 0.80 / 0.69 |
+| `\d{64}` | 4a / 4c | 0.76 / 0.78 | 0.71 / 0.72 | 0.86 / 0.71 | 0.69 / 0.64 | 1.00 / 1.00 | 0.97 / 0.69 | 0.50 / 0.49 |
+| `\d{128}` | 4a / 4c | 0.78 / 0.79 | 0.73 / 0.72 | 0.51 / 0.40 | 0.36 / 0.34 | 1.00 / 1.00 | 0.46 / 0.29 | 0.26 / 0.25 |
+| `\d{256}` | 4a / 4c | 0.67 / 0.69 | 0.56 / 0.55 | 0.42 / 0.42 | 0.18 / 0.20 | 0.99 / 0.99 | 0.26 / 0.16 | 0.16 / 0.15 |
+| `\d{1000}` | 4a / 4c | 0.66 / 0.67 | 0.57 / 0.57 | 0.90 / 0.91 | 0.11 / **0.14** | 0.90 / 0.90 | 0.15 / 0.13 | 0.13 / 0.13 |
+| `[0-9a-f]{32}` | 4a / 4c (T) | 0.62 / 0.64 | 0.68 / 0.68 | 0.68 / 0.69 | 1.07 / 1.04 | 0.59 / 0.59 | **1.64 / 1.42** | 0.89 / 0.76 |
+| `[0-9a-f]{64}` | 4a / 4c (T) | 0.67 / 0.71 | 0.59 / 0.63 | 0.64 / 0.67 | 0.77 / 0.72 | 1.00 / 1.00 | 1.03 / 0.78 | 0.56 / 0.53 |
+| `\w{40}` | 4a / 4c (T) | 0.80 / 0.75 | 0.34 / 0.36 | 0.33 / 0.35 | 0.98 / 0.95 | 0.65 / 0.65 | **1.46** / 1.17 | 0.78 / 0.77 |
 
-At head 0 (`out/comp_g16_2.txt`), 4c pays its full-width read on every lone hit: 6.2x / 7.3x / 18.3x B at `\d{1000}`
-rand / eng / dlog.
+4c / 4a at head 4 (`decide.py` COMPOSE): `exactk` 0.62-0.87 (4c faster at every K), `dlog` 0.77-0.83 at K 64-128,
+`solid` 0.85-1.02; `\d{1000}` `hitdense` **1.28** (4a faster); elsewhere 0.93-1.07.
 
-**Which wins where, and why:**
-1. **4c wins the pass-dominated and failure-dense regimes** (exactk 0.37-0.82, solid 0.30-0.47, hitdense 0.52-0.79
-   at head 4). It reads the same blocks as 4a in exactk (93.1 / KiB, `\d{32}`), yet is 13-27 % faster. Its blocks are
-   ascending and independent: no block's exit branches on its mask, so the loads pipeline and no exit mispredicts. 4a's
-   down walk exits on the first failing block, a data-dependent branch per walk.
-2. **4c loses wherever a hit passes the head but the run is far shorter than K**. It reads [lo, q) in full: K / W blocks
-   per such hit, where 4a reads one. The counts show it at `\w{40}` eng and dlog (24 vs 13 blocks / KiB) and at
-   `\w{1000}` English text (16.4 vs 0.5: 33x; that cell is not timed, and its card cell is owed, §4.3).
-3. **4b never wins a regime by a margin** (its best, `\d{64}` dlog 0.79 against 4a's 0.89, is an 11 % margin; the batch's largest round-to-round spread was 22 %)
-   and loses every pass regime (solid 0.50-0.79 vs 4c's 0.30-0.47). It reaches its cap on every passing run, so it
-   reads twice the blocks of the others (128 vs 64 / KiB at `solid`). **Its "resume past the end" is not a gain over
-   4a.** When the window ending at z fails, 4a's forward confirm with the lane output (`F-lane`, §2.4) also fails at z or
-   beyond and resumes at least as far. 4b's distinctive value is only knowing z itself (below).
-4. **The derived composition rule** (am. 2's form, K-1 holds by regime split): with the scalar head in place, 4c costs
-   (K / W) · c_b per hit that passes the head, against the fixed F that 4a's exit spends. So **4c iff K < W · F / c_b**:
-   Mac 16 · 8.9 / 0.79 ≈ 180, and on AVX2 W 32 doubles it, with L0's constants. Otherwise 4a. 4b is not selected, so it is
-   FILED, not built (D77). Trigger: a site with a {min, max} run whose contract can carry the END (below). The rule reads only K and the
-   level, so it is a compile-time row in B-jump's SIMD table (`wf_jumprows[]`'s SIMD column), never a branch.
+**Which wins where, and why** (rev 2):
+1. **Against `J-front`, neither composition loses any regime at K >= 64 (`\d` and `[0-9a-f]{64}`), and both lose
+   `exactk` at K 32**
+   (the boundary §2.5 derives). Rev 1's "4c wins the pass regimes" and its ratios were against `J-loop`; against
+   `J-front` the pass-regime gain at K 32 is gone (r216 F6 V9).
+2. **Between them it is a REGIME TRADE, not a K rule** [r216 F8]. 4c is faster in `exactk` at every K (its blocks are
+   ascending and independent: no block's exit branches on its mask) and in `dlog` at K 64-128; 4a is faster in
+   `hitdense` at K 1000 (1.28: 4c reads the full width on every hit that passes the head, where 4a stops at the first
+   failing block from the right). Rev 1's "4c iff K < W F / c_b" (~180 at W 16) is refuted by its own cells: at K 256
+   (the rule picks 4a) 4c is faster in `exactk`, and at K 1000 the trade runs both ways. It is WITHDRAWN.
+3. **The default, MEASURED (Mac), with its residual**: **4c** at head 4. It reads no LOSS against `J-front` at any
+   measured `\d` K >= 64 and none against 4a except `\d{1000}` `hitdense` (4c 0.14 vs 4a 0.11 of `J-front`: both
+   standing WINs over the shipped scalar, so K-1 against the CURRENT best scalar holds for either). Its stated
+   residual: a site whose hits pass the head on runs far shorter than K pays K / W blocks per hit: `\w{1000}` on
+   English text reads 16.4 blocks / KiB against 4a's 0.5 (33x; `cjcount_run.txt`). That cell is CJV's (§4.3); if it
+   reads a LOSS, the default becomes the trade's table (`wf_jumpcomp[]` keyed by the class's measured row), never a K
+   formula. 4c also needs the head: at head 2 it reads 5.13x `J-front` at `\d{1000}` dlog.
+4. **4b never wins a regime by a margin** (rev 1's reading, unchanged and not re-timed: rev 1's best 4b cell, `\d{64}`
+   dlog 0.79 against 4a's 0.89, is inside the batch spread) and reads twice the blocks at `solid` (128 vs 64 / KiB). It
+   is FILED, not built (D77). Trigger: a site whose contract can carry the END (below).
+5. **`F-v` vs `F-lane`** [r216 F10]: ties everywhere at FLOOR (0.93-1.14; `F-v` 1.12-1.14 at `\w{40}` eng / dlog). So
+   the default stays `F-v` (no added output on the forward path).
 
-**When knowing the run END pays (the owner's {min, max} case), and whose question it is.** For R-52's fixed-K window,
+**When knowing the run END pays (the kit's reading of a {min, max} run; [r216 F40]), and whose question it is.** For R-52's fixed-K window,
 the match is [r, r + K); the run's end changes no answer and saves no work, as measured. For a VARIABLE run X{min, max}
 (greedy), the match END is the run's end capped at max. A forward-first scan that found z could hand the matcher its
 end, so the matcher would not re-scan the run. Whether a cover site's contract can carry an END (a match end beside the
@@ -828,7 +849,7 @@ column `range` until L0, the landing moves no predicate byte on any box until a 
     4c at heads 2 and 4 with `F-lane` (C4AH2 .. C4CH4) and `F-v` (C4AVH4, C4CVH4), each with its T form at the
     multi-range cells (R-8's table-vs-range cell at the scalar layer and inside arm 4); 4b stays filed (§2.6);
   - cells `\d{32}`, `\d{64}`, `\d{128}`, `\d{256}` (rev 2 [r216 F8]: K between 64 and 1000), `\d{1000}`,
-    `[0-9a-f]{32}`, `\w{40}`; regimes rand, eng, dlog, hitdense, nearmiss, exactk, solid; two rounds;
+    `[0-9a-f]{32}`, `[0-9a-f]{64}` (rev 2 [r216 F7]: the dense class past K 40), `\w{40}`; regimes rand, eng, dlog, hitdense, nearmiss, exactk, solid; two rounds;
   - fidelity [r216 F28-F31]: every arm in a manifest (time.sh prints MISSING / FAILED and the round fails), every
     timed arm first checked against the oracle's cases, `%.6f` ns/B, AVX2 flags only on the arm-4 arms, the counts
     (`count.c`, `cjcount.c`) run on the box's own libc in the job.
@@ -889,7 +910,7 @@ here as `lane/classjump2`; nothing builds into the main tree):
 **Dry-run on the Mac**:
 - `CLASSJUMP_TREE=<worktree> CLASSJUMP_REHEARSE=1 bash linux_job.sh --dry-run`: rc 0, the declarations above;
 - the WORK in rehearsal (`CLASSJUMP_REHEARSE=1 CLASSJUMP_CC="clang -arch x86_64"`, one round, one regime, under
-  Rosetta 2, no timing value), re-run for rev 2 [r216 F27-F31]: <REHEARSE-RESULT> (`class_jump/rehearse_run.txt`). Not
+  Rosetta 2, no timing value), re-run for rev 2 [r216 F27-F31]: `--dry-run` rc 0 with the declarations above; the work `classjump-dirtime: DONE rc=0`, 238 x86 arms built and each 0 mismatches against the oracle's cases, the counts on the box's libc (W 32), the rehearsal's one-regime manifest complete (134 arm-cells); and the manifest's sabotage: an arm's lines deleted, an arm's line replaced by FAILED, or one round given, each makes `decide.py` exit 1. Two defects the rehearsal found and rev 2 fixed: the AVX2 header lacked `cs_B4b`, and classscan's B0 transplant (`b0t`, not edited) HANGS at K 256 (its uint8 shift wraps to 0), so the job skips `b0t` at K >= 256 (`class_jump/rehearse_run.txt`). Not
   rehearsable on the Mac: `taskset`, gcc's x86 codegen, the timings.
 
 L1/L2 are the card jobs of U2/U3, written by those units on `cards.py time`'s pattern (job 710's
@@ -927,15 +948,17 @@ L1/L2 are the card jobs of U2/U3, written by those units on `cards.py time`'s pa
 
 `classscan/oracle_gen.py` (390,195 cases, python3 `re` only) and `oracle_test.c` with its version table swapped:
 - `class_jump/oracle.sh` (NEON: B, B4, B4b, B4f, B4h, R-6's C4a, C4b, C4c and rev 2's `F-v` rows C4av, C4cv at heads
-  0, 1, 2, 4, 7): <ORACLE-RESULT>. Rev 1 said "26 mutants: 22 killed"; its record holds 25 lines, 21 killed, 4
+  0, 1, 2, 4, 7): **7,803,900 runs per head (10 versions x 2 guard layouts), 0 mismatches** at every head (`oracle_run.txt`, rev 2 re-run). **30 mutants: 25 killed, 5 survive**: c4b_cap_K1 and c4b_cap_K2 (EQUIVALENT at head 2, q <= e - 2; c4b_cap_K2 is killed at head 0, 3,604), fwd_lane_lowest and b4_resume_m (EQUIVALENT: sound and slower, below), and rev 2's fv_resume_r+2 (EQUIVALENT: an `F-v` failure's miss m lies in [e + 1, r + K), so candidate r + 1, whose window holds m, is excluded too; resuming at r + 2 is sound). The other two `F-v` mutants are killed: G past e (2,734), the missing bound (a guard-page FAULT). Rev 1 said "26 mutants: 22 killed"; its record holds 25 lines, 21 killed, 4
   survived (c4b_cap_K2 equivalent only at head 2) [r216 F37]. Rev 2 adds 3 `F-v` mutants (§2.4). Of arm 4's 14, 12 are
   killed and 2 EQUIVALENT: the forward confirm's lowest failing lane, and `p = m` after a forward
   failure, both sound and slower. The tightenings that ARE killed: the lane + 1 (1,395), the resume m + 2 (4,501),
   the forward start e + 2 (5,783), the missing `r > last` guard (a guard-page FAULT), the tail block past its end
   (FAULT), the back lane lowest (37,215), the clamp below p (15,870);
 - `class_jump/oracle_x86.sh` (AVX2 B4, B4h, C4a, C4b, C4c, C4av, C4cv at heads 0, 2, 4; `clang -arch x86_64 -mavx2`
-  under Rosetta 2): <ORACLE-X86-RESULT>; rev 2 adds the x86 MUTANTS rev 1 lacked [r216 F36]: the 32-lane mask's lane
-  reads (back lane lowest, forward lane + 1, the HI macro read as LO), 4c's keep-first, `F-v`'s G past e;
+  under Rosetta 2): **7,803,900 runs per head (10 versions with rev 2's B4b, C4av, C4cv), 0 mismatches** at heads 0, 2, 4 (`oracle_x86_run.txt`); rev 2 adds the x86 MUTANTS rev 1 lacked [r216 F36]: the 32-lane mask's lane
+  reads (back lane lowest, forward lane + 1, the HI macro read as LO), 4c's keep-first, `F-v`'s G past e: **5 of 5
+  killed** (26,462 / 396 / 41,808 / 290 / 1,917 mismatches). Rev 2 also adds `cs_B4b` at AVX2 (the back-step arm F is
+  read from; rev 1's AVX2 header lacked it, so L0 could not re-derive F) [r216 F7];
 - every TIMED binary against its class's cases, both guard layouts: `artcheck_b4.txt` (27 arms), `artcheck_unroll.txt`
   (34), `artcheck_heads.txt` (18, heads 8 and 22), `artcheck_comp.txt` (42), `artcheck_dtab.txt` (16), the rehearsal (135 x86 arms): all 0.
 The kit's own oracle for the built forms is G2-J (it renders the kit's text). The study's harness stays the
@@ -1035,7 +1058,31 @@ splice or build failure is a FAILURE of the case, never a silent fallback. Parts
   K + 1, M4 G one far, M5 no forward bound, M6 back clamp below the window, M7 4c keep-first, M8 PROVED G one far, M9
   `F-lane` plus one, M10 `F-v` G past e); each must MISMATCH or fault.
 
-**Result** (DOC = this file at its commit; `class_jump/jsplice_run.txt`): <SPLICE-TABLE>
+**Result** (DOC = this file at its commit; `class_jump/jsplice_run.txt`): 
+
+| part | cases | runs | mismatches | required |
+|---|---|---|---|---|
+| A, holes, rev 2's fact (w32 / wide) | 84 / 4, **all DECLINE** | 2,446,533 / 32,990 | **0 / 0** | 0 |
+| A, the same sites under rev 1's fact (the S<TBD-14> plant) | 252 / 8 | 6,636,624 / 60,268 | 489,264 / 3,032; 246 / 6 plants bite | every hole plant bites |
+| B, admitted uniform sites (w32 / wide; every row) | 208 / 224 (190 admitted, 34 decline: K > 64 for the unrolled rows) | 5,520,640 / 1,608,065 | **0 / 0** | 0 |
+| C, re-based shapes (wlo < 0, a REST) | 77 | 2,071,289 | **0** | 0 |
+| D, text mutants | 10 | 257,460 | 9 bite (7 mismatch, M5 / M6 FAULT on the guard page) | each bites |
+
+The r216-named sites, rev 1's fact -> rev 2's: `[0-9a-f]{8}[\s\S][0-9a-f]{7}` 5,815 / 39,429 mismatches (each of
+`J-loop`, `J-front`, `J-rev`) -> decline "offset 8 untested", 0 / 49,392; `[0-9a-f]{12}(?s:.)[0-9a-f]{12}` 3,294 /
+29,019 -> decline, 0 / 32,889 (r216's own harness on rev 1's text reproduces its numbers: `premise_run.txt`, 6,421 /
+36,994 and 3,573 / 27,329, control 0). **Found here, beyond r216's list**: the hole at OFFSET 0 (`[\s\S][0-9a-f]{15}`:
+8,794 / 31,672 under rev 1), the hole AT THE PROBE OFFSET (`[0-9a-f]{15}[\s\S]`: D-hors probes an untested offset,
+1,227 / 43,719 under rev 1), and the five other full-set spellings the plan drops (`(?s:.)`, `[\d\D]`, `[\w\W]`,
+`[\x00-\xff]`, `(?:a|[^a])`, and `(?s).`), each 5,815 / 39,429 under rev 1 and a decline under rev 2.
+Not biting, each a CONTROL, not a plant: `[0-9a-f]{8}\w[0-9a-f]{7}` and `[0-9a-f]{8}.[0-9a-f]{7}` (two real sets,
+declined under both facts), and `[0-9a-f]{50}[\s\S][0-9a-f]{49}` at width 4095, whose vs helper is a counted LOOP the
+splice does not parse (declined under both facts: a coverage limit of the battery, stated; G2-J's hole draw covers
+it). **M8** (`@PROVED` with `G = C + WHI + 2`) is EQUIVALENT, not a weak detector: after a proved window the next
+candidate's probe reads exactly the byte the mutant over-claims, so a miss resets G and a hit makes the claim true;
+S<TBD-3> plants the walk-exit G (M4), which bites. **The control's independence** (standing question 2): the
+reference is W's own unmodified artifact (`-p ro`), not python `re`; its own correctness is pcrec's corpus and G2's,
+and the splice asks only "does rev 2's text change any answer", which is the claim r216 F1 refuted for rev 1.
 
 ## 6. Build units, in order (no build go; each unit its own go)
 
@@ -1061,14 +1108,19 @@ U2 makes `J-front` (or L0's Q-1 row).
 
 ## 7. Open questions (each with a recommendation)
 
-- **Q-1 (kit; L0 decides)**: the verify spelling's default (`J-front`, `J-rev`, or the owner's `J-loop`).
-  **Recommend `J-front`**: the minimax row on the Mac (worst cell 1.24x A, against 2.3x for `J-loop`), and the owner's
-  `J-loop` stays a row reachable by the deny. Take L0's minimax on Zen 4. The cost, stated: on MISS text `J-front` is
-  1.2-1.6x `J-loop` (`\d`) and up to 2.9x (`\w{40}` dlog; out/heads_g16_2.txt). At rev 1's admitted sites
-  (`[0-9a-f]{32}`) both still beat today in every regime: `J-loop`'s worst ratio to today is 0.92 (`solid`),
-  `J-front`'s 0.71 (`dlog`).
-- **Q-2 (owner, via main)**: K-1 at rare classes. The jump wins 10-250x on miss-dominated text at `\d{16..64}` and
-  loses 16-24 % (`J-front`) in back-to-back-match text. Is a bounded pass-regime loss acceptable for that gain, or does
+- **Q-1 (kit; L0 decides by `decide.py`; PROVISIONAL default `J-front`, R-9)**: the verify spelling's default.
+  MAC DIRECTIONAL (R-8) [r216 F39], rev 2's batch (`decide.py` Q-1, minimax of the worst ratio to today over every
+  regime): with the RANGE spelling at the admitted class `[0-9a-f]{32}` (and `\w{40}`), `J-front` 1.16 against
+  `J-loop` 6.43 and `J-rev` 2.20; with the TABLE spelling `J-front` 0.73, `J-rev` 0.85, `J-loop` 0.92; at `\d` (U4's,
+  today = A) `J-front` 1.21. So `J-front` is the minimax in every column. Its cost, stated from the outputs [r216 F38]:
+  on MISS text at `\d{32}` it is 1.20-1.40x `J-loop` (rand 1.36, eng 1.40, dlog 1.21, nearmiss 1.20; §8.3). At the
+  admitted `[0-9a-f]{32}` with the RANGE spelling `J-front` beats today (D-hors) in six regimes (0.15-0.88) and reads
+  `solid` 1.12, a tie at this batch's FLOOR 0.176 and a LOSS at FLOOR_MIN 0.15; with the TABLE spelling it beats today in
+  every regime (worst `eng` 0.73). So U2's admission on a box whose generic column reads range waits on CJ (§6).
+- **Q-2 (owner, via main; asked with L0, R-9)**: K-1 at rare classes. At `\d{32}` `J-front` is 12-195x faster than
+  today (A) on miss-dominated text (rand 21x, dlog 12x, nearmiss 195x; §8.3) and LOSES in back-to-back-match text:
+  `exactk` 1.20 / 1.21 and `solid` 1.16 / 1.18 at K 32 / 64 (LOSS at FLOOR), ties at K 128 (1.16-1.17), and WINS-to-
+  ties at K 256 and 1000 (0.87-0.92) [r216 F38] (rev 2 batch, `decide.py` Q-2). Is a bounded pass-regime loss acceptable for that gain, or does
   K-1 hold strictly? **Recommend: K-1 strictly for now** (rev 1's admission). Re-ask with L0's Zen 4 numbers in hand.
 - **Q-3 (main)**: RULED no (R-9). **Q-3' (main; r216 F22)**: are a form's own file-scope helper DECLARATIONS, and a
   helper several forms share, program text under D207? **ANSWERED (R-10)**: a static, on-demand file-scope
@@ -1088,9 +1140,10 @@ U2 makes `J-front` (or L0's Q-1 row).
   until [COVER-WIDTH-KIT] moves the width. **Recommend**: build U3 only on that row's take of a cover site with K >=
   JUMP_V_K_MIN on Zen 4's constants (D77); the reading is reported as a candidate trigger for the row (§3.4). Also filed: `\w{40}` rand's 1.31-1.40 at every head, a probe-path code-shape
   cost of the arm-4 function, not the back step (§2.5 item 4). L0 reads whether Zen 4 has it.
-- **Q-9 (kit; L0 confirms)**: the composition rule. **Recommend**: 4c where K < W · F / c_b (Mac about 180 at W 16;
-  L0's constants at W 32), else 4a; 4b FILED (§2.6). Its residual: 4c reads the full width on runs that pass the head,
-  so a `\w{1000}`-on-English cell must be in CJV (counts: 33x 4a's blocks).
+- **Q-9 (kit; L0 and CJV read it) [r216 F8]**: the composition. Rev 1's K rule is WITHDRAWN (refuted by its own
+  cells). **Recommend**: 4c at head 4 as the MEASURED default (§2.6 item 3), 4a kept as a row of `wf_jumpcomp[]`; a
+  regime trade, so the census check S<TBD-13> pins the table to `decide.py`'s output for the verdict box. Residual:
+  the `\w{1000}`-on-English cell in CJV (33x 4a's blocks). 4b FILED.
 - **Q-10 (main RULED yes, R-9; re-mapped by r216 F13)**: the membership spelling is a measured choice. Rev 2's
   shape: ONE portable `generic` column for SIMD-off (`range` until every verdict box reads table at a count) and
   per-target columns only for SIMD-on arts (§3.2). Arm 3's admission at a box follows the generic column (§3.1).
@@ -1103,9 +1156,10 @@ U2 makes `J-front` (or L0's Q-1 row).
 - **F17 (main; ANSWERED, R-10)**: a measured minimax is DERIVED iff a script recomputes it from stated cells and a
   stated rule and the card records the inputs. Rev 2 applies it: JUMP_HEAD and JUMP_V_K_MIN ship with `decide.py`'s
   rules (§2.5).
-- **Q-8 (kit)**: the forward resume after a failed V confirm: `F-v` (V unchanged, resume r + 1) or `F-lane` (the
-  LAST/first-block lane, resume past it). **Recommend `F-v`** as the default: R-4's "just that test", with no new
-  output on the forward path. Only `F-lane` was timed, so CJV times both and promotes `F-lane` only on a standing WIN.
+- **Q-8 (kit)**: the forward resume after a failed V confirm: `F-v` (V's test as a bool, resume r + 1) or `F-lane`
+  (the LAST lane of the first failing block, resume past it). **Recommend `F-v`**: R-4's "just that test", no new output
+  on the forward path; rev 2 timed both [r216 F10]: ties at every cell at FLOOR (§2.6 item 5). CJV promotes `F-lane` only
+  on a standing WIN.
 
 ## 8. Directional evidence (Mac M1 Max, gcc-16 16.2 `-O2 -march=armv8-a`; D144 add. 1)
 
@@ -1170,7 +1224,7 @@ membership column (§3.2).
 
 `\w{40}` and `\d{64}` at width 4095 (today = DFLT, the DFA run counter): §3.2 and §3.4.
 
-### 8.4 Arm 4 against the best scalar (ratio to the best of B/BT/BF/BFT/BU/BUT in the same cell)
+### 8.4 Arm 4 against the best scalar (rev 1's reading: ratio to the best of B/BT/BF/BFT/BU/BUT in the same cell; superseded for every decision by §8.6, which reads against `J-front`)
 
 | cell | regime | B4 (no head) | B4h2 | B4b (back only) / B (`grid`) | B4f (fwd only) / B |
 |---|---|---|---|---|---|
@@ -1198,3 +1252,33 @@ All of it is the Mac's; L0 reads Zen 4.
 ### 8.5 D-hors's hit-dense asm and counts
 
 §3.1 (counts: `class_jump/count_run.txt`; asm: `classscan/out/b0t_d32.rx__search.s`).
+
+### 8.6 Rev 2's batch: arm 4 against `J-front`, in ONE batch [r216 F6, F7, F8, F29]
+
+- **Arms** (time.sh `rev2`): A, DFLT, B, BF, **BFAA** (BF's binary under a second label: the A/A arm), BU, BT, BFT, BUT,
+  B4, B4b, B4H2, B4H4, C4AH2, C4AH4, C4CH2, C4CH4, C4AVH4, C4CVH4 (`F-v`), each with its T form at `[0-9a-f]` and `\w`.
+  The unrolled `J-front` / `J-rev` rows cap at WF_SPAN_HEAD 64 inline positions and continue as `J-loop` (as §2.3's row
+  would), so K 128..1000 time the shipped shape.
+- **Cells**: `\d{32}`, `\d{64}`, `\d{128}`, `\d{256}`, `\d{1000}`, `[0-9a-f]{32}`, `\w{40}`, and `[0-9a-f]{64}` (added after the first two rounds, timed in its own two rounds under the same lock: `out/rev2h64_g16_{1,2}.txt`; load 2.35 -> 2.59); regimes rand, eng,
+  dlog, hitdense, nearmiss, exactk, solid; `%.6f` ns/B (cjdrv.c) [r216 F29].
+- **Runs**: under the Mac suite lock (owner classjump2), 2026-12-11 01:02 onward, load average 2.92 at the start and
+  3.33 at the end (other users' sessions on the box; nothing of this lane's ran except, for about a minute in round 2,
+  the premise re-run of §5.6, which overlapped the `\d{128}` / `\d{256}` cells: the batch's largest round spreads,
+  0.25-0.47, are there, and `decide.py` flags each as ABOVE FLOOR); both rounds' manifests complete (time.sh rc 0, 0
+  MISSING / FAILED); every timed binary 0 mismatches against the oracle's cases (`artcheck_rev2.txt`: 196 arms + the
+  h64 arms; the K 128 / 256 cells have no oracle cases (`oracle_gen.py` draws K <= 64 and 1000), so those arms are
+  checked by the splice battery's wide part and by their K-generic source only). The A/A arm's largest deviation is
+  0.176 (`\d{256}` dlog), so this batch's FLOOR is 0.176, not 0.15.
+- **Decisions**: `out/decide_g16.txt` (`decide.py --counts count_run.txt --w 16`), read in §2.5 (constants, cut-over,
+  head), §2.6 (compositions, `F-v`), §7 (Q-1, Q-2). Raw lines: `out/rev2_g16_{1,2}.txt`, `out/rev2h64_g16_{1,2}.txt`.
+
+J-front and today at the admitted class and at `\w{40}` (ratio to today = DFLT; MAC DIRECTIONAL; both rounds' mean):
+
+| cell | row | rand | eng | dlog | hitdense | nearmiss | exactk | solid |
+|---|---|---|---|---|---|---|---|---|
+| `[0-9a-f]{32}` (today D-hors) | J-front range / table | 0.33 / 0.30 | 0.73 / 0.73 | 0.75 / 0.72 | 0.15 / 0.09 | 0.20 / 0.20 | 0.88 / 0.45 | **1.12** / 0.56 |
+| | J-loop range / table | 0.26 / 0.22 | 0.45 / 0.45 | 0.45 / 0.47 | 0.16 / 0.12 | 0.21 / 0.12 | 1.12 / 0.77 | **1.41** / 0.92 |
+| | 4c head 4 (table) | 0.19 | 0.49 | 0.50 | 0.09 | 0.12 | 0.63 | 0.42 |
+| `\w{40}` (today the DFA run counter, width 32) | J-front range / table | 0.04 / 0.04 | 0.33 / 0.29 | 0.52 / 0.41 | 1.11 / 0.53 | 0.04 / 0.04 | 1.16 / 0.48 | 1.11 / 0.46 |
+| | J-loop range / table | 0.04 / 0.03 | 0.14 / 0.11 | 0.18 / 0.14 | **3.79** / 0.66 | 0.04 / 0.03 | **6.39** / 0.80 | **6.43** / 0.73 |
+

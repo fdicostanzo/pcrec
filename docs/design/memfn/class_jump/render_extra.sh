@@ -1,6 +1,6 @@
 #!/bin/bash
 # render_extra.sh TREE RDIR -- class_jump.md rev 2's extra K cells d128 and d256 ([r216 F8]: a K cell between 64 and
-# 1000 for the composition question), rendered exactly as classscan/render.sh renders its cells (the same three pcrec
+# 1000 for the composition question) and h64 ([r216 F7]: a dense-class cell past K 40, where §2.5's regime split lies), rendered exactly as classscan/render.sh renders its cells (the same three pcrec
 # calls, then classscan/splice.py and this directory's splice.py), into the same RDIR. classscan/render.sh is reused
 # unchanged for its own cells; this script only adds rows its cell list does not carry. Run splice.sh after it.
 # DIRECTIONAL evidence; never built or run by make.
@@ -16,4 +16,5 @@ while read -r cell K cls pat; do
 done <<'CELLS'
 d128 128 d \d{128}
 d256 256 d \d{256}
+h64 64 h [0-9a-f]{64}
 CELLS

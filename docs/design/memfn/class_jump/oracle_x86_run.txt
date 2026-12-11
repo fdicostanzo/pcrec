@@ -1,4 +1,9 @@
-CJ_HEAD=0: oracle_test: cases 390195, version runs 5462730 (versions A B B4x B4hx C4ax C4bx C4cx x 2 guard layouts), mismatches 0
-CJ_HEAD=2: oracle_test: cases 390195, version runs 5462730 (versions A B B4x B4hx C4ax C4bx C4cx x 2 guard layouts), mismatches 0
-CJ_HEAD=4: oracle_test: cases 390195, version runs 5462730 (versions A B B4x B4hx C4ax C4bx C4cx x 2 guard layouts), mismatches 0
+CJ_HEAD=0: oracle_test: cases 390195, version runs 7803900 (versions A B B4x B4hx B4bx C4ax C4bx C4cx C4avx C4cvx x 2 guard layouts), mismatches 0
+CJ_HEAD=2: oracle_test: cases 390195, version runs 7803900 (versions A B B4x B4hx B4bx C4ax C4bx C4cx C4avx C4cvx x 2 guard layouts), mismatches 0
+CJ_HEAD=4: oracle_test: cases 390195, version runs 7803900 (versions A B B4x B4hx B4bx C4ax C4bx C4cx C4avx C4cvx x 2 guard layouts), mismatches 0
+MUTANT x86 back_lane_lowest: killed ( mismatches 26462)
+MUTANT x86 fwd_lane_plus1: killed ( mismatches 396)
+MUTANT x86 comp_hi_is_lo: killed ( mismatches 41808)
+MUTANT x86 lastup_keep_first: killed ( mismatches 290)
+MUTANT x86 fv_g_past_e: killed ( mismatches 1917)
 oracle_x86.sh rc=0

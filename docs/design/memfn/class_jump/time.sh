@@ -15,6 +15,7 @@
 R=$1; TAG=$2; RND=$3; WHAT=${4:-grid}; O=$R/$TAG; bad=0
 uptime
 while read -r cell cls K; do
+  case " ${CJ_CELLS:-$cell} " in *" $cell "*) ;; *) continue;; esac   # CJ_CELLS: a subset (a re-run of added cells)
   arms="dflt a b0t b b4 b4b b4f c2"
   case $cell in h32|w40) arms="dflt a hors b0t b bt b4 b4t b4b b4bt b4f b4ft c2";; esac
   modes="rand eng dlog hitdense nearmiss"; [ $cell = d32 ] && modes="$modes nmi_short"; t=t
@@ -44,9 +45,9 @@ while read -r cell cls K; do
   if [ "$WHAT" = rev2 ]; then    # rev 2 [r216 F6/F7/F8]: arm 4 re-measured against J-front IN ONE BATCH, heads 2/4,
     modes=${CJ_MODES:-rand eng dlog hitdense nearmiss exactk solid}; t=t2   # 4a/4c with F-lane and F-v, K 32..1000, an A/A arm
     arms="a dflt b bf bfaa bu b4 b4b b4h2 b4h4 c4ah2 c4ah4 c4ch2 c4ch4 c4avh4 c4cvh4"
-    case $cell in h32|w40) arms="dflt b bf bu bt bft bftaa but b4t b4bt b4h2t b4h4t c4ah2t c4ah4t c4ch2t c4ch4t c4avh4t c4cvh4t";; esac
+    case $cell in h32|w40|h64) arms="dflt b bf bu bt bft bftaa but b4t b4bt b4h2t b4h4t c4ah2t c4ah4t c4ch2t c4ch4t c4avh4t c4cvh4t";; esac
     case $cell in d16|d20) continue;; esac
-  else case $cell in d128|d256) continue;; esac
+  else case $cell in d128|d256|h64) continue;; esac
   fi
   for m in $modes; do for a in $arms; do
     bin=$O/${t}_${a%aa}_$cell    # an `aa` arm is the A/A duplicate: the SAME binary under a second label
@@ -64,6 +65,7 @@ d128 d 128
 d256 d 256
 d1000 d 1000
 h32 h 32
+h64 h 64
 w40 w 40
 CELLS
 uptime

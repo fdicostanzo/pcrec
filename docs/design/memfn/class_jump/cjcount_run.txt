@@ -348,3 +348,14 @@ solid w K=40 head 4; per KiB of subject: scalar loads, blocks (W 16), bytes exam
   4a matches  26214  scalar     128.0  blocks     76.8  bytes    1356.8
   4b matches  26214  scalar     128.0  blocks    153.6  bytes    2585.5
   4c matches  26214  scalar     128.0  blocks     76.8  bytes    1356.8
+# rev 2 (lane classjump2, 2026-12-11, [r216 F44]): the \w{1000} cells class_jump.md §2.6 quotes; gcc-16 -O2 -march=armv8-a -DCJ_HEAD=4, Mac libc
+eng w K=1000 head 4; per KiB of subject: scalar loads, blocks (W 16), bytes examined (loads + 16 x blocks)
+  B  matches      0  scalar       4.2  blocks      0.0  bytes       4.2
+  4a matches      0  scalar       3.2  blocks      0.5  bytes      11.5
+  4b matches      0  scalar       3.2  blocks      0.5  bytes      11.5
+  4c matches      0  scalar       3.2  blocks     16.4  bytes     265.4
+dlog w K=1000 head 4; per KiB of subject: scalar loads, blocks (W 16), bytes examined (loads + 16 x blocks)
+  B  matches      0  scalar       4.2  blocks      0.0  bytes       4.2
+  4a matches      0  scalar       3.6  blocks      0.5  bytes      11.9
+  4b matches      0  scalar       3.6  blocks      0.5  bytes      12.0
+  4c matches      0  scalar       3.6  blocks     16.6  bytes     268.6

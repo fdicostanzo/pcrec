@@ -30,7 +30,7 @@
 #ifndef CJ_H
 #define CJ_H
 #if defined(__x86_64__)
-/* x86: arm 4 at AVX2 (cs_B4, cs_B4h only), cj_avx2.h */
+/* x86: arm 4 at AVX2 (cs_B4, cs_B4b (rev 2), cs_B4h and the compositions), cj_avx2.h */
 #include "cj_avx2.h"
 #else
 #include "classscan.h"

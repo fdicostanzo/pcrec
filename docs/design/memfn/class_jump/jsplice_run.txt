@@ -1,0 +1,890 @@
+# jsplice.sh run (class_jump.md §5.6), lane classjump2, 2026-12-11, Mac M1 Max, gcc-16 -O1 for the spliced artifacts; W = worktree at
+# c57f202c3 + the rev 2 working text; the splice-text block's sha256 (first 16) = f62db06136215c98 (equal in the committed class_jump.md: f62db06136215c98)
+# per part: one line per case; the SUMMARY is jsplice.sh's own; M8 is EQUIVALENT (see class_jump.md §5.6)
+== SUMMARY
+A_w32      cases 336 (admit 246, decline 90, not-D-hors 0) runs 9083157 mismatches(required 0) 0 crash 0 fail 0 plants-not-biting 0
+A_wide     cases 12 (admit 6, decline 6, not-D-hors 0) runs 93258 mismatches(required 0) 0 crash 0 fail 0 plants-not-biting 0
+B_w32      cases 208 (admit 208, decline 0, not-D-hors 0) runs 5520640 mismatches(required 0) 0 crash 0 fail 0 plants-not-biting 0
+B_wide     cases 224 (admit 190, decline 34, not-D-hors 0) runs 1608065 mismatches(required 0) 0 crash 0 fail 0 plants-not-biting 0
+C_rebased  cases 77 (admit 77, decline 0, not-D-hors 0) runs 2071289 mismatches(required 0) 0 crash 0 fail 0 plants-not-biting 0
+D_mutants  cases 10 (admit 10, decline 0, not-D-hors 0) runs 257460 mismatches(required 0) 0 crash 0 fail 0 plants-not-biting 1
+   NOT BITING: M8-proved-G-one-far: [0-9a-f]{24} J-loop --win 2 17 --base 0: admit J-loop K=16 WLO=2 WHI=17 CHI=23 rest=8 fact=rev2 | r
+
+## A_w32
+[0-9a-f]{8}[\s\S][0-9a-f]{7} J-loop : decline offset-8-untested (K 16, rev2 fact over OFFSETS) | runs 49392 mismatches 0 
+[0-9a-f]{8}[\s\S][0-9a-f]{7} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}[\s\S][0-9a-f]{7} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}[\s\S][0-9a-f]{7} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{12}(?s:.)[0-9a-f]{12} J-loop : decline offset-12-untested (K 25, rev2 fact over OFFSETS) | runs 32889 mismatches 0 
+[0-9a-f]{12}(?s:.)[0-9a-f]{12} J-loop --fact rev1: admit J-loop K=25 WLO=0 WHI=24 CHI=24 rest=0 fact=rev1 | MISMATCH n=29 pos=0 ref=1[0,25] jump=0[50,75] s=081e7a468c1aZ5d75e30cf6a96277 MISMATCH n=64 pos=0 ref=1[38,63] jump=0[25,50] s=6c386Z6fc2c67f59701Zd49Z19Z6be84a1366Z0f01be4140d4Zae5fbe36d79eZ runs 29019 mismatches 3294 
+[0-9a-f]{12}(?s:.)[0-9a-f]{12} J-front --fact rev1: admit J-front K=25 WLO=0 WHI=24 CHI=24 rest=0 fact=rev1 | MISMATCH n=29 pos=0 ref=1[0,25] jump=0[50,75] s=081e7a468c1aZ5d75e30cf6a96277 MISMATCH n=64 pos=0 ref=1[38,63] jump=0[25,50] s=6c386Z6fc2c67f59701Zd49Z19Z6be84a1366Z0f01be4140d4Zae5fbe36d79eZ runs 29019 mismatches 3294 
+[0-9a-f]{12}(?s:.)[0-9a-f]{12} J-rev --fact rev1: admit J-rev K=25 WLO=0 WHI=24 CHI=24 rest=0 fact=rev1 | MISMATCH n=29 pos=0 ref=1[0,25] jump=0[50,75] s=081e7a468c1aZ5d75e30cf6a96277 MISMATCH n=64 pos=0 ref=1[38,63] jump=0[25,50] s=6c386Z6fc2c67f59701Zd49Z19Z6be84a1366Z0f01be4140d4Zae5fbe36d79eZ runs 29019 mismatches 3294 
+[\s\S][0-9a-f]{15} J-loop : decline offset-0-untested (K 16, rev2 fact over OFFSETS) | runs 45697 mismatches 0 
+[\s\S][0-9a-f]{15} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[4,20] jump=1[5,21] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[24,40] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 31672 mismatches 8794 
+[\s\S][0-9a-f]{15} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[4,20] jump=1[5,21] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[24,40] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 31672 mismatches 8794 
+[\s\S][0-9a-f]{15} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[4,20] jump=1[5,21] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[24,40] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 31672 mismatches 8794 
+[0-9a-f]{15}[\s\S] J-loop : decline probe-offset-untested | runs 45675 mismatches 0 
+[0-9a-f]{15}[\s\S] J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=71 pos=0 ref=1[1,17] jump=1[17,33] s=Z9025869fb3dc574Z100e9fdc9cb7767c802ae52430a46b0c25df4c092ae5daa9ab240a MISMATCH n=61 pos=43 ref=1[43,59] jump=0[27,43] s=7bd4ae1a46Z902b5259ce0f7f865092d25e0a463c62d01b79abad67a58ZZa runs 43719 mismatches 1227 
+[0-9a-f]{15}[\s\S] J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=71 pos=0 ref=1[1,17] jump=1[17,33] s=Z9025869fb3dc574Z100e9fdc9cb7767c802ae52430a46b0c25df4c092ae5daa9ab240a MISMATCH n=61 pos=43 ref=1[43,59] jump=0[27,43] s=7bd4ae1a46Z902b5259ce0f7f865092d25e0a463c62d01b79abad67a58ZZa runs 43719 mismatches 1227 
+[0-9a-f]{15}[\s\S] J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=71 pos=0 ref=1[1,17] jump=1[17,33] s=Z9025869fb3dc574Z100e9fdc9cb7767c802ae52430a46b0c25df4c092ae5daa9ab240a MISMATCH n=61 pos=43 ref=1[43,59] jump=0[27,43] s=7bd4ae1a46Z902b5259ce0f7f865092d25e0a463c62d01b79abad67a58ZZa runs 43719 mismatches 1227 
+[0-9a-f][\s\S][0-9a-f]{14} J-loop : decline offset-1-untested (K 16, rev2 fact over OFFSETS) | runs 46672 mismatches 0 
+[0-9a-f][\s\S][0-9a-f]{14} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[3,19] jump=1[5,21] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[23,39] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 32847 mismatches 8509 
+[0-9a-f][\s\S][0-9a-f]{14} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[3,19] jump=1[5,21] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[23,39] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 32847 mismatches 8509 
+[0-9a-f][\s\S][0-9a-f]{14} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[3,19] jump=1[5,21] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[23,39] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 32847 mismatches 8509 
+[0-9a-f]{8}[\s\S][0-9a-f]{7} J-loop : decline offset-8-untested (K 16, rev2 fact over OFFSETS) | runs 49392 mismatches 0 
+[0-9a-f]{8}[\s\S][0-9a-f]{7} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}[\s\S][0-9a-f]{7} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}[\s\S][0-9a-f]{7} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{14}[\s\S][0-9a-f] J-loop : decline offset-14-untested (K 16, rev2 fact over OFFSETS) | runs 46772 mismatches 0 
+[0-9a-f]{14}[\s\S][0-9a-f] J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[11,27] jump=0[0,16] s=de26827121Z756e2ce0078687Ze1e9f49b MISMATCH n=48 pos=0 ref=1[0,16] jump=1[23,39] s=4b25cd07b99315Z7075f65Zc5b9992f4346fdd7Zf0dZ3Z32 runs 43055 mismatches 2308 
+[0-9a-f]{14}[\s\S][0-9a-f] J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[11,27] jump=0[0,16] s=de26827121Z756e2ce0078687Ze1e9f49b MISMATCH n=48 pos=0 ref=1[0,16] jump=1[23,39] s=4b25cd07b99315Z7075f65Zc5b9992f4346fdd7Zf0dZ3Z32 runs 43055 mismatches 2308 
+[0-9a-f]{14}[\s\S][0-9a-f] J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[11,27] jump=0[0,16] s=de26827121Z756e2ce0078687Ze1e9f49b MISMATCH n=48 pos=0 ref=1[0,16] jump=1[23,39] s=4b25cd07b99315Z7075f65Zc5b9992f4346fdd7Zf0dZ3Z32 runs 43055 mismatches 2308 
+[0-9a-f]{3}[\s\S][0-9a-f]{8}[\s\S][0-9a-f]{3} J-loop : decline offset-3-untested (K 16, rev2 fact over OFFSETS) | runs 51042 mismatches 0 
+[0-9a-f]{3}[\s\S][0-9a-f]{8}[\s\S][0-9a-f]{3} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[1,17] jump=1[5,21] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[2,18] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 34951 mismatches 8924 
+[0-9a-f]{3}[\s\S][0-9a-f]{8}[\s\S][0-9a-f]{3} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[1,17] jump=1[5,21] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[2,18] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 34951 mismatches 8924 
+[0-9a-f]{3}[\s\S][0-9a-f]{8}[\s\S][0-9a-f]{3} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[1,17] jump=1[5,21] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[2,18] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 34951 mismatches 8924 
+[\s\S][0-9a-f]{23} J-loop : decline offset-0-untested (K 24, rev2 fact over OFFSETS) | runs 31611 mismatches 0 
+[\s\S][0-9a-f]{23} J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[4,28] jump=1[5,29] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[24,48] jump=1[25,49] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 25879 mismatches 4984 
+[\s\S][0-9a-f]{23} J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[4,28] jump=1[5,29] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[24,48] jump=1[25,49] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 25879 mismatches 4984 
+[\s\S][0-9a-f]{23} J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[4,28] jump=1[5,29] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[24,48] jump=1[25,49] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 25879 mismatches 4984 
+[0-9a-f]{23}[\s\S] J-loop : decline probe-offset-untested | runs 31614 mismatches 0 
+[0-9a-f]{23}[\s\S] J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=61 pos=35 ref=1[35,59] jump=0[11,35] s=7bd4ae1a46Z902b5259ce0f7f865092d25e0a463c62d01b79abad67a58ZZa MISMATCH n=39 pos=0 ref=1[0,24] jump=0[0,24] s=924f453a40685de6f5503caZ0200a1d3Zee4fd0 runs 30998 mismatches 527 
+[0-9a-f]{23}[\s\S] J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=61 pos=35 ref=1[35,59] jump=0[11,35] s=7bd4ae1a46Z902b5259ce0f7f865092d25e0a463c62d01b79abad67a58ZZa MISMATCH n=39 pos=0 ref=1[0,24] jump=0[0,24] s=924f453a40685de6f5503caZ0200a1d3Zee4fd0 runs 30998 mismatches 527 
+[0-9a-f]{23}[\s\S] J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=61 pos=35 ref=1[35,59] jump=0[11,35] s=7bd4ae1a46Z902b5259ce0f7f865092d25e0a463c62d01b79abad67a58ZZa MISMATCH n=39 pos=0 ref=1[0,24] jump=0[0,24] s=924f453a40685de6f5503caZ0200a1d3Zee4fd0 runs 30998 mismatches 527 
+[0-9a-f][\s\S][0-9a-f]{22} J-loop : decline offset-1-untested (K 24, rev2 fact over OFFSETS) | runs 32071 mismatches 0 
+[0-9a-f][\s\S][0-9a-f]{22} J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[3,27] jump=1[5,29] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[23,47] jump=1[25,49] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 26383 mismatches 4939 
+[0-9a-f][\s\S][0-9a-f]{22} J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[3,27] jump=1[5,29] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[23,47] jump=1[25,49] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 26383 mismatches 4939 
+[0-9a-f][\s\S][0-9a-f]{22} J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[3,27] jump=1[5,29] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[23,47] jump=1[25,49] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 26383 mismatches 4939 
+[0-9a-f]{12}[\s\S][0-9a-f]{11} J-loop : decline offset-12-untested (K 24, rev2 fact over OFFSETS) | runs 34009 mismatches 0 
+[0-9a-f]{12}[\s\S][0-9a-f]{11} J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=29 pos=0 ref=1[0,24] jump=0[48,72] s=081e7a468c1aZ5d75e30cf6a96277 MISMATCH n=64 pos=0 ref=1[38,62] jump=0[24,48] s=6c386Z6fc2c67f59701Zd49Z19Z6be84a1366Z0f01be4140d4Zae5fbe36d79eZ runs 29777 mismatches 3513 
+[0-9a-f]{12}[\s\S][0-9a-f]{11} J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=29 pos=0 ref=1[0,24] jump=0[48,72] s=081e7a468c1aZ5d75e30cf6a96277 MISMATCH n=64 pos=0 ref=1[38,62] jump=0[24,48] s=6c386Z6fc2c67f59701Zd49Z19Z6be84a1366Z0f01be4140d4Zae5fbe36d79eZ runs 29777 mismatches 3513 
+[0-9a-f]{12}[\s\S][0-9a-f]{11} J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=29 pos=0 ref=1[0,24] jump=0[48,72] s=081e7a468c1aZ5d75e30cf6a96277 MISMATCH n=64 pos=0 ref=1[38,62] jump=0[24,48] s=6c386Z6fc2c67f59701Zd49Z19Z6be84a1366Z0f01be4140d4Zae5fbe36d79eZ runs 29777 mismatches 3513 
+[0-9a-f]{22}[\s\S][0-9a-f] J-loop : decline offset-22-untested (K 24, rev2 fact over OFFSETS) | runs 32079 mismatches 0 
+[0-9a-f]{22}[\s\S][0-9a-f] J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=63 pos=0 ref=1[37,61] jump=0[25,49] s=f5bZZ8Z7cbf7aab97Zfa9ef0ZdZ1af19ff22Zb5d5d6d2868ddb1eb2e758Zeb3 MISMATCH n=40 pos=0 ref=1[15,39] jump=0[0,24] s=ca2a6d2ac92d5ZZ693c278cd398d275dd6d17Z5c runs 30916 mismatches 994 
+[0-9a-f]{22}[\s\S][0-9a-f] J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=63 pos=0 ref=1[37,61] jump=0[25,49] s=f5bZZ8Z7cbf7aab97Zfa9ef0ZdZ1af19ff22Zb5d5d6d2868ddb1eb2e758Zeb3 MISMATCH n=40 pos=0 ref=1[15,39] jump=0[0,24] s=ca2a6d2ac92d5ZZ693c278cd398d275dd6d17Z5c runs 30916 mismatches 994 
+[0-9a-f]{22}[\s\S][0-9a-f] J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=63 pos=0 ref=1[37,61] jump=0[25,49] s=f5bZZ8Z7cbf7aab97Zfa9ef0ZdZ1af19ff22Zb5d5d6d2868ddb1eb2e758Zeb3 MISMATCH n=40 pos=0 ref=1[15,39] jump=0[0,24] s=ca2a6d2ac92d5ZZ693c278cd398d275dd6d17Z5c runs 30916 mismatches 994 
+[0-9a-f]{3}[\s\S][0-9a-f]{16}[\s\S][0-9a-f]{3} J-loop : decline offset-3-untested (K 24, rev2 fact over OFFSETS) | runs 34192 mismatches 0 
+[0-9a-f]{3}[\s\S][0-9a-f]{16}[\s\S][0-9a-f]{3} J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[1,25] jump=1[5,29] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[21,45] jump=1[25,49] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 27302 mismatches 5663 
+[0-9a-f]{3}[\s\S][0-9a-f]{16}[\s\S][0-9a-f]{3} J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[1,25] jump=1[5,29] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[21,45] jump=1[25,49] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 27302 mismatches 5663 
+[0-9a-f]{3}[\s\S][0-9a-f]{16}[\s\S][0-9a-f]{3} J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[1,25] jump=1[5,29] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[21,45] jump=1[25,49] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 27302 mismatches 5663 
+[\s\S][0-9a-f]{31} J-loop : decline offset-0-untested (K 32, rev2 fact over OFFSETS) | runs 25736 mismatches 0 
+[\s\S][0-9a-f]{31} J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[24,56] jump=1[25,57] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=75 pos=0 ref=1[27,59] jump=1[28,60] s=Z987786d7726b6ZZ2e73b6bc16eZ45cbbdb77b203c332cf8081a65af337be73acbZdffbf01e runs 23257 mismatches 2429 
+[\s\S][0-9a-f]{31} J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[24,56] jump=1[25,57] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=75 pos=0 ref=1[27,59] jump=1[28,60] s=Z987786d7726b6ZZ2e73b6bc16eZ45cbbdb77b203c332cf8081a65af337be73acbZdffbf01e runs 23257 mismatches 2429 
+[\s\S][0-9a-f]{31} J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[24,56] jump=1[25,57] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=75 pos=0 ref=1[27,59] jump=1[28,60] s=Z987786d7726b6ZZ2e73b6bc16eZ45cbbdb77b203c332cf8081a65af337be73acbZdffbf01e runs 23257 mismatches 2429 
+[0-9a-f]{31}[\s\S] J-loop : decline probe-offset-untested | runs 25737 mismatches 0 
+[0-9a-f]{31}[\s\S] J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=74 pos=0 ref=1[6,38] jump=0[0,32] s=9eec0Zf7bca23c5bcd42f37bfcfbb7a54eac4Z7fZff681e5d739eZ420Z04121b65Z1861468 MISMATCH n=71 pos=0 ref=1[17,49] jump=0[0,32] s=8eb39ddcd03e1199Z74b39f1b5808ed018cef04b0fef3d9aZ600dd8fdZfZd2908725295 runs 25483 mismatches 246 
+[0-9a-f]{31}[\s\S] J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=74 pos=0 ref=1[6,38] jump=0[0,32] s=9eec0Zf7bca23c5bcd42f37bfcfbb7a54eac4Z7fZff681e5d739eZ420Z04121b65Z1861468 MISMATCH n=71 pos=0 ref=1[17,49] jump=0[0,32] s=8eb39ddcd03e1199Z74b39f1b5808ed018cef04b0fef3d9aZ600dd8fdZfZd2908725295 runs 25483 mismatches 246 
+[0-9a-f]{31}[\s\S] J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=74 pos=0 ref=1[6,38] jump=0[0,32] s=9eec0Zf7bca23c5bcd42f37bfcfbb7a54eac4Z7fZff681e5d739eZ420Z04121b65Z1861468 MISMATCH n=71 pos=0 ref=1[17,49] jump=0[0,32] s=8eb39ddcd03e1199Z74b39f1b5808ed018cef04b0fef3d9aZ600dd8fdZfZd2908725295 runs 25483 mismatches 246 
+[0-9a-f][\s\S][0-9a-f]{30} J-loop : decline offset-1-untested (K 32, rev2 fact over OFFSETS) | runs 25944 mismatches 0 
+[0-9a-f][\s\S][0-9a-f]{30} J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[23,55] jump=1[25,57] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=75 pos=0 ref=1[26,58] jump=1[28,60] s=Z987786d7726b6ZZ2e73b6bc16eZ45cbbdb77b203c332cf8081a65af337be73acbZdffbf01e runs 23463 mismatches 2425 
+[0-9a-f][\s\S][0-9a-f]{30} J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[23,55] jump=1[25,57] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=75 pos=0 ref=1[26,58] jump=1[28,60] s=Z987786d7726b6ZZ2e73b6bc16eZ45cbbdb77b203c332cf8081a65af337be73acbZdffbf01e runs 23463 mismatches 2425 
+[0-9a-f][\s\S][0-9a-f]{30} J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[23,55] jump=1[25,57] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=75 pos=0 ref=1[26,58] jump=1[28,60] s=Z987786d7726b6ZZ2e73b6bc16eZ45cbbdb77b203c332cf8081a65af337be73acbZdffbf01e runs 23463 mismatches 2425 
+[0-9a-f]{16}[\s\S][0-9a-f]{15} J-loop : decline offset-16-untested (K 32, rev2 fact over OFFSETS) | runs 27159 mismatches 0 
+[0-9a-f]{16}[\s\S][0-9a-f]{15} J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=70 pos=32 ref=1[36,68] jump=0[0,32] s=b38882d10d40bd36887a9a72c9eb6889916f1caeca9b4330b53cZ73a92b4a03c5fa82c MISMATCH n=70 pos=0 ref=1[12,44] jump=1[29,61] s=3615376731366452515744103372Z2052356673477b00721410606107473611a370500 runs 25146 mismatches 1933 
+[0-9a-f]{16}[\s\S][0-9a-f]{15} J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=70 pos=32 ref=1[36,68] jump=0[0,32] s=b38882d10d40bd36887a9a72c9eb6889916f1caeca9b4330b53cZ73a92b4a03c5fa82c MISMATCH n=70 pos=0 ref=1[12,44] jump=1[29,61] s=3615376731366452515744103372Z2052356673477b00721410606107473611a370500 runs 25146 mismatches 1933 
+[0-9a-f]{16}[\s\S][0-9a-f]{15} J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=70 pos=32 ref=1[36,68] jump=0[0,32] s=b38882d10d40bd36887a9a72c9eb6889916f1caeca9b4330b53cZ73a92b4a03c5fa82c MISMATCH n=70 pos=0 ref=1[12,44] jump=1[29,61] s=3615376731366452515744103372Z2052356673477b00721410606107473611a370500 runs 25146 mismatches 1933 
+[0-9a-f]{30}[\s\S][0-9a-f] J-loop : decline offset-30-untested (K 32, rev2 fact over OFFSETS) | runs 25957 mismatches 0 
+[0-9a-f]{30}[\s\S][0-9a-f] J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=74 pos=0 ref=1[7,39] jump=0[0,32] s=9eec0Zf7bca23c5bcd42f37bfcfbb7a54eac4Z7fZff681e5d739eZ420Z04121b65Z1861468 MISMATCH n=38 pos=0 ref=1[0,32] jump=0[0,32] s=cc38bd18bac3e567788f5126cb7932Z35Z7050 runs 25475 mismatches 467 
+[0-9a-f]{30}[\s\S][0-9a-f] J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=74 pos=0 ref=1[7,39] jump=0[0,32] s=9eec0Zf7bca23c5bcd42f37bfcfbb7a54eac4Z7fZff681e5d739eZ420Z04121b65Z1861468 MISMATCH n=38 pos=0 ref=1[0,32] jump=0[0,32] s=cc38bd18bac3e567788f5126cb7932Z35Z7050 runs 25475 mismatches 467 
+[0-9a-f]{30}[\s\S][0-9a-f] J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=74 pos=0 ref=1[7,39] jump=0[0,32] s=9eec0Zf7bca23c5bcd42f37bfcfbb7a54eac4Z7fZff681e5d739eZ420Z04121b65Z1861468 MISMATCH n=38 pos=0 ref=1[0,32] jump=0[0,32] s=cc38bd18bac3e567788f5126cb7932Z35Z7050 runs 25475 mismatches 467 
+[0-9a-f]{3}[\s\S][0-9a-f]{24}[\s\S][0-9a-f]{3} J-loop : decline offset-3-untested (K 32, rev2 fact over OFFSETS) | runs 26993 mismatches 0 
+[0-9a-f]{3}[\s\S][0-9a-f]{24}[\s\S][0-9a-f]{3} J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[1,33] jump=0[8291385600,6091894568] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[21,53] jump=1[25,57] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 23871 mismatches 2994 
+[0-9a-f]{3}[\s\S][0-9a-f]{24}[\s\S][0-9a-f]{3} J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[1,33] jump=0[8291385600,6093418280] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[21,53] jump=1[25,57] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 23871 mismatches 2994 
+[0-9a-f]{3}[\s\S][0-9a-f]{24}[\s\S][0-9a-f]{3} J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[1,33] jump=0[8291385600,6090059560] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[21,53] jump=1[25,57] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 23871 mismatches 2994 
+[\s\S]\w{15} J-loop : decline offset-0-untested (K 16, rev2 fact over OFFSETS) | runs 25443 mismatches 0 
+[\s\S]\w{15} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[15,31] jump=0[8291385600,6129839912] s=b.-_y-0ZybZb0.- _ba00_99_aZ0Z_0-0X MISMATCH n=79 pos=32 ref=1[43,59] jump=1[44,60] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 runs 23144 mismatches 1777 
+[\s\S]\w{15} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[15,31] jump=0[8291385600,6127726392] s=b.-_y-0ZybZb0.- _ba00_99_aZ0Z_0-0X MISMATCH n=79 pos=32 ref=1[43,59] jump=1[44,60] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 runs 23144 mismatches 1777 
+[\s\S]\w{15} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[15,31] jump=0[8291385600,6170963752] s=b.-_y-0ZybZb0.- _ba00_99_aZ0Z_0-0X MISMATCH n=79 pos=32 ref=1[43,59] jump=1[44,60] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 runs 23144 mismatches 1777 
+\w{15}[\s\S] J-loop : decline probe-offset-untested | runs 25439 mismatches 0 
+\w{15}[\s\S] J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[16,32] jump=0[8291385600,6091976488] s=b.-_y-0ZybZb0.- _ba00_99_aZ0Z_0-0X MISMATCH n=48 pos=0 ref=1[31,47] jump=0[32,48] s= b9.y0  bZaay aa._a-9Z -a .X. .bZaZyZZ_Xy0y_b9-  runs 24936 mismatches 426 
+\w{15}[\s\S] J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[16,32] jump=0[8291385600,6126333736] s=b.-_y-0ZybZb0.- _ba00_99_aZ0Z_0-0X MISMATCH n=48 pos=0 ref=1[31,47] jump=0[32,48] s= b9.y0  bZaay aa._a-9Z -a .X. .bZaZyZZ_Xy0y_b9-  runs 24936 mismatches 426 
+\w{15}[\s\S] J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[16,32] jump=0[8291385600,6156742440] s=b.-_y-0ZybZb0.- _ba00_99_aZ0Z_0-0X MISMATCH n=48 pos=0 ref=1[31,47] jump=0[32,48] s= b9.y0  bZaay aa._a-9Z -a .X. .bZaZyZZ_Xy0y_b9-  runs 24936 mismatches 426 
+\w[\s\S]\w{14} J-loop : decline offset-1-untested (K 16, rev2 fact over OFFSETS) | runs 25692 mismatches 0 
+\w[\s\S]\w{14} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[42,58] jump=1[44,60] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=29 pos=0 ref=1[6,22] jump=0[44,60] s=X9y-XX9.byZX__9byb0_9y  Z-XaZ runs 23424 mismatches 1743 
+\w[\s\S]\w{14} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[42,58] jump=1[44,60] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=29 pos=0 ref=1[6,22] jump=0[44,60] s=X9y-XX9.byZX__9byb0_9y  Z-XaZ runs 23424 mismatches 1743 
+\w[\s\S]\w{14} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[42,58] jump=1[44,60] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=29 pos=0 ref=1[6,22] jump=0[44,60] s=X9y-XX9.byZX__9byb0_9y  Z-XaZ runs 23424 mismatches 1743 
+\w{8}[\s\S]\w{7} J-loop : decline offset-8-untested (K 16, rev2 fact over OFFSETS) | runs 26287 mismatches 0 
+\w{8}[\s\S]\w{7} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=73 pos=0 ref=1[11,27] jump=0[8291385600,6161526568] s=-XX.b9X..0090bX_09a.Z0_yy9y_aa_.y a a_-yXa_9-b_9aa0b0X. ayZ.yaZ.ybX. yaXX MISMATCH n=79 pos=32 ref=1[35,51] jump=1[44,60] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 runs 24406 mismatches 1435 
+\w{8}[\s\S]\w{7} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=73 pos=0 ref=1[11,27] jump=0[8291385600,6167113512] s=-XX.b9X..0090bX_09a.Z0_yy9y_aa_.y a a_-yXa_9-b_9aa0b0X. ayZ.yaZ.ybX. yaXX MISMATCH n=79 pos=32 ref=1[35,51] jump=1[44,60] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 runs 24406 mismatches 1435 
+\w{8}[\s\S]\w{7} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=73 pos=0 ref=1[11,27] jump=0[8291385600,6158806824] s=-XX.b9X..0090bX_09a.Z0_yy9y_aa_.y a a_-yXa_9-b_9aa0b0X. ayZ.yaZ.ybX. yaXX MISMATCH n=79 pos=32 ref=1[35,51] jump=1[44,60] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 runs 24406 mismatches 1435 
+\w{14}[\s\S]\w J-loop : decline offset-14-untested (K 16, rev2 fact over OFFSETS) | runs 25719 mismatches 0 
+\w{14}[\s\S]\w J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[17,33] jump=0[8291385600,6092484392] s=b.-_y-0ZybZb0.- _ba00_99_aZ0Z_0-0X MISMATCH n=24 pos=0 ref=1[2,18] jump=0[0,16] s=0-0Xa_9Z_ybbX_9b Z aZb-b runs 24867 mismatches 706 
+\w{14}[\s\S]\w J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[17,33] jump=0[8291385600,6102347560] s=b.-_y-0ZybZb0.- _ba00_99_aZ0Z_0-0X MISMATCH n=24 pos=0 ref=1[2,18] jump=0[0,16] s=0-0Xa_9Z_ybbX_9b Z aZb-b runs 24867 mismatches 706 
+\w{14}[\s\S]\w J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[17,33] jump=0[8291385600,6097809192] s=b.-_y-0ZybZb0.- _ba00_99_aZ0Z_0-0X MISMATCH n=24 pos=0 ref=1[2,18] jump=0[0,16] s=0-0Xa_9Z_ybbX_9b Z aZb-b runs 24867 mismatches 706 
+\w{3}[\s\S]\w{8}[\s\S]\w{3} J-loop : decline offset-3-untested (K 16, rev2 fact over OFFSETS) | runs 27106 mismatches 0 
+\w{3}[\s\S]\w{8}[\s\S]\w{3} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[40,56] jump=1[44,60] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=29 pos=0 ref=1[4,20] jump=0[44,60] s=X9y-XX9.byZX__9byb0_9y  Z-XaZ runs 23825 mismatches 2555 
+\w{3}[\s\S]\w{8}[\s\S]\w{3} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[40,56] jump=1[44,60] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=29 pos=0 ref=1[4,20] jump=0[44,60] s=X9y-XX9.byZX__9byb0_9y  Z-XaZ runs 23825 mismatches 2555 
+\w{3}[\s\S]\w{8}[\s\S]\w{3} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[40,56] jump=1[44,60] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=29 pos=0 ref=1[4,20] jump=0[44,60] s=X9y-XX9.byZX__9byb0_9y  Z-XaZ runs 23825 mismatches 2555 
+[\s\S]\w{23} J-loop : decline offset-0-untested (K 24, rev2 fact over OFFSETS) | runs 22329 mismatches 0 
+[\s\S]\w{23} J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[43,67] jump=1[44,68] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=47 pos=0 ref=1[3,27] jump=1[4,28] s=b9b aa9b00_b9bbb_a9b0abaa9b0a_y99a0ab__b9_bb900 runs 21652 mismatches 577 
+[\s\S]\w{23} J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[43,67] jump=1[44,68] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=47 pos=0 ref=1[3,27] jump=1[4,28] s=b9b aa9b00_b9bbb_a9b0abaa9b0a_y99a0ab__b9_bb900 runs 21652 mismatches 577 
+[\s\S]\w{23} J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[43,67] jump=1[44,68] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=47 pos=0 ref=1[3,27] jump=1[4,28] s=b9b aa9b00_b9bbb_a9b0abaa9b0a_y99a0ab__b9_bb900 runs 21652 mismatches 577 
+\w{23}[\s\S] J-loop : decline probe-offset-untested | runs 22344 mismatches 0 
+\w{23}[\s\S] J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=68 pos=24 ref=1[24,48] jump=0[0,24] s=b9a99b00ba09_009_9_b_b09_99_b9_a0_0b9_aa0__0bbb..ab_0a__0b__9ba_99__ MISMATCH n=65 pos=0 ref=1[0,24] jump=1[36,60] s=ba_09a0ab9_ba9a9b090ba_ 0_ybb_9_aab 0b_b0_0a9900_0_0_ab9baba099__ runs 22234 mismatches 94 
+\w{23}[\s\S] J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=68 pos=24 ref=1[24,48] jump=0[0,24] s=b9a99b00ba09_009_9_b_b09_99_b9_a0_0b9_aa0__0bbb..ab_0a__0b__9ba_99__ MISMATCH n=65 pos=0 ref=1[0,24] jump=1[36,60] s=ba_09a0ab9_ba9a9b090ba_ 0_ybb_9_aab 0b_b0_0a9900_0_0_ab9baba099__ runs 22234 mismatches 94 
+\w{23}[\s\S] J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=68 pos=24 ref=1[24,48] jump=0[0,24] s=b9a99b00ba09_009_9_b_b09_99_b9_a0_0b9_aa0__0bbb..ab_0a__0b__9ba_99__ MISMATCH n=65 pos=0 ref=1[0,24] jump=1[36,60] s=ba_09a0ab9_ba9a9b090ba_ 0_ybb_9_aab 0b_b0_0a9900_0_0_ab9baba099__ runs 22234 mismatches 94 
+\w[\s\S]\w{22} J-loop : decline offset-1-untested (K 24, rev2 fact over OFFSETS) | runs 22379 mismatches 0 
+\w[\s\S]\w{22} J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[42,66] jump=1[44,68] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=47 pos=0 ref=1[2,26] jump=1[4,28] s=b9b aa9b00_b9bbb_a9b0abaa9b0a_y99a0ab__b9_bb900 runs 21713 mismatches 569 
+\w[\s\S]\w{22} J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[42,66] jump=1[44,68] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=47 pos=0 ref=1[2,26] jump=1[4,28] s=b9b aa9b00_b9bbb_a9b0abaa9b0a_y99a0ab__b9_bb900 runs 21713 mismatches 569 
+\w[\s\S]\w{22} J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[42,66] jump=1[44,68] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=47 pos=0 ref=1[2,26] jump=1[4,28] s=b9b aa9b00_b9bbb_a9b0abaa9b0a_y99a0ab__b9_bb900 runs 21713 mismatches 569 
+\w{12}[\s\S]\w{11} J-loop : decline offset-12-untested (K 24, rev2 fact over OFFSETS) | runs 22608 mismatches 0 
+\w{12}[\s\S]\w{11} J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[31,55] jump=1[44,68] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=70 pos=24 ref=1[30,54] jump=0[0,24] s=aaba_90b__9b_900009_90909_bb a0_0aba_0abaa-abab0_a_0ba_ba00bab0 aa_00_ runs 22004 mismatches 478 
+\w{12}[\s\S]\w{11} J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[31,55] jump=1[44,68] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=70 pos=24 ref=1[30,54] jump=0[0,24] s=aaba_90b__9b_900009_90909_bb a0_0aba_0abaa-abab0_a_0ba_ba00bab0 aa_00_ runs 22004 mismatches 478 
+\w{12}[\s\S]\w{11} J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[31,55] jump=1[44,68] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=70 pos=24 ref=1[30,54] jump=0[0,24] s=aaba_90b__9b_900009_90909_bb a0_0aba_0abaa-abab0_a_0ba_ba00bab0 aa_00_ runs 22004 mismatches 478 
+\w{22}[\s\S]\w J-loop : decline offset-22-untested (K 24, rev2 fact over OFFSETS) | runs 22397 mismatches 0 
+\w{22}[\s\S]\w J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=72 pos=24 ref=1[24,48] jump=1[47,71] s=9ab_0__9a0a9_ay_0ab099aab_b099_0_0_b0_0_b00a9a.0byb900Z_9b0b0b0099_099b0 MISMATCH n=72 pos=24 ref=1[27,51] jump=0[0,24] s=b_9a__090_9a9aaa_ba0bb0a_b.a_ab0_09bb_aa_a_b0b9_9-_b0_bb9aa09_b0_bb0_9bb runs 22214 mismatches 148 
+\w{22}[\s\S]\w J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=72 pos=24 ref=1[24,48] jump=1[47,71] s=9ab_0__9a0a9_ay_0ab099aab_b099_0_0_b0_0_b00a9a.0byb900Z_9b0b0b0099_099b0 MISMATCH n=72 pos=24 ref=1[27,51] jump=0[0,24] s=b_9a__090_9a9aaa_ba0bb0a_b.a_ab0_09bb_aa_a_b0b9_9-_b0_bb9aa09_b0_bb0_9bb runs 22214 mismatches 148 
+\w{22}[\s\S]\w J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=72 pos=24 ref=1[24,48] jump=1[47,71] s=9ab_0__9a0a9_ay_0ab099aab_b099_0_0_b0_0_b00a9a.0byb900Z_9b0b0b0099_099b0 MISMATCH n=72 pos=24 ref=1[27,51] jump=0[0,24] s=b_9a__090_9a9aaa_ba0bb0a_b.a_ab0_09bb_aa_a_b0b9_9-_b0_bb9aa09_b0_bb0_9bb runs 22214 mismatches 148 
+\w{3}[\s\S]\w{16}[\s\S]\w{3} J-loop : decline offset-3-untested (K 24, rev2 fact over OFFSETS) | runs 22685 mismatches 0 
+\w{3}[\s\S]\w{16}[\s\S]\w{3} J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[40,64] jump=1[44,68] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=70 pos=24 ref=1[39,63] jump=0[0,24] s=aaba_90b__9b_900009_90909_bb a0_0aba_0abaa-abab0_a_0ba_ba00bab0 aa_00_ runs 21780 mismatches 731 
+\w{3}[\s\S]\w{16}[\s\S]\w{3} J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[40,64] jump=1[44,68] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=70 pos=24 ref=1[39,63] jump=0[0,24] s=aaba_90b__9b_900009_90909_bb a0_0aba_0abaa-abab0_a_0ba_ba00bab0 aa_00_ runs 21780 mismatches 731 
+\w{3}[\s\S]\w{16}[\s\S]\w{3} J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[40,64] jump=1[44,68] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=70 pos=24 ref=1[39,63] jump=0[0,24] s=aaba_90b__9b_900009_90909_bb a0_0aba_0abaa-abab0_a_0ba_ba00bab0 aa_00_ runs 21780 mismatches 731 
+[\s\S]\w{31} J-loop : decline offset-0-untested (K 32, rev2 fact over OFFSETS) | runs 21348 mismatches 0 
+[\s\S]\w{31} J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[43,75] jump=1[44,76] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=47 pos=0 ref=1[3,35] jump=1[4,36] s=b9b aa9b00_b9bbb_a9b0abaa9b0a_y99a0ab__b9_bb900 runs 21036 mismatches 303 
+[\s\S]\w{31} J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[43,75] jump=1[44,76] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=47 pos=0 ref=1[3,35] jump=1[4,36] s=b9b aa9b00_b9bbb_a9b0abaa9b0a_y99a0ab__b9_bb900 runs 21036 mismatches 303 
+[\s\S]\w{31} J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[43,75] jump=1[44,76] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=47 pos=0 ref=1[3,35] jump=1[4,36] s=b9b aa9b00_b9bbb_a9b0abaa9b0a_y99a0ab__b9_bb900 runs 21036 mismatches 303 
+\w{31}[\s\S] J-loop : decline probe-offset-untested | runs 21355 mismatches 0 
+\w{31}[\s\S] J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=73 pos=0 ref=1[0,32] jump=0[0,32] s=99__099bb_9_bbb_9ba_0abaa090_b9.ba_09ba _bb00a000b00_0b_9b990a0b_-a0b99_a MISMATCH n=71 pos=0 ref=1[18,50] jump=0[0,32] s=_9b090ba9__9aaa00.0a99_00bbb0_ba0a9bba9a_b__0_9ab-0__99bb9_9_9a9ab___9a runs 21322 mismatches 30 
+\w{31}[\s\S] J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=73 pos=0 ref=1[0,32] jump=0[0,32] s=99__099bb_9_bbb_9ba_0abaa090_b9.ba_09ba _bb00a000b00_0b_9b990a0b_-a0b99_a MISMATCH n=71 pos=0 ref=1[18,50] jump=0[0,32] s=_9b090ba9__9aaa00.0a99_00bbb0_ba0a9bba9a_b__0_9ab-0__99bb9_9_9a9ab___9a runs 21322 mismatches 30 
+\w{31}[\s\S] J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=73 pos=0 ref=1[0,32] jump=0[0,32] s=99__099bb_9_bbb_9ba_0abaa090_b9.ba_09ba _bb00a000b00_0b_9b990a0b_-a0b99_a MISMATCH n=71 pos=0 ref=1[18,50] jump=0[0,32] s=_9b090ba9__9aaa00.0a99_00bbb0_ba0a9bba9a_b__0_9ab-0__99bb9_9_9a9ab___9a runs 21322 mismatches 30 
+\w[\s\S]\w{30} J-loop : decline offset-1-untested (K 32, rev2 fact over OFFSETS) | runs 21374 mismatches 0 
+\w[\s\S]\w{30} J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[42,74] jump=1[44,76] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=47 pos=0 ref=1[2,34] jump=1[4,36] s=b9b aa9b00_b9bbb_a9b0abaa9b0a_y99a0ab__b9_bb900 runs 21053 mismatches 313 
+\w[\s\S]\w{30} J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[42,74] jump=1[44,76] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=47 pos=0 ref=1[2,34] jump=1[4,36] s=b9b aa9b00_b9bbb_a9b0abaa9b0a_y99a0ab__b9_bb900 runs 21053 mismatches 313 
+\w[\s\S]\w{30} J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[42,74] jump=1[44,76] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=47 pos=0 ref=1[2,34] jump=1[4,36] s=b9b aa9b00_b9bbb_a9b0abaa9b0a_y99a0ab__b9_bb900 runs 21053 mismatches 313 
+\w{16}[\s\S]\w{15} J-loop : decline offset-16-untested (K 32, rev2 fact over OFFSETS) | runs 21543 mismatches 0 
+\w{16}[\s\S]\w{15} J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=65 pos=0 ref=1[15,47] jump=0[4,36] s=a9_.9a0X909_a_aaba90aa99_9babba 9X9a9bab0900_b0aaa.999__a00000b9a MISMATCH n=55 pos=0 ref=1[14,46] jump=0[0,32] s=a_a99a9aab00a00_a09a0b9_b0aabb._09_b0by0a_0a9_09_9a_9a0 runs 21229 mismatches 282 
+\w{16}[\s\S]\w{15} J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=65 pos=0 ref=1[15,47] jump=0[4,36] s=a9_.9a0X909_a_aaba90aa99_9babba 9X9a9bab0900_b0aaa.999__a00000b9a MISMATCH n=55 pos=0 ref=1[14,46] jump=0[0,32] s=a_a99a9aab00a00_a09a0b9_b0aabb._09_b0by0a_0a9_09_9a_9a0 runs 21229 mismatches 282 
+\w{16}[\s\S]\w{15} J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=65 pos=0 ref=1[15,47] jump=0[4,36] s=a9_.9a0X909_a_aaba90aa99_9babba 9X9a9bab0900_b0aaa.999__a00000b9a MISMATCH n=55 pos=0 ref=1[14,46] jump=0[0,32] s=a_a99a9aab00a00_a09a0b9_b0aabb._09_b0by0a_0a9_09_9a_9a0 runs 21229 mismatches 282 
+\w{30}[\s\S]\w J-loop : decline offset-30-untested (K 32, rev2 fact over OFFSETS) | runs 21384 mismatches 0 
+\w{30}[\s\S]\w J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=55 pos=0 ref=1[0,32] jump=0[0,32] s=a_a99a9aab00a00_a09a0b9_b0aabb._09_b0by0a_0a9_09_9a_9a0 MISMATCH n=73 pos=0 ref=1[1,33] jump=0[0,32] s=99__099bb_9_bbb_9ba_0abaa090_b9.ba_09ba _bb00a000b00_0b_9b990a0b_-a0b99_a runs 21319 mismatches 59 
+\w{30}[\s\S]\w J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=55 pos=0 ref=1[0,32] jump=0[0,32] s=a_a99a9aab00a00_a09a0b9_b0aabb._09_b0by0a_0a9_09_9a_9a0 MISMATCH n=73 pos=0 ref=1[1,33] jump=0[0,32] s=99__099bb_9_bbb_9ba_0abaa090_b9.ba_09ba _bb00a000b00_0b_9b990a0b_-a0b99_a runs 21319 mismatches 59 
+\w{30}[\s\S]\w J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=55 pos=0 ref=1[0,32] jump=0[0,32] s=a_a99a9aab00a00_a09a0b9_b0aabb._09_b0by0a_0a9_09_9a_9a0 MISMATCH n=73 pos=0 ref=1[1,33] jump=0[0,32] s=99__099bb_9_bbb_9ba_0abaa090_b9.ba_09ba _bb00a000b00_0b_9b990a0b_-a0b99_a runs 21319 mismatches 59 
+\w{3}[\s\S]\w{24}[\s\S]\w{3} J-loop : decline offset-3-untested (K 32, rev2 fact over OFFSETS) | runs 21485 mismatches 0 
+\w{3}[\s\S]\w{24}[\s\S]\w{3} J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[40,72] jump=1[44,76] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=70 pos=0 ref=1[0,32] jump=0[0,32] s=aaba_90b__9b_900009_90909_bb a0_0aba_0abaa-abab0_a_0ba_ba00bab0 aa_00_ runs 21074 mismatches 392 
+\w{3}[\s\S]\w{24}[\s\S]\w{3} J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[40,72] jump=1[44,76] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=70 pos=0 ref=1[0,32] jump=0[0,32] s=aaba_90b__9b_900009_90909_bb a0_0aba_0abaa-abab0_a_0ba_ba00bab0 aa_00_ runs 21074 mismatches 392 
+\w{3}[\s\S]\w{24}[\s\S]\w{3} J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[40,72] jump=1[44,76] s=909090b0babb_999_9b090_a_b00aba0_9990b____b 0b_9099b999_bb9bb__9b9y0b0_9aa00_00 MISMATCH n=70 pos=0 ref=1[0,32] jump=0[0,32] s=aaba_90b__9b_900009_90909_bb a0_0aba_0abaa-abab0_a_0ba_ba00bab0 aa_00_ runs 21074 mismatches 392 
+[\s\S][a-z]{15} J-loop : decline offset-0-untested (K 16, rev2 fact over OFFSETS) | runs 24280 mismatches 0 
+[\s\S][a-z]{15} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[15,31] jump=0[8291385600,6170455848] s=b 9c09dz0bzbd 9-cbaddcxxcazdzcd9dy MISMATCH n=79 pos=32 ref=1[43,59] jump=1[44,60] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd runs 22614 mismatches 1096 
+[\s\S][a-z]{15} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[15,31] jump=0[8291385600,6125268776] s=b 9c09dz0bzbd 9-cbaddcxxcazdzcd9dy MISMATCH n=79 pos=32 ref=1[43,59] jump=1[44,60] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd runs 22614 mismatches 1096 
+[\s\S][a-z]{15} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[15,31] jump=0[8291385600,6166441768] s=b 9c09dz0bzbd 9-cbaddcxxcazdzcd9dy MISMATCH n=79 pos=32 ref=1[43,59] jump=1[44,60] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd runs 22614 mismatches 1096 
+[a-z]{15}[\s\S] J-loop : decline probe-offset-untested | runs 24279 mismatches 0 
+[a-z]{15}[\s\S] J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[16,32] jump=0[8291385600,6166687528] s=b 9c09dz0bzbd 9-cbaddcxxcazdzcd9dy MISMATCH n=68 pos=32 ref=1[32,48] jump=1[49,65] s=bxaxxbddbadxcddxcxcbcbdxcxxcbxcadcdbxcaadccdbbb  abcdaccdbccxbacxxcc runs 24016 mismatches 187 
+[a-z]{15}[\s\S] J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[16,32] jump=0[8291385600,6166359848] s=b 9c09dz0bzbd 9-cbaddcxxcazdzcd9dy MISMATCH n=68 pos=32 ref=1[32,48] jump=1[49,65] s=bxaxxbddbadxcddxcxcbcbdxcxxcbxcadcdbxcaadccdbbb  abcdaccdbccxbacxxcc runs 24016 mismatches 187 
+[a-z]{15}[\s\S] J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[16,32] jump=0[8291385600,6159855400] s=b 9c09dz0bzbd 9-cbaddcxxcazdzcd9dy MISMATCH n=68 pos=32 ref=1[32,48] jump=1[49,65] s=bxaxxbddbadxcddxcxcbcbdxcxxcbxcadcdbxcaadccdbbb  abcdaccdbccxbacxxcc runs 24016 mismatches 187 
+[a-z][\s\S][a-z]{14} J-loop : decline offset-1-untested (K 16, rev2 fact over OFFSETS) | runs 24393 mismatches 0 
+[a-z][\s\S][a-z]{14} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[42,58] jump=1[44,60] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=70 pos=16 ref=1[41,57] jump=1[43,59] s=aabacxdbccxbcxddddxcxdxdxcbb-adcdabacdabaa9ababdcacdbacbaddbabd-aacddc runs 22744 mismatches 1063 
+[a-z][\s\S][a-z]{14} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[42,58] jump=1[44,60] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=70 pos=16 ref=1[41,57] jump=1[43,59] s=aabacxdbccxbcxddddxcxdxdxcbb-adcdabacdabaa9ababdcacdbacbaddbabd-aacddc runs 22744 mismatches 1063 
+[a-z][\s\S][a-z]{14} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[42,58] jump=1[44,60] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=70 pos=16 ref=1[41,57] jump=1[43,59] s=aabacxdbccxbcxddddxcxdxdxcbb-adcdabacdabaa9ababdcacdbacbaddbabd-aacddc runs 22744 mismatches 1063 
+[a-z]{8}[\s\S][a-z]{7} J-loop : decline offset-8-untested (K 16, rev2 fact over OFFSETS) | runs 24717 mismatches 0 
+[a-z]{8}[\s\S][a-z]{7} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[35,51] jump=1[44,60] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=56 pos=32 ref=1[38,54] jump=0[16,32] s=dabaaxabbdadaxbdccbxdaadxdadxbacxcbxxbcccccdcx0xbbxcdaxb runs 23447 mismatches 791 
+[a-z]{8}[\s\S][a-z]{7} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[35,51] jump=1[44,60] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=56 pos=32 ref=1[38,54] jump=0[16,32] s=dabaaxabbdadaxbdccbxdaadxdadxbacxcbxxbcccccdcx0xbbxcdaxb runs 23447 mismatches 791 
+[a-z]{8}[\s\S][a-z]{7} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[35,51] jump=1[44,60] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=56 pos=32 ref=1[38,54] jump=0[16,32] s=dabaaxabbdadaxbdccbxdaadxdadxbacxcbxxbcccccdcx0xbbxcdaxb runs 23447 mismatches 791 
+[a-z]{14}[\s\S][a-z] J-loop : decline offset-14-untested (K 16, rev2 fact over OFFSETS) | runs 24427 mismatches 0 
+[a-z]{14}[\s\S][a-z] J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[17,33] jump=0[8291385600,6124465960] s=b 9c09dz0bzbd 9-cbaddcxxcazdzcd9dy MISMATCH n=56 pos=32 ref=1[32,48] jump=0[16,32] s=dabaaxabbdadaxbdccbxdaadxdadxbacxcbxxbcccccdcx0xbbxcdaxb runs 23930 mismatches 335 
+[a-z]{14}[\s\S][a-z] J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[17,33] jump=0[8291385600,6156070696] s=b 9c09dz0bzbd 9-cbaddcxxcazdzcd9dy MISMATCH n=56 pos=32 ref=1[32,48] jump=0[16,32] s=dabaaxabbdadaxbdccbxdaadxdadxbacxcbxxbcccccdcx0xbbxcdaxb runs 23930 mismatches 335 
+[a-z]{14}[\s\S][a-z] J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=34 pos=0 ref=1[17,33] jump=0[8291385600,6137818920] s=b 9c09dz0bzbd 9-cbaddcxxcazdzcd9dy MISMATCH n=56 pos=32 ref=1[32,48] jump=0[16,32] s=dabaaxabbdadaxbdccbxdaadxdadxbacxcbxxbcccccdcx0xbbxcdaxb runs 23930 mismatches 335 
+[a-z]{3}[\s\S][a-z]{8}[\s\S][a-z]{3} J-loop : decline offset-3-untested (K 16, rev2 fact over OFFSETS) | runs 25035 mismatches 0 
+[a-z]{3}[\s\S][a-z]{8}[\s\S][a-z]{3} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[40,56] jump=1[44,60] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=56 pos=32 ref=1[34,50] jump=0[16,32] s=dabaaxabbdadaxbdccbxdaadxdadxbacxcbxxbcccccdcx0xbbxcdaxb runs 22952 mismatches 1308 
+[a-z]{3}[\s\S][a-z]{8}[\s\S][a-z]{3} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[40,56] jump=1[44,60] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=56 pos=32 ref=1[34,50] jump=0[16,32] s=dabaaxabbdadaxbdccbxdaadxdadxbacxcbxxbcccccdcx0xbbxcdaxb runs 22952 mismatches 1308 
+[a-z]{3}[\s\S][a-z]{8}[\s\S][a-z]{3} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[40,56] jump=1[44,60] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=56 pos=32 ref=1[34,50] jump=0[16,32] s=dabaaxabbdadaxbdccbxdaadxdadxbacxcbxxbcccccdcx0xbbxcdaxb runs 22952 mismatches 1308 
+[\s\S][a-z]{23} J-loop : decline offset-0-untested (K 24, rev2 fact over OFFSETS) | runs 22078 mismatches 0 
+[\s\S][a-z]{23} J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=47 pos=0 ref=1[3,27] jump=1[4,28] s=bxb-aaxbddcbxbbbcaxbdabaaxbdac0xxadabccbxcbbxdd MISMATCH n=65 pos=0 ref=1[3,27] jump=1[4,28] s=axc xadyxdxcacaabaxdaaxxcxbabba-xyxaxbabdxddcbdaaa xxxccadddddbxa runs 21367 mismatches 609 
+[\s\S][a-z]{23} J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=47 pos=0 ref=1[3,27] jump=1[4,28] s=bxb-aaxbddcbxbbbcaxbdabaaxbdac0xxadabccbxcbbxdd MISMATCH n=65 pos=0 ref=1[3,27] jump=1[4,28] s=axc xadyxdxcacaabaxdaaxxcxbabba-xyxaxbabdxddcbdaaa xxxccadddddbxa runs 21367 mismatches 609 
+[\s\S][a-z]{23} J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=47 pos=0 ref=1[3,27] jump=1[4,28] s=bxb-aaxbddcbxbbbcaxbdabaaxbdac0xxadabccbxcbbxdd MISMATCH n=65 pos=0 ref=1[3,27] jump=1[4,28] s=axc xadyxdxcacaabaxdaaxxcxbabba-xyxaxbabdxddcbdaaa xxxccadddddbxa runs 21367 mismatches 609 
+[a-z]{23}[\s\S] J-loop : decline probe-offset-untested | runs 22093 mismatches 0 
+[a-z]{23}[\s\S] J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=68 pos=24 ref=1[24,48] jump=0[0,24] s=bxaxxbddbadxcddxcxcbcbdxcxxcbxcadcdbxcaadccdbbb  abcdaccdbccxbacxxcc MISMATCH n=65 pos=0 ref=1[0,24] jump=1[36,60] s=bacdxadabxcbaxaxbdxdbac-dc0bbcxcaab-dbcbdcdaxxddcdcdcabxbabadxxcc runs 21988 mismatches 86 
+[a-z]{23}[\s\S] J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=68 pos=24 ref=1[24,48] jump=0[0,24] s=bxaxxbddbadxcddxcxcbcbdxcxxcbxcadcdbxcaadccdbbb  abcdaccdbccxbacxxcc MISMATCH n=65 pos=0 ref=1[0,24] jump=1[36,60] s=bacdxadabxcbaxaxbdxdbac-dc0bbcxcaab-dbcbdcdaxxddcdcdcabxbabadxxcc runs 21988 mismatches 86 
+[a-z]{23}[\s\S] J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=68 pos=24 ref=1[24,48] jump=0[0,24] s=bxaxxbddbadxcddxcxcbcbdxcxxcbxcadcdbxcaadccdbbb  abcdaccdbccxbacxxcc MISMATCH n=65 pos=0 ref=1[0,24] jump=1[36,60] s=bacdxadabxcbaxaxbdxdbac-dc0bbcxcaab-dbcbdcdaxxddcdcdcabxbabadxxcc runs 21988 mismatches 86 
+[a-z][\s\S][a-z]{22} J-loop : decline offset-1-untested (K 24, rev2 fact over OFFSETS) | runs 22127 mismatches 0 
+[a-z][\s\S][a-z]{22} J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[42,66] jump=0[0,24] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=47 pos=0 ref=1[2,26] jump=1[4,28] s=bxb-aaxbddcbxbbbcaxbdabaaxbdac0xxadabccbxcbbxdd runs 21415 mismatches 611 
+[a-z][\s\S][a-z]{22} J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[42,66] jump=0[0,24] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=47 pos=0 ref=1[2,26] jump=1[4,28] s=bxb-aaxbddcbxbbbcaxbdabaaxbdac0xxadabccbxcbbxdd runs 21415 mismatches 611 
+[a-z][\s\S][a-z]{22} J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[42,66] jump=0[0,24] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=47 pos=0 ref=1[2,26] jump=1[4,28] s=bxb-aaxbddcbxbbbcaxbdabaaxbdac0xxadabccbxcbbxdd runs 21415 mismatches 611 
+[a-z]{12}[\s\S][a-z]{11} J-loop : decline offset-12-untested (K 24, rev2 fact over OFFSETS) | runs 22383 mismatches 0 
+[a-z]{12}[\s\S][a-z]{11} J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[31,55] jump=0[0,24] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=70 pos=24 ref=1[30,54] jump=0[0,24] s=aabacxdbccxbcxddddxcxdxdxcbb-adcdabacdabaa9ababdcacdbacbaddbabd-aacddc runs 21739 mismatches 496 
+[a-z]{12}[\s\S][a-z]{11} J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[31,55] jump=0[0,24] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=70 pos=24 ref=1[30,54] jump=0[0,24] s=aabacxdbccxbcxddddxcxdxdxcbb-adcdabacdabaa9ababdcacdbacbaddbabd-aacddc runs 21739 mismatches 496 
+[a-z]{12}[\s\S][a-z]{11} J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[31,55] jump=0[0,24] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=70 pos=24 ref=1[30,54] jump=0[0,24] s=aabacxdbccxbcxddddxcxdxdxcbb-adcdabacdabaa9ababdcacdbacbaddbabd-aacddc runs 21739 mismatches 496 
+[a-z]{22}[\s\S][a-z] J-loop : decline offset-22-untested (K 24, rev2 fact over OFFSETS) | runs 22152 mismatches 0 
+[a-z]{22}[\s\S][a-z] J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[44,68] jump=0[0,24] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=56 pos=24 ref=1[24,48] jump=0[0,24] s=dabaaxabbdadaxbdccbxdaadxdadxbacxcbxxbcccccdcx0xbbxcdaxb runs 21970 mismatches 146 
+[a-z]{22}[\s\S][a-z] J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[44,68] jump=0[0,24] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=56 pos=24 ref=1[24,48] jump=0[0,24] s=dabaaxabbdadaxbdccbxdaadxdadxbacxcbxxbcccccdcx0xbbxcdaxb runs 21970 mismatches 146 
+[a-z]{22}[\s\S][a-z] J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[44,68] jump=0[0,24] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=56 pos=24 ref=1[24,48] jump=0[0,24] s=dabaaxabbdadaxbdccbxdaadxdadxbacxcbxxbcccccdcx0xbbxcdaxb runs 21970 mismatches 146 
+[a-z]{3}[\s\S][a-z]{16}[\s\S][a-z]{3} J-loop : decline offset-3-untested (K 24, rev2 fact over OFFSETS) | runs 22408 mismatches 0 
+[a-z]{3}[\s\S][a-z]{16}[\s\S][a-z]{3} J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[40,64] jump=0[0,24] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=56 pos=24 ref=1[26,50] jump=0[0,24] s=dabaaxabbdadaxbdccbxdaadxdadxbacxcbxxbcccccdcx0xbbxcdaxb runs 21479 mismatches 739 
+[a-z]{3}[\s\S][a-z]{16}[\s\S][a-z]{3} J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[40,64] jump=0[0,24] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=56 pos=24 ref=1[26,50] jump=0[0,24] s=dabaaxabbdadaxbdccbxdaadxdadxbacxcbxxbcccccdcx0xbbxcdaxb runs 21479 mismatches 739 
+[a-z]{3}[\s\S][a-z]{16}[\s\S][a-z]{3} J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[40,64] jump=0[0,24] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=56 pos=24 ref=1[26,50] jump=0[0,24] s=dabaaxabbdadaxbdccbxdaadxdadxbacxcbxxbcccccdcx0xbbxcdaxb runs 21479 mismatches 739 
+[\s\S][a-z]{31} J-loop : decline offset-0-untested (K 32, rev2 fact over OFFSETS) | runs 21182 mismatches 0 
+[\s\S][a-z]{31} J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=72 pos=0 ref=1[14,46] jump=0[0,32] s=xabcdccxadaxca0cdabdxxaabcbdxxcdcdcbdcdcbddaxa db0bxddzcxbdbdbddxxcdxxbd MISMATCH n=71 pos=0 ref=1[17,49] jump=0[0,32] s=cxbdxdbaxccxaaadd daxxcddbbbdcbadaxbbaxacbccdcxab9dccxxbbxcxcxaxabcccxa runs 20833 mismatches 341 
+[\s\S][a-z]{31} J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=72 pos=0 ref=1[14,46] jump=0[0,32] s=xabcdccxadaxca0cdabdxxaabcbdxxcdcdcbdcdcbddaxa db0bxddzcxbdbdbddxxcdxxbd MISMATCH n=71 pos=0 ref=1[17,49] jump=0[0,32] s=cxbdxdbaxccxaaadd daxxcddbbbdcbadaxbbaxacbccdcxab9dccxxbbxcxcxaxabcccxa runs 20833 mismatches 341 
+[\s\S][a-z]{31} J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=72 pos=0 ref=1[14,46] jump=0[0,32] s=xabcdccxadaxca0cdabdxxaabcbdxxcdcdcbdcdcbddaxa db0bxddzcxbdbdbddxxcdxxbd MISMATCH n=71 pos=0 ref=1[17,49] jump=0[0,32] s=cxbdxdbaxccxaaadd daxxcddbbbdcbadaxbbaxacbccdcxab9dccxxbbxcxcxaxabcccxa runs 20833 mismatches 341 
+[a-z]{31}[\s\S] J-loop : decline probe-offset-untested | runs 21191 mismatches 0 
+[a-z]{31}[\s\S] J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=73 pos=0 ref=1[0,32] jump=0[0,32] s=xxccdxxbbcxcbbbcxbacdabaadxdcbx bacdxba-cbbddadddbddcdbcxbxxdadbc9adbxxca MISMATCH n=72 pos=0 ref=1[15,47] jump=0[0,32] s=xabcdccxadaxca0cdabdxxaabcbdxxcdcdcbdcdcbddaxa db0bxddzcxbdbdbddxxcdxxbd runs 21153 mismatches 37 
+[a-z]{31}[\s\S] J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=73 pos=0 ref=1[0,32] jump=0[0,32] s=xxccdxxbbcxcbbbcxbacdabaadxdcbx bacdxba-cbbddadddbddcdbcxbxxdadbc9adbxxca MISMATCH n=72 pos=0 ref=1[15,47] jump=0[0,32] s=xabcdccxadaxca0cdabdxxaabcbdxxcdcdcbdcdcbddaxa db0bxddzcxbdbdbddxxcdxxbd runs 21153 mismatches 37 
+[a-z]{31}[\s\S] J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=73 pos=0 ref=1[0,32] jump=0[0,32] s=xxccdxxbbcxcbbbcxbacdabaadxdcbx bacdxba-cbbddadddbddcdbcxbxxdadbc9adbxxca MISMATCH n=72 pos=0 ref=1[15,47] jump=0[0,32] s=xabcdccxadaxca0cdabdxxaabcbdxxcdcdcbdcdcbddaxa db0bxddzcxbdbdbddxxcdxxbd runs 21153 mismatches 37 
+[a-z][\s\S][a-z]{30} J-loop : decline offset-1-untested (K 32, rev2 fact over OFFSETS) | runs 21214 mismatches 0 
+[a-z][\s\S][a-z]{30} J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=72 pos=0 ref=1[13,45] jump=0[0,32] s=xabcdccxadaxca0cdabdxxaabcbdxxcdcdcbdcdcbddaxa db0bxddzcxbdbdbddxxcdxxbd MISMATCH n=71 pos=0 ref=1[16,48] jump=0[0,32] s=cxbdxdbaxccxaaadd daxxcddbbbdcbadaxbbaxacbccdcxab9dccxxbbxcxcxaxabcccxa runs 20848 mismatches 358 
+[a-z][\s\S][a-z]{30} J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=72 pos=0 ref=1[13,45] jump=0[0,32] s=xabcdccxadaxca0cdabdxxaabcbdxxcdcdcbdcdcbddaxa db0bxddzcxbdbdbddxxcdxxbd MISMATCH n=71 pos=0 ref=1[16,48] jump=0[0,32] s=cxbdxdbaxccxaaadd daxxcddbbbdcbadaxbbaxacbccdcxab9dccxxbbxcxcxaxabcccxa runs 20848 mismatches 358 
+[a-z][\s\S][a-z]{30} J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=72 pos=0 ref=1[13,45] jump=0[0,32] s=xabcdccxadaxca0cdabdxxaabcbdxxcdcdcbdcdcbddaxa db0bxddzcxbdbdbddxxcdxxbd MISMATCH n=71 pos=0 ref=1[16,48] jump=0[0,32] s=cxbdxdbaxccxaaadd daxxcddbbbdcbadaxbbaxacbccdcxab9dccxxbbxcxcxaxabcccxa runs 20848 mismatches 358 
+[a-z]{16}[\s\S][a-z]{15} J-loop : decline offset-16-untested (K 32, rev2 fact over OFFSETS) | runs 21407 mismatches 0 
+[a-z]{16}[\s\S][a-z]{15} J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=47 pos=0 ref=1[14,46] jump=0[0,32] s=bxb-aaxbddcbxbbbcaxbdabaaxbdac0xxadabccbxcbbxdd MISMATCH n=65 pos=0 ref=1[15,47] jump=0[0,32] s=axc xadyxdxcacaabaxdaaxxcxbabba-xyxaxbabdxddcbdaaa xxxccadddddbxa runs 21049 mismatches 326 
+[a-z]{16}[\s\S][a-z]{15} J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=47 pos=0 ref=1[14,46] jump=0[0,32] s=bxb-aaxbddcbxbbbcaxbdabaaxbdac0xxadabccbxcbbxdd MISMATCH n=65 pos=0 ref=1[15,47] jump=0[0,32] s=axc xadyxdxcacaabaxdaaxxcxbabba-xyxaxbabdxddcbdaaa xxxccadddddbxa runs 21049 mismatches 326 
+[a-z]{16}[\s\S][a-z]{15} J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=47 pos=0 ref=1[14,46] jump=0[0,32] s=bxb-aaxbddcbxbbbcaxbdabaaxbdac0xxadabccbxcbbxdd MISMATCH n=65 pos=0 ref=1[15,47] jump=0[0,32] s=axc xadyxdxcacaabaxdaaxxcxbabba-xyxaxbabdxddcbdaaa xxxccadddddbxa runs 21049 mismatches 326 
+[a-z]{30}[\s\S][a-z] J-loop : decline offset-30-untested (K 32, rev2 fact over OFFSETS) | runs 21227 mismatches 0 
+[a-z]{30}[\s\S][a-z] J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=55 pos=0 ref=1[0,32] jump=0[0,32] s=acaxxaxaabddaddcadxadbxcbdaabb cdxcbdb0dacdaxcdxcxacxad MISMATCH n=73 pos=0 ref=1[1,33] jump=0[0,32] s=xxccdxxbbcxcbbbcxbacdabaadxdcbx bacdxba-cbbddadddbddcdbcxbxxdadbc9adbxxca runs 21148 mismatches 73 
+[a-z]{30}[\s\S][a-z] J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=55 pos=0 ref=1[0,32] jump=0[0,32] s=acaxxaxaabddaddcadxadbxcbdaabb cdxcbdb0dacdaxcdxcxacxad MISMATCH n=73 pos=0 ref=1[1,33] jump=0[0,32] s=xxccdxxbbcxcbbbcxbacdabaadxdcbx bacdxba-cbbddadddbddcdbcxbxxdadbc9adbxxca runs 21148 mismatches 73 
+[a-z]{30}[\s\S][a-z] J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=55 pos=0 ref=1[0,32] jump=0[0,32] s=acaxxaxaabddaddcadxadbxcbdaabb cdxcbdb0dacdaxcdxcxacxad MISMATCH n=73 pos=0 ref=1[1,33] jump=0[0,32] s=xxccdxxbbcxcbbbcxbacdabaadxdcbx bacdxba-cbbddadddbddcdbcxbxxdadbc9adbxxca runs 21148 mismatches 73 
+[a-z]{3}[\s\S][a-z]{24}[\s\S][a-z]{3} J-loop : decline offset-3-untested (K 32, rev2 fact over OFFSETS) | runs 21361 mismatches 0 
+[a-z]{3}[\s\S][a-z]{24}[\s\S][a-z]{3} J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=70 pos=0 ref=1[0,32] jump=0[0,32] s=aabacxdbccxbcxddddxcxdxdxcbb-adcdabacdabaa9ababdcacdbacbaddbabd-aacddc MISMATCH n=55 pos=0 ref=1[2,34] jump=0[0,32] s=acaxxaxaabddaddcadxadbxcbdaabb cdxcbdb0dacdaxcdxcxacxad runs 20876 mismatches 462 
+[a-z]{3}[\s\S][a-z]{24}[\s\S][a-z]{3} J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=70 pos=0 ref=1[0,32] jump=0[0,32] s=aabacxdbccxbcxddddxcxdxdxcbb-adcdabacdabaa9ababdcacdbacbaddbabd-aacddc MISMATCH n=55 pos=0 ref=1[2,34] jump=0[0,32] s=acaxxaxaabddaddcadxadbxcbdaabb cdxcbdb0dacdaxcdxcxacxad runs 20876 mismatches 462 
+[a-z]{3}[\s\S][a-z]{24}[\s\S][a-z]{3} J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=70 pos=0 ref=1[0,32] jump=0[0,32] s=aabacxdbccxbcxddddxcxdxdxcbb-adcdabacdabaa9ababdcacdbacbaddbabd-aacddc MISMATCH n=55 pos=0 ref=1[2,34] jump=0[0,32] s=acaxxaxaabddaddcadxadbxcbdaabb cdxcbdb0dacdaxcdxcxacxad runs 20876 mismatches 462 
+[\s\S][A-Za-z0-9_-]{15} J-loop : decline offset-0-untested (K 16, rev2 fact over OFFSETS) | runs 28061 mismatches 0 
+[\s\S][A-Za-z0-9_-]{15} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[43,59] jump=1[44,60] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=78 pos=0 ref=1[24,40] jump=1[25,41] s=9x0qqqZ_q9Z0.q_..q:9q._0:qx-0q0x-Z0qx9qZ0:x-9Z0--_09.-qZ_a-.-:9x-x_q0_..Za99q: runs 23727 mismatches 3633 
+[\s\S][A-Za-z0-9_-]{15} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[43,59] jump=1[44,60] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=78 pos=0 ref=1[24,40] jump=1[25,41] s=9x0qqqZ_q9Z0.q_..q:9q._0:qx-0q0x-Z0qx9qZ0:x-9Z0--_09.-qZ_a-.-:9x-x_q0_..Za99q: runs 23727 mismatches 3633 
+[\s\S][A-Za-z0-9_-]{15} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[43,59] jump=1[44,60] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=78 pos=0 ref=1[24,40] jump=1[25,41] s=9x0qqqZ_q9Z0.q_..q:9q._0:qx-0q0x-Z0qx9qZ0:x-9Z0--_09.-qZ_a-.-:9x-x_q0_..Za99q: runs 23727 mismatches 3633 
+[A-Za-z0-9_-]{15}[\s\S] J-loop : decline probe-offset-untested | runs 28063 mismatches 0 
+[A-Za-z0-9_-]{15}[\s\S] J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=60 pos=0 ref=1[0,16] jump=0[31,47] s=-0Z0ax-xZ-Zqq0-.ZZaqZZxZx--Zx:0-.Z99.9._9a_:09_0Z-:qq_q.9Z09 MISMATCH n=66 pos=0 ref=1[25,41] jump=0[29,45] s=-9x._q:0-x_:_.a.0_xqZ0a9:Z9Zx9---ZaaaqZ_:_xZ0aa..-.qa9-9qx-a_::qa- runs 27138 mismatches 798 
+[A-Za-z0-9_-]{15}[\s\S] J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=60 pos=0 ref=1[0,16] jump=0[31,47] s=-0Z0ax-xZ-Zqq0-.ZZaqZZxZx--Zx:0-.Z99.9._9a_:09_0Z-:qq_q.9Z09 MISMATCH n=66 pos=0 ref=1[25,41] jump=0[29,45] s=-9x._q:0-x_:_.a.0_xqZ0a9:Z9Zx9---ZaaaqZ_:_xZ0aa..-.qa9-9qx-a_::qa- runs 27138 mismatches 798 
+[A-Za-z0-9_-]{15}[\s\S] J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=60 pos=0 ref=1[0,16] jump=0[31,47] s=-0Z0ax-xZ-Zqq0-.ZZaqZZxZx--Zx:0-.Z99.9._9a_:09_0Z-:qq_q.9Z09 MISMATCH n=66 pos=0 ref=1[25,41] jump=0[29,45] s=-9x._q:0-x_:_.a.0_xqZ0a9:Z9Zx9---ZaaaqZ_:_xZ0aa..-.qa9-9qx-a_::qa- runs 27138 mismatches 798 
+[A-Za-z0-9_-][\s\S][A-Za-z0-9_-]{14} J-loop : decline offset-1-untested (K 16, rev2 fact over OFFSETS) | runs 28646 mismatches 0 
+[A-Za-z0-9_-][\s\S][A-Za-z0-9_-]{14} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[42,58] jump=1[44,60] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=78 pos=0 ref=1[23,39] jump=1[25,41] s=9x0qqqZ_q9Z0.q_..q:9q._0:qx-0q0x-Z0qx9qZ0:x-9Z0--_09.-qZ_a-.-:9x-x_q0_..Za99q: runs 24322 mismatches 3611 
+[A-Za-z0-9_-][\s\S][A-Za-z0-9_-]{14} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[42,58] jump=1[44,60] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=78 pos=0 ref=1[23,39] jump=1[25,41] s=9x0qqqZ_q9Z0.q_..q:9q._0:qx-0q0x-Z0qx9qZ0:x-9Z0--_09.-qZ_a-.-:9x-x_q0_..Za99q: runs 24322 mismatches 3611 
+[A-Za-z0-9_-][\s\S][A-Za-z0-9_-]{14} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[42,58] jump=1[44,60] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=78 pos=0 ref=1[23,39] jump=1[25,41] s=9x0qqqZ_q9Z0.q_..q:9q._0:qx-0q0x-Z0qx9qZ0:x-9Z0--_09.-qZ_a-.-:9x-x_q0_..Za99q: runs 24322 mismatches 3611 
+[A-Za-z0-9_-]{8}[\s\S][A-Za-z0-9_-]{7} J-loop : decline offset-8-untested (K 16, rev2 fact over OFFSETS) | runs 30000 mismatches 0 
+[A-Za-z0-9_-]{8}[\s\S][A-Za-z0-9_-]{7} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=Z0Z9Za9Z0.a900__-_ MISMATCH n=79 pos=32 ref=1[35,51] jump=1[44,60] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 runs 26342 mismatches 2955 
+[A-Za-z0-9_-]{8}[\s\S][A-Za-z0-9_-]{7} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=Z0Z9Za9Z0.a900__-_ MISMATCH n=79 pos=32 ref=1[35,51] jump=1[44,60] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 runs 26342 mismatches 2955 
+[A-Za-z0-9_-]{8}[\s\S][A-Za-z0-9_-]{7} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=Z0Z9Za9Z0.a900__-_ MISMATCH n=79 pos=32 ref=1[35,51] jump=1[44,60] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 runs 26342 mismatches 2955 
+[A-Za-z0-9_-]{14}[\s\S][A-Za-z0-9_-] J-loop : decline offset-14-untested (K 16, rev2 fact over OFFSETS) | runs 28644 mismatches 0 
+[A-Za-z0-9_-]{14}[\s\S][A-Za-z0-9_-] J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=59 pos=0 ref=1[23,39] jump=0[0,16] s=x:.q:9x:a0a0.Z09x.-:-a.9-Zq9a-9_-a0Zq:_x:qa.qq..a09:q_Z_-Z- MISMATCH n=60 pos=0 ref=1[1,17] jump=0[31,47] s=-0Z0ax-xZ-Zqq0-.ZZaqZZxZx--Zx:0-.Z99.9._9a_:09_0Z-:qq_q.9Z09 runs 27046 mismatches 1361 
+[A-Za-z0-9_-]{14}[\s\S][A-Za-z0-9_-] J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=59 pos=0 ref=1[23,39] jump=0[0,16] s=x:.q:9x:a0a0.Z09x.-:-a.9-Zq9a-9_-a0Zq:_x:qa.qq..a09:q_Z_-Z- MISMATCH n=60 pos=0 ref=1[1,17] jump=0[31,47] s=-0Z0ax-xZ-Zqq0-.ZZaqZZxZx--Zx:0-.Z99.9._9a_:09_0Z-:qq_q.9Z09 runs 27046 mismatches 1361 
+[A-Za-z0-9_-]{14}[\s\S][A-Za-z0-9_-] J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=59 pos=0 ref=1[23,39] jump=0[0,16] s=x:.q:9x:a0a0.Z09x.-:-a.9-Zq9a-9_-a0Zq:_x:qa.qq..a09:q_Z_-Z- MISMATCH n=60 pos=0 ref=1[1,17] jump=0[31,47] s=-0Z0ax-xZ-Zqq0-.ZZaqZZxZx--Zx:0-.Z99.9._9a_:09_0Z-:qq_q.9Z09 runs 27046 mismatches 1361 
+[A-Za-z0-9_-]{3}[\s\S][A-Za-z0-9_-]{8}[\s\S][A-Za-z0-9_-]{3} J-loop : decline offset-3-untested (K 16, rev2 fact over OFFSETS) | runs 31507 mismatches 0 
+[A-Za-z0-9_-]{3}[\s\S][A-Za-z0-9_-]{8}[\s\S][A-Za-z0-9_-]{3} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=37 pos=0 ref=1[13,29] jump=0[0,16] s=0:::q:Zx-.q:.xq0._9Z0a-0-_aZ00.ZZ0:aq MISMATCH n=79 pos=32 ref=1[40,56] jump=1[44,60] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 runs 25161 mismatches 5015 
+[A-Za-z0-9_-]{3}[\s\S][A-Za-z0-9_-]{8}[\s\S][A-Za-z0-9_-]{3} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=37 pos=0 ref=1[13,29] jump=0[0,16] s=0:::q:Zx-.q:.xq0._9Z0a-0-_aZ00.ZZ0:aq MISMATCH n=79 pos=32 ref=1[40,56] jump=1[44,60] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 runs 25161 mismatches 5015 
+[A-Za-z0-9_-]{3}[\s\S][A-Za-z0-9_-]{8}[\s\S][A-Za-z0-9_-]{3} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=37 pos=0 ref=1[13,29] jump=0[0,16] s=0:::q:Zx-.q:.xq0._9Z0a-0-_aZ00.ZZ0:aq MISMATCH n=79 pos=32 ref=1[40,56] jump=1[44,60] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 runs 25161 mismatches 5015 
+[\s\S][A-Za-z0-9_-]{23} J-loop : decline offset-0-untested (K 24, rev2 fact over OFFSETS) | runs 22827 mismatches 0 
+[\s\S][A-Za-z0-9_-]{23} J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[43,67] jump=1[44,68] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=70 pos=24 ref=1[28,52] jump=1[29,53] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 runs 21890 mismatches 835 
+[\s\S][A-Za-z0-9_-]{23} J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[43,67] jump=1[44,68] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=70 pos=24 ref=1[28,52] jump=1[29,53] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 runs 21890 mismatches 835 
+[\s\S][A-Za-z0-9_-]{23} J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[43,67] jump=1[44,68] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=70 pos=24 ref=1[28,52] jump=1[29,53] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 runs 21890 mismatches 835 
+[A-Za-z0-9_-]{23}[\s\S] J-loop : decline probe-offset-untested | runs 22847 mismatches 0 
+[A-Za-z0-9_-]{23}[\s\S] J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=26 pos=0 ref=1[0,24] jump=0[8291385600,6129561400] s=0_x99aZxx-qx-_0-x9-aaq-:_Z MISMATCH n=27 pos=0 ref=1[3,27] jump=0[30,54] s=.a.axxq0xZ_9qZx_-09Z-0xaq0: runs 22689 mismatches 149 
+[A-Za-z0-9_-]{23}[\s\S] J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=26 pos=0 ref=1[0,24] jump=0[8291385600,6089682744] s=0_x99aZxx-qx-_0-x9-aaq-:_Z MISMATCH n=27 pos=0 ref=1[3,27] jump=0[30,54] s=.a.axxq0xZ_9qZx_-09Z-0xaq0: runs 22689 mismatches 149 
+[A-Za-z0-9_-]{23}[\s\S] J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=26 pos=0 ref=1[0,24] jump=0[8291385600,6138081080] s=0_x99aZxx-qx-_0-x9-aaq-:_Z MISMATCH n=27 pos=0 ref=1[3,27] jump=0[30,54] s=.a.axxq0xZ_9qZx_-09Z-0xaq0: runs 22689 mismatches 149 
+[A-Za-z0-9_-][\s\S][A-Za-z0-9_-]{22} J-loop : decline offset-1-untested (K 24, rev2 fact over OFFSETS) | runs 22938 mismatches 0 
+[A-Za-z0-9_-][\s\S][A-Za-z0-9_-]{22} J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[42,66] jump=1[44,68] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=70 pos=24 ref=1[27,51] jump=1[29,53] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 runs 21980 mismatches 857 
+[A-Za-z0-9_-][\s\S][A-Za-z0-9_-]{22} J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[42,66] jump=1[44,68] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=70 pos=24 ref=1[27,51] jump=1[29,53] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 runs 21980 mismatches 857 
+[A-Za-z0-9_-][\s\S][A-Za-z0-9_-]{22} J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[42,66] jump=1[44,68] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=70 pos=24 ref=1[27,51] jump=1[29,53] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 runs 21980 mismatches 857 
+[A-Za-z0-9_-]{12}[\s\S][A-Za-z0-9_-]{11} J-loop : decline offset-12-untested (K 24, rev2 fact over OFFSETS) | runs 23335 mismatches 0 
+[A-Za-z0-9_-]{12}[\s\S][A-Za-z0-9_-]{11} J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[31,55] jump=1[44,68] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=60 pos=0 ref=1[3,27] jump=0[29,53] s=-0Z0ax-xZ-Zqq0-.ZZaqZZxZx--Zx:0-.Z99.9._9a_:09_0Z-:qq_q.9Z09 runs 22493 mismatches 742 
+[A-Za-z0-9_-]{12}[\s\S][A-Za-z0-9_-]{11} J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[31,55] jump=1[44,68] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=60 pos=0 ref=1[3,27] jump=0[29,53] s=-0Z0ax-xZ-Zqq0-.ZZaqZZxZx--Zx:0-.Z99.9._9a_:09_0Z-:qq_q.9Z09 runs 22493 mismatches 742 
+[A-Za-z0-9_-]{12}[\s\S][A-Za-z0-9_-]{11} J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[31,55] jump=1[44,68] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=60 pos=0 ref=1[3,27] jump=0[29,53] s=-0Z0ax-xZ-Zqq0-.ZZaqZZxZx--Zx:0-.Z99.9._9a_:09_0Z-:qq_q.9Z09 runs 22493 mismatches 742 
+[A-Za-z0-9_-]{22}[\s\S][A-Za-z0-9_-] J-loop : decline offset-22-untested (K 24, rev2 fact over OFFSETS) | runs 22973 mismatches 0 
+[A-Za-z0-9_-]{22}[\s\S][A-Za-z0-9_-] J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=26 pos=0 ref=1[1,25] jump=0[8291385600,6090665784] s=0_x99aZxx-qx-_0-x9-aaq-:_Z MISMATCH n=63 pos=0 ref=1[31,55] jump=0[29,53] s=Z:qa_::.x0-99.qxxZ-:-.09x9-qax:Zq0qa-a_q_Z-a0999-_a-q:a.Z0.Z_x0 runs 22669 mismatches 278 
+[A-Za-z0-9_-]{22}[\s\S][A-Za-z0-9_-] J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=26 pos=0 ref=1[1,25] jump=0[8291385600,6126989112] s=0_x99aZxx-qx-_0-x9-aaq-:_Z MISMATCH n=63 pos=0 ref=1[31,55] jump=0[29,53] s=Z:qa_::.x0-99.qxxZ-:-.09x9-qax:Zq0qa-a_q_Z-a0999-_a-q:a.Z0.Z_x0 runs 22669 mismatches 278 
+[A-Za-z0-9_-]{22}[\s\S][A-Za-z0-9_-] J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=26 pos=0 ref=1[1,25] jump=0[8291385600,6126923576] s=0_x99aZxx-qx-_0-x9-aaq-:_Z MISMATCH n=63 pos=0 ref=1[31,55] jump=0[29,53] s=Z:qa_::.x0-99.qxxZ-:-.09x9-qax:Zq0qa-a_q_Z-a0999-_a-q:a.Z0.Z_x0 runs 22669 mismatches 278 
+[A-Za-z0-9_-]{3}[\s\S][A-Za-z0-9_-]{16}[\s\S][A-Za-z0-9_-]{3} J-loop : decline offset-3-untested (K 24, rev2 fact over OFFSETS) | runs 23487 mismatches 0 
+[A-Za-z0-9_-]{3}[\s\S][A-Za-z0-9_-]{16}[\s\S][A-Za-z0-9_-]{3} J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[40,64] jump=1[44,68] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=70 pos=24 ref=1[25,49] jump=1[29,53] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 runs 22142 mismatches 1190 
+[A-Za-z0-9_-]{3}[\s\S][A-Za-z0-9_-]{16}[\s\S][A-Za-z0-9_-]{3} J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[40,64] jump=1[44,68] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=70 pos=24 ref=1[25,49] jump=1[29,53] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 runs 22142 mismatches 1190 
+[A-Za-z0-9_-]{3}[\s\S][A-Za-z0-9_-]{16}[\s\S][A-Za-z0-9_-]{3} J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=79 pos=24 ref=1[40,64] jump=1[44,68] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=70 pos=24 ref=1[25,49] jump=1[29,53] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 runs 22142 mismatches 1190 
+[\s\S][A-Za-z0-9_-]{31} J-loop : decline offset-0-untested (K 32, rev2 fact over OFFSETS) | runs 21535 mismatches 0 
+[\s\S][A-Za-z0-9_-]{31} J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[43,75] jump=1[44,76] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=70 pos=0 ref=1[28,60] jump=1[29,61] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 runs 21190 mismatches 333 
+[\s\S][A-Za-z0-9_-]{31} J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[43,75] jump=1[44,76] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=70 pos=0 ref=1[28,60] jump=1[29,61] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 runs 21190 mismatches 333 
+[\s\S][A-Za-z0-9_-]{31} J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[43,75] jump=1[44,76] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=70 pos=0 ref=1[28,60] jump=1[29,61] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 runs 21190 mismatches 333 
+[A-Za-z0-9_-]{31}[\s\S] J-loop : decline probe-offset-untested | runs 21535 mismatches 0 
+[A-Za-z0-9_-]{31}[\s\S] J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=58 pos=0 ref=1[5,37] jump=0[0,32] s=.0:a.99q_0aZ_0xa-a9a-qZa99Z0_00a9Zqq..qaqa:xx0-:.-xax9x9-9 MISMATCH n=52 pos=0 ref=1[0,32] jump=0[0,32] s=ZZ09_9_Z0_0900Za9ZZ9aa099aaaaa_.Z_000Z090090990990qa runs 21510 mismatches 24 
+[A-Za-z0-9_-]{31}[\s\S] J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=58 pos=0 ref=1[5,37] jump=0[0,32] s=.0:a.99q_0aZ_0xa-a9a-qZa99Z0_00a9Zqq..qaqa:xx0-:.-xax9x9-9 MISMATCH n=52 pos=0 ref=1[0,32] jump=0[0,32] s=ZZ09_9_Z0_0900Za9ZZ9aa099aaaaa_.Z_000Z090090990990qa runs 21510 mismatches 24 
+[A-Za-z0-9_-]{31}[\s\S] J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=58 pos=0 ref=1[5,37] jump=0[0,32] s=.0:a.99q_0aZ_0xa-a9a-qZa99Z0_00a9Zqq..qaqa:xx0-:.-xax9x9-9 MISMATCH n=52 pos=0 ref=1[0,32] jump=0[0,32] s=ZZ09_9_Z0_0900Za9ZZ9aa099aaaaa_.Z_000Z090090990990qa runs 21510 mismatches 24 
+[A-Za-z0-9_-][\s\S][A-Za-z0-9_-]{30} J-loop : decline offset-1-untested (K 32, rev2 fact over OFFSETS) | runs 21565 mismatches 0 
+[A-Za-z0-9_-][\s\S][A-Za-z0-9_-]{30} J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[42,74] jump=1[44,76] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=70 pos=0 ref=1[27,59] jump=1[29,61] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 runs 21216 mismatches 333 
+[A-Za-z0-9_-][\s\S][A-Za-z0-9_-]{30} J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[42,74] jump=1[44,76] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=70 pos=0 ref=1[27,59] jump=1[29,61] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 runs 21216 mismatches 333 
+[A-Za-z0-9_-][\s\S][A-Za-z0-9_-]{30} J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[42,74] jump=1[44,76] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=70 pos=0 ref=1[27,59] jump=1[29,61] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 runs 21216 mismatches 333 
+[A-Za-z0-9_-]{16}[\s\S][A-Za-z0-9_-]{15} J-loop : decline offset-16-untested (K 32, rev2 fact over OFFSETS) | runs 21735 mismatches 0 
+[A-Za-z0-9_-]{16}[\s\S][A-Za-z0-9_-]{15} J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=70 pos=0 ref=1[12,44] jump=1[29,61] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 MISMATCH n=37 pos=0 ref=1[0,32] jump=0[32,64] s=a0_9_90Z9aZaZ__0:a09Z90__Z_a0Z9_09Za: runs 21416 mismatches 290 
+[A-Za-z0-9_-]{16}[\s\S][A-Za-z0-9_-]{15} J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=70 pos=0 ref=1[12,44] jump=1[29,61] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 MISMATCH n=37 pos=0 ref=1[0,32] jump=0[32,64] s=a0_9_90Z9aZaZ__0:a09Z90__Z_a0Z9_09Za: runs 21416 mismatches 290 
+[A-Za-z0-9_-]{16}[\s\S][A-Za-z0-9_-]{15} J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=70 pos=0 ref=1[12,44] jump=1[29,61] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 MISMATCH n=37 pos=0 ref=1[0,32] jump=0[32,64] s=a0_9_90Z9aZaZ__0:a09Z90__Z_a0Z9_09Za: runs 21416 mismatches 290 
+[A-Za-z0-9_-]{30}[\s\S][A-Za-z0-9_-] J-loop : decline offset-30-untested (K 32, rev2 fact over OFFSETS) | runs 21571 mismatches 0 
+[A-Za-z0-9_-]{30}[\s\S][A-Za-z0-9_-] J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=52 pos=0 ref=1[1,33] jump=0[0,32] s=ZZ09_9_Z0_0900Za9ZZ9aa099aaaaa_.Z_000Z090090990990qa MISMATCH n=79 pos=0 ref=1[29,61] jump=0[32,64] s=._0qZ-_-x9.-0-q_.q0Zx_99aa_._99_xqqZx9q-9qxxx--Z0-9-_0_Za0-:xa9Zx._-aaZZ-_-xaq- runs 21504 mismatches 60 
+[A-Za-z0-9_-]{30}[\s\S][A-Za-z0-9_-] J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=52 pos=0 ref=1[1,33] jump=0[0,32] s=ZZ09_9_Z0_0900Za9ZZ9aa099aaaaa_.Z_000Z090090990990qa MISMATCH n=79 pos=0 ref=1[29,61] jump=0[32,64] s=._0qZ-_-x9.-0-q_.q0Zx_99aa_._99_xqqZx9q-9qxxx--Z0-9-_0_Za0-:xa9Zx._-aaZZ-_-xaq- runs 21504 mismatches 60 
+[A-Za-z0-9_-]{30}[\s\S][A-Za-z0-9_-] J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=52 pos=0 ref=1[1,33] jump=0[0,32] s=ZZ09_9_Z0_0900Za9ZZ9aa099aaaaa_.Z_000Z090090990990qa MISMATCH n=79 pos=0 ref=1[29,61] jump=0[32,64] s=._0qZ-_-x9.-0-q_.q0Zx_99aa_._99_xqqZx9q-9qxxx--Z0-9-_0_Za0-:xa9Zx._-aaZZ-_-xaq- runs 21504 mismatches 60 
+[A-Za-z0-9_-]{3}[\s\S][A-Za-z0-9_-]{24}[\s\S][A-Za-z0-9_-]{3} J-loop : decline offset-3-untested (K 32, rev2 fact over OFFSETS) | runs 21704 mismatches 0 
+[A-Za-z0-9_-]{3}[\s\S][A-Za-z0-9_-]{24}[\s\S][A-Za-z0-9_-]{3} J-loop --fact rev1: admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[40,72] jump=1[44,76] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=70 pos=0 ref=1[0,32] jump=1[29,61] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 runs 21256 mismatches 417 
+[A-Za-z0-9_-]{3}[\s\S][A-Za-z0-9_-]{24}[\s\S][A-Za-z0-9_-]{3} J-front --fact rev1: admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[40,72] jump=1[44,76] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=70 pos=0 ref=1[0,32] jump=1[29,61] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 runs 21256 mismatches 417 
+[A-Za-z0-9_-]{3}[\s\S][A-Za-z0-9_-]{24}[\s\S][A-Za-z0-9_-]{3} J-rev --fact rev1: admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev1 | MISMATCH n=79 pos=32 ref=1[40,72] jump=1[44,76] s=_9_9_9Z9ZaZZ0___0_Z9_90a0Z99aZa90___9Z0000Z:9Z0_9__Z___0ZZ_ZZ00_Z_-9Z90_aa99099 MISMATCH n=70 pos=0 ref=1[0,32] jump=1[29,61] s=aaZa0_9Z00_Z0_9999_0_9_9_0ZZ.a909aZa09aZaa-aZaZ90a09Za0Za99ZaZ9.aa0990 runs 21256 mismatches 417 
+[0-9a-f]{8}(?s:.)[0-9a-f]{7} J-loop : decline offset-8-untested (K 16, rev2 fact over OFFSETS) | runs 49392 mismatches 0 
+[0-9a-f]{8}(?s:.)[0-9a-f]{7} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}(?s:.)[0-9a-f]{7} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}(?s:.)[0-9a-f]{7} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}[\d\D][0-9a-f]{7} J-loop : decline offset-8-untested (K 16, rev2 fact over OFFSETS) | runs 49392 mismatches 0 
+[0-9a-f]{8}[\d\D][0-9a-f]{7} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}[\d\D][0-9a-f]{7} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}[\d\D][0-9a-f]{7} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}[\w\W][0-9a-f]{7} J-loop : decline offset-8-untested (K 16, rev2 fact over OFFSETS) | runs 49392 mismatches 0 
+[0-9a-f]{8}[\w\W][0-9a-f]{7} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}[\w\W][0-9a-f]{7} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}[\w\W][0-9a-f]{7} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}[\x00-\xff][0-9a-f]{7} J-loop : decline offset-8-untested (K 16, rev2 fact over OFFSETS) | runs 49392 mismatches 0 
+[0-9a-f]{8}[\x00-\xff][0-9a-f]{7} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}[\x00-\xff][0-9a-f]{7} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}[\x00-\xff][0-9a-f]{7} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}(?:a|[^a])[0-9a-f]{7} J-loop : decline offset-8-untested (K 16, rev2 fact over OFFSETS) | runs 49392 mismatches 0 
+[0-9a-f]{8}(?:a|[^a])[0-9a-f]{7} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}(?:a|[^a])[0-9a-f]{7} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}(?:a|[^a])[0-9a-f]{7} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+(?s)[0-9a-f]{8}.[0-9a-f]{7} J-loop : decline offset-8-untested (K 16, rev2 fact over OFFSETS) | runs 49392 mismatches 0 
+(?s)[0-9a-f]{8}.[0-9a-f]{7} J-loop --fact rev1: admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+(?s)[0-9a-f]{8}.[0-9a-f]{7} J-front --fact rev1: admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+(?s)[0-9a-f]{8}.[0-9a-f]{7} J-rev --fact rev1: admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[6,22] jump=1[25,41] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=18 pos=0 ref=1[1,17] jump=0[0,16] s=124065413Z024443a0 runs 39429 mismatches 5815 
+[0-9a-f]{8}[\s\S]{8}[0-9a-f]{8} J-loop : decline offset-8-untested (K 24, rev2 fact over OFFSETS) | runs 38084 mismatches 0 
+[0-9a-f]{8}[\s\S]{8}[0-9a-f]{8} J-loop --fact rev1: admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[15,39] jump=1[25,49] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=34 pos=0 ref=1[0,24] jump=0[0,24] s=de26827121Z756e2ce0078687Ze1e9f49b runs 28258 mismatches 7269 
+[0-9a-f]{8}[\s\S]{8}[0-9a-f]{8} J-front --fact rev1: admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[15,39] jump=1[25,49] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=34 pos=0 ref=1[0,24] jump=0[0,24] s=de26827121Z756e2ce0078687Ze1e9f49b runs 28258 mismatches 7269 
+[0-9a-f]{8}[\s\S]{8}[0-9a-f]{8} J-rev --fact rev1: admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev1 | MISMATCH n=78 pos=0 ref=1[15,39] jump=1[25,49] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=34 pos=0 ref=1[0,24] jump=0[0,24] s=de26827121Z756e2ce0078687Ze1e9f49b runs 28258 mismatches 7269 
+[a-z]{10}[\s\S]{2}[a-z]{10} J-loop : decline offset-10-untested (K 22, rev2 fact over OFFSETS) | runs 22836 mismatches 0 
+[a-z]{10}[\s\S]{2}[a-z]{10} J-loop --fact rev1: admit J-loop K=22 WLO=0 WHI=21 CHI=21 rest=0 fact=rev1 | MISMATCH n=79 pos=22 ref=1[32,54] jump=1[44,66] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=70 pos=22 ref=1[31,53] jump=0[0,22] s=aabacxdbccxbcxddddxcxdxdxcbb-adcdabacdabaa9ababdcacdbacbaddbabd-aacddc runs 22030 mismatches 566 
+[a-z]{10}[\s\S]{2}[a-z]{10} J-front --fact rev1: admit J-front K=22 WLO=0 WHI=21 CHI=21 rest=0 fact=rev1 | MISMATCH n=79 pos=22 ref=1[32,54] jump=1[44,66] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=70 pos=22 ref=1[31,53] jump=0[0,22] s=aabacxdbccxbcxddddxcxdxdxcbb-adcdabacdabaa9ababdcacdbacbaddbabd-aacddc runs 22030 mismatches 566 
+[a-z]{10}[\s\S]{2}[a-z]{10} J-rev --fact rev1: admit J-rev K=22 WLO=0 WHI=21 CHI=21 rest=0 fact=rev1 | MISMATCH n=79 pos=22 ref=1[32,54] jump=1[44,66] s=xdxdxdbdbabbcxxxcxbdxdcacbddabadcxxxdbccccb-dbcxdxxbxxxcbbxbbccxbx0dbdcxaaddcdd MISMATCH n=70 pos=22 ref=1[31,53] jump=0[0,22] s=aabacxdbccxbcxddddxcxdxdxcbb-adcdabacdabaa9ababdcacdbacbaddbabd-aacddc runs 22030 mismatches 566 
+[0-9a-f]{8}\w[0-9a-f]{7} J-loop : decline offset-8-other-set | runs 49392 mismatches 0 
+[0-9a-f]{8}\w[0-9a-f]{7} J-loop --fact rev1: decline rev1-two-sets | runs 49392 mismatches 0 
+[0-9a-f]{8}\w[0-9a-f]{7} J-front --fact rev1: decline rev1-two-sets | runs 49392 mismatches 0 
+[0-9a-f]{8}\w[0-9a-f]{7} J-rev --fact rev1: decline rev1-two-sets | runs 49392 mismatches 0 
+[0-9a-f]{8}.[0-9a-f]{7} J-loop : decline offset-8-other-set | runs 49392 mismatches 0 
+[0-9a-f]{8}.[0-9a-f]{7} J-loop --fact rev1: decline rev1-two-sets | runs 49392 mismatches 0 
+[0-9a-f]{8}.[0-9a-f]{7} J-front --fact rev1: decline rev1-two-sets | runs 49392 mismatches 0 
+[0-9a-f]{8}.[0-9a-f]{7} J-rev --fact rev1: decline rev1-two-sets | runs 49392 mismatches 0 
+
+## A_wide
+[0-9a-f]{20}[\s\S][0-9a-f]{43} J-loop : decline offset-20-untested (K 64, rev2 fact over OFFSETS) | runs 9496 mismatches 0 
+[0-9a-f]{20}[\s\S][0-9a-f]{43} J-loop --fact rev1: admit J-loop K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev1 | MISMATCH n=329 pos=187 ref=1[205,269] jump=0[123,187] s=79eZf75Z4cc0a5f7d180f1102fb8a64b25cd07b99315Z7075f65Zc5b9992f4346fdd7Zf0dZ3Z32457399af73988cb8c4Zd1dd1bef35e0Z332eef4b7f95Zf2387c07c507b82c892b38882d10d40bd36887a9a72c9eb6889916f1caeca9b4330b53cZ73a92b4a03c5fa82c20e25e0894676Z45b40290d184879a3d541c4e1a03b59214ee102bf838a36eZ0Z946131e0bad3f4f269534ca602df85fc1d0cc913c2ca04d4e312 MISMATCH n=129 pos=0 ref=1[51,115] jump=0[158,222] s=a61b4Z6fbZcZ1924711ce75dc1107746231cZ3f0ab0ZZ48cb368569fe090e7bd4ae1a46Z902b5259ce0f7f865092d25e0a463c62d01b79abad67a58ZZa6b8d424 runs 8004 mismatches 1061 
+[0-9a-f]{20}[\s\S][0-9a-f]{43} 4a/F-v --fact rev1 --w 16 --head 4: admit 4a/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev1 | MISMATCH n=329 pos=187 ref=1[205,269] jump=0[123,187] s=79eZf75Z4cc0a5f7d180f1102fb8a64b25cd07b99315Z7075f65Zc5b9992f4346fdd7Zf0dZ3Z32457399af73988cb8c4Zd1dd1bef35e0Z332eef4b7f95Zf2387c07c507b82c892b38882d10d40bd36887a9a72c9eb6889916f1caeca9b4330b53cZ73a92b4a03c5fa82c20e25e0894676Z45b40290d184879a3d541c4e1a03b59214ee102bf838a36eZ0Z946131e0bad3f4f269534ca602df85fc1d0cc913c2ca04d4e312 MISMATCH n=129 pos=0 ref=1[51,115] jump=0[158,222] s=a61b4Z6fbZcZ1924711ce75dc1107746231cZ3f0ab0ZZ48cb368569fe090e7bd4ae1a46Z902b5259ce0f7f865092d25e0a463c62d01b79abad67a58ZZa6b8d424 runs 8004 mismatches 1061 
+\w{39}[\s\S] J-loop : decline probe-offset-untested | runs 8131 mismatches 0 
+\w{39}[\s\S] J-loop --fact rev1: admit J-loop K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev1 | MISMATCH n=263 pos=75 ref=1[161,201] jump=1[201,241] s=9bbb0abb999b_a_99_b_a0__a_9b9_a.00-a99a990aaaab0a0_900_ab0_bb0aa90a__Z990_9900b0a__bba0ab9ba0999909a0bb_a9_0_9_.a0b0a909b00b9ba_0_b_0b_a0b009bb0bX-bb0_aa_b9b9Z9-__9bbb99_b9a0___Zb0_0ba__b90a909b0a_0a0 _9bba__a0_b99a_a_90bb_a90_0a9909a0_Xb0aaZa99aba_0_9_0bbaa0a__9 MISMATCH n=389 pos=317 ref=1[317,357] jump=0[277,317] s=ab0b0baaa_0___a909a9-a09a090_b0bbb_09_y90a9Zab9b9b990__a9.a_a0aa9a9_00_a90aa09aa9_a_00_9aba00_bbb009909bb.b9b_aab9_b9aa_0_a9000__00b__9_0bbb0aba90b_Z0b0_ab09X99099_9b_b09b0b_a9b9_a900__9a_b_____ay9a9_aab0__909_b00_aa0b00abaa_b0b_a9bba_9-_9a__9aab9b90009_a__bbb0a90ab9b99_0_9_9bba_aX9__a_aa_ab00bb090b__aa0bb_9b99b09a_9Xa_09ab9_900aa__a900b0a_aabb__bb____0a-0aa_0babbaba_99_0b009 a099ab9b0b runs 7963 mismatches 59 
+\w{39}[\s\S] 4a/F-v --fact rev1 --w 16 --head 4: admit 4a/F-v K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev1 | MISMATCH n=263 pos=75 ref=1[161,201] jump=1[201,241] s=9bbb0abb999b_a_99_b_a0__a_9b9_a.00-a99a990aaaab0a0_900_ab0_bb0aa90a__Z990_9900b0a__bba0ab9ba0999909a0bb_a9_0_9_.a0b0a909b00b9ba_0_b_0b_a0b009bb0bX-bb0_aa_b9b9Z9-__9bbb99_b9a0___Zb0_0ba__b90a909b0a_0a0 _9bba__a0_b99a_a_90bb_a90_0a9909a0_Xb0aaZa99aba_0_9_0bbaa0a__9 MISMATCH n=389 pos=317 ref=1[317,357] jump=0[277,317] s=ab0b0baaa_0___a909a9-a09a090_b0bbb_09_y90a9Zab9b9b990__a9.a_a0aa9a9_00_a90aa09aa9_a_00_9aba00_bbb009909bb.b9b_aab9_b9aa_0_a9000__00b__9_0bbb0aba90b_Z0b0_ab09X99099_9b_b09b0b_a9b9_a900__9a_b_____ay9a9_aab0__909_b00_aa0b00abaa_b0b_a9bba_9-_9a__9aab9b90009_a__bbb0a90ab9b99_0_9_9bba_aX9__a_aa_ab00bb090b__aa0bb_9b99b09a_9Xa_09ab9_900aa__a900b0a_aabb__bb____0a-0aa_0babbaba_99_0b009 a099ab9b0b runs 7963 mismatches 59 
+[0-9a-f]{50}[\s\S][0-9a-f]{49} J-loop : decline term-not-one-offset: { size_t rj_mf1_j = 64; for (; rj_mf1_j < 99; rj_mf1_j++) if (!((rj_mf1_s[rj_mf1 | runs 7175 mismatches 0 
+[0-9a-f]{50}[\s\S][0-9a-f]{49} J-loop --fact rev1: decline term-not-one-offset: { size_t rj_mf1_j = 64; for (; rj_mf1_j < 99; rj_mf1_j++) if (!((rj_mf1_s[rj_mf1 | runs 7175 mismatches 0 
+[0-9a-f]{50}[\s\S][0-9a-f]{49} 4a/F-v --fact rev1 --w 16 --head 4: decline term-not-one-offset: { size_t rj_mf1_j = 64; for (; rj_mf1_j < 99; rj_mf1_j++) if (!((rj_mf1_s[rj_mf1 | runs 7175 mismatches 0 
+[a-z]{30}[\s\S][a-z]{9} J-loop : decline offset-30-untested (K 40, rev2 fact over OFFSETS) | runs 8188 mismatches 0 
+[a-z]{30}[\s\S][a-z]{9} J-loop --fact rev1: admit J-loop K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev1 | MISMATCH n=239 pos=40 ref=1[49,89] jump=1[96,136] s=xbyabxccbdxcxadccaxcbxbdacadcaccdcddbdbaxbb9bdaxxaaddcaaxaxaddxddaxbcccbabdbaxa-adbxdzccbxcbbcc0axbbbdbdccaxacxcdadxdcxbxcacaccccaxcbdccxccbda ddbbddbacxxdxadxdaaadczd0caabaddxdadddcbdxcxcbacbxddbxb-baxbbabaxabbcd-0bcccxaaabdaxdcaddbdbxacc MISMATCH n=237 pos=0 ref=1[3,43] jump=1[34,74] s=abdbacaaaxddadbxdbbacxcaddaadbbbc-bbddbxcaabaxcxdacaaacxdbdaxcccxadxcbdbxddxzxcxb-ddxabddxxxcdcdxaaaadxbababcbabbbcacbax-ddbxcaxd9cxbxaxdbbbxbcaddcxaddadbbadbdxcxcabxxxdadcycbcadxzb aaabaaazxxxbbcaaddadcadadcbaaxxzaaxacddbcdbcbadcdcadaxd runs 6992 mismatches 396 
+[a-z]{30}[\s\S][a-z]{9} 4a/F-v --fact rev1 --w 16 --head 4: admit 4a/F-v K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev1 | MISMATCH n=239 pos=40 ref=1[49,89] jump=1[96,136] s=xbyabxccbdxcxadccaxcbxbdacadcaccdcddbdbaxbb9bdaxxaaddcaaxaxaddxddaxbcccbabdbaxa-adbxdzccbxcbbcc0axbbbdbdccaxacxcdadxdcxbxcacaccccaxcbdccxccbda ddbbddbacxxdxadxdaaadczd0caabaddxdadddcbdxcxcbacbxddbxb-baxbbabaxabbcd-0bcccxaaabdaxdcaddbdbxacc MISMATCH n=237 pos=0 ref=1[3,43] jump=1[34,74] s=abdbacaaaxddadbxdbbacxcaddaadbbbc-bbddbxcaabaxcxdacaaacxdbdaxcccxadxcbdbxddxzxcxb-ddxabddxxxcdcdxaaaadxbababcbabbbcacbax-ddbxcaxd9cxbxaxdbbbxbcaddcxaddadbbadbdxcxcabxxxdadcycbcadxzb aaabaaazxxxbbcaaddadcadadcbaaxxzaaxacddbcdbcbadcdcadaxd runs 6992 mismatches 396 
+
+## B_w32
+[0-9a-f]{16} J-loop : admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 44389 mismatches 0 
+[0-9a-f]{16} J-front : admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 44389 mismatches 0 
+[0-9a-f]{16} J-rev : admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 44389 mismatches 0 
+[0-9a-f]{16} 4a/F-v --w 16 --head 0: admit 4a/F-v K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 44389 mismatches 0 
+[0-9a-f]{16} 4a/F-v --w 16 --head 4: admit 4a/F-v K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 44389 mismatches 0 
+[0-9a-f]{16} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 44389 mismatches 0 
+[0-9a-f]{16} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 44389 mismatches 0 
+[0-9a-f]{16} 4c/F-v --w 16 --head 0: admit 4c/F-v K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 44389 mismatches 0 
+[0-9a-f]{16} 4c/F-v --w 16 --head 4: admit 4c/F-v K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 44389 mismatches 0 
+[0-9a-f]{16} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 44389 mismatches 0 
+[0-9a-f]{16} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 44389 mismatches 0 
+[0-9a-f]{17} J-loop : admit J-loop K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 41992 mismatches 0 
+[0-9a-f]{17} J-front : admit J-front K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 41992 mismatches 0 
+[0-9a-f]{17} J-rev : admit J-rev K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 41992 mismatches 0 
+[0-9a-f]{17} 4a/F-v --w 16 --head 0: admit 4a/F-v K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 41992 mismatches 0 
+[0-9a-f]{17} 4a/F-v --w 16 --head 4: admit 4a/F-v K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 41992 mismatches 0 
+[0-9a-f]{17} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 41992 mismatches 0 
+[0-9a-f]{17} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 41992 mismatches 0 
+[0-9a-f]{17} 4c/F-v --w 16 --head 0: admit 4c/F-v K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 41992 mismatches 0 
+[0-9a-f]{17} 4c/F-v --w 16 --head 4: admit 4c/F-v K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 41992 mismatches 0 
+[0-9a-f]{17} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 41992 mismatches 0 
+[0-9a-f]{17} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 41992 mismatches 0 
+[0-9a-f]{20} J-loop : admit J-loop K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 36128 mismatches 0 
+[0-9a-f]{20} J-front : admit J-front K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 36128 mismatches 0 
+[0-9a-f]{20} J-rev : admit J-rev K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 36128 mismatches 0 
+[0-9a-f]{20} 4a/F-v --w 16 --head 0: admit 4a/F-v K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 36128 mismatches 0 
+[0-9a-f]{20} 4a/F-v --w 16 --head 4: admit 4a/F-v K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 36128 mismatches 0 
+[0-9a-f]{20} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 36128 mismatches 0 
+[0-9a-f]{20} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 36128 mismatches 0 
+[0-9a-f]{20} 4c/F-v --w 16 --head 0: admit 4c/F-v K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 36128 mismatches 0 
+[0-9a-f]{20} 4c/F-v --w 16 --head 4: admit 4c/F-v K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 36128 mismatches 0 
+[0-9a-f]{20} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 36128 mismatches 0 
+[0-9a-f]{20} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 36128 mismatches 0 
+[0-9a-f]{24} J-loop : admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} J-front : admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} J-rev : admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-v --w 16 --head 0: admit 4a/F-v K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-v --w 16 --head 4: admit 4a/F-v K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-v --w 16 --head 0: admit 4c/F-v K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-v --w 16 --head 4: admit 4c/F-v K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{31} J-loop : admit J-loop K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 26012 mismatches 0 
+[0-9a-f]{31} J-front : admit J-front K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 26012 mismatches 0 
+[0-9a-f]{31} J-rev : admit J-rev K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 26012 mismatches 0 
+[0-9a-f]{31} 4a/F-v --w 16 --head 0: admit 4a/F-v K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 26012 mismatches 0 
+[0-9a-f]{31} 4a/F-v --w 16 --head 4: admit 4a/F-v K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 26012 mismatches 0 
+[0-9a-f]{31} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 26012 mismatches 0 
+[0-9a-f]{31} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 26012 mismatches 0 
+[0-9a-f]{31} 4c/F-v --w 16 --head 0: admit 4c/F-v K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 26012 mismatches 0 
+[0-9a-f]{31} 4c/F-v --w 16 --head 4: admit 4c/F-v K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 26012 mismatches 0 
+[0-9a-f]{31} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 26012 mismatches 0 
+[0-9a-f]{31} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 26012 mismatches 0 
+[0-9a-f]{32} J-loop : admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+[0-9a-f]{32} J-front : admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+[0-9a-f]{32} J-rev : admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+[0-9a-f]{32} 4a/F-v --w 16 --head 0: admit 4a/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+[0-9a-f]{32} 4a/F-v --w 32 --head 0: admit 4a/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+[0-9a-f]{32} 4a/F-v --w 16 --head 4: admit 4a/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+[0-9a-f]{32} 4a/F-v --w 32 --head 4: admit 4a/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+[0-9a-f]{32} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+[0-9a-f]{32} 4a/F-lane --w 32 --head 0: admit 4a/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+[0-9a-f]{32} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+[0-9a-f]{32} 4a/F-lane --w 32 --head 4: admit 4a/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+[0-9a-f]{32} 4c/F-v --w 16 --head 0: admit 4c/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+[0-9a-f]{32} 4c/F-v --w 32 --head 0: admit 4c/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+[0-9a-f]{32} 4c/F-v --w 16 --head 4: admit 4c/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+[0-9a-f]{32} 4c/F-v --w 32 --head 4: admit 4c/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+[0-9a-f]{32} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+[0-9a-f]{32} 4c/F-lane --w 32 --head 0: admit 4c/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+[0-9a-f]{32} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+[0-9a-f]{32} 4c/F-lane --w 32 --head 4: admit 4c/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 25490 mismatches 0 
+\w{16} J-loop : admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 25005 mismatches 0 
+\w{16} J-front : admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 25005 mismatches 0 
+\w{16} J-rev : admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 25005 mismatches 0 
+\w{16} 4a/F-v --w 16 --head 0: admit 4a/F-v K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 25005 mismatches 0 
+\w{16} 4a/F-v --w 16 --head 4: admit 4a/F-v K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 25005 mismatches 0 
+\w{16} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 25005 mismatches 0 
+\w{16} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 25005 mismatches 0 
+\w{16} 4c/F-v --w 16 --head 0: admit 4c/F-v K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 25005 mismatches 0 
+\w{16} 4c/F-v --w 16 --head 4: admit 4c/F-v K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 25005 mismatches 0 
+\w{16} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 25005 mismatches 0 
+\w{16} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 25005 mismatches 0 
+\w{17} J-loop : admit J-loop K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 24453 mismatches 0 
+\w{17} J-front : admit J-front K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 24453 mismatches 0 
+\w{17} J-rev : admit J-rev K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 24453 mismatches 0 
+\w{17} 4a/F-v --w 16 --head 0: admit 4a/F-v K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 24453 mismatches 0 
+\w{17} 4a/F-v --w 16 --head 4: admit 4a/F-v K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 24453 mismatches 0 
+\w{17} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 24453 mismatches 0 
+\w{17} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 24453 mismatches 0 
+\w{17} 4c/F-v --w 16 --head 0: admit 4c/F-v K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 24453 mismatches 0 
+\w{17} 4c/F-v --w 16 --head 4: admit 4c/F-v K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 24453 mismatches 0 
+\w{17} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 24453 mismatches 0 
+\w{17} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=17 WLO=0 WHI=16 CHI=16 rest=0 fact=rev2 | runs 24453 mismatches 0 
+\w{20} J-loop : admit J-loop K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 23257 mismatches 0 
+\w{20} J-front : admit J-front K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 23257 mismatches 0 
+\w{20} J-rev : admit J-rev K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 23257 mismatches 0 
+\w{20} 4a/F-v --w 16 --head 0: admit 4a/F-v K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 23257 mismatches 0 
+\w{20} 4a/F-v --w 16 --head 4: admit 4a/F-v K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 23257 mismatches 0 
+\w{20} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 23257 mismatches 0 
+\w{20} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 23257 mismatches 0 
+\w{20} 4c/F-v --w 16 --head 0: admit 4c/F-v K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 23257 mismatches 0 
+\w{20} 4c/F-v --w 16 --head 4: admit 4c/F-v K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 23257 mismatches 0 
+\w{20} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 23257 mismatches 0 
+\w{20} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | runs 23257 mismatches 0 
+\w{24} J-loop : admit J-loop K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 22250 mismatches 0 
+\w{24} J-front : admit J-front K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 22250 mismatches 0 
+\w{24} J-rev : admit J-rev K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 22250 mismatches 0 
+\w{24} 4a/F-v --w 16 --head 0: admit 4a/F-v K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 22250 mismatches 0 
+\w{24} 4a/F-v --w 16 --head 4: admit 4a/F-v K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 22250 mismatches 0 
+\w{24} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 22250 mismatches 0 
+\w{24} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 22250 mismatches 0 
+\w{24} 4c/F-v --w 16 --head 0: admit 4c/F-v K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 22250 mismatches 0 
+\w{24} 4c/F-v --w 16 --head 4: admit 4c/F-v K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 22250 mismatches 0 
+\w{24} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 22250 mismatches 0 
+\w{24} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=24 WLO=0 WHI=23 CHI=23 rest=0 fact=rev2 | runs 22250 mismatches 0 
+\w{31} J-loop : admit J-loop K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 21412 mismatches 0 
+\w{31} J-front : admit J-front K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 21412 mismatches 0 
+\w{31} J-rev : admit J-rev K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 21412 mismatches 0 
+\w{31} 4a/F-v --w 16 --head 0: admit 4a/F-v K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 21412 mismatches 0 
+\w{31} 4a/F-v --w 16 --head 4: admit 4a/F-v K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 21412 mismatches 0 
+\w{31} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 21412 mismatches 0 
+\w{31} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 21412 mismatches 0 
+\w{31} 4c/F-v --w 16 --head 0: admit 4c/F-v K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 21412 mismatches 0 
+\w{31} 4c/F-v --w 16 --head 4: admit 4c/F-v K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 21412 mismatches 0 
+\w{31} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 21412 mismatches 0 
+\w{31} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=31 WLO=0 WHI=30 CHI=30 rest=0 fact=rev2 | runs 21412 mismatches 0 
+\w{32} J-loop : admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+\w{32} J-front : admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+\w{32} J-rev : admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-v --w 16 --head 0: admit 4a/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-v --w 32 --head 0: admit 4a/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-v --w 16 --head 4: admit 4a/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-v --w 32 --head 4: admit 4a/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-lane --w 32 --head 0: admit 4a/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-lane --w 32 --head 4: admit 4a/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-v --w 16 --head 0: admit 4c/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-v --w 32 --head 0: admit 4c/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-v --w 16 --head 4: admit 4c/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-v --w 32 --head 4: admit 4c/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-lane --w 32 --head 0: admit 4c/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-lane --w 32 --head 4: admit 4c/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21325 mismatches 0 
+[a-z]{16} J-loop : admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 24090 mismatches 0 
+[a-z]{16} J-front : admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 24090 mismatches 0 
+[a-z]{16} J-rev : admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 24090 mismatches 0 
+[a-z]{16} 4a/F-v --w 16 --head 0: admit 4a/F-v K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 24090 mismatches 0 
+[a-z]{16} 4a/F-v --w 16 --head 4: admit 4a/F-v K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 24090 mismatches 0 
+[a-z]{16} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 24090 mismatches 0 
+[a-z]{16} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 24090 mismatches 0 
+[a-z]{16} 4c/F-v --w 16 --head 0: admit 4c/F-v K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 24090 mismatches 0 
+[a-z]{16} 4c/F-v --w 16 --head 4: admit 4c/F-v K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 24090 mismatches 0 
+[a-z]{16} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 24090 mismatches 0 
+[a-z]{16} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 24090 mismatches 0 
+[a-z]{32} J-loop : admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[a-z]{32} J-front : admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[a-z]{32} J-rev : admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[a-z]{32} 4a/F-v --w 16 --head 0: admit 4a/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[a-z]{32} 4a/F-v --w 32 --head 0: admit 4a/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[a-z]{32} 4a/F-v --w 16 --head 4: admit 4a/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[a-z]{32} 4a/F-v --w 32 --head 4: admit 4a/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[a-z]{32} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[a-z]{32} 4a/F-lane --w 32 --head 0: admit 4a/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[a-z]{32} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[a-z]{32} 4a/F-lane --w 32 --head 4: admit 4a/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[a-z]{32} 4c/F-v --w 16 --head 0: admit 4c/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[a-z]{32} 4c/F-v --w 32 --head 0: admit 4c/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[a-z]{32} 4c/F-v --w 16 --head 4: admit 4c/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[a-z]{32} 4c/F-v --w 32 --head 4: admit 4c/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[a-z]{32} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[a-z]{32} 4c/F-lane --w 32 --head 0: admit 4c/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[a-z]{32} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[a-z]{32} 4c/F-lane --w 32 --head 4: admit 4c/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21154 mismatches 0 
+[A-Za-z0-9_-]{16} J-loop : admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 27251 mismatches 0 
+[A-Za-z0-9_-]{16} J-front : admit J-front K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 27251 mismatches 0 
+[A-Za-z0-9_-]{16} J-rev : admit J-rev K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 27251 mismatches 0 
+[A-Za-z0-9_-]{16} 4a/F-v --w 16 --head 0: admit 4a/F-v K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 27251 mismatches 0 
+[A-Za-z0-9_-]{16} 4a/F-v --w 16 --head 4: admit 4a/F-v K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 27251 mismatches 0 
+[A-Za-z0-9_-]{16} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 27251 mismatches 0 
+[A-Za-z0-9_-]{16} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 27251 mismatches 0 
+[A-Za-z0-9_-]{16} 4c/F-v --w 16 --head 0: admit 4c/F-v K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 27251 mismatches 0 
+[A-Za-z0-9_-]{16} 4c/F-v --w 16 --head 4: admit 4c/F-v K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 27251 mismatches 0 
+[A-Za-z0-9_-]{16} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 27251 mismatches 0 
+[A-Za-z0-9_-]{16} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | runs 27251 mismatches 0 
+[A-Za-z0-9_-]{32} J-loop : admit J-loop K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+[A-Za-z0-9_-]{32} J-front : admit J-front K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+[A-Za-z0-9_-]{32} J-rev : admit J-rev K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+[A-Za-z0-9_-]{32} 4a/F-v --w 16 --head 0: admit 4a/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+[A-Za-z0-9_-]{32} 4a/F-v --w 32 --head 0: admit 4a/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+[A-Za-z0-9_-]{32} 4a/F-v --w 16 --head 4: admit 4a/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+[A-Za-z0-9_-]{32} 4a/F-v --w 32 --head 4: admit 4a/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+[A-Za-z0-9_-]{32} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+[A-Za-z0-9_-]{32} 4a/F-lane --w 32 --head 0: admit 4a/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+[A-Za-z0-9_-]{32} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+[A-Za-z0-9_-]{32} 4a/F-lane --w 32 --head 4: admit 4a/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+[A-Za-z0-9_-]{32} 4c/F-v --w 16 --head 0: admit 4c/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+[A-Za-z0-9_-]{32} 4c/F-v --w 32 --head 0: admit 4c/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+[A-Za-z0-9_-]{32} 4c/F-v --w 16 --head 4: admit 4c/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+[A-Za-z0-9_-]{32} 4c/F-v --w 32 --head 4: admit 4c/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+[A-Za-z0-9_-]{32} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+[A-Za-z0-9_-]{32} 4c/F-lane --w 32 --head 0: admit 4c/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+[A-Za-z0-9_-]{32} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+[A-Za-z0-9_-]{32} 4c/F-lane --w 32 --head 4: admit 4c/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | runs 21511 mismatches 0 
+
+## B_wide
+[0-9a-f]{33} J-loop : admit J-loop K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{33} J-front : admit J-front K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{33} J-rev : admit J-rev K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{33} 4a/F-v --w 16 --head 0: admit 4a/F-v K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{33} 4a/F-v --w 32 --head 0: admit 4a/F-v K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{33} 4a/F-v --w 16 --head 4: admit 4a/F-v K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{33} 4a/F-v --w 32 --head 4: admit 4a/F-v K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{33} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{33} 4a/F-lane --w 32 --head 0: admit 4a/F-lane K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{33} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{33} 4a/F-lane --w 32 --head 4: admit 4a/F-lane K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{33} 4c/F-v --w 16 --head 0: admit 4c/F-v K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{33} 4c/F-v --w 32 --head 0: admit 4c/F-v K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{33} 4c/F-v --w 16 --head 4: admit 4c/F-v K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{33} 4c/F-v --w 32 --head 4: admit 4c/F-v K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{33} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{33} 4c/F-lane --w 32 --head 0: admit 4c/F-lane K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{33} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{33} 4c/F-lane --w 32 --head 4: admit 4c/F-lane K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 9327 mismatches 0 
+[0-9a-f]{40} J-loop : admit J-loop K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{40} J-front : admit J-front K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{40} J-rev : admit J-rev K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{40} 4a/F-v --w 16 --head 0: admit 4a/F-v K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{40} 4a/F-v --w 32 --head 0: admit 4a/F-v K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{40} 4a/F-v --w 16 --head 4: admit 4a/F-v K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{40} 4a/F-v --w 32 --head 4: admit 4a/F-v K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{40} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{40} 4a/F-lane --w 32 --head 0: admit 4a/F-lane K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{40} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{40} 4a/F-lane --w 32 --head 4: admit 4a/F-lane K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{40} 4c/F-v --w 16 --head 0: admit 4c/F-v K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{40} 4c/F-v --w 32 --head 0: admit 4c/F-v K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{40} 4c/F-v --w 16 --head 4: admit 4c/F-v K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{40} 4c/F-v --w 32 --head 4: admit 4c/F-v K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{40} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{40} 4c/F-lane --w 32 --head 0: admit 4c/F-lane K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{40} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{40} 4c/F-lane --w 32 --head 4: admit 4c/F-lane K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 8707 mismatches 0 
+[0-9a-f]{48} J-loop : admit J-loop K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{48} J-front : admit J-front K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{48} J-rev : admit J-rev K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{48} 4a/F-v --w 16 --head 0: admit 4a/F-v K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{48} 4a/F-v --w 32 --head 0: admit 4a/F-v K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{48} 4a/F-v --w 16 --head 4: admit 4a/F-v K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{48} 4a/F-v --w 32 --head 4: admit 4a/F-v K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{48} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{48} 4a/F-lane --w 32 --head 0: admit 4a/F-lane K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{48} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{48} 4a/F-lane --w 32 --head 4: admit 4a/F-lane K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{48} 4c/F-v --w 16 --head 0: admit 4c/F-v K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{48} 4c/F-v --w 32 --head 0: admit 4c/F-v K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{48} 4c/F-v --w 16 --head 4: admit 4c/F-v K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{48} 4c/F-v --w 32 --head 4: admit 4c/F-v K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{48} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{48} 4c/F-lane --w 32 --head 0: admit 4c/F-lane K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{48} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{48} 4c/F-lane --w 32 --head 4: admit 4c/F-lane K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 8103 mismatches 0 
+[0-9a-f]{64} J-loop : admit J-loop K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{64} J-front : admit J-front K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{64} J-rev : admit J-rev K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{64} 4a/F-v --w 16 --head 0: admit 4a/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{64} 4a/F-v --w 32 --head 0: admit 4a/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{64} 4a/F-v --w 16 --head 4: admit 4a/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{64} 4a/F-v --w 32 --head 4: admit 4a/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{64} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{64} 4a/F-lane --w 32 --head 0: admit 4a/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{64} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{64} 4a/F-lane --w 32 --head 4: admit 4a/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{64} 4c/F-v --w 16 --head 0: admit 4c/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{64} 4c/F-v --w 32 --head 0: admit 4c/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{64} 4c/F-v --w 16 --head 4: admit 4c/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{64} 4c/F-v --w 32 --head 4: admit 4c/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{64} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{64} 4c/F-lane --w 32 --head 0: admit 4c/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{64} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{64} 4c/F-lane --w 32 --head 4: admit 4c/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 7497 mismatches 0 
+[0-9a-f]{100} J-loop : decline unparsed-helper | runs 6982 mismatches 0 
+[0-9a-f]{100} 4a/F-v --w 16 --head 0: decline unparsed-helper | runs 6982 mismatches 0 
+[0-9a-f]{100} 4a/F-v --w 32 --head 0: decline unparsed-helper | runs 6982 mismatches 0 
+[0-9a-f]{100} 4a/F-v --w 16 --head 4: decline unparsed-helper | runs 6982 mismatches 0 
+[0-9a-f]{100} 4a/F-v --w 32 --head 4: decline unparsed-helper | runs 6982 mismatches 0 
+[0-9a-f]{100} 4a/F-lane --w 16 --head 0: decline unparsed-helper | runs 6982 mismatches 0 
+[0-9a-f]{100} 4a/F-lane --w 32 --head 0: decline unparsed-helper | runs 6982 mismatches 0 
+[0-9a-f]{100} 4a/F-lane --w 16 --head 4: decline unparsed-helper | runs 6982 mismatches 0 
+[0-9a-f]{100} 4a/F-lane --w 32 --head 4: decline unparsed-helper | runs 6982 mismatches 0 
+[0-9a-f]{100} 4c/F-v --w 16 --head 0: decline unparsed-helper | runs 6982 mismatches 0 
+[0-9a-f]{100} 4c/F-v --w 32 --head 0: decline unparsed-helper | runs 6982 mismatches 0 
+[0-9a-f]{100} 4c/F-v --w 16 --head 4: decline unparsed-helper | runs 6982 mismatches 0 
+[0-9a-f]{100} 4c/F-v --w 32 --head 4: decline unparsed-helper | runs 6982 mismatches 0 
+[0-9a-f]{100} 4c/F-lane --w 16 --head 0: decline unparsed-helper | runs 6982 mismatches 0 
+[0-9a-f]{100} 4c/F-lane --w 32 --head 0: decline unparsed-helper | runs 6982 mismatches 0 
+[0-9a-f]{100} 4c/F-lane --w 16 --head 4: decline unparsed-helper | runs 6982 mismatches 0 
+[0-9a-f]{100} 4c/F-lane --w 32 --head 4: decline unparsed-helper | runs 6982 mismatches 0 
+\w{33} J-loop : admit J-loop K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{33} J-front : admit J-front K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{33} J-rev : admit J-rev K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{33} 4a/F-v --w 16 --head 0: admit 4a/F-v K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{33} 4a/F-v --w 32 --head 0: admit 4a/F-v K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{33} 4a/F-v --w 16 --head 4: admit 4a/F-v K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{33} 4a/F-v --w 32 --head 4: admit 4a/F-v K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{33} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{33} 4a/F-lane --w 32 --head 0: admit 4a/F-lane K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{33} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{33} 4a/F-lane --w 32 --head 4: admit 4a/F-lane K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{33} 4c/F-v --w 16 --head 0: admit 4c/F-v K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{33} 4c/F-v --w 32 --head 0: admit 4c/F-v K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{33} 4c/F-v --w 16 --head 4: admit 4c/F-v K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{33} 4c/F-v --w 32 --head 4: admit 4c/F-v K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{33} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{33} 4c/F-lane --w 32 --head 0: admit 4c/F-lane K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{33} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{33} 4c/F-lane --w 32 --head 4: admit 4c/F-lane K=33 WLO=0 WHI=32 CHI=32 rest=0 fact=rev2 | runs 6785 mismatches 0 
+\w{40} J-loop : admit J-loop K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{40} J-front : admit J-front K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{40} J-rev : admit J-rev K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{40} 4a/F-v --w 16 --head 0: admit 4a/F-v K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{40} 4a/F-v --w 32 --head 0: admit 4a/F-v K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{40} 4a/F-v --w 16 --head 4: admit 4a/F-v K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{40} 4a/F-v --w 32 --head 4: admit 4a/F-v K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{40} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{40} 4a/F-lane --w 32 --head 0: admit 4a/F-lane K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{40} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{40} 4a/F-lane --w 32 --head 4: admit 4a/F-lane K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{40} 4c/F-v --w 16 --head 0: admit 4c/F-v K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{40} 4c/F-v --w 32 --head 0: admit 4c/F-v K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{40} 4c/F-v --w 16 --head 4: admit 4c/F-v K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{40} 4c/F-v --w 32 --head 4: admit 4c/F-v K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{40} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{40} 4c/F-lane --w 32 --head 0: admit 4c/F-lane K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{40} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{40} 4c/F-lane --w 32 --head 4: admit 4c/F-lane K=40 WLO=0 WHI=39 CHI=39 rest=0 fact=rev2 | runs 6670 mismatches 0 
+\w{48} J-loop : admit J-loop K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{48} J-front : admit J-front K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{48} J-rev : admit J-rev K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{48} 4a/F-v --w 16 --head 0: admit 4a/F-v K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{48} 4a/F-v --w 32 --head 0: admit 4a/F-v K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{48} 4a/F-v --w 16 --head 4: admit 4a/F-v K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{48} 4a/F-v --w 32 --head 4: admit 4a/F-v K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{48} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{48} 4a/F-lane --w 32 --head 0: admit 4a/F-lane K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{48} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{48} 4a/F-lane --w 32 --head 4: admit 4a/F-lane K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{48} 4c/F-v --w 16 --head 0: admit 4c/F-v K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{48} 4c/F-v --w 32 --head 0: admit 4c/F-v K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{48} 4c/F-v --w 16 --head 4: admit 4c/F-v K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{48} 4c/F-v --w 32 --head 4: admit 4c/F-v K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{48} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{48} 4c/F-lane --w 32 --head 0: admit 4c/F-lane K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{48} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{48} 4c/F-lane --w 32 --head 4: admit 4c/F-lane K=48 WLO=0 WHI=47 CHI=47 rest=0 fact=rev2 | runs 6506 mismatches 0 
+\w{64} J-loop : admit J-loop K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{64} J-front : admit J-front K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{64} J-rev : admit J-rev K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{64} 4a/F-v --w 16 --head 0: admit 4a/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{64} 4a/F-v --w 32 --head 0: admit 4a/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{64} 4a/F-v --w 16 --head 4: admit 4a/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{64} 4a/F-v --w 32 --head 4: admit 4a/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{64} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{64} 4a/F-lane --w 32 --head 0: admit 4a/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{64} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{64} 4a/F-lane --w 32 --head 4: admit 4a/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{64} 4c/F-v --w 16 --head 0: admit 4c/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{64} 4c/F-v --w 32 --head 0: admit 4c/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{64} 4c/F-v --w 16 --head 4: admit 4c/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{64} 4c/F-v --w 32 --head 4: admit 4c/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{64} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{64} 4c/F-lane --w 32 --head 0: admit 4c/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{64} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{64} 4c/F-lane --w 32 --head 4: admit 4c/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6423 mismatches 0 
+\w{100} J-loop : decline unparsed-helper | runs 6223 mismatches 0 
+\w{100} 4a/F-v --w 16 --head 0: decline unparsed-helper | runs 6223 mismatches 0 
+\w{100} 4a/F-v --w 32 --head 0: decline unparsed-helper | runs 6223 mismatches 0 
+\w{100} 4a/F-v --w 16 --head 4: decline unparsed-helper | runs 6223 mismatches 0 
+\w{100} 4a/F-v --w 32 --head 4: decline unparsed-helper | runs 6223 mismatches 0 
+\w{100} 4a/F-lane --w 16 --head 0: decline unparsed-helper | runs 6223 mismatches 0 
+\w{100} 4a/F-lane --w 32 --head 0: decline unparsed-helper | runs 6223 mismatches 0 
+\w{100} 4a/F-lane --w 16 --head 4: decline unparsed-helper | runs 6223 mismatches 0 
+\w{100} 4a/F-lane --w 32 --head 4: decline unparsed-helper | runs 6223 mismatches 0 
+\w{100} 4c/F-v --w 16 --head 0: decline unparsed-helper | runs 6223 mismatches 0 
+\w{100} 4c/F-v --w 32 --head 0: decline unparsed-helper | runs 6223 mismatches 0 
+\w{100} 4c/F-v --w 16 --head 4: decline unparsed-helper | runs 6223 mismatches 0 
+\w{100} 4c/F-v --w 32 --head 4: decline unparsed-helper | runs 6223 mismatches 0 
+\w{100} 4c/F-lane --w 16 --head 0: decline unparsed-helper | runs 6223 mismatches 0 
+\w{100} 4c/F-lane --w 32 --head 0: decline unparsed-helper | runs 6223 mismatches 0 
+\w{100} 4c/F-lane --w 16 --head 4: decline unparsed-helper | runs 6223 mismatches 0 
+\w{100} 4c/F-lane --w 32 --head 4: decline unparsed-helper | runs 6223 mismatches 0 
+[a-z]{64} J-loop : admit J-loop K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[a-z]{64} J-front : admit J-front K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[a-z]{64} J-rev : admit J-rev K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[a-z]{64} 4a/F-v --w 16 --head 0: admit 4a/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[a-z]{64} 4a/F-v --w 32 --head 0: admit 4a/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[a-z]{64} 4a/F-v --w 16 --head 4: admit 4a/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[a-z]{64} 4a/F-v --w 32 --head 4: admit 4a/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[a-z]{64} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[a-z]{64} 4a/F-lane --w 32 --head 0: admit 4a/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[a-z]{64} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[a-z]{64} 4a/F-lane --w 32 --head 4: admit 4a/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[a-z]{64} 4c/F-v --w 16 --head 0: admit 4c/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[a-z]{64} 4c/F-v --w 32 --head 0: admit 4c/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[a-z]{64} 4c/F-v --w 16 --head 4: admit 4c/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[a-z]{64} 4c/F-v --w 32 --head 4: admit 4c/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[a-z]{64} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[a-z]{64} 4c/F-lane --w 32 --head 0: admit 4c/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[a-z]{64} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[a-z]{64} 4c/F-lane --w 32 --head 4: admit 4c/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6257 mismatches 0 
+[A-Za-z0-9_-]{64} J-loop : admit J-loop K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+[A-Za-z0-9_-]{64} J-front : admit J-front K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+[A-Za-z0-9_-]{64} J-rev : admit J-rev K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+[A-Za-z0-9_-]{64} 4a/F-v --w 16 --head 0: admit 4a/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+[A-Za-z0-9_-]{64} 4a/F-v --w 32 --head 0: admit 4a/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+[A-Za-z0-9_-]{64} 4a/F-v --w 16 --head 4: admit 4a/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+[A-Za-z0-9_-]{64} 4a/F-v --w 32 --head 4: admit 4a/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+[A-Za-z0-9_-]{64} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+[A-Za-z0-9_-]{64} 4a/F-lane --w 32 --head 0: admit 4a/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+[A-Za-z0-9_-]{64} 4a/F-lane --w 16 --head 4: admit 4a/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+[A-Za-z0-9_-]{64} 4a/F-lane --w 32 --head 4: admit 4a/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+[A-Za-z0-9_-]{64} 4c/F-v --w 16 --head 0: admit 4c/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+[A-Za-z0-9_-]{64} 4c/F-v --w 32 --head 0: admit 4c/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+[A-Za-z0-9_-]{64} 4c/F-v --w 16 --head 4: admit 4c/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+[A-Za-z0-9_-]{64} 4c/F-v --w 32 --head 4: admit 4c/F-v K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+[A-Za-z0-9_-]{64} 4c/F-lane --w 16 --head 0: admit 4c/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+[A-Za-z0-9_-]{64} 4c/F-lane --w 32 --head 0: admit 4c/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+[A-Za-z0-9_-]{64} 4c/F-lane --w 16 --head 4: admit 4c/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+[A-Za-z0-9_-]{64} 4c/F-lane --w 32 --head 4: admit 4c/F-lane K=64 WLO=0 WHI=63 CHI=63 rest=0 fact=rev2 | runs 6545 mismatches 0 
+
+## C_rebased
+[0-9a-f]{24} J-loop --win 2 17 --base 0: admit J-loop K=16 WLO=2 WHI=17 CHI=23 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} J-front --win 2 17 --base 0: admit J-front K=16 WLO=2 WHI=17 CHI=23 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} J-rev --win 2 17 --base 0: admit J-rev K=16 WLO=2 WHI=17 CHI=23 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-v --win 2 17 --base 0 --w 16 --head 0: admit 4a/F-v K=16 WLO=2 WHI=17 CHI=23 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-v --win 2 17 --base 0 --w 16 --head 4: admit 4a/F-v K=16 WLO=2 WHI=17 CHI=23 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-lane --win 2 17 --base 0 --w 16 --head 0: admit 4a/F-lane K=16 WLO=2 WHI=17 CHI=23 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-lane --win 2 17 --base 0 --w 16 --head 4: admit 4a/F-lane K=16 WLO=2 WHI=17 CHI=23 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-v --win 2 17 --base 0 --w 16 --head 0: admit 4c/F-v K=16 WLO=2 WHI=17 CHI=23 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-v --win 2 17 --base 0 --w 16 --head 4: admit 4c/F-v K=16 WLO=2 WHI=17 CHI=23 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-lane --win 2 17 --base 0 --w 16 --head 0: admit 4c/F-lane K=16 WLO=2 WHI=17 CHI=23 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-lane --win 2 17 --base 0 --w 16 --head 4: admit 4c/F-lane K=16 WLO=2 WHI=17 CHI=23 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} J-loop --win 2 17 --base 4: admit J-loop K=16 WLO=-2 WHI=13 CHI=19 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} J-front --win 2 17 --base 4: admit J-front K=16 WLO=-2 WHI=13 CHI=19 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} J-rev --win 2 17 --base 4: admit J-rev K=16 WLO=-2 WHI=13 CHI=19 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-v --win 2 17 --base 4 --w 16 --head 0: admit 4a/F-v K=16 WLO=-2 WHI=13 CHI=19 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-v --win 2 17 --base 4 --w 16 --head 4: admit 4a/F-v K=16 WLO=-2 WHI=13 CHI=19 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-lane --win 2 17 --base 4 --w 16 --head 0: admit 4a/F-lane K=16 WLO=-2 WHI=13 CHI=19 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-lane --win 2 17 --base 4 --w 16 --head 4: admit 4a/F-lane K=16 WLO=-2 WHI=13 CHI=19 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-v --win 2 17 --base 4 --w 16 --head 0: admit 4c/F-v K=16 WLO=-2 WHI=13 CHI=19 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-v --win 2 17 --base 4 --w 16 --head 4: admit 4c/F-v K=16 WLO=-2 WHI=13 CHI=19 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-lane --win 2 17 --base 4 --w 16 --head 0: admit 4c/F-lane K=16 WLO=-2 WHI=13 CHI=19 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-lane --win 2 17 --base 4 --w 16 --head 4: admit 4c/F-lane K=16 WLO=-2 WHI=13 CHI=19 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} J-loop --win 4 19 --base 6: admit J-loop K=16 WLO=-2 WHI=13 CHI=17 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} J-front --win 4 19 --base 6: admit J-front K=16 WLO=-2 WHI=13 CHI=17 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} J-rev --win 4 19 --base 6: admit J-rev K=16 WLO=-2 WHI=13 CHI=17 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-v --win 4 19 --base 6 --w 16 --head 0: admit 4a/F-v K=16 WLO=-2 WHI=13 CHI=17 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-v --win 4 19 --base 6 --w 16 --head 4: admit 4a/F-v K=16 WLO=-2 WHI=13 CHI=17 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-lane --win 4 19 --base 6 --w 16 --head 0: admit 4a/F-lane K=16 WLO=-2 WHI=13 CHI=17 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-lane --win 4 19 --base 6 --w 16 --head 4: admit 4a/F-lane K=16 WLO=-2 WHI=13 CHI=17 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-v --win 4 19 --base 6 --w 16 --head 0: admit 4c/F-v K=16 WLO=-2 WHI=13 CHI=17 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-v --win 4 19 --base 6 --w 16 --head 4: admit 4c/F-v K=16 WLO=-2 WHI=13 CHI=17 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-lane --win 4 19 --base 6 --w 16 --head 0: admit 4c/F-lane K=16 WLO=-2 WHI=13 CHI=17 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-lane --win 4 19 --base 6 --w 16 --head 4: admit 4c/F-lane K=16 WLO=-2 WHI=13 CHI=17 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} J-loop --win 8 23 --base 10: admit J-loop K=16 WLO=-2 WHI=13 CHI=13 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} J-front --win 8 23 --base 10: admit J-front K=16 WLO=-2 WHI=13 CHI=13 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} J-rev --win 8 23 --base 10: admit J-rev K=16 WLO=-2 WHI=13 CHI=13 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-v --win 8 23 --base 10 --w 16 --head 0: admit 4a/F-v K=16 WLO=-2 WHI=13 CHI=13 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-v --win 8 23 --base 10 --w 16 --head 4: admit 4a/F-v K=16 WLO=-2 WHI=13 CHI=13 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-lane --win 8 23 --base 10 --w 16 --head 0: admit 4a/F-lane K=16 WLO=-2 WHI=13 CHI=13 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4a/F-lane --win 8 23 --base 10 --w 16 --head 4: admit 4a/F-lane K=16 WLO=-2 WHI=13 CHI=13 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-v --win 8 23 --base 10 --w 16 --head 0: admit 4c/F-v K=16 WLO=-2 WHI=13 CHI=13 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-v --win 8 23 --base 10 --w 16 --head 4: admit 4c/F-v K=16 WLO=-2 WHI=13 CHI=13 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-lane --win 8 23 --base 10 --w 16 --head 0: admit 4c/F-lane K=16 WLO=-2 WHI=13 CHI=13 rest=8 fact=rev2 | runs 31081 mismatches 0 
+[0-9a-f]{24} 4c/F-lane --win 8 23 --base 10 --w 16 --head 4: admit 4c/F-lane K=16 WLO=-2 WHI=13 CHI=13 rest=8 fact=rev2 | runs 31081 mismatches 0 
+\w{32} J-loop --win 0 15 --base 5: admit J-loop K=16 WLO=-5 WHI=10 CHI=26 rest=16 fact=rev2 | runs 21325 mismatches 0 
+\w{32} J-front --win 0 15 --base 5: admit J-front K=16 WLO=-5 WHI=10 CHI=26 rest=16 fact=rev2 | runs 21325 mismatches 0 
+\w{32} J-rev --win 0 15 --base 5: admit J-rev K=16 WLO=-5 WHI=10 CHI=26 rest=16 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-v --win 0 15 --base 5 --w 16 --head 0: admit 4a/F-v K=16 WLO=-5 WHI=10 CHI=26 rest=16 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-v --win 0 15 --base 5 --w 16 --head 4: admit 4a/F-v K=16 WLO=-5 WHI=10 CHI=26 rest=16 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-lane --win 0 15 --base 5 --w 16 --head 0: admit 4a/F-lane K=16 WLO=-5 WHI=10 CHI=26 rest=16 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-lane --win 0 15 --base 5 --w 16 --head 4: admit 4a/F-lane K=16 WLO=-5 WHI=10 CHI=26 rest=16 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-v --win 0 15 --base 5 --w 16 --head 0: admit 4c/F-v K=16 WLO=-5 WHI=10 CHI=26 rest=16 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-v --win 0 15 --base 5 --w 16 --head 4: admit 4c/F-v K=16 WLO=-5 WHI=10 CHI=26 rest=16 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-lane --win 0 15 --base 5 --w 16 --head 0: admit 4c/F-lane K=16 WLO=-5 WHI=10 CHI=26 rest=16 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-lane --win 0 15 --base 5 --w 16 --head 4: admit 4c/F-lane K=16 WLO=-5 WHI=10 CHI=26 rest=16 fact=rev2 | runs 21325 mismatches 0 
+\w{32} J-loop --win 8 31 --base 12: admit J-loop K=24 WLO=-4 WHI=19 CHI=19 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} J-front --win 8 31 --base 12: admit J-front K=24 WLO=-4 WHI=19 CHI=19 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} J-rev --win 8 31 --base 12: admit J-rev K=24 WLO=-4 WHI=19 CHI=19 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-v --win 8 31 --base 12 --w 16 --head 0: admit 4a/F-v K=24 WLO=-4 WHI=19 CHI=19 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-v --win 8 31 --base 12 --w 16 --head 4: admit 4a/F-v K=24 WLO=-4 WHI=19 CHI=19 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-lane --win 8 31 --base 12 --w 16 --head 0: admit 4a/F-lane K=24 WLO=-4 WHI=19 CHI=19 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-lane --win 8 31 --base 12 --w 16 --head 4: admit 4a/F-lane K=24 WLO=-4 WHI=19 CHI=19 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-v --win 8 31 --base 12 --w 16 --head 0: admit 4c/F-v K=24 WLO=-4 WHI=19 CHI=19 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-v --win 8 31 --base 12 --w 16 --head 4: admit 4c/F-v K=24 WLO=-4 WHI=19 CHI=19 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-lane --win 8 31 --base 12 --w 16 --head 0: admit 4c/F-lane K=24 WLO=-4 WHI=19 CHI=19 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-lane --win 8 31 --base 12 --w 16 --head 4: admit 4c/F-lane K=24 WLO=-4 WHI=19 CHI=19 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} J-loop --win 4 27 --base 8: admit J-loop K=24 WLO=-4 WHI=19 CHI=23 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} J-front --win 4 27 --base 8: admit J-front K=24 WLO=-4 WHI=19 CHI=23 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} J-rev --win 4 27 --base 8: admit J-rev K=24 WLO=-4 WHI=19 CHI=23 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-v --win 4 27 --base 8 --w 16 --head 0: admit 4a/F-v K=24 WLO=-4 WHI=19 CHI=23 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-v --win 4 27 --base 8 --w 16 --head 4: admit 4a/F-v K=24 WLO=-4 WHI=19 CHI=23 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-lane --win 4 27 --base 8 --w 16 --head 0: admit 4a/F-lane K=24 WLO=-4 WHI=19 CHI=23 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4a/F-lane --win 4 27 --base 8 --w 16 --head 4: admit 4a/F-lane K=24 WLO=-4 WHI=19 CHI=23 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-v --win 4 27 --base 8 --w 16 --head 0: admit 4c/F-v K=24 WLO=-4 WHI=19 CHI=23 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-v --win 4 27 --base 8 --w 16 --head 4: admit 4c/F-v K=24 WLO=-4 WHI=19 CHI=23 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-lane --win 4 27 --base 8 --w 16 --head 0: admit 4c/F-lane K=24 WLO=-4 WHI=19 CHI=23 rest=8 fact=rev2 | runs 21325 mismatches 0 
+\w{32} 4c/F-lane --win 4 27 --base 8 --w 16 --head 4: admit 4c/F-lane K=24 WLO=-4 WHI=19 CHI=23 rest=8 fact=rev2 | runs 21325 mismatches 0 
+
+## D_mutants
+M1-resume-one-past: [0-9a-f]{16} J-loop : admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | MISMATCH n=34 pos=0 ref=1[5,21] jump=1[6,22] s=3977Z40db442344a063bed60bb59c5a862 MISMATCH n=78 pos=0 ref=1[25,41] jump=1[26,42] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd runs 32164 mismatches 7937 
+M2-G-before-raise: [0-9a-f]{24} J-loop --win 2 17 --base 4: admit J-loop K=16 WLO=-2 WHI=13 CHI=19 rest=8 fact=rev2 | MISMATCH n=24 pos=0 ref=0[24,48] jump=1[0,24] s=75Z4cc0a5f7d180f1102fb8a MISMATCH n=35 pos=0 ref=1[4,28] jump=1[0,24] s=a85Zeeba767d8acef354f6696e1169668fa runs 30602 mismatches 509 
+M3-shift-K+1: [0-9a-f]{16} J-loop : admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | MISMATCH n=78 pos=34 ref=1[50,66] jump=1[51,67] s=aZ54b7bc6cda6fa1bc2eecaaae6a679a698b1a569e569ZZfeZe8bd271863e813045b949924dff2 MISMATCH n=71 pos=0 ref=1[17,33] jump=1[18,34] s=Z9025869fb3dc574Z100e9fdc9cb7767c802ae52430a46b0c25df4c092ae5daa9ab240a runs 43615 mismatches 575 
+M4-G-one-far: [0-9a-f]{16} J-loop : admit J-loop K=16 WLO=0 WHI=15 CHI=15 rest=0 fact=rev2 | MISMATCH n=75 pos=47 ref=0[31,47] jump=1[51,67] s=38c989e2d9ecb2Zd8519f1ff90a0927d43713a7c2af159418bZ9d6c831d23e9Z0e1519adf8Z MISMATCH n=57 pos=0 ref=0[42,58] jump=1[23,39] s=db64dZc8e25c1Zb6309f5aZ5eb13a2Z4f816a0ecfZad9ca3a5a86Ze69 runs 43972 mismatches 499 
+M5-no-r-bound: [0-9a-f]{32} 4a/F-v --w 16 --head 0: admit 4a/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | CRASH rc=138  
+M6-back-clamp-below-p: [0-9a-f]{20} 4a/F-v --w 16 --head 0: admit 4a/F-v K=20 WLO=0 WHI=19 CHI=19 rest=0 fact=rev2 | CRASH rc=138  
+M7-4c-keep-first: [0-9a-f]{32} 4c/F-v --w 16 --head 0: admit 4c/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | MISMATCH n=78 pos=0 ref=1[25,57] jump=1[15,47] s=bZce357703ff18Za2f3d2d8bZ3b0d523cfba7cd87c843ab03d56f9f4069bf55596b41a6c9faedd MISMATCH n=75 pos=0 ref=1[28,60] jump=1[16,48] s=Z987786d7726b6ZZ2e73b6bc16eZ45cbbdb77b203c332cf8081a65af337be73acbZdffbf01e runs 25215 mismatches 825 
+M8-proved-G-one-far: [0-9a-f]{24} J-loop --win 2 17 --base 0: admit J-loop K=16 WLO=2 WHI=17 CHI=23 rest=8 fact=rev2 | runs 31081 mismatches 0 
+M9-flane-plus-one: [0-9a-f]{32} 4a/F-lane --w 16 --head 0: admit 4a/F-lane K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | MISMATCH n=73 pos=0 ref=1[36,68] jump=1[37,69] s=989becc4e79fc1aa5fe7499b4a26c9Z8643Z4e24e87941746a43eb1df27019ae20d6ba4a7 MISMATCH n=72 pos=0 ref=1[34,66] jump=1[35,67] s=0452Z265ae0fddZ1befd57f93679d46cfZ783c6c4eabded61d968f6f21af6057b72307Z3 runs 25321 mismatches 169 
+M10-fv-G-past-e: [0-9a-f]{32} 4a/F-v --w 16 --head 0: admit 4a/F-v K=32 WLO=0 WHI=31 CHI=31 rest=0 fact=rev2 | MISMATCH n=74 pos=0 ref=0[0,32] jump=1[2,34] s=Zb282e5ac8ff3c0f4e96f03cea5af742Z4b72ae5039Z710dZ4c884486a7847a1d49Zbea2e2 MISMATCH n=55 pos=0 ref=0[32,64] jump=1[18,50] s=9Z3c34434f1aeZc3Z7d410c7104c5b15Z900ec9058146869ad1dff1 runs 25490 mismatches 14 
