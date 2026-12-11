@@ -157,10 +157,17 @@ all: $(BUILD_DIR)/pcrec $(BUILD_DIR)/libpcrec.a $(BUILD_DIR)/pcrec-analyze $(BUI
 # (memfn/tests/check_targets.sh, its header; target_seam_units.md §5) runs at
 # `make`, against gcc's own `-march`. A mismatch WARNS and does not stop the
 # build (R5-Q1: a newer gcc's -march definition must not break a stranger's
-# `make`); `make strict` and `make test-memfn-targets` fail on it.
-$(BUILD_DIR)/targets.check: memfn/src/targets.def memfn/src/targets_c.def memfn/tests/check_targets.sh
+# `make`); `make strict` and `make test-memfn-targets` fail on it. The compiler is the
+# caller's CC (TARGETS_GCC, neon_v.md §8.4 rule 8: the Mac's house build is
+# CC=gcc-16, its bare `gcc` Apple clang); the stamp depends on every input the
+# check reads (the level and include tables, the library and both G2
+# generators the needs-suffice cell renders), so a plain `make` never keeps a
+# stale verdict.
+$(BUILD_DIR)/targets.check: memfn/src/targets.def memfn/src/targets_c.def memfn/src/levels.def \
+		memfn/src/includes_c.def memfn/tests/check_targets.sh $(BUILD_DIR)/libpcrec.a \
+		memfn/tests/g2/g2_simd_gen.c memfn/tests/g2/g2_vspan_gen.c
 	@mkdir -p $(dir $@)
-	@bash memfn/tests/check_targets.sh $@ >/dev/null; rc=$$?; \
+	@TARGETS_GCC="$(CC)" LIBPCREC="$(BUILD_DIR)/libpcrec.a" bash memfn/tests/check_targets.sh $@ >/dev/null; rc=$$?; \
 	 if [ $$rc -ne 0 ]; then echo "WARNING: the kit's target table check did not pass (rc=$$rc):" >&2; cat $@ >&2; fi
 
 # src/parse/cls_bits.inc joined the prerequisites at MOD-0.3e, found the
@@ -2023,7 +2030,7 @@ strict:
 	for f in $(KITSRCS) $(SHAREDSRCS); do \
 	    $(CC) $(KITFLAGS) -Wshadow -Werror -c -o /dev/null $$f; \
 	done
-	@bash memfn/tests/check_targets.sh >/dev/null || { echo "strict: the kit's target table check did not pass:"; bash memfn/tests/check_targets.sh; exit 1; }
+	@TARGETS_GCC="$(CC)" LIBPCREC="$(BUILD_DIR)/libpcrec.a" bash memfn/tests/check_targets.sh >/dev/null || { echo "strict: the kit's target table check did not pass:"; TARGETS_GCC="$(CC)" LIBPCREC="$(BUILD_DIR)/libpcrec.a" bash memfn/tests/check_targets.sh; exit 1; }
 	@echo "strict: whole tree compiles clean with -Werror -Wshadow; the kit's target table check passes"
 
 # Self-tests for scripts/ (watchdog today), run ON CHANGE via make dependency

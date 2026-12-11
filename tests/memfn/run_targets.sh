@@ -85,7 +85,8 @@ CONSUMER_CELLS=4   # part 4's consumer-TU cells
 ROW_FLOOR=63   # targets_check.c's PASS lines, measured at K0 (lane k0; one host row on every host); +16 at U2 (four admission rows of four checks each, every host); +5 at u2rev (each admission row's includes, review r5 X-1; the kernel's bracket refusal, SEAM-5)
 
 echo "== 1. the kit's target table check =="
-if out="$(bash "$ROOT_DIR/memfn/tests/check_targets.sh")"; then ok "$out"
+# the compiler is the caller's (TARGETS_GCC, else CC: neon_v.md §8.4 rule 8)
+if out="$(TARGETS_GCC="${TARGETS_GCC:-${CC:-gcc}}" bash "$ROOT_DIR/memfn/tests/check_targets.sh")"; then ok "$out"
 else bad "$out"; while IFS= read -r l; do case "$l" in *MISMATCH*|*"could not run"*|*"cannot read"*|*"could not read"*) fact_note "$l" ;; esac; done <<<"$out"
     [ -n "$FACT_MSGS" ] || fact_note "table check failed (no mismatch line)"; fi
 

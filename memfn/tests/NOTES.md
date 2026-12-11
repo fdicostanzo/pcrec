@@ -63,6 +63,18 @@ SIMD family targets (unit U2): the space renders once per target (x86-64-v3, x86
 
 `check_targets.sh` — NOT G2: the kit's CPU TARGET TABLE CHECK (unit K0, R-36; its header): targets.def (facts) and targets_c.def (C spellings) through the preprocessor, held to gcc's own `-march` (floor plus needs vs `-march=<name>`, the whole `-dM` set), the structural rules, every facts field a token list (no emitter text), one C spelling per family, and the host `#if` chain to the guard column under four preprocessor targets, and (unit U2) LEVEL ADMISSION: for each host-family target and level, the table admits it iff gcc -march=<target> supplies every need (`-m<need>` adds no macro); FEATURES COMPLETE: over the check's own token->macro vocabulary, a target lists exactly what `-march=<name>` enables; `LEVELS_DEF` points it at another levels table. Run at `make` (warns), `make strict` and `make test-memfn-targets` (fail); `TARGETS_DEF` points it at another table (hand plants). Exit 0 ok, 1 mismatch, 2 could not run.
 
+NEON V N0 (lane neonn0, 2026-12-10; neon_v.md §8.4 rules 1-8): the floor and ENABLE ONE TOKEN are per-family
+columns of the check (aarch64 `-march=armv8-a+nosimd`, `neon` -> `+simd` appended to the base's `-march=` word);
+a target with no needs is compared at floor + enable(features); admission adds each host family's FLOOR as a
+featureless target; a host family with no level (aarch64 before N2) reads admission and needs suffice SKIPPED,
+counted, and the per-family floors (NEEDS_FLOOR, FLOOR_VOCAB) apply unconditionally, so a SKIP under a floor > 0
+is a MISMATCH; level stamps are distinct tokens; the needs-suffice cell renders BOTH G2 generators (g2_simd_gen,
+g2_vspan_gen) at the widest host-family level, keeps the `#include` lines above BEGIN and the marked `^static`
+blocks by the name grammar (selectors dropped), and instantiates each kept function by one extern use; the
+compiler is the caller's (TARGETS_GCC="$(CC)" from make, strict and run_targets.sh); every gcc exit status but 0
+is a MISMATCH. Drilled against the built check by docs/design/memfn/neon_v/n0_built_drill.sh (planted RED, tree
+GREEN). G2_TEXT_DIR (drills only) supplies the two rendered files.
+
 ## Lane reports (moved from CLAUDE.md, lane bsu6par, 2026-11-23, for size)
 
 `G2U_REPORT.md`, `G2X_REPORT.md` (interim, superseded), `G2M4_REPORT.md` (ABI 6, R-7), `G2M6_REPORT.md` (ABI 8 strided ADVANCE), `G2M7_REPORT.md` (ABI 7 MISMATCH), `G2ROWS_REPORT.md` — lane reports.

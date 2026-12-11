@@ -12,16 +12,23 @@
 # emitter's family spellings and the host chain), read through the C
 # preprocessor (the same X-macro rows the kit compiles). THE CONTROL IS THE
 # COMPILER (the lane's adopted choice, units.md §5): for every target of the
-# building host's family that has needs, `gcc <family floor> -m<each need>` must
-# define exactly the macros `gcc -march=<name>` defines -- the whole `-dM`
-# output, never a chosen ISA list (a list would be a name-keyed filter that
-# cannot see a macro nobody listed: how `sahf` was found, R2). The floor is
-# THIS check's own column, not the table's (x86-64: `-march=x86-64 -mno-sse`,
-# so the baseline row's `sse2` is a real comparison, not the baseline
-# against itself). gcc, whatever CC is (TARGETS_GCC overrides): clang's whole
-# set differs by CPU-name macros alone (clang 21.1.8's -march=x86-64 defines
-# `__k8`, its -march=x86-64-v3 does not), which a macro filter could only
-# paper over. A target of another family is SKIPPED and counted.
+# building host's family, `gcc <family floor> + enable(each need)` must define
+# exactly the macros `gcc -march=<name>` defines -- the whole `-dM` output,
+# never a chosen ISA list (a list would be a name-keyed filter that cannot see
+# a macro nobody listed: how `sahf` was found, R2); a target whose needs are
+# EMPTY (armv8-a) is compared at floor + enable(each FEATURE) instead
+# (neon_v.md §8.4 rule 1). Two per-family columns are THIS check's own, never
+# the table's: the FLOOR (x86-64 `-march=x86-64 -mno-sse`, aarch64
+# `-march=armv8-a+nosimd`, so `sse2` and `neon` are real comparisons, not the
+# baseline against itself) and ENABLE ONE TOKEN (x86 `-m<token>`; aarch64
+# `+<ext>` from the check's vocabulary, `neon` -> `simd`, appended to whichever
+# `-march=` word is the base). The compiler is GNU gcc and comes from the
+# CALLER (rule 8): `make` passes TARGETS_GCC="$(CC)" (the Mac's house build is
+# CC=gcc-16; its bare `gcc` is Apple clang); clang's whole set differs by
+# CPU-name macros alone (clang 21.1.8's -march=x86-64 defines `__k8`, its
+# -march=x86-64-v3 does not), which a macro filter could only paper over. A
+# target of another family is SKIPPED and counted. Any compiler exit status
+# but 0 is a MISMATCH, never an empty listing.
 #
 # Structural rules (control: the rule, stated here): at least the literal
 # floors of family and target rows; ONE token space for the whole table (the
@@ -42,19 +49,32 @@
 # LEVEL ADMISSION (unit U2): the kit admits a level (levels.def) at a target
 # iff the level's family token is the target's family's and every one of the
 # level's `needs` is among the target's `features`. For every target of the
-# building host's family and every level of that family, the table's answer
-# is held to THE COMPILER's: a need is supplied at the target iff
-# `gcc -march=<target> -m<need>` defines exactly what `gcc -march=<target>`
-# does (the whole -dM set again), so a feature the table forgets (how
-# x86-64-v3 first lacked sse2 and dropped w16) and one it invents both fail.
-# Every level's family token names a family, and its test_march is a target
-# token whose row admits it. LEVELS_DEF points at another levels table.
+# building host's family, AND the family's FLOOR as a target with no features
+# (rule 2: it refuses every level with needs), and every level of that
+# family, the table's answer is held to THE COMPILER's: a need is supplied at
+# the target iff `gcc -march=<target>` + enable(need) defines exactly what
+# `gcc -march=<target>` does (the whole -dM set again), so a feature the
+# table forgets (how x86-64-v3 first lacked sse2 and dropped w16) and one it
+# invents both fail. Every level's family token names a family, its
+# test_march is a target token whose row admits it, and its stamp is a token
+# (`[a-z0-9]+`) no other level's (rule 7). LEVELS_DEF points at another
+# levels table.
 #
-# THE NEEDS SUFFICE ([XARCH-NEEDSOK]): each level's RENDERED helpers (G2's
-# SIMD generator, at the widest level's test_march) must compile at the floor
-# plus -m<each need> alone, so a level that under-declares its needs (avx for
-# avx2: S726) is red. Needs build/libpcrec.a (LIBPCREC overrides); SKIPPED,
-# counted, where it is absent.
+# A HOST FAMILY WITH NO LEVEL, OR NO FLOOR (rule 3): admission and the needs
+# suffice print one SKIPPED line each and count it in the ok line. The floors
+# per host family (NEEDS_FLOOR, FLOOR_VOCAB: rule 6) are the check's own
+# columns and apply UNCONDITIONALLY, so a SKIP on a family whose floor is
+# above 0 is a MISMATCH. (aarch64 has no level before NEON V's N2: its floor
+# is 0 until N2 adds the row and raises it to 1.)
+#
+# THE NEEDS SUFFICE ([XARCH-NEEDSOK]; rules 4-5): each of the HOST family's
+# levels' RENDERED text must compile at the floor + enable(each need) alone,
+# so a level that under-declares its needs (avx for avx2: S726) is red. The
+# text is every G2 generator's (g2_simd_gen.c, g2_vspan_gen.c) at the widest
+# host-family level's test_march, cut by markers and a name grammar and
+# INSTANTIATED (the cell's own comment, below). Needs build/libpcrec.a
+# (LIBPCREC overrides); G2_TEXT_DIR (drills only) supplies the two rendered
+# files instead.
 #
 # THE HOST CHAIN (targets_c.def's MF_TARGET_HOST block, the kit's own #if) is
 # held to the guard column under several preprocessor targets (gcc as is,
@@ -65,7 +85,8 @@
 # Usage: check_targets.sh [OUT]
 #   prints `targets-check: ...` lines (the last `ok: ...` or the mismatches),
 #   writes the same to OUT when given; exit 0 = ok, 1 = mismatch, 2 = could
-#   not run (no gcc, an unreadable table).
+#   not run (no gcc, an unreadable table). TARGETS_GCC names the compiler
+#   (the caller's CC; default `gcc`).
 
 set -u
 GCC="${TARGETS_GCC:-gcc}"
@@ -136,6 +157,11 @@ while IFS= read -r line; do
         lvl_march[$a]="$(unq "$d")"; lvl_stamp[$a]="$(unq "$e")"
         lvl_inc[$a]="$(echo "$f" | tr -d ' ')"; lvl_vw[$a]="$(echo "$g" | tr -d ' ')"
         tokens "level $a needs" "${lvl_needs[$a]}"
+        # rule 7: a stamp is a token, distinct from every other level's (the checks read stamps from the table)
+        printf '%s' "${lvl_stamp[$a]}" | grep -qxE '[a-z0-9]+' || mismatch "level $a: stamp '${lvl_stamp[$a]}' is not a token ([a-z0-9]+)"
+        for k in "${lvls[@]}"; do
+            [ "$k" = "$a" ] || [ "${lvl_stamp[$k]}" != "${lvl_stamp[$a]}" ] || mismatch "levels $k and $a share the stamp '${lvl_stamp[$a]}'"
+        done
     elif [ "$kind" = I ]; then
         [ -z "${inc_line[$a]+x}" ] || mismatch "include bit $a: more than one spelling row"
         inc_line[$a]="$(unq "$b")"
@@ -241,25 +267,56 @@ cell gcc-mx32 "$GCC" -mx32
 cell clang-aarch64 clang --target=aarch64-linux-gnu
 [ "$cells" -ge 1 ] || mismatch "no host cell ran"
 
-# THE COMPILER CONTROL: the host family's region targets against -march.
-declare -A floor=( [MF_FAM_X86_64]="-march=x86-64 -mno-sse" )
+# THE CHECK'S PER-FAMILY COLUMNS (neon_v.md §8.4; never the table's): the
+# FLOOR, and ENABLE ONE TOKEN (x86: -m<token>; aarch64: +<ext> from this
+# vocabulary, appended to the base's -march= word: -march=armv8-a+simd at a
+# target, -march=armv8-a+nosimd+simd at the floor).
+declare -A floor=( [MF_FAM_X86_64]="-march=x86-64 -mno-sse" [MF_FAM_AARCH64]="-march=armv8-a+nosimd" )
+declare -A ext=( [MF_FAM_AARCH64:neon]=simd )
+# enable FAM "BASE" TOKENS -> the base flags with each token enabled; fails
+# (status 1) on a token with no spelling or an aarch64 base with no -march=.
+enable() {
+    local fam="$1" base="$2" t s="" w out="" hit=0
+    case "$fam" in
+        MF_FAM_AARCH64)
+            for t in ${3//,/ }; do [ -n "${ext[$fam:$t]+x}" ] || return 1; s="$s+${ext[$fam:$t]}"; done
+            for w in $base; do
+                case "$w" in -march=*) [ "$hit" = 0 ] && w="$w$s" && hit=1 ;; esac
+                out="$out $w"
+            done
+            [ "$hit" = 1 ] || return 1
+            printf '%s' "${out# }" ;;
+        *)  for t in ${3//,/ }; do s="$s -m$t"; done
+            printf '%s' "$base$s" ;;
+    esac
+}
+# dm FLAGS... -> gcc's -dM set, sorted; status 1 when gcc exits non-zero.
+dm() {
+    local o
+    o="$("$GCC" "$@" -dM -E -x c /dev/null 2>&1)" || return 1
+    printf '%s\n' "$o" | LC_ALL=C sort
+}
+
+# THE COMPILER CONTROL: the host family's region targets against -march
+# (rule 1: a target with no needs is compared at its features).
 ran=0 skipped=0
 for t in "${tgts[@]}"; do
     f="${tgt_fam[$t]}"
     [ "$f" = NONE ] && continue
-    if [ "$f" != "$host" ] || [ -z "${floor[$f]+x}" ] || [ -z "${tgt_attr[$t]}" ]; then
+    if [ "$f" != "$host" ] || [ -z "${floor[$f]+x}" ]; then
         skipped=$((skipped + 1)); continue
     fi
-    mflags="$(printf '%s' "${tgt_attr[$t]}" | sed 's/^/-m/; s/,/ -m/g')"
+    col="${tgt_attr[$t]}" what=needs
+    [ -n "$col" ] || { col="${tgt_feat[$t]}"; what="features (no needs)"; }
+    fl="$(enable "$f" "${floor[$f]}" "$col")" ||
+        { mismatch "$t: the check has no enable spelling for its $what '$col' (family $f)"; continue; }
     # shellcheck disable=SC2086
-    a="$("$GCC" ${floor[$f]} $mflags -dM -E -x c /dev/null 2>&1 | LC_ALL=C sort)" ||
-        { mismatch "$t: $GCC refuses ${floor[$f]} $mflags"; continue; }
-    b="$("$GCC" -march="${tgt_name[$t]}" -dM -E -x c /dev/null 2>&1 | LC_ALL=C sort)" ||
-        { mismatch "$t: $GCC refuses -march=${tgt_name[$t]}"; continue; }
+    a="$(dm $fl)" || { mismatch "$t: $GCC refuses $fl"; continue; }
+    b="$(dm -march="${tgt_name[$t]}")" || { mismatch "$t: $GCC refuses -march=${tgt_name[$t]}"; continue; }
     if [ "$a" = "$b" ]; then ran=$((ran + 1))
     else
         d="$(diff <(echo "$a") <(echo "$b") | grep -E '^[<>]' | head -4 | tr '\n' ' ')"
-        mismatch "$t: the floor plus its attributes does not define what -march=${tgt_name[$t]} does: $d"
+        mismatch "$t: the floor plus its $what ($fl) does not define what -march=${tgt_name[$t]} does: $d"
     fi
 done
 case "$host" in
@@ -283,16 +340,19 @@ declare -A vocab=(
     [MF_FAM_X86_64:avx]=__AVX__ [MF_FAM_X86_64:avx2]=__AVX2__ [MF_FAM_X86_64:bmi]=__BMI__
     [MF_FAM_X86_64:bmi2]=__BMI2__ [MF_FAM_X86_64:f16c]=__F16C__ [MF_FAM_X86_64:fma]=__FMA__
     [MF_FAM_X86_64:lzcnt]=__LZCNT__ [MF_FAM_X86_64:movbe]=__MOVBE__ [MF_FAM_X86_64:xsave]=__XSAVE__
+    [MF_FAM_AARCH64:neon]=__ARM_NEON
 )
-FLOOR_VOCAB=20     # the x86-64 vocabulary's tokens, above
+# rule 6: the vocabulary's literal floor PER HOST FAMILY (x86-64's 20 tokens,
+# aarch64's 1, above), applied to the host family unconditionally
+declare -A FLOOR_VOCAB=( [MF_FAM_X86_64]=20 [MF_FAM_AARCH64]=1 )
 nv=0; for k in "${!vocab[@]}"; do [ "${k%%:*}" = "$host" ] && nv=$((nv + 1)); done
-case "$host" in MF_FAM_X86_64) [ "$nv" -ge "$FLOOR_VOCAB" ] || mismatch "feature vocabulary $nv < floor $FLOOR_VOCAB" ;; esac
+[ -z "${FLOOR_VOCAB[$host]+x}" ] || [ "$nv" -ge "${FLOOR_VOCAB[$host]}" ] ||
+    mismatch "feature vocabulary of $host: $nv < floor ${FLOOR_VOCAB[$host]}"
 fcomp=0
 for t in "${tgts[@]}"; do
     f="${tgt_fam[$t]}"
     [ "$f" != NONE ] && [ "$f" = "$host" ] && [ "$nv" -ge 1 ] || continue
-    m="$("$GCC" -march="${tgt_name[$t]}" -dM -E -x c /dev/null 2>/dev/null)" ||
-        { mismatch "$t: $GCC refuses -march=${tgt_name[$t]}"; continue; }
+    m="$(dm -march="${tgt_name[$t]}")" || { mismatch "$t: $GCC refuses -march=${tgt_name[$t]}"; continue; }
     for x in ${tgt_feat[$t]//,/ }; do
         if [ -z "${vocab[$f:$x]+x}" ]; then mismatch "$t: feature '$x' is not in the check's vocabulary"
         elif ! printf '%s\n' "$m" | grep -q "^#define ${vocab[$f:$x]} "; then
@@ -317,11 +377,20 @@ esac
 FLOOR_LEVELS=2     # w16, w32 (R-13)
 [ "${#inc_line[@]}" -ge 3 ] || mismatch "${#inc_line[@]} include spelling rows < floor 3 (string.h, w16, w32)"
 [ "${#lvls[@]}" -ge "$FLOOR_LEVELS" ] || mismatch "${#lvls[@]} level rows < floor $FLOOR_LEVELS"
-table_admits() {   # table_admits TARGET LEVEL
-    local n f="${tgt_fam[$1]}"
+table_admits() {   # table_admits TARGET LEVEL  (TARGET `floor:FAM`: the family's floor, no features)
+    local n f feats
+    case "$1" in
+        floor:*) f="${1#floor:}" feats="" ;;
+        *) f="${tgt_fam[$1]}" feats="${tgt_feat[$1]}" ;;
+    esac
     [ "$f" != NONE ] && [ "${fam_name[$f]}" = "${lvl_fam[$2]}" ] || return 1
-    for n in ${lvl_needs[$2]//,/ }; do in_list "$n" "${tgt_feat[$1]}" || return 1; done
+    for n in ${lvl_needs[$2]//,/ }; do in_list "$n" "$feats" || return 1; done
 }
+# the host family's levels (rules 3-5 iterate these only)
+hostlv=()
+[ -n "$host" ] && [ -n "${fam_name[$host]+x}" ] &&
+    for l in "${lvls[@]}"; do [ "${lvl_fam[$l]}" = "${fam_name[$host]}" ] && hostlv+=("$l"); done
+famskip=0          # rule 3's SKIPPED cells, carried by the ok line
 admitted=0 refused=0
 for l in "${lvls[@]}"; do
     lf="" mt=""
@@ -341,45 +410,73 @@ for l in "${lvls[@]}"; do
         [ "$k" = "$l" ] || [ "${lvl_inc[$k]}" != "$i" ] || mismatch "levels $l and $k share include bit $i (one bit per level)"
     done
     [ -n "$lf" ] && [ "$lf" = "$host" ] && [ -n "${floor[$lf]+x}" ] || continue
-    for t in "${tgts[@]}"; do
-        [ "${tgt_fam[$t]}" = "$lf" ] || continue
-        base="$("$GCC" -march="${tgt_name[$t]}" -dM -E -x c /dev/null 2>&1 | LC_ALL=C sort)" ||
-            { mismatch "$t: $GCC refuses -march=${tgt_name[$t]}"; continue; }
+    # every target of the family, then the family's FLOOR as a target with no features (rule 2)
+    cands=()
+    for t in "${tgts[@]}"; do [ "${tgt_fam[$t]}" = "$lf" ] && cands+=("$t"); done
+    cands+=("floor:$lf")
+    for t in "${cands[@]}"; do
+        case "$t" in floor:*) bf="${floor[$lf]}" tn="the $lf floor ($bf)" ;;
+                     *) bf="-march=${tgt_name[$t]}" tn="${tgt_name[$t]}" ;; esac
+        # shellcheck disable=SC2086
+        base="$(dm $bf)" || { mismatch "$tn: $GCC refuses $bf"; continue; }
         truth=1
         for n in ${lvl_needs[$l]//,/ }; do
-            w="$("$GCC" -march="${tgt_name[$t]}" -m"$n" -dM -E -x c /dev/null 2>&1 | LC_ALL=C sort)" ||
-                { mismatch "level $l at $t: $GCC refuses -m$n"; truth=x; break; }
+            wf="$(enable "$lf" "$bf" "$n")" || { mismatch "level $l at $tn: the check has no enable spelling for '$n'"; truth=x; break; }
+            # shellcheck disable=SC2086
+            w="$(dm $wf)" || { mismatch "level $l at $tn: $GCC refuses $wf"; truth=x; break; }
             [ "$w" = "$base" ] || truth=0
         done
         [ "$truth" = x ] && continue
         if table_admits "$t" "$l"; then got=1; else got=0; fi
         if [ "$got" != "$truth" ]; then
-            mismatch "level $l at ${tgt_name[$t]}: the table $([ "$got" = 1 ] && echo admits || echo refuses) it, $GCC -march=${tgt_name[$t]} $([ "$truth" = 1 ] && echo supplies || echo lacks) its needs (${lvl_needs[$l]}): a feature is $([ "$got" = 1 ] && echo invented || echo missing)"
+            mismatch "level $l at $tn: the table $([ "$got" = 1 ] && echo admits || echo refuses) it, $GCC $bf $([ "$truth" = 1 ] && echo supplies || echo lacks) its needs (${lvl_needs[$l]}): a feature is $([ "$got" = 1 ] && echo invented || echo missing)"
         elif [ "$got" = 1 ]; then admitted=$((admitted + 1))
         else refused=$((refused + 1)); fi
     done
 done
+# rule 6's floor per host family (levels of the family the check must reach); rule 3
+declare -A NEEDS_FLOOR=( [MF_FAM_X86_64]=2 [MF_FAM_AARCH64]=0 )   # x86: w16, w32; aarch64: 0 until N2's row, then 1
 case "$host" in
     ""|MF_NFAMILY) ;;
-    *) [ "$admitted" -ge 1 ] && [ "$refused" -ge 1 ] ||
-           mismatch "level admission compared $admitted admitted and $refused refused (both must be >= 1)" ;;
+    *)  if [ -n "${floor[$host]+x}" ] && [ "${#hostlv[@]}" -ge 1 ]; then
+            [ "$admitted" -ge 1 ] && [ "$refused" -ge 1 ] ||
+                mismatch "level admission compared $admitted admitted and $refused refused (both must be >= 1)"
+        else
+            why="has no level"; [ -n "${floor[$host]+x}" ] || why="has no floor column"
+            famskip=$((famskip + 1)); say "level admission SKIPPED: host family $host $why"
+            [ "${NEEDS_FLOOR[$host]:-0}" = 0 ] ||
+                mismatch "level admission SKIPPED on host family $host, whose floor is ${NEEDS_FLOOR[$host]} levels"
+        fi ;;
 esac
 
 # THE NEEDS SUFFICE (review 2026-11-08 r5 checks-7, [XARCH-NEEDSOK]; the S726
-# closer): admission above proves the table agrees with the compiler about
-# which targets SUPPLY a level's needs; it cannot see a level whose needs are
-# too weak for its own intrinsics (avx declared for avx2 text), because every
-# target that carries the one carries the other. So the level's RENDERED
-# helpers are compiled at this check's floor plus -m<each need> and nothing
-# else (the floor of the controls above; the control is the compiler): they
-# must compile. The text is the kit's, rendered by G2's SIMD generator
-# (memfn/tests/g2/g2_simd_gen.c) at the last level's test_march (the widest
-# level, whose target admits every level), with G2's host region left out.
-# A level's compile keeps the helpers of its stamp and of every level of its
-# family of lesser width (a w32 helper falls through to w16) and the shared
-# bodies and loaders, never the selector or wrapper (host text calling the
-# higher levels). Needs libpcrec.a (LIBPCREC overrides); a missing library
-# or a host family without a floor SKIPS the cell, counted.
+# closer; neon_v.md §8.4 rules 4-5): admission above proves the table agrees
+# with the compiler about which targets SUPPLY a level's needs; it cannot see a
+# level whose needs are too weak for its own intrinsics (avx declared for avx2
+# text), because every target that carries the one carries the other. So each
+# HOST-family level's RENDERED text is compiled at this check's floor +
+# enable(each need) and nothing else (the control is the compiler): it must
+# compile. Another family's level is SKIPPED and counted.
+#
+# THE CELL. Every G2 generator renders at `top`, the widest host-family
+# level's test_march: g2_simd_gen.c (vrun/mfind) and g2_vspan_gen.c (the
+# vector span, on the one-stretch spec line `1 31 none <SET>`: NPOS 31 renders
+# K 30, LO 1). From each, the cell keeps (a) the `#include` lines above its
+# first `G2V KIT TEXT BEGIN` marker (never the rest: on x86 that holds the
+# region's `#pragma GCC target`, which would compile every cell under avx2) and
+# (b) the `^static` blocks between its BEGIN/END markers, read by the NAME
+# GRAMMAR: strip every `__attribute__((...))`, the name is the identifier
+# before the parameter list, a STAMPED helper's name ends `__<stamp>` or
+# `__<stamp>_b`. A level's cell keeps a stamped helper iff its stamp is the
+# level's own or a lesser width's of its family, keeps `__body` and unstamped
+# helpers (g2_simd_gen's loaders), and DROPS selectors and wrappers by the
+# generators' name rules: g2_simd_gen's `g2v_[fc]<N>` and the kit's V selector
+# `<pfx>_mf<N>_vs<i>` (block_span.md §4.1; its callee is a stamped helper a
+# lesser cell drops). Then ONE EXTERN USE PER KEPT FUNCTION,
+# `__typeof__(&f) g2n_use_f = &f;`, so the compiler INSTANTIATES what the cell
+# keeps (gcc and clang never instantiate an unused always_inline chain, every
+# V helper: without it the compile cannot fail on V text, r214 N0-1). A level
+# NO generator renders a helper of its own stamp for is a MISMATCH.
 #
 # A CATCH IS A CHECK FAILURE, NEVER A COMPILER ERROR ON THIS CHECK'S OUTPUT
 # (lane xarchfix, 2026-11-12): each compile's output stays in its own file in
@@ -388,7 +485,7 @@ esac
 # compiler's own error line; a level the kit rendered no helper for is found
 # by the extraction itself and never compiled. A mech arm reads a compiler
 # error in its log as a plant that does not compile ([MECH-NOCOMPILE]).
-NEEDS_FLOOR=2      # level cells compiled when the cell runs: w16 and w32
+V_SET=000000000000ff037e0000007e00000000000000000000000000000000000000   # [0-9A-Fa-f]
 needsok=0 needsskip=0 needskeep=0
 # The first diagnostic of a compiler log, in words (first match wins).
 diag_summary() {
@@ -396,67 +493,99 @@ diag_summary() {
     d="$(grep -m1 -E '(error|warning): ' "$1")"
     [ -n "$d" ] || { printf 'no diagnostic line (exit status only)'; return; }
     fn="$(printf '%s' "$d" | sed -n "s/.*inlining failed in call to .always_inline. .\([A-Za-z0-9_]*\).: target specific option mismatch.*/\1/p")"
+    [ -n "$fn" ] || fn="$(printf '%s' "$d" | sed -n "s/.*always_inline function .\([A-Za-z0-9_]*\). requires target feature.*/\1/p")"
+    [ -n "$fn" ] || fn="$(printf '%s' "$d" | sed -n "s/.*error: .\([A-Za-z0-9_]*\). needs target feature.*/\1/p")"
     if [ -n "$fn" ]; then
         printf 'the intrinsic %s needs an ISA feature these flags do not enable (always_inline target mismatch)' "$fn"
     else
         printf 'the compiler refused the text: %s' "$(printf '%s' "$d" | sed -E 's/^.*(error|warning): //; s/(error|warning):/\1 -/g' | head -c 160)"
     fi
 }
-if [ -n "${floor[$host]+x}" ]; then
+# cut_cell SRC ALLOWED NAMES: rule 5's extraction of one generator's text to
+# stdout; the kept function names, one per line, to NAMES.
+cut_cell() {
+    sed '/G2V KIT TEXT BEGIN/q' "$1" | grep '^#include'
+    awk -v allowed="$2" -v names="$3" '
+        BEGIN { n = split(allowed, a, ","); for (i = 1; i <= n; i++) ok[a[i]] = 1; ok["body"] = 1 }
+        /^\/\* G2V KIT TEXT BEGIN/ { on = 1; next }
+        /^\/\* G2V KIT TEXT END/ { on = 0 }
+        !on { next }
+        { if (!d) { if ($0 !~ /^static/) next; d = 1; buf = ""; nm = ""; l = $0
+              gsub(/__attribute__\(\([^()]*(\([^()]*\))*[^()]*\)\)/, "", l)
+              if (match(l, /[A-Za-z_][A-Za-z0-9_]*\(/)) nm = substr(l, RSTART, RLENGTH - 1)
+              one = ($0 ~ /\{.*\}[ \t]*$/) }
+          buf = buf $0 "\n"
+          if (one || $0 ~ /^}/) { d = 0; keep = 1
+              if (match(nm, /__[a-z0-9]+(_b)?$/)) { s = substr(nm, RSTART + 2); sub(/_b$/, "", s); keep = (s in ok) }
+              else if (nm ~ /^g2v_[fc][0-9]+$/) keep = 0
+              else if (nm ~ /_mf[0-9]+_vs[0-9]+$/) keep = 0
+              if (keep) { printf "%s", buf; if (nm != "") kept[++nk] = nm } } }
+        END { for (i = 1; i <= nk; i++) { printf "__typeof__(&%s) g2n_use_%s = &%s;\n", kept[i], kept[i], kept[i]; print kept[i] > names } }' "$1"
+}
+for l in "${lvls[@]}"; do
+    [ -n "$host" ] && [ -n "${fam_name[$host]+x}" ] && [ "${lvl_fam[$l]}" = "${fam_name[$host]}" ] && continue
+    needsskip=$((needsskip + 1))   # another family's level (N0-7 (a))
+done
+if [ -z "$host" ] || [ "$host" = MF_NFAMILY ]; then
+    :
+elif [ -z "${floor[$host]+x}" ] || [ "${#hostlv[@]}" = 0 ]; then
+    why="has no level"; [ -n "${floor[$host]+x}" ] || why="has no floor column"
+    needsskip=$((needsskip + 1)); famskip=$((famskip + 1)); say "needs suffice SKIPPED: host family $host $why"
+else
     lib="${LIBPCREC:-$here/../../build/libpcrec.a}"
     inc="$here/../include"; g2d="$here/g2"
-    if [ ! -r "$lib" ] || [ ! -r "$g2d/g2_simd_gen.c" ]; then
-        needsskip=1; say "needs-suffice cell SKIPPED (cannot read $lib)"
-    else
-        nd="$(mktemp -d "${TMPDIR:-/var/tmp}/targets-needs.XXXXXX")" || { say "no scratch directory"; finish 2; }
-        top="${lvl_march[${lvls[${#lvls[@]}-1]}]}"
-        if ! "$GCC" -O0 -I "$inc" -o "$nd/gen" "$g2d/g2_simd_gen.c" "$lib" >"$nd/gen.log" 2>&1 ||
-           ! "$nd/gen" 1 24 "$nd" "$top" >>"$nd/gen.log" 2>&1; then
-            needskeep=1
-            mismatch "needs-suffice: the G2 SIMD generator did not build or run at $top: $(diag_summary "$nd/gen.log") (output: $nd/gen.log)"
-        else
-            sites="$nd/g2v_sites.c"
-            head -n "$(( $(grep -n '^#if defined(__clang__)' "$sites" | head -1 | cut -d: -f1) - 1 ))" "$sites" > "$nd/head.c"
-            for l in "${lvls[@]}"; do
-                allowed=""
-                for k in "${lvls[@]}"; do
-                    [ "${lvl_fam[$k]}" = "${lvl_fam[$l]}" ] && [ "${lvl_vw[$k]}" -le "${lvl_vw[$l]}" ] && allowed="$allowed,${lvl_stamp[$k]}"
-                done
-                { cat "$nd/head.c"
-                  awk -v allowed="${allowed#,}" -v own="${lvl_stamp[$l]}" -v miss="$nd/lv_$l.nohelper" '
-                    BEGIN { n = split(allowed, a, ","); for (i = 1; i <= n; i++) ok[a[i]] = 1; ok["body"] = 1 }
-                    /^\/\* G2V KIT TEXT BEGIN/ { on = 1; next }
-                    /^\/\* G2V KIT TEXT END/ { on = 0 }
-                    !on { next }
-                    { if (!d) { if ($0 !~ /^static/) next; d = 1; buf = ""; nm = ""
-                          if (match($0, /[A-Za-z0-9_]+\(/)) nm = substr($0, RSTART, RLENGTH - 1)
-                          one = ($0 ~ /\{.*\}[ \t]*$/) }
-                      buf = buf $0 "\n"
-                      if (one || $0 ~ /^}/) { d = 0; keep = 1
-                          if (nm ~ /__[a-z0-9]+$/) { s = nm; sub(/.*__/, "", s); keep = (s in ok); if (s == own) own_n++ }
-                          else if (nm ~ /^g2v_[fc][0-9]+$/) keep = 0
-                          if (keep) printf "%s", buf } }
-                    END { if (!own_n) print own > miss }' "$sites"
-                } > "$nd/lv_$l.c"
-                if [ -e "$nd/lv_$l.nohelper" ]; then
-                    needskeep=1
-                    mismatch "level $l (stamp ${lvl_stamp[$l]}, needs '${lvl_needs[$l]}'): the kit rendered no helper of stamp ${lvl_stamp[$l]} at $top, so the level cannot be compiled (the kit refuses it at the widest level's target?)"
-                    continue
-                fi
-                mflags="$(printf '%s' "${lvl_needs[$l]}" | sed 's/^/-m/; s/,/ -m/g')"
-                # shellcheck disable=SC2086
-                if "$GCC" -I "$g2d" -O2 -fkeep-inline-functions -fkeep-static-functions -Wno-unused-function \
-                        ${floor[$host]} $mflags -c -o /dev/null "$nd/lv_$l.c" >"$nd/lv_$l.log" 2>&1; then needsok=$((needsok + 1))
-                else
-                    needskeep=1
-                    mismatch "level $l (stamp ${lvl_stamp[$l]}, needs '${lvl_needs[$l]}'): its rendered helpers do not compile at ${floor[$host]} $mflags, so the needs are too weak for its intrinsics: $(diag_summary "$nd/lv_$l.log") (compiler output: $nd/lv_$l.log)"
-                fi
-            done
-        fi
-        if [ "$needskeep" = 1 ]; then rm -f "$nd/gen"; say "needs-suffice scratch kept: $nd"; else rm -rf "$nd"; fi
-        [ "$needsok" -ge "$NEEDS_FLOOR" ] || mismatch "the needs-suffice control compiled $needsok levels (floor $NEEDS_FLOOR)"
+    nd="$(mktemp -d "${TMPDIR:-/var/tmp}/targets-needs.XXXXXX")" || { say "no scratch directory"; finish 2; }
+    top="" tw=0
+    for l in "${hostlv[@]}"; do [ "${lvl_vw[$l]}" -gt "$tw" ] && { tw="${lvl_vw[$l]}"; top="${lvl_march[$l]}"; }; done
+    mkdir -p "$nd/v"
+    if [ -n "${G2_TEXT_DIR:-}" ]; then
+        cp "$G2_TEXT_DIR/g2v_sites.c" "$nd/g2v_sites.c" && cp "$G2_TEXT_DIR/vsites.c" "$nd/v/vsites.c" ||
+            { needskeep=1; mismatch "needs-suffice: G2_TEXT_DIR $G2_TEXT_DIR lacks g2v_sites.c or vsites.c"; }
+    elif [ ! -r "$lib" ] || [ ! -r "$g2d/g2_simd_gen.c" ] || [ ! -r "$g2d/g2_vspan_gen.c" ]; then
+        needsskip=$((needsskip + 1)); say "needs-suffice cell SKIPPED (cannot read $lib or the G2 generators)"
+    elif ! "$GCC" -O0 -I "$inc" -o "$nd/gen" "$g2d/g2_simd_gen.c" "$lib" >"$nd/gen.log" 2>&1 ||
+         ! "$nd/gen" 1 24 "$nd" "$top" >>"$nd/gen.log" 2>&1; then
+        needskeep=1
+        mismatch "needs-suffice: the G2 SIMD generator did not build or run at $top: $(diag_summary "$nd/gen.log") (output: $nd/gen.log)"
+    elif ! "$GCC" -O0 -I "$inc" -I "$g2d" -o "$nd/vgen" "$g2d/g2_vspan_gen.c" "$lib" >"$nd/vgen.log" 2>&1 ||
+         ! { echo "1 31 none $V_SET" > "$nd/v/spec"; "$nd/vgen" "$nd/v/spec" "$nd/v" "$top" >>"$nd/vgen.log" 2>&1; }; then
+        needskeep=1
+        mismatch "needs-suffice: the G2 vector span generator did not build or run at $top: $(diag_summary "$nd/vgen.log") (output: $nd/vgen.log)"
     fi
+    if [ -r "$nd/g2v_sites.c" ] && [ -r "$nd/v/vsites.c" ]; then
+        for l in "${hostlv[@]}"; do
+            allowed=""
+            for k in "${hostlv[@]}"; do
+                [ "${lvl_vw[$k]}" -le "${lvl_vw[$l]}" ] && allowed="$allowed,${lvl_stamp[$k]}"
+            done
+            : > "$nd/lv_$l.names"
+            { cut_cell "$nd/g2v_sites.c" "${allowed#,}" "$nd/lv_$l.names.s"
+              cut_cell "$nd/v/vsites.c" "${allowed#,}" "$nd/lv_$l.names.v"; } > "$nd/lv_$l.c"
+            cat "$nd/lv_$l.names.s" "$nd/lv_$l.names.v" > "$nd/lv_$l.names" 2>/dev/null
+            if ! grep -qE "__${lvl_stamp[$l]}(_b)?\$" "$nd/lv_$l.names"; then
+                needskeep=1
+                mismatch "level $l (stamp ${lvl_stamp[$l]}, needs '${lvl_needs[$l]}'): no G2 generator rendered a helper of stamp ${lvl_stamp[$l]} at $top, so the level cannot be compiled (the kit refuses it at the widest level's target?)"
+                continue
+            fi
+            fl="$(enable "$host" "${floor[$host]}" "${lvl_needs[$l]}")" ||
+                { mismatch "level $l: the check has no enable spelling for its needs '${lvl_needs[$l]}'"; continue; }
+            # shellcheck disable=SC2086
+            if "$GCC" -I "$g2d" -O2 -Wno-unused-function $fl -c -o /dev/null "$nd/lv_$l.c" >"$nd/lv_$l.log" 2>&1; then
+                needsok=$((needsok + 1)); say "needs suffice: level $l (stamp ${lvl_stamp[$l]}) compiled at $fl"
+            else
+                needskeep=1
+                mismatch "level $l (stamp ${lvl_stamp[$l]}, needs '${lvl_needs[$l]}'): its rendered text does not compile at $fl, so the needs are too weak for its intrinsics: $(diag_summary "$nd/lv_$l.log") (compiler output: $nd/lv_$l.log)"
+            fi
+        done
+    fi
+    if [ "$needskeep" = 1 ]; then rm -f "$nd/gen" "$nd/vgen"; say "needs-suffice scratch kept: $nd"; else rm -rf "$nd"; fi
 fi
+# rule 6: the floor applies to the host family UNCONDITIONALLY (a SKIP under a floor > 0 is a MISMATCH)
+case "$host" in
+    ""|MF_NFAMILY) ;;
+    *) [ "$needsok" -ge "${NEEDS_FLOOR[$host]:-0}" ] ||
+           mismatch "the needs-suffice control compiled $needsok levels of host family $host (floor ${NEEDS_FLOOR[$host]:-0})" ;;
+esac
 
-[ "$bad" = 0 ] && say "ok: ${#fams[@]} families, ${#tgts[@]} targets, $ran compared against $GCC -march, $skipped skipped (another family or no needs), host ${host:-none}, $cells host cells ($cskip skipped), level admission $admitted admitted + $refused refused against $GCC, features complete at $fcomp targets over $nv vocabulary tokens, needs suffice at $needsok levels ($needsskip skipped)"
+[ "$bad" = 0 ] && say "ok: ${#fams[@]} families, ${#tgts[@]} targets, $ran compared against $GCC -march, $skipped skipped (another family), host ${host:-none}, $cells host cells ($cskip skipped), level admission $admitted admitted + $refused refused against $GCC, features complete at $fcomp targets over $nv vocabulary tokens, needs suffice at $needsok levels ($needsskip skipped), $famskip host-family legs SKIPPED (rule 3)"
 finish "$bad"
