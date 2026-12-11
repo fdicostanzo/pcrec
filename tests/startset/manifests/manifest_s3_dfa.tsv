@@ -99,3 +99,5 @@ tests/lookaround/product_never.rxt:22	--features lookaround	283f3c3d616229283f3c
 tests/lookaround/product_never.rxt:37	--features lookaround	283f3c3d61626329283f3c21632964
 tests/lookaround/product_never.rxt:47	--features lookaround	283f3c3d615b62635d29283f3c215b62635d2978
 tests/lookaround/product_never.rxt:57	--features lookaround	283f3c3d616129283f3c21612978
+# pinregen (2026-12-11): +1 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/lookaround/d27_restart/lookbehind.rxt:134	--features lookaround	283f3c3d616129627c283f3c21612963
