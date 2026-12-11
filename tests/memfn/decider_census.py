@@ -93,7 +93,9 @@ import tempfile
 # review 2026-11-09 r1 s30a F13).
 LIVE = ["kit_walk(", "< best", "tie_takes", "TIE_", "pick_takes(", "ren_find(",
         "REN_ROWS(ren_", "keys &", "ren_search[", "ren_stream[", "ren_check[", "ren_skel[",
-        "ren_fused[", "wf_support[", "wf_srows["]
+        "ren_fused[", "wf_support[", "wf_srows[",
+        "kit_tie_reseeds(", "kit_tie_exchanges(", "wf_legacy_stream(", "wf_a_choose(",
+        "wf_m_choose("]
 BYPASS = ["< b.v", "<= b.v", "< b->v", "<= b->v", ".v <", "->v <"]
 BACKSTOP = LIVE + BYPASS
 # EXACT hit count (K35, like MEMBER_COUNT): lines holding any BACKSTOP shape.
@@ -109,8 +111,13 @@ BACKSTOP = LIVE + BYPASS
 # plan_frame.md 3.0b (wf_arm_pick's E-stmt row walk, the frame part's fixed
 # RF_FN / RS_CALLER rows read by wf_frame_of and by wf_agree); 68 at
 # block_span.md U1 (R-47, lane bsu1: the T-SPAN walk `kit_walk(&wf_spantable`
-# in wf_stretches, a member).
-HITS = 68
+# in wf_stretches, a member). 66 at window_split.md U3 (O3: the TIE reads
+# `wf_ties[..].to ==` become kit_tie_exchanges/kit_tie_reseeds, kit.h -2, stop -1,
+# margin -1, kit_pick.c +2). 62 at U5 (the accessors: A2/A3 0, decide -2, stop
+# +1, margin +1; A4 -3, ask -4, ren +1; O1 + A5 -1, frame -7, ren +6). 78 at r206 CHECK-1
+# (the five accessor call shapes kit_tie_reseeds( kit_tie_exchanges( wf_legacy_stream(
+# wf_a_choose( wf_m_choose( join LIVE: +8 call sites, +5 prototypes, +3 definitions).
+HITS = 78
 # EXACT, like row_floors.tsv's ROWS_FLOOR (a floor with slack lets rows vanish
 # silently): a unit that moves a decider edits the map AND this number.
 # 50 at 1a; 51 at 1b (tie_over gone; kit_tie_takes' prototype and
@@ -143,7 +150,12 @@ HITS = 68
 # member for one, part_d.md §2.1 item 3; RUN_CALLERS' `translate` with it).
 # 72 at block_span.md U1 (R-47, lane bsu1): T-SPAN's enumerator wf_stretches
 # and its rows wf_spanrows in (the retired wf_span_head if-chain had no row).
-MEMBER_COUNT = 72
+# 73 at window_split.md U3 (O3: kit_tie_exchanges, kit_tie_reseeds in; kit.h's
+# kit_tie_takes prototype row out, the function now static in kit_pick.c).
+# 78 at U5 (the accessors wf_a_choose, wf_m_choose, wf_ren_pieces, wf_legacy_stream
+# in, wf_ren_check excluded). 83 at r206 CHECK-1 (the five accessors' prototypes
+# excluded, kit.h and window.h).
+MEMBER_COUNT = 83
 
 # D: THE RUN CALLERS, EXACT (a call site added or lost is red): callee ->
 # {enclosing definition: uses}: EVERY use of the identifier (a call, an alias, a
@@ -359,6 +371,18 @@ def run_callers_check(src, quiet=False):
     return errs
 
 
+def holder(src, needle):
+    """window_split.md §7.2 F2: the one kit file holding `needle` (a plant is
+    keyed by content, not by a file name a split moves), or None."""
+    hits = []
+    for fn in sorted(os.listdir(src)):
+        if fn.endswith(".c"):
+            with open(os.path.join(src, fn)) as fh:
+                if needle in fh.read():
+                    hits.append(fn)
+    return hits[0] if len(hits) == 1 else None
+
+
 def plant(src, tmp, fname, anchor, opener):
     """A scratch copy of `src` whose `fname` gains an unlisted function
     holding a byte-identical copy of the loop that opens with `opener` and
@@ -429,9 +453,13 @@ def main():
                 (ok() if any("census_reader" in e for e in perr) else
                  bad("run-callers plant %s (a direct call in an unlisted function) did not turn D red" % label))
                 print("run-callers plant %s: %d error(s)" % (label, len(perr)))
-        for fname, anchor, opener in (("window.c", "kit_pick_takes(&best, p->mass", "for ("),
-                                      ("presence.c", "kit_pick_takes(&bw, wm", "for (int w"),
-                                      ("window.c", "kit_pick_takes(&b, c.v", "for (")):
+        for anchor, opener in (("kit_pick_takes(&best, p->mass", "for ("),
+                               ("kit_pick_takes(&bw, wm", "for (int w"),
+                               ("kit_pick_takes(&b, c.v", "for (")):
+            fname = holder(src, anchor)
+            if fname is None:
+                bad("plant `%s`: its anchor is not in exactly one kit file" % anchor)
+                continue
             with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as t:
                 n, why = plant(src, os.path.join(t, "src"), fname, anchor, opener)
                 if why:
@@ -442,6 +470,13 @@ def main():
                 (ok() if planted else
                  bad("plant %s (%d lines, `%s`) did not turn the backstop red" % (fname, n, anchor)))
                 print("plant %s `%s`: %d stray hit(s)" % (fname, anchor, len(planted)))
+        # the APPEND target of C2's and C2r's plants (window_split.md §7.2 F2(b)): the one
+        # file holding the search renderer table, found by content and asserted present, so
+        # a plant never CREATES a file (mode "a" on a missing file would) nor reads a stray
+        # from a file the split deleted
+        tgt = holder(src, "static const ren_search_row ren_search[] = {")
+        if tgt is None:
+            bad("append target missing: no one kit file holds the search renderer table")
         # C2: the bypass plants (no `pick_takes(` text in any of them)
         for label, cmp_line in (("<= b.v", "if (b.pos < 0 || v[j] <= b.v)"),
                                 ("< b.v", "if (b.pos < 0 || v[j] < b.v)"),
@@ -454,12 +489,15 @@ def main():
             if "pick_takes(" in text:
                 bad("bypass plant %s holds the relation's call text" % label)
                 continue
+            if tgt is None:
+                continue
             with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as t:
                 shutil.copytree(src, os.path.join(t, "src"))
-                with open(os.path.join(t, "src", "window.c"), "a") as fh:
+                assert os.path.isfile(os.path.join(t, "src", tgt))
+                with open(os.path.join(t, "src", tgt), "a") as fh:
                     fh.write(text)
                 _, pst, _ = census(os.path.join(t, "src"), rows, count=False)
-                planted = [x for x in pst if x.startswith("window.c:")]
+                planted = [x for x in pst if x.startswith(tgt + ":")]
                 (ok() if planted else bad("bypass plant `%s` (no pick_takes( text) did not turn the backstop red" % label))
                 print("bypass plant `%s`: %d stray hit(s)" % (label, len(planted)))
         # C2r (plan_frame.md 3.0a §5 row (D), S2985): a SECOND renderer list in
@@ -477,10 +515,12 @@ def main():
                 "    return census_find2(REN_ROWS(ren_search), E_FIND, REN_PICK(pick), NULL);\n}\n")
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as t:
             shutil.copytree(src, os.path.join(t, "src"))
-            with open(os.path.join(t, "src", "window.c"), "a") as fh:
-                fh.write(text)
+            if tgt is not None:
+                assert os.path.isfile(os.path.join(t, "src", tgt))
+                with open(os.path.join(t, "src", tgt), "a") as fh:
+                    fh.write(text)
             _, pst, _ = census(os.path.join(t, "src"), rows, count=False)
-            planted = [x for x in pst if x.startswith("window.c:")]
+            planted = [x for x in pst if tgt is not None and x.startswith(tgt + ":")]
             (ok() if len(planted) == 2 else
              bad("renderer-list plant (S2985) turned %d line(s) stray, not its 2 (the copied key "
                  "walk and the REN_ROWS call)" % len(planted)))

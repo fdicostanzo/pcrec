@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # S3535 -- C18 control (3) (block_span.md §10.2, R-47 unit U4): the vector span names a level its target does not admit (the helper and the selector's callee carry the width 64 where the table admits only 32). The text is self-consistent and compiles; the EXCLUSIVITY lint, which now sees the block helper's name (the HELPER regex's name form), reads a helper of no admitted level.
 SAB_ID='S3535-nonadmitted-level-name'
-SAB_FILE='memfn/src/window.c'
+SAB_FILE='memfn/src/window_vform.c'
 SAB_SUITES='simdfloor'
 SAB_DESC='the vector span'\''s level helpers are named for a level the target does not admit, so the exclusivity lint must red'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3535. docs/dev/lanes/bsu4p_report.md carries the lane run.'

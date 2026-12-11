@@ -8,7 +8,7 @@
 # ("the reply's plan list is not the caller's rows") and d27_frame's
 # lists_are_caller_rows are red; run_finder.sh runs the first.
 SAB_ID="S3252-reply-lists-in-kit-storage"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_decide.c"
 SAB_SUITES="memfnfinder"
 SAB_DESC='reply_of points the reply'"'"'s plan lists at kit-owned static storage instead of the caller'"'"'s rows: purity'"'"'s owner check (reply lists == the rows passed) is red'
 SAB_DOC_FIGURE='Validated by plant 2026-11-16 (lane span4kfix, docs/dev/lanes/span4kfix_report.md). Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3252.'

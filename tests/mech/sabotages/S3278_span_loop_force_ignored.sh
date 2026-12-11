@@ -7,7 +7,7 @@
 # differs from the default.
 # Re-aimed by lane bsu1 (R-47 U1, block_span.md §10.2): wf_span_head retired into THE SPAN FORM TABLE (wfS); the plant is now T-force's predicate never holding.
 SAB_ID="S3278-span-loop-force-ignored"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_span.c"
 SAB_SUITES="axesmemfn"
 SAB_DESC="the span form table's T-force never holds: --memfn=span-loop compiles the default, the memfn arm's span-loop=force witness must red"
 SAB_DOC_FIGURE="tests/axes/memfn_arm.py's span-loop=force DIFFER cell (arm axesmemfn): lane forms 2026-11-17, by hand. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3278."

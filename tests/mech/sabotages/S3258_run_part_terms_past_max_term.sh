@@ -10,7 +10,7 @@
 # part of MF_MAX_TERM + 8 unspelled positions must be refused NAMING the term count)
 # is red; run_finder.sh runs it. S3254 is the stretch rule's sibling row.
 SAB_ID="S3258-run-part-terms-past-max-term"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_parts.c"
 SAB_SUITES="memfnfinder"
 SAB_DESC='run_part_terms writes a derived run part of more than MF_MAX_TERM terms (the term rule of the declining row contract removed): the 40-unspelled-position long-run fixture is not refused by the term rule and is red'
 SAB_DOC_FIGURE='Validated by plant 2026-11-16 (lane raisefix, docs/dev/lanes/raisefix_report.md): fx --purity 1 failed. Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3258.'

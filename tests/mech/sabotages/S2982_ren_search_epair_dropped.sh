@@ -10,7 +10,7 @@
 # does not resolve and the resolving-instance floor falls (measured by lane s30a: "mf_form_hash(pair) does not
 # resolve", "9 form instances resolve, under the floor 10").
 SAB_ID="S2982-ren-search-epair-dropped"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_ren.c"
 SAB_SUITES="memfnfinder"
 SAB_DESC='E-find'"'"'s PAIR search renderer row serves no pick: PAIR is not renderable on E-find, its stops go to B-walk'
 SAB_DOC_FIGURE='MEASURED by lane s30a 2026-11-07, planted and reverted by hand (test-memfn-finder red, then green); exact re-run: bash tests/mech/run_sabotage_matrix.sh S2982.'

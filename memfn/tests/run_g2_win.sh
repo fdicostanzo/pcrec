@@ -169,67 +169,67 @@ plant_spec() {
     case "$1" in
     S1400) # the edge guard dropped: a non-core position below the candidate read inside [0, F)
         # (re-aimed at D172 S3: the guard moved into wf_pos_test, which the floor and E-find share)
-        echo 'window.c@@        kb_printf(t, "(%s >= %s + %d \&\& ", rc->C, rc->FL, -d);\n        rc->used |= PARAM_FL;@@        kb_printf(t, "(");' ;;
+        echo 'window_text.c@@        kb_printf(t, "(%s >= %s + %d \&\& ", rc->C, rc->FL, -d);\n        rc->used |= PARAM_FL;@@        kb_printf(t, "(");' ;;
     S1401) # C-run merging singletons: positions one-position spans cover grouped into one compare
-        echo 'window.c@@                join = !p->one_pos \&\& !q->one_pos \&\&@@                join =' ;;
+        echo 'window_verify.c@@                join = !p->one_pos \&\& !q->one_pos \&\&@@                join =' ;;
     S1402) # the MARGIN's direction flipped
-        echo 'window.c@@    return l < r || (l == r \&\& wf_ties[T_MARGIN].to == TIE_RESEED);@@    return l > r || (l == r \&\& wf_ties[T_MARGIN].to == TIE_RESEED);' ;;
+        echo 'window_margin.c@@    return l < r || (l == r \&\& kit_tie_reseeds(T_MARGIN));@@    return l > r || (l == r \&\& kit_tie_reseeds(T_MARGIN));' ;;
     S1403) # a tie flipped: A-mass at a set position to the HIGHER offset
-        echo 'window.c@@    [T_MASS_SET]     = { "A-mass at a set position", TIE_LOWER,@@    [T_MASS_SET]     = { "A-mass at a set position", TIE_HIGHER,' ;;
+        echo 'kit_pick.c@@    [T_MASS_SET]     = { "A-mass at a set position", TIE_LOWER,@@    [T_MASS_SET]     = { "A-mass at a set position", TIE_HIGHER,' ;;
     S1404) # a core position read as outside the core: the plan's LAST tested position
         # (the hoisted bound's upper end; a core position inside the bound is
         # tested by the bound, so a per-position plant there is equivalent)
-        echo 'window.c@@        w->core[i] = (uint8_t)rd_core(d, p);@@        w->core[i] = (uint8_t)(rd_core(d, p) \&\& i + 1 < n);' ;;
+        echo 'window_plan.c@@        w->core[i] = (uint8_t)rd_core(d, p);@@        w->core[i] = (uint8_t)(rd_core(d, p) \&\& i + 1 < n);' ;;
     S1405) # an empty meet inside a core not sent to the floor row
         # (re-anchored at span_pick 1d's cands, the one candidate builder: A-empty's fact is set there)
-        echo 'window.c@@        m->any_empty |= p->core \&\& !count(p->set);@@        m->any_empty |= 0;' ;;
+        echo 'window_cands.c@@        m->any_empty |= p->core \&\& !kit_pos_count(p->set);@@        m->any_empty |= 0;' ;;
     S1406) # C-pin splitting the stretch: the pinned positions not one compare
-        echo 'window.c@@                join = in_pinned(d, o) \&\& in_pinned(d, o - 1);@@                join = 0;' ;;
+        echo 'window_verify.c@@                join = in_pinned(d, o) \&\& in_pinned(d, o - 1);@@                join = 0;' ;;
     S1407) # an untested offset claimed: the class proves one past each tested position
         # RE-ANCHORED 2026-11-16 (lane span4k, MF_CLASS_V 11): the class's rows are the caller's
         # storage `rows`, proof_n of them
-        echo 'window.c@@        for (unsigned x = 0; x < 32; x++) rows[d - MF_PROOF_LO][x] \&= w->set[i][x];@@        for (unsigned x = 0; x < 32; x++) rows[d - MF_PROOF_LO][x] \&= w->set[i][x];\n        if (d + 1 - MF_PROOF_LO < (int32_t)out->proof_n) for (unsigned x = 0; x < 32; x++) rows[d + 1 - MF_PROOF_LO][x] \&= w->set[i][x];' ;;
+        echo 'window_plan.c@@        for (unsigned x = 0; x < 32; x++) rows[d - MF_PROOF_LO][x] \&= w->set[i][x];@@        for (unsigned x = 0; x < 32; x++) rows[d - MF_PROOF_LO][x] \&= w->set[i][x];\n        if (d + 1 - MF_PROOF_LO < (int32_t)out->proof_n) for (unsigned x = 0; x < 32; x++) rows[d + 1 - MF_PROOF_LO][x] \&= w->set[i][x];' ;;
     S1409) # two spans of R's shape in one alternative not refused (the F-8 ruling: R is unique)
-        echo 'window.c@@        if (nrun > 1)\n            return "an alternative states two verify-NO spans@@        if (0)\n            return "an alternative states two verify-NO spans' ;;
+        echo 'window_check.c@@        if (nrun > 1)\n            return "an alternative states two verify-NO spans@@        if (0)\n            return "an alternative states two verify-NO spans' ;;
         # RE-ANCHORED 2026-11-13 (lane partd, R-38 Part D [r3pd FIX-9]): R is identified by ROLE
         # (verify NO, two or more positions), the refusal's words name it
     # R-38 Part D (lane partd; part_d.md rev 4 §5.1 D2, §5.1.1 [r3pd FIX-9], [r2pd P13d]):
     S3116) # p8: `run_shaped` restored for verify-NO spans: R must be all spelled
         # positions, so an R holding a wide position loses its member (DECIDE)
-        echo 'window.c@@        if (run_role(&alt->spans[i])) m->run = (int)i;@@        if (run_role(&alt->spans[i]) && ({ int ok_ = 1; for (unsigned j_ = 0; j_ < alt->spans[i].len; j_++) ok_ &= kit_pos_spelled(alt->spans[i].set[j_]); ok_; })) m->run = (int)i;   /* SABOTAGE S3116 */' ;;
+        echo 'window_cands.c@@        if (run_role(&alt->spans[i])) m->run = (int)i;@@        if (run_role(&alt->spans[i]) && ({ int ok_ = 1; for (unsigned j_ = 0; j_ < alt->spans[i].len; j_++) ok_ &= kit_pos_spelled(alt->spans[i].set[j_]); ok_; })) m->run = (int)i;   /* SABOTAGE S3116 */' ;;
     S3117) # p16: merge takes the verify-YES pinned span as the member before R
         # (R's role lost to the YES span): DECIDE reds where both are stated
-        echo 'window.c@@        if (run_role(&alt->spans[i])) m->run = (int)i;\n    for (unsigned i = 0; i < alt->nspan && m->run < 0; i++)\n        if (pinned_yes(&alt->spans[i])) m->run = (int)i;@@        if (pinned_yes(&alt->spans[i])) m->run = (int)i;   /* SABOTAGE S3117 */\n    for (unsigned i = 0; i < alt->nspan && m->run < 0; i++)\n        if (run_role(&alt->spans[i])) m->run = (int)i;' ;;
+        echo 'window_cands.c@@        if (run_role(&alt->spans[i])) m->run = (int)i;\n    for (unsigned i = 0; i < alt->nspan && m->run < 0; i++)\n        if (pinned_yes(&alt->spans[i])) m->run = (int)i;@@        if (pinned_yes(&alt->spans[i])) m->run = (int)i;   /* SABOTAGE S3117 */\n    for (unsigned i = 0; i < alt->nspan && m->run < 0; i++)\n        if (run_role(&alt->spans[i])) m->run = (int)i;' ;;
     S3118) # the verify-YES pinned span's uniqueness rule dropped: an alternative
         # stating two spelled verify-YES spans is decided (the two-runs control)
-        echo 'window.c@@        if (nyes > 1)@@        if (0)   /* SABOTAGE S3118 */' ;;
+        echo 'window_check.c@@        if (nyes > 1)@@        if (0)   /* SABOTAGE S3118 */' ;;
     S1422) # D172 S3: E-find denied but rendering (`--memfn=no-window-search` ignored): the
         # control's REPORT site renders where it must be refused (window_site.md §5.2)
         # (re-anchored at code review r1 C17: E-find's id is spelled once, WF_FIND_ID)
-        echo 'window.c@@    [E_FIND]    = { e_find_holds,    \&wf_find_ct,  WF_FIND_ID },@@    [E_FIND]    = { e_find_holds,    \&wf_find_ct,  NULL },' ;;
+        echo 'window_frame.c@@    [E_FIND]    = { e_find_holds,    \&wf_find_ct,  WF_FIND_ID },@@    [E_FIND]    = { e_find_holds,    \&wf_find_ct,  NULL },' ;;
     S1423) # D172 S3: D-hors's bound one short (job 581's own plant: `c + K > n` read
         # as `c + K - 1 > n`): the probe and the verify read s[n] (re-aimed at code review
         # r2 R2-7: the bound moved, verbatim but for its indent and `b`, into d_hors_head;
         # re-aimed at the S3 final review's HOUSE-7: d_hors_head writes the shared bound;
         # RE-AIMED 2026-11-24 (lane plantfix, FUW-12): d4b25d950 stored the probed index once,
         # `int ih = w->hix;`, kept in FROM because find_head holds the same bound line)
-        echo 'window.c@@    int ih = w->hix;\n    kb_printf(b, "if (!(%s)) break; ", bound);@@    int ih = w->hix;\n    kb_printf(b, "if (%s + %d > %s) break; ", rc->C, w->chi, rc->N);' ;;
+        echo 'window_find.c@@    int ih = w->hix;\n    kb_printf(b, "if (!(%s)) break; ", bound);@@    int ih = w->hix;\n    kb_printf(b, "if (%s + %d > %s) break; ", rc->C, w->chi, rc->N);' ;;
     # code review r1 C13 (S1424 was the S3 review's fix C plant, withdrawn with it: not reused)
     S1425) # code review r1 C13: D-hors's shift VALUE one too far (sh[b] + 1): a candidate
         # the window's last byte admits is skipped
-        echo 'window.c@@        sh[b] = (uint8_t)t;@@        sh[b] = (uint8_t)(t + 1);' ;;
+        echo 'window_efind.c@@        sh[b] = (uint8_t)t;@@        sh[b] = (uint8_t)(t + 1);' ;;
     S1426) # code review r1 C13: C-run's mask word dropped: a cube stretch compared as its
         # lower bytes (an exact compare), so a candidate holding an upper member fails
         # (re-aimed at code review r2 R2-7: the term building moved into build_runs)
-        echo 'window.c@@        t->mask = exact ? NULL : mask;@@        t->mask = NULL;' ;;
+        echo 'window_efind.c@@        t->mask = exact ? NULL : mask;@@        t->mask = NULL;' ;;
     S1427) # code review r1 C13: the walk's set short one entry (B-walk tests the stop's set
         # less its highest member, a set of two or more), so a candidate whose stop byte is
         # that member is walked past
-        echo 'window.c@@    if (wf_member(rc, b, (unsigned)rc->w->stop_ix)) return -1;@@    { uint8_t t[32]; memcpy(t, rc->w->set[rc->w->stop_ix], 32); for (unsigned x = 256; x-- > 0 \&\& count(t) > 1;) if (in_set(t, x)) { t[x >> 3] \&= (uint8_t)~(1u << (x \& 7)); break; } kb by; kb_init(\&by, rc->art->a); kb_printf(\&by, "%s[%s]", rc->S, p); kit_set_test(b, t, by.p); }' ;;
+        echo 'window_find.c@@    if (wf_member(rc, b, (unsigned)rc->w->stop_ix)) return -1;@@    { uint8_t t[32]; memcpy(t, rc->w->set[rc->w->stop_ix], 32); for (unsigned x = 256; x-- > 0 \&\& kit_pos_count(t) > 1;) if (kit_pos_in(t, x)) { t[x >> 3] \&= (uint8_t)~(1u << (x \& 7)); break; } kb by; kb_init(\&by, rc->art->a); kb_printf(\&by, "%s[%s]", rc->S, p); kit_set_test(b, t, by.p); }' ;;
     S1428) # code review r1 C13: Table B's PAIR in the loop (B-pair) with one stream dropped:
         # both streams search the stop's first byte (re-aimed at code review r2 R2-6: B-pair's
         # members, handed to the shared renderer)
-        echo 'window.c@@    two(w->set[w->stop_ix], m);@@    two(w->set[w->stop_ix], m); m[1] = m[0];' ;;
+        echo 'window_find.c@@    kit_pos_two(w->set[w->stop_ix], m);@@    kit_pos_two(w->set[w->stop_ix], m); m[1] = m[0];' ;;
     S1429) # code review r1 C13: PAIR through the offset-skip function (B-fn; fn-pair's body,
         # the native sites' too) with its second stream searching the first member
         # (re-aimed at code review r2 R2-6: fn-pair's members, handed to the shared renderer)
@@ -250,12 +250,12 @@ plant_spec() {
     S1543) # the S3 final review's EMIT-3: E-find's RAISE dropped (no expression floor):
         # with the test's lower half hoisted into it, a core position below the
         # candidate is read below the subject (layout L's guard page)
-        echo 'window.c@@    } else {\n        kb_printf(b, "if (%s < %d) %s = %d; ", rc->C, -w->clo, rc->C, -w->clo);\n    }@@    } else {\n    }' ;;
+        echo 'window_find.c@@    } else {\n        kb_printf(b, "if (%s < %d) %s = %d; ", rc->C, -w->clo, rc->C, -w->clo);\n    }@@    } else {\n    }' ;;
     S1410) # a full-set position tested: C-bound-yes keeps a verify-YES position whose meet is every byte
         # (the kit manager's wsc3 ruling 1: such a position is the bound alone)
         # (re-anchored at span_pick 1d, which made C-bound an applied step: bound_by; the
         # plant drops the verify-YES case, C-bound-floor still drops its own)
-        echo 'window.c@@        if (full(yes ? p->yset : rd_set(d, p))) plan_drop(d, d->poff[i]);@@        if (!yes \&\& full(rd_set(d, p))) plan_drop(d, d->poff[i]);' ;;
+        echo 'window_verify.c@@        if (kit_pos_full(yes ? p->yset : rd_set(d, p))) plan_drop(d, d->poff[i]);@@        if (!yes \&\& kit_pos_full(rd_set(d, p))) plan_drop(d, d->poff[i]);' ;;
     S1549) # the sp1e review's F1: D-hors's `core` contract the opposite (CM(NOCORE)), the
         # contract fd_find's gate_in now reaches (it states the window family's facts): D-hors
         # refuses every E-find stop, whose core the alternative states, so no site resumes by
@@ -263,12 +263,12 @@ plant_spec() {
         echo 'finder.c@@        MF_ANY, CM(CORED))@@        MF_ANY, CM(NOCORE))' ;;
     S3089) # plan_frame.md 3.0b (X): the reply writes MASK for one frame (E-generic): G2's
         # impossible-cell assertion (MASK 0 anywhere) is red, so the tally reads the field
-        echo 'window.c@@    out->stream = fp->stream;@@    out->stream = fp->erow == E_GENERIC ? MF_WSTREAM_MASK : fp->stream;' ;;
+        echo 'window_ask.c@@    out->stream = fp->stream;@@    out->stream = fp->erow == E_GENERIC ? MF_WSTREAM_MASK : fp->stream;' ;;
     S3090) # 3.0b (Y): E-find's method reported R7w for a PAIR pick: the ids resolve, the bytes
         # are SAME, and G2's class (method's row picks WALK, the text's two memchr frontiers) is red
-        echo 'window.c@@        if (r == E_FIND) fp->method = fx->brow;@@        if (r == E_FIND) fp->method = fx->pick == FF_PAIR ? "R7w" : fx->brow;' ;;
+        echo 'window_ask.c@@        if (r == E_FIND) fp->method = fx->brow;@@        if (r == E_FIND) fp->method = fx->pick == FF_PAIR ? "R7w" : fx->brow;' ;;
     S3091) # 3.0b (Z): fused left NO on B-fn: G2's class (the text calls _ofsskip) is red
-        echo 'window.c@@        fp->fused = MF_WFUSED_FN;\n        fp->search = wsearch_of(fx->fused->search);@@        fp->fused = MF_WFUSED_NO;\n        fp->search = wsearch_of(fx->fused->search);' ;;
+        echo 'window_ask.c@@        fp->fused = MF_WFUSED_FN;\n        fp->search = wsearch_of(fx->fused->search);@@        fp->fused = MF_WFUSED_NO;\n        fp->search = wsearch_of(fx->fused->search);' ;;
     S3092) # 3.0b (AA): frame_row swapped E-find <-> E-generic on REPORT sites: G2's reply-id class
         # is red first (`FAIL: site N: reply id: method's emptiness ...`, run 2026-11-24, review r94
         # CA-7); form class may co-fire on the same site, but the runner prints only the first FAIL
@@ -276,46 +276,46 @@ plant_spec() {
         # and returns a verdict, so the swap rides the answered branch
         # RE-AIMED 2026-11-24 (lane plantfix, FUW-12): 4d00fccfe (span4kfix SEAM-1) wrote the
         # answered branch as statements, reply_frame then rc = 0; the swap follows them
-        echo 'window.c@@            reply_frame(fp, out, rows);\n            rc = 0;@@            reply_frame(fp, out, rows);\n            rc = 0;\n            if (site->site_kind == MF_SK_REPORT \&\& (r == E_FIND || r == E_GENERIC)) snprintf(out->frame_row, sizeof out->frame_row, "%s", r == E_FIND ? "E-generic" : "E-find");' ;;
+        echo 'window_ask.c@@            reply_frame(fp, out, rows);\n            rc = 0;@@            reply_frame(fp, out, rows);\n            rc = 0;\n            if (site->site_kind == MF_SK_REPORT \&\& (r == E_FIND || r == E_GENERIC)) snprintf(out->frame_row, sizeof out->frame_row, "%s", r == E_FIND ? "E-generic" : "E-find");' ;;
     S3093) # 3.0b (AB): plan_test always OWN: G2's table_name population (the hook's own marker
         # g2w_t<id>_<ref>[ matched by offset) is red
-        echo 'window.c@@            if (w->off[k] == d->poff[i]) fp->plan_test[i] = test_of(w, k);@@            if (w->off[k] == d->poff[i]) fp->plan_test[i] = MF_WTEST_OWN;' ;;
+        echo 'window_ask.c@@            if (w->off[k] == d->poff[i]) fp->plan_test[i] = test_of(w, k);@@            if (w->off[k] == d->poff[i]) fp->plan_test[i] = MF_WTEST_OWN;' ;;
     S3096) # 3.0b (AF): stop_test always OWN while plan_test is right: red on G2's B-walk sites
         # whose stop alone is offered (the counted af_walk population). Re-aimed (lane d27fix):
         # the stop's kind is C-table's alone, written out, no longer test_of's
-        echo 'window.c@@        fp->stop_test = w->table[w->stop_ix] ? MF_WTEST_TABLE : MF_WTEST_OWN;@@        fp->stop_test = MF_WTEST_OWN;' ;;
+        echo 'window_ask.c@@        fp->stop_test = w->table[w->stop_ix] ? MF_WTEST_TABLE : MF_WTEST_OWN;@@        fp->stop_test = MF_WTEST_OWN;' ;;
     S3084) # 3.0b (J): a reply's method filled from search's spelling: the id-resolution check
         # (method names a FIND row whose pick is search) is red
-        echo 'window.c@@    snprintf(out->method, sizeof out->method, "%s", fp->method ? fp->method : "");@@    snprintf(out->method, sizeof out->method, "%s", fp->method \&\& *fp->method ? (const char *[]){ "", "LIBC", "LIBC_BACK", "WALK", "PAIR", "HORS" }[fp->search] : "");' ;;
+        echo 'window_ask.c@@    snprintf(out->method, sizeof out->method, "%s", fp->method ? fp->method : "");@@    snprintf(out->method, sizeof out->method, "%s", fp->method \&\& *fp->method ? (const char *[]){ "", "LIBC", "LIBC_BACK", "WALK", "PAIR", "HORS" }[fp->search] : "");' ;;
     S2987) # plan_frame.md 3.0a (L): S-restart's text resumes C += 2, so E-find (every non-HORS,
         # non-B-fn site: B-fn is fused, its function's own loop) and the floor (it reads its
         # stream row) skip candidates; the plant is the shared text, so both S-restart rows carry it
-        echo 'window.c@@    kb_printf(b, "%s++", rc->C);@@    kb_printf(b, "%s += 2", rc->C);' ;;
+        echo 'window_text.c@@    kb_printf(b, "%s++", rc->C);@@    kb_printf(b, "%s += 2", rc->C);' ;;
     S2989) # plan_frame.md 3.0a (N): E-generic's S-restart stream renderer row deleted (keys
         # none; E-find's row stays): the floor has no stream and every floor site is refused
-        echo 'window.c@@{ { E_GENERIC, WF_ST_RESTART, "S-restart", NULL }@@{ { E_GENERIC, 0, "S-restart", NULL }' ;;
+        echo 'window_ren.c@@{ { E_GENERIC, WF_ST_RESTART, "S-restart", NULL }@@{ { E_GENERIC, 0, "S-restart", NULL }' ;;
     S2991) # plan_frame.md 3.0a (P): B-pair's loop-state slot emptied: the frontiers are
         # undeclared, so every B-pair site's text fails to compile (the pair census)
-        echo 'window.c@@    ofs_pair_decl(b, \&t);@@    (void)t;' ;;
+        echo 'window_find.c@@    ofs_pair_decl(b, \&t);@@    (void)t;' ;;
     S2986) # plan_frame.md 3.0a (K): the support table's SHIFT cell for HORS removed: Table S
         # answers ST-none for HORS on E-find, the renderable set drops it and T-FIND never
         # picks it (the hors census falls below its floor; no dense window gets a D-hors table)
-        echo 'window.c@@    { "HORS",      FF_HORS,      WF_ST_SHIFT,@@    { "HORS",      FF_HORS,      0,' ;;
+        echo 'window_ren.c@@    { "HORS",      FF_HORS,      WF_ST_SHIFT,@@    { "HORS",      FF_HORS,      0,' ;;
     S3040) # R-38 K38-2 PLAN (e) (EMIT-3 of code review 2026-11-10 r2 k382a): the in-run stop
         # OVERRIDES a set candidate: where R has one, it is the stop, so a set position cheaper
         # than every position of R loses (the in-run sites' `set` witnesses)
-        echo 'window.c@@    m->has_stop = 1;\n    m->stop = best.key;\n}\n\nstatic int a_floor_holds@@    m->has_stop = 1;\n    m->stop = rs != INT32_MIN ? rs : best.key;\n}\n\nstatic int a_floor_holds' ;;
+        echo 'window_stop.c@@    m->has_stop = 1;\n    m->stop = best.key;\n}\n\nstatic int a_floor_holds@@    m->has_stop = 1;\n    m->stop = rs != INT32_MIN ? rs : best.key;\n}\n\nstatic int a_floor_holds' ;;
     S3041) # R-38 K38-2 PLAN (e): the in-run order reads R's OWN stated sets, not the meet C-meet
         # left at each offset, so a position a set span narrows is not R's stop (the in-run
         # sites' `meet` witnesses)
-        echo 'window.c@@        const wf_pos *p0 = \&m->p[r->start - WF_LO];\n        kit_run_reply rr = KIT_RUN_NONE;@@        const wf_pos *p00 = \&m->p[r->start - WF_LO];\n        static wf_pos pl[MF_WSPAN_POS];\n        for (unsigned j = 0; j < r->len; j++) { pl[j] = p00[j]; memcpy(pl[j].set, r->set[j], 32); }\n        const wf_pos *p0 = pl;\n        kit_run_reply rr = KIT_RUN_NONE;' ;;
+        echo 'window_stop.c@@        const wf_pos *p0 = \&m->p[r->start - WF_LO];\n        kit_run_reply rr = KIT_RUN_NONE;@@        const wf_pos *p00 = \&m->p[r->start - WF_LO];\n        static wf_pos pl[MF_WSPAN_POS];\n        for (unsigned j = 0; j < r->len; j++) { pl[j] = p00[j]; memcpy(pl[j].set, r->set[j], 32); }\n        const wf_pos *p0 = pl;\n        kit_run_reply rr = KIT_RUN_NONE;' ;;
     S3012) # R-38 K38-2a FAM-5 (lane k382afix; MOVED HERE from run_g2_pres.sh by lane s3012fix,
         # 2026-11-24, triage s3012tri_report.md): a_mass_choose's in-run filter deleted, so inside
         # a verify-YES run the stop reads T_MASS_STRETCH directly, not the run decision's. Since
         # [RUN-POS-SET] stage 3 (kit d5f9da41b) the presence family never calls a_mass_choose; the
         # window family's IN-RUN sites do: their DECIDE reds (plant_expect). The twin of
         # tests/mech/sabotages/S3012 (arm g2win), the same edit and the same detector.
-        echo 'window.c@@        if (r \&\& p->stretch \&\& o >= r->start \&\& o < r->start + r->len \&\& o != rs)\n            continue;                   /* inside R: the run decision'"'"'s one */@@        (void)o; (void)rs;' ;;
+        echo 'window_stop.c@@        if (r \&\& p->stretch \&\& o >= r->start \&\& o < r->start + r->len \&\& o != rs)\n            continue;                   /* inside R: the run decision'"'"'s one */@@        (void)o; (void)rs;' ;;
     *) return 1 ;;
     esac
 }

@@ -17,7 +17,7 @@
 # What would close it: an independent libc reading that counts `memcpy(` too, over a B-walk fixture with a
 # run term (plan_frame.md 3.0a deviation, lane report).
 SAB_ID="S2992-wf-libc-union-two-pieces"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_efind.c"
 SAB_SUITES="memfnfinder"
 SAB_DESC='E-find'"'"'s libc union reads the search and stream rows only (the check'"'"'s run compares dropped): libc_free 1 on a B-walk site with run compares'
 SAB_DOC_FIGURE='MEASURED UNDETECTED 2026-11-09 BY HAND after the re-aim, planted by hand on a git archive of lane/memfn-s30a c8d54df7c (lane s30arev, review r1 s30a fixes), built with nice make -j2; 15 patterns x 4 arms compiled by the planted and the clean pcrec and classed: SAME 60 (the witness --memfn=no-fd-d1 abcdef among them); memfnfinder 0fail/3316pass. Earlier: lane s30a 2026-11-07, the same. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S2992.'

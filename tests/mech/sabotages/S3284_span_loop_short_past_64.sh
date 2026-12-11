@@ -7,7 +7,7 @@
 # the default pass's and head 64's answers (the long rows' and the deterministic breaks') and the
 # exact loop pin at heads 32 and 64.
 SAB_ID="S3284-span-loop-short-past-64"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_text.c"
 SAB_SUITES="g2win"
 SAB_DESC="wf_loop's end one short from offset 64 on: the shipped default's own loops skip their last entry, G2's window family must red"
 SAB_DOC_FIGURE="G2's WINDOW family (memfn/tests/run_g2_win.sh, arm g2win), the default pass and head 64: lane formsfixb 2026-11-17. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3284."

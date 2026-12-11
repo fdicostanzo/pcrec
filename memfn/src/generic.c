@@ -107,9 +107,9 @@ int kit_set_test(kb *b, const uint8_t set[32], const char *byte)
 {
     int first = 1, any = 0;
     for (int lo = 0; lo < 256; lo++) {
-        if (!((set[lo >> 3] >> (lo & 7)) & 1)) continue;
+        if (!kit_pos_in(set, (unsigned)lo)) continue;
         int hi = lo;
-        while (hi + 1 < 256 && ((set[(hi + 1) >> 3] >> ((hi + 1) & 7)) & 1)) hi++;
+        while (hi + 1 < 256 && kit_pos_in(set, (unsigned)hi + 1)) hi++;
         if (lo == 0 && hi == 255) { kb_puts(b, "1"); return 0; }
         kb_puts(b, first ? "(" : " || ");
         first = 0;

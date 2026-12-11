@@ -4,7 +4,7 @@
 # no corpus, oracle or G2 pin sees it. The detector is tests/codegen/run_skip_pins.sh (mech arm
 # skippins): the literal counts of the probed/stopped position's spellings in the candidate test.
 SAB_ID="S3500-hors-skip-none"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_find.c"
 SAB_SUITES="skippins"
 SAB_DESC="hors_skip returns -1: D-hors's probe position is re-tested in the candidate test"
 SAB_DOC_FIGURE="tests/codegen/run_skip_pins.sh (arm skippins). Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3500."

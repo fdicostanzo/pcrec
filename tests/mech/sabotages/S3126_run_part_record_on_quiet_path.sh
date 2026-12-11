@@ -2,7 +2,7 @@
 # S3126 -- R-38 Part D D3 (docs/design/memfn/part_d.md rev 4 section 5.1 D3, plant p15; lane partd2).
 # The same plant as memfn/tests/run_g2_pres.sh --plant S3126 (its plant_spec; two copies of the text, held equal by the twin check).
 SAB_ID="S3126-run-part-record-on-quiet-path"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_parts.c"
 SAB_SUITES="g2pres"
 SAB_DESC='the derived run part record is printed on the quiet path too (the define-time query): each site carries two records (D3 reds)'
 SAB_DOC_FIGURE="DESIGNED by lane partd2 2026-11-13; MEASURED by the lane's box gate job (memfn/tests/run_g2_pres.sh --plant S3126, docs/dev/lanes/partd2_report.md). Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3126."

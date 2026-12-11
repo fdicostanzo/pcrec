@@ -52,9 +52,7 @@
 /* The one byte of single-byte SET predicate `p`. */
 static int only_byte(const mf_pred *p)
 {
-    for (int b = 0; b < 256; b++)
-        if ((p->term[0].set[b >> 3] >> (b & 7)) & 1) return b;
-    return -1;
+    return kit_pos_first(p->term[0].set);
 }
 
 /* Is `p` one SET term of exactly one byte at offset 0? */
@@ -62,8 +60,7 @@ static int single_byte(const mf_pred *p)
 {
     if (p->nterm != 1 || p->term[0].kind != MF_T_SET || p->term[0].offset)
         return 0;
-    int n = 0;
-    for (int i = 0; i < 32; i++) n += __builtin_popcount(p->term[0].set[i]);
+    int n = (int)kit_pos_count(p->term[0].set);
     return n == 1;
 }
 

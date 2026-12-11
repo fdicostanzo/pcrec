@@ -5,7 +5,7 @@
 # order field is complemented (an UNKNOWN order 0 goes highest), the byte still breaks an
 # equal order upward, so an equal-mass tie goes to the member EARLIER in pattern order.
 SAB_ID="S1094-set-tie-order-swapped"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/presence.c"
 SAB_SUITES="candoracle"
 SAB_DESC="S980 / PR-7: the set port breaks a mass tie toward the member EARLIER in pattern order; caught by the -e utf8 ba tie witness"
 SAB_EXPECT=DETECTED

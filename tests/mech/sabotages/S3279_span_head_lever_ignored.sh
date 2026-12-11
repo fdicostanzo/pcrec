@@ -7,7 +7,7 @@
 # per-family loop floors (LOOP_FLOORS_<h>, every family at every head: review r35 F13) red.
 # Re-aimed by lane bsu1 (R-47 U1, block_span.md §10.2): wf_span_head retired into THE SPAN FORM TABLE (wfS); the plant is now T-lever's predicate never holding.
 SAB_ID="S3279-span-head-lever-ignored"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_span.c"
 SAB_SUITES="g2win"
 SAB_DESC="the span form table's T-lever never holds: every head pass renders the default, G2's window family's loop floors must red"
 SAB_DOC_FIGURE="G2's WINDOW family (memfn/tests/run_g2_win.sh, arm g2win), the head passes' exact loop pin and loop floors (lane formsfixb 2026-11-17; first by hand, lane forms). Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3279."

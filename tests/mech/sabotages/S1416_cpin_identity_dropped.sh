@@ -16,7 +16,7 @@
 # STRUCTURAL: the witness must stamp the OFFSET-SET form with its model
 # OFFSETS, and reads run-pinned under the plant.
 SAB_ID="S1416-cpin-identity-dropped"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_verify.c"
 SAB_SUITES="prechecks offsetskip"
 SAB_DESC="the window family's C-pin drops its IDENTITY clause (the stop is R's member), so a class-C2 pattern whose stop is a different byte at a different offset than the run's member (\\Bfoo\\B: the stop 'o' at offset 1, not the member 'f') is pinned and takes the run-pinned row instead of staying offset-set-bounded"
 SAB_DOC_FIGURE="Exact re-run command: bash tests/mech/run_sabotage_matrix.sh S1416."

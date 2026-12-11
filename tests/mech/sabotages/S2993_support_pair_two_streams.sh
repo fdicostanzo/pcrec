@@ -12,7 +12,7 @@
 # floor, the kit-grid cards and store rows naming form pair). rows_check.py §R (the B-pair and B-fn witnesses'
 # triples) and §S (the PAIR pin row) are red too (make test's test-memfn-rows; no mech arm runs rows_check).
 SAB_ID="S2993-support-pair-two-streams"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_ren.c"
 SAB_SUITES="memfnfinder"
 SAB_DESC='the support table says PAIR feeds RESTART and SHIFT: Table S answers ST-many on E-find and its B-pair sites move to another frame or form'
 SAB_DOC_FIGURE='MEASURED 2026-11-09 BY HAND, planted by hand on a git archive of lane/memfn-s30a c8d54df7c (lane s30arev, review r1 s30a fixes), built with nice make -j2; 15 patterns x 4 arms compiled by the planted and the clean pcrec and classed: SILENT-MOVE 12, SAME 48, LOUD 0; memfnfinder 17fail/3295pass (form pair unresolved); rows_check 7 failed. Earlier: lane s30a LOUD (the witnesses refused) before F1. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S2993.'

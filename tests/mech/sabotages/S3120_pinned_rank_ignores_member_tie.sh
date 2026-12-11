@@ -8,7 +8,7 @@
 # refuses the define (D27 witness W1). No pcrec byte moves (pcrec states no lever). The detector is the
 # D27 frame suite (tests/memfn/d27_frame/): its no_fenced_defect_refusal check on every lever site.
 SAB_ID="S3120-pinned-rank-ignores-member-tie"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_legacy.c"
 SAB_SUITES="memfnd27frame"
 SAB_DESC='translate ranks a pinned run under the art'"'"'s tie, not its member'"'"'s: under run-tie-left a lawful verify-NO site refuses its define through the ranking'"'"'s invariant (D27 finding F1)'
 SAB_DOC_FIGURE='Validated by plant (lane d27fix, docs/dev/lanes/d27fix_report.md), by hand on a copy of the tree: D27_QUICK=1 tests/memfn/d27_frame/run.sh red. Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3120.'

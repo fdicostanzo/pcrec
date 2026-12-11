@@ -580,18 +580,12 @@ static void fd_decide(fd_x *q, int slot, const gate_in *in, const gate_tctx *tc,
 
 /* ---- the site facts --------------------------------------------------------------- */
 
-static unsigned popcount256(const uint8_t s[32])
-{
-    unsigned n = 0;
-    for (unsigned i = 0; i < 32; i++) n += (unsigned)__builtin_popcount(s[i]);
-    return n;
-}
 
 /* The facts of a stop SET at offset `off`: span 0 at or past the candidate,
  * else a CONTEXT stop where it is one byte (no span 0). */
 static void set_facts(fd_x *q, const uint8_t set[32], int32_t off)
 {
-    q->members = popcount256(set);
+    q->members = kit_pos_count(set);
     if (off < 0) {
         if (q->members == 1) q->facts |= SF_CONTEXT_STOP;
         return;
@@ -853,7 +847,7 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
         if (pk.dominated == 1) q.facts |= SF_PROVEN;
         q.facts |= SF_PRES_SPLIT;       /* every span: a set member, or the run */
         if (member) {
-            q.members = popcount256(sp->term[0].set);
+            q.members = kit_pos_count(sp->term[0].set);
             if (pk.set_leads == 1 && (int)i == pk.set_pick) q.facts |= SF_SET_RARER;
         } else if (noscan) {
             q.facts |= SF_RUN_NOSCAN;
@@ -923,8 +917,7 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
     memset(covered, 0, sizeof covered);
     if (run >= 0 && cls->pres[run].verify)
         for (unsigned j = cls->run.ver_lo; j < (unsigned)cls->run.ver_lo + cls->run.ver_len; j++) {
-            unsigned m = 0;
-            for (unsigned x = 0; x < 32; x++) m += (unsigned)__builtin_popcount(rs->set[j][x]);
+            unsigned m = kit_pos_count(rs->set[j]);
             if (m == 1)
                 for (unsigned x = 0; x < 32; x++) covered[x] |= rs->set[j][x];
         }
@@ -934,10 +927,8 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
         if (!k->verify) continue;
         if ((int)i == run) { k->order = FD_ORDER_RUN; continue; }
         if ((int)i == head) continue;
-        int b = -1;
-        for (unsigned x = 0; x < 256 && b < 0; x++)
-            if (s->pspans[i].term[0].set[x >> 3] >> (x & 7) & 1) b = (int)x;
-        if (b >= 0 && (covered[b >> 3] >> (b & 7) & 1)) { k->verify = 0; continue; }
+        int b = kit_pos_first(s->pspans[i].term[0].set);
+        if (b >= 0 && kit_pos_in(covered, (unsigned)b)) { k->verify = 0; continue; }
         k->order = FD_ORDER_REST;
     }
 #ifdef MF_TRACE
@@ -951,7 +942,7 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
                     art->trace_id, handle, i,
                     kind_name(kind_cl(s->site_kind)) ? kind_name(kind_cl(s->site_kind)) : "UNSTATED",
                     sp->need == MF_OPTIONAL ? "OPTIONAL" : "REQUIRED",
-                    (int)i != run ? popcount256(sp->term[0].set) : 0u,
+                    (int)i != run ? kit_pos_count(sp->term[0].set) : 0u,
                     rows[i]->id, led[i] ? "+P4" : "", k->verify, k->proven_by, k->member,
                     k->order, fb_name[rows[i]->basis], mode == FD_PRES_ASK ? "ask" : "define");
         }
