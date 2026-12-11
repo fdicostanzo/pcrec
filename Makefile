@@ -406,6 +406,7 @@ $(KS_STORES:%=gen-%): gen-%: $(FIND_STAGE0)/ksgen
 	@mv $(KS_TABLE_$*).tmp $(KS_TABLE_$*)
 
 $(BUILD_DIR)/libpcrec.a: $(LIBOBJS) $(KITOBJS) $(SHAREDOBJS)
+	@rm -f $@
 	ar rcs $@ $^
 
 $(BUILD_DIR)/pcrec: cli/main.c $(BUILD_DIR)/libpcrec.a lib/pcrec.h src/core/axes.def src/core/internal.h $(FACTS_HDRS)
