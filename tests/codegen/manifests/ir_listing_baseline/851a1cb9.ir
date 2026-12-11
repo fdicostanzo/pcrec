@@ -1,4 +1,4 @@
-# pcrec VM program listing (DD-8; docs/design/engine_m4.md S10)
+# pcrec VM program listing (DD-8; docs/design/backtracking_vm/engine_m4.md S10)
 #
 # Produced BY the emitter's own walk, not by a second walk over the
 # AST: every row below was written by the same call that wrote the

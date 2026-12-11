@@ -9894,7 +9894,7 @@ static void vm_render_listing(Vm *v, StrBuf *o, const VmStamp *st)
         if (v->ev[i].k == VE_CALLOUT) ncallout++;
     }
 
-    pcrec_sb_puts(o, "# pcrec VM program listing (DD-8; docs/design/engine_m4.md S10)\n");
+    pcrec_sb_puts(o, "# pcrec VM program listing (DD-8; docs/design/backtracking_vm/engine_m4.md S10)\n");
     pcrec_sb_puts(o, "#\n");
     pcrec_sb_puts(o, "# Produced BY the emitter's own walk, not by a second walk over the\n");
     pcrec_sb_puts(o, "# AST: every row below was written by the same call that wrote the\n");
