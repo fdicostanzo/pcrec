@@ -40,8 +40,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [DESIGN-DIRS] STATE:started — docs/design gets family subdirectories; a reference-rewriting move tool, pilot then batches
   filed: 2026-12-06 owner (design-dirs: "the directory is a bit too flat. We should at least start to put related docs into subdirectories."; design-map: "ok")
-  status (2026-12-06): map docs/dev/design_dirs/map_2026-12-06.md; lane designmove builds the tool and moves findall_iterator (dry run)
-  next: checkers/ after k177fix and the U2f tests land; then batches B1-B4 per the map; predicates/ is the pred session's (M-15)
+  status (2026-12-11): 6 families moved (findall_iterator, checkers, inline_c, variables_and_replace, backtracking_vm, dfa_engine; 9165623e9); kit_notes/literal_scan wait on the decisions census (21 addenda lack provenance rows); code-dir map code_map_2026-12-11.md, 5 guides de-bulked
+  next: the census provenance rows, then kit_notes + literal_scan; batches B2-B4 per the map; a code-tree mode for scripts/design_move (design round first) before any code move (the kit's memfn/ moves wait on it); predicates/ is the pred session's (M-15)
   refs: docs/dev/design_dirs/; [pred-in] M-15
 - [DFA-MIN-FAST] STATE:started — DFA minimization is quadratic on large counted repeats; make it n log n
   filed: 2026-11-13 manager (Frank: "It should be microseconds or at least under a second ... running some check nonlinearly"; "Agree" to filing it separately)
