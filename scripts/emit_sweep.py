@@ -1960,10 +1960,12 @@ def distinct_patterns(patterns, every=1):
 # the arm's compiles are compared with it set aside. A side whose arm writes
 # no such text (a build before U3, or a non-SIMD arm) sets nothing aside.
 # The control's EXPECTATION comes from the target table (target_row /
-# target_declares_text), not from the output it checks: a target that
-# declares text but wrote none fails (a vacuous arm); one that declares none
-# (the portable target: generic, armv8-a until the NEON row) and wrote none
-# passes; one that declares none and wrote some fails. Without a tree there
+# target_expects_text), not from the output it checks, and keyed on the level
+# table (does the target admit a SIMD level) and the family column, never on
+# the text columns: a target that admits a level but wrote no text fails (a
+# vacuous arm; armv8-a once its NEON row lands is held to this by the same
+# rule); the portable target (no family) must write none; a family target
+# with no level yet (armv8-a today, which writes its family guard) is free. Without a tree there
 # is no table and every `=` arm must write text, as before.
 TARGET_CONTROL = b"a"
 TARGET_STAMP_RE = re.compile(rb"^#define \w+_(?:TARGETS|SIMD_GUARDED_BYTES) [^\n]*\n", re.M)
@@ -1998,7 +2000,10 @@ def target_table(tree):
                            capture_output=True, text=True, timeout=120)
         if r.returncode != 0:
             sys.exit("emit_sweep: the levels dumper did not build:\n" + r.stderr)
-        return target_text.read_table(exe)[1]
+        try:
+            return target_text.read_table(exe)
+        except (IndexError, ValueError, subprocess.CalledProcessError) as e:
+            sys.exit(f"emit_sweep: the levels dumper's table did not parse ({e!r})")
 
 
 def target_row(targets, flag):
@@ -2011,10 +2016,18 @@ def target_row(targets, flag):
     return None
 
 
-def target_declares_text(row):
-    """True when the kit's table gives the row target text (region open or
-    close, family guard); the portable target declares none by design."""
-    return bool(row["open"] or row["close"] or row["guard"])
+def target_expects_text(row, levels):
+    """What the arm's target must write, from facts that are NOT the text
+    columns the output is made from: True when the level table admits at least
+    one SIMD level for the row (target_text.admitted: family and features
+    against each level's needs); False when the target has no family at all
+    (the portable target: nothing can be written); None when it has a family
+    but no level yet (armv8-a before its NEON row: its family guard may be
+    written, nothing is required). A vanished text row cannot empty both the
+    expectation and the output."""
+    if target_text.admitted(row, levels):
+        return True
+    return False if row["family"] == "-" else None
 
 
 def same_but_target(ta, tb, fixed_a, fixed_b, targets):
@@ -2076,19 +2089,19 @@ def sweep_arms(arms, pats, bin_a, bin_b, timeout, jobs, tree=None):
             results[(base, flag, stream)] = ArmResult(base, flag, stream)
     manifests = {k: v[2] for k, v in DIFFER_PINS.items() if v[2] is not None}
     fixed = {}   # (side, base, flag) -> the arm's measured target text (U3)
-    targets = target_table(tree) if tree and any("memfn-simd" in f for _, _, f in arms) else ()
+    levels, targets = (target_table(tree) if tree and any("memfn-simd" in f for _, _, f in arms)
+                       else ([], []))
     for base, base_args, flag in arms:
         if "memfn-simd" in flag:
             fixed[(0, base, flag)] = target_fixed_text(bin_a, base_args, flag, timeout)
             fixed[(1, base, flag)] = (fixed[(0, base, flag)] if mirror else
                                       target_fixed_text(bin_b, base_args, flag, timeout))
             if "memfn-simd=" in flag:
-                # the expectation is the TARGET TABLE's own fact (the kit's
-                # declared open/close/guard text for the named row), never the
-                # kit's output alone: a target that declares text must write
-                # it (else the arm is vacuous), one that declares none (the
-                # portable target) must write none. No table (no tree) or no
-                # row of that name: today's rule, text required.
+                # the expectation is the level table's fact (target_expects_text),
+                # never the kit's text columns or output: an admitted level
+                # must write text (else the arm is vacuous), the portable
+                # target must write none. No table (no tree) or no row of that
+                # name: today's rule, text required.
                 row = target_row(targets, flag)
                 wrote = (bool(fixed[(0, base, flag)]), bool(fixed[(1, base, flag)]))
                 if row is None:
@@ -2097,8 +2110,8 @@ def sweep_arms(arms, pats, bin_a, bin_b, timeout, jobs, tree=None):
                         print(f"emit_sweep: arm {flag}: no target-table row of that name; "
                               "target text required", file=sys.stderr)
                 else:
-                    want = target_declares_text(row)
-                if any(w != want for w in wrote):
+                    want = target_expects_text(row, levels)
+                if want is not None and any(w != want for w in wrote):
                     sys.exit(f"emit_sweep: arm {flag} "
                              + ("wrote no target text on the control pattern" if want else
                                 "wrote target text its table row does not declare"))
