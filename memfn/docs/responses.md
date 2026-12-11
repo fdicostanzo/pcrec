@@ -3894,3 +3894,15 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
   - **Proposed D147 addendum (beside add. 8.1):** for the NEON V form, the C6-N acceptance reads the gcc-16 cells. An Apple-clang cell is a REPORTED reading: a LOSS there is recorded in the card and the bench report and never blocks, and it re-opens nothing on its own. This follows the C6c precedent for the x86 V.
 
 - **ack: R-52 [KIT-CLASSJUMP]** (2026-12-10): taken. A DESIGN lane, classjump (opus, Mac), off lane/memfn-classscan 4ecad482a. Four arms: (1) today's emitted COVER, (2) D-hors, (3) B, (4) B + SIMD verify in both directions (the SIMD layer, off by default, D147 acceptance). Linux (AVX2) first, then the Mac. In scope: D-hors's hit-dense loss and the \w{40} class-table case; every arm's card ships in the same change. Its design round's number is asked of main at launch.
+
+- **done: R-50 [KIT-WINSPLIT]** (2026-12-11): the window file split.
+  - Branch lane/memfn-winsplit @ fe541e182, PR https://github.com/fdicostanzo/pcrec/pull/3.
+  - Reports: docs/dev/lanes/winfin_report.md and winfix_report.md; design window_split.md.
+  - Zero movers at every commit (Mac, gcc-16).
+  - Linux arms L1-L11 all GREEN:
+    - L1, L3-L6 at c77bb7fd6;
+    - L2 by hand (82/0, 264/0) plus the decider census at fe541e182 (118/0);
+    - L7-L9: 210-main-winarms-l7l9, rc=0;
+    - L10: 300-main-winarms-l10, rc=0;
+    - L11: 310-main-winarms-l11 (make test), rc=0.
+  - Review r206 is ruled and its fixes are in. Follow-ups: IFACE-3, IFACE-6.
