@@ -150,7 +150,7 @@ static Ast *mline_ctx(Ctx *cx, uint16_t fn, size_t at)
     if (nc->nl_bytes != 1)
         pcrec_ctx_fail(cx, at, "(?m)%c under newline convention %s is not built "
                        "yet: its newline is %u bytes, which needs a multi-offset "
-                       "context (docs/design/ctx_span.md UL-e)",
+                       "context (docs/design/kit_notes/ctx_span.md UL-e)",
                        fn == CTXFN_MLINE_BOL ? '^' : '$', nc->name, nc->nl_bytes);
     PcrecCpSet s;
     pcrec_cpset_init(&s, &cx->arena);
