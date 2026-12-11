@@ -1,0 +1,20 @@
+oracle_test: cases 390195, version runs 3901950 (versions B B4 B4b B4f B4h x 2 guard layouts), mismatches 0
+oracle rc=0
+CJ_HEAD=0: oracle_test: cases 390195, version runs 3901950 (versions B B4 B4b B4f B4h x 2 guard layouts), mismatches 0
+CJ_HEAD=1: oracle_test: cases 390195, version runs 3901950 (versions B B4 B4b B4f B4h x 2 guard layouts), mismatches 0
+CJ_HEAD=4: oracle_test: cases 390195, version runs 3901950 (versions B B4 B4b B4f B4h x 2 guard layouts), mismatches 0
+CJ_HEAD=7: oracle_test: cases 390195, version runs 3901950 (versions B B4 B4b B4f B4h x 2 guard layouts), mismatches 0
+MUTANT back_lane_lowest: killed ( mismatches 37215)
+MUTANT back_clamp_below_p: killed ( mismatches 15870)
+MUTANT fwd_lane_lowest: SURVIVED (oracle_test: cases 390195, version runs 3901950 (versions B B4 B4b B4f B4h x 2 guard layouts), mismatches 0)
+MUTANT fwd_lane_plus1: killed ( mismatches 1395)
+MUTANT fwd_no_tail: killed ( mismatches 69199)
+MUTANT fwd_tail_past_end: killed (rc 138, fault)
+MUTANT b4_no_last_guard: killed (rc 138, fault)
+MUTANT b4_resume_m: SURVIVED (oracle_test: cases 390195, version runs 3901950 (versions B B4 B4b B4f B4h x 2 guard layouts), mismatches 0)
+MUTANT b4_resume_m+2: killed ( mismatches 4501)
+MUTANT b4_fwd_from_e: killed ( mismatches 5783)
+MUTANT b4_jump_K+1: killed ( mismatches 4762)
+MUTANT b4h_head_resume_q-1: killed ( mismatches 7357)
+MUTANT b4h_simd_from_e: killed ( mismatches 1497)
+MUTANT b4b_known_over: killed ( mismatches 179)

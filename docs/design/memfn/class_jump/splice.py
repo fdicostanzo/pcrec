@@ -1,0 +1,66 @@
+"""splice.py RDIR CELL K CLASS -- B's UNROLLED-verify variants on pcrec's rendered cover site
+(DIRECTIONAL evidence, class_jump.md §4.3). Reads RDIR/a_CELL.c (classscan/render.sh's byte-skip
+cover) and, as classscan/splice.py does, replaces ONLY the scan statement of rx__search:
+
+  bf_CELL.c  B-front: B's probe of s[p+K-1] (a miss jumps K: p = e+1); on a hit the window's other
+             K-1 positions tested FRONT to back as ONE unrolled chain of `if` (the kit's && chain's
+             order and size); a failure at p+i resumes at p+i+1 (any start in [p, p+i] covers it).
+  bu_CELL.c  B-unrolled-reverse: the same, the chain BACK to front from e-1 (no remembered
+             members: the chain is a constant text); a failure at e-1-i resumes at e-i.
+  bft/but_CELL.c (h, w): the same with CS_IN a 256-byte membership table (classscan's BT spelling).
+
+CS_IN is pcrec's own predicate lifted from the skip loop (classscan/splice.py's method).
+"""
+import os
+import re
+import sys
+
+MEMBERS = {
+    'd': lambda b: 48 <= b <= 57,
+    'h': lambda b: 48 <= b <= 57 or 97 <= b <= 102,
+    'w': lambda b: 48 <= b <= 57 or 65 <= b <= 90 or 97 <= b <= 122 or b == 95,
+}
+d, cell, K, cls = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
+inm = MEMBERS[cls]
+src = open(os.path.join(d, 'a_%s.c' % cell)).read()
+m = re.search(r'    scan_position = \(\{ .*? \}\);\n', src)
+assert m, 'no scan statement'
+stmt = m.group(0)
+pm = re.search(r'while \(rx_mf1_c < rx_mf1_n && !\((.*?)\)\) rx_mf1_c\+\+;', stmt)
+assert pm, 'no skip loop'
+pred = pm.group(1)
+assert '(rx_mf1_c + %d < rx_mf1_n)' % (K - 1) in stmt, 'K mismatch'
+fn = src.index('int rx__search(const unsigned char *subject, size_t subject_length, size_t search_from, ptrdiff_t (*capture_spans)[2])\n{')
+ins = src.rindex('#ifndef __has_attribute', 0, fn)
+
+
+def body(order, IN):
+    """the scan as one statement expression: probe, then the unrolled chain in `order`"""
+    t = ['({ const unsigned char *s = (const unsigned char *)(subject); size_t n = subject_length; '
+         'size_t p = scan_position, r = n; if (n >= %d) { const size_t last = n - %d; '
+         'while (p <= last) { const size_t e = p + %d; if (!(%s)) { p = e + 1; continue; } ' % (K, K, K - 1, IN('s[e]'))]
+    for i in range(K - 1):
+        if order == 'f':
+            t.append('if (!(%s)) { p += %d; continue; } ' % (IN('s[p + %d]' % i), i + 1))
+        else:
+            t.append('if (!(%s)) { p = e - %d; continue; } ' % (IN('s[e - %d]' % (i + 1)), i))
+    t.append('r = p; break; } } r; })')
+    return ''.join(t)
+
+
+def write(name, helpers, IN, order):
+    out = src[:ins] + helpers + src[ins:]
+    out = out.replace(stmt, '    scan_position = %s;\n' % body(order, IN), 1)
+    open(os.path.join(d, '%s_%s.c' % (name, cell)), 'w').write(out)
+
+
+P = lambda e: pred.replace('rx_mf1_s[rx_mf1_c]', '(%s)' % e)
+write('bf', '', P, 'f')
+write('bu', '', P, 'u')
+if cls in ('h', 'w'):
+    itab = ', '.join('1' if inm(b) else '0' for b in range(256))
+    th = 'static const unsigned char cj_in_tab[256] = { %s };\n' % itab
+    T = lambda e: 'cj_in_tab[%s]' % e
+    write('bft', th, T, 'f')
+    write('but', th, T, 'u')
+print('splice %s: K %d class %s; wrote bf bu%s' % (cell, K, cls, ' bft but' if cls in 'hw' else ''))
