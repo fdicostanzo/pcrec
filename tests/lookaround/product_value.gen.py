@@ -1,5 +1,5 @@
 HEAD='''# tests/lookaround/product_value.rxt -- [CHECKERS] U2e-2 (c) THE ACCEPT VALUE
-# (docs/design/checkers.md, "U2e-2: the emitter", item (c) and gate item 3a):
+# (docs/design/checkers/checkers.md, "U2e-2: the emitter", item (c) and gate item 3a):
 # the SECOND emitter commit's own file. Every block is a lookaround hosted as
 # a checker PRODUCT whose accept ends the match `adist` bytes away from the
 # position the scan accepts at: the accept cell carries `1 + adist`, the

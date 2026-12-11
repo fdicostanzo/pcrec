@@ -39,7 +39,7 @@ RELEVANT; if not, say why in one line.
   (`docs/dev/lanes/<lane>_report.md`) and edit the note in a separate,
   deliberate revision; mark corrections inline with the panel/round tag.
 - `*_d27_extract.md` files (`la_d27_extract.md`, `sr_d27_extract.md`,
-  `utf8_d27_extract.md`, `checkers_d27_extract.md` [CHECKERS] U2f) are the D27 blinded extracts of a
+  `utf8_d27_extract.md`, `checkers/checkers_d27_extract.md` [CHECKERS] U2f) are the D27 blinded extracts of a
   design note: regenerate ONLY by re-cutting from the source; never edit them
   independently of it.
 - `*_impl/` and `*_measurements/` directories are kept separate from the
@@ -110,7 +110,7 @@ Modules (design notes with `*_measurements/` siblings)
 - `predicates/` — the predicate language as three base + details pairs (core, library, parked; own CLAUDE.md); `predicates_draft.md` stays the source until a section converts.
 - `rx_module.md` — patterns without rx literals: an `rx` construct module, a sequence operator (item 21; PROPOSED).
 - `dfa_captures_research.md` — [ENG-TDFA] captures without the VM.
-- `checkers_arch.md`, `checkers.md` — [CHECKERS] arch note; design (+ `checkers_model/`); `eng_compose_arch.md` — [ENG-COMPOSE] arch.
+- `checkers/` — checkers design notes; its CLAUDE.md lists the files.
 - `min_fast.md` + `min_fast/` — [DFA-MIN-FAST] design (PR-1).
 - `data_plan.md` — [DATA-PLAN] large data paid only where used, shared where repeated: pcrec's own UCD tables (A) and Unicode data in matchers (B) (PROPOSED); `data_plan/` — its instruments.
 - `uprop_more.md` — [UPROP-MORE] `\p{}` binary properties + Bidi_Class (PCRE2 catch-up) and Block/Age (extension) design (PROPOSED).

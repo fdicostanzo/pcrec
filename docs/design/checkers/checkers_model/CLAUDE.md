@@ -1,4 +1,4 @@
-# docs/design/checkers_model/ — literal model of checkers.md Part 3 (evidence, not built code)
+# docs/design/checkers/checkers_model/ — literal model of checkers.md Part 3 (evidence, not built code)
 
 The rules of `../checkers.md` Part 3 (the checker product, the obligation tables, priming, the reverse
 pass) executed literally in Python and compared against libpcre2 10.46. Written by r126's SIMULATE critic;

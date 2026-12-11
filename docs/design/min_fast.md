@@ -34,7 +34,7 @@ Below the trigger (`.claude/skills/pcrec-architect/SKILL.md` §2, §5 last part)
 
 **The site.** There is ONE decision site: the refinement loop inside `pcrec_minimize_dfa` (`src/opt/minimize.c:75`, loop :140-182). `grep -rn "pcrec_minimize_dfa" src cli lib` finds it and names one caller, `pcrec_build_min_dfa` at `src/opt/dfamemo.c:156`. Beside it sits one shared primitive, which the ACCEPTED graph-form architecture note already proposes.
 
-**Class and register.** Class: SHARED, register row PR-1 (`docs/design/checkers_arch.md` site S10, "Register rows looked up" row PR-1: "one partition-refinement primitive ... rides [DFA-MIN-FAST]"). Register rows matched in `docs/dev/guide/architecture.md`'s ride-along register: NONE. `grep -n "minimize\|refine_by\|partition\|dfa.c\|PR-1" docs/dev/guide/architecture.md` hits no register row 1-51. PR-1 is a PROPOSED row that lives in the graph-form note until the manager registers it.
+**Class and register.** Class: SHARED, register row PR-1 (`docs/design/checkers/checkers_arch.md` site S10, "Register rows looked up" row PR-1: "one partition-refinement primitive ... rides [DFA-MIN-FAST]"). Register rows matched in `docs/dev/guide/architecture.md`'s ride-along register: NONE. `grep -n "minimize\|refine_by\|partition\|dfa.c\|PR-1" docs/dev/guide/architecture.md` hits no register row 1-51. PR-1 is a PROPOSED row that lives in the graph-form note until the manager registers it.
 
 **No remodel lands first.** The site is one function in one file. Its only input is a built `Dfa`, and its only output is the same `Dfa` with fewer states. The primitive is added beside it, the loop is replaced in place, and the renumber-and-rebuild code after the loop (:184-237) is kept verbatim. The arch note's own ruling agrees: "Remodels that land first: None" (RM-1 became PR-1, riding this row).
 
@@ -64,7 +64,7 @@ Below the trigger (`.claude/skills/pcrec-architect/SKILL.md` §2, §5 last part)
    - Measurable form: count the hand-written refinement loops in `src/`, by this note's definition (split a universe by a family of sets or signatures, numbered by lowest member). There are 3 at base: Moore's loop, `refine_by`'s remap (dfa.c:122), and `pcrec_clskit_atoms`' signature interning (src/gen/clskit.c:492-523). B2 leaves 2. [REFINE-BY-PRIM] leaves 1, namely `pcrec_clskit_atoms`, excluded by name for the reason in the refiner table.
 4. **The seam takes a per-transition operation list without a rebuild.**
    - Who: [ENG-TDFA] / checkers U5.
-   - Source [r128 READINESS-10]: `docs/design/checkers.md` rev 1 :357: "YES, the refinement takes a per-transition operation list: the signature of a state becomes (accept record via `accept_same`, for each class: (target block, op-list id))".
+   - Source [r128 READINESS-10]: `docs/design/checkers/checkers.md` rev 1 :357: "YES, the refinement takes a per-transition operation list: the signature of a state becomes (accept record via `accept_same`, for each class: (target block, op-list id))".
    - Measurable form: the primitive's input names transitions as (tail, LABEL, head), with the label an opaque int the caller interns. Adding op lists changes only how minimize.c interns labels, and zero lines in the primitive.
 5. **Each slow phase gets a compile-time witness.**
    - Who: Frank 2026-11-13; source [r128 READINESS-1]: plan.md row [DFA-MIN-FAST] body.
@@ -355,17 +355,17 @@ int pcrec_refine_coarsest(Scope *sc, const PcrecRefineIn *in, int *block_of);
 | `ctx_atoms` (:381) | groups classes by context membership vector, atoms SORTED by vector value, with the empty vector present even when unrealized | NO | [r128 COMPLEXITY-5: reason corrected] its numbering contract is by key VALUE (sorted), not by lowest element, and its `atomvec` values are themselves output; expressing it through the primitive needs a key sort after, a second rule beside the primitive's. (Rev 0's "universe at most 16 atoms" was wrong: the elements are the ncls byte classes plus the island's nchr atoms; 16, PCREC_MAX_CTX_ATOMS, bounds the BLOCKS.) Cost Θ((ncls + nchr)·(nctx + 16)), nothing superlinear |
 | `island_atoms` (:504) | segments of the code space between cut points, grouped by set-membership vector; the vectors are themselves output (`chrvec`) | NO | its universe is intervals over 0x80..0x10FFFF, not elements; the vectors must be computed anyway for `chrvec`, after which grouping is a lookup; the primitive would add work, not remove it |
 | `pcrec_clskit_atoms` (src/gen/clskit.c:492-523) [r128 COMPLEXITY-5: added] | the shared byte->atom table over `nset` byte sets: an atom is a distinct per-byte SIGNATURE, interned by `intern_records`, numbered by first occurrence over bytes 0..255 | NO | the per-byte signatures are needed anyway to build each class's 64-bit atom mask (clskit.c:517-521), so grouping is a by-product of work it must do (island_atoms' reason); the primitive would add work. Same canonical rule, so a future change of mind is answer-free |
-| a checker's own sets (checkers.md §3.5's "fourth `refine_by` call kind") | not built | YES when built, through [REFINE-BY-PRIM] | it is a `refine_by` call; the checker's sets are exactly the repeated-set multiset the dedupe serves (r128 "Freeze drift") |
+| a checker's own sets (checkers/checkers.md §3.5's "fourth `refine_by` call kind") | not built | YES when built, through [REFINE-BY-PRIM] | it is a `refine_by` call; the checker's sets are exactly the repeated-set multiset the dedupe serves (r128 "Freeze drift") |
 
-### The op-list seam (checkers.md "The refinement input"; [ENG-TDFA]; not built)
+### The op-list seam (checkers/checkers.md "The refinement input"; [ENG-TDFA]; not built)
 
 **What a label is.** A transition's LABEL is whatever makes two transitions interchangeable.
 - Today minimize.c interns label = column: 0..ncls-1, EOL = ncls, END = ncls+1.
 - When transitions carry operation lists, minimize.c interns label = (column, op-list id). That is a dense id from a small table, or `column * nops + opid` when that fits.
 
-**Why partiality is enough.** Take two states whose `a`-transitions reach equivalent blocks with different operations. They then sit in different `(a, ops)` cords, and neither has the other's label, so partiality splits them. That is exactly checkers.md's rule (verbatim): "Two states with equal targets and different operations never merge".
+**Why partiality is enough.** Take two states whose `a`-transitions reach equivalent blocks with different operations. They then sit in different `(a, ops)` cords, and neither has the other's label, so partiality splits them. That is exactly checkers/checkers.md's rule (verbatim): "Two states with equal targets and different operations never merge".
 
-**Accept-side operations.** Final ops, and the accept record compared via `accept_same` (checkers.md rev 1 :357), enter the INITIAL partition the same way the accept value does: as further refining sets, or a caller-built `init`. They never need a primitive change.
+**Accept-side operations.** Final ops, and the accept record compared via `accept_same` (checkers/checkers.md rev 1 :357), enter the INITIAL partition the same way the accept value does: as further refining sets, or a caller-built `init`. They never need a primitive change.
 
 **The contract clauses still hold.** By contract (b), an interned but unused (column, op) label makes no cord.
 

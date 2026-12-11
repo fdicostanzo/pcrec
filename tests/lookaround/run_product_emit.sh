@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # tests/lookaround/run_product_emit.sh -- [CHECKERS] U2e-2 gate item 3a
-# (docs/design/checkers.md, "U2e-2: the emitter"; u2e2b1 F1, r168b): each
+# (docs/design/checkers/checkers.md, "U2e-2: the emitter"; u2e2b1 F1, r168b): each
 # emitter commit's own `.rxt` file, run through the product route the day
 # the commit lands, with its REACH read off the artifact.
 #

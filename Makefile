@@ -2318,7 +2318,7 @@ memgate-locked:
 	exit $$rc
 
 # [CHECKERS] the D27 blinded spec-first cells (tests/checkers_d27/, authors u2fd27/u2fd27b, wired by lane
-# u2fwire): ~140k cells over the caller-visible promises of docs/design/checkers_d27_extract.md (answers vs
+# u2fwire): ~140k cells over the caller-visible promises of docs/design/checkers/checkers_d27_extract.md (answers vs
 # libpcre2, engine choice, refusals and their pattern offsets, the size caps). Its own TEST_SECTIONS member
 # (ruled 2026-12-06, ~1-4 min). SKIPS LOUDLY without libpcre2-8.so.0; workers = PROCS (default
 # tests/lib/procs_default.sh); writes under the temp root only, never the source tree.

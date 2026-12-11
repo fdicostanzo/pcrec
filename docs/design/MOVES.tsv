@@ -11,3 +11,7 @@ docs/design/replace_design.md	docs/design/variables_and_replace/replace_design.m
 docs/design/subst_api_r4_draft.md	docs/design/variables_and_replace/subst_api_r4_draft.md	2026-12-11
 docs/design/subst_measurements/	docs/design/variables_and_replace/subst_measurements/	2026-12-11
 docs/design/subst_template_design.md	docs/design/variables_and_replace/subst_template_design.md	2026-12-11
+docs/design/checkers.md	docs/design/checkers/checkers.md	2026-12-11
+docs/design/checkers_arch.md	docs/design/checkers/checkers_arch.md	2026-12-11
+docs/design/checkers_d27_extract.md	docs/design/checkers/checkers_d27_extract.md	2026-12-11
+docs/design/checkers_model/	docs/design/checkers/checkers_model/	2026-12-11

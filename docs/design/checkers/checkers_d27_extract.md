@@ -1,6 +1,6 @@
 # checkers_d27_extract.md — the [CHECKERS] blinded author's extract
 
-Cut from `docs/design/checkers.md` (Goals; "In one page"; 3.6-3.8; Part 6, 6.1's admission table; the
+Cut from `docs/design/checkers/checkers.md` (Goals; "In one page"; 3.6-3.8; Part 6, 6.1's admission table; the
 U2e-2 section's gates), `docs/spec/tuning.md` §2.32 (row 2), `docs/spec/registry.md` §6¶3b and
 `docs/spec/match_api.md` §3.1, §6.3.3, §6.3.4, by lane u2fextract, 2026-12-06, at main `31fb0ea54`.
 Where the design note and the spec disagree on a caller-visible fact the spec wins; none was found.

@@ -1,5 +1,5 @@
 /* src/core/raise_only.def — THE ONE DECLARATION of each raise-only limit
- * lever (RAISE-ONLY-FAMILY, docs/design/checkers.md's carried table; r197
+ * lever (RAISE-ONLY-FAMILY, docs/design/checkers/checkers.md's carried table; r197
  * F1b): a limits.def row, the `uint64_t` `pcrec_options` field that raises
  * it per compile, and its argv flag. 0 in the field means the row's
  * built-in; a nonzero value below the built-in is a malformed option

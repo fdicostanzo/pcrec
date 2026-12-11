@@ -1,7 +1,7 @@
 # S3683 ([CHECKERS] U1, register row 19) -- THE ONE FIRST-ROW WALKER NEVER
 # REACHES ITS LAST ROW.
 #
-# THE CLAIM (docs/design/checkers.md §2.4; internal.h `PCREC_FIRST_ROW`): a
+# THE CLAIM (docs/design/checkers/checkers.md §2.4; internal.h `PCREC_FIRST_ROW`): a
 # declared first-match table is walked by ONE walker, which returns the first
 # row whose test holds and takes the table's LAST row (its fallback) when none
 # before it does. Before U1 three hand-written walkers carried this loop
@@ -23,7 +23,7 @@ SAB_ID="S3683-first-row-walker-skips-last-row"
 SAB_FILE="src/core/internal.h"
 SAB_SUITES="prefilter"
 SAB_DESC="PCREC_FIRST_ROW stops one row early: a first-match table whose earlier rows decline answers its second-to-last row, never its fallback; engine_answer_rows (walked per node) then sends every node to look-row, whose accessor refuses it, so every compile is a loud internal error"
-SAB_DOC_FIGURE="docs/design/checkers.md §2.4 (the first-row walker's own plant). Review r143 CHECK-1: every pattern refuses (before the accessor: rc 139); after it, the named internal error. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3683"
+SAB_DOC_FIGURE="docs/design/checkers/checkers.md §2.4 (the first-row walker's own plant). Review r143 CHECK-1: every pattern refuses (before the accessor: rc 139); after it, the named internal error. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3683"
 SAB_REACH='"$PCREC" -p rx --features all -o "$REACH_TMP/o.c" --pattern "(a)b" && grep -qF "#define RX_VM_PREFILTER \"hybrid\"" "$REACH_TMP/o.c" && echo REACH-PFA-DEFAULT'
 SAB_REACH_EXPECT="REACH-PFA-DEFAULT"
 SAB_EXPECT=DETECTED

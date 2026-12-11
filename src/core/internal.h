@@ -2665,7 +2665,7 @@ typedef enum {
      * ASCII-only; no byte-level NFA holds one. */
     N_WCHAR,
     N_ACCEPT,
-    /* [CHECKERS] U2 a CHECKER ROW's node (docs/design/checkers.md §3.1),
+    /* [CHECKERS] U2 a CHECKER ROW's node (docs/design/checkers/checkers.md §3.1),
      * goto t1: epsilon-like, it consumes nothing. `chk` indexes the build's
      * checker list, `side` says which text the checker reads relative to
      * THIS machine's direction (consumed: a lookbehind forward, a lookahead
@@ -2696,7 +2696,7 @@ typedef enum {
     NFA_LOOK_PRODUCT    /* ... to an `N_CHK` (the product, §3.1) */
 } NfaLook;
 
-/* [CHECKERS] U2 THE BUILD's LOWERING RECORD (docs/design/checkers.md
+/* [CHECKERS] U2 THE BUILD's LOWERING RECORD (docs/design/checkers/checkers.md
  * §3.1, ARCH S26): one record per NFA build CALL SITE, naming how the
  * variant constructs lower in that build. Three members:
  *
@@ -5356,7 +5356,7 @@ void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
  * of the pattern's total cost, not of a byte in it. */
 void pcrec_ctx_nomem(Ctx *cx) __attribute__((noreturn));
 
-/* [CHECKERS] U2c-2 THE RECOVERY FRAME (docs/design/checkers.md §3.11, "The
+/* [CHECKERS] U2c-2 THE RECOVERY FRAME (docs/design/checkers/checkers.md §3.11, "The
  * ONE decline exit"; decisions.md D109 addendum, which quotes the owner's
  * frame-unwind direction of 2026-12-03 in full). A FRAME is one landing of a
  * non-local exit inside a compile ATTEMPT: its `jmp_buf`, its KIND, the
@@ -6145,7 +6145,7 @@ Ast *pcrec_ast_ctx(Ctx *cx, const PcrecCpRange *iv, int n, uint16_t fn);
 Ast *pcrec_ast_pin(Ctx *cx, uint16_t fn);
 
 /* [CHECKERS] THE ONE LOWERING TABLE of a lookaround (src/parse/ctxnode.c;
- * docs/design/checkers.md §2.1, widened from [UCP] U2's T3): ordered
+ * docs/design/checkers/checkers.md §2.1, widened from [UCP] U2's T3): ordered
  * first-match rows, walked by `PCREC_FIRST_ROW`; each row is DATA (name, deny
  * flag, one-line predicate, its test) plus its ACTION record (what it builds)
  * and its per-host columns, read off a built node through
@@ -9184,7 +9184,7 @@ typedef struct DfaMemo {
     Arena       arena;   /* every entry, keys and machines both */
     DfaMemoEnt *head;
 } DfaMemo;
-/* [CHECKERS] U2 THE BUILD-SITE TABLE (docs/design/checkers.md §3.1,
+/* [CHECKERS] U2 THE BUILD-SITE TABLE (docs/design/checkers/checkers.md §3.1,
  * r133 BOUNDS-11 (a)): ONE declaration per `pcrec_build_min_dfa` call site
  * (the `mark_prio` probe's `pcrec_build_dfa` is driver-local, §3.3) of
  * what the build reads besides its NFA — prune and direction, the STATE CAP
@@ -9857,7 +9857,7 @@ PcrecEntryComb pcrec_entry_comb(const Ctx *cx, PcrecEntry e);
 unsigned pcrec_entry_enc_omit(const Ctx *cx);
 unsigned pcrec_entry_enc_static(const Ctx *cx);
 /* [U3 3d-C] ONE TWIN RULE FOR EVERY ENTRY, [FINDALL-NEXT] F-1's extended to
- * the matcher entries (docs/design/checkers.md step 3d-C): an entry another
+ * the matcher entries (docs/design/checkers/checkers.md step 3d-C): an entry another
  * emitted function calls is written ONCE as `static <prefix>__<name>`, every
  * call inside the artifact goes to that twin, and an EXPORTED one is also a
  * forwarder to it, so under `-fPIC` no call inside the artifact reaches an

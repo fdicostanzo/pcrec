@@ -1196,7 +1196,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-12-05 manager (r173 ruling 3, STRUCTURE-1)
   status (2026-12-05): the store is KEPT and its value half UNWITNESSED (checkers.md (c) census row); it is dead on every form found, including the DEFAULT `tagged` site `(\s+)$` (`revend_dist = 3u;`, plant VC1), so deleting it moves default B3 bytes
   trigger: the next default abi event of the [CHECKERS] series (it rides that bump and its identity-gate re-pin; no abi bump is forced for a dead store)
-  refs: docs/design/checkers.md (c) census, the scan-edge chain row; docs/dev/reviews/2026-12-05-r173-u2e2b4.md STRUCTURE-1
+  refs: docs/design/checkers/checkers.md (c) census, the scan-edge chain row; docs/dev/reviews/2026-12-05-r173-u2e2b4.md STRUCTURE-1
 
 - [LOOK-MERGE] STATE:not-started — fold fixed-length lookarounds into the pattern: overlays merge, consumed text + start/end marks
   filed: 2026-12-04 owner, ruling lookbehind-merge: "I want this because I predicate is based on layering patterns on top of each other ... For any (reasonable) number of overlays. Also, I feel that intersection is another variation on this so they should be part of the same or related efforts"
@@ -1235,7 +1235,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     filed: 2026-12-04 manager, with [GROUP0]
     status (2026-12-04): needs capture tracking (D193: "inside an alternation needs capture tracking"): the span's two ends become two tags, so it rides [CHECKERS] U5 (tag edges, [ENG-TDFA]); until then such patterns stay on the VM
     trigger: [GROUP0] built AND [CHECKERS] U5 landed
-    refs: docs/design/checkers.md (U5 row); [ENG-TDFA]
+    refs: docs/design/checkers/checkers.md (U5 row); [ENG-TDFA]
 - [GROUP-NUMBERS] STATE:not-started — `(?<N>...)`: a group that writes existing capture slot N, taking no number of its own
   filed: 2026-12-04 owner (with [GROUP0]); the idea is his of 2026-11-09 ("other numbers are OK if understood as REPEATING a number")
   status (2026-12-04): unscheduled; every rule below is a manager LEANING, none ruled
@@ -1273,12 +1273,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-12-01 owner via the predicate manager (P-66, default-target-extras ruling): "an output of pcrec that we can use down the line on simd dfa engines"; restrictions are purely a compile-time check on what is written (a feature that cannot become a DFA, or costs too many states), refused like today's --engine=dfa; what a realizer does after the graph is its own in-situ business ("any option or optimization in situ is open and ok" for today's CPU) (P-67 corrects P-66)
   status (2026-12-01): unscheduled; a requirement on [CHECKERS]'s machines. Predicate manager's READING (not ruled): distance (`adist`) and priming must be expressible ON the graph, not only as CPU-loop bookkeeping; [CHECKERS] U2's code round checks it
   next: when a second realizer is chartered, design the graph's text form (memory: plan-as-text seam)
-  refs: [CHECKERS]; docs/design/checkers.md (r130 N5, now closed); [SIMD-DFA] rows if any; D196
+  refs: [CHECKERS]; docs/design/checkers/checkers.md (r130 N5, now closed); [SIMD-DFA] rows if any; D196
 - [EQUIV-REPORTED] STATE:not-started — a reported-match equivalence mode beside the set-equivalence tool (priority-aware product)
   filed: 2026-12-01 manager (owner on compare-means: "this is you asking about your own feature ... does it do what you need?"; main's answer: the set mode alone does not prove a leftmost-first rewrite safe)
   status (2026-12-01): unscheduled; waits for the first optimizer rewrite that changes the built machine and needs a machine-checked proof
   next: when that rewrite is designed, design the priority-aware construction (witness: `a|ab` vs `ab|a` on `ab` reports 0-1 vs 0-2, so it must say NOT equivalent)
-  refs: D196 add. 2; docs/design/checkers_arch.md (compare-means); [CHECKERS]
+  refs: D196 add. 2; docs/design/checkers/checkers_arch.md (compare-means); [CHECKERS]
 - [DFA-WIDE-STATES] STATE:not-started — table DFAs above 32,000 states: a wider state number, its speed cost and the cache cliff
   filed: 2026-12-01 Frank, UNSCHEDULED: "We might need to be able to support more than 32000 states. Do we currently allow one to specify higher and widen the state int type? Also, I'd be curious what the speed penalty is for such an engine and when the cpu cache drop off might occur as well as remedies (eg organizing state tables around common paths for cache)"
   status (2026-12-01): unscheduled. Today PCREC_MAX_DFA_STATES_TABLE (32000) is NOT raisable: the emitted cell is a 16-bit short (src/core/limits.def); the goto engine's 10000 and the NFA cap are raisable by flag. Nothing measured on speed or the cache cliff.
@@ -2670,7 +2670,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-12-10 manager (checkers.md 12.4 open question seeded-k-neg, ruled)
   status (2026-12-10): not started; proved sound with no fact (restart_theory.md §6); no measured need.
   next: trigger: a seeded bench or user cell that loses for want of it (D77); then a design note citing Theorem 4
-  refs: [CHECKERS] U3 3d-B; docs/design/checkers_model/restart_theory.md §6; review r207
+  refs: [CHECKERS] U3 3d-B; docs/design/checkers/checkers_model/restart_theory.md §6; review r207
 - [EN-OR-FRESH] STATE:not-started — the EN walk for machines where EN and s0-fresh differ (r202 RS-13's PLAN)
   filed: 2026-12-10 manager (r202 RS-13 PLAN; checkers.md 12.4 open question en-or-fresh-row)
   status (2026-12-10): not started; rev 2 measured 9,120 of 9,255 machines EN; 3d-B keeps s0-fresh.
