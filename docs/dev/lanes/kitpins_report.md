@@ -101,7 +101,11 @@ All on the Mac, `CC=gcc-16`, base e471b38cf + this change; logs under `$PCREC_TM
 - `bash memfn/tests/run_g2_pres.sh` standalone (`LIB=build/libpcrec.a`): 5623799 passed, 0 failed.
 - `bash memfn/tests/run_g2_win.sh` standalone: 30211 passed, 2 failed, both `floor default loops report: 5 < 7` / `floor head 64 loops report: 5 < 7`.
   Not a pin: no `population pin` line in `run_g2_win.sh.log`, and the failing floor counts the generator's `loops report` sites.
-  BASE_WIN_RESULT
+  NOT VERIFIED AGAINST BASE: a base-tree run of the same command (`git archive e471b38cf` into scratch, build, run) is queued behind
+  `.mac-suite.lock`, which another lane (mechfam) held from 14:54 until this report was written. That job (scratch/kitpins/run4.sh) is
+  STILL WAITING and will write `$PCREC_TMPDIR/scratch/kitpins/base_win.log` and a `BASE run_g2_win.sh rc=` line in `run4.log`; read those.
+  Circumstantial evidence it is not this change: no `population pin` line in the log, my change only adds an object count to kit_objs,
+  and the floors are the generator's Linux-measured `loops` counts. If the base reds the same two floors the failure is pre-existing.
 - `python3 scripts/m6read_check_sab_anchors.py`: `sabotages checked: 1715 (1795 anchor sites)`, `all anchors resolve` (0 stale).
 - Not run: `make test` (the whole suite), `make test-memfn-g2` (the composite that calls win/pres): neither is needed for the touched files beyond the runs above; the manager's merge gate runs them.
 
@@ -126,4 +130,4 @@ The pins hold the same number on every host (counts are of committed files, `git
 Tip committed on lane/kitpins; lane report committed; nothing owed except the manager's merge gate. Rulings file
 `docs/dev/lanes/kitpins_rulings.md`: re-read before the report, EMPTY (no entries), so no ruling applied.
 Open for the manager: (1) the `memfn/src` rows churn about 22 re-pins a month (above); (2) `run_g2_win.sh` standalone on the Mac
-reds two `loops report` floors (see Validation for the base comparison); (3) the `tests/` whole-tree walk in arch_blind is unpinned on purpose.
+reds two `loops report` floors (unverified against base: see Validation); (3) the `tests/` whole-tree walk in arch_blind is unpinned on purpose.
