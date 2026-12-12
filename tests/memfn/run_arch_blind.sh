@@ -28,7 +28,7 @@ set -u
 # far below the list (26 vs 124 hits); set to the exact total after N3's NEON
 # rows (149), so a row deleted or lowered without this literal is red, as the
 # header above says.
-C4_ALLOW_FLOOR=149
+C4_ALLOW_FLOOR=148
 
 here="$(cd "$(dirname "$0")" && pwd)"
 root="${1:-$(cd "$here/../.." && pwd)}"

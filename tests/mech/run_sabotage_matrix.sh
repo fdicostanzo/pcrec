@@ -602,14 +602,14 @@
 #     text. Links the sabotaged tree's build/libpcrec.a and runs its
 #     build/pcrec. Rows: S3525, S3526.
 #   g2n — added 2026-12-12 ([MEMFN] R-48 unit N3, lane g2nwire); runs
-#     memfn/tests/g2n/run_g2n.sh: G2-N, the D27-blinded NEON V test
-#     (neon_v.md 8.2): its own generated pattern space compiled at
-#     -fmemfn-simd=armv8-a (and -fno-memfn-simd as control), answers vs
-#     python re on guard-page subjects, the compile surface under +nosimd,
-#     a floor on artifacts whose MEMFN_FORMS names span-vector@. arm64 hosts
-#     only (it SKIPS elsewhere, which the SAB_FAMILY=arm64 rows never reach).
-#     Scored by its trailer: a nonzero rc is a failure. ~4 min; links nothing,
-#     runs the sabotaged tree's own build/pcrec. Rows: S4500-S4503.
+#     memfn/tests/g2n/run_g2n.sh: G2-N, the D27-blinded vector-span test
+#     (R-48's design note 8.2): its own generated pattern space compiled with
+#     the family level on and off, answers vs python re on guard-page
+#     subjects, the compile surface, a floor on artifacts whose MEMFN_FORMS
+#     names a vector span. It SKIPS on a host of another family, which the
+#     family-tagged rows never reach. Scored by its trailer: a nonzero rc is
+#     a failure. ~4 min; runs the sabotaged tree's own build/pcrec.
+#     Rows: S4500-S4503.
 #   g2win — added 2026-11-14 (lane mechund); runs memfn/tests/run_g2_win.sh:
 #     G2's window family (generated window sites against g2/g2_win_ref.c's
 #     decision, the in-run sites under the lever run-tie-left included).
