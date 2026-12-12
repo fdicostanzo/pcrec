@@ -11,5 +11,5 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 # Re-aimed at R-48 unit N1 (its design note §8.3): the head is vs_span_fn's, which re-opens the bracket
 # with the V level table row's level (the bracket itself opens in wf_span_v_define).
-SAB_BEFORE='    vs_head(o, "always_inline", fn, rc->S, rc->C);'
-SAB_AFTER='    o->simd_close(o->u); vs_head(o, "always_inline", fn, rc->S, rc->C); o->simd_open(o->u, (int)row->level);   /* SABOTAGE S3534 */'
+SAB_BEFORE='    vs_head(o, "always_inline", fn, rc->S, rc->C, NULL);'
+SAB_AFTER='    o->simd_close(o->u); vs_head(o, "always_inline", fn, rc->S, rc->C, NULL); o->simd_open(o->u, (int)row->level);   /* SABOTAGE S3534 */'
