@@ -2,7 +2,7 @@
 
 `(?=X)` `(?!X)` `(?<=X)` `(?<!X)` and the non-atomic spellings `(?*X)` `(?<*X)`. Design: `docs/design/lookaround_design.md`. All six constructs are built (wave D).
 
-editing here: read NOTES.md first (what each corpus file pins, what this directory does NOT hold, the full per-file entries).
+editing here: read NOTES.md first (binding rules: a block python cannot verify is marked `# pcre2-only` (gen_corpus.py computes it, never hand-declared); a `.gen.py`-generated .rxt is regenerated from its spec, not hand-edited; refusal diagnostics live in tests/reject/, not here).
 
 ## Files
 

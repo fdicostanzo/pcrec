@@ -57,6 +57,15 @@ grep -q 'file not named: b.c' "$T/out"; check $? 0 "unnamed file named in messag
 printf 'purpose\n- a.c b.c\nsee NOTES.md\n' > "$S/d/CLAUDE.md"; head -c 7000 /dev/zero | tr '\0' x >> "$S/d/CLAUDE.md"
 CLAUDEMD_ROOT="$S" CLAUDEMD_CONVERTED="d/CLAUDE.md" bash "$CHK" --all >"$T/out" 2>&1; check $? 1 "converted guide over the 6 KB target must fail"
 grep -q 'shape target 6144' "$T/out"; check $? 0 "target named in message"
+# subdirectories are named too; a name matches as a whole token, never a substring
+printf 'purpose\n- a.c b.c\nsee NOTES.md\n' > "$S/d/CLAUDE.md"; mkdir -p "$S/d/sub"
+CLAUDEMD_ROOT="$S" CLAUDEMD_CONVERTED="d/CLAUDE.md" bash "$CHK" --all >"$T/out" 2>&1; check $? 1 "converted guide not naming a subdirectory must fail"
+grep -q 'subdirectory not named: sub' "$T/out"; check $? 0 "unnamed subdirectory named in message"
+printf 'purpose\n- a.c b.c sub/\nsee NOTES.md\n' > "$S/d/CLAUDE.md"
+CLAUDEMD_ROOT="$S" CLAUDEMD_CONVERTED="d/CLAUDE.md" bash "$CHK" --all >/dev/null 2>&1; check $? 0 "guide naming files and subdirectory passes"
+printf 'purpose\n- data.c b.c sub/ a.cc\nsee NOTES.md\n' > "$S/d/CLAUDE.md"
+CLAUDEMD_ROOT="$S" CLAUDEMD_CONVERTED="d/CLAUDE.md" bash "$CHK" --all >"$T/out" 2>&1; check $? 1 "substring-only match must fail"
+grep -q 'file not named: a.c' "$T/out"; check $? 0 "substring-only file named in message"
 rm -rf "$S"
 
 # --staged judges the staged content

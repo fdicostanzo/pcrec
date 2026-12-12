@@ -2,7 +2,7 @@
 
 The .rxt test format, the harness and per-feature test directories; each feature module has its own subdirectory. Run: `make test`, or `bash tests/harness/run.sh [files...]`.
 
-editing here: read NOTES.md first (the full former per-directory entries, harness env vars, conventions). Each subdirectory with its own CLAUDE.md is described there.
+editing here: read NOTES.md first (binding rules: every test expectation is oracle-verified, python3 re for the base tier and libpcre2 beyond it; the .rxt format is a contract, docs/spec/rxt_format.md; the harness env vars; this guide and NOTES.md are updated when a subdirectory is added or removed). Each subdirectory with its own CLAUDE.md is described there.
 
 ## Directories
 

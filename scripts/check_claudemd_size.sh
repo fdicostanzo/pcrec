@@ -18,8 +18,8 @@
 # pointer. Mechanical findings per directory guide (not the root CLAUDE.md):
 #   - a NOTES.md sits beside it but the guide never says "NOTES.md";
 #   - the guide is over SHAPE_TARGET bytes (6 KB; hot-path guides exempt);
-#   - a file of the directory (not hidden, not CLAUDE.md/NOTES.md) is not named
-#     in the guide.
+#   - a file or SUBDIRECTORY of the directory (not hidden, not CLAUDE.md/NOTES.md)
+#     is not named in the guide, as a whole token (`a.c` is not named by `data.c`).
 # For a guide in CONVERTED (below, added by the commit that converts it) a
 # finding FAILS; for every other guide it is a WARNING, so unconverted guides
 # do not red the suite.
@@ -41,14 +41,14 @@ SHAPE_TARGET=6144
 is_converted() {
     case " ${CLAUDEMD_CONVERTED:-} " in *" $1 "*) return 0 ;; esac   # self-test lever
     case $1 in
-                src/opt/CLAUDE.md) return 0 ;;
+        src/opt/CLAUDE.md) return 0 ;;
         tests/CLAUDE.md) return 0 ;;
         src/gen/CLAUDE.md) return 0 ;;
         src/core/CLAUDE.md) return 0 ;;
         src/parse/CLAUDE.md) return 0 ;;
         tests/memfn/CLAUDE.md) return 0 ;;
         tests/lookaround/CLAUDE.md) return 0 ;;
-# (none yet; one path per conversion commit)
+        # one path per conversion commit, above
         __none__) return 0 ;;
         *) return 1 ;;
     esac
@@ -71,10 +71,13 @@ shape() {   # relpath bytes  -- prints one finding per line
         echo "$bytes bytes, shape target $SHAPE_TARGET"
     fi
     for f in "$root/$dir"/*; do
-        [ -f "$f" ] || continue
+        if [ -d "$f" ]; then kind=subdirectory; elif [ -f "$f" ]; then kind=file; else continue; fi
         f=$(basename "$f")
         case $f in CLAUDE.md|NOTES.md) continue ;; esac
-        grep -qF -- "$f" "$g" || echo "file not named: $f"
+        # whole-token match: not preceded by a name character or '/', not
+        # followed by one (a sentence-final '.' is allowed)
+        e=$(printf '%s' "$f" | sed 's/[][\.*^$+?(){}|]/\\&/g')
+        grep -qE -- "(^|[^A-Za-z0-9_./-])$e(\$|[^A-Za-z0-9_.-]|\.(\$|[^A-Za-z0-9_]))" "$g" || echo "$kind not named: $f"
     done
 }
 
