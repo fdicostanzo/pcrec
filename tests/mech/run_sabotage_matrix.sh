@@ -991,13 +991,13 @@ A sabotage definition (tests/mech/sabotages/S<NN>_*.sh) sets:
                          alternation inside it needs no escaping.
     SAB_REQUIRE          instrument requirements, closed vocabulary: `asan`.
                          Unsatisfiable => ANOMALY, never UNDETECTED.
-    SAB_FAMILY           OPTIONAL: the kit CPU family (`arm64`, `amd64`; a
-                         family the kit lists) whose host alone can run the
+    SAB_FAMILY           OPTIONAL: the kit CPU family (a family the kit
+                         lists, `--list-cpu-targets`) whose host alone can run the
                          row's detectors. On a host of ANOTHER family the row's
                          reach still runs (text-only probes are host-free), its
                          suites do not: the row reads SKIPPED-other-family,
-                         counted in the trailer, never UNDETECTED (neon_v.md
-                         §8.3; r224 CHECK-5). The host's family is the kit's
+                         counted in the trailer, never UNDETECTED (R-48's
+                         design note §8.3; r224 CHECK-5). The host's family is the kit's
                          own (`pcrec --list-cpu-targets`' `host` row).
 
   Failing a reach check is the verdict UNREACHED: the row does NOT build or
@@ -1201,7 +1201,7 @@ if [ "$needs_clean" -eq 1 ] && [ "$CLEAN_REUSED" -eq 0 ]; then
     echo
 fi
 
-# ---- THE HOST FAMILY, for SAB_FAMILY rows (NEON V N3, neon_v.md §8.3) ------
+# ---- THE HOST FAMILY, for SAB_FAMILY rows (R-48 unit N3, its note §8.3) ------
 # Read ONCE, from the kit's own answer (`--list-cpu-targets`, the family row
 # marked `host`: r224 SLOT-4's one probe, spelled for a shell with only a
 # pcrec binary), and only when some selected row declares SAB_FAMILY. The
@@ -1839,7 +1839,7 @@ run_one() {
         fi
         # ===================== end of the reach block ========================
 
-        # [N3] THE OTHER-FAMILY SKIP (neon_v.md §8.3): a row whose detectors run
+        # [N3] THE OTHER-FAMILY SKIP (R-48's note §8.3): a row whose detectors run
         # only on SAB_FAMILY's hosts is not built or run here, and reads as a
         # counted SKIP, never UNDETECTED. An unknown family is a FATAL.
         if [ -n "$SAB_FAMILY" ]; then

@@ -9,6 +9,9 @@
 SAB_ID="S3104-g2pres-pass-list-drops-v3"
 SAB_FILE="memfn/tests/run_g2_pres.sh"
 SAB_SUITES="g2pres"
+# r224 CHECK-5 / R-48 unit N3: the level this row starves is SAB_FAMILY's, so only a host of that
+# family can see it; elsewhere the row is SKIPPED-other-family, counted, never undetected.
+SAB_FAMILY=amd64
 SAB_DESC="the presence family's pass list loses the wider-level target: the level-list coverage check must red (a level has no runnable target)"
 SAB_DOC_FIGURE="HAND-MEASURED by lane k383 2026-11-12 (docs/dev/lanes/k383_report.md): a copy of memfn/tests/run_g2_pres.sh with this edit RED, checks failed 1 (FAIL: level has no runnable target). Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3104."
 SAB_EXPECT=DETECTED

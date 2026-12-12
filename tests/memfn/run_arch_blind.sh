@@ -24,7 +24,11 @@
 
 set -u
 
-C4_ALLOW_FLOOR=26
+# Reviewed at R-48 unit N3 (lane neonn3, 2026-12-12): the floor had fallen
+# far below the list (26 vs 124 hits); set to the exact total after N3's NEON
+# rows (149), so a row deleted or lowered without this literal is red, as the
+# header above says.
+C4_ALLOW_FLOOR=149
 
 here="$(cd "$(dirname "$0")" && pwd)"
 root="${1:-$(cd "$here/../.." && pwd)}"
