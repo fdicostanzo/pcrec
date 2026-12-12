@@ -514,7 +514,7 @@ typedef struct { size_t total, prose, tables; } PcrecEmitSize;
  * builder (`pcrec_sb_scratch`): every growth is a fresh arena block, the old
  * one is left for the arena, and pcrec_sb_free only forgets the pointer. A
  * builder live across anything that can reach `pcrec_ctx_fail` or
- * `pcrec_ctx_nomem` is a scratch one (src/core/CLAUDE.md), so a refused
+ * `pcrec_ctx_nomem` is a scratch one (src/core/NOTES.md), so a refused
  * compile's longjmp strands nothing: the arena it lives in is freed by
  * job_cleanup. `tests/core/scratch_builder_check.py` holds the line; its
  * allowlist names the heap builders still waiting on [ARENA-SCOPES]. */
@@ -982,7 +982,7 @@ void pcrec_render_prefix_msg(char *msg, size_t cap, const char *prefix);
  * `${ [!] selector [ operator word ] }`, parsed ONCE and shared by both
  * consumers — a variable inside a PATTERN (module `vars`) and a variable
  * inside a REPLACEMENT template (module `subst-pcrec`, not built).
- * docs/design/variables_common.md §1 owns the grammar; §1.1's table is the
+ * docs/design/variables_and_replace/variables_common.md §1 owns the grammar; §1.1's table is the
  * list of forms that are here and the list of forms that are declined, each
  * with its own reason.
  *
@@ -1423,7 +1423,7 @@ typedef enum {
     /* [VAR] `${name}` `${!name}` `${name:-word}` and the rest of
      * `variables_common.md` §1.1's operator table — A CALLER VARIABLE: match
      * the bytes the CALLER supplied for this name, at this position
-     * (docs/design/variables_pattern.md §1).
+     * (docs/design/variables_and_replace/variables_pattern.md §1).
      *
      * IT IS `A_BREF` WITH THE SPAN SOURCE SWAPPED, and that sentence is the
      * whole design (design §1.2). A backreference reads a `(start, end)` pair
@@ -1490,7 +1490,7 @@ typedef enum {
      * flattens to five byte elements, and `pcrec_lit_run` reads a five-byte
      * run), and a wrapper that stopped that would move artifacts. */
     A_WCLASS,
-    /* [INLINE-C] stage 1b A CALLOUT SITE (docs/design/inline_c.md §1;
+    /* [INLINE-C] stage 1b A CALLOUT SITE (docs/design/inline_c/inline_c.md §1;
      * module `callouts`, [M4-CALLOUTS] step 2): the engine calls an
      * `rx_matchfn` here, with a read-only view of the subject, the position
      * and every group, and routes its return through the call-site return
@@ -1535,7 +1535,7 @@ typedef enum {
 } CallLink;
 
 /* [INLINE-C] stage 1b WHO A CALLOUT SITE CALLS: the binding rows of
- * docs/design/inline_c.md §1.4, first match. Row 1 (`code`, an embedded
+ * docs/design/inline_c/inline_c.md §1.4, first match. Row 1 (`code`, an embedded
  * segment) arrives with module `code-c` at stage 2. */
 typedef enum {
     CO_NAME = 1,   /* `(?C"name")`: rx_callout_<name> */
@@ -1596,7 +1596,7 @@ typedef enum {
 typedef struct { unsigned lo, hi; } PcrecCpRange;
 
 /* [UCP] U2, [DD-11.5] part 2: A_CTX's truth functions are the rows of ONE
- * declared 9-cell table, src/core/ctxfn.def (docs/design/ctx_span.md §4.2).
+ * declared 9-cell table, src/core/ctxfn.def (docs/design/kit_notes/ctx_span.md §4.2).
  * Bit `3p + q` is the answer when the previous character is `p` and the next
  * is `q`, each 0 (out of the set), 1 (in it) or 2 (absent: no character).
  * The value is derived from the grid; the row's stated HEX must agree. */
@@ -1692,7 +1692,7 @@ struct Ast {
     /* ---- COMMON FIELDS ----------------------------------------------------
      *
      * [D70] Everything here is read or written for structurally UNRELATED
-     * kinds, measured by the migration survey (src/core/CLAUDE.md, "The D70
+     * kinds, measured by the migration survey (src/core/NOTES.md, "The D70
      * ownership survey"). A field belongs here only because the survey put it
      * here; the default home for anything per-kind is the union below. */
     AKind    k;
@@ -1773,7 +1773,7 @@ struct Ast {
      * THE RULE, and it is the decision's operative clause: NO MODULE MAY ADD A
      * NEW TOP-LEVEL PER-KIND FIELD. A new kind adds a union MEMBER. A field
      * joins the common block above only when a survey MEASURES it cross-kind,
-     * and the survey is recorded (src/core/CLAUDE.md) so the next author
+     * and the survey is recorded (src/core/NOTES.md) so the next author
      * inherits the measurement rather than repeating the guess.
      *
      * IT IS NOT A CHECKING MECHANISM. C does not police union member access:
@@ -2201,7 +2201,7 @@ struct Ast {
              * same `Ast *` that hangs at the callee's own lexical position
              * in this tree, so it is NEVER deep-copied and NEVER freed
              * through this pointer, and a generic copy helper that FOLLOWS
-             * it duplicates the callee (src/core/CLAUDE.md's D70 survey
+             * it duplicates the callee (src/core/NOTES.md's D70 survey
              * records what each one does).
              *
              * THIS POINTER IS THE AST'S FIRST BACK EDGE and design §4.4's
@@ -2392,7 +2392,7 @@ struct Ast {
             bool        nonnullable;
         } call;
 
-        /* [INLINE-C] stage 1b A_CALLOUT (docs/design/inline_c.md §1.1).
+        /* [INLINE-C] stage 1b A_CALLOUT (docs/design/inline_c/inline_c.md §1.1).
          *
          * `bind` picks the callee from the binding rows (§1.4): a NAMED
          * binding is `rx_callout_<name>`, a NUMBERED one `rx_callout_<num>`;
@@ -2665,7 +2665,7 @@ typedef enum {
      * ASCII-only; no byte-level NFA holds one. */
     N_WCHAR,
     N_ACCEPT,
-    /* [CHECKERS] U2 a CHECKER ROW's node (docs/design/checkers.md §3.1),
+    /* [CHECKERS] U2 a CHECKER ROW's node (docs/design/checkers/checkers.md §3.1),
      * goto t1: epsilon-like, it consumes nothing. `chk` indexes the build's
      * checker list, `side` says which text the checker reads relative to
      * THIS machine's direction (consumed: a lookbehind forward, a lookahead
@@ -2696,7 +2696,7 @@ typedef enum {
     NFA_LOOK_PRODUCT    /* ... to an `N_CHK` (the product, §3.1) */
 } NfaLook;
 
-/* [CHECKERS] U2 THE BUILD's LOWERING RECORD (docs/design/checkers.md
+/* [CHECKERS] U2 THE BUILD's LOWERING RECORD (docs/design/checkers/checkers.md
  * §3.1, ARCH S26): one record per NFA build CALL SITE, naming how the
  * variant constructs lower in that build. Three members:
  *
@@ -2923,7 +2923,7 @@ enum {
 };
 
 /* ---- [INLINE-C] stage 1a THE PER-KIND ATTRIBUTE ROW (src/core/kindrow.def;
- *      docs/design/inline_c.md §1.8) ----
+ *      docs/design/inline_c/inline_c.md §1.8) ----
  *
  * One row of kind-level facts per `AKind`, read by the pass families that
  * used to decide them arm by arm: the text/width readers read `text`, the
@@ -3462,7 +3462,7 @@ typedef struct {
      * without it? False on every machine the ENGINE needs — the forward and
      * reverse pair, ENG_ATTEMPT's single machine — and true only on the
      * anchored MATCH-HERE machine, which is a FORM the emitter may or may not
-     * select (docs/design/anchored_match_unwrapped.md §5.2).
+     * select (docs/design/dfa_engine/anchored_match_unwrapped.md §5.2).
      *
      * It is read at exactly one place: `intern`'s two "pattern too complex"
      * sites, where an optional machine RECORDS the overflow and returns
@@ -3700,7 +3700,7 @@ typedef struct {
  * five sibling values to make room costs nothing outside this file: no
  * generated artifact ever carries one of these ints — every reader goes
  * through `pcrec_engine_sel_name()`'s STRING, never the raw ordinal (the
- * abi-ritual precedent this row followed: see src/gen/CLAUDE.md's
+ * abi-ritual precedent this row followed: see src/gen/NOTES.md's
  * "[OPT-4.1] ADDED THE SIXTH" note — a VALUE, not scaffolding, no `abi`
  * bump either time). */
 enum {
@@ -3823,7 +3823,7 @@ enum {
 /* [K53-SELRETRY] `Ctx.size_drop_rung` — THE OPTIONAL-CONTRIBUTOR DROP LADDER.
  *
  * K53: a machine the design calls OPTIONAL was refusing patterns that compile
- * without it. `docs/design/anchored_match_unwrapped.md` §2/§5.2 promises "an
+ * without it. `docs/design/dfa_engine/anchored_match_unwrapped.md` §2/§5.2 promises "an
  * overflow is a selection outcome, never a diagnostic", and `build_anchored_
  * dfa` (src/core/compile.c) keeps that promise for the SUBSET-ELEMS budget
  * (an optional overflow declines and writes no `Ctx.dfa_overflowed`,
@@ -4172,7 +4172,7 @@ typedef struct {
      * leaves addressable — so it is the forward machine WITHOUT the
      * start-anywhere self-loop. `<prefix>_match` runs it from `ctx->pos` and
      * needs no reverse pass, because the start is the question rather than an
-     * answer. docs/design/anchored_match_unwrapped.md §2/§3. */
+     * answer. docs/design/dfa_engine/anchored_match_unwrapped.md §2/§3. */
     Dfa    adfa;
     /* [FINDALL-NEXT] I1 THE RETRY MACHINE (findall_iter.md §3.3): the anchored
      * construction over the plain `nfa` rooted at `nfa.anch_start` with the
@@ -5356,7 +5356,7 @@ void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
  * of the pattern's total cost, not of a byte in it. */
 void pcrec_ctx_nomem(Ctx *cx) __attribute__((noreturn));
 
-/* [CHECKERS] U2c-2 THE RECOVERY FRAME (docs/design/checkers.md §3.11, "The
+/* [CHECKERS] U2c-2 THE RECOVERY FRAME (docs/design/checkers/checkers.md §3.11, "The
  * ONE decline exit"; decisions.md D109 addendum, which quotes the owner's
  * frame-unwind direction of 2026-12-03 in full). A FRAME is one landing of a
  * non-local exit inside a compile ATTEMPT: its `jmp_buf`, its KIND, the
@@ -5551,7 +5551,7 @@ enum {
      * Also owns `(*UTF)`/`(*UTF8)`, which restate `--encoding=utf8`. An
      * encoding may IMPLY it (`PcrecEnc.implied_features`, O-71). */
     FEAT_UCP              = 1u << 18,
-    /* [INLINE-C] stage 2 module `code-c` (docs/design/inline_c.md §2, §5):
+    /* [INLINE-C] stage 2 module `code-c` (docs/design/inline_c/inline_c.md §2, §5):
      * embedded C in a pattern, ``(?C`c: ...`)``. Its rows
      * carry RF_INVOKER_ONLY: no `features` text grants it and `all` does not
      * contain it; only `--allow-code=c` / `pcrec_options.allow_code` does
@@ -5810,7 +5810,7 @@ enum {
      * column per name. A new row states it here. */
     RF_CROSSES_ATTEMPTS = 1u << 7,
 
-    /* [INLINE-C] stage 2 THE GRANT COLUMN (docs/design/inline_c.md §5.1):
+    /* [INLINE-C] stage 2 THE GRANT COLUMN (docs/design/inline_c/inline_c.md §5.1):
      * the row's module is INVOKER-ONLY. A row without the flag is `any`: a
      * `features` text anywhere (a block, a config, a `pcrec` line,
      * `--features`, `pcrec_options.features`) and the named sets may enable
@@ -6145,7 +6145,7 @@ Ast *pcrec_ast_ctx(Ctx *cx, const PcrecCpRange *iv, int n, uint16_t fn);
 Ast *pcrec_ast_pin(Ctx *cx, uint16_t fn);
 
 /* [CHECKERS] THE ONE LOWERING TABLE of a lookaround (src/parse/ctxnode.c;
- * docs/design/checkers.md §2.1, widened from [UCP] U2's T3): ordered
+ * docs/design/checkers/checkers.md §2.1, widened from [UCP] U2's T3): ordered
  * first-match rows, walked by `PCREC_FIRST_ROW`; each row is DATA (name, deny
  * flag, one-line predicate, its test) plus its ACTION record (what it builds)
  * and its per-host columns, read off a built node through
@@ -6821,7 +6821,7 @@ static inline unsigned pcrec_ast_engines(const Ast *a)
  * and no thread. `src/opt/callgraph.c`'s `cg_walk` and
  * `src/opt/postresolve.c`'s `pr_walk` were this same function twice: same
  * kinds stop, same kinds descend through `->l`, same spine loop, same
- * pre-order `f(ud, a)` call. `src/opt/CLAUDE.md` used to justify the
+ * pre-order `f(ud, a)` call. `src/opt/NOTES.md` used to justify the
  * duplication as house style ("what varies is which edges they follow") —
  * true of `revdet.c`/`possessify.c`/`select_engine.c`/`altcls.c`, which
  * rebuild, thread FOLLOW, or reverse, and false of this pair, which follow
@@ -8592,7 +8592,7 @@ void pcrec_emit_min_width_check(StrBuf *c, const char *indent, const char *posva
  * [K82] RETURNS THE EXPRESSION the body's ONE start site reads: `posvar`, or
  * `"handoff_position"` where the `req-use` table's `handoff` row applies and
  * the pre-check's candidate was kept as the scan start
- * (docs/design/litscan_k82h.md §2.1). Every caller passes it to that site
+ * (docs/design/literal_scan/litscan_k82h.md §2.1). Every caller passes it to that site
  * and to nothing else: a `\G` keeps reading `posvar`. */
 const char *pcrec_emit_req_byte_check(Ctx *cx, StrBuf *c, const char *indent,
                                       const char *posvar, const char *subjvar,
@@ -8708,7 +8708,7 @@ typedef enum {
     /* [K82] the SIBLING MODE: the same predicate advancing `posvar` to the
      * next character start from wherever it is, not only from offset 0, and
      * for every pattern, nullable or not (the handoff's round-up,
-     * docs/design/litscan_k82h.md §1.4 (e)). Bounded by the predicate's own
+     * docs/design/literal_scan/litscan_k82h.md §1.4 (e)). Bounded by the predicate's own
      * `>= len` clause and by nothing else. */
     PCREC_START0_ROUNDUP
 } PcrecStart0;
@@ -9129,7 +9129,7 @@ bool pcrec_prime_walk(Ctx *cx, Nfa *nfa, int maxrows, int maxcells,
 enum { PCREC_DFA_DEAD = -1 };
 
 /* [DFA-MIN-FAST] PR-1 THE PARTITION-REFINEMENT PRIMITIVE (src/ir/partition.c;
- * docs/design/min_fast.md §"The primitive", contract clauses (a)-(e) in the
+ * docs/design/dfa_engine/min_fast.md §"The primitive", contract clauses (a)-(e) in the
  * file's header). A refinable partition of the elements 0..n-1 over
  * `pcrec_partition_words(n)` ints the caller owns. Invariant: no block is
  * empty, so nb <= n. */
@@ -9184,7 +9184,7 @@ typedef struct DfaMemo {
     Arena       arena;   /* every entry, keys and machines both */
     DfaMemoEnt *head;
 } DfaMemo;
-/* [CHECKERS] U2 THE BUILD-SITE TABLE (docs/design/checkers.md §3.1,
+/* [CHECKERS] U2 THE BUILD-SITE TABLE (docs/design/checkers/checkers.md §3.1,
  * r133 BOUNDS-11 (a)): ONE declaration per `pcrec_build_min_dfa` call site
  * (the `mark_prio` probe's `pcrec_build_dfa` is driver-local, §3.3) of
  * what the build reads besides its NFA — prune and direction, the STATE CAP
@@ -9305,7 +9305,7 @@ typedef struct {
 } PcrecAnfStats;
 int pcrec_altnf(Ctx *cx, Ast **br, int n, PcrecAnfRules rules, PcrecAnfStats *st);
 
-/* ---- [M4.5b] the VM engine (docs/design/engine_m4.md) ---- */
+/* ---- [M4.5b] the VM engine (docs/design/backtracking_vm/engine_m4.md) ---- */
 
 /* engine_m4.md §5.1: per-pattern engine selection as a PASS, run after parse
  * and before machine construction. Fills cx->job->fit, and ctx_fails with the
@@ -9526,7 +9526,7 @@ bool pcrec_nullable(const Ast *a);                   /* src/opt/mrl.c */
  * SATURATING-ARITHMETIC PRIMITIVE, DECLARED SO tests/core/sat_arith_check.c
  * CAN REACH IT.
  *
- * src/opt/CLAUDE.md's mrl.c entry states the requirement in prose: the
+ * src/opt/NOTES.md's mrl.c entry states the requirement in prose: the
  * minimum-width arithmetic saturates at PCREC_MINW_MAX, shared with the
  * emitter's follow-min accumulator, so a long enough concatenation of
  * saturated subtrees cannot overflow past the ceiling that exists to
@@ -9857,7 +9857,7 @@ PcrecEntryComb pcrec_entry_comb(const Ctx *cx, PcrecEntry e);
 unsigned pcrec_entry_enc_omit(const Ctx *cx);
 unsigned pcrec_entry_enc_static(const Ctx *cx);
 /* [U3 3d-C] ONE TWIN RULE FOR EVERY ENTRY, [FINDALL-NEXT] F-1's extended to
- * the matcher entries (docs/design/checkers.md step 3d-C): an entry another
+ * the matcher entries (docs/design/checkers/checkers.md step 3d-C): an entry another
  * emitted function calls is written ONCE as `static <prefix>__<name>`, every
  * call inside the artifact goes to that twin, and an EXPORTED one is also a
  * forwarder to it, so under `-fPIC` no call inside the artifact reaches an

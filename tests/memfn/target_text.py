@@ -13,7 +13,20 @@ The spellings are the kit's declared text, read from the dumper
 (tests/memfn/simd_levels.c), never a copy typed here. Readers:
 simd_floor_check.py (C18: placement and exclusivity, then the cut) and
 libc_census.py (C11's movers half: an ON artifact equals the default, its
-target's own text aside, exactly where FORMS reads "none").
+target's own text aside, exactly where FORMS reads "none"), emit_sweep.py
+(same_but_target). It also holds THE ONE LINE DIFF those checks read
+(diff_records, below; neon_v.md §8.4).
+
+A TARGET WITH NO REGION (armv8-a, the portable target: its declared open and
+close are "", exactly where its `needs` are "", neon_v.md §3.8 P1) has no
+header run: the kit's header facts are plain lines at file scope with the
+prologue's, so nothing is held, nothing moves, and nothing is set aside
+(header_run, moved_headers_aside, moved_out and aside all key on has_region).
+In particular a level's `#include <arm_neon.h>` at a region-less target is
+set aside by NOTHING here: aside() leaves it in the text, which is harmless
+only because that line rides a mover (it is written exactly where a NEON V
+stretch renders, so the artifact differs from the default anyway; C11's
+movers half reads it as a mover, never as a stray line; review r220 gfa-2).
 """
 import os
 import re
@@ -39,13 +52,26 @@ def read_table(levels_bin):
                            'vw': f[5], 'march': f[6], 'stamp': f[7]})
         elif f[0] == 'target':
             text = [bytes.fromhex(x).decode('utf-8') for x in f[4:7]]
+            # `needs` is the dumper's LAST column (appended, NEON V N2), so the
+            # earlier columns' positions are unchanged; None from a dumper
+            # older than the column (emit_sweep builds a BASE tree's), which
+            # C18's empty-region rule refuses
             targets.append({'name': f[1], 'family': f[2], 'features': f[3],
-                            'open': text[0], 'close': text[1], 'guard': text[2]})
+                            'open': text[0], 'close': text[1], 'guard': text[2],
+                            'needs': f[7] if len(f) > 7 else None})
     return levels, targets
 
 
 def tokens(s):
     return set(t for t in s.split(',') if t)
+
+
+def has_region(t):
+    """Whether the target DECLARES a region (its open text is not empty): the
+    shape fact every region reader here keys on. That a region-less target is
+    legal exactly where its needs are empty is C18's rule (the needs column),
+    not this helper's."""
+    return t['open'] != ''
 
 
 def admitted(t, levels):
@@ -70,7 +96,7 @@ def header_run(text, t):
     """The (start, end) span of the `#include <h>` lines directly ahead of t's
     region open (the target's header lines, match_api.md §6.3.10¶15), and
     their header names; (None, None, []) when the open is not there once."""
-    if not t['open'] or text.count(t['open']) != 1:
+    if not has_region(t) or text.count(t['open']) != 1:
         return None, None, []
     end = start = text.index(t['open'])
     names = []
@@ -98,31 +124,171 @@ def moved_headers_aside(ton, toff, t):
     return ton[:start] + keep + ton[end:]
 
 
+# THE ONE LINE DIFF (neon_v.md §8.4's diff primitive; r212 N0E-6, r214 N0-5/N0-6).
+# Every SIMD check that compares two artifact texts by lines reads them here:
+# C18's legs (simd_floor_check.py), moved_out's readers (C18, C11's
+# libc_census.py, emit_sweep.py's same_but_target). The outside tool differs
+# per box: GNU diff (where `diff --version` says GNU) through its three line
+# formats, else git's `--no-index` diff, config-isolated, its `-U0` hunks
+# re-assembled with both texts by their `@@ -s,n +s,n @@` positions (Apple's
+# /usr/bin/diff refuses GNU's `--*-line-format` with rc 2; read blind, that
+# was an EMPTY diff: every Mac C18 diff leg passed vacuously). Any tool exit
+# status but 0 (same) or 1 (different) raises DiffError, never an empty diff.
+# PCREC_DIFF_BRANCH=gnu|git forces a branch; =compare (r214 N0-6's one-off,
+# on a box with GNU diff) runs BOTH on every call, returns GNU's records and
+# appends each call whose records differ to COMPARE (C18 prints the count). The parser assumes NEWLINE-TERMINATED populations
+# (an artifact's text): a last line without its newline is compared as itself
+# by both branches, but GNU's and git's records may then differ in that line.
+class DiffError(RuntimeError):
+    pass
+
+
+GIT_DIFF = ['git', '-c', 'core.quotePath=false', 'diff', '--no-index', '--no-color', '--no-ext-diff',
+            '--no-textconv', '--diff-algorithm=myers', '--minimal', '-U0']
+GNU_DIFF = ['diff', '--unchanged-line-format= %L', '--old-line-format=-%L', '--new-line-format=+%L']
+HUNK = re.compile(r'@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@')
+_branch = []
+LINE = re.compile(r'[^\n]*\n|[^\n]+\Z')
+
+
+def _lines(s):
+    """s's lines, each with its newline: split at '\\n' only, as both tools
+    do (str.splitlines also splits at \\r, \\f and others)."""
+    return LINE.findall(s)
+
+
+def diff_branch():
+    """'gnu' or 'git': the tool this box's diff_records runs (memoised)."""
+    if not _branch:
+        forced = os.environ.get('PCREC_DIFF_BRANCH')
+        if forced:
+            if forced not in ('gnu', 'git', 'compare'):
+                raise DiffError('PCREC_DIFF_BRANCH=%r: not gnu, git or compare' % forced)
+            _branch.append(forced)
+        else:
+            try:
+                v = subprocess.run(['diff', '--version'], capture_output=True, timeout=30).stdout
+            except (OSError, subprocess.TimeoutExpired):
+                v = b''
+            _branch.append('gnu' if b'GNU diffutils' in v else 'git')
+    return _branch[0]
+
+
+def _git_env():
+    env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+    env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL='/dev/null')
+    return env
+
+
+def _git_records(a, b, out):
+    """(op, line) records from git's -U0 hunks, each hunk's lines taken from
+    the two texts by its positions (and checked against the hunk's body)."""
+    al, bl = _lines(a), _lines(b)
+    rec, i = [], 0                                      # i: old lines consumed
+    lines = out.split('\n')
+    k = 0
+    while k < len(lines) and not lines[k].startswith('@@'):
+        k += 1                                          # the file header
+    while k < len(lines):
+        m = HUNK.match(lines[k])
+        if not m:
+            if lines[k] == '':
+                k += 1
+                continue
+            raise DiffError('git diff: an unparsed line %r' % lines[k][:80])
+        s, n = int(m.group(1)), int(m.group(2) if m.group(2) is not None else 1)
+        s2, n2 = int(m.group(3)), int(m.group(4) if m.group(4) is not None else 1)
+        old0 = s - 1 if n else s                        # 0-based first deleted line, or insert point
+        new0 = s2 - 1 if n2 else s2
+        if old0 < i or old0 + n > len(al) or new0 + n2 > len(bl):
+            raise DiffError('git diff: hunk %r out of range' % lines[k])
+        rec += [(' ', l) for l in al[i:old0]]
+        body = [x for x in lines[k + 1:k + 1 + n + n2 + 2] if not x.startswith('\\')][:n + n2]
+        want = ['-' + l.rstrip('\n') for l in al[old0:old0 + n]] + ['+' + l.rstrip('\n') for l in bl[new0:new0 + n2]]
+        if body != want:
+            raise DiffError('git diff: hunk %r does not match the texts at its positions' % lines[k])
+        rec += [('-', l) for l in al[old0:old0 + n]] + [('+', l) for l in bl[new0:new0 + n2]]
+        i = old0 + n
+        k += 1
+        seen = 0
+        while k < len(lines) and seen < n + n2:        # skip the hunk body (and its `\ No newline` notes)
+            if not lines[k].startswith('\\'):
+                seen += 1
+            k += 1
+        while k < len(lines) and lines[k].startswith('\\'):
+            k += 1
+    return rec + [(' ', l) for l in al[i:]]
+
+
+COMPARE = {'calls': 0, 'differ': []}
+
+
+def diff_records(a, b):
+    """The ORDERED line diff of text a -> b, by this box's branch (diff_branch)."""
+    if diff_branch() != 'compare':
+        return _records(a, b, diff_branch())
+    g, t = _records(a, b, 'gnu'), _records(a, b, 'git')
+    COMPARE['calls'] += 1
+    if g != t:
+        COMPARE['differ'].append((a, b, g, t))
+    return g
+
+
+def _records(a, b, branch):
+    """The ORDERED line diff of text a -> b: a list of (op, line) records, op
+    ' ' (unchanged), '-' (deleted from a), '+' (inserted from b), each line
+    with its own newline. The unchanged and deleted records, in order, are a."""
+    with tempfile.NamedTemporaryFile('w', delete=False, encoding='utf-8', errors='surrogateescape') as fa, \
+         tempfile.NamedTemporaryFile('w', delete=False, encoding='utf-8', errors='surrogateescape') as fb:
+        fa.write(a)
+        fb.write(b)
+    try:
+        if branch == 'gnu':
+            r = subprocess.run(GNU_DIFF + [fa.name, fb.name], capture_output=True, timeout=300)
+        else:
+            r = subprocess.run(GIT_DIFF + [fa.name, fb.name], capture_output=True, timeout=300,
+                               env=_git_env(), cwd=os.path.dirname(fa.name))
+    finally:
+        os.unlink(fa.name)
+        os.unlink(fb.name)
+    if r.returncode not in (0, 1):
+        raise DiffError('%s diff exited %d: %s' % (branch, r.returncode,
+                                                   r.stderr.decode('utf-8', 'replace')[-300:]))
+    out = r.stdout.decode('utf-8', 'surrogateescape')
+    if branch == 'gnu':
+        rec = [(l[0], l[1:]) for l in _lines(out)]
+    else:
+        rec = _git_records(a, b, out) if r.returncode else [(' ', l) for l in _lines(a)]
+    if ''.join(l for op, l in rec if op != '+') != a or ''.join(l for op, l in rec if op != '-') != b:
+        raise DiffError('%s diff: the records do not re-assemble both texts' % branch)
+    return rec
+
+
+def diff_lines(a, b):
+    """(deleted, inserted) lines of a -> b, each without its newline, from the
+    one primitive's records."""
+    rec = diff_records(a, b)
+    return ([l[:-1] if l.endswith('\n') else l for op, l in rec if op == '-'],
+            [l[:-1] if l.endswith('\n') else l for op, l in rec if op == '+'])
+
+
 def moved_out(toff, ton, t):
     """`toff` without the `#include <h>` lines the ON text `ton` moved out of
     its region (lane u3d27, F1: a compound part's own header lines are not
     repeated inside the region; match_api.md §6.3.10¶15): each OFF line the
     ON text lacks (a line diff) that includes a header ON includes ahead of
     t's region open. `toff` unchanged where ON has no open."""
-    if not t['open'] or ton.count(t['open']) != 1:
+    if not has_region(t) or ton.count(t['open']) != 1:
         return toff
     ahead = set(HEADER_LINE.findall(ton[:ton.index(t['open'])]))
     if not ahead:
         return toff
-    with tempfile.NamedTemporaryFile('w', delete=False, encoding='utf-8', errors='surrogateescape') as fa, \
-         tempfile.NamedTemporaryFile('w', delete=False, encoding='utf-8', errors='surrogateescape') as fb:
-        fa.write(toff)
-        fb.write(ton)
-    r = subprocess.run(['diff', '--unchanged-line-format= %L', '--old-line-format=-%L',
-                        '--new-line-format=', fa.name, fb.name], capture_output=True)
-    os.unlink(fa.name)
-    os.unlink(fb.name)
     out = []
-    for l in r.stdout.decode('utf-8', 'surrogateescape').splitlines(True):
-        m = HEADER_LINE.fullmatch(l[1:])
-        if l[0] == '-' and m and m.group(1) in ahead:
+    for op, l in diff_records(toff, ton):
+        m = HEADER_LINE.fullmatch(l)
+        if op == '+' or (op == '-' and m and m.group(1) in ahead):
             continue
-        out.append(l[1:])
+        out.append(l)
     return ''.join(out)
 
 
@@ -140,10 +306,15 @@ def target_of(text, targets):
 def aside(text, targets):
     """`text` with its target's own text set aside: the header lines ahead of
     the region and the pieces cut, the TARGETS / SIMD_GUARDED_BYTES stamp
-    lines dropped. None when the TARGETS stamp names no row."""
+    lines dropped. None when the TARGETS stamp names no row. At a target with
+    NO region nothing but the guard and the two stamps is set aside: its header
+    lines are plain file-scope lines (a level's `<arm_neon.h>` among them; it
+    rides a mover, module docstring; review r220 gfa-2)."""
     t = target_of(text, targets)
     if t is None:
         return None
+    if not has_region(t):
+        return TARGET_STAMPS.sub('', cut(text, t))
     start, end, _ = header_run(text, t)
     if start is not None:
         text = text[:start] + text[end:]

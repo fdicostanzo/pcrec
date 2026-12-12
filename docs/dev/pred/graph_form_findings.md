@@ -807,7 +807,7 @@ one main's architecture note answers."
 
 **Tags as a seam now, or later?**
 
-- `docs/design/dfa_captures_research.md` section 0 recommended: "keep [ENG-TDFA] unscheduled. Let [COND-FAMILY]'s
+- `docs/design/dfa_engine/dfa_captures_research.md` section 0 recommended: "keep [ENG-TDFA] unscheduled. Let [COND-FAMILY]'s
   checker product go first ... but design the product's state identity so a per-thread tag map can be added later
   (a seam, not a build)".
 - The owner's 2026-11-30 proposal asks for the form to be "designed with captures in dfa as a target".
@@ -929,7 +929,7 @@ Record and documents:
 - the conditions family: `docs/design/cond_family.md` (section 3 M4/M10, section 4 C3/C4);
 - the stream: `docs/design/stream/manifesto.md` (sections 2, 3), `docs/design/stream/roadmap.md`;
 - APPROACH.md section 2;
-- `docs/design/dfa_captures_research.md` (section 0);
+- `docs/design/dfa_engine/dfa_captures_research.md` (section 0);
 - decisions D193, D185, D196 (and its addendum 2), D23, D77, D153, D189 (`docs/dev/decisions.md`; `scripts/entry
   D-n` reports the decisions profile dormant on this branch, so read the file by its `## D-n` heading);
 - plan rows: `scripts/entry ENG-LOOK -l 1`, `scripts/entry ENG-TDFA -l 1`, `scripts/entry COND-FAMILY -l 1`, and

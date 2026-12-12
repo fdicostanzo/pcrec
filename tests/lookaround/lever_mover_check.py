@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tests/lookaround/lever_mover_check.py -- U3 3d-B's C-B3 and C-B4 as a
-committed, re-runnable check (docs/design/checkers.md 3d-B BUILD PLAN; review
+committed, re-runnable check (docs/design/checkers/checkers.md 3d-B BUILD PLAN; review
 r208 CHECK-1 ruling "C-B3/C-B4 committed as checks"). Opt-in, a queue job; not
 `make test` (it compiles the whole corpus twice).
 

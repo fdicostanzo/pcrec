@@ -124,7 +124,17 @@ def sampled(pattern, modulus, salt):
 
 # R-13: SIMD-on movers in the sampled pattern streams (the batch-1 rows reach
 # only a FUNC whose predicate is one caseless-style run): a literal floor
-MOVERS_FLOOR = 1
+# PER HOST FAMILY (neon_v.md 8.4 C11): the ON arm names armv8-a on an arm64
+# host and stays the bare -fmemfn-simd (the host's default list) elsewhere, so
+# the x86 arm measures exactly what it measured before N2; the floor is per family. The Mac (aarch64) read RED before N2:
+# `0 SIMD-on movers < floor 1` (pre-existing: armv8-a admitted no level);
+# N2's q16 row (the V span stretch at armv8-a) clears it. The aarch64 floor is
+# the count measured at N2 on the Mac (6 movers of 1606 artifacts, gcc-16,
+# 2026-12-11) less a margin of 2; x86 keeps 1.
+import platform  # noqa: E402
+_ARM = platform.machine().lower() in ('arm64', 'aarch64')
+ON_FLAG = '-fmemfn-simd=armv8-a' if _ARM else '-fmemfn-simd'  # x86: unchanged (bare)
+MOVERS_FLOOR = 4 if _ARM else 1
 # [COMPOUND] a compound artifact's .c also holds its PARTS, each with its own
 # stamp lines under `<prefix>__<role>` (match_api.md §3.7¶1: not contract). An
 # artifact prefix never contains `__` (the namespace table's `parts` row,
@@ -301,13 +311,13 @@ def main():
         # (R-13: since the first SIMD rows, the ON half is the MOVERS half:
         # an ON artifact equals the default iff its FORMS reads "none")
         same, onforms = [], None
-        for flag in ('-fno-memfn-simd', '-fmemfn-simd'):
+        for flag in ('-fno-memfn-simd', ON_FLAG):
             try:
                 r2 = subprocess.run(argv[:-4] + [flag] + argv[-4:],
                                     capture_output=True, timeout=60)
             except subprocess.TimeoutExpired:
                 r2 = None
-            if flag == '-fmemfn-simd' and r2 is not None and r2.returncode == 0:
+            if flag == ON_FLAG and r2 is not None and r2.returncode == 0:
                 # the ON artifact's target's own text aside (target_text.py)
                 ontext = r2.stdout.decode('utf-8', 'surrogateescape')
                 on = target_text.aside(ontext, targets)
@@ -318,7 +328,7 @@ def main():
                 same.append(on is not None and on == target_text.aside(off, targets))
             else:
                 same.append(r2 is not None and r2.returncode == 0 and r2.stdout == r.stdout)
-            if flag == '-fmemfn-simd' and r2 is not None and r2.returncode == 0:
+            if flag == ON_FLAG and r2 is not None and r2.returncode == 0:
                 m = re.search(r'^#define (?:(?!__)\w)+_MEMFN_FORMS "([^"]*)"$',
                               r2.stdout.decode('utf-8', 'surrogateescape'), re.M)
                 onforms = m.group(1) if m else None

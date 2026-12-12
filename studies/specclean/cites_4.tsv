@@ -100,7 +100,7 @@ docs/dev/plan.md	1183	docs/spec/match_api.md's contract	same	VALID	no locator
 docs/dev/plan.md	1286	match_api.md §6.3	same	VALID	token vocabulary
 docs/dev/plan.md	1287	match_api.md §6.3 (x2)	same	VALID	stamps
 docs/dev/plan.md	1297	match_api.md:4686-4703	match_api.md#stamp-dfa-start	REPOINTED	the DFA_START reverse-pass contradiction (text-determined)
-docs/dev/reviews/2026-08-14-r21-m4-design.md	77	match_api §1/§11.9 (DD-2 counters, M4.6)	same	VALID	refers to the M4 design doc docs/design/match_api_m4.md (checklist §11.9), not docs/spec/match_api.md
+docs/dev/reviews/2026-08-14-r21-m4-design.md	77	match_api §1/§11.9 (DD-2 counters, M4.6)	same	VALID	refers to the M4 design doc docs/design/backtracking_vm/match_api_m4.md (checklist §11.9), not docs/spec/match_api.md
 docs/dev/reviews/2026-08-25-r37-dd13-stamps.md	20	match_api.md:1506 + §6.3	match_api.md#stamp-scoping (was :1506); §6.3 VALID	REPOINTED	"everything but RX_ENGINE is VM-only" = stamp scoping rule
 docs/dev/reviews/2026-08-25-r38-two-tier-entry.md	22	match_api.md §3 (email specimen timing)	match_api.md §10.9 #tiered-entry-cost (formerly §3)	REPOINTED	OPT-1 cost model moved
 docs/dev/reviews/2026-08-25-r38-two-tier-entry.md	23	match_api §3/§4/§10.9	§10.9 #tiered-entry-cost / §4 #budget-per-call (formerly §3/§4/§10.9)	REPOINTED	cost model and twice-budget moved

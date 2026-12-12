@@ -1311,7 +1311,7 @@ ROWS
 # THE ENCODING RULE. The shipped byte-rate (`pcrec_byte_freq_ppm` before
 # [FINDINGS] B1, `src/findings/default.rxt` since, which says so in its own
 # `serves ... when byte` line) is keyed to `byte` by its own
-# contents (docs/design/reqbyte_freq_pick.md §3), so under any other encoding
+# contents (docs/design/literal_scan/reqbyte_freq_pick.md §3), so under any other encoding
 # the comparison is IDENTITY ONLY. `Q[0-9]+x` is the discriminating witness a
 # second time: under `-e utf8` the pick reverts to the RIGHTMOST member (`x`,
 # 120), which is not the prefilter's byte, so the same pattern must EMIT there.
@@ -1620,7 +1620,7 @@ fi
 # AND THE RUN-PINNED ROWS.
 # =========================================================================
 #
-# Since S1 (docs/design/litscan_s1.md, abi 36) G1's scanned byte `p` comes off
+# Since S1 (docs/design/literal_scan/litscan_s1.md, abi 36) G1's scanned byte `p` comes off
 # every `<p>_ofsskip` row's test, a RUN pre-check is dominated only where that
 # test also verifies the run at its pin, and the density comparison stays the
 # one-byte check's under a memchr form alone. Each row names the prefilter
@@ -1730,7 +1730,7 @@ ROWS
 
 # =========================================================================
 # SECTION 5.12 — [K82] (B): THE HANDOFF (tuning.md §2.41; the `req-use`
-# table; docs/design/litscan_k82h.md §4.2 item 4, §4.2a (a))
+# table; docs/design/literal_scan/litscan_k82h.md §4.2 item 4, §4.2a (a))
 # =========================================================================
 #
 # Where the `req-use` table's `handoff` row applies, the run pre-check's first

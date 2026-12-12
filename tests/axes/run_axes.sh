@@ -1998,7 +1998,7 @@ if [ -z "$AXES" ] || printf '%s' "$AXES" | grep -q -- '--vm-entry-shape'; then
     done
 fi
 
-# [COVER-CAP] stage 2 B7 (docs/design/cover_cap.md §11.1 "Answer identity",
+# [COVER-CAP] stage 2 B7 (docs/design/kit_notes/cover_cap.md §11.1 "Answer identity",
 # lane covs2g): THE WIDTH ARM. The whole corpus with the public option
 # `--window-search-width=` at the ceiling less one (the widest legal width,
 # PCREC_ANCHORED_MAX_STATES - 1, read from `--list-limits` and failing loud,

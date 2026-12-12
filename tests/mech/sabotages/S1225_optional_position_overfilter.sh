@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S1225 ([MEMFN] R-26 Z1, lane r26z1fix; docs/design/kit_proof.md §3-§4, docs/dev/lanes/r26z1_report.md §4) --
+# S1225 ([MEMFN] R-26 Z1, lane r26z1fix; docs/design/kit_notes/kit_proof.md §3-§4, docs/dev/lanes/r26z1_report.md §4) --
 # AN OVER-FILTER ON AN OPTIONAL POSITION.
 #
 # WHAT IT BREAKS. Generic.c tests an OPTIONAL SET term with one member fewer: a candidate the contract yields is filtered out, and the oracle finds it missing.

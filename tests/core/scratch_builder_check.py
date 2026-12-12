@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """[K155] no heap builder lives across a refusal: the compile path's builder census as a gate.
 
-THE RULE (src/core/CLAUDE.md): a builder that can be interrupted by
+THE RULE (src/core/NOTES.md): a builder that can be interrupted by
 `pcrec_ctx_fail`/`pcrec_ctx_nomem` is arena-backed, because a refusal
 longjmps to compile_driver's FAIL setjmp and only the compile's arena and the
 Job's own buffers are freed there (job_cleanup). A heap builder live at that
@@ -26,7 +26,7 @@ reason (EXCLUDED below), so a new layer cannot go unscanned.
 src/dump IS NOT SCANNED, and not because it runs outside a compile: its two
 hooks (facts_dump.c `fd_hook`, callouts_dump.c `lc_hook`) run INSIDE
 compile_driver with heap StrBufs live. They are safe by the CALLER-OWNS rule
-(src/core/CLAUDE.md): a hook's builders belong to the hook's caller, which
+(src/core/NOTES.md): a hook's builders belong to the hook's caller, which
 frees them when compile_driver returns nonzero, and the longjmp never leaves
 compile_driver. The rest of src/dump renders after the pipeline returns.
 
@@ -92,6 +92,8 @@ Usage: scratch_builder_check.py ROOT   (exit 0 clean, 1 findings, 2 setup error)
 import os
 import re
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
+import list_files  # population pins (D209 item 4)
 
 LAYERS = ("core", "enc", "parse", "ir", "facts", "opt", "gen")
 # src/ subdirectories NOT scanned, each with its reason (the layer census
@@ -298,6 +300,8 @@ def floor_failures(nfiles, nscratch, nfields):
         out.append(f"found only {nfields} StrBuf fields of Job (floor {MIN_JOB_FIELDS}): the parse is not reaching the struct")
     if nfiles < MIN_FILES:
         out.append(f"scanned only {nfiles} compile-path .c files (floor {MIN_FILES})")
+    elif list_files.mismatch("layers_c", nfiles):
+        out.append(list_files.mismatch("layers_c", nfiles))
     if nscratch < MIN_SCRATCH:
         out.append(f"saw only {nscratch} pcrec_sb_scratch builders (floor {MIN_SCRATCH}): the scan is not reaching the tree")
     return out
@@ -745,7 +749,11 @@ def main():
     for m in scope_self_test():
         print(f"FAIL: self-test: {m}")
         return 2
-    sfind, _, nopen = scope_scan(root)
+    sfind, nscopefiles, nopen = scope_scan(root)
+    m = list_files.mismatch("srccli_c", nscopefiles)
+    if m:
+        print("FAIL: " + m)
+        return 2
     for rel, ln, rule, msg in sfind:
         print(f"FAIL: scope rule {rule}: {rel}:{ln}: {msg}")
         rc = 1

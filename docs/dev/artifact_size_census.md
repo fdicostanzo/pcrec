@@ -318,7 +318,7 @@ all — these compile to a pure DFA), so their tables grow but nothing
 replicates; they are smaller than the VM outliers by roughly an order of
 magnitude at a comparable bound and are not size-vs-speed candidates in the
 same sense (§8 does not include them — their tension is fully described by
-`docs/design/premultiplied_dfa_table.md`'s own L1-residency gate, already
+`docs/design/dfa_engine/premultiplied_dfa_table.md`'s own L1-residency gate, already
 measured by [OPT-3]).
 
 ## 5. Byte attribution
@@ -796,7 +796,7 @@ cost:
    clean story.** The ~22-25% size reduction on every pattern with a DFA
    scan to deny a table form on is unchanged (size is load-independent).
    The loaded pass read a consistent ~20-34% slower match time on 4 of 5
-   patterns (`docs/design/premultiplied_dfa_table.md`'s own 1.1-1.8x
+   patterns (`docs/design/dfa_engine/premultiplied_dfa_table.md`'s own 1.1-1.8x
    figure) and one large outlier (`((a)|bc){0,4000}d`, +210%, unremarked
    in the loaded numbers). The quiet pass reads: `((a)|ab){4000}c` still
    ~31% slower and `((a)|ab){0,4000}c` now 2.3-2.5x slower (past

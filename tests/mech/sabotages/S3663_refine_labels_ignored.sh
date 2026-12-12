@@ -1,5 +1,5 @@
 # S3663 -- [DFA-MIN-FAST] B1/B2, design row S-a (lane minbuild, 2026-12-01;
-# docs/design/min_fast.md §"Sabotage rows"): pcrec_refine_coarsest starts the
+# docs/design/dfa_engine/min_fast.md §"Sabotage rows"): pcrec_refine_coarsest starts the
 # cords as ONE cord [0, m) instead of one per nonempty label.
 #
 # With mark idempotent (contract (c)) the repeated tails inside that cord are

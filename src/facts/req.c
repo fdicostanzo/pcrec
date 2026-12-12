@@ -45,7 +45,7 @@
  * its own head and tail runs so a concatenation can JOIN them; the soundness
  * statement is the byte's own at a wider grain (every match contains `R` as a
  * contiguous substring; every byte of every match lies in the window; so a
- * window without `R` holds no match). `docs/design/reqpos_2b.md` is the
+ * window without `R` holds no match). `docs/design/literal_scan/reqpos_2b.md` is the
  * design, and its §0 records what the run is NOT: not a start bound, not an
  * offset from the match start, and not dependent on that note's declined
  * tier 2.
@@ -100,7 +100,7 @@
  * one (`rr_rep_w`).
  *
  * [OPT-LITSCAN] S4 C3 A RUN IS A RUN OF POSITIONS, NOT OF BYTES
- * (docs/design/litscan_s4.md §2.3.1), and since [RUN-POS-SET] stage 3 a
+ * (docs/design/literal_scan/litscan_s4.md §2.3.1), and since [RUN-POS-SET] stage 3 a
  * position is the BYTE SET every match holds there (D187;
  * docs/design/alt_normal_form.md §5 stage 3), admitted by the walk's DOMAIN
  * (`rn_admits`: at most `pos_set` members, and, while the domain's cube
@@ -128,7 +128,7 @@
  * unchanged by all of this: only an exact position is a set member.
  *
  * [K82] THE RUN CARRIES ITS MAXIMUM BYTE OFFSET FROM THE ATTEMPT START
- * (`RbRun.off`, docs/design/litscan_k82h.md §1.3), and only this walk can
+ * (`RbRun.off`, docs/design/literal_scan/litscan_k82h.md §1.3), and only this walk can
  * compute it, because only the walk knows WHICH occurrence its run came from
  * (a left factor, a right factor or a join). Each subtree also carries its
  * maximum width in BYTES (`RbRuns.maxw`, saturating at `PCREC_W_UNBOUNDED`

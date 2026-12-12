@@ -3,10 +3,13 @@
  * (mf_targets(); memfn/src/targets.def) with their C text, one row per
  * line, tab-separated:
  *   level  token family needs header vw test_march stamp
- *   target name family features open close guard
+ *   target name family features open close guard needs
  * where a target's family is "-" for the portable target, and open, close
  * (mf_target_c_of) and guard (its family's mf_family_c_of) are the kit's
- * declared C text in lowercase hex ("" when empty). The SIMD floor check
+ * declared C text in lowercase hex ("" when empty). The target's `needs`
+ * (mf_target.needs, "" for none) is APPENDED LAST, so the earlier columns'
+ * readers (libc_census.py) do not shift (NEON V N2, neon_v.md §3.8: C18's
+ * empty-region rule reads it, never "open is empty"). The SIMD floor check
  * (simd_floor_check.py) reads it: the levels a target admits, and the ONLY
  * scaffolding spellings its lint accepts, taken from the kit's table rather
  * than a copy typed into the check. [MEMFN] R-13; re-aimed for the target
@@ -43,7 +46,7 @@ int main(void)
         hex(c ? c->region_open : NULL);
         hex(c ? c->region_close : NULL);
         hex(f ? f->guard : NULL);
-        putchar('\n');
+        printf("\t%s\n", t[i].needs ? t[i].needs : "");
     }
     return 0;
 }

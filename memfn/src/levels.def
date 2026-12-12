@@ -42,16 +42,24 @@
  *   stamp       the level's token in MEMFN_FORMS and in a helper's name
  *               (`<fn>__<stamp>`), opaque and arch-blind
  *
- * ORDER: ascending width. The seam writes level blocks in this order (each
+ * ORDER: ascending width WITHIN a family (a target admits one family's
+ * levels only, levels.c). The seam writes level blocks in this order (each
  * helper defined before the one that falls through to it) and calls the top
- * admitted one from the selector. A target admitting the w32 level admits
- * the w16 level too (the table check holds it for the family's targets), so
- * a w32 helper's fall-through to w16 always names a defined function.
+ * admitted level THE FORM SERVES from the selector. A target admitting the
+ * w32 level admits the w16 level too (the table check holds it for the
+ * family's targets), so a w32 helper's fall-through to w16, in a form that
+ * serves both, always names a defined function.
  * A level adds its gate class (fields.def's NO_<token>) by this row alone.
- * A 64-byte level and every arm64 level are born with their first row
- * (§R4.9.7's filed list).
+ * A 64-byte level is born with its first row (§R4.9.7's filed list). The
+ * arm64 level q16 (R-48, docs/design/memfn/neon_v.md) is NEON at the
+ * family's baseline: armv8-a has no needs and no region, so its header is
+ * written at file scope where a region would open (P1); vw 16 is DERIVED
+ * (the AArch64 Q register). Served today by the V form only (neon_v.md §4.8:
+ * vany and vrun render their body there).
  */
 MF_LEVEL(LV_X86_W16, "amd64", "sse2", MF_INC_LEVEL_W16, 16, "x86-64",
          MF_I_PDEP_PEXT | MF_I_GATHER, "w16")
 MF_LEVEL(LV_X86_W32, "amd64", "avx2", MF_INC_LEVEL_W32, 32, "x86-64-v3",
          MF_I_PDEP_PEXT | MF_I_GATHER, "w32")
+MF_LEVEL(LV_A64_Q16, "arm64", "neon", MF_INC_LEVEL_Q16, 16, "armv8-a",
+         0, "q16")

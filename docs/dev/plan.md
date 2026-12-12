@@ -40,8 +40,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [DESIGN-DIRS] STATE:started — docs/design gets family subdirectories; a reference-rewriting move tool, pilot then batches
   filed: 2026-12-06 owner (design-dirs: "the directory is a bit too flat. We should at least start to put related docs into subdirectories."; design-map: "ok")
-  status (2026-12-06): map docs/dev/design_dirs/map_2026-12-06.md; lane designmove builds the tool and moves findall_iterator (dry run)
-  next: checkers/ after k177fix and the U2f tests land; then batches B1-B4 per the map; predicates/ is the pred session's (M-15)
+  status (2026-12-11): 6 families moved (findall_iterator, checkers, inline_c, variables_and_replace, backtracking_vm, dfa_engine; 9165623e9); kit_notes/literal_scan wait on the decisions census (21 addenda lack provenance rows); code-dir map code_map_2026-12-11.md, 5 guides de-bulked
+  next: the census provenance rows, then kit_notes + literal_scan; batches B2-B4 per the map; a code-tree mode for scripts/design_move (design round first) before any code move (the kit's memfn/ moves wait on it); predicates/ is the pred session's (M-15)
   refs: docs/dev/design_dirs/; [pred-in] M-15
 - [DFA-MIN-FAST] STATE:started — DFA minimization is quadratic on large counted repeats; make it n log n
   filed: 2026-11-13 manager (Frank: "It should be microseconds or at least under a second ... running some check nonlinearly"; "Agree" to filing it separately)
@@ -88,7 +88,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     filed: 2026-12-01 manager, ruling on review r128
     status (2026-12-01): designed as min_fast.md B3; split off by r128's ruling: needs the dedupe of repeated sets ([^a]{0,31000} +26% without it) and the island fix
     next: after B1+B2 land; its own design check (dedupe of repeated sets; isl_na readers; a sweep that sees island machines)
-    refs: docs/design/min_fast.md (B3); docs/dev/reviews/2026-12-01-r128-minfast.md (COMPLEXITY-2, SOUNDNESS-1/-2, READINESS-5)
+    refs: docs/design/dfa_engine/min_fast.md (B3); docs/dev/reviews/2026-12-01-r128-minfast.md (COMPLEXITY-2, SOUNDNESS-1/-2, READINESS-5)
   - [KSET-QUAD] STATE:not-started — kset.c's wdrain/wclose quadratic on counted word alternations
     filed: 2026-12-01 manager, from lane minfast (found after the minimization prototype removed the larger cost)
     status (2026-12-01): measured, not designed: (?:get|post|...){1,k} 7.25 s at k=2000; also non-merging (?:[^"]|\\")\{1,n\} (r128 COMPLEXITY-4)
@@ -112,14 +112,9 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: [ARCH-STEP]; docs/design/plan_row_bodies/KIT-ARCH-STEP.md; memfn/docs/requests.md (R-49); .claude/skills/pcrec-memfn-manager; pcrec-architect; pcrec-critic (mode arch)
   - [KIT-NEONV] STATE:started — kit: the V form on aarch64/NEON (R-48), SIMD layer only, off by default
     filed: 2026-12-10 owner BUILD GO ("NEON V: go") on docs/design/memfn/neon_v.md rev 2.2 (lane/memfn-neonv f7a55c08c; reviews r209, r212, r214)
-    status (2026-12-10): build started on the Mac: N0 (check fixes + one diff primitive) and N1 (V levels table, 0 movers at x86); main's P1 = [MF-INC-LEVEL] before N2
+    status (2026-12-10): build started on the Mac: N0 (check fixes + one diff primitive) and N1 (V levels table, 0 movers at x86); P1 landed 88125ae57 ([MF-INC-LEVEL]); N2 may start
     next: N2 the NEON row (abi event per D207; spec match_api §6.3.10/§10.7; bench Q-1 inbox); N3 G2-V arm64 + D27 author + sabotage rows (S4500-S4519 reserved); N4; C6-N timing in a cleared window; pcrec-bench (D147 add. 8.1)
     refs: memfn/docs/requests.md R-48; D147 add. 8, 8.1; D204 add. 1; [KIT-WINSPLIT] (its base); open owner Q-3 (Apple clang loss) at the timing verdict
-    - [MF-INC-LEVEL] STATE:not-started — kit include lines follow the target LEVEL, not a placed region (NEON V's P1)
-      filed: 2026-12-10 kit (NEON V rev 2.2 PREM-11 / P1; notice 8b4cb6c82 on lane/memfn-r51); owner go "NEON V: go"
-      status (2026-12-10): not started; src/gen/memfn_targets.c writes MF_INC include lines only where a target REGION was placed; armv8-a has none, so <arm_neon.h> would never be emitted; class: "has a region" stands in for "has a level" (4 grep sites)
-      next: a small main lane before [KIT-NEONV] N2: fix the class at all 4 sites, 0 movers at x86 (byte identity), a check red on the old shape
-      refs: [KIT-NEONV]; docs/design/memfn/neon_v.md (P1); memfn/docs/responses.md
   - [KIT-CLASSJUMP] STATE:started — kit: a class-run JUMP form for the COVER site (R-52), design first
     filed: 2026-12-10 owner ("class-jump-design: yes with the fourth arm"); study lane/memfn-classscan 4ecad482a (Mac, non-binding: ~30x on text at \d{32})
     status (2026-12-10): design lane next (kit); four arms (today, D-hors, B scalar jump, B + SIMD verify), Linux first
@@ -218,16 +213,16 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-09-23 Frank
   status (2026-10-26): pattern half MERGED (809aab12, module `vars`); M9 gate MET: [M4-SUBST] core landed 9ae59f5d4 (replace half = compiled substitution); M9 itself not started. Long form and older status: docs/design/plan_row_bodies/VAR.md
   ready: M9, variables in the replacement (the replace half); before it landed: pattern half 809aab12 (module vars) and the M9 gate [M4-SUBST] core 9ae59f5d4; priority over not-started work when the close-out freeze lifts (Frank 2026-11-10)
-  refs: docs/design/plan_row_bodies/VAR.md; docs/spec/vars.md; docs/design/variables_common.md; decisions D6 D77 D121; known_issues K50
-  shell-style variable insertion (bash/zsh syntax, `${name}`, `:-`/`:+`) for patterns and replacements, one common variable design plus two consumers: docs/design/variables_common.md, variables_pattern.md, replace_design.md, variables_roadmap.md (reports vardesign, varmvp, vartriage, varfollow). The central claim, which survived every panel lens: a pattern variable IS a backreference with a caller-supplied span (so caseless is the backref's own compare). ABSORBED [FEAT-VAR] (SUPERSEDED 2026-10-12): its four design questions are answered ((b)(c) answered, (d) a signature change, (a) the DFA string-edge variant stays deferred). FULL TEXT (long-form charter and history, moved 2026-10-12): docs/design/plan_row_bodies/VAR.md.
+  refs: docs/design/plan_row_bodies/VAR.md; docs/spec/vars.md; docs/design/variables_and_replace/variables_common.md; decisions D6 D77 D121; known_issues K50
+  shell-style variable insertion (bash/zsh syntax, `${name}`, `:-`/`:+`) for patterns and replacements, one common variable design plus two consumers: docs/design/variables_and_replace/variables_common.md, variables_pattern.md, replace_design.md, variables_roadmap.md (reports vardesign, varmvp, vartriage, varfollow). The central claim, which survived every panel lens: a pattern variable IS a backreference with a caller-supplied span (so caseless is the backref's own compare). ABSORBED [FEAT-VAR] (SUPERSEDED 2026-10-12): its four design questions are answered ((b)(c) answered, (d) a signature change, (a) the DFA string-edge variant stays deferred). FULL TEXT (long-form charter and history, moved 2026-10-12): docs/design/plan_row_bodies/VAR.md.
 - [MEMFN] STATE:ongoing — MEMORY FUNCTIONS
   filed: 2026-10-04 Frank
   status (2026-10-12): the scalar-layer migrations M1-M7 (precheck/ofsskip, PF, STAY/EDGE/VMSPAN, MLINE, N7, VMSTRIDE) are MERGED at zero movers (N6 retired by D147 add. 12; VMLAZY and N7U settled by R-12)…
   why ongoing: a standing kit with its own request ledger (memfn/docs/requests.md): pcrec asks for rows as it needs them and the kit owns its roadmap, so the umbrella has no completion state
   review: when the request ledger has no open R-n for a month, or at each kit contract revision (integration.md)
-  refs: memfn/docs/requests.md; memfn/docs/journal.md; docs/design/compare_stack.md; studies/simd1; docs/design/memfn/; docs/design/memfn/integration.md; decisions D82 D91 D146 D147; known_issues K82
+  refs: memfn/docs/requests.md; memfn/docs/journal.md; docs/design/literal_scan/compare_stack.md; studies/simd1; docs/design/memfn/; docs/design/memfn/integration.md; decisions D82 D91 D146 D147; known_issues K82
   a general-purpose, independently valuable project of byte-search/compare kernels (memchr2/3, memrchr, byte-set membership, ranges, caseless run find, multi-literal, run verify — the menu is the requirements' to fix), x86-64 + aarch64/NEON, whose kernels pcrec can later EMIT into self-contained generated code. Named generally on purpose ("pcrec-simd is too specific"); working name `memory-functions`.
-  Frank's sequencing: (R1) REQUIREMENTS FIRST — needs derived from pcrec's search-site inventory (docs/design/compare_stack.md §2), D91's two budgets, [OPT-SIMD]'s ISA/dispatch notes, studies/simd1, the bench's class-shape census, AND a binding-form criterion: when a kernel may be a FUNCTION CALL (libc-style, PLT/ifunc, ~3.5 ns/call measured by lane k82cost), an INLINE call (static inline / header-only), or INJECTED code (emitted text specialized per pattern) — the K82 short-call term (~10 ns pair-arm floor, two memchr calls) is the motivating case, "it shouldn't have this 10ns overhead"; (R2) SURVEY existing open-source implementations against R1 (adopt / borrow ideas / build) — "it doesn't make sense to blow a bunch of time reinventing the wheel; at a minimum get ideas"; (R3) findings to Frank, who decides the way forward (adopt, fork, or a NEW SEPARATE REPO — the scope mandate is extended only on that ruling).
+  Frank's sequencing: (R1) REQUIREMENTS FIRST — needs derived from pcrec's search-site inventory (docs/design/literal_scan/compare_stack.md §2), D91's two budgets, [OPT-SIMD]'s ISA/dispatch notes, studies/simd1, the bench's class-shape census, AND a binding-form criterion: when a kernel may be a FUNCTION CALL (libc-style, PLT/ifunc, ~3.5 ns/call measured by lane k82cost), an INLINE call (static inline / header-only), or INJECTED code (emitted text specialized per pattern) — the K82 short-call term (~10 ns pair-arm floor, two memchr calls) is the motivating case, "it shouldn't have this 10ns overhead"; (R2) SURVEY existing open-source implementations against R1 (adopt / borrow ideas / build) — "it doesn't make sense to blow a bunch of time reinventing the wheel; at a minimum get ideas"; (R3) findings to Frank, who decides the way forward (adopt, fork, or a NEW SEPARATE REPO — the scope mandate is extended only on that ruling).
   Deliverables live in docs/design/memfn/ until then. If built, get it underway early so [OPT-SIMD] is not waiting. Current contract: docs/design/memfn/integration.md (revision 4.9); other deliverables docs/design/memfn/. Cross-notes: [SIMD-META], [OPT-SIMD], D91, D82, D146, D147, K82 (Q7).
   - [CELLS-PIN] STATE:not-started — pin the slot harness's cells.<job>.tsv sha in the run record at finalize, every timing window
     filed: 2026-11-15 manager (review 2026-11-15 r5 memfn-mfindcomb, FIDELITY-5 pin part)
@@ -274,7 +269,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/design/definitions_table.md; src/ir/nfa.c; [CTX-FACTS-NEG] (part (b), split out 2026-11-16)
   CHARTER (re-scoped by D168 add. 1; the old "wire the table-driven text substitution into compilation" charter is withdrawn, see git history): (1) design the D168 span-context producer in `span_facts` (per-offset sets at negative offsets / past the end, {set, includes-absent, exact}; `\b` via the fold, fixed positive lookbehind, width-1 negative lookbehind), shared with kit_proof UL-0; (2) review the idea (Frank: simplification alone qualifies; measured as the special-case sites it deletes) that `A_BOL`/`A_EOL` retire into A_CTX with an absent-aware truth function (abi event + identity gate if built). The definitions table stays documentation + oracle.
   Dependency: [DD-11.6] no longer waits on this row (the survey §2: its customers re-homed); its fate is the survey's §2 proposal, Frank's.
-  NOTE (2026-11-15): [COVER-CAP] design rev 4.1 (docs/design/cover_cap.md) DELETES the NFA span slice that part 1 built on; when COVER-CAP stage 1 gets its build go, this row must be re-scoped before its next step. STATE unchanged.
+  NOTE (2026-11-15): [COVER-CAP] design rev 4.1 (docs/design/kit_notes/cover_cap.md) DELETES the NFA span slice that part 1 built on; when COVER-CAP stage 1 gets its build go, this row must be re-scoped before its next step. STATE unchanged.
   NOTE (2026-11-15, after [COVER-CAP] stage 1, abi 108, merge fff636eda): stage 1 DELETED the NFA span slice named in the CHARTER, the status line and Z2's "span_facts slice" (`pcrec_span_walk`, the `span_facts` fact and its accessor, `MkLang`, `pcrec_known_derive`, the 48-deep horizon, the 24-deep exact loop, `KN_CAP`, the limit `PCREC_SPAN_WALK_SUBSETS`, sabotage S1149; docs/dev/lanes/covs1_report.md DELETED). Those mentions are history; part 1's producer is no longer in the tree. STATE unchanged.
   RULING (2026-11-16, the manager's, not the owner's): the 2026-11-15 re-scope proposal from lane s1tail is ACCEPTED. (i) [DD-11.5] keeps ONLY part (a); part 1 is closed as overtaken by [COVER-CAP] stage 1 (the NFA span slice it built on was deleted, abi 108, merge fff636eda); the timing look and B1 as written are moot. (ii) part (b), the D168 context facts at negative offsets / past the end, is filed as its own row [CTX-FACTS-NEG] (not-started). STATE stays started: this Active row has an open part (a) and the format has no state for a review row that has not begun.
 - [DATA-PLAN] STATE:started — LARGE DATA IS PAID ONLY WHERE USED AND SHARED WHERE REPEATED (Unicode tables first)
@@ -288,7 +283,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-10-29): stage 3 LANDED (merge b156d8f18; pins, definition-site view, --list-callouts, --include-block, F27, F38; docs/dev/lanes/ic3_report.md); stages 0-2 LANDED (abi 88-90); F28/[OPT-SCOPE] not built.
   ready: stage 4 (verify; its first act is the census brief), then stage 5 (PCRE2 wrapper); before it landed: stage 3 b156d8f18 and stages 0-2 (abi 88-90); priority over not-started work when the close-out freeze lifts (Frank 2026-11-10)
   next: stage 4 (verify; needs a census brief), then stage 5 (PCRE2 wrapper).
-  refs: [M4-CALLOUTS]; [M4-SUBST]; D36 D38 D163; docs/design/design_callout_abi.md; notes and rulings: docs/design/plan_row_bodies/INLINE-C.md
+  refs: [M4-CALLOUTS]; [M4-SUBST]; D36 D38 D163; docs/design/backtracking_vm/design_callout_abi.md; notes and rulings: docs/design/plan_row_bodies/INLINE-C.md
   A new capability: its gate is Frank's word, not a measured need (no existing pattern can carry the feature). Pattern side rides PCRE2's legal brace callout string and forces the VM unless a post-match mode applies; the template side runs after the match and needs no VM.
 
 
@@ -518,19 +513,19 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     filed: 2026-11-15 manager (review 2026-11-15-r7-covcap-r4, standing questions, PLAN; lane covcap6 wrote the row)
     status (2026-11-15): filed; nothing built
     trigger: the next conjunct folded into the cover walk, or [MATCH-KNOWN]'s fraction case reading the rows at L
-    refs: docs/design/cover_cap.md §3.1 (rev 4.1); docs/dev/reviews/2026-11-15-r7-covcap-r4.md FI-3; [ROWCONJ]
+    refs: docs/design/kit_notes/cover_cap.md §3.1 (rev 4.1); docs/dev/reviews/2026-11-15-r7-covcap-r4.md FI-3; [ROWCONJ]
     The conjuncts folded into the walk each read a DEPTH RANGE (C9 depths 0..k, C10/C11 depth k, C12 depth 0) and nothing states which; rev 4 dropped C9's depth k by restructuring the walk (FI-3, an answer had it been built). One column (`all`, `k`, `0`, `walk`) in `cover_conj[]`, checked against the walk's single record, makes such a drop a red, not a review find.
   - [NFA-PROV-CONJ] STATE:not-started — one NFA-provenance conjunct kind (erased, island, marked) shared by the conjunct tables
     filed: 2026-11-15 manager (review 2026-11-15-r7-covcap-r4, standing questions, PLAN; lane covcap6 wrote the row)
     status (2026-11-15): filed; nothing built
     trigger: the decisions-why section of cover_cap.md §3.3 NOTED (R-14) is built, which would list the kind once
-    refs: docs/design/cover_cap.md §3.1, §3.3; docs/dev/reviews/2026-11-15-r7-covcap-r4.md FI-6; [ROWCONJ]
+    refs: docs/design/kit_notes/cover_cap.md §3.1, §3.3; docs/dev/reviews/2026-11-15-r7-covcap-r4.md FI-6; [ROWCONJ]
     The NFA-provenance facts are read by more than one conjunct table separately: the cover's kept `erased`/`island` guards (rev 4.1) and lmwalk.c's own copy of `nfa->erased`; `split_conj[]` is the third table. One shared row kind, read by `cover_conj[]`, `lmwalk_conj[]` and `split_conj[]`, replaces the per-table copies.
   - [COVER-WIDTH-KIT] STATE:not-started — the cover width becomes the kit's per-layer take/decline; pcrec keeps hard ceilings only
     filed: 2026-11-21 manager, from Frank's width-owner answer (D202)
     status (2026-11-21): filed; no build go ("can be fixed assumption now"); today pcrec's limits.def row decides at 32
     trigger: the owner's build go, or [COVER-WIDTH-SIMD]'s measurement (a second layer's row makes one pcrec number wrong for one of them)
-    refs: decisions D202, D198 add. 1, D157; docs/design/cover_cap.md §11.2
+    refs: decisions D202, D198 add. 1, D157; docs/design/kit_notes/cover_cap.md §11.2
   - [ENGINE-COST-UNIT] STATE:not-started — pcrec states an engine cost unit to the kit (what the engine route would cost; inexact allowed)
     filed: 2026-11-21 manager, from Frank ("we need a cost unit that pcrec provides to kit for engine usage. Even if inexact"; D202)
     status (2026-11-21): filed; the kit may use a fixed assumption until it exists; pricing in general stays deferred (memory pcrec-pilot-is-pricing-baseline)
@@ -541,19 +536,19 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     filed: 2026-11-21 manager, from Frank ("it needs simd for reference _eventually_ or it's not actionable"; D202)
     status (2026-11-21): filed; the block span's vector wrapper (R-47 U2+U2b) landed 2026-11-21 at abi 110; its SIMD-on form still waits on the bench runs ([BSPAN-ZEN1-C6])
     trigger: the block span's SIMD form delivered; rides its Zen 1 bench run ([BSPAN-ZEN1-C6]) on the targeted hardware
-    refs: decisions D202, D201; docs/design/cover_cap.md §11.4
+    refs: decisions D202, D201; docs/design/kit_notes/cover_cap.md §11.4
   - [COVER-NEARMISS-SKIP] STATE:not-started — the kit's near-miss skip for the long cover (O(n*k) on a dense near miss)
     filed: 2026-11-16 manager (review r32 (2026-11-16, round covs2code), PLAN; lane covs2fix wrote the row)
     status (2026-11-16): filed; nothing built
     trigger: cover_cap.md §11.4's timing, or the first caller of --window-search-width above 32
-    refs: review r32 (2026-11-16, round covs2code) F2; docs/design/cover_cap.md §11.2 [R-45 reply]; docs/spec/tuning.md §2.56¶1
+    refs: review r32 (2026-11-16, round covs2code) F2; docs/design/kit_notes/cover_cap.md §11.2 [R-45 reply]; docs/spec/tuning.md §2.56¶1
     NOTE (2026-11-21, Frank's idea, his words in part: "search for g at last plus min width ... it starts verify span back 32, sees the g and stops"): check the span's LAST position first, verify backward, and on a miss at p restart at p+1. Manager's simulation (docs/dev/cover_nearmiss/span_sim.py): agrees with brute force on every 16-byte text for k=3..5; on `[0-9a-f]{32}` over 31 hex + g repeated, 0.031 reads per byte vs 16.5 for restart-one-later and 1.0 for a forward skip; worst seen 1.12 reads per byte. The kit owns the method (D157).
     The long cover re-tests up to k-1 positions per byte on a subject dense with near misses ([0-9a-f]{1000}: ~211x the engine). "No fix in the first build" is ruled; the caller contract now states the cost. A kit request when the trigger fires; pcrec states facts only (D157).
   - [COVER-C15-CONJ] STATE:not-started — C15 reads the width alone: drop cc_fits' three kit-bound conjuncts
     filed: 2026-11-16 manager (review r32 (2026-11-16, round covs2code), PLAN; lane covs2fix wrote the row)
     status (2026-11-16): filed; nothing built
     trigger: the next change that re-reads the cover plant anchors (S1131, S3223, S3234, S3266) or touches cc_fits
-    refs: review r32 (2026-11-16, round covs2code) F4; src/gen/known.c cc_fits; docs/design/cover_cap.md §11.1 B2
+    refs: review r32 (2026-11-16, round covs2code) F4; src/gen/known.c cc_fits; docs/design/kit_notes/cover_cap.md §11.1 B2
     k <= width <= PCREC_ANCHORED_MAX_STATES - 1 and the seam assertion imply the MF_WSPAN_POS/MF_WREACH/MF_MAX_FWD conjuncts at every legal build; one fact is spelled four times. Remove them (route-identical by derivation, 0 movers to prove), re-aim the plant anchors in the same change. Simplification benefit.
   - [COVER-PLANT-PIN] STATE:not-started — S3264/S3265: pin each combined plant's detection to its wrong answer
     filed: 2026-11-16 manager (review r32 (2026-11-16, round covs2code), PLAN; lane covs2fix wrote the row)
@@ -577,7 +572,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     filed: 2026-11-16 manager (review r32 (2026-11-16, round covs2code), PLAN; lane covs2fix wrote the row)
     status (2026-11-16): filed; nothing built
     trigger: the next axes run on main after the stage-2 landing
-    refs: review r32 (2026-11-16, round covs2code) F13; tests/axes/run_axes.sh (the [COVER-CAP] stage 2 B7 block); docs/design/cover_cap.md §6
+    refs: review r32 (2026-11-16, round covs2code) F13; tests/axes/run_axes.sh (the [COVER-CAP] stage 2 B7 block); docs/design/kit_notes/cover_cap.md §6
     SUSPECTED: nothing counts that the batched width arm's compiles move RX_DFA_SCAN to cover, so a dropped option would be answer-identical by vacuity. Count the movers on the next run and floor them at cover_cap.md §6's mover count.
   - [COVER-ANSWERS-SYNC] STATE:not-started — kitproof: check cases.tsv answer rows against answers.tsv
     filed: 2026-11-16 manager (review r32 (2026-11-16, round covs2code), PLAN; lane covs2fix wrote the row)
@@ -943,7 +938,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-10-18 Frank
   status (2026-10-22): census SCHEDULED by Frank ("not a priority"), after the kit's S3 report numbers; scope: rwquest + bench (not only the short-literal corpus), plus leading proven-span length per pattern (real patterns use spans like `http://`)
   trigger: the census below; D142's trigger for the VM-route FINISH row (bench syntax/grp-named-quote is already a member)
-  refs: docs/dev/reviews/2026-10-18-r3-kit-proof-u1.md (k3-family Q1/UL-1, k3-sound U1b); docs/design/kit_proof.md; docs/design/pf_know.md; docs/design/start_landing.md; decisions D142 D161 D163
+  refs: docs/dev/reviews/2026-10-18-r3-kit-proof-u1.md (k3-family Q1/UL-1, k3-sound U1b); docs/design/kit_notes/kit_proof.md; docs/design/pf_know.md; docs/design/start_landing.md; decisions D142 D161 D163
   ONE FINISH `report` row on the VM/hybrid routes with a group map, folding [PF-KNOW] det_all, start_landing U1 (fixed-margin captures) and kit_proof U1b. The fact is TAG-DETERMINISM per accepting state of the anchored machine (all paths agree on each group's offsets, or UNSET; `(a)|b` decided by the state reached). Frank: it can work PARTIALLY: for `(abc)(\w+)` group 1 is determined and group 2 needs "the rest of the VM", so the finisher writes the determined groups and enters the VM after the determined part (a compile-time VM state: no open choice, no skipped assertion, no meter change). `caps == NULL` callers are compound's CAPTURES-ON-DEMAND client.
   GENERAL FORM (Frank): PARTIAL EVALUATION, "running the vm virtually on static data": execute the VM program at compile time over the proven bytes, stopping at the first instruction needing unknown data (an unproven byte, an undecidable choice, a meter difference); the residual state (pc, offset, written groups, static frames) is the VM's entry. Whole-cover, DFA entry past a proof and tag-determinism are instances. Open: static frames for pushed choices; meters (D158/GIVEUP1); libpcre2 agreement on groups. First step: a compile-only census of how far the static VM runs, per pattern and per GROUP, over the hybrid/VM population (85 corpus + 3 bench fully fixed-offset already counted).
 - [ADAPTIVE-ARM] STATE:not-started — one runtime-adaptive arm for decisions made on the compile-time prior alone
@@ -963,10 +958,10 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-09-29 lane reseed
   status (2026-09-29): not started; FILED 2026-09-29 by lane reseed, per the charter: the cross-call hint is OUT of [OPT-HYB-RESEED]'s scope
   trigger: a measured short-subject / find-all cell losing to [OPT-HYB-RESEED]'s per-call probe on the bench (Mac scratch witnesses, re-run 2026-09-30 by lane reseedfix with the noise floor stated: `item(?= done)` on match-dense prose x0.62 where `item` is a third of the words (x0.94 on lane reseed's sparser…
-  refs: docs/dev/reseed/timing_mac.md; docs/design/hyb_reseed.md; docs/dev/summaries/2026-10-03-bench-o79-o82-notes.md; docs/design/xcall.md; decisions D77 D125 D137
+  refs: docs/dev/reseed/timing_mac.md; docs/design/dfa_engine/hyb_reseed.md; docs/dev/summaries/2026-10-03-bench-o79-o82-notes.md; docs/design/dfa_engine/xcall.md; decisions D77 D125 D137
   carry a "last run" density hint ACROSS calls so a find-all over a match-dense subject does not re-learn the candidate density on every call (Frank's "if last run, or last 2 runs before next try < N"). The matchers are stateless and reentrant by contract (match_api.md §5.3), so the hint would ride the CALLER (a find-all loop argument, an `_in` descriptor field, or a caller-owned state object), never a global.
-  D77 TRIGGER: a measured short-subject / find-all cell losing to [OPT-HYB-RESEED]'s per-call probe on the bench (Mac scratch witnesses, re-run 2026-09-30 by lane reseedfix with the noise floor stated: `item(?= done)` on match-dense prose x0.62 where `item` is a third of the words (x0.94 on lane reseed's sparser realization) — MET on the Mac scratch tier; `(?<!日)本` at a one-character CJK gap x0.94, `(?<=a|é)x` synth-dense x0.93 — docs/dev/reseed/timing_mac.md; the bench's `lka-pos` cell decides). A cheaper re-seed (seeding from the candidate scan without the verifying DFA pair, docs/design/hyb_reseed.md §6) is the alternative lever for the same cells.
-  [2026-10-03 bench O-81 (ledger 2026-10-02-b120-b121-fc719ca4): the D77 trigger is MET on the bench tier — 10 of 27 syntax adaptive cells >5% slower (x1.0536-x1.2281), capability logparse-atomic short-search x1.0690, 3 synthetic cells 6.5-7.4% slower; scheduling stays under [OPTLOOP]'s D125 hold — NOT scheduled. Summary: docs/dev/summaries/2026-10-03-bench-o79-o82-notes.md.] RULED 2026-10-03 (Frank, eighty-ninth session): not scheduled now; brought to the post-close-out stock-take as the strongest measured [OPTLOOP] candidate (D125 hold stands). HELD 2026-10-03 per docs/design/xcall.md (lane xcalldes; manager ruling on its §7 Q1/Q5): the hint reaches 1 of the 14 O-81 cells — the slow cost is the emitted retry's SHAPE, not per-call re-learning — so round 1's slot went to [OPT-HYB-RESEED-FORM].
+  D77 TRIGGER: a measured short-subject / find-all cell losing to [OPT-HYB-RESEED]'s per-call probe on the bench (Mac scratch witnesses, re-run 2026-09-30 by lane reseedfix with the noise floor stated: `item(?= done)` on match-dense prose x0.62 where `item` is a third of the words (x0.94 on lane reseed's sparser realization) — MET on the Mac scratch tier; `(?<!日)本` at a one-character CJK gap x0.94, `(?<=a|é)x` synth-dense x0.93 — docs/dev/reseed/timing_mac.md; the bench's `lka-pos` cell decides). A cheaper re-seed (seeding from the candidate scan without the verifying DFA pair, docs/design/dfa_engine/hyb_reseed.md §6) is the alternative lever for the same cells.
+  [2026-10-03 bench O-81 (ledger 2026-10-02-b120-b121-fc719ca4): the D77 trigger is MET on the bench tier — 10 of 27 syntax adaptive cells >5% slower (x1.0536-x1.2281), capability logparse-atomic short-search x1.0690, 3 synthetic cells 6.5-7.4% slower; scheduling stays under [OPTLOOP]'s D125 hold — NOT scheduled. Summary: docs/dev/summaries/2026-10-03-bench-o79-o82-notes.md.] RULED 2026-10-03 (Frank, eighty-ninth session): not scheduled now; brought to the post-close-out stock-take as the strongest measured [OPTLOOP] candidate (D125 hold stands). HELD 2026-10-03 per docs/design/dfa_engine/xcall.md (lane xcalldes; manager ruling on its §7 Q1/Q5): the hint reaches 1 of the 14 O-81 cells — the slow cost is the emitted retry's SHAPE, not per-call re-learning — so round 1's slot went to [OPT-HYB-RESEED-FORM].
   RESTATED D77 TRIGGER: a bench find-all cell averaging >1 re-seed per call that loses to `-fno-hyb-reseed`. API OF RECORD: B2, one entry `<p>_search_ex(..., const rx_buffers *, pcrec_search_state *)` + an opaque unprefixed `pcrec_search_state` (xcall.md §5); B3 (a find-all iterator, contradicts match_api.md §3.1's v1 sentence) to be raised with Frank.
 - [OPT-ENDWIN-ENC] STATE:not-started — end-window length reject declines under utf8 (`^.{5}$`)
   filed: 2026-09-27 lane utf8attrib
@@ -1191,12 +1186,17 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   TRIGGER: the growth diagnosis. Round-3 overlap: shares the view-edge site with K81 (3b-8), so file/diagnose before K81 is designed.
 
 ## Backlog
+- [UTF8-RESTART-CELLS] STATE:not-started — UTF-8 restart cell set (block points and landings inside a character; START0 SEEK)
+  filed: 2026-12-11 manager (land1211c, from rd27rch's report, review r219)
+  status (2026-12-11): not started; the scan-restart D27 corpus (tests/lookaround/d27_restart) does not cover RS-5 cells inside a multibyte character
+  trigger: [CHECKERS] U3 step 4 default flip, or any change to the utf8 landing/seek emitters; ask first whether another corpus already covers it
+  refs: docs/dev/lanes/rd27rch_report.md; docs/dev/reviews/2026-12-11-r219-rd27code.md; [CHECKERS]
 
 - [CHAIN-VALUE-DEL] STATE:not-started — delete the scan-edge chain's dead value store (`accv = v` on re-probed arms)
   filed: 2026-12-05 manager (r173 ruling 3, STRUCTURE-1)
   status (2026-12-05): the store is KEPT and its value half UNWITNESSED (checkers.md (c) census row); it is dead on every form found, including the DEFAULT `tagged` site `(\s+)$` (`revend_dist = 3u;`, plant VC1), so deleting it moves default B3 bytes
   trigger: the next default abi event of the [CHECKERS] series (it rides that bump and its identity-gate re-pin; no abi bump is forced for a dead store)
-  refs: docs/design/checkers.md (c) census, the scan-edge chain row; docs/dev/reviews/2026-12-05-r173-u2e2b4.md STRUCTURE-1
+  refs: docs/design/checkers/checkers.md (c) census, the scan-edge chain row; docs/dev/reviews/2026-12-05-r173-u2e2b4.md STRUCTURE-1
 
 - [LOOK-MERGE] STATE:not-started — fold fixed-length lookarounds into the pattern: overlays merge, consumed text + start/end marks
   filed: 2026-12-04 owner, ruling lookbehind-merge: "I want this because I predicate is based on layering patterns on top of each other ... For any (reasonable) number of overlays. Also, I feel that intersection is another variation on this so they should be part of the same or related efforts"
@@ -1235,7 +1235,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     filed: 2026-12-04 manager, with [GROUP0]
     status (2026-12-04): needs capture tracking (D193: "inside an alternation needs capture tracking"): the span's two ends become two tags, so it rides [CHECKERS] U5 (tag edges, [ENG-TDFA]); until then such patterns stay on the VM
     trigger: [GROUP0] built AND [CHECKERS] U5 landed
-    refs: docs/design/checkers.md (U5 row); [ENG-TDFA]
+    refs: docs/design/checkers/checkers.md (U5 row); [ENG-TDFA]
 - [GROUP-NUMBERS] STATE:not-started — `(?<N>...)`: a group that writes existing capture slot N, taking no number of its own
   filed: 2026-12-04 owner (with [GROUP0]); the idea is his of 2026-11-09 ("other numbers are OK if understood as REPEATING a number")
   status (2026-12-04): unscheduled; every rule below is a manager LEANING, none ruled
@@ -1273,12 +1273,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-12-01 owner via the predicate manager (P-66, default-target-extras ruling): "an output of pcrec that we can use down the line on simd dfa engines"; restrictions are purely a compile-time check on what is written (a feature that cannot become a DFA, or costs too many states), refused like today's --engine=dfa; what a realizer does after the graph is its own in-situ business ("any option or optimization in situ is open and ok" for today's CPU) (P-67 corrects P-66)
   status (2026-12-01): unscheduled; a requirement on [CHECKERS]'s machines. Predicate manager's READING (not ruled): distance (`adist`) and priming must be expressible ON the graph, not only as CPU-loop bookkeeping; [CHECKERS] U2's code round checks it
   next: when a second realizer is chartered, design the graph's text form (memory: plan-as-text seam)
-  refs: [CHECKERS]; docs/design/checkers.md (r130 N5, now closed); [SIMD-DFA] rows if any; D196
+  refs: [CHECKERS]; docs/design/checkers/checkers.md (r130 N5, now closed); [SIMD-DFA] rows if any; D196
 - [EQUIV-REPORTED] STATE:not-started — a reported-match equivalence mode beside the set-equivalence tool (priority-aware product)
   filed: 2026-12-01 manager (owner on compare-means: "this is you asking about your own feature ... does it do what you need?"; main's answer: the set mode alone does not prove a leftmost-first rewrite safe)
   status (2026-12-01): unscheduled; waits for the first optimizer rewrite that changes the built machine and needs a machine-checked proof
   next: when that rewrite is designed, design the priority-aware construction (witness: `a|ab` vs `ab|a` on `ab` reports 0-1 vs 0-2, so it must say NOT equivalent)
-  refs: D196 add. 2; docs/design/checkers_arch.md (compare-means); [CHECKERS]
+  refs: D196 add. 2; docs/design/checkers/checkers_arch.md (compare-means); [CHECKERS]
 - [DFA-WIDE-STATES] STATE:not-started — table DFAs above 32,000 states: a wider state number, its speed cost and the cache cliff
   filed: 2026-12-01 Frank, UNSCHEDULED: "We might need to be able to support more than 32000 states. Do we currently allow one to specify higher and widen the state int type? Also, I'd be curious what the speed penalty is for such an engine and when the cpu cache drop off might occur as well as remedies (eg organizing state tables around common paths for cache)"
   status (2026-12-01): unscheduled. Today PCREC_MAX_DFA_STATES_TABLE (32000) is NOT raisable: the emitted cell is a 16-bit short (src/core/limits.def); the goto engine's 10000 and the NFA cap are raisable by flag. Nothing measured on speed or the cache cliff.
@@ -1329,7 +1329,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-11-16 manager (admin1116; part (b) split out of [DD-11.5] by the manager's ruling of 2026-11-16)
   status (2026-11-16): filed; no build before a measured need (D77); the producer is no longer an NFA span slice (deleted by [COVER-CAP] stage 1, abi 108)
   trigger: a client that needs the facts: the S4 [REQ-LOOKAROUND] work or kit_proof UL-0
-  refs: [DD-11.5] (part (a) stays there); [COVER-CAP]; [REQ-LOOKAROUND]; decisions D168; kit_proof UL-0; docs/design/ctx_span.md
+  refs: [DD-11.5] (part (a) stays there); [COVER-CAP]; [REQ-LOOKAROUND]; decisions D168; kit_proof UL-0; docs/design/kit_notes/ctx_span.md
   The D168 context facts at negative offsets / past the end (per-offset sets {set, includes-absent, exact}: `\b`, fixed positive lookbehind, width-1 negative lookbehind), to be produced from the anchored DFA the cover route reads, shared with kit_proof UL-0.
   NOTE (2026-11-18): RE-SCOPED by Frank's context-producer-home ruling ([REQ-LOOKAROUND] body file): fixed lookbehinds come from the lookaround item (one producer); this row keeps only what the item cannot state (`\b`, past the end, thread context)
   NOTE (2026-11-19): D168 addendum 4 filed at the L1 landing: this row keeps `\b`/`\B` folded at an offset, the width-1 negative lookbehind's complement, sets past the subject's end, and thread context
@@ -1425,7 +1425,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN)
   status (2026-11-18): SCHEDULED by the owner (proved-ending-scope): next after [REQ-LOOKAROUND] L1-L3 land, as its own step; delivers his `(?<=foo)bar` "proved, search over" ending; trigger fired 2026-10-23 (bc675b020)
   trigger: a second machine-side consumer of a context side, or cover B1 (kit_proof.md §7)
-  refs: docs/design/span_arms.md §5.3, §10; docs/design/ctx_span.md §3.10; D168; [DD-11.5]
+  refs: docs/design/span_arms.md §5.3, §10; docs/design/kit_notes/ctx_span.md §3.10; D168; [DD-11.5]
   One producer of subject sets at signed offsets (D168); the machine reading becomes its control (ctx_span.md's UL-8 shape).
 - [PRES-OMIN-TRUE] STATE:not-started — the kit's true positive presence omin, from the run's [omin, maxoff] interval
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN)
@@ -1497,13 +1497,13 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-11-15 Frank (to session 132), manager wrote the row (lane file1115b)
   status (2026-11-15): filed; no reader takes exact plus hull positions yet (D77); N is UNMEASURED, a tuning constant until a measurement names it
   trigger: the first search statement that offers the kit an exact stretch extended by hull positions (cover_cap.md section 1.1 (i))
-  refs: [COVER-CAP]; docs/design/cover_cap.md (section 3.4, the hull and N); decisions D198
+  refs: [COVER-CAP]; docs/design/kit_notes/cover_cap.md (section 3.4, the hull and N); decisions D198
   Frank 2026-11-15: "the purpose of the hull positions is to get better candidates but the work is thrown out. how far to go to get these is a judgement call. i would say that if the span exceeds N positions, the hull is not needed. the hull positions can be used to extend a short span and get something to filter candidates."
 - [LIMIT-PREFIX-K-LABEL] STATE:not-started — label PCREC_PREFIX_K_MAX (24) in src/core/limits.def with its rationale
   filed: 2026-11-15 manager (review docs/dev/reviews/2026-11-15-r5-covcap-r2.md finding C-12), lane file1115b
   status (2026-11-15): the limits row carries no rationale; "headroom over a measured corpus maximum of 13" lives only in docs/design/offset_k_skip.md section 3.3; low priority
   next: add the rationale to the limits row (a limits-table and doc item, no behaviour change; check the limits_check count and the limits doc readers)
-  refs: docs/design/offset_k_skip.md; docs/design/cover_cap.md section 3.4; [HULL-N]
+  refs: docs/design/offset_k_skip.md; docs/design/kit_notes/cover_cap.md section 3.4; [HULL-N]
 - [REACH-PROBE-GAP] STATE:not-started — sabotage rows with NO reach probe (the [MECH-REACH] discipline, 652 of 1,299 on 2026-11-15)
   filed: 2026-11-15 manager (reach sweep, box job 650-s486re-reach), lane file1115b
   status (2026-11-15): sweep of 1,299 sabotage rows: 631 reached, 0 unreached, 16 declared-unreached, 652 with NO reach probe (the completed [MECH-REACH] row covered the 180-row matrix of 2026-08-25)
@@ -1754,7 +1754,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-10-27 Frank ("Ok scanner dogfood")
   status (2026-10-27): not started. The pattern is in tests/recursion/cscan.rxt (76 cases, libpcre2-verified; merge of lane/scandog) and went to the bench as I-165.
   next: after [INLINE-C] stage 2 merges: build the `(?{ ... })` spelling ONCE, on the generated cscan matcher (Frank 2026-10-27: no throw-away hand-written scanner; stage 2 ships the tagged (?C`c:`) spelling only); cscan.rxt is its table; decision entry for the bootstrapping rule.
-  refs: [INLINE-C]; docs/design/inline_c.md §2.3; the corpus pattern from lane scandog
+  refs: [INLINE-C]; docs/design/inline_c/inline_c.md §2.3; the corpus pattern from lane scandog
   Bootstrapping: the generated .c is COMMITTED and refreshed by a make gen-* target (third_party tables are the precedent); a check fails when the committed file differs from a fresh generation; the first build never needs a working pcrec.
 - [TMP-PRUNE-AGE] STATE:not-started — scratch data is lost after 3 days by the temp-root prune
   filed: 2026-11-03 file1103 (session 128 carry-over)
@@ -1796,13 +1796,13 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-10-27 Frank (the 2026-10-26 "published as a header from ONE source" ruling, clarified: "we can do it later but i want them to be the same source later so they don't drift")
   status (2026-10-27): filed, not scheduled. [INLINE-C] stage 2 emits the helpers (rx_span, rx_eq ...) into each code artifact's .h from one text in src/gen/emit_code.c, guarded by PCREC_RX_SPAN_H.
   trigger: the first shared helper or predicate library (code included by several matchers through code-header) that wants the helpers without an artifact.
-  refs: docs/design/inline_c.md; src/gen/emit_code.c (span_helpers); review 2026-10-27 r1 ic2 F37
+  refs: docs/design/inline_c/inline_c.md; src/gen/emit_code.c (span_helpers); review 2026-10-27 r1 ic2 F37
   Frank 2026-10-27: the header and the per-artifact copies must WORK TOGETHER: one #ifdef region, so a program that includes an artifact's .c/.h AND the header defines the static helpers once, in either order. Manager: the guard also carries the helper-set version, so a mismatched pair is a compile error, not a silent pick of whichever came first.
 - [SITE-FRAMELESS] STATE:not-started — AN UNREACHED CODE OR CALLOUT SITE COSTS THE WHOLE ARTIFACT ITS FRAMELESS / INLINE-ENTRY VM
   filed: 2026-10-27 manager (review 2026-10-27 r1 ic2 F18, PLAN half; the DOC half restates [INLINE-C] goal 3b)
   status (2026-10-27): filed, not scheduled. An empty-predicate segment costs ~1.9x its --engine=vm twin on paths that never reach it (56.32M vs 29.32M instr); BASE's (?C"x") binding costs the same, so not a stage-2 regression.
   trigger: a bench or user pattern with a callout or code site whose non-reaching paths dominate its time (the bench's callout rows; [SCANNER-DOGFOOD]'s scanner).
-  refs: review 2026-10-27 r1 ic2 (F18, emitted critic EMIT-2); docs/design/inline_c.md goal 3b
+  refs: review 2026-10-27 r1 ic2 (F18, emitted critic EMIT-2); docs/design/inline_c/inline_c.md goal 3b
   Cause: the site moves the VM off frameless/inline-entry and adds publish-at-close slots, and framelessness is decided per ARTIFACT, not per path. Candidate general form: decide it per path (or per entry) from the sites that path can reach.
 - [OPT-SCOPE] STATE:not-started — THE D20 PER-OPTION SCOPE ROW: WHO MAY SET EACH OPTION (CLI, FILE, LIBRARY, CONFIG), DECLARED ONCE
   filed: 2026-10-27 manager (review 2026-10-27 r1 ic2 F28: the row was never filed and its trigger fired when stage 2 added --allow-code and --code-header to the by-name chain)
@@ -1845,7 +1845,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-10-26 manager, from review 2026-10-26-r1-inline-c-design D17
   status (2026-10-26): filed; `(?C256)`, `(?Cx)`, `(?C1x)` answer "requires module 'callouts'" (a reality-tier misstatement, D26); a small parser fix, independent of [INLINE-C]
   next: a small lane when convenient
-  refs: docs/design/inline_c.md section 9.4; D26
+  refs: docs/design/inline_c/inline_c.md section 9.4; D26
 - [REWRITE-ADJ] STATE:not-started — TREE REWRITES FROM A RUN AND ITS NEIGHBOUR: ONE DECLARED TABLE, A HOME FOR THE FAMILY
   filed: 2026-10-26 Frank + manager (from the `\s+$` discussion); a tracking row: related findings add a dated note here
   status (2026-10-26): filed to gather information; nothing designed or built. Today's rewrites are separate passes (altcls.c, atomic.c, possessify.c) with no shared mechanism.
@@ -2645,7 +2645,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-12-08 Frank ("islands framework: agree with lean with the caveat that we'll make the decision after the research note")
   status (2026-12-10): architecture note ACCEPTED (docs/design/eng_compose_arch.md rev 3.2; reviews r210/r211/r213/r215); owner adopt-shape: confirm with amendments; optional-spend-cap and vm-guest-under-restriction open
   waits: [CHECKERS] U3 step 4
-  next: AFTER U3's flip, main's FIRST item (owner compose-first: agree (a), 2026-12-10): a pcrec-architect lane writes the note with the predicate building blocks (docs/dev/pred/building_blocks.md) as requirements; arch critic round; then tagged-dfa-registers
+  next: owner rev4-or-capture (2026-12-12, "agree with lean"): NO rev 4 (rev 3.2 already takes the building blocks as requirements); the DFA-capture architecture note ([ENG-TDFA]) is next, citing rev 3.2 and re-checking only the sites it touches
   refs: [ENG-ISL]; [SIZE-ISLANDS]; [ISL-PRICE]; [PRIME-SPAN]; [FIT-RUNG-ORDER]; [ALT-ISL-HOPELESS]; [UCP-LOOKBUDGET]; [UCP] U4; docs/design/cls_tree_design.md §3.4; checkers.md GENERAL FORM
   Held until the owner's decision after the note: [UCP-LOOKBUDGET], [SIZE-ISLANDS], [ENG-ISL-S2], [ISL-PRICE], and the optional-attempt budget table.
 
@@ -2656,6 +2656,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/reviews/2026-12-09-r204-u3bc.md; src/gen/entries.c
 
 ## Boonies
+- [RESTART-REACH-MATRIX] STATE:not-started — site x (corpus block x arm) reach matrix for restart sites, from gcov of the theory site anchors
+  filed: 2026-12-11 manager (land1211c, from rd27rch's report, review r219)
+  status (2026-12-11): not started; BOONIES weight; floor >= 1 SENSITIVE case per admitted ADMIT row, plus a landing-aware CTRL in sweep.py (stale and 1-byte reseed)
+  trigger: a new or changed ADMIT row (3d-D un-deferred), [CHECKERS] U3 step 4's flip (retires run_lever.sh; the useful arm becomes the VM twin), or the next change to pf_emit_ofs_reseed or pf_moved_reseed_of
+  refs: docs/dev/lanes/rd27rch_report.md; tests/lookaround/d27_restart; [CHECKERS]
 - [NODUMP-OPTION] STATE:not-started — an opt-in for pcrec builds or generated matchers to run non-dumpable (no core / crash report)
   filed: 2026-12-05 owner: "For the crash no dump, is it always on for pcrec compiler? Unscheduled item to turn it on for production build or otherwise make optional."
   status (2026-12-05): unscheduled; today the guard (tests/lib/nodump.h, prctl PR_SET_DUMPABLE 0) is TEST-ONLY: test drivers and test-built matchers; neither the pcrec compiler nor emitted product code sets it
@@ -2665,7 +2670,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-12-10 manager (checkers.md 12.4 open question seeded-k-neg, ruled)
   status (2026-12-10): not started; proved sound with no fact (restart_theory.md §6); no measured need.
   next: trigger: a seeded bench or user cell that loses for want of it (D77); then a design note citing Theorem 4
-  refs: [CHECKERS] U3 3d-B; docs/design/checkers_model/restart_theory.md §6; review r207
+  refs: [CHECKERS] U3 3d-B; docs/design/checkers/checkers_model/restart_theory.md §6; review r207
 - [EN-OR-FRESH] STATE:not-started — the EN walk for machines where EN and s0-fresh differ (r202 RS-13's PLAN)
   filed: 2026-12-10 manager (r202 RS-13 PLAN; checkers.md 12.4 open question en-or-fresh-row)
   status (2026-12-10): not started; rev 2 measured 9,120 of 9,255 machines EN; 3d-B keeps s0-fresh.
@@ -2828,9 +2833,9 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-09-30 Frank
   status (2026-09-30): not started; CHARTERED as DESIGN-ONLY by Frank 2026-09-30, eighty-seventh session: aspirational new functionality, "nothing concrete yet, a direction document to refine over time"…
   trigger: a measured level gain on ubuntubudu (isa_evaluation.md §3.3 L-2/L-1).
-  refs: docs/design/artifact_manager.md; docs/design/memfn/isa_evaluation.md; decisions D19 D77; known_issues K79 K80
+  refs: docs/design/kit_notes/artifact_manager.md; docs/design/memfn/isa_evaluation.md; decisions D19 D77; known_issues K79 K80
   organizing MANY pattern artifacts in one program. Frank's items: (1) STATIC — an array of rx_info plus helper scripts, rx_info carrying function links to every user entry; (2) DYNAMIC — load .so files as needed; (3) compile-on-demand, a quasi-JIT; (4) unload; (5) a dynamic file cache; (6) a new runtime library + pcrec changes + a CLI consumer (a `pcrecgrep`?); (7) finder tools, static and dynamic.
-  DESIGN DOC: docs/design/artifact_manager.md (lane artmgr) — requirements R1-R8 traced to those items, the layering (L0/L1 generated and dependency-free = [V-E]'s rx_info entry-pointer struct and sorted catalog; L2 a SEPARATE hosted loader library that artifacts never reference; L3 pcrec changes incl. a pcrec-published cache key; L4 CLI; L5 finders), hazards (K80 is L1's prerequisite; K79 blocks a canonical cache prefix; RTLD_GLOBAL default on macOS; D19 — the loader is the first mutable-state component; unload by refcounted handles; the cache dir executes code, and compile-on-demand makes the emitter's pattern escaping an injection boundary; freestanding bounds L0/L1), stages S1-S7 each with its D77 trigger, and nine open questions with recommendations (§9).
+  DESIGN DOC: docs/design/kit_notes/artifact_manager.md (lane artmgr) — requirements R1-R8 traced to those items, the layering (L0/L1 generated and dependency-free = [V-E]'s rx_info entry-pointer struct and sorted catalog; L2 a SEPARATE hosted loader library that artifacts never reference; L3 pcrec changes incl. a pcrec-published cache key; L4 CLI; L5 finders), hazards (K80 is L1's prerequisite; K79 blocks a canonical cache prefix; RTLD_GLOBAL default on macOS; D19 — the loader is the first mutable-state component; unload by refcounted handles; the cache dir executes code, and compile-on-demand makes the emitter's pattern escaping an injection boundary; freestanding bounds L0/L1), stages S1-S7 each with its D77 trigger, and nine open questions with recommendations (§9).
   FIRST STEP = S1, [V-E] item (1) (a counted `const struct rx_entries *` of the five prefix-independent entries, plus `prefix` and `version`, appended to rx_info as one abi event), gated on [V-E]'s own trigger (the bench shim's first multi-pattern sub-bench, or retiring dispatch_gen.sh's switch). Cross-references: [V-E] builds L0/L1 and stays the row that does ([ART-MGR] adds L2-L5 on top, never re-charters it); [EMIT-SET] (the surface's optional emission); [MULTI-PAT] (a fused pattern set is ONE catalog member); [LIB] (the word 'library' stays its); [FREESTANDING]; [PFX-1]; [DD-3] (the loader's abi forward-compat policy). Terms ruled provisional in the doc: CATALOG / LOADER / CACHE (not set/unit/registry/store). Not started unprompted; nothing is built before its stage's trigger.
   ISA SELECTION CROSS-NOTE (2026-10-04, [MEMFN] R1c, docs/design/memfn/isa_evaluation.md §5): the L1 catalog (S2) and L2 loader (S3/S4) are the recommended place to pick among per-ISA VARIANTS of one request (Frank's "(d) multi-artifact selection"): pcrec emits N declared-ISA artifacts (psABI v1/v3/v4, v1 mandatory), each stamped in rx_info; L1 = a composer-emitted variant group + a pure first-match `<catalog>_pick(group, level)` + a baseline `<catalog>_cpu_level()`, the CALLER holding the result (L1 is const); L2 picks before dlopen. Hazard: static-catalog variants must NOT carry GNU_PROPERTY_X86_ISA_1_NEEDED (OR-merged across the link). Depends on S1 (rx_entries) and [MEMFN]'s A3 stamp; K79/K80 discharged. D77 trigger: a measured level gain on ubuntubudu (isa_evaluation.md §3.3 L-2/L-1). Questions Q7-Q11 open to Frank.
 - [V-F] STATE:not-started — the source-scan transformer
@@ -3055,7 +3060,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-10-26 manager (split from [M4-SUBST] at its close)
   status (2026-10-26): not built; [M4-SUBST] closed with core, interface and extended forms landed 9ae59f5d4; in-place and C callbacks have their own rows ([SUBST-INPLACE], [INLINE-C])
   trigger: streaming re-opens (Frank parked streaming 2026-10-23, confirmed 2026-10-26); then this mode with it.
-  refs: docs/design/replace_design.md; docs/design/subst_template_design.md; plan_completed.md [M4-SUBST] charter (2); [DD-14.FB] BufSurface precedent
+  refs: docs/design/variables_and_replace/replace_design.md; docs/design/variables_and_replace/subst_template_design.md; plan_completed.md [M4-SUBST] charter (2); [DD-14.FB] BufSurface precedent
   Charter (Frank, 2026-09-06, quoted from [M4-SUBST]): "STREAMING, with the AOT-specific win: a streaming replace needs a HOLDBACK buffer for a partial match at the chunk boundary, and pcrec knows the pattern's maximum width AT COMPILE TIME (cwmax/maxw, already load-bearing for lookbehind) — so a bounded-width pattern's artifact STAMPS ITS OWN REQUIRED HOLDBACK CAPACITY (caller supplies a fixed buffer of stamped size, zero allocation), and an unbounded-width pattern REFUSES streaming mode honestly by name."
 - [XARCH] STATE:deferred — CROSS-ARCH COMPILER + MATCHER RATES, macOS/M1/gcc-16 vs Linux/Ryzen/gcc-15.2 on identical emitted C
   filed: 2026-09-06 Frank

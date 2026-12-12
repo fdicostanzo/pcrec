@@ -9,7 +9,7 @@ row's own trigger: which decline rule the RUN path (`rn_scan_index`,
 encoding — `-e utf8` is the only one that exists today), replacing
 today's unconditional leftmost (index 0).
 
-Read `docs/design/reqpos_2b.md` §2.3 first: it is the ratified decline
+Read `docs/design/literal_scan/reqpos_2b.md` §2.3 first: it is the ratified decline
 this census re-measures ("costs nothing measurable, the `-e utf8` arm
 shares no bar cell") — a claim the bench's O-60 pattern set has since
 falsified (§3 below).
@@ -146,7 +146,7 @@ so the rightmost member of a real run is a lead byte only if the run is
 truncated to end mid-character (an alternation's common suffix stopping
 between a lead byte and its continuation, or similar). That is a real,
 statable edge case the format allows, but it has **zero occurrences** in
-912 measured runs across both populations. `docs/design/reqpos_2b.md`'s own
+912 measured runs across both populations. `docs/design/literal_scan/reqpos_2b.md`'s own
 "known false negatives" convention says this should be named rather than
 silently assumed away: if it ever occurs, R keeps the lead byte (same
 defect as L) while S correctly avoids it — the one case where S beats R.

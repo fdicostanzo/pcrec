@@ -1943,7 +1943,7 @@ not built (§10.4).
 A helper file shared by copy-and-adapt would keep two stop loops, two embed generators,
 two precedence rules, two stamp grammars and two census scripts. They agree today and drift
 tomorrow. The `lib` resolver is that drift, already present (§9.1) [r2 M6]. The
-`compare_stack.md` §2 record is the house's measured instance: definitions that exist
+`literal_scan/compare_stack.md` §2 record is the house's measured instance: definitions that exist
 more than once, each with its own agreement check. The module's parts and emit_sweep's
 data mode make each piece exist once. The deliberate exception is `analyze/`'s twin,
 which is kept independent as a control (§9.1).

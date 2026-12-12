@@ -249,7 +249,7 @@ addenda:
     every wide compare/scan form needs, tied to the chosen run length
     rather than pattern-specific, per D122 addendum 3's SWAR admission).
 
-**(b) [VAR]** — `docs/design/variables_pattern.md` §2, quoted verbatim:
+**(b) [VAR]** — `docs/design/variables_and_replace/variables_pattern.md` §2, quoted verbatim:
 "This is `[PATFACTS]`'s first outside customer, and D120 ... absorbs the
 five one-line ANALYSIS declines specifically; it does not and cannot absorb
 `nfa.c`'s lowering or `emit_vm.c`'s emission, which are real per-kind work

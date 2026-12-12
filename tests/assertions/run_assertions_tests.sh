@@ -74,7 +74,7 @@ fi
 
 # ---------------------------------------------------------------------------
 # 1b. [DD-11.5] CK-8: THE A_CTX TRUTH TABLE AGAINST LIBPCRE2
-#     (ctxfn_table_check.py; docs/design/ctx_span.md §6). Every row of
+#     (ctxfn_table_check.py; docs/design/kit_notes/ctx_span.md §6). Every row of
 #     src/core/ctxfn.def, its nine cells derived from libpcre2 through the
 #     row's canonical lookaround spelling (and its native ones where it has
 #     them: \b, \B, (?m)^, (?m)$, \A, ^, \z) over the {a,-,\n} family; every row must
@@ -340,7 +340,7 @@ echo
 echo "== [M6.2] §8 the \$-follow exemption, in both directions =="
 
 # PCREC_VM_STRAT_POSSESSIVE is 0x1 and PCREC_VM_STRAT_BACKTRACKING is 0x2
-# (src/gen/CLAUDE.md, the shared PCREC_RX_ABI_H block since [ABI-NS]). The
+# (src/gen/NOTES.md, the shared PCREC_RX_ABI_H block since [ABI-NS]). The
 # patterns are capture-bearing so they route to the VM, which is the only
 # engine that stamps this.
 strats() { pcrec_run "$PCREC" --features assertions -p rx -o - --pattern "$1" 2>/dev/null \

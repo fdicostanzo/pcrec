@@ -1,0 +1,10 @@
+# docs/design/checkers/ — checkers design notes
+
+Design notes of this family, moved out of docs/design/ ([DESIGN-DIRS]); the living-note rules, the three
+standing questions and the glob rules are in the parent docs/design/CLAUDE.md. A dead old path in a
+dated record resolves through docs/design/MOVES.tsv.
+
+## Files
+
+- `checkers_arch.md`, `checkers.md` — [CHECKERS] arch note; design (+ `checkers_model/`); `../eng_compose_arch.md` — [ENG-COMPOSE] arch.
+- `checkers_d27_extract.md` — checkers_d27_extract.md — the [CHECKERS] blinded author's extract

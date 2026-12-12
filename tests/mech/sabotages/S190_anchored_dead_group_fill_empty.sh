@@ -9,7 +9,7 @@
 # longer calls `<prefix>_search`, so the PERMANENTLY-UNSET group slots that
 # `emit_search_head` writes at entry to that function are not written by
 # anybody — the anchored entry has to fill them itself
-# (docs/design/anchored_match_unwrapped.md §3.9). This plant changes the
+# (docs/design/dfa_engine/anchored_match_unwrapped.md §3.9). This plant changes the
 # fill's bound from `RX_NCAPS` to `1`, so the loop body never executes and
 # every slot above 0 comes back to the caller EXACTLY AS THE CALLER LEFT IT.
 # On `(?(DEFINE)(?<g>a))(?&g)b` over "ab" the critic measured

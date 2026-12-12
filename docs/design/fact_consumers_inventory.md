@@ -121,7 +121,7 @@ sites are in `src/gen/emit_dfa.c` unless another file is named.
 | `:16237-16294` | `pcrec_emit_prologue` | S7 | end_window, req_byte, req_run (stamps) | pass via `pcrec_fact_stamp*` | no (stamps) |
 | `emit_vm.c:13891` | `vm_emit_search_body` | S7 | start_anchor | pass | no (stamp text) |
 | `emit_iter.c:31` | `retry_none_applies` | S7 | reports_empty | pass | no |
-| `known.c` (retired) | `cc_exact` (the `cover` LOCATE row) read the span slice's fact until [COVER-CAP] stage 1 (2026-11-15, `cover_cap.md` rev 4: the fact is deleted; the cover reads the anchored machine) | — | — | — | — |
+| `known.c` (retired) | `cc_exact` (the `cover` LOCATE row) read the span slice's fact until [COVER-CAP] stage 1 (2026-11-15, `kit_notes/cover_cap.md` rev 4: the fact is deleted; the cover reads the anchored machine) | — | — | — | — |
 | `dump/facts_dump.c:182` | the listing | S9 | all (`pcrec_fact_render`: memo only, asks nothing) | — | no |
 
 Count (a text scan of `pcrec_fact_*(` calls outside `src/facts/`, comments excluded): 60 functions
@@ -557,7 +557,7 @@ its trigger).
 
 ### 7.2 What [COND-FAMILY] and DFA captures would add
 
-From `docs/design/cond_family.md` §3 and `docs/design/dfa_captures_research.md` §5.2:
+From `docs/design/cond_family.md` §3 and `docs/design/dfa_engine/dfa_captures_research.md` §5.2:
 - **M1 `A_COND` node:** every no-`default:` derivation switch in `src/facts/` (`kset.c`,
   `startset.c`, `sa_walk`, `ew_walk_marked`, `em_set`, the req walk's kind rows) gains an arm. Those
   are derivations, not consumers, but each new arm can change a fact's value for every consumer at

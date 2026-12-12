@@ -1,6 +1,6 @@
 # docs/dev/optloop/s4/k82cost/ — K82 cause (B)'s cost-model instruments (lane `k82cost`, 2026-10-04)
 
-The numbers behind `docs/design/litscan_k82b.md`. Reference material, never
+The numbers behind `docs/design/literal_scan/litscan_k82b.md`. Reference material, never
 built or run by `make`. Scripts take their paths from argv/the environment;
 their scratch output trees (subjects, artifacts, binaries) are never
 committed. The subjects come from `../k82diag/gen.py` (sha256-checked

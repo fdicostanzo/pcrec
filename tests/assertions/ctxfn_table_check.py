@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CK-8 ([DD-11.5], docs/design/ctx_span.md §6): THE CONTEXT TRUTH TABLE
+"""CK-8 ([DD-11.5], docs/design/kit_notes/ctx_span.md §6): THE CONTEXT TRUTH TABLE
 AGAINST LIBPCRE2.
 
     Usage: ctxfn_table_check.py [path/to/src/core/ctxfn.def]

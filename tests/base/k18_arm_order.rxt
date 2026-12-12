@@ -1,5 +1,5 @@
 # K18 guard corpus — THE ARM-ORDER AXIS (docs/dev/known_issues.md K18, FIXED
-# 2026-08-15; docs/design/k18_memo_design.md §1.5 and §5 item 1).
+# 2026-08-15; docs/design/backtracking_vm/k18_memo_design.md §1.5 and §5 item 1).
 #
 # WHY THIS FILE EXISTS, and it is the more useful half of the K18 landing.
 # The 165-case acceptance corpus beside this one was derived from K18 as

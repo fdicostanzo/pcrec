@@ -1527,7 +1527,7 @@ measured not to be a problem.**
 >
 > The refusals are gone — the driver now drops the OPTIONAL third machine and
 > re-emits (`docs/dev/known_issues.md` K53,
-> `docs/design/anchored_match_unwrapped.md` §5.2a), which is an ENGINE fix and
+> `docs/design/dfa_engine/anchored_match_unwrapped.md` §5.2a), which is an ENGINE fix and
 > not a Unicode one; `\p{L}` compiles at 772,412 bytes. **But that is a
 > reprieve, not a refutation of the refutation**: the surviving artifacts sit
 > at 72–100 % of the cap, so the charter's table-size concern was real and this

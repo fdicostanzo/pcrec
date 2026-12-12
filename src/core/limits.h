@@ -169,7 +169,7 @@
  *
  * [M4.5b] PCREC_MAX_VM_NODES: The VM emitter's own size backstop, and the
  * reason it needs one separate from the NFA cap above: a bounded repeat
- * REPLICATES its body (docs/design/engine_m4.md §3.3's RULED reading — `X{m,n}`
+ * REPLICATES its body (docs/design/backtracking_vm/engine_m4.md §3.3's RULED reading — `X{m,n}`
  * is m mandatory copies plus n-m optional ones, with no counter and no
  * suppression test), so `(a|b){0,10000}` emits ten thousand copies of the
  * body's labels. The NFA cap normally binds first, because the NFA
@@ -569,7 +569,7 @@
  *
  * [ENG-ABS] PCREC_ANCHORED_MAX_STATES: THE ANCHORED MATCH-HERE MACHINE'S
  * OWN STATE CEILING, and it is LOWER than the cap every other table
- * machine is built under (docs/design/anchored_match_unwrapped.md §5.2,
+ * machine is built under (docs/design/dfa_engine/anchored_match_unwrapped.md §5.2,
  * §8.2).
  *
  * WHY IT IS ITS OWN NUMBER, added at the r41 close (finding S1). The
@@ -641,7 +641,7 @@
  * `-DPCREC_NO_ENDVAR` (`src/ir/dfa.c`'s header states the rule); never
  * overridden in a shipped build.
  *
- * LOWER-ONLY BY `-D` ([COVER-CAP] stage 2, docs/design/cover_cap.md §11.1
+ * LOWER-ONLY BY `-D` ([COVER-CAP] stage 2, docs/design/kit_notes/cover_cap.md §11.1
  * B2). The ceiling also bounds the cover: the cover walk ends before it, so
  * a cover states at most the ceiling less one positions to the memfn kit.
  * A `-D` may lower the ceiling; a raise past the kit's declared bounds
@@ -775,7 +775,7 @@
 #define PCREC_DEFAULT_WINDOW_SEARCH_WIDTH PCREC_DEFAULT_WINDOW_SEARCH_WIDTH_DEFAULT
 #endif
 
-/* [COVER-CAP] stage 2 (docs/design/cover_cap.md §11.2): the window search's
+/* [COVER-CAP] stage 2 (docs/design/kit_notes/cover_cap.md §11.2): the window search's
  * built-in width must be a legal width, 1 .. the anchored ceiling less one
  * (the cover walk ends by then). A `_Static_assert`, never `#if`: the
  * ceiling is an `enum` at the default and reads as 0 in `#if`. A builder

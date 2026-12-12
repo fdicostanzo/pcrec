@@ -33,6 +33,8 @@ Exit 0 green, 1 red.
 import os
 import re
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
+import list_files  # population pins (D209 item 4)
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', '..')
 HDR = os.path.join(ROOT, 'src/core/internal.h')
@@ -105,6 +107,8 @@ def check(hdr, deftext, sources):
     return bad
 
 
+
+
 def main():
     hdr = open(HDR).read()
     deftext = open(DEF).read()
@@ -114,6 +118,10 @@ def main():
             p = os.path.join(d, f)
             if f.endswith(('.c', '.h')):
                 sources[p] = open(p, errors='replace').read()
+    m = list_files.mismatch("src_ch", len(sources))
+    if m:
+        print("FAIL: " + m)
+        return 1
     # the self-test: each plant must go red ON ITS OWN CLAUSE (`want`, a
     # literal substring of the one failure line that clause prints)
     newbit = hdr.replace('} PcrecHarnessOptions;', '    unsigned planted : 1;\n} PcrecHarnessOptions;', 1)

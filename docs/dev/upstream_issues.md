@@ -921,8 +921,8 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 
 - **Status**: divergence-by-design (documented behaviour; constrains our
   oracles). Not a report candidate as it stands; see the last point.
-- **Repro** (`docs/design/kit_proof/x0/u20_probe.c`, transcript
-  `docs/design/kit_proof/x0/out/u20_probe.txt`, libpcre2-8 10.46 2025-08-27,
+- **Repro** (`docs/design/kit_notes/kit_proof/x0/u20_probe.c`, transcript
+  `docs/design/kit_notes/kit_proof/x0/out/u20_probe.txt`, libpcre2-8 10.46 2025-08-27,
   Linux dev box): pattern `a` compiled `PCRE2_UTF | PCRE2_MATCH_INVALID_UTF`,
   subject `"\x80a"`, startoffset 0, `PCRE2_ANCHORED` (at match time or at
   compile time) → match (1,2), a match that does not start at the startoffset.
@@ -1015,7 +1015,7 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
   although `MATCH_INVALID_UTF` admitted an ill-formed subject.
 - **Impact on pcrec**: no oracle exists for these cells. pcrec's subst
   module defines its own answer (ill-formed bytes copied unchanged and
-  counted one each in the scratch sizing pass; `docs/design/
+  counted one each in the scratch sizing pass; `docs/design/variables_and_replace/
   subst_api_r4_draft.md` §2¶14a and §9 row 19), and these cells are kept
   OUT of the libpcre2 differential driver, because they crash the reference
   process.

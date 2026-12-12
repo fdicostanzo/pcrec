@@ -1,7 +1,7 @@
 # tests/subst — the subst artifact's checks ([M4-SUBST])
 
 `make test-subst` (in `TEST_SECTIONS`, CI shard 3; mech arm `subst`). The
-contract is `docs/spec/subst_api.md`; the design `docs/design/replace_design.md` §R4 (the R4 interface: pieces,
+contract is `docs/spec/subst_api.md`; the design `docs/design/variables_and_replace/replace_design.md` §R4 (the R4 interface: pieces,
 maps, the check, the support unit, replace-all; lane substb2).
 
 ## Files

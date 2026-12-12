@@ -1,6 +1,6 @@
 /* src/core/kindrow.def — THE PER-KIND ATTRIBUTE ROW: one row per `AKind`,
  * the kind-level facts every pass family reads instead of deciding them arm
- * by arm ([INLINE-C] stage 1a, docs/design/inline_c.md §1.8; decision
+ * by arm ([INLINE-C] stage 1a, docs/design/inline_c/inline_c.md §1.8; decision
  * families 8 and 14, docs/design/decision_families_survey.md §3.8/§3.14).
  *
  * ROW SHAPE:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""[K82] (B) THE INVARIANT-F ORACLE (docs/design/litscan_k82h.md §4.2a (b)).
+"""[K82] (B) THE INVARIANT-F ORACLE (docs/design/literal_scan/litscan_k82h.md §4.2a (b)).
 
   NEW=<pcrec with the handoff> PCREC_PCRE2_PATH=<libpcre2-8> \\
       python3 k82h_oracle.py k82h_movers.json

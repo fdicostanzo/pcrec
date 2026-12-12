@@ -138,7 +138,7 @@ KITOBJS  := $(patsubst memfn/src/%.c,$(BUILD_DIR)/obj/memfn/%.o,$(KITSRCS))
 # includes levels.def, so a levels or target row edit rebuilt NOTHING before
 # (a hand plant of levels.def read a stale build)
 KITHDRS  := memfn/include/memfn.h memfn/src/kit.h memfn/src/window.h memfn/src/options.def memfn/src/fields.def \
-            memfn/src/plan_cost.def memfn/src/levels.def memfn/src/targets.def memfn/src/targets_c.def
+            memfn/src/plan_cost.def memfn/src/levels.def memfn/src/levels_c.def memfn/src/targets.def memfn/src/targets_c.def
 KITFLAGS  = $(CFLAGS) $(WARN) -std=gnu11
 
 # [INLINE-C] stage 3: shared/, the dependency-free LEAF sources compiled
@@ -157,10 +157,17 @@ all: $(BUILD_DIR)/pcrec $(BUILD_DIR)/libpcrec.a $(BUILD_DIR)/pcrec-analyze $(BUI
 # (memfn/tests/check_targets.sh, its header; target_seam_units.md §5) runs at
 # `make`, against gcc's own `-march`. A mismatch WARNS and does not stop the
 # build (R5-Q1: a newer gcc's -march definition must not break a stranger's
-# `make`); `make strict` and `make test-memfn-targets` fail on it.
-$(BUILD_DIR)/targets.check: memfn/src/targets.def memfn/src/targets_c.def memfn/tests/check_targets.sh
+# `make`); `make strict` and `make test-memfn-targets` fail on it. The compiler is the
+# caller's CC (TARGETS_GCC, neon_v.md §8.4 rule 8: the Mac's house build is
+# CC=gcc-16, its bare `gcc` Apple clang); the stamp depends on every input the
+# check reads (the level and include tables, the library and both G2
+# generators the needs-suffice cell renders), so a plain `make` never keeps a
+# stale verdict.
+$(BUILD_DIR)/targets.check: memfn/src/targets.def memfn/src/targets_c.def memfn/src/levels.def \
+		memfn/src/includes_c.def memfn/tests/check_targets.sh $(BUILD_DIR)/libpcrec.a \
+		memfn/tests/g2/g2_simd_gen.c memfn/tests/g2/g2_vspan_gen.c
 	@mkdir -p $(dir $@)
-	@bash memfn/tests/check_targets.sh $@ >/dev/null; rc=$$?; \
+	@TARGETS_GCC="$(CC)" LIBPCREC="$(BUILD_DIR)/libpcrec.a" bash memfn/tests/check_targets.sh $@ >/dev/null; rc=$$?; \
 	 if [ $$rc -ne 0 ]; then echo "WARNING: the kit's target table check did not pass (rc=$$rc):" >&2; cat $@ >&2; fi
 
 # src/parse/cls_bits.inc joined the prerequisites at MOD-0.3e, found the
@@ -406,6 +413,7 @@ $(KS_STORES:%=gen-%): gen-%: $(FIND_STAGE0)/ksgen
 	@mv $(KS_TABLE_$*).tmp $(KS_TABLE_$*)
 
 $(BUILD_DIR)/libpcrec.a: $(LIBOBJS) $(KITOBJS) $(SHAREDOBJS)
+	@rm -f $@
 	ar rcs $@ $^
 
 $(BUILD_DIR)/pcrec: cli/main.c $(BUILD_DIR)/libpcrec.a lib/pcrec.h src/core/axes.def src/core/internal.h $(FACTS_HDRS)
@@ -771,7 +779,7 @@ test-codegen: all
 	    'bash tests/codegen/run_opt_werror.sh'
 
 # [OPT-3] the PRE-MULTIPLIED DFA TRANSITION TABLE's own checks
-# (docs/design/premultiplied_dfa_table.md). Its OWN section rather than a
+# (docs/design/dfa_engine/premultiplied_dfa_table.md). Its OWN section rather than a
 # fourth script in `test-codegen`'s group above, for the reason
 # `run_endvar_identity.sh` runs under `test-assertions` and
 # `run_ir_listing.sh` under `test-vm`: `make smoke` includes `test-codegen`
@@ -804,7 +812,7 @@ test-cand-oracle: all
 	CC='$(CC)' bash tests/codegen/run_cand_oracle.sh
 
 # [ENG-ABS] the ANCHORED MATCH-HERE form's own checks
-# (docs/design/anchored_match_unwrapped.md). Its OWN section rather than a
+# (docs/design/dfa_engine/anchored_match_unwrapped.md). Its OWN section rather than a
 # fifth script in `test-codegen`'s group above, on `test-premul-table`'s
 # measured argument: `make smoke` includes `test-codegen` and is already at
 # its 60s target, and this script sweeps the whole corpus AND builds a second
@@ -1275,6 +1283,15 @@ test-lookaround: all
 	python3 tests/lookaround/d27_l1/check_listing.py build/pcrec
 	python3 tests/lookaround/d27_l1/check_listing.py build/pcrec tests/lookaround/d27_l3
 	python3 -I tests/lookaround/d27_l2/l2_check.py --pcrec build/pcrec
+	bash tests/lookaround/d27_restart/run_lever.sh
+
+# [restart D27] OPT-IN (not in `make test`; minutes): the blind author's exhaustive
+# find-all sweep (every subject over {a,b,c} to length 6 x every start offset, vs
+# python `re`) over the restart corpus's 76 patterns, default and lever arms.
+# tests/lookaround/d27_restart/CLAUDE.md. PCREC_BUILD_ROOT=<checkout> sweeps another build.
+test-restart-sweep: all
+	python3 tests/lookaround/d27_restart/tools/sweep.py run default
+	python3 tests/lookaround/d27_restart/tools/sweep.py run product
 
 # [DD-14] wave B+C: module `recursion`. Its `.rxt` corpus rides `test-corpus`
 # like every other module's; THIS target is the behavioural instrument, and it
@@ -1505,7 +1522,7 @@ test-utfcheck: all
 # what src/gen/ and src/enc/ actually spell (tests/memfn/search_vocab.tsv).
 # Static half reads src/ and runs no binary (about a second); the dynamic
 # half (rule 2, R4c) compiles a corpus pass with a TRACED copy of the compiler
-# once a pcrec function calls the kit, hence `all`. See tests/memfn/CLAUDE.md.
+# once a pcrec function calls the kit, hence `all`. See tests/memfn/NOTES.md.
 test-memfn-manifest: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-memfn-manifest.ran"; fi
 	CC="$(CC)" bash tests/memfn/run_site_manifest.sh
@@ -1689,7 +1706,7 @@ test-compound: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-compound.ran"; fi
 	EVERY=$${EVERY:-8} bash tests/compound/run_compound_unit.sh
 
-# [KIT-VERIFY] Z2 (docs/design/kit_proof.md §6.3, §6.4, §7): the `cover`
+# [KIT-VERIFY] Z2 (docs/design/kit_notes/kit_proof.md §6.3, §6.4, §7): the `cover`
 # row's verdicts on the harness-routed artifacts, the span slice's
 # statements, and every answer against libpcre2 10.46's committed answers.
 # tests/kitproof/.
@@ -1907,6 +1924,7 @@ test-plan-lint:
 test-doc-lint:
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-doc-lint.ran"; fi
 	bash tests/doc_lint/run_doc_lint.sh
+	python3 -I scripts/doc_census.py --check
 
 # CLAUDE.md files are orientation guides, not history or notes (Frank,
 # 2026-10-22): scripts/check_claudemd_size.sh --all over the tree (limits in
@@ -2024,7 +2042,7 @@ strict:
 	for f in $(KITSRCS) $(SHAREDSRCS); do \
 	    $(CC) $(KITFLAGS) -Wshadow -Werror -c -o /dev/null $$f; \
 	done
-	@bash memfn/tests/check_targets.sh >/dev/null || { echo "strict: the kit's target table check did not pass:"; bash memfn/tests/check_targets.sh; exit 1; }
+	@TARGETS_GCC="$(CC)" LIBPCREC="$(BUILD_DIR)/libpcrec.a" bash memfn/tests/check_targets.sh >/dev/null || { echo "strict: the kit's target table check did not pass:"; TARGETS_GCC="$(CC)" LIBPCREC="$(BUILD_DIR)/libpcrec.a" bash memfn/tests/check_targets.sh; exit 1; }
 	@echo "strict: whole tree compiles clean with -Werror -Wshadow; the kit's target table check passes"
 
 # Self-tests for scripts/ (watchdog today), run ON CHANGE via make dependency
@@ -2308,7 +2326,7 @@ memgate-locked:
 	exit $$rc
 
 # [CHECKERS] the D27 blinded spec-first cells (tests/checkers_d27/, authors u2fd27/u2fd27b, wired by lane
-# u2fwire): ~140k cells over the caller-visible promises of docs/design/checkers_d27_extract.md (answers vs
+# u2fwire): ~140k cells over the caller-visible promises of docs/design/checkers/checkers_d27_extract.md (answers vs
 # libpcre2, engine choice, refusals and their pattern offsets, the size caps). Its own TEST_SECTIONS member
 # (ruled 2026-12-06, ~1-4 min). SKIPS LOUDLY without libpcre2-8.so.0; workers = PROCS (default
 # tests/lib/procs_default.sh); writes under the temp root only, never the source tree.

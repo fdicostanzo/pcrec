@@ -1,4 +1,4 @@
-# S1504 -- [M4-SUBST] (lane substb2; docs/design/replace_design.md §R4,
+# S1504 -- [M4-SUBST] (lane substb2; docs/design/variables_and_replace/replace_design.md §R4,
 # docs/spec/subst_api.md §4¶10).
 #
 # Plant: the element takes an unknown flag bit.

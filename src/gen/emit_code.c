@@ -1,5 +1,5 @@
 /* emit_code.c — [INLINE-C] stage 2: the C text an embedded code segment
- * becomes (docs/design/inline_c.md §3; contract docs/spec/match_api.md
+ * becomes (docs/design/inline_c/inline_c.md §3; contract docs/spec/match_api.md
  * §11.9 and §11.10).
  *
  * Three pieces, each written by one function here and called by the engine

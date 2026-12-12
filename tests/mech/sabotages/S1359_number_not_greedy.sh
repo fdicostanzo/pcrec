@@ -1,4 +1,4 @@
-# S1359 -- [M4-SUBST] phase B (lane substb2; docs/design/replace_design.md §R3,
+# S1359 -- [M4-SUBST] phase B (lane substb2; docs/design/variables_and_replace/replace_design.md §R3,
 # docs/spec/subst_api.md).
 #
 # Plant: a group number reads one digit, so `$12` is $1 then a literal 2.

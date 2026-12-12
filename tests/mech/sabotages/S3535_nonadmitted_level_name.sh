@@ -9,5 +9,7 @@ SAB_REACH='"$PCREC" --features all -fmemfn-simd=x86-64-v3 -p rx -o - --pattern "
 SAB_REACH_EXPECT='static inline __attribute__((always_inline)) int rx_mf1_vs0__w32(const unsigned char *rx_mf1_s, size_t rx_mf1_c)'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        const char *stamp = kit_level(LV_X86_W32)->stamp;'
-SAB_AFTER='        const char *stamp = "w64";   /* SABOTAGE S3535 */'
+# Re-aimed at R-48 unit N1 (its design note §8.3): the admission block became the V level table's row,
+# and the helper names are written from the row level's stamp handed to vs_span_fn.
+SAB_BEFORE='        top = vs_span_fn(out, rc, st, row, stamp, b);'
+SAB_AFTER='        top = vs_span_fn(out, rc, st, row, "w64", b);   /* SABOTAGE S3535 */'

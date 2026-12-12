@@ -1,12 +1,12 @@
 # tests/kitproof/ — [KIT-VERIFY] Z2's `cover` checks (`make test-kitproof`)
 
-`docs/design/kit_proof.md` §6.3, §6.4, §7 Z2. The `cover` LOCATE row is routed
+`docs/design/kit_notes/kit_proof.md` §6.3, §6.4, §7 Z2. The `cover` LOCATE row is routed
 by the default build since D172 S3 (before it, only by the test harness's lever,
 `PcrecHarnessOptions.kit_proof`, now inert and kept for its callers); the
 artifacts here are still compiled by `build/pcrec-harness` through it, which
 since S3 renders the default build's text. A `make test`
 section (about 4 s); mech arm `kitproof` (rows S1130-S1141, S1144, S1148,
-S3220-S3226, S3234, S3260, S3263-S3265; S1149 retired with the span slice, `docs/design/cover_cap.md` §5.4).
+S3220-S3226, S3234, S3260, S3263-S3265; S1149 retired with the span slice, `docs/design/kit_notes/cover_cap.md` §5.4).
 
 - `run_cover.sh` — the check. Three row kinds from `cases.tsv`: `verdict` (the
   artifact's `RX_DFA_SCAN` reads `cover`, or does not), `facts` (the

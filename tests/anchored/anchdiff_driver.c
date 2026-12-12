@@ -1,5 +1,5 @@
 /* tests/anchored/anchdiff_driver.c — THE PRIMARY INSTRUMENT for [ENG-ABS]'s
- * anchored match-here form (docs/design/anchored_match_unwrapped.md §3).
+ * anchored match-here form (docs/design/dfa_engine/anchored_match_unwrapped.md §3).
  *
  * WHY A pcrec-vs-pcrec DIFFERENTIAL IS THE ONLY CHECK AVAILABLE HERE, and why
  * it had to be built rather than assumed. The row's whole claim is that

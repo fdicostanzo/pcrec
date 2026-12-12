@@ -67,7 +67,7 @@ def src_bench(bench):
 def src_588(tree, es):
     ev = os.path.join(tree, "docs/dev/lanes/s3_evidence")
     out = []
-    for line in open(os.path.join(tree, "docs/design/kit_proof/measure/cells.tsv"), encoding="utf-8"):
+    for line in open(os.path.join(tree, "docs/design/kit_notes/kit_proof/measure/cells.tsv"), encoding="utf-8"):
         if line.strip() and not line.startswith("#"):
             cid, pat = line.rstrip("\n").split("\t")[:2]
             out.append(("s588", cid, pat.encode(), "§6 cell"))

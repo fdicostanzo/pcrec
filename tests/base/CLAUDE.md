@@ -35,7 +35,7 @@ Comprehensive test suite for base-tier PCRE features: literals, character classe
   from a stated law (leftmost run of length L>=N matches [start,
   start+min(L,3N))) proven by exhaustive small-N induction and re-verified
   independently at review; verification ledger in
-  docs/design/k23_impl/d27_corpus_notes.md. Lands WITH the [M4.6d] MRL fix.
+  docs/design/backtracking_vm/k23_impl/d27_corpus_notes.md. Lands WITH the [M4.6d] MRL fix.
 - **alternation.rxt** — | alternation and precedence
 - **alternation_trie.rxt** — priority hazards of M2.8 prefix-trie factoring (D9): shorter-branch-first shapes, overlapping-but-distinct classes, mixed eligible/ineligible runs. Each guard is sabotage-validated — disabling the disjointness guard fails 2 cases, disabling index-range partitioning fails 7
 - **anchors.rxt** — ^ and $ anchors

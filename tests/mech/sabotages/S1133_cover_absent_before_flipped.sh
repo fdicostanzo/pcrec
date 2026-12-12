@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S1133 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_proof.md §6.3) -- absent-before is flipped: a seeded entry equal to X reads FAILS where the subject start satisfies the context
+# S1133 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_notes/kit_proof.md §6.3) -- absent-before is flipped: a seeded entry equal to X reads FAILS where the subject start satisfies the context
 # kit_proof.md §6.3 S1133: `\bcat` on "cat": PCRE2 (0,3), the plant 0.
 SAB_ID='S1133-cover_absent_before_flipped'
 SAB_FILE='src/gen/known.c'

@@ -149,11 +149,11 @@ files scanned:
     docs/design/eng_brep_measurements/probes/probe_possess_pcre2.py
     docs/design/eng_brep_measurements/probes/probe_rungs.py
     docs/design/eng_brep_measurements/probes/regen_body.py
-    docs/design/k23_impl/probes/diff3.py
-    docs/design/k23_impl/probes/gen_cases.py
-    docs/design/k23_impl/probes/memo_proto.py
-    docs/design/k23_impl/probes/model.py
-    docs/design/k23_impl/probes/prune_proto.py
+    docs/design/backtracking_vm/k23_impl/probes/diff3.py
+    docs/design/backtracking_vm/k23_impl/probes/gen_cases.py
+    docs/design/backtracking_vm/k23_impl/probes/memo_proto.py
+    docs/design/backtracking_vm/k23_impl/probes/model.py
+    docs/design/backtracking_vm/k23_impl/probes/prune_proto.py
     docs/design/lookaround_measurements/probes/la_oracle.py
     docs/design/lookaround_measurements/probes/probe_captures.py
     docs/design/lookaround_measurements/probes/probe_d66_subset.py
@@ -164,11 +164,11 @@ files scanned:
     docs/design/lookaround_measurements/probes/probe_prefilter_hazard.py
     docs/design/lookaround_measurements/probes/probe_spellings.py
     docs/design/lookaround_measurements/probes/probe_substitution_population.py
-    docs/design/m46a_impl/probes/budget_calibration.py
-    docs/design/m46e_impl/probes/hybrid_min.py
-    docs/design/m46e_impl/probes/trie_switch.py
-    docs/design/mrl_impl/probes/dfadiff.py
-    docs/design/mrl_impl/probes/mrl.py
+    docs/design/backtracking_vm/m46a_impl/probes/budget_calibration.py
+    docs/design/backtracking_vm/m46e_impl/probes/hybrid_min.py
+    docs/design/backtracking_vm/m46e_impl/probes/trie_switch.py
+    docs/design/backtracking_vm/mrl_impl/probes/dfadiff.py
+    docs/design/backtracking_vm/mrl_impl/probes/mrl.py
     docs/design/subroutines_measurements/probes/probe_atomicity.py
     docs/design/subroutines_measurements/probes/probe_captures.py
     docs/design/subroutines_measurements/probes/probe_leftrec.py

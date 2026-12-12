@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S1144 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_proof.md §6.3) -- emit_cover reports [c, c + k + 1)
+# S1144 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_notes/kit_proof.md §6.3) -- emit_cover reports [c, c + k + 1)
 # kit_proof.md §6.3 S1144: `foobar` on "foobarx": PCRE2 (0,6), the plant (0,7).
 SAB_ID='S1144-cover_report_k_plus_1'
 SAB_FILE='src/gen/emit_dfa.c'

@@ -1,5 +1,5 @@
 HEAD='''# tests/lookaround/product_prime.rxt -- [CHECKERS] U2e-2 (a) PRIME
-# (docs/design/checkers.md, "U2e-2: the emitter", gate item 3a): the FIRST
+# (docs/design/checkers/checkers.md, "U2e-2: the emitter", gate item 3a): the FIRST
 # emitter commit's own file. Each block but the 7th is a lookbehind hosted as
 # a checker PRODUCT whose forward machine starts in a state that depends on
 # more than the byte before the start (the machine fact `primed`): the

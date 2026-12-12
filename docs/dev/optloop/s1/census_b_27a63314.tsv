@@ -1,4 +1,4 @@
-# option-B census (docs/design/litscan_s1.md §6.1); census_b.py over a probe_b_patch.py build
+# option-B census (docs/design/literal_scan/litscan_s1.md §6.1); census_b.py over a probe_b_patch.py build
 pop	id	cfg	class	rowb	why	pf	kind	cbyte	views	seeded	se	implm	implies	run	idx	pin	sel
 bench	altwide/ci-256	caps	-	0	none	byte-class	2	-1	0	0	0	0	0	-	0	-1	
 bench	altwide/ci-256	nocaps	-	0	none	byte-class	2	-1	0	0	0	0	0	-	0	-1	

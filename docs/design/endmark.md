@@ -419,7 +419,7 @@ deny and its axes row. No net-simplification claim is made.
 ### §R.5 Declines, never refusals (S4)
 
 Every machine F2 adds is built OPTIONAL (`Dfa.optional`, the anchored machine's
-mechanism, `anchored_match_unwrapped.md` §5.2): an overflow of a state cap or of
+mechanism, `dfa_engine/anchored_match_unwrapped.md` §5.2): an overflow of a state cap or of
 the DFA element budget records and returns, and the form row falls to F4
 (today's machines, today's tie code). The optional builds are charged to their
 own caps and never to the engine-selection budget, so the engine route cannot

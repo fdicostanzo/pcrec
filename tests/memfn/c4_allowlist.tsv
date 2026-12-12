@@ -13,7 +13,7 @@
 # Columns (tab-separated): scope, path, class, allowed count, reason.
 # classes: 1 isa-name 2 arch-macro 3 intrinsic 4 intrin-header 5 targeting
 #          6 arch-noun 7 kit-identity 8 reads-kit-output 9 include-graph
-doc	src/gen/CLAUDE.md	6	1	the sentence stating the ISA-neutral rule itself ("an x86 slot")
+doc	src/gen/NOTES.md	6	1	the sentence stating the ISA-neutral rule itself ("an x86 slot")
 tests	tests/assertions/d27/lib_pcre2.py	6	1	a Linux libpcre2 library path (x86_64-linux-gnu), not branching on an architecture
 tests	tests/codegen/NOTES.md	6	1	a box description in a measurement note (moved from CLAUDE.md for size, lane p1build 2026-10-29)
 tests	tests/codegen/run_scan_edge_dispatch.sh	6	3	the R_X86_64_* relocation names the script parses out of a compiled object
@@ -81,9 +81,9 @@ tests	tests/mech/sabotages/S3532_v_before_lever_and_force.sh	6	1	the sabotage ro
 tests	tests/mech/sabotages/S3533_vscan_keyed_on_walk_pick.sh	1	1	the sabotage row's SAB_REACH: the SIMD level it must reach, named by its -fmemfn-simd token verbatim (the vector span's w32 level block exists only at that layer; R-47 unit U4, lane bsu4p); prose in the row is worded arch-free
 tests	tests/mech/sabotages/S3533_vscan_keyed_on_walk_pick.sh	6	1	the sabotage row's SAB_REACH: the SIMD level it must reach, named by its -fmemfn-simd token verbatim (the vector span's w32 level block exists only at that layer; R-47 unit U4, lane bsu4p); prose in the row is worded arch-free
 tests	tests/mech/sabotages/S3534_w32_outside_bracket.sh	1	1	the sabotage row's SAB_REACH: the SIMD level it must reach, named by its -fmemfn-simd token verbatim (the vector span's w32 level block exists only at that layer; R-47 unit U4, lane bsu4p); prose in the row is worded arch-free
-tests	tests/mech/sabotages/S3534_w32_outside_bracket.sh	6	2	the sabotage row's SAB_REACH: the SIMD level it must reach, named by its -fmemfn-simd token verbatim (the vector span's w32 level block exists only at that layer; R-47 unit U4, lane bsu4p); prose in the row is worded arch-free
+tests	tests/mech/sabotages/S3534_w32_outside_bracket.sh	6	1	the sabotage row's SAB_REACH: the SIMD level it must reach, named by its -fmemfn-simd token verbatim (the vector span's w32 level block exists only at that layer; R-47 unit U4, lane bsu4p); prose in the row is worded arch-free
 tests	tests/mech/sabotages/S3535_nonadmitted_level_name.sh	1	1	the sabotage row's SAB_REACH: the SIMD level it must reach, named by its -fmemfn-simd token verbatim (the vector span's w32 level block exists only at that layer; R-47 unit U4, lane bsu4p); prose in the row is worded arch-free
-tests	tests/mech/sabotages/S3535_nonadmitted_level_name.sh	6	2	the sabotage row's SAB_REACH: the SIMD level it must reach, named by its -fmemfn-simd token verbatim (the vector span's w32 level block exists only at that layer; R-47 unit U4, lane bsu4p); prose in the row is worded arch-free
+tests	tests/mech/sabotages/S3535_nonadmitted_level_name.sh	6	1	the sabotage row's SAB_REACH: the SIMD level it must reach, named by its -fmemfn-simd token verbatim (the vector span's w32 level block exists only at that layer; R-47 unit U4, lane bsu4p); prose in the row is worded arch-free
 tests	tests/mech/sabotages/S3536_vspan_selector_does_work.sh	1	1	the sabotage row's SAB_REACH: the SIMD level it must reach, named by its -fmemfn-simd token verbatim (the vector span's w32 level block exists only at that layer; R-47 unit U4, lane bsu4p); prose in the row is worded arch-free
 tests	tests/mech/sabotages/S3536_vspan_selector_does_work.sh	6	1	the sabotage row's SAB_REACH: the SIMD level it must reach, named by its -fmemfn-simd token verbatim (the vector span's w32 level block exists only at that layer; R-47 unit U4, lane bsu4p); prose in the row is worded arch-free
 tests	tests/checkers_d27/lib.py	1	1	Python zlib.crc32 seeding the blinded generator's per-pattern RNG (a library checksum call, not an instruction or an architecture branch; r187 landing)

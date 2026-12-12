@@ -21,7 +21,8 @@
  *       sink that offers the bracket ops: the text under test. Its
  *       file-scope text goes, inside TARGET's region, into OUT/vsites.c with
  *       a one-call wrapper `int g2vu_call<ID>(s, c)` of the site's selector
- *       `g2vu<ID>_mf1_vs0` where the text defines one;
+ *       `g2vu<ID>_mf1_vs0` where the text defines one, the kit's text
+ *       between `G2V KIT TEXT BEGIN`/`END` markers (the wrapper after END);
  *   (2) at the portable target under the lever `span-head=0`: the k SOURCE
  *       (§10.1), whose loop text `J = LO; for (; J < END;` the runner reads.
  * Both texts are written whole to OUT/v_<ID>.txt and OUT/h_<ID>.txt; the
@@ -320,7 +321,12 @@ int main(int argc, char **argv)
         char sel[64];
         snprintf(sel, sizeof sel, "%s_mf1_vs0(", pfx);
         if (ft.p && strstr(ft.p, sel)) {
+            /* the kit's own text between markers (g2_simd_gen's spelling), the wrapper
+               after END: the target table check's needs-suffice cell keeps the text
+               between them (memfn/tests/check_targets.sh; neon_v.md §8.4 rule 5) */
+            bputs(&all, "/* G2V KIT TEXT BEGIN */\n");
             bputs(&all, ft.p);
+            bputs(&all, "/* G2V KIT TEXT END */\n");
             char w[256];
             snprintf(w, sizeof w,
                      "__attribute__((noinline)) int g2vu_call%d(const unsigned char *s, size_t c)\n"

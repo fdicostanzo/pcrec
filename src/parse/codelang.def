@@ -1,5 +1,5 @@
 /* src/parse/codelang.def — [INLINE-C] stage 2 THE LANGUAGE TABLE of embedded
- * code (docs/design/inline_c.md §1.1, §2.2): one row per registered language
+ * code (docs/design/inline_c/inline_c.md §1.1, §2.2): one row per registered language
  * of the tagged `(?C` string (``(?C`c: ...`)``), the SINGLE SOURCE every
  * language fact is projected from.
  *

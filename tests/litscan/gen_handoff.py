@@ -1,5 +1,5 @@
 """tests/litscan/gen_handoff.py -- writes handoff.rxt beside it: [K82] (B), THE
-HANDOFF's witnesses (docs/design/litscan_k82h.md §4.2 item 2; docs/spec/
+HANDOFF's witnesses (docs/design/literal_scan/litscan_k82h.md §4.2 item 2; docs/spec/
 tuning.md §2.41). Re-run after editing the case list:
 
     PCREC_PCRE2_PATH=/opt/homebrew/lib/libpcre2-8.dylib \\
@@ -236,7 +236,7 @@ def main():
     out = [
         "# tests/litscan/handoff.rxt -- [K82] (B), THE HANDOFF: the run pre-check's first",
         "# window hit c, less K, becomes the search body's scan start",
-        "# (docs/design/litscan_k82h.md §4.2 item 2; docs/spec/tuning.md §2.41).",
+        "# (docs/design/literal_scan/litscan_k82h.md §4.2 item 2; docs/spec/tuning.md §2.41).",
         "#",
         "# Written by gen_handoff.py; every expectation is an oracle's: a `byte` block's",
         "# from python3 `re` AND libpcre2 (which must agree), a `utf8` block's from",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """[K82] (B) THE HANDOFF -- the MOVER MANIFEST and the DENY ARM
-(docs/design/litscan_k82h.md §4.1).
+(docs/design/literal_scan/litscan_k82h.md §4.1).
 
   BASE=<pcrec at abi 60> NEW=<pcrec with the handoff> SCR=<scratch> \\
       [ABI_FROM=60 ABI_TO=61] [PROCS=4] python3 k82h_movers.py

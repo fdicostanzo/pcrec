@@ -1,0 +1,120 @@
+# tests/lookaround/d27_restart/reach_r219.rxt -- REACH supplement to the D27 restart corpus.
+# Derived from review r219's REACH findings (docs/dev/reviews/2026-12-11-r219-rd27code.md):
+# code-aware, NOT part of the D27 blind corpus (the six sibling files stay as the blind
+# author wrote them). Every expectation is libpcre2 10.46's (tests/lib/p2gen.py) and, where
+# python re can express the pattern, python re's (checked at authoring, 0 disagreements).
+# Groups: (1) cases that reach the primed NEXT handoff reseed 3d-B admitted, incl. the K=-1
+# pattern; (2) negative-lookbehind cases a stale-s0 landing (reseed skipped, empty past)
+# answers WRONG; (3) start-offset cases a past-forgetting matcher answers WRONG.
+# Not coverable here (r219): the K=-2 site (?<=ab)(?=c) and primed run-pinned reach on no
+# subject over {a,b,c} to length 7, so they get no case; the plan row names the trigger.
+
+# reach: handoff reseed, alternation lookbehind.
+# pcre2-only
+pattern (?<=a|bc)c
+features lookaround
+m "cac" 2 3
+mg "cac" 1
+
+# reach: K=-1, the one reachable negative-K primed reseed.
+pattern (?<=b)a+(?<=ba)c
+features lookaround
+m "baabac" 4 6
+mg "baabac" 1
+
+# reach: K=1.
+pattern b?(?<=ab)c
+features lookaround
+m "cabc" 2 4
+mg "cabc" 1
+
+# reach: lookahead after the lookbehind.
+pattern (?<=ab)c(?=ab)
+features lookaround
+m "cabcab" 3 4
+mg "cabcab" 1
+
+# stale-s0: landing at 5 sees "ab" before it; empty past would match.
+pattern (?<!ab)c
+features lookaround
+n "abcabc"
+mg "abcabc" 0
+
+# stale-s0: alternation negative lookbehind.
+# pcre2-only
+pattern (?<!a|bc)c
+features lookaround
+n "acac"
+mg "acac" 0
+
+# stale-s0: consumed b before a negative lookbehind.
+pattern b(?<!ab)c
+features lookaround
+n "abcabc"
+mg "abcabc" 0
+
+# past: negative class.
+pattern (?<![ab])c
+features lookaround
+ns 1 "ac"
+
+# past: negative word boundary.
+pattern (?<!\bb)a
+features lookaround,assertions
+ns 1 "ba"
+
+# past: negative.
+pattern (?<!a)b
+features lookaround
+ns 1 "ab"
+
+# past: negative with a lookahead.
+pattern (?<!a)b(?!c)
+features lookaround
+ns 1 "ab"
+
+# past: negative, two bytes.
+pattern (?<!ab)c
+features lookaround
+ns 2 "abc"
+
+# past: two lookbehinds.
+pattern (?<=a)(?<=ba)b
+features lookaround
+ms 2 "bab" 2 3
+
+# past: lookbehind then lookahead.
+pattern (?<=a)b(?=c)
+features lookaround
+ms 1 "abc" 1 2
+
+# past: repeat then lookbehind.
+pattern (?<=b)a+(?<=ba)c
+features lookaround
+ms 1 "bac" 1 3
+
+# past: class repeat then lookbehind.
+pattern [ab]+(?<=ba)c
+features lookaround
+ms 1 "bac" 1 3
+
+# past: star then negative lookbehind.
+pattern a*(?<!b)c
+features lookaround
+ns 1 "bc"
+
+# past: plus then negative lookbehind.
+pattern a+(?<!aa)b
+features lookaround
+ns 1 "aab"
+
+# past: consumed b then negative lookbehind.
+pattern b(?<!ab)c
+features lookaround
+ns 1 "abc"
+
+# past: nested negative lookbehind.
+pattern (?<!(?<!a)a)b
+features lookaround
+ns 1 "ab"
+

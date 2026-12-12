@@ -33,7 +33,7 @@ SAB_ID="S59-mrl-minw-overreports"
 SAB_FILE="src/opt/mrl.c"
 SAB_SUITES="mrldiff harness"
 SAB_DESC="pcrec_minw uses a bounded repeat's MAXIMUM count instead of its minimum, making minrest an upper bound: the clamp then cuts positions a real match needed and the matcher answers nomatch"
-SAB_DOC_FIGURE="docs/design/k23_impl/k23_design.md §4.2 failure mode 1"
+SAB_DOC_FIGURE="docs/design/backtracking_vm/k23_impl/k23_design.md §4.2 failure mode 1"
 SAB_COUNT=1
 SAB_BEFORE='            return pcrec_sat_add(acc, pcrec_sat_mul(a->u.rep.rmin, pcrec_minw(a->l), MRL_MINW_MAX), MRL_MINW_MAX);'
 SAB_AFTER='            return pcrec_sat_add(acc, pcrec_sat_mul(a->u.rep.rmax >= 0 ? a->u.rep.rmax : a->u.rep.rmin, pcrec_minw(a->l), MRL_MINW_MAX), MRL_MINW_MAX);  /* SABOTAGE S59 */'

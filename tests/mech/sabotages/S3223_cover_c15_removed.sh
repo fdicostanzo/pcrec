@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S3223 ([COVER-CAP] stage 1, lane covs1; docs/design/cover_cap.md §5.4 plant (d); RE-AIMED at stage 2 as the BYPASS row, lane covs2a, cover_cap.md §11.6.3) -- C15 width-limit always passes: a cover past the window search's width is admitted on the default arm
+# S3223 ([COVER-CAP] stage 1, lane covs1; docs/design/kit_notes/cover_cap.md §5.4 plant (d); RE-AIMED at stage 2 as the BYPASS row, lane covs2a, cover_cap.md §11.6.3) -- C15 width-limit always passes: a cover past the window search's width is admitted on the default arm
 # Witness: verdict `[0-9a-f]{@D1}` (one past the shipped width default, loader.sh) on the default arm: decline becomes a cover past the default.
 # Since the kit's raise (MF_WSPAN_POS 4095, lane memfn-span4k-raise) the planted tree COMPILES that cover and reads `cover`; the stage-1 path
 # (kit bounds at 32, cover_window's named internal error, a failed compile, READYLIMIT-7) no longer applies (lane covs2g, r45read W20/W22).

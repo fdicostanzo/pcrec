@@ -1,5 +1,5 @@
 HEAD = '''# tests/lookaround/product_walk.rxt -- [CHECKERS] U3 step 3d-A THE ONE
-# PRIMING WALK (docs/design/checkers.md, step 3d, unit 3d-A): the witnesses
+# PRIMING WALK (docs/design/checkers/checkers.md, step 3d, unit 3d-A): the witnesses
 # of the walk's three shapes, each a product whose machine is PRIMED, so
 # every start past 0 calls the side's one walk `<prefix>_prime_<side>`:
 #   SYNC  the latest synchronizing byte in the window fixes the row and the

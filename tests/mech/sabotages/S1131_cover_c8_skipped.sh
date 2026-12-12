@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S1131 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_proof.md §6.3) -- C8 is skipped: the machine and the slice are not asked for an exact product, so a hull is stated exact (exact_len := k)
+# S1131 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_notes/kit_proof.md §6.3) -- C8 is skipped: the machine and the slice are not asked for an exact product, so a hull is stated exact (exact_len := k)
 # kit_proof.md §6.3 S1131: `ac|bd` is admitted with S_0 x S_1 = {a,b} x {c,d}; "ad": PCRE2 nomatch.
 # RE-ANCHORED 2026-11-15 (lane covs1, [COVER-CAP] stage 1, cover_cap.md §5.4 READY-1):
 # C8 is decision-redundant once the walk stops at L (C10 declines what C8 declines), so the

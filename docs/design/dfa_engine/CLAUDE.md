@@ -1,0 +1,13 @@
+# docs/design/dfa_engine/ — dfa engine design notes
+
+Design notes of this family, moved out of docs/design/ ([DESIGN-DIRS]); the living-note rules, the three
+standing questions and the glob rules are in the parent docs/design/CLAUDE.md. A dead old path in a
+dated record resolves through docs/design/MOVES.tsv.
+
+## Files
+
+- `xcall.md` — [OPT-HYB-RESEED-XCALL]; `hyb_reseed.md` — [OPT-HYB-RESEED] (built).
+- `premultiplied_dfa_table.md` [OPT-3], `../offset_k_skip.md` [OPT-K], `../artifact_size_term.md` [ART-SIZE] (+ `../artsize_impl/`), `../prefilter_count_independence.md` [OPT-4] (+ `../opt4_impl/`), `../opt5_step2_twopass.md` [OPT-5], `../two_tier_entry.md` [OPT-1] step 2, `../emitter_form.md` [ENG-FORM] (D82).
+- `anchored_match_unwrapped.md` — [ENG-ABS] second mechanism (unwrapped forward DFA).
+- `dfa_captures_research.md` — [ENG-TDFA] captures without the VM.
+- `min_fast.md` + `min_fast/` — [DFA-MIN-FAST] design (PR-1).

@@ -1675,7 +1675,7 @@ flush_batch() {
 # failure (the compiler's OWN refusal) is reported HERE, immediately, in
 # the identical shape the unbatched path reports it — it never reaches gcc
 # either way, so it never becomes (or costs) a batch member at all.
-# [INLINE-C] 1b THE SECTION'S HARNESS MANIFEST (docs/design/inline_c.md
+# [INLINE-C] 1b THE SECTION'S HARNESS MANIFEST (docs/design/inline_c/inline_c.md
 # §3.6). A directory that needs the user's C linked into its drivers (a
 # callout artifact declares `extern const rx_callout_ref rx_callout_<name>`,
 # which only a definition satisfies) carries `harness.manifest`, read ONLY

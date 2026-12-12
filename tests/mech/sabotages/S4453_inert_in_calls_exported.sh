@@ -1,4 +1,4 @@
-# S4453 -- [CHECKERS] U3 step 3d-C (lane u3bc, 2026-12-09; docs/design/checkers.md
+# S4453 -- [CHECKERS] U3 step 3d-C (lane u3bc, 2026-12-09; docs/design/checkers/checkers.md
 # step 3d-C S-NEW-1; docs/spec/match_api.md §1).
 #
 # Plant: a forward `_in` entry's INERT arm calls its un-suffixed sibling by the

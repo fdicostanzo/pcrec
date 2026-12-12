@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # tests/code/card_inline.sh — the INLINE-MODE measurement card ([INLINE-C]
-# stage 2; docs/design/inline_c.md goal 3b and standing question 1; memory
+# stage 2; docs/design/inline_c/inline_c.md goal 3b and standing question 1; memory
 # "new method needs measurement card").
 #
 # THE QUESTION IT ANSWERS: does an embedded segment cost only its fires? Per

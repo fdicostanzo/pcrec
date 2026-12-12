@@ -109,7 +109,7 @@ typedef struct {
      * the walk's answer (`best`) alone; a head's is 0 and a tail's is its
      * subtree's maximum width minus `n` by construction, so the walk sets
      * both where it builds them rather than carrying them as state. BYTES on
-     * the LOWERED tree, never characters (docs/design/litscan_k82h.md §1.3). */
+     * the LOWERED tree, never characters (docs/design/literal_scan/litscan_k82h.md §1.3). */
     long long off;
 } RbRun;
 

@@ -672,7 +672,7 @@ const LandChar *pcrec_fact_land_char(Ctx *cx);   /* E3 [START-LANDING] */
 const WidthIv  *pcrec_fact_width(Ctx *cx);       /* E3 [START-LANDING] */
 #ifdef PCREC_CAND_TRACE
 /* The trace build's HULL CONTAINMENT control on the cover's exact stretch
- * (docs/design/cover_cap.md §3.6 Q2): fails the compile, naming the offset
+ * (docs/design/kit_notes/cover_cap.md §3.6 Q2): fails the compile, naming the offset
  * and byte, where some `sets[d]`, `d < min(n, the hull's depth)`, holds a
  * byte outside the k-set walk's hull over `Job.nfa` at `d`. The hull is
  * recomputed (a pure walk, no fact asked), so the `used` column is the

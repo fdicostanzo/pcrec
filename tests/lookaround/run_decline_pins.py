@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tests/lookaround/run_decline_pins.py -- [CHECKERS] U3 step 3's BINDING PINS
-(docs/design/checkers.md "U3: the default flip", step 3; D206): the lookaround
+(docs/design/checkers/checkers.md "U3: the default flip", step 3; D206): the lookaround
 DFA's size policy, under the test-only `product` lever (build/pcrec-harness),
 against today's default (build/pcrec).
 

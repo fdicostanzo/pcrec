@@ -181,7 +181,7 @@ corrected the frame).
 **(b) Delivered / remaining:** STEP 1 (measurement, `docs/dev/
 opt3_dfa_scan_measurement.md`) found the skip loop is not the loss and
 SIMD is not the fix; all the cost is the transition loop, latency-bound.
-STEP 2 (premultiplied transition table, `docs/design/
+STEP 2 (premultiplied transition table, `docs/design/dfa_engine/
 premultiplied_dfa_table.md`, abi 6→7) shipped: **1.794x** measured,
 putting pcrec **ahead of PCRE2-JIT on all three bench subjects** (0.819x).
 Two STEP 3 candidates were named and priced but explicitly **"D77: not

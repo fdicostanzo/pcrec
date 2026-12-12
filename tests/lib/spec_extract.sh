@@ -38,7 +38,7 @@ extract_md_table_values() {
 # extract_c_return_values FILE FUNC_SIG_ANCHOR — every distinct lowercase
 # (hyphens allowed) literal appearing in a `return "value";` statement
 # inside ONE C function, bounded by that function's own column-0 opening
-# and closing braces (this project's own emitter style, src/gen/CLAUDE.md).
+# and closing braces (this project's own emitter style, src/gen/NOTES.md).
 # [REG-SV] THE EMITTER-SOURCE LEG (team-lead review, 2026-08-30): the two
 # legs above compare the DUMP (src/dump/axes_dump.c's hand-stated rows)
 # against DOCS (match_api.md prose) — both HAND-WRITTEN, so a value added to

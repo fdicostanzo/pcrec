@@ -1,7 +1,7 @@
 # [OPT-K] — the OFFSET-k candidate-start skip
 
 Lane `optk`, 2026-08-28. Written BEFORE the emitter, on
-`docs/design/premultiplied_dfa_table.md`'s and `docs/design/emitter_form.md`'s
+`docs/design/dfa_engine/premultiplied_dfa_table.md`'s and `docs/design/emitter_form.md`'s
 model: the derivation, the cost model and the emitted form are fixed here with
 measurements, and the code is then written against this document. The plan row
 `- [OPT-K]` in `docs/dev/plan.md` is the charter; Frank ruled the shape on

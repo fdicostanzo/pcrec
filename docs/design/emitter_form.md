@@ -1,7 +1,7 @@
 # [ENG-FORM] — the DFA emitter's FORM as a value, and the emitted artifact's OPAQUE STATE TOKEN
 
 Lane `srForm`, 2026-08-26. Written BEFORE the code and committed first, on
-`docs/design/premultiplied_dfa_table.md`'s model. Frank ruled the shape on
+`docs/design/dfa_engine/premultiplied_dfa_table.md`'s model. Frank ruled the shape on
 2026-08-26 (**D82**); the four BOUNDS in that ruling are this note's §10
 acceptance, restated as checks rather than as claims. What is decided *here*
 rather than in D82 is named as such in each section.
@@ -132,7 +132,7 @@ all" case, which today is an `if (viewsel)` at each of the two call sites.
 
 | # | object | applies when |
 |---|---|---|
-| 1 | `primed` | `pcrec_dfa_seed_rows(d) > 1` — a consumed-side checker: the priming window walk, then the start-index column at the walked row (checkers.md U2e-2 (a)) |
+| 1 | `primed` | `pcrec_dfa_seed_rows(d) > 1` — a consumed-side checker: the priming window walk, then the start-index column at the walked row (checkers/checkers.md U2e-2 (a)) |
 | 2 | `seeded` | `dfa_needs_seed(d)` — mechanism 4, the context byte decides the start state |
 | 3 | `constant` | always |
 
@@ -404,7 +404,7 @@ this bound and runs only after the box's battery is done; see the lane report.
 
 ### 10.2 ANSWER IDENTITY (bound 1's other half) — PASS
 
-Gate rebuilt from `docs/design/premultiplied_dfa_table.md` §10 in this lane's
+Gate rebuilt from `docs/design/dfa_engine/premultiplied_dfa_table.md` §10 in this lane's
 scratch (`ag/`): `agdriver.c` prints every match's span, every capture slot and
 the terminal return, so a difference in any answer byte is a difference.
 

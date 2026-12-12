@@ -4,6 +4,8 @@
 tests/ci/cloud_test_shards.tsv, tests/lib/san_excluded.txt) move once. Format: docs/dev/doc_format.md; design:
 docs/design/doc_index_format.md (§2.2-§2.4, §5.2, appendices B and J).
 
+`make test-doc-lint` also runs `python3 -I scripts/doc_census.py --check` (Makefile, one line after the runner): a decisions.md addendum marker with no owner-table row, or a stale table, fails the section (it went unrun until 2026-12-11, when 21 rows were found missing). Red-checked by `--check --table` on a copy with a row deleted.
+
 ## Files
 
 - `run_doc_lint.sh` — the T1 section runner (`ROOT_DIR` overridable), `checks passed:`/`checks failed:` total.

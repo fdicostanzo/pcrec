@@ -200,7 +200,7 @@ from `predicate` to `list`.
 
 **Value / risk.** HIGH: it is the largest closed caller-visible vocabulary
 family, and three disagreements are already in it. Risk is MEDIUM. The retry
-loop is the compiler's one FAIL `setjmp` recovery point (an optional DFA build's DECLINE frame receives only its own declines: checkers.md §3.11), with `COMPILE_MAX_ATTEMPTS`
+loop is the compiler's one FAIL `setjmp` recovery point (an optional DFA build's DECLINE frame receives only its own declines: checkers/checkers.md §3.11), with `COMPILE_MAX_ATTEMPTS`
 arithmetic (`compile.c:479`) that counts rungs by hand.
 
 ### 3.2 Which byte of the necessary landmark the scan tests

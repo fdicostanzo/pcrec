@@ -1,5 +1,5 @@
 # S1354 -- [M4-SUBST] (lane substb2 re-anchored it on the R4 interface;
-# docs/design/replace_design.md §R4, docs/spec/subst_api.md).
+# docs/design/variables_and_replace/replace_design.md §R4, docs/spec/subst_api.md).
 #
 # Plant: PCREC_SUBST_STRICT renders an unset group empty instead of refusing.
 # Witness: the `unseterr` cell (`(a)|(b)` -> `[$1|$2]`, strict): rc UNSET expected.

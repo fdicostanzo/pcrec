@@ -35,6 +35,8 @@ Usage: structural_check.py ROOT     (prints PASS:/FAIL: lines, exit 1 on any FAI
 import os
 import re
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
+import list_files  # population pins (D209 item 4)
 
 ROOT = sys.argv[1]
 PRIMITIVES = {"pcrec_find_pick", "pcrec_find_pos_pick", "pcrec_find_no_commoner",
@@ -116,6 +118,7 @@ for d, _, fs in os.walk(os.path.join(ROOT, "src")):
     for f in fs:
         if f.endswith(".c"):
             srcs.append(os.path.join(d, f))
+list_files.pin("src_c", len(srcs))
 
 # S1
 readers, s1bad = set(), 0
@@ -160,6 +163,7 @@ if not s2:
 # S3
 hdrs = [os.path.join(d, f) for d, _, fs in os.walk(os.path.join(ROOT, "src"))
         for f in fs if f.endswith((".h", ".c"))]
+list_files.pin("src_ch", len(hdrs))
 nsel, s3 = 0, 0
 for path in hdrs:
     text = strip_comments(open(path, encoding="latin-1").read())
@@ -176,12 +180,13 @@ elif not s3:
 
 # S4
 MEMO = re.compile(r"(?:\.|->)\s*(byte_rate(?:_have|_status|_block|_via|_bundle|_digest)?)\b(?!\s*\()")
-s4, inside = 0, 0
+s4, inside, n4files = 0, 0, 0
 for d in ("src", "cli", "lib"):
     for dd, _, fs in os.walk(os.path.join(ROOT, d)):
         for f in fs:
             if not f.endswith((".c", ".h")):
                 continue
+            n4files += 1
             path = os.path.join(dd, f)
             rel = os.path.relpath(path, ROOT)
             text = code_only(open(path, encoding="latin-1").read())
@@ -193,6 +198,7 @@ for d in ("src", "cli", "lib"):
                     s4 += 1
                     bad(f"S4 {rel}:{n}: reads the memo field '{m.group(1)}' outside "
                         "src/core/findings.c — ask the accessor (window_contract.md §3.7.1)")
+list_files.pin("srccli_ch", n4files)
 if inside == 0:
     bad("S4 found no memo read even in src/core/findings.c — the check has lost its population")
 elif not s4:

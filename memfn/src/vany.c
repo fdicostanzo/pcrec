@@ -87,8 +87,12 @@
 
 #define VANY_MAX_K 3
 
-/* The level's intrinsic spellings: the only per-level text of the form. A
- * level levels.def gains without a row here is refused, never rendered. */
+/* The level's intrinsic spellings: the only per-level text of the form.
+ * Which levels the kernel SERVES is its own declared fact, vany_levels
+ * below, never derived from whether a spelling exists (neon_v.md §4.7). A
+ * level levels.def gains without a vany form is not served: the kernel
+ * renders its body and selector there. A served level missing any spelling
+ * is an internal inconsistency, refused, never rendered. */
 typedef struct {
     const char *type, *set1, *load, *or_, *eq, *mmask;
 } vany_ops;
@@ -99,6 +103,12 @@ static const vany_ops ops_of[MF_NLEVEL] = {
     [LV_X86_W32] = { "__m256i", "_mm256_set1_epi8", "_mm256_loadu_si256", "_mm256_or_si256",
                      "_mm256_cmpeq_epi8", "_mm256_movemask_epi8" },
 };
+
+/* THE LEVELS THE KERNEL SERVES (neon_v.md §4.7, r212 N1-2): the two amd64
+ * levels it has a form for. A target's admitted levels are masked by this,
+ * so at armv8-a (whose q16 level has no vany form) the kernel renders its
+ * body and selector alone. */
+static const unsigned vany_levels = (1u << LV_X86_W16) | (1u << LV_X86_W32);
 
 /* Writes a refusal into err[0..errn) and returns -1. */
 static int vany_refuse(char *err, size_t errn, const char *fmt, ...)
@@ -183,21 +193,33 @@ static void vany_level(mf_sink *o, const char *fn, unsigned lv, const char *fall
     o->simd_close(o->u);
 }
 
-/* The selector `<fn>`: ONE call (D155; unit U2), to the top rendered level,
- * else to the body; the call naming a level is bracketed (it depends on the
- * target). */
-static void vany_selector(mf_sink *o, const char *fn, uint32_t levels)
+/* The selector's line writers (kit_selector): its head, and its one call
+ * line `    return <callee>(subject, n, pos);` (ctx: the body's name). */
+static int vany_sel_head(const void *ctx, const char *name, mf_sink *o)
 {
-    vany_head(o, fn, "");
-    if (levels) {
-        unsigned lv = 31u - (unsigned)__builtin_clz(levels);
-        o->simd_open(o->u, (int)lv);
-        kit_out(o, "    return %s__%s(subject, n, pos);\n", fn, kit_level(lv)->stamp);
-        o->simd_close(o->u);
-    } else {
-        kit_out(o, "    return %s__body(subject, n, pos);\n", fn);
-    }
-    o->puts(o->u, "}\n\n");
+    (void)ctx;
+    vany_head(o, name, "");
+    return 0;
+}
+
+static int vany_sel_call(const void *ctx, const char *callee, mf_sink *o)
+{
+    (void)ctx;
+    kit_out(o, "    return %s(subject, n, pos);\n", callee);
+    return 0;
+}
+
+/* The selector `<fn>`: ONE call (D155; unit U2), to the top rendered level,
+ * else to the body, by the kit-wide selector writer (ARV-6), which brackets
+ * the call naming a level (it depends on the target). */
+static int vany_selector(mf_sink *o, const char *fn, uint32_t levels)
+{
+    char body[256], top[256];
+    snprintf(body, sizeof body, "%s__body", fn);
+    unsigned lv = levels ? 31u - (unsigned)__builtin_clz(levels) : 0;
+    if (levels) snprintf(top, sizeof top, "%s__%s", fn, kit_level(lv)->stamp);
+    return kit_selector(fn, body, levels ? top : NULL, (int)lv, vany_sel_head, vany_sel_call,
+                        body, o);
 }
 
 int mf_kernel_find_any(mf_sink *o, const char *fn, const uint8_t *bytes, unsigned k,
@@ -205,11 +227,11 @@ int mf_kernel_find_any(mf_sink *o, const char *fn, const uint8_t *bytes, unsigne
 {
     if (!t || !mf_target_c_of(t))
         return vany_refuse(err, errn, "find-any: the target is not a row of the kit's table");
-    uint32_t levels = kit_target_levels(t);
+    uint32_t levels = kit_target_levels(t) & vany_levels;
     if (!o || !o->puts || !o->vprintf)
         return vany_refuse(err, errn, "find-any: the sink needs `puts` and `vprintf`");
     if (levels && (!o->simd_open || !o->simd_close))
-        return vany_refuse(err, errn, "find-any: target `%s` admits a level, and the sink "
+        return vany_refuse(err, errn, "find-any: target `%s` admits a level the kernel serves, and the sink "
                            "offers no `simd_open`/`simd_close` to bracket it", t->name);
     if (!includes)
         return vany_refuse(err, errn, "find-any: `includes` is NULL (the headers the text "
@@ -219,7 +241,8 @@ int mf_kernel_find_any(mf_sink *o, const char *fn, const uint8_t *bytes, unsigne
     if (!bytes || k < 2 || k > VANY_MAX_K)
         return vany_refuse(err, errn, "find-any: K must be 2..%d bytes, got %u", VANY_MAX_K, k);
     for (unsigned lv = 0; lv < MF_NLEVEL; lv++)
-        if (levels & 1u << lv && !ops_of[lv].type)
+        if (levels & 1u << lv && (!ops_of[lv].type || !ops_of[lv].set1 || !ops_of[lv].load ||
+                                  !ops_of[lv].or_ || !ops_of[lv].eq || !ops_of[lv].mmask))
             return vany_refuse(err, errn, "find-any: no form at level %s", kit_level(lv)->stamp);
 
     uint8_t m[VANY_MAX_K];
@@ -241,6 +264,5 @@ int mf_kernel_find_any(mf_sink *o, const char *fn, const uint8_t *bytes, unsigne
         vany_level(o, fn, lv, fall, m, nm);
         snprintf(fall, sizeof fall, "%s__%s", fn, kit_level(lv)->stamp);
     }
-    vany_selector(o, fn, levels);
-    return 0;
+    return vany_selector(o, fn, levels);
 }

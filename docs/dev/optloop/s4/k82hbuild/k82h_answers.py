@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """[K82] (B) THE HANDOFF -- the EVERY-STARTPOS ANSWER DIFFERENTIAL over every
-program mover (docs/design/litscan_k82h.md §4.2 item 1, §4.3), per route.
+program mover (docs/design/literal_scan/litscan_k82h.md §4.2 item 1, §4.3), per route.
 
   BASE=<pcrec at abi 60> NEW=<pcrec with the handoff> [ABI_FROM=60 ABI_TO=61] \\
       [CFLAGS=...] [PREFIXES=1] [ONLY_K_POS=1] python3 k82h_answers.py k82h_movers.json

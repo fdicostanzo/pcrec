@@ -73,6 +73,9 @@ tests/lookaround/run_product_emit.sh
 # reaches sites A and B and the decline-product retry; a .sh shim because
 # the three san loops run `bash "$s"` (the .py runners' class is a K row).
 tests/lookaround/run_decline_pins.sh
+# [D27-RESTART] the restart corpus's lever arm: tests/harness/run.sh (GENCFLAGS) on the
+# harness beside $PCREC, so both sanitizer axes reach the product route.
+tests/lookaround/d27_restart/run_lever.sh
 tests/recursion/run_recursion_diff.sh
 # [ENG-ABS] the anchored match-here form's ANSWER-level differential. It
 # compiles and RUNS generated C (two artifacts per pattern in one TU), which

@@ -1,5 +1,5 @@
 # tests/litscan/reqcube.rxt -- [OPT-LITSCAN] S4 C3: THE CASELESS NECESSARY RUN
-# (docs/design/litscan_s4.md §2.3; src/facts/req.c, src/gen/emit_dfa.c's pair arm,
+# (docs/design/literal_scan/litscan_s4.md §2.3; src/facts/req.c, src/gen/emit_dfa.c's pair arm,
 # src/gen/runcmp.c's masked rows; docs/spec/tuning.md §2.28, §2.39).
 #
 # Written by gen_reqcube.py; every m/n/ms/ns expectation was produced by python3

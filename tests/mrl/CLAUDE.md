@@ -1,7 +1,7 @@
 # tests/mrl — [M4.6d] MINIMUM-REMAINING-LENGTH pruning
 
 MRL pruning is K23's fix of record (D51 ruling 1; design:
-`../../docs/design/k23_impl/k23_design.md`, build outcome in that note's
+`../../docs/design/backtracking_vm/k23_impl/k23_design.md`, build outcome in that note's
 §14). At every point where the emitted VM commits to a subject position it
 knows a compile-time lower bound on the bytes any accepting continuation must
 still consume; a position with fewer bytes left is provably doomed and is cut

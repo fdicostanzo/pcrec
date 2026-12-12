@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # [K82] (B) -- THE LINUX ALPHA BLOCK for lane k82hbuild's HANDOFF
-# (docs/design/litscan_k82h.md §4.5; docs/dev/lanes/k82hbuild_report.md;
+# (docs/design/literal_scan/litscan_k82h.md §4.5; docs/dev/lanes/k82hbuild_report.md;
 # D144 item 1 and addendum 1), alpha_k82.sh's protocol with the handoff's arms:
 #
 #   BASE = main before the handoff (abi 60), NEW = the handoff (abi 61),

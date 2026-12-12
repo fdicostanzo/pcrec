@@ -18,7 +18,7 @@ nfa.anch_start, true)`; `if (adfa.overflowed) return;` leaves
 `anchored_ok == false`. Selection (`src/gen/emit_dfa.c:3880-3888`, axis G):
 `match_unwrapped_applies = anchored_ok && !dfa_engine_is_empty`; the
 candidates are `unwrapped` (deny bit `PCREC_NO_ANCHORED_DFA`) then
-`search-filter` (always). Documented: `docs/design/anchored_match_unwrapped.md`
+`search-filter` (always). Documented: `docs/design/dfa_engine/anchored_match_unwrapped.md`
 §5.2 ("THE OPTIONAL MACHINE HAS ITS OWN CEILING, LOWER THAN THE ENGINE'S …
 an overflowed anchored machine selects search-filter. It is stamped, it is
 counted, and it is never a diagnostic"); `docs/spec/limits.md`'s [ENG-ABS]

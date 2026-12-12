@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S3221 ([COVER-CAP] stage 1, lane covs1; docs/design/cover_cap.md §5.4 plant (b)) -- the walk compares ROWS, not their byte sets: a second row at a depth ends the exact stretch, so a language product reached by two rows is read as a branch
+# S3221 ([COVER-CAP] stage 1, lane covs1; docs/design/kit_notes/cover_cap.md §5.4 plant (b)) -- the walk compares ROWS, not their byte sets: a second row at a depth ends the exact stretch, so a language product reached by two rows is read as a branch
 # Witness: facts `a[xy]c|b[xy]d`: exact/machine-inexact|-|2|[2],[2] becomes L = 1; the only witness with two rows of equal sets before L.
 SAB_ID='S3221-cover_rows_by_identity'
 SAB_FILE='src/gen/known.c'

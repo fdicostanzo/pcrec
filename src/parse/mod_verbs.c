@@ -100,7 +100,7 @@
  * name and its terminator REGARDLESS of gate state (even a gate-closed
  * verdict must pick the right one of the four answers), and scans.c's own
  * contract — "this TU must NEVER link the enabled-set symbols... what a
- * construct IS cannot depend on what is switched on" (src/parse/CLAUDE.md)
+ * construct IS cannot depend on what is switched on" (src/parse/NOTES.md)
  * — is exactly why lexer machinery like this does not belong inside a
  * module TU, even one it exclusively serves today. The RK_VERB row itself
  * (`verb_rows[0]`) stays in registry.c too, alongside every other row —

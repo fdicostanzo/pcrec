@@ -1,7 +1,7 @@
 /* mod_callouts.c — module `callouts` ([INLINE-C] stage 1b, [M4-CALLOUTS]
  * step 2): the `(?C` port.
  *
- * Design: docs/design/inline_c.md §1 (the call site) and §2 (the spellings
+ * Design: docs/design/inline_c/inline_c.md §1 (the call site) and §2 (the spellings
  * and the attribute grammar), paneled r1 and ruled; D36/D38 (the callout ABI).
  *
  * WHAT A CALLOUT IS, in one sentence: at the site, the engine calls an

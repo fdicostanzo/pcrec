@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # tests/code/run_code_tests.sh — module `code-c` ([INLINE-C] stage 2;
-# docs/spec/match_api.md §11.9-§11.10, docs/design/inline_c.md §9.1):
+# docs/spec/match_api.md §11.9-§11.10, docs/design/inline_c/inline_c.md §9.1):
 # `make test-code`.
 #
 # ARMS:

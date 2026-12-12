@@ -5,7 +5,7 @@ Nothing under `src/`, `tests/` or `docs/spec/` changes in this lane. The note is
 before the compound's B4 (driver) brief, as D163 addendum 5 requires.
 
 Read: D163 with addenda 1-5, D88 addendum 1, D36, D38, D41, D42.5, D49, D71, D133 Q11, D158
-and its addendum; `compound.md` rev 2.1 (§A-§D, §F); `design_callout_abi.md`;
+and its addendum; `compound.md` rev 2.1 (§A-§D, §F); `backtracking_vm/design_callout_abi.md`;
 `../spec/match_api.md` §1-§5 and §10; plan rows [M4-CALLOUTS], [IFACE-PUSH], [FINDALL-NEXT],
 [EMIT-ENTRIES], [EFFORT-BUDGET].
 
@@ -59,9 +59,9 @@ Read by grep on main `ca4a5f22` (`grep -rn -i callout src/ tests/`).
 | `(?C`, `(?Cn)`, `(?C"text")` | registry row PLANNED; refuses with "requires module 'callouts'" | `src/parse/registry.c:1019` |
 | callout sites in the VM | `VE_CALLOUT` reserved with no producer; `--emit-ir` `callout-sites 0`, `callouts` section empty | `src/gen/emit_vm.c:283`, `ir_listing.md` §3.7 |
 | captures-so-far at a site (`ncap`, `caps`) | DESIGN only: every emitted `rx_ctx` sets `ncap = 0, caps = NULL, user = NULL` | `emit_vm.c:13507`; `match_api.md` §2¶6 |
-| the binding (`extern const rx_callout_ref rx_callout_<name>`) | DESIGN only | `design_callout_abi.md` §1.1 |
+| the binding (`extern const rx_callout_ref rx_callout_<name>`) | DESIGN only | `backtracking_vm/design_callout_abi.md` §1.1 |
 | syntax | OPEN (D38 item 7; R-d) | — |
-| PCRE2-compat block mirror | DESIGN only, generation-time (D38) | `design_callout_abi.md` §4 |
+| PCRE2-compat block mirror | DESIGN only, generation-time (D38) | `backtracking_vm/design_callout_abi.md` §4 |
 | inner captures exported (D38 item 5's v2) | recorded, not scheduled | D38 item 5 |
 
 Tests: the shared-block typedefs are checked by `tests/codegen/run_codegen_tests.sh` (one
@@ -210,7 +210,7 @@ CMP-12's detector should gain the trap as its second witness.
 - **`compound.md` §B.2 and §A.2**: the controller sketch shows the table's emitted rows.
   The `first-nonzero` combinator's "a SPAN or give-up is final" is restated as rows 1, 3, 4,
   5 and 7.
-- **`design_callout_abi.md`**: an appended alignment block (house style) records that F2's
+- **`backtracking_vm/design_callout_abi.md`**: an appended alignment block (house style) records that F2's
   trap obligation is now this table's row 8 and that INTERNAL propagates (pending Q3).
 - **Cost:** for compounds, no movers beyond B4's own abi event (the controller text is new
   anyway). For callouts, none (no call site exists). One sabotage row: CMP-12 gains the
@@ -305,7 +305,7 @@ makes a definition behave like point 3.
   them. On a DFA-only build `ncaps == 1` and the check is trivial, but the field exists.
 - **`compound.md` §D (client 7), at its trigger:** B's read map; the slot-seeding engine
   capability (§6.2), shared with callouts.
-- **`design_callout_abi.md`, appended block:** D38 item 5's v2 is re-specified as point 4.
+- **`backtracking_vm/design_callout_abi.md`, appended block:** D38 item 5's v2 is re-specified as point 4.
   The non-const `rx_ctx` + capacity field is withdrawn. Ruled direction unchanged:
   declared in syntax, compile-time numbering.
 - **`match_api.md`:** nothing now. The `rx_callout_ref` fields are an abi event when
@@ -629,7 +629,7 @@ conservative pending Q2; §C points at §9's owned region; §A.7 notes the link-
 
 ### 14.2 Changes to the callout design and spec
 
-- `design_callout_abi.md`: an appended alignment block (house style). F2's trap becomes
+- `backtracking_vm/design_callout_abi.md`: an appended alignment block (house style). F2's trap becomes
   row 8 of the shared table, and INTERNAL propagates (Q3). D38 item 5's v2 is re-specified
   as a capture-delivering function plus a map on `rx_callout_ref`, withdrawing the
   non-const `rx_ctx` (§6.3). Callees charge the outer meter (Q1). The purity contract (Q2).

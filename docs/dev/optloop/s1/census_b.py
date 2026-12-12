@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Option-B census (lane s1b, 2026-09-25; docs/design/litscan_s1.md §6.1).
+"""Option-B census (lane s1b, 2026-09-25; docs/design/literal_scan/litscan_s1.md §6.1).
 
 Re-runs census.py's populations against a probe_b_patch.py build and
 CROSS-TABULATES the option-B run row's predicate (`rowb`, evaluated on every
@@ -47,7 +47,7 @@ def split_c(d, cls):
 
 def main():
     out = open(os.path.join(E["OUT"], "census_b.tsv"), "w")
-    out.write("# option-B census (docs/design/litscan_s1.md §6.1); census_b.py over a "
+    out.write("# option-B census (docs/design/literal_scan/litscan_s1.md §6.1); census_b.py over a "
               "probe_b_patch.py build\n")
     out.write("pop\tid\tcfg\tclass\trowb\twhy\tpf\tkind\tcbyte\tviews\tseeded\tse\timplm\timplies\trun\tidx\tpin\tsel\n")
     t = collections.Counter()

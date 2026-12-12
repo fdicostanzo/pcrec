@@ -1,4 +1,4 @@
-# S1352 -- [M4-SUBST] phase B (lane substb2; docs/design/replace_design.md §R3,
+# S1352 -- [M4-SUBST] phase B (lane substb2; docs/design/variables_and_replace/replace_design.md §R3,
 # docs/spec/subst_api.md).
 #
 # Plant: pcrec_subst_ctx_init reads it->vars on a FRESH iterator with no rx_iter_vars (F-R3-1).

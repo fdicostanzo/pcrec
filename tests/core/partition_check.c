@@ -1,6 +1,6 @@
 /* tests/core/partition_check.c — [DFA-MIN-FAST] B1: the partition-refinement
  * primitive (src/ir/partition.c) against its CONTRACT and its DEFINITION,
- * below any compile (docs/design/min_fast.md §"The primitive", §B1).
+ * below any compile (docs/design/dfa_engine/min_fast.md §"The primitive", §B1).
  *
  * The independent control (min_fast.md standing question 2(b)): drill (ii)'s
  * reference is written from the definition of the coarsest stable partition

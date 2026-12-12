@@ -1,5 +1,5 @@
 HEAD='''# tests/lookaround/product_resolve.rxt -- [CHECKERS] U2e-2 (b) RESOLVE
-# (docs/design/checkers.md, "U2e-2: the emitter", item (b) and gate item 3a):
+# (docs/design/checkers/checkers.md, "U2e-2: the emitter", item (b) and gate item 3a):
 # the THIRD emitter commit's own file. Every block is a lookbehind hosted as a
 # checker PRODUCT and asked from a start INSIDE its window
 # (`start - search_from < before`): the reverse walk reaches `search_from`

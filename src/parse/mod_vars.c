@@ -1,8 +1,8 @@
 /* mod_vars.c — module `vars` ([VAR]): `${name}` in a PATTERN, whose bytes the
  * CALLER supplies per call.
  *
- * Design: docs/design/variables_pattern.md (this consumer),
- * docs/design/variables_common.md (the grammar §1, the value model §2, the
+ * Design: docs/design/variables_and_replace/variables_pattern.md (this consumer),
+ * docs/design/variables_and_replace/variables_common.md (the grammar §1, the value model §2, the
  * call interface §3), panel `docs/dev/reviews/2026-09-23-r1-var-design.md`.
  * Read `variables_pattern.md` §1 before touching this file: everything below
  * follows from its one sentence — *a pattern variable is a backreference

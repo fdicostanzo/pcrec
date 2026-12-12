@@ -14,7 +14,7 @@ diagnosis.**
 **Sources.** `pcrec-bench/docs/dev/outbox_to_pcrec.md` O-49; the ledger
 `pcrec-bench/docs/dev/ledgers/2026-09-23-optloop2-batch2-after-b1885a83.md`
 (698 lines); the ask `inbox_from_pcrec.md` I-95; the design records
-`docs/design/reqbyte_freq_pick.md` and `docs/design/reqpos_2b.md`; the
+`docs/design/literal_scan/reqbyte_freq_pick.md` and `docs/design/literal_scan/reqpos_2b.md`; the
 admission fix's delivery `docs/dev/lanes/admitimpl_report.md` (read via
 `git show lane/admitimpl:...`, branch head `cb437f26`, abi 31, NOT merged).
 BEFORE = pcrec `8d716693` (abi 29), AFTER = pcrec `b1885a83` (abi 30).

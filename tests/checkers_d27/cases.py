@@ -1,5 +1,5 @@
 # cases.py -- the case table for the u2fd27 spec-first tests. Derived from the PROMISES in
-# docs/design/checkers_d27_extract.md only. Keys:
+# docs/design/checkers/checkers_d27_extract.md only. Keys:
 #  p promise id; pat; fl flag list; lev/dfl expected engine under lever / default
 #  ('dfa','vm','refuse','ok' = compiles any engine, None/'?' = not checked); eng '--engine=..';
 #  alpha/extra subject alphabet; subs extra explicit (subject, from_in_chars); why_lev/why_dfl regex;

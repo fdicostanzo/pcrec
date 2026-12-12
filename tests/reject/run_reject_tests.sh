@@ -883,7 +883,7 @@ reject_gated conditionals  '(?(1)a|b)' "module 'conditionals' is enabled but (?(
 # LAST — `unicode-props` is the only other one left, and its three rows
 # (`\N{U+`, `\p`, `\P`) bypass this macro entirely for a REFINED
 # malformed-vs-unknown-name split (mod_uprops.c, "no producer this phase"
-# — see src/parse/CLAUDE.md's entry), so they cannot stand in for a second
+# — see src/parse/NOTES.md's entry), so they cannot stand in for a second
 # module here. Both rows below are `misc`'s, which proves less than the
 # two-module pair did (a reader cannot rule out "the sentence happens to
 # be right for `misc`" from these two alone) — flagged for the manager

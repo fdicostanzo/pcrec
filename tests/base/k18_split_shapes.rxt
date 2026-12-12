@@ -1,4 +1,4 @@
-# K18 guard corpus — THE {0,2} SPLIT-SHAPE FAMILY (docs/design/k18_memo_design.md
+# K18 guard corpus — THE {0,2} SPLIT-SHAPE FAMILY (docs/design/backtracking_vm/k18_memo_design.md
 # §2b, §5 item 1; docs/dev/known_issues.md K18, FIXED 2026-08-15).
 #
 # These 83 patterns are the design lane's central result, and they are here

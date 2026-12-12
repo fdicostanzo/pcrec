@@ -1,4 +1,4 @@
-# K18 guard corpus — DEEP LOOP NESTING (docs/design/k18_memo_design.md §5
+# K18 guard corpus — DEEP LOOP NESTING (docs/design/backtracking_vm/k18_memo_design.md §5
 # item 12; docs/dev/known_issues.md K18, FIXED 2026-08-15).
 #
 # THE CORPUS TOPS OUT AT LOOP-NESTING DEPTH 4. That is why this file exists,

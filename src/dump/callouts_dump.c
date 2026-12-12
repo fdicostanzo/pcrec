@@ -1,5 +1,5 @@
 /* callouts_dump.c — [INLINE-C] stage 3 THE REVIEWER'S VIEW, `pcrec
- * --list-callouts FILE` (docs/design/inline_c.md §5.6; contract
+ * --list-callouts FILE` (docs/design/inline_c/inline_c.md §5.6; contract
  * docs/spec/cli.md).
  *
  * One row per callout site of a target: where it is, who it calls, how

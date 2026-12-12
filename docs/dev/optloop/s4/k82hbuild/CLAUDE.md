@@ -1,7 +1,7 @@
 # docs/dev/optloop/s4/k82hbuild/ — K82 (B)'s HANDOFF build instruments (lane `k82hbuild`, 2026-10-05)
 
 The checks behind `docs/dev/lanes/k82hbuild_report.md`, built from
-`docs/design/litscan_k82h.md` revision 2 and Frank's rulings. Reference
+`docs/design/literal_scan/litscan_k82h.md` revision 2 and Frank's rulings. Reference
 material: never built or run by `make` (the in-suite detectors are
 `tests/litscan/handoff.rxt`, `tests/codegen/run_prechecks.sh` §5.12 and
 `run_encoding_checks.sh`'s DD12a(i) region (v)). Every script reads `BASE`

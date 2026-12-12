@@ -1,5 +1,5 @@
 # S1375 -- [M4-SUBST] (lane substb2 re-anchored it on the R4 interface;
-# docs/design/replace_design.md §R4, docs/spec/subst_api.md).
+# docs/design/variables_and_replace/replace_design.md §R4, docs/spec/subst_api.md).
 #
 # Plant: the element renders an unset `${!name}` empty under PCREC_SUBST_STRICT.
 # Witness: every strict `${!name}` cell's `vuerr` arm (a hand-built ctx, every variable unset) wants PCREC_ERR_UNSET_VAR.

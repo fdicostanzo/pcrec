@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tests/codegen/reqcube_check.py -- [OPT-LITSCAN] S4 C3's structural checks on
-THE CASELESS NECESSARY RUN (docs/design/litscan_s4.md §5.4; docs/spec/
+THE CASELESS NECESSARY RUN (docs/design/literal_scan/litscan_s4.md §5.4; docs/spec/
 tuning.md §2.28-§2.30, §2.39), run by run_codegen_tests.sh's
 [OPT-LITSCAN S4 C3] block. Prints one `PASS: ...` / `FAIL: ...` line per check.
 

@@ -23,7 +23,7 @@
  * proves them), and every offset set the offset-k selection ranks is
  * necessary too, so a rate moves a SPEED and never an answer or a give-up
  * (§6.2a). The member that pays is the one a subject is least likely to
- * contain ([OPT-FREQPICK], docs/design/reqbyte_freq_pick.md), with PCRE2's
+ * contain ([OPT-FREQPICK], docs/design/literal_scan/reqbyte_freq_pick.md), with PCRE2's
  * rightmost rule as the TIEBREAK.
  *
  * THE NONE ANSWER IS SPELLED ONCE PER QUESTION KIND [D126 Q4], inside the

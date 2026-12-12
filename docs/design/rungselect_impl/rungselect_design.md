@@ -3,7 +3,7 @@
 The [ENG-BREP] RUNG-SELECT lane's implementation sketch, written BEFORE the
 code on this project's design-first precedent. Design of record:
 `../eng_brep_design.md` §3 (rung selection, §3.4's corrected two-clause capture
-derivation) and `../engine_m4.md` §2.5 (the ladder and the rung's exactness
+derivation) and `../backtracking_vm/engine_m4.md` §2.5 (the ladder and the rung's exactness
 condition). Rulings: D46 (observability + controllability), D47.1 (ladder
 order), D47.3 (deny-flag surface + per-quantifier stamps).
 

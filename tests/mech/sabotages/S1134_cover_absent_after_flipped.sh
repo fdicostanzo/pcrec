@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S1134 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_proof.md §6.3) -- absent-after is flipped: the end of the subject reads FAILS where the row at k accepts there, and SATISFIES where it does not
+# S1134 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_notes/kit_proof.md §6.3) -- absent-after is flipped: the end of the subject reads FAILS where the row at k accepts there, and SATISFIES where it does not
 # kit_proof.md §6.3 S1134: `(?m)done$` on "done": PCRE2 (0,4), the plant 0.
 SAB_ID='S1134-cover_absent_after_flipped'
 SAB_FILE='src/gen/known.c'

@@ -791,11 +791,45 @@ def check_deny(rundir, cl, reach_arm=None, vacuous_why="the loop text moved, or 
 
 V_SEL_RE = re.compile(rb"_vs[0-9]+\(")         # the selector's call (block_span.md §5)
 V_BODY_RE = re.compile(rb"_vs[0-9]+__body\(")
-V_W32_RE = re.compile(rb"_vs[0-9]+__w32\(")
 V_SELDEF_RE = re.compile(rb"int ([A-Za-z0-9_]+_vs[0-9]+)\(const unsigned char \*")     # the selector's definition
-V_LOOP_RE = re.compile(rb"for \(; i \+ ([0-9]+) < ([0-9]+); i \+= ([0-9]+)\)")            # __w32's block loop
+V_LOOP_RE = re.compile(rb"for \(; i \+ ([0-9]+) < ([0-9]+); i \+= ([0-9]+)\)")            # __<s>'s block loop
 WINDOW_SH_RE = re.compile(rb"_mf[0-9]+_sh\[")            # D-hors's shift table: a WINDOW site (a SCAN site has none)
 C_COMMENT_RE = re.compile(rb"/\*.*?\*/", re.S)
+
+
+@functools.lru_cache(None)
+def v_level():
+    """(stamp, vw) of the level the SIMD layer renders V at: the widest level SIMD's target admits, READ from the kit's own
+    listing (tests/memfn/simd_levels.c built against BUILD's libpcrec.a with CC, read by tests/memfn/target_text.py), never
+    a `w32` literal (neon_v.md §8.4, r212 N2-7)."""
+    sys.path.insert(0, os.path.join(TREE, "tests", "memfn"))
+    import target_text                  # roots tempfile under the temp root (pcrec_tmproot)
+    import tempfile
+    dmp = os.path.join(tempfile.mkdtemp(prefix="cards_levels."), "simd_levels")
+    r = subprocess.run([CC, "-O2", "-I", os.path.join(TREE, "memfn", "include"), "-o", dmp,
+                        os.path.join(TREE, "tests", "memfn", "simd_levels.c"), os.path.join(BUILD, "libpcrec.a")],
+                       capture_output=True, timeout=300)
+    if r.returncode:
+        sys.exit("cards: the levels dumper does not build: %s" % r.stderr.decode()[:300])
+    levels, targets = target_text.read_table(dmp)
+    tname = SIMD.split("=", 1)[1]
+    t = [x for x in targets if x["name"] == tname]
+    adm = target_text.admitted(t[0], levels) if len(t) == 1 else []
+    if not adm:
+        sys.exit("cards: the dumper lists no level %s admits" % tname)
+    top = max(adm, key=lambda l: int(l["vw"]))
+    return top["stamp"].encode(), int(top["vw"])
+
+
+def v_block_b(k):
+    """B at a stretch of k bytes: the V level's rule, vw if k >= vw else 16 (neon_v.md §3.4)."""
+    vw = v_level()[1]
+    return vw if k >= vw else 16
+
+
+def v_lvl_re():
+    """The selector's call of its level function, `_vs<j>__<s>(`, with the dumper's stamp."""
+    return re.compile(rb"_vs[0-9]+__" + re.escape(v_level()[0]) + rb"\(")
 
 
 def _fn_text(t, name):
@@ -811,19 +845,21 @@ def check_c6_texts(items, site=None):
     """C6's DENY AND REACH CHECK over [(pattern, layer, V's text, H64's text)] (the card's own: the loop check reads arm I,
     which C6 has none of; review r79 F10). Per (pattern, layer): the two arms render DIFFERENT text; the deny arm H64 carries
     no V text; V carries `__body` and ONE selector, the site CALLS the selector (a call, not its definition), and the selector
-    calls `__w32` at a SIMD layer (whose definition exists, outside a comment) and `__body` elsewhere (no `__w32` at all);
-    at a SIMD layer the block loop's k and width B are C6_SITE's k and the B the renderer picks (32 iff k >= 32, else 16:
-    the rendering formhash's b16 / b32 instance hashes); the site kind (window: D-hors's shift table; scan: none) is C6_SITE's.
+    calls `__<s>` at a SIMD layer (whose definition exists, outside a comment) and `__body` elsewhere (no `__<s>` at all);
+    `<s>` is the dumper's stamp of the SIMD target's level (v_level); at a SIMD layer the block loop's k and width B are
+    C6_SITE's k and the level's B rule, vw if k >= vw else 16 (v_block_b; at x86-64-v3, vw 32: the rendering formhash's
+    b16 / b32 instance hashes); the site kind (window: D-hors's shift table; scan: none) is C6_SITE's.
     Comments are stripped first. A defect is a text the card would time as what it is not. Returns (failures, pairs read)."""
     site = C6_SITE if site is None else site
     bad = []
+    stamp, lvl_re = v_level()[0], v_lvl_re()
     for pat, layer, v, d in items:
         tag = "C6 %s %s" % (pat, layer)
         v, d = C_COMMENT_RE.sub(b"", v), C_COMMENT_RE.sub(b"", d)
         if v == d:
             bad.append("%s: V and H64 render ONE text (an A/A cell by construction: the deny is ignored, or the stretch is "
                        "outside the table)" % tag)
-        if V_SEL_RE.search(d) or V_BODY_RE.search(d) or V_W32_RE.search(d):
+        if V_SEL_RE.search(d) or V_BODY_RE.search(d) or lvl_re.search(d):
             bad.append("%s: DENY IGNORED: arm H64 (--memfn=no-span-vector) carries V's wrapper text" % tag)
         names = sorted({m.group(1) for m in V_SELDEF_RE.finditer(v) if b"__" not in m.group(1)})
         if not V_BODY_RE.search(v) or len(names) != 1:
@@ -834,19 +870,19 @@ def check_c6_texts(items, site=None):
         calls = len(re.findall(rb"(?<![A-Za-z0-9_])" + re.escape(name) + rb"\(", v)) - 1
         if calls < 1:
             bad.append("%s: the site never calls the selector %s: V's text is dead code" % (tag, name.decode()))
-        w32def = _fn_text(v, name + b"__w32")
+        lvldef = _fn_text(v, name + b"__" + stamp)
         if layer_simd(layer):
-            if not (sel and name + b"__w32(" in sel and w32def):
-                bad.append("%s: arm V's selector does not call a defined `__w32` at the SIMD layer: the cell does not time "
-                           "the vector span" % tag)
+            if not (sel and name + b"__" + stamp + b"(" in sel and lvldef):
+                bad.append("%s: arm V's selector does not call a defined `__%s` at the SIMD layer: the cell does not time "
+                           "the vector span" % (tag, stamp.decode()))
             else:
-                m = V_LOOP_RE.search(w32def)
+                m = V_LOOP_RE.search(lvldef)
                 k = site.get(pat, ("-", -1))[1]
-                if not m or int(m.group(2)) != k or int(m.group(1)) != (32 if k >= 32 else 16):
+                if not m or int(m.group(2)) != k or int(m.group(1)) != v_block_b(k) or m.group(1) != m.group(3):
                     bad.append("%s: the block loop %s is not C6_SITE's k %d at B %d" % (
-                        tag, m.group(0).decode() if m else "(none)", k, 32 if k >= 32 else 16))
+                        tag, m.group(0).decode() if m else "(none)", k, v_block_b(k)))
         else:
-            if not (sel and name + b"__body(" in sel) or V_W32_RE.search(v):
+            if not (sel and name + b"__body(" in sel) or lvl_re.search(v):
                 bad.append("%s: arm V's selector does not call `__body` alone at a layer that admits no level" % tag)
         kind = "window" if WINDOW_SH_RE.search(v) else "scan"
         if site.get(pat, ("-",))[0] != kind:
@@ -2382,8 +2418,8 @@ def cmd_dry(args):
     bad += c6bad
     if any(c[0] in C6_CARDS for c in cl):
         print("# dry: C6 deny and reach check: %d (pattern, layer) pairs: V and H64 render different text, the deny arm carries no V "
-              "text, the site calls V's ONE selector, which calls `w32` at a SIMD layer (its loop C6_SITE's k at B 16/32) and "
-              "`__body` elsewhere, the site kind C6_SITE's; failures %d" % (c6n, len(c6bad)))
+              "text, the site calls V's ONE selector, which calls `__%s` at a SIMD layer (its loop C6_SITE's k at the level's B) and "
+              "`__body` elsewhere, the site kind C6_SITE's; failures %d" % (c6n, v_level()[0].decode(), len(c6bad)))
         # THE REACH BUILD (c6_rule.md N/A): span calls of one untimed pass per C6 (pattern, regime, layer)
         rcells = sorted({(c[0], c[1], c[3], c[4]) for c in cl if c[0] in C6_CARDS})
 
@@ -6499,17 +6535,18 @@ def cmd_c6selftest(args):
         v, d = it[("c6_hex32", "on")]
         name = sorted({m.group(1) for m in V_SELDEF_RE.finditer(v) if b"__" not in m.group(1)})[0]
         sel = _fn_text(v, name)
-        dead_sel = v.replace(sel, sel.replace(name + b"__w32(", name + b"__body("))
+        lv = name + b"__" + v_level()[0]
+        dead_sel = v.replace(sel, sel.replace(lv + b"(", name + b"__body("))
         cut = v.find(sel) + len(sel)
         no_call = v[:cut] + re.sub(rb"(?<![A-Za-z0-9_])" + re.escape(name) + rb"\(", name + b"X(", v[cut:])
-        w32 = _fn_text(v, name + b"__w32")
-        cmt = dead_sel.replace(w32, b"/* " + name + b"__w32( */\n")
-        m = V_LOOP_RE.search(w32)
+        lvl = _fn_text(v, lv)
+        cmt = dead_sel.replace(lvl, b"/* " + lv + b"( */\n")
+        m = V_LOOP_RE.search(lvl)
         badk = v.replace(m.group(0), m.group(0).replace(b"< " + m.group(2), b"< " + str(int(m.group(2)) - 1).encode()))
         plants = [
-            ("the selector calls `__body` while `__w32` is defined", [("c6_hex32", "on", dead_sel, d)], None),
+            ("the selector calls `__body` while `__<s>` is defined", [("c6_hex32", "on", dead_sel, d)], None),
             ("the site never calls the selector (only its definition names it)", [("c6_hex32", "on", no_call, d)], None),
-            ("`__w32` only in a comment", [("c6_hex32", "on", cmt, d)], None),
+            ("`__<s>` only in a comment", [("c6_hex32", "on", cmt, d)], None),
             ("the block loop's k is not C6_SITE's", [("c6_hex32", "on", badk, d)], None),
             ("a scan site labelled window in C6_SITE", [("c6_dig32", "on") + it[("c6_dig32", "on")]],
              dict(C6_SITE, c6_dig32=("window", 31))),

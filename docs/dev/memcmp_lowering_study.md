@@ -7,7 +7,7 @@ artifact matches these probes — no `src/` edit). Answers Frank's three
 questions about P4's `!memcmp(base, "lit", n)` form
 (`emit_exact_compare`, `src/gen/emit_dfa.c:766`) — the one primitive
 `compare_stack.md` §2 names as fused by gcc and everything else as
-unverified. Read `docs/design/reqpos_2b.md` §3.2 first; this note extends
+unverified. Read `docs/design/literal_scan/reqpos_2b.md` §3.2 first; this note extends
 its four-length table (2, 3, 4, 8, 11) to the full brief and adds the
 lengths it never took (14 more), a second toolchain, and instruction
 evidence for *why* each row is what it is, not just what it is.

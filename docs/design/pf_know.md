@@ -29,7 +29,7 @@ was refuted; §8 candidate [OPTLOOP] rows; §9 reproduction.
 
 **Question 1.** On the VM route there is exactly ONE per-position prefilter:
 the hybrid's capture-erased forward+reverse DFA pair (`<prefix>_prefilter`,
-the same emitter as the DFA artifact, engine_m4.md §6.1). Everything else
+the same emitter as the DFA artifact, backtracking_vm/engine_m4.md §6.1). Everything else
 in front of a VM program is a whole-window fact (a necessary byte or run, an
 end-anchor window, a root minimum width, a start-anchor bound) that proves
 something about the WINDOW, never about the bytes at the candidate
@@ -113,7 +113,7 @@ is already a mechanism with a name.
 
 | mechanism | where | what it does with the prefilter's proof |
 |---|---|---|
-| **the hybrid** ([M4.6], engine_m4.md §2.6/§6.1) | `emit_vm.c` `vm_emit_search_body`: `pcrec_emit_dfa_engine(cx, "<p>_prefilter", "static ")`, then `rx_search_run` | the ONLY per-position prefilter on the VM route. `if (rx_prefilter(subject, n, search_from, window) != 1) return 0; attempt_position = window[0][0];` — the window START is consumed as the VM's anchored entry; the VM never scans |
+| **the hybrid** ([M4.6], backtracking_vm/engine_m4.md §2.6/§6.1) | `emit_vm.c` `vm_emit_search_body`: `pcrec_emit_dfa_engine(cx, "<p>_prefilter", "static ")`, then `rx_search_run` | the ONLY per-position prefilter on the VM route. `if (rx_prefilter(subject, n, search_from, window) != 1) return 0; attempt_position = window[0][0];` — the window START is consumed as the VM's anchored entry; the VM never scans |
 | **the MRL ceiling** ([M4.6d], D51 ruling 2) | `rx_window_end` parameter of `rx_match_anchored`; `RX_PRUNE_TOO_SHORT(p, minrest)` at every clamp site | the window END is consumed as a PRUNE: a path whose remaining minimum width cannot reach `window_end` dies. Only where `Vm.mrl_win` — `<PREFIX>_VM_PRUNE_CEILING "prefilter-window"` (240 hybrids) vs `"subject-end"` (121, cut/lookaround-bearing) vs `"none"` (781, no clamp site at all) |
 | **the retry re-seed** ([OPT-HYB-RESEED], D‑table `pcrec_reseed_rows`) | `rx_search_run`'s loop tail | after a failed attempt the prefilter is asked again from `attempt_position` (exact/clamped rows) or adaptively (over-approximating rows). The row `exact` is `Vm.mrl_win` verbatim: **it is the one stamp that says whether the prefilter's language is the pattern's** (§2.2) |
 | **whole-window pre-checks** ([OPT-REQBYTE]/[OPT-LITSCAN] K65/K66, [OPT-PRECHECK-ADMIT]) | `pcrec_emit_req_byte_check`, `<p>_reqrun` | a necessary byte/run/set is searched over `[search_from, n)`; NOMATCH if absent. Proves a byte EXISTS somewhere, never where |

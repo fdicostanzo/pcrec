@@ -322,7 +322,7 @@ Counts: practices 178, failures/incidents 59, recurring or not-yet-applied lesso
   - Evidence: "reverted as unpopulated machinery"
 - Spec document written by checking every claim against the shipped surface (emit artifacts, read generated text), not the design doc; found 2 design-vs-shipped discrepancies; VERIFICATION LEDGER in header
   - Entry: 2026-08-18 EDT, session 30, M4.7f
-  - Evidence: "Cardinal rule applied: every claim was checked against the shipped surface rather than copied from docs/design/match_api_m4.md"
+  - Evidence: "Cardinal rule applied: every claim was checked against the shipped surface rather than copied from docs/design/backtracking_vm/match_api_m4.md"
 - Before writing a probe to establish a property, check whether the suite already establishes it better (a shipped check with sabotage arm outranks a one-off)
   - Entry: 2026-08-18, m47g-fix
   - Evidence: "a shipped check with a sabotage arm outranks a lane's one-off every time."

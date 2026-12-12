@@ -365,7 +365,7 @@ reproduces the report's own set-grain ratio: 1.466x here, 1.467x there.)
 > recommends was specified, measured and DELETED** — the premultiplied form
 > still wins from 16,384 to 65,535 entries (1.107x / 1.097x / **1.287x** on
 > the corpus's own 40,010-entry machine), because the two chain cycles are
-> removed whatever the load costs. `docs/design/premultiplied_dfa_table.md`
+> removed whatever the load costs. `docs/design/dfa_engine/premultiplied_dfa_table.md`
 > §7 and §13 carry both tables.
 
 Two constraints the emitter must respect, both decidable at generation time:

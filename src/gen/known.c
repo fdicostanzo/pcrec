@@ -1,6 +1,6 @@
 /* src/gen/known.c — [KIT-VERIFY] U1: the machine reading, `cover_conj[]`, the
- * REPORT description and the knowledge helper (docs/design/kit_proof.md §1.1,
- * §2.5, §3.2, §5.1; its prototype is docs/design/kit_proof/conj.py over
+ * REPORT description and the knowledge helper (docs/design/kit_notes/kit_proof.md §1.1,
+ * §2.5, §3.2, §5.1; its prototype is docs/design/kit_notes/kit_proof/conj.py over
  * docs/dev/kvcensus/kvdfa.py, which read the EMITTED tables; this reads the
  * built machine the emitter writes them from).
  *

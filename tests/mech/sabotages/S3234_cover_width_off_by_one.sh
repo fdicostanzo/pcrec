@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S3234 ([COVER-CAP] stage 2 A7, lane covs2a; docs/design/cover_cap.md §11.6.3 OFF BY ONE) -- C15's width conjunct is off by one (k < width for k <= width): a cover exactly at the window search's width declines
+# S3234 ([COVER-CAP] stage 2 A7, lane covs2a; docs/design/kit_notes/cover_cap.md §11.6.3 OFF BY ONE) -- C15's width conjunct is off by one (k < width for k <= width): a cover exactly at the window search's width declines
 # Witness: verdict `[0-9a-f]{@D}` (the shipped width default, loader.sh; the literal twin `@LD` too) expects cover and declines width-limit.
 # Control: the bypass row S3223 leaves `@D` a cover; nothing else moves the comparison, and the kit's own bounds (32 at stage 1) admit k = D at D <= 32.
 SAB_ID='S3234-cover_width_off_by_one'

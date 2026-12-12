@@ -14,7 +14,7 @@ Inputs: plan.md [PRIOR-COST-UNIFY] (with its SHARED VOCABULARY note),
 rev 2 §1 F1; `src/opt/prefix_k.c` `model_cost`; D126 Q4/Q5, D141, D144 add. 4,
 D146, D148, D149, D151, D152, D153, D157, D158 (+add. 1), D160; K102, K105;
 `rlhbuild_report.md` §1.4, §7; `match_split_requirements.md` §3.3, §5.1;
-`litscan_k82b.md`; `where_to_start.md` §2.4; `rewtwin_report.md`.
+`literal_scan/litscan_k82b.md`; `where_to_start.md` §2.4; `rewtwin_report.md`.
 
 ## §R2 — what revision 2 changed, by finding id
 
@@ -521,10 +521,10 @@ Columns:
 | DU.skip_byte, DR.skip_byte, DR.step_byte | — | UNMEASURED | — | M2.10 (`emit_dfa.c:4766-4776`): a reverse byte-at-a-time skip lost ~27% to the reverse table walk, i.e. DR.skip ≥ DR.step on that cell |
 | DA.* | — | UNMEASURED | — | no member prices the attempt route |
 | DR.walk_byte | — | UNMEASURED | rev-end timed whole-call only (O-96, K103/K104; rewtwin) | read by u2 and u4 |
-| VL.attempt | 1.6 ns | MEASURED, Mac M1, gcc-16, scratch | `hyb_reseed.md` §3 | |
+| VL.attempt | 1.6 ns | MEASURED, Mac M1, gcc-16, scratch | `dfa_engine/hyb_reseed.md` §3 | |
 | VF.attempt | 8.6 ns | MEASURED, Mac M1 | same | |
 | HY.reseed | ~25 ns, "about constant" | MEASURED, Mac M1 | same | |
-| VL/VF R4 `gap` | 16 / 4 bytes | **MEASURED crossover: the smallest of its class's witnesses** (frameless 16 from 16/26/30 B; framed 4 from `(?<=a\|é)x`'s ~3 B, with `(?<!日)本` crossing at 9-12 B) | `hyb_reseed.md:96-101`, `emit_vm.c:11033` | **not a cost cell, and not derived.** ⌈reseed/attempt⌉ is REFUTED by its own table (frameless 16 vs 16/26/30; framed (?<!日)本 ≈13 vs 9-12). It stays in `vm_reseed_cal`, owned by the runtime-arm family (§4.4). A gap formula needs a model reproducing 26/30 first |
+| VL/VF R4 `gap` | 16 / 4 bytes | **MEASURED crossover: the smallest of its class's witnesses** (frameless 16 from 16/26/30 B; framed 4 from `(?<=a\|é)x`'s ~3 B, with `(?<!日)本` crossing at 9-12 B) | `dfa_engine/hyb_reseed.md:96-101`, `emit_vm.c:11033` | **not a cost cell, and not derived.** ⌈reseed/attempt⌉ is REFUTED by its own table (frameless 16 vs 16/26/30; framed (?<!日)本 ≈13 vs 9-12). It stays in `vm_reseed_cal`, owned by the runtime-arm family (§4.4). A gap formula needs a model reproducing 26/30 first |
 | VL/VF block, cap, first | 64/1024/64, 16/64/2 | chosen settings, except frameless `first` (one pattern) | `vm_reseed_cal` | the runtime-arm family's parameters (§4.4) |
 | *.scan_byte | `C_MEMCHR` 0.055 c/B, `C_BITMAP` 1.16 c/B | MEASURED Zen 1 glibc AVX2 | `prefix_k.c:65-66` | KIT-ESTIMATE (§3.4, Q1) |
 | VL/VF resume, work_byte, frame, trail | — | UNMEASURED in this plane | K102's numbers are COUNTS | [EFFORT-BUDGET]'s study |
@@ -863,7 +863,7 @@ main (3,871 → 5,949 µs).
   `RX_DFA_PREFILTER "handoff"` to `"byte-class"`: the K admission (#4) reads
   the exemplar's rates and declines the re-entry. The FIRST row's entry
   handoff stays (`RX_REQ_HANDOFF "101"`). That is consistent with
-  `litscan_k82b.md`'s finding that exemplar rates call every K82 cell right.
+  `literal_scan/litscan_k82b.md`'s finding that exemplar rates call every K82 cell right.
   Whether the exemplar build recovers the ×1.537 in TIME is not measured here.
   It is K105's own cell, owed with Q4's decision.
 - **Without an exemplar** (the bench, the default analysis), the fix is a
@@ -1084,7 +1084,7 @@ on text that contradicts the prior (hcolon_in).
 - **The exemplar route exists today.** A caller who passes an exemplar
   bundle (`--analysis`) gets the right compile-time answer with no build: the
   witness's NEXT row reverts to `byte-class` (§5.3, measured compile-side).
-  `litscan_k82b.md` found exemplar rates call every K82 cell right. Its cost
+  `literal_scan/litscan_k82b.md` found exemplar rates call every K82 cell right. Its cost
   is that the CALLER must have and pass representative text. The bench and
   the default compile do not.
 - **The arm is the only no-exemplar fix**, and it is not a new mechanism. It

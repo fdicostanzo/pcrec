@@ -6,7 +6,7 @@
 # other.
 #
 # THIS IS THE `RUN LONGER THAN THE ANALYSIS PROVED` ROW, in the form the
-# shipped corpus can reach. docs/design/reqpos_2b.md §5.4 proposes the plant as
+# shipped corpus can reach. docs/design/literal_scan/reqpos_2b.md §5.4 proposes the plant as
 # `.tar` -> `.tarz` and observes that such a row needs its own witness — a
 # subject containing the short run and not the long one, which no existing
 # corpus file has a reason to carry, so it would ship UNREACHED. An

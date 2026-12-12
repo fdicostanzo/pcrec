@@ -159,6 +159,23 @@ PY
         || bad "variant plant: rc=$rc (want 1 with a TAG FLOOR and a REACH FLOOR VIOLATION line)"
 fi
 
+# [SWFIX2] the arm control's expectation is the LEVEL TABLE's fact, not the
+# text columns: with every text column of x86-64-v3 blanked its row still
+# expects text (generic expects none; a family target with no level is free;
+# a level planted for armv8-a flips it to expecting text).
+ctl=$(PYTHONPATH="$here:$here/../tests/memfn:$here/../tests/lib" python3 - "$here/.." <<'PY'
+import sys, copy, emit_sweep as es
+lv, tg = es.target_table(sys.argv[1])
+row = lambda n: next(t for t in tg if t["name"] == n)
+v3 = copy.deepcopy(row("x86-64-v3")); v3["open"] = v3["close"] = v3["guard"] = ""
+lv2 = lv + [{"token": "n", "family": "arm64", "needs": "", "header": "", "vw": "16", "march": "", "stamp": ""}]
+print(es.target_expects_text(row("generic"), lv), es.target_expects_text(v3, lv),
+      es.target_expects_text(row("armv8-a"), lv), es.target_expects_text(row("armv8-a"), lv2))
+PY
+)
+[ "$ctl" = "False True None True" ] && ok "arm control keys on the level table (generic none, blanked x86-64-v3 still text, armv8-a free until a level)" \
+    || bad "arm control expectations: got '$ctl', want 'False True None True'"
+
 # [COMPPIN] the two non-start-family arms carry their own composition entries:
 # clean at their floors with the floors APPLIED (no NOT APPLIED line), and each
 # floor raised by one goes red. (A dropped FLAG is S981/S982's: the DIFFER

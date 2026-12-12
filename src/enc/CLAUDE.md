@@ -156,7 +156,7 @@ header and calls nothing above `core`.
 D58 (+ addenda), DD-12, D76/D94, D112, D133, D147; `docs/design/utf8_design.md`;
 `docs/design/lookaround_design.md` 3.7, 4.3; `docs/design/ucp_design.md` 2.3;
 `docs/design/cls_tree_design.md`; `docs/design/utf_valid_design.md`;
-`docs/design/variables_pattern.md`; `docs/spec/match_api.md` 3.1;
+`docs/design/variables_and_replace/variables_pattern.md`; `docs/spec/match_api.md` 3.1;
 `docs/design/encoding_data_layout.md`; `src/CLAUDE.md`; `src/gen/CLAUDE.md`.
 
 History (long narrative, dated notes, measurements, per-lane records; not auto-injected): docs/dev/history/claude_md/src__enc.md

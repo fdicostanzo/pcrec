@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""[K82] (B) the HANDOFF's predicted mover census (docs/design/litscan_k82h.md
+"""[K82] (B) the HANDOFF's predicted mover census (docs/design/literal_scan/litscan_k82h.md
 §3). Compile-only: no artifact is run and no clock is read.
 
   PROTO=<pcrec built with proto_maxoff.diff> SCR=<scratch> [PROCS=4] \\

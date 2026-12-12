@@ -1,4 +1,4 @@
-/* tests/code/octet.h — UC-1a's user header (docs/design/inline_c_requirements.md
+/* tests/code/octet.h — UC-1a's user header (docs/design/inline_c/inline_c_requirements.md
  * UC-1a): a decimal digit run's value is at most 255. Named by the
  * `code-header c "octet.h"` head lines of this directory's .rxt files and
  * found by the harness's `-I` of the .rxt file's own directory. */

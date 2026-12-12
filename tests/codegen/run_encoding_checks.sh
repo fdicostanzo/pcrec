@@ -782,7 +782,7 @@ def prior_form(tb, tu, moved):
                 (PF_UTF8_RE.match(pb) and RUNPIN_RE.match(pu)))
 REQRUN_BLOCK_RE = re.compile(r'^\s*if \(rx_reqrun(?:_whole)?\(subject, subject_length, search_from\) >= subject_length\) return 0;$', re.M)
 #
-# (v) [K82] (B) THE HANDOFF (abi 61, docs/design/litscan_k82h.md §4.2b): the run
+# (v) [K82] (B) THE HANDOFF (abi 61, docs/design/literal_scan/litscan_k82h.md §4.2b): the run
 # pre-check's candidate is KEPT and the body's scan begins `K` bytes before
 # it, K the window's maximum BYTE offset from the attempt start. K differs by
 # encoding by design (`(?i)stra\u00dfe` is 2 under utf8, where `(?i)s` matches

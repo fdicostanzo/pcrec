@@ -1,7 +1,7 @@
 /* mod_code.c — modules `code-<lang>` ([INLINE-C] stage 2): embedded code in
  * a pattern, ``(?C`c: ...`)``, `code-c` in v1.
  *
- * Design: docs/design/inline_c.md §1.1 (one node, ownership as rows), §2
+ * Design: docs/design/inline_c/inline_c.md §1.1 (one node, ownership as rows), §2
  * (the spellings, the tag grammar, the end rules, the errors), §3 (the
  * generated function this node becomes, src/gen/emit_dfa.c) and §5 (the
  * trust gate). Contract: docs/spec/match_api.md §11.9.

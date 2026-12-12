@@ -88,7 +88,7 @@ fi
 # codebase's only comment style below a declaration.
 decomment() { grep -v '^[[:space:]]*\(\*\|/\*\|//\)' "$@"; }
 # `--include` scopes the sweep to SOURCE, and the exclusion is not laziness:
-# `src/core/CLAUDE.md` NARRATES the D70 clobber survey, whose whole subject is
+# `src/core/NOTES.md` NARRATES the D70 clobber survey, whose whole subject is
 # the 32-byte layout, and §2.2.3 requires that narration to be kept and
 # re-derived rather than deleted. A needle that could not tell documentation
 # from code would make the obligation and the check contradict each other.

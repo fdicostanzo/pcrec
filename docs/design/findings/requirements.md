@@ -9,11 +9,11 @@ picked unless the brief allowed a recommendation.
 
 Sources, with short names used below: **D83** and its **A1-A4** (the
 2026-09-22 addendum's items (1)-(4)); **D122**, **D122-2** (addendum 2),
-**D122-3**; **RFP** = `docs/design/reqbyte_freq_pick.md` (every §10 question
+**D122-3**; **RFP** = `docs/design/literal_scan/reqbyte_freq_pick.md` (every §10 question
 RULED as recommended, 2026-09-22); **WAF** = `docs/dev/optloop/waf_attribution.md`;
 **B2R** = `docs/dev/optloop/cycle2_batch2_reading.md`; **FSD** =
 `docs/dev/optloop/firstset_design.md`; **OKS** = `docs/design/offset_k_skip.md`;
-**CS** = `docs/design/compare_stack.md`; **FD** =
+**CS** = `docs/design/literal_scan/compare_stack.md`; **FD** =
 `docs/design/dd13_format/format_design.md`; **FI** = `.../frank_inputs.md`.
 
 ---

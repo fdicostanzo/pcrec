@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # tests/codegen/card_plt_self.sh — the PLT SELF-CALL CARD ([CHECKERS] U3 step
-# 3d-C, docs/design/checkers.md "THE CHECK"; opt-in like
+# 3d-C, docs/design/checkers/checkers.md "THE CHECK"; opt-in like
 # tests/code/card_inline.sh: run at 3d-C's landing and in step 4's landing
 # set, never by `make test` or CI).
 #

@@ -1,7 +1,7 @@
 # S1622 -- [EMIT-BIDI] AN EMITTER'S STRING LITERAL CARRIES A NON-ASCII BYTE.
 #
 # The house rule is "emitted text is ASCII-only, comments included"
-# (src/gen/CLAUDE.md). The emitters' own comment prose once carried em dashes
+# (src/gen/NOTES.md). The emitters' own comment prose once carried em dashes
 # and section signs that reached every `-fcomments` artifact. This row plants an
 # em dash in one emitted literal (the rx_abi block's working-storage comment,
 # present in every header); run_ctext_ascii.sh must go RED on the artifact

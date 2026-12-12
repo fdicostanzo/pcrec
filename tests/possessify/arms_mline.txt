@@ -1,5 +1,5 @@
 # tests/possessify/arms_mline.txt -- the `(?m)` anchors as possessify sees them
-# ([DD-11.5] P2c, docs/design/ctx_span.md 4.2.5, A4). `(?m)^`/`(?m)$` are A_CTX
+# ([DD-11.5] P2c, docs/design/kit_notes/ctx_span.md 4.2.5, A4). `(?m)^`/`(?m)$` are A_CTX
 # rows (MLINE_BOL/MLINE_EOL) that read an ABSENT neighbour, and possessify must
 # never narrow such a row: arm A's `First` record has no "passes with no next
 # byte" component, so a narrowing would hand every `nullable` reader a false

@@ -327,7 +327,7 @@ APPROACH.md names "derived-law-plus-induction" as a real, already-used
 method: "the K23-region method: prove a closed-form law by exhaustive
 small-N induction, generate expectations from the law, re-verify
 independently" — this is not hypothetical, it is the method
-`docs/design/k23_impl/CLAUDE.md`'s design note actually used). The format
+`docs/design/backtracking_vm/k23_impl/CLAUDE.md`'s design note actually used). The format
 needs a place to carry: a set of tier tags, a hazard-class tag, a size
 class, and a verification-method tag PER CASE (not per file — APPROACH.md
 §5 is explicit that expectations can legitimately be verified by different
@@ -527,7 +527,7 @@ orthogonal to the requirements above.
 
 ## 7. [M4-SUBST] intersection — YES, and more than an earlier pass of this note found
 
-Evidence: `docs/design/subst_template_design.md`, full read of every
+Evidence: `docs/design/variables_and_replace/subst_template_design.md`, full read of every
 section (§1-§10), D38 ruling Q7.
 
 **Correction (R27 F1, a blocker in the panel review of this note's first
@@ -537,7 +537,7 @@ hits, all in §7."* That count was written down without being re-run, and
 it was wrong. Re-run directly:
 
 ```
-$ grep -n '\.rxt\|file format\|DD-13\|manifest' docs/design/subst_template_design.md
+$ grep -n '\.rxt\|file format\|DD-13\|manifest' docs/design/variables_and_replace/subst_template_design.md
 756:natural hook for **[V-E]**'s manifest (a template becomes a field of a named
 992:neither of which `.rxt` can express. The extension follows the existing
 993:directive grammar exactly (`docs/testing.md`, "The `.rxt` format") — a

@@ -1,6 +1,6 @@
 # tests/anchored — [ENG-ABS]'s anchored match-here form, as ANSWERS
 
-The pcrec-vs-pcrec differential for `docs/design/anchored_match_unwrapped.md`:
+The pcrec-vs-pcrec differential for `docs/design/dfa_engine/anchored_match_unwrapped.md`:
 the same pattern compiled with the unwrapped anchored machine and with
 `-fno-anchored-dfa`, linked into ONE translation unit under two prefixes and
 compared on every anchored entry, every capture slot and every position.

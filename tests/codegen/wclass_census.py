@@ -27,6 +27,8 @@ import glob
 import os
 import re
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
+import list_files  # population pins (D209 item 4)
 
 POPULATION_FLOOR = 49   # the inventory's measured count at S3 (50 on landing)
 
@@ -159,6 +161,7 @@ def main():
 
     files = sorted(glob.glob(os.path.join(src, '**', '*.c'), recursive=True)
                    + glob.glob(os.path.join(src, '**', '*.h'), recursive=True))
+    list_files.pin('src_ch', len(files))
     pop, missing, shared, defaults = census(files, members)
     if len(pop) >= POPULATION_FLOOR:
         ok('[5] population: %d AKind switches (floor %d)'

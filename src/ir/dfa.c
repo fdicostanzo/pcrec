@@ -867,7 +867,7 @@ static void marks_next(Marks *mk)
  * arrivals that LAND on a loop entry, and K18 was the arrival that has to
  * reach one THROUGH an already-seen ordinary epsilon state, which the global
  * memo killed one hop short. Read docs/dev/known_issues.md K17 and K18
- * together, and docs/design/k18_memo_design.md §1 for the traced example.
+ * together, and docs/design/backtracking_vm/k18_memo_design.md §1 for the traced example.
  *
  * The repair keys the memo on (state, OPEN-LOOP CONTEXT) and re-states the
  * redirect as "this loop is OPEN on my path". BOTH halves are needed and
@@ -2907,7 +2907,7 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar,
 
     /* [SEL-1] the state cap, through the one decline exit: an OPTIONAL
      * machine ([ENG-ABS]: its overflow is a SELECTION OUTCOME,
-     * docs/design/anchored_match_unwrapped.md §5.2) lands in its build's
+     * docs/design/dfa_engine/anchored_match_unwrapped.md §5.2) lands in its build's
      * decline frame and writes nothing; a mandatory one writes [SEL-1]'s
      * record (the retry decision, src/core/compile.c, reads it only under
      * `--engine=auto` with neither force flag) and refuses. */
@@ -3878,7 +3878,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * `nfa->anch_start` instead, i.e. the pattern's own first state, which the
      * wrap deliberately leaves addressable (src/ir/nfa.c). Nothing else in
      * this file knows the difference: no `anchored` clause, no second closure,
-     * no special case — docs/design/anchored_match_unwrapped.md §2. */
+     * no special case — docs/design/dfa_engine/anchored_match_unwrapped.md §2. */
     /* THE START STATES, and mechanism 4 is why there is more than one
      * (assertions_design.md §3.8). `s0` is the boundary context: there is no
      * byte on the far side at all — neither a word character nor a newline —

@@ -1,4 +1,4 @@
-/* The REVERSE-DETERMINISTIC rung's analysis — docs/design/engine_m4.md §2.5,
+/* The REVERSE-DETERMINISTIC rung's analysis — docs/design/backtracking_vm/engine_m4.md §2.5,
  * docs/design/eng_brep_design.md §3, and this lane's own emitted-shape sketch
  * at docs/design/rungselect_impl/rungselect_design.md.
  *

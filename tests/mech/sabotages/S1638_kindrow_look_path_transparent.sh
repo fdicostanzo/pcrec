@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S1638 (S-IC21; [INLINE-C] stage 1a, lane ic1a, 2026-10-26; docs/design/inline_c.md §1.8, docs/dev/lanes/ic1a_report.md) -- the PER-KIND ROW's PATH column for the lookaround flips GATE -> TRANSPARENT: possessify's next-character readers (`fst_row` in first_of, `gk_row` in gk_build) model a lookaround as ABSENT, so `a*(?=a(?!a))` reads its follower as empty-then-end, the star is possessified, and the matches that needed the star to give back are lost. The path family's row read ([ART-POSS-ARMS] rev 2.1 N1 is the same hazard spelled per arm).
+# S1638 (S-IC21; [INLINE-C] stage 1a, lane ic1a, 2026-10-26; docs/design/inline_c/inline_c.md §1.8, docs/dev/lanes/ic1a_report.md) -- the PER-KIND ROW's PATH column for the lookaround flips GATE -> TRANSPARENT: possessify's next-character readers (`fst_row` in first_of, `gk_row` in gk_build) model a lookaround as ABSENT, so `a*(?=a(?!a))` reads its follower as empty-then-end, the star is possessified, and the matches that needed the star to give back are lost. The path family's row read ([ART-POSS-ARMS] rev 2.1 N1 is the same hazard spelled per arm).
 # Detector: the corpus harness on tests/possessify/composition_d27.rxt. MEASURED by plant at landing: 18 of 9002 cases fail.
 SAB_ID='S1638-kindrow-look-path-transparent'
 SAB_FILE='src/core/kindrow.def'

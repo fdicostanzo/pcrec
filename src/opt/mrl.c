@@ -37,7 +37,7 @@
  * arithmetic only where a finite value saturates (at U - 1,
  * distinguishable from unbounded, or at U).
  *
- * docs/design/k23_impl/k23_design.md §4.3, adopted by D51 ruling 1 as K23's
+ * docs/design/backtracking_vm/k23_impl/k23_design.md §4.3, adopted by D51 ruling 1 as K23's
  * fix of record. `pcrec_minw(a)` is the least number of subject bytes any
  * match of `a` can consume. The EMITTER threads it as an accumulator down its
  * own walk (src/gen/emit_vm.c, `Vm.fmin`), so this file owes only the

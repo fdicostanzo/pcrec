@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S3222 ([COVER-CAP] stage 1, lane covs1; docs/design/cover_cap.md §5.4 plant (c)) -- the walk keeps dead rows (liveness dropped): a byte that leads only to a dead state is stated in a set
+# S3222 ([COVER-CAP] stage 1, lane covs1; docs/design/kit_notes/cover_cap.md §5.4 plant (c)) -- the walk keeps dead rows (liveness dropped): a byte that leads only to a dead state is stated in a set
 # Witness: facts `a(?:b|c\z\W)`: cover|2|2|97,98 moves (its c row is dead in the emitted table).
 SAB_ID='S3222-cover_liveness_dropped'
 SAB_FILE='src/gen/known.c'

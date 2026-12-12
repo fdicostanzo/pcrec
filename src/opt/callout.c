@@ -1,5 +1,5 @@
 /* callout.c — [INLINE-C] stage 1b: THE CALLOUT SITES PASS (module
- * `callouts`; docs/design/inline_c.md §1.9, §1.10, §2.2).
+ * `callouts`; docs/design/inline_c/inline_c.md §1.9, §1.10, §2.2).
  *
  * ONE GENERIC VISIT AND ONE WALK OVER THE TREE AS WRITTEN, run by
  * src/core/compile.c after the composer and the derivation hooks and before

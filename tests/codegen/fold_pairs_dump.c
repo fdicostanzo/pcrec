@@ -1,6 +1,6 @@
 /* tests/codegen/fold_pairs_dump.c — SOURCE A for run_cls_fold_agreement.sh's
  * two-independent-sources check, tests/backrefs/fold_agreement_check.c's own
- * shape one mechanism over ([FORM-CHAR], docs/design/compare_stack.md
+ * shape one mechanism over ([FORM-CHAR], docs/design/literal_scan/compare_stack.md
  * §duplications).
  *
  * WHAT IT DERIVES AND WHY THE POPULATION IS NEVER HAND-TYPED. The VM class

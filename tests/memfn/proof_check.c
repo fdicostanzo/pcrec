@@ -1,7 +1,7 @@
 /* tests/memfn/proof_check.c — [MEMFN] R-26.1-R-26.5 (lane r26z1, MF_SITE_ABI
  * 18), as D172 S2 commit 6 (lane wsc6, MF_SITE_ABI 20) left them: the kit's
  * checks for span 0's and a context stop's class, the REPORT kind and the
- * per-offset proof (docs/design/kit_proof.md rev 2.1 §4.1-§4.3, §6.4;
+ * per-offset proof (docs/design/kit_notes/kit_proof.md rev 2.1 §4.1-§4.3, §6.4;
  * memfn/docs/requests.md R-26), and the window site's RENDERER INTERFACE
  * refusal (R-29; the kit manager's R1). Span 0's prefix facts, the context
  * spans, the absent rule, `consumable`, `read_floor` and `consumer` left the

@@ -204,7 +204,7 @@ constructing functions TAILORED to the need rather than a fixed set?
 
 Inputs: `requirements.md` (R1: F1-F13, B1a/B1b/B2/B3, RB-*, N-*),
 `isa_selection.md` (R1b), `isa_evaluation.md` (R1c), `survey.md` (R2),
-`docs/design/compare_stack.md` (the L0-L4 layers, §2's site inventory),
+`docs/design/literal_scan/compare_stack.md` (the L0-L4 layers, §2's site inventory),
 D82 (the form slot), D91 (scalar first, two budgets), D119, D122 and its
 addenda 2-3 (every form choice a `DFA_SELECT`-style row; SIMD later = one
 row; SWAR admitted now), D139 (one class-form table, sites as bits), D144
@@ -1552,6 +1552,7 @@ time; D144 addendum 4).
 | w16 (SSE2) | ubuntubudu (Zen 1) AND the dev box (Zen 4) | the widest reach: every x86-64 consumer, the bench's default recipe |
 | w32 (AVX2) | ubuntubudu AND the dev box | Zen 1's 2×128 execution is exactly what the bench must show; Zen 4 is native |
 | w64 (AVX-512, filed) | the dev box | the only box that executes it; judged there alone (not "unofficial-only": the dev box is a bench box) |
+| q16 (NEON, aarch64) | the Mac's P-core (CPU class `m1max-p`; E-core runs refused) | D147 add. 8.1: Mac readings are verdict-grade for NEON V's own cells; tests/memfn/simd_accept.tsv and rows_check.py's SIMD_LEVEL_CLASSES hold the per-level class set |
 | aarch64 (filed) | the Mac | under addendum 8 only: Mac verdicts admitted, or an aarch64 Linux box |
 
 The protocol items below apply to EVERY reading; where tier O differs it

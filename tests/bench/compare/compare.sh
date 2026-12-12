@@ -529,7 +529,7 @@ with open(os.path.join(outdir, "j_bits_captures.bin"), "wb") as f:
     f.write(buf)
 
 # (k) '(a{10,20}){10,50}' -- BENCH-VM, the K23/MRL EXEMPLAR CLASS
-# (docs/design/k23_impl/, D51 ruling 1's fix of record): a throughput floor
+# (docs/design/backtracking_vm/k23_impl/, D51 ruling 1's fix of record): a throughput floor
 # watching that the MRL pruning fix STAYS cheap. One planted 110-byte run of
 # 'a' near 90% of 8 MB -- 110 sits in the pre-fix k23_impl/out/diff3_prune.tsv
 # table's hazard band (1,957,091 steps to resolve the decomposition without

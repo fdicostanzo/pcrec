@@ -3,7 +3,7 @@
 One implementation, compiled SEPARATELY into each binary that needs it, so
 two binaries that must not link each other (`libpcrec`/`pcrec` and the
 zero-dependency `build/pcrec-analyze`) still share one source instead of
-keeping two copies. Design: `docs/design/inline_c.md` §5.5 (the one
+keeping two copies. Design: `docs/design/inline_c/inline_c.md` §5.5 (the one
 SHA-256 home).
 
 ## Rules

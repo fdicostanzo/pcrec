@@ -1120,7 +1120,7 @@ def main():
             write_subject(subj_path, subj)
             pr = pcrec_run(exe, subj_path)
             if pr in ("steps", "frames"):
-                # HARNESS POLICY (DD-2/D22, docs/design/engine_m4.md §4): the
+                # HARNESS POLICY (DD-2/D22, docs/design/backtracking_vm/engine_m4.md §4): the
                 # VM's step/frame budgets are pcrec's own ROBUSTNESS bound on
                 # pathological backtracking -- "adversarial patterns are OUT
                 # OF SCOPE; correctness is not" (D22) -- never a security

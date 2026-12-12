@@ -19,7 +19,7 @@ was written by this lane.
 
 Adopted verbatim from `lookaround_design.md` §0.1, which took it from
 `backrefs_design.md`, which took it from `assertions_design.md`, which took it
-from `engine_m4.md`, so the panel reads one vocabulary:
+from `backtracking_vm/engine_m4.md`, so the panel reads one vocabulary:
 
 - **MEASURED** — a number or behaviour from an instrument, with its source
   cited. If the source is not cited it is not MEASURED.
@@ -1928,14 +1928,14 @@ evidence of a past emission and are **not** edited):
 | 7 | `docs/spec/match_api.md §2` (§2's constants block), `§4` (§4), `§4¶10` | the authoritative contract, including the `if (ret < PCREC_ERR_FLOOR) __builtin_trap();` obligation |
 | 8 | `tests/codegen/run_codegen_tests.sh:848, 883` | the two name lists the `[ABI-NS]` check reads |
 
-plus `docs/design/match_api_m4.md:303, 464, 510, 516` and
-`docs/design/design_callout_abi.md:159, 164` as design records that cite the
+plus `docs/design/backtracking_vm/match_api_m4.md:303, 464, 510, 516` and
+`docs/design/backtracking_vm/design_callout_abi.md:159, 164` as design records that cite the
 floor by value.
 
 **AND THE MOVE IS A CONTRACT CHANGE, SO IT IS D49'S OWN RE-OPEN CLAUSE BEING
 EXERCISED**, not a free edit: D49 says *"getting the partition wrong
 pre-release costs a renumber and nothing else"*, which is the licence, and
-`design_callout_abi.md` F2's trap obligation is respelled against the new floor
+`backtracking_vm/design_callout_abi.md` F2's trap obligation is respelled against the new floor
 in the same commit. **Zero generated files in the tree contain the trap line
 today** (D49's own measurement), so the codegen that must change still does not
 exist.

@@ -1,6 +1,6 @@
 # tests/litscan — [OPT-LITSCAN]'s answer-level corpus
 
-The literal-compare kit's (`docs/design/compare_stack.md`) `.rxt` net. Run by
+The literal-compare kit's (`docs/design/literal_scan/compare_stack.md`) `.rxt` net. Run by
 the harness like every other corpus directory, each block on the route it is
 written for: the default route unless the block says `engine vm`. (This
 paragraph said "both engines" until 2026-10-03; the harness has never run a
@@ -35,7 +35,7 @@ candidate, so the S4 L-sweep carries a forced-VM copy of each run.)
 - **gen_litrun.py** — writes `litrun.rxt`; every expectation comes from
   python3 `re`, never by hand. Edit the case list there, not the `.rxt`.
 - **reqcube.rxt** — [OPT-LITSCAN] S4 C3 (lane c3build, 2026-10-03, abi 59;
-  `docs/design/litscan_s4.md` §5.1): THE CASELESS NECESSARY RUN's answers,
+  `docs/design/literal_scan/litscan_s4.md` §5.1): THE CASELESS NECESSARY RUN's answers,
   every block on the default route AND under `engine vm`. The design's
   planned cells: the alternation cube hull in both branch orders, head and
   tail; the exact-branch hull (`frank|fred`, `a[bc]de`); the kept
@@ -53,7 +53,7 @@ candidate, so the S4 L-sweep carries a forced-VM copy of each run.)
   in the header (NOMATCH at L 16/18, MATCHLIMIT at 30; pcrec NOMATCH by K65).
   Detector of S446-S452, S454, S456.
 - **handoff.rxt** — [K82] (B), THE HANDOFF (lane k82hbuild, 2026-10-05, abi
-  61; `docs/design/litscan_k82h.md` §4.2 item 2, `docs/spec/tuning.md`
+  61; `docs/design/literal_scan/litscan_k82h.md` §4.2 item 2, `docs/spec/tuning.md`
   §2.41): cells at EVERY character-boundary start position, each block on the
   default route and under `engine vm` (no DFA scan: the no-handoff control
   until [REQRUN-VM], whose attempt-loop handoff runs these cells too).

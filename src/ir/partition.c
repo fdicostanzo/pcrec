@@ -1,5 +1,5 @@
 /* The one partition-refinement primitive ([DFA-MIN-FAST] PR-1,
- * docs/design/min_fast.md §"The primitive"): a refinable partition of the
+ * docs/design/dfa_engine/min_fast.md §"The primitive"): a refinable partition of the
  * elements 0..n-1, and the coarsest partition stable under a labelled partial
  * function, computed in O(n + m log m) for m transitions.
  *

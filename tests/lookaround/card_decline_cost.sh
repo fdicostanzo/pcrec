@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # tests/lookaround/card_decline_cost.sh -- [CHECKERS] U3 step 3's COMPILE PINS
-# (docs/design/checkers.md "U3: the default flip", step 3, "THE COMPILE PINS"
+# (docs/design/checkers/checkers.md "U3: the default flip", step 3, "THE COMPILE PINS"
 # [r193 F16]): an OPT-IN card (the house's card shape, tests/code/
 # card_inline.sh), NOT in `make test` or CI; run at step 3's landing and at 4a,
 # its log named in the landing report.

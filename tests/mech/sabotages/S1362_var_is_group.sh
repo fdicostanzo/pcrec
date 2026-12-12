@@ -1,4 +1,4 @@
-# S1362 -- [M4-SUBST] phase B (lane substb2; docs/design/replace_design.md §R3,
+# S1362 -- [M4-SUBST] phase B (lane substb2; docs/design/variables_and_replace/replace_design.md §R3,
 # docs/spec/subst_api.md).
 #
 # Plant: `${!name}` is read as the group `name`.

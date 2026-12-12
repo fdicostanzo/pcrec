@@ -210,7 +210,7 @@ BLOCKS = [
 
 HEADER = """\
 # tests/rungselect/rungselect.rxt — the [ENG-BREP] REVERSE-DETERMINISTIC rung's
-# oracle-verified corpus (docs/design/engine_m4.md §2.5,
+# oracle-verified corpus (docs/design/backtracking_vm/engine_m4.md §2.5,
 # docs/design/eng_brep_design.md §3).
 #
 # GENERATED, do not hand-edit. Producer:

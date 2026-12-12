@@ -22,6 +22,8 @@ Usage: flag_access_check.py ROOT     (exit 0 clean, 1 findings, 2 setup error)
 import os
 import re
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
+import list_files  # population pins (D209 item 4)
 
 BEGIN = "FLAG-ACCESS-BEGIN"
 END = "FLAG-ACCESS-END"
@@ -102,13 +104,14 @@ MUST_PASS = [
 ]
 
 def scan(root, hit):
-    findings, uses = [], 0
+    findings, uses, nfiles = [], 0, 0
     use_re = re.compile(r"\bpcrec_(?:opt|flags)_(?:has|masked|without)\s*\(")
     for top in ("src", "cli", "lib"):
         for dp, dn, fn in os.walk(os.path.join(root, top)):
             for f in sorted(fn):
                 if not f.endswith((".c", ".h", ".inc", ".def")):
                     continue
+                nfiles += 1
                 path = os.path.join(dp, f)
                 raw = open(path, encoding="utf-8", errors="replace").read()
                 lines = raw.split("\n")
@@ -125,7 +128,7 @@ def scan(root, hit):
                     uses += len(use_re.findall(l))
                     if hit(l):
                         findings.append((os.path.relpath(path, root), i + 1, lines[i].strip()))
-    return findings, uses
+    return findings, uses, nfiles
 
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "."
@@ -142,7 +145,11 @@ def main():
         if hit(strip_noise(l)):
             print(f"FAIL: self-test: detector flagged a clean line: {l}")
             return 2
-    findings, uses = scan(root, hit)
+    findings, uses, nfiles = scan(root, hit)
+    m = list_files.mismatch("srccli_all", nfiles)
+    if m:
+        print("FAIL: " + m)
+        return 2
     for p, ln, t in findings:
         print(f"FAIL: raw option-word read outside the accessors: {p}:{ln}: {t}")
     if uses < MIN_ACCESSOR_USES:

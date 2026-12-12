@@ -1,7 +1,7 @@
 # S341 ([UCP] U2; RE-AIMED by [DD-11.5] P2c, lane ctxbuild, 2026-10-19) -- THE
 # ABSENT INDEX IS NOT GATED ON THE ROW.
 #
-# THE CLAIM (docs/design/ctx_span.md §4.2.3, re-check R1): the closure's N_CTX
+# THE CLAIM (docs/design/kit_notes/ctx_span.md §4.2.3, re-check R1): the closure's N_CTX
 # arm takes "absent" (index 2) for a side ONLY where the node's row of
 # src/core/ctxfn.def reads absent on that side. A four-cell row (`\b`, a
 # one-character lookaround) reads none, so it computes the neighbour's

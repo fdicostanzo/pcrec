@@ -63,7 +63,7 @@ Cycle 2 preparation and reading
 - `cycle2_admitfix_reading.md` — reading of [B84]/O-52 ([OPT-PRECHECK-ADMIT]); `admitfix/` — its instruments and transcripts.
 - `wordfold_census.md` — [WORD-FOLD] D77 census; `wf/` — its instruments (`wf_run_probe.c` etc.).
 - `waf_attribution.md` — compare_stack.md §6.1 S3 WAF-cell attribution; `waf/` — twin generator, answer checker.
-- `s1/` — counts behind `docs/design/litscan_s1.md`. `s2a/` — `s2a_movers.py` mover biconditional. `s4/` — bench census and spelling probes behind `docs/design/litscan_s4.md` (own CLAUDE.md).
+- `s1/` — counts behind `docs/design/literal_scan/litscan_s1.md`. `s2a/` — `s2a_movers.py` mover biconditional. `s4/` — bench census and spelling probes behind `docs/design/literal_scan/litscan_s4.md` (own CLAUDE.md).
 - `reqrunenc_census.md`, `reqrunenc/` — [OPT-REQRUN-ENC] D77 census and instruments.
 - `b108_reading.md`, `b108/` — reading of [B108]/O-64 ([OPT-LITSCAN] S2a) and instruments (`fncmp.sh`, `offs.py`, `transcript.txt`).
 - `cycle2_close.md` — [OPTLOOP.2] CYCLE 2 CLOSE (docs-only; residuals proposed, not filed).

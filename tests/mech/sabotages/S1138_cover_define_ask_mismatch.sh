@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S1138 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_proof.md §6.3) -- the emitter defines a description that is not the one the predicate asked (span 0's first position's set widened), so the kit's class is not the stated sets
+# S1138 ([KIT-VERIFY] Z2, lane z2build; docs/design/kit_notes/kit_proof.md §6.3) -- the emitter defines a description that is not the one the predicate asked (span 0's first position's set widened), so the kit's class is not the stated sets
 # kit_proof.md §6.3 S1138: the DEFAULT build's class check fails the compile of `foobar`.
 SAB_ID='S1138-cover_define_ask_mismatch'
 SAB_FILE='src/gen/emit_dfa.c'

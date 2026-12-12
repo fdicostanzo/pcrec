@@ -91,7 +91,7 @@ with the invariants stated beside it and measured:
 
 - **H1 — REJECTION is sound.** `L(P) SUBSET L'` means no `L'` match implies no
   `P` match, so `if (prefilter(...) != 1) return 0;` keeps answering — the
-  guard `engine_m4.md` §4.7 puts on a measured cliff (bench case (e), 25.4
+  guard `backtracking_vm/engine_m4.md` §4.7 puts on a measured cliff (bench case (e), 25.4
   GB/subject) is preserved in full.
 - **H2 — the span START stays a LOWER BOUND.** `emit_vm.c:9498` seeds
   `attempt_position = window[0][0]`; on failure the loop does

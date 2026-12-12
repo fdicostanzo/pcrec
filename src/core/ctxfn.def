@@ -1,5 +1,5 @@
 /* src/core/ctxfn.def — THE ONE TRUTH TABLE of the context assertion A_CTX
- * ([DD-11.5] part 2, docs/design/ctx_span.md §4.2; D168 addendum 1).
+ * ([DD-11.5] part 2, docs/design/kit_notes/ctx_span.md §4.2; D168 addendum 1).
  *
  * A context function answers, for one set `C`, whether a position passes
  * given the PREVIOUS character `p` and the NEXT character `q`, each of which

@@ -1,6 +1,6 @@
 #!/bin/bash
 # bakeoff.sh PACKDIR [CORE] — [OPT-HYB-RESEED-FORM] A2's form bake-off
-# (docs/design/xcall.md §4 A2 / §6), run on the LINUX box by the manager.
+# (docs/design/dfa_engine/xcall.md §4 A2 / §6), run on the LINUX box by the manager.
 #
 # Builds every variant of every cell in PACKDIR (prep.sh's output) with gcc
 # AND clang at -O2, checks each variant's answers against the deny, then

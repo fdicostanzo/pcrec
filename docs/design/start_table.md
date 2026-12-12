@@ -25,7 +25,7 @@ then prefilter?"** — answered in §1.6 [r2 frank-reentry].
 
 Read before writing: `where_to_start.md` (the study, D151), D148 + addenda 1-4 and
 `startset.md`, D124, D152, `decision_families_survey.md` (families 2-4, §4.2),
-`offset_k_skip.md`, `litscan_k82h.md` §2.1 (why `req_uses[]` was born separate),
+`offset_k_skip.md`, `literal_scan/litscan_k82h.md` §2.1 (why `req_uses[]` was born separate),
 `docs/dev/optloop/revend_census.md` ([OPT-REVEND]), K88/K90, [ARTREV]
 `generalize.md` I5, `src/facts/facts.def`, `docs/spec/facts_listing.md`,
 `docs/design/memfn/integration.md` §8.5 + `tests/memfn/site_manifest.tsv`, and the
@@ -151,7 +151,7 @@ finding-by-finding record is `../dev/reviews/2026-10-06-r2-starttable-recheck.md
    then a presence pre-check, then a handoff, then an in-loop skip, then a
    reverse pass. A single first-match winner per artifact cannot express that
    without product rows (`set-leads-handoff`, …), which is the parallel-row smell
-   `litscan_k82h.md` §2.1 rejected. So each row carries the QUESTION it answers
+   `literal_scan/litscan_k82h.md` §2.1 rejected. So each row carries the QUESTION it answers
    (its slot: window, presence, width, first-scan, next-candidate, retry, bound,
    recover), and the walk is first-match per (slot, route). This is the
    mechanism the table already uses for engines: `dfa_pfs[]` carries a `routes`
@@ -305,7 +305,7 @@ const CandRow *cand_select(CandSlot slot, CandRoute route, const CandSel *s, uin
   script.
 - **Slots read each other only through the walk.** A predicate that needs
   another slot's SELECTION calls `cand_select` (or today's walk) for it; it
-  never restates that slot's predicate (`litscan_k82h.md` r1 C-C10). Revision 1
+  never restates that slot's predicate (`literal_scan/litscan_k82h.md` r1 C-C10). Revision 1
   named three such reads and claimed none restates; that was false for BOUND
   [r2 sound-M5]. The slot DAG of SELECTION reads is:
 
@@ -359,7 +359,7 @@ Three postures exist today, and the refactor writes each down per row:
 - `ONE_WAY`: the row skips VM attempts the deny arm runs, so a give-up may become
   an answer, never the reverse (D148 Q6 + Q-R3: steps, work, frames, trail, the
   `_in` buffers). Rows: `first-class` (VM hat), the `anchored`/`gstart` VM bound
-  rows, `adaptive-dense`/`adaptive` (`hyb_reseed.md` §4's contract), `ceiling`.
+  rows, `adaptive-dense`/`adaptive` (`dfa_engine/hyb_reseed.md` §4's contract), `ceiling`.
 - `FIXED`: the row must never move the give-up surface. Rows: `handoff`
   (Frank's Q10: declined on a count-collapsed prefilter so the deny flag never
   moves it), and PRESENCE's route-keyed `noscan` payload, K65 set-rest and K66
@@ -389,7 +389,7 @@ does not accept.
 | `CAND` | `x` is the next position that can start a match | `x ≥` the accepted `LOWER`, and no match starts in `[accepted LOWER, x)` [r2.1 S-N1(d)]. Today's VM retry satisfies the first half by construction: the prefilter searches from `attempt_position` and the loop assigns its answer (`emit_vm.c:13280-13290`) |
 | `WINDOW` | the candidate's match lies in `[x, e)` | every match starting at `x` ends by `e` (H3: dropped on a cut-bearing program, `pcrec_vm_prefilter_window`) |
 | `VERDICT` | NOMATCH now, or pass the accepted bound through unchanged | NOMATCH only where no attempt could succeed |
-| `HIT` [r2.1 S-N1(e)] | `x` is the LEFTMOST occurrence of the gate's landmark at or after the accepted `LOWER` | no occurrence in `[accepted LOWER, x)` (`litscan_k82h.md` §1.1a's contract, which the handoff's soundness depends on) |
+| `HIT` [r2.1 S-N1(e)] | `x` is the LEFTMOST occurrence of the gate's landmark at or after the accepted `LOWER` | no occurrence in `[accepted LOWER, x)` (`literal_scan/litscan_k82h.md` §1.1a's contract, which the handoff's soundness depends on) |
 | `START` [r2.1 S-N1(e)] | `x` is the reported match's start | `x` is the leftmost-first start of the match ending at the accepted END, and `x ≥` the accepted `LOWER` |
 
 **The edges** (E1-E10 are shipped; E11-E12 are §4's sockets):
@@ -439,7 +439,7 @@ that an edge re-enters; it cannot prove the advance):
 - **E12** (future): as E7, K49's advance before the re-seek.
 
 **RECOVER's accepted `LOWER`.** The reverse pass keeps the ENTRY's `search_from`
-as its lower bound, never the handoff's (`litscan_k82h.md` Q6): RECOVER accepts
+as its lower bound, never the handoff's (`literal_scan/litscan_k82h.md` Q6): RECOVER accepts
 E2's `LOWER`, not E4's. The edge table makes that a declared input, which is
 what keeps a later FIRST row from silently narrowing the reverse pass.
 
@@ -1689,7 +1689,7 @@ sabotage rows. Nothing below is built by the refactor. Each declares its
   row from `where_to_start.md` §2.6's mutation table.
 - **Mapping:** `EXACTREV`; `hands = CAND`, and on give-up `LOWER` (edge E11).
   **Give-up:** `ONE_WAY` (D151 Q4). **Hat:** DFA: the anchored forward machine
-  from `s*` (`anchored_match_unwrapped.md`'s entry). VM: one anchored attempt.
+  from `s*` (`dfa_engine/anchored_match_unwrapped.md`'s entry). VM: one anchored attempt.
 - **Slot FIRST, one row** `handoff-rev`, before F1: the candidate loop's
   give-up hands the current `s*` to the unanchored scan as its startpos
   (`where_to_start.md` §2.7's measured `fallback`), a `LOWER` handoff whose

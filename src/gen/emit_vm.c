@@ -1,4 +1,4 @@
-/* The backtracking VM as EMITTED SPECIALIZED C (docs/design/engine_m4.md §2).
+/* The backtracking VM as EMITTED SPECIALIZED C (docs/design/backtracking_vm/engine_m4.md §2).
  *
  * THERE IS NO INTERPRETER. APPROACH's opening sentence is that the generated
  * matcher "has no runtime interpreter, no dispatch tables to walk
@@ -100,7 +100,7 @@
  * residual unbounded class carries a stamped subject_ceiling instead of
  * pretending the limit is not there. RECALIBRATED [M4.6a] 2026-08-17 (was
  * 1024/1536 ≈ 49 KB, a bring-up value): the corpus-and-scale sweep
- * (docs/design/m46a_impl/) measured the shipped default's real reach on the
+ * (docs/design/backtracking_vm/m46a_impl/) measured the shipped default's real reach on the
  * exposed shape class (same-trailing-byte capturing alternations, which miss
  * the revdet rung and fall to frames-unbounded) at a 256-byte
  * subject_ceiling — small for legitimate multi-token text; 2x doubles reach
@@ -190,7 +190,7 @@ enum {
  * moves says what it means.
  *
  * The 20M measured-conservative option is the road not taken; it is recorded
- * in docs/design/m46a_impl/'s proposal table. A bring-up-calibrated value the
+ * in docs/design/backtracking_vm/m46a_impl/'s proposal table. A bring-up-calibrated value the
  * project can move again with evidence, in [M4.6a]'s own posture.
  *
  * [LIM-1] (D90) generated above, with VM_DEFAULT_WORK_BUDGET below, from the
@@ -1323,7 +1323,7 @@ static int vm_lb_nvaries(const Ast *a)
 /* Is group `g` MARKED — does some backreference in this pattern name it? ONE
  * predicate, read at the four sites that must agree (the cost analysis, the
  * slot count, `A_CAP`'s emission and the slot legend), for the reason
- * src/gen/CLAUDE.md states about `vm_cursor_fits`: a fact three sites each
+ * src/gen/NOTES.md states about `vm_cursor_fits`: a fact three sites each
  * re-derive is a fact one of them will eventually derive differently. */
 static bool vm_marked(const Vm *v, int group)
 {
@@ -1337,7 +1337,7 @@ static bool vm_marked(const Vm *v, int group)
  * shape the one implemented so far?
  *
  * ONE predicate, called from all three sites that must agree — vm_cost_rep,
- * vm_count_slots and vm_rep's real emission — for the reason src/gen/CLAUDE.md
+ * vm_count_slots and vm_rep's real emission — for the reason src/gen/NOTES.md
  * states about `vm_cursor_fits`: a rung decided by three separate readings of
  * "does this look like a counter loop" is a rung that will eventually be
  * emitted by one of them and not costed by another, and the failure mode is a
@@ -1482,7 +1482,7 @@ static bool vm_lifts(const Ast *a)
 }
 
 /* DOES THIS `A_REP` EMIT A CUT? The ONE predicate the emitter and all four
- * pre-passes call instead of reading `->u.rep.possessive` — src/gen/CLAUDE.md's
+ * pre-passes call instead of reading `->u.rep.possessive` — src/gen/NOTES.md's
  * one-call-one-truth rule, and `vm_cut`'s own header gives the precedent (the
  * work charge became a primitive because "the charge has THREE emission sites
  * in two different spellings" and a probe missed one).
@@ -3814,7 +3814,7 @@ static void vm_rung_mark(Vm *v, int lblid, VmRungKind k, bool possessive,
 
 /* ---- [M4.6d] MINIMUM-REMAINING-LENGTH PRUNING ---------------------------
  *
- * docs/design/k23_impl/k23_design.md, adopted by D51 ruling 1. At a program
+ * docs/design/backtracking_vm/k23_impl/k23_design.md, adopted by D51 ruling 1. At a program
  * point `q` the emitter knows `minrest(q)` — a compile-time lower bound on
  * the bytes any accepting continuation from `q` must still consume — as
  * `pcrec_minw(node) + v->fmin`. A position with fewer bytes left than that is
@@ -7017,7 +7017,7 @@ static PCREC_OWN_FRAME void vm_rep(Vm *v, int entry, const Ast *a, int next, boo
  *
  * The mark slot joins the existing `SLOT_CUT_MARK<n>` family, so it is
  * greppable and the slot legend names it, and it is spelled in ONE place —
- * src/gen/CLAUDE.md's two rules. */
+ * src/gen/NOTES.md's two rules. */
 /* Emits an atomic group `(?>X)`, scoping the follow to zero across the body so an uncut match cannot be swayed by what comes after.
  *
  * [M6.4.4] THE FOLLOW DOES NOT CROSS A CUT — the tier-1 miscompile the
@@ -8163,7 +8163,7 @@ static void vm_build_region_saves(Vm *v, Ast *root, int nstate,
              * is exactly what `spl_nw` counts.
              *
              * ONE MECHANISM, TWO RENDERINGS, AND THE TIMING FORCES THE
-             * SPLIT (src/gen/CLAUDE.md's standing hazard, and `W`'s own
+             * SPLIT (src/gen/NOTES.md's standing hazard, and `W`'s own
              * header makes the same point about slot indices): `rgn_grp[i]`
              * — the transitive group set — is computed ONCE, before the
              * layout exists. `spl_nw[i]` is its COUNT, which is all the
@@ -9328,7 +9328,7 @@ static void vm_emit(Vm *v, int entry, const Ast *a, int next)
 }
 
 /* [INLINE-C] 1b THE CALLOUT SITE: `VE_CALLOUT`'s producer, the ONE emitter
- * of a call out of the pattern (docs/design/inline_c.md §1.2), here with the
+ * of a call out of the pattern (docs/design/inline_c/inline_c.md §1.2), here with the
  * `vm-slots` view source. In order:
  *
  *   1. ONE STEP charged to the match budget (§1.11): a fire is a step, so a
@@ -9894,7 +9894,7 @@ static void vm_render_listing(Vm *v, StrBuf *o, const VmStamp *st)
         if (v->ev[i].k == VE_CALLOUT) ncallout++;
     }
 
-    pcrec_sb_puts(o, "# pcrec VM program listing (DD-8; docs/design/engine_m4.md S10)\n");
+    pcrec_sb_puts(o, "# pcrec VM program listing (DD-8; docs/design/backtracking_vm/engine_m4.md S10)\n");
     pcrec_sb_puts(o, "#\n");
     pcrec_sb_puts(o, "# Produced BY the emitter's own walk, not by a second walk over the\n");
     pcrec_sb_puts(o, "# AST: every row below was written by the same call that wrote the\n");
@@ -11386,7 +11386,7 @@ static void vm_plan_entry(Vm *v, const VmPlan *pl, VmEntry *en)
 
 /* ---- [OPT-HYB-RESEED] THE HYBRID RETRY'S RE-SEED DECISION ---------------
  *
- * docs/design/hyb_reseed.md is the note; docs/spec/tuning.md §2.35 the
+ * docs/design/dfa_engine/hyb_reseed.md is the note; docs/spec/tuning.md §2.35 the
  * contract. After a failed attempt the hybrid's loop either STEPS to the
  * next character or asks the prefilter again (RE-SEEDS). A failed attempt
  * can only follow a prefilter answer when the prefilter's language is larger
@@ -13006,7 +13006,7 @@ static void vm_emit_search_run_prologue(Vm *v, const GenNames *g, const VmEntry 
  * `<prefix>_trail_gc_floor` that `<prefix>_run_state_bind` sets the run's
  * first trigger from (K134, D183).
  *
- * TRAIL-SEG (docs/design/engine_m4.md §2.4a). The live frames' `trail_mark`s
+ * TRAIL-SEG (docs/design/backtracking_vm/engine_m4.md §2.4a). The live frames' `trail_mark`s
  * cut the trail into segments. An unwind to a live frame restores every
  * entry above its mark newest-first, so for each slot the OLDEST entry above
  * the mark is the value that survives; within one segment every later entry
@@ -14490,7 +14490,7 @@ static void vm_emit_epilogue(Vm *v, const GenNames *g, const VmPlan *pl)
  * costs no output.
  *
  * WHY THE ANALYSIS IS HERE AND NOT IN `src/opt/`: `Vm` is file-private state
- * `internal.h` rules against exporting (see `src/gen/CLAUDE.md`), and the
+ * `internal.h` rules against exporting (see `src/gen/NOTES.md`), and the
  * three facts `vm_plan` discovers by emitting — the class pool, the cursor
  * local's presence and the emitted-node count — all have to appear in text
  * that PRECEDES the program, so a second analysis predicting them would be a

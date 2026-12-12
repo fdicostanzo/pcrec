@@ -14,7 +14,7 @@ Populations (the reqpos census's own, ../c2/reqpos_census.py):
           all`, default options (a row's own flags are NOT applied -- the
           reqpos census's convention; a prediction, not the gate)
 
-Classes (docs/design/litscan_s1.md §6):
+Classes (docs/design/literal_scan/litscan_s1.md §6):
   A  run pre-check; the DFA scan's CURRENT offset-set selection already
      verifies the run at its pinned offsets          -> pre-check ELIDED
   B  run pre-check; run pinned at a fixed offset; no k-set selected
@@ -117,7 +117,7 @@ def classify(d):
 
 def main():
     out = open(os.path.join(E["OUT"], "census.tsv"), "w")
-    out.write("# [OPT-LITSCAN] S1 census (docs/design/litscan_s1.md §6); "
+    out.write("# [OPT-LITSCAN] S1 census (docs/design/literal_scan/litscan_s1.md §6); "
               "produced by census.py over a probe_patch.py build of b5c1423b\n")
     out.write("pop\tid\tcfg\tclass\tp4\twhy\tpf\trb\trun\tidx\twalk\tsel\tpin\n")
     tally = collections.Counter()

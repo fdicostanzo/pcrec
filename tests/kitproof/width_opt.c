@@ -1,5 +1,5 @@
 /* tests/kitproof/width_opt.c -- the library side of `window_search_width`
- * ([COVER-CAP] stage 2, docs/design/cover_cap.md §11.2.1; limits.md §3.12,
+ * ([COVER-CAP] stage 2, docs/design/kit_notes/cover_cap.md §11.2.1; limits.md §3.12,
  * tuning.md §2.56), run by run_cover.sh against build/libpcrec.a.
  *
  * Usage: width_opt CEILING  (PCREC_ANCHORED_MAX_STATES, read by the caller

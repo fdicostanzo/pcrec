@@ -541,7 +541,7 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
      * transition labels from the byte classes only, and an island state's
      * character cells are columns it does not read (ucp_design.md §3.1
      * GEN-3, a follow-up: the primitive takes any label count, but
-     * minimizing islands MOVES bytes, docs/design/min_fast.md "Unlocks").
+     * minimizing islands MOVES bytes, docs/design/dfa_engine/min_fast.md "Unlocks").
      * Unminimized is the same language, more states. */
     if (!d->island) pcrec_minimize_dfa(cx, d);
     /* [CHECKERS] U2e-2 r175 ANSWERS-2: the views a reverse run reads, on the

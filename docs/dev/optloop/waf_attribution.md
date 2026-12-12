@@ -1,7 +1,7 @@
 # S3: attribution of the four losing WAF cells (plus the slack near-tie)
 
 Lane `wafread`, 2026-09-25, branch `lane/wafread` from main `ea51a4b3`.
-This is S3 of `docs/design/compare_stack.md` §6.1 (D122 + ADDENDUM + ADDENDUM 2).
+This is S3 of `docs/design/literal_scan/compare_stack.md` §6.1 (D122 + ADDENDUM + ADDENDUM 2).
 It is a read. Nothing under `src/`, `cli/`, `lib/` or `tests/` changed. Nothing was
 written in `/Users/fdicostanzo/pcrec-bench`, which was read only.
 **No timing was taken on this box.** Every ns figure is the bench's Ryzen 1600

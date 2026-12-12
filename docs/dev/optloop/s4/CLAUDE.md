@@ -1,6 +1,6 @@
 # docs/dev/optloop/s4/ — `[OPT-LITSCAN]` S4's design instruments (lane `s4des`, 2026-10-03)
 
-The counts and probes behind `docs/design/litscan_s4.md`. Reference
+The counts and probes behind `docs/design/literal_scan/litscan_s4.md`. Reference
 material, never built or run by `make`. Every number they produced is quoted
 in the design note with its section.
 
@@ -111,7 +111,7 @@ in the design note with its section.
   `lx_union_srch.txt`, `census.out`. Scripts assume a scratch dir with
   `art/<cell>/<arm>/art.c` and `subj/`; never commit their output trees.
 - `k82cost/` — **K82 cause (B)'s expected-cost admission instruments** (lane
-  `k82cost`, 2026-10-04; `docs/design/litscan_k82b.md`): the cost model over
+  `k82cost`, 2026-10-04; `docs/design/literal_scan/litscan_k82b.md`): the cost model over
   the K82 cells × four rate sources (`k82b_model.py`), its 2x sensitivity
   sweep, the bench break-even census under builtin/`weblog`/`log` rates and
   three W values, the `memchr` calibration probe, and twin T3 (the gate's
@@ -124,7 +124,7 @@ in the design note with its section.
   non-(C) artifact) and its landing transcript `k82_movers.log`. `BASE`/`NEW`/
   `SCR`/`BENCH`, `ABI_FROM`/`ABI_TO` from the environment.
 - `k82hand/` — **K82 (B)'s HANDOFF design instruments** (lane `k82hand`,
-  2026-10-04; `docs/design/litscan_k82h.md`): the prototype offset
+  2026-10-04; `docs/design/literal_scan/litscan_k82h.md`): the prototype offset
   derivation `proto_maxoff.diff` (not built by `make`; never applied to
   `src/`), the predicted-mover census `k82h_census.py` and its transcript
   `k82h_census.out`. See its own CLAUDE.md.

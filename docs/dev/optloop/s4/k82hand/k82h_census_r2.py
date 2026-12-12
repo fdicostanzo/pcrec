@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""[K82] (B) the HANDOFF's revision-2 census (docs/design/litscan_k82h.md
+"""[K82] (B) the HANDOFF's revision-2 census (docs/design/literal_scan/litscan_k82h.md
 §3.1a, §4.2a; r1 panel findings C-C8 and C-C9). Compile-only: no artifact is
 run and no clock is read.
 

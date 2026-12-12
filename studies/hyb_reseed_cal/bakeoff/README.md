@@ -1,6 +1,6 @@
 # [OPT-HYB-RESEED-FORM] A2 — the form bake-off, run instructions
 
-Picks A2's emitted form (docs/design/xcall.md §4 A2, manager ruling on §7
+Picks A2's emitted form (docs/design/dfa_engine/xcall.md §4 A2, manager ruling on §7
 Q4) by timing hand-rewritten artifacts on the bench's two compilers, x86
 gcc AND clang, BEFORE any emitter text is written. The Mac cannot pick it:
 F2, semantically identical to F1, read x1.742 there.

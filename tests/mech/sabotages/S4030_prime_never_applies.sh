@@ -16,3 +16,14 @@ primed_seed_state['
 SAB_COUNT=1
 SAB_BEFORE='{ const UnanchStart *u = s->us; return !u->formw && pcrec_dfa_seed_rows(s->d) > 1; }'
 SAB_AFTER='{ (void)s; return false; /* SABOTAGE S4030 */ }'
+# The second reader of the same fact: the forward restart reseed (`seed_cell_at`, U3
+# 3d-B 7c46e2e10) keys on `pcrec_dfa_seed_rows(f->d) > 1` itself, not on the
+# selected row, so with the row answering false it still named the never-emitted
+# `<M>_primed_seed_state` table (a compile failure, ANOMALY, cloud mech 2026-12-11).
+# Plant both readers so "primed never applies" is one consistent statement.
+SAB_FILE2="src/gen/emit_dfa.c"
+SAB_BEFORE2='    if (pcrec_dfa_seed_rows(f->d) > 1)
+        return seed_cell_expr('
+SAB_AFTER2='    if (false /* SABOTAGE S4030 */)
+        return seed_cell_expr('
+SAB_COUNT2=1

@@ -795,7 +795,7 @@ Frank, ruling on [LANDWALK-PRES]: at a found byte (a landmark, a required-run ca
 - 2026-11-14 CORRECTION (lane mfind, lane/memfn-mfind report): the 11-07 entry's "{X,x} PAIR (an inline word-at-a-time loop)" is WRONG. Pair is two memchr streams (a libc call per stream), not an inline word loop. The 11-07 per-byte ratio "pair 0.074" therefore prices two libc streams, not inline machinery. The inline one-member finder (fn-mfind / mfind-w16 / mfind-w32, built unpicked by mfind) reuses vrun's levels, spellings and the D155 ladder, not pair.
 
 ## 2026-11-15 — long exact spans (relayed by main; raw observations, NO build, NO request, evaluate later)
-Context: main's [COVER-CAP] rev 2 (docs/design/cover_cap.md; design round running) will at its stage 2 state exact
+Context: main's [COVER-CAP] rev 2 (docs/design/kit_notes/cover_cap.md; design round running) will at its stage 2 state exact
 spans longer than 32 positions (36, 40, 100, 500; mostly long runs of ONE byte class, e.g. [0-9a-f]{n}). The
 capability request (a span of any length) comes later as an R-n after that round. pcrec states sets only; the kit
 sees repeats itself from the sets it is passed (D157: pcrec never states runs or names a form).

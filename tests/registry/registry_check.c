@@ -624,7 +624,7 @@ static void check_wellformed(void)
      * escape, bare `\x` (2 hex digits) — DD-11.4b's own RS_BASE-in-RK_ESC
      * shape, now carrying a DEFK_TEXTFN definition since the value varies
      * with the operand digits. `\x{...}` (braced) stays a parse.c special
-     * case per src/parse/CLAUDE.md's existing ruling — no row. */
+     * case per src/parse/NOTES.md's existing ruling — no row. */
     /* 135 -> 138 (manager ruling, 2026-08-29): the new no-doorway RK_BARE
      * kind, RK_QUANTSUFFIX's own precedent a second time — `^`, `$`, and
      * the plain capturing group `(...)`, each with no RegRow home before

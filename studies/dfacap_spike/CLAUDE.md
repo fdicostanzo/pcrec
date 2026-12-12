@@ -3,7 +3,7 @@
 STUDY CODE, never product: a Python reference construction that tests whether
 a priority-ordered tagged DFA gives PCRE2-exact capture offsets. Nothing here
 is built by `make` or linked into pcrec. Report: docs/dev/lanes/capspike_report.md;
-background: docs/design/dfa_captures_research.md.
+background: docs/design/dfa_engine/dfa_captures_research.md.
 
 ## Files
 

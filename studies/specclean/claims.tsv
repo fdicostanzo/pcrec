@@ -1,6 +1,6 @@
 id	old_line	kind	claim	status	new_line	new_anchor	note
 C1-0001	3	N	docs/spec/match_api.md states what lib/pcrec.h and every generated matcher actually promise, as shipped; it is the contract, not the design record.	MAPPED	3		Opening paragraph: library and every generated matcher promise; 'It is the contract'.
-C1-0002	8	N	References to docs/design/match_api_m4.md and docs/design/engine_m4.md are informational; they are never a second source of authority.	MAPPED	5		Design docs are 'informational background, never a second source of authority'.
+C1-0002	8	N	References to docs/design/backtracking_vm/match_api_m4.md and docs/design/backtracking_vm/engine_m4.md are informational; they are never a second source of authority.	MAPPED	5		Design docs are 'informational background, never a second source of authority'.
 C1-0003	9	N	On any disagreement between match_api.md and match_api_m4.md/engine_m4.md, match_api.md is what pcrec promises.	MAPPED	7		'where one disagrees with this document, this document is what pcrec promises'.
 C1-0004	36	H	CHECK: the §6.3 mirror (stamp macros mirrored into rx_info) is partial, not total.	MAPPED	1392	stamp-scoping	'The mirror is partial.' with the per-field mirror column in the section 6 table (1136-1168).
 C1-0005	42	H	The encoding residual entry <prefix>_next_pos is specified in §3.1.1, and the §3.1 find-all loop advances through it.	MAPPED	443	find-all	find-all loop calls <prefix>_next_pos (429-430); section 3.1.1 (508) specifies it. Both facts stated.

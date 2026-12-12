@@ -111,10 +111,10 @@ sel=(   syntax=(?(1)a|b)              built=unbuilt
   ./docs/spec/match_api.md:222:#define PCREC_ERR_FLOOR  (-4)  /* give-ups: [FLOOR,-2]; below: reserved (D49) */
   ./docs/spec/match_api.md:822:#define PCREC_ERR_FLOOR  (-4)  /* give-ups: [FLOOR,-2]; below: reserved (D49) */
   ./docs/spec/match_api.md:850:enforce `if (ret < PCREC_ERR_FLOOR) __builtin_trap();` — this binds
-  ./docs/design/match_api_m4.md:303:/* RX_ERR_FLOOR  the give-up block's floor. Codes in [RX_ERR_FLOOR, -2] are
-  ./docs/design/match_api_m4.md:464: * give-up code in [RX_ERR_FLOOR, -2] (D49, superseding D42.3's collapse).
-  ./docs/design/match_api_m4.md:510:  splits: `[RX_ERR_FLOOR, -2]` are typed give-up codes that a matcher DOES
-  ./docs/design/match_api_m4.md:516:      if (ret < RX_ERR_FLOOR) __builtin_trap();
+  ./docs/design/backtracking_vm/match_api_m4.md:303:/* RX_ERR_FLOOR  the give-up block's floor. Codes in [RX_ERR_FLOOR, -2] are
+  ./docs/design/backtracking_vm/match_api_m4.md:464: * give-up code in [RX_ERR_FLOOR, -2] (D49, superseding D42.3's collapse).
+  ./docs/design/backtracking_vm/match_api_m4.md:510:  splits: `[RX_ERR_FLOOR, -2]` are typed give-up codes that a matcher DOES
+  ./docs/design/backtracking_vm/match_api_m4.md:516:      if (ret < RX_ERR_FLOOR) __builtin_trap();
   ./docs/design/counterk_impl/counterk_design.md:1811:D44.5 called final); `RX_ERR_WORK`/`RX_ERR_FLOOR` beside their two siblings;
   ./docs/design/m6read_samples/vm_before.c:394: * code in [PCREC_ERR_FLOOR, -2] for each way the engine can give up
   ./docs/design/m6read_samples/vm_after.h:23: * typed give-up code in [PCREC_ERR_FLOOR, -2] -- one per way the
@@ -132,8 +132,8 @@ sel=(   syntax=(?(1)a|b)              built=unbuilt
   ./docs/design/m6read_samples/dfa_before.h:36:#define PCREC_ERR_FLOOR  (-4)  /* give-ups: [FLOOR,-2]; below: reserved (D49) */
   ./docs/design/subroutines_measurements/probes/probe_premises.sh:93:echo "# --- grep: PCREC_ERR_FLOOR, whole tree, excluding docs/dev ---"
   ./docs/design/subroutines_measurements/probes/probe_premises.sh:94:grep -rn 'PCREC_ERR_FLOOR\|RX_ERR_FLOOR' --include='*.c' --include='*.h' --include='*.sh' \
-  ./docs/design/design_callout_abi.md:159:D49 partitions the `< −1` space: `[RX_ERR_FLOOR, −2]` are TYPED GIVE-UP codes
-  ./docs/design/design_callout_abi.md:164:    if (ret < RX_ERR_FLOOR) __builtin_trap();
+  ./docs/design/backtracking_vm/design_callout_abi.md:159:D49 partitions the `< −1` space: `[RX_ERR_FLOOR, −2]` are TYPED GIVE-UP codes
+  ./docs/design/backtracking_vm/design_callout_abi.md:164:    if (ret < RX_ERR_FLOOR) __builtin_trap();
   ./docs/design/subroutines_design.md:1116:| 1 | `src/gen/emit_dfa.c:391-394` | the emitted `#define` block: `PCREC_ERR_RECURSE (-5)` added, `PCREC_ERR_FLOOR` becomes `(-5)` |
   ./docs/design/subroutines_design.md:1122:| 7 | `docs/spec/match_api.md:171, 209, 213, 222, 822, 850` | the authoritative contract, including the `if (ret < PCREC_ERR_FLOOR) __builtin_trap();` obligation |
   ./docs/design/subroutines_design.md:1858:`PCREC_ERR_FLOOR` −4 → −5, at §5.6's eight source-of-truth sites plus the two

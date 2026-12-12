@@ -3,7 +3,7 @@
 `/user|/users`, made by hand from the base compiler's `-fno-req-run` artifact
 (which is program-identical to 25b1984f's, the pre-check dominated away) by
 replacing its one-byte memchr prefilter with the run-pinned offset-set skip
-of docs/design/litscan_s1.md §2. With --count, both memchr and the forward
+of docs/design/literal_scan/litscan_s1.md §2. With --count, both memchr and the forward
 step are wrapped in counters (a COUNT instrument; no timing is read here).
 Usage: mk_twin.py BASE.c OUT.c [--count]"""
 import sys
