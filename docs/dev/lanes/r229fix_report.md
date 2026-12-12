@@ -56,4 +56,5 @@ On the dev box (amd64), main re-queues at the fix sha:
 Watch: S3104's reach on amd64 is its own family (unchanged); S4504's detection on amd64 is skipped, as designed.
 
 ## STATE AT HANDOFF
+OWED: none
 Branch lane/r229fix, all committed. Last rulings entry applied: R1 (nocompile_selftest run, reported above). Mac suite lock released. Scratch under /var/tmp/pcrec-claude/scratch/r229fix/.
