@@ -48,13 +48,13 @@ All are documented caller flags (`docs/spec/cli.md`; `build/pcrec --help`). Comp
 
 | flag | meaning (cli.md) |
 |---|---|
-| `-o OUT.c --pattern 'P'` | compile one literal pattern; writes `OUT.c` and `OUT.h` |
+| `-o OUT.c --pattern 'P'` | compile one literal pattern; writes `OUT.c` and `OUT.h` (the stamps, `<PREFIX>_MEMFN_FORMS` among them, are `#define` lines in `OUT.c`, match_api.md §6.3.10¶1, not in `OUT.h`) |
 | `-p PREFIX` | the symbol prefix (default `rx`); distinct prefixes let many artifacts link into one driver |
 | `-fmemfn-simd=armv8-a` | SIMD on, CPU target `armv8-a` (§1.24). On an arm64 host plain `-fmemfn-simd` is the host family's default list; name the target explicitly |
 | `-fno-memfn-simd` | SIMD off, the portable target: your SIMD-off control arm of the same pattern |
 | `--window-search-width=N` | a caller tuning knob of the search (cli.md, `tuning.md`); its values are yours to choose |
 | `--emit-main` | appends a `main()` reading the subject from `argv[1]` (convenient for spot checks; your driver should call the entries) |
-| `--list-targets` | the CPU tokens `-fmemfn-simd=` accepts (§2.16) |
+| `--list-cpu-targets` | the CPU tokens `-fmemfn-simd=` accepts (cli.md §2.16) |
 
 The entries, their signatures and return spaces: `docs/spec/match_api.md` (§6 the stamps, §10 the entries).
 The compiler on the Mac is `gcc-16` (GNU gcc); plain `gcc` there is Apple clang, which you also use for the
@@ -108,7 +108,7 @@ them.
 
 ## 6. The REACH observable
 
-**An artifact holds a NEON block iff its `<PREFIX>_MEMFN_FORMS` names `span-vector@<s>`** (a token beginning
+**An artifact holds a NEON block iff its `<PREFIX>_MEMFN_FORMS` names `span-vector@<s>`** (the stamp is a `#define` line in the generated `.c`, written after the engine body, match_api.md §6.3.10¶1; read it there, not in the `.h`) (a token beginning
 `span-vector@`; today `<s>` is `q16`). It is a caller-observable stamp (`match_api.md` §6.3.10¶4), not a hint
 about the space. G2-N counts the artifacts it compiled that carry the token, prints the count, and FLOORS it
 with a literal (measured less ~10 %, K35): a generated space that never builds a NEON block fails, never

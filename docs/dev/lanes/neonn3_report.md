@@ -41,6 +41,8 @@ x86-64, x86-64-v3, generic and armv8-a (numbers under Validation).
   - The REACH observable: a `span-vector@` token, floored, with the K35 rule.
   - Where G2-N lands.
 - It carries nothing of §3-§4, memfn/src or tests/, and says nothing about which patterns reach V.
+- R1 applied: the flag is `--list-cpu-targets` (the extract said `--list-targets`), and the MEMFN_FORMS stamp is
+  stated to be a `#define` in the generated `.c` (match_api §6.3.10¶1), not in the `.h`.
 - Two judgement calls for the manager's review:
   - It names `span-vector@q16`, the value the spec itself prints (§6.3.10¶4).
   - It lists `--window-search-width` neutrally, as a documented caller flag with no values suggested.
@@ -263,5 +265,5 @@ Exact commands for main to queue on the dev box, at the lane tip:
 ## STATE AT HANDOFF
 
 STATE: delivered. Branch lane/neonn3, tip = the commit adding this report, on top of 89442eeb3 (not pushed, not merged); Mac suite lock released.
-Rulings file docs/dev/lanes/neonn3_rulings.md: empty at every checkpoint. Last entry applied: none.
+Rulings file docs/dev/lanes/neonn3_rulings.md: empty until the report checkpoint; then R1 (manager, 2026-12-12: two extract text fixes found by g2n, `--list-cpu-targets` and the MEMFN_FORMS stamp living in the generated .c) applied in the extract. Last entry applied: R1.
 OWED: none (the Linux legs above are main's to queue, as the brief states).
