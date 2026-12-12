@@ -5183,3 +5183,10 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
     - fixes the paths and adds g2n's CLAUDE.md;
     - makes G2-N a real detector of S4500-S4503 (proved by a G2-N-alone run per plant);
     - drops S4506's arm64 tag (its detector is host-independent).
+- 2026-12-12 neonn4 (N4) ACCEPTED and merged into lane/memfn-neonv = 754770f06; the one memfn/tests/CLAUDE.md conflict was resolved by line (run_g2_win's line from N4, g2_vspan's from N3). Mac: make + strict clean. No emitted byte moved, no timing.
+  - cards.py gains Darwin layers on-a64/off-a64/on-a64-clang, cards C6N/C6Ni/C6Nc, the #c6n record and its reader, and c6ndecide. dry: 352 cells, 54 pools; time --dry has 0 clock calls.
+  - The P-core spin reference is `1000000 UNMEASURED DEFAULT:`, and every non-dry `time` is REFUSED until the timing run replaces it.
+  - MEASURE-1: BUSY prefixes the verdict and is refused at ACCEPTANCE; NIVCSW is calibrated. MEASURE-2/3 rows. Rule sha aa50856b5cf79d86.
+  - EMITTED-1 CONFIRMED from asm: gcc-16 reloads m/bb per candidate (2 ldr + 1 movi), clang hoists. The gcc-16 reading is declared as C6N_EMITTED1 (6 cells), not run.
+  - c6selftest --only c6n: 111/0 (m5 and m8 EQUIVALENT with reasons).
+  - The full c6selftest still dies at K187's pre-existing x86 prepare traceback.
