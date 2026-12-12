@@ -29,7 +29,7 @@ Numbers are the measured record in docs/testing.md "The boxes" (MEASURED
 - D45 budgets and load-guard thresholds were calibrated on ubuntubudu (a
   slower Ryzen 5 1600); on this faster box they are ceilings, not floors.
   ONE heavy suite at a time on the box, with 16 threads shared.
-- The other boxes, for pointers only: the Mac (`/Users/fdicostanzo/pcrec`)
+- The other boxes, for pointers only: the Mac (`/Users/claude/pcrec`; Frank 2026-12-12)
   is the hardware-run box (arm64, Apple M1 Max; bare `timeout` is GNU,
   BSD sed silently no-ops GNU-only BRE `\b` `\|`, libpcre2 10.48 is NOT
   the reference so PC-3 reads expected reds, `make test` ~100 min,
