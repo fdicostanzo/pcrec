@@ -37,7 +37,7 @@ pcrec's checks on the search-code kit (`memfn/`, D146/D147;
 - RUNNER PLANTS (the four shell runners: run_proof.sh, run_wreply.sh, memfn/tests' run_g2_win/run_g2_pres): applied ONLY by `tests/lib/plants.py`; `--plant-check` feeds [SABANCHOR]'s plant pass. Add to `plant_spec` AND `PLANTS`, move its PLANT_PINS pin; a mech-shared id: in PLANT_TWINS's literal, its row's arm runs it.
 ### The guarded-bytes check (RQ-3, D155 add. 2)
 - **run_simd_guarded.sh**, **simd_guarded_check.py**, **simd_bounds.tsv** — `make test-memfn-guarded` (in TEST_SECTIONS; mech arm `simdguarded`).
-### The SIMD floor rule, C9-x86 (R-13)
+### The SIMD floor rule, C9 (R-13; per host family since NEON V N2: NOTES.md)
 - SIMD floor: `run_simd_floor.sh` (`make test-memfn-simdfloor`), `simd_floor_check.py`, `simd_levels.c`, `target_text.py`, `libc_census.py`, `simd_accept.tsv`, `run_targets.sh` (`make test-memfn-targets`), `run_d27_region.sh`, `run_d27_frame.sh`, `run_pres_picks.sh`, `run_pr11.sh`. Full entries: NOTES.md "Moved from CLAUDE.md".
 
 ### The position ranking (lane rq2, [MEMFN] RQ-2, D157)

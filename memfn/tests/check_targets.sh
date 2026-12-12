@@ -435,7 +435,7 @@ for l in "${lvls[@]}"; do
     done
 done
 # rule 6's floor per host family (levels of the family the check must reach); rule 3
-declare -A NEEDS_FLOOR=( [MF_FAM_X86_64]=2 [MF_FAM_AARCH64]=0 )   # x86: w16, w32; aarch64: 0 until N2's row, then 1
+declare -A NEEDS_FLOOR=( [MF_FAM_X86_64]=2 [MF_FAM_AARCH64]=1 )   # x86: w16, w32; aarch64: q16 (N2's row; was 0 before it)
 case "$host" in
     ""|MF_NFAMILY) ;;
     *)  if [ -n "${floor[$host]+x}" ] && [ "${#hostlv[@]}" -ge 1 ]; then

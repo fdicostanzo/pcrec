@@ -27,6 +27,8 @@
 # (GCC_CELLS, ART_GCC_CELLS, CONSUMER_CELLS); a clang cell is SKIPPED, counted
 # and printed, only where clang is absent; on another host the x86 cells are
 # SKIPPED and counted. A missing build/pcrec on an x86-64 host is a FAIL.
+# On an arm64/aarch64 host part 4 runs the armv8-a consumer-TU cells instead
+# (gcc = the caller's CC, and Apple clang), their own floor ARM_CONSUMER_CELLS.
 #
 # A TARGET WHOSE FACT ROWS FAILED IS NOT COMPILED (lane simdskip, learnings §3):
 # parts 1-2 are the facts; a compile over a table that already failed its facts
@@ -359,6 +361,32 @@ C
     fi
 elif [ "$host" = x86_64 ]; then
     bad "pcrec artifact cells: no $PCREC_BIN on an x86-64 host (build it: make)"
+elif { [ "$host" = arm64 ] || [ "$host" = aarch64 ]; } && [ -x "$PCREC_BIN" ]; then
+    # The armv8-a CONSUMER-TU cells (neon_v.md 3.8, 8.4; N2): the artifact at
+    # -fmemfn-simd=armv8-a for a V-site pattern carries `#include <arm_neon.h>`
+    # at file scope (armv8-a has no region), and a TU that #includes it and then
+    # uses vld1q_u8 must compile. Own RAN floor, never CONSUMER_CELLS's. gcc is
+    # the caller's CC; clang is Apple's, resolved explicitly (plain `gcc` on the
+    # Mac is Apple clang too).
+    adir="$WORKDIR/armconsumer"; mkdir -p "$adir"
+    ARM_CONSUMER_CELLS=2
+    arm_cc_gcc="${CC:-gcc}"; arm_cc_clang=/usr/bin/clang
+    if "$TIMEOUT_BIN" 60 "$PCREC_BIN" -p rx -fmemfn-simd=armv8-a -o "$adir/a.c" --pattern '[0-9a-f]{32}' 2> "$adir/pc.err" &&
+       grep -q '^#define RX_MEMFN_FORMS "span-vector@q16"' "$adir/a.c"; then
+        printf '%s\n' '#include "a.c"' \
+            'unsigned char arm_use(const unsigned char *p) { return vgetq_lane_u8(vld1q_u8(p), 0); }' > "$adir/use.c"
+        aran=0
+        for cc in "$arm_cc_gcc" "$arm_cc_clang"; do
+            if ! command -v "$cc" >/dev/null 2>&1; then bad "armv8-a consumer cell ($cc): compiler absent"; continue; fi
+            if "$TIMEOUT_BIN" 120 "$cc" -O2 -c -I"$adir" -o "$adir/use.o" "$adir/use.c" 2> "$adir/cc.err"; then
+                aran=$((aran + 1)); ok "armv8-a consumer ($cc): an artifact then vld1q_u8 compiles"
+            else aran=$((aran + 1)); bad "armv8-a consumer ($cc): $(grep -m1 'error' "$adir/cc.err" | head -c 300)"; fi
+        done
+        [ "$aran" -ge "$ARM_CONSUMER_CELLS" ] || bad "RAN floor (armv8-a consumer): $aran cells ran, want $ARM_CONSUMER_CELLS"
+    else bad "armv8-a consumer cells: no q16 V-site artifact: $(head -c 200 "$adir/pc.err")"; fi
+    skip "x86 artifact cells: host is $host (counted: $((ART_GCC_CELLS + CONSUMER_CELLS + 6)))"
+elif [ "$host" = arm64 ] || [ "$host" = aarch64 ]; then
+    bad "pcrec artifact cells: no $PCREC_BIN on an aarch64 host (build it: make)"
 else
     skip "pcrec artifact cells: host is $host, not x86_64 (counted: $((ART_GCC_CELLS + CONSUMER_CELLS + 6)))"
 fi

@@ -188,6 +188,16 @@ static const vrun_ops ops_of[MF_NLEVEL] = {
                      2 /* KA and KB */ },
 };
 
+/* THE LEVELS THE FAMILY SERVES (neon_v.md §4.8, §8.4; r214 ENUM-2): vrun's
+ * and mfind's own declared fact, the levels their rows have a form for,
+ * never derived from whether a spelling exists (vany's `vany_levels`
+ * shape). A level levels.def gains without a vrun form (q16 at armv8-a) is
+ * not served: no row is offered there and the site renders its body. Read
+ * by vrun_render (a row rendered at an unserved level is refused) and by the
+ * presence G2's cell population (memfn/tests/run_g2_pres.sh, from this
+ * line). */
+static const unsigned vrun_levels = (1u << LV_X86_W16) | (1u << LV_X86_W32);
+
 /* T: the highest byte offset from the candidate any term reads (ofsskip.c's
  * `maxk`, [r9 C-1]: defined once, the same derivation). */
 static uint32_t vrun_t(const mf_pred *p)
@@ -342,6 +352,7 @@ static int vrun_render(mf_art *art, const mf_hooks *h, const fn_in *x,
 {
     (void)h;
     const mf_level *lv = kit_level(d->level);
+    if (!(vrun_levels >> d->level & 1)) return kit_fail(art, "vrun: no form at level %s", lv->stamp);
     const vrun_ops *v = &ops_of[d->level];
     const mf_term *t = &x->p->term[0];
     int ka = x->k, k2 = vrun_kb(x, v);

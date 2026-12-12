@@ -129,6 +129,30 @@
 # (block_span.md §8, D155 item 2). The SIMD-off wrapper under gcc -O2 is not timed (r68 F-14; U2b's census
 # is its record); C6c times it under clang -O2 and gcc -Os for [BSPAN-CLANG-DIFF] (it gates nothing).
 #
+# `ver 9` is NEON V's card C6-N `span_vector_neon` (docs/design/memfn/neon_v.md §6.1; unit N2): on ONE pcrec
+# binary at `-fmemfn-simd=armv8-a` (gcc-16 -O2, the Mac: Apple M1 Max, the only arm64 box that runs V), the arm
+# V-N (the default compile: the `q16` block, 16 bytes per trip, `vqtbl2q_u8` over a 256-bit bitmap) against H64
+# (`--memfn=no-span-vector`, inline H64: THE reference arm of the rule's comparison). The ARMS (§6.2): V-N,
+# H64, H64.b (H64's text on its OWN salted layout pool: H64's A/A), V-body (`--memfn=no-span-vector-q16`: today's
+# arm64 SIMD-on wrapper + `__body`; a CHECKED A/A of H64 and the second operand of the real-site TRIGGER's
+# max(V-N/H64, V-N/V-body)), the IDENTITY CHECKS V-off and H64-off (`-fno-memfn-simd`; at armv8-a they time the
+# same two texts as V-body and H64; reported, not gated), and V-N-clang / H64-clang (Apple clang -O2; REPORTED,
+# not gated; V-N-clang's reference is H64-clang). Same population as C6 (block_span.md §8): the 3 real sites
+# (`[0-9a-f]{32}`, `\b[0-9a-f]{32}\b` with `--features all`, `\d{32}`), width 32; window k 16 and 31 at width
+# 32, k 32 and 1000 at width 4095; scan k 24 at width 32, k 64 at width 4095; k 17 at width 32 (the smallest
+# two-block span); every F2-N DIFFERS pattern (§6.4), width 4095. dims, unit, `lengths` `-`, launches 5, rounds 1
+# and `aa_rule` `aa-cell` are C6's; `layer` is a64 rows (`on-a64`, `off-a64`, `on-a64-clang`: unit N4 builds
+# them). THE RULE is the committed memfn/tests/span_forms/c6n_rule.md (it adapts c6_rule.md clause by clause by
+# name, and adds the DARWIN clause, the REFUSED outcome, TRIGGER, READ, FIRES, POPULATION, NARROW-OR-BLOCK, ARM
+# ADOPTION and ACCEPTANCE; written before any timing). `deps` kit:form.span-vector-q16: formhash.c's own
+# instance (window shape, k 31 at armv8-a), a NEW id so x86 C6's `kit:form.span-vector` does not move and an
+# ARM text change stales only this row. VISIBLY UNMEASURED: no set holds a ver-9 row, no box has run it, and
+# cards.py has no Darwin timing path yet (unit N4's: the `on-a64` layer rows, the V-body arm, the Darwin
+# warm-up and quiet sample, the RECORD's added fields, the failing-depth histogram's instrumented build, and
+# the P-core spin reference line that joins c6n_rule.md's block BEFORE any timing). NEON V is a CANDIDATE
+# behind the OFF switch until the pcrec-bench verdict on the Mac (D144 add. 4, D147 add. 8.1: Mac readings are
+# verdict-grade for NEON V's own cells only, with the core-class record, E-core runs refused).
+#
 # Divergence recorded (fdb1_report.md F-B1-6): r17b_prime.md §5.2's card table
 # lists `gstar` with dims form;kind;shape, while §1.3's reader R5 reads
 # `kit.gstar.<liner>.<kind>` (two tokens). The card follows the READER; a
@@ -159,3 +183,4 @@ kit	span_long	7	form;pat;regime;layer	ratio	cards.py C3 k 500,1000 hex|a 1MiB	-	
 kit	span_size	7	form;pat;layer	bytes	cards.py C4 k 32,500,1000,4095 hex|a compile-only	-	1	1	-	-	-	-
 kit	span_engine	7	form;pat;regime	ratio	cards.py C5 C1-C3 patterns engine route 1MiB	-	5	1	aa-cell	-	-	-
 kit	span_vector	8	form;pat;regime;layer	ratio	cards.py C6 (+C6c clang off) V|H64|H64.b real3 w32 k16,31 w4095 k32,1000 scan k24,64 1MiB	-	5	1	aa-cell	-	-	kit:form.span-vector
+kit	span_vector_neon	9	form;pat;regime;layer	ratio	cards.py C6-N (NEON V; V-N|H64|H64.b|V-body) real3 w32 k16,31,17 w4095 k32,1000 scan k24,64 + F2-N DIFFERS w4095 1MiB	-	5	1	aa-cell	-	-	kit:form.span-vector-q16

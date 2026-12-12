@@ -16,6 +16,17 @@ libc_census.py (C11's movers half: an ON artifact equals the default, its
 target's own text aside, exactly where FORMS reads "none"), emit_sweep.py
 (same_but_target). It also holds THE ONE LINE DIFF those checks read
 (diff_records, below; neon_v.md §8.4).
+
+A TARGET WITH NO REGION (armv8-a, the portable target: its declared open and
+close are "", exactly where its `needs` are "", neon_v.md §3.8 P1) has no
+header run: the kit's header facts are plain lines at file scope with the
+prologue's, so nothing is held, nothing moves, and nothing is set aside
+(header_run, moved_headers_aside, moved_out and aside all key on has_region).
+In particular a level's `#include <arm_neon.h>` at a region-less target is
+set aside by NOTHING here: aside() leaves it in the text, which is harmless
+only because that line rides a mover (it is written exactly where a NEON V
+stretch renders, so the artifact differs from the default anyway; C11's
+movers half reads it as a mover, never as a stray line; review r220 gfa-2).
 """
 import os
 import re
@@ -41,13 +52,26 @@ def read_table(levels_bin):
                            'vw': f[5], 'march': f[6], 'stamp': f[7]})
         elif f[0] == 'target':
             text = [bytes.fromhex(x).decode('utf-8') for x in f[4:7]]
+            # `needs` is the dumper's LAST column (appended, NEON V N2), so the
+            # earlier columns' positions are unchanged; None from a dumper
+            # older than the column (emit_sweep builds a BASE tree's), which
+            # C18's empty-region rule refuses
             targets.append({'name': f[1], 'family': f[2], 'features': f[3],
-                            'open': text[0], 'close': text[1], 'guard': text[2]})
+                            'open': text[0], 'close': text[1], 'guard': text[2],
+                            'needs': f[7] if len(f) > 7 else None})
     return levels, targets
 
 
 def tokens(s):
     return set(t for t in s.split(',') if t)
+
+
+def has_region(t):
+    """Whether the target DECLARES a region (its open text is not empty): the
+    shape fact every region reader here keys on. That a region-less target is
+    legal exactly where its needs are empty is C18's rule (the needs column),
+    not this helper's."""
+    return t['open'] != ''
 
 
 def admitted(t, levels):
@@ -72,7 +96,7 @@ def header_run(text, t):
     """The (start, end) span of the `#include <h>` lines directly ahead of t's
     region open (the target's header lines, match_api.md §6.3.10¶15), and
     their header names; (None, None, []) when the open is not there once."""
-    if not t['open'] or text.count(t['open']) != 1:
+    if not has_region(t) or text.count(t['open']) != 1:
         return None, None, []
     end = start = text.index(t['open'])
     names = []
@@ -254,7 +278,7 @@ def moved_out(toff, ton, t):
     repeated inside the region; match_api.md §6.3.10¶15): each OFF line the
     ON text lacks (a line diff) that includes a header ON includes ahead of
     t's region open. `toff` unchanged where ON has no open."""
-    if not t['open'] or ton.count(t['open']) != 1:
+    if not has_region(t) or ton.count(t['open']) != 1:
         return toff
     ahead = set(HEADER_LINE.findall(ton[:ton.index(t['open'])]))
     if not ahead:
@@ -282,10 +306,15 @@ def target_of(text, targets):
 def aside(text, targets):
     """`text` with its target's own text set aside: the header lines ahead of
     the region and the pieces cut, the TARGETS / SIMD_GUARDED_BYTES stamp
-    lines dropped. None when the TARGETS stamp names no row."""
+    lines dropped. None when the TARGETS stamp names no row. At a target with
+    NO region nothing but the guard and the two stamps is set aside: its header
+    lines are plain file-scope lines (a level's `<arm_neon.h>` among them; it
+    rides a mover, module docstring; review r220 gfa-2)."""
     t = target_of(text, targets)
     if t is None:
         return None
+    if not has_region(t):
+        return TARGET_STAMPS.sub('', cut(text, t))
     start, end, _ = header_run(text, t)
     if start is not None:
         text = text[:start] + text[end:]

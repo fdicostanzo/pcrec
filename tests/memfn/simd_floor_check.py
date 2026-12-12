@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tests/memfn/simd_floor_check.py -- C18, THE FLOOR RULE and the
-scaffolding lint, plus C9-x86 ([MEMFN] R4e' batch 1, request R-13;
+scaffolding lint, plus C9 ([MEMFN] R4e' batch 1, request R-13;
 docs/design/memfn/integration.md §R4.9.2.3's floor rule and §R4.9.8's C18
 and C9-x86 rows, as amended by D155; re-aimed for the target seam, units
 U2+U3, docs/design/memfn/target_seam.md §6-§8, lane u3floor). Driven by
@@ -23,14 +23,19 @@ target joins). Admission is recomputed HERE from the table's facts (a level
 of T's family whose needs T's features supply), never read from the kit's
 gate. Every ON artifact carries scaffolding; a MOVER is a cell whose ON text,
 the scaffolding and the moved stamps aside, differs from OFF. Its SIMD FUNCs
-are the selectors whose one call names a level helper `<fn>__w<VW>`. Per
-target, movers, SIMD FUNCs and the selectors calling each admitted level
-are printed with a literal floor (K35). On every cell:
+are the selectors whose one call names a level helper `<fn>__<stamp>`, the
+stamp one of the dumper's (the regexes are BUILT from the table's stamps and
+every helper name is READ with its stamp, never built from a width; NEON V
+N2, neon_v.md §8.4). Per target, movers, SIMD FUNCs and the selectors calling
+each admitted level are printed with a literal floor (K35). On every cell:
 
   scaffolding lint, PLACEMENT: the TARGETS stamp reads "FAMILY:T"; the
-      family guard occurs once, ahead of every `#include`; the region open
+      family guard occurs once, ahead of every `#include` and every function
+      body; where T DECLARES a region (its open text is not empty) the open
       and close occur once each, in that order, and every function body and
-      initializer of the file lies between them.
+      initializer of the file lies between them. A target with no region
+      (armv8-a) is legal exactly where its needs are empty: the dumper's
+      appended `needs` column, never "open is empty" (neon_v.md §3.8).
   scaffolding lint, EXCLUSIVITY: with those three texts cut out (exactly the
       kit's declared spellings, from the dumper), the lines ON inserts over
       OFF hold no preprocessor line but `#include <H>` for an ADMITTED
@@ -39,7 +44,7 @@ are printed with a literal floor (K35). On every cell:
       deletes no line but the moved stamps (`<P>_TARGETS`, `<P>_MEMFN_FORMS`,
       `<P>_SIMD_GUARDED_BYTES`) and, per SIMD FUNC, its one
       `    return <fn>__body(<args>);`, replaced by the same call to
-      `<fn>__w<VW>` with VW an admitted level's width; the inserted lines'
+      `<fn>__<stamp>` with an admitted level's stamp; the inserted lines'
       bytes (stamps aside) equal the ON artifact's `<P>_SIMD_GUARDED_BYTES`
       exactly (pcrec's sink counts what the kit bracketed plus the guard and
       region; this script counts the diff).
@@ -50,32 +55,44 @@ compound part's own <string.h>, moved there: match_api.md §6.3.10¶15) is set
 aside on every leg (target_text.moved_headers_aside), and OFF's own copy of
 it, which ON no longer repeats inside the region, with it (moved_out); C9
 compiles the artifact as emitted.
-On every mover additionally:
-  (b) PREPROCESSED: `gcc -E -P` of OFF and ON, diffed, deletes exactly the one
+On every mover of a target of the HOST's family additionally (the
+TOOLCHAIN-BOUND legs; another family's are SKIPPED and COUNTED, never a FAIL:
+its compiler cannot build the text here, the family guard refuses it;
+neon_v.md §8.4 rule 8 and its C18 row):
+  (b) PREPROCESSED: `$CC -E -P` of OFF and ON, diffed, deletes exactly the one
       `return <fn>__body(...)` line per SIMD FUNC (a macro in the inserted
       text that rewrites the scalar floor shows as more).
-  C9-x86: the ON artifact compiles -Wall -Wextra -Werror with no -march and
-      at x86-64, x86-64-v2, sandybridge, x86-64-v3, x86-64-v4 and
-      -mgeneral-regs-only; at -O0 each SIMD FUNC's called helper is defined
-      in the object (read with nm) at EVERY cell: the region, not the
-      consumer's flags, supplies the ISA.
+  C9: the ON artifact compiles -Wall -Wextra -Werror at each of its family's
+      cells (C9_MARCH) by each of its family's compilers: amd64 by $CC with
+      no -march and at x86-64, x86-64-v2, sandybridge, x86-64-v3, x86-64-v4
+      and -mgeneral-regs-only; arm64 by gcc-16 AND Apple clang (two cells
+      each, C9_ARM64_COMPILERS) with no -march and at armv8-a, armv8.2-a and
+      -mcpu=apple-m1. At -O0 each SIMD FUNC's called helper is defined in the
+      object at EVERY cell: the region (or, at a region-less target, the
+      family's own baseline), not the consumer's flags, supplies the ISA.
+      Symbols through ONE helper that strips the object format's prefix
+      (Mach-O `_`; defined_syms), the disassembly one whole-object `objdump
+      -d` cut per symbol here (no `--disassemble=`), any tool rc but 0 a FAIL.
       A selector whose own head says `always_inline` (the vector span's,
       R-47 U3, docs/design/memfn/block_span.md §10.2) takes the -O0 RULE
       instead: no symbol of its family (`<fn>`, `<fn>__*`) is defined, and
-      each function calling it holds a `pshufb` (any register width); its
-      control, judged by that rule ALONE, is an in-script plant (the level
-      helper's pshufb replaced, text-neutral; V_O0_CONTROL; mech row S3516
-      disables the rule).
+      each function calling it holds its family's LEVEL INSTRUCTION (amd64
+      `pshufb`, any register width; arm64 `tbl`); its control, judged by that
+      rule ALONE and required to red for the RIGHT reason (a defined caller
+      holding no level instruction), is an in-script plant per family (the
+      level helper's instruction replaced, text-neutral; V_O0_CONTROL; mech
+      row S3516 disables the rule).
       A -O0 compile that fails or times out is an issue for EVERY selector,
       the always_inline ones included (o0_compile_issues; mech row S3517).
       Mech row S3515 plants the same `__w32` in the emitter: both the V head
       leg and this rule reject it, so it proves the suite, not either leg.
 THE HEAD FAMILY (U3): a SELECTOR or HELPER head is `static inline`, an optional
 `__attribute__((...))` naming always_inline and/or unused, then `size_t` or
-`int`; a HELPER is `<fn>__w<VW>` or the block helper `<fn>__w<VW>_b`. The
+`int`; a HELPER is `<fn>__<stamp>` or the block helper `<fn>__<stamp>_b`. The
 vector span's functions (`<p>_mf<h>_vs<j>` and its parts) carry their declared
 heads (`V head`: always_inline, `__body` also unused; review r75 CHECKS-8),
-with one planted control (V_PLANTS) on a clean V mover at V_CONTROL_TARGETS.
+with one planted control (V_PLANTS) on a clean V mover at each family's
+V_CONTROL_TARGETS target (x86-64-v3, armv8-a).
 
 THE LINE DIFF every leg reads is target_text.diff_records (GNU diff where it is
 GNU, else the config-isolated git branch; a tool rc but 0/1 is a FAIL), and its
@@ -87,7 +104,8 @@ CONTROLS, on every run: each target's first mover is judged again with one
 plant at a time (a stray `#pragma` outside the region, the region close
 dropped, the guard moved after an `#include`, a stray `#if` around a level
 include inside the region, a scalar floor call deleted); each must be
-rejected by the leg it names. The lint's SPELLINGS share a source with the
+rejected by the leg it names; a plant that edits the region's open or close is
+N/A at a target that declares none, and counted. The lint's SPELLINGS share a source with the
 emitter by design (the kit's table: the check holds placement and
 exclusivity, not the text); the compiler is their control (C9 here,
 run_targets.sh's stripped-region refusal). The kit's `moved`, FORMS and
@@ -98,7 +116,9 @@ import argparse
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 import concurrent.futures
 import os
+import platform
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -112,7 +132,7 @@ import emit_sweep as es  # noqa: E402
 import routing_shape  # noqa: E402
 import span_pins  # noqa: E402
 from target_text import (DiffError, admitted, cut, diff_branch, diff_lines, diff_records,  # noqa: E402
-                         moved_headers_aside, moved_out, read_table)
+                         has_region, moved_headers_aside, moved_out, read_table)
 
 # Floors per target, pinned AT the measure (deterministic counts of emitted
 # text). History of the pre-seam single count: 44 at w16 (R-13); 33 at D172
@@ -124,39 +144,50 @@ FLOORS = {
     # target: (movers, SIMD FUNCs, {level stamp: selectors calling it})
     'x86-64': (74, 74, {'w16': 74}),
     'x86-64-v3': (105, 105, {'w32': 105}),
+    'armv8-a': (32, 32, {'q16': 32}),
 }
+# NEON V N2 pin, at the measure (lane neonn2, 2026-12-11, the Mac, `make CC=gcc-16
+# test-memfn-simdfloor`: "armv8-a: movers 32, SIMD FUNCs 32, selectors per level q16=32"):
+# armv8-a's movers are the vector span's alone (vrun and vany serve no arm64 level), the
+# V sites of tests/memfn/span_seed.rxt plus the armv8-a span NAMED witness.
 # R-47 U4 re-pin, at the measure (lane bsu4p, 2026-11-22, 5700 corpus patterns x 2 engines + the
 # named witnesses): x86-64 74 (the corpus grew since the 55 above; the vector span adds none: it
 # renders no mover there, block_span.md §11); x86-64-v3 105 = those 74 + the 28 vector span sites
 # of tests/memfn/span_seed.rxt at the default engine + the 3 span NAMED witnesses.
-LEVELS_FLOOR = 2       # mf_levels() rows: w16, w32 (R-13)
-TARGETS_FLOOR = 2      # targets whose family has a level (U2)
+LEVELS_FLOOR = 3       # mf_levels() rows: w16, w32 (R-13), q16 (NEON V N2)
+TARGETS_FLOOR = 3      # targets whose family has a level (U2; armv8-a from NEON V N2)
 # NAMED is (name, pattern, extra flags [, targets]): the optional fourth column names the
-# targets a witness is NAMED at (None: every target). The vector span's three witnesses
-# are NAMED at x86-64-v3 ONLY: x86-64 renders no V mover (§11), so a span witness there
-# would read "NOT a mover" on correct text (R-47 U4, block_span.md §10.2 [R71-1]).
+# targets a witness is NAMED at (None: every target). The vector span's witnesses are
+# NAMED per FAMILY at the family's span target: x86-64-v3 (x86-64 renders no V mover,
+# §11, so a span witness there would read "NOT a mover" on correct text; R-47 U4,
+# block_span.md §10.2 [R71-1]) and armv8-a (NEON V N2, neon_v.md §8.3).
 NAMED = [
     # `(?i)cat` is a fixed-width `cover` artifact by default (D172 S3); since code
     # review r1 C1 its window search's SIMD FUNC is fn-pair's again, on the DEFAULT
     # path (S3 had moved the witness under `--memfn=no-window-search`)
-    ('mod-i (DFA, ASSIGN)', '(?i)cat', []),
-    ('union-select (DFA)', '(?i)union.*?select.*?from', []),
-    ('union-select (no-DFA, ON_MISS)', '(?i)union.*?select.*?from', ['--engine=vm']),
+    ('mod-i (DFA, ASSIGN)', '(?i)cat', [], ('x86-64', 'x86-64-v3')),
+    ('union-select (DFA)', '(?i)union.*?select.*?from', [], ('x86-64', 'x86-64-v3')),
+    ('union-select (no-DFA, ON_MISS)', '(?i)union.*?select.*?from', ['--engine=vm'], ('x86-64', 'x86-64-v3')),
     # [RUN-POS-SET] S2 re-aim (PCREC_MAX_REQ_RUN_POS_SET 2 -> 128): `\d+` and
     # `(a|b)+` became run POSITIONS (`[30-39]`, `[41426162]` joined the
     # caseless cat run), which left both bins unreached; `.` (255 members)
     # stays outside the run, so the run is the cube pair cat again.
-    ('no-DFA ON_MISS', '(?i).+cat', ['--engine=vm']),
-    ('VM hybrid', '(?i)(.)+cat', []),
+    ('no-DFA ON_MISS', '(?i).+cat', ['--engine=vm'], ('x86-64', 'x86-64-v3')),
+    ('VM hybrid', '(?i)(.)+cat', [], ('x86-64', 'x86-64-v3')),
     # R-47 U4: the vector span's three witnesses (block_span.md §10.2): HORS k 16 at B 16,
     # R7w k 24 at B 16, and HORS k 40 at width 4095, the one B = 32 witness
     ('span HORS k16 (B16)', '[0-9a-f]{17}', [], ('x86-64-v3',)),
     ('span R7w k24 (B16)', '[0-9]{25}', [], ('x86-64-v3',)),
     ('span HORS k40 (B32)', '[0-9a-f]{41}', ['--window-search-width=4095'], ('x86-64-v3',)),
+    # NEON V N2 (neon_v.md §8.3): the armv8-a witness, HORS k 16 at q16 (B 16)
+    ('span HORS k16 (q16)', '[0-9a-f]{17}', [], ('armv8-a',)),
 ]
-# the three span witnesses' LITERAL floor, written before the build: SIMD FUNCs that are
-# the vector span's (always_inline selector), one `vs0` selector each, at x86-64-v3
-SPAN_NAMED_FLOOR = 3
+# The batch-1 witnesses (vrun/window routes) name the amd64 targets: no arm64 level
+# serves those forms (vrun_levels / vany_levels, neon_v.md §4.7), so at armv8-a they
+# are no mover by design and are not NAMED there.
+# the span witnesses' LITERAL floor per family's span target, written before the build:
+# SIMD FUNCs that are the vector span's (always_inline selector), one `vs0` selector each
+SPAN_NAMED_FLOOR = {'x86-64-v3': 3, 'armv8-a': 1}
 # [COMPOUND] the artifact's own stamp lines: a compound's .c also carries its
 # PARTS' lines under `<prefix>__<role>` (match_api.md §3.7¶1, not contract),
 # and an artifact prefix never contains `__` (cli.md §1.6¶2's `parts` row).
@@ -166,10 +197,24 @@ GUARDED = re.compile(r'^#define (?:(?!__)\w)+_SIMD_GUARDED_BYTES (0x[0-9a-f]+)UL
 # THE HEAD FAMILY (R-47 U3, block_span.md §10.2 [R71-4]): `static inline`, then an
 # optional `__attribute__((...))` naming `always_inline` and/or `unused`, then
 # `size_t` (ofsskip's FUNC) or `int` (the vector span's selector `<p>_mf<h>_vs<j>`).
-# A HELPER is `<fn>__w<VW>` or the level's block helper `<fn>__w<VW>_b` [R-10].
+# A HELPER is `<fn>__<stamp>` or the level's block helper `<fn>__<stamp>_b` [R-10],
+# its STAMP one of the table's (neon_v.md §8.4 rule 7: tokens, distinct): the
+# regexes are BUILT from the dumper's stamps (set_stamps), never `__w(\d+)`, and
+# every helper name below is READ with its stamp, never synthesised from a width.
 HEAD = r'^static inline (?:__attribute__\(\((?P<attr>(?:always_inline|unused)(?:, (?:always_inline|unused))?)\)\) )?(?:size_t|int) '
-SELECTOR = re.compile(HEAD + r'(?P<fn>\w+)\([^)]*\)\n\{\n    return (?P<callee>\w+)__w(?P<vw>\d+)\(.*\);\n\}$', re.M)
-HELPER = re.compile(HEAD + r'(\w+)__w(\d+)(?:_b)?\(', re.M)
+SELECTOR = HELPER = None   # set_stamps
+STAMP_TOKEN = re.compile(r'^[a-z0-9]+$')
+
+
+def set_stamps(levels):
+    """Build SELECTOR and HELPER from the table's level stamps (longest first)."""
+    global SELECTOR, HELPER
+    alt = '|'.join(re.escape(s) for s in sorted({l['stamp'] for l in levels}, key=lambda x: (-len(x), x)))
+    SELECTOR = re.compile(HEAD + r'(?P<fn>\w+)\([^)]*\)\n\{\n    return (?P<callee>\w+)__(?P<stamp>%s)\(.*\);\n\}$'
+                          % alt, re.M)
+    HELPER = re.compile(HEAD + r'(\w+)__(%s)(?:_b)?\(' % alt, re.M)
+
+
 # CHECKS-8 (review r75): the vector span's functions, by NAME (`<p>_mf<h>_vs<j>` and
 # its parts), each with its declared head: `always_inline` and `int`, `__body`
 # also `unused` (block_span.md §5: its OFF and ON head lines are one line).
@@ -177,12 +222,38 @@ VHEAD = re.compile(r'^static inline (?:__attribute__\(\(([^)]*)\)\) )?(\w+) (\w+
 # A V selector's -O0 path is fixed by ITS head (always_inline): the call site of
 # the selector, its CALLER, is found in the text (a column-0 definition line).
 DEF_LINE = re.compile(r'^[A-Za-z_][\w \*]*?\b(\w+)\(')
-PSHUFB = re.compile(r'\bv?pshufb\b')
 BODY_OPEN = re.compile(r'^(\{|\S.*= \{$)', re.M)
 FLOOR_CALL = re.compile(r'^    return (\w+)__body\((.*)\);$')
-LEVEL_CALL = re.compile(r'^    return (\w+)__w(\d+)\((.*)\);$')
-C9_MARCH = [[], ['-march=x86-64'], ['-march=x86-64-v2'], ['-march=sandybridge'],
-            ['-march=x86-64-v3'], ['-march=x86-64-v4'], ['-mgeneral-regs-only']]
+
+# PER FAMILY, the check's OWN columns (never the kit's table; neon_v.md §8.4):
+# the host family by the machine (HOST_FAMILY_OF), each family's C9 cells and the
+# compilers that compile them, and the -O0 rule's LEVEL INSTRUCTION. A cell of
+# another family than the host's is SKIPPED and COUNTED (its compiler cannot
+# build it here: the family guard refuses it), never a FAIL: the text legs run
+# on every host, the toolchain-bound legs ((b), C9, the -O0 rule and its
+# control) only for the host family's targets.
+HOST_FAMILY_OF = {'x86_64': 'amd64', 'amd64': 'amd64', 'arm64': 'arm64', 'aarch64': 'arm64'}
+C9_MARCH = {
+    'amd64': [[], ['-march=x86-64'], ['-march=x86-64-v2'], ['-march=sandybridge'],
+              ['-march=x86-64-v3'], ['-march=x86-64-v4'], ['-mgeneral-regs-only']],
+    'arm64': [[], ['-march=armv8-a'], ['-march=armv8.2-a'], ['-mcpu=apple-m1']],
+}
+# Rule 8 (a): the compilers come from the CALLER: amd64 takes CC (the house
+# build's); the arm64 cells name gcc-16 AND Apple clang explicitly, two cells
+# each, never the one bare `gcc` (on the Mac that is Apple clang).
+C9_ARM64_COMPILERS = ('gcc-16', '/usr/bin/clang')
+LEVEL_INSN = {'amd64': ('pshufb', re.compile(r'\bv?pshufb\b')),   # any register width: B 16 is xmm only
+              'arm64': ('tbl', re.compile(r'\btbl\b'))}           # `tbl v.16b` / Apple's `tbl.16b`
+# K35 floors of the toolchain-bound population, per HOST family, literal: C9
+# compile cells (compiler x cell x mover) and (b) cells run. arm64 measured on the
+# Mac (NEON V N2, lane neonn2, 2026-12-11, `make CC=gcc-16 test-memfn-simdfloor`: "arm64 (host
+# family): (b) 32 cells run, C9 256 compile cells run") less ~10% (256 -> 230, 32 -> 29); amd64 DERIVED from the
+# FLOORS rows (x86-64 74 + x86-64-v3 105 movers, x 7 cells x 1 compiler), the
+# measure OWED on the dev box.
+TOOL_FLOORS = {
+    'amd64': {'C9 cells': 1253, '(b) cells': 179},
+    'arm64': {'C9 cells': 230, '(b) cells': 29},
+}
 
 
 # K177 (limits.md 8.5 para 3b): a VM artifact that declined its DFA over the
@@ -219,18 +290,19 @@ def sh(cmd, timeout=120, **kw):
 
 
 def text_legs(toff, ton, t, adm, aside=0):
-    """The text-only legs on one cell: (mover, {fn: vw}, [issue])."""
+    """The text-only legs on one cell: (mover, {fn: stamp}, [issue])."""
     issues = fig_issues(toff, ton)
     toff, ton = fig_norm(toff), fig_norm(ton)
     fam_target = '%s:%s' % (t['family'], t['name'])
-    vws = {l['vw'] for l in adm}
+    stamps = {l['stamp'] for l in adm}
     headers = {l['header'] for l in adm}
-    # PLACEMENT
+    # PLACEMENT: the guard always; the region's open and close only where the
+    # target DECLARES one (neon_v.md §3.8: an empty open would count len+1)
     tg = TARGETS.findall(ton)
     if tg != [fam_target]:
         issues.append('placement: TARGETS stamp(s) %r, expected [%r]' % (tg, fam_target))
     spans = {}
-    for what in ('guard', 'open', 'close'):
+    for what in (('guard', 'open', 'close') if has_region(t) else ('guard',)):
         n = ton.count(t[what])
         if n != 1:
             issues.append('placement: the %s text occurs %d times, expected once' % (what, n))
@@ -242,6 +314,9 @@ def text_legs(toff, ton, t, adm, aside=0):
         inc = re.search(r'^#\s*include\b', ton, re.M)
         if inc and inc.start() < spans['guard'][0]:
             issues.append('placement: an #include precedes the family guard: %r' % inc.group(0))
+        body = BODY_OPEN.search(ton)
+        if body and body.start() < spans['guard'][0]:
+            issues.append('placement: a body precedes the family guard')
     if 'open' in spans and 'close' in spans:
         if spans['open'][1] > spans['close'][0]:
             issues.append('placement: the region closes before it opens')
@@ -259,11 +334,12 @@ def text_legs(toff, ton, t, adm, aside=0):
             mi = re.match(r'^#include <([^>]*)>$', l)
             if not mi or mi.group(1) not in headers:
                 issues.append('guard lint: %r inserted' % l[:100])
-    for _, fn, vw in HELPER.findall(ton):
-        if vw not in vws:
-            issues.append('guard lint: helper %s__w%s is no admitted level' % (fn, vw))
-    # (c) the deletions: stamps, and one floor call per SIMD FUNC, replaced
-    sel = {m.group('fn'): m.group('vw') for m in SELECTOR.finditer(ton) if m.group('callee') == m.group('fn')}
+    for _, fn, st in HELPER.findall(ton):
+        if st not in stamps:
+            issues.append('guard lint: helper %s__%s is no admitted level' % (fn, st))
+    # (c) the deletions: stamps, and one floor call per SIMD FUNC, replaced;
+    # sel maps each SIMD FUNC to the STAMP its call names (read, never built)
+    sel = {m.group('fn'): m.group('stamp') for m in SELECTOR.finditer(ton) if m.group('callee') == m.group('fn')}
     # CHECKS-8: every vector span function's head is the declared one
     for m in VHEAD.finditer(ton):
         want = 'always_inline, unused' if m.group(4) == '__body' else 'always_inline'
@@ -278,12 +354,12 @@ def text_legs(toff, ton, t, adm, aside=0):
             issues.append('(c) a deleted line that is no SIMD FUNC\'s floor call: %r' % l[:80])
             continue
         replaced[m.group(1)] = m.group(2)
-    for fn, vw in sorted(sel.items()):
-        if vw not in vws:
-            issues.append('(c) %s calls __w%s, no admitted level' % (fn, vw))
+    for fn, st in sorted(sel.items()):
+        if st not in stamps:
+            issues.append('(c) %s calls __%s, no admitted level' % (fn, st))
         if fn not in replaced:
             issues.append('(c) SIMD FUNC %s replaced no floor call' % fn)
-        elif '    return %s__w%s(%s);' % (fn, vw, replaced[fn]) not in ins_code:
+        elif '    return %s__%s(%s);' % (fn, st, replaced[fn]) not in ins_code:
             issues.append('(c) %s\'s level call does not forward its floor call\'s arguments' % fn)
     rdele, rins = diff_lines(toff, ton)
     # `aside`: the moved header lines' bytes (moved_headers_aside), guarded text too
@@ -323,32 +399,98 @@ def callers_of(ton, fn):
     return out
 
 
-def o0_inline_issues(ton, sel, obj, cell):
+class ToolError(RuntimeError):
+    """A box tool (nm, objdump) exited other than 0: a FAIL, never an empty
+    listing (neon_v.md §8.4 rule 8 (d))."""
+
+
+def _tool(name):
+    """A box tool, by the caller's env (NM, OBJDUMP) or else by its name,
+    resolved to a path once (printed by main)."""
+    return shutil.which(os.environ.get(name.upper(), name)) or os.environ.get(name.upper(), name)
+
+
+NM, OBJDUMP = _tool('nm'), _tool('objdump')
+
+
+def sym_prefix(obj):
+    """The object format's global symbol prefix, by the object's own magic
+    (never the host): Mach-O `_`, ELF none."""
+    with open(obj, 'rb') as f:
+        magic = f.read(4)
+    return '_' if magic in (b'\xcf\xfa\xed\xfe', b'\xce\xfa\xed\xfe', b'\xfe\xed\xfa\xcf', b'\xfe\xed\xfa\xce') else ''
+
+
+def _unprefix(name, pfx):
+    return name[len(pfx):] if pfx and name.startswith(pfx) else name
+
+
+def defined_syms(obj, kinds='tT'):
+    """THE ONE SYMBOL HELPER (rule 8 (b)): the names `nm` lists as defined text
+    symbols of `kinds` in obj, the object format's prefix stripped, so every
+    name compare below is format-blind. A tool rc other than 0 raises."""
+    r = subprocess.run([NM, obj], capture_output=True, text=True)
+    if r.returncode:
+        raise ToolError('%s %s exited %d: %s' % (NM, obj, r.returncode, r.stderr[-200:]))
+    pfx = sym_prefix(obj)
+    return {_unprefix(m.group(2), pfx)
+            for m in re.finditer(r'^\S* *([A-Za-z]) (\S+)$', r.stdout, re.M) if m.group(1) in kinds}
+
+
+DIS_LABEL = re.compile(r'^[0-9a-fA-F]+ <([^>]+)>:$')
+
+
+def disassembly(obj):
+    """{symbol: its instruction lines}: ONE whole-object `objdump -d
+    --no-show-raw-insn` (rule 8 (c): no `--disassemble=`, which LLVM's objdump
+    refuses), cut per symbol at its label by this check, the prefix stripped."""
+    r = subprocess.run([OBJDUMP, '-d', '--no-show-raw-insn', obj], capture_output=True, text=True)
+    if r.returncode:
+        raise ToolError('%s -d %s exited %d: %s' % (OBJDUMP, obj, r.returncode, r.stderr[-200:]))
+    pfx = sym_prefix(obj)
+    out, cur = {}, None
+    for ln in r.stdout.split('\n'):
+        m = DIS_LABEL.match(ln.strip())
+        if m:
+            cur = _unprefix(m.group(1), pfx)
+            out.setdefault(cur, [])
+        elif cur is not None:
+            out[cur].append(ln)
+    return out
+
+
+def o0_inline_issues(ton, sel, obj, cell, fam):
     """The -O0 rule for a selector whose head says always_inline (block_span.md
     §10.2 [R-7, R-8]): in the -O0 object (1) NO symbol of the selector's family
     (`<fn>`, `<fn>__*`) is defined, and (2) each function calling the selector
-    holds at least one `pshufb` (`pshufb` or `vpshufb`, any register width: the
-    B = 16 rung is xmm only). Its control, a level helper holding no
-    shuffle (leg 2), is the in-script V_O0_CONTROL (mech row S3516)."""
+    holds at least one of its family's LEVEL INSTRUCTION (LEVEL_INSN: amd64
+    `pshufb` or `vpshufb`, any register width, the B = 16 rung being xmm only;
+    arm64 `tbl`). Its control, a level helper holding no such instruction (leg
+    2), is the in-script V_O0_CONTROL (mech row S3516). Symbols by the one
+    helper, the disassembly whole-object and cut here (rule 8)."""
     issues = []
-    syms = subprocess.run(['nm', obj], capture_output=True, text=True).stdout
-    defined = set(re.findall(r' [tT] (\w+)$', syms, re.M))
+    insn, insn_re = LEVEL_INSN[fam]
+    try:
+        defined = defined_syms(obj)
+        dis = disassembly(obj)
+    except ToolError as e:
+        return ['C9 %s -O0: %s' % (cell, e)]
     for fn in sorted(always_inline_sel(ton) & set(sel)):
-        fam = sorted(s for s in defined if s == fn or s.startswith(fn + '__'))
-        if fam:
-            issues.append('C9 %s -O0: %s is always_inline, yet its family defines %s' % (cell, fn, ', '.join(fam)))
+        famsyms = sorted(s for s in defined if s == fn or s.startswith(fn + '__'))
+        if famsyms:
+            issues.append('C9 %s -O0: %s is always_inline, yet its family defines %s' % (cell, fn, ', '.join(famsyms)))
         who = sorted(callers_of(ton, fn) & defined)
         if not who:
             issues.append('C9 %s -O0: no defined function calls %s' % (cell, fn))
         for c in who:
-            d = subprocess.run(['objdump', '-d', '--no-show-raw-insn', '--disassemble=' + c, obj],
-                               capture_output=True, text=True).stdout
-            if not PSHUFB.search(d):
-                issues.append('C9 %s -O0: %s, which calls %s, holds no pshufb' % (cell, c, fn))
+            if c not in dis:
+                issues.append('C9 %s -O0: %s is defined, yet the disassembly has no label for it' % (cell, c))
+            elif not any(insn_re.search(l) for l in dis[c]):
+                issues.append('C9 %s -O0: %s, which calls %s, holds no %s' % (cell, c, fn, insn))
     return issues
 
 
-def o0_compile_issues(r, sel, cell, obj, ton):
+def o0_compile_issues(r, sel, cell, obj, ton, fam):
     """The -O0 leg of C9 for one cell, from its compile result `r` (None: timed
     out). A compile that did not succeed is an issue for EVERY selector, the
     always_inline ones too (their symbols are never defined at -O0, so the
@@ -358,7 +500,7 @@ def o0_compile_issues(r, sel, cell, obj, ton):
         why = 'timeout' if r is None else 'rc %d: %s' % (r.returncode, r.stderr.decode(errors='replace')[-200:])
         return ['C9 %s: %s: the -O0 compile failed (%s)' % (cell, fn, why) for fn in sorted(sel)] \
             or ['C9 %s: the -O0 compile failed (%s)' % (cell, why)]
-    return o0_inline_issues(ton, sel, obj, cell)
+    return o0_inline_issues(ton, sel, obj, cell, fam)
 
 
 # the planted controls: (name, the leg that must reject it, plant(ton, t))
@@ -373,15 +515,21 @@ def _stray_if(ton, t):
     return ton[:m.start()] + '#if 1\n' + m.group(0) + '#endif\n' + ton[m.end():]
 
 
+# Each plant is (name, the leg that must reject it, plant(ton, t), edits the
+# region): a plant that edits the region's open or close is N/A at a target that
+# declares no region (armv8-a; neon_v.md §8.4's C18 row) and is COUNTED as such,
+# never "did not apply" and never silently dropped.
 PLANTS = [
     ('a stray #pragma outside the region', 'guard lint',
-     lambda ton, t: ton.replace(t['open'], '#pragma GCC optimize("O3")\n' + t['open'], 1)),
-    ('the region close dropped', 'placement', lambda ton, t: ton.replace(t['close'], '', 1)),
-    ('the guard after an #include', 'placement', _move_guard),
-    ('a stray #if around a level include', 'guard lint', _stray_if),
+     lambda ton, t: ton.replace(t['open'], '#pragma GCC optimize("O3")\n' + t['open'], 1), True),
+    ('the region close dropped', 'placement', lambda ton, t: ton.replace(t['close'], '', 1), True),
+    ('the guard after an #include', 'placement', _move_guard, False),
+    ('a stray #if around a level include', 'guard lint', _stray_if, False),
+    # the first line of the first scalar floor `__body` of any head (ofsskip's
+    # `size_t`, the vector span's always_inline `int`, N2: armv8-a's movers are V)
     ('a line of a scalar floor deleted', '(c)',
-     lambda ton, t: re.sub(r'^(static inline size_t \w+__body\(.*\)\n\{\n).*\n', r'\1', ton,
-                           count=1, flags=re.M)),
+     lambda ton, t: re.sub(r'^(static inline (?:__attribute__\(\([^)]*\)\) )?(?:size_t|int) \w+__body\(.*\)\n\{\n).*\n',
+                           r'\1', ton, count=1, flags=re.M), False),
 ]
 
 # the vector span's planted control (CHECKS-8), on a target's first clean V mover:
@@ -392,18 +540,52 @@ V_PLANTS = [
      lambda ton, t: re.sub(r'(?m)^(static inline __attribute__\(\()always_inline, (unused\)\) int \w+_mf\d+_vs\d+__body\()',
                            r'\1\2', ton, count=1)),
 ]
-# the -O0 rule's own control (CHECKS-1), judged by o0_inline_issues ALONE, on the
-# same clean V mover: every head stays as emitted, but the level helper's
-# `_mm_shuffle_epi8` becomes `_mm_packus_epi16` (same arity, same 16 characters),
-# so at -O0 the function calling the selector holds no pshufb (rule leg 2) while
-# the text legs, (c)'s byte count included, see nothing. Applied to the artifact
-# as emitted (it is compiled) and to the preprocessed text the text legs read,
-# at the V_CONTROL_TARGETS' own -march.
-V_O0_CONTROL = ("the level helper's pshufb replaced by a packuswb",
-                lambda raw: raw.replace('_mm_shuffle_epi8(', '_mm_packus_epi16('))
-# the targets whose population must hold a clean V mover for V_PLANTS (K35): the
-# 32-byte one; at x86-64 (w16 only) the V selector calls `__body` (no mover)
-V_CONTROL_TARGETS = ('x86-64-v3',)
+# the -O0 rule's own control (CHECKS-1), PER FAMILY, judged by o0_inline_issues
+# ALONE, on the family's control target's first clean V mover: every head stays
+# as emitted, but the level instruction leaves the level helper, by a rename of
+# the same length, so the text legs ((c)'s byte count included) see nothing
+# while at -O0 the function calling the selector holds no level instruction
+# (rule leg 2). Applied to the artifact as emitted (it is compiled) and to the
+# preprocessed text the text legs read, at the control target's own -march.
+#  amd64: `_mm_shuffle_epi8` becomes `_mm_packus_epi16` (same arity, 16 chars).
+#  arm64: both table lookups (`vqtbl2q_u8`, `vqtbl1q_u8`: each is a `tbl`) become
+#   SCALAR STAND-INS of the same name length and signature (`vqsca2q_u8`,
+#   `vqsca1q_u8`), defined in a header the compile force-includes (`-include`),
+#   so the artifact's bytes stay neutral: a byte loop, which -O0 never vectorises.
+#   The design names `vqtbl2q_u8(` alone; its `vqtbl1q_u8` sibling also emits a
+#   `tbl`, so both are stood in (one alone leaves a `tbl` and the rule green).
+O0_STANDIN_ARM64 = r"""#include <arm_neon.h>
+static uint8x16_t vqsca2q_u8(uint8x16x2_t t, uint8x16_t i)
+{
+    unsigned char a[32], x[16], r[16];
+    vst1q_u8(a, t.val[0]);
+    vst1q_u8(a + 16, t.val[1]);
+    vst1q_u8(x, i);
+    for (int k = 0; k < 16; k++)
+        r[k] = x[k] < 32 ? a[x[k]] : 0;
+    return vld1q_u8(r);
+}
+static uint8x16_t vqsca1q_u8(uint8x16_t t, uint8x16_t i)
+{
+    unsigned char a[16], x[16], r[16];
+    vst1q_u8(a, t);
+    vst1q_u8(x, i);
+    for (int k = 0; k < 16; k++)
+        r[k] = x[k] < 16 ? a[x[k]] : 0;
+    return vld1q_u8(r);
+}
+"""
+V_O0_CONTROL = {
+    'amd64': ("the level helper's pshufb replaced by a packuswb",
+              lambda raw: raw.replace('_mm_shuffle_epi8(', '_mm_packus_epi16('), None),
+    'arm64': ("the level helper's tbl lookups replaced by scalar stand-ins",
+              lambda raw: raw.replace('vqtbl2q_u8(', 'vqsca2q_u8(').replace('vqtbl1q_u8(', 'vqsca1q_u8('),
+              O0_STANDIN_ARM64),
+}
+# per family, the target whose population must hold a clean V mover for V_PLANTS
+# and V_O0_CONTROL (K35): amd64's 32-byte one (at x86-64, w16 only, the V selector
+# calls `__body`: no mover), arm64's armv8-a (q16; NEON V N2)
+V_CONTROL_TARGETS = {'amd64': 'x86-64-v3', 'arm64': 'armv8-a'}
 
 
 # THE DIFF PRIMITIVE'S STANDING CONTROL (neon_v.md §8.4, r212 N0E-6, r214 N0-6), on
@@ -481,16 +663,57 @@ def main():
         ok('mf_levels(): %d levels (floor %d)' % (len(levels), LEVELS_FLOOR))
     else:
         bad('mf_levels(): %d levels < floor %d' % (len(levels), LEVELS_FLOOR))
+    # rule 7: every stamp a token and distinct (the stamp regexes rely on it)
+    st_all = [l['stamp'] for l in levels]
+    if all(STAMP_TOKEN.match(x) for x in st_all) and len(set(st_all)) == len(st_all):
+        ok('level stamps %s: tokens, distinct' % ' '.join(st_all))
+    else:
+        bad('level stamps %r: not every one a distinct [a-z0-9]+ token' % st_all)
+    set_stamps(levels)
     targets = [t for t in alltargets if t['family'] != '-' and admitted(t, levels)]
-    print('targets: %s' % ', '.join('%s (admits %s)' % (t['name'], '+'.join(l['stamp'] for l in admitted(t, levels)))
+    print('targets: %s' % ', '.join('%s (admits %s; needs %r; %s)'
+                                    % (t['name'], '+'.join(l['stamp'] for l in admitted(t, levels)), t['needs'],
+                                       'region' if has_region(t) else 'no region')
                                     for t in targets))
     if len(targets) >= TARGETS_FLOOR:
         ok('targets with a level: %d (floor %d)' % (len(targets), TARGETS_FLOOR))
     else:
         bad('targets with a level: %d < floor %d' % (len(targets), TARGETS_FLOOR))
+    # THE EMPTY-REGION RULE (neon_v.md §3.8, P1-2): an empty region is legal
+    # EXACTLY where the target's needs are empty, read from the dumper's needs
+    # column (the independent control: never the kit's own "open is empty");
+    # open and close are empty together; the guard is never empty
     for t in targets:
-        if not (t['open'] and t['close'] and t['guard']):
-            bad('target %s: the kit declares an empty region or guard text' % t['name'])
+        why = []
+        if not t['guard']:
+            why.append('an empty guard text')
+        if (t['open'] == '') != (t['close'] == ''):
+            why.append('one of open/close empty, not both')
+        if t['needs'] is None:
+            why.append('the dumper printed no needs column')
+        elif has_region(t) != (t['needs'] != ''):
+            why.append('%s region with needs %r (an empty region is legal exactly where needs are empty)'
+                       % ('a' if has_region(t) else 'an empty', t['needs']))
+        if why:
+            bad('target %s: %s' % (t['name'], '; '.join(why)))
+        else:
+            ok('target %s: %s, needs %r, guard declared' % (t['name'], 'region' if has_region(t) else 'no region',
+                                                          t['needs']))
+    host = HOST_FAMILY_OF.get(platform.machine())
+    print('host: %s, family %s; CC %s; nm %s; objdump %s'
+          % (platform.machine(), host, os.environ.get('CC', 'gcc'), NM, OBJDUMP))
+    if host is None or host not in C9_MARCH:
+        bad('host machine %r: no family in the check\'s HOST_FAMILY_OF / C9_MARCH' % platform.machine())
+    # rule 8 (a): the compilers from the caller, per family
+    cc_of = {'amd64': [os.environ.get('CC', 'gcc')], 'arm64': list(C9_ARM64_COMPILERS)}
+    if host in cc_of:
+        for c in cc_of[host]:
+            r = sh([c, '--version'], 30)
+            if r is None or r.returncode:
+                bad('C9 compiler %s (family %s): `--version` failed (%s)'
+                    % (c, host, 'timeout' if r is None else 'rc %d' % r.returncode))
+            else:
+                print('C9 compiler (%s): %s: %s' % (host, c, r.stdout.decode(errors='replace').split('\n')[0]))
 
     work = tempfile.mkdtemp(prefix='simdfloor.', dir=os.environ.get('TMPDIR'))
 
@@ -519,7 +742,7 @@ def main():
           % (len(pop), len(pats), len(NAMED), len(targets)))
 
     def pp(path):
-        r = sh(['gcc', '-E', '-P', path], 60, cwd=os.path.dirname(path))
+        r = sh([os.environ.get('CC', 'gcc'), '-E', '-P', path], 60, cwd=os.path.dirname(path))
         return r.stdout.decode('utf-8', 'surrogateescape') if r and r.returncode == 0 else None
 
     def one(job):
@@ -529,7 +752,7 @@ def main():
         except DiffError as e:
             idx, (key, p, extra) = job
             return [{'key': key, 'p': p, 'extra': extra, 'target': t['name'], 'mover': False, 'sel': {},
-                     'issues': ['the diff primitive failed: %s' % e]} for t in targets]
+                     'issues': ['the diff primitive failed: %s' % e], 'tools': {}} for t in targets]
 
     def one_cell(job):
         idx, (key, p, extra) = job
@@ -541,7 +764,7 @@ def main():
             hoff = open(off[:-1] + 'h', 'rb').read()
         for ti, t in enumerate(targets):
             rec = {'key': key, 'p': p, 'extra': extra, 'target': t['name'], 'issues': [],
-                   'mover': False, 'sel': {}}
+                   'mover': False, 'sel': {}, 'tools': {}}
             recs.append(rec)
             d = '%s/on%d' % (base, ti)
             on = emit(p, extra, '-fmemfn-simd=' + t['name'], d)
@@ -567,6 +790,13 @@ def main():
                 continue
             rec['toff'], rec['ton'], rec['raw'] = toffm, ton, raw
             rec['hdr'] = hoff   # the artifact's own a.h: it #includes it
+            fam = t['family']
+            ncells = len(C9_MARCH.get(fam, [])) * len(cc_of.get(fam, []))
+            if fam != host:
+                # another family's toolchain-bound legs: SKIPPED, counted
+                rec['tools'] = {'(b) skipped': 1, 'C9 skipped': ncells}
+                continue
+            rec['tools'] = {'(b) cells': 1, 'C9 cells': 0}
             # (b) by the preprocessor: only the floor calls change
             onpp = on[:-2] + '_pp.c'
             with open(onpp, 'w', encoding='utf-8', errors='surrogateescape') as f:
@@ -586,34 +816,44 @@ def main():
                 if len(dele) != len(sel) or len(okdel) != len(dele):
                     rec['issues'].append('(b) %d deleted line(s) for %d SIMD FUNC(s): %r'
                                          % (len(dele), len(sel), dele[:3]))
-            # C9-x86: compile clean at every cell; the called helper by nm at -O0
-            for march in C9_MARCH:
-                cell = ' '.join(march) or '(no -march)'
-                r = sh(['gcc', '-O2', '-Wall', '-Wextra', '-Werror', '-c'] + march + ['-o', d + '/c9.o', on],
-                       120, cwd=d)
-                if r is None or r.returncode:
-                    rec['issues'].append('C9 %s: does not compile -Werror: %s'
-                                         % (cell, (r.stderr.decode()[-300:] if r else 'timeout')))
-                    continue
-                r = sh(['gcc', '-O0', '-c'] + march + ['-o', d + '/c9o0.o', on], 120, cwd=d)
-                rec['issues'] += o0_compile_issues(r, sel, cell, d + '/c9o0.o', ton)
-                if r is None or r.returncode:
-                    continue
-                syms = subprocess.run(['nm', d + '/c9o0.o'], capture_output=True, text=True).stdout
-                defined = set(re.findall(r' t (\w+)$', syms, re.M))
-                inl = always_inline_sel(ton)
-                for fn, vw in sorted(sel.items()):
-                    if fn in inl:
+            # C9: compile clean at every cell of the family, by each of its
+            # compilers; the called helper by the symbol helper at -O0
+            for cc in cc_of[fam]:
+                for march in C9_MARCH[fam]:
+                    cell = '%s %s' % (os.path.basename(cc), ' '.join(march) or '(no -march)')
+                    rec['tools']['C9 cells'] += 1
+                    r = sh([cc, '-O2', '-Wall', '-Wextra', '-Werror', '-c'] + march + ['-o', d + '/c9.o', on],
+                           120, cwd=d)
+                    if r is None or r.returncode:
+                        err = r.stderr.decode(errors='replace') if r else ''
+                        first = next((l for l in err.split('\n') if 'error' in l), err[-300:])
+                        rec['issues'].append('C9 %s: does not compile -Werror: %s'
+                                             % (cell, (first[-300:] if r else 'timeout')))
                         continue
-                    if '%s__w%s' % (fn, vw) not in defined:
-                        rec['issues'].append('C9 %s: %s__w%s is not defined in the -O0 object' % (cell, fn, vw))
+                    r = sh([cc, '-O0', '-c'] + march + ['-o', d + '/c9o0.o', on], 120, cwd=d)
+                    rec['issues'] += o0_compile_issues(r, sel, cell, d + '/c9o0.o', ton, fam)
+                    if r is None or r.returncode:
+                        continue
+                    try:
+                        defined = defined_syms(d + '/c9o0.o', 't')
+                    except ToolError as e:
+                        rec['issues'].append('C9 %s: %s' % (cell, e))
+                        continue
+                    inl = always_inline_sel(ton)
+                    for fn, st in sorted(sel.items()):
+                        if fn in inl:
+                            continue
+                        if '%s__%s' % (fn, st) not in defined:
+                            rec['issues'].append('C9 %s: %s__%s is not defined in the -O0 object' % (cell, fn, st))
         subprocess.run(['rm', '-rf', base])
         return recs
 
     stats = {t['name']: {'movers': 0, 'funcs': 0, 'levels': {}} for t in targets}
+    tools = {}             # family -> {'(b) cells' | 'C9 cells' | '(b) skipped' | 'C9 skipped': n}
     named_movers = set()
     span_named = {}        # (target, key) -> the vector span's selectors the witness renders
     first, first_v = {}, {}
+    fam_of = {t['name']: t['family'] for t in targets}
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as ex:
         for recs in ex.map(one, enumerate(pop)):
             for rec in recs:
@@ -621,12 +861,14 @@ def main():
                     bad('%s %s %r %s: %s' % (rec['target'], rec['key'], rec['p'][:50], ' '.join(rec['extra']), i))
                 if not rec['issues']:
                     ok()
+                tf = tools.setdefault(fam_of[rec['target']], {})
+                for k, v in rec.get('tools', {}).items():
+                    tf[k] = tf.get(k, 0) + v
                 if rec['mover']:
                     s = stats[rec['target']]
                     s['movers'] += 1
                     s['funcs'] += len(rec['sel'])
-                    for vw in rec['sel'].values():
-                        st = next((l['stamp'] for l in levels if l['vw'] == vw), 'w' + vw)   # an unadmitted width is the lint's to name, never a crash (S3535)
+                    for st in rec['sel'].values():
                         s['levels'][st] = s['levels'].get(st, 0) + 1
                     if rec['key'].startswith('named:'):
                         named_movers.add((rec['target'], rec['key']))
@@ -638,8 +880,27 @@ def main():
                             and always_inline_sel(rec['ton']) & set(rec['sel']):
                         first_v[rec['target']] = rec
     subprocess.run(['rm', '-rf', work])
+    # the toolchain-bound population per family: the host's RUN against its
+    # literal floors (K35), another family's SKIPPED and counted
+    for fam in sorted(tools):
+        tf = tools[fam]
+        if fam == host:
+            print('%s (host family): (b) %d cells run, C9 %d compile cells run (compiler x cell x mover)'
+                  % (fam, tf.get('(b) cells', 0), tf.get('C9 cells', 0)))
+        else:
+            print('%s: SKIPPED on a %s host (another family): (b) %d cells, C9 %d compile cells, the -O0 rule '
+                  'and its control' % (fam, host, tf.get('(b) skipped', 0), tf.get('C9 skipped', 0)))
+    if host in TOOL_FLOORS:
+        tf = tools.get(host, {})
+        lows = ['%s %d < %d' % (k, tf.get(k, 0), v) for k, v in sorted(TOOL_FLOORS[host].items()) if tf.get(k, 0) < v]
+        if lows:
+            bad('%s (host family): toolchain-bound population dropped (K35): %s' % (host, '; '.join(lows)))
+        else:
+            ok('%s (host family): toolchain-bound population at or above its floors %r' % (host, TOOL_FLOORS[host]))
+    na = {}
     for t in targets:
         tn = t['name']
+        fam = t['family']
         s = stats[tn]
         print('%s: movers %d, SIMD FUNCs %d, selectors per level %s'
               % (tn, s['movers'], s['funcs'], ' '.join('%s=%d' % kv for kv in sorted(s['levels'].items()))))
@@ -669,7 +930,11 @@ def main():
             bad('%s: no clean mover to plant the controls on' % tn)
             continue
         adm = admitted(t, levels)
-        for name, leg, plant in PLANTS:
+        for name, leg, plant, edits_region in PLANTS:
+            if edits_region and not has_region(t):
+                na[tn] = na.get(tn, 0) + 1
+                print('N/A: %s: control %s (it edits the region; %s declares none)' % (tn, name, tn))
+                continue
             planted = plant(rec['ton'], t)
             if planted == rec['ton']:
                 bad('%s: control %s did not apply' % (tn, name))
@@ -681,7 +946,7 @@ def main():
                 bad('%s: control %s NOT rejected by %s (%r)' % (tn, name, leg, why[:2]))
         vrec = first_v.get(tn)
         if vrec is None:
-            if tn in V_CONTROL_TARGETS:
+            if V_CONTROL_TARGETS.get(fam) == tn:
                 bad('%s: no clean vector span mover to plant the V controls on' % tn)
             continue
         for name, leg, plant in V_PLANTS:
@@ -694,8 +959,9 @@ def main():
                 ok('%s: control %s rejected by %s' % (tn, name, leg))
             else:
                 bad('%s: control %s NOT rejected by %s (%r)' % (tn, name, leg, why[:2]))
-        # CHECKS-1: the -O0 rule alone rejects a selector that does not reach its vector helper
-        name, plant = V_O0_CONTROL
+        # CHECKS-1: the -O0 rule alone rejects a selector that does not reach its
+        # vector helper (per family; the compile is the host family's only)
+        name, plant, standin = V_O0_CONTROL[fam]
         planted = plant(vrec['raw'])
         planted_ton = plant(vrec['ton'])
         if planted == vrec['raw'] or planted_ton == vrec['ton']:
@@ -705,43 +971,67 @@ def main():
                 % (tn, name, text_legs(vrec['toff'], planted_ton, t, adm)[2][:2]))
         else:
             ok('%s: control %s is invisible to the text legs' % (tn, name))
-            cd = tempfile.mkdtemp(prefix='o0ctl.', dir=os.environ.get('TMPDIR'))
-            with open(cd + '/a.c', 'w', encoding='utf-8', errors='surrogateescape') as f:
-                f.write(planted)
-            with open(cd + '/a.h', 'wb') as f:
-                f.write(vrec['hdr'])
-            r = sh(['gcc', '-O0', '-c', '-march=' + tn, '-o', cd + '/a.o', cd + '/a.c'], 120, cwd=cd)
-            if r is None or r.returncode:
-                bad('%s: control %s did not compile at -O0' % (tn, name))
-            else:
-                why = o0_inline_issues(planted, vrec['sel'], cd + '/a.o', tn)
-                if any(' -O0: ' in w and 'holds no pshufb' in w for w in why):
-                    ok('%s: control %s rejected by the -O0 rule alone' % (tn, name))
+            if fam != host:
+                print('SKIPPED: %s: control %s at -O0 (family %s, host %s)' % (tn, name, fam, host))
+            for cc in (cc_of[fam] if fam == host else []):
+                cd = tempfile.mkdtemp(prefix='o0ctl.', dir=os.environ.get('TMPDIR'))
+                with open(cd + '/a.c', 'w', encoding='utf-8', errors='surrogateescape') as f:
+                    f.write(planted)
+                with open(cd + '/a.h', 'wb') as f:
+                    f.write(vrec['hdr'])
+                inc = []
+                if standin:
+                    with open(cd + '/standin.h', 'w') as f:
+                        f.write(standin)
+                    inc = ['-include', cd + '/standin.h']
+                cell = '%s -march=%s' % (os.path.basename(cc), tn)
+                r = sh([cc, '-O0', '-c', '-march=' + tn] + inc + ['-o', cd + '/a.o', cd + '/a.c'], 120, cwd=cd)
+                if r is None or r.returncode:
+                    bad('%s: control %s did not compile at -O0 (%s)' % (tn, name, cell))
                 else:
-                    bad('%s: control %s NOT rejected by the -O0 rule (%r)' % (tn, name, why[:2]))
-            subprocess.run(['rm', '-rf', cd])
+                    why = o0_inline_issues(planted, vrec['sel'], cd + '/a.o', cell, fam)
+                    insn = LEVEL_INSN[fam][0]
+                    # the RIGHT reason: a defined caller that holds no level
+                    # instruction, and nothing else (not "no defined function calls")
+                    right = [w for w in why if ' -O0: ' in w and w.endswith('holds no %s' % insn)]
+                    if right and len(right) == len(why):
+                        ok('%s: control %s rejected by the -O0 rule alone (%s: %s)' % (tn, name, cell, right[0]))
+                    else:
+                        bad('%s: control %s NOT rejected by the -O0 rule for the right reason (%s: %r)'
+                            % (tn, name, cell, why[:2]))
+                subprocess.run(['rm', '-rf', cd])
         # CHECKS-2: a failed or timed-out -O0 compile is an issue for every selector, V included
         for what, fake in (('failed', types.SimpleNamespace(returncode=1, stderr=b'x')), ('timed-out', None)):
-            why = o0_compile_issues(fake, vrec['sel'], tn, '/nonexistent.o', vrec['ton'])
+            why = o0_compile_issues(fake, vrec['sel'], tn, '/nonexistent.o', vrec['ton'], fam)
             miss = [fn for fn in sorted(vrec['sel']) if not any(': %s: ' % fn in w for w in why)]
             if miss or not why:
                 bad('%s: a %s -O0 compile leaves selector(s) %s without an issue' % (tn, what, miss))
             else:
                 ok('%s: a %s -O0 compile is an issue for each of %d selector(s)' % (tn, what, len(vrec['sel'])))
-    # R-47 U4: the vector span's three NAMED witnesses carry one `vs0` selector each at
-    # x86-64-v3, and 3 span SIMD FUNCs in all (the literal floor, written before the build)
-    for tn in sorted({t for t, _ in span_named} | {t['name'] for t in targets if t['name'] == 'x86-64-v3'}):
-        got = {k: v for (t, k), v in span_named.items() if t == tn}
+    if na:
+        print('N/A controls (region plants at a region-less target): %s'
+              % ', '.join('%s %d' % kv for kv in sorted(na.items())))
+    # R-47 U4 / NEON V N2: the vector span's NAMED witnesses carry one `vs0` selector
+    # each at their family's span target, and SPAN_NAMED_FLOOR span SIMD FUNCs in all
+    # there (the literal floor, written before the build)
+    for tn in sorted({t for t, _ in span_named} | (set(SPAN_NAMED_FLOOR) & {t['name'] for t in targets})):
+        # the witnesses NAMED at tn only (every witness runs at every target; the
+        # amd64 ones render at armv8-a too, and the armv8-a one at x86-64-v3)
+        named_at = {'named:' + e[0] for e in NAMED if len(e) > 3 and e[3] is not None and tn in e[3]}
+        got = {k: v for (t, k), v in span_named.items() if t == tn and k in named_at}
         funcs = sum(len(v) for v in got.values())
+        floor = SPAN_NAMED_FLOOR.get(tn)
         odd = [k for k, v in sorted(got.items()) if len(v) != 1 or not re.search(r'_mf\d+_vs0$', v[0])]
-        if odd or funcs < SPAN_NAMED_FLOOR:
+        if floor is None:
+            bad('%s: span witnesses with no SPAN_NAMED_FLOOR row: %r' % (tn, sorted(got)))
+        elif odd or funcs < floor:
             bad('%s: the span witnesses hold %d span SIMD FUNCs (floor %d); not one `vs0` selector: %r'
-                % (tn, funcs, SPAN_NAMED_FLOOR, odd))
+                % (tn, funcs, floor, odd))
         else:
-            ok('%s: the three span witnesses render %d span SIMD FUNCs, one `vs0` selector each (floor %d)'
-               % (tn, funcs, SPAN_NAMED_FLOOR))
+            ok('%s: the %d span witness(es) render %d span SIMD FUNCs, one `vs0` selector each (floor %d)'
+               % (tn, len(got), funcs, floor))
     # R-47 U4: the T-table pin cells and SPAN-SEED's V-site census (tests/memfn/span_pins.py)
-    span_pins.run(a.pcrec, a.harness, a.trace, ok, bad, a.jobs)
+    span_pins.run(a.pcrec, a.harness, a.trace, ok, bad, a.jobs, levels=a.levels)
     if diff_branch() == 'compare':
         # r214 N0-6's one-off (PCREC_DIFF_BRANCH=compare, a box with GNU diff): every diff
         # this run made, by GNU diff and by the git branch, the ordered records compared

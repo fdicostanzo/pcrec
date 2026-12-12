@@ -2,8 +2,12 @@
 # batch 1, R-13; docs/design/memfn/integration.md §R4.9.6 "The acceptance
 # record and its lifecycle"). One line per SIMD row x level x official CPU
 # class (§R4.9.5's table: w16 and w32 are judged on ubuntubudu, Zen 1, AND
-# the dev box, Zen 4). A row lands ONLY with a CANDIDATE line per level and
-# class (rows_check.py check F, `make test-memfn-rows`).
+# the dev box, Zen 4). The class set is PER LEVEL, declared once in
+# SIMD_LEVEL_CLASSES (tests/memfn/rows_check.py): w16, w32 -> zen1, zen4;
+# q16 (NEON, aarch64) -> m1max-p, the Mac's P-core (D147 add. 8.1: Mac
+# readings are verdict-grade for NEON V's own cells, core class recorded,
+# E-core runs refused). No zen line for q16 (it would record something false).
+# A row lands ONLY with a CANDIDATE line per level and that level's classes (rows_check.py check F, `make test-memfn-rows`).
 #
 # state  CANDIDATE (landed behind -fmemfn-simd, OFF by default, tier-U
 #        evidence only), ACCEPTED (a tier-O bench reading met the bar on every
@@ -37,3 +41,4 @@ vrun-pad	w16	zen1	CANDIDATE	-	-	-	-	-	-	-	-	-	-	-	-O2 -march=x86-64 -mtune=gener
 vrun-pad	w16	zen4	CANDIDATE	-	-	-	-	-	-	-	-	-	-	-	-O2 -march=x86-64 -mtune=generic	-	-
 vrun-pad	w32	zen1	CANDIDATE	-	-	-	-	-	-	-	-	-	-	-	-O2 -march=x86-64-v3 -mtune=generic	-	-
 vrun-pad	w32	zen4	CANDIDATE	-	-	-	-	-	-	-	-	-	-	-	-O2 -march=x86-64-v3 -mtune=generic	-	-
+span-vector-q16	q16	m1max-p	CANDIDATE	unofficial	-	-	-	-	-	-	-	-	-	-	-	-	-

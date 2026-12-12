@@ -129,6 +129,47 @@ static int vs_nib_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char
     return 0;
 }
 
+/* The ops the bitmap test spells (vs_tbl_b). */
+static const unsigned tbl_ops[] = { LC_TYPE, LC_TYPE2, LC_LOAD, LC_SET1, LC_AND, LC_SHR, LC_TBL2,
+                                    LC_TBL1, LC_TST, LC_MINV };
+
+/* THE BITMAP TEST (neon_v.md §3.1-§3.3; arm64): the set's 256-bit bitmap
+ * `m` (bit x & 7 of byte x >> 3, written in INDEX order and loaded, never a
+ * vector literal: §3.6) looked up whole by x >> 3 through a 32-entry table
+ * lookup, the bit 1 << (x & 7) by a 16-entry one (`bb`), a lane true iff
+ * both share a bit; every byte of the block is a member iff the minimum over
+ * the lanes is 255. `x >> 3` is always in 0..31, so the lookup's
+ * out-of-range zeroing never fires, for every set. B is the level's vw (16).
+ * The two tables are loaded ONCE per span call (the setup lines, in the span
+ * function) and passed to the block helper (its two trailing arguments `t`,
+ * `b`), so the loop keeps them in registers (§3.3). */
+static int vs_tbl_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char *blk,
+                    const uint8_t bm[32], const char **setup, const char **args)
+{
+    const char *c[LC_NOP] = { 0 };
+    for (size_t i = 0; i < sizeof tbl_ops / sizeof tbl_ops[0]; i++)
+        if (!(c[tbl_ops[i]] = kit_level_c(art, lv, b, tbl_ops[i]))) return -1;
+    const char *v = c[LC_TYPE], *v2 = c[LC_TYPE2], *ld = c[LC_LOAD];
+    kit_out(o, "static inline __attribute__((always_inline)) int %s(const unsigned char *p, "
+               "%s t, %s b)\n{\n", blk, v2, v);
+    kit_out(o, "    const %s x = %s(p);\n", v, ld);
+    kit_out(o, "    const %s y = %s(t, %s(x, 3));\n", v, c[LC_TBL2], c[LC_SHR]);
+    kit_out(o, "    const %s z = %s(b, %s(x, %s(7)));\n", v, c[LC_TBL1], c[LC_AND], c[LC_SET1]);
+    kit_out(o, "    return %s(%s(y, z)) == 255;\n}\n\n", c[LC_MINV], c[LC_TST]);
+    kb t;
+    kb_init(&t, art->a);
+    kb_printf(&t, "    static const unsigned char m[32] = { ");
+    for (unsigned i = 0; i < 32; i++) kb_printf(&t, "%s%u", i ? ", " : "", (unsigned)bm[i]);
+    kb_printf(&t, " };\n    static const unsigned char bb[16] = { ");
+    for (unsigned i = 0; i < 16; i++) kb_printf(&t, "%s%u", i ? ", " : "", 1u << (i & 7));
+    kb_printf(&t, " };\n    const %s t = { { %s(m), %s(m + 16) } };\n", v2, ld, ld);
+    kb_printf(&t, "    const %s b = %s(bb);\n", v, ld);
+    if (t.oom || !t.p) return kit_fail(art, "window family: out of memory");
+    *setup = t.p;
+    *args = ", t, b";
+    return 0;
+}
+
 /* THE V LEVEL TABLE (neon_v.md §4.2): at which level a V stretch's block
  * renders, first match over the art's admitted levels, widest first; a row
  * names its level, its block writer and the deny (an options.def row, or
@@ -142,6 +183,7 @@ struct vs_level {
 };
 static const struct vs_level v_levels[] = {
     { LV_X86_W32, vs_nib_b, NULL },   /* x86 V has no SIMD-layer deny today (neon_v.md §14 F-4) */
+    { LV_A64_Q16, vs_tbl_b, "span-vector-q16" },   /* R-48 (neon_v.md §5) */
 };
 
 /* The V level table's searcher: the first row whose level the art admits

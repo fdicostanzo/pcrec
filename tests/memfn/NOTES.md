@@ -167,3 +167,9 @@ Sections moved verbatim from CLAUDE.md; the guide keeps a one-line pointer.
 - **run_finder.sh**, **finder_check.py** — `make test-memfn-finder` (in TEST_SECTIONS, CI shard 3; mech arm `memfnfinder`; seconds). Check C reads every `memfn/data/cards/*.tsv` by listing (floor 3), holds each card row's shape and the `kit:form.`-dep guard (named deps resolve; count EXACT 17); check B: an id's hash = its instances' fold (S2933).
 - **proven_check.c** — R-25 (lane memfn-r25): the form class's proven sets honour the row's declared `tests`.
 - **mass_check.c** (1b/1c goldens: `kit_mass`, `kit_run_set`, `kit_run_member`, the normal-form refusal; floor 41), **run_decide_check.c** (K38-1: the run decision's readers, the verify-YES stretch included; floor 13): parts of test-memfn-finder.
+
+## NEON V N2 (lane neonn2, 2026-12-11; docs/design/memfn/neon_v.md §8.4)
+- simd_floor_check.py (C18) reads the HOST family from `platform.machine()`: the text legs run at every target; the toolchain legs ((b), C9, the -O0 rule and its control) run for the host family only, the other family's SKIPPED and counted. The dumper's (`simd_levels.c`) `target` rows end in the target's `needs` column; an empty region is legal exactly where needs are empty. arm64 C9 compilers: gcc-16 and /usr/bin/clang.
+- libc_census.py (C11): the ON arm is `-fmemfn-simd=armv8-a` on an arm64 host, the bare `-fmemfn-simd` (the host's default list) otherwise, as before N2; `MOVERS_FLOOR` per family.
+- run_targets.sh part 4: an arm64 host runs the armv8-a consumer cells (own floor `ARM_CONSUMER_CELLS`); the x86 cells are SKIPPED and counted there.
+- span_vector_identity.py: the level block shape per family (amd64 block_span.md §4.1, arm64 neon_v.md §3.3); layer `a64` (armv8-a); `--ref-deny` runs the reference under the span-vector deny.
