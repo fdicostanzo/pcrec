@@ -47,6 +47,7 @@ is_converted() {
         src/core/CLAUDE.md) return 0 ;;
         src/parse/CLAUDE.md) return 0 ;;
         tests/memfn/CLAUDE.md) return 0 ;;
+        tests/lookaround/CLAUDE.md) return 0 ;;
 # (none yet; one path per conversion commit)
         __none__) return 0 ;;
         *) return 1 ;;
