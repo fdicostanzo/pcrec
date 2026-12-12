@@ -1,6 +1,6 @@
 # Tagged DFA registers (captures reported by the DFA): architecture note
 
-STATUS: DRAFT rev 3 (r227 fixes) (lane tdfaarch3, 2026-12-12; rev 2 lane tdfaarch2 eaf9f6ddd, reviewed by r227
+STATUS: ACCEPTED 2026-12-12 by the manager (rev 3, r227 fixes diff-checked: every r227 id applied; owner CONFIRMs dfa-reports-captures, tag-default, tag-loss-bar, tag-cap-dial asked) (lane tdfaarch3, 2026-12-12; rev 2 lane tdfaarch2 eaf9f6ddd, reviewed by r227
 `docs/dev/reviews/2026-12-12-r227-tdfa-arch2.md`, READY WITH LISTED TEXT FIXES, no further critic round; rev 1 lane
 tdfaarch 921b5eab8, reviewed by r226 `docs/dev/reviews/2026-12-12-r226-tdfa-arch.md`, NOT READY)
 PATH: docs/design/dfa_engine/ (the D205 family; the brief named docs/design/tdfa_arch.md, ruling R1)
