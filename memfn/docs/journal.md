@@ -5123,3 +5123,4 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - To main: the FREEZE NOTE (main's Q-2 conditions have no durable record) and MEASURE-4 (K candidate).
   - SLOT-6, filed here durably: OWED to a D27 author, d27.py's re-aim for the q16 level (neon_v.md §11 N2 row, "filed OWED"); it rides N3's G2-N cell (§8.2).
   - Lesson: on this Mac checkout the local `main` ref is stale (e11c5f4ef, 11-24); read rulings from origin/main after a fetch.
+- Main: D147 add. 8.3 (local main 7c0f55374, pushes with the next landing) records the NEON Q-2 names and both conditions. MEASURE-4 is K187, owner KIT, fix after N2: "refused" requires pcrec's own refusal text, never an exit code; a timeout, signal or crash reds the card (4 sites).
