@@ -28,3 +28,4 @@ None. The `timeout 4000` wrapper never fired: the suite's own 3000 s cap did.
 
 ## STATE AT HANDOFF
 Rulings file empty (no entries applied). Lane committed; nothing running; Mac suite lock released.
+OWED: none
