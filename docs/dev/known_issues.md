@@ -59,6 +59,13 @@ CLASS: an emitter that brackets its own scaffold, called from a caller that has 
 
 Fix shape (class level; NOT built, a bug lane's, D203): have `ENTRY_DECL` write the storage inside the declaration emitter's own bracket (or have `pcrec_emit_next_decl` take the storage), as `pcrec_entry_def_storage` already does for the definition heads, so the call opens its bracket at a line start; then add the two request rows to compound_drive's `reqs[]` so the kept `next`/`next_n` arms get a witness, and read the NEXT_N twin question again (ENTRY_TWINNABLE_MASK excludes it today, r204 EMITTED-2 (b)).
 
+## K188 — OPEN (found by lane tdfaarch2, 2026-12-12; reproduced by the manager at main 25a77da65; diagnostic text, a bug, D203) — `--emit-ir` on a DFA-routed pattern always explains the route as "every capture slot it promises is permanently UNSET", also for a pattern with no captures
+
+- **Repro:** `build/pcrec --emit-ir --pattern abc` prints "this pattern compiles to the DFA engine because every capture slot it promises is permanently UNSET (a zero-count repeat, reached only through a call)". `abc` has no capture slots; the DFA route is the ordinary one.
+- **Defect:** the refusal (compile.c, the `--emit-ir` refusal keyed on `fit.chosen != ENGM_VM`) states one fixed cause instead of reading why the pattern went to the DFA. Answers are unaffected; the text misleads.
+- **Fix shape (class level, not yet checked against the mechanism):** a diagnostic that names a cause reads the recorded verdict for that cause, never assumes it. The accepted [ENG-TDFA] note's RF-2 (one recorded captures verdict read by the `--engine=dfa` refusal, `island_refuse` and this refusal; docs/design/dfa_engine/tdfa_arch.md) is the natural home; sibling count: the note's RF-2 spellings (at least three), a triage lane to count by shape.
+- **Owner:** main. Rides RF-2 or a small fix lane, whichever comes first.
+
 ## K187 — OPEN (found by the kit's review r224 MEASURE-4, 2026-12-11; tooling, kit side; a bug, D203) — a killed or timed-out pcrec compile reads as "the compiler refused" in the kit's C6-N card tooling
 
 - **Defect:** the card tooling classes any non-zero pcrec compile exit as a refusal, so a compile killed by a timeout or a signal drops out of the measured population as "refused" instead of reading as a failure. A population can shrink silently.
