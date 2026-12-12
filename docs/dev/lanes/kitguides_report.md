@@ -35,4 +35,6 @@ Script `$PCREC_TMPDIR/scratch/kitguides/verify.py` compares every non-blank line
 
 ## STATE AT HANDOFF
 
-Committed on lane/kitguides. Rulings file last entry applied: none (file empty). OWED: none.
+Committed on lane/kitguides. Rulings file last entry applied: none (file empty).
+
+OWED: none.
