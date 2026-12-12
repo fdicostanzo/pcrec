@@ -479,7 +479,7 @@ TEST_SECTIONS := test-corpus test-cli test-reject test-registry test-parse \
       test-entry-shape-identity test-cpset-structure test-startbnd \
       test-uprops test-core test-vars test-callouts test-code test-examples test-findings test-knowledge test-ucp \
       test-clskit test-encoding-checks test-utfcheck test-startset test-memfn-link \
-      test-memfn-manifest test-memfn-g2 test-memfn-stamps test-memfn-arms \
+      test-memfn-manifest test-memfn-g2 test-memfn-g2n test-memfn-stamps test-memfn-arms \
       test-memfn-deleg test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets \
       test-memfn-rows test-cand-oracle test-fallback-table test-memfn-guarded \
       test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame \
@@ -1693,6 +1693,17 @@ test-memfn-g2: all $(BUILD_DIR)/libpcrec_mftrace.a
 test-memfn-g2-full: all $(BUILD_DIR)/libpcrec_mftrace.a
 	bash memfn/tests/run_g2.sh
 
+# [MEMFN] NEON V (neon_v.md 8.2): G2-N, the D27-blinded answer-and-read-bound
+# test of artifacts compiled at -fmemfn-simd=armv8-a (memfn/tests/g2n/,
+# lane g2n). Answers vs python re on guard-page subjects, the compile
+# surface under +nosimd, and a floor on artifacts whose MEMFN_FORMS names
+# span-vector@. On a host that is not arm64 it prints `g2n: SKIP ...` and a
+# `g2n: DONE rc=0 skipped=1` trailer (loud and counted, never a silent
+# pass); the section's marker is touched either way. About 4 min on the Mac.
+test-memfn-g2n: all
+	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-memfn-g2n.ran"; fi
+	bash memfn/tests/g2n/run_g2n.sh
+
 # [START-SET] (D148) the `start_set` fact's checks: C-SS* (the emitted start
 # bytes of every forward DFA, seeded included, are a subset of the fact),
 # NULLABLE => start_set.nullable, and the hand-written option witnesses, over
@@ -2464,7 +2475,7 @@ clean:
         test-prefilter-collapse test-rxtsource test-definitions \
       test-entry-shape-identity test-cpset-structure \
         test-encoding-checks test-startbnd test-utfcheck test-memfn-link test-core test-examples test-clskit \
-        test-memfn-manifest test-memfn-g2 test-memfn-g2-full test-memfn-stamps test-memfn-guarded test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame test-memfn-d27frame-full test-memfn-rank test-memfn-finder \
+        test-memfn-manifest test-memfn-g2 test-memfn-g2-full test-memfn-g2n test-memfn-stamps test-memfn-guarded test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame test-memfn-d27frame-full test-memfn-rank test-memfn-finder \
         test-memfn-arms test-memfn-deleg \
         test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets test-memfn-rows \
         test-startset test-spec-history test-plan-lint test-doc-lint test-claudemd-size test-compound test-partlayout test-kitproof test-findall test-subst test-subst-d27 test-checkers-d27 test-shard test-ci-shards test-cloud-population cloud-check cloud-reweight \
