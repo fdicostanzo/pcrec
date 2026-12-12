@@ -776,7 +776,10 @@ def whole(a):
     def comp(pfx):
         c = os.path.join(work, pfx + ".c")
         return pfx, run([cc(), "-std=gnu11", "-O2", "-w", "-I" + work, "-c", "-o", c[:-2] + ".o", c], timeout=600)
-    with cf.ThreadPoolExecutor(max_workers=int(os.environ.get("G2V_JOBS", "6"))) as ex:
+    # parallelism review (owner 2026-11-23; R-48 unit N3): the pool is sized to nproc (G2V_JOBS
+    # overrides; 1 = serial). ex.map keeps list order, so the output is the serial run's (the
+    # control: G2V_JOBS=1 and the default print the same lines, N3's report).
+    with cf.ThreadPoolExecutor(max_workers=int(os.environ.get("G2V_JOBS", str(os.cpu_count() or 4)))) as ex:
         for pfx, r in ex.map(comp, [x[3] for x in arts]):
             if r.returncode:
                 bad("whole: artifact %s does not compile: %s" % (pfx, r.stderr.decode()[:300]))
