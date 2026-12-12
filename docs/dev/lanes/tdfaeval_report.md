@@ -76,7 +76,8 @@ finish beats the VM finish's span loops; (5) still needs timing: M1 (four arms o
 
 ## STATE AT HANDOFF
 
-STATE: delivered. Evaluation complete; no owed runs. Rulings file
+OWED: none
+STATE: delivered. Evaluation complete. Rulings file
 `docs/dev/lanes/tdfaeval_rulings.md` was empty at every checkpoint: last ruling applied "none".
 Box note: the population compile census ran J=12 niced with the box lock free; the structure census, the
 prototype and the stopcount ran niced at J=4 or below WITHOUT the box lock (the lock was held by the kit's
