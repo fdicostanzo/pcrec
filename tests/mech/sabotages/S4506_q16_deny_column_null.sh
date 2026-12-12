@@ -5,8 +5,8 @@ SAB_FILE='memfn/src/window_vform.c'
 SAB_SUITES='simdfloor'
 SAB_DESC='the family vector level row names no deny, so its --memfn deny denies nothing'
 SAB_DOC_FIGURE='Read the current figure from a run (any host: the detector is text-only): bash tests/mech/run_sabotage_matrix.sh S4506. docs/dev/lanes/neonn3_report.md carries the lane run.'
-SAB_REACH='"$PCREC" --features all -fmemfn-simd=armv8-a -p rx -o - --pattern "[0-9a-f]{17}"'
-SAB_REACH_EXPECT='#define RX_MEMFN_FORMS "span-vector@q16"'
+SAB_REACH='"$PCREC" --features all -fmemfn-simd=armv8-a --memfn=no-span-vector-q16 -p rx -o - --pattern "[0-9a-f]{17}"'
+SAB_REACH_EXPECT='#define RX_MEMFN_FORMS "none"'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    { LV_A64_Q16, vs_tbl_b, "span-vector-q16" },   /* R-48 (neon_v.md §5) */'

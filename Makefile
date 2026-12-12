@@ -1698,8 +1698,9 @@ test-memfn-g2-full: all $(BUILD_DIR)/libpcrec_mftrace.a
 # lane g2n). Answers vs python re on guard-page subjects, the compile
 # surface under +nosimd, and a floor on artifacts whose MEMFN_FORMS names
 # span-vector@. On a host that is not arm64 it prints `g2n: SKIP ...` and a
-# `g2n: DONE rc=0 skipped=1` trailer (loud and counted, never a silent
-# pass); the section's marker is touched either way. About 4 min on the Mac.
+# `g2n: DONE rc=0 skipped=1` trailer (LOUD in the log; NOT counted by
+# make test: tests/lib/test_trailer.sh has no notion of a skip, so the touched
+# marker reads the section as having run, r229 F8); the marker is touched either way. About 4 min on the Mac.
 test-memfn-g2n: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-memfn-g2n.ran"; fi
 	bash memfn/tests/g2n/run_g2n.sh

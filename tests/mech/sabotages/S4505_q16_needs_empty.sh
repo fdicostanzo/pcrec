@@ -4,6 +4,7 @@ SAB_ID='S4505-q16-needs-empty'
 SAB_FILE='memfn/src/levels.def'
 SAB_SUITES='memfntargets'
 SAB_FAMILY=arm64
+SAB_REACH_FAMILY=arm64
 SAB_DESC='the family vector level declares no needs, so its text is admitted where its extension is not enabled'
 SAB_DOC_FIGURE='Read the current figure from a run on a host of SAB_FAMILY: bash tests/mech/run_sabotage_matrix.sh S4505. docs/dev/lanes/neonn3_report.md carries the lane run.'
 SAB_REACH='"$TREE/memfn/tests/check_targets.sh"'

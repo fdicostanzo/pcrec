@@ -1001,15 +1001,22 @@ A sabotage definition (tests/mech/sabotages/S<NN>_*.sh) sets:
     SAB_REQUIRE          instrument requirements, closed vocabulary: `asan`.
                          Unsatisfiable => ANOMALY, never UNDETECTED.
     SAB_FAMILY           OPTIONAL: the kit CPU family (a family the kit
-                         lists, `--list-cpu-targets`) whose host alone can run the
-                         row's detectors. On a host of ANOTHER family the row's
-                         reach probe does not run either (a witness may need the
-                         row's own family; text-only reach of the other
-                         family's rows is held by that family's own
-                         REACH_ONLY run): the row reads SKIPPED-other-family,
-                         counted in the trailer, never UNDETECTED (R-48's
-                         design note §8.3; r224 CHECK-5). The host's family is the kit's
-                         own (`pcrec --list-cpu-targets`' `host` row).
+                         lists: memfn/src/targets.def's MF_FAMILY rows) whose
+                         host alone can run the row's DETECTORS. On a host of
+                         ANOTHER family the row's reach probe STILL runs (a
+                         probe that reads host-independent text holds the
+                         witness on every host; r229 F1), and then the row
+                         reads SKIPPED-other-family, counted in the trailer,
+                         never UNDETECTED (R-48's design note §8.3; r224
+                         CHECK-5). The host's family is the kit's own
+                         (`pcrec --list-cpu-targets`' `host` row); an empty
+                         or unknown host family is a FATAL, not a skip.
+    SAB_REACH_FAMILY     OPTIONAL, needs SAB_FAMILY with the SAME family: the
+                         row's REACH witness is itself host-bound (S4505's
+                         needs-suffice cell iterates the host family's
+                         levels). On another family's host the reach does not
+                         run either: SKIPPED-other-family, counted, in both
+                         modes. Do not set it for a text probe.
 
   Failing a reach check is the verdict UNREACHED: the row does NOT build or
   run its sabotaged tree, the headline counts it, and it is RED unless the
@@ -1218,16 +1225,32 @@ fi
 # pcrec binary), and only when some selected row declares SAB_FAMILY. The
 # clean tree's binary first, else the checkout's; neither is a FATAL (a row
 # that cannot be placed must never read as a skip).
+#
+# THE VOCABULARY (the family names a row may declare) is read from the kit's
+# own table, memfn/src/targets.def's MF_FAMILY rows, in EVERY mode: it needs no
+# binary, so VALIDATE_ONLY (the mode documented as "NO tree built") can check
+# SAB_FAMILY / SAB_REACH_FAMILY on an unbuilt checkout. Only the HOST needs the
+# binary, and VALIDATE_ONLY does not read it (r229 F3). An EMPTY host family, or
+# one outside the vocabulary, is a FATAL: it would otherwise skip every family
+# row silently, rc 0 (r229 F2a).
 MECH_HOST_FAMILY=""
 MECH_FAMILIES=""
 for f in "${sab_files[@]}"; do
-    if ( SAB_FAMILY=""; source "$f" >/dev/null 2>&1; [ -n "$SAB_FAMILY" ] ); then
-        fam_bin="${CLEAN_TREE:+$CLEAN_TREE/build/pcrec}"
-        [ -n "$fam_bin" ] && [ -x "$fam_bin" ] || fam_bin="$ROOT_DIR/build/pcrec"
-        [ -x "$fam_bin" ] || { echo "FATAL: a selected row declares SAB_FAMILY and no built pcrec says this host's family (make first)" >&2; exit 2; }
-        MECH_FAMILIES=" $("$fam_bin" --list-cpu-targets | awk -F'\t' '$1 == "family" { printf "%s ", $2 }')"
-        MECH_HOST_FAMILY="$("$fam_bin" --list-cpu-targets | awk -F'\t' '$1 == "family" && $4 == "host" { print $2 }')"
-        echo "host family (kit): ${MECH_HOST_FAMILY:-none}; families:$MECH_FAMILIES"
+    if ( SAB_FAMILY=""; SAB_REACH_FAMILY=""; source "$f" >/dev/null 2>&1; [ -n "$SAB_FAMILY$SAB_REACH_FAMILY" ] ); then
+        MECH_FAMILIES=" $(sed -n 's/^MF_FAMILY([A-Z0-9_]*, *"\([^"]*\)".*/\1/p' "$ROOT_DIR/memfn/src/targets.def" | tr '\n' ' ')"
+        [ "$MECH_FAMILIES" != " " ] || { echo "FATAL: no MF_FAMILY row read from memfn/src/targets.def (the family vocabulary for SAB_FAMILY / SAB_REACH_FAMILY)" >&2; exit 2; }
+        if [ "$VALIDATE_ONLY" != "1" ]; then
+            fam_bin="${CLEAN_TREE:+$CLEAN_TREE/build/pcrec}"
+            [ -n "$fam_bin" ] && [ -x "$fam_bin" ] || fam_bin="$ROOT_DIR/build/pcrec"
+            [ -x "$fam_bin" ] || { echo "FATAL: a selected row declares SAB_FAMILY and no built pcrec says this host's family (make first)" >&2; exit 2; }
+            MECH_HOST_FAMILY="$("$fam_bin" --list-cpu-targets | awk -F'\t' '$1 == "family" && $4 == "host" { print $2 }')"
+            case "$MECH_FAMILIES" in
+            *" $MECH_HOST_FAMILY "*) [ -n "$MECH_HOST_FAMILY" ] || MECH_HOST_FAMILY="" ;;
+            *) MECH_HOST_FAMILY="" ;;
+            esac
+            [ -n "$MECH_HOST_FAMILY" ] || { echo "FATAL: $fam_bin --list-cpu-targets names no host family among the kit's (${MECH_FAMILIES# }): every family row would read SKIPPED-other-family (nothing was measured)" >&2; exit 2; }
+            echo "host family (kit): $MECH_HOST_FAMILY; families:$MECH_FAMILIES"
+        fi
         break
     fi
 done
@@ -1505,6 +1528,7 @@ run_one() {
         SAB_EXPECT_REASON=""
         SAB_CATCH_OPTIONAL=""
         SAB_FAMILY=""
+        SAB_REACH_FAMILY=""
         # shellcheck disable=SC1090
         source "$sab_path"
         for v in SAB_ID SAB_FILE SAB_SUITES SAB_DESC SAB_BEFORE SAB_AFTER; do
@@ -1633,29 +1657,43 @@ run_one() {
         # check, so this is the whole of what the mode can honestly assert --
         # and it says so in the cell rather than printing a verdict-shaped
         # word a reader could mistake for a measurement.
+        # [r229 F3] the family vocabulary is a FIELD check: judged here, ahead
+        # of the VALIDATE_ONLY exit (MECH_FAMILIES needs no binary).
+        for _famv in SAB_FAMILY SAB_REACH_FAMILY; do
+            if [ -n "${!_famv}" ]; then
+                case "$MECH_FAMILIES" in
+                *" ${!_famv} "*) ;;
+                *) echo "FATAL[$(basename "$sab_path")]: $_famv '${!_famv}' is no kit family (${MECH_FAMILIES# })" >&2
+                   exit 2 ;;
+                esac
+            fi
+        done
+        if [ -n "$SAB_REACH_FAMILY" ] && [ "$SAB_REACH_FAMILY" != "$SAB_FAMILY" ]; then
+            echo "FATAL[$(basename "$sab_path")]: SAB_REACH_FAMILY '$SAB_REACH_FAMILY' needs SAB_FAMILY to name the same family (got '${SAB_FAMILY}')" >&2
+            exit 2
+        fi
         if [ "$VALIDATE_ONLY" = "1" ]; then
             printf '%s\t%s\t%s\tNOTHING RUN\tfields-only\tFIELDS OK (definition parses and every field validation passes; NO tree built, NO suite run, NOTHING measured)\n' \
                 "$SAB_ID" "$SAB_FILE" "$SAB_DESC"
             exit 0
         fi
 
-        # [N3] THE OTHER-FAMILY SKIP (R-48's note §8.3), judged BEFORE the reach
-        # probe in every mode (REACH_ONLY included): a family-gated row's witness may
-        # need its own family's host (S4505's own-family-only line), so reach on another
-        # host would read UNREACHED for a row this host cannot judge. A row whose detectors run
-        # only on SAB_FAMILY's hosts is not built or run here, and reads as a
-        # counted SKIP, never UNDETECTED. An unknown family is a FATAL.
-        if [ -n "$SAB_FAMILY" ]; then
-            case "$MECH_FAMILIES" in
-            *" $SAB_FAMILY "*) ;;
-            *) echo "FATAL[$(basename "$sab_path")]: SAB_FAMILY '$SAB_FAMILY' is no kit family (${MECH_FAMILIES# })" >&2
-               exit 2 ;;
-            esac
-            if [ "$SAB_FAMILY" != "$MECH_HOST_FAMILY" ]; then
-                printf '%s\t%s\t%s\tNOT-RUN (family)\t%s\tSKIPPED-other-family:%s (row family %s, host %s)\n' \
-                    "$SAB_ID" "$SAB_FILE" "$SAB_DESC" "family-skip" "$SAB_ID" "$SAB_FAMILY" "${MECH_HOST_FAMILY:-none}"
-                exit 0
-            fi
+        # [N3] THE OTHER-FAMILY SKIP (R-48's note §8.3; r229 F1). The family gate
+        # decides DETECTION runs only: a reach probe that reads host-independent
+        # text (S4500-S4504's compile of the family's text) runs on EVERY host, in
+        # both modes, so a recurring run on another family's host still holds those witnesses. A row
+        # whose reach witness is ITSELF host-bound declares SAB_REACH_FAMILY (S4505's
+        # needs-suffice cell iterates the host family's levels): only that row's
+        # reach is family-gated, and it reads SKIPPED-other-family on another
+        # family's host, counted. An unknown family is a FATAL (above).
+        fam_skip=0
+        if [ -n "$SAB_FAMILY" ] && [ "$SAB_FAMILY" != "$MECH_HOST_FAMILY" ]; then
+            fam_skip=1
+        fi
+        if [ -n "$SAB_REACH_FAMILY" ] && [ "$SAB_REACH_FAMILY" != "$MECH_HOST_FAMILY" ]; then
+            printf '%s\t%s\t%s\tNOT-RUN (family)\t%s\tSKIPPED-other-family:%s (host-bound reach witness, row family %s, host %s)\n' \
+                "$SAB_ID" "$SAB_FILE" "$SAB_DESC" "family-skip" "$SAB_ID" "$SAB_REACH_FAMILY" "$MECH_HOST_FAMILY"
+            exit 0
         fi
 
         # [MECH-REACHONLY] a row with no probe has nothing to evaluate.
@@ -1868,6 +1906,16 @@ run_one() {
             exit 0
         fi
         # ===================== end of the reach block ========================
+
+        # [N3] the detection half of the family gate: the reach above has held
+        # (a failure there printed UNREACHED and exited); this host cannot run the
+        # row's detectors, so the row is a counted SKIP, never UNDETECTED.
+        if [ "$fam_skip" = "1" ]; then
+            printf '%s\t%s\t%s\tNOT-RUN (family)\t%s\tSKIPPED-other-family:%s (row family %s, host %s; reach probed here)\n' \
+                "$SAB_ID" "$SAB_FILE" "$SAB_DESC" "${reach_joined:-family-skip}" "$SAB_ID" "$SAB_FAMILY" "$MECH_HOST_FAMILY"
+            [ "$KEEP" = "1" ] || rm -rf "$work"
+            exit 0
+        fi
 
         if ! git -C "$ROOT_DIR" archive HEAD | tar -x -C "$tree" 2>"$work/archive.log"; then
             printf '%s\tFATAL\t%s\tgit archive failed, see %s\tNONE\tANOMALY\n' \
@@ -3712,8 +3760,18 @@ run_one() {
                     "${ARMT[@]}" bash "$tree/memfn/tests/g2n/run_g2n.sh" > "$work/g2n.log" 2>&1
                 f="$(grep -m1 '^g2n: DONE ' "$work/g2n.log" | sed -n 's/.* rc=\([0-9]*\).*/\1/p')"
                 k="$(grep -m1 '^g2n: DONE ' "$work/g2n.log" | sed -n 's/.* failing_patterns=\([0-9]*\).*/\1/p')"
-                if [ -n "$f" ] && [ "$f" != 0 ]; then f="${k:-0}"; [ "$f" -gt 0 ] || f=1; fi
-                score_arm "$work/g2n.log" "$f" "g2n:${f:-ERR}fail"
+                # [r229 F9] AN ENVIRONMENT FAULT IS NEVER A DETECTION: a missing tool
+                # (`g2n: FAIL missing tools:`, rc 1 with patterns=0) or the host SKIP
+                # (`g2n: SKIP`, skipped=1) is the absence of a measurement; skip_arm
+                # names it, and a row whose every arm skipped reads INCONCLUSIVE.
+                if grep -q '^g2n: FAIL missing tools:' "$work/g2n.log"; then
+                    skip_arm g2n tool-missing
+                elif grep -q '^g2n: SKIP ' "$work/g2n.log" || grep -q '^g2n: DONE .* skipped=1' "$work/g2n.log"; then
+                    skip_arm g2n host-skip
+                else
+                    if [ -n "$f" ] && [ "$f" != 0 ]; then f="${k:-0}"; [ "$f" -gt 0 ] || f=1; fi
+                    score_arm "$work/g2n.log" "$f" "g2n:${f:-ERR}fail"
+                fi
                 ;;
             memfnd27frame)
                 # [MEMFN] span_pick 3.0b tests/memfn/d27_frame/run.sh — see
