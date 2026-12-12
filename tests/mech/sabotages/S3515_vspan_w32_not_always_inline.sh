@@ -11,5 +11,5 @@ SAB_REACH='"$PCREC" --features all -fmemfn-simd=x86-64-v3 -p rx -o - --pattern "
 SAB_REACH_EXPECT='static inline __attribute__((always_inline)) int rx_mf1_vs0__w32(const unsigned char *rx_mf1_s, size_t rx_mf1_c)'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    vs_head(o, "always_inline", fn, rc->S, rc->C);'
-SAB_AFTER='    vs_head(o, "unused", fn, rc->S, rc->C);   /* SABOTAGE S3515 */'
+SAB_BEFORE='    vs_head(o, "always_inline", fn, rc->S, rc->C, NULL);'
+SAB_AFTER='    vs_head(o, "unused", fn, rc->S, rc->C, NULL);   /* SABOTAGE S3515 */'
