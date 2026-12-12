@@ -4374,9 +4374,11 @@ typedef struct {
     struct mf_art *mf;
     const struct MemfnPre *mf_pre;
     /* [XARCH-DEV] U3 the CPU target's REGION (src/gen/memfn_targets.c,
-     * `pcrec_emit_target_open`/`_close`): written at all, and open now; the
-     * attempt's end refuses one left open. */
-    bool region_placed, region_open;
+     * `pcrec_emit_target_open`/`_close`): open now; the attempt's end
+     * refuses one left open. Whether a region is written at all is
+     * `pcrec_memfn_target_has_region` (the field that cached it lost its
+     * last reader at P1 and was dropped, NEON V N3). */
+    bool region_open;
     /* [KIT-VERIFY] U1 Z2 this attempt's `cover` decision (src/gen/known.h's
      * `PcrecCover`: the `cover_conj[]` walk, the records it read and the
      * kit's class for the REPORT description), memoized on first ask, NULL

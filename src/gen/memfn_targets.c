@@ -287,7 +287,7 @@ void pcrec_emit_target_open(Ctx *cx, StrBuf *c)
 {
     if (pcrec_is_part(cx) || !pcrec_memfn_target_has_region(cx)) return;
     const char *open = mf_target_c_of(pcrec_memfn_target(cx))->region_open;
-    cx->job->region_open = cx->job->region_placed = true;
+    cx->job->region_open = true;
     put_target_text(cx, c, open);
 }
 
