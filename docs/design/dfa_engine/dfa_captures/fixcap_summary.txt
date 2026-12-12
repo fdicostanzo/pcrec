@@ -82,8 +82,15 @@ witness: all as expected
 == selftest (fixcap_fact.py selftest fixcap_selftest.tsv)
 selftest: 19 rows, 0 FAIL
 
-== per-regime populations of the admitted set (fixcap_regimes.py, libpcre2 + census.tsv prefilter column)
-admitted 456; matches the empty subject (no filler: R6 only, no R1/R5 cell) 31; contains an unbounded quantifier (R3 reachable, upper bound) 112; starts ^ or \A 77; ends $ \z \Z 152
+== per-regime populations of the admitted set (fixcap_regimes.py rev 3, r230 F13: relative calls no longer read as `+`; per-cell counts; census.tsv re-run by box-queue job 100-main-fixcap3-census, byte-identical to fixcap2's)
+admitted 456; matches the empty subject (no filler: R6 only, no R1/R5 cell) 31; contains an unbounded quantifier (R3 reachable, upper bound) 105; starts ^ or \A 77; ends $ \z \Z 152
+of the unbounded, with a lazy unbounded quantifier (R3's long span may not be reached by the leftmost match) 16
+R1 corpus=389 bench=10 utf8=26
+R2 corpus=420 bench=10 utf8=26
+R3 corpus=101 bench=0 utf8=4
+R4 corpus=420 bench=10 utf8=26
+R5 corpus=389 bench=10 utf8=26
+R6 corpus=31 bench=0 utf8=0
 today's prefilter column (census.tsv, captures-on): [('hybrid', 424), ('none', 32)]
 
 == residual

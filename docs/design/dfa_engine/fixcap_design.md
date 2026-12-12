@@ -1,9 +1,12 @@
 # Fixed-offset captures: stage 1 of DFA captures (no extra pass of any kind)
 
-STATUS: DESIGN, PROPOSED, REV 2 (lane fixcap2, 2026-12-12, opus; applies review r228 as the manager ruled it,
-`docs/dev/reviews/2026-12-12-r228-fixcap.md` "Manager rulings"; rev 1 was lane fixcap's). No build go; nothing under
-`src/`, `cli/`, `lib/`, `memfn/src/` touched. The build-go request to the owner follows the manager's reading of
-this revision.
+STATUS: DESIGN, PROPOSED, REV 3 (lane fixcap3, 2026-12-12, opus; applies review r230 as the manager ruled it,
+`docs/dev/reviews/2026-12-12-r230-fixcap2.md` "Manager rulings": F1, F2 (2.1, 2.1a, 2.3, 4.5, 5), F5-F8 and F12
+(1, 4.1, 4.5, 7, 9), F4, F10, F11, F13 (section 6), F3/F9 stated as two OPEN candidates awaiting pcrec-bench I-187;
+rev 2 was lane fixcap2's, applying r228; rev 1 lane fixcap's). No build go; nothing under `src/`, `cli/`, `lib/`,
+`memfn/src/` touched. The manager's ruling splits the build go: U1-U3 (the refactors and the fact, dark) go to the
+owner after the manager diff-checks this revision against r230's binding rows; U4's merge stays gated by section
+6, whose rule is frozen only after the bench answers and before any data.
 SCOPE (D208 addendum 6, the owner verbatim): "My concern is the overlap of ideas. Perhaps the best first course is
 the capture optimization that doesn't require an extra pass of any kind. That puts the rest on even footing. From
 there we can see what is worth it timed against that". This note designs ONLY that optimization. The finish pass
@@ -25,13 +28,16 @@ stage's); [CAPS-KNOWN] NARROWS (its fixed-margin fold is done; det_all and kit_p
 [CAPTURES-DFA-MB] NARROWS (det_all's skip no longer applies to the admitted population, which leaves the VM).
 ARCHITECTURE NOTE (the boundary): `tdfa_arch.md` rev 3, ACCEPTED 2026-12-12; site numbers below are its site map's.
 Named deviations from it are in section 4.2.
-TREE: branch lane/fixcap2 cut from lane/fixcap at 1f9f3ef81 (src identical to main a1f888264), `make -j16` in the
-worktree (box-queue job `100-main-fixcap2-census`), binary `build/pcrec`.
+TREE: branch lane/fixcap3 cut from lane/fixcap2 at ee01dd3a5 (src identical to main a1f888264); rev 3's counts use
+`build/pcrec` built in the worktree (`nice make -j2`, unlocked) and box-queue job `100-main-fixcap3-census` (the
+census re-run, byte-identical to rev 2's `100-main-fixcap2-census`, plus the `EMPTY_MANIFEST` compiles).
 RULINGS RELIED ON: D208 addenda 2 (`dfa-reports-captures: confirm`), 3 (`tag-default`: default on), 4
 (`tag-loss-bar`: A, D186 + D206 addendum 4's frozen floor, the check GATES landing), 6 (this scope); D75, D46, D80,
 D119 addendum, D158, D186, D195, D207, D26; the lane rulings R1-R7 (owner observations and manager rulings to lane
 fixcap, recorded VERBATIM in `docs/dev/lanes/fixcap_rulings_record.md`, r228 R11); the r228 manager rulings
-(2026-12-12): S10 PLAN, R9 (D186 governs; an all-parity outcome lands), R3/R4 resolved (section 7).
+(2026-12-12): S10 PLAN, R9 (D186 governs; an all-parity outcome lands), R3/R4 resolved (section 7); the r230
+manager rulings (2026-12-12): every FIX-NOW and DOC accepted, F3/F9 asked of the bench (pcrec-bench inbox I-187),
+the build go split U1-U3 / U4, U4's gate prints the std1 refusal count.
 INSTRUMENTS (committed, `dfa_captures/fixcap_*`): `fixcap_fact.py` (a MODEL of the fact over the capspike parser's
 AST, its libpcre2 oracle check, per-arm mutants, the reason witnesses, the identity gate's option arm),
 `fixcap_hand.tsv` (the fact worked BY HAND FROM THE 2.1 TEXT for the rows that parser cannot read),
@@ -748,58 +754,105 @@ INFORMATIONAL arm, the `--no-captures` DFA of the same patterns (it isolates the
 the third arm never decides a verdict. Sabotage row (7)'s gate line (4.5) proves before the bench runs that the
 lever arm IS today's artifact (a dead lever would time new against new and read "parity").
 
-GRAIN (r228 M1/M5, ruled FIX-NOW): the gate is restated at the grain x1.044 was MEASURED at (D206 addendum 4: the
-widest per-(set, regime) p95 |d| over 684 program-identical SET-GRAIN cells, per trial the sum over a cell's
-subjects, byte sets, consecutive pinned windows). A CELL is a SET: the admitted manifest split by (source: corpus |
-bench; encoding: byte | utf8; regime; length), every pattern of the set timed over its subjects and summed per
-trial, as the bench's own `bench/<name>` sets are. Single-pattern cells at 16-4,096 B (often under 100 ns, where
-the bench's null band reaches +41 %) are not judged.
+GRAIN AND SIZING: OPEN, AWAITING pcrec-bench I-187 (r230 F3, F9; the manager's ruling: section 6 states both
+candidate grains and freezes nothing that depends on the choice before the bench's answer is quoted here). What rev
+2 got wrong (r230 F3, read from the floor's PRODUCER, pcrec-bench `reduce.py` `reduce_set_cell`, keyed `(pattern_id,
+regime, form)`): the bench's set-grain cell is ONE PATTERN, per trial the sum over that pattern's subjects; x1.044
+(D206 addendum 4) is the p95 |d| over 684 such one-pattern cells (b154: "689 pcrec-auto cells in 7 sets"), grouped
+by set for reporting. Rev 2 made a cell a SET OF PATTERNS summed, a time-weighted sum that dilutes exactly the
+short, cheap patterns R4 names as the risk, and applied one floor to noise scales none of which is the measured one.
+The two candidates (I-187 Q1 asks the bench dev which; the choice is recorded here verbatim from the bench's
+outbox before any rule below is frozen):
 
-REGIMES and their populations (r228 M3; counts by `fixcap_regimes.py` over the 456, `fixcap_summary.txt`):
+| candidate | the cell | the floor | the risk classes | what it costs |
+|---|---|---|---|---|
+| (a) per-pattern set-grain cells | one admitted pattern x regime x length, per trial the sum over its subjects: the grain x1.044 was MEASURED at | x1.044 as measured, with the bench's stratum / multiplicity treatment for ~456 patterns x 6 regimes judged at once (its own rule, quoted from the bench, not restated here) | each named risk class (below) is a stratum whose members are each judged; a class verdict is the bench's stratum rule over them | the most cells: up to ~2,500 judged cells before lengths; sizing is Q2's |
+| (b) multi-pattern cells | a set of patterns (source x encoding x regime x length, as rev 2), per trial the sum over every pattern's subjects | a floor MEASURED AT THAT GRAIN by an A/A census (same program both arms, the same cell list, before the window), never x1.044 borrowed | each named risk class is ALSO its own judged per-pattern guard (a class cell judged at (a)'s grain), so a time-weighted sum cannot hide it | fewer cells; one extra A/A census to set the floor |
 
-| regime | what it stresses | population | prediction (before data) |
+WINDOW COUNT: OPEN (awaiting I-187 Q2). Rev 2's "about 53 min" priced 20 s per arm per cell, but the bench's
+`--budget` is a PER-TRIAL calibration cap (`--trials 5 --budget 20` in b154: up to 100 s per arm per cell, r230
+F9), so 40 cells were up to about 4.4 h before extras and re-runs, and candidate (a) multiplies the cell count.
+The window count is fixed from ONE dry `quick` of one cell (the bench session's run, at its call) and the chosen
+grain's cell count, then frozen with the rule, before data. What is fixed now, whatever the count: the PRECEDENCE
+of the reserved window (r230 F13): a reserved window serves, in this order, (1) a re-run of a VOID window (row
+0), (2) row 3's re-runs, (3) the narrowed re-time (NARROWING); if one reserved window cannot hold all three, the
+later consumers take the next window, and an outcome still unresolved after the frozen count goes to the owner as
+an exception (D186).
+
+NAMED RISK CLASSES (the predictions below name them; r230 F4; each is its own judged cell or stratum under either
+grain, defined by a STATED FACT of the pattern so its membership is computed, not chosen): (i) the GROUP-FREE
+LOOKAROUND class in R1 (an admitted pattern with a lookaround node outside every group: its exact NFA now lowers by
+PRODUCT, not ERASE, 4.2 site 26; 20 admitted corpus-byte patterns at fixcap2's census); (ii) the SHORT FIXED-WIDTH
+class in R4 (an admitted pattern whose match width is fixed, lo == hi, at most 16 bytes, read from the E3 `width`
+fact at the frozen tree; a text approximation, no unescaped `*`, `+`, `?`, `|` or `{n,` and at most 24 pattern
+bytes, gives 85 corpus byte, 3 bench byte, 18 utf8 at this tree; the frozen list is the fact's); (iii) the 32
+prefilter-`none` patterns (the old arm's whole strategy differs, 4.2), in every regime they reach.
+
+REGIMES and their populations (r228 M3; counts by `fixcap_regimes.py` over the 456, `fixcap_summary.txt`; rev 3
+prints each regime per (corpus byte | bench byte | utf8) cell, r230 F13):
+
+| regime | what it stresses | population (corpus byte / bench byte / utf8) | prediction (before data) |
 |---|---|---|---|
-| R1 find-first, sparse (one match near the end of the subject; filler of bytes the start set excludes), 256 and 4,096 B | the forward scan | the 425 with a filler (31 match the empty string: no filler exists for them) | parity, except the group-free-lookaround class whose exact NFA now lowers by PRODUCT not ERASE (4.2 site 26): a different machine, either direction |
-| R2 find-all, dense short matches, 4,096 B | per match: reverse walk + VM finish vs reverse walk + arithmetic | all 456 | faster; the prior class timing is D142's det_all skip, x1.13 on a match-dense synthetic, with M-B's caveat that per-call overhead dominates 5-93 byte literals: expect the gain to shrink as matches shorten |
-| R3 long matched span, 256 and 4,096 B | today's VM finish over the span vs nothing | the 112 with an unbounded quantifier (the other 344 have a width bound and cannot reach these lengths) | faster |
-| R4 anchored `_match_caps` at a matching position: the bench's call-stream position form (`--anchor-explicit`), not its whole-subject `match` regime | today's anchored VM run vs the DFA `_match` table walk + fill | all 456 | THE RISK: for short literal-heavy patterns the VM's direct code may beat a table walk; a possible SLOWER class, stated before data |
-| R5 no match, 256 and 4,096 B | scan only | the 425 with a filler | parity (D142: x1.00 sparse) |
-| R6 find-all with empty matches | the notempty retry machine vs the guarded VM matcher | the 31 that match the empty string (all R6 candidates) | parity to faster |
+| R1 find-first, sparse (one match near the end of the subject; filler of bytes the start set excludes), 256 and 4,096 B | the forward scan | the 425 with a filler (31 match the empty string: no filler exists for them): 389 / 10 / 26 | parity, except RISK CLASS (i), the group-free lookaround, whose exact NFA now lowers by PRODUCT not ERASE (4.2 site 26): a different machine, either direction |
+| R2 find-all, dense short matches, 4,096 B | per match: reverse walk + VM finish vs reverse walk + arithmetic | all 456: 420 / 10 / 26 | faster; the prior class timing is D142's det_all skip, x1.13 on a match-dense synthetic, with M-B's caveat that per-call overhead dominates 5-93 byte literals: expect the gain to shrink as matches shorten |
+| R3 long matched span, 256 and 4,096 B | today's VM finish over the span vs nothing | the 105 with an unbounded quantifier, an UPPER BOUND (a `*`/`+` inside a class still counts; rev 2's 112 also read the relative call `(?+N)` as `+`), 16 of them lazy (the leftmost match may stay short): 101 / 0 / 4 | faster |
+| R4 anchored `_match_caps` at a matching position: the bench's call-stream position form (`--anchor-explicit`), not its whole-subject `match` regime | today's anchored VM run vs the DFA `_match` table walk + fill | all 456: 420 / 10 / 26 | RISK CLASS (ii), short fixed-width patterns: the VM's direct code may beat a table walk; a possible SLOWER class, stated before data |
+| R5 no match, 256 and 4,096 B | scan only | the 425 with a filler: 389 / 10 / 26 | parity (D142: x1.00 sparse) |
+| R6 find-all with empty matches | the notempty retry machine vs the guarded VM matcher | the 31 that match the empty string: 31 / 0 / 0 | parity to faster |
 
-Set cells: each regime x length x (corpus byte | bench byte | utf8): R1 2x3, R2 1x3, R3 2x3, R4 1x3, R5 2x3, R6 1x3
-= 27 cells, of which the 9 utf8 cells are ADVISORY (below); the 32 prefilter-`none` patterns are reported as their
-own extra set in every regime they reach (advisory). Plus, per regime, a POOLED byte cell (every byte set of the
-regime summed): 6 cells. The bench sizes trials; at its `quick` budget of 20 s per arm per cell and two role-swapped
-passes, the 33 cells plus 6 A/A cells (one per regime) and 1 positive-control cell take about 40 x 2 arms x 20 s x 2
-passes = about 53 min of timing. WINDOW COUNT, FIXED BEFORE DATA: ONE bench window (01:00-08:00, or one the owner
-clears) for the whole check, and AT MOST ONE further window, used only for row 3's re-runs. A third window is not
-taken: an outcome still unresolved after it goes to the owner as an exception (D186).
+EMPTY-BY-POPULATION cells (named in the frozen cell list with their count, so an empty cell is told apart from a
+cell dropped by mistake; r230 F13): R3 bench byte at both lengths (0; rev 2's one member was the `(?+1)` false
+positive), R6 bench byte (0), R6 utf8 (0). They are recorded "empty by population", not "not reached".
+
+THE CELL LIST (frozen only after I-187, with the grain): it COUNTS EVERY TIMED CELL (r230 F11): the judged byte
+cells, the advisory utf8 cells, the risk-class cells or strata (i)-(iii), the A/A cells, the positive controls and
+the third (decomposition) arm's cells, each with its population and its timing cost from the Q2 sizing.
+
+CONTROLS AND TIER (r230 F11; independent of the grain, so stated now):
+- TIER: the judged records run at the bench's PINNED tier (both testees built from the landing branch at a pinned
+  commit, the quiet pre-flight on, `measured` status required), the tier x1.044 was measured at. If the bench
+  answers that a lane commit cannot be pinned, the gate states the cross-tier borrowing in the frozen file and row
+  0's A/A cells run per (regime, source, encoding) in the judged arms' own slot order.
+- PASS ORDER: the two role-swapped passes run in opposite arm order (A then B, then B then A), so a monotone drift
+  over the window does not read as a loss in both.
+- NULL: A/A cells (the same program both arms) per (regime, source) for byte AND per regime for utf8, so row 5's
+  utf8 band exists in the window.
+- POSITIVE: two cells: the gross control (one byte set timed OLD at `-O2` vs OLD at `-O0`, must read SLOWER), and a
+  NEAR-FLOOR control (OLD against OLD plus a fixed per-call extra work sized in the Q2 dry run to a loss of about
+  x1.06-1.10 on that cell), which must read SLOWER under the frozen rule: it shows the gate RESOLVES a loss just
+  above the floor, not only a gross one.
+- RECORD STATUS: a judged record whose status is `inconclusive-load` VOIDS its cell (re-run under the window
+  precedence); `inconclusive-spread` is row 3.
 
 FROZEN VERDICT RULE (stated before any data; mirrors the bench rule's rows 1-3, D206 addendum 4 / checkers.md; the
-manifest's hash, the cell list above and this rule are pinned together in one committed file before the window):
+manifest's hash, the cell list and this rule are pinned together in one committed file before the window; the rows
+are grain-independent; the floor F is x1.044 under candidate (a) and the A/A-measured floor under (b), fixed with
+the grain):
 
 | row | applies | verdict |
 |---|---|---|
-| 0 | the window's A/A cells (same program both arms, one per regime) show any |d| above x1.044 on a byte cell, or the POSITIVE CONTROL (one byte set timed OLD at `-O2` vs OLD at `-O0`, a known slower program) does not read SLOWER | the window is VOID (the floor is not moved); re-run in the one reserved window |
-| 1 | a named class (regime x length x source x encoding) has no cell (no pattern reaches it) | recorded "not reached"; not a pass for that class |
-| 2 | a byte cell's two role-swapped passes BOTH show NEW median > OLD median + OLD IQR AND NEW/OLD > x1.044 | SLOWER |
-| 3 | a byte cell's spread is inconclusive: in either pass IQR/median > 0.044 (the floor's own width), or the two passes disagree (one SLOWER by row 2's test, the other not) | re-run once in the reserved window; still inconclusive there: counted SLOWER |
-| 4 | a regime's POOLED byte cell is SLOWER by row 2's test (an equal small loss spread over every set, invisible per set, shows here) | that regime is SLOWER |
-| 5 | a utf8 cell | ADVISORY: reported with its own A/A band from this window (the record's utf8 null p95 is 9.2-11.3 %, D206 addendum 4; no frozen utf8 floor exists); a utf8 loss beyond its A/A band goes to the owner as a report, it does not gate |
+| 0 | an A/A cell shows |d| above F on a byte cell, or either POSITIVE control does not read SLOWER | the window is VOID (the floor is not moved); re-run under the window precedence |
+| 1 | a NAMED CLASS has no cell: a regime x length x source x encoding cell, OR a named risk class (i)-(iii) (the bench's row 1: "a mover class the design names as a RISK ... with NO cell"), other than the frozen list's empty-by-population cells | "not reached": the landing WAITS for its cell, or the owner waives the class by name |
+| 2 | a judged byte cell's two role-swapped passes BOTH show NEW median > OLD median + OLD IQR AND NEW/OLD > F | SLOWER |
+| 3 | a judged cell's record carries the harness's `inconclusive-spread` status (the bench's row 3, its trial-agreement net), or the two passes disagree (one SLOWER by row 2, the other not) | re-run once under the window precedence; if still so there, DIRECTION-AWARE (r230 F10): counted SLOWER iff NEW's median > F x OLD's LOWER QUARTILE in both passes; otherwise not SLOWER, reported with its spread (a bimodal OLD arm, the VM's known shape, cannot fail a cell whose NEW arm is faster) |
+| 4 | (rev 2's pooled cell, DELETED, r230 F4: a pooled ratio is a weighted mean of the cell ratios and cannot fire unless some cell already exceeds F) | a uniform loss below F on every cell is ACCEPTED under D186 (it is inside the measured noise by construction) and REPORTED: the per-regime pooled ratio is printed, never a verdict |
+| 5 | a utf8 cell | ADVISORY: judged against the window's own utf8 A/A band (the record's utf8 null p95 is 9.2-11.3 %, D206 addendum 4; no frozen utf8 floor exists); a utf8 loss beyond its band goes to the owner as a report, it does not gate |
 | 6 | otherwise | not SLOWER |
 
-LANDING: the check passes iff no byte cell and no regime is SLOWER. AN ALL-PARITY OUTCOME LANDS (r228 R9, the
-manager's ruling: D186 governs, the owner's tag-loss-bar answer "A" is the D186 bar, a choice change with no regime
-losing beyond the frozen noise floor; the reason is the MANAGER'S READING, reported to the owner: D208 addendum 6
-makes stage 1 the baseline the later stages are timed against, and moving the admitted patterns from the VM hybrid
-to the plain DFA route is a simplification; D119 item 4's measured-gap bar applies to speedups justified by speed
-alone). No mean is reported as a verdict.
+LANDING: the check passes iff no judged byte cell, no risk-class cell or stratum and no regime is SLOWER AND row 1
+reports no unwaived "not reached" class. AN ALL-PARITY OUTCOME LANDS (r228 R9, the manager's ruling: D186 governs,
+the owner's tag-loss-bar answer "A" is the D186 bar, a choice change with no regime losing beyond the frozen noise
+floor; the reason is the MANAGER'S READING, reported to the owner: D208 addendum 6 makes stage 1 the baseline the
+later stages are timed against, and moving the admitted patterns from the VM hybrid to the plain DFA route is a
+simplification; D119 item 4's measured-gap bar applies to speedups justified by speed alone). No mean is reported
+as a verdict.
 
 NARROWING (r228 M2). Admission is per ARTIFACT, and an artifact carries every entry: stage 1 cannot route one entry
 (R4's `_match_caps`) to the VM while another (R2's `_search`) takes the span route. So a SLOWER cell narrows the
 admission row by a condition on STATED FACTS of the pattern (a width bound, a literal-prefix length, a group count),
 chosen after the third arm's decomposition names the mechanism; the narrowed row is re-timed on the narrowed-out
-and the kept classes under the same rule, in the reserved window. A loss confined to R4 on patterns that gain on
+and the kept classes under the same rule, under the window precedence (third consumer, after a void re-run and row
+3's re-runs). A loss confined to R4 on patterns that gain on
 R2/R3 is NOT traded against those gains: it narrows those patterns out, or goes to the owner as an explicit
 EXCEPTION with both sides shown (D186). Add. 4's pre-registered probe on long spans inside a capturing loop is moot
 at stage 1 (no register write per iteration exists).
@@ -867,16 +920,20 @@ its readers found by grep, the identity gate's (B) re-pin at the new number); th
 
 1. Measurement regime: RELEVANT. The census numbers are compile-side counts and oracle answer comparisons on the
    dev box (libpcre2 10.46, the tree's gcc 15.2 build); a different regime cannot flip a count. The TIMING check
-   sits inside the regime its floor was measured in (section 6: set-grain sums, byte sets, consecutive pinned
-   windows, the dev box, single thread, latency of the regime's calls); a single-pattern grain would read noise as
-   loss, which is why the cell is a set. utf8 has no frozen floor and is advisory.
+   is placed in the regime its floor was measured in (section 6: the bench's set-grain cell, ONE pattern summed over
+   its subjects per trial, r230 F3; byte; consecutive PINNED windows; the dev box, single thread, latency of the
+   regime's calls). The cell GRAIN (per-pattern at x1.044, or multi-pattern at an A/A-measured floor) and the window
+   count are OPEN, awaiting pcrec-bench I-187; either choice flips what the floor means, which is why nothing
+   grain-dependent is frozen before the answer. utf8 has no frozen floor and is advisory against the window's own
+   utf8 A/A band.
 2. Independent control: RELEVANT. The fact is checked against libpcre2 (no shared source) through three match loops,
    by a model that shares no code with the future C walk, with a plumbing control (`shift`) and three per-arm
    mutants that each go red (3.2), and one witness per tracked reason; the population is counted by tdfaeval's
    unchanged instrument; the identity gate reads a committed manifest at its OWN options, never the C fact; the
-   E2 invariance re-derives the fact on a tree the lowering built. The timing check has a NULL control (the A/A
-   cells, one per regime) and a POSITIVE control (OLD -O2 vs OLD -O0 must read SLOWER), both voiding the window if
-   they fail; sabotage (7)'s gate line proves the lever arm is today's artifact.
+   E2 invariance re-derives the fact on a tree the lowering built. The timing check has NULL controls (A/A
+   cells per (regime, source) for byte and per regime for utf8) and two POSITIVE controls (OLD -O2 vs OLD -O0, gross;
+   and a near-floor loss sized to about x1.06-1.10, which shows the gate resolves a loss just above the floor), each
+   voiding the window if it fails; sabotage (7)'s gate line proves the lever arm is today's artifact.
 3. What moves when data is regenerated: RELEVANT for the manifest: regenerating it (model + oracle) moves the
    identity gate's expected movers and nothing emitted; a regenerated manifest that differs is reviewed like a
    pin, and its hash is pinned WITH the frozen timing rule, so a regenerated manifest re-opens the timing cell
@@ -899,7 +956,17 @@ its readers found by grep, the identity gate's (B) re-pin at the new number); th
     python3 -I $D/fixcap_fact.py witness $D/fixcap_witness.tsv
     python3 -I $D/fixcap_fact.py gatearm $D/fixcap_census_out.tsv > $D/fixcap_gatearm_out.tsv
     python3 -I $D/fixcap_fact.py oracle $D/fixcap_gatearm_out.tsv
-    python3 -I $D/fixcap_regimes.py $D/fixcap_census_out.tsv $S/census.tsv
+    python3 -I $D/fixcap_regimes.py $D/fixcap_census_out.tsv $S/census.tsv   # rev 3: per-cell counts (r230 F13)
+    # rev 3 (lane fixcap3): box-queue job 100-main-fixcap3-census re-ran the census above (byte-identical) and
+    # compiled the 310 EMPTY_MANIFEST entries (the literal in tests/codegen/run_dfa_stamps.sh) at --features all:
+    #   build/pcrec --features all -p rx --pattern P -o e.c; RX_NCAPS from e.h, RX_ENGINE / RX_DFA_SCAN from e.c
+    #   -> 9 rows with RX_NCAPS > 1 (4.5, r230 F5)
+    # the capture-plus-other-reason WHY class (4.1, r230 F8):
+    awk -F'\t' 'NR>1 && $6=="vm" && $7 ~ /^capture group/ && $9=="vm"' $S/census.tsv | wc -l        # 914
+    awk -F'\t' 'NR>1 && $6=="vm" && $7 ~ /^capture group/ && $9=="vm"{w=$10; sub(/ at pattern offset.*/,"",w); print w}' \
+      $S/census.tsv | sort | uniq -c | sort -rn                                                      # next WHY
+    # the {0}-call class (2.3, r230 F2): the deliver_zerocall fixture text of 4.5, then
+    #   build/pcrec --features all FIXTURE --target zerocall -o zerocall.c   # "dfa", NCAPS 6 (in zerocall.h)
     # all patterns the VM takes for a capture (section 5's reach): FIXCAP_SELECT=capvm ... census ...
     # section 3.4, the residual (R3-R5)
     python3 -I $D/fixcap_fact.py residual $D/fixcap_census_out.tsv $D/eval_census_out.tsv captures-only
