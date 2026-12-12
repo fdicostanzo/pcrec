@@ -5190,3 +5190,6 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - EMITTED-1 CONFIRMED from asm: gcc-16 reloads m/bb per candidate (2 ldr + 1 movi), clang hoists. The gcc-16 reading is declared as C6N_EMITTED1 (6 cells), not run.
   - c6selftest --only c6n: 111/0 (m5 and m8 EQUIVALENT with reasons).
   - The full c6selftest still dies at K187's pre-existing x86 prepare traceback.
+- 2026-12-12 d27chk (sonnet, blinded, read-only: the d27 suite + the re-aim diff + 3 caller specs only) VERDICT: ACCEPT every assertion of N3's d27.py re-aim from the spec alone (match_api §6.3.10¶4; limits §8.3¶3, 700 + 1300 per token; an unknown token fails). This closes the SLOT-6 process OWED.
+  - Its /proc guard silently dropped x86-64-v3 on a host with no /proc (an Intel Mac): fixed on lane/memfn-neonv 02ec02660 with a loud SKIPPED line per target (K35).
+  - Its gap: nothing in d27 checks that arm_neon.h appears iff a q16 token is present (§6.3.10¶15). NOTED, not built: G2-N holds that clause's observable consequence (the compile-surface IFF, 608 refusals as expected). A textual header check is a D27 author's item if the textual claim ever matters on its own.
