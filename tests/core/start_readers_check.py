@@ -153,7 +153,7 @@ def src_files():
     Floor 60 = about half the 121 measured sources (2026-12-06)."""
     sys.path.insert(0, os.path.join(ROOT, "tests", "lib"))
     import list_files
-    return list_files.list_files(ROOT, 60, r"^src/.*\.[ch]$")
+    return list_files.list_files(ROOT, 60, r"^src/.*\.[ch]$", pop="src_ch")
 
 
 DEFINE = re.compile(r"^[ \t]*#[ \t]*define[ \t]+([A-Za-z_]\w*)((?:[^\n]|\\\n)*)", re.M)

@@ -92,6 +92,8 @@ Usage: scratch_builder_check.py ROOT   (exit 0 clean, 1 findings, 2 setup error)
 import os
 import re
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
+import list_files  # population pins (D209 item 4)
 
 LAYERS = ("core", "enc", "parse", "ir", "facts", "opt", "gen")
 # src/ subdirectories NOT scanned, each with its reason (the layer census
@@ -298,6 +300,8 @@ def floor_failures(nfiles, nscratch, nfields):
         out.append(f"found only {nfields} StrBuf fields of Job (floor {MIN_JOB_FIELDS}): the parse is not reaching the struct")
     if nfiles < MIN_FILES:
         out.append(f"scanned only {nfiles} compile-path .c files (floor {MIN_FILES})")
+    elif list_files.mismatch("layers_c", nfiles):
+        out.append(list_files.mismatch("layers_c", nfiles))
     if nscratch < MIN_SCRATCH:
         out.append(f"saw only {nscratch} pcrec_sb_scratch builders (floor {MIN_SCRATCH}): the scan is not reaching the tree")
     return out
@@ -745,7 +749,11 @@ def main():
     for m in scope_self_test():
         print(f"FAIL: self-test: {m}")
         return 2
-    sfind, _, nopen = scope_scan(root)
+    sfind, nscopefiles, nopen = scope_scan(root)
+    m = list_files.mismatch("srccli_c", nscopefiles)
+    if m:
+        print("FAIL: " + m)
+        return 2
     for rel, ln, rule, msg in sfind:
         print(f"FAIL: scope rule {rule}: {rel}:{ln}: {msg}")
         rc = 1
