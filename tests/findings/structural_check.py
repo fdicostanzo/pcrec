@@ -118,7 +118,7 @@ for d, _, fs in os.walk(os.path.join(ROOT, "src")):
     for f in fs:
         if f.endswith(".c"):
             srcs.append(os.path.join(d, f))
-list_files.pin("src/ .c files (S1/S2)", len(srcs), 104)
+list_files.pin("src_c", len(srcs))
 
 # S1
 readers, s1bad = set(), 0
@@ -163,7 +163,7 @@ if not s2:
 # S3
 hdrs = [os.path.join(d, f) for d, _, fs in os.walk(os.path.join(ROOT, "src"))
         for f in fs if f.endswith((".h", ".c"))]
-list_files.pin("src/ .c and .h files (S3)", len(hdrs), 121)
+list_files.pin("src_ch", len(hdrs))
 nsel, s3 = 0, 0
 for path in hdrs:
     text = strip_comments(open(path, encoding="latin-1").read())
@@ -198,7 +198,7 @@ for d in ("src", "cli", "lib"):
                     s4 += 1
                     bad(f"S4 {rel}:{n}: reads the memo field '{m.group(1)}' outside "
                         "src/core/findings.c — ask the accessor (window_contract.md §3.7.1)")
-list_files.pin("src/ cli/ lib/ .c and .h files (S4)", n4files, 123)
+list_files.pin("srccli_ch", n4files)
 if inside == 0:
     bad("S4 found no memo read even in src/core/findings.c — the check has lost its population")
 elif not s4:

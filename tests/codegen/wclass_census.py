@@ -161,7 +161,7 @@ def main():
 
     files = sorted(glob.glob(os.path.join(src, '**', '*.c'), recursive=True)
                    + glob.glob(os.path.join(src, '**', '*.h'), recursive=True))
-    list_files.pin('src/ .c and .h files (the AKind census walk)', len(files), 121)
+    list_files.pin('src_ch', len(files))
     pop, missing, shared, defaults = census(files, members)
     if len(pop) >= POPULATION_FLOOR:
         ok('[5] population: %d AKind switches (floor %d)'

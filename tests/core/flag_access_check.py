@@ -22,11 +22,12 @@ Usage: flag_access_check.py ROOT     (exit 0 clean, 1 findings, 2 setup error)
 import os
 import re
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
+import list_files  # population pins (D209 item 4)
 
 BEGIN = "FLAG-ACCESS-BEGIN"
 END = "FLAG-ACCESS-END"
 MIN_BITS = 50          # lib/pcrec.h defines 55 PCREC_BIT keys at this writing
-PIN_FILES = 144        # EXACT: .c/.h/.inc/.def under src/ cli/ lib/ (D209 item 4, 2026-12-11)
 MIN_ACCESSOR_USES = 55 # the census at the lane: 63 reads replaced
 
 def strip_noise(text):
@@ -145,8 +146,9 @@ def main():
             print(f"FAIL: self-test: detector flagged a clean line: {l}")
             return 2
     findings, uses, nfiles = scan(root, hit)
-    if nfiles != PIN_FILES:
-        print(f"FAIL: walked {nfiles} files under src/ cli/ lib/, pinned {PIN_FILES} (a lost or new file: re-pin PIN_FILES in the same change)")
+    m = list_files.mismatch("srccli_all", nfiles)
+    if m:
+        print("FAIL: " + m)
         return 2
     for p, ln, t in findings:
         print(f"FAIL: raw option-word read outside the accessors: {p}:{ln}: {t}")

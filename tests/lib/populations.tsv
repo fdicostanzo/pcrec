@@ -1,0 +1,11 @@
+# tests/lib/populations.tsv -- the EXACT counts of every directory-walked population a check pins
+# (D209 item 4).  HAND-MAINTAINED: one row per population (name, the walk in words, count), read by
+# tests/lib/list_files.{py,sh} by NAME.  Adding or removing a file a walk sees = ONE deliberate row
+# edit here, reviewed.  NEVER derive a count from the walk it checks (that pin would be vacuous).
+# Columns are tab-separated.  Counts are git ls-files -co (tracked + untracked, not ignored).
+src_c	src/ .c files	104
+src_ch	src/ .c and .h files	121
+srccli_c	src/ cli/ lib/ .c files	105
+srccli_ch	src/ cli/ lib/ .c and .h files	123
+srccli_all	src/ cli/ lib/ .c .h .inc .def files	144
+layers_c	scratch_builder's seven layers (core enc parse ir facts opt gen) under src/, .c files	95

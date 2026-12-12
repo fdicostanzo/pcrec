@@ -327,7 +327,7 @@ for d, _, fs in os.walk(os.path.join(TREE, "src")):
         for acc, q in ACCESSOR_QUERY.items():
             if re.search(r"\b%s\s*\(" % acc, text):
                 asked.add(q)
-list_files.pin("src/ .c files (C-E1-5)", n_e1_c, 104)
+list_files.pin("src_c", n_e1_c)
 gs = groups(compile_(PAT, os.path.join(WORK, "col.c"))[1])
 arrives = {r[0] for r in gs[-1]["all"] if r[9] == "ARRIVES"} if gs else set()
 if not asked:

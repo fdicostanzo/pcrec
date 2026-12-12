@@ -92,6 +92,8 @@ Usage: scratch_builder_check.py ROOT   (exit 0 clean, 1 findings, 2 setup error)
 import os
 import re
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
+import list_files  # population pins (D209 item 4)
 
 LAYERS = ("core", "enc", "parse", "ir", "facts", "opt", "gen")
 # src/ subdirectories NOT scanned, each with its reason (the layer census
@@ -101,8 +103,6 @@ EXCLUDED = {
     "findings": "shipped analyses as .rxt text, no C source",
 }
 MIN_JOB_FIELDS = 6       # Job's StrBuf fields at this writing
-PIN_FILES = 95           # EXACT: .c files under src/{LAYERS} (D209 item 4, 2026-12-11)
-PIN_SCOPE_FILES = 105    # EXACT: .c files under src/ cli/ lib/ (the scope scan)
 MIN_FILES = 45           # half the compile-path .c files at this writing (91), D110 floor
 MIN_SCRATCH = 12         # half the pcrec_sb_scratch constructions at this writing (23), D110 floor
 
@@ -300,8 +300,8 @@ def floor_failures(nfiles, nscratch, nfields):
         out.append(f"found only {nfields} StrBuf fields of Job (floor {MIN_JOB_FIELDS}): the parse is not reaching the struct")
     if nfiles < MIN_FILES:
         out.append(f"scanned only {nfiles} compile-path .c files (floor {MIN_FILES})")
-    elif nfiles != PIN_FILES:
-        out.append(f"scanned {nfiles} compile-path .c files, pinned {PIN_FILES} (a lost or new file: re-pin PIN_FILES in the same change)")
+    elif list_files.mismatch("layers_c", nfiles):
+        out.append(list_files.mismatch("layers_c", nfiles))
     if nscratch < MIN_SCRATCH:
         out.append(f"saw only {nscratch} pcrec_sb_scratch builders (floor {MIN_SCRATCH}): the scan is not reaching the tree")
     return out
@@ -750,8 +750,9 @@ def main():
         print(f"FAIL: self-test: {m}")
         return 2
     sfind, nscopefiles, nopen = scope_scan(root)
-    if nscopefiles != PIN_SCOPE_FILES:
-        print(f"FAIL: scope scan walked {nscopefiles} .c files, pinned {PIN_SCOPE_FILES} (a lost or new file: re-pin PIN_SCOPE_FILES in the same change)")
+    m = list_files.mismatch("srccli_c", nscopefiles)
+    if m:
+        print("FAIL: " + m)
         return 2
     for rel, ln, rule, msg in sfind:
         print(f"FAIL: scope rule {rule}: {rel}:{ln}: {msg}")
