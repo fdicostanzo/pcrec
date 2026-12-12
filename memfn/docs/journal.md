@@ -5193,3 +5193,10 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - 2026-12-12 d27chk (sonnet, blinded, read-only: the d27 suite + the re-aim diff + 3 caller specs only) VERDICT: ACCEPT every assertion of N3's d27.py re-aim from the spec alone (match_api §6.3.10¶4; limits §8.3¶3, 700 + 1300 per token; an unknown token fails). This closes the SLOT-6 process OWED.
   - Its /proc guard silently dropped x86-64-v3 on a host with no /proc (an Intel Mac): fixed on lane/memfn-neonv 02ec02660 with a loud SKIPPED line per target (K35).
   - Its gap: nothing in d27 checks that arm_neon.h appears iff a q16 token is present (§6.3.10¶15). NOTED, not built: G2-N holds that clause's observable consequence (the compile-surface IFF, 608 refusals as expected). A textual header check is a D27 author's item if the textual claim ever matters on its own.
+- 2026-12-12 g2nwire ACCEPTED and merged: lane/memfn-neonv = e471b38cf (pushed; lane/memfn-r51 pushed too).
+  - test-memfn-g2n is wired (TEST_SECTIONS, shard row, trailer; it SKIPs, counted, off arm64), green on the Mac.
+  - G2-N ALONE catches each kit plant: S4500 151 failing patterns, S4501 152, S4502 152, S4503 96. So the blinded test catches real kit bugs, not only its own plants.
+  - S4506 untagged; DETECTED on the Mac by simdfloor. C4 floor 149 -> 148.
+  - The author's files are unchanged except run_g2n.sh's ROOT path (verified by diff vs 80e6f9519).
+  - Mac: make + strict clean, guides within limits.
+  - Sent main the Linux legs PRIO-kit-n34-k1..k6 (mech skip accounting, make test, identity, arch_blind + REACH_ONLY, touched runners, cards). After green: [responses] done R-48 N3+N4, and the PR.
