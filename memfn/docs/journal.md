@@ -5232,3 +5232,4 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - 2026-12-12 ~16:45 every N3+N4 Linux leg is GREEN: k1b (344 s), k2 (3608 s), k3 identity (518 s), k4b (180 s), k5 (647 s), k7 (1125 s); k6 was accepted on triage.
   - PR #5 opened (lane/memfn-neonv @ 29002f4ba -> main). `[responses] done: R-48 N3+N4` posted at 54f6c7857.
   - Main runs code round r229 on the PR. C6-N timing stays OWED behind the Mac bench (I-186).
+- 2026-12-12 ~16:50 main's correction: k6 ended RED (4/9 stages, all the JOB's own check defects per triage n34k6tri: plandiff demanded byte identity, dry rc 0 demanded where both trees exit 1, the depth suffix was not stripped). The substantive c6selftest --only c6n passed, 109/0. Main queued k6b at 29002f4ba with fixed checks as the clean record. The PR and done text already said "accepted on triage", not green. r229 launched on PR #5.
