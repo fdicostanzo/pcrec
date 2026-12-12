@@ -151,6 +151,15 @@ static unsigned forces_captures(Ctx *cx, const Ast *a, size_t *why_pos,
     return ENGM_VM;
 }
 
+/* [ENG-TDFA] RF-2 the `captures` row's verdict as a value, read off the row's
+ * own mask beside the row: the ONE answer to "live captures the DFA cannot
+ * report?" that the override, `island_refuse` and `--emit-ir` all read. */
+static unsigned char caps_verdict_of(const Ctx *cx, unsigned row_mask)
+{
+    if (!(row_mask & ENGM_DFA)) return CAPV_LIVE;
+    return (!cx->want_caps || cx->ncap == 0) ? CAPV_NONE : CAPV_DEAD;
+}
+
 /* ---- SR-8: THE GENERIC ENGINE-CAPABILITY CONSULTATION ([M6.4.2], D67) ----
  *
  * ONE analysis over every module-produced node's own registry row, replacing
@@ -595,6 +604,7 @@ static const char *why_text(Ctx *cx, const char *what, size_t pos);
  * or `--engine=vm`. Each refusal names the reason and the way out, `(?aW)`
  * (the ASCII word set is byte-expressible); returns where the DFA can run. */
 static void island_refuse(Ctx *cx, const IslandVerdict *iv, unsigned mask,
+                          unsigned char caps_verdict,
                           const char *why, size_t why_pos,
                           const char *node_why, size_t node_why_pos)
 {
@@ -602,7 +612,7 @@ static void island_refuse(Ctx *cx, const IslandVerdict *iv, unsigned mask,
         pcrec_ctx_fail(cx, iv->pos, "%s is not supported yet; restrict the word "
                        "set with (?aW)", iv->why);
     if (!(mask & ENGM_DFA)) {
-        if (!node_why && cx->want_caps && cx->ncap > 0)
+        if (!node_why && caps_verdict == CAPV_LIVE)
             pcrec_ctx_fail(cx, iv->pos,
                      "%s needs the character-stepped DFA, which has no "
                      "captures; pass --no-captures, or restrict the word set "
@@ -1593,6 +1603,7 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
      * reads `why`. */
     IslandVerdict iv = { ENGM_DFA | ENGM_VM, NULL, 0 };
     bool why_nd = false, node_fired = false, node_walk = false;
+    unsigned char caps_verdict = CAPV_NONE;
     for (size_t i = 0; i < sizeof analyses / sizeof analyses[0]; i++) {
         size_t p = 0;
         const char *w = NULL;
@@ -1602,6 +1613,8 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
             mask &= m;
             continue;
         }
+        if (analyses[i].forces == forces_captures)
+            caps_verdict = caps_verdict_of(cx, m);
         const bool fired = !(m & ENGM_DFA);
         const bool walked = analyses[i].why_from_walk;
         if (fired && !why && !why_nd) {
@@ -1634,11 +1647,12 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
     }
 
     cx->island_route = iv.mask != (ENGM_DFA | ENGM_VM);
-    if (cx->island_route) island_refuse(cx, &iv, mask, why, why_pos, node_why, node_why_pos);
+    if (cx->island_route) island_refuse(cx, &iv, mask, caps_verdict, why, why_pos, node_why, node_why_pos);
     if (mask == 0)
         pcrec_ctx_fail(cx, why_pos, "internal error: no engine can compile this pattern");
 
     fit.engines = mask;
+    fit.caps_verdict = caps_verdict;
     fit.why = why ? why_text(cx, why, why_pos) : NULL;
     fit.why_pos = why_pos;
 
@@ -1672,7 +1686,7 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
              * cannot help, because `\K` still forces the VM after the captures
              * are gone, and D44.6's rule is that a request the pattern cannot
              * honour is REFUSED rather than answered with advice that fails. */
-            if (!node_why && cx->want_caps && cx->ncap > 0)
+            if (!node_why && caps_verdict == CAPV_LIVE)
                 pcrec_ctx_fail(cx, why_pos,
                          "this pattern requires captures (on by default); pass "
                          "--no-captures for a DFA-only artifact, or omit "

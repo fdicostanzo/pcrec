@@ -3582,6 +3582,11 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         if (cx.want_ir && cx.job->fit.chosen != ENGM_VM) {
             const bool never =
                 pcrec_fact_never_matches(&cx) == PF_NEVER_MACHINE;
+            /* [ENG-TDFA] RF-2 / K188: the cause is READ off the `captures`
+             * row's recorded verdict (`EngineFit.caps_verdict`), never
+             * assumed; the old text named the dead-slot cause for every
+             * pattern, `abc` included. */
+            const bool dead = cx.job->fit.caps_verdict == CAPV_DEAD;
             pcrec_ctx_fail(&cx, 0,
                      /* INSIDE pcrec_error.msg's 256 bytes, this file's own
                       * standing rule: a diagnostic that names the fix and is then
@@ -3591,11 +3596,16 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                      ? "--emit-ir lists a VM program; this pattern compiles to "
                        "the DFA engine because it matches nothing. Pass "
                        "--engine=vm for the VM program"
-                     : "--emit-ir lists a VM program; this pattern compiles to "
+                     : dead
+                     ? "--emit-ir lists a VM program; this pattern compiles to "
                        "the DFA engine because every capture slot it promises "
                        "is permanently UNSET (a zero-count repeat, reached "
                        "only through a call). Pass --engine=vm for the VM "
-                       "program");
+                       "program"
+                     : "--emit-ir lists a VM program; this pattern compiles to "
+                       "the DFA engine because it promises no capture slots "
+                       "and nothing in it needs the VM. Pass --engine=vm for "
+                       "the VM program");
         }
 
         /* [ART-SIZE] The size term's verdict, for the artifact's own stamp

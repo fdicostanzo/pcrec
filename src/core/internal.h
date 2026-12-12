@@ -3670,7 +3670,20 @@ typedef struct {
      * the attribution walk (the `esel` cell) and the trace's `admit`
      * record. */
     const struct PfAdmit *pf_admit;
+    /* [ENG-TDFA] RF-2 the `captures` row's ONE recorded verdict, written once
+     * by `pcrec_select_engine` beside the row's own mask. Three readers and
+     * no re-derivation: the `--engine=dfa` override's captures branch,
+     * `island_refuse`, and `--emit-ir`'s refusal text (K188). */
+    unsigned char caps_verdict;
 } EngineFit;
+
+/* [ENG-TDFA] RF-2 `EngineFit.caps_verdict`'s value set. NONE is zero so a
+ * zeroed fit reads "no capture slots". */
+enum {
+    CAPV_NONE,   /* the artifact promises no capture slots (no groups, or --no-captures) */
+    CAPV_DEAD,   /* it promises slots and none can ever be set: the DFA can report them */
+    CAPV_LIVE    /* a slot can be set: the row excludes the DFA ("capture group") */
+};
 
 /* [OPT-4] `EngineFit.engine_sel` — `<PREFIX>_ENGINE_SEL`'s closed value set.
  * Ordered so `>= ESEL_OVERFLOWED_DFA && <= ESEL_DECLINED_NULLABLE` reads "a

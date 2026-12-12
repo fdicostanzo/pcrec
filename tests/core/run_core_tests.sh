@@ -687,6 +687,31 @@ else
     bad "no-captures witness: could not compile the control pair: $(head -1 "$nc/d.err") $(head -1 "$nc/k.err")"
 fi
 
+# [ENG-TDFA] RF-2 / K188: ONE recorded captures verdict (EngineFit.caps_verdict)
+# is read by `--emit-ir`'s refusal, the `--engine=dfa` override and
+# `island_refuse`. Each row names the cause the verdict recorded: NONE (no
+# capture slots: `abc` was told "every capture slot ... permanently UNSET"),
+# DEAD (slots, none ever set), LIVE (a settable group: the override's
+# --no-captures advice is true), and a dead group beside a NODE-derived
+# exclusion (the node's own text wins, D67 note 1).
+rf2="$WORKDIR/rf2"; mkdir -p "$rf2"
+rf2_err() { "$HARN" "$@" 2>&1 >/dev/null | head -1; }
+rf2_chk() { # rf2_chk <label> <want-substring> <must-not-substring> -- <args...>
+    local label="$1" want="$2" not="$3" got; shift 4
+    got="$(rf2_err "$@")"
+    case "$got" in
+        *"$want"*) ;;
+        *) bad "RF-2 $label: want '$want'; got: $got"; return ;;
+    esac
+    if [ -n "$not" ]; then case "$got" in *"$not"*) bad "RF-2 $label: names '$not': $got"; return ;; esac; fi
+    ok "RF-2 $label"
+}
+rf2_chk "K188: --emit-ir on abc (no slots) names no dead slots" "promises no capture slots" "permanently UNSET" -- --emit-ir --pattern abc
+rf2_chk "K188: --emit-ir on (a){0}b (every slot dead) names the dead slots" "permanently UNSET" "promises no capture slots" -- --emit-ir --pattern '(a){0}b'
+rf2_chk "K188: --emit-ir on a never-matching pattern names that" "because it matches nothing" "permanently UNSET" -- --emit-ir -p rx --features all --pattern '[^\x00-\xff]'
+rf2_chk "override: a live group keeps the --no-captures advice" "pass --no-captures for a DFA-only artifact" "" -- -p rx --engine=dfa -o "$rf2/o.c" --pattern '(a)b'
+rf2_chk "override: a dead group beside a node exclusion gets the node's text" "requires the VM engine, which --engine=dfa excludes" "--no-captures" -- -p rx --features lookaround --engine=dfa -o "$rf2/o.c" --pattern '(a){0}(?<=a{65535})x'
+
 echo
 echo "checks passed: $pass"
 echo "checks failed: $fail"
