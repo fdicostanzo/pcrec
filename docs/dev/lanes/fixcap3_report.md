@@ -101,3 +101,4 @@ COMPLETE. Rev 3 and the instrument changes committed on lane/fixcap3; this repor
 line. Rulings file `docs/dev/lanes/fixcap3_rulings.md`: EMPTY at every read (last R-n applied: none). Owed: none
 (the one box-queue job, `100-main-fixcap3-census`, is GREEN and read). Section 6's grain, floor and window count
 stay OPEN awaiting pcrec-bench I-187, by the manager's ruling.
+OWED: none
