@@ -189,13 +189,14 @@ static const vrun_ops ops_of[MF_NLEVEL] = {
 };
 
 /* THE LEVELS THE FAMILY SERVES (neon_v.md §4.8, §8.4; r214 ENUM-2): vrun's
- * and mfind's own declared fact, the levels their rows have a form for,
+ * own declared fact, the levels its rows have a form for,
  * never derived from whether a spelling exists (vany's `vany_levels`
  * shape). A level levels.def gains without a vrun form (q16 at armv8-a) is
  * not served: no row is offered there and the site renders its body. Read
  * by vrun_render (a row rendered at an unserved level is refused) and by the
  * presence G2's cell population (memfn/tests/run_g2_pres.sh, from this
- * line). */
+ * line). The refusal in vrun_render is a backstop, unreachable today: the
+ * render is reached only through the w16/w32 decls. */
 static const unsigned vrun_levels = (1u << LV_X86_W16) | (1u << LV_X86_W32);
 
 /* T: the highest byte offset from the candidate any term reads (ofsskip.c's

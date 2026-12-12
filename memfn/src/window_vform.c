@@ -41,12 +41,15 @@ static const char *vs_name(wf_rc *rc, const struct wf_stretch *st, const char *p
 
 /* THE V HEAD, every V function's (block_span.md §4.1, §5): `static inline
  * __attribute__((<attrs>)) int <name>(const unsigned char *<s>, size_t <c>)`
- * and its brace; with no `c`, the one pointer parameter (the block helper). */
+ * and its brace; with no `c`, the one pointer parameter (the block helper).
+ * `more` is the text of any further parameters (", T t, T b": a block
+ * writer's, written beside its call arguments), or NULL. */
 static void vs_head(mf_sink *o, const char *attrs, const char *name, const char *s,
-                    const char *c)
+                    const char *c, const char *more)
 {
     kit_out(o, "static inline __attribute__((%s)) int %s(const unsigned char *%s", attrs, name, s);
     if (c) kit_out(o, ", size_t %s", c);
+    if (more) kit_out(o, "%s", more);
     kit_out(o, ")\n{\n");
 }
 
@@ -55,7 +58,7 @@ static void vs_head(mf_sink *o, const char *attrs, const char *name, const char 
 static int vs_sel_head(const void *ctx, const char *name, mf_sink *o)
 {
     const wf_rc *rc = ctx;
-    vs_head(o, "always_inline", name, rc->S, rc->C);
+    vs_head(o, "always_inline", name, rc->S, rc->C, NULL);
     return 0;
 }
 
@@ -110,7 +113,7 @@ static int vs_nib_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char
             if (x >> 4 < 8) lo_t[x & 15] |= (uint8_t)(1u << (x >> 4));
             else            hi_t[x & 15] |= (uint8_t)(1u << ((x >> 4) - 8));
         }
-    vs_head(o, "always_inline", blk, "p", NULL);
+    vs_head(o, "always_inline", blk, "p", NULL, NULL);
     kit_out(o, "    const %s x = %s((const %s *)p);\n", v, c[LC_LOAD], v);
     kit_out(o, "    const %s b0 = %s(%s(", v, shuf, setv);
     vs_table(o, lo_t, b / 16);
@@ -150,11 +153,19 @@ static int vs_tbl_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char
     for (size_t i = 0; i < sizeof tbl_ops / sizeof tbl_ops[0]; i++)
         if (!(c[tbl_ops[i]] = kit_level_c(art, lv, b, tbl_ops[i]))) return -1;
     const char *v = c[LC_TYPE], *v2 = c[LC_TYPE2], *ld = c[LC_LOAD];
-    kit_out(o, "static inline __attribute__((always_inline)) int %s(const unsigned char *p, "
-               "%s t, %s b)\n{\n", blk, v2, v);
+    /* the helper's two trailing parameters and the calls' two trailing arguments: one pair,
+     * written from the same names (tn, bn) */
+    const char *tn = "t", *bn = "b";
+    kb tail, call;
+    kb_init(&tail, art->a);
+    kb_init(&call, art->a);
+    kb_printf(&tail, ", %s %s, %s %s", v2, tn, v, bn);
+    kb_printf(&call, ", %s, %s", tn, bn);
+    if (tail.oom || !tail.p || call.oom || !call.p) return kit_fail(art, "window family: out of memory");
+    vs_head(o, "always_inline", blk, "p", NULL, tail.p);
     kit_out(o, "    const %s x = %s(p);\n", v, ld);
-    kit_out(o, "    const %s y = %s(t, %s(x, 3));\n", v, c[LC_TBL2], c[LC_SHR]);
-    kit_out(o, "    const %s z = %s(b, %s(x, %s(7)));\n", v, c[LC_TBL1], c[LC_AND], c[LC_SET1]);
+    kit_out(o, "    const %s y = %s(%s, %s(x, 3));\n", v, c[LC_TBL2], tn, c[LC_SHR]);
+    kit_out(o, "    const %s z = %s(%s, %s(x, %s(7)));\n", v, c[LC_TBL1], bn, c[LC_AND], c[LC_SET1]);
     kit_out(o, "    return %s(%s(y, z)) == 255;\n}\n\n", c[LC_MINV], c[LC_TST]);
     kb t;
     kb_init(&t, art->a);
@@ -166,7 +177,7 @@ static int vs_tbl_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char
     kb_printf(&t, "    const %s b = %s(bb);\n", v, ld);
     if (t.oom || !t.p) return kit_fail(art, "window family: out of memory");
     *setup = t.p;
-    *args = ", t, b";
+    *args = call.p;
     return 0;
 }
 
@@ -242,7 +253,7 @@ static const char *vs_span_fn(mf_sink *o, wf_rc *rc, const struct wf_stretch *st
     }
     const char *setup, *args;
     if (row->writer(o, art, row->level, b, blk, bm, &setup, &args)) return NULL;
-    vs_head(o, "always_inline", fn, rc->S, rc->C);
+    vs_head(o, "always_inline", fn, rc->S, rc->C, NULL);
     if (*setup) kit_out(o, "%s", setup);
     kit_out(o, "    const unsigned char *p = %s;\n    size_t i = 0;\n", at.p);
     kit_out(o, "    for (; i + %u < %u; i += %u) if (!%s(p + i%s)) return 0;\n", b, k, b, blk, args);
@@ -272,7 +283,7 @@ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out)
     kb_init(&t, art->a);
     if (!fn || !body || wf_span_h(rc, &t, st)) return -1;
     if (t.oom || !t.p) return kit_fail(art, "window family: out of memory");
-    vs_head(out, "always_inline, unused", body, rc->S, rc->C);
+    vs_head(out, "always_inline, unused", body, rc->S, rc->C, NULL);
     kit_out(out, "    return %s;\n}\n\n", t.p);
     const struct vs_level *row = vs_level_of(art, rc->opts);
     const char *top = NULL, *stamp = NULL;

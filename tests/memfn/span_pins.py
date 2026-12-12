@@ -33,6 +33,12 @@ eligible stretches) also holds the FIRST stretch's k and second's, and that
 the selector call is the first stretch's test (the call is followed by the
 test of the byte at the first stretch's END).
 
+THE ARM64 DENY CELLS (A64_CELLS; neon_v.md §5, D147 add. 8.2): three text-only cells at
+`-fmemfn-simd=armv8-a`, any host, on `[0-9a-f]{32}`: default (1 selector call, 1 level call,
+MEMFN_FORMS `span-vector@q16`), `--memfn=no-span-vector` (0 / 0, no token: the deny reaches q16)
+and `--memfn=no-span-vector-q16` (1 / 0: the new deny denies something). Red when the q16 row's
+deny column is NULL.
+
 SPAN-SEED (§10.1): the 41 patterns of tests/memfn/span_seed.rxt (read with
 `pcrec --list-source`, never a copied list), at width 32 and 4095, byte AND
 `-e utf8`, at the SIMD layer: the V sites by the k source (each site's first
@@ -66,6 +72,8 @@ import pcrec_tmproot    # noqa: E402,F401  roots tempfile + TMPDIR under scripts
 
 V3_TARGET = 'x86-64-v3'
 V3 = '-fmemfn-simd=' + V3_TARGET
+A64_TARGET = 'armv8-a'
+A64 = '-fmemfn-simd=' + A64_TARGET
 LEVEL = {}       # V3_TARGET's widest admitted level (stamp, call regex), set by run() from the dumper
 OFF = '-fno-memfn-simd'
 HEX = '[0-9a-f]'
@@ -124,13 +132,14 @@ def load_level(levels, tree):
         if r is None or r.returncode:
             return 'the levels dumper does not build: %s' % (r.stderr.decode()[:300] if r else 'timeout')
     lv, tg = target_text.read_table(levels)
-    t = [x for x in tg if x['name'] == V3_TARGET]
-    adm = target_text.admitted(t[0], lv) if len(t) == 1 else []
-    if not adm:
-        return 'the dumper lists no level %s admits' % V3_TARGET
-    top = max(adm, key=lambda l: int(l['vw']))
-    LEVEL['stamp'] = top['stamp']
-    LEVEL['call'] = re.compile(r'__' + re.escape(top['stamp']) + r'\(rxa_mf(\d+)_s, rxa_mf\1_c\)')
+    for tgt, key in ((V3_TARGET, ''), (A64_TARGET, 'a64')):
+        t = [x for x in tg if x['name'] == tgt]
+        adm = target_text.admitted(t[0], lv) if len(t) == 1 else []
+        if not adm:
+            return 'the dumper lists no level %s admits' % tgt
+        top = max(adm, key=lambda l: int(l['vw']))
+        LEVEL[key + 'stamp'] = top['stamp']
+        LEVEL[key + 'call'] = re.compile(r'__' + re.escape(top['stamp']) + r'\(rxa_mf(\d+)_s, rxa_mf\1_c\)')
     return None
 # the selector call and the subject offset of the test right after it (PINS-4: the call is the
 # first stretch's when the next test reads the first stretch's END)
@@ -221,6 +230,36 @@ def pin_cell(c, pcrec, harness, trace):
     return out
 
 
+# THE ARM64 DENY CELLS (neon_v.md §5; D147 add. 8.2's conditions): text-only and host-independent,
+# at the arm64 target, on one pattern the vector span takes at q16. Each counts the selector calls
+# and the level call (`__<s>(`, <s> READ from the dumper) and reads the MEMFN_FORMS stamp:
+# (id, extra flags, selector calls, level calls, MEMFN_FORMS token or None)
+A64_PATTERN = HEX + '{32}'
+A64_CELLS = [
+    ('default', [], 1, 1, 'span-vector@q16'),
+    ('no-span-vector (every level, q16 included)', ['--memfn=no-span-vector'], 0, 0, None),
+    ('no-span-vector-q16 (the level row alone)', ['--memfn=no-span-vector-q16'], 1, 0, None),
+]
+FORMS = re.compile(r'#define RXA_MEMFN_FORMS "([^"]*)"')
+
+
+def a64_cell(num, cell, pcrec):
+    """One arm64 deny cell's verdicts: [(ok, message)]."""
+    lab, flags, sel_want, lvl_want, forms_want = cell
+    text = render(pcrec, A64_PATTERN, 4095, flags + [A64])
+    if text is None:
+        return [(False, 'a64 cell %d %s: pcrec failed to render' % (num, lab))]
+    sel, lvl = len(CALL.findall(text)), len(LEVEL['a64call'].findall(text))
+    m = FORMS.search(text)
+    forms = m.group(1) if m else None
+    forms_ok = (forms == forms_want) if forms_want else (forms in (None, '', 'none') or
+                                                         'span-vector' not in forms.split(','))
+    return [(sel == sel_want and lvl == lvl_want and forms_ok,
+             'a64 cell %d %s %s %s: %d selector call(s), %d __%s call(s), MEMFN_FORMS %r (literal %d, %d, %r)'
+             % (num, lab, A64_PATTERN, ' '.join(flags), sel, lvl, LEVEL['a64stamp'], forms,
+                sel_want, lvl_want, forms_want or 'no span-vector token'))]
+
+
 def seed_site(pcrec, harness, trace, pat, width, enc):
     """(V sites by the k source, {handle: selector calls} in the kit's text, the term census)
     for one seed pattern."""
@@ -264,6 +303,9 @@ def run(pcrec, harness, trace, ok, bad, jobs=4, tree=TREE, levels=None):
             for good, msg in res:
                 ok() if good else bad(msg)
             n += 1
+        for res in ex.map(lambda ic: a64_cell(ic[0], ic[1], pcrec), enumerate(A64_CELLS, 1)):
+            for good, msg in res:
+                ok(msg) if good else bad(msg)
         distinct = check_cells(bad)
         if n >= CELLS_FLOOR and distinct:
             ok('T-table pins: %d distinct cells (floor %d)' % (n, CELLS_FLOOR))

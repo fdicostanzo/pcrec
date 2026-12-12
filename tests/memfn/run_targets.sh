@@ -375,6 +375,12 @@ elif { [ "$host" = arm64 ] || [ "$host" = aarch64 ]; } && [ -x "$PCREC_BIN" ]; t
        grep -q '^#define RX_MEMFN_FORMS "span-vector@q16"' "$adir/a.c"; then
         printf '%s\n' '#include "a.c"' \
             'unsigned char arm_use(const unsigned char *p) { return vgetq_lane_u8(vld1q_u8(p), 0); }' > "$adir/use.c"
+        # the two cells are two COMPILERS (r224 CHECK-6): under the Makefile's default CC
+        # (`gcc`, Apple clang on the Mac) both would be clang, and the "gcc" cell a repeat
+        v_gcc="$("$arm_cc_gcc" --version 2>&1 | head -n1)"; v_clang="$("$arm_cc_clang" --version 2>&1 | head -n1)"
+        if [ "$v_gcc" = "$v_clang" ]; then
+            bad "armv8-a consumer cells: CC ($arm_cc_gcc) and $arm_cc_clang are the same compiler ($v_gcc): the two cells would be one (give CC a GNU gcc, e.g. CC=gcc-16)"
+        fi
         aran=0
         for cc in "$arm_cc_gcc" "$arm_cc_clang"; do
             if ! command -v "$cc" >/dev/null 2>&1; then bad "armv8-a consumer cell ($cc): compiler absent"; continue; fi

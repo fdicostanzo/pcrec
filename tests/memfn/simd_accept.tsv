@@ -41,4 +41,4 @@ vrun-pad	w16	zen1	CANDIDATE	-	-	-	-	-	-	-	-	-	-	-	-O2 -march=x86-64 -mtune=gener
 vrun-pad	w16	zen4	CANDIDATE	-	-	-	-	-	-	-	-	-	-	-	-O2 -march=x86-64 -mtune=generic	-	-
 vrun-pad	w32	zen1	CANDIDATE	-	-	-	-	-	-	-	-	-	-	-	-O2 -march=x86-64-v3 -mtune=generic	-	-
 vrun-pad	w32	zen4	CANDIDATE	-	-	-	-	-	-	-	-	-	-	-	-O2 -march=x86-64-v3 -mtune=generic	-	-
-span-vector-q16	q16	m1max-p	CANDIDATE	unofficial	-	-	-	-	-	-	-	-	-	-	-	-	-
+span-vector-q16	q16	m1max-p	CANDIDATE	-	-	-	-	-	-	-	-	-	-	-O2 -march=armv8-a	-	-	-
