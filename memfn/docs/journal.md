@@ -5205,3 +5205,8 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
     - kitguides: the memfn/ guides to the D209 shape, text verbatim to NOTES.md;
     - kitpins: EXACT population pins for the kit's directory walkers, D209 (4), via the countpins shape.
   - BLOCKED: wtprune cannot prune the delivered kit worktrees on the Mac, because its merged gate reads the local `main`, which is stale (e11c5f4ef). Asked main whether the kit may fast-forward it.
+- OWNER 2026-12-12 (via main), mac-path, verbatim: "Mac path: all work stays in the ~claude directory which is the purpose of that user directory". Main updated the MANDATE and RUNS.md to /Users/claude/{pcrec,pcrec-bench}; /Users/fdicostanzo is his and is never touched.
+  - With main's go, the Mac main tree /Users/claude/pcrec was fast-forwarded (clean, ff-only, no push) e11c5f4ef -> bc98f6507. This also removes the stale-script hazard for mk_d27_cell.sh.
+  - wtprune --apply removed 15 merged, clean worktrees; branchprune --apply removed 13 branches.
+  - 29 worktrees are KEPT with uncommitted changes (archrev*, plantfix2, plantri, s3012*, tt6fix, winbuild, wsplitd..3, c0a). Inspecting them is a later, read-only fact-finding item.
+  - Not touched: .claude/settings.local.json still allowlists /Users/fdicostanzo paths (permission config: the owner's).
