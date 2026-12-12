@@ -5172,3 +5172,14 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
     - the ROOT/--pcrec path fix (run_g2n.sh assumes ../build);
     - memfn/tests/g2n/CLAUDE.md;
     - running N3's NEON mech rows with G2-N as a detector (its own sabotage plants only the test's failure classes; catching the kit plants is the real proof).
+- 2026-12-12 ~14:xx neonn3 (N3) ACCEPTED and merged into lane/memfn-neonv = 03486d987 (not pushed yet). Mac: make CC=gcc-16 + strict clean on the merge.
+  - G2-V at arm64: 2837/0, arm64 floors.
+  - Mech rows S4500-S4506 all DETECTED on the Mac (S4504 is a designed COMPILE-CATCH); S3104 SKIPPED other-family.
+  - region_placed dropped (src/core/internal.h + src/gen/memfn_targets.c, write-only since P1; 8,400 compiles, 0 movers): a PCREC-SIDE edit, flagged to main at delivery.
+  - strict refuses a stale lib/stamp; base-vs-N3 identity 74,982 compiles, 0 movers; C4_ALLOW_FLOOR 26 -> 149 (a stale floor raised to the exact count).
+  - OWED (process): d27.py's re-aim (SLOT-6) was made by the non-blind N3 lane because the kit's brief ordered it, against neon_v.md §7 ("never the build lane's edit"). Remedy: a D27-blinded author re-derives the edit from match_api §6.3.10¶4 and limits §8.3¶3 alone, and the two are compared. The manager's brief error, recorded here.
+  - Lane g2nwire (sonnet) launched off 03486d987:
+    - merges branch g2n and adds section test-memfn-g2n (TEST_SECTIONS, shard row, trailer);
+    - fixes the paths and adds g2n's CLAUDE.md;
+    - makes G2-N a real detector of S4500-S4503 (proved by a G2-N-alone run per plant);
+    - drops S4506's arm64 tag (its detector is host-independent).
