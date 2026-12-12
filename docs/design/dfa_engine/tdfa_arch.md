@@ -642,12 +642,30 @@ a TAG-ONLY node; out of this note's scope, header); effects capture (`effects-ca
 matching it is D208's sibling, out of scope). Each fits the member-row shape; the label tag-only node widens the node
 kind once more (site 6 lists its readers).
 
+**Two further members at T, named in rev 3 (r227 AGG-2, AGG-6).** (1) D164 B3's end mark: a position (group 0's end)
+carried through the same subset construction as a distance set at accept (`Dfa.tagged`, the `tagged` row of
+`acc_value_kinds[]`, site 24): the fixed-offset tag's degenerate form. It stays separate for now (the PROPOSED
+noted-deviation row), corrected by the unlock below. (2) D75's dead-capture elision: the ZERO-TAG member. A dead group
+is a declared group that carries no tag, and a tagged success writer reports it UNSET as it reports any group whose
+tag never fired (PCRE semantics). At T it is three spellings of "this group can never be set": `forces_captures`'
+`PF_KIND_LIVE_CAPTURE` arm (select_engine.c:148), `dfa_artifact_ncaps`'s premise (emit_dfa.c:679-681) and
+`emit_dead_group_fill`'s gate and loop (:1919-1937, copied in emit_comb.c:534-545; RF-3 unifies the writers). After
+the feature the question "can this group be set" has two answers (the live-capture kind bit for the engine choice;
+the tag set for the machine) unless the tag set's first writer reads the same live-capture fact: a design item on
+site 3, and the unlock below folds the rest.
+
 **Unlocks** (each with its trigger): start tags in LOCATE replacing landing's admission and removing the reverse pass
 (stage 4; trigger: a tagged machine landed and the reverse-pass cases measured, D77); `\K` on the DFA (trigger: start
 tags); one-pass captures without the VM for the 616 zero-register anchored cases (spike F4; trigger: the tagged
 FINISH landed); D193's two "VM today" routes (group 0 inside an alternation; a non-adjacent `(*scan_substring:...)`)
-as tagged-DFA routes (trigger: the tagged machine landed and [COND-FAMILY]'s group 0 built); the captures row of the
-engine verdict deleted for admitted patterns (trigger: the admission covers the captures-only population); an NFA /
+as tagged-DFA routes (trigger: the tagged machine landed and [COND-FAMILY]'s group 0 built); the captures row's
+applies NARROWED to the patterns the tags do not admit (trigger: the admission covers the captures-only population;
+`forces_captures` itself does NOT retire, D67 Contract (1): it is request-derived, r227 RULING-2); D75's elision
+folded into the tag set's empty case: `forces_captures`' live-capture arm and `dfa_artifact_ncaps`'s "every group
+above 0 is PERMANENTLY unset" premise become "no group carries a tag" (trigger: the tagged admission covers the
+captures-only population, r227 AGG-6); the end mark re-expressed as group 0's end tag, folding D164 B3's distance set
+into the tag registers (trigger: the tagged machine landed with a fixed-offset tag class; the noted deviation's
+correcting event, r227 AGG-2); an NFA /
 DFA text listing that shows tag edges and operations (trigger: the design's tests or a second realizer need to read
 them as text, manifesto principle 9; Seams).
 
@@ -659,6 +677,7 @@ them as text, manifesto principle 9; Seams).
 | NFA -> DFA (node kinds, payload) | nfa.c | dfa.c, kset.c, dfamemo.c, known.c, lmwalk.c | tag edges | none | none | NO at T (r226 AGG-6): no NFA or DFA listing exists (src/dump has none; `--emit-ir` lists only a VM program and refuses a DFA pattern, run at T). A listing is new work: whether stage 1 owes it is a design item; otherwise an unlock with its trigger |
 | DFA -> emit (`Dfa`, `DState` through PR-4) | dfa.c, minimize.c | emit_dfa.c, scanedge.c, known.c | transition operations, final operations at accept | none | accessor calls emit -> ir (downward) | writable (plain records); no listing today |
 | start table (`cand_rows[]`) | emit_dfa.c rows | the act executors | the tagged FINISH (row or value kind); no new hand (site 30) | none | none | yes (rows are data; the trace lists them) |
+| DFA build -> engine selection (new in rev 3, r227 AGG-7; tied to site 34 / RF-9) | compile.c's fit walk, on a tag-cap arrival while building the tagged machine (site 18's decline kind) | select_engine.c's declined-move row of `analyses[]` (today `look-declined`), the stamp writer | none new | YES: which optional move declined and its WHY (the tag cost met), carried into the retry's verdict, as `FIT_CARRY_LOOKWHY` carries the lookaround product's today | none new: the existing retry-with-carry channel (ir build -> driver -> opt selection through a re-compile), one way per compile | yes: the WHY renders as `RX_ENGINE_WHY` and the axis value (`declined-...`), as today. If admission is instead decided BEFORE the build (a `tag_shape` fact, site 28), the admission is a fact DOWN and only the decline crosses up |
 | artifact contract (match_api) | emitted code | callers | `RX_NCAPS > 1` on a DFA artifact; captures filled; a stamp value for the tagged choice (D46) | none | none | n/a |
 | kit (memfn) | pcrec (site facts) | the kit planner | NO new fact; a VALUE moves (r226 AGG-1): for the patterns leaving the VM hybrid, `site_kinds[]`' `hybrid`/`finish_vm` facts flip and the site kind moves off MF_SK_HYB_PF; if site 12 admits an operation-bearing machine, its stay/edge sites (DELEG_STAY, DELEG_EDGE) front it | none | none | as today (the site facts are already text in the site manifest) |
 
@@ -668,12 +687,16 @@ methods).
 
 ## What is deleted
 
-RF-1 (if it lands): the `CRA_*` switches and act-keyed prose. RF-2: two re-derivations of the captures question and
+RF-1 (if it lands): the `CRA_*` switches and act-keyed prose. RF-6: the lowering ternary chain. RF-7: the
+`dfa_match_form` ternary and the `match_own` re-derivation. RF-8 (if it lands): three hand copies of the Job's
+machine set and the role chain. RF-9 (if it lands): the single-purpose decline carry, row, cell and latch. RF-2: two re-derivations of the captures question and
 the advice that cannot help. RF-3: the hand spellings of the success write and emit_comb.c's private fill loop. RF-4:
 direct `Dfa` field access outside the owner. RF-5: the positional payload enum and the inline accept arm. The feature:
 for admitted patterns, the VM program and its hybrid finisher (route (B): the artifact carries no VM); D42.2's
-assertion text and the stale lib/pcrec.h / match_api §5 sentence; D163 addendum 3's "a DFA part produces no group
-spans"; later (stage 4) landing's admission and the reverse pass for tagged patterns.
+assertion text, D44 item 6's always-refuse text, and the stale lib/pcrec.h / match_api §5 sentence; D163 addendum
+3's "a DFA part produces no group spans" and client 7's (2)-(3) restatement; later (stage 4) landing's admission and
+the reverse pass for tagged patterns; at the unlocks, D75's elision arm and premise and D164 B3's separate distance
+set.
 
 ## What the design step must decide
 
@@ -690,15 +713,23 @@ spans"; later (stage 4) landing's admission and the reverse pass for tagged patt
 - Site 13: per-repr emission of operations; whether the landing changes interface (an abi step, D207).
 - Site 14: where the capture write sits in RF-3's writer; the register reset at each retry writer.
 - Site 16: FINISH row vs `acc_value_kinds[]` row (eng_compose design question 3), which decides RF-1.
-- Site 17/18: the machine's home (widen `adfa` or a new machine beside it; Job field vs A-REV S1M's machine table),
-  its cap(s), decline kind and fit rung (D158: the fallback is today's VM hybrid); whether the register count is
-  stated before text.
+- Site 17/18: the machine's home (widen `adfa` or a new machine beside it; Job field vs A-REV S1M's machine table;
+  which decides RF-8), the tagged NFA's home (a new `Nfa` field or tags in `Job.nfa` the LOCATE build ignores), its
+  cap(s) and decline kind (D158: the fallback is today's VM hybrid); whether the register count is stated before text.
+- Site 3 (rev 3): whether the tag set's first writer reads the live-capture fact (`PF_KIND_LIVE_CAPTURE`), so "can
+  this group be set" keeps one answer (AGG-6).
+- Site 13 (rev 3): register storage per D19 (stack-local or caller-provided, never static).
+- Site 24 (rev 3): the three-way non-combination invariant (tags x end mark x checker) and the new machine's flag
+  name.
+- Site 33 (rev 3): the caps-reporting finish-at form under route (B) and the entry rows (and any entry-shape bit) for
+  a tagged shape.
+- Site 34 (rev 3): build-outcome decline (RF-9, PR-C) vs pre-build admission (a `tag_shape` fact, no retry).
 - Site 19: the notempty retry on a tagged artifact (tagged `nedfa` or decline).
 - Site 20: the spec hunk (match_api §3.3, §5, lib/pcrec.h, D163 addendum 3's limit), and the replacement of D42.2's
   check.
 - Site 21: the splice's tag stripping.
 - Site 25: one witness that the compound's pad and coverage check hold for a tagged P, or a decline conjunct.
-- Site 26: the lowering choice's home (the proposed row) and who selects the tagged lowering.
+- Site 26: the lowering choice's home (RF-6: a build-site column or a row set) and who selects the tagged lowering.
 - Site 27: each of the 7 "no live captures" readers' new reading.
 - Site 28: the cap rows, the fact row, the stamp (D46) and the lever's table (after CONFIRM `tagged-admission-gate`).
 - RF-2's witness (PLAN, ruled): a pattern whose captures are all dead plus a non-node DFA exclusion, compiled
@@ -709,65 +740,109 @@ spans"; later (stage 4) landing's admission and the reverse pass for tagged patt
 ## Open questions for the owner
 
 1. **`dfa-reports-captures`** (CONFIRM; merges rev 1's `captures-in-dfa-target` and `dfa-reports-captures`, r226
-   RULING-6, -7). The records already answer it; asked to confirm. The question: a pattern whose only reason for the
-   VM is its capture groups gets a DFA artifact that reports the captures: `RX_ENGINE` stays "dfa" (no third engine
-   value), `RX_NCAPS` > 1, and `--engine=dfa` compiles it where tags are admitted. The owner's words, verbatim, D208
-   addendum 1 (2026-12-10): "So for dfa captures, that wouldn't include backreferences unless the same could be
-   proved? It's a slightly different take. It's declared a capture, but because it's able to be described in dfa
-   states, it doesn't cause a drop to vm". His answer to `vm-guest-under-restriction` (eng_compose rev 3.2,
-   2026-12-10), verbatim: "Wouldn't we do this anyway? Always try and prove dfa and use it? I see this as just
-   setting a "dfa or fail" option, no?" (recorded there: under `--engine=dfa` "a piece with a proved DFA route
-   compiles and one without is refused", tag reporting named among the proofs). Precedent: D75 (owner-CONFIRMED
-   2026-08-25) already moved D42.2 for dead groups: "the dead group stays DECLARED ... only the engine choice moves".
-   D185 derives the stamp: `RX_ENGINE "dfa"` iff no choice-family record other than ACCEPT and no barrier is
-   reachable, "a later value change is a D80 event". TODAY (run at T): `(a|b)c` -> `RX_ENGINE "vm"`, `RX_NCAPS 2`,
-   why "capture group at pattern offset 0"; `(a|b)c --engine=dfa` is refused ("this pattern requires captures (on by
-   default) ..."); `(a){0}b` -> `RX_ENGINE "dfa"`, `RX_NCAPS 2` (D75). 820 of 6,508 patterns go to the VM only for
-   their captures (C-38). EXAMPLE (hand-worked, nothing built): after the feature, `(a|b)c` on "xbc" ->
-   `RX_ENGINE "dfa"`, `RX_NCAPS 2`, match 1..3, group 1 = 1..2, the answer PCRE2 gives; `(a|b)c --engine=dfa`
-   compiles. What remains to write: the contract text (D42.2's sentence, match_api §5, lib/pcrec.h). The predicate
-   side's question of the same name (building_blocks.md §10.1, labels-vs-captures, "proposed 2026-11-30, not ruled")
-   is answered by this for PCRE captures; its LABEL half stays the predicate side's (label-tags-runtime). LEANING:
-   confirm; the spec hunk says "the engine does not change what is reported".
-2. **`tagged-admission-gate`** (CONFIRM in D186/D206 shape, r226 RULING-1, -2, -9). The question: where a captures
-   pattern is admitted to the tagged DFA, it takes it by default (a D186 choice row), the landing gated by a timing
-   check over the captures-only population; a losing regime narrows the row's condition; a public deny only if the
-   timing check leaves a slower class the row cannot narrow, else a test-only lever; an owner exception only for a
-   loss the row cannot narrow away. The owner's speed gate, his words verbatim (2026-11-17, `speed-gate`): "It's
-   closer to "no existing regex should get slower" with the caveat that in practice a few percentage on rare forms
-   was ok and a turn off option was allowed. Plus, it was fully acceptable if default off". D186 (owner, TRIAL): a
-   choice change is "a ROW in the declared choice table ... Bar: no regime loses beyond noise; a losing regime
-   narrows the row's condition. A trade that cannot be made loss-free is an explicit EXCEPTION the owner approves";
-   addendum 1 A1: "No cost-based departure ships until the cards are measured" (so "only where a price says faster"
-   is not open). The `vm-guest-under-restriction` answer ("Always try and prove dfa and use it?") is the default's
-   direction. D206 is the shape precedent (U3's flip of a population from the VM to a product DFA: public deny
-   `-fno-long-lookaround-dfa`, one budget declining to today's artifact, addendum 4's frozen bench verdict rule with
-   its noise floor). FREE BITS: 5 public option bits are free at bc98f6507 (59-63; C-42); a public tagged deny would
-   leave 4, which is [IFACE-PUSH]'s hard trigger. TODAY (run at T): `x(a|b)+y` -> `RX_ENGINE "vm"`,
-   `RX_VM_PREFILTER "hybrid"`, why "capture group at pattern offset 1"; 714 of the 820 captures-only patterns run the
-   VM with the hybrid prefilter (C-38). EXAMPLE (hand-worked): with the feature, `x(a|b)+y` gets the tagged DFA by
-   default; if the timing check finds no slower class, a test-only lever returns it to today's artifact and no option
-   bit is spent; if it finds one the row cannot narrow, a public `-fno-...` deny (one of the 5 free bits, leaving 4
-   and firing [IFACE-PUSH]) or an owner exception. LEANING: confirm as written.
+   RULING-6, -7; rev 3 adds the records r227 RULING-1, -3, -6, -9 name). The records already answer it; asked to
+   confirm. The question: a pattern whose only reason for the VM is its capture groups gets a DFA artifact that
+   reports the captures: `RX_ENGINE` stays "dfa" (no third engine value), `RX_NCAPS` > 1, and `--engine=dfa` compiles
+   it where tags are admitted (and still refuses it where they are not). The owner's words, verbatim, D208 addendum 1
+   (2026-12-10): "So for dfa captures, that wouldn't include backreferences unless the same could be proved? It's a
+   slightly different take. It's declared a capture, but because it's able to be described in dfa states, it doesn't
+   cause a drop to vm". His answer to `vm-guest-under-restriction` (eng_compose rev 3.2, 2026-12-10), verbatim:
+   "Wouldn't we do this anyway? Always try and prove dfa and use it? I see this as just setting a "dfa or fail"
+   option, no?" (recorded there: under `--engine=dfa` "a piece with a proved DFA route compiles and one without is
+   refused", tag reporting named among the proofs). The predicate side's record of the same target:
+   building_blocks.md §10.1's row "the captures-in-DFA target (proposed 2026-11-30, not ruled)", piece
+   core/labels/labels-vs-captures, blocks tag-edges and tagged-dfa-registers; the proposal it records, his words
+   verbatim (building_blocks.md §8 item 8): "Design it with captures in dfa as a target. Then build/prove captures in
+   dfa is in fact buildable". Precedents: D75 (owner-CONFIRMED 2026-08-25) already moved D42.2 for dead groups: "the
+   dead group stays DECLARED ... only the engine choice moves"; D185 derives the stamp: `RX_ENGINE "dfa"` iff no
+   choice-family record other than ACCEPT and no barrier is reachable, "a later value change is a D80 event". D1's
+   "VM for captures" is the part this crosses (APPROACH.md already reads "VM (or tagged-DFA later)"); D44 item 6 is
+   the origin of today's refusal: its first half ("REFUSES cleanly", naming `--no-captures`) moves for admitted
+   patterns, its second half (never silently downgrade) stays. TODAY (run at T, build/pcrec with src at T):
+   `(a|b)c` -> `RX_ENGINE "vm"`, `RX_NCAPS 2`, why "capture group at pattern offset 0"; `(a|b)c --engine=dfa` is
+   refused ("this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit
+   --engine=dfa (pattern offset 0)"); `(a){0}b` -> `RX_ENGINE "dfa"`, `RX_NCAPS 2` (D75). 820 of 6,508 patterns go to
+   the VM only for their captures (C-38). EXAMPLE (hand-worked, nothing built; the answer checked with python `re`):
+   after the feature, `(a|b)c` on "xbc" -> `RX_ENGINE "dfa"`, `RX_NCAPS 2`, match 1..3, group 1 = 1..2, the answer
+   PCRE2 gives; `(a|b)c --engine=dfa` compiles. What remains to write (site 20's list): D42.2's sentence and its
+   check `tests/codegen/run_vm_identity.sh`; match_api §3.3 and §5; lib/pcrec.h's NCAPS comment; D44 item 6's
+   refusal text and `tests/axes/run_axes.sh`'s refusal pattern; D163 addenda 2-3 and client 7's (2)-(3). This
+   answers the §10.1 target for PCRE captures; its LABEL half stays the predicate side's (label-tags-runtime). It
+   does not answer the open A-VERDICT frame (2026-11-05, "not ruled": every artifact the general matcher, a DFA
+   stretch an optimization section); route (B) is compatible with that frame's conditions (a) and (b) (Register,
+   A-VERDICT row). LEANING: confirm; the spec hunk says "the engine does not change what is reported".
+2. **`tagged-admission-gate`** (restated whole, r227 RULING-4, -5 and the manager's ruling; three OPEN parts, each
+   with its own slug: `tag-default`, `tag-loss-bar`, `tag-cap-dial`). The question in plain words: when a captures
+   pattern can use the tagged DFA, does it get it by default, by which speed bar is that judged, and does the tag cap
+   get a public size dial?
+   BACKGROUND (ruled; cited, not asked):
+   - D195, the owner's rule of 2026-10-29: "a public deny flag only for a mechanism that can be SLOWER on real input;
+     a work-removing change whose risk is a wrong answer gets a test-only lever". So a public `-fno-...` deny only if
+     the timing check leaves a slower class; otherwise a test-only lever and no option bit.
+   - D186 (TRIAL): a choice change is "a ROW in the declared choice table ... Bar: no regime loses beyond noise; a
+     losing regime narrows the row's condition. A trade that cannot be made loss-free is an explicit EXCEPTION the
+     owner approves"; addendum 1 A1: "No cost-based departure ships until the cards are measured" (so "only where a
+     price says faster" is not open).
+   - The speed gate, his words verbatim (2026-11-17, `speed-gate`): "It's closer to "no existing regex should get
+     slower" with the caveat that in practice a few percentage on rare forms was ok and a turn off option was
+     allowed. Plus, it was fully acceptable if default off". Recorded with three allowances: a few percent on rare
+     forms; a turn-off option; default off.
+   - The `vm-guest-under-restriction` answer ("Always try and prove dfa and use it?") gives the default's direction;
+     the same record carries main's qualification (not his words): "under the default, the run-wide cost choice
+     (general form item 8) may still pick the VM where it is cheaper; under the restriction it may not".
+   - D206, the shape precedent (U3 moved a population from the VM to a product DFA): (1) one cells budget, every
+     overflow declining to today's artifact; (2) a PUBLIC deny `-fno-long-lookaround-dfa`; (3) "The cells budget gets
+     a PUBLIC size dial now"; addendum 1 "raise only"; addendum 2 "decide after bench" (no `--tune` cell yet);
+     addendum 4 "b": SLOWER also needs the ratio above the bench's same-program noise (p95, about 1.04), the verdict
+     rule frozen before the data.
+   - D119's addendum: the timing check is class-pure (the tagged capturing artifact against today's capturing VM
+     hybrid, never against the `--no-captures` DFA). D158: a declined pattern keeps today's VM hybrid.
+   - FREE BITS: 5 public option bits are free at bc98f6507 (59-63; C-42); a public tagged deny would leave 4,
+     [IFACE-PUSH]'s hard trigger (register row 8 then rides). A dial is an options field and a CLI option, not a bit.
+   OPEN:
+   - (a) `tag-default`: default ON (a D186 choice row, the `vm-guest` direction) or default OFF (the speed gate's
+     "fully acceptable if default off")? LEANING: on, gated by the timing check; off only if the check finds a loss
+     the row cannot narrow and he prefers no exception.
+   - (b) `tag-loss-bar`: D186's "no regime loses beyond noise" (with D206 addendum 4's frozen noise floor) or the
+     speed gate's "a few percentage on rare forms was ok"? LEANING: D186's bar with the noise floor, frozen before the
+     data; a rare-form loss the row cannot narrow comes to him as a D186 EXCEPTION (the speed gate's allowance used
+     through that door, not as a standing bar).
+   - (c) `tag-cap-dial`: does the tag cap get a PUBLIC raise-only size dial now, as D206 (3) and addendum 1 gave the
+     cells budget, or no dial? LEANING: yes, raise-only, mirroring D206 (its `--tune` cell after the bench, as
+     addendum 2); no dial if the design's cap turns out structural rather than a size a caller can usefully raise.
+   TODAY (run at T, build/pcrec with src at T): `x(a|b)+y` -> `RX_ENGINE "vm"`, `RX_VM_PREFILTER "hybrid"`, why
+   "capture group at pattern offset 1"; 714 of the 820 captures-only patterns run the VM with the hybrid prefilter
+   (C-38). No tag cap, lever, dial or fact exists (`tag_shape` 0 hits, C-46); D206's dial does
+   (`max_lookaround_dfa_cells` in lib/pcrec.h's options, `raise_only_limits[]` in cli/main.c, git grep at T).
+   EXAMPLE (hand-worked, nothing built), under the leanings: `x(a|b)+y` gets the tagged DFA by default (`RX_ENGINE
+   "dfa"`, `RX_NCAPS 2`). The timing check compares it, class-pure, with today's capturing VM hybrid over the
+   captures-only population. No regime slower beyond the noise floor: a test-only lever returns it to today's
+   artifact and no option bit is spent. A regime slower that the row cannot narrow: the row narrows, or he approves
+   an exception, or a public `-fno-...` deny ships (one of the 5 free bits, leaving 4 and firing [IFACE-PUSH]). A
+   pattern whose tag cost exceeds the cap declines to today's VM hybrid with its WHY stamped (D158, site 34); a
+   caller raises the cap with the dial (its spelling a design item). LEANING: (a) on, (b) D186's bar with the noise
+   floor, (c) a raise-only dial.
 
 ## Standing questions (docs/design/CLAUDE.md)
 
 1. **Measurement regime.** Relevant for two numbers only: the census counts (C-38) are compile-side COUNTS read off
    the compiler's own stamps (no timing, no regime); the spike's mismatch counts are answers, not timings. The speed
    gate's timing check is the design step's (CONFIRM `tagged-admission-gate`): its regime must cover hit and miss
-   subjects and the hybrid prefilter's window, since the VM-hybrid baseline it replaces is window-bound; D206
-   addendum 4's verdict rule (frozen before the data) is the precedent. RF-3 and RF-5 are byte-identity units, no
+   subjects and the hybrid prefilter's window, since the VM-hybrid baseline it replaces is window-bound, and it is
+   CLASS-PURE (D119's addendum: capturing against capturing; never the `--no-captures` DFA as the baseline); D206
+   addendum 4's verdict rule (frozen before the data, with its noise floor) is the precedent. RF-3 and RF-5 are byte-identity units, no
    regime; RF-5's compile-time parity is a compile-side measure.
 2. **Independent control.** The census is counted by the compiler's own `RX_ENGINE_WHY` stamps: it shares a source
    with the verdict it measures, so its 820 is the compiler's own word, not an independent count; the spike's
    population (815, an older tree) is the independent cross-check and agrees in size. The feature's answer control is
    libpcre2 (D26), not the VM (a VM-vs-DFA agreement check shares the lowering). Sabotage reach: every binding row
-   named in RF-1..RF-5 was found by anchor LOCATION (C-51), not by identifier, and r226 found the identifier grep
+   named in RF-1..RF-9 was found by anchor LOCATION (C-51, re-run at rev 3 as C-52), not by identifier, and r226 found the identifier grep
    missed most of them.
 3. **What moves on regeneration.** No table, calibration or data file is introduced at the architecture level. The
    emitted-form change (site 13) is an abi event only where it changes interface or scaffolding (D207), otherwise a
    (B) re-pin; the contract change (site 20) and RF-2's refusal text are spec changes (D80); the 19 files of row 32
-   and the kit site pins of row 29 re-pin in the landing change.
+   and the kit site pins of row 29 re-pin in the landing change, by the mover census its report names (roadmap
+   H-COUNTS' interim rule, which this landing JOINS). RF-6..RF-9 are byte-identity units and move nothing.
 
 ## Appendix A: declared-table census at T (C-39)
 
@@ -784,11 +859,14 @@ move for the patterns leaving the VM hybrid (site 29, Seams).
   tuple (site 7: positional, an enum `PAY_DIST`/`PAY_OBL`, not a declared table at T, so it is counted here by name); emit_dfa.c `acc_value_kinds` (sites 16, 24),
   `dfa_reprs` (site 13), `cand_rows` (sites 15, 16); compile.c `fit_rungs` (site 18); emit_iter.c `iter_retry_rows`
   (site 19); select_engine.c `analyses` (site 1); dfa.c `acc_admit` (site 31, read by the member rows RF-5
-  declares; rev 2).
+  declares; rev 2); rev 3 (r227): entries.c `entry_rows` (site 33: the tagged shape's entry rows); emit_dfa.c
+  `machines` (site 17: `prime_pool_emit`'s private machine list, a local `const` array, RF-8) moves here from
+  NEIGHBOURS, with emit_dfa.c `always_built` (site 17, a local `const unsigned[3]`, RF-8); compile.c `fit_rungs`'
+  `decline-product` row (site 34, RF-9). Not an array, so counted here by name: the `CAND_M*` enum (site 17).
 - NEIGHBOURS (same files, decision tables the feature reads but does not join): dfa.c `ctx_rows`,
-  `prime_machine`, `chk_resolve`; emit_dfa.c `dfa_views`, `machines`, `dfa_seeds`, `dfa_accs`, `revend_forms`
+  `prime_machine`, `chk_resolve`; emit_dfa.c `dfa_views`, `dfa_seeds`, `dfa_accs`, `revend_forms`
   (PR-F, on touch), `dfa_edges`, `cand_nodes` (site 30), `cand_absent`, `site_kinds` (site 29: its shape AS-IS, its
-  value moves; rev 2); dfamemo.c `PcrecBuildSite` objects (site 26's proposed lowering column); select_engine.c `engine_answer_rows`, `island_excls`,
+  value moves; rev 2); dfamemo.c `PcrecBuildSite` objects (site 26: RF-6's lowering column, if the design takes that home); select_engine.c `engine_answer_rows`, `island_excls`,
   `pf_admits`, `esel_ends`; dfamemo.c `rs`; known.c `cover_conj`; lmwalk.c `lmwalk_conj`, `lm_next_declines`.
 - NOT OF THE FORM (text, data, other families; no site): every other entry below.
 
