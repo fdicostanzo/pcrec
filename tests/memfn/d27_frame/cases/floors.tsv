@@ -3,6 +3,11 @@
 # or empty, turns the run red. Prefix traced: / plain: limits a row to that library.
 # d27fix (ruling F4, 2026-11-13): plan_test_TABLE_shared_term (was _in_run_compare),
 # plan_test_OWN_offered_in_run_compare (new) and the two stop_below rows re-measured the same way.
+# neonk5 (K5 item 4, 2026-12-12): method E-find/D1w 187 -> 158. Cause: NEON V N2 (7d6c6240e) adds the deny option
+# span-vector-q16, so the generator's deny draw (rn(g_ndeny), 14 -> 15 kit deny options) picks a different case mix;
+# with that one option withheld from the draw, N2's kit reproduces all 59/61 populations of a290cb1b5 exactly (Mac, 4 runs).
+# Measured at 61e7aeafa = dd36aec89: D1w 176/263/198 (plain seeds 1-3), 176 (traced seed 1; Linux job 300 read 176 too);
+# least 176, less ~10% = 158. Every other population moved by the same draw shift and is not re-pinned here.
 # name<TAB>floor
 bad_frame_both_refuse	4142
 bad_frame_cases	4444
@@ -35,7 +40,7 @@ framed_with_opts	6079
 method E-find/D-hors	438
 method E-find/D1	1891
 method E-find/D1c	72
-method E-find/D1w	187
+method E-find/D1w	158
 method E-find/PAIR	713
 method E-find/R7w	297
 method E-stmt/D1	3
