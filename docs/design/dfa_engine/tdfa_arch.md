@@ -112,7 +112,7 @@ or re-run at T first; commands C-52..C-60; details in `docs/dev/lanes/tdfaarch3_
   the kit seam, whose site kind moves for the patterns that leave the VM hybrid (site 29; no new fact).
 - **Goal 4 (remodels ride along).** Register row 1 rides first IF the design adds a FINISH act (RF-1, conditional);
   PR-4 rides first (RF-4); eng_compose PR-C rides first with RF-9 (conditional); RF-2, RF-3, RF-5..RF-9 are this
-  note's own units; one proposed register row (site 12), CONDITIONAL.
+  note's own units; one proposed register row (site 12), CONDITIONAL, and one proposed noted-deviation row (site 24).
 - **Traded against:** goal 1's "One question, one primitive" at site 24, for now: D164 B3's end-mark distance set
   stays a separate position-carrying mechanism beside the tag registers (a PROPOSED noted-deviation row, Register
   section; its correcting event is an unlock). The gate above the goals is the hazard: the captures-only population (820
