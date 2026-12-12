@@ -13,6 +13,12 @@ Lane fixcap, 2026-12-12, opus. Branch lane/fixcap cut from main a1f888264. Desig
   BYTES through the encoding descriptor; checked on every compile by the E2 invariance re-derivation on the
   lowered tree and by agreement with `PF_KIND_LIVE_CAPTURE` (D75's `dead` is the fact's zero member, one
   predicate). Rejected home: the group table (`Ctx.grouptab`: built only with calls/lookbehinds, characters).
+- THE SHAPE (section 2.1a, rulings R1, R2, R5): stored per BOUNDARY as `at (anchor, k)` or `unresolved`, the
+  anchor a row of a declared table: `match-start`, `match-end` (produced and consumed in stage 1) and
+  `boundary (group or internal cut)` (declared only, the finish stage's). Costs one enum per boundary; no narrower
+  shape proposed. The record exposes `to_find = demanded - resolved` (demand from today's `--no-captures` strip
+  and the future [GROUP-DEMAND]) and each unresolved boundary's bracketing anchors (R4's window). Nothing is
+  all-or-nothing; stage 1 admits only when `to_find` is empty.
 - THE DFA CONSUMER (section 4): the `captures` row of `analyses[]` (site 1) admits a pattern whose every group is
   `dead` or `fixed`; the artifact is `RX_ENGINE "dfa"`, `RX_NCAPS` > 1, the same forward + reverse walks as the
   `--no-captures` artifact, and the groups written by the ONE success writer from the found span (a declared
@@ -48,6 +54,20 @@ of tdfaeval's tree (`git diff --stat a8f52579f a1f888264 -- src cli lib memfn Ma
 - Against the evaluation's 409 (machine-level reading): +113 structural-only admits (61 zeroreg, 2 ops, 50 the
   evaluation could not measure), -74 priority-only fixed patterns (`(a+)(a+)`, `(a|aa)+b`, `(a*)*`) the structural
   fact cannot see; design section 3.3. Stop rule not met (448 near 409, explained; 0 mismatches).
+
+- RESIDUAL over the 739 measured (design 3.4, R3-R5; model exact unless marked): layer 1 (start/end) 398
+  patterns / 550 groups; layer 2 MIXED 46 patterns (48 resolved, 61 unresolved groups) plus 295 with no group
+  resolved (427 groups); layer 3 (internal-cut / group-boundary anchors, counted only) resolves 198 of the 488
+  unresolved groups; 290 groups in 204 patterns still need a finish, every one `unset-path`. About 209 tracked cuts
+  (estimate); 49 boundaries are fixed text after a cut. Window class of the 341 patterns with unresolved groups
+  (estimate): fixed 35, bounded 141, unbounded 165. Backreferenced: 2 of 488 unresolved groups.
+- PREDICATE POPULATION (design 3.5, R6/R7; 52 patterns, NEVER pooled; field captures ADDED by this lane to the
+  E-JSONL rows): layer 1 resolves 0 of 52; layer 3 resolves every single-field row (J1 8/8, J1C 8/8, JA 7/7, F4
+  10/10 groups); the key literal anchors the field only in compact JSON (J1C 8 of 8; J1 0, the `[ \t]*` intervenes).
+  Lookahead-held groups (JB 28, F2 10) stay unresolved; k-fold `&` with tags on the right (2^(k+1)) flagged as a
+  finish-stage risk. R7: pcrec compiles none of the `&`/lookahead rows to a DFA today (all `RX_ENGINE "vm"`); the
+  prototype's minimal JSONL product is 63 ... 17,474 states at k = 1..8: 0 of 8 over 32,000 states, 3 of 8
+  (k = 6, 7, 8) over 65,535 cells at 37 classes. The binding ceiling is cells, not states.
 
 ## Build units
 
@@ -89,6 +109,8 @@ window. Nothing timed by this lane.
 
 ## STATE AT HANDOFF
 
-STATE: delivered (design + census). Rulings file `docs/dev/lanes/fixcap_rulings.md`: read at start and at each
-commit, empty; last ruling applied: none. Queued job: `main-fixcap-census` (box queue, non-timing, about 400 s,
-waiting behind the kit's `kit-n34-k2`) — CENSUS_JOB_STATE. Commits on lane/fixcap: see `git log a1f888264..`.
+STATE: delivered (design + census + rulings R1-R7 folded). Rulings file `docs/dev/lanes/fixcap_rulings.md`: read
+at every commit; last ruling applied: R7 (R1 in 2.1a/5/8, R2 in 2.1a, R3-R5 in 3.4, R4/R5 also in 8, R6 and R7 in
+3.5). Population census: CENSUS_JOB_STATE. Commits on lane/fixcap: `git log a1f888264..`.
+
+OWED: none
