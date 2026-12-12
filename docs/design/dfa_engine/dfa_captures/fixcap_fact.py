@@ -23,7 +23,9 @@ admits U+212A, of s U+017F: 3 and 2 bytes).
 
 Usage:
   fixcap_fact.py census CENSUS.tsv [HAND.tsv]   -> per-row TSV on stdout, summary on stderr (the captures-only
-                                                   rows; FIXCAP_SELECT=capvm: every row the VM takes for a capture)
+                                                   rows; FIXCAP_SELECT=capvm: every row the VM takes for a capture;
+                                                   FIXCAP_SELECT=any: every row, for fixcap_pred.py's population)
+  fixcap_fact.py residual FACT.tsv [EVAL.tsv|-] [LABEL] -> R3-R5 layer table over the walked rows
   fixcap_fact.py summary FACT.tsv [EVAL.tsv]    -> counts, and the cross-tab against eval_census_out.tsv
   fixcap_fact.py oracle FACT.tsv [HAND.tsv]     -> libpcre2 check of every admitted row (mismatches must be 0)
   PROTO_SAB=shift fixcap_fact.py oracle ...      -> control: every derived start shifted by one (must go red)
@@ -56,7 +58,22 @@ def normalise(pat):
 
 
 class MParser(tdfa.Parser):
-    """the spike parser with multiline anchors read as zero-width (widths only)."""
+    """the spike parser with multiline anchors read as zero-width (widths only), and a lookaround of any body
+    read as a zero-width ('look', body) node whose groups the fact marks `lookaround`."""
+    def group(self):
+        p, i = self.p, self.i
+        for op in (b"(?=", b"(?!", b"(?<=", b"(?<!"):
+            if p.startswith(op, i):
+                save = dict(self.f)
+                self.i = i + len(op)
+                body = self.alt()
+                if self.peek() != 0x29:
+                    raise tdfa.Unsupported("missing )")
+                self.i += 1
+                self.f = save
+                return ("look", body)
+        return super().group()
+
     def atom(self):
         c = self.p[self.i]
         if c in (0x5e, 0x24) and self.f["m"]:
@@ -74,7 +91,7 @@ def parse(pat, fl, utf8):
     return pr.resolve(ast), pr.ncap
 
 
-ZW = ("bos", "eos", "eosnl", "wb", "nwb", "la", "lb", "empty")
+ZW = ("bos", "eos", "eosnl", "wb", "nwb", "la", "lb", "empty", "look")
 
 
 def width(a, utf8, caseless_utf):
@@ -149,7 +166,9 @@ def group_facts(ast, ncap, utf8, caseless_utf):
                 p = None
             m = must and lo >= 1
             walk(a[1], p, post, live, m, why if m else (why or "unset-path"))
-        # leaves carry no group (the spike refuses a capture inside a lookaround body)
+        elif k == "look":
+            walk(a[1], None, None, live, False, why or "lookaround")
+        # other leaves carry no group
 
     walk(ast, 0, 0, True, True, None)
     out = []
@@ -168,6 +187,184 @@ def group_facts(ast, ncap, utf8, caseless_utf):
             out.append(("variable", "width")); continue
         out.append(("fixed", st, en))
     return out
+
+
+def maxwidth(a, utf8):
+    """greatest byte width of node a, or None when unbounded."""
+    k = a[0]
+    if k == "set":
+        return 4 if utf8 else 1
+    if k in ZW:
+        return 0
+    if k == "cat":
+        t = 0
+        for x in a[1]:
+            w = maxwidth(x, utf8)
+            if w is None:
+                return None
+            t += w
+        return t
+    if k == "alt":
+        ws = [maxwidth(x, utf8) for x in a[1]]
+        return None if None in ws else max(ws)
+    if k == "cap":
+        return maxwidth(a[2], utf8)
+    if k == "rep":
+        if a[3] == 0:
+            return 0
+        w = maxwidth(a[1], utf8)
+        if w == 0:
+            return 0
+        if w is None or a[3] is None:
+            return None
+        return w * a[3]
+    raise ValueError(k)
+
+
+def anchors(ast, ncap, utf8, caseless_utf):
+    """R2's general shape, counted (not designed): every group boundary as a list of (anchor, k) options, where an
+    anchor is S, E, or a CUT (a position the match crosses at no fixed offset from S or E: the end of a
+    variable-width node, the start of one, or a repeat's last-iteration start). Per group: (must, reason,
+    start_options, end_options, body_width). Groups never set (`dead`) are omitted."""
+    W = lambda x: width(x, utf8, caseless_utf)
+    occ = {}
+    ids = itertools.count()
+
+    def walk(a, L, R, must, why):
+        k = a[0]
+        if k == "cap":
+            occ.setdefault(a[1], []).append((must, why, L, R, W(a[2])))
+            walk(a[2], L, R, must, why)
+        elif k == "cat":
+            n = len(a[1]); ls = [None] * n; rs = [None] * n
+            cur = L
+            for i, x in enumerate(a[1]):
+                ls[i] = cur; w = W(x)
+                cur = (cur[0], cur[1] + w) if w is not None else ("c%de" % next(ids), 0)
+            cur = R
+            for i in range(n - 1, -1, -1):
+                x = a[1][i]; rs[i] = cur; w = W(x)
+                cur = (cur[0], cur[1] + w) if w is not None else ("c%ds" % next(ids), 0)
+            for i, x in enumerate(a[1]):
+                walk(x, ls[i], rs[i], must, why)
+        elif k == "alt":
+            for x in a[1]:
+                walk(x, L, R, False, why or "unset-path")
+        elif k == "rep":
+            lo, hi, w = a[2], a[3], W(a[1])
+            if hi == 0:
+                return
+            if w == 0:
+                li = L
+            elif w is not None and hi is not None and lo == hi:
+                li = (L[0], L[1] + (lo - 1) * w)
+            else:
+                li = ("c%dl" % next(ids), 0)
+            m = must and lo >= 1
+            walk(a[1], li, R, m, why if m else (why or "unset-path"))
+        elif k == "look":
+            walk(a[1], ("c%dk" % next(ids), 0), ("c%dk" % next(ids), 0), False, why or "lookaround")
+
+    walk(ast, ("S", 0), ("E", 0), True, None)
+    out = {}
+    for g in range(1, ncap + 1):
+        o = occ.get(g, [])
+        if not o:
+            continue
+        if len(o) > 1:
+            out[g] = (False, "repeated", [], [], None); continue
+        must, why, L, R, w = o[0]
+        st = [L] + ([(R[0], R[1] + w)] if w is not None else [])
+        en = [R] + ([(L[0], L[1] + w)] if w is not None else [])
+        out[g] = (must, why if not must else None, st, en, w)
+    return out
+
+
+BREF = re.compile(rb"\\(?:[1-9]|g\{?-?\d|k[<{']|g[<{'])|\(\?P=")
+
+
+def residual(path, evalpath, label):
+    """R3/R4/R5: the layer-by-layer residual over the walked rows of a fact TSV (census mode's output)."""
+    rows = [r for r in csv.DictReader(open(path), delimiter="\t", quoting=csv.QUOTE_NONE) if r["how"] == "walk"]
+    ev = {r["pattern_esc"]: r["cls"] for r in csv.DictReader(open(evalpath), delimiter="\t", quoting=csv.QUOTE_NONE)} if evalpath else None
+    for subset, pick in (("walked rows", lambda r: True),
+                         ("walked rows inside tdfaeval's 739 measured", lambda r: ev is not None and
+                          ev.get(r["pattern_esc"]) in ("allfixed", "zeroreg", "ops"))):
+        if subset.endswith("measured") and ev is None:
+            continue
+        rs = [r for r in rows if pick(r)]
+        P = {"l1": 0, "mixed": 0, "none": 0}
+        G = {"l1": 0, "mixed_res": 0, "mixed_unres": 0, "none_unres": 0}
+        l3_res = l3_unres_g = l3_unres_p = cuts_needed = lit_rel = 0
+        why3 = {}
+        win = {"fixed": 0, "bounded": 0, "unbounded": 0}
+        bref_g = 0
+        for r in rs:
+            pat = dec(r["pattern_esc"]); fl = r["flags"]; utf8 = r["enc"] in ("utf8", "utf-8") or "u" in fl
+            ast, n = parse(pat, fl, utf8)
+            A = anchors(ast, n, utf8, "i" in fl)
+            se = lambda opts: any(c in ("S", "E") for c, _ in opts)
+            unres = [g for g, (m, why, st, en, w) in A.items() if not (m and se(st) and se(en))]
+            if not unres:
+                P["l1"] += 1; G["l1"] += len(A); continue
+            resn = len(A) - len(unres)
+            if resn:
+                P["mixed"] += 1; G["mixed_res"] += resn; G["mixed_unres"] += len(unres)
+            else:
+                P["none"] += 1; G["none_unres"] += len(unres)
+            if BREF.search(pat):
+                bref_g += len(unres)
+            # layer 3: a must-set, single-occurrence group whose every boundary has SOME anchor is resolvable once
+            # its cuts are tracked; count the cuts a greedy cover needs (an ESTIMATE of tracked positions)
+            need = []
+            still = 0
+            for g in unres:
+                m, why, st, en, w = A[g]
+                if not m:
+                    still += 1; why3[why] = why3.get(why, 0) + 1; continue
+                l3_res += 1
+                for opts in (st, en):
+                    if not se(opts):
+                        need.append({c for c, _ in opts})
+                        if any(c not in ("S", "E") and k > 0 for c, k in opts[:1]):
+                            lit_rel += 1
+            if still:
+                l3_unres_p += 1; l3_unres_g += still
+            chosen = set()
+            for s in sorted(need, key=len):
+                if not (s & chosen):
+                    chosen.add(sorted(s)[0])
+            cuts_needed += len(chosen)
+            # R4 window class (ESTIMATE): the width class of the top-level items covering every unresolved group
+            items = ast[1] if ast[0] == "cat" else [ast]
+            def has(x, gs):
+                if x[0] == "cap":
+                    return x[1] in gs or has(x[2], gs)
+                if x[0] in ("cat", "alt"):
+                    return any(has(y, gs) for y in x[1])
+                if x[0] in ("rep", "look"):
+                    return has(x[1], gs)
+                return False
+            idx = [i for i, x in enumerate(items) if has(x, set(unres))]
+            span = ("cat", items[idx[0]:idx[-1] + 1]) if idx else ("empty",)
+            mw = maxwidth(span, utf8); fw = W_ = width(span, utf8, "i" in fl)
+            win["fixed" if fw is not None else ("bounded" if mw is not None else "unbounded")] += 1
+        print("== %s: %s, rows %d" % (label, subset, len(rs)))
+        print("  layer 1 (every group fixed from S or E; stage 1's DFA route): patterns %d, groups %d  [exact]" %
+              (P["l1"], G["l1"]))
+        print("  layer 2 (some groups fixed from S or E): mixed patterns %d (resolved groups %d, unresolved %d); "
+              "patterns with no group resolved %d (groups %d)  [exact]" %
+              (P["mixed"], G["mixed_res"], G["mixed_unres"], P["none"], G["none_unres"]))
+        print("  layer 3 (plus cut / group-boundary anchors, counted only): of %d unresolved groups, %d become "
+              "anchor-resolvable; %d groups in %d patterns still need a finish (%s)  [exact under this model]" %
+              (G["mixed_unres"] + G["none_unres"], l3_res, l3_unres_g, l3_unres_p,
+               ", ".join("%s %d" % kv for kv in sorted(why3.items()))))
+        print("  layer 3 tracked positions a finish would carry for the anchor-resolvable boundaries: %d  "
+              "[ESTIMATE: greedy cover of cuts]; boundaries fixed relative to fixed text after a cut (k > 0): %d" %
+              (cuts_needed, lit_rel))
+        print("  R4 window class of patterns with unresolved groups (top-level items covering them): %s  [ESTIMATE]" %
+              ", ".join("%s %d" % kv for kv in win.items()))
+        print("  R5 unresolved groups in patterns that carry a backreference spelling (grep): %d" % bref_g)
 
 
 def render(f):
@@ -194,15 +391,16 @@ def parse_render(s):
 def load_hand(path):
     h = {}
     if path and os.path.exists(path):
-        for r in csv.DictReader((l for l in open(path) if not l.startswith("#")), delimiter="\t"):
+        for r in csv.DictReader((l for l in open(path) if not l.startswith("#")), delimiter="\t", quoting=csv.QUOTE_NONE):
             h[r["pattern_esc"]] = r
     return h
 
 
 def census(path, handpath):
-    rows = [r for r in csv.DictReader(open(path), delimiter="\t")
+    rows = [r for r in csv.DictReader(open(path), delimiter="\t", quoting=csv.QUOTE_NONE)
             if r.get("engine") == "vm" and r.get("why", "").startswith("capture group")
-            and (r.get("engine_nc") == "dfa" or os.environ.get("FIXCAP_SELECT") == "capvm")]
+            and (r.get("engine_nc") == "dfa" or os.environ.get("FIXCAP_SELECT") == "capvm")
+            or os.environ.get("FIXCAP_SELECT") == "any"]
     hand = load_hand(handpath)
     cols = "verdict reason groups how origin enc flags ncaps pattern_esc".split()
     print("\t".join(cols))
@@ -315,7 +513,7 @@ def derive(f, S, E):
 
 
 def oracle_check(path, handpath=None):
-    rows = [r for r in csv.DictReader(open(path), delimiter="\t") if r["verdict"] == "admit"]
+    rows = [r for r in csv.DictReader(open(path), delimiter="\t", quoting=csv.QUOTE_NONE) if r["verdict"] == "admit"]
     hand = load_hand(handpath)
     rnd = random.Random(12)
     tot_pat = tot_sub = tot_match = bad_pat = bad = 0
@@ -370,8 +568,8 @@ def oracle_check(path, handpath=None):
 def summary(path, evalpath):
     """counts by verdict/reason/source/encoding, and the cross-tab against tdfaeval's machine-level class."""
     from collections import Counter
-    rows = list(csv.DictReader(open(path), delimiter="\t"))
-    ev = {r["pattern_esc"]: r["cls"] for r in csv.DictReader(open(evalpath), delimiter="\t")} if evalpath else {}
+    rows = list(csv.DictReader(open(path), delimiter="\t", quoting=csv.QUOTE_NONE))
+    ev = {r["pattern_esc"]: r["cls"] for r in csv.DictReader(open(evalpath), delimiter="\t", quoting=csv.QUOTE_NONE)} if evalpath else {}
     print("captures-only rows %d" % len(rows))
     for name, key in (("verdict/reason", lambda r: (r["verdict"], r["reason"])),
                       ("verdict/how (walk = the model over the spike AST; hand = fixcap_hand.tsv)", lambda r: (r["verdict"], r["how"])),
@@ -389,7 +587,10 @@ def summary(path, evalpath):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "summary":
+    if sys.argv[1] == "residual":
+        residual(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] != "-" else None,
+                 sys.argv[4] if len(sys.argv) > 4 else "population")
+    elif sys.argv[1] == "summary":
         summary(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
     elif sys.argv[1] == "census":
         census(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)

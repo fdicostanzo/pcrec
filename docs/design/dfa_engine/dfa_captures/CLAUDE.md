@@ -21,5 +21,6 @@ stdout is redirected. Never built or run by `make`.
 - `eval_sum.py` — summary of eval_census output; output `eval_sum_out.txt`.
 - `eval_proto.py` — PROTOTYPE of the shared-sentinel tagged finish (Moore form, top-range tag states) differenced against libpcre2; outputs `eval_proto_cases.txt`, `eval_proto_rows.txt` (input `eval_proto_rows_input.tsv`), controls `eval_proto_sabotage.txt`.
 - `eval_stopcount.py` — which machines of today's `--no-captures` artifacts emit `is_stop`; output `eval_stopcount_out.txt`.
-- `fixcap_fact.py` — lane fixcap (2026-12-12): a MODEL of the per-group fixed-offset fact over the capspike AST, and its libpcre2 oracle check; outputs `fixcap_census_out.tsv`, `fixcap_summary.txt`.
+- `fixcap_fact.py` — lane fixcap (2026-12-12): a MODEL of the per-group fixed-offset fact over the capspike AST, and its libpcre2 oracle check; outputs `fixcap_census_out.tsv`, `fixcap_summary.txt` (with the residual layers, R3-R5).
+- `fixcap_pred.py` — lane fixcap, rulings R6/R7: the predicate-shaped population (E-JSONL rows with added field captures, predblow1/predgraph2 families), pcrec's and the spike's untagged state/cell counts; output `fixcap_pred_out.txt`.
 - `fixcap_hand.tsv` — the fact worked by hand for the captures-only rows the capspike parser cannot read (read by fixcap_fact.py).

@@ -66,6 +66,36 @@ Worked (hand-worked from the definition; each also in the oracle-checked census)
 S+4..S+5; `(a|bc)d` tracked (width); `(a)|b` tracked (unset-path); `^(a?)(?2)$(?(DEFINE)(a))` g1 = S+0..E-1, g2
 dead.
 
+### 2.1a The general shape: boundaries against declared anchors (rulings R1, R2, R5)
+
+The record is stored per BOUNDARY, not per group, in the general form the manager ruled (R2): each of a group's two
+boundaries is either `at (anchor, k)` or `unresolved`, where the anchor is a row of a DECLARED anchor table. The
+table in the shape:
+
+| anchor row | what it names | k | stage 1 |
+|---|---|---|---|
+| `match-start` | S, the matched text's first byte | `+k` | produced and CONSUMED |
+| `match-end` | E | `-k` | produced and CONSUMED |
+| `boundary (h, start\|end)` | another group's boundary, or an internal cut (the end of a variable-width node; R1 (c)) | `+k` / `-k` | DECLARED, not produced: the finish stage's |
+
+`fixed` in the 2.1 table is "both boundaries `at` a consumed anchor"; `S`/`E` are the first two rows, not the fact
+itself. Cost in stage 1: the anchor is a small enum and k a constant per boundary instead of a two-valued tag; the
+listing renders `g1=E-3..E-0` unchanged (the anchor's spelling). No narrower shape is proposed: the general one
+costs one enum row per later anchor and nothing now.
+
+What the record offers a later consumer, without stage 1 consuming it:
+
+- THE SET STILL TO FIND (R1 (a), R5): `to_find = demanded - resolved`, per group. `resolved` is this fact (a group
+  with both boundaries `at` a consumed anchor, or `dead`). `demanded` has two writers: today's `--no-captures`
+  strip (`br_strip_caps`, mod_backrefs.c: it keeps a group only where a backreference or call needs its text) and
+  the future per-group demand ([GROUP-DEMAND], D208 (1)-(2), label-only groups); a backreference matched without
+  run-time text ([BACKREF-FINITE], D208 addendum 1) removes even that. Stage 1 uses today's demand (every declared
+  group, unless `--no-captures`) and admits only when `to_find` is empty; nothing in the record is all-or-nothing:
+  a declined pattern still carries its resolved groups.
+- THE BRACKETING ANCHORS (R4): for each unresolved boundary, the nearest resolved anchor before it and after it in
+  pattern order (a `match-start`/`match-end` row or, later, a `boundary` row). A later finish pass runs only over
+  that window (section 8).
+
 ### 2.2 Home: `facts.def`, epoch E1, beside `kinds`
 
 Two candidate homes (`tdfa_arch.md` site 28 names `facts.def`; the group table `Ctx.grouptab` is the other):
@@ -118,7 +148,7 @@ row is the consumer. The existing E3 `width` fact (an NFA walk) is too late and 
 ### 3.2 Numbers
 
 Captures-only population: 820 rows (798 corpus, 22 pcrec-bench), the same 820 the evaluation and the arch note's
-C-38 counted. All 820 get a verdict: 780 by the model's walk, 40 from the hand table.
+C-38 counted. All 820 get a verdict: 781 by the model's walk, 39 from the hand table (the one hand row the walk now also reads, `((?=a)*)a`, agrees with it).
 
 | verdict | reason | rows | of which corpus / bench | byte / utf8 |
 |---|---|---|---|---|
@@ -155,6 +185,80 @@ The two disagree in both directions, and both directions are understood:
   empty-iteration rule sets g1 even on zero bytes). The structural walk cannot see priority; that is the price of
   being engine-neutral and below the engine choice. These patterns are a finish-stage question (section 8), not a
   widening of this fact.
+
+### 3.4 The residual, layer by layer (rulings R1 (b), R3, R4, R5)
+
+Over the 739 captures-only patterns the evaluation measured (all 739 read by the model's walk; command:
+`fixcap_fact.py residual FACT.tsv eval_census_out.tsv captures-only`, section 11). Patterns AND groups at each
+layer; a `dead` group counts as resolved.
+
+| layer | patterns | groups | exact? |
+|---|---|---|---|
+| 1. every group fixed from match start / end (stage 1's DFA route) | 398 | 550 | exact (the model; oracle-checked) |
+| 2. MIXED: some groups fixed from start / end, some not | 46 | 48 resolved, 61 unresolved | exact |
+| 2'. no group fixed from start / end | 295 | 427 unresolved | exact |
+| 3. adding group-boundary / internal-cut anchors (counted, NOT designed): unresolved groups whose both boundaries sit at a fixed offset from some cut | | 198 of the 488 unresolved | exact under this model's cuts |
+| 3. still needing a finish after layer 3 | **204** | **290** (every one `unset-path`: an alternation arm or optional repeat decides whether it is set) | exact under this model |
+
+- Tracked positions a finish would carry for layer 3's 198 groups: about 209 cuts (a greedy cover; ESTIMATE). 49
+  of those boundaries are fixed text after a cut (the R1 (c) case `(a+)(bc)d`: group 2 starts where group 1 ends).
+- WINDOW CLASS (R4; ESTIMATE: the width of the top-level items covering every unresolved group, of the 341
+  patterns with any unresolved group): fixed 35, bounded 141, unbounded 165.
+- BACKREFERENCED (R5; grep of the pattern text for a backreference spelling): 2 of the 488 unresolved groups sit
+  in a pattern that carries one; demand (2.1a) barely moves this population.
+- Over all 820 rows (the 81 outside the measured 739 included; hand rows excluded): layer 1 424 / 576 groups;
+  mixed 47 patterns (49 resolved, 95 unresolved groups); 220 patterns / 342 groups need a finish after layer 3.
+
+Reading: start/end anchors alone resolve 54 % of the measured patterns; internal anchors take the residual from
+488 to 290 groups; what is left is the `unset-path` class, which needs a finish to know WHETHER a group is set,
+not only where. That is the finish stage's real input.
+
+### 3.5 A second population: predicate-shaped patterns (rulings R6, R7; NEVER pooled with 3.2-3.4)
+
+Built by `fixcap_pred.py rows` (52 patterns) from the predicate evidence, read-only:
+
+- J1 / J1C: the eight E-JSONL rows of `docs/dev/lanes/predfind1_evidence/lockstep.py` (rows 7-8 that lane's) as
+  whole-line `^row$`. THE ROWS HAVE NO GROUPS: this lane ADDED one field capture per row around the tested value
+  (`"svc"[ \t]*:[ \t]*("(?:auth|billing)")`). J1C is the same with the optional whitespace removed (compact JSON;
+  added by this lane).
+- JA / JB: the k-fold conjunction (k = 2..8) spelled with stacked lookaheads `^(?=row1$)...row_k$`; JA captures
+  the consuming row's field only, JB every row's field (groups inside lookaheads).
+- BLOW: `docs/dev/pred/graph_form_findings.md` section 6.2's predblow1 CAPTURES rows `(a|b)*(a)(a|b){n}`,
+  `(a{0,n})(a{0,n})`, `((\w+)\s){n}` at n = 1, 2, 4, 8.
+- F2 / F4: section 6.2's predgraph2 families, `&` spelled `(?=(?:B)\z)`: F2 `[ab]* & ([ab]*)(a[ab]*){k}` (tags
+  on the right), F4 `([ab]*)(a[ab]*){k} & [ab]*b` (tags on the left), k = 1..5.
+
+| family | patterns | layer 1 | layer 2 (mixed) | layer 3 resolvable groups | still need a finish | fixed relative to a preceding literal |
+|---|---|---|---|---|---|---|
+| J1 (field) | 8 | 0 | 0 | 8 of 8 | 0 | 0 (the `[ \t]*` after the key breaks it; the anchor is the end of the whitespace, k = 0) |
+| J1C (compact) | 8 | 0 | 0 | 8 of 8 | 0 | 8 of 8 (start = end of `"key":`, + its length) |
+| JA (k-fold, one field) | 7 | 0 | 0 | 7 of 7 | 0 | 0 |
+| JB (k-fold, every field) | 7 | 0 | 0 | 7 of 35 | 28 groups (inside lookaheads; this model does not resolve them) | 0 |
+| BLOW | 12 | 0 | 4 (`(a\|b)*(a)(a\|b){n}`: g2 = E-(n+1)..E-n and g3 = E-1..E-0 fixed; g1 under `*` is unset-path) | 16 of 20 | 4 (that g1) | 0 |
+| F2 | 5 | 0 | 0 | 0 of 10 | 10 (lookahead) | 0 |
+| F4 | 5 | 0 | 0 | 10 of 10 | 0 | 0 |
+
+Reading: stage 1 resolves NOTHING in this population (layer 1 is 0 of 52): a field sits after a variable-length
+prefix of other fields, so neither S nor E anchors it. Layer 3 (group-boundary / cut anchors, R2's declared third
+row) resolves every single-field row; with compact JSON the key literal itself is the anchor. This is the case
+where the third anchor row matters far more than S and E. FINISH-STAGE RISK (flagged, not designed): the k-fold
+`&` with tags on the right grows 2^(k+1) tagged states (graph_form_findings section 6.2, predgraph2 F2 family);
+JB's and F2's lookahead-held groups are that case.
+
+R7, untagged machines against today's ceilings (`PCREC_MAX_DFA_STATES_TABLE` 32,000 states; `PREMUL_MAX_ENTRIES`
+65,535 cells per premultiplied table):
+
+| rows | source of the count | states | classes | cells | over 32,000 states | over 65,535 cells |
+|---|---|---|---|---|---|---|
+| J1 k = 1 (8 rows) | pcrec `--no-captures` at this tree (RX_ENGINE "dfa", goto form): equal to lockstep.out's per-operand minimal states | 52-63 | 21-27 | <= 2,300 | 0 | 0 |
+| JSONL `&`, k = 1..8 | the PROTOTYPE's minimal product (`lockstep.out`; pcrec cannot build it: the lookahead spelling compiles to `RX_ENGINE "vm"`, why "(?=...) at pattern offset 1") | 63, 150, 350, 786, 1,714, 3,618, 8,258, 17,474 | 26-37 | 1,638 ... 63,418 (k = 5), 133,866, 305,546, 646,538 | 0 of 8 | 3 of 8 (k = 6, 7, 8) |
+| BLOW n <= 8 (12 rows) | pcrec forward machine (premultiplied) | 3-768 | 2-3 | <= 2,304 | 0 | 0 |
+| JA, JB, F2, F4 (24 rows) | pcrec: all `RX_ENGINE "vm"` (lookahead), no DFA to count | - | - | - | - | - |
+
+The binding ceiling for the predicate shape is CELLS, not states: at 37 byte classes the premultiplied table holds
+about 1,770 states, so the k = 6 conjunction (3,618 states) already overflows the cell type while staying far under
+the 32,000-state limit; only k = 8 passes the ~16k-state reading (at 4 classes). Evidence for [DFA-WIDE-STATES];
+no design here.
 
 ## 4. The DFA consumer
 
@@ -295,6 +399,10 @@ charter it: after stage 1 lands, the fact's listing row counts the VM artifacts 
 corpus and bench (a compile census, no timing); if that population is material, a micro-measurement of a
 save-heavy class (a fixed group inside a backtracking loop) decides the build.
 
+MIXED PATTERNS (R1 (b)): the VM consumer's rule is the general one of 2.1a: the VM saves only the groups in
+`to_find`; every resolved group is written at success. Its population inside the captures-only set is section
+3.4's layer 2: 46 mixed patterns of the measured 739 (48 groups it would stop saving), beside the 398 all-fixed.
+
 ## 6. The timing check (gates the landing; D186 + D206 addendum 4; D119 addendum)
 
 CLASS-PURE: the new artifact (captures on, groups from the span) against today's capturing VM hybrid for the SAME
@@ -352,6 +460,18 @@ lane. Cell count is about the manifest size x 6 regimes x up to 3 lengths; the b
   as one condition.
 - Compound parts with derived groups (site 25) stay declined; admitting them is a witness-gated widening.
 - The post-stage-1 tree is the finish stage's timing baseline (the owner's "even footing").
+- THE SET STILL TO FIND (R1 (a), R5): a finish tracks only `to_find = demanded - resolved` (2.1a) and fills the
+  rest arithmetically; both demand writers (today's `--no-captures` strip, the future per-group demand) feed it.
+- MORE ANCHORS (R1 (c), R2): the `boundary` anchor row (a group boundary or an internal cut) is declared and
+  unconsumed; section 3.4 counts what it would resolve (198 of 488 measured unresolved groups; every single-field
+  predicate row, 3.5).
+- A SURGICAL WINDOW (R4): a finish need not cover [S, E]; it can run anchored over the window between the
+  bracketing anchors of the first and last unresolved boundary (2.1a), as a machine for that slice of the pattern.
+  FLAGGED, NOT SETTLED (an oracle question for the finish stage): whether leftmost-first priority inside a slice
+  with fixed outer bounds always equals the whole pattern's choice for the groups in it.
+- The `unset-path` residual (290 groups, 3.4) needs a finish to decide WHETHER a group is set; no anchor removes
+  that.
+- The predicate shape's risk: tags on the right of a k-fold `&` (3.5).
 
 ## 9. Build units, in order
 
@@ -391,5 +511,15 @@ its readers found by grep, the identity gate's (B) re-pin); the number is taken 
     SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_fact.py oracle $D/fixcap_census_out.tsv $D/fixcap_hand.tsv
     PROTO_SAB=shift SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_fact.py oracle $D/fixcap_census_out.tsv $D/fixcap_hand.tsv
     # all patterns the VM takes for a capture (section 5's reach): FIXCAP_SELECT=capvm ... census ...
+    # section 3.4, the residual (R3-R5)
+    SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_fact.py residual $D/fixcap_census_out.tsv $D/eval_census_out.tsv captures-only
+    # section 3.5, the predicate-shaped population (R6, R7); FAMILY in J1 J1C JA JB BLOW F2 F4
+    SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_pred.py rows > $S/pred_rows.tsv
+    FIXCAP_SELECT=any SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_fact.py census $S/pred_rows.tsv > $S/pred_fact.tsv
+    awk -F'\t' -v f=pred:FAMILY 'NR==1||$5==f' $S/pred_fact.tsv > $S/pf.tsv
+    SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_fact.py residual $S/pf.tsv - FAMILY
+    python3 $D/fixcap_pred.py cells build/pcrec $S/pred_rows.tsv
+    SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_pred.py states $S/pred_rows.tsv
 
-`fixcap_summary.txt` holds the summary and both oracle lines of the committed run.
+`fixcap_summary.txt` holds the summary, both oracle lines and the residual of the committed run;
+`fixcap_pred_out.txt` holds section 3.5's population, fact, residual per family and both R7 counts.
