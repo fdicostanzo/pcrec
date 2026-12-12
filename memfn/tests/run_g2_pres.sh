@@ -466,13 +466,11 @@ kit_objs() {   # kit_objs SRCDIR OUTDIR [CFLAGS..]: every kit source compiled in
 }
 
 # THE HOST FAMILY (N2, neon_v.md §8.4, PREM-8): the kit family whose text
-# this host executes, by `uname -m` (the kit's family names, as the dumper
-# prints them; level_table holds it to a family some kit target names)
-case "$(uname -m)" in
-x86_64|amd64) HOST_FAMILY=amd64 ;;
-arm64|aarch64) HOST_FAMILY=arm64 ;;
-*) HOST_FAMILY="unknown-$(uname -m)" ;;
-esac
+# this host executes. Set by level_table from the ONE host-family probe
+# (r224 SLOT-4, N3): the dumper's `host` row through target_text.host_family,
+# which holds it to the machine; level_table holds it to a family some kit
+# target names. Every reader below runs after level_table.
+HOST_FAMILY=
 
 target_family() {   # target_family TARGET: its kit family ("-" the portable target), from levels.txt
     awk -v t="$1" '$1 == "target" && $2 == t { print $3 }' "$WORK/levels.txt"
@@ -561,7 +559,7 @@ d3_pass() {
 level_table() {
     "$CC" -std=gnu11 -O2 -I"$ROOT/memfn/include" -o "$WORK/simd_levels" "$ROOT/tests/memfn/simd_levels.c" \
         "$LIB" 2> "$WORK/simd_levels.build" || { head -5 "$WORK/simd_levels.build"; return 1; }
-    python3 -I - "$ROOT/tests/memfn" "$WORK/simd_levels" "$ROOT/memfn/src/vrun.c" "$HOST_FAMILY" $TARGETS \
+    python3 -I - "$ROOT/tests/memfn" "$WORK/simd_levels" "$ROOT/memfn/src/vrun.c" host $TARGETS \
         > "$WORK/levels.txt" <<'EOF' || return 1
 import re, sys
 sys.path.insert(0, sys.argv[1])
@@ -572,8 +570,10 @@ if not levels:
 for l in levels:
     print("level", l["stamp"], l["vw"], l["family"])
 by = {t["name"]: t for t in targets}
-if sys.argv[4] not in {t["family"] for t in targets}:
-    sys.exit("this host's family %s is no kit target's family" % sys.argv[4])
+host = target_text.host_family(sys.argv[2])
+if host not in {t["family"] for t in targets}:
+    sys.exit("this host's family %s is no kit target's family" % host)
+print("host", host)
 for name in sys.argv[5:]:
     if name not in by:
         sys.exit("pass target %s is no kit target" % name)
@@ -594,6 +594,8 @@ if decl[0].strip() not in ("0", "0u"):
         served.append(tok[m.group(1)])
 print("served", *served)
 EOF
+    HOST_FAMILY="$(awk '$1 == "host" { print $2 }' "$WORK/levels.txt")"
+    [ -n "$HOST_FAMILY" ] || { echo "level_table: no host row"; return 1; }
     LVARGS="--family $HOST_FAMILY$(awk '$1 == "level" { printf " --level %s:%s:%s", $4, $3, $2 }' "$WORK/levels.txt")"
 }
 

@@ -107,10 +107,14 @@ DEF_OTHER = re.compile(r"^(?:\{|\}|    return [^\n]*;|)$")
 # `b_body` `_b`'s body lines IN ORDER (amd64: any number of its `const __m..i`
 # lines, then the return), `setup` the per-call lines `__<s>` opens with
 # before its `p` line (arm64: the two tables and their two loads, loaded ONCE
-# per call and passed to `_b`, never loaded inside it). `<s>` and vw are the
-# dumper's (LEVEL_LAYERS).
+# per call and passed to `_b`, never loaded inside it). `<s>` is the dumper's
+# (LEVEL_LAYERS); `vw` is a LITERAL per family (r224 CHECK-4, NEON V N3: the
+# register width the B rule reads; arm64's 16 is the Q register, neon_v.md §9),
+# and Level() FAILS when the dumper's vw differs: a levels.def vw plant would
+# otherwise move the B rule here and in the kit together, unseen.
 BLOCK = {
     "amd64": {
+        "vw": 32,
         "include": "#include <immintrin.h>",
         "b_params": r"const unsigned char \*p",
         "b_args": r"",
@@ -119,6 +123,7 @@ BLOCK = {
         "setup": [],
     },
     "arm64": {
+        "vw": 16,
         "include": "#include <arm_neon.h>",
         "b_params": r"const unsigned char \*p, uint8x16x2_t t, uint8x16_t b",
         "b_args": r", t, b",
@@ -147,6 +152,9 @@ class Level:
     dumper's stamp, the B rule from the dumper's vw."""
     def __init__(self, family, stamp, vw):
         sh = BLOCK[family]
+        if int(vw) != sh["vw"]:
+            sys.exit(f"span_vector_identity: level {stamp} (family {family}): the dumper's vw {vw} is not "
+                     f"BLOCK's literal {sh['vw']} (r224 CHECK-4)")
         self.family, self.stamp, self.vw = family, stamp, int(vw)
         self.include = sh["include"]
         self.token = f"span-vector@{stamp}"

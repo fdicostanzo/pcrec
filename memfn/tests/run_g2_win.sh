@@ -471,9 +471,9 @@ fi
 
 # --- SECTION V: G2-V, the vector span (block_span.md rev 4.2 §10.2; R-47 U4, lane
 # bsu4g): memfn/tests/g2_vspan.py's UNIT (every V rendering of a generated set x k space
-# at x86-64-v3, its selector driven on windows flush against a PROT_NONE page at each
+# at the host family's target, x86-64-v3 or armv8-a (NEON V N3), its selector driven on windows flush against a PROT_NONE page at each
 # end, against python re over the class the test writes) and WHOLE (pcrec's artifacts,
-# SIMD-off and x86-64-v3, widths 32 and 4095, find-all over the cards' regimes and the
+# SIMD-off and that target, widths 32 and 4095, find-all over the cards' regimes and the
 # near-miss staircases, subjects flush against a PROT_NONE page at each end, against
 # python re; V sites counted by §10.1's k source). Its floors are literals in that file.
 # The traced pass (G2W_TRACE) skips it: the plain pass runs it once.
