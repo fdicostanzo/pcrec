@@ -1003,8 +1003,10 @@ A sabotage definition (tests/mech/sabotages/S<NN>_*.sh) sets:
     SAB_FAMILY           OPTIONAL: the kit CPU family (a family the kit
                          lists, `--list-cpu-targets`) whose host alone can run the
                          row's detectors. On a host of ANOTHER family the row's
-                         reach still runs (text-only probes are host-free), its
-                         suites do not: the row reads SKIPPED-other-family,
+                         reach probe does not run either (a witness may need the
+                         row's own family; text-only reach of the other
+                         family's rows is held by that family's own
+                         REACH_ONLY run): the row reads SKIPPED-other-family,
                          counted in the trailer, never UNDETECTED (R-48's
                          design note §8.3; r224 CHECK-5). The host's family is the kit's
                          own (`pcrec --list-cpu-targets`' `host` row).
@@ -1637,6 +1639,25 @@ run_one() {
             exit 0
         fi
 
+        # [N3] THE OTHER-FAMILY SKIP (R-48's note §8.3), judged BEFORE the reach
+        # probe in every mode (REACH_ONLY included): a family-gated row's witness may
+        # need its own family's host (S4505's own-family-only line), so reach on another
+        # host would read UNREACHED for a row this host cannot judge. A row whose detectors run
+        # only on SAB_FAMILY's hosts is not built or run here, and reads as a
+        # counted SKIP, never UNDETECTED. An unknown family is a FATAL.
+        if [ -n "$SAB_FAMILY" ]; then
+            case "$MECH_FAMILIES" in
+            *" $SAB_FAMILY "*) ;;
+            *) echo "FATAL[$(basename "$sab_path")]: SAB_FAMILY '$SAB_FAMILY' is no kit family (${MECH_FAMILIES# })" >&2
+               exit 2 ;;
+            esac
+            if [ "$SAB_FAMILY" != "$MECH_HOST_FAMILY" ]; then
+                printf '%s\t%s\t%s\tNOT-RUN (family)\t%s\tSKIPPED-other-family:%s (row family %s, host %s)\n' \
+                    "$SAB_ID" "$SAB_FILE" "$SAB_DESC" "family-skip" "$SAB_ID" "$SAB_FAMILY" "${MECH_HOST_FAMILY:-none}"
+                exit 0
+            fi
+        fi
+
         # [MECH-REACHONLY] a row with no probe has nothing to evaluate.
         if [ "$REACH_ONLY" = "1" ] && [ -z "$SAB_REACH" ] \
            && [ -z "${SAB_REACH_POP//[[:space:]]/}" ]; then
@@ -1847,23 +1868,6 @@ run_one() {
             exit 0
         fi
         # ===================== end of the reach block ========================
-
-        # [N3] THE OTHER-FAMILY SKIP (R-48's note §8.3): a row whose detectors run
-        # only on SAB_FAMILY's hosts is not built or run here, and reads as a
-        # counted SKIP, never UNDETECTED. An unknown family is a FATAL.
-        if [ -n "$SAB_FAMILY" ]; then
-            case "$MECH_FAMILIES" in
-            *" $SAB_FAMILY "*) ;;
-            *) echo "FATAL[$(basename "$sab_path")]: SAB_FAMILY '$SAB_FAMILY' is no kit family (${MECH_FAMILIES# })" >&2
-               exit 2 ;;
-            esac
-            if [ "$SAB_FAMILY" != "$MECH_HOST_FAMILY" ]; then
-                printf '%s\t%s\t%s\tNOT-RUN (family)\t%s\tSKIPPED-other-family:%s (row family %s, host %s)\n' \
-                    "$SAB_ID" "$SAB_FILE" "$SAB_DESC" "${reach_joined:-no-reach}" "$SAB_ID" "$SAB_FAMILY" "${MECH_HOST_FAMILY:-none}"
-                [ "$KEEP" = "1" ] || rm -rf "$work"
-                exit 0
-            fi
-        fi
 
         if ! git -C "$ROOT_DIR" archive HEAD | tar -x -C "$tree" 2>"$work/archive.log"; then
             printf '%s\tFATAL\t%s\tgit archive failed, see %s\tNONE\tANOMALY\n' \
@@ -4135,6 +4139,7 @@ if [ "$REACH_ONLY" = "1" ]; then
     ro_declared="$(ro_count '^declared-UNREACHED')"
     ro_now="$(ro_count '^NOW-REACHED')"
     ro_noprobe="$(ro_count '^NO-PROBE')"
+    ro_famskip="$(ro_count '^SKIPPED-other-family')"
     # `total` is otherwise set below this block (after the verdict counters),
     # which this mode exits before reaching: under `set -u` the unset read
     # killed the run before its DONE trailer.
@@ -4160,7 +4165,7 @@ if [ "$REACH_ONLY" = "1" ]; then
         [ -n "$CLEAN_TREE" ] && [ "$MADE_SCRATCH" = "1" ] && rm -rf "$MECH_SCRATCH/_clean"
         [ "$MADE_SCRATCH" = "1" ] && rmdir "$MECH_SCRATCH" 2>/dev/null
     fi
-    echo "mech-reach-only: DONE rc=$ro_rc rows=$total reached=$ro_reached unreached=$ro_unreached declared-unreached=$ro_declared now-reached=$ro_now no-probe=$ro_noprobe at $SHA"
+    echo "mech-reach-only: DONE rc=$ro_rc rows=$total reached=$ro_reached unreached=$ro_unreached declared-unreached=$ro_declared now-reached=$ro_now no-probe=$ro_noprobe other-family-skipped=$ro_famskip at $SHA"
     exit "$ro_rc"
 fi
 
