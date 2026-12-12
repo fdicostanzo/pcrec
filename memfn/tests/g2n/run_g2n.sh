@@ -2,7 +2,7 @@
 # run_g2n.sh -- G2-N: the blinded answer-and-read-bound test of artifacts
 # compiled at -fmemfn-simd=armv8-a (neon_v_d27_extract.md; D27 author).
 #
-#   g2n/run_g2n.sh [--serial] [--seed S] [--patterns N] [--work DIR]
+#   memfn/tests/g2n/run_g2n.sh [--serial] [--seed S] [--patterns N] [--work DIR]
 #                  [--pcrec PATH] [--keep]
 #
 # One trailer line:  g2n: DONE rc=N patterns=.. reach=.. answered_reach=.. ...
@@ -22,10 +22,13 @@
 #   G2N_SABOTAGE=iff      the compile-surface IFF expectation is inverted
 #   G2N_SABOTAGE=floor    both floors are raised above any possible count
 #
+# Wiring (lane g2nwire): `make test-memfn-g2n` runs this from the repo root; the
+# default --pcrec is the repo build/pcrec (ROOT = three levels above this file).
+#
 # Scope: writes only under $PCREC_TMPDIR (default /var/tmp/pcrec-$USER).
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
-ROOT=$(cd "$HERE/.." && pwd)
+ROOT=$(cd "$HERE/../../.." && pwd)   # repo root (wired from memfn/tests/g2n/)
 
 SEED=20261212
 PATTERNS=700

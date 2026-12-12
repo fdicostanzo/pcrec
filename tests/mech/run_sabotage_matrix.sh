@@ -601,6 +601,15 @@
 #     family's full run costs ~220 s and reads none of the vector span's
 #     text. Links the sabotaged tree's build/libpcrec.a and runs its
 #     build/pcrec. Rows: S3525, S3526.
+#   g2n — added 2026-12-12 ([MEMFN] R-48 unit N3, lane g2nwire); runs
+#     memfn/tests/g2n/run_g2n.sh: G2-N, the D27-blinded NEON V test
+#     (neon_v.md 8.2): its own generated pattern space compiled at
+#     -fmemfn-simd=armv8-a (and -fno-memfn-simd as control), answers vs
+#     python re on guard-page subjects, the compile surface under +nosimd,
+#     a floor on artifacts whose MEMFN_FORMS names span-vector@. arm64 hosts
+#     only (it SKIPS elsewhere, which the SAB_FAMILY=arm64 rows never reach).
+#     Scored by its trailer: a nonzero rc is a failure. ~4 min; links nothing,
+#     runs the sabotaged tree's own build/pcrec. Rows: S4500-S4503.
 #   g2win — added 2026-11-14 (lane mechund); runs memfn/tests/run_g2_win.sh:
 #     G2's window family (generated window sites against g2/g2_win_ref.c's
 #     decision, the in-run sites under the lever run-tie-left included).
@@ -3687,6 +3696,20 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/g2v.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/g2v.log" | grep -oE '[0-9]+')"
                 score_arm "$work/g2v.log" "$f" "g2v:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            g2n)
+                # [MEMFN] R-48 N3 memfn/tests/g2n/run_g2n.sh (G2-N) — see the
+                # vocabulary entry above. Runs the sabotaged tree's own
+                # build/pcrec. Its trailer is `g2n: DONE rc=N ...
+                # failing_patterns=K`: the failure count is K, or 1 for a red
+                # rc with K 0 (a floor or a missing result); no trailer scrapes
+                # to nothing and scores unmeasured.
+                PCREC_TMPDIR="$work" TMPDIR="$work" \
+                    "${ARMT[@]}" bash "$tree/memfn/tests/g2n/run_g2n.sh" > "$work/g2n.log" 2>&1
+                f="$(grep -m1 '^g2n: DONE ' "$work/g2n.log" | sed -n 's/.* rc=\([0-9]*\).*/\1/p')"
+                k="$(grep -m1 '^g2n: DONE ' "$work/g2n.log" | sed -n 's/.* failing_patterns=\([0-9]*\).*/\1/p')"
+                if [ -n "$f" ] && [ "$f" != 0 ]; then f="${k:-0}"; [ "$f" -gt 0 ] || f=1; fi
+                score_arm "$work/g2n.log" "$f" "g2n:${f:-ERR}fail"
                 ;;
             memfnd27frame)
                 # [MEMFN] span_pick 3.0b tests/memfn/d27_frame/run.sh — see

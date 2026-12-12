@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# S4500 (R-48 unit N3, lane neonn3, 2026-12-12; R-48's design note §8.3) -- vs_tbl_b's bitmap byte index shifted by 4: the block reads the wrong bitmap byte for every lane, an ANSWER bug. Detectors: G2-V at the family's target (run_g2_win.sh --v on a host of SAB_FAMILY; suite g2v) and G2-N (the D27-blinded G2 of the design note's §8.2, which lands later). Never the AND constant: & 7 -> & 15 is an equivalent mutant (bb's halves are equal).
+# S4500 (R-48 unit N3, lane neonn3, 2026-12-12; R-48's design note §8.3) -- vs_tbl_b's bitmap byte index shifted by 4: the block reads the wrong bitmap byte for every lane, an ANSWER bug. Detectors: G2-V at the family's target (run_g2_win.sh --v on a host of SAB_FAMILY; suite g2v) and G2-N (suite g2n, the D27-blinded G2 of the design note's §8.2). Never the AND constant: & 7 -> & 15 is an equivalent mutant (bb's halves are equal).
 SAB_ID='S4500-vtbl-shift-by-four'
 SAB_FILE='memfn/src/window_vform.c'
-SAB_SUITES='g2v'
+SAB_SUITES='g2v g2n'
 SAB_FAMILY=arm64
 SAB_DESC='the vector bitmap test indexes its 32-entry table by x >> 4 instead of x >> 3'
 SAB_DOC_FIGURE='Read the current figure from a run on a host of SAB_FAMILY: bash tests/mech/run_sabotage_matrix.sh S4500. docs/dev/lanes/neonn3_report.md carries the lane run.'

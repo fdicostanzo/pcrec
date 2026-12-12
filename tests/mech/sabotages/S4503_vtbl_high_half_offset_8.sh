@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# S4503 (R-48 unit N3, lane neonn3, 2026-12-12; R-48's design note §8.3) -- the hoisted table loads planted with the high half at m + 8 (the design note §8.3, r212 N1-6: un-hoisting is answer-identical, the offset is an answer bug). Detectors: G2-V at the family's target (suite g2v) and G2-N (lands later).
+# S4503 (R-48 unit N3, lane neonn3, 2026-12-12; R-48's design note §8.3) -- the hoisted table loads planted with the high half at m + 8 (the design note §8.3, r212 N1-6: un-hoisting is answer-identical, the offset is an answer bug). Detectors: G2-V at the family's target (suite g2v) and G2-N (suite g2n).
 SAB_ID='S4503-vtbl-high-half-offset-8'
 SAB_FILE='memfn/src/window_vform.c'
-SAB_SUITES='g2v'
+SAB_SUITES='g2v g2n'
 SAB_FAMILY=arm64
 SAB_DESC='the vector bitmap test loads its high table half from m + 8 instead of m + 16'
 SAB_DOC_FIGURE='Read the current figure from a run on a host of SAB_FAMILY: bash tests/mech/run_sabotage_matrix.sh S4503. docs/dev/lanes/neonn3_report.md carries the lane run.'
