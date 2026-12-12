@@ -109,6 +109,21 @@ fix commit. No file under memfn/src, src/, cli/ or lib/ changed, so no emitted b
   (line 455) and deny options (line 463).
 - Fix: `method E-find/D1w` 187 -> 158 (least 176, less ~10%). A reason block in floors.tsv names the cause, the
   experiment and the measured values. No other floor was touched.
+- Rulings R-1 and R-2 (they arrived during the run) are answered here.
+  - Seed 1's D1w before N2 (a290cb1b5) is 205 on the Mac, above 187. So N2 does move the count.
+  - The cases did not "go" into another population. N2 changes WHICH cases are drawn, not where a given case lands. At
+    seed 1, D1 gains 32 and WALK/NO loses 28, with a few counts of movement in about 40 populations, both up and down.
+    With the new option withheld from the pick, the very same N2 kit puts every case back in the base's populations,
+    exactly, all 59/61 of them.
+  - R-2's caution (the Mac is ARM, so its counts can differ from Linux): the Mac's dd36aec89 counts equal Linux job 300's
+    in all four arms (176/263/198/176, R-1's figures). D1w reads the same on both boxes for this tree.
+  - Neither of R-2's stop conditions holds. The Mac shows a move at N2, and the pre-N2 tree is above its floor (205). So
+    the re-pin stands.
+  - Linux confirmation is the manager's to queue. In a `git archive` tree of each of a290cb1b5, 61e7aeafa and dd36aec89,
+    after `make -j16 all build/libpcrec_mftrace.a`, run:
+    `D27_QUICK=1 D27_OUT=$PCREC_TMPDIR/scratch/neonk5/d27_<sha> bash tests/memfn/d27_frame/run.sh`
+    and read `grep 'pop method E-find/D1w' $PCREC_TMPDIR/scratch/neonk5/d27_<sha>/run_gcc.*.log`. The prediction: seed 1
+    reads 205 at a290cb1b5 if Linux matches the Mac as it does at dd36aec89.
 - Separately, the Mac quick suite is red at ALL THREE trees, the base included, on three other floors that are SIMD
   populations:
 
@@ -174,6 +189,7 @@ All runs were on the Mac with TMPDIR set to the lane scratch. Logs are under /va
 
 ## STATE AT HANDOFF
 
-STATE: done. Rulings file docs/dev/lanes/neonk5_rulings.md had no entries at any checkpoint (last entry applied: none).
-Committed on lane/neonk5, not pushed and not merged. OWED: none queued by this lane. The Linux re-run (K4, K5) is the
+STATE: done. Rulings file docs/dev/lanes/neonk5_rulings.md: R-1 and R-2 were read before the report commit and are answered in item 4 (last entry applied: R-2).
+Committed on lane/neonk5, not pushed and not merged.
+OWED: none queued by this lane. The Linux re-run (K4, K5) is the
 manager's to request; on Linux, test-memfn-d27frame should now pass the D1w floor (176 >= 158).
