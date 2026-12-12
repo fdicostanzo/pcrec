@@ -9081,6 +9081,8 @@ This generalizes D91 (scalar-first, "the SIMD crutch must not hide inefficiencie
 
 **D147 addendum 8.2 (Frank, 2026-12-10, to the kit; NEON V Q-3; and the BUILD GO "NEON V: go" on neon_v.md rev 2.2, plan row [KIT-NEONV]):** owner, verbatim: "Q-3: agree with your lean". For the NEON V form, the C6-N acceptance reads the gcc-16 cells (gcc-16 is the house compiler on the Mac). An Apple-clang cell (`on-a64-clang`) is a REPORTED reading: a LOSS there is recorded in the card and the bench report, never blocks, and re-opens nothing on its own (the C6c precedent for the x86 V). Record: the kit's [responses] notice d6e2dc4f5 on lane/memfn-r51.
 
+**D147 addendum 8.3 (manager, 2026-12-11, NEON V Q-2, answered to the kit by message; recorded here at review r224's FREEZE NOTE):** the arm64 level's MEMFN_FORMS stamp is `span-vector@q16` and its SIMD-layer deny row is `span-vector-q16` (keyed by form and level on the vrun-w16/vrun-w32 precedent; both arch-blind tokens, distinct from every other level's). Two conditions: (a) the existing `span-vector` deny still denies EVERY level of the form, q16 included, shown by a standing test cell; (b) the new deny is caller-facing (`--memfn=no-span-vector-q16`), so its docs/spec/registry.md §6 row and tuning.md §2.43 switch line ship in the same change (D80) and say what the caller sees, never how the kit builds it (D174).
+
 **D147 addendum 9 (Frank, 2026-10-05):**
 - **Rulings:** [MEMFN] Q44 (the dial interaction is ruled at R4d as a D103 diff), Q45 (state in the spec whose libc is measured), Q46 (two single-writer files), Q48 (optional sites: file, don't build) and Q49 (opt-in-only kit arms need no abi bump at landing; own pins and axes) are all YES as recommended.
 - **Q47 REFINED, the KIT'S OWN OPTION SPACE:**

@@ -59,6 +59,12 @@ CLASS: an emitter that brackets its own scaffold, called from a caller that has 
 
 Fix shape (class level; NOT built, a bug lane's, D203): have `ENTRY_DECL` write the storage inside the declaration emitter's own bracket (or have `pcrec_emit_next_decl` take the storage), as `pcrec_entry_def_storage` already does for the definition heads, so the call opens its bracket at a line start; then add the two request rows to compound_drive's `reqs[]` so the kept `next`/`next_n` arms get a witness, and read the NEXT_N twin question again (ENTRY_TWINNABLE_MASK excludes it today, r204 EMITTED-2 (b)).
 
+## K187 — OPEN (found by the kit's review r224 MEASURE-4, 2026-12-11; tooling, kit side; a bug, D203) — a killed or timed-out pcrec compile reads as "the compiler refused" in the kit's C6-N card tooling
+
+- **Defect:** the card tooling classes any non-zero pcrec compile exit as a refusal, so a compile killed by a timeout or a signal drops out of the measured population as "refused" instead of reading as a failure. A population can shrink silently.
+- **Fix shape (class level):** "refused" requires pcrec's own refusal text (its diagnostic tier), never an exit code alone; a timeout, signal or crash is reported as a failure that reds the card. Sibling sites by grep: 4 (the kit's count in r224, in the kit's tooling). The class is the general one in docs/dev/learnings.md §3 (populations nobody counts).
+- **Owner:** the kit (memfn/ tooling); main tracks it here. Fix after N2 lands.
+
 ## K186 — FIXED (2026-12-10, branch lane/u3bb, lane u3bbfix: `window_reseed_admitted`, src/gen/emit_dfa.c, read by both RE-SEED-setting alternatives of `pf_window_of`; docs/dev/lanes/u3bbfix_report.md. Found by review r208 ANSWERS-2 = CONTRACT-4, 2026-12-10; PRE-EXISTING on main under the lever since the parked+pin path; a bug, D203) — LEVER INTERNAL ERROR: "the window family's reply sets RE-SEED (path parked+pin) and NEXT took `memchr`, which does not re-seed"
 
 Under `--harness=product` a primed machine whose re-seeding NEXT rows are declined (on main: every primed machine; on lane/u3bb's 3d-B: every primed machine whose `s0-fresh` fact FAILS) was still offered PARKED's C-pin run alternative (`parked_r` in `pf_window_of`), gated on the run pin alone. The kit's reply then set RE-SEED, every row that re-seeds was declined (RESEED, `CAND_DECLINE_RESEED`), NEXT fell to `memchr`/`memchr-bounded`, and `dfa_form_derive`'s agreement check refused the compile. Loud, never a wrong answer; a lever-only refusal today and a DEFAULT refusal at U3 step 4's flip.
