@@ -5161,3 +5161,14 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
     - FINDING: mk_d27_cell.sh validates its allowlist against its OWN checkout (ROOT = the script's dir). On this Mac that is the stale local main (e11c5f4ef), which lacks files a lane just committed.
     - Its copy differs from origin/main's only in the usage text, so it was safe to run.
   - Lane g2n (opus, blinded) launched. The tree placement and make wiring (test-memfn-g2n) are the manager's, at merge.
+- 2026-12-12 ~13:35 lane g2n (D27 blinded G2-N) DELIVERED, lanecheck DONE rc=0. Placed verbatim on branch g2n @ 80e6f9519 (memfn/tests/g2n/ + docs/dev/lanes/g2n_report.md), UNWIRED.
+  - Mac result: 700 patterns; reach 152 span-vector@q16 artifacts (floor 137); 143828/143828 SIMD-on runs agree with python re (gcc-16 and clang; both guard placements); the SIMD-off control agrees; 0 faults.
+  - IFF: 608 refusals, every one where expected.
+  - Parallel run 3m45 is byte-identical to serial (25 min). Its own sabotage: 6/6 classes red. No FINDING.
+  - Disclosure: tuning.md §2.43/§2.56 and limits.md §3.12 (caller specs) shaped the space; accepted, because D27 blinds the CODE, not the contract.
+  - Extract slips fixed via neonn3's rulings R1 (`--list-cpu-targets`; the stamp is in the .c).
+  - NEXT: a wiring lane after neonn3 delivers, adding:
+    - section test-memfn-g2n (TEST_SECTIONS, shard row, trailer);
+    - the ROOT/--pcrec path fix (run_g2n.sh assumes ../build);
+    - memfn/tests/g2n/CLAUDE.md;
+    - running N3's NEON mech rows with G2-N as a detector (its own sabotage plants only the test's failure classes; catching the kit plants is the real proof).
