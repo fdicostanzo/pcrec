@@ -48,6 +48,8 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from c17_lex import scan  # noqa: E402
 import site_census  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib"))
+import list_files  # noqa: E402  (D209 item 4: the EXACT population pins, tests/lib/populations.tsv)
 
 STATUSES = ('delegated', 'pending', 'preview')   # the ruled vocabulary; `preview` (z2build ruling 2)
                                                   # is a site only the harness lever routes
@@ -205,6 +207,9 @@ def main():
     for d in SCAN_DIRS:
         files += sorted(glob.glob(os.path.join(root, d, '*.c')))
         files += sorted(glob.glob(os.path.join(root, d, '*.h')))
+    pm = list_files.mismatch('genenc_ch', len(files))
+    if pm:
+        bad('the emitters walk: ' + pm)
     defined = set()
     spells = {}         # function -> [(file:line, line-id, excerpt)]
     by_class = {}

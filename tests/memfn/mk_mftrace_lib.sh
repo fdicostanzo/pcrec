@@ -12,15 +12,19 @@ set -eu
 out=$1; lib=$2; shift 2
 CC="${CC:-cc}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+. "$root/tests/lib/list_files.sh"    # pop_pin: EXACT population pins (D209 item 4; tests/lib/populations.tsv)
 tmp="$(mktemp -d "${TMPDIR:-/var/tmp}/mftrlib.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
 cp "$lib" "$tmp/lib.a"
 names=""
+nkit=0
 for s in "$root"/memfn/src/*.c; do
     b=$(basename "${s%.c}").o
     [ "$(ar t "$tmp/lib.a" | grep -cx "$b")" = 1 ] || { echo "mk_mftrace_lib: $lib holds no single member $b" >&2; exit 1; }
     "$CC" "$@" -O1 -DMF_TRACE -c -o "$tmp/$b" "$s"
     names="$names $b"
+    nkit=$((nkit + 1))
 done
+pop_pin kit_src_c "$nkit" || exit 1    # every kit .c re-traced: the population, EXACT
 (cd "$tmp" && ar d lib.a $names && ar r lib.a $names 2>/dev/null && ranlib lib.a)
 mv "$tmp/lib.a" "$out"

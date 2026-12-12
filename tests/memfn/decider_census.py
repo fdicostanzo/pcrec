@@ -76,6 +76,9 @@ import shutil
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib"))
+import list_files  # noqa: E402  (D209 item 4: the EXACT population pins, tests/lib/populations.tsv)
+
 # The backstop shapes (span_pick.md rev 5.2 §The tables, the census), in two
 # kinds. LIVE shapes are the spellings the members use today; EACH must hit at
 # least once (K35: a shape that matches nothing guards nothing, and six of
@@ -285,8 +288,10 @@ def census(src, rows, count=True):
     check-A error messages)."""
     errs = []
     defs, raw = {}, {}
+    census.walked = 0       # the .c/.h/.def files read: main() pins it on the real tree (a plant copy is the same set)
     for fn in sorted(os.listdir(src)):
         if fn.endswith((".c", ".h", ".def")):
+            census.walked += 1
             with open(os.path.join(src, fn)) as fh:
                 raw[fn] = fh.read()
             defs[fn] = definitions(raw[fn])
@@ -335,9 +340,11 @@ def run_callers(src):
     stripped sources; a call outside every definition body is keyed '?'. A
     match on the callee's own definition or prototype line is not a call."""
     got = {}
+    run_callers.walked = 0
     for fn in sorted(os.listdir(src)):
         if not fn.endswith((".c", ".h")):
             continue
+        run_callers.walked += 1
         with open(os.path.join(src, fn)) as fh:
             raw = fh.read()
         text = strip_c(raw)
@@ -424,6 +431,9 @@ def main():
     hits, stray, errs = census(src, rows)
     for e in errs:
         bad(e)
+    pm = list_files.mismatch("kit_src_chdef", census.walked)
+    if pm:
+        bad("census walk: " + pm)
     print("backstop hits: %d (expected %d), outside a member: %d" % (hits, HITS, len(stray)))
     (ok() if hits == HITS else bad("backstop hits %d, not HITS %d (edit both together)" % (hits, HITS)))
     for sh in LIVE:
@@ -434,6 +444,9 @@ def main():
         ok()
     # D: the run callers
     derrs = run_callers_check(src)
+    pm = list_files.mismatch("kit_src_ch", run_callers.walked)
+    if pm:
+        bad("run-callers walk: " + pm)
     for e in derrs:
         bad(e)
     if not derrs:
