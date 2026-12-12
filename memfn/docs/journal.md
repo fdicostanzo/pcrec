@@ -5215,3 +5215,7 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - (2) a KIT defect: run_sabotage_matrix.sh judges a row's reach BEFORE its SAB_FAMILY skip, so S4505 (arm64-only witness) read UNREACHED on amd64. CLASS: a family-gated row's reach judged on a host that cannot satisfy it. It breaks the matrix's "other-family counted, never MISSED/UNREACHED" rule. Siblings: 7 SAB_FAMILY rows, 1 affected today.
   - My N3 review missed it: the Mac could not show it (every arm64 row reaches here), and the lane's design kept reach host-free on purpose.
   - Fix lane mechfam (sonnet) off e471b38cf: the family is judged first in both modes, the header doc is updated, drilled with an amd64-tagged copy on the Mac. k1/k4 re-queue at its merged sha.
+- 2026-12-12 kitguides ACCEPTED and merged into lane/memfn-neonv: all 10 memfn/ guides are in the D209 shape (memfn/ 11500 -> 2436 B, src 12214 -> 4728, include 11539 -> 689, tests 11450 -> 2248).
+  - Text moved verbatim to NOTES.md: verify.py 309 present / 0 missing. src/ and include/ notes went to memfn/NOTES.md, because C16 holds every file in those dirs to a PROVENANCE row.
+  - Deviation accepted: per-file rules stay in NOTES.md and are not moved into header comments, so no code or anchor risk.
+  - The kit skill's 3 cites of moved memfn/CLAUDE.md sections were repointed to NOTES.md (bc899ebed).
