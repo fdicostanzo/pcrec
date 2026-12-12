@@ -174,6 +174,10 @@ tier, and PCRE2 is a moving target with no specification.
   guide (12 KB limit, 20 KB for this root, `scripts/check_claudemd_size.sh`):
   history, lessons, rationale and session notes go in that directory's
   NOTES.md (created on first need, not auto-injected), which CLAUDE.md points to.
+  Shape (D209): purpose (1-2 lines), ONE LINE PER FILE (what it is), a
+  pointer to NOTES.md, and "editing here: read NOTES.md first" when
+  directory-wide rules bind edits. A rule about ONE file goes in that file's
+  header comment, a directory-wide rule in NOTES.md.
 - Update the STATE tag in docs/dev/plan.md when starting/finishing a step; expand a
   milestone into substeps only when work on it begins.
 - New regex features are drop-in modules: parser hook + lowering + tests in
