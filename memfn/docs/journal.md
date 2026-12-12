@@ -5200,3 +5200,8 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - The author's files are unchanged except run_g2n.sh's ROOT path (verified by diff vs 80e6f9519).
   - Mac: make + strict clean, guides within limits.
   - Sent main the Linux legs PRIO-kit-n34-k1..k6 (mech skip accounting, make test, identity, arch_blind + REACH_ONLY, touched runners, cards). After green: [responses] done R-48 N3+N4, and the PR.
+- 2026-12-12 ~14:45 main ack'd N3+N4: PRIO-kit-n34-k1..k6 are being queued at e471b38cf (base bc98f6507). The box runs to ~19:45; the rest from 12-13 08:30. The region_placed drop is reviewed in the PR's code round.
+  - While waiting, two Mac lanes off e471b38cf (sonnet):
+    - kitguides: the memfn/ guides to the D209 shape, text verbatim to NOTES.md;
+    - kitpins: EXACT population pins for the kit's directory walkers, D209 (4), via the countpins shape.
+  - BLOCKED: wtprune cannot prune the delivered kit worktrees on the Mac, because its merged gate reads the local `main`, which is stale (e11c5f4ef). Asked main whether the kit may fast-forward it.
