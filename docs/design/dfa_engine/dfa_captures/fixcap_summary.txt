@@ -1,0 +1,71 @@
+# fixcap_summary.txt -- lane fixcap: summary, oracle, control and residual of the committed run
+# census: box-queue job main-fixcap-census on lane/fixcap's build/pcrec (green; rows identical to tdfaeval's census)
+
+== census
+rows 820
+  admit                   448
+  decline  read           3
+  decline  unset-path     205
+  decline  width          164
+  how      hand           39
+  how      walk           781
+
+== summary
+captures-only rows 820
+# verdict/reason
+  admit                   448
+  decline  read           3
+  decline  unset-path     205
+  decline  width          164
+# verdict/how (walk = the model over the spike AST; hand = fixcap_hand.tsv)
+  admit    hand           24
+  admit    walk           424
+  decline  hand           15
+  decline  walk           357
+# verdict/origin
+  admit    bench          10
+  admit    corpus         438
+  decline  bench          12
+  decline  corpus         360
+# verdict/encoding
+  admit    byte           430
+  admit    utf8           18
+  decline  byte           360
+  decline  utf8           12
+# declined rows with at least one fixed group (the VM consumer's captures-only reach): 47
+# cross-tab against tdfaeval's eval_census_out.tsv cls (machine-level reading)
+  admit    allfixed   335
+  admit    ops        2
+  admit    out        50
+  admit    zeroreg    61
+  decline  absent     1
+  decline  allfixed   74
+  decline  notcf      1
+  decline  ops        110
+  decline  out        28
+  decline  over       2
+  decline  zeroreg    156
+
+== oracle
+oracle: libpcre2 10.46 2025-08-27; admitted patterns 448 checked 448, subjects 1147038, matches 388930, mismatching matches 0 on 0 patterns; patterns with no match on any subject (unwitnessed) 0
+
+== control PROTO_SAB=shift
+MISMATCH	(?P<d>\\d{2})(?P>d)	subj=b'\n 79040'	span=(2, 6)	g1 got (3, 4) want (2, 4)
+MISMATCH	(?P<d>\\d{2})(?P>d)	subj=b'\n P3298}{\xff'	span=(3, 7)	g1 got (4, 5) want (3, 5)
+oracle: libpcre2 10.46 2025-08-27; admitted patterns 448 checked 448, subjects 1147038, matches 388930, mismatching matches 388930 on 448 patterns; patterns with no match on any subject (unwitnessed) 0
+
+== residual
+== captures-only: walked rows, rows 781
+  layer 1 (every group fixed from S or E; stage 1's DFA route): patterns 424, groups 576  [exact]
+  layer 2 (some groups fixed from S or E): mixed patterns 47 (resolved groups 49, unresolved 95); patterns with no group resolved 310 (groups 447)  [exact]
+  layer 3 (plus cut / group-boundary anchors, counted only): of 542 unresolved groups, 200 become anchor-resolvable; 342 groups in 220 patterns still need a finish (unset-path 342)  [exact under this model]
+  layer 3 tracked positions a finish would carry for the anchor-resolvable boundaries: 211  [ESTIMATE: greedy cover of cuts]; boundaries fixed relative to fixed text after a cut (k > 0): 49
+  R4 window class of patterns with unresolved groups (top-level items covering them): fixed 38, bounded 149, unbounded 170  [ESTIMATE]
+  R5 unresolved groups in patterns that carry a backreference spelling (grep): 2
+== captures-only: walked rows inside tdfaeval's 739 measured, rows 738
+  layer 1 (every group fixed from S or E; stage 1's DFA route): patterns 398, groups 550  [exact]
+  layer 2 (some groups fixed from S or E): mixed patterns 46 (resolved groups 48, unresolved 61); patterns with no group resolved 294 (groups 426)  [exact]
+  layer 3 (plus cut / group-boundary anchors, counted only): of 487 unresolved groups, 197 become anchor-resolvable; 290 groups in 204 patterns still need a finish (unset-path 290)  [exact under this model]
+  layer 3 tracked positions a finish would carry for the anchor-resolvable boundaries: 208  [ESTIMATE: greedy cover of cuts]; boundaries fixed relative to fixed text after a cut (k > 0): 48
+  R4 window class of patterns with unresolved groups (top-level items covering them): fixed 35, bounded 141, unbounded 164  [ESTIMATE]
+  R5 unresolved groups in patterns that carry a backreference spelling (grep): 2

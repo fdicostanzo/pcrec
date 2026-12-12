@@ -44,12 +44,12 @@ tdfaeval's unchanged `eval_pcensus.py`; the run is box-queue job `main-fixcap-ce
 (its result: see STATE AT HANDOFF). The tree's `src`, `cli`, `lib`, `memfn`, `Makefile` and `tests` equal those
 of tdfaeval's tree (`git diff --stat a8f52579f a1f888264 -- src cli lib memfn Makefile tests`: empty).
 
-- 820 captures-only rows (798 corpus, 22 bench), all given a verdict (780 by the model's walk, 40 from the hand
+- 820 captures-only rows (798 corpus, 22 bench), all given a verdict (781 by the model's walk, 39 from the hand
   table).
 - ADMITTED 448 (438 corpus, 10 bench; 430 byte, 18 utf8). Declined 372: `unset-path` 205, `width` 164, `read`
   (backreference) 3.
 - Movers: all 448 admitted rows leave the VM hybrid for `RX_ENGINE "dfa"`; nothing else moves.
-- Oracle: libpcre2 10.46, 448/448 admitted checked, 1,146,462 subjects, 388,368 matches compared per group,
+- Oracle: libpcre2 10.46, 448/448 admitted checked, 1,147,038 subjects, 388,930 matches compared per group,
   0 mismatches, 0 unwitnessed patterns; control `PROTO_SAB=shift` red on 448/448.
 - Against the evaluation's 409 (machine-level reading): +113 structural-only admits (61 zeroreg, 2 ops, 50 the
   evaluation could not measure), -74 priority-only fixed patterns (`(a+)(a+)`, `(a|aa)+b`, `(a*)*`) the structural
@@ -111,6 +111,6 @@ window. Nothing timed by this lane.
 
 STATE: delivered (design + census + rulings R1-R7 folded). Rulings file `docs/dev/lanes/fixcap_rulings.md`: read
 at every commit; last ruling applied: R7 (R1 in 2.1a/5/8, R2 in 2.1a, R3-R5 in 3.4, R4/R5 also in 8, R6 and R7 in
-3.5). Population census: CENSUS_JOB_STATE. Commits on lane/fixcap: `git log a1f888264..`.
+3.5). Population census: box-queue job `main-fixcap-census` ran GREEN on this tree's `build/pcrec` (16:00); its census.tsv is row-identical to tdfaeval's, and every number above is from it (`fixcap_census_out.tsv`, `fixcap_summary.txt`). One instrument fix on the way: TSV reads now use `QUOTE_NONE` (a bench row starting with `"` had been read mangled; its verdict, decline/width, did not change; it now shows as `absent` in the cross-tab against the evaluation's file, which reads it the other way). Commits on lane/fixcap: `git log a1f888264..`.
 
 OWED: none

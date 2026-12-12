@@ -162,9 +162,9 @@ MOVERS: all 448 admitted rows are VM hybrids today (that is the population's def
 `RX_ENGINE "dfa"`; no other pattern moves. Of the 372 declined, 47 have at least one `fixed` group (the VM
 consumer's reach inside this population, section 5).
 
-ORACLE: libpcre2 10.46, 448 of 448 admitted patterns checked, 1,146,462 subjects, 388,368 matches compared group by
+ORACLE: libpcre2 10.46, 448 of 448 admitted patterns checked, 1,147,038 subjects, 388,930 matches compared group by
 group, **0 mismatches**; every admitted pattern matched at least once (the 12 hand rows whose bytes the generator
-cannot produce carry witness subjects in `fixcap_hand.tsv`). Control `PROTO_SAB=shift`: 388,368 mismatching
+cannot produce carry witness subjects in `fixcap_hand.tsv`). Control `PROTO_SAB=shift`: 388,930 mismatching
 matches on 448 of 448 patterns (red, as it must be).
 
 STOP-RULE CHECK: 448 is near the evaluation's 409 (+39, explained in 3.3), and the oracle has no mismatch.
