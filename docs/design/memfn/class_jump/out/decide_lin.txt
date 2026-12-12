@@ -1,0 +1,139 @@
+# provenance: tree 04f230c3df20d79fabdacee1ea538e703c019400 (CLASSJUMP_REV 04f230c3df20d79fabdacee1ea538e703c019400); build/pcrec sha256 308c1a0798f5640bc04b2773d608b3453e10121330fc80cf7ec8d8e8dd3a1242; cc gcc; timeout /usr/bin/gnutimeout
+# provenance: pcrec pcrec 0.2.0-beta
+# decide.py: rounds [1, 2], cells 8, regimes 7; A/A max deviation 0.069; max round spread 0.267; FLOOR 0.267; match-count disagreements 0
+
+## Q-1 the scalar spelling (minimax of the worst ratio to today over every regime)
+admitted cells h32, w40, range column: b 3.94  bf 2.88  bu 4.58  -> bf
+admitted cells h32, w40, table column: bt 0.55  bft 0.79  but 0.55  -> but
+\d cells (U4, today = A), range: b 1.80  bf 1.04  bu 2.62  -> bf
+  h32 worst regime per row: b exactk 1.15  bf solid 0.97  bu exactk 1.89  bt rand 0.16  bft dlog 0.79  but rand 0.22
+  w40 worst regime per row: b solid 3.94  bf solid 2.88  bu exactk 4.58  bt solid 0.55  bft dlog 0.43  but exactk 0.55
+
+## Q-2 rare classes: bf (Q-1 range row) vs A, pass regimes
+  d32    exactk 1.04 tie  solid 1.00 tie
+  d64    exactk 1.01 tie  solid 0.98 tie
+  d128   exactk 0.81 tie  solid 0.82 tie
+  d256   exactk 0.78 tie  solid 0.78 tie
+  d1000  exactk 0.79 tie  solid 0.78 tie
+
+## arm 4 against Q-1's winner in the same spelling (bf at \d, but at h32/w40) [r216 F6]
+  b4h2    d32    rand 0.76 eng 1.06 dlog 1.25 hitde 0.50+ nearm 0.76 exact 1.13 solid 0.62+ (max round spread 0.024)
+  b4h2    d64    rand 0.93 eng 0.82 dlog 1.09 hitde 0.36+ nearm 0.86 exact 0.71+ solid 0.41+ (max round spread 0.267)
+  b4h2    d128   rand 0.78 eng 0.84 dlog 1.11 hitde 0.14+ nearm 0.85 exact 0.31+ solid 0.17+ (max round spread 0.107)
+  b4h2    d256   rand 0.92 eng 0.83 dlog 1.16 hitde 0.07+ nearm 0.87 exact 0.16+ solid 0.11+ (max round spread 0.165)
+  b4h2    d1000  rand 0.85 eng 0.86 dlog 1.29* hitde 0.05+ nearm 0.85 exact 0.11+ solid 0.09+ (max round spread 0.046)
+  b4h2    h32    rand 0.74 eng 1.15 dlog 1.54* hitde 0.44+ nearm 0.79 exact 0.64+ solid 0.63+ (max round spread 0.034)
+  b4h2    h64    rand 1.06 eng 1.25 dlog 1.38* hitde 0.33+ nearm 1.01 exact 0.37+ solid 0.38+ (max round spread 0.084)
+  b4h2    w40    rand 1.20 eng 1.73* dlog 1.77* hitde 0.38+ nearm 1.19 exact 0.57+ solid 0.58+ (max round spread 0.077)
+  b4h4    d32    rand 0.76 eng 1.05 dlog 0.80 hitde 0.57+ nearm 0.76 exact 1.26 solid 0.70+ (max round spread 0.026)
+  b4h4    d64    rand 0.93 eng 0.82 dlog 0.85 hitde 0.43+ nearm 0.88 exact 0.77 solid 0.45+ (max round spread 0.267)
+  b4h4    d128   rand 0.81 eng 0.80 dlog 0.74 hitde 0.15+ nearm 0.84 exact 0.32+ solid 0.19+ (max round spread 0.164)
+  b4h4    d256   rand 0.93 eng 0.84 dlog 0.71+ hitde 0.08+ nearm 0.87 exact 0.17+ solid 0.11+ (max round spread 0.165)
+  b4h4    d1000  rand 0.85 eng 0.85 dlog 0.80 hitde 0.05+ nearm 0.85 exact 0.11+ solid 0.10+ (max round spread 0.060)
+  b4h4    h32    rand 0.73+ eng 0.94 dlog 1.07 hitde 0.48+ nearm 0.78 exact 0.69+ solid 0.71+ (max round spread 0.025)
+  b4h4    h64    rand 1.01 eng 1.27* dlog 1.29* hitde 0.39+ nearm 1.01 exact 0.41+ solid 0.42+ (max round spread 0.076)
+  b4h4    w40    rand 1.22 eng 1.48* dlog 1.40* hitde 0.46+ nearm 1.15 exact 0.63+ solid 0.64+ (max round spread 0.077)
+  c4ah2   d32    rand 0.76 eng 1.06 dlog 1.25 hitde 0.50+ nearm 0.76 exact 1.13 solid 0.62+ (max round spread 0.034)
+  c4ah2   d64    rand 0.93 eng 0.83 dlog 1.09 hitde 0.36+ nearm 0.87 exact 0.71+ solid 0.41+ (max round spread 0.267)
+  c4ah2   d128   rand 0.87 eng 0.82 dlog 1.10 hitde 0.14+ nearm 0.82 exact 0.31+ solid 0.17+ (max round spread 0.107)
+  c4ah2   d256   rand 0.92 eng 0.84 dlog 1.17 hitde 0.07+ nearm 0.87 exact 0.16+ solid 0.11+ (max round spread 0.165)
+  c4ah2   d1000  rand 0.85 eng 0.86 dlog 1.29* hitde 0.05+ nearm 0.85 exact 0.11+ solid 0.10+ (max round spread 0.046)
+  c4ah2   h32    rand 0.75 eng 1.15 dlog 1.54* hitde 0.44+ nearm 0.81 exact 0.64+ solid 0.63+ (max round spread 0.050)
+  c4ah2   h64    rand 1.02 eng 1.25 dlog 1.38* hitde 0.33+ nearm 0.99 exact 0.37+ solid 0.38+ (max round spread 0.041)
+  c4ah2   w40    rand 1.22 eng 1.73* dlog 1.78* hitde 0.38+ nearm 1.19 exact 0.57+ solid 0.58+ (max round spread 0.077)
+  c4ah4   d32    rand 0.80 eng 1.05 dlog 0.80 hitde 0.56+ nearm 0.75 exact 1.25 solid 0.71+ (max round spread 0.083)
+  c4ah4   d64    rand 0.92 eng 0.82 dlog 0.83 hitde 0.44+ nearm 0.87 exact 0.77 solid 0.45+ (max round spread 0.267)
+  c4ah4   d128   rand 0.77 eng 0.83 dlog 0.75 hitde 0.15+ nearm 0.82 exact 0.32+ solid 0.19+ (max round spread 0.107)
+  c4ah4   d256   rand 0.92 eng 0.84 dlog 0.71+ hitde 0.08+ nearm 0.86 exact 0.17+ solid 0.11+ (max round spread 0.165)
+  c4ah4   d1000  rand 0.85 eng 0.86 dlog 0.80 hitde 0.05+ nearm 0.86 exact 0.11+ solid 0.10+ (max round spread 0.046)
+  c4ah4   h32    rand 0.73+ eng 0.94 dlog 1.07 hitde 0.48+ nearm 0.81 exact 0.69+ solid 0.71+ (max round spread 0.050)
+  c4ah4   h64    rand 1.00 eng 1.27* dlog 1.28* hitde 0.38+ nearm 1.01 exact 0.41+ solid 0.42+ (max round spread 0.043)
+  c4ah4   w40    rand 1.20 eng 1.48* dlog 1.40* hitde 0.45+ nearm 1.18 exact 0.63+ solid 0.64+ (max round spread 0.077)
+  c4ch2   d32    rand 0.77 eng 1.06 dlog 1.27* hitde 0.53+ nearm 0.76 exact 1.24 solid 0.77 (max round spread 0.019)
+  c4ch2   d64    rand 0.93 eng 0.84 dlog 1.17 hitde 0.36+ nearm 0.87 exact 0.67+ solid 0.45+ (max round spread 0.267)
+  c4ch2   d128   rand 0.79 eng 0.85 dlog 1.26 hitde 0.14+ nearm 0.80 exact 0.26+ solid 0.20+ (max round spread 0.107)
+  c4ch2   d256   rand 0.93 eng 0.84 dlog 1.80* hitde 0.09+ nearm 0.87 exact 0.14+ solid 0.14+ (max round spread 0.165)
+  c4ch2   d1000  rand 0.85 eng 0.86 dlog 3.80* hitde 0.07+ nearm 0.86 exact 0.10+ solid 0.10+ (max round spread 0.066)
+  c4ch2   h32    rand 0.74 eng 1.15 dlog 1.55* hitde 0.45+ nearm 0.81 exact 0.63+ solid 0.74 (max round spread 0.058)
+  c4ch2   h64    rand 0.98 eng 1.17 dlog 1.45* hitde 0.32+ nearm 1.00 exact 0.34+ solid 0.42+ (max round spread 0.045)
+  c4ch2   w40    rand 0.99 eng 1.87* dlog 1.99* hitde 0.39+ nearm 0.99 exact 0.53+ solid 0.64+ (max round spread 0.077)
+  c4ch4   d32    rand 0.78 eng 1.06 dlog 0.86 hitde 0.58+ nearm 0.76 exact 1.24 solid 0.84 (max round spread 0.021)
+  c4ch4   d64    rand 0.94 eng 0.84 dlog 0.87 hitde 0.38+ nearm 0.87 exact 0.68+ solid 0.49+ (max round spread 0.267)
+  c4ch4   d128   rand 0.76 eng 0.84 dlog 0.81 hitde 0.14+ nearm 0.82 exact 0.27+ solid 0.22+ (max round spread 0.107)
+  c4ch4   d256   rand 0.93 eng 0.84 dlog 0.72+ hitde 0.09+ nearm 0.86 exact 0.15+ solid 0.15+ (max round spread 0.165)
+  c4ch4   d1000  rand 0.85 eng 0.86 dlog 0.78 hitde 0.07+ nearm 0.86 exact 0.10+ solid 0.10+ (max round spread 0.048)
+  c4ch4   h32    rand 0.73+ eng 0.98 dlog 1.07 hitde 0.49+ nearm 0.81 exact 0.65+ solid 0.82 (max round spread 0.089)
+  c4ch4   h64    rand 0.99 eng 1.10 dlog 1.20 hitde 0.34+ nearm 1.00 exact 0.36+ solid 0.46+ (max round spread 0.089)
+  c4ch4   w40    rand 0.98 eng 1.54* dlog 1.50* hitde 0.48+ nearm 1.04 exact 0.55+ solid 0.70+ (max round spread 0.077)
+  c4avh4  d32    rand 0.78 eng 1.05 dlog 0.80 hitde 0.58+ nearm 0.75 exact 1.29* solid 0.73+ (max round spread 0.052)
+  c4avh4  d64    rand 0.93 eng 0.83 dlog 0.81 hitde 0.44+ nearm 0.87 exact 0.81 solid 0.45+ (max round spread 0.267)
+  c4avh4  d128   rand 0.76 eng 0.82 dlog 0.75 hitde 0.15+ nearm 0.81 exact 0.32+ solid 0.19+ (max round spread 0.107)
+  c4avh4  d256   rand 0.93 eng 0.83 dlog 0.72+ hitde 0.08+ nearm 0.86 exact 0.18+ solid 0.11+ (max round spread 0.165)
+  c4avh4  d1000  rand 0.85 eng 0.86 dlog 0.79 hitde 0.05+ nearm 0.86 exact 0.11+ solid 0.10+ (max round spread 0.046)
+  c4avh4  h32    rand 0.75 eng 1.03 dlog 1.12 hitde 0.47+ nearm 1.03 exact 0.64+ solid 0.71+ (max round spread 0.049)
+  c4avh4  h64    rand 1.00 eng 1.11 dlog 1.11 hitde 0.37+ nearm 0.98 exact 0.39+ solid 0.42+ (max round spread 0.086)
+  c4avh4  w40    rand 0.99 eng 1.56* dlog 3.32* hitde 0.44+ nearm 1.02 exact 0.60+ solid 0.64+ (max round spread 0.077)
+  c4cvh4  d32    rand 0.80 eng 1.06 dlog 0.86 hitde 0.60+ nearm 0.75 exact 1.35* solid 0.84 (max round spread 0.019)
+  c4cvh4  d64    rand 0.94 eng 0.84 dlog 0.92 hitde 0.39+ nearm 0.88 exact 0.67+ solid 0.49+ (max round spread 0.267)
+  c4cvh4  d128   rand 0.76 eng 0.81 dlog 0.78 hitde 0.14+ nearm 0.82 exact 0.26+ solid 0.22+ (max round spread 0.107)
+  c4cvh4  d256   rand 0.92 eng 0.83 dlog 0.75 hitde 0.09+ nearm 0.86 exact 0.15+ solid 0.15+ (max round spread 0.165)
+  c4cvh4  d1000  rand 0.84 eng 0.85 dlog 0.80 hitde 0.06+ nearm 0.85 exact 0.10+ solid 0.10+ (max round spread 0.046)
+  c4cvh4  h32    rand 0.75 eng 1.05 dlog 1.13 hitde 0.49+ nearm 1.03 exact 0.66+ solid 0.82 (max round spread 0.059)
+  c4cvh4  h64    rand 1.00 eng 1.17 dlog 1.22 hitde 0.35+ nearm 1.01 exact 0.35+ solid 0.48+ (max round spread 0.074)
+  c4cvh4  w40    rand 1.03 eng 1.65* dlog 3.29* hitde 0.48+ nearm 1.24 exact 0.54+ solid 0.73+ (max round spread 0.077)
+  (* LOSS, + WIN at FLOOR 0.267)
+K_MIN (MEASURED, smallest \d K from which the row reads no LOSS and a WIN at every larger K): b4h2 none  b4h4 32  c4ah2 none  c4ah4 32  c4ch2 none  c4ch4 32  c4avh4 64  c4cvh4 64
+K_MIN at [0-9a-f] (h32, h64; vs but): b4h2 none  b4h4 none  c4ah2 none  c4ah4 none  c4ch2 none  c4ch4 32  c4avh4 32  c4cvh4 32
+
+## DERIVED (R-5 solved, [r216 F7]); W 32
+c_s (ns/byte, solid d1000): b 0.2067  bf 0.2888  bu 0.2927;  c_b (ns/block) 0.8117
+F (b4b - b per hit) d32 rand: 4.11 ns (hits 1331)
+F (b4b - b per hit) d32 eng: 4.21 ns (hits 1740)
+F (b4b - b per hit) d64 rand: 5.99 ns (hits 614)
+F (b4b - b per hit) d64 eng: 5.86 ns (hits 819)
+  d* (c_s J* 0.2888, F 4.11) = 18  -> K_derived 2d* = 36
+  d* (c_s J* 0.2888, F 5.99) = 24  -> K_derived 2d* = 48
+  d* (c_s J-loop 0.2067, F 4.11) = 24  -> K_derived 2d* = 48
+  d* (c_s J-loop 0.2067, F 5.99) = 37  -> K_derived 2d* = 74
+  c4ah4: K_MIN measured 32, K_derived 48 (first measured K >= it: 64): DISAGREE: the regime split governs (see ARM 4)
+  c4ch4: K_MIN measured 32, K_derived 48 (first measured K >= it: 64): DISAGREE: the regime split governs (see ARM 4)
+  b4h4: K_MIN measured 32, K_derived 48 (first measured K >= it: 64): DISAGREE: the regime split governs (see ARM 4)
+
+## HEAD ([r216 F17])
+  derived h* (dlog d K 32, P(d<=h) >= 0.99): 4
+  derived h* (dlog d K 64, P(d<=h) >= 0.99): 4
+  derived h* (dlog h K 32, P(d<=h) >= 0.99): 8
+  derived h* (dlog w K 40, P(d<=h) >= 0.99): 8
+  measured c4a d32: worst vs bf head 2 1.25, head 4 1.25 -> head 2
+  measured c4a d64: worst vs bf head 2 1.09, head 4 0.92 -> head 4
+  measured c4a d128: worst vs bf head 2 1.10, head 4 0.83 -> head 4
+  measured c4a d256: worst vs bf head 2 1.17, head 4 0.92 -> head 4
+  measured c4a d1000: worst vs bf head 2 1.29, head 4 0.86 -> head 4
+  measured c4c d32: worst vs bf head 2 1.27, head 4 1.24 -> head 4
+  measured c4c d64: worst vs bf head 2 1.17, head 4 0.94 -> head 4
+  measured c4c d128: worst vs bf head 2 1.26, head 4 0.84 -> head 4
+  measured c4c d256: worst vs bf head 2 1.80, head 4 0.93 -> head 4
+  measured c4c d1000: worst vs bf head 2 3.80, head 4 0.86 -> head 4
+
+## COMPOSE 4a vs 4c at head 4 ([r216 F8]): ratio 4c/4a per regime
+  d32    rand 0.98 eng 1.00 dlog 1.08 hitde 1.03 nearm 1.01 exact 0.99 solid 1.19
+  d64    rand 1.01 eng 1.02 dlog 1.06 hitde 0.85 nearm 1.00 exact 0.88 solid 1.10
+  d128   rand 0.99 eng 1.01 dlog 1.08 hitde 0.98 nearm 1.00 exact 0.84 solid 1.17
+  d256   rand 1.01 eng 1.00 dlog 1.01 hitde 1.17 nearm 1.01 exact 0.86 solid 1.32*
+  d1000  rand 1.00 eng 1.00 dlog 0.98 hitde 1.20 nearm 1.00 exact 0.86 solid 0.98
+  h32    rand 1.00 eng 1.04 dlog 1.01 hitde 1.01 nearm 1.00 exact 0.95 solid 1.16
+  h64    rand 0.99 eng 0.86 dlog 0.93 hitde 0.90 nearm 0.99 exact 0.87 solid 1.09
+  w40    rand 0.82 eng 1.05 dlog 1.07 hitde 1.06 nearm 0.88 exact 0.88 solid 1.09
+  4c wins 0 cells, loses 1: 4a (no LOSS)
+
+## F-V vs F-LANE (c4avh4/c4ah4, c4cvh4/c4ch4)
+  d32    c4av 0.98 0.99 1.01 1.02 1.01 1.03 1.03  c4cv 1.03 1.00 1.00 1.03 0.99 1.09 1.00
+  d64    c4av 1.00 1.01 0.98 0.99 1.00 1.04 1.00  c4cv 1.00 1.00 1.05 1.02 1.01 0.99 1.00
+  d128   c4av 0.99 0.99 1.00 1.03 0.99 1.00 1.00  c4cv 1.00 0.96 0.97 0.98 1.00 0.96 1.00
+  d256   c4av 1.00 0.99 1.00 1.02 1.01 1.04 1.00  c4cv 0.99 1.00 1.04 1.00 1.00 1.01 0.99
+  d1000  c4av 1.00 1.00 0.99 1.00 1.00 1.01 0.99  c4cv 1.00 1.00 1.02 0.97 1.00 1.00 1.00
+  h32    c4av 1.03 1.10 1.05 0.97 1.27 0.93 1.00  c4cv 1.04 1.06 1.05 1.00 1.28 1.01 1.00
+  h64    c4av 1.00 0.87 0.87 0.98 0.97 0.95 1.00  c4cv 1.01 1.07 1.01 1.01 1.01 0.98 1.05
+  w40    c4av 0.82 1.05 2.36 0.99 0.87 0.95 1.00  c4cv 1.05 1.07 2.20 1.02 1.19 0.98 1.04
+
+decide: DONE

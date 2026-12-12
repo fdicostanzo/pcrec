@@ -1,0 +1,7 @@
+# provenance: tree 04f230c3df20d79fabdacee1ea538e703c019400 (CLASSJUMP_REV 04f230c3df20d79fabdacee1ea538e703c019400); build/pcrec sha256 308c1a0798f5640bc04b2773d608b3453e10121330fc80cf7ec8d8e8dd3a1242; cc gcc; timeout /usr/bin/gnutimeout
+# provenance: pcrec pcrec 0.2.0-beta
+  w40    c4av 0.82 1.05 2.36 0.99 0.87 0.95 1.00  c4cv 1.05 1.07 2.20 1.02 1.19 0.98 1.04
+
+decide: DONE
+POSHEAD: WINS in range
+classjump-dirtime: DONE rc=0

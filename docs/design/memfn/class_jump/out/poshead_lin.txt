@@ -1,0 +1,57 @@
+# poshead.py: rounds [1, 2], cells d16 d20 d32 d64 h32; A/A max deviation 0.099; FLOOR 0.150; match-count disagreements 0
+
+## range spelling: bp / bf  (+ WIN, - LOSS)
+  d16  rand 0.85+ eng 1.04 dlog 0.96 hitde 0.97 nearm 1.00 exact 1.06 solid 0.97
+  d20  rand 0.82+ eng 0.88 dlog 0.97 hitde 0.94 nearm 1.00 exact 1.05 solid 1.00
+  d32  rand 0.73+ eng 0.95 dlog 1.08 hitde 0.95 nearm 0.84+ exact 1.04 solid 1.00
+  d64  rand 0.98 eng 0.82+ dlog 1.11 hitde 0.92 nearm 0.81+ exact 1.02 solid 1.01
+  h32  rand 0.98 eng 0.90 dlog 1.04 hitde 0.97 nearm 0.99 exact 1.00 solid 1.00
+
+## range spelling: bp / a  (+ WIN, - LOSS)
+  d16  rand 0.08+ eng 0.08+ dlog 0.17+ hitde 0.48+ nearm 0.02+ exact 1.07 solid 0.97
+  d20  rand 0.07+ eng 0.06+ dlog 0.12+ hitde 0.38+ nearm 0.01+ exact 1.10 solid 1.00
+  d32  rand 0.04+ eng 0.03+ dlog 0.03+ hitde 0.25+ nearm 0.00+ exact 1.07 solid 1.01
+  d64  rand 0.02+ eng 0.02+ dlog 0.01+ hitde 0.12+ nearm 0.00+ exact 1.03 solid 0.99
+  h32  rand 0.02+ eng 0.05+ dlog 0.10+ hitde 0.23+ nearm 0.00+ exact 1.00 solid 0.96
+
+## range spelling: bp / dflt  (+ WIN, - LOSS)
+  d16  rand 0.08+ eng 0.08+ dlog 0.17+ hitde 0.47+ nearm 0.02+ exact 1.07 solid 0.97
+  d20  rand 0.07+ eng 0.06+ dlog 0.13+ hitde 0.39+ nearm 0.01+ exact 1.10 solid 1.00
+  d32  rand 0.04+ eng 0.03+ dlog 0.03+ hitde 0.25+ nearm 0.00+ exact 1.07 solid 1.01
+  d64  rand 0.02+ eng 0.01+ dlog 0.01+ hitde 0.37+ nearm 0.02+ exact 0.43+ solid 0.36+
+  h32  rand 0.23+ eng 0.63+ dlog 0.81+ hitde 0.22+ nearm 0.22+ exact 0.96 solid 0.97
+
+## table spelling: bpt / bft  (+ WIN, - LOSS)
+  d16  rand 1.09 eng 1.15 dlog 0.95 hitde 0.94 nearm 1.48- exact 0.93 solid 1.01
+  d20  rand 1.41- eng 1.38- dlog 1.00 hitde 0.99 nearm 1.48- exact 1.06 solid 1.02
+  d32  rand 1.45- eng 1.35- dlog 1.78- hitde 0.96 nearm 1.48- exact 1.01 solid 1.01
+  d64  rand 1.03 eng 1.01 dlog 1.10 hitde 0.93 nearm 0.96 exact 1.00 solid 1.00
+  h32  rand 1.31- eng 1.10 dlog 1.00 hitde 0.94 nearm 1.48- exact 1.01 solid 1.01
+
+## table spelling: bpt / a  (+ WIN, - LOSS)
+  d16  rand 0.08+ eng 0.07+ dlog 0.19+ hitde 0.52+ nearm 0.02+ exact 1.02 solid 0.93
+  d20  rand 0.08+ eng 0.07+ dlog 0.15+ hitde 0.45+ nearm 0.01+ exact 1.11 solid 1.02
+  d32  rand 0.05+ eng 0.04+ dlog 0.04+ hitde 0.29+ nearm 0.01+ exact 1.11 solid 1.09
+  d64  rand 0.02+ eng 0.02+ dlog 0.01+ hitde 0.14+ nearm 0.00+ exact 1.14 solid 1.13
+  h32  rand 0.03+ eng 0.05+ dlog 0.10+ hitde 0.03+ nearm 0.00+ exact 0.09+ solid 0.08+
+
+## table spelling: bpt / dflt  (+ WIN, - LOSS)
+  d16  rand 0.08+ eng 0.07+ dlog 0.19+ hitde 0.52+ nearm 0.02+ exact 1.02 solid 0.93
+  d20  rand 0.08+ eng 0.07+ dlog 0.15+ hitde 0.45+ nearm 0.01+ exact 1.11 solid 1.02
+  d32  rand 0.05+ eng 0.04+ dlog 0.04+ hitde 0.29+ nearm 0.01+ exact 1.11 solid 1.09
+  d64  rand 0.02+ eng 0.02+ dlog 0.01+ hitde 0.43+ nearm 0.02+ exact 0.47+ solid 0.41+
+  h32  rand 0.31+ eng 0.69+ dlog 0.80+ hitde 0.03+ nearm 0.31+ exact 0.09+ solid 0.08+
+
+## Q-2 (POS-HEAD vs A in exactk / solid at \d)
+  range no LOSS
+  table no LOSS
+  Q-2: MOOT (POS-HEAD removes the \d pass-regime LOSS)
+
+## COST against J-front (worst of rand, eng, dlog, nearmiss)
+  range d16 1.04  d20 1.00  d32 1.08  d64 1.11  h32 1.04
+  table d16 1.48  d20 1.48  d32 1.78  d64 1.10  h32 1.48
+
+## WINS (R-11: no LOSS against today and none against J-front, every cell and regime)
+  range WINS EVERY REGIME
+  table loses: d16/nearmiss vs bft 1.48 d20/rand vs bft 1.41 d20/eng vs bft 1.38 d20/nearmiss vs bft 1.48 d32/rand vs bft 1.45 d32/eng vs bft 1.35 d32/dlog vs bft 1.78 d32/nearmiss vs bft 1.48 h32/rand vs bft 1.31 h32/nearmiss vs bft 1.48
+POSHEAD: WINS in range
