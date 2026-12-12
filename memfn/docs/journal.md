@@ -5156,3 +5156,8 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - 2026-12-12 ~13:00 kit session resumed on the Mac (wake: lane/memfn-r51). Main: nothing new, no hold. Launched N3 and N4 off lane/memfn-neonv bc98f6507, builds only, no byte moves, no timing:
   - lane neonn3 (opus): G2-V at arm64, NEON mech rows S4500-S4519, the P1/needs-""/V2 rows, the other-family skip class, CHECK-3/4/5, targets.check deps, region_placed, SLOT-4, d27.py's re-aim (SLOT-6), G1 dry run. Its FIRST commit is neon_v_d27_extract.md, for G2-N's blinded cell, which launches after the manager reviews it.
   - lane neonn4 (sonnet): cards.py Darwin rows, MEASURE-1/2/3, EMITTED-1 (from asm only; the gcc-16 reading is declared as a cell, not run), the c6selftest drills.
+- 2026-12-12 neonn3's extract (43d49e4bb, neon_v_d27_extract.md) REVIEWED and accepted. It carries the promise, the guard-page interface, the compile-surface IFF and the reach token, and cuts §3-4 and the source. The one mild hint (a scalar oracle "for a single class run") is §8.2's own text.
+  - D27 cell g2n was built from 43d49e4bb. Allowlist: the 4 caller specs + tmpdir.sh; the extract was copied in by hand.
+    - FINDING: mk_d27_cell.sh validates its allowlist against its OWN checkout (ROOT = the script's dir). On this Mac that is the stale local main (e11c5f4ef), which lacks files a lane just committed.
+    - Its copy differs from origin/main's only in the usage text, so it was safe to run.
+  - Lane g2n (opus, blinded) launched. The tree placement and make wiring (test-memfn-g2n) are the manager's, at merge.
