@@ -4740,3 +4740,4 @@ never edited afterwards.
 - `land1211c_report.md` — landing of restartd27 (scan-restart D27 corpus, 332 cases, reach floor 15) on main (2026-12-11, lane land1211c, sonnet; clean merge, stale libpcrec.a link failure cleared).
 - `land1211d_report.md` — landing of p1inc ([MF-INC-LEVEL], NEON V P1) and arfresh (fresh library archive) on main (2026-12-11, lane land1211d, sonnet; clean merges).
 - `neonn2_report.md` — NEON V unit N2: the q16 (arm64) level row, `span-vector@q16`, deny `span-vector-q16`, abi 115 -> 116, per-family checks (2026-12-11, lane neonn2, opus; kit branch lane/memfn-neonv).
+- `neonk5_report.md` — the four K5 make-test reds on lane/memfn-neonv @ dd36aec89 (2026-12-12, lane neonk5, opus): S3515/S3534 re-anchored (n2r224 vs_head form), a line cite removed, docs/design/memfn/CLAUDE.md in the D209 shape, d27frame D1w floor re-pinned (N2's new deny shifts the generator draw; proven by a withheld-option experiment).
