@@ -5134,3 +5134,11 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - (4) d27frame E-find/D1w 176 < 187: the cause is N2's new deny, since the driver draws from the kit's live deny list (14 -> 15). With it withheld, N2 reproduces all 59/61 pre-N2 populations exactly. Re-pinned 187 -> 158 with a reason. The Mac equals Linux at dd36aec89.
   - Asked main to re-queue K4+K5 at 02dd28813.
 - Main 12-12: mech row S3061-run-floor-wraps-unclamped is the KIT's: under the plant, run_g2_pres.sh's default-lever recorder spins until its 600 s cap and mech reads ANOMALY (no count scraped). The arm should report a capped/killed recorder as DETECTED. Fix shapes in main's docs/dev/lanes/mech1211tri_report.md. After NEON.
+- 2026-12-12 L0 (300-classjump-dirtime, Zen 4, tree 04f230c3d, build sha256 308c1a07...) GREEN, started 01:00:01, wall 997 s. Outputs are committed by main as lane/cjl0out 772a648c1 and fast-forwarded into lane/memfn-classjump. decide: rounds [1,2], 8 cells, 7 regimes; A/A max 0.069; FLOOR 0.267 (set by the max round spread, at d64); 0 match-count disagreements. poshead: FLOOR 0.150. artcheck: every arm 0 mismatches.
+  - Q-2 (\d), bf vs today, pass regimes: d32 exactk 1.04 / solid 1.00; d64 1.01 / 0.98; d128+ about 0.78-0.82 (tie at the floor). NO LOSS on Linux. The Mac's \d loss does not appear here.
+  - Q-1: range bf at \d (worst 1.04); TABLE `but` at h32/w40 (worst 0.55: a WIN over today), while range bf at w40 is worst 2.88 (a LOSS). So for multi-range classes the table spelling is the winner on Linux (the Mac said table-vs-range was Mac-only; Linux agrees for hex/word).
+  - Arm 4: K_MIN \d 32 for b4h4/c4ah4/c4ch4, 64 for the V forms; hex 32 for c4ch4/c4avh4/c4cvh4. Arm 4 LOSES at h32/h64/w40 eng/dlog (up to 1.78, 3.3 at w40 dlog for V): a regime trade at the wider classes.
+  - HEAD: head 4 at \d, except c4a d32 (head 2 or 4 tie, 1.25). COMPOSE: 4c/4a loses one cell (d256 solid 1.32) -> "4a (no LOSS)": rev 2's default 4c FLIPS to 4a.
+  - F-V vs F-LANE: ties, except w40 dlog 2.36/2.20 (V loses).
+  - POSHEAD: range bp/bf WINS at d16-d32 rand and d64 eng/nearm, with no loss -> keep POS-HEAD in the range spelling; table bpt/bft LOSES (d16-d32, h32 nearm 1.48) -> no POS-HEAD in the table spelling.
+  - The FLOOR is wide (0.267), so ratios of about 0.8 read as ties. Rev 3 states that.
