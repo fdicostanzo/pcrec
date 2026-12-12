@@ -105,6 +105,9 @@ def check(hdr, deftext, sources):
     return bad
 
 
+PIN_SOURCES = 121   # EXACT: .c/.h files under src/ (D209 item 4, 2026-12-11)
+
+
 def main():
     hdr = open(HDR).read()
     deftext = open(DEF).read()
@@ -114,6 +117,10 @@ def main():
             p = os.path.join(d, f)
             if f.endswith(('.c', '.h')):
                 sources[p] = open(p, errors='replace').read()
+    if len(sources) != PIN_SOURCES:
+        print('FAIL: walked %d .c/.h files under src/, pinned %d (a lost or new file: re-pin PIN_SOURCES in the same change)'
+              % (len(sources), PIN_SOURCES))
+        return 1
     # the self-test: each plant must go red ON ITS OWN CLAUSE (`want`, a
     # literal substring of the one failure line that clause prints)
     newbit = hdr.replace('} PcrecHarnessOptions;', '    unsigned planted : 1;\n} PcrecHarnessOptions;', 1)

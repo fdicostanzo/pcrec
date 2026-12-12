@@ -15,7 +15,7 @@ pass=0; fail=0
 # (tests/lib/list_files.sh: git at a work tree's top, else find). Floor 60 =
 # about half the measured sources (2026-12-06).
 . "$ROOT_DIR/tests/lib/list_files.sh"
-n=$(list_files "$ROOT_DIR" 60 '^(src|cli|lib)/.*\.[ch]$' | grep -c .) || n=0
+n=$(list_files "$ROOT_DIR" 60 '^(src|cli|lib)/.*\.[ch]$' 123 | grep -c .) || n=0
 out=$(python3 -I "$SCRIPT_DIR/stmt_writer_scan.py" "$ROOT_DIR" "$n" 2>&1); rc=$?
 printf '%s\n' "$out"
 pass=$(printf '%s\n' "$out" | grep -c '^PASS:')

@@ -26,6 +26,7 @@ import sys
 BEGIN = "FLAG-ACCESS-BEGIN"
 END = "FLAG-ACCESS-END"
 MIN_BITS = 50          # lib/pcrec.h defines 55 PCREC_BIT keys at this writing
+PIN_FILES = 144        # EXACT: .c/.h/.inc/.def under src/ cli/ lib/ (D209 item 4, 2026-12-11)
 MIN_ACCESSOR_USES = 55 # the census at the lane: 63 reads replaced
 
 def strip_noise(text):
@@ -102,13 +103,14 @@ MUST_PASS = [
 ]
 
 def scan(root, hit):
-    findings, uses = [], 0
+    findings, uses, nfiles = [], 0, 0
     use_re = re.compile(r"\bpcrec_(?:opt|flags)_(?:has|masked|without)\s*\(")
     for top in ("src", "cli", "lib"):
         for dp, dn, fn in os.walk(os.path.join(root, top)):
             for f in sorted(fn):
                 if not f.endswith((".c", ".h", ".inc", ".def")):
                     continue
+                nfiles += 1
                 path = os.path.join(dp, f)
                 raw = open(path, encoding="utf-8", errors="replace").read()
                 lines = raw.split("\n")
@@ -125,7 +127,7 @@ def scan(root, hit):
                     uses += len(use_re.findall(l))
                     if hit(l):
                         findings.append((os.path.relpath(path, root), i + 1, lines[i].strip()))
-    return findings, uses
+    return findings, uses, nfiles
 
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "."
@@ -142,7 +144,10 @@ def main():
         if hit(strip_noise(l)):
             print(f"FAIL: self-test: detector flagged a clean line: {l}")
             return 2
-    findings, uses = scan(root, hit)
+    findings, uses, nfiles = scan(root, hit)
+    if nfiles != PIN_FILES:
+        print(f"FAIL: walked {nfiles} files under src/ cli/ lib/, pinned {PIN_FILES} (a lost or new file: re-pin PIN_FILES in the same change)")
+        return 2
     for p, ln, t in findings:
         print(f"FAIL: raw option-word read outside the accessors: {p}:{ln}: {t}")
     if uses < MIN_ACCESSOR_USES:

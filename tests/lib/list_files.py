@@ -8,6 +8,17 @@ of a git work tree, else os.walk with one prune set; a mandatory FLOOR.
     files = list_files.list_files(root, floor, r"^src/.*\\.[ch]$")
 
 Raises SystemExit(1) with a `list_files:` message below the floor.
+
+EXACT POPULATION PIN (D209 item 4): the floor only catches a short or empty
+listing.  A check that walks files also states the EXACT count it expects, so
+a lost file turns it red and an added one needs a deliberate re-pin in the
+same change:
+
+    files = list_files.list_files(root, floor, ere, exact=121)
+    list_files.pin("what is walked", len(my_own_walk), 91)   # a check's own walk
+
+Both raise SystemExit(1) naming the population, the count seen and the count
+pinned.  The pin sits at the call site, beside the floor.
 """
 import os
 import re
@@ -29,7 +40,15 @@ def _git_top(root):
     return r.stdout.strip()
 
 
-def list_files(root, floor, ere):
+def pin(label, got, expect):
+    """Fail unless the population walked is exactly the pinned count."""
+    if got != expect:
+        sys.stderr.write("population pin: %s: walked %d, pinned %d (a lost or new file: "
+                         "re-pin at the call site in the same change)\n" % (label, got, expect))
+        raise SystemExit(1)
+
+
+def list_files(root, floor, ere, exact=None):
     root = os.path.abspath(root)
     rx = re.compile(ere)
     top = _git_top(root)
@@ -51,4 +70,6 @@ def list_files(root, floor, ere):
                          "floor %d (a short or empty listing, not drift)\n"
                          % (len(out), ere, root, floor))
         raise SystemExit(1)
+    if exact is not None:
+        pin("/%s/ under %s" % (ere, root), len(out), exact)
     return out

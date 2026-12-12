@@ -22,8 +22,20 @@
 #   prints the sorted ROOT-relative paths matching the extended regex ERE
 #   (tested against the whole relative path); returns 0, or returns 1 after
 #   printing `list_files: ...` on stderr when fewer than FLOOR paths match.
+#
+# EXACT PIN (D209 item 4): the floor catches a short or empty listing only. A
+# check also states the EXACT count: `list_files ROOT FLOOR ERE EXACT` fails
+# unless exactly EXACT paths match; `pop_pin LABEL GOT EXPECT` does the same
+# for a check's own walk. A lost file reds; an added one is re-pinned at the
+# call site in the same change. (list_files.py has the same two.)
+pop_pin() {
+    if [ "$2" != "$3" ]; then
+        echo "population pin: $1: walked $2, pinned $3 (a lost or new file: re-pin at the call site in the same change)" >&2
+        return 1
+    fi
+}
 list_files() {
-    local root="$1" floor="$2" ere="$3" top out n
+    local root="$1" floor="$2" ere="$3" exact="${4:-}" top out n
     top="$(git -C "$root" rev-parse --show-toplevel 2>/dev/null || true)"
     if [ -n "$top" ] && [ "$(cd "$top" && pwd -P)" = "$(cd "$root" && pwd -P)" ]; then
         out="$(git -C "$root" ls-files -co --exclude-standard | grep -E -- "$ere" | LC_ALL=C sort)"
@@ -36,5 +48,6 @@ list_files() {
         echo "list_files: $n path(s) match /$ere/ under $root, below the floor $floor (a short or empty listing, not drift)" >&2
         return 1
     fi
+    if [ -n "$exact" ]; then pop_pin "/$ere/ under $root" "$n" "$exact" || return 1; fi
     printf '%s\n' "$out"
 }

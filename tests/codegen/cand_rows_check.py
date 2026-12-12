@@ -99,6 +99,8 @@ The row-name population is read off the table's text and must be non-empty
 Prints PASS:/FAIL: lines and `checks passed:`/`checks failed:` trailers.
 """
 import os, re, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
+import list_files  # population pins (D209 item 4)
 
 TREE = sys.argv[1] if len(sys.argv) > 1 else os.path.abspath(
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -228,6 +230,7 @@ def main():
                         line = text.count("\n", 0, m.start()) + 1
                         hits.append("%s:%d %s(%s) [%s]" % (os.path.relpath(path, TREE), line,
                                     m.group(1), " ".join(args.split())[:80], ", ".join(why)))
+    list_files.pin("src/ cli/ lib/ .c/.h files (cand-no-name-strcmp)", nfiles, 123)
     print("REACH: %d comparison call(s) scanned in %d file(s)" % (ncalls, nfiles))
     if ncalls == 0:
         bad("[cand-no-name-strcmp] no comparison call found under src/ cli/ lib/ -- the scan reads nothing")
@@ -242,6 +245,7 @@ def route_checks():
     for root in ("src", "cli", "lib"):
         for d, _sub, fs in os.walk(os.path.join(TREE, root)):
             files += [os.path.join(d, f) for f in sorted(fs) if f.endswith((".c", ".h"))]
+    list_files.pin("src/ cli/ lib/ .c/.h files (route_checks)", len(files), 123)
     n, missing = 0, []
     for path in files:
         text = strip_comments(open(path, errors="replace").read())
@@ -285,6 +289,7 @@ def row_pointer_check():
     for root in ("src", "cli", "lib"):
         for d, _sub, fs in os.walk(os.path.join(TREE, root)):
             files += [os.path.join(d, f) for f in sorted(fs) if f.endswith((".c", ".h"))]
+    list_files.pin("src/ cli/ lib/ .c/.h files (cand-no-row-pointer)", len(files), 123)
     cmp_ = re.compile(r"[!=]=\s*&\s*cand_rows\s*\[|&\s*cand_rows\s*\[[^]]*\]\s*[!=]=")
     hits, nfiles = [], 0
     for path in files:

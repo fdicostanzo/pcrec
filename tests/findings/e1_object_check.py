@@ -60,6 +60,8 @@ import os
 import re
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
+import list_files  # population pins (D209 item 4)
 
 TREE, PC, FX, RES, WORK = sys.argv[1:6]
 REF = [sys.executable, os.path.join(TREE, "tests/findings/findings_ref.py")]
@@ -314,15 +316,18 @@ else:
 ACCESSOR_QUERY = {"pcrec_find_byte_rate": "byte-rate", "pcrec_find_set_ppm": "byte-rate",
                   "pcrec_find_byte_rate_answers": "byte-rate"}
 asked = set()
+n_e1_c = 0
 for d, _, fs in os.walk(os.path.join(TREE, "src")):
     for f in fs:
         p = os.path.join(d, f)
+        n_e1_c += f.endswith(".c")
         if not f.endswith(".c") or os.path.relpath(p, TREE) == "src/core/findings.c":
             continue
         text = open(p, encoding="latin-1").read()
         for acc, q in ACCESSOR_QUERY.items():
             if re.search(r"\b%s\s*\(" % acc, text):
                 asked.add(q)
+list_files.pin("src/ .c files (C-E1-5)", n_e1_c, 104)
 gs = groups(compile_(PAT, os.path.join(WORK, "col.c"))[1])
 arrives = {r[0] for r in gs[-1]["all"] if r[9] == "ARRIVES"} if gs else set()
 if not asked:
