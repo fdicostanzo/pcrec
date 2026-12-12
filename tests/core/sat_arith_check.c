@@ -3,7 +3,7 @@
  * lens 1's X3), REVISED at [PATFACTS] step 3.6 (R3, 2026-09-28, lane pf36).
  *
  * THE REQUIREMENT, STATED TWICE IN PROSE AND ENFORCED NOWHERE UNTIL THIS
- * FILE. `src/opt/CLAUDE.md`'s `mrl.c` entry: "Arithmetic saturates at
+ * FILE. `src/opt/NOTES.md`'s `mrl.c` entry: "Arithmetic saturates at
  * PCREC_MINW_MAX ... shared with the emitter's accumulator so a long
  * concatenation of saturated subtrees cannot overflow past the ceiling
  * that exists to prevent it. A wrapped product is not merely wrong, it is
@@ -252,7 +252,7 @@ int main(void)
     /* ==================================================================
      * CHECK 3 — CAPPED: the result never exceeds CAP and never goes
      * negative for a non-negative input pair (the UNSOUND direction
-     * `src/opt/CLAUDE.md` names — "wrong in the unsound direction
+     * `src/opt/NOTES.md` names — "wrong in the unsound direction
      * whenever it lands on a small positive value" is exactly a wrap
      * that slips PAST this bound unnoticed).
      * ================================================================== */

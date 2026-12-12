@@ -86,7 +86,7 @@
  *   - `W`, a set of SLOT INDICES, and slot indices are assigned by
  *     `vm_count_slots`' own walk over the emitter's own rung decisions. They
  *     do not exist outside `emit_vm.c` and cannot be predicted from here
- *     without a second slot census — which `src/gen/CLAUDE.md` names as the
+ *     without a second slot census — which `src/gen/NOTES.md` names as the
  *     standing hazard for exactly this family.
  *
  * What this file DOES own is the GRAPH `W`'s fixpoint iterates over, and

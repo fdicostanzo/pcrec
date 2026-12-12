@@ -10,7 +10,7 @@
 # `??(`, and a tab. Under `-fcomments` (the orientation block, the provenance
 # line and the legends all echo it) and under the default build, per engine:
 #   (1) the .c and the .h are pure ASCII (no byte >= 0x80), the emitters' own
-#       comment prose included (src/gen/CLAUDE.md "Emitted text and comments");
+#       comment prose included (src/gen/NOTES.md "Emitted text and comments");
 #   (2) both compile under -Wall -Wextra -Werror -Wbidi-chars=any;
 #   (3) `.pattern` round-trips: the string literal decodes to the original
 #       bytes (octal never glues, `?` and `"` and `\` survive).

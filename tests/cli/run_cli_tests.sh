@@ -1721,7 +1721,7 @@ MIXEOF
 #     "none" (the pre-existing behaviour); only the plumbing lands here.
 #
 #     `classes` and `modifiers` both carry real PRODUCERS since MOD-0.3c/
-#     MOD-0.5c (src/parse/CLAUDE.md), so `--features std1` genuinely changes
+#     MOD-0.5c (src/parse/NOTES.md), so `--features std1` genuinely changes
 #     what a pattern compiles TO, not just the probe channel's answered_at
 #     — case10/case11 pinned that axis while the gate had no name for it.
 #     Match assertions below are oracle-verified against python3 `re`

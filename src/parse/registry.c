@@ -876,9 +876,9 @@ ESC_BASE_D('t', "\\t", "tab, hex 09", "char 0x09", t_def),
  * own live rule) and braced `\x{HHHH}` (arbitrary-width hex, module
  * unicode-props, UNBUILT — esc_char_value's own case for it stays exactly
  * where it is, a parse.c special case naming the module by hand,
- * src/parse/CLAUDE.md's registry section). The ruling: giving `\x{...}`
+ * src/parse/NOTES.md's registry section). The ruling: giving `\x{...}`
  * its OWN row would be a lookup the base path never pays (the thing
- * src/parse/CLAUDE.md's rule actually protects); a `definitions` row
+ * src/parse/NOTES.md's rule actually protects); a `definitions` row
  * dispatch never consults costs no lookup, so the two spellings SHARE
  * this one row and one `DEFK_TEXTFN` — `pcrec_def_text_hex` already
  * decodes an ARBITRARY-length hex run (it loops until it runs out of

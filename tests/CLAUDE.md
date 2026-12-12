@@ -1,84 +1,82 @@
 # tests — test framework and corpus
 
-Houses the .rxt test format, test runner, and per-feature test cases. Each feature module gets its own subdirectory (e.g., base/ for base-tier regexes). The harness compiles each pattern, builds a driver, and diffs actual output against expectations.
+The .rxt test format, the harness and per-feature test directories; each feature module has its own subdirectory. Run: `make test`, or `bash tests/harness/run.sh [files...]`.
 
-## Files
+editing here: read NOTES.md first (binding rules: every test expectation is oracle-verified, python3 re for the base tier and libpcre2 beyond it; the .rxt format is a contract, docs/spec/rxt_format.md; the harness env vars; this guide and NOTES.md are updated when a subdirectory is added or removed). Each subdirectory with its own CLAUDE.md is described there.
 
-- **lib/** — infrastructure shared by every suite.
-- **harness/** — test runner (run.sh), driver template (driver.c), python-re oracle (verify_rxt.py).
-- **base/** — base-tier test corpus (.rxt files); every expectation cross-verified against python3 re (blocks marked `# pcre2-only` excepted — see docs/testing.md)
-- **cli/** — CLI-surface and library-API tests (run_cli_tests.sh), part of `make test`
-- **reject/** — the "unsupported constructs fail cleanly, never miscompile" mandate, asserted per construct (274 hand-written rejections + 99 reached by iterating `pcrec` ...
-- **parse/** — checks on facts the PARSER computes but never emits, which no generated-C test can reach.
-- **registry/** — the SR-1 syntax construct table checked TWICE: against the parser in both directions (including a 255-byte sweep of each of the four doorways, which ...
-- **litscan/** — [OPT-LITSCAN]'s answer-level corpus (rides `test-corpus`): `litrun.rxt`, S2a's VM literal run as one `memcmp` (subject-end boundary, C-literal escapes, ...
-- **revend/** — [OPT-REVEND] stage 2's CORRECTNESS CORPUS (lane rev2corp, 2026-10-10): capture-bearing end-pinned patterns (`$`/`\Z`/`\z`) with matching and non-matching ...
-- **island/** — [ENG-ISL] STEP 1, the VM's ALTERNATION ISLAND (`make test-island`; `docs/spec/tuning.md` §2.20).
-- **bench/** — throughput + compile-time budget regression suite (`make bench`), guards R1 A-2/A-3
-- **resource/** — [M4.7b] what compiling a pattern COSTS, which no other suite asserts and no `.rxt` block can express: K7's failure modes (SIGKILL, abort, multi-gigabyte ...
-- **known_fail/** — regressions asserting CORRECT behavior for confirmed-but-deferred bugs (docs/dev/known_issues.md); excluded from `make test` so the suite stays honest, ...
-- **vm/** — the [M4.5b] backtracking VM engine's own tests: the two bounds (step budget, frame capacity) each driven to ITS OWN limit and required to produce its own code, ...
-- **codegen/** — structural assertions that behavior-preserving optimizations are actually PRESENT in emitted code (R2-PR3: three could be disabled with zero test signal), ...
-- **thread/** — two disjoint questions about threads, in two scripts.
-- **fuzz/** — PCRE2-oracle differential fuzzer.
-- **classes/** — module `classes` corpus (MOD-0.3c): the first per-module test directory.
-- **modifiers/** — module `modifiers` corpus (MOD-0.5c/d): authored in parallel by a worktree subagent from the MOD-0.5a rulings + oracles, landed WITH the producers.
-- **named_groups/** — module `named-groups` corpus ([M6.3]): the three declaring spellings `(?<name>...)` `(?'name'...)` `(?P<name>...)`, identical-to-a-plain-group ...
-- **captures/** — [M4.5a] capture-group expectation corpus: the `g`/`gp` `.rxt` line kinds (per-GROUP capture-slot spans, attached to the preceding `m`/`ms` case — see ...
-- **possessify/** — [ENG-BREP]'s possessification rung: its oracle-verified `.rxt` corpus, the pcrec-vs-pcrec DIFFERENTIAL that is the row's primary validation instrument ...
-- **rungselect/** — [ENG-BREP]'s REVERSE-DETERMINISTIC rung, in the same three shapes tests/possessify/ uses one rung up: its oracle-verified `.rxt` corpus (generated, ...
-- **`counterk/`** — the [ENG-BREP] COUNTER rung's differential: the counter build against its own `-fno-counter` (replication = ground truth) build, over a population ...
-- **`mrl/`** — [M4.6d] MINIMUM-REMAINING-LENGTH pruning (K23's fix, D51 ruling 1), in the same three shapes tests/possessify/ established.
-- **`prefilter/`** — [M4.6f] the D46 close-out for the PREFILTER axis: `RX_VM_PREFILTER` (the stamp) and `-fprefilter`/`-fno-prefilter` (the force pair) for ...
-- **`altcls/`** — [OPT-ALTCLS]'s ALTERNATION -> CLASS NORMALIZATION, in the same three-check shape tests/possessify/ established: an oracle-verified `.rxt` corpus, the ...
-- **`assertions/`** — module `assertions` ([M6.2]), ALL FIVE WAVES: `\A`, `\Z`, `\z`, `\b`, `\B`, `(?m)`, `\G` and `\K` — every construct the module owns.
-- **`atomic_groups/`** — module `atomic-groups` ([M6.4.2]): `(?>...)` and the possessive suffixes `*+ ++ ?+ {n,m}+`, which are the SAME construct (PCRE2 defines `X*+` as ...
-- **`ucp/`** — module `ucp` ([UCP] U1, D130; U2): six `.rxt` files (the narrow UCP sets under utf8, the `(?a…)` restriction letters, the caseless rules, the byte tier, ...
-- **`clskit/`** — [CLS-TREE] S1: the class-matcher kit (`src/gen/clskit.c`) checked before anything calls it (`make test-clskit`).
-- **`vars/`** — module `vars` ([VAR] M10): `${name}` in a pattern, whose bytes the CALLER supplies per call.
-- **`backrefs/`** — module `backrefs` ([M6.5.2]): every backreference spelling, PCRE2's octal disambiguation at the atom position, and `(?J)`/DUPNAMES. Nine `.rxt` files, ...
-- **`lookaround/`** — module `lookaround` ([M6.6.2]): `(?=X)` `(?!X)` `(?*X)` and, from wave D, the three lookbehind spellings.
-- **`recursion/`** — module `recursion` ([DD-14] wave B+C): subroutine calls `(?N)` `(?±N)` `(?&name)` `(?P>name)` `(?R)` `(?0)`, and — from wave D — ...
-- **`encseam/`** — [M5-SEAM] (D58) the ENCODING SEAM's behavioural suite, and the first in the tree to run a find-all LOOP (wave D's `assertions/run_gstart_diff.sh` is the ...
-- **offsetskip/** — [OPT-K]'s OFFSET-k candidate-start skip, as ANSWERS. Two `.rxt` files (the second, `run_pinned.rxt`, is [OPT-LITSCAN] S1's run-pinned rows), no runner: ...
-- **anchored/** — [ENG-ABS]'s ANCHORED MATCH-HERE form, as ANSWERS: the same pattern compiled with the unwrapped anchored machine and with `-fno-anchored-dfa`, linked into ...
-- **probes/** — design-measurement probe sources against libpcre2 (via fuzz/pcre2_abi.h), NOT part of `make test`; the reproducible evidence behind the extension design's ...
-- **spec_history/** — `make test-spec-history` (in `make test`): flags build history (dates, ADDENDUM, walkbacks, panel/ruling narrative, row-tag-opened paragraphs) in ...
-- **claudemd_size/** — `make test-claudemd-size` (in `make test`): `scripts/check_claudemd_size.sh --all` plus its sabotage self-test.
-- **plan_lint/** — `make test-plan-lint` (in `make test`): [PLAN-LINT] step 3. `scripts/plan_lint.sh` over docs/dev/plan.md (the one row format its Policy section defines; ...
-- **doc_lint/** — [DOC-INDEX] (design docs/design/doc_index_format.md): `run_doc_index.sh` (unit 1.0, NOT in `make test` yet) runs the decisions addendum census/owner-table gates and the per-extent control's plants; T1 adds `make test-doc-lint`.
-- **doc_lint/** — `make test-doc-lint` (in `make test`): [DOC-INDEX] T1 (D192). `scripts/entry --selftest` (routing, dormant profiles, `--over-cap` rounding, `--rev`) plus the real-tree `--over-cap` trailer; unit 1 adds doc_lint's decisions profile, T2 folds plan_lint in.
-- **spec_mod0/** — the ten module-0 invariant checks, written under D27 by an author denied `src/`, `docs/`, and the rest of `tests/` (`tests/probes/` and a black-box ...
-- **mech/** — GENERATES the sabotage-detection matrix ([MECH-1]) rather than hand-maintaining "disabling X fails N cases" figures, which have gone stale every time this ...
-- **rxtsource/** — [DD-13b.W1.1] INV-COMPAT: that growing the `.rxt` format changed no existing corpus file's meaning.
-- **definitions/** — [DD-13b.W1.3] the COMPOSITION IDENTITY PROOF (`make test-definitions`): pcrec's own corpus composing over a shared definitions file, and the check ...
-- **size/** — [ART-SIZE.1b]'s zero-cost artifact-size metrics log + corpus-level tripwire, riding `test-corpus`'s own compile pass (no `.rxt` corpus of its own — ...
-- **uprops/** — module `unicode-props` ([M5.0] stage 3): the structural and differential checks its corpus cannot make.
-- **oracle/** — the ORACLE INTERFACE + ANSWER STORE implementation (`docs/design/oracle_interface.md`, lane `orstore`): NOT a `.rxt` corpus and not part of `make test` — except `case_map_check.py`, which IS `make test-casemap` ([SUBST-CASE]); ...
-- **memfn/** — [MEMFN] pcrec's checks on the search-code kit (`memfn/`).
-- **utfcheck/** — [UTF-VALID] (D133): `make test-utfcheck`, the `-futf-check` / `-fstartpos-guard=align` differential against libpcre2 10.46's COMMITTED answers ...
-- **startset/** — [START-SET] (D148): `make test-startset`, the `start_set` fact's checks (C-SS\*, NULLABLE ⇒ start_set.nullable, the option witnesses), and the stage-2/3 ...
-- **utf8/** — the [M5.0] `utf8`-encoding corpus: D27-blinded (cell `utf8corpus`, authored against the pre-stage-2 tree) then PROMOTED (lane `utfprom`, 2026-09-05) against ...
-- **endmark/** — D164 B3, the match-end mark on `rev-end` (`docs/design/endmark.md` §R): `b3_rows.rxt` (libpcre2-generated, rides `test-corpus`), `run_b3_checks.sh` (`make` ...
-- **ci/** — [CI-SHARD] (lane cishard, 2026-10-13): the DECLARED shard table CI runs `make test` by (`cloud_test_shards.tsv`, via ci.yml calling cloud-test.yml), its control ...
-- **compound/** — [COMPOUND] (`docs/design/compound.md`, D163): `make test-compound`, the compound tool's build-step unit checks, through an internal driver that links ...
-- **findings/** — `[FINDINGS]`: since step B1 (lane `findb1`) a `make test` section (`make test-findings`, in `TEST_SECTIONS`).
-- **knowledge/** — `[KNOW-SRC]` K3 (lane ksrc23, 2026-10-17): ROUND-TRIP IDENTITY for the analysis kind (`make test-knowledge`, in `TEST_SECTIONS`; mech arm `knowledge`): ...
-- **kitproof/** — [KIT-VERIFY] Z2 (`docs/design/kit_notes/kit_proof.md` §6.3-§7): `make test-kitproof`, the `cover` row's checks on artifacts compiled through the test harness's ...
-- **checkers_d27/** — [CHECKERS] D27 cells (`make test-checkers-d27`).
-- **subst/** — [M4-SUBST] `make test-subst` (mech arm `subst`): the subst artifact (`docs/spec/subst_api.md`) — cells.tsv against `pcre2_substitute`, the generic arms, template refusals, the header contract; `make test-subst-d27`, the D27 corpus. See subst/CLAUDE.md.
-- **callouts/** — module `callouts` ([INLINE-C] 1b): `make test-callouts`; corpus + libpcre2 oracle, generated differential, driver checks. Own CLAUDE.md.
-- **code/** — module `code-c` ([INLINE-C] 2): `make test-code`; corpus + libpcre2 oracle, span helpers, grant/T2/fragment checks, card. Own CLAUDE.md.
-- **partlayout/** — [ENTRY-TABLE] E1 (`docs/design/compound_entries.md` rev 4 §3.6): `make test-partlayout`, the part-layout controls' checks — the INDEPENDENT EVALUATOR ...
+## Directories
 
-## Conventions
-
-.rxt format: comments (#), pattern blocks (pattern <regex>), and match/nomatch assertions (m/n with subject and expected span). See docs/testing.md for the full format spec. Run tests via `make test` or `bash tests/harness/run.sh [files...]`. Env vars: PCREC, CC, GENCFLAGS, KEEP=1 (preserve temp dir), VERBOSE=1 (per-test output). Opt-in env vars LINTGEN=1, CLANGGEN=1, CCACHE=1: see tests/NOTES.md "Harness env vars".
-
-Maintenance: update this file when subdirectories/test modules are added or removed.
-
-- Also (one-line entries for these are in the history file): `axes`, `core`.
-
-History (long narrative moved verbatim, not auto-injected): `docs/dev/history/claude_md/tests.md`.
-- **landwalk/** — [LANDWALK] stage 1: `landwalk.rxt`, the `landmark-walk` row's libpcre2-generated answer net (`gen_landwalk.py`); own CLAUDE.md.
-- **findall/** — [FINDALL-NEXT] `make test-findall`: the iterator vs libpcre2 global iteration, `global.rxt`; own CLAUDE.md.
+- lib/ — infrastructure shared by every suite.
+- harness/ — test runner (run.sh), driver template, python-re oracle.
+- base/ — base-tier .rxt corpus, every expectation verified against python3 re.
+- cli/ — CLI-surface and library-API tests.
+- reject/ — unsupported constructs fail cleanly, asserted per construct.
+- parse/ — checks on facts the parser computes but never emits.
+- registry/ — the SR-1 syntax construct table checked against the parser and libpcre2.
+- litscan/ — [OPT-LITSCAN] answer-level corpus.
+- revend/ — [OPT-REVEND] correctness corpus for end-pinned capture patterns.
+- island/ — [ENG-ISL] the VM's alternation island.
+- bench/ — throughput and compile-time budget regression suite (`make bench`).
+- resource/ — [M4.7b] what compiling a pattern costs (failure modes, limits).
+- known_fail/ — regressions asserting correct behaviour for deferred bugs; excluded from `make test`.
+- vm/ — the [M4.5b] backtracking VM engine's own tests.
+- codegen/ — structural assertions that optimizations are present in emitted code.
+- thread/ — two questions about threads, two scripts.
+- fuzz/ — PCRE2-oracle differential fuzzer.
+- classes/ — module `classes` corpus.
+- modifiers/ — module `modifiers` corpus.
+- named_groups/ — module `named-groups` corpus.
+- captures/ — [M4.5a] capture-group expectation corpus (`g`/`gp` lines).
+- possessify/ — [ENG-BREP] possessification rung: corpus, differential, mech.
+- rungselect/ — [ENG-BREP] reverse-deterministic rung, same three shapes.
+- counterk/ — [ENG-BREP] counter rung's differential against `-fno-counter`.
+- mrl/ — [M4.6d] minimum-remaining-length pruning.
+- prefilter/ — [M4.6f] the D46 close-out for the prefilter axis.
+- altcls/ — [OPT-ALTCLS] alternation-to-class normalization.
+- assertions/ — module `assertions` ([M6.2]): `\A \Z \z \b \B (?m) \G \K`.
+- atomic_groups/ — module `atomic-groups` ([M6.4.2]).
+- ucp/ — module `ucp` ([UCP] U1, U2).
+- clskit/ — [CLS-TREE] S1: the class-matcher kit (`make test-clskit`).
+- vars/ — module `vars` ([VAR] M10): `${name}` supplied by the caller.
+- backrefs/ — module `backrefs` ([M6.5.2]).
+- lookaround/ — module `lookaround` ([M6.6.2]).
+- recursion/ — module `recursion` ([DD-14]): subroutine calls and recursion.
+- encseam/ — [M5-SEAM] the encoding seam's behavioural suite.
+- offsetskip/ — [OPT-K] offset-k candidate-start skip, as answers.
+- anchored/ — [ENG-ABS] anchored match-here form, as answers.
+- probes/ — design-measurement probe sources against libpcre2; not in `make test`.
+- spec_history/ — `make test-spec-history`: no build history in the spec.
+- claudemd_size/ — `make test-claudemd-size`: `scripts/check_claudemd_size.sh` plus its self-test.
+- plan_lint/ — `make test-plan-lint`: [PLAN-LINT] over docs/dev/plan.md.
+- doc_lint/ — `make test-doc-lint`: [DOC-INDEX] checks (decisions census, entry self-test).
+- spec_mod0/ — the ten module-0 invariant checks, D27-blinded.
+- mech/ — generates the sabotage-detection matrix ([MECH-1]).
+- rxtsource/ — [DD-13b.W1.1] growing the .rxt format changed no existing file's meaning.
+- definitions/ — [DD-13b.W1.3] composition identity proof (`make test-definitions`).
+- size/ — [ART-SIZE.1b] artifact-size metrics log and tripwire.
+- uprops/ — module `unicode-props` ([M5.0] stage 3) structural and differential checks.
+- oracle/ — the oracle interface and answer store implementation (`make test-casemap` only).
+- memfn/ — [MEMFN] pcrec's checks on the search-code kit.
+- utfcheck/ — [UTF-VALID] `make test-utfcheck`.
+- startset/ — [START-SET] `make test-startset`.
+- utf8/ — the [M5.0] utf8-encoding corpus.
+- endmark/ — D164 B3 match-end mark on `rev-end`.
+- ci/ — [CI-SHARD] the declared shard table CI runs `make test` by.
+- compound/ — [COMPOUND] `make test-compound`.
+- findings/ — [FINDINGS] `make test-findings`.
+- knowledge/ — [KNOW-SRC] K3 round-trip identity (`make test-knowledge`).
+- kitproof/ — [KIT-VERIFY] Z2 `make test-kitproof`.
+- checkers_d27/ — [CHECKERS] D27 cells (`make test-checkers-d27`).
+- subst/ — [M4-SUBST] `make test-subst`: the subst artifact against `pcre2_substitute`.
+- subst-extended/ — module `subst-extended` cells ([M4-SUBST]).
+- callouts/ — module `callouts` ([INLINE-C] 1b): `make test-callouts`.
+- code/ — module `code-c` ([INLINE-C] 2): `make test-code`.
+- partlayout/ — [ENTRY-TABLE] E1 `make test-partlayout`.
+- landwalk/ — [LANDWALK] stage 1: the `landmark-walk` row's answer net.
+- findall/ — [FINDALL-NEXT] `make test-findall`: iterator vs libpcre2 global iteration.
+- axes/ — [CHK-2] the answer-identity sweep over every optimization axis (`make test-axes`).
+- core/ — unit checks on internal helpers that belong to no single feature.
+- examples/ — tests of the buildable `examples/` tree (`make test-examples`).
+- families/ — [FEAT-FAMILIES] pre-move differentials (quoting, named groups).
+- growth/ — [GROWTH-SWEEP] extreme depth, length and memory cells.
+- quoting/ — module `quoting` (`\Q...\E`) corpus, D27-blinded.

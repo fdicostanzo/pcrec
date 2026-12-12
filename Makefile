@@ -1515,7 +1515,7 @@ test-utfcheck: all
 # what src/gen/ and src/enc/ actually spell (tests/memfn/search_vocab.tsv).
 # Static half reads src/ and runs no binary (about a second); the dynamic
 # half (rule 2, R4c) compiles a corpus pass with a TRACED copy of the compiler
-# once a pcrec function calls the kit, hence `all`. See tests/memfn/CLAUDE.md.
+# once a pcrec function calls the kit, hence `all`. See tests/memfn/NOTES.md.
 test-memfn-manifest: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-memfn-manifest.ran"; fi
 	CC="$(CC)" bash tests/memfn/run_site_manifest.sh

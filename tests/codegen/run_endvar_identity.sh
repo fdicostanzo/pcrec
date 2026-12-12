@@ -214,7 +214,7 @@ fi
 #
 # So: a `\z` pattern that agrees must be one the DFA never compiled, and the
 # artifact says which engine it is in its own `RX_ENGINE` stamp (VM artifacts
-# only — a DFA artifact carries no such line, src/gen/CLAUDE.md). That is a
+# only — a DFA artifact carries no such line, src/gen/NOTES.md). That is a
 # DIFFERENT fact from the one being measured here, which is why reading it to
 # explain a non-difference is legitimate and reading `dfa_has_endvar` would
 # not be.

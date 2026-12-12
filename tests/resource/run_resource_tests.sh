@@ -1409,7 +1409,7 @@ echo
 # ---------------------------------------------------------------------------
 # Section 2b — [REVW.U L8-F6(b)] A DARWIN-VIABLE POSITIVE CONTROL for K7's
 # own promise ("pcrec is a library, and aborting kills the caller's process"
-# — src/core/CLAUDE.md): runs UNCONDITIONALLY on both platforms, never
+# — src/core/NOTES.md): runs UNCONDITIONALLY on both platforms, never
 # `uname`-gated, because it needs no `ulimit -v` at all.
 #
 # Section 2 above is the ONLY positive control this discipline had, and it

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """[K155] no heap builder lives across a refusal: the compile path's builder census as a gate.
 
-THE RULE (src/core/CLAUDE.md): a builder that can be interrupted by
+THE RULE (src/core/NOTES.md): a builder that can be interrupted by
 `pcrec_ctx_fail`/`pcrec_ctx_nomem` is arena-backed, because a refusal
 longjmps to compile_driver's FAIL setjmp and only the compile's arena and the
 Job's own buffers are freed there (job_cleanup). A heap builder live at that
@@ -26,7 +26,7 @@ reason (EXCLUDED below), so a new layer cannot go unscanned.
 src/dump IS NOT SCANNED, and not because it runs outside a compile: its two
 hooks (facts_dump.c `fd_hook`, callouts_dump.c `lc_hook`) run INSIDE
 compile_driver with heap StrBufs live. They are safe by the CALLER-OWNS rule
-(src/core/CLAUDE.md): a hook's builders belong to the hook's caller, which
+(src/core/NOTES.md): a hook's builders belong to the hook's caller, which
 frees them when compile_driver returns nonzero, and the longjmp never leaves
 compile_driver. The rest of src/dump renders after the pipeline returns.
 

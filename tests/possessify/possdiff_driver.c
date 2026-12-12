@@ -50,7 +50,7 @@
 /* Two artifacts, two prefixes, ONE translation unit. That is a real property
  * being exercised rather than a convenience: the fixed ABI types are emitted
  * under a prefix-INDEPENDENT include guard precisely so differently-prefixed
- * headers can share a TU (src/gen/CLAUDE.md, D44/A-2, and the R21 panel's
+ * headers can share a TU (src/gen/NOTES.md, D44/A-2, and the R21 panel's
  * measurement that a per-prefix guard fails this exact case). */
 #include "pa.h"
 #include "pb.h"
