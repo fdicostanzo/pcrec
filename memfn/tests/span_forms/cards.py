@@ -134,6 +134,8 @@ CC = os.environ.get("CC", "gcc")
 GRID = [0, 1, 2, 4, 8, 16, 24, 32, 64]
 GRID_TOP = 64
 SIMD = "-fmemfn-simd=x86-64-v3"
+SIMD_A64 = "-fmemfn-simd=armv8-a"       # C6-N's SIMD switch (NEON V, neon_v.md §6.2): the Darwin / arm64 layers' flag
+IS_DARWIN = sys.platform == "darwin"    # the box the a64 cards (C6N, C6Ni, C6Nc) time on: the Mac (neon_v.md §6.5)
 CLANG = os.environ.get("CLANG", "clang")
 # THE LAYER TABLE (R-47 U5; review r79 F3, F13): one row per layer, every fact of a layer a DECLARED COLUMN, never read off
 # its name: the pcrec flags (the SIMD switch), the COMPILER (a row of COMPILERS, below: its command), the optimization
@@ -149,7 +151,14 @@ LAYER = {
     "on":        ([SIMD], "gcc",   "-O2", "gcc"),
     "off-clang": ([],     "clang", "-O2", "clang"),
     "off-os":    ([],     "gcc",   "-Os", "gcc-Os"),
+    # C6-N's layers (NEON V unit N4, neon_v.md §6.2; the Mac, gcc-16 and Apple clang): the arm64 SIMD switch, the same
+    # compilers and level; their pool alignment variants are the a64 rows of ALIGNS (the x86 `-mtune-ctrl` and `-mllvm
+    # -x86-...` spellings do not exist there)
+    "on-a64":       ([SIMD_A64], "gcc",   "-O2", "gcc-a64"),
+    "off-a64":      ([],         "gcc",   "-O2", "gcc-a64"),
+    "on-a64-clang": ([SIMD_A64], "clang", "-O2", "clang-a64"),
 }
+A64_LAYERS = ("on-a64", "off-a64", "on-a64-clang")
 LAYERS = {ly: LAYER[ly][0] for ly in ("off", "on")}     # C1-C5's layers
 
 # ---- the rule's statistical constants (r45_reply rev 11 §3 "The floor `f`", "Void") ----------
@@ -259,7 +268,18 @@ CLANG_ALIGN_OFF = ["-fno-align-functions", "-mllvm", "-x86-experimental-pref-inn
 ALIGN_OS_ON = ["-falign-functions=16", "-falign-loops=16", "-falign-jumps=16", "-falign-labels=16"]
 # THE COMPILER ROWS and THE ALIGNMENT ROWS the layer table names (variant v takes the row's [v % 2])
 COMPILERS = {"gcc": CC, "clang": CLANG}
-ALIGNS = {"gcc": ALIGN_VARIANTS, "clang": ([], CLANG_ALIGN_OFF), "gcc-Os": ([], ALIGN_OS_ON)}
+# The a64 rows (UNMEASURED DEFAULT, accepted by `dry`'s pool proof exactly as the x86 rows are): gcc on aarch64 has no
+# `-mtune-ctrl=^align_tight_loops` (an x86 tuning control) and its alignment-OFF switches change nothing there (the default
+# function alignment is 32 B, which snaps the prelude's 16-B moves back: the pool refusal's 32-B half fired on 11 of 54 pools),
+# so BOTH variants pin functions to 16 B and the odd one aligns loops, jumps and labels to 16 B as well; Apple
+# clang's odd variant turns alignment ON instead (Apple clang has no `-align-loops` and aligns nothing by default on arm64, so the
+# switches-off list would build the default layout again, as -Os's does on x86): functions to 16 B, every non-fall-through block
+# (a loop head) to 16 B (functions to 32 B would snap the prelude's 16-B moves back: the 32-B half of the pool refusal).
+A64_GCC_ALIGN_EVEN = ["-falign-functions=16"]
+A64_GCC_ALIGN_ODD = ["-falign-functions=16", "-falign-loops=16", "-falign-jumps=16", "-falign-labels=16"]
+A64_CLANG_ALIGN_OFF = ["-falign-functions=16", "-mllvm", "-align-all-nofallthru-blocks=4"]
+ALIGNS = {"gcc": ALIGN_VARIANTS, "clang": ([], CLANG_ALIGN_OFF), "gcc-Os": ([], ALIGN_OS_ON),
+          "gcc-a64": (A64_GCC_ALIGN_EVEN, A64_GCC_ALIGN_ODD), "clang-a64": ([], A64_CLANG_ALIGN_OFF)}
 
 
 def layer_flags(layer):
@@ -269,7 +289,12 @@ def layer_flags(layer):
 
 def layer_simd(layer):
     """1 iff the layer compiles with the SIMD switch on (read off its flags, never its name)."""
-    return SIMD in LAYER[layer][0]
+    return any(x.startswith("-fmemfn-simd=") for x in LAYER[layer][0])
+
+
+def layer_target(layer):
+    """The SIMD target the layer names (`-fmemfn-simd=<target>`'s value: x86-64-v3, armv8-a), or None at a SIMD-off layer."""
+    return next((x.split("=", 1)[1] for x in LAYER[layer][0] if x.startswith("-fmemfn-simd=")), None)
 
 
 def cc_of(layer):
@@ -299,7 +324,7 @@ def align_variants_of(layer):
 # own first pass's complement (and H64.b's re-time is then H64's re-time's complement). The prelude's upper bits (the
 # multiple of 64) come from the salted hash as before. `time --prepare` PROVES the disjointness on the built descriptors
 # (pool_disjoint_refusal) and refuses a pool that is not.
-POOL_SALT = {"H64.b": "aa"}
+POOL_SALT = {"H64.b": "aa", "V-body": "vbody"}
 RETIME_SALT = "retime"
 REDRAW_MAX = 64        # a re-time pool's prelude redraws (exe identity, below) before the pool is REFUSED (r80 CHECKS-9)
 # TEST-ONLY plants (`time --prepare --plant NAME`; empty otherwise, and a manifest prepared under one is refused by
@@ -347,7 +372,7 @@ def arm_pool(key, layer, arm, retime=0):
     aligns = align_variants_of(layer)
     if not retime:
         return pool_variants(key, aligns, pool_salt(arm), pool_shift(arm))
-    first = {(pre, tuple(fl)) for a in ("V",) + tuple(POOL_SALT)
+    first = {(pre, tuple(fl)) for a in ("V", "V-N") + tuple(POOL_SALT)
              for _v, pre, fl in pool_variants(key, aligns, pool_salt(a), pool_shift(a))}
     for t in range(REDRAW_MAX):
         pool = pool_variants(key, aligns, pool_salt(arm, retime) + ("|redraw%d" % t if t else ""), pool_shift(arm, retime))
@@ -387,10 +412,13 @@ def arm_flags(arm):
     if arm == "aa":
         return HARNESS, []
     # C6's arms (R-47 U5): ONE shipped binary, V the default compile, H64 the deny; H64.b is the A/A arm (H64's text)
-    if arm == "V":
+    if arm in ("V", "V-N"):
         return PCREC, []
     if arm == "H64":
         return PCREC, ["--memfn=no-span-vector"]
+    # C6-N's V-body arm (neon_v.md §6.2): the wrapper + `__body`, today's arm64 SIMD-on artifact: the change's own deny
+    if arm == "V-body":
+        return PCREC, ["--memfn=no-span-vector-q16"]
     raise SystemExit("cards: unknown arm %r" % arm)
 
 
@@ -483,7 +511,8 @@ def method_of(regime):
 # ---- the cards (r45_reply rev 11 §3 "The cards"; kit-grid@7) ---------------------------------
 FINITE = ["h%d" % h for h in GRID]
 CARD_ROWS = {"C1": "span_cross", "C2": "span_pop", "C3": "span_long", "C4": "span_size",
-             "C5": "span_engine", "C6": "span_vector", "C6c": "span_vector"}
+             "C5": "span_engine", "C6": "span_vector", "C6c": "span_vector", "C6N": "span_vector_neon",
+             "C6Ni": "span_vector_neon", "C6Nc": "span_vector_neon"}
 CARDS = [
     # card, patterns, arms, regimes, layers, kind
     ("C1", ["hex24", "dig24", "hex32", "dig32"], ["I"] + FINITE, REGIMES, ["off", "on"], "time"),
@@ -505,9 +534,20 @@ CARDS = [
     # where the census said the SIMD-off machine code differs (§2.2.1 `wrap-clang`, ANSWERED by add. 5). NOT covered: clang
     # -O3 (no bench arm), the bench's -fPIC shared-object build (every cell is a non-PIC executable): named gaps
     ("C6c", C6_REAL, ["V", "H64", "H64.b"], REGIMES, ["off-clang", "off-os"], "time"),
+    # C6-N `span_vector_neon` (NEON V unit N4, kit-grid@9, neon_v.md §6.1-§6.2; UNMEASURED; the Mac's, never `run`'s): the
+    # SAME population as C6 (§6.1), on the Mac, the SIMD layer `on-a64` (-fmemfn-simd=armv8-a, gcc-16 -O2) with four arms:
+    # V-N (the default compile: the subject), H64 (`--memfn=no-span-vector`: THE reference), H64.b (H64's A/A on its own
+    # pool) and V-body (`--memfn=no-span-vector-q16`: the wrapper + `__body`, today's arm64 SIMD-on artifact; H64's checked A/A
+    # and the trigger's second operand). C6Ni (`off-a64`, SIMD off: V-off / H64-off, the IDENTITY CHECKS) and C6Nc
+    # (`on-a64-clang`: V-N-clang / H64-clang, the compiler axis) are REPORTED, never gated (§6.2), two arms each
+    ("C6N", C6_REAL + C6_BOUND + [p[0] for p in C6_F2_DIFFERS], ["V-N", "H64", "H64.b", "V-body"], REGIMES, ["on-a64"], "time"),
+    ("C6Ni", C6_REAL + C6_BOUND + [p[0] for p in C6_F2_DIFFERS], ["V-N", "H64"], REGIMES, ["off-a64"], "time"),
+    ("C6Nc", C6_REAL, ["V-N", "H64"], REGIMES, ["on-a64-clang"], "time"),
 ]
 CARD_PATS = {c[0]: c[1] for c in CARDS}
 C6_CARDS = ("C6", "C6c")                # timed by `time` (U6), in a window main clears: no step of `run` reads it
+C6N_CARDS = ("C6N", "C6Ni", "C6Nc")     # NEON V's (unit N4): timed on the Mac by `time` (the Darwin path); `cells()` omits them unless named
+C6N_GATED = "C6N"                       # the one card whose verdict gates (C6Ni, C6Nc are reported: neon_v.md §6.2)
 STEP1 = ("C1", "C2", "C5", "AA")       # `run`: before h* exists
 STEP2B = ("C3", "C4")                   # `c3 H`: after the rule froze h* (rev 7, F4)
 
@@ -518,7 +558,7 @@ def regimes_of(card, pat, regs):
     byte; at k + 1 > 255, c6_hex1001, the shift table caps at 255 and the plain near-miss already calls it at failing depths
     0..745, so no near-miss-in cell is built; every other cell is `regs`)."""
     site = C6_SITE.get(pat)
-    return regs + [NMI] if card in C6_CARDS and site and site[0] == "window" and site[1] + 1 <= 255 else regs
+    return regs + [NMI] if card in C6_CARDS + C6N_CARDS and site and site[0] == "window" and site[1] + 1 <= 255 else regs
 
 
 def cells(hstar=GRID_TOP, cards=None):
@@ -527,6 +567,8 @@ def cells(hstar=GRID_TOP, cards=None):
     out = []
     for card, pats, arms, regs, layers, kind in CARDS:
         if cards is not None and card not in cards:
+            continue
+        if cards is None and card in C6N_CARDS:     # the a64 cards are the Mac's: named, never the default population
             continue
         for p in pats:
             seen = []
@@ -797,8 +839,14 @@ WINDOW_SH_RE = re.compile(rb"_mf[0-9]+_sh\[")            # D-hors's shift table:
 C_COMMENT_RE = re.compile(rb"/\*.*?\*/", re.S)
 
 
+def family_simd(layer):
+    """The SIMD switch of the layer's FAMILY (SIMD_A64 for the a64 layers, SIMD for every other): the target whose level the
+    layer's texts are checked against, a SIMD-off layer included (its V text must name no level of that family)."""
+    return SIMD_A64 if layer in A64_LAYERS else SIMD
+
+
 @functools.lru_cache(None)
-def v_level():
+def v_level(simd=SIMD):
     """(stamp, vw) of the level the SIMD layer renders V at: the widest level SIMD's target admits, READ from the kit's own
     listing (tests/memfn/simd_levels.c built against BUILD's libpcrec.a with CC, read by tests/memfn/target_text.py), never
     a `w32` literal (neon_v.md §8.4, r212 N2-7)."""
@@ -812,7 +860,7 @@ def v_level():
     if r.returncode:
         sys.exit("cards: the levels dumper does not build: %s" % r.stderr.decode()[:300])
     levels, targets = target_text.read_table(dmp)
-    tname = SIMD.split("=", 1)[1]
+    tname = simd.split("=", 1)[1]
     t = [x for x in targets if x["name"] == tname]
     adm = target_text.admitted(t[0], levels) if len(t) == 1 else []
     if not adm:
@@ -821,15 +869,15 @@ def v_level():
     return top["stamp"].encode(), int(top["vw"])
 
 
-def v_block_b(k):
+def v_block_b(k, simd=SIMD):
     """B at a stretch of k bytes: the V level's rule, vw if k >= vw else 16 (neon_v.md §3.4)."""
-    vw = v_level()[1]
+    vw = v_level(simd)[1]
     return vw if k >= vw else 16
 
 
-def v_lvl_re():
+def v_lvl_re(simd=SIMD):
     """The selector's call of its level function, `_vs<j>__<s>(`, with the dumper's stamp."""
-    return re.compile(rb"_vs[0-9]+__" + re.escape(v_level()[0]) + rb"\(")
+    return re.compile(rb"_vs[0-9]+__" + re.escape(v_level(simd)[0]) + rb"\(")
 
 
 def _fn_text(t, name):
@@ -852,9 +900,10 @@ def check_c6_texts(items, site=None):
     Comments are stripped first. A defect is a text the card would time as what it is not. Returns (failures, pairs read)."""
     site = C6_SITE if site is None else site
     bad = []
-    stamp, lvl_re = v_level()[0], v_lvl_re()
     for pat, layer, v, d in items:
-        tag = "C6 %s %s" % (pat, layer)
+        fs = family_simd(layer)
+        stamp, lvl_re = v_level(fs)[0], v_lvl_re(fs)
+        tag = "%s %s %s" % ("C6-N" if layer in A64_LAYERS else "C6", pat, layer)
         v, d = C_COMMENT_RE.sub(b"", v), C_COMMENT_RE.sub(b"", d)
         if v == d:
             bad.append("%s: V and H64 render ONE text (an A/A cell by construction: the deny is ignored, or the stretch is "
@@ -878,9 +927,9 @@ def check_c6_texts(items, site=None):
             else:
                 m = V_LOOP_RE.search(lvldef)
                 k = site.get(pat, ("-", -1))[1]
-                if not m or int(m.group(2)) != k or int(m.group(1)) != v_block_b(k) or m.group(1) != m.group(3):
+                if not m or int(m.group(2)) != k or int(m.group(1)) != v_block_b(k, fs) or m.group(1) != m.group(3):
                     bad.append("%s: the block loop %s is not C6_SITE's k %d at B %d" % (
-                        tag, m.group(0).decode() if m else "(none)", k, v_block_b(k)))
+                        tag, m.group(0).decode() if m else "(none)", k, v_block_b(k, fs)))
         else:
             if not (sel and name + b"__body(" in sel) or lvl_re.search(v):
                 bad.append("%s: arm V's selector does not call `__body` alone at a layer that admits no level" % tag)
@@ -891,11 +940,47 @@ def check_c6_texts(items, site=None):
 
 
 def check_c6(rundir, cl):
-    """check_c6_texts over every C6 (pattern, layer) of `cl`'s artifacts. Returns (failures, pairs read)."""
-    items = [(pat, layer, open(artifact(rundir, pat, "V", layer), "rb").read(),
+    """check_c6_texts over every C6 / C6-N (pattern, layer) of `cl`'s artifacts (V-N is the a64 cards' V arm); a card with a
+    V-body arm also passes check_c6n_body. Returns (failures, pairs read)."""
+    items = [(pat, layer, open(artifact(rundir, pat, "V-N" if layer in A64_LAYERS else "V", layer), "rb").read(),
               open(artifact(rundir, pat, "H64", layer), "rb").read())
-             for pat, layer in sorted({(c[1], c[4]) for c in cl if c[0] in C6_CARDS})]
-    return check_c6_texts(items)
+             for pat, layer in sorted({(c[1], c[4]) for c in cl if c[0] in C6_CARDS + C6N_CARDS})]
+    bad, n = check_c6_texts(items)
+    bodies = sorted({(c[1], c[4]) for c in cl if c[2] == "V-body"})
+    b2 = check_c6n_body([(pat, layer, open(artifact(rundir, pat, "V-N", layer), "rb").read(),
+                          open(artifact(rundir, pat, "V-body", layer), "rb").read(),
+                          open(artifact(rundir, pat, "H64", layer), "rb").read()) for pat, layer in bodies])
+    return bad + b2, n
+
+
+def check_c6n_body(items):
+    """C6-N's V-body arm check over [(pattern, layer, V-N's text, V-body's text, H64's text)] (neon_v.md §6.2: V-body is
+    `--memfn=no-span-vector-q16`, the wrapper + `__body`, today's arm64 SIMD-on artifact, a CHECKED A/A of H64 that differs from
+    H64 only by the wrapper). Comments stripped. Per pair: V-body differs from V-N (the deny is not ignored: V-N's text
+    carries the level function, V-body's does not); V-body carries `__body` and ONE selector, the site calls the selector and
+    the selector calls `__body` ALONE (no level function); V-body differs from H64 (it keeps the wrapper); and the sites
+    kind (window or scan) is the same as V-N's. Returns the failures."""
+    bad = []
+    for pat, layer, vn, vb, h in items:
+        tag = "C6-N V-body %s %s" % (pat, layer)
+        vn, vb, h = (C_COMMENT_RE.sub(b"", x) for x in (vn, vb, h))
+        lvl_re = v_lvl_re(family_simd(layer))
+        if vb == vn:
+            bad.append("%s: V-body and V-N render ONE text (the deny is ignored)" % tag)
+        if lvl_re.search(vb):
+            bad.append("%s: DENY IGNORED: V-body carries the level function" % tag)
+        names = sorted({m.group(1) for m in V_SELDEF_RE.finditer(vb) if b"__" not in m.group(1)})
+        if not V_BODY_RE.search(vb) or len(names) != 1:
+            bad.append("%s: V-body carries no wrapper (`__body` and ONE selector; selectors %s)" % (tag, names))
+            continue
+        sel = _fn_text(vb, names[0])
+        if not (sel and names[0] + b"__body(" in sel):
+            bad.append("%s: V-body's selector does not call `__body`" % tag)
+        if vb == h:
+            bad.append("%s: V-body and H64 render ONE text (V-body lost its wrapper)" % tag)
+        if (WINDOW_SH_RE.search(vb) is None) != (WINDOW_SH_RE.search(vn) is None):
+            bad.append("%s: V-body's site kind is not V-N's" % tag)
+    return bad
 
 
 # THE REACH BUILD (c6_rule.md N/A; review r79 F4): the span calls of ONE UNTIMED pass of a C6 cell, read from an
@@ -903,16 +988,58 @@ def check_c6(rundir, cl):
 # level; never a timed arm. A cell reading 0 is N/A.
 def c6_reach(rundir, pat, layer, regime, n):
     """The span calls of one untimed pass of V's (pat, layer) text over the regime's subject."""
-    v = open(artifact(rundir, pat, "V", layer), "rb").read().decode("latin-1")
+    return c6_reach_depth(rundir, pat, layer, regime, n)[0]
+
+
+# THE FAILING-DEPTH HISTOGRAM (neon_v.md §6.3; r214 N4-11; c6n_rule.md RECORD): a NEW instrumented build, beside the reach
+# counter (which counts selector calls only): V-N's block loop `for (; i + B < K; i += B) if (!<blk>(..)) return 0; return
+# <blk>(.. K - B ..);` gets a counter at EACH failure point, so the RECORD says where the span calls fail (bucket j: the
+# j-th block failed, bytes from 16 j; the last bucket HIT: every block passed), "near-miss" read by depth, never by name.
+# Only a layer whose V text has the block loop (a SIMD layer) has a histogram; a scalar `__body` has none ("-").
+DEPTH_LOOP_RE = re.compile(r"for \(; i \+ ([0-9]+) < ([0-9]+); i \+= ([0-9]+)\) if \(!([A-Za-z0-9_]+)\(([^;\n]*)\)\) return 0;\n"
+                           r"(\s*)return ([A-Za-z0-9_]+)\(([^;\n]*)\);")
+DEPTH_MAX = 128
+
+
+def depth_instrument(src):
+    """V's selector-level text `src` with the failing-depth counters planted, or None when the text has no block loop (a
+    scalar layer). Raises on a block loop it cannot read exactly (the instrumented build must never time a text it did not
+    read). The histogram `c6_depth[0..nb]` (nb blocks: nb - 1 full-loop trips plus the tail block; slot nb is HIT)."""
+    m = DEPTH_LOOP_RE.search(src)
+    if not m:
+        return None
+    b, k, step, blk, a1, ind, blk2, a2 = m.groups()
+    if b != step or blk != blk2:
+        raise RuntimeError("the block loop's text is not the one the depth instrument reads: %s" % m.group(0)[:120])
+    b, k = int(b), int(k)
+    nb = len(range(0, k - b, b)) + 1     # the full-loop trips (i + b < k, i = 0, b, 2b ..) + the tail block
+    rep_ = ("for (; i + %d < %d; i += %d) if (!%s(%s)) { c6_depth[i / %d]++; return 0; }\n" % (b, k, int(step), blk, a1, b)
+            + "%sif (!%s(%s)) { c6_depth[%d]++; return 0; }\n%sc6_depth[%d]++; return 1;" % (ind, blk, a2, nb - 1, ind, nb))
+    return src[:m.start()] + rep_ + src[m.end():], nb
+
+
+def c6_reach_depth(rundir, pat, layer, regime, n):
+    """(span calls, failing-depth histogram or None) of one untimed pass of V's (pat, layer) text over the regime's subject:
+    ONE instrumented build holds the call counter AND the depth counters (never a timed arm)."""
+    v = open(artifact(rundir, pat, "V-N" if layer in A64_LAYERS else "V", layer), "rb").read().decode("latin-1")
     defs = [m for m in re.finditer(r"int ([A-Za-z0-9_]+_vs[0-9]+)\(const unsigned char \*[^\n]*\n\{\n", v)
             if "__" not in m.group(1)]
     if len(defs) != 1:
         raise RuntimeError("reach %s %s: %d selector definitions, not one" % (pat, layer, len(defs)))
     m = defs[0]
+    inst = depth_instrument(v) if layer_simd(layer) else None
+    nb = 0
+    if inst is not None:
+        v, nb = inst
+        m = next(x for x in re.finditer(r"int ([A-Za-z0-9_]+_vs[0-9]+)\(const unsigned char \*[^\n]*\n\{\n", v)
+                 if "__" not in x.group(1))
     src = v[:m.end()] + "    c6_reach_n++;\n" + v[m.end():]
-    tu_src = ("#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\nstatic unsigned long long c6_reach_n;\n" + src
+    out_depth = ("{ fprintf(stderr, \"DEPTH\"); for (int q = 0; q <= %d; q++) fprintf(stderr, \" %%llu\", c6_depth[q]); "
+                 "fprintf(stderr, \"\\n\"); }" % nb) if nb else ""
+    tu_src = ("#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\nstatic unsigned long long c6_reach_n;\n"
+              "static unsigned long long c6_depth[%d];\n" % DEPTH_MAX + src
               + "\n" + DRIVER + "\n__attribute__((destructor)) static void c6_reach_out(void) "
-              "{ fprintf(stderr, \"REACH %llu\\n\", c6_reach_n); }\n")
+              "{ fprintf(stderr, \"REACH %llu\\n\", c6_reach_n); " + out_depth + " }\n")
     key = _h(tu_src, cc_ident(cc_of(layer)), opt_of(layer))
     exe = os.path.join(rundir, "reach", "r_%s" % key)
     if not os.path.exists(exe):
@@ -932,7 +1059,12 @@ def c6_reach(rundir, pat, layer, regime, n):
     got = re.search(r"REACH ([0-9]+)", t.stderr)
     if t.returncode or not got:
         raise RuntimeError("reach %s %s %s: rc %d %s" % (pat, regime, layer, t.returncode, (t.stdout + t.stderr).strip()[-300:]))
-    return int(got.group(1))
+    dep = re.search(r"DEPTH((?: [0-9]+)+)", t.stderr)
+    hist = [int(x) for x in dep.group(1).split()] if dep else None
+    if hist is not None and sum(hist) != int(got.group(1)):
+        raise RuntimeError("reach %s %s %s: the depth histogram %s sums to %d, the call counter read %s" % (
+            pat, regime, layer, hist, sum(hist), got.group(1)))
+    return int(got.group(1)), hist
 
 
 def _tmp(p):
@@ -1000,12 +1132,15 @@ def search_addr(exe):
     r = subprocess.run(["nm", exe], capture_output=True, text=True, timeout=60)
     for ln in r.stdout.splitlines():
         f = ln.split()
-        if len(f) == 3 and f[2] == PREFIX + "_search":
+        if len(f) == 3 and f[2] in (PREFIX + "_search", "_" + PREFIX + "_search"):
             return int(f[0], 16)
     return None
 
 
 BRANCH_RE = re.compile(r"^\s*([0-9a-f]+):\s+j[a-z]+\s+([0-9a-f]+) <")
+# arm64 (Apple objdump, Mach-O): `<addr>: <TAB>b.ne<TAB>0x<target> <sym+off>`; the branch mnemonics: b, b.<cond>, cbz, cbnz, tbz,
+# tbnz (the target is the last operand)
+BRANCH_A64_RE = re.compile(r"^\s*([0-9a-f]+):\s+(?:b|b\.[a-z]+|cbn?z|tbn?z)\s+(?:[^\n]*?[ ,])?0x([0-9a-f]+) <")
 
 
 def layout_of(exe):
@@ -1016,12 +1151,21 @@ def layout_of(exe):
     at = search_addr(exe)
     if at is None:
         return None
-    r = subprocess.run(["objdump", "-d", "--no-show-raw-insn", "--disassemble=%s_search" % PREFIX, exe],
+    a64 = IS_DARWIN
+    # on arm64 the matcher may be OUT OF LINE behind a one-branch `rxa_search` (Apple clang: `b _rxa__search`), so the hot
+    # loops are read from both symbols; a loop head is the target of a backward branch inside the function holding it
+    syms = ("_%s_search,_%s__search" % (PREFIX, PREFIX)) if a64 else None
+    r = subprocess.run(["objdump", "-d", "--no-show-raw-insn",
+                        ("--disassemble-symbols=" + syms) if a64 else "--disassemble=%s_search" % PREFIX, exe],
                        capture_output=True, text=True, timeout=120)
-    heads = set()
+    heads, start = set(), at
     for ln in r.stdout.splitlines():
-        m = BRANCH_RE.match(ln)
-        if m and int(m.group(2), 16) < int(m.group(1), 16) and int(m.group(2), 16) >= at:
+        h = re.match(r"^([0-9a-f]+) <[^>]*>:$", ln)
+        if h:
+            start = int(h.group(1), 16)
+            continue
+        m = (BRANCH_A64_RE if a64 else BRANCH_RE).match(ln)
+        if m and int(m.group(2), 16) < int(m.group(1), 16) and int(m.group(2), 16) >= start:
             heads.add(int(m.group(2), 16) - at)
     return at, tuple(sorted(heads))
 
@@ -1080,13 +1224,18 @@ def pool_refusal(lay):
 # H64's in each pass (r79 F2: the A/A moves the same layout axis as V vs H64), and every re-time pool vs its own first pass.
 C6_DISJOINT = ((("H64", 0), ("H64.b", 0)), (("H64", 1), ("H64.b", 1)),
                (("V", 0), ("V", 1)), (("H64", 0), ("H64", 1)), (("H64.b", 0), ("H64.b", 1)))
+# C6-N's pairs (neon_v.md §6.2, r214 N4-4: "V-body joins C6_DISJOINT"): the same, V-N for V, V-body against its own re-time,
+# and every arm's RE-READ pool (round 2, c6n_rule.md POPULATION: fresh, "never the first pass's") against its first pass
+C6N_DISJOINT = ((("H64", 0), ("H64.b", 0)), (("H64", 1), ("H64.b", 1)), (("V-N", 0), ("V-N", 1)), (("H64", 0), ("H64", 1)),
+                (("H64.b", 0), ("H64.b", 1)), (("V-body", 0), ("V-body", 1)), (("V-N", 0), ("V-N", 2)),
+                (("H64", 0), ("H64", 2)), (("H64.b", 0), ("H64.b", 2)), (("V-body", 0), ("V-body", 2)))
 
 
-def pool_disjoint_refusal(lays):
+def pool_disjoint_refusal(lays, pairs=None):
     """`lays` {(arm, retime): {v: built layout descriptor (pool_proof's)}} of ONE (pattern, layer) -> the refusal text when a
     C6_DISJOINT pair shares a built layout, or is not both present, else None."""
     why = []
-    for x, y in C6_DISJOINT:
+    for x, y in (C6_DISJOINT if pairs is None else pairs):
         if x not in lays or y not in lays:
             why.append("%s/%d vs %s/%d: a pool was not proved" % (x + y))
             continue
@@ -1256,8 +1405,14 @@ def prepare_cell(rundir, cell, n, retime=0):
     for v in range(POOL_SIZE):
         exe, _a = build_cell(rundir, pat, cell[2], cell[4], v, retime)
         _exec([exe, sp, code, k, s], cell)
-        out.append(["taskset", "-c", CPU, exe, sp, code, k, s])
+        # the Mac has no taskset (neon_v.md §6.5 DARWIN: no pin); the a64 layers' argv is the bare exe
+        out.append(([] if cell[4] in A64_LAYERS else ["taskset", "-c", CPU]) + [exe, sp, code, k, s])
     return out
+
+
+def argv_exe(argv):
+    """The exe of a timed argv: `taskset -c CPU exe ...` on the dev box, the bare `exe ...` on the Mac (no pin there)."""
+    return argv[3] if argv[:1] == ["taskset"] else argv[0]
 
 
 def timed_launch(argv, cell, env):
@@ -1317,7 +1472,7 @@ def time_cells(rundir, cl, path, with_approx=True, retime=0, launch=None, stop=N
                             launches[c].append(x)
                             drawn[c].append(v)
                             if c6:
-                                ran[c].append(exe_id(argv[c][v][3]))
+                                ran[c].append(exe_id(argv_exe(argv[c][v])))
                     except GateFail as e:
                         out[c] = row_line(c, "gatefail" if c6 else "void", note=str(e))
                     except Exception as e:      # noqa: BLE001 -- the arm is void, re-run once (F7)
@@ -1936,9 +2091,9 @@ def cmd_c6decide(args):
     return 4 if any(d["notrun"] for d in dec.values()) or info["retime_notrun"] else 0
 
 
-def c6_form_hash(rundir):
-    """mf_form_hash("span-vector") of the FROZEN build's kit: tests/memfn/arm_fixtures.c linked against BUILD's
-    libpcrec.a (its `--hash` FORM line)."""
+def c6_form_hash(rundir, form="span-vector"):
+    """mf_form_hash(`form`) ("span-vector"; C6-N: "span-vector-q16") of the FROZEN build's kit: tests/memfn/arm_fixtures.c linked
+    against BUILD's libpcrec.a (its `--hash` FORM line)."""
     fx = os.path.join(rundir, "fx", "arm_fixtures")
     compile_gate("the form-hash driver")
     os.makedirs(os.path.dirname(fx), exist_ok=True)
@@ -1950,9 +2105,9 @@ def c6_form_hash(rundir):
     os.replace(_tmp(fx), fx)
     for x in subprocess.run([fx, "--hash"], capture_output=True, text=True, timeout=120).stdout.splitlines():
         f = x.split("\t")
-        if f[:2] == ["FORM", "span-vector"] and f[2] == "0":
+        if f[:2] == ["FORM", form] and f[2] == "0":
             return f[3]
-    raise SystemExit2("cards: time: arm_fixtures --hash printed no FORM line for span-vector")
+    raise SystemExit2("cards: time: arm_fixtures --hash printed no FORM line for %s" % form)
 
 
 C6_PREPARED = "c6_prepared.json"
@@ -1970,12 +2125,13 @@ def c6_reach_refusal(keys, calls):
     return "REACH CONTROL: hit-dense calls the span 0 times at %s" % dead if dead else None
 
 
-def proofs_refusal(proofs, lays):
+def proofs_refusal(proofs, lays, pairs_of=None):
     """The pool refusals of a prepare: `proofs` [pool_proof's refusal text or None], `lays` {(pattern, layer): {(arm,
-    retime): {v: descriptor}}} -> [failure lines] (each pool alone, then every C6_DISJOINT pair, ruling (c))."""
+    retime): {v: descriptor}}} -> [failure lines] (each pool alone, then every C6_DISJOINT pair, ruling (c)); `pairs_of(layer)`
+    the pairs of a layer (C6-N's: C6N_DISJOINT at the gated layer, none at the REPORTED layers, which are never re-timed)."""
     bad = [w for w in proofs if w]
     for (pat, ly), lay in sorted(lays.items()):
-        why = pool_disjoint_refusal(lay)
+        why = pool_disjoint_refusal(lay, None if pairs_of is None else pairs_of(ly))
         if why:
             bad.append("POOL REFUSED %s %s: NOT LAYOUT-DISJOINT: %s" % (pat, ly, why))
     return bad
@@ -2039,9 +2195,10 @@ def cmd_time(args):
         bad = [o for o in ("--dry", "--deadline", "--cap", "--job-start", "--stop-at", "--dry-model") if o in opt]
         if bad:
             raise SystemExit2("cards: time: --prepare builds and proves; it takes no %s" % " ".join(bad))
-        sel = opt.get("--cards", ",".join(C6_CARDS)).split(",")
-        if not sel or any(c not in C6_CARDS for c in sel):
-            raise SystemExit2("cards: time: --cards takes C6 and/or C6c (got %s)" % opt.get("--cards"))
+        sel = opt.get("--cards", ",".join(C6N_CARDS if IS_DARWIN else C6_CARDS)).split(",")
+        if not sel or not (all(c in C6_CARDS for c in sel) or all(c in C6N_CARDS for c in sel)):
+            raise SystemExit2("cards: time: --cards takes C6 and/or C6c, or C6N, C6Ni and/or C6Nc (the Mac's), never both families "
+                              "(got %s)" % opt.get("--cards"))
         plants = opt["--plant"].split(",") if "--plant" in opt else []
         if any(p not in PLANTS for p in plants):
             raise SystemExit2("cards: time: --plant is one of %s" % ",".join(PLANTS))
@@ -2053,14 +2210,15 @@ def cmd_time(args):
     if not dry and "--dry-model" in opt:
         raise SystemExit2("cards: time: --dry-model is DRY's")
     model = opt.get("--dry-model", "exercise")
-    if model not in DRY_MODELS:
-        raise SystemExit2("cards: time: --dry-model is one of %s" % ",".join(sorted(DRY_MODELS)))
+    mac = IS_DARWIN and os.path.exists(os.path.join(rundir, C6_PREPARED)) and json.load(open(os.path.join(rundir, C6_PREPARED))).get("family") == "c6n"
+    if model not in (C6N_DRY_MODELS if mac else DRY_MODELS):
+        raise SystemExit2("cards: time: --dry-model is one of %s" % ",".join(sorted(C6N_DRY_MODELS if mac else DRY_MODELS)))
     deadline, how = c6_deadline(opt, dry, t_start)
     global COMPILE_OK
     uninstall, seen = dry_guard() if dry else (lambda: None, None)
     COMPILE_OK = False
     try:
-        return _time(rundir, dry, model, seen, t_start, deadline, how)
+        return (_time_c6n if mac else _time)(rundir, dry, model, seen, t_start, deadline, how)
     except WiringFault as e:
         raise SystemExit2("cards: time: REFUSED (no #end: the record is void): %s" % e)
     finally:
@@ -2077,6 +2235,7 @@ def c6_prepare(rundir, sel, patterns, plants):
     global PLANT
     PLANT = set(plants)
     os.makedirs(rundir, exist_ok=True)
+    fam = "c6n" if all(c in C6N_CARDS for c in sel) else "c6"
     pop = c6_population(sel, patterns)
     jobs = int(os.environ.get("JOBS", "4"))
     # 1. the texts: C6's deny and reach check (as `dry`), refused on any failure
@@ -2089,7 +2248,9 @@ def c6_prepare(rundir, sel, patterns, plants):
     # 2. N/A (c6_rule.md): the reach build's span calls, one UNTIMED instrumented pass per cell over the timed subject
     keys = list(dict.fromkeys((c[0], c[1], c[3], c[4]) for c in pop))
     with ThreadPoolExecutor(max_workers=jobs) as ex:
-        calls = dict(zip(keys, ex.map(lambda k: c6_reach(rundir, k[1], k[3], k[2], SUBJECT_N), keys)))
+        reach = list(ex.map(lambda k: c6_reach_depth(rundir, k[1], k[3], k[2], SUBJECT_N), keys))
+    calls = {k: r[0] for k, r in zip(keys, reach)}
+    depth = {"/".join(k): r[1] for k, r in zip(keys, reach)}
     if "reach-dead" in PLANT:
         k = next(k for k in keys if k[2] == "hit-dense")
         print("cards: time: PLANT reach-dead: %s's span calls read as 0 (were %d)" % ("/".join(k), calls[k]))
@@ -2099,7 +2260,8 @@ def c6_prepare(rundir, sel, patterns, plants):
         raise SystemExit2("cards: time: " + why)
     timed = [c for c in pop if calls[(c[0], c[1], c[3], c[4])] and c[3] not in APPROX]
     # 3. every pool the run can time, BUILT and PROVED before the quiet wait: each alone, then LAYOUT-DISJOINT
-    texts = sorted({(c[1], c[2], c[4], rt) for c in timed for rt in (0, 1)})
+    rounds = (lambda c: (0, 1, 2) if c[0] == C6N_GATED else (0,)) if fam == "c6n" else (lambda c: (0, 1))
+    texts = sorted({(c[1], c[2], c[4], rt) for c in timed for rt in rounds(c)})
     if "pool-overlap" in PLANT:
         print("cards: time: PLANT pool-overlap: H64.b's first-pass pool drawn without its shift (H64's layouts)")
     with ThreadPoolExecutor(max_workers=jobs) as ex:
@@ -2107,10 +2269,12 @@ def c6_prepare(rundir, sel, patterns, plants):
     lays = {}
     for (pat, arm, ly, rt), (lay, _w) in zip(texts, proofs):
         lays.setdefault((pat, ly), {})[(arm, rt)] = lay
-    bad = proofs_refusal([w for _l, w in proofs], lays)
-    print("cards: time: prepare: %d pools built and proved (first pass and re-time, %d exes) over %d (pattern, layer) "
-          "texts, %d layout-disjoint pairs checked, refused %d" % (len(texts), len(texts) * POOL_SIZE, len(lays),
-                                                                    len(lays) * len(C6_DISJOINT), len(bad)))
+    pairs_of = (lambda ly: C6N_DISJOINT if ly == "on-a64" else ()) if fam == "c6n" else None
+    bad = proofs_refusal([w for _l, w in proofs], lays, pairs_of)
+    print("cards: time: prepare: %d pools built and proved (first pass and re-time%s, %d exes) over %d (pattern, layer) "
+          "texts, %d layout-disjoint pairs checked, refused %d" % (
+              len(texts), " and re-read" if fam == "c6n" else "", len(texts) * POOL_SIZE, len(lays),
+              sum(len(pairs_of(ly)) if pairs_of else len(C6_DISJOINT) for (_p, ly) in lays), len(bad)))
     if bad:
         for w in bad:
             print("FAIL", w)
@@ -2119,8 +2283,10 @@ def c6_prepare(rundir, sel, patterns, plants):
         print("cards: time: prepare: PLANT %s NOT REFUSED: the control did not fire" % ",".join(sorted(PLANT)))
         return 1
     # 4. the form hash; the manifest
-    man = {"harness": HARNESS_SHA, "rule": C6_RULE_SHA, "binary": hashlib.sha256(open(PCREC, "rb").read()).hexdigest()[:16],
-           "form": c6_form_hash(rundir), "cards": sel, "patterns": patterns, "keys": [list(k) + [calls[k]] for k in keys],
+    man = {"harness": HARNESS_SHA, "rule": C6N_RULE_SHA if fam == "c6n" else C6_RULE_SHA,
+           "binary": hashlib.sha256(open(PCREC, "rb").read()).hexdigest()[:16],
+           "form": c6_form_hash(rundir, "span-vector-q16" if fam == "c6n" else "span-vector"), "cards": sel,
+           "family": fam, "depth": depth, "patterns": patterns, "keys": [list(k) + [calls[k]] for k in keys],
            "pools": [{"pat": t[0], "arm": t[1], "layer": t[2], "retime": t[3],
                       "exes": [exe_id(build_cell(rundir, t[0], t[1], t[2], v, t[3])[0]) for v in range(POOL_SIZE)],
                       "layouts": [list(map(list, lay[v][:2])) + [list(lay[v][2])] for v in range(POOL_SIZE)]}
@@ -2133,7 +2299,7 @@ def c6_prepare(rundir, sel, patterns, plants):
     return 0
 
 
-def c6_load_prepared(rundir, dry):
+def c6_load_prepared(rundir, dry, fam="c6"):
     """The manifest `time --prepare` wrote, checked against THIS harness, rule and binary (and, for a timing, the whole
     population and no plant). -> the manifest dict, or SystemExit2."""
     p = os.path.join(rundir, C6_PREPARED)
@@ -2141,7 +2307,10 @@ def c6_load_prepared(rundir, dry):
         raise SystemExit2("cards: time: %s is missing: run `time RUNDIR --prepare` first (a job stage before the quiet "
                           "wait; `time` compiles nothing)" % p)
     man = json.load(open(p))
-    live = {"harness": HARNESS_SHA, "rule": C6_RULE_SHA, "binary": hashlib.sha256(open(PCREC, "rb").read()).hexdigest()[:16]}
+    live = {"harness": HARNESS_SHA, "rule": C6N_RULE_SHA if fam == "c6n" else C6_RULE_SHA,
+            "binary": hashlib.sha256(open(PCREC, "rb").read()).hexdigest()[:16]}
+    if man.get("family", "c6") != fam:
+        raise SystemExit2("cards: time: %s was prepared for the %s cards, this `time` is the %s's" % (p, man.get("family", "c6"), fam))
     for k, v in live.items():
         if man.get(k) != v:
             raise SystemExit2("cards: time: %s was prepared under %s %s, the live one is %s: prepare again" % (
@@ -2257,6 +2426,896 @@ def _time(rundir, dry, model, seen, t_start, deadline, how):
     return rc
 
 
+# ======================================================================================================================
+# C6-N `span_vector_neon` (NEON V unit N4; docs/design/memfn/neon_v.md §6; THE RULE c6n_rule.md, written before any timing):
+# the Darwin timing path, the c6n clauses over C6's own c_arm/c6_pass/c6_cell/c6_decide/c6_owes/_standing, the RECORD's added
+# fields and their reader, the failing-depth histogram's build (above: c6_reach_depth), and `c6ndecide`. NO TIMING runs here
+# until the owner's Mac bench (I-186): `time --dry` is the no-clock proof, the P-core spin reference below is an UNMEASURED
+# DEFAULT the timing run replaces before any timing, and a run under that placeholder is REFUSED.
+# ======================================================================================================================
+C6N_RULE_FILE = os.path.join(HERE, "c6n_rule.md")
+C6N_RULE_SHA = rule_sha(C6N_RULE_FILE)
+C6N_ARMS = {"C6N": ("V-N", "H64", "H64.b", "V-body"), "C6Ni": ("V-N", "H64"), "C6Nc": ("V-N", "H64")}
+C6N_KEY = {"V-N": "V", "H64": "H64", "H64.b": "H64.b", "V-body": "Vbody"}      # the decider's arm keys (c6_pass's, + Vbody)
+C6N_PASSES = ("first", "retime", "reread")                                       # the pool round of each is its index
+# EMITTED-1 (r224; neon_v.md §13): under gcc-16 the q16 tables (`m`/`bb`) are reloaded per CANDIDATE in the caller's skip loop
+# where Apple clang hoists them (docs/dev/lanes/neonn4_report.md "EMITTED-1": from the generated assembly only). The declared
+# cells that read it at the timing run: the gcc-16 WHOLE-SEARCH reading (C6N, on-a64) at K 31 in the hit-sparse regimes beside
+# the same cell under Apple clang (C6Nc, on-a64-clang): REPORTED as the compiler axis, never gated.
+C6N_EMITTED1 = tuple((p, r) for p in C6_REAL for r in ("random", "miss-heavy"))
+
+
+def c6n_constants(path):
+    """{name: float} of EVERY `NAME number` pair of the rule's CONSTANTS clause (c6n_rule.md; the clause is the one source of
+    the code's constants: the code reads them here, `c6selftest` compares them to c6n_drill.py's literals and neon_v.md §9)."""
+    ln = rule_block(path).split("\n")
+    i = next(k for k, x in enumerate(ln) if x.startswith("CONSTANTS:"))
+    j = next((k for k in range(i + 1, len(ln)) if ln[k] and not ln[k].startswith(" ")), len(ln))
+    txt = " ".join(ln[i:j])
+    return {m.group(1): float(m.group(2)) for m in re.finditer(r"\b([A-Z][A-Z_]+) ([0-9]+(?:\.[0-9]+)?)\b", txt)}
+
+
+C6N_CONST = c6n_constants(C6N_RULE_FILE)
+TRIGGER = C6N_CONST["TRIGGER"]
+WARMUP_MS = int(C6N_CONST["WARMUP_MS"])
+SPIN_FLOOR = C6N_CONST["SPIN_FLOOR"]
+SPIN_VOID_MAX = C6N_CONST["SPIN_VOID_MAX"]
+LOADAVG_MAX = C6N_CONST["LOADAVG_MAX"]
+NIVCSW_CAP = int(C6N_CONST["NIVCSW_CAP"])
+C6N_REF_RE = re.compile(r"P-CORE SPIN REFERENCE \(it/ms\): ([0-9]+)( UNMEASURED DEFAULT:)?")
+
+
+def c6n_spin_ref(path=C6N_RULE_FILE):
+    """(the P-core spin reference, it/ms; True while it is the UNMEASURED DEFAULT: placeholder) of the rule's block."""
+    m = C6N_REF_RE.search(rule_block(path))
+    if not m:
+        raise SystemExit("cards: %s's block has no `P-CORE SPIN REFERENCE (it/ms): <n>` line" % path)
+    return int(m.group(1)), bool(m.group(2))
+
+
+# THE WARM-UP SPIN (c6n_rule.md DARWIN): ONE function, the reference and every attempt's spin are this program's. A dependent
+# chain of 64-bit multiply-adds (the loop's shape moves the rate 2x, r212/r214 n34 lens), 1024 iterations a trip, trips until
+# WARMUP_MS of CLOCK_MONOTONIC; prints `SPIN <iterations per ms> QOS <hex class> SINK <chain value>`.
+C6N_SPIN_C = r"""
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <time.h>
+#include <pthread.h>
+#include <pthread/qos.h>
+static double now_ms(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e3 + t.tv_nsec / 1e6; }
+int main(int argc, char **argv)
+{
+    double ms = argc > 1 ? atof(argv[1]) : 300.0, t1;
+    uint64_t x = 88172645463325252ULL, it = 0;
+    double t0 = now_ms();
+    do {
+        for (int i = 0; i < 1024; i++) x = x * 6364136223846793005ULL + 1442695040888963407ULL;
+        it += 1024;
+        t1 = now_ms();
+    } while (t1 - t0 < ms);
+    qos_class_t q = QOS_CLASS_UNSPECIFIED;
+    int rel = 0;
+    pthread_get_qos_class_np(pthread_self(), &q, &rel);
+    printf("SPIN %.3f QOS 0x%x SINK %llu\n", (double)it / (t1 - t0), (unsigned)q, (unsigned long long)x);
+    return 0;
+}
+"""
+C6N_SPIN_SHA = hashlib.sha256(C6N_SPIN_C.encode()).hexdigest()[:16]
+
+
+def c6n_spin_exe(rundir):
+    """The spin program built under the card's gcc (cached by its text and compiler); refused while COMPILE_OK is clear."""
+    cc = cc_of("on-a64")
+    exe = os.path.join(rundir, "spin", "c6n_spin_%s" % _h(C6N_SPIN_C, cc_ident(cc)))
+    if not os.path.exists(exe):
+        compile_gate("the warm-up spin program")
+        os.makedirs(os.path.dirname(exe), exist_ok=True)
+        src = _tmp(exe) + ".c"
+        open(src, "w").write(C6N_SPIN_C)
+        r = subprocess.run([cc, "-std=gnu11", "-O2", "-o", _tmp(exe), src], capture_output=True, text=True, timeout=300)
+        if r.returncode:
+            raise SystemExit2("cards: time: the warm-up spin does not build: %s" % r.stderr[-300:])
+        os.replace(_tmp(exe), exe)
+    return exe
+
+
+def c6n_spin_void(rate, ref):
+    """A VOID ATTEMPT on spin (c6n_rule.md VOID ATTEMPT): the rate is below SPIN_FLOOR x the P-core reference. (m14: the
+    mutant that never applies the floor.)"""
+    return C6N_MUT != "m14" and rate < SPIN_FLOOR * ref
+
+
+def c6n_core(rate, ref):
+    """The core class an attempt drew, from its spin rate (c6n_rule.md SPIN RATE): P at or above the floor, else E."""
+    return "P" if rate >= SPIN_FLOOR * ref else "E"
+
+
+def c6n_spin_launch(rates, ref):
+    """One launch's attempts' spin rates in order -> the index of its first valid attempt, or None (VOID after 1 + QC_RETIMES)."""
+    for i, s in enumerate(rates[:1 + QC_RETIMES]):
+        if not c6n_spin_void(s, ref):
+            return i
+    return None
+
+
+def c6n_spin_refused(attempts, ref):
+    """A run's spin rates over EVERY attempt -> REFUSED? (more than SPIN_VOID_MAX void on spin, or every attempt)."""
+    if not attempts or C6N_MUT == "m14":
+        return False
+    v = sum(1 for s in attempts if c6n_spin_void(s, ref))
+    return v == len(attempts) or v / len(attempts) > SPIN_VOID_MAX
+
+
+def c6n_loadavg():
+    """The 1-minute load average (`sysctl -n vm.loadavg`: `{ 1.84 2.10 2.30 }`)."""
+    out = subprocess.run(["sysctl", "-n", "vm.loadavg"], capture_output=True, text=True, timeout=30).stdout
+    return float(out.replace("{", " ").replace("}", " ").split()[0])
+
+
+def c6n_niv_max(cal_niv):
+    """NIVCSW_MAX, CALIBRATED like 710's analogue (c6n_rule.md QUIET SAMPLE): min(NIVCSW_CAP, max(2, 2 x the calibration's
+    maximum ru_nivcsw))."""
+    return min(NIVCSW_CAP, max(2, 2 * max(cal_niv)))
+
+
+# ---- THE RECORD (c6n_rule.md RECORD) -------------------------------------------------------------------------------------
+C6N_HEADER_KEYS = ("rule", "rule710", "harness", "form", "binary", "spin", "widths", "run")
+
+
+def c6n_header(form_hash, binary_sha, layers, run, harness=None):
+    return "#c6n\t" + "\t".join(["rule=%s" % C6N_RULE_SHA, "rule710=%s" % rule_sha(C6_RULE_710_FILE),
+                                 "harness=%s" % (HARNESS_SHA if harness is None else harness), "form=%s" % form_hash,
+                                 "binary=%s" % binary_sha, "spin=%s" % C6N_SPIN_SHA]
+                                + ["cc.%s=%s" % (ly, hashlib.sha256(cc_ident(cc_of(ly)).encode()).hexdigest()[:16])
+                                   for ly in layers]
+                                + ["widths=%s" % ",".join("%s:%d:%s:%d" % (p, C6_WIDTH[p], C6_SITE[p][0], C6_SITE[p][1])
+                                                          for p in sorted(C6_WIDTH)), "run=%s" % run])
+
+
+def c6n_header_check(line):
+    """None, or why the decider refuses a C6-N results file whose first line is `line`."""
+    if not line or not line.startswith("#c6n\t"):
+        return "no #c6n RECORD header"
+    f = dict(x.split("=", 1) for x in line.rstrip("\n").split("\t")[1:] if "=" in x)
+    miss = [k for k in C6N_HEADER_KEYS if k not in f]
+    if miss:
+        return "the header lacks %s" % ",".join(miss)
+    if f["rule"] != C6N_RULE_SHA or f["rule710"] != rule_sha(C6_RULE_710_FILE):
+        return "recorded under rule %s / %s, the live files are %s / %s" % (
+            f["rule"], f["rule710"], C6N_RULE_SHA, rule_sha(C6_RULE_710_FILE))
+    if f["spin"] != C6N_SPIN_SHA:
+        return "recorded with warm-up spin %s, the live program is %s" % (f["spin"], C6N_SPIN_SHA)
+    return None
+
+
+def c6n_ratios(arms):
+    """One cell's first-pass medians' ratios (c6n_rule.md RECORD): (V-N / H64, V-N / V-body, H64.b / H64), None where an arm
+    is unread. `arms`: {V-N, H64, H64.b, V-body: launches|None}."""
+    m = {a: (c6_arm(arms.get(a)) or (None,))[0] for a in ("V-N", "H64", "H64.b", "V-body")}
+    div = lambda x, y: None if x is None or y is None else x / y     # noqa: E731
+    return div(m["V-N"], m["H64"]), div(m["V-N"], m["V-body"]), div(m["H64.b"], m["H64"])
+
+
+def c6n_fmt(x):
+    return "-" if x is None else "%.6f" % x
+
+
+# ---- THE DECIDER (c6n_rule.md TRIGGER ... ACCEPTANCE; neon_v.md §6.3) over C6's OWN functions --------------------------------
+# A cell is {key: (card, pat, regime, layer), pat, calls, run, arms: {V, H64, H64.b, Vbody: launches|None}, retime: the same|None,
+# retime_notrun, reread: the same|None, reread_notrun}. C6N_MUT is the MUTANT under test (None: the rule as written): each
+# `if C6N_MUT == "mN"` branch is the rule with ONE clause broken, which `c6selftest`'s mutant rows must turn red (a mutant no row
+# reads is a clause nothing checks; neon_v.md §13 item 10's pass, r214 N4-5).
+C6N_MUT = None
+
+
+def c6n_med(xs):
+    a = c6_arm(xs)
+    return a[0] if a else None
+
+
+def c6n_tratio(a):
+    """The trigger ratio of one pass's arms: max(V / H64, V / V-body) [r212 N34-6]; None if an arm is unread."""
+    v, h, b = c6n_med(a["V"]), c6n_med(a["H64"]), c6n_med(a["Vbody"])
+    if None in (v, h, b):
+        return None
+    return max(v / h, v / b)
+
+
+def c6n_vbody_short(a):
+    return C6N_MUT != "m4" and c6n_med(a["Vbody"]) is None
+
+
+def c6n_owes(cell):
+    """RE-TIME, extended: C6's, plus every readable real-site cell whose first-pass trigger ratio exceeds TRIGGER [N34-1]."""
+    if c6_owes(cell["arms"]):
+        return True
+    r = c6n_tratio(cell["arms"])
+    return (cell["pat"] in C6_REAL and c6_pass(cell["arms"])[0] in ("WIN", "LOSS", "TIE") and r is not None and r > TRIGGER)
+
+
+def c6n_unread_first(c):
+    """True when the cell's reading WITHOUT a re-read is UNREAD (READ, POPULATION): a real-site cell that calls the span, was run,
+    and reads NOISE / HARNESS / NOT-RUN under C6's rule or has V-body short."""
+    if c["pat"] not in C6_REAL or not c["calls"]:
+        return False
+    rd = c6_cell(c)[0]
+    return not (rd in ("WIN", "LOSS", "TIE") and not (c.get("run", True) and c6n_vbody_short(c["arms"])))
+
+
+def c6n_reading(c):
+    """c6n's standing reading of a cell -> (reading, the re-read arms or None). C6's reading, except at a real site: UNREAD
+    when C6 reads NOISE/HARNESS/NOT-RUN or V-body is short [N4-4]; an UNREAD cell's re-read stands under `_standing` with no
+    second pass [N4-7]."""
+    rd = c6_cell(c)[0]
+    if c["pat"] not in C6_REAL or not c["calls"]:
+        return rd, None
+    if C6N_MUT == "m8" and rd == "NOT-RUN":
+        return "TIE", None
+    if rd in ("WIN", "LOSS", "TIE") and not (c.get("run", True) and c6n_vbody_short(c["arms"])):
+        return rd, None
+    if C6N_MUT == "m9" and rd == "NOISE":
+        return "TIE", None
+    rr = c.get("reread")
+    if rr is None or C6N_MUT == "m11":
+        return "UNREAD", None
+    r1, aa = c6_pass(rr)
+    if c6n_vbody_short(rr):
+        r1 = "NOISE"
+    if r1 == "NOISE" or aa in ("WIN", "LOSS"):
+        return "UNREAD", None
+    if C6N_MUT == "m12":
+        return r1, rr
+    return _standing(r1, None)[0], rr
+
+
+def c6n_fires(c):
+    if c["pat"] not in C6_REAL or not c["calls"]:
+        return False
+    rd, rr = c6n_reading(c)
+    if rd == "UNREAD":
+        return False                                    # it blocks ACCEPTANCE instead [N34-5, N4-7]
+    trig = 1.059 if C6N_MUT == "m3" else TRIGGER
+    if rr is not None:                                  # a re-read: one pass, fail closed [N4-7]
+        return c6n_tratio(rr) > trig
+    r1 = c6n_tratio(c["arms"])
+    if C6N_MUT == "m9" and r1 is None:
+        r1 = c6n_med(c["arms"]["V"]) / c6n_med(c["arms"]["H64"])
+    if r1 is None or r1 <= trig:
+        return False
+    rt = c.get("retime")
+    if rt is None or (c6_pass(rt)[0] == "NOISE" and C6N_MUT != "m1"):
+        return True                                     # fail closed: a trigger re-time not read stands
+    r2 = c6n_tratio(rt)
+    if r2 is None:
+        return C6N_MUT != "m7"                          # V-body short on the re-time: fail closed [N4-4]
+    return r2 > trig
+
+
+def c6n_verdict(cells, group=(C6N_GATED, "on-a64")):
+    """C6's verdict, split into (base, truncated?, the standing LOSS keys incl. a re-read LOSS, C6's decision)."""
+    d = c6_decide(cells)[group]
+    v = d["verdict"]
+    trunc = v.startswith("TRUNCATED: ")
+    base = v[len("TRUNCATED: "):] if trunc else v
+    loss = list(d["loss"])
+    for c in cells:
+        if c["key"] not in loss and c["pat"] in C6_REAL and c["calls"] and c.get("reread") and c6n_reading(c)[0] == "LOSS":
+            loss.append(c["key"])
+    if base == "NO LOSS" and loss:
+        base = "LOSS"
+    return base, trunc, loss, d
+
+
+def c6n_served(n, pat):
+    """Whether the narrowed row n = (k range (lo, hi) or None, the role narrowed away or None) still serves pat."""
+    rng, role = n
+    r, k = C6_SITE[pat]
+    return r != role and (rng is None or rng[0] <= k <= rng[1])
+
+
+def c6n_k_range(ks):
+    """(a): the widest k range around a real site's k that holds none of the LOSS k's, serving the most real sites."""
+    best = None
+    for p in C6_REAL:
+        rk = C6_SITE[p][1]
+        if rk in ks:
+            continue
+        lo = max([k + 1 for k in ks if k < rk], default=0)
+        hi = min([k - 1 for k in ks if k > rk], default=1 << 30)
+        n = ((lo, hi), None)
+        sv = sum(1 for q in C6_REAL if c6n_served(n, q))
+        if best is None or sv > best[0]:
+            best = (sv, n)
+    return best[1] if best else None
+
+
+def c6n_narrowest(keys):
+    """NARROW-OR-BLOCK's search [N4-3]: the first of (a) a k range, (b) one role that covers every key and still serves a real
+    site; None -> BLOCK."""
+    pats = {k[1] for k in keys}
+    ks = {C6_SITE[p][1] for p in pats}
+    roles = {C6_SITE[p][0] for p in pats}
+    cands = [c6n_k_range(ks), (None, next(iter(roles))) if len(roles) == 1 else None]
+    if C6N_MUT == "m6":
+        cands.reverse()                                 # rev 2.1's role-first order
+    for n in cands:
+        if n is None:
+            continue
+        if all(not c6n_served(n, p) for p in pats) and (C6N_MUT == "m5" or any(c6n_served(n, p) for p in C6_REAL)):
+            return n
+    return None
+
+
+def c6n_desc(n):
+    rng, role = n
+    if role:
+        return "role " + role
+    lo, hi = rng
+    return "k %s..%s" % (lo, "" if hi >= 1 << 30 else hi)
+
+
+def c6n_after_narrow(n, rm, fail, busy=()):
+    """The narrowed row's re-measure (the FINAL record): NARROWED iff no LOSS and no fire where narrowed."""
+    _, _, loss, d2 = c6n_verdict(rm)
+    left = [k for k in loss if not c6n_served(n, k[1])] + [c["key"] for c in rm if not c6n_served(n, c["pat"]) and c6n_fires(c)]
+    if left:
+        return "%s (narrowed row re-measures %d LOSS or fire where narrowed)" % (fail, len(left)), d2
+    o, d3 = c6n_accept(rm, busy)
+    return "NARROWED (%s) -> %s" % (c6n_desc(n), o), d3
+
+
+def c6n_outcome(cells, remeasure=None, busy=(), group=(C6N_GATED, "on-a64")):
+    """The c6n outcome on a record (and, for a NARROW or an adopted arm 1, the narrowed row's re-measure record): NOT READ
+    (VOID / INCONCLUSIVE), BLOCK, NARROW, an arm-1 NARROW, NOT ACCEPTED or ACCEPTED."""
+    base, trunc, loss, d = c6n_verdict(cells, group)
+    if base.startswith(("VOID", "INCONCLUSIVE")) or (C6N_MUT == "m10" and trunc):
+        return "NOT READ (%s)" % d["verdict"], d
+    if base == "LOSS":                                  # read without the TRUNCATED prefix [N4-8]
+        n = c6n_narrowest(loss)
+        if n is None:
+            return "BLOCK (LOSS at %s: no narrowing covers every LOSS and serves a real site)" % sorted(
+                "%s/%s" % k[1:3] for k in loss), d
+        if remeasure is None:
+            return "NARROW (%s; re-measure owed)" % c6n_desc(n), d
+        return c6n_after_narrow(n, remeasure, "BLOCK", busy)
+    fired = [c["key"] for c in cells if c6n_fires(c)]
+    if fired and C6N_MUT != "m13":                      # ARM ADOPTION [N4-9]
+        n = (None, "scan")
+        if not all(C6_SITE[k[1]][0] == "scan" for k in fired) or not any(c6n_served(n, p) for p in C6_REAL):
+            return ("NOT ACCEPTED: trigger FIRES at %d real-site cell(s); arm 1 inadmissible (arm 2 is a build lane)"
+                    % len(fired)), d
+        if remeasure is None:
+            return "FIRES at %d -> ARM 1: NARROW (role scan; re-measure owed)" % len(fired), d
+        return c6n_after_narrow(n, remeasure, "NOT ACCEPTED", busy)
+    return c6n_accept(cells, busy, group)
+
+
+def c6n_accept(cells, busy=(), group=(C6N_GATED, "on-a64")):
+    """ACCEPTANCE (N34-2, N4-8) on the FINAL record: an UNTRUNCATED, un-BUSY NO LOSS, no real-site cell UNREAD, no real-site
+    cell FIRES, at least one real-site WIN. `busy`: the cells whose loadavg sample was above LOADAVG_MAX (MEASURE-1)."""
+    base, trunc, _, d = c6n_verdict(cells, group)
+    if base != "NO LOSS" or (trunc and C6N_MUT != "m2"):
+        return "NOT ACCEPTED (verdict %s)" % ("TRUNCATED: " + base if trunc else base), d
+    realc = [c for c in cells if c["pat"] in C6_REAL and c["calls"]]
+    rds = {c["key"]: c6n_reading(c)[0] for c in realc}
+    unread = [k for k, r in rds.items() if r == "UNREAD"]
+    fired = [c for c in realc if c6n_fires(c)]
+    wins = [k for k, r in rds.items() if r == "WIN"]
+    why = []
+    if busy and C6N_MUT != "m15":
+        why.append("BUSY: loadavg above LOADAVG_MAX %.1f at %d cell(s) (re-run on a quiet box)" % (LOADAVG_MAX, len(busy)))
+    if unread:
+        why.append("%d real-site cell(s) UNREAD" % len(unread))
+    if fired:
+        why.append("trigger FIRES at %d real-site cell(s)" % len(fired))
+    if not wins:
+        why.append("no real-site WIN (%d WIN(s), all synthetic)" % d["wtl"]["WIN"] if d["wtl"]["WIN"] else "no real-site WIN")
+    return ("NOT ACCEPTED: " + "; ".join(why)) if why else "ACCEPTED (%d real-site WIN)" % len(wins), d
+
+
+def c6n_refusal(info):
+    """THE REFUSED OUTCOME (c6n_rule.md DARWIN; ahead of the first-match VERDICT): the reasons a run is REFUSED, [] when none.
+    `info`: {ref, ref_default, attempts: [spin rates], busy_start}."""
+    why = []
+    if info["ref_default"]:
+        why.append("the P-core spin reference is still an UNMEASURED DEFAULT: (the timing run measures it before any timing)")
+    if info.get("busy_start"):
+        why.append("the run's start sample is BUSY (loadavg above LOADAVG_MAX %.1f)" % LOADAVG_MAX)
+    if c6n_spin_refused(info["attempts"], info["ref"]):
+        v = sum(1 for s in info["attempts"] if c6n_spin_void(s, info["ref"]))
+        why.append("%d of %d attempts VOID on spin (more than SPIN_VOID_MAX %.2f, or all)" % (v, len(info["attempts"]), SPIN_VOID_MAX))
+    return why
+
+
+def c6n_record_extra(path, depths):
+    """Appends the head's `depth` lines (one per population cell: its failing-depth histogram, or `-` where the layer has no
+    block loop), written before any timing beside the cell lines."""
+    with open(path, "a") as f:
+        for k, h in depths:
+            f.write("depth\t%s\t%s\n" % ("\t".join(k), ",".join(map(str, h)) if h else "-"))
+
+
+def c6n_attempt_line(pass_, cell, arm, n, spin, qos, core, niv, reason):
+    """One `attempt` line of the record (c6n_rule.md RECORD): a timed launch ATTEMPT's spin rate (it/ms), QoS class, core
+    class, ru_nivcsw ('-' when the attempt never launched) and its void reason ('-' valid)."""
+    return "attempt\t%s\t%s\t%s\t%d\t%.3f\t%s\t%s\t%s\t%s\n" % (pass_, "\t".join(cell), arm, n, spin, qos, core, niv, reason)
+
+
+class DarwinProbe:
+    """The Mac: the clock (`timed_launch`, the bare exe: no taskset, no pin), the warm-up spin program, `sysctl vm.loadavg` and
+    getrusage's involuntary switches (c6n_rule.md DARWIN)."""
+
+    def __init__(self, spin_exe):
+        self.spin_exe = spin_exe
+
+    def wall(self):
+        return time.time()
+
+    def loadavg(self):
+        return c6n_loadavg()
+
+    def spin(self, argv, cell):
+        """One warm-up spin (WARMUP_MS): (iterations per ms, QoS class hex)."""
+        out = subprocess.run([self.spin_exe, str(WARMUP_MS)], capture_output=True, text=True, timeout=60,
+                             env=untimed_env()).stdout.split()
+        return float(out[1]), out[3]
+
+    def measure(self, argv, cell, env):
+        """One timed launch: (ns/B, involuntary switches, seconds)."""
+        n0, t0 = resource.getrusage(resource.RUSAGE_CHILDREN).ru_nivcsw, time.monotonic()
+        ns = timed_launch(argv, cell, env)          # THE CLOCK CALL (a module-level lookup: DRY's guard replaces it)
+        return ns, resource.getrusage(resource.RUSAGE_CHILDREN).ru_nivcsw - n0, time.monotonic() - t0
+
+
+# the dry models of the Mac's timer (C6-N): `tie` all 1.0; `exercise` (every path of the timer: a repeated WIN at hit-dense,
+# a LOSS the re-time does not repeat at miss-heavy, an A/A non-TIE at random, voided launches the control re-times at
+# near-miss and an arm whose every attempt is void at near-miss-in); `espin` (exercise, plus ONE E-core draw: the first spin
+# attempt of the first V-N launch at miss-heavy reads 0.35 x the reference: re-launched, never a refusal); `ecore` (every
+# attempt spins at 0.35 x the reference: a whole run on E-cores, REFUSED)
+C6N_DRY_MODELS = {
+    "tie": {},
+    "exercise": {"hit-dense": {("first", "V-N"): 0.5, ("retime", "V-N"): 0.5},
+                 "miss-heavy": {("first", "V-N"): 1.3},
+                 "random": {("first", "H64.b"): 1.3}},
+}
+C6N_DRY_VOID = {"exercise": {"near-miss": ("first-launch-per-exe", None), NMI: ("every-attempt", "V-N")}}
+for _m in ("espin", "ecore"):
+    C6N_DRY_MODELS[_m], C6N_DRY_VOID[_m] = C6N_DRY_MODELS["exercise"], C6N_DRY_VOID["exercise"]
+
+
+class C6nDryProbe(DryProbe):
+    """DRY's synthetic probe for the Mac's timer: DryProbe's synthetic readings behind the Darwin interface (the spin is a
+    model value, loadavg a quiet 0.5, a void launch an involuntary-switch count over any limit)."""
+
+    def __init__(self, model, t0, qc_ref, pool_of, ref):
+        super().__init__("exercise" if model in C6N_DRY_MODELS else model, t0, qc_ref, pool_of)
+        self.model, self.voidm, self.mname, self.ref = C6N_DRY_MODELS[model], C6N_DRY_VOID.get(model, {}), model, ref
+        self.sa, self.espin_done = {}, False
+
+    def loadavg(self):
+        return 0.5
+
+    def spin(self, argv, cell):
+        exe = argv[0]
+        self.t += WARMUP_MS / 1000.0
+        if self.mname == "ecore":
+            return 0.35 * self.ref, "0x21"
+        k = (self.pool_of.get(exe, ("-", "-", "-", 0))[3], exe)
+        self.sa[k] = self.sa.get(k, -1) + 1
+        if self.mname == "espin" and not self.espin_done and cell[2] == "V-N" and cell[3] == "miss-heavy" and self.sa[k] == 0:
+            self.espin_done = True
+            return 0.35 * self.ref, "0x21"
+        j = 1 + (int(hashlib.sha256(("spin|%s|%d" % (exe, self.n)).encode()).hexdigest(), 16) % 201 - 100) / 1e4
+        return self.ref * 1.04 * j, "0x21"
+
+    def measure(self, argv, cell, env):
+        ns, busy, _n, secs = super().measure(argv, cell, env)
+        return ns, (50 if busy > 0.5 else 0), secs
+
+
+class C6nControl:
+    """The Mac's CPU-QUIET CONTROL (c6n_rule.md DARWIN) over a probe (DarwinProbe, or DRY's): per timed launch ATTEMPT a
+    warm-up spin, its rate against the P-core reference (VOID ATTEMPT below SPIN_FLOOR x), the launch, its ru_nivcsw against
+    the calibrated NIVCSW_MAX (VOID above); an attempt is re-launched up to QC_RETIMES more times; every attempt is a line of
+    the record, and the run's and every cell's loadavg is a `load` line."""
+
+    def __init__(self, probe, path, ref):
+        self.probe, self.path, self.ref = probe, path, ref
+        self.pass_, self.voids, self.spin_voids, self.attempts = "-", 0, 0, 0
+        self.niv_max = self.t_cal = None
+        self.busy_start, self.seen = False, None
+
+    def log(self, line):
+        with open(self.path, "a") as f:
+            f.write(line)
+
+    def sample(self, cal_argv, cal_cell, env):
+        """The run's QUIET SAMPLE: the start loadavg (`load run`), then QC_CAL_REPS launches of ONE calibration exe, from which
+        NIVCSW_MAX is CALIBRATED (c6n_niv_max). Returns the threshold dict."""
+        la = self.probe.loadavg()
+        self.busy_start = la > LOADAVG_MAX
+        self.log("load\trun\t%.3f\t%d\n" % (la, int(self.busy_start)))
+        cal = [self.probe.measure(cal_argv, cal_cell, env) for _ in range(QC_CAL_REPS)]
+        self.niv_max = c6n_niv_max([c[1] for c in cal])
+        self.t_cal = statistics.mean(c[2] for c in cal)
+        return {"loadavg": la, "busy_start": self.busy_start, "nivcsw_max": self.niv_max, "t_cal": self.t_cal,
+                "cal_cell": "/".join(cal_cell), "cal_niv": [c[1] for c in cal]}
+
+    def launch(self, argv, cell, env):
+        """time_cells' `launch`: ns/B of the first valid of 1 + QC_RETIMES attempts, else None (the arm falls short)."""
+        ck = (cell[0], cell[1], cell[3], cell[4])
+        if (self.pass_, ck) != self.seen:       # a new cell (or pass): its start sample
+            self.seen = (self.pass_, ck)
+            la = self.probe.loadavg()
+            self.log("load\t%s\t%.3f\t%d\n" % ("/".join(ck), la, int(la > LOADAVG_MAX)))
+        for attempt in range(1 + QC_RETIMES):
+            rate, qos = self.probe.spin(argv, cell)
+            core = c6n_core(rate, self.ref)
+            self.attempts += 1
+            if c6n_spin_void(rate, self.ref):
+                self.voids += 1
+                self.spin_voids += 1
+                self.log(c6n_attempt_line(self.pass_, ck, cell[2], attempt, rate, qos, core, "-", "spin %.0f < %.2f x %.0f" % (
+                    rate, SPIN_FLOOR, self.ref)))
+                continue
+            ns, niv, secs = self.probe.measure(argv, cell, env)
+            lim = self.niv_max * max(1.0, secs / self.t_cal)
+            if niv > lim:
+                self.voids += 1
+                self.log(c6n_attempt_line(self.pass_, ck, cell[2], attempt, rate, qos, core, niv, "nivcsw %d > %.1f" % (niv, lim)))
+                continue
+            self.log(c6n_attempt_line(self.pass_, ck, cell[2], attempt, rate, qos, core, niv, "-"))
+            return ns
+        return None
+
+
+def c6n_read(path):
+    """A C6-N record -> (cells for the c6n decider, info) or raises SystemExit2 with the refusal. A gated (C6N) cell: {key, pat,
+    calls, run, arms {V, H64, H64.b, Vbody}, retime, reread, retime_notrun, reread_notrun}; the identity and compiler cards'
+    cells (C6Ni, C6Nc) come back in info["report"] {key: {arm: launches|None}} (REPORTED, never gated). info also holds the
+    header, the run fields, the gate failures, the attempts' spin rates and lines, the loadavg samples, the depth histograms
+    and the recorded ratios (re-computed here from the rows: a record whose lines disagree is REFUSED)."""
+    ln = open(path).read().split("\n")
+    why = c6n_header_check(ln[0] if ln else "")
+    if why:
+        raise SystemExit2("cards: c6ndecide: %s: REFUSED: %s" % (path, why))
+    if C6_END not in [x.split("\t")[0] for x in ln if x]:
+        raise SystemExit2("cards: c6ndecide: %s: REFUSED: no %s line (the run died before it finished)" % (path, C6_END))
+    head = dict(x.split("=", 1) for x in ln[0].split("\t")[1:] if "=" in x)
+    info = {"header": head, "run": {}, "gatefail": [], "retime_notrun": [], "reread_notrun": [], "dry": False, "approx": 0,
+            "qc": {}, "attempts": [], "attempt_lines": [], "loads": [], "depth": {}, "ratio": {}, "report": {}, "end": {}}
+    cells, rows, pools = {}, {p: {} for p in C6N_PASSES}, {}
+    for x in ln[1:]:
+        if not x:
+            continue
+        f = x.split("\t")
+        if f[0] in ("#run", "#qc", C6_END):
+            info[{"#run": "run", "#qc": "qc", C6_END: "end"}[f[0]]] = dict(y.split("=", 1) for y in f[1:] if "=" in y)
+        elif f[0] == "cell":
+            cells[tuple(f[1:5])] = int(f[5])
+        elif f[0] == "pool":
+            pools[(f[1], f[2], f[3], int(f[4]))] = f[5].split(",")
+        elif f[0] == "depth":
+            info["depth"][tuple(f[1:5])] = None if f[5] == "-" else [int(y) for y in f[5].split(",")]
+        elif f[0] == "load":
+            info["loads"].append((f[1], float(f[2]), f[3] == "1"))
+        elif f[0] == "attempt":
+            info["attempts"].append(float(f[8]))
+            info["attempt_lines"].append(f[1:])
+        elif f[0] == "ratio":
+            info["ratio"][tuple(f[1:5])] = tuple(None if y == "-" else y for y in f[5:8])
+        elif f[0] in rows:
+            key, r = row_of(f[1:])
+            rows[f[0]][key] = r
+        elif not f[0].startswith("#"):
+            raise SystemExit2("cards: c6ndecide: %s: REFUSED: an unknown line %r" % (path, x[:80]))
+    info["dry"] = info["run"].get("dry") == "1"
+    if int(info["run"].get("launches", -1)) != LAUNCHES:
+        raise SystemExit2("cards: c6ndecide: %s: REFUSED: recorded at LAUNCHES=%s, read at %d" % (
+            path, info["run"].get("launches"), LAUNCHES))
+    ref, dflt = c6n_spin_ref()
+    info["ref"], info["ref_default"] = ref, dflt and not info["dry"]
+    info["busy_start"] = any(s == "run" and b for s, _v, b in info["loads"])
+    info["busy_cells"] = [s for s, _v, b in info["loads"] if b and s != "run"]
+    out = []
+    for ck, calls in cells.items():
+        card, pat, regime, layer = ck
+        if regime in APPROX:
+            info["approx"] += 1
+            continue
+        arms_of = C6N_ARMS[card]
+        c = {"key": ck, "pat": pat, "calls": calls}
+        if calls:
+            first = {a: rows["first"].get((card, pat, a, regime, layer)) for a in arms_of}
+            if any(r is None for r in first.values()):
+                raise SystemExit2("cards: c6ndecide: %s: REFUSED: cell %s calls the span and has no first-pass row for %s" % (
+                    path, "/".join(ck), [a for a, r in first.items() if r is None]))
+            info["gatefail"] += ["%s %s: %s" % ("/".join(ck), a, r["note"]) for a, r in first.items() if r["status"] == "gatefail"]
+            c["run"] = not any(r["status"] == "notrun" for r in first.values())
+            c["arms"] = {C6N_KEY[a]: (r["launches"] or None) if r["status"] == "ok" else None for a, r in first.items()}
+            used = {}
+            for rt, rs in ((0, first),):
+                for a, r in rs.items():
+                    if r["status"] == "ok":
+                        used.setdefault(rt, set()).update(c6n_check_exes(path, ck, pools, a, r, pat, layer, rt, ("first",)))
+            if card != C6N_GATED:
+                if any(rows[p].get((card, pat, a, regime, layer)) for p in ("retime", "reread") for a in arms_of):
+                    raise SystemExit2("cards: c6ndecide: %s: REFUSED: cell %s is REPORTED, never re-timed" % (path, "/".join(ck)))
+                info["report"][ck] = {a: (r["launches"] or None) if r["status"] == "ok" else None for a, r in first.items()}
+                out.append(c)
+                continue
+            # the re-time (C6's, extended: all four arms, owed by c6n_owes) and the re-read (POPULATION: owed when the cell
+            # reads UNREAD without one): each present exactly when owed, all four arms
+            for pname, rt, owed_fn in (("retime", 1, lambda cc: cc["run"] and c6n_owes(cc)),
+                                       ("reread", 2, lambda cc: cc["run"] and c6n_unread_first(cc))):
+                again = {a: rows[pname].get((card, pat, a, regime, layer)) for a in arms_of}
+                have = [r for r in again.values() if r is not None]
+                owed = owed_fn(c)
+                if bool(have) != owed or (have and len(have) != len(arms_of)):
+                    raise SystemExit2("cards: c6ndecide: %s: REFUSED: cell %s %s a %s and the record holds %d %s rows" % (
+                        path, "/".join(ck), "owes" if owed else "owes no", pname, len(have), pname))
+                for a, r in again.items():
+                    if r is not None and r["status"] == "ok":
+                        used.setdefault(rt, set()).update(c6n_check_exes(path, ck, pools, a, r, pat, layer, rt, (pname,)))
+                if have:
+                    info["gatefail"] += ["%s %s (%s): %s" % ("/".join(ck), a, pname, r["note"])
+                                         for a, r in again.items() if r["status"] == "gatefail"]
+                    if any(r["status"] == "notrun" for r in have):
+                        info[pname + "_notrun"].append(ck)
+                        c[pname + "_notrun"] = True
+                    else:
+                        c[pname] = {C6N_KEY[a]: (r["launches"] or None) if r["status"] == "ok" else None for a, r in again.items()}
+            for rt in (1, 2):
+                if used.get(0, set()) & used.get(rt, set()):
+                    raise SystemExit2("cards: c6ndecide: %s: REFUSED: cell %s's %s ran first-pass exes %s" % (
+                        path, "/".join(ck), ("re-time", "re-read")[rt - 1], sorted(used[0] & used[rt])))
+            # the recorded ratios against the rows' own (MEASURE: a field with no reader is a field nobody checks)
+            want = tuple(c6n_fmt(x) for x in c6n_ratios({a: (first[a]["launches"] if first[a]["status"] == "ok" else None)
+                                                          for a in arms_of}))
+            got = info["ratio"].get(ck)
+            if got is None or tuple(got) != want:
+                raise SystemExit2("cards: c6ndecide: %s: REFUSED: cell %s's recorded ratios %s are not the rows' %s" % (
+                    path, "/".join(ck), got, want))
+        out.append(c)
+    nrows = sum(1 for p in rows for r in rows[p].values() if r["status"] == "notrun")
+    want = "truncated" if nrows else "complete"
+    if info.get("end", {}).get("status") != want:
+        raise SystemExit2("cards: c6ndecide: %s: REFUSED: #end says status %s, the rows say %s (%d NOT-RUN rows)" % (
+            path, info.get("end", {}).get("status"), want, nrows))
+    stray = [k for p in rows for k in rows[p] if (k[0], k[1], k[3], k[4]) not in cells]
+    if stray:
+        raise SystemExit2("cards: c6ndecide: %s: REFUSED: %d rows of cells outside the record's population (%s)" % (
+            path, len(stray), "/".join(stray[0])))
+    return out, info
+
+
+def c6n_check_exes(path, ck, pools, arm, r, pat, layer, rt, pname):
+    """The exes a row's launches ran: each a member of the recorded pool of (pattern, arm, layer, pass round). -> the set."""
+    pool = pools.get((pat, arm, layer, rt))
+    if r["exes"] is None or len(r["exes"]) != len(r["launches"]) or pool is None or any(x not in pool for x in r["exes"]):
+        raise SystemExit2("cards: c6ndecide: %s: REFUSED: cell %s arm %s (%s): its launches' exes %s are not members of a "
+                          "recorded pool" % (path, "/".join(ck), arm, pname[0], r["exes"]))
+    return set(r["exes"])
+
+
+def c6n_decide_record(cells_, info, remeasure=None):
+    """The c6n outcome of a read record: (refusal reasons, outcome, c6_decide's decision or None, the gated cells)."""
+    gated = [c for c in cells_ if c["key"][0] == C6N_GATED]
+    why = c6n_refusal(info)
+    if why:
+        return why, None, None, gated
+    busy = info["busy_cells"]
+    outc, d = c6n_outcome(gated, remeasure, busy)
+    return [], outc, d, gated
+
+
+def c6n_report(cells_, info, remeasure=None):
+    """THE REPORTED lines (c6n_rule.md REPORTED, RECORD) of a decided C6-N record. A REFUSED run states why and reads no cell."""
+    out = []
+    if info["dry"]:
+        out.append("DRY RECORD: every reading is SYNTHETIC (no clock ran): NOT A TIMING, NOT A VERDICT")
+    n_att = len(info["attempts"])
+    nv = sum(1 for s in info["attempts"] if c6n_spin_void(s, info["ref"]))
+    cores = {c: sum(1 for a in info["attempt_lines"] if a[9] == c) for c in ("P", "E")}
+    out.append("C6N spin: %d attempts, void on spin %d (fraction %s, SPIN_VOID_MAX %.2f); core class P %d E %d; QoS %s; reference "
+               "%d it/ms%s" % (n_att, nv, "-" if not n_att else "%.4f" % (nv / n_att), SPIN_VOID_MAX, cores["P"], cores["E"],
+                               ",".join(sorted({a[8] for a in info["attempt_lines"]})) or "-", info["ref"],
+                               " (UNMEASURED DEFAULT:)" if info["ref_default"] else ""))
+    out.append("C6N load: %d samples, BUSY (> LOADAVG_MAX %.1f) at %s" % (
+        len(info["loads"]), LOADAVG_MAX, " ".join(s for s, _v, b in info["loads"] if b) or "none"))
+    why, outc, d, gated = c6n_decide_record(cells_, info, remeasure)
+    if why:
+        out.append("C6N REFUSED: %s; no cell is read" % "; ".join(why))
+        return out, 3
+    dec = c6_decide(gated)
+    for line in c6_verdict_lines(dec):
+        out.append(("BUSY: " if info["busy_cells"] else "") + line)
+    out.append("C6N outcome: %s%s" % ("BUSY: " if info["busy_cells"] else "", outc))
+    for c in sorted(gated, key=lambda x: x["key"]):
+        if c["calls"]:
+            vh, vb, hb = c6n_ratios({C6N_ARMS[C6N_GATED][i]: c["arms"][k] for i, k in enumerate(("V", "H64", "H64.b", "Vbody"))})
+            out.append("C6N cell %s: reading %s; V-N/H64 %s, V-N/V-body %s, H64.b/H64 %s%s%s" % (
+                "/".join(c["key"][1:3]), c6n_reading(c)[0], c6n_fmt(vh), c6n_fmt(vb), c6n_fmt(hb),
+                "; FIRES" if c6n_fires(c) else "", "; depth %s" % ",".join(map(str, info["depth"].get(c["key"]) or [])) if info["depth"].get(c["key"]) else ""))
+        else:
+            out.append("C6N cell %s: N/A (0 span calls)" % "/".join(c["key"][1:3]))
+    # the identity checks and the compiler axis (REPORTED, never gated: neon_v.md §6.2), per (pattern, regime)
+    by = {k: c for k in info["report"] for c in [info["report"][k]]}
+    gm = {c["key"][1:3]: c for c in gated if c["calls"]}
+    for (card, pat, regime, layer), arms in sorted(by.items()):
+        g = gm.get((pat, regime))
+        if card == "C6Ni" and g:
+            for nm, mine, other in (("V-off vs V-body", arms["V-N"], g["arms"]["Vbody"]), ("H64-off vs H64", arms["H64"], g["arms"]["H64"])):
+                out.append("C6N identity %s %s: %s (ratio %s)" % (nm, "/".join((pat, regime)), c6_cmp(c6_arm(mine), c6_arm(other)),
+                                                                   c6n_fmt(None if not c6_arm(mine) or not c6_arm(other)
+                                                                           else c6_arm(mine)[0] / c6_arm(other)[0])))
+        elif card == "C6Nc":
+            a, b = c6_arm(arms["V-N"]), c6_arm(arms["H64"])
+            gv = g and c6_arm(g["arms"]["V"]) and c6_arm(g["arms"]["H64"])
+            out.append("C6N compiler V-N-clang vs H64-clang %s: %s (ratio %s)%s" % (
+                "/".join((pat, regime)), c6_cmp(a, b), c6n_fmt(None if not a or not b else a[0] / b[0]),
+                "; EMITTED-1 declared cell: gcc-16 V-N/H64 %s" % c6n_fmt(c6_arm(g["arms"]["V"])[0] / c6_arm(g["arms"]["H64"])[0])
+                if (pat, regime) in C6N_EMITTED1 and gv else ""))
+    out.append("approx (VOID BY METHOD, never timed): %d cells" % info["approx"])
+    for g_ in info["gatefail"]:
+        out.append("GATE FAIL %s" % g_)
+    return out, (1 if info["gatefail"] else 4 if any(dd["notrun"] for dd in dec.values()) or info["retime_notrun"] else 0)
+
+
+def cmd_c6ndecide(args):
+    """c6ndecide RESULTS [REMEASURE]: THE VERDICT (c6n_rule.md) from a C6-N record alone; REMEASURE: the narrowed row's re-measure
+    record (the FINAL one, NARROW-OR-BLOCK / ARM ADOPTION). Exit 0 read; 1 a gate failed; 2 refused; 3 the RUN is REFUSED
+    (spin void fraction, an UNMEASURED DEFAULT: reference, a BUSY start); 4 TRUNCATED."""
+    pos, _opt = parse_args("c6ndecide", args, npos=len(args) if len(args) in (1, 2) else 1)
+    cells_, info = c6n_read(pos[0])
+    rm = c6n_read(pos[1])[0] if len(pos) == 2 else None
+    lines, rc = c6n_report(cells_, info, [c for c in rm if c["key"][0] == C6N_GATED] if rm else None)
+    for x in lines:
+        print(x)
+    return rc
+
+
+def _time_c6n(rundir, dry, model, seen, t_start, deadline, how):
+    """`time` on the Mac's cards (C6N, C6Ni, C6Nc; c6n_rule.md): the Darwin path. The same stages as `_time` (the manifest, the
+    record's head, the quiet sample, the first pass, the re-time, the `#end`), with the Mac's control (no taskset, a warm-up
+    spin before every attempt, loadavg, the calibrated NIVCSW_MAX), the re-time's extension (all four arms, trigger-owed) and
+    the RE-READ pass (POPULATION), the record's added lines, and the verdict read back through `c6ndecide`. NO clock under
+    --dry; a non-dry run under the UNMEASURED DEFAULT: reference or a BUSY start is REFUSED before it starts."""
+    man = c6_load_prepared(rundir, dry, "c6n")
+    pop = c6_population(man["cards"], man["patterns"])
+    keys = list(dict.fromkeys((c[0], c[1], c[3], c[4]) for c in pop))
+    calls = {tuple(k[:4]): k[4] for k in man["keys"]}
+    if list(calls) != keys:
+        raise SystemExit2("cards: time: the manifest's population is not this harness's (%d vs %d cells)" % (len(calls), len(keys)))
+    timed = [c for c in pop if calls[(c[0], c[1], c[3], c[4])] and c[3] not in APPROX]
+    approx = [c for c in pop if c[3] in APPROX]
+    ref, dflt = c6n_spin_ref()
+    if dflt and not dry:
+        raise SystemExit2("cards: time: REFUSED: the P-core spin reference is an UNMEASURED DEFAULT: (c6n_rule.md DARWIN): the "
+                          "timing run measures it with `c6n_spin` and writes it into the rule's block BEFORE any timing")
+    pool_of, pools = {}, []
+    for pl in man["pools"]:
+        t = (pl["pat"], pl["arm"], pl["layer"], pl["retime"])
+        for v in range(POOL_SIZE):
+            exe, _a = build_cell(rundir, t[0], t[1], t[2], v, t[3])
+            if exe_id(exe) != pl["exes"][v]:
+                raise SystemExit2("cards: time: pool %s v%d is %s, the manifest proved %s" % (t, v, exe_id(exe), pl["exes"][v]))
+            pool_of[exe] = t
+        pools.append((t, pl["exes"]))
+    need = {(c[1], c[2], c[4], rt) for c in timed for rt in ((0, 1, 2) if c[0] == C6N_GATED else (0,))}
+    if need - {t for t, _i in pools}:
+        raise SystemExit2("cards: time: the manifest lacks the pools %s" % sorted(need - {t for t, _i in pools}))
+    spin_exe = None if dry else c6n_spin_exe(rundir)
+    rid = start_timing(rundir)
+    path = os.path.join(rundir, "results_c6n_%s.tsv" % rid)
+    if os.path.exists(path):
+        raise SystemExit2("cards: time: %s exists" % path)
+    layers = sorted({c[4] for c in pop})
+    c6_record_head(path, c6n_header(man["form"], man["binary"], layers, rid),
+                   [("launches", LAUNCHES), ("pool", POOL_SIZE), ("box", "darwin"), ("warmup_ms", WARMUP_MS),
+                    ("deadline", "-" if deadline is None else "%d" % deadline), ("window", how.replace(" ", "_")),
+                    ("dry", int(dry))] + ([("model", model)] if dry else [])
+                   + [("cards", ",".join(man["cards"])), ("subject", SUBJECT_N)],
+                   [(k, calls[k]) for k in keys], pools)
+    c6n_record_extra(path, [(k, (man.get("depth") or {}).get("/".join(k))) for k in keys])
+    print("cards: time: run %s -> %s; the Mac's cards %s; population %d cells (%d N/A, %d void by method), %d timed arm cells, "
+          "%d first-pass launches; deadline %s (%s)%s" % (
+              rid, path, ",".join(man["cards"]), len(keys), sum(1 for k in keys if not calls[k] and k[2] not in APPROX),
+              len({(c[0], c[1], c[3], c[4]) for c in approx}), len(timed), len(timed) * LAUNCHES,
+              "-" if deadline is None else "%d" % deadline, how, "; DRY (model %s): no clock" % model if dry else ""))
+    qref = {}
+    probe = C6nDryProbe(model, t_start, lambda: qref.get("q"), pool_of, ref) if dry else DarwinProbe(spin_exe)
+    q = C6nControl(probe, path, ref)
+    qref["q"] = None
+    if not timed:
+        raise SystemExit2("cards: time: no cell calls the span: nothing to time")
+    cal = next((c for c in timed if c[0] == C6N_GATED and c[2] == "H64"), None) or next(c for c in timed if c[2] == "H64")
+    qc = q.sample(prepare_cell(rundir, cal, SUBJECT_N)[0], cal, dict(os.environ, CARD_TIME="1"))
+    qref["q"] = q
+    with open(path, "a") as f:
+        f.write("#qc\tloadavg_max=%.1f\tloadavg_start=%.3f\tbusy_start=%d\tnivcsw_max=%d\tnivcsw_cap=%d\tt_cal=%.4f\tcal=%s\t"
+                "spin_ref=%d\tspin_floor=%.2f\n" % (LOADAVG_MAX, qc["loadavg"], int(qc["busy_start"]), qc["nivcsw_max"], NIVCSW_CAP,
+                                                    qc["t_cal"], qc["cal_cell"], ref, SPIN_FLOOR))
+    if qc["busy_start"] and not dry:
+        raise SystemExit2("cards: time: REFUSED: the run's start sample is BUSY (loadavg %.2f > LOADAVG_MAX %.1f)" % (
+            qc["loadavg"], LOADAVG_MAX))
+    print("cards: time: quiet sample: loadavg %.2f (LOADAVG_MAX %.1f), NIVCSW_MAX %d (calibrated over %d launches of %s; cap %d), "
+          "spin reference %d it/ms%s" % (qc["loadavg"], LOADAVG_MAX, qc["nivcsw_max"], QC_CAL_REPS, qc["cal_cell"], NIVCSW_CAP, ref,
+                                         " (UNMEASURED DEFAULT:, DRY only)" if dflt else ""))
+    stop = (lambda: probe.wall() >= deadline) if deadline is not None else None
+
+    def launch(argv, cell, env):
+        """q.launch behind the WIRING CONTROL: the exe is a member of the proved pool of the cell's (pattern, arm, layer) at THIS
+        pass, else WiringFault."""
+        want = (cell[1], cell[2], cell[4], C6N_PASSES.index(q.pass_))
+        if pool_of.get(argv_exe(argv)) != want:
+            raise WiringFault("launch of %s in the %s pass ran %s, a member of %s, not of the proved pool %s" % (
+                "/".join(cell), q.pass_, os.path.basename(argv_exe(argv)), pool_of.get(argv_exe(argv)), want))
+        return q.launch(argv, cell, env)
+
+    def rows_of(pname):
+        out = {}
+        for x in open(path):
+            if x.startswith(pname + "\t"):
+                key, r = row_of(x.rstrip("\n").split("\t")[1:])
+                out[key] = r
+        return out
+
+    def cellview(rs, k, arms_of, extra=None):
+        """c6n's cell dict of a gated population cell from rows `rs` (first pass) and `extra` (pass name -> rows)."""
+        mk = lambda rr, a: (rr.get((k[0], k[1], a, k[2], k[3])))        # noqa: E731
+        first = {a: mk(rs, a) for a in arms_of}
+        c = {"key": k, "pat": k[1], "calls": calls[k]}
+        c["run"] = all(r and r["status"] != "notrun" for r in first.values())
+        c["arms"] = {C6N_KEY[a]: ((r["launches"] or None) if r and r["status"] == "ok" else None) for a, r in first.items()}
+        for pname, rr in (extra or {}).items():
+            have = {a: mk(rr, a) for a in arms_of}
+            if all(r is not None and r["status"] != "notrun" for r in have.values()):
+                c[pname] = {C6N_KEY[a]: ((r["launches"] or None) if r["status"] == "ok" else None) for a, r in have.items()}
+        return c
+    gated = [c for c in timed + approx if c[0] == C6N_GATED]
+    q.pass_ = "first"
+    time_cells(rundir, timed + approx, path, with_approx=False, launch=launch, stop=stop, prefix="first\t", salt="first", c6=True)
+    first = rows_of("first")
+    arms_g = C6N_ARMS[C6N_GATED]
+    owed = [k for k in keys if k[0] == C6N_GATED and calls[k] and k[2] not in APPROX
+            and all((first.get((k[0], k[1], a, k[2], k[3])) or {"status": "notrun"})["status"] != "notrun" for a in arms_g)
+            and c6n_owes(cellview(first, k, arms_g))]
+    q.pass_ = "retime"
+    time_cells(rundir, [c for c in timed if c[0] == C6N_GATED and (c[0], c[1], c[3], c[4]) in owed], path, with_approx=False,
+               retime=1, launch=launch, stop=stop, prefix="retime\t", salt="retime", c6=True)
+    retime = rows_of("retime")
+    reread = [k for k in keys if k[0] == C6N_GATED and calls[k] and k[2] not in APPROX
+              and (lambda cv: cv["run"] and c6n_unread_first(cv))(cellview(first, k, arms_g, {"retime": retime}))]
+    q.pass_ = "reread"
+    time_cells(rundir, [c for c in timed if c[0] == C6N_GATED and (c[0], c[1], c[3], c[4]) in reread], path, with_approx=False,
+               retime=2, launch=launch, stop=stop, prefix="reread\t", salt="reread", c6=True)
+    with open(path, "a") as f:                      # the RECORD's `ratio` lines, from the first pass's medians
+        for k in keys:
+            if k[0] == C6N_GATED and calls[k] and k[2] not in APPROX:
+                rs = {a: first.get((k[0], k[1], a, k[2], k[3])) for a in arms_g}
+                f.write("ratio\t%s\t%s\n" % ("\t".join(k), "\t".join(c6n_fmt(x) for x in c6n_ratios(
+                    {a: (r["launches"] or None) if r and r["status"] == "ok" else None for a, r in rs.items()}))))
+    nr = {p: sum(1 for x in open(path) if x.startswith(p + "\t") and x.split("\t")[6] == "notrun") for p in C6N_PASSES}
+    c6_record_end(path, [("status", "truncated" if any(nr.values()) else "complete"), ("notrun_first", nr["first"]),
+                         ("notrun_retime", nr["retime"]), ("notrun_reread", nr["reread"]), ("owed", len(owed)),
+                         ("reread", len(reread)), ("void_attempts", q.voids), ("void_on_spin", q.spin_voids),
+                         ("attempts", q.attempts), ("wall", round((probe.wall() if dry else time.time()) - t_start))])
+    print("cards: time: first pass done, %d cells owe a re-time (four arms, fresh pools), %d a re-read, %d void attempts "
+          "(%d on spin of %d); arm rows NOT-RUN: first %d, re-time %d, re-read %d" % (
+              len(owed), len(reread), q.voids, q.spin_voids, q.attempts, nr["first"], nr["retime"], nr["reread"]))
+    if dry:
+        print("cards: time: DRY: %d synthetic launches, clock calls %d, timed execs refused %d" % (
+            probe.n, seen["clock"], seen["subprocess"]))
+    print("cards: time: the record read back (c6ndecide %s):" % path)
+    rc = cmd_c6ndecide([path])
+    if any(nr.values()):
+        print("cards: time: TRUNCATED")
+    print("cards: time: DONE rc=%d" % rc)
+    return rc
+
+
 # What C6 settles (block_span.md §8): c6_rule.md CLAIM. The SIMD-off layer's wrapper under gcc -O2 is not timed (r68 F-14:
 # U2b's census is its record); C6c times it under clang -O2 and gcc -Os, where the census said the machine code differs.
 
@@ -2276,7 +3335,9 @@ def est_cell_s(cell):
     if cell[3] == "not-warm":   # every call sweeps once per 4 KiB chunk: the gate calls + one timed pass
         per = 2 * (SUBJECT_N // 4096) * EST_SWEEP_S
         return (POOL_SIZE + LAUNCHES) * per
-    return EST_LAUNCH_S * (1 + LAUNCHES) + EST_GATE_S * (POOL_SIZE - 1)
+    # the Mac's launches each follow a WARMUP_MS warm-up spin (c6n_rule.md DARWIN), LAUNCHES a cell
+    return EST_LAUNCH_S * (1 + LAUNCHES) + EST_GATE_S * (POOL_SIZE - 1) + (
+        LAUNCHES * WARMUP_MS / 1000.0 if cell[4] in A64_LAYERS else 0.0)
 
 
 def cmd_plan(args):
@@ -2331,13 +3392,15 @@ def cmd_plan(args):
           "%d ROUNDS of one launch per arm (`launch_order`): run %d cells, %d timed launches" % (
               LAUNCHES, len(cell_groups(s1_read)), len(launch_order(s1_read))))
     # C6 (R-47 U5): its own block; no step of `run` reads it (`time` times it, U6)
-    for card in C6_CARDS:
+    for card in C6_CARDS + C6N_CARDS:
         cc = cells(cards=(card,))
         rd = [c for c in cc if c[3] not in APPROX]
         lys = sorted({c[4] for c in cc})
-        print("# %s (kit-grid@8 %s; CANDIDATE, UNMEASURED): %d cells, %d timed (no approx regime), %.2f h expected (UNMEASURED constants); "
+        print("# %s (kit-grid@%d %s; CANDIDATE, UNMEASURED%s): %d cells, %d timed (no approx regime), %.2f h expected (UNMEASURED constants); "
               "layers %s; patterns %s" % (
-                  card, CARD_ROWS[card], len(cc), len(rd), sum(est_cell_s(c) for c in rd) / 3600.0,
+                  card, 9 if card in C6N_CARDS else 8, CARD_ROWS[card],
+                  "; the Mac's: Darwin path, " + ("gated" if card == C6N_GATED else "REPORTED, never gated") if card in C6N_CARDS else "",
+                  len(cc), len(rd), sum(est_cell_s(c) for c in rd) / 3600.0,
                   " ".join("%s(%s %s %s; pool alignment variants %s)" % (
                       ly, os.path.basename(cc_of(ly)), opt_of(ly), " ".join(layer_flags(ly)) or "SIMD-off",
                       " / ".join(" ".join(a) or "(default)" for a in align_variants_of(ly))) for ly in lys),
@@ -2354,6 +3417,24 @@ def cmd_plan(args):
         " ".join("%s=%g" % kv for kv in C6_CONST.items()), ",".join(C6_HEADER_KEYS + ("cc.<layer>",))))
     for ln in rule_block(C6_RULE_FILE).rstrip("\n").split("\n"):
         print("#   " + ln)
+    # C6-N (NEON V unit N4): the Mac's cards, their rule and declared cells (UNMEASURED; the timing is the owner's Mac bench, I-186)
+    ref, dflt = c6n_spin_ref()
+    print("# C6-N (the Mac's): arms %s; C6Ni = the SIMD-off identity checks (V-off, H64-off), C6Nc = the Apple clang arms "
+          "(V-N-clang, H64-clang); both REPORTED, never gated. Layers on-a64 / off-a64 / on-a64-clang; V-body = `--memfn=no-span-vector-q16`; "
+          "pools: C6N_DISJOINT's %d pairs (V-body joins; the re-read's round 2 against the first pass)" % (
+              " ".join(C6N_ARMS[C6N_GATED]), len(C6N_DISJOINT)))
+    print("# C6-N declared cells (EMITTED-1: the gcc-16 q16 tables are reloaded per CANDIDATE in the caller's skip loop, Apple clang "
+          "hoists them: the whole-search reading at K 31 hit-sparse, gcc-16 V-N/H64 beside Apple clang's): %s" % " ".join(
+              "%s/%s" % pr for pr in C6N_EMITTED1))
+    print("# C6-N Darwin path: no pin; warm-up spin %d ms (`c6n_spin`, sha %s) before every attempt; spin reference %d it/ms%s; "
+          "SPIN_FLOOR %.2f, SPIN_VOID_MAX %.2f; LOADAVG_MAX %.1f; NIVCSW_MAX calibrated (cap %d); TRIGGER %.2f" % (
+              WARMUP_MS, C6N_SPIN_SHA, ref, " (UNMEASURED DEFAULT: the timing run measures it; every run is REFUSED until then)"
+              if dflt else "", SPIN_FLOOR, SPIN_VOID_MAX, LOADAVG_MAX, NIVCSW_CAP, TRIGGER))
+    print("# C6-N rule: %s, sha %s; constants %s; the RECORD header keys %s:" % (
+        os.path.relpath(C6N_RULE_FILE, TREE), C6N_RULE_SHA, " ".join("%s=%g" % kv for kv in sorted(C6N_CONST.items())),
+        ",".join(C6N_HEADER_KEYS + ("cc.<layer>",))))
+    for ln in rule_block(C6N_RULE_FILE).rstrip("\n").split("\n"):
+        print("#   " + ln)
 
 
 def cmd_dry(args):
@@ -2366,6 +3447,11 @@ def cmd_dry(args):
     # --cards C6,C6c: a PARTIAL dry over the named cards (a new card need not rebuild the night's 241 texts); the C1-C5 checks
     # (the deny check on arm I, step 2b's, the identical-to-I record) are the full dry's and are named as skipped
     sel = opt["--cards"].split(",") if "--cards" in opt else None
+    if sel is None and IS_DARWIN:
+        # the Mac builds its own cards (the a64 layers; the x86 cards' `-fmemfn-simd=x86-64-v3` text is the dev box's: their
+        # dry is a Linux leg, never refused here as a failure, named so)
+        sel = list(C6N_CARDS)
+        print("# dry: Darwin box: the Mac's cards %s (the x86 cards C1-C6c are the dev box's: `dry` there)" % ",".join(sel))
     bad_sel = [c for c in sel or [] if c not in {x[0] for x in CARDS}]
     if bad_sel:
         raise SystemExit2("cards: dry: unknown card(s) %s (known: %s)" % (",".join(bad_sel), ",".join(x[0] for x in CARDS)))
@@ -2413,30 +3499,44 @@ def cmd_dry(args):
         print("# dry: step 2b's deny check (`c3` refuses on it; r37 H4): %d arm-I C3/C4 artifacts loop-free, reach "
               "(h%d) %d%s" % (cI, GRID_TOP, creach, "; WOULD REFUSE: " + "; ".join(cbad) if cbad else ""))
     else:
-        print("# dry: PARTIAL (--cards %s): the C1-C5 deny checks and the identical-to-I record are the full dry's, not run" % opt["--cards"])
+        print("# dry: PARTIAL (--cards %s): the C1-C5 deny checks and the identical-to-I record are the full dry's, not run" % ",".join(sel))
     c6bad, c6n = check_c6(rundir, cl)
     bad += c6bad
-    if any(c[0] in C6_CARDS for c in cl):
+    if any(c[0] in C6_CARDS + C6N_CARDS for c in cl):
         print("# dry: C6 deny and reach check: %d (pattern, layer) pairs: V and H64 render different text, the deny arm carries no V "
-              "text, the site calls V's ONE selector, which calls `__%s` at a SIMD layer (its loop C6_SITE's k at the level's B) and "
-              "`__body` elsewhere, the site kind C6_SITE's; failures %d" % (c6n, v_level()[0].decode(), len(c6bad)))
+              "text, the site calls V's ONE selector, which calls the family's level (%s) at a SIMD layer (its loop C6_SITE's k at the level's B) and "
+              "`__body` elsewhere, the site kind C6_SITE's; failures %d" % (c6n, "/".join("%s `__%s`" % (nm, v_level(sm)[0].decode()) for nm, sm in (("x86", SIMD), ("a64", SIMD_A64))), len(c6bad)))
         # THE REACH BUILD (c6_rule.md N/A): span calls of one untimed pass per C6 (pattern, regime, layer)
-        rcells = sorted({(c[0], c[1], c[3], c[4]) for c in cl if c[0] in C6_CARDS})
+        rcells = sorted({(c[0], c[1], c[3], c[4]) for c in cl if c[0] in C6_CARDS + C6N_CARDS})
 
         def one_reach(k):
             try:
-                return k, c6_reach(rundir, k[1], k[3], k[2], n), None
+                calls, hist = c6_reach_depth(rundir, k[1], k[3], k[2], n)
+                return k, calls, None, hist
             except Exception as e:      # noqa: BLE001
-                return k, None, str(e)
+                return k, None, str(e), None
         with ThreadPoolExecutor(max_workers=jobs) as ex:
-            reach = list(ex.map(one_reach, rcells))
-        for k, calls, err in reach:
-            print("# reach\t%s\t%s" % ("\t".join(k), calls if err is None else "FAIL " + err))
+            reach4 = list(ex.map(one_reach, rcells))
+        reach = [(k, calls, err) for k, calls, err, _h in reach4]
+        for k, calls, err, hist in reach4:
+            print("# reach\t%s\t%s%s" % ("\t".join(k), calls if err is None else "FAIL " + err,
+                                         "\tdepth %s" % ",".join(map(str, hist)) if hist else ""))
             if err:
                 bad.append(err)
         # the build's own control: every (pattern, layer)'s hit-dense pass calls the span
         dead = sorted({(k[1], k[3]) for k, calls, _e in reach if k[2] == "hit-dense" and calls == 0})
         bad += ["REACH CONTROL: %s %s: hit-dense calls the span 0 times (the counter or the selector moved)" % d for d in dead]
+        # the depth histogram's own control (the failing-depth build, neon_v.md §6.3): a SIMD layer's cell carries one, whose
+        # buckets sum to its calls (checked in c6_reach_depth) and whose HIT bucket is non-zero at hit-dense; a SIMD-off layer
+        # carries none
+        hnone = sorted({(k[1], k[3]) for k, calls, err, h in reach4 if err is None and layer_simd(k[3]) and h is None})
+        bad += ["DEPTH CONTROL: %s %s: a SIMD layer's instrumented build printed no histogram (the block loop moved)" % d
+                for d in hnone]
+        hdead = sorted({(k[1], k[3]) for k, calls, err, h in reach4 if err is None and h and k[2] == "hit-dense" and calls and not h[-1]})
+        bad += ["DEPTH CONTROL: %s %s: hit-dense reads no HIT in the histogram" % d for d in hdead]
+        nh = sum(1 for _k, _c, _e, h in reach4 if h)
+        print("# dry: C6-N failing-depth histogram (the instrumented build, neon_v.md §6.3): %d of %d cells carry one (SIMD layers; "
+              "buckets sum to the span calls, HIT non-zero at hit-dense); failures %d" % (nh, len(reach4), len(hnone) + len(hdead)))
         na = [k for k, calls, _e in reach if calls == 0]
         print("# dry: C6 reach build (untimed, instrumented V; the N/A rule's input): %d cells, N/A (0 calls) %d: %s" % (
             len(reach), len(na), " ".join("%s/%s/%s/%s" % k for k in na) or "none"))
@@ -6565,7 +7665,7 @@ def main():
     sys.stdout.reconfigure(line_buffering=True)
     cmds = {"plan": cmd_plan, "dry": cmd_dry, "run": cmd_run, "rerun": cmd_rerun, "rule": cmd_rule,
             "c3": cmd_c3, "selftest": cmd_selftest, "identity": cmd_identity, "c6selftest": cmd_c6selftest,
-            "time": cmd_time, "c6decide": cmd_c6decide}
+            "time": cmd_time, "c6decide": cmd_c6decide, "c6ndecide": cmd_c6ndecide}
     if len(sys.argv) < 2 or sys.argv[1] not in cmds:
         print(__doc__)
         return 2
