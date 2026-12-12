@@ -1,58 +1,90 @@
-# fixcap_summary.txt -- lane fixcap: summary, oracle, control and residual of the committed run
-# census: box-queue job main-fixcap-census on lane/fixcap's build/pcrec (green; rows identical to tdfaeval's census)
+# fixcap_summary.txt -- rev 2 (lane fixcap2, r228 dispositions): summary, oracle, controls, witnesses, selftest, gate arm and residual of the committed run
+# census: box-queue job 100-main-fixcap2-census on lane/fixcap2's build/pcrec (green, 8,242 compiles over 6,508 patterns; census.tsv byte-identical to lane fixcap's)
+# reproduce: fixcap_design.md section 11
 
 == census
 rows 820
-  admit                   448
+  admit                   456
   decline  read           3
   decline  unset-path     205
-  decline  width          164
+  decline  width          156
   how      hand           39
   how      walk           781
 
 == summary
 captures-only rows 820
 # verdict/reason
-  admit                   448
+  admit                   456
   decline  read           3
   decline  unset-path     205
-  decline  width          164
+  decline  width          156
 # verdict/how (walk = the model over the spike AST; hand = fixcap_hand.tsv)
-  admit    hand           24
+  admit    hand           32
   admit    walk           424
-  decline  hand           15
+  decline  hand           7
   decline  walk           357
 # verdict/origin
   admit    bench          10
-  admit    corpus         438
+  admit    corpus         446
   decline  bench          12
-  decline  corpus         360
+  decline  corpus         352
 # verdict/encoding
   admit    byte           430
-  admit    utf8           18
+  admit    utf8           26
   decline  byte           360
-  decline  utf8           12
-# declined rows with at least one fixed group (the VM consumer's captures-only reach): 47
+  decline  utf8           4
+# declined rows with at least one fixed group (the VM consumer's captures-only reach): 50
 # cross-tab against tdfaeval's eval_census_out.tsv cls (machine-level reading)
   admit    allfixed   335
   admit    ops        2
-  admit    out        50
+  admit    out        58
   admit    zeroreg    61
   decline  absent     1
   decline  allfixed   74
   decline  notcf      1
   decline  ops        110
-  decline  out        28
+  decline  out        20
   decline  over       2
   decline  zeroreg    156
 
 == oracle
-oracle: libpcre2 10.46 2025-08-27; admitted patterns 448 checked 448, subjects 1147038, matches 388930, mismatching matches 0 on 0 patterns; patterns with no match on any subject (unwitnessed) 0
+oracle: libpcre2 10.46 2025-08-27; admitted patterns 456 checked 456, subjects 1330764, matches 1535576 (step 446061, pcre2-loop 447301, anchored 642214), mismatching matches 0 on 0 patterns; patterns with no match on any subject (unwitnessed) 0
 
-== control PROTO_SAB=shift
-MISMATCH	(?P<d>\\d{2})(?P>d)	subj=b'\n 79040'	span=(2, 6)	g1 got (3, 4) want (2, 4)
-MISMATCH	(?P<d>\\d{2})(?P>d)	subj=b'\n P3298}{\xff'	span=(3, 7)	g1 got (4, 5) want (3, 5)
-oracle: libpcre2 10.46 2025-08-27; admitted patterns 448 checked 448, subjects 1147038, matches 388930, mismatching matches 388930 on 448 patterns; patterns with no match on any subject (unwitnessed) 0
+== controls (each must be red: shift = derived starts +1; alt/count/utf8w = per-arm mutants of the walk, PROTO_SAB, census re-generated then oracle)
+shift: oracle: libpcre2 10.46 2025-08-27; admitted patterns 456 checked 456, subjects 1330764, matches 1535576 (step 446061, pcre2-loop 447301, anchored 642214), mismatching matches 1535576 on 456 patterns; patterns with no match on any subject (unwitnessed) 0
+alt: admitted 518, rows new or changed vs the true fact: 62
+alt: oracle: libpcre2 10.46 2025-08-27; admitted patterns 518 checked 518, subjects 1512742, matches 1841869 (step 527265, pcre2-loop 528525, anchored 786079), mismatching matches 202458 on 60 patterns; patterns with no match on any subject (unwitnessed) 0
+count: admitted 456, rows new or changed vs the true fact: 9
+count: oracle: libpcre2 10.46 2025-08-27; admitted patterns 456 checked 456, subjects 1330764, matches 1535576 (step 446061, pcre2-loop 447301, anchored 642214), mismatching matches 15898 on 9 patterns; patterns with no match on any subject (unwitnessed) 0
+utf8w: admitted 456, rows new or changed vs the true fact: 1
+utf8w: oracle: libpcre2 10.46 2025-08-27; admitted patterns 456 checked 456, subjects 1330764, matches 1535576 (step 446061, pcre2-loop 447301, anchored 642214), mismatching matches 720 on 1 patterns; patterns with no match on any subject (unwitnessed) 0
+
+== gate arm (fixcap_fact.py gatearm: census rows with an encoding or flag re-walked at the identity gate's default options)
+gate arm: 56 rows carry an encoding or flag; (own-options verdict -> default-options verdict):
+  admit    -> admit    29
+  admit    -> unread   12
+  decline  -> admit    2
+  decline  -> decline  12
+  decline  -> unread   1
+gatearm: oracle: libpcre2 10.46 2025-08-27; admitted patterns 31 checked 28, subjects 85349, matches 112842 (step 28845, pcre2-loop 28845, anchored 55152), mismatching matches 0 on 0 patterns; patterns with no match on any subject (unwitnessed) 0
+
+== witnesses per tracked reason (fixcap_fact.py witness fixcap_witness.tsv)
+WITNESS	unset-path 	(a)|b	expect red	matches 5916 mismatching 2958	OK
+WITNESS	width      	(a|bc)(d|ef)	expect red	matches 741 mismatching 111	OK
+WITNESS	lookaround 	(?!(a))b	expect red	matches 4608 mismatching 4608	OK
+WITNESS	lookaround 	(?=(a))a	expect conservative	matches 4608 mismatching 0	OK
+WITNESS	read       	(a)\\1	expect conservative	matches 464 mismatching 0	OK
+WITNESS	start-reset	a\\K(b)	expect red	matches 492 mismatching 492	OK
+WITNESS	verb       	a(*ACCEPT)(b)	expect red	matches 6 mismatching 6	OK
+WITNESS	callout    	(a)(?C1)b	expect conservative	matches 633 mismatching 0	OK
+witness: all as expected
+
+== selftest (fixcap_fact.py selftest fixcap_selftest.tsv)
+selftest: 19 rows, 0 FAIL
+
+== per-regime populations of the admitted set (fixcap_regimes.py, libpcre2 + census.tsv prefilter column)
+admitted 456; matches the empty subject (no filler: R6 only, no R1/R5 cell) 31; contains an unbounded quantifier (R3 reachable, upper bound) 112; starts ^ or \A 77; ends $ \z \Z 152
+today's prefilter column (census.tsv, captures-on): [('hybrid', 424), ('none', 32)]
 
 == residual
 == captures-only: walked rows, rows 781

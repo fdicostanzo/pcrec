@@ -26,4 +26,5 @@ stdout is redirected. Never built or run by `make`.
 - `fixcap_hand.tsv` — the fact worked by hand for the captures-only rows the capspike parser cannot read (read by fixcap_fact.py); re-derived from the design's 2.1 text in canonical spelling (lane fixcap2, r228 E1/E3).
 - `fixcap_selftest.tsv` — lane fixcap2 (r228 E2/E3): the model's regression rows (`fixcap_fact.py selftest`, 0 FAIL required).
 - `fixcap_witness.tsv` — lane fixcap2 (r228 E7): one libpcre2 witness per `tracked` reason (`fixcap_fact.py witness`).
+- `fixcap_regimes.py` — lane fixcap2 (r228 M3): per-regime populations of the admitted set (empty-matching, unbounded, anchored, prefilter today).
 - `fixcap_gatearm_out.tsv` — lane fixcap2 (r228 S3): the manifest's identity-gate arm, the census rows re-walked at the gate's default options (`fixcap_fact.py gatearm`).

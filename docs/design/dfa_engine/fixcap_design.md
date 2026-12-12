@@ -1,53 +1,80 @@
 # Fixed-offset captures: stage 1 of DFA captures (no extra pass of any kind)
 
-STATUS: DESIGN, PROPOSED (lane fixcap, 2026-12-12, opus; no build go; nothing under `src/`, `cli/`, `lib/`,
-`memfn/src/` touched). A design critic round follows, then the build-go request to the owner.
+STATUS: DESIGN, PROPOSED, REV 2 (lane fixcap2, 2026-12-12, opus; applies review r228 as the manager ruled it,
+`docs/dev/reviews/2026-12-12-r228-fixcap.md` "Manager rulings"; rev 1 was lane fixcap's). No build go; nothing under
+`src/`, `cli/`, `lib/`, `memfn/src/` touched. The build-go request to the owner follows the manager's reading of
+this revision.
 SCOPE (D208 addendum 6, the owner verbatim): "My concern is the overlap of ideas. Perhaps the best first course is
 the capture optimization that doesn't require an extra pass of any kind. That puts the rest on even footing. From
 there we can see what is worth it timed against that". This note designs ONLY that optimization. The finish pass
 (operation-free or tagged), the shared-sentinel form, register row 52 and the `finish-loop-shape` question are out
 of scope; where a choice here constrains them it is named in section 8 and left there.
+ORIGIN: D208 addendum 5's owner observation ("would it ever be ok to use the capture dfa as the only matcher stage.
+Like the capture is at the end or some other set?"; main's reply named `foo(bar)`) is answered in part here: a
+captures pattern whose groups are fixed offsets of the match span needs no capture machine at all.
+EARLIER ROWS ON THE SAME MECHANISM (r228 R5): [CAP-SPAN] (the owner, 2026-10-26; its member "start_landing.md U1,
+FIXED-MARGIN CAPTURES: boundaries at fixed offsets from s or e" IS this stage); [CAPS-KNOWN] (the owner, 2026-10-18:
+"it can work PARTIALLY", and his general form "partial evaluation, running the vm virtually on static data"; section
+2.1a places the anchor table against it); D142 item 1 / [CAPTURES-DFA-MB] (the det_all whole-program skip, x1.13 on
+a match-dense synthetic, x1.00 sparse, with M-B's per-call-overhead caveat: the only prior timing of this class, used
+in section 6's predictions); D163 addendum 3 (already names "derivable (fixed-width A, start_landing's U1
+'fixed-margin captures')" as the exception to "a DFA part produces no group spans": it AGREES with this note). D208
+addendum 6 supersedes these rows' D77 waits. What stage 1 does to them at U4's landing: start_landing U1
+fixed-margin captures CLOSES; [CAP-SPAN] NARROWS (its `whole` row is this stage; its other members are the finish
+stage's); [CAPS-KNOWN] NARROWS (its fixed-margin fold is done; det_all and kit_proof U1b stay its members);
+[CAPTURES-DFA-MB] NARROWS (det_all's skip no longer applies to the admitted population, which leaves the VM).
 ARCHITECTURE NOTE (the boundary): `tdfa_arch.md` rev 3, ACCEPTED 2026-12-12; site numbers below are its site map's.
-TREE: branch lane/fixcap cut from main a1f888264, `make -j16` in the worktree, binary `build/pcrec`.
+Named deviations from it are in section 4.2.
+TREE: branch lane/fixcap2 cut from lane/fixcap at 1f9f3ef81 (src identical to main a1f888264), `make -j16` in the
+worktree (box-queue job `100-main-fixcap2-census`), binary `build/pcrec`.
 RULINGS RELIED ON: D208 addenda 2 (`dfa-reports-captures: confirm`), 3 (`tag-default`: default on), 4
 (`tag-loss-bar`: A, D186 + D206 addendum 4's frozen floor, the check GATES landing), 6 (this scope); D75, D46, D80,
-D119 addendum, D158, D186, D195, D207, D26.
+D119 addendum, D158, D186, D195, D207, D26; the lane rulings R1-R7 (owner observations and manager rulings to lane
+fixcap, recorded VERBATIM in `docs/dev/lanes/fixcap_rulings_record.md`, r228 R11); the r228 manager rulings
+(2026-12-12): S10 PLAN, R9 (D186 governs; an all-parity outcome lands), R3/R4 resolved (section 7).
 INSTRUMENTS (committed, `dfa_captures/fixcap_*`): `fixcap_fact.py` (a MODEL of the fact over the capspike parser's
-AST, plus its libpcre2 oracle check), `fixcap_hand.tsv` (the fact worked by hand for the rows that parser cannot
-read), outputs `fixcap_census_out.tsv`, `fixcap_summary.txt`. Nothing timed.
+AST, its libpcre2 oracle check, per-arm mutants, the reason witnesses, the identity gate's option arm),
+`fixcap_hand.tsv` (the fact worked BY HAND FROM THE 2.1 TEXT for the rows that parser cannot read),
+`fixcap_selftest.tsv`, `fixcap_witness.tsv`, `fixcap_regimes.py`; outputs `fixcap_census_out.tsv`,
+`fixcap_gatearm_out.tsv`, `fixcap_summary.txt`. Nothing timed.
 
 ## 0. Goals
 
 | # | goal | who benefits | measurable form |
 |---|---|---|---|
-| G1 | a captures-only pattern whose every group is a fixed function of the match span leaves the VM hybrid and reports its groups from the span, with no pass over the subject beyond today's DFA search | callers of those patterns | admitted patterns run `RX_ENGINE "dfa"`; per-match work drops from three passes to two (structural); the timing check (section 6) shows no regime SLOWER beyond the frozen floor x1.044 |
-| G2 | the fact is ONE engine-neutral record computed once below the engine choice | the VM (section 5), the later finish stage | one `facts.def` row; both consumers read it through its accessor; zero re-derivations (grep at review) |
-| G3 | every other pattern is untouched | everyone | byte-identical artifacts outside the admitted manifest (identity gate, `emit_sweep.py`) |
+| G1 | a captures-only pattern whose every group is a fixed function of the match span leaves the VM hybrid and reports its groups from the span, with no pass over the subject beyond today's DFA search | callers of those patterns | admitted patterns run `RX_ENGINE "dfa"`; per-match work drops from three passes to two (structural); the timing check (section 6) shows no regime SLOWER beyond the frozen floor at the grain it was measured at |
+| G2 | the fact is ONE engine-neutral per-group record computed once below the engine choice | the VM (section 5), the later finish stage | one `facts.def` row; every consumer (row 1, the writer, the listing, `PF_KIND_LIVE_CAPTURE`) reads it through its accessor; zero re-derivations (grep at review) |
+| G3 | every other artifact is untouched | everyone | byte-identical artifacts outside the manifest's mover set (identity gate, `emit_sweep.py`), the mover set stated per option arm (4.5) |
 | G4 | the later finish stage is designed and timed against this tree | the owner's "even footing" | the post-stage-1 tree is that stage's baseline; nothing here pre-decides its form (section 8) |
 
 Priority on conflict: G3 > G1 > G2 > G4. Non-goals: any finish pass; tags in any machine; the reverse or forward
-scan changed; a new engine value; backreferences on the DFA (D208 addendum 1 (ii)).
+scan changed; a new engine value; backreferences on the DFA (D208 addendum 1 (ii)); delivered groups on the DFA.
 
 ## 1. Today (run at the tree)
 
 `foo(bar)`, `^(ab)c`, `x([a-z]*)` each compile to `RX_ENGINE "vm"`, `RX_ENGINE_WHY "capture group at pattern offset
 N"`, `RX_VM_PREFILTER "hybrid"`: the DFA prefilter's forward walk finds the end E, its reverse walk the start S,
 then `rx_match_anchored` runs the VM program over [S, E] only to write the group slots (`tdfa_eval.md` section 1).
-For `foo(bar)` group 1 is always (E-3, E); the third pass computes a constant. `(a){0}b` (D75's dead group) already
-compiles to `RX_ENGINE "dfa"` with `RX_NCAPS 2`, the group filled UNSET by `emit_dead_group_fill`
-(`src/gen/emit_dfa.c`) on every success path.
+For `foo(bar)` group 1 is always (S+3, S+6); the third pass computes a constant. `(a){0}b` (D75's dead group)
+already compiles to `RX_ENGINE "dfa"` with `RX_NCAPS 2`, the group filled UNSET by `emit_dead_group_fill`
+(`src/gen/emit_dfa.c`) on every success path. Two more DFA artifacts with `RX_NCAPS > 1` exist today and are not
+dead-group ones (r228 S2): the [NEVER-MATCH] promotion (compile.c:3552) turns a VM hybrid whose machines admit
+nothing into the DFA's empty artifact (`(a|bc)[^\x00-\xff]`: `RX_ENGINE "dfa"`, `RX_NCAPS 2`), and 13
+capture-bearing entries of `tests/codegen/run_dfa_stamps.sh`'s `EMPTY_MANIFEST` (`(a)\b(b)`, `((?=a)z)`, ...) are
+`RX_DFA_SCAN "empty"` artifacts with live groups. Both emit today's anchored UNSET loop and never match.
 
 ## 2. The fact
 
 ### 2.1 Definition (per group, engine-neutral)
 
-For each declared group g (1..ncap) the fact has one of three values:
+For each declared group g (1..ncap) the fact has one of three values; the first row that applies wins:
 
 | value | when | what a consumer does |
 |---|---|---|
-| `dead` | every occurrence of g is under a zero-count repeat (D75's rule, the SAME predicate `pcrec_has_live_capture` prunes on: `rmin == 0 && rmax == 0`) | fills (-1, -1) |
-| `fixed (bs, ks) .. (be, ke)` | g has exactly one live occurrence; every node between the root and it is a concatenation, a group, an atomic group or a repeat with `rmin >= 1` (so g is set on EVERY accepting path, and inside a repeat the last iteration is the one that sets it); and each endpoint is a fixed BYTE offset from S (every path from the pattern start to it consumes the same number of bytes, a repeat counting only its last iteration and only when its count and body width are both fixed) or from E (every path from it to the pattern end does). `bs`, `be` are `S` or `E`; `ks`, `ke` are non-negative constants | writes `S + k` or `E - k` |
-| `tracked (reason)` | anything else; the reason is the first met: `unset-path` (an alternation, or a repeat with `rmin == 0`, between the root and g), `width` (an endpoint neither S- nor E-fixed), `repeated` (g occurs more than once live, e.g. `(?|...)`), `lookaround` (g inside an assertion body), `read` (g is read at match time: a backreference, a condition, a delivering call; D208 addendum 1 (ii) keeps these out), `start-reset` (the pattern contains `\K`: S is not the start of the matched text), `verb` (a backtracking verb that can end or cut the match), `callout` (a callout observes live slots mid-match, match_api §5¶7) | today's tracking |
+| `tracked (read: delivered)` | g is DELIVERED: a delivering call (`A_CALL.delivers`, [DD-13b.W1.3]) exports it, so its span must stay readable after the call returns | today's tracking (the VM) |
+| `dead` | g is reached by no emitted code: every occurrence sits under a zero-count repeat. Read from THE SAME per-node predicate `pcrec_has_live_capture` reads, BOTH of its arms: the `A_REP` prune (`rmin == 0 && rmax == 0`) and the `A_CALL` delivers arm (r228 A1: a composition injects `A_REP{0,0}(A_CAP(body))` for every definition, so a delivered group's only occurrence sits under `{0}`; read with the prune arm alone it would be `dead`, the DFA would take the pattern and every delivered span would read UNSET) | fills (-1, -1) |
+| `fixed (bs, ks) .. (be, ke)` | g has exactly one live occurrence; every node between the root and it is a concatenation, a group, an atomic group or a repeat with `rmin >= 1` (so g is set on EVERY accepting path, and inside a repeat the last iteration is the one that sets it); and EACH ENDPOINT, ON ITS OWN, is a fixed byte offset from S (every path from the pattern start to it consumes the same number of bytes) or from E (every path from it to the pattern end does). The group's own width is needed only when one endpoint is derived from the other (an end fixed from S as start + width). `bs`, `be` are `S` or `E`; `ks`, `ke` are non-negative constants | writes `S + k` or `E - k` |
+| `tracked (reason)` | anything else; the reason is the first met: `unset-path` (an alternation, or a repeat with `rmin == 0`, between the root and g), `width` (an endpoint neither S- nor E-fixed), `repeated` (g occurs more than once live; a GUARD: every duplicate number comes from `(?|`, whose occurrences sit in alternation arms, so `unset-path` is met first today), `lookaround` (g inside an assertion body), `read` (g is read at match time: a backreference or a condition; D208 addendum 1 (ii) keeps these out), `start-reset` (the pattern contains `\K`: S is not the start of the matched text), `verb` (a backtracking verb that can end or cut the match), `callout` (a callout observes live slots mid-match, match_api §5¶7) | today's tracking |
 
 A pattern is ADMITTED to the span-derived consumers iff every group is `dead` or `fixed`. Because the definition is
 universal over accepting paths, it holds for ANY match of the pattern: the leftmost-first match the DFA's forward
@@ -55,16 +82,38 @@ and reverse walks report (group 0 is PCRE2-exact by the shipped contract), the n
 anchored `_match` at a caller's position. No priority reasoning is used; that is what makes it engine-neutral and
 also what makes it INCOMPLETE (section 3.3: 74 patterns whose groups are fixed only by leftmost-first priority).
 
+THE CANONICAL SPELLING (r228 E3). When an endpoint is both S- and E-fixed (every fixed-width match), the fact
+records it against S; an endpoint that is only E-fixed is recorded against E. Per endpoint: "S when S-fixed, else
+E". The listing, the manifest and the identity gate compare this spelling; without it two right spellings of one
+value (216 of the rev 1 manifest's rows) would turn the gate red on a non-defect. The same sentence goes into the
+`facts_listing.md` hunk (4.6).
+
+REPEATS, stated per position (r228 E3). A repeat ENCLOSING g contributes `(count - 1) x body width` to g's S offset
+when its count and its body width are both fixed (the last iteration sets g), and 0 when its body width is 0
+WHATEVER the count (every earlier iteration is empty: `a(?:())+b?` g1 = S+1..S+1); a repeat BEFORE g contributes
+`count x width` under the same two conditions (0 for a zero-width body). The zero-width-body reading is the wider of
+the two sound readings (libpcre2 agrees, r228 SOUNDNESS-3) and the one the model implements.
+
 Byte widths, not characters: a class is width 1 in the byte encoding; in utf8 a class is fixed only when every
 member encodes to the same UTF-8 length (`[\x{80}-\x{7ff}]` is 2, `.` is not fixed), and a caseless class's
-members are its folded members (`(?i)k` admits U+212A, 3 bytes, in utf8, so it is not fixed there). A spliced
-subroutine call is its callee's width with the callee's groups stripped (PCRE2: groups set inside a call revert on
-return); a linked call is not fixed. Zero-width nodes (anchors, `A_CTX`, lookarounds, `\G`) are width 0.
+members are its folded members (`(?i)k` admits U+212A, 3 bytes, in utf8, so it is not fixed there; the caseless bit
+is the NODE's, set by an inline `(?i)` as much as by the pattern's flag). A spliced subroutine call is its callee's
+width with the callee's groups stripped (PCRE2: groups set inside a call revert on return); a linked call is not
+fixed. Zero-width nodes (anchors, `A_CTX`, lookarounds, `\G`) are width 0. A group's endpoints need no width of the
+group itself: `x(.)y` in utf8 is S+1..E-1 although `.` is 1-4 bytes.
 
-Worked (hand-worked from the definition; each also in the oracle-checked census): `foo(bar)` g1 = E-3..E-0;
-`^(ab)c` g1 = S+0..S+2; `x([a-z]*)` g1 = S+1..E-0; `(a)+b` g1 = E-2..E-1 (last iteration); `(?:(a)b){3}` g1 =
-S+4..S+5; `(a|bc)d` tracked (width); `(a)|b` tracked (unset-path); `^(a?)(?2)$(?(DEFINE)(a))` g1 = S+0..E-1, g2
-dead.
+COST (r228 S9). The walk is O(n) in AST nodes: one bottom-up memoised byte width per node, then one left-to-right
+pass carrying each node's offset from S and one right-to-left pass carrying its offset to E (running sums, never
+re-summed per child). It runs at E1 and again in the E2 invariance (2.3), so twice per captures-on compile. U3
+carries a growth check (section 9).
+
+Worked (each also in the committed selftest, `fixcap_selftest.tsv`): `foo(bar)` g1 = S+3..S+6; `^(ab)c` g1 =
+S+0..S+2; `x([a-z]*)` g1 = S+1..E-0; `(a)+b` g1 = E-2..E-1 (last iteration); `(?:(a)b){3}` g1 = S+4..S+5;
+`(a|bc)d` g1 = S+0..E-1 (the alternation is INSIDE g); `(a|bc)(d|ef)` tracked (width) for both groups (g1's end and
+g2's start sit at a position neither S- nor E-fixed); `(a)|b` tracked (unset-path); `^(a?)(?2)$(?(DEFINE)(a))` g1 =
+S+0..E-1, g2 dead; `(?i)x(k)y` in utf8 g1 = S+1..E-1 (ADMITTED: the Kelvin sign moves neither endpoint);
+`(?i)k(a)k` in utf8 tracked (width) (fold-wide text on both sides); a composition's delivered group (deliver_forms
+`selfcall`) tracked (read: delivered).
 
 ### 2.1a The general shape: boundaries against declared anchors (rulings R1, R2, R5)
 
@@ -80,8 +129,14 @@ table in the shape:
 
 `fixed` in the 2.1 table is "both boundaries `at` a consumed anchor"; `S`/`E` are the first two rows, not the fact
 itself. Cost in stage 1: the anchor is a small enum and k a constant per boundary instead of a two-valued tag; the
-listing renders `g1=E-3..E-0` unchanged (the anchor's spelling). No narrower shape is proposed: the general one
-costs one enum row per later anchor and nothing now.
+listing renders `g1=S+3..S+6` (the anchor's spelling, canonical per 2.1). No narrower shape is proposed: the general
+one costs one enum row per later anchor and nothing now.
+
+Against the owner's general form for the same record ([CAPS-KNOWN]: "partial evaluation, running the vm virtually
+on static data"): the anchor table is an INSTANCE of it, not a rival. Partially evaluating the capture program over
+the pattern's static width structure yields, per boundary, either a constant offset from a position the matcher
+already has (a consumed anchor) or a residual computation (unresolved); the anchor table is the result's type. A
+richer partial evaluation (priority, the 74 of 3.3) adds anchors or finish rows; it does not replace the record.
 
 What the record offers a later consumer, without stage 1 consuming it:
 
@@ -102,7 +157,7 @@ Two candidate homes (`tdfa_arch.md` site 28 names `facts.def`; the group table `
 
 | candidate | for | against |
 |---|---|---|
-| a `facts.def` row (CHOSEN) | the accessor gives memo, deny, epoch guard, the `--emit-facts` listing row and ONE renderer for free (`src/facts/CLAUDE.md`); E1 is sealed before `pcrec_select_engine`, its first consumer; the E2 seal's invariance check (`pf_check_e1`) gives the fact an independent re-derivation on the lowered tree on every compile (section 2.3) | the value is per GROUP, not per pattern: the record stores an array of `ncap` entries (the first per-group fact; the listing renders it as one cell, `g1=E-3..E-0;g2=dead`) |
+| a `facts.def` row (CHOSEN) | the accessor gives memo, deny, epoch guard, the `--emit-facts` listing row and ONE renderer for free (`src/facts/CLAUDE.md`); E1 is sealed before `pcrec_select_engine`, its first consumer; the E2 seal's invariance check (`pf_check_e1`) gives the fact an independent re-derivation on the lowered tree on every compile (section 2.3) | the value is per GROUP, not per pattern: the record stores an array of `ncap` entries (the first per-group fact; the listing renders it as one cell, `g1=S+3..S+6;g2=dead`) |
 | `Ctx.grouptab` (`PcrecGroupTab`) | already indexed by group | built only for a pattern with a call or a deferred lookbehind; its columns are CHARACTERS for the lookbehind width rule; owned by the call graph pass; no listing, no deny, no epoch |
 
 Row (shape, not text): `PF_FACT(GROUP_OFFSETS, "group_offsets", 1, PF_CORE, 0, <owner file>, "")`, owner a new
@@ -114,60 +169,111 @@ declared input (`src/facts/CLAUDE.md` carve-out (d)), never `cx->opt->encoding`.
 Why E1 and not later: `pcrec_select_engine` runs at E1 (`compile.c`, before `pcrec_lower_enc`), and the captures
 row is the consumer. The existing E3 `width` fact (an NFA walk) is too late and is a whole-pattern width.
 
-### 2.3 Its independent re-derivation and its sibling checks
+THE FOUR WIDTH DERIVATIONS (r228 S10, ruled PLAN). After U3 the tree derives widths in four places: (1) mrl.c's
+per-node `cwmin_walk`/`cwmax_walk`, an exact [lo, hi] interval in CHARACTERS (the lookbehind rule, endwin.c,
+startanch.c); (2) the call graph's published per-call `minw`/`cwmax` on `A_CALL` (characters); (3) E3's `width`
+fact, an NFA byte walk over the whole pattern (`pcrec_width_walk`, kset.c); (4) this fact's per-node BYTE width
+(utf8 encoded lengths, caseless fold members). The general form is one per-node width primitive with a UNIT column
+(characters | encoded bytes, the encoding descriptor as its declared input), of which (4) asks `lo == hi` in bytes.
+Stage 1 does not unify them: (4) is the tree's first per-node BYTE-width reader, (1) and (2) answer in a different
+unit for readers with their own pins, and (3) answers a different question (the whole pattern after lowering); a
+UNIT column built now would have one byte reader, which D77 (build under a measured need) does not admit. The
+register row (architecture.md part 3, written by the manager at landing; text in the lane report) carries the
+trigger "a second byte-width reader" (first candidate: [DFA-WIDE]'s end-minus-width landing, or the finish stage
+consuming 2.1a's internal-cut anchor, which is `lo != hi` of the same primitive).
+
+### 2.3 Its independent re-derivation, the kind bit it now feeds, and the oracle
 
 - E2 INVARIANCE (`pf_check_e1`, the house shape): the same walk over the LOWERED tree, where a multi-byte class is
   an `A_CAT`/`A_ALT` of byte classes and the class arm is the constant 1, must reproduce E1's value; a
   disagreement is an internal-error refusal. This checks the utf8/caseless width arm against the lowering, which
-  shares no code with it.
-- LIVENESS AGREEMENT: `PF_KIND_LIVE_CAPTURE` (E1 `kinds`) equals "some group is not `dead`". Two spellings of one
-  question would otherwise drift; the check holds them together (the kind bit keeps its other readers,
-  `src/opt/callout.c`).
-- THE ORACLE (section 3): a committed manifest of admitted patterns, each with its per-group values, produced by a
-  model that shares no code with the C walk and verified against libpcre2; the identity gate reads it (section
-  4.5).
+  shares no code with it. It does NOT check the unit against mrl.c (it re-runs the same walk on another tree; 2.2's
+  four derivations are not cross-checked, which is the register row's business).
+- THE KIND BIT DERIVED FROM THE RECORD (r228 S11, FIX-NOW; it also closes A1 by construction). `dead` and
+  `PF_KIND_LIVE_CAPTURE` answer one question ("can this group be set by emitted code, or must its span survive"),
+  per group vs per pattern. Rev 1 kept two walks held together by an agreement check; rev 2 derives the kind bit
+  from the record: `PF_KIND_LIVE_CAPTURE = some group is not dead` (a delivered group is `tracked (read:
+  delivered)`, hence live, which is exactly the `A_CALL` delivers arm's answer). `pcrec_has_live_capture` keeps
+  ONE reader of its whole-subtree form, callout.c:309's subtree question (a different question: a lookaround
+  body's liveness), and its two arms become the per-node predicate both the fact's `dead` and that reader call
+  (one function, never a copy). U3's gate shows, once, that the derived bit equals today's whole-tree predicate on
+  every corpus and census pattern (a compile census, not a standing check); a delivering call that delivers NO
+  group (the only shape on which the two could differ: the whole-tree arm answers "live" for any delivering call)
+  is named by that census if it exists.
+- THE ORACLE (section 3): a committed manifest of span-derived artifacts, each with its per-group values in the
+  canonical spelling, per OPTION ARM (4.5), produced by a model that shares no code with the C walk and verified
+  against libpcre2; the identity gate reads it (section 4.5).
 
 ## 3. Population (re-derived at this tree)
 
 ### 3.1 How
 
 1. The population compile: `eval_pcensus.py` (tdfaeval's instrument, unchanged) with this tree's `build/pcrec`,
-   queued as box-queue job `main-fixcap-census` (non-timing; output in the lane scratch). Captures-only rows =
+   queued as box-queue job `100-main-fixcap2-census` (non-timing; green, 8,242 compiles over 6,508 patterns, 30 s
+   with the build; its `census.tsv` is byte-identical to lane fixcap's: `cmp` printed nothing). Captures-only rows =
    `RX_ENGINE "vm"`, `RX_ENGINE_WHY` "capture group ...", and `RX_ENGINE "dfa"` under `--no-captures`.
 2. The fact: `fixcap_fact.py census` — the definition of section 2.1 as a Python walk over the capspike parser's
-   AST (`studies/dfacap_spike/tdfa.py`, read-only) after width-neutral text normalisations (possessive -> greedy,
-   `(?>` -> `(?:`, `\G` removed, multiline anchors read as zero width); rows the parser cannot read come from
-   `fixcap_hand.tsv` (the definition applied by hand, one note per row).
+   AST (`studies/dfacap_spike/tdfa.py`, read-only). Rev 2 (r228 E2) reads every spelling at its real position in
+   a parser subclass: possessive quantifiers, atomic groups, `\G`, multiline anchors, lookarounds of any body, and a
+   caseless bit on every class leaf built while caseless is in force (an inline `(?i)` included). Rev 1's text
+   rewrites are gone (they rewrote `(?+1)` to `(?1)`, ate a greedy `+` after a literal `}`, the `\G` of an escaped
+   backslash, and text inside `\Q..\E`); the `.rxt` flag `u` (UCP) is no longer read as utf8. Rows the parser cannot
+   read come from `fixcap_hand.tsv`, re-derived FROM THE 2.1 TEXT (each endpoint on its own, canonical spelling,
+   one value per group; r228 E1). `fixcap_fact.py selftest fixcap_selftest.tsv` holds every model bug the review
+   found and every worked example: 19 rows, 0 FAIL.
 3. The oracle: `fixcap_fact.py oracle` — for every admitted row, libpcre2 10.46 (the repo's ctypes binding) is
-   run over generated subjects (exhaustive to length 3 over the pattern's own bytes plus specials, 600 random, 600
-   strings sampled FROM the pattern's AST embedded in random context; in utf8 the alphabet adds U+00E9, U+4E2D,
-   U+10000, U+212A, U+017F); on each of the first four successive matches every group is compared with the
-   fact's derivation from that match's (S, E). Control: `PROTO_SAB=shift` (every derived start moved by one) must
-   mismatch.
+   run over generated subjects: exhaustive to length 3 over at most 12 symbols, the pattern's OWN literal bytes
+   first, then the specials (in utf8 the multi-byte specials U+00E9, U+4E2D, U+10000, U+212A, U+017F enter the
+   exhaustive set); 600 random strings; 600 strings sampled from the pattern's AST (a caseless leaf in utf8 emits
+   its wide fold partner a third of the time) embedded in random context; the hand rows' committed witness
+   subjects. Each subject is matched THREE ways, and every group of every match is compared with the fact's
+   derivation from that match's (S, E): `step` (find-all stepping E+1 after an empty match, first 6), `pcre2`
+   (PCRE2's own global loop: after an empty match a retry at E with NOTEMPTY_ATSTART | ANCHORED, else one
+   CHARACTER forward; first 6), `anch` (an anchored match at every character position). CONTROLS, each must go red:
+   `PROTO_SAB=shift` (every derived start +1: plumbing) and three per-arm mutants of the walk (`alt`: an alternation
+   does not mark `unset-path`; `count`: the repeat's `(count - 1) x width` term dropped; `utf8w`: the caseless
+   fold-width arm ignored), each re-generating the census fact and re-running the oracle.
+4. The reason witnesses: `fixcap_fact.py witness fixcap_witness.tsv` — one witness per `tracked` reason (r228 E7):
+   the value the walk would give with that reason ignored, checked against libpcre2; `red` rows must mismatch (the
+   reason is load-bearing for the answer), `conservative` rows must not (the reason keeps the pattern off the span
+   route for an engine or observability reason).
 
 ### 3.2 Numbers
 
 Captures-only population: 820 rows (798 corpus, 22 pcrec-bench), the same 820 the evaluation and the arch note's
-C-38 counted. All 820 get a verdict: 781 by the model's walk, 39 from the hand table (the one hand row the walk now also reads, `((?=a)*)a`, agrees with it).
+C-38 counted. All 820 get a verdict: 781 by the model's walk, 39 from the hand table.
 
 | verdict | reason | rows | of which corpus / bench | byte / utf8 |
 |---|---|---|---|---|
-| ADMITTED (every group `dead` or `fixed`) | | **448** | 438 / 10 | 430 / 18 |
+| ADMITTED (every group `dead` or `fixed`) | | **456** | 446 / 10 | 430 / 26 |
 | declined | `unset-path` | 205 | | |
-| declined | `width` | 164 | | |
+| declined | `width` | 156 | | |
 | declined | `read` (a backreference: `\10` with ten groups) | 3 | | |
-| declined, total | | 372 | 360 / 12 | 360 / 12 |
+| declined, total | | 364 | 352 / 12 | 360 / 4 |
 
-MOVERS: all 448 admitted rows are VM hybrids today (that is the population's definition) and all 448 move to
-`RX_ENGINE "dfa"`; no other pattern moves. Of the 372 declined, 47 have at least one `fixed` group (the VM
-consumer's reach inside this population, section 5).
+(command: `fixcap_fact.py census census.tsv fixcap_hand.tsv` then `summary`, `fixcap_summary.txt` "== summary".)
+Against rev 1 (448): +8, the eight utf8 hand rows `x(\p{L})y`, `x(\P{L})y`, `x(\p{Xwd})y`, `x(\P{Unknown})y`,
+`x([^a])y`, `x(.)y`, `x([a\x{e9}\x{4e2d}])y`, `x((?i)[k\x{e9}])y`, each S+1..E-1 by the 2.1 text (rev 1's hand
+author applied "the group's width is fixed", which 2.1 does not say). The walked rows are unchanged by the model's
+fixes (no census row has the shapes the review's model bugs needed). Delivered groups: none in this population
+(compositions are not in the 820; the model cannot read a delivering call).
 
-ORACLE: libpcre2 10.46, 448 of 448 admitted patterns checked, 1,147,038 subjects, 388,930 matches compared group by
-group, **0 mismatches**; every admitted pattern matched at least once (the 12 hand rows whose bytes the generator
-cannot produce carry witness subjects in `fixcap_hand.tsv`). Control `PROTO_SAB=shift`: 388,930 mismatching
-matches on 448 of 448 patterns (red, as it must be).
+MOVERS (census option arm): all 456 admitted rows are VM hybrids today (that is the population's definition) and
+all 456 move to `RX_ENGINE "dfa"`. Of the 364 declined, 50 have at least one `fixed` group (the VM consumer's reach
+inside this population, section 5). The other option arms' movers are in 4.5.
 
-STOP-RULE CHECK: 448 is near the evaluation's 409 (+39, explained in 3.3), and the oracle has no mismatch.
+ORACLE: libpcre2 10.46, 456 of 456 admitted patterns checked, 1,330,764 subjects, 1,535,576 matches compared group
+by group (step 446,061; PCRE2 loop 447,301; anchored 642,214), **0 mismatches**; every admitted pattern matched at
+least once. CONTROLS: `shift` 1,535,576 mismatching matches on 456 of 456 patterns; `alt` 518 admitted (62 rows new
+or changed), 202,458 mismatching matches on 60 of them (the two survivors, `(?:()|a)+b` and `(?:a|()|b){9,}c`, are
+priority-correct: PCRE2's empty-iteration rule sets the empty-arm group on every match); `count` 9 rows changed,
+15,898 mismatches on all 9; `utf8w` 1 row changed (`(k)$`, caseless utf8), 720 mismatches on it. WITNESSES: all 8
+as expected (unset-path, width, lookaround `(?!(a))b`, start-reset `a\K(b)`, verb `a(*ACCEPT)(b)` red;
+lookaround `(?=(a))a`, read `(a)\1`, callout `(a)(?C1)b` conservative). (`fixcap_summary.txt` "== oracle",
+"== controls", "== witnesses".)
+
+STOP-RULE CHECK: 456 is +1.8 % against rev 1's 448 (inside the brief's 10 %) and +11.5 % against the evaluation's
+409 (explained in 3.3); the oracle has no mismatch.
 
 ### 3.3 Against the evaluation's 409
 
@@ -175,52 +281,57 @@ The evaluation counted 409 `allfixed` of 739 measured with a MACHINE-level readi
 machine: a tag's value class has one function `s + k` or `e - k` at every accept). This note's fact is STRUCTURAL.
 The two disagree in both directions, and both directions are understood:
 
-- Structural admits, machine did not (61 `zeroreg`, 2 `ops`, 50 the evaluation could not measure: 25 read by
-  this model after its normalisations, 25 from the hand table): the machine reads offsets
-  relative to the position where it DETECTS the accept (one-byte lookahead vs end of subject give different
-  constants for `(\d+)$`), so it called whole-match groups like `(\d+)$` (S+0..E-0) "not fixed". Every one is
-  oracle-checked here.
+- Structural admits, machine did not (121): 61 `zeroreg`, 2 `ops`, and 58 the evaluation could not measure (`out`:
+  26 read by this model, 32 from the hand table): the machine reads offsets relative to the position where it
+  DETECTS the accept (one-byte lookahead vs end of subject give different constants for `(\d+)$`), so it called
+  whole-match groups like `(\d+)$` (S+0..E-0) "not fixed". Every one is oracle-checked here.
 - Machine admits, structural does not (74): groups fixed only by leftmost-first PRIORITY: `(a+)(a+)` (greedy
   leaves exactly one byte: g2 = E-1..E), `(a|aa)+b` (the `aa` arm is never needed), `(?1)a(a+)b`, `(a*)*` (PCRE2's
   empty-iteration rule sets g1 even on zero bytes). The structural walk cannot see priority; that is the price of
   being engine-neutral and below the engine choice. These patterns are a finish-stage question (section 8), not a
   widening of this fact.
 
+(command: `fixcap_fact.py summary`, the cross-tab block; admitted = allfixed 335 + zeroreg 61 + ops 2 + out 58.)
+
 ### 3.4 The residual, layer by layer (rulings R1 (b), R3, R4, R5)
 
-Over the 739 captures-only patterns the evaluation measured (all 739 read by the model's walk; command:
-`fixcap_fact.py residual FACT.tsv eval_census_out.tsv captures-only`, section 11). Patterns AND groups at each
-layer; a `dead` group counts as resolved.
+Over the captures-only patterns the evaluation measured: 738 of its 739 are in the 820 and walked by the model (one
+is not in this census); command `fixcap_fact.py residual fixcap_census_out.tsv eval_census_out.tsv captures-only`
+(section 11; quoted from `fixcap_summary.txt` "== residual", r228 E4). Patterns AND groups at each layer; a `dead`
+group counts as resolved.
 
 | layer | patterns | groups | exact? |
 |---|---|---|---|
 | 1. every group fixed from match start / end (stage 1's DFA route) | 398 | 550 | exact (the model; oracle-checked) |
 | 2. MIXED: some groups fixed from start / end, some not | 46 | 48 resolved, 61 unresolved | exact |
-| 2'. no group fixed from start / end | 295 | 427 unresolved | exact |
-| 3. adding group-boundary / internal-cut anchors (counted, NOT designed): unresolved groups whose both boundaries sit at a fixed offset from some cut | | 198 of the 488 unresolved | exact under this model's cuts |
+| 2'. no group fixed from start / end | 294 | 426 unresolved | exact |
+| 3. adding group-boundary / internal-cut anchors (counted, NOT designed): unresolved groups whose both boundaries sit at a fixed offset from some cut | | 197 of the 487 unresolved | exact under this model's cuts |
 | 3. still needing a finish after layer 3 | **204** | **290** (every one `unset-path`: an alternation arm or optional repeat decides whether it is set) | exact under this model |
 
-- Tracked positions a finish would carry for layer 3's 198 groups: about 209 cuts (a greedy cover; ESTIMATE). 49
+- Tracked positions a finish would carry for layer 3's 197 groups: about 208 cuts (a greedy cover; ESTIMATE). 48
   of those boundaries are fixed text after a cut (the R1 (c) case `(a+)(bc)d`: group 2 starts where group 1 ends).
-- WINDOW CLASS (R4; ESTIMATE: the width of the top-level items covering every unresolved group, of the 341
-  patterns with any unresolved group): fixed 35, bounded 141, unbounded 165.
-- BACKREFERENCED (R5; grep of the pattern text for a backreference spelling): 2 of the 488 unresolved groups sit
+- WINDOW CLASS (R4; ESTIMATE: the width of the top-level items covering every unresolved group, of the 340
+  patterns with any unresolved group): fixed 35, bounded 141, unbounded 164.
+- BACKREFERENCED (R5; grep of the pattern text for a backreference spelling): 2 of the 487 unresolved groups sit
   in a pattern that carries one; demand (2.1a) barely moves this population.
-- Over all 820 rows (the 81 outside the measured 739 included; hand rows excluded): layer 1 424 / 576 groups;
-  mixed 47 patterns (49 resolved, 95 unresolved groups); 220 patterns / 342 groups need a finish after layer 3.
+- Over all 781 walked rows of the 820 (the 81 outside the measured 739 included; hand rows excluded): layer 1 424
+  patterns / 576 groups; mixed 47 patterns (49 resolved, 95 unresolved groups); no group resolved 310 (447); 220
+  patterns / 342 groups need a finish after layer 3; cuts 211; 49 fixed-text-after-a-cut boundaries; window class
+  38 / 149 / 170.
 
 Reading: start/end anchors alone resolve 54 % of the measured patterns; internal anchors take the residual from
-488 to 290 groups; what is left is the `unset-path` class, which needs a finish to know WHETHER a group is set,
+487 to 290 groups; what is left is the `unset-path` class, which needs a finish to know WHETHER a group is set,
 not only where. That is the finish stage's real input.
 
 ### 3.5 A second population: predicate-shaped patterns (rulings R6, R7; NEVER pooled with 3.2-3.4)
 
-Built by `fixcap_pred.py rows` (52 patterns) from the predicate evidence, read-only:
+Built by `fixcap_pred.py rows` (52 patterns) from the predicate evidence, read-only (re-walked with the rev 2 model:
+the fact output is unchanged row for row):
 
 - J1 / J1C: the eight E-JSONL rows of `docs/dev/lanes/predfind1_evidence/lockstep.py` (rows 7-8 that lane's) as
-  whole-line `^row$`. THE ROWS HAVE NO GROUPS: this lane ADDED one field capture per row around the tested value
+  whole-line `^row$`. THE ROWS HAVE NO GROUPS: lane fixcap ADDED one field capture per row around the tested value
   (`"svc"[ \t]*:[ \t]*("(?:auth|billing)")`). J1C is the same with the optional whitespace removed (compact JSON;
-  added by this lane).
+  added by lane fixcap).
 - JA / JB: the k-fold conjunction (k = 2..8) spelled with stacked lookaheads `^(?=row1$)...row_k$`; JA captures
   the consuming row's field only, JB every row's field (groups inside lookaheads).
 - BLOW: `docs/dev/pred/graph_form_findings.md` section 6.2's predblow1 CAPTURES rows `(a|b)*(a)(a|b){n}`,
@@ -246,11 +357,13 @@ where the third anchor row matters far more than S and E. FINISH-STAGE RISK (fla
 JB's and F2's lookahead-held groups are that case.
 
 R7, untagged machines against today's ceilings (`PCREC_MAX_DFA_STATES_TABLE` 32,000 states; `PREMUL_MAX_ENTRIES`
-65,535 cells per premultiplied table):
+65,535 cells per premultiplied table). Each row names its source; pcrec's own goto-form artifact has no table, so
+its classes and cells are not printed (r228 E5):
 
 | rows | source of the count | states | classes | cells | over 32,000 states | over 65,535 cells |
 |---|---|---|---|---|---|---|
-| J1 k = 1 (8 rows) | pcrec `--no-captures` at this tree (RX_ENGINE "dfa", goto form): equal to lockstep.out's per-operand minimal states | 52-63 | 21-27 | <= 2,300 | 0 | 0 |
+| J1 k = 1 (8 rows), pcrec | pcrec `--no-captures` at this tree (`fixcap_pred.py cells`: RX_ENGINE "dfa", goto form, no table) | 52-63 | not printed (goto form) | not printed; bound 63 states x 27 classes = 1,701 | 0 | 0 |
+| J1 k = 1 (8 rows), spike | the capspike's UNMINIMISED untagged search DFA (`fixcap_pred.py states`) | 68-94 | 21-27 | up to 2,350 | 0 | 0 |
 | JSONL `&`, k = 1..8 | the PROTOTYPE's minimal product (`lockstep.out`; pcrec cannot build it: the lookahead spelling compiles to `RX_ENGINE "vm"`, why "(?=...) at pattern offset 1") | 63, 150, 350, 786, 1,714, 3,618, 8,258, 17,474 | 26-37 | 1,638 ... 63,418 (k = 5), 133,866, 305,546, 646,538 | 0 of 8 | 3 of 8 (k = 6, 7, 8) |
 | BLOW n <= 8 (12 rows) | pcrec forward machine (premultiplied) | 3-768 | 2-3 | <= 2,304 | 0 | 0 |
 | JA, JB, F2, F4 (24 rows) | pcrec: all `RX_ENGINE "vm"` (lookahead), no DFA to count | - | - | - | - | - |
@@ -265,84 +378,198 @@ no design here.
 ### 4.1 What changes for an admitted pattern
 
 `RX_ENGINE "dfa"`, `RX_NCAPS` = ngroups + 1 (as today), no VM program, no `RX_ENGINE_WHY` (a DFA artifact carries
-none today), the same forward and reverse walks the `--no-captures` artifact runs, and on every success path the
-groups written from the found span: `caps[g] = {S + ks or E - ks, S + ke or E - ke}` for a `fixed` group, (-1, -1)
-for a `dead` one. Under `--engine=dfa` an admitted pattern compiles; a non-admitted captures pattern still refuses
-cleanly (D44 item 6's second half). `--engine=vm` is unchanged (the VM records captures as today).
+none today), the same forward and reverse walks the `--no-captures` artifact runs (the exact NFA is now lowered by
+PRODUCT, as the `--no-captures` artifact's is, where the VM hybrid's prefilter used ERASE: 4.2 site 26/27), and on
+every reachable success path the groups written from the found span: `caps[g] = {S + ks or E - ks, S + ke or E -
+ke}` for a `fixed` group, (-1, -1) for a `dead` one. Under `--engine=dfa` an admitted pattern compiles; a
+non-admitted captures pattern still refuses cleanly (D44 item 6's second half).
+
+- OVERFLOW (r228 R8): an admitted pattern whose DFA overflows today's caps (states, cells, the size rungs) takes
+  today's fallback: the selection's decline-DFA / size rungs retry onto the VM, which records the groups as today
+  (answer-safe; the fact does not change the fallback). Under `--engine=dfa` the overflow refuses as today.
+- GIVE-UPS (r228 R10, D158): moving an admitted pattern off the VM removes its step/frame/trail budgets (a DFA
+  cannot give up), so a VM give-up (`RX_ERR_STEPS`, `RX_ERR_FRAMES`) on an admitted pattern becomes an answer:
+  ONE_WAY, which D158 allows, and caller-observable. The lever twin (4.4) is D158's "denied" build; [GIVEUP-DIFF]'s
+  direction check, when built, compares default against the lever and must see give-up -> answer only.
+- `--engine=vm` (r228 S6): the VM records captures as today, but its `RX_ENGINE_WHY` MOVES for every admitted
+  pattern, from "capture group at pattern offset N" to "--engine=vm" (select_engine.c sets the `--engine=vm` why
+  only when no analysis gave one; D75 precedent: `(a){0}b` under `--engine=vm` reads "--engine=vm" today). A
+  caller-observable stamp value: its spec hunk is in 4.6, its movers in 4.5.
 
 ### 4.2 Sites (the accepted note's map) this stage touches, and how
 
 | site | stage 1 | how |
 |---|---|---|
-| 1 `analyses[]` row `captures` | ROW | `forces_captures` returns no constraint when the fact admits the pattern (today: when `PF_KIND_LIVE_CAPTURE` is clear). Its why keeps `first_cap_pos` (no stamp mover on VM patterns; section 7 question `fixcap-why-offset`). Under the lever (4.4) it reads only the `dead` member, which IS today's answer (2.3's liveness agreement) |
+| 1 `analyses[]` row `captures` | ROW | `forces_captures` returns no constraint when the fact admits the pattern (today: when `PF_KIND_LIVE_CAPTURE` is clear). Its WHY names the first TRACKED group (section 7, `fixcap-why-offset`). Under the lever (4.4) it reads only the `dead` member (delivered groups live), which IS today's answer (2.3: the kind bit is derived from the same record) |
 | 2 the override's captures branch, `island_refuse` | RF-2 | the two liveness-blind re-tests read row 1's recorded verdict; without RF-2 `--engine=dfa` would refuse every admitted pattern (D44 item 6's first half crossed, D208 add. 2) |
-| 14 the success writers + emit_comb.c's fill | RF-3, then the fill reads the fact | the four writers become one parameterised writer (start/end EXPRESSIONS as arguments); its fill writes each group from the fact; the gate at `emit_dead_group_fill` ("every group above 0 is PERMANENTLY unset", r227 AGG-6's hazard) is replaced by the per-group value. `emit_anchored_match_caps_def`'s private UNSET loop reads the same writer with S = `ctx->pos`, E = `ctx->pos + length` |
+| 14 the success writers + emit_comb.c's fill | RF-3, then the fill reads the fact | the four writers AND `emit_anchored_match_caps_def`'s loop become one parameterised writer: start/end EXPRESSIONS and the FILL GATE are arguments per caller (r228 S1: the search fill is gated on `ncaps > 1` and a non-VM route; the anchored loop is UNGATED today, emitted on every VERIFY/NOMATCH artifact, `ncaps == 1` included, with its own naming and indent); the fill reads 4.3's table. `emit_match_caps_def` (FILTER form) copies all NCAPS pairs from `_search`, so it inherits the writer (no change) |
 | 20 the contract | spec hunks | section 4.6 |
 | 25 compound | WIDEN the conjunct (decline) | `a1_attempt_all` declines a part whose artifact reports a `fixed` group; such parts are VM today, so declining moves nothing; admitting them needs a witness and is left for later (section 8) |
-| 27 `fit.chosen` readers that mean "no live captures" | each checked | compile.c lowering choice (:3315): AS-IS (the erase lowering is right: no tags); `--emit-ir` refusal (:3582): reads the verdict (RF-2, carries K188); `pf->ncaps` (:3965) reads `pcrec_dfa_ncaps` and is right; emit_iter.c (:36, :41): AS-IS, the notempty machine's match is a match of the pattern, so the fill holds (2.1); compound.c (:236): site 25 |
+| 26 the lowering choice (compile.c:3315) | VALUE moves, no edit | `exact_lo = fit.chosen == ENGM_DFA ? &pcrec_nfa_lower_product : &pcrec_nfa_lower_erase`: every admitted pattern SWITCHES from ERASE (as a VM hybrid's prefilter) to PRODUCT (as a DFA engine), the machine its `--no-captures` artifact already builds. An admitted pattern with a group-free lookaround (`(a)(?=b)`-shaped, groups outside the assertion) now builds a CHECKER PRODUCT where it built an erased superset: U4 carries one such answer witness and section 6's R1 prediction names the class (r228 S8) |
+| 27 `fit.chosen` readers that mean "no live captures" | each checked | `--emit-ir` refusal (:3582): reads the verdict (RF-2, carries K188); [NEVER-MATCH] promotion (:3552): AS-IS, its artifacts take 4.3's `unset-loop` row (they never match; r228 S2); `pf->dfa = fit.chosen == ENGM_DFA` (:3965) is the compound part fact read by site 25; `pf->ncaps` (:3968) reads `pcrec_dfa_ncaps` and is right; emit_iter.c (:36, :41): AS-IS, the notempty machine's match is a match of the pattern, so the fill holds (2.1; both retry writers, emit_dfa.c island and DFA retry, call the fill); compound.c (:236): site 25 |
 | 28 fact, lever | ROW each | `facts.def` row (2.2); one `harness_levers.def` row (4.4) |
 | 29 kit site kind | VALUE moves | for admitted patterns `finish_vm`/`hybrid` flip and the kit's site kind moves off `MF_SK_HYB_PF`; no new fact (a kit seam value event: the kit is told at the build go) |
 | 32 test pins | re-pin | section 4.5 |
-| 33 `_match_caps` entry rows | AS-IS in shape | VERIFY/NOMATCH still delegate to `_match` (a length); the fill is site 14's writer. No new finish act, no new form: RF-7 is not needed |
+| 33 `_match_caps` entry rows | AS-IS in shape | VERIFY/NOMATCH still delegate to `_match` (a length); the fill is site 14's writer. No new finish act, no new form (RF-7: named deviation below) |
 
-Not touched (deferred to the finish stage, which needs them): RF-1 (no new finish act), RF-4..RF-9, sites 3-13,
-15-19, 21-24, 26, 30, 31, 34, register row 52. The note's "Stage 1's route (B)" holds trivially: the artifact is a
-DFA artifact and its finish is arithmetic.
+NAMED DEVIATIONS FROM THE ACCEPTED NOTE (r228 S8), each with the event that brings it back:
+
+- RF-7 (UNCONDITIONAL in the note's Goals): NOT built at stage 1. Its reason is a sixth finish act or an
+  `acc_value_kinds[]` value, and stage 1 adds neither: the anchored `_match_caps` reports span groups
+  arithmetically through site 14's writer, inside today's VERIFY/NOMATCH delegate. Returns with the finish stage's
+  first finish act or value kind.
+- RF-4 (PR-4 rides first): NOT built. Its event is "the first OUTPUT field" on `Dfa` (site 10, transition
+  operations); stage 1 adds none (no machine changes). Returns with the finish stage's transition operations.
+- RF-6 (CONDITIONAL "only on a design that adds no lowering record"): the condition IS met: stage 1 adds no
+  lowering record (an admitted pattern takes PRODUCT, an existing record, by site 26's existing ternary), so RF-6 is
+  not a unit and the chain stays three-armed.
+- RF-1, RF-5, RF-8, RF-9 (conditional): their conditions are finish-stage ones; not built.
+- Register row 19 (first-row walker): its emit_dfa.c walkers (`dfa_select`, `pcrec_revend_form`) JOIN on the first
+  unit that edits emit_dfa.c, which is U2 (RF-3), per the note's own row; U2 carries them.
+
+Not touched (deferred to the finish stage, which needs them): sites 3-13, 15-19, 21-24, 30, 31, 34, register row 52.
+The note's "Stage 1's route (B)" holds trivially: the artifact is a DFA artifact and its finish is arithmetic.
 
 ### 4.3 Decisions as declared tables
 
-The fill is the first-match table the success writer reads per group (no if-chain):
+The fill is a first-match table the parameterised writer reads, at two levels (no if-chain). Artifact level, per
+caller (r228 S1, S2, S7):
+
+| row | applies | writes |
+|---|---|---|
+| `none` | the caller is the SEARCH fill and (the artifact reports no group, `ncaps == 1`, or the route is the VM, `cand_finish_of == CAND_ROUTE_VM`) | nothing (today's gate) |
+| `unset-loop` | every group is `dead`; or the artifact NEVER MATCHES (the E2 `never_matches` fact: the [NEVER-MATCH] promotion at compile.c:3552, the `RX_DFA_SCAN "empty"` artifacts); or the caller is the ANCHORED `_match_caps` and `ncaps == 1` | today's UNSET loop, byte for byte per caller (the anchored caller's naming and indent included), with today's `-fcomments` block |
+| `per-group` | some group is `fixed` (admission guarantees every group is `dead` or `fixed`) | one line per group from the per-group table below; NO comment block |
+| (none applies) | a reachable success path with a `tracked` group | internal error (cannot happen: row 1 admits only `dead`/`fixed` patterns, and a never-matching artifact took `unset-loop`) |
+
+Per group, inside `per-group`:
 
 | row | applies | writes |
 |---|---|---|
 | `dead` | fact value `dead` | `PCREC_UNSET`, `PCREC_UNSET` |
 | `span` | fact value `fixed` | `{base(bs) + or - ks, base(be) + or - ke}` from the writer's S/E expressions |
-| `none` | the artifact reports no group (`ncaps == 1`) or the route is the VM (`cand_finish_of == CAND_ROUTE_VM`) | nothing |
+
+Byte identity: every artifact that is not a span artifact keeps today's bytes (`none` and `unset-loop` are today's
+two shapes, per caller); a never-matching artifact whose groups the fact admits keeps today's UNSET loop (its
+success paths are unreachable; it is not a mover). THE `-fcomments` BLOCK (r228 S7; D207 counts comment blocks as
+scaffolding): today's block ("every group this artifact promises is reached only through a subroutine call or sits
+under a {0}, so no match can set it") stays ONLY on the `unset-loop` shape, where it stays true (a never-matching
+artifact's groups are never set either); `per-group` lines carry NO comment. No new or changed comment block, so no
+abi event; U4 checks the `-fcomments` bytes of a span artifact and of each `unset-loop` artifact class.
 
 The captures row stays one `analyses[]` row whose applies reads the fact; the finish stage later turns it into a
 first-match table over the `tracked` population (section 8).
 
-Byte identity for D75's population: an artifact whose groups are ALL `dead` keeps today's loop bytes (the writer's
-`dead`-only shape is the existing loop); only artifacts with a `fixed` group get per-group lines.
-
 ### 4.4 Observable and forceable (D46)
 
-- OBSERVABLE: the route is visible from `RX_ENGINE "dfa"` with `RX_NCAPS > 1` (the D75 precedent); which groups
-  are derived and how is the `group_offsets` row of `--emit-facts` (and its `used` column). No new stamp: a new
-  `#define` would be scaffolding (an abi event, D76/D94) for information the listing already carries.
+- OBSERVABLE (r228 R7): D46 item 1 requires the selection be reported in the artifact's reflection surface. At
+  stage 1 the selection is BINARY (span-derived DFA or today's VM hybrid), and `RX_ENGINE` reports it (`"dfa"` with
+  `RX_NCAPS > 1`, the D75 precedent; under the lever `"vm"`). That is how D46 is met, and how the accepted note's
+  register row 7a ("the tagged choice's stamp", DECIDED by D46) is discharged FOR STAGE 1; the row's event is the
+  finish stage, where several routes will all read `"dfa"` and a stamp becomes necessary. The `group_offsets` row
+  of `--emit-facts` shows which groups are derived and how, but the listing is ADVISORY and not the artifact
+  (facts_listing §1¶1), so it is not D46's surface; the identity gate pins it as a test surface only. No new stamp:
+  a new `#define` would be scaffolding (an abi event, D76/D94) for a choice `RX_ENGINE` already reports.
 - FORCEABLE: ONE test-only lever, a `harness_levers.def` BIT row (`no-group-offsets`, name per D174: what the
   caller sees is "groups not derived from the span"), read by row 1: under it the captures row answers today's
-  question (`dead` only), so the pattern takes today's VM hybrid. It is the timing check's twin (section 6) and the
-  identity gate's "old route" arm. D195: a test-only lever, not a public deny, because the change removes work and
-  its risk is a wrong answer; a measured slower regime narrows the row (D186), it does not ship a deny (section 7,
-  question `fixcap-deny`).
+  question (`dead` only; delivered groups live), so the pattern takes today's VM hybrid. It is the timing check's
+  twin (section 6) and the gate line of 4.5 (sabotage (7)'s reach) proves it builds today's artifact.
+- NO PUBLIC DENY (r228 R3, resolved under D195 by the manager's ruling): D195 admits a public deny only for a
+  mechanism that can be SLOWER on real input; the timing gate (section 6) forbids landing a loss (a SLOWER class
+  narrows the row or goes to the owner), so no slower class ships and no public flag is added; free public bits
+  stay 5. Recorded for completeness, not as a question: should the gate leave an unnarrowable loss that the owner
+  accepts as an EXCEPTION (D186), a slower class would then ship, which is D195's own trigger, and the accepted
+  note's third outcome (a public `-fno-...` deny, one of the 5 free bits, firing [IFACE-PUSH]; D206 (2)'s
+  precedent, "there are plenty of option bits now") is the route at that point. The kill-switch gap D186 addendum 2
+  names is real and stated: the lever is refused by `build/pcrec`, so a caller hit by a class found after landing
+  has `--engine=vm` (which also drops the prefilter) or `--no-captures` until a deny ships.
 
 ### 4.5 Checks and pins
 
-- The identity gate's named exception (`tests/codegen/run_vm_identity.sh`'s `DEADGROUP_PATTERNS`, and the same
-  list in `run_recursion_identity.sh`) generalises from four hand-named dead-group patterns to a COMMITTED MANIFEST
-  of admitted corpus patterns with their per-group values, produced by the model + oracle of section 3 (shares no
-  source with the C walk). Asserted both ways, as today: every manifest pattern is off the VM with exactly those
-  values in the listing; any off-VM group-promising pattern not on the manifest is a failure. A disagreement
-  between the C fact and the manifest is resolved by NAMING it, never by regenerating the manifest from the C fact
-  (learnings §3: a control that shares a source with what it controls).
+THE MANIFEST: POPULATION AND OPTIONS (r228 S2, S3). The manifest is every captures-on artifact the DFA emitter
+writes, keyed by (pattern, option arm), with each group's canonical value; it is produced by the model and
+oracle-checked AT THE ARM'S OWN OPTIONS. Three arms, each with the gate that reads it:
+
+| arm | options | rows (this tree) | read by |
+|---|---|---|---|
+| census | each row's own encoding/flags, `--features all` | the 456 admitted (`fixcap_census_out.tsv`), oracle 0 mismatches | the U3 C-fact agreement; the timing population (section 6) |
+| gate | the identity gate's own: byte, no flags, module set std1 (`run_vm_identity.sh` compiles every distinct `pattern` line at defaults) | the census rows with no encoding or flag at their default verdict, plus the 56 option-bearing census rows RE-WALKED at defaults (`fixcap_fact.py gatearm`, `fixcap_gatearm_out.tsv`): 31 admitted (28 compile in libpcre2 at byte, oracle 0 mismatches over 112,842 matches; 3 refuse there), 13 declined, 12 unread by the model at byte (`\p`, code points over 0xff, octal `\400`) | `run_vm_identity.sh` check (3) |
+| today | today's DFA artifacts with `RX_NCAPS > 1`: D75's dead-group patterns (`DEADGROUP_PATTERNS`) and the 13 capture-bearing `EMPTY_MANIFEST` entries of `run_dfa_stamps.sh` | `unset-loop` rows: never movers | `run_vm_identity.sh` check (3), `run_dfa_stamps.sh` |
+
+At the gate's options, 23 of the 56 option-bearing rows change: 13 become model-unread and 10 change value or
+verdict (`x(.)y` utf8 S+1..E-1 is S+1..S+2 at byte; `(a|\x{e9})+$` declined in utf8 is admitted E-1..E-0 at byte;
+`(k)$` caseless utf8 S+0..E-0 is S+0..S+1 at byte; command: the join in the lane report). The gate's population is
+NARROWER than the census arm in a second way: the gate compiles at module set std1, where about 211 of the 448
+rev 1 manifest patterns refuse (r228 MEASURE-6's count, measure lens scratch `measure/comp.py`; not re-measured by
+this lane: it needs about 500 compiles, a queued sweep) and so produce no artifact. The gate therefore: asserts both
+directions over the rows whose compile at its options succeeds (every gate-arm admitted row is off the VM with
+exactly its values in the listing; every off-VM group-promising artifact is on the gate or today arm); PRINTS the
+count of gate-arm rows refused at std1 and of rows with no model verdict at its options (12 named in a gate list),
+each floored so a shrinking population is visible (K35). `run_recursion_identity.sh` compiles with `--features all`
+and its own flags: its elision control's `ELIDED_PATTERNS` STAYS the four D75 shapes (it tests `A_REP{0,0}`; r228
+R6), and its comparisons (A) and (B) are re-pinned (below). A disagreement between the C fact and any arm is
+resolved by NAMING it, never by regenerating the manifest from the C fact (learnings §3: a control that shares a
+source with what it controls). The manifest's hash is pinned with the timing check's frozen rule (section 6).
+
 - Answer identity: every admitted corpus pattern's `.rxt` expectations are already libpcre2-verified; `make test`
   runs them on the new artifact. `make test-axes` with `--engine=dfa`: admitted patterns now compile; their
-  refusal lines leave `REFUSAL_PATTERN`'s captures entry (re-read, not widened).
+  refusal lines leave `REFUSAL_PATTERN`'s captures entry (re-read, not widened). The `.rxt` harness compares
+  `_match_caps` with `_match_caps_in` only, not with expectations (tests/harness/driver.c), so the anchored entry's
+  VALUES are checked by `tests/anchored/run_anchored_diff.sh` §2 (below), not by `make test`'s corpus.
 - Witness `.rxt` rows (expectations via `tests/lib/p2gen.py` against libpcre2): at least one per fact shape that
   reaches a different writer row or arithmetic arm: S-fixed, E-fixed, mixed S..E, last-iteration, fixed repeat
-  count, utf8 2/3/4-byte class, caseless utf8 decline (`(?i)x(k)y` stays VM), dead + fixed mixed, `_match_caps`
-  entry, find-all with an empty match (notempty retry), `--engine=dfa` compile. Then `regen_pins.py` (the three
-  population pins) and `AXES="--engine=dfa" SKIP_ORACLE=1 bash tests/axes/run_axes.sh` on the new files.
-- Re-pins: the files naming "capture group at pattern offset" (19 at the arch note's census; each mover re-pinned,
-  never bulk-replaced), `tests/bench/compare/floors.tsv` floor j (its premise "capture-bearing forces the hybrid"
-  changes for admitted patterns), the facts-listing pins (a new row), the start-readers census if any start-state
-  reader moves (it should not: no machine changes).
-- SABOTAGE: 7 new rows (ids from the range the build brief names), each with a reach line: (1) an S/E offset off
-  by one in the walk's arithmetic; (2) the alternation arm not marking `unset-path` (admits `(a)|b`); (3) the
-  repeat's last-iteration rule dropping the `(count - 1) * width` term; (4) the utf8 class arm reading code
-  points as bytes (the E2 invariance must fire); (5) the writer's `span` row writing UNSET; (6) `_match_caps`'s
-  fill not reading the writer; (7) the lever ignored by row 1. Plus re-runs of every row anchored in the edited
+  count, zero-width body under a varying count (`a(?:())+b?`), utf8 2/3/4-byte class, utf8 variable-width group
+  between fixed text (`x(.)y`), caseless utf8 ADMIT with a Kelvin subject (`(?i)x(k)y`, g1 = (1,4) on `xKy`),
+  caseless utf8 DECLINE (`(?i)k(a)k`: fold-wide text on BOTH sides, stays VM), a non-ASCII 2-to-3-byte fold
+  (`(?i)\x{23a}(a)b?` utf8 DECLINES; `(?i)x\x{23a}(a)` admits E-1..E-0, never S+3), dead + fixed mixed, a group-free
+  lookaround (`(a)(?=b)`: the checker product of site 26), `_match_caps` entry, find-all with an empty match
+  (notempty retry), `--engine=dfa` compile. Delivered groups (r228 A1): the three [DD-13b.W1.3] targets of
+  `tests/rxtsource/fixtures/deliver_forms.rxtin` (`selfcall`, `sitecall`, `flatcall`: stay `RX_ENGINE "vm"`,
+  NCAPS 6, the listing shows `tracked (read: delivered)`; `plaincall`, non-delivering, stays `"dfa"` NCAPS 2) are
+  U3 listing witnesses and U4 route witnesses. Then `regen_pins.py` (the three population pins) and
+  `AXES="--engine=dfa" SKIP_ORACLE=1 bash tests/axes/run_axes.sh` on the new files.
+- Re-pins and rewritten checks (each a reader of "DFA + NCAPS > 1 = dead groups", found by grep; r228 S4, R2, R6,
+  S6):
+  - `tests/codegen/run_vm_identity.sh` check (3) (the arms above; its header item 3 re-worded) and
+    `tests/codegen/run_recursion_identity.sh` (comparison (B) `FILEPIN` re-pinned to U4's last `src` commit at the
+    same `abi`, D207; comparison (A) `ABASEPIN` re-pinned in the same change, D136 addendum [RECID-A]: U4 moves the
+    call-free program region of the admitted patterns on purpose; its `--engine=vm` axis moves by the WHY stamp, 4.1).
+  - `tests/codegen/run_codegen_tests.sh` [M4.4]: D42 item 2's OWN check ("RX_NCAPS>1 must imply the VM engine") on
+    `a(b|c)+d`, which the fact ADMITS (E-2..E-1): rewritten to "RX_NCAPS > 1 on a DFA artifact implies every group
+    is `dead` or `fixed` in the listing and the artifact is on the manifest" (D42 item 2's addendum, 4.6).
+  - `tests/codegen/run_anchored_match.sh` §3: it PINS the ungated anchored loop on `foo[0-9]+bar` (RX_NCAPS 1);
+    that loop is kept (the `unset-loop` row's anchored case), so the pin stays; its header premise ("RX_NCAPS > 1
+    on a DFA artifact means every group above 0 is PERMANENTLY unset") is re-worded.
+  - `tests/codegen/run_nomatch_caps.sh`: its reach block counts `engine == dfa && ncaps >= 2` as "DFA dead-group
+    artifacts" with a floor of 24; span artifacts would meet that floor (K35): the count is SPLIT by fact value
+    (dead-only vs span), each floored, and admitted witnesses (S-fixed, E-fixed, last-iteration) join its W list:
+    the K78 contract it drives (all NCAPS pairs written on success, untouched on failure) is the new writer's
+    contract, so it is also U4's cheapest answer witness.
+  - `tests/anchored/run_anchored_diff.sh` §2: its `CAPS_WITNESSES` are eight dead-group patterns; admitted
+    witnesses (S-fixed, E-fixed, last-iteration, mixed dead + fixed) join, and it compares the unwrapped anchored
+    form's array with `-fno-anchored-dfa` search-and-filter slot by slot: sabotage (6)'s reach.
+  - `tests/codegen/run_ir_listing.sh`'s byte-neutrality goldens compile `--engine=vm`: four fixtures the fact admits
+    move their `engine vm forced by:` line (`1ebcdd80.ir` `(a*)b`, `579738e9.ir` `(a*?)b`, `1c8b0fb5.ir`
+    `(ab){2,3}c`, `b936fffc.ir` `(^a$)`): re-pinned (4.1, S6).
+  - The files naming "capture group at pattern offset" (19 at the arch note's census; each mover re-pinned, never
+    bulk-replaced; the WHY rewording of section 7 moves the 40 declined patterns whose first group is resolved),
+    `tests/bench/compare/floors.tsv` floor j (its premise "capture-bearing forces the hybrid" changes for admitted
+    patterns), the facts-listing pins (a new row), the start-readers census if any start-state reader moves (it
+    should not: no machine changes).
+- SABOTAGE: new rows (ids from the range the build brief names), each with a reach line naming a REACHABLE success
+  site (never a never-matching artifact, r228 S2): (1) an S/E offset off by one in the walk's arithmetic; (2) the
+  alternation arm not marking `unset-path` (admits `(a)|b`); (3) the repeat's last-iteration rule dropping the
+  `(count - 1) * width` term; (4) the utf8/caseless class arm reading code points as bytes or ignoring the node's
+  caseless bit (the E2 invariance must fire); (5) the writer's `span` row writing UNSET (reach: an admitted
+  corpus witness's `_search`); (6) `_match_caps`'s fill not reading the writer (reach: `run_anchored_diff.sh` §2's
+  admitted witnesses; the `.rxt` driver cannot see it); (7) the lever ignored by row 1 (reach: ONE gate line, in
+  `run_vm_identity.sh`, that compiles each census-arm manifest pattern under `--harness=no-group-offsets` with
+  `build/pcrec-harness` and asserts today's route: `RX_ENGINE "vm"`, WHY "capture group ...", the census's
+  prefilter); (8) the `lookaround` reason dropped (admits `(?!(a))b`; reach: the U3 C-fact/manifest comparison and
+  a witness `.rxt` row); (9) the delivered arm dropped from `dead` (admits deliver_forms `selfcall`; reach: its
+  route witness). The `start-reset` arm has a libpcre2 witness (`fixcap_witness.tsv`: `a\K(b)` red) but no pcrec
+  sabotage row at stage 1: `\K` is refused ("requires module 'match-start-reset'"), so a row would reach nothing;
+  its row joins the matrix in the unit that enables that module. Plus re-runs of every row anchored in the edited
   functions (`scripts/anchor_map.py` at this tree): `emit_dead_group_fill` S510; `emit_search_success` S788;
   `emit_anchored_match_caps_def` S190; `pcrec_has_live_capture` S174; RF-3's own list (S190, S235, S3031, S510,
   S788, S82, S439, S1135, S1144, S221); RF-2's neighbours S3035, S40; `forces_captures`, `pf_check_e1`,
@@ -351,19 +578,41 @@ Byte identity for D75's population: an artifact whose groups are ALL `dead` keep
 
 ### 4.6 Spec hunks (D80), in the consumer's change
 
+The list is FOUND BY GREP, not by hand (D94's lesson; r228 R1): U4 runs `grep -rnE
+'NCAPS|forces the VM|cannot run captures|needs captures|captures is refused|refuses a pattern with captures'
+docs/spec docs/guide lib cli README.md` and gives every hit a hunk or a stated "unchanged". At this tree the grep's
+substance is:
+
 - match_api §5¶3 ("A DFA artifact always has `<PREFIX>_NCAPS 1` ... so `<PREFIX>_NCAPS > 1` implies the VM
   engine"): already stale since D75 (`(a){0}b`); rewritten: `<PREFIX>_NCAPS` is the pattern's group count + 1 on
   any captures-on build, whatever the engine; a DFA artifact reports groups that are dead or a fixed function of
   the match span.
+- match_api §5.4¶3 ("A named group forces the VM on a captures-on build, so a delivering row is never on a DFA
+  artifact"): false for admitted named groups (`a(?<b>b|c)+d`, the paragraph's own example, is admitted
+  E-2..E-1); rewritten: a delivering row is on a DFA artifact when its group is span-derived.
+- match_api §6¶3 (`ncaps` "pinned to `1` on any DFA or `--no-captures` build"; "the two coincide ... on a VM,
+  captures-on, single-pattern artifact"): rewritten as §5¶3 (and the coincidence holds on a span-derived DFA
+  artifact too).
+- match_api §6.3.3 (`<PREFIX>_ENGINE_WHY`): under `--engine=vm` an admitted pattern's WHY reads "--engine=vm"
+  (4.1); for a captures pattern that stays on the VM the WHY names the first TRACKED group (section 7). ¶2's "the
+  construct that forced the VM" then stays true and is not reworded.
 - match_api §3.3¶1: unchanged in substance (`caps_out[k]` is group k); a sentence that on a DFA artifact the
   groups come from the span.
+- pattern_language §4.5¶1 ("a DFA, which cannot run captures"; "A capture-bearing pattern under `--engine=dfa`
+  without `--no-captures` is refused"): rewritten to the admission rule.
+- tuning §2.11, the dial table's `--engine` row ("GATE 2 (`--engine=dfa` refuses a pattern with captures)"):
+  rewritten to "refuses a pattern with a tracked group".
 - `lib/pcrec.h`'s NCAPS comment ("`<PREFIX>_NCAPS` is 1 on any DFA-compiled artifact ... `> 1` implies the VM
   engine"): rewritten to the same rule.
-- cli.md's `--engine=dfa` refusal paragraph and the refusal text (RF-2's hunk, found by grep at the build).
-- `docs/spec/facts_listing.md`: the new row and its value grammar.
+- cli.md §1.13¶1's `--engine=dfa` refusal paragraph and the refusal text (RF-2's hunk).
+- `docs/spec/facts_listing.md`: the new row, its value grammar and the CANONICAL SPELLING sentence of 2.1.
+- Guide tier (points, never restates): `docs/guide/tuning-and-limits.md` ("only falls back to the backtracking VM
+  when a pattern actually needs it (captures, ...)") and README.md's same phrase: "captures whose groups are not a
+  fixed function of the match".
 - decisions.md: D42 item 2 and D44 item 6 each get an addendum pointing at D208 add. 2 (the text that becomes
-  stale); D163 addenda 2-3 and client 7's "a DFA part produces no group spans" get a note that it no longer holds
-  for span-derived groups (compound declines them at stage 1, site 25).
+  stale; D42 item 2's own check is rewritten in 4.5); D163 addendum 3 AGREES (it already names fixed-margin
+  captures as derivable) and gets a pointer; client 7's "a DFA part produces no group spans" gets a note that it
+  no longer holds for span-derived groups (compound declines them at stage 1, site 25).
 - APPROACH.md's feature table ("VM (or tagged-DFA later)"): a clause for span-derived groups.
 
 ### 4.7 K188
@@ -382,8 +631,8 @@ including a VM chosen for another reason and `--engine=vm`.
 
 Separable: YES. It reads the same fact through the same accessor and touches only `src/gen/emit_vm.c`
 (`vm_count_slots`, the save emission, the success write) plus the fact's `tracked` reasons that matter only to
-it: `callout` (a callout reads live slots mid-match), `read` (a backreference or condition reads the group at
-match time), `start-reset` (`\K` moves S). Its own gates: answer identity under `--engine=vm` over the corpus;
+it: `callout` (a callout reads live slots mid-match), `read` (a backreference, condition or delivering call reads
+the group), `start-reset` (`\K` moves S). Its own gates: answer identity under `--engine=vm` over the corpus;
 VM-program byte movers named by the census and the identity gate's (B) re-pinned; the VM stamps that count slots
 or frames (`RX_TRAIL_FRAMES`, `RX_RESUME_FRAME_SIZE`) move, a caller-observable change with its spec hunk; a
 class-pure timing check VM against VM (D119 addendum).
@@ -391,62 +640,108 @@ class-pure timing check VM against VM (D119 addendum).
 Recommendation: DESIGNED here, NOT built in stage 1 (D77, build under measurement). Reasons: (1) for an admitted
 captures-only pattern the DFA consumer already removes the VM, and there is no VM-hybrid population left to skip
 its finish (a pattern whose DFA overflows has no prefilter either); (2) the remaining reach (VM-resident patterns
-with SOME fixed group) is unmeasured: in this census 47 of the declined captures-only rows have at least one
-`fixed` group, and of the 914 patterns the VM takes for a capture AND another reason the model reads only 26 (888
-are outside the spike parser: lookaround bodies with groups, backreferences, calls); (3) a SAVE is a store, and
-the cost that matters is the trail inside backtracking loops, which no measurement has isolated. Trigger to
-charter it: after stage 1 lands, the fact's listing row counts the VM artifacts with a `fixed` group over the
-corpus and bench (a compile census, no timing); if that population is material, a micro-measurement of a
-save-heavy class (a fixed group inside a backtracking loop) decides the build.
+with SOME fixed group) is unmeasured: in this census 50 of the 364 declined captures-only rows have at least one
+`fixed` group (`fixcap_summary.txt`), and of the 914 patterns the VM takes for a capture AND another reason the
+model reads only 26 (888 are outside the spike parser: lookaround bodies with groups, backreferences, calls); (3) a
+SAVE is a store, and the cost that matters is the trail inside backtracking loops, which no measurement has
+isolated. Trigger to charter it: after stage 1 lands, the fact's listing row counts the VM artifacts with a `fixed`
+group over the corpus and bench (a compile census, no timing); if that population is material, a
+micro-measurement of a save-heavy class (a fixed group inside a backtracking loop) decides the build. When built,
+it reads the same per-group record `vm_count_slots` would read for "no SAVE for this group" (2.3's general form;
+the PLAN row's text is in the lane report).
 
 MIXED PATTERNS (R1 (b)): the VM consumer's rule is the general one of 2.1a: the VM saves only the groups in
 `to_find`; every resolved group is written at success. Its population inside the captures-only set is section
-3.4's layer 2: 46 mixed patterns of the measured 739 (48 groups it would stop saving), beside the 398 all-fixed.
+3.4's layer 2: 46 mixed patterns of the measured 738 (48 groups it would stop saving), beside the 398 all-fixed.
 
 ## 6. The timing check (gates the landing; D186 + D206 addendum 4; D119 addendum)
 
-CLASS-PURE: the new artifact (captures on, groups from the span) against today's capturing VM hybrid for the SAME
-pattern, the same compiler, one variable: the default build vs the same build with `--harness=no-group-offsets`
-(build/pcrec-harness). Never against the `--no-captures` DFA.
+ARMS (one variable). CLASS-PURE at the ARTIFACT level: the new artifact (captures on, groups from the span) against
+today's capturing VM for the SAME pattern, the same compiler, the default build vs the same build with
+`--harness=no-group-offsets` (`build/pcrec-harness`), BOTH arms at the census's feature set `--features all` (r228
+M6: at the default feature set about 211 of the patterns refuse to compile at all). Never against the
+`--no-captures` DFA as a verdict. The lever moves the engine, the prefilter machine (hybrid vs one DFA find), the
+walks, the entry bodies and, for 32 of the 456 (prefilter `none` today, `fixcap_regimes.py`), the old arm's whole
+strategy: the check is a GATE, not an attribution. A SLOWER cell is decomposed before any narrowing by a third,
+INFORMATIONAL arm, the `--no-captures` DFA of the same patterns (it isolates the span fill from the engine swap);
+the third arm never decides a verdict. Sabotage row (7)'s gate line (4.5) proves before the bench runs that the
+lever arm IS today's artifact (a dead lever would time new against new and read "parity").
 
-POPULATION: the admitted manifest (section 3.2), split by source: the pcrec-bench patterns among it run on the
-bench's own subjects; the corpus patterns run on generated subjects (one instance sampled from the pattern,
-embedded in filler made of bytes the pattern's start set excludes, at the regime's lengths). Both encodings the
-manifest contains.
+GRAIN (r228 M1/M5, ruled FIX-NOW): the gate is restated at the grain x1.044 was MEASURED at (D206 addendum 4: the
+widest per-(set, regime) p95 |d| over 684 program-identical SET-GRAIN cells, per trial the sum over a cell's
+subjects, byte sets, consecutive pinned windows). A CELL is a SET: the admitted manifest split by (source: corpus |
+bench; encoding: byte | utf8; regime; length), every pattern of the set timed over its subjects and summed per
+trial, as the bench's own `bench/<name>` sets are. Single-pattern cells at 16-4,096 B (often under 100 ns, where
+the bench's null band reaches +41 %) are not judged.
 
-REGIMES (each a cell family; lengths 16, 256, 4,096 where a length applies):
+REGIMES and their populations (r228 M3; counts by `fixcap_regimes.py` over the 456, `fixcap_summary.txt`):
 
-| regime | what it stresses | prediction (before data) |
+| regime | what it stresses | population | prediction (before data) |
+|---|---|---|---|
+| R1 find-first, sparse (one match near the end of the subject; filler of bytes the start set excludes), 256 and 4,096 B | the forward scan | the 425 with a filler (31 match the empty string: no filler exists for them) | parity, except the group-free-lookaround class whose exact NFA now lowers by PRODUCT not ERASE (4.2 site 26): a different machine, either direction |
+| R2 find-all, dense short matches, 4,096 B | per match: reverse walk + VM finish vs reverse walk + arithmetic | all 456 | faster; the prior class timing is D142's det_all skip, x1.13 on a match-dense synthetic, with M-B's caveat that per-call overhead dominates 5-93 byte literals: expect the gain to shrink as matches shorten |
+| R3 long matched span, 256 and 4,096 B | today's VM finish over the span vs nothing | the 112 with an unbounded quantifier (the other 344 have a width bound and cannot reach these lengths) | faster |
+| R4 anchored `_match_caps` at a matching position: the bench's call-stream position form (`--anchor-explicit`), not its whole-subject `match` regime | today's anchored VM run vs the DFA `_match` table walk + fill | all 456 | THE RISK: for short literal-heavy patterns the VM's direct code may beat a table walk; a possible SLOWER class, stated before data |
+| R5 no match, 256 and 4,096 B | scan only | the 425 with a filler | parity (D142: x1.00 sparse) |
+| R6 find-all with empty matches | the notempty retry machine vs the guarded VM matcher | the 31 that match the empty string (all R6 candidates) | parity to faster |
+
+Set cells: each regime x length x (corpus byte | bench byte | utf8): R1 2x3, R2 1x3, R3 2x3, R4 1x3, R5 2x3, R6 1x3
+= 27 cells, of which the 9 utf8 cells are ADVISORY (below); the 32 prefilter-`none` patterns are reported as their
+own extra set in every regime they reach (advisory). Plus, per regime, a POOLED byte cell (every byte set of the
+regime summed): 6 cells. The bench sizes trials; at its `quick` budget of 20 s per arm per cell and two role-swapped
+passes, the 33 cells plus 6 A/A cells (one per regime) and 1 positive-control cell take about 40 x 2 arms x 20 s x 2
+passes = about 53 min of timing. WINDOW COUNT, FIXED BEFORE DATA: ONE bench window (01:00-08:00, or one the owner
+clears) for the whole check, and AT MOST ONE further window, used only for row 3's re-runs. A third window is not
+taken: an outcome still unresolved after it goes to the owner as an exception (D186).
+
+FROZEN VERDICT RULE (stated before any data; mirrors the bench rule's rows 1-3, D206 addendum 4 / checkers.md; the
+manifest's hash, the cell list above and this rule are pinned together in one committed file before the window):
+
+| row | applies | verdict |
 |---|---|---|
-| R1 find-first, sparse (one match near the end of a long subject) | the forward scan | parity (same scan; differences only where today's prefilter machine differs from the artifact's DFA) |
-| R2 find-all, dense short matches | per-match cost: reverse walk + VM finish vs reverse walk + arithmetic | faster |
-| R3 long matched span | today's VM finish over the span vs nothing | faster |
-| R4 anchored `_match_caps` at a matching position | today's anchored VM run vs the DFA `_match` table walk + fill | THE RISK: for short literal-heavy patterns the VM's direct code may beat a table walk; listed before data as a possible SLOWER class |
-| R5 no match | scan only | parity |
-| R6 find-all with empty matches (patterns that report an empty span) | the notempty retry machine vs the guarded VM matcher | parity to faster |
+| 0 | the window's A/A cells (same program both arms, one per regime) show any |d| above x1.044 on a byte cell, or the POSITIVE CONTROL (one byte set timed OLD at `-O2` vs OLD at `-O0`, a known slower program) does not read SLOWER | the window is VOID (the floor is not moved); re-run in the one reserved window |
+| 1 | a named class (regime x length x source x encoding) has no cell (no pattern reaches it) | recorded "not reached"; not a pass for that class |
+| 2 | a byte cell's two role-swapped passes BOTH show NEW median > OLD median + OLD IQR AND NEW/OLD > x1.044 | SLOWER |
+| 3 | a byte cell's spread is inconclusive: in either pass IQR/median > 0.044 (the floor's own width), or the two passes disagree (one SLOWER by row 2's test, the other not) | re-run once in the reserved window; still inconclusive there: counted SLOWER |
+| 4 | a regime's POOLED byte cell is SLOWER by row 2's test (an equal small loss spread over every set, invisible per set, shows here) | that regime is SLOWER |
+| 5 | a utf8 cell | ADVISORY: reported with its own A/A band from this window (the record's utf8 null p95 is 9.2-11.3 %, D206 addendum 4; no frozen utf8 floor exists); a utf8 loss beyond its A/A band goes to the owner as a report, it does not gate |
+| 6 | otherwise | not SLOWER |
 
-FROZEN VERDICT RULE (stated before any data; mirrors D206 addendum 4's row 2): per cell, SLOWER iff NEW median >
-OLD median + OLD IQR AND NEW/OLD > x1.044 (the bench's program-identical cross-window p95, D206 addendum 4 as
-confirmed). The landing passes iff no cell is SLOWER. A SLOWER cell narrows the admission row's condition (a
-condition on stated facts: e.g. an anchored-entry-only class, or a pattern-width bound) and the narrowed row is
-re-timed on the narrowed-out and the kept classes under the same rule; a loss that cannot be narrowed goes to the
-owner as an explicit EXCEPTION (D186). No mean is reported as a verdict. Known limit carried from D206 addendum 4:
-the floor has no utf8 cell; utf8 cells are judged against x1.044 and reported separately.
+LANDING: the check passes iff no byte cell and no regime is SLOWER. AN ALL-PARITY OUTCOME LANDS (r228 R9, the
+manager's ruling: D186 governs, the owner's tag-loss-bar answer "A" is the D186 bar, a choice change with no regime
+losing beyond the frozen noise floor; the reason is the MANAGER'S READING, reported to the owner: D208 addendum 6
+makes stage 1 the baseline the later stages are timed against, and moving the admitted patterns from the VM hybrid
+to the plain DFA route is a simplification; D119 item 4's measured-gap bar applies to speedups justified by speed
+alone). No mean is reported as a verdict.
 
-FROM THE BOX: a cleared timing window (the bench window 01:00-08:00, or one the owner clears), the dev box quiet
-(the bench's quiet gate; Steam/VS Code checked by presence and the owner reminded), the bench's harness building
-both testees from the landing branch (scratch tier), a same-program A/A pair in the same window as the window's
-own sanity check (an A/A p95 above x1.044 voids the window, it does not move the floor). Nothing is timed by this
-lane. Cell count is about the manifest size x 6 regimes x up to 3 lengths; the bench sizes the run.
+NARROWING (r228 M2). Admission is per ARTIFACT, and an artifact carries every entry: stage 1 cannot route one entry
+(R4's `_match_caps`) to the VM while another (R2's `_search`) takes the span route. So a SLOWER cell narrows the
+admission row by a condition on STATED FACTS of the pattern (a width bound, a literal-prefix length, a group count),
+chosen after the third arm's decomposition names the mechanism; the narrowed row is re-timed on the narrowed-out
+and the kept classes under the same rule, in the reserved window. A loss confined to R4 on patterns that gain on
+R2/R3 is NOT traded against those gains: it narrows those patterns out, or goes to the owner as an explicit
+EXCEPTION with both sides shown (D186). Add. 4's pre-registered probe on long spans inside a capturing loop is moot
+at stage 1 (no register write per iteration exists).
 
-## 7. Questions for the manager
+FROM THE BOX: a cleared timing window, the dev box quiet (the bench's quiet gate; Steam/VS Code checked by presence
+and the owner reminded), the bench's harness building both testees from the landing branch (scratch tier). Nothing
+is timed by this lane.
 
-- `fixcap-deny`: a public deny flag or the test-only lever only? Leaning: lever only (D195: the change removes work,
-  its risk is a wrong answer, and the gating timing check plus D186 narrowing handle a slower class); free public
-  bits stay 5.
-- `fixcap-why-offset`: for a captures pattern that stays on the VM, `RX_ENGINE_WHY` keeps naming the FIRST group's
-  offset (no stamp mover) or names the first TRACKED group (more accurate, moves goldens)? Leaning: keep the first
-  group at stage 1; the finish stage rewrites the row anyway.
+## 7. Resolved questions (r228 manager rulings; no owner question remains from this note)
+
+- `fixcap-deny`: RESOLVED under D195 (4.4): the test-only lever, no public flag; free public bits stay 5.
+- `fixcap-why-offset`: the manager's answer-free wording choice. PROPOSED WORDING: for a captures pattern that stays
+  on the VM, `RX_ENGINE_WHY` names the first TRACKED group ("capture group at pattern offset N", N the offset of
+  the first group whose fact is not `dead` or `fixed`), so the stamp stays what match_api §6.3.3¶2 says it is ("the
+  construct ... that forced the VM") and ¶2 needs no hunk; it moves the WHY of the 40 declined patterns whose
+  first group is resolved (`(z(ab)*y)`: offset 0 -> 2; `((a|ab){0,4}c)`, `((|a){2,4}c)`,
+  `\b(ab|cd)\b.{0,2}\b(ab|c)\b`; 37 by r228 RULING-4 over rev 1's census, plus the three `\10`/`\12` backreference rows whose leading groups the re-derived hand table resolves; count: declined rows of `fixcap_census_out.tsv` whose first value is not `var:`), re-pinned with 4.5's files. Under
+  `--engine=vm` an admitted pattern's WHY becomes "--engine=vm" (4.1, the D75 precedent). Keeping the first group's
+  offset instead would make the stamp false for those 40 against ¶2 and need a ¶2 rewording; this wording is the
+  smaller contract change.
+- `tag-cap-dial` (D208 addendum 5, "to be confirmed at the design round"): NOT APPLICABLE at stage 1 (no tag cap
+  exists: stage 1 builds no tagged machine and no new cap); the owner's confirmation of main's reading stays OPEN
+  and is carried to the finish-stage design.
 
 ## 8. Left open for the finish stage (constraints named, not decided)
 
@@ -457,13 +752,13 @@ lane. Cell count is about the manifest size x 6 regimes x up to 3 lengths; the b
 - The success writer's per-group table (4.3) gains a row for a register or final-state source when a finish
   exists; its S/E-expression interface is chosen so that row is an addition.
 - The captures row becomes a first-match table (span-derived / finish / VM) at the finish stage; stage 1 writes it
-  as one condition.
+  as one condition. The finish stage also brings back RF-4 and RF-7 (4.2) and register row 7a's stamp (4.4).
 - Compound parts with derived groups (site 25) stay declined; admitting them is a witness-gated widening.
 - The post-stage-1 tree is the finish stage's timing baseline (the owner's "even footing").
 - THE SET STILL TO FIND (R1 (a), R5): a finish tracks only `to_find = demanded - resolved` (2.1a) and fills the
   rest arithmetically; both demand writers (today's `--no-captures` strip, the future per-group demand) feed it.
 - MORE ANCHORS (R1 (c), R2): the `boundary` anchor row (a group boundary or an internal cut) is declared and
-  unconsumed; section 3.4 counts what it would resolve (198 of 488 measured unresolved groups; every single-field
+  unconsumed; section 3.4 counts what it would resolve (197 of 487 measured unresolved groups; every single-field
   predicate row, 3.5).
 - A SURGICAL WINDOW (R4): a finish need not cover [S, E]; it can run anchored over the window between the
   bracketing anchors of the first and last unresolved boundary (2.1a), as a machine for that slice of the pattern.
@@ -472,54 +767,69 @@ lane. Cell count is about the manifest size x 6 regimes x up to 3 lengths; the b
 - The `unset-path` residual (290 groups, 3.4) needs a finish to decide WHETHER a group is set; no anchor removes
   that.
 - The predicate shape's risk: tags on the right of a k-fold `&` (3.5).
+- `tag-cap-dial`'s confirmation (section 7).
 
 ## 9. Build units, in order
 
 | unit | what changes | gate | size | binding checks (grep / anchor_map at this tree) | separable |
 |---|---|---|---|---|---|
 | U1 = RF-2 (+ K188) | the override's captures branch and `island_refuse` read row 1's recorded verdict; `--emit-ir`'s refusal reads it (K188) | artifacts byte-identical (no-mover); refusal TEXT moves: spec hunk, `REFUSAL_PATTERN` re-read, the liveness-divergence witness (a PLAN item from r226) and K188's CLI rows | S | no row anchors the moved lines; S3035, S40 re-run; S174 upstream | yes |
-| U2 = RF-3 | one parameterised DFA success writer (guard, line shape, return expression as arguments), the four writers and emit_comb.c's fill through it | byte identity (`scripts/emit_sweep.py` over the corpus) | S-M | S788, S439, S510, S3031, S1135, S1144, S221, S190, S235, S82; a changed signature re-anchors every row on the 10 calls | yes |
-| U3 the fact (dark) | `facts.def` row `group_offsets`, the walk, the E2 invariance and liveness agreement checks, the listing renderer, the lever row (read by nobody yet) | artifacts byte-identical; the listing gains one row (facts_listing.md hunk, listing pins re-pinned); the C fact agrees with the committed manifest on every corpus pattern or each disagreement is named; sabotage rows (1)-(4) | M | none anchored in `pf_check_e1`/`pcrec_pattern_kinds`; the facts include-graph check (`run_facts_checks.sh`) | yes |
-| U4 the DFA consumer | row 1 reads the fact; the writer's per-group table; compound decline; lever wired; identity-gate manifest; witnesses; spec hunks (4.6); re-pins (4.5) | answer identity (make test, axes); movers = the manifest exactly (identity gate); NO abi bump expected (D207: program text of moved artifacts only; all-dead artifacts keep today's bytes); THE TIMING CHECK (section 6) gates the merge | M-L | sabotage rows (5)-(7); RF-3's rows re-run; S174; `m6read_check_sab_anchors.py`; `REACH_ONLY=1` mech run (a strategy fires in new places) | no (needs U1-U3) |
+| U2 = RF-3 | one parameterised DFA success writer (guard, FILL GATE per caller, line shape, naming, return expression as arguments), the four writers, emit_comb.c's fill AND `emit_anchored_match_caps_def`'s ungated loop through it; register row 19's emit_dfa.c walkers (`dfa_select`, `pcrec_revend_form`) join | byte identity (`scripts/emit_sweep.py` over the corpus, `-fcomments` included) | S-M | S788, S439, S510, S3031, S1135, S1144, S221, S190, S235, S82; a changed signature re-anchors every row on the 10 calls | yes |
+| U3 the fact (dark) | `facts.def` row `group_offsets` (O(n): memoised width + two running-sum passes), the per-node live/delivered predicate shared with `pcrec_has_live_capture`, `PF_KIND_LIVE_CAPTURE` derived from the record (2.3), the E2 invariance, the listing renderer (canonical spelling), the lever row (read by nobody yet), the manifest's three arms committed | artifacts byte-identical; the listing gains one row (facts_listing.md hunk, listing pins re-pinned); the derived kind bit equals today's whole-tree predicate on every corpus and census pattern (one census); the C fact agrees with every manifest arm or each disagreement is named; the delivered witnesses list `tracked (read: delivered)`; a GROWTH CHECK: `(a)` x N at N = 2,000, 4,000, 8,000, 16,000 compiled under `scripts/watchdog`, compile time per doubling printed and judged against the x2 a linear walk predicts (a ratio of 3 or more at two successive doublings fails); sabotage rows (1)-(4), (8), (9) | M | none anchored in `pf_check_e1`/`pcrec_pattern_kinds`; S174 (`pcrec_has_live_capture` is refactored: re-anchor); the facts include-graph check (`run_facts_checks.sh`) | yes |
+| U4 the DFA consumer | row 1 reads the fact; the writer's two-level table (4.3); compound decline; lever wired and its gate line; identity-gate arms; witnesses; spec hunks (4.6, found by grep); re-pins and rewritten checks (4.5) | answer identity (make test, axes, `run_anchored_diff.sh` §2, `run_nomatch_caps.sh`); movers = the manifest's arms exactly (identity gate), the `--engine=vm` WHY movers named; `FILEPIN` and `ABASEPIN` re-pinned (D207, [RECID-A]); the `-fcomments` bytes checked (no new comment block: NO abi event expected, D207); THE TIMING CHECK (section 6) gates the merge | M-L | sabotage rows (5)-(7); RF-3's rows re-run; S174; `m6read_check_sab_anchors.py`; `REACH_ONLY=1` mech run (a strategy fires in new places) | no (needs U1-U3) |
 | U5 the VM consumer | section 5 | its own (section 5) | M | `vm_count_slots` S177, S305 and the save emission's rows | yes; DEFERRED (D77) |
 
-If a reviewer reads U4's new fill lines as scaffolding rather than program text, U4 is an abi event (an abi bump,
-its readers found by grep, the identity gate's (B) re-pin); the number is taken at landing.
+If a reviewer reads U4's per-group lines as scaffolding rather than program text, U4 is an abi event (an abi bump,
+its readers found by grep, the identity gate's (B) re-pin at the new number); the number is taken at landing.
 
 ## 10. Standing questions (docs/design/CLAUDE.md)
 
 1. Measurement regime: RELEVANT. The census numbers are compile-side counts and oracle answer comparisons on the
-   dev box (libpcre2 10.46, the tree's gcc 15.2 build); a different regime cannot flip a count. The timing
-   check's regimes are section 6 (latency of one search or anchored call per subject, single thread, the dev
-   box); a throughput regime would not change the verdict rule.
-2. Independent control: RELEVANT. The fact is checked against libpcre2 (no shared source), by a model that shares
-   no code with the future C walk, with a sabotage control that goes red; the population is counted by
-   tdfaeval's unchanged instrument; the identity gate reads a committed manifest, never the C fact; the E2
-   invariance re-derives the fact on a tree the lowering built.
+   dev box (libpcre2 10.46, the tree's gcc 15.2 build); a different regime cannot flip a count. The TIMING check
+   sits inside the regime its floor was measured in (section 6: set-grain sums, byte sets, consecutive pinned
+   windows, the dev box, single thread, latency of the regime's calls); a single-pattern grain would read noise as
+   loss, which is why the cell is a set. utf8 has no frozen floor and is advisory.
+2. Independent control: RELEVANT. The fact is checked against libpcre2 (no shared source) through three match loops,
+   by a model that shares no code with the future C walk, with a plumbing control (`shift`) and three per-arm
+   mutants that each go red (3.2), and one witness per tracked reason; the population is counted by tdfaeval's
+   unchanged instrument; the identity gate reads a committed manifest at its OWN options, never the C fact; the
+   E2 invariance re-derives the fact on a tree the lowering built. The timing check has a NULL control (the A/A
+   cells, one per regime) and a POSITIVE control (OLD -O2 vs OLD -O0 must read SLOWER), both voiding the window if
+   they fail; sabotage (7)'s gate line proves the lever arm is today's artifact.
 3. What moves when data is regenerated: RELEVANT for the manifest: regenerating it (model + oracle) moves the
    identity gate's expected movers and nothing emitted; a regenerated manifest that differs is reviewed like a
-   pin. No table, calibration or stamp is added.
+   pin, and its hash is pinned WITH the frozen timing rule, so a regenerated manifest re-opens the timing cell
+   list. No table, calibration or stamp is added.
 
 ## 11. Reproduce
 
-    . scripts/tmpdir.sh; S=$PCREC_TMPDIR/scratch/fixcap; D=docs/design/dfa_engine/dfa_captures
-    # population (box-queue job main-fixcap-census: a sweep of about 8,200 compiles)
+    . scripts/tmpdir.sh; S=$PCREC_TMPDIR/scratch/fixcap2; D=docs/design/dfa_engine/dfa_captures
+    export SPIKE_DIR=studies/dfacap_spike
+    # population (box-queue job 100-main-fixcap2-census: make, then a sweep of 8,242 compiles)
     env PCREC=$PWD/build/pcrec TESTS=$PWD/tests BENCH=/home/pcrec/projects/pcrec-bench/bench CENSUS_DIR=$D J=12 \
       nice -n 19 python3 -I $D/eval_pcensus.py > $S/census.tsv
-    SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_fact.py census $S/census.tsv $D/fixcap_hand.tsv > $D/fixcap_census_out.tsv
-    SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_fact.py summary $D/fixcap_census_out.tsv $D/eval_census_out.tsv
-    SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_fact.py oracle $D/fixcap_census_out.tsv $D/fixcap_hand.tsv
-    PROTO_SAB=shift SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_fact.py oracle $D/fixcap_census_out.tsv $D/fixcap_hand.tsv
+    python3 -I $D/fixcap_fact.py census $S/census.tsv $D/fixcap_hand.tsv > $D/fixcap_census_out.tsv
+    python3 -I $D/fixcap_fact.py summary $D/fixcap_census_out.tsv $D/eval_census_out.tsv
+    python3 -I $D/fixcap_fact.py selftest $D/fixcap_selftest.tsv
+    python3 -I $D/fixcap_fact.py oracle $D/fixcap_census_out.tsv $D/fixcap_hand.tsv
+    PROTO_SAB=shift python3 -I $D/fixcap_fact.py oracle $D/fixcap_census_out.tsv $D/fixcap_hand.tsv
+    for m in alt count utf8w; do PROTO_SAB=$m python3 -I $D/fixcap_fact.py census $S/census.tsv $D/fixcap_hand.tsv > $S/mut_$m.tsv
+      python3 -I $D/fixcap_fact.py oracle $S/mut_$m.tsv $D/fixcap_hand.tsv; done
+    python3 -I $D/fixcap_fact.py witness $D/fixcap_witness.tsv
+    python3 -I $D/fixcap_fact.py gatearm $D/fixcap_census_out.tsv > $D/fixcap_gatearm_out.tsv
+    python3 -I $D/fixcap_fact.py oracle $D/fixcap_gatearm_out.tsv
+    python3 -I $D/fixcap_regimes.py $D/fixcap_census_out.tsv $S/census.tsv
     # all patterns the VM takes for a capture (section 5's reach): FIXCAP_SELECT=capvm ... census ...
     # section 3.4, the residual (R3-R5)
-    SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_fact.py residual $D/fixcap_census_out.tsv $D/eval_census_out.tsv captures-only
+    python3 -I $D/fixcap_fact.py residual $D/fixcap_census_out.tsv $D/eval_census_out.tsv captures-only
     # section 3.5, the predicate-shaped population (R6, R7); FAMILY in J1 J1C JA JB BLOW F2 F4
-    SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_pred.py rows > $S/pred_rows.tsv
-    FIXCAP_SELECT=any SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_fact.py census $S/pred_rows.tsv > $S/pred_fact.tsv
+    python3 -I $D/fixcap_pred.py rows > $S/pred_rows.tsv
+    FIXCAP_SELECT=any python3 -I $D/fixcap_fact.py census $S/pred_rows.tsv > $S/pred_fact.tsv
     awk -F'\t' -v f=pred:FAMILY 'NR==1||$5==f' $S/pred_fact.tsv > $S/pf.tsv
-    SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_fact.py residual $S/pf.tsv - FAMILY
+    python3 -I $D/fixcap_fact.py residual $S/pf.tsv - FAMILY
     python3 $D/fixcap_pred.py cells build/pcrec $S/pred_rows.tsv
-    SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_pred.py states $S/pred_rows.tsv
+    python3 -I $D/fixcap_pred.py states $S/pred_rows.tsv
 
-`fixcap_summary.txt` holds the summary, both oracle lines and the residual of the committed run;
-`fixcap_pred_out.txt` holds section 3.5's population, fact, residual per family and both R7 counts.
+`fixcap_summary.txt` holds the census, summary, oracle, controls, gate arm, witnesses, selftest, regime populations
+and residual of the committed run; `fixcap_pred_out.txt` holds section 3.5's population, fact, residual per family
+and both R7 counts (rev 1's run; the rev 2 model re-walks the 52 rows identically).
