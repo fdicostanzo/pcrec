@@ -11,4 +11,5 @@ dated record resolves through docs/design/MOVES.tsv.
 - `anchored_match_unwrapped.md` — [ENG-ABS] second mechanism (unwrapped forward DFA).
 - `dfa_captures_research.md` — [ENG-TDFA] captures without the VM.
 - `tdfa_arch.md` — [ENG-TDFA] architecture note: tagged DFA registers (site map, remodels first, owner questions).
+- `tdfa_eval.md` — [ENG-TDFA] evaluation of the shared-sentinel tagged finish (pipeline, Moore cost, top range, loop class, fixed-offset unit, prototype answers; lane tdfaeval).
 - `min_fast.md` + `min_fast/` — [DFA-MIN-FAST] design (PR-1).

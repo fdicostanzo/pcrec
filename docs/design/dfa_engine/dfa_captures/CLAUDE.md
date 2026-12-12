@@ -16,3 +16,8 @@ stdout is redirected. Never built or run by `make`.
 - `capture_forced.tsv` — the 1,557 capture-forced rows of the 2026-11-12 run
   (commit 61dffa16a) with their `--no-captures` answers. The full census TSV
   (5,769 rows) is not committed; regenerate it with census.py.
+- `eval_pcensus.py` — lane tdfaeval (2026-12-12): census.py's population and compiles, parallel (J workers).
+- `eval_census.py` — per captures-only pattern, the spike's anchored finish machine: fixed-offset class, Moore split cost, per-iteration ops, scan-shaped states; output `eval_census_out.tsv`.
+- `eval_sum.py` — summary of eval_census output; output `eval_sum_out.txt`.
+- `eval_proto.py` — PROTOTYPE of the shared-sentinel tagged finish (Moore form, top-range tag states) differenced against libpcre2; outputs `eval_proto_cases.txt`, `eval_proto_rows.txt` (input `eval_proto_rows_input.tsv`), controls `eval_proto_sabotage.txt`.
+- `eval_stopcount.py` — which machines of today's `--no-captures` artifacts emit `is_stop`; output `eval_stopcount_out.txt`.

@@ -1,0 +1,1 @@
+compiled 820 {'dfa': 820, 'reverse': 176, 'any': 306, 'anchored': 196, 'forward': 129}
