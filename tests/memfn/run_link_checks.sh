@@ -63,6 +63,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/cc_resolve.sh"
 LIB="${LIB:-$ROOT_DIR/build/libpcrec.a}"
 KITDIR="${KITDIR:-$ROOT_DIR/memfn}"
+. "$ROOT_DIR/tests/lib/list_files.sh"    # pop_pin: the EXACT population pins (D209 item 4; tests/lib/populations.tsv)
 ALLOW="$ROOT_DIR/tests/memfn/c15_allowlist.txt"
 NM="${NM:-nm}"
 C15_FLOOR=200
@@ -215,6 +216,8 @@ out="$(c16_scan "$KITDIR" "$KITDIR/PROVENANCE.md")"
 nfiles="$(wc -l < "$WORKDIR/c16_files" | tr -d ' ')"
 if [ "$nfiles" -lt 1 ]; then
     bad "[C16 population] no files found under $KITDIR/include or $KITDIR/src -- nothing was checked"
+elif ! pin_msg="$(pop_pin kit_files_c16 "$nfiles" 2>&1)"; then
+    bad "[C16 population] $pin_msg"
 else
     ok "[C16 population] $nfiles kit file(s) in scope under $KITDIR/include and $KITDIR/src"
 fi
@@ -248,6 +251,9 @@ if [ "$probe_fat" = "r28_probe_fat " ]; then
 else
     bad "[R-28 witness] expected exactly r28_probe_fat flagged in the probe source, got: '$probe_fat'"
 fi
+# the walk is the files: pin the .c count (the functions-measured count stays on its floor: it is the compiler's, not a tree's)
+nkitc="$(ls "$KITDIR"/src/*.c | wc -l | tr -d ' ')"
+pin_msg="$(pop_pin kit_src_c "$nkitc" 2>&1)" || bad "[R-28 population] $pin_msg"   # silent when green: the pass count is unmoved
 frames_of "$KITDIR"/src/*.c | LC_ALL=C sort -rn > "$WORKDIR/frames"
 nfr="$(wc -l < "$WORKDIR/frames" | tr -d ' ')"
 if [ "$nfr" -lt "$FRAME_FLOOR" ]; then

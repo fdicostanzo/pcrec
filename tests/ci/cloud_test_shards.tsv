@@ -4,7 +4,7 @@
 # plan: target=600s slots=20 setup=70s estimated_wall=1216s sections_total=9817s
 # predicted_shard_s=1146
 # indivisible_floor_s=1216 (setup 70s + largest unit test-memfn-g2 1146s)
-# unmeasured: 6 section(s) -- test-checkers-d27 test-spec test-alloc cloudgate-strict cloudgate-lint test-memfn-d27frame
+# unmeasured: 7 section(s) -- test-checkers-d27 test-spec test-alloc cloudgate-strict cloudgate-lint test-memfn-d27frame test-memfn-g2n
 # measured from: runs (4): 43053664196 (CI run, pcrec-ci-sections-*); 42926942809 (CI run, pcrec-ci-sections-*); 42904468909 (CI run, pcrec-ci-sections-*); 42889667159 (CI run, pcrec-ci-sections-*)
 # floor: test-memfn-g2 1146s; test-corpus 683s
 # ci_scale=1.0
@@ -67,6 +67,7 @@ test-startset	6	371.2	ci-measured measured_test.tsv n=4 measured
 test-memfn-link	12	4.7	ci-measured measured_test.tsv n=4 measured
 test-memfn-manifest	6	5.2	ci-measured measured_test.tsv n=4 measured
 test-memfn-g2	1	1146.4	ci-measured measured_test.tsv n=4 measured
+test-memfn-g2n	5	5	ESTIMATE (no measurement; lane g2nwire: SKIPS on the x86-64 CI runners in about a second; ~4 min on an arm64 host)
 test-memfn-stamps	15	81.5	ci-measured measured_test.tsv n=4 measured
 test-memfn-arms	5	2.8	ci-measured measured_test.tsv n=4 measured
 test-memfn-deleg	8	10.6	ci-measured measured_test.tsv n=4 measured

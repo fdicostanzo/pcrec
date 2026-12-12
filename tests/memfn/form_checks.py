@@ -37,6 +37,8 @@ import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from c17_lex import scan  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib"))
+import list_files  # noqa: E402  (D209 item 4: the EXACT population pins, tests/lib/populations.tsv)
 
 SCAN_DIRS = ('src/gen', 'src/enc')
 passed = 0
@@ -76,8 +78,10 @@ def c12(root, floor):
         vocab.append((cls, lid, re.compile(rx)))
     count = {}
     sites = {}
+    nwalked = 0
     for d in SCAN_DIRS:
         for path in sorted(glob.glob(os.path.join(root, d, '*.[ch]'))):
+            nwalked += 1
             rel = os.path.relpath(path, root)
             lits, _defs = scan(path)
             for fn, line, text in lits:
@@ -89,6 +93,9 @@ def c12(root, floor):
                         key = (rel, lid, call)
                         count[key] = count.get(key, 0) + 1
                         sites.setdefault(key, []).append('%s:%d (%s)' % (rel, line, fn))
+    pm = list_files.mismatch('genenc_ch', nwalked)
+    if pm:
+        bad('C12 walk: ' + pm)
     ceil = {}
     rows = tsv(os.path.join(root, 'tests/memfn/c12_ceilings.tsv'), 5)
     for path, lid, call, n, _note in rows:
@@ -133,12 +140,17 @@ def strip_comments(text):
 
 def c13(root):
     producers = 0
+    nwalked = 0
     for d in ('src', 'cli', 'lib'):
         for dp, _dns, fns in os.walk(os.path.join(root, d)):
             for fn in fns:
                 if fn.endswith(('.c', '.h')):
+                    nwalked += 1
                     with open(os.path.join(dp, fn), encoding='utf-8', errors='replace') as fh:
                         producers += len(re.findall(r'\bon_cand\b', strip_comments(fh.read())))
+    pm = list_files.mismatch('srccli_ch', nwalked)
+    if pm:
+        bad('C13 walk: ' + pm)
     if producers == 0:
         print('UNREACHED: C13 (on_cand duplicability): no on_cand producer exists under src/, cli/ '
               'or lib/ (the first arrives with R4e), so there is nothing to render twice -- '

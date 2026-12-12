@@ -39,6 +39,15 @@ since its boundary test reads one byte past; not the repeat width; 0 when no add
 carries an offset). They are a binning label, never a verdict. SPAN_SEED_REL is the one
 excluded path. Layer `off` passes `-fno-memfn-simd` explicitly (r80 G1-6: never the
 default's assumed value).
+
+--row NAME (R-48 unit N3, neon_v.md §8.3) picks the kit row whose deny is G1's alpha OFF arm, from
+ROWS: `span-vector` (the default above: on = `-fmemfn-simd=x86-64-v3`) or `span-vector-q16` (on =
+`-fmemfn-simd=armv8-a`, deny `--memfn=no-span-vector-q16`). A SIMD-layer row's deny is inert at
+`-fno-memfn-simd`, so its SIMD-off population is EMPTY BY CONSTRUCTION: still compiled and counted,
+and `dry` FAILS on any off-layer mover (stated, and checked: 0 movers) and asks no SPAN-SEED witness
+there. The manifest's meta line names the row; `dry` reads it from there. --bench is optional: with
+no benchmark checkout on the box, the design's real sites (REAL_BENCH) are compiled under the label
+`bench:inline` and the meta line says so (a real bench run is the dev box's leg).
 """
 import argparse, os, re, sys, subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -46,10 +55,21 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPAN_SEED_REL = "tests/memfn/span_seed.rxt"
 FLOOR = 8
-LAYERS = {"off": ["-fno-memfn-simd"], "on": ["-fmemfn-simd=x86-64-v3"]}
+ROWS = {   # row -> (the on layer's target flag, its deny, SIMD-off population empty by construction)
+    "span-vector": ("-fmemfn-simd=x86-64-v3", "--memfn=no-span-vector", False),
+    "span-vector-q16": ("-fmemfn-simd=armv8-a", "--memfn=no-span-vector-q16", True),
+}
+LAYERS = {"off": ["-fno-memfn-simd"], "on": [ROWS["span-vector"][0]]}
 ENCS = {"byte": [], "utf8": ["-e", "utf8"]}
 STREAMS = {"c-default": [], "c-vm": ["--engine=vm"]}
-DENY = "--memfn=no-span-vector"
+DENY = ROWS["span-vector"][1]
+OFF_EMPTY = ROWS["span-vector"][2]
+
+
+def set_row(row):
+    global DENY, OFF_EMPTY
+    LAYERS["on"] = [ROWS[row][0]]
+    DENY, OFF_EMPTY = ROWS[row][1], ROWS[row][2]
 TIMEOUT = 60
 REAL_BENCH = (b"[0-9a-f]{32}", b"\\b[0-9a-f]{32}\\b", b"\\d{32}")   # block_span.md §0.1, the 3 real sites
 HDR = ["pattern_hex", "layer", "source", "cells", "op", "length", "decade", "pattern"]
@@ -105,7 +125,10 @@ def cmd_manifest(a):
     for rel, _kind, pat in es.enumerate_corpus(a.pcrec, a.root, 60):
         src.setdefault(pat, set()).add(rel)
     nbench, nstrip, ncrlf = 0, 0, 0
-    for d in sorted(os.listdir(a.bench)):
+    if not a.bench:
+        for p in REAL_BENCH:
+            src.setdefault(p, set()).add("bench:inline")
+    for d in (sorted(os.listdir(a.bench)) if a.bench else []):
         pd = os.path.join(a.bench, d, "patterns")
         if not os.path.isdir(pd):
             continue
@@ -165,7 +188,8 @@ def cmd_manifest(a):
                     label = "corpus+bench"
                 rows.append((p, ln, label, ",".join(tags), op, length, decade(length)))
     with open(os.path.join(a.out, "manifest.tsv"), "w") as fh:
-        fh.write("#g1 span-vector manifest; compile pass over %d patterns; pcrec=%s; floor=%d; excluded path %s; cells=%d; %s; "
+        fh.write("#g1 span-vector manifest; row=%s deny=%s on=%s bench=%s; compile pass" % (
+            a.row, DENY, LAYERS["on"][0], a.bench or "inline") + " over %d patterns; pcrec=%s; floor=%d; excluded path %s; cells=%d; %s; "
                  "bench files=%d stripped-lf=%d crlf=%d; op/length disagreements=%d\n" % (
                      len(pats), a.pcrec, FLOOR, SPAN_SEED_REL, sum(total.values()),
                      " ".join("%s=%d" % (k, total[k]) for k in OUTCOMES), nbench, nstrip, ncrlf, ndis))
@@ -199,6 +223,12 @@ def cmd_dry(a):
     if header != HDR:
         bad.append("manifest header %r != %r" % (header, HDR))
     print(meta.strip())
+    m = re.search(r"\brow=(\S+)", meta)
+    row = m.group(1) if m else "span-vector"      # a manifest written before --row is the default row's
+    if row not in ROWS:
+        bad.append("the manifest names row %r, not one of %s" % (row, sorted(ROWS)))
+    else:
+        set_row(row)
     counts = {k: int(v) for k, v in META_RE.findall(meta)}
     miss = [k for k in OUTCOMES + ("cells",) if k not in counts]
     if miss:
@@ -226,6 +256,13 @@ def cmd_dry(a):
             print("layer %-3s bin (%s, %s): %d real movers -> %s" % (ln, k[0], k[1], len(v), "REACHED" if len(v) >= FLOOR else "UNREACHED (n < %d)" % FLOOR))
         for r in real:
             print("layer %-3s   real mover: %-9s %-12s %s [%s]" % (ln, r["source"], r["op"], bytes.fromhex(r["pattern_hex"]).decode("utf-8", "replace"), r["cells"]))
+        if ln == "off" and OFF_EMPTY:
+            # the deny is a SIMD-layer row's: inert at -fno-memfn-simd, so no SIMD-off compile can move
+            print("layer off movers %d (EMPTY BY CONSTRUCTION for row %s: its deny is inert at -fno-memfn-simd; "
+                  "checked, never assumed)" % (len(lr), row))
+            if lr:
+                bad.append("layer off: %d mover(s) under a SIMD-layer deny that is inert at -fno-memfn-simd" % len(lr))
+            continue
         # K35: the floor witness. SPAN-SEED's V sites must appear, or the manifest is empty-blind.
         if len(seed) == 0:
             bad.append("layer %s: SPAN-SEED floor witness is EMPTY (the manifest would be blind)" % ln)
@@ -248,12 +285,15 @@ def main():
     m = sub.add_parser("manifest")
     m.add_argument("--pcrec", required=True)
     m.add_argument("--root", required=True)
-    m.add_argument("--bench", required=True)
+    m.add_argument("--bench", default="", help="the benchmark checkout (BENCH/*/patterns/*.rx); absent: REAL_BENCH inline")
+    m.add_argument("--row", default="span-vector", choices=sorted(ROWS))
     m.add_argument("--out", required=True)
     m.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
     d = sub.add_parser("dry")
     d.add_argument("--out", required=True)
     a = ap.parse_args()
+    if a.cmd == "manifest":
+        set_row(a.row)
     return cmd_manifest(a) if a.cmd == "manifest" else cmd_dry(a)
 
 

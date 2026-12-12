@@ -2373,15 +2373,18 @@ counted in the completion trailer beside `undetected` and `anomalies`, and the
 sabotaged tree is **not built or run** — the verdict is already known.
 
     == mech run COMPLETE: N rows (unexpected: X, undetected: U, unreached: R,
-       anomalies: A, oracle-skipped: S, git-skipped: G, retired-skipped: T)
-       at <SHA> ==
+       anomalies: A, oracle-skipped: S, git-skipped: G, retired-skipped: T,
+       other-family-skipped: F) at <SHA> ==
 
 `oracle-skipped`/`git-skipped`/`retired-skipped` count rows by the CLASS of
 a skipped arm (`skip_arm NAME CLASS`; the row cell and verdict carry
 `SKIPPED-<class>:<arm>`): `no-oracle` (libpcre2 absent), `no-git-history`
 (the plant tree has no `.git`), `retired` (a `RETIRED:` banner, exit 3,
 `tests/lib/retired_gate.sh`). A skip is never a detection; a row whose
-every arm skipped is INCONCLUSIVE and names the arms and classes.
+every arm skipped is INCONCLUSIVE and names the arms and classes. `other-family-skipped` counts ROWS, not arms: a row declaring
+`SAB_FAMILY` (a kit CPU family; the NEON rows S4500-S4519 say `arm64`) on a
+host of another family runs its reach but no suite, and reads
+`SKIPPED-other-family` (neon_v.md §8.3), never undetected.
 
 `bash tests/mech/run_sabotage_matrix.sh --help` prints the full field list.
 `tests/mech/sabotages/CLAUDE.md` carries the conventions and the traps.
