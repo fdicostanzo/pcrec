@@ -77,6 +77,20 @@ if printf '%s\n' "$staged" | grep -qE '(^|/)CLAUDE\.md$'; then
         rc=1
     fi
 fi
+# (5) decisions census: an edit to docs/dev/decisions.md shifts the line numbers its generated
+# table (docs/dev/doc_index/decisions_owners.tsv) records; test-doc-lint's `doc_census --check`
+# then reds in make test/CI (2026-12-11: two manager commits did exactly that). Regenerate with
+# `python3 scripts/doc_census.py --emit` and stage the table with the edit.
+if printf '%s\n' "$staged" | grep -qE '^docs/dev/(decisions\.md|doc_index/decisions_)'; then
+    if [ ! -f scripts/doc_census.py ]; then
+        echo "pre-commit: scripts/doc_census.py is missing in this tree; decisions census skipped" >&2
+    elif ! python3 scripts/doc_census.py --check >/dev/null 2>&1; then
+        echo "pre-commit: the decisions census is stale or broken — commit blocked." >&2
+        echo "pre-commit: run 'python3 scripts/doc_census.py --emit', stage docs/dev/doc_index/decisions_owners.tsv," >&2
+        echo "pre-commit:   and re-run '--check' (or bypass once with 'git commit --no-verify')." >&2
+        rc=1
+    fi
+fi
 # (4) D205: no NEW file directly under docs/design/ or docs/dev/ (family
 # subdirectory rule; additions only; allowlist + the PCREC_FAMILY_OF_ONE
 # escape live in scripts/check_docs_subdir.sh). Judges the staged name-status.
