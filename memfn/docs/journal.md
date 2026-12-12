@@ -5229,3 +5229,6 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - So the Mac red is PRE-EXISTING. FILED (kit item, Mac-only): G2's window-family `loops report` floor is Linux-measured; on the Mac the generator reaches 5 such sites, not 7. Fix shape: a per-host-family floor key, or an explanation of why arm64 reports fewer loops. It is a check-population fact, not an answer bug.
   - k2 make test GREEN at e471b38cf (3608 s, including g2n SKIP).
   - Main asked for k7 at 29002f4ba: the kitpins Linux legs, the memfn sections + test-memfn-g2 + the anchor check.
+- 2026-12-12 ~16:45 every N3+N4 Linux leg is GREEN: k1b (344 s), k2 (3608 s), k3 identity (518 s), k4b (180 s), k5 (647 s), k7 (1125 s); k6 was accepted on triage.
+  - PR #5 opened (lane/memfn-neonv @ 29002f4ba -> main). `[responses] done: R-48 N3+N4` posted at 54f6c7857.
+  - Main runs code round r229 on the PR. C6-N timing stays OWED behind the Mac bench (I-186).
