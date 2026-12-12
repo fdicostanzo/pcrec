@@ -5245,3 +5245,4 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - nocompile_selftest RED is PRE-EXISTING (bc98f6507, pre-N3: 7 FAILs; PR tip: 4). Asked main whether Linux is green.
   - Main re-queues k1/k4/selftest at b14f05786, diff-checks, then merges PR #5.
   - PLAN rows to file in the kit backlog (from r229fix_report "Plan rows"): F2c, F5 (unlock: an amd64 text/aarch64-syntax detector), F7, F10, F14, F15, F17, and F8's general skip count.
+- 2026-12-12 ~18:05 k8 at b14f05786 GREEN (main read every cell by hand): S4500-S4504 NOT-RUN (family) with reach:ok; S4505 family-skip; S4506 and S3104 DETECTED; unexpected 0, unreached 0, other-family-skipped 6. REACH_ONLY: 1715 rows, unreached 0, other-family-skipped 1. reach_only_selftest rc 0. nocompile_selftest is GREEN on Linux, so the Mac red is a kit backlog item (Mac-only). Landing: merge fefb3cb16 on land/neonv (conflict only in the lanes history index), make test queued as 200-main-landneonv-test.
