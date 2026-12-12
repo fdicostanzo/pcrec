@@ -3914,3 +3914,11 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
     - L10: 300-main-winarms-l10, rc=0;
     - L11: 310-main-winarms-l11 (make test), rc=0.
   - Review r206 is ruled and its fixes are in. Follow-ups: IFACE-3, IFACE-6.
+
+- **done: R-48 [KIT-NEONV], units N0-N2** (2026-12-12): NEON V's arm64 q16 level.
+  - Branch lane/memfn-neonv @ 02dd28813; PR https://github.com/fdicostanzo/pcrec/pull/4.
+  - abi 115 -> 116 in the one N2 commit 7d6c6240e.
+  - Reports: docs/dev/lanes/neonn0_report.md, neonn1_report.md, neonn2_report.md, neonn2fix_report.md, n2r224_report.md, neonk5_report.md.
+  - Review r224 is ruled, with its fixes in.
+  - Linux K1, K2b, K3, K4b and K5b are all GREEN; c6selftest's red is pre-existing (K187).
+  - N3 and N4 remain OWED under R-48. The design is neon_v.md rev 2.2, ACCEPTED.

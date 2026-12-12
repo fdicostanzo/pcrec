@@ -232,10 +232,12 @@ static void fixture(void)
 }
 
 /* LEVEL ADMISSION through a kit entry (unit U2): the find-any kernel
- * rendered at each target holds exactly the helpers the design's table
- * admits there (target_seam_units.md §2: x86-64 w16; x86-64-v3 w16 and w32;
- * generic and armv8-a none: literals here), no CPU conditional, and a
- * selector that is ONE call, to the top admitted rung or to the body. */
+ * rendered at each target holds exactly the helpers of the levels the
+ * design's table admits there AND the kernel serves (target_seam_units.md
+ * §2: x86-64 w16; x86-64-v3 w16 and w32; generic none, and armv8-a none: it
+ * admits the arm64 level q16, which the kernel does not serve, neon_v.md
+ * §4.7's SKIP: literals here), no CPU conditional, and a selector that is
+ * ONE call, to the top served rung or to the body. */
 static void mem_puts(void *u, const char *s) { fputs(s, (FILE *)u); }
 static void mem_vp(void *u, const char *f, va_list ap) { vfprintf((FILE *)u, f, ap); }
 static void mem_open(void *u, int level) { (void)u; (void)level; }

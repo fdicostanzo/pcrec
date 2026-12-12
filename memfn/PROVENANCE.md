@@ -43,7 +43,8 @@ the change that adds the file.
 | `src/options.c` | original | 0BSD | `mf_options()` / `mf_opts_check()`; the `--list-axes` `memfn` section's rows |
 | `src/options.def` | original | 0BSD | the kit's option registry (empty at R4a; R4e' batch 1's `vrun-*` deny rows since R-13) |
 | `src/levels.def` | original | 0BSD | the kit's ISA levels (R4e' batch 1, R-13): every level's needs, header bit (an mf_includes fact since review 2026-11-08 r5 X-1) and level token a SIMD-on artifact carries |
-| `src/levels.c` | original | 0BSD | `mf_levels()` / `kit_level()` over levels.def; no artifact text of its own |
+| `src/levels.c` | original | 0BSD | `mf_levels()` / `kit_level()` over levels.def, `kit_level_c()` over levels_c.def; no artifact text of its own |
+| `src/levels_c.def` | original (lane neonn1, 2026-12-10, R-48 unit N1: ARV-11) | 0BSD | the C emitter's spelling of each ISA level's vector ops (types, loads, the V block writers' ops): the intrinsic names a SIMD-on artifact's V level block carries |
 | `src/targets.def` | original (unit K0, lane k0, 2026-11-07); its rows are rev 0's withdrawn pcrec-side table (lane xarch1, commit 171bdb343), checked against gcc's own `-march` | 0BSD | the kit's CPU target table's FACTS (R-36): families with their default lists, targets with their family, needs and features; tokens only, no emitter text (the owner's ruling 2026-11-07); no artifact text of its own |
 | `src/targets_c.def` | original (unit K0, lane k0, 2026-11-07); the guard predicates are rev 0's (commit 171bdb343) | 0BSD | the C emitter's spelling of each family's guard condition and the kit's host chain; the family guard text an artifact will carry from unit U3 (none before) |
 | `src/includes_c.def` | original (lane u2rev, 2026-11-08, review r5 X-1) | 0BSD | the C emitter's spelling of each mf_includes bit: the `#include` lines a host writes at file scope ahead of the target region (string.h and each level's compiler header) |

@@ -23,7 +23,17 @@ suite's failure message had each drifted. Those are now a pointer, a pointer,
 and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
-- **`rx_info.abi` is `115` on every artifact today ([CHECKERS] U3 step 3d-C, lane u3bc 2026-12-09; 114 -> 115,
+- **`rx_info.abi` is `116` on every artifact today (R-48 NEON V unit N2, lane neonn2 2026-12-11; 115 -> 116,
+  provisional until the landing assigns it; `match_api.md` §6.3.10¶4, ¶8, ¶15, §10.7¶4; `tuning.md` §2.43¶3a;
+  `registry.md` §6¶8a).** THE VECTOR SPAN AT THE arm64 LEVEL: at `-fmemfn-simd=armv8-a` a long window span of one
+  byte set (the vector span's stretches) is tested 16 bytes per step by NEON table lookups. Only armv8-a SIMD-on
+  artifacts move: a file-scope `#include <arm_neon.h>` where a region would open (scaffolding), the stamp value
+  `MEMFN_FORMS` `span-vector@q16` and a larger `SIMD_GUARDED_BYTES` (interface), and the level's two block
+  functions plus the selector's one call line (program text). x86, the portable target and every
+  `-fno-memfn-simd` artifact move only in the abi number; `--memfn=no-span-vector-q16` (new) restores the base's
+  armv8-a bytes but the number. No answer moves.
+
+- **`rx_info.abi` was `115` on every artifact ([CHECKERS] U3 step 3d-C, lane u3bc 2026-12-09; 114 -> 115,
   provisional until the landing assigns it; `match_api.md` §1¶2).** ONE TWIN RULE FOR EVERY ENTRY ([FINDALL-NEXT] F-1's,
   extended to the matcher entries, docs/design/checkers.md step 3d-C): an entry another emitted entry calls
   (`_search`, `_match`, `_match_caps`, `_next`, and on the VM's FORWARD/SHARED rungs the three `_in` entries) is

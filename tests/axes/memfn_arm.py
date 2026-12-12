@@ -234,6 +234,13 @@ MEMFN_CLASS = {
     **{("span-vector", ly): ("DIFFER",
         {("byte", "c-default"): 28, ("byte", "c-vm"): 0, ("utf8", "c-default"): 20, ("utf8", "c-vm"): 0},
         [(e, "c-default", w) for e in ("byte", "utf8") for w in SPAN_BENCH]) for ly in ("default", "simd")},
+    # span-vector-q16 (R-48 unit N2; its design note §5): the vector span's second
+    # family's 16-byte LEVEL deny, layer SIMD. ASSERT_ZERO at BOTH layers on EVERY host: inert at
+    # SIMD-off, and the sweep's SIMD layer is memfn_top_target on every host (the second family
+    # has one target, never picked), which does not admit that level. So test-axes does NOT
+    # cover it: its answer identity is G2-V's and G2-N's, its population G1 alpha's (§8.1-§8.3).
+    ("span-vector-q16", "default"): ("ASSERT_ZERO", {}, []),
+    ("span-vector-q16", "simd"): ("ASSERT_ZERO", {}, []),
     # The five vrun rows' utf8 witnesses (lane s2axes, 2026-11-13). [RUN-POS-SET] stage 3
     # (the S2 joint landing) states a utf8 caseless `s` or `k` as a WIDE position (`[Ss\xbf]`,
     # the last byte of U+017F; `k` likewise with U+212A), so a run through one is no single RUN

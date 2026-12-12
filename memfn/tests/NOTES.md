@@ -63,6 +63,18 @@ SIMD family targets (unit U2): the space renders once per target (x86-64-v3, x86
 
 `check_targets.sh` — NOT G2: the kit's CPU TARGET TABLE CHECK (unit K0, R-36; its header): targets.def (facts) and targets_c.def (C spellings) through the preprocessor, held to gcc's own `-march` (floor plus needs vs `-march=<name>`, the whole `-dM` set), the structural rules, every facts field a token list (no emitter text), one C spelling per family, and the host `#if` chain to the guard column under four preprocessor targets, and (unit U2) LEVEL ADMISSION: for each host-family target and level, the table admits it iff gcc -march=<target> supplies every need (`-m<need>` adds no macro); FEATURES COMPLETE: over the check's own token->macro vocabulary, a target lists exactly what `-march=<name>` enables; `LEVELS_DEF` points it at another levels table. Run at `make` (warns), `make strict` and `make test-memfn-targets` (fail); `TARGETS_DEF` points it at another table (hand plants). Exit 0 ok, 1 mismatch, 2 could not run.
 
+NEON V N0 (lane neonn0, 2026-12-10; neon_v.md §8.4 rules 1-8): the floor and ENABLE ONE TOKEN are per-family
+columns of the check (aarch64 `-march=armv8-a+nosimd`, `neon` -> `+simd` appended to the base's `-march=` word);
+a target with no needs is compared at floor + enable(features); admission adds each host family's FLOOR as a
+featureless target; a host family with no level (aarch64 before N2) reads admission and needs suffice SKIPPED,
+counted, and the per-family floors (NEEDS_FLOOR, FLOOR_VOCAB) apply unconditionally, so a SKIP under a floor > 0
+is a MISMATCH; level stamps are distinct tokens; the needs-suffice cell renders BOTH G2 generators (g2_simd_gen,
+g2_vspan_gen) at the widest host-family level, keeps the `#include` lines above BEGIN and the marked `^static`
+blocks by the name grammar (selectors dropped), and instantiates each kept function by one extern use; the
+compiler is the caller's (TARGETS_GCC="$(CC)" from make, strict and run_targets.sh); every gcc exit status but 0
+is a MISMATCH. Drilled against the built check by docs/design/memfn/neon_v/n0_built_drill.sh (planted RED, tree
+GREEN). G2_TEXT_DIR (drills only) supplies the two rendered files.
+
 ## Lane reports (moved from CLAUDE.md, lane bsu6par, 2026-11-23, for size)
 
 `G2U_REPORT.md`, `G2X_REPORT.md` (interim, superseded), `G2M4_REPORT.md` (ABI 6, R-7), `G2M6_REPORT.md` (ABI 8 strided ADVANCE), `G2M7_REPORT.md` (ABI 7 MISMATCH), `G2ROWS_REPORT.md` — lane reports.
@@ -70,3 +82,7 @@ SIMD family targets (unit U2): the space renders once per target (x86-64-v3, x86
 ## Not here yet (moved verbatim from CLAUDE.md, lane plantfix, 2026-11-24, for the 12 KB limit)
 
 The `moved` property test and arm-differs property (§10.2); cross-target `-fsyntax-only` and the kit's timed suite (K-5); the agreement check against `pcrec_cls_cube` (needs pcrec's `tests/`).
+
+## The presence family's cells by STAMP (NEON V N2, lane neonn2, 2026-12-11; neon_v.md §8.4)
+
+run_g2_pres.sh reads the HOST family from `uname -m` and builds a level table from the dumper: `level STAMP VW FAMILY`, `target NAME FAMILY`, and `served STAMP..`. The SERVED set is vrun's own declaration, parsed from the ONE line `static const unsigned vrun_levels = ...;` in memfn/src/vrun.c (each `(1u << LV_..)` term mapped to its stamp through the dumper's `token` column; no such line, two of them, a foreign term or an unknown token fail setup). The recording driver (`g2/g2_pres_run.c`) takes `--family F --level FAMILY:VW:STAMP` (repeatable; a duplicate stamp or (family, vw) is refused; the REC build refuses to run without a map) and books loads only through that map, under the host family, printing `G2P cells family=F <stamp>=U,L,A .. pop=..`. A level that is admitted AND served is floored (CELL_FLOORS per family/stamp; a served level with no literal is a CELLFAIL); every other cell reads exactly 0 ("where the target admits none", S3103's text, or "where vrun serves none (admitted, not served)"). Another family's targets and levels are SKIPPED and counted, not failures; an ISA skip inside the host family still fails. armv8-a is on the pass list on every host (an x86 host skips it as another family); SIMD_FLOORS has an `armv8-a:0:0:0` row. Drills (lane neonn2 agD): population = admitted alone with an `arm64/q16` literal reds `q16 U: 0 arm entries`; the old width-keyed ` vw$vw=` read reds `the driver counts no q16 cell`. `--reach`'s `wc -l` is piped through `tr -d " "` (BSD wc pads its count).

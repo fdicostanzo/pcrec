@@ -120,6 +120,12 @@ NAMED = [
     # span-vector-w32), so that row has a reader that is not the every-10th
     # corpus sample: D-hors k 16, B 16; it renders at the 32-byte target only
     ('vspan', '[0-9a-f]{17}'),
+    # NEON V N2 (neon_v.md §8.3): the vector span's arm64 level (`span-vector@q16`,
+    # row span-vector-q16) by a witness of its own: R7w k 31 at q16 (B 16, two
+    # blocks), so that row has a reader that is not the sample. It renders at
+    # armv8-a (q16) and at the 32-byte target (w32); `vspan` above renders at
+    # armv8-a too
+    ('vspan-q16', '\\d{32}'),
 ]
 
 # LEVER WITNESSES (lane mfind fix 1): a row the default picks nowhere (the
@@ -173,6 +179,8 @@ FLOORS = {
     'named-vspan-w32': 1,    # r76 CHECKS-3: the NAMED `vspan` witness itself reads the row span-vector-w32 (at
                              # the 32-byte target alone); the total above is kind-blind, so another witness
                              # gaining a form could hide a V loss there. R71-5's reader that is not the sample
+    'named-vspan-q16': 1,    # NEON V N2: the NAMED `vspan-q16` witness itself reads the row span-vector-q16
+                             # (at armv8-a alone), the arm64 twin of 'named-vspan-w32' (literal, 1 of 1)
     'simd-form-lever': 2,    # lane mfind fix 1: the lever witnesses that render a SIMD row (2 of 2 measured:
                              # one per level-rendering target in LEVER_ARMS)
     'lever-capped': 4,       # lane mfindfix2 (r2 F1): lever witnesses whose helper the row's fit test
@@ -368,6 +376,8 @@ def main():
                     rec['counts'].append('simd-form-named')
                 if rec['key'] == 'named:vspan' and 'span-vector-w32' in rec['rows']:
                     rec['counts'].append('named-vspan-w32')
+                if rec['key'] == 'named:vspan-q16' and 'span-vector-q16' in rec['rows']:
+                    rec['counts'].append('named-vspan-q16')
         if PROG.search(pout):
             rec['counts'].append('vm')
         why = UNROLL_WHY.search(pout)
