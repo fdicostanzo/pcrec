@@ -882,6 +882,13 @@ def main():
     # no /proc on Darwin (R-48 unit N3 ran this on the Mac): no file, no avx2 claim
     cpu_avx2 = os.path.exists('/proc/cpuinfo') and 'avx2' in open('/proc/cpuinfo').read()
     runnable = [t for t in canon if t.family == '' or t.name != 'x86-64-v3' or cpu_avx2]
+    # never a silent drop (blinded review d27chk, 2026-12-12; K35): a host with no /proc or no avx2 runs
+    # fewer targets, and says so per target
+    for t in canon:
+        if t not in runnable:
+            print('SKIPPED: target %s not runnable on this host (%s); its run and deny-gen halves are not checked'
+                  % (t.name, 'no /proc/cpuinfo' if not os.path.exists('/proc/cpuinfo') else 'cpu lacks avx2'),
+                  flush=True)
     work = []
     for p in pats:
         for t in runnable:
