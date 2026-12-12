@@ -514,7 +514,7 @@ typedef struct { size_t total, prose, tables; } PcrecEmitSize;
  * builder (`pcrec_sb_scratch`): every growth is a fresh arena block, the old
  * one is left for the arena, and pcrec_sb_free only forgets the pointer. A
  * builder live across anything that can reach `pcrec_ctx_fail` or
- * `pcrec_ctx_nomem` is a scratch one (src/core/CLAUDE.md), so a refused
+ * `pcrec_ctx_nomem` is a scratch one (src/core/NOTES.md), so a refused
  * compile's longjmp strands nothing: the arena it lives in is freed by
  * job_cleanup. `tests/core/scratch_builder_check.py` holds the line; its
  * allowlist names the heap builders still waiting on [ARENA-SCOPES]. */
@@ -1692,7 +1692,7 @@ struct Ast {
     /* ---- COMMON FIELDS ----------------------------------------------------
      *
      * [D70] Everything here is read or written for structurally UNRELATED
-     * kinds, measured by the migration survey (src/core/CLAUDE.md, "The D70
+     * kinds, measured by the migration survey (src/core/NOTES.md, "The D70
      * ownership survey"). A field belongs here only because the survey put it
      * here; the default home for anything per-kind is the union below. */
     AKind    k;
@@ -1773,7 +1773,7 @@ struct Ast {
      * THE RULE, and it is the decision's operative clause: NO MODULE MAY ADD A
      * NEW TOP-LEVEL PER-KIND FIELD. A new kind adds a union MEMBER. A field
      * joins the common block above only when a survey MEASURES it cross-kind,
-     * and the survey is recorded (src/core/CLAUDE.md) so the next author
+     * and the survey is recorded (src/core/NOTES.md) so the next author
      * inherits the measurement rather than repeating the guess.
      *
      * IT IS NOT A CHECKING MECHANISM. C does not police union member access:
@@ -2201,7 +2201,7 @@ struct Ast {
              * same `Ast *` that hangs at the callee's own lexical position
              * in this tree, so it is NEVER deep-copied and NEVER freed
              * through this pointer, and a generic copy helper that FOLLOWS
-             * it duplicates the callee (src/core/CLAUDE.md's D70 survey
+             * it duplicates the callee (src/core/NOTES.md's D70 survey
              * records what each one does).
              *
              * THIS POINTER IS THE AST'S FIRST BACK EDGE and design §4.4's
@@ -3700,7 +3700,7 @@ typedef struct {
  * five sibling values to make room costs nothing outside this file: no
  * generated artifact ever carries one of these ints — every reader goes
  * through `pcrec_engine_sel_name()`'s STRING, never the raw ordinal (the
- * abi-ritual precedent this row followed: see src/gen/CLAUDE.md's
+ * abi-ritual precedent this row followed: see src/gen/NOTES.md's
  * "[OPT-4.1] ADDED THE SIXTH" note — a VALUE, not scaffolding, no `abi`
  * bump either time). */
 enum {
@@ -6821,7 +6821,7 @@ static inline unsigned pcrec_ast_engines(const Ast *a)
  * and no thread. `src/opt/callgraph.c`'s `cg_walk` and
  * `src/opt/postresolve.c`'s `pr_walk` were this same function twice: same
  * kinds stop, same kinds descend through `->l`, same spine loop, same
- * pre-order `f(ud, a)` call. `src/opt/CLAUDE.md` used to justify the
+ * pre-order `f(ud, a)` call. `src/opt/NOTES.md` used to justify the
  * duplication as house style ("what varies is which edges they follow") —
  * true of `revdet.c`/`possessify.c`/`select_engine.c`/`altcls.c`, which
  * rebuild, thread FOLLOW, or reverse, and false of this pair, which follow
@@ -9526,7 +9526,7 @@ bool pcrec_nullable(const Ast *a);                   /* src/opt/mrl.c */
  * SATURATING-ARITHMETIC PRIMITIVE, DECLARED SO tests/core/sat_arith_check.c
  * CAN REACH IT.
  *
- * src/opt/CLAUDE.md's mrl.c entry states the requirement in prose: the
+ * src/opt/NOTES.md's mrl.c entry states the requirement in prose: the
  * minimum-width arithmetic saturates at PCREC_MINW_MAX, shared with the
  * emitter's follow-min accumulator, so a long enough concatenation of
  * saturated subtrees cannot overflow past the ceiling that exists to

@@ -340,7 +340,7 @@ echo
 echo "== [M6.2] §8 the \$-follow exemption, in both directions =="
 
 # PCREC_VM_STRAT_POSSESSIVE is 0x1 and PCREC_VM_STRAT_BACKTRACKING is 0x2
-# (src/gen/CLAUDE.md, the shared PCREC_RX_ABI_H block since [ABI-NS]). The
+# (src/gen/NOTES.md, the shared PCREC_RX_ABI_H block since [ABI-NS]). The
 # patterns are capture-bearing so they route to the VM, which is the only
 # engine that stamps this.
 strats() { pcrec_run "$PCREC" --features assertions -p rx -o - --pattern "$1" 2>/dev/null \

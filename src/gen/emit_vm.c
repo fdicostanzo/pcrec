@@ -1323,7 +1323,7 @@ static int vm_lb_nvaries(const Ast *a)
 /* Is group `g` MARKED — does some backreference in this pattern name it? ONE
  * predicate, read at the four sites that must agree (the cost analysis, the
  * slot count, `A_CAP`'s emission and the slot legend), for the reason
- * src/gen/CLAUDE.md states about `vm_cursor_fits`: a fact three sites each
+ * src/gen/NOTES.md states about `vm_cursor_fits`: a fact three sites each
  * re-derive is a fact one of them will eventually derive differently. */
 static bool vm_marked(const Vm *v, int group)
 {
@@ -1337,7 +1337,7 @@ static bool vm_marked(const Vm *v, int group)
  * shape the one implemented so far?
  *
  * ONE predicate, called from all three sites that must agree — vm_cost_rep,
- * vm_count_slots and vm_rep's real emission — for the reason src/gen/CLAUDE.md
+ * vm_count_slots and vm_rep's real emission — for the reason src/gen/NOTES.md
  * states about `vm_cursor_fits`: a rung decided by three separate readings of
  * "does this look like a counter loop" is a rung that will eventually be
  * emitted by one of them and not costed by another, and the failure mode is a
@@ -1482,7 +1482,7 @@ static bool vm_lifts(const Ast *a)
 }
 
 /* DOES THIS `A_REP` EMIT A CUT? The ONE predicate the emitter and all four
- * pre-passes call instead of reading `->u.rep.possessive` — src/gen/CLAUDE.md's
+ * pre-passes call instead of reading `->u.rep.possessive` — src/gen/NOTES.md's
  * one-call-one-truth rule, and `vm_cut`'s own header gives the precedent (the
  * work charge became a primitive because "the charge has THREE emission sites
  * in two different spellings" and a probe missed one).
@@ -7017,7 +7017,7 @@ static PCREC_OWN_FRAME void vm_rep(Vm *v, int entry, const Ast *a, int next, boo
  *
  * The mark slot joins the existing `SLOT_CUT_MARK<n>` family, so it is
  * greppable and the slot legend names it, and it is spelled in ONE place —
- * src/gen/CLAUDE.md's two rules. */
+ * src/gen/NOTES.md's two rules. */
 /* Emits an atomic group `(?>X)`, scoping the follow to zero across the body so an uncut match cannot be swayed by what comes after.
  *
  * [M6.4.4] THE FOLLOW DOES NOT CROSS A CUT — the tier-1 miscompile the
@@ -8163,7 +8163,7 @@ static void vm_build_region_saves(Vm *v, Ast *root, int nstate,
              * is exactly what `spl_nw` counts.
              *
              * ONE MECHANISM, TWO RENDERINGS, AND THE TIMING FORCES THE
-             * SPLIT (src/gen/CLAUDE.md's standing hazard, and `W`'s own
+             * SPLIT (src/gen/NOTES.md's standing hazard, and `W`'s own
              * header makes the same point about slot indices): `rgn_grp[i]`
              * — the transitive group set — is computed ONCE, before the
              * layout exists. `spl_nw[i]` is its COUNT, which is all the
@@ -14490,7 +14490,7 @@ static void vm_emit_epilogue(Vm *v, const GenNames *g, const VmPlan *pl)
  * costs no output.
  *
  * WHY THE ANALYSIS IS HERE AND NOT IN `src/opt/`: `Vm` is file-private state
- * `internal.h` rules against exporting (see `src/gen/CLAUDE.md`), and the
+ * `internal.h` rules against exporting (see `src/gen/NOTES.md`), and the
  * three facts `vm_plan` discovers by emitting — the class pool, the cursor
  * local's presence and the emitted-node count — all have to appear in text
  * that PRECEDES the program, so a second analysis predicting them would be a

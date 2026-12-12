@@ -1,7 +1,7 @@
 /* tests/core/alloc_check.c — [REVW.U] THE ALLOCATION-FAILURE INJECTOR'S
  * CHECK DRIVER (lens 5's R1, judged LOCAL — see tests/core/alloc_inject.h).
  *
- * THE PROPERTY UNDER AUDIT (src/core/CLAUDE.md's own rule): *"pcrec is a
+ * THE PROPERTY UNDER AUDIT (src/core/NOTES.md's own rule): *"pcrec is a
  * LIBRARY, and aborting kills the CALLER's process."*
  *
  *   For every N in 1..K (K measured per witness, below), a build in
@@ -832,7 +832,7 @@ static void report(const Witness *w, const Tally *t, int sust)
     }
     if (t->n_leaked) {
         /* [K155] the rule this reads: a builder live across a refusal is
-         * arena-backed (src/core/CLAUDE.md); a heap one strands its block
+         * arena-backed (src/core/NOTES.md); a heap one strands its block
          * on the longjmp. Rerun with --sites for every N's forced site. */
         bad("%s%s: %lld of %lld forced allocations were diagnosed but STRANDED HEAP -- first at N=%lld, "
             "%lld bytes still live after pcrec_compile returned -1 (forced failure at %s): a heap "

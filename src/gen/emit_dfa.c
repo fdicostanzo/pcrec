@@ -481,7 +481,7 @@ void pcrec_emit_engine_stamp(StrBuf *c, const char *upper, const char *engine,
  * unlike possessify/revdet/prefilter's VM-only stamps this one belongs in
  * the SHARED prologue, once per file, read on both the DFA-only path and
  * the VM path (pcrec_emit_prologue is one of the five entry points
- * emit_vm.c shares rather than forks — src/gen/CLAUDE.md).
+ * emit_vm.c shares rather than forks — src/gen/NOTES.md).
  *
  * COUNTS, not booleans or a single scalar: a pattern can carry more than one
  * mergeable/factorable alternation run (RX_VM_RUNGS's reasoning one level
@@ -10808,7 +10808,7 @@ static bool finish_prio_const(const CandSel *s)
  *
  * THE LETTER IS J AND NOT H. H and I are STEP 1's — the scan edge's REGION
  * and BODY axes at `:4317`/`:4349`, named by letter there, in
- * `scan_edge_of`'s own comment and in `src/gen/CLAUDE.md`. A collision would
+ * `scan_edge_of`'s own comment and in `src/gen/NOTES.md`. A collision would
  * be SILENT: `--list-axes` walks the candidate arrays generically and would
  * print two axes under one letter.
  *

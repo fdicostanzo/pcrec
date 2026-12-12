@@ -9,7 +9,7 @@
 # suites that CONSUME the dump this sabotage empties, both named in the docs
 # as doing so. `registry` runs compliance_section.py, whose --check holds
 # docs/pcre2_compliance.md's generated index to `pcrec --list-syntax`
-# (tests/registry/CLAUDE.md), and `cli` runs case10, which src/parse/CLAUDE.md
+# (tests/registry/CLAUDE.md), and `cli` runs case10, which src/parse/NOTES.md
 # cites as the assertion that the dump's FORMAT is an interface ("no field may
 # contain a tab or a newline, which tests/cli case 10 asserts by counting
 # fields"). NOT tagged `pc3`: pcre2_check.c links the registry directly and

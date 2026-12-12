@@ -364,7 +364,7 @@ Ast *pcrec_def_text_cx(const char *operand, size_t len, Ctx *cx)
 
 /* bare `\x` (2 hex digits, base tier, esc_char_value's own live rule) and
  * `\x{...}` (arbitrary-width hex, module unicode-props, UNBUILT — parked
- * in parse.c as a special case per src/parse/CLAUDE.md's registry section,
+ * in parse.c as a special case per src/parse/NOTES.md's registry section,
  * not given its own row by this pass; see the lane's report). `operand`
  * is the hex digit run with no `\x`/`{`/`}` — 1-2 digits for the bare
  * form. Values above 0xFF are refused (NULL) rather than truncated: a
