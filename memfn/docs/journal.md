@@ -5142,3 +5142,4 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - F-V vs F-LANE: ties, except w40 dlog 2.36/2.20 (V loses).
   - POSHEAD: range bp/bf WINS at d16-d32 rand and d64 eng/nearm, with no loss -> keep POS-HEAD in the range spelling; table bpt/bft LOSES (d16-d32, h32 nearm 1.48) -> no POS-HEAD in the table spelling.
   - The FLOOR is wide (0.267), so ratios of about 0.8 read as ties. Rev 3 states that.
+- 300-main-c6base (a290cb1b5, pre-N2) RED with the same 7 c6selftest rows as K2: PREPARE "cards: time: a pool was refused; no timing" -> "FAIL PREPARE C6 c6_hex32: exit 2", then layout-disjoint over 0 pools and 5 DRY rows. PRE-EXISTING: filed under K187 (card tooling, kit-owned); does not block the NEON PR. K2 needs only g2pres re-run (corrected expect) at 02dd28813.
