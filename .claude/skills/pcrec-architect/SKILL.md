@@ -119,7 +119,7 @@ line, with the count. A paragraph-form note that finds two sites converts itself
    here) and OPEN QUESTIONS FOR THE OWNER (each a word slug; plain words; a leaning). Each question line carries
    TODAY (current behaviour), an EXAMPLE (run, or marked hand-worked), the LEANING, and cites every record bearing
    on it; where the record already answers, state it as a CONFIRM; quote owner words only as the record quotes
-   them [pilot, friction 11, r49 C-6: 4 of 5 questions were already answered].
+   them [pilot, friction 11, r49 C-6: 4 of 5 questions were already answered]. Before posing any owner question, grep the ANSWERED question lists of accepted sibling notes and the decision log for the feature's nouns (r226: two of three questions were already ruled in D186/D206/D208 and an accepted note's answered list).
 
 ## 5. The note (template)
 
