@@ -131,3 +131,5 @@ Tip committed on lane/kitpins; lane report committed; nothing owed except the ma
 `docs/dev/lanes/kitpins_rulings.md`: re-read before the report, EMPTY (no entries), so no ruling applied.
 Open for the manager: (1) the `memfn/src` rows churn about 22 re-pins a month (above); (2) `run_g2_win.sh` standalone on the Mac
 reds two `loops report` floors (unverified against base: see Validation); (3) the `tests/` whole-tree walk in arch_blind is unpinned on purpose.
+
+OWED: none (the base-tree run_g2_win.sh comparison above is informational and still queued in scratch; the manager reads its log)
