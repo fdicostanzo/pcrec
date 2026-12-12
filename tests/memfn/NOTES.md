@@ -164,7 +164,7 @@ Sections moved verbatim from CLAUDE.md; the guide keeps a one-line pointer.
 - **g1_span_vector.py** — U6 G1 dry.
 
 ### The finder table's B1 checks (lane fdb1, [MEMFN] R17-b′ B1)
-- **run_finder.sh**, **finder_check.py** — `make test-memfn-finder` (in TEST_SECTIONS, CI shard 3; mech arm `memfnfinder`; seconds). Check C reads every `memfn/data/cards/*.tsv` by listing (floor 3), holds each card row's shape and the `kit:form.`-dep guard (named deps resolve; count EXACT 17); check B: an id's hash = its instances' fold (S2933).
+- **run_finder.sh**, **finder_check.py** — `make test-memfn-finder` (in TEST_SECTIONS, CI shard 3; mech arm `memfnfinder`; seconds). Check C reads every `memfn/data/cards/*.tsv` by listing (floor 3), holds each card row's shape and the `kit:form.`-dep guard (named deps resolve; count EXACT, the constant in finder_check.py, not restated here); check B: an id's hash = its instances' fold (S2933).
 - **proven_check.c** — R-25 (lane memfn-r25): the form class's proven sets honour the row's declared `tests`.
 - **mass_check.c** (1b/1c goldens: `kit_mass`, `kit_run_set`, `kit_run_member`, the normal-form refusal; floor 41), **run_decide_check.c** (K38-1: the run decision's readers, the verify-YES stretch included; floor 13): parts of test-memfn-finder.
 

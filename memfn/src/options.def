@@ -151,4 +151,4 @@ MF_OPT("span-vector", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
 MF_OPT("span-vector-q16", MF_OPT_DENY, MF_B_ANY, MF_L_SIMD,
        "a long window span of one byte set is tested 16 bytes per step with the target's 16-byte "
        "vector table lookups (arm64); denied, the span's function tests it byte by byte as at "
-       "-fno-memfn-simd")
+       "-fno-memfn-simd; -fmemfn-simd=armv8-a only")

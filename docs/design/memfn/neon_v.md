@@ -1,11 +1,11 @@
 # NEON V: the vector span on arm64 (R-48), design note
 
-STATUS: PROPOSED, rev 2.2 (lane neonvd4, 2026-12-10; base 32fe52d3f on lane/neonvd4; the kit code it cites is
+STATUS: ACCEPTED, rev 2.2 (build go: owner "NEON V: go", 2026-12-10, recorded at D147 add. 8.2) (lane neonvd4, 2026-12-10; base 32fe52d3f on lane/neonvd4; the kit code it cites is
 fe541e182's, unchanged through r214). Rev 2.1: lane neonvd3, base 1d059ce10, reviewed by r214
 (`docs/dev/reviews/2026-12-10-r214-memfn-neonvd3.md`, NOT READY narrowly: N0 and §8.4; N4 READY WITH LISTED TEXT
 FIXES; RULING by the kit manager). Rev 2: lane neonvd2, base 9295a785f, reviewed by r212
 (`docs/dev/reviews/2026-12-10-r212-memfn-neonvd2.md`). Rev 1: lane neonvd, base 363235e87, reviewed by r209
-(`docs/dev/reviews/2026-12-10-r209-memfn-neonvd.md`). Design only: no build go is asked or implied. Next: the kit
+(`docs/dev/reviews/2026-12-10-r209-memfn-neonvd.md`). Design note; the build go is recorded in the status above (history: no go was asked when rev 2.2 was written). Next (as written at rev 2.2): the kit
 manager checks rev 2.2 against r214's list by id (no new round: the N0-1 re-drill did NOT change rules 4/5 beyond
 r214's proposal, §R2.2), then a build go via main (R-48's ASK). P1's request (the one line plus its comment) is
 main's now (§3.8; notice 8b4cb6c82). **Read §R2.2 first**, then §R2.1, §R2, §0, §3, §4, §6.3, §8.4, §11.
@@ -818,7 +818,8 @@ vocabulary cells (D204 add. 1 (3)); that is no relation build.
 ```
 MF_OPT("<deny>", MF_OPT_DENY, MF_B_ANY, MF_L_SIMD,
        "a long window span of one byte set is tested 16 bytes per step with the target's 16-byte vector "
-       "table lookups (arm64); denied, the span's function tests it byte by byte as at -fno-memfn-simd")
+       "table lookups (arm64); denied, the span's function tests it byte by byte as at -fno-memfn-simd; "
+       "-fmemfn-simd=armv8-a only")
 ```
 
 - **Read site** [r212 N2-6]: the V level table's `deny` column (§4.2); `vs_level_of` skips the arm64 row when the

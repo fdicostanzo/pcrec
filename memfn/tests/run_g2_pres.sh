@@ -892,6 +892,7 @@ while read -r _ stamp _ fam; do
     if [ -n "$run_by" ]; then tp=$((tp + 1)); echo "level $stamp: run by$run_by"
     else note "level $stamp has no runnable target (pass list: $TARGETS)"; fi
 done < <(grep '^level ' "$WORK/levels.txt")
+passes_run=0
 for tgt in $TARGETS; do
     if host_other_family "$tgt"; then
         echo "SKIPPED ARM $tgt: family $(target_family "$tgt"), this host's $HOST_FAMILY (another family: counted, not a failure)"
@@ -905,6 +906,7 @@ for tgt in $TARGETS; do
         skipped=$((skipped + 1))
         continue
     fi
+    passes_run=$((passes_run + 1))
     for lev in 0 1; do
         tag="$tgt.$lev"
         cp "$WORK/main.gen" "$WORK/$tag.gen"
@@ -1014,6 +1016,14 @@ for tgt in $TARGETS; do
     floor "$tgt lever witnesses read" "$nw" "$FLOOR_WITNESSES"
     if [ "$mv" = "$nw" ]; then tp=$((tp + 1)); else note "$tgt: only $mv of $nw witnesses' scan moved under run-tie-left"; fi
 done
+
+# THE PASSES-RUN FLOOR (r224 CHECK-5, K35): a target dropped from the pass list reads green on
+# its own "exactly 0" row (SIMD_FLOORS is read only inside the loop), so the count of passes RUN
+# per host family is a literal: amd64 runs x86-64-v3, x86-64 and generic; arm64 runs generic and
+# armv8-a. An operator's G2P_SKIP_ARMS is a declared skip and exempt (its SKIPPED line is printed)
+case "$HOST_FAMILY" in amd64) want_passes=3 ;; arm64) want_passes=2 ;; *) want_passes=0 ;; esac
+if [ -n "${G2P_SKIP_ARMS:-}" ] || [ "$passes_run" -ge "$want_passes" ]; then tp=$((tp + 1))
+else note "passes RUN floor: $passes_run target passes ran on a $HOST_FAMILY host, want $want_passes (a target fell out of the pass list: TARGETS=$TARGETS)"; fi
 
 # 5g. THE GENERIC PASS: on_miss_leaves 0, every site the generic row's
 tag=generic.oml0
