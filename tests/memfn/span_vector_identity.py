@@ -20,12 +20,18 @@ holds three things of them (r75 CHECKS-1..3):
       walk hunk per site whose only change is the stretch replaced by exactly
       one `<p>_mf<h>_vs<j>(S, C)`; one call per site, one definition pair per
       call. An extra byte, a doubled or a moved call at a V site fails.
-      AT THE w32 LAYER (-fmemfn-simd=x86-64-v3; U3, block_span.md §4.1, §5)
-      the site's insertion also holds its level block (`__w32_b`, `__w32`,
-      their lines as §4.1 spells them), its selector calls `__w32`, the
-      `<immintrin.h>` line may be inserted once, and the `MEMFN_FORMS` and
-      `SIMD_GUARDED_BYTES` stamp lines change: one `span-vector@w32` token
-      per site more, nothing else in the token list.
+      AT A LEVEL LAYER (LEVEL_LAYERS: -fmemfn-simd=x86-64-v3, U3,
+      block_span.md §4.1, §5; -fmemfn-simd=armv8-a, N2, neon_v.md §3.3)
+      the site's insertion also holds its level block (`__<s>_b`, `__<s>`,
+      each function's lines in the FAMILY's BLOCK SHAPE below, spelled from
+      those designs), its selector calls `__<s>`, the family's header line
+      may be inserted once, and the `MEMFN_FORMS` and `SIMD_GUARDED_BYTES`
+      stamp lines change: one `span-vector@<s>` token per site more, nothing
+      else in the token list. `<s>` and the level's vw are READ from the
+      levels dumper (tests/memfn/simd_levels.c, --levels): the widest level
+      the layer's target admits (target_text.admitted); the block width the
+      `__<s>` loop and flush use must be the level's vw rule, B = vw if
+      K >= vw else 16 (neon_v.md §3.4), never a literal.
 
 THE MASK, DECLARED BEFORE DATA (§10.2, drilled on real artifacts and a real
 bump, §16 item 11): nine anchored spellings of the abi number, selected BY
@@ -40,19 +46,24 @@ POPULATION. Every distinct pattern of every `.rxt` under tests/ (the
 emit_sweep corpus enumeration, span_seed.rxt always included, even at
 --every K, so the floors hold at any sampling), at the default engine and at
 --engine=vm, byte and utf8, at -fno-memfn-simd, at -fmemfn-simd=x86-64
-(the w16-only target) and at -fmemfn-simd=x86-64-v3; plus span_seed.rxt's
-own patterns (pcrec --list-source) at --window-search-width=4095, byte, all
-three layers. Both sides compile with `-o -` (the -o basename trap:
+(the w16-only target), at -fmemfn-simd=x86-64-v3 and at
+-fmemfn-simd=armv8-a; plus span_seed.rxt's own patterns (pcrec
+--list-source) at --window-search-width=4095, byte, every layer. The
+artifact TEXT is host-independent, so every layer runs on every host. Both sides compile with `-o -` (the -o basename trap:
 emit_sweep.compile_stream_c).
 
 The control (the reference binary) shares no source with the subject: it is
-a separate build of an earlier commit. This gate is a DELIVERY step (like
+a separate build of an earlier commit. A reference that already carries the
+vector span (N2's: the lane base has U3's w32 block) runs under --ref-deny,
+the same deny on the reference side: U2's gate proved that deny restores the
+pre-V bytes at that commit, so the reference is still "the build before the
+vector span", from a separate build. This gate is a DELIVERY step (like
 U2b's census), not a make target: its reference is a build of the lane's
 merge base, which cannot exist after the merge; what repeats at make tier is
 tests/axes/memfn_arm.py's span-vector DIFFER rows (design §10.1, §14 U1).
 
-Usage: span_vector_identity.py --ref-bin REF --ref-abi N --bin BIN --abi N [--root TREE]
-       [--jobs N] [--every K] [--cells LIST]
+Usage: span_vector_identity.py --ref-bin REF --ref-abi N --bin BIN --abi N --levels DUMPER
+       [--root TREE] [--ref-deny] [--jobs N] [--every K] [--cells LIST] [--layers LIST]
 Exit 0 iff every cell's deny arm shows 0 differences, its movers hold the
 floor and the shape above, on a non-empty population.
 """
@@ -90,21 +101,107 @@ VCALL = re.compile(rb"(\w+_mf\d+_vs\d+)\((\w+_mf\d+_s), (\w+_mf\d+_c)\)")
 DEF_HEAD = re.compile(r"^static inline __attribute__\(\(always_inline(?:, unused)?\)\) int "
                       r"(\w+_mf\d+_vs\d+)(__body)?\(const unsigned char \*\w+, size_t \w+\)$")
 DEF_OTHER = re.compile(r"^(?:\{|\}|    return [^\n]*;|)$")
-# the w32 layer's level block (§4.1), spelled HERE from the design, never read off the kit
-LEVEL_HEAD = re.compile(r"^static inline __attribute__\(\(always_inline\)\) int (\w+_mf\d+_vs\d+)__w32(_b)?"
-                        r"\((?:const unsigned char \*p|const unsigned char \*\w+, size_t \w+)\)$")
-LEVEL_BODY = [re.compile(r) for r in (
-    r"^    const __m(?:256|128)i (?:x|b0|b1|bm|hn|bit) = _mm(?:256)?_\w+\(.*\);$",
-    r"^    const unsigned char \*p = \w+ \+ \w+(?: [+-] \d+)?;$",
-    r"^    size_t i = 0;$",
-    r"^    for \(; i \+ (?:16|32) < \d+; i \+= (?:16|32)\) if \(!\w+__w32_b\(p \+ i\)\) return 0;$")]
-LEVEL_INCLUDE = "#include <immintrin.h>"
+# THE BLOCK SHAPE per level FAMILY, spelled HERE from the designs (amd64:
+# block_span.md §4.1; arm64: neon_v.md §3.3), never read off the kit. `b_params`
+# is `_b`'s parameter list, `b_args` what follows `p + ..` in each `_b` call,
+# `b_body` `_b`'s body lines IN ORDER (amd64: any number of its `const __m..i`
+# lines, then the return), `setup` the per-call lines `__<s>` opens with
+# before its `p` line (arm64: the two tables and their two loads, loaded ONCE
+# per call and passed to `_b`, never loaded inside it). `<s>` and vw are the
+# dumper's (LEVEL_LAYERS).
+BLOCK = {
+    "amd64": {
+        "include": "#include <immintrin.h>",
+        "b_params": r"const unsigned char \*p",
+        "b_args": r"",
+        "b_body": [(r"^    const __m(?:256|128)i (?:x|b0|b1|bm|hn|bit) = _mm(?:256)?_\w+\(.*\);$", "+"),
+                   (r"^    return [^\n]*;$", "1")],
+        "setup": [],
+    },
+    "arm64": {
+        "include": "#include <arm_neon.h>",
+        "b_params": r"const unsigned char \*p, uint8x16x2_t t, uint8x16_t b",
+        "b_args": r", t, b",
+        "b_body": [(r"^    const uint8x16_t x = vld1q_u8\(p\);$", "1"),
+                   (r"^    const uint8x16_t y = vqtbl2q_u8\(t, vshrq_n_u8\(x, 3\)\);$", "1"),
+                   (r"^    const uint8x16_t z = vqtbl1q_u8\(b, vandq_u8\(x, vdupq_n_u8\(7\)\)\);$", "1"),
+                   (r"^    return vminvq_u8\(vtstq_u8\(y, z\)\) == 255;$", "1")],
+        "setup": [r"^    static const unsigned char m\[32\] = \{ (?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d), ){31}"
+                  r"(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d) \};$",
+                  r"^    static const unsigned char bb\[16\] = \{ 1, 2, 4, 8, 16, 32, 64, 128, "
+                  r"1, 2, 4, 8, 16, 32, 64, 128 \};$",
+                  r"^    const uint8x16x2_t t = \{ \{ vld1q_u8\(m\), vld1q_u8\(m \+ 16\) \} \};$",
+                  r"^    const uint8x16_t b = vld1q_u8\(bb\);$"],
+    },
+}
 LEVEL_STAMP = re.compile(r"^#define \w+_(MEMFN_FORMS|SIMD_GUARDED_BYTES) (.*)$")
-LEVEL_TOKEN = "span-vector@w32"
+
+
+def block_rule(vw, k):
+    """B for a stretch of K bytes at a level of register width vw (neon_v.md §3.4)."""
+    return vw if k >= vw else 16
+
+
+class Level:
+    """One level layer's block shape: the family's BLOCK spellings around the
+    dumper's stamp, the B rule from the dumper's vw."""
+    def __init__(self, family, stamp, vw):
+        sh = BLOCK[family]
+        self.family, self.stamp, self.vw = family, stamp, int(vw)
+        self.include = sh["include"]
+        self.token = f"span-vector@{stamp}"
+        self.head = re.compile(r"^static inline __attribute__\(\(always_inline\)\) int (\w+_mf\d+_vs\d+)__"
+                               + re.escape(stamp) + r"(_b)?\((?:(" + sh["b_params"] + r")|"
+                               r"const unsigned char \*\w+, size_t \w+)\)$")
+        self.b_body = [(re.compile(r), n) for r, n in sh["b_body"]]
+        self.setup = [re.compile(r) for r in sh["setup"]]
+        a = sh["b_args"]
+        self.s_tail = [
+            re.compile(r"^    const unsigned char \*p = \w+ \+ \w+(?: [+-] \d+)?;$"),
+            re.compile(r"^    size_t i = 0;$"),
+            re.compile(r"^    for \(; i \+ (\d+) < (\d+); i \+= (\d+)\) if \(!(\w+)__" + re.escape(stamp)
+                       + r"_b\(p \+ i" + a + r"\)\) return 0;$"),
+            re.compile(r"^    return (\w+)__" + re.escape(stamp) + r"_b\(p \+ \((\d+) - (\d+)\)" + a + r"\);$")]
+
+    def check_b(self, body):
+        """Problems of a `_b` body against the family's ordered line shape."""
+        i = 0
+        for r, n in self.b_body:
+            c = 0
+            while i < len(body) and r.match(body[i]) and (n == "+" or c < 1):
+                i, c = i + 1, c + 1
+            if c == 0:
+                return [f"__{self.stamp}_b: line {i} {body[i][:70] if i < len(body) else 'END'!r} is not "
+                        f"its {self.family} block shape"]
+        if i != len(body):
+            return [f"__{self.stamp}_b: extra line {body[i][:70]!r}"]
+        return []
+
+    def check_s(self, name, body):
+        """Problems of a `__<s>` body: the setup lines, p, i, the loop and the
+        flush, with B = the level's vw rule at the K both lines name."""
+        want = self.setup + self.s_tail
+        if len(body) != len(want):
+            return [f"{name}__{self.stamp}: {len(body)} body lines, not {len(want)}"]
+        for l, r in zip(body, want):
+            if not r.match(l):
+                return [f"{name}__{self.stamp}: line {l[:70]!r} is not its {self.family} block shape"]
+        lm, fm = want[-2].match(body[-2]), want[-1].match(body[-1])
+        b1, k1, b2, k2, b3 = int(lm.group(1)), int(lm.group(2)), int(lm.group(3)), int(fm.group(2)), int(fm.group(3))
+        probs = []
+        if lm.group(4) != name or fm.group(1) != name:
+            probs.append(f"{name}__{self.stamp}: calls another site's _b")
+        if k1 != k2 or not (b1 == b2 == b3 == block_rule(self.vw, k1)):
+            probs.append(f"{name}__{self.stamp}: K {k1}/{k2} B {b1}/{b2}/{b3}, the level's rule "
+                         f"(vw {self.vw}) says B {block_rule(self.vw, k1)}")
+        return probs
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
-LAYERS = {"off": [], "x8664": ["-fmemfn-simd=x86-64"], "v3": ["-fmemfn-simd=x86-64-v3"]}
-LEVEL_LAYERS = ("v3",)          # the layers whose V sites carry the w32 level block (U3)
+LAYERS = {"off": [], "x8664": ["-fmemfn-simd=x86-64"], "v3": ["-fmemfn-simd=x86-64-v3"],
+          "a64": ["-fmemfn-simd=armv8-a"]}
+# the layers whose V sites carry a level block (U3's w32, N2's arm64 level), by
+# the target the layer names; the stamp, vw and family are the dumper's
+LEVEL_LAYERS = {"v3": "x86-64-v3", "a64": "armv8-a"}
 ENCS = {"byte": [], "utf8": ["-e", "utf8"]}
 STREAMS = {"c-default": None, "c-vm": "vm"}
 DENY = ["--memfn=no-span-vector"]
@@ -163,9 +260,9 @@ def side_abi(es, binp, timeout, stated):
     return stated
 
 
-def walk_diff(deny, dflt, level=False):
-    """The default-vs-deny diff at a mover, in the declared shape (with the w32
-    level block where `level`). Returns (problems, calls, defs): `calls` the vs
+def walk_diff(deny, dflt, level=None):
+    """The default-vs-deny diff at a mover, in the declared shape (with the
+    level block of `level`, a Level, where given). Returns (problems, calls, defs): `calls` the vs
     names called in the walk hunks, `defs` the selector names whose __body and
     selector heads were added."""
     probs, calls, defs = [], [], []
@@ -194,23 +291,40 @@ def walk_diff(deny, dflt, level=False):
             i += 1
         if oc == 0:                      # a pure insertion: the definitions
             heads = {}
+            blk = None                   # [name, kind, body lines, "{" seen] of an open level function
             for l in new:
+                if blk is not None:
+                    if l == "{" and not blk[2] and not blk[3]:
+                        blk[3].append(l)
+                    elif l == "}":
+                        nm, kind, body, _ = blk
+                        probs.extend(level.check_b(body) if kind == "b" else level.check_s(nm, body))
+                        blk = None
+                    else:
+                        blk[2].append(l)
+                    continue
                 dm = DEF_HEAD.match(l)
-                lm = LEVEL_HEAD.match(l) if level else None
+                lm = level.head.match(l) if level else None
                 if dm:
                     heads.setdefault(dm.group(1), []).append("body" if dm.group(2) else "sel")
                 elif lm:
-                    heads.setdefault(lm.group(1), []).append("w32_b" if lm.group(2) else "w32")
-                elif level and l == LEVEL_INCLUDE:
+                    kind = "b" if lm.group(2) else "s"
+                    if (kind == "b") != (lm.group(3) is not None):
+                        probs.append(f"{lm.group(1)}__{level.stamp}{lm.group(2) or ''}: parameters "
+                                     f"not the {level.family} shape: {l[:100]!r}")
+                    heads.setdefault(lm.group(1), []).append(f"{level.stamp}_{kind}")
+                    blk = [lm.group(1), kind, [], []]
+                elif level and l == level.include:
                     includes += 1
-                elif level and any(r.match(l) for r in LEVEL_BODY):
-                    pass
                 elif not DEF_OTHER.match(l):
                     probs.append(f"inserted line outside the definitions: {l[:80]!r}")
-                tm = re.match(r"^    return (\w+)__w32\((\w+), (\w+)\);$", l) if level else None
+                tm = re.match(r"^    return (\w+)__" + re.escape(level.stamp) + r"\((\w+), (\w+)\);$", l) \
+                    if level else None
                 if tm:
                     top_calls.add(tm.group(1))
-            want = ["body", "sel", "w32", "w32_b"] if level else ["body", "sel"]
+            if blk is not None:
+                probs.append(f"{blk[0]}: a level function not closed in its hunk")
+            want = sorted(["body", "sel", f"{level.stamp}_s", f"{level.stamp}_b"]) if level else ["body", "sel"]
             for nm, kinds in heads.items():
                 if sorted(kinds) != want:
                     probs.append(f"{nm}: definitions are {sorted(kinds)}, not {want}")
@@ -226,8 +340,8 @@ def walk_diff(deny, dflt, level=False):
                     for t in to:
                         if t in rest:
                             rest.remove(t)
-                    if len(tn) != len(to) + len(rest) or any(t != LEVEL_TOKEN for t in rest):
-                        probs.append(f"MEMFN_FORMS {mo.group(2)} -> {mn.group(2)}: not tokens of {LEVEL_TOKEN} added")
+                    if len(tn) != len(to) + len(rest) or any(t != level.token for t in rest):
+                        probs.append(f"MEMFN_FORMS {mo.group(2)} -> {mn.group(2)}: not tokens of {level.token} added")
                     tokens += len(rest)
         elif oc == 1 and nc == 1:        # the walk line: stretch -> one call
             o, n = old[0].encode("utf-8", "surrogateescape"), new[0].encode("utf-8", "surrogateescape")
@@ -247,17 +361,17 @@ def walk_diff(deny, dflt, level=False):
         probs.append(f"calls {sorted(calls)} vs definitions {sorted(defs)}: "
                      "not one call per defined site")
     if level and (tokens != len(defs) or top_calls != set(defs) or includes > 1):
-        probs.append(f"w32 layer: {tokens} {LEVEL_TOKEN} token(s), selectors calling __w32 "
+        probs.append(f"{level.stamp} layer: {tokens} {level.token} token(s), selectors calling __{level.stamp} "
                      f"{sorted(top_calls)}, {includes} include line(s), for sites {sorted(defs)}")
     return probs, calls, defs
 
 
-def one(es, ref, binp, abis, pat, stream, flags, timeout, level=False):
+def one(es, ref, binp, abis, pat, stream, flags, timeout, level=None, ref_deny=False):
     """(pattern, ref_ok, deny_same, default_moves, vcalls, shape problems,
     ref mask hits, subject mask hits) for one cell."""
     eng = STREAMS[stream]
     rh, sh = collections.Counter(), collections.Counter()
-    rok, rtxt, _ = es.compile_stream_c(ref, pat, timeout, engine=eng, extra=flags)
+    rok, rtxt, _ = es.compile_stream_c(ref, pat, timeout, engine=eng, extra=flags + (DENY if ref_deny else []))
     dok, dtxt, _ = es.compile_stream_c(binp, pat, timeout, engine=eng, extra=flags + DENY)
     wok, wtxt, _ = es.compile_stream_c(binp, pat, timeout, engine=eng, extra=flags)
     if not rok:
@@ -273,11 +387,12 @@ def one(es, ref, binp, abis, pat, stream, flags, timeout, level=False):
     return pat, True, deny_same, moves, vcalls, probs, rh, sh
 
 
-def run_cell(es, args, abis, name, pats, stream, flags, floor, level=False):
+def run_cell(es, args, abis, name, pats, stream, flags, floor, level=None):
     deny_bad, mover_bad, movers, refused, n = [], [], 0, 0, 0
     rh, sh = collections.Counter(), collections.Counter()
     with cf.ThreadPoolExecutor(args.jobs) as ex:
-        futs = [ex.submit(one, es, args.ref_bin, args.bin, abis, p, stream, flags, args.timeout, level)
+        futs = [ex.submit(one, es, args.ref_bin, args.bin, abis, p, stream, flags, args.timeout, level,
+                          args.ref_deny)
                 for p in pats]
         for f in futs:
             pat, rok, same, moves, vc, probs, r1, s1 = f.result()
@@ -325,9 +440,31 @@ def main():
     ap.add_argument("--every", type=int, default=1)
     ap.add_argument("--timeout", type=int, default=60)
     ap.add_argument("--cells", default="corpus,seed4095")
+    ap.add_argument("--layers", default=",".join(LAYERS), help="a subset of " + ",".join(LAYERS))
+    ap.add_argument("--levels", required=True, help="the simd_levels dumper (tests/memfn/simd_levels.c)")
+    ap.add_argument("--ref-deny", action="store_true",
+                    help="run the reference under the deny too (a reference that already carries V)")
     args = ap.parse_args()
     sys.path.insert(0, os.path.join(args.root, "scripts"))
+    sys.path.insert(0, os.path.join(args.root, "tests/memfn"))
     import emit_sweep as es
+    import target_text
+
+    layers = args.layers.split(",")
+    if not layers or any(ly not in LAYERS for ly in layers):
+        sys.exit(f"span_vector_identity: --layers {args.layers}: not a subset of {','.join(LAYERS)}")
+    lv_rows, tg_rows = target_text.read_table(args.levels)
+    levels = {}
+    for ly, tname in LEVEL_LAYERS.items():
+        tg = [t for t in tg_rows if t["name"] == tname]
+        adm = target_text.admitted(tg[0], lv_rows) if len(tg) == 1 else []
+        if not adm:
+            sys.exit(f"span_vector_identity: the dumper lists no level target {tname} admits")
+        top = max(adm, key=lambda l: int(l["vw"]))
+        if top["family"] not in BLOCK:
+            sys.exit(f"span_vector_identity: level {top['token']}: family {top['family']} has no BLOCK shape")
+        levels[ly] = Level(top["family"], top["stamp"], top["vw"])
+        print(f"level layer {ly} ({tname}): {top['token']} family {top['family']} stamp {top['stamp']} vw {top['vw']}")
 
     cells = args.cells.split(",")
     total = bad = 0
@@ -344,19 +481,21 @@ def main():
         pats = es.distinct_patterns(es.enumerate_corpus(args.bin, args.root, 60), args.every)
         pats = sorted(set(pats) | set(seed_pats))      # the floors hold at any --every
         print(f"corpus: {len(pats)} distinct patterns (every {args.every}, + span_seed.rxt)")
-        for ly, lf in LAYERS.items():
+        for ly in layers:
+            lf = LAYERS[ly]
             for en, ef in ENCS.items():
                 for st in STREAMS:
                     ok, d, m, _ = run_cell(es, args, abis, f"{ly}_{en}", pats, st, ef + lf,
-                                           FLOORS[(st, en)], ly in LEVEL_LAYERS)
+                                           FLOORS[(st, en)], levels.get(ly))
                     total += ok
                     bad += d + m
     if "seed4095" in cells:
         print(f"seed4095: {len(seed_pats)} distinct span_seed.rxt patterns")
-        for ly, lf in LAYERS.items():
+        for ly in layers:
+            lf = LAYERS[ly]
             ok, d, m, _ = run_cell(es, args, abis, f"seed4095_{ly}", seed_pats, "c-default",
                                    ["--window-search-width=4095"] + lf,
-                                   FLOORS[("seed4095", "byte")], ly in LEVEL_LAYERS)
+                                   FLOORS[("seed4095", "byte")], levels.get(ly))
             total += ok
             bad += d + m
     print(f"span_vector_identity: compiled={total} failures={bad}")

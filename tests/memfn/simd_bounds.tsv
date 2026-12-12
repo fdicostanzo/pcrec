@@ -67,6 +67,26 @@ mfind-w32	1500
 # 1,102 at B = 16, `[0-9a-f]{17}`). Rounded up to 1,700.
 # Read by simd_guarded_check.py's NAMED witness `vspan` at the 32-byte target.
 span-vector-w32	1700
+# span-vector-q16 (NEON V N2, docs/design/memfn/neon_v.md §3.3, §8.3, §9's
+# guarded_max row): ONE vector span site's level block at q16 (the block helper
+# `__q16_b`, then `__q16`, at armv8-a) plus its selector's one call line; the
+# level's `#include <arm_neon.h>` (22 bytes) is the target-text row's, like the
+# amd64 headers. CHOSEN at N2, UNMEASURED DEFAULT, a CAP BY CONSTRUCTION (V
+# renders at most once per site, no decline path; B is 16 at every K): the text
+# is fixed apart from its numbers, so its worst is the instance with every
+# varying part at its longest, written by the template (window_vform.c
+# vs_tbl_b + vs_span_fn): `m[32]` at 32 x `255`, a ten-digit site handle in
+# each name, a two-digit stretch index, the stretch offset ` + 4095`, k 1000:
+# 1,149 + 76 = 1,225 bytes. Measured instances, prefix `rx`: 1,050 (block 1,002
+# + call 48) at `[0-9a-f]{32}` / `[0-9a-f]{17}`; the population's worst per
+# site: 1,110 bytes (lane neonn2, 2026-12-11, the Mac: over C18's corpus x both engines
+# plus span_seed.rxt at width 4095, 12,495 compiles at -fmemfn-simd=armv8-a, 59 q16
+# sites, each artifact's (GUARDED_BYTES - GUARDED_BYTES under
+# --memfn=no-span-vector-q16 - the 22-byte header) / its q16 sites; worst
+# `[^\n]{17}`). Rounded up to 1,300 (~6% over the constructed worst, ~17% over
+# the measured worst). Read by simd_guarded_check.py's NAMED witness `vspan-q16`
+# at armv8-a.
+span-vector-q16	1300
 # target-text ([XARCH-DEV] U3): the kit's family guard and one target's
 # region (open + close), written once per artifact for a SIMD target whatever
 # its forms. MEASURED (lane u3tgt, 2026-11-08) over the kit's targets: the

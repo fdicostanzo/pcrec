@@ -142,7 +142,9 @@ MF_CLASS(SIZE,        "policy carries MF_P_SIZE_LEANING (--tune -2/-1; set by no
    them renumbers every class after it */
 /* the art's stated target (unit U2, R-37; target_seam.md §3): a BIT-SET
    value, one class per kit level the target does NOT admit (levels.def's
-   rows, so a level brings its class); NONE: the target admits every level. A
+   rows, so a level brings its class); NONE: the target admits every level
+   (unreachable with two families: each target admits one family's levels, so it
+   carries the other family's NO_<level> classes). A
    SIMD row serves every class but its own level's, so it is DECLINED where
    the art's target does not admit its level */
 #define MF_LEVEL(token, family, needs, inc, vw, test_march, forbid, stamp) \

@@ -393,6 +393,27 @@ def axes_runcmp_rows(root):
     return names
 
 
+# The official CPU classes PER SIMD LEVEL, declared once (§R4.9.5's table; D147
+# add. 8.1 for q16: Mac P-core readings are verdict-grade, E-core runs refused).
+# Check F reads this; a level absent from both tables is a FAIL. Same table as
+# simd_accept.tsv's header.
+SIMD_LEVEL_CLASSES = {
+    "w16": ("zen1", "zen4"),
+    "w32": ("zen1", "zen4"),
+}
+# The q16 level's official class is keyed by (ROW, level), not by level: D147 add. 8.1 grants
+# the Mac P-core reading to NEON V's own cells only, so a future vrun/mfind/vany row at q16
+# is a FAIL here until its own entry (and its own grant) exists.
+SIMD_ROW_LEVEL_CLASSES = {
+    ("span-vector-q16", "q16"): ("m1max-p",),
+}
+
+
+def official_classes(row, level):
+    """The official CPU classes of (row, level), or None when neither table declares them."""
+    return SIMD_ROW_LEVEL_CLASSES.get((row, level), SIMD_LEVEL_CLASSES.get(level))
+
+
 def axes_simd_rows(root):
     """The `simd`-layer rows of --list-axes' memfn section (name, layer)."""
     r = run([os.path.join(root, "build/pcrec"), "--list-axes"])
@@ -749,7 +770,7 @@ def main():
 
     # ---- F. the SIMD acceptance record (R-13, §R4.9.6) ---------------------
     # Every `simd`-layer row of --list-axes' memfn section has a line per
-    # level and official CPU class (zen1, zen4) in simd_accept.tsv; states
+    # level and that level's official CPU classes (SIMD_LEVEL_CLASSES) in simd_accept.tsv; states
     # from the closed set; a line past CANDIDATE needs a bench tier and a
     # transcript that exists (C19's binding; its digest half is UNREACHED
     # until a timing run writes one).
@@ -771,9 +792,23 @@ def main():
         lines = [c for c in acc if c[0] == r]
         lv = sorted({c[1] for c in lines})
         cls = {(c[1], c[2]) for c in lines}
-        if not lv or any((l, k) not in cls for l in lv for k in ("zen1", "zen4")):
-            bad("simd_accept.tsv: SIMD row %s lacks a line per level x {zen1, zen4} (has %s)"
-                % (r, sorted(cls)))
+        miss = []
+        for l in lv:
+            off = official_classes(r, l)
+            if off is None:
+                bad("simd_accept.tsv: SIMD row %s has level %s, which SIMD_LEVEL_CLASSES "
+                    "and SIMD_ROW_LEVEL_CLASSES do not declare for it (a row's official "
+                    "classes are declared, never assumed)" % (r, l))
+                miss = None
+                break
+            miss += [(l, k) for k in off if (l, k) not in cls]
+            miss += [(l, k) for (l2, k) in sorted(cls) if l2 == l and k not in off]
+        if miss is None:
+            continue
+        if not lv or miss:
+            bad("simd_accept.tsv: SIMD row %s lacks a line per level x that level's official "
+                "classes %s, or has a line for a non-official class (off: %s)"
+                % (r, {l: official_classes(r, l) for l in lv}, miss))
         else:
             ok()
     nonc = 0

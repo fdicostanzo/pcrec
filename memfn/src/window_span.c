@@ -44,9 +44,8 @@ typedef struct {
     unsigned              i, k;         /* the stretch                       */
     unsigned              nv;           /* the site's V stretches before it  */
 } wf_sx;
-/* THE BLOCK WIDTHS of V's level block (§4.1), in the enum (window.h): the smallest B a stretch may
- * use and the widest: vs_w32_block's safety assert, its refusal text and its
- * B choice all read these. Both rows' lower bounds are at or above the
+/* THE BLOCK WIDTH of V's level block (§4.1), in the enum (window.h): the smallest B a stretch may
+ * use: vs_span_fn's refusal and wf_span_v_define's B rule read it. Both rows' lower bounds are at or above the
  * smallest, so a re-measure that LOWERS a bound below it fails the build
  * (r76 SLOT-1); one that RAISES a bound leaves the assert true. */
 _Static_assert(WF_VWIN_LO >= WF_VBLK_MIN, "T-vwin's lower bound is below the smallest block");

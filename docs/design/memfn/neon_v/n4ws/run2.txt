@@ -1,0 +1,37 @@
+== round 1 hexb h64
+c6_hexb32.hit-dense.bin      matches   31775  0.6293 ns/B (min 0.6200 max 0.6485)
+c6_hexb32.miss-heavy.bin     matches       0  0.2160 ns/B (min 0.2158 max 0.2175)
+c6_hexb32.near-miss-in.bin   matches       0  1.4843 ns/B (min 1.4783 max 1.4921)
+c6_hexb32.near-miss.bin      matches       0  0.0977 ns/B (min 0.0977 max 0.0978)
+c6_hexb32.random.bin         matches       0  0.1186 ns/B (min 0.1184 max 0.1188)
+== round 1 hexb on
+c6_hexb32.hit-dense.bin      matches   31775  0.6232 ns/B (min 0.6204 max 0.7415)
+c6_hexb32.miss-heavy.bin     matches       0  0.2167 ns/B (min 0.2159 max 0.2175)
+c6_hexb32.near-miss-in.bin   matches       0  1.4802 ns/B (min 1.4791 max 1.4902)
+c6_hexb32.near-miss.bin      matches       0  0.0978 ns/B (min 0.0976 max 0.0979)
+c6_hexb32.random.bin         matches       0  0.1187 ns/B (min 0.1185 max 0.1194)
+== round 1 hexb neon
+c6_hexb32.hit-dense.bin      matches   31775  0.2016 ns/B (min 0.2012 max 0.2400)
+c6_hexb32.miss-heavy.bin     matches       0  0.2073 ns/B (min 0.2065 max 0.2086)
+c6_hexb32.near-miss-in.bin   matches       0  1.2077 ns/B (min 1.2067 max 1.2102)
+c6_hexb32.near-miss.bin      matches       0  0.0978 ns/B (min 0.0975 max 0.0979)
+c6_hexb32.random.bin         matches       0  0.1141 ns/B (min 0.1135 max 0.1145)
+== round 2 hexb h64
+c6_hexb32.hit-dense.bin      matches   31775  0.6216 ns/B (min 0.6206 max 0.6243)
+c6_hexb32.miss-heavy.bin     matches       0  0.2141 ns/B (min 0.2127 max 0.2150)
+c6_hexb32.near-miss-in.bin   matches       0  1.4833 ns/B (min 1.4813 max 1.4857)
+c6_hexb32.near-miss.bin      matches       0  0.0979 ns/B (min 0.0977 max 0.0980)
+c6_hexb32.random.bin         matches       0  0.1189 ns/B (min 0.1186 max 0.1230)
+== round 2 hexb on
+c6_hexb32.hit-dense.bin      matches   31775  0.6238 ns/B (min 0.6218 max 0.6251)
+c6_hexb32.miss-heavy.bin     matches       0  0.2127 ns/B (min 0.2122 max 0.2173)
+c6_hexb32.near-miss-in.bin   matches       0  1.4830 ns/B (min 1.4812 max 1.4853)
+c6_hexb32.near-miss.bin      matches       0  0.0978 ns/B (min 0.0977 max 0.0983)
+c6_hexb32.random.bin         matches       0  0.1185 ns/B (min 0.1184 max 0.1192)
+== round 2 hexb neon
+c6_hexb32.hit-dense.bin      matches   31775  0.2014 ns/B (min 0.2012 max 0.2020)
+c6_hexb32.miss-heavy.bin     matches       0  0.2028 ns/B (min 0.1925 max 0.2093)
+c6_hexb32.near-miss-in.bin   matches       0  1.2446 ns/B (min 1.2429 max 1.2643)
+c6_hexb32.near-miss.bin      matches       0  0.1007 ns/B (min 0.1005 max 0.1021)
+c6_hexb32.random.bin         matches       0  0.1173 ns/B (min 0.1164 max 0.1270)
+18:19  up 15 days, 18:08, 10 users, load averages: 2.39 2.78 2.70

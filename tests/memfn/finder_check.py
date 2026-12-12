@@ -189,17 +189,23 @@ FORM_IDS = {
     # token at no level); card kit-grid@8. A row a dict: one per class
     "span-vector": ({"b16": "span-vector@w32", "b32": "span-vector@w32", "off": "D-hors"},
                     {"b16": None, "b32": None, "off": None}, "b16"),
+    # R-48 (neon_v.md §6.1, unit N2): V at the arm64 level q16, its OWN form
+    # id (k 31 at armv8-a, B 16), row the MEMFN_FORMS token; card kit-grid@9
+    # (C6-N), UNMEASURED
+    "span-vector-q16": ({"-": "span-vector@q16"}, {"-": None}, "-"),
 }
 # the instance count, pinned (14 at S2c's table + mfind; 16 at lane mfind; 18
-# at review r79 F1/F18: span-vector's three instances); the exact set check
-# below names a missing one
-FORM_INSTANCE_FLOOR = 18
+# at review r79 F1/F18: span-vector's three instances; 19 at R-48 N2 (r214
+# ENUM-7, the census rule re-applied at the measure): span-vector-q16's one);
+# the exact set check below names a missing one
+FORM_INSTANCE_FLOOR = 19
 # span_cards.md §2.4 [rev1.2 READY-2; rev1.3 r9-CHECKS-3]: the card guard's
 # population, EXACT (kit-grid@1 9, kit-kernels@1 5, kit-synthetic 0, kit-grid@3
 # 3): a card added with a kit:form. dep bumps it in the same change
-CARD_FORMDEP_COUNT = 21     # 18 at R-38 Part D: kit-grid@5's every_pos; 20 at
+CARD_FORMDEP_COUNT = 22     # 18 at R-38 Part D: kit-grid@5's every_pos; 20 at
                             # lane mfind: kit-grid@6's find_byte and find_hit; 21 at
-                            # R-47 U5: kit-grid@8's span_vector
+                            # R-47 U5: kit-grid@8's span_vector; 22 at R-48 N2:
+                            # kit-grid@9's span_vector_neon
 # span_cards.md §2.4 (S2e): the measure_store pass's population floor, pinned
 # at landing as zen4-grid3@1's form-bearing row count (38 rows, 5 `enter`)
 STORE_FORMROW_FLOOR = 33

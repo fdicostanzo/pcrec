@@ -1552,6 +1552,7 @@ time; D144 addendum 4).
 | w16 (SSE2) | ubuntubudu (Zen 1) AND the dev box (Zen 4) | the widest reach: every x86-64 consumer, the bench's default recipe |
 | w32 (AVX2) | ubuntubudu AND the dev box | Zen 1's 2×128 execution is exactly what the bench must show; Zen 4 is native |
 | w64 (AVX-512, filed) | the dev box | the only box that executes it; judged there alone (not "unofficial-only": the dev box is a bench box) |
+| q16 (NEON, aarch64) | the Mac's P-core (CPU class `m1max-p`; E-core runs refused) | D147 add. 8.1: Mac readings are verdict-grade for NEON V's own cells; tests/memfn/simd_accept.tsv and rows_check.py's SIMD_LEVEL_CLASSES hold the per-level class set |
 | aarch64 (filed) | the Mac | under addendum 8 only: Mac verdicts admitted, or an aarch64 Linux box |
 
 The protocol items below apply to EVERY reading; where tier O differs it
