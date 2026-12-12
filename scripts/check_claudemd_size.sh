@@ -41,7 +41,8 @@ SHAPE_TARGET=6144
 is_converted() {
     case " ${CLAUDEMD_CONVERTED:-} " in *" $1 "*) return 0 ;; esac   # self-test lever
     case $1 in
-        # (none yet; one path per conversion commit)
+                src/opt/CLAUDE.md) return 0 ;;
+# (none yet; one path per conversion commit)
         __none__) return 0 ;;
         *) return 1 ;;
     esac
