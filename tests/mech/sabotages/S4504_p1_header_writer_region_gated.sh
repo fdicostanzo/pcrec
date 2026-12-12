@@ -8,7 +8,10 @@ SAB_DESC='the target-headers writer returns no header line at a target with no r
 SAB_DOC_FIGURE='Read the current figure from a run on a host of SAB_FAMILY: bash tests/mech/run_sabotage_matrix.sh S4504. docs/dev/lanes/neonn3_report.md carries the lane run.'
 SAB_REACH='"$PCREC" --features all -fmemfn-simd=armv8-a -p rx -o - --pattern "[0-9a-f]{17}"'
 SAB_REACH_EXPECT='#include <arm_neon.h>'
-SAB_EXPECT=DETECTED
+# The defect IS a compile failure (the level header line is gone, so the artifact's vector types
+# are undeclared): a designed compile-time catch, DETECTED-BUILD (first lane run: ANOMALY under
+# DETECTED, memfntargets' consumer cell failing to compile the artifact; simdfloor 257 fails).
+SAB_EXPECT=COMPILE-CATCH
 SAB_COUNT=1
 SAB_BEFORE='    const PcrecCompShell *sh = cx->job->comp_shell;
     uint32_t inc = pcrec_memfn_art_includes(cx);'
