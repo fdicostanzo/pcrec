@@ -1680,8 +1680,8 @@ run_one() {
 
         # [N3] THE OTHER-FAMILY SKIP (R-48's note §8.3; r229 F1). The family gate
         # decides DETECTION runs only: a reach probe that reads host-independent
-        # text (S4500-S4504's compile of the armv8-a text) runs on EVERY host, in
-        # both modes, so a recurring amd64 run still holds those witnesses. A row
+        # text (S4500-S4504's compile of the family's text) runs on EVERY host, in
+        # both modes, so a recurring run on another family's host still holds those witnesses. A row
         # whose reach witness is ITSELF host-bound declares SAB_REACH_FAMILY (S4505's
         # needs-suffice cell iterates the host family's levels): only that row's
         # reach is family-gated, and it reads SKIPPED-other-family on another
