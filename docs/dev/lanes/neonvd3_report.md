@@ -107,7 +107,7 @@ All commands were run on the Mac. Outputs are committed in `docs/design/memfn/ne
   `bash tests/spec_history/run_spec_history.sh` reads rc 1 with ONE failure, which predates this lane:
   `FAIL: [cites] registry: line-number citation(s) ... docs/dev/reviews/2026-12-10-r212-memfn-neonvd2.md:127`. That
   is a line cite in the r212 review file (base commit 1d059ce10). I did not edit it because it is the review's
-  text. The fix is for main: rewrite `registry.md:178` there as `registry.md §6¶8a`.
+  text. The fix is for main: rewrite that line cite of registry.md there as `registry.md §6¶8a`.
 
 ## Open questions
 
