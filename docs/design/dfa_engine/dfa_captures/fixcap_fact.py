@@ -24,7 +24,8 @@ admits U+212A, of s U+017F: 3 and 2 bytes).
 Usage:
   fixcap_fact.py census CENSUS.tsv [HAND.tsv]   -> per-row TSV on stdout, summary on stderr (the captures-only
                                                    rows; FIXCAP_SELECT=capvm: every row the VM takes for a capture)
-  fixcap_fact.py oracle FACT.tsv                -> libpcre2 check of every admitted row (mismatches must be 0)
+  fixcap_fact.py summary FACT.tsv [EVAL.tsv]    -> counts, and the cross-tab against eval_census_out.tsv
+  fixcap_fact.py oracle FACT.tsv [HAND.tsv]     -> libpcre2 check of every admitted row (mismatches must be 0)
   PROTO_SAB=shift fixcap_fact.py oracle ...      -> control: every derived start shifted by one (must go red)
 """
 import csv, itertools, os, random, re, sys
@@ -203,7 +204,7 @@ def census(path, handpath):
             if r.get("engine") == "vm" and r.get("why", "").startswith("capture group")
             and (r.get("engine_nc") == "dfa" or os.environ.get("FIXCAP_SELECT") == "capvm")]
     hand = load_hand(handpath)
-    cols = "verdict reason groups src enc flags ncaps pattern_esc".split()
+    cols = "verdict reason groups how origin enc flags ncaps pattern_esc".split()
     print("\t".join(cols))
     from collections import Counter
     cnt = Counter()
@@ -215,20 +216,20 @@ def census(path, handpath):
             if n != ncap:
                 raise tdfa.Unsupported("group count %d != %d" % (n, ncap))
             fs = group_facts(ast, ncap, utf8, "i" in fl)
-            src = "walk"
+            how = "walk"
         except (tdfa.Unsupported, RecursionError) as e:
             h = hand.get(r["pattern_esc"])
             if h is None:
-                o = dict(verdict="unread", reason=str(e), groups="", src="-", enc=r["enc"], flags=fl,
+                o = dict(verdict="unread", reason=str(e), groups="", how="-", origin=r["src"], enc=r["enc"], flags=fl,
                          ncaps=r["ncaps"], pattern_esc=r["pattern_esc"])
                 cnt[("unread", "")] += 1
                 print("\t".join(o[c] for c in cols)); continue
-            fs = parse_render(h["groups"]); src = "hand"
+            fs = parse_render(h["groups"]); how = "hand"
         adm = all(f[0] in ("dead", "fixed") for f in fs)
         reason = "" if adm else next(f[1] for f in fs if f[0] == "variable")
         v = "admit" if adm else "decline"
-        cnt[(v, reason)] += 1; cnt[("src", src)] += 1
-        o = dict(verdict=v, reason=reason, groups=",".join(render(f) for f in fs), src=src, enc=r["enc"],
+        cnt[(v, reason)] += 1; cnt[("how", how)] += 1
+        o = dict(verdict=v, reason=reason, groups=",".join(render(f) for f in fs), how=how, origin=r["src"], enc=r["enc"],
                  flags=fl, ncaps=r["ncaps"], pattern_esc=r["pattern_esc"])
         print("\t".join(o[c] for c in cols))
     print("rows %d" % len(rows), file=sys.stderr)
@@ -313,10 +314,12 @@ def derive(f, S, E):
     return (v(f[1]) + sh, v(f[2]))
 
 
-def oracle_check(path):
+def oracle_check(path, handpath=None):
     rows = [r for r in csv.DictReader(open(path), delimiter="\t") if r["verdict"] == "admit"]
+    hand = load_hand(handpath)
     rnd = random.Random(12)
     tot_pat = tot_sub = tot_match = bad_pat = bad = 0
+    nomatch = []
     for r in rows:
         pat = dec(r["pattern_esc"]); fl = r["flags"]; utf8 = r["enc"] in ("utf8", "utf-8") or "u" in fl
         ncap = int(r["ncaps"]) - 1
@@ -325,8 +328,9 @@ def oracle_check(path):
             P = oracle.Pcre2(pat, fl, utf8, ncap)
         except Exception as e:
             print("PCRE2-REFUSED\t%s\t%s" % (r["pattern_esc"], e)); continue
-        tot_pat += 1; nb = 0
-        for s in subjects(pat, fl, utf8, rnd):
+        tot_pat += 1; nb = 0; pm = 0
+        wit = [bytes.fromhex(x) for x in hand.get(r["pattern_esc"], {}).get("witness_hex", "").split("|") if x]
+        for s in wit + subjects(pat, fl, utf8, rnd):
             tot_sub += 1
             pos = 0
             for _ in range(4):           # the first few successive matches (find-all from each end)
@@ -341,7 +345,7 @@ def oracle_check(path):
                 span, groups = m
                 g = list(groups) + [None] * (ncap - len(groups))
                 S, E = span
-                tot_match += 1
+                tot_match += 1; pm += 1
                 for i, f in enumerate(fs):
                     want = g[i]
                     want = None if (want is None or want[0] < 0) else tuple(want)
@@ -354,12 +358,40 @@ def oracle_check(path):
                 pos = E if E > S else E + 1
         if nb:
             bad_pat += 1; bad += nb
+        if not pm:
+            nomatch.append(r["pattern_esc"])
     print("oracle: libpcre2 %s; admitted patterns %d checked %d, subjects %d, matches %d, mismatching matches %d "
-          "on %d patterns" % (oracle.pcre2_version(), len(rows), tot_pat, tot_sub, tot_match, bad, bad_pat))
+          "on %d patterns; patterns with no match on any subject (unwitnessed) %d" %
+          (oracle.pcre2_version(), len(rows), tot_pat, tot_sub, tot_match, bad, bad_pat, len(nomatch)))
+    for p in nomatch:
+        print("NOMATCH\t%s" % p)
+
+
+def summary(path, evalpath):
+    """counts by verdict/reason/source/encoding, and the cross-tab against tdfaeval's machine-level class."""
+    from collections import Counter
+    rows = list(csv.DictReader(open(path), delimiter="\t"))
+    ev = {r["pattern_esc"]: r["cls"] for r in csv.DictReader(open(evalpath), delimiter="\t")} if evalpath else {}
+    print("captures-only rows %d" % len(rows))
+    for name, key in (("verdict/reason", lambda r: (r["verdict"], r["reason"])),
+                      ("verdict/how (walk = the model over the spike AST; hand = fixcap_hand.tsv)", lambda r: (r["verdict"], r["how"])),
+                      ("verdict/origin", lambda r: (r["verdict"], "bench" if r["origin"].startswith("bench") else r["origin"])),
+                      ("verdict/encoding", lambda r: (r["verdict"], r["enc"] or "byte"))):
+        print("# " + name)
+        for k, v in sorted(Counter(key(r) for r in rows).items()):
+            print("  %-8s %-14s %d" % (k[0], k[1], v))
+    part = sum(1 for r in rows if r["verdict"] == "decline" and ("S+" in r["groups"] or "E-" in r["groups"]))
+    print("# declined rows with at least one fixed group (the VM consumer's captures-only reach): %d" % part)
+    if ev:
+        print("# cross-tab against tdfaeval's eval_census_out.tsv cls (machine-level reading)")
+        for k, v in sorted(Counter((r["verdict"], ev.get(r["pattern_esc"], "absent")) for r in rows).items()):
+            print("  %-8s %-10s %d" % (k[0], k[1], v))
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "census":
+    if sys.argv[1] == "summary":
+        summary(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
+    elif sys.argv[1] == "census":
         census(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
     elif sys.argv[1] == "oracle":
-        oracle_check(sys.argv[2])
+        oracle_check(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)

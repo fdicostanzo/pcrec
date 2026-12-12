@@ -117,7 +117,27 @@ row is the consumer. The existing E3 `width` fact (an NFA walk) is too late and 
 
 ### 3.2 Numbers
 
-POPULATION_BLOCK
+Captures-only population: 820 rows (798 corpus, 22 pcrec-bench), the same 820 the evaluation and the arch note's
+C-38 counted. All 820 get a verdict: 780 by the model's walk, 40 from the hand table.
+
+| verdict | reason | rows | of which corpus / bench | byte / utf8 |
+|---|---|---|---|---|
+| ADMITTED (every group `dead` or `fixed`) | | **448** | 438 / 10 | 430 / 18 |
+| declined | `unset-path` | 205 | | |
+| declined | `width` | 164 | | |
+| declined | `read` (a backreference: `\10` with ten groups) | 3 | | |
+| declined, total | | 372 | 360 / 12 | 360 / 12 |
+
+MOVERS: all 448 admitted rows are VM hybrids today (that is the population's definition) and all 448 move to
+`RX_ENGINE "dfa"`; no other pattern moves. Of the 372 declined, 47 have at least one `fixed` group (the VM
+consumer's reach inside this population, section 5).
+
+ORACLE: libpcre2 10.46, 448 of 448 admitted patterns checked, 1,146,462 subjects, 388,368 matches compared group by
+group, **0 mismatches**; every admitted pattern matched at least once (the 12 hand rows whose bytes the generator
+cannot produce carry witness subjects in `fixcap_hand.tsv`). Control `PROTO_SAB=shift`: 388,368 mismatching
+matches on 448 of 448 patterns (red, as it must be).
+
+STOP-RULE CHECK: 448 is near the evaluation's 409 (+39, explained in 3.3), and the oracle has no mismatch.
 
 ### 3.3 Against the evaluation's 409
 
@@ -125,7 +145,8 @@ The evaluation counted 409 `allfixed` of 739 measured with a MACHINE-level readi
 machine: a tag's value class has one function `s + k` or `e - k` at every accept). This note's fact is STRUCTURAL.
 The two disagree in both directions, and both directions are understood:
 
-- Structural admits, machine did not (61 `zeroreg`, 2 `ops`, 25 outside the spike): the machine reads offsets
+- Structural admits, machine did not (61 `zeroreg`, 2 `ops`, 50 the evaluation could not measure: 25 read by
+  this model after its normalisations, 25 from the hand table): the machine reads offsets
   relative to the position where it DETECTS the accept (one-byte lookahead vs end of subject give different
   constants for `(\d+)$`), so it called whole-match groups like `(\d+)$` (S+0..E-0) "not fixed". Every one is
   oracle-checked here.
@@ -361,4 +382,14 @@ its readers found by grep, the identity gate's (B) re-pin); the number is taken 
 
 ## 11. Reproduce
 
-REPRO_BLOCK
+    . scripts/tmpdir.sh; S=$PCREC_TMPDIR/scratch/fixcap; D=docs/design/dfa_engine/dfa_captures
+    # population (box-queue job main-fixcap-census: a sweep of about 8,200 compiles)
+    env PCREC=$PWD/build/pcrec TESTS=$PWD/tests BENCH=/home/pcrec/projects/pcrec-bench/bench CENSUS_DIR=$D J=12 \
+      nice -n 19 python3 -I $D/eval_pcensus.py > $S/census.tsv
+    SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_fact.py census $S/census.tsv $D/fixcap_hand.tsv > $D/fixcap_census_out.tsv
+    SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_fact.py summary $D/fixcap_census_out.tsv $D/eval_census_out.tsv
+    SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_fact.py oracle $D/fixcap_census_out.tsv $D/fixcap_hand.tsv
+    PROTO_SAB=shift SPIKE_DIR=studies/dfacap_spike python3 $D/fixcap_fact.py oracle $D/fixcap_census_out.tsv $D/fixcap_hand.tsv
+    # all patterns the VM takes for a capture (section 5's reach): FIXCAP_SELECT=capvm ... census ...
+
+`fixcap_summary.txt` holds the summary and both oracle lines of the committed run.

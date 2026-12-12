@@ -1,42 +1,42 @@
 #lane fixcap: the fact worked BY HAND for the captures-only rows the capspike parser cannot read (fixcap_fact.py census reads this; every admitted row is oracle-checked like the walked ones)
-pattern_esc	groups	note
-(a)\\400	S+0..S+1	\400 is octal U+0100 (2 bytes, after the group)
-x(\\p{L})y	var:width	letters are 1-4 UTF-8 bytes
-x(\\P{L})y	var:width	non-letters are 1-4 UTF-8 bytes
-x(\\p{Xwd})y	var:width	Unicode word characters are 1-4 UTF-8 bytes
-x(\\P{Unknown})y	var:width	assigned characters are 1-4 UTF-8 bytes
-x([^a])y	var:width	a negated class in utf8 is 1-4 bytes
-x(.)y	var:width	dot in utf8 is 1-4 bytes
-x([\\x{80}-\\x{7ff}])y	S+1..S+3	every member is 2 UTF-8 bytes
-x([\\x{800}-\\x{ffff}])y	S+1..S+4	every member is 3 UTF-8 bytes
-x([\\x{10000}-\\x{10ffff}])y	S+1..S+5	every member is 4 UTF-8 bytes
-x([\\x{e0}-\\x{ff}])y	S+1..S+3	every member is 2 UTF-8 bytes
-x([a\\x{e9}\\x{4e2d}])y	var:width	members of 1, 2 and 3 bytes
-x((?i)[k\\x{e9}])y	var:width	caseless k admits U+212A (3 bytes), e-acute 2
-^(a?)(?2)$(?(DEFINE)(a))	S+0..E-1,dead	the call is 1 byte after the group; group 2 only in DEFINE (D75)
-^(a?)(?2){2}$(?(DEFINE)(a))	S+0..E-2,dead	as above, two calls
-(?n)(?^)(a)	S+0..S+1	(?^) clears n: (a) is group 1
-(\\p{Xwd})	S+0..E-0	the group is the whole match
-(\\p{Xwd})x	S+0..E-1	start is the match start, end is 1 byte before the end
-(\\p{Lowercase}+)(\\p{Uppercase})	var:width,var:width	uppercase letters are 1-4 bytes: neither group is S- or E-fixed
-([^/]+)$	S+0..E-0	the group is the whole match
-(?i)stra(\xc3\x9fe)	var:width	caseless s admits U+017F (2 bytes) before the group; sharp s admits U+1E9E (3 bytes) inside it
-(.{3})cat	S+0..E-3	start is the match start; end is 3 bytes before the end
-(.)$	S+0..E-0	the group is the whole match
-(\\x{e9}+)$	S+0..E-0	the group is the whole match
-(\\p{L}+)$	S+0..E-0	the group is the whole match
-(.)\\Z	S+0..E-0	the group is the whole match
-(a|\\x{e9})+$	var:width	the last iteration is 1 or 2 bytes
-(?U)(a|b)*+	var:unset-path	zero iterations leave the group unset
-^(a)\\10$	S+0..S+1	\10 with one group is octal 0x08
-^\\10(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)$	var:backref	\10 with ten groups is a backreference (out of scope)
-^(a)\\18$	S+0..S+1	\18 with one group is octal \1 then 8
-^\\12(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)(l)$	var:backref	\12 with twelve groups is a backreference (out of scope)
-^(a)[\\1]$	S+0..S+1	\1 in a class is octal 0x01
-\\10(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)	var:backref	\10 with ten groups is a backreference (out of scope)
-(a)\\10	S+0..S+1	\10 with one group is octal 0x08
-(a)\\18	S+0..S+1	\18 with one group is octal \1 then 8
-((?=a)*)a	S+0..S+0	the group holds only a zero-width assertion at the match start
-((?<*a)z)	S+0..E-0	the group is the whole match (the lookbehind is zero width)
-((?<*[ab])z)	S+0..E-0	the group is the whole match (the lookbehind is zero width)
-(?n)(a)(?P<x>b)	S+1..S+2	(a) does not capture under n; the named group is group 1
+pattern_esc	groups	note	witness_hex
+(a)\\400	S+0..S+1	\400 is octal U+0100 (2 bytes, after the group)	61c480|7a61c4807a
+x(\\p{L})y	var:width	letters are 1-4 UTF-8 bytes	
+x(\\P{L})y	var:width	non-letters are 1-4 UTF-8 bytes	
+x(\\p{Xwd})y	var:width	Unicode word characters are 1-4 UTF-8 bytes	
+x(\\P{Unknown})y	var:width	assigned characters are 1-4 UTF-8 bytes	
+x([^a])y	var:width	a negated class in utf8 is 1-4 bytes	
+x(.)y	var:width	dot in utf8 is 1-4 bytes	
+x([\\x{80}-\\x{7ff}])y	S+1..S+3	every member is 2 UTF-8 bytes	78c28079|78dfbf79|7a78c3a9797a
+x([\\x{800}-\\x{ffff}])y	S+1..S+4	every member is 3 UTF-8 bytes	78e0a08079|78efbfbf79|7a78e4b8ad797a
+x([\\x{10000}-\\x{10ffff}])y	S+1..S+5	every member is 4 UTF-8 bytes	78f090808079|78f48fbfbf79
+x([\\x{e0}-\\x{ff}])y	S+1..S+3	every member is 2 UTF-8 bytes	78c3a079|78c3bf79
+x([a\\x{e9}\\x{4e2d}])y	var:width	members of 1, 2 and 3 bytes	
+x((?i)[k\\x{e9}])y	var:width	caseless k admits U+212A (3 bytes), e-acute 2	
+^(a?)(?2)$(?(DEFINE)(a))	S+0..E-1,dead	the call is 1 byte after the group; group 2 only in DEFINE (D75)	
+^(a?)(?2){2}$(?(DEFINE)(a))	S+0..E-2,dead	as above, two calls	6161|616161
+(?n)(?^)(a)	S+0..S+1	(?^) clears n: (a) is group 1	
+(\\p{Xwd})	S+0..E-0	the group is the whole match	
+(\\p{Xwd})x	S+0..E-1	start is the match start, end is 1 byte before the end	
+(\\p{Lowercase}+)(\\p{Uppercase})	var:width,var:width	uppercase letters are 1-4 bytes: neither group is S- or E-fixed	
+([^/]+)$	S+0..E-0	the group is the whole match	
+(?i)stra(\xc3\x9fe)	var:width	caseless s admits U+017F (2 bytes) before the group; sharp s admits U+1E9E (3 bytes) inside it	
+(.{3})cat	S+0..E-3	start is the match start; end is 3 bytes before the end	616263636174|7ac3a9e4b8adf09080806361747a|787878636174636174
+(.)$	S+0..E-0	the group is the whole match	
+(\\x{e9}+)$	S+0..E-0	the group is the whole match	
+(\\p{L}+)$	S+0..E-0	the group is the whole match	
+(.)\\Z	S+0..E-0	the group is the whole match	
+(a|\\x{e9})+$	var:width	the last iteration is 1 or 2 bytes	
+(?U)(a|b)*+	var:unset-path	zero iterations leave the group unset	
+^(a)\\10$	S+0..S+1	\10 with one group is octal 0x08	6108
+^\\10(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)$	var:read	\10 with ten groups is a backreference (out of scope)	
+^(a)\\18$	S+0..S+1	\18 with one group is octal \1 then 8	610138
+^\\12(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)(l)$	var:read	\12 with twelve groups is a backreference (out of scope)	
+^(a)[\\1]$	S+0..S+1	\1 in a class is octal 0x01	6101
+\\10(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)	var:read	\10 with ten groups is a backreference (out of scope)	
+(a)\\10	S+0..S+1	\10 with one group is octal 0x08	7a61087a|61086108
+(a)\\18	S+0..S+1	\18 with one group is octal \1 then 8	7a6101387a
+((?=a)*)a	S+0..S+0	the group holds only a zero-width assertion at the match start	
+((?<*a)z)	S+0..E-0	the group is the whole match (the lookbehind is zero width)	
+((?<*[ab])z)	S+0..E-0	the group is the whole match (the lookbehind is zero width)	
+(?n)(a)(?P<x>b)	S+1..S+2	(a) does not capture under n; the named group is group 1	
