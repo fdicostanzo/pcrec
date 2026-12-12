@@ -1,0 +1,21 @@
+#lane fixcap2 (r228 E2/E3): the model's own regression rows: every model bug the r228 critics found (inline caseless, the possessive/relative-call/escaped-\G/\Q text rewrites), the design's worked examples in their CANONICAL spelling (S when S-fixed, else E), the zero-width-body rule and the true caseless-utf8 decline. `fixcap_fact.py selftest` must print 0 FAIL.
+enc	flags	ncaps	pattern_esc	expect	source
+utf8		2	(?i)x(k)y	S+1..E-1	r228 SOUNDNESS-2 (a): inline (?i) (admit; Kelvin subject in the oracle)
+utf8		2	x((?i)k)y	S+1..E-1	r228 SOUNDNESS-2 (a)
+utf8		2	(?i)(k)k	var:width	r228 FIDELITY-3
+utf8		2	(?i)k(a)k	var:width	4.5's caseless-utf8 DECLINE witness (fold-wide text on both sides)
+utf8		2	(?i)k(a)y	E-2..E-1	r228 SOUNDNESS-1: one fold-wide side still admits
+		2	x}+(a)	E-1..E-0	r228 SOUNDNESS-2 (b): a greedy + after a literal }
+		3	(a)(?+1)(bc)	S+0..S+1,S+3..S+5	r228 SOUNDNESS-2 (c): relative call
+		2	\\\\Gx(a)	S+3..S+4	r228 SOUNDNESS-2 (d): escaped backslash then G
+		2	\\Qa++\\E(b)	S+3..S+4	r228 SOUNDNESS-2 (e): quoted text
+		2	foo(bar)	S+3..S+6	2.1 worked (canonical)
+		2	^(ab)c	S+0..S+2	2.1 worked
+		2	x([a-z]*)	S+1..E-0	2.1 worked
+		2	(a)+b	E-2..E-1	2.1 worked (last iteration)
+		2	(?:(a)b){3}	S+4..S+5	2.1 worked (fixed count)
+		2	(a|bc)d	S+0..E-1	2.1 worked (r228 SITEUNIT-14: admitted, the alternation is inside g)
+		3	(a|bc)(d|ef)	var:width,var:width	2.1 worked width example (replaces `(a|bc)d`): g1 ends and g2 starts at a position neither S- nor E-fixed
+		2	(a)|b	var:unset-path	2.1 worked
+		2	a(?:())+b?	S+1..S+1	the zero-width-body rule (r228 SOUNDNESS-3 (a))
+		2	a(b|c)+d	E-2..E-1	D42.2's check pattern (run_codegen_tests.sh [M4.4]): admitted

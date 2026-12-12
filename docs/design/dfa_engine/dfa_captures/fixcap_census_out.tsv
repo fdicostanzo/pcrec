@@ -1,0 +1,821 @@
+verdict	reason	groups	how	origin	enc	flags	ncaps	pattern_esc
+admit		S+0..S+1	hand	corpus	utf8		2	(a)\\400
+admit		S+1..E-1	hand	corpus	utf8		2	x(\\p{L})y
+admit		S+1..E-1	hand	corpus	utf8		2	x(\\P{L})y
+admit		S+1..E-1	hand	corpus	utf8		2	x(\\p{Xwd})y
+admit		S+1..E-1	hand	corpus	utf8		2	x(\\P{Unknown})y
+admit		S+1..E-1	hand	corpus	utf8		2	x([^a])y
+admit		S+1..E-1	hand	corpus	utf8		2	x(.)y
+admit		S+1..S+3	hand	corpus	utf8		2	x([\\x{80}-\\x{7ff}])y
+admit		S+1..S+4	hand	corpus	utf8		2	x([\\x{800}-\\x{ffff}])y
+admit		S+1..S+5	hand	corpus	utf8		2	x([\\x{10000}-\\x{10ffff}])y
+admit		S+1..S+3	hand	corpus	utf8		2	x([\\x{e0}-\\x{ff}])y
+admit		S+1..E-1	hand	corpus	utf8		2	x([a\\x{e9}\\x{4e2d}])y
+admit		S+1..E-1	hand	corpus	utf8		2	x((?i)[k\\x{e9}])y
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	^(?:((a))(?1)x|(?1)y)$
+decline	unset-path	var:unset-path,S+1..S+2	walk	corpus			3	^(?J)(?:(?<a>x)|q)(?<a>y)(?&a)$
+admit		S+0..S+1,S+1..S+2,S+2..S+3	walk	corpus			4	^(?J)(?<a>x)(q)(?<a>y)(?&a)z$
+decline	width	var:width,var:width	walk	corpus			3	^(?J)(?<a>x?)(?<a>y)(?&a)$
+decline	unset-path	var:unset-path,S+1..S+2	walk	corpus			3	^(?J)(?:(?<a>x)|q)(?<a>y)(?P>a)$
+decline	unset-path	var:unset-path,S+1..S+2	walk	corpus			3	^(?J)(?:(?<a>x)|q)(?<a>y)\\g<a>$
+decline	unset-path	var:unset-path,S+1..S+2	walk	corpus			3	^(?J)(?:(?<a>x)|q)(?<a>y)\\g'a'$
+decline	width	var:width	walk	corpus			2	(a|aa)+b
+admit		E-2..E-1	walk	corpus			2	a(b|c)+d
+admit		S+0..S+1	walk	corpus			2	(a)(?1)
+admit		S+1..S+2	walk	corpus			2	(?&n)(?<n>a)
+admit		S+0..S+1	walk	corpus			2	^(a|b)(?1)$
+admit		S+0..S+1	walk	corpus			2	^(?<n>a|b)(?&n)$
+admit		S+0..S+1	walk	corpus			2	(a|b)(?1)
+decline	width	var:width	walk	corpus			2	^(a?)(?1)*$
+decline	unset-path	var:unset-path	walk	corpus			2	(a)?(?1)
+decline	unset-path	var:unset-path	walk	corpus			2	(?:(a)|)(?1)
+decline	width	var:width	walk	corpus			2	(a+)b(?1)a
+decline	width	var:width	walk	corpus			2	(?<n>a{1,3})b(?&n)a
+decline	unset-path	var:unset-path	walk	corpus			2	(?:(a+)b|x)(?1)a
+decline	width	var:width	walk	corpus			2	(?P<n>a+)b(?P>n)a
+decline	width	var:width	walk	corpus			2	(a+)b(?-1)a
+decline	width	var:width	walk	corpus			2	(?+1)a(a+)b
+decline	width	var:width	walk	corpus			2	(?1)a(a+)b
+decline	width	var:width,var:width	walk	corpus			3	(a+)b((?1))c(?2)a
+decline	width	var:width	walk	corpus			2	(a+)b(?:x(?1))*a
+decline	width	var:width	walk	corpus			2	(a+)b(?1)+a
+decline	unset-path	var:unset-path	walk	corpus			2	(?:x(?1)a|(a+)b)
+decline	width	var:width	walk	corpus			2	(\\d+)-(?1)5
+decline	width	var:width	walk	corpus			2	(a+?)b(?1)
+decline	width	var:width	walk	corpus			2	(a+)b(?1)c
+decline	width	var:width	walk	corpus			2	([ab]+)c(?1)a
+decline	width	var:width	walk	corpus			2	(?:(?1)a){2}(a+)b
+decline	width	var:width	walk	corpus			2	(a{1,3})b(?1)(?1)a
+decline	width	var:width,var:width	walk	corpus			3	(?1)a((?2))c(a+)b
+decline	unset-path	var:unset-path	walk	corpus			2	(a+(?:\\b|))|b(?1)a
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	^(a)(b)(?-01)$
+admit		S+0..S+1	walk	corpus			2	^(a)(?1)?$
+decline	width	var:width,var:width,var:width,var:unset-path	walk	corpus			5	^(a(?3)?)(b)((c)?)$
+admit		S+0..S+3	walk	corpus			2	(cat)xcat
+admit		S+0..S+3	walk	corpus			2	(cat)x(?1)
+decline	width	var:width	walk	corpus			2	^(a?)(?1)+a$
+decline	width	var:width	walk	corpus			2	^(a?)(?1){2}a$
+admit		S+0..E-1,dead	hand	corpus			3	^(a?)(?2)$(?(DEFINE)(a))
+admit		S+0..E-2,dead	hand	corpus			3	^(a?)(?2){2}$(?(DEFINE)(a))
+admit		S+0..S+1	walk	corpus			2	^(a)(?1){2}b$
+admit		S+0..S+1	walk	corpus			2	^(a)(?1)+b$
+admit		S+0..S+1	walk	corpus			2	^(a)(?1)*b$
+admit		S+0..S+1	walk	corpus			2	^(a)(?1){1,3}b$
+admit		S+0..S+1	walk	corpus			2	^(a)(?-1){2}b$
+admit		S+0..S+1	walk	corpus			2	^(?<g>a)(?&g){2}b$
+admit		S+0..S+1	walk	corpus			2	^(?<g>a)(?P>g){2}b$
+admit		S+0..S+1	walk	corpus			2	^(a)\\g<1>{2}b$
+admit		S+0..S+1	walk	corpus			2	^(a)\\g'1'{2}b$
+admit		S+0..S+1	walk	corpus			2	^(?<g>a)\\g<g>{2}b$
+admit		S+0..S+1	walk	corpus			2	^(?<g>a)\\g'g'{2}b$
+admit		S+0..S+1	walk	corpus			2	^((?:a|b))(?1)$
+admit		S+0..S+3	walk	corpus			2	^((?:foo|fob))(?1)x$
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	^(a)(b)(?-1)$
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	^(a)(b)(?-2)$
+admit		S+0..S+1,S+1..S+2,S+2..S+3	walk	corpus			4	^(a)(b)(c)(?-3)$
+admit		S+0..S+1,S+1..S+2,S+2..S+3,S+3..S+4	walk	corpus			5	^(a)(b)(c)(d)(?-4)$
+admit		S+1..S+2	walk	corpus			2	^(?+1)(a)$
+admit		S+1..S+2,S+2..S+3	walk	corpus			3	^(?+2)(a)(b)$
+admit		S+1..S+2,S+2..S+3,S+3..S+4	walk	corpus			4	^(?+3)(a)(b)(c)$
+admit		S+1..S+2,S+2..S+3,S+3..S+4,S+4..S+5	walk	corpus			5	^(?+4)(a)(b)(c)(d)$
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	^(a)(b)\\g<-01>$
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	^(a)(b)\\g<-02>$
+admit		S+1..S+2	walk	corpus			2	^\\g<+1>(a)$
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	^(a)(b)\\g<-1>$
+admit		S+0..S+1	walk	corpus			2	(a|b)(?-1)
+admit		S+0..S+1	walk	corpus			2	(?<g>a|b)(?&g)
+admit		S+0..S+1	walk	corpus			2	(?<g>a|b)(?P>g)
+admit		S+0..S+1	walk	corpus			2	(a|b)\\g<1>
+admit		S+0..S+1	walk	corpus			2	(a|b)\\g'1'
+admit		S+0..S+1	walk	corpus			2	(?<g>a|b)\\g<g>
+admit		S+0..S+1	walk	corpus			2	(?<g>a|b)\\g'g'
+decline	width	var:width	walk	corpus			2	^(?:(?<g>a|ab)){1}(?&g)c$
+decline	width	var:width	walk	corpus			2	^(?:(a?)){1}(?1)*b$
+decline	width	var:width	walk	corpus			2	^(a|ab)(?1)c$
+admit		S+0..S+1,S+0..S+1	walk	corpus			3	^((a))(?1)$
+decline	unset-path	var:unset-path	walk	corpus			2	^(?:(?<w>foo))?(?&w)-bar$
+decline	unset-path	var:unset-path	walk	corpus			2	^(?:(?<w>a))?(?&w)*b$
+admit		S+0..S+1	walk	corpus			2	(?<=x)(a|b)(?1)
+admit		S+0..S+1	walk	corpus			2	^(a|b)(?01)$
+admit		S+0..S+1	walk	corpus			2	^(a|b)(?001)$
+admit		S+0..S+1	walk	corpus			2	^(a|b)(?0001)$
+admit		S+0..S+1	walk	corpus			2	^(a|b)\\g<1>$
+admit		S+0..S+1	walk	corpus			2	^(a|b)\\g'1'$
+admit		S+0..S+1	walk	corpus			2	^(a|b)\\g<01>$
+admit		S+0..S+1	walk	corpus			2	^(a|b)\\g'01'$
+admit		S+0..S+1	walk	corpus			2	^(a|b)(?-1)$
+admit		S+0..S+1	walk	corpus			2	^(a|b)(?-01)$
+admit		S+0..S+1	walk	corpus			2	^(a|b)\\g<-1>$
+admit		S+0..S+1	walk	corpus			2	^(a|b)\\g'-1'$
+admit		S+0..S+1	walk	corpus			2	^(?<w>a|b)(?&w)$
+admit		S+0..S+1	walk	corpus			2	^(?<w>a|b)(?P>w)$
+admit		S+0..S+1	walk	corpus			2	^(?<w>a|b)\\g<w>$
+admit		S+0..S+1	walk	corpus			2	^(?<w>a|b)\\g'w'$
+admit		S+0..S+1	walk	corpus			2	^(?P<w>a|b)(?P>w)$
+admit		S+0..S+1	walk	corpus			2	^(?'w'a|b)(?&w)$
+admit		S+1..S+2	walk	corpus			2	^(?+1)(a|b)$
+admit		S+0..S+1	walk	corpus			2	^(a)(?-01)$
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	^(a)(b)\\g'-1'$
+admit		S+0..S+2,S+0..S+1,S+1..S+2	walk	corpus			4	^((a)(b))(?-1)$
+admit		S+0..S+2,S+0..S+1,S+1..S+2	walk	corpus			4	^((a)(b))(?-2)$
+admit		S+0..S+2,S+0..S+1,S+1..S+2	walk	corpus			4	^((a)(b))(?-3)$
+admit		S+0..S+1,S+1..S+2,S+2..S+3,S+3..S+4,S+4..S+5,S+5..S+6,S+6..S+7,S+7..S+8,S+8..S+9,S+9..S+10	walk	corpus			11	^(a)(b)(c)(d)(e)(f)(g)(h)(i)(j|k)(?10)$
+admit		S+0..S+1,S+1..S+2,S+2..S+3,S+3..S+4,S+4..S+5,S+5..S+6,S+6..S+7,S+7..S+8,S+8..S+9,S+9..S+10	walk	corpus			11	^(a)(b)(c)(d)(e)(f)(g)(h)(i)(j|k)\\g<10>$
+admit		S+0..S+1,S+1..S+2,S+2..S+3,S+3..S+4,S+4..S+5,S+5..S+6,S+6..S+7,S+7..S+8,S+8..S+9,S+9..S+10	walk	corpus			11	^(a)(b)(c)(d)(e)(f)(g)(h)(i)(j|k)\\g'10'$
+admit		S+0..S+1,S+1..S+2,S+2..S+3,S+3..S+4,S+4..S+5,S+5..S+6,S+6..S+7,S+7..S+8,S+8..S+9,S+9..S+10	walk	corpus			11	^(a)(b)(c)(d)(e)(f)(g)(h)(i)(j|k)(?-10)$
+admit		S+0..S+1,S+1..S+2,S+2..S+3,S+3..S+4,S+4..S+5,S+5..S+6,S+6..S+7,S+7..S+8,S+8..S+9,S+9..S+10	walk	corpus			11	^(a)(b)(c)(d)(e)(f)(g)(h)(i)(j|k)(?-1)$
+admit		S+1..S+2,S+2..S+3,S+3..S+4,S+4..S+5,S+5..S+6,S+6..S+7,S+7..S+8,S+8..S+9,S+9..S+10,S+10..S+11	walk	corpus			11	^(?+10)(a)(b)(c)(d)(e)(f)(g)(h)(i)(j|k)$
+admit		E-1..E-0	walk	corpus			2	(?<=\\w) *(a)
+admit		S+0..S+2	walk	corpus			2	\\b(ab|cd)\\b
+admit		S+0..S+2	walk	corpus			2	\\B(ab|cd)\\B
+decline	width	S+0..S+2,var:width	walk	corpus			3	\\b(ab|cd)\\b.{0,2}\\b(ab|c)\\b
+admit		E-2..E-0	walk	corpus			2	\\B(ab|cd){2,3}\\B
+admit		E-1..E-0	walk	corpus			2	\\B(a|b){1,3}
+decline	width	var:width	walk	corpus			2	\\B(x|ab){1,2}\\b
+admit		S+2..S+3	walk	corpus			2	(?1)x(y)
+decline	width	var:width	walk	corpus			2	(a*)(?1)b
+decline	width	var:width	walk	corpus			2	(\\b|a)+(?1)
+decline	width	var:width	walk	corpus			2	(\\w+?)(?:\\b(?1))?
+admit		S+0..S+0	walk	corpus			2	(\\b)(?1)a
+decline	width	var:width	walk	corpus			2	(a?)(?1)(?1)b
+decline	width	var:width	walk	corpus			2	(a*?)(?1)b
+admit		S+0..S+1	walk	corpus			2	(?<g>\\b\\w)(?&g)*
+admit		E-2..E-1	walk	corpus			2	(?<g>(?=a)a|b)+(?&g)
+decline	unset-path	var:unset-path	walk	corpus		i	2	(?<g>(?!a)\\w)*(?&g)a
+decline	width	var:width	walk	corpus		i	2	(\\w*)\\b(?1)
+decline	width	var:width	walk	corpus		i	2	(\\w*?)\\B(?1)
+decline	width	var:width	walk	corpus			2	(\\W*)(?1)\\b\\w
+decline	width	var:width	walk	corpus			2	(x*)(?1)(?1)y
+decline	unset-path	var:unset-path	walk	corpus		i	2	(?:(a)|b)(?1)
+decline	width	var:width	walk	corpus		i	2	(a|\\b)+(?1)b
+decline	width	var:width	walk	corpus		i	2	(?:(?1)a|b)(a*)
+decline	width	var:width	walk	corpus			2	(?:\\b(?1)|x)(a+)
+decline	width	var:width	walk	corpus			2	(a+)\\B(?1)
+decline	width	var:width	walk	corpus			2	(a+?)(?1)\\b
+decline	unset-path	var:unset-path	walk	corpus			2	(?:(a*)|b)(?1)c
+decline	width	var:width	walk	corpus			2	(?<x>a|\\b)(?&x)(?&x)b
+decline	width	var:width,var:width	walk	corpus			3	(?<x>a?)(?<y>(?&x)\\b)b
+decline	width	var:width,var:width	walk	corpus			3	(?<x>\\W*)(?<y>(?&x)\\w+)
+decline	width	var:width	walk	corpus			2	(?<p>\\w+?\\b)(?:-(?&p))*
+decline	width	var:width	walk	corpus		i	2	(?<w>\\w+)(?:\\W+(?&w))*\\b
+decline	width	var:width	walk	corpus			2	(?<w>\\w+?)(?:\\W(?&w))??\\b
+admit		S+0..S+1	walk	corpus		i	2	(a)(?1)\\b
+admit		S+1..S+2	walk	corpus			2	(a){2,2}c
+decline	unset-path	var:unset-path	walk	corpus			2	z(ab)*y
+decline	unset-path	var:unset-path	walk	corpus			2	(a|ab){0,4}c
+decline	width	var:width	walk	corpus			2	(|a){2,4}c
+decline	unset-path	var:unset-path	walk	corpus			2	(?:(a){0,2}b)+c
+admit		S+0..S+3	walk	corpus			2	(a{2,2}c)
+admit		S+0..S+3	walk	corpus			2	(a{2,2}?c)
+admit		S+0..S+4	walk	corpus			2	([ab]{3,3}c)
+admit		S+0..S+5	walk	corpus			2	((?:ab){2,2}c)
+admit		S+0..S+3,S+1..S+2	walk	corpus			3	((a){2,2}c)
+admit		S+0..E-0	walk	corpus			2	(a{0,4}c)
+admit		S+0..E-0	walk	corpus			2	(a{3,}c)
+admit		S+0..E-0	walk	corpus			2	(a*c)
+admit		S+0..E-0	walk	corpus			2	((?:a|bc){0,4}d)
+admit		S+0..E-0	walk	corpus			2	(a{1,3}?c)
+admit		S+0..E-0	walk	corpus			2	(a+?c)
+decline	unset-path	S+0..E-0,var:unset-path	walk	corpus			3	(z(ab)*y)
+admit		S+0..E-0	walk	corpus			2	(a{2,2}b{0,4}c)
+decline	unset-path	S+0..E-0,var:unset-path	walk	corpus			3	((a|ab){0,4}c)
+admit		S+0..E-0	walk	corpus			2	((?:ab|a){0,4}b)
+admit		S+0..E-0	walk	corpus			2	((?:ab?){0,4}b)
+admit		S+0..E-0	walk	corpus			2	((?:a|){0,4}c)
+decline	width	S+0..E-0,var:width	walk	corpus			3	((|a){2,4}c)
+admit		S+0..E-0	walk	corpus			2	(a{0,4}a)
+admit		S+0..E-0	walk	corpus			2	([ab]{0,4}b?c)
+admit		S+0..E-0	walk	corpus			2	(a{0,4}^)
+admit		S+0..E-0	walk	corpus			2	(a{1,3}?)
+admit		S+0..E-0	walk	corpus			2	(za{1,3}?)
+admit		S+0..E-0	walk	corpus			2	(a{0,4}?)
+admit		S+0..E-0	walk	corpus			2	(za{0,2}?)
+admit		S+0..E-0	walk	corpus			2	(a{1,3}?c?)
+admit		S+0..E-0	walk	corpus			2	(za{1,3}?c?)
+admit		S+0..E-0	walk	corpus			2	(a{1,3})
+admit		S+0..E-0	walk	corpus			2	(za{1,3})
+admit		S+0..E-0	walk	corpus			2	(a{0,4}$)
+admit		S+0..E-0	walk	corpus			2	([ab]{0,4}$)
+admit		S+0..E-0	walk	corpus			2	(a{1,3}?$)
+admit		S+0..E-0	walk	corpus			2	(a{0,4}c$)
+admit		S+0..E-0	walk	corpus			2	(a{0,3}(?m)$)
+admit		S+0..E-0	walk	corpus			2	((?m)^a+b)
+admit		S+0..E-0	walk	corpus			2	([a\\n]+(?m)$\\n)
+admit		S+0..E-0	walk	corpus			2	((?:a{0,2}b)+c)
+admit		S+0..E-0	walk	corpus			2	((?:a{0,2}a)+c)
+admit		S+0..E-0	walk	corpus			2	((?:[ab]{0,2}c)+d)
+decline	unset-path	S+0..E-0,var:unset-path	walk	corpus			3	((?:(a){0,2}b)+c)
+admit		S+0..E-0	walk	corpus			2	((?:a{0,2}?b)+c)
+admit		S+0..E-0	walk	corpus			2	(\\w+?(?:\\b|))
+admit		S+0..E-0	walk	corpus			2	(\\w++(?:\\b|))
+admit		S+0..S+1	walk	corpus			2	(a(?i))b
+admit		S+0..E-1	walk	corpus			2	(x|(?i))y
+admit		S+1..S+2,S+2..S+3	walk	corpus			3	a(?J)(?<g>x)(?<g>y)
+decline	unset-path	var:unset-path	walk	corpus			2	((?s))?a
+admit		S+0..S+0	walk	corpus			2	(?<n>(?i))+a
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	(?J)(?^)(?<g>a)(?<g>b)
+admit		S+0..S+1	hand	corpus			2	(?n)(?^)(a)
+admit		S+0..S+2	walk	corpus			2	(a(?i)b)c
+admit		S+0..S+2	walk	corpus			2	(a(?i)b)C
+admit		S+0..E-1	walk	corpus			2	(a(?i)b|c)d
+admit		S+0..E-0	walk	corpus			2	(a|)
+admit		S+1..E-1	walk	corpus			2	a(b|)c
+decline	unset-path	var:unset-path	walk	corpus			2	(ab)*
+decline	unset-path	var:unset-path	walk	corpus			2	(a*)*
+decline	unset-path	var:unset-path	walk	corpus			2	(a|)*?b
+decline	width	var:width	walk	corpus			2	(?:^|,)([^,]*)
+decline	unset-path	var:unset-path	walk	corpus			2	(a)|b*
+decline	unset-path	var:unset-path	walk	corpus			2	(a|b)*?c|
+admit		S+0..S+1	walk	corpus			2	(a)
+decline	unset-path	S+0..S+1,var:unset-path,var:unset-path	walk	corpus			4	(a)(b)?(c)?
+decline	unset-path	S+0..S+1,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path	walk	corpus			11	(a)(b)?(c)?(d)?(e)?(f)?(g)?(h)?(i)?(j)?
+admit		S+0..S+1	walk	corpus			2	(b|c)
+decline	unset-path	var:unset-path	walk	corpus			2	(b)|c
+decline	unset-path	var:unset-path	walk	corpus			2	(frank)|fred
+decline	unset-path	var:unset-path	walk	corpus			2	fra(n|m)k|frost
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(?:a(x)|b(x))
+admit		S+0..E-0	hand	corpus	utf8		2	(\\p{Xwd})
+admit		S+0..E-1	hand	corpus	utf8		2	(\\p{Xwd})x
+decline	width	var:width,var:width	hand	corpus	utf8		3	(\\p{Lowercase}+)(\\p{Uppercase})
+admit		S+0..E-0	walk	corpus			2	(\\d+)$
+admit		S+0..E-0	walk	corpus			2	(\\s+)$
+admit		S+0..E-0	walk	corpus			2	(\\s*?)$
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(?:(\\s+)|x(\\s*?))$
+admit		S+0..E-0	hand	corpus	utf8		2	([^/]+)$
+admit		E-3..E-0	walk	corpus	byte		2	x{2,5}((?i:cat))
+admit		E-6..E-3	walk	corpus	byte		2	(?:a|bb)?(cat)dog
+decline	width	var:width	hand	corpus	utf8		2	(?i)stra(\xc3\x9fe)
+admit		S+0..E-3	hand	corpus	utf8		2	(.{3})cat
+admit		E-6..E-3	walk	corpus	byte		2	(?:\\Gab|x)(cat)dog
+admit		S+0..S+2	walk	corpus	byte		2	(ab)c?userpass
+decline	unset-path	var:unset-path	walk	corpus	byte		2	(x)?userz
+admit		S+0..S+3	walk	corpus	byte		2	(?i)(cat)s?dog
+decline	unset-path	var:unset-path	walk	corpus	byte		2	(a|aa){0,10}cxyz
+decline	width	var:width	walk	corpus	byte		2	(a|aa|b)+cxyz
+decline	width	var:width	walk	corpus	byte		2	/(phpmyadmin|wp-admin)/[a-z]+\\.php
+admit		S+1..S+4	walk	corpus			2	x(abc)defg
+admit		S+3..E-1	walk	corpus			2	xyz(a|ab)c
+admit		S+3..S+6	walk	corpus			2	(abc){2}x
+admit		S+18..S+20	walk	corpus			2	(a.){10}xyz
+admit		S+4..S+4	walk	corpus			2	abcd()efgh
+admit		S+0..E-10	walk	corpus			2	(a|bc|de)[a-z]{8}.q
+admit		S+0..E-10	walk	corpus			2	(a|bd)[a-z]{8}.q
+admit		S+0..E-8	walk	corpus			2	(a|bc|de)[a-z]{8}
+admit		S+0..E-10	walk	corpus			2	(a|bc)[a-z]{8}.q
+admit		S+0..E-8	walk	corpus			2	(a|bc)\\d{3}-\\d{4}
+admit		S+0..E-3	walk	corpus			2	(a|bc)\\d[aA]\\d
+admit		S+0..E-8	walk	corpus			2	(a|bc|de)\\d{3}-\\d{4}
+admit		S+0..E-3	walk	corpus			2	(a|bc|de)\\d[aA]\\d
+admit		S+1..E-8	walk	corpus			2	q(a|bc|de)[a-z]{8}
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|ab){0,7}c
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|ab){0,8}c
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|ab){0,9}c
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|ab){0,12}c
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|ab){0,15}c
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|ab){0,16}c
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|ab){0,17}c
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|ab){0,12}?c
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|ab){0,17}?c
+decline	width	var:width,var:unset-path	walk	corpus			3	((a)|ab){12}c
+decline	width	var:width,var:unset-path	walk	corpus			3	((a)|ab){16}c
+decline	width	var:width,var:unset-path	walk	corpus			3	((a)|ab){17}c
+decline	width	var:width,var:unset-path	walk	corpus			3	((a)|ab){9,17}c
+decline	width	var:width,var:unset-path	walk	corpus			3	((a)|ab){11,19}c
+decline	width	var:width,var:unset-path	walk	corpus			3	((a)|ab){9,17}?c
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((ab)|b){0,12}b
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((ab)|b){0,17}b
+decline	unset-path	var:unset-path	walk	corpus			2	(a?){0,12}b
+decline	unset-path	var:unset-path	walk	corpus			2	(a*){0,12}b
+decline	unset-path	var:unset-path	walk	corpus			2	(|a){0,12}b
+decline	unset-path	var:unset-path	walk	corpus			2	(x(?:ab){2,4}){0,12}c
+decline	unset-path	var:unset-path	walk	corpus			2	((?:ab)|(?:cd)){0,12}e
+decline	unset-path	var:unset-path	walk	corpus			2	([ab][cd]){0,17}e
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|bc){0,12}d
+decline	width	var:width,var:unset-path	walk	corpus			3	((a)|bc){9,20}d
+decline	width	var:width,var:unset-path	walk	corpus			3	((a)|bc){12}d
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|ab){0,100}c
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|ab){0,500}c
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|ab){0,2047}c
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|ab){0,4000}c
+decline	width	var:width,var:unset-path	walk	corpus			3	((a)|ab){4000}c
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|bc){0,4000}d
+decline	unset-path	S+2..S+3,var:unset-path	walk	corpus			3	((H)|I){3}J
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((H)|b){0,4}c
+decline	unset-path	S+1..S+2,var:unset-path	walk	corpus			3	((I)|J){2}K
+decline	unset-path	S+2..S+3,var:unset-path	walk	corpus			3	((\\x80)|\\x81){3}\\x82
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((\\x80)|b){0,4}c
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(([\\x80-\\x8f])|b){0,4}c
+decline	unset-path	S+1..S+2,var:unset-path	walk	corpus			3	((\\xb0)|\\xb1){2}\\xb2
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|b){0,4}c
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|b){0,4}a
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|b){0,4}?a
+decline	unset-path	E-2..E-1,var:unset-path	walk	corpus			3	((a)|b){1,3}?c
+decline	unset-path	E-2..E-1,var:unset-path	walk	corpus			3	((a)|b){2,4}c
+decline	unset-path	S+2..S+3,var:unset-path	walk	corpus			3	((a)|b){3}c
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|b)*c
+decline	unset-path	E-2..E-1,var:unset-path	walk	corpus			3	((a)|b)+a
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((x)y|z){0,4}w
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(?:(p)q|(r)){0,4}d
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	c(?:(p)q|(r)){0,4}d
+admit		S+0..S+1	walk	corpus			2	(x)(?:ab|b){0,4}c
+decline	unset-path	S+0..S+1,var:unset-path	walk	corpus			3	(x)(a|ab){0,4}c
+admit		S+0..S+1	walk	corpus			2	(x)(?:ab?){0,4}b
+admit		S+0..S+1	walk	corpus			2	(x)(?:a|){0,4}c
+decline	unset-path	S+0..S+1,var:unset-path,var:unset-path	walk	corpus			4	(x)(?:((a)|b){0,2}c){0,3}d
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	a*((a)|b){0,3}c(?:ab|b){0,3}d
+decline	unset-path	var:unset-path,var:unset-path,var:unset-path,var:unset-path	walk	corpus			5	((a)|b){0,3}c(?:(p)q|(r)){0,3}d
+decline	unset-path	S+0..E-1,var:unset-path,var:unset-path	walk	corpus			4	(((a)|b){0,4})c
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(?:x((a)|b){2}y){0,3}z
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(?:x((a)|b){2}y){0,3}?z
+decline	unset-path	var:unset-path	walk	corpus			2	(?:(x)(?:y|z)){0,3}w
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|b){0,1}c
+decline	unset-path	S+0..S+1,var:unset-path	walk	corpus			3	((a)|b){1}c
+decline	unset-path	S+0..S+1,var:unset-path	walk	corpus			3	(x)(a?){0,4}b
+decline	unset-path	S+0..S+1,var:unset-path	walk	corpus			3	(x)(a?)*b
+decline	unset-path	var:unset-path	walk	corpus			2	(|a){0,3}b
+decline	width	S+0..S+1,var:width	walk	corpus			3	(x)(|a){2,4}b
+decline	unset-path	var:unset-path	walk	corpus			2	(?:(a)|b|c){0,4}d
+admit		S+0..S+1	walk	corpus			2	(a|b)c
+admit		S+1..S+2	walk	corpus			2	x(a|b|c)y
+admit		S+0..S+2,S+2..S+4	walk	corpus			3	(ab|cd)(ef|gh)
+admit		S+0..E-1	walk	corpus			2	(cat|car|cart)s
+admit		S+0..E-0	walk	corpus			2	^(alpha|alps|alp)
+admit		S+0..E-0	walk	corpus			2	(log|login|logout)$
+admit		E-2..E-0	walk	corpus			2	(ab){2,3}
+admit		S+2..S+3	walk	corpus			2	(a|b){3,3}c
+admit		S+0..S+3	walk	corpus		i	2	(cat|DOG)s?
+admit		E-2..E-0	walk	corpus		i	2	(ab)+
+admit		S+0..S+1	walk	corpus			2	([ac])x
+admit		S+0..S+1	walk	corpus			2	([Aa])x
+admit		S+0..S+1	walk	corpus			2	(?i)(q)r
+admit		E-2..E-1	walk	corpus			2	([Zz]){2,4}y
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	([Aa])([ac])d
+admit		S+0..S+3	walk	corpus			2	((?i:abc))
+admit		S+0..E-1	walk	corpus			2	([a-z]+)x
+decline	width	var:width,var:width	walk	corpus			3	(\\d+)-(\\d+)
+admit		S+0..S+1	walk	corpus			2	([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]
+admit		S+0..S+1	walk	corpus			2	([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ]
+decline	width	var:width	walk	corpus			2	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+admit		S+0..S+1	walk	corpus			2	([\\x23\\x25\\x27\\x29\\x2b\\x2d\\x2f\\x31\\x33\\x35\\x37\\x39\\x3b\\x3d\\x3f\\x41\\x43\\x45\\x47\\x49\\x4b\\x4d\\x4f\\x51\\x53\\x55\\x57\\x59\\x5b\\x5e\\x60])[\\x21\\x23\\x26\\x27\\x2a\\x2b\\x2e\\x2f\\x32\\x33\\x36\\x37\\x3a\\x3b\\x3e\\x3f\\x42\\x43\\x46\\x47\\x4a\\x4b\\x4e\\x4f\\x52\\x53\\x56\\x57\\x5a\\x5b\\x5f\\x60][\\x21\\x25\\x27\\x28\\x2a\\x2d\\x2f\\x30\\x32\\x35\\x37\\x38\\x3a\\x3d\\x3f\\x40\\x42\\x45\\x47\\x48\\x4a\\x4d\\x4f\\x50\\x52\\x55\\x57\\x58\\x5a\\x5e\\x60\\x61][\\x21\\x23\\x24\\x27\\x28\\x29\\x2d\\x2e\\x32\\x33\\x34\\x37\\x38\\x39\\x3d\\x3e\\x42\\x43\\x44\\x47\\x48\\x49\\x4d\\x4e\\x52\\x53\\x54\\x57\\x58\\x59\\x5e\\x5f][\\x21\\x23\\x24\\x25\\x26\\x2d\\x2e\\x2f\\x30\\x31\\x37\\x38\\x39\\x3a\\x3b\\x3c\\x42\\x43\\x44\\x45\\x46\\x4d\\x4e\\x4f\\x50\\x51\\x57\\x58\\x59\\x5a\\x5b\\x5d][\\x23\\x25\\x27\\x29\\x2b\\x2e\\x30\\x32\\x34\\x36\\x37\\x39\\x3b\\x3d\\x3f\\x41\\x42\\x44\\x46\\x48\\x4a\\x4c\\x4d\\x4f\\x51\\x53\\x55\\x58\\x5a\\x5d\\x5f\\x61][\\x24\\x25\\x28\\x29\\x2c\\x2d\\x2e\\x31\\x32\\x35\\x36\\x37\\x3a\\x3b\\x3e\\x3f\\x43\\x44\\x47\\x48\\x4b\\x4c\\x4d\\x50\\x51\\x54\\x55\\x59\\x5a\\x5e\\x5f][\\x26\\x27\\x28\\x29\\x2f\\x30\\x31\\x32\\x38\\x39\\x3a\\x3b\\x40\\x41\\x42\\x43\\x44\\x49\\x4a\\x4b\\x4c\\x4d\\x52\\x53\\x54\\x55\\x5b\\x5d\\x5e\\x5f][\\x2a\\x2b\\x2c\\x2d\\x2e\\x2f\\x30\\x31\\x32\\x3c\\x3d\\x3e\\x3f\\x40\\x41\\x42\\x43\\x44\\x4e\\x4f\\x50\\x51\\x52\\x53\\x54\\x55\\x60\\x61][\\x33\\x34\\x35\\x36\\x37\\x38\\x39\\x3a\\x3b\\x3c\\x3d\\x3e\\x3f\\x40\\x41\\x42\\x43\\x44\\x56\\x57\\x58\\x59\\x5a\\x5b\\x5d\\x5e\\x5f\\x60\\x61][\\x45\\x46\\x47\\x48\\x49\\x4a\\x4b\\x4c\\x4d\\x4e\\x4f\\x50\\x51\\x52\\x53\\x54\\x55\\x56\\x57\\x58\\x59\\x5a\\x5b\\x5d\\x5e\\x5f\\x60\\x61]
+admit		S+0..S+1	walk	corpus			2	([\\x23\\x25\\x27\\x29\\x2b\\x2d\\x2f\\x31\\x33\\x35\\x37\\x39\\x3b\\x3d\\x3f\\x41\\x43\\x45\\x47\\x49\\x4b\\x4d\\x4f\\x51\\x53\\x55\\x57\\x59\\x5b\\x5e\\x60\\x62])[\\x21\\x23\\x26\\x27\\x2a\\x2b\\x2e\\x2f\\x32\\x33\\x36\\x37\\x3a\\x3b\\x3e\\x3f\\x42\\x43\\x46\\x47\\x4a\\x4b\\x4e\\x4f\\x52\\x53\\x56\\x57\\x5a\\x5b\\x5f\\x60][\\x21\\x25\\x27\\x28\\x2a\\x2d\\x2f\\x30\\x32\\x35\\x37\\x38\\x3a\\x3d\\x3f\\x40\\x42\\x45\\x47\\x48\\x4a\\x4d\\x4f\\x50\\x52\\x55\\x57\\x58\\x5a\\x5e\\x60\\x61][\\x21\\x23\\x24\\x27\\x28\\x29\\x2d\\x2e\\x32\\x33\\x34\\x37\\x38\\x39\\x3d\\x3e\\x42\\x43\\x44\\x47\\x48\\x49\\x4d\\x4e\\x52\\x53\\x54\\x57\\x58\\x59\\x5e\\x5f][\\x21\\x23\\x24\\x25\\x26\\x2d\\x2e\\x2f\\x30\\x31\\x37\\x38\\x39\\x3a\\x3b\\x3c\\x42\\x43\\x44\\x45\\x46\\x4d\\x4e\\x4f\\x50\\x51\\x57\\x58\\x59\\x5a\\x5b\\x5d][\\x23\\x25\\x27\\x29\\x2b\\x2e\\x30\\x32\\x34\\x36\\x37\\x39\\x3b\\x3d\\x3f\\x41\\x42\\x44\\x46\\x48\\x4a\\x4c\\x4d\\x4f\\x51\\x53\\x55\\x58\\x5a\\x5d\\x5f\\x61][\\x24\\x25\\x28\\x29\\x2c\\x2d\\x2e\\x31\\x32\\x35\\x36\\x37\\x3a\\x3b\\x3e\\x3f\\x43\\x44\\x47\\x48\\x4b\\x4c\\x4d\\x50\\x51\\x54\\x55\\x59\\x5a\\x5e\\x5f\\x62][\\x26\\x27\\x28\\x29\\x2f\\x30\\x31\\x32\\x38\\x39\\x3a\\x3b\\x40\\x41\\x42\\x43\\x44\\x49\\x4a\\x4b\\x4c\\x4d\\x52\\x53\\x54\\x55\\x5b\\x5d\\x5e\\x5f][\\x2a\\x2b\\x2c\\x2d\\x2e\\x2f\\x30\\x31\\x32\\x3c\\x3d\\x3e\\x3f\\x40\\x41\\x42\\x43\\x44\\x4e\\x4f\\x50\\x51\\x52\\x53\\x54\\x55\\x60\\x61\\x62][\\x33\\x34\\x35\\x36\\x37\\x38\\x39\\x3a\\x3b\\x3c\\x3d\\x3e\\x3f\\x40\\x41\\x42\\x43\\x44\\x56\\x57\\x58\\x59\\x5a\\x5b\\x5d\\x5e\\x5f\\x60\\x61\\x62][\\x45\\x46\\x47\\x48\\x49\\x4a\\x4b\\x4c\\x4d\\x4e\\x4f\\x50\\x51\\x52\\x53\\x54\\x55\\x56\\x57\\x58\\x59\\x5a\\x5b\\x5d\\x5e\\x5f\\x60\\x61\\x62]
+decline	width	var:width	walk	corpus			2	(ab|c){2,4}
+decline	width	var:width	walk	corpus			2	(ab|c){2,4}?
+admit		E-2..E-0	walk	corpus			2	(ab|ac){2,4}
+admit		E-2..E-0	walk	corpus			2	(ab|ac){2,4}?
+decline	width	var:width	walk	corpus			2	(a|){2,4}
+decline	width	var:width	walk	corpus			2	(|a){2,4}
+admit		E-2..E-0	walk	corpus			2	(ab){2,4}
+admit		E-2..E-0	walk	corpus			2	(ab){2,4}?
+decline	width	var:width	walk	corpus			2	(a+){2,3}
+decline	width	var:width	walk	corpus			2	(a*){2,3}
+decline	width	var:width	walk	corpus			2	(a?b){2,4}
+admit		E-3..E-0	walk	corpus			2	(abc){2,4}
+decline	width	var:width	walk	corpus			2	(a{2,4})+
+admit		E-3..E-0	walk	corpus			2	(\\d{2}-){1,3}
+decline	unset-path	S+1..S+2,var:unset-path,var:unset-path	walk	corpus			4	((a)|(b)){2}
+decline	unset-path	S+2..S+3,var:unset-path,var:unset-path	walk	corpus			4	((a)|(b)){3}
+decline	unset-path	S+0..S+1,var:unset-path	walk	corpus			3	(a)(a)*
+admit		S+0..E-0,E-2..E-0	walk	corpus			3	((ab)+)
+decline	unset-path	var:unset-path,var:unset-path,var:unset-path	walk	corpus			4	(a)?(a)?(a)?
+decline	width	var:width,var:unset-path	walk	corpus			3	(a(b)?)+
+decline	width	var:width	walk	corpus			2	(a?){2,5}
+decline	unset-path	var:unset-path	walk	corpus			2	(a*){0,3}
+admit		S+4..S+6	walk	corpus			2	(ab){3,3}
+decline	width	var:width,var:width	walk	corpus			3	(a+)(a+)
+decline	width	var:width,var:width	walk	corpus			3	(a+?)(a+)
+decline	width	var:width,var:width	walk	corpus			3	(a+)(a+?)
+admit		E-1..E-0	walk	corpus			2	(^a){1,3}
+admit		E-1..E-0	walk	corpus			2	(a$){1,3}
+decline	unset-path	var:unset-path	walk	corpus			2	^(a{2,4})?$
+decline	width	var:width	walk	corpus			2	(ab{2,3}|cd{1,2})+
+decline	width	var:width	walk	corpus			2	(a{1,3}){65}
+decline	width	var:width	walk	corpus			2	(a{1,3}){64}
+decline	width	var:width	walk	corpus			2	(a{1,3}){66}
+admit		S+598..S+600	walk	corpus			2	(ab){300}
+decline	width	var:width	walk	corpus			2	(a{10,20}){10,50}
+decline	width	var:width	walk	corpus			2	(a{2,3}){2,3}
+decline	width	var:width	walk	corpus			2	(a{2,3}?){2,3}
+decline	width	var:width	walk	corpus			2	(a{2,3}){2,3}?
+decline	width	var:width	walk	corpus			2	(a{2,3}?){2,3}?
+decline	width	var:width,var:width	walk	corpus			3	((a{1,2}){1,2}){1,2}
+decline	width	var:width,var:width	walk	corpus			3	((a{1,2}){1,2}){1,2}?
+decline	width	var:width,var:width	walk	corpus			3	((a{1,2}?){1,2}){1,2}
+decline	width	var:width	walk	corpus			2	(a{1,20}){1,50}
+decline	width	var:width,var:unset-path,var:unset-path	walk	corpus			4	((ab){1,3}|(cd){1,2}){1,3}
+decline	width	var:width	walk	corpus			2	([a-c]{1,3}){2,4}
+admit		S+0..E-1	walk	corpus			2	(a|)b
+decline	unset-path	var:unset-path	walk	corpus			2	(abc)?
+admit		S+0..S+0	walk	corpus			2	()
+admit		S+0..S+2	walk	corpus			2	(ab)c
+admit		S+0..S+3,S+1..S+2	walk	corpus			3	(a(b)c)
+admit		S+0..S+4,S+1..S+3	walk	corpus			3	(a(bc)d)
+admit		S+0..S+1,S+0..S+1	walk	corpus			3	((a))
+admit		S+0..S+1,S+1..S+2,S+2..S+3	walk	corpus			4	(a)(b)(c)
+decline	unset-path	S+0..S+1,var:unset-path	walk	corpus			3	(a|(b))c
+decline	unset-path	var:unset-path	walk	corpus			2	(abc)*
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	(a|b)(c|d)
+decline	width	var:width,E-3..E-1	walk	corpus			3	((ab)+c)+
+decline	unset-path	var:unset-path	walk	corpus			2	((?:a|b*?)?)*
+decline	unset-path	var:unset-path	walk	corpus			2	((?:b*?|a)?)*
+decline	unset-path	var:unset-path	walk	corpus			2	(?:(a|b*?)?)*
+decline	unset-path	var:unset-path	walk	corpus			2	(?:(b*?|a)?)*
+decline	unset-path	var:unset-path	walk	corpus			2	((?:b*|a)?)*
+decline	unset-path	var:unset-path	walk	corpus			2	((?:a|b*)?)*
+decline	unset-path	var:unset-path	walk	corpus			2	((?:(?:b|)|a)?)*
+decline	unset-path	var:unset-path	walk	corpus			2	(1{0,30}?[^]abc][^abc]){8,8}0+|a
+decline	width	var:width,E-0..E-0	walk	corpus			3	((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,2}(){2,3}){1,2}){2,3}
+decline	width	var:width,E-0..E-0	walk	corpus			3	((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,4}(){2,3}){1,2}){2,3}
+decline	width	var:width,E-0..E-0	walk	corpus			3	((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,6}(){2,3}){1,2}){2,3}
+decline	width	var:width,E-0..E-0	walk	corpus			3	((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,8}(){2,3}){1,2}){2,3}
+decline	width	var:width	walk	corpus			2	^([a-zA-Z0-9._%+-]+)+@
+decline	width	var:width,var:width	walk	corpus			3	(a|ab)(c|bcd)
+decline	width	var:width,var:width	walk	corpus			3	(ab|a)(b|bcd)
+decline	width	var:width,var:unset-path	walk	corpus			3	^(([a-z]+)*)+$
+decline	unset-path	var:unset-path	walk	corpus			2	^(\\s+)*$
+admit		E-1..E-0	walk	corpus			2	z(a){1,3}?
+decline	width	var:width	walk	corpus			2	z(a){1,3}?c?
+admit		E-1..E-0	walk	corpus			2	z(a){3,}?
+decline	width	var:width	walk	corpus			2	z(a){3,}?c?
+admit		E-1..E-0	walk	corpus			2	z(a)+?
+decline	width	var:width	walk	corpus			2	z(a)+?c?
+admit		S+0..E-0	walk	corpus			2	([^c]{0,4}?)$
+decline	unset-path	var:unset-path	walk	corpus			2	(a|b)*
+decline	unset-path	var:unset-path	walk	corpus			2	a(b|c)*d
+decline	unset-path	var:unset-path	walk	corpus			2	(a|b|c)*d
+decline	unset-path	var:unset-path	walk	corpus			2	(a$\\n)|ab
+decline	unset-path	var:unset-path	walk	corpus			2	(a$)*b
+decline	unset-path	var:unset-path	walk	corpus			2	(^)*ab
+decline	unset-path	var:unset-path	walk	corpus			2	(?:()|a)*
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(b*?(a*)*)*
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(b*?(a*)+)*
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(b??(a*)*)*
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(b*?([a]*)*)*
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(b*?(a*|b*)*)*
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((?:([^a]{0,2})|(?:[a-c])??)+)*
+decline	width	var:width,var:unset-path	walk	corpus			3	(b*?(a*)*)+
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(b*?(a+)*)*
+decline	unset-path	S+0..E-0,var:unset-path	walk	corpus			3	(b*?(a*)*)
+decline	unset-path	var:unset-path	walk	corpus			2	(b*a*)*
+admit		S+0..S+1	walk	corpus			2	(a)(?:ab){2,}?ac
+admit		S+0..S+1	walk	corpus			2	(a)(?:ab){2,}?c
+admit		S+0..S+1	walk	corpus			2	(a)(?:ab){2,}?ab
+admit		S+0..S+1	walk	corpus			2	(a)(?:ab){2,4}?ab
+admit		S+0..S+1	walk	corpus			2	(a)(?:ab){3}?x
+admit		S+0..S+1,S+1..E-1	walk	corpus			3	(x)(\\d{4,}?)\\d
+admit		S+0..S+1,E-2..E-1	walk	corpus			3	(b)(a){200,}?b
+admit		S+0..S+1	walk	corpus			2	(a)(?:a[bcd]){2,}?ae
+decline	unset-path	var:unset-path	walk	corpus			2	(a)(?:ab){2,}?ac|q
+decline	unset-path	var:unset-path	walk	corpus			2	(\\A)*
+decline	unset-path	var:unset-path	walk	corpus			2	(\\G)*
+decline	unset-path	var:unset-path	walk	corpus			2	(?<n>\\G)*
+decline	unset-path	var:unset-path	walk	corpus			2	(?<n>\\A)*
+admit		E-1..E-0	walk	corpus			2	(^a|b)+
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	^(\\s*)\\{|\\}(\\s*)$
+decline	width	var:width	walk	corpus			2	(?:^|,)("(?:[^"]|"")*"|[^,]*)
+decline	width	var:width	walk	corpus			2	(?:^|\\t)([^\\t]*)
+decline	unset-path	var:unset-path	walk	corpus			2	(^a)*
+admit		S+0..S+1	walk	corpus			2	(^a|b)c
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	^(a)|b(c)?$
+decline	unset-path	var:unset-path	walk	corpus			2	(?:^(a)|b)(?1)
+admit		S+0..S+0	walk	corpus			2	()a
+decline	width	var:width	walk	corpus			2	(a{2,3}){2,3}c
+admit		S+4..S+8,S+6..S+8	walk	corpus			3	((a{2,2}){2,2}){2,2}
+decline	width	var:width	walk	corpus			2	(a{1,3}?){3,5}
+decline	width	var:width	walk	corpus			2	(a{1,3}){3,5}?
+decline	width	var:width,var:width	walk	corpus			3	(a{2,3})(b{2,3})
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(?:(x{2,3})|(y))z
+decline	width	var:width,var:width	walk	corpus			3	((a{2,3})){2,3}c
+decline	width	var:width	walk	corpus			2	(a{3,5}){3,6}
+admit		S+0..E-0	walk	corpus			2	(a+)$
+admit		S+0..E-0	walk	corpus			2	(a*)\\Z
+admit		S+0..E-0	walk	corpus			2	(a*)\\z
+admit		S+0..E-0	walk	corpus			2	(\\n?)$
+admit		S+0..E-0	walk	corpus			2	(\\n??)$
+admit		S+0..E-0	walk	corpus			2	(.*)$
+admit		S+0..E-0	walk	corpus			2	(.*?)$
+admit		S+0..E-0	walk	corpus			2	(a|a\\n)$
+admit		S+0..E-0	walk	corpus			2	(a\\n|a)$
+admit		S+0..E-0	walk	corpus			2	(a\\n?)$
+admit		S+0..E-0	walk	corpus			2	(a\\n??)$
+admit		S+0..S+1	walk	corpus			2	(a)\\n?\\z
+admit		S+0..S+1	walk	corpus			2	(a)\\n?\\Z
+admit		S+0..E-0	walk	corpus			2	(\\s*)\\Z
+admit		S+0..E-0	walk	corpus			2	(\\s+)\\z
+admit		S+0..E-2	walk	corpus			2	(a*)ab$
+admit		S+0..E-2	walk	corpus			2	(a*?)ab$
+decline	width	var:width,var:width	walk	corpus			3	(a+)(a?)$
+decline	width	var:width,var:width	walk	corpus			3	(a*)(a*)$
+decline	width	var:width,var:width	walk	corpus			3	(a|ab)(c|bcd)$
+decline	width	var:width,var:width,var:width	walk	corpus			4	(a|ab)(c|bcd)(d*)$
+admit		S+0..E-1,E-1..E-0	walk	corpus			3	(\\d+)(\\d)$
+decline	width	var:width,var:width	walk	corpus			3	(.+?)(\\d+)$
+admit		S+0..E-1,E-1..E-0	walk	corpus			3	(.*)(\\d)$
+decline	width	var:width,var:width	walk	corpus			3	([a-z]+)([0-9]*)$
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(?:(a)|(b))+$
+admit		E-1..E-0	walk	corpus			2	(a|b)+$
+decline	unset-path	var:unset-path	walk	corpus			2	(\\w\\d)*$
+decline	unset-path	E-1..E-0,var:unset-path	walk	corpus			3	((\\d)|x)+$
+decline	unset-path	var:unset-path,var:unset-path,var:unset-path	walk	corpus			4	((a)|(b))*$
+decline	unset-path	var:unset-path	walk	corpus			2	(a+|b)*c$
+decline	unset-path	var:unset-path	walk	corpus			2	(a*)*$
+decline	width	var:width	walk	corpus			2	(a*)+$
+decline	width	var:width	walk	corpus			2	(\\d{1,2})+$
+decline	unset-path	var:unset-path	walk	corpus			2	(ab|a)*b$
+decline	unset-path	var:unset-path	walk	corpus			2	(a)?$
+decline	unset-path	var:unset-path,var:unset-path,var:unset-path	walk	corpus			4	(?:(a)|(b)|(c))$
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(x)?(y)?$
+decline	unset-path	var:unset-path	walk	corpus			2	(?:(a)b)?c?$
+decline	unset-path	var:unset-path	walk	corpus			2	(a)?(?:b|$)
+decline	unset-path	var:unset-path	walk	corpus			2	(a)|b$
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(a$)|(b)
+decline	unset-path	var:unset-path	walk	corpus			2	(?:x(a)|y)$
+admit		S+0..E-0	walk	corpus			2	(a|ab)$
+admit		S+0..E-0	walk	corpus			2	(ab|a)$
+admit		S+0..E-0	walk	corpus			2	(foo|foobar)$
+admit		S+0..E-0	walk	corpus			2	(foo|foobar|bar)$
+admit		S+0..E-0	walk	corpus			2	(\\w+|\\w+\\.)$
+decline	unset-path	var:unset-path	walk	corpus			2	(?:a|ab)(c|bcd)?$
+admit		S+0..S+2,S+0..S+1,S+1..S+2	walk	corpus			4	((a)(b))$
+decline	width	var:width,var:width,var:width	walk	corpus			4	((a+)(b+))+$
+decline	unset-path	S+0..E-0,var:unset-path,var:unset-path	walk	corpus			4	(a(b(c)?)?)$
+decline	width	S+0..E-0,var:width,var:width	walk	corpus			4	((\\d+)-(\\d+))$
+admit		S+0..S+1,S+0..S+1,S+0..S+1	walk	corpus			4	(((a)))$
+admit		S+0..E-0	walk	corpus			2	(\\s*)$
+admit		S+0..S+0	walk	corpus			2	()$
+admit		S+0..E-0	walk	corpus			2	(a?)\\z
+admit		S+0..E-0	walk	corpus			2	(a*)$
+admit		S+0..E-0	walk	corpus			2	(x*)\\Z
+decline	unset-path	var:unset-path	walk	corpus			2	(?:(x)|)$
+admit		S+0..S+0	walk	corpus			2	(\\b)$
+admit		S+0..E-0	walk	corpus			2	(a|)$
+admit		S+0..E-0	walk	corpus			2	(\\w+)\\z
+admit		S+0..E-0	walk	corpus			2	(\\b\\w+)$
+admit		S+0..S+1	walk	corpus			2	(a)b?$
+admit		S+0..E-0	walk	corpus			2	(.*)\\z
+decline	unset-path	S+0..S+1,var:unset-path	walk	corpus			3	(\\d)(\\d)?$
+admit		S+0..E-4	walk	corpus			2	(.*)\\.txt$
+admit		S+0..E-4	walk	corpus			2	([^.]*)\\.txt$
+admit		S+0..E-0	walk	corpus			2	\\b(\\w+)$
+admit		S+0..E-0	walk	corpus			2	(?<=,)(\\d+)$
+admit		S+0..E-0	walk	corpus			2	(?<!x)(a+)$
+admit		S+0..E-0	walk	corpus			2	(?<=\\s)(\\S+)\\z
+admit		S+0..S+1	walk	corpus			2	(\\w)\\b$
+admit		S+0..E-0	hand	corpus	utf8		2	(.)$
+admit		S+0..E-0	hand	corpus	utf8		2	(\\x{e9}+)$
+admit		S+0..E-0	hand	corpus	utf8		2	(\\p{L}+)$
+admit		S+0..E-0	walk	corpus	utf8		2	(\\w+)$
+admit		S+0..E-0	hand	corpus	utf8		2	(.)\\Z
+decline	width	var:width	hand	corpus	utf8		2	(a|\\x{e9})+$
+admit		S+0..S+3	walk	corpus		i	2	(abc)$
+admit		S+0..E-0	walk	corpus		i	2	(a+)\\z
+admit		S+0..E-0	walk	corpus		i	2	([a-c]+)$
+admit		S+0..E-0	walk	corpus		i	2	([^a]+)$
+admit		S+0..E-4	walk	corpus		i	2	(.*)\\.TXT$
+admit		S+0..E-0	walk	corpus	utf8	i	2	(k)$
+admit		S+0..S+1,S+0..S+1	walk	corpus			3	((a)\\z)
+admit		S+0..S+1	walk	corpus			2	(a$)
+admit		S+0..S+1	walk	corpus			2	(a)(?:$)
+admit		S+0..E-0	walk	corpus			2	(?s)(.+)$
+admit		S+0..E-0	walk	corpus			2	(a++)$
+admit		E-1..E-0	walk	corpus			2	(?>a+)(b)$
+admit		S+0..E-0	walk	corpus			2	(?m)(\\d+)$
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(\\d+)$|(x)
+decline	width	var:width	walk	corpus			2	(\\s+?){2}$
+decline	width	var:width	walk	corpus			2	(\\s+?)\\s*$
+admit		S+0..E-0	walk	corpus			2	(a+?)$
+admit		E-1..E-0	walk	corpus			2	(a\\z)+
+admit		S+0..E-0	walk	corpus			2	(\\d{2,4})$
+admit		S+0..S+3	walk	corpus			2	(a{3})$
+admit		S+0..E-0	walk	corpus			2	(\\w{1,3})\\z
+decline	unset-path	var:unset-path	walk	corpus			2	(a)*+
+decline	unset-path	var:unset-path	walk	corpus			2	(a|b)*+c
+decline	width	var:width,var:unset-path	walk	corpus			3	(a?)(?>(b){0,4})a
+decline	unset-path	var:unset-path	hand	corpus			2	(?U)(a|b)*+
+admit		E-1..E-0	walk	corpus			2	(a)++
+decline	unset-path	var:unset-path	walk	corpus			2	(a*)*[bc]
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|b)*[cd]
+admit		E-1..E-0	walk	corpus			2	(\\d|x)+
+admit		S+0..E-1	walk	corpus			2	(ab|abc)d
+admit		S+0..S+3	walk	corpus			2	(cat|dog)s
+admit		S+0..S+3,S+3..E-0	walk	corpus			3	(cat|dog)(s|es)
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(a)|(b)
+decline	unset-path	var:unset-path	walk	corpus			2	(foo)?bar
+admit		S+0..S+2,S+0..S+1,S+1..S+2	walk	corpus			4	((a)(b))c
+decline	unset-path	var:unset-path	walk	corpus			2	(a)*b
+decline	unset-path	S+0..S+1,var:unset-path,E-1..E-0	walk	corpus			4	(x)(y)?(z)
+decline	width	var:width,var:width,var:width	walk	corpus			4	(ab|a)(c|bcd)(d*)
+decline	width	var:width,var:width	walk	corpus			3	(a+)(b+)
+admit		S+0..E-0	walk	corpus			2	([a-z]+)
+admit		S+0..E-0	walk	corpus			2	([^0-9]+)
+admit		S+0..S+3	walk	corpus			2	(a[bc]d)
+decline	width	var:width,var:width	walk	corpus			3	(\\w+)\\s(\\w+)
+admit		S+0..E-0	walk	corpus			2	(cat|car|carpet|dog|do)
+admit		S+0..E-0	walk	corpus			2	(dog|cat|bird|fish)
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	((a)|b){0,64}c
+decline	unset-path	var:unset-path	walk	corpus			2	(?:()|a)+?b
+decline	unset-path	S+0..E-1,var:unset-path	walk	corpus			3	((?:()|a)+?)b
+decline	unset-path	var:unset-path	walk	corpus			2	(?:(?:()|a)+?b)+
+decline	unset-path	var:unset-path	walk	corpus			2	(?:a|()|b)+?c
+decline	unset-path	var:unset-path	walk	corpus			2	(?:()|ab|a)+?b
+decline	unset-path	var:unset-path	walk	corpus			2	(?:()|a){2,}?b
+decline	unset-path	var:unset-path	walk	corpus			2	(?:a|()|b){2,}?c
+decline	unset-path	var:unset-path	walk	corpus			2	(?:a|()|b){8,}?c
+decline	unset-path	var:unset-path	walk	corpus			2	(?:a|()|b){16,}?c
+decline	unset-path	var:unset-path	walk	corpus			2	(?:a|()|b){17,}?c
+decline	unset-path	var:unset-path	walk	corpus			2	(?:a|()|b){9,}c
+decline	unset-path	var:unset-path	walk	corpus			2	(?:()|a)+?$
+decline	unset-path	var:unset-path	walk	corpus			2	(?:()|a)+b
+decline	width	var:width	walk	corpus			2	(a?)+
+decline	width	var:width	walk	corpus			2	(|a)+
+decline	unset-path	var:unset-path	walk	corpus			2	(?:()|a)*?b
+decline	unset-path	var:unset-path	walk	corpus			2	(?:()|a){1,3}?b
+decline	unset-path	S+0..E-0,var:unset-path	walk	corpus			3	(a(b)?)
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(a(b))?x
+decline	unset-path	var:unset-path,var:unset-path,var:unset-path	walk	corpus			4	(a)|(b)|(c)
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(a(b)*c)?d
+decline	unset-path	var:unset-path	walk	corpus			2	(a)|b
+decline	unset-path	var:unset-path,var:unset-path,var:unset-path	walk	corpus			4	((a)|(b))*
+admit		S+0..E-0	walk	corpus			2	(a*)
+admit		S+1..E-1	walk	corpus			2	b(a*)b
+admit		S+0..E-0	walk	corpus			2	^(a*)
+decline	width	var:width,var:width	walk	corpus			3	(a?)(b?)
+decline	width	var:width,var:width,var:width	walk	corpus			4	(x?)(y?)(z?)
+admit		S+1..E-1	walk	corpus			2	a(x?)b
+admit		S+0..E-0	walk	corpus			2	(a|ab)
+admit		S+0..E-0	walk	corpus			2	(ab|a)
+decline	width	var:width,var:width,var:width	walk	corpus			4	(a|ab)(c|bcd)(d*)
+admit		S+0..E-1,E-1..E-0	walk	corpus			3	(x|xy)(y|z)
+admit		S+0..E-0	walk	corpus			2	^(a|ab)$
+admit		S+0..E-0	walk	corpus			2	(a+|a)
+admit		S+0..E-0	walk	corpus			2	(a|a+)
+decline	width	var:width,var:width	walk	corpus			3	(ab|a)(b|)
+decline	unset-path	S+0..S+1,var:unset-path	walk	corpus			3	((a|b)|c)
+decline	unset-path	var:unset-path	walk	corpus			2	(a)?a
+admit		S+0..E-1	walk	corpus			2	(a*)a
+admit		E-1..E-0	walk	corpus			2	(a)+
+admit		E-1..E-0	walk	corpus			2	(a|b)+
+decline	unset-path	var:unset-path	walk	corpus			2	(a?)*
+decline	width	var:width	walk	corpus			2	(a*)+
+decline	unset-path	var:unset-path	walk	corpus			2	(a){0,3}
+admit		E-1..E-0	walk	corpus			2	(a){2,4}
+admit		E-1..E-0	walk	corpus			2	(a){2,4}?
+admit		E-2..E-0	walk	corpus			2	(ab){1,3}
+decline	width	var:width	walk	corpus			2	(a|bb)+
+decline	width	var:width,E-1..E-0	walk	corpus			3	((a)+)+
+admit		S+2..S+3	walk	corpus			2	(a){3}
+admit		S+0..E-0	walk	corpus			2	(a+)
+admit		S+0..E-0	walk	corpus			2	(a+?)
+admit		S+0..E-1	walk	corpus			2	(a+?)b
+admit		S+0..E-0	walk	corpus			2	(\\d+)
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	(a)(b)
+admit		S+0..S+1	walk	corpus			2	^(a)
+admit		S+0..S+2	walk	corpus			2	(ab)
+admit		S+0..S+1,S+0..S+1,S+0..S+1	walk	corpus			4	(((a)))
+admit		S+0..S+3,S+0..S+1,S+1..S+2,S+2..S+3	walk	corpus			5	((a)(b)(c))
+admit		S+0..S+1,S+1..S+3,S+3..S+6	walk	corpus			4	(a)(bb)(ccc)
+admit		E-2..E-0,E-2..E-1,E-1..E-0	walk	corpus			4	((a)(b))+
+admit		S+0..S+3,S+1..S+2,S+2..S+3	walk	corpus			4	(a(b|c)(d|e))
+admit		S+0..S+5,S+1..S+4,S+2..S+3	walk	corpus			4	(a(b(c)d)e)
+admit		S+0..S+1,S+1..S+2,S+2..S+3	walk	corpus			4	(a)(a)(a)
+admit		S+0..S+1,S+1..S+3	walk	corpus			3	(a)(aa)
+admit		S+0..S+2,S+2..S+3	walk	corpus			3	(aa)(a)
+admit		S+0..S+3	walk	corpus			2	(aaa)
+admit		S+0..S+2,S+0..S+1,S+1..S+2,S+2..S+3	walk	corpus			5	((a)(a))(a)
+admit		E-3..E-0	walk	corpus			2	(abc)+
+admit		S+0..S+3,S+3..S+6	walk	corpus			3	(abc)(abc)
+admit		S+1..S+2,S+3..S+4	walk	corpus			3	(?:x)(a)(?:y)(b)
+admit		S+0..S+1,S+2..S+3	walk	corpus			3	(a)(?:b)(c)
+decline	width	var:width,var:width	walk	corpus			3	(\\d{2,4})-(\\d{2,4})
+admit		S+0..S+3	walk	corpus		i	2	(ABC)
+admit		E-1..E-0	walk	corpus		i	2	(a|B)+
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	^(?J)(?<a>x)(?<a>y)$
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	^(?<a>x)(?J)(?<a>y)$
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	^(?J:(?<a>x)(?<a>y))$
+admit		S+0..S+1,S+2..S+3	walk	corpus			3	^(?J)(?<a>x)(?:(?-J)q)(?<a>y)$
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	^(?J)(?<a>x)(?^)(?<a>y)$
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	^(?<a>x)(?<A>y)$
+admit		S+0..S+1	walk	corpus			2	^(a)\\0$
+admit		S+0..S+1	hand	corpus			2	^(a)\\10$
+decline	read	E-10..E-9,E-9..E-8,E-8..E-7,E-7..E-6,E-6..E-5,E-5..E-4,E-4..E-3,E-3..E-2,E-2..E-1,var:read	hand	corpus			11	^\\10(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)$
+admit		S+0..S+1	hand	corpus			2	^(a)\\18$
+decline	read	E-12..E-11,E-11..E-10,E-10..E-9,E-9..E-8,E-8..E-7,E-7..E-6,E-6..E-5,E-5..E-4,E-4..E-3,E-3..E-2,E-2..E-1,var:read	hand	corpus			13	^\\12(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)(l)$
+admit		S+0..S+1	hand	corpus			2	^(a)[\\1]$
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	(?<a>x)(?J)(?<a>y)
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	(?J)(?<a>x)(?<a>y)
+decline	read	E-10..E-9,E-9..E-8,E-8..E-7,E-7..E-6,E-6..E-5,E-5..E-4,E-4..E-3,E-3..E-2,E-2..E-1,var:read	hand	corpus			11	\\10(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)
+admit		S+0..S+1	hand	corpus			2	(a)\\10
+admit		S+0..S+1	hand	corpus			2	(a)\\18
+admit		S+0..S+2	walk	corpus			2	(\\Qab\\E)cd
+admit		S+1..S+4	walk	corpus			2	a(\\Qb+c\\E)d
+admit		S+0..S+1,S+4..S+5	walk	corpus			3	(a)\\Q(b)\\E(c)
+decline	unset-path	var:unset-path	walk	corpus			2	(\\z)*
+admit		S+0..S+2,S+2..S+3	walk	corpus			3	(ab)(c)$
+admit		S+0..S+1	walk	corpus			2	\\G(a|b)c
+decline	unset-path	var:unset-path	walk	corpus			2	(x)?a{0,4}\\G
+decline	unset-path	var:unset-path	walk	corpus			2	(x)?[ab]{0,4}\\G
+decline	unset-path	var:unset-path	walk	corpus			2	(x)?a{0,4}\\Gb
+decline	unset-path	var:unset-path	walk	corpus			2	(?<n>\\b)*
+admit		S+0..E-0	walk	corpus			2	(?m)([^c]{1,3})$
+admit		S+0..E-0	walk	corpus			2	(?m)([^c]{0,2})$
+admit		S+0..E-0	walk	corpus			2	(?m)([^c]{0,4})$
+admit		S+0..E-0	walk	corpus			2	(?m)([^c]?)$
+admit		S+0..E-0	walk	corpus			2	(?m)(a{0,4})$
+admit		S+0..E-0	walk	corpus			2	(?m:([^c]{1,3})$)
+admit		S+0..E-0	walk	corpus			2	(?m)([^c]{1,3})$(?-m)
+admit		S+0..E-0	walk	corpus			2	([^c]{1,3})$
+admit		S+0..E-0	walk	corpus			2	(a{0,4})$
+admit		S+0..S+1	walk	corpus			2	(?m)(\\n^)
+admit		S+0..S+2	walk	corpus			2	(?m)(a\\n^)
+admit		S+0..S+0	walk	corpus			2	(?m)(^)$
+decline	width	var:width	walk	corpus			2	(\\s+){2}$
+admit		E-1..E-0	walk	corpus			2	(\\s$){1,3}
+admit		S+0..S+3	walk	corpus			2	(\\bfoo)
+admit		S+0..S+3	walk	corpus			2	(\\Bfoo)
+admit		S+0..S+3	walk	corpus			2	(foo\\b)
+admit		S+0..S+3	walk	corpus			2	(foo\\B)
+admit		S+0..E-0	walk	corpus			2	(\\b\\w+\\b)
+admit		S+0..S+0	walk	corpus			2	(\\b)x
+admit		S+1..S+1	walk	corpus			2	x(\\B)y
+admit		S+0..S+3	walk	corpus			2	(\\bfoo\\b)
+admit		S+0..E-0	walk	corpus			2	(\\B\\w+)
+admit		S+0..S+3	walk	corpus			2	(^\\bfoo)
+admit		S+0..S+3	walk	corpus			2	(\\bfoo)$
+admit		S+0..S+3	walk	corpus			2	\\A(cat|dog)
+admit		E-1..E-0	walk	corpus			2	(\\Aa)+
+admit		S+0..S+3	walk	corpus			2	\\G(cat|dog)
+admit		S+0..S+1	walk	corpus			2	(?m)^(a|b)$
+admit		S+0..S+3	walk	corpus			2	\\b(cat|dog)\\b
+admit		E-3..E-0	walk	corpus			2	(\\bcat\\b)+
+admit		S+0..S+1	walk	corpus			2	(?<name>a)b
+admit		E-1..E-0	walk	corpus			2	((?<=a)b)+
+admit		S+0..E-0	walk	corpus			2	((?:a(?!q)|aq)(?:xy){0,4}q)
+admit		S+0..E-0	walk	corpus			2	((?:a(?!q)|aq)(?:xy){0,2}q)
+decline	width	var:width	walk	corpus			2	y*((?:a(?!q)|aq)(?:xy){0,4}q)
+admit		S+0..E-0	walk	corpus			2	((?:a|aq)(?:xy){0,4}q)
+admit		S+0..S+0	walk	corpus			2	((?=a)*)a
+admit		S+0..S+1	walk	corpus			2	((?!a)z)
+admit		S+0..S+1	walk	corpus			2	((?![ab])z)
+admit		S+0..S+1	walk	corpus			2	((?<=a)z)
+admit		S+0..S+1	walk	corpus			2	((?<=[ab])z)
+admit		S+0..S+1	walk	corpus			2	((?<!a)z)
+admit		S+0..S+1	walk	corpus			2	((?<![ab])z)
+admit		S+0..S+1	hand	corpus			2	((?<*a)z)
+admit		S+0..S+1	hand	corpus			2	((?<*[ab])z)
+admit		S+0..E-0	walk	corpus			2	((?:a(?!b)|ab)(?:cd){0,3}b)
+admit		S+0..S+2	walk	corpus			2	(ab)(?<=b)c
+decline	width	var:width,var:width	walk	corpus			3	(?P<word>[a-z]+)-(?P<num>[0-9]+)
+decline	width	var:width,var:width	walk	corpus			3	(?<word>[a-z]+)-(?<num>[0-9]+)
+decline	width	var:width,var:width	walk	corpus			3	(?'word'[a-z]+)-(?'num'[0-9]+)
+admit		S+0..S+1,S+1..S+2,S+2..S+3,S+3..S+4	walk	corpus			5	(a)(?P<n1>b)(c)(?P<n2>d)
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	(?P<name>a)(?P<NAME>b)
+admit		S+0..S+2,S+0..S+1	walk	corpus			3	(?P<outer>(?P<inner>a)b)
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(?P<x>a)|(?P<y>b)
+admit		E-1..E-0	walk	corpus			2	(?P<rep>a)+
+admit		S+1..S+2	hand	corpus			2	(?n)(a)(?P<x>b)
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	(?P<_ok>a)(?P<n2b>b)
+admit		S+0..S+1	walk	corpus	utf8		2	(?<_\xc3\xa9>a)(?&_\xc3\xa9)
+admit		S+0..S+1	walk	corpus	utf8		2	(?<a\xd9\xa3>a)
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus	utf8		3	(?J)(?<\xc3\xa9>a)|(?<\xc3\xa9>b)
+admit		S+0..S+1	walk	corpus	utf8		2	(?<\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9>a)
+admit		S+0..S+1,S+1..S+2	walk	corpus			3	(?<name>a)(?<NAME>b)
+admit		S+0..S+1	walk	corpus			2	(?<_n>a)
+admit		S+0..S+1	walk	corpus			2	(?<_>a)
+admit		S+0..S+1	walk	corpus			2	(?<n1>a)
+admit		S+0..S+1	walk	corpus			2	(?<nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn>a)
+admit		S+0..S+1	walk	corpus			2	(?<nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn>a)
+admit		S+0..S+1	walk	corpus			2	(?<nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn>a)
+admit		S+0..S+1,S+1..S+2,S+2..S+3	walk	corpus			4	(a)(?<n>b)(c)
+admit		S+0..S+2,S+0..S+1,S+1..S+2	walk	corpus			4	(?<n>(a)(?'m'b))
+decline	unset-path	S+0..S+1,var:unset-path,E-1..E-0	walk	corpus			4	(x)(?<n>y)?(z)
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(?<n>x)|(y)
+decline	unset-path	var:unset-path,var:unset-path,var:unset-path	walk	corpus			4	((?<a1>a)|(?<b1>b))*
+decline	unset-path	var:unset-path	walk	corpus			2	(?<a1>a*)*
+admit		S+0..S+1	walk	corpus			2	(?<n>a)
+admit		S+0..S+1	walk	corpus			2	(?'n'a)
+admit		S+0..S+1	walk	corpus			2	(?P<n>a)
+admit		E-1..E-0	walk	corpus			2	(?<n>a)+
+admit		E-1..E-0	walk	corpus			2	(?'n'a)+
+admit		E-2..E-1	walk	corpus			2	(?P<n>a)+d
+decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	(?<a1>x)|(?P<b1>y)
+decline	width	var:width,var:width,var:width,var:width	walk	bench:capability			5	^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$
+decline	unset-path	var:unset-path	walk	bench:capability			2	^\\d{5}(-\\d{4})?$
+decline	width	var:width	walk	bench:capability			2	^(?:(?:kern|user|mail|daemon|auth|syslog|cron)\\.(?:emerg|alert|crit|err|warning|notice|info|debug)): (.*)$
+admit		S+0..S+20	walk	bench:capability			2	\\b((?:A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z0-9]{16})\\b
+admit		S+0..S+93	walk	bench:capability			2	\\b(github_pat_[0-9a-zA-Z_]{82})\\b
+admit		S+33..E-0	walk	bench:capability			2	(?i)https://hooks.slack.com/services/(T[a-z0-9_]{8}/B[a-z0-9_]{8,12}/[a-z0-9_]{24})
+decline	width	var:width,var:width	walk	bench:capability			3	(?:username|USERNAME|user|USER)[ \\t]*=[ \\t]*["']([a-zA-Z0-9.@_\\-+]{3,30})["']\\s*[,;]?\\s*(?:\\s*(?:\\#|//)[^\\n\\r]*[\\n\\r])*(?:password|pass|PASSWORD|PASS)[ \\t]*=[ \\t]*["']([^"']{5,30})["']
+decline	unset-path	S+0..E-0,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path,var:unset-path	walk	bench:capability			36	((19\\d\\d01[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d01[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d02[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d02[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d03[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d03[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d04[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d04[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d05[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d05[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d06[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d06[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d07[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d07[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d08[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d08[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d09[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d09[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d10[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d10[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d11[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d11[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d12[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d12[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d01[0123]\\d|20\\d\\d01[0123]\\d|19\\d\\d02[0123]\\d|20\\d\\d02[0123]\\d|19\\d\\d03[0123]\\d|20\\d\\d03[0123]\\d|19\\d\\d04[0123]\\d|20\\d\\d04[0123]\\d|19\\d\\d05[0123]\\d|20\\d\\d05[0123]\\d|19\\d\\d06[0123]\\d|20\\d\\d06[0123]\\d|19\\d\\d07[0123]\\d|20\\d\\d07[0123]\\d|19\\d\\d08[0123]\\d|20\\d\\d08[0123]\\d|19\\d\\d09[0123]\\d|20\\d\\d09[0123]\\d|19\\d\\d10[0123]\\d|20\\d\\d10[0123]\\d|19\\d\\d11[0123]\\d|20\\d\\d11[0123]\\d|19\\d\\d12[0123]\\d|20\\d\\d12[0123]\\d|19\\d\\d01|20\\d\\d01|19\\d\\d02|20\\d\\d02|19\\d\\d03|20\\d\\d03|19\\d\\d04|20\\d\\d04|19\\d\\d05|20\\d\\d05|19\\d\\d06|20\\d\\d06|19\\d\\d07|20\\d\\d07|19\\d\\d08|20\\d\\d08|19\\d\\d09|20\\d\\d09|19\\d\\d10|20\\d\\d10|19\\d\\d11|20\\d\\d11|19\\d\\d12|20\\d\\d12|(-?(:[1-9][0-9]*)?[0-9]{4})-(1[0-2]|0[1-9])-(3[01]|0[1-9]|[12][0-9])T(2[0-3]|[01][0-9]):([0-5][0-9]):([0-5][0-9])(?:[.,]+([0-9]+))?((?:Z|[+-](?:2[0-3]|[01][0-9]):[0-5][0-9]))?)|((((\\d{1,2}):(\\d{1,2})(:(\\d{1,2}))?([.,](\\d{1,6}))?\\s*(a.m.|am|p.m.|pm)?\\s*(ACDT|ACST|ACT|ACWDT|ACWST|ADDT|ADMT|ADT|AEDT|AEST|AFT|AHDT|AHST|AKDT|AKST|AKTST|AKTT|ALMST|ALMT|AMST|AMT|ANAST|ANAT|ANT|APT|AQTST|AQTT|ARST|ART|ASHST|ASHT|AST|AWDT|AWST|AWT|AZOMT|AZOST|AZOT|AZST|AZT|BAKST|BAKT|BDST|BDT|BEAT|BEAUT|BIOT|BMT|BNT|BORT|BOST|BOT|BRST|BRT|BST|BTT|BURT|CANT|CAPT|CAST|CAT|CAWT|CCT|CDDT|CDT|CEDT|CEMT|CEST|CET|CGST|CGT|CHADT|CHAST|CHDT|CHOST|CHOT|CIST|CKHST|CKT|CLST|CLT|CMT|COST|COT|CPT|CST|CUT|CVST|CVT|CWT|CXT|ChST|DACT|DAVT|DDUT|DFT|DMT|DUSST|DUST|EASST|EAST|EAT|ECT|EDDT|EDT|EEDT|EEST|EET|EGST|EGT|EHDT|EMT|EPT|EST|ET|EWT|FET|FFMT|FJST|FJT|FKST|FKT|FMT|FNST|FNT|FORT|FRUST|FRUT|GALT|GAMT|GBGT|GEST|GET|GFT|GHST|GILT|GIT|GMT|GST|GYT|HAA|HAC|HADT|HAE|HAP|HAR|HAST|HAT|HAY|HDT|HKST|HKT|HLV|HMT|HNA|HNC|HNE|HNP|HNR|HNT|HNY|HOVST|HOVT|HST|ICT|IDDT|IDT|IHST|IMT|IOT|IRDT|IRKST|IRKT|IRST|ISST|IST|JAVT|JCST|JDT|JMT|JST|JWST|KART|KDT|KGST|KGT|KIZST|KIZT|KMT|KOST|KRAST|KRAT|KST|KUYST|KUYT|KWAT|LHDT|LHST|LINT|LKT|LMT|LMT|LMT|LMT|LRT|LST|MADMT|MADST|MADT|MAGST|MAGT|MALST|MALT|MART|MAWT|MDDT|MDST|MDT|MEST|MET|MHT|MIST|MIT|MMT|MOST|MOT|MPT|MSD|MSK|MSM|MST|MUST|MUT|MVT|MWT|MYT|NCST|NCT|NDDT|NDT|NEGT|NEST|NET|NFT|NMT|NOVST|NOVT|NPT|NRT|NST|NT|NUT|NWT|NZDT|NZMT|NZST|OMSST|OMST|ORAST|ORAT|PDDT|PDT|PEST|PET|PETST|PETT|PGT|PHOT|PHST|PHT|PKST|PKT|PLMT|PMDT|PMMT|PMST|PMT|PNT|PONT|PPMT|PPT|PST|PT|PWT|PYST|PYT|QMT|QYZST|QYZT|RET|RMT|ROTT|SAKST|SAKT|SAMT|SAST|SBT|SCT|SDMT|SDT|SET|SGT|SHEST|SHET|SJMT|SLT|SMT|SRET|SRT|SST|STAT|SVEST|SVET|SWAT|SYOT|TAHT|TASST|TAST|TBIST|TBIT|TBMT|TFT|THA|TJT|TKT|TLT|TMT|TOST|TOT|TRST|TRT|TSAT|TVT|ULAST|ULAT|URAST|URAT|UTC|UYHST|UYST|UYT|UZST|UZT|VET|VLAST|VLAT|VOLST|VOLT|VOST|VUST|VUT|WARST|WART|WAST|WAT|WDT|WEDT|WEMT|WEST|WET|WFT|WGST|WGT|WIB|WIT|WITA|WMT|WSDT|WSST|WST|WT|XJT|YAKST|YAKT|YAPT|YDDT|YDT|YEKST|YEKST|YEKT|YEKT|YERST|YERT|YPT|YST|YWT|zzz|pacific|eastern|mountain|central)?)|((\\d{1,2})\\s*(a.m.|am|p.m.|pm)\\s*(ACDT|ACST|ACT|ACWDT|ACWST|ADDT|ADMT|ADT|AEDT|AEST|AFT|AHDT|AHST|AKDT|AKST|AKTST|AKTT|ALMST|ALMT|AMST|AMT|ANAST|ANAT|ANT|APT|AQTST|AQTT|ARST|ART|ASHST|ASHT|AST|AWDT|AWST|AWT|AZOMT|AZOST|AZOT|AZST|AZT|BAKST|BAKT|BDST|BDT|BEAT|BEAUT|BIOT|BMT|BNT|BORT|BOST|BOT|BRST|BRT|BST|BTT|BURT|CANT|CAPT|CAST|CAT|CAWT|CCT|CDDT|CDT|CEDT|CEMT|CEST|CET|CGST|CGT|CHADT|CHAST|CHDT|CHOST|CHOT|CIST|CKHST|CKT|CLST|CLT|CMT|COST|COT|CPT|CST|CUT|CVST|CVT|CWT|CXT|ChST|DACT|DAVT|DDUT|DFT|DMT|DUSST|DUST|EASST|EAST|EAT|ECT|EDDT|EDT|EEDT|EEST|EET|EGST|EGT|EHDT|EMT|EPT|EST|ET|EWT|FET|FFMT|FJST|FJT|FKST|FKT|FMT|FNST|FNT|FORT|FRUST|FRUT|GALT|GAMT|GBGT|GEST|GET|GFT|GHST|GILT|GIT|GMT|GST|GYT|HAA|HAC|HADT|HAE|HAP|HAR|HAST|HAT|HAY|HDT|HKST|HKT|HLV|HMT|HNA|HNC|HNE|HNP|HNR|HNT|HNY|HOVST|HOVT|HST|ICT|IDDT|IDT|IHST|IMT|IOT|IRDT|IRKST|IRKT|IRST|ISST|IST|JAVT|JCST|JDT|JMT|JST|JWST|KART|KDT|KGST|KGT|KIZST|KIZT|KMT|KOST|KRAST|KRAT|KST|KUYST|KUYT|KWAT|LHDT|LHST|LINT|LKT|LMT|LMT|LMT|LMT|LRT|LST|MADMT|MADST|MADT|MAGST|MAGT|MALST|MALT|MART|MAWT|MDDT|MDST|MDT|MEST|MET|MHT|MIST|MIT|MMT|MOST|MOT|MPT|MSD|MSK|MSM|MST|MUST|MUT|MVT|MWT|MYT|NCST|NCT|NDDT|NDT|NEGT|NEST|NET|NFT|NMT|NOVST|NOVT|NPT|NRT|NST|NT|NUT|NWT|NZDT|NZMT|NZST|OMSST|OMST|ORAST|ORAT|PDDT|PDT|PEST|PET|PETST|PETT|PGT|PHOT|PHST|PHT|PKST|PKT|PLMT|PMDT|PMMT|PMST|PMT|PNT|PONT|PPMT|PPT|PST|PT|PWT|PYST|PYT|QMT|QYZST|QYZT|RET|RMT|ROTT|SAKST|SAKT|SAMT|SAST|SBT|SCT|SDMT|SDT|SET|SGT|SHEST|SHET|SJMT|SLT|SMT|SRET|SRT|SST|STAT|SVEST|SVET|SWAT|SYOT|TAHT|TASST|TAST|TBIST|TBIT|TBMT|TFT|THA|TJT|TKT|TLT|TMT|TOST|TOT|TRST|TRT|TSAT|TVT|ULAST|ULAT|URAST|URAT|UTC|UYHST|UYST|UYT|UZST|UZT|VET|VLAST|VLAT|VOLST|VOLT|VOST|VUST|VUT|WARST|WART|WAST|WAT|WDT|WEDT|WEMT|WEST|WET|WFT|WGST|WGT|WIB|WIT|WITA|WMT|WSDT|WSST|WST|WT|XJT|YAKST|YAKT|YAPT|YDDT|YDT|YEKST|YEKST|YEKT|YEKT|YERST|YERT|YPT|YST|YWT|zzz|pacific|eastern|mountain|central)*))|(19\\d\\d|20\\d\\d)|(first|second|third|fourth|fifth|sixth|seventh|eighth|nineth|tenth)|(\\d+)(st|th|rd|nd)?|(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mandag|tirsdag|onsdag|torsdag|fredag|lordag|sondag|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun|man|tir|tirs|ons|tor|tors|fre|lor|son)|(january|february|march|april|may|june|july|august|september|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|januar|februar|marts|april|maj|juni|juli|august|september|oktober|november|december|jan[.\\s]|ene[.\\s]|feb[.\\s]|mar[.\\s]|apr[.\\s]|abr[.\\s]|may[.\\s]|maj[.\\s]|jun[.\\s]|jul[.\\s]|aug[.\\s]|ago[.\\s]|sep[^A-Za-z]|sept[.\\s]|oct[.\\s]|okt[.\\s]|nov[.\\s]|dec[.\\s]|dic[.\\s])|([/:\\-,.\\s_+@]+)|(next|last)|(due|by|on|during|standard|daylight|savings|time|date|dated|of|to|through|between|until|at|day)){1,1})
+decline	width	var:width,var:unset-path,var:unset-path,var:unset-path	walk	bench:capability			5	^\\s*((?:[+-]\\d{6}|\\d{4})-(?:\\d\\d-\\d\\d|W\\d\\d-\\d|W\\d\\d|\\d\\d\\d|\\d\\d))(?:(T| )(\\d\\d(?::\\d\\d(?::\\d\\d(?:[.,]\\d+)?)?)?)([+-]\\d\\d(?::?\\d\\d)?|\\s*Z)?)?$
+decline	width	var:width	walk	bench:capability			2	"([^"\\\\]+)"\\s*:\\s*
+decline	width	var:width	walk	bench:capability			2	(?x)\n  "                     # opening quote\n  (?<key> [^"\\\\]+ )     # the key text (no escape handling, kept simple)\n  "\n  \\s* : \\s*             # colon separator, optional surrounding whitespace\n
+decline	width	var:width,var:width	walk	bench:capability			3	^(([0-9]+[-/])+)+$
+decline	width	var:width	walk	bench:capability			2	^(\\d+)+$
+decline	width	var:width	walk	bench:capability			2	^(\\d+\\s*)+$
+decline	unset-path	var:unset-path	walk	bench:capability			2	(a|)*\\d
+admit		S+0..S+3	walk	bench:syntax			2	(cat)
+admit		S+0..S+3	walk	bench:syntax			2	(?'w'cat)
+admit		S+0..S+3	walk	bench:syntax			2	(?<w>cat)
+admit		S+0..S+2	walk	bench:syntax			2	(\\d{2})(?-1)
+admit		S+2..S+4	walk	bench:syntax			2	(?+1)(\\d{2})
+admit		S+0..S+2	walk	bench:syntax			2	(\\d{2})\\g<1>
+admit		S+0..S+2	walk	bench:syntax			2	(?P<d>\\d{2})(?P>d)

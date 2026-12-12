@@ -1,0 +1,238 @@
+# fixcap_pred_out.txt -- lane fixcap, rulings R6/R7: the predicate-shaped population (NEVER pooled with the corpus).
+# Reproduce: fixcap_design.md section 11. Tree: lane/fixcap (src identical to a1f888264).
+
+== the population and its fact (FIXCAP_SELECT=any fixcap_fact.py census)
+rows 52
+  decline  lookaround     12
+  decline  unset-path     4
+  decline  width          36
+  how      walk           52
+verdict	reason	groups	origin	pattern_esc
+decline	width	var:width	pred:J1	^\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"ts"[ \\t]*:[ \\t]*("2024-0[1-3]-(?:0[1-9]|[12]\\d|3[01])")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	width	var:width	pred:J1	^\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"level"[ \\t]*:[ \\t]*("error")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	width	var:width	pred:J1	^\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"msg"[ \\t]*:[ \\t]*("(?:[^"\\\\\\n]|\\\\.)*timeout(?:[^"\\\\\\n]|\\\\.)*")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	width	var:width	pred:J1	^\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"host"[ \\t]*:[ \\t]*("web\\d")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	width	var:width	pred:J1	^\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"code"[ \\t]*:[ \\t]*(5\\d\\d)[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	width	var:width	pred:J1	^\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"user"[ \\t]*:[ \\t]*("(?:[^"\\\\\\n]|\\\\.)*")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	width	var:width	pred:J1	^\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"svc"[ \\t]*:[ \\t]*("(?:auth|billing)")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	width	var:width	pred:J1	^\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"lat"[ \\t]*:[ \\t]*([1-9]\\d{2,})[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	width	var:width	pred:J1C	^\\{(?:"(?:[^"\\\\\\n]|\\\\.)*":(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null)),)*"ts":("2024-0[1-3]-(?:0[1-9]|[12]\\d|3[01])")(?:,"(?:[^"\\\\\\n]|\\\\.)*":(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null)))*\\}$
+decline	width	var:width	pred:J1C	^\\{(?:"(?:[^"\\\\\\n]|\\\\.)*":(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null)),)*"level":("error")(?:,"(?:[^"\\\\\\n]|\\\\.)*":(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null)))*\\}$
+decline	width	var:width	pred:J1C	^\\{(?:"(?:[^"\\\\\\n]|\\\\.)*":(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null)),)*"msg":("(?:[^"\\\\\\n]|\\\\.)*timeout(?:[^"\\\\\\n]|\\\\.)*")(?:,"(?:[^"\\\\\\n]|\\\\.)*":(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null)))*\\}$
+decline	width	var:width	pred:J1C	^\\{(?:"(?:[^"\\\\\\n]|\\\\.)*":(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null)),)*"host":("web\\d")(?:,"(?:[^"\\\\\\n]|\\\\.)*":(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null)))*\\}$
+decline	width	var:width	pred:J1C	^\\{(?:"(?:[^"\\\\\\n]|\\\\.)*":(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null)),)*"code":(5\\d\\d)(?:,"(?:[^"\\\\\\n]|\\\\.)*":(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null)))*\\}$
+decline	width	var:width	pred:J1C	^\\{(?:"(?:[^"\\\\\\n]|\\\\.)*":(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null)),)*"user":("(?:[^"\\\\\\n]|\\\\.)*")(?:,"(?:[^"\\\\\\n]|\\\\.)*":(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null)))*\\}$
+decline	width	var:width	pred:J1C	^\\{(?:"(?:[^"\\\\\\n]|\\\\.)*":(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null)),)*"svc":("(?:auth|billing)")(?:,"(?:[^"\\\\\\n]|\\\\.)*":(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null)))*\\}$
+decline	width	var:width	pred:J1C	^\\{(?:"(?:[^"\\\\\\n]|\\\\.)*":(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null)),)*"lat":([1-9]\\d{2,})(?:,"(?:[^"\\\\\\n]|\\\\.)*":(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null)))*\\}$
+decline	width	var:width	pred:JA	^(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"ts"[ \\t]*:[ \\t]*"2024-0[1-3]-(?:0[1-9]|[12]\\d|3[01])"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"level"[ \\t]*:[ \\t]*("error")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	lookaround	var:lookaround,var:width	pred:JB	^(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"ts"[ \\t]*:[ \\t]*("2024-0[1-3]-(?:0[1-9]|[12]\\d|3[01])")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"level"[ \\t]*:[ \\t]*("error")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	width	var:width	pred:JA	^(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"ts"[ \\t]*:[ \\t]*"2024-0[1-3]-(?:0[1-9]|[12]\\d|3[01])"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"level"[ \\t]*:[ \\t]*"error"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"msg"[ \\t]*:[ \\t]*("(?:[^"\\\\\\n]|\\\\.)*timeout(?:[^"\\\\\\n]|\\\\.)*")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	lookaround	var:lookaround,var:lookaround,var:width	pred:JB	^(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"ts"[ \\t]*:[ \\t]*("2024-0[1-3]-(?:0[1-9]|[12]\\d|3[01])")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"level"[ \\t]*:[ \\t]*("error")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"msg"[ \\t]*:[ \\t]*("(?:[^"\\\\\\n]|\\\\.)*timeout(?:[^"\\\\\\n]|\\\\.)*")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	width	var:width	pred:JA	^(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"ts"[ \\t]*:[ \\t]*"2024-0[1-3]-(?:0[1-9]|[12]\\d|3[01])"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"level"[ \\t]*:[ \\t]*"error"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"msg"[ \\t]*:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*timeout(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"host"[ \\t]*:[ \\t]*("web\\d")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	lookaround	var:lookaround,var:lookaround,var:lookaround,var:width	pred:JB	^(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"ts"[ \\t]*:[ \\t]*("2024-0[1-3]-(?:0[1-9]|[12]\\d|3[01])")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"level"[ \\t]*:[ \\t]*("error")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"msg"[ \\t]*:[ \\t]*("(?:[^"\\\\\\n]|\\\\.)*timeout(?:[^"\\\\\\n]|\\\\.)*")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"host"[ \\t]*:[ \\t]*("web\\d")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	width	var:width	pred:JA	^(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"ts"[ \\t]*:[ \\t]*"2024-0[1-3]-(?:0[1-9]|[12]\\d|3[01])"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"level"[ \\t]*:[ \\t]*"error"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"msg"[ \\t]*:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*timeout(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"host"[ \\t]*:[ \\t]*"web\\d"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"code"[ \\t]*:[ \\t]*(5\\d\\d)[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	lookaround	var:lookaround,var:lookaround,var:lookaround,var:lookaround,var:width	pred:JB	^(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"ts"[ \\t]*:[ \\t]*("2024-0[1-3]-(?:0[1-9]|[12]\\d|3[01])")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"level"[ \\t]*:[ \\t]*("error")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"msg"[ \\t]*:[ \\t]*("(?:[^"\\\\\\n]|\\\\.)*timeout(?:[^"\\\\\\n]|\\\\.)*")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"host"[ \\t]*:[ \\t]*("web\\d")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"code"[ \\t]*:[ \\t]*(5\\d\\d)[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	width	var:width	pred:JA	^(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"ts"[ \\t]*:[ \\t]*"2024-0[1-3]-(?:0[1-9]|[12]\\d|3[01])"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"level"[ \\t]*:[ \\t]*"error"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"msg"[ \\t]*:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*timeout(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"host"[ \\t]*:[ \\t]*"web\\d"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"code"[ \\t]*:[ \\t]*5\\d\\d[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"user"[ \\t]*:[ \\t]*("(?:[^"\\\\\\n]|\\\\.)*")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	lookaround	var:lookaround,var:lookaround,var:lookaround,var:lookaround,var:lookaround,var:width	pred:JB	^(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"ts"[ \\t]*:[ \\t]*("2024-0[1-3]-(?:0[1-9]|[12]\\d|3[01])")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"level"[ \\t]*:[ \\t]*("error")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"msg"[ \\t]*:[ \\t]*("(?:[^"\\\\\\n]|\\\\.)*timeout(?:[^"\\\\\\n]|\\\\.)*")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"host"[ \\t]*:[ \\t]*("web\\d")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"code"[ \\t]*:[ \\t]*(5\\d\\d)[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"user"[ \\t]*:[ \\t]*("(?:[^"\\\\\\n]|\\\\.)*")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	width	var:width	pred:JA	^(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"ts"[ \\t]*:[ \\t]*"2024-0[1-3]-(?:0[1-9]|[12]\\d|3[01])"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"level"[ \\t]*:[ \\t]*"error"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"msg"[ \\t]*:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*timeout(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"host"[ \\t]*:[ \\t]*"web\\d"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"code"[ \\t]*:[ \\t]*5\\d\\d[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"user"[ \\t]*:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"svc"[ \\t]*:[ \\t]*("(?:auth|billing)")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	lookaround	var:lookaround,var:lookaround,var:lookaround,var:lookaround,var:lookaround,var:lookaround,var:width	pred:JB	^(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"ts"[ \\t]*:[ \\t]*("2024-0[1-3]-(?:0[1-9]|[12]\\d|3[01])")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"level"[ \\t]*:[ \\t]*("error")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"msg"[ \\t]*:[ \\t]*("(?:[^"\\\\\\n]|\\\\.)*timeout(?:[^"\\\\\\n]|\\\\.)*")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"host"[ \\t]*:[ \\t]*("web\\d")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"code"[ \\t]*:[ \\t]*(5\\d\\d)[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"user"[ \\t]*:[ \\t]*("(?:[^"\\\\\\n]|\\\\.)*")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"svc"[ \\t]*:[ \\t]*("(?:auth|billing)")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	width	var:width	pred:JA	^(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"ts"[ \\t]*:[ \\t]*"2024-0[1-3]-(?:0[1-9]|[12]\\d|3[01])"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"level"[ \\t]*:[ \\t]*"error"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"msg"[ \\t]*:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*timeout(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"host"[ \\t]*:[ \\t]*"web\\d"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"code"[ \\t]*:[ \\t]*5\\d\\d[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"user"[ \\t]*:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"svc"[ \\t]*:[ \\t]*"(?:auth|billing)"[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"lat"[ \\t]*:[ \\t]*([1-9]\\d{2,})[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	lookaround	var:lookaround,var:lookaround,var:lookaround,var:lookaround,var:lookaround,var:lookaround,var:lookaround,var:width	pred:JB	^(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"ts"[ \\t]*:[ \\t]*("2024-0[1-3]-(?:0[1-9]|[12]\\d|3[01])")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"level"[ \\t]*:[ \\t]*("error")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"msg"[ \\t]*:[ \\t]*("(?:[^"\\\\\\n]|\\\\.)*timeout(?:[^"\\\\\\n]|\\\\.)*")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"host"[ \\t]*:[ \\t]*("web\\d")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"code"[ \\t]*:[ \\t]*(5\\d\\d)[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"user"[ \\t]*:[ \\t]*("(?:[^"\\\\\\n]|\\\\.)*")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)(?=\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"svc"[ \\t]*:[ \\t]*("(?:auth|billing)")[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$)\\{(?:[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*,)*[ \\t]*"lat"[ \\t]*:[ \\t]*([1-9]\\d{2,})[ \\t]*(?:,[ \\t]*"(?:[^"\\\\\\n]|\\\\.)*"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\n]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|(?:true|false|null))[ \\t]*)*\\}$
+decline	unset-path	var:unset-path,E-2..E-1,E-1..E-0	pred:BLOW	(a|b)*(a)(a|b){1}
+decline	width	var:width,var:width	pred:BLOW	(a{0,1})(a{0,1})
+decline	width	var:width,var:width	pred:BLOW	((\\w+)\\s){1}
+decline	unset-path	var:unset-path,E-3..E-2,E-1..E-0	pred:BLOW	(a|b)*(a)(a|b){2}
+decline	width	var:width,var:width	pred:BLOW	(a{0,2})(a{0,2})
+decline	width	var:width,var:width	pred:BLOW	((\\w+)\\s){2}
+decline	unset-path	var:unset-path,E-5..E-4,E-1..E-0	pred:BLOW	(a|b)*(a)(a|b){4}
+decline	width	var:width,var:width	pred:BLOW	(a{0,4})(a{0,4})
+decline	width	var:width,var:width	pred:BLOW	((\\w+)\\s){4}
+decline	unset-path	var:unset-path,E-9..E-8,E-1..E-0	pred:BLOW	(a|b)*(a)(a|b){8}
+decline	width	var:width,var:width	pred:BLOW	(a{0,8})(a{0,8})
+decline	width	var:width,var:width	pred:BLOW	((\\w+)\\s){8}
+decline	lookaround	var:lookaround,var:lookaround	pred:F2	^(?=(?:([ab]*)(a[ab]*){1})\\z)[ab]*\\z
+decline	width	var:width,var:width	pred:F4	^(?=[ab]*b\\z)([ab]*)(a[ab]*){1}\\z
+decline	lookaround	var:lookaround,var:lookaround	pred:F2	^(?=(?:([ab]*)(a[ab]*){2})\\z)[ab]*\\z
+decline	width	var:width,var:width	pred:F4	^(?=[ab]*b\\z)([ab]*)(a[ab]*){2}\\z
+decline	lookaround	var:lookaround,var:lookaround	pred:F2	^(?=(?:([ab]*)(a[ab]*){3})\\z)[ab]*\\z
+decline	width	var:width,var:width	pred:F4	^(?=[ab]*b\\z)([ab]*)(a[ab]*){3}\\z
+decline	lookaround	var:lookaround,var:lookaround	pred:F2	^(?=(?:([ab]*)(a[ab]*){4})\\z)[ab]*\\z
+decline	width	var:width,var:width	pred:F4	^(?=[ab]*b\\z)([ab]*)(a[ab]*){4}\\z
+decline	lookaround	var:lookaround,var:lookaround	pred:F2	^(?=(?:([ab]*)(a[ab]*){5})\\z)[ab]*\\z
+decline	width	var:width,var:width	pred:F4	^(?=[ab]*b\\z)([ab]*)(a[ab]*){5}\\z
+
+== J1: walked rows, rows 8
+  layer 1 (every group fixed from S or E; stage 1's DFA route): patterns 0, groups 0  [exact]
+  layer 2 (some groups fixed from S or E): mixed patterns 0 (resolved groups 0, unresolved 0); patterns with no group resolved 8 (groups 8)  [exact]
+  layer 3 (plus cut / group-boundary anchors, counted only): of 8 unresolved groups, 8 become anchor-resolvable; 0 groups in 0 patterns still need a finish ()  [exact under this model]
+  layer 3 tracked positions a finish would carry for the anchor-resolvable boundaries: 12  [ESTIMATE: greedy cover of cuts]; boundaries fixed relative to fixed text after a cut (k > 0): 0
+  R4 window class of patterns with unresolved groups (top-level items covering them): fixed 4, bounded 1, unbounded 3  [ESTIMATE]
+  R5 unresolved groups in patterns that carry a backreference spelling (grep): 0
+== J1C: walked rows, rows 8
+  layer 1 (every group fixed from S or E; stage 1's DFA route): patterns 0, groups 0  [exact]
+  layer 2 (some groups fixed from S or E): mixed patterns 0 (resolved groups 0, unresolved 0); patterns with no group resolved 8 (groups 8)  [exact]
+  layer 3 (plus cut / group-boundary anchors, counted only): of 8 unresolved groups, 8 become anchor-resolvable; 0 groups in 0 patterns still need a finish ()  [exact under this model]
+  layer 3 tracked positions a finish would carry for the anchor-resolvable boundaries: 12  [ESTIMATE: greedy cover of cuts]; boundaries fixed relative to fixed text after a cut (k > 0): 8
+  R4 window class of patterns with unresolved groups (top-level items covering them): fixed 4, bounded 1, unbounded 3  [ESTIMATE]
+  R5 unresolved groups in patterns that carry a backreference spelling (grep): 0
+== JA: walked rows, rows 7
+  layer 1 (every group fixed from S or E; stage 1's DFA route): patterns 0, groups 0  [exact]
+  layer 2 (some groups fixed from S or E): mixed patterns 0 (resolved groups 0, unresolved 0); patterns with no group resolved 7 (groups 7)  [exact]
+  layer 3 (plus cut / group-boundary anchors, counted only): of 7 unresolved groups, 7 become anchor-resolvable; 0 groups in 0 patterns still need a finish ()  [exact under this model]
+  layer 3 tracked positions a finish would carry for the anchor-resolvable boundaries: 11  [ESTIMATE: greedy cover of cuts]; boundaries fixed relative to fixed text after a cut (k > 0): 0
+  R4 window class of patterns with unresolved groups (top-level items covering them): fixed 3, bounded 1, unbounded 3  [ESTIMATE]
+  R5 unresolved groups in patterns that carry a backreference spelling (grep): 0
+== JB: walked rows, rows 7
+  layer 1 (every group fixed from S or E; stage 1's DFA route): patterns 0, groups 0  [exact]
+  layer 2 (some groups fixed from S or E): mixed patterns 0 (resolved groups 0, unresolved 0); patterns with no group resolved 7 (groups 35)  [exact]
+  layer 3 (plus cut / group-boundary anchors, counted only): of 35 unresolved groups, 7 become anchor-resolvable; 28 groups in 7 patterns still need a finish (lookaround 28)  [exact under this model]
+  layer 3 tracked positions a finish would carry for the anchor-resolvable boundaries: 11  [ESTIMATE: greedy cover of cuts]; boundaries fixed relative to fixed text after a cut (k > 0): 0
+  R4 window class of patterns with unresolved groups (top-level items covering them): fixed 0, bounded 0, unbounded 7  [ESTIMATE]
+  R5 unresolved groups in patterns that carry a backreference spelling (grep): 0
+== BLOW: walked rows, rows 12
+  layer 1 (every group fixed from S or E; stage 1's DFA route): patterns 0, groups 0  [exact]
+  layer 2 (some groups fixed from S or E): mixed patterns 4 (resolved groups 8, unresolved 4); patterns with no group resolved 8 (groups 16)  [exact]
+  layer 3 (plus cut / group-boundary anchors, counted only): of 20 unresolved groups, 16 become anchor-resolvable; 4 groups in 4 patterns still need a finish (unset-path 4)  [exact under this model]
+  layer 3 tracked positions a finish would carry for the anchor-resolvable boundaries: 12  [ESTIMATE: greedy cover of cuts]; boundaries fixed relative to fixed text after a cut (k > 0): 0
+  R4 window class of patterns with unresolved groups (top-level items covering them): fixed 0, bounded 4, unbounded 8  [ESTIMATE]
+  R5 unresolved groups in patterns that carry a backreference spelling (grep): 0
+== F2: walked rows, rows 5
+  layer 1 (every group fixed from S or E; stage 1's DFA route): patterns 0, groups 0  [exact]
+  layer 2 (some groups fixed from S or E): mixed patterns 0 (resolved groups 0, unresolved 0); patterns with no group resolved 5 (groups 10)  [exact]
+  layer 3 (plus cut / group-boundary anchors, counted only): of 10 unresolved groups, 0 become anchor-resolvable; 10 groups in 5 patterns still need a finish (lookaround 10)  [exact under this model]
+  layer 3 tracked positions a finish would carry for the anchor-resolvable boundaries: 0  [ESTIMATE: greedy cover of cuts]; boundaries fixed relative to fixed text after a cut (k > 0): 0
+  R4 window class of patterns with unresolved groups (top-level items covering them): fixed 5, bounded 0, unbounded 0  [ESTIMATE]
+  R5 unresolved groups in patterns that carry a backreference spelling (grep): 0
+== F4: walked rows, rows 5
+  layer 1 (every group fixed from S or E; stage 1's DFA route): patterns 0, groups 0  [exact]
+  layer 2 (some groups fixed from S or E): mixed patterns 0 (resolved groups 0, unresolved 0); patterns with no group resolved 5 (groups 10)  [exact]
+  layer 3 (plus cut / group-boundary anchors, counted only): of 10 unresolved groups, 10 become anchor-resolvable; 0 groups in 0 patterns still need a finish ()  [exact under this model]
+  layer 3 tracked positions a finish would carry for the anchor-resolvable boundaries: 10  [ESTIMATE: greedy cover of cuts]; boundaries fixed relative to fixed text after a cut (k > 0): 0
+  R4 window class of patterns with unresolved groups (top-level items covering them): fixed 0, bounded 0, unbounded 5  [ESTIMATE]
+  R5 unresolved groups in patterns that carry a backreference spelling (grep): 0
+
+== R7: pcrec's own untagged artifact (fixcap_pred.py cells)
+src	name	engine	why	form	machine	classes	states	cells
+pred:J1	row1-ts	dfa	-	none	goto-labels		63	
+pred:J1	row2-level	dfa	-	none	goto-labels		59	
+pred:J1	row3-msg	dfa	-	none	goto-labels		59	
+pred:J1	row4-host	dfa	-	none	goto-labels		57	
+pred:J1	row5-code	dfa	-	none	goto-labels		55	
+pred:J1	row6-user	dfa	-	none	goto-labels		52	
+pred:J1	row7-svc	dfa	-	none	goto-labels		62	
+pred:J1	row8-lat	dfa	-	none	goto-labels		54	
+pred:J1C	row1-ts	dfa	-	none	goto-labels		63	
+pred:J1C	row2-level	dfa	-	none	goto-labels		59	
+pred:J1C	row3-msg	dfa	-	none	goto-labels		59	
+pred:J1C	row4-host	dfa	-	none	goto-labels		57	
+pred:J1C	row5-code	dfa	-	none	goto-labels		55	
+pred:J1C	row6-user	dfa	-	none	goto-labels		52	
+pred:J1C	row7-svc	dfa	-	none	goto-labels		62	
+pred:J1C	row8-lat	dfa	-	none	goto-labels		54	
+pred:JA	k2	vm	(\?=...) at pattern offset 1	none	goto-labels		59	
+pred:JB	k2	vm	(\?=...) at pattern offset 1	none	goto-labels		59	
+pred:JA	k3	vm	(\?=...) at pattern offset 1	none	goto-labels		59	
+pred:JB	k3	vm	(\?=...) at pattern offset 1	none	goto-labels		59	
+pred:JA	k4	vm	(\?=...) at pattern offset 1	none	goto-labels		57	
+pred:JB	k4	vm	(\?=...) at pattern offset 1	none	goto-labels		57	
+pred:JA	k5	vm	(\?=...) at pattern offset 1	none	goto-labels		55	
+pred:JB	k5	vm	(\?=...) at pattern offset 1	none	goto-labels		55	
+pred:JA	k6	vm	(\?=...) at pattern offset 1	none	goto-labels		52	
+pred:JB	k6	vm	(\?=...) at pattern offset 1	none	goto-labels		52	
+pred:JA	k7	vm	(\?=...) at pattern offset 1	none	goto-labels		62	
+pred:JB	k7	vm	(\?=...) at pattern offset 1	none	goto-labels		62	
+pred:JA	k8	vm	(\?=...) at pattern offset 1	none	goto-labels		54	
+pred:JB	k8	vm	(\?=...) at pattern offset 1	none	goto-labels		54	
+pred:BLOW	nth-from-end-n1	dfa	-	premultiplied	forward	3	6	18
+pred:BLOW	nth-from-end-n1	dfa	-	premultiplied	reverse	3	3	9
+pred:BLOW	nth-from-end-n1	dfa	-	premultiplied	anchored	3	4	12
+pred:BLOW	two-windows-n1	dfa	-	premultiplied	retry	2	3	6
+pred:BLOW	words-n1	dfa	-	premultiplied	forward	3	3	9
+pred:BLOW	words-n1	dfa	-	premultiplied	reverse	3	3	9
+pred:BLOW	words-n1	dfa	-	premultiplied	anchored	3	3	9
+pred:BLOW	nth-from-end-n2	dfa	-	premultiplied	forward	3	12	36
+pred:BLOW	nth-from-end-n2	dfa	-	premultiplied	reverse	3	4	12
+pred:BLOW	nth-from-end-n2	dfa	-	premultiplied	anchored	3	8	24
+pred:BLOW	two-windows-n2	dfa	-	premultiplied	retry	2	3	6
+pred:BLOW	words-n2	dfa	-	premultiplied	forward	3	5	15
+pred:BLOW	words-n2	dfa	-	premultiplied	reverse	3	5	15
+pred:BLOW	words-n2	dfa	-	premultiplied	anchored	3	5	15
+pred:BLOW	nth-from-end-n4	dfa	-	premultiplied	forward	3	48	144
+pred:BLOW	nth-from-end-n4	dfa	-	premultiplied	reverse	3	6	18
+pred:BLOW	nth-from-end-n4	dfa	-	premultiplied	anchored	3	32	96
+pred:BLOW	two-windows-n4	dfa	-	premultiplied	retry	2	3	6
+pred:BLOW	words-n4	dfa	-	premultiplied	forward	3	9	27
+pred:BLOW	words-n4	dfa	-	premultiplied	reverse	3	9	27
+pred:BLOW	words-n4	dfa	-	premultiplied	anchored	3	9	27
+pred:BLOW	nth-from-end-n8	dfa	-	premultiplied	forward	3	768	2304
+pred:BLOW	nth-from-end-n8	dfa	-	premultiplied	reverse	3	10	30
+pred:BLOW	nth-from-end-n8	dfa	-	premultiplied	anchored	3	512	1536
+pred:BLOW	two-windows-n8	dfa	-	premultiplied	retry	2	3	6
+pred:BLOW	words-n8	dfa	-	premultiplied	forward	3	17	51
+pred:BLOW	words-n8	dfa	-	premultiplied	reverse	3	17	51
+pred:BLOW	words-n8	dfa	-	premultiplied	anchored	3	17	51
+pred:F2	k1	vm	(\?=...) at pattern offset 1	none	goto-labels		2	
+pred:F4	k1	vm	(\?=...) at pattern offset 1	none	goto-labels		3	
+pred:F2	k2	vm	(\?=...) at pattern offset 1	none	goto-labels		2	
+pred:F4	k2	vm	(\?=...) at pattern offset 1	none	goto-labels		4	
+pred:F2	k3	vm	(\?=...) at pattern offset 1	none	goto-labels		2	
+pred:F4	k3	vm	(\?=...) at pattern offset 1	none	goto-labels		5	
+pred:F2	k4	vm	(\?=...) at pattern offset 1	none	goto-labels		2	
+pred:F4	k4	vm	(\?=...) at pattern offset 1	none	goto-labels		6	
+pred:F2	k5	vm	(\?=...) at pattern offset 1	none	goto-labels		2	
+pred:F4	k5	vm	(\?=...) at pattern offset 1	none	goto-labels		7	
+
+== R7: the capspike's unminimized untagged search DFA (fixcap_pred.py states)
+src	name	states	classes	cells	note
+pred:J1	row1-ts	86	26	2236	
+pred:J1	row2-level	78	23	1794	
+pred:J1	row3-msg	94	25	2350	
+pred:J1	row4-host	74	25	1850	
+pred:J1	row5-code	70	25	1750	
+pred:J1	row6-user	68	21	1428	
+pred:J1	row7-svc	84	27	2268	
+pred:J1	row8-lat	68	22	1496	
+pred:J1C	row1-ts	84	25	2100	
+pred:J1C	row2-level	76	22	1672	
+pred:J1C	row3-msg	92	24	2208	
+pred:J1C	row4-host	72	24	1728	
+pred:J1C	row5-code	68	24	1632	
+pred:J1C	row6-user	66	20	1320	
+pred:J1C	row7-svc	82	26	2132	
+pred:J1C	row8-lat	66	21	1386	
+pred:JA	k2				spike cannot read: lookaround body wider than one character
+pred:JB	k2				spike cannot read: capture inside lookaround
+pred:JA	k3				spike cannot read: lookaround body wider than one character
+pred:JB	k3				spike cannot read: capture inside lookaround
+pred:JA	k4				spike cannot read: lookaround body wider than one character
+pred:JB	k4				spike cannot read: capture inside lookaround
+pred:JA	k5				spike cannot read: lookaround body wider than one character
+pred:JB	k5				spike cannot read: capture inside lookaround
+pred:JA	k6				spike cannot read: lookaround body wider than one character
+pred:JB	k6				spike cannot read: capture inside lookaround
+pred:JA	k7				spike cannot read: lookaround body wider than one character
+pred:JB	k7				spike cannot read: capture inside lookaround
+pred:JA	k8				spike cannot read: lookaround body wider than one character
+pred:JB	k8				spike cannot read: capture inside lookaround
+pred:BLOW	nth-from-end-n1	6	3	18	
+pred:BLOW	two-windows-n1	3	2	6	
+pred:BLOW	words-n1	3	3	9	
+pred:BLOW	nth-from-end-n2	12	3	36	
+pred:BLOW	two-windows-n2	5	2	10	
+pred:BLOW	words-n2	5	3	15	
+pred:BLOW	nth-from-end-n4	48	3	144	
+pred:BLOW	two-windows-n4	9	2	18	
+pred:BLOW	words-n4	9	3	27	
+pred:BLOW	nth-from-end-n8	768	3	2304	
+pred:BLOW	two-windows-n8	17	2	34	
+pred:BLOW	words-n8	17	3	51	
+pred:F2	k1				spike cannot read: capture inside lookaround
+pred:F4	k1				spike cannot read: lookaround body wider than one character
+pred:F2	k2				spike cannot read: capture inside lookaround
+pred:F4	k2				spike cannot read: lookaround body wider than one character
+pred:F2	k3				spike cannot read: capture inside lookaround
+pred:F4	k3				spike cannot read: lookaround body wider than one character
+pred:F2	k4				spike cannot read: capture inside lookaround
+pred:F4	k4				spike cannot read: lookaround body wider than one character
+pred:F2	k5				spike cannot read: capture inside lookaround
+pred:F4	k5				spike cannot read: lookaround body wider than one character

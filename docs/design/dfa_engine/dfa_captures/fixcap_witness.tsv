@@ -1,0 +1,10 @@
+#lane fixcap2 (r228 E7): one witness per `tracked` reason of fixcap_design.md 2.1. naive = the value the walk would give with that reason ignored. `fixcap_fact.py witness` runs libpcre2 10.46 over the witness subjects plus every string to length 4 over the pattern's own bytes: `red` rows must mismatch (the reason is load-bearing for the answer), `conservative` rows must not (the reason keeps the pattern off the span route for an engine or observability reason). `repeated` has no witness: every duplicate group number comes from `(?|`, whose occurrences sit in alternation arms, so `unset-path` is met first (the reason stays as a guard).
+reason	pattern_esc	enc	flags	naive	expect	witness_hex	note
+unset-path	(a)|b			S+0..S+1	red	62|61	`b` leaves g1 unset
+width	(a|bc)(d|ef)			S+0..S+1,S+1..S+2	red	6164|626364|616566	g1's end is neither S- nor E-fixed; naive reads width 1
+lookaround	(?!(a))b			S+0..S+1	red	62|6162	a negative assertion's groups are never set after it succeeds
+lookaround	(?=(a))a			S+0..S+1	conservative	61|6261	a positive assertion leaves its groups set: the value is right; tracked because the body is not on the consuming path
+read	(a)\\1			S+0..S+1	conservative	6161|626161	a backreference reads g1 at match time: the value is right; tracked because the DFA cannot match a backreference (D208 add. 1 (ii))
+start-reset	a\\K(b)			S+1..S+2	red	6162|786162	\K moves the reported start to 1: g1 = (1,2), naive S+1 gives 2
+verb	a(*ACCEPT)(b)			S+1..S+2	red	6162|61	(*ACCEPT) ends the match after `a` with g1 unset
+callout	(a)(?C1)b			S+0..S+1	conservative	6162|786162	no callout is set here, so the value is right; tracked because a callout observes slots mid-match (match_api section 5 para 7)
