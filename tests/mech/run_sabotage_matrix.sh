@@ -991,6 +991,14 @@ A sabotage definition (tests/mech/sabotages/S<NN>_*.sh) sets:
                          alternation inside it needs no escaping.
     SAB_REQUIRE          instrument requirements, closed vocabulary: `asan`.
                          Unsatisfiable => ANOMALY, never UNDETECTED.
+    SAB_FAMILY           OPTIONAL: the kit CPU family (a family the kit
+                         lists, `--list-cpu-targets`) whose host alone can run the
+                         row's detectors. On a host of ANOTHER family the row's
+                         reach still runs (text-only probes are host-free), its
+                         suites do not: the row reads SKIPPED-other-family,
+                         counted in the trailer, never UNDETECTED (R-48's
+                         design note §8.3; r224 CHECK-5). The host's family is the kit's
+                         own (`pcrec --list-cpu-targets`' `host` row).
 
   Failing a reach check is the verdict UNREACHED: the row does NOT build or
   run its sabotaged tree, the headline counts it, and it is RED unless the
@@ -1192,6 +1200,26 @@ if [ "$needs_clean" -eq 1 ] && [ "$CLEAN_REUSED" -eq 0 ]; then
     echo "reach reference: clean tree built at $SHA ($CLEAN_TREE)"
     echo
 fi
+
+# ---- THE HOST FAMILY, for SAB_FAMILY rows (R-48 unit N3, its note §8.3) ------
+# Read ONCE, from the kit's own answer (`--list-cpu-targets`, the family row
+# marked `host`: r224 SLOT-4's one probe, spelled for a shell with only a
+# pcrec binary), and only when some selected row declares SAB_FAMILY. The
+# clean tree's binary first, else the checkout's; neither is a FATAL (a row
+# that cannot be placed must never read as a skip).
+MECH_HOST_FAMILY=""
+MECH_FAMILIES=""
+for f in "${sab_files[@]}"; do
+    if ( SAB_FAMILY=""; source "$f" >/dev/null 2>&1; [ -n "$SAB_FAMILY" ] ); then
+        fam_bin="${CLEAN_TREE:+$CLEAN_TREE/build/pcrec}"
+        [ -n "$fam_bin" ] && [ -x "$fam_bin" ] || fam_bin="$ROOT_DIR/build/pcrec"
+        [ -x "$fam_bin" ] || { echo "FATAL: a selected row declares SAB_FAMILY and no built pcrec says this host's family (make first)" >&2; exit 2; }
+        MECH_FAMILIES=" $("$fam_bin" --list-cpu-targets | awk -F'\t' '$1 == "family" { printf "%s ", $2 }')"
+        MECH_HOST_FAMILY="$("$fam_bin" --list-cpu-targets | awk -F'\t' '$1 == "family" && $4 == "host" { print $2 }')"
+        echo "host family (kit): ${MECH_HOST_FAMILY:-none}; families:$MECH_FAMILIES"
+        break
+    fi
+done
 
 # ---- THE `encoding` ARM'S CLEAN-TREE BASELINE (chkgaps, 2026-09-25) -------
 #
@@ -1465,6 +1493,7 @@ run_one() {
         SAB_REQUIRE=""
         SAB_EXPECT_REASON=""
         SAB_CATCH_OPTIONAL=""
+        SAB_FAMILY=""
         # shellcheck disable=SC1090
         source "$sab_path"
         for v in SAB_ID SAB_FILE SAB_SUITES SAB_DESC SAB_BEFORE SAB_AFTER; do
@@ -1809,6 +1838,23 @@ run_one() {
             exit 0
         fi
         # ===================== end of the reach block ========================
+
+        # [N3] THE OTHER-FAMILY SKIP (R-48's note §8.3): a row whose detectors run
+        # only on SAB_FAMILY's hosts is not built or run here, and reads as a
+        # counted SKIP, never UNDETECTED. An unknown family is a FATAL.
+        if [ -n "$SAB_FAMILY" ]; then
+            case "$MECH_FAMILIES" in
+            *" $SAB_FAMILY "*) ;;
+            *) echo "FATAL[$(basename "$sab_path")]: SAB_FAMILY '$SAB_FAMILY' is no kit family (${MECH_FAMILIES# })" >&2
+               exit 2 ;;
+            esac
+            if [ "$SAB_FAMILY" != "$MECH_HOST_FAMILY" ]; then
+                printf '%s\t%s\t%s\tNOT-RUN (family)\t%s\tSKIPPED-other-family:%s (row family %s, host %s)\n' \
+                    "$SAB_ID" "$SAB_FILE" "$SAB_DESC" "${reach_joined:-no-reach}" "$SAB_ID" "$SAB_FAMILY" "${MECH_HOST_FAMILY:-none}"
+                [ "$KEEP" = "1" ] || rm -rf "$work"
+                exit 0
+            fi
+        fi
 
         if ! git -C "$ROOT_DIR" archive HEAD | tar -x -C "$tree" 2>"$work/archive.log"; then
             printf '%s\tFATAL\t%s\tgit archive failed, see %s\tNONE\tANOMALY\n' \
@@ -4113,6 +4159,7 @@ oracle_skipped="$(vcount 'SKIPPED-no-oracle')"
 # (skip_arm's `SKIPPED-<class>:<arm>` tokens), never folded into oracle_skipped.
 git_skipped="$(vcount 'SKIPPED-no-git-history')"
 retired_skipped="$(vcount 'SKIPPED-retired')"
+other_skipped="$(vcount 'SKIPPED-other-family')"
 # [MECH-REACH] counted BESIDE undetected/anomalies rather than folded into
 # either: an UNREACHED row is neither "the guards saw it" nor "the guards
 # missed it" -- it is "the witness was not there to look", which is a third
@@ -4170,6 +4217,11 @@ if [ "${git_skipped:-0}" -gt 0 ]; then
     echo "*** those gates contributed nothing to the verdict. The row cell names which arm.        ***"
     vrows 'SKIPPED-no-git-history' | cut -f1 | sed 's/^/    - /'
 fi
+if [ "${other_skipped:-0}" -gt 0 ]; then
+    echo "*** $other_skipped row(s) SKIPPED as OTHER-FAMILY (SAB_FAMILY names a CPU family this host  ***"
+    echo "*** is not): not measured here, counted, never undetected; run them on a host of the family. ***"
+    vrows 'SKIPPED-other-family' | cut -f1,6 | sed 's/^/    - /'
+fi
 if [ "${retired_skipped:-0}" -gt 0 ]; then
     echo "*** $retired_skipped row(s) name a RETIRED gate (RETIRED: banner): it can never run on this ***"
     echo "*** subject, so it contributed nothing; the row's other arms (if any) carry it.        ***"
@@ -4217,7 +4269,7 @@ if [ "$VALIDATE_ONLY" = "1" ]; then
     echo "== mech FIELD VALIDATION COMPLETE: $total definition(s) valid, 0 rows measured, mode=VALIDATE_ONLY =="
     exit 0
 fi
-echo "== mech run COMPLETE: $total rows (unexpected: ${unexpected:-0}, undetected: ${undetected:-0}, unreached: ${unreached:-0}, anomalies: ${anomalies:-0}, oracle-skipped: ${oracle_skipped:-0}, git-skipped: ${git_skipped:-0}, retired-skipped: ${retired_skipped:-0}) at $SHA =="
+echo "== mech run COMPLETE: $total rows (unexpected: ${unexpected:-0}, undetected: ${undetected:-0}, unreached: ${unreached:-0}, anomalies: ${anomalies:-0}, oracle-skipped: ${oracle_skipped:-0}, git-skipped: ${git_skipped:-0}, retired-skipped: ${retired_skipped:-0}, other-family-skipped: ${other_skipped:-0}) at $SHA =="
 
 # A MISMATCHED EXPECTATION FAILS THE RUN. Before this field the script exited
 # 0 with the finding printed, because an UNDETECTED row was a fact to read
