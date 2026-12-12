@@ -7438,6 +7438,25 @@ def c6n_selftest(row, rundir, drills=True):
             "Darwin control: %s (ns %s, attempts %d, void %d, %d attempt lines)" % (what, ns, q.attempts, q.voids, len(lines)))
     row(c6n_niv_max([0, 0]) == 2 and c6n_niv_max([3, 1]) == 6 and c6n_niv_max([50]) == NIVCSW_CAP,
         "MEASURE-1 NIVCSW_MAX is calibrated (max(2, 2 x the calibration's max), capped at %d), not a fixed 20" % NIVCSW_CAP)
+    # the launch order (a): V-body is an arm of every C6N cell and launches in every round, like the other three
+    lo = launch_order(cells(cards=("C6N",)))
+    grp = cell_groups(cells(cards=("C6N",)))
+    row(len(lo) == len(grp) * 4 * LAUNCHES and all(sum(1 for c, _r in lo if (c[0], c[1], c[3], c[4]) == k and c[2] == "V-body") == LAUNCHES
+                                                   for k, _cs in grp[:12]),
+        "(a) launch_order: %d cells x 4 arms x %d launches = %d, V-body launched LAUNCHES times in every cell" % (len(grp), LAUNCHES, len(lo)))
+    # the Darwin probe's plumbing WITHOUT a clock: the spin program only BUILDS (its output is a speed number: never run here),
+    # the probe's parse of its line is read from a stand-in script, loadavg is a status read
+    if IS_DARWIN:
+        sx = c6n_spin_exe(rundir)
+        row(os.path.exists(sx), "(c) the warm-up spin program builds under %s (never run by a drill: its output is a speed)" % os.path.basename(cc_of("on-a64")))
+    fake = os.path.join(rundir, "fake_spin.sh")
+    open(fake, "w").write("#!/bin/sh\necho 'SPIN 1234.5 QOS 0x21 SINK 7'\n")
+    os.chmod(fake, 0o755)
+    got = DarwinProbe(fake).spin(["exe"], ("C6N", "p", "V-N", "r", "on-a64"))
+    row(got == (1234.5, "0x21"), "(b) DarwinProbe.spin parses the program's `SPIN <it/ms> QOS <hex>` line (a stand-in script: %s)" % (got,))
+    if IS_DARWIN:
+        la = c6n_loadavg()
+        row(isinstance(la, float) and la >= 0, "the Darwin loadavg read parses `sysctl -n vm.loadavg` (%.2f)" % la)
     # ---- the RECORD through its reader: constructed records, each read by cmd_c6ndecide ITSELF
     def read(name, **kw):
         path = os.path.join(sd, name + ".tsv")
