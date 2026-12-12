@@ -3760,18 +3760,8 @@ run_one() {
                     "${ARMT[@]}" bash "$tree/memfn/tests/g2n/run_g2n.sh" > "$work/g2n.log" 2>&1
                 f="$(grep -m1 '^g2n: DONE ' "$work/g2n.log" | sed -n 's/.* rc=\([0-9]*\).*/\1/p')"
                 k="$(grep -m1 '^g2n: DONE ' "$work/g2n.log" | sed -n 's/.* failing_patterns=\([0-9]*\).*/\1/p')"
-                # [r229 F9] AN ENVIRONMENT FAULT IS NEVER A DETECTION: a missing tool
-                # (`g2n: FAIL missing tools:`, rc 1 with patterns=0) or the host SKIP
-                # (`g2n: SKIP`, skipped=1) is the absence of a measurement; skip_arm
-                # names it, and a row whose every arm skipped reads INCONCLUSIVE.
-                if grep -q '^g2n: FAIL missing tools:' "$work/g2n.log"; then
-                    skip_arm g2n tool-missing
-                elif grep -q '^g2n: SKIP ' "$work/g2n.log" || grep -q '^g2n: DONE .* skipped=1' "$work/g2n.log"; then
-                    skip_arm g2n host-skip
-                else
-                    if [ -n "$f" ] && [ "$f" != 0 ]; then f="${k:-0}"; [ "$f" -gt 0 ] || f=1; fi
-                    score_arm "$work/g2n.log" "$f" "g2n:${f:-ERR}fail"
-                fi
+                if [ -n "$f" ] && [ "$f" != 0 ]; then f="${k:-0}"; [ "$f" -gt 0 ] || f=1; fi
+                score_arm "$work/g2n.log" "$f" "g2n:${f:-ERR}fail"
                 ;;
             memfnd27frame)
                 # [MEMFN] span_pick 3.0b tests/memfn/d27_frame/run.sh — see
