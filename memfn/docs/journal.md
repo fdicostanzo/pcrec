@@ -5219,3 +5219,9 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - Text moved verbatim to NOTES.md: verify.py 309 present / 0 missing. src/ and include/ notes went to memfn/NOTES.md, because C16 holds every file in those dirs to a PROVENANCE row.
   - Deviation accepted: per-file rules stay in NOTES.md and are not moved into header comments, so no code or anchor risk.
   - The kit skill's 3 cites of moved memfn/CLAUDE.md sections were repointed to NOTES.md (bc899ebed).
+- 2026-12-12 ~15:40 mechfam ACCEPTED and merged: lane/memfn-neonv = 6425d9a4b (pushed).
+  - The family is judged before reach in both modes; the REACH_ONLY trailer counts other-family-skipped; selftest Sx4 was red on the old runner and is green now (11/11).
+  - Reviewed: the moved block's dropped `rm -rf $work` is right, because $work does not exist yet at the new position.
+  - Main re-queues k1 (the clean 8-row record) and k4 at 6425d9a4b. k5 GREEN (647 s); k6 accepted on main's triage (false red from its own checks: c6n 109/0, x86 plan identical, dry's 42 POOL REFUSED identical in both trees = K187). k2/k3 are queued at e471b38cf.
+  - kitpins (29 walks in 17 files pinned EXACT via tests/lib/populations.tsv; drills red naming counts) is HELD: a standalone Mac run_g2_win.sh fails 2 floors (default loops report 5 < 7, and head-64), with no pin line in the log. The base run at e471b38cf (kitpins' run4.sh, pid 50726, after the lock) decides whether this is pre-existing.
+  - Fix on touch: docs/design/memfn/probes/rowcon/n2_census.sh defaults its lock to /Users/fdicostanzo (mac-path); tests/memfn/proof_meta.h cites moved memfn/CLAUDE.md text.
