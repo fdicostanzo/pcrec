@@ -91,6 +91,20 @@ if printf '%s\n' "$staged" | grep -qE '^docs/dev/(decisions\.md|doc_index/decisi
         rc=1
     fi
 fi
+# (6) sabotage anchors: a source edit can delete the text a sabotage row plants (SAB_BEFORE), and the
+# row then fails mech/test-codegen far from the edit (n2r224 shipped two stale anchors, 2026-12-11).
+# scripts/m6read_check_sab_anchors.py is pure grep (~2.4 s); it judges the WORKING tree, run only when
+# a staged path can move an anchor (sources) or a row (tests/mech/sabotages).
+if printf '%s\n' "$staged" | grep -qE '^(src|cli|lib|memfn/src|tests/mech/sabotages)/'; then
+    if [ ! -f scripts/m6read_check_sab_anchors.py ]; then
+        echo "pre-commit: scripts/m6read_check_sab_anchors.py is missing in this tree; anchor check skipped" >&2
+    elif ! out="$(python3 scripts/m6read_check_sab_anchors.py 2>&1)"; then
+        printf '%s\n' "$out" | grep -E 'NOT FOUND|stale|FAIL' | head -10 >&2
+        echo "pre-commit: a sabotage row's anchor is stale — commit blocked; re-derive it from the live source" >&2
+        echo "pre-commit:   (tests/mech/sabotages/CLAUDE.md), or bypass once with 'git commit --no-verify'." >&2
+        rc=1
+    fi
+fi
 # (4) D205: no NEW file directly under docs/design/ or docs/dev/ (family
 # subdirectory rule; additions only; allowlist + the PCREC_FAMILY_OF_ONE
 # escape live in scripts/check_docs_subdir.sh). Judges the staged name-status.
