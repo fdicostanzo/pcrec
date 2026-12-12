@@ -5238,3 +5238,10 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - FIX-NOW: F1 (the family gate hid S4500-S4504's host-independent reach probes; ruled class shape: the gate decides DETECTION only, and a host-bound reach witness is DECLARED per row, only S4505), F2a/b, F3, F4, F9. DOC: F6, F8, F16. PLAN: F2c, F5 (unlock: an amd64 text/aarch64-syntax detector), F7, F10, F14, F15, F17, as kit backlog rows. NOTED: F11-F13.
   - Lesson (mine): mechfam's fix moved the whole gate instead of narrowing it to the host-bound witness. My review accepted it on the k1 symptom without checking §8.3's "reach runs on every host" intent.
   - Fix lane r229fix (sonnet) launched off 29002f4ba. Then main re-queues k1 + k4 + the mech selftest, diff-checks, and merges PR #5.
+- 2026-12-12 ~17:45 r229fix ACCEPTED and merged: lane/memfn-neonv = b14f05786 (pushed).
+  - F1: SAB_REACH_FAMILY on S4505 alone; the gate decides detection only. F2a: empty/unknown host family FATAL. F2b: Sx5 own-family control from uname. F3: VALIDATE_ONLY without a binary. F4: S4506's probe under the deny. F9: the g2n arm reads SKIPPED-tool-missing/INCONCLUSIVE. DOC F6/F8/F16.
+  - G2-N's runner: a comment-only edit (F8), checked.
+  - Mac: 8 rows clean, REACH_ONLY 8/0.
+  - nocompile_selftest RED is PRE-EXISTING (bc98f6507, pre-N3: 7 FAILs; PR tip: 4). Asked main whether Linux is green.
+  - Main re-queues k1/k4/selftest at b14f05786, diff-checks, then merges PR #5.
+  - PLAN rows to file in the kit backlog (from r229fix_report "Plan rows"): F2c, F5 (unlock: an amd64 text/aarch64-syntax detector), F7, F10, F14, F15, F17, and F8's general skip count.
