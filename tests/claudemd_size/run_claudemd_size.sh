@@ -66,6 +66,12 @@ CLAUDEMD_ROOT="$S" CLAUDEMD_CONVERTED="d/CLAUDE.md" bash "$CHK" --all >/dev/null
 printf 'purpose\n- data.c b.c sub/ a.cc\nsee NOTES.md\n' > "$S/d/CLAUDE.md"
 CLAUDEMD_ROOT="$S" CLAUDEMD_CONVERTED="d/CLAUDE.md" bash "$CHK" --all >"$T/out" 2>&1; check $? 1 "substring-only match must fail"
 grep -q 'file not named: a.c' "$T/out"; check $? 0 "substring-only file named in message"
+# a git-IGNORED entry (__pycache__ beside a python test) is generated, not the guide's file; an untracked
+# one that is NOT ignored still must be named (2026-12-12: 200-guidefmt2-test red on tests/memfn/__pycache__)
+printf 'purpose\n- a.c b.c sub/\nsee NOTES.md\n' > "$S/d/CLAUDE.md"; git -C "$S" init -q; printf '__pycache__/\n' > "$S/.gitignore"; mkdir -p "$S/d/__pycache__"
+CLAUDEMD_ROOT="$S" CLAUDEMD_CONVERTED="d/CLAUDE.md" bash "$CHK" --all >/dev/null 2>&1; check $? 0 "git-ignored subdirectory need not be named"
+mkdir -p "$S/d/gen"
+CLAUDEMD_ROOT="$S" CLAUDEMD_CONVERTED="d/CLAUDE.md" bash "$CHK" --all >"$T/out" 2>&1; check $? 1 "untracked, not-ignored subdirectory must still be named"
 rm -rf "$S"
 
 # --staged judges the staged content

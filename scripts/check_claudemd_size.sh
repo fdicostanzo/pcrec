@@ -74,6 +74,8 @@ shape() {   # relpath bytes  -- prints one finding per line
         if [ -d "$f" ]; then kind=subdirectory; elif [ -f "$f" ]; then kind=file; else continue; fi
         f=$(basename "$f")
         case $f in CLAUDE.md|NOTES.md) continue ;; esac
+        # generated, git-ignored entries (__pycache__, build outputs) are not the guide's files
+        git -C "$root" check-ignore -q -- "$dir/$f" 2>/dev/null && continue
         # whole-token match: not preceded by a name character or '/', not
         # followed by one (a sentence-final '.' is allowed)
         e=$(printf '%s' "$f" | sed 's/[][\.*^$+?(){}|]/\\&/g')
