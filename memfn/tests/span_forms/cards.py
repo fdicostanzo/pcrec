@@ -103,6 +103,24 @@ THE NIGHT (r45_reply rev 11 §3 "the night order"; each step a command, RUNDIR o
                            rows, rows outside the population, a re-time set that the first pass does not owe (or owed and
                            lacks, or holds 1-2 of 3 rows), a launch whose exe is not in its recorded pool, and a re-time
                            that ran a first-pass exe
+  C6-N, THE MAC'S CARDS (NEON V unit N4; docs/design/memfn/neon_v.md §6; c6n_rule.md): C6N (layer on-a64: V-N, H64, H64.b, V-body),
+                           C6Ni (off-a64: the SIMD-off identity checks) and C6Nc (on-a64-clang: the compiler axis), kit-grid@9.
+                           `cells()` omits them (the dev box's population is unchanged); on Darwin `dry` and `time --prepare` default to
+                           them. `dry` adds the V-body text check, the failing-depth histogram (the instrumented reach build) and
+                           arm64 layout proofs; `time RUNDIR --prepare --cards C6N,C6Ni,C6Nc` proves the pools (rounds 0-2:
+                           first pass, re-time, re-read; C6N_DISJOINT) and writes the manifest; `time RUNDIR --dry [--dry-model
+                           tie|exercise|espin|ecore]` runs the Darwin timer with NO clock (warm-up spin, loadavg, calibrated NIVCSW,
+                           the record's attempt/load/ratio/depth lines, the re-time of four arms, the re-read), and a non-dry
+                           `time` is REFUSED while c6n_rule.md's P-core spin reference is an UNMEASURED DEFAULT:
+  c6ndecide RESULTS [REMEASURE]
+                           THE C6-N OUTCOME (c6n_rule.md: TRIGGER, READ, FIRES, POPULATION, NARROW-OR-BLOCK, ARM ADOPTION, ACCEPTANCE,
+                           REFUSED, BUSY) from a `#c6n` record alone; REMEASURE: the narrowed row's re-measure (the FINAL record).
+                           Exit 0 read, 1 a gate failed, 2 refused file, 3 the RUN is REFUSED, 4 TRUNCATED
+  c6selftest [RUNDIR] [--only c6n]
+                           C6's checks of its own (the verdict drills, the RECORD, the timer's record through its reader, check_c6's
+                           plants) and C6-N's rows first (the rule and constants against the code, c6n_drill.py and neon_v.md §9; the
+                           three real patterns; the Darwin control; the RECORD; the drills, one row per mutant). `--only c6n` runs
+                           C6-N's rows alone (pure Python plus pcrec's text; no x86 compile)
   identity H [PATTERNS]    step 3: the lever at H on the FROZEN pcrec-harness against the
                            REBUILT build/pcrec, byte for byte, both encodings, both layers,
                            over the card patterns, the census covers (read from the sweep's own
@@ -374,6 +392,8 @@ def arm_pool(key, layer, arm, retime=0):
         return pool_variants(key, aligns, pool_salt(arm), pool_shift(arm))
     first = {(pre, tuple(fl)) for a in ("V", "V-N") + tuple(POOL_SALT)
              for _v, pre, fl in pool_variants(key, aligns, pool_salt(a), pool_shift(a))}
+    for r_ in range(1, retime):         # C6-N's re-read (round 2) also avoids every earlier round's exes: one exe, one pool
+        first |= {(pre, tuple(fl)) for a in ("V", "V-N") + tuple(POOL_SALT) for _v, pre, fl in arm_pool(key, layer, a, r_)}
     for t in range(REDRAW_MAX):
         pool = pool_variants(key, aligns, pool_salt(arm, retime) + ("|redraw%d" % t if t else ""), pool_shift(arm, retime))
         if not any((pre, tuple(fl)) in first for _v, pre, fl in pool):
@@ -2237,7 +2257,7 @@ def c6_prepare(rundir, sel, patterns, plants):
     os.makedirs(rundir, exist_ok=True)
     fam = "c6n" if all(c in C6N_CARDS for c in sel) else "c6"
     pop = c6_population(sel, patterns)
-    jobs = int(os.environ.get("JOBS", "4"))
+    jobs = jobs_default()
     # 1. the texts: C6's deny and reach check (as `dry`), refused on any failure
     cbad, cn = check_c6(rundir, pop)
     print("cards: time: prepare: C6 deny and reach check: %d (pattern, layer) pairs, failures %d" % (cn, len(cbad)))
@@ -3074,7 +3094,7 @@ def c6n_read(path):
             want = tuple(c6n_fmt(x) for x in c6n_ratios({a: (first[a]["launches"] if first[a]["status"] == "ok" else None)
                                                           for a in arms_of}))
             got = info["ratio"].get(ck)
-            if got is None or tuple(got) != want:
+            if got is None or tuple("-" if x is None else x for x in got) != want:
                 raise SystemExit2("cards: c6ndecide: %s: REFUSED: cell %s's recorded ratios %s are not the rows' %s" % (
                     path, "/".join(ck), got, want))
         out.append(c)
@@ -3340,6 +3360,13 @@ def est_cell_s(cell):
         LAUNCHES * WARMUP_MS / 1000.0 if cell[4] in A64_LAYERS else 0.0)
 
 
+def jobs_default():
+    """The build/gate pool's width: $JOBS, else every CPU (the owner's 2026-11-23 parallelism ruling: a pool sized to nproc;
+    its results are collected in submission order, `ex.map`, so the printed output is identical at any width: JOBS=1 is the
+    serial control; memfn/tests/parpool.py is the process pool of `selftest`, whose units are not threads-safe)."""
+    return max(1, int(os.environ.get("JOBS") or os.cpu_count() or 4))
+
+
 def cmd_plan(args):
     parse_args("plan", args, npos=0)
     cl = cells()
@@ -3456,7 +3483,7 @@ def cmd_dry(args):
     if bad_sel:
         raise SystemExit2("cards: dry: unknown card(s) %s (known: %s)" % (",".join(bad_sel), ",".join(x[0] for x in CARDS)))
     cl = cells(cards=sel)
-    jobs = int(os.environ.get("JOBS", "4"))
+    jobs = jobs_default()
     bad, done = [], {}
     # the compiles first, one per (pattern, arm, layer), in parallel; the gates then reuse them
     builds = sorted({(c[1], c[2], c[4], c[0] == "C4") for c in cl})
@@ -3502,6 +3529,10 @@ def cmd_dry(args):
         print("# dry: PARTIAL (--cards %s): the C1-C5 deny checks and the identical-to-I record are the full dry's, not run" % ",".join(sel))
     c6bad, c6n = check_c6(rundir, cl)
     bad += c6bad
+    nbody = len({(c[1], c[4]) for c in cl if c[2] == "V-body"})
+    if nbody:
+        print("# dry: C6-N V-body arm check (a): %d (pattern, layer) pairs: V-body is `--memfn=no-span-vector-q16`'s wrapper + `__body` "
+              "alone, differs from V-N (no level function) and from H64 (it keeps the wrapper); failures in the line below" % nbody)
     if any(c[0] in C6_CARDS + C6N_CARDS for c in cl):
         print("# dry: C6 deny and reach check: %d (pattern, layer) pairs: V and H64 render different text, the deny arm carries no V "
               "text, the site calls V's ONE selector, which calls the family's level (%s) at a SIMD layer (its loop C6_SITE's k at the level's B) and "
@@ -6987,13 +7018,494 @@ def cmd_identity(args):
     return 1 if diff else 0
 
 
+# ---- c6selftest's C6-N rows (NEON V unit N4; neon_v.md §11 N4 row, §13 item 10) ----------------------------------------------
+# The drills of the c6n clauses on constructed outcomes, over C6's own functions and the c6n decider above (the same drills as
+# docs/design/memfn/neon_v/c6n_drill.py's 45, ported to the BUILT rule: that file is the design's evidence, this is the rule's
+# check), ONE ROW PER MUTANT: every drill row names the mutant it kills ([mN]) and the MUTANT PASS re-runs every drill with
+# each mutant (C6N_MUT) and prints one `mutant mN` row, which must read KILLED (a drill turned red) or EQUIVALENT with its reason.
+C6N_MUTANTS = [("m1", "a trigger re-time NOISE no longer fires"), ("m2", "the TRUNCATED/VOID checks dropped from ACCEPTANCE"),
+               ("m3", "TRIGGER 1.05 -> 1.059"), ("m4", "V-body short ignored (rev 2.1: the trigger silently off)"),
+               ("m5", "no served-check on a narrowing"), ("m6", "role tried before the k range (rev 2.1's order)"),
+               ("m7", "a re-time ratio unread (V-body short) does not fire"), ("m8", "a NOT-RUN real-site cell read as TIE"),
+               ("m9", "readability dropped (a NOISE real-site cell read and fired)"),
+               ("m10", "TRUNCATED: LOSS read as NOT READ (rev 2.1's drill, N4-8)"), ("m11", "no re-read of an UNREAD cell"),
+               ("m12", "a re-read's single-pass WIN counted as a WIN"), ("m13", "no arm adoption on a fire (rev 2.1)"),
+               ("m14", "the spin floor not applied"), ("m15", "the BUSY flag read by nobody (MEASURE-1: ACCEPTANCE ignores it)")]
+C6N_EQUIVALENT = {
+    "m5": "in C6's population every role holds a real site and `c6n_k_range` only builds ranges holding a real site's k, so no "
+          "candidate narrowing can serve none: the served-check is unreachable here (it binds on a population with a "
+          "real-site-free role)",
+    "m8": "a NOT-RUN cell always prefixes the verdict TRUNCATED, and ACCEPTANCE needs an untruncated NO LOSS (N4-8), so the UNREAD "
+          "reading of a NOT-RUN real-site cell never decides alone (killed only with m2)"}
+# N4-1's directional whole-search ratios (r214 n4 lens; neon_v.md §13 item 12): V-N / H64 and V-body / H64 per real-site cell
+C6N_MEAS = {("c6_hex32", "hit-dense"): (0.1034 / 0.4968, 0.4960 / 0.4968), ("c6_hex32", NMI): (1.486 / 4.740, 4.738 / 4.740),
+            ("c6_hex32", "miss-heavy"): (0.2011 / 0.2215, 0.2223 / 0.2215), ("c6_hex32", "random"): (0.1159 / 0.1171, 0.1171 / 0.1171),
+            ("c6_hexb32", "hit-dense"): (0.2014 / 0.6216, 0.6238 / 0.6216), ("c6_hexb32", NMI): (1.245 / 1.483, 1.483 / 1.483),
+            ("c6_hexb32", "miss-heavy"): (0.2028 / 0.2141, 0.2127 / 0.2141), ("c6_hexb32", "random"): (0.1173 / 0.1189, 0.1185 / 0.1189),
+            ("c6_dig32", "hit-dense"): (0.0959 / 0.2570, 0.2497 / 0.2570), ("c6_dig32", "near-miss"): (1.214 / 3.999, 3.996 / 3.999),
+            ("c6_dig32", "miss-heavy"): (0.5827 / 0.5321, 0.5309 / 0.5321), ("c6_dig32", "random"): (0.7242 / 0.6431, 0.6473 / 0.6431)}
+
+
+def c6n_drills(drill):
+    """Every c6n drill, as `drill(name, got, want)` calls (want: the prefix the reading must start with); returns the three
+    final outcomes {A, G, N4-3b}. Reads C6N_MUT (the mutant under test)."""
+    J = [1.000, 1.005, 0.995, 1.0025, 0.9975]          # 0.5 % launch noise, deterministic
+    LAYER_, CARD_ = "on-a64", C6N_GATED
+    timed = [r for r in REGIMES if r not in APPROX]
+
+    def regimes(pat):
+        role, k = C6_SITE[pat]
+        return timed + ([NMI] if role == "window" and k + 1 <= 255 else [])
+
+    def ncalls(pat, reg):
+        role, k = C6_SITE[pat]
+        return 0 if (role == "window" and k <= 32 and reg == "near-miss") else 1000      # C6's named N/A cut
+    L_ = lambda f, j=J: [f * x for x in j]            # noqa: E731
+
+    def arms(v, h=1.0, hb=1.0, vb=1.0, vj=J, vbn=None):
+        a = {"V": L_(v, vj), "H64": L_(h), "H64.b": L_(hb), "Vbody": L_(vb)}
+        if vbn is not None:
+            a["Vbody"] = a["Vbody"][:vbn]                  # V-body short of LAUNCHES (CPU-QUIET voids)
+        return a
+
+    def build(spec, retime=None, reread=None, notrun=()):
+        """spec(pat, reg) -> arms (first pass). retime / reread (pat, reg) -> arms (None: not run), given ONLY where the rule
+        schedules one (c6n_owes / c6n_unread_first, the writer's own functions); default: the first pass's factors re-drawn."""
+        out = []
+        for p in C6_REAL + C6_BOUND:
+            for r in regimes(p):
+                c = {"key": (CARD_, p, r, LAYER_), "pat": p, "calls": ncalls(p, r), "run": (p, r) not in notrun, "arms": spec(p, r)}
+                if c["run"] and c["calls"] and c6n_owes(c):
+                    c["retime"] = (retime or spec)(p, r)
+                if c["run"] and c["calls"] and c6n_unread_first(c):
+                    rr = (reread or spec)(p, r)
+                    if rr is not None:
+                        c["reread"] = rr
+                out.append(c)
+        return out
+    one = {"key": (CARD_, "c6_hex32", "random", LAYER_), "pat": "c6_hex32", "calls": 1000, "run": True, "arms": arms(1.06)}
+    fires = lambda c: "FIRES" if c6n_fires(c) else "not fired"       # noqa: E731
+    # ---- N34-1: a 1.06 real-site TIE is re-timed and FIRES ---------------------------------------------------------------
+    rd = c6_cell(dict(one))[0]
+    drill("N34-1 C6's own RE-TIME on a 1.06 real-site cell (reading %s)" % rd, "OWES" if c6_owes(one["arms"]) else "NO RE-TIME",
+          "NO RE-TIME")
+    drill("N34-1 c6n RE-TIME on the same cell", "OWES" if c6n_owes(one) else "NO RE-TIME", "OWES")
+    one["retime"] = arms(1.06)
+    drill("N34-1 the 1.06 TIE, re-time reproduces 1.06", fires(one), "FIRES")
+    one["retime"] = arms(1.00)
+    drill("N34-1 the 1.06 TIE, re-time reads 1.00", fires(one), "not fired")
+    del one["retime"]
+    drill("N34-1 the 1.06 TIE, re-time NOT-RUN (fail closed)", fires(one), "FIRES")
+    syn = {"key": (CARD_, "c6_hex1001", "random", LAYER_), "pat": "c6_hex1001", "calls": 1000, "run": True, "arms": arms(1.06)}
+    drill("N34-1 a 1.06 SYNTHETIC cell (the trigger is real-site only)", "OWES" if c6n_owes(syn) else "NO RE-TIME", "NO RE-TIME")
+    # ---- r214 N4-5: the rows no rev 2.1 drill moved (each names the mutant it kills) ---------------------------------------
+    bi = [1.0, 1.0, 2.5, 2.5, 2.5]
+    one["retime"] = arms(1.0, vj=[1.0, 1.0, 1.0, 0.4, 0.4])          # NOISE (spread 0.6), its median 1.00
+    drill("N4-5 [m1] the 1.06 TIE, re-time NOISE (bimodal, median 1.00) fires (fail closed)", fires(one), "FIRES")
+    one["retime"] = arms(1.06, vbn=4)
+    drill("N4-5 [m7] the 1.06 TIE, re-time with V-body short (ratio unread) fires", fires(one), "FIRES")
+    for f, w in ((1.05, "not fired"), (1.051, "FIRES")):
+        drill("N4-5 [m3] the TRIGGER boundary: %.3f reproduced" % f, fires(dict(one, arms=arms(f), retime=arms(f))), w)
+    # ---- N34-6: V-body 4 % faster than H64 hides an 8 % V-N regression from a V-N/H64 trigger ------------------------------
+    h = build(lambda p, r: arms(1.04, vb=0.96) if p in C6_REAL else arms(1.0))
+    nf = sum(1 for c in h if c6n_fires(c))
+    drill("N34-6 drill H (V-N 1.04 x H64, V-body 0.96 x H64 at every real cell)", "FIRES at %d" % nf if nf else "silent", "FIRES at")
+    # ---- N34-5 / N4-7: an unread real-site cell, its one re-read ------------------------------------------------------------
+    def nspec(p, r):
+        if p == "c6_hex32" and r == "random":
+            return arms(1.0, vj=bi)
+        return arms(0.80) if p in C6_REAL else arms(1.0)
+    ns = build(nspec)
+    c = next(x for x in ns if x["key"][1:3] == ("c6_hex32", "random"))
+    drill("N34-5 a bimodal real-site cell (C6 reading %s, trigger ratio %.2f)" % (c6_cell(c)[0], c6n_tratio(c["arms"])),
+          fires(c), "not fired")
+    drill("N34-5 [m9] acceptance with that cell UNREAD after its re-read (still bimodal)", c6n_outcome(ns)[0],
+          "NOT ACCEPTED: 1 real-site cell(s) UNREAD")
+    rr = build(nspec, reread=lambda p, r: arms(0.80))
+    drill("N4-7 [m11] the same cell re-read once on a fresh pool (0.80: a single-pass WIN reads TIE)", c6n_outcome(rr)[0],
+          "ACCEPTED (11 real-site WIN)")
+
+    def wspec(p, r):                                    # every real cell a TIE but one, unread on its first pass
+        if p == "c6_hex32" and r == "hit-dense":
+            return arms(0.5, vj=bi)
+        return arms(1.0)
+    drill("N4-7 [m12] the only real-site WIN is a re-read's single pass", c6n_outcome(build(
+        wspec, reread=lambda p, r: arms(0.5)))[0], "NOT ACCEPTED: no real-site WIN")
+    drill("N4-7 a re-read reading 1.10 x H64 fires (one pass, fail closed)", c6n_outcome(build(
+        nspec, reread=lambda p, r: arms(1.10)))[0], "NOT ACCEPTED: trigger FIRES at 1")
+    hs = build(lambda p, r: arms(0.80, hb=1.30) if (p, r) == ("c6_hexb32", "random") else (arms(0.80) if p in C6_REAL else arms(1.0)))
+    drill("N4-5 a HARNESS real-site cell (A/A 1.30, re-read alike) is UNREAD", c6n_outcome(hs)[0],
+          "NOT ACCEPTED: 1 real-site cell(s) UNREAD")
+    nr = build(lambda p, r: arms(0.80) if p in C6_REAL else arms(1.0), notrun={("c6_dig32", "random")})
+    drill("N4-5 [m2] a NOT-RUN real-site cell (window cut)", c6n_outcome(nr)[0], "NOT ACCEPTED (verdict TRUNCATED: NO LOSS)")
+    nrs = build(lambda p, r: arms(0.80) if p in C6_REAL else arms(1.0), notrun={("c6_hex1001", "random")})
+    drill("N4-8 [m2] a NOT-RUN synthetic cell: ACCEPTANCE needs an untruncated NO LOSS", c6n_outcome(nrs)[0],
+          "NOT ACCEPTED (verdict TRUNCATED: NO LOSS)")
+    vd = build(lambda p, r: arms(0.80, hb=1.30) if p in C6_BOUND else arms(0.80))
+    drill("N4-5 [m2] an A/A that fails at every synthetic cell", c6n_outcome(vd)[0], "NOT READ (VOID")
+    # ---- N4-4: an unread V-body arm never disables the trigger -------------------------------------------------------------
+    def aspec4(vbn):
+        return lambda p, r: (arms(1.10, vbn=vbn) if p == "c6_dig32" else arms(0.80) if p in C6_REAL else arms(1.0))
+    drill("N4-4 [m4] (a) dig32 V-N 1.10 x H64, V-body short at first pass and re-read", c6n_outcome(build(aspec4(4)))[0],
+          "NOT ACCEPTED: 4 real-site cell(s) UNREAD")
+    drill("N4-4 (a') the same, V-body read on the re-read", c6n_outcome(build(aspec4(4), reread=aspec4(None)))[0],
+          "FIRES at 4 -> ARM 1: NARROW (role scan")
+    drill("N4-4 (a0) control: V-body read at first pass", c6n_outcome(build(aspec4(None)))[0], "FIRES at 4 -> ARM 1: NARROW (role scan")
+
+    # ---- drill A, rev 2.2: N4-1's MEASURED directional ratios --------------------------------------------------------------
+    def aspec(p, r):
+        if (p, r) in C6N_MEAS:                           # (a window k 31 near-miss is N/A: never read)
+            v, vb = C6N_MEAS[(p, r)]
+            return arms(v, vb=vb)
+        return arms(0.10 if p == "c6_hex1001" else 1.0)
+    a = build(aspec)
+    oa = c6n_outcome(a)[0]
+    drill("drill A (N4-1 measured, directional) [m13] before the arms", oa, "FIRES at 2 -> ARM 1: NARROW (role scan")
+    a1 = build(lambda p, r: arms(1.0) if C6_SITE[p][0] == "scan" else aspec(p, r))      # arm 1: scan role -> __body
+    oa1 = c6n_outcome(a, a1)[0]
+    drill("drill A arm 1 adopted and re-measured (scan role at __body)", oa1, "NARROWED (role scan) -> ACCEPTED (4")
+
+    # ---- drill B (N34-2): 1.06 at every real-site cell, one synthetic WIN ---------------------------------------------------
+    def bspec(p, r):
+        return arms(1.06) if p in C6_REAL else arms(0.10 if p == "c6_hex1001" else 1.0)
+    b = build(bspec)
+    db = c6_decide(b)[(CARD_, LAYER_)]
+    drill("drill B C6's own verdict (W/T/L %d/%d/%d)" % (db["wtl"]["WIN"], db["wtl"]["TIE"], db["wtl"]["LOSS"]), db["verdict"], "NO LOSS")
+    drill("drill B under N34-2 (fires in both roles: arm 1 inadmissible)", c6n_outcome(b)[0], "NOT ACCEPTED: trigger FIRES at 12")
+    b1 = build(lambda p, r: arms(1.0) if p == "c6_dig32" else bspec(p, r))
+    drill("drill B' fires at the window sites only (arm 1 is the scan role: inadmissible)", c6n_outcome(b1)[0],
+          "NOT ACCEPTED: trigger FIRES at 8")
+
+    # ---- drill G (N34-3): a reproduced 1.17 LOSS at the scan real site, window sites WIN -----------------------------------
+    def gspec(p, r):
+        if p == "c6_dig32":
+            return arms(1.17 if r in ("random", "miss-heavy") else 1.0)
+        return arms(0.80) if p in C6_REAL else arms(1.0)
+    g = build(gspec)
+    dg = c6_decide(g)[(CARD_, LAYER_)]
+    drill("drill G C6's own verdict (LOSS cells %s)" % sorted("%s/%s" % k[1:3] for k in dg["loss"]), dg["verdict"], "LOSS")
+    drill("drill G first match, no re-measure yet", c6n_outcome(g)[0], "NARROW (role scan")
+    gn = build(lambda p, r: arms(1.0) if C6_SITE[p][0] == "scan" else gspec(p, r))   # narrowed: scan stretches -> __body
+    og = c6n_outcome(g, gn)[0]
+    drill("drill G first match, narrowed row re-measured", og, "NARROWED (role scan) -> ACCEPTED")
+    drill("drill G' narrowed row still loses at the scan site", c6n_outcome(g, g)[0], "BLOCK")
+
+    def g2spec(p, r):                                   # LOSS in both roles at the real sites: no narrowing applies
+        if p in C6_REAL and r == "random":
+            return arms(1.20)
+        return arms(0.80) if p in C6_REAL else arms(1.0)
+    drill("drill G'' [m5] LOSS in both roles", c6n_outcome(build(g2spec))[0], "BLOCK (LOSS at")
+    drill("N4-8 [m10] drill G'' with one synthetic cell NOT-RUN (TRUNCATED: LOSS)", c6n_outcome(build(
+        g2spec, notrun={("c6_hex1001", "random")}))[0], "BLOCK (LOSS at")
+
+    # ---- N4-3: a synthetic-only LOSS never narrows away a role ------------------------------------------------------------
+    def kspec(loss):
+        return lambda p, r: (arms(1.25) if (p, r) in loss else arms(0.80) if p in C6_REAL else arms(1.0))
+    lb = {("c6_hex1001", "random")}
+    kb = build(kspec(lb))
+    drill("N4-3 [m6] (b) LOSS only at k 1000 (window), every real site WIN", c6n_outcome(kb)[0], "NARROW (k 0..999;")
+    kbn = build(lambda p, r: arms(1.0) if C6_SITE[p][1] >= 1000 else kspec(lb)(p, r))
+    okb = c6n_outcome(kb, kbn)[0]
+    drill("N4-3 (b) the k-range narrowing re-measured", okb, "NARROWED (k 0..999) -> ACCEPTED (12")
+    drill("N4-3 (c) LOSS at k 32 and k 1000", c6n_outcome(build(kspec({("c6_hex33", "random"), ("c6_hex1001", "random")})))[0],
+          "NARROW (k 0..31;")
+    drill("N4-3 (d) LOSS at scan k 24 and window k 1000 (two roles, no real k)", c6n_outcome(build(kspec({
+        ("c6_dig25", "random"), ("c6_hex1001", "random")})))[0], "NARROW (k 25..999;")
+    drill("N4-3 (e) LOSS at window k 1000 in two regimes", c6n_outcome(build(kspec({
+        ("c6_hex1001", "random"), ("c6_hex1001", "hit-dense")})))[0], "NARROW (k 0..999;")
+    drill("N4-3 (f) LOSS at the scan real site AND window k 1000 (no single narrowing: Q-10)", c6n_outcome(build(kspec({
+        ("c6_dig32", "random"), ("c6_hex1001", "random")})))[0], "BLOCK (LOSS at")
+    # ---- N4-6: the spin-rate VOID and REFUSED ------------------------------------------------------------------------------
+    ref = 1.05 * 1e6
+    s = lambda *xs: [x * 1e6 for x in xs]            # noqa: E731
+    drill("N4-6 [m14] a launch whose first attempt spins at 0.35 (E-core), the next at 1.04", str(c6n_spin_launch(s(0.35, 1.04), ref)), "1")
+    drill("N4-6 a launch whose every attempt spins at 0.35", str(c6n_spin_launch(s(0.35, 0.35, 0.35), ref)), "None")
+    drill("N4-6 a run, 4 of 100 attempts void on spin", "REFUSED" if c6n_spin_refused(s(*([0.35] * 4 + [1.04] * 96)), ref) else "run", "run")
+    drill("N4-6 [m14] a run, 6 of 100 attempts void on spin", "REFUSED" if c6n_spin_refused(s(*([0.35] * 6 + [1.04] * 94)), ref)
+          else "run", "REFUSED")
+    drill("N4-6 [m14] a whole run on E-cores", "REFUSED" if c6n_spin_refused(s(*([0.35] * 100)), ref) else "run", "REFUSED")
+    # ---- MEASURE-1: the BUSY flag has a reader (c6n_rule.md QUIET SAMPLE): ACCEPTANCE refuses a BUSY record -------------------
+    ok = build(lambda p, r: arms(0.80) if p in C6_REAL else arms(1.0))
+    drill("MEASURE-1 control: the all-WIN record, not BUSY", c6n_outcome(ok)[0], "ACCEPTED (12 real-site WIN)")
+    drill("MEASURE-1 [m15] the same record with two BUSY cells", c6n_outcome(ok, busy=["C6N/c6_hex32/random/on-a64", "C6N/c6_dig32/random/on-a64"])[0],
+          "NOT ACCEPTED: BUSY: loadavg above LOADAVG_MAX")
+    return {"A": oa1, "G": og, "N4-3b": okb}
+
+
+def c6n_mutant_pass(row):
+    """THE MUTANT PASS (r214 N4-5): each mutant re-runs every drill and must turn one FAIL, or is declared EQUIVALENT with its
+    reason. One `row` per mutant."""
+    global C6N_MUT
+    n_kill = 0
+    for m, what in C6N_MUTANTS:
+        fails = []
+        C6N_MUT = m
+        try:
+            c6n_drills(lambda name, got, want: None if got.startswith(want) else fails.append(name))
+        finally:
+            C6N_MUT = None
+        if m in C6N_EQUIVALENT:
+            row(True, "mutant %s (%s): %d drill(s) FAIL; EQUIVALENT: %s" % (m, what, len(fails), C6N_EQUIVALENT[m]))
+        else:
+            row(bool(fails), "mutant %s (%s): %s" % (m, what, "KILLED by %d drill(s), first: %s" % (len(fails), fails[0]) if fails
+                                                     else "SURVIVES (no drill reads it)"))
+            n_kill += bool(fails)
+    return n_kill
+
+
+def c6n_synth_record(path, cellspec, header=None, attempts=(), loads=(("run", 0.5, 0),), dry=False, ratio_edit=None, extra_lines=(),
+                     end=True, drop_rows=()):
+    """A constructed C6-N record written by the timer's own writers (c6_record_head, c6n_record_extra, row_line,
+    c6n_attempt_line): `cellspec` {(pat, regime): (calls, {arm: factor | None | launches list}, retime {arm: ..} | None)} at the
+    C6N card / on-a64 layer, V-N, H64, H64.b, V-body (the exes are the recorded pools' by launch); `attempts` the spin rates
+    (it/ms) of the record's attempt lines; `loads` [(scope, value, busy)]. Returns nothing."""
+    keys = [(C6N_GATED, p, r, "on-a64") for (p, r) in cellspec]
+    pools = []
+    for p in sorted({k[1] for k in keys}):
+        for a in C6N_ARMS[C6N_GATED]:
+            for rt in (0, 1, 2):
+                pools.append(((p, a, "on-a64", rt), ["%s%02d%d%d" % (hashlib.sha256((p + a).encode()).hexdigest()[:10], rt, v, rt)
+                                                    for v in range(POOL_SIZE)]))
+    pmap = dict(pools)
+    c6_record_head(path, header or c6n_header("0" * 16, "1" * 16, ["on-a64"], "drill"),
+                   [("launches", LAUNCHES), ("pool", POOL_SIZE), ("dry", int(dry)), ("cards", C6N_GATED)],
+                   [(k, cellspec[(k[1], k[2])][0]) for k in keys], pools)
+    c6n_record_extra(path, [(k, [3, 4, 5]) for k in keys])
+    with open(path, "a") as f:
+        for s, v, b in loads:
+            f.write("load\t%s\t%.3f\t%d\n" % (s, v, b))
+        for i, rate in enumerate(attempts):
+            f.write(c6n_attempt_line("first", keys[0], "V-N", i % 3, rate, "0x21", c6n_core(rate, 1e6), 0, "-"))
+
+        def rows(pname, rt, k, spec):
+            for a in C6N_ARMS[C6N_GATED]:
+                x = spec.get(a)
+                cell = (k[0], k[1], a, k[2], k[3])
+                if (pname, k, a) in drop_rows:
+                    continue
+                if x == "notrun":
+                    f.write(pname + "\t" + row_line(cell, "notrun", note="not started"))
+                elif x is None:
+                    f.write(pname + "\t" + row_line(cell, "void", note="no valid launch"))
+                else:
+                    ls = x if isinstance(x, list) else [x * j for j in (1.0, 1.005, 0.995, 1.0025, 0.9975)]
+                    f.write(pname + "\t" + row_line(cell, "ok", ls, variants=[i % POOL_SIZE for i in range(len(ls))],
+                                                    exes=[pmap[(k[1], a, "on-a64", rt)][i % POOL_SIZE] for i in range(len(ls))]))
+        for k in keys:
+            calls, first, again = cellspec[(k[1], k[2])]
+            if calls:
+                rows("first", 0, k, first)
+                if again:
+                    rows("retime", 1, k, again)
+        for k in keys:
+            calls, first, _again = cellspec[(k[1], k[2])]
+            if calls:
+                r = c6n_ratios({a: (None if first.get(a) is None or first.get(a) == "notrun" else
+                                    (first[a] if isinstance(first[a], list) else [first[a] * j for j in (1.0, 1.005, 0.995, 1.0025, 0.9975)]))
+                                for a in C6N_ARMS[C6N_GATED]})
+                f.write("ratio\t%s\t%s\n" % ("\t".join(k), "\t".join(c6n_fmt(x) for x in (ratio_edit or (lambda z: z))(r))))
+        for x in extra_lines:
+            f.write(x)
+    if end:
+        c6_record_end(path, [("status", "complete")])
+
+
+def c6n_selftest(row, rundir, drills=True):
+    """C6-N's rows of `c6selftest` (neon_v.md §11 N4, §13 item 10; no clock, no box beyond pcrec's text): the rule's shas and
+    constants against the code, c6n_drill.py and neon_v.md §9 (MEASURE-2), the three real patterns by text (MEASURE-3), the Darwin
+    probes' logic, the RECORD through its reader, the drills and the mutant pass, one row per mutant."""
+    import contextlib, io
+    # ---- the rule's shas and constants (MEASURE-2: the rule, the code, the drill file and the register, mechanically)
+    row(re.fullmatch(r"[0-9a-f]{16}", C6N_RULE_SHA) and C6N_RULE_SHA not in (C6_RULE_SHA, C6_RULE_710_RECORDED),
+        "c6n_rule.md's block sha %s, computed from the file (c6_rule.md's %s, 710's %s)" % (C6N_RULE_SHA, C6_RULE_SHA, C6_RULE_710_RECORDED))
+    want = {"FLOOR_MIN": 0.15, "SPREAD_MAX": 0.30, "AA_VOID_MAX": 0.05, "READABLE_MIN": 0.5, "TRIGGER": 1.05, "WARMUP_MS": 300.0,
+            "SPIN_FLOOR": 0.7, "SPIN_VOID_MAX": 0.05, "LOADAVG_MAX": 2.0, "NIVCSW_CAP": 20.0, "LAUNCHES": 5.0}
+    row(C6N_CONST == want, "MEASURE-2 the c6n rule's CONSTANTS clause parses to the pinned set %s" % sorted(C6N_CONST.items()))
+    row(all(C6N_CONST[k] == C6_CONST[k] for k in C6_CONST) and int(C6N_CONST["LAUNCHES"]) == LAUNCHES,
+        "MEASURE-2 the c6n rule restates C6's four constants and LAUNCHES unchanged (%s)" % C6_CONST)
+    row((TRIGGER, WARMUP_MS, SPIN_FLOOR, SPIN_VOID_MAX, LOADAVG_MAX, NIVCSW_CAP) == (1.05, 300, 0.7, 0.05, 2.0, 20),
+        "MEASURE-2 the code's module constants ARE the rule's (read from its clause): %s" % str(
+            (TRIGGER, WARMUP_MS, SPIN_FLOOR, SPIN_VOID_MAX, LOADAVG_MAX, NIVCSW_CAP)))
+    drillf = os.path.join(TREE, "docs", "design", "memfn", "neon_v", "c6n_drill.py")
+    dt = open(drillf).read() if os.path.exists(drillf) else ""
+    lit = {m.group(1): float(m.group(2)) for m in re.finditer(r"^([A-Z_]+)\s*=\s*([0-9.]+)\b", dt, re.M)}
+    row(all(lit.get(k) == C6N_CONST[k] for k in ("TRIGGER", "SPIN_FLOOR", "SPIN_VOID_MAX")),
+        "MEASURE-2 the constants equal docs/design/memfn/neon_v/c6n_drill.py's literals (TRIGGER %s, SPIN_FLOOR %s, SPIN_VOID_MAX %s)" % (
+            lit.get("TRIGGER"), lit.get("SPIN_FLOOR"), lit.get("SPIN_VOID_MAX")))
+    nv = open(os.path.join(TREE, "docs", "design", "memfn", "neon_v.md")).read()
+    reg = nv[nv.index("## 9. Constants register"):nv.index("## 10. The three standing questions")]
+    got9 = {"TRIGGER": re.search(r"the real-site trigger ratio ([0-9.]+) \(TRIGGER\)", reg),
+            "SPIN_VOID_MAX": re.search(r"SPIN_VOID_MAX ([0-9.]+) \(", reg),
+            "SPIN_FLOOR": re.search(r"the ([0-9.]+)x spin-rate floor", reg),
+            "WARMUP_MS": re.search(r"Darwin warm-up \(([0-9]+) ms\)", reg)}
+    row(all(m and float(m.group(1)) == C6N_CONST[k] for k, m in got9.items()),
+        "MEASURE-2 the constants equal neon_v.md §9's register (%s)" % ", ".join("%s %s" % (k, m.group(1) if m else None) for k, m in got9.items()))
+    # ---- MEASURE-3: the three real patterns, by text
+    blk = rule_block(C6N_RULE_FILE)
+    mr = re.search(r"The REAL sites are exactly three patterns, each at\n\s+k 31 and width 32: `([^`]+)` \(window\), `([^`]+)` with "
+                   r"--features all \(window\) and `([^`]+)` \(scan\)", blk)
+    row(bool(mr) and list(mr.groups()) == [PATTERNS[p][0] for p in C6_REAL] and len(C6_REAL) == 3
+        and all(C6_WIDTH[p] == 32 and C6_SITE[p][1] == 31 for p in C6_REAL)
+        and [C6_SITE[p][0] for p in C6_REAL] == ["window", "window", "scan"],
+        "MEASURE-3 the rule's three real patterns %s are C6_REAL's %s (width 32, k 31, window/window/scan)" % (
+            list(mr.groups()) if mr else None, [PATTERNS[p][0] for p in C6_REAL]))
+    # ---- the P-core reference placeholder (D149) and the layer / arm tables
+    ref, dflt = c6n_spin_ref()
+    row(dflt and ref == 1000000, "the P-core spin reference is an UNMEASURED DEFAULT: %d it/ms (the timing run replaces it)" % ref)
+    row(c6n_refusal({"ref": ref, "ref_default": True, "attempts": [ref], "busy_start": False}) and
+        not c6n_refusal({"ref": ref, "ref_default": False, "attempts": [ref], "busy_start": False}),
+        "REFUSED: a run under the UNMEASURED DEFAULT: reference is refused, a measured one is not")
+    row(arm_flags("V-body") == (PCREC, ["--memfn=no-span-vector-q16"]) and arm_flags("V-N") == (PCREC, [])
+        and arm_flags("H64") == (PCREC, ["--memfn=no-span-vector"]) and arm_flags("H64.b") == arm_flags("H64"),
+        "(a) arm_flags: V-body is the q16 deny, V-N the default compile, H64.b H64's text")
+    row(layer_flags("on-a64") == [SIMD_A64] and layer_flags("off-a64") == [] and layer_flags("on-a64-clang") == [SIMD_A64]
+        and cc_of("on-a64-clang") == CLANG and cc_of("on-a64") == CC and layer_target("on-a64") == "armv8-a" and layer_target("off-a64") is None,
+        "(a) the layer rows on-a64, off-a64, on-a64-clang: flags, compilers, targets")
+    row(all(c[0] not in C6N_CARDS for c in cells()) and {c[2] for c in cells(cards=("C6N",))} == set(C6N_ARMS["C6N"])
+        and {c[2] for c in cells(cards=("C6Ni", "C6Nc"))} == {"V-N", "H64"}
+        and {c[4] for c in cells(cards=C6N_CARDS)} == set(A64_LAYERS),
+        "(a) cells(): the default population omits the a64 cards (the dev box's x86 rows are unchanged); the cards name V-N/H64/H64.b/V-body on-a64 and V-N/H64 at off-a64 and on-a64-clang")
+    row(all(("C6N", p, r, "on-a64") in {(c[0], c[1], c[3], c[4]) for c in cells(cards=("C6N",))} and
+            ("C6Nc", p, r, "on-a64-clang") in {(c[0], c[1], c[3], c[4]) for c in cells(cards=("C6Nc",))} for p, r in C6N_EMITTED1),
+        "(f) the EMITTED-1 declared cells (gcc-16 whole-search at K 31, hit-sparse: %s) are cells of C6N and of C6Nc" % " ".join(
+            "%s/%s" % pr for pr in C6N_EMITTED1))
+    pairs = {x for pr in C6N_DISJOINT for x in pr}
+    row(set(C6N_ARMS["C6N"]) == {a for a, _r in pairs} and {rt for _a, rt in pairs} == {0, 1, 2} and
+        (("V-body", 0), ("V-body", 1)) in C6N_DISJOINT and (("V-body", 0), ("V-body", 2)) in C6N_DISJOINT and
+        (("V-N", 0), ("V-N", 2)) in C6N_DISJOINT,
+        "(a) C6N_DISJOINT: V-body joins (its own re-time and re-read pairs), every arm's re-read pool against its first pass")
+    # pool wiring: V-body's pool is its own, round 2 shares no exe with rounds 0/1 (a synthetic text key per arm)
+    ex = {}
+    for a in ("V-N", "H64", "H64.b", "V-body"):
+        for rt in (0, 1, 2):
+            ex[(a, rt)] = {(pre, tuple(fl)) for _v, pre, fl in arm_pool("textkey-" + ("x" if a in ("H64", "H64.b") else a), "on-a64", a, rt)}
+    row(all(not (ex[(a, 2)] & ex[(a, rt)]) for a in ("V-N", "H64", "H64.b", "V-body") for rt in (0, 1)) and
+        not (ex[("H64", 0)] & ex[("H64.b", 0)]),
+        "(a) the pools: every arm's round-2 (re-read) exes are new beside rounds 0 and 1; H64.b's pool is H64's complement")
+    # ---- (c) the failing-depth instrument: planted on the real text's block loop, read exactly, refused when unreadable
+    art = artifact(rundir, "c6_dig32", "V-N", "on-a64")
+    v = open(art, "rb").read().decode("latin-1")
+    inst = depth_instrument(v)
+    row(inst is not None and inst[1] == 2 and inst[0].count("c6_depth[") == 3,
+        "(c) depth_instrument plants a counter at each failure point of V-N's block loop (k 31, B 16: 2 blocks + HIT, %s)" % (
+            None if inst is None else "%d slots" % (inst[1] + 1)))
+    sc = open(artifact(rundir, "c6_dig32", "V-N", "off-a64"), "rb").read().decode("latin-1")
+    row(depth_instrument(sc) is None, "(c) a SIMD-off layer's text has no block loop: no histogram ('-' in the record)")
+    try:
+        depth_instrument(v.replace("i += 16) if (!", "i += 8) if (!"))
+        bad = True
+    except RuntimeError:
+        bad = False
+    row(not bad, "(c) a block loop whose step is not its bound B is REFUSED by the instrument, never timed unread")
+    # ---- check_c6n_body: the V-body arm's text, and its plants
+    vn = open(art, "rb").read()
+    vb = open(artifact(rundir, "c6_dig32", "V-body", "on-a64"), "rb").read()
+    h = open(artifact(rundir, "c6_dig32", "H64", "on-a64"), "rb").read()
+    row(not check_c6n_body([("c6_dig32", "on-a64", vn, vb, h)]) and not check_c6_texts([("c6_dig32", "on-a64", vn, h)])[0],
+        "(a) check_c6 control: V-N / V-body / H64's real a64 texts read clean")
+    for what, args in (("V-body is V-N's text (the q16 deny ignored)", (vn, vn, h)), ("V-body is H64's text (the wrapper lost)", (vn, h, h)),
+                       ("V-body carries the level function", (vn, vb + vn, h))):
+        b = check_c6n_body([("c6_dig32", "on-a64") + args])
+        row(bool(b), "(a) check_c6n_body plant %s: RED (%s)" % (what, b[0] if b else "no failure"))
+    # ---- Darwin probe logic (no clock, a scripted probe): the control's attempts, voids, REFUSED inputs
+    class Scripted:
+        def __init__(self, spins, nivs=(0,)):
+            self.spins, self.nivs, self.i = list(spins), list(nivs), 0
+
+        def loadavg(self):
+            return 0.5
+
+        def spin(self, argv, cell):
+            r = self.spins[min(self.i, len(self.spins) - 1)]
+            self.i += 1
+            return r * 1e6, "0x21"
+
+        def measure(self, argv, cell, env):
+            return 1.0, self.nivs[min(self.i - 1, len(self.nivs) - 1)], 0.05
+    sd = os.path.join(rundir, "c6ndrill")
+    os.makedirs(sd, exist_ok=True)
+    cellk = ("C6N", "c6_hex32", "H64", "random", "on-a64")
+    for what, pr, want_ns, want_att, want_void in (("an E-core draw (0.35) then a P-core one (1.04): valid on the second", Scripted([0.35, 1.04]), 1.0, 2, 1),
+                                                   ("three E-core draws: the arm falls short", Scripted([0.35, 0.35, 0.35]), None, 3, 3),
+                                                   ("a P-core draw with 99 involuntary switches: void, the retry valid", Scripted([1.04, 1.04], nivs=(99, 0)), 1.0, 2, 1)):
+        pth = os.path.join(sd, "ctl.tsv")
+        open(pth, "w").close()
+        q = C6nControl(pr, pth, 1.05e6)
+        q.niv_max, q.t_cal, q.pass_ = 2, 0.05, "first"
+        ns = q.launch(["exe"], cellk, {})
+        lines = [x for x in open(pth) if x.startswith("attempt")]
+        row(ns == want_ns and q.attempts == want_att and q.voids == want_void and len(lines) == want_att,
+            "Darwin control: %s (ns %s, attempts %d, void %d, %d attempt lines)" % (what, ns, q.attempts, q.voids, len(lines)))
+    row(c6n_niv_max([0, 0]) == 2 and c6n_niv_max([3, 1]) == 6 and c6n_niv_max([50]) == NIVCSW_CAP,
+        "MEASURE-1 NIVCSW_MAX is calibrated (max(2, 2 x the calibration's max), capped at %d), not a fixed 20" % NIVCSW_CAP)
+    # ---- the RECORD through its reader: constructed records, each read by cmd_c6ndecide ITSELF
+    def read(name, **kw):
+        path = os.path.join(sd, name + ".tsv")
+        spec = kw.pop("spec", None) or {("c6_hex32", "random"): (1000, {"V-N": 1.0, "H64": 1.0, "H64.b": 1.0, "V-body": 1.0}, None)}
+        c6n_synth_record(path, spec, **kw)
+        buf, rc = io.StringIO(), None
+        try:
+            with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+                rc = cmd_c6ndecide([path])
+        except SystemExit as e:
+            rc = e.code
+        return rc, buf.getvalue()
+    arms1 = {"V-N": 1.0, "H64": 1.0, "H64.b": 1.0, "V-body": 1.0}
+    rc, out = read("ok", dry=True)
+    row(rc == 0 and "C6N cell c6_hex32/random" in out and "V-N/H64 1.000000, V-N/V-body 1.000000, H64.b/H64 1.000000" in out and "depth 3,4,5" in out,
+        "(b) RECORD: a constructed record is read; the cell's V-N/H64, V-N/V-body and H64.b/H64 and its depth histogram print")
+    rc, out = read("ratio_bad", dry=True, ratio_edit=lambda r: (r[0] * 2, r[1], r[2]))
+    row(rc == 2 and "recorded ratios" in out, "(b) RECORD: a record whose `ratio` line is not the rows' is REFUSED (rc %s)" % rc)
+    rc, out = read("hdr_bad", dry=True, header=c6n_header("0" * 16, "1" * 16, ["on-a64"], "drill").replace(C6N_RULE_SHA, "f" * 16))
+    row(rc == 2 and "recorded under rule" in out, "(b) RECORD: a header of another rule sha is refused (rc %s)" % rc)
+    rc, out = read("spin_bad", dry=True, header=c6n_header("0" * 16, "1" * 16, ["on-a64"], "drill").replace("spin=" + C6N_SPIN_SHA, "spin=" + "0" * 16))
+    row(rc == 2 and "warm-up spin" in out, "(b) RECORD: a header naming another warm-up program is refused (rc %s)" % rc)
+    rc, out = read("hdr_missing", dry=True, header="#c6\tfoo=1")
+    row(rc == 2 and "no #c6n RECORD header" in out, "(b) RECORD: a C6 (x86) header is not a C6-N record (rc %s)" % rc)
+    rc, out = read("noend", dry=True, end=False)
+    row(rc == 2 and "no #end" in out, "(b) RECORD: a record without #end is refused (rc %s)" % rc)
+    rc, out = read("unknown", dry=True, extra_lines=["bogus\tline\n"])
+    row(rc == 2 and "unknown line" in out, "(b) RECORD: an unknown line is refused (rc %s)" % rc)
+    spec_owed = {("c6_hex32", "random"): (1000, {"V-N": 1.0, "H64": 1.0, "H64.b": 1.0, "V-body": 1.0}, None)}
+    spec_owe = {("c6_hex32", "random"): (1000, {"V-N": 1.06, "H64": 1.0, "H64.b": 1.0, "V-body": 1.0}, None)}
+    rc, out = read("retime_missing", dry=True, spec=spec_owe)
+    row(rc == 2 and "owes a retime" in out, "(b) RECORD: a 1.06 real-site cell owes its four-arm re-time; a record without it is REFUSED (rc %s)" % rc)
+    spec_owe2 = {("c6_hex32", "random"): (1000, {"V-N": 1.06, "H64": 1.0, "H64.b": 1.0, "V-body": 1.0},
+                                           {"V-N": 1.06, "H64": 1.0, "H64.b": 1.0, "V-body": 1.0})}
+    rc, out = read("retime_ok", dry=True, spec=spec_owe2)
+    row(rc == 0 and "trigger FIRES" in out or "FIRES at" in out, "(b) RECORD: with its re-time the 1.06 cell is read and its trigger FIRES (rc %s: %s)" % (
+        rc, [x for x in out.splitlines() if "outcome" in x]))
+    rc, out = read("ok_nodry")
+    row(rc == 3 and "UNMEASURED DEFAULT:" in out and "no cell is read" in out, "REFUSED: a non-dry record under the placeholder reference reads no cell (rc %s)" % rc)
+    rc, out = read("busy_start", dry=True, loads=(("run", 3.5, 1),))
+    row(rc == 3 and "start sample is BUSY" in out, "REFUSED: a BUSY start sample refuses the run (rc %s)" % rc)
+    rc, out = read("busy_cell", dry=True, loads=(("run", 0.5, 0), ("C6N/c6_hex32/random/on-a64", 4.0, 1)))
+    row(rc == 0 and "BUSY: " in out and "NOT ACCEPTED: BUSY" in out, "MEASURE-1 a BUSY cell prefixes the verdict `BUSY: ` and ACCEPTANCE refuses it (rc %s)" % rc)
+    rc, out = read("spin_ok", dry=True, attempts=[0.35e6] * 4 + [1.04e6] * 96)
+    row(rc == 0, "(b) RECORD: 4 of 100 attempts void on spin reads (rc %s)" % rc)
+    rc, out = read("spin_refused", dry=True, attempts=[0.35e6] * 6 + [1.04e6] * 94)
+    row(rc == 3 and "attempts VOID on spin" in out, "REFUSED: 6 of 100 attempts void on spin: the run is REFUSED, no cell read (rc %s)" % rc)
+    rc, out = read("ecore", dry=True, attempts=[0.35e6] * 10)
+    row(rc == 3 and "10 of 10" in out, "REFUSED: every attempt on E-cores (rc %s)" % rc)
+    # ---- the drills, then ONE ROW PER MUTANT
+    if drills:
+        res = {}
+        c6n_drills(lambda name, got, want: row(got.startswith(want), "c6n drill %s: %s  [want: %s]" % (name, got, want)))
+        n_kill = c6n_mutant_pass(row)
+        row(n_kill == len(C6N_MUTANTS) - len(C6N_EQUIVALENT),
+            "mutant pass: %d mutants killed, %d equivalent, %d survive" % (n_kill, len(C6N_EQUIVALENT), len(C6N_MUTANTS) - len(C6N_EQUIVALENT) - n_kill))
+
+
 def cmd_c6selftest(args):
     """C6's checks of its own (review r79 F2, F5, F8, F10; no clock, no box): the rule files' shas and constants, the VERDICT
     on constructed outcomes (each drill names the clause it reads and must read its stated word), the RECORD header's
     refusals, and, given a RUNDIR (`dry`'s, or built here: 4 pcrec compiles), check_c6's plants, each red, beside its
     unplanted control. Exit 0 only when every row holds."""
-    (rundir,), _opt = parse_args("c6selftest", args)
+    (rundir,), opt = parse_args("c6selftest", args, vflags=("--only",))
     fails, n = [], 0
+    only = opt.get("--only")
+    if only not in (None, "c6n"):
+        raise SystemExit2("cards: c6selftest: --only takes c6n (the Mac's C6-N rows alone: rule, drills, mutants, RECORD) or nothing")
 
     def row(ok, what):
         nonlocal n
@@ -7007,6 +7519,13 @@ def cmd_c6selftest(args):
         "c6_rule.md's block sha %s, computed from the file" % C6_RULE_SHA)
     row(C6_CONST == {"FLOOR_MIN": 0.15, "SPREAD_MAX": 0.30, "AA_VOID_MAX": 0.05, "READABLE_MIN": 0.5},
         "the rule's CONSTANTS clause parses to %s" % C6_CONST)
+    # C6-N's rows (NEON V unit N4): before the x86 card's rows below, which need the dev box's compiler (K187's red is theirs);
+    # `--only c6n` stops after them
+    os.makedirs(rundir, exist_ok=True)
+    c6n_selftest(row, rundir)
+    if only == "c6n":
+        print("c6selftest: %d rows, %d failed (--only c6n)" % (n, len(fails)))
+        return 1 if fails else 0
     # C1-C5's rounds through the time_cells C6 shares (selftest's J2 drill; lane bsu6fix3: it ran only in the 90-minute
     # selftest, so U6's time_cells change broke it unseen)
     selftest_j2(lambda name, ok, line: row(ok, "%s: %s" % (name, line)))

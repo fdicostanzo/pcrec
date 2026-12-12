@@ -28,8 +28,8 @@ Hand-written, append-only by version (a committed row never changes):
   formhash.c's three instances (WINDOW at k 31 / 40 / 31-off: b16, b32, off).
   `kit-grid@9` (NEON V unit N2, `neon_v.md` §6.1): C6-N `span_vector_neon`, V-N against `--memfn=no-span-vector` (and
   V-body, `--memfn=no-span-vector-q16`) at `-fmemfn-simd=armv8-a` on the Mac, under the committed rule
-  `../../tests/span_forms/c6n_rule.md`, UNMEASURED (cards.py's Darwin timing path is unit N4's); dep
-  `kit:form.span-vector-q16`.
+  `../../tests/span_forms/c6n_rule.md`, UNMEASURED (cards.py's Darwin timing path is built, unit N4, never run; the
+  P-core spin reference is an `UNMEASURED DEFAULT:` the timing run replaces); dep `kit:form.span-vector-q16`.
 - `kit-synthetic.tsv` — `kit-synthetic@1` and `@2`: the cards of the synthetic sets
   (@1 is untouched; `kit-synthetic@2` = @1 plus `beta` for the sets' unit row, lane
   setdig: the loader refused sets without a unit row),
