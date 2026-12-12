@@ -5210,3 +5210,8 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - wtprune --apply removed 15 merged, clean worktrees; branchprune --apply removed 13 branches.
   - 29 worktrees are KEPT with uncommitted changes (archrev*, plantfix2, plantri, s3012*, tt6fix, winbuild, wsplitd..3, c0a). Inspecting them is a later, read-only fact-finding item.
   - Not touched: .claude/settings.local.json still allowlists /Users/fdicostanzo paths (permission config: the owner's).
+- 2026-12-12 k1 (300-kit-n34-k1) RED, triaged by main. Two causes:
+  - (1) main's own job greps (fixed at re-queue);
+  - (2) a KIT defect: run_sabotage_matrix.sh judges a row's reach BEFORE its SAB_FAMILY skip, so S4505 (arm64-only witness) read UNREACHED on amd64. CLASS: a family-gated row's reach judged on a host that cannot satisfy it. It breaks the matrix's "other-family counted, never MISSED/UNREACHED" rule. Siblings: 7 SAB_FAMILY rows, 1 affected today.
+  - My N3 review missed it: the Mac could not show it (every arm64 row reaches here), and the lane's design kept reach host-free on purpose.
+  - Fix lane mechfam (sonnet) off e471b38cf: the family is judged first in both modes, the header doc is updated, drilled with an amd64-tagged copy on the Mac. k1/k4 re-queue at its merged sha.
