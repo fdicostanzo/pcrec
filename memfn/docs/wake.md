@@ -19,7 +19,7 @@ The kit manager (`/pcrec-memfn-manager`). Register first: `scripts/session_role 
   - Linux legs OWED, to send at delivery:
     - N1: test-memfn-targets/g2/simdfloor; run_g2_win.sh --v; mech S3535 S3534 S3515 S3525 S3526 S3536 S2996; make test.
     - N0: report §Gates 1-6.
-  - NEXT: N2 (the NEON row; abi event, deny, spec hunks, card) WAITS on main's P1 [MF-INC-LEVEL] lane. Then N3+N4 share a lane, then C6-N timing in a window main clears, then the bench.
+  - NEXT: N2 (the NEON row; abi event, deny, spec hunks, card). P1 passed r220 and is landing; brief N2 on its merge sha. N2 also carries main's gfa-1 (match_api §6.3.10¶15 wording, the duplicate <string.h> at region-less targets) and gfa-2 (target_text.py aside() keyed on t['open']). N3 carries region_placed (write-only since P1: read it, or use pcrec_memfn_target_has_region; the field is dropped in that change). See journal 12-11. Then N3+N4 share a lane, then C6-N timing in a window main clears, then the bench.
   - Sabotage ids S4500-S4519 reserved (none used yet). Q-3 is answered (an Apple-clang LOSS is reported, never blocking: D147 add. 8.2).
 - **lane/memfn-classscan**: the owner's class-run scan STUDY (non-binding). B (the scalar jump) ~30x on text, 250x near-miss, but it LOSES where runs pass. Table-vs-range is labelled MAC-ONLY (owner).
 - **lane/memfn-classjump = lane/classjump @ 72ac356ea**: R-52 [KIT-CLASSJUMP] design rev 1 (four arms; R-52 am. 1-3; R-8 caveat).
