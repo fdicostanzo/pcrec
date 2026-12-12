@@ -299,7 +299,7 @@ on the same branch.
 
 New kit designs (a kernel family, the composer, the planner's move at
 M5, a cascade) answer the standing design questions
-(`docs/design/CLAUDE.md`; memfn/NOTES.md "Standing rules" lists the kit's answers) and
+(`docs/design/CLAUDE.md`; memfn/NOTES.md "The boundary with pcrec" lists the kit's answers) and
 get a D6 adversarial panel of 2-4 read-only critics with distinct
 lenses (correctness/over-read, measurement regime, contract vs pcrec's
 emitters, docs staleness) before build. Consolidate in
