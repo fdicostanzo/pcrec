@@ -8,7 +8,9 @@
 # One trailer line:  g2n: DONE rc=N patterns=.. reach=.. answered_reach=.. ...
 # rc 0 = green; rc 1 = red (a FAIL line, a floor, a missing witness ...).
 # On a host that is not arm64 it prints "g2n: SKIP ..." and the trailer with
-# rc=0 skipped=1: a skip is loud and counted, never a pass.
+# rc=0 skipped=1: a skip is loud in the log; make test's trailer does not
+# count it (it reads the section as run, r229 F8); only the mech g2n arm
+# scores it (a skipped arm, never a detection).
 #
 # Parallel by default: a pool of one job per CPU (xargs -P).  --serial runs
 # the same jobs one at a time; the printed output is identical either way
