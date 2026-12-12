@@ -37,6 +37,16 @@ def read(tree, f, cache):
     return cache[p]
 
 
+def is_prototype(lines, i):
+    """True if the declaration starting at lines[i] ends in `;` before any `{`
+    (a forward prototype, possibly with a multi-line parameter list)."""
+    for L in lines[i:i + 60]:
+        k = re.search(r'[;{]', L)
+        if k:
+            return k.group() == ';'
+    return False
+
+
 def resolve(tree, target, cache):
     """-> (file, lo, hi), 1-based inclusive; exits 2 on an unresolvable target."""
     f, _, spec = target.partition(':')
@@ -53,6 +63,8 @@ def resolve(tree, target, cache):
     pat = re.compile(r'\b' + re.escape(spec) + r'\s*\(')
     for i, L in enumerate(lines):
         if HDR.match(L) and pat.search(L):
+            if is_prototype(lines, i):
+                continue
             for j in range(i, len(lines)):
                 if lines[j].startswith('}'):
                     return f, i + 1, j + 1
