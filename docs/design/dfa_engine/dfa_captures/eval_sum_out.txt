@@ -1,0 +1,36 @@
+rows 820 Counter({'allfixed': 409, 'zeroreg': 217, 'ops': 113, 'out': 78, 'over': 2, 'notcf': 1})
+measured 739
+ allfixed   409  tagged==untagged states: 340
+ zeroreg    217  tagged==untagged states: 88
+ ops        113  tagged==untagged states: 38
+Q2 Moore added states over all measured: total 1207, rows with any 123; ops rows: median 2 p90 14 max 497
+   ops rows moore/mealy ratio median 1.14 p90 1.30 max 1.52; moore/untagged median 2.00 p90 4.49 max 18.67
+   tag states per ops row: median 2 p90 16 max 498; sum moore 10123 sum mealy 8931 sum untagged 2871
+Q4 rows with per-iteration op: 23 self-uniform 2 self-partial 1 multi 22 only-self 1
+   rows with a tag state on a Moore cycle: 23
+    su=0 sp=0 mu=2 tagloop=1 (?:(a){0,2}b)+c
+    su=0 sp=0 mu=2 tagloop=1 ((?:(a){0,2}b)+c)
+    su=0 sp=0 mu=1 tagloop=1 ((a)|b)*c
+    su=0 sp=0 mu=1 tagloop=1 ((a)|b)+a
+    su=0 sp=0 mu=1 tagloop=1 (a(b)?)+
+    su=0 sp=0 mu=2 tagloop=2 (ab{2,3}|cd{1,2})+
+    su=0 sp=0 mu=1 tagloop=1 ((ab)+c)+
+    su=0 sp=0 mu=1 tagloop=1 ((?:a|b*)?)*
+    su=0 sp=0 mu=1 tagloop=1 (b*a*)*
+    su=0 sp=0 mu=1 tagloop=1 (.+?)(\\d+)$
+    su=0 sp=0 mu=2 tagloop=2 (?:(a)|(b))+$
+    su=0 sp=0 mu=1 tagloop=1 ((\\d)|x)+$
+    su=0 sp=0 mu=2 tagloop=2 ((a)|(b))*$
+    su=0 sp=0 mu=1 tagloop=1 (a+|b)*c$
+    su=0 sp=0 mu=2 tagloop=2 ((a+)(b+))+$
+    su=0 sp=0 mu=1 tagloop=1 ((a)|b)*[cd]
+    su=1 sp=0 mu=0 tagloop=1 (?:(?:()|a)+?b)+
+    su=0 sp=0 mu=2 tagloop=2 ((a)|(b))*
+    su=1 sp=0 mu=1 tagloop=2 (a|bb)+
+    su=0 sp=0 mu=2 tagloop=2 ((?<a1>a)|(?<b1>b))*
+    su=0 sp=1 mu=2 tagloop=1 ([^\\\\]+)"\\s*:\\s*
+    su=0 sp=0 mu=1 tagloop=1 ^(([0-9]+[-/])+)+$
+    su=0 sp=0 mu=2 tagloop=1 ^(\\d+\\s*)+$
+Q3 scan-shaped self-loop states (anchored finish): untagged strict rows 86 / span-known rows 202; Moore strict 84 / span-known 196; rows with a head that is also a tag state 2
+   ops rows: untagged span-known heads rows 56, Moore span-known rows 50, lost by tagging 6
+   all measured: rows where tagging loses every span-known head the untagged machine had: 6
