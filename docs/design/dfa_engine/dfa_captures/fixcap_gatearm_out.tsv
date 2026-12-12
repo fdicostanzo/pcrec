@@ -1,0 +1,57 @@
+verdict	reason	groups	how	origin	enc	flags	ncaps	pattern_esc
+unread	escape \4		-	gate:corpus			2	(a)\\400
+unread	escape \p		-	gate:corpus			2	x(\\p{L})y
+unread	escape \P		-	gate:corpus			2	x(\\P{L})y
+unread	escape \p		-	gate:corpus			2	x(\\p{Xwd})y
+unread	escape \P		-	gate:corpus			2	x(\\P{Unknown})y
+admit		S+1..S+2	walk	gate:corpus			2	x([^a])y
+admit		S+1..S+2	walk	gate:corpus			2	x(.)y
+unread	code point > 0x7f		-	gate:corpus			2	x([\\x{80}-\\x{7ff}])y
+unread	code point > 0x7f		-	gate:corpus			2	x([\\x{800}-\\x{ffff}])y
+unread	code point > 0x7f		-	gate:corpus			2	x([\\x{10000}-\\x{10ffff}])y
+admit		S+1..S+2	walk	gate:corpus			2	x([\\x{e0}-\\x{ff}])y
+unread	code point > 0x7f		-	gate:corpus			2	x([a\\x{e9}\\x{4e2d}])y
+admit		S+1..S+2	walk	gate:corpus			2	x((?i)[k\\x{e9}])y
+decline	unset-path	var:unset-path	walk	gate:corpus			2	(?<g>(?!a)\\w)*(?&g)a
+decline	width	var:width	walk	gate:corpus			2	(\\w*)\\b(?1)
+decline	width	var:width	walk	gate:corpus			2	(\\w*?)\\B(?1)
+decline	unset-path	var:unset-path	walk	gate:corpus			2	(?:(a)|b)(?1)
+decline	width	var:width	walk	gate:corpus			2	(a|\\b)+(?1)b
+decline	width	var:width	walk	gate:corpus			2	(?:(?1)a|b)(a*)
+decline	width	var:width	walk	gate:corpus			2	(?<w>\\w+)(?:\\W+(?&w))*\\b
+admit		S+0..S+1	walk	gate:corpus			2	(a)(?1)\\b
+unread	escape \p		-	gate:corpus			2	(\\p{Xwd})
+unread	escape \p		-	gate:corpus			2	(\\p{Xwd})x
+unread	escape \p		-	gate:corpus			3	(\\p{Lowercase}+)(\\p{Uppercase})
+admit		S+0..E-0	walk	gate:corpus			2	([^/]+)$
+admit		E-3..E-0	walk	gate:corpus			2	x{2,5}((?i:cat))
+admit		E-6..E-3	walk	gate:corpus			2	(?:a|bb)?(cat)dog
+admit		S+4..S+7	walk	gate:corpus			2	(?i)stra(\xc3\x9fe)
+admit		S+0..S+3	walk	gate:corpus			2	(.{3})cat
+admit		E-6..E-3	walk	gate:corpus			2	(?:\\Gab|x)(cat)dog
+admit		S+0..S+2	walk	gate:corpus			2	(ab)c?userpass
+decline	unset-path	var:unset-path	walk	gate:corpus			2	(x)?userz
+admit		S+0..S+3	walk	gate:corpus			2	(?i)(cat)s?dog
+decline	unset-path	var:unset-path	walk	gate:corpus			2	(a|aa){0,10}cxyz
+decline	width	var:width	walk	gate:corpus			2	(a|aa|b)+cxyz
+decline	width	var:width	walk	gate:corpus			2	/(phpmyadmin|wp-admin)/[a-z]+\\.php
+admit		S+0..S+3	walk	gate:corpus			2	(cat|DOG)s?
+admit		E-2..E-0	walk	gate:corpus			2	(ab)+
+admit		S+0..S+1	walk	gate:corpus			2	(.)$
+admit		S+0..E-0	walk	gate:corpus			2	(\\x{e9}+)$
+unread	escape \p		-	gate:corpus			2	(\\p{L}+)$
+admit		S+0..E-0	walk	gate:corpus			2	(\\w+)$
+admit		S+0..S+1	walk	gate:corpus			2	(.)\\Z
+admit		E-1..E-0	walk	gate:corpus			2	(a|\\x{e9})+$
+admit		S+0..S+3	walk	gate:corpus			2	(abc)$
+admit		S+0..E-0	walk	gate:corpus			2	(a+)\\z
+admit		S+0..E-0	walk	gate:corpus			2	([a-c]+)$
+admit		S+0..E-0	walk	gate:corpus			2	([^a]+)$
+admit		S+0..E-4	walk	gate:corpus			2	(.*)\\.TXT$
+admit		S+0..S+1	walk	gate:corpus			2	(k)$
+admit		S+0..S+3	walk	gate:corpus			2	(ABC)
+admit		E-1..E-0	walk	gate:corpus			2	(a|B)+
+admit		S+0..S+1	walk	gate:corpus			2	(?<_\xc3\xa9>a)(?&_\xc3\xa9)
+admit		S+0..S+1	walk	gate:corpus			2	(?<a\xd9\xa3>a)
+decline	unset-path	var:unset-path,var:unset-path	walk	gate:corpus			3	(?J)(?<\xc3\xa9>a)|(?<\xc3\xa9>b)
+admit		S+0..S+1	walk	gate:corpus			2	(?<\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9>a)

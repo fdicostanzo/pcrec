@@ -1,17 +1,17 @@
 verdict	reason	groups	how	origin	enc	flags	ncaps	pattern_esc
 admit		S+0..S+1	hand	corpus	utf8		2	(a)\\400
-decline	width	var:width	hand	corpus	utf8		2	x(\\p{L})y
-decline	width	var:width	hand	corpus	utf8		2	x(\\P{L})y
-decline	width	var:width	hand	corpus	utf8		2	x(\\p{Xwd})y
-decline	width	var:width	hand	corpus	utf8		2	x(\\P{Unknown})y
-decline	width	var:width	hand	corpus	utf8		2	x([^a])y
-decline	width	var:width	hand	corpus	utf8		2	x(.)y
+admit		S+1..E-1	hand	corpus	utf8		2	x(\\p{L})y
+admit		S+1..E-1	hand	corpus	utf8		2	x(\\P{L})y
+admit		S+1..E-1	hand	corpus	utf8		2	x(\\p{Xwd})y
+admit		S+1..E-1	hand	corpus	utf8		2	x(\\P{Unknown})y
+admit		S+1..E-1	hand	corpus	utf8		2	x([^a])y
+admit		S+1..E-1	hand	corpus	utf8		2	x(.)y
 admit		S+1..S+3	hand	corpus	utf8		2	x([\\x{80}-\\x{7ff}])y
 admit		S+1..S+4	hand	corpus	utf8		2	x([\\x{800}-\\x{ffff}])y
 admit		S+1..S+5	hand	corpus	utf8		2	x([\\x{10000}-\\x{10ffff}])y
 admit		S+1..S+3	hand	corpus	utf8		2	x([\\x{e0}-\\x{ff}])y
-decline	width	var:width	hand	corpus	utf8		2	x([a\\x{e9}\\x{4e2d}])y
-decline	width	var:width	hand	corpus	utf8		2	x((?i)[k\\x{e9}])y
+admit		S+1..E-1	hand	corpus	utf8		2	x([a\\x{e9}\\x{4e2d}])y
+admit		S+1..E-1	hand	corpus	utf8		2	x((?i)[k\\x{e9}])y
 decline	unset-path	var:unset-path,var:unset-path	walk	corpus			3	^(?:((a))(?1)x|(?1)y)$
 decline	unset-path	var:unset-path,S+1..S+2	walk	corpus			3	^(?J)(?:(?<a>x)|q)(?<a>y)(?&a)$
 admit		S+0..S+1,S+1..S+2,S+2..S+3	walk	corpus			4	^(?J)(?<a>x)(q)(?<a>y)(?&a)z$
@@ -696,13 +696,13 @@ admit		S+0..S+1,S+1..S+2	walk	corpus			3	^(?J)(?<a>x)(?^)(?<a>y)$
 admit		S+0..S+1,S+1..S+2	walk	corpus			3	^(?<a>x)(?<A>y)$
 admit		S+0..S+1	walk	corpus			2	^(a)\\0$
 admit		S+0..S+1	hand	corpus			2	^(a)\\10$
-decline	read	var:read	hand	corpus			11	^\\10(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)$
+decline	read	E-10..E-9,E-9..E-8,E-8..E-7,E-7..E-6,E-6..E-5,E-5..E-4,E-4..E-3,E-3..E-2,E-2..E-1,var:read	hand	corpus			11	^\\10(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)$
 admit		S+0..S+1	hand	corpus			2	^(a)\\18$
-decline	read	var:read	hand	corpus			13	^\\12(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)(l)$
+decline	read	E-12..E-11,E-11..E-10,E-10..E-9,E-9..E-8,E-8..E-7,E-7..E-6,E-6..E-5,E-5..E-4,E-4..E-3,E-3..E-2,E-2..E-1,var:read	hand	corpus			13	^\\12(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)(l)$
 admit		S+0..S+1	hand	corpus			2	^(a)[\\1]$
 admit		S+0..S+1,S+1..S+2	walk	corpus			3	(?<a>x)(?J)(?<a>y)
 admit		S+0..S+1,S+1..S+2	walk	corpus			3	(?J)(?<a>x)(?<a>y)
-decline	read	var:read	hand	corpus			11	\\10(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)
+decline	read	E-10..E-9,E-9..E-8,E-8..E-7,E-7..E-6,E-6..E-5,E-5..E-4,E-4..E-3,E-3..E-2,E-2..E-1,var:read	hand	corpus			11	\\10(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)
 admit		S+0..S+1	hand	corpus			2	(a)\\10
 admit		S+0..S+1	hand	corpus			2	(a)\\18
 admit		S+0..S+2	walk	corpus			2	(\\Qab\\E)cd
@@ -759,8 +759,8 @@ admit		S+0..S+1	walk	corpus			2	((?<=a)z)
 admit		S+0..S+1	walk	corpus			2	((?<=[ab])z)
 admit		S+0..S+1	walk	corpus			2	((?<!a)z)
 admit		S+0..S+1	walk	corpus			2	((?<![ab])z)
-admit		S+0..E-0	hand	corpus			2	((?<*a)z)
-admit		S+0..E-0	hand	corpus			2	((?<*[ab])z)
+admit		S+0..S+1	hand	corpus			2	((?<*a)z)
+admit		S+0..S+1	hand	corpus			2	((?<*[ab])z)
 admit		S+0..E-0	walk	corpus			2	((?:a(?!b)|ab)(?:cd){0,3}b)
 admit		S+0..S+2	walk	corpus			2	(ab)(?<=b)c
 decline	width	var:width,var:width	walk	corpus			3	(?P<word>[a-z]+)-(?P<num>[0-9]+)

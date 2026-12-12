@@ -42,24 +42,50 @@ def dec(s):
     return s.encode("latin-1").decode("unicode_escape").encode("latin-1")
 
 
-# ---- width-neutral text normalisations (the fact reads widths and structure only; the oracle reads the
-# original pattern). Each one preserves group numbering and every byte width.
-NORMS = [
-    (re.compile(rb"(?<!\\)([*+?}])\+"), rb"\1"),           # possessive -> greedy: same widths, same groups
-    (re.compile(rb"\(\?>"), rb"(?:"),                        # atomic -> plain group: same widths
-    (re.compile(rb"\\G"), rb""),                             # \G: zero width
-]
-
-
-def normalise(pat):
-    for rx, rep in NORMS:
-        pat = rx.sub(rep, pat)
-    return pat
+# ---- r228 E2: NO text rewrites. The earlier width-neutral normalisations (possessive -> greedy by a byte regex,
+# `(?>` -> `(?:`, `\G` removed) were blind to escapes, `\Q..\E` and relative calls (`(?+1)` became `(?1)`,
+# a greedy `+` after a literal `}` was eaten, the `\G` of an escaped backslash vanished). Each spelling is now
+# read by the parser at its real position (MParser below), so the model sees the pattern libpcre2 sees.
 
 
 class MParser(tdfa.Parser):
-    """the spike parser with multiline anchors read as zero-width (widths only), and a lookaround of any body
-    read as a zero-width ('look', body) node whose groups the fact marks `lookaround`."""
+    """the spike parser plus, read at their real positions (r228 E2): possessive quantifiers (same widths and
+    groups as greedy), atomic groups `(?>...)` (a plain group for widths), `\\G` (zero width), multiline anchors
+    (zero width), a lookaround of any body as a zero-width ('look', body) node whose groups the fact marks
+    `lookaround`; and every class leaf built while caseless is in force carries a third field True (r228 E2: the
+    per-node caseless bit; an inline `(?i)` reaches the fold-width arm, the flags column is not read)."""
+    def cls(self, s):
+        n = super().cls(s)
+        return ("set", n[1], True) if self.f["i"] else n
+
+    def quant(self, atom):
+        while True:
+            self.skip_x()
+            c = self.peek()
+            if c == 0x3f:
+                lo, hi = 0, 1; self.i += 1
+            elif c == 0x2a:
+                lo, hi = 0, None; self.i += 1
+            elif c == 0x2b:
+                lo, hi = 1, None; self.i += 1
+            elif c == 0x7b:
+                r = self.brace()
+                if r is None:
+                    return atom
+                lo, hi = r
+            else:
+                return atom
+            if atom[0] in ("bos", "eos", "eosnl", "wb", "nwb", "la", "lb"):
+                raise tdfa.Unsupported("quantified assertion")
+            greedy = True
+            if self.peek() == 0x3f:
+                greedy = False; self.i += 1
+            elif self.peek() == 0x2b:
+                self.i += 1          # possessive: same widths and groups as greedy (the fact is universal)
+            if hi is not None and hi < lo:
+                raise tdfa.Unsupported("bad range")
+            atom = ("rep", atom, lo, hi, greedy)
+
     def group(self):
         p, i = self.p, self.i
         for op in (b"(?=", b"(?!", b"(?<=", b"(?<!"):
@@ -72,18 +98,37 @@ class MParser(tdfa.Parser):
                 self.i += 1
                 self.f = save
                 return ("look", body)
+        if p.startswith(b"(?>", i):
+            save = dict(self.f)
+            self.i = i + 3
+            body = self.alt()
+            if self.peek() != 0x29:
+                raise tdfa.Unsupported("missing )")
+            self.i += 1
+            self.f = save
+            return body
         return super().group()
+
+    def escape(self, in_class=False):
+        if not in_class and self.p[self.i + 1:self.i + 2] == b"G":
+            self.i += 2
+            return ("empty",)
+        return super().escape(in_class)
 
     def atom(self):
         c = self.p[self.i]
         if c in (0x5e, 0x24) and self.f["m"]:
             self.i += 1
             return ("bos",) if c == 0x5e else ("eosnl",)
-        return super().atom()
+        ci = self.f["i"]
+        n = super().atom()
+        if ci and n is not None and n[0] == "set" and len(n) == 2:
+            return ("set", n[1], True)
+        return n
 
 
 def parse(pat, fl, utf8):
-    pr = MParser(normalise(pat), fl, utf8)
+    pr = MParser(pat, fl, utf8)
     try:
         ast = pr.parse()
     except (ValueError, IndexError) as e:
@@ -94,11 +139,16 @@ def parse(pat, fl, utf8):
 ZW = ("bos", "eos", "eosnl", "wb", "nwb", "la", "lb", "empty", "look")
 
 
-def width(a, utf8, caseless_utf):
-    """fixed byte width of node a, or None."""
+SAB = os.environ.get("PROTO_SAB", "")
+
+
+def width(a, utf8, caseless_utf=None):
+    """fixed byte width of node a, or None. A class leaf built under caseless (third field) holding k/K/s/S is
+    not fixed in utf8 (U+212A is 3 bytes, U+017F 2). `caseless_utf` is unused (kept for call sites; r228 E2: the
+    per-node bit replaces the flags column)."""
     k = a[0]
     if k == "set":
-        if utf8 and caseless_utf and (a[1] & FOLDWIDE):
+        if utf8 and len(a) > 2 and a[2] and (a[1] & FOLDWIDE) and SAB != "utf8w":
             return None
         return 1
     if k in ZW:
@@ -151,17 +201,22 @@ def group_facts(ast, ncap, utf8, caseless_utf):
                 walk(x, p, q, live, must, why)
         elif k == "alt":
             for x in a[1]:
-                walk(x, pre, post, live, False, why or "unset-path")
+                if SAB == "alt":     # per-arm mutant (r228 E6): the alternation does not mark unset-path
+                    walk(x, pre, post, live, must, why)
+                else:
+                    walk(x, pre, post, live, False, why or "unset-path")
         elif k == "rep":
             lo, hi, w = a[2], a[3], W(a[1])
             if hi == 0:
                 walk(a[1], None, None, False, False, why)
                 return
-            # the last iteration: starts after (count - 1) copies, ends where the repeat ends
+            # the last iteration: starts after (count - 1) copies, ends where the repeat ends. A zero-width body
+            # gives the S offset at ANY count (every earlier iteration is empty): the stated zero-width-body rule
+            # (fixcap_design.md 2.1, r228 E3), the wider of the two sound readings.
             if w == 0:
                 p = pre
             elif w is not None and hi is not None and lo == hi:
-                p = None if pre is None else pre + (lo - 1) * w
+                p = None if pre is None else pre + ((0 if SAB == "count" else lo - 1) * w)
             else:
                 p = None
             m = must and lo >= 1
@@ -181,6 +236,8 @@ def group_facts(ast, ncap, utf8, caseless_utf):
         live, must, why, pre, post, w = lv[0]
         if not must:
             out.append(("variable", why or "unset-path")); continue
+        # THE CANONICAL SPELLING (fixcap_design.md 2.1, r228 E3): each endpoint is recorded against S when it is
+        # S-fixed, else against E. Two right spellings of one value would make the identity gate red on a non-defect.
         st = ("S", pre) if pre is not None else (("E", post + w) if (post is not None and w is not None) else None)
         en = (("S", pre + w) if (pre is not None and w is not None) else None) or (("E", post) if post is not None else None)
         if st is None or en is None:
@@ -300,7 +357,7 @@ def residual(path, evalpath, label):
         win = {"fixed": 0, "bounded": 0, "unbounded": 0}
         bref_g = 0
         for r in rs:
-            pat = dec(r["pattern_esc"]); fl = r["flags"]; utf8 = r["enc"] in ("utf8", "utf-8") or "u" in fl
+            pat = dec(r["pattern_esc"]); fl = r["flags"]; utf8 = r["enc"] in ("utf8", "utf-8")  # r228 E2: the .rxt flag `u` is UCP, not utf8
             ast, n = parse(pat, fl, utf8)
             A = anchors(ast, n, utf8, "i" in fl)
             se = lambda opts: any(c in ("S", "E") for c, _ in opts)
@@ -407,7 +464,7 @@ def census(path, handpath):
     from collections import Counter
     cnt = Counter()
     for r in rows:
-        pat = dec(r["pattern_esc"]); fl = r["flags"]; utf8 = r["enc"] in ("utf8", "utf-8") or "u" in fl
+        pat = dec(r["pattern_esc"]); fl = r["flags"]; utf8 = r["enc"] in ("utf8", "utf-8")  # r228 E2: the .rxt flag `u` is UCP, not utf8
         ncap = int(r["ncaps"]) - 1
         try:
             ast, n = parse(pat, fl, utf8)
@@ -435,61 +492,136 @@ def census(path, handpath):
         print("  %-8s %-14s %d" % (k[0], k[1], v), file=sys.stderr)
 
 
+def gatearm(path):
+    """r228 S3: the identity gate (tests/codegen/run_vm_identity.sh) compiles every distinct `pattern` line at
+    DEFAULT options (byte encoding, no flags), not at the row's own. This re-walks every census row that carries
+    an encoding or a flag at the gate's options and prints it in census format (origin `gate:<origin>`, enc and
+    flags empty) so the manifest's gate arm is produced, and oracle-checked, at the options the gate compiles."""
+    rows = [r for r in csv.DictReader(open(path), delimiter="\t", quoting=csv.QUOTE_NONE) if r["enc"] or r["flags"]]
+    cols = "verdict reason groups how origin enc flags ncaps pattern_esc".split()
+    print("\t".join(cols))
+    from collections import Counter
+    cnt = Counter()
+    for r in rows:
+        pat = dec(r["pattern_esc"])
+        try:
+            ast, n = parse(pat, "", False)
+            fs = group_facts(ast, n, False, False)
+            adm = all(f[0] in ("dead", "fixed") for f in fs)
+            reason = "" if adm else next(f[1] for f in fs if f[0] == "variable")
+            o = dict(verdict="admit" if adm else "decline", reason=reason, groups=",".join(render(f) for f in fs),
+                     how="walk", origin="gate:" + r["origin"], enc="", flags="", ncaps=str(n + 1),
+                     pattern_esc=r["pattern_esc"])
+        except (tdfa.Unsupported, RecursionError) as e:
+            o = dict(verdict="unread", reason=str(e)[:60], groups="", how="-", origin="gate:" + r["origin"], enc="",
+                     flags="", ncaps=r["ncaps"], pattern_esc=r["pattern_esc"])
+        cnt[(r["verdict"], o["verdict"])] += 1
+        print("\t".join(o[c] for c in cols))
+    print("gate arm: %d rows carry an encoding or flag; (own-options verdict -> default-options verdict):" % len(rows),
+          file=sys.stderr)
+    for k, v in sorted(cnt.items()):
+        print("  %-8s -> %-8s %d" % (k[0], k[1], v), file=sys.stderr)
+
+
+def selftest(path):
+    """r228 E2/E3: the model's regression rows (fixcap_selftest.tsv): each pattern's walked value must equal the
+    expected canonical spelling."""
+    bad = n = 0
+    for r in csv.DictReader((l for l in open(path) if not l.startswith("#")), delimiter="\t", quoting=csv.QUOTE_NONE):
+        n += 1
+        pat = dec(r["pattern_esc"]); utf8 = r["enc"] == "utf8"
+        try:
+            ast, k = parse(pat, r["flags"], utf8)
+            got = ",".join(render(f) for f in group_facts(ast, k, utf8, None))
+        except (tdfa.Unsupported, RecursionError) as e:
+            got = "unread: %s" % e
+        ok = got == r["expect"]
+        bad += not ok
+        print("%s\t%s\t%s\tgot %s\t%s" % ("ok  " if ok else "FAIL", r["enc"] or "byte", r["pattern_esc"], got,
+                                            r["source"]))
+    print("selftest: %d rows, %d FAIL" % (n, bad))
+
+
 # ---- oracle -------------------------------------------------------------------------------------------
 sys.path.insert(0, os.path.join(os.environ["SPIKE_DIR"]))
 import oracle  # noqa: E402  (libpcre2 via the repo's ctypes binding)
 
-MB = ["é", "中", "\U00010000", "K", "ſ"]
+MB = ["é", "中", "\U00010000", "\u212a", "\u017f"]
+WIDEFOLD = {ord("k"): "\u212a".encode(), ord("K"): "\u212a".encode(), ord("s"): "\u017f".encode(),
+            ord("S"): "\u017f".encode()}
 
 
-def sample(a, rnd, depth=0):
-    """a random string the node can match (bytes); assertions produce nothing."""
+def sample(a, rnd, utf8=False, depth=0):
+    """a random string the node can match (bytes); assertions produce nothing. r228 E6: a caseless class leaf in
+    utf8 emits its wide fold partner (U+212A for k/K, U+017F for s/S) a third of the time."""
     k = a[0]
     if k == "set":
         s = sorted(a[1]) or [0x61]
-        return bytes([rnd.choice(s)])
+        c = rnd.choice(s)
+        if utf8 and len(a) > 2 and a[2] and c in WIDEFOLD and rnd.random() < 0.34:
+            return WIDEFOLD[c]
+        return bytes([c])
     if k in ZW:
         return b""
     if k == "cat":
-        return b"".join(sample(x, rnd, depth) for x in a[1])
+        return b"".join(sample(x, rnd, utf8, depth) for x in a[1])
     if k == "alt":
-        return sample(rnd.choice(a[1]), rnd, depth)
+        return sample(rnd.choice(a[1]), rnd, utf8, depth)
     if k == "cap":
-        return sample(a[2], rnd, depth)
+        return sample(a[2], rnd, utf8, depth)
     if k == "rep":
         lo, hi = a[2], a[3]
         top = lo + 3 if hi is None else min(hi, lo + 3)
         n = rnd.randint(lo, max(lo, top)) if depth < 6 else lo
-        return b"".join(sample(a[1], rnd, depth + 1) for _ in range(n))
+        return b"".join(sample(a[1], rnd, utf8, depth + 1) for _ in range(n))
     return b""
 
 
+def literal_bytes(ast):
+    """the bytes of the pattern's single-member class leaves (its literals), in pattern order."""
+    out = []
+    def w(a):
+        if a[0] == "set":
+            if len(a[1]) <= 2:
+                out.extend(sorted(a[1]))
+        elif a[0] in ("cat", "alt"):
+            for x in a[1]:
+                w(x)
+        elif a[0] == "cap":
+            w(a[2])
+        elif a[0] in ("rep", "look"):
+            w(a[1])
+    w(ast)
+    return list(dict.fromkeys(out))
+
+
 def subjects(pat, fl, utf8, rnd):
+    """r228 E6: the exhaustive set (to length 3) is over the pattern's OWN literal bytes first, then the specials
+    (and in utf8 the multi-byte specials), at most 12 symbols; 600 random strings over the whole alphabet; 600
+    strings sampled from the AST (fold partners included) in random context."""
     try:
         ast, _ = parse(pat, fl, utf8)
     except Exception:
         ast = None
-    alpha = sorted(set(pat) | {0x0a, 0x20, 0x30, 0x41, 0x61, 0x62, 0x5f, 0x2d})
+    lits = literal_bytes(ast) if ast is not None else sorted(set(pat))
+    specials = [0x0a, 0x20, 0x30, 0x41, 0x61, 0x62, 0x5f, 0x2d]
+    order = list(dict.fromkeys(lits + specials + sorted(set(pat))))
     if utf8:
-        alpha = [bytes([c]) for c in alpha if c < 0x80] + [m.encode() for m in MB]
+        syms = [bytes([c]) for c in order if c < 0x80]
+        alpha = syms[:8] + [m.encode() for m in MB] + syms[8:]
     else:
-        alpha = [bytes([c]) for c in alpha] + [b"\xe9", b"\xff"]
+        alpha = [bytes([c]) for c in order] + [b"\xe9", b"\xff"]
     out = set()
     for n in range(0, 4):
         for t in itertools.product(alpha[:12], repeat=n):
             out.add(b"".join(t))
-            if len(out) > 1500:
-                break
     for _ in range(600):
         out.add(b"".join(rnd.choice(alpha) for _ in range(rnd.randint(0, 14))))
     if ast is not None:
         for _ in range(600):
-            m = sample(ast, rnd)
-            if utf8:
-                try:
-                    m.decode()
-                except UnicodeDecodeError:
-                    continue
+            m = sample(ast, rnd, utf8)
+            if utf8 and not _valid(m):
+                continue
             ctx = lambda: b"".join(rnd.choice(alpha) for _ in range(rnd.randint(0, 3)))
             out.add(m); out.add(ctx() + m + ctx())
     if utf8:
@@ -508,18 +640,88 @@ def derive(f, S, E):
     if f[0] == "dead":
         return None
     v = lambda t: S + t[1] if t[0] == "S" else E - t[1]
-    sh = 1 if os.environ.get("PROTO_SAB") == "shift" else 0
+    sh = 1 if SAB == "shift" else 0
     return (v(f[1]) + sh, v(f[2]))
+
+
+PCRE2_ANCHORED = 0x80000000
+PCRE2_NOTEMPTY_ATSTART = 0x00000008
+
+
+def pmatch(P, subj, start, opts):
+    """pcre2_match with match-time options (the binding's own search passes none): (span, groups) or None."""
+    p2 = oracle.p2
+    md = p2._lib.pcre2_match_data_create_from_pattern_8(P.rx._code, None)
+    try:
+        rc = p2._lib.pcre2_match_8(P.rx._code, subj, len(subj), start, opts, md, None)
+        if rc < 0:
+            return None
+        ov = p2._lib.pcre2_get_ovector_pointer_8(md)
+        n = rc if rc > 0 else 1
+        pairs = [(ov[2 * i], ov[2 * i + 1]) for i in range(n)]
+        return pairs[0], tuple(None if s == p2.PCRE2_UNSET else (s, e) for s, e in pairs[1:])
+    finally:
+        p2._lib.pcre2_match_data_free_8(md)
+
+
+def matches(P, s, utf8):
+    """every match the oracle compares, as (loop, span, groups): STEP (find-all stepping E+1 after an empty
+    match, the first 6), PCRE2 (the real global loop: after an empty match, retry at E with NOTEMPTY_ATSTART |
+    ANCHORED, else advance one CHARACTER; the first 6), ANCH (an anchored match at every position)."""
+    pos = 0
+    for _ in range(6):
+        if pos > len(s):
+            break
+        m = pmatch(P, s, pos, 0)
+        if m is None:
+            break
+        yield "step", m[0], m[1]
+        S, E = m[0]
+        pos = E if E > S else E + 1
+    pos, opts, n = 0, 0, 0
+    while pos <= len(s) and n < 6:
+        m = pmatch(P, s, pos, opts)
+        if m is None:
+            if not opts:
+                break
+            nxt = pos + 1
+            while utf8 and nxt < len(s) and (s[nxt] & 0xc0) == 0x80:
+                nxt += 1
+            pos, opts = nxt, 0
+            continue
+        n += 1
+        yield "pcre2", m[0], m[1]
+        S, E = m[0]
+        pos, opts = E, (PCRE2_NOTEMPTY_ATSTART | PCRE2_ANCHORED) if E == S else 0
+    for p in range(len(s) + 1):
+        if utf8 and p < len(s) and (s[p] & 0xc0) == 0x80:
+            continue
+        m = pmatch(P, s, p, PCRE2_ANCHORED)
+        if m is not None:
+            yield "anch", m[0], m[1]
+
+
+def compare(fs, ncap, span, groups):
+    g = list(groups) + [None] * (ncap - len(groups))
+    S, E = span
+    for i, f in enumerate(fs):
+        want = g[i]
+        want = None if (want is None or want[0] < 0) else tuple(want)
+        got = derive(f, S, E)
+        if got != want:
+            return i, got, want
+    return None
 
 
 def oracle_check(path, handpath=None):
     rows = [r for r in csv.DictReader(open(path), delimiter="\t", quoting=csv.QUOTE_NONE) if r["verdict"] == "admit"]
     hand = load_hand(handpath)
     rnd = random.Random(12)
-    tot_pat = tot_sub = tot_match = bad_pat = bad = 0
+    tot_pat = tot_sub = bad_pat = bad = 0
+    per = {"step": 0, "pcre2": 0, "anch": 0}
     nomatch = []
     for r in rows:
-        pat = dec(r["pattern_esc"]); fl = r["flags"]; utf8 = r["enc"] in ("utf8", "utf-8") or "u" in fl
+        pat = dec(r["pattern_esc"]); fl = r["flags"]; utf8 = r["enc"] in ("utf8", "utf-8")
         ncap = int(r["ncaps"]) - 1
         fs = parse_render(r["groups"])
         try:
@@ -530,39 +732,55 @@ def oracle_check(path, handpath=None):
         wit = [bytes.fromhex(x) for x in hand.get(r["pattern_esc"], {}).get("witness_hex", "").split("|") if x]
         for s in wit + subjects(pat, fl, utf8, rnd):
             tot_sub += 1
-            pos = 0
-            for _ in range(4):           # the first few successive matches (find-all from each end)
-                if pos > len(s):
-                    break
-                try:
-                    m = P.rx.search(s, pos)
-                except Exception:
-                    break
-                if m is None:
-                    break
-                span, groups = m
-                g = list(groups) + [None] * (ncap - len(groups))
-                S, E = span
-                tot_match += 1; pm += 1
-                for i, f in enumerate(fs):
-                    want = g[i]
-                    want = None if (want is None or want[0] < 0) else tuple(want)
-                    if derive(f, S, E) != want:
-                        nb += 1
-                        if nb <= 2:
-                            print("MISMATCH\t%s\tsubj=%r\tspan=%r\tg%d got %r want %r" %
-                                  (r["pattern_esc"], s, span, i + 1, derive(f, S, E), want))
-                        break
-                pos = E if E > S else E + 1
+            for loop, span, groups in matches(P, s, utf8):
+                per[loop] += 1; pm += 1
+                d = compare(fs, ncap, span, groups)
+                if d:
+                    nb += 1
+                    if nb <= 2:
+                        print("MISMATCH\t%s\t%s\tsubj=%r\tspan=%r\tg%d got %r want %r" %
+                              (r["pattern_esc"], loop, s, span, d[0] + 1, d[1], d[2]))
         if nb:
             bad_pat += 1; bad += nb
         if not pm:
             nomatch.append(r["pattern_esc"])
-    print("oracle: libpcre2 %s; admitted patterns %d checked %d, subjects %d, matches %d, mismatching matches %d "
-          "on %d patterns; patterns with no match on any subject (unwitnessed) %d" %
-          (oracle.pcre2_version(), len(rows), tot_pat, tot_sub, tot_match, bad, bad_pat, len(nomatch)))
+    print("oracle: libpcre2 %s; admitted patterns %d checked %d, subjects %d, matches %d (step %d, pcre2-loop %d, "
+          "anchored %d), mismatching matches %d on %d patterns; patterns with no match on any subject (unwitnessed) %d" %
+          (oracle.pcre2_version(), len(rows), tot_pat, tot_sub, sum(per.values()), per["step"], per["pcre2"],
+           per["anch"], bad, bad_pat, len(nomatch)))
     for p in nomatch:
         print("NOMATCH\t%s" % p)
+
+
+def witness_check(path):
+    """r228 E7: one witness per `tracked` reason (fixcap_witness.tsv). For each, the NAIVE value (the walk's value
+    with that reason ignored) is checked against libpcre2 over the same subjects: `expect red` rows must mismatch
+    (the reason is load-bearing for the answer), `expect conservative` rows must not (the reason keeps a pattern
+    off the span route for an engine or observability reason, not for the value)."""
+    rnd = random.Random(7)
+    ok = True
+    for r in csv.DictReader((l for l in open(path) if not l.startswith("#")), delimiter="\t", quoting=csv.QUOTE_NONE):
+        pat = dec(r["pattern_esc"]); fl = r["flags"]; utf8 = r["enc"] == "utf8"
+        fs = parse_render(r["naive"]); ncap = len(fs)
+        try:
+            P = oracle.Pcre2(pat, fl, utf8, ncap)
+        except Exception as e:
+            print("WITNESS\t%s\t%s\tPCRE2-REFUSED %s" % (r["reason"], r["pattern_esc"], e)); ok = False; continue
+        subs = [bytes.fromhex(x) for x in r["witness_hex"].split("|") if x]
+        alpha = [bytes([c]) for c in sorted(set(pat) | {0x61, 0x62, 0x78})][:8]
+        for n in range(0, 5):
+            subs += [b"".join(t) for t in itertools.product(alpha, repeat=n)]
+        nm = nbad = 0
+        for s in subs:
+            for loop, span, groups in matches(P, s, utf8):
+                nm += 1
+                if compare(fs, ncap, span, groups):
+                    nbad += 1
+        good = (nbad > 0) if r["expect"] == "red" else (nbad == 0 and nm > 0)
+        ok &= good
+        print("WITNESS\t%-11s\t%s\texpect %s\tmatches %d mismatching %d\t%s" %
+              (r["reason"], r["pattern_esc"], r["expect"], nm, nbad, "OK" if good else "FAIL"))
+    print("witness: %s" % ("all as expected" if ok else "FAILED"))
 
 
 def summary(path, evalpath):
@@ -596,3 +814,9 @@ if __name__ == "__main__":
         census(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
     elif sys.argv[1] == "oracle":
         oracle_check(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
+    elif sys.argv[1] == "selftest":
+        selftest(sys.argv[2])
+    elif sys.argv[1] == "witness":
+        witness_check(sys.argv[2])
+    elif sys.argv[1] == "gatearm":
+        gatearm(sys.argv[2])
