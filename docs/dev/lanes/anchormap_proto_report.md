@@ -16,4 +16,5 @@ Consumers: grep of anchor_map across scripts/ tests/ Makefile .claude/ finds onl
 scripts/tests/anchor_map.py.test: 10 passed, 0 failed (was 8). New: a prototyped function (`delta`) resolves to its definition; a multi-line prototype (`eps`) is skipped; the existing no-prototype cases (alpha, beta, gamma_) are unchanged; the all-rows count is 5 with the new row. `make -s test-plan-lint`: see lanecheck.
 
 ## STATE AT HANDOFF
-Committed on lane/anchormap. Rulings file empty (last R-n: none). Nothing owed.
+Committed on lane/anchormap. Rulings file empty (last R-n: none).
+OWED: none
