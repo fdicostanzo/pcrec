@@ -38,6 +38,7 @@ set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+. "$ROOT/tests/lib/list_files.sh"    # pop_pin: EXACT population pins (D209 item 4; tests/lib/populations.tsv)
 . "$ROOT/tests/lib/cc_resolve.sh"
 LIB="${LIB:-$ROOT/build/libpcrec.a}"
 
@@ -104,10 +105,13 @@ fail_setup() { echo "FAIL: $1"; echo "checks passed: 0"; echo "checks failed: 1"
 kit_objs() {
     local src="$1" out="$2"; shift 2
     mkdir -p "$out"
+    local n=0
     for s in "$src"/*.c; do
         "$CC" -std=gnu11 -O1 "$@" -I"$ROOT/memfn/include" -c -o "$out/$(basename "${s%.c}").o" "$s" \
             || return 1
+        n=$((n + 1))
     done
+    pop_pin kit_src_c "$n" || return 1    # the kit's .c population, EXACT (a plant copy holds the same files)
 }
 
 # one_run TAG KIT: build proof_check against KIT (an archive or an object

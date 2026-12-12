@@ -106,6 +106,7 @@
 set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+. "$ROOT_DIR/tests/lib/list_files.sh"    # pop_pin: EXACT population pins (D209 item 4; tests/lib/populations.tsv)
 . "$ROOT_DIR/tests/lib/gen_timeout.sh"   # D45: gen_run bounds every execution below
 LIB="${LIB:-$ROOT_DIR/build/libpcrec.a}"
 PINS="$ROOT_DIR/tests/memfn/pins/arms.tsv"
@@ -391,6 +392,7 @@ for fx in $R4H_TARGETS; do
 done
 if [ "$ntgt" -lt "$R4H_TARGET_FLOOR" ]; then
     bad "only $ntgt R4h target files, floor $R4H_TARGET_FLOOR"
+elif ! pin_msg="$(pop_pin r4h_target "$ntgt" 2>&1)"; then bad "R4h target files: $pin_msg"
 else ok; fi
 # the control: one planted body byte (line 4's first space becomes a tab)
 if [ -f "$R4H_DIR/adv-edge-counted-fwd.c" ]; then
@@ -485,6 +487,7 @@ for fx in $N7_TARGETS; do
 done
 if [ "$n7tgt" -lt "$N7_TARGET_FLOOR" ]; then
     bad "only $n7tgt M7 target files, floor $N7_TARGET_FLOOR"
+elif ! pin_msg="$(pop_pin n7_target "$n7tgt" 2>&1)"; then bad "M7 target files: $pin_msg"
 else ok; fi
 if [ -f "$N7_DIR/mm-ascii-inplace.c" ]; then
     awk 'NR == 4 { sub(/ /, "\t") } { print }' "$N7_DIR/mm-ascii-inplace.c" > "$T/planted7.c"
@@ -634,6 +637,7 @@ for fx in $M6_TARGETS; do
 done
 if [ "$m6tgt" -lt "$M6_TARGET_FLOOR" ]; then
     bad "only $m6tgt M6 target files, floor $M6_TARGET_FLOOR"
+elif ! pin_msg="$(pop_pin m6_target "$m6tgt" 2>&1)"; then bad "M6 target files: $pin_msg"
 else ok; fi
 if [ -f "$M6_DIR/adv-vmstride-w32.c" ]; then
     awk 'NR == 4 { sub(/ /, "\t") } { print }' "$M6_DIR/adv-vmstride-w32.c" > "$T/planted6.c"

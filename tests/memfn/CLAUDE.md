@@ -48,3 +48,4 @@ editing here: read NOTES.md first (full per-check entries, the runner-plants rul
 - run_rank.sh / rank_check.py — the position-ranking claim (inverted since D172).
 - run_d3floor.sh / d3_floor.py / d3_floor.tsv / d3_census.tsv — D3 floor gate (`make test-memfn-d3floor`).
 - span_seed.rxt / gen_span_seed.py / span_pins.py / span_ksource.py / span_vector_identity.py / g1_span_vector.py — SPAN-SEED (span_seed.rxt is GENERATED).
+- DIRECTORY WALKS ARE EXACT-PINNED (D209 item 4; lane kitpins, docs/dev/lanes/kitpins_report.md): every check here (and memfn/tests/run_g2_{win,pres}.sh) that walks memfn/src, src/, memfn/data, measure_store or pins/ reads its count BY NAME from tests/lib/populations.tsv (kit_src_c/_ch/_chdef, kit_files_c16, genenc_ch, srccli_files, kit_cards/_sets, measure_sets, *_target, c4_pop_*): adding or deleting a kit source = a row edit in the same change.

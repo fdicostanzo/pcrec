@@ -72,6 +72,7 @@
 set -u
 export LC_ALL=C
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+. "$ROOT/tests/lib/list_files.sh"    # pop_pin: EXACT population pins (D209 item 4; tests/lib/populations.tsv)
 . "$ROOT/tests/lib/cc_resolve.sh"
 . "$ROOT/tests/lib/timeout_bin.sh"
 LIB="${LIB:-$ROOT/build/libpcrec.a}"
@@ -459,10 +460,13 @@ kit_objs() {   # kit_objs SRCDIR OUTDIR [CFLAGS..]: every kit source compiled in
     local src="$1" out="$2"
     shift 2
     mkdir -p "$out"
+    local n=0
     for s in "$src"/*.c; do
         "$CC" -std=gnu11 -O1 "$@" -I"$ROOT/memfn/include" -c -o "$out/$(basename "${s%.c}").o" "$s" \
             || return 1
+        n=$((n + 1))
     done
+    pop_pin kit_src_c "$n" || return 1    # the kit's .c population, EXACT (a plant copy holds the same files)
 }
 
 # THE HOST FAMILY (N2, neon_v.md §8.4, PREM-8): the kit family whose text
