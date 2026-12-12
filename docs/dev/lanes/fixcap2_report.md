@@ -155,3 +155,5 @@ each commit, before this report): last R-n applied: none. Runs: the census job `
 from its done record); the oracle, controls, witnesses, selftest and gate-arm oracle ran in the foreground or as a
 16 s background run in the lane scratch (`/var/tmp/pcrec-pcrec/scratch/fixcap2/`); nothing owed; no job left in the
 queue. `make test-plan-lint` and `make test-spec-history` pass on this tree.
+
+OWED: none
