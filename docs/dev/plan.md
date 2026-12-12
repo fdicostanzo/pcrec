@@ -2645,7 +2645,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-12-08 Frank ("islands framework: agree with lean with the caveat that we'll make the decision after the research note")
   status (2026-12-10): architecture note ACCEPTED (docs/design/eng_compose_arch.md rev 3.2; reviews r210/r211/r213/r215); owner adopt-shape: confirm with amendments; optional-spend-cap and vm-guest-under-restriction open
   waits: [CHECKERS] U3 step 4
-  next: AFTER U3's flip, main's FIRST item (owner compose-first: agree (a), 2026-12-10): a pcrec-architect lane writes the note with the predicate building blocks (docs/dev/pred/building_blocks.md) as requirements; arch critic round; then tagged-dfa-registers
+  next: owner rev4-or-capture (2026-12-12, "agree with lean"): NO rev 4 (rev 3.2 already takes the building blocks as requirements); the DFA-capture architecture note ([ENG-TDFA]) is next, citing rev 3.2 and re-checking only the sites it touches
   refs: [ENG-ISL]; [SIZE-ISLANDS]; [ISL-PRICE]; [PRIME-SPAN]; [FIT-RUNG-ORDER]; [ALT-ISL-HOPELESS]; [UCP-LOOKBUDGET]; [UCP] U4; docs/design/cls_tree_design.md §3.4; checkers.md GENERAL FORM
   Held until the owner's decision after the note: [UCP-LOOKBUDGET], [SIZE-ISLANDS], [ENG-ISL-S2], [ISL-PRICE], and the optional-attempt budget table.
 
