@@ -45,3 +45,30 @@ flag_access_check red (walked 142, pinned 144, rc 2), structural_check red (walk
 
 ## Owed runs
 make test for the final tip as 200-countpins-test, gated not-before 2026-12-12T06:30 and behind 300-classjump-dirtime.
+
+## Round 2 (countpins2, review r225b fixes)
+STATE: delivered; make test OWED (key 200-countpins2-test).
+
+One source for the numbers: `tests/lib/populations.tsv` (name, the walk in words, count; hand-maintained, never derived from a walk),
+read BY NAME: `list_files.list_files(root, floor, ere, pop=NAME)`, `list_files.pin(NAME, got)`, `list_files.mismatch(NAME, got)` (python);
+`list_files ROOT FLOOR ERE NAME`, `pop_pin NAME GOT` (sh). Rows: src_c 104, src_ch 121, srccli_c 105, srccli_ch 123, srccli_all 144, layers_c 95.
+An unknown name fails. A new source file = one row edit.
+One mechanism: flag_access, harness_levers, scratch_builder (x2) now use `mismatch` on the table; no literal count remains at a call site.
+run_stmt_writer: a failed lister walk now prints "the population walk failed (floor or population pin...)" and one FAIL, not "count is 0".
+
+### Missed walkers, judged (no new pin unless stated)
+- run_encoding_checks.sh (.rxt, floor 2000), tests/findall + tests/endmark mover_census, b1_mover_answers, reqcube_check (floor 46 masked rows): walk the .rxt corpus,
+  whose exact population is already the rxtsource pin (380, moved by regen_pins); a shrink is not silent (that pin goes red in the same make test) and a
+  second hand pin there would add a fourth place a .rxt add must edit.
+- count_window_census (FLOOR_WINDOWS 7 / FLOOR_REACHING 5), cls_identity (PINS floors): floors on purpose (D110); parsed-row counts.
+- check_sab_reach_arms, landing_census, check_sab_after_idents (SABDIR / src ident set): sabotage rows are EXACT-pinned by the cloud manifest (1708); the ident walk only
+  grows the "known names" set, so a lost file makes it stricter (red), not weaker.
+- ucd_wall_check (whole tree, floor 500, a hygiene scan), alt_census (report tool, bench root), scan_bare_exec/scan_bare_tmp (whole-tree hygiene, floors), spec_cites, doc_cites (docs walkers), emit_sweep, workflow_perms_check: listed, no pin.
+- tests/memfn/*, memfn/: the kit's, listed only (list above).
+
+## Plants (round 2, scratch copy of the tip, /var/tmp/pcrec-pcrec/scratch/countpins2/plant)
+rc per check (flag_access, harness_levers, scratch_builder, start_readers, structural, cand_rows, wclass_census, run_stmt_writer):
+base 0 0 0 0 0 0 0 0; hide src/core/arena.c: 2 1 2 1 1 1 1 1; add src/core/zz_added.c: 2 1 2 1 1 1 1 1; add cli/zz_added.h: 2 0 0 0 1 1 0 1
+(src-only and .c-only walkers correctly green); add src/core/zz_added.inc: only flag_access red (2); restored: all 0.
+Gates: the touched check files green standalone; make strict and make -s test-plan-lint below. make test OWED: 200-countpins2-test (not before 2026-12-12T06:30, behind 300-classjump-dirtime;
+log under worktrees/.boxqueue/done/*-200-countpins2-test; completion line `sections ran: 89/89`). The old 200-countpins-test is cancelled.
