@@ -42,6 +42,23 @@ head -c 3000 /dev/zero | tr '\0' x > "$T/docs/dev/CLAUDE.md"
 CLAUDEMD_ROOT="$T" bash "$CHK" --all >/dev/null 2>&1; check $? 0 "3 KB docs/dev/CLAUDE.md must pass"
 rm "$T/docs/dev/CLAUDE.md"
 
+# SHAPE (D209): an unconverted guide only WARNS; a converted one FAILS.
+S="$T/shape"; mkdir -p "$S/d"
+printf 'purpose\n- a.c: one line\n' > "$S/d/CLAUDE.md"; : > "$S/d/a.c"; : > "$S/d/NOTES.md"
+CLAUDEMD_ROOT="$S" bash "$CHK" --all >"$T/out" 2>&1; check $? 0 "unconverted out-of-shape guide must pass"
+grep -q 'WARNING: 1 unconverted' "$T/out"; check $? 0 "unconverted shape finding is a warning"
+CLAUDEMD_ROOT="$S" CLAUDEMD_CONVERTED="d/CLAUDE.md" bash "$CHK" --all >"$T/out" 2>&1; check $? 1 "converted guide without NOTES.md pointer must fail"
+grep -q 'd/CLAUDE.md shape: no pointer to NOTES.md' "$T/out"; check $? 0 "missing pointer named"
+printf 'purpose\n- a.c: one line\nsee NOTES.md\n' > "$S/d/CLAUDE.md"
+CLAUDEMD_ROOT="$S" CLAUDEMD_CONVERTED="d/CLAUDE.md" bash "$CHK" --all >/dev/null 2>&1; check $? 0 "converted guide in shape passes"
+: > "$S/d/b.c"
+CLAUDEMD_ROOT="$S" CLAUDEMD_CONVERTED="d/CLAUDE.md" bash "$CHK" --all >"$T/out" 2>&1; check $? 1 "converted guide not naming a file must fail"
+grep -q 'file not named: b.c' "$T/out"; check $? 0 "unnamed file named in message"
+printf 'purpose\n- a.c b.c\nsee NOTES.md\n' > "$S/d/CLAUDE.md"; head -c 7000 /dev/zero | tr '\0' x >> "$S/d/CLAUDE.md"
+CLAUDEMD_ROOT="$S" CLAUDEMD_CONVERTED="d/CLAUDE.md" bash "$CHK" --all >"$T/out" 2>&1; check $? 1 "converted guide over the 6 KB target must fail"
+grep -q 'shape target 6144' "$T/out"; check $? 0 "target named in message"
+rm -rf "$S"
+
 # --staged judges the staged content
 git -C "$T" init -q && git -C "$T" config user.email t@t && git -C "$T" config user.name t
 head -c 13000 /dev/zero | tr '\0' x > "$T/a/CLAUDE.md"

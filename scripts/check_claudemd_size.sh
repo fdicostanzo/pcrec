@@ -6,13 +6,24 @@
 # session notes belong in that directory's NOTES.md (not injected).
 #
 #   check_claudemd_size.sh --all      whole tree under ROOT (make test-claudemd-size)
+#   check_claudemd_size.sh --all -v   also list each shape WARNING (default: a count)
 #   check_claudemd_size.sh --staged   only CLAUDE.md files staged in the index,
 #                                     judged by the STAGED content (pre-commit)
 #
 # ROOT defaults to the repo root; the env var CLAUDEMD_ROOT overrides it (the
 # self-test's temp tree). Skipped by --all: .git/ (linked worktrees keep scratch there), worktrees/, build*/, third_party/,
 # docs/dev/history/claude_md/ (the frozen 2026-10-21 de-bulk archive).
-# Exit 0 clean, 1 a file over its limit.
+#
+# SHAPE (D209): a directory guide is purpose + one line per file + a NOTES.md
+# pointer. Mechanical findings per directory guide (not the root CLAUDE.md):
+#   - a NOTES.md sits beside it but the guide never says "NOTES.md";
+#   - the guide is over SHAPE_TARGET bytes (6 KB; hot-path guides exempt);
+#   - a file of the directory (not hidden, not CLAUDE.md/NOTES.md) is not named
+#     in the guide.
+# For a guide in CONVERTED (below, added by the commit that converts it) a
+# finding FAILS; for every other guide it is a WARNING, so unconverted guides
+# do not red the suite.
+# Exit 0 clean, 1 a file over its limit or a converted guide out of shape.
 set -u
 
 # THE LIMIT TABLE: first match wins; "path-glob  bytes" (1 KB = 1024).
@@ -25,10 +36,54 @@ limit_for() {
     esac
 }
 
+SHAPE_TARGET=6144
+# CONVERTED: guides already in D209 shape; their shape findings fail.
+is_converted() {
+    case " ${CLAUDEMD_CONVERTED:-} " in *" $1 "*) return 0 ;; esac   # self-test lever
+    case $1 in
+        # (none yet; one path per conversion commit)
+        __none__) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
 root=${CLAUDEMD_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null)}
 [ -n "$root" ] || { echo "check_claudemd_size: no repo root" >&2; exit 2; }
-mode=${1:-}
+mode=${1:-}; verbose=0; [ "${2:-}" = -v ] && verbose=1
 rc=0
+
+shape() {   # relpath bytes  -- prints one finding per line
+    local rel=$1 bytes=$2 dir f g
+    [ "$rel" = CLAUDE.md ] && return 0
+    dir=$(dirname "$rel"); g="$root/$rel"
+    [ -f "$g" ] || return 0
+    if [ -f "$root/$dir/NOTES.md" ] && ! grep -q 'NOTES\.md' "$g"; then
+        echo "no pointer to NOTES.md (one exists beside it)"
+    fi
+    if [ "$bytes" -gt "$SHAPE_TARGET" ] && [ "$(limit_for "$rel")" -gt 4096 ]; then
+        echo "$bytes bytes, shape target $SHAPE_TARGET"
+    fi
+    for f in "$root/$dir"/*; do
+        [ -f "$f" ] || continue
+        f=$(basename "$f")
+        case $f in CLAUDE.md|NOTES.md) continue ;; esac
+        grep -qF -- "$f" "$g" || echo "file not named: $f"
+    done
+}
+
+nwarn=0; warnlist=
+shape_report() {   # relpath bytes
+    local out
+    out=$(shape "$1" "$2")
+    [ -n "$out" ] || return 0
+    if is_converted "$1"; then
+        while IFS= read -r l; do echo "check_claudemd_size: $1 shape: $l" >&2; done <<<"$out"
+        rc=1
+    else
+        nwarn=$((nwarn + 1)); warnlist="$warnlist$(while IFS= read -r l; do echo "  $1: $l"; done <<<"$out")
+"
+    fi
+}
 
 report() {   # relpath bytes
     local lim; lim=$(limit_for "$1")
@@ -36,6 +91,7 @@ report() {   # relpath bytes
         echo "check_claudemd_size: $1 is $2 bytes, limit $lim: move history/notes to NOTES.md in that directory (CLAUDE.md is orientation only)" >&2
         rc=1
     fi
+    shape_report "$1" "$2"
     n=$((n + 1))
 }
 
@@ -59,5 +115,9 @@ case $mode in
         ;;
     *) echo "usage: check_claudemd_size.sh --all | --staged" >&2; exit 2 ;;
 esac
+if [ $nwarn -gt 0 ]; then
+    echo "check_claudemd_size: WARNING: $nwarn unconverted guide(s) not in D209 shape (--all -v lists them)"
+    [ $verbose -eq 1 ] && printf '%s' "$warnlist"
+fi
 [ $rc -eq 0 ] && echo "check_claudemd_size: $n CLAUDE.md file(s) within limits"
 exit $rc
