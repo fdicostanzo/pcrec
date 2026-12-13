@@ -552,3 +552,4 @@ Runs: 2026-12-06/07 cloud full suite on 01d5cdaa1 (owner full-suite-now 'go'): t
 2026-12-11 09c993a41 alloc=green lint=green log=build/alloclint/20261211_09c993a41
 
 2026-12-13 7d9698527 alloc=green lint=green log=build/alloclint/20261213_7d9698527
+- RUN 2026-12-13 7d9698527 / ef781ca14 CLOUD suite (suite-7d96985) + local alloc/lint: test, axes, ubsan, asan, recidentity GREEN on 7d9698527; alloc + lint GREEN; mech RED on 2 rows, no product defect: S3582 (its control was satisfied by a different failure, the layers_c population pin added by countpins; control now requires each floor's own message, lane s3582tri, cloud rows S3582+S3583 GREEN on ef781ca14), S3061 (known kit row: planted recorder spins to its cap and reports no count; on the kit's next-session list). Covers the kit window split, NEON V N0-N4 (abi 116), K185, P1, D209, restart corpus. Owner request: "Run the full suite cloud portion and save the local portion for when the box is free later".
