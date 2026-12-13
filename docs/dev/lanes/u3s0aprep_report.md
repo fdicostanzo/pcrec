@@ -31,3 +31,6 @@ All under `docs/dev/lanes/u3s0a_inputs/` (README.md names each file, columns and
 ## STATE AT HANDOFF
 
 Rulings file empty at every read; no R-n applied. Bundle committed on lane/u3s0aprep. All compiles finished before 19:45 (done by about 14:30).
+
+Rulings read before this commit: file empty, no R-n applied.
+OWED: none
