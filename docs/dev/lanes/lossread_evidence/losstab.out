@@ -1,0 +1,34 @@
+66 loss engine-cells; 33 pattern-regime cells
+wild-datetime-moment-iso8601	large	re2:x35.692 jit:x3.725	n=19 pcrec_ns=41022
+wild-codegrammar-json-constant	large	vs:x25.118 rust:x20.907 jit:x1.061 re2:x1.016	n=19 pcrec_ns=6265914
+logparse-atomic-removed	large	vs:x18.701 jit:x1.937	n=19 pcrec_ns=12919
+wild-validator-email-owasp	large	vs:x16.104 jit:x6.626	n=19 pcrec_ns=31117
+wild-waf-crs-942140-dbnames	large	vs:x16.046 re2:x1.485 rust:x1.340	n=19 pcrec_ns=9179304
+high-byte-run	large	vs:x11.118 jit:x1.010	n=19 pcrec_ns=1175832
+wild-datetime-datefinder-alternation	large	vs:x10.315 rust:x9.960 jit:x2.222	n=19 pcrec_ns=698260606
+wild-waf-crs-942270-union-select	large	jit:x9.502 rust:x4.899 vs:x2.273 re2:x1.186	n=19 pcrec_ns=1450567
+trim-nested-star	large	re2:x7.253 jit:x4.842	n=18 pcrec_ns=60249
+wild-semdiv-altorder-foo-foobar-rustregex	large	rust:x6.436 jit:x3.100 re2:x1.091	n=19 pcrec_ns=506441
+wild-waf-crs-942360-concat-sqli	large	vs:x5.657 re2:x3.016 rust:x2.707	n=19 pcrec_ns=18661832
+quoted-delim-match	large	jit:x4.043	n=19 pcrec_ns=1423532
+wild-datetime-datefinder-alternation	short	vs:x3.730 jit:x2.430 rust:x1.599	n=75 pcrec_ns=57372
+file-ext-order	large	rust:x3.456 jit:x2.155 re2:x1.094	n=19 pcrec_ns=322483
+pwd-strength-chain	large	jit:x3.336	n=19 pcrec_ns=450038
+wild-waf-crs-942160-sleep-benchmark	large	vs:x3.236 rust:x1.496	n=19 pcrec_ns=761052
+keyword-prefix-order	large	rust:x3.218 jit:x1.666 vs:x1.122	n=19 pcrec_ns=1160013
+wild-secrets-github-pat	large	rust:x2.978 vs:x2.817 jit:x2.116	n=19 pcrec_ns=351281
+evil-alt-nested	large	jit:x2.099	n=18 pcrec_ns=44746
+router-prefix-order	large	rust:x2.082 jit:x1.256	n=19 pcrec_ns=197248
+utf8-lead-no-cont	large	jit:x1.991	n=19 pcrec_ns=2326498
+logparse-atomic	large	jit:x1.968	n=19 pcrec_ns=12959
+pwd-strength-chain	short	jit:x1.932	n=75 pcrec_ns=5925
+phone-list-nested-plus	large	vs:x1.836 jit:x1.784	n=19 pcrec_ns=3701
+wild-secrets-slack-webhook-url	large	vs:x1.810 jit:x1.662	n=19 pcrec_ns=251246
+balanced-parens-rec	large	jit:x1.523	n=19 pcrec_ns=611353
+base10num-near-miss	large	jit:x1.361 vs:x1.354	n=19 pcrec_ns=2701
+wild-waf-crs-942360-concat-sqli	short	rust:x1.304	n=75 pcrec_ns=2813
+wild-validator-us-zip-owasp	large	rust:x1.294	n=19 pcrec_ns=95
+wild-validator-ipv4-owasp	large	rust:x1.275	n=19 pcrec_ns=94
+numeric-id-nested-plus	large	vs:x1.227 jit:x1.196	n=19 pcrec_ns=2448
+phone-palindrome-6	large	jit:x1.196	n=19 pcrec_ns=7282675
+wild-secrets-slack-webhook-url	short	vs:x1.092	n=75 pcrec_ns=525
