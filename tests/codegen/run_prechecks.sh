@@ -491,10 +491,14 @@ fi
 # contain. `a{2,4}b` is the second: a repeat counts as the copies every match
 # takes (span_arms R1, D191), so its run is `aab`, the two copies joined to
 # the `b` after them, and never a third `a` (a match may take only two).
-while IFS='%' read -r pat _sep want wantrun; do
+# A fifth field is the row's compile flags (u3fix, r232: `(?<=xyz)ab` is a VM
+# witness, and since [CHECKERS] U3 step 4 the default hosts its lookbehind on the
+# DFA, so the row asks for the VM lowering by the row's deny, as [5.12a] does).
+while IFS='%' read -r pat _sep want wantrun rowflags; do
     [ -n "$pat" ] || continue
     a="$WORKDIR/s3_$RANDOM$RANDOM.c"
-    if ! emit "$a" "$pat"; then
+    # shellcheck disable=SC2086
+    if ! emit "$a" "$pat" $rowflags; then
         bad "[3.1] $pat: refused; expected RX_REQ_BYTE \"$want\""
         continue
     fi
@@ -592,7 +596,7 @@ foo|bar%%none%[6266][616f][6f72]@0
 (?i)abc%%none%414243@1/dfdfdf
 a*%%none%none
 (?:ab)*c%%99%none
-(?<=xyz)ab%%98%6162
+(?<=xyz)ab%%98%6162%-fno-long-lookaround-dfa
 q%%113%none
 ROWS
 
