@@ -668,7 +668,7 @@ declare -A REFUSAL_PATTERN=(
 )
 declare -A REFUSAL_FLOOR=(
     ["-fno-counter"]=180
-    ["-fprefilter"]=12000
+    ["-fprefilter"]=12000      # measured 70950 (keys) on BOTH the pre-flip base b95e667b9 and the [CHECKERS] U3 flip tree (lane u3fix, r232 F3): the product row yields to -fprefilter, so the flip moves none of its refusals
     ["--engine=dfa"]=12370     # half the 24740 measured on the [CHECKERS] U3 step 4c tree (was 8000)
     ["--engine=vm"]=4000       # half the 8728 measured (run 43053543333)
     ["-fno-ctx-node"]=43       # half the 87 measured (87 again on the [CHECKERS] U3 step 4c tree, every one the exclusion text; was 40)
