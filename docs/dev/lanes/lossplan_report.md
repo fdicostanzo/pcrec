@@ -54,4 +54,6 @@ docs/design/plan_row_bodies/LOSSREAD-LOSSES.md (class map plus facts that fit no
 ## STATE AT HANDOFF
 
 Rulings applied through: none beyond the brief (lossplan_rulings.md empty, no R-n). `make -s test-plan-lint`: 497 rows,
-0 violations, selftest pass; `make -s test-doc-lint`: all PASS, doc_census 0 problems. Committed on lane/lossplan. Owed: none.
+0 violations, selftest pass; `make -s test-doc-lint`: all PASS, doc_census 0 problems. Committed on lane/lossplan.
+
+OWED: none
