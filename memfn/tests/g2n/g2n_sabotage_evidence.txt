@@ -1,0 +1,32 @@
+== clean (exit 0)
+g2n: DONE rc=0 patterns=12 refused=0 reach=5 reach_floor=- answered_reach=4768/4768 runs_floor=- failing_patterns=0 floors=off
+== expect (exit 1)
+FAIL 00000 FINDING vs re: pattern='[\xf5\xfd]{34}' flags=- arm=on cc=gcc-16 placement=LOW subject_hex=- startpos=1 got=s0=- sp=- all=0 re=s0=999,999 sp=- all=0
+FAIL 00000 FINDING vs re: pattern='[\xf5\xfd]{34}' flags=- arm=off cc=gcc-16 placement=LOW subject_hex=- startpos=1 got=s0=- sp=- all=0 re=s0=999,999 sp=- all=0
+FAIL 00000 FINDING vs re: pattern='[\xf5\xfd]{34}' flags=- arm=on cc=gcc-16 placement=HIGH subject_hex=- startpos=1 got=s0=- sp=- all=0 re=s0=999,999 sp=- all=0
+g2n: DONE rc=1 patterns=12 refused=0 reach=5 reach_floor=- answered_reach=4768/4768 runs_floor=- failing_patterns=1 floors=off
+== fault (exit 1)
+FAIL 00000 driver gcc: FAULT dir=00000 subject=0 placement=HIGH arm=on entry=search@0 sig=SIGBUS addr=HIGH-guard+0
+FAIL 00000 driver gcc: FAULT dir=00000 subject=0 placement=HIGH arm=on entry=search@sp sig=SIGBUS addr=HIGH-guard+0
+FAIL 00000 driver gcc: FAULT dir=00000 subject=0 placement=HIGH arm=off entry=search@0 sig=SIGBUS addr=HIGH-guard+0
+g2n: DONE rc=1 patterns=12 refused=0 reach=5 reach_floor=- answered_reach=4768/4768 runs_floor=- failing_patterns=1 floors=off
+== noguard (exit 1)
+FAIL 00000 driver gcc: self-witness missing (a guard that does not fault proves nothing)
+FAIL 00000 driver clang: self-witness missing (a guard that does not fault proves nothing)
+FAIL 00001 driver gcc: self-witness missing (a guard that does not fault proves nothing)
+g2n: DONE rc=1 patterns=12 refused=0 reach=5 reach_floor=- answered_reach=4768/4768 runs_floor=- failing_patterns=12 floors=off
+== hang (exit 1)
+FAIL 00000 driver gcc: HANG dir=00000 subject=0 placement=LOW arm=on entry=search@0 (no return in 20s)
+FAIL 00000 driver gcc: no trailer (rc=3)
+FAIL 00000 driver gcc: 960 expected result rows missing
+g2n: DONE rc=1 patterns=12 refused=0 reach=5 reach_floor=- answered_reach=4768/4768 runs_floor=- failing_patterns=1 floors=off
+== iff (exit 1)
+FAIL 00000 compile surface IFF: von.c (MEMFN_FORMS 'none') under gcc-16 -march=armv8-a+nosimd COMPILED, expected refuse
+FAIL 00000 compile surface IFF: von.c (MEMFN_FORMS 'none') under gcc-16 -mgeneral-regs-only COMPILED, expected refuse
+FAIL 00000 compile surface IFF: von.c (MEMFN_FORMS 'none') under gcc -march=armv8-a+nosimd COMPILED, expected refuse
+g2n: DONE rc=1 patterns=12 refused=0 reach=5 reach_floor=- answered_reach=4768/4768 runs_floor=- failing_patterns=12 floors=off
+== floor (exit 1)
+g2n: FAIL reach 5 < floor 1000000 (a space that never builds a NEON block proves nothing)
+g2n: FAIL answered runs of reaching artifacts 4768 < floor 1000000000
+g2n: DONE rc=1 patterns=12 refused=0 reach=5 reach_floor=1000000 answered_reach=4768/4768 runs_floor=1000000000 failing_patterns=0 floors=on
+g2n-sabotage: DONE rc=0 classes=6 red=6

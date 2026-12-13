@@ -100,11 +100,17 @@ static uint64_t fnv(const unsigned char *p, size_t n)
 
 int main(void)
 {
+    /* THE HOST TEST IS A FAMILY FACT (neon_v.md §8.1, r224 CHECK-3): on amd64 the
+     * x86-64-v3 text needs ssse3/avx2, probed; on aarch64 none is needed (NEON is
+     * the baseline of armv8-a) and none is written: __builtin_cpu_supports is not
+     * an aarch64 builtin in gcc and is wrong on Darwin (isa_selection.md §0 item 3). */
+#if defined(__x86_64__) || defined(__i386__)
     __builtin_cpu_init();
     if (!__builtin_cpu_supports("ssse3") || !__builtin_cpu_supports("avx2")) {
         printf("SKIPPED: the host lacks ssse3/avx2; the V text was written for x86-64-v3\n");
         return 4;
     }
+#endif
     setvbuf(stdout, NULL, _IOLBF, 0);   /* every answer line out before a fault's _exit */
     struct sigaction sa;
     memset(&sa, 0, sizeof sa);

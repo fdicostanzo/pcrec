@@ -62,6 +62,36 @@ def read_table(levels_bin):
     return levels, targets
 
 
+# THE HOST FAMILY (r224 SLOT-4, NEON V N3): ONE probe every runner reads. The
+# answer is the kit's own (the dumper's `host` row, mf_host_family()), never a
+# runner's `uname -m` case. Its independent control is held HERE, once: the
+# machine's name, mapped by this table, must name the same family (a kit host
+# chain that misplaces the host is a FAIL, never a silent re-aim of every
+# runner). A third family adds one entry here and no runner edit.
+MACHINE_FAMILY = {'x86_64': 'amd64', 'amd64': 'amd64', 'arm64': 'arm64', 'aarch64': 'arm64'}
+
+
+def host_family(levels_bin):
+    """This host's kit family: the dumper's `host` row, held to the machine.
+    Raises SystemExit naming both on a disagreement or a missing row."""
+    import platform
+    out = subprocess.run([levels_bin], capture_output=True, text=True, check=True).stdout
+    rows = [r.split('\t')[1] for r in out.splitlines() if r.startswith('host\t')]
+    if len(rows) != 1:
+        raise SystemExit('target_text.host_family: the dumper printed %d `host` rows (want 1)' % len(rows))
+    mach = platform.machine().lower()
+    want = MACHINE_FAMILY.get(mach, '-')
+    if rows[0] != want:
+        raise SystemExit('target_text.host_family: the kit says this host is family %r, the machine (%s) says %r'
+                         % (rows[0], mach, want))
+    return rows[0]
+
+
+if __name__ == '__main__' and len(sys.argv) == 3 and sys.argv[1] == 'host-family':
+    print(host_family(sys.argv[2]))     # for the shell runners: target_text.py host-family DUMPER
+    sys.exit(0)
+
+
 def tokens(s):
     return set(t for t in s.split(',') if t)
 

@@ -47,6 +47,7 @@
 set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+. "$ROOT_DIR/tests/lib/list_files.sh"    # pop_pin: EXACT population pins (D209 item 4; tests/lib/populations.tsv)
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"   # TIMEOUT_BIN: a bare gnutimeout is this box's name only
 LIB="${LIB:-$ROOT_DIR/build/libpcrec.a}"
 CC="${CC:-cc}"
@@ -91,20 +92,25 @@ for rid, args in rows:
     elif budget != want:
         print('row %s has budget %s, D91 says %s' % (rid, budget, want))
 decl = re.compile(r'\b(mf_site|mf_pred|mf_result)\s+(?!\*)[A-Za-z_]\w*\s*(\[|=|;|,)')
+walked = 0
 for dp, _, fs in os.walk(srcdir):
     for f in fs:
         if not f.endswith(('.c', '.h')): continue
+        walked += 1
         p = os.path.join(dp, f)
         body = re.sub(r'/\*.*?\*/', '', open(p, errors='replace').read(), flags=re.S)
         for n, line in enumerate(body.split('\n'), 1):
             if decl.search(line):
                 print('%s:%d declares %s by value' % (os.path.relpath(p, srcdir), n, decl.search(line).group(1)))
+print('FILES %d' % walked, file=sys.stderr)
 EOF
 }
 
 # 1 + 4 on the tree
 static_checks "$DEF" "$ROOT_DIR/src" > "$T/real" 2> "$T/real.rows"
-nrows="$(awk '{ print $2 }' "$T/real.rows")"
+nrows="$(awk '/^ROWS/ { print $2 }' "$T/real.rows")"
+nwalk="$(awk '/^FILES/ { print $2 }' "$T/real.rows")"
+pin_msg="$(pop_pin src_ch "${nwalk:-0}" 2>&1)" || bad "check 1+4 walk: $pin_msg"   # src/ .c .h walked, EXACT (silent when green: the pass count is unmoved)
 if [ -s "$T/real" ]; then while read -r l; do bad "$l"; done < "$T/real"; else ok; fi
 if [ "${nrows:-0}" -ge 1 ]; then ok; else bad "DELEG_SITES has no row (K35)"; fi
 
@@ -136,16 +142,20 @@ else
 fi
 
 # 3: MF_P_INLOOP's one home (code, not comments)
-others="$(python3 - "$ROOT_DIR/src" <<'EOF'
+others="$(python3 - "$ROOT_DIR/src" 2> "$T/others.n" <<'EOF'
 import os, re, sys
+walked = 0
 for dp, _, fs in os.walk(sys.argv[1]):
     for f in fs:
         p = os.path.join(dp, f)
         if not f.endswith(('.c', '.h', '.def')) or p.endswith('src/gen/memfn_sites.c'): continue
+        walked += 1
         if 'MF_P_INLOOP' in re.sub(r'/\*.*?\*/', '', open(p, errors='replace').read(), flags=re.S):
             print(os.path.relpath(p, sys.argv[1]))
+print('FILES %d' % walked, file=sys.stderr)
 EOF
 )"
+pin_msg="$(pop_pin src_chdef_nosites "$(awk '/^FILES/ { print $2 }' "$T/others.n")" 2>&1)" || bad "check 3 walk: $pin_msg"
 if [ -z "$others" ]; then ok; else bad "MF_P_INLOOP spelled outside memfn_sites.c: $others"; fi
 
 # 5: the one-byte fixtures, through a trace build of this tree

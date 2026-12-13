@@ -13,7 +13,12 @@
  * (simd_floor_check.py) reads it: the levels a target admits, and the ONLY
  * scaffolding spellings its lint accepts, taken from the kit's table rather
  * than a copy typed into the check. [MEMFN] R-13; re-aimed for the target
- * seam (U2+U3, lane u3floor). */
+ * seam (U2+U3, lane u3floor). LAST, one row
+ *   host   family
+ * the kit's own answer to "which family does this host run" (mf_host_family(),
+ * "-" when the kit's table has no family for the host): the ONE host-family
+ * probe every runner reads (r224 SLOT-4, NEON V N3), through
+ * target_text.host_family(), which holds it to the machine once. */
 #include <stdio.h>
 #include <string.h>
 
@@ -48,5 +53,7 @@ int main(void)
         hex(f ? f->guard : NULL);
         printf("\t%s\n", t[i].needs ? t[i].needs : "");
     }
+    const mf_family *h = mf_host_family();
+    printf("host\t%s\n", h ? h->name : "-");
     return 0;
 }

@@ -47,6 +47,7 @@
 set -u
 export LC_ALL=C
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+. "$ROOT/tests/lib/list_files.sh"    # pop_pin: EXACT population pins (D209 item 4; tests/lib/populations.tsv)
 . "$ROOT/tests/lib/cc_resolve.sh"
 . "$ROOT/tests/lib/timeout_bin.sh"
 LIB="${LIB:-$ROOT/build/libpcrec.a}"
@@ -359,10 +360,13 @@ fail_setup() { echo "FAIL: $1"; echo "checks passed: 0"; echo "checks failed: 1"
 kit_objs() {
     local src="$1" out="$2"
     mkdir -p "$out"
+    local n=0
     for s in "$src"/*.c; do
         "$CC" -std=gnu11 -O1 ${G2W_TRACE:+-DMF_TRACE} -I"$ROOT/memfn/include" \
             -c -o "$out/$(basename "${s%.c}").o" "$s" || return 1
+        n=$((n + 1))
     done
+    pop_pin kit_src_c "$n" || return 1    # the kit's .c population, EXACT (a plant copy holds the same files)
 }
 
 # one_run TAG KIT...: generate against KIT (an archive or objects), build the
@@ -471,9 +475,9 @@ fi
 
 # --- SECTION V: G2-V, the vector span (block_span.md rev 4.2 §10.2; R-47 U4, lane
 # bsu4g): memfn/tests/g2_vspan.py's UNIT (every V rendering of a generated set x k space
-# at x86-64-v3, its selector driven on windows flush against a PROT_NONE page at each
+# at the host family's target, x86-64-v3 or armv8-a (NEON V N3), its selector driven on windows flush against a PROT_NONE page at each
 # end, against python re over the class the test writes) and WHOLE (pcrec's artifacts,
-# SIMD-off and x86-64-v3, widths 32 and 4095, find-all over the cards' regimes and the
+# SIMD-off and that target, widths 32 and 4095, find-all over the cards' regimes and the
 # near-miss staircases, subjects flush against a PROT_NONE page at each end, against
 # python re; V sites counted by §10.1's k source). Its floors are literals in that file.
 # The traced pass (G2W_TRACE) skips it: the plain pass runs it once.

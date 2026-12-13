@@ -103,6 +103,13 @@ git -C "$R" rev-parse -q --verify lane/dirty >/dev/null && bad "lane/dirty branc
 [ -d worktrees/unmerged ] && git -C "$R" rev-parse -q --verify lane/unmerged >/dev/null && ok "unmerged untouched" || bad "unmerged touched"
 out=$(run --apply --dir scratchdir)
 [ ! -e worktrees/scratchdir ] && ok "--dir removed scratchdir" || bad "--dir: $out"
+# A D27 cell's stub .git/: git run inside it refreshes the DIR mtime only; gate 5 must
+# not read it (2026-12-12, g2n-cell kept forever). Paired: a fresh FILE under .git/ keeps.
+mkdir -p worktrees/gcell/.git/sub && echo s > worktrees/gcell/.git/HEAD && echo c > worktrees/gcell/c
+find worktrees/gcell -exec touch -t 202001010000 {} +; touch worktrees/gcell/.git worktrees/gcell/.git/sub
+out=$(run --dir gcell); printf '%s\n' "$out" | grep -q '^REMOVE *gcell' && ok "stub .git/ dir mtime ignored by gate 5" || bad "fresh .git/ dir mtime kept gcell: $out"
+touch worktrees/gcell/.git/HEAD
+out=$(run --dir gcell); printf '%s\n' "$out" | grep -q 'gcell.*modified <.*\.git/HEAD' && ok "fresh file under .git/ still keeps (paired)" || bad "fresh .git/HEAD not seen: $out"
 out=$(run --apply --dir ../repo 2>&1); rc=$?
 [ $rc = 2 ] && [ -d "$R" ] && ok "path-like --dir refused (rc 2)" || bad "--dir ../repo rc=$rc"
 out=$(run --apply --dir outer); printf '%s\n' "$out" | grep -q '^SKIP *outer is a git worktree' && ok "--dir refuses a git worktree" || bad "--dir outer: $out"

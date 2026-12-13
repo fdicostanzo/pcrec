@@ -18,6 +18,7 @@
 set -u
 export LC_ALL=C
 ROOT=$1 WORK=$2 CC=$3 FX=$4
+. "$ROOT/tests/lib/list_files.sh"    # pop_pin: EXACT population pins (D209 item 4; tests/lib/populations.tsv)
 TSV="$ROOT/tests/memfn/purity_rows.tsv"
 W="$WORK/preach"
 mkdir -p "$W/obj"
@@ -54,9 +55,12 @@ fi
 mkdir -p "$W/src"
 cp "$ROOT"/memfn/src/*.c "$ROOT"/memfn/src/*.h "$ROOT"/memfn/src/*.def "$W/src/"
 built=1
+nkitc=0
 for s in "$W"/src/*.c; do
     "$CC" -std=gnu11 -O1 -I"$ROOT/memfn/include" -I"$W/src" -c -o "$W/obj/$(basename "${s%.c}").o" "$s" || built=0
+    nkitc=$((nkitc + 1))
 done
+pop_pin kit_src_c "$nkitc" || built=0    # the kit copy holds the whole .c population, EXACT; names the counts, then the build line below reads red
 "$CC" -std=gnu11 -O1 -I"$ROOT/memfn/include" -c -o "$W/fixture.o" "$ROOT/tests/memfn/arm_fixtures.c" || built=0
 [ "$built" -eq 1 ] || { fail "the base kit and fixture do not build"; echo "checks passed: $tp"; echo "checks failed: $tf"; exit 1; }
 

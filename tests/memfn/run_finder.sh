@@ -15,6 +15,7 @@ set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+. "$ROOT/tests/lib/list_files.sh"    # pop_pin: EXACT population pins (D209 item 4; tests/lib/populations.tsv)
 . "$ROOT/tests/lib/cc_resolve.sh"
 LIB="${LIB:-$ROOT/build/libpcrec.a}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/finder.XXXXXX")"
@@ -33,6 +34,7 @@ for s in "$ROOT"/memfn/src/*.c; do
         || { echo "FAIL: $s does not compile with -DMF_TRACE"; echo "checks passed: 0"; echo "checks failed: 1"; exit 1; }
     n=$((n + 1))
 done
+pop_pin kit_src_c "$n" || { echo "FAIL: the traced-kit walk: the kit .c population moved"; echo "checks passed: 0"; echo "checks failed: 1"; exit 1; }
 "$CC" -std=gnu11 -O1 -I"$ROOT/memfn/include" "$ROOT/tests/memfn/arm_fixtures.c" "$WORK"/kit/*.o \
     -o "$WORK/fxt" || { echo "FAIL: the traced fixture driver does not build"; echo "checks passed: 0"; echo "checks failed: 1"; exit 1; }
 # span_pick unit 1g (MF_SITE_ABI 22): mf_akind.digest's offset
@@ -208,10 +210,13 @@ purity_plant() {   # purity_plant NAME OLD NEW: one-line plant, RED + control mo
     awk -v o="$old" -v n="$new" '$0 == o { print n; next } { print }' \
         "$ROOT/memfn/src/$pf_" > "$pd/src/$pf_"
     pn=$(diff "$ROOT/memfn/src/$pf_" "$pd/src/$pf_" | grep -c '^>')
+    local pnc=0
     for s in "$pd"/src/*.c; do
         "$CC" -std=gnu11 -O1 -I"$ROOT/memfn/include" -I"$ROOT/memfn/src" -c \
             -o "$pd/obj/$(basename "${s%.c}").o" "$s" || pbuilt=0
+        pnc=$((pnc + 1))
     done
+    pop_pin kit_src_c "$pnc" || pbuilt=0   # the plant copy holds the kit's whole .c population; names the counts, then the plant reads red below
     [ "$pbuilt" -eq 1 ] && "$CC" -std=gnu11 -O1 -I"$ROOT/memfn/include" "$ROOT/tests/memfn/arm_fixtures.c" \
         "$pd"/obj/*.o -o "$pd/fxp" || pbuilt=0
     if [ "$pn" -ne 1 ] || [ "$pbuilt" -ne 1 ]; then

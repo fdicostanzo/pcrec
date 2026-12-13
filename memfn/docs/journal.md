@@ -5149,3 +5149,105 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - CLARIFICATION (main, 12-12; the entry above stands, append-only): the owner's "Agree" covers no \d special case and the Mac result recorded with no exemption. The COST-BASED spelling rule (one- or two-op tests direct, wider classes table) is the KIT's READING of his questions, for rev 3 to TEST (the (?i)a{32} case-pair cell), not the owner's rule. Kit design text only; nothing goes in main's decisions.
 - NEON K4b (mech, Linux, 02dd28813) GREEN, 1064 s. K1, K2b, K4b, K5b green; only K3 is left.
 - NEON K3 GREEN (384 s): all Linux legs green. Opened PR #4 (lane/memfn-neonv 02dd28813 -> main); `[responses] done: R-48 N0-N2` posted.
+- OWNER 2026-12-12, verbatim: "We need to do a bench run for that piece. I don't think we've run bench on the Mac so that's new" (NEON V q16; the official SIMD verdict is a pcrec-bench run, D144 add. 4; neon_v.md §12 Q-1). pcrec-bench is NOT checked out on this Mac (no /Users/claude/pcrec-bench). Relayed to main, which owns the bench inbox.
+- Main filed the Mac bench request as I-186 in pcrec-bench's inbox (local 3c76d315, pushes later): a bench session the OWNER starts on the Mac drives it; setup (checkout + dependencies) is the bench's and the owner's, with the owner approving anything installed; the testees, 8.1 run rules and patterns as the kit proposed; N4 after the bench; the x86 I-185 window (12-13) first; the main sha is added when PR #4 lands.
+- OWNER via main 12-12, verbatim: "I don't want to confuse bench so we'll run one session at a time. I'll start bench on your box and we can do that then a later day we can do the Mac". I-186 (the NEON q16 Mac bench) is DEFERRED to a day the owner picks; one bench session at a time; the Linux I-185 first. Kit reading: the N3 and N4 BUILDS (tests and tooling, no timing) proceed now; only the C6-N card TIMING run waits behind the Mac bench.
+- 2026-12-12 ~11:45 NEON V N0-N2 LANDED on main: merge 08e8d2b4d (PR #4 + lane/memfn-r51, abi 116), landing make test 200-neonland-test GREEN (4009 s); origin/main bc98f6507. lane/memfn-r51 and lane/memfn-neonv merged up to main. Kit PAUSES here (context): wake.md rewritten; next N3, N4 builds, K187, S3061, the D209 guides, class-jump rev 3.
+- 2026-12-12 ~13:00 kit session resumed on the Mac (wake: lane/memfn-r51). Main: nothing new, no hold. Launched N3 and N4 off lane/memfn-neonv bc98f6507, builds only, no byte moves, no timing:
+  - lane neonn3 (opus): G2-V at arm64, NEON mech rows S4500-S4519, the P1/needs-""/V2 rows, the other-family skip class, CHECK-3/4/5, targets.check deps, region_placed, SLOT-4, d27.py's re-aim (SLOT-6), G1 dry run. Its FIRST commit is neon_v_d27_extract.md, for G2-N's blinded cell, which launches after the manager reviews it.
+  - lane neonn4 (sonnet): cards.py Darwin rows, MEASURE-1/2/3, EMITTED-1 (from asm only; the gcc-16 reading is declared as a cell, not run), the c6selftest drills.
+- 2026-12-12 neonn3's extract (43d49e4bb, neon_v_d27_extract.md) REVIEWED and accepted. It carries the promise, the guard-page interface, the compile-surface IFF and the reach token, and cuts §3-4 and the source. The one mild hint (a scalar oracle "for a single class run") is §8.2's own text.
+  - D27 cell g2n was built from 43d49e4bb. Allowlist: the 4 caller specs + tmpdir.sh; the extract was copied in by hand.
+    - FINDING: mk_d27_cell.sh validates its allowlist against its OWN checkout (ROOT = the script's dir). On this Mac that is the stale local main (e11c5f4ef), which lacks files a lane just committed.
+    - Its copy differs from origin/main's only in the usage text, so it was safe to run.
+  - Lane g2n (opus, blinded) launched. The tree placement and make wiring (test-memfn-g2n) are the manager's, at merge.
+- 2026-12-12 ~13:35 lane g2n (D27 blinded G2-N) DELIVERED, lanecheck DONE rc=0. Placed verbatim on branch g2n @ 80e6f9519 (memfn/tests/g2n/ + docs/dev/lanes/g2n_report.md), UNWIRED.
+  - Mac result: 700 patterns; reach 152 span-vector@q16 artifacts (floor 137); 143828/143828 SIMD-on runs agree with python re (gcc-16 and clang; both guard placements); the SIMD-off control agrees; 0 faults.
+  - IFF: 608 refusals, every one where expected.
+  - Parallel run 3m45 is byte-identical to serial (25 min). Its own sabotage: 6/6 classes red. No FINDING.
+  - Disclosure: tuning.md §2.43/§2.56 and limits.md §3.12 (caller specs) shaped the space; accepted, because D27 blinds the CODE, not the contract.
+  - Extract slips fixed via neonn3's rulings R1 (`--list-cpu-targets`; the stamp is in the .c).
+  - NEXT: a wiring lane after neonn3 delivers, adding:
+    - section test-memfn-g2n (TEST_SECTIONS, shard row, trailer);
+    - the ROOT/--pcrec path fix (run_g2n.sh assumes ../build);
+    - memfn/tests/g2n/CLAUDE.md;
+    - running N3's NEON mech rows with G2-N as a detector (its own sabotage plants only the test's failure classes; catching the kit plants is the real proof).
+- 2026-12-12 ~14:xx neonn3 (N3) ACCEPTED and merged into lane/memfn-neonv = 03486d987 (not pushed yet). Mac: make CC=gcc-16 + strict clean on the merge.
+  - G2-V at arm64: 2837/0, arm64 floors.
+  - Mech rows S4500-S4506 all DETECTED on the Mac (S4504 is a designed COMPILE-CATCH); S3104 SKIPPED other-family.
+  - region_placed dropped (src/core/internal.h + src/gen/memfn_targets.c, write-only since P1; 8,400 compiles, 0 movers): a PCREC-SIDE edit, flagged to main at delivery.
+  - strict refuses a stale lib/stamp; base-vs-N3 identity 74,982 compiles, 0 movers; C4_ALLOW_FLOOR 26 -> 149 (a stale floor raised to the exact count).
+  - OWED (process): d27.py's re-aim (SLOT-6) was made by the non-blind N3 lane because the kit's brief ordered it, against neon_v.md §7 ("never the build lane's edit"). Remedy: a D27-blinded author re-derives the edit from match_api §6.3.10¶4 and limits §8.3¶3 alone, and the two are compared. The manager's brief error, recorded here.
+  - Lane g2nwire (sonnet) launched off 03486d987:
+    - merges branch g2n and adds section test-memfn-g2n (TEST_SECTIONS, shard row, trailer);
+    - fixes the paths and adds g2n's CLAUDE.md;
+    - makes G2-N a real detector of S4500-S4503 (proved by a G2-N-alone run per plant);
+    - drops S4506's arm64 tag (its detector is host-independent).
+- 2026-12-12 neonn4 (N4) ACCEPTED and merged into lane/memfn-neonv = 754770f06; the one memfn/tests/CLAUDE.md conflict was resolved by line (run_g2_win's line from N4, g2_vspan's from N3). Mac: make + strict clean. No emitted byte moved, no timing.
+  - cards.py gains Darwin layers on-a64/off-a64/on-a64-clang, cards C6N/C6Ni/C6Nc, the #c6n record and its reader, and c6ndecide. dry: 352 cells, 54 pools; time --dry has 0 clock calls.
+  - The P-core spin reference is `1000000 UNMEASURED DEFAULT:`, and every non-dry `time` is REFUSED until the timing run replaces it.
+  - MEASURE-1: BUSY prefixes the verdict and is refused at ACCEPTANCE; NIVCSW is calibrated. MEASURE-2/3 rows. Rule sha aa50856b5cf79d86.
+  - EMITTED-1 CONFIRMED from asm: gcc-16 reloads m/bb per candidate (2 ldr + 1 movi), clang hoists. The gcc-16 reading is declared as C6N_EMITTED1 (6 cells), not run.
+  - c6selftest --only c6n: 111/0 (m5 and m8 EQUIVALENT with reasons).
+  - The full c6selftest still dies at K187's pre-existing x86 prepare traceback.
+- 2026-12-12 d27chk (sonnet, blinded, read-only: the d27 suite + the re-aim diff + 3 caller specs only) VERDICT: ACCEPT every assertion of N3's d27.py re-aim from the spec alone (match_api §6.3.10¶4; limits §8.3¶3, 700 + 1300 per token; an unknown token fails). This closes the SLOT-6 process OWED.
+  - Its /proc guard silently dropped x86-64-v3 on a host with no /proc (an Intel Mac): fixed on lane/memfn-neonv 02ec02660 with a loud SKIPPED line per target (K35).
+  - Its gap: nothing in d27 checks that arm_neon.h appears iff a q16 token is present (§6.3.10¶15). NOTED, not built: G2-N holds that clause's observable consequence (the compile-surface IFF, 608 refusals as expected). A textual header check is a D27 author's item if the textual claim ever matters on its own.
+- 2026-12-12 g2nwire ACCEPTED and merged: lane/memfn-neonv = e471b38cf (pushed; lane/memfn-r51 pushed too).
+  - test-memfn-g2n is wired (TEST_SECTIONS, shard row, trailer; it SKIPs, counted, off arm64), green on the Mac.
+  - G2-N ALONE catches each kit plant: S4500 151 failing patterns, S4501 152, S4502 152, S4503 96. So the blinded test catches real kit bugs, not only its own plants.
+  - S4506 untagged; DETECTED on the Mac by simdfloor. C4 floor 149 -> 148.
+  - The author's files are unchanged except run_g2n.sh's ROOT path (verified by diff vs 80e6f9519).
+  - Mac: make + strict clean, guides within limits.
+  - Sent main the Linux legs PRIO-kit-n34-k1..k6 (mech skip accounting, make test, identity, arch_blind + REACH_ONLY, touched runners, cards). After green: [responses] done R-48 N3+N4, and the PR.
+- 2026-12-12 ~14:45 main ack'd N3+N4: PRIO-kit-n34-k1..k6 are being queued at e471b38cf (base bc98f6507). The box runs to ~19:45; the rest from 12-13 08:30. The region_placed drop is reviewed in the PR's code round.
+  - While waiting, two Mac lanes off e471b38cf (sonnet):
+    - kitguides: the memfn/ guides to the D209 shape, text verbatim to NOTES.md;
+    - kitpins: EXACT population pins for the kit's directory walkers, D209 (4), via the countpins shape.
+  - BLOCKED: wtprune cannot prune the delivered kit worktrees on the Mac, because its merged gate reads the local `main`, which is stale (e11c5f4ef). Asked main whether the kit may fast-forward it.
+- OWNER 2026-12-12 (via main), mac-path, verbatim: "Mac path: all work stays in the ~claude directory which is the purpose of that user directory". Main updated the MANDATE and RUNS.md to /Users/claude/{pcrec,pcrec-bench}; /Users/fdicostanzo is his and is never touched.
+  - With main's go, the Mac main tree /Users/claude/pcrec was fast-forwarded (clean, ff-only, no push) e11c5f4ef -> bc98f6507. This also removes the stale-script hazard for mk_d27_cell.sh.
+  - wtprune --apply removed 15 merged, clean worktrees; branchprune --apply removed 13 branches.
+  - 29 worktrees are KEPT with uncommitted changes (archrev*, plantfix2, plantri, s3012*, tt6fix, winbuild, wsplitd..3, c0a). Inspecting them is a later, read-only fact-finding item.
+  - Not touched: .claude/settings.local.json still allowlists /Users/fdicostanzo paths (permission config: the owner's).
+- 2026-12-12 k1 (300-kit-n34-k1) RED, triaged by main. Two causes:
+  - (1) main's own job greps (fixed at re-queue);
+  - (2) a KIT defect: run_sabotage_matrix.sh judges a row's reach BEFORE its SAB_FAMILY skip, so S4505 (arm64-only witness) read UNREACHED on amd64. CLASS: a family-gated row's reach judged on a host that cannot satisfy it. It breaks the matrix's "other-family counted, never MISSED/UNREACHED" rule. Siblings: 7 SAB_FAMILY rows, 1 affected today.
+  - My N3 review missed it: the Mac could not show it (every arm64 row reaches here), and the lane's design kept reach host-free on purpose.
+  - Fix lane mechfam (sonnet) off e471b38cf: the family is judged first in both modes, the header doc is updated, drilled with an amd64-tagged copy on the Mac. k1/k4 re-queue at its merged sha.
+- 2026-12-12 kitguides ACCEPTED and merged into lane/memfn-neonv: all 10 memfn/ guides are in the D209 shape (memfn/ 11500 -> 2436 B, src 12214 -> 4728, include 11539 -> 689, tests 11450 -> 2248).
+  - Text moved verbatim to NOTES.md: verify.py 309 present / 0 missing. src/ and include/ notes went to memfn/NOTES.md, because C16 holds every file in those dirs to a PROVENANCE row.
+  - Deviation accepted: per-file rules stay in NOTES.md and are not moved into header comments, so no code or anchor risk.
+  - The kit skill's 3 cites of moved memfn/CLAUDE.md sections were repointed to NOTES.md (bc899ebed).
+- 2026-12-12 ~15:40 mechfam ACCEPTED and merged: lane/memfn-neonv = 6425d9a4b (pushed).
+  - The family is judged before reach in both modes; the REACH_ONLY trailer counts other-family-skipped; selftest Sx4 was red on the old runner and is green now (11/11).
+  - Reviewed: the moved block's dropped `rm -rf $work` is right, because $work does not exist yet at the new position.
+  - Main re-queues k1 (the clean 8-row record) and k4 at 6425d9a4b. k5 GREEN (647 s); k6 accepted on main's triage (false red from its own checks: c6n 109/0, x86 plan identical, dry's 42 POOL REFUSED identical in both trees = K187). k2/k3 are queued at e471b38cf.
+  - kitpins (29 walks in 17 files pinned EXACT via tests/lib/populations.tsv; drills red naming counts) is HELD: a standalone Mac run_g2_win.sh fails 2 floors (default loops report 5 < 7, and head-64), with no pin line in the log. The base run at e471b38cf (kitpins' run4.sh, pid 50726, after the lock) decides whether this is pre-existing.
+  - Fix on touch: docs/design/memfn/probes/rowcon/n2_census.sh defaults its lock to /Users/fdicostanzo (mac-path); tests/memfn/proof_meta.h cites moved memfn/CLAUDE.md text.
+- 2026-12-12 ~16:05 kitpins ACCEPTED and merged: lane/memfn-neonv = 29002f4ba (pushed). The base run at e471b38cf (no kitpins) fails the SAME two run_g2_win.sh floors on the Mac (`floor default loops report: 5 < 7`, `floor head 64 loops report: 5 < 7`; 30211 passed / 2 failed, 271 s).
+  - So the Mac red is PRE-EXISTING. FILED (kit item, Mac-only): G2's window-family `loops report` floor is Linux-measured; on the Mac the generator reaches 5 such sites, not 7. Fix shape: a per-host-family floor key, or an explanation of why arm64 reports fewer loops. It is a check-population fact, not an answer bug.
+  - k2 make test GREEN at e471b38cf (3608 s, including g2n SKIP).
+  - Main asked for k7 at 29002f4ba: the kitpins Linux legs, the memfn sections + test-memfn-g2 + the anchor check.
+- 2026-12-12 ~16:45 every N3+N4 Linux leg is GREEN: k1b (344 s), k2 (3608 s), k3 identity (518 s), k4b (180 s), k5 (647 s), k7 (1125 s); k6 was accepted on triage.
+  - PR #5 opened (lane/memfn-neonv @ 29002f4ba -> main). `[responses] done: R-48 N3+N4` posted at 54f6c7857.
+  - Main runs code round r229 on the PR. C6-N timing stays OWED behind the Mac bench (I-186).
+- 2026-12-12 ~16:50 main's correction: k6 ended RED (4/9 stages, all the JOB's own check defects per triage n34k6tri: plandiff demanded byte identity, dry rc 0 demanded where both trees exit 1, the depth suffix was not stripped). The substantive c6selftest --only c6n passed, 109/0. Main queued k6b at 29002f4ba with fixed checks as the clean record. The PR and done text already said "accepted on triage", not green. r229 launched on PR #5.
+- 2026-12-12 k6b (29002f4ba): 8/9 stages green; plandiff's job filter missed the rule text's `#   ` continuation lines. Verified on the run's own diff: 0 base lines changed, 180 comment-only additions. Recorded on PR #5 as a comment; no re-run (main's call). Waiting: r229.
+- 2026-12-12 ~17:05 r229 (code round on PR #5, filed by main as docs/dev/reviews/2026-12-12-r229-neonv.md, origin 970523695): 17 findings, none at answer or speed level. The region_placed drop is READY as is.
+  - FIX-NOW: F1 (the family gate hid S4500-S4504's host-independent reach probes; ruled class shape: the gate decides DETECTION only, and a host-bound reach witness is DECLARED per row, only S4505), F2a/b, F3, F4, F9. DOC: F6, F8, F16. PLAN: F2c, F5 (unlock: an amd64 text/aarch64-syntax detector), F7, F10, F14, F15, F17, as kit backlog rows. NOTED: F11-F13.
+  - Lesson (mine): mechfam's fix moved the whole gate instead of narrowing it to the host-bound witness. My review accepted it on the k1 symptom without checking §8.3's "reach runs on every host" intent.
+  - Fix lane r229fix (sonnet) launched off 29002f4ba. Then main re-queues k1 + k4 + the mech selftest, diff-checks, and merges PR #5.
+- 2026-12-12 ~17:45 r229fix ACCEPTED and merged: lane/memfn-neonv = b14f05786 (pushed).
+  - F1: SAB_REACH_FAMILY on S4505 alone; the gate decides detection only. F2a: empty/unknown host family FATAL. F2b: Sx5 own-family control from uname. F3: VALIDATE_ONLY without a binary. F4: S4506's probe under the deny. F9: the g2n arm reads SKIPPED-tool-missing/INCONCLUSIVE. DOC F6/F8/F16.
+  - G2-N's runner: a comment-only edit (F8), checked.
+  - Mac: 8 rows clean, REACH_ONLY 8/0.
+  - nocompile_selftest RED is PRE-EXISTING (bc98f6507, pre-N3: 7 FAILs; PR tip: 4). Asked main whether Linux is green.
+  - Main re-queues k1/k4/selftest at b14f05786, diff-checks, then merges PR #5.
+  - PLAN rows to file in the kit backlog (from r229fix_report "Plan rows"): F2c, F5 (unlock: an amd64 text/aarch64-syntax detector), F7, F10, F14, F15, F17, and F8's general skip count.
+- 2026-12-12 ~18:05 k8 at b14f05786 GREEN (main read every cell by hand): S4500-S4504 NOT-RUN (family) with reach:ok; S4505 family-skip; S4506 and S3104 DETECTED; unexpected 0, unreached 0, other-family-skipped 6. REACH_ONLY: 1715 rows, unreached 0, other-family-skipped 1. reach_only_selftest rc 0. nocompile_selftest is GREEN on Linux, so the Mac red is a kit backlog item (Mac-only). Landing: merge fefb3cb16 on land/neonv (conflict only in the lanes history index), make test queued as 200-main-landneonv-test.
+- 2026-12-12 ~19:15 **PR #5 MERGED**: main = 53dd22467. 200-main-landneonv-test GREEN (4010 s); the land conflict was only in the lanes history index. NEON V N3+N4 are on main. Kit branches updated: neonv ff to 53dd22467; r51 merged main (cec350b82). Both pushed. Asked main's go for the Mac main-tree ff (wtprune judges "merged" against the local main).
+- 2026-12-12 ~19:20 Mac main tree ff to 53dd22467 (main's go; clean; no push). Pruned (worktree and branch): g2n, g2nwire, kitguides, kitpins, mechfam, neonn4, neonn3. neonn3 was FORCED: its 5 uncommitted header lines saying "G2-N lands later" are superseded by g2nwire; the diff is in worktrees/.wtprune.force/ and scratch/kit/. r229fix and g2n-cell are kept by the 120-min quiet gate: prune them after 21:00 (r229fix: --force if needed; g2n-cell: --dir).
+- 2026-12-12 21:30 r229fix pruned (worktree and branch). g2n-cell is NOT prunable: its stub .git/ dir's mtime is refreshed by git runs inside it (gestalt's every heartbeat), so wtprune's 120-min quiet gate never clears. Reported to main as a scripts/ finding; the cell is left in place (harmless, content merged).
+- 2026-12-12 ~21:45 Main fixed the wtprune gate 5 (c6cb5cd08: a cell stub .git/ dir's own mtimes are ignored, files under it still count; paired self-test case, 61/61). Mac main tree ff to c6cb5cd08. g2n-cell REMOVED. All of PR #5's lane worktrees are pruned; nothing waiting.
+- 2026-12-12 ~22:05 SESSION CLOSE (owner /close). PR #5 is merged; nothing in flight. wake.md rewritten; skill §5 gained the check-fix-vs-intent and pre-existing-at-base rule. Next: file the kit backlog notice (wake NEXT 1).

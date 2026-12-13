@@ -57,6 +57,7 @@ import subprocess
 import sys
 import tempfile
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
+import list_files  # noqa: E402  (D209 item 4: the EXACT population pins, tests/lib/populations.tsv)
 
 passed = 0
 failed = 0
@@ -241,6 +242,7 @@ def scan_tree(root):
     """[(scope, path, line, cls, excerpt)] for the whole tree under ROOT."""
     hits = []
     code_files = files_of(root, CODE_DIRS)
+    scan_tree.code_walked = len(code_files)     # main() pins it on the real tree (the control trees add planted files)
     for rel in code_files:
         if rel in DATA_EXEMPT:
             continue
@@ -761,8 +763,13 @@ def population_controls(root, tmpbase):
         bad('no committed compiler population under %s: the offline controls are '
             'unreached' % POPULATIONS)
         return
+    pm = list_files.mismatch('c4_pop_dirs', len(dirs))
+    if pm:
+        bad('compiler populations walk: ' + pm)
+    ndumps = 0
     for d in dirs:
         isa, nfiles, problems = read_population(os.path.join(pdir, d))
+        ndumps += nfiles
         for pr in problems:
             bad('population %s: %s' % (d, pr))
         if problems:
@@ -783,6 +790,9 @@ def population_controls(root, tmpbase):
             else:
                 ok('population %s class %d (%s): %d/%d plants hit (%d flag-set dumps)'
                    % (d, cls, nm, len(ps), len(ps), nfiles))
+    pm = list_files.mismatch('c4_pop_dumps', ndumps)
+    if pm:
+        bad('compiler populations dumps walk: ' + pm)
     scratch = tempfile.mkdtemp(prefix='c4pop.', dir=tmpbase)
     try:
         cp = os.path.join(scratch, dirs[0])
@@ -811,6 +821,9 @@ def main():
         return 2
     root, apath, afloor = args[0], args[1], int(args[2])
     hits = scan_tree(root)
+    pm = list_files.mismatch('srccli_files', scan_tree.code_walked)
+    if pm:
+        bad('code scope walk: ' + pm)
     c = counts_of(hits)
     if census:
         for (scope, rel, cls), n in sorted(c.items()):

@@ -20,6 +20,7 @@
 #      (ignored build/ output and scratch are disposable by definition);
 #   5. quiet: no file anywhere inside modified in the last --quiet-min
 #      minutes (default 120) — covers a background run writing a log;
+#      a top-level .git/ DIRECTORY's own mtimes are not read (its files are);
 #   6. no process has its cwd inside it (lsof on darwin, /proc on Linux;
 #      if neither can be read, EVERYTHING is kept — no evidence, no rm);
 #   7. it does not own worktrees/.mac-suite.lock (file or dir/owner form);
@@ -166,7 +167,11 @@ busy() {
             '$0==p || index($0, p "/")==1 || (q != "" && ($0==q || index($0, q "/")==1))' | head -1)
         [ -n "$hit" ] && { echo "a process holds $hit open"; return 0; }
     fi
-    hit=$(find "$path" -mmin -"$quiet" -print -quit 2>/dev/null)
+    # Directory mtimes under a D27 cell's stub .git/ are skipped (its files still count):
+    # running git in the cell (gestalt's heartbeat) refreshes them, so the gate would read
+    # a timestamp the watcher itself keeps fresh and keep the cell forever (2026-12-12).
+    hit=$(find "$path" ! \( -type d \( -path "$path/.git" -o -path "$path/.git/*" \) \) \
+        -mmin -"$quiet" -print -quit 2>/dev/null)
     [ -n "$hit" ] && { echo "modified <${quiet}min: ${hit#$path/}"; return 0; }
     return 1
 }

@@ -43,6 +43,11 @@ control); about 2 minutes at 4 jobs.
   includes at file scope ahead of the region: F1's fix moves a compound
   part's line there, and the manager ruled such a line target text (R1).
 
+- R-48 N3 (lane neonn3, 2026-12-12): the other-family check re-aimed to §6.3.10¶4 as amended (FORMS `none` or
+  `span-vector@q16` tokens; guarded bound per token, limits.md §8.3¶3). A non-blinded lane made the edit; the
+  blinded review d27chk ACCEPTED every assertion from the spec alone. Its no-/proc guard now prints a loud
+  `SKIPPED: target ...` line per target it cannot run (d27chk, K35: never a silent drop).
+
 ## Untestable or unreachable promises (the author's S6, S7)
 
 - S6: "beside the `rx_info` definition" (§6.3.10¶1) has no testable meaning

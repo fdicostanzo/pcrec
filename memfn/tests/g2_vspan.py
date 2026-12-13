@@ -7,14 +7,15 @@ rev 4.2 §10.2, the "G2-V unit" and "G2-V whole" rows). run_g2_win.sh's section 
   g2_vspan.py unit  --root ROOT --lib LIB --work DIR [--seed N]
   g2_vspan.py whole --root ROOT --lib LIB --work DIR [--seed N]
 
-UNIT. Every V rendering over a GENERATED space, at TARGET (default x86-64-v3; --target names
-another, e.g. armv8-a; N3 makes it a per-host-family fact): the LEVEL is the widest level the
+UNIT. Every V rendering over a GENERATED space, at TARGET (default: the host family's V_TARGET,
+x86-64-v3 on amd64, armv8-a on arm64; --target names another of the HOST's family, which the drivers
+must run): the LEVEL is the widest level the
 dumper (tests/memfn/simd_levels.c, built here against LIB, read by target_text.read_table) says
 TARGET admits, and its stamp `<s>`, register width vw and family come from that row: sets of 1..8 byte ranges in both polarities, sets of bytes
 >= 0x80, the empty set, 255-member sets, single-byte-removed sets; k at every rung edge (16, 17,
 31, 32, 33, 63, 64, 65, 999, 1000) and random interior k; two byte-rate regimes per set (`dense`,
 whose stop set is common, so the site routes D-hors: T-vwin; `rare`, R7w's walk: T-vscan).
-The generator (g2/g2_vspan_gen.c, the one kit caller) renders each case twice: at x86-64-v3,
+The generator (g2/g2_vspan_gen.c, the one kit caller) renders each case twice: at TARGET,
 the text under test, and at the portable target under the lever span-head=0, THE k SOURCE
 (§10.1: `J = LO; for (; J < END;`, k = END - LO). This runner reads LO, K and the row's kind
 off those texts, holds the kit's own numbers in its `__<s>` text (`p = S + C + LO`, the loop's K,
@@ -29,7 +30,7 @@ re's reading of `cls` before anything runs (a disagreement is the test's own fau
 
 WHOLE. Patterns `cls{k+1}` and mixed patterns (a literal run beside a stretch, two stretches, a
 stretch beside a non-core position) compiled by build/pcrec at -fno-memfn-simd and
--fmemfn-simd=x86-64-v3, at --window-search-width 32 and 4095; each artifact's find-all (restart
+-fmemfn-simd=TARGET, at --window-search-width 32 and 4095; each artifact's find-all (restart
 at the match end) over subjects in the cards' six regimes and the forced near-miss staircases
 (a failing index at each position of each stretch, at the first window and after a match),
 every subject FLUSH AGAINST A PROT_NONE PAGE at its start, and again at its end. THE CONTROL:
@@ -50,8 +51,9 @@ for SIMD-on artifacts with a V site, the unit's staircase windows have their own
 
 Floors are LITERALS below (K35), measured on the Linux dev box, seed 20261122, less ~10%. The
 (row, B) floors are keyed per level FAMILY (the B values a family's rule can produce: amd64 b16 and
-b32, arm64 b16 only); a family with no measured floors (arm64 until unit N3 measures them on the
-Mac) FAILS its floor check, loudly, never passes it.
+b32, arm64 b16 only; arm64's measured on the Mac by unit N3); a family with no measured floors FAILS
+its floor check, loudly, never passes it. The family-free floors (windows, kinds, subjects, runs) are
+the dev box's and hold at arm64 too (the Mac read each above its literal, N3).
 Prints `checks passed: N` / `checks failed: M`; exit 0 iff M == 0.
 """
 import argparse
@@ -94,7 +96,9 @@ def guards(where, out):
 # the dev box), each the measure less ~10%. Raise when the space grows; never lower one to pass.
 UNIT_FLOORS = {            # per family: V renderings per (row, B): the cases whose TARGET text is tested
     "amd64": {("vwin", 16): 172, ("vwin", 32): 518, ("vscan", 16): 124, ("vscan", 32): 279},  # (192 576 138 310)
-    # "arm64": b16 keys only (B is 16 at every K); measured by unit N3 on the Mac, not here
+    # arm64: b16 keys only (B is 16 at every K); measured by unit N3 on the Mac (M1 Max, gcc-16, seed
+    # 20261122, 2026-12-12, at armv8-a), each the measure less ~10%
+    "arm64": {("vwin", 16): 691, ("vscan", 16): 403},  # (768 448)
 }
 UNIT_EDGE_KS = [16, 17, 31, 32, 33, 63, 64, 65, 999, 1000]   # each must be reached at vwin
 UNIT_VSCAN_KS = [24, 31, 32, 33, 63, 64]                     # each must be reached at vscan
@@ -105,7 +109,7 @@ UNIT_FLOOR_KINDS = {"ranges": 273, "neg": 273, "high": 85, "named": 68, "full255
 UNIT_EMPTY_CASES = 19      # empty-set cases generated (22): the kit refuses each (no window can match), counted
 WHOLE_FLOORS = {            # per family: V sites per (row, B), one per (pattern, width), by the k source
     "amd64": {("vwin", 16): 31, ("vwin", 32): 18, ("vscan", 16): 17, ("vscan", 32): 11},   # (35 20 19 13)
-    # "arm64": b16 keys only; unit N3's
+    "arm64": {("vwin", 16): 49, ("vscan", 16): 28},   # (55 32) unit N3, the Mac, as UNIT_FLOORS' arm64
 }
 WHOLE_FLOOR_SUBJECTS = 10150   # (11280)
 WHOLE_FLOOR_STAIR = 9400       # staircase subjects, a failing index per stretch position (10440)
@@ -118,7 +122,14 @@ WHOLE_FLOOR_VON = 20400     # SIMD-on runs of an artifact whose (pattern, width)
 # Every placement is counted by ADDRESS in the drivers (`flush low N high M`) and must equal the
 # runs / windows described; each driver's guards witness themselves (GUARD-*-LIVE) at start-up.
 
-TARGET = "x86-64-v3"          # the default; --target overrides (N3: per host family)
+TARGET = None                 # --target, else V_TARGET of the HOST FAMILY (neon_v.md §8.1; N3)
+# The target G2-V tests per host family (neon_v.md §8.1): a per-family FACT of this file, the family
+# itself the kit's one host probe (target_text.host_family, r224 SLOT-4). A family with no entry fails.
+V_TARGET = {"amd64": "x86-64-v3", "arm64": "armv8-a"}
+# The vector register width per level FAMILY, a LITERAL (r224 CHECK-4; neon_v.md §9 registers arm64's
+# 16 as the Q register's width): the B rule reads the dumper's vw only after it equals this, so a
+# levels.def vw plant (16 -> 32) that would leave bytes of each block untested FAILS here.
+VW = {"amd64": 32, "arm64": 16}
 LEVEL = {}                    # TARGET's widest admitted level, from the dumper (load_level)
 PASS = [0]
 FAIL = [0]
@@ -160,6 +171,12 @@ def load_level(a):
              os.path.join(a.root, "tests", "memfn", "simd_levels.c"), a.lib], timeout=600)
     if r.returncode:
         sys.exit("g2_vspan: the levels dumper does not build: " + r.stderr.decode()[:400])
+    global TARGET
+    host = target_text.host_family(dmp)
+    if TARGET is None:
+        if host not in V_TARGET:
+            sys.exit("g2_vspan: host family %s has no V_TARGET entry (neon_v.md §8.1)" % host)
+        TARGET = V_TARGET[host]
     levels, targets = target_text.read_table(dmp)
     t = [x for x in targets if x["name"] == TARGET]
     adm = target_text.admitted(t[0], levels) if len(t) == 1 else []
@@ -167,6 +184,11 @@ def load_level(a):
         sys.exit("g2_vspan: the dumper lists no level target %s admits" % TARGET)
     top = max(adm, key=lambda l: int(l["vw"]))
     LEVEL.update(stamp=top["stamp"], vw=int(top["vw"]), family=top["family"], token=top["token"])
+    if VW.get(top["family"]) != LEVEL["vw"]:     # CHECK-4: never trust the dumper's vw alone
+        bad("level %s (family %s): the dumper's vw %d is not this file's literal %s (VW)"
+            % (top["token"], top["family"], LEVEL["vw"], VW.get(top["family"])))
+    else:
+        ok()
     print("G2V level %s at %s: family %s stamp %s vw %d" % (top["token"], TARGET, top["family"], top["stamp"],
                                                           LEVEL["vw"]))
 
@@ -754,7 +776,10 @@ def whole(a):
     def comp(pfx):
         c = os.path.join(work, pfx + ".c")
         return pfx, run([cc(), "-std=gnu11", "-O2", "-w", "-I" + work, "-c", "-o", c[:-2] + ".o", c], timeout=600)
-    with cf.ThreadPoolExecutor(max_workers=int(os.environ.get("G2V_JOBS", "6"))) as ex:
+    # parallelism review (owner 2026-11-23; R-48 unit N3): the pool is sized to nproc (G2V_JOBS
+    # overrides; 1 = serial). ex.map keeps list order, so the output is the serial run's (the
+    # control: G2V_JOBS=1 and the default print the same lines, N3's report).
+    with cf.ThreadPoolExecutor(max_workers=int(os.environ.get("G2V_JOBS", str(os.cpu_count() or 4)))) as ex:
         for pfx, r in ex.map(comp, [x[3] for x in arts]):
             if r.returncode:
                 bad("whole: artifact %s does not compile: %s" % (pfx, r.stderr.decode()[:300]))
@@ -854,8 +879,8 @@ def main():
     ap.add_argument("--lib", required=True)
     ap.add_argument("--work", required=True)
     ap.add_argument("--seed", type=int, default=20261122)
-    ap.add_argument("--target", default=TARGET, help="the target whose widest admitted level is tested "
-                    "(default %s)" % TARGET)
+    ap.add_argument("--target", default=None, help="the target whose widest admitted level is tested "
+                    "(default: V_TARGET of this host's family, %s)" % V_TARGET)
     a = ap.parse_args()
     globals()["TARGET"] = a.target
     load_ksource(a.root)

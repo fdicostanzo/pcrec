@@ -78,7 +78,8 @@ Always on:
   manifest (`tests/memfn/site_manifest.tsv`), pcrec's facts and hooks,
   the `-fmemfn-simd` axis, `docs/dev/plan.md`, `decisions.md`,
   `known_issues.md`, `docs/dev/wake.md`, pcrec's journal. The boundary
-  table is `memfn/CLAUDE.md` "The boundary with pcrec".
+  table is `memfn/NOTES.md` "The boundary with pcrec" (moved there at
+  D209, lane kitguides).
 - **THE ONE EXCEPTION — the same-commit abi event.** A kit change that
   moves ANY byte pcrec emits lands, in the SAME commit on your branch,
   with pcrec's abi bump, its re-pins (readers FOUND BY GREP of the
@@ -143,8 +144,8 @@ Always on:
 4. **Bring your branch up to date with main** if main moved: `git -C
    worktrees/memfn merge main` ALONE in its own command, read its
    result, resolve, `make strict`, then commit (the 40d9f79 lesson).
-5. `memfn/CLAUDE.md` (the layers, the option namespace, the boundary,
-   symbols/licence), then `docs/design/memfn/integration.md` §R4.4 and
+5. `memfn/CLAUDE.md` (the binding one-liners) and its `NOTES.md` (the
+   layers, the option namespace, the boundary, symbols/licence in full), then `docs/design/memfn/integration.md` §R4.4 and
    §R4.3 first, then §L, then the sections your open requests name
    (§14 the contract, §15 the site shapes, §17 guards, §18 stamps, §20
    coupling, §22 the build order, §23 open questions).
@@ -268,6 +269,11 @@ pcrec-manager/SKILL.md` §3 is the long form; memory
 ## 5. Review, then deliver to main
 
 Review every lane diff before merging it into your branch:
+- (2026-12-12) a CHECK fix is reviewed against the design's stated
+  intent, not only against the red it cures: mechfam moved a whole
+  family gate to cure one row and hid five rows' reach (r229 F1);
+  "pre-existing" is proved at the commit BEFORE the work, never at the
+  PR tip;
 - correctness against the request and integration.md's contract; the
   site reproduced byte for byte at a migration step (zero movers, the
   shadow comparator / movers-by-ID gate green) or, for a byte move, its
@@ -298,7 +304,7 @@ on the same branch.
 
 New kit designs (a kernel family, the composer, the planner's move at
 M5, a cascade) answer the standing design questions
-(`docs/design/CLAUDE.md`; memfn/CLAUDE.md lists the kit's answers) and
+(`docs/design/CLAUDE.md`; memfn/NOTES.md "The boundary with pcrec" lists the kit's answers) and
 get a D6 adversarial panel of 2-4 read-only critics with distinct
 lenses (correctness/over-read, measurement regime, contract vs pcrec's
 emitters, docs staleness) before build. Consolidate in

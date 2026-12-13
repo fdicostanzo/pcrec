@@ -1171,7 +1171,7 @@ N0E-11]; a disagreement between G2-N and G2-V is a failure.
     table loads planted as `vld1q_u8(m + 16)` -> `vld1q_u8(m + 8)` [r212 N1-6: un-hoisting is answer-identical, so
     no listed net could see it; the offset plant is an answer bug]; detector: G2-V at armv8-a (`run_g2_win.sh
     --v`, the Mac) and G2-N; never the `vandq` constant (`& 7` -> `& 15` is an EQUIVALENT mutant: `bb`'s halves are
-    equal, r212 n34 lens). Plus P1's row: restore `if (!cx->job->region_placed) return "";`, REACH at armv8-a,
+    equal, r212 n34 lens). Plus P1's row: restore the stand-in early return [as built (r229 F6): `region_placed` was dropped at N3, so S4504 plants the early return against `pcrec_memfn_target_has_region` instead, `if (!pcrec_memfn_target_has_region(cx)) return "";`; see the row's header], REACH at armv8-a,
     detector C9's arm64 compile cell [r212 P1-5] (or run_targets.sh's arm64 cell, r214 ENUM-1). Plus rule 4's
     needs-`""` row (levels.def's arm64 needs `"neon"` -> `""`, detector `memfntargets`: needs-suffice on the
     instantiated cell, §8.4 rule 4), moved here from N2 [r214 ENUM-4]. Each row carries `SAB_FAMILY=arm64`, and run_sabotage_matrix.sh's
