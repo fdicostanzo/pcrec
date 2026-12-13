@@ -97,7 +97,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 proposals (then called the graph form) and the findings delivered by the predicate session (P-48)
   status (2026-12-07): U2e-2 complete; U2f CLOSED 34a4e4412 (tests/checkers_d27: 142,586 D27 cells, 0 wrong vs libpcre2 in both modes; found K177, K178, both fixed; review r187). Lever-only, default byte-identical. U3 (the default flip) not started.
-  next: U3 steps 1-3c LANDED (r195-r197); 3d-A LANDED 5eec0ed43; 3d-B DONE (merge 7c46e2e10, lane/u3bb, review r208 fixes); next = step 4 (the default flip), preconditions: K185 LANDED (merge a2b7160e1, lane/k185), B-8 read, bench re-request; then step 5; then U4+
+  next: U3 steps 1-3c LANDED (r195-r197); 3d-A, 3d-B LANDED; bench O-127 (I-185) read: five unpredicted slower cells, owner ruled the flip PROCEEDS (D206 add. 5, `u3-flip-five-cells`); next = step 4 (the default flip, the five cells named with the predicted four), then step 5; then U4+
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
   NOTE (2026-12-05, r175 GENERAL-4): U3 prerequisites (the default flip): r161 rep 10's moved fallback artifact + its instructions:u figure; a size policy (product artifacts x3-x13 the VM's on heavy rows); the island refusal wording (D174); rev-end vs unanchored cost with a `-fno-rev-end` arm; LANDING-DELETE-OR-PROVE (CLOSED 2026-12-07, lane landproof: decline kept, theorem refuted on primed machines); r188 F7 the `pinned` assert (CLOSED 2026-12-07, lane pinproof: decline kept, premise refuted on primed machines, the assert reads the primed fact) and cover-entry settled first; a public deny + its spec section; the carried rows naming the flip. Record: docs/dev/reviews/2026-12-05-r175-u2e2b6.md
   2026-12-06 (manager, lane u2fcheck, scratch u2fcheck/report.md): U2f was never defined in the units table. RULED (manager, answer-free): U2f = lane gfu2's definition (gfu2_report.md:80, "the plants and pins to close U2, plus a D27 spec-first author against graph_form.md's promises"), narrowed: U2e-2 landed the plants and pins, so U2f is the D27 spec-first author (a CELL, scripts/mk_d27_cell.sh) testing checkers.md's caller-visible promises under the `product` lever. checkers.md:286's other "U2f" (split the shared pcrec_bs_search rows or print look= in the build trace, "before 3.11's pins are written") is MOOT: its trigger passed (CK_COUNT pins 1363d6385, 2026-12-03) and no check, pin or reader needs it; a one-fprintf look= line is the form if a trace reader ever does.
@@ -1189,6 +1189,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   TRIGGER: the growth diagnosis. Round-3 overlap: shares the view-edge site with K81 (3b-8), so file/diagnose before K81 is designed.
 
 ## Backlog
+- [UTF8-RATE] STATE:not-started — a UTF-8 byte-rate table for `-e utf8` (lead bytes carry their block's mass), census first
+  filed: 2026-12-13 owner (D206 add. 5: "we file the utf fix as an item concerning the need for utf tables with the census"), from K189 (`(?<=é)x` scans 0xC3, x4.1)
+  status (2026-12-13): filed; nothing run
+  next: fail-fast census: how many `-e utf8` patterns change their chosen byte (pcrec's admissions AND the kit's `kit_byte_rate` choices) under a code-point-derived table; then design (the default table's source, official data only); owner expects other patterns to move, so a minibench
+  refs: K189; docs/dev/lanes/u3untri_report.md; K105; D157; [CHECKERS]
 - [UTF8-RESTART-CELLS] STATE:not-started — UTF-8 restart cell set (block points and landings inside a character; START0 SEEK)
   filed: 2026-12-11 manager (land1211c, from rd27rch's report, review r219)
   status (2026-12-11): not started; the scan-restart D27 corpus (tests/lookaround/d27_restart) does not cover RS-5 cells inside a multibyte character
