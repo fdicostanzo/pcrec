@@ -3582,26 +3582,39 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         if (cx.want_ir && cx.job->fit.chosen != ENGM_VM) {
             const bool never =
                 pcrec_fact_never_matches(&cx) == PF_NEVER_MACHINE;
-            /* [ENG-TDFA] RF-2 / K188: the cause is READ off the `captures`
-             * row's recorded verdict (`EngineFit.caps_verdict`), never
-             * assumed; the old text named the dead-slot cause for every
-             * pattern, `abc` included. */
-            const bool dead = cx.job->fit.caps_verdict == CAPV_DEAD;
+            /* [ENG-TDFA] RF-2 / K188: the cause is READ off what the
+             * compiler recorded, never assumed: the `island` row's route
+             * (`cx.island_route`; r231 F3: its advice is `(?aW)`, since
+             * --engine=vm is refused on that route, so it comes first), then
+             * the `captures` row's verdict (`EngineFit.caps_verdict`; the old
+             * text named the dead-slot cause for every pattern, `abc`
+             * included). An UNWRITTEN verdict is refused, never read as NONE. */
+            const unsigned char capv = cx.job->fit.caps_verdict;
+            if (capv == CAPV_UNWRITTEN)
+                pcrec_ctx_fail(&cx, 0, "internal error: --emit-ir read an "
+                               "unrecorded captures verdict");
+            const bool dead = capv == CAPV_DEAD;
             pcrec_ctx_fail(&cx, 0,
                      /* INSIDE pcrec_error.msg's 256 bytes, this file's own
                       * standing rule: a diagnostic that names the fix and is then
                       * TRUNCATED has not named it — the first draft of this
                       * sentence was cut mid-word at "the capture-recording eng". */
-                     never
+                     cx.island_route
+                     ? "--emit-ir lists a VM program; this pattern compiles to "
+                       "the character-stepped DFA because it has a word "
+                       "boundary over the Unicode word set, which the VM cannot "
+                       "read yet. Restrict the word set with (?aW) and pass "
+                       "--engine=vm for the VM program"
+                     : never
                      ? "--emit-ir lists a VM program; this pattern compiles to "
                        "the DFA engine because it matches nothing. Pass "
                        "--engine=vm for the VM program"
                      : dead
                      ? "--emit-ir lists a VM program; this pattern compiles to "
                        "the DFA engine because every capture slot it promises "
-                       "is permanently UNSET (a zero-count repeat, reached "
-                       "only through a call). Pass --engine=vm for the VM "
-                       "program"
+                       "is permanently UNSET (every group is under a "
+                       "zero-count repeat or in a DEFINE group; calls set "
+                       "none). Pass --engine=vm for the VM program"
                      : "--emit-ir lists a VM program; this pattern compiles to "
                        "the DFA engine because it promises no capture slots "
                        "and nothing in it needs the VM. Pass --engine=vm for "

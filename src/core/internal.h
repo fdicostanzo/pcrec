@@ -3670,16 +3670,20 @@ typedef struct {
      * the attribution walk (the `esel` cell) and the trace's `admit`
      * record. */
     const struct PfAdmit *pf_admit;
-    /* [ENG-TDFA] RF-2 the `captures` row's ONE recorded verdict, written once
-     * by `pcrec_select_engine` beside the row's own mask. Three readers and
-     * no re-derivation: the `--engine=dfa` override's captures branch,
-     * `island_refuse`, and `--emit-ir`'s refusal text (K188). */
+    /* [ENG-TDFA] RF-2 the `captures` row's ONE recorded verdict: the row
+     * (`forces_captures`) writes it at each of its own exits into
+     * `Ctx.caps_verdict`, and `pcrec_select_engine` copies it here. Three
+     * readers and no re-derivation: the `--engine=dfa` override's captures
+     * branch, `island_refuse`, and `--emit-ir`'s refusal text (K188). */
     unsigned char caps_verdict;
 } EngineFit;
 
-/* [ENG-TDFA] RF-2 `EngineFit.caps_verdict`'s value set. NONE is zero so a
- * zeroed fit reads "no capture slots". */
+/* [ENG-TDFA] RF-2 `EngineFit.caps_verdict`'s value set. Zero is UNWRITTEN,
+ * never an answer: a zeroed fit or a skipped write is refused as an internal
+ * error by every reader, so it cannot tell a live pattern "no capture slots"
+ * (the no-silent-defaults rule; r231 F1). */
 enum {
+    CAPV_UNWRITTEN, /* the row has not recorded a verdict: a reader refuses it */
     CAPV_NONE,   /* the artifact promises no capture slots (no groups, or --no-captures) */
     CAPV_DEAD,   /* it promises slots and none can ever be set: the DFA can report them */
     CAPV_LIVE    /* a slot can be set: the row excludes the DFA ("capture group") */
@@ -4841,6 +4845,11 @@ struct Ctx {
      * the driver (src/core/compile.c builds island NFAs on it, and offers
      * no [SEL-1] retry: the VM cannot read the set). */
     bool                 island_route;
+    /* [ENG-TDFA] RF-2 the `captures` row's OUT-RECORD (a CAPV_* value):
+     * `pcrec_select_engine` sets it CAPV_UNWRITTEN before its row loop and
+     * `forces_captures` writes it at each of its own exits; the loop takes it
+     * into `EngineFit.caps_verdict`. Nothing else reads it. */
+    unsigned char        caps_verdict;
     /* [CHECKERS] U3 step 1 PRODUCT-NODE-RECORD (checkers.md U3 step 1,
      * r193 F2 ruling 1; r170 ruling 3 (a)): THE ATTEMPT's PRODUCT RECORD,
      * written where the lowering row is recorded (src/parse/ctxnode.c
@@ -7000,9 +7009,9 @@ ExtResult pcrec_modport_optrun(Ctx *cx, const RegRow *rw, ExtWant want,
  * general lowering-time consultation: a named group's AST is an ordinary
  * A_CAP node, indistinguishable from a plain numbered group's, so the
  * EXISTING generic capture-forcing rule (src/opt/select_engine.c's
- * `forces_captures`: ENGM_VM whenever `cx->want_caps && cx->ncap > 0`)
- * already forces the VM whenever this construct actually delivers a
- * capture slot, and a `--no-captures` build compiles it on the DFA exactly
+ * `forces_captures`: ENGM_VM whenever a promised group is LIVE, i.e. a match
+ * can set it; its verdict CAPV_LIVE) already forces the VM whenever this
+ * construct actually delivers a capture slot, and a `--no-captures` build compiles it on the DFA exactly
  * as it would a plain group. See docs/dev/decisions.md's [M6.3] entry. */
 ExtResult pcrec_ngport_declare(Ctx *cx, const RegRow *rw, ExtWant want,
                                size_t at, size_t from);

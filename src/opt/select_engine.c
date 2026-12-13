@@ -111,10 +111,18 @@ enum { SELECT_MAX_ROUNDS = 8 };
  * cx->want_caps was true at parse time (parse.c's capturing-`(` hook) — but
  * asking the question the design's way keeps the trigger honest if a future
  * construct produces capture slots without an A_CAP node. */
+/* [ENG-TDFA] RF-2 THE ROW RECORDS ITS OWN VERDICT: each exit below writes
+ * `cx->caps_verdict` (NONE / DEAD / LIVE), the out-record the analysis loop
+ * takes, as it takes `IslandVerdict` from `forces_island`. A new exit (U4's
+ * live fixed-offset groups, fixcap_design.md §4.2 site 1) writes its own
+ * value here; nothing beside the row re-derives one (r231 F1). */
 static unsigned forces_captures(Ctx *cx, const Ast *a, size_t *why_pos,
                                 const char **why)
 {
-    if (!cx->want_caps || cx->ncap == 0) return ENGM_DFA | ENGM_VM;
+    if (!cx->want_caps || cx->ncap == 0) {
+        cx->caps_verdict = CAPV_NONE;
+        return ENGM_DFA | ENGM_VM;
+    }
     /* [DD-14 wave G] THE DEAD-CAPTURE ELISION, and it is the one place this
      * row looks at the TREE — through the E1 kind mask's live-capture bit
      * ([PATFACTS] step 3.2), so `a` itself goes unread.
@@ -145,19 +153,14 @@ static unsigned forces_captures(Ctx *cx, const Ast *a, size_t *why_pos,
      * case for a fact that is not about `recursion`. The identity gate names
      * the affected call-free patterns rather than filtering them. */
     (void)a;
-    if (!(pcrec_fact_kinds(cx) & PF_KIND_LIVE_CAPTURE)) return ENGM_DFA | ENGM_VM;
+    if (!(pcrec_fact_kinds(cx) & PF_KIND_LIVE_CAPTURE)) {
+        cx->caps_verdict = CAPV_DEAD;
+        return ENGM_DFA | ENGM_VM;
+    }
+    cx->caps_verdict = CAPV_LIVE;
     *why_pos = cx->first_cap_pos;
     *why = "capture group";
     return ENGM_VM;
-}
-
-/* [ENG-TDFA] RF-2 the `captures` row's verdict as a value, read off the row's
- * own mask beside the row: the ONE answer to "live captures the DFA cannot
- * report?" that the override, `island_refuse` and `--emit-ir` all read. */
-static unsigned char caps_verdict_of(const Ctx *cx, unsigned row_mask)
-{
-    if (!(row_mask & ENGM_DFA)) return CAPV_LIVE;
-    return (!cx->want_caps || cx->ncap == 0) ? CAPV_NONE : CAPV_DEAD;
 }
 
 /* ---- SR-8: THE GENERIC ENGINE-CAPABILITY CONSULTATION ([M6.4.2], D67) ----
@@ -1603,7 +1606,10 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
      * reads `why`. */
     IslandVerdict iv = { ENGM_DFA | ENGM_VM, NULL, 0 };
     bool why_nd = false, node_fired = false, node_walk = false;
-    unsigned char caps_verdict = CAPV_NONE;
+    /* [ENG-TDFA] RF-2 the `captures` row's out-record: UNWRITTEN until the
+     * row writes it, and refused below if it never does. */
+    cx->caps_verdict = CAPV_UNWRITTEN;
+    unsigned char caps_verdict = CAPV_UNWRITTEN;
     for (size_t i = 0; i < sizeof analyses / sizeof analyses[0]; i++) {
         size_t p = 0;
         const char *w = NULL;
@@ -1614,7 +1620,7 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
             continue;
         }
         if (analyses[i].forces == forces_captures)
-            caps_verdict = caps_verdict_of(cx, m);
+            caps_verdict = cx->caps_verdict;
         const bool fired = !(m & ENGM_DFA);
         const bool walked = analyses[i].why_from_walk;
         if (fired && !why && !why_nd) {
@@ -1645,6 +1651,10 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
         if (why_nd) { why = w; why_pos = p; }
         if (node_walk) { node_why = w; node_why_pos = p; }
     }
+
+    if (caps_verdict == CAPV_UNWRITTEN)
+        pcrec_ctx_fail(cx, 0, "internal error: the captures row recorded "
+                       "no verdict");
 
     cx->island_route = iv.mask != (ENGM_DFA | ENGM_VM);
     if (cx->island_route) island_refuse(cx, &iv, mask, caps_verdict, why, why_pos, node_why, node_why_pos);
