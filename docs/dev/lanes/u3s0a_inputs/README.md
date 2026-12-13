@@ -81,7 +81,7 @@ below come from running the script itself, default build, no lever:
   `AXES="-fno-ctx-node" SKIP_ORACLE=1 bash tests/axes/run_axes.sh tests/utf8/island_illformed.rxt`
   -> `refused=63 refused_doc=63 refused_undoc=0 agree=1262 keys=1325`.
 * `REFUSAL_FLOOR["--engine=dfa"]` = **8000** (value in the script today).
-  Observed today, whole corpus: DFAOBS_PLACEHOLDER
+  Observed today, whole corpus: `refused=41507 refused_doc=41507 refused_undoc=0 agree=69410 keys=110917` (`AXES="--engine=dfa" SKIP_ORACLE=1 bash tests/axes/run_axes.sh`, 333 s axis wall). The script's own `--engine=dfa` floor (8000) is far below it.
 
 ## witnesses.tsv (7,783 rows)
 
