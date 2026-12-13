@@ -147,9 +147,10 @@
 # ADOPTION and ACCEPTANCE; written before any timing). `deps` kit:form.span-vector-q16: formhash.c's own
 # instance (window shape, k 31 at armv8-a), a NEW id so x86 C6's `kit:form.span-vector` does not move and an
 # ARM text change stales only this row. VISIBLY UNMEASURED: no set holds a ver-9 row, no box has run it, and
-# cards.py has no Darwin timing path yet (unit N4's: the `on-a64` layer rows, the V-body arm, the Darwin
-# warm-up and quiet sample, the RECORD's added fields, the failing-depth histogram's instrumented build, and
-# the P-core spin reference line that joins c6n_rule.md's block BEFORE any timing). NEON V is a CANDIDATE
+# cards.py's Darwin timing path is built (unit N4, 2026-12-12: the `on-a64` layer rows, the V-body arm, the
+# Darwin warm-up and quiet sample, the RECORD's added fields, the failing-depth histogram's instrumented build;
+# `time --dry` is its no-clock proof) but NEVER RUN: the P-core spin reference in c6n_rule.md's block is an
+# UNMEASURED DEFAULT: the timing run replaces BEFORE any timing, and every run is REFUSED until then. NEON V is a CANDIDATE
 # behind the OFF switch until the pcrec-bench verdict on the Mac (D144 add. 4, D147 add. 8.1: Mac readings are
 # verdict-grade for NEON V's own cells only, with the core-class record, E-core runs refused).
 #

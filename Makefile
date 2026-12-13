@@ -161,11 +161,16 @@ all: $(BUILD_DIR)/pcrec $(BUILD_DIR)/libpcrec.a $(BUILD_DIR)/pcrec-analyze $(BUI
 # caller's CC (TARGETS_GCC, neon_v.md §8.4 rule 8: the Mac's house build is
 # CC=gcc-16, its bare `gcc` Apple clang); the stamp depends on every input the
 # check reads (the level and include tables, the library and both G2
-# generators the needs-suffice cell renders), so a plain `make` never keeps a
-# stale verdict.
+# generators the needs-suffice cell renders, with the headers they compile
+# against), so a plain `make` never keeps a stale verdict. `make strict` runs
+# the check live against $(BUILD_DIR)/libpcrec.a and writes nothing, so it
+# first REFUSES a stale library or stamp (`make -q`): after a merge that added
+# a level it read the old library's levels and printed a false MISMATCH until a
+# plain `make` rebuilt (NEON V N3; memfn/docs/journal.md, 2026-12-11).
 $(BUILD_DIR)/targets.check: memfn/src/targets.def memfn/src/targets_c.def memfn/src/levels.def \
 		memfn/src/includes_c.def memfn/tests/check_targets.sh $(BUILD_DIR)/libpcrec.a \
-		memfn/tests/g2/g2_simd_gen.c memfn/tests/g2/g2_vspan_gen.c
+		memfn/tests/g2/g2_simd_gen.c memfn/tests/g2/g2_vspan_gen.c \
+		memfn/include/memfn.h memfn/tests/g2/g2_simd.h
 	@mkdir -p $(dir $@)
 	@TARGETS_GCC="$(CC)" LIBPCREC="$(BUILD_DIR)/libpcrec.a" bash memfn/tests/check_targets.sh $@ >/dev/null; rc=$$?; \
 	 if [ $$rc -ne 0 ]; then echo "WARNING: the kit's target table check did not pass (rc=$$rc):" >&2; cat $@ >&2; fi
@@ -474,7 +479,7 @@ TEST_SECTIONS := test-corpus test-cli test-reject test-registry test-parse \
       test-entry-shape-identity test-cpset-structure test-startbnd \
       test-uprops test-core test-vars test-callouts test-code test-examples test-findings test-knowledge test-ucp \
       test-clskit test-encoding-checks test-utfcheck test-startset test-memfn-link \
-      test-memfn-manifest test-memfn-g2 test-memfn-stamps test-memfn-arms \
+      test-memfn-manifest test-memfn-g2 test-memfn-g2n test-memfn-stamps test-memfn-arms \
       test-memfn-deleg test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets \
       test-memfn-rows test-cand-oracle test-fallback-table test-memfn-guarded \
       test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame \
@@ -1688,6 +1693,18 @@ test-memfn-g2: all $(BUILD_DIR)/libpcrec_mftrace.a
 test-memfn-g2-full: all $(BUILD_DIR)/libpcrec_mftrace.a
 	bash memfn/tests/run_g2.sh
 
+# [MEMFN] NEON V (neon_v.md 8.2): G2-N, the D27-blinded answer-and-read-bound
+# test of artifacts compiled at -fmemfn-simd=armv8-a (memfn/tests/g2n/,
+# lane g2n). Answers vs python re on guard-page subjects, the compile
+# surface under +nosimd, and a floor on artifacts whose MEMFN_FORMS names
+# span-vector@. On a host that is not arm64 it prints `g2n: SKIP ...` and a
+# `g2n: DONE rc=0 skipped=1` trailer (LOUD in the log; NOT counted by
+# make test: tests/lib/test_trailer.sh has no notion of a skip, so the touched
+# marker reads the section as having run, r229 F8); the marker is touched either way. About 4 min on the Mac.
+test-memfn-g2n: all
+	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-memfn-g2n.ran"; fi
+	bash memfn/tests/g2n/run_g2n.sh
+
 # [START-SET] (D148) the `start_set` fact's checks: C-SS* (the emitted start
 # bytes of every forward DFA, seeded included, are a subset of the fact),
 # NULLABLE => start_set.nullable, and the hand-written option witnesses, over
@@ -2042,6 +2059,7 @@ strict:
 	for f in $(KITSRCS) $(SHAREDSRCS); do \
 	    $(CC) $(KITFLAGS) -Wshadow -Werror -c -o /dev/null $$f; \
 	done
+	@$(MAKE) -q --no-print-directory CC="$(CC)" $(BUILD_DIR)/libpcrec.a $(BUILD_DIR)/targets.check || { echo "strict: $(BUILD_DIR)/libpcrec.a or $(BUILD_DIR)/targets.check is STALE (older than its sources): run a plain \`make CC=$(CC)\` first; strict reads the build and writes nothing"; exit 1; }
 	@TARGETS_GCC="$(CC)" LIBPCREC="$(BUILD_DIR)/libpcrec.a" bash memfn/tests/check_targets.sh >/dev/null || { echo "strict: the kit's target table check did not pass:"; TARGETS_GCC="$(CC)" LIBPCREC="$(BUILD_DIR)/libpcrec.a" bash memfn/tests/check_targets.sh; exit 1; }
 	@echo "strict: whole tree compiles clean with -Werror -Wshadow; the kit's target table check passes"
 
@@ -2458,7 +2476,7 @@ clean:
         test-prefilter-collapse test-rxtsource test-definitions \
       test-entry-shape-identity test-cpset-structure \
         test-encoding-checks test-startbnd test-utfcheck test-memfn-link test-core test-examples test-clskit \
-        test-memfn-manifest test-memfn-g2 test-memfn-g2-full test-memfn-stamps test-memfn-guarded test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame test-memfn-d27frame-full test-memfn-rank test-memfn-finder \
+        test-memfn-manifest test-memfn-g2 test-memfn-g2-full test-memfn-g2n test-memfn-stamps test-memfn-guarded test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame test-memfn-d27frame-full test-memfn-rank test-memfn-finder \
         test-memfn-arms test-memfn-deleg \
         test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets test-memfn-rows \
         test-startset test-spec-history test-plan-lint test-doc-lint test-claudemd-size test-compound test-partlayout test-kitproof test-findall test-subst test-subst-d27 test-checkers-d27 test-shard test-ci-shards test-cloud-population cloud-check cloud-reweight \

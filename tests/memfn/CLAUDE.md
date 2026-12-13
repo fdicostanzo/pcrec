@@ -36,7 +36,7 @@ editing here: read NOTES.md first (full per-check entries, the runner-plants rul
 - run_wreply.sh — the window family's reply check (opt-in, no make target).
 - run_simd_guarded.sh / simd_guarded_check.py / simd_bounds.tsv — `make test-memfn-guarded`.
 - run_simd_floor.sh / simd_floor_check.py / simd_accept.tsv — the SIMD floor rule (`make test-memfn-simdfloor`).
-- simd_levels.c / target_text.py / targets_check.c / run_targets.sh — kit target table checks (`make test-memfn-targets`).
+- simd_levels.c / target_text.py / targets_check.c / run_targets.sh — kit target table checks (`make test-memfn-targets`); the dumper's `host` row via `target_text.host_family` is the ONE host-family probe runners read (run_targets.sh/targets_check.c stay its independent control).
 - libc_census.py / run_libc_census.sh — C11, the stamps' census (`make test-memfn-stamps`).
 - stamp_mover_census.py — every artifact moves by exactly the two kit stamp lines.
 - run_d27_region.sh / run_d27_frame.sh / d27_region/ / d27_frame/ — D27 region and frame checks.
@@ -48,3 +48,4 @@ editing here: read NOTES.md first (full per-check entries, the runner-plants rul
 - run_rank.sh / rank_check.py — the position-ranking claim (inverted since D172).
 - run_d3floor.sh / d3_floor.py / d3_floor.tsv / d3_census.tsv — D3 floor gate (`make test-memfn-d3floor`).
 - span_seed.rxt / gen_span_seed.py / span_pins.py / span_ksource.py / span_vector_identity.py / g1_span_vector.py — SPAN-SEED (span_seed.rxt is GENERATED).
+- DIRECTORY WALKS ARE EXACT-PINNED (D209 item 4; lane kitpins, docs/dev/lanes/kitpins_report.md): every check here (and memfn/tests/run_g2_{win,pres}.sh) that walks memfn/src, src/, memfn/data, measure_store or pins/ reads its count BY NAME from tests/lib/populations.tsv (kit_src_c/_ch/_chdef, kit_files_c16, genenc_ch, srccli_files, kit_cards/_sets, measure_sets, *_target, c4_pop_*): adding or deleting a kit source = a row edit in the same change.

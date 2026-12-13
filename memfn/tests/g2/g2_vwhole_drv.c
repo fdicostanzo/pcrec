@@ -92,11 +92,17 @@ static uint32_t rd32(FILE *f)
 int main(int argc, char **argv)
 {
     if (argc != 2) { fprintf(stderr, "usage: g2_vwhole_drv SUBJECTS\n"); return 2; }
+    /* THE HOST TEST IS A FAMILY FACT (neon_v.md §8.1, r224 CHECK-3): on amd64 the
+     * x86-64-v3 text needs ssse3/avx2, probed; on aarch64 none is needed (NEON is
+     * the baseline of armv8-a) and none is written: __builtin_cpu_supports is not
+     * an aarch64 builtin in gcc and is wrong on Darwin (isa_selection.md §0 item 3). */
+#if defined(__x86_64__) || defined(__i386__)
     __builtin_cpu_init();
     if (!__builtin_cpu_supports("ssse3") || !__builtin_cpu_supports("avx2")) {
         printf("SKIPPED: the host lacks ssse3/avx2; the SIMD-on artifacts were written for x86-64-v3\n");
         return 4;
     }
+#endif
     FILE *f = fopen(argv[1], "rb");
     if (!f) { perror(argv[1]); return 2; }
     uint32_t n = rd32(f);

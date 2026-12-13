@@ -48,6 +48,16 @@ is_converted() {
         src/parse/CLAUDE.md) return 0 ;;
         tests/memfn/CLAUDE.md) return 0 ;;
         tests/lookaround/CLAUDE.md) return 0 ;;
+        memfn/CLAUDE.md) return 0 ;;
+        memfn/include/CLAUDE.md) return 0 ;;
+        memfn/src/CLAUDE.md) return 0 ;;
+        memfn/tests/CLAUDE.md) return 0 ;;
+        memfn/tests/g2n/CLAUDE.md) return 0 ;;
+        memfn/tests/span_forms/CLAUDE.md) return 0 ;;
+        memfn/data/CLAUDE.md) return 0 ;;
+        memfn/data/cards/CLAUDE.md) return 0 ;;
+        memfn/data/sets/CLAUDE.md) return 0 ;;
+        memfn/docs/CLAUDE.md) return 0 ;;
         # one path per conversion commit, above
         __none__) return 0 ;;
         *) return 1 ;;

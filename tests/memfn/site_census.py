@@ -61,6 +61,8 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from c17_lex import _name_from_header  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib"))
+import list_files  # noqa: E402  (D209 item 4: the EXACT population pins, tests/lib/populations.tsv)
 
 CALL_RX = re.compile(r'\bmf_(define|emit)\s*\(')
 # pcrec's doors over mf_define: name -> the header that declares it (see the
@@ -127,15 +129,18 @@ def callers_in_text(text, rx=CALL_RX):
 def find_callers(root, rx=CALL_RX):
     """{relative file: {function: calls}} for every C file under src/."""
     res = {}
+    nwalked = 0
     for dp, _dns, fns in os.walk(os.path.join(root, 'src')):
         for fn in sorted(fns):
             if not fn.endswith('.c'):
                 continue
+            nwalked += 1
             path = os.path.join(dp, fn)
             with open(path, encoding='utf-8', errors='replace') as fh:
                 c = callers_in_text(fh.read(), rx)
             if c:
                 res[os.path.relpath(path, root)] = c
+    list_files.pin('src_c', nwalked)    # every src/ .c file read, EXACT (a lost or new file: re-pin in the same change)
     return res
 
 

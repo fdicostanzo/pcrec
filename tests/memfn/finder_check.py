@@ -129,6 +129,9 @@ import struct
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib"))
+import list_files  # noqa: E402  (D209 item 4: the EXACT population pins, tests/lib/populations.tsv)
+
 passed = failed = 0
 unreached = []
 
@@ -491,6 +494,9 @@ def check_sets(root, form):
     cdir = os.path.join(root, "memfn/data/cards")
     names = sorted(f[:-4] for f in os.listdir(cdir) if f.endswith(".tsv"))
     (ok() if len(names) >= 3 else bad("memfn/data/cards holds %d card tables, under 3" % len(names)))
+    pm = list_files.mismatch("kit_cards", len(names))
+    if pm:
+        bad("cards walk: " + pm)
     formdep = 0
     resolves = {f for f, (rc, _h) in form.items() if rc == "0"}
     for name in names:
@@ -521,6 +527,9 @@ def check_sets(root, form):
     sdir = os.path.join(root, "memfn/data/sets")
     later = set()
     nsets = 0
+    pm = list_files.mismatch("kit_sets", sum(1 for f in os.listdir(sdir) if f.endswith(".tsv")))
+    if pm:
+        bad("sets walk: " + pm)
     for fn in sorted(os.listdir(sdir)):
         if not fn.endswith(".tsv"):
             continue
@@ -586,7 +595,11 @@ def check_store(root, form):
     resolves = {f: h for f, (rc, h) in form.items() if rc == "0"}
     nform = nstale = nsets = 0
     later = set()
-    for path in sorted(glob.glob(os.path.join(root, "measure_store", "*", "*", "set.tsv"))):
+    store_sets = sorted(glob.glob(os.path.join(root, "measure_store", "*", "*", "set.tsv")))
+    pm = list_files.mismatch("measure_sets", len(store_sets))
+    if pm:
+        bad("measure_store walk: " + pm)
+    for path in store_sets:
         name = "%s@%s" % tuple(path.split(os.sep)[-3:-1])
         s = read_sections(path)
         hdr = {r["key"]: r.get("value", "") for r in s["header"]["rows"]}
@@ -910,6 +923,9 @@ def check_seam(root, fx, fxt):
     hits = sorted(set(RETIRED_SEAM_RE.findall(code)))
     (ok() if not hits else bad("L: memfn.h's code names retired provenance: %s" % hits[:5]))
     src = os.path.join(root, "memfn/src")
+    pm = list_files.mismatch("kit_src_ch", sum(1 for f in os.listdir(src) if f.endswith((".c", ".h"))))
+    if pm:
+        bad("L: kit sources walk: " + pm)
     named = sorted(f for f in os.listdir(src) if f.endswith((".c", ".h")) and
                    re.search(r"digest", strip_c_comments(
                        open(os.path.join(src, f), errors="replace").read())))

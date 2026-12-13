@@ -148,6 +148,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import row_map   # the ONE parser of row_map.tsv (reach_equal.py reads it too)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib"))
+import list_files  # noqa: E402  (D209 item 4: the EXACT population pins, tests/lib/populations.tsv)
 
 REASONS = ("pcrec", "pcrec:trace-only", "total-fallback", "pending-site:", "contract-reach:", "instrument:")
 PCREC_REASONS = ("pcrec", "pcrec:trace-only")    # a pcrec compile is the witness and a census floor holds the row
@@ -251,6 +253,10 @@ def build(root, cc, tmp):
                   for f in fs if f.endswith(".c"))
     if len(srcs) < int(os.environ["KIT_SRC_FLOOR"]):
         bad("memfn/src holds %d .c files, under KIT_SRC_FLOOR %s" % (len(srcs), os.environ["KIT_SRC_FLOOR"]))
+        return None, None
+    pm = list_files.mismatch("kit_src_c", len(srcs))
+    if pm:
+        bad("memfn/src walk: " + pm)
         return None, None
     od = os.path.join(tmp, "kit")
     os.makedirs(od, exist_ok=True)

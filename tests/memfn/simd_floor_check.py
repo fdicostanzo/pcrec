@@ -132,7 +132,7 @@ import emit_sweep as es  # noqa: E402
 import routing_shape  # noqa: E402
 import span_pins  # noqa: E402
 from target_text import (DiffError, admitted, cut, diff_branch, diff_lines, diff_records,  # noqa: E402
-                         has_region, moved_headers_aside, moved_out, read_table)
+                         has_region, host_family, moved_headers_aside, moved_out, read_table)
 
 # Floors per target, pinned AT the measure (deterministic counts of emitted
 # text). History of the pre-seam single count: 44 at w16 (R-13); 33 at D172
@@ -226,13 +226,12 @@ BODY_OPEN = re.compile(r'^(\{|\S.*= \{$)', re.M)
 FLOOR_CALL = re.compile(r'^    return (\w+)__body\((.*)\);$')
 
 # PER FAMILY, the check's OWN columns (never the kit's table; neon_v.md §8.4):
-# the host family by the machine (HOST_FAMILY_OF), each family's C9 cells and the
+# the host family (the ONE probe, target_text.host_family: r224 SLOT-4, N3), each family's C9 cells and the
 # compilers that compile them, and the -O0 rule's LEVEL INSTRUCTION. A cell of
 # another family than the host's is SKIPPED and COUNTED (its compiler cannot
 # build it here: the family guard refuses it), never a FAIL: the text legs run
 # on every host, the toolchain-bound legs ((b), C9, the -O0 rule and its
 # control) only for the host family's targets.
-HOST_FAMILY_OF = {'x86_64': 'amd64', 'amd64': 'amd64', 'arm64': 'arm64', 'aarch64': 'arm64'}
 C9_MARCH = {
     'amd64': [[], ['-march=x86-64'], ['-march=x86-64-v2'], ['-march=sandybridge'],
               ['-march=x86-64-v3'], ['-march=x86-64-v4'], ['-mgeneral-regs-only']],
@@ -699,11 +698,15 @@ def main():
         else:
             ok('target %s: %s, needs %r, guard declared' % (t['name'], 'region' if has_region(t) else 'no region',
                                                           t['needs']))
-    host = HOST_FAMILY_OF.get(platform.machine())
+    try:
+        host = host_family(a.levels)
+    except SystemExit as e:
+        host = None
+        bad(str(e))
     print('host: %s, family %s; CC %s; nm %s; objdump %s'
           % (platform.machine(), host, os.environ.get('CC', 'gcc'), NM, OBJDUMP))
     if host is None or host not in C9_MARCH:
-        bad('host machine %r: no family in the check\'s HOST_FAMILY_OF / C9_MARCH' % platform.machine())
+        bad('host machine %r: family %r has no C9_MARCH row' % (platform.machine(), host))
     # rule 8 (a): the compilers from the caller, per family
     cc_of = {'amd64': [os.environ.get('CC', 'gcc')], 'arm64': list(C9_ARM64_COMPILERS)}
     if host in cc_of:
