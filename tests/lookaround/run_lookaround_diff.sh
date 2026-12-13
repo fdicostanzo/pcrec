@@ -45,10 +45,13 @@
 #       a machine, and only SR-8's VM_ONLY stamp stands between the two
 #       readings (sabotage S126 removes the stamp; this arm and the corpus's
 #       own capture-free `(?=a)b` cell are what see it). The default is the
-#       checker PRODUCT's DFA artifact (since [CHECKERS] U3 step 4; the
-#       test-only lever LOOK_FLAGS=--harness=product until 4c), and the
+#       checker PRODUCT's DFA artifact (since [CHECKERS] U3 step 4), and the
 #       per-site COUNT pins below say it reached every emitter site the gate
-#       names (off under LOOK_FLAGS=-fno-long-lookaround-dfa, the deny).
+#       names; they are counted only with LOOK_FLAGS empty (any flag moves the
+#       artifacts they count: the deny, `--engine=vm`, `-fprefilter`; review
+#       r232 F4). `make test-lookaround` runs the script twice: the default,
+#       and LOOK_FLAGS=-fno-long-lookaround-dfa (the deny's program keeps its
+#       answer net, review r232 F1).
 #
 # EVERY POPULATION IS ASSERTED EXACT, NEVER PRINTED, and never as a floor. A
 # sweep that generated nothing prints the same silence as one that agreed
@@ -70,8 +73,7 @@
 # LOOK_FLAGS ([CHECKERS] U2e; checkers.md 6.3, r126 A10): extra compiler flags
 # appended to EVERY compile this script runs except vlb_accept.py's (its own
 # driver), e.g. LOOK_FLAGS=-fno-long-lookaround-dfa (the twin: the VM's
-# answers; the default is the product machine's answer gate since U3 step 4,
-# the U2e lever's route until 4c retired `--harness=product`).
+# answers; the default is the product machine's answer gate since U3 step 4).
 #
 # SKIPS LOUDLY when libpcre2 is absent (PC-3's pattern), never silently.
 
@@ -432,7 +434,8 @@ by-class-dist|is_accepting_by_class|forward_accept_value'
 # 113 -> 114) moved its artifact to the empty engine (RX_DFA_SCAN "empty"), so it no
 # longer carries forward_primed_seed_state[. Not 3d-A: main's binary counts 40 too.
 SITES_WANT='resolve-twin=11 reverse-min=11 edge-table=2 primed-forward=40 primed-reverse=3 forward-decode=3 reverse-chain-on-resolves=1 by-class-dist=1'
-case " $LOOK_FLAGS " in *" -fno-long-lookaround-dfa "*) count_sites=0 ;; *) count_sites=1 ;; esac
+# the site pins count the DEFAULT artifact only: any LOOK_FLAGS moves what they count (r232 F4)
+if [ -z "${LOOK_FLAGS// /}" ]; then count_sites=1; else count_sites=0; fi
 : > "$WORKDIR/site_hits"
 SUBJ_SHARED="$SUBJDIR"
 SUBJDIR="$SUBJ4"   # run_arm / run_oracle read it: §4's own set from here to the section's end

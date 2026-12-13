@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
-# tests/lookaround/d27_restart/run_lever.sh -- the D27 restart corpus's LEVER arm
+# tests/lookaround/d27_restart/run_lever.sh -- the D27 restart corpus's SECOND arm
 # (lane restartland). The default arm is `make test-corpus` (every .rxt under
-# tests/); this runs the same six files with PCREC=build/pcrec-harness at the
-# default (default engine selection: the checker product hosts a lookaround
-# body since [CHECKERS] U3 step 4; until 4c this arm set the test-only lever
-# `--harness=product`, which the flip made the default), and adds the PINS
-# below, which the corpus arm does not carry. Green = every case passes, at least one runs, no
+# tests/: since [CHECKERS] U3 step 4 the checker product hosts a lookaround
+# body there by default); this runs the same six files with
+# PCREC=build/pcrec-harness under the product row's public DENY
+# `-fno-long-lookaround-dfa` (review r232 F1, lane u3fix: the deny's program,
+# the pre-flip default's bytes, keeps an answer net in `make test`; until 4c
+# this arm ran the test-only lever `--harness=product`, which the flip made
+# the default), and adds the PINS below, which the corpus arm does not carry.
+# The REACH pin reads the DEFAULT artifact (the product's primed reseed does
+# not exist under the deny). Green = every case passes, at least one runs, no
 # pattern fails to compile. NOT `--engine=dfa`: forced DFA declines 10 of the 76
 # patterns by design (measured 2026-12-10), a refusal and not an answer.
 # r219 F2: the arm also PINS what it ran. CASES (count of the six blind files + reach_r219.rxt) is
@@ -25,11 +29,11 @@ export PCREC="${PCREC_HARNESS:-$(dirname "${PCREC:-build/pcrec}")/pcrec-harness}
 D27_DIR="${D27_DIR:-tests/lookaround/d27_restart}"
 CASES="${CASES:-332}"   # env: drills only
 REACH_FLOOR="${REACH_FLOOR:-15}"   # env: drills only
-out="$("$TIMEOUT_BIN" 1200 bash tests/harness/run.sh "$D27_DIR" 2>&1)"
+out="$(RXTFLAGS="-fno-long-lookaround-dfa" "$TIMEOUT_BIN" 1200 bash tests/harness/run.sh "$D27_DIR" 2>&1)"
 pass=$(printf '%s\n' "$out" | sed -n 's/^cases passed: //p')
 fail=$(printf '%s\n' "$out" | sed -n 's/^cases failed: //p')
 cerr=$(printf '%s\n' "$out" | sed -n 's/^pattern-compile failures (distinct): //p')
-# reach: compile every distinct (pattern, features) block, count the primed NEXT reseed
+# reach: compile every distinct (pattern, features) block at the DEFAULT (no deny), count the primed NEXT reseed
 reach=0
 art="$(mktemp -p "${PCREC_TMPDIR}" lever_art.XXXXXX)" || exit 2
 trap 'rm -f "$art"' EXIT
@@ -39,9 +43,9 @@ while IFS=$'\t' read -r pat feat; do
 done < <(awk '/^pattern /{p=substr($0,9); f=""; next} /^features /{f=substr($0,10); if(p!=""){print p "\t" f; p=""} next} /^[a-z]/{ if(p!=""){print p "\t"; p=""} }' "$D27_DIR"/*.rxt | LC_ALL=C sort -u)
 rc=0
 if [ "${pass:-0}" -eq "$CASES" ] && [ "${fail:-1}" -eq 0 ] && [ "${cerr:-1}" -eq 0 ] && [ "$reach" -ge "$REACH_FLOOR" ]; then
-    echo "PASS d27_restart (pinned arm): $pass cases (pinned $CASES), $reach primed-reseed blocks (floor $REACH_FLOOR)"
+    echo "PASS d27_restart (deny arm, -fno-long-lookaround-dfa): $pass cases (pinned $CASES), $reach primed-reseed blocks (floor $REACH_FLOOR)"
 else
-    echo "FAIL d27_restart (pinned arm): passed ${pass:-?} (pinned $CASES) failed ${fail:-?} compile failures ${cerr:-?} primed-reseed blocks $reach (floor $REACH_FLOOR)"
+    echo "FAIL d27_restart (deny arm, -fno-long-lookaround-dfa): passed ${pass:-?} (pinned $CASES) failed ${fail:-?} compile failures ${cerr:-?} primed-reseed blocks $reach (floor $REACH_FLOOR)"
     printf '%s\n' "$out" | grep -E '^FAIL' | head -5
     exit 1
 fi

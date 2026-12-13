@@ -1251,6 +1251,10 @@ test-backrefs-identity: all
 # agreement with libpcre2 per pattern would go green on both sabotages. The
 # arm asserts the EXACT number of disagreeing cells, measured.
 #
+# [CHECKERS] U3 (review r232 F1): `run_lookaround_diff.sh` runs TWICE, the
+# default (the checker product) and LOOK_FLAGS=-fno-long-lookaround-dfa (the
+# deny, the pre-flip VM program), so the public deny keeps an answer net.
+#
 # `run_lookaround_identity.sh` IS NOT HERE. It is `test-lookaround-identity`
 # below, on the ruling `test-atomic-identity` and `test-backrefs-identity`
 # have.
@@ -1282,6 +1286,7 @@ test-backrefs-identity: all
 test-lookaround: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-lookaround.ran"; fi
 	bash tests/lookaround/run_lookaround_diff.sh
+	LOOK_FLAGS=-fno-long-lookaround-dfa bash tests/lookaround/run_lookaround_diff.sh
 	bash tests/lookaround/run_expansion_diff.sh
 	bash tests/lookaround/run_product_emit.sh
 	python3 -I tests/lookaround/run_decline_pins.py
@@ -1292,11 +1297,13 @@ test-lookaround: all
 
 # [restart D27] OPT-IN (not in `make test`; minutes): the blind author's exhaustive
 # find-all sweep (every subject over {a,b,c} to length 6 x every start offset, vs
-# python `re`) over the restart corpus's 76 patterns, the default arm (the lever
-# arm retired at [CHECKERS] U3 step 4c: the checker product is the default).
+# python `re`) over the restart corpus's 76 patterns, the default arm (the checker
+# product, the default since [CHECKERS] U3 step 4) and the deny arm
+# (`-fno-long-lookaround-dfa`, the pre-flip program; review r232 F1).
 # tests/lookaround/d27_restart/CLAUDE.md. PCREC_BUILD_ROOT=<checkout> sweeps another build.
 test-restart-sweep: all
 	python3 tests/lookaround/d27_restart/tools/sweep.py run default
+	python3 tests/lookaround/d27_restart/tools/sweep.py run deny
 
 # [DD-14] wave B+C: module `recursion`. Its `.rxt` corpus rides `test-corpus`
 # like every other module's; THIS target is the behavioural instrument, and it
