@@ -1,9 +1,10 @@
 # S4424 -- [CHECKERS] U3 step 2 (lane u3s2, 2026-12-08; r193 F1, r194 F7): row 2's `yields_to` ignored: `look_row_admits` skips the yield test, so under the lever `-fprefilter` no longer passes the `product` row and `(?<=ab)c` refuses (a DFA-hosted product leaves no VM to attach the forced prefilter to)
 #
 # Witness: tests/core/run_core_tests.sh's lever leg, the yield row (r194 F7):
-# `(?<=ab)c` under `-fprefilter` must compile, byte-equal to
-# `pcrec -fprefilter`; the plant makes it refuse. No other make test suite
-# composes the lever with `-fprefilter`.
+# `(?<=ab)c` under `-fprefilter` must compile to the VM hybrid, and the twin
+# pins (review r232 F2) hold its bytes to the pre-flip default's hash; the
+# plant makes it refuse. No other make test suite composes the product row
+# with `-fprefilter`.
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4424
 SAB_ID="S4424-lookaround-yield-ignored"

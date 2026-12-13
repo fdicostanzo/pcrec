@@ -5,7 +5,12 @@ DFA's size policy, on the default (build/pcrec-harness, for its trace line),
 against the TWIN, `build/pcrec -fno-long-lookaround-dfa` (the row-2 deny: the
 program this compiler emitted before the flip, step 2's identity). U3 step 4c:
 the reference was `build/pcrec`'s default until the flip made it the subject
-itself; under `-fprefilter` it stays `build/pcrec -fprefilter` (the yield).
+itself. Under `-fprefilter` the reference is the deny's `-fprefilter` compile
+(`build/pcrec -fno-long-lookaround-dfa -fprefilter`): the row leaves by its
+deny there and by its yield in the subject, two routes, where the old
+reference `build/pcrec -fprefilter` was the subject's own program (review
+r232 F2); tests/core/run_core_tests.sh's twin pins hold both to the
+pre-flip hash.
 
 Per (pin, arm), arms `--engine=auto`, `--engine=dfa`, `-fprefilter`:
   SITE: the driver's trace line `DFABUILD\tdecline=product\tsite=X` (lb -> A,
@@ -19,7 +24,7 @@ Per (pin, arm), arms `--engine=auto`, `--engine=dfa`, `-fprefilter`:
     listing's rows of the pin's own encoding likewise; stderr equal, the size
     note's two byte figures aside (they count the stamp lines' bytes).
   DECLINED, --engine=dfa: rc and stderr equal the twin's.
-  -fprefilter: no decline line, and bytes, rc and stderr equal today's.
+  -fprefilter: no decline line, and bytes, rc and stderr equal the deny's.
 Then the PLANT WITNESSES (one per mutation in the design's Plants list that
 no pin row already kills): the raised dial's site-C exits, the size-cap
 switch's witness, the yield, and two trace pins on the site-B count.
@@ -36,8 +41,10 @@ PC = os.environ.get("PCREC", os.path.join(ROOT, "build", "pcrec"))
 HARN = os.environ.get("PCREC_HARNESS", os.path.join(os.path.dirname(PC), "pcrec-harness"))
 TMP = os.environ.get("TMPDIR") or "/var/tmp"
 RAISED = "--max-lookaround-dfa-cells=2147483647"
-# the reference per arm: the deny (the twin) on auto/dfa, nothing under -fprefilter
-TWIN = {"auto": ["-fno-long-lookaround-dfa"], "dfa": ["-fno-long-lookaround-dfa"], "pf": []}
+# the reference per arm: the deny (the twin), under -fprefilter too (r232 F2: the
+# row leaves by the deny there, by the yield in the subject)
+TWIN = {"auto": ["-fno-long-lookaround-dfa"], "dfa": ["-fno-long-lookaround-dfa"],
+        "pf": ["-fno-long-lookaround-dfa"]}
 
 # (tag, arm, expected site, base flags, pattern): the step-3 pins x arms
 PINS = [
@@ -304,7 +311,7 @@ def pin(row, idx):
     if arm == "dfa" and want in ("A", "B", "C") and (t_rc != d_rc or clean_err(t_err) != clean_err(d_err)):
         bad.append("--engine=dfa: rc/stderr %s/%r, the twin's %s/%r" % (t_rc, clean_err(t_err)[:90], d_rc, clean_err(d_err)[:90]))
     if arm == "pf" and (s or t_c != d_c or t_rc != d_rc or TRACE.sub(b"", t_err) != TRACE.sub(b"", d_err)):
-        bad.append("-fprefilter: not today's -fprefilter compile (bytes, rc or stderr), or a decline line")
+        bad.append("-fprefilter: not the deny's -fprefilter compile (bytes, rc or stderr), or a decline line")
     subprocess.run(["rm", "-rf", d])
     return "%s %s [%s]" % (tag, arm, pat[:50]), bad, obs
 
@@ -342,9 +349,9 @@ def witness(row, idx):
         if d_rc != t_rc or clean_err(t_err) != clean_err(d_err):
             bad.append("rc/stderr differ from today's")
     if tag == "w-yield":
-        d_rc, d_c, d_err = run([PC] + fl, pat, os.path.join(d, "d", "a.c"))
+        d_rc, d_c, d_err = run([PC, "-fno-long-lookaround-dfa"] + fl, pat, os.path.join(d, "d", "a.c"))
         if t_c != d_c or t_rc != d_rc or TRACE.sub(b"", t_err) != TRACE.sub(b"", d_err):
-            bad.append("not today's -fprefilter compile")
+            bad.append("not the deny's -fprefilter compile")
     subprocess.run(["rm", "-rf", d])
     return "%s [%s %s]" % (tag, extra, pat[:50]), bad, None
 

@@ -4,7 +4,7 @@
 # design), so this row is the deny's only binding.
 # Witness: tests/core/run_core_tests.sh's lever leg, the deny row (r194 F6):
 # `(?<=ab)c` under `-fno-long-lookaround-dfa` must read
-# RX_ENGINE "vm" with today's WHY, byte-equal to the default build; the plant
+# RX_ENGINE "vm" with the fallback's WHY, and the twin pins (review r232 F2) hold its bytes to the pre-flip default's hash; the plant
 # makes it "dfa". The plant is NARROW: only row 2's deny is skipped, row 1's
 # `-fno-ctx-node` deny still holds (r196 CHECKS-5).
 # Read the current figure from a run:

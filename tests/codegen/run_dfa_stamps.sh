@@ -993,6 +993,14 @@ fi
 # the flip) proves never-match where the VM ran them before. Each is CONFIRMED never-matching by
 # libpcre2 10.46 (non-UTF, no flags): every subject over 22 bytes plus the UTF-8 sequences of
 # e-acute, E-acute and e-grave, up to 3 units (16,276 subjects, 0 matches; u3flip report).
+# Review r232's RETIRE trade line (lane u3fix, 2026-12-13): members whose match would need a
+# longer subject than 3 units (`(?<=foo)bar(?<=baz)` needs 6) were swept again to LENGTH 8 with
+# libpcre2 10.46 (every subject over the pattern's own alphanumerics plus `q` and a space, every
+# length 0..8, an unanchored match from 0; docs/dev/lanes/u3fix_evidence/sweep8.c): the nine
+# longest members (`(?<=b)(?<!ab)(?<=ab)c`, `(?<=a[bc])(?<![bc])x`, `a(?=[a-z][a-z]z)bcy`,
+# `(?<=foo)bar(?<=baz)`, `(?<=a[bc])(?<=.d)e`, `abc(?<=x[a-z]{2})`, `a(?=[a-z]{2}z)bcy`,
+# `\W{1,3}(?<=a|bc)b`, `[0-4]q(?<=[5-9]q)`): 0 matches in 488,281 to 19,173,961 subjects each.
+# Control: `(?<=foo)bar` matches under the same tool and alphabet. VERDICT: never-match confirmed.
 EMPTY_MANIFEST='\B\b
 \b\B
 abcd(?:\b)+efgh

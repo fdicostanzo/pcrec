@@ -647,8 +647,9 @@ fi
 # (2) the flip (S3898, the inverse plant: the admission gate returning false):
 # the default `pcrec` compiles `(?<=ab)c` to the DFA (the checker product).
 # (3) the yield's witness (S4424): under `-fprefilter` it compiles (rc 0; a
-# product node would leave no VM to attach the prefilter to) and is
-# byte-equal to `pcrec -fprefilter`.
+# product node would leave no VM to attach the prefilter to) to the VM
+# hybrid; its BYTES are (4)'s pins (review r232 F2: the comparison with
+# `pcrec -fprefilter` compared one program with itself).
 PUB="$(dirname "$HARN")/pcrec"
 ld="$WORKDIR/lever-deny"; mkdir -p "$ld/ref" "$ld/got"
 if "$PUB" -fno-long-lookaround-dfa --features lookaround \
@@ -666,15 +667,48 @@ if "$PUB" --features lookaround -p rx -o "$ld/g.c" --pattern '(?<=ab)c' 2>"$ld/e
 else
     bad "default-flip row: the default pcrec does not compile (?<=ab)c to the DFA: $(grep -h 'RX_ENGINE' "$ld/g.h" "$ld/g.c" 2>/dev/null | head -2 | tr '\n' ' ')$(head -1 "$ld/err")"
 fi
-ld="$WORKDIR/lever-pf"; mkdir -p "$ld/ref" "$ld/got"
-if "$PUB" -fprefilter --features lookaround -p rx -o "$ld/ref/g.c" --pattern '(?<=ab)c' 2>"$ld/ref.err" &&
-   "$HARN" -fprefilter --features lookaround \
+ld="$WORKDIR/lever-pf"; mkdir -p "$ld/got"
+if "$PUB" -fprefilter --features lookaround \
         -p rx -o "$ld/got/g.c" --pattern '(?<=ab)c' 2>"$ld/got.err" &&
-   cmp -s "$ld/ref/g.c" "$ld/got/g.c" && cmp -s "$ld/ref/g.h" "$ld/got/g.h"; then
-    ok "lever row: -fprefilter compiles (?<=ab)c (pcrec-harness) byte-equal to pcrec -fprefilter (row 2 yields to the forced hybrid)"
+   grep -q '^#define RX_ENGINE "vm"$' "$ld/got/g.h" "$ld/got/g.c"; then
+    ok "yield row: -fprefilter compiles (?<=ab)c to the VM hybrid (row 2 yields to the forced hybrid; its bytes: the twin pins below)"
 else
-    bad "lever row: (?<=ab)c under -fprefilter (pcrec-harness) is not pcrec -fprefilter's artifact: $(head -1 "$ld/got.err")$(head -1 "$ld/ref.err")"
+    bad "yield row: (?<=ab)c under -fprefilter is not the VM hybrid: $(grep -h 'RX_ENGINE' "$ld/got/g.h" "$ld/got/g.c" 2>/dev/null | head -1)$(head -1 "$ld/got.err")"
 fi
+# (4) THE TWIN PINS (review r232 F2, lane u3fix): the deny's and `-fprefilter`'s
+# artifacts of two lookbehinds are the PRE-FLIP default's bytes (GU4: the deny
+# restores them; stream 7: `-fprefilter` shows no mover), pinned as hashes
+# taken from the pre-flip BASE b95e667b9's DEFAULT compile, since no default
+# arm of the tree compiles that program any more (the comparison it replaces,
+# pcrec-harness against pcrec, compared one program with itself). Hash: the
+# sha256 (16 hex digits) of a.c + a.h, the abi NUMBER normalized (its four
+# spellings); pinned at abi 116, and every emitted-scaffolding change moves
+# them: an abi event re-pins them (D94; readers found by grep for this note).
+# The tip's DEFAULT of the same patterns differs (the product), so the pins
+# discriminate.
+twin_hash() { # twin_hash DIR ARGS...: the normalized hash of $PUB ARGS -o DIR/a.c, or rcN
+    local d="$1" rc; shift; mkdir -p "$d"; rm -f "$d/a.c" "$d/a.h"
+    "$PUB" "$@" -o "$d/a.c" >/dev/null 2>&1; rc=$?
+    [ "$rc" -eq 0 ] || { echo "rc$rc"; return; }
+    python3 -I -c 'import hashlib, re, sys
+h = hashlib.sha256()
+for f in sys.argv[1:]:
+    h.update(re.sub(rb"(\(abi |\.abi = |PCREC_RX_ABI_H \+ 0\) != |#define PCREC_RX_ABI_H )[0-9]+", rb"\1N", open(f, "rb").read()))
+print(h.hexdigest()[:16])' "$d/a.c" "$d/a.h"
+}
+twin_ok=0
+while read -r tflag tpat twant; do
+    [ -n "$tpat" ] || continue
+    tgot="$(twin_hash "$WORKDIR/twinpin" "$tflag" --features lookaround -p rx --pattern "$tpat")"
+    if [ "$tgot" = "$twant" ]; then twin_ok=$((twin_ok + 1))
+    else bad "twin pin: $tflag $tpat hashes $tgot, pinned $twant (the pre-flip default's bytes, b95e667b9; an abi event re-pins)"; fi
+done <<'TWIN_PINS'
+-fno-long-lookaround-dfa (?<=ab)c 8cc089f9ebba3b85
+-fno-long-lookaround-dfa (?<=a|bc)c 0cf3b8827f7a7d08
+-fprefilter (?<=ab)c 8cc089f9ebba3b85
+-fprefilter (?<=a|bc)c 0cf3b8827f7a7d08
+TWIN_PINS
+[ "$twin_ok" -eq 4 ] && ok "twin pins: the deny and -fprefilter compile (?<=ab)c and (?<=a|bc)c to the pre-flip default's bytes (4 hashes from b95e667b9, abi-normalized)"
 
 # [CHECKERS] u2efix (r164 R-1/R-14): the START-STATE READER CENSUS as a
 # structural check: every function under src/ reading a machine's start
