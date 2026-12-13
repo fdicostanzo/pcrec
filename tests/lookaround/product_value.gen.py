@@ -12,8 +12,8 @@ HEAD='''# tests/lookaround/product_value.rxt -- [CHECKERS] U2e-2 (c) THE ACCEPT 
 # at the floor; the lookbehind blocks are asked from start 0 only (a start
 # above 0 needs (b)'s RESOLVE, and their find-all searches from later starts,
 # so they carry no `mg`). Run two ways: by test-corpus like every file here (a
-# default compile, the VM answers), and by tests/lookaround/run_product_emit.sh
-# under `--harness=product --engine=dfa`, which reads
+# default compile, the DFA answers since U3 step 4), and by tests/lookaround/run_product_emit.sh
+# under `--engine=dfa`, which reads
 # each block's artifact for its row's REACH.
 #
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over

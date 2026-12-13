@@ -1292,11 +1292,11 @@ test-lookaround: all
 
 # [restart D27] OPT-IN (not in `make test`; minutes): the blind author's exhaustive
 # find-all sweep (every subject over {a,b,c} to length 6 x every start offset, vs
-# python `re`) over the restart corpus's 76 patterns, default and lever arms.
+# python `re`) over the restart corpus's 76 patterns, the default arm (the lever
+# arm retired at [CHECKERS] U3 step 4c: the checker product is the default).
 # tests/lookaround/d27_restart/CLAUDE.md. PCREC_BUILD_ROOT=<checkout> sweeps another build.
 test-restart-sweep: all
 	python3 tests/lookaround/d27_restart/tools/sweep.py run default
-	python3 tests/lookaround/d27_restart/tools/sweep.py run product
 
 # [DD-14] wave B+C: module `recursion`. Its `.rxt` corpus rides `test-corpus`
 # like every other module's; THIS target is the behavioural instrument, and it

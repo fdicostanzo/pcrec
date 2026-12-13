@@ -12,7 +12,7 @@ SAB_FILE='src/gen/known.c'
 SAB_SUITES='prodemit'
 SAB_DESC='(i) the cover-accept decline site deleted: `cc_unmarked`s `cover-accept` reader removed: the cover walks depth taken as the match end on a distance machine'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4258.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "a(?=bc)b?" && grep -qF "RX_DFA_START \"reverse-pass\"" r.c && echo REACH-COVER-ACCEPT'
+SAB_REACH='"$TREE/build/pcrec-harness" --engine=dfa -p rx --features all -o r.c --pattern "a(?=bc)b?" && grep -qF "RX_DFA_START \"reverse-pass\"" r.c && echo REACH-COVER-ACCEPT'
 SAB_REACH_EXPECT='REACH-COVER-ACCEPT'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

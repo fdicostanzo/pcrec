@@ -13,8 +13,8 @@ believed wrong is reported.
 - `reach_r219.rxt` (+ `reach_r219.gen.py`, tests/lib/p2gen.py spec) — 27 cases, code-aware, NOT part of the blind
   corpus: derived from review r219's REACH findings (primed NEXT handoff reseed incl. K=-1, negative-lookbehind
   cases a stale-s0 landing gets wrong, 13 start-offset cases a past-forgetting matcher gets wrong); libpcre2 + python `re`.
-- `run_lever.sh` — the lever arm, in `make test-lookaround`: the same files with `build/pcrec-harness`
-  and `RXTFLAGS=--harness=product` (default engine selection). It PINS the case count (332) and a reach floor (15 distinct blocks whose lever artifact carries the primed
+- `run_lever.sh` — the pinned arm (the lever arm until U3 step 4c), in `make test-lookaround`: the same files with `build/pcrec-harness`
+  at the default (default engine selection). It PINS the case count (332) and a reach floor (15 distinct blocks whose artifact carries the primed
   NEXT-row reseed; drills in the r219 report). Not `--engine=dfa`: forced DFA declines
   10 of the 76 blocks, a refusal not an answer.
 - `tools/sweep.py` — the author's generator + exhaustive/random sweep (`gen` writes to scratch, never

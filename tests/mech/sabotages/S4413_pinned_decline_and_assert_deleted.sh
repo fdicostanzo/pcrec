@@ -16,7 +16,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the pinned decline AND its assert'"'"'s primed read deleted: a primed forward machine takes the pinned start silently (wrong answers)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4413.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?<!ab)c*" && grep -qF "RX_DFA_START \"reverse-pass\"" r.c && echo REACH-PINNED'
+SAB_REACH='"$TREE/build/pcrec-harness" --engine=dfa -p rx --features all -o r.c --pattern "(?<!ab)c*" && grep -qF "RX_DFA_START \"reverse-pass\"" r.c && echo REACH-PINNED'
 SAB_REACH_EXPECT='REACH-PINNED'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

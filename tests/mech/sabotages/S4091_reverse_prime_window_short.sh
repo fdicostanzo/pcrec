@@ -9,7 +9,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='r171 CHECKS-4: the reverse priming window is one byte short (the priming walk starts a byte nearer the decoded end)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4091.'
-SAB_REACH='PCREC_DFA_BUILD_TRACE=1 "$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?=ab)|a" 2>&1 | grep "site=priming-reverse" | grep -o "prime=sync"; grep -q "size_t high = subject_length - at > 2 ? at + 2 : subject_length" r.c && grep -q "rx_prime_rev(subject, subject_length, match_end_position)" r.c && echo REACH-RWINDOW'
+SAB_REACH='PCREC_DFA_BUILD_TRACE=1 "$TREE/build/pcrec-harness" --engine=dfa -p rx --features all -o r.c --pattern "(?=ab)|a" 2>&1 | grep "site=priming-reverse" | grep -o "prime=sync"; grep -q "size_t high = subject_length - at > 2 ? at + 2 : subject_length" r.c && grep -q "rx_prime_rev(subject, subject_length, match_end_position)" r.c && echo REACH-RWINDOW'
 SAB_REACH_EXPECT='prime=sync
 REACH-RWINDOW'
 SAB_EXPECT=DETECTED

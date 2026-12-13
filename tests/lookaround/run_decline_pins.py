@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """tests/lookaround/run_decline_pins.py -- [CHECKERS] U3 step 3's BINDING PINS
 (docs/design/checkers/checkers.md "U3: the default flip", step 3; D206): the lookaround
-DFA's size policy, under the test-only `product` lever (build/pcrec-harness),
-against today's default (build/pcrec).
+DFA's size policy, on the default (build/pcrec-harness, for its trace line),
+against the TWIN, `build/pcrec -fno-long-lookaround-dfa` (the row-2 deny: the
+program this compiler emitted before the flip, step 2's identity). U3 step 4c:
+the reference was `build/pcrec`'s default until the flip made it the subject
+itself; under `-fprefilter` it stays `build/pcrec -fprefilter` (the yield).
 
 Per (pin, arm), arms `--engine=auto`, `--engine=dfa`, `-fprefilter`:
   SITE: the driver's trace line `DFABUILD\tdecline=product\tsite=X` (lb -> A,
@@ -11,11 +14,11 @@ Per (pin, arm), arms `--engine=auto`, `--engine=dfa`, `-fprefilter`:
     (SITE_designed, docs/dev/lanes/u3plan_evidence/rev111_site.txt, copied
     into PINS below by lane u3s3; a change of either is a re-derivation).
   DECLINED, auto arm: RX_ENGINE_SEL "declined-lookaround-dfa"; RX_ENGINE_WHY
-    names the site; the artifact equals today's once both lose THE STAMP LINE
+    names the site; the artifact equals the twin's once both lose THE STAMP LINE
     SET (scripts/emit_sweep.py's DECLINE_NORM, the one table); the facts
     listing's rows of the pin's own encoding likewise; stderr equal, the size
     note's two byte figures aside (they count the stamp lines' bytes).
-  DECLINED, --engine=dfa: rc and stderr equal today's.
+  DECLINED, --engine=dfa: rc and stderr equal the twin's.
   -fprefilter: no decline line, and bytes, rc and stderr equal today's.
 Then the PLANT WITNESSES (one per mutation in the design's Plants list that
 no pin row already kills): the raised dial's site-C exits, the size-cap
@@ -33,6 +36,8 @@ PC = os.environ.get("PCREC", os.path.join(ROOT, "build", "pcrec"))
 HARN = os.environ.get("PCREC_HARNESS", os.path.join(os.path.dirname(PC), "pcrec-harness"))
 TMP = os.environ.get("TMPDIR") or "/var/tmp"
 RAISED = "--max-lookaround-dfa-cells=2147483647"
+# the reference per arm: the deny (the twin) on auto/dfa, nothing under -fprefilter
+TWIN = {"auto": ["-fno-long-lookaround-dfa"], "dfa": ["-fno-long-lookaround-dfa"], "pf": []}
 
 # (tag, arm, expected site, base flags, pattern): the step-3 pins x arms
 PINS = [
@@ -272,8 +277,8 @@ def pin(row, idx):
     os.makedirs(d, exist_ok=True)
     fl = ["--features", "all", "-p", "rx"] + base.split() + ARM[arm]
     bad = []
-    t_rc, t_c, t_err = run([HARN, "--harness=product"] + fl, pat, os.path.join(d, "t", "a.c"))
-    d_rc, d_c, d_err = run([PC] + fl, pat, os.path.join(d, "d", "a.c"))
+    t_rc, t_c, t_err = run([HARN] + fl, pat, os.path.join(d, "t", "a.c"))
+    d_rc, d_c, d_err = run([PC] + TWIN[arm] + fl, pat, os.path.join(d, "d", "a.c"))
     s = dsite(t_err)
     obs = SITE_OF.get(s, "C") if s else "yields" if arm == "pf" else \
         "admit" if t_rc == 0 and stamp(t_c, "ENGINE") == "dfa" else "rc%s" % t_rc
@@ -288,16 +293,16 @@ def pin(row, idx):
         if not why_names(why, want):
             bad.append("RX_ENGINE_WHY '%s' does not name site %s" % (why, want))
         if not d_c or not es.decline_equal("c-default", d_c, t_c):
-            bad.append("the artifact differs from today's beyond the stamp line set")
+            bad.append("the artifact differs from the twin's beyond the stamp line set")
         enc = b"utf8" if "utf8" in base else b"byte"
-        _, tf, _ = run([HARN, "--harness=product", "--emit-facts=byte,utf8"] + fl, pat, None)
-        _, df, _ = run([PC, "--emit-facts=byte,utf8"] + fl, pat, None)
+        _, tf, _ = run([HARN, "--emit-facts=byte,utf8"] + fl, pat, None)
+        _, df, _ = run([PC, "--emit-facts=byte,utf8"] + TWIN[arm] + fl, pat, None)
         if not df or not es.decline_equal("facts", facts_enc(df, enc), facts_enc(tf, enc)):
-            bad.append("the %s facts rows differ from today's beyond the stamp rows" % enc.decode())
+            bad.append("the %s facts rows differ from the twin's beyond the stamp rows" % enc.decode())
         if clean_err(t_err) != clean_err(d_err):
-            bad.append("stderr differs from today's")
+            bad.append("stderr differs from the twin's")
     if arm == "dfa" and want in ("A", "B", "C") and (t_rc != d_rc or clean_err(t_err) != clean_err(d_err)):
-        bad.append("--engine=dfa: rc/stderr %s/%r, today's %s/%r" % (t_rc, clean_err(t_err)[:90], d_rc, clean_err(d_err)[:90]))
+        bad.append("--engine=dfa: rc/stderr %s/%r, the twin's %s/%r" % (t_rc, clean_err(t_err)[:90], d_rc, clean_err(d_err)[:90]))
     if arm == "pf" and (s or t_c != d_c or t_rc != d_rc or TRACE.sub(b"", t_err) != TRACE.sub(b"", d_err)):
         bad.append("-fprefilter: not today's -fprefilter compile (bytes, rc or stderr), or a decline line")
     subprocess.run(["rm", "-rf", d])
@@ -309,7 +314,7 @@ def witness(row, idx):
     d = os.path.join(TMP, "decline_wit.%d.%d" % (os.getpid(), idx))
     os.makedirs(d, exist_ok=True)
     fl = ["--features", "all", "-p", "rx"] + extra.split()
-    t_rc, t_c, t_err = run([HARN, "--harness=product"] + fl, pat, os.path.join(d, "t", "a.c"))
+    t_rc, t_c, t_err = run([HARN] + fl, pat, os.path.join(d, "t", "a.c"))
     bad = []
     if t_rc != 0:
         bad.append("rc %s: %s" % (t_rc, TRACE.sub(b"", t_err)[:120]))
@@ -322,7 +327,7 @@ def witness(row, idx):
         if got != want_acells:
             bad.append("the attempt's cells count %d, expected %d" % (got, want_acells))
     if tag == "w-size-rung":
-        d_rc, d_c, d_err = run([PC] + fl, pat, os.path.join(d, "d", "a.c"))
+        d_rc, d_c, d_err = run([PC, "-fno-long-lookaround-dfa"] + fl, pat, os.path.join(d, "d", "a.c"))
         fig = re.compile(rb'^#define RX_VM_PREFILTER_WHY "size cap retry, [a-z]+ (\d+) > \d+"\n', re.M)
         mt, md = fig.search(t_c), fig.search(d_c)
         stamp_len = sum(len(m.group(0)) for k, rx in es.DECLINE_NORM if k == "c" for m in rx.finditer(t_c))

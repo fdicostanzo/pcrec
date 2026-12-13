@@ -3,7 +3,7 @@
 # A dead deny passes every answer-level re-aim (the VM and the product agree by
 # design), so this row is the deny's only binding.
 # Witness: tests/core/run_core_tests.sh's lever leg, the deny row (r194 F6):
-# `(?<=ab)c` under `--harness=product -fno-long-lookaround-dfa` must read
+# `(?<=ab)c` under `-fno-long-lookaround-dfa` must read
 # RX_ENGINE "vm" with today's WHY, byte-equal to the default build; the plant
 # makes it "dfa". The plant is NARROW: only row 2's deny is skipped, row 1's
 # `-fno-ctx-node` deny still holds (r196 CHECKS-5).

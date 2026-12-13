@@ -16,7 +16,8 @@
 # `objdump -d` whose target is `<sym@plt>` with `sym` a symbol the same
 # object defines (`nm -D --defined-only`). Population: the corpus's distinct
 # (pattern, options) blocks (tests/startset/startset_lib.py) x {default,
-# `--harness=product` (build/pcrec-harness)} x {byte, `-e utf8`}, all under
+# `-fno-long-lookaround-dfa` (the twin; the lever arm until U3 step 4c)} x
+# {byte, `-e utf8`}, all under
 # `--features all`; a refused compile is counted, not failed.
 #
 # THE NAMED FLOOR (K35, [MECH-REACH]): one witness per form the design names
@@ -26,8 +27,8 @@
 # the forms read DFA 7/8/5, tie +1, VM 4/7 (r199 entryCD): the card FAILS
 # there (failing direction recorded in docs/dev/lanes/u3bc_report.md).
 # A cell pcrec compiled that the C compiler then refused (`build-failed`) FAILS
-# the card, named by id [r204 CHECK-2]; the `product` witness runs the
-# `--harness=product` arm's own text. `--emit-main` is OUTSIDE the population
+# the card, named by id [r204 CHECK-2]; the `product` witness runs a
+# checker-product artifact's own text (the default since U3 step 4). `--emit-main` is OUTSIDE the population
 # on purpose [r204 EMITTED-1]: its `main` calls `<prefix>_search` by the
 # exported name (entries.c: a program entry, never linked `-shared`, so the
 # one PLT edge it would show is not a self-call that matters).
@@ -55,7 +56,7 @@ sys.path.insert(0, os.path.join(ROOT, "tests", "startset"))
 from startset_lib import corpus_blocks  # noqa: E402
 
 PCREC, HARN, CC = os.environ["PCREC"], os.environ["PCREC_HARNESS"], os.environ["CC"]
-ARMS = [("default", PCREC, []), ("product", HARN, ["--harness=product"])]
+ARMS = [("default", PCREC, []), ("deny", PCREC, ["-fno-long-lookaround-dfa"])]
 ENCS = [("byte", []), ("utf8", ["-e", "utf8"])]
 # name, extra args, pattern, a twin the artifact must define (the reach)
 WITNESSES = [
@@ -66,7 +67,7 @@ WITNESSES = [
     ("vm-default", [],          b"a(b|c)+d",          "rx__search"),
     ("vm-forward", [],          b"a(?C14)b",          "rx__search_in"),
     ("utf8",      ["-e", "utf8"], b"abc",             "rx__match"),
-    ("product",   ["--harness=product"], b"a(b|c)+d", "rx__search"),
+    ("product",   [],           b"(?<=ab)c",          "rx__search"),
 ]
 EDGE = re.compile(r"\b(?:call|jmp)\s+[0-9a-f]+ <([A-Za-z0-9_]+)@plt>")
 
@@ -102,7 +103,7 @@ def main(argv):
     fails = 0
     # the named floor
     for name, args, pat, twin in WITNESSES:
-        binary = HARN if "--harness=product" in args else PCREC
+        binary = PCREC
         st, edges, text = cell("w-" + name, binary, args, pat.decode())
         reach = re.search(rb"\b%s\(" % twin.encode(), text) is not None
         good = st == "ok" and not edges and reach

@@ -13,7 +13,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the primed reseed reads the start-index column at row 0 (the one-byte seed), never the walked priming row (3d-B S-NEW-6)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4483.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''(?<!item )done'\'' && grep -q '\''RX_DFA_PREFILTER "handoff"'\'' "$REACH_TMP/o.c" && grep -q '\''_primed_seed_state\[rx_prime_fwd(subject, subject_length, scan_position)'\'' "$REACH_TMP/o.c" && echo REACH-SNEW6'
+SAB_REACH='"$TREE/build/pcrec-harness" --engine=dfa --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''(?<!item )done'\'' && grep -q '\''RX_DFA_PREFILTER "handoff"'\'' "$REACH_TMP/o.c" && grep -q '\''_primed_seed_state\[rx_prime_fwd(subject, subject_length, scan_position)'\'' "$REACH_TMP/o.c" && echo REACH-SNEW6'
 SAB_REACH_EXPECT='REACH-SNEW6'
 SAB_REACH_POP='tests/lookaround/product_reseed.rxt|^pattern \(\?<!item \)done|1'
 SAB_EXPECT=DETECTED

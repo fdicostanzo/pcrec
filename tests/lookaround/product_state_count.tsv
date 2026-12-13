@@ -1,7 +1,7 @@
 # U2e-2 gate item 4 (checkers.md), lane u2e2b6: the census eng_look_growth_61cbc894.tsv forward_sigma_star rows,
 # minus the 3 multi-occurrence rows (lookbehind.rxt:212/257/264 at 61cbc894): 51. Columns: census id (61cbc894 line),
 # the census n_after (the CEILING: lever-on minimized search count <= it), the EXACT minimized count under
-# --harness=product (two-sided pin, taken at landing, identical to the base under both levers), pattern (last).
+# --harness=product (the default since U3 step 4; the lever until 4c) (two-sided pin, taken at landing, identical to the base under both levers), pattern (last).
 tests/lookaround/d27/adversarial.rxt:84	4	4	(?<=ab)x
 tests/lookaround/d27/matrix.rxt:1158	5	5	(?<=abc)z
 tests/lookaround/d27/matrix.rxt:1166	5	1	z(?<=abc)

@@ -22,7 +22,9 @@ SCR = os.path.join(TMP, "scratch", "restart_sweep")
 # `gen` writes to RESTART_OUT (default: scratch), never over the committed corpus
 OUT = os.environ.get("RESTART_OUT", os.path.join(SCR, "gen"))
 BIN = {"default": [CELL + "/build/pcrec"],
-       "product": [CELL + "/build/pcrec-harness", "--harness=product"]}
+       # the checker product is the default since U3 step 4, so the two arms
+       # compile one program; the lever (`--harness=product`) retired at 4c
+       "product": [CELL + "/build/pcrec"]}
 
 # (group, pcrec text, python text or None (= same), alphabet, curated subjects)
 def lb_alt(alts, neg=False):

@@ -16,9 +16,9 @@ HEAD='''# tests/lookaround/product_resolve.rxt -- [CHECKERS] U2e-2 (b) RESOLVE
 # scalar tail, a viewed walk (the switch reads the position view's state),
 # the by-class tail, and the counted runs whose scan edges the twin conjunct
 # and the twin-as-view-target rule shape (src/opt/scanedge.c). Run two ways:
-# by test-corpus like every file here (a default compile, the VM answers),
-# and by tests/lookaround/run_product_emit.sh under `--harness=product
-# --engine=dfa`, which reads each block's artifact for
+# by test-corpus like every file here (a default compile, the DFA
+# answers since U3 step 4), and by tests/lookaround/run_product_emit.sh
+# under `--engine=dfa`, which reads each block's artifact for
 # the twin table (REACH).
 #
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over

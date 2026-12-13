@@ -15,7 +15,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the run-pinned/offset-set landing reads pcrec_dfa_needs_seed, not the reseed predicate: no reseed at a primed moved landing (3d-B S-NEW-13)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4486.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''(?<=xy)x(?!ab)ac'\'' && grep -q '\''RX_DFA_PREFILTER "run-pinned"'\'' "$REACH_TMP/o.c" && grep -q '\''_primed_seed_state\[rx_prime_fwd(subject, subject_length, scan_position)'\'' "$REACH_TMP/o.c" && echo REACH-SNEW13'
+SAB_REACH='"$TREE/build/pcrec-harness" --engine=dfa --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''(?<=xy)x(?!ab)ac'\'' && grep -q '\''RX_DFA_PREFILTER "run-pinned"'\'' "$REACH_TMP/o.c" && grep -q '\''_primed_seed_state\[rx_prime_fwd(subject, subject_length, scan_position)'\'' "$REACH_TMP/o.c" && echo REACH-SNEW13'
 SAB_REACH_EXPECT='REACH-SNEW13'
 SAB_REACH_POP='tests/lookaround/product_reseed.rxt|^pattern \(\?<=xy\)x\(\?!ab\)a|2'
 SAB_EXPECT=DETECTED

@@ -3,7 +3,8 @@
 (K186, review r208 ANSWERS-2 ruling; opt-in, run as a queue job).
 
 WHAT IT ANSWERS. Does any pattern refuse with an `internal error:` under the
-test-only product lever (`--harness=product`, docs/spec/tuning.md §2.32¶1)?
+checker product (docs/spec/tuning.md §2.32 row 2; the test-only lever
+`--harness=product` until [CHECKERS] U3 step 4c, the default since step 4a)?
 An internal error is pcrec's own defect class (a premise one site relies on
 and another broke), never a pattern's fault, and U3 step 4 (the lever's
 default flip) does not flip with one open (docs/design/checkers/checkers.md, step 4's
@@ -59,7 +60,7 @@ def compile_one(binp, pattern, enc_args, timeout):
     # a real output path (pcrec writes `<out>.h` beside `-o`, so /dev/null
     # cannot be the target), in a per-compile directory under TMPDIR
     with tempfile.TemporaryDirectory(prefix="lever_ierr.") as d:
-        argv = [binp, "--harness=product", "-p", "rx", "--features", "all"] + enc_args
+        argv = [binp, "-p", "rx", "--features", "all"] + enc_args
         argv += ["-o", os.path.join(d, "a.c"), "--pattern", pattern]
         try:
             p = subprocess.run(argv, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,

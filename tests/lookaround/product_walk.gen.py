@@ -13,8 +13,8 @@ HEAD = '''# tests/lookaround/product_walk.rxt -- [CHECKERS] U3 step 3d-A THE ONE
 # witness here (REACH) and go red on these answers.
 #
 # Run two ways: by test-corpus like every file here (a default compile, the
-# VM answers), and by tests/lookaround/run_product_emit.sh under
-# `--harness=product --engine=dfa`, which reads each artifact's walk call.
+# DFA answers since U3 step 4), and by tests/lookaround/run_product_emit.sh under
+# `--engine=dfa`, which reads each artifact's walk call.
 #
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
 # p2probe; `mg` counts by the same probe, one search at a time).

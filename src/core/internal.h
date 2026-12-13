@@ -208,12 +208,6 @@ typedef struct {
      * mfind-w32 helpers) instead of fn-memchr, an unpicked measuring
      * instrument (D197). Off on every shipped compile. */
     unsigned mfind : 1;
-    /* [CHECKERS] U2e the thirteenth, `--harness=product`, the TEST-ONLY
-     * LEVER of the lookaround lowering table's `product` row (checkers.md
-     * §2.1, U2's "reached ONLY through a test-only lever"; the owner's
-     * flag-follows-caller-effect rule): the row admits only under it. Off on
-     * every shipped compile. */
-    unsigned product : 1;
     /* [MEMFN] R-45 (r45_reply rev 6 §3 "The head lever"): the twelfth,
      * `--harness=span-head=N`, the kit's VALUED test-only lever
      * (mf_lever(art, "span-head=N")): the span forms' inline head h on the
@@ -236,7 +230,8 @@ typedef struct {
 /* [CHECKERS] U2e-2 R3 (checkers.md (h)): the lever IDS, one per row of
  * src/core/harness_levers.def (the one declaration of every member above;
  * tests/core/harness_levers_check.py holds the two to each other).
- * LEVER_NONE (0): "no lever", a look row's `lever` cell when it has none. */
+ * LEVER_NONE (0): "no lever", an id no row holds (the switch's own case; the
+ * look rows' `lever` column it filled was retired at [CHECKERS] U3 step 4c). */
 typedef enum {
     LEVER_NONE = 0,
 #define PCREC_LEVER(ID, KIND, SPELLING, FIELD, PARSE) LEVER_##ID,
@@ -6240,13 +6235,6 @@ typedef struct PcrecLookRow {
     PcrecLookVmHost   vm_host;
     unsigned          mask;    /* ENGM_* the node admits (the engine verdict's `look-row`) */
     PcrecLookReach    reach;
-    /* [CHECKERS] U2e the row's TEST-ONLY lever (not listed by
-     * `--list-axes`, whose `cli_flag` cell is the deny's spelling, U3 step
-     * 2); U2e-2 R3: a lever ID of src/core/harness_levers.def (LEVER_NONE:
-     * none, the row is live or denied by `deny`). READ BY NOTHING: since U3
-     * step 4a every row holds LEVER_NONE (`product` is admitted by
-     * default); the column goes at step 4c (r196 CHECKS-3). */
-    PcrecLeverId      lever;
     /* [CHECKERS] U3 step 2 (r193 F1): a flag KEY under which the row is
      * TRANSPARENT exactly as under `deny`: a caller's force of a route the
      * row's DFA host contradicts (`PCREC_FORCE_PREFILTER` on the `product`

@@ -9,7 +9,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the forward priming window bound at - before is not clamped at 0 (3d-A, S-NEW-4)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4466.'
-SAB_REACH='PCREC_DFA_BUILD_TRACE=1 "$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features lookaround -o r.c --pattern "(?<=ab|xyz)c" 2>&1 | grep "site=priming-forward" | grep -o "prime=sync"; grep -o "size_t low = at > 3 ? at - 3 : 0" r.c'
+SAB_REACH='PCREC_DFA_BUILD_TRACE=1 "$TREE/build/pcrec-harness" --engine=dfa -p rx --features lookaround -o r.c --pattern "(?<=ab|xyz)c" 2>&1 | grep "site=priming-forward" | grep -o "prime=sync"; grep -o "size_t low = at > 3 ? at - 3 : 0" r.c'
 SAB_REACH_EXPECT='prime=sync
 size_t low = at > 3 ? at - 3 : 0'
 SAB_EXPECT=DETECTED

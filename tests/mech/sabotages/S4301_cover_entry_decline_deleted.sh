@@ -12,7 +12,7 @@ SAB_FILE='src/gen/known.c'
 SAB_SUITES='prodemit'
 SAB_DESC='(i) the cover-entry decline site deleted: `cc_entry`s reader removed: the cover walk enters from one `s1u` row on a primed machine'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4301.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?<!xy)a" && grep -qF "RX_DFA_SCAN \"unanchored\"" r.c && echo REACH-COVER-ENTRY'
+SAB_REACH='"$TREE/build/pcrec-harness" --engine=dfa -p rx --features all -o r.c --pattern "(?<!xy)a" && grep -qF "RX_DFA_SCAN \"unanchored\"" r.c && echo REACH-COVER-ENTRY'
 SAB_REACH_EXPECT='REACH-COVER-ENTRY'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

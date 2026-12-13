@@ -9,7 +9,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the LENGTH FOLD reads min(k, before) + 1 (3d-A, S-NEW-3b)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4465.'
-SAB_REACH='PCREC_DFA_BUILD_TRACE=1 "$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features lookaround,modifiers -o r.c --pattern "(?<=(?s).{3})x" 2>&1 | grep "site=priming-forward" | grep -o "prime=fold"; grep -o "rx_prime_fwd(subject, subject_length, handoff_position)" r.c'
+SAB_REACH='PCREC_DFA_BUILD_TRACE=1 "$TREE/build/pcrec-harness" --engine=dfa -p rx --features lookaround,modifiers -o r.c --pattern "(?<=(?s).{3})x" 2>&1 | grep "site=priming-forward" | grep -o "prime=fold"; grep -o "rx_prime_fwd(subject, subject_length, handoff_position)" r.c'
 SAB_REACH_EXPECT='prime=fold
 rx_prime_fwd(subject, subject_length, handoff_position)'
 SAB_EXPECT=DETECTED

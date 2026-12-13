@@ -32,7 +32,7 @@ SAB_FILE='src/core/compile.c'
 SAB_SUITES='prodemit'
 SAB_DESC='a VM hybrid is lowered from the product NFA, so its prefilter is primed (outside the erased scope; 3d-B C-B1)'
 SAB_DOC_FIGURE='prodemit: the HYBRID section (the assertion refuses the witness) plus the STATE COUNT pins. Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4481.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --features all -p rx -o r.c --pattern "((?<=xyz)a+xyz)" && grep -o "RX_VM_PREFILTER \"hybrid\"" r.c && grep -o "RX_REQ_HANDOFF \"-3\"" r.c'
+SAB_REACH='"$TREE/build/pcrec-harness" --features all -p rx -o r.c --pattern "((?<=xyz)a+xyz)" && grep -o "RX_VM_PREFILTER \"hybrid\"" r.c && grep -o "RX_REQ_HANDOFF \"-3\"" r.c'
 SAB_REACH_EXPECT='RX_VM_PREFILTER "hybrid"
 RX_REQ_HANDOFF "-3"'
 SAB_REACH_POP='tests/lookaround/run_product_emit.sh|^\(\(\?<=xyz\)a\+xyz\)$|1'

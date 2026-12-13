@@ -20,7 +20,7 @@ SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage
 # `(?<=YZQW)(?<!bYZQW)(?:bYZQW)*[^b]` on `?YZQWbYZQWx` (got -, libpcre2 5,11). F-4's c1 `(?<!bc)XYZ(?:bcXYZ)*d`
 # (the earlier REACH) stamps `handoff` under the plant and answers 0,9 like libpcre2: not a red cell (K35).
 # REACH: the zq cell, today `byte-class` (RESEED declines the re-seeding rows) on a primed machine.
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?<=zq)(?<!bzq)X(?:bzqX)*c" && grep -qF "RX_DFA_PREFILTER \"byte-class\"" r.c && grep -q primed_seed_state r.c && echo REACH-RESEED'
+SAB_REACH='"$TREE/build/pcrec-harness" --engine=dfa -p rx --features all -o r.c --pattern "(?<=zq)(?<!bzq)X(?:bzqX)*c" && grep -qF "RX_DFA_PREFILTER \"byte-class\"" r.c && grep -q primed_seed_state r.c && echo REACH-RESEED'
 SAB_REACH_EXPECT='REACH-RESEED'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

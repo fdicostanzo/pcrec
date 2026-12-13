@@ -15,9 +15,9 @@ THE LEVER TABLE'S STRUCTURAL CHECK, run by run_core_tests.sh:
      CHECKSNEW-2 (a): `X->FIELD` where X is the `harness` member, a name
      declared `PcrecHarnessOptions *`, or a `pcrec_harness_of(..)` call; a
      bare `->FIELD` matched seven unrelated `measures` readers), so a row
-     whose last reader goes is red, not a procedure; ONE named exemption,
-     `DEAD_LEVER_EXEMPT` (`product`, a no-op alias from U3 step 4a to 4c),
-     red in both directions (a stale name, a reader come back);
+     whose last reader goes is red, not a procedure ([CHECKERS] U3 step 4a
+     held `product` here as a named exemption, a no-op alias until 4c
+     deleted the row);
  (3) THE SPELLINGS (r170 CHECKSNEW-2 (c)): cli/main.c's `harness_lever_arg`
      is first-match (a bit row by its whole spelling, a valued row by its
      prefix), so every spelling is distinct and no valued spelling is a
@@ -42,14 +42,7 @@ ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file
 HDR = os.path.join(ROOT, 'src/core/internal.h')
 DEF = os.path.join(ROOT, 'src/core/harness_levers.def')
 ROW_RE = re.compile(r'^PCREC_LEVER\((\w+),\s*(BIT|VALUE),\s*"([^"]+)",\s*(\w+),\s*(\w+)\)', re.M)
-MEMBER_FLOOR = 10   # 8 bit + 3 valued at R3 (checkers.md (h)); 7 bit + 3 since (f) deleted product_emit (lane u2e2b6)
-# THE DEAD-LEVER ARM'S ONE NAMED EXEMPTION ([CHECKERS] U3 step 4a,
-# checkers.md "Step 4. THE FLIP"): `product` is a NO-OP ALIAS from 4a (the
-# row it gated is on by default; the 4b/4c readers keep the word until 4c),
-# so it has no reader by design. DELETED AT 4c with the row. Both directions
-# are red: an exemption naming a row the .def no longer holds, and an
-# exempted row that has a reader again (the exemption would hide its death).
-DEAD_LEVER_EXEMPT = {'PRODUCT': 'a no-op alias since U3 step 4a; deleted at 4c'}
+MEMBER_FLOOR = 9    # 8 bit + 3 valued at R3 (checkers.md (h)); 7 bit + 3 since (f) deleted product_emit (lane u2e2b6); 6 bit + 3 since U3 step 4c deleted product
 
 
 def strip_comments(s):
@@ -70,9 +63,8 @@ def struct_members(hdr):
     return out
 
 
-def check(hdr, deftext, sources, exempt=None):
+def check(hdr, deftext, sources):
     """Every failure line for one (header, .def, {path: text}) triple."""
-    exempt = DEAD_LEVER_EXEMPT if exempt is None else exempt
     bad = []
     members = struct_members(hdr)
     if members is None:
@@ -108,16 +100,9 @@ def check(hdr, deftext, sources, exempt=None):
     ptrs = set(re.findall(r'PcrecHarnessOptions\s*\*\s*(\w+)\s*[,;=)]', text)) | {'harness'}
     via = r'(?:\b(?:' + '|'.join(sorted(ptrs)) + r')|pcrec_harness_of\s*\([^()]*\))\s*->\s*'
     calls = re.findall(r'pcrec_harness_lever_on\s*\(([^;]*?)\)\s*[;)&|]', text, re.S)
-    for rid in exempt:
-        if not any(r[0] == rid for r in rows):
-            bad.append(f'dead-lever exemption {rid}: the .def holds no such row (delete the exemption)')
     for rid, kind, spell, field, parse in rows:
         if kind == 'BIT':
             read = any(re.search(r'\bLEVER_' + rid + r'\b', c) for c in calls)
-            if rid in exempt:
-                if read:
-                    bad.append(f'dead-lever exemption {rid}: the row has a pcrec_harness_lever_on reader again (delete the exemption)')
-                continue
             if not read:
                 bad.append(f'dead lever: BIT row {rid} ("{spell}") has no pcrec_harness_lever_on reader under src/')
         elif not re.search(via + field + r'\b', text):
@@ -152,28 +137,17 @@ def main():
          deftext + '\nPCREC_LEVER(PLANTED, BIT, "planted", planted, 0)\n', sources),
         ('the harness read of measures removed', 'dead lever: VALUE row MEASURES', hdr,
          deftext, unread),
-        ('a duplicate spelling', 'spelling "product": two lever rows', hdr,
-         deftext.replace('"no-min-width"', '"product"', 1), sources),
+        # re-aimed at U3 step 4c (the `product` row it reused is deleted)
+        ('a duplicate spelling', 'spelling "mfind": two lever rows', hdr,
+         deftext.replace('"no-min-width"', '"mfind"', 1), sources),
     ]
-    # the exemption's two directions (U3 step 4a): a stale name, and an
-    # exempted row read again
-    reread = dict(sources)
-    reread['<plant>'] = 'x = pcrec_harness_lever_on(h, LEVER_PRODUCT);'
-    xplants = [
-        ('an exemption naming no row', 'dead-lever exemption PLANTED: the .def holds no such row',
-         dict(DEAD_LEVER_EXEMPT, PLANTED='plant'), sources),
-        ('an exempted row read again', 'dead-lever exemption PRODUCT: the row has a pcrec_harness_lever_on reader again',
-         DEAD_LEVER_EXEMPT, reread),
-    ]
-    plants += [(n, w, hdr, deftext, s, x) for n, w, x, s in xplants]
-    plants = [p if len(p) == 6 else p + (None,) for p in plants]
     # a plant's lines are read RELATIVE to the tree's own (`bad`), so a red
     # tree does not also red every plant; a plant whose clause is already red
     # on the tree has nothing to add and is not re-reported
     bad = check(hdr, deftext, sources)
     rc = 0
-    for name, want, h, d, s, x in plants:
-        added = [g for g in check(h, d, s, x) if g not in bad]
+    for name, want, h, d, s in plants:
+        added = [g for g in check(h, d, s) if g not in bad]
         if any(want in b for b in bad):
             continue
         if len(added) != 1 or want not in added[0]:

@@ -1009,13 +1009,12 @@ sel_witness overflowed-prefilter -fno-prefilter-collapse -- '(1{0,30}?[^]abc][^a
 # and fits at 672,758 B (a FIT mover); the masked deny restores the reverse
 # pass and the route.
 sel_witness size-cap-retry   -fno-scan-edge -fno-start-landing -- '(a|b){1,30000}'
-# [CHECKERS] U3 step 3 the ninth route, `declined-lookaround-dfa`: reached only
-# where the DFA hosts a lookaround (tuning.md §2.32 row 2), which needs the
-# test-only `product` lever until the flip, so it runs on the harness build.
-# A main-body count over the cells budget whose own retry COLLAPSES (a double
-# exit): the declined stamp outranks today's `collapsed-prefilter`.
-EMIT_BIN="${PCREC_HARNESS:-$ROOT_DIR/build/pcrec-harness}" \
-    sel_witness declined-lookaround-dfa --harness=product -- '(?<=ab)c{20000}'
+# [CHECKERS] U3 step 3 the ninth route, `declined-lookaround-dfa`: reached
+# where the DFA hosts a lookaround (tuning.md §2.32 row 2, the default since
+# U3 step 4; its lever-keyed compile key retired at 4c). A main-body count
+# over the cells budget whose own retry COLLAPSES (a double exit): the
+# declined stamp outranks the twin's `collapsed-prefilter`.
+sel_witness declined-lookaround-dfa -- '(?<=ab)c{20000}'
 
 printf '\nprefilter-collapse: %d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

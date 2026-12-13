@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # tests/lookaround/d27_restart/run_lever.sh -- the D27 restart corpus's LEVER arm
 # (lane restartland). The default arm is `make test-corpus` (every .rxt under
-# tests/); this runs the same six files with PCREC=build/pcrec-harness and
-# RXTFLAGS=--harness=product (the checker-product lever, default engine
-# selection), so a lookaround body hosted as a product must give the default's
-# answers cell for cell. Green = every case passes, at least one runs, no
+# tests/); this runs the same six files with PCREC=build/pcrec-harness at the
+# default (default engine selection: the checker product hosts a lookaround
+# body since [CHECKERS] U3 step 4; until 4c this arm set the test-only lever
+# `--harness=product`, which the flip made the default), and adds the PINS
+# below, which the corpus arm does not carry. Green = every case passes, at least one runs, no
 # pattern fails to compile. NOT `--engine=dfa`: forced DFA declines 10 of the 76
 # patterns by design (measured 2026-12-10), a refusal and not an answer.
 # r219 F2: the arm also PINS what it ran. CASES (count of the six blind files + reach_r219.rxt) is
 # exact: a dropped block or file goes red here, not three minutes later in rxtsource. REACH_FLOOR
-# is the number of distinct (pattern, features) blocks whose lever artifact carries the primed
+# is the number of distinct (pattern, features) blocks whose artifact carries the primed
 # NEXT-row reseed (`rx_prime_fwd(subject, subject_length, scan_position)`, 3d-B): half the
-# corpus compiles to byte-identical artifacts under the lever, so green answers alone cannot
-# tell a working lever from a dropped one.
+# corpus compiles to byte-identical artifacts with or without the product, so green answers
+# alone cannot tell a working product row from a dropped one.
 # Env: PCREC (default build/pcrec; the harness binary is the one beside it); D27_DIR (default
 # tests/lookaround/d27_restart; the drills aim it at a scratch copy).
 set -u
@@ -24,23 +25,23 @@ export PCREC="${PCREC_HARNESS:-$(dirname "${PCREC:-build/pcrec}")/pcrec-harness}
 D27_DIR="${D27_DIR:-tests/lookaround/d27_restart}"
 CASES="${CASES:-332}"   # env: drills only
 REACH_FLOOR="${REACH_FLOOR:-15}"   # env: drills only
-out="$(RXTFLAGS="--harness=product" "$TIMEOUT_BIN" 1200 bash tests/harness/run.sh "$D27_DIR" 2>&1)"
+out="$("$TIMEOUT_BIN" 1200 bash tests/harness/run.sh "$D27_DIR" 2>&1)"
 pass=$(printf '%s\n' "$out" | sed -n 's/^cases passed: //p')
 fail=$(printf '%s\n' "$out" | sed -n 's/^cases failed: //p')
 cerr=$(printf '%s\n' "$out" | sed -n 's/^pattern-compile failures (distinct): //p')
-# reach: compile every distinct (pattern, features) block under the lever, count the primed NEXT reseed
+# reach: compile every distinct (pattern, features) block, count the primed NEXT reseed
 reach=0
 art="$(mktemp -p "${PCREC_TMPDIR}" lever_art.XXXXXX)" || exit 2
 trap 'rm -f "$art"' EXIT
 while IFS=$'\t' read -r pat feat; do
-    "$TIMEOUT_BIN" 120 "$PCREC" --harness=product -p rx --features "${feat:-all}" -o "$art" --pattern "$pat" >/dev/null 2>&1 || continue
+    "$TIMEOUT_BIN" 120 "$PCREC" -p rx --features "${feat:-all}" -o "$art" --pattern "$pat" >/dev/null 2>&1 || continue
     grep -qF 'rx_prime_fwd(subject, subject_length, scan_position)' "$art" && reach=$((reach + 1))
 done < <(awk '/^pattern /{p=substr($0,9); f=""; next} /^features /{f=substr($0,10); if(p!=""){print p "\t" f; p=""} next} /^[a-z]/{ if(p!=""){print p "\t"; p=""} }' "$D27_DIR"/*.rxt | LC_ALL=C sort -u)
 rc=0
 if [ "${pass:-0}" -eq "$CASES" ] && [ "${fail:-1}" -eq 0 ] && [ "${cerr:-1}" -eq 0 ] && [ "$reach" -ge "$REACH_FLOOR" ]; then
-    echo "PASS d27_restart under --harness=product: $pass cases (pinned $CASES), $reach primed-reseed blocks (floor $REACH_FLOOR)"
+    echo "PASS d27_restart (pinned arm): $pass cases (pinned $CASES), $reach primed-reseed blocks (floor $REACH_FLOOR)"
 else
-    echo "FAIL d27_restart under --harness=product: passed ${pass:-?} (pinned $CASES) failed ${fail:-?} compile failures ${cerr:-?} primed-reseed blocks $reach (floor $REACH_FLOOR)"
+    echo "FAIL d27_restart (pinned arm): passed ${pass:-?} (pinned $CASES) failed ${fail:-?} compile failures ${cerr:-?} primed-reseed blocks $reach (floor $REACH_FLOOR)"
     printf '%s\n' "$out" | grep -E '^FAIL' | head -5
     exit 1
 fi

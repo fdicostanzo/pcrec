@@ -11,8 +11,8 @@
 # control in tests/core/product_check.c's never-match line.
 #
 # Run two ways: by test-corpus like every file here (a default compile, the
-# VM answers), and by run_product_emit.sh under `--harness=product
-# --engine=dfa`.
+# DFA answers since U3 step 4), and by run_product_emit.sh under
+# `--engine=dfa`.
 #
 # Generated: python3 tests/lib/p2gen.py tests/lookaround/product_never.gen.py
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over

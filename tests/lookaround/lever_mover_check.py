@@ -5,8 +5,10 @@ r208 CHECK-1 ruling "C-B3/C-B4 committed as checks"). Opt-in, a queue job; not
 `make test` (it compiles the whole corpus twice).
 
 WHAT IT ANSWERS. Between a REFERENCE harness binary (`--base`, the tree before
-the change) and the CHANGED one (`--bin`), both under the test-only product
-lever (`--harness=product`, docs/spec/tuning.md §2.32¶1), which artifacts'
+the change) and the CHANGED one (`--bin`), both at the default, where the
+checker product hosts a lookaround (docs/spec/tuning.md §2.32 row 2; the
+test-only lever `--harness=product` until [CHECKERS] U3 step 4c: a `--base`
+older than step 4a needs that lever, so compare such a base by hand), which artifacts'
 SELECTION STAMPS move? The stamps read are the ones a widened predicate can
 move on its own axis (r208's lesson: a NEXT-only list missed the scan edge):
 RX_ENGINE, RX_DFA_PREFILTER, RX_DFA_SCAN_EDGE, RX_VM_PREFILTER, RX_REQ_HANDOFF.
@@ -66,7 +68,7 @@ DEF = re.compile(rb'^#define (RX_[A-Z_]+) "([^"]*)"', re.M)
 def stamps_of(binp, pattern, timeout):
     with tempfile.TemporaryDirectory(prefix="lever_mover.") as d:
         out = os.path.join(d, "a.c")
-        argv = [binp, "--harness=product", "-p", "rx", "--features", "all",
+        argv = [binp, "-p", "rx", "--features", "all",
                 "-o", out, "--pattern", pattern]
         try:
             p = subprocess.run(argv, stdout=subprocess.DEVNULL,

@@ -20,7 +20,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='pcrec_dfa_scan_state_written reads pcrec_dfa_needs_seed: precondition (8) is off on a primed reseeding machine (3d-B S-NEW-12)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4487.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''(?<!cc)c{8}d'\'' && grep -q '\''RX_DFA_PREFILTER "handoff"'\'' "$REACH_TMP/o.c" && grep -q '\''^ *rx_forward_scan_edge:;'\'' "$REACH_TMP/o.c" && grep -q '\''_primed_seed_state\[rx_prime_fwd(subject, subject_length, scan_position)'\'' "$REACH_TMP/o.c" && echo REACH-SNEW12'
+SAB_REACH='"$TREE/build/pcrec-harness" --engine=dfa --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''(?<!cc)c{8}d'\'' && grep -q '\''RX_DFA_PREFILTER "handoff"'\'' "$REACH_TMP/o.c" && grep -q '\''^ *rx_forward_scan_edge:;'\'' "$REACH_TMP/o.c" && grep -q '\''_primed_seed_state\[rx_prime_fwd(subject, subject_length, scan_position)'\'' "$REACH_TMP/o.c" && echo REACH-SNEW12'
 SAB_REACH_EXPECT='REACH-SNEW12'
 SAB_REACH_POP='tests/lookaround/product_reseed.rxt|^pattern \(\?<!cc\)c\{8\}d|1'
 SAB_EXPECT=DETECTED

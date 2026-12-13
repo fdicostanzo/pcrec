@@ -179,7 +179,7 @@ const PcrecLookRow pcrec_look_rows[] = {
       "single characters, and every member is one byte of the encoding "
       "(ucp_design.md §2.3)",
       t3_ctx_applies, LOOK_BUILD_CTX, LOOK_DFA_CTX, LOOK_VM_CTX,
-      ENGM_DFA | ENGM_VM, LOOK_REACH_ONE, LEVER_NONE, 0 },
+      ENGM_DFA | ENGM_VM, LOOK_REACH_ONE, 0 },
     /* [CHECKERS] U2e THE CHECKER PRODUCT's row (checkers.md §2.1, §6.1),
      * on by default since U3 step 4. Its DFA host is the checker
      * product (an `N_CHK` under a PRODUCT record, an epsilon under ERASE),
@@ -195,13 +195,13 @@ const PcrecLookRow pcrec_look_rows[] = {
       "admits takes row 1 first unless `-fno-ctx-node` denies it; "
       "`-fprefilter` also removes the row",
       t3_product_applies, LOOK_BUILD_LOOK, LOOK_DFA_CHECKER, LOOK_VM_INLINE,
-      ENGM_DFA | ENGM_VM, LOOK_REACH_WIDTHS, LEVER_NONE,
+      ENGM_DFA | ENGM_VM, LOOK_REACH_WIDTHS,
       /* U3 step 2 (r193 F1): a forced VM hybrid keeps it on the VM */
       PCREC_FORCE_PREFILTER },
     { "lookaround", 0,
       "always (fallback) — today's A_LOOK lowering: a VM sub-match",
       t3_always, LOOK_BUILD_LOOK, LOOK_DFA_NONE, LOOK_VM_INLINE,
-      ENGM_VM, LOOK_REACH_WIDTHS, LEVER_NONE, 0 },
+      ENGM_VM, LOOK_REACH_WIDTHS, 0 },
 };
 const int pcrec_look_nrows = (int)(sizeof pcrec_look_rows / sizeof pcrec_look_rows[0]);
 
