@@ -2925,8 +2925,12 @@ def run_variants(args, variants, bases, patterns, full_population, flag_args, tr
 #   hosts no longer hit the lowered VM code cap ("pattern too large ... bytes of emitted code", e.g.
 #   `(?<=foo|fob|fo{2,3}x)y` rc 1 -> 0) or its "dropped the VM hybrid's prefilter" note (`(?<=ab|ac|a{1,2})x`).
 #   `--engine=vm` alone (every corpus pattern, both lowsize builds, u3fix scratch vmbisect.py): 16 movers, all TEXT,
-#   the size-cap refusal's byte count 36 lower, rc unchanged; the one-row fall in `refused-vm`/`stderr-vm`
-#   (1086 -> 1085, 35 -> 34) is a row whose options that bare-pattern replay did not carry: NOT bisected further.
+#   the size-cap refusal's byte count 36 lower, rc unchanged; the fall in `refused-vm`/`stderr-vm`
+#   (1086 -> 1085, 35 -> 34) is TWO patterns, one per tag (lane u3bisect, docs/dev/lanes/u3bisect_report.md):
+#   `(?<!a|bc)*z` (size-cap refusal) and `(?<=a{1,2})(?:foo|fob|fox)` (required-run-handoff drop note) under
+#   `--engine=vm -e utf8` at the lowered caps; the flip a5d3b4417 moves both (a forced-VM artifact now hosts
+#   its lookaround as the DFA checker product, tuning.md §2.32¶1 row 2, so its emitted VM code is smaller and
+#   fits the cap); `-fno-long-lookaround-dfa` restores both.
 VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                                     'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?'
                                                                                        b'!f)(?!g)(?!h)(?!i)(?!j)(?!k)'
