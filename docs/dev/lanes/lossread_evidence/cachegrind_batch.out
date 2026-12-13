@@ -1,0 +1,149 @@
+boxlock: 'batch.sh' WAITING 2026-12-13T14:16:15-05:00: box busy, held by pid=1401746 label=u3flip-sweep4a since=2026-12-13T14:16:08-05:00 (0m) cwd=/home/pcrec/projects/pcrec/worktrees/u3flip
+boxlock: 'batch.sh' WAITING 2026-12-13T14:21:15-05:00: box busy, held by pid=1401746 label=u3flip-sweep4a since=2026-12-13T14:16:08-05:00 (5m) cwd=/home/pcrec/projects/pcrec/worktrees/u3flip
+=== iso wild-datetime-moment-iso8601 t-trim-match-60k
+matches 0
+==3466671== I refs:        698,390
+  552,995 (79.2%)           rx_prefilter
+122,882 (17.6%)          if (scan_position >= subject_length) goto rx_done;
+368,640 (52.8%)          goto *rx_targets_0[rx_byte_class[subject[scan_position++]]];
+553,054 (79.2%)    annotated: files known & above threshold & readable, line numbers known
+125,913 (18.0%)  unannotated: files known & above threshold & unreadable 
+=== email wild-validator-email-owasp t-evil-match-60k
+matches 0
+==3467623== I refs:        632,723
+  491,554 (77.7%)           rx__search
+122,880 (19.4%)          if (scan_position >= subject_length) goto rx_done;
+307,196 (48.6%)          goto *rx_targets_1[rx_byte_class[subject[scan_position++]]];
+491,556 (77.7%)    annotated: files known & above threshold & readable, line numbers known
+122,374 (19.3%)  unannotated: files known & above threshold & unreadable 
+=== logrm logparse-atomic-removed t-hyb-logline-16k
+matches 1
+==3468759== I refs:        583,353
+  229,365 (39.3%)           rx_prefilter
+  196,616 (33.7%)           rx_match_anchored
+114,620 (19.6%)          if (scan_position == subject_length || (scan_position + 1 == subject_length && subject[scan_position] == '\n')) {
+ 81,870 (14.0%)          goto *rx_targets_53[rx_byte_class[subject[scan_position++]]];
+196,494 (33.7%)          while ((rx_span_cursor + 1 <= subject_length) && ((rx_class_bitmap3[(subject[rx_span_cursor + 0]) >> 3] >> ((subject[rx_span_cursor + 0]) & 7)) & 1)) {
+426,109 (73.0%)    annotated: files known & above threshold & readable, line numbers known
+138,429 (23.7%)  unannotated: files known & above threshold & unreadable 
+=== dbnames wild-waf-crs-942140-dbnames t-1m
+matches 0
+==3469802== I refs:        16,295,693
+  16,155,058 (99.1%)           rx__search
+2,426,240 (14.9%)          if (forward_state == 0 && last_accept_position == (size_t)-1) {
+4,217,505 (25.9%)              while (scan_position + 1 < subject_length && !rx_start_bytes[subject[scan_position]]) scan_position++;
+16,155,060 (99.1%)    annotated: files known & above threshold & readable, line numbers known
+=== hibyte high-byte-run t-1m
+matches 0
+==3470773== I refs:        7,480,718
+  7,340,069 (98.1%)           rx__search
+7,340,034 (98.1%)              while (scan_position < subject_length && !rx_can_begin_match[subject[scan_position]]) scan_position++;
+7,340,071 (98.1%)    annotated: files known & above threshold & readable, line numbers known
+=== datefinder wild-datetime-datefinder-alternation t-1m
+pcrec: warning: large artifact: 278084 bytes of emitted C source (275681 of code), over --warn-emit-bytes=250000. Unroll factor K=8 (default); prefilter language n/a (no VM prefilter). See docs/spec/tuning.md for the lev
+pcrec: note: the emitted-size cap forced a smaller artifact: dropped the VM hybrid's prefilter -- the VM tries every start position itself, measured up to ~4x slower where matches are sparse (docs/dev/lanes/pfdrop_report
+matches 250840
+==3477538== I refs:        2,279,054,255
+  2,144,856,907 (94.1%)            rx_match_anchored
+357,409,851 (15.7%)          while (run->trail_depth > run->resume_stack[frame_index].trail_mark) {
+        6 (0.0%)  int main(int argc,char**argv){
+        7 (0.0%)    unsigned char*b=malloc(n+64); if(fread(b,1,n,f)!=(size_t)n) return 2; fclose(f);
+        3 (0.0%)    static ptrdiff_t caps[4096][2]; size_t pos=0; long cnt=0;
+1,755,886 (0.1%)    for(;;){ int r=rx_search(b,n,pos,caps); if(r==0)break; if(r<0){printf("giveup %d\n",r);break;}
+2,257,560 (0.1%)      cnt++; size_t s=caps[0][0],e=caps[0][1]; pos=e>s?e:s+1; if(pos>(size_t)n)break;}
+        8 (0.0%)    printf("matches %ld\n",cnt); return 0;}
+=== union wild-waf-crs-942270-union-select t-tail-txt-1m
+matches 0
+==3485161== I refs:        2,784,415
+  1,586,367 (57.0%)           rx__search
+      6 (0.0%)      size_t ha = 0, hb = 0, wa = 128, wb = 128;
+101,196 (3.6%)      while (pos + 5 < n) {
+101,196 (3.6%)          if (ha < pos + 4) ha = pos + 4;
+134,928 (4.8%)          if (hb < pos + 4) hb = pos + 4;
+ 67,484 (2.4%)              if (ha <= hb) {
+ 21,018 (0.8%)                  size_t e = n - ha > wa ? ha + wa : n;
+ 17,512 (0.6%)                  if (e == ha || subject[ha] == 67) break;
+=== union1m wild-waf-crs-942270-union-select t-1m
+matches 0
+==3485528== I refs:        2,039,436
+  1,074,408 (52.7%)           rx__search
+      6 (0.0%)      size_t ha = 0, hb = 0, wa = 128, wb = 128;
+ 69,132 (3.4%)      while (pos + 5 < n) {
+ 69,132 (3.4%)          if (ha < pos + 4) ha = pos + 4;
+ 92,176 (4.5%)          if (hb < pos + 4) hb = pos + 4;
+ 46,112 (2.3%)              if (ha <= hb) {
+  8,526 (0.4%)                  size_t e = n - ha > wa ? ha + wa : n;
+  7,102 (0.3%)                  if (e == ha || subject[ha] == 67) break;
+=== foofoobar wild-semdiv-altorder-foo-foobar-rustregex t-tail-txt-1m
+matches 0
+==3485929== I refs:        1,228,759
+  400,650 (32.6%)           rx__search
+400,636 (32.6%)      scan_position = ({ const unsigned char *rx_mf1_s = (const unsigned char *)(subject); size_t rx_mf1_n = subject_length; size_t rx_mf1_lo = scan_position; size_t rx_mf1_c = rx_mf1_lo; int rx_mf1_f = 0;
+400,652 (32.6%)    annotated: files known & above threshold & readable, line numbers known
+759,149 (61.8%)  unannotated: files known & above threshold & unreadable 
+=== concat wild-waf-crs-942360-concat-sqli t-1m
+pcrec: warning: large artifact: 446604 bytes of emitted C source (95634 of code), over --warn-emit-bytes=250000. Unroll factor K=8 (default); prefilter language n/a (no VM prefilter). See docs/spec/tuning.md for the leve
+pcrec: warning: large artifact: 395950 bytes of emitted C source (101470 of code), over --warn-emit-bytes=250000. Unroll factor K=8 (default); prefilter language n/a (no VM prefilter). See docs/spec/tuning.md for the lev
+matches 0
+==3487132== I refs:        41,229,341
+  40,870,292 (99.1%)           rx__search
+ 5,242,885 (12.7%)          goto *((start == 0) ? &&rx_s0 : rx_seed_state[rx_byte_class[subject[start - 1]]]);
+13,007,474 (31.5%)          goto *rx_targets_2[rx_byte_class[subject[scan_position++]]];
+ 5,776,699 (14.0%)          goto *rx_targets_8[rx_byte_class[subject[scan_position++]]];
+40,870,294 (99.1%)    annotated: files known & above threshold & readable, line numbers known
+=== quoted quoted-delim-match t-tail-txt-1m
+matches 0
+==3487524== I refs:        6,432,475
+  6,291,194 (97.8%)           rx_search_run
+6,291,165 (97.8%)      while (attempt_position < subject_length && !rx_start_set[subject[attempt_position]]) attempt_position++;
+6,291,227 (97.8%)    annotated: files known & above threshold & readable, line numbers known
+=== quoted1m quoted-delim-match t-1m
+matches 2975
+==3487874== I refs:        10,002,832
+  6,302,312 (63.0%)           rx_search_run
+  3,408,083 (34.1%)           rx_match_anchored
+6,105,933 (61.0%)      while (attempt_position < subject_length && !rx_start_set[subject[attempt_position]]) attempt_position++;
+     6 (0.0%)  int main(int argc,char**argv){
+     7 (0.0%)    unsigned char*b=malloc(n+64); if(fread(b,1,n,f)!=(size_t)n) return 2; fclose(f);
+     3 (0.0%)    static ptrdiff_t caps[4096][2]; size_t pos=0; long cnt=0;
+20,831 (0.2%)    for(;;){ int r=rx_search(b,n,pos,caps); if(r==0)break; if(r<0){printf("giveup %d\n",r);break;}
+26,775 (0.3%)      cnt++; size_t s=caps[0][0],e=caps[0][1]; pos=e>s?e:s+1; if(pos>(size_t)n)break;}
+=== tar file-ext-order t-tail-txt-1m
+matches 0
+==3488190== I refs:        1,064,462
+  312,000 (29.3%)           rx__search
+311,986 (29.3%)      scan_position = ({ const unsigned char *rx_mf1_s = (const unsigned char *)(subject); size_t rx_mf1_n = subject_length; size_t rx_mf1_lo = scan_position; size_t rx_mf1_c = rx_mf1_lo; int rx_mf1_f = 0;
+312,002 (29.3%)    annotated: files known & above threshold & readable, line numbers known
+693,357 (65.1%)  unannotated: files known & above threshold & unreadable 
+=== pwd pwd-strength-chain t-evil-match-60k
+matches 0
+==3488277== I refs:        5,240,662
+  4,239,466 (80.9%)           rx_match_anchored
+    860,152 (16.4%)           rx_prefilter
+737,275 (14.1%)          while ((rx_span_cursor + 1 <= lim_) && ((rx_class_bitmap0[(subject[rx_span_cursor + 0]) >> 3] >> ((subject[rx_span_cursor + 0]) & 7)) & 1)) {
+798,712 (15.2%)          while ((rx_span_cursor + 1 <= lim_) && ((rx_class_bitmap0[(subject[rx_span_cursor + 0]) >> 3] >> ((subject[rx_span_cursor + 0]) & 7)) & 1)) {
+5,099,754 (97.3%)    annotated: files known & above threshold & readable, line numbers known
+=== kw keyword-prefix-order t-1m
+matches 7243
+==3488300== I refs:        1,948,461
+  799,384 (41.0%)           rx__search
+611,047 (31.4%)      scan_position = ({ const unsigned char *rx_mf1_s = (const unsigned char *)(subject); size_t rx_mf1_n = subject_length; size_t rx_mf1_lo = scan_position; size_t rx_mf1_c = rx_mf1_lo; int rx_mf1_f = 0;
+     6 (0.0%)  int main(int argc,char**argv){
+     7 (0.0%)    unsigned char*b=malloc(n+64); if(fread(b,1,n,f)!=(size_t)n) return 2; fclose(f);
+     3 (0.0%)    static ptrdiff_t caps[4096][2]; size_t pos=0; long cnt=0;
+50,707 (2.6%)    for(;;){ int r=rx_search(b,n,pos,caps); if(r==0)break; if(r<0){printf("giveup %d\n",r);break;}
+65,187 (3.3%)      cnt++; size_t s=caps[0][0],e=caps[0][1]; pos=e>s?e:s+1; if(pos>(size_t)n)break;}
+     8 (0.0%)    printf("matches %ld\n",cnt); return 0;}
+=== ghpat wild-secrets-github-pat t-qs-1m
+matches 0
+==3488368== I refs:        2,516,683
+  1,042,725 (41.4%)           rx__search
+368,010 (14.6%)          const void *q = memchr(subject + pos + 10, 95, n - pos - 10);
+1,042,727 (41.4%)    annotated: files known & above threshold & readable, line numbers known
+1,320,015 (52.5%)  unannotated: files known & above threshold & unreadable 
+=== sleep wild-waf-crs-942160-sleep-benchmark t-1m
+matches 0
+==3488388== I refs:        8,347,133
+  8,205,754 (98.3%)           rx__search
+5,908,920 (70.8%)              while (scan_position < subject_length && !rx_can_begin_match[subject[scan_position]]) scan_position++;
+8,205,756 (98.3%)    annotated: files known & above threshold & readable, line numbers known
