@@ -1,0 +1,115 @@
+wild-codegrammar-json-constant large-subject-throughput
+  t-qs-1m                  pcrec      1226828 jit      818356 re2     1060657 rust       50745 vs       40657  exp:expected=nomatch start=- end=-
+  t-tail-txt-1m            pcrec      1140891 jit     1222258 re2     1056769 rust       50900 vs       43842  exp:expected=nomatch start=- end=-
+  t-tail-space-1m          pcrec      1140116 jit     1222517 re2     1057128 rust       50881 vs       43995  exp:expected=nomatch start=- end=-
+  t-tail-digits-1m         pcrec      1135740 jit     1221686 re2     1057449 rust       50938 vs       43739  exp:expected=nomatch start=- end=-
+  t-1m                     pcrec       916181 jit      940741 re2     1060368 rust       50841 vs       42143  exp:expected=nomatch start=- end=-
+  t-qs-nearmiss-256k       pcrec       298572 jit      144101 re2      264616 rust       12692 vs       10080  exp:expected=nomatch start=- end=-
+  t-256k                   pcrec       219098 jit      155665 re2      264039 rust       12691 vs       10400  exp:expected=nomatch start=- end=-
+  t-evil-match-60k         pcrec        69431 jit       32444 re2       61920 rust        3093 vs        2491  exp:expected=nomatch start=- end=-
+logparse-atomic-removed large-subject-throughput
+  t-hyb-logline-16k        pcrec        12805 jit        6280 re2      340582 rust       47414 vs         286  exp:expected=match start=0 end=16384
+  t-qs-nearmiss-256k       pcrec            7 jit          21 re2          36 rust          11 vs          22  exp:expected=nomatch start=- end=-
+  t-evil-nearmiss-16k      pcrec            7 jit          21 re2          39 rust          12 vs          22  exp:expected=nomatch start=- end=-
+  t-evil-match-60k         pcrec            7 jit          21 re2          39 rust          11 vs          22  exp:expected=nomatch start=- end=-
+  t-hyb-embed-64k          pcrec            7 jit          21 re2          36 rust          12 vs          23  exp:expected=nomatch start=- end=-
+  t-hyb-embed-1k           pcrec            7 jit          21 re2          94 rust          12 vs          22  exp:expected=nomatch start=- end=-
+  t-hyb-embed-8k           pcrec            7 jit          21 re2          36 rust          12 vs          23  exp:expected=nomatch start=- end=-
+  t-qs-1m                  pcrec            7 jit          21 re2          36 rust          11 vs          22  exp:expected=nomatch start=- end=-
+wild-validator-email-owasp large-subject-throughput
+  t-evil-match-60k         pcrec        23234 jit        1475 re2       61290 rust       69116 vs        1087  exp:expected=nomatch start=- end=-
+  t-evil-nearmiss-16k      pcrec         6270 jit         407 re2       16255 rust       18420 vs         308  exp:expected=nomatch start=- end=-
+  t-hyb-digits-4k          pcrec         1571 jit         115 re2        4102 rust        4603 vs          98  exp:expected=nomatch start=- end=-
+  t-hyb-embed-8k           pcrec           31 jit          54 re2          64 rust          34 vs          38  exp:expected=nomatch start=- end=-
+  t-hyb-embed-64k          pcrec           30 jit          54 re2          64 rust          34 vs          39  exp:expected=nomatch start=- end=-
+  t-hyb-embed-1k           pcrec           30 jit          53 re2          64 rust          33 vs          38  exp:expected=nomatch start=- end=-
+  t-qs-1m                  pcrec            9 jit          25 re2          46 rust          17 vs          31  exp:expected=nomatch start=- end=-
+  t-hyb-logline-16k        pcrec            8 jit          28 re2          42 rust          15 vs          31  exp:expected=nomatch start=- end=-
+wild-waf-crs-942140-dbnames large-subject-throughput
+  t-qs-1m                  pcrec      1833692 jit     2230414 re2     1058888 rust     1174756 vs       96303  exp:expected=nomatch start=- end=-
+  t-tail-digits-1m         pcrec      1599130 jit     2375041 re2     1060953 rust     1175654 vs      101553  exp:expected=nomatch start=- end=-
+  t-tail-space-1m          pcrec      1589159 jit     2366578 re2     1059055 rust     1175846 vs      101152  exp:expected=nomatch start=- end=-
+  t-tail-txt-1m            pcrec      1586745 jit     2370433 re2     1058294 rust     1176857 vs      101315  exp:expected=nomatch start=- end=-
+  t-1m                     pcrec      1522221 jit     2139484 re2     1061720 rust     1177998 vs       99978  exp:expected=nomatch start=- end=-
+  t-qs-nearmiss-256k       pcrec       446451 jit      546455 re2      265344 rust      293145 vs       24305  exp:expected=nomatch start=- end=-
+  t-256k                   pcrec       368778 jit      529486 re2      265577 rust      295737 vs       24901  exp:expected=nomatch start=- end=-
+  t-evil-match-60k         pcrec        69935 jit      104774 re2       61702 rust       68978 vs        4091  exp:expected=nomatch start=- end=-
+high-byte-run large-subject-throughput
+  t-1m                     pcrec       201959 jit      199836 re2     1051150 rust     1182251 vs       18164  exp:expected=nomatch start=- end=-
+  t-tail-txt-1m            pcrec       201950 jit      199761 re2     1050979 rust     1179942 vs       18319  exp:expected=nomatch start=- end=-
+  t-qs-1m                  pcrec       201777 jit      199703 re2     1049345 rust     1181629 vs       17961  exp:expected=nomatch start=- end=-
+  t-tail-space-1m          pcrec       201672 jit      199843 re2     1052023 rust     1179822 vs       18016  exp:expected=nomatch start=- end=-
+  t-tail-digits-1m         pcrec       201616 jit      199708 re2     1051888 rust     1181304 vs       18029  exp:expected=nomatch start=- end=-
+  t-qs-nearmiss-256k       pcrec        50526 jit       49991 re2      263027 rust      295178 vs        4478  exp:expected=nomatch start=- end=-
+  t-256k                   pcrec        50522 jit       50027 re2      262784 rust      295037 vs        4506  exp:expected=nomatch start=- end=-
+  t-64k                    pcrec        12670 jit       12538 re2       66603 rust       73865 vs        1152  exp:expected=nomatch start=- end=-
+wild-datetime-datefinder-alternation large-subject-throughput
+  t-tail-space-1m          pcrec    131982381 jit    57873580 re2   205590816 rust     9968268  exp:expected=match start=6 end=7
+  t-tail-txt-1m            pcrec    131777460 jit    57481463 re2   211460084 rust     9925359  exp:expected=match start=6 end=7
+  t-tail-digits-1m         pcrec    131671489 jit    57455251 re2   228302527 rust     9924821  exp:expected=match start=6 end=7
+  t-1m                     pcrec    115314002 jit    55157740 re2   273200489 rust    10421817 vs    10790909  exp:expected=match start=3 end=4
+  t-qs-1m                  pcrec    104918550 jit    48667437 re2   271508550 rust    12302684  exp:expected=match start=3 end=4
+  t-256k                   pcrec     29042813 jit    13777778 re2    70408586 rust     2933404 vs     2656113  exp:expected=match start=5 end=6
+wild-waf-crs-942270-union-select large-subject-throughput
+  t-qs-1m                  pcrec       321581 jit       27418 re2      207878 rust       50913 vs       43258  exp:expected=nomatch start=- end=-
+  t-tail-digits-1m         pcrec       277764 jit       25579 re2      208501 rust       51015 vs      134679  exp:expected=nomatch start=- end=-
+  t-tail-space-1m          pcrec       276760 jit       25657 re2      208023 rust       50839 vs      125050  exp:expected=nomatch start=- end=-
+  t-tail-txt-1m            pcrec       276609 jit       25656 re2      207914 rust       50719 vs      125345  exp:expected=nomatch start=- end=-
+  t-1m                     pcrec       172199 jit       25683 re2      206254 rust       50828 vs      134237  exp:expected=nomatch start=- end=-
+  t-qs-nearmiss-256k       pcrec        54066 jit        6716 re2       55612 rust       12712 vs       11866  exp:expected=nomatch start=- end=-
+wild-semdiv-altorder-foo-foobar-rustregex large-subject-throughput
+  t-qs-1m                  pcrec       109427 jit       26206 re2       99931 rust       13486 vs       43709  exp:expected=nomatch start=- end=-
+  t-tail-txt-1m            pcrec        86093 jit       25273 re2       78046 rust       12939 vs      135270  exp:expected=nomatch start=- end=-
+  t-tail-digits-1m         pcrec        85605 jit       25251 re2       78261 rust       12848 vs      134822  exp:expected=nomatch start=- end=-
+  t-tail-space-1m          pcrec        85324 jit       25527 re2       78315 rust       12948 vs      135034  exp:expected=nomatch start=- end=-
+  t-1m                     pcrec        74528 jit       35895 re2       67938 rust       14801 vs       40148  exp:expected=nomatch start=- end=-
+  t-qs-nearmiss-256k       pcrec        25191 jit        6554 re2       23052 rust        3363 vs       11068  exp:expected=match start=29880 end=29883
+wild-waf-crs-942360-concat-sqli large-subject-throughput
+  t-tail-digits-1m         pcrec      3393875 jit     5703302 re2     1060077 rust     1183630 vs      616547  exp:expected=nomatch start=- end=-
+  t-tail-txt-1m            pcrec      3389142 jit     5709961 re2     1060955 rust     1182914 vs      616377  exp:expected=nomatch start=- end=-
+  t-tail-space-1m          pcrec      3370635 jit     5709936 re2     1063062 rust     1184376 vs      615150  exp:expected=nomatch start=- end=-
+  t-1m                     pcrec      3182044 jit     5662714 re2     1061367 rust     1184034 vs      753520  exp:expected=nomatch start=- end=-
+  t-qs-1m                  pcrec      2887439 jit     5415233 re2     1065459 rust     1183170 vs      470308  exp:expected=nomatch start=- end=-
+  t-256k                   pcrec       792934 jit     1413195 re2      265237 rust      295939 vs      111042  exp:expected=nomatch start=- end=-
+quoted-delim-match large-subject-throughput
+  t-1m                     pcrec       368191 jit      166574  exp:expected=match start=9 end=21
+  t-tail-digits-1m         pcrec       204985 jit       25974  exp:expected=nomatch start=- end=-
+  t-qs-1m                  pcrec       204306 jit       25268  exp:expected=nomatch start=- end=-
+  t-tail-txt-1m            pcrec       203893 jit       25255  exp:expected=nomatch start=- end=-
+  t-tail-space-1m          pcrec       203168 jit       25278  exp:expected=nomatch start=- end=-
+  t-256k                   pcrec        89466 jit       37060  exp:expected=match start=723 end=733
+file-ext-order large-subject-throughput
+  t-tail-space-1m          pcrec        69474 jit       26045 re2       63161 rust       16452 vs       40640  exp:expected=nomatch start=- end=-
+  t-tail-txt-1m            pcrec        69472 jit       25962 re2       63151 rust       16642 vs       46580  exp:expected=nomatch start=- end=-
+  t-tail-digits-1m         pcrec        69409 jit       25946 re2       63226 rust       16494 vs       46103  exp:expected=nomatch start=- end=-
+  t-1m                     pcrec        60827 jit       25519 re2       55052 rust       15749 vs      135212  exp:expected=nomatch start=- end=-
+  t-qs-1m                  pcrec        23483 jit       25262 re2       22337 rust       15213 vs      135196  exp:expected=nomatch start=- end=-
+  t-256k                   pcrec        15108 jit        6291 re2       13688 rust        3914 vs       33553  exp:expected=nomatch start=- end=-
+pwd-strength-chain large-subject-throughput
+  t-evil-match-60k         pcrec       235615 jit       71126  exp:expected=nomatch start=- end=-
+  t-hyb-logline-16k        pcrec        63101 jit       19009  exp:expected=nomatch start=- end=-
+  t-evil-nearmiss-16k      pcrec        63012 jit       18980  exp:expected=nomatch start=- end=-
+  t-hyb-datepath-16k       pcrec        56525 jit       15853  exp:expected=nomatch start=- end=-
+  t-mixed-runs-4k          pcrec        15814 jit        4779  exp:expected=nomatch start=- end=-
+  t-hyb-digits-4k          pcrec        14151 jit        3972  exp:expected=nomatch start=- end=-
+keyword-prefix-order large-subject-throughput
+  t-tail-digits-1m         pcrec       250275 jit      129997 re2      639869 rust       67429 vs      191900  exp:expected=match start=48 end=50
+  t-1m                     pcrec       247824 jit      189790 re2      841824 rust       91810 vs      260990  exp:expected=match start=4 end=6
+  t-tail-txt-1m            pcrec       246471 jit      128188 re2      638896 rust       67480 vs      192608  exp:expected=match start=48 end=50
+  t-tail-space-1m          pcrec       245368 jit      128546 re2      646190 rust       67373 vs      192213  exp:expected=match start=48 end=50
+  t-qs-1m                  pcrec        84043 jit       40350 re2      246833 rust       21508 vs       61517  exp:expected=match start=700 end=702
+  t-256k                   pcrec        33511 jit       41053 re2      171034 rust       22541 vs       64257  exp:expected=match start=666 end=668
+wild-secrets-github-pat large-subject-throughput
+  t-qs-1m                  pcrec       219562 jit       26440 re2     1058511 rust       16714 vs       18349  exp:expected=nomatch start=- end=-
+  t-qs-nearmiss-256k       pcrec        52642 jit        6592 re2      264982 rust        4134 vs        4535  exp:expected=nomatch start=- end=-
+  t-1m                     pcrec        30061 jit       33815 re2     1059171 rust       16069 vs       17465  exp:expected=nomatch start=- end=-
+  t-hyb-embed-64k          pcrec        13127 jit        5436 re2      104113 rust       18801 vs       18994  exp:expected=match start=200 end=293
+  t-tail-txt-1m            pcrec         7597 jit       25519 re2     1058097 rust       16823 vs       17413  exp:expected=nomatch start=- end=-
+  t-tail-digits-1m         pcrec         7579 jit       25557 re2     1058259 rust       16564 vs       17551  exp:expected=nomatch start=- end=-
+wild-waf-crs-942160-sleep-benchmark large-subject-throughput
+  t-1m                     pcrec       556884 jit      475204 re2     1064938 rust       87298 vs       40883  exp:expected=nomatch start=- end=-
+  t-256k                   pcrec       131376 jit      110194 re2      265856 rust       21839 vs       10158  exp:expected=nomatch start=- end=-
+  t-hyb-embed-64k          pcrec        17937 jit       27353 re2       66383 rust        5538 vs        2557  exp:expected=nomatch start=- end=-
+  t-64k                    pcrec        17468 jit       27629 re2       67227 rust        5509 vs        2574  exp:expected=nomatch start=- end=-
+  t-tail-txt-1m            pcrec         7804 jit      248237 re2     1065899 rust       87209 vs       40894  exp:expected=nomatch start=- end=-
+  t-tail-digits-1m         pcrec         7770 jit      248065 re2     1061915 rust       87332 vs       41079  exp:expected=nomatch start=- end=-

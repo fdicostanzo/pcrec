@@ -1,0 +1,4 @@
+leg	pattern_esc	flags	rc	rx_engine	rx_dfa_scan	output_text	note
+R10-a	(?<=ab)\\bc	-e utf8 --ucp	1			pcrec: a word boundary over the Unicode word set needs the character-stepped DFA, and (?<=...) at pattern offset 0 needs the VM engine, which cannot read that word set yet; restrict the word set with (?aW) (pattern offset 7)	leg a: `(?<=ab)\bc` -e utf8 --ucp (leg b is the same pattern under a lever flag, not compiled)
+R10-b-default	(?<=ab)\\bc	-e utf8 --ucp	1			pcrec: a word boundary over the Unicode word set needs the character-stepped DFA, and (?<=...) at pattern offset 0 needs the VM engine, which cannot read that word set yet; restrict the word set with (?aW) (pattern offset 7)	leg b's pattern at today's default (the leg itself adds a lever flag, not compiled)
+R10-c	a\\bc	-e utf8 --ucp	0	dfa	char-step		leg c: product-free control

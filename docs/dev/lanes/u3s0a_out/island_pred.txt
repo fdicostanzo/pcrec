@@ -1,0 +1,3 @@
+R10-a	(?<=ab)\\bc	I-ISLAND-P11	text -> "a lookaround beside a word boundary over the Unicode word set is not supported yet; restrict the word set with (?aW)"
+R10-b-default	(?<=ab)\\bc	I-ISLAND-P11	text -> "a lookaround beside a word boundary over the Unicode word set is not supported yet; restrict the word set with (?aW)"
+R10-c	a\\bc	U-UNMOVED-DFA	no lookaround

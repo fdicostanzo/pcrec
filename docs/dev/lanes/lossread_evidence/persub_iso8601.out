@@ -1,0 +1,20 @@
+wild-datetime-moment-iso8601 large-subject-throughput
+  t-trim-match-60k         pcrec        34716 jit        1502 re2          56 rust       68236 vs       80036  exp:expected=nomatch start=- end=-
+  t-trim-nearmiss-16k      pcrec         6241 jit         416 re2          57 rust       18184 vs       21416  exp:expected=nomatch start=- end=-
+  t-hyb-digits-4k          pcrec            8 jit         119 re2         214 rust          12 vs          26  exp:expected=nomatch start=- end=-
+  t-hyb-datepath-16k       pcrec            8 jit          24 re2          38 rust          13 vs          26  exp:expected=nomatch start=- end=-
+  t-mixed-runs-4k          pcrec            8 jit          23 re2         222 rust          12 vs          26  exp:expected=nomatch start=- end=-
+  t-256k                   pcrec            6 jit          25 re2          38 rust          14 vs          25  exp:expected=nomatch start=- end=-
+  t-hyb-embed-64k          pcrec            6 jit          32 re2          36 rust          11 vs          24  exp:expected=nomatch start=- end=-
+  t-tail-space-1m          pcrec            6 jit          22 re2          36 rust          11 vs          24  exp:expected=nomatch start=- end=-
+  t-qs-nearmiss-256k       pcrec            6 jit        6324 re2          36 rust          12 vs          24  exp:expected=nomatch start=- end=-
+  t-hyb-logline-16k        pcrec            6 jit         417 re2          35 rust          11 vs          24  exp:expected=nomatch start=- end=-
+  t-qs-1m                  pcrec            6 jit          22 re2          35 rust          12 vs          24  exp:expected=nomatch start=- end=-
+  t-hyb-embed-8k           pcrec            6 jit          24 re2          35 rust          11 vs          24  exp:expected=nomatch start=- end=-
+  t-tail-txt-1m            pcrec            6 jit          22 re2          36 rust          11 vs          25  exp:expected=nomatch start=- end=-
+  t-hyb-embed-1k           pcrec            6 jit          40 re2          86 rust          11 vs          24  exp:expected=nomatch start=- end=-
+  t-tail-digits-1m         pcrec            6 jit          23 re2          35 rust          11 vs          25  exp:expected=nomatch start=- end=-
+  t-1m                     pcrec            6 jit          22 re2          37 rust          11 vs          25  exp:expected=nomatch start=- end=-
+  t-evil-match-60k         pcrec            6 jit        1504 re2          36 rust          11 vs          24  exp:expected=nomatch start=- end=-
+  t-evil-nearmiss-16k      pcrec            6 jit         416 re2          36 rust          11 vs          25  exp:expected=nomatch start=- end=-
+  t-64k                    pcrec            6 jit          24 re2          39 rust          14 vs          25  exp:expected=nomatch start=- end=-
