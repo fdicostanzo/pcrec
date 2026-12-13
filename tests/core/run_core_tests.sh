@@ -609,27 +609,33 @@ else
     bad "island exclusion: a\\bc -e utf8 --ucp under the levers left the island: $(head -1 "$ild/c.err")"
 fi
 [ "$islx" -eq 3 ] && ok "island exclusion: a product lookaround beside the Unicode word set refused under the levers, default refusal and a product-free island unchanged (R10)"
-# [CHECKERS] U3 step 2 (checkers.md, r194 F6/F7): the row's DENY and its
-# `-fprefilter` YIELD, each held to the public binary's own artifact (the
-# reference is `pcrec`, the sibling of $HARN, compiled WITHOUT the lever).
-# (1) the deny's kill (S4423): under the lever plus `-fno-long-lookaround-dfa`
-# `(?<=ab)c` keeps the VM with today's WHY (the fallback's reason), byte-equal
-# to the default build. This row replaced "without the lever the row never
-# applies" (lever vs default -> lever vs lever + deny, the step's rule).
-# (2) the yield's witness (S4424): under the lever plus `-fprefilter` it compiles
-# (rc 0; a product node would leave no VM to attach the prefilter to) and is
+# [CHECKERS] U3 step 2 (checkers.md, r194 F6/F7) and step 4a (the flip): the
+# row's DENY, its DEFAULT, and its `-fprefilter` YIELD, held to the public
+# binary `pcrec`, the sibling of $HARN.
+# (1) the deny's kill (S4423): `pcrec -fno-long-lookaround-dfa` keeps
+# `(?<=ab)c` on the VM with the fallback's WHY (step 4a: the step-2 probe
+# without the lever, which is a no-op alias until 4c deletes it).
+# (2) the flip (S3898, the inverse plant: the admission gate returning false):
+# the default `pcrec` compiles `(?<=ab)c` to the DFA (the checker product).
+# (3) the yield's witness (S4424): under `-fprefilter` it compiles (rc 0; a
+# product node would leave no VM to attach the prefilter to) and is
 # byte-equal to `pcrec -fprefilter`.
 PUB="$(dirname "$HARN")/pcrec"
 ld="$WORKDIR/lever-deny"; mkdir -p "$ld/ref" "$ld/got"
-if "$PUB" --features lookaround -p rx -o "$ld/ref/g.c" --pattern '(?<=ab)c' 2>"$ld/ref.err" &&
-   "$HARN" --harness=product -fno-long-lookaround-dfa --features lookaround \
+if "$PUB" -fno-long-lookaround-dfa --features lookaround \
         -p rx -o "$ld/got/g.c" --pattern '(?<=ab)c' 2>"$ld/got.err" &&
    grep -q '^#define RX_ENGINE "vm"$' "$ld/got/g.h" "$ld/got/g.c" &&
-   grep -q '^#define RX_ENGINE_WHY "(\\?<=\.\.\.) at pattern offset 0"$' "$ld/got/g.h" "$ld/got/g.c" &&
-   cmp -s "$ld/ref/g.c" "$ld/got/g.c" && cmp -s "$ld/ref/g.h" "$ld/got/g.h"; then
-    ok "lever row: --harness=product -fno-long-lookaround-dfa keeps (?<=ab)c on the VM, byte-equal to the default build (the deny)"
+   grep -q '^#define RX_ENGINE_WHY "(\\?<=\.\.\.) at pattern offset 0"$' "$ld/got/g.h" "$ld/got/g.c"; then
+    ok "deny row: pcrec -fno-long-lookaround-dfa keeps (?<=ab)c on the VM with the fallback's WHY (the deny)"
 else
-    bad "lever row: (?<=ab)c under the lever and -fno-long-lookaround-dfa is not the default's VM artifact: $(grep -h 'RX_ENGINE' "$ld/got/g.h" "$ld/got/g.c" 2>/dev/null | head -2 | tr '\n' ' ')$(head -1 "$ld/got.err")"
+    bad "deny row: (?<=ab)c under -fno-long-lookaround-dfa is not the VM artifact: $(grep -h 'RX_ENGINE' "$ld/got/g.h" "$ld/got/g.c" 2>/dev/null | head -2 | tr '\n' ' ')$(head -1 "$ld/got.err")"
+fi
+ld="$WORKDIR/default-flip"; mkdir -p "$ld"
+if "$PUB" --features lookaround -p rx -o "$ld/g.c" --pattern '(?<=ab)c' 2>"$ld/err" &&
+   grep -q '^#define RX_ENGINE "dfa"$' "$ld/g.h" "$ld/g.c"; then
+    ok "default-flip row: pcrec compiles (?<=ab)c to the DFA's checker product by default (U3 step 4)"
+else
+    bad "default-flip row: the default pcrec does not compile (?<=ab)c to the DFA: $(grep -h 'RX_ENGINE' "$ld/g.h" "$ld/g.c" 2>/dev/null | head -2 | tr '\n' ' ')$(head -1 "$ld/err")"
 fi
 ld="$WORKDIR/lever-pf"; mkdir -p "$ld/ref" "$ld/got"
 if "$PUB" -fprefilter --features lookaround -p rx -o "$ld/ref/g.c" --pattern '(?<=ab)c' 2>"$ld/ref.err" &&

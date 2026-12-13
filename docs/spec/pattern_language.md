@@ -464,7 +464,7 @@ group        = "(" alternation ")"                            (* capturing, §5.
 <a id="s7-4"></a>
 ### 7.4 Module `lookaround`
 
-<a id="s7-4-p1"></a>[7.4¶1] A lookaround matches the empty string at `p` when its condition holds; it consumes nothing.
+<a id="s7-4-p1"></a>[7.4¶1] A lookaround matches the empty string at `p` when its condition holds; it consumes nothing. Its `engines` cell is `vm` because a body with a capture, an assertion, a cut, a reference or an unbounded repeat needs the VM; every other body the DFA runs too, by default (`tuning.md` §2.32's lowering table: a one-character body as a context node, any other as a checker product), so `(?<=ab)c` and `(?!ab)c` compile to the DFA, and `-fno-long-lookaround-dfa` (`tuning.md` §2.57) keeps the multi-character ones on the VM.
 
 | spelling | condition | engines | quantifiable |
 |---|---|---|---|

@@ -156,13 +156,14 @@ bool pcrec_look_product_body_ok(const Ast *a)
     }
 }
 
-/* [CHECKERS] U2e `product`'s test: its test-only lever is on (the harness
- * options the driver hands the compile) and the body is admitted. */
+/* [CHECKERS] `product`'s test: the body is admitted. The row's default since
+ * U3 step 4 (checkers.md "U3: the default flip"): no lever gates it; its
+ * deny and its `-fprefilter` yield are the row's own columns, read by
+ * `look_row_admits`, and the size policy declines past the cells budget. */
 static bool t3_product_applies(Ctx *cx, const Ast *body, PcrecLookEvidence *ev)
 {
-    (void)ev;
-    return pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_PRODUCT) &&
-           pcrec_look_product_body_ok(body);
+    (void)cx; (void)ev;
+    return pcrec_look_product_body_ok(body);
 }
 
 /* [CHECKERS] (checkers.md §2.1): today's two rows; `product` (U2) and
@@ -180,7 +181,7 @@ const PcrecLookRow pcrec_look_rows[] = {
       t3_ctx_applies, LOOK_BUILD_CTX, LOOK_DFA_CTX, LOOK_VM_CTX,
       ENGM_DFA | ENGM_VM, LOOK_REACH_ONE, LEVER_NONE, 0 },
     /* [CHECKERS] U2e THE CHECKER PRODUCT's row (checkers.md §2.1, §6.1),
-     * reached only through its test-only lever. Its DFA host is the checker
+     * on by default since U3 step 4. Its DFA host is the checker
      * product (an `N_CHK` under a PRODUCT record, an epsilon under ERASE),
      * its VM host today's inline code. The mask is the node's engine slot's
      * ONE home (U2e-2 (f)); the selection's admission rows that narrow it
@@ -189,12 +190,12 @@ const PcrecLookRow pcrec_look_rows[] = {
     { "product", PCREC_NO_LONG_LOOKAROUND_DFA,
       /* r164 R-9: tuning.md §2.32¶1 row 2's `applies` cell, word for word
        * (checkers.md §6.1 is the admission's design) */
-      "the lever is on, and the body is capture-free, assertion-free, "
+      "the body is capture-free, assertion-free, "
       "cut-free and reference-free, with every repeat bounded; a body row 1 "
       "admits takes row 1 first unless `-fno-ctx-node` denies it; "
       "`-fprefilter` also removes the row",
       t3_product_applies, LOOK_BUILD_LOOK, LOOK_DFA_CHECKER, LOOK_VM_INLINE,
-      ENGM_DFA | ENGM_VM, LOOK_REACH_WIDTHS, LEVER_PRODUCT,
+      ENGM_DFA | ENGM_VM, LOOK_REACH_WIDTHS, LEVER_NONE,
       /* U3 step 2 (r193 F1): a forced VM hybrid keeps it on the VM */
       PCREC_FORCE_PREFILTER },
     { "lookaround", 0,

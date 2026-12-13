@@ -12,9 +12,9 @@
 SAB_ID="S4423-long-lookaround-deny-ignored"
 SAB_FILE="src/parse/ctxnode.c"
 SAB_SUITES="core"
-SAB_DESC='look_row_admits ignores the row deny: -fno-long-lookaround-dfa leaves the product row live under the lever (U3 step 2)'
+SAB_DESC='look_row_admits ignores the row deny: -fno-long-lookaround-dfa leaves the product row live (U3 step 2; re-aimed at 4a: the probe without the lever)'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4423."
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product -fno-long-lookaround-dfa -p rx --features lookaround -o r.c --pattern "(?<=ab)c" && grep -h "RX_ENGINE \"" r.c'
+SAB_REACH='"$TREE/build/pcrec" -fno-long-lookaround-dfa -p rx --features lookaround -o r.c --pattern "(?<=ab)c" && grep -h "RX_ENGINE \"" r.c'
 SAB_REACH_EXPECT='#define RX_ENGINE "vm"'
 SAB_COUNT=1
 SAB_BEFORE='    if (r->deny && pcrec_opt_has(cx->opt, r->deny)) return false;'

@@ -6243,10 +6243,9 @@ typedef struct PcrecLookRow {
     /* [CHECKERS] U2e the row's TEST-ONLY lever (not listed by
      * `--list-axes`, whose `cli_flag` cell is the deny's spelling, U3 step
      * 2); U2e-2 R3: a lever ID of src/core/harness_levers.def (LEVER_NONE:
-     * none, the row is live or denied by `deny`). NOT READ by the
-     * admission since U3 step 2: `t3_product_applies` is the gate (it reads
-     * LEVER_PRODUCT itself); the column is display-free and goes at step
-     * 4a/4c (r196 CHECKS-3). */
+     * none, the row is live or denied by `deny`). READ BY NOTHING: since U3
+     * step 4a every row holds LEVER_NONE (`product` is admitted by
+     * default); the column goes at step 4c (r196 CHECKS-3). */
     PcrecLeverId      lever;
     /* [CHECKERS] U3 step 2 (r193 F1): a flag KEY under which the row is
      * TRANSPARENT exactly as under `deny`: a caller's force of a route the
