@@ -505,7 +505,7 @@ LEVER_ROWS
 # `--engine=dfa`'s refusal must name that node. Two checker-free
 # start-anchored controls (`^abc`, `\Gab`: RX_ENGINE "dfa").
 attempt_same=0
-while read -r apat awant; do
+while read -r apat awant areason; do   # areason: a moved row's one-line why (R-1), not read
     [ -n "$apat" ] || continue
     for aeng in auto dfa; do
         ad="$WORKDIR/attlook$attempt_same"; mkdir -p "$ad/off" "$ad/on"
@@ -547,12 +547,12 @@ done <<'ATTEMPT_ROWS'
 \G(?<=ab)c -
 (?<=ab)c|^d -
 ^(?<=ab)c -
-^(?=ab)a(?<=ab) (?<=...)@8
+^(?=ab)a(?<=ab) (?<=...)@8 the hosted (?=ab) is not an excluder (^(?=ab)ab compiles --engine=dfa); the attempt-form lookbehind is
 ^(?<=ab)c(?<=bc) -
 ^(a)(?<=ab)c -
 (?m)^(?<=a\n)b -
-(?<=ab)c\K \K@8
-(?<=ab)c(?=d+) (?=...)@8
+(?<=ab)c\K \K@8 the hosted (?<=ab) is not an excluder ((?<=ab)c compiles --engine=dfa); \K is
+(?<=ab)c(?=d+) (?=...)@8 the hosted (?<=ab) is not an excluder; the unbounded (?=d+) is VM-only (c(?=d+) is refused under --engine=dfa)
 ^abc -
 \Gab -
 ATTEMPT_ROWS
