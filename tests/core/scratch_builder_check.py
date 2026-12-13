@@ -315,7 +315,11 @@ def self_test_controls(reached_with_sentinel, nallow):
     out = []
     if nallow not in stale_rows(ALLOW + [SENTINEL], reached_with_sentinel):
         out.append("the stale-row rule did not report a row nothing matches")
-    if len(floor_failures(0, 0, 0)) != 3:
+    empty = floor_failures(0, 0, 0)
+    # The file-floor message itself must be present: the exact layers_c pin
+    # (elif) also fires on an empty population, so a bare count of 3 was
+    # satisfied with the MIN_FILES floor deleted (S3582 went UNDETECTED).
+    if len(empty) != 3 or not any("compile-path .c files (floor" in m for m in empty):
         out.append("an empty population did not trip all three floors")
     census = layer_census(set(LAYERS[1:]) | set(EXCLUDED) | {"newlayer"})
     if not any("src/newlayer" in m for m in census) or not any(f"src/{LAYERS[0]} " in m for m in census):
