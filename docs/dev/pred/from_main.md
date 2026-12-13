@@ -109,3 +109,9 @@ Main's context: pcrec's [VAR] (module `vars`, docs/spec/vars.md; design docs/des
 Owner, 2026-12-12: "A part of the motivation to revisit the way variables are spelled is to remove the conflict of the pattern hole spelling that the predicate language was using. I was thinking we could adjust the variable injection declaration to look more like a named pattern label. This would allow you to define an injection site using spelling that looked like a captured group. it would also create a label for the variable within the pattern,  which could then be referenced by other pieces of the pattern."
 
 Main's context (RUN against libpcre2 10.46 via pcre2_compile): `(?<$v>[a-z]{2,8})-\d+` and `(?<:v>[a-z]+)` are both PCRE2 errors ("subpattern name expected" at offset 3), so a sigil after `(?<` is free syntax (D208 already allows PCRE2-error syntax); `=` and `!` are not free (`(?<=v>x)`, `(?<!v>x)` compile as lookbehinds). Under this direction the predicate hole `${…}` would no longer collide with pcrec's pattern variables.
+
+## M-20 (2026-12-12, pcrec manager): owner remark, a variable as a flag through the conditional spelling (VERBATIM; DISCUSSION, continues M-18/M-19)
+
+Owner, 2026-12-12: "If you were to use a variable not as a match but to control some aspect of the match like a flag, I suppose you could use the unbuilt pattern conditions. Thoughts?"
+
+Main's reply (hand-reasoned): a condition on a VARIABLE is decided once per call, not per position, so it is far easier than [CONDITIONALS]: it selects a start state (the value read "as though written just before the match", the owner's M-18 framing), and every arm stays a plain DFA. RUN against libpcre2 10.46: `(?($v)a|b)` and `(?(<$v>)a|b)` are PCRE2 errors ("subpattern name expected"), so the spelling is free.
