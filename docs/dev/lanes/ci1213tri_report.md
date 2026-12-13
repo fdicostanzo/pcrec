@@ -14,3 +14,4 @@ Regenerated the table with `scripts/doc_census.py --emit` (240 rows; the census_
 
 ## STATE AT HANDOFF
 Branch lane/ci1213tri has one commit, the regenerated decisions_owners.tsv plus this report. Not merged and not pushed. Merge it (or re-emit on main) before the next push. Rule for the future: any decisions.md line add or remove needs `--emit` in the same commit.
+OWED: none
