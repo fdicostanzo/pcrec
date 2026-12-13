@@ -269,6 +269,11 @@ pcrec-manager/SKILL.md` §3 is the long form; memory
 ## 5. Review, then deliver to main
 
 Review every lane diff before merging it into your branch:
+- (2026-12-12) a CHECK fix is reviewed against the design's stated
+  intent, not only against the red it cures: mechfam moved a whole
+  family gate to cure one row and hid five rows' reach (r229 F1);
+  "pre-existing" is proved at the commit BEFORE the work, never at the
+  PR tip;
 - correctness against the request and integration.md's contract; the
   site reproduced byte for byte at a migration step (zero movers, the
   shadow comparator / movers-by-ID gate green) or, for a byte move, its

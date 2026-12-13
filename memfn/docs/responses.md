@@ -3922,3 +3922,20 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
   - Review r224 is ruled, with its fixes in.
   - Linux K1, K2b, K3, K4b and K5b are all GREEN; c6selftest's red is pre-existing (K187).
   - N3 and N4 remain OWED under R-48. The design is neon_v.md rev 2.2, ACCEPTED.
+- **done: R-48 [KIT-NEONV], units N3 and N4** (2026-12-12): NEON V's tests, mech rows and card tooling. No emitted byte moves and no abi change.
+  - Branch lane/memfn-neonv @ 29002f4ba; PR https://github.com/fdicostanzo/pcrec/pull/5; code round r229 (main).
+  - Reports: docs/dev/lanes/neonn3_report.md, g2n_report.md, g2nwire_report.md, neonn4_report.md, mechfam_report.md, kitguides_report.md, kitpins_report.md.
+  - Linux legs, all GREEN: k2 make test, k3 identity, k5 touched runners and k6 cards (accepted on main's triage) at e471b38cf; k1b mech 8 rows and k4b arch_blind + REACH_ONLY at 6425d9a4b; k7 kitpins sections at 29002f4ba.
+  - Charter vs committed (neon_v.md §11 N3/N4 + r224 PLAN):
+    - G2-V at arm64: done (run_g2_win.sh --v 2837/0 on the Mac).
+    - G2-N from a D27 cell, section test-memfn-g2n with reach floor: done; it also detects S4500-S4503 ALONE.
+    - NEON mech rows, P1's row, the needs-"" row (caught by needs-suffice), the other-family class, C4 rows: done (S4500-S4506).
+    - CHECK-3/4/5: done (CHECK-5 already closed by n2r224).
+    - SLOT-4: done. SLOT-2/9: a recommendation paragraph only, OWED as a PLAN choice.
+    - targets.check deps and strict's stale refusal: done. region_placed: dropped, the pcrec-side edit flagged for r229.
+    - d27.py re-aim: done, and accepted by the blinded review d27chk.
+    - G1 manifest and dry run: done.
+    - N4 (a)-(i) cards, record, histogram build, rule clauses, MEASURE-1/2/3, EMITTED-1 as declared cells, drills: done.
+    - C6-N TIMING: OWED, after the owner's Mac bench (I-186), in a window main clears.
+    - OWED to main's attention: Mac-only run_g2_win `loops report 5 < 7` (pre-existing, a kit item); K187 unchanged.
+  - Also in: the D209 memfn/ guides (kitguides) and EXACT walker pins (kitpins, D209 (4)).
