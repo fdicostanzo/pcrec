@@ -46,4 +46,5 @@ No new sabotage id, no src/ edit.
 ## STATE AT HANDOFF
 Branch lane/u3reachtri = lane/u3flip tip e4117230d + one commit (the two files above). No class (b) found: no repro to report.
 Rulings file empty; no R-n applied. Merge note: the u3flip landing takes this commit (or the lane re-applies the same
-two-line change). OWED: REACH_ONLY full matrix + `tests/codegen/run_prechecks.sh` on the landing tree.
+two-line change).
+OWED: none (deliver file says none; the landing re-runs the REACH_ONLY matrix and run_prechecks.sh on its own tree as usual).
