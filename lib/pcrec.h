@@ -955,8 +955,11 @@ enum {
  * docs/spec/tuning.md §2.32): a lookaround whose body's language is a set of
  * single byte-expressible characters becomes ONE context node, which the DFA
  * carries on its class axis and the VM tests as one guarded byte read.
- * Denied, every lookaround keeps its VM sub-match lowering — the program this
- * compiler emitted before abi 46. It accepts exactly the same subjects either
+ * Denied, such a lookaround takes the lowering table's next row: the checker
+ * product on the DFA where its body qualifies (tuning.md §2.32 row 2, the
+ * default since [CHECKERS] U3), else the VM sub-match; with
+ * PCREC_NO_LONG_LOOKAROUND_DFA too, every lookaround keeps its VM sub-match
+ * lowering, the program this compiler emitted before abi 46. It accepts exactly the same subjects either
  * way (the answer-identity axis), so it is masked out of `rx_info.flags`.
  * `\b`/`\B` build the node directly and are not affected. Deny-only. A
  * `#define` for bit 32's reason. */
