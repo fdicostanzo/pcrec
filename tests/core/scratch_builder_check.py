@@ -316,10 +316,13 @@ def self_test_controls(reached_with_sentinel, nallow):
     if nallow not in stale_rows(ALLOW + [SENTINEL], reached_with_sentinel):
         out.append("the stale-row rule did not report a row nothing matches")
     empty = floor_failures(0, 0, 0)
-    # The file-floor message itself must be present: the exact layers_c pin
-    # (elif) also fires on an empty population, so a bare count of 3 was
-    # satisfied with the MIN_FILES floor deleted (S3582 went UNDETECTED).
-    if len(empty) != 3 or not any("compile-path .c files (floor" in m for m in empty):
+    # Each floor's OWN message must be present, not a count: the exact
+    # layers_c pin (elif) also fires on an empty population, so a bare count
+    # of 3 was satisfied with the MIN_FILES floor deleted (S3582 went
+    # UNDETECTED, 2026-12-12).
+    floors = ("StrBuf fields of Job (floor", "compile-path .c files (floor",
+              "pcrec_sb_scratch builders (floor")
+    if not all(any(f in m for m in empty) for f in floors):
         out.append("an empty population did not trip all three floors")
     census = layer_census(set(LAYERS[1:]) | set(EXCLUDED) | {"newlayer"})
     if not any("src/newlayer" in m for m in census) or not any(f"src/{LAYERS[0]} " in m for m in census):
