@@ -491,14 +491,21 @@ LEVER_ROWS
 # [CHECKERS] U2e-2 R2 (checkers.md (e), gate item 6): the shapes the
 # `attempt-look` admission row declines (a start anchor outside every
 # lookaround body beside a `product` lookbehind) and the sibling WHY class
-# compile BYTE-IDENTICAL under the lever and under the lever plus the row's
-# deny `-fno-long-lookaround-dfa` (artifact, stderr and rc, under
-# --engine=auto and --engine=dfa; U3 step 2: lever vs lever + deny, so at the
-# flip this reads default vs deny with no edit): the declined shape's stamps
-# are today's (r133 SEEDS-3), its WHY the ONE WHY WALK's node. Two
-# checker-free start-anchored controls (`^abc`, `\Gab`: RX_ENGINE "dfa").
+# compile BYTE-IDENTICAL under the default and under the row's deny
+# `-fno-long-lookaround-dfa` (artifact, stderr and rc, under --engine=auto
+# and --engine=dfa): the declined shape's stamps are today's (r133 SEEDS-3).
+# K190 (review r232, lane u3fix): the ONE exception is the NAME, where the
+# default and the deny exclude DIFFERENT nodes: under the deny every
+# lookaround is VM-only and the earliest is named; by default a lookaround
+# the product hosts is never named, so the earliest node the DFA really
+# excludes is (`\K`, an unbounded lookahead, or in the attempt form the
+# product LOOKBEHIND after a hosted lookahead). Those rows name the node and
+# offset the default must give (`NODE@OFFSET`; `-` = the deny's, byte for
+# byte); their artifacts are compared without the WHY lines (`RX_ENGINE_WHY`, `.engine_why`), and
+# `--engine=dfa`'s refusal must name that node. Two checker-free
+# start-anchored controls (`^abc`, `\Gab`: RX_ENGINE "dfa").
 attempt_same=0
-while read -r apat; do
+while read -r apat awant; do
     [ -n "$apat" ] || continue
     for aeng in auto dfa; do
         ad="$WORKDIR/attlook$attempt_same"; mkdir -p "$ad/off" "$ad/on"
@@ -507,27 +514,49 @@ while read -r apat; do
             --engine=$aeng -p rx -o "$ad/off/g.c" --pattern "$apat" >"$ad/off.err" 2>&1; aoff=$?
         "$HARN" --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
             --engine=$aeng -p rx -o "$ad/on/g.c" --pattern "$apat" >"$ad/on.err" 2>&1; aon=$?
-        if [ "$aoff" = "$aon" ] && cmp -s "$ad/off.err" "$ad/on.err" &&
-           { [ "$aoff" != 0 ] || { cmp -s "$ad/off/g.c" "$ad/on/g.c" && cmp -s "$ad/off/g.h" "$ad/on/g.h"; }; }; then
-            attempt_same=$((attempt_same + 1))
+        if [ "$awant" = - ]; then
+            if [ "$aoff" = "$aon" ] && cmp -s "$ad/off.err" "$ad/on.err" &&
+               { [ "$aoff" != 0 ] || { cmp -s "$ad/off/g.c" "$ad/on/g.c" && cmp -s "$ad/off/g.h" "$ad/on/g.h"; }; }; then
+                attempt_same=$((attempt_same + 1))
+            else
+                bad "attempt-look: $apat --engine=$aeng moves between the default and the deny (rc $aoff -> $aon)"
+            fi
+            continue
+        fi
+        anode="${awant%@*}" aat="${awant##*@}"
+        if [ "$aoff" != "$aon" ]; then
+            bad "attempt-look K190: $apat --engine=$aeng rc moves between the default and the deny ($aoff -> $aon)"
+        elif [ "$aon" != 0 ]; then
+            if grep -qF "$anode requires the VM engine, which --engine=dfa excludes (pattern offset $aat)" "$ad/on.err"; then
+                attempt_same=$((attempt_same + 1))
+            else
+                bad "attempt-look K190: $apat --engine=$aeng refusal does not name $anode at $aat: $(head -1 "$ad/on.err")"
+            fi
         else
-            bad "attempt-look: $apat --engine=$aeng moves between the default and the deny (rc $aoff -> $aon)"
+            awhy="$(sed -n 's/^#define RX_ENGINE_WHY "\(.*\)"$/\1/p' "$ad/on/g.h" "$ad/on/g.c" | head -1 | sed 's/\\\\/\\/g; s/\\?/?/g')"
+            if [ "$awhy" = "$anode at pattern offset $aat" ] &&
+               cmp -s <(sed '/^#define RX_ENGINE_WHY /d; /^ *\.engine_why = /d' "$ad/off/g.c") <(sed '/^#define RX_ENGINE_WHY /d; /^ *\.engine_why = /d' "$ad/on/g.c") &&
+               cmp -s <(sed '/^#define RX_ENGINE_WHY /d; /^ *\.engine_why = /d' "$ad/off/g.h") <(sed '/^#define RX_ENGINE_WHY /d; /^ *\.engine_why = /d' "$ad/on/g.h"); then
+                attempt_same=$((attempt_same + 1))
+            else
+                bad "attempt-look K190: $apat --engine=$aeng: default WHY '$awhy' (want '$anode at pattern offset $aat'), or the artifact moved beyond that line"
+            fi
         fi
     done
 done <<'ATTEMPT_ROWS'
-\G(?<=ab)c
-(?<=ab)c|^d
-^(?<=ab)c
-^(?=ab)a(?<=ab)
-^(?<=ab)c(?<=bc)
-^(a)(?<=ab)c
-(?m)^(?<=a\n)b
-(?<=ab)c\K
-(?<=ab)c(?=d+)
-^abc
-\Gab
+\G(?<=ab)c -
+(?<=ab)c|^d -
+^(?<=ab)c -
+^(?=ab)a(?<=ab) (?<=...)@8
+^(?<=ab)c(?<=bc) -
+^(a)(?<=ab)c -
+(?m)^(?<=a\n)b -
+(?<=ab)c\K \K@8
+(?<=ab)c(?=d+) (?=...)@8
+^abc -
+\Gab -
 ATTEMPT_ROWS
-[ "$attempt_same" -eq 22 ] && ok "attempt-look: 11 shapes x 2 engines byte-identical by default and under the deny (R2)"
+[ "$attempt_same" -eq 22 ] && ok "attempt-look: 11 shapes x 2 engines byte-identical by default and under the deny but the K190 name (R2; 3 rows name the node the DFA really excludes)"
 # [CHECKERS] U2e-2 R5 (checkers.md (g), (a)): THE DECLINE SETS, read off
 # the artifact by default (the lever's rows until U3 step 4; the product
 # route open since (f)): a row's
@@ -722,6 +751,47 @@ rf2_chk "F3: --emit-ir on an island-route pattern names the word set and (?aW)" 
 rf2_chk "K188: --emit-ir on a never-matching pattern names that" "because it matches nothing" "permanently UNSET" -- --emit-ir -p rx --features all --pattern '[^\x00-\xff]'
 rf2_chk "override: a live group keeps the --no-captures advice" "pass --no-captures for a DFA-only artifact" "" -- -p rx --engine=dfa -o "$rf2/o.c" --pattern '(a)b'
 rf2_chk "precedence (D67 note 1): a node-derived exclusion's text beats the captures advice" "requires the VM engine, which --engine=dfa excludes" "--no-captures" -- -p rx --features lookaround --engine=dfa -o "$rf2/o.c" --pattern '(a){0}(?<=a{65535})x'
+
+# K190 (review r232, lane u3fix; the bug's every witness, lane u3cmp's V7):
+# the name `--engine=dfa`'s refusal and `RX_ENGINE_WHY` give is the earliest
+# node the DFA REALLY excludes (`dfa_excludes_node`, src/opt/select_engine.c),
+# never a lookaround the `product` row hosts. Each row (`~`-separated): flags, pattern, the
+# node and offset the refusal must name (cli.md §1.13¶1). Before the fix
+# every hosted-lookbehind row named `(?<=...)` at offset 0. Controls: a bare
+# `\Kbar`, the same pattern under the deny (every lookaround VM-only: the
+# lookbehind IS the cause), and the attempt form (`^a(?<=a)b`, a product
+# lookbehind `attempt-look` excludes: still named).
+k190=0
+while IFS='~' read -r kflags kpat knode kat; do
+    [ -n "$kpat" ] || continue
+    # shellcheck disable=SC2086  # kflags is a word list on purpose
+    kerr="$("$PUB" -p rx --features all --engine=dfa $kflags -o "$rf2/k190.c" --pattern "$kpat" 2>&1 >/dev/null | head -1)"
+    case "$kerr" in
+        *"$knode requires the VM engine, which --engine=dfa excludes (pattern offset $kat)"*) k190=$((k190 + 1)) ;;
+        *) bad "K190: --engine=dfa $kflags '$kpat' must name $knode at $kat; got: $kerr" ;;
+    esac
+done <<'K190_ROWS'
+~(?<=foo)\Kbar~\K~8
+~(?<=ba)\Kab~\K~7
+~(?<=foo)ba\Kr~\K~10
+~(?<=foo)bar\K~\K~11
+~(?<=x{1,2})(?:ab|a\Kd|ad)~\K~18
+~(?<=foo)(?>bar)~(?>...)~8
+~(?<=ab)ab(\w)\1~\1~13
+~(?<=ab)ab[a-z]*q(\w*)\1~\1~21
+-e utf8~^(?:(\((?=.)[^()]*(?1)?\))(x(?1)y)){0}(?2)$~(?1)~18
+~\Kbar~\K~0
+-fno-long-lookaround-dfa~(?<=foo)\Kbar~(?<=...)~0
+-fno-ctx-node~^a(?<=a)b~(?<=...)~2
+K190_ROWS
+# The default artifact's RX_ENGINE_WHY reads the same predicate.
+kwhy() { "$PUB" -p rx --features all "$@" -o "$rf2/k190w.c" >/dev/null 2>&1 &&
+         sed -n 's/^#define RX_ENGINE_WHY //p' "$rf2/k190w.h" "$rf2/k190w.c" | head -1; }
+[ "$(kwhy --pattern '(?<=foo)\Kbar')" = '"\\K at pattern offset 8"' ] && k190=$((k190 + 1)) ||
+    bad "K190: RX_ENGINE_WHY of (?<=foo)\\Kbar is $(kwhy --pattern '(?<=foo)\Kbar'), want \\K at 8"
+[ "$(kwhy -fno-ctx-node --pattern '(?:(?<=a)|b(?R))c')" = '"(\?R) at pattern offset 11"' ] && k190=$((k190 + 1)) ||
+    bad "K190: RX_ENGINE_WHY of (?:(?<=a)|b(?R))c -fno-ctx-node is $(kwhy -fno-ctx-node --pattern '(?:(?<=a)|b(?R))c'), want (?R) at 11"
+[ "$k190" -eq 14 ] && ok "K190: 12 --engine=dfa refusals and 2 RX_ENGINE_WHY stamps name the node the DFA really excludes (9 witnesses, 3 controls)"
 
 echo
 echo "checks passed: $pass"

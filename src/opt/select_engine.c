@@ -298,23 +298,42 @@ static unsigned engine_answer(Ctx *cx, const Ast *a)
  * lookaround's own exclusion being its lowering row's mask, `look-row`); an
  * `A_CALL` stops (the callee is visited at its own lexical position, and the
  * back edge would hang `(a(?1))`; forcing the prefilter off is
- * `pcrec_has_call`'s separate fact). The product half of the ONE WHY walk is
- * the attempt's record (`pcrec_look_product_first`), not a node test here. */
-typedef struct { Ctx *cx; const Ast **best; } EarliestDfaExcl;
+ * `pcrec_has_call`'s separate fact). Which node counts is ONE predicate,
+ * `dfa_excludes_node`, never a second walk or a record read beside it (K190). */
+typedef struct { Ctx *cx; bool attempt_form; const Ast **best; } EarliestDfaExcl;
+
+/* Whether the DFA excludes node `a` from the pattern: its own engine answer
+ * (`engine_answer_rows[]`: a spliced call and a lookaround answer their row,
+ * every other node its stamp) lacks the DFA, or the pattern routes to the
+ * attempt form (`attempt_form`: a BOT-family node outside every lookaround
+ * body, `bot_outside_looks`) and `a` is a `product`-row LOOKBEHIND, the one
+ * node `attempt-look` narrows to the VM (the attempt machine cannot prime
+ * it). THE ONE PREDICATE behind every name the selection gives
+ * (`RX_ENGINE_WHY`, `--engine=dfa`'s refusal, the island's VM-excluding
+ * refusals), so a lookaround the lowering table hosts on the DFA is never
+ * named as the cause (K190: `(?<=foo)\Kbar` names `\K`). */
+static bool dfa_excludes_node(Ctx *cx, const Ast *a, bool attempt_form)
+{
+    if (!(engine_answer(cx, a) & ENGM_DFA)) return true;
+    return attempt_form && a->k == A_LOOK && a->u.look.behind
+        && pcrec_look_is_product(cx, a);
+}
 
 static void earliest_dfa_excl_visit(void *ud, const Ast *a)
 {
     EarliestDfaExcl *w = ud;
-    /* The node's engines, from `engine_answer_rows[]` (a spliced call and a
-     * lookaround answer their row there, every other node its stamp). */
-    if (!(engine_answer(w->cx, a) & ENGM_DFA)
+    if (dfa_excludes_node(w->cx, a, w->attempt_form)
         && (!*w->best || a->reg_at < (*w->best)->reg_at))
         *w->best = a;
 }
 
-static void earliest_dfa_excluding(Ctx *cx, const Ast *a, const Ast **best)
+/* `attempt_form` as `dfa_excludes_node` takes it; `forces_registry` passes
+ * false (its verdict is the nodes' own answers; the attempt's narrowing is
+ * `attempt-look`'s row), the ONE WHY walk the pattern's own. */
+static void earliest_dfa_excluding(Ctx *cx, const Ast *a, bool attempt_form,
+                                   const Ast **best)
 {
-    EarliestDfaExcl w = { cx, best };
+    EarliestDfaExcl w = { cx, attempt_form, best };
     pcrec_ast_visit(a, earliest_dfa_excl_visit, &w);
 }
 
@@ -330,7 +349,7 @@ static unsigned forces_registry(Ctx *cx, const Ast *a, size_t *why_pos,
                                 const char **why)
 {
     const Ast *n = NULL;
-    earliest_dfa_excluding(cx, a, &n);
+    earliest_dfa_excluding(cx, a, false, &n);
     if (!n) return ENGM_DFA | ENGM_VM;
     *why = node_why_text(cx, n, why_pos);
     return engine_answer(cx, n);
@@ -1633,16 +1652,14 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
     }
     /* [CHECKERS] U2e-2 R2 THE ONE WHY WALK (checkers.md (e), r135 ruled):
      * when a NODE-derived row decided a WHY, its node is the earliest one
-     * that is DFA-excluding OR carries row `product`, whichever row fired
-     * (which rows fired still decides the captures-vs-node choice). With no
-     * `product` node (every default compile) it is the `registry` row's own
-     * node, so every default stamp is today's. */
+     * the DFA really excludes (`dfa_excludes_node`), whichever row fired
+     * (which rows fired still decides the captures-vs-node choice): a
+     * `product` lookaround is that node only where `attempt-look` excludes
+     * it (a lookbehind in the attempt form), never where the product hosts
+     * it (K190, review r232). */
     if (why_nd || node_walk) {
         const Ast *n = NULL;
-        earliest_dfa_excluding(cx, root, &n);
-        /* U3 step 1 PRODUCT-NODE-RECORD: the product half off the record */
-        const Ast *pn = pcrec_look_product_first(cx);
-        if (pn && (!n || pn->reg_at < n->reg_at)) n = pn;
+        earliest_dfa_excluding(cx, root, bot_outside_looks(root), &n);
         if (!n)
             pcrec_ctx_fail(cx, 0, "internal error: a node-derived engine "
                            "exclusion with no node to name");
