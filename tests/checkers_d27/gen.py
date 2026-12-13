@@ -80,7 +80,21 @@ def first_la(pat):
     return m.start() if m else None
 
 
-LEVERERR = {}
+AMBIG = collections.Counter()      # cells that hold only by the spec's silence on which compile the cells budget declines
+VMREF_RE = re.compile(r"^pcrec: \(\?(?:<=|<!|=|!)\.\.\.\) requires the VM engine, which --engine=dfa excludes \(pattern offset \d+\)$")
+DECL_WHY_RE = re.compile(r"^lookaround DFA: (?!dfa overflowed: ).+ at pattern offset 0$")
+
+
+def decline_ok(c, eo):
+    """limits.md 3.3.4a para 2: the lookaround DFA DECLINED. Under auto the artifact is the deny's (vm), stamped
+    `declined-lookaround-dfa`, RX_ENGINE_WHY one of four `lookaround DFA: ...` texts; under --engine=dfa the compile
+    ends as the deny's compile ends, which refuses with the VM-excludes diagnostic."""
+    if c.broken:
+        return False
+    if eo == "--engine=dfa":
+        last = c.err.strip().split("\n")[-1] if c.err else ""
+        return c.rc == 1 and not c.outfile and bool(VMREF_RE.match(last))
+    return bool(c.rc == 0 and c.engine == "vm" and c.sel == "declined-lookaround-dfa" and DECL_WHY_RE.match(c.why or ""))
 
 
 def run_case(idx, cs):
@@ -119,8 +133,10 @@ def run_case(idx, cs):
         equiv = lib.P2(cs["s1_equiv"], utf, ucp, ci)
         if not equiv.err:
             exp_ans = [equiv.match(b, f) for b, f in bsubs]
-    for mode in ("lever", "default"):
-        want = cs["lev"] if mode == "lever" else cs["dfl"]
+    for mode in ("default", "deny"):
+        want = cs["dfl"] if mode == "default" else cs["den"]
+        offs_arm = cs.get("offs_" + mode, cs.get("offs"))
+        need_arm = cs.get("msg_has_" + mode, cs.get("msg_has"))
         key = "c%d_%s" % (idx, mode)
         c = lib.compile_case(BUILD, WORK, key, pat, fl, mode, cs.get("eng"))
         refused = (c.rc != 0)
@@ -133,10 +149,12 @@ def run_case(idx, cs):
                             want if want else "-", "broken: %s %s" % (c.broken, c.err.split("\n")[-1][:140]),
                             c.engine, False, "broken compile: " + c.broken))
             continue
-        if want == "declined":
-            # D206 addendum 3 (manager re-pin, lane u3s3fix): the lever declines the lookaround DFA over the
-            # 16,384-cell budget and ships today's artifact, stamped so
-            ok = (not refused) and c.engine == "vm" and c.sel == "declined-lookaround-dfa"
+        if want == "dfa" and mode == "default" and decline_ok(c, cs.get("eng")):
+            # limits.md 3.3.4a: a compile crossing the lookaround DFA's cells budget (or any other DFA-side limit) is
+            # DECLINED: vm stamped declined-lookaround-dfa, or under --engine=dfa the deny's own refusal. Which patterns
+            # cross it is not stated: AMBIGUOUS, holds, counted
+            AMBIG["decline"] += 1
+            note = "AMBIG-DECLINE: " + ("refused as the deny refuses" if refused else "vm declined-lookaround-dfa")
         elif want in ("dfa", "vm"):
             ok = (not refused) and c.engine == want
             if ok and want == "vm" and cs.get("why_nonempty") and not c.why:
@@ -148,41 +166,38 @@ def run_case(idx, cs):
                 ok = False
                 note = "exit %d" % c.rc
             m = OFF_RE.search(c.err)
-            need = cs.get("msg_has") or ()
+            need = need_arm or ()
             for piece in ([need] if isinstance(need, str) else need):
                 if ok and piece not in c.err:
                     ok = False
                     note = "refusal lacks %r" % piece
-            if ok and cs.get("msg_same"):
-                if mode == "lever":
-                    LEVERERR[idx] = c.err
-                elif LEVERERR.get(idx) != c.err:
-                    ok = False
-                    note = "refusal differs from the lever's"
             if ok and not m:
                 ok = False
                 note = "no pattern offset in diagnostic"
             elif ok and m and not cs.get("no_off"):
                 n = int(m.group(1))
-                offs = cs.get("offs")
+                offs = offs_arm
                 if cs.get("off_first_lookaround") or (offs is None and cs.get("off_re")):
                     offs = [first_la(pat)]
                 if offs is not None and n not in offs:
                     ok = False
                     note = "offset %d not in %s" % (n, offs)
         elif want == "ok":
-            ok = not refused
-        if cs.get("only_default_check") and mode == "lever":
+            ok = not refused or (mode == "default" and decline_ok(c, cs.get("eng")))
+            if refused and ok:
+                AMBIG["decline"] += 1
+                note = "AMBIG-DECLINE: refused as the deny refuses"
+        if cs.get("only_deny_check") and mode == "default":
             ok = True
-        why_re = cs.get("why_lev" if mode == "lever" else "why_dfl")
+        why_re = cs.get("why_dfl" if mode == "default" else "why_den")
         if why_re and ok and want == "vm":
             m = re.search(why_re, c.why or "")
             if not m:
                 ok = False
                 note = "why=%r" % c.why
-            elif cs.get("offs") and int(m.group(1)) not in cs["offs"]:
+            elif offs_arm and int(m.group(1)) not in offs_arm:
                 ok = False
-                note = "why offset %s not in %s" % (m.group(1), cs["offs"])
+                note = "why offset %s not in %s" % (m.group(1), offs_arm)
         if refused and want in ("?", None) and not p2.err:
             note = ("refused where nothing promises it: " + c.err.split("\n")[-1][:120]).strip()
         rows.append(row(p, pat, fl + ([cs["eng"]] if cs.get("eng") else []), "<engine>", "-", mode,
@@ -210,7 +225,7 @@ def facts_cols(pat, mode):
     """the never_matches row of --emit-facts as its tab columns (fact, grain, epoch, status, used, value, why), or None"""
     H = os.path.join(BUILD, "pcrec-harness")
     cmd = ["nice", "-n", "19", H, "-p", "rx", "--features", "all"] + \
-        (["--harness=product"] if mode == "lever" else []) + ["--emit-facts", "--pattern", pat]
+        (["-fno-long-lookaround-dfa"] if mode == "deny" else []) + ["--emit-facts", "--pattern", pat]
     try:
         r = subprocess.run(cmd, capture_output=True, timeout=60)
     except subprocess.TimeoutExpired:
@@ -223,10 +238,10 @@ def facts_cols(pat, mode):
 
 
 def p8_can_match():
-    """P8's other direction. Extract: a never-matching pattern lists never_matches `empty-machine`; the default lists
-    `no`; facts_listing 4.1.2 para 12: the fact "reads `no` where the compile cannot show it ... `no` never means the
+    """P8's other direction. Extract: a never-matching pattern lists never_matches `empty-machine` by default;
+    facts_listing 4.1.2 para 12: the fact "reads `no` where the compile cannot show it ... `no` never means the
     pattern can match" and it names empty-machine only where the machines admit no match. So for a pattern libpcre2
-    MATCHES on some probe subject (a witness: it can match), the fact reads `no` (lever and default) and RX_DFA_SCAN is
+    MATCHES on some probe subject (a witness: it can match), the fact reads `no` (default and deny) and RX_DFA_SCAN is
     not "empty"."""
     seen = []
     for cs in cases.C:
@@ -249,17 +264,17 @@ def p8_can_match():
         p2.free()
         if wit is None:
             return []
-        c = lib.compile_case(BUILD, WORK, "cm%d" % k, pat, [], "lever", None)
+        c = lib.compile_case(BUILD, WORK, "cm%d" % k, pat, [], "default", None)
         out = []
         note = "can match: libpcre2 matches %r from %d" % wit
-        fl = facts_cols(pat, "lever")
-        fd = facts_cols(pat, "default")
+        fl = facts_cols(pat, "default")
+        fd = facts_cols(pat, "deny")
         vl = fl[6] if fl else None
         vd = fd[6] if fd else None
-        out.append(row("P8-can", pat, [], "<facts never_matches>", "-", "lever", "no", vl, c.engine, vl == "no", note))
-        out.append(row("P8-can", pat, [], "<facts never_matches>", "-", "default", "no", vd, None, vd == "no", note))
+        out.append(row("P8-can", pat, [], "<facts never_matches>", "-", "default", "no", vl, c.engine, vl == "no", note))
+        out.append(row("P8-can", pat, [], "<facts never_matches>", "-", "deny", "no", vd, None, vd == "no", note))
         if c.rc == 0:
-            out.append(row("P8-can", pat, [], "<RX_DFA_SCAN>", "-", "lever", "not empty", c.scan, c.engine, c.scan != "empty", note))
+            out.append(row("P8-can", pat, [], "<RX_DFA_SCAN>", "-", "default", "not empty", c.scan, c.engine, c.scan != "empty", note))
         return out
     rows = []
     with ThreadPoolExecutor(jobs) as ex:
@@ -269,53 +284,52 @@ def p8_can_match():
 
 
 def w35_rows():
-    """3.5's RUN facts row, every column the extract states: `never_matches	pattern	E2	derived	no	empty-machine`,
-    and without the lever the value column reads `no`"""
+    """3.5's facts row, every column the extract states: `never_matches	pattern	E2	derived	no	empty-machine` by default;
+    under the deny (a VM artifact, no machine built) facts_listing 4.1.2 para 12 says `no`, but a hybrid's prefilter
+    machines may name empty-machine, so the deny's value is accepted as either (the spec is silent: AMBIGUOUS)"""
     rows = []
     for pat in ("ab(?<=cb)",):
-        fl = facts_cols(pat, "lever")
-        fd = facts_cols(pat, "default")
+        fl = facts_cols(pat, "default")
+        fd = facts_cols(pat, "deny")
         want = ["never_matches", "pattern", "E2", "derived", "no", "empty-machine"]
         got = fl[1:7] if fl else None
-        rows.append(row("W3.5", pat, [], "<facts row, lever>", "-", "lever", "\t".join(want), "\t".join(got) if got else None, None, got == want))
-        rows.append(row("W3.5", pat, [], "<facts value, default>", "-", "default", "no", fd[6] if fd else None, None, bool(fd) and fd[6] == "no"))
+        rows.append(row("W3.5", pat, [], "<facts row, default>", "-", "default", "\t".join(want), "\t".join(got) if got else None, None, got == want))
+        rows.append(row("W3.5", pat, [], "<facts value, deny>", "-", "deny", "no (or empty-machine: spec silent)", fd[6] if fd else None, None,
+                        bool(fd) and fd[6] in ("no", "empty-machine")))
     return rows
 
 
 def w36_rows():
-    """3.6's stated size-warning / note rows (stderr of a compile that exits 0)"""
+    """3.6's size rows. By default the product's DFA can be DECLINED (limits.md 3.3.4a): N <= 21 is not stated either way
+    (AMBIGUOUS: dfa, or the decline), so each is checked by decline_ok-or-dfa; the answers hold on whichever artifact ships."""
     rows = []
-    W_ = "pcrec: warning: large artifact:"
-    # RE-PINNED (manager ruling, D206 addendum 3, lane u3s3fix): the product needs 41,254 (N=16), 78,556 (N=20)
-    # and 90,514 (N=21, both then over the emitted-size cap) cells > the 16,384 budget, so the lever DECLINES at
-    # the running count: --engine=auto ships today's artifact (vm, declined-lookaround-dfa), --engine=dfa ends in
-    # today's refusal; the large-artifact warning the extract states for the dfa artifact is no longer reached.
-    VMREF = "pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset 0)"
     for N, engs in [(16, ("--engine=auto", "--engine=dfa")), (20, ("--engine=auto", "--engine=dfa")), (21, ("--engine=auto",))]:
         pat = cases.SIZE_TMPL % (N, N, N)
         for eo in engs:
-            c = lib.compile_case(BUILD, WORK, "w36_%d_%s" % (N, eo[9:]), pat, [], "lever", eo, timeout=300)
+            c = lib.compile_case(BUILD, WORK, "w36_%d_%s" % (N, eo[9:]), pat, [], "default", eo, timeout=300)
             last = c.err.strip().split("\n")[-1] if c.err else ""
-            if eo == "--engine=auto":
-                exp = "exit 0, vm, RX_ENGINE_SEL declined-lookaround-dfa"
-                ok = c.rc == 0 and c.engine == "vm" and c.sel == "declined-lookaround-dfa"
-            else:
-                exp = "refused exit 1: " + VMREF
-                ok = c.rc == 1 and not c.outfile and last == VMREF
-            rows.append(row("W3.6", pat, [eo], "<engine/refusal>", "-", "lever", exp,
-                            "rc=%d %s sel=%s %s" % (c.rc, c.engine, c.sel, last[:120]), c.engine, ok, "N=%d" % N))
-    # the stated answers
-    for N, subs, engs in [(32, [(b"x" * 33 + b"b", M_(33, 34)), (b"x" * 31 + b"bd", M_(32, 33))], ("lever", "default")),
-                          (24, [(b"x" * 25 + b"b", M_(25, 26)), (b"x" * 23 + b"bd", M_(24, 25))], ("lever", "default"))]:
+            dec = decline_ok(c, eo)
+            ok = (c.rc == 0 and c.engine == "dfa") or dec
+            if dec:
+                AMBIG["decline"] += 1
+            exp = "exit 0 engine dfa, or the decline (%s)" % ("refused as the deny refuses" if eo == "--engine=dfa" else "vm declined-lookaround-dfa")
+            rows.append(row("W3.6", pat, [eo], "<engine/refusal>", "-", "default", exp,
+                            "rc=%d %s sel=%s %s" % (c.rc, c.engine, c.sel, last[:120]), c.engine, ok,
+                            "N=%d%s" % (N, " AMBIG-DECLINE" if dec else "")))
+    # the stated answers: N=32 and N=24 are far past the extract's emitted-size band (the DFA artifact over the 1,000,000-byte
+    # cap), so the DFA is declined (limits.md 3.3.4a para 2) and the artifact is the VM; the deny's compile is the VM too
+    for N, subs in [(32, [(b"x" * 33 + b"b", M_(33, 34)), (b"x" * 31 + b"bd", M_(32, 33))]),
+                    (24, [(b"x" * 25 + b"b", M_(25, 26)), (b"x" * 23 + b"bd", M_(24, 25))])]:
         pat = cases.SIZE_TMPL % (N, N, N)
         p2 = lib.P2(pat)
-        for mode in engs:
-            c = lib.compile_case(BUILD, WORK, "w36a_%d_%s" % (N, mode), pat, [], mode, "--engine=auto" if mode == "lever" else None, timeout=300)
+        for mode in ("default", "deny"):
+            c = lib.compile_case(BUILD, WORK, "w36a_%d_%s" % (N, mode), pat, [], mode, "--engine=auto" if mode == "default" else None, timeout=300)
             if c.binary is None:
                 rows.append(row("W3.6", pat, [], "<artifact>", "-", mode, "compiles", "rc=%d" % c.rc, c.engine, False))
                 continue
-            eng_ok = c.engine == "vm"
-            rows.append(row("W3.6", pat, [], "<engine>", "-", mode, "vm", c.engine, c.engine, eng_ok, "N=%d" % N))
+            eng_ok = c.engine == "vm" and (mode == "deny" or c.sel == "declined-lookaround-dfa")
+            rows.append(row("W3.6", pat, [], "<engine>", "-", mode, "vm" + (", declined-lookaround-dfa" if mode == "default" else ""),
+                            "%s sel=%s" % (c.engine, c.sel), c.engine, eng_ok, "N=%d" % N))
             obs = lib.run_subjects(c, [(b, 0) for b, _ in subs])
             for (b, st), o in zip(subs, obs):
                 lp = p2.match(b, 0)
@@ -332,7 +346,7 @@ def M_(s, e):
 def facts_of(pat, mode):
     H = os.path.join(BUILD, "pcrec-harness")
     cmd = ["nice", "-n", "19", H, "-p", "rx", "--features", "all"] + \
-        (["--harness=product"] if mode == "lever" else []) + ["--emit-facts", "--pattern", pat]
+        (["-fno-long-lookaround-dfa"] if mode == "deny" else []) + ["--emit-facts", "--pattern", pat]
     try:
         r = subprocess.run(cmd, capture_output=True, timeout=60)
     except subprocess.TimeoutExpired:
@@ -362,23 +376,24 @@ def p8_extra():
                 if p2.match(s, f) != "n":
                     never = False
         p2.free()
-        c = lib.compile_case(BUILD, WORK, "f%d" % len(seen), pat, [], "lever", None)
-        vl = facts_of(pat, "lever")
-        vd = facts_of(pat, "default")
+        c = lib.compile_case(BUILD, WORK, "f%d" % len(seen), pat, [], "default", None)
+        vl = facts_of(pat, "default")
+        vd = facts_of(pat, "deny")
         if pat in ("ab(?<=cb)", "(?=ab)ac"):
-            rows.append(row("P8", pat, [], "<facts never_matches>", "-", "lever", "empty-machine", vl, c.engine,
+            rows.append(row("P8", pat, [], "<facts never_matches>", "-", "default", "empty-machine", vl, c.engine,
                             vl == "empty-machine"))
-            rows.append(row("P8", pat, [], "<facts never_matches>", "-", "default", "no", vd, None, vd == "no"))
-            rows.append(row("P8", pat, [], "<RX_DFA_SCAN>", "-", "lever", "empty", c.scan, c.engine, c.scan == "empty"))
+            rows.append(row("P8", pat, [], "<facts never_matches>", "-", "deny", "no (or empty-machine: spec silent)", vd, None,
+                            vd in ("no", "empty-machine")))
+            rows.append(row("P8", pat, [], "<RX_DFA_SCAN>", "-", "default", "empty", c.scan, c.engine, c.scan == "empty"))
         elif never:
-            rows.append(row("P8", pat, [], "<facts never_matches>", "-", "lever",
+            rows.append(row("P8", pat, [], "<facts never_matches>", "-", "default",
                             "empty-machine (inferred from promise: never matches)", vl, c.engine,
                             vl == "empty-machine", "inferred"))
-            rows.append(row("P8", pat, [], "<RX_DFA_SCAN>", "-", "lever", "empty (inferred)", c.scan, c.engine,
+            rows.append(row("P8", pat, [], "<RX_DFA_SCAN>", "-", "default", "empty (inferred)", c.scan, c.engine,
                             c.scan == "empty", "inferred"))
         else:
             # P8's other direction (can match): the fact must not name empty-machine; see p8_can_match for the full group
-            rows.append(row("P8", pat, [], "<facts never_matches>", "-", "lever", "not empty-machine (a probe matches)",
+            rows.append(row("P8", pat, [], "<facts never_matches>", "-", "default", "not empty-machine (a probe matches)",
                             vl, c.engine, vl != "empty-machine", "can match on the probes"))
     return rows
 
@@ -402,11 +417,23 @@ def p1_rows():
     rows = []
     B = BUILD
     o = os.path.join(WORK, "p1.c")
-    rc, err = p1_run([os.path.join(B, "pcrec"), "--features", "all", "--harness=product", "-p", "rx", "-o", o,
-                      "--pattern", "a(?=bc)"], o)
-    ok = rc == 1 and not os.path.exists(o)
-    rows.append(row("P1", "a(?=bc)", ["--harness=product"], "<build/pcrec refuses lever>", "-", "pcrec",
-                    "exit 1, no output", "exit %d: %s" % (rc, err[:80].strip()), None, ok))
+    # P1 (re-cut): the internal lever word no longer exists; BOTH binaries refuse it as an unknown option
+    for bn in ("pcrec", "pcrec-harness"):
+        rc, err = p1_run([os.path.join(B, bn), "--features", "all", "--harness=product", "-p", "rx", "-o", o,
+                          "--pattern", "a(?=bc)"], o)
+        ok = rc == 1 and not os.path.exists(o) and "--harness=product" in err
+        rows.append(row("P1", "a(?=bc)", ["--harness=product"], "<%s refuses the old lever word>" % bn, "-", bn,
+                        "exit 1, no output, the word named", "exit %d: %s" % (rc, err[:80].strip()), None, ok))
+    # the deny is a public flag: build/pcrec accepts it and the VM answers (engine vm for a multi-character body)
+    od = os.path.join(WORK, "p1deny.c")
+    rc, err = p1_run([os.path.join(B, "pcrec"), "--features", "all", "-fno-long-lookaround-dfa", "-p", "rx", "-o", od,
+                      "--pattern", "(?<=ab)c"], od)
+    eng = None
+    if rc == 0 and os.path.exists(od):
+        m = re.search(r'#define RX_ENGINE "(\w+)"', open(od, encoding="utf-8", errors="replace").read())
+        eng = m.group(1) if m else None
+    rows.append(row("P1", "(?<=ab)c", ["-fno-long-lookaround-dfa"], "<build/pcrec accepts the deny; engine vm>", "-", "pcrec",
+                    "exit 0, engine vm", "exit %d engine %s" % (rc, eng), eng, rc == 0 and eng == "vm"))
     for n, (pat, flg) in enumerate([("a(?=bc)", []), ("(?<=ab)c", []), ("x(?<=a|bc)y", ["-i"]),
                                     ("a(?=bc)", ["-e", "utf8"]), ("(a)(?=b)", []), ("(?<=ab)c|^d", [])]):
         # the two artifacts share one file name in two directories, so their text (and #include line) is
@@ -448,25 +475,21 @@ SIZE_CAP = 1000000
 
 
 def p9_band(N):
-    # extract 3.6: "N <= 21 dfa; N = 22..31 the emitted-size cap; N >= 32 the state cap".
-    # RE-PINNED (manager ruling, D206 addendum 3, lane u3s3fix): the product's 16,384-cell budget declines every
-    # N >= 12 under the lever (N=12 needs 18,208 cells; the extract's size and state bands lie above it), so
-    # N >= 12 is the DECLINE band: today's artifact on auto, today's refusal on --engine=dfa.
-    return "dfa" if N <= 11 else "declined"
+    # extract P9 (re-cut): the product's DFA is DECLINED when it crosses the cells budget or any other DFA-side limit
+    # (limits.md 3.3.4a para 2). N >= 22: the DFA artifact is over the 1,000,000-byte emitted-size cap (extract 3.6's
+    # measured bands), so a DFA-side limit is crossed and the decline is REQUIRED. N <= 21: the spec does not say which
+    # N crosses the 16,384-cell budget (AMBIGUOUS): dfa or decline both hold.
+    return "either" if N <= 21 else "declined"
 
 
 def p9_rows():
     rows = []
     res = {}
     Ns = list(range(4, 41))
-    sizere = re.compile(r"^dfa over the emitted-size cap: (\d+) bytes \(limit (\d+)\) at pattern offset 0$")
-    refre = re.compile(r"^pcrec: pattern too large: (\d+) bytes of emitted C source \(limit (\d+), .*\).*\(pattern offset 0\)$", re.S)
-    statewhy = "dfa overflowed: >32000 states at pattern offset 0"
-    staterefuse = "pcrec: pattern too complex for the DFA engine (>32000 states; try --engine=vm) (pattern offset 0)"
 
     def comp(N, eo):
         pat = cases.SIZE_TMPL % (N, N, N)
-        return (N, eo), lib.compile_case(BUILD, WORK, "p9_%d_%s" % (N, eo[9:]), pat, [], "lever", eo, timeout=300)
+        return (N, eo), lib.compile_case(BUILD, WORK, "p9_%d_%s" % (N, eo[9:]), pat, [], "default", eo, timeout=300)
     with ThreadPoolExecutor(jobs) as ex:
         for k, c in ex.map(lambda t: comp(*t), [(N, eo) for N in Ns for eo in ("--engine=auto", "--engine=dfa")]):
             res[k] = c
@@ -476,46 +499,36 @@ def p9_rows():
         cd = res[(N, "--engine=dfa")]
         band = p9_band(N)
         # ---- --engine=auto
-        if band == "dfa":
-            exp = "exit 0, engine dfa"
-            ok = ca.rc == 0 and ca.engine == "dfa"
-        elif band == "declined":
-            exp = "exit 0, engine vm, RX_ENGINE_SEL declined-lookaround-dfa, why 'lookaround DFA: N cells > budget 16384 at pattern offset 0'"
-            ok = bool(ca.rc == 0 and ca.engine == "vm" and ca.sel == "declined-lookaround-dfa"
-                      and re.match(r"^lookaround DFA: \d+ cells > budget 16384 at pattern offset 0$", ca.why or ""))
-        elif band == "size":
-            exp = ("exit 0, engine vm, RX_ENGINE_SEL size-cap-retry, RX_VM_PREFILTER none, why 'dfa over the emitted-size cap: N bytes "
-                   "(limit 1000000) at pattern offset 0' with N > 1000000")
-            m = sizere.match(ca.why or "")
-            ok = bool(ca.rc == 0 and ca.engine == "vm" and ca.sel == "size-cap-retry" and ca.prefilter == "none" and m
-                      and int(m.group(2)) == SIZE_CAP and int(m.group(1)) > SIZE_CAP)
+        dec_a = decline_ok(ca, "--engine=auto")
+        if band == "either":
+            exp = "exit 0, engine dfa; or the decline (vm, declined-lookaround-dfa, why 'lookaround DFA: ... at pattern offset 0')"
+            ok = bool(ca.rc == 0 and ca.engine == "dfa") or dec_a
+            if dec_a:
+                AMBIG["decline"] += 1
         else:
-            exp = "exit 0, engine vm, why '%s'" % statewhy
-            ok = ca.rc == 0 and ca.engine == "vm" and ca.why == statewhy
+            exp = "exit 0, engine vm, RX_ENGINE_SEL declined-lookaround-dfa, why 'lookaround DFA: ... at pattern offset 0' (never a size-cap-retry or 'dfa overflowed')"
+            ok = dec_a
         obs = ("refuse: " + ca.err.split("\n")[-1][:160]) if ca.rc else "%s sel=%s prefilter=%s why=%s" % (ca.engine, ca.sel, ca.prefilter, ca.why)
-        rows.append(row("P9", pat, ["--engine=auto"], "<engine>", "-", "lever", exp, obs, ca.engine, ok, "N=%d band=%s" % (N, band)))
+        rows.append(row("P9", pat, ["--engine=auto"], "<engine>", "-", "default", exp, obs, ca.engine, ok, "N=%d band=%s" % (N, band)))
         # ---- --engine=dfa
         last = cd.err.strip().split("\n")[-1]
-        rm = refre.match(last)
-        if band == "dfa":
-            exp = "exit 0, engine dfa"
-            ok = cd.rc == 0 and cd.engine == "dfa"
-        elif band == "declined":
-            exp = "refused exit 1: pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset 0)"
-            ok = cd.rc == 1 and not cd.outfile and last == "pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset 0)"
-        elif band == "size":
-            exp = "refused exit 1: pcrec: pattern too large: N bytes of emitted C source (limit 1000000, ...) ... (pattern offset 0), N > 1000000"
-            ok = cd.rc == 1 and not cd.outfile and bool(rm) and int(rm.group(2)) == SIZE_CAP and int(rm.group(1)) > SIZE_CAP
+        dec_d = decline_ok(cd, "--engine=dfa")
+        if band == "either":
+            exp = "exit 0, engine dfa; or refused exit 1 as the deny refuses: pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset 0)"
+            ok = bool(cd.rc == 0 and cd.engine == "dfa") or dec_d
+            if dec_d:
+                AMBIG["decline"] += 1
         else:
-            exp = "refused exit 1: " + staterefuse
-            ok = cd.rc == 1 and not cd.outfile and last == staterefuse
+            exp = "refused exit 1 as the deny refuses: pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset 0)"
+            ok = dec_d
         obs = ("refuse(rc=%d): " % cd.rc + last[:200]) if cd.rc else "%s" % cd.engine
-        rows.append(row("P9", pat, ["--engine=dfa"], "<engine/refusal>", "-", "lever", exp, obs, cd.engine, ok, "N=%d band=%s" % (N, band)))
-        # ---- answers on every artifact that exists
+        rows.append(row("P9", pat, ["--engine=dfa"], "<engine/refusal>", "-", "default", exp, obs, cd.engine, ok, "N=%d band=%s" % (N, band)))
+        # ---- answers on every artifact that exists (a declined VM artifact may give up where the DFA would answer:
+        # tuning.md 2.57 para 2; never a wrong answer)
         for tag, c in (("auto", ca), ("dfa", cd)):
             if c.binary is None:
                 continue
-            giveup_ok = (tag == "auto" and band == "size" and c.engine == "vm")
+            giveup_ok = (c.engine == "vm")
             p2 = lib.P2(pat)
             rnd = random.Random(N)
             subj = []
@@ -532,20 +545,20 @@ def p9_rows():
                     GIVEUPS["cells"] += 1
                     GIVEUPS["giveups"] += o.startswith("g")
                 good = e == o or (giveup_ok and o.startswith("g") and not e.startswith("e"))
-                rows.append(row("P9", pat, ["--engine=" + tag], esc(b), f, "lever", e, o, c.engine, good,
-                                "N=%d%s" % (N, " (size-band vm: give-up allowed)" if giveup_ok and o.startswith("g") else "")))
+                rows.append(row("P9", pat, ["--engine=" + tag], esc(b), f, "default", e, o, c.engine, good,
+                                "N=%d%s" % (N, " (vm: give-up allowed)" if giveup_ok and o.startswith("g") else "")))
             p2.free()
-    # default (no lever) contrast, size band and state band
+    # the deny contrast (the VM side), size band and state band: answers only
     for N in (24, 32):
         pat = cases.SIZE_TMPL % (N, N, N)
-        c = lib.compile_case(BUILD, WORK, "p9d%d" % N, pat, [], "default", None, timeout=300)
+        c = lib.compile_case(BUILD, WORK, "p9d%d" % N, pat, [], "deny", None, timeout=300)
         p2 = lib.P2(pat)
         items = [(b"x" * (N + 1) + b"b", 0), (b"x" * (N - 1) + b"bd", 0)]
         exp = [p2.match(b, f) for b, f in items]
         obs = lib.run_subjects(c, items) if c.binary else ["refused"] * 2
         for (b, f), e, o in zip(items, exp, obs):
             good = e == o
-            rows.append(row("P9", pat, [], esc(b), f, "default", e, o, c.engine, good, "N=%d default contrast" % N))
+            rows.append(row("P9", pat, [], esc(b), f, "deny", e, o, c.engine, good, "N=%d deny contrast" % N))
         p2.free()
     return rows
 
@@ -628,8 +641,10 @@ def main():
         for k, (n, b) in sorted(cnt.items()):
             f.write("%s\t%d\t%d\n" % (k, n, b))
         f.write("TOTAL\t%d\t%d\n" % (len(allrows), sum(b for _, b in cnt.values())))
+        if AMBIG["decline"]:
+            f.write("# AMBIG: %d cells hold only because limits.md 3.3.4a does not say which compile crosses the cells budget\n" % AMBIG["decline"])
         if GIVEUPS["cells"]:
-            f.write("# P9 size-band vm answer cells that were a give-up: %d of %d (a give-up is allowed per subject; "
+            f.write("# P9 vm answer cells that were a give-up: %d of %d (a give-up is allowed per subject; "
                     "all of them is not a floor yet -- the extract states none)\n" % (GIVEUPS["giveups"], GIVEUPS["cells"]))
     print("cells %d, not holding %d%s" % (len(allrows), len(bad),
           ", harness errors %d%s" % (len(HARNESS_ROWS), " (ABORTED early)" if ABORT.is_set() else "")

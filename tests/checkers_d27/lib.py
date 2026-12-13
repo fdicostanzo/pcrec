@@ -85,7 +85,7 @@ class Compiled:
     pass
 
 def compile_case(build, work, key, pat, flags, mode, engopt, timeout=180):
-    """compile pattern in `mode` ('lever'|'default'). returns Compiled with .rc, .err, .engine, .why, .scan, .binary
+    """compile pattern in `mode` ('default' = no flag | 'deny' = -fno-long-lookaround-dfa). returns Compiled with .rc, .err, .engine, .why, .scan, .binary
     and .broken: None, or why the outcome is neither a clean artifact (rc 0) nor a clean refusal (rc 1): a crash or
     odd exit code, a timeout, rc 0 without its artifact or RX_ENGINE, emitted C that gcc rejects. A broken compile
     NEVER holds a cell, whatever the cell expects (r187 F1)."""
@@ -93,8 +93,8 @@ def compile_case(build, work, key, pat, flags, mode, engopt, timeout=180):
     c.broken = None
     cfile = os.path.join(work, key + ".c")
     cmd = ["nice", "-n", "19", os.path.join(build, "pcrec-harness"), "-p", "rx", "--features", "all"]
-    if mode == "lever":
-        cmd.append("--harness=product")
+    if mode == "deny":
+        cmd.append("-fno-long-lookaround-dfa")
     cmd += list(flags)
     if engopt:
         cmd.append(engopt)

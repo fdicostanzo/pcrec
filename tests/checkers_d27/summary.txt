@@ -1,4 +1,4 @@
-P1	7	0
+P1	9	0
 P10	10048	0
 P11	258	0
 P11-ok	25948	0
@@ -29,4 +29,6 @@ W3.5	17	0
 W3.6	25	0
 W3.7	92	0
 W3.8	907	0
-TOTAL	141566	0
+TOTAL	141568	0
+# AMBIG: 28 cells hold only because limits.md 3.3.4a does not say which compile crosses the cells budget
+# P9 vm answer cells that were a give-up: 0 of 2958 (a give-up is allowed per subject; all of them is not a floor yet -- the extract states none)
