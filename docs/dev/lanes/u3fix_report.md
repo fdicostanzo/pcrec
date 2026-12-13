@@ -145,9 +145,10 @@ Branch `lane/u3fix` at the commit carrying this report (last code commit e37fd7e
 FIX-NOW/DOC item and FREEZE NOTE item done except the manager's own (F5 inbox line; F19-F22 plan rows). K190 FIXED
 (full class, R-1). abi 116. Identity gate self-pinned at 694f4ecbe: the manager re-pins (A)/(B) to the landing merge.
 
-Owed (queued, not waited for): 100-main-u3fix-test (red EXPECTED on test-checkers-d27 only), -mechbind, -axes (all
-three not-before 01:00), -reach (re-queued after the S4022 fix). Done and read: -sweep (GREEN), -floorsmeas,
--pfaxes-base/-tip, -stderrbisect.
+Owed (queued, not waited for): 100-main-u3fix-test (red EXPECTED on test-checkers-d27 only),
+100-main-u3fix-mechbind, 100-main-u3fix-axes (all three not-before 01:00), 100-main-u3fix-reach (re-queued after
+the S4022 fix). Done and read: 100-main-u3fix-sweep (GREEN vs a5d3b4417), 100-main-u3fix-floorsmeas,
+100-main-u3fix-pfaxes-base/-tip, 100-main-u3fix-stderrbisect.
 
 At landing: known_issues.md K190 conflicts trivially with main's OPEN K190 entry (keep FIXED). For the blinded lane:
 docs/design/checkers/checkers_d27_extract.md (P10) still describes the old WHY rule (not edited, D27).
