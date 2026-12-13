@@ -23,17 +23,7 @@ suite's failure message had each drifted. Those are now a pointer, a pointer,
 and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
-- **`rx_info.abi` is `117` on every artifact today ([CHECKERS] U3 step 4b, the lookaround default flip, lane u3flip
-  2026-12-13; 116 -> 117, provisional until the landing assigns it; `match_api.md` §1, §6¶17; `tuning.md` §2.32, §2.57).**
-  THE CHECKER PRODUCT BY DEFAULT: a lookaround the lowering table's row 2 admits (capture-, assertion-, cut- and
-  reference-free body, every repeat bounded) is hosted on the DFA without the test-only lever, so every such
-  pattern moves VM -> DFA (or declines within the cells budget). The bump is owed under D207 for two INTERFACE
-  items the public compiler had never emitted: the priming walk's file-scope declarations (`<prefix>_prime_<side>`
-  and its `_class`/`_next`/`_sync` tables, 3d-A's, until now lever-only) and the `<PREFIX>_ENGINE_SEL` value
-  `"declined-lookaround-dfa"` on a default artifact. Every other artifact moves in the abi digits only.
-  `-fno-long-lookaround-dfa` restores the base's bytes but the number. No answer moves.
-
-- **`rx_info.abi` was `116` on every artifact (R-48 NEON V unit N2, lane neonn2 2026-12-11; 115 -> 116,
+- **`rx_info.abi` is `116` on every artifact today (R-48 NEON V unit N2, lane neonn2 2026-12-11; 115 -> 116,
   provisional until the landing assigns it; `match_api.md` §6.3.10¶4, ¶8, ¶15, §10.7¶4; `tuning.md` §2.43¶3a;
   `registry.md` §6¶8a).** THE VECTOR SPAN AT THE arm64 LEVEL: at `-fmemfn-simd=armv8-a` a long window span of one
   byte set (the vector span's stretches) is tested 16 bytes per step by NEON table lookups. Only armv8-a SIMD-on
