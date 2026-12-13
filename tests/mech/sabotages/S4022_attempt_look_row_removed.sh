@@ -13,7 +13,8 @@ SAB_FILE="src/opt/select_engine.c"
 SAB_SUITES="core"
 SAB_DESC='the `attempt-look` row deleted from analyses[]: a BOT-family pattern with a product lookbehind is admitted to ENG_ATTEMPT again (R2)'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4022."
-SAB_REACH_POP='tests/core/run_core_tests.sh|^[(][?]<=ab[)]c[|]\^d$|1'
+# u3fix (K190): the attempt-look rows carry a want field (`-` = the deny's bytes), so the row ends ` -`.
+SAB_REACH_POP='tests/core/run_core_tests.sh|^[(][?]<=ab[)]c[|]\^d -$|1'
 SAB_COUNT=1
 SAB_BEFORE='    { "attempt-look", forces_attempt_look, true, true },'
 SAB_AFTER='    /* SABOTAGE S4022: the attempt-look row removed */'
