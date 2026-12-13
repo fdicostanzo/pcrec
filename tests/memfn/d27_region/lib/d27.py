@@ -406,18 +406,30 @@ def check_artifact_text(cid, path, P, t, pat, emit_main):
     # a family target
     check(gval is not None and gval > 0, c + '/guarded-nonzero', 'match_api.md §6.3.10¶9, limits.md §8.3¶3',
           'nonzero at a target with a family', g)
-    ntok = 0 if forms == 'none' else len(forms.split(','))
-    # limits.md §8.3¶3: target text <= 700, each vrun row <= 2,400 (w16) / 2,800 (w32).
-    # Ids are opaque (¶4), so each FORMS token is allowed both rows' bounds.
-    bound = 700 + ntok * (2400 + 2800)
+    toks = [] if forms == 'none' else forms.split(',')
+    # limits.md §8.3¶3 (re-derived at R-48 unit N3 from the amended paragraph): the target's
+    # text <= 700, added once, and each WHOLE token's bound from the paragraph's own list (a
+    # caller bounds the stamp "without parsing an id": split at `,`, look the token up). A
+    # token the list does not name has no bound: a failure, never a guess.
+    tok_bound = {'vrun@w16': 2400, 'vrun@w32': 2800, 'vrun@w32+w16': 5200,
+                 'span-vector@w32': 1700, 'span-vector@q16': 1300}
+    unknown = [x for x in toks if x not in tok_bound]
+    check(not unknown, c + '/forms-token-bounded', 'limits.md §8.3¶3',
+          'every MEMFN_FORMS token has a bound in the paragraph\'s list', ','.join(unknown) or forms)
+    bound = 700 + sum(tok_bound.get(x, 0) for x in toks)
     check(gval is not None and gval <= bound, c + '/guarded-bound', 'limits.md §8.3¶3',
-          'SIMD_GUARDED_BYTES <= 700 + 5,200 per MEMFN_FORMS token (%d)' % bound, str(gval))
+          'SIMD_GUARDED_BYTES <= 700 + each MEMFN_FORMS token\'s bound (%d)' % bound, str(gval))
     if t.family == 'amd64' and t.name == 'x86-64':
         check('w32' not in forms, c + '/no-w32-at-baseline', 'match_api.md §6.3.10¶4',
               'the 32-byte level is x86-64-v3\'s, never the baseline\'s', forms)
     if t.family != 'amd64':
-        check(forms == 'none', c + '/forms-none-other-family', 'tuning.md §2.43¶3a',
-              'no level is admitted outside amd64 (16-byte: x86-64, 32-byte: x86-64-v3)', forms)
+        # match_api.md §6.3.10¶4 (amended at R-48 N2): the levels are the target's admitted
+        # levels THAT THE FORM SERVES: "`vrun` at `armv8-a` reads `none`; the vector span there
+        # reads `span-vector@q16`" (re-aimed at R-48 unit N3 from the old tuning.md §2.43¶3a
+        # sentence "no level outside amd64", which N2 amended).
+        check(all(x == 'span-vector@q16' for x in toks), c + '/forms-other-family',
+              'match_api.md §6.3.10¶4',
+              'outside amd64 MEMFN_FORMS is "none" or span-vector@q16 tokens only (vrun reads none)', forms)
     # ¶15 the guard
     check(T.guard is not None, c + '/guard-present', 'match_api.md §6.3.10¶15',
           'the family guard (#if .. #error) is present', 'errors=%s' % T.errors)
@@ -867,8 +879,16 @@ def main():
     opts = ['-O2'] if QUICK else ['-O0', '-O2']
     if QUICK:
         compilers = compilers[:1]
-    cpu_avx2 = 'avx2' in open('/proc/cpuinfo').read()
+    # no /proc on Darwin (R-48 unit N3 ran this on the Mac): no file, no avx2 claim
+    cpu_avx2 = os.path.exists('/proc/cpuinfo') and 'avx2' in open('/proc/cpuinfo').read()
     runnable = [t for t in canon if t.family == '' or t.name != 'x86-64-v3' or cpu_avx2]
+    # never a silent drop (blinded review d27chk, 2026-12-12; K35): a host with no /proc or no avx2 runs
+    # fewer targets, and says so per target
+    for t in canon:
+        if t not in runnable:
+            print('SKIPPED: target %s not runnable on this host (%s); its run and deny-gen halves are not checked'
+                  % (t.name, 'no /proc/cpuinfo' if not os.path.exists('/proc/cpuinfo') else 'cpu lacks avx2'),
+                  flush=True)
     work = []
     for p in pats:
         for t in runnable:

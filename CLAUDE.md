@@ -13,7 +13,7 @@ see its APPROACH.md — dependencies live THERE, never here). Their paths
 per box: the Linux dev box (pcrec@192.168.1.17, since 2026-10-07)
 /home/pcrec/projects/{pcrec,pcrec-bench}; ubuntubudu
 /home/duxevents/{pcrec,pcrec-bench}; the Mac
-/Users/fdicostanzo/{pcrec,pcrec-bench}. The ONE allowed place outside them is the temp root
+/Users/claude/{pcrec,pcrec-bench} (Frank 2026-12-12: all session work on the Mac stays in the `claude` user's home; /Users/fdicostanzo is his own, untouched). The ONE allowed place outside them is the temp root
 `$PCREC_TMPDIR` (default `/var/tmp/pcrec-<user>`, scripts/tmpdir.sh; Frank
 2026-10-28: /tmp is a small RAM tmpfs and is not used). Do not create, modify,
 or delete files anywhere else on this machine — no other directories, no

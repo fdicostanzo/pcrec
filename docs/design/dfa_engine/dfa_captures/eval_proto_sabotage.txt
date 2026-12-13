@@ -1,0 +1,6 @@
+## PROTO_SAB=noop (maxlen 5)
+# patterns 70  with mismatches: moore 18  write-once 18
+18
+## PROTO_SAB=late (maxlen 5)
+# patterns 70  with mismatches: moore 18  write-once 18
+18

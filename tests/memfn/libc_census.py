@@ -131,10 +131,10 @@ def sampled(pattern, modulus, salt):
 # N2's q16 row (the V span stretch at armv8-a) clears it. The aarch64 floor is
 # the count measured at N2 on the Mac (6 movers of 1606 artifacts, gcc-16,
 # 2026-12-11) less a margin of 2; x86 keeps 1.
-import platform  # noqa: E402
-_ARM = platform.machine().lower() in ('arm64', 'aarch64')
-ON_FLAG = '-fmemfn-simd=armv8-a' if _ARM else '-fmemfn-simd'  # x86: unchanged (bare)
-MOVERS_FLOOR = 4 if _ARM else 1
+# Per HOST FAMILY (the ONE probe, target_text.host_family: r224 SLOT-4, N3), set in main:
+ON_FLAG_OF = {'arm64': '-fmemfn-simd=armv8-a', 'amd64': '-fmemfn-simd'}   # x86: unchanged (bare)
+MOVERS_FLOOR_OF = {'arm64': 4, 'amd64': 1}
+ON_FLAG = MOVERS_FLOOR = None
 # [COMPOUND] a compound artifact's .c also holds its PARTS, each with its own
 # stamp lines under `<prefix>__<role>` (match_api.md §3.7¶1: not contract). An
 # artifact prefix never contains `__` (the namespace table's `parts` row,
@@ -267,6 +267,11 @@ def main():
                     help='the default stream only (a sabotage solo)')
     a = ap.parse_args()
     _, targets = target_text.read_table(a.levels)
+    global ON_FLAG, MOVERS_FLOOR
+    host = target_text.host_family(a.levels)
+    if host not in ON_FLAG_OF:
+        sys.exit('libc_census: host family %s has no ON_FLAG_OF / MOVERS_FLOOR_OF row' % host)
+    ON_FLAG, MOVERS_FLOOR = ON_FLAG_OF[host], MOVERS_FLOOR_OF[host]
     floors = dict((k, int(v)) for k, v in (f.split('=', 1) for f in a.floor))
 
     sys.path.insert(0, os.path.join(a.tree, 'scripts'))
