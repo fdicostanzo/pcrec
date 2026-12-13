@@ -218,6 +218,8 @@ The manager files these with the bench. Each needs an INTERLEAVED arm order, the
 
 ## STATE AT HANDOFF
 
+OWED: none
+
 - Last ruling applied: none. The rulings file `docs/dev/lanes/u3untri_rulings.md` was empty at every read.
 - Owed runs: none from this lane. The re-runs above are requests for the bench, filed by the manager.
 - Evidence lives in scratch only (lost at cleanup): `$PCREC_TMPDIR/scratch/u3untri/`.
