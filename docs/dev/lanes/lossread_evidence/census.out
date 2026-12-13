@@ -1,0 +1,9 @@
+70 patterns; 22 with a scalar class-table start scan: balanced-parens-rec doubled-word dup-param-detect float-literal-bound high-byte-run nested-comment-rec phone-palindrome-6 quoted-delim-match tag-depth3-bound tag-pair-match wild-codegrammar-json-constant wild-codegrammar-json-number-extended wild-datetime-datefinder-alternation wild-logparse-quotedstring-grok wild-logparse-quotedstring-noatomic wild-logparse-syslogbase-expanded wild-logparse-winpath-grok wild-secrets-username-password-pair wild-semdiv-empty-alt-repeat-pcre2 wild-waf-crs-942140-dbnames wild-waf-crs-942160-sleep-benchmark wild-waf-crs-942270-union-select
+10 one-attempt: email-nested-plus ipv4-near-miss logparse-atomic logparse-atomic-removed uuid-near-miss wild-datetime-moment-iso8601 wild-validator-email-owasp wild-validator-ipv4-owasp wild-validator-us-zip-owasp winpath-near-miss
+C1 cells 2 engine-cells 3 worst x11.118 mass 5.49
+C2 cells 11 engine-cells 30 worst x25.118 mass 23.37
+C3 cells 2 engine-cells 4 worst x35.692 mass 9.17
+C4 cells 4 engine-cells 5 worst x18.701 mass 7.89
+C5 cells 2 engine-cells 5 worst x9.960 mass 5.22
+C6 cells 2 engine-cells 4 worst x5.657 mass 2.88
+C7 cells 8 engine-cells 11 worst x1.991 mass 4.20

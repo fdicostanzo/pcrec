@@ -1,0 +1,4 @@
+#!/bin/bash
+for x in "iso wild-datetime-moment-iso8601 t-trim-match-60k" "email wild-validator-email-owasp t-evil-match-60k" "logrm logparse-atomic-removed t-hyb-logline-16k" "dbnames wild-waf-crs-942140-dbnames t-1m" "hibyte high-byte-run t-1m" "datefinder wild-datetime-datefinder-alternation t-1m" "union wild-waf-crs-942270-union-select t-tail-txt-1m" "union1m wild-waf-crs-942270-union-select t-1m" "foofoobar wild-semdiv-altorder-foo-foobar-rustregex t-tail-txt-1m" "concat wild-waf-crs-942360-concat-sqli t-1m" "quoted quoted-delim-match t-tail-txt-1m" "quoted1m quoted-delim-match t-1m" "tar file-ext-order t-tail-txt-1m" "pwd pwd-strength-chain t-evil-match-60k" "kw keyword-prefix-order t-1m" "ghpat wild-secrets-github-pat t-qs-1m" "sleep wild-waf-crs-942160-sleep-benchmark t-1m"; do
+ set -- $x; echo "=== $1 $2 $3"; /var/tmp/pcrec-pcrec/scratch/lossread/cg.sh $1 /home/pcrec/projects/pcrec-bench/bench/capability/patterns/$2.rx $3 2>&1 | cut -c1-220
+done
