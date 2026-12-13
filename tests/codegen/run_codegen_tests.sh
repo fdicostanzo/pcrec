@@ -1524,6 +1524,12 @@ while IFS=$'\t' read -r nm pat extra decl; do
     # `residlbbref` were `(?<=ab)(?<=b)c` and `(a)(?<=a)\1`; their second /
     # only lookbehind is two characters wide now, which keeps the call-site
     # count each row declares.
+    # [CHECKERS] U3 step 4 (the default flip): a multi-character lookbehind
+    # whose body row 2 admits is the DFA's checker product by default, which
+    # calls no back_step either; the eight VM-seam rows that are such bodies
+    # carry the row's deny `-fno-long-lookaround-dfa` (tuning.md §2.57) to
+    # stay on the VM lowering they witness (residlbbref and residlbcall stay
+    # on the VM by their backreference and call).
     #
     # [UTF-VALID] THE SUBJECT VALIDATOR `<prefix>_valid_upto` IS IN EVERY
     # ARTIFACT (next_pos's status), so every row declares it, at 0 call sites
@@ -1546,15 +1552,15 @@ residbref1	(a|b)\1	--features backrefs	next_pos:0,span_match:1,valid_upto:0
 residbref3	(a)(b)\2\1\2	--features backrefs	next_pos:0,span_match:3,valid_upto:0
 residbrefci	(?i:(a))(?i:\1)	--features backrefs,modifiers	next_pos:0,span_match_caseless:1,valid_upto:0
 residbrefboth	(a)\1(?i:\1)	--features backrefs,modifiers	next_pos:0,span_match:1,span_match_caseless:1,valid_upto:0
-residlb1	(?<=ab)c	--features lookaround	next_pos:0,back_step:1,valid_upto:0
-residlb2	(?<=a|bc)x	--features lookaround	next_pos:0,back_step:2,valid_upto:0
-residlb3	(?<=a|bc|def)x	--features lookaround	next_pos:0,back_step:3,valid_upto:0
-residlbneg	(?<!ab|cd)x	--features lookaround	next_pos:0,back_step:2,valid_upto:0
-residlbna	(?<*a|bc)x	--features lookaround	next_pos:0,back_step:2,valid_upto:0
-residlbtwo	(?<=ab)(?<=xb)c	--features lookaround	next_pos:0,back_step:2,valid_upto:0
+residlb1	(?<=ab)c	--features lookaround -fno-long-lookaround-dfa	next_pos:0,back_step:1,valid_upto:0
+residlb2	(?<=a|bc)x	--features lookaround -fno-long-lookaround-dfa	next_pos:0,back_step:2,valid_upto:0
+residlb3	(?<=a|bc|def)x	--features lookaround -fno-long-lookaround-dfa	next_pos:0,back_step:3,valid_upto:0
+residlbneg	(?<!ab|cd)x	--features lookaround -fno-long-lookaround-dfa	next_pos:0,back_step:2,valid_upto:0
+residlbna	(?<*a|bc)x	--features lookaround -fno-long-lookaround-dfa	next_pos:0,back_step:2,valid_upto:0
+residlbtwo	(?<=ab)(?<=xb)c	--features lookaround -fno-long-lookaround-dfa	next_pos:0,back_step:2,valid_upto:0
 residlbbref	(a)(?<=aa)\1	--features backrefs,lookaround	next_pos:0,span_match:1,back_step:1,valid_upto:0
-residlbrange	(?<=a{1,2}|bc)x	--features lookaround	next_pos:0,back_step:3,fwd_step:1,valid_upto:0
-residlbrangeu8	(?<=a{1,2}|bc)x	--features lookaround -e utf8	next_pos:0,back_step:3,fwd_step:1,valid_upto:0
+residlbrange	(?<=a{1,2}|bc)x	--features lookaround -fno-long-lookaround-dfa	next_pos:0,back_step:3,fwd_step:1,valid_upto:0
+residlbrangeu8	(?<=a{1,2}|bc)x	--features lookaround -fno-long-lookaround-dfa -e utf8	next_pos:0,back_step:3,fwd_step:1,valid_upto:0
 residlbcall	^(?:(?<h>cd)){0}(?:(?<g>(?&h)e)){0}cde(?<=(?&g))$	--features all	next_pos:0,back_step:1,valid_upto:0
 residvar	^\${v}$	--features vars	next_pos:0,span_match:1,valid_upto:0
 residvarci	^(?i)\${v}$	--features vars,modifiers	next_pos:0,span_match_caseless:1,valid_upto:0
@@ -1664,7 +1670,9 @@ fi
 # of INLINE_RESID as a global symbol. POSITIVE CONTROL in the same object:
 # `rx_next_pos` IS global, so an `nm` that lists nothing cannot pass. The
 # population (byte/ucp/utf8, exact/caseless/back-step, backreference and
-# variable) is EXACT. Sabotage row S825 plants the export back.
+# variable) is EXACT. Sabotage row S825 plants the export back. The three
+# lookbehind rows carry the deny `-fno-long-lookaround-dfa` since [CHECKERS] U3
+# step 4 (by default their bodies are the DFA's checker product: no back-step).
 nm_glob() { nm -g --defined-only "$1" 2>/dev/null | awk '{print $NF}' | sed 's/^_//'; }
 exp_bad=0; exp_n=0
 while IFS=$'\t' read -r nm pat extra; do
@@ -1704,10 +1712,10 @@ expbref	(a|b)\1	--features backrefs
 expbrefci	(?i:(a))(?i:\1)	--features backrefs,modifiers
 expucpci	(?i:(.))(?i:\1)	--features all --ucp
 exputfci	(?i:(.))(?i:\1)	--features backrefs,modifiers -e utf8
-explb	(?<=ab)c	--features lookaround
-exputflb	(?<=ab)c	--features lookaround -e utf8
+explb	(?<=ab)c	--features lookaround -fno-long-lookaround-dfa
+exputflb	(?<=ab)c	--features lookaround -fno-long-lookaround-dfa -e utf8
 expvar	^${v}$	--features vars
-explbrange	(?<=a{1,2}|bc)x	--features lookaround
+explbrange	(?<=a{1,2}|bc)x	--features lookaround -fno-long-lookaround-dfa
 EOF
 if [ "$exp_n" -ne 8 ]; then
     bad "[LOSS-REVIEW c1]: $exp_n of 8 inline-seam export fixtures were checked — the population moved"
@@ -4006,18 +4014,18 @@ while IFS=';' read -r rs_name rs_pat rs_flags rs_want rs_calls_want rs_cal; do
     esac
     ok "[OPT-HYB-RESEED] $rs_name ('$rs_pat' $rs_flags): RX_VM_RESEED '${rs_want:-<absent>}'$( [ "$rs_calls_want" != "-" ] && echo ", $rs_calls_want prefilter call site(s) in the search loop")$( [ -n "$rs_cal" ] && echo ", calibration '$rs_cal'")"
 done <<'RSEOF'
-framed;(?<=a|é)x;-e utf8;adaptive;2;2 0 4 16 64
-frameless;(?<=é)x;-e utf8;adaptive;2;64 0 16 64 1024
-dense; (?=[a-z][a-z]);;adaptive-dense;2;1024 64 16 64 1024
-nonedense;[a-z](?=[a-z][a-z]);-e utf8;adaptive-dense;2;1024 64 16 64 1024
-nonesingle; (?=[a-z][a-z]);-e utf8;adaptive;2;64 0 16 64 1024
+framed;(?<=a|é)x;-e utf8 -fno-long-lookaround-dfa;adaptive;2;2 0 4 16 64
+frameless;(?<=é)x;-e utf8 -fno-long-lookaround-dfa;adaptive;2;64 0 16 64 1024
+dense; (?=[a-z][a-z]);-fno-long-lookaround-dfa;adaptive-dense;2;1024 64 16 64 1024
+nonedense;[a-z](?=[a-z][a-z]);-e utf8 -fno-long-lookaround-dfa;adaptive-dense;2;1024 64 16 64 1024
+nonesingle; (?=[a-z][a-z]);-e utf8 -fno-long-lookaround-dfa;adaptive;2;64 0 16 64 1024
 exact;(abc)d;;exact;1;
 exactclamp;a(b|c)+d;;exact;2;
 clamped;x*(?>a|ab)c|abcd;;clamped;2;
 anchored;^(?>a|ab): (.*)$;;anchored;1;
 gstart;\G(?>a|ab)c;;anchored;1;
 unbound;^(?>a|ab): (.*)$;-fno-vm-anchor-bound;adaptive-dense;2;64 16 4 16 64
-denied;(?<=é)x;-e utf8 -fno-hyb-reseed;fixed;1;
+denied;(?<=é)x;-e utf8 -fno-long-lookaround-dfa -fno-hyb-reseed;fixed;1;
 forcedvm;(?<=é)x;-e utf8 --engine=vm;;-;
 dfa;abc;;;-;
 RSEOF
@@ -4046,15 +4054,18 @@ for rs_name in anchored gstart; do
 done
 rs_s1="yx$(printf '%20000s' '' | tr ' ' y)"
 rs_s2="$(printf 'yx%.0s' $(seq 1 40))$(printf '%20000s' '' | tr ' ' y)"
+# [CHECKERS] U3 step 4: both arms carry the lookaround deny, which keeps the
+# witness a VM hybrid (by default its lookbehind is the DFA's checker product,
+# which has no retry to re-seed); the reseed rows above carry it likewise.
 for rs_f in default deny; do
-    rs_fl=""; [ "$rs_f" = deny ] && rs_fl="-fno-hyb-reseed"
+    rs_fl="-fno-long-lookaround-dfa"; [ "$rs_f" = deny ] && rs_fl="$rs_fl -fno-hyb-reseed"
     # shellcheck disable=SC2086
     if pcrec_run "$PCREC" --features all -p rx -e utf8 $rs_fl --step-budget=2000 --emit-main -o "$WORKDIR/rsb_$rs_f.c" --pattern '(?<=a|é)x' 2>/dev/null \
        && gen_cc "reseed budget $rs_f" "$CC" $GENCFLAGS -o "$WORKDIR/rsb_$rs_f" "$WORKDIR/rsb_$rs_f.c"; then
         eval "rs_o1_$rs_f=\"\$(gen_run 'reseed budget $rs_f sparse' \"\$WORKDIR/rsb_$rs_f\" \"\$rs_s1\" 2>/dev/null)\""
         eval "rs_o2_$rs_f=\"\$(gen_run 'reseed budget $rs_f dense' \"\$WORKDIR/rsb_$rs_f\" \"\$rs_s2\" 2>/dev/null)\""
     else
-        bad "[OPT-HYB-RESEED] budget arm: could not build the $rs_f witness '(?<=a|é)x' -e utf8 --step-budget=2000"
+        bad "[OPT-HYB-RESEED] budget arm: could not build the $rs_f witness '(?<=a|é)x' -e utf8 -fno-long-lookaround-dfa --step-budget=2000"
     fi
 done
 if [ "${rs_o1_deny:-}" = "steps" ] && [ "${rs_o2_deny:-}" = "steps" ]; then
