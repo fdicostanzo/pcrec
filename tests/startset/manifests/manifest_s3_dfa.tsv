@@ -61,15 +61,10 @@ tests/possessify/composition_d27.rxt:9603	--features all	283f3a5c42627c61292b
 tests/possessify/composition_d27.rxt:9723	--features all	283f3e612a5c622962
 tests/startset/dfahat.rxt:1074	--features all	5c625b612d7a5f5d5b612d7a302d395f5d7b302c33317d3d5c22283f3a5b5e5c225c5c5d7c5c5c2e292a5c22
 tests/startset/dfahat.rxt:1383	--features all	283f6d295c62283f3a61627c63642924
-tests/startset/dfahat.rxt:1416	--features all --encoding=utf8	283f3a283f3c3dc3a929617c5c627729
 tests/startset/dfahat.rxt:1479	--features all --encoding=utf8	5c62283f3a61627c6364295c62
 tests/startset/dfahat.rxt:1516	-i --features all --encoding=utf8	5c62283f3a61627c6364295c62
 tests/startset/dfahat.rxt:275	--features all	283f3a5c6261627c7829
 tests/startset/dfahat.rxt:316	--features all	283f3a5c4261627c7829
-tests/startset/dfahat.rxt:350	--features all	5c62283f3a283f3c3d626329647c7729
-tests/startset/dfahat.rxt:392	--features all	283f3c3d6162297a7c5c6277
-tests/startset/dfahat.rxt:437	--features all	5c62283f3c3d62632964
-tests/startset/dfahat.rxt:481	--features all	283f3c3d61626329647c5c6278
 tests/startset/dfahat.rxt:522	--features all	283f3a283f3c3d62283f3c3d6162296329647c5c627729
 tests/startset/dfahat.rxt:591	--features all	283f3a283f3c2161297a7c7729
 tests/startset/dfahat.rxt:626	--features all	283f3a283f3c215b61625d297a7c7729
@@ -91,13 +86,8 @@ tests/startset/reseed.rxt:117	--features all	283f3a5c62283f3c2161297c7878792961
 tests/startset/reseed.rxt:15	--features all	283f3a5c627c78792961
 tests/startset/reseed.rxt:152	--features all	283f3a61627a7c78283f3c3d5b61625d297c5c627a2979
 tests/startset/reseed.rxt:176	--features all	283f3a5c62283f3c216129617c615b78795d617c5c6261297a
-tests/startset/reseed.rxt:250	--features all	5c42283f3c3d62632964
 tests/startset/reseed.rxt:54	--features all	283f3a5c627c7a5b78795d2979
 tests/startset/reseed.rxt:86	--features all	283f3a20207c5c627c2078792979
 # pinregen k178tri: K178 never-match movers (accepted d3 records fall) (2026-12-06): +4 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
-tests/lookaround/product_never.rxt:22	--features lookaround	283f3c3d616229283f3c21622963
-tests/lookaround/product_never.rxt:37	--features lookaround	283f3c3d61626329283f3c21632964
-tests/lookaround/product_never.rxt:47	--features lookaround	283f3c3d615b62635d29283f3c215b62635d2978
-tests/lookaround/product_never.rxt:57	--features lookaround	283f3c3d616129283f3c21612978
 # pinregen (2026-12-11): +1 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
-tests/lookaround/d27_restart/lookbehind.rxt:134	--features lookaround	283f3c3d616129627c283f3c21612963
+# pinregen (2026-12-13): +0 rows (corpus, census_s1.py NO_BENCH=1), -11 gone (0 re-keyed same options and hex, 11 lost)
