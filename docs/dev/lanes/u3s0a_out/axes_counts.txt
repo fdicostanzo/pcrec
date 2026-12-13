@@ -1,0 +1,37 @@
+# island-file blocks under -fno-ctx-node: line pattern today_axis_engine predicted_class
+44	(*UCP)\\bfoo\\b	dfa	U-UNMOVED-DFA
+113	(*UCP)\\b\\w+\\b	dfa	U-UNMOVED-DFA
+186	(*UCP)\\B\\w\\B	dfa	U-UNMOVED-DFA
+254	(*UCP)\\w+\\b	dfa	U-UNMOVED-DFA
+324	(*UCP)\xc3\xa9\\b	dfa	U-UNMOVED-DFA
+393	(*UCP)\\b\\d+\\b	dfa	U-UNMOVED-DFA
+462	(*UCP)x\\B	dfa	U-UNMOVED-DFA
+533	(*UCP)\\bfoo\\b$	dfa	U-UNMOVED-DFA
+604	(*UCP)\\bfoo\\b\\z	dfa	U-UNMOVED-DFA
+675	(*UCP)(?m)\\bfoo$	dfa	U-UNMOVED-DFA
+747	(*UCP)(?:\\bab|cd\\b)	dfa	U-UNMOVED-DFA
+819	(*UCP)\\b\\p{Greek}+\\b	dfa	U-UNMOVED-DFA
+888	(*UCP)(?i)\\bstra\\w+e\\b	dfa	U-UNMOVED-DFA
+959	(*UCP)\\b\\w*	dfa	U-UNMOVED-DFA
+1026	(*UCP)\\b(?:|\\w+)	dfa	U-UNMOVED-DFA
+1093	(*UCP)\\b\\w*?	dfa	U-UNMOVED-DFA
+1158	(*UCP)\\b	dfa	U-UNMOVED-DFA
+1222	(*UCP)\\B	dfa	U-UNMOVED-DFA
+1284	(*UCP)(?<=\\$)\\d+\\b	refused	I-ISLAND-P11
+1353	(*UCP).\\b.	dfa	U-UNMOVED-DFA
+1426	(*UCP)\\b\\S+\\b	dfa	U-UNMOVED-DFA
+
+# engine-dfa-corpus blocks: (today axis engine, predicted class) -> blocks
+dfa	U-UNMOVED-DFA	4048
+refused	A-AMBIG-NONATOMIC-OR-ALPHA-SPELLING	46
+refused	C-DECLINE-LOWERBOUND	2
+refused	E-CAPTURE-ADVICE	32
+refused	E-REFUSAL-TO-ARTIFACT	742
+refused	E-REFUSED-UNCHANGED	34
+refused	E-TEXT-MOVES-TO-OTHER-NODE	17
+refused	S-SHAPE-A-ATTEMPT-VM	1
+refused	U-REFUSED-UNCHANGED	3166
+
+blocks refused today (--engine=dfa): 4040
+blocks predicted refusal->artifact: 742 ; ambiguous refused blocks: 46
+blocks predicted still refused: 3298 (range 3252..3298 with ambiguous resolved)
