@@ -1,0 +1,12 @@
+-- stream: c-default --
+  population=8088 both_ok(reach)=7418 both_refuse=670 movers=0 asymmetric=0
+-- stream: emit-ir-auto --
+  population=8088 both_ok(reach)=8088 both_refuse=0 movers=3568 asymmetric=0
+-- stream: emit-ir-auto[-fno-prefilter] --
+  population=8088 both_ok(reach)=8088 both_refuse=0 movers=3568 asymmetric=0
+-- stream: emit-ir-auto[-fprefilter] --
+  population=8088 both_ok(reach)=8088 both_refuse=0 movers=0 asymmetric=0
+-- stream: emit-ir-auto[-fno-prefilter-collapse] --
+  population=8088 both_ok(reach)=8088 both_refuse=0 movers=3568 asymmetric=0
+-- stream: stderr --
+  population=8088 both_ok(reach)=8088 both_refuse=0 movers=0 asymmetric=0

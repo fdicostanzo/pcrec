@@ -1,0 +1,54 @@
+=== base
+FAIL K188 abc :: rc=1 pcrec: --emit-ir lists a VM program; this pattern compiles to the DFA engine because every capture slot it promises is permanently UNSET (a zero-count repeat, reached only through a call). Pass --engine=vm for the VM program (pattern offset 0)
+PASS K188 (a){0}b
+PASS K188 never-match
+PASS override live (a)b
+PASS override dead+node
+=== subject
+PASS K188 abc
+PASS K188 (a){0}b
+PASS K188 never-match
+PASS override live (a)b
+PASS override dead+node
+=== plant:P1-emitir-dead-always
+FAIL K188 abc :: rc=1 pcrec: --emit-ir lists a VM program; this pattern compiles to the DFA engine because every capture slot it promises is permanently UNSET (a zero-count repeat, reached only through a call). Pass --engine=vm for the VM program (pattern offset 0)
+PASS K188 (a){0}b
+PASS K188 never-match
+PASS override live (a)b
+PASS override dead+node
+=== plant:P2-verdict-unwritten
+PASS K188 abc
+FAIL K188 (a){0}b :: rc=1 pcrec: --emit-ir lists a VM program; this pattern compiles to the DFA engine because it promises no capture slots and nothing in it needs the VM. Pass --engine=vm for the VM program (pattern offset 0)
+PASS K188 never-match
+PASS override live (a)b
+PASS override dead+node
+=== plant:P3-override-old-spelling
+PASS K188 abc
+PASS K188 (a){0}b
+PASS K188 never-match
+PASS override live (a)b
+PASS override dead+node
+=== plant:P4-island-old-spelling
+PASS K188 abc
+PASS K188 (a){0}b
+PASS K188 never-match
+PASS override live (a)b
+PASS override dead+node
+=== plant:P5-none-reads-dead
+FAIL K188 abc :: rc=1 pcrec: --emit-ir lists a VM program; this pattern compiles to the DFA engine because every capture slot it promises is permanently UNSET (a zero-count repeat, reached only through a call). Pass --engine=vm for the VM program (pattern offset 0)
+PASS K188 (a){0}b
+PASS K188 never-match
+PASS override live (a)b
+PASS override dead+node
+=== plant:P6-override-never-captures
+PASS K188 abc
+PASS K188 (a){0}b
+PASS K188 never-match
+FAIL override live (a)b :: rc=1 pcrec: capture group requires the VM engine, which --engine=dfa excludes (pattern offset 0)
+PASS override dead+node
+=== plant:P7-island-never-captures
+PASS K188 abc
+PASS K188 (a){0}b
+PASS K188 never-match
+PASS override live (a)b
+PASS override dead+node
