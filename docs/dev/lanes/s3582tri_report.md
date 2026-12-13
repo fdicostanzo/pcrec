@@ -33,3 +33,4 @@ none dispatched (push blocked; `git ls-remote origin 'refs/heads/cloud/*/*s3582*
 ## STATE AT HANDOFF
 Rulings applied: none. Fix committed locally on lane/s3582tri (47ca57ef4), unpushed. Next: manager either pushes with
 --no-verify (test-only python change) or builds, then `scripts/cloudrun --owner s3582tri --kind mechrows --rows S3582,S3583 --ref <sha>`.
+OWED: none (cloud validation not dispatched: push blocked by pre-push strict; see Validation)
