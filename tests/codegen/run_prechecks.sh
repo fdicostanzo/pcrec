@@ -1866,7 +1866,7 @@ a.?b%-e byte%2%2%[REQ-HANDOFF-L1] a BYTE landmark b, after a and an optional byt
 (?<=e{10})eeeeeqzx%-e byte --engine=vm%-10%-10%span_arms L3 (under --engine=vm, review r65 A): e{10} is ten bytes before every match, the run e^15 qzx begins there
 (?<=éa)bc%-e utf8 --engine=vm%-3%-3%span_arms L3 (D-11; under --engine=vm, review r65 A): the lookbehind's BYTES, é's two (c3 a9) and a's one, not its two characters
 (?<=foo)bar(\w)\1%-e byte%0%0%review r65 A's pick rule: a compile that may re-enter a forward scan keeps the consumed run bar[\w] at K 0 (BASE's), not BACK's foobar[\w] at -3
-(?<=xyz)a+xyz%-e byte%-3%-3%review r65 A's pick rule: the consumed best xyz has no bound (after a+), so BACK's xyza at -3 is kept on the default route; the forward scan declines its re-entry at K < 0 (the start-byte row) and S3405 (the decline removed) refuses this compile at C's internal error
+(?<=xyz)a+xyz%-e byte -fno-long-lookaround-dfa%-3%-3%review r65 A's pick rule: the consumed best xyz has no bound (after a+), so BACK's xyza at -3 is kept on the default route; the forward scan declines its re-entry at K < 0 (the start-byte row) and S3405 (the decline removed) refuses this compile at C's internal error
 ROWS
 [ "$s512_n" -ge 27 ] \
     && ok "[5.12a] the hand pin table's $s512_n rows all compiled" \
