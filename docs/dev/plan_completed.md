@@ -6733,3 +6733,10 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   status (2026-12-11): DONE, merged 88125ae57 (lane/p1inc; review r220 READY; identity sweep 200-p1inc-identity 0 movers, 5 targets; r220 re-confirmed 0 movers)
   next: a small main lane before [KIT-NEONV] N2: fix the class at all 4 sites, 0 movers at x86 (byte identity), a check red on the old shape
   refs: [KIT-NEONV]; docs/design/memfn/neon_v.md (P1); memfn/docs/responses.md
+- [SIMD-DEFAULT] STATE:completed — whether a SIMD layer may be on by default (build host or a declared CPU floor)
+  filed: 2026-12-13 manager (from lossread suggestion 1; owner question `simd-default` OPEN 2026-12-13)
+  status (2026-12-13): decision row, nothing built: `-fmemfn-simd` is off by default (cli.md 1.16 para 5, D144 add. 4), so a SIMD-only gain never reaches the default artifact the bench measures; manager lean: decide when a SIMD kernel with a measured gain exists (D77)
+  status (2026-12-14): DECIDED by the owner (D210): SIMD stays OFF in the default artifact; scalar speed is the measure, SIMD the end-stage lever. R-53 builds scalar first.
+  trigger: kit request R-53's design (memfn/docs/requests.md), or any SIMD row measuring a default-relevant gain, names a kernel whose win needs the default artifact
+  refs: docs/dev/lanes/lossread_report.md (suggestion 1, Risk: Policy); [OPT-SIMD]; [MEMFN-PAIRSIMD]; [SIMD-SIZE-PARITY]; decisions D144 D147
+  Question for the owner (word slug simd-default): may a SIMD layer be on by default, either for the build host's CPU or for a declared CPU floor? Today a gain only a SIMD form can give (high-byte-run vs x11.1, json-constant vs x25.1, quoted-delim-match jit x4.0) cannot show in the default artifact. Not scheduled: owner 2026-12-13, stay on plan.

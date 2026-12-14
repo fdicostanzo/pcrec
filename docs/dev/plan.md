@@ -1205,12 +1205,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   TRIGGER: the growth diagnosis. Round-3 overlap: shares the view-edge site with K81 (3b-8), so file/diagnose before K81 is designed.
 
 ## Backlog
-- [SIMD-DEFAULT] STATE:not-started — whether a SIMD layer may be on by default (build host or a declared CPU floor)
-  filed: 2026-12-13 manager (from lossread suggestion 1; owner question `simd-default` OPEN 2026-12-13)
-  status (2026-12-13): decision row, nothing built: `-fmemfn-simd` is off by default (cli.md 1.16 para 5, D144 add. 4), so a SIMD-only gain never reaches the default artifact the bench measures; manager lean: decide when a SIMD kernel with a measured gain exists (D77)
-  trigger: kit request R-53's design (memfn/docs/requests.md), or any SIMD row measuring a default-relevant gain, names a kernel whose win needs the default artifact
-  refs: docs/dev/lanes/lossread_report.md (suggestion 1, Risk: Policy); [OPT-SIMD]; [MEMFN-PAIRSIMD]; [SIMD-SIZE-PARITY]; decisions D144 D147
-  Question for the owner (word slug simd-default): may a SIMD layer be on by default, either for the build host's CPU or for a declared CPU floor? Today a gain only a SIMD form can give (high-byte-run vs x11.1, json-constant vs x25.1, quoted-delim-match jit x4.0) cannot show in the default artifact. Not scheduled: owner 2026-12-13, stay on plan.
 - [UTF8-RATE] STATE:not-started — a UTF-8 byte-rate table for `-e utf8` (lead bytes carry their block's mass), census first
   filed: 2026-12-13 owner (D206 add. 5: "we file the utf fix as an item concerning the need for utf tables with the census"), from K189 (`(?<=é)x` scans 0xC3, x4.1)
   status (2026-12-13): filed; nothing run
