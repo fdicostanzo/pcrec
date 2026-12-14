@@ -116,3 +116,5 @@ expected remaining red is test-encoding-checks DD12a(i) until the ruling above.
 Last ruling applied: none (docs/dev/lanes/u3red_rulings.md was empty at every checkpoint, last read just
 before this report). Worktree worktrees/u3red-main (a scratch of main) is removed with
 `scripts/wtprune --apply --force u3red-main` at the end.
+
+OWED: none
