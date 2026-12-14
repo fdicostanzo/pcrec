@@ -2404,11 +2404,14 @@ sigs_of() { grep -oE "(size_t|ptrdiff_t) [A-Za-z]+_($sig_names)\(" "$1" \
 if [ -z "$sig_names" ]; then
     bad "DD12a(ii) the seam reader's table gave no entry both backends carry — the signature list is empty"
 else
+    # Both compiles carry `-fno-long-lookaround-dfa` (RE-AIMED 2026-12, the lookaround default flip): the
+    # witness exists to force the VM's residual seam entries (`back_step`, `fwd_step`), which a DFA-hosted
+    # lookbehind no longer emits (`(?<=a{1,2})x` read 2 entries, floor 3).
     for sigspec in '3|(?i)(?<=ab)(b)\1x' '3|(?<=a{1,2})x'; do
         sigfloor="${sigspec%%|*}"; sigpat="${sigspec#*|}"
         db="$WORKDIR/sigb$sigfloor$RANDOM"; du="$WORKDIR/sigu$RANDOM"; mkdir -p "$db" "$du"
-        if pcrec_run "$PCREC" --features all -e byte -p b -o "$db/a.c" --pattern "$sigpat" >/dev/null 2>&1 \
-           && pcrec_run "$PCREC" --features all -e utf8 -p u -o "$du/a.c" --pattern "$sigpat" >/dev/null 2>&1; then
+        if pcrec_run "$PCREC" --features all -fno-long-lookaround-dfa -e byte -p b -o "$db/a.c" --pattern "$sigpat" >/dev/null 2>&1 \
+           && pcrec_run "$PCREC" --features all -fno-long-lookaround-dfa -e utf8 -p u -o "$du/a.c" --pattern "$sigpat" >/dev/null 2>&1; then
             nsig="$(sigs_of "$db/a.c" | grep -c .)"
             if diff -q <(sigs_of "$db/a.c") <(sigs_of "$du/a.c") >/dev/null 2>&1 && [ "$nsig" -ge "$sigfloor" ]; then
                 ok "DD12a(ii) $sigpat: the seam's residual entries appear under identical signatures across both backends ($nsig entries: $(sigs_of "$db/a.c" | sed -E 's/.*PFX_//; s/\(//' | paste -sd' ' -); D58 P-1)"
