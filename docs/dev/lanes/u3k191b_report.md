@@ -59,3 +59,4 @@ applies: report, do not widen the admission.
 Last ruling applied: R-1 (A). Branch lane/u3k191: WIP commit (stage, manifest, S4535, shard table) plus this report and
 its history line. The admission cannot be shown green on the stage until the owed job runs; everything the stage reads is
 probed. No edits under src/, cli/, lib/, memfn/src/. No abi bump.
+OWED: none to the manager's list, but NOTE the lane-queued job 100-u3k191b-gates (stage + codegen + S4535) is in flight and its verdict is unread; see Owed runs.
