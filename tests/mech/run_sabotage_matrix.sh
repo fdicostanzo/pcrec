@@ -965,6 +965,9 @@ A sabotage definition (tests/mech/sabotages/S<NN>_*.sh) sets:
                          a second coordinated site (a one-hunk mutation
                          cannot falsify a defence-in-depth pair)
     SAB_HARNESS_TARGET   scope the `harness` arm to one .rxt file or dir
+    SAB_HARNESS_RXTFLAGS extra pcrec flags for the `harness` arm (RXTFLAGS), for a
+                         plant on a route the default no longer takes (the VM
+                         lookaround code: -fno-long-lookaround-dfa)
     SAB_DOC_FIGURE       the row's own record of what it measured
     SAB_EXPECT           DETECTED (default) | UNDETECTED | UNREACHED |
                          BUILD-REFUSED -- checked in BOTH directions, a
@@ -1503,6 +1506,7 @@ run_one() {
         # subshell: SAB_* variables from this sabotage never leak to the next
         SAB_COUNT=1
         SAB_HARNESS_TARGET=""
+        SAB_HARNESS_RXTFLAGS=""
         SAB_DOC_FIGURE=""
         # [DD-14 wave B+C] THE EXPECTATION, CHECKED. Absent means DETECTED --
         # the overwhelmingly common case, and the one a new row should have to
@@ -3035,6 +3039,7 @@ run_one() {
                 # above. run.sh reads PROCS itself to size its per-file
                 # worker dispatch.
                 PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" \
+                    RXTFLAGS="${SAB_HARNESS_RXTFLAGS:-${RXTFLAGS:-}}" \
                     "${ARMT[@]}" bash "$tree/tests/harness/run.sh" "${target_arg[@]}" \
                     > "$work/harness.log" 2>&1
                 p="$(grep -m1 '^cases passed:' "$work/harness.log" | grep -oE '[0-9]+')"

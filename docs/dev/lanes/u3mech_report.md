@@ -1,43 +1,37 @@
-# u3mech — make sabotage rows S1870 and S1895 measurable
-
-STATE: delivered; the mech verdict is OWED (queue key main-u3mech-mech).
-
-## Summary
-
-The joint-tree mech run scored S1870 and S1895 as `ANOMALY (the plant does not
-compile)`. The plants were never broken builds: the compiler under test built.
-What failed to compile was the row's own detector artifact (S1870: every cli
-case reaching a memfn site, `e1.h` never produced; S1895: the memfntargets
-consumer-TU cells, `unknown type name __m128`). Both rows are designed
-compile-time catches, and `run_sabotage_matrix.sh` scores an undeclared
-artifact compile failure as ANOMALY; the declared form is
-`SAB_EXPECT=COMPILE-CATCH` ([MECH-NOCOMPILE], tests/mech/CLAUDE.md). The plants
-themselves are unchanged, so no re-spelling was needed and none would keep the
-detector meaning (a warning-clean plant for either row would not make the
-named check fail).
+# u3mech report -- mech rows red on the lookaround default flip (8fd12a95b)
 
 ## Rows
+Cloud run 49337226092 (still in progress at the last check: 5 failed shards of 90, all five read; shards 22, 38, 39, 50, 51).
 
-- S1870-art-target-unstated: `SAB_EXPECT=COMPILE-CATCH`. Expected verdict
-  DETECTED-BUILD (cli arm's log carries a compiler error).
-- S1895-target-headers-dropped: `SAB_EXPECT=COMPILE-CATCH`. Expected verdict
-  DETECTED-BUILD (memfntargets arm).
-- S3002 is the kit's; its fix (lane/memfn-u2 @ c4460d5cb, ruling R1) is merged into this branch, and the row is in the mech job.
+| row | red state | class | evidence | fixed |
+|---|---|---|---|---|
+| S1971-lb-sentinel-skips-restore | UNDETECTED, 0 checks failed | (a) STALE | witness file `lookbehind_variable_witness.rxt` hosted on the DFA by default; the plant is in the VM loop (emit_vm.c). Reproduced locally; DETECTED under `-fno-long-lookaround-dfa` | y |
+| S1962-lb-range-negative-internal | UNDETECTED | (a) STALE | same witness file, same cause | y |
+| S1972-lb-trail-term-short | UNDETECTED | (a) STALE | same | y |
+| S3974-rxt-lever-gate-walk-arms-only | UNREACHED (pop 8, floor 9) | (a) STALE | `k172row` cells in tests/compound/run_shell_checks.sh fell 9 -> 8 when 341a75586 retired the `--harness=product` row | y |
+| S3975-rxt-lever-gate-two-levers | UNREACHED (pop 8, floor 9) | (a) STALE | same pop floor | y |
 
-## Checks
+## Cause per row
+S1971/S1962/S1972: the flip makes the lookbehind default route the DFA, so the VM varying-branch loop the plants mutate is not on the default route of the witness file. The old behaviour is the deny's program. S3974/S3975: a population floor pinned the count before the retired lever's row was removed; the sabotaged site (`harness_any` in cli/main.c) is live and still detected.
 
-- `python3 -I scripts/m6read_check_sab_anchors.py`: 1198 sabotages, 1241 anchor
-  sites, all resolve.
-- `make test-codegen` in the worktree: no `*** [..test-..] Error` line.
-- Merged lane/memfn-u2 @ c4460d5cb alone (clean, 4 files), then `make test-codegen`: no `*** [..test-..] Error` line.
-- Row-filtered matrix run S1870 locally: the box lock YIELDED to the queue
-  (six queued jobs) for 9 minutes and I stopped it; the verdict is OWED to the
-  queued job instead.
+## Verdict
+All five are (a); no (b) hole found. Five rows, under the 6-row stop, so all fixed.
+
+## Fixes
+- tests/mech/run_sabotage_matrix.sh: new per-row field `SAB_HARNESS_RXTFLAGS` (passed as `RXTFLAGS` to the harness arm only; documented in the usage text, reset per row). No existing row changes behaviour.
+- S1971, S1962, S1972: `SAB_HARNESS_RXTFLAGS="-fno-long-lookaround-dfa"` (re-aim at the deny, r232 general form step 3).
+- S3974, S3975: `SAB_REACH_POP` floor 9 -> 8 (the count is real: 8 cells).
+- No row added or retired, so no cloud-reweight / population change.
+
+## Defect class
+Not a defect: stale witness routing. Sibling note for the manager: 24 more rows use the same witness file (`grep -l 'SAB_HARNESS_TARGET=.tests/lookaround/lookbehind_variable_witness' tests/mech/sabotages`); they were not red in the cloud (or their shards were pending), so they are detected through other cells. They plant the same VM site and would be stronger with the same RXTFLAGS; left alone under the stop rule's spirit, say if you want them swept.
+
+## Checks run
+- S1971, S3974 reproduced red on the build (rc=1), then S1971, S3974 rc=0 after the fix; S1962, S1972, S3975 rc=0 together (DETECTED/REACHED, unexpected 0).
+- REACH_ONLY=1 over the 413 rows whose definition mentions a lookaround: reached=287 unreached=0 declared-unreached=5 now-reached=0 no-probe=121 (no-probe rows are harness-target rows; only a real run sees them, hence the 24-row note above).
+
+## Owed runs
+none (the manager reruns cloud mech).
 
 ## STATE AT HANDOFF
-
-OWED: queue key `main-u3mech-mech`, prio 480, rows S1870 S1895 S3002 (job script
-/var/tmp/pcrec-pcrec/scratch/u3mech/jobs/mech); completion line
-`== mech run COMPLETE`. Expect both rows DETECTED-BUILD. Last ruling applied: R1. The u3lint job's row
-set (S1685 S1896-S1899 S703) is not on my tree's changes, so it was not
-repeated. No tree edits after queueing.
+Last ruling applied: R-1. Branch lane/u3mech; all edits committed.
