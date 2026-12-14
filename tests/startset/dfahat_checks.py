@@ -381,7 +381,9 @@ def witness_checks():
         # class): over T = {z, w}, two letters, it is below the dense row; over
         # the deny arm's E (the word bytes) it is the dense row. A reader that
         # priced the hat by its row NAME (S495, K84) reads 1,000,000 ppm.
-        r = [compile_c(b"(?<=ab)z|\\bw", FA + x, os.path.join(td, "rs%d" % i))
+        # RE-AIMED 2026-12 (the lookaround default flip): the DFA hosts `(?<=ab)` by default, so the
+        # pattern is no longer a hybrid; the lookaround deny restores the VM hybrid this row reads.
+        r = [compile_c(b"(?<=ab)z|\\bw", FA + ["-fno-long-lookaround-dfa"] + x, os.path.join(td, "rs%d" % i))
              for i, x in enumerate(([], ["-fno-start-set"]))]
         got = tuple(None if t is None else stamps(t).get("VM_RESEED") for t in r)
         if got == ("adaptive", "adaptive-dense"):
