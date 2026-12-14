@@ -18,6 +18,6 @@ SAB_REACH_EXPECT='REACH-UNLISTED'
 SAB_REACH_POP='src/gen/emit_dfa.c|^static void emit_dead_group_fill\(|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        "%s        capture_spans[rx_g][0] = PCREC_UNSET;\n"'
+SAB_BEFORE='        "%s%s    %s[rx_g][0] = PCREC_UNSET;\n"'
 SAB_AFTER='        "        (void)memchr(subject, 0, 0);  /* SABOTAGE S510 */\n"
-        "%s        capture_spans[rx_g][0] = PCREC_UNSET;\n"'
+        "%s%s    %s[rx_g][0] = PCREC_UNSET;\n"'
