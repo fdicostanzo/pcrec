@@ -204,8 +204,12 @@ read_artifact() {
         # with one is INDEXED by rule rather than in violation of it ([bound]
         # below). Read from the emitted cells, not from the compiler
         # predicate that makes the choice.
-        /^    static const (unsigned )?short rx_[a-z]+_seed_state\[/ {
-            t = $0; sub(/^.*short rx_/, "", t); sub(/_seed_state.*$/, "", t); inseed = t; next }
+        # The PRIMED seed table ([CHECKERS] U2: `rx_<dir>_primed_seed_state`,
+        # rows by prime row, read when search_from > 0) is the same fact for
+        # the same machine: the `_primed` of the name is stripped so its dead
+        # cells count toward the seed of <dir> (the lookaround default flip, 2026-12).
+        /^    static const (unsigned )?short rx_[a-z]+(_primed)?_seed_state\[/ {
+            t = $0; sub(/^.*short rx_/, "", t); sub(/_seed_state.*$/, "", t); sub(/_primed$/, "", t); inseed = t; next }
         # D164 B3: the one-seed rev-end form seeds the dead state INLINE (a
         # reverse_state = -1 / PREMUL_DEAD, as the declaration initializer
         # or under the final-newline test) rather than through a seed table;
@@ -680,6 +684,12 @@ else
         for dir in forward reverse; do
             ncls="$(class_count "$f" "$dir")"
             [ "${ncls:-0}" -gt 0 ] || continue
+            # ONLY a direction whose own table is premultiplied (declared `unsigned short`): an
+            # artifact kept for its premultiplied FORWARD table may carry an INDEXED reverse one
+            # (a `short` holding -1 dead cells and state numbers, not multiples of the class
+            # count) -- the primed reverse seed's dead cells make it so by the seed precondition
+            # (§2), which the lookaround default flip (2026-12) put on many more artifacts.
+            grep -q "^    static const unsigned short rx_${dir}_next_state\[" "$f" || continue
             cells="$(table_cells "$f" "$dir")"
             [ -n "$cells" ] || continue
             tabn=$((tabn + 1))

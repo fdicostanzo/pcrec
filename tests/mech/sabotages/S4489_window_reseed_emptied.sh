@@ -17,7 +17,7 @@ SAB_FILE='src/ir/dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the window-reseed cost row declines nothing: primed s0-fresh lever movers take offset-set instead of handoff (r208 CHECK-3)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4489.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''(?<!item )done'\'' && grep -q '\''RX_DFA_PREFILTER "handoff"'\'' "$REACH_TMP/o.c" && grep -q '\''_primed_seed_state\[rx_prime_fwd(subject, subject_length, scan_position)'\'' "$REACH_TMP/o.c" && echo REACH-WRESEED'
+SAB_REACH='"$TREE/build/pcrec-harness" --engine=dfa --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''(?<!item )done'\'' && grep -q '\''RX_DFA_PREFILTER "handoff"'\'' "$REACH_TMP/o.c" && grep -q '\''_primed_seed_state\[rx_prime_fwd(subject, subject_length, scan_position)'\'' "$REACH_TMP/o.c" && echo REACH-WRESEED'
 SAB_REACH_EXPECT='REACH-WRESEED'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

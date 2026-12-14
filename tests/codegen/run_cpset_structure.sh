@@ -1142,6 +1142,12 @@ fi
 # (review r66 TRADE-1, restated by lane l3r66).
 # RE-RECORDED 2026-12-10, lane u3bctri (U3 3d-C, abi 114 -> 115): all twelve EMITTED_BYTES rows,
 # +869..+872 (the private body's name and the public forwarders); no other stamp moved.
+# RE-RECORDED 2026-12-14, lane u3red (the lookaround checker-product default flip, U3 step 4): ONE
+# pattern's rows moved, `(?<=foo)bar`: RX_ENGINE "vm" -> "dfa" (the DFA hosts the lookbehind by
+# default), RX_DFA_TABLE "premultiplied" -> "mixed", RX_DFA_PREFILTER "run-pinned" -> "handoff",
+# the four VM-only stamps (RUNGS, STRATS, ALT_ISLANDS, FRAMELESS) gone with the VM route, and
+# EMITTED_BYTES 39374 -> 34269. Under `-fno-long-lookaround-dfa` the old row is restored
+# (RX_ENGINE "vm"). The other eleven rows are unmoved. Diff read, not bumped.
 MANIFEST="$ROOT_DIR/tests/codegen/manifests/m5_stage1_stamps.tsv"
 if [ -d "$(dirname "$MANIFEST")" ]; then
     if [ -f "$MANIFEST" ]; then

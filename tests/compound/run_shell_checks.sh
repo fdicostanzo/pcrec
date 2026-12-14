@@ -172,8 +172,8 @@ else bad "(4) --harness=span-head=8 renders no '_j = 8; for (' loop on $SHPAT: t
 # bytes as `--pattern`'s modulo the target's name (`.name` normalised; -o in per-case dirs so the #include
 # line agrees). Every output is deleted before its compile and all four compiles must exit 0 (the compiler
 # leaves a pre-existing -o file in place on failure: a stale file would pass a "moved" compare, r166 CHECKS-2).
-# WITNESS COUNT (r166 CHECKS-1): the rows arm-reach, no-min-width, mfind, product, run-tie-left and span-head=8
-# are the K172 witnesses (they go red on the pre-fix shape: a hand list naming walk_arms only); the three
+# WITNESS COUNT (r166 CHECKS-1): the rows arm-reach, no-min-width, mfind, run-tie-left and span-head=8
+# are the K172 witnesses (a sixth, product, retired with its lever, U3 step 4c) (they go red on the pre-fix shape: a hand list naming walk_arms only); the three
 # `restore=` rows are walk_arms guards, the one lever the old gate honoured, so they cannot detect K172.
 # NOT byte-witnessed here: kit-proof (changes no byte by design), measures= (a trace-build channel only), and
 # no-compound: observable on a `.rxt` compile since K175 (a `.rxt` target now makes the compound choice
@@ -202,7 +202,7 @@ k172row() { # LEVER PATTERN [FEATURES]
 k172row arm-reach 'foo.*bar'
 k172row no-min-width 'foo.*bar'
 k172row mfind 'foo.*bar'
-k172row product '(?<=ab)x'
+# (the `product` row retired with the lever itself: U3 step 4c, bc59ecf30, `--harness=product` is refused by every binary)
 k172row run-tie-left 'a.*zqxzqx'
 k172row restore=empty 'a(?:)*bc'
 k172row restore=zero 'a(?=b)bcd'

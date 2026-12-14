@@ -9,7 +9,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='SYNC-PRIME restarts the walk at row 0 after the synchronizing byte (3d-A, S-NEW-2)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4463.'
-SAB_REACH='PCREC_DFA_BUILD_TRACE=1 "$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features lookaround -o r.c --pattern "(?<=ab)c" 2>&1 | grep "site=priming-forward" | grep -o "prime=sync"; grep -o "rx_prime_fwd(subject, subject_length, handoff_position)" r.c'
+SAB_REACH='PCREC_DFA_BUILD_TRACE=1 "$TREE/build/pcrec-harness" --engine=dfa -p rx --features lookaround -o r.c --pattern "(?<=ab)c" 2>&1 | grep "site=priming-forward" | grep -o "prime=sync"; grep -o "rx_prime_fwd(subject, subject_length, handoff_position)" r.c'
 SAB_REACH_EXPECT='prime=sync
 rx_prime_fwd(subject, subject_length, handoff_position)'
 SAB_EXPECT=DETECTED

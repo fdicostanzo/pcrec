@@ -285,7 +285,10 @@ read_artifact() {
         /^            if \(cand < subject_length\) \{$/ { ofs_bnd = 1 }         # emit_unanchored: the D11 clamp arm
         # [REQ-HANDOFF-L1] THE RE-ENTERED HANDOFF: the restart block re-asks the
         # pre-check gate when its kept hit is behind the scan (pf_emit_handoff).
-        /^ *if \(landmark_position < scan_position\) \{$/ { pf_ho = 1 }
+        # [CHECKERS] U3 step 4: the K<0 form (a run reached behind the start, a
+        # checker-product lookbehind) re-asks only past the reach back of the run,
+        # `... && scan_position - landmark_position > K` (both spellings read).
+        /^ *if \(landmark_position < scan_position( && scan_position - landmark_position > [0-9]+)?\) \{$/ { pf_ho = 1 }
         # [OPT-LITSCAN] S1 the RUN TERM, read off the helper body itself: the
         # one compare an offset-set helper never emits (its verifies are byte
         # compares and table probes), so it tells the run rows apart without
@@ -985,6 +988,19 @@ fi
 # began reading only REACHABLE states. Each is CONFIRMED never-matching by
 # libpcre2 10.46: every subject over 'abcxyz-<nl> _' up to length 5 at every
 # start offset 0..len (654321 trials per pattern, 0 matches; lane k178fix3).
+# [CHECKERS] U3 step 4 (lane u3flip, 2026-12-13, the lookaround default flip): the last 83
+# members are lookaround patterns the checker product (tuning.md §2.32 row 2, the default since
+# the flip) proves never-match where the VM ran them before. Each is CONFIRMED never-matching by
+# libpcre2 10.46 (non-UTF, no flags): every subject over 22 bytes plus the UTF-8 sequences of
+# e-acute, E-acute and e-grave, up to 3 units (16,276 subjects, 0 matches; u3flip report).
+# Review r232's RETIRE trade line (lane u3fix, 2026-12-13): members whose match would need a
+# longer subject than 3 units (`(?<=foo)bar(?<=baz)` needs 6) were swept again to LENGTH 8 with
+# libpcre2 10.46 (every subject over the pattern's own alphanumerics plus `q` and a space, every
+# length 0..8, an unanchored match from 0; docs/dev/lanes/u3fix_evidence/sweep8.c): the nine
+# longest members (`(?<=b)(?<!ab)(?<=ab)c`, `(?<=a[bc])(?<![bc])x`, `a(?=[a-z][a-z]z)bcy`,
+# `(?<=foo)bar(?<=baz)`, `(?<=a[bc])(?<=.d)e`, `abc(?<=x[a-z]{2})`, `a(?=[a-z]{2}z)bcy`,
+# `\W{1,3}(?<=a|bc)b`, `[0-4]q(?<=[5-9]q)`): 0 matches in 488,281 to 19,173,961 subjects each.
+# Control: `(?<=foo)bar` matches under the same tool and alphabet. VERDICT: never-match confirmed.
 EMPTY_MANIFEST='\B\b
 \b\B
 abcd(?:\b)+efgh
@@ -1294,7 +1310,90 @@ $a
 a$\nb
 a$b
 a\Zb
-ab\zcd'
+ab\zcd
+(?!)z
+(?*abc)z
+(?*ab|cd)z
+(?*a|bc)z
+(?:ab)+(?<=bb)
+(?<!)x
+(?<!)z
+(?<!a|)x
+(?<=a)(?<=ab)c
+(?<=a[bc])(?<![bc])x
+(?<=a[bc])(?<=.d)e
+(?<=aa)(?<!a)x
+(?<=ab)(?<!b)c
+(?<=ab)(?<=a)c
+(?<=ab)(?<=bb)a
+(?<=ab)(?<=cb)c
+(?<=ab)(?<=cb)d
+(?<=ab)c(?<=xc)
+(?<=ab)cd(?<=ad)
+(?<=abc)(?<!c)d
+(?<=b)(?<!ab)(?<=ab)c
+(?<=foo)(?<=fox)
+(?<=foo)bar(?<=baz)
+(?<=ro)(?<=.p)t
+(?<=é)(?<=É)x
+(?<=é)(?<=è)x
+(?=ab)ac
+(?=abc)z
+(?=ab|cd)z
+(?=a|bc)z
+(?=xy)(?=xz)
+(?=xy)(?=xz)\w+
+(?=xy)(?=xz)\w\w
+(?=xyz)xy[^z]
+(?=xyz)xy[a-y]
+(?i)(?=ab)ac
+.?(?!)\b
+[0-4]q(?<=[5-9]q)
+[a-]?(?!)b
+[a-]{1,3}(?!)
+[ab]{0,}?(?!)a*
+[ab]{1,3}?(?!)-
+\W{1,3}(?<=a|bc)b
+\b(?<=bc)d
+\d{0,2}?(?!)\w
+\s+(?!)a*
+a(?!)b
+a(?<!)b
+a(?=.{2}z)bcy
+a(?=[a-z][a-z]z)bcy
+a(?=[a-z]{2}z)bcy
+aab(?<=bb)
+ab(?<=xb)
+ab(?<=xb)c
+abc(?<=x..)
+abc(?<=x[^z]c)
+abc(?<=x[a-y]c)
+abc(?<=x[a-z]{2})
+foo(?<=bar)
+foo(?=bar)baz
+qx(?=mn)mp
+y(?!)z
+y(?*abc)z
+y(?*ab|cd)z
+y(?*a|bc)z
+y(?<!)z
+y(?<*abc)z
+y(?<*ab|cd)z
+y(?<*a|bc)z
+y(?<=abc)z
+y(?<=ab|cd)z
+y(?<=a|bc)z
+y(?=abc)z
+y(?=ab|cd)z
+y(?=a|bc)z
+z(?!)
+z(?<!)
+z(?<*abc)
+z(?<*ab|cd)
+z(?<*a|bc)
+z(?<=abc)
+z(?<=ab|cd)
+z(?<=a|bc)'
 sed -n 's/^EMPTYPAT //p' "$WORKDIR/verdicts" | LC_ALL=C sort -u > "$WORKDIR/empty_seen"
 printf '%s\n' "$EMPTY_MANIFEST" | LC_ALL=C sort -u > "$WORKDIR/empty_want"
 if cmp -s "$WORKDIR/empty_seen" "$WORKDIR/empty_want"; then

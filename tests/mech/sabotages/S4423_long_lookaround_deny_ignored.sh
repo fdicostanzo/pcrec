@@ -3,8 +3,8 @@
 # A dead deny passes every answer-level re-aim (the VM and the product agree by
 # design), so this row is the deny's only binding.
 # Witness: tests/core/run_core_tests.sh's lever leg, the deny row (r194 F6):
-# `(?<=ab)c` under `--harness=product -fno-long-lookaround-dfa` must read
-# RX_ENGINE "vm" with today's WHY, byte-equal to the default build; the plant
+# `(?<=ab)c` under `-fno-long-lookaround-dfa` must read
+# RX_ENGINE "vm" with the fallback's WHY, and the twin pins (review r232 F2) hold its bytes to the pre-flip default's hash; the plant
 # makes it "dfa". The plant is NARROW: only row 2's deny is skipped, row 1's
 # `-fno-ctx-node` deny still holds (r196 CHECKS-5).
 # Read the current figure from a run:
@@ -12,9 +12,9 @@
 SAB_ID="S4423-long-lookaround-deny-ignored"
 SAB_FILE="src/parse/ctxnode.c"
 SAB_SUITES="core"
-SAB_DESC='look_row_admits ignores the row deny: -fno-long-lookaround-dfa leaves the product row live under the lever (U3 step 2)'
+SAB_DESC='look_row_admits ignores the row deny: -fno-long-lookaround-dfa leaves the product row live (U3 step 2; re-aimed at 4a: the probe without the lever)'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4423."
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product -fno-long-lookaround-dfa -p rx --features lookaround -o r.c --pattern "(?<=ab)c" && grep -h "RX_ENGINE \"" r.c'
+SAB_REACH='"$TREE/build/pcrec" -fno-long-lookaround-dfa -p rx --features lookaround -o r.c --pattern "(?<=ab)c" && grep -h "RX_ENGINE \"" r.c'
 SAB_REACH_EXPECT='#define RX_ENGINE "vm"'
 SAB_COUNT=1
 SAB_BEFORE='    if (r->deny && pcrec_opt_has(cx->opt, r->deny)) return false;'

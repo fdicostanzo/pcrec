@@ -453,7 +453,11 @@ def census_one(job):
     if r.returncode:
         return (idx, ci, None, None, r.stderr)
     text = open(os.path.join(wd, "x.c")).read()
-    f = facts(pattern, ctl)
+    # The SUBJECT facts are read under the lookaround deny: the population is the compound/hybrid
+    # layouts of VM-hosted lookarounds, which the default flip (2026-12) moved onto the DFA (no
+    # parts). The attribute census above stays on the DEFAULT artifact, so a writer the default
+    # route emits (A8, the primed seed's prime function) is still discovered.
+    f = facts(pattern, ctl + ["-fno-long-lookaround-dfa"])
     return (idx, ci, attributes(text), f, "")
 
 

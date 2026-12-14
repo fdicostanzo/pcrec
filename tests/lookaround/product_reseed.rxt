@@ -7,8 +7,8 @@
 #   landing) * ncls + cls[subject[landing - 1]]] : s0;`
 # then, on a `scalar-plain` loop where a reseeded cell can accept, the loop's
 # own top accept statement replayed at the landing (ADMIT's `accept read`).
-# run_product_emit.sh compiles every block under `--harness=product
-# --engine=dfa` and requires that reseed text in each artifact (REACH).
+# run_product_emit.sh compiles every block under `--engine=dfa` and
+# requires that reseed text in each artifact (REACH).
 # Each block names the plant it kills (tests/mech/sabotages):
 #   S4483 (S-NEW-6)   the primed reseed writes the ONE-BYTE seed instead;
 #   S4484 (S-NEW-11)  the replayed top accept dropped (plain-order loop);
@@ -29,7 +29,7 @@
 # answer libpcre2's.
 #
 # Run two ways: by test-corpus like every file here (a default compile, the
-# VM answers), and by run_product_emit.sh under the levers.
+# DFA answers since U3 step 4), and by run_product_emit.sh under the levers.
 #
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
 # p2probe).

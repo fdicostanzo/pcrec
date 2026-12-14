@@ -35,8 +35,8 @@ editing here: read NOTES.md first (binding rules: a block python cannot verify i
 - quantified.rxt — `(?=a)*` and family, including the empty-iteration cells.
 - refused.rxt — the `perr` cells: unbounded width, `\K` refusal, unterminated forms.
 - run_decline_pins.py / run_decline_pins.sh — [CHECKERS] U3 step 3's binding pins and their sanitizer shim.
-- run_lookaround_diff.sh — the behavioural instrument, `make test-lookaround`.
-- run_product_emit.sh — U2e-2 gate item 3a: each emitter commit's own .rxt under the product harness.
+- run_lookaround_diff.sh — the behavioural instrument, `make test-lookaround` (twice: default and the deny).
+- run_product_emit.sh — U2e-2 gate item 3a: each emitter commit's own .rxt under `--engine=dfa` (the product, default).
 - startpos.rxt — `ms`/`ns` cells over a lookbehind (the start-position axis).
 - vlb2_cells.py — [VLOOKBEHIND] stage 2 cell set: backreferences in a lookbehind.
 - vlb_accept.py — the accept set inside libpcre2's and the width judgment.
@@ -46,4 +46,4 @@ editing here: read NOTES.md first (binding rules: a block python cannot verify i
 - d27_l1/ — span_arms L1's blinded witnesses and their listing check.
 - d27_l2/ — span_arms L2's blinded promise cells and `l2_check.py`.
 - d27_l3/ — span_arms L3's blinded witnesses.
-- d27_restart/ — scan-restart blinded corpus (lever arm here).
+- d27_restart/ — scan-restart blinded corpus (its deny arm here).

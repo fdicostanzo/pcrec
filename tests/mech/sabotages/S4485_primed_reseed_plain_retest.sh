@@ -13,7 +13,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the moved landing re-tests the plain accept table on every loop form, not the loop-top statement where the form has one (3d-B S-NEW-11b)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4485.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''(?<=abc)\b'\'' && grep -q '\''RX_REQ_HANDOFF "-3"'\'' "$REACH_TMP/o.c" && grep -q '\''_primed_seed_state\[rx_prime_fwd(subject, subject_length, scan_position)'\'' "$REACH_TMP/o.c" && echo REACH-SNEW11B'
+SAB_REACH='"$TREE/build/pcrec-harness" --engine=dfa --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''(?<=abc)\b'\'' && grep -q '\''RX_REQ_HANDOFF "-3"'\'' "$REACH_TMP/o.c" && grep -q '\''_primed_seed_state\[rx_prime_fwd(subject, subject_length, scan_position)'\'' "$REACH_TMP/o.c" && echo REACH-SNEW11B'
 SAB_REACH_EXPECT='REACH-SNEW11B'
 SAB_REACH_POP='tests/lookaround/product_reseed.rxt|^pattern \(\?<=abc\)\\b$|1'
 SAB_EXPECT=DETECTED

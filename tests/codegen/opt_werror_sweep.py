@@ -12,8 +12,10 @@ tests/**/*.rxt via `pcrec --list-source`, distinct bytes), emits each under
 the requested ARMS, compiles each DISTINCT artifact text once per level, and
 prints one line per failing (arm, level, pattern) plus a tally.
 
-ARMS (comma list, `--arms`): `byte`, `utf8` (the default route, `-e utf8`),
-`product-byte`, `product-utf8` (the test-only lever `--harness=product`).
+ARMS (comma list, `--arms`): `byte`, `utf8` (the default route, `-e utf8`;
+the checker product since U3 step 4), `deny-byte`, `deny-utf8` (its deny
+`-fno-long-lookaround-dfa`, the program before the flip; the arms were the
+test-only lever's until U3 step 4c).
 Every arm compiles with `-p rx --features all` (the module-gated rows need it).
 
 THE POPULATION IS COUNTED, never assumed (K35): an empty enumeration, or an
@@ -44,8 +46,8 @@ import emit_sweep  # noqa: E402  (enumerate_corpus, decode_escape, read_patterns
 ARM_ARGS = {
     "byte": [],
     "utf8": ["-e", "utf8"],
-    "product-byte": ["--harness=product"],
-    "product-utf8": ["--harness=product", "-e", "utf8"],
+    "deny-byte": ["-fno-long-lookaround-dfa"],
+    "deny-utf8": ["-fno-long-lookaround-dfa", "-e", "utf8"],
 }
 CFLAGS = ["-std=gnu11", "-Wall", "-Wextra", "-Werror", "-c"]
 
@@ -85,7 +87,7 @@ def gcc(c_file, level, timeout):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--harness", required=True)
-    ap.add_argument("--arms", default="byte,utf8,product-byte,product-utf8")
+    ap.add_argument("--arms", default="byte,utf8,deny-byte,deny-utf8")
     ap.add_argument("--levels", default="-O2,-O3")
     ap.add_argument("--every", type=int, default=1)
     ap.add_argument("--patterns-file")

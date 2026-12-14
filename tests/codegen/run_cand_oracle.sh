@@ -216,9 +216,12 @@ else bad "[cand-oracle-shipped] $nharness harness witnesses reached, $nshipped c
 # SPAN`, one whose lowering erased something records `LOWER`. Both
 # directions, so neither a projection that always says SPAN nor one that
 # always says LOWER passes.
-for bw in "SPAN	(a+)b" 'LOWER	\w{1,2}(?:(?=)|)$' 'LOWER	(?>a|ab)c(d)'; do
-    want="${bw%%	*}"; pat="${bw#*	}"
-    "$TIMEOUT_BIN" 60 "$BIN" -p rx --features all -o "$WORK/w.c" --pattern "$pat" \
+# The lookahead row carries the deny `-fno-long-lookaround-dfa` (RE-AIMED
+# 2026-12, the lookaround default flip: the DFA hosts `(?=)` by default, so the
+# pattern is no longer the hybrid whose lowering erased something).
+for bw in "SPAN	(a+)b	" 'LOWER	\w{1,2}(?:(?=)|)$	-fno-long-lookaround-dfa' 'LOWER	(?>a|ab)c(d)	'; do
+    want="${bw%%	*}"; rest="${bw#*	}"; pat="${rest%%	*}"; bflag="${rest#*	}"
+    "$TIMEOUT_BIN" 60 "$BIN" -p rx --features all $bflag -o "$WORK/w.c" --pattern "$pat" \
         > /dev/null 2> "$WORK/err"
     got="$(awk -F'\t' '$1=="CANDTRACE" && $2=="BOUNDARY" {print $4}' "$WORK/err" | sort -u | tr '\n' ' ')"
     if grep -q '^CANDORACLE' "$WORK/err"; then

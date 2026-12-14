@@ -57,7 +57,7 @@
 #
 # U3 step 3d-A's SYNC-PRIME listing (lane u3ba, RULING R-51 main 2026-12-09)
 # added emit_dfa.c's walk-stmt row at 2: the priming walk's two reset-byte
-# skips in prime_walk_emit, lever output only (`--harness=product`), ONE PER
+# skips in prime_walk_emit, checker-product output only (the default since U3 step 4; the test-only `--harness=product` until 4c), ONE PER
 # DIRECTION: forward priming walks BACK from position to the last reset byte
 # in [low, position) (a REVERSE skip); reverse priming walks FORWARD from `at`
 # to the FIRST reset byte in [at, high) (a FORWARD byte-set skip). NOT

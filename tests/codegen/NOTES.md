@@ -44,7 +44,8 @@ member table, never src/core/raise_only.def) to built-in - 1 (refused by
 ## `card_plt_self.sh` ([CHECKERS] U3 step 3d-C, lane u3bc, 2026-12-09)
 
 Opt-in (not `make test`, not CI): compiles every distinct corpus block x
-{default, `--harness=product`} x {byte, `-e utf8`} `-O2 -fPIC -shared` and
+{default, `-fno-long-lookaround-dfa`} x {byte, `-e utf8`} (the second arm was
+the test-only lever `--harness=product` until U3 step 4c) `-O2 -fPIC -shared` and
 FAILS on any `call`/`jmp` to `<sym@plt>` with `sym` defined by the same
 object. Named floor: seven witnesses (filter, anchored, rev-end tie, compound,
 VM default, VM FORWARD with a callout, utf8), each required to build, define
@@ -89,7 +90,7 @@ layout shifts, not the hop. A record, not a gate.
 
 `run_opt_werror.sh` (in `make test-codegen`) compiles the witnesses in
 `manifests/opt_werror_witnesses.txt` under four arms (byte, utf8, and both under
-the test-only lever `--harness=product`) at gcc `-O2` and `-O3` with `-Wall
+`-fno-long-lookaround-dfa`; the test-only lever's until U3 step 4c) at gcc `-O2` and `-O3` with `-Wall
 -Wextra -Werror`; the harness builds every matcher at -O1, where gcc's value
 ranges do not follow the paths that K185's `-Warray-bounds` came from. Each
 witness must still reach the seeded scan-edge entry (a seed table plus the

@@ -44,10 +44,14 @@
 #       lowers an A_LOOK to an epsilon): sound as a filter and a MISCOMPILE as
 #       a machine, and only SR-8's VM_ONLY stamp stands between the two
 #       readings (sabotage S126 removes the stamp; this arm and the corpus's
-#       own capture-free `(?=a)b` cell are what see it). Under
-#       LOOK_FLAGS=--harness=product the default is the checker PRODUCT's DFA
-#       artifact, and the per-site COUNT floors below say it reached every
-#       emitter site the gate names.
+#       own capture-free `(?=a)b` cell are what see it). The default is the
+#       checker PRODUCT's DFA artifact (since [CHECKERS] U3 step 4), and the
+#       per-site COUNT pins below say it reached every emitter site the gate
+#       names; they are counted only with LOOK_FLAGS empty (any flag moves the
+#       artifacts they count: the deny, `--engine=vm`, `-fprefilter`; review
+#       r232 F4). `make test-lookaround` runs the script twice: the default,
+#       and LOOK_FLAGS=-fno-long-lookaround-dfa (the deny's program keeps its
+#       answer net, review r232 F1).
 #
 # EVERY POPULATION IS ASSERTED EXACT, NEVER PRINTED, and never as a floor. A
 # sweep that generated nothing prints the same silence as one that agreed
@@ -68,10 +72,8 @@
 #
 # LOOK_FLAGS ([CHECKERS] U2e; checkers.md 6.3, r126 A10): extra compiler flags
 # appended to EVERY compile this script runs except vlb_accept.py's (its own
-# driver), e.g. LOOK_FLAGS=--harness=product with PCREC=build/pcrec-harness
-# (build/pcrec rejects `--harness=`). Under the U2e lever this checks the
-# lever route's declines and the VM's answers; it becomes the product
-# machine's answer gate only with U2e-2's emitter.
+# driver), e.g. LOOK_FLAGS=-fno-long-lookaround-dfa (the twin: the VM's
+# answers; the default is the product machine's answer gate since U3 step 4).
 #
 # SKIPS LOUDLY when libpcre2 is absent (PC-3's pattern), never silently.
 
@@ -432,7 +434,8 @@ by-class-dist|is_accepting_by_class|forward_accept_value'
 # 113 -> 114) moved its artifact to the empty engine (RX_DFA_SCAN "empty"), so it no
 # longer carries forward_primed_seed_state[. Not 3d-A: main's binary counts 40 too.
 SITES_WANT='resolve-twin=11 reverse-min=11 edge-table=2 primed-forward=40 primed-reverse=3 forward-decode=3 reverse-chain-on-resolves=1 by-class-dist=1'
-case " $LOOK_FLAGS " in *" --harness=product "*) count_sites=1 ;; *) count_sites=0 ;; esac
+# the site pins count the DEFAULT artifact only: any LOOK_FLAGS moves what they count (r232 F4)
+if [ -z "${LOOK_FLAGS// /}" ]; then count_sites=1; else count_sites=0; fi
 : > "$WORKDIR/site_hits"
 SUBJ_SHARED="$SUBJDIR"
 SUBJDIR="$SUBJ4"   # run_arm / run_oracle read it: §4's own set from here to the section's end
@@ -479,9 +482,9 @@ if [ "$count_sites" -eq 1 ]; then
     done <<< "$SITES"
     got_sites="${got_sites# }"
     if [ "$got_sites" = "$SITES_WANT" ]; then
-        ok "§4 the lever's site floors (artifacts per emitter site, pinned two-sided): $got_sites"
+        ok "§4 the product's site counts (artifacts per emitter site, pinned two-sided): $got_sites"
     else
-        bad "§4 the lever's site floors moved: '$got_sites', pinned '$SITES_WANT' (a site at 0 is a gate member the lever no longer reaches; re-derive a moved count DELIBERATELY)"
+        bad "§4 the product's site counts moved: '$got_sites', pinned '$SITES_WANT' (a site at 0 is a gate member the default no longer reaches; re-derive a moved count DELIBERATELY)"
     fi
 fi
 # THE REFUSAL ROW (gate item 3, e2): a product lookaround beside a word
@@ -614,7 +617,7 @@ for spec in "(?<=a{1,255})b 60000 answer" "(?<=a{1,254}b) 4000 answer" \
     fi
     g4mine="$(printf '%s\t0\n' "$WORKDIR/g4subj" | "$TIMEOUT_BIN" 60 "$g4d/t")"
     # [CHECKERS] U2e-2 r175 COORD-1: the give-up class is the VM's (its work
-    # budget); a DFA artifact (LOOK_FLAGS=--harness=product) has no budget
+    # budget); a DFA artifact (the default since U3 step 4) has no budget
     # and answers libpcre2's nomatch, so the expectation is the ENGINE's
     if [ "$g4want" = giveup ] && cat "$g4d/gen.c" "$g4d/gen.h" 2>/dev/null |
             grep -q '^#define RX_ENGINE "dfa"'; then

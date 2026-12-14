@@ -7,7 +7,7 @@ SAB_FILE='src/ir/dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the never-match walk starts in every start-index column cell, infeasible ones included'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4400.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?<=ab)(?<!b)c" && grep -q "_DFA_SCAN *\"empty\"" r.c && echo REACH-NEVER-CELL'
+SAB_REACH='"$TREE/build/pcrec-harness" --engine=dfa -p rx --features all -o r.c --pattern "(?<=ab)(?<!b)c" && grep -q "_DFA_SCAN *\"empty\"" r.c && echo REACH-NEVER-CELL'
 SAB_REACH_EXPECT='REACH-NEVER-CELL'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

@@ -1421,18 +1421,28 @@ same, scoped to `\R`.
      hand: `make test` fails on drift. Edit the annotation
      store and re-run with --write-annotations. -->
 
-**`(?=...)`** (2026-08-24)
+**`(?=...)`** (2026-12-13)
 
 **SHIPS since [M6.6.2]** (design docs/design/lookaround_design.md,
 panel-approved at R33). The pre-landing note read "lookahead is automaton
 intersection — feasible, not cheap, and it multiplies states", which was
-an analysis of the wrong engine: the module is VM-only (every row carries
-`ENGM_VM` and SR-8 stamps it), and the lowering is the atomic group's
-shape plus a saved cursor, not an intersection. The DFA still sees a
-lookaround — `src/ir/nfa.c` lowers it to an EPSILON — but only as a
-PREFILTER; that erasure is sound as a filter and would be a miscompile as
-a machine, and the VM_ONLY stamp is the only thing between the two
-readings.
+an analysis of the wrong engine at the time: the VM lowering is the atomic
+group's shape plus a saved cursor, not an intersection.
+
+**THE DFA HOSTS MOST LOOKAROUNDS BY DEFAULT since [CHECKERS] U3 step 4**
+(corrected 2026-12-13, lane u3fix, review r232 F10: this record said "the
+module is VM-only" and the DFA saw a lookaround "only as a PREFILTER",
+true until the U3 flip, wrong on the flip branch from its 4a commit). The
+lowering is a first-match table (`tuning.md` §2.32¶1): a one-character body
+is a context node (row 1); a body that is capture-, assertion-, cut- and
+reference-free with every repeat bounded is hosted on the DFA as a checker
+product (row 2; measured: `(?<=ab)c`, `x(?!a{2,3})`, `(?*abc)z` and
+`(*plb:(?:ab|cd))x` compile `RX_ENGINE "dfa"`); every other body keeps the
+VM sub-match (row 3; `x(?=a+)`, `(?=(?>ab))a` are `"vm"`). Row 2's deny
+`-fno-long-lookaround-dfa` (and `-fprefilter`) restores the VM lowering,
+where the DFA sees the lookaround only as an erased PREFILTER, sound as a
+filter. A compile over the cells budget (`limits.md` §3.3.4a) declines to
+that VM artifact (`declined-lookaround-dfa`).
 
 **SIX CONSTRUCTS, EIGHTEEN SPELLINGS, and pcrec ships every one PCRE2
 has** — `(?=` `(?!` `(?<=` `(?<!` `(?*` `(?<*` plus the twelve `(*` alpha

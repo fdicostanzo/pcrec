@@ -14,8 +14,8 @@
 # own readers, src/ir/dfa.c), EMPTY (proves "dead"/"never matches"), SEED (reads
 # the ONE-BYTE seed family as the start), START0 (reads `s0` alone: the
 # position-0 start, never a column member), EMIT (writes start text; on a
-# product machine under `--harness=product` since U2e-2 (f); no default
-# compile builds one until U3), CHECKER (a checker machine: no column), ROUTE (a
+# product machine, by default since U3 step 4 (under the test-only
+# `--harness=product` from U2e-2 (f) until then)), CHECKER (a checker machine: no column), ROUTE (a
 # routing assertion), LEGEND (comment text). Read with docs/dev/lanes/
 # u2efix_report.md "Census by role".
 src/ir/dfa.c	build_dfa_body	BUILD	nprime,prime,s0,s1g,s1u,seedcol	the builder: assigns s0/s1u/s1g and builds the column (row 0 = s1u)

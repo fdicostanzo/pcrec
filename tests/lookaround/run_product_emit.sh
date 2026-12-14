@@ -7,14 +7,14 @@
 # For every row of FILES (`file|table`):
 #   1. the file exists (a listed file missing is red);
 #   2. tests/harness/run.sh runs it with PCREC=build/pcrec-harness and
-#      RXTFLAGS="--harness=product --engine=dfa": every
-#      case passes, at least one runs, and no pattern fails to compile. The
-#      forced engine REFUSES a lookaround without the lever (the fallback row
-#      is the VM's), so a dropped lever is a compile failure here, never a
-#      VM pass;
+#      RXTFLAGS="--engine=dfa": every case passes, at least one runs, and no
+#      pattern fails to compile. The forced engine REFUSES a lookaround the
+#      product row does not take (the fallback row is the VM's), so a row
+#      that stopped admitting is a compile failure here, never a VM pass
+#      (the test-only lever `--harness=product` rode here until U3 step 4c);
 #   3. each pattern block's artifact under the same flags is
 #      `RX_ENGINE "dfa"` and carries the row's table (the site's own text):
-#      an answer-only file is green on the VM if a lever misses.
+#      an answer-only file is green on the VM if the row misses.
 # And for every row of MATCHES (`file|subject|startpos|end|pattern`), the
 # artifact's `<prefix>_match` from `startpos` ends at `end` (`-` = no match):
 # no `.rxt` line reaches `_match` (the driver's `ms`/`mg` lines drive
@@ -80,8 +80,8 @@
 # the premultiplied cap), which no .rxt block compiles (plant V4IX, 635 wrong
 # cells). The by-class row covers that tail's bound arm.
 #
-# At (f) (lane u2e2b6) the second lever went: LEVERS is `--harness=product`
-# with the forced engine.
+# At (f) (lane u2e2b6) the second lever went; at U3 step 4c the first: LEVERS
+# is the forced engine alone (the name kept for its readers).
 #
 # Env: PCREC_HARNESS (default: the pcrec-harness beside $PCREC, so a
 # sanitizer tree -- make ubsan/asan/san set PCREC to their own build dir --
@@ -94,7 +94,7 @@ cd "$ROOT" || exit 2
 . tests/lib/timeout_bin.sh
 PCREC="${PCREC_HARNESS:-$(dirname "${PCREC:-build/pcrec}")/pcrec-harness}"
 CC="${CC:-gcc}"
-LEVERS="--harness=product --engine=dfa"
+LEVERS="--engine=dfa"
 
 # file | the table every block's artifact must carry
 FILES='
@@ -420,17 +420,17 @@ HYBRIDS='
 nhyb=0
 while IFS= read -r pat; do
     [ -n "$pat" ] || continue
-    if ! "$TIMEOUT_BIN" 120 "$PCREC" --harness=product -p rx --features all -o "$WORK/art.c" \
+    if ! "$TIMEOUT_BIN" 120 "$PCREC" -p rx --features all -o "$WORK/art.c" \
             --pattern "$pat" 2>"$WORK/err"; then
-        bad "hybrid: '$pat' does not compile un-forced under the lever: $(head -1 "$WORK/err")"; continue
+        bad "hybrid: '$pat' does not compile un-forced: $(head -1 "$WORK/err")"; continue
     fi
     if ! grep -q '^#define RX_VM_PREFILTER "hybrid"' "$WORK/art.c"; then
-        bad "hybrid: '$pat' is not a VM hybrid under the lever"; continue
+        bad "hybrid: '$pat' is not a VM hybrid by default"; continue
     fi
     nhyb=$((nhyb + 1))
 done <<< "$HYBRIDS"
-[ "$nhyb" -gt 0 ] && ok "hybrid: $nhyb lever VM hybrid(s) compile un-forced" ||
-    bad "hybrid: no lever VM hybrid compiled (K35)"
+[ "$nhyb" -gt 0 ] && ok "hybrid: $nhyb product VM hybrid(s) compile un-forced" ||
+    bad "hybrid: no product VM hybrid compiled (K35)"
 
 # STAMPS (review r208 CHECK-3): a `cost` decline row has no answer red by
 # construction (decline_rows[], src/ir/dfa.c), so its net is the NEXT stamp
@@ -631,13 +631,13 @@ psites="$(for kv in $DECLINE_PLANTS; do echo "${kv%%=*}"; done | sort)"
 # count (PCREC_DFA_BUILD_TRACE's `site=search` line) must be <= the census's
 # n_after (the empirical ceiling, red only by growth) AND equal the row's
 # exact pin (two-sided: a shrink is a finding too); the row count is pinned.
-# The lever alone (no forced engine): six rows are capture groups, VM-bound,
+# The default (no forced engine; the lever alone until U3 step 4c): six rows are capture groups, VM-bound,
 # whose search machine is still built and counted.
 nsc=0 scfails0=$fails
 while IFS=$'\t' read -r scid scceil scpin scpat; do
     case "$scid" in ''|'#'*) continue ;; esac
     nsc=$((nsc + 1))
-    scm="$(PCREC_DFA_BUILD_TRACE=1 "$TIMEOUT_BIN" 120 "$PCREC" --harness=product -p rx --features all \
+    scm="$(PCREC_DFA_BUILD_TRACE=1 "$TIMEOUT_BIN" 120 "$PCREC" -p rx --features all \
             -o "$WORK/sc.c" --pattern "$scpat" 2>&1 | grep -P 'site=search\t' | grep -o 'minimized=[0-9]*' |
             head -1 | cut -d= -f2)"
     if [ -z "$scm" ]; then bad "state count $scid '$scpat': no search build traced"; continue; fi
@@ -654,7 +654,7 @@ nchkb=0 kbfails0=$fails
 while IFS='|' read -r kbn kbflags kbpat; do
     [ -n "$kbpat" ] || continue
     nchkb=$((nchkb + 1))
-    kbg="$(PCREC_DFA_BUILD_TRACE=1 "$TIMEOUT_BIN" 120 "$PCREC" --harness=product $kbflags -p rx --features all \
+    kbg="$(PCREC_DFA_BUILD_TRACE=1 "$TIMEOUT_BIN" 120 "$PCREC" $kbflags -p rx --features all \
             -o "$WORK/kb.c" --pattern "$kbpat" 2>&1 |
         awk -F'\t' '/^DFABUILD\t/ { split($2, a, "=");
                        if (a[2] ~ /^checker-/) c++; else if (c) { printf "%d ", c; c = 0 } }

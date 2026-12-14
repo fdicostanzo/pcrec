@@ -11,7 +11,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the edge cells read every state, not the run-read views: dead-branch lever compiles refuse'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4300.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "c\$|\\Z\\w(?<=\\nb)\$" && grep -qF "rx_reverse_twin[" r.c && echo REACH-DEADEDGE'
+SAB_REACH='"$TREE/build/pcrec-harness" --engine=dfa -p rx --features all -o r.c --pattern "c\$|\\Z\\w(?<=\\nb)\$" && grep -qF "rx_reverse_twin[" r.c && echo REACH-DEADEDGE'
 SAB_REACH_EXPECT='REACH-DEADEDGE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

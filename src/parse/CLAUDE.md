@@ -13,7 +13,7 @@ editing here: read NOTES.md first (standing rules: registry rows and the four do
 - subst_template.c — [M4-SUBST] the substitution-template parser (`pcrec_subst_parse` -> `SubstTmpl`); refusals carry offsets. Contract `docs/spec/subst_api.md` §2; full entry in NOTES.md.
 - registry.c — construct registry (D24/SR-1): all non-base rows, `bare_rows[]`, index rows, arbitration, `pcrec_registry_verb_name_row`
 - ext.c — three of the four doorways (`pcrec_ext_escape`, `pcrec_ext_group`, `pcrec_ext_class_bracket`), `pcrec_ext_gate`, `pcrec_ext_finish`
-- ctxnode.c — lookaround lowering table `pcrec_look_rows` ([CHECKERS]; `pcrec_look_row_of`; `ctx-node`, lever-only `product`)
+- ctxnode.c — lookaround lowering table `pcrec_look_rows` ([CHECKERS]; `pcrec_look_row_of`; `ctx-node`, `product` (default since U3 step 4; deny `-fno-long-lookaround-dfa`))
 - definitions.c — `RegRow.definitions` evaluator/resolver/tag-namer/core-set predicates (D85)
 - mod_verbs.c — `(*` doorway (`pcrec_ext_verb`), VerbName tables; resolves a name to its own row
 - mod_classes.c — module `classes`: POSIX port, includes generated cls_bits.inc

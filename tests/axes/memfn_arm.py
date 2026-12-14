@@ -165,8 +165,15 @@ MEMFN_CLASS = {
     # on main + axtri (5139 corpus patterns, +2 witness-only; MEMFN_REACH_ONLY=1
     # AXES=--memfn=no-fd-pres-pick tests/axes/run_axes.sh) both measure 87 (utf8 140). No
     # src/cli/lib commit since 7d74499bc moves it (only 656690044, -o write-if-changed).
+    # RE-PINNED at the lookaround checker-product default flip (lane u3fdp, 2026-12-14, on
+    # df2569778; docs/dev/lanes/u3fdp_report.md) fd-pres-g1 c-default 949/878 -> 859/762 (corpus-only,
+    # 6227 distinct patterns; cloud run 49308079647 read the same). Main before the flip measures
+    # 1134/1035; 278/275 patterns stopped reaching the row: every one is a lookaround pattern the flip
+    # moved from the VM engine (hybrid prefilter, where fd-pres-g1 acts) to the DFA, and
+    # `-fno-long-lookaround-dfa` restores the reach for 278/278 and 275/275 of them (the deny differs
+    # again). Each keeps a required-byte/run pre-check on the DFA. byte==simd (no SIMD form reads it).
     **{("fd-pres-g1", ly): ("DIFFER",
-        {("byte", "c-default"): 949, ("byte", "c-vm"): 0, ("utf8", "c-default"): 878, ("utf8", "c-vm"): 0},
+        {("byte", "c-default"): 859, ("byte", "c-vm"): 0, ("utf8", "c-default"): 762, ("utf8", "c-vm"): 0},
         [("byte", "c-default", b"abc+d"), ("utf8", "c-default", b"ab+c")]) for ly in ("default", "simd")},
     **{("fd-pres-pick", ly): ("DIFFER",
         {("byte", "c-default"): 87, ("byte", "c-vm"): 0, ("utf8", "c-default"): 140, ("utf8", "c-vm"): 0},

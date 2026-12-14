@@ -6,9 +6,11 @@
 # its log named in the landing report.
 #
 # Per DECLINED pin, auto arm only: the declined compile's user-mode
-# instructions (`build/pcrec-harness --harness=product`) over today's default
-# (the SAME binary without the lever, r197 F14: a harness-only cost would
-# otherwise count as decline cost), one run, `perf stat -e instructions:u`,
+# instructions (`build/pcrec-harness` at the default, the product row on since
+# U3 step 4) over the TWIN (the SAME binary under the row's deny
+# `-fno-long-lookaround-dfa`, r197 F14: a harness-only cost would otherwise
+# count as decline cost; until step 4c the subject was the test-only lever
+# `--harness=product` and the reference this binary's default), one run, `perf stat -e instructions:u`,
 # `nice -n 19`, each compile bounded by `$TIMEOUT_BIN` (outside perf, so its
 # own instructions are not counted). Instructions are not a timing, so any box reads them. Each
 # bound was FIXED before the data: 1.10 x the pin's R10-4 ratio at 16,384
@@ -86,8 +88,8 @@ bad=0; n=0
 printf 'tag\tdefault_ins\tdeclined_ins\tratio\tbound\tverdict\n' > "$out"
 while IFS=$'\t' read -r tag bound flags pat; do
     case "$tag" in A-*|B-*|C-*) ;; *) continue ;; esac
-    d=$(ins "$HARN" "$flags" "$pat")
-    t=$(ins "$HARN" "$( [ "$flags" = "-" ] && echo "--harness=product" || echo "--harness=product $flags")" "$pat")
+    d=$(ins "$HARN" "$( [ "$flags" = "-" ] && echo "-fno-long-lookaround-dfa" || echo "-fno-long-lookaround-dfa $flags")" "$pat")
+    t=$(ins "$HARN" "$flags" "$pat")
     if ! [[ "$d" =~ ^[0-9]+$ && "$t" =~ ^[0-9]+$ ]]; then
         printf '%s\t%s\t%s\tNA\t%s\tUNMEASURED\n' "$tag" "$d" "$t" "$bound" >> "$out"; continue
     fi

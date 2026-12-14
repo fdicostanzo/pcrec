@@ -14,7 +14,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='(i) the landing decline site deleted: a primed forward machine reaches the landing row, refused by its assert (compile failure)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4302.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product -p rx --features all -o r.c --pattern "[ab](?:c(?<=xac)|)" && grep -qF "RX_DFA_START \"reverse-pass\"" r.c && echo REACH-LANDING'
+SAB_REACH='"$TREE/build/pcrec-harness" -p rx --features all -o r.c --pattern "[ab](?:c(?<=xac)|)" && grep -qF "RX_DFA_START \"reverse-pass\"" r.c && echo REACH-LANDING'
 SAB_REACH_EXPECT='REACH-LANDING'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

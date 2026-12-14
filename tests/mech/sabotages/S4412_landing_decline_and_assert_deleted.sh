@@ -15,7 +15,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the landing decline AND its assert'"'"'s start-index-column read deleted: a primed forward machine takes the landing start silently (wrong answers)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4412.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product -p rx --features all -o r.c --pattern "[ab](?:c(?<=xac)|)" && grep -qF "RX_DFA_START \"reverse-pass\"" r.c && echo REACH-LANDING'
+SAB_REACH='"$TREE/build/pcrec-harness" -p rx --features all -o r.c --pattern "[ab](?:c(?<=xac)|)" && grep -qF "RX_DFA_START \"reverse-pass\"" r.c && echo REACH-LANDING'
 SAB_REACH_EXPECT='REACH-LANDING'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

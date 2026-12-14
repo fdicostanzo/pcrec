@@ -450,8 +450,8 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# [CHECKERS] U2e THE `product` LEVER ROW (checkers.md U2e As-built): under
-# `--harness=product` (build/pcrec-harness only) a lookaround whose body the
+# [CHECKERS] U2e THE `product` ROW (checkers.md U2e As-built; its test-only
+# lever until U3 step 4, the default since): a lookaround whose body the
 # row admits (`pcrec_look_product_body_ok`) takes the `product` row, whose
 # mask is the node's engine slot's ONE home since U2e-2 (f) deleted the
 # `product-unemitted` decline: the product machine is the engine (`dfa`); a
@@ -466,7 +466,7 @@ lever_rows=0
 while read -r lpat lwant; do   # PATTERN WANT (no pattern holds a space)
     [ -n "$lpat" ] || continue
     ld="$WORKDIR/lever$lever_rows"; mkdir -p "$ld"
-    if ! "$HARN" --harness=product --features lookaround,assertions,atomic-groups \
+    if ! "$HARN" --features lookaround,assertions,atomic-groups \
             -p rx -o "$ld/g.c" --pattern "$lpat" 2>"$ld/err"; then
         bad "lever row: $lpat did not compile: $(head -1 "$ld/err")"; continue
     fi
@@ -487,49 +487,78 @@ x(?=a+) vm
 (?<=a(?=b))b vm
 (?<=a)b dfa
 LEVER_ROWS
-[ "$lever_rows" -eq 10 ] && ok "lever row: 10 lookarounds under --harness=product take the row 6.1 says (4 product, the DFA's product machine; 5 fallback; 1 ctx-node)"
+[ "$lever_rows" -eq 10 ] && ok "lever row: 10 lookarounds take the row 6.1 says by default (4 product, the DFA's product machine; 5 fallback; 1 ctx-node)"
 # [CHECKERS] U2e-2 R2 (checkers.md (e), gate item 6): the shapes the
 # `attempt-look` admission row declines (a start anchor outside every
 # lookaround body beside a `product` lookbehind) and the sibling WHY class
-# compile BYTE-IDENTICAL under the lever and under the lever plus the row's
-# deny `-fno-long-lookaround-dfa` (artifact, stderr and rc, under
-# --engine=auto and --engine=dfa; U3 step 2: lever vs lever + deny, so at the
-# flip this reads default vs deny with no edit): the declined shape's stamps
-# are today's (r133 SEEDS-3), its WHY the ONE WHY WALK's node. Two
-# checker-free start-anchored controls (`^abc`, `\Gab`: RX_ENGINE "dfa").
+# compile BYTE-IDENTICAL under the default and under the row's deny
+# `-fno-long-lookaround-dfa` (artifact, stderr and rc, under --engine=auto
+# and --engine=dfa): the declined shape's stamps are today's (r133 SEEDS-3).
+# K190 (review r232, lane u3fix): the ONE exception is the NAME, where the
+# default and the deny exclude DIFFERENT nodes: under the deny every
+# lookaround is VM-only and the earliest is named; by default a lookaround
+# the product hosts is never named, so the earliest node the DFA really
+# excludes is (`\K`, an unbounded lookahead, or in the attempt form the
+# product LOOKBEHIND after a hosted lookahead). Those rows name the node and
+# offset the default must give (`NODE@OFFSET`; `-` = the deny's, byte for
+# byte); their artifacts are compared without the WHY lines (`RX_ENGINE_WHY`, `.engine_why`), and
+# `--engine=dfa`'s refusal must name that node. Two checker-free
+# start-anchored controls (`^abc`, `\Gab`: RX_ENGINE "dfa").
 attempt_same=0
-while read -r apat; do
+while read -r apat awant areason; do   # areason: a moved row's one-line why (R-1), not read
     [ -n "$apat" ] || continue
     for aeng in auto dfa; do
         ad="$WORKDIR/attlook$attempt_same"; mkdir -p "$ad/off" "$ad/on"
-        "$HARN" --harness=product -fno-long-lookaround-dfa \
+        "$HARN" -fno-long-lookaround-dfa \
             --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
             --engine=$aeng -p rx -o "$ad/off/g.c" --pattern "$apat" >"$ad/off.err" 2>&1; aoff=$?
-        "$HARN" --harness=product --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
+        "$HARN" --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
             --engine=$aeng -p rx -o "$ad/on/g.c" --pattern "$apat" >"$ad/on.err" 2>&1; aon=$?
-        if [ "$aoff" = "$aon" ] && cmp -s "$ad/off.err" "$ad/on.err" &&
-           { [ "$aoff" != 0 ] || { cmp -s "$ad/off/g.c" "$ad/on/g.c" && cmp -s "$ad/off/g.h" "$ad/on/g.h"; }; }; then
-            attempt_same=$((attempt_same + 1))
+        if [ "$awant" = - ]; then
+            if [ "$aoff" = "$aon" ] && cmp -s "$ad/off.err" "$ad/on.err" &&
+               { [ "$aoff" != 0 ] || { cmp -s "$ad/off/g.c" "$ad/on/g.c" && cmp -s "$ad/off/g.h" "$ad/on/g.h"; }; }; then
+                attempt_same=$((attempt_same + 1))
+            else
+                bad "attempt-look: $apat --engine=$aeng moves between the default and the deny (rc $aoff -> $aon)"
+            fi
+            continue
+        fi
+        anode="${awant%@*}" aat="${awant##*@}"
+        if [ "$aoff" != "$aon" ]; then
+            bad "attempt-look K190: $apat --engine=$aeng rc moves between the default and the deny ($aoff -> $aon)"
+        elif [ "$aon" != 0 ]; then
+            if grep -qF "$anode requires the VM engine, which --engine=dfa excludes (pattern offset $aat)" "$ad/on.err"; then
+                attempt_same=$((attempt_same + 1))
+            else
+                bad "attempt-look K190: $apat --engine=$aeng refusal does not name $anode at $aat: $(head -1 "$ad/on.err")"
+            fi
         else
-            bad "attempt-look: $apat --engine=$aeng moves between the lever and the lever + deny (rc $aoff -> $aon)"
+            awhy="$(sed -n 's/^#define RX_ENGINE_WHY "\(.*\)"$/\1/p' "$ad/on/g.h" "$ad/on/g.c" | head -1 | sed 's/\\\\/\\/g; s/\\?/?/g')"
+            if [ "$awhy" = "$anode at pattern offset $aat" ] &&
+               cmp -s <(sed '/^#define RX_ENGINE_WHY /d; /^ *\.engine_why = /d' "$ad/off/g.c") <(sed '/^#define RX_ENGINE_WHY /d; /^ *\.engine_why = /d' "$ad/on/g.c") &&
+               cmp -s <(sed '/^#define RX_ENGINE_WHY /d; /^ *\.engine_why = /d' "$ad/off/g.h") <(sed '/^#define RX_ENGINE_WHY /d; /^ *\.engine_why = /d' "$ad/on/g.h"); then
+                attempt_same=$((attempt_same + 1))
+            else
+                bad "attempt-look K190: $apat --engine=$aeng: default WHY '$awhy' (want '$anode at pattern offset $aat'), or the artifact moved beyond that line"
+            fi
         fi
     done
 done <<'ATTEMPT_ROWS'
-\G(?<=ab)c
-(?<=ab)c|^d
-^(?<=ab)c
-^(?=ab)a(?<=ab)
-^(?<=ab)c(?<=bc)
-^(a)(?<=ab)c
-(?m)^(?<=a\n)b
-(?<=ab)c\K
-(?<=ab)c(?=d+)
-^abc
-\Gab
+\G(?<=ab)c -
+(?<=ab)c|^d -
+^(?<=ab)c -
+^(?=ab)a(?<=ab) (?<=...)@8 the hosted (?=ab) is not an excluder (^(?=ab)ab compiles --engine=dfa); the attempt-form lookbehind is
+^(?<=ab)c(?<=bc) -
+^(a)(?<=ab)c -
+(?m)^(?<=a\n)b -
+(?<=ab)c\K \K@8 the hosted (?<=ab) is not an excluder ((?<=ab)c compiles --engine=dfa); \K is
+(?<=ab)c(?=d+) (?=...)@8 the hosted (?<=ab) is not an excluder; the unbounded (?=d+) is VM-only (c(?=d+) is refused under --engine=dfa)
+^abc -
+\Gab -
 ATTEMPT_ROWS
-[ "$attempt_same" -eq 22 ] && ok "attempt-look: 11 shapes x 2 engines byte-identical under the lever and the lever + deny (R2)"
+[ "$attempt_same" -eq 22 ] && ok "attempt-look: 11 shapes x 2 engines byte-identical by default and under the deny but the K190 name (R2; 3 rows name the node the DFA really excludes)"
 # [CHECKERS] U2e-2 R5 (checkers.md (g), (a)): THE DECLINE SETS, read off
-# the artifact under the test-only lever (`--harness=product`, the product
+# the artifact by default (the lever's rows until U3 step 4; the product
 # route open since (f)): a row's
 # FORBIDDEN form must not be the artifact's LOCATE (`RX_DFA_SCAN`), and the
 # marked build's swap (`revend_dist`, the tagged form's local) must be absent
@@ -550,8 +579,8 @@ dsets=0
 while read -r dlever dpat dnot dwant; do
     [ -n "$dpat" ] || continue
     dd="$WORKDIR/dset$dsets"; mkdir -p "$dd"
-    case "$dlever" in (lever) dl="--harness=product" ;;
-                      (denied) dl="--harness=product -fno-long-lookaround-dfa" ;; esac
+    case "$dlever" in (lever) dl="" ;;
+                      (denied) dl="-fno-long-lookaround-dfa" ;; esac
     # shellcheck disable=SC2086
     if ! "$HARN" $dl --features lookaround,assertions,classes -p rx -o "$dd/g.c" \
             --pattern "$dpat" 2>"$dd/err"; then
@@ -576,7 +605,7 @@ lever [a-z]+@(?=x\n)x$ =landmark-walk any
 lever (?<=ab)c\s*$ =rev-end 0
 denied (?<=ab)c\s*$ =rev-end some
 DSET_ROWS
-[ "$dsets" -eq 7 ] && ok "decline sets: 4 product rows decline their form under the levers, a lookbehind product takes rev-end without the erased swap, 2 controls keep theirs (R5, GENERAL-4)"
+[ "$dsets" -eq 7 ] && ok "decline sets: 4 product rows decline their form by default, a lookbehind product takes rev-end without the erased swap, 2 controls keep theirs (R5, GENERAL-4)"
 # [CHECKERS] U2e-2 R10 (checkers.md (e2), r168 A1): THE ISLAND's PRODUCT
 # EXCLUSION. Under the lever (the product route open since (f)) a
 # product lookaround beside the Unicode word set is REFUSED by the island's
@@ -587,59 +616,99 @@ DSET_ROWS
 # the island (`char-step`).
 islx=0
 ild="$WORKDIR/islx"; mkdir -p "$ild"
-if ! "$HARN" --harness=product --features all -e utf8 --ucp \
+if ! "$HARN" --features all -e utf8 --ucp \
         -p rx -o "$ild/a.c" --pattern '(?<=ab)\bc' 2>"$ild/a.err" &&
    grep -q 'a lookaround beside a word boundary over the Unicode word set is not supported yet' "$ild/a.err"; then
     islx=$((islx + 1))
 else
-    bad "island exclusion: (?<=ab)\\bc -e utf8 --ucp under the lever is not refused by the exclusion: $(head -1 "$ild/a.err") $(grep -h 'RX_DFA_SCAN ' "$ild/a.c" "$ild/a.h" 2>/dev/null)"
+    bad "island exclusion: (?<=ab)\\bc -e utf8 --ucp by default is not refused by the exclusion: $(head -1 "$ild/a.err") $(grep -h 'RX_DFA_SCAN ' "$ild/a.c" "$ild/a.h" 2>/dev/null)"
 fi
-if ! "$HARN" --harness=product -fno-long-lookaround-dfa --features all -e utf8 --ucp \
+if ! "$HARN" -fno-long-lookaround-dfa --features all -e utf8 --ucp \
         -p rx -o "$ild/b.c" --pattern '(?<=ab)\bc' 2>"$ild/b.err" &&
    grep -q 'needs the character-stepped DFA, and (?<=...) at pattern offset 0 needs the VM engine' "$ild/b.err"; then
     islx=$((islx + 1))
 else
     bad "island exclusion: the denied (today's default) refusal of (?<=ab)\\bc -e utf8 --ucp moved: $(head -1 "$ild/b.err")"
 fi
-if "$HARN" --harness=product --features all -e utf8 --ucp \
+if "$HARN" --features all -e utf8 --ucp \
         -p rx -o "$ild/c.c" --pattern 'a\bc' 2>"$ild/c.err" &&
    grep -q '^#define RX_DFA_SCAN "char-step"$' "$ild/c.h" "$ild/c.c"; then
     islx=$((islx + 1))
 else
-    bad "island exclusion: a\\bc -e utf8 --ucp under the levers left the island: $(head -1 "$ild/c.err")"
+    bad "island exclusion: a\\bc -e utf8 --ucp by default left the island: $(head -1 "$ild/c.err")"
 fi
-[ "$islx" -eq 3 ] && ok "island exclusion: a product lookaround beside the Unicode word set refused under the levers, default refusal and a product-free island unchanged (R10)"
-# [CHECKERS] U3 step 2 (checkers.md, r194 F6/F7): the row's DENY and its
-# `-fprefilter` YIELD, each held to the public binary's own artifact (the
-# reference is `pcrec`, the sibling of $HARN, compiled WITHOUT the lever).
-# (1) the deny's kill (S4423): under the lever plus `-fno-long-lookaround-dfa`
-# `(?<=ab)c` keeps the VM with today's WHY (the fallback's reason), byte-equal
-# to the default build. This row replaced "without the lever the row never
-# applies" (lever vs default -> lever vs lever + deny, the step's rule).
-# (2) the yield's witness (S4424): under the lever plus `-fprefilter` it compiles
-# (rc 0; a product node would leave no VM to attach the prefilter to) and is
-# byte-equal to `pcrec -fprefilter`.
+[ "$islx" -eq 3 ] && ok "island exclusion: a product lookaround beside the Unicode word set refused by default, the deny's refusal and a product-free island unchanged (R10)"
+# [CHECKERS] U3 step 2 (checkers.md, r194 F6/F7) and step 4a (the flip): the
+# row's DENY, its DEFAULT, and its `-fprefilter` YIELD, held to the public
+# binary `pcrec`, the sibling of $HARN.
+# (1) the deny's kill (S4423): `pcrec -fno-long-lookaround-dfa` keeps
+# `(?<=ab)c` on the VM with the fallback's WHY (step 4a: the step-2 probe
+# without the lever, deleted at step 4c).
+# (2) the flip (S3898, the inverse plant: the admission gate returning false):
+# the default `pcrec` compiles `(?<=ab)c` to the DFA (the checker product).
+# (3) the yield's witness (S4424): under `-fprefilter` it compiles (rc 0; a
+# product node would leave no VM to attach the prefilter to) to the VM
+# hybrid; its BYTES are (4)'s pins (review r232 F2: the comparison with
+# `pcrec -fprefilter` compared one program with itself).
 PUB="$(dirname "$HARN")/pcrec"
 ld="$WORKDIR/lever-deny"; mkdir -p "$ld/ref" "$ld/got"
-if "$PUB" --features lookaround -p rx -o "$ld/ref/g.c" --pattern '(?<=ab)c' 2>"$ld/ref.err" &&
-   "$HARN" --harness=product -fno-long-lookaround-dfa --features lookaround \
+if "$PUB" -fno-long-lookaround-dfa --features lookaround \
         -p rx -o "$ld/got/g.c" --pattern '(?<=ab)c' 2>"$ld/got.err" &&
    grep -q '^#define RX_ENGINE "vm"$' "$ld/got/g.h" "$ld/got/g.c" &&
-   grep -q '^#define RX_ENGINE_WHY "(\\?<=\.\.\.) at pattern offset 0"$' "$ld/got/g.h" "$ld/got/g.c" &&
-   cmp -s "$ld/ref/g.c" "$ld/got/g.c" && cmp -s "$ld/ref/g.h" "$ld/got/g.h"; then
-    ok "lever row: --harness=product -fno-long-lookaround-dfa keeps (?<=ab)c on the VM, byte-equal to the default build (the deny)"
+   grep -q '^#define RX_ENGINE_WHY "(\\?<=\.\.\.) at pattern offset 0"$' "$ld/got/g.h" "$ld/got/g.c"; then
+    ok "deny row: pcrec -fno-long-lookaround-dfa keeps (?<=ab)c on the VM with the fallback's WHY (the deny)"
 else
-    bad "lever row: (?<=ab)c under the lever and -fno-long-lookaround-dfa is not the default's VM artifact: $(grep -h 'RX_ENGINE' "$ld/got/g.h" "$ld/got/g.c" 2>/dev/null | head -2 | tr '\n' ' ')$(head -1 "$ld/got.err")"
+    bad "deny row: (?<=ab)c under -fno-long-lookaround-dfa is not the VM artifact: $(grep -h 'RX_ENGINE' "$ld/got/g.h" "$ld/got/g.c" 2>/dev/null | head -2 | tr '\n' ' ')$(head -1 "$ld/got.err")"
 fi
-ld="$WORKDIR/lever-pf"; mkdir -p "$ld/ref" "$ld/got"
-if "$PUB" -fprefilter --features lookaround -p rx -o "$ld/ref/g.c" --pattern '(?<=ab)c' 2>"$ld/ref.err" &&
-   "$HARN" --harness=product -fprefilter --features lookaround \
+ld="$WORKDIR/default-flip"; mkdir -p "$ld"
+if "$PUB" --features lookaround -p rx -o "$ld/g.c" --pattern '(?<=ab)c' 2>"$ld/err" &&
+   grep -q '^#define RX_ENGINE "dfa"$' "$ld/g.h" "$ld/g.c"; then
+    ok "default-flip row: pcrec compiles (?<=ab)c to the DFA's checker product by default (U3 step 4)"
+else
+    bad "default-flip row: the default pcrec does not compile (?<=ab)c to the DFA: $(grep -h 'RX_ENGINE' "$ld/g.h" "$ld/g.c" 2>/dev/null | head -2 | tr '\n' ' ')$(head -1 "$ld/err")"
+fi
+ld="$WORKDIR/lever-pf"; mkdir -p "$ld/got"
+if "$PUB" -fprefilter --features lookaround \
         -p rx -o "$ld/got/g.c" --pattern '(?<=ab)c' 2>"$ld/got.err" &&
-   cmp -s "$ld/ref/g.c" "$ld/got/g.c" && cmp -s "$ld/ref/g.h" "$ld/got/g.h"; then
-    ok "lever row: --harness=product -fprefilter compiles (?<=ab)c byte-equal to pcrec -fprefilter (row 2 yields to the forced hybrid)"
+   grep -q '^#define RX_ENGINE "vm"$' "$ld/got/g.h" "$ld/got/g.c"; then
+    ok "yield row: -fprefilter compiles (?<=ab)c to the VM hybrid (row 2 yields to the forced hybrid; its bytes: the twin pins below)"
 else
-    bad "lever row: (?<=ab)c under the lever and -fprefilter is not pcrec -fprefilter's artifact: $(head -1 "$ld/got.err")$(head -1 "$ld/ref.err")"
+    bad "yield row: (?<=ab)c under -fprefilter is not the VM hybrid: $(grep -h 'RX_ENGINE' "$ld/got/g.h" "$ld/got/g.c" 2>/dev/null | head -1)$(head -1 "$ld/got.err")"
 fi
+# (4) THE TWIN PINS (review r232 F2, lane u3fix): the deny's and `-fprefilter`'s
+# artifacts of two lookbehinds are the PRE-FLIP default's bytes (GU4: the deny
+# restores them; stream 7: `-fprefilter` shows no mover), pinned as hashes
+# taken from the pre-flip BASE b95e667b9's DEFAULT compile, since no default
+# arm of the tree compiles that program any more (the comparison it replaces,
+# pcrec-harness against pcrec, compared one program with itself). Hash: the
+# sha256 (16 hex digits) of a.c + a.h, the abi NUMBER normalized (its four
+# spellings); pinned at abi 116, and every emitted-scaffolding change moves
+# them: an abi event re-pins them (D94; readers found by grep for this note).
+# The tip's DEFAULT of the same patterns differs (the product), so the pins
+# discriminate.
+twin_hash() { # twin_hash DIR ARGS...: the normalized hash of $PUB ARGS -o DIR/a.c, or rcN
+    local d="$1" rc; shift; mkdir -p "$d"; rm -f "$d/a.c" "$d/a.h"
+    "$PUB" "$@" -o "$d/a.c" >/dev/null 2>&1; rc=$?
+    [ "$rc" -eq 0 ] || { echo "rc$rc"; return; }
+    python3 -I -c 'import hashlib, re, sys
+h = hashlib.sha256()
+for f in sys.argv[1:]:
+    h.update(re.sub(rb"(\(abi |\.abi = |PCREC_RX_ABI_H \+ 0\) != |#define PCREC_RX_ABI_H )[0-9]+", rb"\1N", open(f, "rb").read()))
+print(h.hexdigest()[:16])' "$d/a.c" "$d/a.h"
+}
+twin_ok=0
+while read -r tflag tpat twant; do
+    [ -n "$tpat" ] || continue
+    tgot="$(twin_hash "$WORKDIR/twinpin" "$tflag" --features lookaround -p rx --pattern "$tpat")"
+    if [ "$tgot" = "$twant" ]; then twin_ok=$((twin_ok + 1))
+    else bad "twin pin: $tflag $tpat hashes $tgot, pinned $twant (the pre-flip default's bytes, b95e667b9; an abi event re-pins)"; fi
+done <<'TWIN_PINS'
+-fno-long-lookaround-dfa (?<=ab)c 8cc089f9ebba3b85
+-fno-long-lookaround-dfa (?<=a|bc)c 0cf3b8827f7a7d08
+-fprefilter (?<=ab)c 8cc089f9ebba3b85
+-fprefilter (?<=a|bc)c 0cf3b8827f7a7d08
+TWIN_PINS
+[ "$twin_ok" -eq 4 ] && ok "twin pins: the deny and -fprefilter compile (?<=ab)c and (?<=a|bc)c to the pre-flip default's bytes (4 hashes from b95e667b9, abi-normalized)"
 
 # [CHECKERS] u2efix (r164 R-1/R-14): the START-STATE READER CENSUS as a
 # structural check: every function under src/ reading a machine's start
@@ -716,6 +785,47 @@ rf2_chk "F3: --emit-ir on an island-route pattern names the word set and (?aW)" 
 rf2_chk "K188: --emit-ir on a never-matching pattern names that" "because it matches nothing" "permanently UNSET" -- --emit-ir -p rx --features all --pattern '[^\x00-\xff]'
 rf2_chk "override: a live group keeps the --no-captures advice" "pass --no-captures for a DFA-only artifact" "" -- -p rx --engine=dfa -o "$rf2/o.c" --pattern '(a)b'
 rf2_chk "precedence (D67 note 1): a node-derived exclusion's text beats the captures advice" "requires the VM engine, which --engine=dfa excludes" "--no-captures" -- -p rx --features lookaround --engine=dfa -o "$rf2/o.c" --pattern '(a){0}(?<=a{65535})x'
+
+# K190 (review r232, lane u3fix; the bug's every witness, lane u3cmp's V7):
+# the name `--engine=dfa`'s refusal and `RX_ENGINE_WHY` give is the earliest
+# node the DFA REALLY excludes (`dfa_excludes_node`, src/opt/select_engine.c),
+# never a lookaround the `product` row hosts. Each row (`~`-separated): flags, pattern, the
+# node and offset the refusal must name (cli.md §1.13¶1). Before the fix
+# every hosted-lookbehind row named `(?<=...)` at offset 0. Controls: a bare
+# `\Kbar`, the same pattern under the deny (every lookaround VM-only: the
+# lookbehind IS the cause), and the attempt form (`^a(?<=a)b`, a product
+# lookbehind `attempt-look` excludes: still named).
+k190=0
+while IFS='~' read -r kflags kpat knode kat; do
+    [ -n "$kpat" ] || continue
+    # shellcheck disable=SC2086  # kflags is a word list on purpose
+    kerr="$("$PUB" -p rx --features all --engine=dfa $kflags -o "$rf2/k190.c" --pattern "$kpat" 2>&1 >/dev/null | head -1)"
+    case "$kerr" in
+        *"$knode requires the VM engine, which --engine=dfa excludes (pattern offset $kat)"*) k190=$((k190 + 1)) ;;
+        *) bad "K190: --engine=dfa $kflags '$kpat' must name $knode at $kat; got: $kerr" ;;
+    esac
+done <<'K190_ROWS'
+~(?<=foo)\Kbar~\K~8
+~(?<=ba)\Kab~\K~7
+~(?<=foo)ba\Kr~\K~10
+~(?<=foo)bar\K~\K~11
+~(?<=x{1,2})(?:ab|a\Kd|ad)~\K~18
+~(?<=foo)(?>bar)~(?>...)~8
+~(?<=ab)ab(\w)\1~\1~13
+~(?<=ab)ab[a-z]*q(\w*)\1~\1~21
+-e utf8~^(?:(\((?=.)[^()]*(?1)?\))(x(?1)y)){0}(?2)$~(?1)~18
+~\Kbar~\K~0
+-fno-long-lookaround-dfa~(?<=foo)\Kbar~(?<=...)~0
+-fno-ctx-node~^a(?<=a)b~(?<=...)~2
+K190_ROWS
+# The default artifact's RX_ENGINE_WHY reads the same predicate.
+kwhy() { "$PUB" -p rx --features all "$@" -o "$rf2/k190w.c" >/dev/null 2>&1 &&
+         sed -n 's/^#define RX_ENGINE_WHY //p' "$rf2/k190w.h" "$rf2/k190w.c" | head -1; }
+[ "$(kwhy --pattern '(?<=foo)\Kbar')" = '"\\K at pattern offset 8"' ] && k190=$((k190 + 1)) ||
+    bad "K190: RX_ENGINE_WHY of (?<=foo)\\Kbar is $(kwhy --pattern '(?<=foo)\Kbar'), want \\K at 8"
+[ "$(kwhy -fno-ctx-node --pattern '(?:(?<=a)|b(?R))c')" = '"(\?R) at pattern offset 11"' ] && k190=$((k190 + 1)) ||
+    bad "K190: RX_ENGINE_WHY of (?:(?<=a)|b(?R))c -fno-ctx-node is $(kwhy -fno-ctx-node --pattern '(?:(?<=a)|b(?R))c'), want (?R) at 11"
+[ "$k190" -eq 14 ] && ok "K190: 12 --engine=dfa refusals and 2 RX_ENGINE_WHY stamps name the node the DFA really excludes (9 witnesses, 3 controls)"
 
 echo
 echo "checks passed: $pass"

@@ -780,6 +780,31 @@ def prior_form(tb, tu, moved):
         return True
     return bool((PF_BYTE_RE.match(pb) and PF_UTF8_RE.match(pu)) or
                 (PF_UTF8_RE.match(pb) and RUNPIN_RE.match(pu)))
+# [u3k191b R-1] THE FOURTH prior_form SHAPE, the RUN-PICK POSITION. The same
+# byte-only default prior also breaks the tie in the run decision
+# (findings.md section 2 para 7, section 4 PICK): byte takes the least-mass
+# member (`(?:cat|bat)s`: `[bc]` at 0), utf8 has no rates and takes the
+# rightmost exact position (3). The run's bytes and mask are the same on both
+# sides; ONLY REQ_RUN's `@` moves, every form stamp is equal (a `cover` scan),
+# and the byte side carries the kit's ofsskip body for the picked pair. The
+# admission READS THE STAMPS (byte `byte-rate=default:...`, utf8
+# `byte-rate=none`, same form stamps, the run differing only at `@`), never a
+# pattern list; it is COUNTED (PRIORRUNPOS) and FLOORED (PRIORRUNPOS_FLOOR).
+# Witnesses: `(?:cat|bat)s` and `(?:cat|bat)(?<=[cb]at|a{1,3}t)s`.
+def prior_runpos(tb, tu):
+    fb, fu = FINDINGS_STAMP_VAL_RE.search(tb), FINDINGS_STAMP_VAL_RE.search(tu)
+    if not fb or not fu or not fb.group(1).startswith('byte-rate=default:') or fu.group(1) != 'byte-rate=none':
+        return False
+    a, b = form_stamps(tb), form_stamps(tu)
+    if a != b or (a.get('DFA_SCAN') or '').strip('"') != 'cover':
+        return False
+    rb, ru = REQRUN_STAMP_VAL_RE.search(tb), REQRUN_STAMP_VAL_RE.search(tu)
+    if not rb or not ru or '@' not in rb.group(1) or '@' not in ru.group(1):
+        return False
+    hb, _, mb = rb.group(1).partition('/')
+    hu, _, mu = ru.group(1).partition('/')
+    (xb, kb), (xu, ku) = hb.split('@'), hu.split('@')
+    return xb == xu and mb == mu and kb != ku and '_ofsskip__body(' in tb
 REQRUN_BLOCK_RE = re.compile(r'^\s*if \(rx_reqrun(?:_whole)?\(subject, subject_length, search_from\) >= subject_length\) return 0;$', re.M)
 #
 # (v) [K82] (B) THE HANDOFF (abi 61, docs/design/literal_scan/litscan_k82h.md §4.2b): the run
@@ -1700,7 +1725,11 @@ def main():
     # encoding-keyed splice there was green (S1988 is the plant).
     patterns += ['a*', '(?i)(?<=a)(b)\\1x', '(?<=a)(b)\\1x', 'ab(c)\\1x', '^${v}$', '(?i)(?<=ab)(b)\\1x',
                  '(?<=a{1,2})x', '(*UCP)(?i)(a)\\1x', '(?<=a{1,2}|b)x', '(?<!a{1,2}|b)x',
-                 '(*UCP)\\b\\w+\\b']
+                 '(*UCP)\\b\\w+\\b',
+                 # [u3k191b R-1] the run-pick-position admission's two witnesses
+                 # (prior_runpos): guaranteed in every slice, so its floor is
+                 # reachable by construction, not by corpus luck.
+                 '(?:cat|bat)s', '(?:cat|bat)(?<=[cb]at|a{1,3}t)s']
 
     workdir = tempfile.mkdtemp(prefix="dd12ai_")
     agg = dict.fromkeys(ENTRY_KEYS, 0)
@@ -1730,6 +1759,9 @@ def main():
     ngateform = 0
     gateform_pats = []
     nprior = 0
+    nrunpos = 0
+    runpos_pats = []
+    runpos_cell = None
     prior_pats = []
     k50rows = set()
     try:
@@ -2043,6 +2075,11 @@ def main():
                     if moved and pat not in k50rows and prior_form(tb, tu, moved):
                         nprior += 1
                         prior_pats.append(pat)
+                    elif not moved and pat not in k50rows and prior_runpos(tb, tu):
+                        nrunpos += 1
+                        runpos_pats.append(pat)
+                        if runpos_cell is None:
+                            runpos_cell = (tb, tu)
                     elif ok_data:
                         ngate += 1
                         gate_pats.append(pat)
@@ -2073,6 +2110,24 @@ def main():
     print("SELECT_BAD=%d" % nselect_bad)
     print("COMPOUND=%d" % ncompound)
     print("PRIORFORM=%d" % nprior)
+    print("PRIORRUNPOS=%d" % nrunpos)
+    for p in runpos_pats:
+        print("PRIORRUNPOSPAT %s" % p)
+    # [u3k191b R-1] THE NEGATIVE CONTROL CELL (S4535): the first admitted pair
+    # with its utf8 FINDINGS stamp replaced by the byte side's (the SAME shape
+    # of divergence, but with NO byte-only prior declared: both sides say
+    # `byte-rate=default:...`). The admission reads the stamp, so it must refuse
+    # this cell; an admission that stopped reading the stamp admits it and the
+    # count below is non-zero. NEGCTL_RAN says the cell existed at all.
+    if runpos_cell is not None:
+        _tb, _tu = runpos_cell
+        _fb = FINDINGS_STAMP_VAL_RE.search(_tb).group(1)
+        _neg = FINDINGS_STAMP_VAL_RE.sub(lambda m: '#define RX_FINDINGS "%s"' % _fb, _tu)
+        print("PRIORRUNPOS_NEG_RAN=1")
+        print("PRIORRUNPOS_NEG_ADMITTED=%d" % (1 if prior_runpos(_tb, _neg) else 0))
+    else:
+        print("PRIORRUNPOS_NEG_RAN=0")
+        print("PRIORRUNPOS_NEG_ADMITTED=0")
     for p in prior_pats:
         print("PRIORPAT %s" % p)
     print("ASYM_BAD=%d" % nasym)
@@ -2204,6 +2259,20 @@ else
         echo "  DD12a(i) one-sided-run pairs (a run on one encoding only, presence covered): ${roside:-?} (floor $RUN_ONE_SIDED_LANDING)"
         if [ "${roside:-0}" -lt "$RUN_ONE_SIDED_LANDING" ]; then
             bad "DD12a(i) only ${roside:-0} pair(s) reached the one-sided-run arm, floor $RUN_ONE_SIDED_LANDING — (?<=a)(b)\\1x / (?i)(?<=ab)(b)\\1x no longer state a run on one encoding only; re-aim the floor"
+        fi
+        # [u3k191b R-1] the fourth prior_form shape (the run-pick position),
+        # counted and FLOORED so the admission can neither silently grow nor
+        # vanish: witnesses `(?:cat|bat)s` and its lookbehind-hosting twin.
+        PRIORRUNPOS_FLOOR=2
+        prunpos="$(grep -oE '^PRIORRUNPOS=[0-9]+' "$WORKDIR/dd12ai.out" | cut -d= -f2)"
+        echo "  DD12a(i) prior-keyed run-pick-position pairs (same cover form, only REQ_RUN's @ moves, byte side carries the ofsskip body; declared by the byte-rate stamps): ${prunpos:-?} (floor $PRIORRUNPOS_FLOOR)"
+        pnegran="$(grep -oE '^PRIORRUNPOS_NEG_RAN=[0-9]+' "$WORKDIR/dd12ai.out" | cut -d= -f2)"
+        pneg="$(grep -oE '^PRIORRUNPOS_NEG_ADMITTED=[0-9]+' "$WORKDIR/dd12ai.out" | cut -d= -f2)"
+        if [ "${pnegran:-0}" -ne 1 ] || [ "${pneg:-1}" -ne 0 ]; then
+            bad "DD12a(i) the run-pick-position admission's negative control failed (ran=${pnegran:-?}, admitted=${pneg:-?}): the same-shape divergence WITHOUT a byte-only prior stamp must be refused — the admission stopped reading the byte-rate stamp, or has no pair to build the control from"
+        fi
+        if [ "${prunpos:-0}" -lt "$PRIORRUNPOS_FLOOR" ]; then
+            bad "DD12a(i) only ${prunpos:-0} pair(s) reached the prior-keyed run-pick-position admission, floor $PRIORRUNPOS_FLOOR — (?:cat|bat)s / (?:cat|bat)(?<=[cb]at|a{1,3}t)s no longer move only REQ_RUN's @ under the byte-only prior; re-aim the floor"
         fi
         if [ "${hboth:-0}" -lt $(( HANDOFF_BOTH_LANDING * 8 / 10 )) ] || [ "${hboth:-0}" -eq 0 ]; then
             bad "DD12a(i) only ${hboth:-0} pair(s) hand off under both encodings, floor $(( HANDOFF_BOTH_LANDING * 8 / 10 )) — the handoff region's comparison may be vacuous"
@@ -2404,11 +2473,14 @@ sigs_of() { grep -oE "(size_t|ptrdiff_t) [A-Za-z]+_($sig_names)\(" "$1" \
 if [ -z "$sig_names" ]; then
     bad "DD12a(ii) the seam reader's table gave no entry both backends carry — the signature list is empty"
 else
+    # Both compiles carry `-fno-long-lookaround-dfa` (RE-AIMED 2026-12, the lookaround default flip): the
+    # witness exists to force the VM's residual seam entries (`back_step`, `fwd_step`), which a DFA-hosted
+    # lookbehind no longer emits (`(?<=a{1,2})x` read 2 entries, floor 3).
     for sigspec in '3|(?i)(?<=ab)(b)\1x' '3|(?<=a{1,2})x'; do
         sigfloor="${sigspec%%|*}"; sigpat="${sigspec#*|}"
         db="$WORKDIR/sigb$sigfloor$RANDOM"; du="$WORKDIR/sigu$RANDOM"; mkdir -p "$db" "$du"
-        if pcrec_run "$PCREC" --features all -e byte -p b -o "$db/a.c" --pattern "$sigpat" >/dev/null 2>&1 \
-           && pcrec_run "$PCREC" --features all -e utf8 -p u -o "$du/a.c" --pattern "$sigpat" >/dev/null 2>&1; then
+        if pcrec_run "$PCREC" --features all -fno-long-lookaround-dfa -e byte -p b -o "$db/a.c" --pattern "$sigpat" >/dev/null 2>&1 \
+           && pcrec_run "$PCREC" --features all -fno-long-lookaround-dfa -e utf8 -p u -o "$du/a.c" --pattern "$sigpat" >/dev/null 2>&1; then
             nsig="$(sigs_of "$db/a.c" | grep -c .)"
             if diff -q <(sigs_of "$db/a.c") <(sigs_of "$du/a.c") >/dev/null 2>&1 && [ "$nsig" -ge "$sigfloor" ]; then
                 ok "DD12a(ii) $sigpat: the seam's residual entries appear under identical signatures across both backends ($nsig entries: $(sigs_of "$db/a.c" | sed -E 's/.*PFX_//; s/\(//' | paste -sd' ' -); D58 P-1)"

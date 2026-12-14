@@ -1,8 +1,8 @@
 # tests/checkers_d27 — the D27 blinded spec-first cells for [CHECKERS]
 
 ~140k cells over the caller-visible promises of `docs/design/checkers/checkers_d27_extract.md` (P1..P12, R, S1): answers
-against libpcre2, the engine chosen under the lever and the default, refusals with their pattern offsets, the
-emitted-size and state caps (P9), the earliest-node naming (P10), `never_matches` facts (P8). `make test` section
+against libpcre2, the engine chosen by default and under the deny (`-fno-long-lookaround-dfa`), refusals with their pattern offsets, the
+emitted-size and state caps (P9: the cells-budget decline), the earliest-node naming (P10), `never_matches` facts (P8). `make test` section
 `test-checkers-d27`.
 
 ## Files
@@ -27,3 +27,8 @@ alone. Expectations change ONLY via a re-cut extract (lane u2fcut) and a blinded
 match the compiler: a failing cell is a finding about the compiler (or the extract), not about the test.
 One ruled exception: D206 addendum 3 (manager, 2026-12-08) re-pinned the `dfa`-above-16,384-cells cells of P9/W3.6/W3.7/P11-ok
 to the decline (`lev="declined"`, gen.py's P9 band `declined`), each with its measured cells in a comment.
+Re-aimed (lane u3d27, 2026-12-13, blinded) to the lookaround DEFAULT FLIP: the `lever` arm is the DEFAULT arm and the old
+default arm is the DENY arm (`-fno-long-lookaround-dfa`); case keys `dfl`/`den` (expected engine by default / under the
+deny), `why_dfl`/`why_den`, per-arm `offs_default`/`offs_deny`/`msg_has_default`/`msg_has_deny`. A `dfl="dfa"` cell also
+accepts the spec's cells-budget decline (limits.md 3.3.4a does not say which pattern crosses it), counted as AMBIG in
+summary.txt. P9 bands: N >= 22 must decline; N <= 21 either. The D206-addendum-3 `declined` re-pins are superseded.

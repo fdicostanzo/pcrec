@@ -11,7 +11,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='(i) the scan-head decline site deleted: `dfa_seed_can_be_scan_head`s `scan-head` reader removed: a primed seed is not treated as a possible scan-edge head'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4256.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?<=ab)x{8}" && grep -qF "goto rx_anchored_scan_edge" r.c && echo REACH-SCAN-HEAD'
+SAB_REACH='"$TREE/build/pcrec-harness" --engine=dfa -p rx --features all -o r.c --pattern "(?<=ab)x{8}" && grep -qF "goto rx_anchored_scan_edge" r.c && echo REACH-SCAN-HEAD'
 SAB_REACH_EXPECT='REACH-SCAN-HEAD'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

@@ -12,7 +12,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='(i) the rev-end decline site deleted: LOCATE `rev-end`s decline role emptied (CDR_NONE): a primed `rdfa` (a lookahead-only product) takes rev-ends one-byte seed (re-aimed per r174 GENERAL-4: rev-ends set is `primed` alone)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4257.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "x(?=a\\n)a$" && grep -qF "RX_DFA_SCAN \"unanchored\"" r.c && echo REACH-REV-END'
+SAB_REACH='"$TREE/build/pcrec-harness" --engine=dfa -p rx --features all -o r.c --pattern "x(?=a\\n)a$" && grep -qF "RX_DFA_SCAN \"unanchored\"" r.c && echo REACH-REV-END'
 SAB_REACH_EXPECT='REACH-REV-END'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

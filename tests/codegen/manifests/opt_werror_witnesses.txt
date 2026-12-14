@@ -1,5 +1,5 @@
 # K185 witnesses (run_opt_werror.sh): one pattern per line, --list-source escapes.
-# Red on the unfixed tree under --harness=product at gcc -O2/-O3 -Werror (array-bounds on the accept table).
+# Red on the unfixed tree under the checker product (the default since U3 step 4; then a test-only lever) at gcc -O2/-O3 -Werror (array-bounds on the accept table).
 (?<=ab)c+
 (?<=(?s).{3})x
 (?<![a-z]{2})cat

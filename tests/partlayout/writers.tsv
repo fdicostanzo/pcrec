@@ -37,6 +37,7 @@ I1	noinline	^P__(step_deep|step_own_deep|one_local)$	[FINDALL-NEXT] the iterator
 I1	always_inline	^P__match_notempty$	[FINDALL-NEXT] the VM retry's guarded copy of `<p>_match_anchored` (emit_vm.c `vm_emit_guarded_matcher`), the matcher's own head	PCREC_ATTR_INLINE
 I1	noinline	^P__match_notempty$	[FINDALL-NEXT] the same copy on the entry chain's `shared` rung	PCREC_ATTR_NOINLINE
 I1	static-inline	^P__enter$	[FINDALL-NEXT] the iterator's bind `<p>__enter` (emit_iter.c; lane iteropt: inline, one store with no checks), not a part	own
+A8	static-inline	^P_prime_(fwd|rev)$	the checker product's prime function `<p>_prime_<side>` (emit_dfa.c, the PRIMED seed of a DFA-hosted lookaround; reached by default since the lookaround flip, 2026-12), not a part	own
 I1	always_inline	^P__retry$	[FINDALL-NEXT] the VM iterator's retry (emit_vm.c `vm_emit_retry`), not a part	PCREC_ATTR_INLINE
 I1	noclone	^P__?next(_n)?$	[FINDALL-NEXT] `<prefix>_next` and (I4) `<prefix>_next_n` (emit_iter.c), K24's guard shape	PCREC_ATTR_NOCLONE
 I1	noclone	^P__(next_pos|valid_upto|var_valid)$	[FINDALL-NEXT] F-1's residual twins (src/enc/enc.c, through `pcrec_emit_residual_inline`), not a part	PCREC_ATTR_NOCLONE

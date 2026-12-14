@@ -7,7 +7,7 @@ at REPORTED START + 1, no empty-match retry.  `re.search(s, pos)` lets a
 lookbehind see before pos (checked), so it models startpos exactly.
 
 Usage:  sweep.py gen          write the .rxt corpus files next to this dir
-        sweep.py run  MODE    MODE = default | product : run corpus-pattern
+        sweep.py run  MODE    MODE = default | deny : run corpus-pattern
                               exhaustive sweep (all subjects of an alphabet,
                               every start offset, find-all) against the build
 """
@@ -22,7 +22,10 @@ SCR = os.path.join(TMP, "scratch", "restart_sweep")
 # `gen` writes to RESTART_OUT (default: scratch), never over the committed corpus
 OUT = os.environ.get("RESTART_OUT", os.path.join(SCR, "gen"))
 BIN = {"default": [CELL + "/build/pcrec"],
-       "product": [CELL + "/build/pcrec-harness", "--harness=product"]}
+       # the checker product is the default since U3 step 4; the second arm is
+       # its public deny, the pre-flip program (review r232 F1; the lever arm
+       # `product` retired at 4c)
+       "deny": [CELL + "/build/pcrec", "-fno-long-lookaround-dfa"]}
 
 # (group, pcrec text, python text or None (= same), alphabet, curated subjects)
 def lb_alt(alts, neg=False):

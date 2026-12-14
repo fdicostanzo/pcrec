@@ -625,8 +625,17 @@ declare -A REFUSAL_PATTERN=(
     # tails, so any other refusal text stays UNDOCUMENTED. The product arm
     # `--engine=vm -fno-start-set` inherits the first through its component
     # flag, and its [START-SET] check below reads this same table.
+    # [CHECKERS] U3 step 4c: with the `product` row on by default, every
+    # body `-fno-ctx-node` denies is one row 2 admits (row 1's applies cell
+    # implies row 2's), so the island's PRODUCT EXCLUSION refuses it first
+    # (tuning.md §2.32¶5): "a lookaround beside a word boundary over the
+    # Unicode word set is not supported yet; restrict the word set with
+    # (?aW)". Measured on the 4c tree: the same 87 cases, every one this
+    # text; the VM-need text above is RETIRED here (unreached, the K55
+    # precedent below: a substring nothing reaches would read green on a
+    # regression that brought it back). docs/dev/lanes/u3flip_report.md.
     ["--engine=vm"]="--engine=vm excludes: the VM cannot read that word set yet"
-    ["-fno-ctx-node"]="needs the VM engine, which cannot read that word set yet"
+    ["-fno-ctx-node"]="a lookaround beside a word boundary over the Unicode word set is not supported yet"
     # `-fno-size-term` denies the size term's own K-ladder (the mechanism
     # this whole file's r40 R1 witness exists to test), so on this tower
     # the emitted C reverts to its unchunked size and trips the emitted-
@@ -659,10 +668,10 @@ declare -A REFUSAL_PATTERN=(
 )
 declare -A REFUSAL_FLOOR=(
     ["-fno-counter"]=180
-    ["-fprefilter"]=12000
-    ["--engine=dfa"]=8000
+    ["-fprefilter"]=12000      # measured 70950 (keys) on BOTH the pre-flip base b95e667b9 and the [CHECKERS] U3 flip tree (lane u3fix, r232 F3): the product row yields to -fprefilter, so the flip moves none of its refusals
+    ["--engine=dfa"]=12370     # half the 24740 measured on the [CHECKERS] U3 step 4c tree (was 8000)
     ["--engine=vm"]=4000       # half the 8728 measured (run 43053543333)
-    ["-fno-ctx-node"]=40       # under half the 87 measured
+    ["-fno-ctx-node"]=43       # half the 87 measured (87 again on the [CHECKERS] U3 step 4c tree, every one the exclusion text; was 40)
 )
 
 # ============================================================================
@@ -1864,11 +1873,9 @@ while IFS= read -r walk_arm; do
 done <<< "$walk_arm_names"
 INTERNAL_ARMS+=("--harness=no-min-width")
 INTERNAL_ARMS+=("--harness=mfind")
-# [CHECKERS] U2e the lookaround table's `product` row: a lever compile hosts
-# an admitted lookaround body as a checker product; its DFA route declines
-# (the emitter is U2e-2's), so the answers come from the VM and must equal
-# the default's.
-INTERNAL_ARMS+=("--harness=product")
+# [CHECKERS] U2e's `--harness=product` arm RETIRED at U3 step 4c: the row it
+# opened is the default, and its deny `-fno-long-lookaround-dfa` is the axis
+# job that sweeps the same population (the `--list-axes` deny row).
 # [MEMFN] lane mfind: `--harness=mfind` gives the offset-skip function's
 # one-byte scan the kit's inline one-member finder (an unpicked measuring
 # instrument, D197; the SWAR word at SIMD-off); its answers must equal the default's.

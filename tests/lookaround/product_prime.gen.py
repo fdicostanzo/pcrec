@@ -12,8 +12,8 @@ HEAD='''# tests/lookaround/product_prime.rxt -- [CHECKERS] U2e-2 (a) PRIME
 # classes, so a row-stride defect is visible (r171 CHECKS-1).
 #
 # Run two ways: by test-corpus like every file here (a default compile, the
-# VM answers), and by tests/lookaround/run_product_emit.sh under
-# `--harness=product --engine=dfa`, where the forced
+# DFA answers since U3 step 4), and by tests/lookaround/run_product_emit.sh under
+# `--engine=dfa`, where the forced
 # engine refuses rather than falls back if a lever is missing and the runner
 # reads each artifact's priming table (its REACH).
 #

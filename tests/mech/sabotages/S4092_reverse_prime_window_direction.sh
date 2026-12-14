@@ -9,7 +9,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='r171 CHECKS-4: the reverse priming window is walked in the forward direction (left to right from the decoded end)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4092.'
-SAB_REACH='PCREC_DFA_BUILD_TRACE=1 "$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "a+(?=baz)" 2>&1 | grep "site=priming-reverse" | grep -o "prime=sync"; grep -q "size_t high = subject_length - at > 3 ? at + 3 : subject_length" r.c && grep -q "rx_prime_rev(subject, subject_length, match_end_position)" r.c && echo REACH-RWINDOW'
+SAB_REACH='PCREC_DFA_BUILD_TRACE=1 "$TREE/build/pcrec-harness" --engine=dfa -p rx --features all -o r.c --pattern "a+(?=baz)" 2>&1 | grep "site=priming-reverse" | grep -o "prime=sync"; grep -q "size_t high = subject_length - at > 3 ? at + 3 : subject_length" r.c && grep -q "rx_prime_rev(subject, subject_length, match_end_position)" r.c && echo REACH-RWINDOW'
 SAB_REACH_EXPECT='prime=sync
 REACH-RWINDOW'
 SAB_EXPECT=DETECTED

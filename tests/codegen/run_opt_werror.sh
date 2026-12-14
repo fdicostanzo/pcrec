@@ -8,17 +8,18 @@
 # K185: the seeded scan-edge entry `if (is_stop(s) && !is_dead(s)) goto edge;`
 # had a fall-through arm on which `s` IS the dead sentinel, so gcc -O2 followed
 # it into the loop-top accept read and refused `accepting[65535]`
-# (-Werror=array-bounds), on 15 of 225 `--harness=product` artifacts, while
+# (-Werror=array-bounds), on 15 of 225 checker-product artifacts (then the
+# test-only lever's, the default since U3 step 4), while
 # every -O1 compile was clean. A consumer builds at -O2.
 #
 # WHAT IT COMPILES. The witnesses in manifests/opt_werror_witnesses.txt (one
 # pattern per line, `--list-source` escapes): the patterns the population
 # sweep (`opt_werror_sweep.py` over the whole corpus, docs/dev/lanes/
 # k185_report.md) found red on the unfixed tree, one per shape, plus default-
-# route controls. Each under four arms (byte, utf8, and both under the
-# test-only lever `--harness=product`), `-p rx --features all`, at -O2 and -O3.
+# route controls. Each under four arms (byte, utf8, and both under the deny
+# `-fno-long-lookaround-dfa`), `-p rx --features all`, at -O2 and -O3.
 #
-# [MECH-REACH] Each witness must still REACH the site: its product-byte
+# [MECH-REACH] Each witness must still REACH the site: its default byte
 # artifact carries a seed table and the seeded scan-edge entry
 # (`... is_stop(...) ... goto <m>_scan_edge;   // seeded straight ...`, either
 # spelling). A witness that stopped reaching it is a FAIL, never a quiet pass.
@@ -63,8 +64,8 @@ while IFS= read -r line; do
     case "$line" in ''|'#'*) continue ;; esac
     i=$((i+1))
     pat=$(printf '%s' "$line" | python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import emit_sweep; sys.stdout.buffer.write(emit_sweep.decode_escape(sys.stdin.read()))' "$ROOT_DIR/scripts")
-    if ! pcrec_run "$HARNESS" -p rx --features all --harness=product -o "$WORK/r$i.c" --pattern "$pat" 2>/dev/null; then
-        bad "witness '$line' no longer compiles under --harness=product"
+    if ! pcrec_run "$HARNESS" -p rx --features all -o "$WORK/r$i.c" --pattern "$pat" 2>/dev/null; then
+        bad "witness '$line' no longer compiles"
         continue
     fi
     if grep -q '_seed_state\[' "$WORK/r$i.c" &&

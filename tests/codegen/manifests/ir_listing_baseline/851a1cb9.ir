@@ -15,7 +15,7 @@
 #section summary
 #fact	value	note
 pattern	(?<=a|bc)x	
-engine	vm	forced by: (?<=...) at pattern offset 0
+engine	vm	forced by: --engine=vm
 prefilter	no-engine-vm	--engine=vm -- the VM scans from search_from itself (R21 E-6)
 rungs	none	comma-joined; the rungs section below says which quantifier took which
 strategies	none	comma-joined; the strategies section below says which quantifier took which

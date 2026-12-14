@@ -15,7 +15,9 @@ THE LEVER TABLE'S STRUCTURAL CHECK, run by run_core_tests.sh:
      CHECKSNEW-2 (a): `X->FIELD` where X is the `harness` member, a name
      declared `PcrecHarnessOptions *`, or a `pcrec_harness_of(..)` call; a
      bare `->FIELD` matched seven unrelated `measures` readers), so a row
-     whose last reader goes is red, not a procedure (S3994);
+     whose last reader goes is red, not a procedure ([CHECKERS] U3 step 4a
+     held `product` here as a named exemption, a no-op alias until 4c
+     deleted the row);
  (3) THE SPELLINGS (r170 CHECKSNEW-2 (c)): cli/main.c's `harness_lever_arg`
      is first-match (a bit row by its whole spelling, a valued row by its
      prefix), so every spelling is distinct and no valued spelling is a
@@ -40,7 +42,7 @@ ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file
 HDR = os.path.join(ROOT, 'src/core/internal.h')
 DEF = os.path.join(ROOT, 'src/core/harness_levers.def')
 ROW_RE = re.compile(r'^PCREC_LEVER\((\w+),\s*(BIT|VALUE),\s*"([^"]+)",\s*(\w+),\s*(\w+)\)', re.M)
-MEMBER_FLOOR = 10   # 8 bit + 3 valued at R3 (checkers.md (h)); 7 bit + 3 since (f) deleted product_emit (lane u2e2b6)
+MEMBER_FLOOR = 9    # 8 bit + 3 valued at R3 (checkers.md (h)); 7 bit + 3 since (f) deleted product_emit (lane u2e2b6); 6 bit + 3 since U3 step 4c deleted product
 
 
 def strip_comments(s):
@@ -100,7 +102,8 @@ def check(hdr, deftext, sources):
     calls = re.findall(r'pcrec_harness_lever_on\s*\(([^;]*?)\)\s*[;)&|]', text, re.S)
     for rid, kind, spell, field, parse in rows:
         if kind == 'BIT':
-            if not any(re.search(r'\bLEVER_' + rid + r'\b', c) for c in calls):
+            read = any(re.search(r'\bLEVER_' + rid + r'\b', c) for c in calls)
+            if not read:
                 bad.append(f'dead lever: BIT row {rid} ("{spell}") has no pcrec_harness_lever_on reader under src/')
         elif not re.search(via + field + r'\b', text):
             bad.append(f'dead lever: VALUE row {rid} ("{spell}") field {field} is read through no harness pointer under src/')
@@ -134,8 +137,9 @@ def main():
          deftext + '\nPCREC_LEVER(PLANTED, BIT, "planted", planted, 0)\n', sources),
         ('the harness read of measures removed', 'dead lever: VALUE row MEASURES', hdr,
          deftext, unread),
-        ('a duplicate spelling', 'spelling "product": two lever rows', hdr,
-         deftext.replace('"no-min-width"', '"product"', 1), sources),
+        # re-aimed at U3 step 4c (the `product` row it reused is deleted)
+        ('a duplicate spelling', 'spelling "mfind": two lever rows', hdr,
+         deftext.replace('"no-min-width"', '"mfind"', 1), sources),
     ]
     # a plant's lines are read RELATIVE to the tree's own (`bad`), so a red
     # tree does not also red every plant; a plant whose clause is already red

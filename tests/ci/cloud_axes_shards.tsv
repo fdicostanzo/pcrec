@@ -94,7 +94,6 @@ unit	shard	weight_s	weight_source
 -fno-poss-ctx-follow	16	374	runner measured
 -fno-revdet	16	478.5	runner measured
 --harness=no-compound	17	484.5	runner measured
---harness=product	17	387	ESTIMATE-median-default (local x2 where ESTIMATE)
 --part-inline-rank=none	17	357	runner measured
 -fno-counter	17	487.5	runner measured
 -futf-check	17	774	median-default(pass) (local x2 where ESTIMATE)

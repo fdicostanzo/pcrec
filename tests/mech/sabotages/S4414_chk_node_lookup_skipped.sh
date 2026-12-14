@@ -13,7 +13,7 @@ SAB_FILE='src/ir/nfa.c'
 SAB_SUITES='prodemit core'
 SAB_DESC='nfa_chk no longer reuses a hosted node'"'"'s checker entry: one checker build per repeat copy (NESTED-LOOP-GROWTH R1 undone)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4414.'
-SAB_REACH='PCREC_DFA_BUILD_TRACE=1 "$TREE/build/pcrec-harness" --harness=product -p rx --features all -o r.c --pattern "(?:(?<=foo)bar)+" 2>&1 | grep -c "site=checker-forward" | grep -qx 1 && echo REACH-ONE-CHECKER'
+SAB_REACH='PCREC_DFA_BUILD_TRACE=1 "$TREE/build/pcrec-harness" -p rx --features all -o r.c --pattern "(?:(?<=foo)bar)+" 2>&1 | grep -c "site=checker-forward" | grep -qx 1 && echo REACH-ONE-CHECKER'
 SAB_REACH_EXPECT='REACH-ONE-CHECKER'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

@@ -237,7 +237,7 @@ group        = "(" alternation ")"                            (* capturing, §5.
 <a id="s4-5"></a>
 ### 4.5 Engines never change an answer
 
-<a id="s4-5-p1"></a>[4.5¶1] pcrec has two engines: a DFA, which cannot run captures or any `vm` construct, and a backtracking VM, which can run everything this document accepts (`cli.md` §1.13). `--engine=auto` (the default) chooses; the choice never changes an answer. Some `vm` constructs are rewritten when the pattern allows an exact equivalent the DFA can run, so whether a given pattern compiles under `--engine=dfa --no-captures` depends on the whole pattern, not only on its constructs: `(?=a)a` and `\w+(?=\d)` compile under `--engine=dfa --no-captures`, `(?=.*b)a` is refused with shape 4. The rewrites and their deny flags are `tuning.md` §2.8 and §2.9. A capture-bearing pattern under `--engine=dfa` without `--no-captures` is refused.
+<a id="s4-5-p1"></a>[4.5¶1] pcrec has two engines: a DFA, which cannot run captures or any `vm` construct, and a backtracking VM, which can run everything this document accepts (`cli.md` §1.13). `--engine=auto` (the default) chooses; the choice never changes an answer. Some `vm` constructs are rewritten when the pattern allows an exact equivalent the DFA can run, so whether a given pattern compiles under `--engine=dfa --no-captures` depends on the whole pattern, not only on its constructs: `(?=a)a` and `\w+(?=\d)` compile under `--engine=dfa --no-captures`, `(?=.*b)a` is refused with shape 4. The rewrites and their deny flags are `tuning.md` §2.8 and §2.9, and the lookaround lowering table of §2.32 (with its denies `-fno-ctx-node` and `-fno-long-lookaround-dfa`): a lookaround whose body is capture-, assertion-, cut- and reference-free with every repeat bounded runs on the DFA as a checker, so `(?=.{0,5}b)a` compiles under `--engine=dfa --no-captures`. A capture-bearing pattern under `--engine=dfa` without `--no-captures` is refused.
 
 <a id="s4-6"></a>
 ### 4.6 Give-ups
@@ -464,7 +464,7 @@ group        = "(" alternation ")"                            (* capturing, §5.
 <a id="s7-4"></a>
 ### 7.4 Module `lookaround`
 
-<a id="s7-4-p1"></a>[7.4¶1] A lookaround matches the empty string at `p` when its condition holds; it consumes nothing.
+<a id="s7-4-p1"></a>[7.4¶1] A lookaround matches the empty string at `p` when its condition holds; it consumes nothing. Its `engines` cell is `vm` because a body with a capture, an assertion, a cut, a reference or an unbounded repeat needs the VM; every other body the DFA runs too, by default (`tuning.md` §2.32's lowering table: a one-character body as a context node, any other as a checker product), so `(?<=ab)c` and `(?!ab)c` compile to the DFA, and `-fno-long-lookaround-dfa` (`tuning.md` §2.57) keeps the multi-character ones on the VM.
 
 | spelling | condition | engines | quantifiable |
 |---|---|---|---|

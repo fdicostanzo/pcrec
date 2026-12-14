@@ -1,4 +1,6 @@
-report=docs/dev/lanes/u3fix_report.md
-sections: Summary; Merge; Fixtures moved; Checks; STATE AT HANDOFF
-nonempty: all
+report: docs/dev/lanes/u3fix_report.md
+sections: Fixes by id; K190; Spec hunks; abi; Checks run; Owed runs; STATE AT HANDOFF
+nonempty: Fixes by id; K190; Spec hunks; abi; Checks run; STATE AT HANDOFF
+files: docs/dev/lanes/u3fix_report.md
 commit: yes
+owed: 100-main-u3fix-test 100-main-u3fix-reach 100-main-u3fix-mechbind 100-main-u3fix-axes 100-main-u3fix-sweep
