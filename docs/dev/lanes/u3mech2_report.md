@@ -32,4 +32,5 @@ Stale witness routing after a default-route change (same class as u3mech). Sibli
 none (the manager reruns the rows in the cloud; `make test` startset section also exercises the new `dfa-fix-nolad` check).
 
 ## STATE AT HANDOFF
-Last ruling applied: none (rulings file empty). Branch lane/u3mech2, all edits committed. OWED: none.
+Last ruling applied: none (rulings file empty). Branch lane/u3mech2, all edits committed.
+OWED: none
