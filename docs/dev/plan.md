@@ -96,9 +96,10 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     refs: docs/dev/lanes/minfast_report.md
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 proposals (then called the graph form) and the findings delivered by the predicate session (P-48)
-  status (2026-12-07): U2e-2 complete; U2f CLOSED 34a4e4412 (tests/checkers_d27: 142,586 D27 cells, 0 wrong vs libpcre2 in both modes; found K177, K178, both fixed; review r187). Lever-only, default byte-identical. U3 steps 1-3d landed; step 4 (the flip) STARTED 2026-12-13, lane u3flip.
+  status (2026-12-14): U3 step 4 (lookaround default flip) LANDED (r232 READY WITH LISTED FIXES, FIX-NOW done; make test, mech, cloud axes green). Next: [U3-REBENCH] with r232 F19-F21 cells, and [ENG-TDFA] U2.
   next: U3 3d-A/3d-B LANDED; O-127 read; flip PROCEEDS (D206 add. 5); BUILD GO step 4, owner 2026-12-13: "flip-build-go: go"; next = step 4 (the flip, the five cells named), after [ENG-TDFA] U1 lands; then step 5; then U4+
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
+  2026-12-07 record: U2e-2 complete; U2f CLOSED 34a4e4412 (tests/checkers_d27: 142,586 D27 cells, 0 wrong vs libpcre2 in both modes; found K177, K178, both fixed; review r187). Lever-only, default byte-identical. U3 steps 1-3d landed; step 4 (the flip) STARTED 2026-12-13, lane u3flip.
   NOTE (2026-12-05, r175 GENERAL-4): U3 prerequisites (the default flip): r161 rep 10's moved fallback artifact + its instructions:u figure; a size policy (product artifacts x3-x13 the VM's on heavy rows); the island refusal wording (D174); rev-end vs unanchored cost with a `-fno-rev-end` arm; LANDING-DELETE-OR-PROVE (CLOSED 2026-12-07, lane landproof: decline kept, theorem refuted on primed machines); r188 F7 the `pinned` assert (CLOSED 2026-12-07, lane pinproof: decline kept, premise refuted on primed machines, the assert reads the primed fact) and cover-entry settled first; a public deny + its spec section; the carried rows naming the flip. Record: docs/dev/reviews/2026-12-05-r175-u2e2b6.md
   2026-12-06 (manager, lane u2fcheck, scratch u2fcheck/report.md): U2f was never defined in the units table. RULED (manager, answer-free): U2f = lane gfu2's definition (gfu2_report.md:80, "the plants and pins to close U2, plus a D27 spec-first author against graph_form.md's promises"), narrowed: U2e-2 landed the plants and pins, so U2f is the D27 spec-first author (a CELL, scripts/mk_d27_cell.sh) testing checkers.md's caller-visible promises under the `product` lever. checkers.md:286's other "U2f" (split the shared pcrec_bs_search rows or print look= in the build trace, "before 3.11's pins are written") is MOOT: its trigger passed (CK_COUNT pins 1363d6385, 2026-12-03) and no check, pin or reader needs it; a one-fprintf look= line is the form if a trace reader ever does.
 - [U3-REBENCH] STATE:blocked — the U3 lookaround re-bench after the flip: every changed lookaround pattern
@@ -2687,6 +2688,13 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/reviews/2026-12-09-r204-u3bc.md; src/gen/entries.c
 
 ## Boonies
+- [LOOKBEHIND-RUN-COST] STATE:not-started — compile cost of a lookbehind over a counted run (r232 F22)
+  filed: 2026-12-14 manager (landing u3land, from review r232 F22 / EMITTED-4, ruling 2026-12-13)
+  status (2026-12-14): not started; BOONIES weight; N ~2,048-16,000 costs x3 time and x2.8-3.3 RSS per doubling (0.2 s, 133 MB) before it declines, capped, outcome is the base artifact; lower bound ~N+1 vs observed ~8N would close the band
+  trigger: a caller compiles run-time patterns under a memory budget, or the lower-bound code is next touched
+  refs: docs/dev/reviews/2026-12-13-r232-u3flip.md (F22); [CHECKERS]; docs/spec/tuning.md
+  NOTE: lookahead mirror stops at about 0 s / <=14 MB; size-policy facts give time only, not peak RSS.
+
 - [RESTART-REACH-MATRIX] STATE:not-started — site x (corpus block x arm) reach matrix for restart sites, from gcov of the theory site anchors
   filed: 2026-12-11 manager (land1211c, from rd27rch's report, review r219)
   status (2026-12-11): not started; BOONIES weight; floor >= 1 SENSITIVE case per admitted ADMIT row, plus a landing-aware CTRL in sweep.py (stale and 1-byte reseed)

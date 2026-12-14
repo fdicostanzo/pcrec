@@ -1,5 +1,6 @@
 report: docs/dev/lanes/u3land_report.md
-sections: STATE AT HANDOFF; MERGE; ABI RE-PIN; PINS AND LEDGER; VALIDATION; OWED RUNS
-nonempty: all
+sections: Merge; Conflicts; Docs; Checks run; Owed runs; STATE AT HANDOFF
+nonempty: Merge; Docs; Checks run; STATE AT HANDOFF
+files: docs/dev/lanes/u3land_report.md;docs/dev/full_suite_ledger.md
 commit: yes
 owed: none
