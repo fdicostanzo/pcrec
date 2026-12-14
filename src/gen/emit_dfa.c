@@ -677,8 +677,9 @@ static void emit_search_decl(StrBuf *sb, Ctx *cx, bool twin)
  * UNSET (MEASURED on 10.46: `(?(DEFINE)(?<g>a))(?&g)` has CAPTURECOUNT 1 and
  * answers g1 = unset after a match), so the artifact must still promise it.
  * A DFA artifact with `ncaps > 1` is exactly that pattern: every group above 0
- * is PERMANENTLY unset, which `emit_dead_group_fill` writes on each success
- * path (never on a no-match: K78). */
+ * is PERMANENTLY unset, which the one success writer's fill
+ * (`pcrec_emit_dfa_success` -> `emit_dead_group_fill`) writes on each
+ * success path (never on a no-match: K78). */
 static int dfa_artifact_ncaps(Ctx *cx)
 {
     return cx->want_caps ? (int)cx->ncap + 1 : 1;
@@ -1908,13 +1909,15 @@ static void emit_req_reentry_use(Ctx *cx, StrBuf *c, const char *indent,
  * entry. match_api.md §3.1 leaves `caps` untouched on every non-positive
  * return; the pre-K78 fill ran once at the top of the entry and so wrote
  * slots 1..NCAPS-1 on a no-match (`(?(DEFINE)(?<x>\b))b(?&x)` over "zz").
- * Every success site of every DFA search form calls this: the reverse-pass
- * and pinned forms in `emit_unanchored`, the per-start form in
- * `emit_attempt`. The empty-engine exit has no success path and writes
- * nothing.
+ * It is called only from the one success writer, so every DFA success site
+ * reaches it: the search body's (`emit_search_success`: the reverse-pass and
+ * pinned forms, the per-start attempt loop), both retry writers' (the
+ * GUARD_FILL shape) and the anchored `_match_caps` delegate's (the BLOCK
+ * shape). The empty-engine exit has no success path and writes nothing.
  *
- * The search gate's `fit.chosen == ENGM_DFA` IS LOAD-BEARING AND WAS
- * MEASURED THE HARD WAY.
+ * The search gate's VM-route test (`cand_finish_of(cx) == CAND_ROUTE_VM`:
+ * no fill on the VM hybrid's prefilter) IS LOAD-BEARING AND WAS MEASURED THE
+ * HARD WAY.
  * These emitters have TWO customers: the artifact's own engine, and the VM
  * hybrid's internal DFA PREFILTER (`static` storage), whose search function
  * takes the same `capture_spans` parameter and never reports a group — the
@@ -1948,13 +1951,22 @@ static void emit_dead_group_fill(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
         "%s%s}\n", ind, in, s->spans, ind, in, s->spans, ind, in);
 }
 
-/* Group 0's two unguarded lines, `A[0][0] = (ptrdiff_t)start;` and
- * `A[0][1] = (ptrdiff_t)end;`, at indent `ind`. */
-static void emit_group0_lines(StrBuf *c, const PcrecSuccess *s, const char *ind)
+/* THE ONE SPELLING of group 0's write, `A[0][0] = (ptrdiff_t)start;` and
+ * `A[0][1] = (ptrdiff_t)end;`, at indent `ind` (r233 F3): `one_line` puts
+ * both inside one `if (A) { ... }` line (the GUARD_EACH shape), otherwise
+ * they are two unguarded lines. A write every success must carry (the
+ * capture write of a tagged artifact) is added HERE, once, for every shape. */
+static void emit_group0(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
+                        const char *ind, bool one_line)
 {
-    pcrec_sb_printf(c, "%s%s[0][0] = (ptrdiff_t)%s;\n"
-                    "%s%s[0][1] = (ptrdiff_t)%s;\n",
-                    ind, s->spans, s->start, ind, s->spans, s->end);
+    const char *a = s->spans;
+    const char *join = one_line ? " " : pcrec_sb_fragf(&cx->arena, "\n%s", ind);
+    if (one_line)
+        pcrec_sb_printf(c, "%sif (%s) { ", ind, a);
+    else
+        pcrec_sb_puts(c, ind);
+    pcrec_sb_printf(c, "%s[0][0] = (ptrdiff_t)%s;%s%s[0][1] = (ptrdiff_t)%s;%s\n",
+                    a, s->start, join, a, s->end, one_line ? " }" : "");
 }
 
 /* `pcrec_emit_dfa_success` (internal.h): writes one DFA success site, group
@@ -1962,27 +1974,29 @@ static void emit_group0_lines(StrBuf *c, const PcrecSuccess *s, const char *ind)
  * cannot set (behind the caller's FILL GATE), and the caller's `return`.
  * [ENG-TDFA] RF-3 (docs/design/dfa_engine/tdfa_arch.md): every DFA success
  * site writes through here, so the capture write a tagged artifact needs is
- * one addition, and no site can write group 0 without the fill. The
+ * one addition (in `emit_group0`); the fill is the caller's gate's (the
+ * SEARCH gate skips it by design on the VM hybrid's prefilter and at NCAPS
+ * 1). That every site calls this is a convention no check enforces yet: a
+ * hand-written group-0 write elsewhere still compiles (r233 F2; the census
+ * gate that would refuse one is planned on [ENG-TDFA] U4). The
  * PcrecSuccess fields are exactly the ways the sites' bytes differ (guard,
  * line shape, naming, return); a new site picks values, never new text. */
 void pcrec_emit_dfa_success(Ctx *cx, StrBuf *c, const PcrecSuccess *s)
 {
-    const char *ind = s->ind, *a = s->spans;
+    const char *ind = s->ind;   /* the one indent source of every line */
     switch (s->guard) {
     case PCREC_SUCC_GUARD_EACH:
-        pcrec_sb_printf(c, "%sif (%s) { %s[0][0] = (ptrdiff_t)%s;"
-                        " %s[0][1] = (ptrdiff_t)%s; }\n",
-                        ind, a, a, s->start, a, s->end);
+        emit_group0(cx, c, s, ind, true);
         emit_dead_group_fill(cx, c, s, ind);
         break;
     case PCREC_SUCC_GUARD_FILL:
-        emit_group0_lines(c, s, ind);
+        emit_group0(cx, c, s, ind, false);
         emit_dead_group_fill(cx, c, s, ind);
         break;
     case PCREC_SUCC_GUARD_BLOCK: {
         const char *inner = pcrec_sb_fragf(&cx->arena, "%s    ", ind);
-        pcrec_sb_printf(c, "%sif (%s) {\n", ind, a);
-        emit_group0_lines(c, s, inner);
+        pcrec_sb_printf(c, "%sif (%s) {\n", ind, s->spans);
+        emit_group0(cx, c, s, inner, false);
         emit_dead_group_fill(cx, c, s, inner);
         pcrec_sb_printf(c, "%s}\n", ind);
         break;
@@ -2022,7 +2036,7 @@ static bool find_body_shared(Ctx *cx)
  * argued above) and the caller-startpos boundary guard. NOTHING HERE MAY WRITE
  * `capture_spans`: this code runs before any answer, and match_api.md §3.1
  * leaves the array untouched on a no-match (K78 — the dead-group fill used to
- * sit here; it is `emit_dead_group_fill`, called from the success sites).
+ * sit here; it is the one success writer's fill, `pcrec_emit_dfa_success`).
  *
  * Reads `cx->job->fit.chosen`, which is not a parameter and is load-bearing:
  * this emitter has TWO customers, the artifact's own exported entry and the

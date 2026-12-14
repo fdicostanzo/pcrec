@@ -4,7 +4,7 @@
  * WHAT THIS PROVES AND WHAT IT DOES NOT (docs/dev/plan.md [CHK-2]'s own
  * boundary, restated at the one place a reader will actually see it): this
  * dump shares its source with the emitter — it reads the SAME candidate-list
- * arrays `src/gen/emit_dfa.c`'s selection walks read (`dfa_select`'s lists;
+ * arrays `src/gen/emit_dfa.c`'s selection walks read (the `DFA_SELECT` walker's lists;
  * the one start table `cand_rows[]` for every start axis since [START-TABLE]
  * C6, `emit_cand_axis`), via the accessors declared in internal.h, and
  * hand-states the rest from

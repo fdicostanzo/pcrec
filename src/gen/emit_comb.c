@@ -503,17 +503,16 @@ static void emit_nomatch_match_def(Ctx *cx, StrBuf *c)
 /* The capture-delivering sibling. It delegates to `<prefix>_match` rather than
  * re-emitting the scan — one machine, one loop, one place a change lands.
  *
- * IT WRITES THE DEAD GROUPS ITSELF, and that is not optional. On the
- * search-and-filter form those come from `emit_dead_group_fill`, which
- * fills slots 1..NCAPS-1 with PCREC_UNSET on `<prefix>_search`'s success
- * paths (wave G's dead-capture elision: a DFA artifact can promise groups it
- * can never write,
- * because PCRE2 counts them and reports them unset). This form never calls
- * `<prefix>_search`, so the fill has to happen here or those slots would come
- * back as whatever the caller's array held. It is the one DFA success
- * writer's (`pcrec_emit_dfa_success`, [ENG-TDFA] RF-3) under the ALWAYS fill
- * gate: written on every artifact, and `RX_NCAPS` is 1 on almost every DFA
- * artifact, so the loop then does nothing at run time.
+ * IT WRITES THE DEAD GROUPS ITSELF, and that is not optional. Slots
+ * 1..NCAPS-1 are PCREC_UNSET on every DFA success (wave G's dead-capture
+ * elision: a DFA artifact can promise groups it can never write, because
+ * PCRE2 counts them and reports them unset), and this form never calls
+ * `<prefix>_search`, whose success sites fill them, so the fill has to
+ * happen here or those slots would come back as whatever the caller's array
+ * held. Both go through the one DFA success writer (`pcrec_emit_dfa_success`,
+ * [ENG-TDFA] RF-3); this site picks the ALWAYS fill gate: written on every
+ * artifact, and `RX_NCAPS` is 1 on almost every DFA artifact, so the loop
+ * then does nothing at run time.
  *
  * `caps_out[0] == [ctx->pos, ctx->pos + length)` is spec S3.3's own sentence,
  * true here BY CONSTRUCTION rather than by a filter that proved it. On every
