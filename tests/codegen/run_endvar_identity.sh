@@ -112,8 +112,14 @@ fi
 # corpus's own module-gated patterns — including tests/assertions/'s `\A` and
 # `\Z` cells, which are `\z`-FREE and must therefore be byte-identical — reach
 # the emitter instead of being refused before it.
-gen_a() { pcrec_run "$PCREC" --features all -p rx -o - --pattern "$1" 2>/dev/null; }
-gen_b() { "$REF"   --features all -p rx -o - --pattern "$1" 2>/dev/null; }
+# BOTH under `-fno-long-lookaround-dfa` (RE-AIMED 2026-12, the lookaround default flip): a DFA-hosted
+# lookahead/lookbehind checker product reads the SUBJECT END itself (its body cannot see past it), so
+# its machine legitimately interns the third (end) view although the pattern spells no `\z` -- the
+# 95 corpus patterns that moved are lookaround patterns, formerly VM artifacts on which the third
+# view is irrelevant. The claim this gate guards (a `\z`-FREE pattern with no end-sensitive
+# construct costs nothing) is checked on the same population as before by denying the product.
+gen_a() { pcrec_run "$PCREC" --features all -fno-long-lookaround-dfa -p rx -o - --pattern "$1" 2>/dev/null; }
+gen_b() { "$REF"   --features all -fno-long-lookaround-dfa -p rx -o - --pattern "$1" 2>/dev/null; }
 
 # ---- the corpus ----------------------------------------------------------
 # Every `pattern` line from every .rxt under tests/, known_fail included: a
