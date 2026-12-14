@@ -33,3 +33,4 @@ none owed by the brief; S3061 verdict is the manager's to rerun.
 
 ## STATE AT HANDOFF
 Rulings file u3mech3_rulings.md was empty at every check; last R-n applied: none. Branch lane/u3mech3, WIP commit 4fa20340b plus the report commit.
+OWED: none (S3061 verdict is the manager's rerun, not an owed run of this lane)
