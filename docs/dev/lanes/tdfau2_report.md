@@ -77,4 +77,5 @@ None on the box queue (OWED: none). The two cloud runs above are dispatched as m
 
 ## STATE AT HANDOFF
 
-STATE: done (validation owed in the cloud). Last ruling applied: none (tdfau2_rulings.md empty at every checkpoint). Tip: lane/tdfau2 (this report's commit; code at b56646b84, WIP ef09b25bb before it). The code critic round is the manager's.
+STATE: done (validation owed in the cloud).
+OWED: none (box queue); cloud runs in their own section. Last ruling applied: none (tdfau2_rulings.md empty at every checkpoint). Tip: lane/tdfau2 (this report's commit; code at b56646b84, WIP ef09b25bb before it). The code critic round is the manager's.
