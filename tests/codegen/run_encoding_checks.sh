@@ -1649,7 +1649,13 @@ def presence_stmts(text):
     return found, ''.join(keep)
 
 
+DENY_TAG = "\x01deny:"   # a pattern carrying it compiles under -fno-long-lookaround-dfa
+
 def compile_pair(pat, workdir, idx):
+    extra = []
+    if pat.startswith(DENY_TAG):
+        pat = pat[len(DENY_TAG):]
+        extra = ["-fno-long-lookaround-dfa"]
     db = os.path.join(workdir, "p%d" % idx, "byte")
     du = os.path.join(workdir, "p%d" % idx, "utf8")
     os.makedirs(db, exist_ok=True)
@@ -1668,12 +1674,12 @@ def compile_pair(pat, workdir, idx):
     # TEST_SECTIONS entry, so nothing was running it when the CLI moved
     # underneath it. REPRODUCED at this lane's branch point with that tree's
     # OWN script and OWN binary before being attributed here.
-    rb = subprocess.run([pcrec, "--features", "all", "-e", "byte", "-p", "rx",
+    rb = subprocess.run([pcrec, "--features", "all"] + extra + ["-e", "byte", "-p", "rx",
                          "-o", os.path.join(db, "rx.c"), "--pattern", pat],
                         capture_output=True, text=True, timeout=30)
     if rb.returncode != 0:
         return None
-    ru = subprocess.run([pcrec, "--features", "all", "-e", "utf8", "-p", "rx",
+    ru = subprocess.run([pcrec, "--features", "all"] + extra + ["-e", "utf8", "-p", "rx",
                          "-o", os.path.join(du, "rx.c"), "--pattern", pat],
                         capture_output=True, text=True, timeout=30)
     if ru.returncode != 0:
@@ -1726,6 +1732,11 @@ def main():
     patterns += ['a*', '(?i)(?<=a)(b)\\1x', '(?<=a)(b)\\1x', 'ab(c)\\1x', '^${v}$', '(?i)(?<=ab)(b)\\1x',
                  '(?<=a{1,2})x', '(*UCP)(?i)(a)\\1x', '(?<=a{1,2}|b)x', '(?<!a{1,2}|b)x',
                  '(*UCP)\\b\\w+\\b',
+                 # [u3mech3] the lookaround default flip moved the two varying
+                 # lookbehind witnesses above to the DFA; the SAME patterns
+                 # under the deny keep reaching the VM's exhaustion block
+                 # (S1988's site). The default arms stay.
+                 DENY_TAG + '(?<=a{1,2}|b)x', DENY_TAG + '(?<!a{1,2}|b)x',
                  # [u3k191b R-1] the run-pick-position admission's two witnesses
                  # (prior_runpos): guaranteed in every slice, so its floor is
                  # reachable by construction, not by corpus luck.
