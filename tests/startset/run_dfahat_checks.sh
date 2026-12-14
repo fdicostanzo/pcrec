@@ -62,6 +62,9 @@ fixtures() {  # fixtures <tag> <floor> [RXTFLAGS]: the fixture files through the
 if [ "$PART" != struct ]; then
     fixtures dfa-fix 1045
     fixtures dfa-fix-collapse 1045 -fprefilter-collapse
+    # RE-AIMED 2026-12 (the lookaround default flip; S484): the DFA hosts the lookaround hybrids by default, so
+    # their VM first-memchr-bounded hat (the clamp/hit re-seed the reseed.rxt M1 cells read) is only reached under the deny.
+    fixtures dfa-fix-nolad 1045 -fno-long-lookaround-dfa
     HAT=dfa python3 "$SCRIPT_DIR/vmhat_diff.py" > "$W/diff.log" 2>&1; grep -v '^checks ' "$W/diff.log"; tally "$W/diff.log"
 fi
 if [ "$PART" != answers ]; then
