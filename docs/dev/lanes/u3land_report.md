@@ -22,3 +22,4 @@ None here. The manager dispatches the cloud full suite on the merge.
 
 ## STATE AT HANDOFF
 Merge 0ee804f35; tip sha named in the manager message. Rulings file empty at every checkpoint: last R-n applied: none. Worktree clean after the commit.
+OWED: none
