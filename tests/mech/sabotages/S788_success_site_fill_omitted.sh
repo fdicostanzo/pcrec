@@ -10,7 +10,9 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "(a){0}\\
 SAB_REACH_EXPECT='REACH-DEAD-GROUP-LANDING'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                        ind, a, a, s->start, a, s->end);
+# RE-ANCHORED by r233 F3 (lane tdfau2fix): the one-line shape's group-0 write
+# is now `emit_group0(..., true)`, the one group-0 helper; same arm, same plant.
+SAB_BEFORE='        emit_group0(cx, c, s, ind, true);
         emit_dead_group_fill(cx, c, s, ind);'
-SAB_AFTER='                        ind, a, a, s->start, a, s->end);
+SAB_AFTER='        emit_group0(cx, c, s, ind, true);
         /* SABOTAGE S788: emit_dead_group_fill omitted */'

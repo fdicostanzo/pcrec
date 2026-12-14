@@ -1396,3 +1396,9 @@ byte		\G
 byte		\G	a
 byte		\G	ab
 byte		\G	abc
+# [ENG-TDFA] r233 F1 (lane tdfau2fix): a DFA dead-group artifact (NCAPS 2, group 1 under
+# {0}) whose find-all retry (`<p>__retry`, the one success writer's GUARD_FILL shape)
+# decides a match; `_next_n` k>=2 writes fresh slots, so a retry success that skips
+# the dead-group fill returns group 1 unwritten (S4538's witness, byte and utf8).
+byte		(x){0}(?:|a)	aa
+utf8		(x){0}(?:|a)	aa

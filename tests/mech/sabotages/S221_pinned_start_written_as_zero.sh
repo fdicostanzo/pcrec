@@ -49,7 +49,12 @@ SAB_DOC_FIGURE="PREDICTED (the canonical DETECTED figure is owed from the manage
 # wrong: the clean artifact writes `search_from` into caps[0][0], not a
 # literal. THE FLOOR says the corpus's nonzero-startpos population — the only
 # `.rxt` cells that could see this at all — still exists.
-SAB_REACH='"$PCREC" --features all -p rx --no-captures -o "$REACH_TMP/o.c" --pattern "a*" && grep -q "capture_spans\[0\]\[0\] = (ptrdiff_t)search_from;" "$REACH_TMP/o.c" && echo REACH-PINNED-WRITES-SEARCH-FROM'
+# NARROWED by r233 F5 (lane tdfau2fix): the retry writer (the success
+# writer's unguarded GUARD_FILL shape) also writes `search_from` into
+# caps[0][0], so the old bare grep matched on an artifact with no pinned site
+# (`-fno-start-pinned`). The probe now requires the pinned stamp AND the
+# search site's guarded one-line spelling (S788's form).
+SAB_REACH='"$PCREC" --features all -p rx --no-captures -o "$REACH_TMP/o.c" --pattern "a*" && grep -q "^#define RX_DFA_START \"pinned\"" "$REACH_TMP/o.c" && grep -q "if (capture_spans) { capture_spans\[0\]\[0\] = (ptrdiff_t)search_from;" "$REACH_TMP/o.c" && echo REACH-PINNED-WRITES-SEARCH-FROM'
 SAB_REACH_EXPECT="REACH-PINNED-WRITES-SEARCH-FROM"
 SAB_REACH_POP="tests/base/start_pinned_startpos.rxt|^(ms|ns) |50"
 SAB_COUNT=1

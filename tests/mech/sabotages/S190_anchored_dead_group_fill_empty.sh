@@ -7,7 +7,7 @@
 #
 # WHAT IT BREAKS. Under `RX_DFA_MATCH "unwrapped"`, `<prefix>_match_caps` no
 # longer calls `<prefix>_search`, so the PERMANENTLY-UNSET group slots that
-# `emit_search_head` writes at entry to that function are not written by
+# `<prefix>_search`'s success sites write are not written by
 # anybody — the anchored entry has to fill them itself
 # (docs/design/dfa_engine/anchored_match_unwrapped.md §3.9). This plant changes the
 # fill's bound from `RX_NCAPS` to `1`, so the loop body never executes and
@@ -51,12 +51,11 @@ SAB_DOC_FIGURE="CANONICAL RUN 2026-08-29 (run_sabotage_matrix.sh S190 at cf05077
 # anchored form's `_match_caps` delegate moved verbatim (same column) to
 # src/gen/emit_comb.c, the `finish-at` combinator's emitter.
 SAB_COUNT=1
-# THE ANCHOR CARRIES THE PRECEDING LINE, and it has to: the SAME fill loop is
-# emitted at TWO sites — `emit_search_head`'s (the search-and-filter form's,
-# written at entry to `<prefix>_search`) and this one. Only the anchored site
-# is this row's subject; the preceding `capture_spans_out[0][1] = …` line is
-# what tells them apart, since the loop line itself is character-identical
-# apart from C-source indentation, which is a SUBSTRING of the other site's.
+# THE PLANT IS CONDITIONAL, and it has to be: since RF-3 the SAME fill loop
+# text serves every DFA success site through `emit_dead_group_fill`. Only the
+# anchored `_match_caps` site is this row's subject, and it is the one whose
+# guard is PCREC_SUCC_GUARD_BLOCK (`guarded` false); the plant bounds the
+# loop at 1 there and leaves the guarded sites' RX_NCAPS bound alone.
 SAB_BEFORE='    pcrec_sb_printf(c, "%s%sfor (int rx_g = 1; rx_g < %s_NCAPS; rx_g++) {\n",
                     ind, in, gn.upper);'
 SAB_AFTER='    pcrec_sb_printf(c, guarded ? "%s%sfor (int rx_g = 1; rx_g < %s_NCAPS; rx_g++) {\n"
