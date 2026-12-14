@@ -628,17 +628,20 @@ k110_row() {
         bad "[K110] '$pat' $*: expected '$tok at pattern offset $want', stamp is: $got"
     fi
 }
+# The lookbehind rows carry the deny `-fno-long-lookaround-dfa` (RE-AIMED 2026-12,
+# the lookaround default flip): the DFA hosts `(?<=ab)` by default, so it no longer
+# forces the VM and is not named; under the deny the old stamp is exactly restored.
 K110_LOOK='(\?<=...)'
-k110_row k110a 'a++b(?<=ab)'            '(?<='  "$K110_LOOK"
-k110_row k110b 'x(?>a+)b(?<=ab)'         '(?<='  "$K110_LOOK"
-k110_row k110c '(a)(?1)b(?<=ab)'        '(?<='  "$K110_LOOK" --no-captures
-k110_row k110d '(?<n>a)(?&n)b(?<=ab)'   '(?<='  "$K110_LOOK" --no-captures
+k110_row k110a 'a++b(?<=ab)'            '(?<='  "$K110_LOOK" -fno-long-lookaround-dfa
+k110_row k110b 'x(?>a+)b(?<=ab)'         '(?<='  "$K110_LOOK" -fno-long-lookaround-dfa
+k110_row k110c '(a)(?1)b(?<=ab)'        '(?<='  "$K110_LOOK" --no-captures -fno-long-lookaround-dfa
+k110_row k110d '(?<n>a)(?&n)b(?<=ab)'   '(?<='  "$K110_LOOK" --no-captures -fno-long-lookaround-dfa
 k110_row k110e 'a++\Kb'                 '\K'    '\\K'
-k110_row k110f 'ab(?<=ab)'              '(?<='  "$K110_LOOK"
+k110_row k110f 'ab(?<=ab)'              '(?<='  "$K110_LOOK" -fno-long-lookaround-dfa
 k110_row k110g 'a++b(?>a|ab)c'          '(?>'   '(\?>...)'
 k110_row k110h 'a\Kb\Kc'                '\K'    '\\K'
 k110_row k110i 'a\Kb(?<=b)'             '\K'    '\\K'
-k110_row k110j 'x(?<=ab)a++\K'          '(?<='  "$K110_LOOK"
+k110_row k110j 'x(?<=ab)a++\K'          '(?<='  "$K110_LOOK" -fno-long-lookaround-dfa
 
 # ---- 3b. [SEL-1] `auto`'s DFA-cap-overflow fallback (plan row [SEL-1], -----
 #          Frank 2026-08-28, bench O-7 item 6) --------------------------------
