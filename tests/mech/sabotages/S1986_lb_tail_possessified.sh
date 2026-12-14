@@ -14,6 +14,9 @@ SAB_ID="S1986-lb-tail-possessified"
 SAB_FILE="src/parse/mod_lookaround.c"
 SAB_SUITES="harness"
 SAB_HARNESS_TARGET="tests/lookaround/lookbehind_variable_witness.rxt"
+# RE-AIMED 2026-12 (the lookaround default flip; lane u3mech2): the DFA hosts these lookbehinds by default and does not read the
+# possessive mark, so the plant is seen only on the VM route the deny restores.
+SAB_HARNESS_RXTFLAGS="-fno-long-lookaround-dfa"
 SAB_DESC='a lookbehind branch that is or ends in a quantifier gets it possessified, so the end-check cannot make it give one back'
 SAB_DOC_FIGURE='HAND-MEASURED by lane vlbbuild 2026-12-01 at the stage-2 re-anchor (tools/review/plant.sh, then the harness target or the witness on the planted compiler): tests/lookaround/lookbehind_variable_witness.rxt 1 FAIL case (53 pass). The matrix figure is owed at the slot.'
 SAB_COUNT=1
