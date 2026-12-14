@@ -510,14 +510,16 @@ static void emit_nomatch_match_def(Ctx *cx, StrBuf *c)
  * can never write,
  * because PCRE2 counts them and reports them unset). This form never calls
  * `<prefix>_search`, so the fill has to happen here or those slots would come
- * back as whatever the caller's array held. `RX_NCAPS` is 1 on almost every
- * DFA artifact and the loop then emits nothing at run time.
+ * back as whatever the caller's array held. It is the one DFA success
+ * writer's (`pcrec_emit_dfa_success`, [ENG-TDFA] RF-3) under the ALWAYS fill
+ * gate: written on every artifact, and `RX_NCAPS` is 1 on almost every DFA
+ * artifact, so the loop then does nothing at run time.
  *
  * `caps_out[0] == [ctx->pos, ctx->pos + length)` is spec S3.3's own sentence,
  * true here BY CONSTRUCTION rather than by a filter that proved it. On every
  * negative return `caps_out` is UNTOUCHED (A-8's rule) -- every write is
  * below the early return. */
-static void emit_anchored_match_caps_def(Ctx *cx, StrBuf *c, const char *upper)
+static void emit_anchored_match_caps_def(Ctx *cx, StrBuf *c)
 {
     pcrec_entry_def_storage(cx, c, PCREC_ENTRY_MATCH_CAPS);
     pcrec_sb_puts(c, "ptrdiff_t ");
@@ -526,26 +528,13 @@ static void emit_anchored_match_caps_def(Ctx *cx, StrBuf *c, const char *upper)
         "{\n"
         "    ptrdiff_t rx_len = ");
     pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH);
-    pcrec_sb_printf(c, "(ctx);\n"
-        "    if (rx_len < 0) return rx_len;\n"
-        "    if (capture_spans_out) {\n"
-        "        capture_spans_out[0][0] = (ptrdiff_t)ctx->pos;\n"
-        "        capture_spans_out[0][1] = (ptrdiff_t)ctx->pos + rx_len;\n"
-        "        for (int rx_g = 1; rx_g < %s_NCAPS; rx_g++) {\n",
-        upper);
-    pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
-    pcrec_sb_puts(c,
-        "            /* every group this artifact promises is reached only\n"
-        "               through a subroutine call or sits under a {0}, so no\n"
-        "               match can set it (PCRE2 reports the same) */\n");
-    pcrec_sb_cmt_close(c);
-    pcrec_sb_puts(c,
-        "            capture_spans_out[rx_g][0] = PCREC_UNSET;\n"
-        "            capture_spans_out[rx_g][1] = PCREC_UNSET;\n"
-        "        }\n"
-        "    }\n"
-        "    return rx_len;\n"
-        "}\n");
+    pcrec_sb_puts(c, "(ctx);\n"
+        "    if (rx_len < 0) return rx_len;\n");
+    pcrec_emit_dfa_success(cx, c, &(PcrecSuccess){
+        .spans = "capture_spans_out", .guard = PCREC_SUCC_GUARD_BLOCK,
+        .fill = PCREC_SUCC_FILL_ALWAYS, .start = "ctx->pos",
+        .end = "ctx->pos + rx_len", .ret = "rx_len", .ind = "    " });
+    pcrec_sb_puts(c, "}\n");
 }
 
 /* `finish-at`'s ONE emitter, axis G's dispatch: `_match` or `_match_caps` by
@@ -572,7 +561,7 @@ static void comb_finish_at(Ctx *cx, StrBuf *c, const GenNames *g, PcrecEntry e,
     case PCREC_FIN_VERIFY:
     case PCREC_FIN_NOMATCH:
         if (caps) {
-            emit_anchored_match_caps_def(cx, c, g->upper);
+            emit_anchored_match_caps_def(cx, c);
             return;
         }
         if (f->form == PCREC_FIN_VERIFY) pcrec_emit_dfa_anchored_match(cx, c);

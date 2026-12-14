@@ -10553,6 +10553,35 @@ bool pcrec_emit_entry(Ctx *cx, const GenNames *g, PcrecEntry e,
  * own body. The `finish-at` emitter's VERIFY form calls it. */
 void pcrec_emit_dfa_anchored_match(Ctx *cx, StrBuf *c);
 
+/* [ENG-TDFA] RF-3 THE ONE DFA SUCCESS WRITER's caller shape: how a success
+ * site writes group 0 and fills the groups the artifact cannot set. Every
+ * DFA success site (the search body's, both retry writers', the attempt
+ * loop's, and the anchored `_match_caps` delegate's) passes one of these to
+ * `pcrec_emit_dfa_success` (src/gen/emit_dfa.c); the fields are the ways the
+ * sites' emitted bytes differ, nothing else. */
+typedef enum {
+    PCREC_SUCC_GUARD_EACH,  /* `if (A) { A[0][0] = ...; A[0][1] = ...; }` on
+                             * one line, then the fill under its own `if (A)` */
+    PCREC_SUCC_GUARD_FILL,  /* the two group-0 lines unguarded (A is never
+                             * NULL there), the fill under `if (A)` */
+    PCREC_SUCC_GUARD_BLOCK  /* one `if (A) {` block around the group-0 lines
+                             * and the unguarded fill */
+} PcrecSuccGuard;
+typedef enum {
+    PCREC_SUCC_FILL_SEARCH, /* only on the artifact's own DFA search (never the
+                             * VM hybrid's prefilter) with NCAPS > 1 */
+    PCREC_SUCC_FILL_ALWAYS  /* always written (a run-time no-op at NCAPS 1) */
+} PcrecSuccFill;
+typedef struct {
+    const char    *spans;   /* the array written: `capture_spans`, ... */
+    PcrecSuccGuard guard;
+    PcrecSuccFill  fill;    /* the FILL GATE */
+    const char    *start, *end;  /* group 0's emitted expressions */
+    const char    *ret;     /* the `return` expression, NULL = no return */
+    const char    *ind;     /* the indent of the site's first line */
+} PcrecSuccess;
+void pcrec_emit_dfa_success(Ctx *cx, StrBuf *c, const PcrecSuccess *s);
+
 /* src/gen/emit_dfa.c -- the DFA search entry's head (K24's `noclone`, the
  * signature, P's caller-position prologue), shared with the controller. */
 void pcrec_emit_search_head(Ctx *cx, StrBuf *c, const char *fn, PcrecEntry ent);
