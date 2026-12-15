@@ -115,3 +115,13 @@ Main's context (RUN against libpcre2 10.46 via pcre2_compile): `(?<$v>[a-z]{2,8}
 Owner, 2026-12-12: "If you were to use a variable not as a match but to control some aspect of the match like a flag, I suppose you could use the unbuilt pattern conditions. Thoughts?"
 
 Main's reply (hand-reasoned): a condition on a VARIABLE is decided once per call, not per position, so it is far easier than [CONDITIONALS]: it selects a start state (the value read "as though written just before the match", the owner's M-18 framing), and every arm stays a plain DFA. RUN against libpcre2 10.46: `(?($v)a|b)` and `(?(<$v>)a|b)` are PCRE2 errors ("subpattern name expected"), so the spelling is free.
+
+## M-21 (2026-12-15, pcrec manager): owner remarks, what a label is, the exact-span checker, an optional `&` (VERBATIM; LEAN on syntax, not a ruling)
+
+Owner, 2026-12-15: "In my mind a label (as distinct from a capture) allows (but does not require) a backreference without recording a capture as eg (simplified): (["']).*\1 Being a regular dfa pattern"
+
+Owner, 2026-12-15 (on `(?=A)B` as an exact-span form): "I don't understand how pattern A is tethered to pattern B. Couldn't A go beyond B?" (main's answer: yes; `(?=A)B` is the lookahead prefix form, A may end past B; `(AΣ*)&B` holds only for a CONTAINED lookahead, cond_family.md §4 C3's qualifier.)
+
+Owner, 2026-12-15: "We have discussed and I do want to include new syntax TBD but probably optional & type."
+
+Main's reading (for the predicate session to confirm, not ruled): (1) a backreference to a FINITE label is regular: carry the value in DFA state, no capture slot = [BACKREF-FINITE]; (2) `label-test-in-product` (`h: S`) is the checker product's EXACT-SPAN row (start at the label's open, accept exactly at its close), the variant D196 add. 2 names and checkers.md §1.1 leaves unbuilt ("a second kind, added with its first writer"); pcrec builds the row, the predicate side owns `h: S`'s meaning; (3) plain PCRE cannot reach the exact-span row except for provably contained lookaheads, so the owner LEANS to new syntax, probably an optional `&` (intersection), spelling TBD.
