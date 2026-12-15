@@ -997,6 +997,16 @@ section exists from T1 so the structural lists (TEST_SECTIONS, `.PHONY`, tests/c
 exclusion list) move once; unit 1 adds doc_lint's decisions profile and T2 folds plan_lint in. The gestalt
 `docs` row's own cases are in scripts/tests/gestalt.test (`make testscripts`). Format: docs/dev/doc_format.md.
 
+The SUMMARY TIER's lint (lane sumtier, 2026-12-15; docs/summary/NOTES.md) rides the same section:
+`scripts/summary_lint.py --selftest` (a fixture mini-repository under tests/doc_lint/fixtures/summary_lint/,
+committed into a scratch git repo: 14 RED plants, one per fault (broken plan tag, D-number, addendum, spec §,
+path, review, missing or non-commit `verified:`, INDEX gap or dangling line, malformed FRESH line, per-summary
+cap, total budget, empty population), 8 DRIFT plants (each anchor kind moved after the verified commit drifts
+only the summary citing it; an uncommitted change counts; a FRESH entry 22 days old) and 4 controls (the
+unplanted fixture green and drift-free; churn outside every anchor drifts nothing; a 21-day FRESH entry does
+not expire)), then the lint over the real docs/summary/: RED fails the section, DRIFT is a warning only (exit
+0; `--drift` prints one line per drifting summary, read by gestalt's `summary` row). About 3 s.
+
 ## Suite health log
 
 **Where testing knowledge lives** (Frank asked, 2026-09-26, whether we track

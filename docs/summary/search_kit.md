@@ -1,0 +1,33 @@
+# Search sites and the memfn kit
+verified: 45aa532bea999bf6743ae8f431f2f8d9453e81d3 2026-12-15
+
+**Delegation** (D146): pcrec hands a search SITE to the kit as a description: the operation, operands,
+pcrec's proven FACTS (span bounds, anchoring, a density hint), fusion hooks. The kit returns the C text and owns
+every choice inside (SIMD forms, the scalar fallback, libc calls). pcrec does no cost comparison; the seam
+carries facts, never methods (D157). Targets are opaque tokens pcrec validates by asking the kit (D146 add. 1).
+Umbrella [MEMFN]; kit requests are filed by main only (memfn/docs/requests.md).
+
+**Layers** (D147): the scalar algorithm stays live and improvable forever; SIMD is a layer that must beat the
+CURRENT scalar best; acceptance readings report both. D210 (2026-12-14): SIMD stays OFF by default; a
+competitor loss is answered by a better scalar ALGORITHM first; `-fmemfn-simd` (docs/spec/cli.md §1.16) is the
+end-stage lever. Note (journal 2026-12-15): glibc memchr is SIMD inside, so the "scalar" arm already gets libc
+SIMD at memchr sites.
+
+**Closed record: walk vs V1** (Frank 2026-10-21; docs/design/memfn/walk_vs_v1_record.md): set-FIND uses the
+walk when the subject is unknown. V1 (8-byte SWAR set search, mask kept between calls), M64, flatten and the
+adaptive twin were measured and CLOSED: dense predictable stops make per-stop bookkeeping cost more than the
+skip saves. Do not retry without new evidence (docs/design/memfn/walk_vs_v1_record.md §6). flipspike's (d) resumable memchr
+repeated it (REFUTED).
+
+**Open search-cost evidence: [OPT-A]** (rare-byte pick, memchr2/3, multi-byte literal search; not started,
+selected by measurement in an [OPTLOOP] cycle).
+- jitloss (docs/dev/lanes/jitloss_report.md): the 34 syntax@0.2 cells lost to pcre2-jit are SCATTERED; 13 are
+  memchr restarted per candidate on a frequent first byte (54-76% of cycles in glibc memchr), 2 DFA table loop
+  with no skip, 5 VM route, 13 marginal. Owner: filed as optimization evidence on [OPT-A], NOT widened into
+  [FLIP-LOSSES].
+- flipspike (c) memchr2/3: WEAK (3 of 25 K1 patterns), moved to [OPT-A].
+- Kit request R-53 (multi-position byte-set find, k=1 first), built scalar FIRST (D210).
+
+**Where search work lands now.** [FLIP-LOSSES]'s (b) pre-verify and (E) skip-from-every-seed-state are pcrec-side
+FACTS read off the seed tables (checkers_lookaround.md); a kit kernel change follows memfn/CLAUDE.md and its pins
+land in the same commit. Landmark walk family: [LANDWALK]. Owner ideas log: memfn/docs/ideas.md.
