@@ -29123,3 +29123,7 @@ Merged lane/tdfau2fix (contains lane/tdfau2) as 0fc9a6b73: one parameterised DFA
 ## 2026-12-15 — flip-losses ruled
 
 Owner "flip-losses: agree" (09:30): one plan row [FLIP-LOSSES] for the two losses the lookaround flip took vs the VM program (single-byte skip lost, up to x3.1; early reject lost, x1.09; bench O-128), scheduled after [ENG-TDFA] U3 lands. armfloor landed 999d834f0 (arm floors now run by test-axes + cloud axes shard 1).
+
+## 2026-12-15 — syntax-jit-losses census
+
+Owner "syntax-jit-losses: yes". Fact lane jitloss: the 34 syntax@0.2 cells lost to pcre2-jit are SCATTERED (largest 13/34): 13 memchr restarted per candidate on a frequent first byte (54-76% of cycles in glibc memchr; includes all five lookaround patterns: the lookaround path itself costs nothing extra), 2 DFA table loop with no skip, 5 VM route, 13 marginal (11 not reproduced). 15 of 34 are search-cost shapes, recorded as evidence on [OPT-A] (rare-byte pick, memchr2/3), the same shape as [FLIP-LOSSES] (1). Report: docs/dev/lanes/jitloss_report.md.
