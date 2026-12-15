@@ -29175,3 +29175,7 @@ I committed a summary with a RED reference (to an unfiled review r238); the pre-
 ## 2026-12-15 — flip-verify-home RULED
 
 Owner: "flip-verify-home: agree with lean". (b) is built now as a [FLIP-LOSSES] filter unit (reject only); the proof half stays under [MATCH-KNOWN], parked. flipcand_arch.md rev 3 stands as accepted (no re-check: (b)'s home did not move). Remaining owner question: flip-flag-budget (not needed at design time). Next: the [FLIP-LOSSES] design lane.
+
+## 2026-12-15 — flip-flag-budget RULED; FLAG-DEMOTE next session
+
+Owner: "flip-flag-budget: agree with lean. In particular we should do the flag cleanup next session." No public bit at design time; [FLAG-DEMOTE] (GO 2026-11-12 stands: 20 deny flags to test-only levers + one alias) is NEXT SESSION's work. Owner: "Let's move towards a session reset."

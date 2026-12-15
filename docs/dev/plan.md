@@ -704,6 +704,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: pcrec-bench outbox O-128 (b159win), inbox I-190; docs/dev/reviews/2026-12-13-r232-u3flip.md; [CHECKERS]; tuning.md 2.57
   ruling: owner 2026-12-15 "flip-recovery-bar: confirm but discuss the narrowing when or if it occurs first": D186's per-regime bar governs (b) and (E); a regime that loses is DISCUSSED with the owner before any narrowing of a mechanism's condition
   ruling: owner 2026-12-15 "flip-verify-home: agree with lean": (b) is built NOW as a [FLIP-LOSSES] FILTER unit (reject only: no proof, no search-is-over, no verify request); the proof half stays [MATCH-KNOWN]'s, parked (D161 add. 16 home kept for it)
+  ruling: owner 2026-12-15 "flip-flag-budget: agree with lean. In particular we should do the flag cleanup next session": no public bit at design time; a mechanism still slower after the discussion waits for [FLAG-DEMOTE] first
   NOTE: (1) single-byte skip lost: a DFA-hosted lookaround whose begin set is two bytes ({a,c}) runs a table loop where the VM program used memchr (x1.5-x3.1, `run-nlb-ab-cd4`, class 3 widened); (2) early reject lost: the VM program rejected at an early byte in O(1), the hosted DFA walks the rest (x1.09, `reach-dense`, a 4th class). Scalar first (D210). Deny `-fno-long-lookaround-dfa` restores both today.
 
 
@@ -918,7 +919,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [FLAG-DEMOTE] STATE:not-started — demote 20 public -f deny flags to test-only levers and drop one alias (~21 bits)
   filed: 2026-11-12 manager, from the read-only audit docs/dev/flag_audit_2026-11-12.md; Frank 2026-11-12: "Let's do the 20 plus drop. Agree with plan"
   status (2026-11-12): GO given; its own set after S1 and the kit's K38-2 land (same option table). The 3 medium and 6 unsure flags stay public; bit 55's dead reservation released if nothing reads it.
-  next: owner 2026-12-08: stays on plan, NOT now ("revisit later"; after U3 at the earliest); not built: bits 58-63 free before U3, 58 to U3's deny
+  next: owner 2026-12-15 "we should do the flag cleanup next session" (flip-flag-budget): NEXT SESSION's work; GO of 2026-11-12 stands; 5 bits free, bit 55 reserved by the kit
   refs: docs/dev/flag_audit_2026-11-12.md; D195; [IFACE-PUSH] (hard trigger <= 4 free bits; 5 free at bc98f6507 (bit 58 went to U3; r226 RULING-2)); memory pcrec-flag-follows-caller-effect
   First step: an internal deny word, so the size-cap ladder and the tune dial stop setting public bits; then each demotion moves its spelling to --harness=, the axes table gets a harness-spelling column, spec hunks, rx_info KEPT-set change (abi event), a pcrec-bench inbox item (configs.toml pins -fno-cls-fold, -fno-alt-island).
   NOTE (2026-11-12, manager): build map docs/design/flag_demote_map.md (lane flagprep); its rulings R1-R5 (§5) ACCEPTED as recommended (axis-derived --harness=no-<axis> allowed in tests/scripts/cli by the lever fence; tuning headings name internal keys; rx_info kept set drops 12 and 50; emit_sweep resolves spellings per side; freed bits reserved in lib/pcrec.h). Commit order §6, proving pair premul + alt-island first.
