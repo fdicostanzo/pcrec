@@ -29111,3 +29111,7 @@ NEXT: U3 step 4 (opus lane, build go given; design checkers.md "U3: the default 
 ## 2026-12-14 (late) — session 158 in flight
 
 U2 (lane/tdfau2 83469ce3e) cloud test + 10 bound rows GREEN. Review r233 ruled READY WITH LISTED FIXES (latent retry-fill hole F1, group-0 helper F3, rows S510/S221, doc pass); fix lane tdfau2fix has WIP commits through bb5d49b85 (new row S4538). Lane u3floor re-pinning four emit_sweep arm floors stale since the flip; it found no suite runs those floors. Bench window b159 running 20:00-07:00. Owner warned of power problems at 23:00: wake.md rewritten in flight.
+
+## 2026-12-15 03:10 — bench O-128 answered
+
+b159win (flip, default vs deny) ran 20:00-02:55, 20/20 cells; 48 faster / 13 slower of 64 moved. All nine named slow cells reproduced. Answered O-128 in I-190 (bench e6761215): reach-dense x1.093 named as a 4th class (early reject lost), run-nlb-ab-cd4 x3.075 widens class 3 (single-byte skip lost to a {a,c} begin set), end-alt-z-lb x1.12 under -fno-rev-end named as the 12-10 priming cost (not bisected). Evidence: fact lane o128ans (scratch). Morning question for the owner: a recovery row for the two flip losses (**flip-losses**).
