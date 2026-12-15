@@ -97,3 +97,5 @@ Rulings file read at start: `docs/dev/lanes/flagmap_rulings.md` was EMPTY; last
 R-n applied: none. Map rev 1 committed on lane/flagmap; report committed; no
 runs owed. The map needs its design critic round next (the manager's). Nothing
 queued, no worktree reuse. Not edited: plan.md, any CLAUDE.md, src/, cli/, lib/.
+
+OWED: none
