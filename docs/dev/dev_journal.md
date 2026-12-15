@@ -29167,3 +29167,7 @@ Discussion: the negated-class span work is one mechanism (a state or loop that s
 ## 2026-12-15 — flipcand arch note rev 3 ACCEPTED
 
 fliparch3 rev 3 (183e3fcd3, T=886d6b6cf) merged 3c64c8cc7 after the manager diff-check r237 ruled. Finding at T: the walk-stuck cells sit in a seed state that stays on 52-128 bytes, so the M2.1 192 rule is what declines them: (E) is a CHOICE change on the existing STAY seam, i.e. exactly R-54's skip-or-step row (the generalisation holds). Rev 2's RM-3, U-b, the peek and P-1 withdrawn; image form conditional on the census (H8). Owner questions out: flip-verify-home (lean: build (b) now as a filter unit, proof half parked under [MATCH-KNOWN]); flip-flag-budget (lean: no bit at design time; [FLAG-DEMOTE] first if ever). If flip-verify-home moves (b)'s home, a re-check runs.
+
+## 2026-12-15 15:30 — summary lint not in the pre-commit hook
+
+I committed a summary with a RED reference (to an unfiled review r238); the pre-commit staged checks passed because summary_lint is only in make test-doc-lint (CI). Fixed next commit. Gap: add summary_lint to the pre-commit staged checks when docs/summary/ is staged (admin item, small). Also my own slip: chained a commit after a check (the standing rule).
