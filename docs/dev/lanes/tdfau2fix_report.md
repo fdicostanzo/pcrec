@@ -96,4 +96,5 @@ None on the box queue. The cloud runs above are dispatched as my last act; their
 ## STATE AT HANDOFF
 
 STATE: done (cloud validation owed). Last ruling applied: r233 manager rulings (2026-12-14); tdfau2fix_rulings.md empty
-(no R-n). Tip: lane/tdfau2fix (this report's commit). OWED: none on the box; cloud test + mechrows in flight.
+(no R-n). Tip: lane/tdfau2fix (this report's commit).
+OWED: none (box queue); the cloud test + mechrows runs are in their own section.
