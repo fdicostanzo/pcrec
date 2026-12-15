@@ -1460,9 +1460,16 @@ int main(int argc, char **argv)
          * reads the REACHABLE states of each part's machine, a walk that
          * allocates inside every part compile, so those points join the
          * absorbed ones (the part refuses, the plain-artifact fallback
-         * answers). Lane k178fix3, from the K178 land-ready tip's log. */
+         * answers). Lane k178fix3, from the K178 land-ready tip's log.
+         *
+         * [ENG-TDFA] U3 re-pinned UP 1100 -> 1160 (of 1260; sustained still
+         * 0 of 1260): the `group_offsets` fact is sealed at E1 and re-derived
+         * at E2 in every compile, a scoped walk (its memo, occurrence and
+         * flag tables, one element array per sequence spine) that allocates
+         * inside every part compile, so those points join the absorbed ones
+         * by the same fallback. Lane tdfau3, `make test-alloc`, 2026-12-15. */
         { "W6 (compound split)",   "^abc|x+$",   PCREC_ENC_BYTE, 0, 0,
-          504, 1100, 0,
+          504, 1160, 0,
           "the compound row's by-design fallback: a refused part compile "
           "leaves the plain artifact (compound.c)", NULL, 0, 0, 0 },
     };

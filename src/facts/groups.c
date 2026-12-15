@@ -417,12 +417,15 @@ static const GoRow go_rows[] = {
 GroupOffsets pcrec_group_offsets(Ctx *cx, const Ast *root, const PcrecEnc *e)
 {
     Scope sc = pcrec_scope_open(&cx->arena);
-    GoWalk g = { .cx = cx, .sc = &sc, .e = e, .mcap = 64, .ngroups = (int)cx->ncap };
+    const int ng = (int)cx->ncap;
+    /* Plain locals first (L4): the walk record lives in this frame only. */
+    GoMemo *memo = pcrec_scope_calloc(&sc, 64, sizeof *memo);
+    GoOcc *occ = pcrec_scope_calloc(&sc, (size_t)ng + 1, sizeof *occ);
+    unsigned char *read = pcrec_scope_calloc(&sc, (size_t)ng + 1, 1);
+    unsigned char *deliv = pcrec_scope_calloc(&sc, (size_t)ng + 1, 1);
+    GoWalk g = { .cx = cx, .sc = &sc, .e = e, .memo = memo, .mcap = 64,
+                 .ngroups = ng, .occ = occ, .read = read, .deliv = deliv };
     PfGroupOffset *out;
-    g.memo  = pcrec_scope_calloc(&sc, g.mcap, sizeof *g.memo);
-    g.occ   = pcrec_scope_calloc(&sc, (size_t)g.ngroups + 1, sizeof *g.occ);
-    g.read  = pcrec_scope_calloc(&sc, (size_t)g.ngroups + 1, 1);
-    g.deliv = pcrec_scope_calloc(&sc, (size_t)g.ngroups + 1, 1);
     go_visit(&g, root, 0, 0, PF_GR_NONE, true);
     out = pcrec_arena_alloc(&cx->arena, ((size_t)g.ngroups + 1) * sizeof *out);
     for (int n = 1; n <= g.ngroups; n++) {
