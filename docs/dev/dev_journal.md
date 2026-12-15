@@ -29151,3 +29151,7 @@ Pre-check spike (owner asked to validate before major work): (b) seed-derived ca
 ## 2026-12-15 — summary tier ruled
 
 Owner (meta): the project is too large to track every detail; proposed a summary-doc tier, n:m to sources, tight and referential, read in full by main, kept honest by a lint (references older than the summary). Manager shape accepted ("summary-tier: yes"): docs/summary/ + INDEX, size budget, verified-sha header, anchor refs (plan tags, D-numbers, spec sections, files), broken refs RED in test-doc-lint, drift a WARNING (anchor text hash for big trackers, commit time for small files) surfaced by gestalt; four pilot summaries. Owner added: a FRESH-KNOWLEDGE file "like wake but can hold timestamped data beyond summary level for a few working weeks" -> docs/summary/FRESH.md, timestamped, 21-day expiry warning. Lane sumtier (opus, admin lane).
+
+## 2026-12-15 14:30 — lane idle on a finished run (twice today)
+
+tdfau3 sat idle ~7 h: its arms sweep finished 07:33 (rc=0) and its watcher never woke it; u3floor did the same 03:56-06:33. Both were caught only by the manager reading scratch logs. A pattern, not a one-off: candidate check for gestalt or watchrun ("a lane idle > 60 min whose newest scratch log ends in DONE"). Not built yet; noted for the admin lane.
