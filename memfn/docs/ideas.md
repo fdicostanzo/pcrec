@@ -915,3 +915,21 @@ Owner, verbatim: "Were kit to handle the scan, could it search for the opening s
 - The scalar layer has it too: test byte p+K-1 first, and on a miss skip K. That lifts SIMD-off as well, and per D147 it raises the bar SIMD must beat.
 - Relation to today: vrun (x86 w16/w32 only, RUN <= 32, offset-skip and pre-check sites) filters 16/32 candidate STARTS per block on one or two positions; it does not skip by the run's length. The \d{32} scan site in NEON's measurements is pcrec's skip loop (not delegated).
 - Needs: main's DELEG decision for that scan site (its C17 manifest state), a request, a measured trigger (D77). A candidate answer to F-5 and to the scan role NEON V is expected to narrow away.
+
+## 2026-12-15 — the kit's own memchr: no restart cost, state kept between calls (Frank)
+
+Owner's observation (2026-12-15, after the jitloss census): "It's also restart costs which is the advantage of our
+own memchr (I don't think we can go faster) plus potentially saving state between calls."
+- Evidence: docs/dev/lanes/jitloss_report.md. 13 of the 34 syntax@0.2 large cells lost to pcre2-jit (bench b159)
+  spend 54-76% of cycles inside glibc `__memchr_evex`, called once per candidate on a FREQUENT first byte (3.8%
+  density, a candidate about every 26 bytes): each call pays the call, its alignment/setup prologue and a fresh
+  block load, then returns one position. 0.44-0.87 vs JIT 0.23-0.5 cycles per byte.
+- The idea: a kit-emitted, inline, RESUMABLE byte search: keep the current block's match mask (and position) across
+  calls, so the next candidate costs one bit-scan on the saved mask, not a call and a reload. Raw throughput is not
+  the lever (glibc is already SIMD inside; "I don't think we can go faster"): the per-call restart is.
+- Scalar first (D210): a SWAR 8-bytes-per-step mask is the scalar layer; the SIMD layer keeps a 32/64-bit mask.
+  Probably a density choice: on a rare byte glibc's long runs win, on a frequent byte the resumable form wins
+  (the cost model's C_MEMCHR row in plan_cost.def would carry it).
+- Relation: [OPT-A] (rare-byte pick, memchr2/3) attacks the same cells from the choice side; [FREESTANDING] (a
+  libc-free scalar replacement) would reuse the scalar layer. First guess at impact: the 13 S-dfa cells and
+  [FLIP-LOSSES] (1).
