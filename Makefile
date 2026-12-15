@@ -2396,9 +2396,10 @@ cloudgate-lint:
 # quick local check. Both sweeps run under ONE hold of the box lock
 # ([runkit], scripts/boxlock: waits for a holder, nests inside a battery or a
 # chainrun heavy stage; PCREC_BOXLOCK=0 opts out).
+# (lane armfloor, 2026-12-15) the recipe's last step is tests/axes/run_arm_floors.sh: emit_sweep.py --arms start's per-arm DIFFER floors over the corpus (~7 min).
 test-axes: all
 	bash tests/axes/giveup1_key_check.sh
-	bash scripts/boxlock run --label test-axes -- bash -c 'bash tests/axes/run_axes.sh && PROCS=$${PROCS:-$$(bash tests/lib/procs_default.sh)} bash tests/codegen/run_form_census.sh && bash tests/memfn/run_d3floor.sh'
+	bash scripts/boxlock run --label test-axes -- bash -c 'bash tests/axes/run_axes.sh && PROCS=$${PROCS:-$$(bash tests/lib/procs_default.sh)} bash tests/codegen/run_form_census.sh && bash tests/memfn/run_d3floor.sh && bash tests/axes/run_arm_floors.sh'
 
 # [GROWTH-SWEEP] extreme depth / length / memory cells that must REFUSE cleanly,
 # never crash (tests/growth/, docs/testing.md "Growth sweep"). OPT-IN like
