@@ -1,6 +1,8 @@
 # [FLAG-DEMOTE] build map: the internal deny keys and the per-flag site list
 
-Status: rev 2 (lane flagmap2, 2026-12-15), from r241. Design map only; the owner's
+Status: rev 2.1 (lane flagbuild C0, 2026-12-15): rev 2 plus review r243's G1-G11 text
+fixes as ruled (section "Rev 2.1" below; inline edits marked [r243 Gn]). Rev 2 (lane
+flagmap2, 2026-12-15), from r241. Design map only; the owner's
 GO of 2026-11-12 ("Let's do the 20 plus drop. Agree with plan") covers the later
 build lane, not this map. Rev 1: lane flagmap, 2026-12-15 (sonnet), reviewed by
 r241 (`docs/dev/reviews/2026-12-15-r241-flagmap.md`, NOT READY). Rev 0: lane
@@ -34,6 +36,113 @@ macro names `PCREC_NO_(POSSESSIFY|REVDET|...|REV_END_ONEWALK|REQ_SET_LEAD)\b`;
    spelling on a `harness-only` line" (sections 0, R1, 6); "deny_macro works,
    ~5 lines for x<n>"; "lower MIN_BITS"; "the DIAL half does not reach parts";
    "if the identity gate moves, stop and bump per D94"; "release bit 55".
+
+## Rev 2.1: r243 text fixes (build lane, C0; read with section 1-6)
+
+Review r243 (`docs/dev/reviews/2026-12-15-r243-flagmap2.md`) ruled READY WITH LISTED
+TEXT FIXES; these are those fixes. Where they contradict a rev 2 line below, this
+section wins (the plainly wrong lines are also edited inline, marked [r243 Gn]).
+
+- G1 POSITIONAL TABLES. `FitSets` rows (`.sets = { ..., 0, FIT_CARRY_OVW, ...}`, 13
+  rows in compile.c) and `TUNE_TABLE` rows (`tune.c:76-110`) are positional; retyping
+  their deny cell to the `PcrecDenyWrite` struct would let brace elision move every
+  later cell (a carry figure becomes internal key x0 denied), refused only by `make
+  strict`. C1 rewrites EVERY row of both tables DESIGNATED before retyping, and spells
+  a constant set by ONE initializer macro in the FLAG-ACCESS block,
+  `PCREC_XSET_INIT(NAME)` = `{ .bits = PCREC_XBIT(NAME) }` with `PCREC_XBIT(NAME)` =
+  `(1u << PCREC_XI_##NAME)` (the macro reads `.bits` inside the block; use sites never
+  do, so rule 2 holds). 1.0's "what it does NOT refuse" gains: a struct member in a
+  positional table (strict only).
+- G2 FACTS.DEF CAST. Its `(uint64_t)(deny)` cast would accept a pasted `PCREC_XKEY`.
+  The assert form is fixed in 1.0 item 1 (address-dependent "at most two bits"), and
+  BUILD-REFUSED gains the row "a `PCREC_XKEY` in a facts.def deny cell".
+- G3 WHAT "REFUSED" MEANS. Errors under default gcc 15.2 flags: `mask | key`,
+  `mask & key`, a key into a `uint64_t` parameter/column/local/return,
+  `flags |= set`, `set == set`, a set as a boolean, a key in a `PCREC_AXIS` row, an
+  includer without `PCREC_XAXIS`, `switch (key)`. WARNINGS by default (refused only by
+  `make strict`): `key == bit`/`!=`/`<` (pointer-integer pedwarn), brace elision in a
+  positional row (G1). `pcrec_opt_has(opt, key)` is an error only on gcc >= 14
+  (`-Wint-conversion`); on gcc 13 a warning. BUILD-REFUSED rows build with default
+  flags (`run_sabotage_matrix.sh`), so the compare shape is NOT a BUILD-REFUSED row;
+  the `pcrec_opt_has` row states the gcc >= 14 premise (the box: 15.2; CI: its image's
+  gcc, read at C1 and recorded in the report). Every per-commit gate runs `make strict`.
+- G4 THE `#error` GUARD. `axes.def` ends `#undef PCREC_AXIS` and `#undef PCREC_XAXIS`,
+  so each later include in the same TU must define both again; the BUILD-REFUSED row
+  "an includer without `PCREC_XAXIS`" plants on a NON-FIRST includer
+  (`axes_dump.c:238`'s, the second in its TU).
+- G5 KEY TABLE LINKAGE. `pcrec_xaxis_rows[]` is defined ONCE (compile.c) with external
+  linkage, declared `extern` in internal.h beside the complete `struct PcrecXAxis`
+  (`{ unsigned n; const char *name; const char *lever; ... }`); the set primitives
+  index by `k->n`, never by address arithmetic. A `static const` copy per TU would make
+  cross-TU key `==` silently false. Cast-rule numbering: it is rule 3 everywhere.
+- G6 THE TWO-BINARY COMPARISON'S DECLARED DIFFERENCES (goal 2 (b)): exactly four
+  levers may differ from the parent flag, each only in the named lines; any other
+  difference, or a ZERO count of the named lines over the corpus for these four, is
+  red:
+  1. possessify: the emit-ir line printed under the denial (`emit_vm.c:10037`'s
+     string), which names the denying spelling;
+  2. length-prune: the emit-ir line at `emit_vm.c:10095`, same;
+  3. atomic-discharge: the `.flags = ...ULL` artifact line (bit 12 leaves `kept` at
+     C3, so the lever-built `.flags` no longer carries it);
+  4. poss-ctx-follow: the `.flags = ...ULL` line (bit 50, same).
+  The instrument normalizes exactly those lines (the spelling text, the `.flags`
+  value) and counts them.
+- G7 EVALUATOR SABOTAGE ROWS MOVE TO THEIR BATCH. At C1 only premul and alt-island are
+  keys. C1 keeps the DFA_SELECT row (premul's A1 row `emit_dfa.c:6785`) and the
+  ladder/dial/FitSel/apply/compound/cli rows; `cand_select`, rev-end and the fact gate
+  rows land at C4, the look-row, clskit and memfn rows at C5, each with a one-lever
+  witness from that batch.
+- G8 EVERY ROW IS PLANTED. Each commit that adds or re-aims sabotage rows runs them
+  solo (`bash tests/mech/run_sabotage_matrix.sh S<id> ...`, background or the cloud
+  mech kind) and records DETECTED / BUILD-REFUSED per row in the report; REACH_ONLY
+  alone does not prove a row.
+- G9 THE MANIFEST'S OWNER. `tests/axes/xaxis_manifest.tsv` (C0) has columns `axis`,
+  `n`, `batch`, `landed`; each batch commit flips its own rows' `landed` to `yes`.
+  `tests/axes/run_axes.sh` (armed from C1, FATAL) checks: the `PCREC_XAXIS` row set ==
+  the manifest's `landed=yes` set (names and `n`) == tuning.md's "(internal key x<n>)"
+  headings.
+- G10 READERS THE MAP OMITTED (all loud at C1):
+  - facts.def: the new `xdeny` parameter goes LAST (after `depends`), so
+    `run_facts_checks.sh:147`'s field 6 (owner) holds; facts.def's header row-shape
+    comment gains the column; S296/S298/S299 anchors re-checked by
+    `m6read_check_sab_anchors.py`.
+  - `pcrec_harness_lever_on` (`internal.h:244-256`) expands every lever row to
+    `h->FIELD != 0`, which does not compile for a struct: the expansion dispatches on
+    KIND (`AXIS` -> `pcrec_xset_any(h->FIELD)`, a new FLAG-ACCESS primitive);
+    `cli/main.c:707-713`'s `LEVER_ARG_*` gains `LEVER_ARG_AXIS`.
+  - A4's listing reader `axes_dump.c:894-897` and its comment take the key; registry.md
+    §6's sentence "a test-only lever is never listed" is REPLACED by F14 (A)'s sentence
+    (in the commit that first lists a lever, C1).
+  - `axes_registry_check.sh`: `check_macro_bit` (:288-299),
+    `check_tuning_bit_documented` (:314-321), the multi-bit split (:333-346) and
+    direction 2 (:324, :351, :432) learn the `x<n>` unit; plus an INDEPENDENT
+    internal-triple check: each listing row's (`deny_macro`, `deny_bit`, `cli_flag`)
+    for an internal key equals the triple read from `axes.def`'s TEXT
+    (`PCREC_XAXIS(n, NAME, "lever", ...)`), r241 F3's wrong-key shape.
+  - tuning.md demoted headings read `### 2.N <axis words> (internal key x<n>)` with no
+    spelling; [facts-why] (`run_facts_checks.sh:274-276`) joins by AXIS NAME (the
+    `PCREC_XAXIS` NAME / heading words), not by spelling.
+  - compound carrier: `compound.c:66` (the part's harness record), `:76-81` (the
+    part's options), `:208` (the call that passes the shell's state): the shell's
+    effective `xdeny` is set into the part's `PcrecEmitIn.xdeny` there.
+- G11 CLOSING GATE AND DOC.
+  - `emit_dfa.c:11809` (a literal naming the alias) leaves at C6.
+  - The Last gate's expected count is 0 over string literals; it skips comment lines
+    or C2-C6 re-word the 5 comment hits (`compile.c:1156`, `internal.h:9296`,
+    `emit_vm.c:11960`, `emit_dfa.c:496`, `:4705`) in their batch: re-worded.
+  - `lib/pcrec.h:288` (names `PCREC_NO_ATOMIC_DISCHARGE`, states the KEPT rule R3
+    reverses): re-worded at C3.
+  - NAME -> n (dense at every commit, so the batch order fixes it; `PCREC_XI_COUNT` is
+    the row count by construction, the enum's last member): x0 premul-table, x1
+    alt-island (C1); x2 revdet, x3 counter, x4 length-prune, x5 view-edge (C2); x6
+    possessify, x7 atomic-discharge, x8 poss-ctx-follow, x9 poss-bref-first (C3);
+    x10 anchored-dfa, x11 start-pinned, x12 start-width, x13 start-landing, x14
+    rev-end-onewalk, x15 vm-anchor-bound, x16 end-window (C4); x17 cls-fold, x18
+    ctx-node, x19 run-overlap (C5). The manifest carries the same table.
+  - goal 3's "public arms 29" is the identity gate's count; `run_axes.sh` runs 31
+    public arms at Last (its own count line, `bash tests/axes/run_axes.sh` header).
+  - C0's register edit writes row 15's event explicitly ("[FLAG-DEMOTE]") instead of
+    "as row 3"; rows 15 and 47 are marked at landing.
 
 ## GOALS
 
@@ -139,9 +248,14 @@ THE CHOICE: (b), a SEPARATE KEY TYPE THE COMPILER REFUSES TO MIX.
      internal row means to it, table in 1.1). A `PCREC_XKEY` pasted into a
      `PCREC_AXIS` row is refused by the EXISTING single-bit `_Static_assert`
      (`compile.c:117-124`): a cast address is not an integer constant
-     expression. `facts.def` gains its own column (1.2 row F) and the same
-     integer-constant `_Static_assert` on its `deny` cell. `flag_access_check.py`
-     gains rule 4: no integer cast of an expression naming `PCREC_XKEY`,
+     expression. `facts.def` gains its own column (1.2 row F, the LAST macro
+     parameter, r243 G10) and an ADDRESS-DEPENDENT `_Static_assert` on its
+     public `deny` cell [r243 G2]: "at most two bits",
+     `(d & (d - 1) & ((d & (d - 1)) - 1)) == 0` with `d = (uint64_t)(deny)`,
+     a value that depends on every bit of the cell, so an address is not an
+     integer constant expression there and the build stops (`D == D` /
+     `D >= 0` are folded by gcc 15.2 and pass an address: never those). `flag_access_check.py`
+     gains rule 3 [r243 G5; was "rule 4"]: no integer cast of an expression naming `PCREC_XKEY`,
      `xdeny` or `xkey` outside the FLAG-ACCESS block.
   2. a reader that IGNORES a new `xdeny` member and evaluates only the public
      column: the lever becomes a no-op. That is a test lever failing, never a
@@ -239,6 +353,10 @@ designated initializer), `unsigned __int128` (a type change everywhere).
     `PcrecDenies` by value is not (the rev 1 "raw ->xdeny read" rule would have
     red-lined the design's own argument passing).
   - rule 3 (new): an integer cast of `PCREC_XKEY`/`xdeny`/`xkey` (1.0 item 1).
+    Its reach [r243 G5]: NEW hand-written casts only; none of the census's 11
+    cast lines names those words (each casts an X-macro parameter), so the
+    `axes.def` casts are closed by the separate row macro and the facts.def
+    cast by the G2 assert, not by rule 3.
   - `MIN_ACCESSOR_USES` counts the new accessors (`pcrec_cx_xhas`,
     `pcrec_denied`, `pcrec_xset_has`) too.
   - MUST_FLAG and MUST_PASS fixtures for rules 2 and 3 in its self-test.
@@ -656,7 +774,8 @@ Rows 15 and 47 are carried as before (15: `xdeny` names its writer, the driver;
 
 | defect at commit | goes red | blind |
 |---|---|---|
-| an internal key in a public mask, walk, compare or assert | the COMPILER (BUILD-REFUSED rows) | an explicit integer cast: `flag_access_check.py` rule 3 |
+| an internal key in a public mask, walk or assert | the COMPILER (BUILD-REFUSED rows, built with default flags: only shapes that are ERRORS by default, r243 G3) | an explicit NEW integer cast: `flag_access_check.py` rule 3; a key in a facts.def deny cell: the G2 assert (BUILD-REFUSED row) |
+| a key COMPARED with an integer (`key == bit`), or a struct member in a POSITIONAL table row | `make strict` only (pedwarn / -Wmissing-braces by default, r243 G1/G3) | the default build: hence `make strict` per commit and every touched table written designated |
 | the shipped binary accepts a lever, or an old `-fno-X` survives | `axes_registry_check.sh` (both spellings, shipped binary) | none |
 | a lever is a no-op (evaluator ignores `xdeny`) | 6.2 per-axis witness; the evaluator rows | none once 6.2 runs per batch |
 | a lever differs from its old flag | 6.2 two-binary comparison | none on the corpus it sweeps |

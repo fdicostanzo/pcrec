@@ -1,0 +1,26 @@
+# [FLAG-DEMOTE] arm manifest (docs/design/flag_demote_map.md 6.2, rev 2.1 G9).
+# Written BY HAND from D195's list (an independent population, not derived from
+# axes.def). Columns: axis (lever name minus "no-"), n (the x<n> index), batch (the
+# build commit that demotes it), landed (yes once that commit lands). run_axes.sh
+# checks: PCREC_XAXIS rows == landed=yes rows (axis and n) == tuning.md headings.
+axis	n	batch	landed
+premul-table	0	C1	no
+alt-island	1	C1	no
+revdet	2	C2	no
+counter	3	C2	no
+length-prune	4	C2	no
+view-edge	5	C2	no
+possessify	6	C3	no
+atomic-discharge	7	C3	no
+poss-ctx-follow	8	C3	no
+poss-bref-first	9	C3	no
+anchored-dfa	10	C4	no
+start-pinned	11	C4	no
+start-width	12	C4	no
+start-landing	13	C4	no
+rev-end-onewalk	14	C4	no
+vm-anchor-bound	15	C4	no
+end-window	16	C4	no
+cls-fold	17	C5	no
+ctx-node	18	C5	no
+run-overlap	19	C5	no
