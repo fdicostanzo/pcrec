@@ -178,6 +178,8 @@ note's own "general form and its siblings" section.
 
 In arch mode, the question "does a producer or home of this new fact already exist (a ruled producer, a plan row)" goes to the RULING lens ONLY; other lenses cite its answer (r235: five lenses found the same ruled producer, D168 add. 4).
 
+An arch RE-CHECK: COMMON hands each lens the prior round's finding ids and requires a per-id status line (FIXED/PARTLY/OPEN); the ruling lens greps ALL addenda of every cited D-row and finds plan rows with an indent-tolerant grep (`^\s*- \[TAG\]`) (r237).
+
 ARCHITECTURE MODE (A): runs after the requirements are stable and BEFORE the design step; the design round later
 checks the design against the ACCEPTED note (a design that leaves the note's site map or skips a first unit is a
 finding there). It does NOT review the algorithm, the code, the measurements or the build cost: those belong to
