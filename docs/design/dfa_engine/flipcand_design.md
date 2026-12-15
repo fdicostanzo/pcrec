@@ -1,6 +1,8 @@
 # [FLIP-LOSSES] design: the landmark-context FILTER (b) and pcrec's side of the seed-state skip (E)
 
-STATUS: PROPOSED rev 0 (lane flipdesign, opus, 2026-12-15). Not yet reviewed. No build go.
+STATUS: PROPOSED rev 1 (lane flipdes1, 2026-12-15), applies D211. Rev 0 (lane flipdesign, opus, 2026-12-15) left the six
+stay-seam items DIS-1..DIS-6 OPEN; D211 rules them, and this revision carries the ruled shape through every dependent
+sentence. Nothing else changed in kind. A design critic round follows. Not yet reviewed. No build go.
 ARCHITECTURE: docs/design/dfa_engine/flipcand_arch.md rev 3 (ACCEPTED after r235 + r237). This note works through that
 note's "What the design step must decide" section (H1-H12) inside its site map (S1-S29), using its ids. Nothing here
 adds a site the arch note did not map. Where this note narrows a conditional row of the arch note, it says which branch
@@ -13,8 +15,9 @@ RULINGS APPLIED (owner, 2026-12-15, verbatim): "flip-losses: agree"; "flip-recov
 precheck"; "flip-recovery-bar: confirm but discuss the narrowing when or if it occurs first"; "negspan-design: let's
 start kit on spans ... It will do the same scalar work to start with anyway"; "flip-verify-home: agree with lean":
 (b) is built NOW as a [FLIP-LOSSES] FILTER unit. It only rejects: no proof, no "search is over", no verify request.
-The proof half stays [MATCH-KNOWN]'s and stays parked. OPEN and NOT needed here: `flip-flag-budget`. This note
-designs no new public flag.
+The proof half stays [MATCH-KNOWN]'s and stays parked. "flip-flag-budget: agree with lean": no public bit at design
+time ([FLAG-DEMOTE] first if ever). This note designs no new public flag. The owner's CONFIRM `exit-set-form` (DIS-1)
+is open: DIS-1 below is written as ruled by D211 "pending the owner's confirm".
 
 ## Goals
 
@@ -65,16 +68,18 @@ any SIMD form (D210); any public flag (`flip-flag-budget`).
 4. (b)'s D186 kind: pcrec's statement is a FACT and carries no kind. Whether the kit checks a stated context at a
    hit is a CHOICE row in the kit's table (KR-1). Its first form is "check whenever stated", with per-regime
    evidence under the ruled bar.
-5. (E): pcrec's side is FIXED in what it must state: the stay set of every state that passes pcrec's SOUNDNESS
-   exclusions (not just the four it picks today), the fact "this is a hosted-DFA SEED state" (RM-1's membership
-   accessor), the D11 view bound and the unbounded flag. What pcrec needs back is the chosen states and each one's
-   form. HOW those cross is OPEN. The kit's review r238 lists five seam disagreements (DIS-1..DIS-5) between the arch
-   note and the kit's spans_arch.md, and the next main session rules them (rulings file R-1). This note resolves none
-   of them. For each, the (E) section states what pcrec's side needs under every reading. The skip-or-step row and
-   the 192 rule's retirement are R-54's. Who owns the 4-state cap is DIS-3, OPEN. E's IMAGE form is NOT designed
-   (H3-H5 stay moot until census C-E2 says otherwise, and then the owner's 2026-11-20 lean comes first).
-6. Order: the fail-fast census (C-b1, C-E1, C-E2) comes first. Then the small answer-identical refactors (RM-5,
-   RM-1; R-b0 for (b)). Then the kit's seam event (KR-1) and the M2.1 delegation (R-54 (3)). Then the (b) units and
+5. (E): pcrec's side, as ruled by D211. pcrec states, for every state that passes its SOUNDNESS exclusions (not just the
+   four it picks today), the STAY SET once (DIS-1, reading B; EXIT, its count and any short list are the kit's
+   derivations), the SEED fact (RM-1's membership accessor), the D11 view bound and the unbounded flag. The kit answers
+   PER STATE through the existing PURE `mf_ask`: skip or step (DIS-2, reading C; no new call; the 192-of-256 rule leaves
+   pcrec). `pick_skip_states` survives as eligibility + order + cap over the states the kit answered "skip" (DIS-3);
+   the cap of 4 is pcrec's own dispatch cost, one named constant labelled UNMEASURED. The walker kind rides RM-1 as its
+   scoping fact on the ADVANCE site (DIS-5). The frame change waits on A-PLAN's own step (DIS-4). No `reads_table`
+   reply until a form that does not read `stay<K>` exists (DIS-6). E's IMAGE form is NOT designed (H3-H5 stay moot
+   until census C-E2 says otherwise, and then the owner's 2026-11-20 lean comes first).
+6. Order: the fail-fast census (C-b1, C-E1, C-E2) comes first. Then the small answer-identical refactors: RM-5 (main's one
+   pure-stay primitive, register row 52) FIRST, then RM-1 (the M2.1 delegation, a kit unit; D211 reads row 52's "else"
+   clause literally, so it fires at RM-1), and R-b0 for (b). Then the kit's seam event (KR-1). Then the (b) units and
    E's wiring. RM-2, RM-4, RM-7 and P-2 do NOT fire under this design (reasons in "Remodels").
 
 ## H1: (b)'s definition as a pattern fact
@@ -202,47 +207,74 @@ THE KIT DESIGNS the class-run site and its skip-or-step row (R-54 (1)-(3); its a
 r238). This section designs only pcrec's side of the existing STAY seam (S29) and pcrec's consumer of the reply
 (H12).
 
-WHAT IS FIXED on pcrec's side, whatever the DIS rulings say:
-- THE STAY SET of each stated state, from the ONE pure-stay primitive (RM-5; owner MAIN, rulings R-1; today
-  `stay_set`, emit_dfa.c 5574).
+WHAT pcrec STATES (D211; every item is a FACT, D146/D157):
+- THE STAY SET of each stated state, ONCE (DIS-1, reading B, pending the owner's confirm `exit-set-form`), from the ONE
+  pure-stay primitive (RM-5; owner MAIN; today `stay_set`, emit_dfa.c 5574), through today's `pcrec_memfn_term_set`.
+  EXIT, its count and any short byte list are the kit's derivations (its complement in one kit place, kit_pos.c).
+  R-54's and R-53's "table AND/OR short list" wording is amended by main (KR-2). There is no second spelling for pcrec
+  to keep consistent (D187).
 - THE SEED FACT: q is a non-`s0` value of the primed or seeded start-index column (RM-1's membership accessor, the
-  image's plain form). This is a FACT ("this state is reached only by a seed, so it holds look-behind context
-  only"), never a hint. It is what lets the kit's row tell the C28 seed states apart from [OPT-3-RUNEND]'s general
-  self-loops, whose short runs are the known hazard (opt3_dfa_scan_measurement §7, D13).
-- THE BOUND, D11 rule 1 ("bound every skip at n-1, not n"), carried today as the view's `more` hook. Unbounded is
-  always true for a DFA self-loop.
+  image's plain form). A FACT ("this state is reached only by a seed, so it holds look-behind context only"), never a
+  hint. It is what lets the kit's row tell the C28 seed states apart from [OPT-3-RUNEND]'s general self-loops, whose
+  short runs are the known hazard (opt3_dfa_scan_measurement §7, D13).
+- THE WALKER KIND AND THE BOUND (DIS-5). WHICH UNIT (reading B): booked per builder at its FIRST READER (FU-1), D77.
+  The walker kind IS the scoping fact RM-1 needs (a skip-or-step row must decide the STAY site and no EDGE, VMSPAN or
+  VMSTRIDE site), so it has a reader at RM-1 and rides RM-1; the bound rides with its first reader. WHICH CARRIER
+  (reading B): their own fields on the ADVANCE site, stated by EVERY ADVANCE builder (STAY, EDGE, VMSPAN/VMSTRIDE): one
+  carrier for one fact across builders. That is a kit SEAM event (`MF_SITE_ABI`) at RM-1. Unit and carrier are two
+  questions, answered separately.
+- THE BOUND's content, D11 rule 1 ("bound every skip at n-1, not n"), carried today as the view's `more` hook.
+  Unbounded is always true for a DFA self-loop.
 - THE SOUNDNESS EXCLUSIONS stay pcrec's, exactly today's three: the accept varies with the next byte
   (`state_acc_varies`, D11 rule 1's hazard); the state carries a scan edge (`scan_span != 0`, [OPT-5]); the prefilter
-  owns `s0` (`DfaDir.prefilter_owns_start`). A declined state is never offered, and the trace names it with its
-  exclusion so the population is visible (K35). States with an EMPTY stay set are not offered either. Rule 2 ("every
-  position a skip passes has the same state") holds by the self-loop. The IMAGE form, where the state changes inside
-  the run, is not designed, so H4 is moot.
-- WHAT pcrec EMITS once the choice is known, per chosen state, as today: the stay table (`emit_stay_table`), the
-  entry guard, the accept store and the brace (`dir_fwd_skip`/`dir_rev_skip`). The form-time check (b) ("state %d
-  carries both a stay skip and a scan edge") reads the chosen list from wherever the DIS-2 ruling puts it, not
-  from a pcrec pick.
+  owns `s0` (`DfaDir.prefilter_owns_start`). ELIGIBLE-ONLY (DIS-2): pcrec applies them BEFORE stating. A declined state
+  is never offered, and the trace names it with its exclusion so the population is visible (K35). States with an EMPTY
+  stay set are not offered either. Rule 2 ("every position a skip passes has the same state") holds by the self-loop.
+  NO order key goes down: pcrec orders, so the kit's verdict never depends on order. The IMAGE form, where the state
+  changes inside the run, is not designed, so H4 is moot.
 
-THE OPEN SEAM QUESTIONS (rulings R-1: review r238's DIS-1..DIS-5, ruled by the next main session; this note decides
-NONE of them; each line states what (E)'s pcrec side needs under each reading):
+WHAT COMES BACK (DIS-2, reading C): a PER-STATE skip-or-step verdict through the existing PURE `mf_ask` ("writes no
+text, defines no handle"; 5 pcrec callers at T). No new call (a kit ROW event once RM-1's scoping field exists; the field
+itself is the SEAM event above). The kit owns the per-state method choice: the 192-of-256 rule leaves pcrec and lands
+kit-side measured, derived or labelled (D149). Why not define-then-read: per-state defines break `mf_art_end` on every
+decline for no gain. Why not a per-machine plan call: a new call and a list reply ahead of a measured need (D77); it is
+the shape if the cap is ever shown to bind (the DIS-3 trigger below).
 
-| DIS | the question | reading | what (E)'s pcrec side needs under it |
-|---|---|---|---|
-| DIS-1 OPEN | the STAY fact's form (owner question `exit-set-form`, spans_arch.md; D187) | (i) R-54's wording: STAY as a 256-entry table AND EXIT as a short list when \|EXIT\| <= 3 | pcrec derives both from RM-5's primitive in one place, and the short list is a second spelling pcrec must keep consistent (a D187 tension the ruling owns) |
-| | | (ii) the kit note: STAY ONCE; EXIT and the list are the kit's derivations | pcrec states the set only. Nothing else changes on pcrec's side |
-| DIS-2 OPEN | how the chosen states reach pcrec before it writes tables and the dispatch chain (at T `pcrec_memfn_emit` returns no reply outside PCREC_CAND_TRACE, memfn_sites.c 978-991) | (A) the arch note's "none new" (gen states facts, the kit renders) | not buildable as stated (r238 SEAM-1): pcrec would still pre-pick. E would need one of B-D |
-| | | (B) define-then-read (`pcrec_memfn_define`/`_defined`, the PF precedent; spans_arch.md) | a define per offered state and a read of which ones the row kept. r238: `mf_art_end` fails on a defined, never-used handle, so pcrec needs the kit's answer on how a declined define is released |
-| | | (C) a per-state verdict through the existing PURE `mf_ask` (5 pcrec callers at T; a kit ROW event) | pcrec asks once per offered state, and keeps the ORDER and the CAP (so DIS-3 is decided with it). pcrec needs a stated order/tie key (r238 F5) |
-| | | (D) a per-machine plan call (new call, a seam event; the A-PLAN shape) | pcrec offers every state of one form in one statement and reads back an ordered list. It needs `mf_result` (or a new reply) to carry the list, which it cannot today |
-| DIS-3 OPEN (coupled to DIS-2) | who owns the 4-state cap | (i) the cap moves to the kit with the choice (the arch note's Scope and What-is-deleted: `pick_skip_states` deleted WHOLE) | pcrec sizes `skip[]`/`nskip` from the reply's stated bound, never a literal |
-| | | (ii) the cap is pcrec's per-step DISPATCH cost, stated as a budget the kit's row reads (the kit note's S3/H1) | pcrec states the budget as a fact. If it is a new knee row, `--list-limits` and the limits_check manifest move (not byte-identical) |
-| | | (iii) pcrec states the per-arm dispatch COST as a fact, and the kit decides the count (r238's third reading) | pcrec needs a measured per-arm cost (a census item: none is measured today) |
-| DIS-4 OPEN | the frame round trip (callbacks `adv_member`, the opaque `.u`, C-text hooks still cross) | facts cross as data, and the frame as hooks (the arch note's "FRAME: no") vs naming what still crosses | either way pcrec's hooks for the stay table read and the accept store stay. The ruling decides only what the round-trip column says |
-| DIS-5 OPEN | the walker kind and the bound: STAY facts (the arch note, this note's "fixed" list) or a separate field (the kit note's FU-1) | either | pcrec states the same two facts. Only their carrier differs |
+WHAT pcrec KEEPS, AND THE CAP (DIS-3): each chosen state is a compare arm in pcrec's emitted loop (`emit_scan_loop`,
+`dir_fwd_skip`), so the cap prices pcrec's frame, not the search method. `pick_skip_states` SURVIVES as eligibility +
+order + cap: today's greedy by stay count, lowest index on a tie, kept byte-identical, over the states the kit answered
+"skip". Its 192 threshold (`bestcnt = 191`, emit_dfa.c 5511) leaves for the kit's per-state verdict. The 4 (today three
+bare literals: `out[4]`, `pass < 4`, `skip[4]`) becomes ONE named constant, labelled UNMEASURED, with a CITED ALLOWLIST
+entry in tests/registry/limits_check.sh (not a caller-listed `limits.def` row, whose reason [OPT-EDGE] SP-1 may delete;
+no `--list-limits` byte moves). TRIGGER to revisit (the per-machine plan call, or a measured per-arm cost): a census
+showing a machine with MORE THAN 4 KIT-ACCEPTED STATES (add to census C-E1's output).
 
-ORDER. The M2.1 delegation (R-54 (3): byte-identical, or a declared mover list) lands BEFORE any seed state the 192
-rule declines is admitted. Its shape waits on DIS-2/DIS-3. E's wiring is then only (i) the seed fact on the
-statement and (ii) the kit's row admitting seed states below 192 stay bytes, a CHOICE (D186) with the per-regime
-plan below. Today the 192 rule declines all four C28 cells (premise test).
+WHAT pcrec EMITS once the choice is known, per chosen state, as today: the stay table (`emit_stay_table`), the entry
+guard, the accept store and the brace (`dir_fwd_skip`/`dir_rev_skip`). The form-time check (b) ("state %d carries both a
+stay skip and a scan edge") reads the chosen list, which is `pick_skip_states`' output over the kit's verdicts.
+
+THE FRAME (DIS-4): the round-trip COLUMN is AGREED (facts yes, frame no) and closed. The frame change is reading (c): it
+waits on A-PLAN's own step (the plan call). This unit states facts only. The STAY site is listed among A-PLAN's one-call-
+door callers whose principle-9 check still fails (no new deviation: the frame is pre-existing). pcrec's hooks for the stay
+table read and the accept store stay.
+
+NO `reads_table` REPLY (DIS-6, reading A for now): pcrec emits `stay<K>` for every chosen state, and every form admitted
+today reads it. TRIGGER: the first kit form that does not read `stay<K>` (an EXIT-byte search, [OPT-NEG]) brings the
+reply, as reading C (the verdict carries it) unless that form's design shows a reason for reading B.
+
+THE KIT'S TWO NOTES ON THIS DOC, applied. (1) Rev 0's DIS-2 (A) row ("the arch note's `none new`") read flipcand_arch rev 3
+as the ONE-CALL DOOR. It did not mean that: "none new" is the arch note's NEW-CALLS column, "no NEW call", and is
+consistent with readings B and C (`define`/`defined` and `mf_ask` already exist); it is not the one-call door. D211's
+reading C is exactly such a no-new-call shape. The one-call-door reading is dropped from this note. (2) Rev 0's DIS-5
+was two questions at once: the UNIT (which unit states the walker kind and bound) and the CARRIER (which field). D211
+answers them separately (above).
+
+ORDER. RM-5 (the one pure-stay primitive) lands BEFORE RM-1 (the M2.1 delegation), by the literal reading of register
+row 52's "else" clause (D211). RM-1 is byte-identical in emitted C, or lands a declared mover list (R-54's words): the
+kit's per-state verdict plus pcrec's order and cap reproduce today's selection, so the program does not move. It lands
+BEFORE any seed state the 192 rule declines is admitted. E's wiring is then only (i) the seed fact on the statement and
+(ii) the kit's row admitting seed states below 192 stay bytes, a CHOICE (D186) with the per-regime plan below. Today the
+192 rule declines all four C28 cells (premise test).
 
 THE IMAGE FORM (arch general form 1(ii)) is NOT designed. Census C-E2 counts the walk-stuck members the per-state form
 leaves stuck (C28 names `\w*(?<=\w\w)\b` and the `(?<=ab)z|\bw` alternations as candidates: their seed states stay
@@ -256,7 +288,7 @@ H3, H4, H5 and H11 stay moot until then, and RM-2, S6-S8, S19, S27 and S28 stay 
 | LC stated on the PRE site ((b) units b1, b2) | a FACT; no kind. Bytes move only where the kit's row uses it | answer identity; no regime slower beyond noise once the kit renders it | pcrec (fact); kit (render) |
 | the kit checks a stated context at each hit | CHOICE: a row in the kit's choice table ("context stated -> check"), condition on stated facts | D186 per regime; a losing regime goes to the OWNER before any narrowing | kit (KR-1) |
 | M2.1 delegation (R-54 (3)) | refactor: byte-identical or a declared mover list | identity or the declared list | kit + pcrec |
-| E: admit `forward-seed` states below 192 stay bytes | CHOICE: R-54 (2)'s skip-or-step row | D186 per regime; owner before narrowing | kit (R-54) |
+| E: admit `forward-seed` states below 192 stay bytes | CHOICE: the kit's per-state skip-or-step verdict (R-54 (2), via `mf_ask`) | D186 per regime; owner before narrowing | kit (R-54) |
 | RM-5, RM-1, R-b0 | refactor, no-mover | byte identity (emit_sweep both bases) | pcrec |
 
 THE REGIMES, all five for every change (D186 add. 2; the arch note's H6 list): rare (the census's 200 KB rare
@@ -296,7 +328,8 @@ About one hour, before any code commit. Each item has its instrument and its sto
 - C-E1 (E run lengths, the R-54 row's input). Instrument: the emitted C of every primed machine with a non-`s0` seed
   state staying on 32-191 bytes (C-T5: 18 machines at T), instrumented to count run lengths per seed state, on the
   five regimes plus the bench's subjects for the O-128 cells. Output: a run-length histogram per consumer
-  (`forward-seed`, and `forward` for comparison), handed to the kit for R-54 (2). STOP (for E's wiring only, not for
+  (`forward-seed`, and `forward` for comparison), handed to the kit for R-54 (2). It also counts, per machine, the states a per-state verdict would accept
+  (the DIS-3 trigger: a machine with more than 4 kit-accepted states). STOP (for E's wiring only, not for
   the M2.1 delegation) if no seed-state run is longer than the [OPT-3-RUNEND] break-even (runs of 2-6 bytes pay a
   ~19 c mispredicted exit).
 - C-E2 (the image-form trigger). Over the walk-stuck members (the spike's 8, plus any C-E1 machine whose seed states
@@ -308,13 +341,14 @@ About one hour, before any code commit. Each item has its instrument and its sto
 None needs its own go. Each lands before its feature unit, byte-identical, with the gate the arch note states
 (scripts/emit_sweep.py at both bases, `--extra='-e utf8'` and the start arms, the deny arm
 `-fno-long-lookaround-dfa`).
-- RM-5 (S29, S16; register row 52; OWNER MAIN, rulings R-1; r238's RM-A is this unit: one unit, one owner): ONE "is
+- RM-5 (S29, S16; register row 52; OWNER MAIN; r238's RM-A is this unit: one unit, one owner; LANDS BEFORE RM-1, D211): ONE "is
   this edge a pure stay" primitive. The inline self-loop tests route
   through it. It lands for E, because the STAY fact is its answer. It carries a NEW anchor (the arch note: `stay_set`
   carries none) with a stay-skip witness. The sabotage row is named below.
 - RM-1 (S5): the plain seed-image iterator and the image-MEMBERSHIP accessor (membership only, never freshness),
   joining `unanch_start`, `reseed_cell_accepts` and `dfa_form_derive`'s precondition (8) loop at byte identity.
-  E's walker kind is its fourth caller. Precondition (8)'s internal-error text keeps its atom-major order. It has
+  E's walker kind (the scoping fact, DIS-5) rides RM-1, stated on the ADVANCE site by every ADVANCE builder; the bound
+  rides with its first reader. RM-1 is E's first unit: the M2.1 delegation. It is its fourth caller. Precondition (8)'s internal-error text keeps its atom-major order. It has
   one plant per joiner (arch RM-1), and an ACCESSOR row in tests/core/start_readers.tsv with
   `start_readers_check.py` run.
 - R-b0 ((b), NEW, S10): `req_pres_spans` builds the landmark's presence entry through one constructor (today the
@@ -331,7 +365,9 @@ None needs its own go. Each lands before its feature unit, byte-identical, with 
 1. Census C-b1, C-E1, C-E2 (report; no code).
 2. RM-5, RM-1, R-b0 (pcrec; byte-identical).
 3. Kit: KR-1's seam event (MF_SITE_ABI step; the reader list found by grep in that change, D94). R-54 (1) + (3): the
-   class-run site and the M2.1 delegation.
+   class-run site and the M2.1 delegation, after RM-5 (D211): the per-state verdict via `mf_ask`, the walker kind on
+   the ADVANCE site (a second `MF_SITE_ABI` event, at RM-1), `pick_skip_states` cut to eligibility + order + cap with
+   the 4 as one named UNMEASURED constant and a cited allowlist entry.
 4. (b)1, pcrec: the LC fact from the walk WITHOUT the gap union (K = 0, and K > 0 with no bounded gap right of the
    lookbehind's cursor). A new PF_FACT row and its `--emit-facts` line (docs/spec hunk for the facts listing, D80).
    It is stated on the PRE site, with the MFPRES/MFWSTMT append, the c10 re-pin and a `--harness=` lever that
@@ -339,8 +375,9 @@ None needs its own go. Each lands before its feature unit, byte-identical, with 
    move where the kit renders the check: D207 (B) re-pin at the same abi, an abi step only if a stamp or interface
    byte moves (none planned, H10).
 5. (b)2, pcrec: the gap-union row (the SUPERSET form), separately gated because it carries T-WIN's k > 0 risk.
-6. E wiring: the seed fact on the STAY statement (its carrier per DIS-5). The kit's row admits seed states under
-   R-54 (2)'s evidence. The delegation's shape waits on DIS-2/DIS-3 (OPEN, rulings R-1).
+6. E wiring: the seed fact on the STAY statement (its carrier: the ADVANCE site's own fields, DIS-5). The kit's per-state
+   verdict admits seed states under R-54 (2)'s evidence. The delegation's shape is ruled (D211: DIS-2 reading C, DIS-3
+   pcrec's cap); no open item remains in this unit's shape.
 
 ## Answer-risk tests
 
@@ -414,22 +451,34 @@ KR-1 (new request, or an amendment to R-53 if the kit reads it as R-53's stateme
 > at least 50% of instructions).
 > **Priority:** after R-54's M2.1 delegation if the kit must order them; the two are independent.
 
-KR-2 (amendment to R-54, pcrec's statement for its first consumer; file it only AFTER main rules DIS-1..DIS-5, rulings
-R-1. The bracketed parts are the ones those rulings fill):
+KR-2 (amendment to R-54, pcrec's statement for its first consumer; the manager files it after D211, which rules DIS-1..DIS-6):
 
-> **R-54 amendment (main, DATE): what pcrec states on the STAY seam for (E), and what it reads back.** Per DFA form,
-> for every state passing pcrec's soundness exclusions (accept varies with the next byte; carries a scan edge;
-> prefilter-owned `s0`) with a non-empty stay set, pcrec states: the stay set [DIS-1: once, or with EXIT's short
-> list when |EXIT| <= 3]; the SEED fact (q is a non-`s0` value of the start-index column: look-behind context only)
-> and the D11 rule-1 bound (the view's `more`), unbounded [DIS-5: as STAY facts or in a separate field]. Declined
-> states are not offered, and pcrec's trace names each one with its exclusion. pcrec reads back the chosen states
-> and each state's form [DIS-2: through define-then-read, a per-state `mf_ask` verdict, or a per-machine plan call]
-> [DIS-3: the cap is yours, pcrec's stated budget, or yours from a stated per-arm cost]. pcrec emits per chosen state
-> the stay table, the entry guard, the accept store and the brace, and its form-time check reads the chosen list.
-> Census C-E1 (run-length histograms at seed states and at other self-loop states, five regimes plus the O-128
-> bench subjects) is delivered to you before your row's design closes. Today's numbers: of 266 primed machines in
-> the 555-pattern flip population, 18 have a non-`s0` seed state staying on 32-191 bytes and 229 on at most 31. All
-> four C28 cells (127, 127, 52, 128 stay bytes) are declined by today's 192 rule.
+> **R-54 amendment (main, DATE): what pcrec states on the STAY seam for (E), and what it reads back (D211).** Per DFA
+> form, for every state passing pcrec's soundness exclusions (accept varies with the next byte; carries a scan edge;
+> prefilter-owned `s0`; pcrec applies them BEFORE stating, so the offered set is ELIGIBLE-ONLY) with a non-empty stay
+> set, pcrec states: (1) the STAY SET ONCE (DIS-1, reading B; pending the owner's confirm `exit-set-form`): EXIT, its
+> count and any short list are YOUR derivations (its complement in one kit place), so R-54's and R-53's "table AND/OR
+> short list" wording is amended by main; (2) the SEED fact (q is a non-`s0` value of the start-index column:
+> look-behind context only) and the D11 rule-1 bound (the view's `more`), unbounded; (3) the WALKER KIND, as RM-1's
+> SCOPING fact (DIS-5 (i), reading B: booked at its first reader, which is RM-1's skip-or-step row; the bound rides
+> with its first reader), on their OWN FIELDS of the ADVANCE site, stated by every ADVANCE builder (STAY, EDGE,
+> VMSPAN/VMSTRIDE: DIS-5 (ii), reading B; a SEAM event, `MF_SITE_ABI`, at RM-1). No order key goes down (pcrec orders).
+> Declined states are not offered; pcrec's trace names each with its exclusion. pcrec READS BACK a PER-STATE
+> skip-or-step verdict through the existing PURE `mf_ask` (DIS-2, reading C; no new call). The per-state method choice
+> is YOURS: the 192-of-256 rule leaves pcrec and lands kit-side measured, derived or labelled (D149). The 4-state cap
+> stays pcrec's (DIS-3: each chosen state is a compare arm in pcrec's loop): `pick_skip_states` keeps eligibility,
+> order (greedy by stay count, lowest index on a tie) and the cap, over the states you answered "skip", with the 4 as
+> one named constant labelled UNMEASURED and a cited allowlist entry. Trigger to revisit (a per-machine plan call, or
+> a measured per-arm cost): a census showing a machine with more than 4 kit-accepted states. No `reads_table` reply
+> until a form that does not read `stay<K>` exists (DIS-6, reading A; the first such form, an EXIT-byte search
+> [OPT-NEG], brings it as reading C unless its design shows a reason for B). The frame change waits on A-PLAN's own
+> step (DIS-4, reading c); this request states facts only. pcrec emits per chosen state the stay table, the entry
+> guard, the accept store and the brace, and its form-time check reads the chosen list. RM-5 (main's one pure-stay
+> primitive, register row 52) lands BEFORE RM-1. Census C-E1 (run-length histograms at seed states and at other
+> self-loop states, five regimes plus the O-128 bench subjects, plus a count of machines with more than 4 states a
+> per-state verdict would accept) is delivered to you before your row's design closes. Today's numbers (census C-T5): of
+> 266 primed machines in the 555-pattern flip population, 18 have a non-`s0` seed state staying on 32-191 bytes and 229
+> on at most 31. All four C28 cells (127, 127, 52, 128 stay bytes) are declined by today's 192 rule.
 
 ## Standing questions (docs/design/CLAUDE.md)
 
@@ -450,8 +499,9 @@ R-1. The bracketed parts are the ones those rulings fill):
 ## Arch H-items: disposition
 
 H1, H2, H6, H7, H8 (as census C-b1, C-E1, C-E2), H9 (no public bit; `--harness=` lever for (b); E's lever is the
-kit's) and H10 (no stamp): decided above. H12 (pcrec's consumer of the reply): its fixed part is decided above, and
-its carrier and cap are OPEN with DIS-2/DIS-3 (rulings R-1), each reading's needs stated in the (E) table. H3, H4, H5, H11: MOOT (image form not designed; trigger C-E2 plus
+kit's) and H10 (no stamp): decided above. H12 (pcrec's consumer of the reply): decided by D211. Its consumer is the
+per-state `mf_ask` verdict read by `pick_skip_states` (eligibility + order + cap); the cap and `skip[4]`/`nskip` stay
+pcrec's, the 4 one named UNMEASURED constant. H3, H4, H5, H11: MOOT (image form not designed; trigger C-E2 plus
 the owner's lean first).
 
 ## Today numbers (each with its command, at T)
