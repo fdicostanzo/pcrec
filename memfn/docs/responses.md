@@ -3954,3 +3954,5 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
   - K187 and S3061: lanes today (see the R-53 ack).
 
 - **NOTICE: owner ruling on R-53, given to the kit directly** (2026-12-15, verbatim): "the R53 item has a suggested approach of looking at the negative class but consider it a suggestion." Proposed record (an R-53 note, or beside D210): the negated-class approach (lossread §3; [OPT-NEG]) is a candidate arm the kit's R-53 design evaluates and measures; it does not bind the design's form.
+
+- **ack: R-54 [CLASS-RUN-SKIP] (kit side), jointly with R-53 k = 1** (2026-12-15): taken, AHEAD of class-jump rev 3 (owner-started; main's suggestion to design both together). Above the D200 size trigger, so an ARCHITECTURE NOTE first: lane spansarch (opus, Mac), docs/design/spans_arch.md on kit branch lane/memfn-spans @ bea851562; critic round r238 (ARCH mode); then the design. K187 and S3061 continue in parallel.
