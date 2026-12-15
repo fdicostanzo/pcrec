@@ -22,7 +22,7 @@
 # "ab" must report g1 = (0,1), and under this row it reports UNSET.
 SAB_ID="S174-elision-marks-live-group-dead"
 SAB_FILE="src/opt/atomic.c"
-SAB_SUITES="harness codegen"
+SAB_SUITES="harness codegen facts"
 SAB_HARNESS_TARGET="tests/captures/basic.rxt"
 SAB_DESC="pcrec_has_live_capture prunes at rmin == 0 as well as rmax == 0, so every group under an OPTIONAL repeat is declared dead. '(a)?b' then has no live capture, engine selection hands it to the DFA, and group 1 comes back permanently UNSET on a match that is otherwise correct -- the elision's unsound direction, where over-reporting liveness would only have cost an engine."
 SAB_DOC_FIGURE="PREDICTED: tests/captures/basic.rxt RED on the group-span lines of every optional-group case, with its m/n spans unchanged; the codegen suite's engine-selection rules RED where a capture-bearing pattern is expected on the VM. The four NAMED elision patterns in run_recursion_identity.sh stay as they are -- this row widens the rule, it does not narrow it -- so that check is NOT the detector and its silence here is the evidence the two are asking different questions. Canonical figure owed from run_sabotage_matrix.sh S174. MEASURED BY HAND at the wave: tests/captures/basic.rxt 43 passed / 2 FAILED."
