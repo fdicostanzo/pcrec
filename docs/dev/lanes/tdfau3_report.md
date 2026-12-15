@@ -77,7 +77,7 @@ group_offsets:row:>new`, population 8088 (+489 composition files):
   new row on all 7436 listed patterns and nothing else; all tag floors held;
   DELIVER witness OK. rc=0.
 - `--extra=-fcomments`: every stream movers=0. rc=0.
-- `--arms start`: SWEEP3_RESULT
+- `--arms start`: every main stream movers=0; 46 arms x 2 streams over 6227 patterns, every arm's differ/stamp/refusal counts equal on both sides (the per-arm table, scratch sweep3/arms.tsv). rc=0 (the four floors re-pinned on main by u3floor hold).
 
 No emitted byte moved: no abi event (D207).
 
@@ -140,11 +140,17 @@ S4546 (1) S-endpoint off by one; S4547 (2) alternation not unset-path;
 S4548 (3) repeat drops (count-1) x width; S4549 (4) utf8 class counted as
 one byte (E2 invariance refuses); S4550 (8) lookaround reason dropped;
 S4551 (11) start-reset dropped. (9)/(10) deferred to U4 (R-2).
-S174 re-anchored. MECH_RESULT
+S174 re-anchored. Local mech at 7d44239a0 (`run_sabotage_matrix.sh`, one
+row each): S4546 facts 2fail/19pass DETECTED; S4547 2/19 DETECTED; S4548
+2/19 DETECTED; S4549 3/18 DETECTED (the utf8 hand rows refused by the E2
+seal, plus the manifest); S4550 2/19 DETECTED; S4551 2/19 DETECTED; S174
+corpus 2fail/43pass, codegen 2fail/363pass DETECTED (its figure unchanged:
+the plant now sits on the shared arm, so it reaches engine selection
+through the derived kind bit). unexpected 0, undetected 0, unreached 0.
 
 ## Pins
 
-`scripts/regen_pins.py --base a244b66ae`: PINS_RESULT
+`scripts/regen_pins.py --base a244b66ae` (under boxlock): `SUMMARY: lost=0, problems=0`; rxtsource, startset, d3 all `no change`; pin files vs HEAD no diff (the census counts `.rxt` corpus files and compiled fixtures, and the new `.rxtin` moved none).
 `make cloud-reweight KIND=mech`: 90 shards hold 1724 ids;
 `tests/ci/cloud_population.sh` green. No listing pin file exists beyond
 the identity sweep's facts stream (declared move) and [facts-cli]/
@@ -159,17 +165,63 @@ the identity sweep's facts stream (declared move) and [facts-cli]/
   green. `make test-plan-lint`: green. `check_claudemd_size.sh --all`: green.
 - emit_sweep x3 (Identity). Kind census and WHY-mover count (scratch
   script `scratch/tdfau3/kindcensus.py`).
-- AXES_RESULT
-- MAKETEST_RESULT
+- `AXES="--engine=dfa" SKIP_ORACLE=1 bash tests/axes/run_axes.sh
+  tests/rxtsource/fixtures/deliver_zerocall.rxtin`: NOT RUNNABLE on this
+  file, named. The axes harness refuses a source with no test blocks
+  (`declared 2 target(s) but only built 0 — a target whose definition names
+  no block in this file is exercised by nothing`; FATAL baseline rc=1), and
+  every `tests/rxtsource/fixtures/` file is compile-only (deliver_forms.rxtin
+  the same). 0 `UNDOCUMENTED refusal` lines. The fixture is exercised by
+  [facts-groups] (c) (routes, NCAPS, the `s.kept` 4 / `s.other` 5 rows) and
+  by the identity sweep's composition stream. Answer-level subjects for the
+  {0}-call class belong with U4's route witnesses.
+- `make test` (box queue job 100-tdfau3-test, at 4096cd3ff): RED, rc=2,
+  6627 s. Red sections test-codegen, test-resource, test-cpset-structure,
+  test-core, test-memfn-manifest, test-memfn-deleg, test-memfn-arch,
+  test-memfn-forms, test-alloc. All were U3's own, and none is an answer
+  or emitted-byte regression. Fixed at c0f80fa41:
+  (1) eight population pins in tests/lib/populations.tsv go +1 for the new
+  src/facts/groups.c (src_c, src_ch, srccli_c, srccli_ch, srccli_all,
+  layers_c, srccli_files, src_chdef_nosites), each counted independently
+  with `git ls-files`; this caused the stmt_writer, flag_access,
+  scratch_builder walk, memfn manifest/deleg/arch/forms and arch-blind reds;
+  (2) run_cpset_structure.sh [2b]: `go_class_width` reads the class
+  intervals' END code points for the byte width (above the lowering, where
+  a byte bitmap is wrong). It gets a FUNCTION-scoped `ALLOW_FN` entry with
+  its reason; it renders no set;
+  (3) scratch_builder L4: the walk's scope allocations now go into plain
+  locals before the walk record is built;
+  (4) alloc W6 (test-alloc and resource F6(b)): the exact pin on absorbed
+  allocation failures, which K155's compound fallback answers by design,
+  moves 1100 -> 1160 (of 1260). The fact's scoped walk allocates inside
+  every part compile. Sustained failures are still 0 of 1260, and
+  W1-W5/W7 are green.
+  RE-RUN of exactly those nine sections at c0f80fa41 (`make -k`, under
+  boxlock): 0 `*** [test-X] Error` lines; every section `checks failed:
+  0`; alloc "every forced allocation failure was diagnosed, not aborted".
+  The full make test at the final commit is the cloud `test` run below.
 
 ## Cloud runs
 
-CLOUD_RESULT
+Dispatched as the last act, at the delivered code commit (the report-only commit after it changes nothing a run reads): `test`, `mechrows` (S4546-S4551, S174) and `axes`. The ls-remote proof lines follow.
 
 ## Owed runs
 
-OWED_RESULT
+None. The full `make test` at the delivered code commit runs in the cloud (above); the local run's red sections were re-run green.
 
 ## STATE AT HANDOFF
 
-STATE_RESULT
+U3 is built and dark at the delivered tip. It has 0 emitted-byte movers in
+all three identity sweeps. The kind bit is derived and equal on every
+corpus and census pattern. The manifest agrees except for 8 rows, each
+named (3 of them are wrong manifest rows, shown wrong by libpcre2). Six new
+sabotage rows are DETECTED and S174 is re-anchored and DETECTED. The
+growth check passes. The red make test sections are fixed and green on
+re-run. Deviations, both ruled: the lever row (R-1) and the composition
+LISTING asserts plus rows (9)/(10) (R-2), both carried on plan.md's
+[ENG-TDFA] U4 line. Also for U4: correct the manifest's three
+`\10`/`\12` rows at its re-pin. Move the gate arm's four byte-refused
+non-ASCII-name rows into its REFUSED accounting (r230 F7). Axes on a
+subjectless fixture is not runnable, so answer-level {0}-call subjects ride
+U4's route witnesses. The register row text for the four width derivations
+is in Changes. Last ruling applied: R-2.
