@@ -1462,14 +1462,23 @@ int main(int argc, char **argv)
          * absorbed ones (the part refuses, the plain-artifact fallback
          * answers). Lane k178fix3, from the K178 land-ready tip's log.
          *
-         * [ENG-TDFA] U3 re-pinned UP 1100 -> 1160 (of 1260; sustained still
-         * 0 of 1260): the `group_offsets` fact is sealed at E1 and re-derived
-         * at E2 in every compile, a scoped walk (its memo, occurrence and
-         * flag tables, one element array per sequence spine) that allocates
-         * inside every part compile, so those points join the absorbed ones
-         * by the same fallback. Lane tdfau3, `make test-alloc`, 2026-12-15. */
+         * [ENG-TDFA] U3 re-pinned UP 1100 -> 1136 (of 1220, BASE 1166;
+         * sustained still 0): the `group_offsets` fact is sealed at E1 and
+         * re-derived at E2 in every compile, a scoped walk (its memo,
+         * occurrence and flag tables) that allocates inside every part
+         * compile, so those points join the absorbed ones by the same
+         * fallback. +54 over BASE: 36 absorbed (2 parts x E1+E2 x 9), 18
+         * diagnosed. U3 as first built read 1260 / 1160 (+94: 60 absorbed,
+         * 2 x 2 x 15, and 34 diagnosed) with TWO scope heap arrays per
+         * sequence spine; review r240 F6 moved the spine scratch to the
+         * compile's arena (lane tdfau3fix). The other rows' populations,
+         * BASE (a244b66ae) -> U3 first built -> now, none absorbing (floors,
+         * D110): W1 2605 -> 2623 -> 2623; W2 31 -> 49 -> 49; W3 2729 -> 4063
+         * -> 2748 (the spine pairs were 1,316 of W3's points, `\p{L}`'s
+         * lowered utf8 tree); W4 457 -> 639 -> 583; W5's loop calls 411 ->
+         * 429 -> 429. `make test-alloc`, 2026-12-15. */
         { "W6 (compound split)",   "^abc|x+$",   PCREC_ENC_BYTE, 0, 0,
-          504, 1160, 0,
+          504, 1136, 0,
           "the compound row's by-design fallback: a refused part compile "
           "leaves the plain artifact (compound.c)", NULL, 0, 0, 0 },
     };
