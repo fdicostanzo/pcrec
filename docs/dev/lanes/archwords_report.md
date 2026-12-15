@@ -20,3 +20,5 @@ Rewording only. "Linux x86 passes" became "Linux box's passes" (both files). "(a
 
 ## STATE AT HANDOFF
 Committed on lane/archwords. Rulings file was empty (no R-n applied). nocompile_selftest.sh was still running at the report's writing (it exceeds 2 min and does not read the reworded text); the manager sees its verdict if it matters.
+
+OWED: none
