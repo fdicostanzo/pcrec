@@ -29131,3 +29131,7 @@ Owner "syntax-jit-losses: yes". Fact lane jitloss: the 34 syntax@0.2 cells lost 
 ## 2026-12-15 10:30 — CI red on the armfloor merge, fixed
 
 Main CI red at 999d834f0: test-codegen TT-9 (the san manifest) — run_arm_floors.sh was registered in neither san_scripts.txt nor san_excluded.txt. Triage lane ci999: one OWN-TIER row; merged 81ef08c3e. Lesson (mine): the sized one-critic round r234 skipped the tree-wide test-enumerating audits the critic skill already names for a new section; the skill now says a new SCRIPT too, and a sized round runs make test-codegen before landing.
+
+## 2026-12-15 — jitloss-into-flip ruled
+
+Owner: "make sure it's filed as an optimization issue and leave it." The 15 search-cost cells stay as evidence on the optimization row [OPT-A] (rare-byte pick, memchr2/3); [FLIP-LOSSES] is NOT widened. Owner asked whether the kit built its own memchr: no; kit search sites call glibc memchr (one byte; two memchr streams for two bytes; byte walk for more). [FREESTANDING] (boonies, 2026-08-28) holds the scalar libc-free replacement idea; kit ideas.md holds a vrun-over-memchr form. Note for D210: glibc memchr is SIMD inside (jitloss: 54-76% of cycles in __memchr_evex), so the "scalar" arm already gets libc SIMD there.
