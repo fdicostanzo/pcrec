@@ -176,6 +176,8 @@ Always add the two standing questions to one lens (say which): **sibling of a
 family** and **general form + unlocks** (with triggers). In A, aggregation carries them, checked against the
 note's own "general form and its siblings" section.
 
+In arch mode, the question "does a producer or home of this new fact already exist (a ruled producer, a plan row)" goes to the RULING lens ONLY; other lenses cite its answer (r235: five lenses found the same ruled producer, D168 add. 4).
+
 ARCHITECTURE MODE (A): runs after the requirements are stable and BEFORE the design step; the design round later
 checks the design against the ACCEPTED note (a design that leaves the note's site map or skips a first unit is a
 finding there). It does NOT review the algorithm, the code, the measurements or the build cost: those belong to

@@ -1,0 +1,20 @@
+# r235 flipcand: inline verification (coordinator; every CONFIRMED item is a quote/grep claim or a one-call repro)
+Calls run against $R/tree (git archive of T=45aa532be) and its build/pcrec.
+
+- AGG-1 / SITEMAP-1 / RULING-1: HOLDS. known.c:288-298 `cc_entry` reads the machine (`pcrec_dfa_site_declines(d, PCREC_DSITE_COVER_ENTRY)` on primed, then `d->s0`, seeded rows); known.h:1-12 "`MkEnd`, a MACHINE fact read off ... `Job.adfa`". decisions.md:9905-9908 (D168 add. 4): the cover's edge context "is the anchored machine's walk (`src/gen/known.c`), which answers a different question ... and is not a second producer of these sets". So the note's "two AST-derived producers ... no machine-derived producer" is false; AGG-1's "second mechanism beside known.c" and RULING-1's "D168 names ONE producer (req.c run walk), known.c is not one" disagree on WHICH existing home applies; both say the note's S11/H1 is wrong. Item for the manager's ruling (see review C-1).
+- AGG-2: HOLDS. scanedge.c:384-431 `in_degrees` fills `seedtgt[]` from raw `s1u[]`/`s1g[]`/seedcol targets minus s0; read at :566 `if (prefilter_reseeds && seedtgt[s] && !pcrec_dfa_primed(d)) continue;`.
+- AGG-3: HOLDS. emit_dfa.c:14568 `pick_skip_states(d, dir->prefilter_owns_start ? d->s0 : -1, ...)`; field at :6245.
+- AGG-4: HOLDS. lmwalk.c:215-224 `lm_next_declines[]` by-name list matched with `strcmp(lw->cf_tok, ...)`.
+- FIRSTUNIT-1 / REGISTER-6: HOLDS (repro). `PCREC_DFA_BUILD_TRACE=1 build/pcrec --features all --emit-facts --pattern '(?<=[^a]{7})aYZQW|(?<=[^b]{7})bYZQW|(?<=[^c]{7})cYZQW'` -> `s0_fresh=budget` (one machine) and `RX_DFA_PREFILTER "none"`; single-arm `(?<=[^a]{7})aYZQW` -> `s0_fresh=1` x2, `"handoff"`. The flip under a visited-configuration charge is the critic's inference (not built); the contradiction with RM-2's "keep today's values" is structural.
+- FIRSTUNIT-2: HOLDS on S4400. tests/mech/sabotages S4400: SAB_FILE src/ir/dfa.c, SAB_DESC "the never-match walk starts in every start-index column cell, infeasible ones included" = RM-1's unfiltered definition planted at dist_accept_walk.
+- FIRSTUNIT-4: HOLDS. emit_dfa.c:14883 "The candidate-start prefilter fires at `s0` and NOWHERE ELSE".
+- REGISTER-3: HOLDS. `dfa_s0_reentered` tests `st->tr[c] == d->s0` (any edge into s0), plus eolvar/endvar/twin/scan_next, not `tr[s][c] == s`.
+- REGISTER-2: HOLDS. plan.md (tree) rows [KIT-VERIFY] (not-started, "verify request"), [MATCH-KNOWN] (not-started), [CTX-FACTS-NEG], [CTX-SIDES-PRODUCER] ("the cover's MkEnd ctx_before/ctx_after read from D168's signed-offset producer") exist.
+- REGISTER-5: HOLDS. `grep -c scan_state docs/dev/lanes/archbackflow_facts.md` = 0.
+- RULING-2: PARTLY. memfn.h:790-799 quoted correctly (negative `omin` on the RUN span only; "On a member span a negative value is refused"); D191 add. 3 at decisions.md:10194 exists ("BACK's run does not displace the landmark a forward re-entry keeps"). Whether a separate negative-start window TERM on PRE is refused is the kit's to answer (H7); what holds is that the Seams table writes as ADDED/"existing struct" what the vocabulary does not carry today.
+- RULING-6: HOLDS. architecture.md:34-40 states three allowances ("a few percent on rare forms; a slowdown the user can turn off; anything that is off by default"); D208 add. 4 (decisions.md:10437, owner `tag-loss-bar`: "A" = D186 + D206 add. 4 over the 11-17 gate). Owner's words "no existing regex should get slower" (note quotes "gets").
+- RULING-7: HOLDS. lib/pcrec.h: 58 distinct `PCREC_BIT(n)`; D82 (decisions.md:5872) is "the emitted artifact's gcc compile time is an ACCEPTABLE TRADEOFF ..." (no deny/control content).
+- SITEMAP-8: PARTLY. Over sitemap/out: 296 files enter at `forward_state == 0`, 17 at a nonzero constant (critic: 16 + 1 variant). Substance holds.
+- COORD-1 (coordinator's own): the note's S6 says "writer dfamemo.c `build_dfa_body`"; the writers are dfamemo.c:563/565 (pcrec_build_min_dfa) and `build_dfa_body` is dfa.c:3690 (the reset, dfa.c:3700). Doc.
+Not re-verified (read claims, low stakes or SUSPECTED): SITEMAP-2..7, REGISTER-1/7-12, RULING-3/4/5/8-11, FIRSTUNIT-3/5/6/7/8, AGG-5.
+VERIFY COMPLETE
