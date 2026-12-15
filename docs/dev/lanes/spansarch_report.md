@@ -70,5 +70,6 @@ Disagreements with flipcand_arch.md (for main; per R1, listed, not resolved):
 - Last rulings entry applied: R1 (manager, 2026-12-15, scope: cite flipcand for the consumer side; list the
   disagreements). I re-read the rulings file by name before each commit.
 - Open owner questions: `exit-set-form`, `prime-span-in-unit`. For main: DIS-1..3.
-- Owed to the manager (not this lane's to write): the docs/design/CLAUDE.md line for spans_arch.md.
+OWED: none (the lane's deliverables are all committed). For the manager, outside this lane's write scope: the
+  docs/design/CLAUDE.md line for spans_arch.md.
 - No running processes. Scratch is under $PCREC_TMPDIR/scratch/spansarch/ and is not committed.
