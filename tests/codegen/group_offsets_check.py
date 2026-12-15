@@ -22,13 +22,22 @@ ARMS, each compiled at its own options, `--features all`:
            `tracked(<reason>)`, never the row's `naive` value.
 Each arm's population is COUNTED and held to the row count of its file
 (minus its counted skips), so an arm that silently stops reading rows fails
-(K35).
+(K35). That control reads the file it checks, so a DELETED row moves both
+sides and stays silent (review r240 F5): each arm's count is ALSO held to a
+literal the caller passes (`--expect`, pinned in run_facts_checks.sh), and
+every reason the C fact can list (facts.h's `PF_GO_REASON_ROWS`, a source
+the manifest does not share) must have at least one witness row, minus the
+reasons NO_PRODUCER names. A refusal of a REFUSED row is held to its rc
+and its message's prefix, and the named count to len(NAMED) + len(REFUSED)
+(a stale name fails).
 
 Exit 0 and `group-offsets: OK ...` lines, or 1 with one `FAIL:` line per
-disagreement. Usage: group_offsets_check.py PCREC [ROOT] [-j N]
+disagreement. Usage:
+  group_offsets_check.py PCREC [ROOT] [-j N] --expect census=N,gate=N,unread=N,selftest=N,witness=N
 """
 import csv
 import os
+import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -74,6 +83,42 @@ REFUSED = {
     ("witness", "a(*ACCEPT)(b)"): ("the `verb` reason has no producer in pcrec:"
                                    " (*ACCEPT) requires module 'verbs' (design 2.1)"),
 }
+# What a REFUSED row's compile must say: rc 1 and a diagnostic starting so.
+# (arm, pattern_esc) -> the stderr's first-line prefix.
+REFUSED_MSG = {
+    ("gate", "(?<_\\xc3\\xa9>a)(?&_\\xc3\\xa9)"): "pcrec: missing closing > after subpattern name",
+    ("gate", "(?<a\\xd9\\xa3>a)"): "pcrec: missing closing > after subpattern name",
+    ("gate", "(?J)(?<\\xc3\\xa9>a)|(?<\\xc3\\xa9>b)"): "pcrec: subpattern name expected",
+    ("gate", "(?<" + "\\xc3\\xa9" * 64 + ">a)"): "pcrec: subpattern name expected",
+    ("witness", "a(*ACCEPT)(b)"): "pcrec: (*...) requires module 'verbs'",
+}
+
+# Reasons of facts.h's PF_GO_REASON_ROWS with NO witness row, each with why.
+NO_PRODUCER = {
+    "repeated": ("a GUARD (design 2.1): every duplicate group number comes from"
+                 " `(?|`, whose occurrences sit in alternation arms, so"
+                 " `unset-path` answers first; no pattern lists it today"),
+    "read:delivered": ("only a `.rxt` composition delivers, and the listing"
+                       " cannot take a file (R-2): the routes arm (c) of"
+                       " [facts-groups] and its sabotage rows reach it"),
+}
+
+
+def reason_names(root):
+    """The listed reason names, read off facts.h's PF_GO_REASON_ROWS X-list."""
+    names, on = [], False
+    with open(os.path.join(root, "src/facts/facts.h")) as fh:
+        for line in fh:
+            if line.startswith("#define PF_GO_REASON_ROWS(X)"):
+                on = True
+                continue
+            if on:
+                m = re.match(r'\s*X\([A-Z_]+,\s*"([^"]+)"\)', line)
+                if m:
+                    names.append(m.group(1))
+                if not line.rstrip("\n").endswith("\\"):
+                    break
+    return names
 
 
 def dec(s):
@@ -103,7 +148,8 @@ def listing(pcrec, pat, enc, flags):
     a += ["--pattern", pat]
     r = subprocess.run(a, capture_output=True, timeout=120)
     if r.returncode != 0:
-        return None, r.stderr.decode("utf8", "replace").strip().split("\n")[0]
+        return None, "rc %d: %s" % (r.returncode,
+                                    r.stderr.decode("utf8", "replace").strip().split("\n")[0])
     for line in r.stdout.decode("utf8", "replace").split("\n"):
         f = line.split("\t")
         if len(f) >= 7 and f[1] == "group_offsets":
@@ -124,6 +170,17 @@ def main():
         i = args.index("-j")
         jobs = int(args[i + 1])
         del args[i:i + 2]
+    pinned = None
+    if "--expect" in args:
+        i = args.index("--expect")
+        pinned = dict((k, int(v)) for k, v in (kv.split("=") for kv in args[i + 1].split(",")))
+        del args[i:i + 2]
+    if set(REFUSED) != set(REFUSED_MSG):
+        print("FAIL: group-offsets: REFUSED and REFUSED_MSG name different rows")
+        return 1
+    if pinned is None or sorted(pinned) != ["census", "gate", "selftest", "unread", "witness"]:
+        print("FAIL: group-offsets: --expect census=N,gate=N,unread=N,selftest=N,witness=N is required")
+        return 1
     pcrec = args[0]
     root = args[1] if len(args) > 1 else os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     d = os.path.join(root, "docs/design/dfa_engine/dfa_captures")
@@ -171,6 +228,11 @@ def main():
             counts[arm] = counts.get(arm, 0) + 1
             if got is None:
                 if (arm, pe) in REFUSED:
+                    want = "rc 1: " + REFUSED_MSG[(arm, pe)]
+                    if not err.startswith(want):
+                        fails.append("FAIL: group-offsets %s: %s is named REFUSED but failed"
+                                     " otherwise: %s (want %r...)" % (arm, pe, err, want))
+                        continue
                     named += 1
                     continue
                 fails.append("FAIL: group-offsets %s: %s [enc=%s flags=%s] did not list: %s"
@@ -196,10 +258,36 @@ def main():
     for arm, n in want_counts.items():
         if counts.get(arm, 0) != n:
             fails.append("FAIL: group-offsets %s: compared %d rows of %d" % (arm, counts.get(arm, 0), n))
+    # The independent count source: literals pinned by the caller.
+    got_counts = dict(want_counts, unread=n_unread)
+    for arm in sorted(pinned):
+        if got_counts[arm] != pinned[arm]:
+            fails.append("FAIL: group-offsets %s: %d rows, pinned %d (a deleted or added manifest"
+                         " row; re-pin in run_facts_checks.sh on purpose)" % (arm, got_counts[arm], pinned[arm]))
+    if named != len(NAMED) + len(REFUSED):
+        fails.append("FAIL: group-offsets: %d named disagreements met, %d named (a stale NAMED or"
+                     " REFUSED entry)" % (named, len(NAMED) + len(REFUSED)))
+    # Reason coverage, off facts.h: every listable reason has a witness row.
+    names = reason_names(root)
+    have = set(r["reason"] for r in wit)
+    if not names:
+        fails.append("FAIL: group-offsets: read no reason off facts.h's PF_GO_REASON_ROWS")
+    for nm in names:
+        if nm in NO_PRODUCER:
+            if nm in have:
+                fails.append("FAIL: group-offsets: reason %s has a witness row but is named"
+                             " NO_PRODUCER" % nm)
+        elif nm not in have:
+            fails.append("FAIL: group-offsets: reason %s has no witness row" % nm)
+    for nm in NO_PRODUCER:
+        if nm not in names:
+            fails.append("FAIL: group-offsets: NO_PRODUCER names %s, not a facts.h reason" % nm)
     for f in fails:
         print(f)
-    print("group-offsets: census %d, gate %d (unread %d skipped), selftest %d, witness %d; named %d; failures %d"
-          % (n_census, n_gate, n_unread, len(self_rows), len(wit), named, len(fails)))
+    print("group-offsets: census %d, gate %d (unread %d skipped), selftest %d, witness %d; named %d;"
+          " reasons %d (%d witnessed, %d no producer); failures %d"
+          % (n_census, n_gate, n_unread, len(self_rows), len(wit), named, len(names),
+             len([n for n in names if n in have]), len([n for n in names if n in NO_PRODUCER]), len(fails)))
     return 1 if fails else 0
 
 

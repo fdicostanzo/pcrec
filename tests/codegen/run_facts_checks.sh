@@ -11,12 +11,17 @@
 #     committed manifest arms (census, gate, selftest, witness;
 #     docs/design/dfa_engine/dfa_captures/) and compares; the manifest is the
 #     model's output, oracle-checked against libpcre2. Each disagreement is
-#     NAMED in that file with its evidence; each arm's population is counted.
+#     NAMED in that file with its evidence; each arm's population is counted
+#     AND held to the literals below (GO_EXPECT, an independent source: a
+#     deleted manifest row is red, r240 F5), and every reason facts.h can
+#     list has a witness row (bar the file's NO_PRODUCER names).
 # (b) HAND ROWS, written here from design 2.1's text, one per sabotage row's
 #     site (S4546-S4551): the S/E spelling and its off-by-one, the
 #     alternation's unset path, the repeat's last-iteration offset, the utf8
 #     class's byte width (and the E2 invariance, which refuses the compile on
-#     a disagreement), the lookaround and start-reset reasons.
+#     a disagreement), the lookaround and start-reset reasons, and the
+#     ruled reason ORDER (r240 F1: path reasons before `width`/`repeated`,
+#     the outer construct's path reason winning).
 # (c) ROUTES of the delivered and {0}-call compositions (R-2: the listing
 #     cannot take a `.rxt` file; U4 asserts their listings): selfcall stays
 #     on the VM with 6 slots, zerocall is a DFA with 6 slots, zerocallplain a
@@ -1384,7 +1389,10 @@ fi
 
 # ---- [facts-groups] (header above) ----
 GOCHK="$TREE/tests/codegen/group_offsets_check.py"
-if goout=$("$TIMEOUT_BIN" 600 python3 -I "$GOCHK" "$PCREC" "$TREE" 2>&1); then
+# The manifest arms' row counts, pinned here: re-pin ON PURPOSE when a
+# manifest file gains or loses a row (r240 F5).
+GO_EXPECT="census=820,gate=43,unread=13,selftest=19,witness=8"
+if goout=$("$TIMEOUT_BIN" 600 python3 -I "$GOCHK" "$PCREC" "$TREE" --expect "$GO_EXPECT" 2>&1); then
     ok "[facts-groups] manifest: $(printf '%s\n' "$goout" | tail -1)"
 else
     printf '%s\n' "$goout" | head -20 >&2
@@ -1395,9 +1403,10 @@ ngh=0; ghbad=
 while IFS=$'\t' read -r genc gpat gwant; do
     [ -z "$gpat" ] && continue
     ngh=$((ngh + 1))
-    ggot=$("$TIMEOUT_BIN" 60 "$PCREC" --features all -e "$genc" --emit-facts --pattern "$gpat" 2>&1 |
-           awk -F'\t' '$2 == "group_offsets" { print $7 }')
-    [ "$ggot" = "$gwant" ] || ghbad="$ghbad [$genc] $gpat: want $gwant, got '${ggot}'"
+    ggot=$("$TIMEOUT_BIN" 60 "$PCREC" --features all -e "$genc" --emit-facts --pattern "$gpat" \
+               2>"$WORKDIR/gh_err" | awk -F'\t' '$2 == "group_offsets" { print $7 }')
+    [ "$ggot" = "$gwant" ] ||
+        ghbad="$ghbad [$genc] $gpat: want $gwant, got '${ggot}'$( [ -s "$WORKDIR/gh_err" ] && printf ' (%s)' "$(head -1 "$WORKDIR/gh_err")")"
 done <<'GHEOF'
 byte	foo(bar)	g1=S+3..S+6
 byte	^(ab)c	g1=S+0..S+2
@@ -1411,6 +1420,8 @@ byte	x(a)?y	g1=tracked(unset-path)
 byte	(a|bc)(d|ef)	g1=tracked(width);g2=tracked(width)
 byte	^(a?)(?2)$(?(DEFINE)(a))	g1=S+0..E-1;g2=dead
 byte	(?!(a))b	g1=tracked(lookaround)
+byte	(?=(a|bc))x	g1=tracked(lookaround)
+byte	(?=(a)|b)x	g1=tracked(lookaround)
 byte	a\K(b)	g1=tracked(start-reset)
 byte	(a)b\K	g1=tracked(start-reset)
 byte	(a)\1	g1=tracked(read)
@@ -1422,7 +1433,7 @@ utf8	(a|\x{e9})+$	g1=tracked(width)
 utf8	(?i)k(a)y	g1=E-2..E-1
 GHEOF
 echo "REACH: $ngh [facts-groups] hand row(s)"
-if [ "$ngh" -lt 21 ] || [ -n "$ghbad" ]; then
+if [ "$ngh" -lt 23 ] || [ -n "$ghbad" ]; then
     bad "[facts-groups] hand rows ($ngh read):${ghbad:- fewer rows than written}"
 else
     ok "[facts-groups] $ngh hand rows list the value design 2.1 gives, byte and utf8"

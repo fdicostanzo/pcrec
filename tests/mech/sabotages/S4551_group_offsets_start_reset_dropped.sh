@@ -11,5 +11,5 @@ SAB_SUITES="facts"
 SAB_DESC="[ENG-TDFA] group_offsets: \\K is not recorded, so a group after (or before) a start reset reads S-fixed from a start \\K moves -- the unsound direction U4 would write as a wrong offset"
 SAB_DOC_FIGURE="facts:1fail+ expected -- [facts-groups] hand rows (a\\K(b) lists g1=S+1..S+2, want tracked(start-reset)) and the manifest's start-reset witness. Exact re-run command: bash tests/mech/run_sabotage_matrix.sh S4551."
 SAB_COUNT=1
-SAB_BEFORE='            g->kreset = true;'
-SAB_AFTER='            (void)0;   /* SABOTAGE S4551 */'
+SAB_BEFORE='        g->kreset = true;'
+SAB_AFTER='        (void)0;   /* SABOTAGE S4551 */'
