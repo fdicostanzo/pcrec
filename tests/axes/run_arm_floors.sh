@@ -19,7 +19,7 @@ echo "run_arm_floors: emit_sweep --arms start, one binary $bin, -j$jobs"
 python3 -I "$sweep" --ref-bin "$bin" --bin "$bin" --tree "$root" --out "$out" --arms start \
     --streams c-default,c-vm --no-self-check --jobs "$jobs" > "$out/log" 2>&1
 rc=$?
-grep -E 'FLOOR|FAIL|DIFFER|^\[emit_sweep\] (RESULT|DONE)' "$out/log" | tail -80
+grep -E 'FLOOR|FAIL|DIFFER|MANIFEST|ASSERTED|MOVERS|ASYMMETRIC|^\[emit_sweep\] (RESULT|DONE)' "$out/log" | tail -80
 tail -3 "$out/log"
 [ "$rc" = 0 ] && echo "PASS: run_arm_floors: every DIFFER floor holds" || echo "FAIL: run_arm_floors: emit_sweep rc=$rc (log tail above)"
 exit "$rc"
