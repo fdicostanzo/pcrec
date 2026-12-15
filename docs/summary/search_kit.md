@@ -1,5 +1,5 @@
 # Search sites and the memfn kit
-verified: b61b06c292718ea2a193f1891e8399d7766cd900 2026-12-15
+verified: bea85156229c4ed21de6327dd4700f9064ef62e0 2026-12-15
 
 **Delegation** (D146): pcrec hands a search SITE to the kit as a description: the operation, operands,
 pcrec's proven FACTS (span bounds, anchoring, a density hint), fusion hooks. The kit returns the C text and owns
@@ -26,7 +26,7 @@ selected by measurement in an [OPTLOOP] cycle).
   11 of the 13 did not reproduce), 2 DFA table loop with no skip, 5 VM route, 13 marginal. Owner: filed as optimization evidence on [OPT-A], NOT widened into
   [FLIP-LOSSES].
 - flipspike (c) memchr2/3: WEAK (3 of 25 K1 patterns), moved to [OPT-A].
-- Kit request R-53 (multi-position byte-set find, k=1 first), built scalar FIRST (D210).
+- Kit request R-53 (multi-position byte-set find, k=1 first), built scalar FIRST (D210); the negative-class arm is a suggestion (owner to kit, 12-15). Kit designs R-53 k=1 + R-54 together: spans_arch.md (kit branch), review r238.
 
 **Where search work lands now.** Owner 2026-12-15 "negspan-design: let's start kit on spans": kit request R-54, the
 CLASS-RUN SKIP site (first byte outside a state's stay set; composes R-53 k=1; a skip-or-step choice row; the M2.1
