@@ -734,6 +734,7 @@ def main():
 
     import compile_class_selftest   # K187: refused = pcrec's own diagnostic, a kill/timeout/crash reds
     compile_class_selftest.run(ok, bad, a.pcrec)
+    compile_class_selftest.run_sweep(ok, bad)   # K187b: emit_sweep collects, never compares, reds
     diff_control(emit, work, alltargets, levels, ok, bad)
     if a.diff_control:
         subprocess.run(['rm', '-rf', work])

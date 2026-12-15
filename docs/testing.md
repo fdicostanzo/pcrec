@@ -5506,6 +5506,24 @@ See `docs/dev/lanes/bsweep_report.md` for this tool's own validation
 three scratch-sabotage detection transcripts) and the reconciliation of the
 five prior lanes' composition-arm figures.
 
+**Failed cells are collected, never compared (K187, lane k187b, 2026-12-15).**
+A pcrec compile is "refused" only by its own diagnostic (exit 1 plus a `pcrec: `
+line, `compile_verdict`); a timeout, a signal kill, a sanitizer report or a bare
+non-zero exit is a FAILURE. The kit sites raise `CompileFailure`; inside the
+sweep (every argv stream including `emit-ir-auto` and `stderr`, composition,
+`--arms`, `--trace`, `--data`) the failure is COLLECTED per cell: the cell is
+dropped from the comparison (it is neither a refusal, nor reach, nor identical),
+the sweep finishes, and its ending names every failed cell (stream, arm, side,
+cause = timeout / signal N / sanitizer / bare exit N, pattern) in an
+`emit_sweep: FAILED CELLS (n)` trailer and forces `emit_sweep: DONE rc=1`. A
+row EXPECTED to crash or time out is a named `EXPECTED_FAILURES` row in
+`scripts/emit_sweep.py` ({(stream or "*", pattern text, bytes as repr): reason});
+it prints as EXPECTED and does not red. Today the list is empty. Drill:
+`tests/memfn/compile_class_selftest.py` (`run_sweep`, in `make
+test-memfn-simdfloor`). Parallelism: one thread pool (`--jobs`, default
+min(8, nproc); composition capped by `--comp-jobs`), results merged in task
+order, so `--jobs 1` is the serial control.
+
 **[START-TABLE] C0 (lane stc0, 2026-10-06): arms, the facts stream, the
 trace.** The start-table fold (`docs/design/start_table.md` §3.2-§3.3) needs
 the sweep at non-default options, so the tool gained: a sixth stream
