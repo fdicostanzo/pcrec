@@ -755,8 +755,11 @@ def compile_stream_ir_auto(pcrec_bin, pattern, timeout, extra=()):
     argv = [pcrec_bin, "--features", "all"] + opt_argv(extra) + ["--emit-ir"]
     argv += _pattern_argv(pcrec_bin, pattern)
     rc, out, err = run(argv, timeout)
+    v = compile_verdict(rc, err)
+    if v == "failure":
+        raise CompileFailure(compile_failure_text(rc, err, f"emit-ir-auto {pattern!r} {pcrec_bin}"))
     blob = b"rc=%s\n%s\n#stderr\n%s" % (str(rc).encode(), out, err)
-    return rc is not None, (blob if rc is not None else None), ("" if rc is not None else "TIMEOUT")
+    return True, blob, ""
 
 
 def _rc_of(blob):
@@ -795,6 +798,8 @@ def compile_stream_stderr(pcrec_bin, pattern, timeout, extra=()):
             argv.append(f"--engine={engine}")
         argv += opt_argv(extra) + ["-o", "-"] + _pattern_argv(pcrec_bin, pattern)
         rc, _, err = run(argv, timeout)
+        if compile_verdict(rc, err) == "failure":
+            raise CompileFailure(compile_failure_text(rc, err, f"stderr stream {pattern!r} {pcrec_bin}"))
         parts.append(b"%s rc=%s\n%s" % ((engine or "default").encode(), str(rc).encode(), err))
     return True, b"\n#--\n".join(parts), ""
 
@@ -955,6 +960,50 @@ def run(argv, timeout, cwd=None, input_bytes=None):
         return None, b"", b"TIMEOUT"
 
 
+# K187: "the compiler refused" is pcrec's OWN diagnostic, never an exit code
+# alone (docs/spec/cli.md §3.1: exit 1 = a usage error or compile refusal, and
+# every diagnostic is `pcrec: <message>` on stderr). A timeout (rc None), a
+# signal kill (rc < 0), a crash or any other exit leaves NO such text and is a
+# FAILURE: it must red the run and name the cell, never drop out of the
+# measured population as a "refusal". THE ONE classifier; every pcrec compile
+# whose non-zero exit used to read as a refusal calls it (grep `compile_verdict`).
+_SANITIZER_RE = re.compile(rb"Sanitizer|runtime error:|Assertion .* failed")
+
+
+class CompileFailure(RuntimeError):
+    """A pcrec compile that neither succeeded nor refused (timeout, signal, crash)."""
+
+
+def compile_verdict(rc, err):
+    """'ok' (rc 0), 'refused' (rc 1 AND a `pcrec: ` diagnostic line on stderr,
+    no sanitizer report), else 'failure'."""
+    if rc == 0:
+        return "ok"
+    if rc == 1 and not _SANITIZER_RE.search(err or b""):
+        for ln in (err or b"").splitlines():
+            if ln.startswith(b"pcrec: "):
+                return "refused"
+    return "failure"
+
+
+def compile_failure_text(rc, err, what=""):
+    how = ("TIMED OUT" if rc is None else
+           "was killed by signal %d" % -rc if rc < 0 else
+           "exited %d with no pcrec diagnostic" % rc)
+    return "pcrec compile FAILURE%s: %s (%s)" % (
+        " [" + what + "]" if what else "", how, _err_tail(err or b"", 160))
+
+
+def compile_ok(rc, out, err, what=""):
+    """(ok, out-or-None, err_tail) of one pcrec compile: a refusal reads
+    (False, None, tail); a failure RAISES CompileFailure naming `what`."""
+    v = compile_verdict(rc, err)
+    if v == "failure":
+        raise CompileFailure(compile_failure_text(rc, err, what))
+    ok = v == "ok"
+    return ok, (out if ok else None), ("" if ok else _err_tail(err))
+
+
 def resolve_cc(tree):
     """ONE implementation lives in tests/lib/cc_resolve.sh; this shells out
     to it rather than re-deriving GNU-gcc resolution a second time in
@@ -1103,19 +1152,18 @@ def compile_stream_c(pcrec_bin, pattern, timeout, engine=None, extra=(),
     argv += ["-o", "-"]
     argv += _pattern_argv(pcrec_bin, pattern)
     rc, out, err = run(argv, timeout)
-    ok = rc == 0
+    ok, out, tail = compile_ok(rc, out, err, f"stream c {pattern!r} {pcrec_bin}")
     if want_err:
         # the trace stream: stderr is the trace, NEVER mixed into the artifact
-        return ok, (out if ok else None), err
-    return ok, (out if ok else None), ("" if ok else _err_tail(err))
+        return ok, out, err
+    return ok, out, tail
 
 
 def compile_stream_ir(pcrec_bin, pattern, timeout, extra=()):
     argv = [pcrec_bin, "--features", "all", "--engine=vm"] + opt_argv(extra) + ["--emit-ir"]
     argv += _pattern_argv(pcrec_bin, pattern)
     rc, out, err = run(argv, timeout)
-    ok = rc == 0
-    return ok, (out if ok else None), ("" if ok else _err_tail(err))
+    return compile_ok(rc, out, err, f"stream {pattern!r} {pcrec_bin}")
 
 
 # [CHECKERS] U3 step 3 THE DECLINE NORMALIZER (docs/design/checkers/checkers.md U3,
@@ -1242,8 +1290,7 @@ def compile_stream_facts(pcrec_bin, pattern, timeout):
     argv = [pcrec_bin, "--features", "all", "--emit-facts=" + FACTS_ENCODINGS]
     argv += _pattern_argv(pcrec_bin, pattern)
     rc, out, err = run(argv, timeout)
-    ok = rc == 0
-    return ok, (out if ok else None), ("" if ok else _err_tail(err))
+    return compile_ok(rc, out, err, f"stream {pattern!r} {pcrec_bin}")
 
 
 def run_composition(pcrec_bin, rxt_file, out_root, tag, timeout, extra=()):
@@ -1256,6 +1303,8 @@ def run_composition(pcrec_bin, rxt_file, out_root, tag, timeout, extra=()):
     else:
         argv = [pcrec_bin, "--features", "all"] + opt_argv(extra) + ["--source", rxt_file, "-o", outdir]
     rc, out, err = run(argv, timeout)
+    if compile_verdict(rc, err) == "failure":
+        raise CompileFailure(compile_failure_text(rc, err, f"composition {rxt_file} {pcrec_bin}"))
     artifacts = {}
     if os.path.isdir(outdir):
         for fn in sorted(os.listdir(outdir)):

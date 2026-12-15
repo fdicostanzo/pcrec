@@ -810,8 +810,12 @@ def artifact(rundir, pat, arm, layer, size=False):
         compile_gate("the artifact %s %s %s" % (pat, arm, layer))
         r = subprocess.run(args, capture_output=True, timeout=600)
         if r.returncode:
-            raise RuntimeError("pcrec refused %s %s %s: %s" % (pat, arm, layer,
-                               r.stderr.decode(errors="replace")[-400:]))
+            # K187: "refused" is pcrec's own diagnostic (exit 1 + a `pcrec: ` line); a signal or
+            # a crash is a FAILURE. Either way the card is RED (this raises), never a silent drop.
+            refused = r.returncode == 1 and any(l.startswith(b"pcrec: ") for l in r.stderr.splitlines())
+            raise RuntimeError("pcrec %s %s %s %s (rc %d): %s" % (
+                "refused" if refused else "compile FAILED", pat, arm, layer, r.returncode,
+                r.stderr.decode(errors="replace")[-400:]))
         tmp = "%s.%d.%d" % (c, os.getpid(), threading.get_ident())
         open(tmp, "wb").write(r.stdout)
         os.replace(tmp, c)
