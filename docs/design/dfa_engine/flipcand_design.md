@@ -1,19 +1,26 @@
 # [FLIP-LOSSES] design: the landmark-context FILTER (b) and pcrec's side of the seed-state skip (E)
 
-STATUS: PROPOSED rev 2 (lane flipdes2, 2026-12-15), from r242. Rev 1 (lane flipdes1) applied D211; review r242
-(docs/dev/reviews/2026-12-15-r242-flipcand-design.md) found it NOT READY, and this revision disposes every r242 finding
-as the manager ruled it (the review's closing "Manager's rulings"). The answer-level changes: LC is stated on EVERY
-presence entry by one union rule over every alignment the entry can stand for (r242 F1), and that rule covers a
-variable-width piece on EITHER side of the landmark (F2); both carry a spliced-artifact witness ("Answer witnesses").
-Everything else is text, records and checks. A re-check round follows. No build go.
-Earlier: rev 0 (lane flipdesign) left DIS-1..DIS-6 open; rev 1 applied D211.
+STATUS: PROPOSED, rev 2.1 (lane flipdes21, 2026-12-15), from r244. Review r244
+(docs/dev/reviews/2026-12-15-r244-flipcand-design2.md) found rev 2 READY WITH LISTED TEXT FIXES; this revision applies
+its FIX-NOW and DOC items as the manager ruled them (the review's closing "Manager's rulings"). The answer-level
+changes are two sentences, each proved by a splice drill against libpcre2 ("Answer witnesses", rev 2.1 table): an
+UNBOUNDED piece or a WALL between a position and a context byte ENDS the map there (r244 F1), and a NEGATIVE lookbehind
+constrains nothing in its alignment while the alignment still counts (F2). The rest: one verdict per outcome (F8, F9),
+RM-7's shape stated as this design's decision under arch H1 (F10), unit bookkeeping (F4-F7, F14), the bound's own
+count (F3), the EXACT rule (F11), records (F12, F13), and two sections for the build go ("Census and size of the
+build", "Small refactors"). Status stays PROPOSED until the owner's go. No further critic round (r244 ruling).
+Earlier: rev 0 (lane flipdesign) left DIS-1..DIS-6 open; rev 1 applied D211; rev 2 (lane flipdes2) disposed r242.
 ARCHITECTURE: docs/design/dfa_engine/flipcand_arch.md rev 3 (ACCEPTED after r235 + r237). This note works through that
 note's "What the design step must decide" section (H1-H12) inside its site map (S1-S29), using its ids. Nothing here
 adds a site the arch note did not map. Where it takes one branch of a conditional row, it says which and why. Rev 1's
-R-b0 (a remodel the arch note did not list) is WITHDRAWN (r242 F19). Two arch-note sentences this design found wrong
-are reported for the arch note's owner, not designed around: "What is deleted" still retires `pick_skip_states`
-(D211 DIS-3 keeps it), and RM-1's "`dfa_form_derive` is touched at its skip-selection call only" (its `s1g` read
-moves into the iterator, r242 F11).
+R-b0 (a remodel the arch note did not list) is WITHDRAWN (r242 F19). FOUR arch-note places this design departs from
+are reported for the arch note's owner (the manager aligns them; the note is not re-checked, r244 ruling), not designed
+around: (1) "What is deleted" still retires `pick_skip_states` (D211 DIS-3 keeps it); (2) arch RM-1's
+"`dfa_form_derive` is touched at its skip-selection call only" (its `s1g` read moves into the iterator, r242 F11);
+(3) the image-MEMBERSHIP accessor, which the arch note puts in arch RM-1's unit, lands at E's wiring, its first reader
+(r242 F3 ruling; r244 F12); (4) S15 WIDEN, general form 2 and arch RM-7's shape: this design DECIDES arch H1's
+superset-form question as NO (the item stays exact per width group; LC's union is reader-local), "THE ITEM AND RM-7"
+below (r244 F10).
 NAMES: "arch RM-1" is flipcand_arch's RM-1, the plain SEED-IMAGE ITERATOR (pcrec, S5). "kit RM-1" is spans_arch.md
 rev 3's RM-1, THE M2.1 DELEGATION (R-54 (3), [CLASS-RUN-SKIP]'s first unit). D211's two uses of "RM-1" (DIS-5's
 "rides RM-1", row 52's "else fires at RM-1") mean kit RM-1. An unqualified "RM-1" does not occur below (r242 F3).
@@ -68,8 +75,9 @@ any SIMD form (D210); any public flag (`flip-flag-budget`).
 2. One producer of the left context: D168 add. 4's lookbehind ITEM. LC is that item's SECOND READER (it places the
    item at a presence entry's coordinates; add. 4 names "the kit's presence run span" as such a reader), so arch RM-7
    fires and rides FIRST: the item's assembly moves req.c -> desc.c and the item becomes a stored fact (separable,
-   no-mover; r242 F5). The union over alignments is LC's own rule, outside the item: the item keeps its EXACT terms
-   per width group (D168 add. 4); LC's union positions are HULL positions and cross marked NOT exact (D168, D198 (a),
+   no-mover; r242 F5). This design DECIDES arch H1's superset-form question as NO (r244 F10): the item keeps its
+   EXACT terms per width group (D168 add. 4), and the union over alignments is LC's own reader-local derivation, never
+   written back into the item; LC's union positions are HULL positions and cross marked NOT exact (D168, D198 (a),
    D212; r242 F7).
 3. Stated in the ONE-SPAN form the owner's record gives (`context-producer-home`: "foobar" with starting index -3):
    the entry's own presence span widens left to start -w, the context positions at -w..-1 and the entry's own
@@ -87,8 +95,8 @@ any SIMD form (D210); any public flag (`flip-flag-budget`).
    kit RM-1 (DIS-5); the `forward-seed` value and arch RM-1's membership accessor that computes it are booked to E's
    wiring unit, their first reader (D77). The frame waits on A-PLAN (DIS-4). No `reads_table` reply (DIS-6).
 6. Order: the fail-fast census (C-b1, C-E1, C-E2) first. Then the answer-identical refactors: RM-5 (main's one
-   pure-stay primitive, register row 52) BEFORE kit RM-1 (D211); arch RM-1's iterator (pcrec, byte-identical); arch
-   RM-7 (the stored item). Then the kit's seam events (KR-1; kit RM-1's walker-kind field). Then (b)1, (b)2 and E's
+   pure-stay primitive, register row 52) BEFORE kit RM-1 (D211); the entry-byte accessor (r244 F5); arch RM-1's
+   iterator (pcrec, byte-identical); arch RM-7 (the stored item). Sizes: "Census and size of the build". Then the kit's seam events (KR-1; kit RM-1's walker-kind field). Then (b)1, (b)2 and E's
    wiring. RM-2, RM-4 and P-2 do NOT fire (reasons in "Remodels").
 
 ## H1: (b)'s definition as a pattern fact
@@ -119,35 +127,96 @@ each item body right-aligned at its cursor, joined at equal subject offsets by t
 only NARROWS a consumed position"). An alignment whose meet is EMPTY at some offset is IMPOSSIBLE (no match goes
 through it) and is dropped; if every alignment of e is dropped, e is never, as today.
 
+WHERE A MAP ENDS (r244 F1). The rule enumerates widths only for BOUNDED pieces. Every other piece kind the description
+builder knows (src/facts/desc.c: the description's arms unit, zero, pos, cat, alt, pow, none, and the head's per-kind
+rule over the AST kinds) falls in exactly one of three classes, and the map treats each so:
+- A WALL or an UNBOUNDED piece ENDS the map. A backreference, a subroutine call, a variable and a consuming callout
+  are walls in desc.c (no description, unknown width, unknown writes), and so is a saturated width; an unbounded
+  repeat (`x*`, `x+`, `[xy]*`, possessive `x*+`, any `{n,}`) has no width set to enumerate. Such a piece between p and
+  a context byte ends every alignment's map at the first offset the piece can occupy: the positions between p and the
+  piece still count, nothing beyond it does, and an item whose cursor lies across such a piece from p is not placed
+  (it constrains nothing). So `(?<=ab)x*dq`, `(?<=ab)x+dqq`, `(ab)(?i:\1)dq`, `(a|bc)\1yd`, `(?<=ab)(x?)(?1)dq` and
+  `dx*(?<=ad|zdx)` all have LC EMPTY at their landing entry. Reading the piece at its minimum width (or a
+  backreference as its group's bytes, a call as its body at width 0) loses answers: "abxdq", "abaBdq", "bcbcyd",
+  "abxxdq", "zdx" (the witnesses, red). A tighter reading (an unbounded repeat's mandatory copies, a backreference's
+  case-closed group bytes) is an UNLOCK, not this rule; its trigger is C-b1 counting entries where it would add bits.
+- A ZERO-WIDTH node is read THROUGH at width 0: an assertion (`\b`, `$` under `(?m)`, `\G`), `\K`, a lookahead of
+  either sign, a check callout `(?C1)`, the empty group. (A lookahead's own body places nothing in LC: it lies right
+  of its cursor. A lookbehind inside it is an item like any other.)
+- A TRANSPARENT node contributes its body's width groups: a capture group, an atomic group, a possessive bounded
+  repeat (`x?+`), an exact repeat (`x{2}`, the pow arm), a mixed-width UTF-8 class (its widths are its groups:
+  `(?<=ab)[aé€]d` under `-e utf8` has the three widths 1, 2, 3).
+Each class has a spliced witness ("Answer witnesses", rev 2.1 table: A1-A9 walls and unbounded, B1-B14 zero-width and
+transparent).
+
 THE FACT. LC(e) = (S_-1, ..., S_-w) with S_d = the union over the remaining alignments a of m_a[d], for d = -1, -2, ...
 while EVERY remaining alignment constrains d; the first offset some alignment leaves free ENDS LC (it is contiguous
-from -1: no interior free position exists, so none crosses). CLAIM: for every subject s and every match m whose
+from -1: no interior free position exists, so none crosses). An offset is CONSTRAINED in m_a when the alignment
+places a consumed position or a positive item term there, whatever its set: an all-256 set (`[\s\S]`, non-UTF `.` at
+255) is constrained, carries no information, and does not end LC (`(?<=a[\s\S]c)d`: LC (-1 {c}, -2 all, -3 {a}),
+spliced 0 diffs; r244 F2 sub-item). An offset is FREE in m_a when nothing is placed there: past the alignment's
+leftmost placed byte, past a wall or an unbounded piece (above), or held only by a negative lookbehind (below).
+CLAIM: for every subject s and every match m whose
 occurrence of some p in P(e) lies at c, and each 1 <= -d <= w, the index c+d is >= 0 and s[c+d] is in S_d. Sound
 because every match goes through some alignment, and each S_d contains every alignment's set.
 
-EXACTNESS (D168, D161 add. 16, D198 (a), D212). A position is EXACT when exactly one alignment remains and its set
-there is exact by the item's and the description's own exact bits; every other position is HULL (a union: usable by
-a search filter, never by a proof). Both cross the seam with their mark.
+A NEGATIVE LOOKBEHIND (r244 F2) constrains NOTHING in the alignment that places it, and that alignment STILL COUNTS:
+it is never skipped or dropped as if absent. Its offsets are free in that alignment unless a consumed position or a
+positive item holds them. On a MIXED entry this decides LC: `(?<=ab)d|(?<!x)d` (byte `d`, two positions) has
+branch 2's alignment free at -1, so LC is EMPTY; `(?<=ab)d|(?<!x)yd` gives (-1 {b}, -2 {a}) and (-1 {y}), so LC =
+(-1 {b,y}), HULL; `(?<!x)(?<=ab)d` keeps (-1 {b}, -2 {a}) from the positive item. Skipping the negative alternative
+(LC from branch 1 alone) loses "d" and "yd" (the witnesses, red). The negative lookbehind's own complement as a
+filter is [CTX-FACTS-NEG]'s ("NEGATIVE WIDTH-1 MEMBERS", below).
 
-THE BOUNDS (SOUND-4). Alignments are counted before any union: the description's own bound, `PCREC_MAX_REQ_PIECES`
-(10 width groups, limits.def, MEASURED), applies to the product of the groups an entry's alignments enumerate, times
-|P(e)|; over it LC is not stated for that entry (sound: no filter), a counted omission. Each m_a is read at offsets -1
-.. -8 only (`MF_MAX_BACK`), so the compile-time work is at most 10 x 8 set unions per entry, and the cut is applied
-before the union, never after.
+EXACTNESS (D168, D161 add. 16, D198 (a), D212; r244 F11). A position is EXACT when EVERY remaining alignment gives the
+SAME set there and that set is exact by the item's and the description's own exact bits; every other position is HULL
+(a union: usable by a search filter, never by a proof). Both cross the seam with their mark. (One remaining alignment
+is the common case; `b?(?<=ab)c` has two that give the same exact sets, so it is EXACT.)
 
-LC IS NOT STATED (each a counted omission in C-b1): on an entry any of whose positions lies BEFORE the match start
-(a BACK-displaced run, K < 0: `(?<=xyz)a+xyz` RUN `78797a61@2` K -3, where the run already begins at the
-lookbehind's first byte and LC would be empty anyway) (RULING-10); on an entry over the alignment bound; on a
-negative lookbehind (below).
+THE BOUNDS (SOUND-4; r244 F3). THE COUNT: the number of alignments ENUMERATED, before any empty-meet drop and before
+any union: |P(e)| x the product, over every bounded variable-width piece and every lookbehind item an alignment
+places, of that piece's width groups (a lookbehind's ALTERNATIVES each count, even where two of one width would
+hull-merge in desc.c). `(?<=a)[bc]?dx?(?<=bd|cdx|ad)` counts 1 x 2 x 2 x 3 = 12. THE CAP is LC's OWN constant, not
+`PCREC_MAX_REQ_PIECES` (that limit is MEASURED for a different population, a subtree description's width groups): ONE
+named constant (its name chosen at the build), value 16, labelled UNMEASURED (D149), with a cited allowlist entry in
+tests/registry/limits_check.sh as DIS-3's 4 has (not a `limits.def` row; no `--list-limits` byte moves). 16 admits
+every worked example in this note (the largest, 12, above). Over the cap LC is not stated for that entry (sound: no
+filter), a counted omission. C-b1 counts the distribution of the count and the entries over 16; TRIGGER to revisit
+(a limits.def row with a measured value): a C-b1 mover entry over the cap. Cutting at the cap is sound and costs
+little where measured: `(?<=ab)x{0,12}d` (13 groups) has union LC (-1 {b,x}, -2 {a,b,x}) at 0 diffs (r244 SOUND-2),
+so stating fewer entries gives up only filter strength. Each m_a is read at offsets -1 .. -8 only (`MF_MAX_BACK`), so
+the compile-time work is at most 16 x 8 set unions per entry, and the cut is applied before the union, never after
+(equal either way, r244 PROBED-AND-HELD; "before" is a cost statement).
+
+LC IS NOT STATED (each a counted omission in C-b1, by bucket): (i) on an entry any of whose positions lies BEFORE the
+match start (a BACK-displaced run, K < 0: `(?<=xyz)a+xyz` RUN `78797a61@2` K -3, where the run already begins at the
+lookbehind's first byte and LC would be empty anyway) (RULING-10); (ii) on an entry over the alignment cap; (iii) at
+UNIT (b)1 ONLY, on an entry with a GAP alignment (a bounded variable-width piece whose width moves a context byte
+relative to p, on either side: `(?<=ab)c?d`, `dx?(?<=ad|zdx)`); (b)2 states them (r244 F6). (`b?(?<=ab)c` has no gap
+in this sense, its `b?` moves no context byte, so (b)1 states it.) An EMPTY LC (a wall or an unbounded piece adjacent,
+a branch with no context) is not an omission: it is stated as empty and counted in its own bucket, "empty".
 
 THE ITEM AND RM-7 (r242 F5). LC reads the lookbehind ITEM (D168 add. 4: "the assembly moves into `desc.c` when a
 second reader of the item exists"; "Every reader places an item in its own coordinates and reads it from this one
 producer ... the kit's presence run span ... D172's window site"). LC is that reader, so arch RM-7 rides first
-(below). The union over alignments is NOT the item's superset form: the item stays EXACT per width group, as add. 4
-built it, and LC's derivation applies the keep-only-if-all union in the entry's coordinates. (The run walk's own guard
-read, `rb_look_item`'s groups united by `pcrec_pd_tail_head`, is unchanged.) The arch note's S15 WIDEN ("a SUPERSET
-form ... of the item") is therefore taken as "the item exposes its width groups; the reader unites them", which keeps
-every item term exact; the arch's general form is unchanged.
+(below).
+THIS DESIGN'S DECISION UNDER ARCH H1 (r244 F10). The accepted arch note's S15 WIDEN gives the item "a SUPERSET form (a
+per-offset union marked not exact)" when (b)'s design adopts a union, and its general form 2 says each S_d is the
+item's term, "a SUPERSET (union) ... only when (b)'s design needs them". H1 hands the superset-form question to this
+design, and the answer here is NO: the item gains NO superset form, and every item term stays EXACT per width group as
+add. 4 built it. The union is LC's own, applied in the entry's coordinates by LC's derivation, and never written back
+(D168 add. 4: a reader "that narrows the sets ... does so locally and never writes back"; LC widens by union, under
+the same locality). This is a decision inside the note's S15 WIDEN row, not a reading of it: S15's "superset form"
+is not built, and RM-7's content changes with it (it EXPOSES the item's width groups, each exact, beside the run walk's
+united guard read; the arch note lists no such exposure). Both are reported to the arch note's owner (STATUS, item
+(4)). Why the safer form: an exact item term stays usable by a proof ([MATCH-KNOWN]) and by every other reader; a
+superset in the item would downgrade every reader to HULL to serve one. (The run walk's own guard read,
+`rb_look_item`'s groups united by `pcrec_pd_tail_head`, is unchanged.)
+WHY LC IS NOT A SECOND PRODUCER (G4). A producer derives left-context byte sets from the pattern. LC derives none: its
+inputs are the one stored item (the lookbehind's sets) and the walk's own consumed positions (already the description's
+fact), and its output is those same sets PLACED at the entry's offsets and united across alignments. It is a DERIVED
+fact (PF_DERIVED, inputs named in its PF_FACT row) whose every byte set traces to the item or the description; a
+change to the item's sets changes LC through its input and nowhere else.
 
 WORKED (hand-worked; each K and entry read from the built compiler's `--emit-facts` at T; every one spliced, see
 "Answer witnesses"):
@@ -192,7 +261,14 @@ Branch B keeps K, the landmark move and every re-entry exactly as today (S9, S11
 WHICH hits the site returns. The restart theory's obligation (restart_theory.md §1.4): every row lands "at or before the
 first start of both the true and the empty-past match".
 
-ARGUMENT (checked by T-RESTART, not assumed), for the landmark entry e with K >= 0 (LC is not stated otherwise). The
+ARGUMENT (checked by T-RESTART, not assumed), for the landmark entry e with K >= 0 (LC is not stated at K < 0).
+K UNBOUNDED (a handoff "unbounded" or "none", e.g. `(?<=ab)x*dq`, r244 F1): no row lands at c'-K by a static K. The
+true-world bullet below still holds with [st, c') in place of [st, c'-K): by the CLAIM a rejected hit is one where
+no match has its occurrence, so the filter removes only hits no match uses, whatever the consumer at T does with a
+hit. This is an argument for the consumers the drill reaches (the DFA memchr site and `rx_reqrun`, rev 2.1 witnesses
+A1-A3 and A6-A8, every start offset, 0 diffs), and T-RESTART's pool carries the unbounded shapes; a consumer that
+lands by a K it computes at run time would need its own bullet: C-b1 counts K-unbounded statements per consumer and
+names any consumer the drill did not reach (then LC is not stated there until that bullet exists). The
 scan in the NEXT block is at q in `s0` with no accept and asks the site for a hit at or after q. Today the site returns
 the first hit c1. With LC it returns the first hit c' that passes LC(e), and every hit c in [c1, c') fails it.
 - (True world.) A true match starting at st in [q, c'-K) passes through some alignment, so it has an occurrence of
@@ -261,9 +337,34 @@ than 8.
 THE TRACE AND ITS CHECK (r242 F15). The MFPRES record APPENDS, after its last field, `ctx_w` (positions stated),
 `ctx_cut` (positions dropped), `ctx_exact` (exact positions) and the missing `omin` (r237 N-2). Its one reader is
 tests/memfn/run_deleg_sites.sh check 7 (reads MFPRES by position, `$3..$7` today): (b)1 EXTENDS check 7 to `$3..$11`,
-extends c10_presence.tsv's fixtures to the new columns, adds three fixtures written from this design (`(?<=abc)z`:
-ctx_w 3, cut 0, exact 3; `(?<=abcdefghij)z`: ctx_w 8, cut 2, exact 8; `(?<=ab)c?d`: ctx_w 2, cut 0, exact 0), and
-gives the planted-fixture control a ctx swap. MFWSTMT is NOT extended: it has no in-tree reader (K35; D77).
+extends c10_presence.tsv's fixtures to the new columns, and gives the planted-fixture control a ctx swap. Fixtures
+written from this design, EACH TAGGED WITH ITS UNIT (r244 F6):
+- (b)1: `(?<=abc)z` ctx_w 3, cut 0, exact 3; `(?<=abcdefghij)z` ctx_w 8, cut 2, exact 8; `(?<=ab)d|xd` ctx_w 1, cut 0,
+  exact 0 (the gap-free HULL fixture); `b?(?<=ab)c` ctx_w 2, cut 0, exact 2 (two alignments, one exact set);
+  `(?<=ab)c?d` ctx_w 0 (the gap bucket: not stated at (b)1).
+- (b)2: `(?<=ab)c?d` moves to ctx_w 2, cut 0, exact 0 (the gap union); `dx?(?<=ad|zdx)` ctx_w 1, cut 0, exact 0.
+The fixture file's header states the MFPRES columns for a WIDENED entry (r244 F5): `runlen` stays the RUN's own length
+(its positions from 0, the context excluded); `members` stays the count of member entries; `ctx_w` is the context
+length; a reader reconstructs the widened span as start -ctx_w, length ctx_w + runlen. MFWSTMT is NOT extended (no
+in-tree reader of new columns: K35; D77), but its CONTENT moves (below).
+
+PCREC'S OWN READERS OF THE ENTRY'S SHAPE (r244 F5). Today a MEMBER entry is one term at offset 0 and the RUN is the
+last entry with `nalt == 1 && nterm == 0`; the one-span form changes both, whatever KR-1 (1)'s vocabulary answer is.
+Every pcrec reader of that shape, by ROLE (cites at 8d086dcd2; this tree's src is identical), and what each reads after
+(b)1:
+- THE ENTRY'S OWN BYTE (`mf_term_byte(&pspans[i].term[0])` or `term[0].set`): `req_set_rest_members` (emit_dfa.c 1373),
+  `req_site_define` (1690, 1696: the gate byte and its need), `req_parts_in_whole` (10051), `req_landmark_k` (10205),
+  `req_landmark_hit_ppm` (10244), `req_pick_shadow` (12730-12732, 12799-12801). After (b)1 each reads the byte at the
+  entry's OFFSET 0, never index 0 of a widened term list: they move first to ONE accessor ("Small refactors", the
+  entry-byte accessor), so (b)1 changes one function, not nine sites.
+- THE RUN-VS-MEMBER CLASSIFIER: `pres_record` (memfn_sites.c 818-821: MFPRES counts `nalt == 1 && nterm == 0` as THE
+  run, `runlen = alts[0].spans[0].len`) and pcrec's own `req_pres_run` (emit_dfa.c 1600). After (b)1 both classify by
+  the entry's KIND (run or member), not by layout, and `runlen` excludes the context (the fixture header above).
+- THE SPAN PRINTER: `stmt_record` (memfn_sites.c 873-877) prints every entry's `alts` (MFWSTMT `start`, `len`, `sets`):
+  a widened RUN prints start -w, length w + L. Its one consumer is the cover-cap sweep's mover prediction (memfn_sites.c
+  839's comment); (b)1 names that content move in its commit and re-runs the sweep's check.
+- Kit-side, for KR-1's own grep (D94): S1106 (`pres-omin-below-start`, on compose.c's member `omin < 0` refusal). If
+  the kit expresses the widening as a member `omin < 0`, that row's contract flips in the kit's change.
 
 ## (E): what pcrec sends and what it needs back (R-54's first consumer)
 
@@ -295,7 +396,8 @@ WHAT pcrec STATES (D211; every item a FACT, D146/D157):
   (`dir_rev_skip`): a FLOOR in `more` (`dir->bound`, or a RESOLVE machine's moving `<name>_floor`), with the view's
   n-1 rule on pcrec's ENTRY guard, outside the kit's text. Unbounded is always true for a DFA self-loop
   (`stay_advance` hardcodes `MF_SPAN_UNBOUNDED`). A kit form that derived its stop from a stated bound instead of
-  `more` would read past the reverse floor: KR-2 says so.
+  `more` would read past the reverse floor: KR-2 says so. So D211 DIS-5's "bound" (which "rides with its first
+  reader") IS the existing `more` hook: no field, no unit, nothing to book (r244 F12, RULING-5).
 - THE SOUNDNESS EXCLUSIONS stay pcrec's, exactly today's three: the accept varies with the next byte
   (`state_acc_varies`, D11 rule 1's hazard); the state carries a scan edge (`scan_span != 0`, [OPT-5]); the prefilter
   owns `s0` (`DfaDir.prefilter_owns_start`). ELIGIBLE-ONLY (DIS-2): pcrec applies them BEFORE stating; a declined
@@ -361,15 +463,18 @@ until then, and RM-2, S6-S8, S19, S27 and S28 stay AS-IS.
 | the kit checks a stated context at each hit | CHOICE: a row in the kit's table ("context stated -> check"), condition on stated facts | D186 per regime; a losing regime goes to the OWNER before any narrowing (D212) | kit (KR-1) |
 | E: admit `forward-seed` states below 192 stay bytes | CHOICE: the kit's per-state verdict (R-54 (2), via `mf_ask`) | D186 per regime; owner before narrowing | kit (R-54) |
 
-THE ARMS, each comparison changing ONE axis (r242 F14; memory "speed compares apples to apples"):
+THE ARMS, each comparison changing ONE axis (r242 F14; memory "speed compares apples to apples"). RULE (r244 F9): a
+verdict's arm A is ALWAYS the tree the unit lands on (main as it stands when the unit is measured, every earlier unit
+landed); TODAY is the go's main, before unit 2.
 
 | comparison | arm A | arm B | the one axis that differs |
 |---|---|---|---|
-| (b)1 verdict | TODAY (the go's main) | B1: LC stated, kit renders the check | the rendered check. The statement alone moves no byte (VERIFY NO; the `--harness=` lever withholding it gives TODAY's bytes, checked by emit identity), so fact and render do not move together |
-| (b)2 verdict | B1 | B2: + the gap-union alignments | which entries carry a context (a wider LC) |
+| (b)1 verdict | main at unit 4 (= TODAY's bytes: units 2-3 are byte-identical) | B1: LC stated, kit renders the check | the rendered check. The statement alone moves no byte (VERIFY NO; the `--harness=` lever withholding it gives arm A's bytes, checked by emit identity), so fact and render do not move together |
+| (b)2 verdict | main at unit 5 (B1 if (b)1 landed) | B2: + the gap-union alignments | which entries carry a context (a wider LC) |
 | kit RM-1 | TODAY | DELEG | none: byte identity, no timing |
-| E verdict | DELEG | E: the kit's row admits seed states | which states get a stay table (the cap and order are byte-identical constants) |
-| combined, agenda (i) | the 2x2 TODAY, B, E, B+E | | interaction = (B+E vs E) against (B vs TODAY), each a one-axis pair |
+| E verdict | main at unit 6: B (with (b)1 and (b)2 as landed; DELEG if neither landed) | B + E: the kit's row admits seed states | which states get a stay table (the cap and order are byte-identical constants). This IS the 2x2's B+E vs B pair, so the interaction with (b) is inside E's verdict, not beside it |
+| end-of-go (G3, a verdict) | TODAY | main after unit 6 | every landed unit together: the "no regime slower than today" check over the whole go |
+| interaction report (never a verdict) | E vs DELEG, built for the report only | | (B+E vs B) against (E vs DELEG): how much of E's effect depends on (b); reported beside E's verdict |
 | layer report (never a verdict) | scalar arm | `-fmemfn-simd` arm | the kit's layer; RX_MEMFN_FORMS may move with it, reported as one flag's effect |
 | G2 goal reading (never a verdict) | DENY `-fno-long-lookaround-dfa` | TODAY, new | NOT one axis: the deny swaps the engine (the VM lookaround program). "Gap closed" = (today - new) / (today - deny), with the whole engine difference in its denominator; reported as a goal reading only |
 
@@ -381,70 +486,131 @@ default is the bar (D210); the SIMD layer is reported beside it and never decide
 `run-nlb-ab-cd4` and `reach-dense`, and the jitloss `lkb-pos` (if it moves, docs/spec/tuning.md §2.57's table moves in
 the same change, D80).
 
-THE METRIC PER CELL KIND (never mixed, r237 N-3): POPULATION cells (555 patterns x 5 regimes) are judged on
-instructions:u only (deterministic; 6 parallel threads allowed, the pattern the unit). REPRESENTATIVE cells (the
-spike's representatives and the bench cells) are judged on cycles:u only (`taskset -c 7`, serial, under `scripts/boxlock
-run`); their instructions:u is reported, never judged. A cell has exactly one judging metric.
+THE METRIC PER CELL KIND (never mixed, r237 N-3; r244 F8): a cell has exactly ONE judging metric, fixed by its kind.
+- POPULATION cells (555 patterns x 5 regimes, built artifacts): instructions:u only (deterministic; 6 parallel threads
+  allowed, the pattern the unit).
+- REPRESENTATIVE cells (the spike's representatives and the bench cells, built artifacts): cycles:u only (`taskset -c
+  7`, serial, under `scripts/boxlock run`, in a timing window the owner clears); their instructions:u is reported,
+  never judged.
+- CENSUS cells (C-b1's HAND-EDITED artifacts, before any build): instructions:u only, a THIRD kind. The census has no
+  timing slot (D191 add. 1: "a quicker census"), and a hand-edit is not the built render, so a census cell and a later
+  representative cell on the same pattern are two cells on two artifacts, each with its one metric, never one cell
+  with two verdicts.
 
-THE VERDICT RULE, frozen here before any data (D206 add. 4; r242 F8). Rev 1's x1.010 instruction floor had no record
-and no derivation; it is DROPPED for D206 add. 4's frozen floor, x1.044.
-- The statistic, per cell and arm: five separate runs (`perf stat` once each); MED = their median, IQR = their
-  interquartile range. An instructions:u cell is deterministic: one run, IQR 0.
-- Cell outcome, first match:
-  1. UNDECIDED: the cell's A/A spread (arm A run twice, five runs each) has MED ratio above x1.044. It is re-run once;
-     still above, it stays UNDECIDED (reported with its spread, never counted as a loss or a recovery).
-  2. LOSE: MED(new) > MED(ref) + IQR(ref) AND MED(new)/MED(ref) > x1.044.
-  3. RECOVERED: MED(ref) > MED(new) + IQR(new) AND MED(ref)/MED(new) > x1.044.
-  4. NEUTRAL: otherwise.
-- Regime verdict, first match: LOSE (any cell LOSE) > UNDECIDED (any cell UNDECIDED) > PASS (at least one RECOVERED) >
-  NEUTRAL (no loss, no recovery: G3 holds, G2 is not served in that regime). A LOSE regime is written up (cells,
-  ratios, mechanism counters) and goes to the owner for DISCUSSION (D212), with the agenda the arch note lists ((i) the
-  combined cost, (iv) one pattern on two subjects). An UNDECIDED regime goes with it, as such. No narrowing is designed,
-  proposed in a row or built before that discussion.
-- A SIMD-layer loss is reported in that write-up; it does not make a regime LOSE (D210: scalar is the measure).
-- Every instructions:u ratio above 1.000 is listed in the census report (information, no verdict).
+THE VERDICT RULE, ONE TABLE, frozen here before any data (D206 add. 4; r242 F8; r244 F8, F9, F13). It decides the
+census (unit 1) and every feature unit (4, 5, 6) and the end-of-go check; no other rule in this note decides any of
+them (the census's STOP clauses are this table's lines, below). Rev 1's x1.010 instruction floor had no record and no
+derivation; it is DROPPED for D206 add. 4's frozen floor, x1.044.
+
+THE STATISTIC, per cell and arm: five separate runs (`perf stat` once each), sorted x[0] <= ... <= x[4]; MED = x[2];
+IQR = x[3] - x[1] (the linear-interpolation quantiles of five values fall exactly on x[1] and x[3]; named so no
+method choice can move a borderline cell). An instructions:u cell is deterministic: one run, IQR 0.
+
+CELL OUTCOME, first match:
+1. UNDECIDED: the cell's A/A spread, max(MED_1, MED_2) / min(MED_1, MED_2) over arm A run twice (five runs each),
+   is above x1.044 (a ratio of 0.95 is as noisy as 1.05). The cell is then RE-RUN ONCE, the A/A pair AND arm B
+   together; rules 2-4 read ONLY the re-run (MED(ref), IQR(ref) from its first arm-A set, MED(new), IQR(new) from its
+   arm-B set); the first round is reported, never pooled. Still above the floor on the re-run: UNDECIDED (reported
+   with its spread, never counted as a loss or a recovery).
+2. LOSE: MED(new) > MED(ref) + IQR(ref) AND MED(new)/MED(ref) > x1.044.
+3. RECOVERED: MED(ref) > MED(new) + IQR(new) AND MED(ref)/MED(new) > x1.044.
+4. NEUTRAL: otherwise.
+
+REGIME VERDICT, first match: LOSE (any cell LOSE) > UNDECIDED (any cell UNDECIDED) > PASS (at least one RECOVERED) >
+NEUTRAL (no loss, no recovery). A SIMD-layer loss is reported; it does not make a regime LOSE (D210: scalar is the
+measure). Every instructions:u ratio above 1.000 is listed in the report (information, no verdict).
+
+COMPARISON VERDICT (one per row of THE ARMS that carries a verdict; the census reads it over its hand-edit cells),
+first match:
+| # | when | verdict | what happens |
+|---|---|---|---|
+| V1 | arm B's emit diff against arm A moves bytes OUTSIDE the arm's named axis (e.g. B1 also moves the kit's landmark pick) | INVALID | no verdict; the arm is re-split into one-axis arms and re-measured |
+| V2 | any regime LOSE or UNDECIDED | OWNER | written up (cells, ratios, mechanism counters) and taken to the owner for DISCUSSION (D212 `flip-recovery-bar`), with the arch note's agenda ((i) the combined cost, (iv) one pattern on two subjects). Nothing lands, and no narrowing is designed, proposed in a row or built, before that discussion. At the census: the build waits on that discussion |
+| V3 | at least one regime PASS (and no regime LOSE or UNDECIDED) | PASS | the unit lands (feature units); the build proceeds (census, for the mechanism it measured) |
+| V4 | every regime NEUTRAL | STOP | the unit does NOT land, and is reported (G3 holds, G2 is not served; D191 add. 1 (b): reassess, do not push on). At the census: STOP that mechanism's units. For (b)1 only: (b)1 and (b)2 are then measured TOGETHER (arm A main at unit 4, arm B B2) before either lands, since (b)2's gap union may carry the recovery; all NEUTRAL there too: STOP (b) |
+The END-OF-GO row is judged by the same table: V2 there (a regime slower than TODAY after every unit landed, e.g.
+small per-unit losses that add up) goes to the owner before the go is reported done; V3 or V4 there closes the go.
+
+DRILLED BEFORE DATA (constructed outcomes, r244 lesson 3: every constructed outcome through every rule, one verdict
+each): (A) regime LIT holds one RECOVERED and one LOSE cell, the rest NEUTRAL: regime LIT = LOSE, so V2 OWNER, at the
+census and at the build alike (rev 2's census STOP would have proceeded). (B) a K3 representative RECOVERED on
+cycles, LOSE on instructions: at the build it is a REPRESENTATIVE cell (cycles only): RECOVERED; the census's hand-edit
+of it is a CENSUS cell (instructions only), judged on its own; no cell carries both. (C) B vs TODAY PASS, E vs DELEG
+PASS, B+E vs B LOSE in DENSE: E's verdict IS B+E vs B, so V2 OWNER; E does not land. (D) (b)1 all NEUTRAL: V4, the
+joint (b)1+(b)2 measurement. (E) the end-of-go comparison LOSE in one regime while every unit PASSED: V2 OWNER. (F)
+B1's emit diff also moves the landmark entry: V1 INVALID. (G) an A/A at 1.05, re-run at 1.03, arm B at 0.94 of the
+re-run's arm A with IQRs below the gap: rule 3 on the re-run's numbers, RECOVERED.
 
 COMBINED COST (agenda item (i)). The spike's BEP cost came from "the B check runs at every seed-state skip": the spike's
 E jumped to the next landmark THROUGH the B check. The restated E does not call the PRE site (a stay skip stops on EXIT
-bytes and steps on), so the two do not compose at a hit; the 2x2 arms measure the interaction rather than assume it
-absent.
+bytes and steps on), so the two do not compose at a hit; E's verdict (B+E vs B) measures the interaction rather than
+assume it absent.
 
-## The fail-fast census the build go names (D191 add. 1)
+## Census and size of the build (D191 add. 1)
 
-Before any code commit. COST: a lane-day, not an hour (MEAS-6): a new table reader over 555 artifacts plus about 35
-hand-spliced artifacts. The parallel unit is the PATTERN (555 independent compile + count jobs: instructions:u runs in
-parallel, cycles runs serial). Each item has its instrument and its STOP rule, frozen here.
+THE FAIL-FAST CENSUS, unit 1: before any code commit, on the go's main, no build. COST: a lane-day, not D191 add. 1's
+hour (MEAS-6): a new table reader over 555 artifacts plus about 35 hand-spliced artifacts. The parallel unit is the
+PATTERN (555 independent compile + count jobs, instructions:u in parallel); the census runs NO cycles (its hand-edit
+cells are CENSUS cells, instructions:u). Each item names what it must SHOW for its mechanism to proceed; its verdict
+is THE VERDICT RULE's comparison table (V1-V4), never a rule of its own (r244 F8).
 
-- C-b1 ((b) population and movers). Instrument: the CONTROL above, run over every presence ENTRY (not statement) of
-  every PRE-site statement in the 555-pattern population and in the corpus's handoff and FIRST-slot compiles. Counts,
-  per entry and per consumer (DFA handoff entry and re-entry, VM attempt re-entry, hybrid): entries gaining at least one
-  position; their information bits (`pcrec_req_info`'s 8 - ceil(log2 |S|)) split EXACT and HULL; positions cut at 8;
-  entries not stated (K < 0, over the alignment bound, negative lookbehind); entries where the per-branch mandatory-
-  position form would add bits (H2's unlock). The performance mover: the spike's hand-edit method in the window form,
-  on the K3 representatives and the K > 0 handoffs (`(?<=ab)c?d`, `b?(?<=ab)c`, `(?<=qz)x?a:`, `(?<=ab)\d{4,8}c`,
-  `(?<=ab)d|xd`), instructions:u, all five regimes, judged by the verdict rule's cell outcome. STOP (b) if no
-  hand-edited cell is RECOVERED in any regime. STOP and go to the owner if some cell LOSES in a regime where none
-  RECOVERS ((b) moves only the wrong way there).
-- C-E1 (E run lengths). ONE HOME (MEAS-7): this is [CLASS-RUN-SKIP]'s own run-length census per consumer; whichever
-  lane runs first is the cited home, and this design adds two requirements to it: (1) count runs per ENTRY kind (a run
-  entered at a seed vs one entered by a NEXT edge), and the NEXT-target seed states (r242 F4); (2) read `s0` and the
-  scan-head range from each artifact, never assume `s0` = 0 (ESTATE-2). Population: the primed machines with a
-  non-`s0` seed state staying on 32-191 bytes (18 at T, C-T5) plus the O-128 bench subjects, five regimes. Output: a
-  run-length histogram per consumer (`forward-seed` and `forward`), handed to the kit for R-54 (2); and the DIS-3 proxy
-  (machines with more than 4 eligible states of stay >= the break-even). The break-even B is [OPT-3-RUNEND]'s: runs of
-  2-6 bytes pay a ~19 c mispredicted exit, so B = 6. STOP (E's wiring only, never kit RM-1) if, in every regime, less
-  than 5% of subject bytes lie inside seed-entered runs longer than B. The 5% is this census's own cut, labelled (D149):
-  a manager-adjustable choice, frozen before data.
-- C-E2 (the image-form trigger). Over the walk-stuck members (the spike's 8, plus any C-E1 machine whose seed states
-  alternate): with the per-state skip hand-edited in, a member is STILL STUCK when its table steps are at least 50% of
-  the subject length (labelled, D149). Zero still-stuck members: the image form stays out. Non-zero: the owner first.
+- C-b1 ((b) population and movers). MUST SHOW: at least one hand-edited CENSUS cell RECOVERED in some regime, and no
+  regime LOSE or UNDECIDED (V3); else V2 (owner first) or V4 (STOP (b)). Instrument: the CONTROL (H1), run over every
+  presence ENTRY (not statement) of every PRE-site statement in the 555-pattern population and in the corpus's handoff
+  and FIRST-slot compiles. Counts, per entry and per consumer (DFA handoff entry and re-entry, VM attempt re-entry,
+  hybrid): entries gaining at least one position; their information bits (`pcrec_req_info`'s 8 - ceil(log2 |S|)) split
+  EXACT and HULL; positions cut at 8; LC's EMPTY entries, split by cause (a wall or unbounded piece adjacent, r244 F1; a
+  branch with no context, a negative-only branch, r244 F2); the omission buckets of "LC IS NOT STATED" ((i) K < 0, (ii)
+  over the alignment cap, (iii) gap alignments, counted separately so (b)1's and (b)2's populations are both known);
+  the distribution of the alignment COUNT (r244 F3; the cap's trigger); entries where a tighter reading would add bits
+  (the per-branch mandatory-position form, H2; an unbounded repeat's mandatory copies, H1 "WHERE A MAP ENDS"). The
+  performance mover: the spike's hand-edit method in the window form, on the K3 representatives and the K > 0 handoffs
+  (`(?<=ab)c?d`, `b?(?<=ab)c`, `(?<=qz)x?a:`, `(?<=ab)\d{4,8}c`, `(?<=ab)d|xd`), all five regimes, CENSUS cells.
+- C-E1 (E run lengths). MUST SHOW: in at least one regime, 5% or more of subject bytes inside seed-entered runs
+  longer than B (else STOP E's wiring only, never kit RM-1). ONE HOME (MEAS-7): this is [CLASS-RUN-SKIP]'s own
+  run-length census per consumer; whichever lane runs first is the cited home, and this design adds two requirements
+  to it: (1) count runs per ENTRY kind (a run entered at a seed vs one entered by a NEXT edge), and the NEXT-target
+  seed states (r242 F4); (2) read `s0` and the scan-head range from each artifact, never assume `s0` = 0 (ESTATE-2).
+  Population: the primed machines with a non-`s0` seed state staying on 32-191 bytes (18 at T, C-T5) plus the O-128
+  bench subjects, five regimes. Output: a run-length histogram per consumer (`forward-seed` and `forward`), handed to
+  the kit for R-54 (2); and the DIS-3 proxy (machines with more than 4 eligible states of stay >= the break-even). The
+  break-even B is [OPT-3-RUNEND]'s: runs of 2-6 bytes pay a ~19 c mispredicted exit, so B = 6. The 5% is this
+  census's own cut, labelled (D149): a manager-adjustable choice, frozen before data. (C-E1 is a COUNT, not a timing
+  comparison: E's per-regime timing verdict is the build's, unit 6.)
+- C-E2 (the image-form trigger). MUST SHOW: zero still-stuck members (then the image form stays out). Over the
+  walk-stuck members (the spike's 8, plus any C-E1 machine whose seed states alternate): with the per-state skip
+  hand-edited in, a member is STILL STUCK when its table steps are at least 50% of the subject length (labelled,
+  D149). Non-zero: the 2026-11-20 lean goes to the owner first; E's per-state units are not stopped by it.
 
-## Small answer-identical refactors the go lists (D191 add. 2)
+THE UNITS, IN ORDER, WITH ROUGH SIZE (estimates from the sites named in this note, not measured; S = under ~100 changed
+lines, M = ~100-300, L = more; each carries its tests, sabotage rows and docs in the same change):
 
-None needs its own go. Each lands before its feature unit, byte-identical, with the arch note's gate (scripts/emit_
-sweep.py at both bases, `--extra='-e utf8'` and the start arms, the deny arm `-fno-long-lookaround-dfa`).
+| # | unit | owner | size | gate |
+|---|---|---|---|---|
+| 1 | census C-b1, C-E1, C-E2 | pcrec lane | a lane-day, report only | the verdict table at the census |
+| 2a | RM-5, the one pure-stay primitive | pcrec | S (one function, two joiners, one anchor, one sabotage row) | byte identity |
+| 2b | the entry-byte accessor ("Small refactors") | pcrec | S (one function, nine call sites) | byte identity |
+| 2c | arch RM-1, the seed-image iterator | pcrec | S-M (one iterator, three joiners, start_readers rows, three plants) | byte identity |
+| 2d | arch RM-7, the stored item | pcrec | M (the item's assembly moved req.c -> desc.c, a PF_FACT row, five re-anchored rows, a facts_listing hunk) | byte identity; `--emit-facts` row named |
+| 3 | KR-1's seam event; kit RM-1 (the M2.1 delegation) | kit (pcrec's half: the per-state `mf_ask` read, the named cap constant) | kit-sized; pcrec's half S | byte identity + cap/tie witness |
+| 4 | (b)1: LC without gap alignments | pcrec + the kit's render | M (the derivation, the PF_FACT row, MFPRES append, check 7, fixtures, the `--harness=` lever, .rxt rows) | answer identity; the verdict table |
+| 5 | (b)2: the gap alignments | pcrec | S-M (the width-group enumeration both sides, the cap; T-WIN by the D27 author) | answer identity; the verdict table |
+| 6 | E wiring: the membership accessor, the `forward-seed` value, the kit's seed-state row | pcrec S + kit | S (pcrec) | answer identity; the verdict table (B+E vs B) |
+| end | the end-of-go comparison | pcrec lane | timing window | the verdict table, TODAY vs main |
 
-- RM-5 (S29, S16; register row 52; OWNER MAIN; r238's RM-A is this unit; LANDS BEFORE kit RM-1, D211): ONE "is this
+A mechanism stopped at its census lands none of its own units (D191 add. 2): C-b1's STOP drops 2b, 2d, 4 and 5;
+C-E1's STOP drops 2c and 6. 2a (RM-5) and 3 land either way: they are [CLASS-RUN-SKIP]'s prerequisites (D211, register
+row 52), and C-E1 never stops kit RM-1.
+
+## Small refactors (D191 add. 2)
+
+The answer-identical refactors this build carries, LISTED for the owner's pre-go briefing (D191 add. 2: "small
+refactors are expected and part of the process ... they do not require individual go's"). None needs its own go. Each
+lands before its feature unit (the order in "Census and size of the build": 2a-2d), byte-identical, with the arch
+note's gate (scripts/emit_sweep.py at both bases, `--extra='-e utf8'` and the start arms, the deny arm
+`-fno-long-lookaround-dfa`). Four fire: RM-5, the entry-byte accessor, arch RM-1, arch RM-7.
+
+- 2a. RM-5 (S29, S16; register row 52; OWNER MAIN; r238's RM-A is this unit; LANDS BEFORE kit RM-1, D211): ONE "is this
   edge a pure stay" primitive. HOME: emit_dfa.c, beside its readers (`stay_set` is its home today), so
   tests/memfn/site_manifest.tsv's STAY companions `stay_set,emit_stay_table` stay defined under src/gen and C17 stays
   green (READY-5 (b)). JOINERS, by shape at T (`tr[..] ==/!= state` over src/gen, src/opt, src/ir): TWO,
@@ -453,14 +619,25 @@ sweep.py at both bases, `--extra='-e utf8'` and the start arms, the deny arm `-f
   INTO t), scanedge.c 311 and 789, dfa.c 1787. Checks that bind: S01, S78 (`pick_skip_states`), S614 (`dir_fwd_skip`),
   S72 (`dir_rev_skip`), and the NEW anchor this unit adds (the primitive answering, against a stay-skip witness; the
   sabotage row `stay-primitive-neighbour`). Deletes the two inline tests.
-- ARCH RM-1 (S5): the plain SEED-IMAGE ITERATOR over (row, atom, cell) beside `pcrec_dfa_seed_of`, with the `s1g`
+- 2b. THE ENTRY-BYTE ACCESSOR (r244 F5; new in rev 2.1; inside the arch note's S1 site, no new site): ONE function
+  "the byte of presence entry i at its offset 0" beside `req_pres_spans`, joining the nine `term[0]` reads by role
+  (`req_set_rest_members`, `req_site_define` x2, `req_parts_in_whole`, `req_landmark_k`, `req_landmark_hit_ppm`,
+  `req_pick_shadow` x4; H7 "PCREC'S OWN READERS") at byte identity, and the run-vs-member test (`req_pres_run`,
+  `pres_record`) joined to one "entry kind" read. Why first: (b)1 then changes one function where the entry's layout
+  widens, and a missed reader cannot read a context byte as the gate or the landmark (the latent answer risk r244
+  READY-3 names). Checks: S1101, S1102, S3048, S3412 (anchored in `req_pres_spans`, C26) re-checked by
+  `scripts/m6read_check_sab_anchors.py`; the trace build's pick shadow unchanged (check 7's fixtures).
+- 2c. ARCH RM-1 (S5): the plain SEED-IMAGE ITERATOR over (row, atom, cell) beside `pcrec_dfa_seed_of`, with the `s1g`
   opt-in, joining `unanch_start`, `reseed_cell_accepts` and `dfa_form_derive`'s precondition (8) loop at byte identity.
   ORDER: atom-major with `s1g` interleaved after each atom's rows, precondition (8)'s own order (its internal-error text
   names the first failing (u, row), kept); the two other joiners are order-free (`||` accumulation, early return).
   The image-MEMBERSHIP accessor is NOT in this unit: its first reader is E's wiring (the `forward-seed` value), so it
   lands there (D77; RULING-5). PLANTS, one per joiner (the joiners carry no anchor; READY-2):
-  `seedit-unanch-rows` (the iterator stops after row 0; witness: a primed machine whose only accepting seed cell is in
-  a row >= 1, chosen by REACH_ONLY at the go; answer-red), `seedit-reseed-live` (a live filter enters
+  `seedit-unanch-rows` (the iterator stops after row 0; REACH-ONLY with a counting witness, a primed machine with an
+  accepting seed cell in a row >= 1, named so: `unanch_start`'s row loop feeds only `start_acc`, a widening the code
+  records as NOT load-bearing, emit_dfa.c 5076-5093, "21 corpus artifacts and 0 answers ... ships NO sabotage row", and
+  on the natural primed witnesses the offset-0 prefilter does not apply; so no answer or byte detector exists; r244
+  F7), `seedit-reseed-live` (a live filter enters
   `reseed_cell_accepts`; witness: S4484's), and `seedit-pre8-s1g` (the iterator drops `s1g`; precondition (8) never
   fires on a valid compile, so this row is REACH-ONLY with a counting witness, a primed `\G` compile, and is named so).
   start_readers (READY-3): tests/core/start_readers.tsv's `unanch_start EMPTY s0 +pcrec_dfa_pair_matches_nothing
@@ -468,13 +645,26 @@ sweep.py at both bases, `--extra='-e utf8'` and the start arms, the deny arm `-f
   becomes `s0` (the `s1g` read moves into the iterator); the iterator gets its own row; `start_readers_check.py` is run
   before the unit's make test. At E's wiring the accessor gets an ACCESSOR row and joins the check's SEED_FACTS tuple
   (it is a SEED-FACT-ACCESSORS family member, dfa.c:4186).
-- ARCH RM-7 (S15; r242 F5): the item's assembly moves req.c -> desc.c and the item becomes a stored fact (D168 add. 4's
-  second-reader event; LC is that reader). It exposes the item's width groups, each exact, beside the run walk's
-  united guard read. Gate: no-mover (the run walk's output and every emitted byte identical; `--emit-facts` gains the
-  stored item's row, a listing change named in the unit with its docs/spec/facts_listing.md hunk). Checks: the req.c
-  item tests (tests/lookaround: the L1-L3 corpora and the D27 cell's declared tables); the sabotage rows anchored in
-  `req_pres_spans` (C26). [CTX-SIDES-PRODUCER] (scheduled) is the same second-reader event: whichever lands first owns
-  this unit and the other joins it. Deletes req.c's private item statics.
+- 2d. ARCH RM-7 (S15; r242 F5; r244 F4, F10, F14): the item's assembly moves req.c -> desc.c and the item becomes a
+  stored fact (D168 add. 4's second-reader event; LC is that reader). Its SHAPE, this design's decision under arch H1
+  (H1 "THE ITEM AND RM-7"): it EXPOSES the item's width groups, each exact, beside the run walk's united guard read
+  (which stays `pcrec_pd_tail_head`'s); no superset form. Gate: no-mover (the run walk's output and every emitted byte
+  identical; `--emit-facts` gains the stored item's row, a listing change named in the unit with its
+  docs/spec/facts_listing.md hunk). THE PF_FACT ROW (columns as facts.def `PF_FACT(ID, name, epoch, kind, deny,
+  owner, depends)`; name chosen at the build): epoch 2 (the req facts' pass), kind PF_CORE (a producer from the
+  pattern, like `req_pieces`), DENY 0, owner src/facts/desc.c, depends "". Why deny 0: the item is the lookbehind
+  body's own fact; `-fno-req-byte`/`-fno-req-run` deny the RUN facts that READ it (`req_pieces`, `req_whole_run`), not
+  the body, so the item stays listed under them; no docs/spec/tuning.md "Facts emptied" line moves and
+  run_facts_checks.sh check 4 holds unchanged. (A non-zero mask chosen at the build edits §2.27¶5 and §2.28¶8 in the
+  same change.) The run walk reads the stored item through a NON-PASS accessor (facts.h's `_stated` pattern), so the
+  listing's `used` column is today's. CHECKS: the req.c item tests (tests/lookaround: the L1-L3 corpora and the D27
+  cell's declared tables); the FIVE sabotage rows anchored in the code RM-7 moves, each RE-ANCHORED (SAB_FILE
+  src/facts/desc.c, SAB_BEFORE text) in the same commit as the move: S3372, S3373, S3378 (`rb_look_item`), S3376
+  (`rb_ctx_item`), S3377 (`rb_zero_look_pos`, the item's kind test); all SAB_SUITES=harness on
+  tests/litscan/spanarms.rxt; `scripts/m6read_check_sab_anchors.py` before delivery (r244 F14). The rows anchored in
+  `req_pres_spans` (C26: S1101, S1102, S3048, S3412) are NOT RM-7's: they bind 2b and (b)1. [CTX-SIDES-PRODUCER]
+  (scheduled) is the same second-reader event: whichever lands first owns this unit and the other joins it. Deletes
+  req.c's private item statics (the three functions move; none stays in req.c).
 - NOT fired, each with its reason. RM-4: branch B moves no K site. RM-2 and P-2: no image form, no NEXT row. Kit RM-1 is
   [CLASS-RUN-SKIP]'s unit, listed in the go as a prerequisite, not a refactor of this go. R-b0: withdrawn (the
   per-entry attach point exists; its four anchors S1101, S1102, S3048, S3412 stay put).
@@ -484,25 +674,37 @@ sweep.py at both bases, `--extra='-e utf8'` and the start arms, the deny arm `-f
 
 ## Units and their landing order (for the go; ids at the go)
 
+Sizes and gates: "Census and size of the build". This section holds each unit's content.
+
 1. Census C-b1, C-E1, C-E2 (report; no code).
-2. RM-5; arch RM-1's iterator; arch RM-7 (pcrec; byte-identical; each separable).
+2. 2a RM-5; 2b the entry-byte accessor; 2c arch RM-1's iterator; 2d arch RM-7 (pcrec; byte-identical; each
+   separable; "Small refactors").
 3. Kit: KR-1's seam event (an `MF_SITE_ABI` step; its reader list found by grep in that change, D94). Kit RM-1 (R-54
    (1) + (3)), after RM-5 (D211): the per-state verdict via `mf_ask`, the walker kind's field with its SCOPING values on
    the ADVANCE site (an `MF_SITE_ABI` step), `pick_skip_states` cut to eligibility + order + cap with the 4 as one named
    UNMEASURED constant and a cited allowlist entry. Whether the two `MF_SITE_ABI` steps are one event (same kit unit)
    and their order against [FLAG-DEMOTE] (next session) is the kit's (register row 47; KR-1, KR-2).
-4. (b)1, pcrec: LC on every presence entry WITHOUT gap alignments (one alignment per position: alternation and
-   repetition, the item's width groups; no bounded variable-width piece). The PF_FACT row (r242 F16; its name chosen
-   at the build): tier DERIVED, DENY mask 0 (as `req_landmark_maxoff`), owner src/facts, inputs `req_whole_run req_set` and RM-7's
-   stored item; so no docs/spec/tuning.md "Facts emptied" line moves (run_facts_checks.sh check 4); a non-zero mask
-   chosen at the build edits every listed flag's "Facts emptied" line (§2.27¶5, §2.28¶8 for the run and byte flags) in
-   the same change. docs/spec/facts_listing.md gains the row's §4.1.2 `value` paragraph; its `used` reads `no` (stating
-   a span to the kit never sets it, §4.1¶2). Stated on the PRE entries with the MFPRES append, check 7's extension and
-   fixtures (H7), and a `--harness=` lever that withholds the statement (D195; no public bit). Program bytes move where
+4. (b)1, pcrec: LC on every presence entry WITHOUT gap alignments (one alignment per position and per lookbehind
+   width group: alternation and repetition, the item's width groups, walls and unbounded pieces ending the map,
+   negative lookbehinds constraining nothing, the alignment cap with its named UNMEASURED constant and allowlist
+   entry (H1 "THE BOUNDS"); no bounded variable-width piece that moves a context byte: those entries
+   are the "gap" bucket of LC IS NOT STATED). The PF_FACT row (r242 F16; its name chosen at the build): epoch 2 (as
+   `req_landmark_maxoff`), kind PF_DERIVED, DENY mask 0 (as `req_landmark_maxoff`), owner src/facts, depends
+   `req_whole_run req_set` and RM-7's stored item; so no docs/spec/tuning.md "Facts emptied" line moves
+   (run_facts_checks.sh check 4); a non-zero mask chosen at the build edits every listed flag's "Facts emptied" line
+   (§2.27¶5, §2.28¶8 for the run and byte flags) in the same change. docs/spec/facts_listing.md gains the row's §4.1.2
+   `value` paragraph; its `used` reads `no` (stating a span to the kit never sets it, §4.1¶2), which holds ONLY because
+   `req_pres_spans` reads LC through a NON-PASS accessor (`pcrec_fact_<lc>_stated`, facts.h's B3a pattern beside
+   `pcrec_fact_req_set_stated`), and LC's derivation reads RM-7's item the same way (r244 F4). Stated on the PRE
+   entries with the MFPRES append, check 7's extension and its (b)1 fixtures (H7), and a `--harness=` lever that
+   withholds the statement (D195; no public bit). The entry's readers (H7 "PCREC'S OWN READERS") read through 2b's
+   accessor; the MFWSTMT content move is named in the commit. Checks that bind: C26's rows (S1101, S1102, S3048,
+   S3412, anchored in `req_pres_spans`), the (b)1 sabotage rows (tagged below). Program bytes move where
    the kit renders the check: D207 (B) re-pin at the same abi; an abi step only if a stamp, interface or SCAFFOLDING
    byte moves (the kit's render states which, D207; READY-12). None planned (H10).
-5. (b)2, pcrec: the gap alignments (a bounded variable-width piece on either side of the position), separately gated
-   because it carries T-WIN's K > 0 risk.
+5. (b)2, pcrec: the gap alignments (a bounded variable-width piece on either side of the position; the
+   alignment cap now counts their width groups too), separately gated because it carries T-WIN's K > 0 risk. Lands the (b)2 fixtures
+   and sabotage rows (tagged below); the D27 author's T-WIN rows land here.
 6. E wiring: arch RM-1's membership accessor and the walker kind's `forward-seed` value (the kit's value event, KR-2);
    the kit's per-state verdict admits seed states under R-54 (2)'s evidence.
 
@@ -510,11 +712,13 @@ sweep.py at both bases, `--extra='-e utf8'` and the start arms, the deny arm `-f
 
 - RM-5: the two inline pure-stay tests (`pick_skip_states`' count, `cand_from_escapes`).
 - Arch RM-1: the three joiners' hand row x atom loops (`unanch_start`, `reseed_cell_accepts`, precondition (8)).
-- Arch RM-7: req.c's private item statics.
+- Arch RM-7: req.c's private item statics (`rb_look_item`, `rb_ctx_item`, `rb_zero_look_pos` move to desc.c).
+- The entry-byte accessor: the nine inline `term[0]` reads of an entry's byte and the two inline run-vs-member layout
+  tests.
 - Kit RM-1: the 192 rule (`bestcnt = 191`) leaves pcrec for the kit's row; the three bare 4 literals become one named
   constant. NOT deleted: `pick_skip_states` (D211 DIS-3 keeps eligibility, order and cap). flipcand_arch's "What is
-  deleted" first bullet still says it leaves: reported for the arch note's owner, aligned at the landing of rev 2.
-- Prevented: a second left-context producer (LC reads D168's item); a second per-offset path (LC is R-53's FACT shape,
+  deleted" first bullet still says it leaves: reported for the arch note's owner, aligned by the manager at the landing of rev 2.1.
+- Prevented: a second left-context producer (LC reads D168's item; H1 "WHY LC IS NOT A SECOND PRODUCER"); a second per-offset path (LC is R-53's FACT shape,
   per-offset byte sets at a candidate, placed at negative offsets: KR-1 (1) asks whether it is R-53's statement read
   as a check, so the kit has one statement path).
 - Withdrawn before building: rev 1's R-b0 constructor; rev 1's MFWSTMT append; rev 1's separate SEED fact.
@@ -532,7 +736,11 @@ sweep.py at both bases, `--extra='-e utf8'` and the start arms, the deny arm `-f
   Subject edges: the entry at index < w (`z`, `bcz` for `(?<=abc)z`); a start offset inside the context (`abcz` from
   1, 2, 3); a context read below `lo` but at or above 0. Expectations are libpcre2's via tests/lib/p2gen.py, landed as
   .rxt rows (one per distinct shape) with the pin regeneration and the `AXES="--engine=dfa"` refusal check. The D27
-  spec-first author writes T-WIN at the (b) build (manager's ruling, r242).
+  spec-first author writes T-WIN at the (b) build (manager's ruling, r242); its brief adds the two shape classes r244
+  found outside T-WIN's alphabet (r244 recommendation): an UNBOUNDED piece or a WALL between the landmark and its
+  context (`(?<=ab)x*dq`, `(?<=ab)x+dqq`, `(ab)(?i:\1)dq`, `(a|bc)\1yd`, `(?<=ab)(x?)(?1)dq`, `dx*(?<=ad|zdx)`), and a
+  MIXED positive/negative lookbehind entry (`(?<=ab)d|(?<!x)d`, `(?<=ab)d|(?<!x)yd`); and one row per piece kind of H1
+  "WHERE A MAP ENDS" (the rev 2.1 witness table's B rows).
 - T-RESTART (the restart rule). The restart theory's bounded check (checkers_model/restart: `rscheck.py` against
   `rsoracle.c`), extended with LC as a filter on the NEXT row's hits. It asserts, at every rejected hit, that no true
   and no empty-past match has an occurrence of any position of the entry there (H2's two bullets), and that the answer
@@ -548,33 +756,45 @@ sweep.py at both bases, `--extra='-e utf8'` and the start arms, the deny arm `-f
 
 Each names its witness, its SUBJECT and its detector; each witness must reach its site ([MECH-REACH]; `REACH_ONLY=1
 bash tests/mech/run_sabotage_matrix.sh`), anchors re-checked by `scripts/m6read_check_sab_anchors.py`. Answer-red rows
-land their subject as a .rxt row if the corpus lacks one.
-- `lc-one-branch` (F1): LC from one position of the entry. `(?<=ab)d|xd` on "xd" (libpcre2 0 2).
-- `lc-right-gap-wmin` (F2): a right-side gap taken at its minimum width. `dx?(?<=ad|zdx)` on "zdx" (1 3).
-- `lc-relative-to-restart`: LC computed relative to the restart (entry - K). `(?<=ab)c?d` on "abd" (2 3).
-- `lc-gap-wmax-only`: the gap union takes only the widest group. `(?<=ab)c?d` on "abd" (2 3).
-- `lc-gap-wmin-only`: only the narrowest group. `(?<=ab)c?d` on "abcd" (2 4).
-- `lc-offset-shift`: the item placed one offset left. `(?<=abc)z` on "abcz" (3 4) and "xabcz" (4 5).
-- `lc-keep-free-position`: a position some alignment leaves free is kept. `(?<=ab)c?d` on "abd" (2 3), "xabd" (3 4).
-- `lc-hull-marked-exact`: a union position crosses marked exact. REACH-only for answers (a filter cannot red); its
-  detector is check 7's `(?<=ab)c?d` fixture (`ctx_exact` 0).
-- `lc-cut-silent`: positions past 8 dropped with `ctx_cut` 0. Detector: check 7's `(?<=abcdefghij)z` fixture (cut 2).
-- `lc-trace-insert`: an MFPRES field inserted, not appended. Detector: run_deleg_sites.sh CHECK 7 (rev 1 said check
-  5).
-- `lc-core-off`: pcrec states the context outside the CORE (a read outside the subject passes). A weaker filter cannot
+land their subject as a .rxt row if the corpus lacks one. EACH IS TAGGED WITH THE UNIT THAT LANDS IT (r244 F6): a
+row lands with the first unit that states its witness's LC.
+- [(b)1] `lc-one-branch` (r242 F1): LC from one position of the entry. `(?<=ab)d|xd` on "xd" (libpcre2 0 2).
+- [(b)1] `lc-unbounded-min-width` (r244 F1): an unbounded piece read at its minimum width instead of ending the map.
+  `(?<=ab)x*dq` on "abxdq" (2 5); red 705 in the rev 2.1 drill (A1-sab, both engines).
+- [(b)1] `lc-wall-read-through` (r244 F1): a backreference read as its group's bytes instead of a wall.
+  `(ab)(?i:\1)dq` on "abaBdq" (0 6); red 39 (A6-sab).
+- [(b)1] `lc-negative-skipped` (r244 F2): the negative-lookbehind alternative skipped as if absent.
+  `(?<=ab)d|(?<!x)yd` on "yd" (0 2); red 79,788 (C2-sab).
+- [(b)1] `lc-offset-shift`: the item placed one offset left. `(?<=abc)z` on "abcz" (3 4) and "xabcz" (4 5).
+- [(b)1] `lc-hull-marked-exact`: a union position crosses marked exact. REACH-only for answers (a filter cannot red);
+  its detector is check 7's GAP-FREE hull fixture `(?<=ab)d|xd` (`ctx_exact` 0); at (b)2 the `(?<=ab)c?d` fixture
+  joins it.
+- [(b)1] `lc-cut-silent`: positions past 8 dropped with `ctx_cut` 0. Detector: check 7's `(?<=abcdefghij)z` fixture
+  (cut 2).
+- [(b)1] `lc-trace-insert`: an MFPRES field inserted, not appended. Detector: run_deleg_sites.sh CHECK 7 (rev 1 said
+  check 5).
+- [(b)2] `lc-right-gap-wmin` (r242 F2): a right-side gap taken at its minimum width. `dx?(?<=ad|zdx)` on "zdx" (1 3).
+- [(b)2] `lc-relative-to-restart`: LC computed relative to the restart (entry - K). `(?<=ab)c?d` on "abd" (2 3).
+- [(b)2] `lc-gap-wmax-only`: the gap union takes only the widest group. `(?<=ab)c?d` on "abd" (2 3).
+- [(b)2] `lc-gap-wmin-only`: only the narrowest group. `(?<=ab)c?d` on "abcd" (2 4).
+- [(b)2] `lc-keep-free-position`: a position some alignment leaves free is kept. `(?<=ab)c?d` on "abd" (2 3), "xabd"
+  (3 4).
+- [(b)1] `lc-core-off`: pcrec states the context outside the CORE (a read outside the subject passes). A weaker filter cannot
   red an answer: REACH-only with a counting witness (`(?<=abc)z` on "bcz", the entry at index < w), planted on pcrec's
   STATEMENT. The kit's render of the bounds test is the kit's own row; a render with none reads s[-1], which `make
   asan` detects (KR-1 asks the kit to name its row).
 - Rev 1's `lc-union-into-set` is WITHDRAWN: LC's union lives in its own derivation, never in the walk's shared run
   state (`RbRuns`), so no union position can meet the run's sets and the row has no site.
-- `stay-primitive-neighbour` (RM-5): the pure-stay primitive answers for the wrong state. Two directions, two
+- [2a] `stay-primitive-neighbour` (RM-5): the pure-stay primitive answers for the wrong state. Two directions, two
   detectors (SAB_SUITES both): (i) the real state is no longer chosen, so no table: test-codegen's `.*=.*` presence
   fixture (tests/codegen/run_codegen_tests.sh, `-fno-scan-edge`); (ii) a table for the wrong state, wrong skips: a NEW
   .rxt row `.*=.*` on "x\na=b" (r242's splice: control and libpcre2 `2 5`, the spliced reverse stay table no match).
-- `seed-kind-all` (E): every state stated `forward-seed`. Any eligible state's skip is sound (D11), so this row can
+- [6] `seed-kind-all` (E): every state stated `forward-seed`. Any eligible state's skip is sound (D11), so this row can
   never red an answer: its detector is a test-codegen STRUCTURAL fixture (a non-seed self-loop state on 32-191 bytes
   emits NO `_stay` table; the concrete pattern is fixed with R-54's seed threshold).
-- Arch RM-1's three: `seedit-unanch-rows`, `seedit-reseed-live`, `seedit-pre8-s1g` (above).
+- [2c] Arch RM-1's three: `seedit-unanch-rows` (REACH-ONLY, r244 F7), `seedit-reseed-live`, `seedit-pre8-s1g`
+  (REACH-ONLY) ("Small refactors").
+- [2d] RM-7 adds no row; it RE-ANCHORS S3372, S3373, S3376, S3377, S3378 ("Small refactors").
 
 ## Kit requests drafted (the manager files them; this lane writes none into memfn/docs/)
 
@@ -647,8 +867,8 @@ KR-2 (amendment to R-54, pcrec's statement for its first consumer; the manager f
 |---|---|
 | 10 ([MEMFN-UNBOUNDED-SPANS]) | NOT fired: 8 context positions cross; fires only if C-b1 counts a mover needing more |
 | 21, 30, 24 | NOT fired: branch B moves no K site (RM-4 off) |
-| 40 (`kit_pres_picks`) | carried: every entry has its own context, so a pick moves nothing (KR-1 (3)) |
-| 47 (one deny mechanism at the seam) | MET by two `MF_SITE_ABI` layout events (KR-1; kit RM-1's walker-kind field), NOT CARRIED by them unless the kit rides it (the kit's call); serialised against [FLAG-DEMOTE], next session (KR-1 (5)) |
+| 40 (`kit_pres_picks`) | NOT CARRIED here (the arch note's label: a kit row): it is CARRIED TO the kit as KR-1 (3); pcrec's side needs nothing, since every entry carries its own context and a pick moves no context (r244 F12) |
+| 47 (one deny mechanism at the seam) | FIRES on branch B (the arch note's label, conditional on branch B, which this design takes): the layout events are KR-1's seam step and kit RM-1's walker-kind field, serialised against [FLAG-DEMOTE] (next session). THE DEFAULT this design builds to: TWO separate `MF_SITE_ABI` events (KR-1's at unit 3 with the kit's (b) seam, kit RM-1's with the M2.1 delegation); one event only if the kit answers KR-1 (5) so (r244 F12) |
 | 52 (pure stay) | FIRED: RM-5 lands before kit RM-1 (D211) |
 | H-SITES | FIRES at KR-1 (branch B adds a site term, a cross-part event with the kit); rides with it |
 | A-KIND | NOT carried: the walker kind is its own field, not an `MF_SK_*` value (D211 DIS-5 (ii)) |
@@ -679,7 +899,7 @@ and H10 (no stamp): decided above. H12 (pcrec's consumer of the reply): decided 
 read by `pick_skip_states` (eligibility + order + cap). H3, H4, H5, H11: MOOT (image form not designed; trigger C-E2
 plus the owner's lean first).
 
-## Answer witnesses (rev 2's rule on the real emitted rx.c)
+## Answer witnesses (the rule on the real emitted rx.c)
 
 Method: r242's soundness drill. Each pattern compiled by the built compiler at T (`build/pcrec -p rx --features all`),
 its PRE site's hit (the memchr statement expression or `rx_reqrun`) wrapped in an LC loop by `splice.py` (a failing
@@ -716,6 +936,52 @@ MANDATORY-position LCs of `(?<=ab)dyd|xd`, (-1 {b,x}) and (-1 {x,y}), both 0 dif
 claim family (`tools/twin.py`: 84 patterns `(?<=L)G(P)`, libpcre2 anchored at every start, the rule coded per width):
 84 claims, 0 violations (twin.log). r242's held splices (K 0/1/2/4, RUN, VM RUN re-entry, unequal lookbehind
 alternatives, UTF-8) are unchanged by rev 2: on those single-position entries the rule reduces to rev 1's.
+
+REV 2.1 (lane flipdes21, r244 F1/F2 and lesson 1: one witness per piece kind the rule's text did not name). Same
+method and the same splice tool (r244's soundness critic's `splice.py`, `lc.py`, `cmpdrv.c`, copied and repointed at
+this lane's build of its worktree, src identical to 8d086dcd2; `cmpdrv.c` and the driver gained a passing callout stub,
+and `~` in a subject line stands for a newline). Each LC hand-derived from H1's rev 2.1 text, relative to the landing
+entry the artifact's PRE site returns (read from the emitted rx.c: a `rx_reqrun` run's position 0, or the memchr
+byte). Pools: exhaustive to length 6-8 over the pattern's 4-6 letters plus 3,000 random subjects to length 40, every
+start offset; libpcre2 10.46. Command: `. scripts/tmpdir.sh; python3 -I $PCREC_TMPDIR/scratch/flipdes21/tools/
+drill21.py` (log drill21_final.log there): "cases 39 bad 0 compiles 156"; every control 0 diffs.
+PREMISE (r244 F1, reproduced before editing): `(?<=ab)x*dq` with LC at x*'s minimum width (-1 {b}, -2 {a}): 561 diffs
+on `--engine=dfa` and on `--engine=vm`, minimal "abxdq" (libpcre2 2-5, spliced no match); the critic's own pool
+(`run3.py x1-w0 x2-w0`, seed 9). The rev 2.1 pool (seed 21) gives 705 on both.
+
+| row | kind (desc.c) | pattern | engine | LC (rev 2.1 rule) | spliced diffs | sabotage reading | sabotage diffs (minimal subject) |
+|---|---|---|---|---|---|---|---|
+| A1, A2 | unbounded repeat | `(?<=ab)x*dq` | dfa, vm | empty (ends at -1) | 0, 0 | x* at min width: -1 {b}, -2 {a} | 705, 705 ("abxdq") |
+| A3 | unbounded repeat, rmin 1 | `(?<=ab)x+dqq` (run `xdqq`) | vm | empty | 0 | min width | 3 ("abxxdqq") |
+| A4 | unbounded class repeat | `(?<=ab)[xy]*zd` | dfa | empty | 0 | min width | 384 ("abxzd") |
+| A5 | possessive unbounded | `(?<=ab)x*+yd` | dfa | empty | 0 | min width | 834 ("abxyd") |
+| A6 | backreference (wall) | `(ab)(?i:\1)dq` | vm | empty | 0 | the group's bytes | 39 ("abaBdq") |
+| A7 | backreference (wall) | `(a\|bc)\1yd` | vm | empty | 0 | the first alternative's bytes | 39 ("bcbcyd") |
+| A8 | subroutine call (wall) | `(?<=ab)(x?)(?1)dq` | vm | empty | 0 | the call at width 0 | 79 ("abxxdq") |
+| A9 | unbounded, RIGHT of p | `dx*(?<=ad\|zdx)` | dfa | empty (item not placed) | 0 | x* at width 0: -1 {a} | 44,416 ("zdx") |
+| B1 | `\b` (zero-width) | `(?<=a )\bxd` (run `xd`) | dfa | -1 { }, -2 {a} | 0 | | |
+| B2 | `$` under `(?m)` | `(?m)(?<=ab)$\nd` (run `\nd`) | dfa | -1 {b}, -2 {a} | 0 | | |
+| B3 | `\K` | `(?<=ab)x?\Kdq` | vm | -1 {b,x}, -2 {a,b} | 0 | | |
+| B4 | positive lookahead | `(?<=ab)(?=d)d` | dfa | -1 {b}, -2 {a} | 0 | | |
+| B5 | negative lookahead | `(?<=ab)(?!x)d` | dfa | -1 {b}, -2 {a} | 0 | | |
+| B6 | check callout | `(?<=ab)x?(?C1)dq` | vm | -1 {b,x}, -2 {a,b} | 0 | | |
+| B7 | capture group | `(?<=ab)(x?)dq` | vm | -1 {b,x}, -2 {a,b} | 0 | | |
+| B8 | atomic group | `(?<=ab)(?>x?)d` | dfa | -1 {b,x}, -2 {a,b} | 0 | | |
+| B9 | exact repeat (pow) | `(?<=ab)x{2}dq` (run `xxdq`) | dfa | -1 {b}, -2 {a} | 0 | | |
+| B10 | empty group | `(?<=ab)(?:)d` | dfa | -1 {b}, -2 {a} | 0 | | |
+| B11 | `\G` | `(?<=ab)x?\Gdq` | vm | -1 {b,x}, -2 {a,b} | 0 | | |
+| B12 | possessive bounded | `(?<=ab)x?+dq` | dfa | -1 {b,x}, -2 {a,b} | 0 | | |
+| B13 | lookahead over a gap | `(?<=ab)(?=x?)x?dq` | dfa | -1 {b,x}, -2 {a,b} | 0 | | |
+| B14 | mixed-width UTF-8 class | `(?<=ab)[aé€]d`, `-e utf8` | dfa | -1 {61,A9,AC}, -2 {62,C3,82}, -3 {61,62,E2} | 0 | one-byte width only: -1 {a}, -2 {b}, -3 {a} | 2,531 ("abéd") |
+| C1 | negative lookbehind, mixed | `(?<=ab)d\|(?<!x)d` | dfa | empty | 0 | negative branch skipped: -1 {b}, -2 {a} | 382,957 ("d") |
+| C2 | negative lookbehind, mixed | `(?<=ab)d\|(?<!x)yd` | dfa | -1 {b,y} | 0 | negative branch skipped | 79,788 ("yd") |
+| C3 | negative + positive, one alignment | `(?<!x)(?<=ab)d` | dfa | -1 {b}, -2 {a} | 0 | | |
+| C4 | all-256 position | `(?<=a[\s\S]c)d` | dfa | -1 {c}, -2 all, -3 {a} | 0 | | |
+
+NOT DRILLED, with the reason: a pcrec VARIABLE and a CONSUMING callout (desc.c walls) have no libpcre2 counterpart to
+oracle against; the rule treats them as the drilled walls (A6-A8). `\G` and `\K` compile on the VM only at T (B3, B11
+are VM). The B rows have no sabotage: the wrong reading of a zero-width or transparent kind is "a wall", which is
+sound (a weaker filter), so no reading of them can red.
 
 ## Today numbers (each with its command, at T)
 
