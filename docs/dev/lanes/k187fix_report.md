@@ -60,3 +60,6 @@ on the Linux box (x86 plants).
 Branch lane/k187fix, fix commit 3ccf405bf on 7e62eefe3, report committed after it. Rulings file
 docs/dev/lanes/k187fix_rulings.md was empty at every re-read (no entry applied). Owed items are listed under
 Validation; nothing queued.
+
+STATE: stopped (code, drill, docs and report are complete and committed; heavy validation blocked by the held Mac suite lock, not idled for)
+OWED: test-memfn-simdfloor, test-memfn-stamps, cards.py selftest (Mac, under the lock); Linux legs listed under Validation
