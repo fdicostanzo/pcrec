@@ -27,4 +27,5 @@ Green run: 447.8 s sweep elapsed at `--jobs 8` (765 s wall including the precedi
 Dispatched as the last act on the tip; the `git ls-remote origin 'refs/heads/cloud/armfloor/*'` line is appended to the handoff message. The run is the first axes run that executes the step, so the cloud shard-1 time is the real measurement to read.
 
 ## STATE AT HANDOFF
-Committed on lane/armfloor. Rulings file empty (no R-n applied). OWED: the cloud axes run's verdict (shard 1 time and green). No src/, cli/, lib/, memfn/src/ edits.
+Committed on lane/armfloor. Rulings file empty (no R-n applied). No src/, cli/, lib/, memfn/src/ edits.
+OWED: none (the cloud axes run is dispatched; read its shard-1 time and verdict when it lands).
