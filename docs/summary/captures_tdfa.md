@@ -1,5 +1,5 @@
 # Captures on the DFA: [ENG-TDFA]
-verified: e0da93b6f965d19069f0f7c6718fdf5b8a5b884d 2026-12-15
+verified: 5d7a912857961ea72a4c8a9b509f17088a438d18 2026-12-15
 
 **Goal.** Tags in DFA states: START tags recover a match start in the forward scan (no reverse pass; subsumes
 start landing), CAPTURE tags give submatch extraction so capture-bearing patterns need not route to the VM.
@@ -26,7 +26,7 @@ for U1-U3 only ("fixcap3: go"); U4 waits on pcrec-bench I-187 and a timing rule 
   group-0 helper `emit_group0`. LANDED 0fc9a6b73 (2026-12-15), byte-identical C; r233 READY WITH LISTED FIXES
   (F1 retry-fill hole closed by sabotage row S4538). U4 carries r233 F2 (census gate: every DFA success writes
   group 0 only through the writer) and F10 (emit_compound.c's part-group UNSET fill).
-- U3 the fact, dark: `facts.def` row `group_offsets`, the kind bit derived from it, listing row; artifacts
+- U3 the fact, dark (DELIVERED 2026-12-15, lane/tdfau3 0895b55ed; code review + landing next): `facts.def` row `group_offsets`, the kind bit derived from it, listing row; artifacts
   byte-identical. IN FLIGHT (feature lane tdfau3).
 - U4 the DFA consumer: row 1 reads the fact; answer identity; movers = the manifest's arms; the timing check
   (docs/design/dfa_engine/fixcap_design.md §6) gates the merge. Possibly an abi event if per-group lines read as scaffolding (D207).

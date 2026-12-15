@@ -29179,3 +29179,7 @@ Owner: "flip-verify-home: agree with lean". (b) is built now as a [FLIP-LOSSES] 
 ## 2026-12-15 — flip-flag-budget RULED; FLAG-DEMOTE next session
 
 Owner: "flip-flag-budget: agree with lean. In particular we should do the flag cleanup next session." No public bit at design time; [FLAG-DEMOTE] (GO 2026-11-12 stands: 20 deny flags to test-only levers + one alias) is NEXT SESSION's work. Owner: "Let's move towards a session reset."
+
+## 2026-12-15 17:10 — session 158 close
+
+Done today: U3 (tdfau3) DELIVERED (group_offsets fact, dark; 0 emitted-byte movers; make test red was all its own, re-ran green at c0f80fa41; cloud runs at 92dbb9f46 proven by ls-remote) -> code round + landing next session. Summary tier LANDED (7e62eefe3; r236). [FLIP-LOSSES]: spike, arch note rev 3 accepted (r235, r237), design rev 0 PROPOSED (d2821e351); four owner questions ruled. Kit started on spans (R-54, [CLASS-RUN-SKIP]); kit arch reviews r238 (NOT READY) and r239 (READY WITH FIXES) on its branch; seam items DIS-1..6 are MAIN's to rule next session. Kit S3061: matrix detects; spin real; bt job 200-kit-s3061bt at 08:30 tomorrow, relay. K187 (c): emit_sweep collects compile failures and reds at the end (kit lane k187b; Linux legs owed to me). Next session: [FLAG-DEMOTE] (owner), U3 review + land, DIS rulings, flipcand design critic round. Lessons: a pre-commit gap (summary_lint not staged-checked); a chained worktree merge launched a lane on a conflict; lanes idle on finished runs (three times).

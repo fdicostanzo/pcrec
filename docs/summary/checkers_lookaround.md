@@ -1,5 +1,5 @@
 # Checkers and lookaround on the DFA
-verified: b61b06c292718ea2a193f1891e8399d7766cd900 2026-12-15
+verified: 5d7a912857961ea72a4c8a9b509f17088a438d18 2026-12-15
 
 **State.** [CHECKERS] (the checker mechanism shared with the predicate language) has landed U1-U3 step 4 (U4 onward unbuilt; U3 step 5, the pinned re-measure, still to do). U3 step 4, the lookaround DEFAULT FLIP, landed 2026-12-14
 (merge 0ee804f35): a capture-free lookaround whose body is also assertion-free, cut-free and reference-free with
@@ -42,7 +42,7 @@ one-byte form was WRONG on `(?<=ab)c?d`) and new (E) skip from every seed state 
 walk-stuck representatives, same answers on 113 patterns; dense cost: 8 of 87 dense wins shrink, 3
 with the peek); (b) recovers ~half the K3 dense loss. REFUTED as tried (a)
 one entry per run; REFUTED in scalar form (d) resumable byte search (SIMD form not measured, D210); (c)
-memchr2/3 WEAK, to [OPT-A]. Owner `flip-recovery-bar`: D186, "discuss the narrowing when or if it occurs first".
+memchr2/3 WEAK, to [OPT-A]. Owner: D186, discuss any narrowing first.
 (E) = first consumer of [CLASS-RUN-SKIP]. Arch note:
-rev 3 ACCEPTED after r235/r237 (docs/design/dfa_engine/flipcand_arch.md). The deny restores both
+rev 3 ACCEPTED after r235/r237 (docs/design/dfa_engine/flipcand_arch.md); design rev 0 PROPOSED, owner questions all ruled. The deny restores both
 losses today.
