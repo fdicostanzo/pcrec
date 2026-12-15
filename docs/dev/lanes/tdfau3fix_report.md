@@ -122,8 +122,24 @@ the cloud mechrows run below.
 
 ## Cloud runs
 
-(filled at dispatch)
+Both dispatched at c4e45cb02 (code and checks final; only this report changes after it), not waited for:
+- `scripts/cloudrun --owner main --kind test --ref c4e45cb02... --name tdfau3fix`:
+  `cloudrun: DONE rc=0 pushed c4e45cb02 -> cloud/main/test/tdfau3fix owner=main kind=test`.
+- `scripts/cloudrun --owner main --kind mechrows --rows S174,S4546,S4547,S4548,S4549,S4550,S4551,S4552,S4553,S4554,S4555 --ref c4e45cb02... --name tdfau3fix`:
+  `cloudrun: DONE rc=0 pushed c4e45cb02 -> cloud/main/mechrows/tdfau3fix.rows.S174_S4546_..._S4555 owner=main kind=mechrows`.
+
+Proof, `git ls-remote origin 'refs/heads/cloud/main/*/tdfau3fix*'`:
+
+    c4e45cb02ec9cfeb56f98332105840e9eb327bb0	refs/heads/cloud/main/mechrows/tdfau3fix.rows.S174_S4546_S4547_S4548_S4549_S4550_S4551_S4552_S4553_S4554_S4555
+    c4e45cb02ec9cfeb56f98332105840e9eb327bb0	refs/heads/cloud/main/test/tdfau3fix
+
+Verdicts arrive as CLOUD-DONE via queuewatch; they are the manager's to read.
 
 ## STATE AT HANDOFF
 
-(filled at handoff)
+STATE: delivered. Every r240 FIX-NOW and DOC item applied as ruled; no ruling had to be redesigned; STOP rule not
+hit (0 emitted-byte and 0 listing movers vs lane/tdfau3). Rulings file `tdfau3fix_rulings.md` read at every
+checkpoint: empty, last ruling applied: none. Sabotage ids used: S4552-S4555 (last used S4555; next free in the
+tdfau3 range: S4556). OWED (the manager's, at merge): the two cloud verdicts above. Not done here, as ruled:
+CHECKS-4 (iii) NOTED; F10/F11 are plan notes; row (10)'s `deliver_from` clause and the composition listing are
+U4's; U4's re-sizing and r240's guide lessons are the manager's.
