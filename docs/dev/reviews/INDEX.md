@@ -161,3 +161,4 @@ Older entries: NOTES.md "Index entries moved out of CLAUDE.md" sections, and the
 - 2026-12-15 r236 sumtier (code, sized: two critics): summary tier + lint + FRESH + 4 pilots — READY WITH LISTED FIXES (ACC-1..13 accuracy, LINT-1/4/5/6) — 2026-12-15-r236-sumtier.md
 - 2026-12-15 r237 flipcand2 (arch re-check): flipcand_arch.md rev 2 — NOT READY, close (N-1..N-10 FIX-NOW; rev 3 held on negspan-design) — 2026-12-15-r237-flipcand2.md
 - 2026-12-15 r238 memfn-spans (arch): R-53 k=1 + R-54 spans architecture note (docs/design/spans_arch.md) — NOT READY, revise (F1-F22, F24-F29 FIX-NOW; DIS-1..5 listed for main) — 2026-12-15-r238-memfn-spans.md
+- 2026-12-15 r239 memfn-spans2 (arch re-check): spans_arch.md rev 2 — READY WITH LISTED FIXES (47 items, effort S; DIS-6 reads_table added, DIS-4/5 re-posed; G5 RM-1 scoping fact) — 2026-12-15-r239-memfn-spans2.md

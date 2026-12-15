@@ -1,0 +1,12 @@
+S01_skip_states_off	0	src/gen/emit_dfa.c	1	5509	static int pick_skip_states(const Dfa *d, int exclude, int out[4])
+S227_scan_edge_entry_s0_only	0	src/gen/emit_dfa.c	1	15047	static void emit_scan_loop(StrBuf *c, const DfaForm *f)
+S4063_reverse_dead_entry_dropped	0	src/gen/emit_dfa.c	1	15006	static void emit_scan_loop(StrBuf *c, const DfaForm *f)
+S4130_no_resolve_floor_is_search_from	0	src/gen/emit_dfa.c	1	14512	static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
+S4252_edge_never_folds	0	src/gen/emit_dfa.c	1	14648	static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
+S524_c12_memchr_returns	0	src/gen/emit_dfa.c	1	7911	void pcrec_emit_find(StrBuf *c, const char *ind, const PcrecFind *f)
+S614_r4h_stay_view_bound_dropped	0	src/gen/emit_dfa.c	1	10556	static void dir_fwd_skip(StrBuf *c, const DfaForm *f, int K, const char *kw)
+S615_r4h_edge_unbounded_loop_unbounded	0	src/gen/emit_dfa.c	1	14325	static PcrecAdvance edge_advance(const DfaForm *f, int head, const char *test, int span)
+S678_m6_adv_member_ignores_term	0	src/gen/memfn_sites.c	1	1055	static const char *adv_member(void *u, uint32_t term, const char *byte_expr)
+S680_m6_vmstride_cap_dropped	0	src/gen/emit_vm.c	1	4961	static PcrecAdvance vm_span_advance(Vm *v, const uint8_t (*seq)[32],
+S72_reverse_skip_blind_sfound	0	src/gen/emit_dfa.c	1	10585	static void dir_rev_skip(StrBuf *c, const DfaForm *f, int K, const char *kw)
+S78_skip_decline_removed	0	src/gen/emit_dfa.c	1	5537	static int pick_skip_states(const Dfa *d, int exclude, int out[4])
