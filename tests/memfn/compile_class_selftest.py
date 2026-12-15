@@ -24,6 +24,7 @@ import os, stat, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'scripts'))
 sys.path.insert(0, os.path.join(HERE, '..', 'lib'))
+import pcrec_tmproot  # noqa: E402,F401  roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 import emit_sweep as es   # noqa: E402
 
 STUBS = {   # name -> (shell body, expected verdict)

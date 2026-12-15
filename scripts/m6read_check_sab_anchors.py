@@ -338,7 +338,9 @@ def arm_runners():
     runs = {}
     narms = 0
     for m in ARM_BLOCK.finditer(open(mp, errors="replace").read()):
-        if "score_arm " not in m.group(2):
+        # an arm scores through score_arm or a scorer built on it (score_g2pres, lane fixreds:
+        # the g2pres arms' wrapper that refuses a recorder-wall kill as a detection)
+        if not re.search(r"^[^#\n]*\bscore_(?:arm|g2pres) ", m.group(2), re.M):
             continue
         narms += 1
         todo = [(c, set()) for c in re.findall(DEFAULT_CALL % "tree", m.group(2), re.M)]
