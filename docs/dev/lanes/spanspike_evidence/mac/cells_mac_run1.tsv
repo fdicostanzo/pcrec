@@ -1,0 +1,111 @@
+machine	cell	role	subject	arm	forms	matches	hash	answer	med_ns	min_ns	max_ns	ns_per_B	ratio_vs_T	cyc_per_pass	ins_per_pass
+mac	hb	C1-loss	t-1m:syn	T	F1:table	0	14650fb0739d0383	ok	326254.4	325467.5	330414.2	0.3111	1.000	-	-
+mac	hb	C1-loss	t-1m:syn	D	F1:table	0	14650fb0739d0383	ok	2299875.0	2295375.0	2330458.3	2.1933	7.049	-	-
+mac	hb	C1-loss	t-1m:syn	Tb	F1:table	0	14650fb0739d0383	ok	326378.7	325639.1	336236.7	0.3113	1.000	-	-
+mac	hb	C1-loss	t-1m:syn	N	F1:stay-range	0	14650fb0739d0383	ok	325875.7	325544.4	326928.6	0.3108	0.999	-	-
+mac	hb	C1-loss	t-1m:syn	M	F1:table(M n/a)	0	14650fb0739d0383	ok	326562.1	325378.7	328479.3	0.3114	1.001	-	-
+mac	hb	C1-loss	t-1m:syn	W	F1:swar-sign	0	14650fb0739d0383	ok	40733.0	40714.5	41453.3	0.0388	0.125	-	-
+mac	hb	C1-loss	t-1m:syn	WT	F1:wt	0	14650fb0739d0383	ok	224661.2	224109.8	227386.2	0.2143	0.689	-	-
+mac	hb	C1-loss	t-1m:syn	R8	F1:step8+swar	0	14650fb0739d0383	ok	40736.5	40707.4	41353.8	0.0388	0.125	-	-
+mac	hb	C1-loss	t-1m:syn	R16	F1:step16+swar	0	14650fb0739d0383	ok	40940.0	40725.9	47872.8	0.0390	0.125	-	-
+mac	hb	C1-loss	t-1m:syn	R32	F1:step32+swar	0	14650fb0739d0383	ok	40750.9	40723.1	40899.6	0.0389	0.125	-	-
+mac	qd	C1-loss+win	t-1m:syn	T	F1:table,F1:table	4067	d077d93aabdea6f6	ok	590255.3	584932.6	663898.9	0.5629	1.000	-	-
+mac	qd	C1-loss+win	t-1m:syn	D	F1:table,F1:table	4067	d077d93aabdea6f6	ok	3838200.0	3834666.7	3873133.3	3.6604	6.503	-	-
+mac	qd	C1-loss+win	t-1m:syn	Tb	F1:table,F1:table	4067	d077d93aabdea6f6	ok	593204.3	589808.5	595117.0	0.5657	1.005	-	-
+mac	qd	C1-loss+win	t-1m:syn	N	F1:neq2,F1:neq2	4067	d077d93aabdea6f6	ok	710859.0	709679.5	720730.8	0.6779	1.204	-	-
+mac	qd	C1-loss+win	t-1m:syn	M	F1:memchr2,F1:memchr2	4067	d077d93aabdea6f6	ok	323994.2	323694.1	328305.9	0.3090	0.549	-	-
+mac	qd	C1-loss+win	t-1m:syn	W	F1:swar-eq2,F1:swar-eq2	4067	d077d93aabdea6f6	ok	352666.7	352237.2	356916.1	0.3363	0.597	-	-
+mac	qd	C1-loss+win	t-1m:syn	WT	F1:wt,F1:wt	4067	d077d93aabdea6f6	ok	504300.0	503790.0	508680.0	0.4809	0.854	-	-
+mac	qd	C1-loss+win	t-1m:syn	R8	F1:step8+memchr2,F1:step8+memchr2	4067	d077d93aabdea6f6	ok	335042.7	334551.5	336012.1	0.3195	0.568	-	-
+mac	qd	C1-loss+win	t-1m:syn	R16	F1:step16+memchr2,F1:step16+memchr2	4067	d077d93aabdea6f6	ok	342875.8	342037.3	344602.5	0.3270	0.581	-	-
+mac	qd	C1-loss+win	t-1m:syn	R32	F1:step32+memchr2,F1:step32+memchr2	4067	d077d93aabdea6f6	ok	356135.5	355567.7	359837.7	0.3396	0.603	-	-
+mac	qd	C1-loss+win	t-tail-txt-1m:syn	T	F1:table,F1:table	0	14650fb0739d0383	ok	325721.9	325479.3	329538.5	0.3106	1.000	-	-
+mac	qd	C1-loss+win	t-tail-txt-1m:syn	D	F1:table,F1:table	0	14650fb0739d0383	ok	3708466.7	3689066.7	3730333.3	3.5367	11.385	-	-
+mac	qd	C1-loss+win	t-tail-txt-1m:syn	Tb	F1:table,F1:table	0	14650fb0739d0383	ok	326159.8	325467.5	328929.0	0.3111	1.001	-	-
+mac	qd	C1-loss+win	t-tail-txt-1m:syn	N	F1:neq2,F1:neq2	0	14650fb0739d0383	ok	489531.0	488589.3	491840.7	0.4669	1.503	-	-
+mac	qd	C1-loss+win	t-tail-txt-1m:syn	M	F1:memchr2,F1:memchr2	0	14650fb0739d0383	ok	61145.1	61048.0	61911.1	0.0583	0.188	-	-
+mac	qd	C1-loss+win	t-tail-txt-1m:syn	W	F1:swar-eq2,F1:swar-eq2	0	14650fb0739d0383	ok	103127.0	102372.0	104219.2	0.0983	0.317	-	-
+mac	qd	C1-loss+win	t-tail-txt-1m:syn	WT	F1:wt,F1:wt	0	14650fb0739d0383	ok	224654.5	224195.1	226848.4	0.2142	0.690	-	-
+mac	qd	C1-loss+win	t-tail-txt-1m:syn	R8	F1:step8+memchr2,F1:step8+memchr2	0	14650fb0739d0383	ok	63679.4	63574.4	64168.4	0.0607	0.196	-	-
+mac	qd	C1-loss+win	t-tail-txt-1m:syn	R16	F1:step16+memchr2,F1:step16+memchr2	0	14650fb0739d0383	ok	61187.4	61001.1	61938.8	0.0584	0.188	-	-
+mac	qd	C1-loss+win	t-tail-txt-1m:syn	R32	F1:step32+memchr2,F1:step32+memchr2	0	14650fb0739d0383	ok	61363.2	61056.5	61503.9	0.0585	0.188	-	-
+mac	js	C2-scan	t-1m:syn	T	F1:table	0	14650fb0739d0383	ok	2346750.0	2337083.3	2364916.7	2.2380	1.000	-	-
+mac	js	C2-scan	t-1m:syn	D	F1:table	0	14650fb0739d0383	ok	3125611.1	3117944.4	3563611.1	2.9808	1.332	-	-
+mac	js	C2-scan	t-1m:syn	Tb	F1:table	0	14650fb0739d0383	ok	2313166.7	2299333.3	2318666.7	2.2060	0.986	-	-
+mac	js	C2-scan	t-1m:syn	N	F1:neq3	0	14650fb0739d0383	ok	4315076.9	4286461.5	4388769.2	4.1152	1.839	-	-
+mac	js	C2-scan	t-1m:syn	M	F1:memchr3	0	14650fb0739d0383	ok	4671333.3	4645416.7	4979166.7	4.4549	1.991	-	-
+mac	js	C2-scan	t-1m:syn	W	F1:swar-eq3	0	14650fb0739d0383	ok	2345208.3	2334125.0	2375956.5	2.2366	0.999	-	-
+mac	js	C2-scan	t-1m:syn	WT	F1:wt	0	14650fb0739d0383	ok	2746750.0	2738650.0	2766190.5	2.6195	1.170	-	-
+mac	js	C2-scan	t-1m:syn	R8	F1:step8+memchr3	0	14650fb0739d0383	ok	3152222.2	3142611.1	3197444.4	3.0062	1.343	-	-
+mac	js	C2-scan	t-1m:syn	R16	F1:step16+memchr3	0	14650fb0739d0383	ok	2651809.5	2626952.4	2678619.0	2.5290	1.130	-	-
+mac	js	C2-scan	t-1m:syn	R32	F1:step32+memchr3	0	14650fb0739d0383	ok	2399000.0	2387043.5	2495869.6	2.2879	1.022	-	-
+mac	slp	C2-scan	t-1m:syn	T	F1:table,F2:table,F2:table,F2:table,F2:table,F2:table,F2:table	0	14650fb0739d0383	ok	863741.9	861109.4	880515.6	0.8237	1.000	-	-
+mac	slp	C2-scan	t-1m:syn	D	F1:table,F2:table,F2:table,F2:table,F2:table,F2:table,F2:table	0	14650fb0739d0383	ok	2806950.0	2799950.0	2814650.0	2.6769	3.250	-	-
+mac	slp	C2-scan	t-1m:syn	Tb	F1:table,F2:table,F2:table,F2:table,F2:table,F2:table,F2:table	0	14650fb0739d0383	ok	843666.7	840454.5	892666.7	0.8046	0.977	-	-
+mac	slp	C2-scan	t-1m:syn	N	F1:neq4,F2:neq2,F2:neq2,F2:table(N n/a),F2:table(N n/a),F2:neq2,F2:neq2	0	14650fb0739d0383	ok	2957421.1	2928736.8	3332555.6	2.8204	3.424	-	-
+mac	slp	C2-scan	t-1m:syn	M	F1:table(M n/a),F2:memchr2,F2:memchr2,F2:table(M n/a),F2:table(M n/a),F2:memchr2,F2:memchr2	0	14650fb0739d0383	ok	862784.6	852692.3	869444.4	0.8228	0.999	-	-
+mac	slp	C2-scan	t-1m:syn	W	F1:wt(W n/a),F2:swar-eq2,F2:swar-eq2,F2:wt(W n/a),F2:wt(W n/a),F2:swar-eq2,F2:swar-eq2	0	14650fb0739d0383	ok	1229911.1	1219644.4	1234577.8	1.1729	1.424	-	-
+mac	slp	C2-scan	t-1m:syn	WT	F1:wt,F2:wt,F2:wt,F2:wt,F2:wt,F2:wt,F2:wt	0	14650fb0739d0383	ok	1229933.3	1216200.0	1244911.1	1.1730	1.424	-	-
+mac	slp	C2-scan	t-1m:syn	R8	F1:step8+wt,F2:step8+memchr2,F2:step8+memchr2,F2:step8+wt,F2:step8+wt,F2:step8+memchr2,F2:step8+memchr2	0	14650fb0739d0383	ok	1163166.7	1157125.0	1173958.3	1.1093	1.347	-	-
+mac	slp	C2-scan	t-1m:syn	R16	F1:step16+wt,F2:step16+memchr2,F2:step16+memchr2,F2:step16+wt,F2:step16+wt,F2:step16+memchr2,F2:step16+memchr2	0	14650fb0739d0383	ok	1061773.6	1052807.7	1075396.2	1.0126	1.229	-	-
+mac	slp	C2-scan	t-1m:syn	R32	F1:step32+wt,F2:step32+memchr2,F2:step32+memchr2,F2:step32+wt,F2:step32+wt,F2:step32+memchr2,F2:step32+memchr2	0	14650fb0739d0383	ok	957982.5	947034.5	964210.5	0.9136	1.109	-	-
+mac	lar	C4-loss	t-hyb-logline-16k:syn	T	F3:table,F4:table	1	9a39e000c4f88552	ok	15189.1	15148.6	15399.1	0.9271	1.000	-	-
+mac	lar	C4-loss	t-hyb-logline-16k:syn	D	F3:table,F4:table	1	9a39e000c4f88552	ok	15160.3	15136.5	15214.4	0.9253	0.998	-	-
+mac	lar	C4-loss	t-hyb-logline-16k:syn	Tb	F3:table,F4:table	1	9a39e000c4f88552	ok	10249.5	10240.7	10365.1	0.6256	0.675	-	-
+mac	lar	C4-loss	t-hyb-logline-16k:syn	N	F3:neq1,F4:neq1	1	9a39e000c4f88552	ok	10256.2	10235.9	10315.5	0.6260	0.675	-	-
+mac	lar	C4-loss	t-hyb-logline-16k:syn	M	F3:memchr1,F4:memchr1	1	9a39e000c4f88552	ok	712.8	711.5	719.8	0.0435	0.047	-	-
+mac	lar	C4-loss	t-hyb-logline-16k:syn	W	F3:swar-eq1,F4:swar-eq1	1	9a39e000c4f88552	ok	2288.1	2281.6	2292.4	0.1397	0.151	-	-
+mac	lar	C4-loss	t-hyb-logline-16k:syn	WT	F3:wt,F4:wt	1	9a39e000c4f88552	ok	6896.8	6883.6	8544.0	0.4209	0.454	-	-
+mac	lar	C4-loss	t-hyb-logline-16k:syn	R8	F3:step8+memchr1,F4:step8+memchr1	1	9a39e000c4f88552	ok	718.4	716.5	723.0	0.0438	0.047	-	-
+mac	lar	C4-loss	t-hyb-logline-16k:syn	R16	F3:step16+memchr1,F4:step16+memchr1	1	9a39e000c4f88552	ok	728.4	725.3	732.9	0.0445	0.048	-	-
+mac	lar	C4-loss	t-hyb-logline-16k:syn	R32	F3:step32+memchr1,F4:step32+memchr1	1	9a39e000c4f88552	ok	729.7	729.5	736.0	0.0445	0.048	-	-
+mac	pwd	C4-loss	t-evil-match-60k:syn	T	F3:table,F3:table,F3:table,F3:table,F3:table	0	14650fb0739d0383	ok	213976.9	212803.1	253964.4	3.4827	1.000	-	-
+mac	pwd	C4-loss	t-evil-match-60k:syn	D	F3:table,F3:table,F3:table,F3:table,F3:table	0	14650fb0739d0383	ok	212768.3	212346.2	213221.8	3.4630	0.994	-	-
+mac	pwd	C4-loss	t-evil-match-60k:syn	Tb	F3:table,F3:table,F3:table,F3:table,F3:table	0	14650fb0739d0383	ok	203187.3	194554.8	231215.5	3.3071	0.950	-	-
+mac	pwd	C4-loss	t-evil-match-60k:syn	N	F3:neq1,F3:neq1,F3:neq1,F3:neq1,F3:neq1	0	14650fb0739d0383	ok	195014.2	194840.4	195390.1	3.1741	0.911	-	-
+mac	pwd	C4-loss	t-evil-match-60k:syn	M	F3:memchr1,F3:memchr1,F3:memchr1,F3:memchr1,F3:memchr1	0	14650fb0739d0383	ok	159687.9	159216.8	160757.2	2.5991	0.746	-	-
+mac	pwd	C4-loss	t-evil-match-60k:syn	W	F3:swar-eq1,F3:swar-eq1,F3:swar-eq1,F3:swar-eq1,F3:swar-eq1	0	14650fb0739d0383	ok	165477.5	165261.3	165783.8	2.6933	0.773	-	-
+mac	pwd	C4-loss	t-evil-match-60k:syn	WT	F3:wt,F3:wt,F3:wt,F3:wt,F3:wt	0	14650fb0739d0383	ok	183800.0	183536.7	186410.0	2.9915	0.859	-	-
+mac	pwd	C4-loss	t-evil-match-60k:syn	R8	F3:step8+memchr1,F3:step8+memchr1,F3:step8+memchr1,F3:step8+memchr1,F3:step8+memchr1	0	14650fb0739d0383	ok	160811.0	160633.7	161000.0	2.6174	0.752	-	-
+mac	pwd	C4-loss	t-evil-match-60k:syn	R16	F3:step16+memchr1,F3:step16+memchr1,F3:step16+memchr1,F3:step16+memchr1,F3:step16+memchr1	0	14650fb0739d0383	ok	161387.8	160406.4	162897.7	2.6268	0.754	-	-
+mac	pwd	C4-loss	t-evil-match-60k:syn	R32	F3:step32+memchr1,F3:step32+memchr1,F3:step32+memchr1,F3:step32+memchr1,F3:step32+memchr1	0	14650fb0739d0383	ok	161759.5	161636.4	162140.8	2.6328	0.756	-	-
+mac	eq	CTRL-null	t-1m:syn	T	F2:table	785	e7d9f2ce9072458f	ok	87427.0	87107.4	88481.5	0.0834	1.000	-	-
+mac	eq	CTRL-null	t-1m:syn	D	F2:table	785	e7d9f2ce9072458f	ok	87312.8	86753.6	88204.8	0.0833	0.999	-	-
+mac	eq	CTRL-null	t-1m:syn	Tb	F2:table	785	e7d9f2ce9072458f	ok	87773.9	87274.3	87974.5	0.0837	1.004	-	-
+mac	eq	CTRL-null	t-1m:syn	N	F2:neq2	785	e7d9f2ce9072458f	ok	87629.6	87383.8	88414.9	0.0836	1.002	-	-
+mac	eq	CTRL-null	t-1m:syn	M	F2:memchr2	785	e7d9f2ce9072458f	ok	88143.5	87744.8	89116.4	0.0841	1.008	-	-
+mac	eq	CTRL-null	t-1m:syn	W	F2:swar-eq2	785	e7d9f2ce9072458f	ok	87869.4	87474.5	88116.2	0.0838	1.005	-	-
+mac	eq	CTRL-null	t-1m:syn	WT	F2:wt	785	e7d9f2ce9072458f	ok	88413.1	87134.3	92653.4	0.0843	1.011	-	-
+mac	eq	CTRL-null	t-1m:syn	R8	F2:step8+memchr2	785	e7d9f2ce9072458f	ok	88038.2	87290.7	106764.3	0.0840	1.007	-	-
+mac	eq	CTRL-null	t-1m:syn	R16	F2:step16+memchr2	785	e7d9f2ce9072458f	ok	87873.2	87429.5	89082.1	0.0838	1.005	-	-
+mac	eq	CTRL-null	t-1m:syn	R32	F2:step32+memchr2	785	e7d9f2ce9072458f	ok	87586.9	87349.2	88645.4	0.0835	1.002	-	-
+mac	at	CTRL-short	t-1m:syn	T	F1:table,F2:table,F2:table	421	2dfb7eb291937325	ok	2061961.5	2045703.7	2173740.7	1.9664	1.000	-	-
+mac	at	CTRL-short	t-1m:syn	D	F1:table,F2:table,F2:table	421	2dfb7eb291937325	ok	2932052.6	2928315.8	2955000.0	2.7962	1.422	-	-
+mac	at	CTRL-short	t-1m:syn	Tb	F1:table,F2:table,F2:table	421	2dfb7eb291937325	ok	2085888.9	2076555.6	2094703.7	1.9893	1.012	-	-
+mac	at	CTRL-short	t-1m:syn	N	F1:table(N n/a),F2:table(N n/a),F2:table(N n/a)	421	2dfb7eb291937325	ok	2078740.7	2061592.6	2087629.6	1.9824	1.008	-	-
+mac	at	CTRL-short	t-1m:syn	M	F1:table(M n/a),F2:table(M n/a),F2:table(M n/a)	421	2dfb7eb291937325	ok	2079333.3	2068000.0	2111384.6	1.9830	1.008	-	-
+mac	at	CTRL-short	t-1m:syn	W	F1:wt(W n/a),F2:wt(W n/a),F2:wt(W n/a)	421	2dfb7eb291937325	ok	2791950.0	2789450.0	2825300.0	2.6626	1.354	-	-
+mac	at	CTRL-short	t-1m:syn	WT	F1:wt,F2:wt,F2:wt	421	2dfb7eb291937325	ok	2773350.0	2768100.0	2831500.0	2.6449	1.345	-	-
+mac	at	CTRL-short	t-1m:syn	R8	F1:step8+wt,F2:step8+wt,F2:step8+wt	421	2dfb7eb291937325	ok	2373333.3	2372541.7	2492772.7	2.2634	1.151	-	-
+mac	at	CTRL-short	t-1m:syn	R16	F1:step16+wt,F2:step16+wt,F2:step16+wt	421	2dfb7eb291937325	ok	2377750.0	2373625.0	2465434.8	2.2676	1.153	-	-
+mac	at	CTRL-short	t-1m:syn	R32	F1:step32+wt,F2:step32+wt,F2:step32+wt	421	2dfb7eb291937325	ok	2380304.3	2372478.3	2430782.6	2.2700	1.154	-	-
+mac	dw	CTRL-short	t-1m:syn	T	F1:table,F1:table,F3:table,F3:table	630	0025f6c4822f4325	ok	4413076.9	4392230.8	4627461.5	4.2086	1.000	-	-
+mac	dw	CTRL-short	t-1m:syn	D	F1:table,F1:table,F3:table,F3:table	630	0025f6c4822f4325	ok	5059300.0	5035600.0	5121400.0	4.8249	1.146	-	-
+mac	dw	CTRL-short	t-1m:syn	Tb	F1:table,F1:table,F3:table,F3:table	630	0025f6c4822f4325	ok	3786066.7	3784800.0	3840866.7	3.6107	0.858	-	-
+mac	dw	CTRL-short	t-1m:syn	N	F1:table(N n/a),F1:table(N n/a),F3:table(N n/a),F3:table(N n/a)	630	0025f6c4822f4325	ok	3794266.7	3776866.7	3834866.7	3.6185	0.860	-	-
+mac	dw	CTRL-short	t-1m:syn	M	F1:table(M n/a),F1:table(M n/a),F3:table(M n/a),F3:table(M n/a)	630	0025f6c4822f4325	ok	3785066.7	3778933.3	3809733.3	3.6097	0.858	-	-
+mac	dw	CTRL-short	t-1m:syn	W	F1:wt(W n/a),F1:wt(W n/a),F3:wt(W n/a),F3:wt(W n/a)	630	0025f6c4822f4325	ok	5564900.0	5545500.0	5600200.0	5.3071	1.261	-	-
+mac	dw	CTRL-short	t-1m:syn	WT	F1:wt,F1:wt,F3:wt,F3:wt	630	0025f6c4822f4325	ok	5563400.0	5546700.0	5645700.0	5.3057	1.261	-	-
+mac	dw	CTRL-short	t-1m:syn	R8	F1:step8+wt,F1:step8+wt,F3:step8+wt,F3:step8+wt	630	0025f6c4822f4325	ok	4492000.0	4477153.8	4520384.6	4.2839	1.018	-	-
+mac	dw	CTRL-short	t-1m:syn	R16	F1:step16+wt,F1:step16+wt,F3:step16+wt,F3:step16+wt	630	0025f6c4822f4325	ok	4496615.4	4479307.7	4522000.0	4.2883	1.019	-	-
+mac	dw	CTRL-short	t-1m:syn	R32	F1:step32+wt,F1:step32+wt,F3:step32+wt,F3:step32+wt	630	0025f6c4822f4325	ok	4483615.4	4475000.0	4573230.8	4.2759	1.016	-	-
+mac	qs	CTRL-mid	t-1m:syn	T	F2:table,F2:table	2862	e071daf87b0bcf62	ok	147161.3	146118.9	148856.8	0.1403	1.000	-	-
+mac	qs	CTRL-mid	t-1m:syn	D	F2:table,F2:table	2862	e071daf87b0bcf62	ok	199938.4	198873.2	202587.0	0.1907	1.359	-	-
+mac	qs	CTRL-mid	t-1m:syn	Tb	F2:table,F2:table	2862	e071daf87b0bcf62	ok	143574.4	142971.3	146013.1	0.1369	0.976	-	-
+mac	qs	CTRL-mid	t-1m:syn	N	F2:neq2,F2:neq2	2862	e071daf87b0bcf62	ok	142781.8	142054.7	145062.3	0.1362	0.970	-	-
+mac	qs	CTRL-mid	t-1m:syn	M	F2:memchr2,F2:memchr2	2862	e071daf87b0bcf62	ok	202842.7	202229.6	206520.4	0.1934	1.378	-	-
+mac	qs	CTRL-mid	t-1m:syn	W	F2:swar-eq2,F2:swar-eq2	2862	e071daf87b0bcf62	ok	156300.0	155315.3	157866.1	0.1491	1.062	-	-
+mac	qs	CTRL-mid	t-1m:syn	WT	F2:wt,F2:wt	2862	e071daf87b0bcf62	ok	152648.0	152519.4	153365.9	0.1456	1.037	-	-
+mac	qs	CTRL-mid	t-1m:syn	R8	F2:step8+memchr2,F2:step8+memchr2	2862	e071daf87b0bcf62	ok	196473.5	193298.6	211042.4	0.1874	1.335	-	-
+mac	qs	CTRL-mid	t-1m:syn	R16	F2:step16+memchr2,F2:step16+memchr2	2862	e071daf87b0bcf62	ok	144492.1	143240.8	145633.5	0.1378	0.982	-	-
+mac	qs	CTRL-mid	t-1m:syn	R32	F2:step32+memchr2,F2:step32+memchr2	2862	e071daf87b0bcf62	ok	143788.0	142658.8	146157.1	0.1371	0.977	-	-

@@ -1,0 +1,11 @@
+# cell	role	subjects	bench_name	pattern (compiled: pcrec -p rx --features all -o src/CELL.c --pattern PATTERN, at lane/spanspike's tip)
+hb	C1-loss	t-1m	high-byte-run	[\x80-\xff]{2,4}
+qd	C1-loss+win	t-tail-txt-1m,t-1m	quoted-delim-match	(["'])(?:(?!\1)[^\\]|\\.)*\1
+js	C2-scan	t-1m	wild-codegrammar-json-constant	\b(?:true|false|null)\b
+slp	C2-scan	t-1m	wild-waf-crs-942160-sleep-benchmark	(?i:sleep\s*?\(.*?\)|benchmark\s*?\(.*?\,.*?\))
+lar	C4-loss	t-hyb-logline-16k	logparse-atomic-removed	^(?:(?:kern|user|mail|daemon|auth|syslog|cron)\.(?:emerg|alert|crit|err|warning|notice|info|debug)): (.*)$
+pwd	C4-loss	t-evil-match-60k	pwd-strength-chain	^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$
+eq	CTRL-null	t-1m	(M2.1 case h, not a bench pattern)	.*=.*
+at	CTRL-short	t-1m	(control, not a bench pattern)	\S+@\S+
+dw	CTRL-short	t-1m	(control, not a bench pattern)	\b(\w+)\s+\1\b
+qs	CTRL-mid	t-1m	(control, not a bench pattern)	"[^"\n]*"

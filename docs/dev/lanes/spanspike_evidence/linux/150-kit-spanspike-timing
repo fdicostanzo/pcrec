@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# 150-kit-spanspike-timing: lane spanspike (R-53 k=1 find / R-54 class-run skip PRECHECK spike), the LINUX
+# half: the same cells and arms as the Mac run (docs/dev/lanes/spanspike_report.md "Mac results"), on the Zen 4
+# dev box, for ARCHITECTURE DIFFERENCES. TIMING job (quiet-gated, idle-ok). Self-contained: everything it
+# reads is in this directory (job.py's header): the emitted C of every cell (src/, pcrec at d4bf8bb0a,
+# `--features all`), the arm transform (xform.py; arm sources are checked against arms.sha256, the Mac's
+# manifest, so both boxes compile the SAME C), the synthetic subjects' generator (gen_subjects.c, checked
+# against subjects.sha256), the driver (drv.c), the crossover kernels (gen_xover.py, xover.c). It ALSO runs
+# the bench's real subjects from /home/pcrec/projects/pcrec-bench/bench/capability/throughput when present
+# (rows labelled `:bench`). Pinned `taskset -c 7`; `perf stat -e cycles:u,instructions:u` per (cell, arm).
+# Answers are checked (every arm against today's, per subject) BEFORE any clock; a mismatch is RED.
+# Queue it with:  scripts/boxqueue add --name 150-kit-spanspike-timing docs/dev/lanes/spanspike_evidence/linux/150-kit-spanspike-timing
+# Output: build/spanspike/out/{cells_linux.tsv,census_linux.txt,xover_linux.tsv,arms_linux.sha256} under the
+# checkout (gitignored). Compare with the Mac: python3 -I docs/dev/lanes/spanspike_evidence/compare.py
+#   docs/dev/lanes/spanspike_evidence/mac/cells_mac.tsv build/spanspike/out/cells_linux.tsv
+#   (and the same for xover_*.tsv with --xover).
+#   --dry-run  one cell (lar), arms T and M, one repetition, no xover: build + answers, NO clock worth reading
+#   --ready    HELD while another queue job runs or the box lock is held; then load1 < 2.0 on two samples
+#              >= 55 s apart (the s3 timing job's quiet gate)
+#   (work)     job.py linux, full
+set -u
+TREE=${SPANSPIKE_TREE:-/home/pcrec/projects/pcrec}   # the Mac dry run sets SPANSPIKE_TREE and SPANSPIKE_CC=gcc-16
+J=$TREE/docs/dev/lanes/spanspike_evidence/linux
+OUT=$TREE/build/spanspike/out
+export SPANSPIKE_BUILD=$TREE/build/spanspike/b
+BENCH=${SPANSPIKE_BENCH:-/home/pcrec/projects/pcrec-bench/bench/capability/throughput}
+export CC=${SPANSPIKE_CC:-gcc}
+case "${1:-}" in
+    --dry-run)
+        [ -f "$J/job.py" ] || { echo "no $J/job.py (is lane/spanspike merged into $TREE?)" >&2; exit 1; }
+        python3 -I -c 'import ast,sys; [ast.parse(open(f).read()) for f in sys.argv[1:]]' "$J/job.py" "$J/xform.py" "$J/gen_xover.py" || exit 1
+        command -v gcc > /dev/null || { echo "no gcc" >&2; exit 1; }
+        mkdir -p "$TREE/build/spanspike/dry" || exit 1
+        SPANSPIKE_BUILD=$TREE/build/spanspike/dryb python3 -I "$J/job.py" linux "$TREE/build/spanspike/dry" --quick --cells lar --arms T,M --no-xover --bench "$BENCH" \
+            > "$TREE/build/spanspike/dry/job.log" 2>&1 || { tail -8 "$TREE/build/spanspike/dry/job.log" >&2; exit 1; }
+        grep -q '^job: DONE rows=[1-9]' "$TREE/build/spanspike/dry/job.log" || { tail -5 "$TREE/build/spanspike/dry/job.log" >&2; exit 1; }
+        grep '^job: ' "$TREE/build/spanspike/dry/job.log" | sed 's/^/dry: /'
+        grep -q '^job: subjects .*:bench' "$TREE/build/spanspike/dry/job.log" ||
+            echo "dry: NOTE no bench subjects under $BENCH: the run will time the synthetic subjects only"
+        echo "would run: python3 -I $J/job.py linux $OUT (10 cells x 11 arms, synthetic + bench subjects, 3 rounds x 3 reps x >= 50 ms, perf stat per arm; then the crossover kernels)"
+        echo "boxqueue: cap 3600"
+        echo "boxqueue: est 900"
+        echo "boxqueue: patience none"
+        echo "boxqueue: idle-ok"
+        echo "boxqueue: expect done=1 lines=^job: DONE rows="
+        exit 0 ;;
+    --ready)
+        st=$TREE/build/spanspike/ready.state
+        mkdir -p "$TREE/build/spanspike" || exit 1
+        now=$(date +%s)
+        if ls "$TREE"/worktrees/.boxqueue/running/* > /dev/null 2>&1; then rm -f "$st"; echo "a queue job is running"; exit 75; fi
+        h=$("$TREE/scripts/boxlock" status 2>&1 | head -1)
+        case "$h" in HELD*) rm -f "$st"; echo "box lock $h"; exit 75 ;; esac
+        l=$(cut -d' ' -f1 /proc/loadavg)
+        if ! awk -v l="$l" 'BEGIN { exit !(l < 2.0) }'; then rm -f "$st"; echo "load1 $l >= 2.0"; exit 75; fi
+        first=$(cat "$st" 2>/dev/null || echo 0)
+        if [ "$first" -gt 0 ] && [ $((now - first)) -le 600 ]; then
+            [ $((now - first)) -ge 55 ] && exit 0
+            echo "second quiet sample due in $((55 - now + first)) s (load1 $l)"; exit 75
+        fi
+        echo "$now" > "$st"
+        echo "first quiet sample taken (load1 $l); the second is due in 55 s"; exit 75 ;;
+esac
+rm -f "$TREE/build/spanspike/ready.state"
+mkdir -p "$OUT" || exit 1
+exec python3 -I "$J/job.py" linux "$OUT" --bench "$BENCH"
