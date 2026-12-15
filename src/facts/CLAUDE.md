@@ -31,6 +31,7 @@ ONE organized record of what a pattern HAS (kind mask, nullability, necessary by
 - nfa_width.h — the NFA-grain byte width walk's public declaration (`pcrec_width_walk`).
 - facts_derive.h — facts-private derivation declarations (`RbSet`, `RbRun`, `rb_has`).
 - kinds.c — E1 kind mask `pcrec_pattern_kinds` (`PF_KIND_*` bits; `pcrec_has_call` has no bit, D77).
+- groups.c — [ENG-TDFA] U3 fact `group_offsets` (dead/fixed/tracked per group; walks `pcrec_live_arm`'s arms; E2-checked; derives `live_capture`; dark until U4; S4546-S4551).
 - widths.c — E1 root nullability `pcrec_pattern_nullable` (via `pcrec_nullable`, K69) and the [NULLABLE-ANCH] empty-path masks `pcrec_pattern_empty_masks` / fact `empty_admits` (checked by `pf_check_e1`; reader: `select_engine.c` prefilter admission).
 - startanch.c — [OPT-ANCHOR-VM] START ANCHOR `pcrec_start_anchor` (BOT/GSTART/NONE), read by both emitters (test `run_prechecks.sh` §1).
 - startset.c — [START-SET] START SET `pcrec_start_set` (superset, lowered tree; D148, `docs/design/startset.md`; `tests/startset/`).
