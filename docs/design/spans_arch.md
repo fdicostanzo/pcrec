@@ -201,7 +201,7 @@ described.
 - RULINGS THIS NOTE CROSSES (C19, re-run at T for rev 2 with the wider pattern below), each disposed [r238 F7]:
   - D11 rule 1 (bound every skip at n-1): RELIED ON (the holdback fact).
   - D13: RELIED ON as the row's known hazard; its run_codegen M2.10 assertion ("narrow-alphabet dense pattern stays
-    skip-ineligible") BINDS RM-1: the kit's first row must keep it true (RM-1's checks).
+    skip-ineligible") BINDS RM-1: the kit's first row (or, under DIS-2 reading A, pcrec's own pre-pick) must keep it true (RM-1's checks).
   - D77: RELIED ON (SP-1, SP-3, FU-1's event).
   - D81: CROSSED. Its text names `pick_skip_states`: "NEXT stamp candidate ([DD-13]): the M2.1 self-loop skip
     (`pick_skip_states`), a per-state activity count — family (b), naming decision owed." Once the kit chooses, any
@@ -608,7 +608,7 @@ move (selection, a form, a fix), a (B) re-pin at the same abi (D207); a timing c
 
 - RM-A is a POINTER, not a unit of this note [r238 F9]: register row 52's primitive is flipcand_arch.md rev 3's RM-5,
   which GOVERNS its scope, home, gate, checks and deletes; its OWNER is MAIN (R2: "a pcrec-side primitive under src/,
-  built in a main lane"). This note adds no requirement to it. RM-1 does not wait for it (register row 52's line).
+  built in a main lane"). This note adds no requirement to it. Whether RM-1 waits for it turns on how register row 52's "else" clause is read: literally, it fires at RM-1 and RM-5 rides first; that reading is main's (register row 52's line) [r239 G8].
 - RM-1, THE M2.1 DELEGATION (S1, S2, S17; R-54 (3); [CLASS-RUN-SKIP]'s first unit, flipcand's "THE M2.1 DELEGATION";
   ONE unit: rev 1's FU-2, "the fact UP", is folded in, since its readers are exactly the three S2 readers RM-1
   re-sources [r238 F10]). A NEW-SEAM unit, not a pure remodel. Nothing below decides a DIS item; each line says what
@@ -758,11 +758,20 @@ state below 192; a memchr form on a one-byte EXIT) moves program bytes and is a 
 THE GENERAL FORM. ONE semantic operation: from a walker position (a DFA state's scan, a VM class loop, a priming
 walk, a start search), the first position at or after it (before it, reversed) whose byte is in a set X, bounded by
 the walker's stated range. The one-set find (R-53 k = 1) is X = S; the class-run skip (R-54) is X = EXIT, the
-complement of the state's STAY set (stated as STAY with EXIT derived, under DIS-1's proposal; stated in both shapes
-under R-54's wording). The kit holds both as one renderer family (`MF_OP_FIND`, `MF_OP_SKIP`, one `find_loop`) and ONE
-decision table for the k = 1 forward find (KS1), which does not yet admit SKIP, ADVANCE or reverse (KS2) [r238 F15].
-D190 is the ruled general form of that decision: a find is (search, stream, check), "each piece is a table": the
-skip-or-step choice is a search-piece decision (pick `FF_NONE` = step) in KS1, rendered through KS4's frames. pcrec holds
+complement of the state's STAY set (stated as STAY with EXIT derived under DIS-1 reading B, with the complement taken
+in one kit place, KS8; stated in both shapes under R-54's wording, reading A). The kit's own declared family of these
+primitives is requirements.md §1.3's F menu (F1 find_byte .. F5 `skip_in_set`, F6 the reverse forms) with plain-loop
+reference functions (`mf_ref_skip_in_set`, G2's oracle) [r239 G24]. The kit holds FIND and SKIP as one renderer
+family (`MF_OP_FIND`, `MF_OP_SKIP`, one `find_loop` in `core()`, which an ADVANCE site does not reach: KS7) [r239
+G21] and a decision table for the k = 1 forward find (KS1, with `fn_rows[]` FN_BODY asking the same member-shape
+question for the OFS body), which does not yet admit SKIP, ADVANCE or reverse (KS2) [r238 F15; r239 G4]. D190 is the
+ruled general form of that decision: a find is (search, stream, check), "each piece is a table". UNDER DIS-2 READING C
+the skip-or-step choice is a per-site search-piece decision (pick `FF_NONE` = step) in KS1, rendered through KS4's
+frames once a STEP pick has `wf_support[]`/`ren_stream[]` rows; under readings B and D it is a choice across states,
+whose kit home is OPEN with DIS-2/DIS-3 (KS1) [r239 G4]. The kit's built run-form decision for ONE ONE-CLASS STRETCH,
+window_span.c's `wf_spanrows[]` (wfS: inline, span-loop, head, vector), and window_vform.c's arbitrary-set block
+writers are the VERIFY-side sibling of R-54's {n,m} run: a class-run form on the verify side of a window, the same
+kit question "what form tests a stretch of one class" [r239 G25]. pcrec holds
 the k = 1 forward find behind one describer (S10) and the skip behind another (S6), and today keeps the whole CHOICE
 of which DFA states skip on its side. The feature's general form: pcrec STATES every walker position's set and range
 (S5, S8, S10, S13) and the kit's rows choose and render (skip-or-step, D186; scalar first, D210; glibc memchr is the
@@ -782,8 +791,8 @@ its card memfn/data/cards/kit-grid.tsv ver 6 UNMEASURED at T); pffind.c's `pf_me
 
 IS k = 1 THE FIRST MEMBER OF THE k-FAMILY? Yes. R-53's k-position find is `MF_OP_FIND` over k REQUIRED SET terms at
 offsets 0..k-1 ("for each i, subject[p + i] in S_i"); k = 1 is that op with `nterm = 1`, which is S10's statement
-today. A SET of several bytes at ONE position is still k = 1: [MEMFN-PAIRSTOP] ("any two-byte set at any window
-position": one position, `[Ss]`) and [MEMFN-PAIRSIMD] (its SIMD form) are k = 1 over a two-member set, whose homes exist
+today. A SET of several bytes at ONE position is still k = 1: [MEMFN-PAIRSTOP] ("ANY TWO-BYTE SET AT ANY WINDOW
+POSITION", its title: one position, `[Ss]`) and [MEMFN-PAIRSIMD] (its SIMD form) are k = 1 over a two-member set, whose homes exist
 (PAIR, `fn-pair`, vany.c), WIDENED from window frames to the E-stmt frame when R-53 k = 1 takes two-member sets (KS4,
 SP-2's event) [r238 F19]. What k >= 2 needs, not designed here: (i) the per-offset sets as pattern FACTS from one
 producer ([CAND-SPAN]'s "per-offset byte set at a fixed offset from the found byte"; at T json-constant's `REQ_RUN` and
@@ -794,18 +803,20 @@ k >= 2. NOT a member: VMSTRIDE (it SKIPs while all W positions hold; the k-find 
 different ops).
 
 PLANNED ROWS THAT EXTEND THE SAME SHAPE (rule "A shape states the inputs it covers"), each shown to fit or to widen:
-- [FLIP-LOSSES] (E), per-state form: STAY on seed states (sibling note). FITS FU-1 and RM-1's reply (a walker kind
+- [FLIP-LOSSES] (E), per-state form: STAY on seed states (sibling note). FITS FU-1 and, under DIS-2 readings B-D, RM-1's reply (a walker kind
   "seed state", from the sibling note's RM-1 accessor); WIDENS S2/S3 if more than 4 states are proposed (SP-1).
 - [OPT-3-RUNEND] (a), every self-looping state: built for scan-shaped self-loops (S7); for the rest FITS the same row
   (an admission change); WIDENS S2/S3 (SP-1). Its measured hazard (runs of 2-6 bytes, a ~19 c exit) is the row's regime
   evidence, not a shape question.
 - [OPT-NEG], negated-class runs (`[^\n]*` by a byte search): FITS FU-1 (the kit has |EXIT| = 1, derived from STAY
-  under DIS-1's proposal or stated under R-54's wording, and chooses a byte search: a FORM of R-54's site at STAY, EDGE
-  and VMSPAN; lossread C4's `(.*)$` is VMSPAN, C8 w1). Any such form makes pcrec's `stay<K>` table dead text unless
-  pcrec reads `reads_table` (S1's second reply, F6).
+  under DIS-1 reading B or stated under reading A, and chooses a byte search: a FORM of R-54's site at STAY, EDGE
+  and VMSPAN; lossread C4's `(.*)$` is VMSPAN, C8 w1). Each site's form is its builder's FU-1 event. On a STAY site
+  such a form does not read pcrec's `stay<K>` table; whether pcrec then learns it through a per-site `reads_table`
+  reply, or the kit's row admits only forms that read the table, is DIS-6 (OPEN) [r239 G1].
 - [PRIME-SPAN], the priming walk's and counters' class runs: the sync scan (S15 (a)) is a reverse one-set search,
   declared SKIP/ADVANCE in the manifest: FITS S6, or S10 only after S10 WIDENS for direction (H2) [r238 F17]; the row
-  walk (S15 (b)) is a WALKER (FU-1's kind); the capped trailing run length ("state = min(trailing run, 300)") is a
+  walk (S15 (b)) is a WALKER (FU-1's kind); the capped trailing run length (the row body's counter-with-reset, "the state is min(trailing run of the class,
+  W) (manager's reading, hand-worked)", W = 300 in the witness) [r239 G16: rev 2 quoted a text that is not there] is a
   COUNTED, BACKWARD skip, which FU-1's range plus `span_hi`/`count` express forward today (VMSPAN) and the reverse STAY
   covers unbounded; a reverse capped ADVANCE is not in the vocabulary (Q-R10-2: strided is forward only;
   eng_compose_arch.md: "no backward ADVANCE site exists at T" for that shape). CONDITIONAL on [PRIME-SPAN]'s census
@@ -829,7 +840,7 @@ UNLOCKS, each with its trigger:
   observed).
 - U-2: the resumable find (ideas 2026-12-15) as a kit form of S10: the scalar resumable memchr is REFUTED (flipspike,
   x1.14-1.47 slower); the kit's existing resumable sibling is `mfind_text`'s MASK stream (D190's "continue through the
-  current block mask"), a measuring instrument under D197. TRIGGER: D197's timing run reporting ("a fused WIN triggers
+  current mask") [r239 G16], a measuring instrument under D197. TRIGGER: D197's timing run reporting ("a fused WIN triggers
   building the ruled split shape, under its own owner go"), not "the kit's SIMD stage"; if taken it fires register row
   21 [r238 F20, F28].
 - U-3: PRIMESYNC delegated (S15 (a)). Trigger: [PRIME-SPAN]'s schedule.
@@ -841,11 +852,11 @@ UNLOCKS, each with its trigger:
 
 | seam | writer | readers | facts down | facts up | new calls and their layer direction | text round trip |
 |---|---|---|---|---|---|---|
-| pcrec -> kit, the STAY site (MODULE seam, D146; contract memfn.h `MF_OP_SKIP`/`MF_H_ADVANCE`, integration.md §14.3, §15.7; binding tests site_manifest.tsv STAY, run_deleg_sites.sh C10, run_arm_pins.sh adv-stay-*, run_codegen_tests.sh, G2) | `stay_advance` via `pcrec_memfn_advance_site` | the kit's generic ADVANCE today; under R-54 its class-run site and skip-or-step row (KS1 via KS2) | TODAY: one SET term (STAY) per state pcrec CHOSE, plus opaque hooks. ADDED by RM-1: the ELIGIBLE states (after pcrec's soundness declines) each with its STAY set (once, or also as EXIT and a short list: DIS-1), and the ORDER KEY that reproduces today's tie rule (the state index; lowest wins) [r238 F5]; under DIS-3 reading (ii) a budget, under (iii) the per-arm dispatch cost as a fact (one compare per step per arm until SP-1). ADDED by FU-1 or RM-1 (DIS-5): the range as values (cursor, subject, end, holdback, direction); the walker kind; the run bound. Stated in words, no verb about the kit's use: "state K's step leaves the machine in K exactly on the bytes of this set"; "a skip from K must not pass position n - 1 under a view" | THE CHOICE REPLY (carrier and count: DIS-2: a per-machine ordered list under B and D; one verdict per state under C; none reachable under A) (`REQ-OPEN R-54`). AND, per SITE, `mf_result.reads_table` ("pcrec emits the site's table iff this is 1"; PF's product read today, `find_define`) the moment any kit form does not read `stay<K>`: today the table loop writes every chosen state's table unconditionally (14861-14863) and STAY takes the one-call door, which returns no reply outside the trace build (memfn_sites.c 978-991); so this second reply moves STAY to a define-then-use pattern WHATEVER DIS-2 rules, and a removed table is program bytes, a (B) re-pin under D207, not an abi bump [r238 F6] | DIS-2 (A none; B define/defined, gen -> kit; C `mf_ask`, gen -> kit, pure; D a new plan call, gen -> kit); plus the define/defined per site that `reads_table` needs (gen -> kit, as PF's define does). All down-calls on a module seam | THE FACTS: yes (256-bit sets, a kind enum, bounds, an order key). THE FRAME: NO, today and after FU-1 as written: a FUNCTION POINTER (`.member = adv_member`, memfn.h `const char *(*member)(void *u, uint32_t term, const char *byte_expr)`), an OPAQUE `void *u` (`PcrecMfU`: pcrec's `Ctx *`, the site, its own `PcrecAdvance`), C-expression TEXT in pcrec's naming (`.s/.more/.peek/.step/.cursor/.count`, e.g. "scan_position + 1 < subject_length") and pcrec's table name as C text (`member[0]` = "<p>_<m>_stay<K>[peek]") cross it; manifesto principle 9: "no pointers, callbacks, shared state or assumptions about the other side's language cross it" (flipcand's column: "THE FRAME: no (hooks)"); whether FU-1/A-PLAN must change that is DIS-4 [r238 F4]. THE REPLY: no trace record names the STAY statement or the chosen list today (MFROUTED prints site, kind, row only; no emitted comment, legend or stamp names the skip states: the legend footnotes scan edges only, 5830); H10 |
-| pcrec -> kit, EDGE, VMSPAN, VMSTRIDE (MODULE seam, same contract) | `edge_advance`, `vm_span_advance` | the kit's generic ADVANCE; R-54's forms | ADDED (FU-1): the range as values (`lim_` or `subject_length` STATED, not only spelled in `more`), the walker kind; `count`/`span_hi` as today (the {n,m} fact) | `reads_table` does not apply (no pcrec table: the member is T4 text or the edge's class table, whose emission is pcrec's) | none new | FACTS yes / FRAME no (as above) |
+| pcrec -> kit, the STAY site (MODULE seam, D146; contract memfn.h `MF_OP_SKIP`/`MF_H_ADVANCE`, integration.md §14.3, §15.7; binding tests site_manifest.tsv STAY, run_deleg_sites.sh C10, run_arm_pins.sh adv-stay-*, run_codegen_tests.sh, G2) | `stay_advance` via `pcrec_memfn_advance_site` | the kit's generic ADVANCE today (`stmt_advance`, KS7); under R-54 its class-run site and skip-or-step row (KS1 via KS2 under DIS-2 reading C; a cross-state home under B/D, OPEN) | TODAY: one SET term (STAY) per state pcrec CHOSE, plus opaque hooks. ADDED by RM-1, PER DIS-2 READING (RM-1's facts-down line) [r239 G6]: under B, C and D the offered states, each with its STAY set (once, or also as EXIT and a short list: DIS-1); eligible-only or declines-as-facts: OPEN (DIS-2's facts down); the ORDER KEY (the state index; lowest wins) only under the readings where the kit reproduces the order (B with a list field, D), and under C if fd's "pcrec needs a stated order/tie key" is ruled (DIS-2's facts down); the SCOPING fact that separates the STAY site from an unbounded EDGE site, as a stated field under B and C (C28; under A pcrec's own pre-pick scopes it, under D the STAY-only call does) [r239 G5]; under DIS-3 reading (ii) a budget, under (iii) the per-arm dispatch cost as a fact (one compare per step per arm until SP-1). Under DIS-2 A: nothing new. ADDED by FU-1 or RM-1 (DIS-5): the range as values (cursor, subject, end, holdback, direction); the walker kind; the run bound. Stated in words, no verb about the kit's use: "state K's step leaves the machine in K exactly on the bytes of this set"; "a skip from K must not pass position n - 1 under a view" | THE CHOICE REPLY, PER DIS-2 READING [r239 G3]: A none reaches pcrec before it writes the tables; B per-STATE results (one `mf_site` per define, no list field), or an ordered list if a list field is added (a SEAM event); C one verdict per state (`mf_ask`); D an ordered per-machine list from a new call (`REQ-OPEN R-54`). A SECOND, per-site `mf_result.reads_table` reply ("pcrec emits the site's table iff this is 1"; PF's product read today, `find_define`): DIS-6 (OPEN). The code facts any reading meets: today the table loop writes every chosen state's table unconditionally (14861-14863) and STAY takes the one-call door, which returns no reply outside the trace build (memfn_sites.c 985-991). Where the reply exists it is booked to FU-1's STAY-builder event with its gate and readers (Remodels, "DIS-6's reply") [r238 F6; r239 G1] | per DIS-2 reading: A none; B the existing define/defined (gen -> kit); C the existing `mf_ask` (gen -> kit, pure); D a new plan call (gen -> kit). Under the DIS-6 readings with a reply: the define/defined per site that `reads_table` needs (gen -> kit, as PF's define does). flipcand's column: "none new (gen states facts; the kit renders)", i.e. no NEW call, consistent with B and C [r239 G2]. All down-calls on a module seam | THE FACTS: yes (256-bit sets, a kind enum, bounds, an order key). THE FRAME: NO, today: a FUNCTION POINTER (`.member = adv_member`, memfn.h `const char *(*member)(void *u, uint32_t term, const char *byte_expr)`), an OPAQUE `void *u` (`PcrecMfU`: pcrec's `Ctx *`, the site, its own `PcrecAdvance`), C-expression TEXT in pcrec's naming (`.s/.more/.peek/.step/.cursor/.count`, e.g. "scan_position + 1 < subject_length") and pcrec's table name as C text (`member[0]` = "<p>_<m>_stay<K>[peek]") cross it; manifesto principle 9: "no pointers, callbacks, shared state or assumptions about the other side's language cross it". flipcand's column says the same ("THE FRAME: no (hooks)"); whether FU-1 or A-PLAN's step must CHANGE the frame is DIS-4 as re-posed [r238 F4; r239 G9]. THE REPLY: no trace record names the STAY statement or the chosen list today (MFROUTED prints site, kind, row only; no emitted comment, legend or stamp names the skip states: the legend footnotes scan edges only, 5830); H10 |
+| pcrec -> kit, EDGE, VMSPAN, VMSTRIDE (MODULE seam, same contract) | `edge_advance`, `vm_span_advance` | the kit's generic ADVANCE; R-54's forms | ADDED (FU-1, each builder at its own event, R3): the range as values (`lim_` or `subject_length` STATED, not only spelled in `more`), the walker kind; `count`/`span_hi` as today (the {n,m} fact). Under DIS-2 B and C these sites must also read as NOT the STAY site (RM-1's scoping fact): today an unbounded EDGE site states exactly STAY's facts, and VMSPAN at stride 1 differs only by hook text (C28) [r239 G5] | `reads_table` does not apply (no pcrec table: the member is T4 text or the edge's class table, whose emission is pcrec's) | none new | FACTS yes / FRAME no (as above) |
 | pcrec -> kit, the one-set FIND (PF, MLINE, LMHIT; MODULE seam, §15.7 "As BUILT", PR-1) | `find_site` (one) | KS1 via KS2 (`fd_scope`: forward, one term), the kit's PF rows (`pffind.c`) and generic FIND | UNCHANGED at k = 1 forward: the set at every count, the range, holdback, `site_kind`, `on_miss`; reverse members need a stated direction (S10, H2). Regime facts: `cand_ppm_*` is `MF_PPM_FULL` today (C14); whether a row needs a stated density is the kit's ask (`REQ-OPEN R-53`; D169 addendum: the WALK when the subject is not known; register rows 31/32 bear on how the kit reads density) | `reads_table` (product, `find_define`); the form's class (`mf_result.cls`, read today under the trace build only, `cand_asked_hold`) | none new | FACTS yes / FRAME no (the `table_name` callback, the `.s/.n/.lo` text hooks); MFPICK/MFROUTED trace records exist for FIND |
-| ir -> gen, the pure-stay answer (LAYER, one way) | flipcand RM-5's primitive (dfa.c, per its text) | the eligible-set statement, the STAY term, `emit_stay_table` | per-state stay sets | none | gen calls ir (down) | n/a |
-| gen internal: the chosen list (`DfaForm.skip`) | `dfa_form_derive` (RM-1: from the reply, or from pcrec's own order and cap under DIS-2 reading C) | check (b), the table loop, the dispatch chain | - | - | none | n/a |
+| ir -> gen, the pure-stay answer (LAYER, one way) | flipcand RM-5's primitive (dfa.c, per its text) | the offered-set statement (eligible-only or with declines as facts: DIS-2's facts down), the STAY term, `emit_stay_table` | per-state stay sets | none | gen calls ir (down) | n/a |
+| gen internal: the chosen list (`DfaForm.skip`) | `dfa_form_derive` (RM-1: from pcrec's own pre-pick under DIS-2 A; from the per-state results or verdicts plus pcrec's order and cap under B (no list field) and C; from the kit's ordered list under B with a list field and D) [r239 G3] | check (b), the table loop, the dispatch chain | - | - | none | n/a |
 
 No layer back-flow is added: every reply is a module-seam fact consumed in the same emitter pass; no driver, opt or
 facts reader. The scan-edge pass (opt) keeps reading machine facts only; its soundness rests on pcrec's eligibility
@@ -854,35 +865,50 @@ declines, which both notes keep pcrec's (S17).
 ## What is deleted
 
 - RM-A: nothing in this note (flipcand RM-5 governs: "the inline self-loop tests").
-- RM-1: today's whole pcrec CHOICE moves only as DIS-2/DIS-3 rule; under every reading the `bestcnt = 191` bare literal
-  leaves pcrec (a labelled row condition, KS5) and the scanedge.c comments that cite a chooser are re-pointed. Under
-  DIS-3 reading (i) (flipcand) `pick_skip_states` is deleted whole and the 4 leaves pcrec; under rev 1's reading (ii)
-  its choice half goes and an eligibility half and a budget row remain; under (iii) the choice half goes and the cap
-  becomes a stated cost.
+- RM-1: today's pcrec CHOICE moves only as DIS-2/DIS-3 rule. The `bestcnt = 191` bare literal leaves pcrec under DIS-2
+  readings B, C and D (a labelled row condition, KS5); under reading A it stays in pcrec's pre-pick, labelled per
+  D149 [r239 G6]. Under DIS-3 reading (i) (flipcand) `pick_skip_states` is deleted whole and the 4 leaves pcrec; under
+  rev 1's reading (ii) its choice half goes and an eligibility half and a budget row remain; under (iii) the choice
+  half goes and the cap becomes a stated cost. The citers of a function that no longer chooses are re-pointed: the
+  THREE scanedge.c comment cites, and under (i) every other citer RM-1 lists [r239 G18b].
 - SP-2 (at its event): the narrowed `DfaPfKind` split and its paired rows; two method claims in pcrec's emitted
   comments; the spec value text that names the table walk.
-- FU-1: the "descriptive only" clause of `PcrecAdvance`; the implicit "NULL subject" on STAY/EDGE.
-- At SP-1's event: the per-arm compare chain and the 4 as a dispatch cost. At SP-3's event: the extra describer.
-- PREVENTED by the shape: a second finder for the class-run skip (R-54 composes R-53 k = 1 kit-side, as rows of KS1); a
-  second kit selection table beside `fd_rows[]`; a pcrec `memchr2`/`memchr3` row or stamp beside `memchr`/`byte-class`
+- FU-1 (per builder, at its event): the "descriptive only" clause of `PcrecAdvance`; the implicit "NULL subject" on
+  STAY/EDGE. Under the DIS-6 readings with a reply, at FU-1's STAY event: the unconditional `stay<K>` table loop.
+- At SP-1's event: the per-arm compare chain and the 4 as a dispatch cost. At SP-3's event: two of the three FIND
+  describers' private statements. At SP-4's event (CONDITIONAL): the site-kind name copies.
+- PREVENTED by the shape: a second finder for the class-run skip (R-54 composes R-53 k = 1 kit-side, through the
+  kit's existing FIND/SKIP family, KS1-KS8); a pcrec `memchr2`/`memchr3` row or stamp beside `memchr`/`byte-class`
   (S12, SP-2); a second home for a two-member one-position find beside PAIR (F19); a second resumable-find form beside
-  `mfind_text` (F20); a per-consumer skip site for E, [OPT-NEG], [OPT-3-RUNEND] or [PRIME-SPAN] (each is an admission or
-  a form of one site).
+  `mfind_text` (F20); a per-consumer skip site for E, [OPT-NEG], [OPT-3-RUNEND] or [PRIME-SPAN] (each is an admission
+  or a form of one site). "A second kit selection table beside `fd_rows[]`" is PREVENTED only UNDER DIS-2 READING C,
+  where the skip-or-step decision is a per-site row of KS1 [r239 G4]; and even then the kit already has more than one
+  table answering a stretch's or a member set's form: `fn_rows[]` FN_BODY (KS1) and wfS's `wf_spanrows[]` (the
+  one-class stretch's form, verify side) [r239 G25], so the shape PREVENTS a NEW one for the class-run skip, not the
+  existing ones (whose union is the kit's call, D146). Under readings B and D the cross-state decision needs a home
+  KS1 does not express today (OPEN with DIS-2/DIS-3).
 
 ## What the design step must decide
 
 - H1 (S1, S2, S13; RM-1). THE REPLY'S SHAPE, once DIS-2 and DIS-3 are ruled: the reply record (a per-machine ordered
   list, or per-state verdicts that pcrec orders and caps), its carrier in the kit's existing calls or a new one, and
   the facts down that make "equal statements give equal picks" hold (the order key; the budget or cost, if any).
-  Whether the soundness declines are applied before stating (only eligible states sent) or stated per state as facts
-  (both notes: pcrec's proofs, D11/M6.2 wave B/[OPT-5]). No leaning here: DIS-2 and DIS-3 are main's [r238 F1, F2].
+  Whether the soundness declines are applied before stating (only eligible states sent; fd) or stated per state as
+  facts (flipcand S16), and whether an order key goes down: both are listed under DIS-2's facts down; the declines
+  themselves are pcrec's proofs in both notes (D11/M6.2 wave B/[OPT-5]). THE SCOPING FACT's field under DIS-2 B and C
+  (RM-1; C28): the walker kind, a new `mf_site_kind` value, or a "this skip is optional" fact. No leaning here: DIS-2
+  and DIS-3 are main's [r238 F1, F2; r239 G5, G6].
 - H2 (S5, S6, S8, S7, S10, S14, S15; FU-1). WHICH RANGE VALUES the ADVANCE statement carries and how the kit may test
   the set itself: widen ADVANCE (state `s`, an end expression, `end_back`, keep the hooks for pcrec-spelled forms), or
   spell the class-run site as SKIP/ASSIGN through `PcrecFind`'s frame (in the vocabulary today, S14) so one describer
   serves FIND and SKIP. In the same question [r238 F17]: WHICH DESCRIBER OWNS A REVERSE ONE-SET SEARCH (`PcrecFind`
   gains a stated direction, or reverse members stay S6's as the manifest declares PRIMESYNC and VALID). The walker
-  kind's home: an `mf_site_kind` row (riding A-KIND's re-key first) or its own fact with one name table (S13). Each new
-  field's "unstated" value and its refusal (No silent defaults; KS6). Field names co-designed with [CAND-SPAN] (A-SKIP).
+  kind's home: an `mf_site_kind` row (riding A-KIND's re-key first, SP-4) or its own fact with one name table (S13).
+  Each new field's "unstated" value and its refusal (No silent defaults; KS6, including `serves[]`). Field names
+  co-designed with [CAND-SPAN] (A-SKIP). THE KIT'S RENDER PATH for the class-run site (KS7): a second ADVANCE renderer
+  beside `stmt_advance` (first branch) or `core()`'s `find_loop` (second branch); the complement's one home (KS8).
+  The carrier of the walker kind and the bound (a STAY fact or a separate field) is DIS-5 (ii) [r239 G10, G21,
+  G22].
 - H3 (S3; SP-1). Only at SP-1's event: the one stop predicate for skip states and scan edges, the state renumbering it
   needs (edges already occupy the top rows), and the readers that assume skip states and edge heads are disjoint
   (check (b), scanedge.c precondition text).
@@ -905,74 +931,136 @@ declines, which both notes keep pcrec's (S17).
   kit's scalar form.
 - H8 (C1's limit). lossread C1's two cells are SIMD-shaped (high-byte-run: vectorscan x11.1, jit x1.01; quoted: jit
   x4.0, a two-byte SIMD search); a scalar form that cannot close them is reported as such (R-53's D210 amendment).
-- H9 (flags, stamps). A deny for the row (D195: only if it can be slower on real input; a kit bit is a pcrec.h bit,
-  row 47; D148's deny-only precedent; the sibling note's `flip-flag-budget` is the open owner question that covers it).
+- H9 (flags, stamps). A deny for the row: SETTLED AT DESIGN TIME by `flip-flag-budget` (RULED past T, 63aae94f0):
+  "no public bit at design time; a mechanism still slower after the discussion waits for [FLAG-DEMOTE] first"; a kit
+  bit is a pcrec.h bit (register row 47), so no kit deny bit either; D195 (only if it can be slower on real input) and
+  D148's deny-only precedent apply only after [FLAG-DEMOTE], and one more public bit meets register row 8's
+  [IFACE-PUSH] hard trigger (5 bits free) [r239 G32].
   D81's owed stamp candidate for the M2.1 skip: once the kit chooses, any stamp naming it is an interface event (D207)
-  [r238 F7].
+  and register row 7a RIDES FIRST (a new decision stamp) [r238 F7; r239 G32]. WHICH ABI CLAUSE a removed `stay<K>`
+  table meets (DIS-6's reply): D207's "selection" clause (a (B) re-pin at the same abi) or match_api.md §6¶18's
+  bump causes, which list "a moved table" beside "a changed comment": the design argues which governs [r239 G20].
 - H10 (principle 9). A trace record for the STAY statement and its reply (none today), so the choice is listable
-  (rule "Decisions are declared tables": observable). Its fields [r238 F5]: the machine and direction; per eligible
-  state its index (the order key), its stay set or stay count, and which decline (if any) excluded a state; the
+  (rule "Decisions are declared tables": observable). Its fields [r238 F5]: the machine and direction; per offered
+  state its index (the order key, where one goes down: DIS-2's facts down), its stay set or stay count, and which decline (if any) excluded a state; the
   budget or cost fact if DIS-3 states one; the reply (the chosen states in emitted order, or each state's verdict); the
   kit row id that decided (`mf_result.row`).
 
-## Disagreements with flipcand_arch.md (for main): DIS-1..DIS-5, each OPEN
+## Disagreements with flipcand_arch.md (for main): DIS-1..DIS-6, each OPEN
 
-Per R1 and R2, LISTED, not resolved; ruled by the next main session. Each names every flipcand sentence on the fact
-(flipcand_arch.md rev 3 at T) and the evidence at T. Nothing in this note's body decides any of them: where the body
-needs one, it reads "under reading X" [r238 F1-F4].
+Per R1, R2 and R3, LISTED, not resolved; ruled by the next main session. Each item quotes the flipcand_arch.md rev 3
+sentences at T on its fact (`fc`; rev 2's claim to name "every" one was false, r239 G12: this revision adds fc's
+Goals 1, General form, Planned rows and H12 sentences where they bear), and flipcand_design.md rev 0's row (`fd`,
+PROPOSED, at d2821e351, past T: a requirement input, not a ruling). Nothing in this note's body decides any item:
+where the body needs one, it reads "under reading X" [r238 F1-F4; r239 G1-G14]. A reading's cost is stated for every
+reading that has one, so no reading is listed one-sided (R2) [r239 G11].
 
-- DIS-1, THE FORM OF THE STAY FACT [r238 F3]. OPEN.
-  - flipcand Scope: "pcrec states, for the hosted DFA's states, the STAY/EXIT byte sets and the walker kind to the kit's
-    skip site". flipcand S29: "new facts down: R-54's per-state STAY/EXIT, walker kind, bound, run bound". flipcand Seams
-    (STAY row): "E ADDS (R-54's list): STAY/EXIT per ELIGIBLE state (every state pcrec's soundness exclusions admit, not
-    the at-most-4 it chooses today), as a 256-entry table and a short byte list where |EXIT| <= 3". flipcand general
-    form: "pcrec states facts (STAY/EXIT, walker kind, ...)".
-  - Reading A (R-54's and R-53's wording, flipcand's): each position stated in two shapes (a 256-entry table AND a short
-    byte list when |EXIT| <= 3; R-53: a table OR a short list per S_i). Cost: a second shape per position and an
-    agreement check (D187's hazard: "two shapes of one position cannot disagree").
-  - Reading B (this note's PROPOSAL): the STAY set once (today's `pcrec_memfn_term_set`); EXIT and the short list are
-    the kit's derivations (one popcount for |EXIT|). Grounds: D187's owner words ("all positions to come through the
-    normal general set form and be converted (back) into cubes for optimization") and the filer's Meaning line (not the
-    owner's words: "A cube ... is DERIVED from the set where an optimization wants it, never carried beside it");
-    addendum 1 (owner): "lossy cubes are a reader's method, never a second shape". Limits: D187 is END STATE, not a
-    build order; at T a window position already crosses as a cube (`pcrec_memfn_wpos_cube`).
-  - Owner CONFIRM `exit-set-form` carries the question to the owner; whichever answer, both notes then read the same.
-- DIS-2, THE REPLY CALL ON THE STAY SEAM [r238 F1]. OPEN. Coupled to DIS-3.
-  - flipcand Seams (STAY row), facts up: "REQ-OPEN R-54: which states the row chose (pcrec emits each chosen state's
-    stay table, entry guard and accept store, and its form-time check (b) reads the chosen list)"; new calls: "none new
-    (gen states facts; the kit renders)". flipcand A-PLAN: "R-54 changes how the STAY site's states are chosen: FIRES
-    for R-54 (the kit's planning face takes the skip-or-step row)". flipcand S16: "`REQ-OPEN R-54` for the reply shape".
-    flipcand THE M2.1 DELEGATION: "a kit ROW event (D146) if the vocabulary carries the per-state facts, a kit SEAM event
-    (`MF_SITE_ABI`) otherwise".
-  - Reading A (flipcand: "none new", the one-call door). Code at T: `pcrec_memfn_emit` passes a NULL result outside
-    `PCREC_CAND_TRACE` (memfn_sites.c 985-991: `#else kit_check(cx, art, mf_emit(art, s, h, &ps.s, NULL, NULL));`), so
-    no reply is reachable before pcrec writes the tables and check (b); as stated it is unbuildable unless pcrec still
-    pre-picks.
+- DIS-1, THE FORM OF THE STAY FACT [r238 F3; r239 G13, G15]. OPEN.
+  - fc Scope: "pcrec states, for the hosted DFA's states, the STAY/EXIT byte sets and the walker kind to the kit's
+    skip site". fc S29: "new facts down: R-54's per-state STAY/EXIT, walker kind, bound, run bound". fc Seams (STAY
+    row): "E ADDS (R-54's list): STAY/EXIT per ELIGIBLE state (every state pcrec's soundness exclusions admit, not the
+    at-most-4 it chooses today), as a 256-entry table and a short byte list where |EXIT| <= 3". fc General form: "pcrec
+    states facts (STAY/EXIT, walker kind, bound, run bound) and keeps the boundary transition; the kit owns the site
+    and the skip-or-step row (D146, D157)". fc Planned rows: "Each states the same facts (STAY/EXIT, walker kind,
+    bound); the shape fits all five by R-54's own list."
+  - fd DIS-1 row: (i) "R-54's wording: STAY as a 256-entry table AND EXIT as a short list when |EXIT| <= 3" -> "pcrec
+    derives both from RM-5's primitive in one place, and the short list is a second spelling pcrec must keep consistent
+    (a D187 tension the ruling owns)"; (ii) "the kit note: STAY ONCE; EXIT and the list are the kit's derivations" ->
+    "pcrec states the set only. Nothing else changes on pcrec's side".
+  - Reading A (R-54's AND; flipcand's): each position stated in TWO shapes at once (a 256-entry table AND a short byte
+    list when |EXIT| <= 3). Cost: a second shape per position and an agreement check (D187's hazard: "two shapes of one
+    position cannot disagree").
+  - Reading A' (R-53's OR, rev 2 had merged it into A): each position stated in ONE shape, a 256-entry table OR a short
+    byte list, at pcrec's choice. Cost: no second shape beside the first, but two spellings of one fact at the seam,
+    so every kit reader handles both and the choice of spelling is a pcrec decision about the kit's input (D187 asks
+    for "the normal general set form").
+  - Reading B (rev 1/rev 2's): the STAY set once (today's `pcrec_memfn_term_set`); EXIT and the short list are the
+    kit's derivations (a popcount for |EXIT|; the complement in one kit place, KS8). Grounds: D187's owner words ("all
+    positions to come through the normal general set form and be converted (back) into cubes for optimization"), the
+    filer's Meaning line ("A cube ... is DERIVED from the set where an optimization wants it, never carried beside
+    it"), and addendum 1, whose sentence "lossy cubes are a reader's method, never a second shape" is the FILER's,
+    approved by the owner ("ok, that sounds good") [r239 G15]. Cost: the kit needs a complement primitive it does not
+    have (kit_pos.c, KS8), and R-54's and R-53's wording is amended. Limits: D187 is END STATE, not a build order; at T a
+    window position already crosses as a cube (`pcrec_memfn_wpos_cube`).
+  - Owner CONFIRM `exit-set-form` (Open questions) is asked only AFTER main rules DIS-1, or by main alongside that
+    ruling (R3); it does not settle DIS-1 before main.
+- DIS-2, THE REPLY CALL ON THE STAY SEAM, AND THE FACTS DOWN THAT GO WITH IT [r238 F1; r239 G2, G3, G5, G6]. OPEN.
+  Coupled to DIS-3.
+  - fc Seams (STAY row), facts up: "REQ-OPEN R-54: which states the row chose (pcrec emits each chosen state's stay
+    table, entry guard and accept store, and its form-time check (b) reads the chosen list)"; new calls: "none new (gen
+    states facts; the kit renders)". fc A-PLAN: "R-54 changes how the STAY site's states are chosen: FIRES for R-54 (the
+    kit's planning face takes the skip-or-step row)". fc S16: "`REQ-OPEN R-54` for the reply shape". fc THE M2.1
+    DELEGATION: "a kit ROW event (D146) if the vocabulary carries the per-state facts, a kit SEAM event (`MF_SITE_ABI`)
+    otherwise". fc H12: "pcrec's consumer of R-54's reply: the stay tables, the entry guards and the accept stores per
+    chosen state, the form-time check (b) ("a stay skip and a scan edge"), and the 4-state cap's readers (`skip[4]`,
+    `nskip`) once the choice is the kit's. `REQ-OPEN R-54`."
+  - fd DIS-2 row: "(A) the arch note's "none new" (gen states facts, the kit renders)" -> "not buildable as stated
+    (r238 SEAM-1): pcrec would still pre-pick"; (B) -> "a define per offered state and a read of which ones the row
+    kept. r238: `mf_art_end` fails on a defined, never-used handle, so pcrec needs the kit's answer on how a declined
+    define is released"; (C) -> "pcrec asks once per offered state, and keeps the ORDER and the CAP (so DIS-3 is
+    decided with it). pcrec needs a stated order/tie key (r238 F5)"; (D) -> "pcrec offers every state of one form in
+    one statement and reads back an ordered list. It needs `mf_result` (or a new reply) to carry the list, which it
+    cannot today".
+  - FLIPCAND'S POSITION, stated fairly [r239 G2]: "none new" is fc's NEW-CALLS column: no NEW call, with the reply's
+    carrier `REQ-OPEN R-54` (fc S16). It is consistent with reading B (define/defined exist) and reading C (`mf_ask`
+    exists); it is not the one-call door. (NOTE for main: fd's (A) row copies rev 2's framing of fc as the one-call
+    door.)
+  - Reading A (the one-call door ONLY; a reading no note holds, kept so its consequence is visible): no reply is
+    reachable before pcrec writes the tables and check (b): `pcrec_memfn_emit` passes a NULL result outside
+    `PCREC_CAND_TRACE` (memfn_sites.c 985-991: `#else kit_check(cx, art, mf_emit(art, s, h, &ps.s, NULL, NULL));`).
+    Cost: no delegation occurs; pcrec still pre-picks, so R-54 (3) is not met.
   - Reading B (rev 1's: define-then-read, `pcrec_memfn_define` / `pcrec_memfn_defined`, PF's precedent
-    `pf_define_find_at`; used today at PRE, PF, OFS, COVER, C27). Code at T: `mf_art_end` "fails if a defined handle was
-    never used (§14.0 item 1)" (memfn.h:1547), so defining every eligible state to learn which the row keeps breaks
-    the art on each decline; every existing call takes ONE `mf_site`, while today's rule (greedy by count, lowest index
-    on ties, at most 4) is a choice ACROSS states; `mf_result` has no field for an ordered state list (`form_id` "opaque;
-    consumers never parse it", `row` "never a selection input", `moved` "never a pcrec guard input").
-  - Reading C (r238 SEAM-1, unlisted in rev 1): a PER-STATE skip-or-step verdict through the existing PURE `mf_ask`
-    (memfn.h 1620-1638: "PURE: it writes no text, defines no handle ... Asked and never defined, a site leaves nothing
-    behind"; 5 pcrec callers at T, C27; `mf_class.exists` = 0 already means "a form that searches nothing (NONE)";
-    `mf_wdecide`'s NONE call is "the decision only"). A kit ROW event, no `MF_SITE_ABI`; the ORDER and the CAP stay
-    pcrec's, which decides DIS-3 for that part.
-  - Reading D (r238 SEAM-1, unlisted in rev 1): a PER-MACHINE plan call (facts for every eligible state in, the chosen
-    ordered list out): a new call and a kit SEAM event; the roadmap A-PLAN "next step" shape ("a plan call (facts and
-    frame in, one plan out)"; end state "ONE plan per site ... a pure function"); D186 Relations: "The choice table is
-    the kit's PLANNING face". It reproduces "greedy top 4" inside the kit.
-  - Independent of the reading: the per-site `reads_table` reply (Seams, F6) moves STAY off the one-call door once
-    any form stops reading `stay<K>`.
-- DIS-3, WHO OWNS THE 4-STATE CAP, AND HOW MUCH OF `pick_skip_states` GOES [r238 F2]. OPEN. Coupled to DIS-2 (under
-  DIS-2 reading C the order and the cap stay pcrec's by construction).
-  - flipcand Scope: "the M2.1 stay skip's CHOICE (`pick_skip_states`, its 192-of-256 rule and 4-state cap) is
-    delegated there (R-54 (3))". flipcand What is deleted: "THE M2.1 DELEGATION ([CLASS-RUN-SKIP]'s unit):
-    `pick_skip_states`, its 192 rule (`bestcnt = 191`) and its 4-state cap leave pcrec; the `skip[4]` choice becomes the
-    kit's reply". flipcand H12: "the 4-state cap's readers (`skip[4]`, `nskip`) once the choice is the kit's". flipcand
-    S16: "pcrec keeps the SOUNDNESS exclusions (accept varies, scan-edge carrier, prefilter-owned `s0`) as stated
-    facts, never as a pick". flipcand Seams: "STAY/EXIT per ELIGIBLE state (... not the at-most-4 it chooses today)".
+    `pf_define_find_at`; used today at PRE, PF, OFS, COVER, C27). Its reply is PER STATE: every existing call takes
+    ONE `mf_site`, and `mf_result` has no list field (`form_id` "opaque; consumers never parse it", `row` "never a
+    selection input", `moved` "never a pcrec guard input"), so the kit's row cannot apply a choice ACROSS states;
+    pcrec keeps the order and the cap unless a list field is added (a kit SEAM event) [r239 G3]. Cost: `mf_art_end`
+    "fails if a defined handle was never used (§14.0 item 1)" (memfn.h:1547), so defining every offered state breaks
+    the art on each decline until the kit answers how a declined define is released; a SEAM event for the scoping
+    field (RM-1).
+  - Reading C (r238 SEAM-1): a PER-STATE skip-or-step verdict through the existing PURE `mf_ask` (memfn.h 1620-1638:
+    "PURE: it writes no text, defines no handle ... Asked and never defined, a site leaves nothing behind"; 5 pcrec
+    callers at T, C27; `mf_class.exists` = 0 already means "a form that searches nothing (NONE)"; `mf_wdecide`'s NONE
+    call is "the decision only"). The ORDER and the CAP stay pcrec's, which decides DIS-3 for that part. Cost: a kit
+    ROW event only if an existing field carries the scoping fact; none does at T (C28), so a SEAM event otherwise; a
+    STEP pick (`FF_NONE`) needs `wf_support[]`/`ren_stream[]` rows to be renderable and `fd_holds` declines it today
+    (KS4); `wf_wsearch[]` maps `FF_NONE` (and every unmapped pick) to `MF_WSEARCH_NONE`, so in the window reply a STEP
+    pick reads the same as "no search rendered" [r239 G28].
+  - Reading D (r238 SEAM-1): a PER-MACHINE plan call (facts for every offered state in, the chosen ordered list out):
+    a new call and a kit SEAM event; the roadmap A-PLAN "next step" shape ("Split the site call into a plan call (facts
+    and frame in, one plan out) and an emit call"); D186 Relations: "The choice table is the kit's PLANNING face". It
+    reproduces "greedy top 4" inside the kit. A-PLAN's end state is "ONE plan per site", while D's call covers every
+    STAY site of one machine: D either REDEFINES the STAY site per machine (an H-SITES change) or cites A-PLAN by
+    analogy only (register row 12) [r239 G22c]. Cost: a new call, a reply type that carries a list, and the
+    cross-state decision's kit home (KS1 does not express it).
+  - THE FACTS DOWN THAT GO WITH THE REPLY (listed here because the notes differ on them and no item listed them in rev
+    2) [r239 G6]:
+    - ORDER KEY (today's tie rule: lowest state index wins). This note under C: none (pcrec keeps the order). fd (C):
+      "pcrec needs a stated order/tie key (r238 F5)". fc Seams: no order key listed. Under B with a list field and
+      under D the kit reproduces the order, so a key goes down. Readings: (a) no key (pcrec orders; C, B without a
+      list field); (b) a stated key (the kit orders, or the kit's verdict depends on it); the reading follows from the
+      DIS-2 reading except under C, where fd and this note differ.
+    - ELIGIBLE-ONLY vs DECLINES-AS-FACTS. fc Seams: "STAY/EXIT per ELIGIBLE state (every state pcrec's soundness
+      exclusions admit ...)"; fc S16: "pcrec keeps the SOUNDNESS exclusions (accept varies, scan-edge carrier,
+      prefilter-owned `s0`) as stated facts, never as a pick" (fc is itself two-voiced); fd: "A declined state is never
+      offered, and the trace names it with its exclusion". Readings: (a) eligible-only (declines applied before
+      stating; the trace lists the declined, H10); (b) every state stated, each decline a fact the kit's row must
+      respect. Cost of (b): a soundness fact the kit could ignore crosses the seam; of (a): the kit never sees the
+      declined population except through the trace.
+    - THE SCOPING FACT is NOT a difference between the notes (neither names it) but a fact RM-1 needs under every
+      reading (RM-1; C28): its carrier per reading is stated there [r239 G5].
+- DIS-3, WHO OWNS THE 4-STATE CAP, AND HOW MUCH OF `pick_skip_states` GOES [r238 F2; r239 G7, G11]. OPEN. Coupled to
+  DIS-2 (under DIS-2 reading C, and B without a list field, the order and the cap stay pcrec's by construction).
+  - fc Goals 1: ""which states take a stay skip" (today pcrec's `pick_skip_states`, a CHOICE on a delegated search
+    site; it moves to the kit's row, R-54 (3), D146)". fc Scope: "the M2.1 stay skip's CHOICE (`pick_skip_states`, its
+    192-of-256 rule and 4-state cap) is delegated there (R-54 (3))". fc What is deleted: "THE M2.1 DELEGATION
+    ([CLASS-RUN-SKIP]'s unit): `pick_skip_states`, its 192 rule (`bestcnt = 191`) and its 4-state cap leave pcrec; the
+    `skip[4]` choice becomes the kit's reply". fc H12: "the 4-state cap's readers (`skip[4]`, `nskip`) once the choice
+    is the kit's". fc S16: "pcrec keeps the SOUNDNESS exclusions (accept varies, scan-edge carrier, prefilter-owned
+    `s0`) as stated facts, never as a pick". fc Seams: "STAY/EXIT per ELIGIBLE state (... not the at-most-4 it chooses
+    today)".
+  - fd DIS-3 row: (i) -> "pcrec sizes `skip[]`/`nskip` from the reply's stated bound, never a literal"; (ii) -> "pcrec
+    states the budget as a fact. If it is a new knee row, `--list-limits` and the limits_check manifest move (not
+    byte-identical)"; (iii) -> "pcrec needs a measured per-arm cost (a census item: none is measured today)".
   - The DELETION differs too: flipcand deletes `pick_skip_states` WHOLE (its declines restated as facts); rev 1 deleted
     only its "choice half", keeping an eligibility half in pcrec.
   - Reading (i) (flipcand): the cap leaves pcrec with the choice; the kit's row holds the 4. Cost: the kit row reads an
@@ -981,63 +1069,109 @@ needs one, it reads "under reading X" [r238 F1-F4].
   - Reading (ii) (rev 1's H1 leaning): the 4 is pcrec's per-step DISPATCH cost, stated as a budget the row reads (a
     `limits.def` knee like `PCREC_MAX_SCAN_EDGES`); only the threshold and the order move. Code supports the premise:
     stay arms are per-step compares (`emit_scan_loop` 15076-15081, `kw` = "if"/"else if" per `f->skip[k]`;
-    `dir_fwd_skip` emits `if (<state> == K)`, 10545); scanedge.c: each edge "WAS a compare against the state variable on
-    the loop's generic path, which is what made it 'the same kind of budget `pick_skip_states` spends four of'". Cost:
-    the precedent is an unmeasured knee whose hot-path reason has died (limits.def:397: "since [OPT-EDGE] STEP 1 an edge
-    costs NO compare on the emitted loop's generic path ..., so this is an emitted-bytes budget awaiting a measured
-    re-choice"); a new caller-listed row (`--list-limits` bytes, the limits_check.sh manifest; no limits.md §3 prose for
-    a knee, limits.md §8b¶1) for a constant whose only reason SP-1 deletes; and a pcrec "how many" in tension with
-    D157's Why ("any rule about which or how many positions to use is a method, and choosing methods is the kit's
-    job", by analogy).
-  - Reading (iii) (r238 SEAM-2, unlisted in rev 1): pcrec states the per-arm dispatch COST as a FACT (one compare per
-    step per arm until SP-1) and the kit's row decides the count. D157-shaped; "equal statements give equal picks"
-    holds because the cost is stated; SP-1 then changes a stated fact rather than deleting a budget row.
+    `dir_fwd_skip` emits `if (<state> == K)`, 10545); scanedge.c: each edge "WAS a compare against the state variable
+    on the loop's generic path, which is what made it 'the same kind of budget `pick_skip_states` spends four of'".
+    Cost: the precedent is an unmeasured knee whose hot-path reason has died (limits.def:397: "since [OPT-EDGE] STEP 1
+    an edge costs NO compare on the emitted loop's generic path ..., so this is an emitted-bytes budget awaiting a
+    measured re-choice"); a new caller-listed row (`--list-limits` bytes, the limits_check.sh manifest; no limits.md §3
+    prose for a knee, limits.md §8b¶1) for a constant whose only reason SP-1 deletes; and a pcrec "how many" in
+    tension with D157's Why ("any rule about which or how many positions to use is a method, and choosing methods is
+    the kit's job", by analogy) and D161 ("Which span, which positions, which form, and when a span is worth using are
+    the kit's").
+  - Reading (iii) (r238 SEAM-2): pcrec states the per-arm dispatch COST as a FACT (one compare per step per arm until
+    SP-1) and the kit's row decides the count. D157-shaped; "equal statements give equal picks" holds because the cost
+    is stated; SP-1 then changes a stated fact rather than deleting a budget row. Cost [r239 G11]: pcrec needs a
+    MEASURED per-arm cost (fd: "a census item: none is measured today"), and D149 binds that cost the same way it
+    binds the 4 (measured, derived or labelled); until it is measured the stated cost is itself an unmeasured
+    constant, labelled.
   - In EVERY reading the 192 and the 4 land measured, derived or labelled (D149; D198 (c), owner: "avoid arbitrary
-    tuning constants like that"); today the 4 is three bare literals (`out[4]`, `pass < 4`: 5505-5509; `skip[4]`: 6363).
-  - RM-1's gate under each reading: stated in RM-1 (byte-identical under (i), (iii) and DIS-2 C; a registry mover under
-    (ii)).
-- DIS-4, THE FRAME'S TEXT ROUND TRIP [r238 F4]. OPEN.
-  - flipcand Seams (STAY row), round-trip column: "THE FACTS: yes (256-bit sets, a kind enum, bounds). THE FRAME: no
-    (hooks). TODAY'S TEXT: none for the STAY statement (no trace record names it): R-54's design says whether the reply
-    needs one (principle 9)". Rev 1's column said "THE FACTS: yes" and was silent on the frame.
-  - Code at T (C16): `.member = adv_member` (a function pointer), `.u = u` (an opaque `PcrecMfU *` holding `Ctx *cx`,
-    the site and pcrec's own `PcrecAdvance`), `.s/.more/.peek/.step/.cursor/.count` as C text in pcrec's naming,
-    `member[0]` = pcrec's table name in C; the FIND seam adds the `table_name` callback. Manifesto principle 9: "no
-    pointers, callbacks, shared state or assumptions about the other side's language cross it".
-  - Reading A (flipcand's verdict; r238's reading of FU-1): the frame stays hooks after FU-1, since "the range as
-    values (cursor, subject, end, holdback, direction)" can only be hook TEXT plus integers (a cursor and a subject are
-    runtime objects; `PcrecFind`'s own "values" are `.s = f->subject, .n = f->len, .lo = f->pos` strings plus
-    `end_back`); the seam's FACTS round-trip, its FRAME does not, and A-PLAN's principle-9 check stays failing for
-    this site.
-  - Reading B (rev 1's implied claim): FU-1 makes this site's statement round-trippable by stating the bound, the
-    holdback and the direction as integers and enums and the walker kind as a kind, with only the names of runtime
-    objects left as text; the callback and the opaque pointer stay, so the frame still fails principle 9 unless H2
-    also retires `adv_member` and `.u`.
-  - Reading C (H2's second branch): SKIP/ASSIGN through `PcrecFind`'s frame retires `adv_member` for this site (the kit
-    tests the set itself) but keeps `.s/.n/.lo` text hooks and the `table_name` callback: the frame still fails.
-  - This note's Seams column now states FACTS yes / FRAME no and names what crosses; whether FU-1 or A-PLAN's step
-    must change the frame is main's.
-- DIS-5, WHERE THE WALKER KIND AND THE BOUND ARE BOOKED [r238 F4]. OPEN. Coupled to FU-1's event.
-  - flipcand Seams (STAY row): "E ADDS (R-54's list): STAY/EXIT per ELIGIBLE state ...; the walker kind (forward DFA
-    state, hosted-DFA SEED state, and under the image form 'seed image'); the bound (D11 rule 1, the view's n-1,
-    carried in `more` today); unbounded or {n,m}". flipcand THE M2.1 DELEGATION: "This note names only its pcrec side:
-    the facts down (Seams)". flipcand S29: "the seam E rides (new facts down: R-54's per-state STAY/EXIT, walker kind,
-    bound, run bound)".
-  - Reading A (flipcand): those facts are E's additions on the STAY seam, booked with E (the verifier's reading: "a
-    difference in how the facts are BOOKED, not in the delegation's own scope text").
-  - Reading B (this note, FU-1): a separate unit for all four ADVANCE builders (STAY, EDGE, VMSPAN/VMSTRIDE, and the
-    priming walk's kind), whose event is the first kit form that reads them (D77).
-  - Reading C: they ride RM-1 (the delegation carries R-54's whole fact list), making RM-1's facts down the same as
-    flipcand's Seams row; then RM-1 states facts no row reads at its landing (D77) and its gate inherits FU-1's
-    `MF_SITE_ABI` question.
+    tuning constants like that"); today the 4 is three bare literals (`out[4]`, `pass < 4`: 5505-5509; `skip[4]`:
+    6363), which limits_check.sh's part 3a does not see; a NAMED pcrec-side 4 must be a `limits.def` row or a cited
+    allowlist entry (RM-1's gate) [r239 G7].
+  - RM-1's gate under each reading: stated in RM-1.
+- DIS-4, WHETHER THE FRAME MUST CHANGE (re-posed in rev 3) [r238 F4; r239 G9]. OPEN.
+  - WHAT IS NO LONGER IN DISPUTE: the round-trip COLUMN. fc Seams (STAY row): "THE FACTS: yes (256-bit sets, a kind
+    enum, bounds). THE FRAME: no (hooks). TODAY'S TEXT: none for the STAY statement (no trace record names it): R-54's
+    design says whether the reply needs one (principle 9)". This note's Seams column now says the same (FACTS yes /
+    FRAME no). fd DIS-4 row: "either way pcrec's hooks for the stay table read and the accept store stay. The ruling
+    decides only what the round-trip column says". Rev 2's three readings all concluded "the frame fails", so as posed
+    DIS-4 had no readings that differed; the column is AGREED, and main may record it closed.
+  - WHAT REMAINS (an H2 / A-PLAN design question with readings that differ): must FU-1, or A-PLAN's next step, CHANGE
+    the frame for this site? Code at T (C16): `.member = adv_member` (a function pointer), `.u = u` (an opaque
+    `PcrecMfU *` holding `Ctx *cx`, the site and pcrec's own `PcrecAdvance`), `.s/.more/.peek/.step/.cursor/.count` as
+    C text in pcrec's naming, `member[0]` = pcrec's table name in C; the FIND seam adds the `table_name` callback.
+    Manifesto principle 9: "no pointers, callbacks, shared state or assumptions about the other side's language cross
+    it".
+    - Reading (a) (fd's "either way pcrec's hooks ... stay"): no; this feature keeps the frame as hooks; A-PLAN's
+      principle-9 check stays failing for this site until A-PLAN's own step. Cost: a principle-9 failure carried by a
+      new seam fact's site with no noted-deviation row naming it.
+    - Reading (b): FU-1 changes it for the class-run site where H2's second branch is taken (SKIP/ASSIGN through
+      `PcrecFind`'s frame retires `adv_member` for that site; the `.s/.n/.lo` text hooks and the `table_name` callback
+      stay, so the frame still fails in part). Cost: it binds H2's choice to a principle-9 argument.
+    - Reading (c): A-PLAN's next step (the plan call) is where the frame changes; FU-1 states facts only. Cost: the
+      frame change waits on A-PLAN, which DIS-2 reading D alone carries.
+- DIS-5, THE WALKER KIND AND THE BOUND: WHICH UNIT, AND WHICH CARRIER (re-posed in rev 3 as two questions) [r238 F4;
+  r239 G10]. OPEN. Coupled to FU-1's per-builder events (R3).
+  - fc Seams (STAY row): "E ADDS (R-54's list): STAY/EXIT per ELIGIBLE state ...; the walker kind (forward DFA state,
+    hosted-DFA SEED state, and under the image form "seed image"); the bound (D11 rule 1, the view's n-1, carried in
+    `more` today); unbounded or {n,m}". fc THE M2.1 DELEGATION: "This note names only its pcrec side: the facts down
+    (Seams)". fc S29: "the seam E rides (new facts down: R-54's per-state STAY/EXIT, walker kind, bound, run bound)".
+    fc Planned rows: "Each states the same facts (STAY/EXIT, walker kind, bound)".
+  - fd DIS-5 row: "the walker kind and the bound: STAY facts (the arch note, this note's "fixed" list) or a separate
+    field (the kit note's FU-1)" -> "either" -> "pcrec states the same two facts. Only their carrier differs". fd and
+    this note both call their item DIS-5 but ask different questions, so one ruling must name which it settles.
+  - DIS-5 (i), WHICH UNIT books them (this note's question):
+    - Reading A (flipcand): E's additions on the STAY seam, booked with E. r238's verifier (docs/dev/reviews/
+      2026-12-15-r238-memfn-spans/verify.md, its FIRSTUNIT-4 note): "this is a difference in how the facts are BOOKED,
+      not in the delegation's own scope text".
+    - Reading B (this note, FU-1): FU-1, PER BUILDER at each builder's first reading form (STAY, EDGE, VMSPAN/VMSTRIDE),
+      with the "priming walk" value booked to U-3 / [PRIME-SPAN]'s event (R3) (D77: facts with a reader).
+    - Reading C: they ride RM-1 (the delegation carries R-54's whole fact list), making RM-1's facts down the same as
+      fc's Seams row. Cost: the walker kind and the bound would have no reader at RM-1's landing (D77), and RM-1's gate
+      inherits FU-1's `MF_SITE_ABI` question. (The SCOPING fact RM-1 needs is a different fact WITH a reader at
+      RM-1's landing; if the design chooses the walker kind as the scoping field, the walker kind rides RM-1 under
+      every reading of (i), for that reason) [r239 G5].
+  - DIS-5 (ii), WHICH CARRIER (fd's question):
+    - Reading A (fc, fd's "fixed" list): STAY facts on the STAY statement (the per-state statement carries them).
+    - Reading B (this note's FU-1): their own fields on the ADVANCE site (`mf_site` facts under H2's first branch, or
+      `PcrecFind`'s frame under its second), stated by every ADVANCE builder, not only STAY's.
+    - Cost of A: EDGE and VMSPAN, which R-54 also names, carry the same facts some other way, a second carrier; of
+      B: a site-struct layout change (a SEAM event) for facts E needs only on STAY.
+- DIS-6, THE PER-SITE `reads_table` REPLY ON STAY (new in rev 3) [r239 G1]. OPEN.
+  - fc Seams (STAY row) new calls: "none new (gen states facts; the kit renders)"; facts up: only "which states the
+    row chose (pcrec emits each chosen state's stay table, entry guard and accept store ...)". fc H12: "pcrec's consumer
+    of R-54's reply: the stay tables, the entry guards and the accept stores per chosen state". fd "WHAT IS FIXED on
+    pcrec's side, whatever the DIS rulings say": "WHAT pcrec EMITS once the choice is known, per chosen state, as
+    today: the stay table (`emit_stay_table`), the entry guard, the accept store and the brace".
+  - Code at T: the table loop in `emit_machine_tables` writes every chosen state's table unconditionally
+    (14861-14863), before the scan loop; STAY takes the one-call door, which returns no reply outside the trace build
+    (memfn_sites.c 985-991); PF reads `mf_result.reads_table` ("pcrec emits the site's table iff this is 1") through
+    `find_define`.
+  - Reading A (flipcand's and fd's, by implication): pcrec always emits `stay<K>` for every chosen state; the kit's row
+    admits only forms that READ `stay<K>` (or a form that does not read it leaves the table as unread program bytes);
+    no second reply, no define/defined on STAY for this purpose. Cost: a kit form searching for an EXIT byte ([OPT-NEG],
+    U-1) leaves a dead 256-byte table per state, or is not admitted.
+  - Reading B (rev 2's, stated there as "whatever DIS-2 rules"): a per-site `reads_table` reply; the STAY site moves to
+    a define-then-use pattern at the first form that does not read `stay<K>`, and the table loop becomes conditional.
+    Cost: STAY leaves the one-call door (a call change at FU-1's STAY event), and the removed table meets the abi
+    question (D207's selection clause vs match_api.md §6¶18's "a moved table", H9) and the readers listed under
+    "DIS-6's reply" (Remodels).
+  - Reading C: the choice reply itself carries it (under DIS-2 B/C/D a form id or class whose meaning includes "reads
+    the table"), so no second call. Cost: it couples DIS-6 to the DIS-2 carrier and to `mf_result`'s field rules
+    (`form_id` "opaque; consumers never parse it").
+  - Booking: under readings B and C, the reply is booked to FU-1's STAY-builder event with its gate and readers
+    (Remodels, "DIS-6's reply"), not to RM-1; under A nothing is booked.
 
 ## Open questions for the owner
 
-Grepped first: the answered lists of the accepted sibling note (flipcand_arch.md: `flip-recovery-bar` RULED;
-`flip-verify-home`, `flip-flag-budget` OPEN there, not re-asked here), decisions.md (D186, D187, D190, D197, D210), the
-plan rows' `ruling:` and status lines.
+Grepped first: the answered lists of the accepted sibling note (flipcand_arch.md: `flip-recovery-bar` RULED),
+decisions.md (D186, D187, D190, D197, D210), the plan rows' `ruling:` and status lines. Past T (FREEZE DRIFT):
+`flip-flag-budget` and `flip-verify-home` are both RULED on origin/main (63aae94f0, 921f1eac6), so neither is open;
+`flip-flag-budget` settles H9 at design time [r239 G32]. (NOTE for main: plan.md [FLIP-LOSSES] at d2821e351 still reads
+"owner questions flip-verify-home, flip-flag-budget open" beside the two ruling lines.)
 
-- `exit-set-form` (CONFIRM). THE QUESTION, in plain words: R-54 asks pcrec to send each stay set twice, as the full
+- `exit-set-form` (CONFIRM). ASKED ONLY AFTER MAIN RULES DIS-1, OR BY MAIN ALONGSIDE THAT RULING (R3, ruling r239
+  G14): the kit does not pose it to the owner before then. THE QUESTION, in plain words: R-54 asks pcrec to send each stay set twice, as the full
   256-byte table AND as a short list of its exit bytes when there are at most three (R-53 likewise allows "a table or
   a short byte list"). Your D187 (2026-11-04) says "all positions to come through the normal general set form and be
   converted (back) into cubes for optimization", and its filed meaning reads that a shorter form is derived by whoever
@@ -1045,10 +1179,11 @@ plan rows' `ruling:` and status lines.
   TODAY: the STAY site sends one 256-entry set per state (`pcrec_memfn_term_set`), nothing else (C5); a window position
   already crosses as a cube (`pcrec_memfn_wpos_cube`). EXAMPLE (hand-worked): `(.*)$`'s run state stays on every byte
   but `\n`; pcrec sends that set; the kit computes the exit set {`\n`} (one byte) and may render a byte search.
-  RECORDS: D187 (owner words; the Meaning line, the filer's) and its addendum 1 ("lossy cubes are a reader's method,
-  never a second shape"); R-54's and R-53's fact lists; DIS-1. LEANING: confirm D187 (set only); the manager amends
+  RECORDS: D187 (owner words; the Meaning line, the filer's) and its addendum 1 (the filer's sentence "lossy cubes are
+  a reader's method, never a second shape", which the owner approved: "ok, that sounds good"); R-54's and R-53's fact
+  lists (R-54: AND, two shapes; R-53: OR, one shape); DIS-1 (readings A, A' and B). LEANING: confirm D187 (set only); the manager amends
   R-54's and R-53's wording. CONSEQUENCE of the other answer: a second stated shape per position, and a check that the
-  two agree. (The answer settles DIS-1's substance; DIS-1 stays main's to record.)
+  two agree. (Main rules DIS-1 first; the owner's answer then confirms or overrides it.)
 - `prime-span-in-unit` (QUESTION, not a CONFIRM) [r238 F8]. THE QUESTION: is [PRIME-SPAN] (the priming walk's and
   counters' class runs) part of the kit's span work you started on 2026-12-15, or does it stay unscheduled as you
   filed it on 2026-12-09? Your 2026-12-15 words were "let's start kit on spans. Write it up and I'll start kit to take
@@ -1062,8 +1197,8 @@ plan rows' `ruling:` and status lines.
   300-byte `x` run (the row's own witness, x2.1-2.6 vs the VM); the 2026-12-13 witness logparse-atomic-removed large,
   x18.7 vs the engine (583,353 instr on t-hyb-logline-16k). RECORDS: [PRIME-SPAN] (owner 2026-12-09 filing; 2026-12-13
   witness line), R-54 (Customer; main's gloss), [CLASS-RUN-SKIP]'s refs. LEANING: keep [PRIME-SPAN] as filed (census
-  first, no wiring in this unit), with the walker kind "priming walk" stated now because R-54's fact list names it
-  (S15 (b)); when taken, PRIMESYNC is a DELEG_SITES row through the describer H2 names, not a new mechanism.
+  first, no wiring in this unit); the walker-kind value "priming walk" is booked to that event (R3; S15 (b)); when
+  taken, PRIMESYNC is a DELEG_SITES row through the describer H2 names, not a new mechanism.
   CONSEQUENCE of "in the unit": the census ([PRIME-SPAN] body) comes first inside this unit, and S15 (a) becomes a
   unit with a reverse describer decided in H2.
 
@@ -1077,12 +1212,17 @@ plan rows' `ruling:` and status lines.
 2. Independent control: RELEVANT. RM-1, FU-1: byte identity of today's artifacts (emit_sweep at both bases) is the
    control, with the arm pins (adv-stay-*) and run_codegen_tests.sh's skip-state assertions, which are written against
    emitted text, not against the kit's row; the stay table itself is the soundness control (a skip the table does not
-   license is a wrong answer the answer differential sees). The define/defined path and the table loop have no sabotage
-   anchor (C17 anchor map): the design names a plant there. The kit's forms: G2 against the scalar byte loop and a
+   license is a wrong answer the answer differential sees). The scoping fact's control is the EDGE and VMSPAN pins
+   (r4h_target adv-edge-*, adv-vmspan*, arms.tsv), written before any row exists, so they do not share a source with
+   the row they keep out; the `-fno-scan-edge` arm needs its `DIFFER_PINS` floor (RM-1) [r239 G5, G17b]. The choice
+   reply's reader, the table loop and the two pcrec declines (`prefilter_owns_start`, `scan_span != 0`) have no
+   sabotage anchor (C17 anchor map, C30): the design names a plant there [r239 G16b]. The kit's forms: G2 against the scalar byte loop and a
    generated predicate space (memfn/NOTES.md). The census populations (H6) are counted by a script, never by name (K35).
 3. What moves when data is regenerated: the kit row's condition constants (today's 192, and the 4 wherever DIS-3 puts
    it) become measured or labelled data (KS5's `basis`, D149); a regenerated value that moves only program bytes re-pins
-   (B) at the same abi, and one that moves a stamp value or a `--list-limits` row is an interface event (D207); the
+   (B) at the same abi; one that changes a stamp macro's NAME or its SET of values is an interface event (D207: "stamp
+   macro names and their value sets"); one that moves a `--list-limits` row (DIS-3 (ii)'s knee) is a REGISTRY mover
+   (the limits_check manifest, emit_sweep's `--list-*` stream), not an abi event, as RM-1 books it [r239 G19]; the
    census moves with the corpus. Nothing in this note is a pin.
 
 ## Appendix: declared-table census of the touched files (at T)
@@ -1138,7 +1278,7 @@ includes_c.def. Classed:
 
 | kit table | file:line | class |
 |---|---|---|
-| `fd_rows[]` + `fd_table` | finder.c:252, 562 | HOME (KS1: the skip-or-step choice as T-FIND rows; R-53 k = 1's forms; two-member sets: PAIR) |
+| `fd_rows[]` + `fd_table` | finder.c:252, 562 | HOME, CONDITIONAL on DIS-2 (KS1: under reading C the skip-or-step choice as T-FIND rows; R-53 k = 1's forms; two-member sets: PAIR) [r239 G4] |
 | `fd_scope` (an `if` pair, not a table) | finder.c:626 | CHAIN->TABLE (KS2) |
 | `ff_name[]`, `fb_name[]`, `fd_named_id[]` | finder.c:69, 86, 358 | READER (form / basis / named-row names: a new form or row adds a name) |
 | `use_none[]`, `use_kind[]` | finder.c:193, 194 | READER (the finder rows' declared `uses`: a row reading the walker kind or a new fact declares it here) |
@@ -1147,10 +1287,11 @@ includes_c.def. Classed:
 | `arms[]` + `arm_table` | compose.c:46, 161 | SIBLING (the renderer arms `select_arm` walks after KS1; KS3) |
 | `vocab[]` | compose.c:1663 | HOME, CONDITIONAL (S14: SKIP/ASSIGN or SKIP/ADVANCE for the class-run site) |
 | `kit_levers[]` | compose.c:1531 | SIBLING (test-only levers; `fn-mfind`'s probe lever, U-2) |
-| `fn_rows[]` + `fn_table` | ofsskip.c:481, 523 | SIBLING (the OFS frame's body rows: `fn-every-pos` FF_NONE, `fn-pair` FF_PAIR, `fn-mfind` FF_MFIND, `fn-memchr` FF_LIBC; the k = 1 family members, F19, F20) |
+| `fn_rows[]` + `fn_table` | ofsskip.c:481, 523 | SHARED, NOT satisfied with KS1 (slot `FN_BODY` asks KS1's member-shape question for the OFS frame's body; the only `FF_NONE` picker at T: `fn-every-pos` FF_NONE, `fn-pair` FF_PAIR, `fn-mfind` FF_MFIND, `fn-memchr` FF_LIBC); HOME, CONDITIONAL if the skip-or-step row joins it (KS1); the k = 1 family members, F19, F20 [r239 G4] |
 | `ofsskip_uses[]`; locals | ofsskip.c:983 | - |
 | `ren_search[]` | window_ren.c:137 | HOME, CONDITIONAL (KS4: an in-loop frame row; E-stmt PAIR) |
-| `ren_skel[]`, `ren_stream[]`, `ren_check[]`, `ren_fused[]`, `wf_support[]`, `wf_srows[]` | window_ren.c:107-267 | SIBLING (D190's stream and check pieces and their support) |
+| `ren_stream[]`, `wf_support[]` | window_ren.c:174, 225 | HOME, CONDITIONAL (KS4: under DIS-2 reading C a STEP pick's support and stream rows; NONE has no `wf_support[]` row at T, so no frame renders it) [r239 G4] |
+| `ren_skel[]`, `ren_check[]`, `ren_fused[]`, `wf_srows[]` | window_ren.c:107-267 | SIBLING (D190's stream and check pieces and their support; `ren_fused[]` is register row 38's WHERE) |
 | `wf_erows[]` + `wf_etable` (Table E) | window_frame.c:94, 106 | HOME, CONDITIONAL (KS4: the frame a class-run site renders in) |
 | `use_e_none[]`, frame `names[]` | window_frame.c:67, 112 | READER (a new frame adds a name) |
 | `fields[FLD_N]`, generated `class_names[CL_N]`; fields.def | gate.c:773, 839 | HOME (KS6: FU-1's facts and their `absent` class) |
@@ -1159,16 +1300,19 @@ includes_c.def. Classed:
 | `stmt_keywords[]`, `mf_miss_n` | gate.c:226, 674 | - |
 | `pf_memchr_uses[]`, `pf_memchr_bounded_uses[]`, `pf_walk_uses[]`, `pf_memchr_back_uses[]` | pffind.c:390-504 | SIBLING (PF's forms' declared uses; `pf_memchr_back` is the reverse one-shot, H7) |
 | plan_cost.def `MF_COST` rows | plan_cost.def | HOME (KS5: a stated cost constant, if the 192 or a dispatch cost lands as one) |
-| `entries[]`, `shapes[]`, `kept[]`, `DIGITS`, `WORD` | formhash.c:58-379 | READER (form ids per row: a new kit form adds an entry) |
-| `ops_of[]` (vany) | vany.c:100 | SIBLING ([MEMFN-PAIRSIMD]'s generalisation, unrouted) |
+| `entries[]`, `shapes[]`, `kept[]`, `DIGITS`, `WORD` | formhash.c:58-379 | READER (form ids per row: a new kit form adds an entry); register row 49 (NOTED, no product caller) disposed in the Register section [r239 G29] |
+| `ops_of[]` (vany) | vany.c:100 | SIBLING ([MEMFN-PAIRSIMD]'s generalisation, unrouted; register row 51's event "its routing": Register section) [r239 G29] |
 | `ops_of[]`, `vrun_over[]`, `vrun_w32_rungs[]`, `vrun_no_rungs[]`, `mfind_simd[]`, `mfind_over[]`, `mfind_w32_rungs[]`, `vrun_uses[]` | vrun.c:182-782 | SIBLING (the fused run scan over `fn-pair`; the inline one-member finder, D197; U-2, [FREESTANDING]) |
-| `level_table[]`, `level_c[][]`, levels.def, levels_c.def; `family_table[]`, `target_table[]`, `target_names`, `family_names`, `family_c_table[]`, `target_c_table[]`, `include_c_table[]`, targets.def, targets_c.def, includes_c.def; `opt_table[]`, options.def; `v_levels[]`, `nib_ops[]`, `tbl_ops[]` (window_vform.c) | levels.c, targets.c, options.c, window_vform.c | - (the SIMD layer's levels and targets: D210, secondary; READER only for a SIMD form) |
+| `level_table[]`, `level_c[][]`, levels.def, levels_c.def; `family_table[]`, `target_table[]`, `target_names`, `family_names`, `family_c_table[]`, `target_c_table[]`, `include_c_table[]`, targets.def, targets_c.def, includes_c.def; `v_levels[]`, `nib_ops[]`, `tbl_ops[]` (window_vform.c) | levels.c, targets.c, window_vform.c | - (the SIMD layer's levels and targets: D210, secondary; READER only for a SIMD form) |
+| `opt_table[]`, options.def | options.c | HOME, CONDITIONAL (options.def: "THE KIT'S OPTION REGISTRY"; "A kit change that moves an emitted byte adds its row HERE": a byte-moving skip-or-step row adds its option row here, H9) [r239 G27] |
 | `rows[]` + `rc_table`, `runcmp_uses[]`, `rc_uses[]` | runcmp.c:108-620 | - (N7's run compare) |
 | `inplace_uses[]`, locals | mismatch.c | - |
 | `precheck_uses[]`, `precheck_assign_uses[]` | precheck.c:416, 422 | - |
 | `run_modes[]` | presence.c:177 | - |
 | `wf_ties[]` | kit_pick.c:23 | - |
-| `wf_mrows[]` + `wf_mtable`, `use_alts[]`; `wf_spanrows[]` + `wf_spantable`; `wf_arows[]` + `wf_atable`, `use_entry[]`; `wf_crows[]`; `wf_param_decl[]`, `wf_floor_uses[]`, locals; `wf_find_uses[]`; `wf_wsearch[]`, `nop_decl_rows[]`, `wr_members[]`; `use_nothing[]` | window_margin.c, window_span.c, window_stop.c, window_verify.c, window_floor.c, window_find.c, window_ask.c, window.h | - (the window site's own decisions; register rows 31/32 sit on `hors_facts`/`m_margin_holds`, noted) |
+| `wf_mrows[]` + `wf_mtable`, `use_alts[]`; `wf_arows[]` + `wf_atable`, `use_entry[]`; `wf_crows[]`; `wf_param_decl[]`, `wf_floor_uses[]`, locals; `wf_find_uses[]`; `nop_decl_rows[]`, `wr_members[]`; `use_nothing[]` | window_margin.c, window_stop.c, window_verify.c, window_floor.c, window_find.c, window_ask.c, window.h | - (the window site's own decisions; register rows 31/32 sit on `hors_facts`/`m_margin_holds`, noted) |
+| `wf_spanrows[]` + `wf_spantable` (wfS); window_vform.c's V level table and block writers | window_span.c:160; window_vform.c | SIBLING (the kit's built run-form decision for ONE ONE-CLASS STRETCH: inline, span-loop, head, vector; the verify-side sibling of R-54's {n,m} run and the SIMD set-membership kernel; a NEW class-run form table beside it is what "What is deleted" prevents) [r239 G25] |
+| `wf_wsearch[]` | window_ask.c:26 | COPY + READER (maps `fd_form` picks onto the public `mf_wsearch`, `_Static_assert(... == FF__COUNT)`; `FF_NONE` and `FF_MFIND` fall to `MF_WSEARCH_NONE`, so a STEP pick reads as "no search rendered" in the window reply: a new pick or a STEP pick on a window site changes this table; bears on DIS-2 C) [r239 G28] |
 
 DELEG_SITE rows (12, C4): STAY = HOME (RM-1, FU-1); EDGE, VMSPAN, VMSTRIDE = HOME of FU-1's facts; PF, MLINE, LMHIT =
 HOME of R-53 k = 1 (rows unchanged); COVER, OFS = HOME at SP-3 (two of the three k-term describers, S11) [r238 F27]; PRE =
