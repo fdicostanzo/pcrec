@@ -4290,6 +4290,14 @@ requests, compile-only, no `gcc`) — well under the 2-minute
 and this keeps `test-codegen` itself at its documented smoke-friendly
 runtime.
 
+**Arm DIFFER floors (lane armfloor, 2026-12-15)**: `scripts/emit_sweep.py --arms start` holds every arm to a pinned DIFFER floor
+(an arm must still change at least N corpus artifacts against its base), but until this lane nothing ran it over the corpus: four floors
+sat stale after the lookaround default flip with every suite green (`docs/dev/lanes/u3floor_report.md`). `tests/axes/run_arm_floors.sh`
+now runs it (one binary on both sides, streams c-default,c-vm, the full corpus, `--jobs` = `procs_default.sh`) as the LAST step of
+`make test-axes` and of cloud axes shard 1 (`tests/ci/cloud_axes_shard.sh`, beside the form census and the D3 floor), so a full suite
+and every cloud `axes` run reads the floors. Not per-PR CI (manager ruling 2026-12-15). Runtime: see `docs/dev/lanes/armfloor_report.md`
+"Timing". Sabotage proof: a scratch copy of `emit_sweep.py` with one floor one above its measure (`ARM_FLOORS_SWEEP=`) reads FAIL.
+
 ## `make test`'s completion trailer (2026-08-26, manager finding, journal part 7)
 
 **The bug**: under `make -j12 test`, GNU make's DEFAULT (non-`-k`) behaviour
