@@ -102,11 +102,10 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   2026-12-07 record: U2e-2 complete; U2f CLOSED 34a4e4412 (tests/checkers_d27: 142,586 D27 cells, 0 wrong vs libpcre2 in both modes; found K177, K178, both fixed; review r187). Lever-only, default byte-identical. U3 steps 1-3d landed; step 4 (the flip) STARTED 2026-12-13, lane u3flip.
   NOTE (2026-12-05, r175 GENERAL-4): U3 prerequisites (the default flip): r161 rep 10's moved fallback artifact + its instructions:u figure; a size policy (product artifacts x3-x13 the VM's on heavy rows); the island refusal wording (D174); rev-end vs unanchored cost with a `-fno-rev-end` arm; LANDING-DELETE-OR-PROVE (CLOSED 2026-12-07, lane landproof: decline kept, theorem refuted on primed machines); r188 F7 the `pinned` assert (CLOSED 2026-12-07, lane pinproof: decline kept, premise refuted on primed machines, the assert reads the primed fact) and cover-entry settled first; a public deny + its spec section; the carried rows naming the flip. Record: docs/dev/reviews/2026-12-05-r175-u2e2b6.md
   2026-12-06 (manager, lane u2fcheck, scratch u2fcheck/report.md): U2f was never defined in the units table. RULED (manager, answer-free): U2f = lane gfu2's definition (gfu2_report.md:80, "the plants and pins to close U2, plus a D27 spec-first author against graph_form.md's promises"), narrowed: U2e-2 landed the plants and pins, so U2f is the D27 spec-first author (a CELL, scripts/mk_d27_cell.sh) testing checkers.md's caller-visible promises under the `product` lever. checkers.md:286's other "U2f" (split the shared pcrec_bs_search rows or print look= in the build trace, "before 3.11's pins are written") is MOOT: its trigger passed (CK_COUNT pins 1363d6385, 2026-12-03) and no check, pin or reader needs it; a one-fprintf look= line is the form if a trace reader ever does.
-- [U3-REBENCH] STATE:blocked — the U3 lookaround re-bench after the flip: every changed lookaround pattern
+- [U3-REBENCH] STATE:started — the U3 lookaround re-bench after the flip: every changed lookaround pattern
   filed: 2026-12-13 owner ("let's have bench add the other changed LA patterns to the next bench"; "Create an item for tracking the rebench"); bench inbox I-188, acked as pcrec-bench plan [B159]
-  status (2026-12-13): requested, nothing queued; the bench selects the population (both-arms compile at the window's pin) and cross-checks pcrec's 24
-  waits: [CHECKERS] U3 step 4 (the flip) landing
-  next: when step 4 lands, file the window request (pin, arms); read the verdict cell by cell against the row body's table (what each cell is about, what is expected)
+  status (2026-12-15): window b159win RAN (flip default vs deny, 64 moved: 48 faster, 13 slower), answered in bench O-128 / I-190; its slow cells moved to [FLIP-LOSSES]; end-alt-z-lb x1.12 not bisected
+  next: still open here: the interleaved end-alt-z-lb arm decision (not bisected), the r232 F21(b)/F22 cells that only critics measured, and the pinned re-read at [CHECKERS] U3 step 5; then close the row
   refs: docs/design/plan_row_bodies/U3-REBENCH.md; D206 add. 5; K189; [UTF8-RATE]; docs/dev/lanes/u3untri_report.md; [CHECKERS]
 - [ARCH-STEP] STATE:started — an ARCHITECTURE step between requirements and design, with its own review
   filed: 2026-11-17 Frank ("we discover over time that the feature is aggregated onto existing code and then have to go through a lengthy refactor ... requirements -> architecture-> design -> build Each with its own review and goals"; "I'd like to set up a plan with this"); manager wrote the row
@@ -703,8 +702,16 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-15): census + spike DONE (fliploss1, flipspike reports): VALIDATED (b) seed-derived pre-verify (k+1-byte window) and (E) skip from every seed state; REFUTED (a), (d); WEAK (c) to [OPT-A]; next: arch note for (b)+(E)
   trigger: STARTED 2026-12-15 as the OPTIMIZATION lane (owner: "run the optimization lanes like flip losses in their own lane as normal three lane dev"); step 1 = fail-fast census (D191 add. 1), lane fliploss1
   refs: pcrec-bench outbox O-128 (b159win), inbox I-190; docs/dev/reviews/2026-12-13-r232-u3flip.md; [CHECKERS]; tuning.md 2.57
+  ruling: owner 2026-12-15 "flip-recovery-bar: confirm but discuss the narrowing when or if it occurs first": D186's per-regime bar governs (b) and (E); a regime that loses is DISCUSSED with the owner before any narrowing of a mechanism's condition
   NOTE: (1) single-byte skip lost: a DFA-hosted lookaround whose begin set is two bytes ({a,c}) runs a table loop where the VM program used memchr (x1.5-x3.1, `run-nlb-ab-cd4`, class 3 widened); (2) early reject lost: the VM program rejected at an early byte in O(1), the hosted DFA walks the rest (x1.09, `reach-dense`, a 4th class). Scalar first (D210). Deny `-fno-long-lookaround-dfa` restores both today.
 
+
+- [CLASS-RUN-SKIP] STATE:started — one stay-set skip for every walker, a kit site (R-54)
+  filed: 2026-12-15 manager (owner "negspan-design: let's start kit on spans. Write it up and I'll start kit to take it on"; generalisation agreed in discussion)
+  status (2026-12-15): kit request R-54 filed (memfn/docs/requests.md); pcrec half not started
+  next: pcrec half = stay/exit facts per walker, delegate the M2.1 stay skip (`pick_skip_states`, 192 rule retires), wire consumers; fail-fast census of run lengths per consumer (D191 add. 1)
+  refs: R-54, R-53 (composed, k=1); [FLIP-LOSSES] (E) first consumer; instances [OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN]; lossread_report.md C4; D146/D157/D186/D210
+  ruling: owner 2026-12-15 `flip-recovery-bar` applies: a losing regime is discussed with the owner before the condition narrows
 
 ## Candidates ([OPTLOOP])
 - [FH-INTRIN] STATE:not-started — mf_form_hash alpha-renames _mm* intrinsics, so a SIMD form change can leave its hash unchanged

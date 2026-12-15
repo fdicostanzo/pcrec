@@ -31,6 +31,9 @@ merge VERDICT and a sonnet landing lane does merge/strict/index/push/prune
   main tree, commit named paths only (memory
   pcrec-no-commit-a-during-landing).
 - A landing that flips a DEFAULT runs EVERY mech row's reach probe (REACH_ONLY), not only the new rows' (2026-11-15: rule (1) moved S486's witness off its site; landing validation and a retroactive code round probed 9 rows of ~1,300; learnings §3.ad (f)).
+- The summary tier at landing: run `python3 -I scripts/summary_lint.py --drift` on the merge. A drift line
+  this landing caused is cleared in the landing (re-read the anchor, update the summary, bump `verified:`) or named
+  owed in FRESH.md. RED already fails `make test-doc-lint`.
 - At each landing, add a line to docs/dev/full_suite_ledger.md
   (major/minor/none) and check D177's triggers; when one fires, offer the
   owner the full suite (skill "Offer the owner") and queue

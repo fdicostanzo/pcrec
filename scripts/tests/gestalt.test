@@ -83,10 +83,17 @@ printf 'import sys\nprint("entry: over-cap checked 1 pair index, 0 over")\nsys.e
 printf 'import time\ntime.sleep(5)\nprint("entry: over-cap checked 1 pair index, 0 over")\n' > "$T/ent/sleep.py"
 printf 'print("nothing useful")\n' > "$T/ent/notrailer.py"
 printf '\n' > "$T/ent/blank.py"
+# the summary row's lint, stubbed (gestalt runs `python3 -I $GESTALT_SUMLINT --drift`)
+printf 'print("summary_lint: drift 0 summaries, 0 fresh expired, 0 red")\nprint("summary_lint: DONE rc=0")\n' > "$T/ent/sumquiet.py"
+printf 'print("drift: docs/summary/a.md (verified 123456789 2026-12-15): [X]")\nprint("drift: docs/summary/FRESH.md: 1 entry older than 21 days (oldest 2026-11-01 09:00): promote into a summary or delete")\nprint("summary_lint: drift 1 summaries, 1 fresh expired, 0 red")\n' > "$T/ent/sumdrift.py"
+printf 'print("red: 2 problem(s): run scripts/summary_lint.py")\nprint("summary_lint: drift 0 summaries, 0 fresh expired, 2 red")\n' > "$T/ent/sumred.py"
+printf 'print("drift: docs/summary/a.md (verified x): [X]")\n' > "$T/ent/sumnotrailer.py"
+printf 'import sys\nprint("summary_lint: drift 0 summaries, 0 fresh expired, 0 red")\nsys.exit(2)\n' > "$T/ent/sumexit2.py"
+printf 'import time\ntime.sleep(5)\nprint("summary_lint: drift 0 summaries, 0 fresh expired, 0 red")\n' > "$T/ent/sumsleep.py"
 # G [VAR=val ...]: run gestalt (default output) over the all-normal inputs, later VARs overriding earlier ones
 mkdir -p "$T/proc0"   # an empty fake /proc: the pollers row sees no processes unless a case points GESTALT_PROC elsewhere
 G2() { env GESTALT_ROLES_DIR="$T/emptyroles" GESTALT_PROJECTS="$T/proj" GESTALT_CLAUDE_HOME="$T/ch" GESTALT_STATUSLINE_DIR="$T/nosl" \
-    GESTALT_SOCKS_DIR="$T/socks" GESTALT_LOADAVG="$T/load.low" GESTALT_BOXQUEUE="$T/bq.busy" GESTALT_ENTRY="$T/ent/under.py" \
+    GESTALT_SOCKS_DIR="$T/socks" GESTALT_LOADAVG="$T/load.low" GESTALT_BOXQUEUE="$T/bq.busy" GESTALT_ENTRY="$T/ent/under.py" GESTALT_SUMLINT="$T/ent/sumquiet.py" \
     GESTALT_WORK_ENTRY="$T/pw/quiet.py" GESTALT_OWNER_MD="$T/pw/owner.quiet" GESTALT_PUSH_DIR="$T/pw/nogit" GESTALT_PLAN_GIT="$T/pw/repo" \
     GESTALT_PROC="$T/proc0" GESTALT_WTPRUNE="$T/pw/wtprune" PCREC_TMPDIR="$T/pw/tmpq" "$@" ; }
 run() { local pre=$1; shift; G2 "$@" PATH="$pre:$PATH" "$TO" 20 bash "$here/gestalt" $GARGS 2>&1; }
@@ -123,6 +130,15 @@ t0=$(date +%s); dq=$(run "$T/ghok" GESTALT_ENTRY="$T/ent/sleep.py"); t1=$(date +
 [ "$dq" = "docs: unavailable" ] && [ $((t1 - t0)) -lt 5 ] && ok "docs accessor hangs: 'docs: unavailable' in $((t1 - t0)) s (< 5)" || bad "docs hang: [$dq] $((t1 - t0)) s"
 for u in exit3 notrailer blank; do
     dq=$(run "$T/ghok" GESTALT_ENTRY="$T/ent/$u.py"); [ "$dq" = "docs: unavailable" ] && ok "docs: unavailable ($u)" || bad "docs $u: [$dq]"
+done
+# the summary row (lane sumtier): silent when quiet (the first test above); one line naming the drifting summary,
+# the expired FRESH count and the red count; `summary: unavailable` on no trailer, a non-zero exit, a hang, a missing lint
+sq=$(run "$T/ghok" GESTALT_SUMLINT="$T/ent/sumdrift.py")
+[ "$sq" = "summary: 1 drifting (a.md), 1 FRESH expired, 0 red (scripts/summary_lint.py)" ] && ok "summary row names the drifting summary and the FRESH count" || bad "summary drift: [$sq]"
+fires "summary drift" summary "$T/ghok" GESTALT_SUMLINT="$T/ent/sumdrift.py"
+fires "summary lint red" summary "$T/ghok" GESTALT_SUMLINT="$T/ent/sumred.py"
+for u in sumnotrailer sumexit2 sumsleep nonexistent; do
+    sq=$(run "$T/ghok" GESTALT_SUMLINT="$T/ent/$u.py"); [ "$sq" = "summary: unavailable" ] && ok "summary: unavailable ($u)" || bad "summary $u: [$sq]"
 done
 mv "$T/ch/settings.json" "$T/ch/s.off"; printf '{"autoCompactWindow":1000000}\n' > "$T/ch/settings.json"
 fires "context 12% of compaction point: not hot" session "$T/ghok" GESTALT_ROLES_DIR="$T/roles"

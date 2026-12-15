@@ -103,6 +103,9 @@ Always on, whatever the situation:
    before other work) and `scripts/boxqueue status`.
 1. **Read `docs/dev/wake.md`** — the hand-off brief from the previous session.
    It is deliberately gitignored; on any disagreement, the committed docs win.
+1b. **Read the summary tier** (owner 2026-12-15, "summary-tier: yes"): `docs/summary/INDEX.md`, EVERY summary it
+   lists, then `docs/summary/FRESH.md`. Run `python3 -I scripts/summary_lint.py --drift`; a drifting summary is
+   re-read against its sources (not trusted) until refreshed. Dive into a source through a summary's anchor.
 2. Read the tail of `docs/dev/dev_journal.md` (append-only, newest at bottom).
 3. Check `docs/dev/plan.md` state:
    `grep -n "STATE:started" docs/dev/plan.md` (in-flight work) and
@@ -281,6 +284,10 @@ Before ending the session or any significant pause:
    2026-10-20).
 1. Append the dev_journal.md entry (if not already done).
 2. Update plan.md STATE tags to reality.
+2b. **Before rewriting wake.md** run `python3 -I scripts/summary_lint.py --drift`: promote or delete each
+   expired FRESH entry; refresh each summary this session drifted. wake.md keeps what the NEXT session needs to act
+   (in-flight lanes, held merges, queue, owed runs, open questions); detail about a current issue that matters for
+   days goes to `docs/summary/FRESH.md` as a timestamped, committed entry; a settled fact goes into its topic summary.
 3. **Rewrite `docs/dev/wake.md` from scratch** as the next session's wake-up
    brief, keeping its shape: what happened this session; READ-in-this-order;
    the work queue (what not to start unprompted); standing facts (current

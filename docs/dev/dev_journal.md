@@ -29147,3 +29147,19 @@ Owner: "flip-recovery-shape: proceed but do a precheck ... where you test the id
 ## 2026-12-15 — flipspike verdicts
 
 Pre-check spike (owner asked to validate before major work): (b) seed-derived candidate pre-verify VALIDATED (K3 dense: 48-57% of the cycle loss, 64-75% of instructions; 111 patterns same answers, no default win flips; soundness: a window of k+1 bytes when the handoff seeds k>0 bytes, the one-byte form was WRONG on (?<=ab)c?d). NEW (E) skip fires from every seed state: the x10-25 K1 movers never return to state 0 and walk the whole subject; recovers 100%, same answers, 3-8 default wins shrink, none flips. (a) one entry per run REFUTED (slower everywhere); (c) memchr2/3 WEAK (2 of 25), to [OPT-A]; (d) scalar resumable memchr REFUTED, repeats the CLOSED walk-vs-V1 record (ideas.md evaluated). Owner's instinct confirmed: one idea was already tried. Next: architecture note for (b)+(E).
+
+## 2026-12-15 — summary tier ruled
+
+Owner (meta): the project is too large to track every detail; proposed a summary-doc tier, n:m to sources, tight and referential, read in full by main, kept honest by a lint (references older than the summary). Manager shape accepted ("summary-tier: yes"): docs/summary/ + INDEX, size budget, verified-sha header, anchor refs (plan tags, D-numbers, spec sections, files), broken refs RED in test-doc-lint, drift a WARNING (anchor text hash for big trackers, commit time for small files) surfaced by gestalt; four pilot summaries. Owner added: a FRESH-KNOWLEDGE file "like wake but can hold timestamped data beyond summary level for a few working weeks" -> docs/summary/FRESH.md, timestamped, 21-day expiry warning. Lane sumtier (opus, admin lane).
+
+## 2026-12-15 14:30 — lane idle on a finished run (twice today)
+
+tdfau3 sat idle ~7 h: its arms sweep finished 07:33 (rc=0) and its watcher never woke it; u3floor did the same 03:56-06:33. Both were caught only by the manager reading scratch logs. A pattern, not a one-off: candidate check for gestalt or watchrun ("a lane idle > 60 min whose newest scratch log ends in DONE"). Not built yet; noted for the admin lane.
+
+## 2026-12-15 — flip-recovery-bar RULED
+
+Owner: "flip-recovery-bar: confirm but discuss the narrowing when or if it occurs first" (answered after the corrected framing: dense (?<!.)x x0.27 -> x0.69 under (E), all three gate allowances). RULING: D186 per-regime bar governs [FLIP-LOSSES] (b) and (E); before any narrowing of a mechanism's condition for a losing regime, the case comes to the owner for discussion. Recorded in the plan row; the design brief carries it. flip-flag-budget and flip-verify-home wait on r237.
+
+## 2026-12-15 — negspan-design RULED: kit starts on spans
+
+Discussion: the negated-class span work is one mechanism (a state or loop that stays on set S, run as "find the first byte not in S") appearing in five places: the M2.1 DFA stay skip (still emitted by pcrec, `pick_skip_states`, an undelegated search site with a hard-coded 192-of-256 rule), [FLIP-LOSSES] (E), [OPT-3-RUNEND] (a) (priced a loss on short runs), [OPT-NEG], [PRIME-SPAN]. Owner: "how does kit fit into this as this seems its breadandbutter?" then "negspan-design: let's start kit on spans. Write it up and I'll start kit to take it on. It will do the same scalar work to start with anyway". Filed kit request R-54 (composes R-53 k=1; skip-or-step choice row; delegate the M2.1 site first) and umbrella row [CLASS-RUN-SKIP]. Lifts the 2026-10-11 spans-unscheduled ruling for this unit only. flipcand rev 3 (r237) now frames (E) as the umbrella's first consumer, stated as facts to the kit site.
