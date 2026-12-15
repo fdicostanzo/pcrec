@@ -203,7 +203,12 @@ the identity sweep's facts stream (declared move) and [facts-cli]/
 
 ## Cloud runs
 
-Dispatched as the last act, at the delivered code commit (the report-only commit after it changes nothing a run reads): `test`, `mechrows` (S4546-S4551, S174) and `axes`. The ls-remote proof lines follow.
+Dispatched as the last act, at the delivered code commit (the report-only commit after it changes nothing a run reads): `test`, `mechrows` (S4546-S4551, S174) and `axes`. At 92dbb9f46 (the code is c0f80fa41's; the two commits after it touch the report only). `git ls-remote origin 'refs/heads/cloud/tdfau3/*'`:
+
+    92dbb9f468ec64aaee4390cd3707af17e2fcbf9d	refs/heads/cloud/tdfau3/axes/92dbb9f468ec64aaee4390cd3707af17e2fcbf9d-92dbb9f
+    92dbb9f468ec64aaee4390cd3707af17e2fcbf9d	refs/heads/cloud/tdfau3/mechrows/92dbb9f468ec64aaee4390cd3707af17e2fcbf9d-92dbb9f.rows.S4546_S4547_S4548_S4549_S4550_S4551_S174
+    92dbb9f468ec64aaee4390cd3707af17e2fcbf9d	refs/heads/cloud/tdfau3/test/92dbb9f468ec64aaee4390cd3707af17e2fcbf9d-92dbb9f
+
 
 ## Owed runs
 
