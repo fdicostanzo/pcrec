@@ -29155,3 +29155,7 @@ Owner (meta): the project is too large to track every detail; proposed a summary
 ## 2026-12-15 14:30 — lane idle on a finished run (twice today)
 
 tdfau3 sat idle ~7 h: its arms sweep finished 07:33 (rc=0) and its watcher never woke it; u3floor did the same 03:56-06:33. Both were caught only by the manager reading scratch logs. A pattern, not a one-off: candidate check for gestalt or watchrun ("a lane idle > 60 min whose newest scratch log ends in DONE"). Not built yet; noted for the admin lane.
+
+## 2026-12-15 — flip-recovery-bar RULED
+
+Owner: "flip-recovery-bar: confirm but discuss the narrowing when or if it occurs first" (answered after the corrected framing: dense (?<!.)x x0.27 -> x0.69 under (E), all three gate allowances). RULING: D186 per-regime bar governs [FLIP-LOSSES] (b) and (E); before any narrowing of a mechanism's condition for a losing regime, the case comes to the owner for discussion. Recorded in the plan row; the design brief carries it. flip-flag-budget and flip-verify-home wait on r237.

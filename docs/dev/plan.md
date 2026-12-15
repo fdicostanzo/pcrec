@@ -702,6 +702,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-15): census + spike DONE (fliploss1, flipspike reports): VALIDATED (b) seed-derived pre-verify (k+1-byte window) and (E) skip from every seed state; REFUTED (a), (d); WEAK (c) to [OPT-A]; next: arch note for (b)+(E)
   trigger: STARTED 2026-12-15 as the OPTIMIZATION lane (owner: "run the optimization lanes like flip losses in their own lane as normal three lane dev"); step 1 = fail-fast census (D191 add. 1), lane fliploss1
   refs: pcrec-bench outbox O-128 (b159win), inbox I-190; docs/dev/reviews/2026-12-13-r232-u3flip.md; [CHECKERS]; tuning.md 2.57
+  ruling: owner 2026-12-15 "flip-recovery-bar: confirm but discuss the narrowing when or if it occurs first": D186's per-regime bar governs (b) and (E); a regime that loses is DISCUSSED with the owner before any narrowing of a mechanism's condition
   NOTE: (1) single-byte skip lost: a DFA-hosted lookaround whose begin set is two bytes ({a,c}) runs a table loop where the VM program used memchr (x1.5-x3.1, `run-nlb-ab-cd4`, class 3 widened); (2) early reject lost: the VM program rejected at an early byte in O(1), the hosted DFA walks the rest (x1.09, `reach-dense`, a 4th class). Scalar first (D210). Deny `-fno-long-lookaround-dfa` restores both today.
 
 
