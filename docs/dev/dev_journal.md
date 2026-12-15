@@ -29127,3 +29127,7 @@ Owner "flip-losses: agree" (09:30): one plan row [FLIP-LOSSES] for the two losse
 ## 2026-12-15 — syntax-jit-losses census
 
 Owner "syntax-jit-losses: yes". Fact lane jitloss: the 34 syntax@0.2 cells lost to pcre2-jit are SCATTERED (largest 13/34): 13 memchr restarted per candidate on a frequent first byte (54-76% of cycles in glibc memchr; includes all five lookaround patterns: the lookaround path itself costs nothing extra), 2 DFA table loop with no skip, 5 VM route, 13 marginal (11 not reproduced). 15 of 34 are search-cost shapes, recorded as evidence on [OPT-A] (rare-byte pick, memchr2/3), the same shape as [FLIP-LOSSES] (1). Report: docs/dev/lanes/jitloss_report.md.
+
+## 2026-12-15 10:30 — CI red on the armfloor merge, fixed
+
+Main CI red at 999d834f0: test-codegen TT-9 (the san manifest) — run_arm_floors.sh was registered in neither san_scripts.txt nor san_excluded.txt. Triage lane ci999: one OWN-TIER row; merged 81ef08c3e. Lesson (mine): the sized one-critic round r234 skipped the tree-wide test-enumerating audits the critic skill already names for a new section; the skill now says a new SCRIPT too, and a sized round runs make test-codegen before landing.
