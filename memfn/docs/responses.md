@@ -3952,3 +3952,5 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
     - the d27_region suite's 248 Darwin-port failures.
   - Fix-on-touch: docs/design/memfn/probes/rowcon/n2_census.sh's /Users/fdicostanzo lock default (the mac-path ruling); tests/memfn/proof_meta.h cites moved memfn/CLAUDE.md text.
   - K187 and S3061: lanes today (see the R-53 ack).
+
+- **NOTICE: owner ruling on R-53, given to the kit directly** (2026-12-15, verbatim): "the R53 item has a suggested approach of looking at the negative class but consider it a suggestion." Proposed record (an R-53 note, or beside D210): the negated-class approach (lossread §3; [OPT-NEG]) is a candidate arm the kit's R-53 design evaluates and measures; it does not bind the design's form.
