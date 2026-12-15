@@ -1441,6 +1441,12 @@ while IFS=$'\t' read -r rt rf reng rnc; do
     geng=$(cat "$rh.c" "$rh.h" 2>/dev/null | awk -v m="${up}_ENGINE" '$1 == "#define" && $2 == m { print $3; exit }')
     gnc=$(cat "$rh.c" "$rh.h" 2>/dev/null | awk -v m="${up}_NCAPS" '$1 == "#define" && $2 == m { print $3; exit }')
     [ "$geng" = "\"$reng\"" ] && [ "$gnc" = "$rnc" ] || rtbad="$rtbad $rt: want $reng/$rnc, got $geng/$gnc"
+    # zerocall: the delivered rows stay in the named-group table (design 4.5)
+    if [ "$rt" = zerocall ]; then
+        for nrow in '{ "s.kept", 4, 4, "piece" }' '{ "s.other", 5, 5, "piece" }'; do
+            grep -qF "$nrow" "$rh.c" "$rh.h" 2>/dev/null || rtbad="$rtbad zerocall: no row $nrow"
+        done
+    fi
 done <<'RTEOF'
 selfcall	deliver_forms.rxtin	vm	6
 sitecall	deliver_forms.rxtin	vm	6
