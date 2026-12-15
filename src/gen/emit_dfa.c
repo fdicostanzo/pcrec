@@ -677,8 +677,9 @@ static void emit_search_decl(StrBuf *sb, Ctx *cx, bool twin)
  * UNSET (MEASURED on 10.46: `(?(DEFINE)(?<g>a))(?&g)` has CAPTURECOUNT 1 and
  * answers g1 = unset after a match), so the artifact must still promise it.
  * A DFA artifact with `ncaps > 1` is exactly that pattern: every group above 0
- * is PERMANENTLY unset, which `emit_dead_group_fill` writes on each success
- * path (never on a no-match: K78). */
+ * is PERMANENTLY unset, which the one success writer's fill
+ * (`pcrec_emit_dfa_success` -> `emit_dead_group_fill`) writes on each
+ * success path (never on a no-match: K78). */
 static int dfa_artifact_ncaps(Ctx *cx)
 {
     return cx->want_caps ? (int)cx->ncap + 1 : 1;
@@ -1890,9 +1891,13 @@ static void emit_req_reentry_use(Ctx *cx, StrBuf *c, const char *indent,
     pcrec_memfn_check_use(cx, pre->site, true);
 }
 
-/* Writes the dead groups' PCREC_UNSET fill into a DFA search entry's SUCCESS
- * path, at indent `ind`, just after the whole-match write and before
- * `return 1;`; emits nothing unless this artifact promises more than group 0.
+/* Writes the dead groups' PCREC_UNSET fill into a DFA SUCCESS path (the one
+ * success writer's fill, `pcrec_emit_dfa_success`), at indent `ind`, just
+ * after the whole-match write and before the return; under the search FILL
+ * GATE it emits nothing unless this artifact promises more than group 0,
+ * under the ALWAYS gate (the anchored `_match_caps` delegate, emit_comb.c)
+ * it is always written. `s` gives the array's name and whether the loop
+ * carries its own `if (A)` guard.
  *
  * [DD-14 wave G] On this engine a promised group above 0 is always DEAD (a
  * live one would have forced the VM): reached only through a subroutine call
@@ -1904,52 +1909,117 @@ static void emit_req_reentry_use(Ctx *cx, StrBuf *c, const char *indent,
  * entry. match_api.md §3.1 leaves `caps` untouched on every non-positive
  * return; the pre-K78 fill ran once at the top of the entry and so wrote
  * slots 1..NCAPS-1 on a no-match (`(?(DEFINE)(?<x>\b))b(?&x)` over "zz").
- * Every success site of every DFA search form calls this: the reverse-pass
- * and pinned forms in `emit_unanchored`, the per-start form in
- * `emit_attempt`. The empty-engine exit has no success path and writes
- * nothing.
+ * It is called only from the one success writer, so every DFA success site
+ * reaches it: the search body's (`emit_search_success`: the reverse-pass and
+ * pinned forms, the per-start attempt loop), both retry writers' (the
+ * GUARD_FILL shape) and the anchored `_match_caps` delegate's (the BLOCK
+ * shape). The empty-engine exit has no success path and writes nothing.
  *
- * `fit.chosen == ENGM_DFA` IS LOAD-BEARING AND WAS MEASURED THE HARD WAY.
+ * The search gate's VM-route test (`cand_finish_of(cx) == CAND_ROUTE_VM`:
+ * no fill on the VM hybrid's prefilter) IS LOAD-BEARING AND WAS MEASURED THE
+ * HARD WAY.
  * These emitters have TWO customers: the artifact's own engine, and the VM
  * hybrid's internal DFA PREFILTER (`static` storage), whose search function
  * takes the same `capture_spans` parameter and never reports a group — the
  * VM does that. Filling there put this loop into every capture-bearing VM
  * artifact: the first version of the fill moved 558 of the identity gate's
  * 2442 call-free patterns, including `(((a)))`. */
-static void emit_dead_group_fill(Ctx *cx, StrBuf *c, const char *ind)
+static void emit_dead_group_fill(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
+                                 const char *ind)
 {
-    if (cand_finish_of(cx) == CAND_ROUTE_VM || dfa_artifact_ncaps(cx) <= 1)
+    if (s->fill == PCREC_SUCC_FILL_SEARCH &&
+        (cand_finish_of(cx) == CAND_ROUTE_VM || dfa_artifact_ncaps(cx) <= 1))
         return;
+    const bool guarded = s->guard != PCREC_SUCC_GUARD_BLOCK;
+    const char *in = guarded ? "    " : "";   /* the loop's extra indent */
     GenNames gn;
     pcrec_gen_names(cx, &gn);
-    pcrec_sb_printf(c,
-        "%sif (capture_spans)\n"
-        "%s    for (int rx_g = 1; rx_g < %s_NCAPS; rx_g++) {\n", ind, ind, gn.upper);
+    if (guarded)
+        pcrec_sb_printf(c, "%sif (%s)\n", ind, s->spans);
+    pcrec_sb_printf(c, "%s%sfor (int rx_g = 1; rx_g < %s_NCAPS; rx_g++) {\n",
+                    ind, in, gn.upper);
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_printf(c,
-        "%s        /* every group this artifact promises is reached only\n"
-        "%s           through a subroutine call or sits under a {0}, so no\n"
-        "%s           match can set it (PCRE2 reports the same) */\n", ind, ind, ind);
+        "%s%s    /* every group this artifact promises is reached only\n"
+        "%s%s       through a subroutine call or sits under a {0}, so no\n"
+        "%s%s       match can set it (PCRE2 reports the same) */\n",
+        ind, in, ind, in, ind, in);
     pcrec_sb_cmt_close(c);
     pcrec_sb_printf(c,
-        "%s        capture_spans[rx_g][0] = PCREC_UNSET;\n"
-        "%s        capture_spans[rx_g][1] = PCREC_UNSET;\n"
-        "%s    }\n", ind, ind, ind);
+        "%s%s    %s[rx_g][0] = PCREC_UNSET;\n"
+        "%s%s    %s[rx_g][1] = PCREC_UNSET;\n"
+        "%s%s}\n", ind, in, s->spans, ind, in, s->spans, ind, in);
+}
+
+/* THE ONE SPELLING of group 0's write, `A[0][0] = (ptrdiff_t)start;` and
+ * `A[0][1] = (ptrdiff_t)end;`, at indent `ind` (r233 F3): `one_line` puts
+ * both inside one `if (A) { ... }` line (the GUARD_EACH shape), otherwise
+ * they are two unguarded lines. A write every success must carry (the
+ * capture write of a tagged artifact) is added HERE, once, for every shape. */
+static void emit_group0(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
+                        const char *ind, bool one_line)
+{
+    const char *a = s->spans;
+    const char *join = one_line ? " " : pcrec_sb_fragf(&cx->arena, "\n%s", ind);
+    if (one_line)
+        pcrec_sb_printf(c, "%sif (%s) { ", ind, a);
+    else
+        pcrec_sb_puts(c, ind);
+    pcrec_sb_printf(c, "%s[0][0] = (ptrdiff_t)%s;%s%s[0][1] = (ptrdiff_t)%s;%s\n",
+                    a, s->start, join, a, s->end, one_line ? " }" : "");
+}
+
+/* `pcrec_emit_dfa_success` (internal.h): writes one DFA success site, group
+ * 0's span `[start, end)`, the fill of the groups this artifact promises and
+ * cannot set (behind the caller's FILL GATE), and the caller's `return`.
+ * [ENG-TDFA] RF-3 (docs/design/dfa_engine/tdfa_arch.md): every DFA success
+ * site writes through here, so the capture write a tagged artifact needs is
+ * one addition (in `emit_group0`); the fill is the caller's gate's (the
+ * SEARCH gate skips it by design on the VM hybrid's prefilter and at NCAPS
+ * 1). That every site calls this is a convention no check enforces yet: a
+ * hand-written group-0 write elsewhere still compiles (r233 F2; the census
+ * gate that would refuse one is planned on [ENG-TDFA] U4). The
+ * PcrecSuccess fields are exactly the ways the sites' bytes differ (guard,
+ * line shape, naming, return); a new site picks values, never new text. */
+void pcrec_emit_dfa_success(Ctx *cx, StrBuf *c, const PcrecSuccess *s)
+{
+    const char *ind = s->ind;   /* the one indent source of every line */
+    switch (s->guard) {
+    case PCREC_SUCC_GUARD_EACH:
+        emit_group0(cx, c, s, ind, true);
+        emit_dead_group_fill(cx, c, s, ind);
+        break;
+    case PCREC_SUCC_GUARD_FILL:
+        emit_group0(cx, c, s, ind, false);
+        emit_dead_group_fill(cx, c, s, ind);
+        break;
+    case PCREC_SUCC_GUARD_BLOCK: {
+        const char *inner = pcrec_sb_fragf(&cx->arena, "%s    ", ind);
+        pcrec_sb_printf(c, "%sif (%s) {\n", ind, s->spans);
+        emit_group0(cx, c, s, inner, false);
+        emit_dead_group_fill(cx, c, s, inner);
+        pcrec_sb_printf(c, "%s}\n", ind);
+        break;
+    }
+    }
+    if (s->ret)
+        pcrec_sb_printf(c, "%sreturn %s;\n", ind, s->ret);
 }
 
 /* [START-LANDING] THE ONE SUCCESS SITE of a DFA search body ([r2 SL-C3]):
  * the reported span `[start, end)` into `capture_spans[0]`, K78's dead-group
- * fill, and `return 1`, at indent `ind`. Every RECOVER action and the
- * `rev-end` walk's report end here, so an action added later cannot omit
- * the fill; the `return 0` sites are not success sites and write nothing
- * (K78: no write on a no-match). `start`/`end` are emitted expressions. */
+ * fill, and `return 1`, at indent `ind`, through the one success writer.
+ * Every RECOVER action, the `rev-end` walk's report and the attempt loop end
+ * here, so an action added later cannot omit the fill; the `return 0` sites
+ * are not success sites and write nothing (K78: no write on a no-match).
+ * `start`/`end` are emitted expressions. */
 static void emit_search_success(Ctx *cx, StrBuf *c, const char *start,
                                 const char *end, const char *ind)
 {
-    pcrec_sb_printf(c, "%sif (capture_spans) { capture_spans[0][0] = (ptrdiff_t)%s;"
-                    " capture_spans[0][1] = (ptrdiff_t)%s; }\n", ind, start, end);
-    emit_dead_group_fill(cx, c, ind);
-    pcrec_sb_printf(c, "%sreturn 1;\n", ind);
+    pcrec_emit_dfa_success(cx, c, &(PcrecSuccess){
+        .spans = "capture_spans", .guard = PCREC_SUCC_GUARD_EACH,
+        .fill = PCREC_SUCC_FILL_SEARCH, .start = start, .end = end,
+        .ret = "1", .ind = ind });
 }
 
 /* [FINDALL-NEXT] Does `<p>__find` keep label addresses in a static table, so
@@ -1966,7 +2036,7 @@ static bool find_body_shared(Ctx *cx)
  * argued above) and the caller-startpos boundary guard. NOTHING HERE MAY WRITE
  * `capture_spans`: this code runs before any answer, and match_api.md §3.1
  * leaves the array untouched on a no-match (K78 — the dead-group fill used to
- * sit here; it is `emit_dead_group_fill`, called from the success sites).
+ * sit here; it is the one success writer's fill, `pcrec_emit_dfa_success`).
  *
  * Reads `cx->job->fit.chosen`, which is not a parameter and is load-bearing:
  * this emitter has TWO customers, the artifact's own exported entry and the
@@ -3948,7 +4018,7 @@ static void emit_u8_table(StrBuf *c, const char *p, const char *tag,
  * THE OBJECTS ARE DEFINED BESIDE `emit_unanchored`, at the bottom of this
  * file, because that is where their emitters live; only the STRUCTS are here,
  * where the table emitters below need them. `DfaCand` is the common initial
- * member of every one of them, which is what lets `dfa_select` walk any of
+ * member of every one of them, which is what lets `DFA_SELECT` walk any of
  * the six lists with one loop instead of six.
  *
  * The facts a candidate's `applies` reads. It is a VALUE and not the Ctx
@@ -6376,36 +6446,21 @@ struct DfaForm {
     const char    *accv;
 };
 
-/* THE SELECTION WALK, written ONCE for all six axes. Every object struct
- * begins with a `DfaCand`, so the address of the i'th entry of any of the
- * lists is the address of a `DfaCand` — no punning, just the first member.
- *
- * Returning NULL is UNREACHABLE and deliberately not defended against: every
- * list's last entry's `applies` returns true unconditionally, which is the
- * property §9.3 of the note names as the failure mode a total fallback
- * removes. A missing fallback would crash here rather than emit a machine
- * with a hole in it. */
-static const void *dfa_select(const void *list, size_t n, size_t sz,
-                              const CandSel *s, uint64_t flags)
-{
-    const char *base = (const char *)list;
-    for (size_t i = 0; i < n; i++) {
-        const DfaCand *cand = (const DfaCand *)(const void *)(base + i * sz);
-        if (pcrec_flags_has(flags, cand->deny)) continue;
-        if (cand->applies(s)) return (const void *)(base + i * sz);
-    }
-    return NULL;
-}
-/* [START-TABLE] C3 the start decisions left this walk for `cand_select`
+/* THE SELECTION WALK, written ONCE for all six axes: the first entry of
+ * `list` whose deny bit is clear in `flags` and whose `applies` holds over
+ * `sel`, else the list's last entry. Every object struct begins with a
+ * `DfaCand` named `c`. It is the first-row walker (`PCREC_FIRST_ROW`,
+ * architecture.md's register row 19), so the last entry is its fallback,
+ * taken without asking: every list ends in an undeniable `cand_always` row.
+ * [START-TABLE] C3 the start decisions left this walk for `cand_select`
  * (NEXT and RECOVER at C3), and with them the route mask: every list it
  * still walks is a machine-form axis with no route. */
 #define DFA_SELECT(T, list, sel, flags)                                       \
-    ((const T *)dfa_select((list), sizeof(list) / sizeof((list)[0]),          \
-                           sizeof((list)[0]), (sel), (flags)))
+    ((const T *)PCREC_FIRST_ROW((list), dsr_,                                \
+        !pcrec_flags_has((flags), dsr_->c.deny) && dsr_->c.applies(sel)))
 
-/* The total fallback every candidate list ends with. `dfa_select` returning
- * NULL is unreachable BECAUSE of these: a list missing one would crash the
- * walk rather than emit a machine with a hole in it. */
+/* The total fallback every candidate list ends with: the row `DFA_SELECT`
+ * returns when no earlier row applies. */
 static bool cand_always(const CandSel *s) { (void)s; return true; }
 
 /* ---- AXIS A: the table representations ---------------------------------- */
@@ -13860,13 +13915,13 @@ const CandWidth *pcrec_cand_width(const CandRow *r) { return &r->u.width; }
 /* ---- [CHK-2] `--list-axes`: READ-ONLY ACCESS TO THE SIX LAYER-1 LISTS ---
  *
  * `pcrec --list-axes` (src/dump/axes_dump.c) needs the SAME name+deny data
- * this file's own `dfa_select` walks, rather than a hand-copied restatement
+ * this file's own `DFA_SELECT` walks, rather than a hand-copied restatement
  * of it (docs/dev/learnings.md §3: "a REFERENCE BUILD assembled by ... a
  * hand-enumerated list drifts silently from the subject's source set"). A
  * candidate NEWLY ADDED to one of these arrays — the offset-k skip lane's
  * own bit-16 candidate among them — therefore appears in the dump with no
  * edit here: the walk below is generic over `DfaCand`'s common leading
- * member, exactly as `dfa_select` is.
+ * member, exactly as `DFA_SELECT` is.
  *
  * `applies` is DELIBERATELY NOT CALLED: evaluating a real candidate's
  * predicate needs a genuine `CandSel` (a live `Ctx`/`Dfa`/direction), which a
@@ -15606,15 +15661,12 @@ bool pcrec_revend_nl_last(Ctx *cx)
 }
 
 /* `pcrec_revend_form` (internal.h): the first row of `revend_forms[]` whose
- * deny bit is clear and whose predicate holds over the `Job.revend_*` inputs. */
+ * deny bit is clear and whose predicate holds over the `Job.revend_*` inputs,
+ * else its last (`overflow`, the fallback), by the first-row walker. */
 RevendForm pcrec_revend_form(Ctx *cx)
 {
-    for (int k = 0; k < RF_NROWS; k++) {
-        const RevendFormRow *r = &revend_forms[k];
-        if (pcrec_flags_has(cx->opt->flags, r->deny)) continue;
-        if (r->applies(cx)) return r->form;
-    }
-    return RF_OVERFLOW;   /* unreachable: the last row always applies */
+    return PCREC_FIRST_ROW(revend_forms, r,
+        !pcrec_flags_has(cx->opt->flags, r->deny) && r->applies(cx))->form;
 }
 
 /* `pcrec_mark_prio_name` (internal.h). */
@@ -16258,12 +16310,12 @@ static void emit_island_retry(Ctx *cx, StrBuf *c)
         "{\n", p);
     isl_tables(cx, dfa_fragf(cx, "%s__retry", p), "n", &cx->job->nedfa, &t);
     isl_forward(cx, c, &t, &cx->job->nedfa);
-    pcrec_sb_puts(c, "    if (last == (size_t)-1) return -1;\n"
-               "    capture_spans[0][0] = (ptrdiff_t)search_from;\n"
-               "    capture_spans[0][1] = (ptrdiff_t)last;\n");
-    emit_dead_group_fill(cx, c, "    ");
-    pcrec_sb_puts(c, "    return (ptrdiff_t)(last - search_from);\n"
-               "}\n\n");
+    pcrec_sb_puts(c, "    if (last == (size_t)-1) return -1;\n");
+    pcrec_emit_dfa_success(cx, c, &(PcrecSuccess){
+        .spans = "capture_spans", .guard = PCREC_SUCC_GUARD_FILL,
+        .fill = PCREC_SUCC_FILL_SEARCH, .start = "search_from", .end = "last",
+        .ret = "(ptrdiff_t)(last - search_from)", .ind = "    " });
+    pcrec_sb_puts(c, "}\n\n");
 }
 
 static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
@@ -16773,11 +16825,12 @@ void pcrec_emit_dfa_retry(Ctx *cx, StrBuf *c)
         "                          size_t search_from, ptrdiff_t (*capture_spans)[2])\n"
         "{\n", cx->opt->prefix);
     emit_anchored_scan(c, &f);
-    pcrec_sb_puts(c, "    capture_spans[0][0] = (ptrdiff_t)search_from;\n"
-               "    capture_spans[0][1] = (ptrdiff_t)last_accept_position;\n");
-    emit_dead_group_fill(cx, c, "    ");
-    pcrec_sb_puts(c, "    return (ptrdiff_t)(last_accept_position - search_from);\n"
-               "}\n\n");
+    pcrec_emit_dfa_success(cx, c, &(PcrecSuccess){
+        .spans = "capture_spans", .guard = PCREC_SUCC_GUARD_FILL,
+        .fill = PCREC_SUCC_FILL_SEARCH, .start = "search_from",
+        .end = "last_accept_position",
+        .ret = "(ptrdiff_t)(last_accept_position - search_from)", .ind = "    " });
+    pcrec_sb_puts(c, "}\n\n");
 }
 
 /* ---- ENG_ATTEMPT: computed-goto per-start attempt loop ---- */
@@ -17448,11 +17501,9 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
                        "by a row that is not `report`");
     pcrec_sb_printf(c, "%s_dead: __attribute__((unused));\n", p);
     pcrec_sb_printf(c, "%s_done:\n", p);
-    pcrec_sb_puts(c, "        if (__builtin_expect(last_accept_position != (size_t)-1, 0)) {\n"
-               "            if (capture_spans) { capture_spans[0][0] = (ptrdiff_t)start; capture_spans[0][1] = (ptrdiff_t)last_accept_position; }\n");
-    emit_dead_group_fill(cx, c, "            ");
-    pcrec_sb_puts(c, "            return 1;\n"
-               "        }\n"
+    pcrec_sb_puts(c, "        if (__builtin_expect(last_accept_position != (size_t)-1, 0)) {\n");
+    emit_search_success(cx, c, "start", "last_accept_position", "            ");
+    pcrec_sb_puts(c, "        }\n"
                "    }\n"
                "    return 0;\n"
                "}\n");

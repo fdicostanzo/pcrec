@@ -18,6 +18,12 @@ SAB_REACH_EXPECT='REACH-UNLISTED'
 SAB_REACH_POP='src/gen/emit_dfa.c|^static void emit_dead_group_fill\(|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        "%s        capture_spans[rx_g][0] = PCREC_UNSET;\n"'
-SAB_AFTER='        "        (void)memchr(subject, 0, 0);  /* SABOTAGE S510 */\n"
-        "%s        capture_spans[rx_g][0] = PCREC_UNSET;\n"'
+# r233 F4 (lane tdfau2fix): planted under `guarded` only (the search and
+# retry sites, where `subject` is declared), as S190 plants the BLOCK branch
+# only: the anchored `_match_caps` delegate has no `subject`, so an
+# unconditional plant there made the planted artifact fail to compile, a
+# second failure beside the one this row models.
+SAB_BEFORE='    const char *in = guarded ? "    " : "";   /* the loop'"'"'s extra indent */'
+SAB_AFTER='    const char *in = guarded ? "    " : "";   /* the loop'"'"'s extra indent */
+    if (guarded)
+        pcrec_sb_printf(c, "%s(void)memchr(subject, 0, 0);  /* SABOTAGE S510 */\n", ind);'
