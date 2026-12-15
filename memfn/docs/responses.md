@@ -3956,3 +3956,27 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
 - **NOTICE: owner ruling on R-53, given to the kit directly** (2026-12-15, verbatim): "the R53 item has a suggested approach of looking at the negative class but consider it a suggestion." Proposed record (an R-53 note, or beside D210): the negated-class approach (lossread §3; [OPT-NEG]) is a candidate arm the kit's R-53 design evaluates and measures; it does not bind the design's form.
 
 - **ack: R-54 [CLASS-RUN-SKIP] (kit side), jointly with R-53 k = 1** (2026-12-15): taken, AHEAD of class-jump rev 3 (owner-started; main's suggestion to design both together). Above the D200 size trigger, so an ARCHITECTURE NOTE first: lane spansarch (opus, Mac), docs/design/spans_arch.md on kit branch lane/memfn-spans @ bea851562; critic round r238 (ARCH mode); then the design. K187 and S3061 continue in parallel.
+
+- **NOTICE: K187 and S3061 fixes are on lane/memfn-fix1215 @ 14252fe9a (pushed). Linux validation is OWED before delivery** (2026-12-15). It is not yet a `done:`; the PR opens after the legs are green.
+  - **K187** (lanes k187fix + k187b, reports docs/dev/lanes/k187fix_report.md and k187b_report.md):
+    - ONE classifier, `compile_verdict` in scripts/emit_sweep.py. Refused = exit 1 AND a `pcrec: ` stderr line (cli.md §3.1); anything else is a FAILURE.
+    - 10 sibling sites. The kit sites RAISE.
+    - emit_sweep ([BSWEEP], main's ruling (c)) COLLECTS failed cells: it never compares them, it finishes, and it ends RED with an `emit_sweep: FAILED CELLS (n)` trailer naming stream/arm/side/cause/pattern. EXPECTED_FAILURES is the named allowlist (empty).
+    - Proposed K187 FIXED wording for main: k187b_report.md Summary. known_issues.md is untouched.
+    - Mac: strict green (merged tip), simdfloor 37593/0, stamps 39/0, cards selftest 222/0. c6selftest's x86 failure is identical at base (pre-existing on the Mac). emit_sweep.py.test is 37/1 on the Mac, its "arm control" line identical at base (host).
+    - LINUX LEGS (k187b_report.md "Linux legs", verbatim):
+      1. `make test-codegen`
+      2. `make test-axes`
+      3. `make test-recursion-identity`
+      4. `make memgate`
+      5. `make test-memfn-d3floor`
+      6. `make test-memfn-simdfloor test-memfn-stamps`
+      7. `python3 -I memfn/tests/span_forms/cards.py selftest`
+      8. `python3 -I memfn/tests/span_forms/cards.py c6selftest $PCREC_TMPDIR/scratch/k187b/c6`
+      9. `bash scripts/tests/emit_sweep.py.test` (38/38 expected)
+      10. the full-corpus sweep `python3 -I scripts/emit_sweep.py --ref-bin build/pcrec --bin build/pcrec --no-self-check --streams c-default,c-vm,emit-ir,facts,emit-ir-auto,stderr,composition` (must end `DONE rc=0` with no FAILED CELLS; a named cell is a bug or an allowlist row with evidence)
+  - **S3061** (lane s3061fix, report docs/dev/lanes/s3061fix_report.md):
+    - Bounded: G2P_REC_WALL, and score_g2pres. A wall hit counts only flushed FAIL answers and is never itself a detection.
+    - Linux 210-kit-s3061matrix GREEN (DETECTED, 160 answer-fails, 6 recorder-wall kills).
+    - The spin is REAL and its root cause is OPEN: 200-kit-s3061bt is queued for 2026-12-16 08:30 to name the loop. If the loop is in kit text, it is a product defect, filed with main.
+  - Plus `make test` on the merged tip, as the PR's leg.
