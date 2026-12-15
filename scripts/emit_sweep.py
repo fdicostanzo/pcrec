@@ -495,7 +495,7 @@ DIFFER_PINS = {
     ("byte", "-fno-start-pinned", "c-vm"): (0, 0, None),
     ("byte", "-fno-req-handoff", "c-default"): (226, 226, b"ab?c"),    # S3 re-pin (was 339/339, b"SS"); was 163: L1 re-pin, header
     ("byte", "-fno-req-handoff", "c-vm"): (0, 0, None),
-    ("byte", "-fno-hyb-reseed", "c-default"): (403, 403, b"a*+a"),
+    ("byte", "-fno-hyb-reseed", "c-default"): (357, 357, b"a*+a"),    # U3 flip re-pin 2026-12-15 (was 403/403): 413 lookaround patterns left VM hybrid for DFA, deny -fno-long-lookaround-dfa restores 413/413 (u3floor_report.md)
     ("byte", "-fno-hyb-reseed", "c-vm"): (0, 0, None),
     ("byte", "-fno-vm-anchor-bound", "c-default"): (337, 337, b"^(a)"),
     ("byte", "-fno-vm-anchor-bound", "c-vm"): (488, 488, b"^"),
@@ -548,7 +548,7 @@ DIFFER_PINS = {
     ("utf8", "-fno-start-pinned", "c-vm"): (0, 0, None),
     ("utf8", "-fno-req-handoff", "c-default"): (349, 347, b"ab?c"),    # S3 re-pin (was 519/517, b"123"); was 275: L1 re-pin (280 before REVEND), header
     ("utf8", "-fno-req-handoff", "c-vm"): (0, 0, None),
-    ("utf8", "-fno-hyb-reseed", "c-default"): (420, 420, b"a*+a"),
+    ("utf8", "-fno-hyb-reseed", "c-default"): (355, 355, b"a*+a"),    # U3 flip re-pin 2026-12-15 (was 420/420): 427 movers, deny restores 427/427 (u3floor_report.md)
     ("utf8", "-fno-hyb-reseed", "c-vm"): (0, 0, None),
     ("utf8", "-fno-vm-anchor-bound", "c-default"): (337, 337, b"^(a)"),
     ("utf8", "-fno-vm-anchor-bound", "c-vm"): (488, 488, b"^"),
@@ -603,8 +603,8 @@ DIFFER_PINS = {
     ("byte", "--memfn=no-pres-set-lead", "c-vm"): (11, 0, b"(?i:select)\\d+x"),    # SAR1/R1 re-pin (was 18, "é{2}cat"): R1 takes 11 patterns, 6 joined; flr_report.md
     ("utf8", "--memfn=no-pres-set-lead", "c-default"): (3, 0, b"(?i:select)\\d+x"),    # SAR1/R1 re-pin (was 7, b"x{2,5}(?i:cat)"): R1 takes 4 patterns; flr_report.md; S3 re-pin (was 8, b"a{3}(?i:cat)")
     ("utf8", "--memfn=no-pres-set-lead", "c-vm"): (3, 0, b"(?i:select)\\d+x"),    # SAR1/R1 re-pin (was 8, b"a{3}(?i:cat)"): R1 takes 5 patterns; flr_report.md
-    ("byte", "--memfn=no-fd-pres-g1", "c-default"): (944, 944, b"a+"),    # S3 re-pin (was 1271/1271, b"ab")
-    ("utf8", "--memfn=no-fd-pres-g1", "c-default"): (873, 873, b"a+"),    # S3 re-pin (was 1105/1105, b"ab")
+    ("byte", "--memfn=no-fd-pres-g1", "c-default"): (859, 859, b"a+"),    # S3 re-pin (was 1271/1271, b"ab"); U3 flip re-pin 2026-12-15 (was 944/944): 278 movers, deny restores 278/278 (u3fdp_report.md)
+    ("utf8", "--memfn=no-fd-pres-g1", "c-default"): (762, 762, b"a+"),    # S3 re-pin (was 1105/1105, b"ab"); U3 flip re-pin 2026-12-15 (was 873/873): 275 movers, deny restores 275/275 (u3fdp_report.md)
     ("byte", "--memfn=no-fd-pres-g1", "c-vm"): (0, 0, None),
     ("utf8", "--memfn=no-fd-pres-g1", "c-vm"): (0, 0, None),
     ("byte", "--memfn=no-fd-pres-pick", "c-default"): (87, 0, b"a.{1,5}z"),    # SAR1/R1 re-pin (was 142): span arms R1 (f7eb10528) gives 67 patterns a longer required run the pick cannot change, 14 joined (counted repeats now carry a run; 11 new corpus rows), flr_report.md; P1 re-pin (was 167): the landmark walk (D184) takes 35 patterns the pick served (29 net of corpus growth), pinbis; S3 re-pin (was 188); was 187: the manifest joined the corpus (presence_deny.rxt), pinfix

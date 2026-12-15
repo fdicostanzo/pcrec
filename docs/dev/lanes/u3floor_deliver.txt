@@ -1,4 +1,6 @@
-report=docs/dev/lanes/u3floor_report.md
-sections: Summary; Check changes; Controls; STATE AT HANDOFF
-nonempty: all
+report: docs/dev/lanes/u3floor_report.md
+sections: Floors; Movers; Verdict; Fixes; Who runs it; Checks run; Owed runs; STATE AT HANDOFF
+nonempty: Floors; Movers; Verdict; Who runs it; Checks run; STATE AT HANDOFF
+files: docs/dev/lanes/u3floor_report.md
 commit: yes
+owed: none
