@@ -9,6 +9,7 @@
 # gh unavailable; a cancelled-latest prints as completed/cancelled), queue (box idle while a ready job waits),
 # idle-held (a hand `boxlock run` holder alive while load1 stayed < 1.5 across two readings >= 60 s apart),
 # docs (a pair-form tracker index over its soft cap, or the accessor unavailable: `scripts/entry --over-cap`, D192).
+# summary (a summary drifted, a FRESH.md entry past 21 days, or the summary lint RED: `scripts/summary_lint.py --drift`).
 # Plan-health rows (Frank 2026-11-10; thresholds are "default, unmeasured", declared as variables above the ROWS table):
 #   owner-waits  any row/stage has `waits: owner —` (count, oldest age = its status date, oldest tag)
 #   open         started rows idle > 7 days (count + the 3 oldest by tag and age); the raw started/ready/blocked count only when started+ready > 25
@@ -337,6 +338,22 @@ else
     L_docs=$(printf '%s\n' "$dout" | grep -m1 '^docs:'); [ -n "$L_docs" ] && docbad=1
 fi
 
+# --- summary: the summary tier (docs/summary/, scripts/summary_lint.py --drift; lane sumtier 2026-12-15). One line when a
+# summary's references moved after its verified commit, a FRESH.md entry is past 21 days, or the lint reports RED; silent
+# otherwise. A non-zero exit, a timeout (2 s) or a missing trailer is `summary: unavailable` (K35).
+L_summary=""; sumbad=""
+sout=$($TO 2 python3 -I "${GESTALT_SUMLINT:-$here/summary_lint.py}" --drift 2>/dev/null); src=$?
+strl=$(printf '%s\n' "$sout" | grep -m1 -E '^summary_lint: drift [0-9]+ summaries, [0-9]+ fresh expired, [0-9]+ red$')
+if [ "$src" != 0 ] || [ -z "$strl" ]; then
+    L_summary="summary: unavailable"; sumbad=1
+else
+    read -r sdn sfn srn <<< "$(printf '%s\n' "$strl" | sed -E 's/^summary_lint: drift ([0-9]+) summaries, ([0-9]+) fresh expired, ([0-9]+) red$/\1 \2 \3/')"
+    if [ "$sdn" -gt 0 ] || [ "$sfn" -gt 0 ] || [ "$srn" -gt 0 ]; then
+        snames=$(printf '%s\n' "$sout" | sed -n 's|^drift: docs/summary/\([^ :]*\.md\) (verified.*|\1|p' | head -n 4 | paste -sd, - | sed 's/,/, /g')
+        L_summary="summary: $sdn drifting${snames:+ ($snames)}, $sfn FRESH expired, $srn red (scripts/summary_lint.py)"; sumbad=1
+    fi
+fi
+
 # --- plan health (Frank 2026-11-10: "waiting on me, open items count over 6, others?"). One parser: `scripts/entry --work`
 # (GESTALT_WORK_ENTRY overrides, a python script like GESTALT_ENTRY); its text is only SPLIT here into tag / state /
 # status date / waits-owner flag. Every threshold below is "default, unmeasured" (a first guess, tuned from what fires).
@@ -521,6 +538,7 @@ cloud-slow   | [ -n "$L_cloudslow" ]              | L_cloudslow
 unread       | false                              | L_unread
 idle-held    | [ -n "$idleheld" ]                 | L_idleheld
 docs         | [ -n "$docbad" ]                   | L_docs
+summary      | [ -n "$sumbad" ]                   | L_summary
 plan         | [ -n "$planbad" ]                  | L_planbad
 owner-waits  | [ -n "$owbad" ]                    | L_ownerwaits
 open         | [ -n "$openbad" ]                  | L_open

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # tests/doc_lint/run_doc_lint.sh -- `make test-doc-lint`: [DOC-INDEX] T1 (D192).
-# Two checks, each of which must pass:
+# The checks below, each of which must pass:
 #   1. scripts/entry --selftest: the planted fixtures (one per routing row, the dormant profiles on the REAL
 #      table, --over-cap rounding edges, --rev, the plan work view, the Policy templates).
 #   2. scripts/entry --over-cap over the real tree: exits 0 and prints its trailer (the population line
@@ -9,6 +9,8 @@
 #   4. the same lint over a scratch COPY of scripts/ with a planted new script (no index line) and, separately, a
 #      planted dangling index line: each must fail naming the plant (T1b, design §8.2 item 2).
 #   6. scripts/pred_doc_lint.py: selftest, its .test, and the lint over the real predicate documents (review r56).
+#   7. scripts/summary_lint.py (the summary tier, docs/summary/; lane sumtier): its planted-fixture selftest and the
+#      lint over the real tree (RED fails the section; DRIFT is a warning and never does).
 # Unit 1 adds doc_lint.py's decisions profile here; T2 folds plan_lint in. Reads text only (no compiler).
 # ROOT_DIR is overridable (the mech arm points it at a scratch tree).
 set -u
@@ -75,6 +77,21 @@ printf '%s\n' "$out" | tail -n 3
 if [ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -q '^pred_doc_lint: checks passed [0-9]*, failed 0'; then
     pass=$((pass+1)); echo "PASS: pred_doc_lint over the real predicate documents"
 else fail=$((fail+1)); echo "FAIL: pred_doc_lint over the real documents rc=$rc"; fi
+
+# 7. the summary tier's lint (scripts/summary_lint.py): the selftest (each RED plant caught, each anchor move drifts only
+#    the summary that cites it, the unplanted fixture green), then the real docs/summary/ (exit 0 = no RED; its
+#    trailer must show a non-empty population of checks).
+SUML="$ROOT_DIR/scripts/summary_lint.py"
+out="$(python3 -I "$SUML" --selftest 2>&1)"; rc=$?
+printf '%s\n' "$out" | tail -n 2
+if [ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -q '^summary_lint selftest: [0-9]* cases, 0 failed'; then
+    pass=$((pass+1)); echo "PASS: summary_lint --selftest"
+else fail=$((fail+1)); echo "FAIL: summary_lint --selftest rc=$rc"; printf '%s\n' "$out" | grep '^FAIL' | head -n 20; fi
+out="$(python3 -I "$SUML" --root "$ROOT_DIR" 2>&1)"; rc=$?
+printf '%s\n' "$out" | tail -n 3
+if [ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -q '^summary_lint: checks passed [1-9][0-9]*, failed 0'; then
+    pass=$((pass+1)); echo "PASS: summary_lint over the real docs/summary/"
+else fail=$((fail+1)); echo "FAIL: summary_lint over the real docs/summary/ rc=$rc"; printf '%s\n' "$out" | grep '^RED' | head -n 20; fi
 
 echo "checks passed: $pass"
 echo "checks failed: $fail"

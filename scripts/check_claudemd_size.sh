@@ -58,6 +58,7 @@ is_converted() {
         memfn/data/cards/CLAUDE.md) return 0 ;;
         memfn/data/sets/CLAUDE.md) return 0 ;;
         memfn/docs/CLAUDE.md) return 0 ;;
+        docs/summary/CLAUDE.md) return 0 ;;
         # one path per conversion commit, above
         __none__) return 0 ;;
         *) return 1 ;;

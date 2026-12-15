@@ -9,6 +9,7 @@ Process and status documents for pcrec. The architecture itself lives in
 - `design/` — living design documents, with panel outcomes and refutations inline. See `design/CLAUDE.md`.
 - `spec/` — the contract: how the tool and its surfaces work, no build history. See `spec/CLAUDE.md`.
 - `guide/` — human use-case guide tier (D80); points at `spec/`, never restates it. See `guide/CLAUDE.md`.
+- `summary/` — the summary tier: tight topic summaries + FRESH.md, read in full at wake; lint `scripts/summary_lint.py`. Own CLAUDE.md.
 - `measurements/` — archived probe output (D35), evidence only, no check reads it; written by `scripts/measure.sh`. Own CLAUDE.md.
 
 ## Files
