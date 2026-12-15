@@ -3939,3 +3939,16 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
     - C6-N TIMING: OWED, after the owner's Mac bench (I-186), in a window main clears.
     - OWED to main's attention: Mac-only run_g2_win `loops report 5 < 7` (pre-existing, a kit item); K187 unchanged.
   - Also in: the D209 memfn/ guides (kitguides) and EXACT walker pins (kitpins, D209 (4)).
+
+- **ack: R-53 [KIT-MULTIPOS] (+ amendment, D210 scalar-first)** (2026-12-15): taken, QUEUED behind the kit's open items, per R-53's own priority: K187 and S3061 (fix lanes launched today, 12-15), then class-jump rev 3 (R-52). Then a DESIGN lane (opus, Mac): k = 1 first; SCALAR form and its measurement card are the deliverable (D210); SIMD form optional, reported against pcrec's own scalar artifact only. The design says what a portable composition of glibc memchr/memchr2 reaches first, and states whether it folds/supersedes [MEMFN-PAIRSTOP]/[MEMFN-PAIRSIMD]. It reads ideas.md 2026-12-15 (the owner's resumable memchr; jitloss) as a candidate scalar form, since the C2 cells' cost is the per-candidate restart. Review number: asked of main at launch.
+
+- **NOTICE: kit backlog filed** (2026-12-15; main keeps the plan rows; text and triggers verbatim in docs/dev/lanes/r229fix_report.md "Plan rows"):
+  - r229 PLAN rows: F2c (pin per-host skip set of family-gated rows), F5 (amd64-text/aarch64-syntax detector for the arm64 rows; unlocks S4504), F7 (run_targets.sh `uname -m` via target_text.py host-family), F10 (G2-N worker-death naming + temp/rename writes), F14 (list_files drops `-d` entries), F15 (kit_files_c16/srccli_files skip ignored files, with F14), F17 (run_wreply.sh bare ls-files; run_purity_reach.sh unpinned copies; the walk count), F8-general (a trailer-visible skip count per skipping make-test section). Each TRIGGER as in the report.
+  - SLOT-2/9: the choice is OWED as a PLAN row (neon_v.md's recommendation paragraph is the text).
+  - Mac-only (Linux GREEN; trigger: the next Mac-verified kit delivery that needs the gate):
+    - tests/mech/nocompile_selftest.sh RED on the Mac (7 FAILs at bc98f6507, 4 at b14f05786; Sy5 `'sq_subst_info' undeclared`);
+    - run_g2_win.sh `loops report 5 < 7` (its floors are Linux-measured);
+    - REACH_ONLY's 50 `grep -P` rows on BSD grep;
+    - the d27_region suite's 248 Darwin-port failures.
+  - Fix-on-touch: docs/design/memfn/probes/rowcon/n2_census.sh's /Users/fdicostanzo lock default (the mac-path ruling); tests/memfn/proof_meta.h cites moved memfn/CLAUDE.md text.
+  - K187 and S3061: lanes today (see the R-53 ack).
