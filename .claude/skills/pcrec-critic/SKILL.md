@@ -32,7 +32,7 @@ travels as FILES, and a missing file gets one SendMessage asking for it.
 
 ## 2. Launch (manager)
 
-Topic names are unique per DAY across main and the kit (prefix the kit's with `memfn-`; 2026-11-12 the kit's crit-s1 collided with main's). The LAUNCHER assigns the review number N in the launch prompt; a coordinator never negotiates it, and never SendMessages an ended agent for a non-essential question (it resumes that agent's whole context) [pilot 2026-11-18, r49 C-1, r50 4]. Launch one agent: `model: opus`, background, name `crit-<topic>`, prompt =
+Topic names are unique per DAY across main and the kit (prefix the kit's with `memfn-`; 2026-11-12 the kit's crit-s1 collided with main's). A design round's topic differs from its arch round's: `<topic>-design` (r242 reused r237's dir). The LAUNCHER assigns the review number N in the launch prompt; a coordinator never negotiates it, and never SendMessages an ended agent for a non-essential question (it resumes that agent's whole context) [pilot 2026-11-18, r49 C-1, r50 4]. Launch one agent: `model: opus`, background, name `crit-<topic>`, prompt =
 "COORDINATOR critic round <topic> (<mode>). Read
 /home/pcrec/projects/pcrec/.claude/skills/pcrec-critic/SKILL.md sections 3-8
 and follow them as the coordinator." plus: mode, subject, topic, the scope

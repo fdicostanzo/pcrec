@@ -161,3 +161,6 @@ Older entries: NOTES.md "Index entries moved out of CLAUDE.md" sections, and the
 - 2026-12-15 r236 sumtier (code, sized: two critics): summary tier + lint + FRESH + 4 pilots — READY WITH LISTED FIXES (ACC-1..13 accuracy, LINT-1/4/5/6) — 2026-12-15-r236-sumtier.md
 - 2026-12-15 r237 flipcand2 (arch re-check): flipcand_arch.md rev 2 — NOT READY, close (N-1..N-10 FIX-NOW; rev 3 held on negspan-design) — 2026-12-15-r237-flipcand2.md
 - 2026-12-15 r241 flagmap (design): [FLAG-DEMOTE] build map rev 1 — NOT READY, rev 2 (F1-F5 answer/contract, F6-F13/F17-F20/F22 checks/doc; F9 F14 F16 ruled) — 2026-12-15-r241-flagmap.md
+- 2026-12-15 r240 tdfau3 (code): [ENG-TDFA] U3 group_offsets fact (dark) — READY WITH LISTED FIXES (identity holds, 0 answer; F1-F6, F8, F9 FIX-NOW; W6 +60 attributed) — 2026-12-15-r240-tdfau3.md
+- 2026-12-15 r242 flipcand-design (design): flipcand_design.md rev 1 — NOT READY ((b)1/(b)2: F1/F2 answer, spliced into real rx.c; F3-F18 text; RM-5, RM-1, E wiring ready with text fixes) — 2026-12-15-r242-flipcand-design.md
+- 2026-12-15 r243 flagmap2 (design re-check): [FLAG-DEMOTE] map rev 2 — READY WITH LISTED TEXT FIXES (G1-G3 silent-in-default-build answer risks; encoding prototyped on gcc 15.2; r241 19 FIXED, 4 PARTLY closed by G6/G7/G9/G11) — 2026-12-15-r243-flagmap2.md
