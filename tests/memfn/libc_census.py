@@ -307,6 +307,10 @@ def main():
             r = subprocess.run(argv, capture_output=True, timeout=60)
         except subprocess.TimeoutExpired:
             return None
+        # K187: only pcrec's own refusal drops the cell; a kill or crash RAISES
+        import emit_sweep
+        if emit_sweep.compile_verdict(r.returncode, r.stderr) == 'failure':
+            raise emit_sweep.CompileFailure(emit_sweep.compile_failure_text(r.returncode, r.stderr, 'libc_census %r' % p))
         if r.returncode != 0:
             return None
         text = r.stdout.decode('utf-8', 'surrogateescape')

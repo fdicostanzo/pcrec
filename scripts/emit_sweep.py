@@ -258,6 +258,7 @@ to stdout; a full per-row TSV per stream is written under --out.
 import argparse
 import collections
 import concurrent.futures
+import threading
 import hashlib
 import os
 import re
@@ -755,8 +756,11 @@ def compile_stream_ir_auto(pcrec_bin, pattern, timeout, extra=()):
     argv = [pcrec_bin, "--features", "all"] + opt_argv(extra) + ["--emit-ir"]
     argv += _pattern_argv(pcrec_bin, pattern)
     rc, out, err = run(argv, timeout)
+    v = compile_verdict(rc, err)
+    if v == "failure":
+        raise compile_failure(rc, err, f"emit-ir-auto {pattern!r} {pcrec_bin}")
     blob = b"rc=%s\n%s\n#stderr\n%s" % (str(rc).encode(), out, err)
-    return rc is not None, (blob if rc is not None else None), ("" if rc is not None else "TIMEOUT")
+    return True, blob, ""
 
 
 def _rc_of(blob):
@@ -795,6 +799,8 @@ def compile_stream_stderr(pcrec_bin, pattern, timeout, extra=()):
             argv.append(f"--engine={engine}")
         argv += opt_argv(extra) + ["-o", "-"] + _pattern_argv(pcrec_bin, pattern)
         rc, _, err = run(argv, timeout)
+        if compile_verdict(rc, err) == "failure":
+            raise compile_failure(rc, err, f"stderr stream {pattern!r} {pcrec_bin}")
         parts.append(b"%s rc=%s\n%s" % ((engine or "default").encode(), str(rc).encode(), err))
     return True, b"\n#--\n".join(parts), ""
 
@@ -955,6 +961,136 @@ def run(argv, timeout, cwd=None, input_bytes=None):
         return None, b"", b"TIMEOUT"
 
 
+# K187: "the compiler refused" is pcrec's OWN diagnostic, never an exit code
+# alone (docs/spec/cli.md §3.1: exit 1 = a usage error or compile refusal, and
+# every diagnostic is `pcrec: <message>` on stderr). A timeout (rc None), a
+# signal kill (rc < 0), a crash or any other exit leaves NO such text and is a
+# FAILURE: it must red the run and name the cell, never drop out of the
+# measured population as a "refusal". THE ONE classifier; every pcrec compile
+# whose non-zero exit used to read as a refusal calls it (grep `compile_verdict`).
+_SANITIZER_RE = re.compile(rb"Sanitizer|runtime error:|Assertion .* failed")
+
+
+class CompileFailure(RuntimeError):
+    """A pcrec compile that neither succeeded nor refused (timeout, signal, crash).
+    `.cause` is the short reading the sweep's failed-cell trailer prints:
+    "timeout", "signal N", "sanitizer" or "bare exit N"."""
+    cause = "unknown"
+
+
+def compile_failure_cause(rc, err):
+    if rc is None:
+        return "timeout"
+    if rc < 0:
+        return "signal %d" % -rc
+    if _SANITIZER_RE.search(err or b""):
+        return "sanitizer"
+    return "bare exit %d" % rc
+
+
+def compile_verdict(rc, err):
+    """'ok' (rc 0), 'refused' (rc 1 AND a `pcrec: ` diagnostic line on stderr,
+    no sanitizer report), else 'failure'."""
+    if rc == 0:
+        return "ok"
+    if rc == 1 and not _SANITIZER_RE.search(err or b""):
+        for ln in (err or b"").splitlines():
+            if ln.startswith(b"pcrec: "):
+                return "refused"
+    return "failure"
+
+
+def compile_failure_text(rc, err, what=""):
+    how = ("TIMED OUT" if rc is None else
+           "was killed by signal %d" % -rc if rc < 0 else
+           "exited %d with no pcrec diagnostic" % rc)
+    return "pcrec compile FAILURE%s: %s (%s)" % (
+        " [" + what + "]" if what else "", how, _err_tail(err or b"", 160))
+
+
+def compile_failure(rc, err, what=""):
+    """The CompileFailure of one failed compile (text + .cause)."""
+    e = CompileFailure(compile_failure_text(rc, err, what))
+    e.cause = compile_failure_cause(rc, err)
+    return e
+
+
+def compile_ok(rc, out, err, what=""):
+    """(ok, out-or-None, err_tail) of one pcrec compile: a refusal reads
+    (False, None, tail); a failure RAISES CompileFailure naming `what`."""
+    v = compile_verdict(rc, err)
+    if v == "failure":
+        raise compile_failure(rc, err, what)
+    ok = v == "ok"
+    return ok, (out if ok else None), ("" if ok else _err_tail(err))
+
+
+# K187 follow-up (R1): in the SWEEP a CompileFailure is COLLECTED per cell, not
+# raised. The sweep finishes, the failed cell is never compared (it reads
+# neither "refused" nor identical), and the run ends RED with a trailer naming
+# every failed cell (completion_trailer). Kit sites (tests/memfn, cards.py)
+# keep the raising entries above.
+#
+# EXPECTED_FAILURES is the NAMED allowlist of corpus rows EXPECTED to crash or
+# time out: {(stream, pattern-text): reason}; stream "*" = any. A hit is still
+# not compared, is printed as EXPECTED and does not red. Empty: no corpus row
+# crashes or times out today (measured, docs/dev/lanes/k187b_report.md).
+EXPECTED_FAILURES = {}
+
+_FAILED_LOCK = threading.Lock()
+FAILED_CELLS = []      # unexpected: [(stream, arm, side, pattern, cause)]
+EXPECTED_CELLS = []    # allowlisted: [(stream, arm, side, pattern, cause, reason)]
+
+
+class CellFailed(Exception):
+    """Internal: a cell's compile failed and was collected; `.kind` is
+    "failed" or "expected" (the row tag the merges read)."""
+
+    def __init__(self, kind):
+        super().__init__(kind)
+        self.kind = kind
+
+
+def note_failure(stream, arm, side, pattern, exc):
+    """Collect one failed cell; returns "expected" (allowlisted) or "failed"."""
+    pat = pattern if isinstance(pattern, str) else repr(pattern)
+    cause = getattr(exc, "cause", "unknown")
+    with _FAILED_LOCK:
+        for st in (stream, "*"):
+            reason = EXPECTED_FAILURES.get((st, pat))
+            if reason is not None:
+                EXPECTED_CELLS.append((stream, arm, side, pat, cause, reason))
+                return "expected"
+        FAILED_CELLS.append((stream, arm, side, pat, cause))
+    return "failed"
+
+
+def cell_compile(fn, stream, arm, side, pattern, *args, **kw):
+    """Run one compile call of a sweep cell; a CompileFailure is collected and
+    re-raised as CellFailed (the caller drops the cell, never compares it)."""
+    try:
+        return fn(*args, **kw)
+    except CompileFailure as e:
+        raise CellFailed(note_failure(stream, arm, side, pattern, e))
+
+
+def failed_cells_trailer():
+    """(lines, red): the trailer naming every failed cell, and whether any
+    UNEXPECTED one exists (the run is then RED whatever else passed)."""
+    lines = []
+    if FAILED_CELLS:
+        lines.append(f"emit_sweep: FAILED CELLS ({len(FAILED_CELLS)}): a pcrec compile timed out, "
+                     "was killed or crashed; the cell was NOT compared and the run is RED")
+        for st, arm, side, pat, cause in sorted(FAILED_CELLS, key=repr):
+            lines.append(f"  FAILED stream={st} arm={arm} side={side} cause={cause} pattern={pat[:100]}")
+    if EXPECTED_CELLS:
+        lines.append(f"emit_sweep: EXPECTED FAILURES ({len(EXPECTED_CELLS)}, EXPECTED_FAILURES allowlist):")
+        for st, arm, side, pat, cause, reason in sorted(EXPECTED_CELLS, key=repr):
+            lines.append(f"  EXPECTED stream={st} arm={arm} side={side} cause={cause} "
+                         f"pattern={pat[:100]} ({reason})")
+    return lines, bool(FAILED_CELLS)
+
+
 def resolve_cc(tree):
     """ONE implementation lives in tests/lib/cc_resolve.sh; this shells out
     to it rather than re-deriving GNU-gcc resolution a second time in
@@ -1103,19 +1239,18 @@ def compile_stream_c(pcrec_bin, pattern, timeout, engine=None, extra=(),
     argv += ["-o", "-"]
     argv += _pattern_argv(pcrec_bin, pattern)
     rc, out, err = run(argv, timeout)
-    ok = rc == 0
+    ok, out, tail = compile_ok(rc, out, err, f"stream c {pattern!r} {pcrec_bin}")
     if want_err:
         # the trace stream: stderr is the trace, NEVER mixed into the artifact
-        return ok, (out if ok else None), err
-    return ok, (out if ok else None), ("" if ok else _err_tail(err))
+        return ok, out, err
+    return ok, out, tail
 
 
 def compile_stream_ir(pcrec_bin, pattern, timeout, extra=()):
     argv = [pcrec_bin, "--features", "all", "--engine=vm"] + opt_argv(extra) + ["--emit-ir"]
     argv += _pattern_argv(pcrec_bin, pattern)
     rc, out, err = run(argv, timeout)
-    ok = rc == 0
-    return ok, (out if ok else None), ("" if ok else _err_tail(err))
+    return compile_ok(rc, out, err, f"stream {pattern!r} {pcrec_bin}")
 
 
 # [CHECKERS] U3 step 3 THE DECLINE NORMALIZER (docs/design/checkers/checkers.md U3,
@@ -1242,8 +1377,7 @@ def compile_stream_facts(pcrec_bin, pattern, timeout):
     argv = [pcrec_bin, "--features", "all", "--emit-facts=" + FACTS_ENCODINGS]
     argv += _pattern_argv(pcrec_bin, pattern)
     rc, out, err = run(argv, timeout)
-    ok = rc == 0
-    return ok, (out if ok else None), ("" if ok else _err_tail(err))
+    return compile_ok(rc, out, err, f"stream {pattern!r} {pcrec_bin}")
 
 
 def run_composition(pcrec_bin, rxt_file, out_root, tag, timeout, extra=()):
@@ -1256,6 +1390,8 @@ def run_composition(pcrec_bin, rxt_file, out_root, tag, timeout, extra=()):
     else:
         argv = [pcrec_bin, "--features", "all"] + opt_argv(extra) + ["--source", rxt_file, "-o", outdir]
     rc, out, err = run(argv, timeout)
+    if compile_verdict(rc, err) == "failure":
+        raise compile_failure(rc, err, f"composition {rxt_file} {pcrec_bin}")
     artifacts = {}
     if os.path.isdir(outdir):
         for fn in sorted(os.listdir(outdir)):
@@ -1302,6 +1438,8 @@ class StreamResult:
         self.declared_patterns = 0   # --facts-declared-moves: patterns whose listing moved as declared
         self.declared_moves = 0      # ... and the rows that moved
         self.asymmetric = []   # list of (key, side_ok_a, side_ok_b, err_a, err_b)
+        self.failed = []       # K187: keys of cells whose compile FAILED (collected; RED)
+        self.expected_failed = []   # ... allowlisted in EXPECTED_FAILURES (not red)
         self.mirrored = False  # both sides one binary: identity trivial
         self.hash_a = {}       # pattern index -> sha256 of side a's output
         self.hash_b = {}
@@ -1484,12 +1622,24 @@ def argv_stream_task(compile_fn, item, bin_a, bin_b, mirror, timeout,
     differ; tags are tally_fn's reading of each side's content (None without
     one)."""
     f, kind, pat = item
-    ok_a, c_a, e_a = compile_fn(bin_a, pat, timeout)
+    key = f"{f}:{kind}:{pat[:60]!r}"
+    try:
+        return _argv_stream_cell(compile_fn, f, kind, pat, key, bin_a, bin_b, mirror, timeout,
+                                 census_fn, declared_keys, tally_fn, declared_moves, stream)
+    except CellFailed as cf:
+        # a failed cell is dropped from the comparison (never neutral, never
+        # a refusal); its row carries the tag the merge counts it under
+        return key, False, False, None, None, None, "", "", False, None, None, pat, 0, False, cf.kind
+
+
+def _argv_stream_cell(compile_fn, f, kind, pat, key, bin_a, bin_b, mirror, timeout,
+                      census_fn, declared_keys, tally_fn, declared_moves, stream):
+    ok_a, c_a, e_a = cell_compile(compile_fn, stream, "-", ("ref+working" if mirror else "ref"),
+                                  pat, bin_a, pat, timeout)
     if mirror:
         ok_b, c_b, e_b = ok_a, c_a, e_a
     else:
-        ok_b, c_b, e_b = compile_fn(bin_b, pat, timeout)
-    key = f"{f}:{kind}:{pat[:60]!r}"
+        ok_b, c_b, e_b = cell_compile(compile_fn, stream, "-", "working", pat, bin_b, pat, timeout)
     hunk = first_diff_hunk(c_a, c_b) if ok_a and ok_b and c_a != c_b else None
     declined = False
     if hunk is not None and DECLINE_NORMALIZE and decline_equal(stream, c_a, c_b):
@@ -1511,7 +1661,8 @@ def argv_stream_task(compile_fn, item, bin_a, bin_b, mirror, timeout,
             for enc in ("byte", "utf8"):
                 if ("%s\tRX_VM_PROGRAM_BYTES\t" % enc).encode() not in c_a:
                     continue
-                ok_c, c_c, _ = census_fn(bin_a, pat, timeout, enc)
+                ok_c, c_c, _ = cell_compile(census_fn, stream, "census-" + enc, "ref", pat,
+                                            bin_a, pat, timeout, enc)
                 hit = hit or (ok_c and census_hit(c_c))
         if hunk is not None and declared_keys is not None:
             if not facts_diff_keys(c_a, c_b) <= declared_keys:
@@ -1524,7 +1675,7 @@ def argv_stream_task(compile_fn, item, bin_a, bin_b, mirror, timeout,
     if tally_fn is not None:
         tags_a = tally_fn(c_a)
         tags_b = tags_a if mirror else tally_fn(c_b)
-    return key, ok_a, ok_b, sha(c_a), sha(c_b), hunk, e_a, e_b, hit, tags_a, tags_b, pat, n_declared, declined
+    return key, ok_a, ok_b, sha(c_a), sha(c_b), hunk, e_a, e_b, hit, tags_a, tags_b, pat, n_declared, declined, None
 
 
 def merge_argv_stream(name, rows, mirror):
@@ -1535,10 +1686,17 @@ def merge_argv_stream(name, rows, mirror):
     res.mirrored = mirror
     if CENSUS_RES is not None:
         res.census_hits = set()
-    if rows and rows[0][9] is not None:
+    if any(r[9] is not None for r in rows):
         res.tags = [collections.Counter(), collections.Counter()]
         res.tag_pats = [collections.defaultdict(set), collections.defaultdict(set)]
-    for idx, (key, ok_a, ok_b, h_a, h_b, hunk, e_a, e_b, hit, tags_a, tags_b, pat, n_declared, declined) in enumerate(rows):
+    for idx, (key, ok_a, ok_b, h_a, h_b, hunk, e_a, e_b, hit, tags_a, tags_b, pat, n_declared, declined,
+              failed) in enumerate(rows):
+        if failed:
+            # K187: a failed cell is counted apart: not reach, not a refusal,
+            # not asymmetric, not a comparison
+            (res.failed if failed == "failed" else res.expected_failed).append(key)
+            res.hash_a[idx], res.hash_b[idx] = None, None
+            continue
         if declined == "twin":
             res.twins.append(key)
         elif declined:
@@ -1570,11 +1728,16 @@ def merge_argv_stream(name, rows, mirror):
 def composition_task(item, bin_a, bin_b, out_root, timeout, extra):
     """ONE composition file, both sides, compared inside the worker. Returns
     (f, verdict, payload): verdict "asym" (payload = the asymmetric row),
-    "refuse", or "ok" (payload = (base, [(name, hunk-or-None)], deliver_seen))."""
+    "refuse", "failed"/"expected" (K187: a compile failed, collected), or "ok" (payload = (base, [(name, hunk-or-None)], deliver_seen))."""
     idx, f = item
     tag = f"f{idx}"
-    rc_a, art_a, e_a = run_composition(bin_a, f, os.path.join(out_root, "a"), tag, timeout, extra)
-    rc_b, art_b, e_b = run_composition(bin_b, f, os.path.join(out_root, "b"), tag, timeout, extra)
+    try:
+        rc_a, art_a, e_a = cell_compile(run_composition, "composition", "-", "ref", f,
+                                        bin_a, f, os.path.join(out_root, "a"), tag, timeout, extra)
+        rc_b, art_b, e_b = cell_compile(run_composition, "composition", "-", "working", f,
+                                        bin_b, f, os.path.join(out_root, "b"), tag, timeout, extra)
+    except CellFailed as cf:
+        return f, cf.kind, None
     # [BSWEEP r1 fix, 2026-09-19] Compare artifacts whenever BOTH sides agree
     # on the artifact NAME SET, regardless of the overall process's rc --
     # NOT gated on `rc == 0`. First cut of this function gated the whole
@@ -1632,6 +1795,9 @@ def merge_composition(files, rows):
     for f, verdict, payload in rows:
         if verdict == "asym":
             res.asymmetric.append(payload)
+            continue
+        if verdict in ("failed", "expected"):
+            (res.failed if verdict == "failed" else res.expected_failed).append(f)
             continue
         if verdict == "refuse":
             res.both_refuse += 1
@@ -2116,9 +2282,16 @@ def sweep_arms(arms, pats, bin_a, bin_b, timeout, jobs, tree=None):
                              + ("wrote no target text on the control pattern" if want else
                                 "wrote target text its table row does not declare"))
 
-    def compile_pair(p, engine, args):
-        a = compile_stream_c(bin_a, p, timeout, engine=engine, extra=args)
-        b = a if mirror else compile_stream_c(bin_b, p, timeout, engine=engine, extra=args)
+    def compile_pair(p, engine, args, stream="arms", arm="<base>"):
+        """(a, b), or None when either side's compile FAILED (collected; the
+        cell is dropped, never compared)."""
+        try:
+            a = cell_compile(compile_stream_c, "arms-" + stream, arm, "ref", p,
+                             bin_a, p, timeout, engine=engine, extra=args)
+            b = a if mirror else cell_compile(compile_stream_c, "arms-" + stream, arm, "working", p,
+                                              bin_b, p, timeout, engine=engine, extra=args)
+        except CellFailed:
+            return None
         return a, b
 
     def side_cmp(arm_side, base_side, aside=()):
@@ -2143,11 +2316,17 @@ def sweep_arms(arms, pats, bin_a, bin_b, timeout, jobs, tree=None):
         for stream, engine in ARM_STREAMS.items():
             base_out = {}
             for base, base_args in bases.items():
-                ra, rb = base_out[base] = compile_pair(p, engine, list(base_args))
+                pair = base_out[base] = compile_pair(p, engine, list(base_args), stream)
+                if pair is None:
+                    continue
+                ra, rb = pair
                 hunk = first_diff_hunk(ra[1], rb[1]) if ra[0] and rb[0] and ra[1] != rb[1] else None
                 out.append(((base, "<base>", stream), ra[0], rb[0], hunk, None))
             for base, base_args, flag in arms:
-                ra, rb = compile_pair(p, engine, list(base_args) + shlex.split(flag))
+                pair = compile_pair(p, engine, list(base_args) + shlex.split(flag), stream, flag)
+                if pair is None or base_out[base] is None:
+                    continue
+                ra, rb = pair
                 hunk = first_diff_hunk(ra[1], rb[1]) if ra[0] and rb[0] and ra[1] != rb[1] else None
                 if hunk is not None and targets and "memfn-simd" in flag and \
                         same_but_target(ra[1], rb[1], fixed[(0, base, flag)], fixed[(1, base, flag)], targets):
@@ -2395,9 +2574,14 @@ def sweep_trace(patterns, tbin_a, tbin_b, timeout, jobs, out_dir, default_hashes
         idx, (f, kind, pat) = item
         res = []
         for stream, engine in ARM_STREAMS.items():
-            a = compile_stream_c(tbin_a, pat, timeout, engine=engine, extra=extra, want_err=True)
-            b = a if mirror else compile_stream_c(tbin_b, pat, timeout, engine=engine, extra=extra,
+            try:
+                a = cell_compile(compile_stream_c, "trace-" + stream, "-", "ref", pat,
+                                 tbin_a, pat, timeout, engine=engine, extra=extra, want_err=True)
+                b = a if mirror else cell_compile(compile_stream_c, "trace-" + stream, "-", "working", pat,
+                                                  tbin_b, pat, timeout, engine=engine, extra=extra,
                                                   want_err=True)
+            except CellFailed:
+                continue    # collected: no trace rows, no hash compare for this cell
             res.append((stream, a, b))
         return idx, res
 
@@ -2429,6 +2613,13 @@ def report_stream(res, floor=None, identity_required=False):
                  f"both_refuse={res.both_refuse} movers={len(res.movers)} "
                  f"asymmetric={len(res.asymmetric)}")
     ok = True
+    if res.failed:
+        ok = False
+        lines.append(f"  FAILED CELLS ({len(res.failed)}): a compile timed out / crashed; "
+                     "not compared (named in the trailer)")
+        lines.extend(f"    {k}" for k in res.failed[:5])
+    if res.expected_failed:
+        lines.append(f"  EXPECTED FAILURES ({len(res.expected_failed)}, allowlisted, not compared)")
     if res.twins:
         lines.append(f"  TWINS (--twin-normalize: moved only by the one twin rule, "
                      f"counted apart from the movers): {len(res.twins)}")
@@ -3638,13 +3829,20 @@ def run_data_census(args):
 
     def one(cell):
         st, b, p = cell
-        a = data_compile(bin_a, p, ARM_BASES[b], data_a, engine_of[st], args.timeout)
-        z = data_compile(bin_b, p, ARM_BASES[b], data_b, engine_of[st], args.timeout)
+        try:
+            a = cell_compile(data_compile, "data-" + st, b, "old", p,
+                             bin_a, p, ARM_BASES[b], data_a, engine_of[st], args.timeout)
+            z = cell_compile(data_compile, "data-" + st, b, "new", p,
+                             bin_b, p, ARM_BASES[b], data_b, engine_of[st], args.timeout)
+        except CellFailed:
+            return cell, None, None
         return cell, a, z
 
     movers, problems, compiled = [], [], 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
         for (st, b, p), a, z in ex.map(one, cells):
+            if a is None:
+                continue    # K187: a failed cell, collected, never compared
             compiled += 1
             pe = encode_escape(p if isinstance(p, bytes) else
                                p.encode("utf-8", "surrogateescape"))
@@ -3677,10 +3875,15 @@ def run_data_census(args):
     if args.limit:
         comp = comp[:args.limit]
     for i, f in enumerate(comp):
-        ra, fa, _ = run_composition(bin_a, f, os.path.join(out_dir, "data_comp"), f"a{i}",
-                                    args.comp_timeout or 90, extra=data_a)
-        rb, fb, _ = run_composition(bin_b, f, os.path.join(out_dir, "data_comp"), f"b{i}",
-                                    args.comp_timeout or 90, extra=data_b)
+        try:
+            ra, fa, _ = cell_compile(run_composition, "data-composition", "-", "old", f,
+                                     bin_a, f, os.path.join(out_dir, "data_comp"), f"a{i}",
+                                     args.comp_timeout or 90, extra=data_a)
+            rb, fb, _ = cell_compile(run_composition, "data-composition", "-", "new", f,
+                                     bin_b, f, os.path.join(out_dir, "data_comp"), f"b{i}",
+                                     args.comp_timeout or 90, extra=data_b)
+        except CellFailed:
+            continue
         na = {k: DATA_STAMP_RE.sub(b"", v) for k, v in fa.items()}
         nb = {k: DATA_STAMP_RE.sub(b"", v) for k, v in fb.items()}
         compiled += 1
@@ -4419,19 +4622,35 @@ def completion_trailer():
     finished sweep read INCOMPLETE (lane p2dland read arms.tsv by hand,
     2026-10-20). A run re-exec'd under scripts/boxlock never reaches this
     line in the parent; the exec'd child prints its own."""
+    def failed_trailer():
+        # K187: every ending names the failed cells; an unexpected one makes the
+        # ending RED whatever the comparison said
+        lines, red = failed_cells_trailer()
+        for ln in lines:
+            print(ln, flush=True)
+        return red
+
     try:
         main()
     except SystemExit as e:
         c = e.code
         rc = 0 if c is None else c if isinstance(c, int) else 1
         sys.stderr.flush()
+        if failed_trailer() and rc == 0:
+            rc = 1
         print(f"emit_sweep: DONE rc={rc}", flush=True)
+        if rc != c and isinstance(c, (int, type(None))):
+            sys.exit(rc)
         raise
     except BaseException:
         sys.stderr.flush()
+        failed_trailer()
         print("emit_sweep: DONE rc=1 (uncaught exception, traceback follows)", flush=True)
         raise
-    print("emit_sweep: DONE rc=0", flush=True)
+    rc = 1 if failed_trailer() else 0
+    print(f"emit_sweep: DONE rc={rc}", flush=True)
+    if rc:
+        sys.exit(rc)
 
 
 if __name__ == "__main__":
