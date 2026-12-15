@@ -121,7 +121,8 @@ class Tree:
         return os.path.exists(os.path.join(self.root, path.rstrip("/")))
 
     def plan_row(self, tag, rev=None):
-        """The row's level-2 text (head, own lines, children's heads), or None."""
+        """The row's own text (its head and its own attribute/charter lines; a child row is its own anchor, so a
+        child's churn does not move its parent), or None."""
         if rev not in self._ctx:
             self._ctx[rev] = self.entry.Ctx(self.root, self.entry.doc_profiles.PROFILES, rev)
         ctx = self._ctx[rev]
@@ -131,7 +132,7 @@ class Tree:
             its = ctx.items(p) or []
             hits = [i for i in its if i.id == tag]
             if hits:
-                return "\n".join(hits[0].text(2))
+                return "\n".join([hits[0].head] + hits[0].own)
         return None
 
     def changed_since(self, rev):
@@ -507,6 +508,7 @@ def selftest():
                has=["summary_lint: drift 0 summaries, 0 fresh expired, 0 red"], lacks=["drift: docs"], extra=("--drift",))
         # the anchor refinement's control: churn ELSEWHERE in each tracker moves no summary
         edit(g, "docs/dev/plan.md", "an unrelated row", "an unrelated row, edited")
+        edit(g, "docs/dev/plan.md", "a child row", "a child row, edited")
         edit(g, "docs/dev/decisions.md", "Unrelated body.", "Unrelated body, edited.")
         edit(g, "docs/spec/demo.md", "Other section text.", "Other section text, edited.")
         edit(g, "docs/notes/other.md", "other", "other, edited")
