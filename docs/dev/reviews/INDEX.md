@@ -158,3 +158,4 @@ Older entries: NOTES.md "Index entries moved out of CLAUDE.md" sections, and the
 - 2026-12-14 r233 tdfau2 (code): [ENG-TDFA] U2 = RF-3, one DFA success writer — READY WITH LISTED FIXES (F1 latent retry-fill hole, F3 one group-0 helper, F4/F5 row fixes, doc pass) — 2026-12-14-r233-tdfau2.md
 - 2026-12-15 r234 armfloor (code, sized: one critic): emit_sweep arm DIFFER floors run by test-axes + cloud axes shard 1 — READY after CHECK-1 (wrapper names every verdict) — 2026-12-15-r234-armfloor.md
 - 2026-12-15 r235 flipcand (arch): [FLIP-LOSSES] architecture note — NOT ACCEPTED, revise (C-1 ruled producer exists, D168 add. 4; C-4/C-5 answer-risk; C-9 owner question restated) — 2026-12-15-r235-flipcand.md
+- 2026-12-15 r236 sumtier (code, sized: two critics): summary tier + lint + FRESH + 4 pilots — READY WITH LISTED FIXES (ACC-1..13 accuracy, LINT-1/4/5/6) — 2026-12-15-r236-sumtier.md
