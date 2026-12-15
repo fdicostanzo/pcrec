@@ -317,6 +317,7 @@ Mac only, directional (D144 add. 1). The Linux job is owed to main, not to this 
 ## STATE AT HANDOFF
 
 - STATE: done.
+OWED: none (the Linux job is handed to the manager below; it is not a queue key this lane owes).
 - Last ruling applied: **R1** (manager, 2026-12-15: crossover reported per stay site; DIS-2 C / DIS-3 / DIS-6 A FYI).
 - Branch: lane/spanspike. Evidence: `docs/dev/lanes/spanspike_evidence/` (`linux/` the job, `mac/` the Mac outputs).
   The scratch build trees `$PCREC_TMPDIR/scratch/spanspike/` and `build/spanspike/` (gitignored) are disposable.
