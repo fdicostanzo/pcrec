@@ -160,3 +160,4 @@ Older entries: NOTES.md "Index entries moved out of CLAUDE.md" sections, and the
 - 2026-12-15 r235 flipcand (arch): [FLIP-LOSSES] architecture note — NOT ACCEPTED, revise (C-1 ruled producer exists, D168 add. 4; C-4/C-5 answer-risk; C-9 owner question restated) — 2026-12-15-r235-flipcand.md
 - 2026-12-15 r236 sumtier (code, sized: two critics): summary tier + lint + FRESH + 4 pilots — READY WITH LISTED FIXES (ACC-1..13 accuracy, LINT-1/4/5/6) — 2026-12-15-r236-sumtier.md
 - 2026-12-15 r237 flipcand2 (arch re-check): flipcand_arch.md rev 2 — NOT READY, close (N-1..N-10 FIX-NOW; rev 3 held on negspan-design) — 2026-12-15-r237-flipcand2.md
+- 2026-12-15 r241 flagmap (design): [FLAG-DEMOTE] build map rev 1 — NOT READY, rev 2 (F1-F5 answer/contract, F6-F13/F17-F20/F22 checks/doc; F9 F14 F16 ruled) — 2026-12-15-r241-flagmap.md
