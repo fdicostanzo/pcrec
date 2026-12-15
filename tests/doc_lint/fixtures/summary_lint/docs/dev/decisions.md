@@ -19,3 +19,7 @@ Another body.
 ### D2 addendum 1 — 2026-12-03 — filed under D3, still D2's
 
 Late addendum body.
+
+### D2 addendum 2 — 2026-12-04 — a second addendum, filed under D3
+
+Second addendum body.

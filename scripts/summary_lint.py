@@ -23,17 +23,23 @@ REFERENCES (found anywhere in a summary or a FRESH entry; a line may carry none)
   D123, D123.a2, D123 add. 2
                  a decisions.md entry (`## D123 —`); its text is every line it owns (its `## D123` extent and every
                  `### D123 ...` block, wherever it sits). The addendum forms must exist (owner table or heading);
-                 drift compares the WHOLE entry (an addendum is part of it).
+                 drift compares the WHOLE entry for a plain `D123`, and only the cited addendum for an addendum form.
   PATH, PATH §N  a repository path whose first component is a top-level entry of the tree (or a root *.md);
                  `§N` (a `¶` suffix is ignored) names the heading whose text starts with N (`## 4.`, `### 6.3.4 `, `## §4`).
   r231           a review, docs/dev/reviews/*-r231-*.md.
 
-RED (exit 1): a reference that does not resolve; a summary without a valid `verified:` header; an INDEX gap or
+CODE SPANS AND FENCES: a reference inside a `code span` or a fenced block is NOT a reference (a summary may quote
+  a hypothetical tag, a path pattern or an example); only prose is scanned.
+
+RED (exit 1): a reference that does not resolve; a summary without a valid `verified:` header, or whose verified
+  sha is not a commit that is an ANCESTOR of HEAD (a side-branch sha makes `sha..HEAD` unrelated history); an INDEX gap or
   dangling line; a malformed FRESH line; a summary over PER_CAP bytes; summaries + INDEX over TOTAL_CAP; FRESH over
   FRESH_CAP.
 DRIFT (warning, never red): a reference whose source moved after the summary's verified commit. For an ANCHOR in a
   tracker (a plan tag, a D entry, a § section, a REFERENCES key) the anchor's TEXT at the verified commit is
-  compared with the working tree, so daily churn elsewhere in a big tracker does not stale every summary; for a
+  compared with the working tree (whitespace-normalised: a reflow or a doubled space is not drift), so daily churn
+  elsewhere in a big tracker does not stale every summary; a `D<n> add. <k>` cite compares ONLY that addendum's
+  text (the whole D entry when the addendum's own text cannot be located); for a
   plain path (a file or a directory) any commit touching it after the verified commit, or an uncommitted change,
   is drift (the owner's rule: "references older than the summary"). A FRESH entry older than FRESH_DAYS is drift:
   promote it into a summary or delete it.
@@ -117,6 +123,9 @@ class Tree:
     def is_commit(self, sha):
         return self.git("cat-file", "-e", sha + "^{commit}").returncode == 0
 
+    def is_ancestor(self, sha):
+        return self.git("merge-base", "--is-ancestor", sha, "HEAD").returncode == 0
+
     def exists(self, path):
         return os.path.exists(os.path.join(self.root, path.rstrip("/")))
 
@@ -164,6 +173,49 @@ def d_entry(text, n):
         if owner == str(n):
             out.append(ln)
     return "\n".join(out) if found else None
+
+
+ADD_ANY = re.compile(r"^\s{0,3}(?:#{1,6}\s+|[-*]\s+)?\*{0,2}(?:D\d+\s+)?[Aa]ddendum\b")
+
+
+def d_addendum_text(text, n, a):
+    """The lines of D<n>'s addendum <a> inside its entry text: from the line that opens it (`### D2 addendum 1`,
+    `- **D206 addendum 4 (...)`, `**D147 addendum 2 ...`, `- **Addendum 5 ...`; the unnumbered one is addendum 1) up to
+    the next addendum opener or heading. None when the entry or the opener is not found (the caller falls back to
+    the whole entry)."""
+    ent = d_entry(text, n)
+    if ent is None:
+        return None
+    opener = re.compile(r"^\s{0,3}(?:#{1,6}\s+|[-*]\s+)?\*{0,2}(?:D%s\s+)?[Aa]ddendum\s+%s\b" % (n, a))
+    if str(a) == "1":
+        opener = re.compile(r"^\s{0,3}(?:#{1,6}\s+|[-*]\s+)?\*{0,2}(?:D%s\s+)?[Aa]ddendum(?:\s+1\b|(?!\s*\d))" % n)
+    lines = ent.split("\n")
+    for i, ln in enumerate(lines):
+        if opener.match(ln):
+            j = i + 1
+            while j < len(lines) and not ADD_ANY.match(lines[j]) and not HEADING.match(lines[j]):
+                j += 1
+            return "\n".join(lines[i:j])
+    return None
+
+
+def norm(s):
+    """Whitespace-normalised text for drift comparison (None stays None)."""
+    return None if s is None else " ".join(s.split())
+
+
+def strip_code(lines):
+    """LINES with fenced blocks and `code spans` blanked (line count kept, so reported line numbers stay true)."""
+    out, fence = [], False
+    for ln in lines:
+        if ln.lstrip().startswith("```"):
+            fence = not fence
+            out.append("")
+        elif fence:
+            out.append("")
+        else:
+            out.append(re.sub(r"`[^`]*`", " ", ln))
+    return out
 
 
 def d_addendum_exists(tree, n, a):
@@ -264,14 +316,19 @@ def resolve(tree, ref):
 def drifted(tree, ref, rev):
     """True when the reference's source moved after REV (see the header)."""
     if ref.kind == "tag" and getattr(ref, "sub", None) == "plan":
-        return tree.plan_row(ref.extra, rev) != tree.plan_row(ref.extra)
+        return norm(tree.plan_row(ref.extra, rev)) != norm(tree.plan_row(ref.extra))
     if ref.kind == "tag":
-        return md_section(tree.read(REFS_MD, rev), ref.key) != md_section(tree.read(REFS_MD), ref.key)
+        return norm(md_section(tree.read(REFS_MD, rev), ref.key)) != norm(md_section(tree.read(REFS_MD), ref.key))
     if ref.kind == "d":
-        n = ref.extra[0]
-        return d_entry(tree.read(DECISIONS, rev), n) != d_entry(tree.read(DECISIONS), n)
+        n, a = ref.extra
+        then, now = tree.read(DECISIONS, rev), tree.read(DECISIONS)
+        if a:
+            t_a, n_a = d_addendum_text(then, n, a), d_addendum_text(now, n, a)
+            if t_a is not None and n_a is not None:
+                return norm(t_a) != norm(n_a)
+        return norm(d_entry(then, n)) != norm(d_entry(now, n))
     if ref.kind == "path" and ref.sec is not None:
-        return md_section(tree.read(ref.path, rev), ref.sec) != md_section(tree.read(ref.path), ref.sec)
+        return norm(md_section(tree.read(ref.path, rev), ref.sec)) != norm(md_section(tree.read(ref.path), ref.sec))
     p = ref.path.rstrip("/")
     ch = tree.changed_since(rev)
     return any(c == p or c.startswith(p + "/") for c in ch)
@@ -302,7 +359,7 @@ def lint(root, today, entry=None):
 
     def refs_of(rel, lines, start=0):
         out = []
-        for i, ln in enumerate(lines[start:], start + 1):
+        for i, ln in enumerate(strip_code(lines)[start:], start + 1):
             for r in find_refs(ln, tops):
                 why = resolve(tree, r)
                 rep.check(why is None, "%s:%d: broken reference %s: %s" % (rel, i, r.key, why))
@@ -330,9 +387,15 @@ def lint(root, today, entry=None):
             except ValueError:
                 ok_day = False
             rep.check(ok_day, "%s: verified date %s is not a date" % (rel, day))
-            rep.check(tree.is_commit(sha), "%s: verified sha %s is not a commit of this repository" % (rel, sha[:12]))
-            if not tree.is_commit(sha):
+            is_c = tree.is_commit(sha)
+            rep.check(is_c, "%s: verified sha %s is not a commit of this repository" % (rel, sha[:12]))
+            if not is_c:
                 sha = None
+            else:
+                anc = tree.is_ancestor(sha)
+                rep.check(anc, "%s: verified sha %s is a commit but not an ancestor of HEAD" % (rel, sha[:12]))
+                if not anc:
+                    sha = None
         body = [ln if not VERIFIED.match(ln) else "" for ln in lines]
         refs = refs_of(rel, body)
         if sha:
@@ -531,6 +594,12 @@ def selftest():
             ("malformed FRESH entry", "docs/summary/FRESH.md", "- 2026-12-14 09:00 — ", "- 2026-12-14 — ",
              "not `- YYYY-MM-DD HH:MM"),
         ]
+        # LINT-1: a sha that is a commit but not an ancestor of HEAD (a side-branch commit)
+        r = fresh_repo("sidesha")
+        side = git(r, "commit-tree", "HEAD^{tree}", "-m", "side")
+        edit(r, "docs/summary/beta.md", git(r, "rev-parse", "HEAD~1"), side, commit=False)
+        expect("RED: verified sha not an ancestor of HEAD", r, 1, has=["is a commit but not an ancestor of HEAD"],
+               lacks=["is not a commit of", "WARNING drift: docs/summary/beta.md"])
         for i, (label, rel, old, new, want) in enumerate(plants):
             r = fresh_repo("plant%d" % i)
             edit(r, rel, old, new, commit=False)
@@ -551,10 +620,11 @@ def selftest():
                 fh.write("- [Pad](pad%02d.md) — padding\n" % k)
         expect("RED: summaries over the total budget", r, 1, has=["over the total budget"], lacks=["per-summary cap"])
         r = fresh_repo("nosum")
-        for f in ("alpha.md", "beta.md"):
+        for f in ("alpha.md", "beta.md", "gamma.md"):
             os.remove(os.path.join(r, SUMDIR, f))
         edit(r, "docs/summary/INDEX.md", "- [Alpha](alpha.md) — the demo row and its decision\n", "", commit=False)
         edit(r, "docs/summary/INDEX.md", "- [Beta](beta.md) — the review and the small file\n", "", commit=False)
+        edit(r, "docs/summary/INDEX.md", "- [Gamma](gamma.md) — one addendum cite, code spans, reflow\n", "", commit=False)
         expect("RED: an empty summary population", r, 1, has=["no summaries"])
 
         # DRIFT plants: each anchor kind moved after the verified commit drifts the summary that cites it, exit 0
@@ -577,6 +647,28 @@ def selftest():
             other = "beta.md" if summ == "alpha.md" else "alpha.md"
             expect("DRIFT: " + label, r, 0, has=["drift: docs/summary/%s" % summ, key],
                    lacks=["RED:", "drift: docs/summary/%s" % other], extra=("--drift",))
+        # LINT-6: a `D<n> add. <k>` cite compares only that addendum (gamma cites D2 add. 1 and no plain D2)
+        for k, (label, old, new, who, notwho) in enumerate([
+                ("the D2 main body (gamma cites only add. 1)", "Demo decision body.", "Demo decision body, changed.",
+                 ["alpha.md"], ["gamma.md", "beta.md"]),
+                ("D2 addendum 2 (gamma cites add. 1)", "Second addendum body.", "Second addendum, changed.",
+                 ["alpha.md"], ["gamma.md", "beta.md"]),
+                ("D2 addendum 1 itself", "Late addendum body.", "Late addendum, changed.",
+                 ["alpha.md", "gamma.md"], ["beta.md"])]):
+            r = fresh_repo("add%d" % k)
+            edit(r, "docs/dev/decisions.md", old, new)
+            expect("DRIFT scope: " + label, r, 0,
+                   has=["drift: docs/summary/%s" % w for w in who],
+                   lacks=["drift: docs/summary/%s" % w for w in notwho] + ["RED:"], extra=("--drift",))
+        # LINT-5: a whitespace-only change to an anchor is not drift (a reflow, a doubled space); a real one still is
+        for k, (label, rel, old, new) in enumerate([
+                ("a plan row", "docs/dev/plan.md", "the demo row", "the   demo  row"),
+                ("a decision addendum", "docs/dev/decisions.md", "Late addendum body.", "Late   addendum\nbody."),
+                ("a spec section", "docs/spec/demo.md", "Three text.", "Three   text.")]):
+            r = fresh_repo("ws%d" % k)
+            edit(r, rel, old, new)
+            expect("DRIFT control: whitespace-only change to " + label + " is not drift", r, 0,
+                   has=["drift 0 summaries"], lacks=["WARNING", "RED:"])
         r = fresh_repo("uncommitted")
         edit(r, "docs/notes/small.md", "small", "small, uncommitted", commit=False)
         expect("DRIFT: an uncommitted change counts", r, 0, has=["drift: docs/summary/beta.md", "docs/notes/small.md"],
