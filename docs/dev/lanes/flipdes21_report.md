@@ -161,7 +161,8 @@ None needs its own go. Each is byte-identical under the arch note's emit_sweep g
 
 ## STATE AT HANDOFF
 
-STATE: done. Branch lane/flipdes21. Last ruling applied: none (flipdes21_rulings.md was empty at every check). No
+STATE: done. Branch lane/flipdes21.
+OWED: none Last ruling applied: none (flipdes21_rulings.md was empty at every check). No
 runs owed. Scratch: `$PCREC_TMPDIR/scratch/flipdes21/` (tools, logs, artifacts under w/; the manager may clean it).
 
 Scope slips, both corrected:
