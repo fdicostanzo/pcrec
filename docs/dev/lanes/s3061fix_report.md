@@ -60,3 +60,5 @@ change adds no loop.
 ## STATE AT HANDOFF
 Last rulings entry applied: none (file empty). Branch lane/s3061fix, work committed. Lock file
 worktrees/.mac-suite.lock was created by this lane (owner s3061fix); released at the end.
+
+OWED: none (the Linux repro commands in Validation are handed to the manager to send to main, not a run this lane owes)
