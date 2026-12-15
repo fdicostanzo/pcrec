@@ -5,16 +5,18 @@ verified: 45aa532bea999bf6743ae8f431f2f8d9453e81d3 2026-12-15
 start landing), CAPTURE tags give submatch extraction so capture-bearing patterns need not route to the VM.
 Owner rulings D208 adds. 2-6: a pattern whose only VM reason is captures gets a DFA artifact reporting them
 (`RX_ENGINE` "dfa", `RX_NCAPS` > 1); DEFAULT ON for admitted patterns (add. 3); the timing check GATES the
-landing under D186 + D206 add. 4's frozen noise floor (add. 4); a raise-only cap dial (add. 5).
+landing under D186 + D206 add. 4's frozen noise floor (add. 4); and add. 5: the owner said "tag-cap-dial: agree (a) with lean", the lean being "yes in principle,
+raise-only, the design choosing the cap's unit, no dial if the cap is structural"; main recorded it as agreement
+with the lean, to be confirmed at the design round, so the dial is conditional, not a settled raise-only dial.
 
 **Architecture.** docs/design/dfa_engine/tdfa_arch.md rev 3, ACCEPTED 2026-12-12 (reviews r226 NOT READY,
 r227 READY WITH TEXT FIXES). Spike evidence: studies/dfacap_spike/ (priority-ordered TDFA matched PCRE2 capture
-offsets, 0 mismatches over 730 census patterns). Population split (docs/design/dfa_engine/tdfa_eval.md): 409
+offsets, 0 mismatches over 730 census patterns). Population split of the older 739-pattern evaluation (docs/design/dfa_engine/tdfa_eval.md): 409
 fixed-offset, 217 operation-free finish, 113 tagged finish.
 
 **Stage 1 = fixed-offset captures only** (D208 add. 6: "the capture optimization that doesn't require an extra
 pass of any kind ... puts the rest on even footing"). Design of record
-docs/design/dfa_engine/fixcap_design.md rev 3 (reviews r228, r230): 456 admitted, 0 mismatches. Owner BUILD GO
+docs/design/dfa_engine/fixcap_design.md rev 3 (reviews r228, r230): 456 of 820 admitted (a different population from the 739 above), 0 mismatches. Owner BUILD GO
 for U1-U3 only ("fixcap3: go"); U4 waits on pcrec-bench I-187 and a timing rule frozen before data.
 
 **Units** (docs/design/dfa_engine/fixcap_design.md §9):

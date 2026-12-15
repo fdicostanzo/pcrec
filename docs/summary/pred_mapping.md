@@ -5,9 +5,11 @@ What each predicate concept costs pcrec, and who builds it. Rule: shared blocks 
 session and BUILT by main; predicate-only blocks are the predicate lane's (docs/dev/pred/building_blocks.md §3,
 builder column).
 
-**Block order is main's guiding light.** 74 blocks: 33 category 1 (core, built together), 28 category 2 (later
-units), 13 category 3; 15 of the 33 core blocks are main's. Block 1 was the
-checker product; what pcrec gains from each block: docs/dev/pred/building_blocks.md §7.
+**Block order is main's guiding light** (owner, 2026-12-10; D208 cites it as "memory: predicate blocks are main's
+guiding light", so the tree has no other record). 74 blocks: 33 category 1 (core, built together), 28 category 2 (later
+units), 13 category 3; 15 of the 33 core blocks are main's (building_blocks.md §3). §7 maps the owner's three phrases to blocks. In the
+phase table the checker product sits in phase 6 (§4); no predicate-language block is built, only the
+checker rows (checkers_lookaround.md).
 
 **One mechanism: the checker product.** Every DFA-hosted member of the conditions family is the main automaton
 run in product with a small checker, differing only in WHERE the checker starts and WHERE it is read: a declared
@@ -15,7 +17,9 @@ run in product with a small checker, differing only in WHERE the checker starts 
 Complement = the same product with the accept inverted (bounded bodies only). Its VM twin (C4) uses the same
 checker automaton.
 - BUILT: lookbehind (scan start seeded, read at p) and the lookahead prefix (start p, read where it accepts,
-  possibly past the match), by [CHECKERS] U1-U3; the default since the flip (see checkers_lookaround.md).
+  possibly past the match), by [CHECKERS] U1-U3; the default since the flip (see checkers_lookaround.md), for
+  BOUNDED bodies only (capture-free, assertion-free, cut-free, reference-free, every repeat bounded; unbounded
+  and capture-bodied lookarounds are not built, unit U6).
 - NOT BUILT: the EXACT-SPAN row (start at a group/label open, accept exactly at its close): the consuming kind
   `A_BOOL`, "a second kind, added with its first writer" (docs/design/checkers/checkers.md §1.1, §1.3, unit U7).
   Its writers: the predicate front end and [POSTFACT]; whichever builds first builds it for both.
@@ -25,7 +29,8 @@ text without recording a capture. pcrec spelling `(?<:name>...)`, an extension o
 - A backreference to a FINITE label is regular: carry the value in DFA state, keep PCRE's leftmost-first order
   between values (`(["']).*\1` = `".*"|'.*'`). pcrec piece: [BACKREF-FINITE] (not started; budget = the size
   policy); its fixed-offset sibling [BREF-SPAN]. Blocks: enumerate-finite, label-domain.
-- A backreference to an INFINITE label stays VM-shaped (block match-time-read).
+- A backreference to an INFINITE label is not proved regular, so it takes the VM today (D208 (3): a backreference
+  compiles on the DFA wherever pcrec can prove the expansion).
 - Per-group caller demand: [GROUP-DEMAND] (D208 (1)); reporting a declared capture from the DFA is a separate fact
   from matching a backreference on it (D208 add. 1): captures_tdfa.md.
 

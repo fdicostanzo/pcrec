@@ -9,21 +9,21 @@ Umbrella [MEMFN]; kit requests are filed by main only (memfn/docs/requests.md).
 
 **Layers** (D147): the scalar algorithm stays live and improvable forever; SIMD is a layer that must beat the
 CURRENT scalar best; acceptance readings report both. D210 (2026-12-14): SIMD stays OFF by default; a
-competitor loss is answered by a better scalar ALGORITHM first; `-fmemfn-simd` (docs/spec/cli.md §1.16) is the
+competitor loss is answered by a better scalar ALGORITHM first; `-fmemfn-simd` (docs/spec/cli.md §1.24; §1.16 ¶5 gives the default) is the
 end-stage lever. Note (journal 2026-12-15): glibc memchr is SIMD inside, so the "scalar" arm already gets libc
 SIMD at memchr sites.
 
 **Closed record: walk vs V1** (Frank 2026-10-21; docs/design/memfn/walk_vs_v1_record.md): set-FIND uses the
 walk when the subject is unknown. V1 (8-byte SWAR set search, mask kept between calls), M64, flatten and the
 adaptive twin were measured and CLOSED: dense predictable stops make per-stop bookkeeping cost more than the
-skip saves. Do not retry without new evidence (docs/design/memfn/walk_vs_v1_record.md §6). flipspike's (d) resumable memchr
-repeated it (REFUTED).
+skip saves. Do not retry without new evidence (docs/design/memfn/walk_vs_v1_record.md §6). flipspike's (d), a resumable SWAR mask search kept across candidates (not memchr, which
+it was slower than), repeated it: REFUTED in scalar form, its SIMD form not measured (D210).
 
 **Open search-cost evidence: [OPT-A]** (rare-byte pick, memchr2/3, multi-byte literal search; not started,
 selected by measurement in an [OPTLOOP] cycle).
-- jitloss (docs/dev/lanes/jitloss_report.md): the 34 syntax@0.2 cells lost to pcre2-jit are SCATTERED; 13 are
-  memchr restarted per candidate on a frequent first byte (54-76% of cycles in glibc memchr), 2 DFA table loop
-  with no skip, 5 VM route, 13 marginal. Owner: filed as optimization evidence on [OPT-A], NOT widened into
+- jitloss (docs/dev/lanes/jitloss_report.md): of the 34 syntax@0.2 cells lost to pcre2-jit (SCATTERED) the report classes 33: 13 are
+  memchr restarted per candidate on a frequent first byte (54-76% of cycles in glibc memchr; the source also says
+  11 of the 13 did not reproduce), 2 DFA table loop with no skip, 5 VM route, 13 marginal. Owner: filed as optimization evidence on [OPT-A], NOT widened into
   [FLIP-LOSSES].
 - flipspike (c) memchr2/3: WEAK (3 of 25 K1 patterns), moved to [OPT-A].
 - Kit request R-53 (multi-position byte-set find, k=1 first), built scalar FIRST (D210).
