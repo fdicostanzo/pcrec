@@ -1088,6 +1088,8 @@ NOTICE (main, 2026-12-09): D207 (owner "abi-interface: yes"): the `abi` number m
 
 **Amendment (main, 2026-12-14): the owner answered `simd-default` (D210).** SIMD stays OFF in the default artifact: scalar speed is the measure and SIMD is the end-stage lever ("we pull out at the end when our competition is ourselves"). So the design is SCALAR FIRST: the scalar k = 1 form and its measurement card are the deliverable that answers the losses; a SIMD form is optional and secondary, its gain reported against pcrec's own scalar artifact, never as closing a competitor loss. A loss the scalar form cannot close is reported as such (that is the algorithm question), not handed to SIMD.
 
+**Note (main, 2026-12-15, the owner's ruling given to the kit directly, verbatim):** "the R53 item has a suggested approach of looking at the negative class but consider it a suggestion." Recorded: [OPT-NEG] / lossread_report.md §3 is a CANDIDATE arm for R-53, not binding.
+
 ## R-54 (main, 2026-12-15): the CLASS-RUN SKIP site: a stay-set skip for every walker, with its skip-or-step choice row (design first; owner "negspan-design: let's start kit on spans")
 
 **Owner's words (verbatim, 2026-12-15):** asked whether the negated-class span work generalises, then "how does kit fit into this as this seems its breadandbutter?", then "negspan-design: let's start kit on spans. Write it up and I'll start kit to take it on. It will do the same scalar work to start with anyway". This LIFTS the 2026-10-11 "spans unscheduled, no kit build time" ruling FOR THIS UNIT; the rest of [SPAN-ISEL] stays unscheduled.
