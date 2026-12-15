@@ -706,6 +706,13 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   NOTE: (1) single-byte skip lost: a DFA-hosted lookaround whose begin set is two bytes ({a,c}) runs a table loop where the VM program used memchr (x1.5-x3.1, `run-nlb-ab-cd4`, class 3 widened); (2) early reject lost: the VM program rejected at an early byte in O(1), the hosted DFA walks the rest (x1.09, `reach-dense`, a 4th class). Scalar first (D210). Deny `-fno-long-lookaround-dfa` restores both today.
 
 
+- [CLASS-RUN-SKIP] STATE:started — one stay-set skip for every walker, a kit site (R-54)
+  filed: 2026-12-15 manager (owner "negspan-design: let's start kit on spans. Write it up and I'll start kit to take it on"; generalisation agreed in discussion)
+  status (2026-12-15): kit request R-54 filed (memfn/docs/requests.md); pcrec half not started
+  next: pcrec half = stay/exit facts per walker, delegate the M2.1 stay skip (`pick_skip_states`, 192 rule retires), wire consumers; fail-fast census of run lengths per consumer (D191 add. 1)
+  refs: R-54, R-53 (composed, k=1); [FLIP-LOSSES] (E) first consumer; instances [OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN]; lossread_report.md C4; D146/D157/D186/D210
+  ruling: owner 2026-12-15 `flip-recovery-bar` applies: a losing regime is discussed with the owner before the condition narrows
+
 ## Candidates ([OPTLOOP])
 - [FH-INTRIN] STATE:not-started — mf_form_hash alpha-renames _mm* intrinsics, so a SIMD form change can leave its hash unchanged
   filed: 2026-11-22 main (kit review r79 F15; block_span.md §8 "[U5, r79 F15] PLAN, not built")
