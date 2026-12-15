@@ -29171,3 +29171,7 @@ fliparch3 rev 3 (183e3fcd3, T=886d6b6cf) merged 3c64c8cc7 after the manager diff
 ## 2026-12-15 15:30 — summary lint not in the pre-commit hook
 
 I committed a summary with a RED reference (to an unfiled review r238); the pre-commit staged checks passed because summary_lint is only in make test-doc-lint (CI). Fixed next commit. Gap: add summary_lint to the pre-commit staged checks when docs/summary/ is staged (admin item, small). Also my own slip: chained a commit after a check (the standing rule).
+
+## 2026-12-15 — flip-verify-home RULED
+
+Owner: "flip-verify-home: agree with lean". (b) is built now as a [FLIP-LOSSES] filter unit (reject only); the proof half stays under [MATCH-KNOWN], parked. flipcand_arch.md rev 3 stands as accepted (no re-check: (b)'s home did not move). Remaining owner question: flip-flag-budget (not needed at design time). Next: the [FLIP-LOSSES] design lane.
