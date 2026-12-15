@@ -1,5 +1,5 @@
 # Checkers and lookaround on the DFA
-verified: e0da93b6f965d19069f0f7c6718fdf5b8a5b884d 2026-12-15
+verified: 2d552809d3c534941ecc1130ce9aa04cb20edca4 2026-12-15
 
 **State.** [CHECKERS] (the checker mechanism shared with the predicate language) has landed U1-U3 step 4 (U4 onward unbuilt; U3 step 5, the pinned re-measure, still to do). U3 step 4, the lookaround DEFAULT FLIP, landed 2026-12-14
 (merge 0ee804f35): a capture-free lookaround whose body is also assertion-free, cut-free and reference-free with
@@ -39,9 +39,10 @@ priors pick lead byte 0xC3; owner question utf8-weighting open); [UCP-LOOKBUDGET
 (2) early reject lost (x1.09). Census docs/dev/lanes/fliploss1_report.md; spike
 docs/dev/lanes/flipspike_report.md: VALIDATED (b) seed-derived pre-verify (needs the k+1-byte window; the
 one-byte form was WRONG on `(?<=ab)c?d`) and new (E) skip from every seed state (100% recovery on the four
-walk-stuck representatives, no answer difference on 113 patterns, but a dense cost: 8 of 87 dense wins shrink, 3
-with the peek, "to settle in design"); (b) recovers about half of the K3 dense loss in cycles. REFUTED as tried (a)
+walk-stuck representatives, same answers on 113 patterns; dense cost: 8 of 87 dense wins shrink, 3
+with the peek); (b) recovers ~half the K3 dense loss. REFUTED as tried (a)
 one entry per run; REFUTED in scalar form (d) resumable byte search (SIMD form not measured, D210); (c)
-memchr2/3 WEAK, moved to [OPT-A]. Next: the architecture note for (b)+(E) was drafted (lane flipcand); review r235:
-NOT ACCEPTED, revise through a fresh architect lane. Scalar first (D210). The deny restores both
+memchr2/3 WEAK, to [OPT-A]. Owner `flip-recovery-bar`: D186, "discuss the narrowing when or if it occurs first".
+(E) = first consumer of [CLASS-RUN-SKIP]. Arch note:
+r235 NOT ACCEPTED, r237 (rev 2) NOT READY but close; rev 3 in progress. The deny restores both
 losses today.

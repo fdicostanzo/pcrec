@@ -1,5 +1,5 @@
 # Search sites and the memfn kit
-verified: e0da93b6f965d19069f0f7c6718fdf5b8a5b884d 2026-12-15
+verified: 2d552809d3c534941ecc1130ce9aa04cb20edca4 2026-12-15
 
 **Delegation** (D146): pcrec hands a search SITE to the kit as a description: the operation, operands,
 pcrec's proven FACTS (span bounds, anchoring, a density hint), fusion hooks. The kit returns the C text and owns
@@ -28,6 +28,8 @@ selected by measurement in an [OPTLOOP] cycle).
 - flipspike (c) memchr2/3: WEAK (3 of 25 K1 patterns), moved to [OPT-A].
 - Kit request R-53 (multi-position byte-set find, k=1 first), built scalar FIRST (D210).
 
-**Where search work lands now.** [FLIP-LOSSES]'s (b) pre-verify and (E) skip-from-every-seed-state are pcrec-side
-FACTS read off the seed tables (checkers_lookaround.md); a kit kernel change follows memfn/CLAUDE.md and its pins
-land in the same commit. Landmark walk family: [LANDWALK]. Owner ideas log: memfn/docs/ideas.md.
+**Where search work lands now.** Owner 2026-12-15 "negspan-design: let's start kit on spans": kit request R-54, the
+CLASS-RUN SKIP site (first byte outside a state's stay set; composes R-53 k=1; a skip-or-step choice row; the M2.1
+stay skip `pick_skip_states`, still pcrec-emitted, delegated first), pcrec umbrella [CLASS-RUN-SKIP]; instances
+[OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN]; [FLIP-LOSSES] (E) is its first consumer. Rest of [SPAN-ISEL] stays
+unscheduled. A kit kernel change follows memfn/CLAUDE.md and its pins land in the same commit. Landmark walk family: [LANDWALK]. Owner ideas log: memfn/docs/ideas.md.
