@@ -29135,3 +29135,7 @@ Main CI red at 999d834f0: test-codegen TT-9 (the san manifest) — run_arm_floor
 ## 2026-12-15 — jitloss-into-flip ruled
 
 Owner: "make sure it's filed as an optimization issue and leave it." The 15 search-cost cells stay as evidence on the optimization row [OPT-A] (rare-byte pick, memchr2/3); [FLIP-LOSSES] is NOT widened. Owner asked whether the kit built its own memchr: no; kit search sites call glibc memchr (one byte; two memchr streams for two bytes; byte walk for more). [FREESTANDING] (boonies, 2026-08-28) holds the scalar libc-free replacement idea; kit ideas.md holds a vrun-over-memchr form. Note for D210: glibc memchr is SIMD inside (jitloss: 54-76% of cycles in __memchr_evex), so the "scalar" arm already gets libc SIMD there.
+
+## 2026-12-15 13:20 — three-lane model, opt lane started
+
+Owner: "Run the optimization lanes like flip losses in their own lane as normal three lane dev (feature, opt, admin/extra)" (D86 reaffirmed). [FLIP-LOSSES] moved to Active, STATE:started, its U3 trigger dropped; lane fliploss1 (sonnet) runs the fail-fast census (D191 add. 1). Feature lane: tdfau3 ([ENG-TDFA] U3).
