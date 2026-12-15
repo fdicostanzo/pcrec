@@ -100,6 +100,9 @@ has a `_stay[256]` table. `pick_skip_states` (src/gen/emit_dfa.c 5505) takes a s
   the left extension) is described by its semantics and worked examples, not by a field layout. The build lane
   places it. (c) The H2 argument is written but unproved until T-RESTART runs. (d) C-T5's machine census is a text
   parse of emitted tables (premultiplied detection), not a pcrec accessor.
+- `python3 -I scripts/summary_lint.py --drift`: 2 summaries drift on [FLIP-LOSSES] (checkers_lookaround.md,
+  search_kit.md). That drift is not this lane's: it comes from main's 921f1eac6 plan-row ruling line. This lane
+  changed no plan row, no D entry, no spec and no cited file. It is left for main.
 - Line cites of docs/spec use § numbers only. Plan rows are cited by tag.
 - Unintended event: a heredoc with unquoted backticks briefly ran `more` in my shell. It was killed by
   `scripts/safekill` (pid 2575011). No file was changed by it.
