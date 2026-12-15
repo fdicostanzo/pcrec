@@ -140,6 +140,7 @@ Verdicts arrive as CLOUD-DONE via queuewatch; they are the manager's to read.
 STATE: delivered. Every r240 FIX-NOW and DOC item applied as ruled; no ruling had to be redesigned; STOP rule not
 hit (0 emitted-byte and 0 listing movers vs lane/tdfau3). Rulings file `tdfau3fix_rulings.md` read at every
 checkpoint: empty, last ruling applied: none. Sabotage ids used: S4552-S4555 (last used S4555; next free in the
-tdfau3 range: S4556). OWED (the manager's, at merge): the two cloud verdicts above. Not done here, as ruled:
+tdfau3 range: S4556).
+OWED: none (the two cloud runs above are dispatched; their verdicts are the manager's to read at merge). Not done here, as ruled:
 CHECKS-4 (iii) NOTED; F10/F11 are plan notes; row (10)'s `deliver_from` clause and the composition listing are
 U4's; U4's re-sizing and r240's guide lessons are the manager's.
