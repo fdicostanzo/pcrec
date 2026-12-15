@@ -2689,6 +2689,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/reviews/2026-12-09-r204-u3bc.md; src/gen/entries.c
 
 ## Boonies
+- [FLIP-LOSSES] STATE:not-started — recover the two speed losses the lookaround default flip took vs the VM program
+  filed: 2026-12-15 manager (owner "flip-losses: agree", 2026-12-15; bench O-128 / inbox I-190)
+  status (2026-12-15): not started; scheduled AFTER [ENG-TDFA] U3 lands (owner's agreement to the manager's lean); one row for both losses
+  trigger: [ENG-TDFA] U3 landed
+  refs: pcrec-bench outbox O-128 (b159win), inbox I-190; docs/dev/reviews/2026-12-13-r232-u3flip.md; [CHECKERS]; tuning.md 2.57
+  NOTE: (1) single-byte skip lost: a DFA-hosted lookaround whose begin set is two bytes ({a,c}) runs a table loop where the VM program used memchr (x1.5-x3.1, `run-nlb-ab-cd4`, class 3 widened); (2) early reject lost: the VM program rejected at an early byte in O(1), the hosted DFA walks the rest (x1.09, `reach-dense`, a 4th class). Scalar first (D210). Deny `-fno-long-lookaround-dfa` restores both today.
 - [LOOKBEHIND-RUN-COST] STATE:not-started — compile cost of a lookbehind over a counted run (r232 F22)
   filed: 2026-12-14 manager (landing u3land, from review r232 F22 / EMITTED-4, ruling 2026-12-13)
   status (2026-12-14): not started; BOONIES weight; N ~2,048-16,000 costs x3 time and x2.8-3.3 RSS per doubling (0.2 s, 133 MB) before it declines, capped, outcome is the base artifact; lower bound ~N+1 vs observed ~8N would close the band

@@ -29119,3 +29119,7 @@ b159win (flip, default vs deny) ran 20:00-02:55, 20/20 cells; 48 faster / 13 slo
 ## 2026-12-15 05:20 — [ENG-TDFA] U2 LANDED
 
 Merged lane/tdfau2fix (contains lane/tdfau2) as 0fc9a6b73: one parameterised DFA success writer (pcrec_emit_dfa_success) for all six success/fill sites, dfa_select deleted (row 19), one group-0 helper (emit_group0), r233 F1 closed by find-all cells + sabotage row S4538 (the retry fill). Byte-identical C on every stream and arm. Cloud make test + 11 bound rows GREEN at 184186f85; local build/strict/plan-lint clean after merge. Next: U3 (group_offsets fact, dark).
+
+## 2026-12-15 — flip-losses ruled
+
+Owner "flip-losses: agree" (09:30): one plan row [FLIP-LOSSES] for the two losses the lookaround flip took vs the VM program (single-byte skip lost, up to x3.1; early reject lost, x1.09; bench O-128), scheduled after [ENG-TDFA] U3 lands. armfloor landed 999d834f0 (arm floors now run by test-axes + cloud axes shard 1).
