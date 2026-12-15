@@ -23,3 +23,4 @@ No runnable plant drill applies (no plant text changed).
 
 ## STATE AT HANDOFF
 Branch lane/fixreds, one fix commit 2e81ad90c plus this report. Rulings file empty (re-read). Mac lock released.
+OWED: none
