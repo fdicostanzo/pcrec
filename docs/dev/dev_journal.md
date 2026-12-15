@@ -29139,3 +29139,7 @@ Owner: "make sure it's filed as an optimization issue and leave it." The 15 sear
 ## 2026-12-15 13:20 — three-lane model, opt lane started
 
 Owner: "Run the optimization lanes like flip losses in their own lane as normal three lane dev (feature, opt, admin/extra)" (D86 reaffirmed). [FLIP-LOSSES] moved to Active, STATE:started, its U3 trigger dropped; lane fliploss1 (sonnet) runs the fail-fast census (D191 add. 1). Feature lane: tdfau3 ([ENG-TDFA] U3).
+
+## 2026-12-15 — flip-recovery-shape: spike first
+
+Owner: "flip-recovery-shape: proceed but do a precheck ... where you test the ideas out. Some of those sound similar to ideas that didn't work out before and I want to validate before major work." Lane flipspike (opus): (1) prior attempts by grep across plan/completed/decisions/journal/lane reports/kit logs; (2) hand-edited emitted C for the four ideas (run-once hand-off, inline lookbehind pre-verify, memchr2/3, resumable search), measured vs default and deny on K1/K3 representatives + controls + 3 jitloss cells; VALIDATED/WEAK/REFUTED per idea. Also: owner clarified labels = backreference without a recorded capture, regular when the group is finite: that is [BACKREF-FINITE] (filed 2026-11-14).
