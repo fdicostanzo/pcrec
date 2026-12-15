@@ -112,5 +112,5 @@ Last rulings entry applied: R3 (R1 and R2 applied; R3 reverted known_issues.md).
 (no mech row added: the drill covers "a timed-out cell reads neutral" through `make test-memfn-simdfloor`; a mech row
 S4507 is available if main wants the matrix to carry it).
 
-STATE: stopped (code, drills, docs, validation and report complete and committed)
+STATE: done (code, drills, docs, validation and report complete and committed)
 OWED: none
