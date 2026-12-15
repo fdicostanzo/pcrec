@@ -596,7 +596,13 @@ P-1 (withdrawn), P-2 (`lm_next_declines[]`) and P-3 (not proposed)) [r238 F13]:
   tables, so its row does not cover them: this row rides with A-KIND's event (pcrec half main's, kit half the kit's) |
   S-M, no-mover (listing and trace text identical) | the copies | open, CONDITIONAL (not proposed if the walker kind is
   its own fact: then S13 gives it one name table from the start)
-- No noted-deviation row is proposed unless H5 takes SP-2's alternative.
+- Kit-side classes with no pcrec register row [r239 G4, G21, G22]: KS1's `fn_rows[]` (SHARED with `fd_rows[]`), KS2
+  (CHAIN->TABLE), KS4's two spellings of "no search" (SHARED), KS7 (CHAIN->TABLE) and KS8 (SHARED, the complement's
+  home) are the kit's (D146) and belong in the kit's census, the convention of register rows 33-42 ("canonical in the
+  kit census"); this note proposes no pcrec row for them. Their trigger is the kit's R-54 design (`REQ-OPEN R-54`),
+  which meets each at the form that needs it.
+- No noted-deviation row is proposed unless H5 takes SP-2's alternative, or main takes DIS-4 reading (a) (then the
+  principle-9 failure on the STAY site is a noted deviation of the kit seam, proposed by whichever note main asks).
 
 ## Remodels that land first
 
