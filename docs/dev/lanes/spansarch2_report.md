@@ -219,7 +219,9 @@ Owner questions:
 ## STATE AT HANDOFF
 
 STATE: done. Branch lane/spansarch2. The note commit is aa09d449e; the report commit follows it. T = bea851562 is
-unchanged. The last rulings-file entry applied is R2 (main, 2026-12-15, after r238). The file holds R1 and R2 only,
-and I re-read it before each commit and before this report. OWED: none. For main: rule DIS-1..5; update the plan STATE
+unchanged.
+OWED: none
+The last rulings-file entry applied is R2 (main, 2026-12-15, after r238). The file holds R1 and R2 only,
+and I re-read it before each commit and before this report. For main: rule DIS-1..5; update the plan STATE
 text for [MEMFN-PAIRSTOP], [MEMFN-PAIRSIMD] and [OPT-3-RUNEND]; relay `exit-set-form` and `prime-span-in-unit` to the
 owner. The next step is a critic round on rev 2, run by a reviewer other than this architect.
