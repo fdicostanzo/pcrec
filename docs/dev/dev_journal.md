@@ -29115,3 +29115,7 @@ U2 (lane/tdfau2 83469ce3e) cloud test + 10 bound rows GREEN. Review r233 ruled R
 ## 2026-12-15 03:10 — bench O-128 answered
 
 b159win (flip, default vs deny) ran 20:00-02:55, 20/20 cells; 48 faster / 13 slower of 64 moved. All nine named slow cells reproduced. Answered O-128 in I-190 (bench e6761215): reach-dense x1.093 named as a 4th class (early reject lost), run-nlb-ab-cd4 x3.075 widens class 3 (single-byte skip lost to a {a,c} begin set), end-alt-z-lb x1.12 under -fno-rev-end named as the 12-10 priming cost (not bisected). Evidence: fact lane o128ans (scratch). Morning question for the owner: a recovery row for the two flip losses (**flip-losses**).
+
+## 2026-12-15 05:20 — [ENG-TDFA] U2 LANDED
+
+Merged lane/tdfau2fix (contains lane/tdfau2) as 0fc9a6b73: one parameterised DFA success writer (pcrec_emit_dfa_success) for all six success/fill sites, dfa_select deleted (row 19), one group-0 helper (emit_group0), r233 F1 closed by find-all cells + sabotage row S4538 (the retry fill). Byte-identical C on every stream and arm. Cloud make test + 11 bound rows GREEN at 184186f85; local build/strict/plan-lint clean after merge. Next: U3 (group_offsets fact, dark).
