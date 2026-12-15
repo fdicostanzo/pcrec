@@ -25,3 +25,4 @@ siblings run_axes.sh / run_ksweep.sh: opt-in test-axes, compiler text only, no c
 ## STATE AT HANDOFF
 Branch lane/ci999 holds one commit (row + this report + history index). Not merged, not pushed. Rulings file: none present/no entries.
 Shard 5 is the only red shard reported; other shards not examined. After merge, CI on main should be green for shard 5.
+OWED: none
