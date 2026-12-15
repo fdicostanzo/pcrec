@@ -1478,7 +1478,7 @@ score_arm() {
     any_ran=1
 }
 # THE G2PRES ARMS' SCORER (lane s3061fix, 2026-12-15). run_g2_pres.sh's recording driver can SPIN
-# under a plant (S3061's wrapped floor did, on the Linux x86 passes: no cells line, no summary, the arm
+# under a plant (S3061's wrapped floor did, on the Linux box's passes: no cells line, no summary, the arm
 # killed at MECH_ARM_WALL), so the arms bound it (G2P_REC_WALL, default MECH_G2P_REC_WALL=180) and the
 # runner NAMES a kill (`RECORDER-WALL:` line). A wall hit is NEVER a detection (a timeout reading as one
 # is a weak control, docs/dev/learnings.md §3): the count scored is the driver's own ANSWER fails (the
