@@ -1,5 +1,5 @@
 # Predicate language <-> pcrec mechanism
-verified: 45aa532bea999bf6743ae8f431f2f8d9453e81d3 2026-12-15
+verified: e0da93b6f965d19069f0f7c6718fdf5b8a5b884d 2026-12-15
 
 What each predicate concept costs pcrec, and who builds it. Rule: shared blocks are specified by the predicate
 session and BUILT by main; predicate-only blocks are the predicate lane's (docs/dev/pred/building_blocks.md §3,
