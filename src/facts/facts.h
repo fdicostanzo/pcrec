@@ -393,9 +393,13 @@ typedef struct {
  * row of the table answered). */
 typedef enum { PF_GV_DEAD = 0, PF_GV_FIXED, PF_GV_TRACKED } PfGoValue;
 
-/* A `tracked` group's REASON, one row per reason in the order section 2.1
- * meets them (the per-group table in src/facts/groups.c walks them in this
- * order). The listing spells each as the name beside it. */
+/* A `tracked` group's REASON, one row per reason in the order the per-group
+ * table in src/facts/groups.c meets them: the two PATH reasons, then
+ * `repeated`, then the rest. That is the RULED order (review r240 F1;
+ * fixcap_design.md's rev 3 addendum), not section 2.1's original list,
+ * which put `width` and `repeated` before `lookaround`: a lookaround body's
+ * boundaries are never fixed, so under that list no group could ever list
+ * `lookaround`. The listing spells each as the name beside it. */
 #define PF_GO_REASON_ROWS(X)                                                  \
     X(DELIVERED,   "read:delivered") /* a reached call's deliver_to slot */   \
     X(UNSET_PATH,  "unset-path")     /* alternation / optional repeat above */ \
@@ -444,7 +448,7 @@ typedef struct {
     X(VAR,             "var")              /* pcrec_has_var */               \
     X(ATOMIC,          "atomic")           /* pcrec_has_atomic */            \
     X(LOOK,            "lookaround")       /* pcrec_has_lookaround */        \
-    X(LIVE_CAPTURE,    "live_capture")     /* pcrec_has_live_capture */      \
+    X(LIVE_CAPTURE,    "live_capture")     /* pcrec_group_offsets_live */    \
     X(COLLAPSIBLE_REP, "collapsible_rep")  /* pcrec_has_collapsible_rep */   \
     X(CALLOUT,         "callout")          /* pcrec_has_callout */
 

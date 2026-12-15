@@ -16,8 +16,10 @@
  * `pcrec_has_live_capture` walks: `GROUP` records an occurrence, `DELIVERS`
  * adds the call's `deliver_to` slots to the delivered set D, `PRUNE` (an
  * `A_REP{0,0}`) turns the rest of the subtree into a SCAN that records no
- * occurrence and no delivery. So "some group is not dead" is that
- * predicate's whole-tree answer by construction, and the kind mask's
+ * occurrence and no delivery; and WHETHER AND WHERE the walk descends is
+ * the arm's answer too, the kind being read only for offset arithmetic and
+ * a leaf's reasons (`go_visit`; r240 F4). So "some group is not dead" is
+ * that predicate's whole-tree answer by construction, and the kind mask's
  * `live_capture` bit is derived from this record (`pcrec_group_offsets_live`;
  * src/facts/kinds.c). A delivering call reached with no `deliver_to` slot,
  * the one shape on which the two could differ, is refused by the composer
@@ -285,14 +287,18 @@ static void go_visit(GoWalk *g, const Ast *a, long long so, long long eo,
 /* A sequence spine's elements, in pattern order, each visited at its own
  * offsets: from S the spine's plus every element before it, to E the
  * spine's plus every element after it (running sums, one pass each way).
- * Its own frame: the element array is scratch, released before it returns. */
+ * The element array is taken from the compile's arena (L3: an outer level),
+ * not a scope heap entry: no allocator call per spine (r240 F6). Each
+ * spine's array is 2 words per element and each node is one spine's element
+ * once per derivation, so what this retains until the compile ends is at
+ * most 16 bytes per AST node per derivation (two per part: E1, E2). */
 static PCREC_OWN_FRAME void go_cat(GoWalk *g, const Ast *a, long long so,
                                    long long eo, unsigned char path, bool live)
 {
     int m = 0, i;
     PCREC_SPINE_EACH(e, a, A_CAT) { (void)e; m++; }
-    const Ast **el = pcrec_scope_malloc(g->sc, (size_t)m * sizeof *el);
-    long long *eoff = pcrec_scope_malloc(g->sc, (size_t)m * sizeof *eoff);
+    const Ast **el = pcrec_arena_alloc(&g->cx->arena, (size_t)m * sizeof *el);
+    long long *eoff = pcrec_arena_alloc(&g->cx->arena, (size_t)m * sizeof *eoff);
     i = m;
     PCREC_SPINE_EACH(e, a, A_CAT) el[--i] = e;
     for (i = m - 1; i >= 0; i--) {
@@ -303,78 +309,106 @@ static PCREC_OWN_FRAME void go_cat(GoWalk *g, const Ast *a, long long so,
         go_visit(g, el[i], so, eoff[i], path, live);
         so = go_add(so, go_width(g, el[i]));
     }
-    pcrec_scope_free(g->sc, eoff);
-    pcrec_scope_free(g->sc, el);
+}
+
+/* A leaf's pattern-level reasons (a `NONE` arm: nothing below it). They
+ * count wherever the leaf sits, a pruned subtree included. */
+static void go_note(GoWalk *g, const Ast *a)
+{
+    switch (a->k) {
+    case A_KRESET:
+        g->kreset = true;
+        return;
+    case A_CALLOUT:
+        g->callout = true;
+        return;
+    case A_BREF:
+        for (int i = 0; i < a->u.bref.nrefs; i++)
+            g->read[go_group(g, a->u.bref.refs[i])] = 1;
+        return;
+    case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
+    case A_VAR: case A_CALL: case A_CAP: case A_ATOMIC: case A_WCLASS:
+    case A_LOOK: case A_REP: case A_ALT: case A_CAT:
+        return;
+    }
+}
+
+/* The offsets and path a `BODY` (or `PRUNE`) arm's child `a->l` is walked
+ * at. Only this ARITHMETIC is the kind's; whether and where the walk
+ * descends is `pcrec_live_arm`'s answer (`go_visit`). */
+static void go_body(GoWalk *g, const Ast *a, long long *so, long long *eo,
+                    unsigned char *path, bool live)
+{
+    switch (a->k) {
+    case A_LOOK:
+        /* the body is no part of the consuming path */
+        if (!*path) *path = PF_GR_LOOKAROUND;
+        *so = *eo = go_var;
+        return;
+    case A_REP: {
+        /* The LAST iteration sets a group inside: it ends where the repeat
+         * ends, and starts after (count - 1) copies of a fixed body; at a
+         * zero-width body every earlier copy is empty, at any count (section
+         * 2.1's REPEATS). A zero minimum is a path that skips the body. */
+        long long bw = go_width(g, a->l);
+        if (!live || a->u.rep.rmax == 0) *so = *eo = go_var;
+        else if (bw != 0)
+            *so = a->u.rep.rmin == a->u.rep.rmax
+                ? go_add(*so, go_mul(a->u.rep.rmin - 1, bw)) : go_var;
+        if (!*path && a->u.rep.rmin == 0) *path = PF_GR_UNSET_PATH;
+        return;
+    }
+    case A_ATOMIC: case A_WCLASS: case A_CAP:
+    case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
+    case A_KRESET: case A_BREF: case A_VAR: case A_CALLOUT: case A_CALL:
+    case A_ALT: case A_CAT:
+        return;
+    }
 }
 
 /* The walk: `a` sits `so` bytes after S and `eo` bytes before E (`go_var`
  * where not fixed); `path` is the first reason met between the root and
  * here; `live` is false inside a pruned subtree (a SCAN: pattern-level
- * reasons only). `pcrec_live_arm` decides the group, delivery and prune
- * arms, exactly as for `pcrec_has_live_capture`; the descent follows the
- * same arms. Spines iterate; the recursion is one paren level per frame. */
+ * reasons only). EVERY DESCENT DECISION IS `pcrec_live_arm`'s, the one
+ * switch `pcrec_has_live_capture` also walks (r240 F4): `NONE` and
+ * `DELIVERS` stop, `GROUP`, `BODY` and `PRUNE` go to `a->l`, `SPINE` visits
+ * every element. The two walkers differ only where their questions do:
+ * that one stops at the first `GROUP`/`DELIVERS` and at a `PRUNE` (its
+ * answer is known), this one records the occurrence and goes on, and walks
+ * a pruned body as a SCAN. The kind is read only for arithmetic (`go_body`,
+ * the spine's offsets) and for a leaf's reasons (`go_note`). Spines
+ * iterate; the recursion is one paren level per frame. */
 static void go_visit(GoWalk *g, const Ast *a, long long so, long long eo,
                      unsigned char path, bool live)
 {
     for (;;) {
         switch (pcrec_live_arm(a)) {
-        case PCREC_LIVE_GROUP:
-            if (live) go_occurrence(g, a, so, eo, path);
-            break;
+        case PCREC_LIVE_NONE:
+            go_note(g, a);
+            return;
         case PCREC_LIVE_DELIVERS:
             if (live) go_deliver(g, a);
-            break;
+            return;
+        case PCREC_LIVE_GROUP:
+            if (live) go_occurrence(g, a, so, eo, path);
+            a = a->l;
+            continue;
         case PCREC_LIVE_PRUNE:
             live = false;
-            break;
-        case PCREC_LIVE_NONE: case PCREC_LIVE_BODY: case PCREC_LIVE_SPINE:
-            break;
-        }
-        switch (a->k) {
-        case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
-        case A_VAR: case A_CALL:
-            return;
-        case A_KRESET:
-            g->kreset = true;
-            return;
-        case A_CALLOUT:
-            g->callout = true;
-            return;
-        case A_BREF:
-            for (int i = 0; i < a->u.bref.nrefs; i++)
-                g->read[go_group(g, a->u.bref.refs[i])] = 1;
-            return;
-        case A_CAP: case A_ATOMIC: case A_WCLASS:
+            go_body(g, a, &so, &eo, &path, live);
             a = a->l;
             continue;
-        case A_LOOK:
-            /* the body is no part of the consuming path */
-            if (!path) path = PF_GR_LOOKAROUND;
-            so = eo = go_var;
+        case PCREC_LIVE_BODY:
+            go_body(g, a, &so, &eo, &path, live);
             a = a->l;
             continue;
-        case A_REP: {
-            /* The LAST iteration sets a group inside: it ends where the
-             * repeat ends, and starts after (count - 1) copies of a fixed
-             * body; at a zero-width body every earlier copy is empty, at any
-             * count (section 2.1's REPEATS). A zero minimum is a path that
-             * skips the body. */
-            long long bw = go_width(g, a->l);
-            if (!live || a->u.rep.rmax == 0) so = eo = go_var;
-            else if (bw != 0)
-                so = a->u.rep.rmin == a->u.rep.rmax
-                   ? go_add(so, go_mul(a->u.rep.rmin - 1, bw)) : go_var;
-            if (!path && a->u.rep.rmin == 0) path = PF_GR_UNSET_PATH;
-            a = a->l;
-            continue;
-        }
-        case A_ALT: {
-            unsigned char p = path ? path : PF_GR_UNSET_PATH;
-            PCREC_SPINE_EACH(e, a, A_ALT) go_visit(g, e, so, eo, p, live);
-            return;
-        }
-        case A_CAT:
-            go_cat(g, a, so, eo, path, live);
+        case PCREC_LIVE_SPINE:
+            if (a->k == A_CAT) {
+                go_cat(g, a, so, eo, path, live);
+            } else {
+                unsigned char p = path ? path : PF_GR_UNSET_PATH;
+                PCREC_SPINE_EACH(e, a, A_ALT) go_visit(g, e, so, eo, p, live);
+            }
             return;
         }
         return;   /* no `default:` (-Wswitch) */
