@@ -87,7 +87,9 @@ Findings I could not apply: none. One item is the owner's, not mine: whether [MA
 
 ## STATE AT HANDOFF
 
-STATE: done. Branch lane/fliparch2; note rev 2 + this report committed with the history-index line. Rulings file
-docs/dev/lanes/fliparch2_rulings.md: EMPTY at every checkpoint (no R-n applied). Owed: none. Next: the manager's
+STATE: done.
+OWED: none
+Branch lane/fliparch2; note rev 2 + this report committed with the history-index line. Rulings file
+docs/dev/lanes/fliparch2_rulings.md: EMPTY at every checkpoint (no R-n applied). Next: the manager's
 ARCHITECTURE-mode critic round on rev 2; the three owner questions (`flip-recovery-bar` restated,
 `flip-flag-budget`, `flip-verify-home`) relay through owner.md once the note is accepted.
