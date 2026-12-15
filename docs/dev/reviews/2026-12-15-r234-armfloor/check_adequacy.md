@@ -1,0 +1,15 @@
+## Findings
+
+CHECK-1 (SUSPECTED, low, effort S): failure display is partial. run_arm_floors.sh greps the log for 'FLOOR|FAIL|DIFFER|RESULT|DONE'. report_arms (emit_sweep.py ~2195-2225) also emits verdicts "MANIFEST ... did not differ", "MANIFEST ... NOT IN THE POPULATION (K35)", "ASSERTED ZERO VIOLATED", "MOVERS", "ASYMMETRIC". None of those contain the uppercase greps, and the arm line itself (lowercase differ=) is not matched. rc is still non-zero, so make/shard go red, but the log tail printed may not name the failing arm (only the last 3 log lines). Confirm by planting a manifest pattern change. Fix: also grep '<--'.
+
+CHECK-2 (CONFIRMED, info/low): floors are lower bounds only (r.differ < bf, emit_sweep.py ~2218). A floor stale-LOW (arm acts on more artifacts than pinned) or a pin of (0,0,None) (all c-vm cells for offset-skip, run-prefilter, start-pinned, req-handoff, hyb-reseed, prefilter-collapse, and the c-vm no-fd-* cells that are not in ASSERT_ZERO's reach) checks nothing. This is inherent to the design, not a regression; it bounds what "every way a floor goes stale" means: only stale-HIGH is caught.
+
+CHECK-3 (SUSPECTED, low): a compile timeout/refusal under load (--timeout 30 default, jobs=PROCS, cloud shard runs on a loaded runner) counts as refusal, not differ (side_cmp: ok != bok -> refusal), so floors can false-red; loud, not silent. Wrapper's --streams c-default,c-vm also runs the argv identity streams over the full corpus first (mirror, trivially identical) which is wasted wall time; the arms stage is independent of --streams (ARM_STREAMS fixed), so the flag is cosmetic. Does not weaken the check.
+
+## PROBED-AND-HELD
+- Coverage of pins: every DIFFER_PINS key is (base in byte,utf8) x (stream in c-default,c-vm). arm_table() is derived from DIFFER_PINS itself (emit_sweep.py:814), sweep_arms runs every arm on both ARM_STREAMS (2150ff) and --bases defaults to byte,utf8 (3912). No pin has a stream or encoding the wrapper never runs. Both sides run via bin_a/bin_b; mirror (same binary) makes identity trivial but the floor tests run on both sides.
+- --no-self-check only skips the ref-vs-ref self-check (lines ~113, 4170-4184), irrelevant with one binary; it does not touch report_arms, full_population (=not no_corpus/limit/every>1, 3990; the wrapper passes none), or overall_ok.
+- rc path: python rc captured immediately (no pipe), `exit "$rc"`; a Python traceback is rc 1 (also loud); make recipe is an && chain inside boxlock run -- ; cloud shard uses `|| exit 1`. set -u without -e is harmless since rc is explicit. Missing binary exits 1.
+- A truncated/empty corpus fails loudly: floors miss, manifest "NOT IN THE POPULATION" fires when full_population.
+- Population/env: same sweep corpus (enumerate_corpus on --tree root), same flags as the "start" identity row (`--arms start`); floors are per-side counts independent of --jobs. tmpdir.sh exports TMPDIR so mktemp scratch is under the temp root; PROCS from procs_default.sh; boxlock/cloud cwd is irrelevant (absolute --tree/--out, root derived from $0). Null-arm and ASSERT_ZERO cells are checked regardless of population.
+CRITIC COMPLETE
