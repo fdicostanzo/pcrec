@@ -96,7 +96,7 @@ this lane (`scratch/tdfau3fix/alloc.log`, then `alloc2.log` after the re-pin).
 
 W3's +1,334 at U3 is gone (+19 over BASE now). W6: +54 over BASE, 36 absorbed (2 parts x E1+E2 x 9, down from 15)
 and 18 diagnosed; the pin 1160 -> 1136 and its comment record all of the above. Sustained 0 on every row.
-VERDICT of the re-pinned run: see STATE AT HANDOFF.
+VERDICT of the re-pinned run (`alloc2.log`): `PASS: alloc_check: 14 witness(es)`, checks failed 0, no make Error line.
 
 ## Identity
 
@@ -110,8 +110,10 @@ have been a STOP: none.
 Other quick checks at this tip: `make strict` clean; `bash tests/codegen/run_facts_checks.sh` 21 passed, 0 failed
 ([facts-groups] manifest: census 820, gate 43 (13 unread), selftest 19, witness 8; named 8; reasons 8, 6 witnessed,
 2 no producer; 23 hand rows; 5 routes); `scripts/m6read_check_sab_anchors.py` all anchors resolve (1,724 rows before
-the 4 new ones; re-run below); `tests/ci/cloud_population.sh` green after `make cloud-reweight KIND=mech` (1,728 ids
-in 90 shards); `check_sab_reach_arms.py --selftest` green; `make -s test-plan-lint` green.
+the 4 new ones; re-run at the tip: 1,728 rows, 1,808 anchor sites, all resolve); `tests/ci/cloud_population.sh` green after `make cloud-reweight KIND=mech` (1,728 ids
+in 90 shards); `check_sab_reach_arms.py --selftest` green; `make -s test-plan-lint` green;
+`check_claudemd_size.sh --all` green; `make test-codegen` (log `scratch/tdfau3fix/codegen.log`, under the box lock):
+`run_group: 23/23 scripts passed`, no make Error line. All local runs finished before 19:00 (the 20:00 hold untouched).
 
 Local mech (`run_sabotage_matrix.sh`, one row each, log `scratch/tdfau3fix/mech1.log`): S4552 facts 1fail/20pass
 DETECTED; S4553 1/20 DETECTED; S4554 1/20 DETECTED; S4555 1/20 DETECTED; S4546 2/19, S4547 2/19, S4548 2/19, S4549
