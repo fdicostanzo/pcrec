@@ -48,3 +48,4 @@ Unsabotaged: 33 cases, 0 failed (was 26 at sumtier).
 ## STATE AT HANDOFF
 
 Branch lane/sumfix holds everything, committed (WIP commits plus the merge of main). Rulings file: empty at last read, no entries applied. Open: nothing owed by this lane. Heads-up for the merge: the lane contains a merge of main (99287bba9 + r236), so it fast-forwards or merges cleanly onto main; plan.md's only change is the [U3-REBENCH] row.
+OWED: none
