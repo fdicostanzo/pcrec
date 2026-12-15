@@ -1,5 +1,5 @@
 # [CLASS-RUN-SKIP] R-54 with R-53 at k = 1: the class-run skip and the one-set find: architecture note
-STATUS: DRAFT rev 3 (lane spansarch3, 2026-12-15; a FRESH architect applying review r239,
+STATUS: ACCEPTED 2026-12-15 by the kit manager after r238 + r239 and a manager diff-check of rev 3 (DIS-1..DIS-6 stay OPEN for main's ruling; the design step reads them as REQ-OPEN). Was: DRAFT rev 3 (lane spansarch3, 2026-12-15; a FRESH architect applying review r239,
 docs/dev/reviews/2026-12-15-r239-memfn-spans2.md, as ruled in its "Manager's ruling": every FIX-NOW item; G14 and G20b
 as the manager ruled them; G36 NOTED). Rev 2 (lane spansarch2, aa09d449e) was READY WITH LISTED FIXES (r239); rev 1
 (lane spansarch, f7b928b8f) was NOT READY (r238). Marks: `[r239 Gn]` on text a rev-3 finding changed; `[r238 Fn]`
