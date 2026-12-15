@@ -604,3 +604,14 @@ test-only lever".
   is 25 with the tag (26 with bit 55 released). The plan row and D195's
   "about 27" are unchanged text; no action unless the manager wants them
   re-stated.
+
+## Manager's rulings on rev 1 (2026-12-15, session 159)
+
+- Q1: ONE harness member `xdeny` and ONE new lever row KIND `AXIS` (spelling `no-<axis>`, resolved against `axes.def`'s tagged rows), `harness_levers_check.py` taught the kind. Reason: the spellings already have one source (`axes.def`); 20 BIT rows would be a second. The `deny=` VALUE alternative is declined (it breaks the `--harness=no-<axis>` spelling the bench message uses).
+- Q2: R1 is discharged by today's fence (it no longer scans tests/). Spec prose stays SPELLING-FREE for harness levers: the spec names the internal key and says "a test-only lever", never `--harness=` text.
+- Q3: `-fno-long-lookaround-dfa` (bit 58) stays PUBLIC: the flip it denies is slower on named cells (D206 add. 5), so it meets "public only if it can be slower" (memory pcrec-flag-follows-caller-effect). No D195 addendum.
+- Q4: bench-owned. The build lane greps the bench configs (read-only) for any testee that denies two demoted mechanisms; the inbox item states the one-lever-per-testee limit and the count found.
+- Q5: S1 is the set closed 2026-11-13 (85e1dd0ca); K38-2 landed dabbff190. Both prerequisites are met.
+- Q6: [FLAG-DEMOTE] goes BEFORE any [FLIP-LOSSES] build (none started). Before commit C5 (the `deny_map`/`MF_D_*` touch) main asks the kit whether [ARV-10-ONE-DENY] is in flight; the build lane stops at C5 and reports if the answer is not in its rulings file.
+- Q7: the landing re-states the figures (21 macros; 25 free with the tag, 26 with bit 55 released) in the plan row and as a D195 addendum line.
+- `flag_access_check.py`'s MIN_BITS=50 floor: lowered in the same commit that removes the macros, to the new count with the command that derives it (a floor moves with its population, learnings §3).
