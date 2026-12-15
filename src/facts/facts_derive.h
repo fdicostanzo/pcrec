@@ -23,7 +23,19 @@
 /* THE E1 FACTS, derived on the STRUCTURAL tree at `pcrec_facts_seal_e1` and
  * re-derived on the lowered one at `pcrec_facts_seal_e2` as the invariance
  * cross-check (design §3). Pure functions of the tree. */
-unsigned pcrec_pattern_kinds(const Ast *root);       /* src/facts/kinds.c */
+/* The kind mask; `live_capture` is the `group_offsets` record's answer
+ * (`pcrec_group_offsets_live`), the bit DERIVED from it (fixcap_design.md
+ * section 2.3). */
+unsigned pcrec_pattern_kinds(const Ast *root, bool live_capture); /* src/facts/kinds.c */
+/* [ENG-TDFA] the per-group offsets over `root` (src/facts/groups.c): `e` the
+ * encoding descriptor for a STRUCTURAL tree's class widths, NULL on the
+ * LOWERED tree, where every class is one byte (the E2 invariance's class
+ * arm, section 2.3). The record is arena-owned; `ngroups` is `cx->ncap`. */
+GroupOffsets pcrec_group_offsets(Ctx *cx, const Ast *root, const PcrecEnc *e);
+/* Some group is not dead: the kind mask's `live_capture` bit. */
+bool     pcrec_group_offsets_live(const GroupOffsets *go);
+/* The two records are the same value, group for group. */
+bool     pcrec_group_offsets_equal(const GroupOffsets *a, const GroupOffsets *b);
 bool     pcrec_pattern_nullable(const Ast *root);    /* src/facts/widths.c */
 /* [NULLABLE-ANCH] the set of empty-path anchor masks, and whether a set has
  * an empty path missing an absolute start or end anchor (src/facts/widths.c). */

@@ -7340,9 +7340,28 @@ bool pcrec_has_linked_call(const Ast *a);
  * nothing and a subroutine call is capture-transparent (design §3.1), so a
  * group reached only through those can never leave a visible capture — it is
  * still COUNTED and still reported UNSET, exactly as PCRE2 reports it, but it
- * does not need the capture-recording engine. src/opt/select_engine.c's
- * `forces_captures` is the consumer; src/opt/atomic.c has the argument. */
+ * does not need the capture-recording engine. The whole-subtree form's one
+ * reader is src/opt/callout.c (a lookaround body's liveness); the pattern's
+ * answer is the kind mask's `live_capture` bit, derived from the
+ * `group_offsets` fact (src/facts/groups.c) over the SAME per-node arms
+ * (`pcrec_live_arm`); src/opt/atomic.c has the argument. */
 bool pcrec_has_live_capture(const Ast *a);
+/* What one node contributes to the liveness walk above (fixcap_design.md
+ * section 2.3): `GROUP` an `A_CAP` (live where reached); `DELIVERS` a
+ * delivering call (its `deliver_to` slots are live); `PRUNE` an `A_REP{0,0}`
+ * (nothing below emits code); `BODY` descend `l`; `SPINE` an `A_CAT`/`A_ALT`
+ * spine, every element; `NONE` a leaf or a capture-transparent call. The
+ * per-node arms both walkers share (`pcrec_has_live_capture`, the
+ * `group_offsets` fact), so the fact's `dead` and the walk cannot disagree. */
+typedef enum {
+    PCREC_LIVE_NONE,
+    PCREC_LIVE_GROUP,
+    PCREC_LIVE_DELIVERS,
+    PCREC_LIVE_PRUNE,
+    PCREC_LIVE_BODY,
+    PCREC_LIVE_SPINE
+} PcrecLiveArm;
+PcrecLiveArm pcrec_live_arm(const Ast *a);
 
 /* [DD-14 wave B+C] THE CALL GRAPH (src/opt/callgraph.c). Opaque and
  * arena-owned; `cx->callgraph` is NULL for a call-free pattern, which is what

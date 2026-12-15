@@ -27,8 +27,12 @@
 #include "core/internal.h"
 #include "facts/facts_derive.h"
 
-/* The kind mask of `root`: one `PF_KIND_*` bit per construct kind present. */
-unsigned pcrec_pattern_kinds(const Ast *root)
+/* The kind mask of `root`: one `PF_KIND_*` bit per construct kind present.
+ * `live_capture` arrives DERIVED from the `group_offsets` record (some group
+ * is not dead; fixcap_design.md section 2.3), whose walk is
+ * `pcrec_has_live_capture`'s own per-node arms (`pcrec_live_arm`), so the bit
+ * equals that predicate's whole-tree answer by construction. */
+unsigned pcrec_pattern_kinds(const Ast *root, bool live_capture)
 {
     unsigned k = 0;
     if (pcrec_has_bref(root))            k |= PF_KIND_BREF;
@@ -36,7 +40,7 @@ unsigned pcrec_pattern_kinds(const Ast *root)
     if (pcrec_has_var(root))             k |= PF_KIND_VAR;
     if (pcrec_has_atomic(root))          k |= PF_KIND_ATOMIC;
     if (pcrec_has_lookaround(root))      k |= PF_KIND_LOOK;
-    if (pcrec_has_live_capture(root))    k |= PF_KIND_LIVE_CAPTURE;
+    if (live_capture)                    k |= PF_KIND_LIVE_CAPTURE;
     if (pcrec_has_collapsible_rep(root)) k |= PF_KIND_COLLAPSIBLE_REP;
     if (pcrec_has_callout(root))         k |= PF_KIND_CALLOUT;
     return k;
