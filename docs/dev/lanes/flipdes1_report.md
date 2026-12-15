@@ -29,3 +29,4 @@ None blocking. D211 does not contradict the accepted arch note beyond what text 
 
 ## STATE AT HANDOFF
 Rulings file flipdes1_rulings.md was empty at launch and at the last re-read: no R-n applied (none). The design edit is committed on lane/flipdes1. No runs owed.
+OWED: none
