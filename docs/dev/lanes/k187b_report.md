@@ -111,3 +111,6 @@ Last rulings entry applied: R3 (R1 and R2 applied; R3 reverted known_issues.md).
 9ae6501e7 on d786f4953, report committed after it. No src/, cli/, lib/, memfn/src edits; no abi; no sabotage ids used
 (no mech row added: the drill covers "a timed-out cell reads neutral" through `make test-memfn-simdfloor`; a mech row
 S4507 is available if main wants the matrix to carry it).
+
+STATE: stopped (code, drills, docs, validation and report complete and committed)
+OWED: none
