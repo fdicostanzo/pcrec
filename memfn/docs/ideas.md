@@ -933,3 +933,4 @@ own memchr (I don't think we can go faster) plus potentially saving state betwee
 - Relation: [OPT-A] (rare-byte pick, memchr2/3) attacks the same cells from the choice side; [FREESTANDING] (a
   libc-free scalar replacement) would reuse the scalar layer. First guess at impact: the 13 S-dfa cells and
   [FLIP-LOSSES] (1).
+-> evaluated: 2026-12-15, lane flipspike (docs/dev/lanes/flipspike_report.md): the SCALAR resumable form is REFUTED on these populations (rare cells and controls x1.14-1.47 slower, 4 jitloss cells x1.04-1.60): it is the 8-byte SWAR mask-kept-between-calls shape the CLOSED walk-vs-V1 record already measured (docs/design/memfn/walk_vs_v1_record.md). glibc memchr stays; a SIMD-layer form is untested (D210: last lever).
