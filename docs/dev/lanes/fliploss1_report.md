@@ -160,4 +160,5 @@ the per-candidate cost is the general fact, lookaround is where it showed first.
 Census done; verdict: K1 and K3 proceed (real movers), class 2 STOP. Branch lane/fliploss1, report and
 evidence scripts committed. Next step is the architecture note for the per-candidate hand-off cost (K1+K3) by
 the pcrec-architect skill, which this census does not start. Rulings file `fliploss1_rulings.md`: read at start,
-empty; no entry applied. OWED runs: none. Scratch under `$PCREC_TMPDIR/scratch/fliploss1/` (safe to delete).
+empty; no entry applied. Scratch under `$PCREC_TMPDIR/scratch/fliploss1/` (safe to delete).
+OWED: none
