@@ -707,6 +707,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   ruling: owner 2026-12-15 "flip-flag-budget: agree with lean. In particular we should do the flag cleanup next session": no public bit at design time; a mechanism still slower after the discussion waits for [FLAG-DEMOTE] first
   NOTE: (1) single-byte skip lost: a DFA-hosted lookaround whose begin set is two bytes ({a,c}) runs a table loop where the VM program used memchr (x1.5-x3.1, `run-nlb-ab-cd4`, class 3 widened); (2) early reject lost: the VM program rejected at an early byte in O(1), the hosted DFA walks the rest (x1.09, `reach-dense`, a 4th class). Scalar first (D210). Deny `-fno-long-lookaround-dfa` restores both today.
   ruling: owner 2026-12-15 "flip-build-go" (D212 add. 1): census now on today's population; a STOP is revisited with predicate-shaped patterns (the predicate manager's review + the drafts' worked examples) before it stands; [CHECKERS] toward intersection (and perhaps conditions) comes before further optimization work
+- [UTF8-RATE] STATE:started — a UTF-8 byte-rate table for `-e utf8` (lead bytes carry their block's mass), census first
+  filed: 2026-12-13 owner (D206 add. 5: "we file the utf fix as an item concerning the need for utf tables with the census"), from K189 (`(?<=é)x` scans 0xC3, x4.1)
+  status (2026-12-15): census u8census (2026-12-14): ~500 utf8 compiles move on UTF-8 mass, ~2,000 if any rate is served; repertoire tables leave K189 unfixed. Rules lane u8rules launched (owner go)
+  next: u8rules (report only): generic structural rules + the PATTERN-EVIDENCE rule (a pattern's non-ASCII chars mark their bytes common), K189 check, movers vs today/repertoire/with-without, sensitivity to the non-ASCII share; then the owner
+  refs: K189; docs/dev/lanes/u3untri_report.md; K105; D157; [CHECKERS]
+  ruling: owner 2026-12-15 utf8-weighting: not a bug but missing/bad data; the bench stays generic (accept some losses; users can analyze their own text, --analysis); structure goes to the kit only through the frequency table (no new interface); "We have the pattern, can we just use that to fudge the generic table? Use one of the optimization flags you freed up to turn it off but based on the pattern, fudge structural bytes"; "Go" (internal key first; a public deny bit if it ships as default)
 
 
 - [CLASS-RUN-SKIP] STATE:started — one stay-set skip for every walker, a kit site (R-54)
@@ -1224,11 +1230,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   TRIGGER: the growth diagnosis. Round-3 overlap: shares the view-edge site with K81 (3b-8), so file/diagnose before K81 is designed.
 
 ## Backlog
-- [UTF8-RATE] STATE:not-started — a UTF-8 byte-rate table for `-e utf8` (lead bytes carry their block's mass), census first
-  filed: 2026-12-13 owner (D206 add. 5: "we file the utf fix as an item concerning the need for utf tables with the census"), from K189 (`(?<=é)x` scans 0xC3, x4.1)
-  status (2026-12-13): filed; nothing run
-  next: fail-fast census: how many `-e utf8` patterns change their chosen byte (pcrec's admissions AND the kit's `kit_byte_rate` choices) under a code-point-derived table; then design (the default table's source, official data only); owner expects other patterns to move, so a minibench
-  refs: K189; docs/dev/lanes/u3untri_report.md; K105; D157; [CHECKERS]
 - [UTF8-RESTART-CELLS] STATE:not-started — UTF-8 restart cell set (block points and landings inside a character; START0 SEEK)
   filed: 2026-12-11 manager (land1211c, from rd27rch's report, review r219)
   status (2026-12-11): not started; the scan-restart D27 corpus (tests/lookaround/d27_restart) does not cover RS-5 cells inside a multibyte character
