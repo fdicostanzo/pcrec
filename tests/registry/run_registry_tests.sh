@@ -748,16 +748,22 @@ axesn="$(grep -c '^PASS: ' "$AXESOUT" || true)"
 # 3 checks each (key in the --list-axes xrow, the lever RUN on
 # pcrec-harness, the shipped compiler REFUSES it). Measured on C3's build:
 # 281 PASS, 0 failed. Later batches move it by 3 per key.
-if [ "$axesn" -ne 281 ]; then
+# 281 -> 311 at the tip of C4-C6 (lane flagtri, 2026-12-15): x10..x19, 10 more
+# keys x 3 checks; C6's reserved-block rule replaces the retired-bit rule at
+# no net count. Measured on 6ca31bc66's build: 311 PASS, 0 failed. (C2 went
+# red in the cloud at 269 because its 4 keys did not move the pin in the same
+# commit, flagtri report "Registry red".)
+AXES_PIN=311
+if [ "$axesn" -ne "$AXES_PIN" ]; then
     if grep -q "^checks failed: 0" "$AXESOUT"; then
-        echo "registry: axes_registry_check COVERAGE CHANGED — $axesn passing checks, expected 281." >&2
+        echo "registry: axes_registry_check COVERAGE CHANGED — $axesn passing checks, expected $AXES_PIN." >&2
         echo "registry:   if you added or removed axes/checks on purpose, update this number" >&2
         echo "registry:   in the same commit; if not, coverage was removed" >&2
     else
         axesnf="$(sed -n 's/^checks failed: //p' "$AXESOUT" | tail -1)"
-        echo "registry: axes_registry_check shows $axesn passing checks (236 expected; ${axesnf:-?} failed," >&2
+        echo "registry: axes_registry_check shows $axesn passing checks ($AXES_PIN expected; ${axesnf:-?} failed," >&2
         echo "registry:   so a lower count is expected here). Fix the failures first; then this" >&2
-        echo "registry:   number must return to 229 — if it does not, coverage was removed too" >&2
+        echo "registry:   number must return to $AXES_PIN — if it does not, coverage was removed too" >&2
     fi
     rc=1
 fi

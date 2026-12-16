@@ -85,8 +85,15 @@ section wins (the plainly wrong lines are also edited inline, marked [r243 Gn]).
   3. atomic-discharge: the `.flags = ...ULL` artifact line (bit 12 leaves `kept` at
      C3, so the lever-built `.flags` no longer carries it);
   4. poss-ctx-follow: the `.flags = ...ULL` line (bit 50, same).
+  3/4 carry ONE DERIVED LINE CLASS (declared by lane flagtri, 2026-12-15): the
+  measured size a DECLINED attempt quotes (`dfa over the emitted-size cap: N
+  bytes` and `lookaround DFA: emitted size N >`, in `<PREFIX>_ENGINE_WHY` and
+  `.engine_why`). limits.md §8.1 measures every non-comment byte, so the
+  declined attempt's N counted its own `.flags` line and moves by exactly that
+  value's digit-count change (bit 12: 3 bytes, bit 50: 15). Only 3/4 show it
+  because only bits 12 and 50 were KEPT; only an over-cap compile quotes N.
   The instrument normalizes exactly those lines (the spelling text, the `.flags`
-  value) and counts them.
+  value, N less the digit-count change) and counts them.
 - G7 EVALUATOR SABOTAGE ROWS MOVE TO THEIR BATCH. At C1 only premul and alt-island are
   keys. C1 keeps the DFA_SELECT row (premul's A1 row `emit_dfa.c:6785`) and the
   ladder/dial/FitSel/apply/compound/cli rows; `cand_select`, rev-end and the fact gate

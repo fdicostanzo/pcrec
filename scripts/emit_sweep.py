@@ -1177,13 +1177,37 @@ def _spelling_rule(axis):
     return lambda a, b: (a, rx.sub(b"-fno-" + axis.encode(), b))
 
 
+_FLAGS_LINE = re.compile(rb"^(    \.flags = )([0-9]+)(ULL,)$", re.M)
+# The measured-size figures an artifact quotes for a DECLINED attempt
+# (compile.c's FIT_CARRY_SIZEWHY / FIT_CARRY_LOOKWHY texts): limits.md §8.1
+# measures every non-comment byte, so the declined attempt's figure counts its
+# own `.flags` line (map G6 3/4's size-figure class, lane flagtri).
+_SIZE_FIGURES = (
+    re.compile(rb"(dfa over the emitted-size cap: )([0-9]+)( bytes \(limit )"),
+    re.compile(rb"(lookaround DFA: emitted size )([0-9]+)( > )"),
+)
+
+
 def _flags_bit_rule(bit):
     """the artifact's `.flags = NULL` line: the old flag was a KEPT bit (its
     value carried it), the internal key has no bit (map R3), so the bit is
-    cleared on the REFERENCE side's value"""
-    rx = re.compile(rb"^(    \.flags = )([0-9]+)(ULL,)$", re.M)
-    clear = lambda m: m.group(1) + str(int(m.group(2)) & ~(1 << bit)).encode() + m.group(3)
-    return lambda a, b: (rx.sub(clear, a), b)
+    cleared on the REFERENCE side's value. A declined attempt's quoted size
+    counted that line, so the reference's figure drops by exactly the
+    value's digit-count change (G6 3/4, size-figure class); any other size
+    difference stays a mover."""
+    def rule(a, b):
+        m = _FLAGS_LINE.search(a)
+        if m is None:
+            return a, b
+        v = int(m.group(2))
+        d = len(str(v)) - len(str(v & ~(1 << bit)))
+        a = _FLAGS_LINE.sub(lambda m: m.group(1) + str(int(m.group(2)) & ~(1 << bit)).encode()
+                            + m.group(3), a)
+        if d:
+            for rx in _SIZE_FIGURES:
+                a = rx.sub(lambda m: m.group(1) + str(int(m.group(2)) - d).encode() + m.group(3), a)
+        return a, b
+    return rule
 
 
 AXIS_ARM_DECLARED = {
