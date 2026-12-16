@@ -327,9 +327,12 @@ static void go_note(GoWalk *g, const Ast *a)
             g->read[go_group(g, a->u.bref.refs[i])] = 1;
         return;
     case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
-    case A_VAR: case A_CALL: case A_CAP: case A_ATOMIC: case A_WCLASS:
-    case A_LOOK: case A_REP: case A_ALT: case A_CAT:
-        return;
+    case A_VAR: case A_CALL:
+        return;   /* a leaf with no pattern-level reason */
+    case A_WCLASS:
+        return;   /* never a `NONE` arm: its byte child is walked (`BODY`) */
+    case A_CAP: case A_ATOMIC: case A_LOOK: case A_REP: case A_ALT: case A_CAT:
+        return;   /* never a `NONE` arm: `pcrec_live_arm` descends */
     }
 }
 
@@ -358,11 +361,16 @@ static void go_body(GoWalk *g, const Ast *a, long long *so, long long *eo,
         if (!*path && a->u.rep.rmin == 0) *path = PF_GR_UNSET_PATH;
         return;
     }
-    case A_ATOMIC: case A_WCLASS: case A_CAP:
+    case A_WCLASS:
+        /* a wide class's byte child spans the class's own bytes, so it sits
+         * at the class's offsets; its width is the child's (`go_width`) */
+        return;
+    case A_ATOMIC: case A_CAP:
+        return;   /* the child spans the wrapper exactly: same offsets */
     case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
     case A_KRESET: case A_BREF: case A_VAR: case A_CALLOUT: case A_CALL:
     case A_ALT: case A_CAT:
-        return;
+        return;   /* never a `BODY`/`PRUNE` arm: nothing is descended into */
     }
 }
 
