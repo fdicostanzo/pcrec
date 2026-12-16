@@ -2223,10 +2223,15 @@ def sweep_arms(arms, pats, bin_a, bin_b, timeout, jobs, tree=None):
             for base, base_args in bases.items():
                 ra, rb = base_out[base] = compile_pair(p, engine, list(base_args))
                 hunk = first_diff_hunk(ra[1], rb[1]) if ra[0] and rb[0] and ra[1] != rb[1] else None
+                # [FLAG-DEMOTE] G6 (flagtri4): an axis arm's declared line is no mover here either
+                if hunk is not None and AXIS_ARM and axis_declared_equal(stream, ra[1], rb[1]):
+                    hunk = None
                 out.append(((base, "<base>", stream), ra[0], rb[0], hunk, None))
             for base, base_args, flag in arms:
                 ra, rb = compile_pair(p, engine, list(base_args) + shlex.split(flag))
                 hunk = first_diff_hunk(ra[1], rb[1]) if ra[0] and rb[0] and ra[1] != rb[1] else None
+                if hunk is not None and AXIS_ARM and axis_declared_equal(stream, ra[1], rb[1]):
+                    hunk = None
                 if hunk is not None and targets and "memfn-simd" in flag and \
                         same_but_target(ra[1], rb[1], fixed[(0, base, flag)], fixed[(1, base, flag)], targets):
                     hunk = None
