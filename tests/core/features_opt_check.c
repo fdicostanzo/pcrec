@@ -190,7 +190,7 @@ int main(void)
         int moved = 0;
         for (size_t p = 0; p < sizeof PAT / sizeof *PAT; p++) {
             pcrec_options dopt; pcrec_output dout; pcrec_error derr;
-            pcrec_default_options(&dopt);
+            pcrec_default_options(&dopt); dopt.features = "all";
             memset(&dout, 0, sizeof dout); memset(&derr, 0, sizeof derr);
             if (pcrec_compile(PAT[p], &dopt, &dout, &derr) != 0) {
                 bad("intake mask: default compile of '%s' refused: %s", PAT[p], derr.msg);
@@ -200,6 +200,7 @@ int main(void)
             for (size_t b = 0; b < sizeof FREED / sizeof *FREED; b++) {
                 pcrec_options o; pcrec_output out; pcrec_error err;
                 pcrec_default_options(&o);
+                o.features = "all";
                 o.flags |= 1ULL << FREED[b];
                 memset(&out, 0, sizeof out); memset(&err, 0, sizeof err);
                 if (pcrec_compile(PAT[p], &o, &out, &err) != 0) {
