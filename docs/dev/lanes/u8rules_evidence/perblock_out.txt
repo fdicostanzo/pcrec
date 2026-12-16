@@ -1,0 +1,703 @@
+blocks 331 ; fallback-witness blocks: 24
+answers differ in any compile group: []
+compile failures: 0
+
+BAD blocks per arm (a block is BAD if ANY of the 3 shapes is BAD); cells: blocks BAD / whole-block-lead BAD / per shape lookbehind,literal,class
+arm         BAD WHOLE |   lb  lit  cls | NONE-cells
+base        331   316 |  331    0    0 | 0
+T1_2        161   146 |  161  161  161 | 0
+T1_10       161   146 |   18  161  161 | 0
+T1_30       161   146 |   18   48  161 | 0
+G12_2        16     4 |    0    0   16 | 0
+G12_10       16     4 |    0    0   16 | 0
+G12_30        0     0 |    0    0    0 | 0
+G12P_2        0     0 |    0    0    0 | 0
+G12P_10       0     0 |    0    0    0 | 0
+G12P_30       0     0 |    0    0    0 | 0
+T1P_10        0     0 |    0    0    0 | 0
+
+BAD blocks under base
+  Latin-1 Supplement                            U+00A2 first shapes:lookbehind leads:['0xc2', '0xc3']
+  Latin Extended-A                              U+0100 first shapes:lookbehind leads:['0xc4', '0xc5']
+  Latin Extended-B                              U+0180 first shapes:lookbehind leads:['0xc6', '0xc7', '0xc8', '0xc9']
+  IPA Extensions                                U+0250 first shapes:lookbehind leads:['0xc9', '0xca']
+  Spacing Modifier Letters                      U+02B0 first shapes:lookbehind leads:['0xca', '0xcb']
+  Combining Diacritical Marks                   U+0300 FALLB shapes:lookbehind leads:['0xcc', '0xcd']
+  Greek and Coptic                              U+0370 first shapes:lookbehind leads:['0xcd', '0xce', '0xcf']
+  Cyrillic                                      U+0400 first shapes:lookbehind leads:['0xd0', '0xd1', '0xd2', '0xd3']
+  Cyrillic Supplement                           U+0500 first shapes:lookbehind leads:['0xd4']
+  Armenian                                      U+0531 first shapes:lookbehind leads:['0xd4', '0xd5', '0xd6']
+  Hebrew                                        U+05D0 first shapes:lookbehind leads:['0xd6', '0xd7']
+  Arabic                                        U+0606 first shapes:lookbehind leads:['0xd8', '0xd9', '0xda', '0xdb']
+  Syriac                                        U+0710 first shapes:lookbehind leads:['0xdc', '0xdd']
+  Arabic Supplement                             U+0750 first shapes:lookbehind leads:['0xdd']
+  Thaana                                        U+0780 first shapes:lookbehind leads:['0xde']
+  NKo                                           U+07CA first shapes:lookbehind leads:['0xdf']
+  Samaritan                                     U+0800 first shapes:lookbehind leads:['0xe0']
+  Mandaic                                       U+0840 first shapes:lookbehind leads:['0xe0']
+  Syriac Supplement                             U+0860 first shapes:lookbehind leads:['0xe0']
+  Arabic Extended-B                             U+0870 first shapes:lookbehind leads:['0xe0']
+  Arabic Extended-A                             U+08A0 first shapes:lookbehind leads:['0xe0']
+  Devanagari                                    U+0904 first shapes:lookbehind leads:['0xe0']
+  Bengali                                       U+0980 first shapes:lookbehind leads:['0xe0']
+  Gurmukhi                                      U+0A05 first shapes:lookbehind leads:['0xe0']
+  Gujarati                                      U+0A85 first shapes:lookbehind leads:['0xe0']
+  Oriya                                         U+0B05 first shapes:lookbehind leads:['0xe0']
+  Tamil                                         U+0B83 first shapes:lookbehind leads:['0xe0']
+  Telugu                                        U+0C05 first shapes:lookbehind leads:['0xe0']
+  Kannada                                       U+0C80 first shapes:lookbehind leads:['0xe0']
+  Malayalam                                     U+0D04 first shapes:lookbehind leads:['0xe0']
+  Sinhala                                       U+0D85 first shapes:lookbehind leads:['0xe0']
+  Thai                                          U+0E01 first shapes:lookbehind leads:['0xe0']
+  Lao                                           U+0E81 first shapes:lookbehind leads:['0xe0']
+  Tibetan                                       U+0F00 first shapes:lookbehind leads:['0xe0']
+  Myanmar                                       U+1000 first shapes:lookbehind leads:['0xe1']
+  Georgian                                      U+10A0 first shapes:lookbehind leads:['0xe1']
+  Hangul Jamo                                   U+1100 first shapes:lookbehind leads:['0xe1']
+  Ethiopic                                      U+1200 first shapes:lookbehind leads:['0xe1']
+  Ethiopic Supplement                           U+1380 first shapes:lookbehind leads:['0xe1']
+  Cherokee                                      U+13A0 first shapes:lookbehind leads:['0xe1']
+  Unified Canadian Aboriginal Syllabics         U+1401 first shapes:lookbehind leads:['0xe1']
+  Ogham                                         U+1681 first shapes:lookbehind leads:['0xe1']
+  Runic                                         U+16A0 first shapes:lookbehind leads:['0xe1']
+  Tagalog                                       U+1700 first shapes:lookbehind leads:['0xe1']
+  Hanunoo                                       U+1720 first shapes:lookbehind leads:['0xe1']
+  Buhid                                         U+1740 first shapes:lookbehind leads:['0xe1']
+  Tagbanwa                                      U+1760 first shapes:lookbehind leads:['0xe1']
+  Khmer                                         U+1780 first shapes:lookbehind leads:['0xe1']
+  Mongolian                                     U+1820 first shapes:lookbehind leads:['0xe1']
+  Unified Canadian Aboriginal Syllabics Extended U+18B0 first shapes:lookbehind leads:['0xe1']
+  Limbu                                         U+1900 first shapes:lookbehind leads:['0xe1']
+  Tai Le                                        U+1950 first shapes:lookbehind leads:['0xe1']
+  New Tai Lue                                   U+1980 first shapes:lookbehind leads:['0xe1']
+  Khmer Symbols                                 U+19E0 first shapes:lookbehind leads:['0xe1']
+  Buginese                                      U+1A00 first shapes:lookbehind leads:['0xe1']
+  Tai Tham                                      U+1A20 first shapes:lookbehind leads:['0xe1']
+  Combining Diacritical Marks Extended          U+1AB0 FALLB shapes:lookbehind leads:['0xe1']
+  Balinese                                      U+1B05 first shapes:lookbehind leads:['0xe1']
+  Sundanese                                     U+1B83 first shapes:lookbehind leads:['0xe1']
+  Batak                                         U+1BC0 first shapes:lookbehind leads:['0xe1']
+  Lepcha                                        U+1C00 first shapes:lookbehind leads:['0xe1']
+  Ol Chiki                                      U+1C5A first shapes:lookbehind leads:['0xe1']
+  Cyrillic Extended-C                           U+1C80 first shapes:lookbehind leads:['0xe1']
+  Georgian Extended                             U+1C90 first shapes:lookbehind leads:['0xe1']
+  Sundanese Supplement                          U+1CC0 FALLB shapes:lookbehind leads:['0xe1']
+  Vedic Extensions                              U+1CE9 first shapes:lookbehind leads:['0xe1']
+  Phonetic Extensions                           U+1D00 first shapes:lookbehind leads:['0xe1']
+  Phonetic Extensions Supplement                U+1D80 first shapes:lookbehind leads:['0xe1']
+  Combining Diacritical Marks Supplement        U+1DC0 FALLB shapes:lookbehind leads:['0xe1']
+  Latin Extended Additional                     U+1E00 first shapes:lookbehind leads:['0xe1']
+  Greek Extended                                U+1F00 first shapes:lookbehind leads:['0xe1']
+  General Punctuation                           U+2044 first shapes:lookbehind leads:['0xe2']
+  Superscripts and Subscripts                   U+2071 first shapes:lookbehind leads:['0xe2']
+  Currency Symbols                              U+20A0 first shapes:lookbehind leads:['0xe2']
+  Combining Diacritical Marks for Symbols       U+20D0 FALLB shapes:lookbehind leads:['0xe2']
+  Letterlike Symbols                            U+2100 first shapes:lookbehind leads:['0xe2']
+  Number Forms                                  U+2183 first shapes:lookbehind leads:['0xe2']
+  Arrows                                        U+2190 first shapes:lookbehind leads:['0xe2']
+  Mathematical Operators                        U+2200 first shapes:lookbehind leads:['0xe2']
+  Miscellaneous Technical                       U+2300 first shapes:lookbehind leads:['0xe2']
+  Control Pictures                              U+2400 first shapes:lookbehind leads:['0xe2']
+  Optical Character Recognition                 U+2440 first shapes:lookbehind leads:['0xe2']
+  Enclosed Alphanumerics                        U+249C first shapes:lookbehind leads:['0xe2']
+  Box Drawing                                   U+2500 first shapes:lookbehind leads:['0xe2']
+  Block Elements                                U+2580 first shapes:lookbehind leads:['0xe2']
+  Geometric Shapes                              U+25A0 first shapes:lookbehind leads:['0xe2']
+  Miscellaneous Symbols                         U+2600 first shapes:lookbehind leads:['0xe2']
+  Dingbats                                      U+2700 first shapes:lookbehind leads:['0xe2']
+  Miscellaneous Mathematical Symbols-A          U+27C0 first shapes:lookbehind leads:['0xe2']
+  Supplemental Arrows-A                         U+27F0 first shapes:lookbehind leads:['0xe2']
+  Braille Patterns                              U+2800 first shapes:lookbehind leads:['0xe2']
+  Supplemental Arrows-B                         U+2900 first shapes:lookbehind leads:['0xe2']
+  Miscellaneous Mathematical Symbols-B          U+2980 first shapes:lookbehind leads:['0xe2']
+  Supplemental Mathematical Operators           U+2A00 first shapes:lookbehind leads:['0xe2']
+  Miscellaneous Symbols and Arrows              U+2B00 first shapes:lookbehind leads:['0xe2']
+  Glagolitic                                    U+2C00 first shapes:lookbehind leads:['0xe2']
+  Latin Extended-C                              U+2C60 first shapes:lookbehind leads:['0xe2']
+  Coptic                                        U+2C80 first shapes:lookbehind leads:['0xe2']
+  Georgian Supplement                           U+2D00 first shapes:lookbehind leads:['0xe2']
+  Tifinagh                                      U+2D30 first shapes:lookbehind leads:['0xe2']
+  Ethiopic Extended                             U+2D80 first shapes:lookbehind leads:['0xe2']
+  Cyrillic Extended-A                           U+2DE0 FALLB shapes:lookbehind leads:['0xe2']
+  Supplemental Punctuation                      U+2E2F first shapes:lookbehind leads:['0xe2']
+  CJK Radicals Supplement                       U+2E80 first shapes:lookbehind leads:['0xe2']
+  Kangxi Radicals                               U+2F00 first shapes:lookbehind leads:['0xe2']
+  Ideographic Description Characters            U+2FF0 first shapes:lookbehind leads:['0xe2']
+  CJK Symbols and Punctuation                   U+3004 first shapes:lookbehind leads:['0xe3']
+  Hiragana                                      U+3041 first shapes:lookbehind leads:['0xe3']
+  Katakana                                      U+30A1 first shapes:lookbehind leads:['0xe3']
+  Bopomofo                                      U+3105 first shapes:lookbehind leads:['0xe3']
+  Hangul Compatibility Jamo                     U+3131 first shapes:lookbehind leads:['0xe3']
+  Kanbun                                        U+3190 first shapes:lookbehind leads:['0xe3']
+  Bopomofo Extended                             U+31A0 first shapes:lookbehind leads:['0xe3']
+  CJK Strokes                                   U+31C0 first shapes:lookbehind leads:['0xe3']
+  Katakana Phonetic Extensions                  U+31F0 first shapes:lookbehind leads:['0xe3']
+  Enclosed CJK Letters and Months               U+3200 first shapes:lookbehind leads:['0xe3']
+  CJK Compatibility                             U+3300 first shapes:lookbehind leads:['0xe3']
+  CJK Unified Ideographs Extension A            U+3400 first shapes:lookbehind leads:['0xe3', '0xe4']
+  Yijing Hexagram Symbols                       U+4DC0 first shapes:lookbehind leads:['0xe4']
+  CJK Unified Ideographs                        U+4E00 first shapes:lookbehind leads:['0xe4', '0xe5', '0xe6', '0xe7', '0xe8', '0xe9']
+  Yi Syllables                                  U+A000 first shapes:lookbehind leads:['0xea']
+  Yi Radicals                                   U+A490 first shapes:lookbehind leads:['0xea']
+  Lisu                                          U+A4D0 first shapes:lookbehind leads:['0xea']
+  Vai                                           U+A500 first shapes:lookbehind leads:['0xea']
+  Cyrillic Extended-B                           U+A640 first shapes:lookbehind leads:['0xea']
+  Bamum                                         U+A6A0 first shapes:lookbehind leads:['0xea']
+  Modifier Tone Letters                         U+A700 first shapes:lookbehind leads:['0xea']
+  Latin Extended-D                              U+A720 first shapes:lookbehind leads:['0xea']
+  Syloti Nagri                                  U+A800 first shapes:lookbehind leads:['0xea']
+  Common Indic Number Forms                     U+A836 first shapes:lookbehind leads:['0xea']
+  Phags-pa                                      U+A840 first shapes:lookbehind leads:['0xea']
+  Saurashtra                                    U+A882 first shapes:lookbehind leads:['0xea']
+  Devanagari Extended                           U+A8F2 first shapes:lookbehind leads:['0xea']
+  Kayah Li                                      U+A90A first shapes:lookbehind leads:['0xea']
+  Rejang                                        U+A930 first shapes:lookbehind leads:['0xea']
+  Hangul Jamo Extended-A                        U+A960 first shapes:lookbehind leads:['0xea']
+  Javanese                                      U+A984 first shapes:lookbehind leads:['0xea']
+  Myanmar Extended-B                            U+A9E0 first shapes:lookbehind leads:['0xea']
+  Cham                                          U+AA00 first shapes:lookbehind leads:['0xea']
+  Myanmar Extended-A                            U+AA60 first shapes:lookbehind leads:['0xea']
+  Tai Viet                                      U+AA80 first shapes:lookbehind leads:['0xea']
+  Meetei Mayek Extensions                       U+AAE0 first shapes:lookbehind leads:['0xea']
+  Ethiopic Extended-A                           U+AB01 first shapes:lookbehind leads:['0xea']
+  Latin Extended-E                              U+AB30 first shapes:lookbehind leads:['0xea']
+  Cherokee Supplement                           U+AB70 first shapes:lookbehind leads:['0xea']
+  Meetei Mayek                                  U+ABC0 first shapes:lookbehind leads:['0xea']
+  Hangul Syllables                              U+AC00 first shapes:lookbehind leads:['0xea', '0xeb', '0xec', '0xed']
+  Hangul Jamo Extended-B                        U+D7B0 first shapes:lookbehind leads:['0xed']
+  CJK Compatibility Ideographs                  U+F900 first shapes:lookbehind leads:['0xef']
+  Alphabetic Presentation Forms                 U+FB00 first shapes:lookbehind leads:['0xef']
+  Arabic Presentation Forms-A                   U+FB50 first shapes:lookbehind leads:['0xef']
+  Variation Selectors                           U+FE00 FALLB shapes:lookbehind leads:['0xef']
+  Vertical Forms                                U+FE10 FALLB shapes:lookbehind leads:['0xef']
+  Combining Half Marks                          U+FE20 FALLB shapes:lookbehind leads:['0xef']
+  CJK Compatibility Forms                       U+FE30 FALLB shapes:lookbehind leads:['0xef']
+  Small Form Variants                           U+FE62 first shapes:lookbehind leads:['0xef']
+  Arabic Presentation Forms-B                   U+FE70 first shapes:lookbehind leads:['0xef']
+  Halfwidth and Fullwidth Forms                 U+FF04 first shapes:lookbehind leads:['0xef']
+  Specials                                      U+FFFC first shapes:lookbehind leads:['0xef']
+  Linear B Syllabary                            U+10000 first shapes:lookbehind leads:['0xf0']
+  Linear B Ideograms                            U+10080 first shapes:lookbehind leads:['0xf0']
+  Aegean Numbers                                U+10137 first shapes:lookbehind leads:['0xf0']
+  Ancient Greek Numbers                         U+10179 first shapes:lookbehind leads:['0xf0']
+  Ancient Symbols                               U+10190 first shapes:lookbehind leads:['0xf0']
+  Phaistos Disc                                 U+101D0 first shapes:lookbehind leads:['0xf0']
+  Lycian                                        U+10280 first shapes:lookbehind leads:['0xf0']
+  Carian                                        U+102A0 first shapes:lookbehind leads:['0xf0']
+  Coptic Epact Numbers                          U+102E0 FALLB shapes:lookbehind leads:['0xf0']
+  Old Italic                                    U+10300 first shapes:lookbehind leads:['0xf0']
+  Gothic                                        U+10330 first shapes:lookbehind leads:['0xf0']
+  Old Permic                                    U+10350 first shapes:lookbehind leads:['0xf0']
+  Ugaritic                                      U+10380 first shapes:lookbehind leads:['0xf0']
+  Old Persian                                   U+103A0 first shapes:lookbehind leads:['0xf0']
+  Deseret                                       U+10400 first shapes:lookbehind leads:['0xf0']
+  Shavian                                       U+10450 first shapes:lookbehind leads:['0xf0']
+  Osmanya                                       U+10480 first shapes:lookbehind leads:['0xf0']
+  Osage                                         U+104B0 first shapes:lookbehind leads:['0xf0']
+  Elbasan                                       U+10500 first shapes:lookbehind leads:['0xf0']
+  Caucasian Albanian                            U+10530 first shapes:lookbehind leads:['0xf0']
+  Vithkuqi                                      U+10570 first shapes:lookbehind leads:['0xf0']
+  Todhri                                        U+105C0 first shapes:lookbehind leads:['0xf0']
+  Linear A                                      U+10600 first shapes:lookbehind leads:['0xf0']
+  Latin Extended-F                              U+10780 first shapes:lookbehind leads:['0xf0']
+  Cypriot Syllabary                             U+10800 first shapes:lookbehind leads:['0xf0']
+  Imperial Aramaic                              U+10840 first shapes:lookbehind leads:['0xf0']
+  Palmyrene                                     U+10860 first shapes:lookbehind leads:['0xf0']
+  Nabataean                                     U+10880 first shapes:lookbehind leads:['0xf0']
+  Hatran                                        U+108E0 first shapes:lookbehind leads:['0xf0']
+  Phoenician                                    U+10900 first shapes:lookbehind leads:['0xf0']
+  Lydian                                        U+10920 first shapes:lookbehind leads:['0xf0']
+  Meroitic Hieroglyphs                          U+10980 first shapes:lookbehind leads:['0xf0']
+  Meroitic Cursive                              U+109A0 first shapes:lookbehind leads:['0xf0']
+  Kharoshthi                                    U+10A00 first shapes:lookbehind leads:['0xf0']
+  Old South Arabian                             U+10A60 first shapes:lookbehind leads:['0xf0']
+  Old North Arabian                             U+10A80 first shapes:lookbehind leads:['0xf0']
+  Manichaean                                    U+10AC0 first shapes:lookbehind leads:['0xf0']
+  Avestan                                       U+10B00 first shapes:lookbehind leads:['0xf0']
+  Inscriptional Parthian                        U+10B40 first shapes:lookbehind leads:['0xf0']
+  Inscriptional Pahlavi                         U+10B60 first shapes:lookbehind leads:['0xf0']
+  Psalter Pahlavi                               U+10B80 first shapes:lookbehind leads:['0xf0']
+  Old Turkic                                    U+10C00 first shapes:lookbehind leads:['0xf0']
+  Old Hungarian                                 U+10C80 first shapes:lookbehind leads:['0xf0']
+  Hanifi Rohingya                               U+10D00 first shapes:lookbehind leads:['0xf0']
+  Garay                                         U+10D4A first shapes:lookbehind leads:['0xf0']
+  Rumi Numeral Symbols                          U+10E60 FALLB shapes:lookbehind leads:['0xf0']
+  Yezidi                                        U+10E80 first shapes:lookbehind leads:['0xf0']
+  Arabic Extended-C                             U+10EC2 first shapes:lookbehind leads:['0xf0']
+  Old Sogdian                                   U+10F00 first shapes:lookbehind leads:['0xf0']
+  Sogdian                                       U+10F30 first shapes:lookbehind leads:['0xf0']
+  Old Uyghur                                    U+10F70 first shapes:lookbehind leads:['0xf0']
+  Chorasmian                                    U+10FB0 first shapes:lookbehind leads:['0xf0']
+  Elymaic                                       U+10FE0 first shapes:lookbehind leads:['0xf0']
+  Brahmi                                        U+11003 first shapes:lookbehind leads:['0xf0']
+  Kaithi                                        U+11083 first shapes:lookbehind leads:['0xf0']
+  Sora Sompeng                                  U+110D0 first shapes:lookbehind leads:['0xf0']
+  Chakma                                        U+11103 first shapes:lookbehind leads:['0xf0']
+  Mahajani                                      U+11150 first shapes:lookbehind leads:['0xf0']
+  Sharada                                       U+11183 first shapes:lookbehind leads:['0xf0']
+  Sinhala Archaic Numbers                       U+111E1 FALLB shapes:lookbehind leads:['0xf0']
+  Khojki                                        U+11200 first shapes:lookbehind leads:['0xf0']
+  Multani                                       U+11280 first shapes:lookbehind leads:['0xf0']
+  Khudawadi                                     U+112B0 first shapes:lookbehind leads:['0xf0']
+  Grantha                                       U+11305 first shapes:lookbehind leads:['0xf0']
+  Tulu-Tigalari                                 U+11380 first shapes:lookbehind leads:['0xf0']
+  Newa                                          U+11400 first shapes:lookbehind leads:['0xf0']
+  Tirhuta                                       U+11480 first shapes:lookbehind leads:['0xf0']
+  Siddham                                       U+11580 first shapes:lookbehind leads:['0xf0']
+  Modi                                          U+11600 first shapes:lookbehind leads:['0xf0']
+  Mongolian Supplement                          U+11660 FALLB shapes:lookbehind leads:['0xf0']
+  Takri                                         U+11680 first shapes:lookbehind leads:['0xf0']
+  Myanmar Extended-C                            U+116D0 FALLB shapes:lookbehind leads:['0xf0']
+  Ahom                                          U+11700 first shapes:lookbehind leads:['0xf0']
+  Dogra                                         U+11800 first shapes:lookbehind leads:['0xf0']
+  Warang Citi                                   U+118A0 first shapes:lookbehind leads:['0xf0']
+  Dives Akuru                                   U+11900 first shapes:lookbehind leads:['0xf0']
+  Nandinagari                                   U+119A0 first shapes:lookbehind leads:['0xf0']
+  Zanabazar Square                              U+11A00 first shapes:lookbehind leads:['0xf0']
+  Soyombo                                       U+11A50 first shapes:lookbehind leads:['0xf0']
+  Unified Canadian Aboriginal Syllabics Extended-A U+11AB0 first shapes:lookbehind leads:['0xf0']
+  Pau Cin Hau                                   U+11AC0 first shapes:lookbehind leads:['0xf0']
+  Devanagari Extended-A                         U+11B00 FALLB shapes:lookbehind leads:['0xf0']
+  Sunuwar                                       U+11BC0 first shapes:lookbehind leads:['0xf0']
+  Bhaiksuki                                     U+11C00 first shapes:lookbehind leads:['0xf0']
+  Marchen                                       U+11C72 first shapes:lookbehind leads:['0xf0']
+  Masaram Gondi                                 U+11D00 first shapes:lookbehind leads:['0xf0']
+  Gunjala Gondi                                 U+11D60 first shapes:lookbehind leads:['0xf0']
+  Makasar                                       U+11EE0 first shapes:lookbehind leads:['0xf0']
+  Kawi                                          U+11F02 first shapes:lookbehind leads:['0xf0']
+  Lisu Supplement                               U+11FB0 first shapes:lookbehind leads:['0xf0']
+  Tamil Supplement                              U+11FD5 first shapes:lookbehind leads:['0xf0']
+  Cuneiform                                     U+12000 first shapes:lookbehind leads:['0xf0']
+  Cuneiform Numbers and Punctuation             U+12400 FALLB shapes:lookbehind leads:['0xf0']
+  Early Dynastic Cuneiform                      U+12480 first shapes:lookbehind leads:['0xf0']
+  Cypro-Minoan                                  U+12F90 first shapes:lookbehind leads:['0xf0']
+  Egyptian Hieroglyphs                          U+13000 first shapes:lookbehind leads:['0xf0']
+  Egyptian Hieroglyph Format Controls           U+13441 first shapes:lookbehind leads:['0xf0']
+  Egyptian Hieroglyphs Extended-A               U+13460 first shapes:lookbehind leads:['0xf0']
+  Anatolian Hieroglyphs                         U+14400 first shapes:lookbehind leads:['0xf0']
+  Gurung Khema                                  U+16100 first shapes:lookbehind leads:['0xf0']
+  Bamum Supplement                              U+16800 first shapes:lookbehind leads:['0xf0']
+  Mro                                           U+16A40 first shapes:lookbehind leads:['0xf0']
+  Tangsa                                        U+16A70 first shapes:lookbehind leads:['0xf0']
+  Bassa Vah                                     U+16AD0 first shapes:lookbehind leads:['0xf0']
+  Pahawh Hmong                                  U+16B00 first shapes:lookbehind leads:['0xf0']
+  Kirat Rai                                     U+16D40 first shapes:lookbehind leads:['0xf0']
+  Medefaidrin                                   U+16E40 first shapes:lookbehind leads:['0xf0']
+  Miao                                          U+16F00 first shapes:lookbehind leads:['0xf0']
+  Ideographic Symbols and Punctuation           U+16FE0 first shapes:lookbehind leads:['0xf0']
+  Tangut                                        U+17000 first shapes:lookbehind leads:['0xf0']
+  Tangut Components                             U+18800 first shapes:lookbehind leads:['0xf0']
+  Khitan Small Script                           U+18B00 first shapes:lookbehind leads:['0xf0']
+  Tangut Supplement                             U+18D00 first shapes:lookbehind leads:['0xf0']
+  Kana Extended-B                               U+1AFF0 first shapes:lookbehind leads:['0xf0']
+  Kana Supplement                               U+1B000 first shapes:lookbehind leads:['0xf0']
+  Kana Extended-A                               U+1B100 first shapes:lookbehind leads:['0xf0']
+  Small Kana Extension                          U+1B132 first shapes:lookbehind leads:['0xf0']
+  Nushu                                         U+1B170 first shapes:lookbehind leads:['0xf0']
+  Duployan                                      U+1BC00 first shapes:lookbehind leads:['0xf0']
+  Shorthand Format Controls                     U+1BCA0 FALLB shapes:lookbehind leads:['0xf0']
+  Symbols for Legacy Computing Supplement       U+1CC00 first shapes:lookbehind leads:['0xf0']
+  Znamenny Musical Notation                     U+1CF50 first shapes:lookbehind leads:['0xf0']
+  Byzantine Musical Symbols                     U+1D000 first shapes:lookbehind leads:['0xf0']
+  Musical Symbols                               U+1D100 first shapes:lookbehind leads:['0xf0']
+  Ancient Greek Musical Notation                U+1D200 first shapes:lookbehind leads:['0xf0']
+  Kaktovik Numerals                             U+1D2C0 FALLB shapes:lookbehind leads:['0xf0']
+  Mayan Numerals                                U+1D2E0 FALLB shapes:lookbehind leads:['0xf0']
+  Tai Xuan Jing Symbols                         U+1D300 first shapes:lookbehind leads:['0xf0']
+  Counting Rod Numerals                         U+1D360 FALLB shapes:lookbehind leads:['0xf0']
+  Mathematical Alphanumeric Symbols             U+1D400 first shapes:lookbehind leads:['0xf0']
+  Sutton SignWriting                            U+1D800 first shapes:lookbehind leads:['0xf0']
+  Latin Extended-G                              U+1DF00 first shapes:lookbehind leads:['0xf0']
+  Glagolitic Supplement                         U+1E000 FALLB shapes:lookbehind leads:['0xf0']
+  Cyrillic Extended-D                           U+1E030 first shapes:lookbehind leads:['0xf0']
+  Nyiakeng Puachue Hmong                        U+1E100 first shapes:lookbehind leads:['0xf0']
+  Toto                                          U+1E290 first shapes:lookbehind leads:['0xf0']
+  Wancho                                        U+1E2C0 first shapes:lookbehind leads:['0xf0']
+  Nag Mundari                                   U+1E4D0 first shapes:lookbehind leads:['0xf0']
+  Ol Onal                                       U+1E5D0 first shapes:lookbehind leads:['0xf0']
+  Ethiopic Extended-B                           U+1E7E0 first shapes:lookbehind leads:['0xf0']
+  Mende Kikakui                                 U+1E800 first shapes:lookbehind leads:['0xf0']
+  Adlam                                         U+1E900 first shapes:lookbehind leads:['0xf0']
+  Indic Siyaq Numbers                           U+1ECAC first shapes:lookbehind leads:['0xf0']
+  Ottoman Siyaq Numbers                         U+1ED2E first shapes:lookbehind leads:['0xf0']
+  Arabic Mathematical Alphabetic Symbols        U+1EE00 first shapes:lookbehind leads:['0xf0']
+  Mahjong Tiles                                 U+1F000 first shapes:lookbehind leads:['0xf0']
+  Domino Tiles                                  U+1F030 first shapes:lookbehind leads:['0xf0']
+  Playing Cards                                 U+1F0A0 first shapes:lookbehind leads:['0xf0']
+  Enclosed Alphanumeric Supplement              U+1F10D first shapes:lookbehind leads:['0xf0']
+  Enclosed Ideographic Supplement               U+1F200 first shapes:lookbehind leads:['0xf0']
+  Miscellaneous Symbols and Pictographs         U+1F300 first shapes:lookbehind leads:['0xf0']
+  Emoticons                                     U+1F600 first shapes:lookbehind leads:['0xf0']
+  Ornamental Dingbats                           U+1F650 first shapes:lookbehind leads:['0xf0']
+  Transport and Map Symbols                     U+1F680 first shapes:lookbehind leads:['0xf0']
+  Alchemical Symbols                            U+1F700 first shapes:lookbehind leads:['0xf0']
+  Geometric Shapes Extended                     U+1F780 first shapes:lookbehind leads:['0xf0']
+  Supplemental Arrows-C                         U+1F800 first shapes:lookbehind leads:['0xf0']
+  Supplemental Symbols and Pictographs          U+1F900 first shapes:lookbehind leads:['0xf0']
+  Chess Symbols                                 U+1FA00 first shapes:lookbehind leads:['0xf0']
+  Symbols and Pictographs Extended-A            U+1FA70 first shapes:lookbehind leads:['0xf0']
+  Symbols for Legacy Computing                  U+1FB00 first shapes:lookbehind leads:['0xf0']
+  CJK Unified Ideographs Extension B            U+20000 first shapes:lookbehind leads:['0xf0']
+  CJK Unified Ideographs Extension C            U+2A700 first shapes:lookbehind leads:['0xf0']
+  CJK Unified Ideographs Extension D            U+2B740 first shapes:lookbehind leads:['0xf0']
+  CJK Unified Ideographs Extension E            U+2B820 first shapes:lookbehind leads:['0xf0']
+  CJK Unified Ideographs Extension F            U+2CEB0 first shapes:lookbehind leads:['0xf0']
+  CJK Unified Ideographs Extension I            U+2EBF0 first shapes:lookbehind leads:['0xf0']
+  CJK Compatibility Ideographs Supplement       U+2F800 first shapes:lookbehind leads:['0xf0']
+  CJK Unified Ideographs Extension G            U+30000 first shapes:lookbehind leads:['0xf0']
+  CJK Unified Ideographs Extension H            U+31350 first shapes:lookbehind leads:['0xf0']
+  Tags                                          U+E0001 FALLB shapes:lookbehind leads:['0xf3']
+  Variation Selectors Supplement                U+E0100 FALLB shapes:lookbehind leads:['0xf3']
+
+BAD blocks under T1_10
+  Latin-1 Supplement                            U+00A2 first shapes:lookbehind,literal,class leads:['0xc2', '0xc3']
+  Latin Extended-A                              U+0100 first shapes:lookbehind,literal,class leads:['0xc4', '0xc5']
+  Latin Extended-B                              U+0180 first shapes:lookbehind,literal,class leads:['0xc6', '0xc7', '0xc8', '0xc9']
+  IPA Extensions                                U+0250 first shapes:lookbehind,literal,class leads:['0xc9', '0xca']
+  Spacing Modifier Letters                      U+02B0 first shapes:lookbehind,literal,class leads:['0xca', '0xcb']
+  Combining Diacritical Marks                   U+0300 FALLB shapes:lookbehind,literal,class leads:['0xcc', '0xcd']
+  Greek and Coptic                              U+0370 first shapes:lookbehind,literal,class leads:['0xcd', '0xce', '0xcf']
+  Cyrillic                                      U+0400 first shapes:lookbehind,literal,class leads:['0xd0', '0xd1', '0xd2', '0xd3']
+  Cyrillic Supplement                           U+0500 first shapes:lookbehind,literal,class leads:['0xd4']
+  Armenian                                      U+0531 first shapes:lookbehind,literal,class leads:['0xd4', '0xd5', '0xd6']
+  Hebrew                                        U+05D0 first shapes:lookbehind,literal,class leads:['0xd6', '0xd7']
+  Arabic                                        U+0606 first shapes:lookbehind,literal,class leads:['0xd8', '0xd9', '0xda', '0xdb']
+  Syriac                                        U+0710 first shapes:lookbehind,literal,class leads:['0xdc', '0xdd']
+  Arabic Supplement                             U+0750 first shapes:lookbehind,literal,class leads:['0xdd']
+  Thaana                                        U+0780 first shapes:lookbehind,literal,class leads:['0xde']
+  NKo                                           U+07CA first shapes:lookbehind,literal,class leads:['0xdf']
+  Samaritan                                     U+0800 first shapes:literal,class leads:['0xe0']
+  Mandaic                                       U+0840 first shapes:literal,class leads:['0xe0']
+  Syriac Supplement                             U+0860 first shapes:literal,class leads:['0xe0']
+  Arabic Extended-B                             U+0870 first shapes:literal,class leads:['0xe0']
+  Arabic Extended-A                             U+08A0 first shapes:literal,class leads:['0xe0']
+  Devanagari                                    U+0904 first shapes:literal,class leads:['0xe0']
+  Bengali                                       U+0980 first shapes:literal,class leads:['0xe0']
+  Gurmukhi                                      U+0A05 first shapes:literal,class leads:['0xe0']
+  Gujarati                                      U+0A85 first shapes:literal,class leads:['0xe0']
+  Oriya                                         U+0B05 first shapes:literal,class leads:['0xe0']
+  Tamil                                         U+0B83 first shapes:literal,class leads:['0xe0']
+  Telugu                                        U+0C05 first shapes:literal,class leads:['0xe0']
+  Kannada                                       U+0C80 first shapes:literal,class leads:['0xe0']
+  Malayalam                                     U+0D04 first shapes:literal,class leads:['0xe0']
+  Sinhala                                       U+0D85 first shapes:literal,class leads:['0xe0']
+  Thai                                          U+0E01 first shapes:literal,class leads:['0xe0']
+  Lao                                           U+0E81 first shapes:literal,class leads:['0xe0']
+  Tibetan                                       U+0F00 first shapes:literal,class leads:['0xe0']
+  Myanmar                                       U+1000 first shapes:literal,class leads:['0xe1']
+  Georgian                                      U+10A0 first shapes:literal,class leads:['0xe1']
+  Hangul Jamo                                   U+1100 first shapes:literal,class leads:['0xe1']
+  Ethiopic                                      U+1200 first shapes:literal,class leads:['0xe1']
+  Ethiopic Supplement                           U+1380 first shapes:literal,class leads:['0xe1']
+  Cherokee                                      U+13A0 first shapes:literal,class leads:['0xe1']
+  Unified Canadian Aboriginal Syllabics         U+1401 first shapes:literal,class leads:['0xe1']
+  Ogham                                         U+1681 first shapes:literal,class leads:['0xe1']
+  Runic                                         U+16A0 first shapes:literal,class leads:['0xe1']
+  Tagalog                                       U+1700 first shapes:literal,class leads:['0xe1']
+  Hanunoo                                       U+1720 first shapes:literal,class leads:['0xe1']
+  Buhid                                         U+1740 first shapes:literal,class leads:['0xe1']
+  Tagbanwa                                      U+1760 first shapes:literal,class leads:['0xe1']
+  Khmer                                         U+1780 first shapes:literal,class leads:['0xe1']
+  Mongolian                                     U+1820 first shapes:literal,class leads:['0xe1']
+  Unified Canadian Aboriginal Syllabics Extended U+18B0 first shapes:literal,class leads:['0xe1']
+  Limbu                                         U+1900 first shapes:literal,class leads:['0xe1']
+  Tai Le                                        U+1950 first shapes:literal,class leads:['0xe1']
+  New Tai Lue                                   U+1980 first shapes:literal,class leads:['0xe1']
+  Khmer Symbols                                 U+19E0 first shapes:literal,class leads:['0xe1']
+  Buginese                                      U+1A00 first shapes:literal,class leads:['0xe1']
+  Tai Tham                                      U+1A20 first shapes:literal,class leads:['0xe1']
+  Combining Diacritical Marks Extended          U+1AB0 FALLB shapes:literal,class leads:['0xe1']
+  Balinese                                      U+1B05 first shapes:literal,class leads:['0xe1']
+  Sundanese                                     U+1B83 first shapes:literal,class leads:['0xe1']
+  Batak                                         U+1BC0 first shapes:literal,class leads:['0xe1']
+  Lepcha                                        U+1C00 first shapes:literal,class leads:['0xe1']
+  Ol Chiki                                      U+1C5A first shapes:literal,class leads:['0xe1']
+  Cyrillic Extended-C                           U+1C80 first shapes:literal,class leads:['0xe1']
+  Georgian Extended                             U+1C90 first shapes:literal,class leads:['0xe1']
+  Sundanese Supplement                          U+1CC0 FALLB shapes:literal,class leads:['0xe1']
+  Vedic Extensions                              U+1CE9 first shapes:literal,class leads:['0xe1']
+  Phonetic Extensions                           U+1D00 first shapes:literal,class leads:['0xe1']
+  Phonetic Extensions Supplement                U+1D80 first shapes:literal,class leads:['0xe1']
+  Combining Diacritical Marks Supplement        U+1DC0 FALLB shapes:literal,class leads:['0xe1']
+  Latin Extended Additional                     U+1E00 first shapes:literal,class leads:['0xe1']
+  Greek Extended                                U+1F00 first shapes:literal,class leads:['0xe1']
+  General Punctuation                           U+2044 first shapes:literal,class leads:['0xe2']
+  Superscripts and Subscripts                   U+2071 first shapes:literal,class leads:['0xe2']
+  Currency Symbols                              U+20A0 first shapes:literal,class leads:['0xe2']
+  Combining Diacritical Marks for Symbols       U+20D0 FALLB shapes:literal,class leads:['0xe2']
+  Letterlike Symbols                            U+2100 first shapes:literal,class leads:['0xe2']
+  Number Forms                                  U+2183 first shapes:literal,class leads:['0xe2']
+  Arrows                                        U+2190 first shapes:literal,class leads:['0xe2']
+  Mathematical Operators                        U+2200 first shapes:literal,class leads:['0xe2']
+  Miscellaneous Technical                       U+2300 first shapes:literal,class leads:['0xe2']
+  Control Pictures                              U+2400 first shapes:literal,class leads:['0xe2']
+  Optical Character Recognition                 U+2440 first shapes:literal,class leads:['0xe2']
+  Enclosed Alphanumerics                        U+249C first shapes:literal,class leads:['0xe2']
+  Box Drawing                                   U+2500 first shapes:literal,class leads:['0xe2']
+  Block Elements                                U+2580 first shapes:literal,class leads:['0xe2']
+  Geometric Shapes                              U+25A0 first shapes:literal,class leads:['0xe2']
+  Miscellaneous Symbols                         U+2600 first shapes:literal,class leads:['0xe2']
+  Dingbats                                      U+2700 first shapes:literal,class leads:['0xe2']
+  Miscellaneous Mathematical Symbols-A          U+27C0 first shapes:literal,class leads:['0xe2']
+  Supplemental Arrows-A                         U+27F0 first shapes:literal,class leads:['0xe2']
+  Braille Patterns                              U+2800 first shapes:literal,class leads:['0xe2']
+  Supplemental Arrows-B                         U+2900 first shapes:literal,class leads:['0xe2']
+  Miscellaneous Mathematical Symbols-B          U+2980 first shapes:literal,class leads:['0xe2']
+  Supplemental Mathematical Operators           U+2A00 first shapes:literal,class leads:['0xe2']
+  Miscellaneous Symbols and Arrows              U+2B00 first shapes:literal,class leads:['0xe2']
+  Glagolitic                                    U+2C00 first shapes:literal,class leads:['0xe2']
+  Latin Extended-C                              U+2C60 first shapes:literal,class leads:['0xe2']
+  Coptic                                        U+2C80 first shapes:literal,class leads:['0xe2']
+  Georgian Supplement                           U+2D00 first shapes:literal,class leads:['0xe2']
+  Tifinagh                                      U+2D30 first shapes:literal,class leads:['0xe2']
+  Ethiopic Extended                             U+2D80 first shapes:literal,class leads:['0xe2']
+  Cyrillic Extended-A                           U+2DE0 FALLB shapes:literal,class leads:['0xe2']
+  Supplemental Punctuation                      U+2E2F first shapes:literal,class leads:['0xe2']
+  CJK Radicals Supplement                       U+2E80 first shapes:literal,class leads:['0xe2']
+  Kangxi Radicals                               U+2F00 first shapes:literal,class leads:['0xe2']
+  Ideographic Description Characters            U+2FF0 first shapes:literal,class leads:['0xe2']
+  CJK Symbols and Punctuation                   U+3004 first shapes:literal,class leads:['0xe3']
+  Hiragana                                      U+3041 first shapes:literal,class leads:['0xe3']
+  Katakana                                      U+30A1 first shapes:literal,class leads:['0xe3']
+  Bopomofo                                      U+3105 first shapes:literal,class leads:['0xe3']
+  Hangul Compatibility Jamo                     U+3131 first shapes:literal,class leads:['0xe3']
+  Kanbun                                        U+3190 first shapes:literal,class leads:['0xe3']
+  Bopomofo Extended                             U+31A0 first shapes:literal,class leads:['0xe3']
+  CJK Strokes                                   U+31C0 first shapes:literal,class leads:['0xe3']
+  Katakana Phonetic Extensions                  U+31F0 first shapes:literal,class leads:['0xe3']
+  Enclosed CJK Letters and Months               U+3200 first shapes:literal,class leads:['0xe3']
+  CJK Compatibility                             U+3300 first shapes:literal,class leads:['0xe3']
+  CJK Unified Ideographs Extension A            U+3400 first shapes:literal,class leads:['0xe3', '0xe4']
+  Yijing Hexagram Symbols                       U+4DC0 first shapes:literal,class leads:['0xe4']
+  CJK Unified Ideographs                        U+4E00 first shapes:literal,class leads:['0xe4', '0xe5', '0xe6', '0xe7', '0xe8', '0xe9']
+  Yi Syllables                                  U+A000 first shapes:literal,class leads:['0xea']
+  Yi Radicals                                   U+A490 first shapes:literal,class leads:['0xea']
+  Lisu                                          U+A4D0 first shapes:literal,class leads:['0xea']
+  Vai                                           U+A500 first shapes:literal,class leads:['0xea']
+  Cyrillic Extended-B                           U+A640 first shapes:literal,class leads:['0xea']
+  Bamum                                         U+A6A0 first shapes:literal,class leads:['0xea']
+  Modifier Tone Letters                         U+A700 first shapes:literal,class leads:['0xea']
+  Latin Extended-D                              U+A720 first shapes:literal,class leads:['0xea']
+  Syloti Nagri                                  U+A800 first shapes:literal,class leads:['0xea']
+  Common Indic Number Forms                     U+A836 first shapes:literal,class leads:['0xea']
+  Phags-pa                                      U+A840 first shapes:literal,class leads:['0xea']
+  Saurashtra                                    U+A882 first shapes:literal,class leads:['0xea']
+  Devanagari Extended                           U+A8F2 first shapes:literal,class leads:['0xea']
+  Kayah Li                                      U+A90A first shapes:literal,class leads:['0xea']
+  Rejang                                        U+A930 first shapes:literal,class leads:['0xea']
+  Hangul Jamo Extended-A                        U+A960 first shapes:literal,class leads:['0xea']
+  Javanese                                      U+A984 first shapes:literal,class leads:['0xea']
+  Myanmar Extended-B                            U+A9E0 first shapes:literal,class leads:['0xea']
+  Cham                                          U+AA00 first shapes:literal,class leads:['0xea']
+  Myanmar Extended-A                            U+AA60 first shapes:literal,class leads:['0xea']
+  Tai Viet                                      U+AA80 first shapes:literal,class leads:['0xea']
+  Meetei Mayek Extensions                       U+AAE0 first shapes:literal,class leads:['0xea']
+  Ethiopic Extended-A                           U+AB01 first shapes:literal,class leads:['0xea']
+  Latin Extended-E                              U+AB30 first shapes:literal,class leads:['0xea']
+  Cherokee Supplement                           U+AB70 first shapes:literal,class leads:['0xea']
+  Meetei Mayek                                  U+ABC0 first shapes:literal,class leads:['0xea']
+  Hangul Syllables                              U+AC00 first shapes:literal,class leads:['0xea', '0xeb', '0xec', '0xed']
+  Hangul Jamo Extended-B                        U+D7B0 first shapes:literal,class leads:['0xed']
+  CJK Compatibility Ideographs                  U+F900 first shapes:literal,class leads:['0xef']
+  Alphabetic Presentation Forms                 U+FB00 first shapes:literal,class leads:['0xef']
+  Arabic Presentation Forms-A                   U+FB50 first shapes:literal,class leads:['0xef']
+  Variation Selectors                           U+FE00 FALLB shapes:literal,class leads:['0xef']
+  Vertical Forms                                U+FE10 FALLB shapes:literal,class leads:['0xef']
+  Combining Half Marks                          U+FE20 FALLB shapes:literal,class leads:['0xef']
+  CJK Compatibility Forms                       U+FE30 FALLB shapes:literal,class leads:['0xef']
+  Small Form Variants                           U+FE62 first shapes:literal,class leads:['0xef']
+  Arabic Presentation Forms-B                   U+FE70 first shapes:literal,class leads:['0xef']
+  Halfwidth and Fullwidth Forms                 U+FF04 first shapes:literal,class leads:['0xef']
+  Specials                                      U+FFFC first shapes:literal,class leads:['0xef']
+  Tags                                          U+E0001 FALLB shapes:lookbehind,literal,class leads:['0xf3']
+  Variation Selectors Supplement                U+E0100 FALLB shapes:lookbehind,literal,class leads:['0xf3']
+
+BAD blocks under G12_10
+  Latin-1 Supplement                            U+00A2 first shapes:class leads:['0xc2', '0xc3']
+  Latin Extended-A                              U+0100 first shapes:class leads:['0xc4', '0xc5']
+  Latin Extended-B                              U+0180 first shapes:class leads:['0xc6', '0xc7', '0xc8', '0xc9']
+  IPA Extensions                                U+0250 first shapes:class leads:['0xc9', '0xca']
+  Spacing Modifier Letters                      U+02B0 first shapes:class leads:['0xca', '0xcb']
+  Combining Diacritical Marks                   U+0300 FALLB shapes:class leads:['0xcc', '0xcd']
+  Greek and Coptic                              U+0370 first shapes:class leads:['0xcd', '0xce', '0xcf']
+  Cyrillic                                      U+0400 first shapes:class leads:['0xd0', '0xd1', '0xd2', '0xd3']
+  Cyrillic Supplement                           U+0500 first shapes:class leads:['0xd4']
+  Armenian                                      U+0531 first shapes:class leads:['0xd4', '0xd5', '0xd6']
+  Hebrew                                        U+05D0 first shapes:class leads:['0xd6', '0xd7']
+  Arabic                                        U+0606 first shapes:class leads:['0xd8', '0xd9', '0xda', '0xdb']
+  Syriac                                        U+0710 first shapes:class leads:['0xdc', '0xdd']
+  Arabic Supplement                             U+0750 first shapes:class leads:['0xdd']
+  Thaana                                        U+0780 first shapes:class leads:['0xde']
+  NKo                                           U+07CA first shapes:class leads:['0xdf']
+
+per script (script of the witness C): blocks, then BAD blocks under base / T1_10 / G12_2 / G12_10 / G12_30 / G12P_*
+  Common                  67 |  67  37   1   1   0   0
+  Latin                   14 |  14  12   4   4   0   0
+  Han                     14 |  14   5   0   0   0   0
+  Arabic                   9 |   9   6   2   2   0   0
+  Inherited                8 |   8   7   1   1   0   0
+  Cyrillic                 6 |   6   5   2   2   0   0
+  Hangul                   6 |   6   6   0   0   0   0
+  Ethiopic                 5 |   5   4   0   0   0   0
+  Katakana                 5 |   5   3   0   0   0   0
+  Greek                    4 |   4   2   1   1   0   0
+  Myanmar                  4 |   4   3   0   0   0   0
+  Hiragana                 4 |   4   1   0   0   0   0
+  Tangut                   4 |   4   0   0   0   0   0
+  Devanagari               3 |   3   2   0   0   0   0
+  Georgian                 3 |   3   3   0   0   0   0
+  Canadian_Aboriginal      3 |   3   2   0   0   0   0
+  Cuneiform                3 |   3   0   0   0   0   0
+  Egyptian_Hieroglyphs     3 |   3   0   0   0   0   0
+  Syriac                   2 |   2   2   1   1   0   0
+  Tamil                    2 |   2   1   0   0   0   0
+  Sinhala                  2 |   2   1   0   0   0   0
+  Cherokee                 2 |   2   2   0   0   0   0
+  Khmer                    2 |   2   2   0   0   0   0
+  Mongolian                2 |   2   1   0   0   0   0
+  Sundanese                2 |   2   2   0   0   0   0
+  Glagolitic               2 |   2   1   0   0   0   0
+  Bopomofo                 2 |   2   2   0   0   0   0
+  Yi                       2 |   2   2   0   0   0   0
+  Lisu                     2 |   2   1   0   0   0   0
+  Bamum                    2 |   2   1   0   0   0   0
+  Meetei_Mayek             2 |   2   2   0   0   0   0
+  Linear_B                 2 |   2   0   0   0   0   0
+  Armenian                 1 |   1   1   1   1   0   0
+  Hebrew                   1 |   1   1   1   1   0   0
+  Thaana                   1 |   1   1   1   1   0   0
+  Nko                      1 |   1   1   1   1   0   0
+  Samaritan                1 |   1   1   0   0   0   0
+  Mandaic                  1 |   1   1   0   0   0   0
+  Bengali                  1 |   1   1   0   0   0   0
+  Gurmukhi                 1 |   1   1   0   0   0   0
+  Gujarati                 1 |   1   1   0   0   0   0
+  Oriya                    1 |   1   1   0   0   0   0
+  Telugu                   1 |   1   1   0   0   0   0
+  Kannada                  1 |   1   1   0   0   0   0
+  Malayalam                1 |   1   1   0   0   0   0
+  Thai                     1 |   1   1   0   0   0   0
+  Lao                      1 |   1   1   0   0   0   0
+  Tibetan                  1 |   1   1   0   0   0   0
+  Ogham                    1 |   1   1   0   0   0   0
+  Runic                    1 |   1   1   0   0   0   0
+  Tagalog                  1 |   1   1   0   0   0   0
+  Hanunoo                  1 |   1   1   0   0   0   0
+  Buhid                    1 |   1   1   0   0   0   0
+  Tagbanwa                 1 |   1   1   0   0   0   0
+  Limbu                    1 |   1   1   0   0   0   0
+  Tai_Le                   1 |   1   1   0   0   0   0
+  New_Tai_Lue              1 |   1   1   0   0   0   0
+  Buginese                 1 |   1   1   0   0   0   0
+  Tai_Tham                 1 |   1   1   0   0   0   0
+  Balinese                 1 |   1   1   0   0   0   0
+  Batak                    1 |   1   1   0   0   0   0
+  Lepcha                   1 |   1   1   0   0   0   0
+  Ol_Chiki                 1 |   1   1   0   0   0   0
+  Braille                  1 |   1   1   0   0   0   0
+  Coptic                   1 |   1   1   0   0   0   0
+  Tifinagh                 1 |   1   1   0   0   0   0
+  Vai                      1 |   1   1   0   0   0   0
+  Syloti_Nagri             1 |   1   1   0   0   0   0
+  Phags_Pa                 1 |   1   1   0   0   0   0
+  Saurashtra               1 |   1   1   0   0   0   0
+  Kayah_Li                 1 |   1   1   0   0   0   0
+  Rejang                   1 |   1   1   0   0   0   0
+  Javanese                 1 |   1   1   0   0   0   0
+  Cham                     1 |   1   1   0   0   0   0
+  Tai_Viet                 1 |   1   1   0   0   0   0
+  Lycian                   1 |   1   0   0   0   0   0
+  Carian                   1 |   1   0   0   0   0   0
+  Old_Italic               1 |   1   0   0   0   0   0
+  Gothic                   1 |   1   0   0   0   0   0
+  Old_Permic               1 |   1   0   0   0   0   0
+  Ugaritic                 1 |   1   0   0   0   0   0
+  Old_Persian              1 |   1   0   0   0   0   0
+  Deseret                  1 |   1   0   0   0   0   0
+  Shavian                  1 |   1   0   0   0   0   0
+  Osmanya                  1 |   1   0   0   0   0   0
+  Osage                    1 |   1   0   0   0   0   0
+  Elbasan                  1 |   1   0   0   0   0   0
+  Caucasian_Albanian       1 |   1   0   0   0   0   0
+  Vithkuqi                 1 |   1   0   0   0   0   0
+  Todhri                   1 |   1   0   0   0   0   0
+  Linear_A                 1 |   1   0   0   0   0   0
+  Cypriot                  1 |   1   0   0   0   0   0
+  Imperial_Aramaic         1 |   1   0   0   0   0   0
+  Palmyrene                1 |   1   0   0   0   0   0
+  Nabataean                1 |   1   0   0   0   0   0
+  Hatran                   1 |   1   0   0   0   0   0
+  Phoenician               1 |   1   0   0   0   0   0
+  Lydian                   1 |   1   0   0   0   0   0
+  Meroitic_Hieroglyphs     1 |   1   0   0   0   0   0
+  Meroitic_Cursive         1 |   1   0   0   0   0   0
+  Kharoshthi               1 |   1   0   0   0   0   0
+  Old_South_Arabian        1 |   1   0   0   0   0   0
+  Old_North_Arabian        1 |   1   0   0   0   0   0
+  Manichaean               1 |   1   0   0   0   0   0
+  Avestan                  1 |   1   0   0   0   0   0
+  Inscriptional_Parthian   1 |   1   0   0   0   0   0
+  Inscriptional_Pahlavi    1 |   1   0   0   0   0   0
+  Psalter_Pahlavi          1 |   1   0   0   0   0   0
+  Old_Turkic               1 |   1   0   0   0   0   0
+  Old_Hungarian            1 |   1   0   0   0   0   0
+  Hanifi_Rohingya          1 |   1   0   0   0   0   0
+  Garay                    1 |   1   0   0   0   0   0
+  Yezidi                   1 |   1   0   0   0   0   0
+  Old_Sogdian              1 |   1   0   0   0   0   0
+  Sogdian                  1 |   1   0   0   0   0   0
+  Old_Uyghur               1 |   1   0   0   0   0   0
+  Chorasmian               1 |   1   0   0   0   0   0
+  Elymaic                  1 |   1   0   0   0   0   0
+  Brahmi                   1 |   1   0   0   0   0   0
+  Kaithi                   1 |   1   0   0   0   0   0
+  Sora_Sompeng             1 |   1   0   0   0   0   0
+  Chakma                   1 |   1   0   0   0   0   0
+  Mahajani                 1 |   1   0   0   0   0   0
+  Sharada                  1 |   1   0   0   0   0   0
+  Khojki                   1 |   1   0   0   0   0   0
+  Multani                  1 |   1   0   0   0   0   0
+  Khudawadi                1 |   1   0   0   0   0   0
+  Grantha                  1 |   1   0   0   0   0   0
+  Tulu_Tigalari            1 |   1   0   0   0   0   0
+  Newa                     1 |   1   0   0   0   0   0
+  Tirhuta                  1 |   1   0   0   0   0   0
+  Siddham                  1 |   1   0   0   0   0   0
+  Modi                     1 |   1   0   0   0   0   0
+  Takri                    1 |   1   0   0   0   0   0
+  Ahom                     1 |   1   0   0   0   0   0
+  Dogra                    1 |   1   0   0   0   0   0
+  Warang_Citi              1 |   1   0   0   0   0   0
+  Dives_Akuru              1 |   1   0   0   0   0   0
+  Nandinagari              1 |   1   0   0   0   0   0
+  Zanabazar_Square         1 |   1   0   0   0   0   0
+  Soyombo                  1 |   1   0   0   0   0   0
+  Pau_Cin_Hau              1 |   1   0   0   0   0   0
+  Sunuwar                  1 |   1   0   0   0   0   0
+  Bhaiksuki                1 |   1   0   0   0   0   0
+  Marchen                  1 |   1   0   0   0   0   0
+  Masaram_Gondi            1 |   1   0   0   0   0   0
+  Gunjala_Gondi            1 |   1   0   0   0   0   0
+  Makasar                  1 |   1   0   0   0   0   0
+  Kawi                     1 |   1   0   0   0   0   0
+  Cypro_Minoan             1 |   1   0   0   0   0   0
+  Anatolian_Hieroglyphs    1 |   1   0   0   0   0   0
+  Gurung_Khema             1 |   1   0   0   0   0   0
+  Mro                      1 |   1   0   0   0   0   0
+  Tangsa                   1 |   1   0   0   0   0   0
+  Bassa_Vah                1 |   1   0   0   0   0   0
+  Pahawh_Hmong             1 |   1   0   0   0   0   0
+  Kirat_Rai                1 |   1   0   0   0   0   0
+  Medefaidrin              1 |   1   0   0   0   0   0
+  Miao                     1 |   1   0   0   0   0   0
+  Khitan_Small_Script      1 |   1   0   0   0   0   0
+  Nushu                    1 |   1   0   0   0   0   0
+  Duployan                 1 |   1   0   0   0   0   0
+  SignWriting              1 |   1   0   0   0   0   0
+  Nyiakeng_Puachue_Hmong   1 |   1   0   0   0   0   0
+  Toto                     1 |   1   0   0   0   0   0
+  Wancho                   1 |   1   0   0   0   0   0
+  Nag_Mundari              1 |   1   0   0   0   0   0
+  Ol_Onal                  1 |   1   0   0   0   0   0
+  Mende_Kikakui            1 |   1   0   0   0   0   0
+  Adlam                    1 |   1   0   0   0   0   0
