@@ -3,7 +3,8 @@
 STATUS: DESIGN, PROPOSED, REV 3 (lane fixcap3, 2026-12-12, opus; applies review r230 as the manager ruled it,
 `docs/dev/reviews/2026-12-12-r230-fixcap2.md` "Manager rulings": F1, F2 (2.1, 2.1a, 2.3, 4.5, 5), F5-F8 and F12
 (1, 4.1, 4.5, 7, 9), F4, F10, F11, F13 (section 6), F3/F9 stated as two OPEN candidates awaiting pcrec-bench I-187;
-rev 2 was lane fixcap2's, applying r228; rev 1 lane fixcap's). No build go; nothing under `src/`, `cli/`, `lib/`,
+rev 2 was lane fixcap2's, applying r228; rev 1 lane fixcap's). REV 3 ADDENDUM, 2026-12-15 (section 12, lane tdfau3fix, review
+r240): U3's ruled deviations, the reason order as built, the sabotage rows as landed and U3's one-time numbers. No build go; nothing under `src/`, `cli/`, `lib/`,
 `memfn/src/` touched. The manager's ruling splits the build go: U1-U3 (the refactors and the fact, dark) go to the
 owner after the manager diff-checks this revision against r230's binding rows; U4's merge stays gated by section
 6, whose rule is frozen only after the bench answers and before any data.
@@ -80,7 +81,7 @@ For each declared group g (1..ncap) the fact has one of three values; the first 
 | `tracked (read: delivered)` | g is a DELIVERED DESTINATION: g is one of the `deliver_to[]` slots (`A_CALL.u.call.deliver_to`, `deliver_n` entries, [DD-13b.W1.3]) of a delivering `A_CALL` that the PRUNING WALK REACHES (r230 F1, F2). The composer gives each delivering site FRESH caller slot numbers (`rxt_compose.c`, the `deliver_to` slot allocation: `slot = cx->ncap + 1`); those slots have NO `A_CAP` occurrence anywhere in the tree, and the callee's own exported groups (`deliver_from[]`) are NOT delivered destinations (they read UNSET to the caller after the return's restore). "Reaches" is the walk `pcrec_has_live_capture` runs today, with its `A_REP{0,0}` prune: the same walk COLLECTS the destination set D (a delivering call adds its `deliver_to` slots to D only where the walk arrives at it), so a delivering call under a zero-count repeat (`x(?:(?&s=piece)){0}y`) delivers nothing, as today | today's tracking (the VM) |
 | `dead` | g is not in D and is reached by no emitted code: every `A_CAP` occurrence of g sits under a zero-count repeat, OR g has no `A_CAP` occurrence at all (a delivered destination slot whose only delivering call the walk does not reach). Read from THE SAME per-node walk `pcrec_has_live_capture` runs, BOTH of its arms: the `A_REP` prune (`rmin == 0 && rmax == 0`) and the `A_CALL` delivers arm, which is where D is collected (r228 A1: a composition injects `A_REP{0,0}(A_CAP(body))` for every definition, so the callee's groups sit under `{0}` and are `dead` here, while the caller's destination slots are `tracked (read: delivered)` through D; read with the prune arm alone every group of a delivering composition would be `dead`, the DFA would take the pattern and every delivered span would read UNSET) | fills (-1, -1) |
 | `fixed (bs, ks) .. (be, ke)` | g has exactly one live occurrence; every node between the root and it is a concatenation, a group, an atomic group or a repeat with `rmin >= 1` (so g is set on EVERY accepting path, and inside a repeat the last iteration is the one that sets it); and EACH ENDPOINT, ON ITS OWN, is a fixed byte offset from S (every path from the pattern start to it consumes the same number of bytes) or from E (every path from it to the pattern end does). The group's own width is needed only when one endpoint is derived from the other (an end fixed from S as start + width). `bs`, `be` are `S` or `E`; `ks`, `ke` are non-negative constants | writes `S + k` or `E - k` |
-| `tracked (reason)` | anything else; the reason is the first met: `unset-path` (an alternation, or a repeat with `rmin == 0`, between the root and g), `width` (an endpoint neither S- nor E-fixed), `repeated` (g occurs more than once live; a GUARD: every duplicate number comes from `(?|`, whose occurrences sit in alternation arms, so `unset-path` is met first today), `lookaround` (g inside an assertion body), `read` (g is read at match time: a backreference or a condition; D208 addendum 1 (ii) keeps these out), `start-reset` (the pattern contains `\K`: S is not the start of the matched text), `verb` (a backtracking verb that can end or cut the match), `callout` (a callout observes live slots mid-match, match_api §5¶7) | today's tracking |
+| `tracked (reason)` | anything else; the reason is the first met: `unset-path` (an alternation, or a repeat with `rmin == 0`, between the root and g), `width` (an endpoint neither S- nor E-fixed), `repeated` (g occurs more than once live; a GUARD: every duplicate number comes from `(?|`, whose occurrences sit in alternation arms, so `unset-path` is met first today), `lookaround` (g inside an assertion body), `read` (g is read at match time: a backreference or a condition; D208 addendum 1 (ii) keeps these out), `start-reset` (the pattern contains `\K`: S is not the start of the matched text), `verb` (a backtracking verb that can end or cut the match), `callout` (a callout observes live slots mid-match, match_api §5¶7); THE ORDER AS BUILT differs (section 12 item 4) | today's tracking |
 
 A pattern is ADMITTED to the span-derived consumers iff every group is `dead` or `fixed`. Because the definition is
 universal over accepting paths, it holds for ANY match of the pattern: the leftmost-first match the DFA's forward
@@ -600,7 +601,7 @@ source with what it controls). The manifest's hash is pinned with the timing che
   `x(?:(?&piece)){0}y`), asserting for `zerocall`: `RX_ENGINE "dfa"`, `RX_NCAPS 6`, rows `s.kept` 4 and `s.other`
   5, the listing g1..g5 all `dead`, and the derived kind bit CLEAR (today's predicate's answer; measured at this
   tree with the fixture in lane scratch: `"dfa"`, NCAPS 6, those two rows); `zerocallplain` `"dfa"` NCAPS 2. It is
-  the reach of sabotage row (10) (below). A new `.rxtin` moves the rxtsource census, so U3 runs `regen_pins.py`. Then `regen_pins.py` (the three population pins) and
+  the reach of sabotage row (10) (below). A new `.rxtin` moves the rxtsource census, so U3 runs `regen_pins.py` (STRUCK: the premise is vacuous, section 12 item 3). Then `regen_pins.py` (the three population pins) and
   `AXES="--engine=dfa" SKIP_ORACLE=1 bash tests/axes/run_axes.sh` on the new files.
 - Re-pins and rewritten checks (each a reader of "DFA + NCAPS > 1 = dead groups", found by grep; r228 S4, R2, R6,
   S6):
@@ -909,7 +910,7 @@ is timed by this lane.
 |---|---|---|---|---|---|
 | U1 = RF-2 (+ K188) | the override's captures branch and `island_refuse` read row 1's recorded verdict; `--emit-ir`'s refusal reads it (K188) | artifacts byte-identical (no-mover); refusal TEXT moves: spec hunk, `REFUSAL_PATTERN` re-read, the liveness-divergence witness (a PLAN item from r226) and K188's CLI rows | S | no row anchors the moved lines; S3035, S40 re-run; S174 upstream | yes |
 | U2 = RF-3 | one parameterised DFA success writer (guard, FILL GATE per caller, line shape, naming, return expression as arguments), the four writers, emit_comb.c's fill AND `emit_anchored_match_caps_def`'s ungated loop through it; register row 19's emit_dfa.c walkers (`dfa_select`, `pcrec_revend_form`) join | byte identity (`scripts/emit_sweep.py` over the corpus, `-fcomments` included) | S-M | S788, S439, S510, S3031, S1135, S1144, S221, S190, S235, S82; a changed signature re-anchors every row on the 10 calls | yes |
-| U3 the fact (dark) | `facts.def` row `group_offsets` (O(n): memoised width + two running-sum passes), the per-node live/delivered predicate shared with `pcrec_has_live_capture`, `PF_KIND_LIVE_CAPTURE` derived from the record (2.3), the E2 invariance, the listing renderer (canonical spelling), the lever row (read by nobody yet), the manifest's three arms committed | artifacts byte-identical; the listing gains one row (facts_listing.md hunk, listing pins re-pinned); the derived kind bit equals today's whole-tree predicate on every corpus and census pattern (one census); the C fact agrees with every manifest arm or each disagreement is named; the delivered witnesses list `tracked (read: delivered)`; a GROWTH CHECK: `(a)` x N at N = 2,000, 4,000, 8,000, 16,000 compiled under `scripts/watchdog`, compile time per doubling printed and judged against the x2 a linear walk predicts (a ratio of 3 or more at two successive doublings fails); sabotage rows (1)-(4), (8)-(11); the `deliver_zerocall.rxtin` fixture (2.3, r230 F2) and `regen_pins.py`; the C-fact count of the capture-plus-other-reason WHY movers (4.1, r230 F8) | M | none anchored in `pf_check_e1`/`pcrec_pattern_kinds`; S174 (`pcrec_has_live_capture` is refactored: re-anchor); the facts include-graph check (`run_facts_checks.sh`) | yes |
+| U3 the fact (dark) | `facts.def` row `group_offsets` (O(n): memoised width + two running-sum passes), the per-node live/delivered predicate shared with `pcrec_has_live_capture`, `PF_KIND_LIVE_CAPTURE` derived from the record (2.3), the E2 invariance, the listing renderer (canonical spelling), the lever row (read by nobody yet; MOVED TO U4, section 12 item 1), the manifest's three arms committed | artifacts byte-identical; the listing gains one row (facts_listing.md hunk, listing pins re-pinned); the derived kind bit equals today's whole-tree predicate on every corpus and census pattern (one census); the C fact agrees with every manifest arm or each disagreement is named; the delivered witnesses list `tracked (read: delivered)`; a GROWTH CHECK: `(a)` x N at N = 2,000, 4,000, 8,000, 16,000 compiled under `scripts/watchdog`, compile time per doubling printed and judged against the x2 a linear walk predicts (a ratio of 3 or more at two successive doublings fails); sabotage rows (1)-(4), (8)-(11); the `deliver_zerocall.rxtin` fixture (2.3, r230 F2) and `regen_pins.py`; the C-fact count of the capture-plus-other-reason WHY movers (4.1, r230 F8) | M | none anchored in `pf_check_e1`/`pcrec_pattern_kinds`; S174 (`pcrec_has_live_capture` is refactored: re-anchor); the facts include-graph check (`run_facts_checks.sh`) | yes |
 | U4 the DFA consumer | row 1 reads the fact; the writer's two-level table (4.3); compound decline; lever wired and its gate line; identity-gate arms; witnesses; spec hunks (4.6, found by grep); re-pins and rewritten checks (4.5) | answer identity (make test, axes, `run_anchored_diff.sh` §2, `run_nomatch_caps.sh`); movers = the manifest's arms exactly (identity gate), the `--engine=vm` WHY movers named, and the capture-plus-other-reason WHY movers (4.1, r230 F8) named by U3's C-fact count; `FILEPIN` and `ABASEPIN` re-pinned (D207, [RECID-A]); the `-fcomments` bytes checked (no new comment block: NO abi event expected, D207); THE TIMING CHECK (section 6) gates the merge | M-L | sabotage rows (5)-(7), (12); the today-arm gate line in `run_dfa_stamps.sh` (4.5, r230 F5); the gate arm's ASSERTED/REFUSED/UNREAD accounting (r230 F7); RF-3's rows re-run; S174; `m6read_check_sab_anchors.py`; `REACH_ONLY=1` mech run (a strategy fires in new places) | no (needs U1-U3) |
 | U5 the VM consumer | section 5 | its own (section 5) | M | `vm_count_slots` S177, S305 and the save emission's rows | yes; DEFERRED (D77) |
 
@@ -981,3 +982,100 @@ its readers found by grep, the identity gate's (B) re-pin at the new number); th
 `fixcap_summary.txt` holds the census, summary, oracle, controls, gate arm, witnesses, selftest, regime populations
 and residual of the committed run; `fixcap_pred_out.txt` holds section 3.5's population, fact, residual per family
 and both R7 counts (rev 1's run; the rev 2 model re-walks the 52 rows identically).
+
+## 12. Rev 3 addendum (2026-12-15, lane tdfau3fix; review r240's manager rulings F1, F3, F7, F8)
+
+U3 landed with two ruled deviations and one corrected premise, and the review fixed the reason order and the
+sabotage list. U4's brief reads this section, not the lane reports. Where it and sections 2.1, 4.5 or 9 differ, this
+section holds.
+
+1. R-1 (lane tdfau3, ruled by the manager): THE LEVER ROW MOVES TO U4. Section 9's U3 row says "the lever row (read
+   by nobody yet)"; a lever with no reader is exactly what the standing dead-lever check fails
+   (`tests/core/harness_levers_check.py` arm (2), sabotage S3994), so U3 could not add it. U4 adds the
+   `no-group-offsets` row with its first reader (row 1) and its gate line (sabotage (7)).
+2. R-2 (lane tdfau3, ruled by the manager): THE COMPOSITION LISTING MOVES TO U4, AND IT IS A NEW SURFACE.
+   `--emit-facts` cannot list a `.rxt` composition (a file operand refuses every query surface), so the delivered
+   witnesses' listing (deliver_forms `selfcall`: g4, g5 `tracked (read: delivered)`) and the `zerocall` listing (g1..g5
+   `dead`, the kind bit clear) are not asserted at U3. U3 asserts their ROUTES instead (`run_facts_checks.sh`
+   [facts-groups] (c): `selfcall`/`sitecall` `vm` 6 slots, `plaincall` `dfa` 2, `zerocall` `dfa` 6, `zerocallplain`
+   `dfa` 2). U4 owes the listing surface for a composition: a CLI path and its `docs/spec/facts_listing.md` hunk
+   (D80). That is new work outside U4's M-L sizing in section 9 (r240 F7): U4 is re-sized by the manager to carry it.
+3. THE `regen_pins.py` PREMISE IS VACUOUS (r240 F7). Section 4.5 says a new `.rxtin` moves the rxtsource census, so U3
+   runs `regen_pins.py`. The census counts `.rxt` corpus files and compiled fixtures; the new
+   `tests/rxtsource/fixtures/deliver_zerocall.rxtin` moved none of the three pins (lane tdfau3 ran it: `lost=0`, every
+   pin `no change`). The sentence is struck; a future `.rxtin` re-runs the script only to confirm that.
+4. THE REASON ORDER AS RULED (r240 F1). Section 2.1's list (`unset-path`, `width`, `repeated`, `lookaround`, `read`,
+   `start-reset`, `verb`, `callout`) is replaced by the order the C table meets: `read:delivered`, then `dead`, then
+   `unset-path`, `lookaround`, `repeated`, `width`, `read`, `start-reset`, `callout` (`verb` has no producer: pcrec
+   refuses every backtracking verb, and the row joins with the first producer, D77). WHY: a lookaround body is no part
+   of the consuming path, so its groups' boundaries are never fixed; under section 2.1's order `width` would answer
+   first and no group could ever list `lookaround`. The PATH reason is the first met walking down from the root, so
+   the OUTER construct wins: `(?=(a)|b)x` lists `tracked (lookaround)` (2.1's order would say `unset-path`), and
+   `(?=(a|bc))x` and `x*(?=(a))` list `lookaround` (2.1's order: `width`). Value-neutral today (every one is
+   `tracked`), but U4's WHY stamp and gate compare reason text. Pinned by two [facts-groups] hand rows,
+   `(?=(a|bc))x` and `(?=(a)|b)x` (`tracked(lookaround)` each); `src/facts/facts.h`'s `PF_GO_REASON_ROWS` comment
+   states the order and why.
+5. THE SABOTAGE ROWS AS LANDED (r240 F3, F5). Section 9's U3 numbering: (1) S4546, (2) S4547, (3) S4548, (4) S4549,
+   (8) S4550, (11) S4551, (9) S4552 (the delivered row never answers; reach: [facts-groups] (c) `selfcall`/`sitecall`
+   route), (10)'s second clause S4553 (D collected outside the pruning walk; reach: the `zerocall` route, dfa -> vm),
+   plus S4554 (the `pcrec_live_arm` DELIVERS arm answers NONE, review r240's plant V1; reach: the `selfcall`/`sitecall`
+   route; no row planted this load-bearing arm before) and S4555 (the manifest's one `start-reset` witness row
+   deleted; reach: [facts-groups] (a)'s pinned arm counts and its reason coverage off `PF_GO_REASON_ROWS`, the
+   independent control r240 F5 asked for). (10)'s FIRST clause (D keyed on the callee's `deliver_from` groups) moves
+   no route, since the pattern stays live either way: it is U4's, with the composition listing (item 2). S174 is
+   re-anchored on `pcrec_live_arm` and now names the `facts` suite too.
+6. "EQUAL BY CONSTRUCTION" IS NOW TRUE IN THE CODE (r240 F4). Section 2.3 rests its no-agreement-check choice on the
+   fact's `dead` and `pcrec_has_live_capture` sharing one per-node function. At U3's code round the fact's walk took
+   only the GROUP/DELIVERS/PRUNE arms from `pcrec_live_arm` and chose its descent in a second kind switch. Since
+   tdfau3fix every descent decision of `go_visit` (stop, go to `a->l`, visit a spine's elements) is `pcrec_live_arm`'s
+   answer; the kind is read only for offset arithmetic and a leaf's pattern-level reasons. Byte-identical: the
+   identity sweep below.
+7. U3'S ONE-TIME NUMBERS, WHERE U4 READS THEM (r240 F8).
+   - THE CAPTURE-PLUS-OTHER-REASON WHY MOVERS (4.1, r230 F8): of the 914 census patterns that take the VM for a
+     capture and still take it under `--no-captures` (`engine=vm`, WHY "capture group ...", `engine_nc=vm`), classified
+     from U3's listing by U4's rule: (a) every group `dead` or `fixed`, the WHY becomes the next row's text: 105; (b)
+     g1 resolved and a later group `tracked`, the WHY's offset moves to the first tracked group: 26; unchanged (g1
+     `tracked`): 783. U4 re-pins them BY NAME. ((b) reads "today's offset is group 1's", `first_cap_pos`; a
+     branch-reset pattern could differ, which U4's census names by artifact.) Measured by lane tdfau3 and re-measured
+     identically by tdfau3fix at its tip (command below).
+   - THE GATE'S ASSERTED FLOOR (4.5): the gate population (415 option-free census admits + 31 gate-arm admits = 446)
+     compiled at the gate's module set std1: 236 compile, 210 refuse (at `--features all`: 443 compile, 3 refuse).
+     Re-measured at U3's tree (tdfau3fix): 236, unchanged from r230's measurement. U4 pins ASSERTED at 236 and
+     REFUSED at 210.
+
+   Reproduce (from the tree root, `build/pcrec` built; `$S/census.tsv` is section 11's `eval_pcensus.py` output):
+
+       . scripts/tmpdir.sh; D=docs/design/dfa_engine/dfa_captures
+       # the asserted floor: 446 rows, std1 then --features all
+       python3 -I - build/pcrec $D <<'PY'
+       import csv, os, subprocess, sys
+       csv.field_size_limit(1 << 24)
+       P, D = sys.argv[1:3]
+       def rows(f): return list(csv.DictReader([l for l in open(os.path.join(D, f)) if not l.startswith("#")],
+                                               delimiter="\t", quoting=csv.QUOTE_NONE))
+       pop = [r["pattern_esc"] for r in rows("fixcap_census_out.tsv")
+              if r["verdict"] == "admit" and r["enc"] == "" and r["flags"] == ""]
+       pop += [r["pattern_esc"] for r in rows("fixcap_gatearm_out.tsv") if r["verdict"] == "admit"]
+       for feat in ([], ["--features", "all"]):
+           ok = sum(subprocess.run([P] + feat + ["-p", "rx", "-o", os.environ["PCREC_TMPDIR"] + "/floor.c", "--pattern",
+                    p.encode("latin-1").decode("unicode_escape").encode("latin-1")],
+                    capture_output=True).returncode == 0 for p in pop)
+           print(len(pop), feat or "std1", "compile", ok, "refuse", len(pop) - ok)
+       PY
+       # the WHY movers: 914 = 105 (a) + 26 (b) + 783 unchanged
+       python3 -I - build/pcrec $S/census.tsv <<'PY'
+       import csv, subprocess, sys
+       csv.field_size_limit(1 << 24)
+       P, C = sys.argv[1:3]; n = {"a": 0, "b": 0, "unchanged": 0}
+       for r in csv.DictReader(open(C, newline=""), delimiter="\t", quoting=csv.QUOTE_NONE):
+           if not (r["engine"] == "vm" and r["why"].startswith("capture group") and r["engine_nc"] == "vm"): continue
+           a = [P, "--features", "all", "--emit-facts"] + (["-i"] if "i" in r["flags"] else []) \
+               + (["-e", "utf8"] if r["enc"] in ("utf8", "utf-8") or "u" in r["flags"] else []) \
+               + ["--pattern", r["pattern_esc"].encode("latin-1").decode("unicode_escape").encode("latin-1")]
+           out = subprocess.run(a, capture_output=True).stdout.decode("utf8", "replace").split("\n")
+           go = [l.split("\t")[6] for l in out if l.split("\t")[1:3] == ["group_offsets", "pattern"]][0]
+           v = [i.split("=", 1)[1] for i in go.split(";")]
+           n["a" if all(not x.startswith("tracked") for x in v)
+             else "b" if not v[0].startswith("tracked") else "unchanged"] += 1
+       print(sum(n.values()), n)
+       PY

@@ -1,0 +1,20 @@
+# [ENG-TDFA] U3 (fixcap_design.md sections 2.3 and 4.5, r230 F2): THE
+# {0}-CALL CLASS, a delivering call every path to which crosses a zero-count
+# repeat. The liveness walk never reaches the call, so it delivers nothing:
+# the pattern keeps today's DFA artifact with every slot UNSET, and the
+# `group_offsets` record lists every group `dead` (the delivered set D is
+# collected only where the walk arrives). The same `piece` definition as
+# deliver_forms.rxtin, so `zerocall` differs from its `sitecall` only by the
+# `{0}`. `zerocallplain` is the non-delivering control.
+target = zerocall
+target = zerocallplain
+
+pattern x(?:(?&s=piece)){0}y
+name zerocall
+
+pattern x(?:(?&piece)){0}y
+name zerocallplain
+
+pattern (?<kept>a)(?<other>b)(c)
+name piece
+export kept, other

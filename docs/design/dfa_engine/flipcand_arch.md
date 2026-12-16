@@ -1,5 +1,15 @@
 # [FLIP-LOSSES] candidate pre-verify and the seed-state skip: architecture note
-STATUS: DRAFT rev 3 (lane fliparch3, 2026-12-15; a FRESH architect applying review r237,
+STATUS: ACCEPTED (rev 3, r235/r237 + manager diff-check). ALIGNMENT ADDENDUM (manager, 2026-12-15, session 159; no re-check, r244
+ruling): the design of record docs/design/dfa_engine/flipcand_design.md rev 2.1 departs from this note in four places,
+and where they differ the DESIGN governs: (1) "What is deleted" no longer retires `pick_skip_states`: under D211 DIS-3
+it keeps eligibility + order + the named 4-state cap, and only its 192 threshold leaves for the kit's per-state verdict
+(S16's "the CHOICE moves to the kit's row" reads "the per-state skip-or-step verdict moves"); (2) arch RM-1 touches
+`dfa_form_derive` beyond its skip-selection call: its `s1g` read moves into the seed-image iterator (r242 F11); (3) the
+image-MEMBERSHIP accessor lands at E's wiring, its first reader, not in arch RM-1's unit (r242 F3, r244 F12); (4) arch
+H1's superset-form question is DECIDED NO by the design (the item stays exact per width group; LC's union is
+reader-local; S15 WIDEN and general form 2 read accordingly; r244 F10). "RM-1" in D211 means the KIT's RM-1 (the M2.1
+delegation); this note's RM-1 is the seed-image iterator (r242 F3).
+Was: DRAFT rev 3 (lane fliparch3, 2026-12-15; a FRESH architect applying review r237,
 docs/dev/reviews/2026-12-15-r237-flipcand2.md, as ruled in its "Manager rulings (2026-12-15)", plus three owner rulings
 made after rev 2). Rev 2 (lane fliparch2, 89400d721) was NOT READY (r237); rev 1 (lane fliparch, 1f5c74b23) was NOT
 ACCEPTED (r235). Marks: `[r237 N-n]` for review fixes, `[owner flip-recovery-bar]` and `[owner negspan-design]` for the

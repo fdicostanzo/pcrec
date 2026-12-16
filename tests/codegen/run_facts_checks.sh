@@ -4,6 +4,30 @@
 # §11.6).
 #
 # =========================================================================
+# [facts-groups] THE `group_offsets` FACT ([ENG-TDFA] U3, fixcap_design.md
+#    2.1-2.3, 4.5) AGAINST ORACLES IT SHARES NO SOURCE WITH
+# =========================================================================
+# (a) THE MANIFEST: `group_offsets_check.py` lists every row of the four
+#     committed manifest arms (census, gate, selftest, witness;
+#     docs/design/dfa_engine/dfa_captures/) and compares; the manifest is the
+#     model's output, oracle-checked against libpcre2. Each disagreement is
+#     NAMED in that file with its evidence; each arm's population is counted
+#     AND held to the literals below (GO_EXPECT, an independent source: a
+#     deleted manifest row is red, r240 F5), and every reason facts.h can
+#     list has a witness row (bar the file's NO_PRODUCER names).
+# (b) HAND ROWS, written here from design 2.1's text, one per sabotage row's
+#     site (S4546-S4551): the S/E spelling and its off-by-one, the
+#     alternation's unset path, the repeat's last-iteration offset, the utf8
+#     class's byte width (and the E2 invariance, which refuses the compile on
+#     a disagreement), the lookaround and start-reset reasons, and the
+#     ruled reason ORDER (r240 F1: path reasons before `width`/`repeated`,
+#     the outer construct's path reason winning).
+# (c) ROUTES of the delivered and {0}-call compositions (R-2: the listing
+#     cannot take a `.rxt` file; U4 asserts their listings): selfcall stays
+#     on the VM with 6 slots, zerocall is a DFA with 6 slots, zerocallplain a
+#     DFA with 2.
+#
+# =========================================================================
 # 1-2. WHO MAY REACH A DERIVATION (design §4.2.3)
 # =========================================================================
 # A consumer reads a pattern fact through `src/facts/facts.h`'s accessor. A
@@ -443,8 +467,13 @@ while IFS=$'\t' read -r _ enc pat wkinds wnull wadmit; do
 done < "$WORKDIR/e1w"
 # The bits are the rows of facts.h's `PF_KIND_ROWS` X-list (one `X(NAME,
 # "name")` row per bit since lane ic1bfix, 2026-10-26; the enum is generated
-# from it), so the population is counted off those rows.
-nbits="$(grep -cE '^[[:space:]]*X\([A-Z_]+,[[:space:]]*"' "$HDR")"
+# from it), so the population is counted off those rows — inside that
+# list's own `#define` alone, since facts.h holds other X-lists of the same
+# row shape (the `group_offsets` reasons, [ENG-TDFA] U3).
+nbits="$(awk '/^#define PF_KIND_ROWS\(X\)/ { on = 1 }
+              on && /^[[:space:]]*X\([A-Z_]+,[[:space:]]*"/ { n++ }
+              on && !/\\$/ { on = 0 }
+              END { print n + 0 }' "$HDR")"
 ncov="$(grep -v '^none$' "$WORKDIR/e1kinds" | LC_ALL=C sort -u | wc -l | tr -d ' ')"
 echo "REACH: $nwit E1 witness(es), $nlow under utf8 with a class the lowering rewrites; $ncov of $nbits PF_KIND_* bit(s) witnessed"
 if [ "$nwit" -eq 0 ] || [ "$nlow" -eq 0 ] || [ "$nbits" -eq 0 ]; then
@@ -1369,6 +1398,90 @@ if [ "$nah" -eq 0 ] || [ -n "$abad" ]; then
     bad "[facts-ahead] the stage-3 run or rule (1)'s default lists the wrong run:${abad:- no cell was read}"
 else
     ok "[facts-ahead] $nah cells: the default walk states stage-3 set positions the kit accepts and makes an equal-width all-branch alternation all (never an unequal one), each rule (1) cell beside its restore=alt twin"
+fi
+
+# ---- [facts-groups] (header above) ----
+GOCHK="$TREE/tests/codegen/group_offsets_check.py"
+# The manifest arms' row counts, pinned here: re-pin ON PURPOSE when a
+# manifest file gains or loses a row (r240 F5).
+GO_EXPECT="census=820,gate=43,unread=13,selftest=19,witness=8"
+if goout=$("$TIMEOUT_BIN" 600 python3 -I "$GOCHK" "$PCREC" "$TREE" --expect "$GO_EXPECT" 2>&1); then
+    ok "[facts-groups] manifest: $(printf '%s\n' "$goout" | tail -1)"
+else
+    printf '%s\n' "$goout" | head -20 >&2
+    bad "[facts-groups] the C group_offsets fact disagrees with the manifest: $(printf '%s\n' "$goout" | tail -1)"
+fi
+# ENC <TAB> PATTERN <TAB> VALUE, written by hand from fixcap_design.md 2.1.
+ngh=0; ghbad=
+while IFS=$'\t' read -r genc gpat gwant; do
+    [ -z "$gpat" ] && continue
+    ngh=$((ngh + 1))
+    ggot=$("$TIMEOUT_BIN" 60 "$PCREC" --features all -e "$genc" --emit-facts --pattern "$gpat" \
+               2>"$WORKDIR/gh_err" | awk -F'\t' '$2 == "group_offsets" { print $7 }')
+    [ "$ggot" = "$gwant" ] ||
+        ghbad="$ghbad [$genc] $gpat: want $gwant, got '${ggot}'$( [ -s "$WORKDIR/gh_err" ] && printf ' (%s)' "$(head -1 "$WORKDIR/gh_err")")"
+done <<'GHEOF'
+byte	foo(bar)	g1=S+3..S+6
+byte	^(ab)c	g1=S+0..S+2
+byte	x([a-z]*)	g1=S+1..E-0
+byte	(a)+b	g1=E-2..E-1
+byte	(?:(a)b){3}	g1=S+4..S+5
+byte	a(b|c)+d	g1=E-2..E-1
+byte	(a|bc)d	g1=S+0..E-1
+byte	(a)|b	g1=tracked(unset-path)
+byte	x(a)?y	g1=tracked(unset-path)
+byte	(a|bc)(d|ef)	g1=tracked(width);g2=tracked(width)
+byte	^(a?)(?2)$(?(DEFINE)(a))	g1=S+0..E-1;g2=dead
+byte	(?!(a))b	g1=tracked(lookaround)
+byte	(?=(a|bc))x	g1=tracked(lookaround)
+byte	(?=(a)|b)x	g1=tracked(lookaround)
+byte	a\K(b)	g1=tracked(start-reset)
+byte	(a)b\K	g1=tracked(start-reset)
+byte	(a)\1	g1=tracked(read)
+byte	abc	none
+utf8	x(é)y	g1=S+1..S+3
+utf8	([\x{80}-\x{7ff}])z	g1=S+0..S+2
+utf8	x(.)y	g1=S+1..E-1
+utf8	(a|\x{e9})+$	g1=tracked(width)
+utf8	(?i)k(a)y	g1=E-2..E-1
+GHEOF
+echo "REACH: $ngh [facts-groups] hand row(s)"
+if [ "$ngh" -lt 23 ] || [ -n "$ghbad" ]; then
+    bad "[facts-groups] hand rows ($ngh read):${ghbad:- fewer rows than written}"
+else
+    ok "[facts-groups] $ngh hand rows list the value design 2.1 gives, byte and utf8"
+fi
+# (c) routes: TARGET <TAB> FILE <TAB> ENGINE <TAB> NCAPS
+nrt=0; rtbad=
+while IFS=$'\t' read -r rt rf reng rnc; do
+    [ -z "$rt" ] && continue
+    nrt=$((nrt + 1))
+    rh="$WORKDIR/route_$rt"
+    if ! "$TIMEOUT_BIN" 120 "$PCREC" --features all "$TREE/tests/rxtsource/fixtures/$rf" \
+            --target "$rt" -o "$rh.c" >/dev/null 2>&1; then
+        rtbad="$rtbad $rt: did not compile"; continue
+    fi
+    up=$(printf '%s' "$rt" | tr '[:lower:]' '[:upper:]')
+    geng=$(cat "$rh.c" "$rh.h" 2>/dev/null | awk -v m="${up}_ENGINE" '$1 == "#define" && $2 == m { print $3; exit }')
+    gnc=$(cat "$rh.c" "$rh.h" 2>/dev/null | awk -v m="${up}_NCAPS" '$1 == "#define" && $2 == m { print $3; exit }')
+    [ "$geng" = "\"$reng\"" ] && [ "$gnc" = "$rnc" ] || rtbad="$rtbad $rt: want $reng/$rnc, got $geng/$gnc"
+    # zerocall: the delivered rows stay in the named-group table (design 4.5)
+    if [ "$rt" = zerocall ]; then
+        for nrow in '{ "s.kept", 4, 4, "piece" }' '{ "s.other", 5, 5, "piece" }'; do
+            grep -qF "$nrow" "$rh.c" "$rh.h" 2>/dev/null || rtbad="$rtbad zerocall: no row $nrow"
+        done
+    fi
+done <<'RTEOF'
+selfcall	deliver_forms.rxtin	vm	6
+sitecall	deliver_forms.rxtin	vm	6
+plaincall	deliver_forms.rxtin	dfa	2
+zerocall	deliver_zerocall.rxtin	dfa	6
+zerocallplain	deliver_zerocall.rxtin	dfa	2
+RTEOF
+if [ "$nrt" -ne 5 ] || [ -n "$rtbad" ]; then
+    bad "[facts-groups] composition routes ($nrt read):${rtbad:- fewer rows than written}"
+else
+    ok "[facts-groups] $nrt composition routes: the delivered call keeps the VM, the {0}-call is a DFA with every slot"
 fi
 
 echo "checks passed: $pass"
