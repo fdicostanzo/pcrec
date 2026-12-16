@@ -254,7 +254,7 @@ done
 # deleted emitter line and a lever that stopped reaching it both go red.
 # Sites: the VM entry check and the VM attempt loop's bound (`a(b|c)+d`, W=3),
 # and the DFA front check and `pf_close`'s block check (`cat|dog|...`, W=3).
-HBIN="${PCREC_HARNESS:-$ROOT_DIR/build/pcrec-harness}"   # the built harness beside the compiler under test
+HBIN="${PCREC_HARNESS:-$(dirname "$PCREC")/pcrec-harness}"   # the built harness beside the compiler under test
 if [ ! -x "$HBIN" ]; then
     bad "[1.3b] no pcrec-harness at $HBIN -- run \`make\` first"
 else

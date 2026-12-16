@@ -461,7 +461,7 @@ fi
 # (f)'s island row, `(?<=ab)\bc` -e utf8 --ucp refused naming the island's
 # exclusion, is the island-exclusion section below (R10).
 # ---------------------------------------------------------------------------
-HARN="${PCREC_HARNESS:-$ROOT_DIR/build/pcrec-harness}"
+HARN="${PCREC_HARNESS:-$(dirname "${PCREC:-$ROOT_DIR/build/pcrec}")/pcrec-harness}"
 lever_rows=0
 while read -r lpat lwant; do   # PATTERN WANT (no pattern holds a space)
     [ -n "$lpat" ] || continue

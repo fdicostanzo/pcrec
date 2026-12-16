@@ -12989,7 +12989,7 @@ static void cand_rows_selfcheck(void)
                 if (cand_rows[i].slot == (CandSlot)sl &&
                     (cand_rows[i].routes & CAND_ON(rt)))
                     last = &cand_rows[i];
-            if (!last || last->c.applies != cand_always || last->c.deny)
+            if (!last || last->c.applies != cand_always || pcrec_row_deniable(last->c.deny, last->c.xdeny))
                 cand_oracle_fail("table-not-total", cand_nodes[sl].name,
                                  CAND_ROUTE_NAME(rt), "selfcheck");
         }
@@ -13109,7 +13109,7 @@ static void cand_path_selfcheck(void)
                 /* Available BY CONSTRUCTION: an undeniable row whose
                  * predicate is always true, or is the availability test of
                  * needs this route always builds (or the asking row needs). */
-                if (!last || last->c.deny ||
+                if (!last || pcrec_row_deniable(last->c.deny, last->c.xdeny) ||
                     (last->c.applies != cand_always && last->c.applies != finish_available) ||
                     (last->needs[rt].mach & ~(always_built[rt] | ask[rt][h].mach)))
                     cand_oracle_fail("table-finish-not-total", CAND_ROUTE_NAME(rt),
@@ -13163,7 +13163,7 @@ static void cand_path_selfcheck(void)
                     if (cand_rows[i].slot == CAND_SLOT_RECOVER &&
                         (cand_rows[i].routes & CAND_ON(rt)) && cand_takes(&cand_rows[i], &q))
                         last = &cand_rows[i];
-                if (!last || last->c.deny || last->c.applies != cand_always ||
+                if (!last || pcrec_row_deniable(last->c.deny, last->c.xdeny) || last->c.applies != cand_always ||
                     (last->needs[rt].mach & ~always_built[rt]))
                     cand_oracle_fail("table-recover-not-total", CAND_ROUTE_NAME(rt),
                                      cand_hand_alias(CAND_SLOT_RECOVER, lr->u.locate.recover),

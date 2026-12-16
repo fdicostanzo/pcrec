@@ -41,7 +41,7 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 export PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
-export PCREC_HARNESS="${PCREC_HARNESS:-$ROOT_DIR/build/pcrec-harness}"
+export PCREC_HARNESS="${PCREC_HARNESS:-$(dirname "$PCREC")/pcrec-harness}"
 export CC="${CC:-gcc}"
 export CARD_ROOT="$ROOT_DIR"
 WORK="$(mktemp -d "${TMPDIR:-/var/tmp}/card_plt_self.XXXXXX")"

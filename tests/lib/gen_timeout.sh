@@ -228,7 +228,7 @@ pcrec_run() {
     # [FLAG-DEMOTE] (D195) A LEVER NAMES ITS BINARY: a `--harness=` spelling
     # is accepted only by pcrec-harness (the same libpcrec, a superset CLI),
     # so a call that passes one to a `pcrec` binary runs its sibling
-    # pcrec-harness instead ($PCREC_HARNESS overrides its path). One rule for
+    # pcrec-harness instead (the sibling always wins; an inherited $PCREC_HARNESS is not read). One rule for
     # every pcrec_run site; a call site spells the lever and nothing else. A
     # check that the SHIPPED binary refuses a lever calls it without pcrec_run.
     # The rule itself is tests/lib/lever_bin.sh's, shared with pcrec_lever.
