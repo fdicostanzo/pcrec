@@ -34,3 +34,4 @@ No src/, cli/, lib/, memfn/ edits.
 ## STATE AT HANDOFF
 Committed on lane/armctl. Rulings file docs/dev/lanes/armctl_rulings.md was
 empty at read time; no R-n applied. Nothing owed.
+OWED: none
