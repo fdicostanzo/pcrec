@@ -74,7 +74,7 @@ SAB_DOC_FIGURE='Validated by plant at landing (docs/dev/lanes/r4cchecks_report.m
 SAB_REACH='grep -q "^_Static_assert(PCREC_WSTMT_POS <= MF_RANK_MAX && PCREC_WSTMT_POS <= MF_MAX_TERM,\$" "$TREE/src/gen/memfn_sites.h" && grep -q "^#define MF_MAX_TERM 32\$" "$TREE/memfn/include/memfn.h" && grep -q "^#define PCREC_WSTMT_POS   32\$" "$TREE/src/gen/memfn_sites.h" && echo REACH-WSTMT-TERM-BOUND'
 SAB_REACH_EXPECT='REACH-WSTMT-TERM-BOUND'
 SAB_EXPECT=BUILD-REFUSED   # [covtri1119] designed: memfn_sites.h's covs2fix-F3 _Static_assert (PCREC_WSTMT_POS <= MF_MAX_TERM) refuses the build
-SAB_REFUSAL_RE='static assertion failed'
+SAB_REFUSAL_RE='static assertion failed: "pcrec.*non-cover window statement bound exceeds the kit'
 SAB_COUNT=1
 SAB_BEFORE='#define MF_MAX_TERM 32'
 SAB_AFTER='#define MF_MAX_TERM 31 /* SABOTAGE S526 */'
