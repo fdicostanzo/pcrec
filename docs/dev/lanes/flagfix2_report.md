@@ -75,3 +75,5 @@ cloud/main/ubsan/flagfix2, cloud/main/axes/flagfix2, cloud/main/mechrows/flagfix
 Last ruling applied: none (the rulings file was empty). Branch lane/flagfix2, worktree clean after the report commit.
 Not done: F9, F10, F19 (manager); the kit `options.def` request (F12); G6 arms of emit_sweep not re-run (no change to the
 normalizer). Box used only before 06:45.
+
+OWED: none
