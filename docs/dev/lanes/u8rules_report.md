@@ -7,7 +7,7 @@ STATE: PARTIAL. The K189 witnesses and the prototype are done and read directly.
 - On today's main the K189 shape is live on the DEFAULT route: `(?<=é)x -e utf8 --features lookaround` emits a handoff `memchr(...,120,...)` and then a restart loop `memchr(...,195,...)` (BASE). The census's "product lever" no longer exists: `harness_levers.def` records that the `product` row was retired at [CHECKERS] U3 step 4c, so `--harness=product` is now "unknown option" and the default build IS the product route. One route is swept.
 - G1 alone (repertoire-uniform, = u8census T1) does NOT fix K189 at 2%/10%/30% for Latin-1 or Cyrillic leads (C3 = 0.0008/0.0033/0.0069%, rarer than 'x' at 0.093/0.071/0.039%); at 10% it makes `(?<=é)x` worse (handoff dropped, only 195 scanned). It fixes CJK/emoji/ligature leads (E3, F0 are heavy in a repertoire count) at 10% and 30%.
 - G1+G2 (lead raised to the max continuation it can begin) fixes all six sibling witnesses at all three shares: every one scans `120` (x) in handoff and loop. G2 is what does the work; C3 rises to 0.11/0.40/0.72% of the table.
-- G1+G2+P and G1+T1+P also give the fixed scan on the witnesses; P alone (on the T1 table) fixes all six at all shares, so for single-character witnesses P and G2 are each sufficient.
+- G1+G2+P also gives the fixed scan on the witnesses; P alone (on the T1 table) fixes all six at all shares, so for single-character witnesses P and G2 are each sufficient.
 - No answer changed in any witness (only scan bytes). The stop rule is untouched; the sweep job compiles only, and the full-population answer check is not part of it (see Owed runs: movers are emitted-C differences, not match answers; a prototype that only changes the byte-rate table cannot change what a pattern matches, since the rate feeds only choices).
 
 ## Rules as written
@@ -41,9 +41,9 @@ Scan bytes read from the emitted C (handoff, then restart loop; `120` = 'x'; def
 | `(?<=[éè])x` (class, non-ASCII members) | 120 195 | 195 | 195 | 195 | 120 120 | 120 120 | 120 120 |
 | `(?<=😀)x` | 120 240 | 120 120 | 120 120 | 120 120 | 120 120 | 120 120 | 120 120 |
 | `(?i)(?<=é)x` (caseless) | - | - | - | - | - | - | - |
-| `(?<=é)xy+` (control, ASCII-rarer byte) | 121 | 120 | 120 | - | 120 | 120 | - |
+| `(?<=é)xy+` (control) | 121 | not run | 120 | not run | not run (10%: 120) | not run (10%: 120) | 120 |
 
-(`(?<=é)xy+` BASE scans `121` = 'y'; under the tables it scans `120`: an ASCII-only pattern whose pick moves because a rate is now served, the u8census "second band". The last two cells were read at shares not run for that row where marked `-`; only 10% was run for that control.) T1 at 2% and 30%: lead C3/D0 never exceed 'x'. K189 is FIXED by G2 alone (Latin-1, Cyrillic, class members, CJK, ligature, emoji) and by P alone on the repertoire table; P cannot see the caseless case and G2 does not need to (no scan is emitted there in any arm).
+(`(?<=é)xy+` BASE scans `121` = 'y'; under the tables it scans `120`: an ASCII-only pattern whose pick moves because a rate is now served, the u8census "second band". Only the 10% arms were run for that control row.) T1 at 2% and 30%: lead C3/D0 never exceed 'x'. K189 is FIXED by G2 alone (Latin-1, Cyrillic, class members, CJK, ligature, emoji) and by P alone on the repertoire table; P cannot see the caseless case and G2 does not need to (no scan is emitted there in any arm).
 
 ## Movers
 
