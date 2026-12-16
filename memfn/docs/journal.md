@@ -5267,3 +5267,5 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - The qs WM x1.045 loss holds on Linux (1.049/1.045), and N, R16 and R32 win there (0.97-0.98).
   - Consequence for the design: crossovers are per-TARGET parameters (a libc-memchr-strength fact), never one constant.
   - eq/at :bench rows on Linux time an early exit (0 matches, no census calls): excluded.
+- 2026-12-16 09:0x: 200-kit-s3061bt GREEN but did NOT reproduce. Run alone (G2P_REC_WALL=60), the S3061 plant is DETECTED normally (W-K1b, site 428), with no RECORDER-WALL line and no backtrace. Main's full mech on its flag branch (no fix) still shows S3061 ANOMALY, so the stall appears only under the mech matrix's load. Kit call (proposed to main): close the backtrace hunt and keep "S3061 recorder stall under mech load, bounded by s3061fix's wall" as an open kit defect. Revisit only if a RECORDER-WALL line appears in a mech run after PR #6 lands.
+- 2026-12-16: K187+S3061 delivered: lane/memfn-fix1215 @ ba5bb6d36, PR #6; main lands it after [FLAG-DEMOTE]. 210-kit-legbase reproduced all 3 leg reds at the pre-K187 base.
