@@ -303,32 +303,74 @@ For main to commit (the lane does not edit decisions.md or plan.md):
 
 ## Cloud runs
 
-None dispatched by this lane yet. Every `scripts/cloudrun` push was blocked
-by the pre-push hook: `make strict` needs a fresh `build/`, and local builds
-are barred 20:00-01:00. The C2 tip's test run (49685665526) was main's.
+This lane dispatched none. Pushing a `scripts/cloudrun` ref runs the pre-push
+`make strict`, which needs a fresh `build/`. Local builds are barred from
+20:00 to 01:00. Main's own run on the C2 tip was test 49685665526.
+
+Per R-8, the cloud dispatch belongs to the box job
+`150-main-flagbuild2-validate`. It runs only if every local gate is green.
+Its branches will be:
+- `cloud/main/<kind>/flagbuild2` for the full suite: test, axes, ubsan,
+  asan, mech and recidentity, all at ref 6ca31bc66;
+- `cloud/main/mechrows/flagbuild2-rows1.rows.*` and `-rows2.rows.*` for the
+  rows, 47 in all: the 15 added rows S4577-S4591 and the 32 modified or
+  re-anchored rows.
+
+The job appends its `git ls-remote origin 'refs/heads/cloud/main/*/flagbuild2*'`
+proof to its VERDICT file. None of these runs had been dispatched when this
+report was written.
 
 ## STATE AT HANDOFF
 
-STATE: C2..C6 committed (tip 33ba9b41e). The last ruling applied is R-7.
-Validation owed, in order, from 01:00 (nice, -j2):
+STATE: PARTIAL delivery (R-8). The last ruling applied is R-8.
 
-1. Build each of C3, C4, C5 and C6 in turn (`make` into a scratch build dir
-   per commit), then run `make strict` on the tip.
-2. Default identity, parent vs commit, byte and utf8, for C4, C5 and C6.
-3. Two-binary arms: C3 (4 axes), C4 (7), C5 (3).
-4. Suites on the tip:
-   - prechecks, facts_checks, registry (re-measure the axes pin),
-     check_sab_reach_arms, K37 census, gen_timeout_tests;
-   - search_pinned, start_landing, anchored_match/diff, rev_end, b3 endmark,
-     landmark_walk, nomatch_caps, resource, uprops;
-   - ctxnode, tune_dial, clspack, wordctx/recursion identity, product_emit,
-     memfn rows/presence, runcmp;
-   - `scripts/tests/emit_sweep.py.test`.
-5. R-6/R-7 witnesses (plans above), or UNREACHED with reasons.
-6. Owed cloud runs:
-   - `scripts/cloudrun --suite --owner main --name flagbuild2 --ref <tip>`;
-   - mechrows over S4577-S4591 plus the re-aimed or re-anchored rows: S295,
-     S741, S810, S220, S227, S890, S431, S393, S571, S267, S342, S570, S126,
-     S4423, S4430, S3966, S4567, S596. Dry-run first.
-   - Prove each with
-     `git ls-remote origin 'refs/heads/cloud/main/*/flagbuild2*'`.
+- **Clean green point:** C2, e2477bc2a.
+- **Committed but unvalidated:** C3 9d8d1d4c2, 1a5bbbc50, C4 82c22ca75,
+  C5 ac5aae12e, C6 33ba9b41e, and the report commits. C3's default identity
+  is 0 movers.
+- **Code tip:** 6ca31bc66. The commits after it touch only the report.
+
+OWED: main-flagbuild2-validate (boxqueue key; job copy
+`$PCREC_TMPDIR/scratch/flagbuild2/job_validate.sh`; not-before
+2026-12-16T01:00, cap 2 h, nice -j2). Verdicts go to
+`$PCREC_TMPDIR/scratch/flagbuild2/job/VERDICT` and `SUMMARY`. The job works
+PER COMMIT, one git-archive tree for each of C2..C6:
+- builds each tree, then builds the tip in this worktree and runs
+  `make strict`;
+- default identity, parent vs commit, byte and utf8, for c3/c2, r5/c3,
+  c4/r5, c5/c4 and c6/c5;
+- two-binary lever arms per batch: C3 4 axes, C4 7, C5 3, byte and utf8;
+- 38 emit_sweep runs in all, at `--every 6 --jobs 2`, three streams each.
+  The sample is every 6th pattern, not every 3rd, to fit the 2 h cap.
+- If everything is green, it dispatches the cloud suite and both mechrows
+  runs; if anything is red, it stops before the cloud.
+
+**Owed to the NEXT lane (not in the job):**
+
+1. The local suites that the cloud suite does not stand in for. The cloud
+   suite runs make test, axes, the sanitizers, mech and recidentity, which
+   covers them. The axes registry coverage pin (281 at C3) is re-measured
+   there.
+2. **R-7, witness for S4569 (fit selector).** It must reach
+   `fit_premul_applies`' xdeny read and read an output that moves:
+   - Pattern: an over-cap DFA attempt (small `--size-cap`) under a premul
+     denial. Run it twice: once with the lever `--harness=no-premul-table`
+     and once with the dial at `--tune=-2`.
+   - With the plant, one extra no-op `drop-premul` retry fires.
+   - The witness reads the fallback trace (a `PCREC_CAND_TRACE` build,
+     `tests/codegen/run_fallback_table.sh`): the record names `drop-premul`.
+     Where no later fired row carries a cell, it reads `<PREFIX>_ENGINE_SEL`
+     instead.
+   - Control: without the denial, `drop-premul` does fire.
+3. **R-6, witness for S4570 (compound part).** It must reach the part
+   compile's `.xdeny` in compound.c:
+   - A compound artifact under a lever whose part contains what the lever
+     denies. Examples: `--harness=no-alt-island` with an island in a VM part,
+     or `--harness=no-premul-table` with a DFA part carrying premul tables.
+   - Or r241 F11's form: a part over cap under a ladder-written key.
+   - The compound under the lever must differ from the default (K35) and
+     equal a part-by-part build under the same lever.
+   - If no compound part can carry the denied form, record the row
+     UNREACHED with that reason and remove it from the active set.
+   - The site is never re-aimed.
+4. The bench inbox item, sent at the landing sha (main).
