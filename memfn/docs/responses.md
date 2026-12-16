@@ -4000,3 +4000,8 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
   - Linux box: 210-kit-fix1215legs had 5 of 8 ok. Its 3 reds reproduce identically at the pre-K187 base (210-kit-legbase, 7e62eefe3), so none is this branch's.
   - Of those reds: arm control is FIXED here (armctl); cards c6selftest is a pre-existing kit defect (filed above); memgate's rungs message flip is main's.
   - OPEN: the S3061 spin's root cause (200-kit-s3061bt).
+
+- **DEFECT (kit, open, bounded): S3061 recorder stall under mech load** (2026-12-16; agreed with main).
+  - Inside the mech matrix, the g2pres recorder can stall on the S3061 plant on x86. s3061fix's wall (G2P_REC_WALL) bounds it, and the run is scored from its FAIL lines or reported as ANOMALY.
+  - Run alone (200-kit-s3061bt, 2026-12-16), the plant is DETECTED normally and the stall does not reproduce, so the root cause is UNNAMED.
+  - Revisit trigger: a RECORDER-WALL line in a mech run on a green tree after PR #6 lands. No box jobs until then.
