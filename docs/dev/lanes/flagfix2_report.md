@@ -65,7 +65,10 @@ The 08:00 re-run is not needed: no code changed after these runs except the fina
 
 ## Cloud runs
 
-See the section written at the end of this lane (branches proven with `git ls-remote`).
+Dispatched at 24b826e08 (the sha before this section's own commit; only this report differs), owner main, proven by
+`git ls-remote origin 'refs/heads/cloud/main/*/flagfix2*'`: cloud/main/test/flagfix2, cloud/main/asan/flagfix2,
+cloud/main/ubsan/flagfix2, cloud/main/axes/flagfix2, cloud/main/mechrows/flagfix2-rows.rows.S4600_S295_S4569_S4570_S4571_S2910_S526_S1186_S1187_S3261_S3262_S4574_S4575_S4576
+(every row added or touched, plus the BUILD-REFUSED rows). Verdicts arrive as CLOUD-DONE; not waited on.
 
 ## STATE AT HANDOFF
 
