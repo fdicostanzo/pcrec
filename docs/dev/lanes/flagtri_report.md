@@ -237,7 +237,7 @@ empty at every re-read).
   are the owed proof.
 - The only map change is the declared line class.
 
-OWED:
+OWED: none by this lane. Queued and dispatched runs whose verdicts the manager reads:
 - `150-main-flagtri-sweeps` (above), read from `$S/job/SWEEPS`.
 - The cloud verdicts of suite `flagtri` and mechrows `flagtri-rows`, read
   with `gh run list --branch cloud/main/<kind>/flagtri...`.
