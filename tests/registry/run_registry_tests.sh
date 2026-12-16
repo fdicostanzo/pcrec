@@ -468,7 +468,7 @@ fi
 # number below comes from the run). Axis J (`search-start`, the START-PINNED
 # SEARCH) contributes +5, which is axis G's own shape at [ENG-ABS]: two
 # CANDIDATE rows join the per-row sweep (`pinned`, `reverse-pass`), the
-# `PCREC_NO_START_PINNED` bit-22 heading and the `-fno-start-pinned`
+# `PCREC_NO_START_PINNED` bit-22 heading and the `--harness=no-start-pinned`
 # cli/main.c pairing are asserted ONCE on the candidate that owns the flag
 # (three checks, the shape ruling R1 gave `scan-edge`), and `RX_DFA_START`
 # gains its own value-set PAIR (dump->spec, spec->dump) beside the seven

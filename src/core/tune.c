@@ -36,7 +36,7 @@
  * can differ from one built with no flag at all. That is an acceptance cell
  * (`tests/codegen/run_tune_dial.sh` section 1) rather than a promise.
  *
- * WHAT IS DELIBERATELY ABSENT. `-fno-anchored-dfa` — the largest size lever
+ * WHAT IS DELIBERATELY ABSENT. `--harness=no-anchored-dfa` — the largest size lever
  * the dial has — is NOT in the `min-size` row. Its penalty is a
  * three-population distribution (1.161x / 1.986x / 2.114x,
  * docs/dev/opt2_anchored_match_measurement.md) whose WORST population is

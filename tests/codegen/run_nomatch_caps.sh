@@ -26,7 +26,7 @@
 #      attempt, empty, and [OPT-REVEND]'s rev-end walk) — the forms whose
 #      success sites (since [START-LANDING] one success-site emitter)
 #      each carry their own copy of the fill. Run on four routes: auto,
-#      --engine=vm, -fno-anchored-dfa (the search-filter `_match`), and
+#      --engine=vm, --harness=no-anchored-dfa (the search-filter `_match`), and
 #      -e utf8 (the startpos guard's -7 refusal is another negative return).
 #   C  every STRIDE-th distinct capture-bearing corpus `pattern` line, on
 #      auto and --engine=vm — the VM, the hybrid and the ordinary DFA sites.
@@ -40,7 +40,7 @@
 #
 # FAILING DIRECTION: sabotage S439 re-plants the fill at the search entry
 # (the pre-K78 placement). On the pre-fix compiler the witnesses' auto,
-# -fno-anchored-dfa and utf8 routes are red (docs/dev/lanes/k78_report.md).
+# --harness=no-anchored-dfa and utf8 routes are red (docs/dev/lanes/k78_report.md).
 #
 # Output: PASS:/FAIL: lines and the `checks passed:`/`checks failed:` trailer.
 # Usage: bash tests/codegen/run_nomatch_caps.sh   (NOMATCH_STRIDE=N to resize C)
@@ -51,6 +51,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"
+. "$ROOT_DIR/tests/lib/gen_timeout.sh"   # [K37] pcrec_run (its lever rule)
 CC="${CC:-}"
 . "$ROOT_DIR/tests/lib/cc_resolve.sh"
 [ -n "$CC" ] || CC="gcc"
@@ -67,11 +68,11 @@ if [ "${1:-}" = "--one" ]; then
     flags=(--features all)
     case "$route" in
         vm)    flags+=(--engine=vm) ;;
-        nfad)  flags+=(-fno-anchored-dfa) ;;
+        nfad)  flags+=(--harness=no-anchored-dfa) ;;
         utf8)  flags+=(-e utf8) ;;
     esac
     stamp() { sed -n "s/^#define RX_$1 \"\{0,1\}\([^\"]*\)\"\{0,1\}\$/\1/p" "$d/a.c" "$d/a.h" | head -1; }
-    if ! "$TIMEOUT_BIN" 60 "$PCREC" "${flags[@]}" -p rx -o "$d/a.c" --pattern "$pat" > "$d/err" 2>&1; then
+    if ! pcrec_run "$PCREC" "${flags[@]}" -p rx -o "$d/a.c" --pattern "$pat" > "$d/err" 2>&1; then
         printf '%s\t%s\trefused\t-\t-\t-\t-\t0\t0\t0\t0\n' "$idx" "$route"; exit 0
     fi
     eng="$(stamp ENGINE)"; nc="$(stamp NCAPS)"

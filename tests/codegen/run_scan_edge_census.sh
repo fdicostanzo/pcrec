@@ -186,7 +186,7 @@ for row in "${MANIFEST[@]}"; do
     # fixed-width or one-character row (`foo\B`, `[0-9]{3}\z`) recovers its
     # start without the REVERSE machine whose edges it counts, so both new
     # RECOVER rows are denied too (byte-identical where they do not apply).
-    if ! pcrec_run "$PCREC" -p rx --features all -fcomments $COVER_DENY -fno-rev-end -fno-start-width -fno-start-landing -o "$TMP/a.c" --pattern "$pat" >"$TMP/err" 2>&1; then
+    if ! pcrec_run "$PCREC" -p rx --features all -fcomments $COVER_DENY -fno-rev-end --harness=no-start-width --harness=no-start-landing -o "$TMP/a.c" --pattern "$pat" >"$TMP/err" 2>&1; then
         bad "'$pat' failed to compile: $(head -1 "$TMP/err")"
         continue
     fi
@@ -365,7 +365,7 @@ for row in "${VEDGE[@]}"; do
         continue
     fi
     for deny in "" --harness=no-view-edge; do
-        if ! pcrec_run "$PCREC" -p rx --features all -fcomments $COVER_DENY -fno-rev-end -fno-start-width -fno-start-landing $deny -o "$TMP/v.c" --pattern "$pat" >"$TMP/err" 2>&1; then
+        if ! pcrec_run "$PCREC" -p rx --features all -fcomments $COVER_DENY -fno-rev-end --harness=no-start-width --harness=no-start-landing $deny -o "$TMP/v.c" --pattern "$pat" >"$TMP/err" 2>&1; then
             bad "'$pat' $deny failed to compile: $(head -1 "$TMP/err")"
             continue
         fi

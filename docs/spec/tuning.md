@@ -19,18 +19,18 @@
   - [§2.12](#s2-12) `-fno-tiered-entry` — `PCREC_NO_TIERED_ENTRY` (bit 14)
   - [§2.13](#s2-13) premul-table (internal key x0)
   - [§2.14](#s2-14) `-fno-offset-skip` — `PCREC_NO_OFFSET_SKIP` (bit 16)
-  - [§2.15](#s2-15) `-fno-anchored-dfa` — `PCREC_NO_ANCHORED_DFA` (bit 17)
+  - [§2.15](#s2-15) anchored-dfa (internal key x10)
   - [§2.16](#s2-16) `-fno-size-term` — `PCREC_NO_SIZE_TERM` (bit 18)
   - [§2.17](#s2-17) `-fno-prefilter-collapse` / `-fprefilter-collapse` — `PCREC_NO_PREFILTER_COLLAPSE` (bit 19) / `PCREC_FORCE_PREFILTER_COLLAPSE` (bit 20)
   - [§2.18](#s2-18) `-fno-scan-edge` — `PCREC_NO_SCAN_EDGE` (bit 21)
-  - [§2.19](#s2-19) `-fno-start-pinned` — `PCREC_NO_START_PINNED` (bit 22)
+  - [§2.19](#s2-19) start-pinned (internal key x11)
   - [§2.20](#s2-20) alt-island (internal key x1)
   - [§2.21](#s2-21) `--vm-entry-shape=N` — the VM entry chain's shape
   - [§2.22](#s2-22) `-fno-cls-fold` — `PCREC_NO_CLS_FOLD` (bit 24)
   - [§2.23](#s2-23) `-fno-startpos-guard` / `-fstartpos-guard=align` — `PCREC_NO_STARTPOS_GUARD` (bit 25) / `PCREC_FORCE_STARTPOS_ALIGN` (bit 40)
   - [§2.24](#s2-24) `-fno-comments` / `-fcomments` — `PCREC_NO_COMMENTS` (bit 26), `PCREC_FORCE_COMMENTS` (bit 27)
-  - [§2.25](#s2-25) `-fno-vm-anchor-bound` — `PCREC_NO_VM_ANCHOR_BOUND` (bit 28)
-  - [§2.26](#s2-26) `-fno-end-window` — `PCREC_NO_END_WINDOW` (bit 29)
+  - [§2.25](#s2-25) vm-anchor-bound (internal key x15)
+  - [§2.26](#s2-26) end-window (internal key x16)
   - [§2.27](#s2-27) `-fno-req-byte` — `PCREC_NO_REQ_BYTE` (bit 30)
   - [§2.28](#s2-28) `-fno-req-run` — `PCREC_NO_REQ_RUN` (bit 31)
   - [§2.29](#s2-29) The pre-checks' ADMISSION — `<PREFIX>_REQ_WHY`, the `req-admit` table
@@ -51,9 +51,9 @@
   - [§2.44](#s2-44) poss-ctx-follow (internal key x8)
   - [§2.45](#s2-45) poss-bref-first (internal key x9)
   - [§2.46](#s2-46) `-fno-rev-end` — `PCREC_NO_REV_END` (bit 52)
-  - [§2.47](#s2-47) `-fno-start-width` — `PCREC_NO_START_WIDTH` (bit 53)
-  - [§2.48](#s2-48) `-fno-start-landing` — `PCREC_NO_START_LANDING` (bit 54)
-  - [§2.50](#s2-50) `-fno-rev-end-onewalk` — `PCREC_NO_REV_END_ONEWALK` (bit 56)
+  - [§2.47](#s2-47) start-width (internal key x12)
+  - [§2.48](#s2-48) start-landing (internal key x13)
+  - [§2.50](#s2-50) rev-end-onewalk (internal key x14)
   - [§2.51](#s2-51) `--part-layout=CLASS:V` — the parts' layout, per class
   - [§2.52](#s2-52) `--part-inline-rank=R` — the parts' inline threshold
   - [§2.53](#s2-53) `--part-residual=V` — the layout of every other part
@@ -126,18 +126,18 @@
 | 2.12 | `-fno-tiered-entry` | 14 | on | answer-identical | masked | `<PREFIX>_FAST_FRAMES`, `<PREFIX>_FAST_TRAIL` |
 | 2.13 | test-only lever (premul-table) | x0 | on | answer-identical | — | `<PREFIX>_DFA_TABLE` |
 | 2.14 | `-fno-offset-skip` | 16 | on | answer-identical | masked | `<PREFIX>_DFA_PREFILTER`, `<PREFIX>_DFA_PREFILTER_OFFSETS` |
-| 2.15 | `-fno-anchored-dfa` | 17 | on | answer-identical | masked | `<PREFIX>_DFA_MATCH` |
+| 2.15 | test-only lever (anchored-dfa) | x10 | on | answer-identical | — | `<PREFIX>_DFA_MATCH` |
 | 2.16 | `-fno-size-term` | 18 | on | answer-identical | masked | `<PREFIX>_UNROLL_K_WHY` |
 | 2.17 | `-fno-prefilter-collapse` / `-fprefilter-collapse` | 19 / 20 | neither | answer-identical | masked | `<PREFIX>_VM_PREFILTER_LANG`, `<PREFIX>_VM_PREFILTER_LANG_WHY` |
 | 2.18 | `-fno-scan-edge` | 21 | on | answer-identical | masked | `<PREFIX>_DFA_SCAN_EDGE` |
-| 2.19 | `-fno-start-pinned` | 22 | on | answer-identical | masked | `<PREFIX>_DFA_START` |
+| 2.19 | test-only lever (start-pinned) | x11 | on | answer-identical | — | `<PREFIX>_DFA_START` |
 | 2.20 | test-only lever (alt-island) | x1 | on | answer-identical | — | `<PREFIX>_VM_ALT_ISLANDS` |
 | 2.21 | `--vm-entry-shape=N` | — | `0` (auto) | answer-identical | — | `<PREFIX>_VM_ENTRY_SHAPE`, `<PREFIX>_VM_PROGRAM_BYTES` |
 | 2.22 | `-fno-cls-fold` | 24 | on | answer-identical | masked | `<PREFIX>_VM_CLS_FOLDS`, `<PREFIX>_DFA_SCAN_EDGE` |
 | 2.23 | `-fno-startpos-guard` / `-fstartpos-guard=align` | 25 / 40 | guarded | contract | kept, masked under `byte` | `<PREFIX>_STARTPOS_GUARD` |
 | 2.24 | `-fno-comments` / `-fcomments` | 26 / 27 | essential comments only | rendering | masked | none |
-| 2.25 | `-fno-vm-anchor-bound` | 28 | on | answer-identical | masked | `<PREFIX>_VM_START` |
-| 2.26 | `-fno-end-window` | 29 | on | answer-identical | masked | `<PREFIX>_END_WINDOW` |
+| 2.25 | test-only lever (vm-anchor-bound) | x15 | on | answer-identical | — | `<PREFIX>_VM_START` |
+| 2.26 | test-only lever (end-window) | x16 | on | answer-identical | — | `<PREFIX>_END_WINDOW` |
 | 2.27 | `-fno-req-byte` | 30 | on | answer-identical | masked | `<PREFIX>_REQ_BYTE` |
 | 2.28 | `-fno-req-run` | 31 | on | answer-identical | masked | `<PREFIX>_REQ_RUN` |
 | 2.29 | (no flag: the pre-check admission) | — | — | — | — | `<PREFIX>_REQ_WHY` |
@@ -158,8 +158,8 @@
 | 2.44 | test-only lever (poss-ctx-follow) | x8 | on | engine-selecting | — | `<PREFIX>_VM_POSS_ARMS` |
 | 2.45 | test-only lever (poss-bref-first) | x9 | on | answer-identical | — | `<PREFIX>_VM_POSS_ARMS` |
 | 2.46 | `-fno-rev-end` | 52 | on | answer-identical | masked | `<PREFIX>_DFA_SCAN` |
-| 2.47 | `-fno-start-width` | 53 | on | answer-identical | masked | `<PREFIX>_DFA_START` |
-| 2.48 | `-fno-start-landing` | 54 | on | answer-identical | masked | `<PREFIX>_DFA_START` |
+| 2.47 | test-only lever (start-width) | x12 | on | answer-identical | — | `<PREFIX>_DFA_START` |
+| 2.48 | test-only lever (start-landing) | x13 | on | answer-identical | — | `<PREFIX>_DFA_START` |
 | 2.51 | `--part-layout=CLASS:V` | — | unset (`auto`) | answer-identical | — | `<PREFIX>_PART_LAYOUT` |
 | 2.52 | `--part-inline-rank=R` | — | unset (`none`) | answer-identical | — | `<PREFIX>_PART_LAYOUT`, `<PREFIX>_PART_LAYOUT_WHY` |
 | 2.53 | `--part-residual=V` | — | unset (`auto`) | answer-identical | — | `<PREFIX>_PART_LAYOUT` |
@@ -344,15 +344,15 @@
 <a id="s2-14-p4"></a>[2.14¶4] **Dial:** no cell: flat, below the dial's materiality bar (§5.4).
 
 <a id="s2-15"></a>
-### 2.15 `-fno-anchored-dfa` — `PCREC_NO_ANCHORED_DFA` (bit 17)
+### 2.15 anchored-dfa (internal key x10)
 
-<a id="s2-15-p1"></a>[2.15¶1] **Denies** the ANCHORED MACHINE behind `<prefix>_match` and `<prefix>_match_caps` on a DFA artifact. With the axis on, the artifact carries a third machine — the same subset construction over the same NFA, rooted at the pattern's own first state instead of the start-anywhere self-loop — and runs it forward from `ctx->pos`, with no reverse pass and no candidate skip. Denied, those entries run the artifact's unanchored search and reject a match whose start is not `ctx->pos`, and no third machine is built; the landmark walk (§2.54), which runs the anchored machine once at each start it locates, is declined with it. Default: on, subject to the selection below. ANSWER-IDENTICAL (`match_api.md` §3.2; the argument is `docs/design/dfa_engine/anchored_match_unwrapped.md` §3), masked out of `rx_info.flags`. Deny-only.
+<a id="s2-15-p1"></a>[2.15¶1] **Denies** the ANCHORED MACHINE behind `<prefix>_match` and `<prefix>_match_caps` on a DFA artifact. With the axis on, the artifact carries a third machine — the same subset construction over the same NFA, rooted at the pattern's own first state instead of the start-anywhere self-loop — and runs it forward from `ctx->pos`, with no reverse pass and no candidate skip. Denied, those entries run the artifact's unanchored search and reject a match whose start is not `ctx->pos`, and no third machine is built; the landmark walk (§2.54), which runs the anchored machine once at each start it locates, is declined with it. Default: on, subject to the selection below. ANSWER-IDENTICAL (`match_api.md` §3.2; the argument is `docs/design/dfa_engine/anchored_match_unwrapped.md` §3). The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. Deny-only.
 
 <a id="s2-15-p2"></a>[2.15¶2] **The selection is not this flag.** The anchored form needs the one-pass unanchored DFA engine (a `^`- or `\G`-bearing pattern runs on the per-start `attempt` scan and keeps the search-filter form), an artifact that is not the empty engine, and an anchored machine that builds inside the DFA caps (`PCREC_ANCHORED_MAX_STATES`, and the shared caps after the mandatory machines are built). A machine over a cap declines the form; it never refuses a pattern.
 
 <a id="s2-15-p3"></a>[2.15¶3] **The stamp** is `<PREFIX>_DFA_MATCH`, `"unwrapped"`, `"search-filter"` or, on the empty engine, `"nomatch"` (`<prefix>_match` returns no match without a scan), mirrored at run time by `rx_info.match_form` (§3). On `^foo` the selection declines without the flag (`RX_DFA_SCAN "attempt"`, `RX_DFA_MATCH "search-filter"`). Denying it can also move `<PREFIX>_DFA_SCAN` off `"landmark-walk"` (§2.54).
 
-<a id="s2-15-p4"></a>[2.15¶4] **pcrec may set this axis itself on a size-cap refusal.** The anchored machine is optional, but its bytes count toward the emitted-size caps. On a size-cap refusal with the machine present, the ladder's `drop-anchored` rung (`limits.md` §8.4) drops it and re-emits; the artifact is the one this flag produces plus `<PREFIX>_ENGINE_SEL "size-cap-retry"`, which tells "pcrec dropped it to fit" apart from "the caller passed the flag" (`"selected"`). It is asked after the `drop-landmark-walk` rung (§2.54¶5), which keeps the machine. If the cap still refuses, §2.13's `drop-premul` rung follows; an artifact whose retry fired both reads `RX_DFA_MATCH "search-filter"` and `RX_DFA_TABLE` off `"premultiplied"`. Passing the flag still denies the machine unconditionally. The rung is skipped where the drop would add a machine (`limits.md` §8.4¶2a).
+<a id="s2-15-p4"></a>[2.15¶4] **pcrec may set this axis itself on a size-cap refusal.** The anchored machine is optional, but its bytes count toward the emitted-size caps. On a size-cap refusal with the machine present, the ladder's `drop-anchored` rung (`limits.md` §8.4) drops it and re-emits; the artifact is the one this flag produces plus `<PREFIX>_ENGINE_SEL "size-cap-retry"`, which tells "pcrec dropped it to fit" apart from "the caller denied it" (`"selected"`). It is asked after the `drop-landmark-walk` rung (§2.54¶5), which keeps the machine. If the cap still refuses, §2.13's `drop-premul` rung follows; an artifact whose retry fired both reads `RX_DFA_MATCH "search-filter"` and `RX_DFA_TABLE` off `"premultiplied"`. The denial still removes the machine unconditionally. The rung is skipped where the drop would add a machine (`limits.md` §8.4¶2a).
 
 <a id="s2-15-p5"></a>[2.15¶5] **Dial:** no cell, deliberately excluded from `−2` pending its own measurement (§5.4).
 
@@ -478,7 +478,7 @@ for (;;) {
 <a id="s2-18-p10"></a>[2.18¶10] **Dial:** no cell: flat (§5.4).
 
 <a id="s2-19"></a>
-### 2.19 `-fno-start-pinned` — `PCREC_NO_START_PINNED` (bit 22)
+### 2.19 start-pinned (internal key x11)
 
 <a id="s2-19-p1"></a>[2.19¶1] **Denies** the PINNED START, axis `search-start` in `--list-axes`. A DFA search runs two scans: the forward one finds where a match ends, and a backwards one over an independently built REVERSE machine finds where that match began. When the forward machine's start state accepts unconditionally — at every position, under every position view and in every class context — a match exists wherever the search begins, accept pruning (D3) has removed the start-anywhere self-loop from every accepting closure, and every accept the forward loop records belongs to a thread that began at `search_from`. The backwards scan would then end at exactly `search_from`, so the pinned form returns it without one, and the reverse machine is not emitted at all (no tables, no accessors, no reverse loop):
 
@@ -489,7 +489,7 @@ if (capture_spans) { capture_spans[0][0] = (ptrdiff_t)search_from;
 return 1;
 ```
 
-<a id="s2-19-p2"></a>[2.19¶2] `[a-z]{0,4096}`, `a*`, `.*` and `\w*` take it; `abc`, `[a-z]{4096,}` and `(?m)a*$` do not. Default: on. ANSWER-IDENTICAL, masked out of `rx_info.flags`. Deny-only; a machine the predicate declines emits the reverse pass, a selection outcome and never a refusal. Design: `docs/design/opt5_step2_twopass.md`.
+<a id="s2-19-p2"></a>[2.19¶2] `[a-z]{0,4096}`, `a*`, `.*` and `\w*` take it; `abc`, `[a-z]{4096,}` and `(?m)a*$` do not. Default: on. ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. Deny-only; a machine the predicate declines emits the reverse pass, a selection outcome and never a refusal. Design: `docs/design/opt5_step2_twopass.md`.
 
 <a id="s2-19-p3"></a>[2.19¶3] **The `last_accept_position == (size_t)-1` gate is load-bearing.** A search at `startpos > 0` on a machine whose start state depends on a context byte can begin with no live closure; it records no accept, and "no match begins here" is the correct answer. The compiler also declines the pinned form on any machine with a dead seed state.
 
@@ -629,9 +629,9 @@ return 1;
 <a id="s2-24-p8"></a>[2.24¶8] **Where the gate is.** One render-time decision in the emission kit (`pcrec_sb_cmt_open` / `pcrec_sb_cmt_close`, `src/core/sb.c`; D108): the emitters emit every comment event, and the buffer decides whether the text is written, so no comment is ever half-removed.
 
 <a id="s2-25"></a>
-### 2.25 `-fno-vm-anchor-bound` — `PCREC_NO_VM_ANCHOR_BOUND` (bit 28)
+### 2.25 vm-anchor-bound (internal key x15)
 
-<a id="s2-25-p1"></a>[2.25¶1] **Denies** the VM's attempt-loop START BOUND. A pattern whose every alternative begins with `^` (outside multiline) or `\A` can match only at absolute offset 0; one whose every alternative begins with `\G` can match only at `search_from`. Either way at most one start can match, and with the axis on a VM artifact's attempt loop stops after it (`const size_t attempt_max = search_from;`, read by the loop's existing continue test in place of `subject_length`). Every other VM artifact and every DFA artifact is byte-identical under the flag. Default: on. ANSWER-IDENTICAL: every attempt the bound removes is one that would have run and failed. Masked out of `rx_info.flags`.
+<a id="s2-25-p1"></a>[2.25¶1] **Denies** the VM's attempt-loop START BOUND. A pattern whose every alternative begins with `^` (outside multiline) or `\A` can match only at absolute offset 0; one whose every alternative begins with `\G` can match only at `search_from`. Either way at most one start can match, and with the axis on a VM artifact's attempt loop stops after it (`const size_t attempt_max = search_from;`, read by the loop's existing continue test in place of `subject_length`). Every other VM artifact and every DFA artifact is byte-identical under the flag. Default: on. ANSWER-IDENTICAL: every attempt the bound removes is one that would have run and failed. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it.
 
 <a id="s2-25-p2"></a>[2.25¶2] **Where the fact comes from.** One predicate, `pcrec_start_anchor` (`src/facts/startanch.c`), over the lowered AST above either engine. The DFA route keeps its own tighter derivation for its own loop and asserts that this one does not disagree in the unsound direction.
 
@@ -641,9 +641,9 @@ return 1;
 A fact deny: the start-anchor fact reads `unanchored` for every consumer at once — the VM's attempt-loop bound and `<PREFIX>_VM_START`, the DFA route's agreement assertion, the pre-check admission's VM one-attempt arm (§2.29: a denied anchor never admits `"one-attempt"` on a VM route), and the hybrid re-seed table's `anchored` row (§2.35).
 
 <a id="s2-26"></a>
-### 2.26 `-fno-end-window` — `PCREC_NO_END_WINDOW` (bit 29)
+### 2.26 end-window (internal key x16)
 
-<a id="s2-26-p1"></a>[2.26¶1] **Denies** the END-ANCHOR START WINDOW. When every alternative of a pattern ends in `$`, `\Z` or `\z` outside multiline, every match ends at the subject's end (or one byte before it, under `$`/`\Z`'s final-newline allowance). If the pattern's maximum width is also finite, every match begins within `maxw + eps` bytes of the end, and a search starts its scan there instead of at `search_from`. Both engines emit the clamp from the same fact through one emitter. Default: on. Masked out of `rx_info.flags`.
+<a id="s2-26-p1"></a>[2.26¶1] **Denies** the END-ANCHOR START WINDOW. When every alternative of a pattern ends in `$`, `\Z` or `\z` outside multiline, every match ends at the subject's end (or one byte before it, under `$`/`\Z`'s final-newline allowance). If the pattern's maximum width is also finite, every match begins within `maxw + eps` bytes of the end, and a search starts its scan there instead of at `search_from`. Both engines emit the clamp from the same fact through one emitter. Default: on. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it.
 
 <a id="s2-26-p2"></a>[2.26¶2] **Where the fact comes from.** `pcrec_end_window` (`src/facts/endwin.c`), one walk over the lowered AST. It answers "no window" — never a guess — when the maximum width is unbounded; when the encoding has positions that are not character boundaries (a computed offset could land inside a character); when the pattern contains `\G` anywhere (its truth depends on the `search_from` the clamp moves); and on a multiline `$`.
 
@@ -806,7 +806,7 @@ A fact deny over the run: every consumer sees no run — the run pre-check and `
 |---|---|---|---|---|
 | 1 | `exact` | — | the prefilter's language is the pattern's own (no cut, no lookaround, no collapse) | the fixed retry: re-seed where an MRL clamp exists (§2.4), else step. A failed attempt at an answer does not arise |
 | 2 | `clamped` | — | an MRL clamp exists | the fixed retry, which already re-seeds after every failed attempt; a step block would add attempts that retry skips, so an answer could become a give-up |
-| 3 | `anchored` | — | the pattern is start-anchored (the `start_anchor` fact, `<PREFIX>_VM_START`, §2.25) | the fixed retry: the attempt loop's bound returns after the first failed attempt, so no retry runs. `-fno-vm-anchor-bound` empties the fact and the row together |
+| 3 | `anchored` | — | the pattern is start-anchored (the `start_anchor` fact, `<PREFIX>_VM_START`, §2.25) | the fixed retry: the attempt loop's bound returns after the first failed attempt, so no retry runs. the vm-anchor-bound denial (§2.25) empties the fact and the row together |
 | 4 | `adaptive-dense` | `-fno-hyb-reseed` | the compile's byte-rate puts the candidate scan's byte set at a mean gap under the crossover below (under `-e byte` with no `--analysis`, the built-in `default` analysis, so a single common byte such as a space qualifies); where no byte-rate applies the rate is the set's cardinality, so a single byte never qualifies and a wide class can | ADAPTIVE, starting inside an armed step block |
 | 5 | `adaptive` | `-fno-hyb-reseed` | always | ADAPTIVE, starting with a short step budget |
 | 6 | `fixed` | — | always | the fixed retry |
@@ -1031,18 +1031,18 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 <a id="s2-46-p5"></a>[2.46¶5] **Under the size caps.** Without its anchored machine a walk that can tie relocates through the forward-then-reverse search and so carries the forward machine, a larger artifact; the size-cap ladder's `drop-anchored` rung is skipped there (`limits.md` §8.4¶2a).
 
 <a id="s2-47"></a>
-### 2.47 `-fno-start-width` — `PCREC_NO_START_WIDTH` (bit 53)
+### 2.47 start-width (internal key x12)
 
-<a id="s2-47-p1"></a>[2.47¶1] **Denies** the END-MINUS-WIDTH start, axis `search-start` in `--list-axes`. When every match of the pattern is the same number of bytes `W` (the `width` fact is `[W,W]`, `facts_listing.md` §4.1.2¶7b; assertions are zero-width), the match ending at the forward scan's verified end began `W` bytes before it, so the search writes that start without a backwards scan and the reverse machine is not emitted. Default: on. ANSWER-IDENTICAL, masked out of `rx_info.flags`. Deny-only; a declined artifact is byte-identical under the flag.
+<a id="s2-47-p1"></a>[2.47¶1] **Denies** the END-MINUS-WIDTH start, axis `search-start` in `--list-axes`. When every match of the pattern is the same number of bytes `W` (the `width` fact is `[W,W]`, `facts_listing.md` §4.1.2¶7b; assertions are zero-width), the match ending at the forward scan's verified end began `W` bytes before it, so the search writes that start without a backwards scan and the reverse machine is not emitted. Default: on. ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. Deny-only; a declined artifact is byte-identical under the flag.
 
 <a id="s2-47-p2"></a>[2.47¶2] `ab|cd`, `(?<=ab)cd`, `(?!a)` and the other `$`-free fixed-width patterns the window search does not take (`match_api.md` §6.3.4¶2's `"cover"`, §2.43¶3d) take it, and so, under `--memfn=no-window-search`, do `abcd`, `a|b` and `[a-z]`; `x*y`, `a|bc` and every unbounded repeat do not. It is not taken on a `"rev-end"` artifact (§2.46), whose ends are the walk's speculative seeds rather than a verified match end, nor on a body with no reverse pass to replace (`"attempt"`, `"cover"`, `"empty"`). A `pinned` artifact (§2.19) keeps `pinned`.
 
 <a id="s2-47-p3"></a>[2.47¶3] **The stamp** is `<PREFIX>_DFA_START "end-minus-width"` and `rx_info.search_form`; the denied build reads the next row's value (`"landing"` where §2.48 applies, else `"reverse-pass"`). Design: `docs/design/start_landing.md` §3.
 
 <a id="s2-48"></a>
-### 2.48 `-fno-start-landing` — `PCREC_NO_START_LANDING` (bit 54)
+### 2.48 start-landing (internal key x13)
 
-<a id="s2-48-p1"></a>[2.48¶1] **Denies** the LANDING start, axis `search-start` in `--list-axes`. When every one-character path from the pattern's own start ends dead or unconditionally accepting, with no assertion before the accept and no empty match (the `land_char` fact, `facts_listing.md` §4.1.2¶7a), the match the forward scan finds began at the position its candidate-start skip last handed the machine at its start state: the skip records that position (one statement in its block), and the search writes it as the start without a backwards scan, so the reverse machine is not emitted. Default: on. ANSWER-IDENTICAL, masked out of `rx_info.flags`. Deny-only; a declined artifact is byte-identical under the flag.
+<a id="s2-48-p1"></a>[2.48¶1] **Denies** the LANDING start, axis `search-start` in `--list-axes`. When every one-character path from the pattern's own start ends dead or unconditionally accepting, with no assertion before the accept and no empty match (the `land_char` fact, `facts_listing.md` §4.1.2¶7a), the match the forward scan finds began at the position its candidate-start skip last handed the machine at its start state: the skip records that position (one statement in its block), and the search writes it as the start without a backwards scan, so the reverse machine is not emitted. Default: on. ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. Deny-only; a declined artifact is byte-identical under the flag.
 
 <a id="s2-48-p2"></a>[2.48¶2] `\w+`, `[a-z]+\d*`, `(?s).+` and, under `-e utf8`, `.` and `\p{L}+` take it; `ab`, `x*y`, `\b\w+`, `\w+\b` and `.{3,8}` do not. It needs a candidate-start skip (a forward scan whose `<PREFIX>_DFA_PREFILTER` is `"none"` declines), and, like §2.47, a verified match end. Where both apply §2.47 is taken first; the two answer identically there.
 
@@ -1051,9 +1051,9 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 <a id="s2-48-p4"></a>[2.48¶4] **The stamp** is `<PREFIX>_DFA_START "landing"` and `rx_info.search_form`; the denied build reads `"reverse-pass"`. Design: `docs/design/start_landing.md` §2.
 
 <a id="s2-50"></a>
-### 2.50 `-fno-rev-end-onewalk` — `PCREC_NO_REV_END_ONEWALK` (bit 56)
+### 2.50 rev-end-onewalk (internal key x14)
 
-<a id="s2-50-p1"></a>[2.50¶1] **Denies** the ONE-WALK forms of §2.46's reverse-from-end search on a `$`/`\Z` artifact (a `\z`-only artifact has one seed and no form). The form is a first-match table, the axis `rev-end-form` in `--list-axes`: `denied` (this flag), `one-seed`, `tagged`, `two-seed`, and `overflow` (the fallback). Default: on. ANSWER-IDENTICAL, masked out of `rx_info.flags`. Deny-only.
+<a id="s2-50-p1"></a>[2.50¶1] **Denies** the ONE-WALK forms of §2.46's reverse-from-end search on a `$`/`\Z` artifact (a `\z`-only artifact has one seed and no form). The form is a first-match table, the axis `rev-end-form` in `--list-axes`: `denied` (this denial), `one-seed`, `tagged`, `two-seed`, and `overflow` (the fallback). Default: on. ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. Deny-only.
 
 <a id="s2-50-p2"></a>[2.50¶2] **`one-seed`** applies where no match can end by consuming a final newline (read off the reverse machine): every match then ends at `n - 1` when the subject ends in a newline and at `n` otherwise, except a zero-length match at `n` itself, so ONE seed, chosen by the last byte, is walked, and the end at `n` is probed only where that walk accepts nowhere (`\B$` on `"a\n"` is `(2,2)`). The newline is the first byte of the tail `\Z`'s definition consumes (`--list-definitions`); a tail of another width or first byte declines to the next row.
 
@@ -1273,18 +1273,12 @@ $ build/pcrec -p rx -o - --pattern 'a(b|c)+d' | grep -E '^#define RX_(ENGINE |VM
 | `flags` bit `PCREC_NO_SPLICE_CALLS` | `-fno-splice-calls` | §2.9 |
 | `flags` bit `PCREC_NO_TIERED_ENTRY` | `-fno-tiered-entry` | §2.12 |
 | `flags` bit `PCREC_NO_OFFSET_SKIP` | `-fno-offset-skip` | §2.14 |
-| `flags` bit `PCREC_NO_ANCHORED_DFA` | `-fno-anchored-dfa` | §2.15 |
 | `flags` bit `PCREC_NO_SIZE_TERM` | `-fno-size-term` | §2.16 |
 | `flags` bits `PCREC_NO_PREFILTER_COLLAPSE` / `PCREC_FORCE_PREFILTER_COLLAPSE` | `-fno-prefilter-collapse` / `-fprefilter-collapse` | §2.17 |
 | `flags` bit `PCREC_NO_SCAN_EDGE` | `-fno-scan-edge` | §2.18 |
-| `flags` bit `PCREC_NO_START_PINNED` | `-fno-start-pinned` | §2.19 |
-| `flags` bit `PCREC_NO_START_WIDTH` | `-fno-start-width` | §2.47 |
-| `flags` bit `PCREC_NO_START_LANDING` | `-fno-start-landing` | §2.48 |
 | `flags` bit `PCREC_NO_CLS_FOLD` | `-fno-cls-fold` | §2.22 |
 | `flags` bits `PCREC_NO_STARTPOS_GUARD` / `PCREC_FORCE_STARTPOS_ALIGN` | `-fno-startpos-guard` / `-fstartpos-guard=align` | §2.23 |
 | `flags` bits `PCREC_NO_COMMENTS` / `PCREC_FORCE_COMMENTS` | `-fno-comments` / `-fcomments` | §2.24 |
-| `flags` bit `PCREC_NO_VM_ANCHOR_BOUND` | `-fno-vm-anchor-bound` | §2.25 |
-| `flags` bit `PCREC_NO_END_WINDOW` | `-fno-end-window` | §2.26 |
 | `flags` bit `PCREC_NO_REQ_BYTE` | `-fno-req-byte` | §2.27 |
 | `flags` bit `PCREC_NO_REQ_RUN` | `-fno-req-run` | §2.28 |
 | `flags` bit `PCREC_NO_RUN_PREFILTER` | `-fno-run-prefilter` | §2.30 |
@@ -1386,7 +1380,7 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 | `[ART-SIZE]` ladder — bar | **0.95** | **0.85** | **0.75** | — | — | §2.16 (`PCREC_SIZE_TERM_BAR`); the speed it would buy is below the speed floor `s` |
 | `[ART-SIZE]` ladder — threshold | **40,000** | **80,000** | **120,000** | — | — | §2.16 (`PCREC_SIZE_TERM_THRESHOLD`) |
 | premul-table (internal key x0) | **deny** | — `†` | **allow** | — | — | §2.13; `−2` holds for every share of scan time; `−1` pending the scan-time share `φ_scan` |
-| `-fno-anchored-dfa` | — (excluded `†`) | — | **allow** | — | — | §2.15; its worst measured population exceeds the bound `x₂`; pending its own A/B on the shipped flag |
+| anchored-dfa (internal key x10) | — (excluded `†`) | — | **allow** | — | — | §2.15; its worst measured population exceeds the bound `x₂`; pending its own A/B on the shipped flag |
 | `-fno-tiered-entry` | — `†` | — `†` | **allow** | — | — | §2.12; pending the entry-time share `φ_entry` |
 | `--vm-entry-shape` term | — | — | **4,096** | **8,192** | **8,192** (= `+1`) | §2.21 (`VM_INLINE_CHAIN_MAX_BYTES`); 8,192 covers the measured cheap band, and nothing above it is measured |
 | `--unroll=K` | — | — | — | — | — | NOT A RUNG: set by the ladder rows above, never directly (§2.10) |
@@ -1403,9 +1397,9 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 | `-fno-prefilter-collapse` | — | — | — | — | — | §2.17; GATE 4 |
 | counter (internal key x3) | — | — | — | — | — | §2.3; NOT A RUNG: a correctness floor |
 | length-prune (internal key x4) | — | — | — | — | — | §2.4; NOT A RUNG: trades nothing |
-| `-fno-start-pinned` | — | — | — | — | — | §2.19; PURE WIN |
-| `-fno-start-width` | — | — | — | — | — | §2.47; PURE WIN |
-| `-fno-start-landing` | — | — | — | — | — | §2.48; PURE WIN |
+| start-pinned (internal key x11) | — | — | — | — | — | §2.19; PURE WIN |
+| start-width (internal key x12) | — | — | — | — | — | §2.47; PURE WIN |
+| start-landing (internal key x13) | — | — | — | — | — | §2.48; PURE WIN |
 | `-fno-landmark-walk` | — | — | — | — | — | §2.54; GATE 3: its loss cells (a dense landmark) are a non-goal, unmeasured against the size it adds |
 | alt-island (internal key x1) | — | — | — | — | — | §2.20; PURE WIN |
 | `-fno-cls-fold` | — | — | — | — | — | §2.22; NOT A RUNG: absorbed into λ |

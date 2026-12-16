@@ -75,7 +75,7 @@ optional families ([START-TABLE] C0, docs/design/start_table.md §3.2-§3.3):
   on the arm's own plumbing: the DIFFER count is held against a pinned FLOOR
   (DIFFER_PINS, from docs/design/start_table/deny_census.tsv and
   plain_arms.tsv), a MANIFEST names one pattern per arm that must differ, a
-  few cells are an asserted EXACT 0 (`-fno-end-window` at utf8: W1's fact
+  few cells are an asserted EXACT 0 (`--harness=no-end-window` at utf8: W1's fact
   declines every multi-byte encoding), and a NULL arm (an empty flag) must
   read exactly 0 on every population.
 
@@ -491,16 +491,16 @@ DIFFER_PINS = {
     ("byte", "-fno-run-prefilter", "c-vm"): (0, 0, None),
     ("byte", "-fno-start-set", "c-default"): (136, 136, b"(\\b)x"),    # S3 re-pin (manifest was b"\\Bx")
     ("byte", "-fno-start-set", "c-vm"): (2327, 2327, b"."),
-    ("byte", "-fno-start-pinned", "c-default"): (183, 183, b".*"),
-    ("byte", "-fno-start-pinned", "c-vm"): (0, 0, None),
+    ("byte", "--harness=no-start-pinned", "c-default"): (183, 183, b".*"),
+    ("byte", "--harness=no-start-pinned", "c-vm"): (0, 0, None),
     ("byte", "-fno-req-handoff", "c-default"): (226, 226, b"ab?c"),    # S3 re-pin (was 339/339, b"SS"); was 163: L1 re-pin, header
     ("byte", "-fno-req-handoff", "c-vm"): (0, 0, None),
     ("byte", "-fno-hyb-reseed", "c-default"): (357, 357, b"a*+a"),    # U3 flip re-pin 2026-12-15 (was 403/403): 413 lookaround patterns left VM hybrid for DFA, deny -fno-long-lookaround-dfa restores 413/413 (u3floor_report.md)
     ("byte", "-fno-hyb-reseed", "c-vm"): (0, 0, None),
-    ("byte", "-fno-vm-anchor-bound", "c-default"): (337, 337, b"^(a)"),
-    ("byte", "-fno-vm-anchor-bound", "c-vm"): (488, 488, b"^"),
-    ("byte", "-fno-end-window", "c-default"): (272, 272, b"^$"),    # was 288, b"$": REVEND re-pin, header
-    ("byte", "-fno-end-window", "c-vm"): (288, 288, b"$"),
+    ("byte", "--harness=no-vm-anchor-bound", "c-default"): (337, 337, b"^(a)"),
+    ("byte", "--harness=no-vm-anchor-bound", "c-vm"): (488, 488, b"^"),
+    ("byte", "--harness=no-end-window", "c-default"): (272, 272, b"^$"),    # was 288, b"$": REVEND re-pin, header
+    ("byte", "--harness=no-end-window", "c-vm"): (288, 288, b"$"),
     ("byte", "-fno-req-byte", "c-default"): (2639, 2043, b"$"),
     ("byte", "-fno-req-byte", "c-vm"): (3222, 2043, b"$"),
     ("byte", "-fno-req-run", "c-default"): (530, 102, b"SS"),    # S3 re-pin (stamp was 208); stamp was 296: L1 re-pin (301 before REVEND), header
@@ -544,16 +544,16 @@ DIFFER_PINS = {
     ("utf8", "-fno-run-prefilter", "c-vm"): (0, 0, None),
     ("utf8", "-fno-start-set", "c-default"): (127, 127, b"(\\b)x"),    # S3 re-pin (manifest was b"\\Bx")
     ("utf8", "-fno-start-set", "c-vm"): (2352, 2352, b"."),
-    ("utf8", "-fno-start-pinned", "c-default"): (183, 183, b".*"),
-    ("utf8", "-fno-start-pinned", "c-vm"): (0, 0, None),
+    ("utf8", "--harness=no-start-pinned", "c-default"): (183, 183, b".*"),
+    ("utf8", "--harness=no-start-pinned", "c-vm"): (0, 0, None),
     ("utf8", "-fno-req-handoff", "c-default"): (349, 347, b"ab?c"),    # S3 re-pin (was 519/517, b"123"); was 275: L1 re-pin (280 before REVEND), header
     ("utf8", "-fno-req-handoff", "c-vm"): (0, 0, None),
     ("utf8", "-fno-hyb-reseed", "c-default"): (355, 355, b"a*+a"),    # U3 flip re-pin 2026-12-15 (was 420/420): 427 movers, deny restores 427/427 (u3floor_report.md)
     ("utf8", "-fno-hyb-reseed", "c-vm"): (0, 0, None),
-    ("utf8", "-fno-vm-anchor-bound", "c-default"): (337, 337, b"^(a)"),
-    ("utf8", "-fno-vm-anchor-bound", "c-vm"): (488, 488, b"^"),
-    ("utf8", "-fno-end-window", "c-default"): (0, 0, None),   # ASSERT_ZERO
-    ("utf8", "-fno-end-window", "c-vm"): (0, 0, None),        # ASSERT_ZERO
+    ("utf8", "--harness=no-vm-anchor-bound", "c-default"): (337, 337, b"^(a)"),
+    ("utf8", "--harness=no-vm-anchor-bound", "c-vm"): (488, 488, b"^"),
+    ("utf8", "--harness=no-end-window", "c-default"): (0, 0, None),   # ASSERT_ZERO
+    ("utf8", "--harness=no-end-window", "c-vm"): (0, 0, None),        # ASSERT_ZERO
     ("utf8", "-fno-req-byte", "c-default"): (2631, 2071, b"$"),
     ("utf8", "-fno-req-byte", "c-vm"): (3230, 2071, b"$"),
     ("utf8", "-fno-req-run", "c-default"): (572, 58, b"SS"),    # S3 re-pin (stamp was 79); stamp was 294: L1 re-pin (299 before REVEND), header
@@ -640,10 +640,10 @@ DIFFER_PINS = {
 
 # Cells that must read EXACTLY 0 on every population (a zero holds on any
 # subset, so these apply under --no-corpus/--every too). W1's fact declines
-# every non-boundary encoding, so -fno-end-window cannot act at utf8 — and a
+# every non-boundary encoding, so --harness=no-end-window cannot act at utf8 — and a
 # utf8 base that lost `-e utf8` reads byte's 288 here.
-ASSERT_ZERO = {("utf8", "-fno-end-window", "c-default"),
-               ("utf8", "-fno-end-window", "c-vm")} | {
+ASSERT_ZERO = {("utf8", "--harness=no-end-window", "c-default"),
+               ("utf8", "--harness=no-end-window", "c-vm")} | {
     # R17-b' B2: fd-d1 acts on the DFA body's and the hybrid's one-byte sites
     # only; under --engine=vm it has none
     ("byte", "--memfn=no-fd-d1", "c-vm"), ("utf8", "--memfn=no-fd-d1", "c-vm")} | {

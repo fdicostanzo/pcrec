@@ -281,39 +281,8 @@ enum {
      * build is still the pre-`[OPT-K]` artifact. */
     PCREC_NO_OFFSET_SKIP = PCREC_BIT(16),
 
-    /* [ENG-ABS] `-fno-anchored-dfa` — deny the UNWRAPPED anchored match-here
-     * machine on a DFA artifact.
-     *
-     * WHAT IT DENIES. `<prefix>_match` and `<prefix>_match_caps` promise a
-     * match at exactly `ctx->pos`. A DFA artifact used to reach that answer by
-     * running its ordinary UNANCHORED search and rejecting any match whose
-     * start is not `ctx->pos` — correct, but it pays a reverse pass it does
-     * not need (the start is known) and a failing probe can skim the rest of
-     * the subject hunting a later match the filter then discards. This axis
-     * emits a THIRD machine instead: the same subset construction over the
-     * same NFA, rooted at the pattern's own first state rather than at the
-     * start-anywhere self-loop, run forward from `ctx->pos` with no reverse
-     * pass and no candidate skip (docs/design/dfa_engine/anchored_match_unwrapped.md).
-     *
-     * ANSWER-IDENTITY-preserving, and the argument is §3.3 of that note: the
-     * wrapped machine's state is the anchored machine's state followed by the
-     * threads of later starts, D3's accept-pruning cuts every later start out
-     * of the run the moment a `ctx->pos` thread accepts, and the reverse pass
-     * is exactly what distinguishes the two — which is the work this form does
-     * not have to do rather than work it skips.
-     *
-     * DENY-ONLY, the premultiplied-table denial's shape: the compiler emits the form
-     * wherever the machine fits its caps, so there is nothing for a caller to
-     * ADDRESS and nothing to force. A pattern whose anchored machine overflows
-     * the DFA caps falls back to the search-and-filter form, which is a
-     * SELECTION OUTCOME and never a refusal.
-     *
-     * IT JOINS `emit_info_def`'s `strategy_denials` MASK (src/gen/emit_dfa.c)
-     * for that mask's own reason: it changes no answer, so two artifacts that
-     * behave identically must not differ in their reflection surface over it.
-     * What the emitter DID is reported by `<PREFIX>_DFA_MATCH`, which reads
-     * `"search-filter"` under this flag and `"unwrapped"` otherwise. */
-    PCREC_NO_ANCHORED_DFA = PCREC_BIT(17),
+    /* Bit 17 is FREE ([FLAG-DEMOTE], D195): the anchored-DFA denial
+     * is an internal key, a test-only lever (docs/spec/tuning.md §2.15). */
 
     /* [ART-SIZE] DENY THE SIZE TERM'S K SELECTION (D84; docs/design/
      * artifact_size_term.md §7.2). Bit 17 is [ENG-ABS]'s.
@@ -400,43 +369,8 @@ enum {
      * `<PREFIX>_DFA_SCAN_EDGE` records the decision. */
     PCREC_NO_SCAN_EDGE = PCREC_BIT(21),
 
-    /* [OPT-5 STEP 2] `-fno-start-pinned` — deny the START-PINNED SEARCH on a
-     * DFA artifact (docs/design/opt5_step2_twopass.md; docs/spec/tuning.md
-     * §2.19). AXIS J: which form `<prefix>_search`'s post-loop block takes.
-     *
-     * WHAT IT DENIES. `<prefix>_search` runs two scans of the same bytes: a
-     * forward one to find where the match ENDS and a backwards one to find
-     * where it BEGAN. When the forward machine's start state accepts
-     * UNCONDITIONALLY — at every position, under every position view, in every
-     * class context — the backwards pass provably computes `search_from` on
-     * every call: D3's accept-pruning cuts the start-anywhere self-loop out of
-     * every accepting closure, so every accept the forward loop records belongs
-     * to a thread that began at `search_from`. The whole reverse machine is
-     * then dead text, and the artifact carries neither its tables, its accessor
-     * block, its scan-edge membership tables nor its loop.
-     *
-     * ANSWER-IDENTITY-preserving, and the argument is that note's §3.2: the
-     * denied build computes the same span with an INDEPENDENTLY BUILT
-     * automaton (the reverse machine — the emitter's own note on the pair is
-     * "the two machines are independent and need not agree"), which is what
-     * makes `-fno-start-pinned` a genuine control for the sweep rather than a
-     * build that shares its derivation with what it controls.
-     *
-     * DENY-ONLY, `-fno-anchored-dfa`'s shape: the compiler takes the pinned
-     * form wherever the predicate holds, so there is nothing for a caller to
-     * ADDRESS and nothing to force. A machine the predicate declines emits the
-     * reverse pass, which is a SELECTION OUTCOME and never a refusal.
-     *
-     * IT JOINS `emit_info_def`'s `strategy_denials` MASK (src/gen/emit_dfa.c)
-     * for that mask's own reason: it changes no answer, so two artifacts that
-     * behave identically must not differ in their reflection surface over it —
-     * and, concretely, so that an artifact the predicate DECLINES is byte-for-
-     * byte the same under the flag as without it, which is what makes the
-     * declined population a usable reference. What the emitter DID is reported
-     * by `<PREFIX>_DFA_START` (`"pinned"` / `"reverse-pass"`; `"attempt-start"`
-     * where no start is recovered) and mirrored at
-     * run time by `rx_info.search_form`. */
-    PCREC_NO_START_PINNED = PCREC_BIT(22),
+    /* Bit 22 is FREE ([FLAG-DEMOTE], D195): the pinned-start denial
+     * is an internal key, a test-only lever (docs/spec/tuning.md §2.19). */
 
     /* Bit 23 is FREE ([FLAG-DEMOTE], D195): the alternation-island denial
      * is an internal key, a test-only lever (docs/spec/tuning.md §2.20). */
@@ -581,66 +515,11 @@ enum {
     PCREC_NO_COMMENTS   = PCREC_BIT(26),
     PCREC_FORCE_COMMENTS = PCREC_BIT(27),
 
-    /* [OPT-ANCHOR-VM] DENY THE VM'S ATTEMPT-LOOP START BOUND.
-     *
-     * A VM-routed pattern whose every match must begin at offset 0 (`^`,
-     * `\A`) or at the caller's own startpos (`\G`) can only match at ONE
-     * start position, so the search loop's remaining attempts are provably
-     * dead. The DFA emitter has bounded its attempt loop on exactly this fact
-     * since [M6.2] wave D; the VM's loop had no bound at all, which is a
-     * measured 52,122x on `bracket-array-define` at 1 MiB
-     * (docs/dev/optloop/cycle1_analysis.md M2).
-     *
-     * ANSWER-IDENTITY-PRESERVING, and in the strongest sense this file has:
-     * the removed attempts are attempts the artifact would have RUN AND
-     * FAILED, so the denial changes run TIME and nothing else. That is also
-     * why its sabotage row is a STAMP row — a plant that emits the unbounded
-     * form is invisible to every answer-level check in the tree.
-     *
-     * `<PREFIX>_VM_START` reports the derived value on every VM artifact
-     * (`anchored` / `gstart` / `unanchored`), so a denied build is legible
-     * as `unanchored` exactly like a pattern with nothing to bound.
-     *
-     * Masked out of `rx_info.flags` (`strategy_denials`) for the mask's own
-     * reason: it changes no answer. [K68] (FIXED, docs/dev/known_issues.md):
-     * this bit shipped OUTSIDE the mask from [OPTLOOP.1.impl] BATCH 1 until
-     * this fix, moving five bytes of `rx_info.flags` on every artifact —
-     * including ones it cannot act on — the same defect the
-     * `-fno-prefilter-collapse` comment (src/gen/emit_dfa.c) measured on bit
-     * 19. */
-    PCREC_NO_VM_ANCHOR_BOUND = PCREC_BIT(28),
+    /* Bit 28 is FREE ([FLAG-DEMOTE], D195): the VM anchor-bound denial
+     * is an internal key, a test-only lever (docs/spec/tuning.md §2.25). */
 
-    /* [OPT-ENDWIN] DENY THE END-ANCHOR START WINDOW.
-     *
-     * A pattern whose every alternative ends in `$`/`\Z`/`\z` (outside
-     * multiline) and whose maximum width is finite can only be matched by a
-     * string that ENDS at the subject's end, so it can only START within
-     * `maxw + eps` bytes of it. A search may therefore begin its scan there
-     * rather than at the caller's `search_from`, which turns a linear walk of
-     * the whole subject into a constant-size one: `abc$` on 1 MiB measured
-     * 1,401x behind rust and collapses to a flat 30 ns under the hand-twin
-     * (docs/dev/optloop/cycle1_analysis.md M4, cycle1_profile.md M4).
-     *
-     * ANSWER-IDENTITY-PRESERVING, but UNLIKE its two batch siblings it is the
-     * kind of mechanism that CAN delete a match if it is wrong: a window one
-     * byte too narrow drops a legal `$`-before-final-newline match. That is
-     * why its sabotage row plants exactly that and is detectable by ordinary
-     * `.rxt` cases, and why the analysis declines rather than guesses on
-     * every construct it cannot price (an unbounded width, a multi-byte
-     * encoding, `\G`, a multiline `$`).
-     *
-     * `<PREFIX>_END_WINDOW` reports the derived bound on every artifact, so a
-     * denied build is legible as `"none"` exactly like a pattern with nothing
-     * to prove.
-     *
-     * Masked out of `rx_info.flags` (`strategy_denials`) for the mask's own
-     * reason: it changes no answer. [K68] (FIXED, docs/dev/known_issues.md):
-     * this bit shipped OUTSIDE the mask from [OPTLOOP.1.impl] BATCH 1 until
-     * this fix, moving five bytes of `rx_info.flags` on every artifact —
-     * including ones it cannot act on — the same defect the
-     * `-fno-prefilter-collapse` comment (src/gen/emit_dfa.c) measured on bit
-     * 19. */
-    PCREC_NO_END_WINDOW = PCREC_BIT(29),
+    /* Bit 29 is FREE ([FLAG-DEMOTE], D195): the end-anchor start-window denial
+     * is an internal key, a test-only lever (docs/spec/tuning.md §2.26). */
 
     /* [OPT-REQBYTE] DENY THE REQUIRED-BYTE WHOLE-WINDOW PRE-CHECK.
      *
@@ -1005,29 +884,13 @@ enum {
  * `#define` for bit 32's reason. */
 #define PCREC_NO_REV_END PCREC_BIT(52)
 
-/* [START-LANDING] `-fno-start-width` and `-fno-start-landing` -- deny the two
- * start-recovery rows that answer without the reverse pass
- * (docs/spec/tuning.md §2.19): `end-minus-width` (every match has one byte
- * width W, so the start is the end minus W) and `landing` (the start is where
- * the forward scan's prefilter last landed); `<PREFIX>_DFA_START` reads
- * `"end-minus-width"` / `"landing"` where they apply. Each removes its row and
- * the walk falls to the next; where both apply, only the two together reach
- * the reverse pass. Answer-identical, so both bits join the derived strategy
- * mask (masked out of `rx_info.flags`). Deny only. `#define`s for bit 32's
- * reason. */
-#define PCREC_NO_START_WIDTH   PCREC_BIT(53)
-#define PCREC_NO_START_LANDING PCREC_BIT(54)
+/* Bits 53 and 54 are FREE ([FLAG-DEMOTE], D195): the two start-recovery row
+ * denials (end-minus-width, landing) are internal keys, test-only levers
+ * (docs/spec/tuning.md §2.47, §2.48). */
 
-/* [D164 B3] `-fno-rev-end-onewalk` -- deny the ONE-WALK forms of the `rev-end`
- * locator (docs/spec/tuning.md §2.50; docs/design/endmark.md §R.1): `one-seed`
- * (one seed chosen by the subject's last byte, where no match can end by
- * consuming a final newline), `tagged` (the match-end mark lowered in every
- * machine, one walk whose accept carries the mark distance) and `two-seed`
- * without tie code. Denied, a `$`/`\Z` artifact keeps the two-seed walk with
- * its tie code. Answer-identical, so the bit joins the derived strategy mask
- * (masked out of `rx_info.flags`). Deny only. A `#define` for bit 32's
- * reason. Bit 55 is the kit's (`-fno-kit-size-drop`, R17-b). */
-#define PCREC_NO_REV_END_ONEWALK PCREC_BIT(56)
+/* Bit 55 is the kit's (`-fno-kit-size-drop`, R17-b). Bit 56 is FREE
+ * ([FLAG-DEMOTE], D195): the rev-end one-walk denial is an internal key, a
+ * test-only lever (docs/spec/tuning.md §2.50). */
 
 /* [LANDWALK] `-fno-landmark-walk` -- deny the LANDMARK WALK locator
  * (docs/spec/tuning.md §2.54): for a one-branch pattern with a required

@@ -1972,14 +1972,14 @@ if [ -z "$AXES" ] || case " $AXES " in (*" -fno-start-set "*) true ;; (*) false 
 fi
 # [START-LANDING] THE PRODUCT ARM (docs/design/start_landing.md §7.2,
 # [r2 SL-C7]; lane slbuild, 2026-10-10). Where BOTH new RECOVER rows apply,
-# `-fno-start-width` alone selects `landing` and `-fno-start-landing` alone
+# `--harness=no-start-width` alone selects `landing` and `--harness=no-start-landing` alone
 # selects `end-minus-width`, so neither single-flag job reaches the reverse
 # pass there; the product job denies both and is the one arm that compares the
 # rows' starts against the independently built reverse machine on every mover.
 # A job against the DEFAULT baseline like the bit jobs; its floor is below the
 # job loop. Selected by the empty AXES= or by either of its two flags.
-if [ -z "$AXES" ] || case " $AXES " in (*" -fno-start-width "*|*" -fno-start-landing "*) true ;; (*) false ;; esac; then
-    job_label+=("-fno-start-width -fno-start-landing (§2.47 x §2.48)"); job_flags+=("-fno-start-width -fno-start-landing"); job_lost_ok+=("0")
+if [ -z "$AXES" ] || case " $AXES " in (*" --harness=no-start-width "*|*" --harness=no-start-landing "*) true ;; (*) false ;; esac; then
+    job_label+=("--harness=no-start-width --harness=no-start-landing (§2.47 x §2.48)"); job_flags+=("--harness=no-start-width --harness=no-start-landing"); job_lost_ok+=("0")
 fi
 # [CC-DIFF] STEP 2 THE VM ENTRY SHAPE (§2.21), the coarse axis's shape one
 # option over: an ORDINAL rather than a bit, so it is appended here for the
@@ -2160,7 +2160,7 @@ fi
 # failure" rule is necessary but not sufficient on its own, though — a
 # COUNT of undocumented refusals can be equal on both sides of a comparison
 # while naming two different patterns, which is exactly the shape design
-# §6.2 warns both of this design's hazards (`-fno-anchored-dfa`'s and the
+# §6.2 warns both of this design's hazards (`--harness=no-anchored-dfa`'s and the
 # emitted-size caps') could slip through AT ONCE, since they run in
 # OPPOSITE directions. DIAL-S3, after the job loop below, is the SEPARATE
 # keyed-set check that rules out that shape — it reuses these same runs'
@@ -2301,7 +2301,7 @@ done
 # EITHER direction, because "refused" is an answer a caller can observe and
 # depend on and a dial whose positions accept different LANGUAGES is not a
 # tuning knob. A count-only comparison is the ONE shape that could pass
-# while both of this design's hazards fired at once — `-fno-anchored-dfa`
+# while both of this design's hazards fired at once — `--harness=no-anchored-dfa`
 # losing a pattern's answer and the emitted-size caps gaining one run in
 # OPPOSITE directions, so equal counts on both sides can hide two different
 # patterns moving past each other. So: SETS of `file:line` keys, both
@@ -2601,7 +2601,7 @@ fi
 # count against any manifest of `<path>:<pattern line>` ids).
 # ============================================================================
 landing_verdict="not run (filtered out by AXES=)"
-if [ -z "$AXES" ] || case " $AXES " in (*" -fno-start-width "*|*" -fno-start-landing "*) true ;; (*) false ;; esac; then
+if [ -z "$AXES" ] || case " $AXES " in (*" --harness=no-start-width "*|*" --harness=no-start-landing "*) true ;; (*) false ;; esac; then
     sl_movers="$(python3 "$SCRIPT_DIR/startset_arm.py" "$BASE_DUMP" \
                     "$SCRIPT_DIR/start_landing_movers.tsv" "$ROOT_DIR")"
     sl_mc="$(echo "$sl_movers" | grep -oE 'mover_cases=[0-9]+' | cut -d= -f2)"

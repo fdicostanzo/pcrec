@@ -11958,7 +11958,7 @@ static void vm_emit_stamps(Vm *v, const VmPlan *pl, const VmEntry *en,
      * IT READS AGAINST `<PREFIX>_DFA_SCAN`, deliberately: the DFA's own
      * three-valued `start_max` is the same fact on the other engine, and the
      * two vocabularies are now one. `unanchored` covers both "nothing to
-     * prove" and `-fno-vm-anchor-bound`, which is the no-trace rule a denied
+     * prove" and `--harness=no-vm-anchor-bound`, which is the no-trace rule a denied
      * axis follows everywhere in this tree.
      *
      * IT IS THE SABOTAGE ROW'S ONLY DETECTOR, and that is a property of the
@@ -13923,7 +13923,7 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
      *
      * THE DECLARATION IS CONDITIONAL AND THE UNANCHORED TEXT IS UNCHANGED:
      * an artifact with nothing to bound must be byte-identical to the one
-     * before this mechanism, which is what makes `-fno-vm-anchor-bound`'s
+     * before this mechanism, which is what makes `--harness=no-vm-anchor-bound`'s
      * sweep a real control rather than a comparison of two new shapes. */
     const char *att_max = "subject_length";
     /* [START-TABLE] C5 BOUND's row on the VM route decides; the bound's

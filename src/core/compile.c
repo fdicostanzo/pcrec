@@ -430,10 +430,10 @@ static void build_anchored_dfa(Ctx *cx)
      * row on this compile's finisher route declares it (today `verify-at` on
      * the DFA route alone, so this is `fit.chosen == ENGM_DFA` on the
      * ENG_UNANCH branch it is called from). The deny below is the one reader
-     * of `-fno-anchored-dfa`: it removes the build, and `verify-at` is
+     * of the anchored-DFA denial: it removes the build, and `verify-at` is
      * available exactly where the machine was built. */
     if (!pcrec_cand_finish_needs(cx, CAND_MA)) return;
-    if (pcrec_opt_has(cx->opt, PCREC_NO_ANCHORED_DFA)) return;
+    if (pcrec_cx_xhas(cx, PCREC_XKEY(ANCHORED_DFA))) return;
     /* [OPT-REVEND] L2 (LR-S12): the drop row FIRED, not the ladder's ordinal
      * passing it (the row declines where dropping grows the member set). */
     if (cx->anchored_dropped) return;

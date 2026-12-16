@@ -854,21 +854,19 @@ static inline uint64_t pcrec_flags_without(uint64_t flags, uint64_t key)
      PCREC_NO_PREFILTER | PCREC_FORCE_PREFILTER | \
      PCREC_NO_ALTCLS_MERGE | PCREC_NO_ALTCLS_FACTOR | \
      PCREC_NO_SPLICE_CALLS | \
-     PCREC_NO_TIERED_ENTRY | PCREC_NO_OFFSET_SKIP | PCREC_NO_ANCHORED_DFA | \
+     PCREC_NO_TIERED_ENTRY | PCREC_NO_OFFSET_SKIP | \
      PCREC_NO_SIZE_TERM | PCREC_NO_PREFILTER_COLLAPSE | \
      PCREC_FORCE_PREFILTER_COLLAPSE | PCREC_NO_SCAN_EDGE | \
-     PCREC_NO_START_PINNED | PCREC_NO_CLS_FOLD | PCREC_NO_STARTPOS_GUARD | \
-     PCREC_NO_COMMENTS | PCREC_FORCE_COMMENTS | PCREC_NO_VM_ANCHOR_BOUND | \
-     PCREC_NO_END_WINDOW | PCREC_NO_REQ_BYTE | PCREC_NO_REQ_RUN | \
+     PCREC_NO_CLS_FOLD | PCREC_NO_STARTPOS_GUARD | \
+     PCREC_NO_COMMENTS | PCREC_FORCE_COMMENTS | \
+     PCREC_NO_REQ_BYTE | PCREC_NO_REQ_RUN | \
      PCREC_NO_RUN_PREFILTER | PCREC_NO_LIT_RUN | PCREC_UCP | \
      PCREC_NO_CTX_NODE | PCREC_NO_CLS_KIT | PCREC_NO_HYB_RESEED | \
      PCREC_NO_CLS_PACK | PCREC_FORCE_UTF_CHECK | PCREC_FORCE_STARTPOS_ALIGN | \
      PCREC_SIZE_CAP_REFUSE | PCREC_NO_RUN_OVERLAP | \
      PCREC_NO_REQ_RUN_FOLD | PCREC_NO_REQ_SET_LEAD | PCREC_NO_REQ_HANDOFF | \
      PCREC_NO_START_SET | PCREC_NO_MEMFN_SIMD | PCREC_FORCE_MEMFN_SIMD | \
-     PCREC_NO_REV_END | \
-     PCREC_NO_START_WIDTH | PCREC_NO_START_LANDING | \
-     PCREC_NO_REV_END_ONEWALK | PCREC_NO_LANDMARK_WALK | \
+     PCREC_NO_REV_END | PCREC_NO_LANDMARK_WALK | \
      PCREC_NO_LONG_LOOKAROUND_DFA)
 /* [FLAG-DEMOTE] what an evaluator reads: the public word and the internal
  * key set, passed together (map 1.2 C). */
@@ -4004,7 +4002,7 @@ enum {
  * TABLE`, K59) is rung 2, tried only when rung 1 declined to fire — whether
  * because it already fired and the artifact is STILL over the cap, or
  * because THIS artifact never had a contributor for it to drop (a caller's
- * own explicit `-fno-anchored-dfa`, or the anchored machine's own STATE cap
+ * own explicit `--harness=no-anchored-dfa`, or the anchored machine's own STATE cap
  * overflow, both independent of this ladder). Both rungs MAY fire on one
  * artifact, which the ordinal shape already buys ("every contributor up to
  * and including this one"). Unlike rung 1, rung 2 needs no new gate at a
@@ -4250,7 +4248,7 @@ struct PcrecMeasInherit {
  * an `end_pin = eol` body whose LOCATE row is `rev-end`. */
 typedef enum {
     RF_UNASKED = 0,
-    RF_DENIED,      /* F0: -fno-rev-end-onewalk: today's two-seed walk */
+    RF_DENIED,      /* F0: --harness=no-rev-end-onewalk: today's two-seed walk */
     RF_ONE_SEED,    /* F1: no tie possible: one seed chosen by the last byte */
     RF_TAGGED,      /* F2: the lowered machines, one walk, the distance set */
     RF_TWO_SEED,    /* F3: can consume a final newline, cannot tie */
@@ -10223,6 +10221,7 @@ typedef struct {
     const char *stamp;
     const char *value;
     const char *desc;
+    PcrecXSet   xdeny;   /* [FLAG-DEMOTE] the internal keys the listing shows */
 } PcrecCandListRow;
 bool pcrec_cand_list_row(const char *axis, int i, PcrecCandListRow *out);
 

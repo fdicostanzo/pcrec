@@ -67,7 +67,7 @@ SAB_DOC_FIGURE="MEASURED 2026-09-04 (lane edge2, scratch build of this exact pla
 # compile takes the cover row's deny --memfn=no-window-search, the build before S3.
 # RE-ANCHORED 2026-12-10 (lane k185): the entry test lost its `&& !is_dead`
 # conjunct (K185); BEFORE and the reach grep follow the new text, the plant is unchanged.
-SAB_REACH='"$PCREC" --memfn=no-window-search --features all -p rx -fno-start-width -o "$REACH_TMP/o.c" --pattern "foo\\B" && grep -q "rx_reverse_seed_state" "$REACH_TMP/o.c" && grep -q "if (rx_reverse_is_stop(reverse_state)) goto rx_reverse_scan_edge;" "$REACH_TMP/o.c" && echo REACH-SEEDED-HEAD-ENTRY-PRESENT'
+SAB_REACH='"$TREE/build/pcrec-harness" --memfn=no-window-search --features all -p rx --harness=no-start-width -o "$REACH_TMP/o.c" --pattern "foo\\B" && grep -q "rx_reverse_seed_state" "$REACH_TMP/o.c" && grep -q "if (rx_reverse_is_stop(reverse_state)) goto rx_reverse_scan_edge;" "$REACH_TMP/o.c" && echo REACH-SEEDED-HEAD-ENTRY-PRESENT'
 SAB_REACH_EXPECT="REACH-SEEDED-HEAD-ENTRY-PRESENT"
 SAB_COUNT=1
 SAB_BEFORE='            pcrec_sb_printf(c, "%sif (%s_%s_is_stop(%s))"

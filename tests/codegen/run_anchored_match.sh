@@ -19,7 +19,7 @@
 # self-loop — and runs it forward from `ctx->pos`, with no reverse pass and no
 # candidate-start skip. `docs/design/dfa_engine/anchored_match_unwrapped.md` is the note;
 # §3 there is the argument that the two forms report the same length on every
-# input, and `make test-axes`'s `-fno-anchored-dfa` sweep is what tests THAT.
+# input, and `make test-axes`'s `--harness=no-anchored-dfa` sweep is what tests THAT.
 #
 # THIS FILE TESTS THE OTHER THING: that the artifact is the shape the stamp
 # says it is. Five claims, each read out of the emitted C:
@@ -169,7 +169,7 @@ witness "eol view"           'foo$'           unwrapped     y
 witness "attempt engine"     '^foo'           search-filter n
 witness "attempt via \\G"    '\Gfoo'          search-filter n
 witness "empty engine"       '\B\b'           nomatch n
-witness "deny flag"          'foo[0-9]+bar'   search-filter n -fno-anchored-dfa
+witness "deny flag"          'foo[0-9]+bar'   search-filter n --harness=no-anchored-dfa
 [ "$fail" -eq 0 ] && ok "§1 nine named witnesses stamp the documented value, mirror it in rx_info, and carry (or do not carry) the anchored table accordingly"
 
 # THE NEGATIVE CONTROL FOR THE WHOLE FILE. Without it every §1 row above would
@@ -178,18 +178,18 @@ witness "deny flag"          'foo[0-9]+bar'   search-filter n -fno-anchored-dfa
 # The deny-flag row and this one differ in exactly one flag, so a build in
 # which the form is dead makes them EQUAL and this goes red.
 emit "$WORKDIR/on.c"  'foo[0-9]+bar'
-emit "$WORKDIR/off.c" 'foo[0-9]+bar' -fno-anchored-dfa
+emit "$WORKDIR/off.c" 'foo[0-9]+bar' --harness=no-anchored-dfa
 # cmp_c_artifacts (tests/lib/c_artifact_cmp.sh), not a raw cmp: "on.c" and
 # "off.c" are different -o BASENAMES, so a raw cmp differs on the
 # #include "<basename>.h" line alone -- the trap this file's own header
 # already documents finding once (adm71 item 5, 2026-09-19: this negative
 # control was a SECOND, unfixed instance of it, structurally unable to
-# ever report "identical" regardless of whether -fno-anchored-dfa still
+# ever report "identical" regardless of whether --harness=no-anchored-dfa still
 # does anything).
 if cmp_c_artifacts "$WORKDIR/on.c" "$WORKDIR/off.c"; then
-    bad "§1 the default and -fno-anchored-dfa artifacts for 'foo[0-9]+bar' are IDENTICAL — the axis has nothing to deny, so every row in this file is comparing a build against itself (docs/dev/learnings.md §3)"
+    bad "§1 the default and --harness=no-anchored-dfa artifacts for 'foo[0-9]+bar' are IDENTICAL — the axis has nothing to deny, so every row in this file is comparing a build against itself (docs/dev/learnings.md §3)"
 else
-    ok "§1 the axis has a live difference to deny (default vs -fno-anchored-dfa artifacts differ)"
+    ok "§1 the axis has a live difference to deny (default vs --harness=no-anchored-dfa artifacts differ)"
 fi
 
 # =========================================================================
@@ -428,7 +428,7 @@ ceil_case '[a-c]{1,4200}' search-filter n && ceil_ok=$((ceil_ok + 1))
 # optional build reports an overflow the compile CONTINUES, the selection sees
 # it, the stamp says so, no diagnostic is produced and the ANSWERS are
 # unchanged — with the fallen-back artifact byte-compared against the
-# `-fno-anchored-dfa` build's, which is that form by construction.
+# `--harness=no-anchored-dfa` build's, which is that form by construction.
 REF="$WORKDIR/pcrec_capped"
 REF_SRCS="$(pcrec_lib_srcs "$ROOT_DIR")"
 if [ -z "$REF_SRCS" ]; then
@@ -459,17 +459,17 @@ else
             # not a property of the form, so it is normalised away — comparing
             # it would make this row fail on a filename. Everything else must
             # match to the byte.
-            emit "$WORKDIR/o.c" "$pat" -fno-anchored-dfa
+            emit "$WORKDIR/o.c" "$pat" --harness=no-anchored-dfa
             sed 's/^#include "[^"]*\.h"$/#include "ART.h"/' "$WORKDIR/r.c" > "$WORKDIR/r.norm"
             sed 's/^#include "[^"]*\.h"$/#include "ART.h"/' "$WORKDIR/o.c" > "$WORKDIR/o.norm"
             cmp -s "$WORKDIR/r.norm" "$WORKDIR/o.norm" \
-                || { bad "§4b '$pat' over the cap produced an artifact that differs from the -fno-anchored-dfa build's — the fallback is not the form it claims to be: $(diff "$WORKDIR/o.norm" "$WORKDIR/r.norm" | head -4 | tr '\n' ' ')"; answers_moved=$((answers_moved + 1)); }
+                || { bad "§4b '$pat' over the cap produced an artifact that differs from the --harness=no-anchored-dfa build's — the fallback is not the form it claims to be: $(diff "$WORKDIR/o.norm" "$WORKDIR/r.norm" | head -4 | tr '\n' ' ')"; answers_moved=$((answers_moved + 1)); }
         elif [ "$rs" = unwrapped ]; then
             kept=$((kept + 1))
         fi
     done
     [ "$ovf" -ge 2 ] && [ "$answers_moved" -eq 0 ] \
-        && ok "§4b $ovf patterns drove the overflow arm under a 6-state cap: no diagnostic, the stamp flipped to search-filter, and the artifact is the -fno-anchored-dfa build's to the byte (modulo the output filename)" \
+        && ok "§4b $ovf patterns drove the overflow arm under a 6-state cap: no diagnostic, the stamp flipped to search-filter, and the artifact is the --harness=no-anchored-dfa build's to the byte (modulo the output filename)" \
         || bad "§4b the overflow arm's rows did not all hold: $ovf patterns reached it under a 6-state cap (expected at least 2) and $answers_moved produced the wrong fallback artifact — either the arm is unreachable or the witnesses' machines shrank; the arm's real population is already zero (§5), so this is the only place it is exercised at all"
     [ "$kept" -ge 1 ] \
         && ok "§4b the control held: at least one pattern still selects unwrapped under the lowered cap, so the cap narrows rather than disables" \
@@ -533,7 +533,7 @@ esac
 #
 #   (a) POSITIVE. Over the cap WITH a contributor -> an artifact, not a
 #       diagnostic. Stamped `search-filter` + `size-cap-retry`, and BYTE-EQUAL
-#       to the same compiler's `-fno-anchored-dfa` build once the two lines
+#       to the same compiler's `--harness=no-anchored-dfa` build once the two lines
 #       that legitimately differ are normalised: the `#include` (the output
 #       filename, §4b's own normalisation) and `RX_ENGINE_SEL` (which is the
 #       whole point — the denied build says `"selected"` because the caller
@@ -542,7 +542,7 @@ esac
 #       refusal, and the figure it quotes is the DROPPED artifact's, which is
 #       limits.md's own claim and the number a caller raising a cap needs.
 #   (c) NO CONTRIBUTOR. An `attempt`-engine pattern over the cap refuses
-#       EXACTLY as its `-fno-anchored-dfa` build does — same byte figure —
+#       EXACTLY as its `--harness=no-anchored-dfa` build does — same byte figure —
 #       so the rung fires on the presence of a droppable machine and not on
 #       the refusal alone. Without this row a rung that retried every size
 #       refusal would pass (a), (b) and the whole census.
@@ -601,7 +601,7 @@ K53_CAP_LO=15000
 # `a[bc]d[ef]g[hi]j[kl]m` are fixed-width windows, `cover` artifacts by
 # default with neither scan machine, so they too fit WITH the anchored
 # machine; the cover row's deny joins the mask for the same reason.
-K53_DENY='-fno-start-width -fno-start-landing --memfn=no-window-search'
+K53_DENY='--harness=no-start-width --harness=no-start-landing --memfn=no-window-search'
 k53_build_ref() {   # $1 = cap, $2 = output path
     $CC -O0 -std=gnu11 -Wall -Wextra -I"$ROOT_DIR/lib" -I"$ROOT_DIR/src" \
         -DPCREC_MAX_EMIT_BYTES="$1" \
@@ -661,20 +661,20 @@ else
             dropped=$((dropped + 1))
             has_anchored_tbl "$WORKDIR/k.c" && bad "§6a '$pat' dropped to search-filter but still emitted an anchored table"
             [ "$sel" = size-cap-retry ] || { bad "§6a '$pat' took the drop rung but stamps RX_ENGINE_SEL \"$sel\" — a caller cannot tell this artifact from an unremarkable compile (docs/spec/match_api.md §6.3)"; wrongsel=$((wrongsel + 1)); }
-            pcrec_run "$HI" -p rx --no-captures --features all $K53_DENY -fno-anchored-dfa \
+            pcrec_run "$HI" -p rx --no-captures --features all $K53_DENY --harness=no-anchored-dfa \
                 -o "$WORKDIR/k_deny.c" --pattern "$pat" >/dev/null 2>&1 \
                 || bad "§6a the denied build of '$pat' did not compile under the same cap — the comparison below has no control"
             norm "$WORKDIR/k.c" > "$WORKDIR/k.norm"
             norm "$WORKDIR/k_deny.c" > "$WORKDIR/kd.norm"
             cmp -s "$WORKDIR/k.norm" "$WORKDIR/kd.norm" \
-                || { bad "§6a '$pat' dropped to a THIRD artifact, not the -fno-anchored-dfa build's: $(diff "$WORKDIR/kd.norm" "$WORKDIR/k.norm" | head -4 | tr '\n' ' ')"; wrongbytes=$((wrongbytes + 1)); }
+                || { bad "§6a '$pat' dropped to a THIRD artifact, not the --harness=no-anchored-dfa build's: $(diff "$WORKDIR/kd.norm" "$WORKDIR/k.norm" | head -4 | tr '\n' ' ')"; wrongbytes=$((wrongbytes + 1)); }
         else
             kept=$((kept + 1))
             [ "$sel" = size-cap-retry ] && bad "§6a '$pat' kept the unwrapped form yet stamps \"size-cap-retry\" — the stamp is naming a retry that did not happen"
         fi
     done
     [ "$dropped" -ge 3 ] && [ "$wrongsel" -eq 0 ] && [ "$wrongbytes" -eq 0 ] \
-        && ok "§6a $dropped patterns over a ${K53_CAP_HI}-byte cap took the DROP rung: an artifact rather than a refusal, stamped search-filter + size-cap-retry, byte-equal to the -fno-anchored-dfa build (modulo the output filename and that stamp)" \
+        && ok "§6a $dropped patterns over a ${K53_CAP_HI}-byte cap took the DROP rung: an artifact rather than a refusal, stamped search-filter + size-cap-retry, byte-equal to the --harness=no-anchored-dfa build (modulo the output filename and that stamp)" \
         || bad "§6a the drop rung's rows did not all hold: $dropped of 3 expected patterns took it, $wrongsel stamped the wrong RX_ENGINE_SEL, $wrongbytes produced an artifact that is not the denied build's"
     [ "$kept" -ge 1 ] \
         && ok "§6a the control held: 'ab' fits under the cap WITH its anchored machine and keeps the unwrapped form, so the cap narrows rather than disabling the axis" \
@@ -716,7 +716,7 @@ else
     pcrec_run "$LO" -p rx --no-captures --features all $K53_DENY -o "$WORKDIR/k.c" \
         --pattern '^foobarbazqux' > "$WORKDIR/k.err" 2>&1
     c_plain="$(k53_bytes "$WORKDIR/k.err")"
-    pcrec_run "$LO" -p rx --no-captures --features all $K53_DENY -fno-anchored-dfa \
+    pcrec_run "$LO" -p rx --no-captures --features all $K53_DENY --harness=no-anchored-dfa \
         -o "$WORKDIR/k.c" --pattern '^foobarbazqux' > "$WORKDIR/k2.err" 2>&1
     c_deny="$(k53_bytes "$WORKDIR/k2.err")"
     [ -n "$c_plain" ] && [ "$c_plain" = "$c_deny" ] \
@@ -738,7 +738,7 @@ else
     #
     # Held per witness: it COMPILES (a refusal here is K53 restored), stamps
     # search-filter + size-cap-retry with no anchored table, and is byte-equal
-    # to the caller's own `-fno-anchored-dfa` build modulo the output name and
+    # to the caller's own `--harness=no-anchored-dfa` build modulo the output name and
     # that stamp. The control: `\p{L}` alone still fits WITH its machine, so
     # the rung narrows rather than firing on every property class.
     dd_dropped=0; dd_wrongsel=0; dd_wrongbytes=0
@@ -751,10 +751,10 @@ else
         if [ "$(stamp "$WORKDIR/kd.c")" = search-filter ] && ! has_anchored_tbl "$WORKDIR/kd.c"; then
             dd_dropped=$((dd_dropped + 1))
             [ "$dd_sel" = size-cap-retry ] || { bad "§6d '$pat' took the drop rung but stamps RX_ENGINE_SEL \"$dd_sel\" — a caller cannot tell it from an unremarkable compile"; dd_wrongsel=$((dd_wrongsel + 1)); }
-            if emit "$WORKDIR/kdd.c" "$pat" -e utf8 -fno-anchored-dfa 2>/dev/null; then
+            if emit "$WORKDIR/kdd.c" "$pat" -e utf8 --harness=no-anchored-dfa 2>/dev/null; then
                 norm "$WORKDIR/kd.c" > "$WORKDIR/kd.norm"; norm "$WORKDIR/kdd.c" > "$WORKDIR/kdd.norm"
                 cmp -s "$WORKDIR/kd.norm" "$WORKDIR/kdd.norm" \
-                    || { bad "§6d '$pat' dropped to a THIRD artifact, not the -fno-anchored-dfa build's: $(diff "$WORKDIR/kdd.norm" "$WORKDIR/kd.norm" | head -4 | tr '\n' ' ')"; dd_wrongbytes=$((dd_wrongbytes + 1)); }
+                    || { bad "§6d '$pat' dropped to a THIRD artifact, not the --harness=no-anchored-dfa build's: $(diff "$WORKDIR/kdd.norm" "$WORKDIR/kd.norm" | head -4 | tr '\n' ' ')"; dd_wrongbytes=$((dd_wrongbytes + 1)); }
             else
                 bad "§6d the denied build of '$pat' did not compile — the comparison has no control"
             fi
@@ -763,7 +763,7 @@ else
         fi
     done
     [ "$dd_dropped" -eq 3 ] && [ "$dd_wrongsel" -eq 0 ] && [ "$dd_wrongbytes" -eq 0 ] \
-        && ok "§6d three property chains at the DEFAULT cap and flags took the drop rung: an artifact rather than a refusal, search-filter + size-cap-retry, byte-equal to the -fno-anchored-dfa build" \
+        && ok "§6d three property chains at the DEFAULT cap and flags took the drop rung: an artifact rather than a refusal, search-filter + size-cap-retry, byte-equal to the --harness=no-anchored-dfa build" \
         || bad "§6d the default-path drop rung's rows did not all hold: $dd_dropped of 3 took it, $dd_wrongsel stamped the wrong RX_ENGINE_SEL, $dd_wrongbytes produced an artifact that is not the denied build's"
     if emit "$WORKDIR/kdc.c" '\p{L}' -e utf8 2>/dev/null \
        && [ "$(stamp "$WORKDIR/kdc.c")" = unwrapped ] && has_anchored_tbl "$WORKDIR/kdc.c" \

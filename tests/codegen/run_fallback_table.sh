@@ -310,16 +310,16 @@ fseq seq-ovfpf    trlowdfa ok 'sel1-drop@overflow'                             "
 # witness in this file (`(\p{Xwd})`, `(\p{Xwd}{1,3})`, `\p{L}`, `(*UCP)(?i)[\dk]`,
 # `[^\p{C}\p{M}\p{P}]`) is a FIT mover: by default it takes RECOVER's `landing`
 # row, drops the reverse machine and fits with no rung. Each passes
-# `-fno-start-landing` (masked, answer-neutral), which puts it back on the
+# `--harness=no-start-landing` (masked, answer-neutral), which puts it back on the
 # reverse pass, where it reaches its rung exactly as before.
-fseq seq-pfcdrop  trplain ok 'drop-prefilter@size'                             '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-start-landing
+fseq seq-pfcdrop  trplain ok 'drop-prefilter@size'                             '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --harness=no-start-landing
 fstate seq-pfcdrop 1 'restart=1'
 # seq-pfdrop holds row 6's deny bit (S648). Since [DEC-COLLAPSE-WASTE]
 # `(\p{Xwd})` has no collapsible repeat, so row 6 is not offered with or
 # without the bit and the old witness read the same either way (dectri,
 # 2026-10-09). `(\p{Xwd}{1,3})` takes prefilter-collapse at shipped limits
 # (gate-sizecap below); the bit must keep it to drop-prefilter alone.
-fseq seq-pfdrop   trplain ok 'drop-prefilter@size'                             '(\p{Xwd}{1,3})' -e utf8 -fno-prefilter-collapse -fno-start-landing
+fseq seq-pfdrop   trplain ok 'drop-prefilter@size'                             '(\p{Xwd}{1,3})' -e utf8 -fno-prefilter-collapse --harness=no-start-landing
 fseq seq-pfc      trplain ok 'prefilter-collapse@size'                         '^(\p{Xwd}{1,3})?$' -e utf8 -fprefilter
 # [SPAN-ARMS] merge of R1 onto E1+E2 (lane mrgmt, 2026-11-10): was '(?:a\K){2,}b'. R1's repeat
 # rows and E2's zero-width rows compose to the necessary run `aab` (neither parent finds one), whose
@@ -370,7 +370,7 @@ fseq seq-hodrop   trplain ok 'drop-handoff@size > drop-prefilter@size'          
 fstate seq-hodrop 1 'restart=1'
 # ... and `--size-cap=refuse` denies it with the other degrading rows (S1714)
 fseq seq-horef    trplain refused 'refuse@size'                                 '(\p{Xwd}|\p{Nd}x|\p{Sc}y)x' -e utf8 --size-cap=refuse
-fseq seq-anch     trplain ok 'drop-anchored@size'                              '\p{L}' -e utf8 -fno-start-landing
+fseq seq-anch     trplain ok 'drop-anchored@size'                              '\p{L}' -e utf8 --harness=no-start-landing
 fstate seq-anch 1 'sdr=1'
 # [S636] DEFAULT-PATH witness for the drop-anchored row's `sets` cell (lane
 # s636tri). Since [OPT-REVEND] L2 the machine drop is driven by the row's
@@ -384,14 +384,14 @@ fstate seq-anch 1 'sdr=1'
 # B after the drop (24% under).
 fseq seq-anchland trplain ok 'drop-anchored@size'                              '\p{N}\p{L}\p{Lu}' -e utf8
 fstate seq-anchland 1 'sdr=1'
-fseq seq-premul   trlowboth ok 'drop-anchored@size > drop-premul@size'         '(*UCP)(?i)[\dk]' -e utf8 -fno-start-landing
+fseq seq-premul   trlowboth ok 'drop-anchored@size > drop-premul@size'         '(*UCP)(?i)[\dk]' -e utf8 --harness=no-start-landing
 # [LANDWALK] `drop-landmark-walk` (p1build, 2026-10-29): the walk's artifact (ML and the
 # inline verify's tables) is 63,691 B against trlowsize's 60,000 B cap; without the walk
 # 41,155 B, so the one rung fits it and `drop-anchored` is never asked.
 W_LWSIZE='(?:ab|cd|ef|gh|ij|kl|mn|op|qr|st|uv|wx|yz)+(?:AB|CD|EF|GH)+@x'
 fseq seq-lwdrop   trlowsize ok 'drop-landmark-walk@size'                        "$W_LWSIZE"
 fseq seq-lwref    trlowsize refused 'refuse@size'                               "$W_LWSIZE" --size-cap=refuse
-fseq seq-premuls  trlowsize ok 'drop-anchored@size > drop-premul@size'         '(*UCP)(?i)[\dk]' -e utf8 -fno-start-landing
+fseq seq-premuls  trlowsize ok 'drop-anchored@size > drop-premul@size'         '(*UCP)(?i)[\dk]' -e utf8 --harness=no-start-landing
 # [K177] `decline-dfa-size` (lane k177fix, 2026-12-06): at the SHIPPED caps an
 # auto DFA artifact still over the 1,000,000 B total cap after its own rungs
 # (1,071,146 B with the premultiplied table dropped) is declined to the VM
@@ -506,7 +506,7 @@ fseq seq-trial    trplain ok 'size-term-trial@other > size-term-trial@other > si
 fseq seq-trialref trlowsize refused 'size-term-trial@other > size-term-trial@other > refuse@size' "$W_NEST8"
 # T1 row 10 (refuse) under every label it is asked on
 fseq seq-refovf   trplain refused 'refuse@overflow'                            '(?:ab){0,16000}' --engine=dfa
-fseq seq-refsize  trplain refused 'refuse@size'                                '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --size-cap=refuse -fno-start-landing
+fseq seq-refsize  trplain refused 'refuse@size'                                '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --size-cap=refuse --harness=no-start-landing
 fseq seq-refother trplain refused 'refuse@other'                               '\A*'
 fseq seq-refpf    trplain refused 'refuse@other'                               "$W_OVF" -fprefilter
 # no arrival at all
@@ -546,7 +546,7 @@ frec adm-nulcol   trplain admit 'sel1|nullable-collapsed pf=0' '(?:ab){0,16000}'
 frec adm-ovf      trplain admit 'none|overflow-drop pf=0'      "$W_OVF"
 frec adm-ovfsel1  trplain admit 'sel1|overflow-drop pf=0'      "$W_OVFNN" -fno-prefilter
 frec adm-fon      trplain admit 'none|forced-on pf=1'          '(a)b' --engine=vm -fprefilter
-frec adm-sizedrop trplain admit 'none|size-dropped pf=0'       '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-start-landing
+frec adm-sizedrop trplain admit 'none|size-dropped pf=0'       '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --harness=no-start-landing
 frec adm-sizedcol trlowsize admit 'sizecap|size-dropped pf=0'  '(\bcats\b.){2,4}[a-z]\d\d' -e utf8
 frec adm-fonsc    trplain admit 'sizecap|forced-on pf=1'       '^(\p{Xwd}{1,3})?$' -e utf8 -fprefilter
 frec att-forced   trplain attrib '-|forced from=forced'                       '(a)b' --engine=vm
@@ -565,13 +565,13 @@ frec att-ovfcd    trplain attrib '-|overflowed-dfa from=sel1-drop'            "$
 # collapse > drop-prefilter > drop-handoff, still over the cap): the giving row is the THIRD.
 frec att-scpfd    trlowsize attrib '-|size-cap-retry from=drop-handoff'       '(\bcats\b.){2,4}[a-z]\d\d' -e utf8
 frec att-scpfc    trlowsize attrib '-|size-cap-retry from=prefilter-collapse' '(?:a\K){2,}.'
-frec att-scanch   trplain attrib '-|size-cap-retry from=drop-anchored'        '\p{L}' -e utf8 -fno-start-landing
+frec att-scanch   trplain attrib '-|size-cap-retry from=drop-anchored'        '\p{L}' -e utf8 --harness=no-start-landing
 frec att-sclw     trlowsize attrib '-|size-cap-retry from=drop-landmark-walk' "$W_LWSIZE"
 frec att-nfaovf   trplain attrib '-|collapsed-prefilter from=sel1-collapse'     "$W_NFAOVF"
 frec att-scdecl   trplain attrib '-|size-cap-retry from=decline-dfa-size'   "$W_DECL"
-frec att-scpf     trplain attrib '-|size-cap-retry from=drop-prefilter'       '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-start-landing
+frec att-scpf     trplain attrib '-|size-cap-retry from=drop-prefilter'       '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --harness=no-start-landing
 frec gate-sel1    trplain gate 'sel1|rung pflw=sel1'         "$W_SEL1"
-frec gate-sizecap trplain gate 'sizecap|rung pflw=sizecap'   '(\p{Xwd}{1,3})' -e utf8 -fno-start-landing
+frec gate-sizecap trplain gate 'sizecap|rung pflw=sizecap'   '(\p{Xwd}{1,3})' -e utf8 --harness=no-start-landing
 frec gate-forced  trplain gate 'none|forced pflw=forced'     '(x)?a{0,4}\Gb' -fprefilter-collapse
 frec gate-nul     trplain gate 'none|nullable pflw=nullable' '^(a{2,9})*$' -fprefilter-collapse
 # (gate-nulsel1, T3 `nullable` at SEL1 scope on W_OVF, went with
@@ -627,7 +627,7 @@ wit sel-declnulldef   default 'declined-nullable-default' default '(a)*'
 wit sel-ovfdfa        default 'overflowed-dfa'            default '^(?:(?:a|b)*a(?:a|b){20})?$'
 wit sel-collapsedpf   default 'collapsed-prefilter'       default '(1{0,30}?[^]abc][^abc]){28,30}0+|a'
 wit sel-declnull      default 'declined-nullable'         default '(?:ab){0,16000}'
-wit sel-sizecap       default 'size-cap-retry'            default '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-start-landing
+wit sel-sizecap       default 'size-cap-retry'            default '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --harness=no-start-landing
 wit sel-ovfpf         lowdfa  'overflowed-prefilter'      default "$OVFPF"
 wit sel-decllook      default 'declined-lookaround-dfa'   default '(?<=a{65535})x'
 # UNROLL_K_WHY, seven values (docs: `<PREFIX>_UNROLL_K_WHY`)
@@ -713,16 +713,16 @@ shape() {   # shape ID MACRO LABEL KIND(exact|hybrid) PATTERN [args]
         bad "$macro '$label': \"$got\" does not match ^size cap retry, $kind [0-9]+ > 1000000\$"
     fi
 }
-shape pflw-sizecap VM_PREFILTER_LANG_WHY 'size cap retry, exact N > M' exact '(\p{Xwd}{1,3})' -e utf8 -fno-start-landing
+shape pflw-sizecap VM_PREFILTER_LANG_WHY 'size cap retry, exact N > M' exact '(\p{Xwd}{1,3})' -e utf8 --harness=no-start-landing
 # RX_VM_PREFILTER_WHY: the hybrid DROP form (the size cap refused the hybrid
 # and the retry dropped the prefilter), same shape rule.
-shape pwhy-sizecap VM_PREFILTER_WHY 'size cap retry, hybrid N > M' hybrid '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-start-landing
+shape pwhy-sizecap VM_PREFILTER_WHY 'size cap retry, hybrid N > M' hybrid '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --harness=no-start-landing
 # [decfbB3] the same drop with the collapse denied, so drop-prefilter is the
 # FIRST size rung to fire: its own `sets` carry is then the only source of the
 # figures (on the default witness prefilter-collapse carried them first, and a
 # drop row that stopped carrying still printed that earlier attempt's N > M).
 shape pwhy-sizecap-first VM_PREFILTER_WHY 'size cap retry, hybrid N > M (first rung)' hybrid \
-      '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-prefilter-collapse -fno-start-landing
+      '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-prefilter-collapse --harness=no-start-landing
 
 # RX_VM_PREFILTER_WHY is the DROP form's alone: absent where a prefilter
 # survives (it explains a "none", never a hybrid).
@@ -756,10 +756,10 @@ fnotes() {
     [ "$got" = "$want" ] && ok "notes $id ['$pat' $*]: $(printf '%s\n' "$want" | grep -c . ) drop note(s), as hand-written" \
                          || bad "notes $id ['$pat' $*]: drop notes differ from the hand-written lines: '$got'"
 }
-fnotes note-anch  "$N_ANCH"            '\p{L}' -e utf8 -fno-start-landing
+fnotes note-anch  "$N_ANCH"            '\p{L}' -e utf8 --harness=no-start-landing
 fnotes note-premul "$N_ANCH
-$N_PREM"                                '[^\p{C}\p{M}\p{P}]\p{L}' -e utf8 -fno-start-landing
-fnotes note-pf    "$N_PF"              '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-start-landing
+$N_PREM"                                '[^\p{C}\p{M}\p{P}]\p{L}' -e utf8 --harness=no-start-landing
+fnotes note-pf    "$N_PF"              '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --harness=no-start-landing
 fnotes note-ho    "$N_HO
 $N_PF"                                  '(\p{Xwd}|\p{Nd}x|\p{Sc}y)x' -e utf8
 fnotes note-pfc   ""                   '^(\p{Xwd}{1,3})?$' -e utf8 -fprefilter

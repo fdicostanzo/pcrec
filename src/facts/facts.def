@@ -4,7 +4,7 @@
  * application in `facts.c`, the epoch guard and the `--emit-facts` row order
  * are all generated from here.
  *
- *   PF_FACT(ID, name, epoch, kind, deny, owner, depends)
+ *   PF_FACT(ID, name, epoch, kind, deny, owner, depends, xdeny)
  *
  *   ID       `PF_<ID>`, the fact's index in `PatFacts.why[]` and its memo bit.
  *   name     the listing's `fact` column. ADVISORY (facts_listing.md): a
@@ -32,6 +32,10 @@
  *            from the check that polices it).
  *   depends  the facts this one's derivation asks, space-separated — the
  *            dependency DAG, written once (design §4.2.2 item 2).
+ *   xdeny    [FLAG-DEMOTE] the INTERNAL key (`PCREC_XKEY(NAME)`, a test-only
+ *            lever) that makes this a fact deny, as `deny` does for a public
+ *            bit; `0` for none. The LAST parameter (map r243 G10), so the
+ *            plain-text scans' field positions are unchanged.
  *
  * EACH ROW'S RENDERER is `pcrec_fact_render`'s arm for it in `facts.c` — a
  * switch with no `default:`, so a row without one does not compile — and the
@@ -40,24 +44,24 @@
  *
  * ROW ORDER IS THE LISTING'S ROW ORDER. Keep one row per line: the check's
  * plain-text scan counts `PF_FACT(` line markers. */
-PF_FACT(KINDS,         "kinds",         1, PF_CORE,    0,                                   "src/facts/kinds.c",   "")
-PF_FACT(NULLABLE,      "nullable",      1, PF_CORE,    0,                                   "src/facts/widths.c",  "")
-PF_FACT(EMPTY_ADMITS,  "empty_admits",  1, PF_CORE,    0,                                   "src/facts/widths.c",  "")
-PF_FACT(REPORTS_EMPTY, "reports_empty", 1, PF_CORE,    0,                                   "src/facts/widths.c",  "")
-PF_FACT(START_ANCHOR,  "start_anchor",  2,PF_CORE,    PCREC_NO_VM_ANCHOR_BOUND,            "src/facts/startanch.c", "")
-PF_FACT(START_SET,     "start_set",     2, PF_CORE,    0,                                   "src/facts/startset.c", "")
-PF_FACT(END_PIN,       "end_pin",       2, PF_CORE,    0,                                   "src/facts/endwin.c",  "")
-PF_FACT(END_WINDOW,    "end_window",    2, PF_CORE,    PCREC_NO_END_WINDOW,                 "src/facts/endwin.c",  "end_pin")
-PF_FACT(END_MARK,      "end_mark",      2, PF_DERIVED, 0,                                   "src/facts/endwin.c",  "end_pin")
-PF_FACT(REQ_SET,       "req_set",       2, PF_CORE,    PCREC_NO_REQ_BYTE,                   "src/facts/req.c",     "")
-PF_FACT(REQ_SET_MAXOFF, "req_set_maxoff", 2, PF_CORE,  PCREC_NO_REQ_BYTE,                   "src/facts/req.c",     "")
-PF_FACT(REQ_WHOLE_RUN, "req_whole_run", 2, PF_DERIVED, PCREC_NO_REQ_BYTE | PCREC_NO_REQ_RUN, "src/facts/req.c",     "")
-PF_FACT(REQ_PIECES,    "req_pieces",    2, PF_CORE,    PCREC_NO_REQ_BYTE | PCREC_NO_REQ_RUN, "src/facts/req.c",     "")
-PF_FACT(REQ_BYTE,      "req_byte",      2, PF_DERIVED, PCREC_NO_REQ_BYTE,                   "src/facts/req.c",     "req_set req_whole_run")
-PF_FACT(REQ_LANDMARK_MAXOFF, "req_landmark_maxoff", 2, PF_DERIVED, 0,                       "src/facts/req.c",     "req_set_maxoff req_whole_run req_byte")
-PF_FACT(KSET_WALK,     "kset_walk",     3, PF_CORE,    0,                                   "src/facts/kset.c",    "")
-PF_FACT(RUN_PIN,       "run_pin",       3, PF_DERIVED, 0,                                   "src/facts/kset.c",    "kset_walk req_whole_run")
-PF_FACT(LAND_CHAR,     "land_char",     3, PF_CORE,    0,                                   "src/facts/kset.c",    "")
-PF_FACT(WIDTH,         "width",         3, PF_CORE,    0,                                   "src/facts/kset.c",    "")
-PF_FACT(NEVER_MATCHES, "never_matches", 2, PF_CORE,    0,                                   "src/facts/kset.c",    "")
+PF_FACT(KINDS,         "kinds",         1, PF_CORE,    0,                                   "src/facts/kinds.c",   "", 0)
+PF_FACT(NULLABLE,      "nullable",      1, PF_CORE,    0,                                   "src/facts/widths.c",  "", 0)
+PF_FACT(EMPTY_ADMITS,  "empty_admits",  1, PF_CORE,    0,                                   "src/facts/widths.c",  "", 0)
+PF_FACT(REPORTS_EMPTY, "reports_empty", 1, PF_CORE,    0,                                   "src/facts/widths.c",  "", 0)
+PF_FACT(START_ANCHOR,  "start_anchor",  2,PF_CORE,    0,                                   "src/facts/startanch.c", "", PCREC_XKEY(VM_ANCHOR_BOUND))
+PF_FACT(START_SET,     "start_set",     2, PF_CORE,    0,                                   "src/facts/startset.c", "", 0)
+PF_FACT(END_PIN,       "end_pin",       2, PF_CORE,    0,                                   "src/facts/endwin.c",  "", 0)
+PF_FACT(END_WINDOW,    "end_window",    2, PF_CORE,    0,                                   "src/facts/endwin.c",  "end_pin", PCREC_XKEY(END_WINDOW))
+PF_FACT(END_MARK,      "end_mark",      2, PF_DERIVED, 0,                                   "src/facts/endwin.c",  "end_pin", 0)
+PF_FACT(REQ_SET,       "req_set",       2, PF_CORE,    PCREC_NO_REQ_BYTE,                   "src/facts/req.c",     "", 0)
+PF_FACT(REQ_SET_MAXOFF, "req_set_maxoff", 2, PF_CORE,  PCREC_NO_REQ_BYTE,                   "src/facts/req.c",     "", 0)
+PF_FACT(REQ_WHOLE_RUN, "req_whole_run", 2, PF_DERIVED, PCREC_NO_REQ_BYTE | PCREC_NO_REQ_RUN, "src/facts/req.c",     "", 0)
+PF_FACT(REQ_PIECES,    "req_pieces",    2, PF_CORE,    PCREC_NO_REQ_BYTE | PCREC_NO_REQ_RUN, "src/facts/req.c",     "", 0)
+PF_FACT(REQ_BYTE,      "req_byte",      2, PF_DERIVED, PCREC_NO_REQ_BYTE,                   "src/facts/req.c",     "req_set req_whole_run", 0)
+PF_FACT(REQ_LANDMARK_MAXOFF, "req_landmark_maxoff", 2, PF_DERIVED, 0,                       "src/facts/req.c",     "req_set_maxoff req_whole_run req_byte", 0)
+PF_FACT(KSET_WALK,     "kset_walk",     3, PF_CORE,    0,                                   "src/facts/kset.c",    "", 0)
+PF_FACT(RUN_PIN,       "run_pin",       3, PF_DERIVED, 0,                                   "src/facts/kset.c",    "kset_walk req_whole_run", 0)
+PF_FACT(LAND_CHAR,     "land_char",     3, PF_CORE,    0,                                   "src/facts/kset.c",    "", 0)
+PF_FACT(WIDTH,         "width",         3, PF_CORE,    0,                                   "src/facts/kset.c",    "", 0)
+PF_FACT(NEVER_MATCHES, "never_matches", 2, PF_CORE,    0,                                   "src/facts/kset.c",    "", 0)
 #undef PF_FACT

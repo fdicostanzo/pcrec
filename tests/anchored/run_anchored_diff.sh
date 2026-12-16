@@ -12,7 +12,7 @@
 #     cell. It touches the anchored entries ONLY as an `_in`-vs-un-suffixed
 #     cross-check, and both sides of that are the same code path.
 #   - `make test-axes` compares the corpus's SEARCH answers under each deny
-#     flag, so `-fno-anchored-dfa` rides it without asking about `_match`.
+#     flag, so `--harness=no-anchored-dfa` rides it without asking about `_match`.
 #   - `tests/codegen/run_anchored_match.sh` reads the ARTIFACT and says
 #     nothing about what it answers.
 #
@@ -21,7 +21,7 @@
 # argument, and an argument is what a differential is for.
 #
 # THE GROUND TRUTH IS THE DENIED BUILD, and that is not circular: under
-# `-fno-anchored-dfa` the entry is the pre-row code, which derives its answer
+# `--harness=no-anchored-dfa` the entry is the pre-row code, which derives its answer
 # from `<prefix>_search` — the entry every `.rxt` cell, both oracles and every
 # differential in this tree already verify. So a disagreement is a bug by
 # construction, with no question about which side is right.
@@ -154,7 +154,7 @@ while IFS= read -r pat; do
     pcrec_run "$PCREC" -p on --no-captures --features all \
         -o "$d/on.c" --pattern "$pat" >/dev/null 2>&1 || { echo SKIP_REFUSED; continue; }
     grep -q '^#define ON_DFA_MATCH "unwrapped"' "$d/on.c" || { echo SKIP_NOTFORM; continue; }
-    pcrec_run "$PCREC" -p off --no-captures --features all -fno-anchored-dfa \
+    pcrec_run "$PCREC" -p off --no-captures --features all --harness=no-anchored-dfa \
         -o "$d/off.c" --pattern "$pat" >/dev/null 2>&1 || { echo BAD_ASYMMETRIC; echo "BAD_ASYM: the denied build refused a pattern the default build compiled: $pat"; continue; }
     # `-Werror` on the generated C is the harness's own default and is part of
     # the claim: the anchored body is source SOMEBODY ELSE compiles.
@@ -228,7 +228,7 @@ echo "cells: $cells (pattern × subject × every position 0..n+1 × 4 anchored e
 
 [ "$n_asym" -eq 0 ] \
     && ok "the deny flag refuses no pattern the default build accepts — it selects a form, it does not change what compiles" \
-    || bad "$n_asym pattern(s) compiled by default and were REFUSED under -fno-anchored-dfa; a deny flag that changes the accepted language is not an axis"
+    || bad "$n_asym pattern(s) compiled by default and were REFUSED under --harness=no-anchored-dfa; a deny flag that changes the accepted language is not an axis"
 
 # THE FLOOR. Without it a compiler that stopped selecting the form would make
 # every comparison above trivially equal, and this file would report a large
@@ -277,7 +277,7 @@ for pat in "${CAPS_WITNESSES[@]}"; do
         c_bad=$((c_bad + 1)); continue
     fi
     [ "$nc" -lt "$c_ncaps_min" ] && c_ncaps_min="$nc"
-    if ! pcrec_run "$PCREC" -p off --features all -fno-anchored-dfa \
+    if ! pcrec_run "$PCREC" -p off --features all --harness=no-anchored-dfa \
             -o "$capsd/off.c" --pattern "$pat" >/dev/null 2>&1; then
         bad "§2 the denied build refused witness '$pat' the default build compiled"; c_bad=$((c_bad + 1)); continue
     fi

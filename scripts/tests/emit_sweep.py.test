@@ -39,8 +39,8 @@ sweep() { "$TIMEOUT_BIN" 300 python3 "$ES" --ref-bin "$PCREC" --bin "$PCREC" --n
 sweep --arms start; rc=$?
 if [ "$rc" = 0 ]; then ok "arms start: clean on the manifest population"
 else bad "arms start rc=$rc: $(grep -- '<--' "$T/log" | head -5)"; fi
-grep -q 'utf8 -fno-end-window        c-default differ=0/0' "$T/log" \
-    && ok "asserted zero read 0 (utf8 -fno-end-window)" || bad "asserted-zero row missing/nonzero"
+grep -qE 'utf8 --harness=no-end-window +c-default differ=0/0' "$T/log" \
+    && ok "asserted zero read 0 (utf8 end-window lever)" || bad "asserted-zero row missing/nonzero"
 hits=$(awk -F'\t' 'NR>1 && $5>0 && $6>0' "$T/out/arms.tsv" | wc -l | tr -d ' ')
 [ "$hits" -ge 40 ] && ok "arms differing on both sides: $hits" || bad "only $hits arms differ on both sides"
 

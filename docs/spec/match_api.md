@@ -904,7 +904,7 @@ no search loop.
   pattern), `<PREFIX>_DFA_SCAN "char-step"` (no anchored character-stepped
   machine is built, and no skip runs in front of its walk), an anchored machine
   that exceeded a DFA cap (a selection outcome, never a refusal), any build
-  under `-fno-anchored-dfa` (`tuning.md` §2.15), and an artifact whose anchored
+  under the anchored-DFA denial (`tuning.md` §2.15), and an artifact whose anchored
   machine was dropped to fit an emitted-size cap (`limits.md` §8, "The
   optional-contributor drop") — the only one of the five where a size limit
   rather than the pattern's shape cost the faster form. It is identified by
@@ -2129,7 +2129,7 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
   nothing about a retry**, which is not gated on `auto`: a drop rung changes an
   entry-point FORM inside the engine the caller demanded, which is compatible
   with the demand, and no flag lets a caller demand the dropped machine
-  (`-fno-anchored-dfa` is deny-only). Measured: `--engine=dfa --features unicode-props -e utf8 --
+  (the anchored-DFA denial is deny-only). Measured: `--engine=dfa --features unicode-props -e utf8 --
   '\p{L}'` compiles and stamps `"forced"`, where `auto` stamps
   `"size-cap-retry"`. A consumer of a forced compile reads `<PREFIX>_DFA_MATCH`
   for whether an anchored machine exists, without its cause.
@@ -2442,7 +2442,7 @@ maximum width 0 may begin only at the end). The value is the bound both
 search entries clamp to, from the same compile-time field as the clamp.
 `"none"` is reported by a pattern that is not end-anchored, one of unbounded
 width, one containing `\G`, one under a multi-byte encoding, and any build
-under `-fno-end-window` (`tuning.md` §2.26). A non-`"none"` artifact does
+under the end-window denial (`tuning.md` §2.26). A non-`"none"` artifact does
 constant work on an arbitrarily long subject; `"none"` does not mean "not
 end-anchored".
 
@@ -2772,7 +2772,7 @@ class. `0` under `-fno-cls-pack`; `-fno-cls-kit` denies the atom table too.
 |---|---|
 | `"anchored"` | every alternative of the whole pattern begins with `^` (outside multiline) or `\A`, so only offset 0 can start a match |
 | `"gstart"` | every alternative begins with `\G`, so only the caller's `search_from` can start a match |
-| `"unanchored"` | nothing was proved, or `-fno-vm-anchor-bound` was given |
+| `"unanchored"` | nothing was proved, or the vm-anchor-bound denial (`tuning.md` §2.25) was given |
 
 <a id="s6-3-8-p19"></a>[6.3.8¶19] Either non-`"unanchored"` value means the emitted search loop stops after one
 attempt (`tuning.md` §2.25). The fact is `pcrec_start_anchor`'s, derived above

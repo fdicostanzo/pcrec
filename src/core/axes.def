@@ -196,19 +196,19 @@ PCREC_AXIS(PCREC_NO_OFFSET_SKIP,  "-fno-offset-skip",  0, "", PCREC_AXIS_DEFAULT
 /* [OPT-LITSCAN] S1: the run-pinned prefilter rows, which ALSO carry the
  * offset-skip bit above (lib/pcrec.h at both macros). */
 PCREC_AXIS(PCREC_NO_RUN_PREFILTER, "-fno-run-prefilter", 0, "", PCREC_AXIS_DEFAULT_ON)
-PCREC_AXIS(PCREC_NO_ANCHORED_DFA, "-fno-anchored-dfa", 0, "", PCREC_AXIS_DEFAULT_ON)
+PCREC_XAXIS(10, ANCHORED_DFA, "--harness=no-anchored-dfa", PCREC_AXIS_DEFAULT_ON)
 PCREC_AXIS(PCREC_NO_SCAN_EDGE,    "-fno-scan-edge",    0, "", PCREC_AXIS_DEFAULT_ON)
 /* [OPT-VEDGE] the view-tolerant half of the scan edge above. */
 PCREC_XAXIS(5, VIEW_EDGE, "--harness=no-view-edge", PCREC_AXIS_DEFAULT_ON)
-PCREC_AXIS(PCREC_NO_START_PINNED, "-fno-start-pinned", 0, "", PCREC_AXIS_DEFAULT_ON)
+PCREC_XAXIS(11, START_PINNED, "--harness=no-start-pinned", PCREC_AXIS_DEFAULT_ON)
 /* [START-LANDING] the two RECOVER rows between `pinned` and the reverse pass
  * (docs/spec/tuning.md §2.19). */
-PCREC_AXIS(PCREC_NO_START_WIDTH,  "-fno-start-width",  0, "", PCREC_AXIS_DEFAULT_ON)
-PCREC_AXIS(PCREC_NO_START_LANDING, "-fno-start-landing", 0, "", PCREC_AXIS_DEFAULT_ON)
+PCREC_XAXIS(12, START_WIDTH, "--harness=no-start-width", PCREC_AXIS_DEFAULT_ON)
+PCREC_XAXIS(13, START_LANDING, "--harness=no-start-landing", PCREC_AXIS_DEFAULT_ON)
 /* [OPT-REVEND] the reverse-from-end LOCATE row (`rev-end`). */
 PCREC_AXIS(PCREC_NO_REV_END,      "-fno-rev-end",      0, "", PCREC_AXIS_DEFAULT_ON)
 /* [D164 B3] the `rev-end` walk's one-walk forms (`rev-end-form`). */
-PCREC_AXIS(PCREC_NO_REV_END_ONEWALK, "-fno-rev-end-onewalk", 0, "", PCREC_AXIS_DEFAULT_ON)
+PCREC_XAXIS(14, REV_END_ONEWALK, "--harness=no-rev-end-onewalk", PCREC_AXIS_DEFAULT_ON)
 /* [LANDWALK] the landmark-walk LOCATE row (`landmark-walk`). */
 PCREC_AXIS(PCREC_NO_LANDMARK_WALK, "-fno-landmark-walk", 0, "", PCREC_AXIS_DEFAULT_ON)
 
@@ -239,8 +239,8 @@ PCREC_AXIS(0, "", PCREC_FORCE_UTF_CHECK, "-futf-check", PCREC_AXIS_DEFAULT_OFF)
  * nothing to address inside a pattern and nothing to force — the analysis
  * either proves the fact or does not, and a forced build could only ask it
  * to emit a bound it has not proved. */
-PCREC_AXIS(PCREC_NO_VM_ANCHOR_BOUND, "-fno-vm-anchor-bound", 0, "", PCREC_AXIS_DEFAULT_ON)
-PCREC_AXIS(PCREC_NO_END_WINDOW, "-fno-end-window", 0, "", PCREC_AXIS_DEFAULT_ON)
+PCREC_XAXIS(15, VM_ANCHOR_BOUND, "--harness=no-vm-anchor-bound", PCREC_AXIS_DEFAULT_ON)
+PCREC_XAXIS(16, END_WINDOW, "--harness=no-end-window", PCREC_AXIS_DEFAULT_ON)
 PCREC_AXIS(PCREC_NO_REQ_BYTE, "-fno-req-byte", 0, "", PCREC_AXIS_DEFAULT_ON)
 /* [OPTLOOP.2] batch 2: the same fact at WORD grain, and the one member of
  * this group that adds emitted code rather than a verdict — which is why it

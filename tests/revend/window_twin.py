@@ -89,8 +89,12 @@ def compile_art(pcrec, row, prefix, outc, extra):
     if "u" in row["flags"]:
         argv += ["--ucp"]
     if "N" in row["flags"]:
-        argv += ["-fno-anchored-dfa"]
+        argv += ["--harness=no-anchored-dfa"]
     argv += extra + ["--pattern", row["pat"]]
+    # [FLAG-DEMOTE] a test-only lever runs on pcrec-harness beside the
+    # compiler (tests/lib/gen_timeout.sh pcrec_run's rule)
+    if any(a.startswith("--harness=") for a in argv[1:]) and os.path.basename(pcrec) == "pcrec":
+        argv[0] = os.environ.get("PCREC_HARNESS") or os.path.join(os.path.dirname(pcrec), "pcrec-harness")
     r = subprocess.run(argv, capture_output=True)
     return r.returncode == 0
 

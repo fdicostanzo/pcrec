@@ -372,9 +372,11 @@ static void emit_cand_axis(StrBuf *sb, const char *axis)
 {
     PcrecCandListRow r;
     for (int i = 0; pcrec_cand_list_row(axis, i, &r); i++) {
-        char deny_macro[64], deny_bit[8], flag[96];
+        char deny_macro[64], deny_bit[24], flag[96];
         deny_cols(r.deny, deny_macro, sizeof deny_macro, deny_bit, sizeof deny_bit);
         axis_cli_flag(r.deny, 0, flag, sizeof flag);
+        xdeny_cols(r.xdeny, deny_macro, sizeof deny_macro, deny_bit, sizeof deny_bit,
+                   flag, sizeof flag);
         /* A row with no desc prints `desc_of`'s placeholder, which the axis
          * registry check reads as an unauthored candidate, never an empty
          * cell nothing reads. */
@@ -760,7 +762,7 @@ static void emit_predicate_axes(StrBuf *sb)
      * [START-TABLE] C6 (C5 made `<PREFIX>_VM_START` read the same rows, so the
      * listing and the stamp name one set). Its stamp is a closed TOKEN, so
      * `stamp_value` is spelled on every row; the two anchored rows show
-     * `-fno-vm-anchor-bound`, the `start_anchor` FACT's deny, as a projection
+     * `--harness=no-vm-anchor-bound`, the `start_anchor` FACT's deny, as a projection
      * (start_table.md §3.7): the bit empties the landmark, not the row.
      *
      * THE AXIS IS THE VM's AND THE FACT IS NOT. The same three values
@@ -778,7 +780,7 @@ static void emit_predicate_axes(StrBuf *sb)
      * NUMBER when the analysis proved a bound (there is no named value to
      * put here, `alt-island`'s reason) and the literal token `"none"` when it
      * declined (which IS a named value, and a consumer buckets on it). The
-     * `window` row shows `-fno-end-window`, the `end_window` FACT's deny, as
+     * `window` row shows `--harness=no-end-window`, the `end_window` FACT's deny, as
      * a projection (§3.7). */
     emit_cand_axis(sb, "end-window");
     /* [OPT-REQBYTE] req-byte — §2.27. The NECESSARY-BYTE whole-window

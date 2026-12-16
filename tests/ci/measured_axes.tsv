@@ -56,13 +56,13 @@ unit	median_s	n	min_s	max_s	basis
 -fmemfn-simd=x86-64-v3 --memfn=no-window-skip (kit row window-skip, layer simd, memfn arm)	1002.0	1	1002.0	1002.0	measured
 -fno-altcls-factor (PCREC_NO_ALTCLS_FACTOR, bit 11)	853.0	1	853.0	853.0	measured
 -fno-altcls-merge (PCREC_NO_ALTCLS_MERGE, bit 10)	1009.0	1	1009.0	1009.0	measured
--fno-anchored-dfa (PCREC_NO_ANCHORED_DFA, bit 17)	1027.0	1	1027.0	1027.0	measured
+--harness=no-anchored-dfa (internal arm, compound.md §A.11)	1027.0	1	1027.0	1027.0	measured
 --harness=no-atomic-discharge (internal arm, compound.md §A.11)	653.0	1	653.0	653.0	measured
 -fno-cls-fold (PCREC_NO_CLS_FOLD, bit 24)	670.0	1	670.0	670.0	measured
 -fno-cls-kit (PCREC_NO_CLS_KIT, bit 36)	867.0	1	867.0	867.0	measured
 --harness=no-counter (internal arm, compound.md §A.11)	975.0	1	975.0	975.0	measured
 -fno-ctx-node (PCREC_NO_CTX_NODE, bit 35)	978.0	1	978.0	978.0	measured
--fno-end-window (PCREC_NO_END_WINDOW, bit 29)	614.0	1	614.0	614.0	measured
+--harness=no-end-window (internal arm, compound.md §A.11)	614.0	1	614.0	614.0	measured
 -fno-hyb-reseed (PCREC_NO_HYB_RESEED, bit 37)	667.0	1	667.0	667.0	measured
 -fno-landmark-walk (PCREC_NO_LANDMARK_WALK, bit 57)	752.0	1	752.0	752.0	measured
 --harness=no-length-prune (internal arm, compound.md §A.11)	750.0	1	750.0	750.0	measured
@@ -80,11 +80,11 @@ unit	median_s	n	min_s	max_s	basis
 -fno-run-prefilter (PCREC_NO_RUN_PREFILTER, bit 32)	765.0	1	765.0	765.0	measured
 -fno-scan-edge (PCREC_NO_SCAN_EDGE, bit 21)	980.0	1	980.0	980.0	measured
 -fno-splice-calls (PCREC_NO_SPLICE_CALLS, bit 13)	645.0	1	645.0	645.0	measured
--fno-start-landing (PCREC_NO_START_LANDING, bit 54)	866.0	1	866.0	866.0	measured
--fno-start-pinned (PCREC_NO_START_PINNED, bit 22)	875.0	1	875.0	875.0	measured
+--harness=no-start-landing (internal arm, compound.md §A.11)	866.0	1	866.0	866.0	measured
+--harness=no-start-pinned (internal arm, compound.md §A.11)	875.0	1	875.0	875.0	measured
 -fno-start-set (PCREC_NO_START_SET, bit 47)	1024.0	1	1024.0	1024.0	measured
--fno-start-width (PCREC_NO_START_WIDTH, bit 53)	868.0	1	868.0	868.0	measured
--fno-start-width -fno-start-landing (§2.47 x §2.48)	873.0	1	873.0	873.0	measured
+--harness=no-start-width (internal arm, compound.md §A.11)	868.0	1	868.0	868.0	measured
+--harness=no-start-width --harness=no-start-landing (§2.47 x §2.48)	873.0	1	873.0	873.0	measured
 -fno-tiered-entry (PCREC_NO_TIERED_ENTRY, bit 14)	600.0	1	600.0	600.0	measured
 --harness=no-view-edge (internal arm, compound.md §A.11)	757.0	1	757.0	757.0	measured
 -fprefilter-collapse (PCREC_FORCE_PREFILTER_COLLAPSE, bit 20)	972.0	1	972.0	972.0	measured

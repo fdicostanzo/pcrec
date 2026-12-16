@@ -21,7 +21,7 @@
 #
 # Each is proved to return EXACTLY today's reverse-pass start on every call,
 # so the control is the build that denies all three rows answering without
-# the reverse pass (`-fno-start-pinned -fno-start-width -fno-start-landing`):
+# the reverse pass (`--harness=no-start-pinned --harness=no-start-width --harness=no-start-landing`):
 # its answer comes from the independently built reverse automaton, and the
 # two share nothing but the answer (docs/dev/learnings.md §3).
 #
@@ -73,7 +73,7 @@ bad() { echo "FAIL: $1" >&2; fail=$((fail + 1)); }
 
 [ -x "$PCREC" ] || { echo "FAIL: start-landing: no compiler at $PCREC — run \`make\` first" >&2; exit 1; }
 
-DENY3="-fno-start-pinned -fno-start-width -fno-start-landing"
+DENY3="--harness=no-start-pinned --harness=no-start-width --harness=no-start-landing"
 
 emit() { # emit <outfile> <prefix> <pattern> [extra pcrec args...]
     local out="$1" p="$2" pat="$3"
@@ -109,25 +109,25 @@ has_guard()   { grep -q '_decode(subject, subject_length, landing_position' "$1"
 W1="$WORKDIR/w1"
 printf '%s\n' \
     'byte	abcd	--memfn=no-window-search	end-minus-width' \
-    'byte	abcd	--memfn=no-window-search -fno-start-width	reverse-pass' \
-    'byte	abcd	--memfn=no-window-search -fno-start-landing	end-minus-width' \
+    'byte	abcd	--memfn=no-window-search --harness=no-start-width	reverse-pass' \
+    'byte	abcd	--memfn=no-window-search --harness=no-start-landing	end-minus-width' \
     'byte	\w+	-	landing' \
-    'byte	\w+	-fno-start-width	landing' \
-    'byte	\w+	-fno-start-landing	reverse-pass' \
+    'byte	\w+	--harness=no-start-width	landing' \
+    'byte	\w+	--harness=no-start-landing	reverse-pass' \
     'utf8	.	-	landing' \
-    'utf8	.	-fno-start-landing	reverse-pass' \
+    'utf8	.	--harness=no-start-landing	reverse-pass' \
     'utf8	\w+	-	landing' \
     'byte	[a-z]	--memfn=no-window-search	end-minus-width' \
-    'byte	[a-z]	--memfn=no-window-search -fno-start-width	landing' \
-    'byte	[a-z]	--memfn=no-window-search -fno-start-width -fno-start-landing	reverse-pass' \
+    'byte	[a-z]	--memfn=no-window-search --harness=no-start-width	landing' \
+    'byte	[a-z]	--memfn=no-window-search --harness=no-start-width --harness=no-start-landing	reverse-pass' \
     'byte	(?s).	-	end-minus-width' \
-    'byte	(?s).	-fno-start-width	reverse-pass' \
+    'byte	(?s).	--harness=no-start-width	reverse-pass' \
     'byte	a\bb	-	attempt-start' \
     'byte	x*y	-	reverse-pass' \
     'byte	a*	-	pinned' \
-    'byte	a*	-fno-start-pinned	reverse-pass' \
+    'byte	a*	--harness=no-start-pinned	reverse-pass' \
     'byte	(?!a)	-	end-minus-width' \
-    'byte	(?!a)	-fno-start-width	reverse-pass' > "$W1"
+    'byte	(?!a)	--harness=no-start-width	reverse-pass' > "$W1"
 w1bad=""; nw1=0
 while IFS=$'\t' read -r enc pat flags want; do
     nw1=$((nw1 + 1))
@@ -218,10 +218,10 @@ while IFS= read -r pat; do
             [ "$rec" = 0 ] && [ "$sub" = 0 ] && [ "$grd" = 0 ] || echo "BAD: \"$start\" carries a new row's mechanism rec=$rec sub=$sub guard=$grd: $pat" ;;
     esac
     # ---- §4 deny identity, and the product arm ----
-    for arm in "-fno-start-width" "-fno-start-landing"; do
+    for arm in "--harness=no-start-width" "--harness=no-start-landing"; do
         took=0
-        [ "$arm" = -fno-start-width ] && [ "$start" = end-minus-width ] && took=1
-        [ "$arm" = -fno-start-landing ] && [ "$start" = landing ] && took=1
+        [ "$arm" = --harness=no-start-width ] && [ "$start" = end-minus-width ] && took=1
+        [ "$arm" = --harness=no-start-landing ] && [ "$start" = landing ] && took=1
         [ "$took" = 1 ] && continue
         if cc1 $arm > "$den" 2>/dev/null; then
             cmp -s "$art" "$den" && echo "DENYSAME" || echo "BAD: a row the artifact did not take moved it under $arm: $pat"
@@ -230,11 +230,11 @@ while IFS= read -r pat; do
         fi
     done
     if [ "$start" = landing ] || [ "$start" = end-minus-width ]; then
-        if cc1 -fno-start-width -fno-start-landing > "$den" 2>/dev/null; then
+        if cc1 --harness=no-start-width --harness=no-start-landing > "$den" 2>/dev/null; then
             ps="$(grep -m1 '^#define RX_DFA_START "' "$den" | cut -d'"' -f2)"
             if [ "$ps" = reverse-pass ] && has_rewind "$den"; then echo "PRODUCT-R"
             else echo "BAD: the product arm stamps '$ps' (or no reverse pass) on a $start artifact: $pat"; fi
-            if [ "$start" = landing ] && cc1 -fno-start-landing > "$den" 2>/dev/null &&
+            if [ "$start" = landing ] && cc1 --harness=no-start-landing > "$den" 2>/dev/null &&
                [ "$(grep -m1 '^#define RX_DFA_START "' "$den" | cut -d'"' -f2)" = reverse-pass ]; then
                 echo "LANDONLY"
             fi
@@ -262,7 +262,7 @@ n_bad=$(grep -c '^BAD: ' "$WORKDIR/all.out" 2>/dev/null || true)
 echo "    $npat patterns: landing $n_land (hybrid $n_landvm, guarded $n_guard), end-minus-width $n_emw (hybrid $n_emwvm); deny-identical $n_denysame; product arm reaches the reverse pass on $n_prod"
 if [ "$n_bad" -eq 0 ]; then
     ok "§2 stamp == body == mirror over $npat corpus patterns: a landing artifact carries the record and no reverse machine, an end-minus-width one the subtraction and no reverse machine, every other stamp neither new mechanism"
-    ok "§4 deny identity: all $n_denysame artifacts a row did not take are byte-identical under that row's deny, and the product arm (-fno-start-width -fno-start-landing) puts every one of the $n_prod new-row artifacts back on the reverse pass"
+    ok "§4 deny identity: all $n_denysame artifacts a row did not take are byte-identical under that row's deny, and the product arm (--harness=no-start-width --harness=no-start-landing) puts every one of the $n_prod new-row artifacts back on the reverse pass"
 else
     bad "§2/§4 the corpus sweep reported $n_bad failures; first eight:"
     grep -m8 '^BAD: ' "$WORKDIR/all.out" >&2
@@ -277,7 +277,7 @@ fi
 # blocks' encodings) at lane slbuild's tree, 2026-10-10: landing 211,
 # end-minus-width 1,406, product-arm reach 1,617 over 4,647 patterns; each
 # floor is ~80% of the measured count. `landonly` is the rows where
-# -fno-start-landing alone reaches the reverse pass (end-minus-width did not
+# --harness=no-start-landing alone reaches the reverse pass (end-minus-width did not
 # apply), and `guard` the landings that carry the guard (a `-e utf8` pattern
 # line in the corpus compiles here under byte, so the guarded population
 # comes from §1, §5 and §6, and this floor is 0 by construction).

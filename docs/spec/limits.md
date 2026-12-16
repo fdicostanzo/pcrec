@@ -340,7 +340,7 @@ char *pcrec_limits_tsv(void);   /* lib/pcrec.h; caller frees with free() */
 |---|---|---|---|---|
 | before 0 | `decline-product`: the lookaround DFA (§3.3.4a), on a compile whose lookaround the DFA hosts, at ANY DFA or emitted-size limit | DFA | the lookaround DFA; the artifact the compile builds under `-fno-long-lookaround-dfa` ships, stamped `declined-lookaround-dfa` | `-fno-long-lookaround-dfa` (no lookaround DFA, nothing to decline) |
 | 0 | `drop-compound`: the compound (`match_api.md` §3.7) | a compound | the controller and its parts; the plain artifact ships | none |
-| 0a | `drop-end-mark`: the match-end mark's lowered machines of a `tagged` `rev-end` walk (`tuning.md` §2.50) | DFA, VM hybrid | the one walk; a final-newline tie is decided by a second walk and an anchored run | `-fno-rev-end-onewalk` (the whole form) |
+| 0a | `drop-end-mark`: the match-end mark's lowered machines of a `tagged` `rev-end` walk (`tuning.md` §2.50) | DFA, VM hybrid | the one walk; a final-newline tie is decided by a second walk and an anchored run | the rev-end one-walk denial (`tuning.md` §2.50; the whole form) |
 | 1 | `unroll-rescue`: a smaller unroll factor `K` picked to fit | VM | the unrolled counter copies | `-fno-size-term` (the whole term) |
 | 2 | `prefilter-collapse`: the prefilter rebuilt from the count-collapsed language | VM hybrid | a filter that dismisses exactly the non-matching starts | `-fno-prefilter-collapse` |
 | 2a | `drop-landmark-walk`: the landmark walk's reverse machine and its copy of the anchored machine (`tuning.md` §2.54) | DFA | the backward walk from each landmark; the forward-then-reverse search runs instead | `-fno-landmark-walk` (the whole form) |

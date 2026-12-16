@@ -394,7 +394,7 @@ echo "== §5 the size-cap ladder's last rung ([PF-DROP], D135) =="
 # [START-LANDING] (lane slbuild, 2026-10-10): the witness takes the `landing`
 # start by default and then fits with its prefilter (a FIT mover), so the
 # compile denies that row to keep reaching the rung whose artifact this
-# section sweeps; `-fno-start-landing` is masked and moves no answer.
+# section sweeps; `--harness=no-start-landing` is masked and moves no answer.
 # RE-AIMED 2026-11-06 (lane altfix): [RUN-POS-SET] stage 1 shrank
 # `(\p{Xwd})`'s tables (933,498 B), so it fits with its prefilter and no
 # longer reaches the rung. `(\p{Xwd}|\p{Nd}x|\p{Sc}y)` does (hybrid
@@ -408,7 +408,7 @@ case " ${ENC:-byte utf8} " in
   *) echo "SKIP: uprops §5: ENC excludes utf8 (make test-uprops-utf8 runs it)"; wit="" ;;
 esac
 if [ -z "$wit" ]; then :
-elif "$TIMEOUT_BIN" 60 "$PCREC" -e utf8 -fno-start-landing -p rx -o "$WORKDIR/pd/pd.c" \
+elif pcrec_run "$PCREC" -e utf8 --harness=no-start-landing -p rx -o "$WORKDIR/pd/pd.c" \
         --pattern "$wit" 2>"$WORKDIR/pd.err"; then
     ok "utf8: $wit compiles at default axes (the prefilter-drop rung rescued it)"
     # WHAT IT MATCHES: the whole code-point space, against the plain

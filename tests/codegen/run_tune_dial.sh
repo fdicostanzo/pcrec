@@ -711,7 +711,7 @@ K59_PATTERN='[^\p{C}\p{M}\p{P}]\p{Lo}xy'
 # [START-LANDING] SL2 (abi 74) made the one-class witness `[^\p{C}\p{M}\p{P}]` a
 # FIT mover: by default it takes RECOVER's `landing` row, drops the reverse
 # machine, and fits at every position with no rung (708,814 B at --tune=0).
-# Lane sltri (2026-10-10) kept it reaching both rungs with `-fno-start-landing`;
+# Lane sltri (2026-10-10) kept it reaching both rungs with `--harness=no-start-landing`;
 # lane mechwit (2026-10-13) re-pointed it at a DEFAULT-PATH witness instead,
 # because a sabotage of the ladder must be detectable by what a caller gets:
 # the same class followed by a two-byte literal is MEASURED to keep

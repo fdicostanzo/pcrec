@@ -212,20 +212,20 @@ abc%%unanchored
 ^a|b%%unanchored
 ROWS
 
-# §1.2 — THE DENIAL LEAVES NO TRACE. `-fno-vm-anchor-bound` must produce the
+# §1.2 — THE DENIAL LEAVES NO TRACE. `--harness=no-vm-anchor-bound` must produce the
 # artifact an unanchored pattern would have produced, not a third shape:
 # that is what makes `make test-axes`' own sweep of this bit a control.
-if emit "$WORKDIR/s1_deny.c" '^abc' --engine=vm -fno-vm-anchor-bound; then
+if emit "$WORKDIR/s1_deny.c" '^abc' --engine=vm --harness=no-vm-anchor-bound; then
     got="$(stamp "$WORKDIR/s1_deny.c" VM_START)"
     if [ "$got" = "unanchored" ] \
        && grep -q 'if (attempt_position >= subject_length) return 0;' "$WORKDIR/s1_deny.c" \
        && ! grep -q 'const size_t attempt_max = search_from;' "$WORKDIR/s1_deny.c"; then   # re-aimed, lane minw: the width stop may declare attempt_max
-        ok "[1.2] -fno-vm-anchor-bound: ^abc stamps \"unanchored\" and emits the unbounded loop"
+        ok "[1.2] --harness=no-vm-anchor-bound: ^abc stamps \"unanchored\" and emits the unbounded loop"
     else
-        bad "[1.2] -fno-vm-anchor-bound: ^abc stamps \"${got:-<absent>}\" / bound text still present"
+        bad "[1.2] --harness=no-vm-anchor-bound: ^abc stamps \"${got:-<absent>}\" / bound text still present"
     fi
 else
-    bad "[1.2] -fno-vm-anchor-bound: ^abc refused"
+    bad "[1.2] --harness=no-vm-anchor-bound: ^abc refused"
 fi
 
 # §1.3 — THE AGREEMENT WITH THE OTHER ENGINE, read off both artifacts'
@@ -370,17 +370,17 @@ ROWS
 # pattern is the empty engine (stamp "none"); `abc(?=\n)$` is the same
 # zero-width-lookahead witness that CAN match ("abc\n"), window 4 unchanged.
 
-# §2.2 — THE DENIAL LEAVES NO TRACE, `-fno-end-window` on a witness that
+# §2.2 — THE DENIAL LEAVES NO TRACE, `--harness=no-end-window` on a witness that
 # otherwise carries a bound.
-if emit "$WORKDIR/s2_deny.c" 'abc$' -fno-end-window; then
+if emit "$WORKDIR/s2_deny.c" 'abc$' --harness=no-end-window; then
     got="$(stamp "$WORKDIR/s2_deny.c" END_WINDOW)"
     if [ "$got" = "none" ] && ! grep -q 'search_from = subject_length - ' "$WORKDIR/s2_deny.c"; then
-        ok "[2.2] -fno-end-window: abc\$ stamps \"none\" and emits no clamp"
+        ok "[2.2] --harness=no-end-window: abc\$ stamps \"none\" and emits no clamp"
     else
-        bad "[2.2] -fno-end-window: abc\$ stamps \"${got:-<absent>}\" / clamp text still present"
+        bad "[2.2] --harness=no-end-window: abc\$ stamps \"${got:-<absent>}\" / clamp text still present"
     fi
 else
-    bad "[2.2] -fno-end-window: abc\$ refused"
+    bad "[2.2] --harness=no-end-window: abc\$ refused"
 fi
 
 # §2.3 — BOTH ENGINES CARRY IT, which is the half a DFA-only sweep would
@@ -2192,7 +2192,7 @@ while IFS='%' read -r pat extra why; do
     # shellcheck disable=SC2086  # $extra is a word list on purpose
     if ! emit "$base" "$pat" $extra; then bad "[6] $pat [$extra]: baseline refused"; continue; fi
     fb="$(flags_of "$base")"
-    for deny in -fno-vm-anchor-bound -fno-end-window -fno-req-byte; do
+    for deny in --harness=no-vm-anchor-bound --harness=no-end-window -fno-req-byte; do
         d="$WORKDIR/s6_deny_$RANDOM$RANDOM.c"
         # shellcheck disable=SC2086
         if ! emit "$d" "$pat" $extra "$deny"; then bad "[6] $pat [$extra $deny]: refused"; continue; fi

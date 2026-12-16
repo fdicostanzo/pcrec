@@ -5513,7 +5513,7 @@ the sweep at non-default options, so the tool gained: a sixth stream
 at the arm's options on both sides, plus a per-side DIFFER count against the
 base, held to a pinned floor); `--arms start` (every pinned arm: the
 start-family deny arms at byte and utf8, plain `-e utf8`, `-i`, a null arm
-that must read 0, and `-fno-end-window` at utf8 an asserted EXACT 0);
+that must read 0, and `--harness=no-end-window` at utf8 an asserted EXACT 0);
 `--patterns-file`, `--no-corpus`, `--every` and `--streams`; a `cflags`
 pass-through in the `git archive` builds; and `--trace`, which builds both
 sides `-DPCREC_CAND_TRACE` and compares each pattern's selection records
@@ -5710,8 +5710,8 @@ change (tests/registry/CLAUDE.md "[decfbB5]"; `run_registry_tests.sh`'s
 
 `tests/endmark/run_b3_checks.sh`: the match-end mark on `rev-end`
 (`docs/design/endmark.md` §R). The answer net (`b3_rows.rxt`, every cell from
-libpcre2 10.46) under the default, `-fno-anchored-dfa` and
-`-fno-rev-end-onewalk` arms; the per-form witnesses; the probe census
+libpcre2 10.46) under the default, `--harness=no-anchored-dfa` and
+`--harness=no-rev-end-onewalk` arms; the per-form witnesses; the probe census
 (`b3_census.tsv`, 266 rows) with LITERAL population floors per form and per
 `mark_prio` value; gates G1-G4 per artifact with a named exemption list
 (`[^c]{0,4}?$`, `[^c]{0,4}$`; G3: `[^\n]*\n?$`, whose tagged machine carries
