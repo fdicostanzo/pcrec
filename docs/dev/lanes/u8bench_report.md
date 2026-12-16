@@ -1,6 +1,6 @@
 # u8bench: [UTF8-RATE] fixed UTF-8 byte-rate tables as analysis files (lane u8bench, 2026-12-15, sonnet)
 
-STATE: PARTIAL, one run OWED (the all-block reproduction sweep, see Reproduction check). Everything else is done. No timing was run (the bench's windows).
+STATE: stopped (PARTIAL), one run OWED (the all-block reproduction sweep, see Reproduction check). Everything else is done. No timing was run (the bench's windows).
 
 ## Summary
 
