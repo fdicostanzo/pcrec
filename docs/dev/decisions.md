@@ -10463,6 +10463,7 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **DIS-6 (a per-site `reads_table` reply): reading A for now.** pcrec emits `stay<K>` for every chosen state; every form admitted today reads it. TRIGGER: the first kit form that does not read `stay<K>` (an EXIT-byte search, [OPT-NEG]) brings the reply, as reading C (the verdict carries it) unless that form's design shows a reason for B.
 - **Register row 52.** Read literally: its "else" clause fires at RM-1, so main's RM-5 (the one pure-stay primitive) lands FIRST, then RM-1.
 - **Consequences.** flipcand_design.md is revised to these rulings (its (A) row's "none new" framing corrected per the kit's note; DIS-5 split into unit and carrier). Kit requests KR-1 (context span on the PRE entry) and KR-2 (R-54 amendment: set-only STAY, per-state verdict via `mf_ask`, walker kind on the ADVANCE site at RM-1) are filed after this entry. The kit's R-53/R-54 design reads these as REQ-RULED.
+- **D211 addendum 1 (Frank 2026-12-15, ruling `exit-set-form`).** Verbatim: "exit-set-form: confirm. Sending only the exit bytes presumes an implementation". DIS-1 reading B CONFIRMED by the owner: pcrec sends the STAY set once (the general set form, D187); the exit-byte list, its count and any short form are the kit's derivations. His reason: a fact shaped for one method presumes the implementation (D157, facts not methods). KR-2 is filed in that form.
 
 ## D212 — [FLIP-LOSSES]: the owner's 2026-12-15 rulings as addenda to D186 and D161 add. 16 (Frank, 2026-12-15)
 
