@@ -37,3 +37,4 @@ Verdicts arrive as CLOUD-DONE via queuewatch.
 
 ## STATE AT HANDOFF
 Rulings file empty; last R-n applied: none. Branch lane/flagfix3, fix at 06cba374e, report commit on top.
+OWED: none (cloud verdicts arrive via queuewatch)
