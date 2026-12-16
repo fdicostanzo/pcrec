@@ -1,25 +1,59 @@
-# u3land report — landing of the lookaround default flip (U3 step 4)
+# u3land — landing of [ENG-TDFA] U3 (lane/u3tri) onto main
+
+## Summary
+
+Merged lane/u3tri (tip d4834d507, 19 commits) into lane/u3land (at main df6c3409c) as merge commit 85276a05d.
+One conflict, in the append-only lanes history index, resolved by the brief's rule. `make -j2`, `make strict` and
+`make -s test-plan-lint` are green. `make test` on the merge is QUEUED as box job `100-main-u3land-test` (not yet run).
+The merge VERDICT is the manager's, conditional on that job's green.
 
 ## Merge
-`git merge --no-ff lane/u3fdp` into lane/u3land (cut from main 2d11417f3): merge commit 0ee804f35. Premise test (lane/u3fix ancestor of lane/u3fdp) printed ok. Only two content conflicts, both docs; no src/cli/lib/memfn change conflicted. decisions.md did not change in the merge (D210 is main's, already in the branch base), so no doc_census re-emit was owed.
 
-## Conflicts
-- docs/dev/history/claude_md/docs__dev__lanes.md: both sides' index lines kept (lossplan_report line from main + the u3s0a/u3d27/u3red/u3k191/u3k191b/u3fdp lines).
-- docs/dev/known_issues.md: K190 entry: main's side carried the pre-fix OPEN text, the branch the FIXED text; took the branch's FIXED entry (the brief: K190 reads FIXED). No K191 exists (correct).
+- Premise: HEAD = df6c3409c (main's tip); `HEAD..lane/u3tri` = 19 commits.
+- `git merge --no-ff lane/u3tri`, alone: auto-merged docs/dev/plan.md; CONFLICT only in
+  docs/dev/history/claude_md/docs__dev__lanes.md (append-only index). Deleted the three marker lines
+  (`<<<<<<< HEAD`, `=======`, `>>>>>>> lane/u3tri`), kept both sides' lines; zero markers remain.
+- Merge commit 85276a05d (pre-commit staged checks: 61 passed, 0 failed).
 
-## Docs
-- plan.md [CHECKERS]: status line 2026-12-14 (U3 step 4 landed, r232, FIX-NOW done, gates, next [U3-REBENCH] and [ENG-TDFA] U2). The merge sha goes in a follow-up commit.
-- plan.md Boonies: new row [LOOKBEHIND-RUN-COST] (r232 F22), trigger "a caller compiles run-time patterns under a memory budget, or the lower-bound code is next touched".
-- docs/dev/guide/architecture.md part 3: NONE needed. grep -n -E "\[CHECKERS\]|checker-product|harness=product|U3 step 4|U3 flip|lookaround default|long-lookaround" finds only row 19 (first-row walkers, "done", cites [CHECKERS] U1); the flip neither opens, rides nor closes it.
-- full_suite_ledger.md: one MAJOR line (default flip; "D177 trigger: default move -> full suite (cloud --suite on the merge)"), major counter 2 -> 3.
-- lanes index line for this report added.
+## Checks
 
-## Checks run
-make -j8 clean; make strict clean ("whole tree compiles clean with -Werror -Wshadow"); make -s test-plan-lint: 496 rows, 0 violations, PASS, selftest 45 plants 0 failures. Pre-commit staged checks 106/0.
+- `nice make -j2`: rc 0.
+- `make strict`: "whole tree compiles clean with -Werror -Wshadow; the kit's target table check passes", rc 0.
+- `make -s test-plan-lint`: PASS (plan.md lints clean; selftest 45 plants, 18 of 18 rules; checks passed 2, failed 0).
+- The first attempt of build/strict failed only because `PCREC_TMPDIR` was unset in my shell (log redirect); rerun
+  with it set was green.
 
-## Owed runs
-None here. The manager dispatches the cloud full suite on the merge.
+## Register and plan text
+
+For the manager to paste (plan.md and architecture.md NOT edited by this lane).
+
+[ENG-TDFA] `next:` U3 status line:
+"U3 LANDED (merge of lane/u3tri, lane/u3land 85276a05d; make test queued as 100-main-u3land-test, verdict owed):
+the `group_offsets` fact (dark, no emitted byte moved), code round r240 (READY WITH LISTED FIXES); the r240 fixes
+(lane tdfau3fix: F1 reason order ruled, F2 spec §4.1.2 para 5b, F3 sabotage rows S4552-S4554 for rows (9)/(10)/the
+DELIVERS arm, F4 `go_visit` on the one `pcrec_live_arm` switch, F5 pinned manifest counts, F6 arena element arrays,
+F7/F8 design rev 3 addendum §12, F9 checks, F10/F11 plan notes, F12 register row 55); the u3tri fix (cloud red on
+test-cpset-structure [5b]: `A_WCLASS` shared an arm with `A_CLASS` in `go_note` and `go_body`, src/facts/groups.c;
+unreachable arms, no wrong offset; `A_WCLASS` given its own arm in both, census 2 shared runs -> 0, emitted bytes
+identical). Cloud: make test run 49683292331 and 11 mech rows run 49683377098 green at aff17f544. Next: U4."
+
+Register row 55 (architecture.md, "One per-group E1 record"), state: unchanged `open (r240 F12, 2026-12-15)`; U3's
+landing leaves it open (nothing built on it yet; trigger [GROUP-DEMAND]'s build, D208 (1)). Suggested suffix:
+"open (r240 F12, 2026-12-15; U3 landed, `group_offsets` is the record's first column set)".
+
+Note to add on U4: "U4 needs re-sizing for its composition-listing surface" (U4 owns a NEW surface, CLI + facts_listing.md
+hunk, so `--emit-facts` can list a .rxt composition; not in U4's M-L sizing; fixcap_design.md section 12; lane tdfau3
+R-2; until then rows (9)/(10)'s listing witnesses are caught by [facts-groups] (c)'s ROUTES).
+
+## Owed job
+
+OWED: box job `100-main-u3land-test` (OWNER main), queued; job file docs/dev/lanes/u3land_job (cap 9000, patience
+54000, expect sections=90 `last=^sections ran:`; runs `make -j16` then `scripts/perfrun --label u3land` in
+worktrees/u3land). Dry-run was clean. Verdict by `scripts/monread main` / `scripts/verdict`; read make's
+`*** [Makefile:N: test-X] Error` lines, not the trailer alone. Queue at the time: behind
+150-main-flagbuild2-validate (running).
 
 ## STATE AT HANDOFF
-Merge 0ee804f35; tip sha named in the manager message. Rulings file empty at every checkpoint: last R-n applied: none. Worktree clean after the commit.
-OWED: none
+
+Rulings file: empty, no R-n applied. Branch lane/u3land at the merge commit plus this report commit; worktree
+clean after the commit. Nothing merged to main; the manager merges lane/u3land after the job is green.

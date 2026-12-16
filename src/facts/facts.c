@@ -99,6 +99,7 @@ static void pf_store_empty(PatFacts *pf, PfFactId f)
     case PF_NULLABLE:     pf->nullable = false; break;
     case PF_EMPTY_ADMITS: pf->empty_masks = 0; break;
     case PF_REPORTS_EMPTY: pf->reports_empty = false; break;
+    case PF_GROUP_OFFSETS: pf->group_offsets = (GroupOffsets){ 0, NULL }; break;
     case PF_START_ANCHOR: pf->start_anchor = PCREC_SANCH_NONE; break;
     case PF_START_SET:
         memset(pf->start_set.bits, 0xFF, sizeof pf->start_set.bits);
@@ -337,7 +338,11 @@ static void pf_derive(Ctx *cx, PfFactId f)
     pf->arms_seen = 0;
     switch (f) {
     case PF_KINDS:
-        pf->kinds = pcrec_pattern_kinds(pf->root);
+        /* `live_capture` is DERIVED from the group record (fixcap_design.md
+         * section 2.3), asked along the DEPENDS-ON edge. */
+        pf_ask(cx, PF_GROUP_OFFSETS, false);
+        pf->kinds = pcrec_pattern_kinds(pf->root,
+                                        pcrec_group_offsets_live(&pf->group_offsets));
         break;
     case PF_NULLABLE:
         pf->nullable = pcrec_pattern_nullable(pf->root);
@@ -347,6 +352,12 @@ static void pf_derive(Ctx *cx, PfFactId f)
         break;
     case PF_REPORTS_EMPTY:
         pf->reports_empty = pcrec_pattern_reports_empty(pf->root);
+        break;
+    case PF_GROUP_OFFSETS:
+        /* The STRUCTURAL tree's class widths read the encoding descriptor,
+         * resolved here once (design §4.2.2 carve-out (d)). */
+        pf->group_offsets = pcrec_group_offsets(cx, pf->root,
+                                                pcrec_enc_by_id(cx->opt->encoding));
         break;
     case PF_START_ANCHOR:
         pf->start_anchor = pcrec_start_anchor(pf->root);
@@ -488,6 +499,7 @@ void pcrec_facts_seal_e1(Ctx *cx, const struct Ast *root)
     pf_ask(cx, PF_NULLABLE, false);
     pf_ask(cx, PF_EMPTY_ADMITS, false);
     pf_ask(cx, PF_REPORTS_EMPTY, false);
+    pf_ask(cx, PF_GROUP_OFFSETS, false);
 }
 
 /* THE E1 INVARIANCE CROSS-CHECK (design §3): the same two derivations over
@@ -499,10 +511,19 @@ void pcrec_facts_seal_e1(Ctx *cx, const struct Ast *root)
 static void pf_check_e1(Ctx *cx, const struct Ast *root)
 {
     const PatFacts *pf = &cx->job->pf;
-    unsigned kinds = pcrec_pattern_kinds(root);
+    /* [ENG-TDFA] the group record on the lowered tree, every class there
+     * one byte (`e` NULL): the utf8 class-width arm checked against the
+     * lowering (fixcap_design.md section 2.3); the kind mask's
+     * `live_capture` bit is derived from THIS walk's record, as E1's was. */
+    GroupOffsets go = pcrec_group_offsets(cx, root, NULL);
+    unsigned kinds = pcrec_pattern_kinds(root, pcrec_group_offsets_live(&go));
     bool nullable = pcrec_pattern_nullable(root);
     unsigned masks = pcrec_pattern_empty_masks(root);
     bool rep_empty = pcrec_pattern_reports_empty(root);
+    if (!pcrec_group_offsets_equal(&go, &pf->group_offsets))
+        pcrec_ctx_fail(cx, 0, "internal error: [PATFACTS] group_offsets sealed "
+                       "at E1 (%s) disagrees with the lowered tree's",
+                       pcrec_fact_render(cx, PF_GROUP_OFFSETS));
     if (kinds != pf->kinds)
         pcrec_ctx_fail(cx, 0, "internal error: [PATFACTS] the kind mask sealed "
                        "at E1 (0x%x) disagrees with the lowered tree's (0x%x)",
@@ -574,6 +595,12 @@ bool pcrec_fact_reports_empty(Ctx *cx)
 {
     pf_ask(cx, PF_REPORTS_EMPTY, true);
     return cx->job->pf.reports_empty;
+}
+
+const GroupOffsets *pcrec_fact_group_offsets(Ctx *cx)
+{
+    pf_ask(cx, PF_GROUP_OFFSETS, true);
+    return &cx->job->pf.group_offsets;
 }
 
 int pcrec_fact_start_anchor(Ctx *cx)
@@ -805,6 +832,62 @@ static const char *const pf_kind_name[PF_KIND_NBITS] = {
 #undef PF_KIND_NAME_
 };
 
+/* The anchor table's spelling and direction, indexed by `PfGoAnchor`
+ * (`PF_GO_ANCHOR_ROWS`, facts.h). */
+static const char pf_go_anchor_sp[] = {
+    0,
+#define PF_GO_ANCHOR_SP_(n, sp, dir) sp,
+    PF_GO_ANCHOR_ROWS(PF_GO_ANCHOR_SP_)
+#undef PF_GO_ANCHOR_SP_
+};
+static const char pf_go_anchor_dir[] = {
+    0,
+#define PF_GO_ANCHOR_DIR_(n, sp, dir) dir,
+    PF_GO_ANCHOR_ROWS(PF_GO_ANCHOR_DIR_)
+#undef PF_GO_ANCHOR_DIR_
+};
+/* The tracked reasons' names, indexed by `PfGoReason` (`PF_GO_REASON_ROWS`). */
+static const char *const pf_go_reason_name[PF_GR_N] = {
+    "",
+#define PF_GO_REASON_NAME_(n, s) s,
+    PF_GO_REASON_ROWS(PF_GO_REASON_NAME_)
+#undef PF_GO_REASON_NAME_
+};
+
+/* `group_offsets`' value: one `g<n>=<value>` item per group, `;`-joined, in
+ * group order: `dead`, `tracked(<reason>)`, or the two boundaries
+ * `<A><d><k>..<A><d><k>` against their anchors (`S+3..S+6`, `S+1..E-0`; the
+ * CANONICAL SPELLING, fixcap_design.md section 2.1: S where S-fixed, else
+ * E); `none` for a pattern with no group. */
+static const char *pf_render_groups(Ctx *cx, const GroupOffsets *go)
+{
+    StrBuf sb = pcrec_sb_scratch(&cx->arena);
+    const char *t;
+    if (go->ngroups == 0) return "none";
+    for (int n = 1; n <= go->ngroups; n++) {
+        const PfGroupOffset *g = &go->g[n];
+        pcrec_sb_printf(&sb, "%sg%d=", n > 1 ? ";" : "", n);
+        switch ((PfGoValue)g->value) {
+        case PF_GV_DEAD:
+            pcrec_sb_puts(&sb, "dead");
+            break;
+        case PF_GV_TRACKED:
+            pcrec_sb_printf(&sb, "tracked(%s)", pf_go_reason_name[g->reason]);
+            break;
+        case PF_GV_FIXED:
+            pcrec_sb_printf(&sb, "%c%c%lld..%c%c%lld",
+                            pf_go_anchor_sp[g->start.anchor], pf_go_anchor_dir[g->start.anchor],
+                            g->start.k,
+                            pf_go_anchor_sp[g->end.anchor], pf_go_anchor_dir[g->end.anchor],
+                            g->end.k);
+            break;
+        }
+    }
+    t = pcrec_sb_fragf(&cx->arena, "%s", sb.p);
+    pcrec_sb_free(&sb);
+    return t;
+}
+
 /* Fact `f`'s ONE renderer. Every fact with no answer to give renders
  * `"none"` — the stamps' own member for "declined", because 0 is a legal
  * byte and a legal window and no number is free to mean it. The switch has
@@ -829,6 +912,8 @@ const char *pcrec_fact_render(Ctx *cx, PfFactId f)
         return pcrec_empty_masks_admit(pf->empty_masks) ? "yes" : "no";
     case PF_REPORTS_EMPTY:
         return pf->reports_empty ? "yes" : "no";
+    case PF_GROUP_OFFSETS:
+        return pf_render_groups(cx, &pf->group_offsets);
     case PF_START_ANCHOR:
         return pcrec_start_anchor_name(pf->start_anchor);
     case PF_START_SET: {
