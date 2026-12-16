@@ -221,14 +221,25 @@ kind); the lane does not wait.
   S3820 S4172 S4231 S4251 S4230): the fast per-row figure, including the
   three rows declared with an empty expectation.
 - Proof of push: `git ls-remote origin 'refs/heads/cloud/main/*/flagbuild*'`
-  (run after dispatch; result in the lane's closing message to main).
+  run after dispatch, 7 refs at `c4db620646566fd56f08cac589066986c2140038`:
+  `cloud/main/{asan,axes,mech,recidentity,test,ubsan}/flagbuild` and
+  `cloud/main/mechrows/flagbuild-rows.rows.S4566_..._S4230`. (This line's
+  commit is report-only; the runs' commit `c4db62064` has the same code.)
+- Helper (sonnet) local results, relayed by main: run_tune_dial 113/0,
+  run_premul_table 16/0, run_rev_end 35/0, run_island_tests 45/0,
+  run_fallback_table 185/0, run_form_census 1/0, uprops Lu utf8 53/0,
+  cloud_axes_check 20 shards/129 jobs. NOT run locally:
+  run_recursion_identity (hit its 300 s limit, no failure seen),
+  run_product_emit, run_registry_tests, run_codegen_tests: the cloud
+  `test`/`axes` kinds cover them. Mech trees need build/pcrec-harness beside
+  build/pcrec (`make` builds both).
 
 ## STATE AT HANDOFF
 
 - Branch `lane/flagbuild` tip = the report commit (code = C1); C0 `351b81a65`, C1 `0da9a2c3b`.
   C2-C6 NOT STARTED (partial delivery at a clean, green point).
 - Last ruling applied: **R-1** (C5 clear to land; not yet reached).
-- Owed: the cloud full suite on the tip (dispatched, verdicts to main) incl.
+OWED: none (the lane waits on nothing). Cloud verdicts go to main: the full suite on `c4db62064` incl.
   mech over the new rows S4566-S4576 (S4569/S4570/S4571 declared with an
   EMPTY expectation: their figure comes from that run; S4574-S4576
   BUILD-REFUSED, each verified refused by `gcc -fsyntax-only`, the
