@@ -141,4 +141,4 @@ Is this a control problem? The table's inputs (UnicodeData for G1's per-code-poi
 
 ## STATE AT HANDOFF
 
-Lane u8ana: report complete, no runs owed. Last ruling applied: none (u8ana_rulings.md empty). Evidence added under `docs/dev/lanes/u8rules_evidence/`: `perblock.py`, `perblock_analyze.py`, `perblock_out.txt`. Frozen binaries/tables remain in `$PCREC_TMPDIR/scratch/u8rules/{bin,tab}` (not deleted). Nothing under src/, cli/, lib/, memfn/src/ changed. Open for the manager: the share/P choice (item 0) needs a timing run (minibench ASCII and non-ASCII subjects) which this lane did not do.
+OWED: none. Lane u8ana: report complete. Last ruling applied: none (u8ana_rulings.md empty). Evidence added under `docs/dev/lanes/u8rules_evidence/`: `perblock.py`, `perblock_analyze.py`, `perblock_out.txt`. Frozen binaries/tables remain in `$PCREC_TMPDIR/scratch/u8rules/{bin,tab}` (not deleted). Nothing under src/, cli/, lib/, memfn/src/ changed. Open for the manager: the share/P choice (item 0) needs a timing run (minibench ASCII and non-ASCII subjects) which this lane did not do.
