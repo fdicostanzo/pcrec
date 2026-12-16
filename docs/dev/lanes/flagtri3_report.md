@@ -46,5 +46,6 @@ S3884-reseed-reads-resolves: NOT run to a result. The local single-row run (`bas
 ## STATE AT HANDOFF
 
 Last ruling applied: none (rulings file empty).
-OWED: no box-queue job; unread results are the S3884 local verdict (+ main comparison) and the cloud runs listed above.
+OWED: none
+Not owed on the box queue, but unread at handoff: the S3884 local verdict (+ main comparison) and the cloud runs listed above.
 Commit 7a9d7e8a4 plus this report on lane/flagtri3. Owed: the S3884 local verdict (log above), its main comparison, and the cloud verdicts for the four runs above and the four dispatched here. Nothing queued on the box queue.
