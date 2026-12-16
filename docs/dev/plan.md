@@ -927,13 +927,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   WITNESS (2026-12-13, owner observation on `^(?=ab)a(?<=ab)`: "the lookbehind makes the pattern not matchable"; run by the manager on lane/u3fix's build): a START-ANCHORED pattern whose lookbehind needs more bytes than its anchored offset allows takes the attempt form (vm) and is NOT proved: `^(?=ab)a(?<=ab)`, `^a(?<=ab)`, `^a(?<=ab)b` read `never_matches` no and RX_ENGINE vm (--engine=dfa refuses), while `^(?<=a)b` and `\A(?<=x)y` ARE proved (empty-machine, the empty DFA artifact). Class: the attempt-form route is taken before any machine the empty-machine proof reads is built. No wrong answer (python re and the VM both find no match). Not scheduled.
   NOTE (2026-11-12, review r1-s1 NMSOUND-2, ruling R2): `never_matches` is filed E2 CORE but reads route choices and machines; a separate `Job.machines_final` bool, beside the `PfEpoch` mechanism, guards it, and one pattern reads differently by route (`no` under `--engine=vm`). The general form is a machine-final epoch (E4, or E3 sealed on both routes) in the facts epoch vocabulary; not urgent (no second reader today). Same review: `(*ACCEPT)` and the other verbs are refused today, so `pcrec_minw` (src/opt/mrl.c) needs no arm; when they land it must not count width after an `(*ACCEPT)` ([FIND-MINW]'s trigger too). Proposed unlocks, with triggers, in docs/dev/reviews/2026-11-12-r1-s1.md (U1 `(?!)` as the empty class, U2 proof-only superset machine, U3 `unbounded-width` proof, U5 island row consuming its proof).
   NOTE (2026-11-19, lane l1ffix, review r55 J): the L1 half of this trigger FIRED with L1's build; its first measured case is filed as [NEVER-DEAD].
-- [FLAG-DEMOTE] STATE:not-started — demote 20 public -f deny flags to test-only levers and drop one alias (~21 bits)
-  filed: 2026-11-12 manager, from the read-only audit docs/dev/flag_audit_2026-11-12.md; Frank 2026-11-12: "Let's do the 20 plus drop. Agree with plan"
-  status (2026-11-12): GO given; its own set after S1 and the kit's K38-2 land (same option table). The 3 medium and 6 unsure flags stay public; bit 55's dead reservation released if nothing reads it.
-  next: owner 2026-12-15 "we should do the flag cleanup next session" (flip-flag-budget): NEXT SESSION's work; GO of 2026-11-12 stands; 5 bits free, bit 55 reserved by the kit
-  refs: docs/dev/flag_audit_2026-11-12.md; D195; [IFACE-PUSH] (hard trigger <= 4 free bits; 5 free at bc98f6507 (bit 58 went to U3; r226 RULING-2)); memory pcrec-flag-follows-caller-effect
-  First step: an internal deny word, so the size-cap ladder and the tune dial stop setting public bits; then each demotion moves its spelling to --harness=, the axes table gets a harness-spelling column, spec hunks, rx_info KEPT-set change (abi event), a pcrec-bench inbox item (configs.toml pins -fno-cls-fold, -fno-alt-island).
-  NOTE (2026-11-12, manager): build map docs/design/flag_demote_map.md (lane flagprep); its rulings R1-R5 (§5) ACCEPTED as recommended (axis-derived --harness=no-<axis> allowed in tests/scripts/cli by the lever fence; tuning headings name internal keys; rx_info kept set drops 12 and 50; emit_sweep resolves spellings per side; freed bits reserved in lib/pcrec.h). Commit order §6, proving pair premul + alt-island first.
 - [FIND-MINW] STATE:not-started — searches stop where too few bytes remain for any match (minimum width)
   filed: 2026-11-10 Frank ("File"), after asking whether the kit's find window gets the minimum required bytes; it does not
   status (2026-11-12): part A BUILT on lane/minw (abi 103): WIDTH row `min-width` on every route; DFA unanchored + VM entry, DFA skip landing, VM attempt bound stop at W; ATTEMPT/cover/rev-end/landmark/kit sites not reached; kit fact drafted for R-40 (minw_report.md)
@@ -1234,6 +1227,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   TRIGGER: the growth diagnosis. Round-3 overlap: shares the view-edge site with K81 (3b-8), so file/diagnose before K81 is designed.
 
 ## Backlog
+- [LEVER-RULE-CLOSED] STATE:not-started — the test lever rule holds by construction, not by inspection (r245 F19)
+  filed: 2026-12-16 manager ([FLAG-DEMOTE] landing, review r245 F19 PLAN, flagfix3 residual)
+  status (2026-12-16): not started. The rule is re-implemented in 5 places; 13 scripts still prefer an inherited PCREC_HARNESS (safe today: the mech matrix sets PCREC and PCREC_HARNESS together); 3 sites turn rc != 0 into a skip
+  trigger: the next test adding a lever outside pcrec_run, a population shrink traced to a misroute, or the axes shard time being the CI long pole
+  refs: docs/dev/reviews/2026-12-16-r245-flagcode.md (F19, F20); docs/dev/lanes/flagfix3_report.md; tests/lib/lever_bin.sh; [K37]
+  NOTE: measured at landing: cloud axes shard 1 takes ~130 min on the branch (65 measured before); explain it here
 - [UTF8-RESTART-CELLS] STATE:not-started — UTF-8 restart cell set (block points and landings inside a character; START0 SEEK)
   filed: 2026-12-11 manager (land1211c, from rd27rch's report, review r219)
   status (2026-12-11): not started; the scan-restart D27 corpus (tests/lookaround/d27_restart) does not cover RS-5 cells inside a multibyte character
@@ -2712,6 +2711,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/reviews/2026-12-09-r204-u3bc.md; src/gen/entries.c
 
 ## Boonies
+- [KIT-DENY-CLASS] STATE:not-started — class the kit's 15 caller-facing `--memfn=no-*` deny rows under D195's caller-effect rule
+  filed: 2026-12-16 manager ([FLAG-DEMOTE] landing; design flag_demote_map.md 4.3, r241 F21)
+  status (2026-12-16): not started; BOONIES weight. The kit (2026-12-15): ARV-10 is not in flight; when it opens it takes the lever channel, not an options row
+  trigger: [ARV-10-ONE-DENY] opening, or the next `MF_OPT_DENY` row
+  refs: D195 (add. 1); docs/design/flag_demote_map.md 4.3; memfn/src/options.def
 - [LOOKBEHIND-RUN-COST] STATE:not-started — compile cost of a lookbehind over a counted run (r232 F22)
   filed: 2026-12-14 manager (landing u3land, from review r232 F22 / EMITTED-4, ruling 2026-12-13)
   status (2026-12-14): not started; BOONIES weight; N ~2,048-16,000 costs x3 time and x2.8-3.3 RSS per doubling (0.2 s, 133 MB) before it declines, capped, outcome is the base artifact; lower bound ~N+1 vs observed ~8N would close the band
