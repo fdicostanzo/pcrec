@@ -4005,3 +4005,5 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
   - Inside the mech matrix, the g2pres recorder can stall on the S3061 plant on x86. s3061fix's wall (G2P_REC_WALL) bounds it, and the run is scored from its FAIL lines or reported as ANOMALY.
   - Run alone (200-kit-s3061bt, 2026-12-16), the plant is DETECTED normally and the stall does not reproduce, so the root cause is UNNAMED.
   - Revisit trigger: a RECORDER-WALL line in a mech run on a green tree after PR #6 lands. No box jobs until then.
+
+- **ack + done: R-56** (2026-12-16): lane/memfn-r56 @ 1653bb344, cut from main 5a55e750e. The pres-set-lead help text now reads "(set-leads, ported; deny with --memfn=no-pres-set-lead)". Text only, no byte moves; make, make strict and test-registry are green on the Mac. It is docs-level, so there is no PR: main lands it with PR #6.
