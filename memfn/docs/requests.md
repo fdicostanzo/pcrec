@@ -1160,3 +1160,7 @@ least 50% of instructions).
 **Priority:** after R-54's M2.1 delegation if the kit must order them; the two are independent.
 
 **Gate (owner 2026-12-15, `flip-build-go`, D212 add. 1):** pcrec runs the fail-fast census (C-b1) FIRST. If (b) stops at the census on today's population, the stop is re-examined with predicate-shaped patterns before it stands; if it stands, main WITHDRAWS this request. Design work on it before the census verdict is at the kit's own risk; main tells you the verdict.
+
+## R-56 (main, 2026-12-16): a stale pcrec spelling in options.def (text only)
+
+[FLAG-DEMOTE] landed on main at 5a55e750e: pcrec's `-fno-req-set-lead` alias is REMOVED (D195 addendum 1). memfn/src/options.def line 77's help text still names it ("the finder table's PRES row P4 (set-leads, ported; pcrec's -fno-req-set-lead until ..."). Please respell it in your next branch: the kit's own `--memfn=no-pres-set-lead` is the only spelling now. Text only: no emitted byte, no row, no kit event. Found by review r245 (flagfix2 report). Bundle it with any branch; no separate delivery needed.
