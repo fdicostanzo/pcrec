@@ -315,11 +315,15 @@ check_tuning_bit_documented() {
 
 # [FLAG-DEMOTE] (D195; docs/design/flag_demote_map.md 2, rev 2.1 G10) THE
 # INTERNAL KEYS, read off src/core/axes.def's TEXT (`PCREC_XAXIS(n, NAME,
-# "lever", ...)`): the independent side of an internal unit on a listing row.
-# A unit's (deny_macro, deny_bit, cli_flag) must equal the row's
-# (`PCREC_XKEY(NAME)`, `x<n>`, lever) exactly (r241 F3's wrong-key shape), its
-# lever must be ACCEPTED by pcrec-harness and REFUSED by the shipped
-# build/pcrec, and tuning.md §2 must carry its "(internal key x<n>)" heading.
+# "lever", ...)`). WHAT THIS PROVES (r245 F15): a dumped internal unit's
+# (deny_macro, deny_bit, cli_flag) is internally consistent with ONE axes.def
+# row (`PCREC_XKEY(NAME)`, `x<n>`, lever), that lever is ACCEPTED by
+# pcrec-harness and REFUSED by the shipped build/pcrec, and tuning.md §2
+# carries its "(internal key x<n>)" heading. WHAT IT DOES NOT PROVE: that a
+# listing row names the RIGHT key. The dump and this check both read the same
+# PCREC_XAXIS line, so a listing row naming a wrong-but-valid key (r241 F3's
+# shape) passes here; the behavioural arms catch that one (the possdiff
+# manifest, the do-or-die stamps, the lever no-op plants).
 AXES_DEF="$ROOT_DIR/src/core/axes.def"
 XKEY_ROWS="$(sed -nE 's/^PCREC_XAXIS\( *([0-9]+) *, *([A-Z0-9_]+) *, *"([^"]*)".*/\2\t\1\t\3/p' "$AXES_DEF")"
 seen_xkeys=""

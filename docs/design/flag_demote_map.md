@@ -43,7 +43,9 @@ Review r243 (`docs/dev/reviews/2026-12-15-r243-flagmap2.md`) ruled READY WITH LI
 TEXT FIXES; these are those fixes. Where they contradict a rev 2 line below, this
 section wins (the plainly wrong lines are also edited inline, marked [r243 Gn]).
 
-- G1 POSITIONAL TABLES. `FitSets` rows (`.sets = { ..., 0, FIT_CARRY_OVW, ...}`, 13
+- G1 POSITIONAL TABLES (AS BUILT, r245 F17: `FitSets` kept its positional rows and appended
+  an `xdeny_or` cell last, section 1.3 item 3; `TUNE_TABLE` took the record, designated).
+  `FitSets` rows (`.sets = { ..., 0, FIT_CARRY_OVW, ...}`, 13
   rows in compile.c) and `TUNE_TABLE` rows (`tune.c:76-110`) are positional; retyping
   their deny cell to the `PcrecDenyWrite` struct would let brace elision move every
   later cell (a carry figure becomes internal key x0 denied), refused only by `make
@@ -451,7 +453,16 @@ sources, OR-ed:
    applied at `compile.c:2220` by `pcrec_deny_write_apply`. The spec sentence
    "a caller who typed -fno-premul-table at +1 keeps their denial" becomes
    "a test lever's denial is kept".
-3. THE LADDER: `FitSets.flags_or` (A8, `compile.c:971`) becomes `PcrecDenyWrite
+3. THE LADDER (AS BUILT, r245 F17, ruled 2026-12-16: this shape replaces the
+   `PcrecDenyWrite deny` conversion below and G1's "rewrite every row
+   designated"): `FitSets` KEEPS its positional rows and its `uint64_t flags_or`
+   cell, and APPENDS the internal half as one last cell `PcrecXSet xdeny_or`; the two
+   writing rows (`drop-premul`, `drop-islands`) set it through the
+   `PCREC_XSET_INIT` macro, the other 11 rows are untouched, and the apply site
+   takes the deny-write record BY POINTER (`pcrec_deny_write_apply`, since
+   flagtri3). The append-last form avoids brace elision moving a later cell; the
+   13-row designated conversion buys nothing today. The text below is the
+   ORIGINAL ruling: THE LADDER: `FitSets.flags_or` (A8, `compile.c:971`) becomes `PcrecDenyWrite
    deny`; `drop-premul` (`:1504`) and `drop-islands` (`:1560`) write
    `.xdeny_or`; `drop-landmark-walk` (bit 57) and `drop-prefilter` (bit 8) keep
    `.flags_or`. The apply site `compile.c:2912` becomes the one apply call.

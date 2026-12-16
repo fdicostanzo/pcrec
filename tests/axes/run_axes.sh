@@ -1884,14 +1884,15 @@ if [ "$xaxis_read" -lt 1 ] || [ "$xaxis_read" != "$xaxis_text" ]; then
 fi
 XMANIFEST="$ROOT_DIR/tests/axes/xaxis_manifest.tsv"
 xaxis_landed=$(awk -F'\t' '!/^#/ && $1 != "axis" && $4 == "yes" { print $1, $2 }' "$XMANIFEST" | LC_ALL=C sort)
+# r245 F14: the heading leg compares (name, n) PAIRS, not indexes alone: a
+# heading naming the wrong axis, or two headings with swapped x<n>, stays red.
 xaxis_headings=$(sed -n '/^## 2\./,/^## 3\./p' "$ROOT_DIR/docs/spec/tuning.md" \
-                 | grep -oE '\(internal key x[0-9]+\)' | grep -oE '[0-9]+' | LC_ALL=C sort -n | tr '\n' ' ')
-xaxis_rowidx=$(printf '%s\n' "$xaxis_rows" | awk '{ print $2 }' | LC_ALL=C sort -n | tr '\n' ' ')
-if [ "$xaxis_rows" != "$xaxis_landed" ] || [ "$xaxis_headings" != "$xaxis_rowidx" ]; then
+                 | sed -n 's/^### 2\.[0-9]* \([a-z0-9-]*\) (internal key x\([0-9]*\))$/\1 \2/p' | LC_ALL=C sort)
+if [ "$xaxis_rows" != "$xaxis_landed" ] || [ "$xaxis_headings" != "$xaxis_rows" ]; then
     echo "run_axes.sh: FATAL: the demoted axes disagree (rev 2.1 G9):" >&2
     echo "  axes.def PCREC_XAXIS rows: $(echo $xaxis_rows)" >&2
     echo "  manifest landed=yes rows:  $(echo $xaxis_landed)" >&2
-    echo "  tuning.md internal keys:   $xaxis_headings (rows: $xaxis_rowidx)" >&2
+    echo "  tuning.md internal keys:   $(echo $xaxis_headings)" >&2
     exit 1
 fi
 while read -r xaxis _; do

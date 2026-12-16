@@ -4141,6 +4141,15 @@ def main():
         ap.error(f"--streams: unknown {bad} (known: {','.join(STREAMS_ALL)})")
     if args.arms and (args.extra or args.extra_base):
         ap.error("--arms and --extra/--extra-base are exclusive (an arm's base is the table's)")
+    # r245 F20: a `--harness=` lever in --extra/--extra-base goes to the plain
+    # `pcrec` of both sides (which refuses it), never through the axis-arm
+    # wrapper that routes it to pcrec-harness: say so before the first compile.
+    if not args.axis_arm and any(a.startswith("--harness=")
+                                 for e in list(args.extra) + ([args.extra_base] if args.extra_base else [])
+                                 for a in shlex.split(e)):
+        ap.error("--extra/--extra-base carries a --harness= lever without --axis-arm AXIS: "
+                 "the shipped pcrec refuses it (a demoted axis's lever is routed to "
+                 "pcrec-harness only under --axis-arm)")
     if args.no_corpus and not args.patterns_file:
         ap.error("--no-corpus needs at least one --patterns-file")
     if args.trace and not (args.tree_rev or args.trace_bin):
