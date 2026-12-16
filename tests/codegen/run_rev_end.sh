@@ -204,9 +204,12 @@ if [ -z "$s_def" ] || [ -z "$s_np" ] || [ -z "$s_grow" ] || [ "$s_np" -ge "$s_de
 else
     cap=$(( (s_np + s_def) / 2 ))
     REF="$WORKDIR/pcrec_cap"
+    # -DPCREC_HARNESS: the witness passes --harness=no-rev-end-onewalk (an
+    # internal key since [FLAG-DEMOTE] C4); a build not named `pcrec` is not
+    # rerouted by the lever rule (tests/lib/lever_bin.sh), so it must accept it.
     # shellcheck disable=SC2046
     if ${CC:-gcc} -O1 -std=gnu11 -I"$ROOT_DIR/lib" -I"$ROOT_DIR/src" \
-           -DPCREC_MAX_EMIT_BYTES=$cap -o "$REF" "$ROOT_DIR/cli/main.c" \
+           -DPCREC_MAX_EMIT_BYTES=$cap -DPCREC_HARNESS -o "$REF" "$ROOT_DIR/cli/main.c" \
            $(pcrec_lib_srcs "$ROOT_DIR" | tr '\n' ' ') 2>"$WORKDIR/ref.err"; then
         if "$TIMEOUT_BIN" 60 "$REF" --features all -p rx --harness=no-rev-end-onewalk -o "$WORKDIR/lad.c" --pattern "$LADDER" 2>/dev/null &&
            grep -qF '#define RX_DFA_MATCH "unwrapped"' "$WORKDIR/lad.c" &&
