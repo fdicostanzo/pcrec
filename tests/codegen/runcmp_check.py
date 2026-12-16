@@ -40,6 +40,9 @@ import subprocess
 import sys
 
 PCREC, WORK, CC = sys.argv[1], sys.argv[2], sys.argv[3] or "cc"
+# the lever rule's exec form (tests/lib/lever_bin.sh): a `--harness=` flag
+# runs on the sibling pcrec-harness, which the shipped pcrec refuses
+LEVER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib", "pcrec_lever")
 npass = nfail = 0
 
 
@@ -70,11 +73,7 @@ DEFAULT_PATH = {"cover7"}
 def emit(tag, pat, *flags):
     out = os.path.join(WORK, "rc_" + tag + ".c")
     deny = () if tag.split("_")[0] in DEFAULT_PATH else (COVER_DENY,)
-    # the lever rule (tests/lib/lever_bin.sh): a `--harness=` flag runs on the
-    # sibling pcrec-harness, which the shipped pcrec refuses
-    bin_ = (os.path.join(os.path.dirname(PCREC), "pcrec-harness")
-            if any(f.startswith("--harness=") for f in flags) else PCREC)
-    r = subprocess.run([bin_, "--features", "all", "-p", "rx", *deny, *flags,
+    r = subprocess.run([LEVER, PCREC, "--features", "all", "-p", "rx", *deny, *flags,
                         "-o", out, "--pattern", pat],
                        capture_output=True, text=True, timeout=120)
     if r.returncode != 0:

@@ -92,10 +92,8 @@ def compile_art(pcrec, row, prefix, outc, extra):
         argv += ["--harness=no-anchored-dfa"]
     argv += extra + ["--pattern", row["pat"]]
     # [FLAG-DEMOTE] a test-only lever runs on pcrec-harness beside the
-    # compiler (tests/lib/gen_timeout.sh pcrec_run's rule)
-    if any(a.startswith("--harness=") for a in argv[1:]) and os.path.basename(pcrec) == "pcrec":
-        argv[0] = os.environ.get("PCREC_HARNESS") or os.path.join(os.path.dirname(pcrec), "pcrec-harness")
-    r = subprocess.run(argv, capture_output=True)
+    # compiler: the lever rule's exec form (tests/lib/lever_bin.sh)
+    r = subprocess.run([os.path.join(HERE, "..", "lib", "pcrec_lever")] + argv, capture_output=True)
     return r.returncode == 0
 
 

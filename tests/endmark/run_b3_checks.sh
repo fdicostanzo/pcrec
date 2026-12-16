@@ -193,11 +193,11 @@ done
 # holds K = states x classes cells and `<p>_<m>_byte_class` names the class
 # count (its largest entry + 1). The size is `--warn-emit-bytes=1`'s count,
 # the caps' own measure.
-# The gates compile under a lever: its binary is the lever rule's
-# (tests/lib/lever_bin.sh), resolved here once and passed in (flagtri2).
-python3 -I - "$PCREC" "$CENSUS" "$WORKDIR" "$(pcrec_lever_bin "$PCREC" --harness=)" > "$WORKDIR/gates.out" <<'PY'
+# The gates compile under a lever: every compile execs through the lever
+# rule's exec form, tests/lib/pcrec_lever (flagtri2).
+python3 -I - "$PCREC" "$CENSUS" "$WORKDIR" "$ROOT_DIR/tests/lib/pcrec_lever" > "$WORKDIR/gates.out" <<'PY'
 import os, re, subprocess, sys
-pcrec, census, wd, lever_bin = sys.argv[1:5]
+pcrec, census, wd, lever = sys.argv[1:5]
 EXEMPT = {r'[^c]{0,4}?$', r'[^c]{0,4}$'}
 # G3's model prices STATES only; a tagged machine may carry a scan edge per
 # distance state, each with its own 256-byte class table (the emitter keeps
@@ -214,10 +214,9 @@ def unesc(s):
             out.append(s[i]); i += 1
     return ''.join(out)
 def comp(pat, enc, icase, extra):
-    a = [pcrec, '--features', 'all', '-p', 'rx', '-o', os.path.join(wd, 'g.c'), '--warn-emit-bytes=1']
+    a = [lever, pcrec, '--features', 'all', '-p', 'rx', '-o', os.path.join(wd, 'g.c'), '--warn-emit-bytes=1']
     if enc == 'utf8': a += ['-e', 'utf8']
     if icase == '1': a += ['-i']
-    if any(x.startswith('--harness=') for x in extra): a[0] = lever_bin
     r = subprocess.run(a + extra + ['--pattern', pat], capture_output=True, text=True, timeout=120)
     if r.returncode: return None
     m = re.search(r'artifact: (\d+) bytes of emitted C source', r.stderr)
