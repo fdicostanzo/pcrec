@@ -237,7 +237,14 @@ static unsigned dfa_search_act(Ctx *cx);
 struct CandSel;
 /* [START-TABLE] C3 THE WALK over `cand_rows[]` (defined beside the table,
  * far below), forward-declared because its readers sit above it. */
-static const CandRow *cand_select(CandSlot slot, const struct CandSel *s, uint64_t flags);
+static const CandRow *cand_select(CandSlot slot, const struct CandSel *s, PcrecDenies d);
+/* [FLAG-DEMOTE] a deny pair with PUBLIC keys OR-ed into its word (the
+ * composed selections: a reader's `under` bits, the handoff's own deny). */
+static inline PcrecDenies cand_denies_or(PcrecDenies d, uint64_t pub)
+{
+    d.flags |= pub;
+    return d;
+}
 /* [START-TABLE] C5 does the end-window clamp apply: WINDOW's selection, made
  * beside the table (the row type is complete only there) for the clamp's
  * reader above it, which it records. */
@@ -493,7 +500,7 @@ void pcrec_emit_engine_stamp(StrBuf *c, const char *upper, const char *engine,
  * denial flags (`PCREC_NO_ALTCLS_MERGE`/`PCREC_NO_ALTCLS_FACTOR`) leave
  * their counter at 0 by construction (the pass checks the flag before
  * touching the counter, never after), which is the "denial leaves no
- * trace" rule possessify's `-fno-possessify` already follows — a denied
+ * trace" rule possessify's `--harness=no-possessify` already follows — a denied
  * build's stamp is indistinguishable from "this pattern had nothing to
  * merge/factor," so it does not disturb the byte-identity gate a denied
  * build is meant to serve as ground truth for. Emitted unconditionally
@@ -992,7 +999,7 @@ void pcrec_emit_start_zero(Ctx *cx, StrBuf *c, const char *indent,
  *
  * Emits NOTHING when the `end_window` fact declines, which is what keeps every
  * artifact outside the mechanism's population byte-identical to the shape
- * before it and makes `-fno-end-window`'s own sweep a control.
+ * before it and makes `--harness=no-end-window`'s own sweep a control.
  *
  * THE `%s > %llu` GUARD IS NOT BELT AND BRACES: `subject_length - W`
  * underflows on a subject shorter than the window, and an underflowed
@@ -3416,7 +3423,7 @@ static void emit_info_def(Ctx *cx, StrBuf *c, const char *infoname,
      *
      * `rx_info.flags` is D43's record of the options the artifact was compiled
      * WITH, and its consumers read it to learn what the matcher DOES.
-     * `-fno-possessify` changes what the matcher does by exactly nothing —
+     * `--harness=no-possessify` changes what the matcher does by exactly nothing —
      * that is the claim the flag exists to test — so stamping it here would
      * make two artifacts that behave identically differ in their reflection
      * surface over a knob with no observable effect. It would also destroy the
@@ -3510,22 +3517,23 @@ static void emit_info_def(Ctx *cx, StrBuf *c, const char *infoname,
          *
          * `kept` is the whole of what an artifact's reflection surface still
          * says about a knob, and each member has its own reason:
-         *   - the three ENGINE-SELECTING denials (axes.def's block of that
-         *     name; tuning.md 2.8/2.9/2.44): denied, a construct stays in the tree
+         *   - the one public ENGINE-SELECTING denial (axes.def's block of
+         *     that name; tuning.md 2.9): denied, a construct stays in the tree
          *     and `--engine=dfa` plus the denial REFUSES, so the knob is not
-         *     a no-op a caller may ignore;
+         *     a no-op a caller may ignore. The block's other two (2.8, 2.44)
+         *     are internal keys ([FLAG-DEMOTE] map R3): no bit, nothing kept;
          *   - the CONTRACT bits (axes.def's block of that name), which select
          *     between ruled SEMANTICS: kept, and masked only where `byte`
          *     makes them inert (`startpos_guard_inert`/`utf_check_inert`).
          * `PCREC_SIZE_CAP_REFUSE` is not an axis row at all (D135): it decides
          * only whether a slower artifact that fits ships or the compile
          * refuses, so an artifact that fits is the same artifact under it. */
-        const uint64_t kept = PCREC_NO_ATOMIC_DISCHARGE | PCREC_NO_SPLICE_CALLS |
-                              PCREC_NO_POSS_CTX_FOLLOW |
+        const uint64_t kept = PCREC_NO_SPLICE_CALLS |
                               PCREC_NO_STARTPOS_GUARD | PCREC_FORCE_STARTPOS_ALIGN |
                               PCREC_FORCE_UTF_CHECK;
         const uint64_t axis_bits = 0
 #define PCREC_AXIS(dm, df, fm, ff, defst) | (uint64_t)(dm) | (uint64_t)(fm)
+#define PCREC_XAXIS(n, NAME, lever, defst)   /* internal keys: no public bit */
 #include "core/axes.def"
             ;
         const uint64_t strategy_denials = startpos_guard_inert | utf_check_inert |
@@ -4133,6 +4141,10 @@ typedef struct DfaCand {
     const char *name;         /* the stamp value, where this axis has a stamp */
     uint64_t    deny;         /* a set bit in cx->opt->flags REMOVES this entry */
     bool      (*applies)(const CandSel *s);
+    /* [FLAG-DEMOTE] the INTERNAL key that removes this entry (a test lever,
+     * the dial or the size-cap ladder; NULL: none). The LAST member, so a
+     * row naming none leaves it out (map 1.2 A1). */
+    PcrecXKey   xdeny;
 } DfaCand;
 
 typedef struct DfaForm DfaForm;
@@ -4700,9 +4712,9 @@ static bool dfa_seeded_entry_can_be_dead(Ctx *cx, const Dfa *fd, const Dfa *rd)
  * that gate. */
 /* Does this machine's transition table take the pre-multiplied form?
  *
- * [ENG-FORM] `PCREC_NO_PREMUL_TABLE` IS NOT TESTED HERE ANY MORE. The deny
+ * [ENG-FORM] `PCREC_XKEY(PREMUL_TABLE)` IS NOT TESTED HERE ANY MORE. The deny
  * flag is the `deny` field of the pre-multiplied candidate (D82: "the deny
- * flag = a filter on the candidate list"), so `-fno-premul-table` REMOVES the
+ * flag = a filter on the candidate list"), so `--harness=no-premul-table` REMOVES the
  * form from selection rather than making this predicate lie about the
  * machine's dimensions. What is left below is only the machine's own
  * arithmetic, which is what the comment above is about. */
@@ -4923,7 +4935,7 @@ static const CandRow *attempt_next_of(Ctx *cx, CandSet *cs)
 {
     CandSel s = { .cx = cx, .d = &cx->job->dfa, .us = NULL, .forward = true, .st = -1,
                   .route = CAND_ROUTE_ATTEMPT, .cand = cs };
-    const CandRow *r = cand_select(CAND_SLOT_NEXT, &s, cx->opt->flags);
+    const CandRow *r = cand_select(CAND_SLOT_NEXT, &s, pcrec_cx_denies(cx));
     CAND_HIT(CAND_SLOT_NEXT, &s, r, "attempt-next");
     return r;
 }
@@ -6114,6 +6126,9 @@ typedef struct CandList {
     int         order;
     const char *name;
     uint64_t    fact_deny;
+    /* [FLAG-DEMOTE] the same, where the fact's denial is an internal key
+     * (a test-only lever): vm-anchor-bound, end-window, anchored-dfa. */
+    PcrecXKey   fact_xdeny;
 } CandList;
 
 /* ONE ROW of the start table (§1.1), `cand_rows[]` (far below). `c.name` is
@@ -6447,7 +6462,7 @@ struct DfaForm {
 };
 
 /* THE SELECTION WALK, written ONCE for all six axes: the first entry of
- * `list` whose deny bit is clear in `flags` and whose `applies` holds over
+ * `list` whose deny cells `dn` (a PcrecDenies) leaves clear and whose `applies` holds over
  * `sel`, else the list's last entry. Every object struct begins with a
  * `DfaCand` named `c`. It is the first-row walker (`PCREC_FIRST_ROW`,
  * architecture.md's register row 19), so the last entry is its fallback,
@@ -6455,9 +6470,9 @@ struct DfaForm {
  * [START-TABLE] C3 the start decisions left this walk for `cand_select`
  * (NEXT and RECOVER at C3), and with them the route mask: every list it
  * still walks is a machine-form axis with no route. */
-#define DFA_SELECT(T, list, sel, flags)                                       \
+#define DFA_SELECT(T, list, sel, dn)                                          \
     ((const T *)PCREC_FIRST_ROW((list), dsr_,                                \
-        !pcrec_flags_has((flags), dsr_->c.deny) && dsr_->c.applies(sel)))
+        !pcrec_denied((dn), dsr_->c.deny, dsr_->c.xdeny) && dsr_->c.applies(sel)))
 
 /* The total fallback every candidate list ends with: the row `DFA_SELECT`
  * returns when no earlier row applies. */
@@ -6782,10 +6797,11 @@ static void acc_comment_indexed(StrBuf *c, const DfaForm *f)
  * its `emit_token` body, and nothing in `emit_scan_loop` or the assembly
  * moves. Neither is built: D77, wait for the measurement that asks. */
 static const DfaRepr dfa_reprs[] = {
-    { { "premultiplied", PCREC_NO_PREMUL_TABLE, repr_premul_applies },
+    { { .name = "premultiplied", .deny = 0, .applies = repr_premul_applies,
+        .xdeny = PCREC_XKEY(PREMUL_TABLE) },
       "unsigned short", true, PREMUL_DEAD, cell_premul,
       token_premul, tr_comment_premul, acc_comment_premul },
-    { { "indexed", 0, cand_always },
+    { { "indexed", 0, cand_always, NULL },
       "short", false, -1, cell_indexed,
       token_indexed, tr_comment_indexed, acc_comment_indexed },
 };
@@ -6796,7 +6812,7 @@ static const DfaRepr *dfa_repr_of(Ctx *cx, const Dfa *d)
 {
     CandSel s = { .cx = cx, .d = d, .us = NULL, .forward = true, .st = -1,
                  .route = CAND_ROUTE_DFA };
-    return DFA_SELECT(DfaRepr, dfa_reprs, &s, cx->opt->flags);
+    return DFA_SELECT(DfaRepr, dfa_reprs, &s, pcrec_cx_denies(cx));
 }
 
 /* ---- AXIS C: the view selector ------------------------------------------ */
@@ -6901,10 +6917,10 @@ static bool view_eol_only_applies(const CandSel *s)
 { const UnanchStart *u = s->us; return u->eol && !u->endv; }
 
 static const DfaView dfa_views[] = {
-    { { "end+eol", 0, view_end_and_eol_applies }, view_emit_end_and_eol },
-    { { "end",     0, view_end_only_applies    }, view_emit_end_only    },
-    { { "eol",     0, view_eol_only_applies    }, view_emit_eol_only    },
-    { { "none",    0, cand_always              }, NULL                  },
+    { { "end+eol", 0, view_end_and_eol_applies, NULL }, view_emit_end_and_eol },
+    { { "end",     0, view_end_only_applies, NULL }, view_emit_end_only    },
+    { { "eol",     0, view_eol_only_applies, NULL }, view_emit_eol_only    },
+    { { "none",    0, cand_always, NULL }, NULL                  },
 };
 
 /* ---- AXIS D: the start seed --------------------------------------------- */
@@ -7290,9 +7306,9 @@ static void seed_emit_primed(StrBuf *c, const DfaForm *f)
 }
 
 static const DfaSeed dfa_seeds[] = {
-    { { "primed",   0, seed_primed_applies }, seed_table_primed, seed_emit_primed   },
-    { { "seeded",   0, seed_applies        }, seed_table_seeded, seed_emit_seeded   },
-    { { "constant", 0, cand_always         }, NULL,              seed_emit_constant },
+    { { "primed",   0, seed_primed_applies, NULL }, seed_table_primed, seed_emit_primed   },
+    { { "seeded",   0, seed_applies, NULL }, seed_table_seeded, seed_emit_seeded   },
+    { { "constant", 0, cand_always, NULL }, NULL,              seed_emit_constant },
 };
 
 /* ---- AXIS E: where the accept is recorded ------------------------------- */
@@ -7530,11 +7546,11 @@ static void acc_emit_tail_by_class(StrBuf *c, const DfaForm *f)
 }
 
 static const DfaAcc dfa_accs[] = {
-    { { "by-class", 0, acc_by_class_applies }, true,
+    { { "by-class", 0, acc_by_class_applies, NULL }, true,
       NULL, NULL, acc_emit_tail_by_class },
-    { { "scalar-viewed", 0, acc_viewed_applies }, false,
+    { { "scalar-viewed", 0, acc_viewed_applies, NULL }, false,
       NULL, acc_emit_probe, acc_emit_tail_scalar },
-    { { "scalar-plain", 0, cand_always }, false,
+    { { "scalar-plain", 0, cand_always, NULL }, false,
       acc_emit_probe_at, NULL, acc_emit_tail_scalar },
 };
 
@@ -9297,7 +9313,7 @@ static const CandRow *dfa_pf_of(Ctx *cx, const UnanchStart *us)
 {
     CandSel s = { .cx = cx, .d = &cx->job->dfa, .us = us, .forward = true, .st = -1,
                   .route = cand_route_of(cx), .ss = pcrec_fact_start_set(cx) };
-    const CandRow *pf = cand_select(CAND_SLOT_NEXT, &s, cx->opt->flags);
+    const CandRow *pf = cand_select(CAND_SLOT_NEXT, &s, pcrec_cx_denies(cx));
     PCREC_CAND_TRACE_REC("NEXT", CAND_ROUTE_NAME(s.route), pf->tok, "pf-of");
     CAND_HIT(CAND_SLOT_NEXT, &s, pf, "pf-of");
     return pf;
@@ -9340,7 +9356,7 @@ static const CandRow *vm_start_row(Ctx *cx, CandSel *s)
 {
     *s = (CandSel){ .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                     .route = CAND_ROUTE_VM, .ss = pcrec_fact_start_set(cx) };
-    const CandRow *pf = cand_select(CAND_SLOT_NEXT, s, cx->opt->flags);
+    const CandRow *pf = cand_select(CAND_SLOT_NEXT, s, pcrec_cx_denies(cx));
     PCREC_CAND_TRACE_REC("NEXT", CAND_ROUTE_NAME(s->route), pf->tok, "vm-start");
     CAND_HIT(CAND_SLOT_NEXT, s, pf, "vm-start");
     return pf;
@@ -9485,7 +9501,7 @@ enum { CAND_ASKF_EXISTS = 1u, CAND_ASKF_PROVEN0 = 2u, CAND_ASKF_LIBC_FREE = 4u,
 /* THE ASK TRAPS (defined in the trace block below the slot graph, which they
  * check against; r17b_prime.md §4.5 rules 4-5 [rev3 D4], sabotage S1019). */
 static void cand_ask_check(CandSlot reader, CandSlot site_slot, CandRoute route,
-                           uint64_t flags);
+                           PcrecDenies d);
 static void cand_ask_field(CandSlot reader, unsigned f);
 #define CAND_ASK_FIELD(reader, f) cand_ask_field((reader), (f))
 #else
@@ -9503,7 +9519,7 @@ static void cand_ask(Ctx *cx, CandSlot reader, CandRoute route, const PcrecFind 
                      CandScan *cs)
 {
 #ifdef PCREC_CAND_TRACE
-    cand_ask_check(reader, CAND_SLOT_NEXT, route, cx->opt->flags);
+    cand_ask_check(reader, CAND_SLOT_NEXT, route, pcrec_cx_denies(cx));
 #else
     (void)reader; (void)route;
 #endif
@@ -9827,8 +9843,8 @@ static bool req_untestable_applies(const CandSel *s)
  * than the run's scan member, one PICK over the two guards, the run's scan
  * cube first, so a tie keeps the run alone), read off the presence links:
  * a member at the HEAD of the chain in front of a stated run. Its deny is the
- * kit's `--memfn=no-pres-set-lead` (pcrec's `-fno-req-set-lead`, bit 45, until
- * B3b; PCREC_NO_REQ_SET_LEAD stays its alias, compile.c). The set is asked
+ * kit's `--memfn=no-pres-set-lead` (pcrec's bit 45 until B3b; its alias left
+ * at [FLAG-DEMOTE] C6). The set is asked
  * as a PASS here as before (the facts' `used` record: the kit's row consumes
  * it where this row always asked it, Q-WR-12). */
 static bool req_set_leads_applies(const CandSel *s)
@@ -9855,7 +9871,7 @@ static bool req_set_leads_applies(const CandSel *s)
  * ask what that is. `set-leads` ([K82] (A), docs/dev/lanes/k82fix_report.md)
  * is a SHAPE of an admitted run pre-check, so it follows every decline: a
  * pre-check that is not emitted has no first byte. Denied
- * (`-fno-req-set-lead`), the run pre-check is the abi-59 one. A declined
+ * (`--memfn=no-pres-set-lead`), the run pre-check is the abi-59 one. A declined
  * artifact keeps the `req_byte` fact and its `<PREFIX>_REQ_BYTE`/
  * `<PREFIX>_REQ_RUN` stamps unchanged — the analysis ran and its answer is
  * still true of the pattern — so this slot is a statement about EMISSION
@@ -9864,7 +9880,7 @@ static ReqAdmit req_admit(Ctx *cx)
 {
     CandSel s = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                   .route = CAND_ROUTE_DFA };
-    const CandRow *r = cand_select(CAND_SLOT_PRESENCE, &s, cx->opt->flags);
+    const CandRow *r = cand_select(CAND_SLOT_PRESENCE, &s, pcrec_cx_denies(cx));
     PCREC_CAND_TRACE_REC("PRESENCE", CAND_ROUTE_NAME(s.route), r->tok, "req-admit");
     CAND_HIT_EVERY(CAND_SLOT_PRESENCE, &s, r, "req-admit");
     return r->u.admit.verdict;
@@ -10160,7 +10176,7 @@ static const CandUse *req_use_row(Ctx *cx)
 {
     CandSel s = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                   .route = CAND_ROUTE_DFA };
-    const CandRow *r = cand_select(CAND_SLOT_FIRST, &s, cx->opt->flags);
+    const CandRow *r = cand_select(CAND_SLOT_FIRST, &s, pcrec_cx_denies(cx));
     PCREC_CAND_TRACE_REC("FIRST", CAND_ROUTE_NAME(s.route), r->tok, "req-use");
     CAND_HIT_EVERY(CAND_SLOT_FIRST, &s, r, "req-use");
     return &r->u.use;
@@ -10265,7 +10281,8 @@ static unsigned long long req_landmark_hit_ppm(Ctx *cx, const uint32_t *rate)
 static bool req_start_set(const CandSel *s, uint8_t start_set[256])
 {
     Ctx *cx = s->cx;
-    const CandRow *start_row = cand_select(CAND_SLOT_NEXT, s, cx->opt->flags | PCREC_NO_REQ_HANDOFF);
+    const CandRow *start_row = cand_select(CAND_SLOT_NEXT, s,
+                                               cand_denies_or(pcrec_cx_denies(cx), PCREC_NO_REQ_HANDOFF));
     if (start_row->u.pf.scan != PF_SCAN_BYTE && start_row->u.pf.scan != PF_SCAN_SET) return false;
     CandScan cs = { .byte = -1 };
     cand_row_scan(cx, CAND_SLOT_NEXT, s->us, start_row, &cs);
@@ -10391,7 +10408,7 @@ static bool req_scan_reentered(Ctx *cx)
     if (us.empty) return false;
     CandSel s = { .cx = cx, .d = &cx->job->dfa, .us = &us, .forward = true, .st = -1,
                   .route = CAND_ROUTE_DFA, .ss = pcrec_fact_start_set(cx) };
-    return cand_select(CAND_SLOT_NEXT, &s, cx->opt->flags)->u.pf.scan == PF_SCAN_LANDMARK;
+    return cand_select(CAND_SLOT_NEXT, &s, pcrec_cx_denies(cx))->u.pf.scan == PF_SCAN_LANDMARK;
 }
 
 /* `req_reentered` (declared at the top): the caller-facing forward scan
@@ -10502,7 +10519,7 @@ bool pcrec_dfa_scan_state_written(Ctx *cx, const Dfa *d)
     if (us.empty) return false;
     CandSel s = { .cx = cx, .d = d, .us = &us, .forward = d == &cx->job->dfa, .st = -1,
                   .route = cand_route_of(cx), .ss = pcrec_fact_start_set(cx) };
-    const CandRow *pf = cand_select(CAND_SLOT_NEXT, &s, cx->opt->flags);
+    const CandRow *pf = cand_select(CAND_SLOT_NEXT, &s, pcrec_cx_denies(cx));
     PCREC_CAND_TRACE_REC("NEXT", CAND_ROUTE_NAME(s.route), pf->tok, "scan-state");
     CAND_HIT(CAND_SLOT_NEXT, &s, pf, "scan-state");
     return pf_reseed_can_fire(d, pf);
@@ -10664,7 +10681,7 @@ static void dir_rev_bound_accept(StrBuf *c, const DfaForm *f)
 }
 
 static const DfaDir dfa_dir_forward = {
-    { "forward", 0, cand_always },
+    { "forward", 0, cand_always, NULL },
     "Forward", "FORWARD", "forward_state", "forward_view_state",
     "scan_position", "last_accept_position",
     "    ", "        ", false, true,
@@ -10685,7 +10702,7 @@ static const DfaDir dfa_dir_forward = {
 };
 
 static const DfaDir dfa_dir_reverse = {
-    { "reverse", 0, cand_always },
+    { "reverse", 0, cand_always, NULL },
     "Reverse", "REVERSE", "reverse_state", "reverse_view_state",
     "rewind_position", "match_start_position",
     "        ", "            ", true, false,
@@ -10738,7 +10755,7 @@ static const DfaDir dfa_dir_reverse = {
  * which is also what makes the seeded start dispatch provably the same line
  * against the same byte (`subject[search_from - 1]`, §3.5). */
 static const DfaDir dfa_dir_anchored = {
-    { "anchored", 0, cand_always },
+    { "anchored", 0, cand_always, NULL },
     "Anchored", "ANCHORED", "anchored_state", "anchored_view_state",
     "scan_position", "last_accept_position",
     "    ", "        ", false, false,
@@ -10769,7 +10786,7 @@ static const DfaDir dfa_dir_anchored = {
  * verify's one-pass block rather than returning `_match`'s -1. Its `from` is
  * the body's (`emit_landmark_walk` sets it to the walk's start). */
 static const DfaDir dfa_dir_landmark = {
-    { "landmark", 0, cand_always },
+    { "landmark", 0, cand_always, NULL },
     "Landmark", "LANDMARK", "landmark_state", "landmark_view_state",
     "rewind_position", "match_start_position",
     "            ", "                ", true, false,
@@ -10788,7 +10805,7 @@ static const DfaDir dfa_dir_landmark = {
 };
 
 static const DfaDir dfa_dir_lmverify = {
-    { "lmverify", 0, cand_always },
+    { "lmverify", 0, cand_always, NULL },
     "Verify", "VERIFY", "lmverify_state", "lmverify_view_state",
     "scan_position", "last_accept_position",
     "            ", "                ", false, false,
@@ -10824,7 +10841,7 @@ static const DfaDir dfa_dir_lmverify = {
  * where the body's LOCATE row is the static `empty` — which `verify-at` never
  * takes, so it needs no "not the empty engine" conjunct.
  *
- * `-fno-anchored-dfa` is no longer a row deny: it removes the anchored BUILD
+ * `--harness=no-anchored-dfa` is no longer a row deny: it removes the anchored BUILD
  * (src/core/compile.c, its one reader), and `verify-at` is AVAILABLE exactly
  * where that machine was built. The listing shows the bit on the row as a
  * `CandList.fact_deny`, the shape `vm-anchor-bound` and `end-window` use, so
@@ -10836,7 +10853,7 @@ static const DfaDir dfa_dir_lmverify = {
 /* `verify-at`'s AVAILABILITY (locate_finish.md §2.3, LR-G1): its needs on
  * the asked route are built — the anchored machine on CAND_ROUTE_DFA
  * (`anchored_ok`), the VM program on CAND_ROUTE_VM (always, where the VM is
- * the finisher). Not a deny: `-fno-anchored-dfa` removes the BUILD. */
+ * the finisher). Not a deny: `--harness=no-anchored-dfa` removes the BUILD. */
 static bool finish_available(const CandSel *s)
 {
     return s->route == CAND_ROUTE_VM || s->cx->job->anchored_ok;
@@ -11123,7 +11140,7 @@ static const CandRow *dfa_search_start_at(Ctx *cx, unsigned hand)
 {
     CandSel s = { .cx = cx, .d = &cx->job->dfa, .us = NULL, .forward = true, .st = -1,
                   .route = cand_route_of(cx), .hand = hand };
-    const CandRow *r = cand_select(CAND_SLOT_RECOVER, &s, cx->opt->flags);
+    const CandRow *r = cand_select(CAND_SLOT_RECOVER, &s, pcrec_cx_denies(cx));
     CAND_HIT(CAND_SLOT_RECOVER, &s, r, "search-start");
     PCREC_CAND_TRACE_REC("RECOVER", CAND_ROUTE_NAME(s.route), r->tok, "search-start");
     return r;
@@ -11553,7 +11570,7 @@ static bool cand_rs_clamped_applies(const CandSel *s) { return s->vm->nclamp > 0
 /* R3: BOUND's row on the VM route admits one start position, the row the
  * VM's `attempt_max` is written from (B3/B4). [START-TABLE] C5b it reads that
  * row through the walk, so the retry row and the bound it relies on are one
- * selection; `-fno-vm-anchor-bound` empties the fact under both. */
+ * selection; `--harness=no-vm-anchor-bound` empties the fact under both. */
 static bool cand_rs_anchored_applies(const CandSel *s)
 { return CAND_BOUND_ONE(CAND_SLOT_RETRY, s, "retry-anchored-bound"); }
 static bool cand_rs_dense_applies(const CandSel *s)
@@ -11773,7 +11790,7 @@ static const CandRow cand_rows[] = {
      * `<PREFIX>_END_WINDOW` stamp) */
     { .c = { "window", 0, cand_window_applies }, .slot = CAND_SLOT_WINDOW,
       .routes = CAND_ALL_ROUTES, .tok = "window", .map = CM_WINDOWLO, .hands = CT_LOWER,
-      .list = { [CAND_ROUTE_DFA] = { "end-window", 1, "window", PCREC_NO_END_WINDOW } },
+      .list = { [CAND_ROUTE_DFA] = { "end-window", 1, "window", .fact_xdeny = PCREC_XKEY(END_WINDOW) } },
       .desc = "per artifact, both engines: every alternative ends in $/\\Z/\\z outside multiline AND pcrec_cwmax is finite, so a match can only BEGIN in the last maxw+eps bytes and both search entries raise search_from to there (eps is 1 for $/\\Z's final-newline allowance, 0 for \\z); the stamp carries the bound",
       .u.window = { .clamp = true } },
     { .c = { "window-none", 0, cand_always }, .slot = CAND_SLOT_WINDOW,
@@ -11806,7 +11823,7 @@ static const CandRow cand_rows[] = {
       .slot = CAND_SLOT_PRESENCE, .routes = CAND_ALL_ROUTES, .tok = "set-leads",
       .map = CM_PRESENCE, .hands = CT_VERDICT | CT_HIT,
       .list = { [CAND_ROUTE_DFA] = { "req-admit", 5, "set-leads" } },
-      .desc = "a run pre-check is admitted and the memfn kit's PRES row P4 (`--memfn=no-pres-set-lead`, the retired -fno-req-set-lead) leads with the necessary set's pick: it is strictly rarer than the run's scan member (one PICK over the two guards, the run first, so a tie keeps the run alone; under no byte-rate a byte against a two-member pair): the set pick's memchr first, then the run search",
+      .desc = "a run pre-check is admitted and the memfn kit's PRES row P4 (`--memfn=no-pres-set-lead`) leads with the necessary set's pick: it is strictly rarer than the run's scan member (one PICK over the two guards, the run first, so a tie keeps the run alone; under no byte-rate a byte against a two-member pair): the set pick's memchr first, then the run search",
       .u.admit = { REQ_ADMIT_SET_LEADS } },
     { .c = { "emitted", 0, cand_always }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "emitted", .map = CM_PRESENCE,
@@ -12071,13 +12088,13 @@ static const CandRow cand_rows[] = {
     { .c = { "vm-anchored", 0, cand_bound_anchored_vm_applies }, .slot = CAND_SLOT_BOUND,
       .routes = CR_VM, .tok = "anchored", .map = CM_ONE,
       .hands = CT_UPPER,
-      .list = { [CAND_ROUTE_VM] = { "vm-anchor-bound", 1, "anchored", PCREC_NO_VM_ANCHOR_BOUND } },
+      .list = { [CAND_ROUTE_VM] = { "vm-anchor-bound", 1, "anchored", .fact_xdeny = PCREC_XKEY(VM_ANCHOR_BOUND) } },
       .desc = "per artifact on the VM route: every alternative of the whole pattern begins with ^ (outside multiline) or \\A, so only offset 0 can start a match and the attempt loop stops after one pass",
       .u.bound = { .one = CAND_ONE_ZERO, .attempt_max = CAND_VM_BOUND_ONE } },
     { .c = { "vm-gstart", 0, cand_bound_gstart_vm_applies }, .slot = CAND_SLOT_BOUND,
       .routes = CR_VM, .tok = "gstart", .map = CM_ONE,
       .hands = CT_UPPER,
-      .list = { [CAND_ROUTE_VM] = { "vm-anchor-bound", 2, "gstart", PCREC_NO_VM_ANCHOR_BOUND } },
+      .list = { [CAND_ROUTE_VM] = { "vm-anchor-bound", 2, "gstart", .fact_xdeny = PCREC_XKEY(VM_ANCHOR_BOUND) } },
       .desc = "per artifact on the VM route: every alternative begins with \\G, so only the caller's own search_from can start a match and the attempt loop stops after one pass",
       .u.bound = { .one = CAND_ONE_FROM, .attempt_max = CAND_VM_BOUND_ONE } },
     { .c = { "all", 0, cand_always }, .slot = CAND_SLOT_BOUND,
@@ -12086,7 +12103,7 @@ static const CandRow cand_rows[] = {
       .desc = "always (fallback) -- nothing was proved about where a match begins, or the deny flag; the loop runs to subject_length as it always has",
       .u.bound = { .one = CAND_ONE_NONE, .start_max = "subject_length" } },
 
-    /* RECOVER (`dfa_search_starts[]` until C3). `-fno-start-pinned` is a
+    /* RECOVER (`dfa_search_starts[]` until C3). `--harness=no-start-pinned` is a
      * `deny` FIELD on the first row, D82's shape: the flag REMOVES the row and
      * the ordinary walk selects the fallback; nothing branches on the flag.
      * [OPT-REVEND] L2 ([r2-landing], D156 addendum 4 Q3) RECOVER is asked
@@ -12102,20 +12119,23 @@ static const CandRow cand_rows[] = {
      * `end-minus-width` precedes `landing` by DOMINANCE (D156 addendum 4 Q4):
      * the two answer identically where both apply and its needs are strictly
      * smaller. Both answer without walking, so both take only `EXISTS`. */
-    { .c = { "pinned", PCREC_NO_START_PINNED, start_pinned_applies },
+    { .c = { .name = "pinned", .deny = 0, .applies = start_pinned_applies,
+             .xdeny = PCREC_XKEY(START_PINNED) },
       .decline = { PCREC_DSITE_PINNED, CDR_SEL },
       .slot = CAND_SLOT_RECOVER, .routes = CR_DFA, .tok = "pinned", .map = CM_RECOVER,
       .hands = CT_START, .list = { [CAND_ROUTE_DFA] = { "search-start", 1, "pinned" } },
       .take = { [CAND_ROUTE_DFA] = { CAND_HAND_EXISTS } },
       .desc = "ENG_UNANCH, a non-empty engine, and the forward machine's start state accepts under the PLAIN view with an accept that is invariant in position and in class context -- and, where mechanism 4 seeds, every live seed state does too. The match then provably begins at search_from and no reverse machine is emitted ([OPT-5] STEP 2)",
       .u.recover = { CRA_SEARCH_FROM } },
-    { .c = { "end-minus-width", PCREC_NO_START_WIDTH, start_width_applies },
+    { .c = { .name = "end-minus-width", .deny = 0, .applies = start_width_applies,
+             .xdeny = PCREC_XKEY(START_WIDTH) },
       .slot = CAND_SLOT_RECOVER, .routes = CR_DFA, .tok = "end-minus-width", .map = CM_RECOVER,
       .hands = CT_START, .list = { [CAND_ROUTE_DFA] = { "search-start", 2, "end-minus-width" } },
       .take = { [CAND_ROUTE_DFA] = { CAND_HAND_EXISTS } },
       .desc = "end side, bounded evidence: every match is the same number of bytes W (the width fact's interval [W,W]), so the start is the verified end minus W and no reverse machine is emitted ([START-LANDING])",
       .u.recover = { CRA_END_MINUS_W } },
-    { .c = { "landing", PCREC_NO_START_LANDING, start_landing_applies },
+    { .c = { .name = "landing", .deny = 0, .applies = start_landing_applies,
+             .xdeny = PCREC_XKEY(START_LANDING) },
       .decline = { PCREC_DSITE_LANDING, CDR_JOB_DFA },
       .slot = CAND_SLOT_RECOVER, .routes = CR_DFA, .tok = "landing", .map = CM_RECOVER,
       .hands = CT_START, .list = { [CAND_ROUTE_DFA] = { "search-start", 3, "landing" } },
@@ -12163,7 +12183,7 @@ static const CandRow cand_rows[] = {
     { .c = { "verify-at", 0, finish_available }, .slot = CAND_SLOT_FINISH,
       .routes = CR_DFA | CR_VM, .tok = "unwrapped", .map = CM_NONE,
       .hands = CT_START | CT_VERDICT,
-      .list = { [CAND_ROUTE_DFA] = { "match", 1, "unwrapped", PCREC_NO_ANCHORED_DFA } },
+      .list = { [CAND_ROUTE_DFA] = { "match", 1, "unwrapped", .fact_xdeny = PCREC_XKEY(ANCHORED_DFA) } },
       .desc = "the artifact's own ENG_UNANCH _match, and its anchored machine built inside the DFA caps ([ENG-ABS])",
       .needs = { [CAND_ROUTE_DFA] = { CAND_MA },
                  [CAND_ROUTE_VM]  = { CAND_MVM, CAND_VM_ENTRY_CELLS } },
@@ -12297,7 +12317,7 @@ static _Thread_local CandSlot cand_eval_slot[CAND_EVAL_MAX];
  * and bits) as the cycle walk does, never the slot alone: G1 reads NEXT
  * under the handoff's deny while NEXT's unmasked selection is open (the
  * [REQ-HANDOFF-L1] cycle the slot graph declares acyclic in its rows). */
-static _Thread_local uint64_t cand_eval_flags[CAND_EVAL_MAX];
+static _Thread_local PcrecDenies cand_eval_flags[CAND_EVAL_MAX];
 
 /* `pcrec_cand_eval_mark` / `_unwind_to` (internal.h): the stack's depth
  * and walk base, packed (both below CAND_EVAL_MAX), and their restore. */
@@ -12328,12 +12348,12 @@ static void cand_nested_read(CandSlot slot, const CandSel *s)
 
 /* Row `r`'s predicate, with its slot on the stack while it runs. */
 static bool cand_applies(CandSlot slot, const CandRow *r, const CandSel *s,
-                         uint64_t flags)
+                         PcrecDenies d)
 {
     bool a;
     if (cand_eval_depth >= CAND_EVAL_MAX)
         cand_oracle_fail("table-read-recursion", cand_nodes[slot].name, "-", r->c.name);
-    cand_eval_flags[cand_eval_depth] = flags;
+    cand_eval_flags[cand_eval_depth] = d;
     cand_eval_slot[cand_eval_depth++] = slot;
     a = r->c.applies(s);
     cand_eval_depth--;
@@ -12341,16 +12361,16 @@ static bool cand_applies(CandSlot slot, const CandRow *r, const CandSel *s,
 }
 #else
 #define cand_nested_read(slot, s) ((void)0)
-#define cand_applies(slot, r, s, flags) ((r)->c.applies(s))
+#define cand_applies(slot, r, s, d) ((r)->c.applies(s))
 #endif
 
-static const CandRow *cand_select(CandSlot slot, const CandSel *s, uint64_t flags)
+static const CandRow *cand_select(CandSlot slot, const CandSel *s, PcrecDenies d)
 {
     cand_nested_read(slot, s);
     for (size_t i = 0; i < CAND_NROWS; i++) {
         const CandRow *r = &cand_rows[i];
         if (r->slot != slot) continue;
-        if (pcrec_flags_has(flags, r->c.deny)) continue;
+        if (pcrec_denied(d, r->c.deny, r->c.xdeny)) continue;
         if (!(r->routes & CAND_ON(s->route))) continue;
         if ((CN(slot) & CAND_HANDED_SLOTS) && !cand_takes(r, s)) continue;
         /* [CHECKERS] U2e-2 R7 THE DECLINE COLUMN, asked ONCE here, BEFORE
@@ -12360,7 +12380,7 @@ static const CandRow *cand_select(CandSlot slot, const CandSel *s, uint64_t flag
          * form that RE-SEEDS mid-subject writes a one-byte seed, wrong on a
          * machine whose `reseed` row holds */
         if (cand_row_declined(r, s)) continue;
-        if (cand_applies(slot, r, s, flags)) return r;
+        if (cand_applies(slot, r, s, d)) return r;
     }
     return NULL;
 }
@@ -12400,7 +12420,7 @@ static const CandRow *cand_finish_sel(Ctx *cx, CandRoute rt, unsigned hand,
 {
     CandSel s = { .cx = cx, .d = NULL, .us = NULL, .forward = false, .st = -1,
                   .route = rt, .asker = asker, .hand = hand };
-    return cand_select(CAND_SLOT_FINISH, &s, cx->opt->flags);
+    return cand_select(CAND_SLOT_FINISH, &s, pcrec_cx_denies(cx));
 }
 
 /* [OPT-REVEND] L2 a SEARCH BODY's FINISH ask (E-LF): the row that finishes
@@ -12412,7 +12432,7 @@ static const CandRow *cand_finish_ask_as(Ctx *cx, unsigned hand, unsigned char a
 {
     CandSel s = { .cx = cx, .d = NULL, .us = NULL, .forward = false, .st = -1,
                   .route = cand_finish_of(cx), .asker = asker, .hand = hand };
-    const CandRow *r = cand_select(CAND_SLOT_FINISH, &s, cx->opt->flags);
+    const CandRow *r = cand_select(CAND_SLOT_FINISH, &s, pcrec_cx_denies(cx));
     CAND_HIT(CAND_SLOT_FINISH, &s, r, "finish-search");
     PCREC_CAND_TRACE_REC("FINISH", CAND_ROUTE_NAME(s.route), r->tok, "finish-search");
     return r;
@@ -12441,7 +12461,7 @@ static const CandRow *dfa_match_of(Ctx *cx)
     CandSel s = { .cx = cx, .d = NULL, .us = NULL, .forward = false, .st = -1,
                   .route = cand_finish_of(cx), .asker = CAND_ASK_CALLER,
                   .hand = dfa_match_hand(cx) };
-    const CandRow *r = cand_select(CAND_SLOT_FINISH, &s, cx->opt->flags);
+    const CandRow *r = cand_select(CAND_SLOT_FINISH, &s, pcrec_cx_denies(cx));
     /* The hit FIRST: in the trace build it holds the hand mandatory and the
      * row non-NULL before the record reads the row. */
     CAND_HIT(CAND_SLOT_FINISH, &s, r, "finish-match");
@@ -12519,7 +12539,7 @@ static const CandRow *cand_select_quiet(CandSlot slot, const CandSel *s)
     int base = cand_eval_base;
     pcrec_cand_trace_quiet++;
     cand_eval_base = cand_eval_depth;   /* a check walk, not a read ([CAND-PATH-READS]) */
-    const CandRow *r = cand_select(slot, s, s->cx ? s->cx->opt->flags : 0);
+    const CandRow *r = cand_select(slot, s, pcrec_cx_denies(s->cx));
     cand_eval_base = base;
     pcrec_cand_trace_quiet--;
     return r;
@@ -12969,7 +12989,7 @@ static void cand_rows_selfcheck(void)
                 if (cand_rows[i].slot == (CandSlot)sl &&
                     (cand_rows[i].routes & CAND_ON(rt)))
                     last = &cand_rows[i];
-            if (!last || last->c.applies != cand_always || last->c.deny)
+            if (!last || last->c.applies != cand_always || pcrec_row_deniable(last->c.deny, last->c.xdeny))
                 cand_oracle_fail("table-not-total", cand_nodes[sl].name,
                                  CAND_ROUTE_NAME(rt), "selfcheck");
         }
@@ -13089,7 +13109,7 @@ static void cand_path_selfcheck(void)
                 /* Available BY CONSTRUCTION: an undeniable row whose
                  * predicate is always true, or is the availability test of
                  * needs this route always builds (or the asking row needs). */
-                if (!last || last->c.deny ||
+                if (!last || pcrec_row_deniable(last->c.deny, last->c.xdeny) ||
                     (last->c.applies != cand_always && last->c.applies != finish_available) ||
                     (last->needs[rt].mach & ~(always_built[rt] | ask[rt][h].mach)))
                     cand_oracle_fail("table-finish-not-total", CAND_ROUTE_NAME(rt),
@@ -13143,7 +13163,7 @@ static void cand_path_selfcheck(void)
                     if (cand_rows[i].slot == CAND_SLOT_RECOVER &&
                         (cand_rows[i].routes & CAND_ON(rt)) && cand_takes(&cand_rows[i], &q))
                         last = &cand_rows[i];
-                if (!last || last->c.deny || last->c.applies != cand_always ||
+                if (!last || pcrec_row_deniable(last->c.deny, last->c.xdeny) || last->c.applies != cand_always ||
                     (last->needs[rt].mach & ~always_built[rt]))
                     cand_oracle_fail("table-recover-not-total", CAND_ROUTE_NAME(rt),
                                      cand_hand_alias(CAND_SLOT_RECOVER, lr->u.locate.recover),
@@ -13302,14 +13322,15 @@ static void cand_read_hit(CandSlot reader, CandSlot slot, const CandSel *s,
  * plus the reader's own `under` bits, the selection `cand_read` made) is
  * CLOSED: no predicate of that slot is running under those bits. */
 static void cand_ask_check(CandSlot reader, CandSlot site_slot, CandRoute route,
-                           uint64_t flags)
+                           PcrecDenies d)
 {
-    uint64_t want = flags | cand_nodes[reader].under[site_slot];
+    PcrecDenies want = cand_denies_or(d, cand_nodes[reader].under[site_slot]);
     if (!(cand_nodes[reader].kask[site_slot] & CAND_ON(route)))
         cand_oracle_fail("undeclared-ask", cand_nodes[reader].name,
                          cand_nodes[site_slot].name, CAND_ROUTE_NAME(route));
     for (int k = 0; k < cand_eval_depth; k++)
-        if (cand_eval_slot[k] == site_slot && cand_eval_flags[k] == want)
+        if (cand_eval_slot[k] == site_slot && cand_eval_flags[k].flags == want.flags &&
+            pcrec_xset_eq(cand_eval_flags[k].x, want.x))
             cand_oracle_fail("ask-while-open", cand_nodes[reader].name,
                              cand_nodes[site_slot].name, CAND_ROUTE_NAME(route));
 }
@@ -13333,8 +13354,8 @@ static void cand_ask_field(CandSlot reader, unsigned f)
 static const CandRow *cand_read(CandSlot reader, CandSlot slot, const CandSel *s,
                                 const char *site)
 {
-    const CandRow *r = cand_select(slot, s, s->cx->opt->flags |
-                                            cand_nodes[reader].under[slot]);
+    const CandRow *r = cand_select(slot, s, cand_denies_or(pcrec_cx_denies(s->cx),
+                                                           cand_nodes[reader].under[slot]));
     CAND_READ_HIT(reader, slot, s, r, site);
     return r;
 }
@@ -13369,7 +13390,7 @@ void pcrec_cand_lmwalk_next_cf(Ctx *cx, PcrecLmwalk *lw)
 #ifdef PCREC_CAND_TRACE
     bool pushed = cand_eval_depth == 0;
     if (pushed) {
-        cand_eval_flags[cand_eval_depth] = w->flags;
+        cand_eval_flags[cand_eval_depth] = pcrec_cx_denies(cx);
         cand_eval_slot[cand_eval_depth++] = CAND_SLOT_LOCATE;
     }
 #endif
@@ -13460,7 +13481,7 @@ static const CandRow *cand_locate_sel(Ctx *cx, CandSel *s)
 {
     *s = (CandSel){ .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                     .route = cand_locate_route(cx) };
-    return cand_select(CAND_SLOT_LOCATE, s, cx->opt->flags);
+    return cand_select(CAND_SLOT_LOCATE, s, pcrec_cx_denies(cx));
 }
 
 /* LOCATE's row for this compile's body (no record). */
@@ -13506,7 +13527,7 @@ static const CandRow *cand_plain_row(Ctx *cx, int slot, int route)
 #ifdef PCREC_CAND_TRACE
     return cand_select_quiet((CandSlot)slot, &s);
 #else
-    return cand_select((CandSlot)slot, &s, cx->opt->flags);
+    return cand_select((CandSlot)slot, &s, pcrec_cx_denies(cx));
 #endif
 }
 
@@ -13863,7 +13884,7 @@ static const CandRow *cand_window_of(Ctx *cx, CandSel *s)
 {
     *s = (CandSel){ .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                     .route = CAND_ROUTE_DFA };
-    return cand_select(CAND_SLOT_WINDOW, s, cx->opt->flags);
+    return cand_select(CAND_SLOT_WINDOW, s, pcrec_cx_denies(cx));
 }
 
 /* Does the entry clamp its start to the end window: WINDOW's row, recorded
@@ -13885,7 +13906,7 @@ static long long cand_front_min_width(Ctx *cx)
 {
     CandSel s = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                   .route = cand_route_of(cx) };
-    const CandRow *r = cand_select(CAND_SLOT_WIDTH, &s, cx->opt->flags);
+    const CandRow *r = cand_select(CAND_SLOT_WIDTH, &s, pcrec_cx_denies(cx));
     PCREC_CAND_TRACE_REC("WIDTH", CAND_ROUTE_NAME(s.route), r->tok, "front-minw");
     CAND_HIT(CAND_SLOT_WIDTH, &s, r, "front-minw");
     return r->u.width.check ? cand_min_width(&s) : 0;
@@ -13897,7 +13918,7 @@ const CandRow *pcrec_cand_select_vm(Ctx *cx, CandSlot slot, const CandVmFacts *v
 {
     CandSel s = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                   .route = CAND_ROUTE_VM, .vm = vm };
-    return cand_select(slot, &s, cx->opt->flags);
+    return cand_select(slot, &s, pcrec_cx_denies(cx));
 }
 
 /* The row's spelling (trace record, `<PREFIX>_VM_RESEED`). */
@@ -13940,6 +13961,9 @@ static size_t pcrec_dfa_axis_cands(const void *list, size_t n, size_t stride,
         const DfaCand *c = (const DfaCand *)(const void *)(base + i * stride);
         out[k].name = c->name;
         out[k].deny = c->deny;
+        const PcrecXSet none = { 0 };
+        out[k].xdeny = none;
+        pcrec_xset_add(&out[k].xdeny, c->xdeny);
         k++;
     }
     return k;
@@ -14033,6 +14057,9 @@ bool pcrec_cand_list_row(const char *axis, int i, PcrecCandListRow *out)
             out->name  = l->name;
             out->order = l->order;
             out->deny  = r->c.deny | l->fact_deny;
+            out->xdeny = (PcrecXSet){ 0 };
+            pcrec_xset_add(&out->xdeny, r->c.xdeny);
+            pcrec_xset_add(&out->xdeny, l->fact_xdeny);
             out->stamp = cand_list_stamp(r->slot, rt);
             out->value = cand_list_value(r, l);
             out->desc  = r->desc;
@@ -14109,7 +14136,7 @@ size_t pcrec_dfa_axis_direction_cands(PcrecAxisCand *out, size_t cap)
  * question). It is per STATE, which is what `CandSel.st` exists for, and it
  * is where `-fno-scan-edge` rides the axis machinery: `deny` REMOVES the
  * first candidate and the ordinary walk selects the fallback, exactly as
- * `-fno-anchored-dfa` removes axis G's `unwrapped`.
+ * `--harness=no-anchored-dfa` removes axis G's `unwrapped`.
  *
  * THE DENY BIT IS HERE AND ALSO AT THE PASS, AND THAT IS ONE FACT WITH TWO
  * READERS RATHER THAN TWO MECHANISMS. `src/opt/scanedge.c` reads the same
@@ -14135,8 +14162,8 @@ static bool edge_applies(const CandSel *s)
 }
 
 static const DfaEdge dfa_edges[] = {
-    { { "scan-edge",  PCREC_NO_SCAN_EDGE, edge_applies }, true  },
-    { { "table-walk", 0,                  cand_always  }, false },
+    { { "scan-edge",  PCREC_NO_SCAN_EDGE, edge_applies, NULL }, true  },
+    { { "table-walk", 0,                  cand_always, NULL }, false },
 };
 
 /* ---- AXIS I: THE EDGE'S RUN TEST — THE CLASS TABLE'S ANSWER ------------
@@ -14164,7 +14191,7 @@ static const DfaEdge dfa_edges[] = {
  *
  * What stays scan-edge-specific is the LOOP around the test (`emit_scan_
  * edge`) and the table's name and placement, nothing else. `-fno-cls-kit`
- * and `-fno-cls-fold` deny their rows here as on the VM (clskit.c
+ * and `--harness=no-cls-fold` deny their rows here as on the VM (clskit.c
  * `pcrec_clskit_deny_of`); `-fno-scan-edge` belongs to axis H, which decides
  * whether there is an edge at all.
  *
@@ -14196,7 +14223,7 @@ static void scan_choice(Ctx *cx, const Dfa *d, int head, ClsChoice *out)
         while (b < 256 && set[b]) b++;
         iv[n++].hi = b - 1;
     }
-    ClsSelectIn in = { cx->opt->tune, pcrec_clskit_deny_of(cx->opt->flags),
+    ClsSelectIn in = { cx->opt->tune, pcrec_clskit_deny_of(pcrec_cx_denies(cx)),
                        NULL, CLSS_SCAN, SCAN_TEST_CALLS };
     pcrec_clskit_select(&cx->arena, iv, n, &in, out);
 }
@@ -14235,7 +14262,7 @@ static const DfaEdge *dfa_edge_of(Ctx *cx, const Dfa *d, int st)
 {
     CandSel s = { .cx = cx, .d = d, .us = NULL, .forward = true, .st = st,
                  .route = CAND_ROUTE_DFA };
-    return DFA_SELECT(DfaEdge, dfa_edges, &s, cx->opt->flags);
+    return DFA_SELECT(DfaEdge, dfa_edges, &s, pcrec_cx_denies(cx));
 }
 
 /* Did this state take an edge at all: the selected row's own `takes`
@@ -14483,7 +14510,7 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
 {
     CandSel s = { .cx = cx, .d = d, .us = us, .forward = !dir->reverse, .st = -1,
                  .route = cand_route_of(cx), .ss = pcrec_fact_start_set(cx) };
-    uint64_t flags = cx->opt->flags;
+    const PcrecDenies dn = pcrec_cx_denies(cx);
 
     memset(f, 0, sizeof *f);
     /* [CHECKERS] U3 3d-B C-B1 THE SCOPE ASSERTION (r207 U3BD-2): a primed
@@ -14525,10 +14552,10 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
      * decodes it. A reverse walk records by MIN instead (`acc_record`). The
      * tagged row's locals stay hand sites, set by their callers after this. */
     if (!dir->reverse) f->accv = acc_kind_of(d)->accv;
-    f->repr    = DFA_SELECT(DfaRepr, dfa_reprs, &s, flags);
-    f->view    = DFA_SELECT(DfaView, dfa_views, &s, flags);
-    f->seed    = DFA_SELECT(DfaSeed, dfa_seeds, &s, flags);
-    f->acc     = DFA_SELECT(DfaAcc,  dfa_accs,  &s, flags);
+    f->repr    = DFA_SELECT(DfaRepr, dfa_reprs, &s, dn);
+    f->view    = DFA_SELECT(DfaView, dfa_views, &s, dn);
+    f->seed    = DFA_SELECT(DfaSeed, dfa_seeds, &s, dn);
+    f->acc     = DFA_SELECT(DfaAcc,  dfa_accs,  &s, dn);
     /* The prefilter is the FORWARD scan's, and that is a clause in each
      * candidate's `applies` rather than a branch here: the reverse machine
      * walks a range the forward scan already proved contains a match, so
@@ -14544,7 +14571,7 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
      * scan, look like an asker of NEXT to the path derivation and to the
      * generated stamp rule (`<PREFIX>_DFA_PREFILTER`). */
     if (d == &cx->job->dfa) {
-        f->pf  = cand_select(CAND_SLOT_NEXT, &s, flags);
+        f->pf  = cand_select(CAND_SLOT_NEXT, &s, dn);
         PCREC_CAND_TRACE_REC("NEXT", CAND_ROUTE_NAME(s.route), f->pf->tok, "form-fwd");
         CAND_HIT(CAND_SLOT_NEXT, &s, f->pf, "form-fwd");
         /* D172 S2 commit 4 (window_site.md §3.5): a reply whose plan needs the
@@ -15608,11 +15635,13 @@ typedef struct {
     bool      (*applies)(const Ctx *cx);
     RevendForm  form;
     const char *desc;
+    PcrecXKey   xdeny;   /* [FLAG-DEMOTE] an internal key denying the row */
 } RevendFormRow;
 
-/* F0's predicate: the deny flag itself, so the listing names the row. */
+/* F0's predicate: the denial itself (an internal key), so the listing names
+ * the row. */
 static bool rf_denied(const Ctx *cx)
-{ return pcrec_opt_has(cx->opt, PCREC_NO_REV_END_ONEWALK); }
+{ return pcrec_cx_xhas(cx, PCREC_XKEY(REV_END_ONEWALK)); }
 /* F1's predicate: no match can end by consuming the tail's first byte, and
  * the tail is one byte wide with one first byte (the seed test reads it). */
 static bool rf_one_seed(const Ctx *cx)
@@ -15630,15 +15659,20 @@ static bool rf_always(const Ctx *cx) { (void)cx; return true; }
 
 static const RevendFormRow revend_forms[] = {
     { "denied", 0, rf_denied, RF_DENIED,
-      "-fno-rev-end-onewalk: the two-seed walk (n, and n-1 before a final newline) with the tie code where a match can end by consuming the final newline (nl_last)" },
-    { "one-seed", PCREC_NO_REV_END_ONEWALK, rf_one_seed, RF_ONE_SEED,
-      "nl_last is false (no match can end by consuming a final newline): ONE seed, n-1 when the subject ends in a newline, else n, the seed's views resolved at compile time (form W); a zero-length match at n is probed where the n-1 walk finds none" },
-    { "tagged", PCREC_NO_REV_END_ONEWALK, rf_tagged, RF_TAGGED,
-      "the tie fact holds (a state of the tagged reverse machine accepts two mark distances under one context atom) and every lowered machine fit: the end mark lowered in the forward, reverse and anchored machines (one lowering per artifact), ONE walk from n whose accept value is the distance set; a tie is FINISH's (prio-const where mark_prio is constant, else verify-at, else search-from)" },
-    { "two-seed", PCREC_NO_REV_END_ONEWALK, rf_two_seed, RF_TWO_SEED,
-      "the tagged machine was built and fit and carries no tie although a match can end by consuming a final newline: the two-seed walk WITHOUT tie code (a tie is proven impossible)" },
+      "the one-walk forms denied: the two-seed walk (n, and n-1 before a final newline) with the tie code where a match can end by consuming the final newline (nl_last)",
+      .xdeny = NULL },
+    { "one-seed", 0, rf_one_seed, RF_ONE_SEED,
+      "nl_last is false (no match can end by consuming a final newline): ONE seed, n-1 when the subject ends in a newline, else n, the seed's views resolved at compile time (form W); a zero-length match at n is probed where the n-1 walk finds none",
+      .xdeny = PCREC_XKEY(REV_END_ONEWALK) },
+    { "tagged", 0, rf_tagged, RF_TAGGED,
+      "the tie fact holds (a state of the tagged reverse machine accepts two mark distances under one context atom) and every lowered machine fit: the end mark lowered in the forward, reverse and anchored machines (one lowering per artifact), ONE walk from n whose accept value is the distance set; a tie is FINISH's (prio-const where mark_prio is constant, else verify-at, else search-from)",
+      .xdeny = PCREC_XKEY(REV_END_ONEWALK) },
+    { "two-seed", 0, rf_two_seed, RF_TWO_SEED,
+      "the tagged machine was built and fit and carries no tie although a match can end by consuming a final newline: the two-seed walk WITHOUT tie code (a tie is proven impossible)",
+      .xdeny = PCREC_XKEY(REV_END_ONEWALK) },
     { "overflow", 0, rf_always, RF_OVERFLOW,
-      "always (fallback): the two-seed walk with the tie code where nl_last; reached when a lowered or tagged build overflowed its cap" },
+      "always (fallback): the two-seed walk with the tie code where nl_last; reached when a lowered or tagged build overflowed its cap",
+      .xdeny = NULL },
 };
 enum { RF_NROWS = (int)(sizeof revend_forms / sizeof revend_forms[0]) };
 
@@ -15666,7 +15700,7 @@ bool pcrec_revend_nl_last(Ctx *cx)
 RevendForm pcrec_revend_form(Ctx *cx)
 {
     return PCREC_FIRST_ROW(revend_forms, r,
-        !pcrec_flags_has(cx->opt->flags, r->deny) && r->applies(cx))->form;
+        !pcrec_denied(pcrec_cx_denies(cx), r->deny, r->xdeny) && r->applies(cx))->form;
 }
 
 /* `pcrec_mark_prio_name` (internal.h). */
@@ -15688,6 +15722,7 @@ static bool revend_form_list_row(int i, PcrecCandListRow *out)
     const RevendFormRow *r = &revend_forms[i];
     *out = (PcrecCandListRow){ .name = r->name, .order = i + 1, .deny = r->deny,
                                .stamp = "", .value = "", .desc = r->desc };
+    pcrec_xset_add(&out->xdeny, r->xdeny);
     return true;
 }
 
@@ -15722,7 +15757,7 @@ static bool dfa_search_calls_match(Ctx *cx)
 #ifdef PCREC_CAND_TRACE
     pcrec_cand_trace_quiet++;
 #endif
-    const CandRow *r = cand_select(CAND_SLOT_FINISH, &s, cx->opt->flags);
+    const CandRow *r = cand_select(CAND_SLOT_FINISH, &s, pcrec_cx_denies(cx));
 #ifdef PCREC_CAND_TRACE
     pcrec_cand_trace_quiet--;
 #endif
@@ -15749,7 +15784,7 @@ void pcrec_cand_finish_vm(Ctx *cx, bool mrl_win)
         CandSel s = { .cx = cx, .d = NULL, .us = NULL, .forward = false, .st = -1,
                       .route = CAND_ROUTE_VM,
                       .asker = k == 2 ? CAND_ASK_CALLER : CAND_ASK_BODY, .hand = hand[k] };
-        r[k] = cand_select(CAND_SLOT_FINISH, &s, cx->opt->flags);
+        r[k] = cand_select(CAND_SLOT_FINISH, &s, pcrec_cx_denies(cx));
         CAND_HIT(CAND_SLOT_FINISH, &s, r[k], "finish-vm");
         PCREC_CAND_TRACE_REC("FINISH", "vm", r[k]->tok, "finish-vm");
     }
@@ -17149,7 +17184,7 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
      * first two rows, `anchored` on the first: the row's `u.bound.one`. */
     CandSel bsel = { .cx = cx, .d = d, .us = NULL, .forward = true, .st = -1,
                      .route = CAND_ROUTE_ATTEMPT };
-    const CandRow *bound = cand_select(CAND_SLOT_BOUND, &bsel, cx->opt->flags);
+    const CandRow *bound = cand_select(CAND_SLOT_BOUND, &bsel, pcrec_cx_denies(cx));
     bool a_bot = bound->u.bound.one != CAND_ONE_NONE;
     bool anchored = bound->u.bound.one == CAND_ONE_ZERO;
 
@@ -17875,7 +17910,7 @@ static int req_run_at(Ctx *cx, ReqAdmit admit)
     if (!us.empty && us.kind != DFA_PF_NONE) {
         CandSel s = { .cx = cx, .d = &cx->job->dfa, .us = &us, .forward = true, .st = -1,
                       .route = cand_route_of(cx), .ss = pcrec_fact_start_set(cx) };
-        const CandRow *pf = cand_select(CAND_SLOT_NEXT, &s, cx->opt->flags);
+        const CandRow *pf = cand_select(CAND_SLOT_NEXT, &s, pcrec_cx_denies(cx));
         if (pf->u.pf.emit_block && pf->u.pf.run_term && us.wr_stated && us.wr.pinned &&
             us.wr.run_stated) {
             RunPin pin = us_run_pin(cx, &us);

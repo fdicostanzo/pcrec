@@ -243,7 +243,7 @@ shapes=(
 for pat in "${shapes[@]}"; do
     out="$WORKDIR/o.c"
     rm -f "$out"
-    log="$("$ROOT_DIR/scripts/watchdog" -l "compile $pat" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx -o "$out" --pattern "$pat" 2>&1)"   # [K37]: the wrapper (watchdog) IS the bound and execs a BINARY -- the compiler itself, never a bash function -- on ONE line so the check sees both
+    log="$("$ROOT_DIR/scripts/watchdog" -l "compile $pat" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -o "$out" --pattern "$pat" 2>&1)"   # [K37]: the wrapper (watchdog) IS the bound and execs a BINARY -- the compiler itself, never a bash function -- on ONE line so the check sees both
     rc=$?
     case $rc in
         0) ok "'$pat' compiles within the ceiling" ;;
@@ -328,7 +328,7 @@ echo
 # MEASURED): the CAP still works, the WITNESS needs the engine named.
 size_moved=(
     '(?:[a-z][0-9]){1,13000}:1034779:--engine=dfa'
-    '(a|b){5,30000}:1335297:-fno-scan-edge -fno-prefilter-collapse -fprefilter -fno-start-pinned'
+    '(a|b){5,30000}:1335297:-fno-scan-edge -fno-prefilter-collapse -fprefilter --harness=no-start-pinned'
 )
 # [K59RUNG] 2026-09-17 (lane btriage, triage of the dial+K59 train's own
 # merge battery, cf0962e3) — ROW 1 MOVED AGAIN, and ROW 2 IS GONE FROM THIS
@@ -344,7 +344,7 @@ size_moved=(
 # WITNESS stopped reaching it, the same sentence every prior event in this
 # file has needed.
 #
-# `a{5,25000}` (row 2, `-fno-scan-edge -fno-start-pinned`) has NO larger
+# `a{5,25000}` (row 2, `-fno-scan-edge --harness=no-start-pinned`) has NO larger
 # witness in this loop's shape: the rung is scoped to `fit.chosen ==
 # ENGM_DFA` alone (row 3 keeps its old 1,335,297-byte refusal untouched
 # because `-fprefilter` forces the VM engine, which the rung structurally
@@ -406,7 +406,7 @@ size_moved=(
 # make this row compile.
 #
 # ROWS 2-3 KEEP THE CLASSIC WITNESSES ALIVE UNDER THE NEW DENY FLAG, exactly
-# as STEP 1 kept them alive under `-fno-scan-edge`. `-fno-start-pinned`
+# as STEP 1 kept them alive under `-fno-scan-edge`. `--harness=no-start-pinned`
 # restores the reverse machine and the byte figures come back to within a
 # thousand bytes of their pre-STEP-2 values (the residue is this abi bump's
 # own new stamp and initializer lines). Re-MEASURED 2026-09-02, not carried
@@ -465,7 +465,7 @@ for entry in "${size_moved[@]}"; do
     was="${rest##*:}"; pat="${rest%:*}"
     out="$WORKDIR/o.c"; rm -f "$out"
     # shellcheck disable=SC2086
-    log="$("$ROOT_DIR/scripts/watchdog" -l "sizecap $pat" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx $extra -o "$out" --pattern "$pat" 2>&1)"
+    log="$("$ROOT_DIR/scripts/watchdog" -l "sizecap $pat" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx $extra -o "$out" --pattern "$pat" 2>&1)"
     rc=$?
     if [ "$rc" -eq 1 ] && printf '%s' "$log" | grep -q 'bytes of emitted C source'; then
         ok "'$pat' refused by the total emitted-size cap (was $was bytes before [ART-SIZE]): $(printf '%s' "$log" | head -1 | cut -c1-90)"
@@ -478,7 +478,7 @@ for entry in "${size_moved[@]}"; do
     # the override re-accepts it
     rm -f "$out"
     # shellcheck disable=SC2086
-    log="$("$ROOT_DIR/scripts/watchdog" -l "sizecap-raise $pat" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx $extra --max-emit-bytes=9000000 -o "$out" --pattern "$pat" 2>&1)"
+    log="$("$ROOT_DIR/scripts/watchdog" -l "sizecap-raise $pat" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx $extra --max-emit-bytes=9000000 -o "$out" --pattern "$pat" 2>&1)"
     rc=$?
     if [ "$rc" -eq 0 ]; then
         ok "'$pat' is re-accepted with --max-emit-bytes raised (the override works end to end)"
@@ -487,7 +487,7 @@ for entry in "${size_moved[@]}"; do
     fi
 done
 
-# [K59RUNG] `a{5,25000} -fno-scan-edge -fno-start-pinned`'s OWN NEW DEFAULT,
+# [K59RUNG] `a{5,25000} -fno-scan-edge --harness=no-start-pinned`'s OWN NEW DEFAULT,
 # PINNED FROM A RUN — the comment above the loop names why this row left
 # it. MEASURED: 769,836 bytes (was 1,104,674), rung 2's own diagnostic note
 # naming the dropped premultiplied table, and RX_ENGINE_SEL still names an
@@ -497,11 +497,11 @@ done
 # force flag, no new gate" design). A compiler that stopped taking this rung
 # would make this cell refuse again — its own inverse of the loop above.
 out="$WORKDIR/o.c"; rm -f "$out"
-log="$("$ROOT_DIR/scripts/watchdog" -l "k59premul a{5,25000}" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx -fno-scan-edge -fno-start-pinned -o "$out" --pattern 'a{5,25000}' 2>&1)"
+log="$("$ROOT_DIR/scripts/watchdog" -l "k59premul a{5,25000}" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -fno-scan-edge --harness=no-start-pinned -o "$out" --pattern 'a{5,25000}' 2>&1)"
 rc=$?
 if { [ "$rc" -eq 123 ] || [ "$rc" -eq 124 ]; } && load_guard_tripped; then
     # [TT-10] as in size_rung_cell: a watchdog kill under load is no verdict.
-    inc "[K59-PREMUL] 'a{5,25000}' -fno-scan-edge -fno-start-pinned hit the watchdog (rc $rc) but the box is too contended for that to mean anything (ratio $(load_guard_ratio) > $LOAD_GUARD_RATIO) — solo re-run owed"
+    inc "[K59-PREMUL] 'a{5,25000}' -fno-scan-edge --harness=no-start-pinned hit the watchdog (rc $rc) but the box is too contended for that to mean anything (ratio $(load_guard_ratio) > $LOAD_GUARD_RATIO) — solo re-run owed"
 elif [ "$rc" -eq 0 ] && printf '%s' "$log" | grep -q 'dropped the premultiplied DFA transition table'; then
     # [EMIT-VERB]/D112, 2026-09-19: RE-PINNED 769835 -> 762105, and the move is
     # the FLIP, not the rung. This number is a raw `wc -c` of the emitted `.c`,
@@ -616,7 +616,7 @@ elif [ "$rc" -eq 0 ] && printf '%s' "$log" | grep -q 'dropped the premultiplied 
     # RE-PINNED AGAIN 762401 -> 762270, 2026-09-25 ([OPT-LITSCAN] S1, abi
     # 35 -> 36): this witness's own G1 conjunct now fires. `a{5,25000}` is a
     # repeat over the ONE-byte body `a`, so the DFA candidate-start scan
-    # (unaffected by `-fno-scan-edge -fno-start-pinned`, which deny the
+    # (unaffected by `-fno-scan-edge --harness=no-start-pinned`, which deny the
     # SCAN-EDGE and START-PINNED axes, not the candidate scan itself) already
     # implies byte 'a' is present at the match start — S1's widened G1 reads
     # that off the selected row's `OfsTest` and elides the redundant
@@ -771,12 +771,12 @@ elif [ "$rc" -eq 0 ] && printf '%s' "$log" | grep -q 'dropped the premultiplied 
     # RE-PINNED 767073 -> 767075, 2026-11-11 (lane pffix2, abi 99 -> 100): +2 raw bytes, the abi number
     # gained a digit in the artifact's two abi texts; nothing else in this artifact moved.
     if [ "$sz" -eq 768067 ]; then
-        ok "'a{5,25000}' -fno-scan-edge -fno-start-pinned is rescued by [K59-PREMUL]'s drop ladder at 768067 bytes (767195 before U3 3d-C's private body + forwarders, abi 114 -> 115; 767075 before [FIND-MINW]'s width stop; 767073 before the abi 99 -> 100 digit; 766218 before span arms R1; 766184 before the joint U2+U3 landing's RX_TARGETS line; 766980 before the iterfix2 review fixes; 766307 before [FINDALL-NEXT] iteropt2's cursor entry; 765616 before [FINDALL-NEXT] I4's next_n; 762954 before [FINDALL-NEXT] I1's iterator scaffold; 762911 before [MEASURE-SET] M0's RX_MEASURES stamp and rx_info.measures; 762884 before [COMPOUND] B4's RX_COMPOUND stamp; 762832 before [MEMFN] RQ-3's SIMD_GUARDED_BYTES stamp; 762691 before [MEMFN] R4e'.0b's routing; was 1104674 before the rung existed; 769835 before emitted comments went off by default; 762105 before the abi joined the generated-by line; 762114 before the version joined it; 762125 before [OPTLOOP.1] batch 1's two stamps and its memchr pre-check; 762312 before [OPTLOOP.2] batch 2's REQ_RUN stamp; 762338 before [OPT-PRECHECK-ADMIT]'s REQ_WHY stamp; 762367 before [VAR]'s two rx_info members; 762401 before [OPT-LITSCAN] S1's G1 conjunct elided this witness's own require-byte pre-check; 762270 before [FINDINGS] B1's stamp and rx_info mirror; 762381 before [UTF-VALID]'s subject validator; 762551 before [OPT-LITSCAN] S4 C1's RUN_WORDS stamp; 762574 before [K82] (B)'s REQ_HANDOFF stamp; 762604 before [START-SET] stage 2's VM_START_SCAN stamp; 762636 before [MEMFN] R4a′'s two kit stamps) — the cap still works, this witness no longer reaches it"
+        ok "'a{5,25000}' -fno-scan-edge --harness=no-start-pinned is rescued by [K59-PREMUL]'s drop ladder at 768067 bytes (767195 before U3 3d-C's private body + forwarders, abi 114 -> 115; 767075 before [FIND-MINW]'s width stop; 767073 before the abi 99 -> 100 digit; 766218 before span arms R1; 766184 before the joint U2+U3 landing's RX_TARGETS line; 766980 before the iterfix2 review fixes; 766307 before [FINDALL-NEXT] iteropt2's cursor entry; 765616 before [FINDALL-NEXT] I4's next_n; 762954 before [FINDALL-NEXT] I1's iterator scaffold; 762911 before [MEASURE-SET] M0's RX_MEASURES stamp and rx_info.measures; 762884 before [COMPOUND] B4's RX_COMPOUND stamp; 762832 before [MEMFN] RQ-3's SIMD_GUARDED_BYTES stamp; 762691 before [MEMFN] R4e'.0b's routing; was 1104674 before the rung existed; 769835 before emitted comments went off by default; 762105 before the abi joined the generated-by line; 762114 before the version joined it; 762125 before [OPTLOOP.1] batch 1's two stamps and its memchr pre-check; 762312 before [OPTLOOP.2] batch 2's REQ_RUN stamp; 762338 before [OPT-PRECHECK-ADMIT]'s REQ_WHY stamp; 762367 before [VAR]'s two rx_info members; 762401 before [OPT-LITSCAN] S1's G1 conjunct elided this witness's own require-byte pre-check; 762270 before [FINDINGS] B1's stamp and rx_info mirror; 762381 before [UTF-VALID]'s subject validator; 762551 before [OPT-LITSCAN] S4 C1's RUN_WORDS stamp; 762574 before [K82] (B)'s REQ_HANDOFF stamp; 762604 before [START-SET] stage 2's VM_START_SCAN stamp; 762636 before [MEMFN] R4a′'s two kit stamps) — the cap still works, this witness no longer reaches it"
     else
-        bad "'a{5,25000}' -fno-scan-edge -fno-start-pinned rescued at $sz bytes, pinned 768067 — the rung's own byte count moved; re-measure and re-pin in the same commit if intended"
+        bad "'a{5,25000}' -fno-scan-edge --harness=no-start-pinned rescued at $sz bytes, pinned 768067 — the rung's own byte count moved; re-measure and re-pin in the same commit if intended"
     fi
 else
-    bad "'a{5,25000}' -fno-scan-edge -fno-start-pinned expected the [K59-PREMUL] rescue (rc 0, dropped-premultiplied-table note); got rc=$rc: $log"
+    bad "'a{5,25000}' -fno-scan-edge --harness=no-start-pinned expected the [K59-PREMUL] rescue (rc 0, dropped-premultiplied-table note); got rc=$rc: $log"
 fi
 
 # [OPT-4] THE THIRD SHAPE'S NEW DEFAULT, PINNED FROM A RUN. Without this the
@@ -812,7 +812,7 @@ size_rung_cell() {  # size_rung_cell PATTERN want_prefilter(none|hybrid) LABEL [
     rm -f "$WORKDIR/o.c"
     local dflog rc
     # shellcheck disable=SC2086
-    dflog="$("$ROOT_DIR/scripts/watchdog" -l "sizecap-default $label" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx $extra -o "$WORKDIR/o.c" --pattern "$pat" 2>&1)"
+    dflog="$("$ROOT_DIR/scripts/watchdog" -l "sizecap-default $label" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx $extra -o "$WORKDIR/o.c" --pattern "$pat" 2>&1)"
     rc=$?
     # [TT-10] a 123/124 watchdog kill on a contended box is a load artifact,
     # not a verdict (s1tri, 2026-09-29: this cell FAILed at load ratio 3.13
@@ -933,7 +933,7 @@ size_rung_cell '(a|b){0,30000}' none   'alternation nullable'     '-fno-scan-edg
 # (672,758 B) FITS and no rung fires (a FIT mover, start_landing.md §7). The
 # cell measures the size rung, so it denies the landing row and compiles the
 # reverse-pass artifact it was written against.
-size_rung_cell '(a|b){1,30000}' hybrid 'alternation non-nullable' '-fno-scan-edge -fno-start-landing'
+size_rung_cell '(a|b){1,30000}' hybrid 'alternation non-nullable' '-fno-scan-edge --harness=no-start-landing'
 
 # [OPT-4.2] LANDED, 2026-08-31 (lane o42) — this cell used to be a TRIPWIRE
 # pinning a KNOWN gap (see the pcrec_reflog for the retired comment): at the
@@ -951,7 +951,7 @@ size_rung_cell '(a|b){1,30000}' hybrid 'alternation non-nullable' '-fno-scan-edg
 # gives: a rung OFFERED and REFUSED a rescue is a different population from
 # an ordinary compile that never had a rung to begin with.
 rm -f "$WORKDIR/o.c"
-o42log="$("$ROOT_DIR/scripts/watchdog" -l "opt42-tripwire" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx -o "$WORKDIR/o.c" --pattern '(a|b){0,30000}' 2>&1)"
+o42log="$("$ROOT_DIR/scripts/watchdog" -l "opt42-tripwire" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -o "$WORKDIR/o.c" --pattern '(a|b){0,30000}' 2>&1)"
 if [ $? -eq 0 ]; then
     o42pf=$(grep -oE '^#define RX_VM_PREFILTER .*' "$WORKDIR/o.c" | head -1 | sed 's/.*PREFILTER //;s/"//g')
     o42sel=$(grep -oE '^#define RX_ENGINE_SEL .*' "$WORKDIR/o.c" | head -1 | sed 's/.*SEL //;s/"//g')
@@ -990,7 +990,7 @@ rm -f "$WORKDIR/o.c"
 # cells above; MEASURED: FNSE -fprefilter stamps hybrid / "size cap retry,
 # exact 1333406 > 1000000".
 #
-# [OPT-5] STEP 2, 2026-09-02: `-fno-start-pinned` JOINS IT, and without it
+# [OPT-5] STEP 2, 2026-09-02: `--harness=no-start-pinned` JOINS IT, and without it
 # this cell goes VACUOUS rather than wrong. The START-PINNED SEARCH ELISION
 # halves the EXACT prefilter's own artifact (the hybrid's inlined scan is
 # this emitter's search body, and this pattern is nullable, so it is pinned),
@@ -1093,11 +1093,11 @@ REFCAP_SRCS="$(pcrec_lib_srcs "$ROOT_DIR")"
 if [ -z "$REFCAP_SRCS" ]; then
     bad "[OPT-4.1] found no compiler sources under $ROOT_DIR/src for the lowered-cap reference build"
 elif ! $CC -O1 -std=gnu11 -I"$ROOT_DIR/lib" -I"$ROOT_DIR/src" \
-        -DPCREC_MAX_EMIT_BYTES=$REFCAP_CAP \
+        -DPCREC_MAX_EMIT_BYTES=$REFCAP_CAP -DPCREC_HARNESS \
         -o "$REFCAP" "$ROOT_DIR/cli/main.c" $REFCAP_SRCS 2>"$WORKDIR/refcap.err"; then
     bad "[OPT-4.1] could not build the lowered-cap (PCREC_MAX_EMIT_BYTES=$REFCAP_CAP) reference compiler: $(head -3 "$WORKDIR/refcap.err")"
 else
-fplog="$("$ROOT_DIR/scripts/watchdog" -l "sizecap-fprefilter alternation" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$REFCAP" -p rx -fno-scan-edge -fno-start-pinned -fprefilter -o "$WORKDIR/o.c" --pattern "$FPPAT" 2>&1)"
+fplog="$("$ROOT_DIR/scripts/watchdog" -l "sizecap-fprefilter alternation" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$REFCAP" -p rx -fno-scan-edge --harness=no-start-pinned -fprefilter -o "$WORKDIR/o.c" --pattern "$FPPAT" 2>&1)"
 fprc=$?
 case $fprc in
     0)
@@ -1159,7 +1159,7 @@ k67_case() {   # $1 pattern, $2 required ENGINE_SEL value or empty, $3 extra fla
     local pat="$1" want="$2" extra="${3-}" out="$WORKDIR/k67.c" log rc
     rm -f "$out"
     # shellcheck disable=SC2086
-    log="$("$ROOT_DIR/scripts/watchdog" -l "k67 $pat" -s "$K7_SECS" -c "$K67_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx --features all -e utf8 $extra -o "$out" --pattern "$pat" 2>&1)"   # [K37]: the wrapper IS the bound, on ONE line with the binary
+    log="$("$ROOT_DIR/scripts/watchdog" -l "k67 $pat" -s "$K7_SECS" -c "$K67_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx --features all -e utf8 $extra -o "$out" --pattern "$pat" 2>&1)"   # [K37]: the wrapper IS the bound, on ONE line with the binary
     rc=$?
     case $rc in
         0) if [ -n "$want" ] && ! grep -q "_ENGINE_SEL \"$want\"" "$out"; then
@@ -1183,7 +1183,7 @@ k67_case() {   # $1 pattern, $2 required ENGINE_SEL value or empty, $3 extra fla
 # [START-LANDING]: `\p{L}+` takes the `landing` start by default and, with
 # no reverse machine, fits WITH its anchored machine (894,606 B), so the
 # ladder never runs. The witness times the ladder, so it denies the row.
-k67_case '\p{L}+' size-cap-retry -fno-start-landing
+k67_case '\p{L}+' size-cap-retry --harness=no-start-landing
 k67_case '(?:\p{L}?)+' ''
 
 echo
@@ -1231,7 +1231,7 @@ echo "== [DFA-MIN-FAST] MINIMIZATION WITNESSES (CPU budget ${MINFAST_CPU}s per c
 minfast_case() {   # $1 pattern
     local pat="$1" out="$WORKDIR/minfast.c" log rc
     rm -f "$out"
-    log="$("$ROOT_DIR/scripts/watchdog" -l "minfast $pat" -s "$K7_SECS" -c "$MINFAST_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx --engine=dfa -o "$out" --pattern "$pat" 2>&1)"   # [K37]: the wrapper IS the bound, on ONE line with the binary
+    log="$("$ROOT_DIR/scripts/watchdog" -l "minfast $pat" -s "$K7_SECS" -c "$MINFAST_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx --engine=dfa -o "$out" --pattern "$pat" 2>&1)"   # [K37]: the wrapper IS the bound, on ONE line with the binary
     rc=$?
     case $rc in
         0) if ! grep -q '_ENGINE_SEL "forced"' "$out"; then
@@ -1285,13 +1285,13 @@ vlbgrow_case() {   # $1 lb|cg, $2 N
     if [ "$kind" = lb ]; then
         python3 -I -c 'import sys; n=int(sys.argv[1]); sys.stdout.write("pattern (a)" + "(?<=\\1)y" * n + "(?<=\\1+)z\nfeatures all\n")' "$n" > "$f.rxt"
         want="every alternative of a lookbehind must have a bounded length (this one is unbounded) (pattern offset $((3 + 8 * n)))"
-        log="$("$ROOT_DIR/scripts/watchdog" -l "vlbgrow lb $n" -s "$K7_SECS" -c "$VLBGROW_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx -o "$WORKDIR/vlbgrow.c" "$f.rxt" 2>&1)"   # [K37]: the wrapper IS the bound, on ONE line with the binary
+        log="$("$ROOT_DIR/scripts/watchdog" -l "vlbgrow lb $n" -s "$K7_SECS" -c "$VLBGROW_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -o "$WORKDIR/vlbgrow.c" "$f.rxt" 2>&1)"   # [K37]: the wrapper IS the bound, on ONE line with the binary
         rc=$?
         [ "$rc" -eq 1 ] && case "$log" in *"$want"*) rc=0 ;; esac
     else
         python3 -I -c 'import sys; n=int(sys.argv[1]); sys.stdout.write("(a)" + "".join("((?%d))" % (i + 1) for i in range(n)) + "x")' "$n" > "$f.txt"
         want="$((n + 1))"
-        log="$("$ROOT_DIR/scripts/watchdog" -l "vlbgrow cg $n" -s "$K7_SECS" -c "$VLBGROW_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" --features all --count-groups --pattern "$(cat "$f.txt")" 2>&1)"   # [K37]
+        log="$("$ROOT_DIR/scripts/watchdog" -l "vlbgrow cg $n" -s "$K7_SECS" -c "$VLBGROW_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" --features all --count-groups --pattern "$(cat "$f.txt")" 2>&1)"   # [K37]
         rc=$?
         [ "$rc" -eq 0 ] && [ "$log" != "$want" ] && rc=1
     fi
@@ -1344,7 +1344,7 @@ enomem_case() {   # enomem_case <vlimKB> <pattern> [pcrec flags...]
     local out="$WORKDIR/e.c"
     rm -f "$out"
     local log rc
-    log="$( (ulimit -v "$vlim"; exec "$TIMEOUT_BIN" -s KILL "$K7_SECS" "$PCREC" -p rx "$@" -o "$out" --pattern "$pat") 2>&1 )"   # [K37]/[TT-6]: exec'd GNU-timeout bound, one line
+    log="$( (ulimit -v "$vlim"; exec "$TIMEOUT_BIN" -s KILL "$K7_SECS" "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx "$@" -o "$out" --pattern "$pat") 2>&1 )"   # [K37]/[TT-6]: exec'd GNU-timeout bound, one line
     rc=$?
     case $rc in
         0)   bad "under ${vlim}KB, '$pat' compiled — the limit did not bind, so this cell proved nothing. Lower it or pick a hungrier pattern" ;;
@@ -1529,14 +1529,14 @@ echo "== [PF-DROP] the size-cap ladder's last rung, and --size-cap=refuse (D135)
 pfd_emit() {    # pfd_emit <out.c> <label> <pcrec args...> — rc, stderr in <out.c>.err
     local out="$1" label="$2"; shift 2
     rm -f "$out"
-    "$ROOT_DIR/scripts/watchdog" -l "pfdrop $label" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx -o "$out" "$@" 2>"$out.err"
+    "$ROOT_DIR/scripts/watchdog" -l "pfdrop $label" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -o "$out" "$@" 2>"$out.err"
 }
 mkdir -p "$WORKDIR/pfd" "$WORKDIR/pfn"
 PFD_WIT='(\p{Xwd})\b'
 # [START-LANDING] (lane slbuild, 2026-10-10): the bare `(\p{Xwd})` takes the
 # `landing` start by default; without its reverse machine the hybrid is 359,103 B
 # and keeps its prefilter, so the last rung never fires (a FIT mover). Lane sltri
-# kept it reaching the rung with `-fno-start-landing`; lane mechwit (2026-10-13)
+# kept it reaching the rung with `--harness=no-start-landing`; lane mechwit (2026-10-13)
 # re-pointed all four /ff witnesses at DEFAULT-PATH patterns instead, because a
 # sabotage of the ladder must be detectable by what a caller gets (the
 # bare-form reach probes of mech rows S421-S423 had gone UNREACHED). Measured
@@ -1546,7 +1546,7 @@ PFD_WIT='(\p{Xwd})\b'
 #   premul drop     `[^\p{C}\p{M}\p{P}]xy`    1,441,473 B / 1,046,700 B after rung 1 / 458,919 B after rung 2
 # The collapse witness `(a|b){1,30000}` still needs `-fno-scan-edge` AND the
 # landing deny: at the default it fits (680,965 B) and keeps its hybrid.
-PFD_NL=-fno-start-landing
+PFD_NL=--harness=no-start-landing
 PFD_FT='--features assertions'
 if pfd_emit "$WORKDIR/pfd/x.c" "xwd default" -e utf8 $PFD_FT --pattern "$PFD_WIT"; then
     pfd_sel=$(grep -oE '^#define RX_ENGINE_SEL .*' "$WORKDIR/pfd/x.c" | sed 's/.*SEL //;s/"//g')
@@ -1646,7 +1646,7 @@ echo "== [K7] the refusal's identity =="
 name_check() {
     local pat="$1" want="$2" why="$3"; shift 3
     local log rc
-    log="$("$ROOT_DIR/scripts/watchdog" -l "wording $pat" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx "$@" -o "$WORKDIR/w.c" --pattern "$pat" 2>&1)"   # [K37]: the wrapper (watchdog) IS the bound and execs a BINARY -- the compiler itself, never a bash function -- on ONE line so the check sees both
+    log="$("$ROOT_DIR/scripts/watchdog" -l "wording $pat" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx "$@" -o "$WORKDIR/w.c" --pattern "$pat" 2>&1)"   # [K37]: the wrapper (watchdog) IS the bound and execs a BINARY -- the compiler itself, never a bash function -- on ONE line so the check sees both
     rc=$?
     if [ "$rc" -ne 1 ]; then
         bad "'$pat' should be a diagnosed refusal (rc 1), got rc $rc: $log"
@@ -1695,7 +1695,7 @@ name_check 'a{65535}' 'too complex for the DFA engine' \
 # already the do-or-die twin of this cell with nothing else to control for.
 out="$WORKDIR/w3.c"
 rm -f "$out"
-log="$("$ROOT_DIR/scripts/watchdog" -l "auto fallback a{65535}" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx -o "$out" --pattern 'a{65535}' 2>&1)"   # [K37]
+log="$("$ROOT_DIR/scripts/watchdog" -l "auto fallback a{65535}" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -o "$out" --pattern 'a{65535}' 2>&1)"   # [K37]
 rc=$?
 if [ "$rc" -ne 0 ]; then
     bad "'a{65535}' under plain auto should COMPILE (SEL-1's fallback), got rc $rc: $log"
@@ -1719,7 +1719,7 @@ fi
 # run_trie_identity.sh's own finding one section over. `--no-captures` is
 # answer-neutral for what this check reads: D31's A_CAP erasure already makes
 # captures invisible to nfa.c's construction, so the automaton is unchanged.
-log="$("$ROOT_DIR/scripts/watchdog" -l "wording state-cap" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx --no-captures --engine=dfa -o "$WORKDIR/w2.c" --pattern '(a|b)*a(a|b){20}' 2>&1)"   # [K37]: the wrapper (watchdog) IS the bound and execs a BINARY -- the compiler itself, never a bash function -- on ONE line so the check sees both
+log="$("$ROOT_DIR/scripts/watchdog" -l "wording state-cap" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx --no-captures --engine=dfa -o "$WORKDIR/w2.c" --pattern '(a|b)*a(a|b){20}' 2>&1)"   # [K37]: the wrapper (watchdog) IS the bound and execs a BINARY -- the compiler itself, never a bash function -- on ONE line so the check sees both
 rc=$?
 if [ "$rc" -eq 1 ] && printf '%s' "$log" | grep -q 'states'; then
     ok "the state-COUNT cap still fires on its own shape: $(printf '%s' "$log" | head -1)"

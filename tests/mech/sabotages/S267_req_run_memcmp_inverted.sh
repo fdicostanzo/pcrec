@@ -31,7 +31,7 @@
 # RE-AIMED 2026-10-03 ([OPT-LITSCAN] S4 C1, lane s4build): P4
 # (`pcrec_emit_exact_compare`) is retired and the `!memcmp` is the run
 # compare's `memcmp` row (src/gen/runcmp.c). The witness `a=b` is L = 3, an
-# `overlap` length, so the reach builds it under `-fno-run-overlap`; the
+# `overlap` length, so the reach builds it under `--harness=no-run-overlap`; the
 # harness still sees the inversion through every run at a `memcmp` length
 # (L 4, 8, 16+, and the island's two-byte chains), and run_prechecks.sh §4.1b
 # reads it under the same flag. The `overlap` row's own sense is S445.
@@ -46,7 +46,7 @@ SAB_DOC_FIGURE="tests/harness/run.sh over the full .rxt corpus is the primary de
 # RE-AIMED 2026-10-23 (lane s3fix600, D172 S3 job 600): the witness is a fixed-width
 # window, a `cover` artifact by default (no scan, so not this site); the probe's
 # compile takes the cover row's deny --memfn=no-window-search, the build before S3.
-SAB_REACH='"$PCREC" --memfn=no-window-search --features all -p rx -fno-offset-skip -fno-run-overlap -o "$REACH_TMP/o.c" --pattern "a=b" && grep -q "^#define RX_REQ_RUN \"613d62@1\"" "$REACH_TMP/o.c" && grep -qF "rx_reqrun(subject, subject_length, search_from)" "$REACH_TMP/o.c" && grep -qF "if (!memcmp(subject + cand, \"a=b\", 3)) return cand;" "$REACH_TMP/o.c" && echo REACH-REQ-RUN-COMPARE-EMITTED'
+SAB_REACH='"$TREE/build/pcrec-harness" --memfn=no-window-search --features all -p rx -fno-offset-skip --harness=no-run-overlap -o "$REACH_TMP/o.c" --pattern "a=b" && grep -q "^#define RX_REQ_RUN \"613d62@1\"" "$REACH_TMP/o.c" && grep -qF "rx_reqrun(subject, subject_length, search_from)" "$REACH_TMP/o.c" && grep -qF "if (!memcmp(subject + cand, \"a=b\", 3)) return cand;" "$REACH_TMP/o.c" && echo REACH-REQ-RUN-COMPARE-EMITTED'
 SAB_REACH_EXPECT="REACH-REQ-RUN-COMPARE-EMITTED"
 # [OPT-LITSCAN] S1 step 6 (lane s1step6, 2026-09-26): the run pre-check is now
 # a call of a file-scope `rx_reqrun` block written by the offset-skip block's

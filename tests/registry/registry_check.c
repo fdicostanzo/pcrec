@@ -2104,7 +2104,7 @@ static bool eng_refuses_by_name(const char *feats, const char *allow,
      * `(a)(?-1)` or `(a)(a)(?-2)`. Two rows that could not be witnessed at all
      * is a worse outcome than one uniform axis. */
     opt.flags |= PCREC_NO_SPLICE_CALLS;
-    /* [UCP] U2 `-fno-ctx-node`, FOR THE SAME REASON AS THE LINE ABOVE. A
+    /* [UCP] U2 `--harness=no-ctx-node`, FOR THE SAME REASON AS THE LINE ABOVE. A
      * lookaround whose body is a set of single characters (`(?=a)`, every
      * lookaround row's witness below) becomes a CONTEXT NODE that both
      * engines implement (src/parse/ctxnode.c, T3), so the lookaround rows'
@@ -2115,8 +2115,10 @@ static bool eng_refuses_by_name(const char *feats, const char *allow,
      * lookaround in its witness. The recognized behaviour is asserted in
      * BOTH directions elsewhere: tests/ucp/run_ctxnode_tests.sh §3's route
      * manifest requires every such lookaround to take the DFA by default and
-     * the VM under the flag. */
-    opt.flags |= PCREC_NO_CTX_NODE;
+     * the VM under the flag. [FLAG-DEMOTE] (D195, map C5) the denial is an
+     * internal key now, so it rides the harness record (`hopt` below, the
+     * same record pcrec-harness's lever fills) into pcrec_harness_compile. */
+    const PcrecHarnessOptions hopt = { .xdeny = PCREC_XSET_INIT(CTX_NODE) };
     /* [CHECKERS] U3 step 2 (checkers.md 6.3, the third per-row line): a
      * denied `ctx-node` lookaround falls to the `product` row, which hosts it
      * on the DFA once it is on by default; its deny keeps the witness on the
@@ -2126,7 +2128,7 @@ static bool eng_refuses_by_name(const char *feats, const char *allow,
     memset(&out, 0, sizeof out);
     memset(&perr, 0, sizeof perr);
     bool okrefuse;
-    if (pcrec_compile(pat, &opt, &out, &perr) == 0) {
+    if (pcrec_harness_compile(pat, &opt, &hopt, &out, &perr) == 0) {
         pcrec_output_free(&out);
         snprintf(msg, msgsz, "'%s' COMPILED under --engine=dfa", pat);
         okrefuse = false;
@@ -3635,7 +3637,7 @@ static void check_poss_arms_tripwires(void)
         const char *why;
     } trips[] = {
         { RK_VERB, "(*ACCEPT)",
-          "SOUNDNESS: possessify's arm B (-fno-poss-bref-first) reads "
+          "SOUNDNESS: possessify's arm B (--harness=no-poss-bref-first) reads "
           "nullable(\\n) from the group bodies, and (*ACCEPT) can close a "
           "group EMPTY; make a group that can contain (*ACCEPT) nullable in "
           "bref_first before this module ships (10.46 witness: "

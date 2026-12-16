@@ -4,7 +4,7 @@
  * WHY A pcrec-vs-pcrec DIFFERENTIAL IS THE STRONGEST CHECK AVAILABLE HERE, and
  * not merely a convenient one. Possessification's entire claim is that it
  * changes NO answer: the same pattern, compiled with the rewrite and compiled
- * with `-fno-possessify`, must agree on every subject. The denied build is not
+ * with `--harness=no-possessify`, must agree on every subject. The denied build is not
  * an approximation of the semantics — it IS the shipped semantics, the code
  * that runs today — so this check needs no external oracle to have an opinion,
  * and ANY disagreement is a bug by construction rather than a question about
@@ -85,7 +85,7 @@
 #define DIFF_A_LABEL "possessified"
 #endif
 #ifndef DIFF_B_LABEL
-#define DIFF_B_LABEL "-fno-possessify"
+#define DIFF_B_LABEL "--harness=no-possessify"
 #endif
 
 #if PA_NCAPS != PB_NCAPS

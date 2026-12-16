@@ -75,7 +75,7 @@ optional families ([START-TABLE] C0, docs/design/start_table.md §3.2-§3.3):
   on the arm's own plumbing: the DIFFER count is held against a pinned FLOOR
   (DIFFER_PINS, from docs/design/start_table/deny_census.tsv and
   plain_arms.tsv), a MANIFEST names one pattern per arm that must differ, a
-  few cells are an asserted EXACT 0 (`-fno-end-window` at utf8: W1's fact
+  few cells are an asserted EXACT 0 (`--harness=no-end-window` at utf8: W1's fact
   declines every multi-byte encoding), and a NULL arm (an empty flag) must
   read exactly 0 on every population.
 
@@ -491,16 +491,16 @@ DIFFER_PINS = {
     ("byte", "-fno-run-prefilter", "c-vm"): (0, 0, None),
     ("byte", "-fno-start-set", "c-default"): (136, 136, b"(\\b)x"),    # S3 re-pin (manifest was b"\\Bx")
     ("byte", "-fno-start-set", "c-vm"): (2327, 2327, b"."),
-    ("byte", "-fno-start-pinned", "c-default"): (183, 183, b".*"),
-    ("byte", "-fno-start-pinned", "c-vm"): (0, 0, None),
+    ("byte", "--harness=no-start-pinned", "c-default"): (183, 183, b".*"),
+    ("byte", "--harness=no-start-pinned", "c-vm"): (0, 0, None),
     ("byte", "-fno-req-handoff", "c-default"): (226, 226, b"ab?c"),    # S3 re-pin (was 339/339, b"SS"); was 163: L1 re-pin, header
     ("byte", "-fno-req-handoff", "c-vm"): (0, 0, None),
     ("byte", "-fno-hyb-reseed", "c-default"): (357, 357, b"a*+a"),    # U3 flip re-pin 2026-12-15 (was 403/403): 413 lookaround patterns left VM hybrid for DFA, deny -fno-long-lookaround-dfa restores 413/413 (u3floor_report.md)
     ("byte", "-fno-hyb-reseed", "c-vm"): (0, 0, None),
-    ("byte", "-fno-vm-anchor-bound", "c-default"): (337, 337, b"^(a)"),
-    ("byte", "-fno-vm-anchor-bound", "c-vm"): (488, 488, b"^"),
-    ("byte", "-fno-end-window", "c-default"): (272, 272, b"^$"),    # was 288, b"$": REVEND re-pin, header
-    ("byte", "-fno-end-window", "c-vm"): (288, 288, b"$"),
+    ("byte", "--harness=no-vm-anchor-bound", "c-default"): (337, 337, b"^(a)"),
+    ("byte", "--harness=no-vm-anchor-bound", "c-vm"): (488, 488, b"^"),
+    ("byte", "--harness=no-end-window", "c-default"): (272, 272, b"^$"),    # was 288, b"$": REVEND re-pin, header
+    ("byte", "--harness=no-end-window", "c-vm"): (288, 288, b"$"),
     ("byte", "-fno-req-byte", "c-default"): (2639, 2043, b"$"),
     ("byte", "-fno-req-byte", "c-vm"): (3222, 2043, b"$"),
     ("byte", "-fno-req-run", "c-default"): (530, 102, b"SS"),    # S3 re-pin (stamp was 208); stamp was 296: L1 re-pin (301 before REVEND), header
@@ -509,8 +509,8 @@ DIFFER_PINS = {
     ("byte", "-fno-req-run-fold", "c-vm"): (48, 17, b"(?i)abc"),
     ("byte", "-fprefilter-collapse", "c-default"): (213, 212, b"(a){3}"),
     ("byte", "-fprefilter-collapse", "c-vm"): (0, 0, None),
-    ("byte", "-fno-length-prune", "c-default"): (449, 112, b"(a)*b"),
-    ("byte", "-fno-length-prune", "c-vm"): (678, 0, b"(a)*b"),
+    ("byte", "--harness=no-length-prune", "c-default"): (449, 112, b"(a)*b"),
+    ("byte", "--harness=no-length-prune", "c-vm"): (678, 0, b"(a)*b"),
     # the two non-start-family flags, the ONLY floors that let a SIMD-on or a
     # comments-on zero-mover sweep run ([SWEEPARM]): neither moves a start stamp
     # (stamp floor 0). MEASURED, not estimated, at lane/memfn-fd 39f13e397 (main
@@ -544,16 +544,16 @@ DIFFER_PINS = {
     ("utf8", "-fno-run-prefilter", "c-vm"): (0, 0, None),
     ("utf8", "-fno-start-set", "c-default"): (127, 127, b"(\\b)x"),    # S3 re-pin (manifest was b"\\Bx")
     ("utf8", "-fno-start-set", "c-vm"): (2352, 2352, b"."),
-    ("utf8", "-fno-start-pinned", "c-default"): (183, 183, b".*"),
-    ("utf8", "-fno-start-pinned", "c-vm"): (0, 0, None),
+    ("utf8", "--harness=no-start-pinned", "c-default"): (183, 183, b".*"),
+    ("utf8", "--harness=no-start-pinned", "c-vm"): (0, 0, None),
     ("utf8", "-fno-req-handoff", "c-default"): (349, 347, b"ab?c"),    # S3 re-pin (was 519/517, b"123"); was 275: L1 re-pin (280 before REVEND), header
     ("utf8", "-fno-req-handoff", "c-vm"): (0, 0, None),
     ("utf8", "-fno-hyb-reseed", "c-default"): (355, 355, b"a*+a"),    # U3 flip re-pin 2026-12-15 (was 420/420): 427 movers, deny restores 427/427 (u3floor_report.md)
     ("utf8", "-fno-hyb-reseed", "c-vm"): (0, 0, None),
-    ("utf8", "-fno-vm-anchor-bound", "c-default"): (337, 337, b"^(a)"),
-    ("utf8", "-fno-vm-anchor-bound", "c-vm"): (488, 488, b"^"),
-    ("utf8", "-fno-end-window", "c-default"): (0, 0, None),   # ASSERT_ZERO
-    ("utf8", "-fno-end-window", "c-vm"): (0, 0, None),        # ASSERT_ZERO
+    ("utf8", "--harness=no-vm-anchor-bound", "c-default"): (337, 337, b"^(a)"),
+    ("utf8", "--harness=no-vm-anchor-bound", "c-vm"): (488, 488, b"^"),
+    ("utf8", "--harness=no-end-window", "c-default"): (0, 0, None),   # ASSERT_ZERO
+    ("utf8", "--harness=no-end-window", "c-vm"): (0, 0, None),        # ASSERT_ZERO
     ("utf8", "-fno-req-byte", "c-default"): (2631, 2071, b"$"),
     ("utf8", "-fno-req-byte", "c-vm"): (3230, 2071, b"$"),
     ("utf8", "-fno-req-run", "c-default"): (572, 58, b"SS"),    # S3 re-pin (stamp was 79); stamp was 294: L1 re-pin (299 before REVEND), header
@@ -562,8 +562,8 @@ DIFFER_PINS = {
     ("utf8", "-fno-req-run-fold", "c-vm"): (38, 15, b"(?i)abc"),
     ("utf8", "-fprefilter-collapse", "c-default"): (213, 211, b"(a){3}"),
     ("utf8", "-fprefilter-collapse", "c-vm"): (0, 0, None),
-    ("utf8", "-fno-length-prune", "c-default"): (468, 118, b"(a)*b"),
-    ("utf8", "-fno-length-prune", "c-vm"): (815, 0, b"(a)*b"),
+    ("utf8", "--harness=no-length-prune", "c-default"): (468, 118, b"(a)*b"),
+    ("utf8", "--harness=no-length-prune", "c-vm"): (815, 0, b"(a)*b"),
     ("utf8", "-fmemfn-simd=x86-64", "c-default"): (15, 0, b"((?i:abc))"),    # r2 re-pin (S3: 10; main: 15, b"(?i)cat"; byte cell's note)
     ("utf8", "-fmemfn-simd=x86-64", "c-vm"): (13, 0, b"(?i)cat"),    # S2 arms re-pin (was 15): [RUN-POS-SET] stage 3 states a utf8 caseless s/k as a wide position, so vrun declines those runs (memfn_arm.py's vrun comment: six corpus patterns left the utf8 reach); measured 13/13 by s2arms
     ("utf8", "-fcomments", "c-default"): (4255, 0, b"a"),
@@ -640,10 +640,10 @@ DIFFER_PINS = {
 
 # Cells that must read EXACTLY 0 on every population (a zero holds on any
 # subset, so these apply under --no-corpus/--every too). W1's fact declines
-# every non-boundary encoding, so -fno-end-window cannot act at utf8 — and a
+# every non-boundary encoding, so --harness=no-end-window cannot act at utf8 — and a
 # utf8 base that lost `-e utf8` reads byte's 288 here.
-ASSERT_ZERO = {("utf8", "-fno-end-window", "c-default"),
-               ("utf8", "-fno-end-window", "c-vm")} | {
+ASSERT_ZERO = {("utf8", "--harness=no-end-window", "c-default"),
+               ("utf8", "--harness=no-end-window", "c-vm")} | {
     # R17-b' B2: fd-d1 acts on the DFA body's and the hybrid's one-byte sites
     # only; under --engine=vm it has none
     ("byte", "--memfn=no-fd-d1", "c-vm"), ("utf8", "--memfn=no-fd-d1", "c-vm")} | {
@@ -1164,6 +1164,74 @@ def decline_normalized(kind, blob):
     return blob
 
 
+# [FLAG-DEMOTE] THE TWO-BINARY COMPARISON'S DECLARED DIFFERENCES (map rev 2.1
+# G6): under `--axis-arm AXIS`, a demoted lever may differ from the parent's
+# old flag ONLY in the lines named here, per stream kind; each rule rewrites
+# the two sides' line to one form. A pattern equal after the rewrite is
+# counted apart from the movers (AXIS-DECLARED); a declared axis whose count is
+# ZERO over a stream the rule names is red (the line vanished).
+def _spelling_rule(axis):
+    """an emit-ir line naming the denying spelling: the working side's lever
+    is rewritten to the reference's old flag"""
+    rx = re.compile(rb"--harness=no-" + axis.encode())
+    return lambda a, b: (a, rx.sub(b"-fno-" + axis.encode(), b))
+
+
+_FLAGS_LINE = re.compile(rb"^(    \.flags = )([0-9]+)(ULL,)$", re.M)
+# The measured-size figures an artifact quotes for a DECLINED attempt
+# (compile.c's FIT_CARRY_SIZEWHY / FIT_CARRY_LOOKWHY texts): limits.md §8.1
+# measures every non-comment byte, so the declined attempt's figure counts its
+# own `.flags` line (map G6 3/4's size-figure class, lane flagtri).
+_SIZE_FIGURES = (
+    re.compile(rb"(dfa over the emitted-size cap: )([0-9]+)( bytes \(limit )"),
+    re.compile(rb"(lookaround DFA: emitted size )([0-9]+)( > )"),
+)
+
+
+def _flags_bit_rule(bit):
+    """the artifact's `.flags = NULL` line: the old flag was a KEPT bit (its
+    value carried it), the internal key has no bit (map R3), so the bit is
+    cleared on the REFERENCE side's value. A declined attempt's quoted size
+    counted that line, so the reference's figure drops by exactly the
+    value's digit-count change (G6 3/4, size-figure class); any other size
+    difference stays a mover."""
+    def rule(a, b):
+        m = _FLAGS_LINE.search(a)
+        if m is None:
+            return a, b
+        v = int(m.group(2))
+        d = len(str(v)) - len(str(v & ~(1 << bit)))
+        a = _FLAGS_LINE.sub(lambda m: m.group(1) + str(int(m.group(2)) & ~(1 << bit)).encode()
+                            + m.group(3), a)
+        if d:
+            for rx in _SIZE_FIGURES:
+                a = rx.sub(lambda m: m.group(1) + str(int(m.group(2)) - d).encode() + m.group(3), a)
+        return a, b
+    return rule
+
+
+AXIS_ARM_DECLARED = {
+    # G6 1/2: emit_vm.c's possessify and prune-ceiling rows name the denying spelling
+    "possessify": (("ir", _spelling_rule("possessify")),),
+    "length-prune": (("ir", _spelling_rule("length-prune")),),
+    # G6 3/4: bits 12 and 50 leave `kept` (map R3)
+    "atomic-discharge": (("c", _flags_bit_rule(12)),),
+    "poss-ctx-follow": (("c", _flags_bit_rule(50)),),
+}
+AXIS_ARM = None
+
+
+def axis_declared_equal(stream, c_a, c_b):
+    rules = AXIS_ARM_DECLARED.get(AXIS_ARM or "", ())
+    kind = decline_kind(stream)
+    mine = [fn for k, fn in rules if k == kind]
+    if not mine or c_a is None or c_b is None:
+        return False
+    for fn in mine:
+        c_a, c_b = fn(c_a, c_b)
+    return c_a == c_b
+
+
 def decline_equal(stream, c_a, c_b):
     """True when the WORKING side (c_b) is a declined lookaround DFA that
     differs from the reference only in the stamp line set."""
@@ -1299,6 +1367,7 @@ class StreamResult:
         self.movers = []       # list of (key, hunk)
         self.declines = []     # [CHECKERS] U3 --decline-normalize: keys that moved only in the stamp line set
         self.twins = []        # [CHECKERS] U3 3d-C --twin-normalize: keys that moved only by the one twin rule
+        self.axis_declared = []  # [FLAG-DEMOTE] G6: keys that moved only in the axis arm's declared lines
         self.declared_patterns = 0   # --facts-declared-moves: patterns whose listing moved as declared
         self.declared_moves = 0      # ... and the rows that moved
         self.asymmetric = []   # list of (key, side_ok_a, side_ok_b, err_a, err_b)
@@ -1497,6 +1566,9 @@ def argv_stream_task(compile_fn, item, bin_a, bin_b, mirror, timeout,
     # a TWIN rides the `declined` slot as the value "twin" (one tuple shape)
     if hunk is not None and TWIN_NORMALIZE and twin_equal(stream, c_a, c_b):
         hunk, declined = None, "twin"
+    # [FLAG-DEMOTE] G6: an axis arm's declared line, the value "axis"
+    if hunk is not None and AXIS_ARM and axis_declared_equal(stream, c_a, c_b):
+        hunk, declined = None, "axis"
     if census_fn is None:
         hit = ok_a and census_hit(c_a)
     else:
@@ -1541,6 +1613,8 @@ def merge_argv_stream(name, rows, mirror):
     for idx, (key, ok_a, ok_b, h_a, h_b, hunk, e_a, e_b, hit, tags_a, tags_b, pat, n_declared, declined) in enumerate(rows):
         if declined == "twin":
             res.twins.append(key)
+        elif declined == "axis":
+            res.axis_declared.append(key)
         elif declined:
             res.declines.append(key)
         if n_declared:
@@ -2117,9 +2191,13 @@ def sweep_arms(arms, pats, bin_a, bin_b, timeout, jobs, tree=None):
                                 "wrote target text its table row does not declare"))
 
     def compile_pair(p, engine, args):
-        a = compile_stream_c(bin_a, p, timeout, engine=engine, extra=args)
-        b = a if mirror else compile_stream_c(bin_b, p, timeout, engine=engine, extra=args)
-        return a, b
+        # [FLAG-DEMOTE] a lever cell resolves per side (lever_argv, map R4)
+        xa, aa = lever_argv(bin_a, args)
+        a = compile_stream_c(xa, p, timeout, engine=engine, extra=aa)
+        if mirror:
+            return a, a
+        xb, ab = lever_argv(bin_b, args)
+        return a, compile_stream_c(xb, p, timeout, engine=engine, extra=ab)
 
     def side_cmp(arm_side, base_side, aside=()):
         """(ok, base_ok, refusal, differ, stamp) of one side's arm compile
@@ -2145,10 +2223,15 @@ def sweep_arms(arms, pats, bin_a, bin_b, timeout, jobs, tree=None):
             for base, base_args in bases.items():
                 ra, rb = base_out[base] = compile_pair(p, engine, list(base_args))
                 hunk = first_diff_hunk(ra[1], rb[1]) if ra[0] and rb[0] and ra[1] != rb[1] else None
+                # [FLAG-DEMOTE] G6 (flagtri4): an axis arm's declared line is no mover here either
+                if hunk is not None and AXIS_ARM and axis_declared_equal(stream, ra[1], rb[1]):
+                    hunk = None
                 out.append(((base, "<base>", stream), ra[0], rb[0], hunk, None))
             for base, base_args, flag in arms:
                 ra, rb = compile_pair(p, engine, list(base_args) + shlex.split(flag))
                 hunk = first_diff_hunk(ra[1], rb[1]) if ra[0] and rb[0] and ra[1] != rb[1] else None
+                if hunk is not None and AXIS_ARM and axis_declared_equal(stream, ra[1], rb[1]):
+                    hunk = None
                 if hunk is not None and targets and "memfn-simd" in flag and \
                         same_but_target(ra[1], rb[1], fixed[(0, base, flag)], fixed[(1, base, flag)], targets):
                     hunk = None
@@ -2422,7 +2505,7 @@ def sweep_trace(patterns, tbin_a, tbin_b, timeout, jobs, out_dir, default_hashes
 
 # ---------------------------------------------------------------------------
 
-def report_stream(res, floor=None, identity_required=False):
+def report_stream(res, floor=None, identity_required=False, self_check=False):
     lines = []
     lines.append(f"-- stream: {res.name} --")
     lines.append(f"  population={res.population} both_ok(reach)={res.both_ok} "
@@ -2432,6 +2515,14 @@ def report_stream(res, floor=None, identity_required=False):
     if res.twins:
         lines.append(f"  TWINS (--twin-normalize: moved only by the one twin rule, "
                      f"counted apart from the movers): {len(res.twins)}")
+    rules = [k for k, _ in AXIS_ARM_DECLARED.get(AXIS_ARM or "", ())]
+    if res.axis_declared or decline_kind(res.name) in rules:
+        lines.append(f"  AXIS-DECLARED (--axis-arm {AXIS_ARM}: moved only in the map's G6 "
+                     f"declared lines, counted apart from the movers): {len(res.axis_declared)}")
+        # the self-check compares the ref with itself: no declared line can move there
+        if decline_kind(res.name) in rules and res.both_ok and not res.axis_declared and not self_check:
+            ok = False
+            lines.append("  RED: the declared line count is ZERO on a stream its rule names")
     if res.declines:
         lines.append(f"  DECLINES (--decline-normalize: moved only in the stamp line set, "
                      f"counted apart from the movers): {len(res.declines)}")
@@ -3747,6 +3838,91 @@ IDENT_AXIS_STREAMS = {"-fprefilter": "c-vm,emit-ir"}
 # -fstartpos-guard is not an optimization axis flag that changes a body (every
 # pattern refuses it: a vacuous arm), so it is not an arm.
 IDENT_AXIS_DROPPED = ("-fstartpos-guard",)
+# [FLAG-DEMOTE] (docs/design/flag_demote_map.md 6.2) THE AXIS-ARM PIN: public
+# `-f` arms plus demoted-axis LEVER arms (`--axis-arm NAME`, below). A demoted
+# spelling leaves the shipped binary's accepted set, so without this pin the
+# gate's population would shrink silently by one arm per demotion. 50 through
+# [FLAG-DEMOTE] C5; 49 from C6 (the dropped alias `-fno-req-set-lead` leaves).
+IDENT_ARMS_PIN = 49
+
+
+def ident_lever_axes(tree_bin):
+    """The demoted axes: every `--list-axes` row whose cli_flag cell names a
+    `--harness=no-NAME` lever (an internal key's, registry.md §6)."""
+    out = subprocess.run([tree_bin, "--list-axes"], capture_output=True, text=True).stdout
+    names = set()
+    for line in out.splitlines():
+        cells = line.split("\t")
+        if line.startswith("#") or len(cells) < 11:
+            continue
+        names |= set(re.findall(r"--harness=no-([a-z0-9-]+)", cells[10]))
+    return sorted(names)
+
+
+_LISTINGS = {}
+
+
+def lever_spelling(side_bin, axis, strict=True):
+    """[FLAG-DEMOTE] (map R4) how ONE side spells the denial of demoted AXIS,
+    read from that side's own `--list-axes`: (exe, flag) = its pcrec-harness
+    with `--harness=no-AXIS` where the listing names the lever, its pcrec with
+    `-fno-AXIS` where it names the old flag (a ref older than the demotion).
+    Neither is a hard error, never a skipped arm (`strict`); non-strict, it
+    is None (a lever that is no demoted axis, e.g. `--harness=no-compound`)."""
+    if side_bin not in _LISTINGS:
+        _LISTINGS[side_bin] = subprocess.run([side_bin, "--list-axes"], capture_output=True,
+                                             text=True).stdout
+    listing = _LISTINGS[side_bin]
+    lever, old = f"--harness=no-{axis}", f"-fno-{axis}"
+    if re.search(r"(?:^|[\s|])" + re.escape(lever) + r"(?:$|[\s|])", listing, re.M):
+        exe = os.path.join(os.path.dirname(side_bin), "pcrec-harness")
+        if not os.path.exists(exe):
+            log(f"[emit_sweep] lever {lever}: {exe} missing")
+            sys.exit(2)
+        return exe, lever
+    if re.search(r"(?:^|[\s|])" + re.escape(old) + r"(?:$|[\s|])", listing, re.M):
+        return side_bin, old
+    if not strict:
+        return None
+    log(f"[emit_sweep] lever {lever}: {side_bin}'s --list-axes names neither {lever} nor {old}")
+    sys.exit(2)
+
+
+def lever_argv(side_bin, args):
+    """(exe, args) for one side's compile whose `args` may name demoted
+    levers `--harness=no-AXIS` (an `--arms` table cell): each resolved by
+    lever_spelling on THIS side; any other `--harness=` lever runs on the
+    side's pcrec-harness as spelled; args naming none pass through."""
+    exe, out = side_bin, []
+    harness = os.path.join(os.path.dirname(side_bin), "pcrec-harness")
+    for a in args:
+        m = re.fullmatch(r"--harness=no-([a-z0-9-]+)", a) if isinstance(a, str) else None
+        r = lever_spelling(side_bin, m.group(1), strict=False) if m else None
+        if r:
+            if r[0] != side_bin:
+                exe = r[0]
+            out.append(r[1])
+        else:
+            if isinstance(a, str) and a.startswith("--harness="):
+                exe = harness
+            out.append(a)
+    return exe, out
+
+
+def axis_arm_wrapper(side_bin, axis, out_dir, label):
+    """[FLAG-DEMOTE] one SIDE of a demoted axis's arm, resolved from THAT side's
+    own `--list-axes` (map R4): where it names the lever `--harness=no-AXIS`,
+    the side runs its pcrec-harness with the lever; where it names `-fno-AXIS`
+    (a ref older than the demotion), its pcrec with that flag. A wrapper script
+    prepends the spelling, so every stream runs the side identically. Neither
+    spelling on the side's listing is a hard error, never a skipped arm."""
+    exe, flag = lever_spelling(side_bin, axis)
+    w = os.path.join(out_dir, f"axisarm_{label}_{axis}")
+    with open(w, "w") as f:
+        f.write(f"#!/bin/sh\nexec {shlex.quote(exe)} {shlex.quote(flag)} \"$@\"\n")
+    os.chmod(w, 0o755)
+    log(f"[emit_sweep] --axis-arm {axis}: {label} side runs {exe} {flag}")
+    return w
 
 
 def ident_axes(tree_bin):
@@ -3777,9 +3953,16 @@ def ident_arms(tree_bin, ref_rev):
     ]
     for m in IDENT_MEMFN:
         rows.append((f"memfn-{m}", f"--streams {IDENT_STREAMS} --extra=--memfn=no-{m} --no-differ-floor"))
-    for f in ident_axes(tree_bin):
+    pub = ident_axes(tree_bin)
+    for f in pub:
         st = IDENT_AXIS_STREAMS.get(f, IDENT_NOCOMP if f"axis{f}" in IDENT_EXEMPT else IDENT_STREAMS)
         rows.append((f"axis{f}", f"--streams {st} --extra={f} --no-differ-floor"))
+    levers = ident_lever_axes(tree_bin)
+    for a in levers:
+        rows.append((f"axis--harness=no-{a}", f"--streams {IDENT_STREAMS} --axis-arm {a} --no-differ-floor"))
+    if len(pub) + len(levers) != IDENT_ARMS_PIN:
+        sys.exit(f"emit_sweep: ident arm pin: {len(pub)} public -f arms + {len(levers)} lever arms "
+                 f"!= IDENT_ARMS_PIN {IDENT_ARMS_PIN} (an axis arm appeared or vanished)")
     rows.append(("witness", f"--ref {ref_rev} --tree-rev HEAD --build-cflags={q('-O2 -g -DPCREC_SIMD_WITNESS')} "
                             "--streams c-default,c-vm --every 4"))
     return [(n, a if n == "witness" else f"{a} --ident-arm {n}") for n, a in rows]
@@ -3898,6 +4081,10 @@ def main():
     ap.add_argument("--no-differ-floor", action="store_true")
     ap.add_argument("--arms", choices=("start",))
     ap.add_argument("--arms-ref-predates", metavar="FLAG", action="append", default=[])
+    ap.add_argument("--axis-arm", metavar="AXIS",
+                    help="[FLAG-DEMOTE] a demoted axis's arm: each side runs the "
+                         "spelling its own --list-axes names (lever on pcrec-harness, "
+                         "or -fno-AXIS on a ref older than the demotion)")
     ap.add_argument("--patterns-file", action="append", default=[])
     ap.add_argument("--no-corpus", action="store_true")
     ap.add_argument("--every", type=int, default=1)
@@ -3954,6 +4141,15 @@ def main():
         ap.error(f"--streams: unknown {bad} (known: {','.join(STREAMS_ALL)})")
     if args.arms and (args.extra or args.extra_base):
         ap.error("--arms and --extra/--extra-base are exclusive (an arm's base is the table's)")
+    # r245 F20: a `--harness=` lever in --extra/--extra-base goes to the plain
+    # `pcrec` of both sides (which refuses it), never through the axis-arm
+    # wrapper that routes it to pcrec-harness: say so before the first compile.
+    if not args.axis_arm and any(a.startswith("--harness=")
+                                 for e in list(args.extra) + ([args.extra_base] if args.extra_base else [])
+                                 for a in shlex.split(e)):
+        ap.error("--extra/--extra-base carries a --harness= lever without --axis-arm AXIS: "
+                 "the shipped pcrec refuses it (a demoted axis's lever is routed to "
+                 "pcrec-harness only under --axis-arm)")
     if args.no_corpus and not args.patterns_file:
         ap.error("--no-corpus needs at least one --patterns-file")
     if args.trace and not (args.tree_rev or args.trace_bin):
@@ -4027,6 +4223,13 @@ def main():
         corpus_dir = tree
         tree_label = f"bin:{tree_bin}"
 
+    if args.axis_arm:
+        global AXIS_ARM
+        AXIS_ARM = args.axis_arm
+        ref_bin = axis_arm_wrapper(ref_bin, args.axis_arm, out_dir, "ref")
+        tree_bin = axis_arm_wrapper(tree_bin, args.axis_arm, out_dir, "tree")
+        ref_label += f" [{os.path.basename(ref_bin)}]"
+        tree_label += f" [{os.path.basename(tree_bin)}]"
     log(f"[emit_sweep] reference={ref_label} working={tree_label} corpus_dir={corpus_dir}")
 
     patterns = [] if args.no_corpus else enumerate_corpus(tree_bin, corpus_dir, args.timeout)
@@ -4167,7 +4370,7 @@ def main():
         print("\n===== SELF-CHECK (ref vs. independent rebuild of the same rev) =====")
         sc_ok = True
         for s in res.values():
-            ok, text = report_stream(s, floor=None, identity_required=True)
+            ok, text = report_stream(s, floor=None, identity_required=True, self_check=True)
             print(text)
             sc_ok = sc_ok and ok
         print("self-check reach: " + " ".join(f"{k}={v.both_ok}" for k, v in res.items())

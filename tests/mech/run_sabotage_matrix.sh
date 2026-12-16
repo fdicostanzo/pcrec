@@ -59,6 +59,9 @@
 #                     PRINTED whether it passes or fails. The regex is
 #                     everything between the FIRST and the LAST `|`, so an
 #                     ERE alternation inside it needs no escaping.
+#   SAB_REFUSAL_RE    REQUIRED for SAB_EXPECT=BUILD-REFUSED (forbidden otherwise): an ERE the
+#                     failed build's log must match -- the guard that MUST refuse, so a plant
+#                     refused by some other error reads UNDETECTED (r245 F13).
 #   SAB_REQUIRE       space-separated instrument requirements; the vocabulary
 #                     is CLOSED and today holds exactly `asan`.
 #
@@ -357,7 +360,7 @@
 #     k64fix/varland lanes' own S273/S274).
 #   ctxnode — added 2026-09-29 ([UCP] U2); runs tests/ucp/run_ctxnode_tests.sh:
 #     the context-node corpus (tests/ucp/ctxnode.rxt + tests/utf8/
-#     axis13_ctx_illformed.rxt) DEFAULT and under `-fno-ctx-node`, and the
+#     axis13_ctx_illformed.rxt) DEFAULT and under `--harness=no-ctx-node`, and the
 #     route manifest. Its own arm because its §2 is the only net that can see
 #     a T3 denial falling through to an unsound lowering (S342, the GEN-4
 #     shape): on the default path the denied row never fires, so `harness`
@@ -1529,6 +1532,7 @@ run_one() {
         SAB_REACH_EXPECT=""
         SAB_REACH_POP=""
         SAB_REQUIRE=""
+        SAB_REFUSAL_RE=""
         SAB_EXPECT_REASON=""
         SAB_CATCH_OPTIONAL=""
         SAB_FAMILY=""
@@ -1550,6 +1554,19 @@ run_one() {
                      "DETECTED, UNDETECTED, UNREACHED, BUILD-REFUSED or COMPILE-CATCH (got '$SAB_EXPECT')" >&2
                 exit 2 ;;
         esac
+        # [r245 F13] A BUILD-REFUSED row names WHICH guard refuses: the build
+        # log must match SAB_REFUSAL_RE (an ERE), else a plant refused by some
+        # OTHER error (an implicit declaration, a compiler-version warning
+        # turned error) would read DETECTED while its own guard is dead.
+        if [ "${SAB_EXPECT:-DETECTED}" = "BUILD-REFUSED" ] && [ -z "$SAB_REFUSAL_RE" ]; then
+            echo "FATAL[$(basename "$sab_path")]: SAB_EXPECT=BUILD-REFUSED needs SAB_REFUSAL_RE" \
+                 "(the build-log ERE naming the guard that must refuse)" >&2
+            exit 2
+        fi
+        if [ "${SAB_EXPECT:-DETECTED}" != "BUILD-REFUSED" ] && [ -n "$SAB_REFUSAL_RE" ]; then
+            echo "FATAL[$(basename "$sab_path")]: SAB_REFUSAL_RE is set but SAB_EXPECT is not BUILD-REFUSED" >&2
+            exit 2
+        fi
         # ---- [MECH-REACH] THE REACH FIELDS, VALIDATED BEFORE ANYTHING RUNS --
         # Same rule the suite vocabulary and SAB_EXPECT already hold: a field
         # that is half-written must be a FATAL, never a silent fall-back,
@@ -1984,7 +2001,13 @@ run_one() {
             # time). Any other expectation keeps the ANOMALY reading -- an
             # unbuildable tree measures nothing.
             if [ "${SAB_EXPECT:-DETECTED}" = "BUILD-REFUSED" ]; then
-                printf '%s\t%s\t%s\t%s\tbuild-refused\tDETECTED (build refused, EXPECTED -- see %s)\n' \
+                if ! grep -Eq -- "$SAB_REFUSAL_RE" "$work/build.log"; then
+                    printf '%s\t%s\t%s\t%s\tbuild-refused-other\t**UNDETECTED -- THE BUILD FAILED BUT NOT WITH THE DECLARED GUARD (SAB_REFUSAL_RE=%s; see %s)** ***UNEXPECTED***\n' \
+                        "$SAB_ID" "$SAB_FILE" "$SAB_DESC" "$SAB_SUITES" "$SAB_REFUSAL_RE" "$work/build.log"
+                    [ "$KEEP" = "1" ] || rm -rf "$work"
+                    exit 0
+                fi
+                printf '%s\t%s\t%s\t%s\tbuild-refused\tDETECTED (build refused by the declared guard, EXPECTED -- see %s)\n' \
                     "$SAB_ID" "$SAB_FILE" "$SAB_DESC" "$SAB_SUITES" "$work/build.log"
                 [ "$KEEP" = "1" ] || rm -rf "$work"
                 exit 0
@@ -2462,7 +2485,7 @@ run_one() {
                 # asks their question: the ENGINE differential (default hybrid
                 # vs `--engine=vm`) is where §4's ceiling hazard lives — 114
                 # cells of silent match loss were measured on the emitted
-                # prefilter — the `-fno-possessify` arm is the only place S92
+                # prefilter — the `--harness=no-possessify` arm is the only place S92
                 # can be red, and the DISCHARGE differential is the only thing
                 # that checks "changes no answer" for a rewrite that changes
                 # which ENGINE a pattern gets.
@@ -2898,7 +2921,7 @@ run_one() {
                 # possessification verdict: a quantifier the analysis admits
                 # unsoundly still matches correctly on most subjects, so the
                 # signal is a divergence between the possessified build and
-                # the `-fno-possessify` one, not a corpus failure.
+                # the `--harness=no-possessify` one, not a corpus failure.
                 PCREC="$pcrec" CC="$CC" \
                     "${ARMT[@]}" bash "$tree/tests/possessify/run_possdiff.sh" \
                     > "$work/possdiff.log" 2>&1
@@ -2911,7 +2934,7 @@ run_one() {
                 # the arm exists for the same reason possdiff's does, one rung
                 # down: a rung selected on an unsound condition still matches
                 # correctly on most subjects, so the signal is a divergence
-                # between the rung build and the `-fno-revdet` (replication,
+                # between the rung build and the `--harness=no-revdet` (replication,
                 # i.e. ground truth) one rather than a corpus failure.
                 PCREC="$pcrec" CC="$CC" \
                     "${ARMT[@]}" bash "$tree/tests/rungselect/run_rungdiff.sh" \
@@ -2924,7 +2947,7 @@ run_one() {
                 # [ENG-BREP] the COUNTER rung's differential, the third arm of
                 # the same shape and for the same reason: a rung whose boundary
                 # arithmetic is off still matches correctly on most subjects, so
-                # the signal is a divergence against the `-fno-counter`
+                # the signal is a divergence against the `--harness=no-counter`
                 # (replication = ground truth) build rather than a corpus
                 # failure. Its population carries RESIDUE and STRIDE axes,
                 # without which a sabotage like S54 (residue tail deleted) is
@@ -2939,7 +2962,7 @@ run_one() {
             mrldiff)
                 # [M4.6d] MRL pruning's differential, the fourth arm of the
                 # same shape. The signal for a WRONG BOUND is a divergence
-                # against the `-fno-length-prune` build, not a corpus failure:
+                # against the `--harness=no-length-prune` build, not a corpus failure:
                 # an over-estimating bound still matches correctly on every
                 # subject with slack, and only a subject at or near the
                 # pattern's own minimum can tell. Its population carries the
@@ -3501,7 +3524,7 @@ run_one() {
                 ;;
             ctxnode)
                 # [UCP] U2 tests/ucp/run_ctxnode_tests.sh — the context-node
-                # corpus default AND under `-fno-ctx-node` (the GEN-4-shaped
+                # corpus default AND under `--harness=no-ctx-node` (the GEN-4-shaped
                 # half no other arm runs), plus the route manifest. See the
                 # vocabulary entry above.
                 PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" \

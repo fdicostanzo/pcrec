@@ -76,7 +76,7 @@
 # r173b NETS-1), the switch moves the floor to 0, and a floor left above 0
 # loses the EDGE accept the twin reaches at 0 (product_edge.rxt's `bcc`
 # from 1 is that value net, plant S4190);
-# (3) the twin table's INDEXED layout (`-fno-premul-table`: every machine over
+# (3) the twin table's INDEXED layout (`--harness=no-premul-table`: every machine over
 # the premultiplied cap), which no .rxt block compiles (plant V4IX, 635 wrong
 # cells). The by-class row covers that tail's bound arm.
 #
@@ -212,15 +212,15 @@ RESOLVE='
 |abcabc|5|5,6|reverse_state = rx_reverse_twin[reverse_state];|(?<=ab)c+
 |xabc|1|3,4|reverse_state = rx_reverse_twin[reverse_state];|(?<=ab)c+
 |aaabc|2|4,5|reverse_state = rx_reverse_twin[reverse_state];|(?<=ab)c+
--fno-premul-table|abc|2|2,3|RX_DFA_TABLE "indexed"|(?<=ab)c+
--fno-premul-table|aabc|2|3,4|RX_DFA_TABLE "indexed"|(?<=ab)c+
--fno-premul-table|xabc|3|3,4|RX_DFA_TABLE "indexed"|(?<=ab)c+
+--harness=no-premul-table|abc|2|2,3|RX_DFA_TABLE "indexed"|(?<=ab)c+
+--harness=no-premul-table|aabc|2|3,4|RX_DFA_TABLE "indexed"|(?<=ab)c+
+--harness=no-premul-table|xabc|3|3,4|RX_DFA_TABLE "indexed"|(?<=ab)c+
 |ab cd|3|3,5|reverse_floor = 0;|(?<![a-z]{2})\b\w+
 |ab1 cd|4|4,6|reverse_floor = 0;|(?<![a-z]{2})\b\w+
 |cc|0|0,2|rx_reverse_is_accepting_at_edge[reverse_state]|(?<!ab)c+
 |bcc|1|1,3|rx_reverse_is_accepting_at_edge[reverse_state]|(?<!ab)c+
--fno-premul-table|c|0|0,1|rx_reverse_is_accepting_at_edge[|(?<!ab)c+
--fno-premul-table|cc|1|1,2|rx_reverse_is_accepting_at_edge[|(?<!ab)c+
+--harness=no-premul-table|c|0|0,1|rx_reverse_is_accepting_at_edge[|(?<!ab)c+
+--harness=no-premul-table|cc|1|1,2|rx_reverse_is_accepting_at_edge[|(?<!ab)c+
 ||0|0,0|rx_reverse_is_accepting_at_edge[|(?<!ab)c*\z
 '
 # DECLINE (U2e-2 (i), lane u2e2b6; ONE-DECLINE-TABLE since U3 step 1, r175
@@ -326,7 +326,7 @@ fi
 # reps 2/5/10, 5001 and 200 on the F1/F2 rows, 3 on the pin row); after it,
 # the `nodes` column. product_state_count.tsv excludes exactly these
 # multi-occurrence rows, so no state-count pin sees R1. The F1 row runs
-# under -fno-ctx-node (row 1 would take its `(?<=x)` copies).
+# under --harness=no-ctx-node (row 1 would take its `(?<=x)` copies).
 CHKBUILDS='
 1||(?=(?m))+a
 1||(?:abc(?=ab)){2}
@@ -336,7 +336,7 @@ CHKBUILDS='
 13||(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250})|s(?<=fs{1,250})|t(?<=gt{1,250})|u(?<=hu{1,250})|v(?<=iv{1,250})|w(?<=jw{1,250})|x(?<=kx{1,250})|y(?<=ly{1,250})|z(?<=mz{1,250})){2}
 13||(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250})|s(?<=fs{1,250})|t(?<=gt{1,250})|u(?<=hu{1,250})|v(?<=iv{1,250})|w(?<=jw{1,250})|x(?<=kx{1,250})|y(?<=ly{1,250})|z(?<=mz{1,250})){5}
 13||(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250})|s(?<=fs{1,250})|t(?<=gt{1,250})|u(?<=hu{1,250})|v(?<=iv{1,250})|w(?<=jw{1,250})|x(?<=kx{1,250})|y(?<=ly{1,250})|z(?<=mz{1,250})){10}
-2|-fno-ctx-node|(?<=ab{3})x(?:(?<=x)){5000}y
+2|--harness=no-ctx-node|(?<=ab{3})x(?:(?<=x)){5000}y
 1||(?:(?<=a{40})a){200}
 1||(?:(?<=ab{40})c){2,}
 '
@@ -654,7 +654,7 @@ nchkb=0 kbfails0=$fails
 while IFS='|' read -r kbn kbflags kbpat; do
     [ -n "$kbpat" ] || continue
     nchkb=$((nchkb + 1))
-    kbg="$(PCREC_DFA_BUILD_TRACE=1 "$TIMEOUT_BIN" 120 "$PCREC" $kbflags -p rx --features all \
+    kbg="$(PCREC_DFA_BUILD_TRACE=1 "$TIMEOUT_BIN" 120 "$ROOT/tests/lib/pcrec_lever" "$PCREC" $kbflags -p rx --features all \
             -o "$WORK/kb.c" --pattern "$kbpat" 2>&1 |
         awk -F'\t' '/^DFABUILD\t/ { split($2, a, "=");
                        if (a[2] ~ /^checker-/) c++; else if (c) { printf "%d ", c; c = 0 } }

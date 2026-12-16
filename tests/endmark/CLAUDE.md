@@ -33,8 +33,8 @@ the build (§R.6.2 item 1, the `rev2corp` precedent); the forms are the build's.
   (`docs/design/endmark/b3rev/results/census.json`), one row per distinct
   (pattern, encoding) with the census's form row and first id.
 - **run_b3_checks.sh** — `make test-endmark` (mech arm `endmark`): §1 the
-  answer net under three arms (default, `-fno-anchored-dfa`,
-  `-fno-rev-end-onewalk`); §2 the per-form witnesses (`--emit-facts`
+  answer net under three arms (default, `--harness=no-anchored-dfa`,
+  `--harness=no-rev-end-onewalk`); §2 the per-form witnesses (`--emit-facts`
   `end_mark`'s `form=`/`prio=`); §3 the probe census against
   `b3_census.tsv` with literal population floors per form and `mark_prio`
   value; §4 gates G1-G4 per artifact (§R.6.2, D164 add. 4) with the NAMED

@@ -41,7 +41,7 @@ HEADER = """# [OPT-REVEND] L2 THE `rev-end` ANSWER NET (lane revbuild; revend.md
 # oracle. python `re` is not an oracle here (its `\\Z` is PCRE2's `\\z`), so
 # every block is `# pcre2-only`. Family G aside, capture-free: the default build runs the
 # reverse-from-end walk on the DFA (`<PREFIX>_DFA_SCAN "rev-end"`); the axes
-# sweep runs the same cells under `-fno-rev-end`, `-fno-anchored-dfa` (the tie
+# sweep runs the same cells under `-fno-rev-end`, `--harness=no-anchored-dfa` (the tie
 # relocates instead of running the anchored machine) and `--engine=vm`. Family G
 # (stage 2's captures net) carries groups: a VM hybrid whose inlined prefilter
 # walks, its `g` lines the oracle's group spans.

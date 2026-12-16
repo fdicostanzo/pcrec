@@ -141,11 +141,16 @@ REF_lowdfa="$WORK/pcrec_lowdfa"; REF_lowsize="$WORK/pcrec_lowsize"; REF_lowthr="
 # moved a byte (scripts/emit_sweep.py --trace's own check) could not reach
 # their verdicts.
 if [ -n "$lsrcs" ]; then
-    build_ref trplain   -DPCREC_CAND_TRACE &
+    # -DPCREC_HARNESS on every trace build a `--harness=` lever is passed to
+    # (seq-islnone's no-alt-island; since [FLAG-DEMOTE] C4 the
+    # --harness=no-start-landing rows on trplain and trlowboth): a reference
+    # build is not named `pcrec`, so the lever rule (tests/lib/lever_bin.sh)
+    # cannot reroute it and a build without the define REFUSES the lever.
+    build_ref trplain   -DPCREC_CAND_TRACE -DPCREC_HARNESS &
     build_ref trlowdfa  -DPCREC_CAND_TRACE -DPCREC_MAX_AUTO_DFA_ELEMS=3000 &
-    build_ref trlowsize -DPCREC_CAND_TRACE -DPCREC_MAX_VM_EMIT_CODE_BYTES=31920 \
+    build_ref trlowsize -DPCREC_CAND_TRACE -DPCREC_HARNESS -DPCREC_MAX_VM_EMIT_CODE_BYTES=31920 \
                         -DPCREC_MAX_EMIT_BYTES=60000 -DPCREC_SIZE_TERM_THRESHOLD=10000 &
-    build_ref trlowboth -DPCREC_CAND_TRACE -DPCREC_MAX_VM_EMIT_CODE_BYTES=31920 \
+    build_ref trlowboth -DPCREC_CAND_TRACE -DPCREC_HARNESS -DPCREC_MAX_VM_EMIT_CODE_BYTES=31920 \
                         -DPCREC_MAX_EMIT_BYTES=60000 -DPCREC_SIZE_TERM_THRESHOLD=10000 \
                         -DPCREC_MAX_AUTO_DFA_ELEMS=3000 &
     wait
@@ -309,16 +314,16 @@ fseq seq-ovfpf    trlowdfa ok 'sel1-drop@overflow'                             "
 # witness in this file (`(\p{Xwd})`, `(\p{Xwd}{1,3})`, `\p{L}`, `(*UCP)(?i)[\dk]`,
 # `[^\p{C}\p{M}\p{P}]`) is a FIT mover: by default it takes RECOVER's `landing`
 # row, drops the reverse machine and fits with no rung. Each passes
-# `-fno-start-landing` (masked, answer-neutral), which puts it back on the
+# `--harness=no-start-landing` (masked, answer-neutral), which puts it back on the
 # reverse pass, where it reaches its rung exactly as before.
-fseq seq-pfcdrop  trplain ok 'drop-prefilter@size'                             '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-start-landing
+fseq seq-pfcdrop  trplain ok 'drop-prefilter@size'                             '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --harness=no-start-landing
 fstate seq-pfcdrop 1 'restart=1'
 # seq-pfdrop holds row 6's deny bit (S648). Since [DEC-COLLAPSE-WASTE]
 # `(\p{Xwd})` has no collapsible repeat, so row 6 is not offered with or
 # without the bit and the old witness read the same either way (dectri,
 # 2026-10-09). `(\p{Xwd}{1,3})` takes prefilter-collapse at shipped limits
 # (gate-sizecap below); the bit must keep it to drop-prefilter alone.
-fseq seq-pfdrop   trplain ok 'drop-prefilter@size'                             '(\p{Xwd}{1,3})' -e utf8 -fno-prefilter-collapse -fno-start-landing
+fseq seq-pfdrop   trplain ok 'drop-prefilter@size'                             '(\p{Xwd}{1,3})' -e utf8 -fno-prefilter-collapse --harness=no-start-landing
 fseq seq-pfc      trplain ok 'prefilter-collapse@size'                         '^(\p{Xwd}{1,3})?$' -e utf8 -fprefilter
 # [SPAN-ARMS] merge of R1 onto E1+E2 (lane mrgmt, 2026-11-10): was '(?:a\K){2,}b'. R1's repeat
 # rows and E2's zero-width rows compose to the necessary run `aab` (neither parent finds one), whose
@@ -369,7 +374,7 @@ fseq seq-hodrop   trplain ok 'drop-handoff@size > drop-prefilter@size'          
 fstate seq-hodrop 1 'restart=1'
 # ... and `--size-cap=refuse` denies it with the other degrading rows (S1714)
 fseq seq-horef    trplain refused 'refuse@size'                                 '(\p{Xwd}|\p{Nd}x|\p{Sc}y)x' -e utf8 --size-cap=refuse
-fseq seq-anch     trplain ok 'drop-anchored@size'                              '\p{L}' -e utf8 -fno-start-landing
+fseq seq-anch     trplain ok 'drop-anchored@size'                              '\p{L}' -e utf8 --harness=no-start-landing
 fstate seq-anch 1 'sdr=1'
 # [S636] DEFAULT-PATH witness for the drop-anchored row's `sets` cell (lane
 # s636tri). Since [OPT-REVEND] L2 the machine drop is driven by the row's
@@ -383,14 +388,23 @@ fstate seq-anch 1 'sdr=1'
 # B after the drop (24% under).
 fseq seq-anchland trplain ok 'drop-anchored@size'                              '\p{N}\p{L}\p{Lu}' -e utf8
 fstate seq-anchland 1 'sdr=1'
-fseq seq-premul   trlowboth ok 'drop-anchored@size > drop-premul@size'         '(*UCP)(?i)[\dk]' -e utf8 -fno-start-landing
+fseq seq-premul   trlowboth ok 'drop-anchored@size > drop-premul@size'         '(*UCP)(?i)[\dk]' -e utf8 --harness=no-start-landing
 # [LANDWALK] `drop-landmark-walk` (p1build, 2026-10-29): the walk's artifact (ML and the
 # inline verify's tables) is 63,691 B against trlowsize's 60,000 B cap; without the walk
 # 41,155 B, so the one rung fits it and `drop-anchored` is never asked.
 W_LWSIZE='(?:ab|cd|ef|gh|ij|kl|mn|op|qr|st|uv|wx|yz)+(?:AB|CD|EF|GH)+@x'
 fseq seq-lwdrop   trlowsize ok 'drop-landmark-walk@size'                        "$W_LWSIZE"
 fseq seq-lwref    trlowsize refused 'refuse@size'                               "$W_LWSIZE" --size-cap=refuse
-fseq seq-premuls  trlowsize ok 'drop-anchored@size > drop-premul@size'         '(*UCP)(?i)[\dk]' -e utf8 -fno-start-landing
+fseq seq-premuls  trlowsize ok 'drop-anchored@size > drop-premul@size'         '(*UCP)(?i)[\dk]' -e utf8 --harness=no-start-landing
+# [FLAG-DEMOTE] R-6 (lane flagtri): a LADDER-WRITTEN internal key reaches a
+# compound part only through the part compile's `xdeny` (compound.c
+# part_compile; the lever and the dial reach it by other routes, the harness
+# record and `o = *parent`). On trlowsize's caps this split compound meets the
+# shell ladder's `drop-premul` (writes x0) with a part compile AFTER it: the
+# part must read x0 and not fire its own `drop-premul` again (a plant that
+# drops the carrier adds one `drop-premul@size` record here; the shipped
+# artifact does not move, so the trace is the one output). Sabotage S4570.
+fseq seq-cmppart  trlowsize ok 'drop-premul@size > refuse@size > drop-premul@size > refuse@size > decline-dfa-size@size' '^[ab]*a[ab]{7}|z$'
 # [K177] `decline-dfa-size` (lane k177fix, 2026-12-06): at the SHIPPED caps an
 # auto DFA artifact still over the 1,000,000 B total cap after its own rungs
 # (1,071,146 B with the premultiplied table dropped) is declined to the VM
@@ -471,18 +485,18 @@ fi
 # [RUN-POS-SET] K139 `drop-islands` (altbuild2, 2026-11-06): 24 random eight-letter words
 # under --engine=vm take one alternation island and are over trlowsize's 31,815 B code
 # cap with it; without it the chain is 29,750 B code (31,218 B total), so the one rung
-# fits it. The retry IS the caller's own -fno-alt-island artifact (run_island_tests.sh
+# fits it. The retry IS the caller's own --harness=no-alt-island artifact (run_island_tests.sh
 # section 11 asserts that byte identity at the shipped caps).
 # [RUN-POS-SET] S2 landing (s2tri h3, abi 106): the union is now a run of eight SET positions
 # then `Z`, so the VM carries handoff rows and a wide verify: the 24-word chain read 33,473 code
-# bytes (30,087 before) and refused even under -fno-alt-island. Re-scaled to the first 19 words:
+# bytes (30,087 before) and refused even under --harness=no-alt-island. Re-scaled to the first 19 words:
 # with islands 33,469 (32,911 without the handoff), the chain 31,694 (31,136 without it). The
 # ladder takes drop-handoff (4a) first and, still over, drop-islands; once 4a fired the rows stay
-# dropped (limits.md 8.4p2b), so the shipped artifact is -fno-alt-island -fno-req-handoff's.
+# dropped (limits.md 8.4p2b), so the shipped artifact is --harness=no-alt-island -fno-req-handoff's.
 W_ISLSIZE='(?:bckwnzmr|bgkkxcjd|daqfpxov|euekpgvt|hvtzepji|jpcvyitf|jxyaooxu|ljekxczs|mcplkiyf|nmumjiom|owkoozyc|pozcfzhe|psqnmhjj|qusgoefb|rxigcspz|rzhcueik|uruhmgzj|uzairawu|vkjcrulv)Z'
 fseq seq-isldrop  trlowsize ok 'drop-handoff@size > drop-islands@size'          "$W_ISLSIZE" --engine=vm
 fseq seq-islref   trlowsize refused 'refuse@size'                               "$W_ISLSIZE" --engine=vm --size-cap=refuse
-fseq seq-islnone  trlowsize ok '(none)'                                         "$W_ISLSIZE" --engine=vm -fno-alt-island
+fseq seq-islnone  trlowsize ok '(none)'                                         "$W_ISLSIZE" --engine=vm --harness=no-alt-island
 # [RUN-POS-SET] K139 at the SHIPPED caps, the rung's place (review r5 altcode
 # EMIT-2, lane altfix): `drop-islands` is the LAST VM rung before `refuse`,
 # since an island is worth ~140x on a wide alternation against the prefilter's
@@ -505,7 +519,7 @@ fseq seq-trial    trplain ok 'size-term-trial@other > size-term-trial@other > si
 fseq seq-trialref trlowsize refused 'size-term-trial@other > size-term-trial@other > refuse@size' "$W_NEST8"
 # T1 row 10 (refuse) under every label it is asked on
 fseq seq-refovf   trplain refused 'refuse@overflow'                            '(?:ab){0,16000}' --engine=dfa
-fseq seq-refsize  trplain refused 'refuse@size'                                '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --size-cap=refuse -fno-start-landing
+fseq seq-refsize  trplain refused 'refuse@size'                                '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --size-cap=refuse --harness=no-start-landing
 fseq seq-refother trplain refused 'refuse@other'                               '\A*'
 fseq seq-refpf    trplain refused 'refuse@other'                               "$W_OVF" -fprefilter
 # no arrival at all
@@ -545,7 +559,7 @@ frec adm-nulcol   trplain admit 'sel1|nullable-collapsed pf=0' '(?:ab){0,16000}'
 frec adm-ovf      trplain admit 'none|overflow-drop pf=0'      "$W_OVF"
 frec adm-ovfsel1  trplain admit 'sel1|overflow-drop pf=0'      "$W_OVFNN" -fno-prefilter
 frec adm-fon      trplain admit 'none|forced-on pf=1'          '(a)b' --engine=vm -fprefilter
-frec adm-sizedrop trplain admit 'none|size-dropped pf=0'       '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-start-landing
+frec adm-sizedrop trplain admit 'none|size-dropped pf=0'       '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --harness=no-start-landing
 frec adm-sizedcol trlowsize admit 'sizecap|size-dropped pf=0'  '(\bcats\b.){2,4}[a-z]\d\d' -e utf8
 frec adm-fonsc    trplain admit 'sizecap|forced-on pf=1'       '^(\p{Xwd}{1,3})?$' -e utf8 -fprefilter
 frec att-forced   trplain attrib '-|forced from=forced'                       '(a)b' --engine=vm
@@ -564,13 +578,13 @@ frec att-ovfcd    trplain attrib '-|overflowed-dfa from=sel1-drop'            "$
 # collapse > drop-prefilter > drop-handoff, still over the cap): the giving row is the THIRD.
 frec att-scpfd    trlowsize attrib '-|size-cap-retry from=drop-handoff'       '(\bcats\b.){2,4}[a-z]\d\d' -e utf8
 frec att-scpfc    trlowsize attrib '-|size-cap-retry from=prefilter-collapse' '(?:a\K){2,}.'
-frec att-scanch   trplain attrib '-|size-cap-retry from=drop-anchored'        '\p{L}' -e utf8 -fno-start-landing
+frec att-scanch   trplain attrib '-|size-cap-retry from=drop-anchored'        '\p{L}' -e utf8 --harness=no-start-landing
 frec att-sclw     trlowsize attrib '-|size-cap-retry from=drop-landmark-walk' "$W_LWSIZE"
 frec att-nfaovf   trplain attrib '-|collapsed-prefilter from=sel1-collapse'     "$W_NFAOVF"
 frec att-scdecl   trplain attrib '-|size-cap-retry from=decline-dfa-size'   "$W_DECL"
-frec att-scpf     trplain attrib '-|size-cap-retry from=drop-prefilter'       '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-start-landing
+frec att-scpf     trplain attrib '-|size-cap-retry from=drop-prefilter'       '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --harness=no-start-landing
 frec gate-sel1    trplain gate 'sel1|rung pflw=sel1'         "$W_SEL1"
-frec gate-sizecap trplain gate 'sizecap|rung pflw=sizecap'   '(\p{Xwd}{1,3})' -e utf8 -fno-start-landing
+frec gate-sizecap trplain gate 'sizecap|rung pflw=sizecap'   '(\p{Xwd}{1,3})' -e utf8 --harness=no-start-landing
 frec gate-forced  trplain gate 'none|forced pflw=forced'     '(x)?a{0,4}\Gb' -fprefilter-collapse
 frec gate-nul     trplain gate 'none|nullable pflw=nullable' '^(a{2,9})*$' -fprefilter-collapse
 # (gate-nulsel1, T3 `nullable` at SEL1 scope on W_OVF, went with
@@ -626,7 +640,7 @@ wit sel-declnulldef   default 'declined-nullable-default' default '(a)*'
 wit sel-ovfdfa        default 'overflowed-dfa'            default '^(?:(?:a|b)*a(?:a|b){20})?$'
 wit sel-collapsedpf   default 'collapsed-prefilter'       default '(1{0,30}?[^]abc][^abc]){28,30}0+|a'
 wit sel-declnull      default 'declined-nullable'         default '(?:ab){0,16000}'
-wit sel-sizecap       default 'size-cap-retry'            default '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-start-landing
+wit sel-sizecap       default 'size-cap-retry'            default '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --harness=no-start-landing
 wit sel-ovfpf         lowdfa  'overflowed-prefilter'      default "$OVFPF"
 wit sel-decllook      default 'declined-lookaround-dfa'   default '(?<=a{65535})x'
 # UNROLL_K_WHY, seven values (docs: `<PREFIX>_UNROLL_K_WHY`)
@@ -712,16 +726,16 @@ shape() {   # shape ID MACRO LABEL KIND(exact|hybrid) PATTERN [args]
         bad "$macro '$label': \"$got\" does not match ^size cap retry, $kind [0-9]+ > 1000000\$"
     fi
 }
-shape pflw-sizecap VM_PREFILTER_LANG_WHY 'size cap retry, exact N > M' exact '(\p{Xwd}{1,3})' -e utf8 -fno-start-landing
+shape pflw-sizecap VM_PREFILTER_LANG_WHY 'size cap retry, exact N > M' exact '(\p{Xwd}{1,3})' -e utf8 --harness=no-start-landing
 # RX_VM_PREFILTER_WHY: the hybrid DROP form (the size cap refused the hybrid
 # and the retry dropped the prefilter), same shape rule.
-shape pwhy-sizecap VM_PREFILTER_WHY 'size cap retry, hybrid N > M' hybrid '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-start-landing
+shape pwhy-sizecap VM_PREFILTER_WHY 'size cap retry, hybrid N > M' hybrid '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --harness=no-start-landing
 # [decfbB3] the same drop with the collapse denied, so drop-prefilter is the
 # FIRST size rung to fire: its own `sets` carry is then the only source of the
 # figures (on the default witness prefilter-collapse carried them first, and a
 # drop row that stopped carrying still printed that earlier attempt's N > M).
 shape pwhy-sizecap-first VM_PREFILTER_WHY 'size cap retry, hybrid N > M (first rung)' hybrid \
-      '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-prefilter-collapse -fno-start-landing
+      '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-prefilter-collapse --harness=no-start-landing
 
 # RX_VM_PREFILTER_WHY is the DROP form's alone: absent where a prefilter
 # survives (it explains a "none", never a hybrid).
@@ -755,10 +769,10 @@ fnotes() {
     [ "$got" = "$want" ] && ok "notes $id ['$pat' $*]: $(printf '%s\n' "$want" | grep -c . ) drop note(s), as hand-written" \
                          || bad "notes $id ['$pat' $*]: drop notes differ from the hand-written lines: '$got'"
 }
-fnotes note-anch  "$N_ANCH"            '\p{L}' -e utf8 -fno-start-landing
+fnotes note-anch  "$N_ANCH"            '\p{L}' -e utf8 --harness=no-start-landing
 fnotes note-premul "$N_ANCH
-$N_PREM"                                '[^\p{C}\p{M}\p{P}]\p{L}' -e utf8 -fno-start-landing
-fnotes note-pf    "$N_PF"              '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-start-landing
+$N_PREM"                                '[^\p{C}\p{M}\p{P}]\p{L}' -e utf8 --harness=no-start-landing
+fnotes note-pf    "$N_PF"              '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --harness=no-start-landing
 fnotes note-ho    "$N_HO
 $N_PF"                                  '(\p{Xwd}|\p{Nd}x|\p{Sc}y)x' -e utf8
 fnotes note-pfc   ""                   '^(\p{Xwd}{1,3})?$' -e utf8 -fprefilter
@@ -768,6 +782,14 @@ fnotes note-none  ""                   '(a)b'
 N_DECL="$NOTE_HEAD the DFA engine -- the pattern runs on the VM (backtracking) engine instead, with no prefilter; --engine=dfa refuses rather than fall back (docs/spec/limits.md section 8.4)$NOTE_TAIL"
 fnotes note-decl  "$N_PREM
 $N_DECL"                                "$W_DECL"
+# [FLAG-DEMOTE] R-7 (lane flagtri): under a premul-table denial -- the
+# internal key by its lever, or written by the dial at --tune=-2 -- the
+# selector must read the deny set and NOT fire `drop-premul` (a no-op retry
+# whose note would claim a drop that never happened). note-decl above is the
+# control: undenied, the same pattern's premul note is there. Reaches
+# fit_premul_applies' xdeny read (sabotage S4569).
+fnotes note-decl-nopremul "$N_DECL"     "$W_DECL" --harness=no-premul-table
+fnotes note-decl-tune2    "$N_DECL"     "$W_DECL" --tune=-2
 # [RUN-POS-SET] K139: `drop-islands`' note, read off the low-cap build (the shipped
 # caps need a 1,000-word set; run_island_tests.sh section 11 reads the same note there).
 N_ISL="$NOTE_HEAD the VM's alternation islands -- each alternation tries its branches through the serial chain again instead of one trie dispatch (docs/spec/tuning.md section 2.20)$NOTE_TAIL"

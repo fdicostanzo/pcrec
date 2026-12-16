@@ -1133,7 +1133,7 @@ static const unsigned char *rb_pos_set(RbWalk *w, const Ast *a, int b)
  * concatenated with. The one leaf, asked where the walk turns a node into a
  * position: a lowered class (`rb_class_into`) and the `A_CTX` item
  * (`rb_ctx_item`), so the two lowerings of a one-character lookaround agree
- * (`x(?=[^\x00-\xff])y` under `byte`, with and without `-fno-ctx-node`). */
+ * (`x(?=[^\x00-\xff])y` under `byte`, with and without `--harness=no-ctx-node`). */
 static bool rb_never_pos(const unsigned char *p)
 {
     return rn_count(p) == 0;

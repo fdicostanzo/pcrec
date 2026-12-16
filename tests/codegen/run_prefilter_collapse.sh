@@ -1004,11 +1004,11 @@ sel_witness overflowed-prefilter -fno-prefilter-collapse -- '(1{0,30}?[^]abc][^a
 # families ([OPT-5] STEP 2's period-k edge will shrink even the (?:[a-z][0-9])
 # shapes — when a natural witness reappears or the route truly empties, this
 # row is the tripwire either way.
-# [START-LANDING] SL2 (abi 74, lane sltri): `-fno-start-landing` ADDED — the
+# [START-LANDING] SL2 (abi 74, lane sltri): `--harness=no-start-landing` ADDED — the
 # witness takes RECOVER's `landing` row by default, drops the reverse machine
 # and fits at 672,758 B (a FIT mover); the masked deny restores the reverse
 # pass and the route.
-sel_witness size-cap-retry   -fno-scan-edge -fno-start-landing -- '(a|b){1,30000}'
+sel_witness size-cap-retry   -fno-scan-edge --harness=no-start-landing -- '(a|b){1,30000}'
 # [CHECKERS] U3 step 3 the ninth route, `declined-lookaround-dfa`: reached
 # where the DFA hosts a lookaround (tuning.md §2.32 row 2, the default since
 # U3 step 4; its lever-keyed compile key retired at 4c). A main-body count

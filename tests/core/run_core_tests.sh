@@ -14,7 +14,8 @@
 # directory convention. This directory is not a second home for them.
 #
 # Usage: bash tests/core/run_core_tests.sh
-# Env: CC (resolved via cc_resolve.sh), LIBPCREC (default
+# Env: PCREC (the sibling pcrec-harness is the one run, so a sanitizer pair
+#   is instrumented, r245 F3), CC (resolved via cc_resolve.sh), LIBPCREC (default
 #   <root>/build/libpcrec.a — SAN-1 override), SANFLAGS (SAN-1, default
 #   empty), KEEP=1
 
@@ -461,7 +462,7 @@ fi
 # (f)'s island row, `(?<=ab)\bc` -e utf8 --ucp refused naming the island's
 # exclusion, is the island-exclusion section below (R10).
 # ---------------------------------------------------------------------------
-HARN="${PCREC_HARNESS:-$ROOT_DIR/build/pcrec-harness}"
+HARN="${PCREC_HARNESS:-$(dirname "${PCREC:-$ROOT_DIR/build/pcrec}")/pcrec-harness}"
 lever_rows=0
 while read -r lpat lwant; do   # PATTERN WANT (no pattern holds a space)
     [ -n "$lpat" ] || continue
@@ -799,7 +800,7 @@ k190=0
 while IFS='~' read -r kflags kpat knode kat; do
     [ -n "$kpat" ] || continue
     # shellcheck disable=SC2086  # kflags is a word list on purpose
-    kerr="$("$PUB" -p rx --features all --engine=dfa $kflags -o "$rf2/k190.c" --pattern "$kpat" 2>&1 >/dev/null | head -1)"
+    kerr="$("$ROOT_DIR/tests/lib/pcrec_lever" "$PUB" -p rx --features all --engine=dfa $kflags -o "$rf2/k190.c" --pattern "$kpat" 2>&1 >/dev/null | head -1)"
     case "$kerr" in
         *"$knode requires the VM engine, which --engine=dfa excludes (pattern offset $kat)"*) k190=$((k190 + 1)) ;;
         *) bad "K190: --engine=dfa $kflags '$kpat' must name $knode at $kat; got: $kerr" ;;
@@ -816,15 +817,15 @@ done <<'K190_ROWS'
 -e utf8~^(?:(\((?=.)[^()]*(?1)?\))(x(?1)y)){0}(?2)$~(?1)~18
 ~\Kbar~\K~0
 -fno-long-lookaround-dfa~(?<=foo)\Kbar~(?<=...)~0
--fno-ctx-node~^a(?<=a)b~(?<=...)~2
+--harness=no-ctx-node~^a(?<=a)b~(?<=...)~2
 K190_ROWS
 # The default artifact's RX_ENGINE_WHY reads the same predicate.
-kwhy() { "$PUB" -p rx --features all "$@" -o "$rf2/k190w.c" >/dev/null 2>&1 &&
+kwhy() { "$ROOT_DIR/tests/lib/pcrec_lever" "$PUB" -p rx --features all "$@" -o "$rf2/k190w.c" >/dev/null 2>&1 &&
          sed -n 's/^#define RX_ENGINE_WHY //p' "$rf2/k190w.h" "$rf2/k190w.c" | head -1; }
 [ "$(kwhy --pattern '(?<=foo)\Kbar')" = '"\\K at pattern offset 8"' ] && k190=$((k190 + 1)) ||
     bad "K190: RX_ENGINE_WHY of (?<=foo)\\Kbar is $(kwhy --pattern '(?<=foo)\Kbar'), want \\K at 8"
-[ "$(kwhy -fno-ctx-node --pattern '(?:(?<=a)|b(?R))c')" = '"(\?R) at pattern offset 11"' ] && k190=$((k190 + 1)) ||
-    bad "K190: RX_ENGINE_WHY of (?:(?<=a)|b(?R))c -fno-ctx-node is $(kwhy -fno-ctx-node --pattern '(?:(?<=a)|b(?R))c'), want (?R) at 11"
+[ "$(kwhy --harness=no-ctx-node --pattern '(?:(?<=a)|b(?R))c')" = '"(\?R) at pattern offset 11"' ] && k190=$((k190 + 1)) ||
+    bad "K190: RX_ENGINE_WHY of (?:(?<=a)|b(?R))c --harness=no-ctx-node is $(kwhy --harness=no-ctx-node --pattern '(?:(?<=a)|b(?R))c'), want (?R) at 11"
 [ "$k190" -eq 14 ] && ok "K190: 12 --engine=dfa refusals and 2 RX_ENGINE_WHY stamps name the node the DFA really excludes (9 witnesses, 3 controls)"
 
 echo

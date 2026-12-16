@@ -59,7 +59,7 @@
 | `root-minw` | the root minimum width; the row is present ONLY when it reached the analysis ceiling |
 | `rungs` | comma-joined rung kinds anywhere in the program (`cursor`, `frames-bounded`, `frames-unbounded`, `revdet`, `counter`), or `none` |
 | `strategies` | comma-joined strategy kinds (`possessive`, `backtracking`), or `none` |
-| `possessify` | `marked/total` source quantifiers, or EMPTY when `-fno-possessify` denied the pass |
+| `possessify` | `marked/total` source quantifiers, or EMPTY when the possessify denial (`tuning.md` §2.1) denied the pass |
 | `caps` | the capture-slot pair count (`<PREFIX>_NCAPS`) |
 | `step-budget` | the backtrack-resumption budget, or EMPTY under `--fno-step-budget` |
 | `resume-frames` | the stamped resume-frame capacity |
@@ -98,7 +98,7 @@
 <a id="s3-1-2"></a>
 #### 3.1.2 `prune-ceiling`
 
-<a id="s3-1-2-p1"></a>[3.1.2¶1] `prune-ceiling` uses the same three words as the artifact's own `<PREFIX>_VM_PRUNE_CEILING` stamp. The two are computed INDEPENDENTLY, so a consumer can compare them by equality. This row's `none` means `-fno-length-prune`; the stamp's `none` means no bound site was emitted. The two agree on every artifact that clamps, which is the population any check about them is scoped to.
+<a id="s3-1-2-p1"></a>[3.1.2¶1] `prune-ceiling` uses the same three words as the artifact's own `<PREFIX>_VM_PRUNE_CEILING` stamp. The two are computed INDEPENDENTLY, so a consumer can compare them by equality. This row's `none` means the length-prune denial (`tuning.md` §2.4); the stamp's `none` means no bound site was emitted. The two agree on every artifact that clamps, which is the population any check about them is scoped to.
 
 <a id="s3-2"></a>
 ### 3.2 `slots` — `family | slot | holds | note`

@@ -571,7 +571,7 @@ enum { TP_M2, TP_M1, TP_0, TP_P1, TP_P2 };
  * the scan edge's default for a fold pair stays its table, as it always
  * was. That measurement rules BOTH sites: a flip to the table deletes
  * `byte-fold-default`, a flip to the fold adds the scan site to it — one
- * row either way. `-fno-cls-fold` denies both (`CLSD_BYTE_FOLD`).
+ * row either way. `--harness=no-cls-fold` denies both (`CLSD_BYTE_FOLD`).
  * `byte-kit` fires at the size-leaning positions only where the kit is
  * SMALLER than the table its site would read (D139 item 1: `P_KIT_SMALLER`,
  * `P_P3_SMALLER`'s shape); `-fno-cls-kit` denies it. `byte-table` lists
@@ -846,20 +846,20 @@ unsigned pcrec_clskit_kit_lambda(void)
     return PLACE.kit_lambda;
 }
 
-/* The `ROWS` deny mask the public flags ask for: `-fno-cls-kit` denies
- * `byte-kit`, `-fno-cls-fold` both fold rows. The ONE mapping — every
- * caller of `pcrec_clskit_select` passes this, so a flag denies its row
- * wherever the table is read (D139 item 3). */
-static const uint64_t DENY_FLAG[CLSD_NDENY] = {
-    [CLSD_BYTE_KIT]  = PCREC_NO_CLS_KIT,
-    [CLSD_BYTE_FOLD] = PCREC_NO_CLS_FOLD,
+/* The `ROWS` deny mask the attempt's denials ask for: `-fno-cls-kit` denies
+ * `byte-kit`, the cls-fold denial (an internal key, [FLAG-DEMOTE]) both fold
+ * rows. The ONE mapping — every caller of `pcrec_clskit_select` passes this,
+ * so a denial removes its row wherever the table is read (D139 item 3). */
+static const struct { uint64_t flag; PcrecXKey xkey; } DENY_FLAG[CLSD_NDENY] = {
+    [CLSD_BYTE_KIT]  = { .flag = PCREC_NO_CLS_KIT, .xkey = NULL },
+    [CLSD_BYTE_FOLD] = { .flag = 0, .xkey = PCREC_XKEY(CLS_FOLD) },
 };
 
-unsigned pcrec_clskit_deny_of(uint64_t flags)
+unsigned pcrec_clskit_deny_of(PcrecDenies dn)
 {
     unsigned m = 0;
     for (int d = 0; d < CLSD_NDENY; d++)
-        if (DENY_FLAG[d] && pcrec_flags_has(flags, DENY_FLAG[d])) m |= 1u << d;
+        if (pcrec_denied(dn, DENY_FLAG[d].flag, DENY_FLAG[d].xkey)) m |= 1u << d;
     return m;
 }
 
@@ -887,7 +887,9 @@ size_t pcrec_clskit_byte_tests(ClsSite site, PcrecAxisCand *out, size_t cap)
         for (size_t q = 0; q < n; q++) seen = seen || !strcmp(out[q].name, name);
         if (seen) continue;
         out[n].name = name;
-        out[n].deny = DENY_FLAG[row->deny];
+        out[n].deny = DENY_FLAG[row->deny].flag;
+        out[n].xdeny = (PcrecXSet){ 0 };
+        pcrec_xset_add(&out[n].xdeny, DENY_FLAG[row->deny].xkey);
         n++;
     }
     return n;

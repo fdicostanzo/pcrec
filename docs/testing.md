@@ -65,7 +65,7 @@ of the eight.
 >   half — that the island fired where the stamp says, declined where
 >   `docs/spec/tuning.md` §2.20 says it must (including both directions of the
 >   measured narrow-width knee), allocated no slot, and left the declined
->   population byte-identical under `-fno-alt-island`. 24 checks, **0.5 s** —
+>   population byte-identical under `--harness=no-alt-island`. 24 checks, **0.5 s** —
 >   it compiles ~25 single artifacts and runs none of them, so it is one of the
 >   cheapest sections in the suite. Its `.rxt` corpus rides `test-corpus` like
 >   every other module's and is deliberately BLIND to the island, the axis
@@ -443,7 +443,7 @@ wave's history), and stage 2 adds three callees holding a backreference
 (fixed, varying, unbounded). Measured at stage 2 (2026-12-01): 1,406 patterns,
 20,108 cells, 20,108 agree, 0 pcrec-refuses, 492 both-refuse, 0 pcrec-only.
 
-**[ENG-BREP] (2026-08-16) — the D45 positive control needed `-fno-revdet`, and
+**[ENG-BREP] (2026-08-16) — the D45 positive control needed `--harness=no-revdet`, and
 that is D46's own scenario reached from the outside.** `run_gen_timeout_tests.sh`
 proves the compile budget FIRES by compiling a real artifact that must exceed
 it, and the artifact it used was `((a)|b){0,64}c` — slow because the VM emitter
@@ -461,13 +461,13 @@ apply to the three deny-family sections below.**
 
 MINIMUM-REMAINING-LENGTH pruning (K23's fix, D51 ruling 1) is NOT A RUNG. It
 is a bound emitted ON whichever rung a quantifier already took, so
-`-fno-length-prune` changes no rung, no slot and no capacity, and a denied
+`--harness=no-length-prune` changes no rung, no slot and no capacity, and a denied
 artifact is byte-for-byte the one pcrec emitted before MRL existed —
 `run_mrl_tests.sh` asserts exactly that over every pattern in the tree (701 of
 944 compilable ones carry no bound and are byte-identical). That is the
 strongest form of "the denied build is the ground truth" available in this
 project. It is also why the DENIAL LEAVES NO TRACE, including in the stamps:
-`<PREFIX>_VM_PRUNE_CEILING` reads `"none"` under `-fno-length-prune`, exactly
+`<PREFIX>_VM_PRUNE_CEILING` reads `"none"` under `--harness=no-length-prune`, exactly
 as it does for a bound-free pattern, because a stamp announcing the denial
 would destroy the byte-identity property it is there to support. The do-or-die
 is asserted by the ABSENCE of a bound in the artifact.
@@ -544,7 +544,7 @@ the measured fail counts).
 **[ENG-BREP] (2026-08-16) — an eleventh section, `test-rungselect`.** The
 REVERSE-DETERMINISTIC rung's suite, the same three-part shape as
 `test-possessify` one rung down the ladder, and everything said below about that
-section applies here with `-fno-revdet` in place of `-fno-possessify`. Two
+section applies here with `--harness=no-revdet` in place of `--harness=no-possessify`. Two
 things are specific to it and worth knowing before reading a failure.
 
 **Denying this rung falls to LITERAL REPLICATION, which is the ground truth in
@@ -568,7 +568,7 @@ possessification rung's `.rxt` corpus rides `test-corpus` like every other
 module's; the two scripts this section wraps check what a `.rxt` file
 structurally CANNOT. `run_possdiff.sh` is the row's primary validation
 instrument: it compiles the same pattern twice — once with the rewrite, once
-with `-fno-possessify` — links both artifacts into ONE translation unit, and
+with `--harness=no-possessify` — links both artifacts into ONE translation unit, and
 compares the span, every capture slot and the failure surface at every start
 position. Because the denied build is the shipped semantics rather than an
 approximation of them, a disagreement is a bug by construction. It carries a
@@ -577,7 +577,7 @@ artifacts and measured nothing, and fails saying so), and `--corpus` derives
 and additionally sweeps every `.rxt` corpus pattern the analysis gives a
 positive verdict on. `run_possessify_tests.sh` asserts the artifact's
 per-quantifier `<PREFIX>_VM_STRATS` stamp against the emitted machinery, D47.3's
-do-or-die (no artifact may stamp POSSESSIVE under `-fno-possessify`, checked
+do-or-die (no artifact may stamp POSSESSIVE under `--harness=no-possessify`, checked
 against the ARTIFACT and never against the flag having been passed), and the
 BYTE-IDENTITY gate: every corpus pattern with zero positive verdicts must emit
 identical C with the pass on and off. Both scripts also join the `make
@@ -3930,7 +3930,7 @@ to the spec->dump sweep, neither a gap: `RX_DFA_TABLE`'s `"mixed"`/
 machine's own per-machine choice, never a value this dump's per-machine
 `table` axis could select on its own; three of the nine bit constants
 (`_RUNG_CURSOR`/`_FRAMES_BOUNDED`/`_FRAMES_UNBOUNDED`) have no individual
-`-fno-*` deny flag at all (only `-fno-revdet`/`-fno-counter` address a
+`-fno-*` deny flag at all (only `--harness=no-revdet`/`--harness=no-counter` address a
 rung of their own — `src/gen/CLAUDE.md`'s `[ENG-BREP]` rung-ladder
 section), so no axis in this dump can ever carry them.
 
@@ -3953,7 +3953,7 @@ no subject sweep).
 
 **Sabotage validation** (2026-08-28, scratchpad only, never committed),
 one per direction — three at the check's landing, a fourth from [OPT-K]:
-- A scratch copy of `tuning.md` with `-fno-counter`'s `(bit 6)` heading
+- A scratch copy of `tuning.md` with `--harness=no-counter`'s `(bit 6)` heading
   deleted, run via `TUNING=<scratch> bash tests/registry/
   axes_registry_check.sh`, fires exactly one named failure —
   `[counter/counter] bit 6 has no '(bit 6)' heading anywhere in
@@ -4052,6 +4052,16 @@ check BY CONVENTION, and before this row only 4 of the 13 documented axes
 
 ### The answer-identity sweep (`tests/axes/run_axes.sh`)
 
+[FLAG-DEMOTE] (D195, 2026-12-15): twenty denials are internal keys, not
+`flags` bits (`PCREC_XAXIS` rows of `src/core/axes.def`). Their arms are
+`--harness=no-<axis>` levers run on `build/pcrec-harness` (the INTERNAL_ARMS
+runner, derived from those rows; `tests/axes/xaxis_manifest.tsv` pins the
+set). A test that passes a lever goes through the lever rule
+(`tests/lib/lever_bin.sh`: `pcrec_run`, `tests/lib/pcrec_lever`); a check
+that the shipped binary REFUSES a lever calls `build/pcrec` directly. Bit
+45's alias (`-fno-req-set-lead`) is gone; its deny is
+`--memfn=no-pres-set-lead`.
+
 Sweeps the WHOLE `.rxt` corpus over every bit-flag axis (12, derived live
 from `lib/pcrec.h`'s `PCREC_BIT(N)` constants and `cli/main.c`'s flag-parsing
 loop — never hand-copied, cross-checked against `tuning.md` §2's own
@@ -4109,7 +4119,7 @@ never documented as possible, always a failure).
 `run_axes.sh` does the axis-specific half: `REFUSAL_PATTERN` is a per-flag
 substring lookup — verified live against the shipped `pcrec_ctx_fail` text, never
 guessed — that decides whether a REFUSED case names THIS axis's own
-documented limit (`"would replicate its body"` for `-fno-counter`'s
+documented limit (`"would replicate its body"` for `--harness=no-counter`'s
 replication cap; `"-fprefilter requires the VM engine"` for `-fprefilter`'s
 force-refusal; `"requires the VM engine"`, the shared phrasing every
 `select_engine.c` do-or-die refusal under `--engine=dfa` uses, for the
@@ -4126,8 +4136,8 @@ uses, so an axis with no entry treats any refusal as worth investigating.
 
 | axis | shape | reclassified as |
 |---|---|---|
-| `-fno-counter` | 228 LOST, all `tests/counterk/counterk.rxt` (the above-replication-cap patterns, `docs/spec/tuning.md` §2.3: "the cap is what refuses it") | REFUSED-DOCUMENTED |
-| `-fno-length-prune` | 24 MISMATCH, all axis `trc=124` (the K23 ambiguous-decomposition patterns are intractable without pruning) | BUDGET |
+| `--harness=no-counter` | 228 LOST, all `tests/counterk/counterk.rxt` (the above-replication-cap patterns, `docs/spec/tuning.md` §2.3: "the cap is what refuses it") | REFUSED-DOCUMENTED |
+| `--harness=no-length-prune` | 24 MISMATCH, all axis `trc=124` (the K23 ambiguous-decomposition patterns are intractable without pruning) | BUDGET |
 | `-fno-prefilter` | 2 MISMATCH, same `trc=124` shape on the same K23 patterns | BUDGET |
 | `-fprefilter` | 13,242 LOST (the documented force-refusal on every DFA-selected pattern) + 2 MISMATCH in `tests/harness/giveup.rxt` (default gives up steps/frames, the forced prefilter answers nomatch) | REFUSED-DOCUMENTED + BUDGET |
 
@@ -4142,12 +4152,12 @@ line. Before it such a case wrote no dump row and read as an unnamed
 `lost-other` (pflost_report.md: `ab\Gcd` under `-fprefilter`).
 
 **The oracle cross-check**: one DFA-side answer-identity axis
-(`-fno-premul-table`, bit 15) is additionally run through
+(`--harness=no-premul-table`, bit 15) is additionally run through
 `tests/registry/run_pc4.sh` — PC-4, the tree's only LIVE libpcre2
 match-semantics differential — via a one-line wrapper that prepends the
 flag to every `pcrec` invocation. PC-4's own pattern space is capture-free
 (compiles to the pure DFA engine), which is exactly the population
-`-fno-premul-table` touches, and its own pinned population (273 patterns,
+`--harness=no-premul-table` touches, and its own pinned population (273 patterns,
 232 accepted, 62,872 cells) is asserted 0-failure under both the plain and
 the denied build — a control whose ground truth is external, so a bug
 that broke default AND denied identically (which a default-vs-axis
@@ -4155,9 +4165,9 @@ comparison alone cannot see) would still be caught here.
 
 **Detect demonstration** (docs/dev/learnings.md §3): `premul_val`
 (`src/gen/emit_dfa.c:1521`), the identity function on the indexed-table
-form `-fno-premul-table` selects, was changed to `st + 1` in a scratch copy
+form `--harness=no-premul-table` selects, was changed to `st + 1` in a scratch copy
 outside this worktree (never `src/`, never committed). Rebuilt, pointed
-`run_axes.sh` at the sabotaged binary for the `-fno-premul-table` axis
+`run_axes.sh` at the sabotaged binary for the `--harness=no-premul-table` axis
 alone against `tests/base/alternation.rxt`: **22 of 26 cases MISMATCH**,
 each named individually (span and capture-slot divergences both), e.g.
 line 38: default `match 0 2 0 1`, sabotaged axis `nomatch`. Full transcript
@@ -4283,7 +4293,7 @@ forcing the wider population rather than needing a hand-picked cell.
 entries, over the 65,535-entry premultiplication bound; reverse machine
 premultiplied — both sides of the bound in one artifact).
 `RX_DFA_TABLE "indexed"` <- `(?:[a-z]+)@(?:[a-z]+)` with
-`-fno-premul-table` (§2.13's own deny flag forces the indexed form
+`--harness=no-premul-table` (§2.13's own deny flag forces the indexed form
 directly — the corpus-gap witness §2.13 predicts a compiler-axis
 controllability lever should be able to reach).
 
@@ -5521,7 +5531,7 @@ the sweep at non-default options, so the tool gained: a sixth stream
 at the arm's options on both sides, plus a per-side DIFFER count against the
 base, held to a pinned floor); `--arms start` (every pinned arm: the
 start-family deny arms at byte and utf8, plain `-e utf8`, `-i`, a null arm
-that must read 0, and `-fno-end-window` at utf8 an asserted EXACT 0);
+that must read 0, and `--harness=no-end-window` at utf8 an asserted EXACT 0);
 `--patterns-file`, `--no-corpus`, `--every` and `--streams`; a `cflags`
 pass-through in the `git archive` builds; and `--trace`, which builds both
 sides `-DPCREC_CAND_TRACE` and compares each pattern's selection records
@@ -5718,8 +5728,8 @@ change (tests/registry/CLAUDE.md "[decfbB5]"; `run_registry_tests.sh`'s
 
 `tests/endmark/run_b3_checks.sh`: the match-end mark on `rev-end`
 (`docs/design/endmark.md` §R). The answer net (`b3_rows.rxt`, every cell from
-libpcre2 10.46) under the default, `-fno-anchored-dfa` and
-`-fno-rev-end-onewalk` arms; the per-form witnesses; the probe census
+libpcre2 10.46) under the default, `--harness=no-anchored-dfa` and
+`--harness=no-rev-end-onewalk` arms; the per-form witnesses; the probe census
 (`b3_census.tsv`, 266 rows) with LITERAL population floors per form and per
 `mark_prio` value; gates G1-G4 per artifact with a named exemption list
 (`[^c]{0,4}?$`, `[^c]{0,4}$`; G3: `[^\n]*\n?$`, whose tagged machine carries

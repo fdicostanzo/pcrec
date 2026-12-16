@@ -186,7 +186,7 @@ for row in "${MANIFEST[@]}"; do
     # fixed-width or one-character row (`foo\B`, `[0-9]{3}\z`) recovers its
     # start without the REVERSE machine whose edges it counts, so both new
     # RECOVER rows are denied too (byte-identical where they do not apply).
-    if ! pcrec_run "$PCREC" -p rx --features all -fcomments $COVER_DENY -fno-rev-end -fno-start-width -fno-start-landing -o "$TMP/a.c" --pattern "$pat" >"$TMP/err" 2>&1; then
+    if ! pcrec_run "$PCREC" -p rx --features all -fcomments $COVER_DENY -fno-rev-end --harness=no-start-width --harness=no-start-landing -o "$TMP/a.c" --pattern "$pat" >"$TMP/err" 2>&1; then
         bad "'$pat' failed to compile: $(head -1 "$TMP/err")"
         continue
     fi
@@ -338,7 +338,7 @@ fi
 # END-view-only members on a machine whose walk ENDS at `n` (forward and
 # anchored, never reverse), and a chain whose head is a view target, trimmed
 # one link. Each row below is `pattern|forward reverse anchored` edge counts,
-# measured on the landing tree; under `-fno-view-edge` every count must be 0
+# measured on the landing tree; under `--harness=no-view-edge` every count must be 0
 # (none of these machines has a view-free chain); every row is compiled under
 # `-fno-rev-end` ([OPT-REVEND]: an end-pinned pattern's default artifact has
 # no forward machine). What each row pins:
@@ -364,8 +364,8 @@ for row in "${VEDGE[@]}"; do
         bad "STALE [OPT-VEDGE] ROW: '$pat' is no longer a 'pattern' line under tests/"
         continue
     fi
-    for deny in "" -fno-view-edge; do
-        if ! pcrec_run "$PCREC" -p rx --features all -fcomments $COVER_DENY -fno-rev-end -fno-start-width -fno-start-landing $deny -o "$TMP/v.c" --pattern "$pat" >"$TMP/err" 2>&1; then
+    for deny in "" --harness=no-view-edge; do
+        if ! pcrec_run "$PCREC" -p rx --features all -fcomments $COVER_DENY -fno-rev-end --harness=no-start-width --harness=no-start-landing $deny -o "$TMP/v.c" --pattern "$pat" >"$TMP/err" 2>&1; then
             bad "'$pat' $deny failed to compile: $(head -1 "$TMP/err")"
             continue
         fi

@@ -353,7 +353,7 @@ fi
 edge_diff vowels --tune=-2 -fno-cls-kit kit bitmap 'x[aeiou]{5,30}y' "xaeiouay" "zzxaaaaaey"
 edge_diff vowels-m1 --tune=-1 -fno-cls-kit kit bitmap 'x[aeiou]{5,30}y' "xaeiouay" "zzxaaaaaey"
 edge_diff hex --tune=-2 -fno-cls-kit kit bitmap '[0-9a-fA-F]{0,16}g' "0aF9g" "ffffffffffffffffffg"
-edge_diff fold --tune=-2 -fno-cls-fold fold kit '(?i)xa{3,30}b' "xAaAb" "zXaaaaAB"
+edge_diff fold --tune=-2 --harness=no-cls-fold fold kit '(?i)xa{3,30}b' "xAaAb" "zXaaaaAB"
 edge_diff utf8 "--tune=-2 -e utf8" -fno-cls-kit kit bitmap 'x[aeiou]{5,30}y' "xaeiouay" "zzxaaaaaey"
 [ "$ecells" -ge 5000 ] && ok "[edge-diff] population $ecells search cells (floor 5,000)" \
     || bad "[edge-diff] population $ecells search cells, under the 5,000 floor — the sweep reached too little"

@@ -4,7 +4,7 @@
 #
 # RE-AIMED 2026-10-12 (lane b3build, D164 B3, docs/design/endmark.md §R.7.3):
 # detectors: run_rev_end.sh's F0 tie witness (`\s+$` under
-# -fno-rev-end-onewalk) and the F2 state-dependent `(?:\s+|x\s*?)$`, both of
+# --harness=no-rev-end-onewalk) and the F2 state-dependent `(?:\s+|x\s*?)$`, both of
 # which expect the anchored arm. Reach: the latter's mark_prio.
 SAB_ID='S772-verify-at-loses-endset'
 SAB_FILE='src/gen/emit_dfa.c'

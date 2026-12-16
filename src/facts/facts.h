@@ -482,7 +482,7 @@ typedef enum { PF_CORE = 0, PF_DERIVED } PfKind;
 
 /* One id per `facts.def` row, in row order. */
 typedef enum {
-#define PF_FACT(ID, name, epoch, kind, deny, owner, depends) PF_##ID,
+#define PF_FACT(ID, name, epoch, kind, deny, owner, depends, xdeny) PF_##ID,
 #include "facts/facts.def"
     PF_NFACTS
 } PfFactId;
@@ -578,6 +578,9 @@ typedef struct {
      * leaves `status` to `code`. Last, so a positional `PfWhy` stays as it
      * was. */
     unsigned char arms;
+    /* [FLAG-DEMOTE] the internal key that denied the fact (NULL: none, or a
+     * public bit did: `deny`). Last, for `arms`' reason. */
+    PcrecXKey     xdeny;
 } PfWhy;
 
 typedef struct {
@@ -610,7 +613,7 @@ typedef struct {
      * (some group is not dead, fixcap_design.md section 2.3). */
     GroupOffsets group_offsets;
     /* [OPT-ANCHOR-VM] E2 core: `PCREC_SANCH_*`; `PCREC_SANCH_NONE` under
-     * `-fno-vm-anchor-bound`, deliberately indistinguishable from "nothing to
+     * `--harness=no-vm-anchor-bound`, deliberately indistinguishable from "nothing to
      * bound". The VM bounds its attempt loop on it; the DFA asserts its own,
      * independently derived answer agrees in the sound direction. */
     int       start_anchor;
@@ -621,13 +624,13 @@ typedef struct {
      * satisfies; no deny of its own (the reader rows carry theirs). */
     int       end_pin;
     /* [OPT-ENDWIN] E2 core: the end-anchor start window in BYTES, or -1 where
-     * the analysis declines; -1 under `-fno-end-window`. Both emitters. Since
+     * the analysis declines; -1 under `--harness=no-end-window`. Both emitters. Since
      * [OPT-REVEND] L1 a READER of `end_pin` (the width and the encoding over
      * the pin), so the two cannot drift. */
     long long end_window;
     /* D164 B3 E2 derived: the end mark's tails and whether lowering them
      * completes the pin (`EndMark`). No deny of its own: the reader row's
-     * deny (`-fno-rev-end-onewalk`) never empties the fact. */
+     * deny (`--harness=no-rev-end-onewalk`) never empties the fact. */
     EndMark   end_mark;
     /* [K65] E2 core: the whole necessary set; empty under `-fno-req-byte`. */
     ReqSet    req_set;

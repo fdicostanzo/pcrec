@@ -1018,7 +1018,7 @@ test-possessify: all
 # [ENG-BREP] The REVERSE-DETERMINISTIC rung's two non-.rxt suites, the same
 # shape as test-possessify one rung up. Its .rxt corpus rides test-corpus like
 # every other module's; these two check what a .rxt file structurally cannot —
-# that the rung build and the -fno-revdet (replication = ground truth) build
+# that the rung build and the --harness=no-revdet (replication = ground truth) build
 # AGREE over a subject sweep (run_rungdiff.sh, the row's PRIMARY validation
 # instrument), and that the rung was selected where the artifact's stamp says
 # and nowhere when denied (run_rungselect_tests.sh).
@@ -1029,8 +1029,8 @@ test-rungselect: all
 	    'bash tests/rungselect/run_rungselect_tests.sh'
 
 # [ENG-BREP] The COUNTER rung's differential, the third member of the deny
-# family's suite set and the same shape as the two above. `-fno-counter` is the
-# ground truth for the same reason `-fno-revdet` is one rung up: denying the
+# family's suite set and the same shape as the two above. `--harness=no-counter` is the
+# ground truth for the same reason `--harness=no-revdet` is one rung up: denying the
 # rung leaves the quantifier on FRAMES, which for a bounded repeat is literal
 # replication -- what ships today.
 #
@@ -1050,7 +1050,7 @@ test-counterk: all
 # it is the half of this directory that was written from the promise rather
 # than from the code.
 #
-# `-fno-length-prune` is the ground truth for a REASON the three above do not
+# `--harness=no-length-prune` is the ground truth for a REASON the three above do not
 # have: MRL is not a rung, it is a bound emitted ON whichever rung a
 # quantifier already took, so denying it changes no rung, no slot and no
 # capacity -- an artifact built with it is byte-for-byte the one pcrec emitted
@@ -1084,7 +1084,7 @@ test-prefilter: all
 # construction, since the axis is answer-identity-preserving. This section is
 # the structural half: the island fired where the stamp says it did, declined
 # where docs/spec/tuning.md §2.20 says it must, allocated no slot, and left
-# the declined population byte-identical under -fno-alt-island. See
+# the declined population byte-identical under --harness=no-alt-island. See
 # tests/island/CLAUDE.md for why the "one island, not one per factored run"
 # assertion is the load-bearing one.
 test-island: all
@@ -1114,7 +1114,7 @@ test-altcls: all
 # one that matters most: §4's hazard — the prefilter answers for the UNCUT
 # language, so its span END is not a bound on a cut match's end — lives in the
 # DIFFERENCE between the default hybrid and `--engine=vm`, and a suite that ran
-# only one of them would not see it. It also carries the `-fno-possessify` arm
+# only one of them would not see it. It also carries the `--harness=no-possessify` arm
 # (the only place sabotage S92 can be red) and the discharge differential (the
 # only thing that checks "changes no answer" for a rewrite that changes which
 # ENGINE a pattern gets).

@@ -50,8 +50,8 @@
 #       built to prove RX_DFA_TABLE "mixed" is reachable, but the artifact
 #       stamps RX_DFA_TABLE "indexed" instead — "mixed" is a form nobody
 #       can reach on this tree
-#     census: SYNTHETIC WITNESS '(?:[a-z]+)@(?:[a-z]+)' (flags: -fno-premul-table) for RX_DFA_TABLE "indexed"...
-#       synthetic-only: RX_DFA_TABLE "indexed" <- '(?:[a-z]+)@(?:[a-z]+)' (flags: -fno-premul-table)
+#     census: SYNTHETIC WITNESS '(?:[a-z]+)@(?:[a-z]+)' (flags: --harness=no-premul-table) for RX_DFA_TABLE "indexed"...
+#       synthetic-only: RX_DFA_TABLE "indexed" <- '(?:[a-z]+)@(?:[a-z]+)' (flags: --harness=no-premul-table)
 #     FAIL: census: 'D:RX_DFA_TABLE=mixed' has ZERO population (corpus AND
 #       no synthetic witness) — a form nobody can reach, or the spec lists
 #       a value nothing produces any more
@@ -439,7 +439,7 @@ floor_check "V:RX_VM_CLS_FOLDS=>0"            12
 #     first run of this script found — not documented as a likely gap
 #     anywhere, which is exactly why the completeness loop below exists
 #     rather than a hand-picked list of "the ones we expect to be empty".
-#     `-fno-premul-table` (§2.13's own deny flag) is the direct witness: it
+#     `--harness=no-premul-table` (§2.13's own test lever) is the direct witness: it
 #     forces the indexed form on ANY DFA-containing pattern.
 #
 # declare -A SYN_OK tracks which values a synthetic witness actually
@@ -460,6 +460,7 @@ synthetic_table_witness() {   # synthetic_table_witness <pattern> <extra-flags> 
     fi
     echo "census: SYNTHETIC WITNESS '$pat' (flags: ${flags:-none}) for RX_DFA_TABLE \"$want\"..."
     local wart="$WORKDIR/witness_$want.c"
+    # a --harness= lever runs the harness binary (beside $PCREC, same sources)
     # shellcheck disable=SC2086
     if ! pcrec_run "$PCREC" -p rx --no-captures $flags -o "$wart" --pattern "$pat" >/dev/null 2>&1; then
         bad "synthetic witness '$pat' (flags: ${flags:-none}) failed to compile at all — the witness itself is broken, not merely unreachable"
@@ -475,7 +476,7 @@ synthetic_table_witness() {   # synthetic_table_witness <pattern> <extra-flags> 
 }
 
 synthetic_table_witness '[01]*1[01]{13}' '' 'mixed'
-synthetic_table_witness '(?:[a-z]+)@(?:[a-z]+)' '-fno-premul-table' 'indexed'
+synthetic_table_witness '(?:[a-z]+)@(?:[a-z]+)' '--harness=no-premul-table' 'indexed'
 
 # Every OTHER §6.3 value is asserted to have EITHER a corpus floor above OR
 # a synthetic witness — checked here so a value dropped from BOTH lists

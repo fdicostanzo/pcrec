@@ -135,6 +135,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 # [K37] every compiler call below is bounded by `$TIMEOUT_BIN`.
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"
+. "$ROOT_DIR/tests/lib/gen_timeout.sh"   # [K37] pcrec_run (its lever rule runs a --harness= call on pcrec-harness)
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 # The build directory the binary was linked in (a path computation, not an
 # invocation): its `obj/` is what the link assertion reads, and its parent is
@@ -289,19 +290,29 @@ fi
 
 # 4. why-truthfulness, over every deny flag axes.def spells.
 TUNING="$TREE/docs/spec/tuning.md"
-grep -oE '^PCREC_AXIS\([A-Z_0-9]+, *"-fno-[a-z0-9-]+"' "$TREE/src/core/axes.def" |
-    grep -oE '"-fno-[a-z0-9-]+"' | tr -d '"' > "$WORKDIR/denyflags"
+# [FLAG-DEMOTE] (flag_demote_map.md 6.1, rev 2.1 G10) plus every demoted
+# axis's lever (`PCREC_XAXIS` rows), run on pcrec-harness and joined to its
+# tuning.md section by the AXIS NAME (`### 2.N <axis> (internal key x<n>)`).
+{ grep -oE '^PCREC_AXIS\([A-Z_0-9]+, *"-fno-[a-z0-9-]+"' "$TREE/src/core/axes.def" |
+    grep -oE '"-fno-[a-z0-9-]+"' | tr -d '"'
+  grep -oE '^PCREC_XAXIS\( *[0-9]+ *, *[A-Z_0-9]+ *, *"--harness=no-[a-z0-9-]+"' "$TREE/src/core/axes.def" |
+    grep -oE '"--harness=no-[a-z0-9-]+"' | tr -d '"'
+} > "$WORKDIR/denyflags"
 nflags="$(wc -l < "$WORKDIR/denyflags" | tr -d ' ')"
 nclaim=0; wbad=""
 while read -r flag; do
     # The flag's own `### 2.N` section, and in it the "Facts emptied" line.
-    want="$(awk -v f="\`$flag\`" '
+    case "$flag" in
+        (--harness=no-*) hkey="${flag#--harness=no-} (internal key" ;;
+        (*) hkey="\`$flag\`" ;;
+    esac
+    want="$(awk -v f="$hkey" '
         /^### / { insec = (index($0, f) > 0); next }
         insec && /^(<a id="[^"]*"><\/a>\[[^]]*\] )?\*\*Facts emptied\*\*/ {
             line = $0; sub(/^.*\): */, "", line); gsub(/[`.,]/, " ", line); print line }' "$TUNING" |
         tr ' ' '\n' | grep -v '^$' | LC_ALL=C sort -u | tr '\n' ' ')"
     [ -n "$want" ] && nclaim=$((nclaim + 1))
-    if ! "$TIMEOUT_BIN" 120 "$PCREC" --emit-facts "$flag" --pattern "$LISTPAT" > "$WORKDIR/lw" 2> "$WORKDIR/lw.err"; then
+    if ! pcrec_run "$PCREC" --emit-facts "$flag" --pattern "$LISTPAT" > "$WORKDIR/lw" 2> "$WORKDIR/lw.err"; then
         wbad="$wbad $flag: refused ($(head -1 "$WORKDIR/lw.err"));"
         continue
     fi
@@ -328,8 +339,8 @@ nstamp=0; dbad=""
 for spec in "dfa|/user|/users|" "hybrid|(a|b)+c|" "vm|(a|b)+\\1c|--features all --engine=vm"; do
     what="${spec%%|*}"; rest="${spec#*|}"; pat="${rest%|*}"; extra="${rest##*|}"
     # shellcheck disable=SC2086
-    if ! "$TIMEOUT_BIN" 120 "$PCREC" -p rx -o - $extra --pattern "$pat" > "$WORKDIR/d.c" 2>/dev/null ||
-       ! "$TIMEOUT_BIN" 120 "$PCREC" $extra --emit-facts --pattern "$pat" > "$WORKDIR/d.l" 2>/dev/null; then
+    if ! "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -o - $extra --pattern "$pat" > "$WORKDIR/d.c" 2>/dev/null ||
+       ! "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" $extra --emit-facts --pattern "$pat" > "$WORKDIR/d.l" 2>/dev/null; then
         dbad="$dbad $what: '$pat' did not compile;"; continue
     fi
     grep -E '^#define (RX_|PCREC_FEATURE_)[A-Za-z0-9_]+' "$WORKDIR/d.c" |
@@ -512,8 +523,8 @@ while IFS=$'\t' read -r _ xf pat wroute wwalk wpin; do
     nwit3=$((nwit3 + 1))
     [ "$xf" = - ] && xf=""
     # shellcheck disable=SC2086
-    if ! "$TIMEOUT_BIN" 120 "$PCREC" --features all $xf -p rx -o - --pattern "$pat" > "$WORKDIR/e3.c" 2>/dev/null ||
-       ! "$TIMEOUT_BIN" 120 "$PCREC" --features all $xf --emit-facts --pattern "$pat" > "$WORKDIR/e3.l" 2> "$WORKDIR/e3.err"; then
+    if ! "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" --features all $xf -p rx -o - --pattern "$pat" > "$WORKDIR/e3.c" 2>/dev/null ||
+       ! "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" --features all $xf --emit-facts --pattern "$pat" > "$WORKDIR/e3.l" 2> "$WORKDIR/e3.err"; then
         e3bad="$e3bad '$pat': refused;"; continue
     fi
     route="$(sed -n 's/^#define RX_DFA_SCAN "\(.*\)"$/\1/p' "$WORKDIR/e3.c")"
@@ -909,7 +920,9 @@ rbad=""; nrw=0
 rget() { # rget <bin> <arm-or-flag-or-empty> <pattern> <fact> -> "value<TAB>why" (byte)
     local arm=()   # an arm name is a --harness=restore= arm; a `-f...` is a compiler flag
     case "$2" in "") ;; -*) read -ra arm <<< "$2" ;; *) arm=("--harness=restore=$2") ;; esac   # flags split on spaces
-    "$TIMEOUT_BIN" 120 "$1" --features all "${arm[@]}" --emit-facts --pattern "$3" > "$WORKDIR/rp.l" 2> "$WORKDIR/rp.err" ||
+    # the lever rule (tests/lib/lever_bin.sh): a `--harness=` flag in a `-f...`
+    # cell (a D195 internal key, e.g. --harness=no-ctx-node) runs on pcrec-harness
+    "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$1" --features all "${arm[@]}" --emit-facts --pattern "$3" > "$WORKDIR/rp.l" 2> "$WORKDIR/rp.err" ||
         { printf 'REFUSED\t%s\n' "$(head -1 "$WORKDIR/rp.err")"; return; }
     sect "$WORKDIR/rp.l" facts | grep -F "$(printf 'encoding=byte\t')" | arow "$4" /dev/stdin > "$WORKDIR/rp.r"
     printf '%s\t%s\n' "$(col value < "$WORKDIR/rp.r")" "$(col why < "$WORKDIR/rp.r")"
@@ -967,11 +980,11 @@ fi
 #     lookahead's bytes, `barbaz` at K 0 (at L1 it stayed `bar`);
 #   - W-D1 `foo(?=bar)baz`, W-D2 `(?<=ab)(?<=cb)c`, W-D8 `x[^\x00-\xff]y`
 #     and W-D9 `x(?=[^\x00-\xff])y` (the empty position as an `A_CTX` item,
-#     r55 C; under `-fno-ctx-node` too) list `dead` (`dead` ranks above
+#     r55 C; under `--harness=no-ctx-node` too) list `dead` (`dead` ranks above
 #     `harness:`); W-D3, W-D4, W-D5, W-D6 and
 #     W-D7 (the contradiction is optional, one branch, negated, repeated zero
 #     times; W-T1's live pattern) do NOT;
-#   - the run is equal with and without `-fno-ctx-node` where the lowering
+#   - the run is equal with and without `--harness=no-ctx-node` where the lowering
 #     can differ (`a(?=b)[bc]`, `ab[xy](?=(?<=x)y)[xy]`: the item is the
 #     lookaround's body or its context node, one answer, §14.4 L1 Tests).
 # span arms L3 (span_arms.md §14.4 L3, BACK): a left guard standing at the
@@ -1097,7 +1110,7 @@ p	-	(?<=ab)(?<=cb)c	req_whole_run	none	dead
 p	--engine=vm	(?<=ab)(?<=cb)c	req_whole_run	6263	dead
 p	-	x[^\x00-\xff]y	req_whole_run	none	dead
 p	-	x(?=[^\x00-\xff])y	req_whole_run	7879	dead
-p	-fno-ctx-node	x(?=[^\x00-\xff])y	req_whole_run	7879	dead
+p	--harness=no-ctx-node	x(?=[^\x00-\xff])y	req_whole_run	7879	dead
 h	look	x(?=[^\x00-\xff])y	req_whole_run	7879	harness:look
 p	-	y(?=q)[pq].e(?=e)[ae]	req_set	101,113,121	-
 h	tie	y(?=q)[pq].e(?=e)[ae]	req_set	101,113,121	-
@@ -1206,20 +1219,20 @@ LKEOF
     for pat in 'a(?=b)[bc]' 'ab[xy](?=(?<=x)y)[xy]'; do
         nlk=$((nlk + 1))
         for side in on off; do
-            fl=(); [ "$side" = off ] && fl=(-fno-ctx-node)
-            "$TIMEOUT_BIN" 120 "$PCREC" --features all "${fl[@]}" --emit-facts --pattern "$pat" > "$WORKDIR/lk.l" 2> /dev/null ||
+            fl=(); [ "$side" = off ] && fl=(--harness=no-ctx-node)
+            "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" --features all "${fl[@]}" --emit-facts --pattern "$pat" > "$WORKDIR/lk.l" 2> /dev/null ||
                 { lbad="$lbad '$pat' refused ($side);"; continue; }
             sect "$WORKDIR/lk.l" facts | grep -F "$(printf 'encoding=byte\t')" | arow req_whole_run /dev/stdin | col value > "$WORKDIR/lk.$side"
         done
         cmp -s "$WORKDIR/lk.on" "$WORKDIR/lk.off" && [ -s "$WORKDIR/lk.on" ] && ! grep -qx none "$WORKDIR/lk.on" ||
-            lbad="$lbad '$pat' run [$(cat "$WORKDIR/lk.on")] with the context node, [$(cat "$WORKDIR/lk.off")] under -fno-ctx-node;"
+            lbad="$lbad '$pat' run [$(cat "$WORKDIR/lk.on")] with the context node, [$(cat "$WORKDIR/lk.off")] under --harness=no-ctx-node;"
     done
 fi
 echo "REACH: $nlk [facts-look] listing cell(s)"
 if [ "$nlk" -eq 0 ] || [ -n "$lbad" ]; then
     bad "[facts-look] the lookaround item's listing is wrong:${lbad:- no cell was read}"
 else
-    ok "[facts-look] $nlk cells: a lookaround narrows the run and joins the set, --harness=restore=look restores the unit, dead is listed exactly where no attempt can match, and the run is the same under -fno-ctx-node"
+    ok "[facts-look] $nlk cells: a lookaround narrows the run and joins the set, --harness=restore=look restores the unit, dead is listed exactly where no attempt can match, and the run is the same under --harness=no-ctx-node"
 fi
 
 # [REPEAT-RUN] the lever's REACH on a `.rxt` FILE compile (sar1mrg pairb,

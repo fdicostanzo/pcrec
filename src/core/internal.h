@@ -189,6 +189,84 @@ typedef struct PcrecMeasInherit PcrecMeasInherit;
  * every reader (no run index of its own to disagree), so the lever compiles
  * every pattern; pcrec's own pick (`req_byte`) stays rightmost. Off on every
  * shipped compile. */
+/* [FLAG-DEMOTE] THE INTERNAL DENY KEYS (D195; docs/design/flag_demote_map.md
+ * 1.0-1.1). A mechanism whose denial is a TEST-ONLY lever has no bit in the
+ * public `pcrec_options.flags` word: its key is the ADDRESS of its
+ * `PCREC_XAXIS` row in core/axes.def (`PCREC_XKEY(NAME)`), and a set of
+ * such keys is a one-member struct. A pointer cannot be OR-ed into, AND-ed
+ * with or passed as a `uint64_t`, and a struct cannot meet the word at all,
+ * so an internal key cannot reach a public-bit primitive: the compiler
+ * refuses the mix (comparisons and positional-table brace elision only
+ * under `make strict`; map rev 2.1 G1/G3). The table is defined ONCE, with
+ * external linkage, in src/core/compile.c; the primitives index by the
+ * row's `n`, never by address arithmetic (G5). */
+/* FLAG-ACCESS-BEGIN (the internal key set; tests/core/flag_access_check.py) */
+struct PcrecXAxis {
+    unsigned    n;       /* the key's index: `x<n>` */
+    const char *name;    /* the axis NAME, `PREMUL_TABLE` */
+    const char *macro;   /* `PCREC_XKEY(NAME)`, the listing's deny_macro cell */
+    const char *lever;   /* "--harness=no-<axis>", the one home of the spelling */
+    int         defst;   /* PCREC_AXIS_DEFAULT_ON/_OFF */
+};
+typedef const struct PcrecXAxis *PcrecXKey;   /* NULL: no key */
+typedef struct { uint32_t xbits; } PcrecXSet; /* a set of internal keys */
+enum {
+#define PCREC_AXIS(dm, df, fm, ff, defst)
+#define PCREC_XAXIS(n, NAME, lever, defst) PCREC_XI_##NAME = (n),
+#include "core/axes.def"
+    PCREC_XI_UNUSED_
+};
+enum {
+    PCREC_XI_COUNT = 0   /* the row count, by construction */
+#define PCREC_AXIS(dm, df, fm, ff, defst)
+#define PCREC_XAXIS(n, NAME, lever, defst) + 1
+#include "core/axes.def"
+};
+extern const struct PcrecXAxis pcrec_xaxis_rows[PCREC_XI_COUNT];
+/* The key whose lever spelling less `--harness=` is `x` (NULL: none). */
+PcrecXKey pcrec_xaxis_by_lever(const char *x);
+#define PCREC_XKEY(NAME) (&pcrec_xaxis_rows[PCREC_XI_##NAME])
+/* A constant set's one spelling (positional tables are written designated). */
+#define PCREC_XBIT(NAME)      (1u << PCREC_XI_##NAME)
+#define PCREC_XSET_INIT(NAME) { .xbits = PCREC_XBIT(NAME) }
+/* Is key `k` in set `s`? (NULL: no key, never in a set.) */
+static inline bool pcrec_xset_has(PcrecXSet s, PcrecXKey k)
+{
+    return k && ((s.xbits >> k->n) & 1u) != 0;
+}
+/* Adds key `k` (NULL: nothing) to the set `*s`. */
+static inline void pcrec_xset_add(PcrecXSet *s, PcrecXKey k)
+{
+    if (k) s->xbits |= 1u << k->n;
+}
+/* The union of two key sets. */
+static inline PcrecXSet pcrec_xset_or(PcrecXSet a, PcrecXSet b)
+{
+    PcrecXSet r = { a.xbits | b.xbits };
+    return r;
+}
+/* Does the set hold any key? */
+static inline bool pcrec_xset_any(PcrecXSet s)
+{
+    return s.xbits != 0;
+}
+/* Do two sets hold the same keys? (A struct `==` does not compile.) */
+static inline bool pcrec_xset_eq(PcrecXSet a, PcrecXSet b)
+{
+    return a.xbits == b.xbits;
+}
+/* The set as a plain number, for a trace line's `%#x` only. */
+static inline unsigned pcrec_xset_word(PcrecXSet s)
+{
+    return s.xbits;
+}
+/* The key of row `n` (NULL past the last row): the listing's walk. */
+static inline PcrecXKey pcrec_xkey_at(unsigned n)
+{
+    return n < (unsigned)PCREC_XI_COUNT ? &pcrec_xaxis_rows[n] : NULL;
+}
+/* FLAG-ACCESS-END */
+
 struct mf_measures;
 typedef struct {
     unsigned compound_off : 1;
@@ -225,6 +303,10 @@ typedef struct {
      * parameter record. 0 on every shipped compile. */
     unsigned walk_arms;
     const struct mf_measures *measures;
+    /* [FLAG-DEMOTE] the AXIS lever, `--harness=no-<axis>` for each
+     * `PCREC_XAXIS` row of core/axes.def: the internal keys the caller
+     * denies (empty on every shipped compile). */
+    PcrecXSet xdeny;
 } PcrecHarnessOptions;
 
 /* [CHECKERS] U2e-2 R3 (checkers.md (h)): the lever IDS, one per row of
@@ -248,10 +330,16 @@ static inline bool pcrec_harness_lever_on(const PcrecHarnessOptions *h,
     if (!h) return false;
     switch (id) {
     case LEVER_NONE: return false;
+#define LEVER_ON_BIT(x)   ((x) != 0)
+#define LEVER_ON_VALUE(x) ((x) != 0)
+#define LEVER_ON_AXIS(x)  pcrec_xset_any(x)
 #define PCREC_LEVER(ID, KIND, SPELLING, FIELD, PARSE) \
-    case LEVER_##ID: return h->FIELD != 0;
+    case LEVER_##ID: return LEVER_ON_##KIND(h->FIELD);
 #include "harness_levers.def"
 #undef PCREC_LEVER
+#undef LEVER_ON_AXIS
+#undef LEVER_ON_VALUE
+#undef LEVER_ON_BIT
     }
     return false;   /* no `default:` (-Wswitch) */
 }
@@ -366,6 +454,10 @@ typedef struct {
      * after the matcher in the order written, a repeated text once. */
     const PcrecCodeHeader  *code_headers;
     int                     ncode_headers;
+    /* [FLAG-DEMOTE] a compound PART's carried internal denials: the shell
+     * attempt's effective key set (the size-cap ladder's writes among
+     * them), OR-ed into the part's own (map 1.3 item 4). Empty elsewhere. */
+    PcrecXSet               xdeny;
 } PcrecEmitIn;
 
 /* ---- arena allocator (all AST/IR memory; freed wholesale) ---- */
@@ -751,6 +843,55 @@ static inline uint64_t pcrec_flags_masked(uint64_t flags, uint64_t key)
 static inline uint64_t pcrec_flags_without(uint64_t flags, uint64_t key)
 {
     return flags & ~key;
+}
+/* [FLAG-DEMOTE] F18 (map 2): EVERY PUBLIC KEY of lib/pcrec.h, OR-ed. The
+ * driver masks the caller's word with it at intake, so a FREED bit an old
+ * caller still sets is ignored and never echoed in `rx_info.flags`.
+ * tests/core/flag_access_check.py holds its operands equal to the key set
+ * it parses from lib/pcrec.h (two writings, compared). */
+#define PCREC_FLAGS_KNOWN \
+    (PCREC_CASELESS | PCREC_EMIT_MAIN | PCREC_NO_CAPTURES | PCREC_TRACE | \
+     PCREC_NO_PREFILTER | PCREC_FORCE_PREFILTER | \
+     PCREC_NO_ALTCLS_MERGE | PCREC_NO_ALTCLS_FACTOR | \
+     PCREC_NO_SPLICE_CALLS | \
+     PCREC_NO_TIERED_ENTRY | PCREC_NO_OFFSET_SKIP | \
+     PCREC_NO_SIZE_TERM | PCREC_NO_PREFILTER_COLLAPSE | \
+     PCREC_FORCE_PREFILTER_COLLAPSE | PCREC_NO_SCAN_EDGE | \
+     PCREC_NO_STARTPOS_GUARD | \
+     PCREC_NO_COMMENTS | PCREC_FORCE_COMMENTS | \
+     PCREC_NO_REQ_BYTE | PCREC_NO_REQ_RUN | \
+     PCREC_NO_RUN_PREFILTER | PCREC_NO_LIT_RUN | PCREC_UCP | \
+     PCREC_NO_CLS_KIT | PCREC_NO_HYB_RESEED | \
+     PCREC_NO_CLS_PACK | PCREC_FORCE_UTF_CHECK | PCREC_FORCE_STARTPOS_ALIGN | \
+     PCREC_SIZE_CAP_REFUSE | \
+     PCREC_NO_REQ_RUN_FOLD | PCREC_NO_REQ_HANDOFF | \
+     PCREC_NO_START_SET | PCREC_NO_MEMFN_SIMD | PCREC_FORCE_MEMFN_SIMD | \
+     PCREC_NO_REV_END | PCREC_NO_LANDMARK_WALK | \
+     PCREC_NO_LONG_LOOKAROUND_DFA)
+/* [FLAG-DEMOTE] what an evaluator reads: the public word and the internal
+ * key set, passed together (map 1.2 C). */
+typedef struct { uint64_t flags; PcrecXSet x; } PcrecDenies;
+/* Does the pair deny a row whose public cell is `deny` and internal cell
+ * `xdeny`? Either hit denies. */
+static inline bool pcrec_denied(PcrecDenies d, uint64_t deny, PcrecXKey xdeny)
+{
+    return pcrec_flags_has(d.flags, deny) || pcrec_xset_has(d.x, xdeny);
+}
+/* Can any caller or writer deny a row with these two cells? */
+static inline bool pcrec_row_deniable(uint64_t deny, PcrecXKey xdeny)
+{
+    return deny != 0 || xdeny != NULL;
+}
+/* [FLAG-DEMOTE] ONE deny-write record (map 1.3), shared by the size-cap
+ * ladder's rows and the tune dial's positions: the public bits it ORs into
+ * the word and the internal keys it adds to the attempt's set. */
+typedef struct { uint64_t flags_or; PcrecXSet xdeny_or; } PcrecDenyWrite;
+/* Applies a deny write: ORs, never assigns (a caller's own denial stays). */
+static inline void pcrec_deny_write_apply(uint64_t *flags, PcrecXSet *x,
+                                          const PcrecDenyWrite *w)
+{
+    *flags |= w->flags_or;
+    x->xbits |= w->xdeny_or.xbits;
 }
 /* FLAG-ACCESS-END */
 
@@ -1250,7 +1391,7 @@ typedef enum {
      *
      * `l` is the body; `r` is unused. `Ast.u.rep.possessive` is NEVER written for
      * this construct (design §3.2 RULE 2): that field keeps its meaning as
-     * possessify's deniable optimisation mark, so `-fno-possessify` cannot
+     * possessify's deniable optimisation mark, so `--harness=no-possessify` cannot
      * become a miscompiler and a copy constructor cannot delete a language
      * feature. The emitter's "is this A_REP under an atomic lift" question is
      * THREADED context (`vm_cuts(a, under_atomic)`), never a stored flag —
@@ -1868,7 +2009,7 @@ struct Ast {
              * win rather than a compiler-time one.
              *
              * The arena zeroes, so a node nothing analysed keeps its machinery — the
-             * sound default, and the reason `-fno-possessify` is byte-identity-safe:
+             * sound default, and the reason `--harness=no-possessify` is byte-identity-safe:
              * denying the pass leaves every node in the state it was born in. */
             bool        possessive;
             /* [ENG-BREP] REVERSE-DETERMINISTIC (A_REP only). Set by src/opt/revdet.c to
@@ -1887,7 +2028,7 @@ struct Ast {
              * emitted machinery and never what the quantifier matches, so every
              * consumer other than src/gen/emit_vm.c ignores it. The arena zeroes, so a
              * node nothing analysed keeps its machinery, which is what makes
-             * `-fno-revdet` byte-identity-safe. */
+             * `--harness=no-revdet` byte-identity-safe. */
             const Ast  *revbody;
             /* [INLINE-C] 1b THE QUANTIFIER'S PATTERN OFFSET, its blame byte
              * (`p_rep`'s `cx->pos - 1`: the `*`, `+` or `?`, or a brace
@@ -3795,7 +3936,7 @@ enum {
      * `\p{L}` under `-e utf8 --features unicode-props` for the second,
      * `[^\p{C}\p{M}\p{P}]` under the same axes for the third (K59's own
      * filed repro — refuses at every position but `--tune=-2`/bare
-     * `-fno-premul-table` before this rung; compiles at every position
+     * `--harness=no-premul-table` before this rung; compiles at every position
      * after). */
     ESEL_SIZE_CAP_RETRY       = 7,
     /* [CHECKERS] U3 step 3 (D206) `fit_rungs[]`'s `decline-product`: a
@@ -3861,16 +4002,16 @@ enum {
  * TABLE`, K59) is rung 2, tried only when rung 1 declined to fire — whether
  * because it already fired and the artifact is STILL over the cap, or
  * because THIS artifact never had a contributor for it to drop (a caller's
- * own explicit `-fno-anchored-dfa`, or the anchored machine's own STATE cap
+ * own explicit `--harness=no-anchored-dfa`, or the anchored machine's own STATE cap
  * overflow, both independent of this ladder). Both rungs MAY fire on one
  * artifact, which the ordinal shape already buys ("every contributor up to
  * and including this one"). Unlike rung 1, rung 2 needs no new gate at a
- * build site: `PCREC_NO_PREMUL_TABLE` is already a `pcrec_options.flags`
- * bit the emitter's own candidate list filters on (`-fno-premul-table`,
+ * build site: `PCREC_XKEY(PREMUL_TABLE)` is already a `pcrec_options.flags`
+ * bit the emitter's own candidate list filters on (`--harness=no-premul-table`,
  * `src/gen/emit_dfa.c`'s `dfa_premul`), so the rung is spelled as the flag
  * itself — OR it into the driver's `defo.flags` for every attempt from here
  * on, exactly as `[OPT-DIAL]`'s `--tune=-2` already does at driver entry.
- * That is also what makes an explicit `-fno-premul-table` from the CALLER
+ * That is also what makes an explicit `--harness=no-premul-table` from the CALLER
  * a naturally INELIGIBLE case rather than a second code path: the flag is
  * already set, the rung's own OR adds nothing, and the eligibility test
  * says so. There is no explicit FORCE spelling (`-fpremul-table`) to check
@@ -4107,7 +4248,7 @@ struct PcrecMeasInherit {
  * an `end_pin = eol` body whose LOCATE row is `rev-end`. */
 typedef enum {
     RF_UNASKED = 0,
-    RF_DENIED,      /* F0: -fno-rev-end-onewalk: today's two-seed walk */
+    RF_DENIED,      /* F0: --harness=no-rev-end-onewalk: today's two-seed walk */
     RF_ONE_SEED,    /* F1: no tie possible: one seed chosen by the last byte */
     RF_TAGGED,      /* F2: the lowered machines, one walk, the distance set */
     RF_TWO_SEED,    /* F3: can consume a final newline, cannot tie */
@@ -5193,6 +5334,12 @@ struct Ctx {
     struct ParseSave    *psave;
     pcrec_error         *err;
     const pcrec_options *opt;
+    /* [FLAG-DEMOTE] the attempt's INTERNAL deny keys (map 1.1, r241 F5):
+     * built by the driver once per attempt from the lever, the dial and the
+     * size-cap ladder. It lives HERE and never on `opt`, so every `cx->opt`
+     * swap (a facts view, a sub-parse, a recovery frame) leaves it alone.
+     * Read through `pcrec_cx_xhas` / `pcrec_cx_denies`. */
+    PcrecXSet            xdeny;
     /* [K79] the CALLER's `-p` prefix. `opt->prefix` is the placeholder
      * (PCREC_PREFIX_PLACEHOLDER) on every emitting compile; this is what
      * `pcrec_sb_render_prefix` and `pcrec_ctx_fail`'s message render put
@@ -5243,6 +5390,21 @@ struct Ctx {
     int                  ndefwraps;
     Job                 *job;
 };
+
+/* FLAG-ACCESS-BEGIN ([FLAG-DEMOTE] the attempt's key set, read off `Ctx`) */
+/* Does the attempt deny internal key `k`? The direct reader (map 1.2 B). */
+static inline bool pcrec_cx_xhas(const Ctx *cx, PcrecXKey k)
+{
+    return cx && pcrec_xset_has(cx->xdeny, k);
+}
+/* The attempt's whole deny pair for an evaluator (NULL cx: all zero). */
+static inline PcrecDenies pcrec_cx_denies(const Ctx *cx)
+{
+    PcrecDenies d = { 0, { 0 } };
+    if (cx) { d.flags = cx->opt ? cx->opt->flags : 0; d.x = cx->xdeny; }
+    return d;
+}
+/* FLAG-ACCESS-END */
 
 /* [CHECKERS] U2e-2 R3: the compile's harness levers (NULL on every shipped
  * compile: `PcrecEmitIn.harness` is the harness entry's alone). */
@@ -6240,6 +6402,10 @@ typedef struct PcrecLookRow {
      * row's DFA host contradicts (`PCREC_FORCE_PREFILTER` on the `product`
      * row: a forced VM hybrid keeps the lookaround on the VM). 0: none. */
     uint64_t          yields_to;
+    /* [FLAG-DEMOTE] an internal key that denies the row (NULL: none); a
+     * row is denied by `deny` or by this. Last, so positional rows keep
+     * their cells. */
+    PcrecXKey         xdeny;
 } PcrecLookRow;
 extern const PcrecLookRow pcrec_look_rows[];
 extern const int pcrec_look_nrows;
@@ -8764,7 +8930,7 @@ typedef struct {
     int         size_term_bar;        /* [ART-SIZE] ladder materiality bar, PERCENT */
     long long   size_term_threshold;  /* [ART-SIZE] ladder trigger, emitted CODE bytes */
     long long   vm_inline_chain_max;  /* [CC-DIFF] VM entry-chain size term, bytes */
-    uint64_t    deny_flags;           /* PCREC_NO_* bits the position DENIES */
+    PcrecDenyWrite deny;              /* what the position DENIES (public + internal) */
     /* [ENTRY-TABLE] E1 the part-layout PRESETS (docs/spec/tuning.md §5.4):
      * the control values this position supplies where the caller set none,
      * in `pcrec_options`' own encoding (0 = the em-dash: no preset). */
@@ -8797,7 +8963,7 @@ long long           pcrec_tune_size_term_threshold(int tune);
 
 long long           pcrec_tune_vm_inline_chain_max(int tune);
 
-uint64_t            pcrec_tune_deny_flags(int tune);
+PcrecDenyWrite      pcrec_tune_deny(int tune);
 
 /* [ENTRY-TABLE] E1 the position's part-layout PRESET cells, in
  * `pcrec_options`' own encoding; 0 is the em-dash (no preset value). */
@@ -9312,7 +9478,7 @@ bool pcrec_state_view_invariant(const Dfa *d, const DState *st);  /* src/opt/sca
  * tree SHAPE rather than annotate existing nodes. Self-gated on
  * PCREC_NO_ALTCLS_MERGE/PCREC_NO_ALTCLS_FACTOR (cx->opt->flags), so a denied
  * build's cx->job->altcls_merges/altcls_factored stay at 0 -- the same
- * "no trace" rule possessify.c's -fno-possessify follows. */
+ * "no trace" rule possessify.c's --harness=no-possessify follows. */
 Ast *pcrec_altcls(Ctx *cx, Ast *root);               /* src/opt/altcls.c */
 
 /* [RUN-POS-SET] THE ALTERNATION OWNER (src/opt/altnf.c;
@@ -9434,7 +9600,7 @@ bool  pcrec_poss_ctx_admits(uint16_t fn, const PcrecCpRange *iv, int n,
  * It was never registered in the `EngineAnalysis.discharge` socket — see
  * src/opt/atomic.c for the three reasons; [TOUR-5] has since deleted that
  * socket, so the pipeline call is the only shape there is. NOT gated by
- * `-fno-possessify` either: the discharge is semantics-preserving by its own
+ * `--harness=no-possessify` either: the discharge is semantics-preserving by its own
  * verdict, and gating it would make an optimisation flag change which ENGINE
  * a pattern gets.
  *
@@ -9694,6 +9860,7 @@ long long pcrec_lbw_hs(const Ast *a, const PcrecGroupTab *tab);  /* src/opt/mrl.
 typedef struct {
     const char *name;
     uint64_t    deny;
+    PcrecXSet   xdeny;   /* [FLAG-DEMOTE] the row's internal key, as a set */
 } PcrecAxisCand;
 
 size_t pcrec_dfa_axis_table_cands(PcrecAxisCand *out, size_t cap);      /* axis A */
@@ -10077,6 +10244,7 @@ typedef struct {
     const char *stamp;
     const char *value;
     const char *desc;
+    PcrecXSet   xdeny;   /* [FLAG-DEMOTE] the internal keys the listing shows */
 } PcrecCandListRow;
 bool pcrec_cand_list_row(const char *axis, int i, PcrecCandListRow *out);
 

@@ -247,7 +247,7 @@ PCREC_LIMIT(VM_ISL_MIN_BRANCHES_PREFIXED, 4, "count", "selection knee", NONE, ""
  * REFUSES. A budget can only ever trade an accept for a reject at the cap, but
  * that is exactly what "bounds what pcrec accepts" means. (It also moves
  * declared sizing: `.frame_capacity` reads 3 against 4 on `(x)(?:a|bc)+d`
- * under `-fno-possessify`.)
+ * under `--harness=no-possessify`.)
  *
  * The DEPTH one additionally guards pcrec's OWN C stack: the enumeration
  * recurses over alternation NESTING, which a pattern controls — D10/R-2's

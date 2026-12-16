@@ -63,9 +63,9 @@
 # figure is owed there, S216's own precedent for a row written under a
 # hold). `run_atomic_diff.sh`'s §1+§2+§2b subject sweep drives the `cut:
 # (?:ab|b){8,}+c` cell on all three arms it builds for every pattern --
-# DEFAULT (hybrid), `--engine=vm`, and `-fno-possessify` -- and `vm_cuts`
+# DEFAULT (hybrid), `--engine=vm`, and `--harness=no-possessify` -- and `vm_cuts`
 # for this pattern is `a->u.rep.possessive` (the quantifier's own written
-# `+`), which `-fno-possessify` does not clear (that flag denies the LIFT
+# `+`), which `--harness=no-possessify` does not clear (that flag denies the LIFT
 # for an ATOMIC GROUP's cut, not a directly-possessive quantifier's own
 # flag; `vm_cuts(a, under_atomic) == a->u.rep.possessive || under_atomic`).
 # So all three arms take the same sabotaged counter-rung arithmetic and are

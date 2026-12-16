@@ -11,5 +11,5 @@ SAB_REACH='"$PCREC" -p rx --features all -o "$REACH_TMP/o.c" --pattern "\\b\\w+\
 SAB_REACH_EXPECT='REACH-SCAN-EDGE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    { { "scan-edge",  PCREC_NO_SCAN_EDGE, edge_applies }, true  },'
-SAB_AFTER='    { { "scan-edge",  PCREC_NO_SCAN_EDGE, edge_applies }, false }, /* SABOTAGE S3820 */'
+SAB_BEFORE='    { { "scan-edge",  PCREC_NO_SCAN_EDGE, edge_applies, NULL }, true  },'
+SAB_AFTER='    { { "scan-edge",  PCREC_NO_SCAN_EDGE, edge_applies, NULL }, false }, /* SABOTAGE S3820 */'

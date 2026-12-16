@@ -14,7 +14,7 @@ SIZECAP_CPU/SIZECAP_SECS existed because Section 1b row 1's refusal path did two
 # '(?:[a-z][0-9]){1,13000}'`) -- nearly DOUBLE the case that set K7_CPU's
 # headroom, because a refusal here does K59RUNG's own documented work: the
 # artifact hits the cap once premultiplied, retries once with
-# `-fno-premul-table` under [K59-PREMUL]'s drop ladder, and hits the cap
+# the premultiplied-table denial under [K59-PREMUL]'s drop ladder, and hits the cap
 # again -- two minimizations, not one (confirmed: the SAME pattern under
 # `--max-emit-bytes=9000000`, which never trips the cap and so never
 # retries, measures only 12.58s). 45s therefore leaves this row under 1.8x

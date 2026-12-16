@@ -124,7 +124,7 @@
 #              refused this pattern, here is why" apart from "this case's
 #              key is silently absent" — indistinguishable from any other
 #              cause of absence, which is exactly what let a documented,
-#              expected refusal population (e.g. -fno-counter's replication
+#              expected refusal population (e.g. --harness=no-counter's replication
 #              cap) read as an undifferentiated, unexplained LOST count. A
 #              THIRD producer ([PFFIX], `dump_ccfail`): a case whose block's
 #              GENERATED C fails to compile or link under $CC writes a line
@@ -1818,7 +1818,7 @@ stage_block_for_batch() {
     local upx; upx="$(printf '%s' "$px" | LC_ALL=C tr '[:lower:]' '[:upper:]')"
     local mc="$batch_bdir/$px.c"
     local pcrec_err pcrec_rc
-    pcrec_err="$("$TIMEOUT_BIN" "$(pcrec_timeout_secs)" "$PCREC" -p "$px" "${pflags[@]+"${pflags[@]}"}" -o "$mc" "${PSRC[@]}" 2>&1 >/dev/null)"
+    pcrec_err="$("$TIMEOUT_BIN" "$(pcrec_timeout_secs)" "$(pcrec_lever_bin "$PCREC" "${pflags[@]+"${pflags[@]}"}")" -p "$px" "${pflags[@]+"${pflags[@]}"}" -o "$mc" "${PSRC[@]}" 2>&1 >/dev/null)"
     pcrec_rc=$?
 
     if [ $pcrec_rc -ne 0 ]; then
@@ -2082,7 +2082,7 @@ flush_block() {
     # which is the one compile a change to the compiler can actually slow down.
     # gen_timeout.sh derives it from the same flags everything else does, and
     # carries the measurement the numbers come from.
-    pcrec_err="$("$TIMEOUT_BIN" "$(pcrec_timeout_secs)" "$PCREC" -p rx "${pflags[@]+"${pflags[@]}"}" -o "$bdir/gen.c" "${PSRC[@]}" 2>&1 >/dev/null)"
+    pcrec_err="$("$TIMEOUT_BIN" "$(pcrec_timeout_secs)" "$(pcrec_lever_bin "$PCREC" "${pflags[@]+"${pflags[@]}"}")" -p rx "${pflags[@]+"${pflags[@]}"}" -o "$bdir/gen.c" "${PSRC[@]}" 2>&1 >/dev/null)"
     local pcrec_rc=$?
 
     if [ "$cur_is_perr" = "1" ]; then

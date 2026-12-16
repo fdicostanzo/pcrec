@@ -192,7 +192,7 @@ fi
 # prediction — is asserted in tests/rungselect/run_rungselect_tests.sh, and a
 # NEW row below pins it here too, because the two facts are only meaningful
 # together.
-if build exact '(\d+)-(\d+)' && build residual '((a)|b)*c' -fno-revdet; then
+if build exact '(\d+)-(\d+)' && build residual '((a)|b)*c' --harness=no-revdet; then
     ec="$(info_field exact frame_capacity)"
     esc="$(info_field exact subject_ceiling)"
     rc="$(info_field residual frame_capacity)"
@@ -275,7 +275,7 @@ fi
 # REPLICATED requirement that exceeds the capacity and one that fits, and the
 # rung removes the replication from both sides, which would leave the pair
 # comparing nothing. Pinned rather than re-shaped (D46).
-# `-fno-counter` joins `-fno-revdet` for the reason the denial was added in the
+# `--harness=no-counter` joins `--harness=no-revdet` for the reason the denial was added in the
 # first place: this pair exists to test D44.1's CEILING boundary over a body
 # that REPLICATES, and counter-K absorbs the big member (NOPT 20 >= K) while
 # leaving the small one (3 < K) on frames. Without the denial the pair would
@@ -283,8 +283,8 @@ fi
 # rung won rather than that the ceiling boundary and the rung boundary are
 # INDEPENDENT — which is the one thing that check says. Counter-K's own ceiling
 # behaviour is its own block's to check, not this pair's to be repurposed for.
-if build bigbounded '((a)|b){0,20}c' --backtrack-frames=32 -fno-revdet -fno-counter \
-   && build smallbounded '((a)|b){0,3}c' --backtrack-frames=32 -fno-revdet -fno-counter; then
+if build bigbounded '((a)|b){0,20}c' --backtrack-frames=32 --harness=no-revdet --harness=no-counter \
+   && build smallbounded '((a)|b){0,3}c' --backtrack-frames=32 --harness=no-revdet --harness=no-counter; then
     bsc="$(info_field bigbounded subject_ceiling)"
     bfc="$(info_field bigbounded frame_capacity)"
     ssc="$(info_field smallbounded subject_ceiling)"
@@ -322,10 +322,10 @@ fi
 
 # The stamped ceiling must be a REAL floor on behaviour, not a decoration:
 # a subject comfortably under it must not hit the frame bound.
-# `-fno-revdet` for the reason its siblings above carry: the artifact whose
+# `--harness=no-revdet` for the reason its siblings above carry: the artifact whose
 # ceiling this exercises is a REPLICATING one, and the rung removes the
 # replication, leaving a stamped 0 and nothing to check against (D46).
-if build ceil '((a)|b)*c' -fno-revdet; then
+if build ceil '((a)|b)*c' --harness=no-revdet; then
     n="$(info_field ceil subject_ceiling)"
     if [ "$n" -gt 8 ]; then
         short="$(printf 'a%.0s' $(seq 1 $((n / 2))))"
@@ -396,7 +396,7 @@ cliff_run() {  # cliff_run <name> [pcrec args...]
     gen_run "cliff $name" "$WORKDIR/$name/t"
 }
 hy="$(cliff_run cliffhy)"
-# [ENG-BREP] `-fno-possessify` ON THE CONTRAST, and this is D46's own scenario
+# [ENG-BREP] `--harness=no-possessify` ON THE CONTRAST, and this is D46's own scenario
 # arriving exactly as D46 predicted it would.
 #
 # The contrast exists to show that the check above measures the PREFILTER
@@ -427,7 +427,7 @@ hy="$(cliff_run cliffhy)"
 # so the row can no longer distinguish "the prefilter answered" from "the
 # required-byte pre-check answered", which is exactly the ambiguity this
 # CONTRAST exists to remove ([MECH-REACH]).
-vmo="$(cliff_run cliffvm --engine=vm -fno-possessify -fno-req-byte --step-budget=1000000)"
+vmo="$(cliff_run cliffvm --engine=vm --harness=no-possessify -fno-req-byte --step-budget=1000000)"
 # ...and what possessification does to the SAME prefilter-free build, pinned at
 # a size both can finish, because the honest answer is more interesting than
 # "it got faster" and this lane measured it the hard way.
@@ -461,7 +461,7 @@ fi
 if [ "$vmo" = "-2" ]; then
     ok "[M4.5b] §4.7/P-3 CONTRAST: the same pattern and subject with the prefilter OFF returns RX_ERR_STEPS — so the check above is measuring the prefilter, not a fast box"
 else
-    bad "[M4.5b] §4.7/P-3 CONTRAST: --engine=vm -fno-possessify on '(a*)b' over 1 MB of 'a' returned '$vmo', expected -2 (RX_ERR_STEPS). Without this contrast the hybrid check above cannot distinguish a working prefilter from a pattern that never needed one"
+    bad "[M4.5b] §4.7/P-3 CONTRAST: --engine=vm --harness=no-possessify on '(a*)b' over 1 MB of 'a' returned '$vmo', expected -2 (RX_ERR_STEPS). Without this contrast the hybrid check above cannot distinguish a working prefilter from a pattern that never needed one"
 fi
 if [ "$vmp" = "0" ]; then
     ok "[ENG-BREP] the same prefilter-free build WITH possessification ANSWERS '(a*)b' where the denied one gives up — the loop cannot backtrack, so it charges no steps (and, unbounded by the budget, rescans quadratically: see the note above)"
@@ -481,16 +481,16 @@ fi
 # emission and must name the construct, and it must not fire on a body with no
 # choice point, which replicates nothing whatever the count.
 #
-# `-fno-revdet` PINS THE STRATEGY the cap bounds ([ENG-BREP] rung-select): the
+# `--harness=no-revdet` PINS THE STRATEGY the cap bounds ([ENG-BREP] rung-select): the
 # cap counts REPLICATED copies, and this pattern is no longer replicated at the
 # default, so without the denial the check would be asserting which rung won
-# rather than that the cap works (D46). `-fno-counter` joins it for exactly the
+# rather than that the cap works (D46). `--harness=no-counter` joins it for exactly the
 # same reason one rung further down — counter-K replaces replication for this
 # shape too, and a cap on replication cannot be tested by a build that does not
 # replicate. The ladder is now fully denied here; there is no rung below
 # replication, so this list is complete unless a new one is added above.
-if out="$(pcrec_run "$PCREC" -p rx --engine=vm -fno-revdet -fno-counter -o "$WORKDIR/toobig.c" --pattern '((a)|b){0,4000}c' 2>&1)"; then
-    bad "[M4.5c] PCREC_MAX_VM_REPEAT_COPIES: D45's own case still compiles under -fno-revdet -fno-counter"
+if out="$(pcrec_run "$PCREC" -p rx --engine=vm --harness=no-revdet --harness=no-counter -o "$WORKDIR/toobig.c" --pattern '((a)|b){0,4000}c' 2>&1)"; then
+    bad "[M4.5c] PCREC_MAX_VM_REPEAT_COPIES: D45's own case still compiles under --harness=no-revdet --harness=no-counter"
 elif printf '%s' "$out" | grep -q 'replicate its body 4000 times'; then
     ok "[M4.5c] PCREC_MAX_VM_REPEAT_COPIES: D45's 3.5 MB case is refused before emission, naming the replication count"
 else

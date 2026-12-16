@@ -32,6 +32,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 . "$ROOT_DIR/tests/lib/timeout_bin.sh" >/dev/null
+. "$ROOT_DIR/tests/lib/gen_timeout.sh"   # [K37] pcrec_run (its lever rule runs a --harness= call on pcrec-harness)
 WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/revend.XXXXXX")"
 trap 'rm -rf "$WORKDIR"' EXIT
 pass=0; fail=0
@@ -41,7 +42,7 @@ bad() { echo "FAIL: $1" >&2; fail=$((fail + 1)); }
 
 comp() {   # comp OUT FLAGS... -- PATTERN
     local out="$1"; shift
-    "$TIMEOUT_BIN" 60 "$PCREC" --features all -p rx -o - "$@" > "$out" 2>/dev/null
+    pcrec_run "$PCREC" --features all -p rx -o - "$@" > "$out" 2>/dev/null
 }
 # D164 B3 (endmark.md §R.1) the walk has three TEXTS, one per form family:
 # the two-seed loop (`denied`, `two-seed`, `overflow`, and a `\z` pin), the
@@ -88,13 +89,13 @@ witness rev-end    one-seed none     -                 '\d+$(?=\n)'
 witness rev-end    tagged   prio     -                 '\s+$'
 witness rev-end    tagged   prio     -                 '\s*?$'
 witness rev-end    tagged   anchored -                 '(?:\s+|x\s*?)$'
-witness rev-end    tagged   relocate -fno-anchored-dfa '(?:\s+|x\s*?)$'
-witness rev-end    two-seed anchored -fno-rev-end-onewalk '\s+$'
-witness rev-end    two-seed relocate '-fno-rev-end-onewalk -fno-anchored-dfa' '\s+$'
+witness rev-end    tagged   relocate --harness=no-anchored-dfa '(?:\s+|x\s*?)$'
+witness rev-end    two-seed anchored --harness=no-rev-end-onewalk '\s+$'
+witness rev-end    two-seed relocate '--harness=no-rev-end-onewalk --harness=no-anchored-dfa' '\s+$'
 witness rev-end    tagged   prio     -                 '(\s+){2}$'
 witness rev-end    tagged   prio     -                 '(\s+?){2}$'
 witness rev-end    tagged   relocate -                 '(?:(\s+)|x(\s*?))$'
-witness rev-end    two-seed relocate -fno-rev-end-onewalk '(\s+){2}$'
+witness rev-end    two-seed relocate --harness=no-rev-end-onewalk '(\s+){2}$'
 witness rev-end    two-seed none     -                 'a\n$'
 witness rev-end    one-seed none     -                 '(\d+)$'
 witness rev-end    tagged   prio     -                 '(\s+)$'
@@ -188,25 +189,29 @@ grep '^BAD: ' "$WORKDIR/verdicts" | head -10 >&2
 . "$ROOT_DIR/tests/lib/lib_srcs.sh"
 # D164 B3: the tie walk this clause guards is the TWO-SEED one (a `tagged`
 # walk's tie is `prio-const` on `\s+$`, and runs no anchored machine), so
-# every compile here is under `-fno-rev-end-onewalk`.
+# every compile here is under `--harness=no-rev-end-onewalk`.
 LADDER='\s+$'
 size_of() {
-    "$TIMEOUT_BIN" 60 "$PCREC" --features all -p rx -fno-rev-end-onewalk "$@" --warn-emit-bytes=1 -o "$WORKDIR/sz.c" \
+    # a harness lever (the premultiplied-table denial) runs on pcrec-harness: pcrec_run's lever rule
+    pcrec_run "$PCREC" --features all -p rx --harness=no-rev-end-onewalk "$@" --warn-emit-bytes=1 -o "$WORKDIR/sz.c" \
         --pattern "$LADDER" 2>&1 | sed -n 's/.*artifact: \([0-9]*\) bytes of emitted C source.*/\1/p' | head -1
 }
-s_def=$(size_of); s_np=$(size_of -fno-premul-table)
-s_grow=$(size_of -fno-anchored-dfa -fno-premul-table)
+s_def=$(size_of); s_np=$(size_of --harness=no-premul-table)
+s_grow=$(size_of --harness=no-anchored-dfa --harness=no-premul-table)
 if [ -z "$s_def" ] || [ -z "$s_np" ] || [ -z "$s_grow" ] || [ "$s_np" -ge "$s_def" ] ||
    [ "$s_grow" -le "$s_def" ]; then
     bad "[ladder] the witness '$LADDER' no longer straddles: built $s_def, premul-dropped $s_np, anchored-and-premul-dropped $s_grow (need premul < built < grown)"
 else
     cap=$(( (s_np + s_def) / 2 ))
     REF="$WORKDIR/pcrec_cap"
+    # -DPCREC_HARNESS: the witness passes --harness=no-rev-end-onewalk (an
+    # internal key since [FLAG-DEMOTE] C4); a build not named `pcrec` is not
+    # rerouted by the lever rule (tests/lib/lever_bin.sh), so it must accept it.
     # shellcheck disable=SC2046
     if ${CC:-gcc} -O1 -std=gnu11 -I"$ROOT_DIR/lib" -I"$ROOT_DIR/src" \
-           -DPCREC_MAX_EMIT_BYTES=$cap -o "$REF" "$ROOT_DIR/cli/main.c" \
+           -DPCREC_MAX_EMIT_BYTES=$cap -DPCREC_HARNESS -o "$REF" "$ROOT_DIR/cli/main.c" \
            $(pcrec_lib_srcs "$ROOT_DIR" | tr '\n' ' ') 2>"$WORKDIR/ref.err"; then
-        if "$TIMEOUT_BIN" 60 "$REF" --features all -p rx -fno-rev-end-onewalk -o "$WORKDIR/lad.c" --pattern "$LADDER" 2>/dev/null &&
+        if "$TIMEOUT_BIN" 60 "$REF" --features all -p rx --harness=no-rev-end-onewalk -o "$WORKDIR/lad.c" --pattern "$LADDER" 2>/dev/null &&
            grep -qF '#define RX_DFA_MATCH "unwrapped"' "$WORKDIR/lad.c" &&
            grep -qF '#define RX_ENGINE_SEL "size-cap-retry"' "$WORKDIR/lad.c" &&
            ! grep -q 'rx_forward_' "$WORKDIR/lad.c"; then

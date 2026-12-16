@@ -669,7 +669,7 @@ static const char *why_text(Ctx *cx, const char *what, size_t pos)
 
 /* Marks every quantifier the possessification analysis proves can never
  * retreat, iterating until a pass marks none. Runs only on a VM-chosen
- * artifact and only when `-fno-possessify` was not passed ([ENG-BREP], the
+ * artifact and only when `--harness=no-possessify` was not passed ([ENG-BREP], the
  * bounded-repeat ladder's first rung).
  *
  * THE DRIVER IS THE CHOSEN ENGINE, which is the honest condition rather than
@@ -708,7 +708,7 @@ static const char *why_text(Ctx *cx, const char *what, size_t pos)
 static void run_possessify(Ctx *cx, Ast *root, const EngineFit *fit)
 {
     if (fit->chosen != ENGM_VM) return;
-    if (pcrec_opt_has(cx->opt, PCREC_NO_POSSESSIFY)) return;
+    if (pcrec_cx_xhas(cx, PCREC_XKEY(POSSESSIFY))) return;
     for (int round = 0; round < SELECT_MAX_ROUNDS; round++)
         if (pcrec_possessify(cx, root) == 0) break;
 }
@@ -730,7 +730,7 @@ static void run_possessify(Ctx *cx, Ast *root, const EngineFit *fit)
 static void run_revdet(Ctx *cx, Ast *root, const EngineFit *fit)
 {
     if (fit->chosen != ENGM_VM) return;
-    if (pcrec_opt_has(cx->opt, PCREC_NO_REVDET)) return;
+    if (pcrec_cx_xhas(cx, PCREC_XKEY(REVDET))) return;
     (void)pcrec_revdet(cx, root);
 }
 

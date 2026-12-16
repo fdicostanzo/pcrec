@@ -48,6 +48,7 @@ start) is the fix.
 | `SAB_REACH` | a command run on the CLEAN tree, BEFORE the sabotage. `$PCREC` is the clean binary, `$TREE` its root, `$REACH_TMP` a scratch dir which is also the cwd |
 | `SAB_REACH_EXPECT` | ONE required literal substring PER LINE; ALL must appear in the probe's combined stdout+stderr. Required with `SAB_REACH` |
 | `SAB_REACH_POP` | `FILE\|EREGEX\|MIN` lines: FILE must hold ≥ MIN lines matching EREGEX at HEAD. The count is PRINTED on pass and on fail |
+| `SAB_REFUSAL_RE` | REQUIRED for `SAB_EXPECT=BUILD-REFUSED` (forbidden otherwise): an ERE the failed build log must match, so a plant refused by another error reads UNDETECTED (r245 F13) |
 | `SAB_REQUIRE` | instrument requirements; the vocabulary is CLOSED and holds exactly `asan` today. Unsatisfiable ⇒ ANOMALY, never a verdict about the code |
 
 Failing a reach check is the verdict **UNREACHED**: the sabotaged tree is not

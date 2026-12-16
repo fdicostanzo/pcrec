@@ -172,7 +172,7 @@ fi
 # make the budget 60s and the compile succeed, turning a positive control into
 # a vacuous pass on exactly the axes it most needs to hold.
 #
-# `-fno-revdet` IS WHAT MAKES THIS ARTIFACT SLOW, and it is not optional
+# `--harness=no-revdet` IS WHAT MAKES THIS ARTIFACT SLOW, and it is not optional
 # ([ENG-BREP] rung-select, 2026-08-16). `((a)|b){0,64}c` was slow because the VM
 # emitter REPLICATED its body sixty-four times (1,939 lines, 2.3 s at -O2); the
 # reverse-deterministic rung emits it as ONE body copy in 293 lines and 0.12 s,
@@ -192,7 +192,7 @@ fi
 # was exact: with the counter rung selecting, this artifact fell to 398 lines
 # and the size floor below fired — naming the cause, which is the whole reason
 # the floor exists rather than the section simply reading as "the budget is not
-# wired". `-fno-counter` joins `-fno-revdet` for the same reason and by the same
+# wired". `--harness=no-counter` joins `--harness=no-revdet` for the same reason and by the same
 # rule: this control is MADE OF replication, so every strategy that replaces
 # replication for this shape has to be denied for the control to keep
 # controlling anything.
@@ -214,10 +214,10 @@ fi
 # What is added is the denial, per the rule above, plus this paragraph so the
 # fourth occurrence is recognised rather than re-diagnosed.
 #
-# `-fno-length-prune` therefore joins the two denials, and the ladder plus the
+# `--harness=no-length-prune` therefore joins the two denials, and the ladder plus the
 # bound are now all denied for this shape.
 mkdir -p "$WORKDIR/slow"
-if ! pcrec_run "$PCREC" -p rx -fno-revdet -fno-counter -fno-length-prune \
+if ! pcrec_run "$PCREC" -p rx --harness=no-revdet --harness=no-counter --harness=no-length-prune \
         -o "$WORKDIR/slow/gen.c" --pattern '((a)|b){0,64}c' >/dev/null 2>&1; then
     bad "gen-timeout: could not build the positive-control artifact"
 elif [ "$(wc -l < "$WORKDIR/slow/gen.c")" -lt 1000 ]; then

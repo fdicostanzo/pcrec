@@ -12,7 +12,7 @@
 #                         (../base/d27_k23_ambiguous_decomposition.rxt) and
 #                         this directory deliberately does not duplicate it.
 #                         See CLAUDE.md.
-#   run_mrldiff.sh        that the pruned build and the `-fno-length-prune`
+#   run_mrldiff.sh        that the pruned build and the `--harness=no-length-prune`
 #                         (ground-truth) build AGREE on span, every capture
 #                         slot and the failure surface, on BOTH ceilings.
 #   this file             that the bound is EMITTED where the stamp says and
@@ -159,7 +159,7 @@ echo "== [M4.6d] MRL pruning: structural checks and acceptance cells =="
 # through 10^7 steps, which is not the claim.
 # ---------------------------------------------------------------------------
 K23='(a{10,20}){10,50}'
-if gen k23on "$K23" --step-budget=8 && gen k23off "$K23" --step-budget=8 -fno-length-prune; then
+if gen k23on "$K23" --step-budget=8 && gen k23off "$K23" --step-budget=8 --harness=no-length-prune; then
     a="$(build_run k23on a 100)"
     b="$(build_run k23off a 100)"
     if [ "$a" = "0,100 90,100" ]; then
@@ -168,7 +168,7 @@ if gen k23on "$K23" --step-budget=8 && gen k23off "$K23" --step-budget=8 -fno-le
         bad "K23: the exemplar gave '$a' at a step budget of 8; expected '0,100 90,100'"
     fi
     if [ "$b" != "$a" ]; then
-        ok "K23 control: the -fno-length-prune build does NOT answer at that budget ('$b') -- the collapse is the pruning, not the box"
+        ok "K23 control: the --harness=no-length-prune build does NOT answer at that budget ('$b') -- the collapse is the pruning, not the box"
     else
         bad "K23 control: the denied build also answered at a budget of 8 ('$b'); this check is measuring nothing"
     fi
@@ -195,7 +195,7 @@ fi
 # says what the pattern matches, this says how few steps it took to say so.
 # ---------------------------------------------------------------------------
 CTR='(a{1,3}){65}'
-if gen ctron "$CTR" --step-budget=8 && gen ctroff "$CTR" --step-budget=8 -fno-length-prune; then
+if gen ctron "$CTR" --step-budget=8 && gen ctroff "$CTR" --step-budget=8 --harness=no-length-prune; then
     a="$(build_run ctron a 65)"
     b="$(build_run ctroff a 65)"
     if [ "$a" = "0,65 64,65" ]; then
@@ -204,7 +204,7 @@ if gen ctron "$CTR" --step-budget=8 && gen ctroff "$CTR" --step-budget=8 -fno-le
         bad "counter rung: '(a{1,3}){65}' gave '$a' at a step budget of 8; expected '0,65 64,65'. If this reads RX_ERR_STEPS the runtime follow-min term (Vm.fdyn) is gone and the compile-time view (K + residue = 9 bytes of follow, against a real 65) is back"
     fi
     if [ "$b" != "$a" ]; then
-        ok "counter rung control: the -fno-length-prune build does NOT answer at that budget ('$b')"
+        ok "counter rung control: the --harness=no-length-prune build does NOT answer at that budget ('$b')"
     else
         bad "counter rung control: the denied build also answered at a budget of 8 ('$b'); this check is measuring nothing"
     fi
@@ -305,7 +305,7 @@ fi
 # ---------------------------------------------------------------------------
 gen      ceil_def '(a{2,4}){3,9}b' && c_def="$(ceiling_of "$WORKDIR/ceil_def.c")"
 gen_vm   ceil_vm  '(a{2,4}){3,9}b' && c_vm="$(ceiling_of "$WORKDIR/ceil_vm.c")"
-gen      ceil_off '(a{2,4}){3,9}b' -fno-length-prune && c_off="$(ceiling_of "$WORKDIR/ceil_off.c")"
+gen      ceil_off '(a{2,4}){3,9}b' --harness=no-length-prune && c_off="$(ceiling_of "$WORKDIR/ceil_off.c")"
 if [ "${c_def:-}" = "prefilter-window" ]; then
     ok "ceiling: the DEFAULT artifact stamps 'prefilter-window' (D51 ruling 2)"
 else
@@ -322,9 +322,9 @@ fi
 # the same rule emit_dfa.c's strategy-denial mask states for rx_info.flags. The
 # denial is checked by ABSENCE of bounds (check 7), never by a stamp saying so.
 if [ "${c_off:-}" = "none" ]; then
-    ok "ceiling: '-fno-length-prune' stamps 'none', exactly as a bound-free pattern does -- the denial leaves no trace, which is what makes the denied build a ground truth"
+    ok "ceiling: '--harness=no-length-prune' stamps 'none', exactly as a bound-free pattern does -- the denial leaves no trace, which is what makes the denied build a ground truth"
 else
-    bad "ceiling: -fno-length-prune stamps '${c_off:-<none>}', expected 'none'"
+    bad "ceiling: --harness=no-length-prune stamps '${c_off:-<none>}', expected 'none'"
 fi
 
 # ---------------------------------------------------------------------------
@@ -464,7 +464,7 @@ if gen mixed '(a{2,4}){2,6}b(c{2,4}){2,6}'; then
 fi
 
 # ---------------------------------------------------------------------------
-# 7. DO-OR-DIE (D47.3) OVER THE WHOLE CORPUS: under -fno-length-prune, a bound
+# 7. DO-OR-DIE (D47.3) OVER THE WHOLE CORPUS: under --harness=no-length-prune, a bound
 #    or a CLAMPED stamp appearing ANYWHERE is a hard failure — and every
 #    pattern that emits no bound with the pass ON must be BYTE-IDENTICAL with
 #    it off, which is what makes the denial the differential's ground truth.
@@ -485,11 +485,11 @@ while IFS= read -r cp; do
     if ! pcrec_run "$PCREC" -p rx --engine=vm -o "$WORKDIR/bi/on/g.c" --pattern "$cp" >/dev/null 2>&1; then
         nref=$((nref + 1)); continue
     fi
-    pcrec_run "$PCREC" -p rx --engine=vm -fno-length-prune -o "$WORKDIR/bi/off/g.c" --pattern "$cp" \
+    pcrec_run "$PCREC" -p rx --engine=vm --harness=no-length-prune -o "$WORKDIR/bi/off/g.c" --pattern "$cp" \
         >/dev/null 2>&1 || { nref=$((nref + 1)); continue; }
     if has_clamp "$WORKDIR/bi/off/g.c" || grep -q 'RX_PRUNE_' "$WORKDIR/bi/off/g.c"; then
         nviol=$((nviol + 1))
-        [ "$nviol" -le 3 ] && bad "D47.3 do-or-die: '$cp' carries a bound under -fno-length-prune"
+        [ "$nviol" -le 3 ] && bad "D47.3 do-or-die: '$cp' carries a bound under --harness=no-length-prune"
     fi
     if has_clamp "$WORKDIR/bi/on/g.c"; then
         nclamp=$((nclamp + 1))
@@ -501,7 +501,7 @@ while IFS= read -r cp; do
     fi
 done < "$WORKDIR/all.txt"
 echo "corpus: $np patterns, $nref refused by pcrec, $nclamp carrying a bound, $nident bound-free and byte-identical"
-[ "$nviol" -eq 0 ] && ok "D47.3 do-or-die: no artifact carries a bound under -fno-length-prune ($((np - nref)) patterns)"
+[ "$nviol" -eq 0 ] && ok "D47.3 do-or-die: no artifact carries a bound under --harness=no-length-prune ($((np - nref)) patterns)"
 [ "$nbytediff" -eq 0 ] && ok "byte-identity: all $nident bound-free patterns emit identical C with the pass on and off"
 if [ "$nclamp" -gt 0 ]; then
     ok "non-vacuity: $nclamp corpus patterns carry at least one MRL bound"

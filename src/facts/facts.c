@@ -42,18 +42,32 @@
 
 /* The table's deny, epoch and name columns, indexed by `PfFactId`. */
 static const uint64_t pf_deny[PF_NFACTS] = {
-#define PF_FACT(ID, name, epoch, kind, deny, owner, depends) \
+#define PF_FACT(ID, name, epoch, kind, deny, owner, depends, xdeny) \
     [PF_##ID] = (uint64_t)(deny),
 #include "facts/facts.def"
 };
 static const unsigned char pf_epoch[PF_NFACTS] = {
-#define PF_FACT(ID, name, epoch, kind, deny, owner, depends) [PF_##ID] = (epoch),
+#define PF_FACT(ID, name, epoch, kind, deny, owner, depends, xdeny) [PF_##ID] = (epoch),
 #include "facts/facts.def"
 };
 static const char *const pf_name[PF_NFACTS] = {
-#define PF_FACT(ID, name, epoch, kind, deny, owner, depends) [PF_##ID] = name,
+#define PF_FACT(ID, name, epoch, kind, deny, owner, depends, xdeny) [PF_##ID] = name,
 #include "facts/facts.def"
 };
+/* [FLAG-DEMOTE] the internal-key deny column (map 1.2 F). */
+static const PcrecXKey pf_xdeny[PF_NFACTS] = {
+#define PF_FACT(ID, name, epoch, kind, deny, owner, depends, xdeny) [PF_##ID] = (xdeny),
+#include "facts/facts.def"
+};
+/* [FLAG-DEMOTE] map 1.0 item 1 (r243 G2): the public `deny` cell holds at
+ * most two bits. The test depends on every bit of the cell, so an internal
+ * key pasted there (an address) is not an integer constant expression and
+ * the build stops; an internal key belongs in `xdeny`. */
+#define PF_FACT(ID, name, epoch, kind, deny, owner, depends, xdeny)              \
+    _Static_assert((((uint64_t)(deny) & ((uint64_t)(deny) - 1)) &                 \
+                    (((uint64_t)(deny) & ((uint64_t)(deny) - 1)) - 1)) == 0,      \
+                   "facts.def " #ID ": at most two public bits in `deny`");
+#include "facts/facts.def"
 
 static uint32_t pf_bit(PfFactId f) { return (uint32_t)1 << f; }
 
@@ -167,7 +181,7 @@ static bool pf_enter(Ctx *cx, PfFactId f, bool pass)
          * reason is the machine's state, stored with the empty value. */
         pf_cache_empty(pf, f, (PfWhy){ PF_ST_ABSENT,
                                        cx->job->nfa.n > 0 ? PF_WHY_ATTEMPT_UNWRAPPED
-                                                          : PF_WHY_NO_FORWARD_NFA, 0, 0 });
+                                                          : PF_WHY_NO_FORWARD_NFA, 0, 0, NULL });
         return false;
     }
     if ((int)pf->epoch < (int)pf_epoch[f])
@@ -175,8 +189,10 @@ static bool pf_enter(Ctx *cx, PfFactId f, bool pass)
                        "its epoch (E%d) was sealed", pf_name[f], pf_epoch[f]);
     if (pf->have & pf_bit(f)) return false;
     d = pcrec_flags_masked(cx->opt->flags, pf_deny[f]);
-    if (d) {
-        pf_cache_empty(pf, f, (PfWhy){ PF_ST_DENIED, PF_WHY_DENY, d & (~d + 1), 0 });
+    if (d || pcrec_cx_xhas(cx, pf_xdeny[f])) {
+        /* the lowest public bit, else the internal key ([FLAG-DEMOTE]) */
+        pf_cache_empty(pf, f, (PfWhy){ PF_ST_DENIED, PF_WHY_DENY, d & (~d + 1), 0,
+                                       d ? NULL : pf_xdeny[f] });
         return false;
     }
     return true;
@@ -186,7 +202,7 @@ static bool pf_enter(Ctx *cx, PfFactId f, bool pass)
 static void pf_done(PatFacts *pf, PfFactId f)
 {
     pf->have |= pf_bit(f);
-    pf->why[f] = (PfWhy){ PF_ST_DERIVED, PF_WHY_NONE, 0, 0 };
+    pf->why[f] = (PfWhy){ PF_ST_DERIVED, PF_WHY_NONE, 0, 0, NULL };
 }
 
 /* Marks `f` derived with the reason its derivation REPORTED — a structural
@@ -204,7 +220,7 @@ static void pf_done_why(PatFacts *pf, PfFactId f, PfWhyCode code)
                 code == PF_WHY_PIECES_ONE || code == PF_WHY_ISLAND;
     pf->have |= pf_bit(f);
     pf->why[f] = (PfWhy){ decl ? PF_ST_DECLINED : PF_ST_DERIVED,
-                          (unsigned char)code, 0, 0 };
+                          (unsigned char)code, 0, 0, NULL };
 }
 
 static void pf_ask(Ctx *cx, PfFactId f, bool pass);
@@ -751,7 +767,7 @@ static void pf_force_one(Ctx *cx, PfFactId f)
         pcrec_frame_land(cx, &fr);
         pcrec_frame_pop(cx, &fr);
         /* the failed derivation's partial value is never cached (r165 R-2) */
-        pf_cache_empty(pf, f, (PfWhy){ PF_ST_ABSENT, PF_WHY_FORCE_FAILED, 0, 0 });
+        pf_cache_empty(pf, f, (PfWhy){ PF_ST_ABSENT, PF_WHY_FORCE_FAILED, 0, 0, NULL });
         if (cx->err) cx->err->msg[0] = 0;
         cx->failed_nomem = false;
         return;

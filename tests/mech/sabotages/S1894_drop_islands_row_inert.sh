@@ -5,7 +5,7 @@
 # WHAT IT BREAKS. `fit_islands_applies` answers false, so a VM attempt
 # refused on a size cap with an alternation island goes on to the later rows
 # (or to `refuse`) exactly as before the row existed: the island axis refuses
-# patterns its own `-fno-alt-island` artifact compiles (K139).
+# patterns its own `--harness=no-alt-island` artifact compiles (K139).
 #
 # WHERE IT IS SEEN. tests/codegen/run_fallback_table.sh's `seq-isldrop` (the
 # sequence reads `refuse@size`, and the compile is refused) and `note-isl`.

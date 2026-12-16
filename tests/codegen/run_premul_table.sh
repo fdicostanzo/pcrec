@@ -19,7 +19,7 @@
 # THE FORM IS CHOSEN PER MACHINE at generation time, on that machine's own
 # `states * classes` (`dfa_premul`, src/gen/emit_dfa.c), so one artifact's
 # forward and reverse DFAs can differ — which is what `RX_DFA_TABLE "mixed"`
-# is for. `-fno-premul-table` (docs/spec/tuning.md §2.13) denies it.
+# is for. `--harness=no-premul-table` (docs/spec/tuning.md §2.13) denies it.
 #
 # =========================================================================
 # WHY EACH CHECK EXISTS, AND WHAT NO OTHER CHECK IN THE TREE SEES
@@ -713,7 +713,7 @@ fi
 
 echo "== [OPT-3] §6 the deny flag: answer-identical, form flipped =="
 
-# `-fno-premul-table` is ANSWER-IDENTITY-preserving (docs/spec/tuning.md
+# `--harness=no-premul-table` is ANSWER-IDENTITY-preserving (docs/spec/tuning.md
 # §2.13) and is the control the premultiplied build is compared against. This
 # is the smallest honest version of that comparison: the SAME pattern in both
 # forms, over a subject set that reaches both machines (the reverse pass runs
@@ -738,7 +738,7 @@ while IFS= read -r pat; do
     [ -n "$pat" ] || continue
     d="$WORKDIR/id$idtried"; mkdir -p "$d"; idtried=$((idtried + 1))
     pcrec_run "$PCREC" -p rx --features all --no-captures --emit-main -o "$d/pm.c" --pattern "$pat" >/dev/null 2>&1 || continue
-    pcrec_run "$PCREC" -p rx --features all --no-captures --emit-main -fno-premul-table -o "$d/ix.c" --pattern "$pat" >/dev/null 2>&1 || continue
+    pcrec_run "$PCREC" -p rx --features all --no-captures --emit-main --harness=no-premul-table -o "$d/ix.c" --pattern "$pat" >/dev/null 2>&1 || continue
     pmform=$(grep -m1 '^#define RX_DFA_TABLE' "$d/pm.c" | sed 's/.*"\(.*\)".*/\1/')
     ixform=$(grep -m1 '^#define RX_DFA_TABLE' "$d/ix.c" | sed 's/.*"\(.*\)".*/\1/')
     # A pattern whose scan carries no numeric transition table (ENG_ATTEMPT,
@@ -750,19 +750,19 @@ while IFS= read -r pat; do
         continue
     fi
     if [ "$pmform" = "$ixform" ]; then
-        bad "[flag] '$pat': the default and -fno-premul-table builds both stamp \"$pmform\" — this row compares one form with itself"
+        bad "[flag] '$pat': the default and --harness=no-premul-table builds both stamp \"$pmform\" — this row compares one form with itself"
         idfail=$((idfail + 1)); continue
     fi
     gen_cc "premul '$pat'" "$CC" -O2 -Wall -Wextra -Werror -o "$d/pm" "$d/pm.c" || {
         bad "[flag] '$pat': the premultiplied artifact did not compile clean"; idfail=$((idfail+1)); continue; }
     gen_cc "indexed '$pat'" "$CC" -O2 -Wall -Wextra -Werror -o "$d/ix" "$d/ix.c" || {
-        bad "[flag] '$pat': the -fno-premul-table artifact did not compile clean"; idfail=$((idfail+1)); continue; }
+        bad "[flag] '$pat': the --harness=no-premul-table artifact did not compile clean"; idfail=$((idfail+1)); continue; }
     while IFS= read -r subj; do
         a="$("$TIMEOUT_BIN" "$(gen_run_secs)" "$d/pm" "$subj" 2>&1; echo "rc=$?")"
         b="$("$TIMEOUT_BIN" "$(gen_run_secs)" "$d/ix" "$subj" 2>&1; echo "rc=$?")"
         idcells=$((idcells + 1))
         if [ "$a" != "$b" ]; then
-            bad "[flag] '$pat' on '$subj': premultiplied says [$a], -fno-premul-table says [$b]"
+            bad "[flag] '$pat' on '$subj': premultiplied says [$a], --harness=no-premul-table says [$b]"
             idfail=$((idfail + 1))
         fi
     done <<EOF
@@ -776,7 +776,7 @@ EOF
 if [ "$idcells" -lt 100 ] || [ "$idpat" -lt 5 ]; then
     bad "[flag] only $idcells identity cell(s) across $idpat comparable pattern(s) (of $idtried tried) — the comparison has no population"
 elif [ "$idfail" -eq 0 ]; then
-    ok "[flag] $idcells cells across $idpat comparable pattern(s) (of $idtried tried; the rest carry no numeric table): the premultiplied and -fno-premul-table artifacts agree exactly, and every pair genuinely differs in RX_DFA_TABLE"
+    ok "[flag] $idcells cells across $idpat comparable pattern(s) (of $idtried tried; the rest carry no numeric table): the premultiplied and --harness=no-premul-table artifacts agree exactly, and every pair genuinely differs in RX_DFA_TABLE"
 fi
 
 echo "checks passed: $pass"

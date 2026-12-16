@@ -17,7 +17,7 @@
 # **ANSWER IDENTITY IS BLIND TO A MISWIRED POLICY TABLE.** Most rows in the
 # table are independently answer-preserving BY CONSTRUCTION — that is the
 # allowlist's whole point — so an artifact built at `-2` that mistakenly
-# denied `-fno-tiered-entry` where the table says `-fno-premul-table` would
+# denied `-fno-tiered-entry` where the table says the premultiplied-table denial would
 # pass every answer check in this tree, at every position, forever. A sweep
 # that only compares answers cannot see the table it is sweeping.
 #
@@ -110,7 +110,7 @@
 #     moved neither.
 #
 #   PLANT 2 — DENY THE WRONG BIT AT ONE POSITION (`-2` sets
-#     `PCREC_NO_TIERED_ENTRY` where the table says `PCREC_NO_PREMUL_TABLE`).
+#     `PCREC_NO_TIERED_ENTRY` where the table says `PCREC_XKEY(PREMUL_TABLE)`).
 #     **MEASURED: 11 passed / 5 failed.** Two cells wrong at once in opposite
 #     directions, so an arm that COUNTED denials rather than IDENTIFYING them
 #     would have passed; §3a identifies.
@@ -310,18 +310,18 @@ spec_guard() {  # spec_guard <label> <value>
     return 0
 }
 
-# --- §3a: -fno-premul-table, recovered from the STEP ACCESSOR'S SUBSCRIPT ----
+# --- §3a: premul-table (internal key x0), recovered from the STEP ACCESSOR'S SUBSCRIPT ----
 #
 # The premultiplied form's step is `transitions[s + cl]`; the indexed form's is
 # `transitions[s * <ncls> + cl]`. That expression is written by the table
 # representation object's own `emit_token` — a DIFFERENT write site from
 # `dfa_table_name`, which writes the `RX_DFA_TABLE` stamp — so a stamp that
 # drifted from the mechanism it names cannot hide here. The stamp is not read.
-echo "-- §3a: -fno-premul-table"
+echo "-- §3a: premul-table (internal key x0)"
 s3a_bad=0
 for pos in $POSITIONS; do
-    want="$(spec_cell '-fno-premul-table' $((pos + 4)))" || true
-    spec_guard "-fno-premul-table @ $pos" "$want" || { s3a_bad=$((s3a_bad+1)); continue; }
+    want="$(spec_cell 'premul-table (internal key x0)' $((pos + 4)))" || true
+    spec_guard "premul-table @ $pos" "$want" || { s3a_bad=$((s3a_bad+1)); continue; }
     emit "--tune=$pos" -- 'a(b|c)+d' || { bad "§3a: --tune=$pos refused the witness"; s3a_bad=$((s3a_bad+1)); continue; }
     if grep -qE 'return transitions\[s \+ cl\];' "$OUT"; then got="allow"
     elif grep -qE 'return transitions\[s \* [0-9]+ \+ cl\];' "$OUT"; then got="deny"
@@ -515,7 +515,7 @@ done
 #       and an ASCII fold pair (`(?i)q`) are inline compares at EVERY
 #       position, and each is RECOGNIZED BY ITS OWN SPELLING (review C-L8: a
 #       test that is none of the four named forms is a failure, never
-#       "inline" by default); `-fno-cls-fold` sends the pair to its kit at
+#       "inline" by default); `--harness=no-cls-fold` sends the pair to its kit at
 #       -2/-1 and its table at 0/+1/+2. The stamp `RX_VM_CLS_KIT` equals the number of
 #       kit matchers the text defines.
 # ---------------------------------------------------------------------------
@@ -559,7 +559,7 @@ byte_case scattered-denied '[aeiou]+x' "bitmap bitmap bitmap bitmap bitmap" -fno
 byte_case kit-larger '[^\x09\x20\xa0]+x' "bitmap bitmap bitmap bitmap bitmap"
 byte_case range '[a-z]+x' "range range range range range"
 byte_case fold '(?i)q+x' "fold fold fold fold fold"
-byte_case fold-denied '(?i)q+x' "kit kit bitmap bitmap bitmap" -fno-cls-fold
+byte_case fold-denied '(?i)q+x' "kit kit bitmap bitmap bitmap" --harness=no-cls-fold
 
 # ---------------------------------------------------------------------------
 # §3f — THE SCAN EDGE READS THE SAME TABLE (D139 item 2): a DFA scan edge's
@@ -569,7 +569,7 @@ byte_case fold-denied '(?i)q+x' "kit kit bitmap bitmap bitmap" -fno-cls-fold
 #       use; a fold pair is the fold compare at -2/-1 and its 256-byte table
 #       at 0/+1/+2 (D138 Q1 holds the default); a scattered class is its
 #       kit matcher `rx_<machine>_scankit<N>` at -2/-1, `-fno-cls-kit` puts it
-#       back on the table, and `-fno-cls-fold` sends a fold pair to the next
+#       back on the table, and `--harness=no-cls-fold` sends a fold pair to the next
 #       row, its kit (the CUBES test) at -2/-1 (D139 item 3: a row's flag
 #       denies it wherever the table is read).
 # ---------------------------------------------------------------------------
@@ -606,7 +606,7 @@ scan_case() {   # $1 = label, $2 = pattern, $3 = want per position (5 words), $4
 scan_case range 'x\d{3,}y' "range range range range range"
 scan_case range-lo0 'x[\x00-\x40]{3,}b' "range range range range range"
 scan_case fold '(?i)xa{3,}b' "fold fold bitmap bitmap bitmap"
-scan_case fold-denied '(?i)xa{3,}b' "kit kit bitmap bitmap bitmap" -fno-cls-fold
+scan_case fold-denied '(?i)xa{3,}b' "kit kit bitmap bitmap bitmap" --harness=no-cls-fold
 scan_case scattered 'x[aeiou]{3,}y' "kit kit bitmap bitmap bitmap"
 scan_case scattered-denied 'x[aeiou]{3,}y' "bitmap bitmap bitmap bitmap bitmap" -fno-cls-kit
 # the lo == 0 range spelling is the one-compare form, not a subtract of 0
@@ -683,13 +683,13 @@ fi
 #
 # `docs/spec/tuning.md` §5.5 and design §6.2: NO DIAL POSITION MAY MOVE THE
 # REFUSAL SET, IN EITHER DIRECTION. `--tune=min-size` USED TO — it compiled a
-# pattern the other four positions refused, because `-fno-premul-table`'s
+# pattern the other four positions refused, because the premultiplied-table denial's
 # unconditional denial at `-2` removed enough `.rodata` to bring the artifact
 # under `PCREC_MAX_EMIT_BYTES` where nothing else did.
 #
 # **THE FIX IS [K53-SELRETRY]'s DROP LADDER GAINING A SECOND RUNG**
 # (`SDR_NO_PREMUL`, `src/core/internal.h`/`compile.c`): on an emitted-size
-# cap refusal, the driver may now ALSO deny `-fno-premul-table` for the
+# cap refusal, the driver may now ALSO deny the premultiplied table for the
 # artifact's own retry, exactly what `--tune=min-size`'s explicit flag
 # already did — so the four positions that used to refuse now reach the
 # SAME rescue `-2` was reaching alone, and all five compile.
@@ -711,7 +711,7 @@ K59_PATTERN='[^\p{C}\p{M}\p{P}]\p{Lo}xy'
 # [START-LANDING] SL2 (abi 74) made the one-class witness `[^\p{C}\p{M}\p{P}]` a
 # FIT mover: by default it takes RECOVER's `landing` row, drops the reverse
 # machine, and fits at every position with no rung (708,814 B at --tune=0).
-# Lane sltri (2026-10-10) kept it reaching both rungs with `-fno-start-landing`;
+# Lane sltri (2026-10-10) kept it reaching both rungs with `--harness=no-start-landing`;
 # lane mechwit (2026-10-13) re-pointed it at a DEFAULT-PATH witness instead,
 # because a sabotage of the ladder must be detectable by what a caller gets:
 # the same class followed by a two-byte literal is MEASURED to keep
@@ -742,7 +742,7 @@ for pos in $POSITIONS; do
     note_premul=0;   grep -qF 'dropped the premultiplied DFA transition table' "$WORKDIR/err.txt" && note_premul=1
 
     if [ "$pos" = "-2" ]; then
-        # THE CONTROL CELL: the CALLER's own explicit `-fno-premul-table`
+        # THE CONTROL CELL: the CALLER's own explicit premultiplied-table denial
         # (via the dial) is what shrinks this artifact, not the drop
         # ladder — so NEITHER rung fires, ESEL reads "selected", and the
         # anchored machine SURVIVES (K53's own §3.1a shape, reproduced).

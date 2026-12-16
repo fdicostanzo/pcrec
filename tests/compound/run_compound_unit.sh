@@ -63,7 +63,7 @@ echo "== B1: part mode, the parts' options, one TU =="
 CC="$CC" python3 "$SCRIPT_DIR/check_parts.py" "$DRIVE" "$WORKDIR/b1" || rc=1
 echo "== B2: the split derivation against the twin's, by language =="
 CC="$CC" python3 "$SCRIPT_DIR/check_derive.py" "$DRIVE" "$ROOT_DIR" "$WORKDIR/b2" || rc=1
-HARNESS="${PCREC_HARNESS:-$ROOT_DIR/build/pcrec-harness}"
+HARNESS="${PCREC_HARNESS:-$(dirname "${PCREC:-$ROOT_DIR/build/pcrec}")/pcrec-harness}"
 echo "== B4: the decline controls, by first failing conjunct =="
 python3 "$SCRIPT_DIR/check_declines.py" "$DRIVE" "$SCRIPT_DIR/split_cases.tsv" \
     "$SCRIPT_DIR/declines.tsv" || rc=1

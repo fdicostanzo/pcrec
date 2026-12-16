@@ -32,7 +32,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/cc_resolve.sh"
 . "$ROOT_DIR/tests/lib/gen_timeout.sh"
-HARNESS="${PCREC_HARNESS:-$ROOT_DIR/build/pcrec-harness}"
+HARNESS="${PCREC_HARNESS:-$(dirname "${PCREC:-$ROOT_DIR/build/pcrec}")/pcrec-harness}"
 MANIFEST="$SCRIPT_DIR/manifests/opt_werror_witnesses.txt"
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 

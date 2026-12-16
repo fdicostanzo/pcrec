@@ -60,7 +60,7 @@ at R31 (`docs/dev/reviews/2026-08-22-r31-atomic-groups-design.md`).
   direction ([M6.4.4]): with a dead cut DELETED the VM artifact carries a
   follow-derived MRL ceiling, with the same cut ALIVE it carries none. §5.4's
   emission-neutrality is still checked, with the length prune removed from
-  BOTH arms at the source (`-fno-length-prune`) rather than sed-erased —
+  BOTH arms at the source (`--harness=no-length-prune`) rather than sed-erased —
   because a live `A_ATOMIC` now legitimately changes the prune, and
   normalising two stamps would have hidden a thirteen-line machinery
   difference behind them.
