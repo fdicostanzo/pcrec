@@ -699,7 +699,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   NOTE (2026-11-12, lane capspike, studies/dfacap_spike/): a priority-ordered tagged DFA matched PCRE2 capture offsets exactly: 70 hard cases (incl. re2c's lazy doubt (a*)|(a*?), K18 empty iterations, last-iteration restore) and 730 of the 815 captures-only census patterns over ~752k subjects, 0 mismatches; copy-free after fixed-offset tags + union-find register colouring (all 730 anchored; 695 unanchored). Chained to [COND-FAMILY]'s plan (Frank 2026-11-12). Proposed Stage 1 admission: copy-free after fixed offsets.
 - [FLIP-LOSSES] STATE:started — recover the two speed losses the lookaround default flip took vs the VM program
   filed: 2026-12-15 manager (owner "flip-losses: agree", 2026-12-15; bench O-128 / inbox I-190)
-  status (2026-12-15): census + spike DONE; arch note rev 3 ACCEPTED (r235, r237); design flipcand_design.md rev 0 PROPOSED (lane flipdesign); all four owner questions ruled; (E) = [CLASS-RUN-SKIP]'s first consumer; seam items DIS-1..6 open (kit r238/r239)
+  status (2026-12-15): design flipcand_design.md rev 2.1 (merge 2bf56c0be) after r242 NOT READY, r244 READY WITH TEXT FIXES (applied); seam DIS-1..6 ruled D211; owner rulings recorded D212; arch note aligned (addendum); BUILD GO asked of the owner (flip-build-go)
   trigger: STARTED 2026-12-15 as the OPTIMIZATION lane (owner: "run the optimization lanes like flip losses in their own lane as normal three lane dev"); step 1 = fail-fast census (D191 add. 1), lane fliploss1
   refs: pcrec-bench outbox O-128 (b159win), inbox I-190; docs/dev/reviews/2026-12-13-r232-u3flip.md; [CHECKERS]; tuning.md 2.57
   ruling: owner 2026-12-15 "flip-recovery-bar: confirm but discuss the narrowing when or if it occurs first": D186's per-regime bar governs (b) and (E); a regime that loses is DISCUSSED with the owner before any narrowing of a mechanism's condition
@@ -711,7 +711,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [CLASS-RUN-SKIP] STATE:started — one stay-set skip for every walker, a kit site (R-54)
   filed: 2026-12-15 manager (owner "negspan-design: let's start kit on spans. Write it up and I'll start kit to take it on"; generalisation agreed in discussion)
   status (2026-12-15): kit request R-54 filed (memfn/docs/requests.md); pcrec half not started
-  next: pcrec half = stay/exit facts per walker, delegate the M2.1 stay skip (`pick_skip_states`, 192 rule retires), wire consumers; fail-fast census of run lengths per consumer (D191 add. 1)
+  next: pcrec half per D211 = the STAY set once per eligible state, the kit's per-state skip-or-step verdict via `mf_ask` (192 rule to the kit; `pick_skip_states` keeps eligibility, order, the 4 cap), RM-5 before the delegation; fail-fast census of run lengths per consumer (= [FLIP-LOSSES] C-E1)
   refs: R-54, R-53 (composed, k=1); [FLIP-LOSSES] (E) first consumer; instances [OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN]; lossread_report.md C4; D146/D157/D186/D210
   ruling: owner 2026-12-15 `flip-recovery-bar` applies: a losing regime is discussed with the owner before the condition narrows
 
