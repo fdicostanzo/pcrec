@@ -2188,8 +2188,8 @@ def target_expects_text(row, levels):
     one SIMD level for the row (target_text.admitted: family and features
     against each level's needs); False when the target has no family at all
     (the portable target: nothing can be written); None when it has a family
-    but no level yet (armv8-a before its NEON row: its family guard may be
-    written, nothing is required). A vanished text row cannot empty both the
+    but the table admits no level for it (a family with no level row: its
+    family guard may be written, nothing is required). A vanished text row cannot empty both the
     expectation and the output."""
     if target_text.admitted(row, levels):
         return True
