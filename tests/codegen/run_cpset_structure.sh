@@ -934,7 +934,7 @@ fi
 # VM-only `#define RX_VM_POSS_ARMS 0x0u` stamp line (`a(b|c)+d`,
 # `(a)(b)(c)`, `(?<=foo)bar`, `(a(?1)?b)`; the abi digit is the same width and
 # the DFA rows carry no VM stamp block, so they do not move). The fifth,
-# `(\w+)\s+\1`, is the one MOVER: arm B (`-fno-poss-bref-first`) folds the
+# `(\w+)\s+\1`, is the one MOVER: arm B (`--harness=no-poss-bref-first`) folds the
 # referenced group's first set into the `\1` read, so `\w+` (followed by `\s+`,
 # a disjoint class) possessifies, the frames shed one resume and one trail
 # slot, the program turns FRAMELESS and takes the `inline` entry shape:

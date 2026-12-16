@@ -57,7 +57,7 @@ unit	median_s	n	min_s	max_s	basis
 -fno-altcls-factor (PCREC_NO_ALTCLS_FACTOR, bit 11)	853.0	1	853.0	853.0	measured
 -fno-altcls-merge (PCREC_NO_ALTCLS_MERGE, bit 10)	1009.0	1	1009.0	1009.0	measured
 -fno-anchored-dfa (PCREC_NO_ANCHORED_DFA, bit 17)	1027.0	1	1027.0	1027.0	measured
--fno-atomic-discharge (PCREC_NO_ATOMIC_DISCHARGE, bit 12)	653.0	1	653.0	653.0	measured
+--harness=no-atomic-discharge (internal arm, compound.md §A.11)	653.0	1	653.0	653.0	measured
 -fno-cls-fold (PCREC_NO_CLS_FOLD, bit 24)	670.0	1	670.0	670.0	measured
 -fno-cls-kit (PCREC_NO_CLS_KIT, bit 36)	867.0	1	867.0	867.0	measured
 --harness=no-counter (internal arm, compound.md §A.11)	975.0	1	975.0	975.0	measured
@@ -67,9 +67,9 @@ unit	median_s	n	min_s	max_s	basis
 -fno-landmark-walk (PCREC_NO_LANDMARK_WALK, bit 57)	752.0	1	752.0	752.0	measured
 --harness=no-length-prune (internal arm, compound.md §A.11)	750.0	1	750.0	750.0	measured
 -fno-memfn-simd (PCREC_NO_MEMFN_SIMD, bit 48)	668.0	1	668.0	668.0	measured
--fno-poss-bref-first (PCREC_NO_POSS_BREF_FIRST, bit 51)	984.0	1	984.0	984.0	measured
--fno-poss-ctx-follow (PCREC_NO_POSS_CTX_FOLLOW, bit 50)	748.0	1	748.0	748.0	measured
--fno-possessify (PCREC_NO_POSSESSIFY, bit 4)	736.0	1	736.0	736.0	measured
+--harness=no-poss-bref-first (internal arm, compound.md §A.11)	984.0	1	984.0	984.0	measured
+--harness=no-poss-ctx-follow (internal arm, compound.md §A.11)	748.0	1	748.0	748.0	measured
+--harness=no-possessify (internal arm, compound.md §A.11)	736.0	1	736.0	736.0	measured
 -fno-prefilter (PCREC_NO_PREFILTER, bit 8)	865.0	1	865.0	865.0	measured
 -fno-prefilter-collapse (PCREC_NO_PREFILTER_COLLAPSE, bit 19)	607.0	1	607.0	607.0	measured
 --harness=no-premul-table (internal arm, compound.md §A.11)	762.0	1	762.0	762.0	measured

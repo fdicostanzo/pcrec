@@ -85,24 +85,8 @@ enum {
      * traced, so no one has to guess. VM artifacts only; a DFA matcher has
      * no resume frames to trace. */
     PCREC_TRACE       = PCREC_BIT(3),
-    /* [ENG-BREP] `-fno-possessify`: DENY the possessification rewrite
-     * (docs/design/eng_brep_design.md §2, D47.3).
-     *
-     * A TESTING AND TUNING AXIS, not a user feature. Possessification changes
-     * no answer — that is its entire claim — so the only reason to turn it off
-     * is to CHECK that claim: the row's primary instrument is a
-     * pcrec-vs-pcrec differential that compiles the same pattern twice, once
-     * with the rewrite and once without, and compares spans, every capture
-     * slot and the failure surface. A strategy that cannot be denied cannot be
-     * differentially tested.
-     *
-     * DENY rather than FORCE, and D47.3 rules the difference load-bearing:
-     * each quantifier walks its own ladder skipping the denied steps, so a
-     * denial composes per-quantifier with no need to ADDRESS one quantifier
-     * inside a pattern. It is the first member of a family — the rest of the
-     * ladder's denials (the counter-rung denial, a rung selector, a value parameter for
-     * K) arrive with the strategies they deny. */
-    PCREC_NO_POSSESSIFY = PCREC_BIT(4),
+    /* Bit 4 is FREE ([FLAG-DEMOTE], D195): the possessification denial
+     * is an internal key, a test-only lever (docs/spec/tuning.md §2.1). */
     /* Bit 5 is FREE ([FLAG-DEMOTE], D195): the reverse-determinism rung denial
      * is an internal key, a test-only lever (docs/spec/tuning.md §2.2). */
     /* Bit 6 is FREE ([FLAG-DEMOTE], D195): the counter rung denial
@@ -189,30 +173,8 @@ enum {
      * denied request can be checked against. */
     PCREC_NO_ALTCLS_MERGE  = PCREC_BIT(10),
     PCREC_NO_ALTCLS_FACTOR = PCREC_BIT(11),
-    /* [M6.4.2] `-fno-atomic-discharge`: DENY the FREE DISCHARGE
-     * (docs/design/atomic_groups_design.md §5.3; src/opt/atomic.c).
-     *
-     * The discharge deletes an `A_ATOMIC` whose cut possessify's §2.2 verdict
-     * proves is a NO-OP. Like every other member of this family it changes no
-     * ANSWER — that is its entire claim — so the only reason to turn it off is
-     * to CHECK that claim, with a pcrec-vs-pcrec differential that compiles the
-     * same pattern twice and compares spans, every capture slot and the failure
-     * surface. A rewrite that cannot be denied cannot be differentially tested.
-     *
-     * WHAT IT DENIES IS AN ENGINE, NOT A STRATEGY, and that is the one way it
-     * differs from the five above. Every other `-fno-` here leaves the same
-     * artifact kind and changes the machinery inside it; denying THIS one
-     * leaves the `A_ATOMIC` in the tree, so SR-8's consultation sees a
-     * DFA-excluding node and the pattern compiles to the VM where it would have
-     * compiled to a pure DFA. `--engine=dfa -fno-atomic-discharge '[^"]*+"'`
-     * therefore REFUSES, which is correct and is the flag doing its job.
-     *
-     * IT IS SEPARATE FROM `-fno-possessify` DELIBERATELY. The discharge is NOT
-     * gated by that flag (src/opt/select_engine.c drives it unconditionally),
-     * because an OPTIMISATION denial must not decide which engine a pattern
-     * gets. Folding the two together would have made `-fno-possessify` do
-     * exactly that. */
-    PCREC_NO_ATOMIC_DISCHARGE = PCREC_BIT(12),
+    /* Bit 12 is FREE ([FLAG-DEMOTE], D195): the free-discharge denial
+     * is an internal key, a test-only lever (docs/spec/tuning.md §2.8). */
     /* [DD-14 wave G] `-fno-splice-calls`: DENY the SPLICE LINKAGE for every
      * subroutine call site (docs/design/subroutines_design.md §6.3, §9.2;
      * src/opt/callgraph.c's eligibility rule).
@@ -228,7 +190,7 @@ enum {
      * BUILT BY THIS COMPILER that must agree on every answer and every group
      * span. A rewrite that cannot be denied cannot be differentially tested.
      *
-     * IT IS `PCREC_NO_ATOMIC_DISCHARGE`'s SHAPE, NOT `-fno-possessify`'s, and
+     * IT IS THE FREE-DISCHARGE DENIAL'S SHAPE (tuning.md §2.8), NOT POSSESSIFY'S, and
      * the difference is the same one: this denial CHANGES WHICH ENGINE a
      * pattern gets. A spliced call has an exact finite lowering, so `nfa.c`
      * can build the machine and `select_engine` need not force the VM;
@@ -236,12 +198,12 @@ enum {
      * (§8.1) and carries no prefilter (§8.2). So
      * `--engine=dfa -fno-splice-calls '(?:(?<g>a)){0}(?&g)'` REFUSES, which is
      * correct and is the flag doing its job — the atomic discharge's own
-     * `--engine=dfa -fno-atomic-discharge '[^"]*+"'` precedent exactly.
+     * denial on `[^"]*+"` under `--engine=dfa` is the precedent exactly.
      *
      * AND FOR THAT REASON IT DOES *NOT* JOIN `emit_info_def`'s
      * `strategy_denials` MASK (src/gen/emit_dfa.c). That mask is for knobs
      * with no observable effect; this one selects an engine, so `rx_info.flags`
-     * records it exactly as it records `PCREC_NO_ATOMIC_DISCHARGE`. What the
+     * records it (the one public engine-selecting denial: tuning.md §2¶3). What the
      * emitter DID is reported separately by `<PREFIX>_VM_CALL_SPLICED` /
      * `<PREFIX>_VM_CALL_LINKED` (two counts, not one string — docs/spec/tuning.md §2.9)
      * (src/gen/emit_vm.c) — sites spliced vs sites linked — which is the D46
@@ -1029,26 +991,9 @@ enum {
 #define PCREC_NO_MEMFN_SIMD PCREC_BIT(48)
 #define PCREC_FORCE_MEMFN_SIMD PCREC_BIT(49)
 
-/* [ART-POSS-ARMS] the two possessify ARMS (docs/spec/tuning.md §2.44/§2.45,
- * docs/design/poss_arms.md §9). Each widens which quantifiers the VM's
- * possessification (and the free discharge, which asks the same verdict)
- * proves possessive-equivalent; neither changes an answer, both can move
- * emitted program text, and `<PREFIX>_VM_POSS_ARMS` records which arm a
- * verdict needed (a denied arm's bit is 0).
- *
- * `-fno-poss-ctx-follow` denies ARM A, a context gate (`\b`, `\B`, a
- * one-character lookaround) in a quantifier's follow. It is
- * ENGINE-SELECTING and KEPT in `rx_info.flags`: denying it can keep an
- * atomic group or possessive suffix in the tree (`\w++\b`), which moves
- * `RX_ENGINE` to "vm", and `--engine=dfa` plus the denial REFUSES.
- *
- * `-fno-poss-bref-first` denies ARM B, a backreference's FIRST read from
- * its groups. It is answer-identity-preserving and MASKED: a backreference
- * is VM-only, so the arm can never move `RX_ENGINE` (the tripwire
- * `reject_engine_dfa_bref_nocaptures`, tests/reject/, guards that premise).
- * Deny only. A `#define` pair for bit 32's reason. */
-#define PCREC_NO_POSS_CTX_FOLLOW PCREC_BIT(50)
-#define PCREC_NO_POSS_BREF_FIRST PCREC_BIT(51)
+/* Bits 50 and 51 are FREE ([FLAG-DEMOTE], D195): the possessify arm A and
+ * arm B denials are internal keys, test-only levers (docs/spec/tuning.md
+ * §2.44, §2.45). */
 
 /* [OPT-REVEND] `-fno-rev-end` -- deny the REVERSE-FROM-END locator
  * (docs/spec/tuning.md §2.46): for a pattern every match of which ends at the

@@ -342,7 +342,7 @@ static const char    *const vm_rung_kindname[VM_NRUNG] =
  * A_REP, so an artifact whose quantifiers differ needs a mask, not a scalar.
  *
  * The do-or-die half D47.3 moves to observability rides on this: under
- * `-fno-possessify` the POSSESSIVE bit must not appear in any artifact, and
+ * `--harness=no-possessify` the POSSESSIVE bit must not appear in any artifact, and
  * tests/possessify/run_possessify_tests.sh asserts exactly that rather than
  * trusting the flag. */
 typedef enum {
@@ -1508,7 +1508,7 @@ static bool vm_lifts(const Ast *a)
  * pointer and the pre-passes are independent descents from the root, so a node
  * cannot ask whether it is under an `A_ATOMIC`; the obvious alternative is a
  * `lifted` flag written at parse time, and it goes STALE — under
- * `-fno-possessify` the free discharge RUNS and `run_possessify` DOES NOT, so
+ * `--harness=no-possessify` the free discharge RUNS and `run_possessify` DOES NOT, so
  * a flag left behind by a deleted `A_ATOMIC` would cut a loop the flag was
  * passed to leave uncut. Threading has no state a rewrite can leave behind,
  * because the answer is recomputed from the shape that is actually there.
@@ -1533,7 +1533,7 @@ static bool vm_cuts(const Ast *a, bool under_atomic)
  *
  * THE SECOND CONDITION IS RULE 3's (d), and putting it at only ONE of the three
  * sites is a MEASURED defect rather than a tidiness argument. With the decline
- * in `vm_rep` alone, `pcrec --engine=vm --no-captures -fno-possessify
+ * in `vm_rep` alone, `pcrec --engine=vm --no-captures --harness=no-possessify
  * '(?>(?:a|bc){2})d'` emitted an artifact whose pre-pass had allocated three
  * REVDET slots and no mark while the emitter took the FRAMES rung and asked for
  * a mark — so `RX_SET(RX_SLOT_REVDET0_ENTRY, resume_depth)` and `RX_CUT(2)`
@@ -1546,7 +1546,7 @@ static bool vm_cuts(const Ast *a, bool under_atomic)
  * not imply it. The population is measured EMPTY at the default flags —
  * `rd_shape`'s gate is strictly stronger than §2.2's on everything
  * constructible, so a revdet-approved exact-count body is always possessified
- * too — and `-fno-possessify` is what makes the branch live, since the
+ * too — and `--harness=no-possessify` is what makes the branch live, since the
  * discharge and the lift both run while `run_possessify` does not. */
 static bool vm_revdet_fits(const Ast *a, bool under_atomic)
 {
@@ -2807,7 +2807,7 @@ static PCREC_OWN_FRAME int vm_cost_alt_island(Vm *v, const Ast *a)
  * over-charge makes an artifact DECLARE a smaller subject than it can
  * actually match. MEASURED as a failing check before it was a comment:
  * `tests/possessify/run_possessify_tests.sh`'s boundary row drives
- * `(x)(?:a|bc)+d`, whose `-fno-possessify` build stamps a ceiling of 1024
+ * `(x)(?:a|bc)+d`, whose `--harness=no-possessify` build stamps a ceiling of 1024
  * and must start failing within 64 bytes above it. `isl.pushes` is the
  * count of chain entries beyond the first, summed over end nodes, positive
  * exactly where some alternative is a prefix of another; the branches
@@ -10029,13 +10029,13 @@ static void vm_render_listing(Vm *v, StrBuf *o, const VmStamp *st)
      * row per copy; these are per SOURCE `A_REP`, which is the only population
      * comparable with eng_brep_design.md §2.6's own census. Counting the rows
      * instead would measure replication as much as it measures the rule. */
-    if (pcrec_opt_has(cx->opt, PCREC_NO_POSSESSIFY))
+    if (pcrec_cx_xhas(cx, PCREC_XKEY(POSSESSIFY)))
         /* The value is EMPTY, not "0/0": "0 of 0" would read as "this program
          * has no quantifiers", which is a different fact and usually a false
          * one. A denied pass has not counted anything, and an empty field is
          * the contract's own way of saying there is no value here. */
         vm_row3(o, "possessify", NULL,
-                "DENIED (-fno-possessify): the pass did not run, so nothing"
+                "DENIED (--harness=no-possessify): the pass did not run, so nothing"
                 " here was analysed");
     else
         vm_row3(o, "possessify",
@@ -12012,13 +12012,13 @@ static void vm_emit_stamps(Vm *v, const VmPlan *pl, const VmEntry *en,
      * reason: possessification is decided PER A_REP, so an artifact whose
      * quantifiers differ needs a mask.
      *
-     * It also carries D47.3's do-or-die half. `-fno-possessify` denies the
+     * It also carries D47.3's do-or-die half. `--harness=no-possessify` denies the
      * rewrite, and the way a check knows the denial was honoured is that
      * PCREC_VM_STRAT_POSSESSIVE is absent from this value — not that the
      * flag was passed. A denied strategy appearing in a stamp is a hard test
      * failure, which is testable precisely because the stamp is built from
      * the same `vm_cuts()` answer the emitter acts on. [M6.4.2]: under
-     * `-fno-possessify` a WRITTEN possessive still cuts — the flag denies the
+     * `--harness=no-possessify` a WRITTEN possessive still cuts — the flag denies the
      * REWRITE, never a construct the user spelled — so this bit is present on
      * such an artifact and its absence is the denial's own evidence only for
      * a pattern with no atomic construct in it.

@@ -49,8 +49,11 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 # Correction section) until the iteration's own non-vacuity floor caught it.
 . "$ROOT_DIR/tests/lib/table.sh"
 # [TT-6] resolves TIMEOUT_BIN once for this file's own bare `timeout` calls
-# below (this suite does not otherwise source tests/lib/gen_timeout.sh).
+# below.
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"
+# [K37] pcrec_run, for the one call that passes a test-only lever (its lever
+# rule runs a --harness= call on pcrec-harness; [FLAG-DEMOTE]).
+. "$ROOT_DIR/tests/lib/gen_timeout.sh"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 KEEP="${KEEP:-0}"
 
@@ -1025,7 +1028,7 @@ reject_engine_dfa_vars() {
 }
 reject_engine_dfa_vars
 # [ART-POSS-ARMS] R-6 (docs/design/poss_arms.md §8.7, §9): THE
-# BACKREFERENCE-STAYS-VM TRIPWIRE. Arm B's deny bit -fno-poss-bref-first is
+# BACKREFERENCE-STAYS-VM TRIPWIRE. Arm B's deny bit --harness=no-poss-bref-first is
 # classified MASKED (answer-identity-preserving, tuning.md §2.45) on ONE
 # premise: a backreference is VM-only, under --no-captures too, so the arm can
 # never move RX_ENGINE. The finite-language expansion ([M6.5]'s follow-up
@@ -1036,13 +1039,13 @@ reject_engine_dfa_bref_nocaptures() {
     callidx=$((callidx + 1))
     [ $((callidx % SHARD_TOTAL)) -eq "$SHARD_INDEX" ] || return 0
     local out rc deny
-    for deny in "" "-fno-poss-bref-first"; do
-        out="$("$TIMEOUT_BIN" 60 "$PCREC" --features all --engine=dfa --no-captures $deny -p rx \
+    for deny in "" "--harness=no-poss-bref-first"; do
+        out="$(pcrec_run "$PCREC" --features all --engine=dfa --no-captures $deny -p rx \
                -o "$WORKDIR/out.c" --pattern '(a)x+\1' 2>&1 >/dev/null)"; rc=$?
         case "$rc:$out" in
             1:*"requires the VM engine, which --engine=dfa excludes"*)
                 ok "--engine=dfa --no-captures ${deny:-(arms on)} on '(a)x+\\1' refuses: a backreference stays VM-only" ;;
-            *) bad "--engine=dfa --no-captures ${deny:-(arms on)} on '(a)x+\\1': exit $rc, message: $out -- arm B's deny bit -fno-poss-bref-first is classified masked because a backreference is VM-only (docs/design/poss_arms.md §9); if this pattern now compiles for the DFA, reclassify the bit as ENGINE-SELECTING (kept) and add a route-flip census for arm B" ;;
+            *) bad "--engine=dfa --no-captures ${deny:-(arms on)} on '(a)x+\\1': exit $rc, message: $out -- arm B's denial (--harness=no-poss-bref-first, an internal key) is classified answer-identical because a backreference is VM-only (docs/design/poss_arms.md §9); if this pattern now compiles for the DFA, reclassify it as ENGINE-SELECTING (tuning.md §2.45) and add a route-flip census for arm B" ;;
         esac
     done
 }

@@ -10,10 +10,10 @@ revdet	2	C2	yes
 counter	3	C2	yes
 length-prune	4	C2	yes
 view-edge	5	C2	yes
-possessify	6	C3	no
-atomic-discharge	7	C3	no
-poss-ctx-follow	8	C3	no
-poss-bref-first	9	C3	no
+possessify	6	C3	yes
+atomic-discharge	7	C3	yes
+poss-ctx-follow	8	C3	yes
+poss-bref-first	9	C3	yes
 anchored-dfa	10	C4	no
 start-pinned	11	C4	no
 start-width	12	C4	no

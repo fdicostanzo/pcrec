@@ -2237,7 +2237,7 @@ n_reg=$(printf '%s\n' "$REG_FLAGS" | grep -c .)
     && ok "[6b] the registry names $n_reg -f / lever spellings (floor 40)" \
     || bad "[6b] the registry names only $n_reg -f / lever spellings (floor 40) -- the population this arm sweeps has shrunk or its extraction broke"
 # kept regardless of encoding / kept only off `byte`
-KEPT_ALWAYS=" -fno-atomic-discharge -fno-splice-calls -fno-poss-ctx-follow "
+KEPT_ALWAYS=" -fno-splice-calls "   # [FLAG-DEMOTE] R3: the other two engine-selecting denials are internal keys (no bit)
 KEPT_NONBYTE=" -fno-startpos-guard -fstartpos-guard=align -futf-check "
 # Two witnesses: `abc` (no flag can act on it) and a captured hybrid
 # `(a|b)*c(d)` where several can. `-fprefilter` is DO-OR-DIE (it refuses a

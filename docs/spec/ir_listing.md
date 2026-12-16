@@ -59,7 +59,7 @@
 | `root-minw` | the root minimum width; the row is present ONLY when it reached the analysis ceiling |
 | `rungs` | comma-joined rung kinds anywhere in the program (`cursor`, `frames-bounded`, `frames-unbounded`, `revdet`, `counter`), or `none` |
 | `strategies` | comma-joined strategy kinds (`possessive`, `backtracking`), or `none` |
-| `possessify` | `marked/total` source quantifiers, or EMPTY when `-fno-possessify` denied the pass |
+| `possessify` | `marked/total` source quantifiers, or EMPTY when the possessify denial (`tuning.md` §2.1) denied the pass |
 | `caps` | the capture-slot pair count (`<PREFIX>_NCAPS`) |
 | `step-budget` | the backtrack-resumption budget, or EMPTY under `--fno-step-budget` |
 | `resume-frames` | the stamped resume-frame capacity |

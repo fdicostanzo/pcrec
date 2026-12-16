@@ -396,7 +396,7 @@ cliff_run() {  # cliff_run <name> [pcrec args...]
     gen_run "cliff $name" "$WORKDIR/$name/t"
 }
 hy="$(cliff_run cliffhy)"
-# [ENG-BREP] `-fno-possessify` ON THE CONTRAST, and this is D46's own scenario
+# [ENG-BREP] `--harness=no-possessify` ON THE CONTRAST, and this is D46's own scenario
 # arriving exactly as D46 predicted it would.
 #
 # The contrast exists to show that the check above measures the PREFILTER
@@ -427,7 +427,7 @@ hy="$(cliff_run cliffhy)"
 # so the row can no longer distinguish "the prefilter answered" from "the
 # required-byte pre-check answered", which is exactly the ambiguity this
 # CONTRAST exists to remove ([MECH-REACH]).
-vmo="$(cliff_run cliffvm --engine=vm -fno-possessify -fno-req-byte --step-budget=1000000)"
+vmo="$(cliff_run cliffvm --engine=vm --harness=no-possessify -fno-req-byte --step-budget=1000000)"
 # ...and what possessification does to the SAME prefilter-free build, pinned at
 # a size both can finish, because the honest answer is more interesting than
 # "it got faster" and this lane measured it the hard way.
@@ -461,7 +461,7 @@ fi
 if [ "$vmo" = "-2" ]; then
     ok "[M4.5b] §4.7/P-3 CONTRAST: the same pattern and subject with the prefilter OFF returns RX_ERR_STEPS — so the check above is measuring the prefilter, not a fast box"
 else
-    bad "[M4.5b] §4.7/P-3 CONTRAST: --engine=vm -fno-possessify on '(a*)b' over 1 MB of 'a' returned '$vmo', expected -2 (RX_ERR_STEPS). Without this contrast the hybrid check above cannot distinguish a working prefilter from a pattern that never needed one"
+    bad "[M4.5b] §4.7/P-3 CONTRAST: --engine=vm --harness=no-possessify on '(a*)b' over 1 MB of 'a' returned '$vmo', expected -2 (RX_ERR_STEPS). Without this contrast the hybrid check above cannot distinguish a working prefilter from a pattern that never needed one"
 fi
 if [ "$vmp" = "0" ]; then
     ok "[ENG-BREP] the same prefilter-free build WITH possessification ANSWERS '(a*)b' where the denied one gives up — the loop cannot backtrack, so it charges no steps (and, unbounded by the budget, rescans quadratically: see the note above)"

@@ -1114,7 +1114,7 @@ test-altcls: all
 # one that matters most: §4's hazard — the prefilter answers for the UNCUT
 # language, so its span END is not a bound on a cut match's end — lives in the
 # DIFFERENCE between the default hybrid and `--engine=vm`, and a suite that ran
-# only one of them would not see it. It also carries the `-fno-possessify` arm
+# only one of them would not see it. It also carries the `--harness=no-possessify` arm
 # (the only place sabotage S92 can be red) and the discharge differential (the
 # only thing that checks "changes no answer" for a rewrite that changes which
 # ENGINE a pattern gets).

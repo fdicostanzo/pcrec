@@ -5,14 +5,14 @@
 
 - [§1](#s1) What a tuning flag is
 - [§2](#s2) The axes
-  - [§2.1](#s2-1) `-fno-possessify` — `PCREC_NO_POSSESSIFY` (bit 4)
+  - [§2.1](#s2-1) possessify (internal key x6)
   - [§2.2](#s2-2) revdet (internal key x2)
   - [§2.3](#s2-3) counter (internal key x3)
   - [§2.4](#s2-4) length-prune (internal key x4)
   - [§2.5](#s2-5) `-fno-prefilter` / `-fprefilter` — `PCREC_NO_PREFILTER` (bit 8) / `PCREC_FORCE_PREFILTER` (bit 9)
   - [§2.6](#s2-6) `-fno-altcls-merge` — `PCREC_NO_ALTCLS_MERGE` (bit 10)
   - [§2.7](#s2-7) `-fno-altcls-factor` — `PCREC_NO_ALTCLS_FACTOR` (bit 11)
-  - [§2.8](#s2-8) `-fno-atomic-discharge` — `PCREC_NO_ATOMIC_DISCHARGE` (bit 12)
+  - [§2.8](#s2-8) atomic-discharge (internal key x7)
   - [§2.9](#s2-9) `-fno-splice-calls` — `PCREC_NO_SPLICE_CALLS` (bit 13)
   - [§2.10](#s2-10) `--unroll=K` — the counter rung's value parameter
   - [§2.11](#s2-11) `--engine=dfa|vm|auto` — the engine request
@@ -48,8 +48,8 @@
   - [§2.41](#s2-41) `-fno-req-handoff` — `PCREC_NO_REQ_HANDOFF` (bit 46)
   - [§2.42](#s2-42) `-fno-start-set` — `PCREC_NO_START_SET` (bit 47)
   - [§2.43](#s2-43) `-fno-memfn-simd` / `-fmemfn-simd` — `PCREC_NO_MEMFN_SIMD` (bit 48), `PCREC_FORCE_MEMFN_SIMD` (bit 49)
-  - [§2.44](#s2-44) `-fno-poss-ctx-follow` — `PCREC_NO_POSS_CTX_FOLLOW` (bit 50)
-  - [§2.45](#s2-45) `-fno-poss-bref-first` — `PCREC_NO_POSS_BREF_FIRST` (bit 51)
+  - [§2.44](#s2-44) poss-ctx-follow (internal key x8)
+  - [§2.45](#s2-45) poss-bref-first (internal key x9)
   - [§2.46](#s2-46) `-fno-rev-end` — `PCREC_NO_REV_END` (bit 52)
   - [§2.47](#s2-47) `-fno-start-width` — `PCREC_NO_START_WIDTH` (bit 53)
   - [§2.48](#s2-48) `-fno-start-landing` — `PCREC_NO_START_LANDING` (bit 54)
@@ -106,20 +106,20 @@
 
 <a id="s2-p2"></a>[2¶2] `make test-axes` (`tests/axes/run_axes.sh`) enforces every answer-identity promise below: the whole `.rxt` corpus, case by case, under every deny and force spelling `--list-axes` carries and under `--engine=`, compared against the default build. It classifies a documented refusal (§2.3's replication cap, §2.5's forced-prefilter refusal, §2.33's denied-kit size refusal) and a budget boundary moving (a give-up or a per-case timeout on either side) separately from an answer disagreement; `docs/testing.md`, "Answer-identity sweep", says how to read a failure. `-futf-check` is excluded from the identity sweep by name and has its own arm (§2.36).
 
-<a id="s2-p3"></a>[2¶3] **The `rx_info.flags` rule.** Every axis bit `src/core/axes.def` names is masked out of `rx_info.flags`, on every artifact, whether or not the axis could act on it, except the bits in a fixed KEPT set: the three engine-selecting denials `PCREC_NO_ATOMIC_DISCHARGE`, `PCREC_NO_SPLICE_CALLS` and `PCREC_NO_POSS_CTX_FOLLOW` (§2.8, §2.9, §2.44), and the contract bits `PCREC_NO_STARTPOS_GUARD`, `PCREC_FORCE_STARTPOS_ALIGN` and `PCREC_FORCE_UTF_CHECK` (§2.23, §2.36), which are masked only under the `byte` encoding, where they are inert. `PCREC_SIZE_CAP_REFUSE` (`--size-cap=refuse`, `limits.md` §8.4) is not an axis row and is masked too. The mask is derived from the axis table with "masked" as the default (`emit_info_def`, `src/gen/emit_dfa.c`), so a new axis is masked from the day it is added. A masked axis changes no answer, so two artifacts that behave identically do not differ in their reflection surface over it; what the emitter did is recorded in the stamp its section names. `tests/codegen/run_prechecks.sh` section 6b checks every `-f` spelling `--list-axes` carries against this rule.
+<a id="s2-p3"></a>[2¶3] **The `rx_info.flags` rule.** Every axis bit `src/core/axes.def` names is masked out of `rx_info.flags`, on every artifact, whether or not the axis could act on it, except the bits in a fixed KEPT set: the one public engine-selecting denial `PCREC_NO_SPLICE_CALLS` (§2.9; the other two engine-selecting denials, §2.8 and §2.44, are internal keys with no bit), and the contract bits `PCREC_NO_STARTPOS_GUARD`, `PCREC_FORCE_STARTPOS_ALIGN` and `PCREC_FORCE_UTF_CHECK` (§2.23, §2.36), which are masked only under the `byte` encoding, where they are inert. `PCREC_SIZE_CAP_REFUSE` (`--size-cap=refuse`, `limits.md` §8.4) is not an axis row and is masked too. The mask is derived from the axis table with "masked" as the default (`emit_info_def`, `src/gen/emit_dfa.c`), so a new axis is masked from the day it is added. A masked axis changes no answer, so two artifacts that behave identically do not differ in their reflection surface over it; what the emitter did is recorded in the stamp its section names. `tests/codegen/run_prechecks.sh` section 6b checks every `-f` spelling `--list-axes` carries against this rule.
 
 <a id="s2-p4"></a>[2¶4] The axes, in section order:
 
 | § | spelling | bit | default | class | `rx_info.flags` | stamp |
 |---|---|---|---|---|---|---|
-| 2.1 | `-fno-possessify` | 4 | on | answer-identical | masked | `<PREFIX>_VM_STRATS` |
+| 2.1 | test-only lever (possessify) | x6 | on | answer-identical | — | `<PREFIX>_VM_STRATS` |
 | 2.2 | test-only lever (revdet) | x2 | on | answer-identical | — | `<PREFIX>_VM_RUNGS` |
 | 2.3 | test-only lever (counter) | x3 | on | answer-identical | — | `<PREFIX>_VM_RUNGS` |
 | 2.4 | test-only lever (length-prune) | x4 | on | answer-identical | — | `<PREFIX>_VM_PRUNES` |
 | 2.5 | `-fno-prefilter` / `-fprefilter` | 8 / 9 | selected with the engine | answer-identical; the force is do-or-die | masked | `<PREFIX>_VM_PREFILTER` |
 | 2.6 | `-fno-altcls-merge` | 10 | on | answer-identical | masked | `<PREFIX>_ALTCLS_MERGES` |
 | 2.7 | `-fno-altcls-factor` | 11 | on | answer-identical | masked | `<PREFIX>_ALTCLS_FACTORED` |
-| 2.8 | `-fno-atomic-discharge` | 12 | on | engine-selecting | kept | `<PREFIX>_ENGINE` |
+| 2.8 | test-only lever (atomic-discharge) | x7 | on | engine-selecting | — | `<PREFIX>_ENGINE` |
 | 2.9 | `-fno-splice-calls` | 13 | on | engine-selecting | kept | `<PREFIX>_VM_CALL_SPLICED`, `<PREFIX>_VM_CALL_LINKED` |
 | 2.10 | `--unroll=K` | — | `PCREC_DEFAULT_UNROLL_K` | answer-identical | — | `<PREFIX>_UNROLL_K` |
 | 2.11 | `--engine=` | — | `auto` | do-or-die | — | `<PREFIX>_ENGINE`, `<PREFIX>_ENGINE_SEL` |
@@ -155,8 +155,8 @@
 | 2.41 | `-fno-req-handoff` | 46 | on | answer-identical | masked | `<PREFIX>_REQ_HANDOFF`, `<PREFIX>_DFA_PREFILTER` |
 | 2.42 | `-fno-start-set` | 47 | on | answer-identical | masked | `<PREFIX>_VM_START_SCAN`, `<PREFIX>_DFA_PREFILTER` |
 | 2.43 | `-fno-memfn-simd` / `-fmemfn-simd` | 48 / 49 | off | answer-identical | masked | `<PREFIX>_MEMFN_FORMS` |
-| 2.44 | `-fno-poss-ctx-follow` | 50 | on | engine-selecting | kept | `<PREFIX>_VM_POSS_ARMS` |
-| 2.45 | `-fno-poss-bref-first` | 51 | on | answer-identical | masked | `<PREFIX>_VM_POSS_ARMS` |
+| 2.44 | test-only lever (poss-ctx-follow) | x8 | on | engine-selecting | — | `<PREFIX>_VM_POSS_ARMS` |
+| 2.45 | test-only lever (poss-bref-first) | x9 | on | answer-identical | — | `<PREFIX>_VM_POSS_ARMS` |
 | 2.46 | `-fno-rev-end` | 52 | on | answer-identical | masked | `<PREFIX>_DFA_SCAN` |
 | 2.47 | `-fno-start-width` | 53 | on | answer-identical | masked | `<PREFIX>_DFA_START` |
 | 2.48 | `-fno-start-landing` | 54 | on | answer-identical | masked | `<PREFIX>_DFA_START` |
@@ -169,9 +169,9 @@
 | 2.57 | `-fno-long-lookaround-dfa` | 58 | on | answer-identical, engine-moving | masked | `<PREFIX>_ENGINE` |
 
 <a id="s2-1"></a>
-### 2.1 `-fno-possessify` — `PCREC_NO_POSSESSIFY` (bit 4)
+### 2.1 possessify (internal key x6)
 
-<a id="s2-1-p1"></a>[2.1¶1] **Denies** the possessification rewrite (`src/opt/possessify.c`; design `docs/design/eng_brep_design.md` §2): a quantifier whose loop cannot give back a character the continuation needs is emitted possessive. Default: the rewrite runs. ANSWER-IDENTICAL, masked out of `rx_info.flags`.
+<a id="s2-1-p1"></a>[2.1¶1] **Denies** the possessification rewrite (`src/opt/possessify.c`; design `docs/design/eng_brep_design.md` §2): a quantifier whose loop cannot give back a character the continuation needs is emitted possessive. Default: the rewrite runs. ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it.
 
 <a id="s2-1-p2"></a>[2.1¶2] **The stamp** is the `<PREFIX>_VM_STRATS` bitmask: `PCREC_VM_STRAT_POSSESSIVE` (`0x1`) where some quantifier possessified and `PCREC_VM_STRAT_BACKTRACKING` (`0x2`) where some quantifier kept its backtracking loop (`lib/pcrec.h`'s shared ABI block names the bits; the emitted line carries only the hex value). `.frame_capacity` can grow under the denial, because a backtracking loop needs a resume frame a possessive one does not (`match_api.md` §6¶16).
 
@@ -255,15 +255,15 @@
 <a id="s2-7-p3"></a>[2.7¶3] **Dial:** no cell: wrong-signed (§5.4).
 
 <a id="s2-8"></a>
-### 2.8 `-fno-atomic-discharge` — `PCREC_NO_ATOMIC_DISCHARGE` (bit 12)
+### 2.8 atomic-discharge (internal key x7)
 
-<a id="s2-8-p1"></a>[2.8¶1] **Denies** the FREE DISCHARGE (`src/opt/atomic.c`; design `docs/design/atomic_groups_design.md` §5.3): deleting an atomic group, or a possessive quantifier's atomic suffix, whose cut the possessify verdict proves is a no-op. Default: the discharge runs where it is provably safe. It is not gated by `-fno-possessify`: an optimization denial does not decide which engine a pattern gets.
+<a id="s2-8-p1"></a>[2.8¶1] **Denies** the FREE DISCHARGE (`src/opt/atomic.c`; design `docs/design/atomic_groups_design.md` §5.3): deleting an atomic group, or a possessive quantifier's atomic suffix, whose cut the possessify verdict proves is a no-op. Default: the discharge runs where it is provably safe. It is not gated by the possessify denial (§2.1): an optimization denial does not decide which engine a pattern gets.
 
-<a id="s2-8-p2"></a>[2.8¶2] ENGINE-SELECTING, KEPT in `rx_info.flags`. An undischarged atomic group is DFA-excluding, so under the denial a pattern that would compile to the DFA compiles to the VM, and `--engine=dfa` with the denial refuses with the construct's diagnostic (`possessive quantifier requires the VM engine, which --engine=dfa excludes`, on `[^"]*+"` with `--no-captures`). No stamp of its own: `<PREFIX>_ENGINE` is the observable consequence.
+<a id="s2-8-p2"></a>[2.8¶2] ENGINE-SELECTING. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. An undischarged atomic group is DFA-excluding, so under the denial a pattern that would compile to the DFA compiles to the VM, and `--engine=dfa` with the denial refuses with the construct's diagnostic (`possessive quantifier requires the VM engine, which --engine=dfa excludes`, on `[^"]*+"` with `--no-captures`). No stamp of its own: `<PREFIX>_ENGINE` is the observable consequence.
 
 <a id="s2-8-p3"></a>[2.8¶3] The discharge asks the possessify verdict, so the arms of §2.44 and §2.45 widen what it discharges: `\w++\b` is discharged and routed to the DFA by default, and denying §2.44 keeps it on the VM.
 
-<a id="s2-8-p4"></a>[2.8¶4] **Differential:** `tests/atomic_groups/run_atomic_diff.sh` §3, pcrec against pcrec with and without the flag, beside that suite's sweeps against libpcre2.
+<a id="s2-8-p4"></a>[2.8¶4] **Differential:** `tests/atomic_groups/run_atomic_diff.sh` §3, pcrec against pcrec with and without the denial, beside that suite's sweeps against libpcre2.
 
 <a id="s2-8-p5"></a>[2.8¶5] **Dial:** no cell, GATE 3 (§5.4).
 
@@ -1002,20 +1002,20 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 <a id="s2-43-p4"></a>[2.43¶4] `-fno-memfn-simd` renders the default artifact byte for byte, and `-fmemfn-simd` renders it byte for byte, its target's own text aside (`<PREFIX>_TARGETS`, the guard and region, the headers placed ahead of the region (or where it would open), a compound part's or a `--trace` VM's moved there from inside it, the guarded-byte count), wherever no kit row renders a SIMD form (`<PREFIX>_MEMFN_FORMS` reads `"none"`). `make test-memfn-stamps` checks both, compiling sampled artifacts under each flag against the default; `make test-memfn-simdfloor` holds every On artifact, at every target with a level, to the SIMD-off text plus guarded insertions and one replaced call per SIMD function, with the target's guard and region at their places and no other directive. The kit's per-form switches are its own `--memfn=` namespace (`registry.md` §6, `cli.md` §1.16), not this axis. ANSWER-IDENTICAL. Both bits are masked out of `rx_info.flags`. **The stamp** is `<PREFIX>_MEMFN_FORMS` (`match_api.md` §6.3), `"none"` iff the artifact is identical to its SIMD-off compile, its target's own text aside; it names forms, not portability, which `<PREFIX>_TARGETS` states (`match_api.md` §6.3.10¶4). SIMD-guarded bytes are excluded from the size caps and from `<PREFIX>_VM_PROGRAM_BYTES` (`limits.md` §8.3).
 
 <a id="s2-44"></a>
-### 2.44 `-fno-poss-ctx-follow` — `PCREC_NO_POSS_CTX_FOLLOW` (bit 50)
+### 2.44 poss-ctx-follow (internal key x8)
 
 <a id="s2-44-p1"></a>[2.44¶1] **Denies** possessify's ARM A (design `docs/design/poss_arms.md` §2): a context gate — `\b`, `\B`, or a one-character lookaround (§2.32's context node) — in a quantifier's follow is valued by the next characters it can admit, instead of widening the follow to every byte. One bit, two halves: A0 (nothing known on the gate's left, so it narrows only a lookahead-born gate: `[A-Za-z0-9.]+(?=@)`) and A1 (the left is the loop's own last characters, so `\w+\b` and `(?:a\.)+\B` possessify; greedy loops with at least one mandatory iteration only). Default: both run. Each changes no answer.
 
-<a id="s2-44-p2"></a>[2.44¶2] ENGINE-SELECTING, KEPT in `rx_info.flags`. The free discharge (§2.8) asks the same verdict, so the arm can delete an atomic group or possessive suffix and move a pattern to the DFA; denied, the group stays on the VM, and `--engine=dfa` with the denial refuses (`\w++\b` with `--features all`: `possessive quantifier requires the VM engine, which --engine=dfa excludes`; without the flag it compiles to `RX_ENGINE "dfa"`).
+<a id="s2-44-p2"></a>[2.44¶2] ENGINE-SELECTING. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. The free discharge (§2.8) asks the same verdict, so the arm can delete an atomic group or possessive suffix and move a pattern to the DFA; denied, the group stays on the VM, and `--engine=dfa` with the denial refuses (`\w++\b` with `--features all`: `possessive quantifier requires the VM engine, which --engine=dfa excludes`; without the flag it compiles to `RX_ENGINE "dfa"`).
 
 <a id="s2-44-p3"></a>[2.44¶3] **The stamp** is `<PREFIX>_VM_POSS_ARMS` bits `0x1` (A0) and `0x2` (A1) (`match_api.md` §6.3), both `0` under the denial (`tests/possessify/run_possessify_tests.sh` asserts it). **Differential:** `tests/possessify/run_possdiff.sh`, denied against armed.
 
 <a id="s2-45"></a>
-### 2.45 `-fno-poss-bref-first` — `PCREC_NO_POSS_BREF_FIRST` (bit 51)
+### 2.45 poss-bref-first (internal key x9)
 
 <a id="s2-45-p1"></a>[2.45¶1] **Denies** possessify's ARM B (design `docs/design/poss_arms.md` §3): a backreference's first character is read from its groups — the union, over every group number it can name, of the first character of the text each such group can capture, folded where the reference is caseless — instead of every byte. So `\s+` before `\1` in `\b(\w+)\b\s+\1\b` possessifies. Default: it runs.
 
-<a id="s2-45-p2"></a>[2.45¶2] ANSWER-IDENTICAL, masked out of `rx_info.flags`. A backreference is VM-only (under `--no-captures` too), so the arm can change the program and the free discharge but never `<PREFIX>_ENGINE`; `--engine=dfa` refuses a backreference pattern with and without it. `tests/reject/`'s `reject_engine_dfa_bref_nocaptures` holds that premise: if a backreference ever becomes DFA-runnable, this axis becomes engine-selecting. **The stamp** is `<PREFIX>_VM_POSS_ARMS` bit `0x4`, `0` under the denial. **Differential:** `tests/possessify/run_possdiff.sh`.
+<a id="s2-45-p2"></a>[2.45¶2] ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. A backreference is VM-only (under `--no-captures` too), so the arm can change the program and the free discharge but never `<PREFIX>_ENGINE`; `--engine=dfa` refuses a backreference pattern with and without it. `tests/reject/`'s `reject_engine_dfa_bref_nocaptures` holds that premise: if a backreference ever becomes DFA-runnable, this axis becomes engine-selecting. **The stamp** is `<PREFIX>_VM_POSS_ARMS` bit `0x4`, `0` under the denial. **Differential:** `tests/possessify/run_possdiff.sh`.
 
 <a id="s2-46"></a>
 ### 2.46 `-fno-rev-end` — `PCREC_NO_REV_END` (bit 52)
@@ -1267,11 +1267,9 @@ $ build/pcrec -p rx -o - --pattern 'a(b|c)+d' | grep -E '^#define RX_(ENGINE |VM
 
 | `pcrec_options` field | CLI spelling | axis |
 |---|---|---|
-| `flags` bit `PCREC_NO_POSSESSIFY` | `-fno-possessify` | §2.1 |
 | `flags` bits `PCREC_NO_PREFILTER` / `PCREC_FORCE_PREFILTER` | `-fno-prefilter` / `-fprefilter` | §2.5 |
 | `flags` bit `PCREC_NO_ALTCLS_MERGE` | `-fno-altcls-merge` | §2.6 |
 | `flags` bit `PCREC_NO_ALTCLS_FACTOR` | `-fno-altcls-factor` | §2.7 |
-| `flags` bit `PCREC_NO_ATOMIC_DISCHARGE` | `-fno-atomic-discharge` | §2.8 |
 | `flags` bit `PCREC_NO_SPLICE_CALLS` | `-fno-splice-calls` | §2.9 |
 | `flags` bit `PCREC_NO_TIERED_ENTRY` | `-fno-tiered-entry` | §2.12 |
 | `flags` bit `PCREC_NO_OFFSET_SKIP` | `-fno-offset-skip` | §2.14 |
@@ -1302,8 +1300,6 @@ $ build/pcrec -p rx -o - --pattern 'a(b|c)+d' | grep -E '^#define RX_(ENGINE |VM
 | `flags` bit `PCREC_NO_REQ_HANDOFF` | `-fno-req-handoff` | §2.41 |
 | `flags` bit `PCREC_NO_START_SET` | `-fno-start-set` | §2.42 |
 | `flags` bits `PCREC_NO_MEMFN_SIMD` / `PCREC_FORCE_MEMFN_SIMD` | `-fno-memfn-simd` / `-fmemfn-simd` | §2.43 |
-| `flags` bit `PCREC_NO_POSS_CTX_FOLLOW` | `-fno-poss-ctx-follow` | §2.44 |
-| `flags` bit `PCREC_NO_POSS_BREF_FIRST` | `-fno-poss-bref-first` | §2.45 |
 | `flags` bit `PCREC_NO_REV_END` | `-fno-rev-end` | §2.46 |
 | `flags` bit `PCREC_NO_LANDMARK_WALK` | `-fno-landmark-walk` | §2.54 |
 | `flags` bit `PCREC_NO_LONG_LOOKAROUND_DFA` | `-fno-long-lookaround-dfa` | §2.57 |
@@ -1399,10 +1395,10 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 | `-fno-altcls-merge` | — | — | **allow** | — | — | §2.6; wrong-signed, and GATE 2 |
 | `-fno-altcls-factor` | — | — | **allow** | — | — | §2.7; wrong-signed |
 | `--engine` | — | — | **auto** | — | — | §2.11; GATE 5 and GATE 2 (`--engine=dfa` refuses a pattern with captures) |
-| `-fno-possessify` | — | — | — | — | — | §2.1; GATE 3: size wrong-signed, time unmeasured |
+| possessify (internal key x6) | — | — | — | — | — | §2.1; GATE 3: size wrong-signed, time unmeasured |
 | revdet (internal key x2) | — | — | — | — | — | §2.2; GATE 3: size a wash, time unmeasured |
 | `-fno-prefilter` | — | — | — | — | — | §2.5; GATE 3: measured only through an engine-changing proxy |
-| `-fno-atomic-discharge` | — | — | — | — | — | §2.8; GATE 3; it moves engine selection |
+| atomic-discharge (internal key x7) | — | — | — | — | — | §2.8; GATE 3; it moves engine selection |
 | `-fno-splice-calls` | — | — | — | — | — | §2.9; GATE 4 |
 | `-fno-prefilter-collapse` | — | — | — | — | — | §2.17; GATE 4 |
 | counter (internal key x3) | — | — | — | — | — | §2.3; NOT A RUNG: a correctness floor |

@@ -150,7 +150,7 @@ fi
 pushes() { echo $(( $(grep -c 'RX_PUSH(' "$1") - 1 )); }
 cuts()   { echo $(( $(grep -c 'RX_CUT('  "$1") - 1 )); }
 
-if gen one_on  '(x)\d{4}z' && gen one_off '(x)\d{4}z' -fno-possessify; then
+if gen one_on  '(x)\d{4}z' && gen one_off '(x)\d{4}z' --harness=no-possessify; then
     on="$(pushes "$WORKDIR/one_on.c")"
     off="$(pushes "$WORKDIR/one_off.c")"
     if [ "$on" -eq 0 ] && [ "$off" -gt 0 ]; then
@@ -180,7 +180,7 @@ fi
 # pin-the-selection rule, applied so the block keeps testing the shape it names.
 # The rung's own possessified shape is covered in tests/rungselect/.
 if gen fr_on '(x)(?:a|bc){0,4}d' --harness=no-revdet \
-   && gen fr_off '(x)(?:a|bc){0,4}d' -fno-possessify --harness=no-revdet; then
+   && gen fr_off '(x)(?:a|bc){0,4}d' --harness=no-possessify --harness=no-revdet; then
     # [DD-14.FB] READ FROM THE PAIRED `.h`, exactly as the comment above this
     # function's `strats` helper already explains for PCREC_VM_STRAT_POSSESSIVE:
     # `gen` compiles with `-o <name>.c`, which is SPLIT output. RX_RESUME_FRAMES
@@ -233,7 +233,7 @@ fi
 # the STATIC subject_ceiling stamp this section itself reads (measured:
 # still 1024 either way), so it costs this section nothing.
 if gen ceil_on '(x)(?:a|bc)+d' --harness=no-revdet \
-   && gen ceil_off '(x)(?:a|bc)+d' -fno-possessify --harness=no-revdet -fno-req-byte; then
+   && gen ceil_off '(x)(?:a|bc)+d' --harness=no-possessify --harness=no-revdet -fno-req-byte; then
     c_on="$(grep -oE '\.subject_ceiling = [0-9]+' "$WORKDIR/ceil_on.c" | grep -oE '[0-9]+$')"
     c_off="$(grep -oE '\.subject_ceiling = [0-9]+' "$WORKDIR/ceil_off.c" | grep -oE '[0-9]+$')"
     if [ "${c_off:-0}" -gt 0 ] && [ "${c_on:-1}" -eq 0 ]; then
@@ -380,7 +380,7 @@ BND_EOF
 fi
 
 # ---------------------------------------------------------------------------
-# 4. DO-OR-DIE (D47.3) OVER THE WHOLE CORPUS: under -fno-possessify, a
+# 4. DO-OR-DIE (D47.3) OVER THE WHOLE CORPUS: under --harness=no-possessify, a
 #    possessive stamp appearing ANYWHERE is a hard failure.
 #
 # Asserted against every `pattern` line in every .rxt file in the tree, so the
@@ -405,14 +405,14 @@ while IFS= read -r pat; do
             >/dev/null 2>&1; then
         nskip=$((nskip + 1)); continue
     fi
-    if ! pcrec_run "$PCREC" -p rx --engine=vm -fno-possessify -o "$WORKDIR/off/gen.c" --pattern "$pat" \
+    if ! pcrec_run "$PCREC" -p rx --engine=vm --harness=no-possessify -o "$WORKDIR/off/gen.c" --pattern "$pat" \
             >/dev/null 2>&1; then
-        bad "'$pat' compiles by default and NOT under -fno-possessify"
+        bad "'$pat' compiles by default and NOT under --harness=no-possessify"
         continue
     fi
     if has_possessive "$WORKDIR/off/gen.c"; then
         nviol=$((nviol + 1))
-        [ "$nviol" -le 3 ] && bad "D47.3 do-or-die: '$pat' stamps POSSESSIVE under -fno-possessify"
+        [ "$nviol" -le 3 ] && bad "D47.3 do-or-die: '$pat' stamps POSSESSIVE under --harness=no-possessify"
     fi
     if has_possessive "$WORKDIR/on/gen.c"; then
         nposs=$((nposs + 1))
@@ -428,7 +428,7 @@ while IFS= read -r pat; do
 done < "$corpus"
 
 echo "corpus: $np patterns, $nskip refused by pcrec, $nposs with a positive verdict, $nident verdict-free and byte-identical"
-[ "$nviol" -eq 0 ] && ok "D47.3 do-or-die: no artifact stamps POSSESSIVE under -fno-possessify ($((np - nskip)) patterns)"
+[ "$nviol" -eq 0 ] && ok "D47.3 do-or-die: no artifact stamps POSSESSIVE under --harness=no-possessify ($((np - nskip)) patterns)"
 [ "$nident_bad" -eq 0 ] && ok "byte-identity: all $nident verdict-free patterns emit identical C with the pass on and off"
 if [ "$nposs" -eq 0 ]; then
     bad "NOT ONE corpus pattern possessified -- the byte-identity gate above then proves only that the compiler is deterministic"
@@ -484,7 +484,7 @@ mkdir -p "$WORKDIR/on" "$WORKDIR/off"
 ndfa=0; ndfa_bad=0
 for pat in 'a{2,4}c' '\d{4}z' '(?:a|bc){0,4}d' 'a+c' '[ab]{3,3}c'; do
     pcrec_run "$PCREC" -p rx -o "$WORKDIR/on/gen.c" --pattern "$pat" >/dev/null 2>&1 || continue
-    pcrec_run "$PCREC" -p rx -fno-possessify -o "$WORKDIR/off/gen.c" --pattern "$pat" >/dev/null 2>&1 || continue
+    pcrec_run "$PCREC" -p rx --harness=no-possessify -o "$WORKDIR/off/gen.c" --pattern "$pat" >/dev/null 2>&1 || continue
     ndfa=$((ndfa + 1))
     cmp -s "$WORKDIR/on/gen.c" "$WORKDIR/off/gen.c" || ndfa_bad=$((ndfa_bad + 1))
 done
@@ -502,7 +502,7 @@ fi
 nnc=0; nnc_bad=0
 for pat in '(x)a{2,4}c' '((a)|bc){0,3}d' '(a)\d{4}z' '(x)(?:a|bc)+d'; do
     pcrec_run "$PCREC" -p rx --no-captures -o "$WORKDIR/on/gen.c" --pattern "$pat" >/dev/null 2>&1 || continue
-    pcrec_run "$PCREC" -p rx --no-captures -fno-possessify -o "$WORKDIR/off/gen.c" --pattern "$pat" \
+    pcrec_run "$PCREC" -p rx --no-captures --harness=no-possessify -o "$WORKDIR/off/gen.c" --pattern "$pat" \
         >/dev/null 2>&1 || continue
     nnc=$((nnc + 1))
     cmp -s "$WORKDIR/on/gen.c" "$WORKDIR/off/gen.c" || nnc_bad=$((nnc_bad + 1))
@@ -527,7 +527,7 @@ fi
 # disjoint), and `^(b(?1)a|a+)$` must decline through a RECURSIVE site whose
 # follow only the fixpoint reaches. The answers themselves are
 # tests/recursion/k93.rxt's; the free discharge's half (atomic.c asks the same
-# walk) is the last check, which runs the `-fno-possessify` build because the
+# walk) is the last check, which runs the `--harness=no-possessify` build because the
 # default build re-marks the loop and is right by accident.
 # ---------------------------------------------------------------------------
 k93f="recursion,atomic-groups"
@@ -553,15 +553,15 @@ else
     bad "a K93 call-target pattern did not compile under --features $k93f"
 fi
 mkdir -p "$WORKDIR/k93d"
-if pcrec_run "$PCREC" -p rx --features "$k93f" -fno-possessify --emit-main \
+if pcrec_run "$PCREC" -p rx --features "$k93f" --harness=no-possessify --emit-main \
         -o "$WORKDIR/k93d/gen.c" --pattern '((?>a+))b(?1)a' >/dev/null 2>&1 \
    && gen_cc "possessify k93 discharge" "$CC" ${GENCFLAGS:-} -O1 -w \
         -o "$WORKDIR/k93d/t" "$WORKDIR/k93d/gen.c"; then
     k93ans="$(gen_run "possessify k93 discharge" "$WORKDIR/k93d/t" abaa)"
     if [ "$k93ans" = "nomatch" ]; then
-        ok "the free discharge keeps a cut a call site needs: '((?>a+))b(?1)a' on abaa is nomatch under -fno-possessify (libpcre2 10.46: nomatch)"
+        ok "the free discharge keeps a cut a call site needs: '((?>a+))b(?1)a' on abaa is nomatch under --harness=no-possessify (libpcre2 10.46: nomatch)"
     else
-        bad "'((?>a+))b(?1)a' on abaa answered '$k93ans' under -fno-possessify; libpcre2 10.46 answers nomatch -- the discharge deleted the cut on the lexical follow alone (K93 item 1)"
+        bad "'((?>a+))b(?1)a' on abaa answered '$k93ans' under --harness=no-possessify; libpcre2 10.46 answers nomatch -- the discharge deleted the cut on the lexical follow alone (K93 item 1)"
     fi
 else
     bad "the K93 discharge witness did not build"
@@ -572,9 +572,9 @@ fi
 #    rev 2.1 §5.4, §8.5, §9; D47.3).
 #
 # Arm A (bit 0x1 = A0, the lookahead-born gate; 0x2 = A1, the gate valued by
-# the loop's last polarities; deny -fno-poss-ctx-follow, ENGINE-SELECTING and
+# the loop's last polarities; deny --harness=no-poss-ctx-follow, ENGINE-SELECTING and
 # `kept` in rx_info.flags) and arm B (bit 0x4, a backreference's FIRST; deny
-# -fno-poss-bref-first, answer-identity-preserving and MASKED). The .rxt
+# --harness=no-poss-bref-first, answer-identity-preserving and MASKED). The .rxt
 # corpus cannot see any of this: a possessified and a backtracking loop answer
 # alike by construction, so a deny that silently did nothing, or an arm that
 # silently fired on a refutation witness, leaves every answer unchanged.
@@ -653,16 +653,16 @@ while IFS='|' read -r want pat; do
     [ -n "$want" ] || continue
     [ "$want" -ne 0 ] || continue
     n_d=$((n_d + 1))
-    if genx d_a "$pat" --engine=vm -fno-poss-ctx-follow \
-       && genx d_b "$pat" --engine=vm -fno-poss-bref-first \
-       && genx d_ab "$pat" --engine=vm -fno-poss-ctx-follow -fno-poss-bref-first; then
+    if genx d_a "$pat" --engine=vm --harness=no-poss-ctx-follow \
+       && genx d_b "$pat" --engine=vm --harness=no-poss-bref-first \
+       && genx d_ab "$pat" --engine=vm --harness=no-poss-ctx-follow --harness=no-poss-bref-first; then
         da="$(arms_of "$WORKDIR/d_a.c")"; db="$(arms_of "$WORKDIR/d_b.c")"; dab="$(arms_of "$WORKDIR/d_ab.c")"
         wa=$(( want & 4 )); wb=$(( want & 3 ))
         if [ "$da" != "$wa" ]; then
-            bad "-fno-poss-ctx-follow on '$pat': stamp $da, expected $wa (A bits 0, B bit kept)"; n_dfail=$((n_dfail + 1))
+            bad "--harness=no-poss-ctx-follow on '$pat': stamp $da, expected $wa (A bits 0, B bit kept)"; n_dfail=$((n_dfail + 1))
         fi
         if [ "$db" != "$wb" ]; then
-            bad "-fno-poss-bref-first on '$pat': stamp $db, expected $wb (B bit 0, A bits kept)"; n_dfail=$((n_dfail + 1))
+            bad "--harness=no-poss-bref-first on '$pat': stamp $db, expected $wb (B bit 0, A bits kept)"; n_dfail=$((n_dfail + 1))
         fi
         if [ "$dab" != "0" ]; then
             bad "both arm denies on '$pat': stamp $dab, expected 0x0u"; n_dfail=$((n_dfail + 1))
@@ -682,12 +682,12 @@ done <<< "$ARM_WITNESSES"
 # `kept` classification in rx_info.flags is a lie; a deny that compiles under
 # --engine=dfa would hand out a DFA artifact for a pattern that needs the VM.
 for rf in '\w++\b' '(?>\w+)\b' '\d++(?![\d.])' '[a-z]++(?=@)'; do
-    if genx r_def "$rf" && genx r_den "$rf" -fno-poss-ctx-follow; then
+    if genx r_def "$rf" && genx r_den "$rf" --harness=no-poss-ctx-follow; then
         ed="$(engine_of "$WORKDIR/r_def.c")"; en="$(engine_of "$WORKDIR/r_den.c")"
         if [ "$ed" = "dfa" ] && [ "$en" = "vm" ]; then
-            ok "route flip: '$rf' is dfa by default and vm under -fno-poss-ctx-follow"
+            ok "route flip: '$rf' is dfa by default and vm under --harness=no-poss-ctx-follow"
         else
-            bad "route flip: '$rf' engine is '$ed' by default and '$en' under -fno-poss-ctx-follow, expected dfa then vm"
+            bad "route flip: '$rf' engine is '$ed' by default and '$en' under --harness=no-poss-ctx-follow, expected dfa then vm"
         fi
     else
         bad "route-flip pattern '$rf' did not compile"
@@ -697,23 +697,23 @@ for rf in '\w++\b' '(?>\w+)\b' '\d++(?![\d.])' '[a-z]++(?=@)'; do
     else
         bad "'$rf' was refused under --engine=dfa alone"
     fi
-    if genx r_fdd "$rf" --engine=dfa -fno-poss-ctx-follow; then
-        bad "'$rf' compiled under --engine=dfa -fno-poss-ctx-follow: the deny must refuse (needs the VM)"
+    if genx r_fdd "$rf" --engine=dfa --harness=no-poss-ctx-follow; then
+        bad "'$rf' compiled under --engine=dfa --harness=no-poss-ctx-follow: the deny must refuse (needs the VM)"
     elif grep -q "requires the VM engine" "$WORKDIR/r_fdd.err"; then
-        ok "'$rf' under --engine=dfa -fno-poss-ctx-follow refuses: requires the VM engine"
+        ok "'$rf' under --engine=dfa --harness=no-poss-ctx-follow refuses: requires the VM engine"
     else
-        bad "'$rf' under --engine=dfa -fno-poss-ctx-follow failed without the 'requires the VM engine' diagnostic: $(head -1 "$WORKDIR/r_fdd.err")"
+        bad "'$rf' under --engine=dfa --harness=no-poss-ctx-follow failed without the 'requires the VM engine' diagnostic: $(head -1 "$WORKDIR/r_fdd.err")"
     fi
 done
 
 # (d) ARM B NEVER MOVES THE ENGINE (REFUTED as engine-selecting, §9): every
 # A_BREF forces the VM already. FAILING DIRECTION: if B's deny ever changed the
-# route, `-fno-poss-bref-first` would no longer be answer-identity-preserving
+# route, `--harness=no-poss-bref-first` would no longer be answer-identity-preserving
 # and its `masked` classification would be wrong; an artifact stamped 0x4u
 # under the deny means the deny is not wired.
 for bp in '(a)x++\1' '(a)(?>x+)\1'; do
     for nc in "" "--no-captures"; do
-        if genx b_arm "$bp" $nc && genx b_den "$bp" $nc -fno-poss-bref-first; then
+        if genx b_arm "$bp" $nc && genx b_den "$bp" $nc --harness=no-poss-bref-first; then
             ea="$(engine_of "$WORKDIR/b_arm.c")"; ed="$(engine_of "$WORKDIR/b_den.c")"
             aa="$(arms_of "$WORKDIR/b_arm.c")"; ad="$(arms_of "$WORKDIR/b_den.c")"
             if [ "$ea" = vm ] && [ "$ed" = vm ] && [ "$aa" = 4 ] && [ "$ad" = 0 ]; then
@@ -727,25 +727,25 @@ for bp in '(a)x++\1' '(a)(?>x+)\1'; do
     done
 done
 
-# (e) rx_info.flags: the KEPT set moves with an ENGINE-SELECTING deny and the
-# MASKED set does not. Capture-bearing witnesses so the engine is vm either
-# way (only the flags word differs). FAILING DIRECTION: a masked
-# classification on A's bit makes two artifacts that route differently claim
-# the same flags; a kept classification on B's bit makes answer-identical
-# artifacts look different to a consumer keying on .flags.
-if genx f_def '(\w+)\b' && genx f_a '(\w+)\b' -fno-poss-ctx-follow \
-   && genx g_def '(a)x+\1' && genx g_b '(a)x+\1' -fno-poss-bref-first; then
+# (e) rx_info.flags ([FLAG-DEMOTE] map R3, tuning.md §2.44¶2/§2.45¶2): BOTH
+# arms' denials are INTERNAL KEYS with no flags bit, so neither lever moves
+# rx_info.flags -- arm A's engine-selecting effect shows in RX_ENGINE (the
+# route flip above), not in .flags. Capture-bearing witnesses so the engine is
+# vm either way (only the flags word could differ). FAILING DIRECTION: a lever
+# that leaks into the public word (a key OR-ed into .flags) moves it.
+if genx f_def '(\w+)\b' && genx f_a '(\w+)\b' --harness=no-poss-ctx-follow \
+   && genx g_def '(a)x+\1' && genx g_b '(a)x+\1' --harness=no-poss-bref-first; then
     fd="$(flags_of "$WORKDIR/f_def.c")"; fa="$(flags_of "$WORKDIR/f_a.c")"
     gd="$(flags_of "$WORKDIR/g_def.c")"; gb="$(flags_of "$WORKDIR/g_b.c")"
-    if [ -n "$fd" ] && [ -n "$gd" ] && [ "$fd" != "$fa" ]; then
-        ok "-fno-poss-ctx-follow is KEPT: rx_info.flags moves ($fd -> $fa)"
+    if [ -n "$fd" ] && [ "$fd" = "$fa" ]; then
+        ok "--harness=no-poss-ctx-follow leaves rx_info.flags unchanged ($fd): an internal key has no bit"
     else
-        bad "-fno-poss-ctx-follow did not move rx_info.flags ('$fd' vs '$fa'): it is engine-selecting and must be in the kept set"
+        bad "--harness=no-poss-ctx-follow moved rx_info.flags ('$fd' vs '$fa'): an internal key must never reach the public word"
     fi
-    if [ "$gd" = "$gb" ]; then
-        ok "-fno-poss-bref-first is MASKED: rx_info.flags is unchanged ($gd)"
+    if [ -n "$gd" ] && [ "$gd" = "$gb" ]; then
+        ok "--harness=no-poss-bref-first leaves rx_info.flags unchanged ($gd)"
     else
-        bad "-fno-poss-bref-first moved rx_info.flags ($gd -> $gb): it is answer-identity-preserving and must be masked"
+        bad "--harness=no-poss-bref-first moved rx_info.flags ($gd -> $gb): an internal key must never reach the public word"
     fi
 else
     bad "the rx_info.flags witnesses did not compile"

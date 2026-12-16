@@ -389,7 +389,7 @@ bool pcrec_ast_stamped_by(const Ast *a, const RegRow *row)
  * identical verdict on the same quantifier and re-marks it, so the emitted VM
  * code is byte-identical whether or not the discharge ran. The discharge
  * changes ENGINE SELECTION and nothing else. THE ONE CARVE-OUT is
- * `-fno-possessify`: with that flag `run_possessify` does not run while this
+ * `--harness=no-possessify`: with that flag `run_possessify` does not run while this
  * pass still does, so a DISCHARGED `a*+` emits a plain backtracking loop where
  * the undischarged one emits a cut. Not a correctness problem — the
  * discharge's own verdict says the two lower to the same answers — but it is
@@ -530,8 +530,8 @@ static Ast *dis_walk(DischargeSet *d, Ast *a)
 
 /* Deletes every A_ATOMIC cut possessify's survey proves is a no-op: fast-paths
  * out on a cut-free tree (so a pattern with no cut never runs the survey at
- * all, per the comment above), honours -fno-possessify's own
- * PCREC_NO_ATOMIC_DISCHARGE deny flag (a separate flag from -fno-possessify
+ * all, per the comment above), honours --harness=no-possessify's own
+ * PCREC_XKEY(ATOMIC_DISCHARGE) internal key (a separate flag from --harness=no-possessify
  * itself, since this changes engine selection), then surveys and rewrites in
  * place via dis_walk. */
 Ast *pcrec_discharge_atomic(Ctx *cx, Ast *root)
@@ -543,11 +543,11 @@ Ast *pcrec_discharge_atomic(Ctx *cx, Ast *root)
      * by CONSTRUCTION rather than by the survey happening to change nothing. */
     if (!pcrec_has_atomic(root)) return root;
 
-    /* [M6.4.2] D46's controllability half, and `-fno-possessify`'s DENY shape.
+    /* [M6.4.2] D46's controllability half, and `--harness=no-possessify`'s DENY shape.
      * See lib/pcrec.h for why this is its OWN flag rather than a clause on
      * that one: this denial changes which ENGINE a pattern gets, and an
      * optimisation flag must not. */
-    if (cx->opt && pcrec_opt_has(cx->opt, PCREC_NO_ATOMIC_DISCHARGE)) return root;
+    if (pcrec_cx_xhas(cx, PCREC_XKEY(ATOMIC_DISCHARGE))) return root;
 
     DischargeSet d;
     memset(&d, 0, sizeof d);

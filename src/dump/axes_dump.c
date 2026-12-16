@@ -558,8 +558,7 @@ static void emit_predicate_axes(StrBuf *sb)
     /* possessify — tuning.md §2.1, RX_VM_STRATS's own named pair */
     {
         PredAxis p = { "possessify", NULL, "RX_VM_STRATS", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "possessive", "PCREC_VM_STRAT_POSSESSIVE",
-                     PCREC_NO_POSSESSIFY, 0, "",
+        emit_pred_xrow(sb, &p, 1, "possessive", "PCREC_VM_STRAT_POSSESSIVE", PCREC_XKEY(POSSESSIFY),
                      "per A_REP: possessify.c proves the loop's body can never profitably re-enter");
         emit_pred_row(sb, &p, 2, "backtracking", "PCREC_VM_STRAT_BACKTRACKING",
                      0, 0, "", "always (fallback)");
@@ -570,19 +569,16 @@ static void emit_predicate_axes(StrBuf *sb)
      * ENGINE-SELECTING (the free discharge asks the same verdict). */
     {
         PredAxis p = { "poss-ctx-follow", NULL, "RX_VM_POSS_ARMS", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "a0", "0x1",
-                     PCREC_NO_POSS_CTX_FOLLOW, 0, "",
+        emit_pred_xrow(sb, &p, 1, "a0", "0x1", PCREC_XKEY(POSS_CTX_FOLLOW),
                      "per A_REP: a lookahead-born context gate in the follow narrows to the characters it admits with nothing known on its left (S(P) at P = {0,1})");
-        emit_pred_row(sb, &p, 2, "a1", "0x2",
-                     PCREC_NO_POSS_CTX_FOLLOW, 0, "",
+        emit_pred_xrow(sb, &p, 2, "a1", "0x2", PCREC_XKEY(POSS_CTX_FOLLOW),
                      "per greedy A_REP with m >= 1: row 3 re-asked over the loop's continuation, each gate valued by the polarities of the body's LAST classes");
         emit_pred_row(sb, &p, 3, "widen", "",
                      0, 0, "", "always (fallback) — a gate widens the follow to every byte; ENGINE-SELECTING: a possessive suffix the arm would discharge stays, so RX_ENGINE can move to \"vm\"");
     }
     {
         PredAxis p = { "poss-bref-first", NULL, "RX_VM_POSS_ARMS", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "group-text", "0x4",
-                     PCREC_NO_POSS_BREF_FIRST, 0, "",
+        emit_pred_xrow(sb, &p, 1, "group-text", "0x4", PCREC_XKEY(POSS_BREF_FIRST),
                      "per A_BREF: FIRST is the union of every referenced group's captured-TEXT first characters, folded when the reference is caseless (in progress or past PCREC_MAX_POSS_REF_DEPTH: widen)");
         emit_pred_row(sb, &p, 2, "widen", "",
                      0, 0, "", "always (fallback) — every byte, nullable");
@@ -926,8 +922,7 @@ static void emit_predicate_axes(StrBuf *sb)
      * gets). */
     {
         PredAxis p = { "atomic-discharge", NULL, "", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "discharged", "",
-                     PCREC_NO_ATOMIC_DISCHARGE, 0, "",
+        emit_pred_xrow(sb, &p, 1, "discharged", "", PCREC_XKEY(ATOMIC_DISCHARGE),
                      "possessify's own verdict proves the A_ATOMIC node's cut is a no-op (docs/design/atomic_groups_design.md §5.3)");
         emit_pred_row(sb, &p, 2, "denied", "",
                      0, 0, "", "always (fallback) — ENGINE-SELECTING: the A_ATOMIC node stays, which is DFA-excluding, so RX_ENGINE can move to \"vm\"");

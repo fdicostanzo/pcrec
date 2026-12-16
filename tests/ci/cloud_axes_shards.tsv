@@ -11,7 +11,7 @@
 unit	shard	weight_s	weight_source
 --harness=restore=empty	1	383.5	runner measured
 --tune	1	1981.5	runner measured
--fno-atomic-discharge	1	326.5	runner measured
+--harness=no-atomic-discharge	1	326.5	runner measured
 --analysis=random-20260927	2	387	ESTIMATE-median-default (local x2 where ESTIMATE)
 --engine -fno-start-set	2	1921.5	runner measured
 --part-layout=compound:inline,find:inline,prefilter:inline,wrap:inline	2	332	runner measured
@@ -71,7 +71,7 @@ unit	shard	weight_s	weight_source
 --part-inline-rank=R3	12	381.5	runner measured
 --vm-entry-shape=4	12	307.5	runner measured
 -fno-lit-run	12	387	ESTIMATE-median-default (local x2 where ESTIMATE)
--fno-poss-bref-first	12	492	runner measured
+--harness=no-poss-bref-first	12	492	runner measured
 --analysis=uniform	13	490.5	runner measured
 --memfn=no-span-loop	13	774	ESTIMATE-median-default (local x2 where ESTIMATE)
 --vm-entry-shape=1	13	452	runner measured
@@ -81,7 +81,7 @@ unit	shard	weight_s	weight_source
 --harness=restore=look	14	387	ESTIMATE-median-default (local x2 where ESTIMATE)
 --harness=restore=zero	14	478.5	runner measured
 --memfn=span-loop	14	774	ESTIMATE-median-default (local x2 where ESTIMATE)
--fno-possessify	14	368	runner measured
+--harness=no-possessify	14	368	runner measured
 -fno-scan-edge	14	490	runner measured
 --harness=no-min-width	15	387	ESTIMATE-median-default (local x2 where ESTIMATE)
 --harness=restore=rep	15	483	runner measured
@@ -91,7 +91,7 @@ unit	shard	weight_s	weight_source
 --harness=restore=alt	16	387	ESTIMATE-median-default (local x2 where ESTIMATE)
 --memfn=no-span-vector-q16	16	774	ESTIMATE-median-default (local x2 where ESTIMATE)
 --vm-entry-shape=3	16	489	runner measured
--fno-poss-ctx-follow	16	374	runner measured
+--harness=no-poss-ctx-follow	16	374	runner measured
 --harness=no-revdet	16	478.5	runner measured
 --harness=no-compound	17	484.5	runner measured
 --part-inline-rank=none	17	357	runner measured

@@ -1812,7 +1812,7 @@ the per-bit catalogue and `tuning.md` §4 maps every bit to its
 `lib/pcrec.h` does not define (a FREED position, `tuning.md` §4¶1b) is
 ignored at intake and never appears in `flags`. The macros, by
 contrast, move when a denial is exercised: on `'(x)(?:a|bc)+d'`,
-`-fno-possessify` moves `RX_VM_STRATS` from `0x1u` (POSSESSIVE) to `0x2u`
+The possessify denial (`tuning.md` §2.1) moves `RX_VM_STRATS` from `0x1u` (POSSESSIVE) to `0x2u`
 (BACKTRACKING) while `rx_info.flags` is unchanged; the whole initializer is
 identical between the two builds except `frame_capacity`, because denying
 possessification costs a frame. To see what was asked for on a masked axis,

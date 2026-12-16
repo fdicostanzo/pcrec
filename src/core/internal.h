@@ -851,9 +851,9 @@ static inline uint64_t pcrec_flags_without(uint64_t flags, uint64_t key)
  * it parses from lib/pcrec.h (two writings, compared). */
 #define PCREC_FLAGS_KNOWN \
     (PCREC_CASELESS | PCREC_EMIT_MAIN | PCREC_NO_CAPTURES | PCREC_TRACE | \
-     PCREC_NO_POSSESSIFY | PCREC_NO_PREFILTER | PCREC_FORCE_PREFILTER | \
+     PCREC_NO_PREFILTER | PCREC_FORCE_PREFILTER | \
      PCREC_NO_ALTCLS_MERGE | PCREC_NO_ALTCLS_FACTOR | \
-     PCREC_NO_ATOMIC_DISCHARGE | PCREC_NO_SPLICE_CALLS | \
+     PCREC_NO_SPLICE_CALLS | \
      PCREC_NO_TIERED_ENTRY | PCREC_NO_OFFSET_SKIP | PCREC_NO_ANCHORED_DFA | \
      PCREC_NO_SIZE_TERM | PCREC_NO_PREFILTER_COLLAPSE | \
      PCREC_FORCE_PREFILTER_COLLAPSE | PCREC_NO_SCAN_EDGE | \
@@ -866,7 +866,7 @@ static inline uint64_t pcrec_flags_without(uint64_t flags, uint64_t key)
      PCREC_SIZE_CAP_REFUSE | PCREC_NO_RUN_OVERLAP | \
      PCREC_NO_REQ_RUN_FOLD | PCREC_NO_REQ_SET_LEAD | PCREC_NO_REQ_HANDOFF | \
      PCREC_NO_START_SET | PCREC_NO_MEMFN_SIMD | PCREC_FORCE_MEMFN_SIMD | \
-     PCREC_NO_POSS_CTX_FOLLOW | PCREC_NO_POSS_BREF_FIRST | PCREC_NO_REV_END | \
+     PCREC_NO_REV_END | \
      PCREC_NO_START_WIDTH | PCREC_NO_START_LANDING | \
      PCREC_NO_REV_END_ONEWALK | PCREC_NO_LANDMARK_WALK | \
      PCREC_NO_LONG_LOOKAROUND_DFA)
@@ -1393,7 +1393,7 @@ typedef enum {
      *
      * `l` is the body; `r` is unused. `Ast.u.rep.possessive` is NEVER written for
      * this construct (design §3.2 RULE 2): that field keeps its meaning as
-     * possessify's deniable optimisation mark, so `-fno-possessify` cannot
+     * possessify's deniable optimisation mark, so `--harness=no-possessify` cannot
      * become a miscompiler and a copy constructor cannot delete a language
      * feature. The emitter's "is this A_REP under an atomic lift" question is
      * THREADED context (`vm_cuts(a, under_atomic)`), never a stored flag —
@@ -2011,7 +2011,7 @@ struct Ast {
              * win rather than a compiler-time one.
              *
              * The arena zeroes, so a node nothing analysed keeps its machinery — the
-             * sound default, and the reason `-fno-possessify` is byte-identity-safe:
+             * sound default, and the reason `--harness=no-possessify` is byte-identity-safe:
              * denying the pass leaves every node in the state it was born in. */
             bool        possessive;
             /* [ENG-BREP] REVERSE-DETERMINISTIC (A_REP only). Set by src/opt/revdet.c to
@@ -9457,7 +9457,7 @@ bool pcrec_state_view_invariant(const Dfa *d, const DState *st);  /* src/opt/sca
  * tree SHAPE rather than annotate existing nodes. Self-gated on
  * PCREC_NO_ALTCLS_MERGE/PCREC_NO_ALTCLS_FACTOR (cx->opt->flags), so a denied
  * build's cx->job->altcls_merges/altcls_factored stay at 0 -- the same
- * "no trace" rule possessify.c's -fno-possessify follows. */
+ * "no trace" rule possessify.c's --harness=no-possessify follows. */
 Ast *pcrec_altcls(Ctx *cx, Ast *root);               /* src/opt/altcls.c */
 
 /* [RUN-POS-SET] THE ALTERNATION OWNER (src/opt/altnf.c;
@@ -9579,7 +9579,7 @@ bool  pcrec_poss_ctx_admits(uint16_t fn, const PcrecCpRange *iv, int n,
  * It was never registered in the `EngineAnalysis.discharge` socket — see
  * src/opt/atomic.c for the three reasons; [TOUR-5] has since deleted that
  * socket, so the pipeline call is the only shape there is. NOT gated by
- * `-fno-possessify` either: the discharge is semantics-preserving by its own
+ * `--harness=no-possessify` either: the discharge is semantics-preserving by its own
  * verdict, and gating it would make an optimisation flag change which ENGINE
  * a pattern gets.
  *

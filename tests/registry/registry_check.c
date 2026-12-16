@@ -3635,7 +3635,7 @@ static void check_poss_arms_tripwires(void)
         const char *why;
     } trips[] = {
         { RK_VERB, "(*ACCEPT)",
-          "SOUNDNESS: possessify's arm B (-fno-poss-bref-first) reads "
+          "SOUNDNESS: possessify's arm B (--harness=no-poss-bref-first) reads "
           "nullable(\\n) from the group bodies, and (*ACCEPT) can close a "
           "group EMPTY; make a group that can contain (*ACCEPT) nullable in "
           "bref_first before this module ships (10.46 witness: "

@@ -71,7 +71,7 @@
 # THE COARSE AXIS (§2.11, `--engine=vm`/`--engine=dfa`) rides the identical
 # mechanism — RXTFLAGS accepts an arbitrary extra flag, not only a `-f`
 # spelling, verified live (`build/pcrec --engine=vm ...` compiles exactly as
-# `build/pcrec -fno-possessify ...` does, both flags landing in `pflags`
+# `build/pcrec --harness=no-possessify ...` does, both flags landing in `pflags`
 # before the pattern's own `--`) — but its refusal population is NOT
 # do-or-die-exceptional the way bit 9's is: tuning.md §2.11 documents BOTH
 # directions as capable of refusing (`--engine=dfa` on anything needing
@@ -168,7 +168,7 @@
 #   the delivered `make test-axes` runs with no arguments.
 # Env:
 #   AXES        space-separated list of CLI flag spellings (e.g.
-#               "-fno-possessify --harness=no-revdet") to restrict the sweep to —
+#               "--harness=no-possessify --harness=no-revdet") to restrict the sweep to —
 #               empty (default) runs every bit-flag axis derived from
 #               lib/pcrec.h (bits 4..31) plus both
 #               engine directions plus the [OPT-DIAL] `--tune=` positions

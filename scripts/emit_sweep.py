@@ -1167,12 +1167,32 @@ def decline_normalized(kind, blob):
 # [FLAG-DEMOTE] THE TWO-BINARY COMPARISON'S DECLARED DIFFERENCES (map rev 2.1
 # G6): under `--axis-arm AXIS`, a demoted lever may differ from the parent's
 # old flag ONLY in the lines named here, per stream kind; each rule rewrites
-# the WORKING side's line to the reference's form. A pattern equal after the
-# rewrite is counted apart from the movers (AXIS-DECLARED); a declared axis
-# whose count is ZERO over a stream the rule names is red (the line vanished).
+# the two sides' line to one form. A pattern equal after the rewrite is
+# counted apart from the movers (AXIS-DECLARED); a declared axis whose count is
+# ZERO over a stream the rule names is red (the line vanished).
+def _spelling_rule(axis):
+    """an emit-ir line naming the denying spelling: the working side's lever
+    is rewritten to the reference's old flag"""
+    rx = re.compile(rb"--harness=no-" + axis.encode())
+    return lambda a, b: (a, rx.sub(b"-fno-" + axis.encode(), b))
+
+
+def _flags_bit_rule(bit):
+    """the artifact's `.flags = NULL` line: the old flag was a KEPT bit (its
+    value carried it), the internal key has no bit (map R3), so the bit is
+    cleared on the REFERENCE side's value"""
+    rx = re.compile(rb"^(    \.flags = )([0-9]+)(ULL,)$", re.M)
+    clear = lambda m: m.group(1) + str(int(m.group(2)) & ~(1 << bit)).encode() + m.group(3)
+    return lambda a, b: (rx.sub(clear, a), b)
+
+
 AXIS_ARM_DECLARED = {
-    # emit_vm.c's prune-ceiling row names the denying spelling
-    "length-prune": (("ir", re.compile(rb"--harness=no-length-prune"), rb"-fno-length-prune"),),
+    # G6 1/2: emit_vm.c's possessify and prune-ceiling rows name the denying spelling
+    "possessify": (("ir", _spelling_rule("possessify")),),
+    "length-prune": (("ir", _spelling_rule("length-prune")),),
+    # G6 3/4: bits 12 and 50 leave `kept` (map R3)
+    "atomic-discharge": (("c", _flags_bit_rule(12)),),
+    "poss-ctx-follow": (("c", _flags_bit_rule(50)),),
 }
 AXIS_ARM = None
 
@@ -1180,11 +1200,11 @@ AXIS_ARM = None
 def axis_declared_equal(stream, c_a, c_b):
     rules = AXIS_ARM_DECLARED.get(AXIS_ARM or "", ())
     kind = decline_kind(stream)
-    mine = [(rx, r) for k, rx, r in rules if k == kind]
+    mine = [fn for k, fn in rules if k == kind]
     if not mine or c_a is None or c_b is None:
         return False
-    for rx, r in mine:
-        c_b = rx.sub(r, c_b)
+    for fn in mine:
+        c_a, c_b = fn(c_a, c_b)
     return c_a == c_b
 
 
@@ -2456,7 +2476,7 @@ def sweep_trace(patterns, tbin_a, tbin_b, timeout, jobs, out_dir, default_hashes
 
 # ---------------------------------------------------------------------------
 
-def report_stream(res, floor=None, identity_required=False):
+def report_stream(res, floor=None, identity_required=False, self_check=False):
     lines = []
     lines.append(f"-- stream: {res.name} --")
     lines.append(f"  population={res.population} both_ok(reach)={res.both_ok} "
@@ -2466,11 +2486,12 @@ def report_stream(res, floor=None, identity_required=False):
     if res.twins:
         lines.append(f"  TWINS (--twin-normalize: moved only by the one twin rule, "
                      f"counted apart from the movers): {len(res.twins)}")
-    rules = [k for k, _, _ in AXIS_ARM_DECLARED.get(AXIS_ARM or "", ())]
+    rules = [k for k, _ in AXIS_ARM_DECLARED.get(AXIS_ARM or "", ())]
     if res.axis_declared or decline_kind(res.name) in rules:
         lines.append(f"  AXIS-DECLARED (--axis-arm {AXIS_ARM}: moved only in the map's G6 "
                      f"declared lines, counted apart from the movers): {len(res.axis_declared)}")
-        if decline_kind(res.name) in rules and res.both_ok and not res.axis_declared:
+        # the self-check compares the ref with itself: no declared line can move there
+        if decline_kind(res.name) in rules and res.both_ok and not res.axis_declared and not self_check:
             ok = False
             lines.append("  RED: the declared line count is ZERO on a stream its rule names")
     if res.declines:
@@ -4311,7 +4332,7 @@ def main():
         print("\n===== SELF-CHECK (ref vs. independent rebuild of the same rev) =====")
         sc_ok = True
         for s in res.values():
-            ok, text = report_stream(s, floor=None, identity_required=True)
+            ok, text = report_stream(s, floor=None, identity_required=True, self_check=True)
             print(text)
             sc_ok = sc_ok and ok
         print("self-check reach: " + " ".join(f"{k}={v.both_ok}" for k, v in res.items())

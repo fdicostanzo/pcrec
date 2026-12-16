@@ -2506,9 +2506,9 @@ ceil_drop 'M6.6-LOOKAROUND' '--features lookaround -fno-ctx-node' '((?:a(?!q)|aq
 ceil_keep 'M6.6-LOOKAROUND' '' '((?:a|aq)(?:xy){0,4}q)'
 ceil_keep 'U2-CTXNODE' '--features lookaround' '((?:a(?!q)|aq)(?:xy){0,4}q)'
 
-# --- rule 2: -fno-possessify STILL EMITS A WRITTEN CUT ----------------------
+# --- rule 2: --harness=no-possessify STILL EMITS A WRITTEN CUT ----------------------
 #
-# §3.2 RULE 2: the module never writes `Ast.possessive`, so `-fno-possessify`
+# §3.2 RULE 2: the module never writes `Ast.possessive`, so `--harness=no-possessify`
 # — which denies possessify's REWRITE — cannot reach a possessive the USER
 # wrote. Storing the module's semantics in that field would make an
 # optimisation flag a MISCOMPILER, which is sabotage row S92.
@@ -2519,16 +2519,16 @@ ceil_keep 'U2-CTXNODE' '--features lookaround' '((?:a(?!q)|aq)(?:xy){0,4}q)'
 # `run_possessify` did not run to re-mark the quantifier. `(?:a|ab){1,3}+c`'s
 # §2.2 verdict is NEGATIVE — its body's iteration can end in two places — so
 # the discharge declines it and the cut must survive.
-if pcrec_run "$PCREC" $AG -p rx --engine=vm --no-captures -fno-possessify \
+if pcrec_run "$PCREC" $AG -p rx --engine=vm --no-captures --harness=no-possessify \
         -o "$WORKDIR/ag_np.c" --pattern '(?:a|ab){1,3}+c' >/dev/null 2>&1; then
     ag_c=$(agcuts "$WORKDIR/ag_np.c"); ag_r=$(agrv "$WORKDIR/ag_np.c")
     if [ $((ag_c + ag_r)) -ge 1 ]; then
-        ok "[M6.4-ATOMIC rule 2] (§3.2 RULE 2): '(?:a|ab){1,3}+c' under -fno-possessify still emits a cut ($ag_c RX_CUT call sites + $ag_r second-spelling) — the flag denies possessify's REWRITE and cannot reach a possessive the USER wrote"
+        ok "[M6.4-ATOMIC rule 2] (§3.2 RULE 2): '(?:a|ab){1,3}+c' under --harness=no-possessify still emits a cut ($ag_c RX_CUT call sites + $ag_r second-spelling) — the flag denies possessify's REWRITE and cannot reach a possessive the USER wrote"
     else
-        bad "[M6.4-ATOMIC rule 2]: '(?:a|ab){1,3}+c' under -fno-possessify emits NO cut in either spelling. The module has stored its semantics somewhere -fno-possessify can deny, which makes an optimisation flag a miscompiler: the artifact now answers the UNCUT language"
+        bad "[M6.4-ATOMIC rule 2]: '(?:a|ab){1,3}+c' under --harness=no-possessify emits NO cut in either spelling. The module has stored its semantics somewhere --harness=no-possessify can deny, which makes an optimisation flag a miscompiler: the artifact now answers the UNCUT language"
     fi
 else
-    bad "[M6.4-ATOMIC rule 2]: pcrec failed to compile '(?:a|ab){1,3}+c' under -fno-possessify"
+    bad "[M6.4-ATOMIC rule 2]: pcrec failed to compile '(?:a|ab){1,3}+c' under --harness=no-possessify"
 fi
 
 # --- rule 3: THE MARK IS SET BEFORE THE BODY PUSHES ANYTHING ---------------
@@ -2730,7 +2730,7 @@ fi
 # legend declares as a CUT MARK. A raw `RX_SET(<digit>` is the same defect seen
 # from the other side — `vm_slot_name` could not resolve the slot at all.
 ag_slots=0; ag_slotbad=0
-for agf in '' '-fno-possessify' '--harness=no-revdet' '--harness=no-counter'; do
+for agf in '' '--harness=no-possessify' '--harness=no-revdet' '--harness=no-counter'; do
     for agp in '(?>a*)b' '(?>(?:a|bc){2})d' '(?>(?:ab|b){8,})c' '(?>(?:a|bc)*)d' \
                '(?>(?:ab|b){1,3})c' '(?>a|ab)c' '(?>ab)+c' '(?>(?:a*)*)b'; do
         pcrec_run "$PCREC" $AG -p rx --engine=vm --no-captures $agf -o "$WORKDIR/ag_sl.c" \

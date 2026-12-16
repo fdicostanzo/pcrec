@@ -229,7 +229,7 @@ xyz(a|ab)c
 foo(?:username|password|passphrase)bar'
 #
 # [ART-POSS-ARMS] (abi 66) THE FIFTH REGION-MOVING AXIS PAIR, the possessify
-# ARMS (`-fno-poss-ctx-follow` / `-fno-poss-bref-first`, tuning.md §2.44/
+# ARMS (`--harness=no-poss-ctx-follow` / `--harness=no-poss-bref-first`, tuning.md §2.44/
 # §2.45): a mover's possessified loop emits no retreat. Its excuse is the
 # same stamp-or-deny claim as the four above, read off
 # `RX_VM_POSS_ARMS` (nonzero, and denying BOTH arms restores the pin), and
@@ -1930,7 +1930,7 @@ sweep() { # sweep <label> <extra pcrec args>
             # must differ from its own both-arms-denied build, and a zero
             # stamp must not (D47.3's do-or-die, read off the artifact).
             if [ -n "${poss_a:-}" ]; then
-                rn8="$(printf '%s\n' "$(gen_deny "$pat" "$args" "-fno-poss-ctx-follow -fno-poss-bref-first")" | stamp_strip | prog_region)"
+                rn8="$(printf '%s\n' "$(gen_deny "$pat" "$args" "--harness=no-poss-ctx-follow --harness=no-poss-bref-first")" | stamp_strip | prog_region)"
                 if [ "$poss_a" -gt 0 ] && [ "$ra" = "$rn8" ]; then
                     # [recidtri] THE STAMP'S OWN DEFINITION, not a stronger
                     # one (match_api.md §6.3: an arm NEEDED for some positive
@@ -2213,7 +2213,7 @@ PSRC_EOF
 #   2. HANDED TO THE SUBJECT ONLY it still moves every artifact, because the
 #      flag is deliberately NOT in `emit_info_def`'s `strategy_denials` mask
 #      (lib/pcrec.h: it can change which ENGINE a pattern gets, which is
-#      `PCREC_NO_ATOMIC_DISCHARGE`'s shape and not `-fno-possessify`'s), so
+#      `PCREC_NO_ATOMIC_DISCHARGE`'s shape and not `--harness=no-possessify`'s), so
 #      `rx_info.flags` reads `8192ULL` on one side and `0ULL` on the other —
 #      MEASURED at 2,196 differing.
 #

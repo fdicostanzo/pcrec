@@ -11,7 +11,7 @@
 # THIS DEFECT WAS FOUND LIVE DURING [M6.4.2], from the other end. RULE 3's
 # condition-(d) decline was written into `vm_rep` alone, so the pre-pass took
 # the REVDET arm while the emitter took the FRAMES arm: measured on
-# `-fno-possessify '(?>(?:a|bc){2})d'`, the artifact emitted
+# `--harness=no-possessify '(?>(?:a|bc){2})d'`, the artifact emitted
 # `RX_SET(RX_SLOT_REVDET0_ENTRY, resume_depth)` and `RX_CUT(2)` onto the revdet
 # loop's OWN entry slot. That is why `vm_revdet_fits` is a predicate and why
 # `[M6.4-ATOMIC rule 5c]` reads the slot map off the ARTIFACT.

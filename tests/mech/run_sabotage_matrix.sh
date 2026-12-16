@@ -2462,7 +2462,7 @@ run_one() {
                 # asks their question: the ENGINE differential (default hybrid
                 # vs `--engine=vm`) is where §4's ceiling hazard lives — 114
                 # cells of silent match loss were measured on the emitted
-                # prefilter — the `-fno-possessify` arm is the only place S92
+                # prefilter — the `--harness=no-possessify` arm is the only place S92
                 # can be red, and the DISCHARGE differential is the only thing
                 # that checks "changes no answer" for a rewrite that changes
                 # which ENGINE a pattern gets.
@@ -2898,7 +2898,7 @@ run_one() {
                 # possessification verdict: a quantifier the analysis admits
                 # unsoundly still matches correctly on most subjects, so the
                 # signal is a divergence between the possessified build and
-                # the `-fno-possessify` one, not a corpus failure.
+                # the `--harness=no-possessify` one, not a corpus failure.
                 PCREC="$pcrec" CC="$CC" \
                     "${ARMT[@]}" bash "$tree/tests/possessify/run_possdiff.sh" \
                     > "$work/possdiff.log" 2>&1

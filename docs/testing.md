@@ -544,7 +544,7 @@ the measured fail counts).
 **[ENG-BREP] (2026-08-16) — an eleventh section, `test-rungselect`.** The
 REVERSE-DETERMINISTIC rung's suite, the same three-part shape as
 `test-possessify` one rung down the ladder, and everything said below about that
-section applies here with `--harness=no-revdet` in place of `-fno-possessify`. Two
+section applies here with `--harness=no-revdet` in place of `--harness=no-possessify`. Two
 things are specific to it and worth knowing before reading a failure.
 
 **Denying this rung falls to LITERAL REPLICATION, which is the ground truth in
@@ -568,7 +568,7 @@ possessification rung's `.rxt` corpus rides `test-corpus` like every other
 module's; the two scripts this section wraps check what a `.rxt` file
 structurally CANNOT. `run_possdiff.sh` is the row's primary validation
 instrument: it compiles the same pattern twice — once with the rewrite, once
-with `-fno-possessify` — links both artifacts into ONE translation unit, and
+with `--harness=no-possessify` — links both artifacts into ONE translation unit, and
 compares the span, every capture slot and the failure surface at every start
 position. Because the denied build is the shipped semantics rather than an
 approximation of them, a disagreement is a bug by construction. It carries a
@@ -577,7 +577,7 @@ artifacts and measured nothing, and fails saying so), and `--corpus` derives
 and additionally sweeps every `.rxt` corpus pattern the analysis gives a
 positive verdict on. `run_possessify_tests.sh` asserts the artifact's
 per-quantifier `<PREFIX>_VM_STRATS` stamp against the emitted machinery, D47.3's
-do-or-die (no artifact may stamp POSSESSIVE under `-fno-possessify`, checked
+do-or-die (no artifact may stamp POSSESSIVE under `--harness=no-possessify`, checked
 against the ARTIFACT and never against the flag having been passed), and the
 BYTE-IDENTITY gate: every corpus pattern with zero positive verdicts must emit
 identical C with the pass on and off. Both scripts also join the `make

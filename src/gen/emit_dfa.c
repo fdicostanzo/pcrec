@@ -493,7 +493,7 @@ void pcrec_emit_engine_stamp(StrBuf *c, const char *upper, const char *engine,
  * denial flags (`PCREC_NO_ALTCLS_MERGE`/`PCREC_NO_ALTCLS_FACTOR`) leave
  * their counter at 0 by construction (the pass checks the flag before
  * touching the counter, never after), which is the "denial leaves no
- * trace" rule possessify's `-fno-possessify` already follows — a denied
+ * trace" rule possessify's `--harness=no-possessify` already follows — a denied
  * build's stamp is indistinguishable from "this pattern had nothing to
  * merge/factor," so it does not disturb the byte-identity gate a denied
  * build is meant to serve as ground truth for. Emitted unconditionally
@@ -3416,7 +3416,7 @@ static void emit_info_def(Ctx *cx, StrBuf *c, const char *infoname,
      *
      * `rx_info.flags` is D43's record of the options the artifact was compiled
      * WITH, and its consumers read it to learn what the matcher DOES.
-     * `-fno-possessify` changes what the matcher does by exactly nothing —
+     * `--harness=no-possessify` changes what the matcher does by exactly nothing —
      * that is the claim the flag exists to test — so stamping it here would
      * make two artifacts that behave identically differ in their reflection
      * surface over a knob with no observable effect. It would also destroy the
@@ -3510,18 +3510,18 @@ static void emit_info_def(Ctx *cx, StrBuf *c, const char *infoname,
          *
          * `kept` is the whole of what an artifact's reflection surface still
          * says about a knob, and each member has its own reason:
-         *   - the three ENGINE-SELECTING denials (axes.def's block of that
-         *     name; tuning.md 2.8/2.9/2.44): denied, a construct stays in the tree
+         *   - the one public ENGINE-SELECTING denial (axes.def's block of
+         *     that name; tuning.md 2.9): denied, a construct stays in the tree
          *     and `--engine=dfa` plus the denial REFUSES, so the knob is not
-         *     a no-op a caller may ignore;
+         *     a no-op a caller may ignore. The block's other two (2.8, 2.44)
+         *     are internal keys ([FLAG-DEMOTE] map R3): no bit, nothing kept;
          *   - the CONTRACT bits (axes.def's block of that name), which select
          *     between ruled SEMANTICS: kept, and masked only where `byte`
          *     makes them inert (`startpos_guard_inert`/`utf_check_inert`).
          * `PCREC_SIZE_CAP_REFUSE` is not an axis row at all (D135): it decides
          * only whether a slower artifact that fits ships or the compile
          * refuses, so an artifact that fits is the same artifact under it. */
-        const uint64_t kept = PCREC_NO_ATOMIC_DISCHARGE | PCREC_NO_SPLICE_CALLS |
-                              PCREC_NO_POSS_CTX_FOLLOW |
+        const uint64_t kept = PCREC_NO_SPLICE_CALLS |
                               PCREC_NO_STARTPOS_GUARD | PCREC_FORCE_STARTPOS_ALIGN |
                               PCREC_FORCE_UTF_CHECK;
         const uint64_t axis_bits = 0
