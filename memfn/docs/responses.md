@@ -3993,3 +3993,10 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
   - Fix after K187/S3061 lands, in a kit lane.
   - Also kit-caused and fixed in this delivery: emit_sweep.py.test "arm control", whose None expectation went stale at NEON N2 7d6c6240e (lane armctl).
   - memgate's rung message flip is main's (harness, environmental).
+
+- **done: K187 + S3061** (2026-12-16) — branch lane/memfn-fix1215 @ ba5bb6d36, PR #6 (review/CI only).
+  - Reports: docs/dev/lanes/{k187fix,k187b,s3061fix,archwords,fixreds,armctl}_report.md.
+  - Validation: cloud test/recidentity/axes GREEN at 14252fe9a. Mac emit_sweep.py.test 38/38 at the tip, with strict and arch-blind clean.
+  - Linux box: 210-kit-fix1215legs had 5 of 8 ok. Its 3 reds reproduce identically at the pre-K187 base (210-kit-legbase, 7e62eefe3), so none is this branch's.
+  - Of those reds: arm control is FIXED here (armctl); cards c6selftest is a pre-existing kit defect (filed above); memgate's rungs message flip is main's.
+  - OPEN: the S3061 spin's root cause (200-kit-s3061bt).
