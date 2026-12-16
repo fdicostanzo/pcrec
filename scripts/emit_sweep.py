@@ -370,8 +370,8 @@ PINS = {
     # blocks and no `target` line is a definitions library that builds
     # nothing, where the one-block file built itself (2 artifacts). Main's
     # tree measures 38 with this file and 37 without it; no other file moved.
-    "composition_producing_floor": 39,    # 37 -> 39 (r198 PINS-3): size_decline_nfa.rxt/size_decline_dfa.rxt added 2 producing files; measured 39 on the plain, -e utf8 and vm arms. Was: measured 37 at SL2 (38 at C0 and at B1, was 32)
-    "composition_artifacts_floor": 90,    # 86 -> 90 (r198 PINS-3, same 2 files; plain arm measured 90). 100 -> 86 (2026-10-29, [SWEEP-COMP-FLOOR]): F7, a file build with a refused
+    "composition_producing_floor": 40,    # 39 -> 40 (esfloor: 9d3f6fb0b U3 merge, tests/rxtsource/fixtures/deliver_zerocall.rxtin, +1 producing / +4 artifacts, see COMPOSITION_EXTRA_PINS). 37 -> 39 (r198 PINS-3): size_decline_nfa.rxt/size_decline_dfa.rxt added 2 producing files; measured 39 on the plain, -e utf8 and vm arms. Was: measured 37 at SL2 (38 at C0 and at B1, was 32)
+    "composition_artifacts_floor": 94,    # 90 -> 94 (esfloor, same fixture). 86 -> 90 (r198 PINS-3, same 2 files; plain arm measured 90). 100 -> 86 (2026-10-29, [SWEEP-COMP-FLOOR]): F7, a file build with a refused
                                            # target writes nothing, so the plain arm measures 86 (kit job 622, lands3).
                                            # was: measured 108 at C0 and at B1 (was 88 / 96); an 8-artifact
                                            # margin (one file's worth, at
@@ -2592,10 +2592,10 @@ TRACE_EXTRA_PINS = {
 # floor (the run says so), never the plain arm's (the `--engine=vm` run read
 # 86 < 100 on both sides, ref-vs-ref).
 COMPOSITION_EXTRA_PINS = {
-    ("-e", "utf8"): {"composition_producing_floor": 39,
-                     "composition_artifacts_floor": 90},  # r198 PINS-3: 37 / 86 -> measured 39 / 90 (479 files, all three arms identical)
-    ("--engine=vm",): {"composition_producing_floor": 39,
-                       "composition_artifacts_floor": 90},  # [U3-CHECKDEBT] 5 re-pin (was 38 / 88; job 695: 37 / 86)
+    ("-e", "utf8"): {"composition_producing_floor": 40,
+                     "composition_artifacts_floor": 94},  # r198 PINS-3: 37 / 86 -> measured 39 / 90 (479 files, all three arms identical)
+    ("--engine=vm",): {"composition_producing_floor": 40,
+                       "composition_artifacts_floor": 94},  # [U3-CHECKDEBT] 5 re-pin (was 38 / 88; job 695: 37 / 86)
     # [COMPPIN] the two non-start-family DIFFER_PINS arms ([SWEEPARM]). Neither
     # changes WHICH composition files compile, only the text: both read the
     # plain arm's population, producing 37 / artifacts 106, measured at
@@ -2603,10 +2603,17 @@ COMPOSITION_EXTRA_PINS = {
     # binary, 386 composition files). Floors AT the measured value (the
     # counts are deterministic), the --engine=vm entry's stance. Re-pinned
     # 37 / 106 -> 38 / 88 from job 695-kit-simdset-comppin (header above).
-    ("-fmemfn-simd=x86-64",): {"composition_producing_floor": 39,
-                        "composition_artifacts_floor": 90},
-    ("-fcomments",): {"composition_producing_floor": 39,
-                      "composition_artifacts_floor": 90},
+    ("-fmemfn-simd=x86-64",): {"composition_producing_floor": 40,
+                        "composition_artifacts_floor": 94},
+    ("-fcomments",): {"composition_producing_floor": 40,
+                      "composition_artifacts_floor": 94},
+    # [ESFLOOR] (lane esfloor, 2026-12-16): every arm above, and PINS' plain
+    # floors, now read 40 / 94 (489 composition files), up from 39 / 90 (488):
+    # the U3 merge 9d3f6fb0b added tests/rxtsource/fixtures/deliver_zerocall.rxtin,
+    # a ONE-file fixture with two targets (zerocall, zerocallplain) that builds
+    # itself (+1 producing, +4 artifacts; bisected, 2bf56c0be and 9d3f6fb0b^1
+    # 488 files 39 / 90 -> 9d3f6fb0b 489 files 40 / 94, one binary per side).
+    # Re-pinned AT the measured value, the stance of every entry here.
     # [U3-CHECKDEBT] 5 (lane u3debt, 2026-12-08): the three arms above read
     # 39 / 90 since 45c64738a (k179fix) added tests/size/size_decline_nfa.rxt,
     # a ONE-`pattern`-block file that builds itself (+1 producing, +2
