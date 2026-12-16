@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # S4569 ([FLAG-DEMOTE] C1, lane flagbuild; docs/design/flag_demote_map.md rev 2.1 G8) -- the ladder's selection view loses the internal deny set, so drop-premul reads applicable under a premul-table denial (a no-op retry)
-# Figure: bash tests/mech/run_sabotage_matrix.sh S4569 (the lane's cloud mech run; docs/dev/lanes/flagbuild_report.md).
+# Witness (lane flagtri, R-7): tests/codegen/run_fallback_table.sh note-decl-nopremul / note-decl-tune2 (no drop-premul note under a premul denial; note-decl is the control). Figure: bash tests/mech/run_sabotage_matrix.sh S4569.
 SAB_ID='S4569-fitsel_no_xdeny'
 SAB_FILE='src/core/compile.c'
 SAB_SUITES='fallbacktable tunedial'

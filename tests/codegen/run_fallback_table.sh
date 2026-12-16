@@ -396,6 +396,15 @@ W_LWSIZE='(?:ab|cd|ef|gh|ij|kl|mn|op|qr|st|uv|wx|yz)+(?:AB|CD|EF|GH)+@x'
 fseq seq-lwdrop   trlowsize ok 'drop-landmark-walk@size'                        "$W_LWSIZE"
 fseq seq-lwref    trlowsize refused 'refuse@size'                               "$W_LWSIZE" --size-cap=refuse
 fseq seq-premuls  trlowsize ok 'drop-anchored@size > drop-premul@size'         '(*UCP)(?i)[\dk]' -e utf8 --harness=no-start-landing
+# [FLAG-DEMOTE] R-6 (lane flagtri): a LADDER-WRITTEN internal key reaches a
+# compound part only through the part compile's `xdeny` (compound.c
+# part_compile; the lever and the dial reach it by other routes, the harness
+# record and `o = *parent`). On trlowsize's caps this split compound meets the
+# shell ladder's `drop-premul` (writes x0) with a part compile AFTER it: the
+# part must read x0 and not fire its own `drop-premul` again (a plant that
+# drops the carrier adds one `drop-premul@size` record here; the shipped
+# artifact does not move, so the trace is the one output). Sabotage S4570.
+fseq seq-cmppart  trlowsize ok 'drop-premul@size > refuse@size > drop-premul@size > refuse@size > decline-dfa-size@size' '^[ab]*a[ab]{7}|z$'
 # [K177] `decline-dfa-size` (lane k177fix, 2026-12-06): at the SHIPPED caps an
 # auto DFA artifact still over the 1,000,000 B total cap after its own rungs
 # (1,071,146 B with the premultiplied table dropped) is declined to the VM
