@@ -10034,9 +10034,12 @@ static void vm_render_listing(Vm *v, StrBuf *o, const VmStamp *st)
          * has no quantifiers", which is a different fact and usually a false
          * one. A denied pass has not counted anything, and an empty field is
          * the contract's own way of saying there is no value here. */
-        vm_row3(o, "possessify", NULL,
-                "DENIED (--harness=no-possessify): the pass did not run, so nothing"
-                " here was analysed");
+    {
+        char why[160];
+        snprintf(why, sizeof why, "DENIED (%s): the pass did not run, so nothing"
+                 " here was analysed", PCREC_XKEY(POSSESSIFY)->lever);
+        vm_row3(o, "possessify", NULL, why);
+    }
     else
         vm_row3(o, "possessify",
                 vm_rolef(v, "%d/%d", cx->poss_marked, cx->poss_total),
@@ -10093,7 +10096,7 @@ static void vm_render_listing(Vm *v, StrBuf *o, const VmStamp *st)
      * that makes that visible. */
     vm_row3(o, "prune-ceiling",
             !v->mrl ? "none" : v->mrl_win ? "prefilter-window" : "subject-end",
-            !v->mrl ? "--harness=no-length-prune"
+            !v->mrl ? PCREC_XKEY(LENGTH_PRUNE)->lever
             : v->mrl_win
               ? "min(subject_length, prefilter window end) -- D51 ruling 2"
               : "the subject end -- either no prefilter, or the prefilter's"
