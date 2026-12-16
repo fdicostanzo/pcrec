@@ -14,3 +14,4 @@ Branch cloud/main/test/aptfix at 0fc1331dc (confirmed with git ls-remote); run 4
 
 ## STATE AT HANDOFF
 Rulings applied: none (file absent/empty). Committed: fix + testing.md; report committed next.
+OWED: none (setup-log excerpt readable only after run 49778426831 completes; not a gate)
