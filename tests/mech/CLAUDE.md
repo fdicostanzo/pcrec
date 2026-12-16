@@ -51,6 +51,8 @@ Three more tripwires (lane mechrot, 2026-12-10): `scripts/check_sab_after_idents
 fails a row whose AFTER names a callee/macro/field the tree lacks (S222's class; it cannot see a name that
 moved meaning, S1077's); `scripts/check_matrix_arm_bounds.py` ([ARMBOUND], per PR) fails an arm that runs a
 suite unbounded (every arm is `"${ARMT[@]}" bash ...`, MECH_ARM_WALL, default 3600 s; rc 124 reads UNMEASURED);
+the g2pres/g2pres-asan arms also bound the recorder (`MECH_G2P_REC_WALL`, default 180 s) and `score_g2pres` never reads a
+`RECORDER-WALL:` kill as a detection (only the driver's flushed `FAIL <tag> site` answers count; none = ANOMALY; S3061, lane s3061fix);
 `scripts/count_window_census.py` (`make count-window-census`, opt-in) lists product_check count/read windows and,
 with `--margin ROW CLEAN_LOG PLANT_LOG`, the plant's distance past its window (S3909's class; needs two builds).
 Full tiers table, the anchor-drift/new-row accounting for the two
