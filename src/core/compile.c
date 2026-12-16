@@ -2277,7 +2277,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                      "invalid tune position %d (the dial is -2..2)", defo.tune);
         return -1;
     }
-    pcrec_deny_write_apply(&defo.flags, &xdeny, pcrec_tune_deny(defo.tune));
+    {
+        const PcrecDenyWrite tdw = pcrec_tune_deny(defo.tune);
+        pcrec_deny_write_apply(&defo.flags, &xdeny, &tdw);
+    }
     /* [ENTRY-TABLE] E1 the part-layout controls are three closed value sets
      * (lib/pcrec.h); a value outside one is a malformed option, refused like
      * an out-of-range `tune`, never read as some layout. */
@@ -2948,7 +2951,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * sits in the FAIL setjmp's frame, and gcc's -Wclobbered flags it
              * (the -DPCREC_NO_* reference builds are warning-clean, R-5). */
             pcrec_deny_write_apply(&defo.flags, &xdeny,
-                                   (PcrecDenyWrite){ w->flags_or, w->xdeny_or });
+                                   &(const PcrecDenyWrite){ w->flags_or, w->xdeny_or });
             const bool restart_term = w->restart;
             fit_record(rung, fit_seq_rows, fit_seq_cells, &fit_nseq, &fit_fired);
             if (restart_term) {

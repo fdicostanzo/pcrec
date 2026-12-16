@@ -8,5 +8,5 @@ SAB_DESC='the ladders apply site drops the rows internal-key column, so drop-pre
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4567.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                                   (PcrecDenyWrite){ w->flags_or, w->xdeny_or });'
-SAB_AFTER='                                   (PcrecDenyWrite){ w->flags_or, { 0 } });   /* SABOTAGE S4567 */'
+SAB_BEFORE='                                   &(const PcrecDenyWrite){ w->flags_or, w->xdeny_or });'
+SAB_AFTER='                                   &(const PcrecDenyWrite){ w->flags_or, { 0 } });   /* SABOTAGE S4567 */'

@@ -888,10 +888,10 @@ static inline bool pcrec_row_deniable(uint64_t deny, PcrecXKey xdeny)
 typedef struct { uint64_t flags_or; PcrecXSet xdeny_or; } PcrecDenyWrite;
 /* Applies a deny write: ORs, never assigns (a caller's own denial stays). */
 static inline void pcrec_deny_write_apply(uint64_t *flags, PcrecXSet *x,
-                                          PcrecDenyWrite w)
+                                          const PcrecDenyWrite *w)
 {
-    *flags |= w.flags_or;
-    x->xbits |= w.xdeny_or.xbits;
+    *flags |= w->flags_or;
+    x->xbits |= w->xdeny_or.xbits;
 }
 /* FLAG-ACCESS-END */
 
