@@ -18,3 +18,4 @@ Not resolved, not contradictory: S3061's backtrace job (queued not before 2026-1
 
 ## STATE AT HANDOFF
 Rulings file: last R-n applied: none. Committed on lane/sumfresh; ready to merge.
+OWED: none
