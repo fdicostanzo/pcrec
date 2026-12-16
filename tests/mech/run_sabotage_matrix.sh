@@ -1480,6 +1480,30 @@ score_arm() {
     fi
     any_ran=1
 }
+# THE G2PRES ARMS' SCORER (lane s3061fix, 2026-12-15). run_g2_pres.sh's recording driver can SPIN
+# under a plant (S3061's wrapped floor did, on the Linux box's passes: no cells line, no summary, the arm
+# killed at MECH_ARM_WALL), so the arms bound it (G2P_REC_WALL, default MECH_G2P_REC_WALL=180) and the
+# runner NAMES a kill (`RECORDER-WALL:` line). A wall hit is NEVER a detection (a timeout reading as one
+# is a weak control, docs/dev/learnings.md §3): the count scored is the driver's own ANSWER fails (the
+# `FAIL <tag> site ...` lines it flushed before the wall; none = the arm is UNMEASURED, an ANOMALY).
+# Without a wall hit this is score_arm on the runner's summary counts, unchanged.
+score_g2pres() {
+    local log="$1" name="$2" f p af
+    p="$(grep -m1 '^checks passed:' "$log" 2>/dev/null | grep -oE '[0-9]+')"
+    f="$(grep -m1 '^checks failed:' "$log" 2>/dev/null | grep -oE '[0-9]+')"
+    if [ -s "$log" ] && grep -q '^RECORDER-WALL: ' "$log"; then
+        af="$(grep -c '^FAIL [^:]' "$log")"
+        if [ "$af" -gt 0 ]; then
+            score_arm "$log" "$af" "$name:${af}answerfail/recwall($(grep -c '^RECORDER-WALL: ' "$log"))"
+        else
+            suite_bits+=("$name:REC-WALL-NO-ANSWER")
+            any_unmeasured=1
+            unmeasured_arms+=("$name:recorder-wall-no-answer:${log##*/}")
+        fi
+        return 0
+    fi
+    score_arm "$log" "$f" "$name:${f:-ERR}fail/${p:-?}pass"
+}
 # [r181 MATRIX-1] THE ONE WAY AN ARM DECLINES TO RUN. `skip_arm NAME CLASS`
 # records the arm, its CLASS and the row cell token `NAME:SKIPPED-CLASS`, so
 # the verdict text and the run trailer are built from what actually skipped
@@ -3743,10 +3767,9 @@ run_one() {
                 # vocabulary entry above. Links the sabotaged tree's own
                 # build/libpcrec.a; no ASan build (no row plants a read).
                 LIB="$tree/build/libpcrec.a" CC="$CC" TMPDIR="$work" G2P_NOASAN=1 \
+                    G2P_REC_WALL="${MECH_G2P_REC_WALL:-180}" \
                     "${ARMT[@]}" bash "$tree/memfn/tests/run_g2_pres.sh" > "$work/g2pres.log" 2>&1
-                p="$(grep -m1 '^checks passed:' "$work/g2pres.log" | grep -oE '[0-9]+')"
-                f="$(grep -m1 '^checks failed:' "$work/g2pres.log" | grep -oE '[0-9]+')"
-                score_arm "$work/g2pres.log" "$f" "g2pres:${f:-ERR}fail/${p:-?}pass"
+                score_g2pres "$work/g2pres.log" g2pres
                 ;;
             g2win)
                 # [MEMFN] memfn/tests/run_g2_win.sh — see the vocabulary
@@ -3762,10 +3785,9 @@ run_one() {
                 # ASan+UBSan build (layout A, W-K4b) — see the vocabulary
                 # entry above. Links the sabotaged tree's own build/libpcrec.a.
                 LIB="$tree/build/libpcrec.a" CC="$CC" TMPDIR="$work" \
+                    G2P_REC_WALL="${MECH_G2P_REC_WALL:-180}" \
                     "${ARMT[@]}" bash "$tree/memfn/tests/run_g2_pres.sh" > "$work/g2presasan.log" 2>&1
-                p="$(grep -m1 '^checks passed:' "$work/g2presasan.log" | grep -oE '[0-9]+')"
-                f="$(grep -m1 '^checks failed:' "$work/g2presasan.log" | grep -oE '[0-9]+')"
-                score_arm "$work/g2presasan.log" "$f" "g2pres-asan:${f:-ERR}fail/${p:-?}pass"
+                score_g2pres "$work/g2presasan.log" g2pres-asan
                 ;;
             g2v)
                 # [MEMFN] R-47 U4 memfn/tests/run_g2_win.sh --v (G2-V) — see

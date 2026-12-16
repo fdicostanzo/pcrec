@@ -29,6 +29,7 @@ editing here: read NOTES.md first (full per-check entries, the runner-plants rul
 - reach_equal.py — reach equality between two trace builds (opt-in, no make target).
 - mk_mftrace_lib.sh — builds the traced library the rows half links against.
 - occurrence_oracle.py / occurrence_oracle_selftest.py — the occurrence oracle and its self-test.
+- compile_class_selftest.py — K187 drill: refused = pcrec's own diagnostic, a kill/timeout/crash RAISES at the kit sites; its `run_sweep` drills emit_sweep.py COLLECTING the same failures per cell and ending RED (both run by simd_floor_check.py).
 - run_n2_sample.sh / n2_sample_patterns.txt — N2 sample run and its patterns.
 - run_finder.sh / finder_check.py — the finder table's B1 checks (`make test-memfn-finder`).
 - proven_check.c / mass_check.c / run_decide_check.c / policy_check.c / prov_check.c — finder unit checks (prov_check.c is build-only).

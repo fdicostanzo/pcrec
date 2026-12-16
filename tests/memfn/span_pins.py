@@ -156,7 +156,12 @@ def sh(argv, timeout=60):
 def render(binp, pat, width, flags):
     r = sh([binp, '-p', 'rxa', '--features', 'all'] + flags + ['--window-search-width=%d' % width,
             '-o', '-', '--pattern', pat])
-    if r is None or r.returncode:
+    # K187: only pcrec's own refusal reads None; a timeout, kill or crash RAISES
+    import emit_sweep as es
+    rc, err = (None, b'TIMEOUT') if r is None else (r.returncode, r.stderr)
+    if es.compile_verdict(rc, err) == 'failure':
+        raise es.CompileFailure(es.compile_failure_text(rc, err, 'span_pins render %r' % pat))
+    if rc:
         return None
     return r.stdout.decode('utf-8', 'surrogateescape')
 

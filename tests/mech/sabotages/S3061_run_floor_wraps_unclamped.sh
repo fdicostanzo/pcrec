@@ -12,7 +12,7 @@ SAB_ID="S3061-run-floor-wraps-unclamped"
 SAB_FILE="memfn/src/presence.c"
 SAB_SUITES="g2pres"
 SAB_DESC="the run part's floor spelled lo - N in size_t with no clamp: W-K1b's answer must red"
-SAB_DOC_FIGURE="HAND-MEASURED by lane k382fix 2026-11-11: memfn/tests/run_g2_pres.sh --plant S3061 RED by W-K1b's answer (generic U -1, precheck L -1, want 0; oracle violations=12120). Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3061."
+SAB_DOC_FIGURE="HAND-MEASURED by lane k382fix 2026-11-11: memfn/tests/run_g2_pres.sh --plant S3061 RED by W-K1b's answer (generic U -1, precheck L -1, want 0; oracle violations=12120). RE-MEASURED 2026-12-15 by lane s3061fix on the Mac (the generic pass and the Mac's one native-target pass only): matrix arm DETECTED in 167 s (g2pres:26540fail/2767588pass; the --plant S3061 pass form RED by W-K1b, generic.default site 428 precheck L, 105 s). On the Linux box's passes the default-lever recorder SPUN to its 600 s cap (mech1211tri_report.md); the g2pres arms now bound the recorder (G2P_REC_WALL, MECH_G2P_REC_WALL default 180 s), name a kill (a RECORDER-WALL line) and score only the driver's flushed ANSWER fails, never the wall. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3061."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    kb_printf(&f, "(%s >= %llu ? %s - %llu : 0)", lo, back, lo, back);'
