@@ -62,4 +62,5 @@ OWED: the full sweep over all 331 blocks (about 6,000 shipped and 6,000 prototyp
 
 ## STATE AT HANDOFF
 
+OWED: the 331-block reproduction sweep (log $PCREC_TMPDIR/scratch/u8bench/repro.log, completion line "== repro COMPLETE: 331 blocks"); the brief named none, this run is a consequence of the box lock queue.
 Last ruling applied: none (`u8bench_rulings.md` was empty). Branch lane/u8bench. Committed: generator, six analysis files, repro scripts, this report. OWED: the 331-block reproduction sweep (command and log above); until it is read, "Reproduction check" is interim. Not done: nothing else. Queued job to cancel if superseded: the waiting `boxlock run --label u8bench-repro` (not a boxqueue job).
