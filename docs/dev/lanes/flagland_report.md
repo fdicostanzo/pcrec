@@ -25,3 +25,4 @@ At 5e0043721, pushed and proven by ls-remote: cloud/main/test/flagland, cloud/ma
 
 ## STATE AT HANDOFF
 Rulings applied: none (rulings file empty). Merge committed; the three cloud runs are OWED. Nothing queued on the box.
+OWED: none on the box queue (the three cloud verdicts above arrive via queuewatch)
