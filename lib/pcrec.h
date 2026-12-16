@@ -421,7 +421,7 @@ enum {
      * than an exemption: every position is a character boundary there, so no
      * guard is emitted under either setting and the two builds are
      * byte-identical. The flag is accepted and inert, exactly as
-     * `--harness=no-cls-fold` is inert on a pattern with no fold pair.
+     * the ASCII-fold class denial is inert on a pattern with no fold pair.
      *
      * THE ENGINE'S OWN POSITIONS ARE NOT AFFECTED BY IT IN EITHER DIRECTION.
      * K50's fix makes the unanchored search's candidate starts the encoding's
@@ -845,7 +845,7 @@ enum {
  * lookaround lowering table (§2.32), a lookaround row 2 admits and row 1
  * (the context node) does not take: a body that is not a set of single
  * one-byte characters (longer, nullable, or non-ASCII under `-e utf8`), or
- * any admitted body when `--harness=no-ctx-node` denies row 1. Denied, such a
+ * any admitted body when row 1 is denied (a test-only lever). Denied, such a
  * lookaround keeps its VM sub-match, as before the checker product. It
  * accepts exactly the same subjects either way, so it is masked out of
  * `rx_info.flags`. Row 1 is not affected. Deny only. A `#define` for bit
