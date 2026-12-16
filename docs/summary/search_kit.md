@@ -1,5 +1,5 @@
 # Search sites and the memfn kit
-verified: 5d7a912857961ea72a4c8a9b509f17088a438d18 2026-12-15
+verified: be39d948b5dd9ec3dbc08a5a668805682aaaf030 2026-12-16
 
 **Delegation** (D146): pcrec hands a search SITE to the kit as a description: the operation, operands,
 pcrec's proven FACTS (span bounds, anchoring, a density hint), fusion hooks. The kit returns the C text and owns
@@ -28,8 +28,13 @@ selected by measurement in an [OPTLOOP] cycle).
 - flipspike (c) memchr2/3: WEAK (3 of 25 K1 patterns), moved to [OPT-A].
 - Kit request R-53 (multi-position byte-set find, k=1 first), built scalar FIRST (D210); the negative-class arm is a suggestion (owner to kit, 12-15). Kit designs R-53 k=1 + R-54 together: an arch note on the kit branch, then its review round.
 
-**Where search work lands now.** Owner 2026-12-15 "negspan-design: let's start kit on spans": kit request R-54, the
+**Where search work lands now.** Owner 2026-12-15 "negspan-design: let's start kit on spans": kit request R-54 (amendment 1, the STAY seam, D211 DIS-1..6; D211 add. 1: owner confirmed pcrec
+states the STAY SET once, the kit derives exit/count and returns a per-state skip-or-step verdict via `mf_ask`;
+`pick_skip_states` keeps eligibility, order, the 4 cap; RM-5, main's pure-stay primitive, lands before the kit's RM-1), the
 CLASS-RUN SKIP site (first byte outside a state's stay set; composes R-53 k=1; a skip-or-step choice row; the M2.1
 stay skip `pick_skip_states`, still pcrec-emitted, delegated first), pcrec umbrella [CLASS-RUN-SKIP]; instances
-[OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN]; [FLIP-LOSSES] (E) is its first consumer. Rest of [SPAN-ISEL] stays
+[OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN] (scheduled with the spans work, owner prime-span-in-unit; the kit's R-54 design names the priming
+walk); pcrec's half not started; R-55 (landmark context on PRE entries, for [FLIP-LOSSES] (b), design first); R-56 (stale
+`-fno-req-set-lead` text in the kit's options.def). Kit open defects: K187 (card tooling reads a killed compile as
+refused), S3061 (recorder spin under the plant); the kit's next design waits behind them; [FLIP-LOSSES] (E) is its first consumer. Rest of [SPAN-ISEL] stays
 unscheduled. A kit kernel change follows memfn/CLAUDE.md and its pins land in the same commit. Landmark walk family: [LANDWALK]. Owner ideas log: memfn/docs/ideas.md.
