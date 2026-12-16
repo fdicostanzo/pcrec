@@ -891,7 +891,9 @@ rbad=""; nrw=0
 rget() { # rget <bin> <arm-or-flag-or-empty> <pattern> <fact> -> "value<TAB>why" (byte)
     local arm=()   # an arm name is a --harness=restore= arm; a `-f...` is a compiler flag
     case "$2" in "") ;; -*) read -ra arm <<< "$2" ;; *) arm=("--harness=restore=$2") ;; esac   # flags split on spaces
-    "$TIMEOUT_BIN" 120 "$1" --features all "${arm[@]}" --emit-facts --pattern "$3" > "$WORKDIR/rp.l" 2> "$WORKDIR/rp.err" ||
+    # the lever rule (tests/lib/lever_bin.sh): a `--harness=` flag in a `-f...`
+    # cell (a D195 internal key, e.g. --harness=no-ctx-node) runs on pcrec-harness
+    "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$1" --features all "${arm[@]}" --emit-facts --pattern "$3" > "$WORKDIR/rp.l" 2> "$WORKDIR/rp.err" ||
         { printf 'REFUSED\t%s\n' "$(head -1 "$WORKDIR/rp.err")"; return; }
     sect "$WORKDIR/rp.l" facts | grep -F "$(printf 'encoding=byte\t')" | arow "$4" /dev/stdin > "$WORKDIR/rp.r"
     printf '%s\t%s\n' "$(col value < "$WORKDIR/rp.r")" "$(col why < "$WORKDIR/rp.r")"

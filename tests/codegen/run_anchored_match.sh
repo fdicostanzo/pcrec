@@ -603,8 +603,10 @@ K53_CAP_LO=15000
 # machine; the cover row's deny joins the mask for the same reason.
 K53_DENY='--harness=no-start-width --harness=no-start-landing --memfn=no-window-search'
 k53_build_ref() {   # $1 = cap, $2 = output path
+    # -DPCREC_HARNESS: K53_DENY's keys are test-only levers (D195), and the
+    # lever rule (tests/lib/lever_bin.sh) reroutes only a binary named `pcrec`
     $CC -O0 -std=gnu11 -Wall -Wextra -I"$ROOT_DIR/lib" -I"$ROOT_DIR/src" \
-        -DPCREC_MAX_EMIT_BYTES="$1" \
+        -DPCREC_HARNESS -DPCREC_MAX_EMIT_BYTES="$1" \
         -o "$2" "$ROOT_DIR"/cli/main.c $REF_SRCS 2>"$WORKDIR/k53build.log"
 }
 k53_bytes() {       # the figure a refusal quotes, or empty if it did not refuse
