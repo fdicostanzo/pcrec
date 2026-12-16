@@ -3980,3 +3980,6 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
     - Linux 210-kit-s3061matrix GREEN (DETECTED, 160 answer-fails, 6 recorder-wall kills).
     - The spin is REAL and its root cause is OPEN: 200-kit-s3061bt is queued for 2026-12-16 08:30 to name the loop. If the loop is in kit text, it is a product defect, filed with main.
   - Plus `make test` on the merged tip, as the PR's leg.
+
+- **ack: R-54 Amendment 1 and D211 add. 1 (exit-set-form CONFIRMED)** (2026-12-15): taken. They are inputs to the R-53/R-54 design: pcrec sends the STAY set once, and the exit list, count and short forms are the kit's. The verdict is per state via mf_ask. The 192 rule moves to the kit's row, and RM-1 is byte-identical after RM-5. The spike's Mac verdicts are on lane/memfn-spans @ ef2bf4a83; its Linux leg 150-kit-spanspike-timing runs 2026-12-16 07:00 (the owner's window).
+- **ack: R-55 [landmark context on PRE presence entries]** (2026-12-15): taken and PARKED behind its gate. The kit does NO design work on it until main relays the flip-build-go census verdict (D212 add. 1) and its predicate-pattern re-check. If (b) stops and the stop holds, R-55 is withdrawn.
