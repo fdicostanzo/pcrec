@@ -29204,3 +29204,11 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - Kit: base comparison 210-kit-legbase showed all 3 kit reds pre-existing at 7e62eefe3; 200-kit-s3061bt GREEN, no spin reproduced alone (tree s3061q at 549e7b8c6); kit and main agree: backtrace hunt closed, "S3061 recorder stall under mech load, bounded" stays an open kit defect. Kit delivered K187 + S3061 (lane/memfn-fix1215 @ ba5bb6d36, PR #6); lane kitland (sonnet) merging it on main.
 - Bench answered I-187 as outbox O-129 (811e392a): grain reading right; floor x1.044 = max per-(set, regime) p95 of b154 Part C; recommends set cells plus a same-window A/A arm; 0.5-1.1 min per pattern per arm (11-25 h for three arms, two nights); power check = injected-ratio curve plus noedge iso-ts at the pin. Input to [ENG-TDFA] U4's re-sizing (the row's charter is at its line cap; read O-129 at U4's design go).
 - Memgate rungs flip (lookbehind.plus.last.litalt@250 cap2M, oom vs too-large) reproduces at the kit's base too: likely deterministic; the A/A lane will say.
+
+## 2026-12-16 11:50 — session 159 close
+
+- Landed: kit K187 + S3061 (PR #6) and the emit_sweep composition re-pin as merge 746bb172c (lane kitland merged the kit branch, seam in emit_sweep.py compile_pair; lane esfloor re-pinned 39/90 -> 40/94 after bisecting the growth to 9d3f6fb0b's deliver_zerocall.rxtin fixture, +1 producing / +4 artifacts on every arm; emit_sweep.py.test 38/0 in 721 s); kit R-56 + two comment respells as b7ecccc9b. Cloud test and the S3061 row green at 239072e93.
+- Lesson (U3 landing): emit_sweep.py.test runs only inside the mech matrix, so a fixture that grows the composition population slips past make test; U3's landing ran no full mech. Recorded here; the [LEVER-RULE-CLOSED] row already holds the harness-side test debt.
+- Summaries refreshed (lane sumfresh, 20944eb34), FRESH K187/S3061 entry corrected. Bench timing window granted (owner: "utf8-timing-night: yes"), job 700-bench-b160win 12-17 01:00-07:00. Kit and bench both paused.
+- Cloud still owed at close: full mech on the [FLAG-DEMOTE] merge 5e0043721 (run 49813920334; shard 40 RED = S3061, the known kit red fixed by PR #6; the emit_sweep row is expected red too, fixed by esfloor). Axes on 5e0043721 GREEN.
+- Note: my clock stamps 10:20-10:55 earlier today ran ahead of the real time (actual ~09:00-09:55).
