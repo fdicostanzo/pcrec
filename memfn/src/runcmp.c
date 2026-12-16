@@ -27,8 +27,9 @@
  *            L)`.
  *
  * TWO TOTAL FALLBACKS, ONE PER DOMAIN, keep the deny honest: under
- * MF_D_RUN_OVERLAP (pcrec's -fno-run-overlap, §14.10) every exact compare is
- * the `memcmp` and a masked one still compiles, by `bytes`.
+ * MF_D_RUN_OVERLAP (pcrec-harness's --harness=no-run-overlap, §14.10)
+ * every exact compare is the `memcmp` and a masked one still compiles, by
+ * `bytes`.
  *
  * WHY THOSE LENGTHS, AND THOSE WIDTHS. DERIVED (D149), not tuned: gcc lowers
  * a constant `memcmp` at L in {1, 2, 4, 8} to one load and one compare, and

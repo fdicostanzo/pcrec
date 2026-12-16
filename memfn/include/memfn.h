@@ -534,7 +534,7 @@ typedef enum { MF_USE_POSITION, MF_USE_DISCARD, MF_USE_ENTRY } mf_use_kind;
 #define MF_P_SIZE_LEANING  (1u << 2)   /* --tune -2/-1 (Q44, ruled at R4d)      */
 
 /* in-emitter denies pcrec maps onto mf_site.denies (§14.10) */
-#define MF_D_RUN_OVERLAP   (1ull << 0) /* -fno-run-overlap; crossed at M1b      */
+#define MF_D_RUN_OVERLAP   (1ull << 0) /* --harness=no-run-overlap; crossed at M1b */
 
 /* mf_includes bits (§14.8): each names a header the kit's text needs, a
  * FACT; its C spelling is mf_include_c's. The host writes every header line
