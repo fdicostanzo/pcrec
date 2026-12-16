@@ -141,12 +141,16 @@ REF_lowdfa="$WORK/pcrec_lowdfa"; REF_lowsize="$WORK/pcrec_lowsize"; REF_lowthr="
 # moved a byte (scripts/emit_sweep.py --trace's own check) could not reach
 # their verdicts.
 if [ -n "$lsrcs" ]; then
-    build_ref trplain   -DPCREC_CAND_TRACE &
+    # -DPCREC_HARNESS on every trace build a `--harness=` lever is passed to
+    # (seq-islnone's no-alt-island; since [FLAG-DEMOTE] C4 the
+    # --harness=no-start-landing rows on trplain and trlowboth): a reference
+    # build is not named `pcrec`, so the lever rule (tests/lib/lever_bin.sh)
+    # cannot reroute it and a build without the define REFUSES the lever.
+    build_ref trplain   -DPCREC_CAND_TRACE -DPCREC_HARNESS &
     build_ref trlowdfa  -DPCREC_CAND_TRACE -DPCREC_MAX_AUTO_DFA_ELEMS=3000 &
-    # -DPCREC_HARNESS: seq-islnone passes the --harness=no-alt-island lever
     build_ref trlowsize -DPCREC_CAND_TRACE -DPCREC_HARNESS -DPCREC_MAX_VM_EMIT_CODE_BYTES=31920 \
                         -DPCREC_MAX_EMIT_BYTES=60000 -DPCREC_SIZE_TERM_THRESHOLD=10000 &
-    build_ref trlowboth -DPCREC_CAND_TRACE -DPCREC_MAX_VM_EMIT_CODE_BYTES=31920 \
+    build_ref trlowboth -DPCREC_CAND_TRACE -DPCREC_HARNESS -DPCREC_MAX_VM_EMIT_CODE_BYTES=31920 \
                         -DPCREC_MAX_EMIT_BYTES=60000 -DPCREC_SIZE_TERM_THRESHOLD=10000 \
                         -DPCREC_MAX_AUTO_DFA_ELEMS=3000 &
     wait
@@ -769,6 +773,14 @@ fnotes note-none  ""                   '(a)b'
 N_DECL="$NOTE_HEAD the DFA engine -- the pattern runs on the VM (backtracking) engine instead, with no prefilter; --engine=dfa refuses rather than fall back (docs/spec/limits.md section 8.4)$NOTE_TAIL"
 fnotes note-decl  "$N_PREM
 $N_DECL"                                "$W_DECL"
+# [FLAG-DEMOTE] R-7 (lane flagtri): under a premul-table denial -- the
+# internal key by its lever, or written by the dial at --tune=-2 -- the
+# selector must read the deny set and NOT fire `drop-premul` (a no-op retry
+# whose note would claim a drop that never happened). note-decl above is the
+# control: undenied, the same pattern's premul note is there. Reaches
+# fit_premul_applies' xdeny read (sabotage S4569).
+fnotes note-decl-nopremul "$N_DECL"     "$W_DECL" --harness=no-premul-table
+fnotes note-decl-tune2    "$N_DECL"     "$W_DECL" --tune=-2
 # [RUN-POS-SET] K139: `drop-islands`' note, read off the low-cap build (the shipped
 # caps need a 1,000-word set; run_island_tests.sh section 11 reads the same note there).
 N_ISL="$NOTE_HEAD the VM's alternation islands -- each alternation tries its branches through the serial chain again instead of one trie dispatch (docs/spec/tuning.md section 2.20)$NOTE_TAIL"
