@@ -375,43 +375,8 @@ enum {
     /* Bit 23 is FREE ([FLAG-DEMOTE], D195): the alternation-island denial
      * is an internal key, a test-only lever (docs/spec/tuning.md §2.20). */
 
-    /* [FORM-CHAR] STEP 1 `-fno-cls-fold` — deny the ASCII-FOLD class test
-     * (docs/dev/form_char_step0.md family A; docs/spec/tuning.md §2.22):
-     * the fold rows of the class-form table (`src/gen/clskit.c` `ROWS`),
-     * WHEREVER that table is read — a VM program's byte-class reads at every
-     * position, and a DFA scan edge's run test at the size-leaning positions
-     * (D139 item 3). At the default positions a scan edge's fold pair is a
-     * table either way (D138 Q1).
-     *
-     * WHAT IT DENIES. D23 folds a caseless letter to a two-member CLASS at
-     * parse time (`(?i)a` becomes {'A','a'}), so every VM test site for such
-     * a position used to read a 32-byte bitmap. The FOLD shape recognizes
-     * exactly an ASCII fold pair — two members differing only in bit 0x20,
-     * both letters — and emits `(byte | 0x20) == lower` instead: gcc -O2
-     * compiles that to one mask + one compare with NO LOAD (the same code it
-     * emits for the two-compare OR spelling), the per-site bitmap table
-     * disappears, and a caseless literal chain keeps its chain shape at
-     * measurably smaller .text and zero table .rodata (form_char_step0.md
-     * §2: -38% .text on the six-site witness, family A's speed question
-     * CLOSED by compiler evidence, not by a stopwatch).
-     *
-     * ANSWER-IDENTITY-preserving by construction: `(b | 0x20) == (lo|0x20)`
-     * holds for exactly the two bytes {lo, lo|0x20} — the set's own two
-     * members — so the fold test and the bitmap read are the same predicate.
-     *
-     * DENY-ONLY, the alternation-island denial's shape: the table takes the fold
-     * wherever the class IS a fold pair, so there is nothing for a caller to
-     * ADDRESS and nothing to force. A class the shape declines (any
-     * non-fold-pair set) keeps its singleton/range/bitmap form unchanged —
-     * a selection outcome, never a refusal.
-     *
-     * It joins `emit_info_def`'s `strategy_denials` mask for that mask's own
-     * reason: the axis changes no answer, so an artifact with no fold pair
-     * is byte-for-byte the same under the flag, which is what makes the
-     * denied population a usable reference. What the emitter DID is reported
-     * by `<PREFIX>_VM_CLS_FOLDS`, an activity COUNT (docs/spec/match_api.md
-     * §6.3 family (b)). */
-    PCREC_NO_CLS_FOLD = PCREC_BIT(24),
+    /* Bit 24 is FREE ([FLAG-DEMOTE], D195): the byte-fold class-matcher denial
+     * is an internal key, a test-only lever (docs/spec/tuning.md §2.22). */
 
     /* [K50] `-fno-startpos-guard` — deny the emitted entries' CALLER-STARTPOS
      * BOUNDARY GUARD (docs/spec/match_api.md §9.2; docs/spec/tuning.md §2.23;
@@ -456,7 +421,7 @@ enum {
      * than an exemption: every position is a character boundary there, so no
      * guard is emitted under either setting and the two builds are
      * byte-identical. The flag is accepted and inert, exactly as
-     * `-fno-cls-fold` is inert on a pattern with no fold pair.
+     * `--harness=no-cls-fold` is inert on a pattern with no fold pair.
      *
      * THE ENGINE'S OWN POSITIONS ARE NOT AFFECTED BY IT IN EITHER DIRECTION.
      * K50's fix makes the unanchored search's candidate starts the encoding's
@@ -680,19 +645,8 @@ enum {
  * bit 32's reason. */
 #define PCREC_UCP PCREC_BIT(34)
 
-/* [UCP] U2 T3's `ctx-node` row (docs/design/ucp_design.md §0.1, §2.2;
- * docs/spec/tuning.md §2.32): a lookaround whose body's language is a set of
- * single byte-expressible characters becomes ONE context node, which the DFA
- * carries on its class axis and the VM tests as one guarded byte read.
- * Denied, such a lookaround takes the lowering table's next row: the checker
- * product on the DFA where its body qualifies (tuning.md §2.32 row 2, the
- * default since [CHECKERS] U3), else the VM sub-match; with
- * PCREC_NO_LONG_LOOKAROUND_DFA too, every lookaround keeps its VM sub-match
- * lowering, the program this compiler emitted before abi 46. It accepts exactly the same subjects either
- * way (the answer-identity axis), so it is masked out of `rx_info.flags`.
- * `\b`/`\B` build the node directly and are not affected. Deny-only. A
- * `#define` for bit 32's reason. */
-#define PCREC_NO_CTX_NODE PCREC_BIT(35)
+/* Bit 35 is FREE ([FLAG-DEMOTE], D195): the context-node denial
+ * is an internal key, a test-only lever (docs/spec/tuning.md §2.32). */
 
 /* [CLS-TREE] S4/S2 the CLASS-MATCHER KIT (docs/spec/tuning.md §2.33; D129
  * Q2's one kit-level deny). A VM program tests a wide class — one whose
@@ -786,17 +740,8 @@ enum {
 #define PCREC_SIZE_CAP_REFUSE PCREC_BIT(41)
 /* Bit 42 is FREE ([FLAG-DEMOTE], D195): the view-tolerant scan-edge denial
  * is an internal key, a test-only lever (docs/spec/tuning.md §2.37). */
-/* [OPT-LITSCAN] S4 the run compare's OVERLAP row (docs/spec/tuning.md §2.38,
- * docs/design/literal_scan/litscan_s4.md §1.3). An exact literal-run compare of length 3,
- * 5-7 or 9-15 — where gcc's constant `memcmp` decomposes into 2-4
- * non-overlapping pieces — is written as two overlapping natural-width word
- * compares. Denied, every run compare is the constant-length `memcmp` this
- * compiler emitted before abi 58, byte for byte apart from the
- * `<PREFIX>_RUN_WORDS` stamp line. It reads exactly the same bytes either way,
- * so it changes no answer and is masked out of `rx_info.flags`;
- * `<PREFIX>_RUN_WORDS` counts what the emitter did. Deny-only (D122 addendum
- * 2 (4)). A `#define` for bit 32's reason. */
-#define PCREC_NO_RUN_OVERLAP PCREC_BIT(43)
+/* Bit 43 is FREE ([FLAG-DEMOTE], D195): the run-overlap denial
+ * is an internal key, a test-only lever (docs/spec/tuning.md §2.38). */
 /* [OPT-LITSCAN] S4 C3 `-fno-req-run-fold` — deny the CASELESS NECESSARY RUN
  * (docs/spec/tuning.md §2.39, docs/design/literal_scan/litscan_s4.md §2.3). The
  * necessary-run analysis admits, beside a single byte, a position whose byte
@@ -910,7 +855,7 @@ enum {
  * lookaround lowering table (§2.32), a lookaround row 2 admits and row 1
  * (the context node) does not take: a body that is not a set of single
  * one-byte characters (longer, nullable, or non-ASCII under `-e utf8`), or
- * any admitted body when `-fno-ctx-node` denies row 1. Denied, such a
+ * any admitted body when `--harness=no-ctx-node` denies row 1. Denied, such a
  * lookaround keeps its VM sub-match, as before the checker product. It
  * accepts exactly the same subjects either way, so it is masked out of
  * `rx_info.flags`. Row 1 is not affected. Deny only. A `#define` for bit

@@ -38,24 +38,28 @@ const DelegRow pcrec_deleg_sites[DELEG_NSITES] = {
  * denies stay pcrec's (src/core/axes.def). Read three ways: every site's
  * `denies` (`pcrec_memfn_site`), the attempt's `mf_art_begin`, and, reversed,
  * `--list-axes`' run-overlap section over the kit's rows. */
-static const struct { uint64_t flag; uint64_t mf; } deny_map[] = {
-    { PCREC_NO_RUN_OVERLAP, MF_D_RUN_OVERLAP },
+/* [FLAG-DEMOTE] a row's pcrec side is a public bit or an internal key. */
+static const struct { uint64_t flag; PcrecXKey xkey; uint64_t mf; } deny_map[] = {
+    { .flag = 0, .xkey = PCREC_XKEY(RUN_OVERLAP), .mf = MF_D_RUN_OVERLAP },
 };
 
-uint64_t pcrec_memfn_denies(uint64_t flags)
+uint64_t pcrec_memfn_denies(PcrecDenies dn)
 {
     uint64_t d = 0;
     for (size_t i = 0; i < sizeof deny_map / sizeof deny_map[0]; i++)
-        if (pcrec_flags_has(flags, deny_map[i].flag)) d |= deny_map[i].mf;
+        if (pcrec_denied(dn, deny_map[i].flag, deny_map[i].xkey)) d |= deny_map[i].mf;
     return d;
 }
 
-uint64_t pcrec_memfn_deny_flags(uint64_t mf)
+PcrecDenies pcrec_memfn_deny_pair(uint64_t mf)
 {
-    uint64_t f = 0;
+    PcrecDenies p = { 0, { 0 } };
     for (size_t i = 0; i < sizeof deny_map / sizeof deny_map[0]; i++)
-        if (mf & deny_map[i].mf) f |= deny_map[i].flag;
-    return f;
+        if (mf & deny_map[i].mf) {
+            p.flags |= deny_map[i].flag;
+            pcrec_xset_add(&p.x, deny_map[i].xkey);
+        }
+    return p;
 }
 
 /* The kit's hook-less comments (its helpers', §R4.8.1 item 2) open at the
@@ -220,7 +224,7 @@ mf_art *pcrec_memfn_art(Ctx *cx)
         /* the art-level policy word is read by nothing (memfn.h); the CPU
            target is stated by its own entry, at once, on every art */
         job->mf = mf_art_begin(ma, cx->opt->prefix,
-                               pcrec_memfn_denies(cx->opt->flags), job->mf_ms,
+                               pcrec_memfn_denies(pcrec_cx_denies(cx)), job->mf_ms,
                                job->analysis);
         if (!job->mf) pcrec_ctx_nomem(cx);
         if (mf_art_target(job->mf, pcrec_memfn_target(cx)))
@@ -500,7 +504,7 @@ mf_site *pcrec_memfn_site(Ctx *cx, DelegSite id)
     s->cand_ppm_hi = MF_PPM_FULL;
     s->pred.plan_hint = MF_NO_PRED;
     s->policy = pcrec_deleg_sites[id].budget == DELEG_LOOP ? MF_P_INLOOP : 0u;
-    s->denies = pcrec_memfn_denies(cx->opt->flags);
+    s->denies = pcrec_memfn_denies(pcrec_cx_denies(cx));
     s->opts = cx->opt->memfn;
     return s;
 }

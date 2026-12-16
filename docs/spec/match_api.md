@@ -2271,7 +2271,7 @@ reads:
 |---|---|
 | `"none"` | no scan edge: no machine has a collapsible run; `_DFA_SCAN "attempt"` (no loop-carried table load to shorten); `_DFA_SCAN "empty"`; or a build under `-fno-scan-edge` |
 | `"range"` | every edge tests a contiguous byte range inline against immediates — `b == c`, `b <= hi` from 0, otherwise `(unsigned)(b - lo) <= span u` — so the loop touches no memory but the subject |
-| `"fold"` | at `--tune=-2`/`-1` only: every edge's class is an ASCII case pair, tested `(b \| 0x20) == x`. At `0`/`+1`/`+2` a scan edge's fold pair is a `"bitmap"` (D138 Q1). Never under `-fno-cls-fold` |
+| `"fold"` | at `--tune=-2`/`-1` only: every edge's class is an ASCII case pair, tested `(b \| 0x20) == x`. At `0`/`+1`/`+2` a scan edge's fold pair is a `"bitmap"` (D138 Q1). Never under the cls-fold denial (`tuning.md` §2.22) |
 | `"bitmap"` | at least one edge's class reads a 256-byte membership table; the loop-carried register is still the cursor |
 | `"kit"` | at `--tune=-2`/`-1` only: every edge's class takes a `static inline` kit matcher `<prefix>_<machine>_scankit<N>`, smaller than its 256-byte table (`tuning.md` §2.33). Never at `0`/`+1`/`+2`, never under `-fno-cls-kit` |
 | `"mixed"` | the artifact's edges took more than one form; the choice is per edge, and a machine may carry up to four |
@@ -2841,7 +2841,7 @@ writes as WORD compares, counting each compare once whatever engine wrote it:
 the `overlap` row (an exact run of length 3, 5-7 or 9-15) and the `words` row
 (a masked run; `tuning.md` §2.38, §2.39). Any other exact run compare is a
 `memcmp` and is not counted. `0` where none is written and under
-`-fno-run-overlap`. An unquoted integer. It is on both engines because the run
+the run-overlap denial. An unquoted integer. It is on both engines because the run
 compare writes the DFA scan's run term and run pre-check as well as the VM's
 literal runs and island chains (since the kit owns the run compare,
 `memfn/src/runcmp.c`).

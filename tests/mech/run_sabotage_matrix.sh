@@ -357,7 +357,7 @@
 #     k64fix/varland lanes' own S273/S274).
 #   ctxnode — added 2026-09-29 ([UCP] U2); runs tests/ucp/run_ctxnode_tests.sh:
 #     the context-node corpus (tests/ucp/ctxnode.rxt + tests/utf8/
-#     axis13_ctx_illformed.rxt) DEFAULT and under `-fno-ctx-node`, and the
+#     axis13_ctx_illformed.rxt) DEFAULT and under `--harness=no-ctx-node`, and the
 #     route manifest. Its own arm because its §2 is the only net that can see
 #     a T3 denial falling through to an unsound lowering (S342, the GEN-4
 #     shape): on the default path the denied row never fires, so `harness`
@@ -3501,7 +3501,7 @@ run_one() {
                 ;;
             ctxnode)
                 # [UCP] U2 tests/ucp/run_ctxnode_tests.sh — the context-node
-                # corpus default AND under `-fno-ctx-node` (the GEN-4-shaped
+                # corpus default AND under `--harness=no-ctx-node` (the GEN-4-shaped
                 # half no other arm runs), plus the route manifest. See the
                 # vocabulary entry above.
                 PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" \

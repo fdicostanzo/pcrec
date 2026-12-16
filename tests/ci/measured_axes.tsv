@@ -58,10 +58,10 @@ unit	median_s	n	min_s	max_s	basis
 -fno-altcls-merge (PCREC_NO_ALTCLS_MERGE, bit 10)	1009.0	1	1009.0	1009.0	measured
 --harness=no-anchored-dfa (internal arm, compound.md §A.11)	1027.0	1	1027.0	1027.0	measured
 --harness=no-atomic-discharge (internal arm, compound.md §A.11)	653.0	1	653.0	653.0	measured
--fno-cls-fold (PCREC_NO_CLS_FOLD, bit 24)	670.0	1	670.0	670.0	measured
+--harness=no-cls-fold (internal arm, compound.md §A.11)	670.0	1	670.0	670.0	measured
 -fno-cls-kit (PCREC_NO_CLS_KIT, bit 36)	867.0	1	867.0	867.0	measured
 --harness=no-counter (internal arm, compound.md §A.11)	975.0	1	975.0	975.0	measured
--fno-ctx-node (PCREC_NO_CTX_NODE, bit 35)	978.0	1	978.0	978.0	measured
+--harness=no-ctx-node (internal arm, compound.md §A.11)	978.0	1	978.0	978.0	measured
 --harness=no-end-window (internal arm, compound.md §A.11)	614.0	1	614.0	614.0	measured
 -fno-hyb-reseed (PCREC_NO_HYB_RESEED, bit 37)	667.0	1	667.0	667.0	measured
 -fno-landmark-walk (PCREC_NO_LANDMARK_WALK, bit 57)	752.0	1	752.0	752.0	measured

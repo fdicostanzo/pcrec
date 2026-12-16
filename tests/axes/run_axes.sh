@@ -619,14 +619,14 @@ declare -A REFUSAL_PATTERN=(
     # (src/opt/select_engine.c `island_refuse`), measured on run 43053543333:
     # `--engine=vm` 8728 cases, "... which --engine=vm excludes: the VM cannot
     # read that word set yet; restrict the word set with (?aW)"; and
-    # `-fno-ctx-node` 87 cases (tests/utf8/island_illformed.rxt), where the
+    # `--harness=no-ctx-node` 87 cases (tests/utf8/island_illformed.rxt), where the
     # denial makes the lookaround a VM need, "... needs the VM engine, which
     # cannot read that word set yet". The substrings are the diagnostics' own
     # tails, so any other refusal text stays UNDOCUMENTED. The product arm
     # `--engine=vm -fno-start-set` inherits the first through its component
     # flag, and its [START-SET] check below reads this same table.
     # [CHECKERS] U3 step 4c: with the `product` row on by default, every
-    # body `-fno-ctx-node` denies is one row 2 admits (row 1's applies cell
+    # body `--harness=no-ctx-node` denies is one row 2 admits (row 1's applies cell
     # implies row 2's), so the island's PRODUCT EXCLUSION refuses it first
     # (tuning.md §2.32¶5): "a lookaround beside a word boundary over the
     # Unicode word set is not supported yet; restrict the word set with
@@ -635,7 +635,7 @@ declare -A REFUSAL_PATTERN=(
     # precedent below: a substring nothing reaches would read green on a
     # regression that brought it back). docs/dev/lanes/u3flip_report.md.
     ["--engine=vm"]="--engine=vm excludes: the VM cannot read that word set yet"
-    ["-fno-ctx-node"]="a lookaround beside a word boundary over the Unicode word set is not supported yet"
+    ["--harness=no-ctx-node"]="a lookaround beside a word boundary over the Unicode word set is not supported yet"
     # `-fno-size-term` denies the size term's own K-ladder (the mechanism
     # this whole file's r40 R1 witness exists to test), so on this tower
     # the emitted C reverts to its unchunked size and trips the emitted-
@@ -671,7 +671,7 @@ declare -A REFUSAL_FLOOR=(
     ["-fprefilter"]=12000      # measured 70950 (keys) on BOTH the pre-flip base b95e667b9 and the [CHECKERS] U3 flip tree (lane u3fix, r232 F3): the product row yields to -fprefilter, so the flip moves none of its refusals
     ["--engine=dfa"]=12370     # half the 24740 measured on the [CHECKERS] U3 step 4c tree (was 8000)
     ["--engine=vm"]=4000       # half the 8728 measured (run 43053543333)
-    ["-fno-ctx-node"]=43       # half the 87 measured (87 again on the [CHECKERS] U3 step 4c tree, every one the exclusion text; was 40)
+    ["--harness=no-ctx-node"]=43       # half the 87 measured (87 again on the [CHECKERS] U3 step 4c tree, every one the exclusion text; was 40)
 )
 
 # ============================================================================

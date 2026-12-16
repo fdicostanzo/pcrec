@@ -52,9 +52,9 @@ not checked: they are pcrec's capability refusals.
   re-verified on 10.46 (transcripts in `docs/dev/lanes/ucpu2_evidence/`).
 - `ctxnode_route.tsv` — the ROUTE MANIFEST: every lookaround-census pattern
   (and six synthetic rows) with the engine it takes by default and under
-  `-fno-ctx-node`. A row whose default is `dfa` is a U2 mover.
+  `--harness=no-ctx-node`. A row whose default is `dfa` is a U2 mover.
 - `run_ctxnode_tests.sh` — U2's own section (run by `run_ucp_tests.sh` §4 and
-  by the mech `ctxnode` arm): the corpus default and under `-fno-ctx-node`
+  by the mech `ctxnode` arm): the corpus default and under `--harness=no-ctx-node`
   (the GEN-4-shaped check: a denied row must reach the sound lookaround row),
   and the route manifest, with population floors.
 - `verify_ucp.py` — the oracle above.

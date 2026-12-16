@@ -447,7 +447,7 @@ fi
 # battery AFTER the merge night — the merge itself missed this reader, the
 # same class as the manifest/census re-pins that battery caught). The
 # `cls-fold` axis contributes the +3 in the alt-island shape exactly:
-# `PCREC_NO_CLS_FOLD` (bit 24) matches lib/pcrec.h, the `-fno-cls-fold`
+# `PCREC_NO_CLS_FOLD` (bit 24) matches lib/pcrec.h, the `--harness=no-cls-fold`
 # cli pairing, and the bit's tuning.md documentation; `RX_VM_CLS_FOLDS`
 # gains no value-set pair (an activity count, `RX_ALTCLS_MERGES`' shape).
 #
@@ -619,7 +619,7 @@ fi
 # (`PCREC_NO_LIT_RUN`, bit 33) is one single-bit axis self-registering the
 # (macro, bit, flag) triple — 3 lines, `req-run`'s shape.
 #
-# 138 -> 141 at [UCP] U2 (2026-09-29): `-fno-ctx-node` (`PCREC_NO_CTX_NODE`,
+# 138 -> 141 at [UCP] U2 (2026-09-29): `--harness=no-ctx-node` (`PCREC_NO_CTX_NODE`,
 # bit 35) is one single-bit axis self-registering its (macro, bit, flag)
 # triple — 3 lines, `lit-run`'s shape. Measured: 141 PASS, 0 failed.
 #
@@ -644,14 +644,14 @@ fi
 # (macro, bit, flag) triple — the review's V-1 red on chain2, where the pin
 # was not moved with the row. 158 -> 171 at the S2 review fixes (lane
 # clss2fix, D139): `scan-body` reads its run tests off the class-form table,
-# whose `fold` row carries `-fno-cls-fold` (bit 24), one more triple.
+# whose `fold` row carries `--harness=no-cls-fold` (bit 24), one more triple.
 # Measured on the clss2fix tree: 171 PASS, 0 failed.
 # 171 -> 174 at [OPT-VEDGE] (lane vedge, 2026-10-03): `--harness=no-view-edge`
 # (`PCREC_NO_VIEW_EDGE`, bit 42) is one single-bit axis self-registering its
 # (macro, bit, flag) triple — 3 lines, `lit-run`'s shape. Measured: 174 PASS.
 # 174 -> 177 at [OPT-LITSCAN] S4 C1 (lane s4build, 2026-10-03; landed on
 # lane/r1land after [OPT-VEDGE], so 174 -> 177 there, 171 -> 174 on its branch):
-# `-fno-run-overlap` (`PCREC_NO_RUN_OVERLAP`, bit 43) on the `run-overlap`
+# `--harness=no-run-overlap` (`PCREC_NO_RUN_OVERLAP`, bit 43) on the `run-overlap`
 # axis's `overlap` row, one single-bit (macro, bit, flag) triple, `lit-run`'s
 # shape. Measured: 177 PASS, 0 failed.
 # 177 -> 183 at [OPT-LITSCAN] S4 C3 (lane c3build, 2026-10-03): two new

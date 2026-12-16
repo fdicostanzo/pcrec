@@ -10,7 +10,7 @@
 # -e utf8) and whose pattern has no other DFA-excluding construct (a capture,
 # an anchor beside a lookbehind, an unbounded or assertion-bearing body) moved
 # default vm -> dfa. The "denied" column is the VM arm: the check compiles it
-# with -fno-ctx-node -fno-long-lookaround-dfa, so it did not move. Every other
+# with --harness=no-ctx-node -fno-long-lookaround-dfa, so it did not move. Every other
 # row stays on the VM. A change to it is a route change to REVIEW, not a number
 # to bump.
 # [NEVERMATCH] (lane nmfix, 2026-11-12): the four `((?=a)z)`-shaped rows (matrix.rxt:100, 149, 2079,

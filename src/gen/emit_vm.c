@@ -1603,7 +1603,7 @@ static int vm_cls(Vm *v, const uint8_t *bits)
         v->clscap = ncap;
     }
     memcpy(v->cls[v->ncls], bits, 32);
-    ClsSelectIn in = { v->cx->opt->tune, pcrec_clskit_deny_of(v->cx->opt->flags),
+    ClsSelectIn in = { v->cx->opt->tune, pcrec_clskit_deny_of(pcrec_cx_denies(v->cx)),
                        NULL, CLSS_VM, 1 };
     int n;
     const PcrecCpRange *iv = vm_cls_runs(v, bits, &n);
@@ -1671,7 +1671,7 @@ static int vm_wcls(Vm *v, const Ast *a)
         v->wclscap = ncap;
     }
     VmWcls *w = &v->wcls[v->nwcls];
-    ClsSelectIn in = { v->cx->opt->tune, pcrec_clskit_deny_of(v->cx->opt->flags),
+    ClsSelectIn in = { v->cx->opt->tune, pcrec_clskit_deny_of(pcrec_cx_denies(v->cx)),
                        NULL, CLSS_VM, 1 };
     w->iv = iv;
     w->n = n;
@@ -1884,7 +1884,7 @@ static void vm_cls_tables(Vm *v)
          * program reads it: a kit is inlined per read, a table is paid once
          * (clskit.c's `byte-kit` predicate, D139 item 1). */
         ClsKit k = v->clsch[i].kit;
-        ClsSelectIn in = { cx->opt->tune, pcrec_clskit_deny_of(cx->opt->flags),
+        ClsSelectIn in = { cx->opt->tune, pcrec_clskit_deny_of(pcrec_cx_denies(cx)),
                            &k, CLSS_VM, vm_cls_reads(v, i) };
         pcrec_clskit_select(&cx->arena, k.iv, k.n, &in, &v->clsch[i]);
         if (v->clstab.form == CLST_ATOM)             v->clsrd[i] = VCR_ATOM;

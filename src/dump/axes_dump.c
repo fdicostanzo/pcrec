@@ -129,7 +129,7 @@ static const AxisDesc AXIS_DESC[] = {
     { "scan-edge", "table-walk", "always (fallback) -- this state counts nothing, or the axis is denied and the pass left every state where it was" },
 
     { "scan-body", "range", "the class-form table (src/gen/clskit.c ROWS, site scan) answers byte-range: the edge's class is ONE interval, tested inline against immediates (the same spelling a VM class read uses), no memory touched but the subject ([OPT-5]; D139)" },
-    { "scan-body", "fold", "size-leaning --tune positions only (-2/-1): the class-form table answers byte-fold, an ASCII case pair {X, x}, tested inline as (byte | 0x20) == x; at the default positions the scan edge's pair keeps its table until D138 Q1's measurement rules the default fold for both sites; -fno-cls-fold denies it ([CLS-TREE] S2 review fixes, D139)" },
+    { "scan-body", "fold", "size-leaning --tune positions only (-2/-1): the class-form table answers byte-fold, an ASCII case pair {X, x}, tested inline as (byte | 0x20) == x; at the default positions the scan edge's pair keeps its table until D138 Q1's measurement rules the default fold for both sites; --harness=no-cls-fold denies it ([CLS-TREE] S2 review fixes, D139)" },
     { "scan-body", "kit", "size-leaning --tune positions only (-2/-1): the class-form table answers byte-kit, i.e. the class's kit matcher written at the edge's two test sites is smaller than its 256-byte table, tested by a static inline kit matcher <prefix>_<machine>_scankit<N>; -fno-cls-kit denies it ([CLS-TREE] S2, D131 item 5, D139 item 1)" },
     { "scan-body", "bitmap", "always (fallback) -- the class-form table answers byte-table and the table selection (TAB_ROWS, site scan) picks the scan-table row: one 256-byte membership table per edge. The load is VALUE-addressed, not result-addressed, so the cursor is still the only loop-carried register. A per-ISA SIMD run-extension form would be a form of the edge's LOOP ([OPT-SIMD]; ISA-neutral by ruling, scalar forms always the fallback)" },
 
@@ -705,8 +705,7 @@ static void emit_predicate_axes(StrBuf *sb)
      * stamp_value left empty on both rows for alt-island's reason above. */
     {
         PredAxis p = { "cls-fold", NULL, "RX_VM_CLS_FOLDS", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "fold", "",
-                     PCREC_NO_CLS_FOLD, 0, "",
+        emit_pred_xrow(sb, &p, 1, "fold", "", PCREC_XKEY(CLS_FOLD),
                      "per VM pool class: the set is exactly an ASCII fold pair (two members differing only in bit 0x20, both letters — what D23's parse-time caseless folding produces), so the test is one or-mask-and-compare and the 32-byte bitmap is not emitted");
         emit_pred_row(sb, &p, 2, "denied", "",
                      0, 0, "", "always (fallback) — the class keeps its singleton/range/bitmap shape");
@@ -748,14 +747,16 @@ static void emit_predicate_axes(StrBuf *sb)
      * LIVE off the kit's own table (`mf_run_rows`, memfn/src/runcmp.c,
      * [MEMFN] M1b), so this surface cannot state a predicate the renderer
      * does not ask. Each row's MF_D_* deny is shown as pcrec's flag through
-     * the one deny map (`pcrec_memfn_deny_flags`). RX_RUN_WORDS is an
+     * the one deny map (`pcrec_memfn_deny_pair`). RX_RUN_WORDS is an
      * ACTIVITY COUNT, stamp_value empty for alt-island's reason. */
     {
         PredAxis p = { "run-overlap", NULL, "RX_RUN_WORDS", "", 0, NULL, 0, NULL, NULL, NULL };
         const mf_run_row *r;
-        for (size_t i = 0; (r = mf_run_rows(i)) != NULL; i++)
-            emit_pred_row(sb, &p, (int)i + 1, r->name, "",
-                         pcrec_memfn_deny_flags(r->deny), 0, "", r->doc);
+        for (size_t i = 0; (r = mf_run_rows(i)) != NULL; i++) {
+            const PcrecDenies dp = pcrec_memfn_deny_pair(r->deny);
+            emit_kind_row(sb, &p, "predicate", (int)i + 1, r->name, "",
+                          dp.flags, dp.x, 0, "", r->doc);
+        }
     }
     /* [OPT-ANCHOR-VM] vm-anchor-bound — §2.25. The VM's attempt-loop start
      * bound: the BOUND rows of `cand_rows[]` listed on the VM route since
@@ -938,10 +939,13 @@ static void emit_predicate_axes(StrBuf *sb)
         /* [CHECKERS] U3 step 2: the `cli_flag` cell is the row's deny
          * spelling (the `product` row's `-fno-long-lookaround-dfa`); its
          * test-only lever is not listed (registry.md §6) */
-        for (int i = 0; i < pcrec_look_nrows; i++)
-            emit_pred_row(sb, &p, i + 1, pcrec_look_rows[i].name, "",
-                         pcrec_look_rows[i].deny, 0, "",
-                         pcrec_look_rows[i].applies_desc);
+        for (int i = 0; i < pcrec_look_nrows; i++) {
+            PcrecXSet x = { 0 };
+            pcrec_xset_add(&x, pcrec_look_rows[i].xdeny);
+            emit_kind_row(sb, &p, "predicate", i + 1, pcrec_look_rows[i].name, "",
+                          pcrec_look_rows[i].deny, x, 0, "",
+                          pcrec_look_rows[i].applies_desc);
+        }
     }
     /* [OPT-HYB-RESEED] hyb-reseed — §2.35, the VM hybrid's retry re-seed:
      * the RETRY rows of `cand_rows[]` (since [START-TABLE] C5; was

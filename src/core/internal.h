@@ -857,13 +857,13 @@ static inline uint64_t pcrec_flags_without(uint64_t flags, uint64_t key)
      PCREC_NO_TIERED_ENTRY | PCREC_NO_OFFSET_SKIP | \
      PCREC_NO_SIZE_TERM | PCREC_NO_PREFILTER_COLLAPSE | \
      PCREC_FORCE_PREFILTER_COLLAPSE | PCREC_NO_SCAN_EDGE | \
-     PCREC_NO_CLS_FOLD | PCREC_NO_STARTPOS_GUARD | \
+     PCREC_NO_STARTPOS_GUARD | \
      PCREC_NO_COMMENTS | PCREC_FORCE_COMMENTS | \
      PCREC_NO_REQ_BYTE | PCREC_NO_REQ_RUN | \
      PCREC_NO_RUN_PREFILTER | PCREC_NO_LIT_RUN | PCREC_UCP | \
-     PCREC_NO_CTX_NODE | PCREC_NO_CLS_KIT | PCREC_NO_HYB_RESEED | \
+     PCREC_NO_CLS_KIT | PCREC_NO_HYB_RESEED | \
      PCREC_NO_CLS_PACK | PCREC_FORCE_UTF_CHECK | PCREC_FORCE_STARTPOS_ALIGN | \
-     PCREC_SIZE_CAP_REFUSE | PCREC_NO_RUN_OVERLAP | \
+     PCREC_SIZE_CAP_REFUSE | \
      PCREC_NO_REQ_RUN_FOLD | PCREC_NO_REQ_SET_LEAD | PCREC_NO_REQ_HANDOFF | \
      PCREC_NO_START_SET | PCREC_NO_MEMFN_SIMD | PCREC_FORCE_MEMFN_SIMD | \
      PCREC_NO_REV_END | PCREC_NO_LANDMARK_WALK | \
@@ -6402,6 +6402,10 @@ typedef struct PcrecLookRow {
      * row's DFA host contradicts (`PCREC_FORCE_PREFILTER` on the `product`
      * row: a forced VM hybrid keeps the lookaround on the VM). 0: none. */
     uint64_t          yields_to;
+    /* [FLAG-DEMOTE] an internal key that denies the row (NULL: none); a
+     * row is denied by `deny` or by this. Last, so positional rows keep
+     * their cells. */
+    PcrecXKey         xdeny;
 } PcrecLookRow;
 extern const PcrecLookRow pcrec_look_rows[];
 extern const int pcrec_look_nrows;

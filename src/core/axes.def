@@ -154,7 +154,7 @@ PCREC_AXIS(PCREC_NO_PREFILTER_COLLAPSE, "-fno-prefilter-collapse",
 PCREC_AXIS(PCREC_NO_ALTCLS_MERGE,  "-fno-altcls-merge",  0, "", PCREC_AXIS_DEFAULT_ON)
 PCREC_AXIS(PCREC_NO_ALTCLS_FACTOR, "-fno-altcls-factor", 0, "", PCREC_AXIS_DEFAULT_ON)
 PCREC_XAXIS(1, ALT_ISLAND, "--harness=no-alt-island", PCREC_AXIS_DEFAULT_ON)
-PCREC_AXIS(PCREC_NO_CLS_FOLD,      "-fno-cls-fold",      0, "", PCREC_AXIS_DEFAULT_ON)
+PCREC_XAXIS(17, CLS_FOLD, "--harness=no-cls-fold", PCREC_AXIS_DEFAULT_ON)
 /* [OPT-LITSCAN] S2a: the VM's literal-run compare, the kit's L2 row there. */
 PCREC_AXIS(PCREC_NO_LIT_RUN,       "-fno-lit-run",       0, "", PCREC_AXIS_DEFAULT_ON)
 /* [OPT-LITSCAN] S4: the run compare's overlapping-word rows, both engines.
@@ -162,12 +162,12 @@ PCREC_AXIS(PCREC_NO_LIT_RUN,       "-fno-lit-run",       0, "", PCREC_AXIS_DEFAU
  * (memfn/src/runcmp.c), and the bit crosses as MF_D_RUN_OVERLAP through
  * the one map table beside this file's readers (src/gen/memfn_sites.c,
  * `deny_map`; integration.md §14.10). */
-PCREC_AXIS(PCREC_NO_RUN_OVERLAP,   "-fno-run-overlap",   0, "", PCREC_AXIS_DEFAULT_ON)
+PCREC_XAXIS(19, RUN_OVERLAP, "--harness=no-run-overlap", PCREC_AXIS_DEFAULT_ON)
 /* [UCP] U2: T3's `ctx-node` row — a one-character lookaround becomes the
  * context node (src/parse/ctxnode.c). Engine-moving but MASKED out of
  * rx_info.flags (not one of the kept denials; docs/spec/tuning.md 2.32):
  * denied, the lookaround stays VM-only. */
-PCREC_AXIS(PCREC_NO_CTX_NODE,      "-fno-ctx-node",      0, "", PCREC_AXIS_DEFAULT_ON)
+PCREC_XAXIS(18, CTX_NODE, "--harness=no-ctx-node", PCREC_AXIS_DEFAULT_ON)
 /* [CHECKERS] U3 (D206): the same table's `product` row (a long lookaround
  * as a DFA checker product); denied, the lookaround stays VM-only. */
 PCREC_AXIS(PCREC_NO_LONG_LOOKAROUND_DFA, "-fno-long-lookaround-dfa", 0, "", PCREC_AXIS_DEFAULT_ON)

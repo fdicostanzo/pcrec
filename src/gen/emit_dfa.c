@@ -14191,7 +14191,7 @@ static const DfaEdge dfa_edges[] = {
  *
  * What stays scan-edge-specific is the LOOP around the test (`emit_scan_
  * edge`) and the table's name and placement, nothing else. `-fno-cls-kit`
- * and `-fno-cls-fold` deny their rows here as on the VM (clskit.c
+ * and `--harness=no-cls-fold` deny their rows here as on the VM (clskit.c
  * `pcrec_clskit_deny_of`); `-fno-scan-edge` belongs to axis H, which decides
  * whether there is an edge at all.
  *
@@ -14223,7 +14223,7 @@ static void scan_choice(Ctx *cx, const Dfa *d, int head, ClsChoice *out)
         while (b < 256 && set[b]) b++;
         iv[n++].hi = b - 1;
     }
-    ClsSelectIn in = { cx->opt->tune, pcrec_clskit_deny_of(cx->opt->flags),
+    ClsSelectIn in = { cx->opt->tune, pcrec_clskit_deny_of(pcrec_cx_denies(cx)),
                        NULL, CLSS_SCAN, SCAN_TEST_CALLS };
     pcrec_clskit_select(&cx->arena, iv, n, &in, out);
 }

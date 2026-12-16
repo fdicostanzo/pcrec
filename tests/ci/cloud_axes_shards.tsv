@@ -52,7 +52,7 @@ unit	shard	weight_s	weight_source
 -fno-altcls-merge	9	504.5	runner measured
 --harness=no-end-window	9	307	runner measured
 -fno-req-run	9	434	runner measured
--fno-run-overlap	9	387	ESTIMATE-median-default (local x2 where ESTIMATE)
+--harness=no-run-overlap	9	387	ESTIMATE-median-default (local x2 where ESTIMATE)
 --harness=no-view-edge	9	378.5	runner measured
 --harness=restore=tie	10	504.5	runner measured
 --memfn=no-fd-pres-pick	10	774	ESTIMATE-median-default (local x2 where ESTIMATE)
@@ -87,7 +87,7 @@ unit	shard	weight_s	weight_source
 --harness=restore=rep	15	483	runner measured
 --memfn=no-span-vector	15	774	ESTIMATE-median-default (local x2 where ESTIMATE)
 --vm-entry-shape=2	15	363	runner measured
--fno-ctx-node	15	489	runner measured
+--harness=no-ctx-node	15	489	runner measured
 --harness=restore=alt	16	387	ESTIMATE-median-default (local x2 where ESTIMATE)
 --memfn=no-span-vector-q16	16	774	ESTIMATE-median-default (local x2 where ESTIMATE)
 --vm-entry-shape=3	16	489	runner measured
@@ -112,4 +112,4 @@ unit	shard	weight_s	weight_source
 --memfn=no-window-search	20	764.5	runner measured
 --part-inline-rank=measured	20	387	ESTIMATE-median-default (local x2 where ESTIMATE)
 --harness=no-alt-island	20	387	ESTIMATE-median-default (local x2 where ESTIMATE)
--fno-cls-fold	20	335	runner measured
+--harness=no-cls-fold	20	335	runner measured

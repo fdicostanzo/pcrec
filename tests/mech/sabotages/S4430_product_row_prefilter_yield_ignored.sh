@@ -10,5 +10,5 @@ SAB_DESC='row 2'"'"'s -fprefilter yield ignored: (?<=ab)c -fprefilter under the 
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4430."
 SAB_REACH_POP='tests/lookaround/run_decline_pins.py|w-yield|1'
 SAB_COUNT=1
-SAB_BEFORE='      PCREC_FORCE_PREFILTER },'
-SAB_AFTER='      0 }, /* SABOTAGE S4430 */'
+SAB_BEFORE='      PCREC_FORCE_PREFILTER, NULL },'
+SAB_AFTER='      0, NULL }, /* SABOTAGE S4430 */'

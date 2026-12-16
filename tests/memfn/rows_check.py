@@ -287,7 +287,11 @@ def build(root, cc, tmp):
         bad("ar d failed on the library copy")
         return fx, None
     tp = os.path.join(tmp, "pcrec_trace")
-    r = run([cc, "-std=gnu11", "-O1", "-I" + os.path.join(root, "lib"), "-I" + os.path.join(root, "src"),
+    # -DPCREC_HARNESS: a row's `--harness=` lever ([FLAG-DEMOTE]) is a
+    # harness spelling, so the traced pcrec is the harness build and its
+    # untraced twin is build/pcrec-harness (compile_pattern)
+    r = run([cc, "-std=gnu11", "-O1", "-DPCREC_HARNESS", "-I" + os.path.join(root, "lib"),
+             "-I" + os.path.join(root, "src"),
              os.path.join(root, "cli/main.c")] + objs + [lc, "-o", tp])
     if r.returncode:
         bad("the traced pcrec does not link: " + r.stderr.decode()[:300])
@@ -335,7 +339,10 @@ def compile_pattern(root, tp, flags, pat, label):
     flags = [f.replace("@ROOT@", root) for f in flags]
     argv_tail = ["-p", "rx", "--features", "all"] + flags + ["-o", "-", "--pattern", pat]
     rt = run([tp] + argv_tail)
-    rp = run([os.path.join(root, "build/pcrec")] + argv_tail)
+    # the lever rule (tests/lib/lever_bin.sh): a `--harness=` flag runs on
+    # build/pcrec-harness, which the shipped build/pcrec refuses
+    plain = "build/pcrec-harness" if any(f.startswith("--harness=") for f in flags) else "build/pcrec"
+    rp = run([os.path.join(root, plain)] + argv_tail)
     if rt.returncode or rp.returncode or not rp.stdout:
         # build/pcrec's stderr: both binaries come from one tree, so either names it
         msg = rp.stderr.decode("utf-8", "replace")
@@ -691,7 +698,8 @@ def run_plants(root, tmp, tp, rr, declared, pin):
                                                   (": " + faults[0]) if faults else ""))
             continue
         ptp = os.path.join(d, "pcrec_trace")
-        r = run([cc, "-std=gnu11", "-O1", "-I" + os.path.join(root, "lib"), "-I" + os.path.join(root, "src"),
+        r = run([cc, "-std=gnu11", "-O1", "-DPCREC_HARNESS", "-I" + os.path.join(root, "lib"),
+                 "-I" + os.path.join(root, "src"),
                  os.path.join(root, "cli/main.c")] + pobjs + [lib, "-o", ptp])
         if r.returncode:
             bad("plant %s (row %s): the planted pcrec does not link" % (pid, row))

@@ -803,7 +803,7 @@ REFCOMMIT="${RECURSION_IDENTITY_REF:-ac4917d}"
 # history to move comparison (A) on purpose — so (A)'s excuse machinery
 # gains the fold as a second deny axis on the island's own terms: a moved
 # region is excused IFF denying exactly the stamped region-moving axes
-# (`--harness=no-alt-island` and/or `-fno-cls-fold`, per the artifact's own stamps)
+# (`--harness=no-alt-island` and/or `--harness=no-cls-fold`, per the artifact's own stamps)
 # restores the PINNED region byte for byte, both converse directions are
 # asserted against the deny axis, and `FOLD_PATTERNS` is the enumerated
 # non-vacuity manifest (11 default-axis / 23 vm-axis corpus patterns stamp
@@ -1510,9 +1510,9 @@ gen_noisl() { pcrec_run "$PCREC" --features all -p rx -fcomments $2 --harness=no
 # not fire is asserted a byte-level no-op by the converse arms below, and
 # the restore claim is sharpest when the deny set names what fired).
 # shellcheck disable=SC2086
-gen_nofold() { pcrec_run "$PCREC" --features all -p rx -fcomments $2 -fno-cls-fold -o - --pattern "$1" 2>/dev/null; }
+gen_nofold() { pcrec_run "$PCREC" --features all -p rx -fcomments $2 --harness=no-cls-fold -o - --pattern "$1" 2>/dev/null; }
 # shellcheck disable=SC2086
-gen_denyboth() { pcrec_run "$PCREC" --features all -p rx -fcomments $2 --harness=no-alt-island -fno-cls-fold -o - --pattern "$1" 2>/dev/null; }
+gen_denyboth() { pcrec_run "$PCREC" --features all -p rx -fcomments $2 --harness=no-alt-island --harness=no-cls-fold -o - --pattern "$1" 2>/dev/null; }
 # [OPT-LITSCAN] S2a THE THIRD REGION-MOVING AXIS, -fno-lit-run, and the
 # general form the two above are special cases of: the subject compiler with
 # EXACTLY the deny flags in $3 (the stamped axes, see the excuse below).
@@ -1893,7 +1893,7 @@ sweep() { # sweep <label> <extra pcrec args>
             # CONSTRUCTION rather than by sweep — running the deny build
             # there would double this gate's compile count to re-derive a
             # structural fact. An artifact that STAMPS folds must differ from
-            # its own `-fno-cls-fold` build; a VM artifact that stamps 0 must
+            # its own `--harness=no-cls-fold` build; a VM artifact that stamps 0 must
             # be byte-identical to it, which is what makes the denied build a
             # usable reference for every other check that leans on it.
             if [ -n "${fold_a:-}" ]; then
@@ -1907,7 +1907,7 @@ sweep() { # sweep <label> <extra pcrec args>
                     rn5="$(printf '%s\n' "$(gen_nofold "$pat" "$args")" | stamp_strip | prog_region)"
                     if [ "$ra" != "$rn5" ]; then
                         rnofoldmoved=$((rnofoldmoved + 1))
-                        printf 'NO FOLD STAMPED YET -fno-cls-fold MOVES THE REGION %s\n' "$pat" >> "$WORKDIR/diff.$label"
+                        printf 'NO FOLD STAMPED YET --harness=no-cls-fold MOVES THE REGION %s\n' "$pat" >> "$WORKDIR/diff.$label"
                     fi
                 fi
             fi
@@ -2024,7 +2024,7 @@ sweep() { # sweep <label> <extra pcrec args>
     # [FORM-CHAR] the fold axis's two converse directions, the island pair's
     # wording and reasons one axis over.
     if [ "$rfoldsame" -ne 0 ]; then
-        bad "[$label] (A) $rfoldsame artifacts stamp RX_VM_CLS_FOLDS > 0 and yet are BYTE-IDENTICAL to their own -fno-cls-fold build. The stamp claims a fold compare the program does not contain — the direction a merely decorative count fails in:"
+        bad "[$label] (A) $rfoldsame artifacts stamp RX_VM_CLS_FOLDS > 0 and yet are BYTE-IDENTICAL to their own --harness=no-cls-fold build. The stamp claims a fold compare the program does not contain — the direction a merely decorative count fails in:"
         grep '^FOLDS STAMPED BUT DENYING THEM CHANGES NOTHING' "$WORKDIR/diff.$label" | head -10 >&2
     fi
     if [ "$rlitsame" -ne 0 ]; then
@@ -2040,7 +2040,7 @@ sweep() { # sweep <label> <extra pcrec args>
         grep '^NO LIT RUN STAMPED YET' "$WORKDIR/diff.$label" | head -10 >&2
     fi
     if [ "$rnofoldmoved" -ne 0 ]; then
-        bad "[$label] $rnofoldmoved VM artifacts stamp ZERO folds and yet -fno-cls-fold MOVES their program region. Denying an axis that did not fire must change nothing:"
+        bad "[$label] $rnofoldmoved VM artifacts stamp ZERO folds and yet --harness=no-cls-fold MOVES their program region. Denying an axis that did not fire must change nothing:"
         grep '^NO FOLD STAMPED YET' "$WORKDIR/diff.$label" | head -10 >&2
     fi
     # THE NON-VACUITY FLOOR IS AN ENUMERATED MANIFEST, NOT A NUMBER (panel r53,

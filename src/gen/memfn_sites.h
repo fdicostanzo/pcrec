@@ -142,11 +142,12 @@ typedef struct {
 
 /* ---- the in-emitter deny map (§14.10) ------------------------------------ */
 
-/* The kit's MF_D_* denies for pcrec flags `flags` (the ONE map table, RULED
- * Q-M1b-1): every site's `denies` and the attempt art's. */
-uint64_t pcrec_memfn_denies(uint64_t flags);
-/* The reverse: pcrec's flag bits for MF_D_* bits `mf` (`--list-axes`). */
-uint64_t pcrec_memfn_deny_flags(uint64_t mf);
+/* The kit's MF_D_* denies for the attempt's denials `dn` (the ONE map table,
+ * RULED Q-M1b-1): every site's `denies` and the attempt art's. */
+uint64_t pcrec_memfn_denies(PcrecDenies dn);
+/* The reverse: pcrec's public bits and internal keys for MF_D_* bits `mf`
+ * (`--list-axes`). */
+PcrecDenies pcrec_memfn_deny_pair(uint64_t mf);
 
 /* ---- building a site ------------------------------------------------------ */
 

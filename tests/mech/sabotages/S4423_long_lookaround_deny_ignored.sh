@@ -6,7 +6,7 @@
 # `(?<=ab)c` under `-fno-long-lookaround-dfa` must read
 # RX_ENGINE "vm" with the fallback's WHY, and the twin pins (review r232 F2) hold its bytes to the pre-flip default's hash; the plant
 # makes it "dfa". The plant is NARROW: only row 2's deny is skipped, row 1's
-# `-fno-ctx-node` deny still holds (r196 CHECKS-5).
+# `--harness=no-ctx-node` deny still holds (r196 CHECKS-5).
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4423
 SAB_ID="S4423-long-lookaround-deny-ignored"
@@ -17,5 +17,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH='"$TREE/build/pcrec" -fno-long-lookaround-dfa -p rx --features lookaround -o r.c --pattern "(?<=ab)c" && grep -h "RX_ENGINE \"" r.c'
 SAB_REACH_EXPECT='#define RX_ENGINE "vm"'
 SAB_COUNT=1
-SAB_BEFORE='    if (r->deny && pcrec_opt_has(cx->opt, r->deny)) return false;'
-SAB_AFTER='    if (r->deny && r->deny != PCREC_NO_LONG_LOOKAROUND_DFA && pcrec_opt_has(cx->opt, r->deny)) return false; /* SABOTAGE S4423 */'
+SAB_BEFORE='    if (pcrec_denied(pcrec_cx_denies(cx), r->deny, r->xdeny)) return false;'
+SAB_AFTER='    if (r->deny != PCREC_NO_LONG_LOOKAROUND_DFA && pcrec_denied(pcrec_cx_denies(cx), r->deny, r->xdeny)) return false; /* SABOTAGE S4423 */'

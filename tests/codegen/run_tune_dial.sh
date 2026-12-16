@@ -515,7 +515,7 @@ done
 #       and an ASCII fold pair (`(?i)q`) are inline compares at EVERY
 #       position, and each is RECOGNIZED BY ITS OWN SPELLING (review C-L8: a
 #       test that is none of the four named forms is a failure, never
-#       "inline" by default); `-fno-cls-fold` sends the pair to its kit at
+#       "inline" by default); `--harness=no-cls-fold` sends the pair to its kit at
 #       -2/-1 and its table at 0/+1/+2. The stamp `RX_VM_CLS_KIT` equals the number of
 #       kit matchers the text defines.
 # ---------------------------------------------------------------------------
@@ -559,7 +559,7 @@ byte_case scattered-denied '[aeiou]+x' "bitmap bitmap bitmap bitmap bitmap" -fno
 byte_case kit-larger '[^\x09\x20\xa0]+x' "bitmap bitmap bitmap bitmap bitmap"
 byte_case range '[a-z]+x' "range range range range range"
 byte_case fold '(?i)q+x' "fold fold fold fold fold"
-byte_case fold-denied '(?i)q+x' "kit kit bitmap bitmap bitmap" -fno-cls-fold
+byte_case fold-denied '(?i)q+x' "kit kit bitmap bitmap bitmap" --harness=no-cls-fold
 
 # ---------------------------------------------------------------------------
 # §3f — THE SCAN EDGE READS THE SAME TABLE (D139 item 2): a DFA scan edge's
@@ -569,7 +569,7 @@ byte_case fold-denied '(?i)q+x' "kit kit bitmap bitmap bitmap" -fno-cls-fold
 #       use; a fold pair is the fold compare at -2/-1 and its 256-byte table
 #       at 0/+1/+2 (D138 Q1 holds the default); a scattered class is its
 #       kit matcher `rx_<machine>_scankit<N>` at -2/-1, `-fno-cls-kit` puts it
-#       back on the table, and `-fno-cls-fold` sends a fold pair to the next
+#       back on the table, and `--harness=no-cls-fold` sends a fold pair to the next
 #       row, its kit (the CUBES test) at -2/-1 (D139 item 3: a row's flag
 #       denies it wherever the table is read).
 # ---------------------------------------------------------------------------
@@ -606,7 +606,7 @@ scan_case() {   # $1 = label, $2 = pattern, $3 = want per position (5 words), $4
 scan_case range 'x\d{3,}y' "range range range range range"
 scan_case range-lo0 'x[\x00-\x40]{3,}b' "range range range range range"
 scan_case fold '(?i)xa{3,}b' "fold fold bitmap bitmap bitmap"
-scan_case fold-denied '(?i)xa{3,}b' "kit kit bitmap bitmap bitmap" -fno-cls-fold
+scan_case fold-denied '(?i)xa{3,}b' "kit kit bitmap bitmap bitmap" --harness=no-cls-fold
 scan_case scattered 'x[aeiou]{3,}y' "kit kit bitmap bitmap bitmap"
 scan_case scattered-denied 'x[aeiou]{3,}y' "bitmap bitmap bitmap bitmap bitmap" -fno-cls-kit
 # the lo == 0 range spelling is the one-compare form, not a subtract of 0

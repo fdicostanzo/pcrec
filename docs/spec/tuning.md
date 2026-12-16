@@ -26,7 +26,7 @@
   - [§2.19](#s2-19) start-pinned (internal key x11)
   - [§2.20](#s2-20) alt-island (internal key x1)
   - [§2.21](#s2-21) `--vm-entry-shape=N` — the VM entry chain's shape
-  - [§2.22](#s2-22) `-fno-cls-fold` — `PCREC_NO_CLS_FOLD` (bit 24)
+  - [§2.22](#s2-22) cls-fold (internal key x17)
   - [§2.23](#s2-23) `-fno-startpos-guard` / `-fstartpos-guard=align` — `PCREC_NO_STARTPOS_GUARD` (bit 25) / `PCREC_FORCE_STARTPOS_ALIGN` (bit 40)
   - [§2.24](#s2-24) `-fno-comments` / `-fcomments` — `PCREC_NO_COMMENTS` (bit 26), `PCREC_FORCE_COMMENTS` (bit 27)
   - [§2.25](#s2-25) vm-anchor-bound (internal key x15)
@@ -36,13 +36,13 @@
   - [§2.29](#s2-29) The pre-checks' ADMISSION — `<PREFIX>_REQ_WHY`, the `req-admit` table
   - [§2.30](#s2-30) `-fno-run-prefilter` — `PCREC_NO_RUN_PREFILTER` (bit 32)
   - [§2.31](#s2-31) `-fno-lit-run` — `PCREC_NO_LIT_RUN` (bit 33)
-  - [§2.32](#s2-32) `-fno-ctx-node` — `PCREC_NO_CTX_NODE` (bit 35)
+  - [§2.32](#s2-32) ctx-node (internal key x18)
   - [§2.33](#s2-33) `-fno-cls-kit` — `PCREC_NO_CLS_KIT` (bit 36)
   - [§2.34](#s2-34) `-fno-cls-pack` — `PCREC_NO_CLS_PACK` (bit 38)
   - [§2.35](#s2-35) `-fno-hyb-reseed` — `PCREC_NO_HYB_RESEED` (bit 37)
   - [§2.36](#s2-36) `-futf-check` — `PCREC_FORCE_UTF_CHECK` (bit 39)
   - [§2.37](#s2-37) view-edge (internal key x5)
-  - [§2.38](#s2-38) `-fno-run-overlap` — `PCREC_NO_RUN_OVERLAP` (bit 43)
+  - [§2.38](#s2-38) run-overlap (internal key x19)
   - [§2.39](#s2-39) `-fno-req-run-fold` — `PCREC_NO_REQ_RUN_FOLD` (bit 44)
   - [§2.40](#s2-40) `-fno-req-set-lead` — `PCREC_NO_REQ_SET_LEAD`, bit 45 retired (an alias of `--memfn=no-pres-set-lead`)
   - [§2.41](#s2-41) `-fno-req-handoff` — `PCREC_NO_REQ_HANDOFF` (bit 46)
@@ -133,7 +133,7 @@
 | 2.19 | test-only lever (start-pinned) | x11 | on | answer-identical | — | `<PREFIX>_DFA_START` |
 | 2.20 | test-only lever (alt-island) | x1 | on | answer-identical | — | `<PREFIX>_VM_ALT_ISLANDS` |
 | 2.21 | `--vm-entry-shape=N` | — | `0` (auto) | answer-identical | — | `<PREFIX>_VM_ENTRY_SHAPE`, `<PREFIX>_VM_PROGRAM_BYTES` |
-| 2.22 | `-fno-cls-fold` | 24 | on | answer-identical | masked | `<PREFIX>_VM_CLS_FOLDS`, `<PREFIX>_DFA_SCAN_EDGE` |
+| 2.22 | test-only lever (cls-fold) | x17 | on | answer-identical | — | `<PREFIX>_VM_CLS_FOLDS`, `<PREFIX>_DFA_SCAN_EDGE` |
 | 2.23 | `-fno-startpos-guard` / `-fstartpos-guard=align` | 25 / 40 | guarded | contract | kept, masked under `byte` | `<PREFIX>_STARTPOS_GUARD` |
 | 2.24 | `-fno-comments` / `-fcomments` | 26 / 27 | essential comments only | rendering | masked | none |
 | 2.25 | test-only lever (vm-anchor-bound) | x15 | on | answer-identical | — | `<PREFIX>_VM_START` |
@@ -143,13 +143,13 @@
 | 2.29 | (no flag: the pre-check admission) | — | — | — | — | `<PREFIX>_REQ_WHY` |
 | 2.30 | `-fno-run-prefilter` | 32 | on | answer-identical | masked | `<PREFIX>_DFA_PREFILTER` |
 | 2.31 | `-fno-lit-run` | 33 | on | answer-identical | masked | `<PREFIX>_VM_LIT_RUNS` |
-| 2.32 | `-fno-ctx-node` | 35 | on | answer-identical, engine-moving | masked | `<PREFIX>_ENGINE` |
+| 2.32 | test-only lever (ctx-node) | x18 | on | answer-identical, engine-moving | — | `<PREFIX>_ENGINE` |
 | 2.33 | `-fno-cls-kit` | 36 | on | answer-identical | masked | `<PREFIX>_VM_CLS_KIT`, `<PREFIX>_DFA_SCAN_EDGE` |
 | 2.34 | `-fno-cls-pack` | 38 | on | answer-identical | masked | `<PREFIX>_VM_CLS_ATOMS` |
 | 2.35 | `-fno-hyb-reseed` | 37 | on | answer-identical | masked | `<PREFIX>_VM_RESEED` |
 | 2.36 | `-futf-check` | 39 | off | contract | kept, masked under `byte` | `<PREFIX>_UTF_CHECK` |
 | 2.37 | test-only lever (view-edge) | x5 | on | answer-identical | — | `<PREFIX>_DFA_SCAN_EDGE` |
-| 2.38 | `-fno-run-overlap` | 43 | on | answer-identical | masked | `<PREFIX>_RUN_WORDS` |
+| 2.38 | test-only lever (run-overlap) | x19 | on | answer-identical | — | `<PREFIX>_RUN_WORDS` |
 | 2.39 | `-fno-req-run-fold` | 44 | on | answer-identical | masked | `<PREFIX>_REQ_RUN` |
 | 2.40 | `-fno-req-set-lead` (RETIRED: an alias of the kit deny `--memfn=no-pres-set-lead`) | 45, reserved | on | answer-identical | cleared by the compile (the alias) | none (the emitted text) |
 | 2.41 | `-fno-req-handoff` | 46 | on | answer-identical | masked | `<PREFIX>_REQ_HANDOFF`, `<PREFIX>_DFA_PREFILTER` |
@@ -469,7 +469,7 @@ for (;;) {
 | `scan-edge` | `scan-edge`, `table-walk` | per state: does this state emit an edge? This flag removes the first candidate. |
 | `scan-body` | `range`, `fold`, `kit`, `bitmap` | per edge: which run test does the edge use? Not this flag's: the class-form table's (below). |
 
-<a id="s2-18-p7"></a>[2.18¶7] **The run test is the class-form table's answer.** A scan edge asks `src/gen/clskit.c`'s class-form table (§2.33, §5.4's λ row) for its class's form at the artifact's `--tune` position and at the SCAN site, and writes the answer through the emitters a VM class read uses. The byte rows give `range` (one interval, a compare against immediates), `fold` (an ASCII case pair, `(b | 0x20) == x`, at `−2`/`−1` only), `kit` (the class's kit matcher, at `−2`/`−1` only and only where it is smaller than the edge's table) or a table read — the table selection's `scan-table` row, one 256-byte table per edge. `-fno-cls-fold` denies the fold and `-fno-cls-kit` the kit, here as on the VM (§2.22, §2.33). At the default positions a fold pair on a scan edge is a table.
+<a id="s2-18-p7"></a>[2.18¶7] **The run test is the class-form table's answer.** A scan edge asks `src/gen/clskit.c`'s class-form table (§2.33, §5.4's λ row) for its class's form at the artifact's `--tune` position and at the SCAN site, and writes the answer through the emitters a VM class read uses. The byte rows give `range` (one interval, a compare against immediates), `fold` (an ASCII case pair, `(b | 0x20) == x`, at `−2`/`−1` only), `kit` (the class's kit matcher, at `−2`/`−1` only and only where it is smaller than the edge's table) or a table read — the table selection's `scan-table` row, one 256-byte table per edge. the cls-fold denial (§2.22) removes the fold and `-fno-cls-kit` the kit, here as on the VM (§2.22, §2.33). At the default positions a fold pair on a scan edge is a table.
 
 <a id="s2-18-p8"></a>[2.18¶8] **The stamp** is `<PREFIX>_DFA_SCAN_EDGE` (§3): `"range"`, `"fold"`, `"kit"` or `"bitmap"` when every edge the artifact carries took that form, `"mixed"` when its edges took more than one, `"none"` when it carries none. A VM hybrid that inlines a DFA scan carries it too.
 
@@ -554,9 +554,9 @@ return 1;
 <a id="s2-21-p7"></a>[2.21¶7] **Dial:** the term, never a value of `N`: `4,096` at `0`, `8,192` at `+1` and `+2` (§5.4). An explicit `--vm-entry-shape=N` overrides whatever the dial set.
 
 <a id="s2-22"></a>
-### 2.22 `-fno-cls-fold` — `PCREC_NO_CLS_FOLD` (bit 24)
+### 2.22 cls-fold (internal key x17)
 
-<a id="s2-22-p1"></a>[2.22¶1] **Denies** the FOLD COMPARE for an ASCII case pair, axis `cls-fold` in `--list-axes`. D23 folds a caseless letter into a two-member class at parse time (`(?i)a` is `{'A','a'}`). An ASCII fold pair — two letters differing only in bit `0x20` — is tested as `(byte | 0x20) == lower`, one or-mask and one compare, and its class table is not emitted. The rows are the class-form table's `byte-fold` (at `−2`/`−1`, both sites) and `byte-fold-default` (at `0`/`+1`/`+2`, the VM site only), both denied by this flag (`src/gen/clskit.c`, predicate `is_ascii_fold_pair`). Default: on. ANSWER-IDENTICAL, masked out of `rx_info.flags`. Deny-only.
+<a id="s2-22-p1"></a>[2.22¶1] **Denies** the FOLD COMPARE for an ASCII case pair, axis `cls-fold` in `--list-axes`. D23 folds a caseless letter into a two-member class at parse time (`(?i)a` is `{'A','a'}`). An ASCII fold pair — two letters differing only in bit `0x20` — is tested as `(byte | 0x20) == lower`, one or-mask and one compare, and its class table is not emitted. The rows are the class-form table's `byte-fold` (at `−2`/`−1`, both sites) and `byte-fold-default` (at `0`/`+1`/`+2`, the VM site only), both denied by this axis (`src/gen/clskit.c`, predicate `is_ascii_fold_pair`). Default: on. ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. Deny-only.
 
 <a id="s2-22-p2"></a>[2.22¶2] **Where it reaches.** A VM program's class reads at every position, and a DFA scan edge's run test at `−2`/`−1`. At the default positions a scan edge's fold pair keeps its 256-byte table, so no DFA artifact moves under the flag there. The DFA's byte-class partition never reads the class-form table. Denied, the class falls to the next byte row: its table at `0`/`+1`/`+2`, and at `−2`/`−1` its kit matcher where that is smaller (§2.33).
 
@@ -747,19 +747,19 @@ A fact deny over the run: every consumer sees no run — the run pre-check and `
 <a id="s2-31-p5"></a>[2.31¶5] **The stamp** is `<PREFIX>_VM_LIT_RUNS`, the number of run compares the program writes; `0` on every VM artifact that writes none and under the flag. Denied, the program is the per-byte chain, byte for byte apart from that stamp line.
 
 <a id="s2-32"></a>
-### 2.32 `-fno-ctx-node` — `PCREC_NO_CTX_NODE` (bit 35)
+### 2.32 ctx-node (internal key x18)
 
 <a id="s2-32-p1"></a>[2.32¶1] **Denies** the CONTEXT NODE for a one-character lookaround, axis `ctx-node`. The lowering is a first-match table of three rows, read live off `src/parse/ctxnode.c`'s `pcrec_look_rows` by `--list-axes` (design `docs/design/ucp_design.md` §0.1, §2.2):
 
 | # | row | deny | applies | action |
 |---|---|---|---|---|
-| 1 | `ctx-node` | `-fno-ctx-node` | the body is capture-free and assertion-free, its language is a set of single characters, and every member is one byte of the encoding | the context node: `(?<=C)`, `(?<!C)`, `(?=C)`, `(?!C)` (and the non-atomic and alpha spellings) read "is the previous / next character in `C`" |
-| 2 | `product` | `-fno-long-lookaround-dfa` (§2.57) | the body is capture-free, assertion-free, cut-free and reference-free, with every repeat bounded; a body row 1 admits takes row 1 first unless `-fno-ctx-node` denies it; `-fprefilter` also removes the row | the lookaround (and the non-atomic and alpha spellings, as in row 1: `(?*abc)z`, `(?<*ab)z` and `(*plb:(?:ab\|cd))x` compile to the DFA as `(?=` does) hosted as a checker product on the DFA (`docs/design/checkers/checkers.md`): the row's engines are the DFA (the product machine) and the VM (inline code), and a compile selects the DFA unless another construct excludes it. A capture group a match can set, a recursion or a call the compiler does not splice is such a construct by its own rule, unchanged by the row (`^(?!)(?<g>a\|ab)\|^(?&g)c$` stays `"vm"`, its WHY the capture group at offset 5; a spliced call does not exclude it: `(?(DEFINE)(?<d>x))(?<=ab)(?&d)` compiles to the DFA); a repeat's own decline keeps its stamp (`(?=a)*+` under `-fno-ctx-node`: `"vm"`, `declined-nullable-default`). Two shapes exclude it beyond the other rows of the selection: a pattern that routes to the attempt form (a start anchor `^`, `\A`, `\G` outside every lookaround body) beside a product LOOKBEHIND selects the VM, naming the earliest node the DFA excludes, the product lookbehind itself when no earlier one does (`(?<=...) at pattern offset N`; `--engine=dfa` refuses with `(?<=...) requires the VM engine, which --engine=dfa excludes`). A lookaround the row hosts is never itself named as a reason: `(?<=foo)\Kbar` names `\K` (offset 8), in `RX_ENGINE_WHY` and in `--engine=dfa`'s refusal alike; and a product lookaround beside a word boundary over the Unicode word set (`-e utf8 --ucp`) is refused (`a lookaround beside a word boundary over the Unicode word set is not supported yet; restrict the word set with (?aW)`). The DFA hosts such a compile within TWO bounds (`limits.md` §3.3.4a): the cells budget, which the sum over the hosted lookarounds of their shortest match in bytes plus one must not cross before any machine is built, and which the cells the compile's machines intern must not cross while they are built; and every other DFA or emitted-size limit. Crossing either DECLINES the lookaround DFA: the compile ships as under `-fno-long-lookaround-dfa`, stamped `declined-lookaround-dfa` (`match_api.md` §6.3.3) |
+| 1 | `ctx-node` | the ctx-node denial (test-only lever) | the body is capture-free and assertion-free, its language is a set of single characters, and every member is one byte of the encoding | the context node: `(?<=C)`, `(?<!C)`, `(?=C)`, `(?!C)` (and the non-atomic and alpha spellings) read "is the previous / next character in `C`" |
+| 2 | `product` | `-fno-long-lookaround-dfa` (§2.57) | the body is capture-free, assertion-free, cut-free and reference-free, with every repeat bounded; a body row 1 admits takes row 1 first unless the ctx-node denial removes it; `-fprefilter` also removes the row | the lookaround (and the non-atomic and alpha spellings, as in row 1: `(?*abc)z`, `(?<*ab)z` and `(*plb:(?:ab\|cd))x` compile to the DFA as `(?=` does) hosted as a checker product on the DFA (`docs/design/checkers/checkers.md`): the row's engines are the DFA (the product machine) and the VM (inline code), and a compile selects the DFA unless another construct excludes it. A capture group a match can set, a recursion or a call the compiler does not splice is such a construct by its own rule, unchanged by the row (`^(?!)(?<g>a\|ab)\|^(?&g)c$` stays `"vm"`, its WHY the capture group at offset 5; a spliced call does not exclude it: `(?(DEFINE)(?<d>x))(?<=ab)(?&d)` compiles to the DFA); a repeat's own decline keeps its stamp (`(?=a)*+` under the ctx-node denial: `"vm"`, `declined-nullable-default`). Two shapes exclude it beyond the other rows of the selection: a pattern that routes to the attempt form (a start anchor `^`, `\A`, `\G` outside every lookaround body) beside a product LOOKBEHIND selects the VM, naming the earliest node the DFA excludes, the product lookbehind itself when no earlier one does (`(?<=...) at pattern offset N`; `--engine=dfa` refuses with `(?<=...) requires the VM engine, which --engine=dfa excludes`). A lookaround the row hosts is never itself named as a reason: `(?<=foo)\Kbar` names `\K` (offset 8), in `RX_ENGINE_WHY` and in `--engine=dfa`'s refusal alike; and a product lookaround beside a word boundary over the Unicode word set (`-e utf8 --ucp`) is refused (`a lookaround beside a word boundary over the Unicode word set is not supported yet; restrict the word set with (?aW)`). The DFA hosts such a compile within TWO bounds (`limits.md` §3.3.4a): the cells budget, which the sum over the hosted lookarounds of their shortest match in bytes plus one must not cross before any machine is built, and which the cells the compile's machines intern must not cross while they are built; and every other DFA or emitted-size limit. Crossing either DECLINES the lookaround DFA: the compile ships as under `-fno-long-lookaround-dfa`, stamped `declined-lookaround-dfa` (`match_api.md` §6.3.3) |
 | 3 | `lookaround` | — | always | the lookaround's VM sub-match |
 
-<a id="s2-32-p2"></a>[2.32¶2] The predicate is over the language, not the spelling: `(?<=a|b)` and `(?<=[ab])` are the same node, and `(?=a?)`, `(?<=ab)`, `(?<=(a))` are not. The context node is what `\b`/`\B` are: the DFA carries it on its class axis (a per-machine list of context sets, whose atoms index every per-state view) and the VM tests it as one guarded byte read. `\b` and `\B` build the node directly and are not affected by the flag. Under `-e utf8` every member must be ASCII: a non-ASCII member is not readable byte-wise (`(?<=[^a])a` on `80 61` would read the stray continuation byte as in `[^a]`), so such a set takes row 2, as does any one-character body under `-fno-ctx-node`. Row 2 does not apply under its deny `-fno-long-lookaround-dfa` (§2.57) or under `-fprefilter` (§2.5), where the walk passes it as if denied and the table answers as the two rows around it. Default: on.
+<a id="s2-32-p2"></a>[2.32¶2] The predicate is over the language, not the spelling: `(?<=a|b)` and `(?<=[ab])` are the same node, and `(?=a?)`, `(?<=ab)`, `(?<=(a))` are not. The context node is what `\b`/`\B` are: the DFA carries it on its class axis (a per-machine list of context sets, whose atoms index every per-state view) and the VM tests it as one guarded byte read. `\b` and `\B` build the node directly and are not affected by the flag. Under `-e utf8` every member must be ASCII: a non-ASCII member is not readable byte-wise (`(?<=[^a])a` on `80 61` would read the stray continuation byte as in `[^a]`), so such a set takes row 2, as does any one-character body under the ctx-node denial. Row 2 does not apply under its deny `-fno-long-lookaround-dfa` (§2.57) or under `-fprefilter` (§2.5), where the walk passes it as if denied and the table answers as the two rows around it. Default: on.
 
-<a id="s2-32-p3"></a>[2.32¶3] ANSWER-IDENTICAL, and ENGINE-MOVING without being kept in `rx_info.flags`. Under the denial a one-character lookaround takes row 2, the checker product on the DFA, so a pattern whose only DFA-excluding construct is such a lookaround still compiles to the DFA; it reaches the VM only where row 2 does not take it as well (its deny `-fno-long-lookaround-dfa`, `-fprefilter`, or a body outside row 2's `applies` cell) or excludes it ([¶1](#s2-32-p1) row 2: a product lookbehind in the attempt form, `^a(?<=a)b` with `-fno-ctx-node` is `"vm"`), and `--engine=dfa` then refuses (`(?<=...) requires the VM engine, which --engine=dfa excludes`, on `(?<=a)b` with `--features lookaround -fno-ctx-node -fno-long-lookaround-dfa`); beside a word boundary over the Unicode word set (`-e utf8 --ucp`) the compile is refused by row 2's island exclusion. The bit is masked: an artifact built under the flag reports the same `.flags` as one built without it, and `<PREFIX>_ENGINE` is the observable consequence only where row 2 does not take the lookaround: `(?<=a)b` is `"dfa"` under the denial alone and `"vm"` under the denial with `-fno-long-lookaround-dfa`. No stamp of its own.
+<a id="s2-32-p3"></a>[2.32¶3] ANSWER-IDENTICAL, and ENGINE-MOVING without being kept in `rx_info.flags`. Under the denial a one-character lookaround takes row 2, the checker product on the DFA, so a pattern whose only DFA-excluding construct is such a lookaround still compiles to the DFA; it reaches the VM only where row 2 does not take it as well (its deny `-fno-long-lookaround-dfa`, `-fprefilter`, or a body outside row 2's `applies` cell) or excludes it ([¶1](#s2-32-p1) row 2: a product lookbehind in the attempt form, `^a(?<=a)b` with the ctx-node denial is `"vm"`), and `--engine=dfa` then refuses (`(?<=...) requires the VM engine, which --engine=dfa excludes`, on `(?<=a)b` with `--features lookaround -fno-long-lookaround-dfa` and the ctx-node denial); beside a word boundary over the Unicode word set (`-e utf8 --ucp`) the compile is refused by row 2's island exclusion. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. So an artifact built under it reports the same `.flags` as one built without it, and `<PREFIX>_ENGINE` is the observable consequence only where row 2 does not take the lookaround: `(?<=a)b` is `"dfa"` under the denial alone and `"vm"` under the denial with `-fno-long-lookaround-dfa`. No stamp of its own.
 
 <a id="s2-32-p4"></a>[2.32¶4] A DFA machine carries at most `PCREC_MAX_CTX_SETS` distinct context sets and `PCREC_MAX_CTX_ATOMS` atoms (`limits.md` §3.9); over either, the DFA is declined as for a state-cap overflow (§2.11). `tests/ucp/run_ctxnode_tests.sh` runs the context-node corpus both ways.
 
@@ -852,7 +852,7 @@ A fact deny over the run: every consumer sees no run — the run pre-check and `
 <a id="s2-37-p4"></a>[2.37¶4] Default: on. ANSWER-IDENTICAL. Deny-only, and the denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. No stamp of its own: `<PREFIX>_DFA_SCAN_EDGE` leaving `"none"` is what it changes. Denied, the pass is §2.18's without these two lifts. The reverse pass remains on a whole-subject form (§2.19's pinned start cannot apply where the start state accepts only at `n`).
 
 <a id="s2-38"></a>
-### 2.38 `-fno-run-overlap` — `PCREC_NO_RUN_OVERLAP` (bit 43)
+### 2.38 run-overlap (internal key x19)
 
 <a id="s2-38-p1"></a>[2.38¶1] **Denies** the WORD rows of the run compare, on both engines. Every literal-run compare in emitted C — the offset-skip block's run term (§2.30, which is also the run pre-check's compare, §2.28) and the VM's literal runs and island single-child chains (§2.31) — is written by one renderer, pcrec-memory-functions' run compare (`memfn/src/runcmp.c`), through a first-match row table walked live by `--list-axes`, axis `run-overlap`. The flag reaches the kit as its in-emitter deny `MF_D_RUN_OVERLAP` (`docs/design/memfn/integration.md` §14.10). Design: `docs/design/literal_scan/litscan_s4.md` §1.3-§1.5, §2.1.
 
@@ -1189,7 +1189,7 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 <a id="s2-57"></a>
 ### 2.57 `-fno-long-lookaround-dfa` — `PCREC_NO_LONG_LOOKAROUND_DFA` (bit 58)
 
-<a id="s2-57-p1"></a>[2.57¶1] **Denies** the DFA's checker product for a LONG lookaround: row 2 (`product`) of the lookaround lowering table, axis `ctx-node` (§2.32). "Long" is the row's own applies cell (§2.32¶1) read against row 1's: a lookaround row 2 admits that row 1 does not take, that is, a body that is not a set of single one-byte characters (it can match more than one character, or the empty string, or a non-ASCII character under `-e utf8`), and, when `-fno-ctx-node` denies row 1, every body row 2 admits. So `(?<=ab)c` and `(?=a?)b` move to the VM under this denial alone, while a one-character `(?<=a)b` stays on the DFA (row 1) until `-fno-ctx-node` also denies row 1: with both flags it takes the VM. Denied, the walk passes row 2 and such a lookaround keeps its VM sub-match (row 3), the program this compiler emitted before the checker product. Row 1 is not affected. Default: on.
+<a id="s2-57-p1"></a>[2.57¶1] **Denies** the DFA's checker product for a LONG lookaround: row 2 (`product`) of the lookaround lowering table, axis `ctx-node` (§2.32). "Long" is the row's own applies cell (§2.32¶1) read against row 1's: a lookaround row 2 admits that row 1 does not take, that is, a body that is not a set of single one-byte characters (it can match more than one character, or the empty string, or a non-ASCII character under `-e utf8`), and, when the ctx-node denial (§2.32) removes row 1, every body row 2 admits. So `(?<=ab)c` and `(?=a?)b` move to the VM under this denial alone, while a one-character `(?<=a)b` stays on the DFA (row 1) until the ctx-node denial also removes row 1: with both flags it takes the VM. Denied, the walk passes row 2 and such a lookaround keeps its VM sub-match (row 3), the program this compiler emitted before the checker product. Row 1 is not affected. Default: on.
 
 <a id="s2-57-p2"></a>[2.57¶2] ANSWER-IDENTICAL, and ENGINE-MOVING without being kept in `rx_info.flags` (§2.32¶3's shape): a pattern whose only DFA-excluding construct is such a lookaround compiles to the DFA with the row and to the VM under the denial; `--engine=dfa` with the denial refuses. Answer-identical as answers, not as give-ups: the VM's budgets can give up (`limits.md` §3.1¶5's `(?<=a{1,254}b)` from 7,890 bytes) where the row's DFA, which has none, answers. The bit is masked; `<PREFIX>_ENGINE` is the observable consequence. No stamp of its own. Row 2 is on by default, so the flag moves every lookaround row 2 takes back to its VM sub-match.
 
@@ -1276,19 +1276,16 @@ $ build/pcrec -p rx -o - --pattern 'a(b|c)+d' | grep -E '^#define RX_(ENGINE |VM
 | `flags` bit `PCREC_NO_SIZE_TERM` | `-fno-size-term` | §2.16 |
 | `flags` bits `PCREC_NO_PREFILTER_COLLAPSE` / `PCREC_FORCE_PREFILTER_COLLAPSE` | `-fno-prefilter-collapse` / `-fprefilter-collapse` | §2.17 |
 | `flags` bit `PCREC_NO_SCAN_EDGE` | `-fno-scan-edge` | §2.18 |
-| `flags` bit `PCREC_NO_CLS_FOLD` | `-fno-cls-fold` | §2.22 |
 | `flags` bits `PCREC_NO_STARTPOS_GUARD` / `PCREC_FORCE_STARTPOS_ALIGN` | `-fno-startpos-guard` / `-fstartpos-guard=align` | §2.23 |
 | `flags` bits `PCREC_NO_COMMENTS` / `PCREC_FORCE_COMMENTS` | `-fno-comments` / `-fcomments` | §2.24 |
 | `flags` bit `PCREC_NO_REQ_BYTE` | `-fno-req-byte` | §2.27 |
 | `flags` bit `PCREC_NO_REQ_RUN` | `-fno-req-run` | §2.28 |
 | `flags` bit `PCREC_NO_RUN_PREFILTER` | `-fno-run-prefilter` | §2.30 |
 | `flags` bit `PCREC_NO_LIT_RUN` | `-fno-lit-run` | §2.31 |
-| `flags` bit `PCREC_NO_CTX_NODE` | `-fno-ctx-node` | §2.32 |
 | `flags` bit `PCREC_NO_CLS_KIT` | `-fno-cls-kit` | §2.33 |
 | `flags` bit `PCREC_NO_CLS_PACK` | `-fno-cls-pack` | §2.34 |
 | `flags` bit `PCREC_NO_HYB_RESEED` | `-fno-hyb-reseed` | §2.35 |
 | `flags` bit `PCREC_FORCE_UTF_CHECK` | `-futf-check` | §2.36 |
-| `flags` bit `PCREC_NO_RUN_OVERLAP` | `-fno-run-overlap` | §2.38 |
 | `flags` bit `PCREC_NO_REQ_RUN_FOLD` | `-fno-req-run-fold` | §2.39 |
 | `flags` bit `PCREC_NO_REQ_SET_LEAD` (RETIRED, an alias of `--memfn=no-pres-set-lead`) | `-fno-req-set-lead` | §2.40 |
 | `flags` bit `PCREC_NO_REQ_HANDOFF` | `-fno-req-handoff` | §2.41 |
@@ -1402,11 +1399,11 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 | start-landing (internal key x13) | — | — | — | — | — | §2.48; PURE WIN |
 | `-fno-landmark-walk` | — | — | — | — | — | §2.54; GATE 3: its loss cells (a dense landmark) are a non-goal, unmeasured against the size it adds |
 | alt-island (internal key x1) | — | — | — | — | — | §2.20; PURE WIN |
-| `-fno-cls-fold` | — | — | — | — | — | §2.22; NOT A RUNG: absorbed into λ |
+| cls-fold (internal key x17) | — | — | — | — | — | §2.22; NOT A RUNG: absorbed into λ |
 | `-fno-startpos-guard` / `-fstartpos-guard=align` | — | — | — | — | — | §2.23; GATE 1 |
 | `-futf-check` | — | — | — | — | — | §2.36; GATE 1 |
 | `-fno-size-term` | — | — | — | — | — | §2.16; NOT A RUNG: the mechanism the two ladder rows parameterise |
-| `-fno-run-overlap` | — | — | — | — | — | §2.38; NOT A RUNG: the row and the `memcmp` it replaces are within a word of each other in size |
+| run-overlap (internal key x19) | — | — | — | — | — | §2.38; NOT A RUNG: the row and the `memcmp` it replaces are within a word of each other in size |
 | `-fno-req-set-lead` | — | — | — | — | — | §2.40; NOT A RUNG: one more `memchr`, not a size/speed trade |
 | `-fno-req-handoff` | — | — | — | — | — | §2.41; NOT A RUNG: removes a rescan, not a size/speed trade |
 | `-fno-start-set` | — | — | — | — | — | §2.42; NOT A RUNG: removes attempts and scan steps that cannot begin a match |

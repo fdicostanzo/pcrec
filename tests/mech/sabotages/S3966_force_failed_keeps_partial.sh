@@ -10,5 +10,5 @@ SAB_DOC_FIGURE='tests/core/alloc_check.c W5 eol (make alloc): code 24 under the 
 SAB_EXPECT=DETECTED
 SAB_REACH_POP="tests/core/alloc_check.c|em_partial != 0|1"
 SAB_COUNT=1
-SAB_BEFORE='        pf_cache_empty(pf, f, (PfWhy){ PF_ST_ABSENT, PF_WHY_FORCE_FAILED, 0, 0 });'
-SAB_AFTER='        pf->have |= pf_bit(f); pf->why[f] = (PfWhy){ PF_ST_ABSENT, PF_WHY_FORCE_FAILED, 0, 0 }; /* SABOTAGE S3966 */'
+SAB_BEFORE='        pf_cache_empty(pf, f, (PfWhy){ PF_ST_ABSENT, PF_WHY_FORCE_FAILED, 0, 0, NULL });'
+SAB_AFTER='        pf->have |= pf_bit(f); pf->why[f] = (PfWhy){ PF_ST_ABSENT, PF_WHY_FORCE_FAILED, 0, 0, NULL }; /* SABOTAGE S3966 */'

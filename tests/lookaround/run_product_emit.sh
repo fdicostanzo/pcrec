@@ -326,7 +326,7 @@ fi
 # reps 2/5/10, 5001 and 200 on the F1/F2 rows, 3 on the pin row); after it,
 # the `nodes` column. product_state_count.tsv excludes exactly these
 # multi-occurrence rows, so no state-count pin sees R1. The F1 row runs
-# under -fno-ctx-node (row 1 would take its `(?<=x)` copies).
+# under --harness=no-ctx-node (row 1 would take its `(?<=x)` copies).
 CHKBUILDS='
 1||(?=(?m))+a
 1||(?:abc(?=ab)){2}
@@ -336,7 +336,7 @@ CHKBUILDS='
 13||(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250})|s(?<=fs{1,250})|t(?<=gt{1,250})|u(?<=hu{1,250})|v(?<=iv{1,250})|w(?<=jw{1,250})|x(?<=kx{1,250})|y(?<=ly{1,250})|z(?<=mz{1,250})){2}
 13||(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250})|s(?<=fs{1,250})|t(?<=gt{1,250})|u(?<=hu{1,250})|v(?<=iv{1,250})|w(?<=jw{1,250})|x(?<=kx{1,250})|y(?<=ly{1,250})|z(?<=mz{1,250})){5}
 13||(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250})|s(?<=fs{1,250})|t(?<=gt{1,250})|u(?<=hu{1,250})|v(?<=iv{1,250})|w(?<=jw{1,250})|x(?<=kx{1,250})|y(?<=ly{1,250})|z(?<=mz{1,250})){10}
-2|-fno-ctx-node|(?<=ab{3})x(?:(?<=x)){5000}y
+2|--harness=no-ctx-node|(?<=ab{3})x(?:(?<=x)){5000}y
 1||(?:(?<=a{40})a){200}
 1||(?:(?<=ab{40})c){2,}
 '
@@ -654,7 +654,7 @@ nchkb=0 kbfails0=$fails
 while IFS='|' read -r kbn kbflags kbpat; do
     [ -n "$kbpat" ] || continue
     nchkb=$((nchkb + 1))
-    kbg="$(PCREC_DFA_BUILD_TRACE=1 "$TIMEOUT_BIN" 120 "$PCREC" $kbflags -p rx --features all \
+    kbg="$(PCREC_DFA_BUILD_TRACE=1 "$TIMEOUT_BIN" 120 "$ROOT/tests/lib/pcrec_lever" "$PCREC" $kbflags -p rx --features all \
             -o "$WORK/kb.c" --pattern "$kbpat" 2>&1 |
         awk -F'\t' '/^DFABUILD\t/ { split($2, a, "=");
                        if (a[2] ~ /^checker-/) c++; else if (c) { printf "%d ", c; c = 0 } }
