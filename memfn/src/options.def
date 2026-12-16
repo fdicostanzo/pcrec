@@ -74,8 +74,8 @@ MF_OPT("fd-pres-pick", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
        "the finder table's PRES row P3 (the pick, ported): one necessary-set member, or the "
        "run's window, verified; denied, every member and the whole run are verified")
 MF_OPT("pres-set-lead", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
-       "the finder table's PRES row P4 (set-leads, ported; pcrec's -fno-req-set-lead until "
-       "B3b): a set member strictly rarer than the run's scan member is tested first; denied, "
+       "the finder table's PRES row P4 (set-leads, ported; deny with --memfn=no-pres-set-lead): "
+       "a set member strictly rarer than the run's scan member is tested first; denied, "
        "the run pre-check alone")
 /* D172 S3 (window_site.md §5.2's deny rows): the window family's two
  * byte-moving rows, each its change's alpha OFF arm. `window-search` denies
