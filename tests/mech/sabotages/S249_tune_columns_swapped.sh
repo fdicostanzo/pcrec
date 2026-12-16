@@ -1,5 +1,7 @@
 # S249 ([OPT-DIAL] design §6.1a, candidate SAB-D1) — THE POLICY TABLE'S TWO
 # SIZE-LEANING COLUMNS ARE SWAPPED, AND EVERY ANSWER CHECK IN THE TREE STAYS
+# RE-AIMED 2026-12-15 (lane flagbuild, [FLAG-DEMOTE]): TUNE_TABLE rows are designated initializers and the premul
+# denial is `.xdeny_or = PCREC_XSET_INIT(PREMUL_TABLE)`; the anchors are the designated cells, same plant.
 # RE-AIMED 2026-10-18 (lane e1, [ENTRY-TABLE] E1): every TUNE_TABLE row gained the three
 # part-layout preset cells (`, 0, 0, 0`, all em-dash); the anchors carry them, same plant.
 # GREEN.
@@ -11,7 +13,7 @@
 # error takes (a column reordered while copying a table), not an invented
 # defect. `−2` therefore reads `−1`'s values (bar 85, threshold 80,000, no
 # premul denial) and `−1` reads `−2`'s (bar 95, threshold 40,000,
-# `PCREC_NO_PREMUL_TABLE` denied).
+# the premul-table key denied).
 #
 # WHY EVERY ANSWER CHECK STAYS GREEN. Every axis the table moves is
 # ANSWER-IDENTITY-preserving by the allowlist's own construction
@@ -67,11 +69,16 @@ SAB_REACH_EXPECT="#define RX_DFA_TABLE \"indexed\"
 #define RX_UNROLL_K_WHY \"size-model\"
 #define RX_UNROLL_K_WHY \"default\""
 SAB_COUNT=1
-SAB_BEFORE='    { PCREC_TUNE_MIN_SIZE,  "min-size",  95,  40000, 0,
-      PCREC_NO_PREMUL_TABLE, 0, 0, 0 },'
-SAB_AFTER='    { PCREC_TUNE_MIN_SIZE,  "min-size",  85,  80000, 0, 0, 0, 0, 0 },   /* SABOTAGE S249 hunk 1: swapped in the size row tuple */'
+SAB_BEFORE='.token = "min-size", .size_term_bar = 95,
+      .size_term_threshold = 40000, .vm_inline_chain_max = 0,
+      .deny = { .flags_or = 0, .xdeny_or = PCREC_XSET_INIT(PREMUL_TABLE) },'
+SAB_AFTER='.token = "min-size", .size_term_bar = 85,
+      .size_term_threshold = 80000, .vm_inline_chain_max = 0,
+      .deny = { 0, { 0 } },   /* SABOTAGE S249 hunk 1: swapped in the size row tuple */'
 SAB_FILE2="src/core/tune.c"
 SAB_COUNT2=1
-SAB_BEFORE2='    { PCREC_TUNE_SIZE,      "size",      85,  80000, 0, 0, 0, 0, 0 },'
-SAB_AFTER2='    { PCREC_TUNE_SIZE,      "size",      95,  40000, 0,
-      PCREC_NO_PREMUL_TABLE, 0, 0, 0 },   /* SABOTAGE S249 hunk 2: swapped in the min-size row tuple */'
+SAB_BEFORE2='.token = "size", .size_term_bar = 85,
+      .size_term_threshold = 80000, .vm_inline_chain_max = 0, .deny = { 0, { 0 } },'
+SAB_AFTER2='.token = "size", .size_term_bar = 95,
+      .size_term_threshold = 40000, .vm_inline_chain_max = 0,
+      .deny = { .flags_or = 0, .xdeny_or = PCREC_XSET_INIT(PREMUL_TABLE) },   /* SABOTAGE S249 hunk 2: swapped in the min-size row tuple */'

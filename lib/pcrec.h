@@ -321,38 +321,8 @@ enum {
      * degenerate cases §3.1 enumerates. That is the D46 half a denied request
      * is checked against. */
     PCREC_NO_TIERED_ENTRY = PCREC_BIT(14),
-    /* [OPT-3] `-fno-premul-table`: DENY the PRE-MULTIPLIED DFA TRANSITION
-     * TABLE (docs/design/dfa_engine/premultiplied_dfa_table.md, docs/spec/tuning.md
-     * §2.13), D46's controllability half for the DFA scan's table-form axis.
-     *
-     * WHAT IT DENIES. A DFA scan's transition table normally holds
-     * `next_state * classes` rather than `next_state`, so the emitted step is
-     * `state = table[state + class]` and the loop's carried dependency chain is
-     * `add, load` instead of `lea, lea, movslq, load`. [OPT-3] STEP 1 measured
-     * that chain as the WHOLE of the scan's per-byte cost (10.7 cycles/byte,
-     * latency-bound with ~2x spare issue width) and the premultiplied form as
-     * 1.276x on the comparative bench's three throughput subjects. This flag
-     * emits the INDEXED form instead — the tables and the loop exactly as they
-     * shipped before [OPT-3] — which is both the bisect lever for the
-     * optimization and the build an identity gate compares the new one
-     * against.
-     *
-     * DENY-ONLY, `-fno-tiered-entry`'s shape: there is one table form per
-     * machine and a generation-time rule picks it (the form is REFUSED above a
-     * size bound, where the loop is memory-bound and the premultiplied accept
-     * table's growth would buy nothing), so there is nothing to ADDRESS and
-     * nothing to force.
-     *
-     * IT JOINS `emit_info_def`'s `strategy_denials` MASK (src/gen/emit_dfa.c),
-     * for the mask's own reason: the table form changes NO ANSWER — it changes
-     * the ENCODING of a state, not the machine, and the corpus plus the
-     * bench's 91 subjects are compared span for span across both forms — so
-     * two artifacts that answer identically must not differ in their
-     * reflection surface over it. What the emitter DID is reported by
-     * `<PREFIX>_DFA_TABLE`, which reads `"indexed"` under this flag and
-     * `"premultiplied"`, `"mixed"` or `"none"` otherwise. That is the D46 half
-     * a denied request is checked against. */
-    PCREC_NO_PREMUL_TABLE = PCREC_BIT(15),
+    /* Bit 15 is FREE ([FLAG-DEMOTE], D195): the premultiplied-table denial
+     * is an internal key, a test-only lever (docs/spec/tuning.md §2.13). */
 
     /* [OPT-K] `-fno-offset-skip` — deny the OFFSET-k candidate-start skip.
      *
@@ -374,7 +344,7 @@ enum {
      * carries. That is what makes it the control the identity gate compares
      * against rather than a fourth variant.
      *
-     * DENY-ONLY, `-fno-premul-table`'s shape and not `-fno-prefilter`'s force
+     * DENY-ONLY, the premultiplied-table denial's shape and not `-fno-prefilter`'s force
      * pair: the compiler picks one k-set per artifact from its own cost model,
      * so there is nothing for a caller to ADDRESS and nothing to force. A
      * caller who wants a different k-set wants a different cost model, which
@@ -414,7 +384,7 @@ enum {
      * is exactly what distinguishes the two — which is the work this form does
      * not have to do rather than work it skips.
      *
-     * DENY-ONLY, `-fno-premul-table`'s shape: the compiler emits the form
+     * DENY-ONLY, the premultiplied-table denial's shape: the compiler emits the form
      * wherever the machine fits its caps, so there is nothing for a caller to
      * ADDRESS and nothing to force. A pattern whose anchored machine overflows
      * the DFA caps falls back to the search-and-filter form, which is a
@@ -550,46 +520,8 @@ enum {
      * run time by `rx_info.search_form`. */
     PCREC_NO_START_PINNED = PCREC_BIT(22),
 
-    /* [ENG-ISL] STEP 1 `-fno-alt-island` — deny the VM's ALTERNATION ISLAND
-     * (docs/design/alt_dispatch_study.md algorithm (e); docs/spec/tuning.md
-     * §2.20). A VM-route axis: which SHAPE `src/gen/emit_vm.c` lowers a flat
-     * alternation of literal branches into.
-     *
-     * WHAT IT DENIES. Today's `vm_alt` emits an N-way alternation as a CHAIN:
-     * one resume frame per untried branch, the frame pushed at branch k
-     * resuming branch k+1, and each branch its own byte chain — so matching
-     * the LAST of 512 branches costs 511 push/fail/pop round trips on one
-     * subject byte, and the bench measured branch ORDER costing the VM ×8.87
-     * at width 256 and ×20.1 at 512 while the DFA artifact was byte-identical.
-     * The island replaces that with a TRIE over the branches' literal bytes: a
-     * byte compare per single-child node, a switch per fan-out node, and one
-     * try site per end node. The walk is deterministic (every trie edge is one
-     * BYTE, so sibling edges are disjoint), which is what makes the set of
-     * alternation branches still live at any point in it a COMPILE-TIME
-     * function of the node reached rather than a runtime mask.
-     *
-     * ANSWER-IDENTITY-preserving, and by construction rather than by
-     * inspection: leftmost-first over an alternation of literals is
-     * `min{ i : branch i matches here }` — a function of WHICH branches match
-     * and never of match length or trie depth — and the branches still live at
-     * a node are exactly the accepts on the path to it, tried in ASCENDING
-     * ORIGINAL INDEX, which is the order `vm_alt`'s chain tries them in.
-     * `(ab|abc)d` on "abcd" falls from `ab` to `abc` either way.
-     *
-     * DENY-ONLY, `-fno-altcls-factor`'s shape: the emitter takes the island
-     * wherever every branch of a flat alternation is a bare literal byte run,
-     * so there is nothing for a caller to ADDRESS and nothing to force. An
-     * alternation the predicate declines — a class-leading or otherwise
-     * non-literal branch, a branch carrying a capture, a backreference, a
-     * lookaround or a quantifier, an empty branch — is emitted by `vm_alt`
-     * unchanged, which is a SELECTION OUTCOME and never a refusal. A caseless
-     * alternation declines for the same one reason: D23 folds a caseless
-     * literal to a two-member CLASS at parse time, so its branches are
-     * class-leading before the emitter ever sees them.
-     *
-     * What the emitter DID is reported by `<PREFIX>_VM_ALT_ISLANDS`, an
-     * activity COUNT (docs/spec/match_api.md §6.3 family (b)). */
-    PCREC_NO_ALT_ISLAND = PCREC_BIT(23),
+    /* Bit 23 is FREE ([FLAG-DEMOTE], D195): the alternation-island denial
+     * is an internal key, a test-only lever (docs/spec/tuning.md §2.20). */
 
     /* [FORM-CHAR] STEP 1 `-fno-cls-fold` — deny the ASCII-FOLD class test
      * (docs/dev/form_char_step0.md family A; docs/spec/tuning.md §2.22):
@@ -615,7 +547,7 @@ enum {
      * holds for exactly the two bytes {lo, lo|0x20} — the set's own two
      * members — so the fold test and the bitmap read are the same predicate.
      *
-     * DENY-ONLY, `-fno-alt-island`'s shape: the table takes the fold
+     * DENY-ONLY, the alternation-island denial's shape: the table takes the fold
      * wherever the class IS a fold pair, so there is nothing for a caller to
      * ADDRESS and nothing to force. A class the shape declines (any
      * non-fold-pair set) keeps its singleton/range/bitmap form unchanged —

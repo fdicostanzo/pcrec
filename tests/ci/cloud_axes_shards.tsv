@@ -5,7 +5,7 @@
 # predicted_shard_s=3325
 # predicted_wall_s=3395
 # indivisible_floor_s=2584 (setup 70s + baseline 532s + largest unit --tune 1982s)
-# unmeasured: 37 unit(s) keep an ESTIMATE: -fprefilter; -fno-offset-skip; -fno-size-term; -fno-alt-island; -fno-startpos-guard; -fno-comments; ..
+# unmeasured: 37 unit(s) keep an ESTIMATE: -fprefilter; -fno-offset-skip; -fno-size-term; --harness=no-alt-island; -fno-startpos-guard; -fno-comments; ..
 # shards=20
 # baseline_s=532
 unit	shard	weight_s	weight_source
@@ -58,7 +58,7 @@ unit	shard	weight_s	weight_source
 --memfn=no-fd-pres-pick	10	774	ESTIMATE-median-default (local x2 where ESTIMATE)
 -fno-cls-kit	10	433.5	runner measured
 -fno-cls-pack	10	387	ESTIMATE-median-default (local x2 where ESTIMATE)
--fno-premul-table	10	381	runner measured
+--harness=no-premul-table	10	381	runner measured
 -fno-tiered-entry	10	300	runner measured
 --memfn=no-pres-set-lead	11	774	ESTIMATE-median-default (local x2 where ESTIMATE)
 --part-inline-rank=R1	11	319.5	runner measured
@@ -111,5 +111,5 @@ unit	shard	weight_s	weight_source
 --memfn=no-fd-d1	20	695	runner measured
 --memfn=no-window-search	20	764.5	runner measured
 --part-inline-rank=measured	20	387	ESTIMATE-median-default (local x2 where ESTIMATE)
--fno-alt-island	20	387	ESTIMATE-median-default (local x2 where ESTIMATE)
+--harness=no-alt-island	20	387	ESTIMATE-median-default (local x2 where ESTIMATE)
 -fno-cls-fold	20	335	runner measured

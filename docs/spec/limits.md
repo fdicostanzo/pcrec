@@ -349,7 +349,7 @@ char *pcrec_limits_tsv(void);   /* lib/pcrec.h; caller frees with free() */
 | 4b | `decline-dfa-size`: the DFA engine itself, under `--engine=auto` only (§3.3.4¶3) | DFA | the DFA; the VM ships with no prefilter, and the VM rungs below then apply to it | `--engine=dfa` (refuses instead) |
 | 4a | `drop-handoff`: the VM's required-run handoff rows, the attempt loop's (`tuning.md` §2.41¶8b, ¶8c) and the hybrid prefilter's re-entry (§2.41¶8a) | VM | the jump to the necessary run's next occurrence; a hybrid keeps its first-start handoff | `-fno-req-handoff` (the whole form) |
 | 5 | `drop-prefilter`: the VM hybrid's prefilter | VM hybrid | candidate skipping; the VM tries every start | none |
-| 6 | `drop-islands`: the VM's alternation islands (`tuning.md` §2.20) | VM | the trie dispatch; each alternation tries its branches through the serial chain | `-fno-alt-island` (the whole form) |
+| 6 | `drop-islands`: the VM's alternation islands (`tuning.md` §2.20) | VM | the trie dispatch; each alternation tries its branches through the serial chain | the alt-island test-only lever (`tuning.md` §2.20; the whole form) |
 
 <a id="s8-4-p1a"></a>[8.4¶1a] Rung 0 applies to an over-cap COMPOUND, whose caps are measured on the assembled artifact (controller, parts, and the plain artifact's prologue and residuals). Its plain artifact already fit, so dropping the compound ships exactly that artifact, and it is tried before any rung that degrades the pattern's own machine. It costs the compound's run-time gain and never an answer; a pattern never stops compiling because it is a compound.
 
@@ -375,7 +375,7 @@ char *pcrec_limits_tsv(void);   /* lib/pcrec.h; caller frees with free() */
 <a id="s8-5-p1"></a>[8.5¶1] An artifact instead of a diagnostic, matching identically (rung 4b excepted: its VM artifact can give up where the DFA would answer, §8.4¶4a), with these stamps (`match_api.md` §6.3):
 
 - <a id="s8-5-p1a"></a>[8.5¶1a] rung 2a fired: `<PREFIX>_DFA_SCAN` off `"landmark-walk"`, the artifact the caller's own `-fno-landmark-walk` produces;
-- <a id="s8-5-p1b"></a>[8.5¶1b] rung 6 fired: `<PREFIX>_VM_ALT_ISLANDS 0`. The artifact is the one the caller's own `-fno-alt-island` produces with the same earlier rungs' drops applied (rung 5's `-fno-prefilter`, rung 4a's `-fno-req-handoff`), apart from ¶5's stamp and the figure ¶4's stamp quotes, which measured the island-bearing artifact. Without `-fno-alt-island` an earlier rung may have fired that the island-free artifact would not have needed;
+- <a id="s8-5-p1b"></a>[8.5¶1b] rung 6 fired: `<PREFIX>_VM_ALT_ISLANDS 0`. The artifact is the one the alt-island test-only lever (`tuning.md` §2.20) produces with the same earlier rungs' drops applied (rung 5's `-fno-prefilter`, rung 4a's `-fno-req-handoff`), apart from ¶5's stamp and the figure ¶4's stamp quotes, which measured the island-bearing artifact. Without that lever an earlier rung may have fired that the island-free artifact would not have needed;
 - <a id="s8-5-p2"></a>[8.5¶2] rung 3 fired: `<PREFIX>_DFA_MATCH "search-filter"` where an unconstrained build reads `"unwrapped"`;
 - <a id="s8-5-p3"></a>[8.5¶3] rung 4 fired: `<PREFIX>_DFA_TABLE` reads `"indexed"` or `"mixed"` where it would read `"premultiplied"`;
 - <a id="s8-5-p3a"></a>[8.5¶3a] rung 4a fired: `<PREFIX>_DFA_PREFILTER` off `"handoff"` in a hybrid's prefilter, and on a VM artifact with no prefilter `<PREFIX>_REQ_HANDOFF "none"`;

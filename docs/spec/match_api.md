@@ -1808,7 +1808,9 @@ that are not axes (`PCREC_CASELESS`, `PCREC_NO_CAPTURES`, `PCREC_UCP`, …) are
 reflected as compiled (§8.2). `tuning.md` §2 is
 the per-bit catalogue and `tuning.md` §4 maps every bit to its
 `pcrec_options` field; a caller that round-trips its own flags through
-`rx_info.flags` finds the masked bits missing, legitimately. The macros, by
+`rx_info.flags` finds the masked bits missing, legitimately. A bit
+`lib/pcrec.h` does not define (a FREED position, `tuning.md` §4¶1b) is
+ignored at intake and never appears in `flags`. The macros, by
 contrast, move when a denial is exercised: on `'(x)(?:a|bc)+d'`,
 `-fno-possessify` moves `RX_VM_STRATS` from `0x1u` (POSSESSIVE) to `0x2u`
 (BACKTRACKING) while `rx_info.flags` is unchanged; the whole initializer is

@@ -4092,7 +4092,8 @@ static int vm_mrl_gate(Vm *v, int entry, long long minrest, int dst,
  *     disjoint, the property the whole argument above rests on
  *     (`src/ir/nfa.c`'s rule 2 in the emitter's own vocabulary).
  *   - fewer than `VM_ISL_MIN_BRANCHES` branches.
- *   - `PCREC_NO_ALT_ISLAND`.
+ *   - the internal key `PCREC_XKEY(ALT_ISLAND)` (a test lever, or the
+ *     size-cap ladder's `drop-islands`).
  *
  * The analysis is ONE function (`vm_isl_build`), called by `vm_alt` to emit
  * and by `vm_count_slots` to count the resume points it will emit — the "site
@@ -4433,7 +4434,7 @@ static void vm_isl_insert(Vm *v, VmIsl *t, const uint8_t *w, int len, int idx)
 static bool vm_isl_build(Vm *v, VmIsl *t, const Ast *a)
 {
     memset(t, 0, sizeof *t);
-    if (pcrec_opt_has(v->cx->opt, PCREC_NO_ALT_ISLAND)) return false;
+    if (pcrec_cx_xhas(v->cx, PCREC_XKEY(ALT_ISLAND))) return false;
 
     long long budget = VM_ISL_MAX_BYTES;
     VmIslWL wl;
@@ -4507,7 +4508,7 @@ static bool vm_isl_build(Vm *v, VmIsl *t, const Ast *a)
      * `((?:aa|bb)(?:aa|bb)…×10|zzz)` — 10 factors, 96 characters, default
      * flags, default engine — was REFUSED under the island at 897,983 bytes of
      * emitted code against the 500,000 cap, and compiles at 30,179 under
-     * `-fno-alt-island`. An optimization axis had made pcrec REJECT a pattern
+     * `--harness=no-alt-island`. An optimization axis had made pcrec REJECT a pattern
      * it accepts without it, which is not a size regression but an ACCEPTANCE
      * one, and no answer-identity sweep can see it: `make test-axes` counted
      * `refused=0` because no corpus pattern has the shape.
@@ -4881,7 +4882,7 @@ static void vm_isl_emit(Vm *v, VmIsl *t, int entry, int next)
  * case: `vm_isl_build` either returns the trie for a flat alternation of
  * literal branches or declines (false), and a declined alternation falls
  * straight through to `vm_alt`'s chain unchanged — which is what makes
- * `-fno-alt-island` a byte-identity control on every pattern the predicate
+ * `--harness=no-alt-island` a byte-identity control on every pattern the predicate
  * declines. `v->nislands` is bumped HERE, in the call that emits, so
  * `<PREFIX>_VM_ALT_ISLANDS` cannot drift from the program text.
  *

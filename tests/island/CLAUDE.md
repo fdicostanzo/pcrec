@@ -1,7 +1,7 @@
 # tests/island — [ENG-ISL] the VM's ALTERNATION ISLAND
 
-The axis is `docs/spec/tuning.md` §2.20 (`-fno-alt-island`,
-`PCREC_NO_ALT_ISLAND`, bit 23); the stamp is `<PREFIX>_VM_ALT_ISLANDS`
+The axis is `docs/spec/tuning.md` §2.20 (`--harness=no-alt-island`,
+internal key x1); the stamp is `<PREFIX>_VM_ALT_ISLANDS`
 (`docs/spec/match_api.md` §6.3, family (b)); the lowering is `vm_isl_*` in
 `src/gen/emit_vm.c`; the measurement that chartered it is
 `docs/design/alt_dispatch_study.md` (algorithm (e)).
@@ -11,7 +11,7 @@ The axis is `docs/spec/tuning.md` §2.20 (`-fno-alt-island`,
 - **island.rxt** — what each pattern MATCHES, every expectation produced by
   python3 `re`. BLIND to the island by construction, and that is the point:
   an alternation the island takes and the same alternation under
-  `-fno-alt-island` answer identically, which IS the claim, so a corpus that
+  `--harness=no-alt-island` answer identically, which IS the claim, so a corpus that
   could tell them apart would be testing the wrong thing. It carries the
   hazard shapes first — `abc|a|abd` (`src/ir/nfa.c:192`'s rule 1: the answer
   is the LOWEST INDEX that matches, never the longest), `(ab|abc)d` (the

@@ -454,8 +454,9 @@ fi
 # 93 -> 96 ([ENG-ISL] STEP 1, 2026-09-03, READ FROM A RUN per this guard's own
 # standing rule). The `alt-island` axis contributes +3 and NOT axis J's +5,
 # and the difference is the part worth writing down: its two candidate rows
-# (`island`, `denied`) join the per-row sweep, and the `PCREC_NO_ALT_ISLAND`
-# bit-23 heading plus the `-fno-alt-island` cli/main.c pairing are asserted
+# (`island`, `denied`) join the per-row sweep, and the axis heading plus its
+# cli/main.c lever pairing (then `PCREC_NO_ALT_ISLAND` bit 23 and `-fno-alt-island`;
+# now internal key x1 and `--harness=no-alt-island`, [FLAG-DEMOTE]) are asserted
 # once on the candidate that owns the flag — but `RX_VM_ALT_ISLANDS` gains NO
 # value-set pair, because it is an activity COUNT rather than a closed value
 # set. That is `RX_ALTCLS_MERGES`/`_FACTORED`'s own shape (neither has a pair

@@ -31,6 +31,7 @@ export LC_ALL=C
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
+HARNESS_BIN="${PCREC_HARNESS:-$(dirname "$PCREC")/pcrec-harness}"
 . "$ROOT_DIR/tests/lib/timeout_bin.sh" >/dev/null
 WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/revend.XXXXXX")"
 trap 'rm -rf "$WORKDIR"' EXIT
@@ -191,11 +192,13 @@ grep '^BAD: ' "$WORKDIR/verdicts" | head -10 >&2
 # every compile here is under `-fno-rev-end-onewalk`.
 LADDER='\s+$'
 size_of() {
-    "$TIMEOUT_BIN" 60 "$PCREC" --features all -p rx -fno-rev-end-onewalk "$@" --warn-emit-bytes=1 -o "$WORKDIR/sz.c" \
+    # the premultiplied-table denial is a harness lever: those calls run the harness binary
+    local bin="$PCREC"; case " $* " in *" --harness="*) bin="$HARNESS_BIN";; esac
+    "$TIMEOUT_BIN" 60 "$bin" --features all -p rx -fno-rev-end-onewalk "$@" --warn-emit-bytes=1 -o "$WORKDIR/sz.c" \
         --pattern "$LADDER" 2>&1 | sed -n 's/.*artifact: \([0-9]*\) bytes of emitted C source.*/\1/p' | head -1
 }
-s_def=$(size_of); s_np=$(size_of -fno-premul-table)
-s_grow=$(size_of -fno-anchored-dfa -fno-premul-table)
+s_def=$(size_of); s_np=$(size_of --harness=no-premul-table)
+s_grow=$(size_of -fno-anchored-dfa --harness=no-premul-table)
 if [ -z "$s_def" ] || [ -z "$s_np" ] || [ -z "$s_grow" ] || [ "$s_np" -ge "$s_def" ] ||
    [ "$s_grow" -le "$s_def" ]; then
     bad "[ladder] the witness '$LADDER' no longer straddles: built $s_def, premul-dropped $s_np, anchored-and-premul-dropped $s_grow (need premul < built < grown)"

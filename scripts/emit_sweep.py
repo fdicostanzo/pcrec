@@ -3747,6 +3747,53 @@ IDENT_AXIS_STREAMS = {"-fprefilter": "c-vm,emit-ir"}
 # -fstartpos-guard is not an optimization axis flag that changes a body (every
 # pattern refuses it: a vacuous arm), so it is not an arm.
 IDENT_AXIS_DROPPED = ("-fstartpos-guard",)
+# [FLAG-DEMOTE] (docs/design/flag_demote_map.md 6.2) THE AXIS-ARM PIN: public
+# `-f` arms plus demoted-axis LEVER arms (`--axis-arm NAME`, below). A demoted
+# spelling leaves the shipped binary's accepted set, so without this pin the
+# gate's population would shrink silently by one arm per demotion. 50 through
+# [FLAG-DEMOTE] C5; 49 from C6 (the dropped alias `-fno-req-set-lead` leaves).
+IDENT_ARMS_PIN = 50
+
+
+def ident_lever_axes(tree_bin):
+    """The demoted axes: every `--list-axes` row whose cli_flag cell names a
+    `--harness=no-NAME` lever (an internal key's, registry.md §6)."""
+    out = subprocess.run([tree_bin, "--list-axes"], capture_output=True, text=True).stdout
+    names = set()
+    for line in out.splitlines():
+        cells = line.split("\t")
+        if line.startswith("#") or len(cells) < 11:
+            continue
+        names |= set(re.findall(r"--harness=no-([a-z0-9-]+)", cells[10]))
+    return sorted(names)
+
+
+def axis_arm_wrapper(side_bin, axis, out_dir, label):
+    """[FLAG-DEMOTE] one SIDE of a demoted axis's arm, resolved from THAT side's
+    own `--list-axes` (map R4): where it names the lever `--harness=no-AXIS`,
+    the side runs its pcrec-harness with the lever; where it names `-fno-AXIS`
+    (a ref older than the demotion), its pcrec with that flag. A wrapper script
+    prepends the spelling, so every stream runs the side identically. Neither
+    spelling on the side's listing is a hard error, never a skipped arm."""
+    listing = subprocess.run([side_bin, "--list-axes"], capture_output=True, text=True).stdout
+    lever, old = f"--harness=no-{axis}", f"-fno-{axis}"
+    if re.search(r"(?:^|[\s|])" + re.escape(lever) + r"(?:$|[\s|])", listing, re.M):
+        exe = os.path.join(os.path.dirname(side_bin), "pcrec-harness")
+        flag = lever
+    elif re.search(r"(?:^|[\s|])" + re.escape(old) + r"(?:$|[\s|])", listing, re.M):
+        exe, flag = side_bin, old
+    else:
+        log(f"[emit_sweep] --axis-arm {axis}: {side_bin}'s --list-axes names neither {lever} nor {old}")
+        sys.exit(2)
+    if not os.path.exists(exe):
+        log(f"[emit_sweep] --axis-arm {axis}: {exe} missing")
+        sys.exit(2)
+    w = os.path.join(out_dir, f"axisarm_{label}_{axis}")
+    with open(w, "w") as f:
+        f.write(f"#!/bin/sh\nexec {shlex.quote(exe)} {shlex.quote(flag)} \"$@\"\n")
+    os.chmod(w, 0o755)
+    log(f"[emit_sweep] --axis-arm {axis}: {label} side runs {exe} {flag}")
+    return w
 
 
 def ident_axes(tree_bin):
@@ -3777,9 +3824,16 @@ def ident_arms(tree_bin, ref_rev):
     ]
     for m in IDENT_MEMFN:
         rows.append((f"memfn-{m}", f"--streams {IDENT_STREAMS} --extra=--memfn=no-{m} --no-differ-floor"))
-    for f in ident_axes(tree_bin):
+    pub = ident_axes(tree_bin)
+    for f in pub:
         st = IDENT_AXIS_STREAMS.get(f, IDENT_NOCOMP if f"axis{f}" in IDENT_EXEMPT else IDENT_STREAMS)
         rows.append((f"axis{f}", f"--streams {st} --extra={f} --no-differ-floor"))
+    levers = ident_lever_axes(tree_bin)
+    for a in levers:
+        rows.append((f"axis--harness=no-{a}", f"--streams {IDENT_STREAMS} --axis-arm {a} --no-differ-floor"))
+    if len(pub) + len(levers) != IDENT_ARMS_PIN:
+        sys.exit(f"emit_sweep: ident arm pin: {len(pub)} public -f arms + {len(levers)} lever arms "
+                 f"!= IDENT_ARMS_PIN {IDENT_ARMS_PIN} (an axis arm appeared or vanished)")
     rows.append(("witness", f"--ref {ref_rev} --tree-rev HEAD --build-cflags={q('-O2 -g -DPCREC_SIMD_WITNESS')} "
                             "--streams c-default,c-vm --every 4"))
     return [(n, a if n == "witness" else f"{a} --ident-arm {n}") for n, a in rows]
@@ -3898,6 +3952,10 @@ def main():
     ap.add_argument("--no-differ-floor", action="store_true")
     ap.add_argument("--arms", choices=("start",))
     ap.add_argument("--arms-ref-predates", metavar="FLAG", action="append", default=[])
+    ap.add_argument("--axis-arm", metavar="AXIS",
+                    help="[FLAG-DEMOTE] a demoted axis's arm: each side runs the "
+                         "spelling its own --list-axes names (lever on pcrec-harness, "
+                         "or -fno-AXIS on a ref older than the demotion)")
     ap.add_argument("--patterns-file", action="append", default=[])
     ap.add_argument("--no-corpus", action="store_true")
     ap.add_argument("--every", type=int, default=1)
@@ -4027,6 +4085,11 @@ def main():
         corpus_dir = tree
         tree_label = f"bin:{tree_bin}"
 
+    if args.axis_arm:
+        ref_bin = axis_arm_wrapper(ref_bin, args.axis_arm, out_dir, "ref")
+        tree_bin = axis_arm_wrapper(tree_bin, args.axis_arm, out_dir, "tree")
+        ref_label += f" [{os.path.basename(ref_bin)}]"
+        tree_label += f" [{os.path.basename(tree_bin)}]"
     log(f"[emit_sweep] reference={ref_label} working={tree_label} corpus_dir={corpus_dir}")
 
     patterns = [] if args.no_corpus else enumerate_corpus(tree_bin, corpus_dir, args.timeout)

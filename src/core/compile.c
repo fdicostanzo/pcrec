@@ -107,6 +107,7 @@ bool pcrec_axis_on(uint64_t flags, uint64_t deny, uint64_t force)
     if ((deny  && (uint64_t)(dm) != 0 && (uint64_t)(dm) == deny) ||       \
         (force && (uint64_t)(fm) != 0 && (uint64_t)(fm) == force))        \
         return (defst) == PCREC_AXIS_DEFAULT_ON;
+#define PCREC_XAXIS(n, NAME, lever, defst)   /* internal keys: no public bit */
 #include "core/axes.def"
     return true;
 }
@@ -120,7 +121,45 @@ bool pcrec_axis_on(uint64_t flags, uint64_t deny, uint64_t force)
                    "axes.def deny key is not a single bit");               \
     _Static_assert(((uint64_t)(fm) & ((uint64_t)(fm) - 1)) == 0,           \
                    "axes.def force key is not a single bit");
+#define PCREC_XAXIS(n, NAME, lever, defst)                                \
+    _Static_assert((n) < 32 && (n) < PCREC_XI_COUNT,                     \
+                   "axes.def internal key index out of range");
 #include "core/axes.def"
+
+/* [FLAG-DEMOTE] THE INTERNAL KEYS' ONE TABLE: `PCREC_XKEY(NAME)`
+ * (core/internal.h) is the address of a row here, so it is defined ONCE,
+ * with external linkage (map rev 2.1 G5): a per-TU copy would make two
+ * spellings of one key compare unequal. Each row is generated from its
+ * `PCREC_XAXIS` line in core/axes.def. */
+const struct PcrecXAxis pcrec_xaxis_rows[PCREC_XI_COUNT] = {
+#define PCREC_AXIS(dm, df, fm, ff, defst)
+#define PCREC_XAXIS(n, NAME, lever, defst) \
+    [n] = { (n), #NAME, "PCREC_XKEY(" #NAME ")", lever, defst },
+#include "core/axes.def"
+};
+/* The rows' indexes are DENSE and distinct: their union is 0..COUNT-1. */
+enum {
+    PCREC_XI_UNION_ = 0u
+#define PCREC_AXIS(dm, df, fm, ff, defst)
+#define PCREC_XAXIS(n, NAME, lever, defst) | (1u << (n))
+#include "core/axes.def"
+};
+_Static_assert(PCREC_XI_COUNT < 32 &&
+               (unsigned)PCREC_XI_UNION_ == (1u << PCREC_XI_COUNT) - 1u,
+               "axes.def internal key indexes are not dense from 0");
+
+/* The internal key whose lever spelling, less its `--harness=` prefix, is
+ * exactly `x`; NULL for none (the caller's unknown-option path). */
+PcrecXKey pcrec_xaxis_by_lever(const char *x)
+{
+    static const char pfx[] = "--harness=";
+    for (unsigned i = 0; i < (unsigned)PCREC_XI_COUNT; i++) {
+        const char *l = pcrec_xaxis_rows[i].lever;
+        if (!strncmp(l, pfx, sizeof pfx - 1) && !strcmp(l + sizeof pfx - 1, x))
+            return &pcrec_xaxis_rows[i];
+    }
+    return NULL;
+}
 
 /* [ART-SIZE] THE TWO EMITTED-SIZE QUANTITIES are measured on the finished
  * buffer by `pcrec_emit_size_measure` (src/core/sb.c, which carries the
@@ -906,6 +945,7 @@ typedef struct {
                                      * a row may ask a pattern fact, and an
                                      * ask marks it used on that attempt) */
     uint64_t      flags;            /* the options it ran under */
+    PcrecXSet     xdeny;            /* [FLAG-DEMOTE] and its internal keys */
     unsigned char collapse_reason;  /* the retry state it ran under */
     unsigned char size_drop_rung;
     bool          dfa_disabled;
@@ -973,6 +1013,12 @@ typedef struct {
     bool       latch;
     bool       restart;     /* the term's phase, record AND the K it wrote (K100) */
     FitCompCell comp;       /* [COMPOUND] the compound state the retry runs under */
+    /* [FLAG-DEMOTE] the internal keys a row adds to the attempt's set (map
+     * 1.3 item 3). The LAST cell, so a row that writes none leaves it out
+     * and no earlier cell moves (rev 2.1 G1: a cell retyped mid-row would
+     * re-home every later cell by brace elision). Applied with `flags_or`
+     * by the one `pcrec_deny_write_apply`. */
+    PcrecXSet  xdeny_or;
 } FitSets;
 
 /* `fof`: inside `--size-cap=refuse`'s reach (§1.2). The switch denies a row only
@@ -1153,7 +1199,7 @@ static bool fit_lmwalk_applies(const FitSel *s)
  * alternation island. The island's size rule decides from ESTIMATES that can
  * read several times over or under the real program on either side, so the
  * one exact statement of "the island axis never refuses what the chain
- * accepts" is this retry: the artifact the caller's own `-fno-alt-island`
+ * accepts" is this retry: the artifact the `--harness=no-alt-island` lever's
  * produces. The retry ORs that deny in, so the row never re-applies. */
 static bool fit_islands_applies(const FitSel *s)
 {
@@ -1176,12 +1222,12 @@ static bool fit_anchored_applies(const FitSel *s)
 /* [K59-PREMUL] THE DROP LADDER'S SECOND RUNG — the premultiplied
  * DFA transition table (docs/dev/known_issues.md K59;
  * docs/dev/lanes/dialimpl_report.md §1). `--tune=min-size`
- * already denies `-fno-premul-table` UNCONDITIONALLY, and that
+ * already denies `--harness=no-premul-table` UNCONDITIONALLY, and that
  * denial alone was already rescuing this rung's own witness
  * (`[^\p{C}\p{M}\p{P}]` under `-e utf8 --features unicode-props`)
  * at every dial position but the one that carries the flag —
  * K59's finding. The dial did not create the lever, and neither
- * does this rung: `PCREC_NO_PREMUL_TABLE` is an ordinary
+ * does this rung: `PCREC_XKEY(PREMUL_TABLE)` is an ordinary
  * `pcrec_options.flags` bit the emitter's candidate list already
  * filters on (`src/gen/emit_dfa.c`'s `dfa_premul`), so the rung
  * needs no new gate at a build site the way rung 1 needed
@@ -1189,13 +1235,13 @@ static bool fit_anchored_applies(const FitSel *s)
  * itself, OR'd into `defo.flags` for every attempt from here on,
  * exactly the way `[OPT-DIAL]`'s `--tune=-2` already ORs it in at
  * driver entry. That is also what makes an explicit
- * `-fno-premul-table` from the CALLER a naturally INELIGIBLE case
+ * `--harness=no-premul-table` from the CALLER a naturally INELIGIBLE case
  * (the flag is already set; this rung's OR adds nothing) rather
  * than a second code path.
  *
  * NO FORCE-FLAG CONJUNCT: THERE IS NO FORCE FLAG. `-fprefilter`
  * has a conjunct on [OPT-4]'s own size rung because an explicit
- * force beats a rescue; `-fno-premul-table` is DENY-ONLY
+ * force beats a rescue; `--harness=no-premul-table` is DENY-ONLY
  * (`docs/spec/tuning.md` §2.13, `lib/pcrec.h`'s own comment:
  * "there is one table form per machine and the compiler picks
  * it, so there is nothing to address and nothing to force") —
@@ -1218,13 +1264,13 @@ static bool fit_anchored_applies(const FitSel *s)
  * check now is), so a pattern still over the cap with everything
  * this ladder can drop already dropped refuses after one more
  * attempt rather than looping. */
-/* [K59-PREMUL] the premultiplied table, DFA engine only; a caller's own
- * `-fno-premul-table` means there is none to drop. */
+/* [K59-PREMUL] the premultiplied table, DFA engine only; a denial already in
+ * force (a test lever, the dial) means there is none to drop. */
 static bool fit_premul_applies(const FitSel *s)
 {
     return s->size_drop_rung < SDR_NO_PREMUL &&
            s->cx->job && s->cx->job->fit.chosen == ENGM_DFA &&
-           !pcrec_flags_has(s->flags, PCREC_NO_PREMUL_TABLE);
+           !pcrec_xset_has(s->xdeny, PCREC_XKEY(PREMUL_TABLE));
 }
 
 /* [REQRUN-VM] `drop-handoff`: give up the VM-side handoff rows the attempt
@@ -1501,8 +1547,8 @@ static const FitRung fit_rungs[] = {
                 "(docs/design/dfa_engine/anchored_match_unwrapped.md)" } },
     { .name = "drop-premul",        .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
       .applies = fit_premul_applies, .act = FIT_DROP_PREMUL, .on = FIT_L_SIZE,
-      .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_TO_PREMUL, PCREC_NO_PREMUL_TABLE, 0,
-                false, false, FIT_COMP_KEEP },
+      .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_TO_PREMUL, 0, 0,
+                false, false, FIT_COMP_KEEP, PCREC_XSET_INIT(PREMUL_TABLE) },
       .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS, NULL },
       .ukw = NULL, .retries = 1, .repeat = FIT_REP_ONCE,
       .note = { "the premultiplied DFA transition table",
@@ -1552,13 +1598,13 @@ static const FitRung fit_rungs[] = {
      * flags, docs/dev/reviews/2026-11-06-r5-altcode.md EMIT-2), against the
      * handoff drop's x2.53 and the prefilter drop's ~4x, so an artifact the
      * cheaper drops fit keeps its islands. The artifact it ships is the
-     * caller's own `-fno-alt-island` one with those drops applied, the
+     * caller's own `--harness=no-alt-island` one with those drops applied, the
      * baseline the island axis promises never to refuse below
      * (docs/spec/tuning.md §2.20). */
     { .name = "drop-islands",       .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
       .applies = fit_islands_applies, .act = FIT_DROP_ISLANDS, .on = FIT_L_SIZE,
-      .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_KEEP, PCREC_NO_ALT_ISLAND, 0,
-                false, true, FIT_COMP_KEEP },
+      .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_KEEP, 0, 0,
+                false, true, FIT_COMP_KEEP, PCREC_XSET_INIT(ALT_ISLAND) },
       .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS, NULL },
       .ukw = NULL, .retries = 1, .repeat = FIT_REP_ONCE,
       .note = { "the VM's alternation islands",
@@ -2105,11 +2151,11 @@ static const char *fit_trace_labels(const Ctx *cx)
 
 #define FIT_TRACE(cxp, row, restart, site)                                     \
     PCREC_CAND_TRACE_RECF("fallback", fit_trace_labels(cxp), site,             \
-        "%s dd=%d cr=%d sdr=%d fo=%#llx ovw=%s sc=%llu/%llu latch=%d/%d "      \
+        "%s dd=%d cr=%d sdr=%d fo=%#llx xo=%#x ovw=%s sc=%llu/%llu latch=%d/%d "      \
         "restart=%d", (row), (int)dfa_disabled, (int)collapse_reason,          \
         (int)size_drop_rung,                                                   \
-        (unsigned long long)pcrec_flags_masked(defo.flags,                    \
-                             PCREC_NO_PREMUL_TABLE | PCREC_NO_PREFILTER),      \
+        (unsigned long long)pcrec_flags_masked(defo.flags, PCREC_NO_PREFILTER),\
+        pcrec_xset_word(xdeny),                                                \
         dfa_disabled ? overflow_why : "-", size_cap_bytes, size_cap_limit,     \
         (int)dfa_was_engine, (int)budget_fallback, (int)(restart))
 #else
@@ -2192,6 +2238,20 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     pcrec_options defo;
     pcrec_default_options(&defo);
     if (opt) defo = *opt;   /* local copy: keeps params setjmp-safe */
+    /* [FLAG-DEMOTE] F18 (map 2): a bit with no lib/pcrec.h key (a FREED
+     * position an old caller still sets) is ignored at intake, so it never
+     * reaches a reader or `rx_info.flags`. A default word has only defined
+     * bits, so this moves no default byte. */
+    defo.flags = pcrec_flags_masked(defo.flags, PCREC_FLAGS_KNOWN);
+    /* [FLAG-DEMOTE] THE ATTEMPT'S INTERNAL DENY KEYS (map 1.3), built here
+     * beside `defo` and copied into every attempt's `Ctx`: the test lever
+     * (`--harness=no-<axis>`), a compound part's carried set, then the dial
+     * (below) and the size-cap ladder (the recovery point) add to it. */
+    PcrecXSet xdeny = { 0 };
+    if (emit_in) {
+        xdeny = pcrec_xset_or(xdeny, emit_in->xdeny);
+        if (emit_in->harness) xdeny = pcrec_xset_or(xdeny, emit_in->harness->xdeny);
+    }
     if (out) memset(out, 0, sizeof(*out));
     if (err) { err->msg[0] = 0; err->pos = 0; err->input = PCREC_ERR_INPUT_PATTERN; }
 
@@ -2204,8 +2264,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
      * the LIBRARY's guard, and it exists because `pcrec_options.tune` is a
      * plain `int` that any caller can set to anything.
      *
-     * THE DENY MASK IS OR'D, NEVER ASSIGNED. A caller who typed
-     * `-fno-premul-table` at `+1` keeps their denial — the dial sets a
+     * THE DENY WRITE IS OR'D, NEVER ASSIGNED. A test lever's denial at
+     * `+1` is kept — the dial sets a
      * policy and does not revoke an explicit request. The two VALUE cells
      * are NOT applied here: each is read at the site that spends it
      * (`size_term_choose`'s bar and the ladder's trigger below;
@@ -2217,7 +2277,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                      "invalid tune position %d (the dial is -2..2)", defo.tune);
         return -1;
     }
-    defo.flags |= pcrec_tune_deny_flags(defo.tune);
+    pcrec_deny_write_apply(&defo.flags, &xdeny, pcrec_tune_deny(defo.tune));
     /* [ENTRY-TABLE] E1 the part-layout controls are three closed value sets
      * (lib/pcrec.h); a value outside one is a malformed option, refused like
      * an out-of-range `tune`, never read as some layout. */
@@ -2565,6 +2625,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         cx.patlen = pattern ? strlen(pattern) : 0;
         cx.err = err;
         cx.opt = &defo;
+        cx.xdeny = xdeny;
         cx.user_prefix = user_prefix;
         /* [EMIT-ENTRIES] the driver-tier emission input (NULL: the default
          * request), the same on every attempt of this compile. */
@@ -2777,7 +2838,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * oracle held the two equal over the corpus mirror, in both orders
              * and every limit variant); each row's reason stays beside the code
              * that carries it out. */
-            const FitSel fs = { .cx = &cx, .flags = defo.flags,
+            const FitSel fs = { .cx = &cx, .flags = defo.flags, .xdeny = xdeny,
                                 .collapse_reason = collapse_reason,
                                 .size_drop_rung = size_drop_rung,
                                 .dfa_disabled = dfa_disabled, .st_phase = st_phase,
@@ -2909,7 +2970,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             collapse_reason = fit_cr_of(w->cr, collapse_reason);
             size_drop_rung = fit_sdr_of(w->sdr, size_drop_rung);
             if (w->comp == FIT_COMP_OFF) comp_state = COMP_OFF;
-            defo.flags |= w->flags_or;
+            {
+                const PcrecDenyWrite dw = { w->flags_or, w->xdeny_or };
+                pcrec_deny_write_apply(&defo.flags, &xdeny, dw);
+            }
             const bool restart_term = w->restart;
             fit_record(rung, fit_seq_rows, fit_seq_cells, &fit_nseq, &fit_fired);
             if (restart_term) {

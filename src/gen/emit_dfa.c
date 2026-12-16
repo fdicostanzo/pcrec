@@ -3526,6 +3526,7 @@ static void emit_info_def(Ctx *cx, StrBuf *c, const char *infoname,
                               PCREC_FORCE_UTF_CHECK;
         const uint64_t axis_bits = 0
 #define PCREC_AXIS(dm, df, fm, ff, defst) | (uint64_t)(dm) | (uint64_t)(fm)
+#define PCREC_XAXIS(n, NAME, lever, defst)   /* internal keys: no public bit */
 #include "core/axes.def"
             ;
         const uint64_t strategy_denials = startpos_guard_inert | utf_check_inert |
@@ -4133,6 +4134,10 @@ typedef struct DfaCand {
     const char *name;         /* the stamp value, where this axis has a stamp */
     uint64_t    deny;         /* a set bit in cx->opt->flags REMOVES this entry */
     bool      (*applies)(const CandSel *s);
+    /* [FLAG-DEMOTE] the INTERNAL key that removes this entry (a test lever,
+     * the dial or the size-cap ladder; NULL: none). The LAST member, so a
+     * row naming none leaves it out (map 1.2 A1). */
+    PcrecXKey   xdeny;
 } DfaCand;
 
 typedef struct DfaForm DfaForm;
@@ -4700,9 +4705,9 @@ static bool dfa_seeded_entry_can_be_dead(Ctx *cx, const Dfa *fd, const Dfa *rd)
  * that gate. */
 /* Does this machine's transition table take the pre-multiplied form?
  *
- * [ENG-FORM] `PCREC_NO_PREMUL_TABLE` IS NOT TESTED HERE ANY MORE. The deny
+ * [ENG-FORM] `PCREC_XKEY(PREMUL_TABLE)` IS NOT TESTED HERE ANY MORE. The deny
  * flag is the `deny` field of the pre-multiplied candidate (D82: "the deny
- * flag = a filter on the candidate list"), so `-fno-premul-table` REMOVES the
+ * flag = a filter on the candidate list"), so `--harness=no-premul-table` REMOVES the
  * form from selection rather than making this predicate lie about the
  * machine's dimensions. What is left below is only the machine's own
  * arithmetic, which is what the comment above is about. */
@@ -6447,7 +6452,7 @@ struct DfaForm {
 };
 
 /* THE SELECTION WALK, written ONCE for all six axes: the first entry of
- * `list` whose deny bit is clear in `flags` and whose `applies` holds over
+ * `list` whose deny cells `dn` (a PcrecDenies) leaves clear and whose `applies` holds over
  * `sel`, else the list's last entry. Every object struct begins with a
  * `DfaCand` named `c`. It is the first-row walker (`PCREC_FIRST_ROW`,
  * architecture.md's register row 19), so the last entry is its fallback,
@@ -6455,9 +6460,9 @@ struct DfaForm {
  * [START-TABLE] C3 the start decisions left this walk for `cand_select`
  * (NEXT and RECOVER at C3), and with them the route mask: every list it
  * still walks is a machine-form axis with no route. */
-#define DFA_SELECT(T, list, sel, flags)                                       \
+#define DFA_SELECT(T, list, sel, dn)                                          \
     ((const T *)PCREC_FIRST_ROW((list), dsr_,                                \
-        !pcrec_flags_has((flags), dsr_->c.deny) && dsr_->c.applies(sel)))
+        !pcrec_denied((dn), dsr_->c.deny, dsr_->c.xdeny) && dsr_->c.applies(sel)))
 
 /* The total fallback every candidate list ends with: the row `DFA_SELECT`
  * returns when no earlier row applies. */
@@ -6782,10 +6787,11 @@ static void acc_comment_indexed(StrBuf *c, const DfaForm *f)
  * its `emit_token` body, and nothing in `emit_scan_loop` or the assembly
  * moves. Neither is built: D77, wait for the measurement that asks. */
 static const DfaRepr dfa_reprs[] = {
-    { { "premultiplied", PCREC_NO_PREMUL_TABLE, repr_premul_applies },
+    { { .name = "premultiplied", .deny = 0, .applies = repr_premul_applies,
+        .xdeny = PCREC_XKEY(PREMUL_TABLE) },
       "unsigned short", true, PREMUL_DEAD, cell_premul,
       token_premul, tr_comment_premul, acc_comment_premul },
-    { { "indexed", 0, cand_always },
+    { { "indexed", 0, cand_always, NULL },
       "short", false, -1, cell_indexed,
       token_indexed, tr_comment_indexed, acc_comment_indexed },
 };
@@ -6796,7 +6802,7 @@ static const DfaRepr *dfa_repr_of(Ctx *cx, const Dfa *d)
 {
     CandSel s = { .cx = cx, .d = d, .us = NULL, .forward = true, .st = -1,
                  .route = CAND_ROUTE_DFA };
-    return DFA_SELECT(DfaRepr, dfa_reprs, &s, cx->opt->flags);
+    return DFA_SELECT(DfaRepr, dfa_reprs, &s, pcrec_cx_denies(cx));
 }
 
 /* ---- AXIS C: the view selector ------------------------------------------ */
@@ -6901,10 +6907,10 @@ static bool view_eol_only_applies(const CandSel *s)
 { const UnanchStart *u = s->us; return u->eol && !u->endv; }
 
 static const DfaView dfa_views[] = {
-    { { "end+eol", 0, view_end_and_eol_applies }, view_emit_end_and_eol },
-    { { "end",     0, view_end_only_applies    }, view_emit_end_only    },
-    { { "eol",     0, view_eol_only_applies    }, view_emit_eol_only    },
-    { { "none",    0, cand_always              }, NULL                  },
+    { { "end+eol", 0, view_end_and_eol_applies, NULL }, view_emit_end_and_eol },
+    { { "end",     0, view_end_only_applies, NULL }, view_emit_end_only    },
+    { { "eol",     0, view_eol_only_applies, NULL }, view_emit_eol_only    },
+    { { "none",    0, cand_always, NULL }, NULL                  },
 };
 
 /* ---- AXIS D: the start seed --------------------------------------------- */
@@ -7290,9 +7296,9 @@ static void seed_emit_primed(StrBuf *c, const DfaForm *f)
 }
 
 static const DfaSeed dfa_seeds[] = {
-    { { "primed",   0, seed_primed_applies }, seed_table_primed, seed_emit_primed   },
-    { { "seeded",   0, seed_applies        }, seed_table_seeded, seed_emit_seeded   },
-    { { "constant", 0, cand_always         }, NULL,              seed_emit_constant },
+    { { "primed",   0, seed_primed_applies, NULL }, seed_table_primed, seed_emit_primed   },
+    { { "seeded",   0, seed_applies, NULL }, seed_table_seeded, seed_emit_seeded   },
+    { { "constant", 0, cand_always, NULL }, NULL,              seed_emit_constant },
 };
 
 /* ---- AXIS E: where the accept is recorded ------------------------------- */
@@ -7530,11 +7536,11 @@ static void acc_emit_tail_by_class(StrBuf *c, const DfaForm *f)
 }
 
 static const DfaAcc dfa_accs[] = {
-    { { "by-class", 0, acc_by_class_applies }, true,
+    { { "by-class", 0, acc_by_class_applies, NULL }, true,
       NULL, NULL, acc_emit_tail_by_class },
-    { { "scalar-viewed", 0, acc_viewed_applies }, false,
+    { { "scalar-viewed", 0, acc_viewed_applies, NULL }, false,
       NULL, acc_emit_probe, acc_emit_tail_scalar },
-    { { "scalar-plain", 0, cand_always }, false,
+    { { "scalar-plain", 0, cand_always, NULL }, false,
       acc_emit_probe_at, NULL, acc_emit_tail_scalar },
 };
 
@@ -10664,7 +10670,7 @@ static void dir_rev_bound_accept(StrBuf *c, const DfaForm *f)
 }
 
 static const DfaDir dfa_dir_forward = {
-    { "forward", 0, cand_always },
+    { "forward", 0, cand_always, NULL },
     "Forward", "FORWARD", "forward_state", "forward_view_state",
     "scan_position", "last_accept_position",
     "    ", "        ", false, true,
@@ -10685,7 +10691,7 @@ static const DfaDir dfa_dir_forward = {
 };
 
 static const DfaDir dfa_dir_reverse = {
-    { "reverse", 0, cand_always },
+    { "reverse", 0, cand_always, NULL },
     "Reverse", "REVERSE", "reverse_state", "reverse_view_state",
     "rewind_position", "match_start_position",
     "        ", "            ", true, false,
@@ -10738,7 +10744,7 @@ static const DfaDir dfa_dir_reverse = {
  * which is also what makes the seeded start dispatch provably the same line
  * against the same byte (`subject[search_from - 1]`, §3.5). */
 static const DfaDir dfa_dir_anchored = {
-    { "anchored", 0, cand_always },
+    { "anchored", 0, cand_always, NULL },
     "Anchored", "ANCHORED", "anchored_state", "anchored_view_state",
     "scan_position", "last_accept_position",
     "    ", "        ", false, false,
@@ -10769,7 +10775,7 @@ static const DfaDir dfa_dir_anchored = {
  * verify's one-pass block rather than returning `_match`'s -1. Its `from` is
  * the body's (`emit_landmark_walk` sets it to the walk's start). */
 static const DfaDir dfa_dir_landmark = {
-    { "landmark", 0, cand_always },
+    { "landmark", 0, cand_always, NULL },
     "Landmark", "LANDMARK", "landmark_state", "landmark_view_state",
     "rewind_position", "match_start_position",
     "            ", "                ", true, false,
@@ -10788,7 +10794,7 @@ static const DfaDir dfa_dir_landmark = {
 };
 
 static const DfaDir dfa_dir_lmverify = {
-    { "lmverify", 0, cand_always },
+    { "lmverify", 0, cand_always, NULL },
     "Verify", "VERIFY", "lmverify_state", "lmverify_view_state",
     "scan_position", "last_accept_position",
     "            ", "                ", false, false,
@@ -13940,6 +13946,9 @@ static size_t pcrec_dfa_axis_cands(const void *list, size_t n, size_t stride,
         const DfaCand *c = (const DfaCand *)(const void *)(base + i * stride);
         out[k].name = c->name;
         out[k].deny = c->deny;
+        const PcrecXSet none = { 0 };
+        out[k].xdeny = none;
+        pcrec_xset_add(&out[k].xdeny, c->xdeny);
         k++;
     }
     return k;
@@ -14135,8 +14144,8 @@ static bool edge_applies(const CandSel *s)
 }
 
 static const DfaEdge dfa_edges[] = {
-    { { "scan-edge",  PCREC_NO_SCAN_EDGE, edge_applies }, true  },
-    { { "table-walk", 0,                  cand_always  }, false },
+    { { "scan-edge",  PCREC_NO_SCAN_EDGE, edge_applies, NULL }, true  },
+    { { "table-walk", 0,                  cand_always, NULL }, false },
 };
 
 /* ---- AXIS I: THE EDGE'S RUN TEST — THE CLASS TABLE'S ANSWER ------------
@@ -14235,7 +14244,7 @@ static const DfaEdge *dfa_edge_of(Ctx *cx, const Dfa *d, int st)
 {
     CandSel s = { .cx = cx, .d = d, .us = NULL, .forward = true, .st = st,
                  .route = CAND_ROUTE_DFA };
-    return DFA_SELECT(DfaEdge, dfa_edges, &s, cx->opt->flags);
+    return DFA_SELECT(DfaEdge, dfa_edges, &s, pcrec_cx_denies(cx));
 }
 
 /* Did this state take an edge at all: the selected row's own `takes`
@@ -14484,6 +14493,7 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
     CandSel s = { .cx = cx, .d = d, .us = us, .forward = !dir->reverse, .st = -1,
                  .route = cand_route_of(cx), .ss = pcrec_fact_start_set(cx) };
     uint64_t flags = cx->opt->flags;
+    const PcrecDenies dn = pcrec_cx_denies(cx);
 
     memset(f, 0, sizeof *f);
     /* [CHECKERS] U3 3d-B C-B1 THE SCOPE ASSERTION (r207 U3BD-2): a primed
@@ -14525,10 +14535,10 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
      * decodes it. A reverse walk records by MIN instead (`acc_record`). The
      * tagged row's locals stay hand sites, set by their callers after this. */
     if (!dir->reverse) f->accv = acc_kind_of(d)->accv;
-    f->repr    = DFA_SELECT(DfaRepr, dfa_reprs, &s, flags);
-    f->view    = DFA_SELECT(DfaView, dfa_views, &s, flags);
-    f->seed    = DFA_SELECT(DfaSeed, dfa_seeds, &s, flags);
-    f->acc     = DFA_SELECT(DfaAcc,  dfa_accs,  &s, flags);
+    f->repr    = DFA_SELECT(DfaRepr, dfa_reprs, &s, dn);
+    f->view    = DFA_SELECT(DfaView, dfa_views, &s, dn);
+    f->seed    = DFA_SELECT(DfaSeed, dfa_seeds, &s, dn);
+    f->acc     = DFA_SELECT(DfaAcc,  dfa_accs,  &s, dn);
     /* The prefilter is the FORWARD scan's, and that is a clause in each
      * candidate's `applies` rather than a branch here: the reverse machine
      * walks a range the forward scan already proved contains a match, so

@@ -72,7 +72,7 @@ unit	median_s	n	min_s	max_s	basis
 -fno-possessify (PCREC_NO_POSSESSIFY, bit 4)	736.0	1	736.0	736.0	measured
 -fno-prefilter (PCREC_NO_PREFILTER, bit 8)	865.0	1	865.0	865.0	measured
 -fno-prefilter-collapse (PCREC_NO_PREFILTER_COLLAPSE, bit 19)	607.0	1	607.0	607.0	measured
--fno-premul-table (PCREC_NO_PREMUL_TABLE, bit 15)	762.0	1	762.0	762.0	measured
+--harness=no-premul-table (internal arm, compound.md §A.11)	762.0	1	762.0	762.0	measured
 -fno-req-handoff (PCREC_NO_REQ_HANDOFF, bit 46)	752.0	1	752.0	752.0	measured
 -fno-req-run (PCREC_NO_REQ_RUN, bit 31)	868.0	1	868.0	868.0	measured
 -fno-rev-end (PCREC_NO_REV_END, bit 52)	671.0	1	671.0	671.0	measured

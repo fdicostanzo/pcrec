@@ -17,14 +17,14 @@
   - [§2.10](#s2-10) `--unroll=K` — the counter rung's value parameter
   - [§2.11](#s2-11) `--engine=dfa|vm|auto` — the engine request
   - [§2.12](#s2-12) `-fno-tiered-entry` — `PCREC_NO_TIERED_ENTRY` (bit 14)
-  - [§2.13](#s2-13) `-fno-premul-table` — `PCREC_NO_PREMUL_TABLE` (bit 15)
+  - [§2.13](#s2-13) premul-table (internal key x0)
   - [§2.14](#s2-14) `-fno-offset-skip` — `PCREC_NO_OFFSET_SKIP` (bit 16)
   - [§2.15](#s2-15) `-fno-anchored-dfa` — `PCREC_NO_ANCHORED_DFA` (bit 17)
   - [§2.16](#s2-16) `-fno-size-term` — `PCREC_NO_SIZE_TERM` (bit 18)
   - [§2.17](#s2-17) `-fno-prefilter-collapse` / `-fprefilter-collapse` — `PCREC_NO_PREFILTER_COLLAPSE` (bit 19) / `PCREC_FORCE_PREFILTER_COLLAPSE` (bit 20)
   - [§2.18](#s2-18) `-fno-scan-edge` — `PCREC_NO_SCAN_EDGE` (bit 21)
   - [§2.19](#s2-19) `-fno-start-pinned` — `PCREC_NO_START_PINNED` (bit 22)
-  - [§2.20](#s2-20) `-fno-alt-island` — `PCREC_NO_ALT_ISLAND` (bit 23)
+  - [§2.20](#s2-20) alt-island (internal key x1)
   - [§2.21](#s2-21) `--vm-entry-shape=N` — the VM entry chain's shape
   - [§2.22](#s2-22) `-fno-cls-fold` — `PCREC_NO_CLS_FOLD` (bit 24)
   - [§2.23](#s2-23) `-fno-startpos-guard` / `-fstartpos-guard=align` — `PCREC_NO_STARTPOS_GUARD` (bit 25) / `PCREC_FORCE_STARTPOS_ALIGN` (bit 40)
@@ -95,7 +95,7 @@
 
 <a id="s1-p8"></a>[1¶8] `--tune=N` (§5) is a profile: one option that sets a group of axes from a pinned table. An axis's default in §2 is its value at `--tune=0` (`balanced`), and §5.4 gives its value at the other four positions. The dial changes an axis only where §5.4 has a cell for it.
 
-<a id="s1-p9"></a>[1¶9] An explicit per-axis flag beats the dial wherever a spelling exists. Two kinds of dial cell have no spelling that could override them: a deny-only axis the dial denies has no force twin (`-fno-premul-table` at `−2`), and the `[ART-SIZE]` ladder's two parameters (§2.16) have no CLI spelling at all — the materiality bar is the `limits.def` row `PCREC_SIZE_TERM_BAR` and the threshold is `PCREC_SIZE_TERM_THRESHOLD`, which only a `-D` at pcrec's build moves (`limits.md` §8b).
+<a id="s1-p9"></a>[1¶9] An explicit per-axis flag beats the dial wherever a spelling exists. Two kinds of dial cell have no spelling that could override them: a deny-only axis the dial denies has no force twin (the premultiplied table at `−2`, §2.13), and the `[ART-SIZE]` ladder's two parameters (§2.16) have no CLI spelling at all — the materiality bar is the `limits.def` row `PCREC_SIZE_TERM_BAR` and the threshold is `PCREC_SIZE_TERM_THRESHOLD`, which only a `-D` at pcrec's build moves (`limits.md` §8b).
 
 <a id="s1-p10"></a>[1¶10] Where an axis has both a deny and a force spelling, passing both is not an override. `-fprefilter` with `-fno-prefilter`, `-fprefilter-collapse` with `-fno-prefilter-collapse`, and `-fstartpos-guard=align` with `-fno-startpos-guard` are refused as a pair. `-fcomments` with `-fno-comments` compile, and the deny spelling wins. `-fmemfn-simd` with `-fno-memfn-simd` on the command line is not a pair: the last one wins (`cli.md` §1.24). In the library, where both bits can be set, the deny bit wins.
 
@@ -124,14 +124,14 @@
 | 2.10 | `--unroll=K` | — | `PCREC_DEFAULT_UNROLL_K` | answer-identical | — | `<PREFIX>_UNROLL_K` |
 | 2.11 | `--engine=` | — | `auto` | do-or-die | — | `<PREFIX>_ENGINE`, `<PREFIX>_ENGINE_SEL` |
 | 2.12 | `-fno-tiered-entry` | 14 | on | answer-identical | masked | `<PREFIX>_FAST_FRAMES`, `<PREFIX>_FAST_TRAIL` |
-| 2.13 | `-fno-premul-table` | 15 | on | answer-identical | masked | `<PREFIX>_DFA_TABLE` |
+| 2.13 | test-only lever (premul-table) | x0 | on | answer-identical | — | `<PREFIX>_DFA_TABLE` |
 | 2.14 | `-fno-offset-skip` | 16 | on | answer-identical | masked | `<PREFIX>_DFA_PREFILTER`, `<PREFIX>_DFA_PREFILTER_OFFSETS` |
 | 2.15 | `-fno-anchored-dfa` | 17 | on | answer-identical | masked | `<PREFIX>_DFA_MATCH` |
 | 2.16 | `-fno-size-term` | 18 | on | answer-identical | masked | `<PREFIX>_UNROLL_K_WHY` |
 | 2.17 | `-fno-prefilter-collapse` / `-fprefilter-collapse` | 19 / 20 | neither | answer-identical | masked | `<PREFIX>_VM_PREFILTER_LANG`, `<PREFIX>_VM_PREFILTER_LANG_WHY` |
 | 2.18 | `-fno-scan-edge` | 21 | on | answer-identical | masked | `<PREFIX>_DFA_SCAN_EDGE` |
 | 2.19 | `-fno-start-pinned` | 22 | on | answer-identical | masked | `<PREFIX>_DFA_START` |
-| 2.20 | `-fno-alt-island` | 23 | on | answer-identical | masked | `<PREFIX>_VM_ALT_ISLANDS` |
+| 2.20 | test-only lever (alt-island) | x1 | on | answer-identical | — | `<PREFIX>_VM_ALT_ISLANDS` |
 | 2.21 | `--vm-entry-shape=N` | — | `0` (auto) | answer-identical | — | `<PREFIX>_VM_ENTRY_SHAPE`, `<PREFIX>_VM_PROGRAM_BYTES` |
 | 2.22 | `-fno-cls-fold` | 24 | on | answer-identical | masked | `<PREFIX>_VM_CLS_FOLDS`, `<PREFIX>_DFA_SCAN_EDGE` |
 | 2.23 | `-fno-startpos-guard` / `-fstartpos-guard=align` | 25 / 40 | guarded | contract | kept, masked under `byte` | `<PREFIX>_STARTPOS_GUARD` |
@@ -320,9 +320,9 @@
 <a id="s2-12-p4"></a>[2.12¶4] **Dial:** no cell today; conditional at `−2` and `−1` pending an unmeasured quantity (§5.4).
 
 <a id="s2-13"></a>
-### 2.13 `-fno-premul-table` — `PCREC_NO_PREMUL_TABLE` (bit 15)
+### 2.13 premul-table (internal key x0)
 
-<a id="s2-13-p1"></a>[2.13¶1] **Denies** the PRE-MULTIPLIED transition table. A DFA scan's table normally holds `next_state * classes` rather than `next_state`, so the emitted step is `state = table[state + class]` over 16-bit cells with `65535` for dead; denied, it emits the INDEXED form, `table[state * classes + class]`. The same states, byte classes and transitions are written down differently. Default: pre-multiplied, subject to the bound below. ANSWER-IDENTICAL, masked out of `rx_info.flags`. Deny-only. Design: `docs/design/dfa_engine/premultiplied_dfa_table.md`.
+<a id="s2-13-p1"></a>[2.13¶1] **Denies** the PRE-MULTIPLIED transition table. A DFA scan's table normally holds `next_state * classes` rather than `next_state`, so the emitted step is `state = table[state + class]` over 16-bit cells with `65535` for dead; denied, it emits the INDEXED form, `table[state * classes + class]`. The same states, byte classes and transitions are written down differently. Default: pre-multiplied, subject to the bound below. ANSWER-IDENTICAL. Deny-only, and the denial is NOT a public option (D195): it is an internal key, set by the dial (¶5), by the size-cap ladder (¶4) and by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. Design: `docs/design/dfa_engine/premultiplied_dfa_table.md`.
 
 <a id="s2-13-p2"></a>[2.13¶2] **The bound is not this flag.** The pre-multiplied form is declined per machine, at generation time, when the machine's `states * classes` exceeds 65,535 or an emitted seed cell would be negative: a cell must fit 16 bits and stay distinguishable from the dead sentinel. It is a correctness condition, not a budget, and declining it never refuses a pattern. The forward, reverse and anchored machines decide separately, which is why `"mixed"` exists.
 
@@ -504,9 +504,9 @@ return 1;
 <a id="s2-19-p8"></a>[2.19¶8] **The axis `search-start` has four rows, first match**: `pinned` (the start is `search_from`), `end-minus-width` (§2.47), `landing` (§2.48), and the reverse pass, which no flag denies. Each deny removes its row and the walk falls to the next; where both §2.47 and §2.48 apply only the two flags together reach the reverse pass, and only the three together reach it from a `pinned` artifact whose width is 0.
 
 <a id="s2-20"></a>
-### 2.20 `-fno-alt-island` — `PCREC_NO_ALT_ISLAND` (bit 23)
+### 2.20 alt-island (internal key x1)
 
-<a id="s2-20-p1"></a>[2.20¶1] **Denies** the ALTERNATION ISLAND, axis `alt-island` in `--list-axes`. Without it, `src/gen/emit_vm.c` lowers an N-way alternation as a chain: one resume frame per untried branch, each branch its own run of byte tests, so matching the last of N branches costs N − 1 push/fail/pop round trips. The island replaces that with a TRIE over the alternatives' literal bytes: a byte compare at a node with one child, a `switch` on the subject byte at a node with several, and one try site per node where an alternative ends. Default: on. ANSWER-IDENTICAL, masked out of `rx_info.flags`. Deny-only. VM route only: the DFA determinizes the same trie on its own, so no DFA artifact carries the stamp.
+<a id="s2-20-p1"></a>[2.20¶1] **Denies** the ALTERNATION ISLAND, axis `alt-island` in `--list-axes`. Without it, `src/gen/emit_vm.c` lowers an N-way alternation as a chain: one resume frame per untried branch, each branch its own run of byte tests, so matching the last of N branches costs N − 1 push/fail/pop round trips. The island replaces that with a TRIE over the alternatives' literal bytes: a byte compare at a node with one child, a `switch` on the subject byte at a node with several, and one try site per node where an alternative ends. Default: on. ANSWER-IDENTICAL; the denial is NOT a public option (D195) but an internal key, set by the size-cap ladder's rung 6 (`limits.md` §8.4) and by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell), so `rx_info.flags` never carries it. Deny-only. VM route only: the DFA determinizes the same trie on its own, so no DFA artifact carries the stamp.
 
 <a id="s2-20-p2"></a>[2.20¶2] **What it applies to.** The island is built when the alternation's whole subtree matches a FINITE set of literal byte strings — every element a byte class, read as its member bytes (a class of `k` members is `k` one-byte words, a literal the one-member case), every combination enumerable within the island's budgets (`VM_ISL_MAX_WORDS`, `VM_ISL_MAX_BYTES`, `VM_ISL_MAX_DEPTH`). A `utf8` wide class is read as its code-point SET: the boxes of its canonical UTF-8 split (before §2.6's merge), each read member by member, so its words are the members' encodings in ascending code point. The predicate is over the language, not the branch list, so it does not depend on how far §2.7's factoring got. Each of these declines, and the alternation keeps the chain:
 
@@ -1277,7 +1277,6 @@ $ build/pcrec -p rx -o - --pattern 'a(b|c)+d' | grep -E '^#define RX_(ENGINE |VM
 | `flags` bit `PCREC_NO_ATOMIC_DISCHARGE` | `-fno-atomic-discharge` | §2.8 |
 | `flags` bit `PCREC_NO_SPLICE_CALLS` | `-fno-splice-calls` | §2.9 |
 | `flags` bit `PCREC_NO_TIERED_ENTRY` | `-fno-tiered-entry` | §2.12 |
-| `flags` bit `PCREC_NO_PREMUL_TABLE` | `-fno-premul-table` | §2.13 |
 | `flags` bit `PCREC_NO_OFFSET_SKIP` | `-fno-offset-skip` | §2.14 |
 | `flags` bit `PCREC_NO_ANCHORED_DFA` | `-fno-anchored-dfa` | §2.15 |
 | `flags` bit `PCREC_NO_SIZE_TERM` | `-fno-size-term` | §2.16 |
@@ -1286,7 +1285,6 @@ $ build/pcrec -p rx -o - --pattern 'a(b|c)+d' | grep -E '^#define RX_(ENGINE |VM
 | `flags` bit `PCREC_NO_START_PINNED` | `-fno-start-pinned` | §2.19 |
 | `flags` bit `PCREC_NO_START_WIDTH` | `-fno-start-width` | §2.47 |
 | `flags` bit `PCREC_NO_START_LANDING` | `-fno-start-landing` | §2.48 |
-| `flags` bit `PCREC_NO_ALT_ISLAND` | `-fno-alt-island` | §2.20 |
 | `flags` bit `PCREC_NO_CLS_FOLD` | `-fno-cls-fold` | §2.22 |
 | `flags` bits `PCREC_NO_STARTPOS_GUARD` / `PCREC_FORCE_STARTPOS_ALIGN` | `-fno-startpos-guard` / `-fstartpos-guard=align` | §2.23 |
 | `flags` bits `PCREC_NO_COMMENTS` / `PCREC_FORCE_COMMENTS` | `-fno-comments` / `-fcomments` | §2.24 |
@@ -1321,6 +1319,8 @@ $ build/pcrec -p rx -o - --pattern 'a(b|c)+d' | grep -E '^#define RX_(ENGINE |VM
 | `part_residual` (`PCREC_PART_UNSET` / `_AUTO` / `_SHARED` / `_INLINE`) | `--part-residual=V` | §2.53 |
 | `tune` (`PCREC_TUNE_MIN_SIZE` … `PCREC_TUNE_MAX_SPEED`, `-2..+2`) | `--tune=N` | §5 |
 | `window_search_width` (0 = `PCREC_DEFAULT_WINDOW_SEARCH_WIDTH`) | `--window-search-width=N` | §2.56 |
+
+<a id="s4-p1b"></a>[4¶1b] **A denial that is an internal key has no `flags` bit** (§2.13, §2.20: D195); a test-only lever of pcrec-harness sets it. A bit position with no `lib/pcrec.h` key is FREE: a library caller that sets one has it ignored at intake, never read by any axis and never echoed in `rx_info.flags`.
 
 <a id="s4-p2"></a>[4¶2] **The `flags` bits that are not tuning axes:** `PCREC_CASELESS`, `PCREC_EMIT_MAIN` and `PCREC_NO_CAPTURES` are semantic and output options (`match_api.md` §8.2, `cli.md`); `PCREC_UCP` (`--ucp`) is a semantic axis — it changes what `\d`, `\s`, `\w` and the POSIX classes match, so it is reflected in `rx_info.flags` unmasked, no `--tune` position sets it, and `make test-axes` does not sweep it (`cli.md` §1.9); `PCREC_TRACE` (`--trace`) selects an instrumented matcher that writes an event stream to stderr, which changes what the artifact does at run time (`table_contract.md` §1¶3); and `PCREC_SIZE_CAP_REFUSE` (`--size-cap=refuse`) decides only whether a slower artifact that fits ships or the compile refuses (`limits.md` §8.4), and is masked out of `rx_info.flags`.
 
@@ -1393,7 +1393,7 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 | λ (class-matcher kit) | smaller of `K`, `P3` | = `−2` | **`P3`** if `K` ≥ 16 sections and `P3` ≤ 1.26×`K`, else `K` | — | smaller of `P2`, `B1` where `0` chose `P3`, else as `0` | the VM's wide-class matcher form (§2.33): one kit constant (λ = 4, the sectioning's size end, `K`) at every position plus a first-match row over the whole-set tables `P3`/`P2`/`B1` (`src/gen/clskit.c` `ROWS`; D131; calibration `docs/design/cls_tree_design.md` §1.7). BYTE classes: a one-interval set is one inline compare and an ASCII fold pair the §2.22 fold compare at every position on the VM (at `−2`/`−1` only on a scan edge); any other byte class reads its kit matcher at `−2`/`−1` where it is smaller than the table its site reads, and a table otherwise (§2.33, §2.34). The same table serves the VM and the scan edge (§2.18) |
 | `[ART-SIZE]` ladder — bar | **0.95** | **0.85** | **0.75** | — | — | §2.16 (`PCREC_SIZE_TERM_BAR`); the speed it would buy is below the speed floor `s` |
 | `[ART-SIZE]` ladder — threshold | **40,000** | **80,000** | **120,000** | — | — | §2.16 (`PCREC_SIZE_TERM_THRESHOLD`) |
-| `-fno-premul-table` | **deny** | — `†` | **allow** | — | — | §2.13; `−2` holds for every share of scan time; `−1` pending the scan-time share `φ_scan` |
+| premul-table (internal key x0) | **deny** | — `†` | **allow** | — | — | §2.13; `−2` holds for every share of scan time; `−1` pending the scan-time share `φ_scan` |
 | `-fno-anchored-dfa` | — (excluded `†`) | — | **allow** | — | — | §2.15; its worst measured population exceeds the bound `x₂`; pending its own A/B on the shipped flag |
 | `-fno-tiered-entry` | — `†` | — `†` | **allow** | — | — | §2.12; pending the entry-time share `φ_entry` |
 | `--vm-entry-shape` term | — | — | **4,096** | **8,192** | **8,192** (= `+1`) | §2.21 (`VM_INLINE_CHAIN_MAX_BYTES`); 8,192 covers the measured cheap band, and nothing above it is measured |
@@ -1415,7 +1415,7 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 | `-fno-start-width` | — | — | — | — | — | §2.47; PURE WIN |
 | `-fno-start-landing` | — | — | — | — | — | §2.48; PURE WIN |
 | `-fno-landmark-walk` | — | — | — | — | — | §2.54; GATE 3: its loss cells (a dense landmark) are a non-goal, unmeasured against the size it adds |
-| `-fno-alt-island` | — | — | — | — | — | §2.20; PURE WIN |
+| alt-island (internal key x1) | — | — | — | — | — | §2.20; PURE WIN |
 | `-fno-cls-fold` | — | — | — | — | — | §2.22; NOT A RUNG: absorbed into λ |
 | `-fno-startpos-guard` / `-fstartpos-guard=align` | — | — | — | — | — | §2.23; GATE 1 |
 | `-futf-check` | — | — | — | — | — | §2.36; GATE 1 |

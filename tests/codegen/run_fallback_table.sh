@@ -143,7 +143,8 @@ REF_lowdfa="$WORK/pcrec_lowdfa"; REF_lowsize="$WORK/pcrec_lowsize"; REF_lowthr="
 if [ -n "$lsrcs" ]; then
     build_ref trplain   -DPCREC_CAND_TRACE &
     build_ref trlowdfa  -DPCREC_CAND_TRACE -DPCREC_MAX_AUTO_DFA_ELEMS=3000 &
-    build_ref trlowsize -DPCREC_CAND_TRACE -DPCREC_MAX_VM_EMIT_CODE_BYTES=31920 \
+    # -DPCREC_HARNESS: seq-islnone passes the --harness=no-alt-island lever
+    build_ref trlowsize -DPCREC_CAND_TRACE -DPCREC_HARNESS -DPCREC_MAX_VM_EMIT_CODE_BYTES=31920 \
                         -DPCREC_MAX_EMIT_BYTES=60000 -DPCREC_SIZE_TERM_THRESHOLD=10000 &
     build_ref trlowboth -DPCREC_CAND_TRACE -DPCREC_MAX_VM_EMIT_CODE_BYTES=31920 \
                         -DPCREC_MAX_EMIT_BYTES=60000 -DPCREC_SIZE_TERM_THRESHOLD=10000 \
@@ -471,18 +472,18 @@ fi
 # [RUN-POS-SET] K139 `drop-islands` (altbuild2, 2026-11-06): 24 random eight-letter words
 # under --engine=vm take one alternation island and are over trlowsize's 31,815 B code
 # cap with it; without it the chain is 29,750 B code (31,218 B total), so the one rung
-# fits it. The retry IS the caller's own -fno-alt-island artifact (run_island_tests.sh
+# fits it. The retry IS the caller's own --harness=no-alt-island artifact (run_island_tests.sh
 # section 11 asserts that byte identity at the shipped caps).
 # [RUN-POS-SET] S2 landing (s2tri h3, abi 106): the union is now a run of eight SET positions
 # then `Z`, so the VM carries handoff rows and a wide verify: the 24-word chain read 33,473 code
-# bytes (30,087 before) and refused even under -fno-alt-island. Re-scaled to the first 19 words:
+# bytes (30,087 before) and refused even under --harness=no-alt-island. Re-scaled to the first 19 words:
 # with islands 33,469 (32,911 without the handoff), the chain 31,694 (31,136 without it). The
 # ladder takes drop-handoff (4a) first and, still over, drop-islands; once 4a fired the rows stay
-# dropped (limits.md 8.4p2b), so the shipped artifact is -fno-alt-island -fno-req-handoff's.
+# dropped (limits.md 8.4p2b), so the shipped artifact is --harness=no-alt-island -fno-req-handoff's.
 W_ISLSIZE='(?:bckwnzmr|bgkkxcjd|daqfpxov|euekpgvt|hvtzepji|jpcvyitf|jxyaooxu|ljekxczs|mcplkiyf|nmumjiom|owkoozyc|pozcfzhe|psqnmhjj|qusgoefb|rxigcspz|rzhcueik|uruhmgzj|uzairawu|vkjcrulv)Z'
 fseq seq-isldrop  trlowsize ok 'drop-handoff@size > drop-islands@size'          "$W_ISLSIZE" --engine=vm
 fseq seq-islref   trlowsize refused 'refuse@size'                               "$W_ISLSIZE" --engine=vm --size-cap=refuse
-fseq seq-islnone  trlowsize ok '(none)'                                         "$W_ISLSIZE" --engine=vm -fno-alt-island
+fseq seq-islnone  trlowsize ok '(none)'                                         "$W_ISLSIZE" --engine=vm --harness=no-alt-island
 # [RUN-POS-SET] K139 at the SHIPPED caps, the rung's place (review r5 altcode
 # EMIT-2, lane altfix): `drop-islands` is the LAST VM rung before `refuse`,
 # since an island is worth ~140x on a wide alternation against the prefilter's

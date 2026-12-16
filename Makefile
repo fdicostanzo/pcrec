@@ -1084,7 +1084,7 @@ test-prefilter: all
 # construction, since the axis is answer-identity-preserving. This section is
 # the structural half: the island fired where the stamp says it did, declined
 # where docs/spec/tuning.md §2.20 says it must, allocated no slot, and left
-# the declined population byte-identical under -fno-alt-island. See
+# the declined population byte-identical under --harness=no-alt-island. See
 # tests/island/CLAUDE.md for why the "one island, not one per factored run"
 # assertion is the load-bearing one.
 test-island: all

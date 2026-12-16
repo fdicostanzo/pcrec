@@ -2226,12 +2226,17 @@ ROWS
 # and the KEPT set doubles as the positive control: each kept flag must MOVE
 # .flags where it is kept, so a comparison that could not see a move reads red
 # rather than green.
+# [FLAG-DEMOTE] (flag_demote_map.md 6.1) the population is `-f` cells AND the
+# demoted axes' `--harness=no-` lever cells (run on pcrec-harness): a
+# demotion moves a spelling between the two families, never out of the sweep,
+# so the floor counts both (51 = 49 + 2 at C1).
+HARN6B="${PCREC_HARNESS:-$(dirname "$PCREC")/pcrec-harness}"
 REG_FLAGS="$(pcrec_run "$PCREC" --list-axes 2>/dev/null | grep -v '^#' | awk -F'\t' '$11 != "" {print $11}' \
-             | sed 's# / #\n#g; s#|#\n#g' | grep '^-f' | LC_ALL=C sort -u)"
+             | sed 's# / #\n#g; s#|#\n#g' | grep -E '^(-f|--harness=no-)' | LC_ALL=C sort -u)"
 n_reg=$(printf '%s\n' "$REG_FLAGS" | grep -c .)
 [ "$n_reg" -ge 40 ] \
-    && ok "[6b] the registry names $n_reg -f spellings (floor 40)" \
-    || bad "[6b] the registry names only $n_reg -f spellings (floor 40) -- the population this arm sweeps has shrunk or its extraction broke"
+    && ok "[6b] the registry names $n_reg -f / lever spellings (floor 40)" \
+    || bad "[6b] the registry names only $n_reg -f / lever spellings (floor 40) -- the population this arm sweeps has shrunk or its extraction broke"
 # kept regardless of encoding / kept only off `byte`
 KEPT_ALWAYS=" -fno-atomic-discharge -fno-splice-calls -fno-poss-ctx-follow "
 KEPT_NONBYTE=" -fno-startpos-guard -fstartpos-guard=align -futf-check "
@@ -2247,7 +2252,11 @@ for enc in byte utf8; do
     moved=0; held=0; kept_seen=0
     for f in $REG_FLAGS; do
         d="$WORKDIR/s6b_deny_${enc}_$RANDOM.c"
-        if ! emit "$d" "$w" -e "$enc" "$f"; then
+        case "$f" in
+            (--harness=*) PCREC="$HARN6B" emit "$d" "$w" -e "$enc" "$f" ;;
+            (*) emit "$d" "$w" -e "$enc" "$f" ;;
+        esac
+        if [ $? -ne 0 ]; then
             [ "$f" = -fprefilter ] && [ "$w" = abc ] && continue
             bad "[6b] $w -e $enc $f: refused"; continue
         fi

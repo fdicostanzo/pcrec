@@ -708,10 +708,16 @@ static int harness_lever_arg(const char *x, PcrecHarnessOptions *h)
 #define LEVER_ARG_VALUE(SPELLING, FIELD, PARSE) \
     if (!strncmp(x, SPELLING, sizeof SPELLING - 1)) \
         return PARSE(x + sizeof SPELLING - 1, h);
+/* [FLAG-DEMOTE] the AXIS row: `x` against each internal key's lever cell
+ * (core/axes.def's `PCREC_XAXIS` rows), less its `--harness=` prefix. */
+#define LEVER_ARG_AXIS(SPELLING, FIELD, PARSE) \
+    { const PcrecXKey k_ = pcrec_xaxis_by_lever(x); \
+      if (k_) { pcrec_xset_add(&h->FIELD, k_); return 0; } }
 #define PCREC_LEVER(ID, KIND, SPELLING, FIELD, PARSE) \
     LEVER_ARG_##KIND(SPELLING, FIELD, PARSE)
 #include "core/harness_levers.def"
 #undef PCREC_LEVER
+#undef LEVER_ARG_AXIS
 #undef LEVER_ARG_VALUE
 #undef LEVER_ARG_BIT
     return -1;
@@ -1173,6 +1179,7 @@ static int cli_axis_apply(const char *a, uint64_t *flags)
 #define PCREC_AXIS(dm, df, fm, ff, defst)                                 \
     if ((dm) && (df)[0] && !strcmp(a, (df))) { *flags |= (dm); return 1; } \
     if ((fm) && (ff)[0] && !strcmp(a, (ff))) { *flags |= (fm); return 1; }
+#define PCREC_XAXIS(n, NAME, lever, defst)   /* internal keys: no public bit */
 #include "core/axes.def"
     /* [MEMFN] R17-b' B3b the RETIRED spelling of bit 45 (src/core/axes.def's
      * note): accepted as the alias it is, the library rewriting the bit to

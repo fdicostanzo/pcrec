@@ -1873,6 +1873,38 @@ while IFS= read -r walk_arm; do
 done <<< "$walk_arm_names"
 INTERNAL_ARMS+=("--harness=no-min-width")
 INTERNAL_ARMS+=("--harness=mfind")
+# [FLAG-DEMOTE] (D195; docs/design/flag_demote_map.md 6.2) THE DEMOTED AXES'
+# LEVER ARMS, DERIVED from src/core/axes.def's `PCREC_XAXIS` rows (their one
+# home), never hand-listed: one `--harness=no-<axis>` arm per row, run on
+# pcrec-harness like every arm here. The rows are held to the hand-written
+# manifest tests/axes/xaxis_manifest.tsv (its `landed=yes` rows, names and
+# x<n>) and to tuning.md's "(internal key x<n>)" headings, FATAL on any
+# difference (rev 2.1 G9): a demoted arm cannot vanish from the sweep.
+AXES_DEF="$ROOT_DIR/src/core/axes.def"
+xaxis_rows=$(printf '#define PCREC_AXIS(dm, df, fm, ff, defst)\n#define PCREC_XAXIS(n, NAME, lever, defst) PCREC_XROW n lever\n#include "%s"\n' \
+               "$AXES_DEF" | "$CC" -E -P -x c - | sed -n 's/^PCREC_XROW \([0-9]*\) "--harness=no-\([a-z0-9-]*\)"$/\2 \1/p' | LC_ALL=C sort)
+xaxis_text=$(grep -cE '^PCREC_XAXIS\(' "$AXES_DEF")
+xaxis_read=$(printf '%s\n' "$xaxis_rows" | grep -c .)
+if [ "$xaxis_read" -lt 1 ] || [ "$xaxis_read" != "$xaxis_text" ]; then
+    echo "run_axes.sh: FATAL: $xaxis_read PCREC_XAXIS lever rows read from src/core/axes.def, its text holds $xaxis_text rows" >&2
+    exit 1
+fi
+XMANIFEST="$ROOT_DIR/tests/axes/xaxis_manifest.tsv"
+xaxis_landed=$(awk -F'\t' '!/^#/ && $1 != "axis" && $4 == "yes" { print $1, $2 }' "$XMANIFEST" | LC_ALL=C sort)
+xaxis_headings=$(sed -n '/^## 2\./,/^## 3\./p' "$ROOT_DIR/docs/spec/tuning.md" \
+                 | grep -oE '\(internal key x[0-9]+\)' | grep -oE '[0-9]+' | LC_ALL=C sort -n | tr '\n' ' ')
+xaxis_rowidx=$(printf '%s\n' "$xaxis_rows" | awk '{ print $2 }' | LC_ALL=C sort -n | tr '\n' ' ')
+if [ "$xaxis_rows" != "$xaxis_landed" ] || [ "$xaxis_headings" != "$xaxis_rowidx" ]; then
+    echo "run_axes.sh: FATAL: the demoted axes disagree (rev 2.1 G9):" >&2
+    echo "  axes.def PCREC_XAXIS rows: $(echo $xaxis_rows)" >&2
+    echo "  manifest landed=yes rows:  $(echo $xaxis_landed)" >&2
+    echo "  tuning.md internal keys:   $xaxis_headings (rows: $xaxis_rowidx)" >&2
+    exit 1
+fi
+while read -r xaxis _; do
+    INTERNAL_ARMS+=("--harness=no-$xaxis")
+done <<< "$xaxis_rows"
+echo "axes: $xaxis_read demoted axes (PCREC_XAXIS rows == manifest == tuning.md headings), each a --harness= lever arm"
 # [CHECKERS] U2e's `--harness=product` arm RETIRED at U3 step 4c: the row it
 # opened is the default, and its deny `-fno-long-lookaround-dfa` is the axis
 # job that sweeps the same population (the `--list-axes` deny row).
@@ -2373,13 +2405,13 @@ if [ "${#dial_dump_file[@]}" -gt 0 ]; then
 fi
 
 # ============================================================================
-# THE ORACLE CROSS-CHECK — PC-4 (live libpcre2) under -fno-premul-table
+# THE ORACLE CROSS-CHECK — PC-4 (live libpcre2) under the premultiplied-table lever
 # ============================================================================
 
 oracle_verdict="SKIPPED"
 if [ "$SKIP_ORACLE" != "1" ]; then
     echo
-    echo "axes: oracle cross-check — PC-4 (live libpcre2) under -fno-premul-table (bit 15, §2.13, DFA-side and answer-identity; PC-4's own pattern space is capture-free -> pure DFA, so this is the family member it actually exercises)..."
+    echo "axes: oracle cross-check — PC-4 (live libpcre2) under the premultiplied-table lever (pcrec-harness --harness=no-premul-table, internal key x0, §2.13, DFA-side and answer-identity; PC-4's own pattern space is capture-free -> pure DFA, so this is the family member it actually exercises)..."
     PLAINOUT="$WORKDIR/pc4_plain.out"
     "$ROOT_DIR/scripts/watchdog" -l axes-pc4-plain -S axes -s 900 -- \
         env PCREC="$PCREC" CC="$CC" bash "$ROOT_DIR/tests/registry/run_pc4.sh" \
@@ -2389,7 +2421,8 @@ if [ "$SKIP_ORACLE" != "1" ]; then
         oracle_verdict="SKIPPED (libpcre2 runtime absent — see PC4OUT)"
         echo "  $oracle_verdict"
     else
-        # a one-line wrapper: -fno-premul-table PREPENDED, so it lands before
+        # a one-line wrapper: the lever PREPENDED on pcrec-harness
+        # ([FLAG-DEMOTE]: the denial is a test-only lever), so it lands before
         # run_pc4.sh's own -p/-o/--/pattern args regardless of their order —
         # verified live (see this file's header): a `-f` flag composes with
         # anything before `--` in any position. Bounded by "$TIMEOUT_BIN"
@@ -2402,7 +2435,7 @@ if [ "$SKIP_ORACLE" != "1" ]; then
         WRAP="$WORKDIR/pcrec_premuldeny"
         cat > "$WRAP" <<EOF
 #!/bin/sh
-exec "$TIMEOUT_BIN" "$(pcrec_timeout_secs)" "$PCREC" -fno-premul-table "\$@"
+exec "$TIMEOUT_BIN" "$(pcrec_timeout_secs)" "$HARNESS_BIN" --harness=no-premul-table "\$@"
 EOF
         chmod +x "$WRAP"
         DENIEDOUT="$WORKDIR/pc4_denied.out"
@@ -2417,7 +2450,7 @@ EOF
             oracle_verdict="FAIL (plain_rc=$plain_rc denied_rc=$denied_rc — see $PLAINOUT / $DENIEDOUT)"
             fail=1
         else
-            oracle_verdict="OK — both plain and -fno-premul-table PC-4 runs are 0-failure against live libpcre2"
+            oracle_verdict="OK — both plain and --harness=no-premul-table PC-4 runs are 0-failure against live libpcre2"
         fi
         echo "  plain:   rc=$plain_rc"
         echo "  denied:  rc=$denied_rc"

@@ -1,5 +1,6 @@
 # S251 ([OPT-DIAL] design §6.1a, candidate SAB-D3) — `−2` SETS THE
 # [ART-SIZE] LADDER'S BAR AND LEAVES THE THRESHOLD AT ITS DEFAULT.
+# RE-AIMED 2026-12-15 (lane flagbuild, [FLAG-DEMOTE]): the row is designated; the anchor is its `.size_term_threshold` cell.
 # RE-AIMED 2026-10-18 (lane e1, [ENTRY-TABLE] E1): every TUNE_TABLE row gained the three
 # part-layout preset cells (`, 0, 0, 0`, all em-dash); the anchors carry them, same plant.
 #
@@ -46,7 +47,5 @@ SAB_REACH_EXPECT="#define RX_UNROLL_K_WHY \"size-model\"
 #define RX_UNROLL_K_WHY \"default\""
 SAB_REACH_POP="tests/base/d27_nested_min_boundary.rxt|^pattern \(a\{10,20\}\)\{10,50\}$|1"
 SAB_COUNT=1
-SAB_BEFORE='    { PCREC_TUNE_MIN_SIZE,  "min-size",  95,  40000, 0,
-      PCREC_NO_PREMUL_TABLE, 0, 0, 0 },'
-SAB_AFTER='    { PCREC_TUNE_MIN_SIZE,  "min-size",  95,      0, 0,
-      PCREC_NO_PREMUL_TABLE, 0, 0, 0 },   /* SABOTAGE S251: threshold dropped to the sentinel */'
+SAB_BEFORE='.size_term_threshold = 40000,'
+SAB_AFTER='.size_term_threshold = 0 /* SABOTAGE S251: threshold dropped to the sentinel */,'

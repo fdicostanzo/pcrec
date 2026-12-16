@@ -70,6 +70,7 @@ static const char *fd_deny_flag(Ctx *cx, uint64_t bit)
      * constants, which gcc reads as a likely mistake in a boolean context. */
 #define PCREC_AXIS(dm, df, fm, ff, defst)                         \
     if ((uint64_t)(dm) != 0 && (uint64_t)(dm) == bit) return df;
+#define PCREC_XAXIS(n, NAME, lever, defst)   /* internal keys: no public bit */
 #include "core/axes.def"
     return pcrec_sb_fragf(&cx->arena, "0x%llx", (unsigned long long)bit);
 }

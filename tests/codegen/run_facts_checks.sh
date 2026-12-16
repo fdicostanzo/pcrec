@@ -265,19 +265,30 @@ fi
 
 # 4. why-truthfulness, over every deny flag axes.def spells.
 TUNING="$TREE/docs/spec/tuning.md"
-grep -oE '^PCREC_AXIS\([A-Z_0-9]+, *"-fno-[a-z0-9-]+"' "$TREE/src/core/axes.def" |
-    grep -oE '"-fno-[a-z0-9-]+"' | tr -d '"' > "$WORKDIR/denyflags"
+# [FLAG-DEMOTE] (flag_demote_map.md 6.1, rev 2.1 G10) plus every demoted
+# axis's lever (`PCREC_XAXIS` rows), run on pcrec-harness and joined to its
+# tuning.md section by the AXIS NAME (`### 2.N <axis> (internal key x<n>)`).
+{ grep -oE '^PCREC_AXIS\([A-Z_0-9]+, *"-fno-[a-z0-9-]+"' "$TREE/src/core/axes.def" |
+    grep -oE '"-fno-[a-z0-9-]+"' | tr -d '"'
+  grep -oE '^PCREC_XAXIS\( *[0-9]+ *, *[A-Z_0-9]+ *, *"--harness=no-[a-z0-9-]+"' "$TREE/src/core/axes.def" |
+    grep -oE '"--harness=no-[a-z0-9-]+"' | tr -d '"'
+} > "$WORKDIR/denyflags"
+HARN_FW="${PCREC_HARNESS:-$(dirname "$PCREC")/pcrec-harness}"
 nflags="$(wc -l < "$WORKDIR/denyflags" | tr -d ' ')"
 nclaim=0; wbad=""
 while read -r flag; do
     # The flag's own `### 2.N` section, and in it the "Facts emptied" line.
-    want="$(awk -v f="\`$flag\`" '
+    case "$flag" in
+        (--harness=no-*) hkey="${flag#--harness=no-} (internal key"; bin="$HARN_FW" ;;
+        (*) hkey="\`$flag\`"; bin="$PCREC" ;;
+    esac
+    want="$(awk -v f="$hkey" '
         /^### / { insec = (index($0, f) > 0); next }
         insec && /^(<a id="[^"]*"><\/a>\[[^]]*\] )?\*\*Facts emptied\*\*/ {
             line = $0; sub(/^.*\): */, "", line); gsub(/[`.,]/, " ", line); print line }' "$TUNING" |
         tr ' ' '\n' | grep -v '^$' | LC_ALL=C sort -u | tr '\n' ' ')"
     [ -n "$want" ] && nclaim=$((nclaim + 1))
-    if ! "$TIMEOUT_BIN" 120 "$PCREC" --emit-facts "$flag" --pattern "$LISTPAT" > "$WORKDIR/lw" 2> "$WORKDIR/lw.err"; then
+    if ! "$TIMEOUT_BIN" 120 "$bin" --emit-facts "$flag" --pattern "$LISTPAT" > "$WORKDIR/lw" 2> "$WORKDIR/lw.err"; then
         wbad="$wbad $flag: refused ($(head -1 "$WORKDIR/lw.err"));"
         continue
     fi

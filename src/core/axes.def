@@ -54,6 +54,28 @@
  *                 first consumer is a column every existing row has to be
  *                 revisited for.
  *
+ * THE SECOND ROW SHAPE, one line per INTERNAL axis ([FLAG-DEMOTE], D195;
+ * docs/design/flag_demote_map.md 1.1): an axis whose denial is a TEST-ONLY
+ * lever of pcrec-harness, not a public option bit:
+ *
+ *   PCREC_XAXIS(n, NAME, lever, default_state)
+ *
+ *   n             the internal key's index (`x<n>` in `--list-axes`):
+ *                 explicit, dense from 0, never reused.
+ *   NAME          the key's name; `PCREC_XKEY(NAME)` (core/internal.h) is
+ *                 the key, the ADDRESS of this row's `pcrec_xaxis_rows[]`
+ *                 entry, a pointer the compiler refuses to mix with the
+ *                 public `uint64_t` word.
+ *   lever         the lever spelling, "--harness=no-<axis>": its ONE home
+ *                 (the CLI resolver, the listing's `cli_flag` cell and the
+ *                 tests derive from it).
+ *   default_state as for PCREC_AXIS.
+ *
+ * Internal keys have NO bit value: lib/pcrec.h is the home of public bit
+ * values, these rows the one home of internal keys. Every includer defines
+ * BOTH row macros (the `#error` below), so each says what an internal row
+ * means to it; both are `#undef`d at the tail.
+ *
  * WHAT IS NOT A ROW, and each has a reason rather than an omission:
  *   - `PCREC_CASELESS`, `PCREC_EMIT_MAIN`, `PCREC_NO_CAPTURES`,
  *     `PCREC_TRACE` — SEMANTIC flags, not optimization axes. They change
@@ -79,6 +101,10 @@
  * FAMILY the way `lib/pcrec.h`'s own prose groups them, because that is the
  * order a reader looking for "the VM's rung ladder" or "the DFA scan's
  * axes" needs, and bit order is recoverable from the macro. */
+
+#ifndef PCREC_XAXIS
+#error "an includer of core/axes.def defines PCREC_XAXIS too: say what an internal row means to it"
+#endif
 
 #ifndef PCREC_AXIS_DEFAULT_ON
 #define PCREC_AXIS_DEFAULT_ON  1
@@ -127,7 +153,7 @@ PCREC_AXIS(PCREC_NO_PREFILTER_COLLAPSE, "-fno-prefilter-collapse",
  * selection point, addressed independently. */
 PCREC_AXIS(PCREC_NO_ALTCLS_MERGE,  "-fno-altcls-merge",  0, "", PCREC_AXIS_DEFAULT_ON)
 PCREC_AXIS(PCREC_NO_ALTCLS_FACTOR, "-fno-altcls-factor", 0, "", PCREC_AXIS_DEFAULT_ON)
-PCREC_AXIS(PCREC_NO_ALT_ISLAND,    "-fno-alt-island",    0, "", PCREC_AXIS_DEFAULT_ON)
+PCREC_XAXIS(1, ALT_ISLAND, "--harness=no-alt-island", PCREC_AXIS_DEFAULT_ON)
 PCREC_AXIS(PCREC_NO_CLS_FOLD,      "-fno-cls-fold",      0, "", PCREC_AXIS_DEFAULT_ON)
 /* [OPT-LITSCAN] S2a: the VM's literal-run compare, the kit's L2 row there. */
 PCREC_AXIS(PCREC_NO_LIT_RUN,       "-fno-lit-run",       0, "", PCREC_AXIS_DEFAULT_ON)
@@ -165,7 +191,7 @@ PCREC_AXIS(PCREC_NO_HYB_RESEED,   "-fno-hyb-reseed",   0, "", PCREC_AXIS_DEFAULT
  * These six are the ones `--list-axes` reports on its `list`-kind rows,
  * where the deny bit comes straight off `src/gen/emit_dfa.c`'s own live
  * candidate arrays rather than from a hand-written row. */
-PCREC_AXIS(PCREC_NO_PREMUL_TABLE, "-fno-premul-table", 0, "", PCREC_AXIS_DEFAULT_ON)
+PCREC_XAXIS(0, PREMUL_TABLE, "--harness=no-premul-table", PCREC_AXIS_DEFAULT_ON)
 PCREC_AXIS(PCREC_NO_OFFSET_SKIP,  "-fno-offset-skip",  0, "", PCREC_AXIS_DEFAULT_ON)
 /* [OPT-LITSCAN] S1: the run-pinned prefilter rows, which ALSO carry the
  * offset-skip bit above (lib/pcrec.h at both macros). */
@@ -261,6 +287,7 @@ PCREC_AXIS(PCREC_NO_MEMFN_SIMD, "-fno-memfn-simd",
            PCREC_FORCE_MEMFN_SIMD, "-fmemfn-simd", PCREC_AXIS_DEFAULT_OFF)
 
 #undef PCREC_AXIS
+#undef PCREC_XAXIS
 #ifdef PCREC_AXIS_DEF_UNDEF
 #undef PCREC_AXIS_DEFAULT_ON
 #undef PCREC_AXIS_DEFAULT_OFF

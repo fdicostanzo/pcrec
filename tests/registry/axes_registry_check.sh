@@ -94,6 +94,8 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/assoc.sh"   # [MACPORT] HDR_BIT below is string-keyed (C macro names) — bash 3.2 (this box) has no declare -A at all
 
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
+# [FLAG-DEMOTE] the test binary: an internal key's lever is accepted there only
+HARNESS_BIN="${PCREC_HARNESS:-$(dirname "$PCREC")/pcrec-harness}"
 TUNING="${TUNING:-$ROOT_DIR/docs/spec/tuning.md}"
 CLIMAIN="${CLIMAIN:-$ROOT_DIR/cli/main.c}"
 MATCHAPI="${MATCHAPI:-$ROOT_DIR/docs/spec/match_api.md}"
@@ -321,6 +323,43 @@ check_tuning_bit_documented() {
     ok "[$axis/$cand] bit $bit is documented in $TUNING"
 }
 
+# [FLAG-DEMOTE] (D195; docs/design/flag_demote_map.md 2, rev 2.1 G10) THE
+# INTERNAL KEYS, read off src/core/axes.def's TEXT (`PCREC_XAXIS(n, NAME,
+# "lever", ...)`): the independent side of an internal unit on a listing row.
+# A unit's (deny_macro, deny_bit, cli_flag) must equal the row's
+# (`PCREC_XKEY(NAME)`, `x<n>`, lever) exactly (r241 F3's wrong-key shape), its
+# lever must be ACCEPTED by pcrec-harness and REFUSED by the shipped
+# build/pcrec, and tuning.md §2 must carry its "(internal key x<n>)" heading.
+AXES_DEF="$ROOT_DIR/src/core/axes.def"
+XKEY_ROWS="$(sed -nE 's/^PCREC_XAXIS\( *([0-9]+) *, *([A-Z0-9_]+) *, *"([^"]*)".*/\2\t\1\t\3/p' "$AXES_DEF")"
+seen_xkeys=""
+check_xkey_unit() {
+    local macro="$1" xbit="$2" flagtext="$3" axis="$4" cand="$5"
+    local name="${macro#PCREC_XKEY(}"; name="${name%)}"
+    local row; row="$(awk -F'\t' -v n="$name" '$1 == n' <<< "$XKEY_ROWS")"
+    if [ -z "$row" ] || [ "$macro" != "PCREC_XKEY($name)" ]; then
+        bad "[$axis/$cand] dumped internal key '$macro' is no PCREC_XAXIS row of src/core/axes.def"
+        return
+    fi
+    local n lever; n="$(cut -f2 <<< "$row")"; lever="$(cut -f3 <<< "$row")"
+    if [ "$xbit" != "x$n" ] || [ "$flagtext" != "$lever" ]; then
+        bad "[$axis/$cand] internal unit ($macro, $xbit, $flagtext) disagrees with axes.def's row ($macro, x$n, $lever)"
+        return
+    fi
+    seen_xkeys="$seen_xkeys $name"
+    ok "[$axis/$cand] internal key $macro (x$n, $lever) matches src/core/axes.def"
+    if "$TIMEOUT_BIN" 30 "$HARNESS_BIN" "$lever" --count-groups --pattern 'a(b)' >/dev/null 2>&1; then
+        ok "[$axis/$cand] lever '$lever' is accepted by pcrec-harness"
+    else
+        bad "[$axis/$cand] lever '$lever' is advertised by --list-axes but pcrec-harness REFUSES it"
+    fi
+    if grep -qE "^### 2\.[0-9]+ .*\(internal key x$n\)" "$TUNING"; then
+        ok "[$axis/$cand] internal key x$n is documented in $TUNING"
+    else
+        bad "[$axis/$cand] internal key x$n has no '(internal key x$n)' heading in $TUNING §2"
+    fi
+}
+
 seen_dumped_bits=""   # accumulates "N" per bit this dump names, for direction 2
 
 while IFS=$'\x1f' read -r axis order candidate kind stamp_macro stamp_value \
@@ -339,6 +378,10 @@ while IFS=$'\x1f' read -r axis order candidate kind stamp_macro stamp_value \
             bad "[$axis/$candidate] multi-bit deny cells disagree in length: macro '$deny_macro', bit '$deny_bit', flag '$cli_flag'"
         fi
         for i in "${!dm_parts[@]}"; do
+            case "${dm_parts[$i]}" in (PCREC_XKEY\(*)
+                check_xkey_unit "${dm_parts[$i]}" "${db_parts[$i]:-}" "${df_parts[$i]:-}" "$axis" "$candidate"
+                continue ;;
+            esac
             check_macro_bit "${dm_parts[$i]}" "${db_parts[$i]:-}" "$axis" "$candidate"
             seen_dumped_bits="$seen_dumped_bits ${db_parts[$i]:-}"
             [ -n "${df_parts[$i]:-}" ] && check_cli_flag_accepted "${df_parts[$i]}" "$axis" "$candidate"
@@ -346,6 +389,10 @@ while IFS=$'\x1f' read -r axis order candidate kind stamp_macro stamp_value \
         done
         continue
     fi
+    case "$deny_macro" in (PCREC_XKEY\(*)
+        check_xkey_unit "$deny_macro" "$deny_bit" "$cli_flag" "$axis" "$candidate"
+        continue ;;
+    esac
     if [ -n "$deny_macro" ]; then
         check_macro_bit "$deny_macro" "$deny_bit" "$axis" "$candidate"
         seen_dumped_bits="$seen_dumped_bits $deny_bit"
@@ -486,6 +533,31 @@ elif [ -n "$retired_bad" ]; then
 else
     ok "every bit tuning.md §2 retires ($( printf '%s' "$retired_sorted" | tr '\n' ' ' )) is a header alias named on no --list-axes row"
 fi
+# [FLAG-DEMOTE] DIRECTION 2 for the internal keys, and the SHIPPED binary's
+# refusals (r241 F2): every PCREC_XAXIS row is named on some listing row, and
+# build/pcrec refuses BOTH its lever and the public spelling it replaced
+# (`-fno-<axis>`), so no demoted denial is reachable from the shipped CLI.
+n_xkeys=0
+while IFS=$'\t' read -r xname xn xlever; do
+    [ -n "$xname" ] || continue
+    n_xkeys=$((n_xkeys + 1))
+    case " $seen_xkeys " in
+        (*" $xname "*) ok "internal key PCREC_XKEY($xname) (x$xn) is named on a --list-axes row" ;;
+        (*) bad "internal key PCREC_XKEY($xname) (x$xn) is a PCREC_XAXIS row that --list-axes names on no row" ;;
+    esac
+    old="-fno-${xlever#--harness=no-}"
+    for sp in "$xlever" "$old"; do
+        if "$TIMEOUT_BIN" 30 "$PCREC" "$sp" --count-groups --pattern 'a(b)' >/dev/null 2>&1; then
+            bad "the shipped build/pcrec ACCEPTS '$sp', a demoted denial of internal key x$xn (test-only: pcrec-harness only)"
+        else
+            ok "the shipped build/pcrec refuses '$sp' (internal key x$xn)"
+        fi
+    done
+done <<< "$XKEY_ROWS"
+if [ "$n_xkeys" -lt 1 ]; then
+    bad "read ZERO PCREC_XAXIS rows from src/core/axes.def (the extraction broke; K35)"
+fi
+
 if [ -n "$missing_from_dump2" ]; then
     bad "lib/pcrec.h defines PCREC_NO_*/FORCE_* bit(s)$missing_from_dump2 (of bits $hdr_bits_lo-$hdr_bits_hi found in the header) that --list-axes names on no row (an axis landed in the header with no dump coverage — e.g. a new axis's list not yet reached by src/dump/axes_dump.c's predicate table)"
 else

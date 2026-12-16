@@ -205,6 +205,7 @@ static const char *axis_macro_name(uint64_t v)
 #define PCREC_AXIS(dm, df, fm, ff, defst)                 \
     if ((dm) && (uint64_t)(dm) == v) return #dm;          \
     if ((fm) && (uint64_t)(fm) == v) return #fm;
+#define PCREC_XAXIS(n, NAME, lever, defst)   /* internal keys: no public bit */
 #include "core/axes.def"
     return NULL;
 }
@@ -229,12 +230,14 @@ static void axis_cli_flag(uint64_t deny, uint64_t force, char *buf, size_t cap)
         if (!(deny & bit)) continue;
 #define PCREC_AXIS(dm, df, fm, ff, defst)                        \
         if ((dm) && (uint64_t)(dm) == bit) one = df;
+#define PCREC_XAXIS(n, NAME, lever, defst)   /* internal keys: no public bit */
 #include "core/axes.def"
         if (one && n < sizeof d)
             n += (size_t)snprintf(d + n, sizeof d - n, "%s%s", n ? "|" : "", one);
     }
 #define PCREC_AXIS(dm, df, fm, ff, defst)                        \
     if ((fm) && (uint64_t)(fm) == force) f = ff;
+#define PCREC_XAXIS(n, NAME, lever, defst)   /* internal keys: no public bit */
 #include "core/axes.def"
     if (d[0] && f) snprintf(buf, cap, "%s / %s", d, f);
     else if (d[0]) snprintf(buf, cap, "%s", d);
@@ -269,6 +272,35 @@ static void deny_cols(uint64_t v, char *macro, size_t macrocap, char *bit, size_
         }
         if (k < bitcap)
             k += (size_t)snprintf(bit + k, bitcap - k, "%s%u", k ? "|" : "", bit_of(one));
+    }
+}
+
+/* The empty internal key set, for a row that names none. */
+static const PcrecXSet XNONE;
+
+/* Appends `text` to the `|`-joined cell `buf` (a full cell stays as is). */
+static void cell_append(char *buf, size_t cap, const char *text)
+{
+    size_t n = strlen(buf);
+    if (n < cap) snprintf(buf + n, cap - n, "%s%s", n ? "|" : "", text);
+}
+
+/* [FLAG-DEMOTE] appends the INTERNAL keys of `x` to a row's three deny
+ * cells, AFTER its public bits, one unit per key in index order and never
+ * split (docs/spec/registry.md's `|` convention; map 1.4): `deny_macro` the
+ * row's `PCREC_XKEY(NAME)`, `deny_bit` `x<n>`, `cli_flag` its lever cell,
+ * a test-only lever of pcrec-harness. */
+static void xdeny_cols(PcrecXSet x, char *macro, size_t macrocap,
+                       char *bit, size_t bitcap, char *flag, size_t flagcap)
+{
+    PcrecXKey k;
+    for (unsigned i = 0; (k = pcrec_xkey_at(i)) != NULL; i++) {
+        if (!pcrec_xset_has(x, k)) continue;
+        char xb[16];
+        snprintf(xb, sizeof xb, "x%u", k->n);
+        cell_append(macro, macrocap, k->macro);
+        cell_append(bit, bitcap, xb);
+        cell_append(flag, flagcap, k->lever);
     }
 }
 
@@ -307,10 +339,12 @@ static void emit_dfa_list_axis(StrBuf *sb, const char *axis, const char *kind,
     PcrecAxisCand cands[16] = { { 0 } };
     size_t n = get(cands, 16);
     for (size_t i = 0; i < n; i++) {
-        char deny_macro[64], deny_bit[8], flag[96];
+        char deny_macro[64], deny_bit[24], flag[96];
         const char *stamp_macro = stamp_macro_of(axis);
         deny_cols(cands[i].deny, deny_macro, sizeof deny_macro, deny_bit, sizeof deny_bit);
         axis_cli_flag(cands[i].deny, 0, flag, sizeof flag);
+        xdeny_cols(cands[i].xdeny, deny_macro, sizeof deny_macro, deny_bit, sizeof deny_bit,
+                   flag, sizeof flag);
         const char *stamp_value = stamp_macro[0] ? cands[i].name : "";
         axis_row(sb, axis, (int)(i + 1), cands[i].name, kind,
                  stamp_macro, stamp_value,
@@ -436,18 +470,24 @@ typedef struct {
  * fact. */
 static void emit_kind_row(StrBuf *sb, const PredAxis *p, const char *kind, int order,
                           const char *candidate, const char *stamp_value,
-                          uint64_t deny_val, uint64_t force_val,
+                          uint64_t deny_val, PcrecXSet xdeny, uint64_t force_val,
                           const char *cli_flag_lit, const char *applies)
 {
-    char db[8] = "", fb[8] = "", flag[96];
+    char db[24] = "", fb[8] = "", flag[96], dm[64] = "";
     if (deny_val) snprintf(db, sizeof db, "%u", bit_of(deny_val));
     if (force_val) snprintf(fb, sizeof fb, "%u", bit_of(force_val));
+    if (deny_val) {
+        const char *mn = axis_macro_name(deny_val);
+        snprintf(dm, sizeof dm, "%s", mn ? mn : "");
+    }
     axis_cli_flag(deny_val, force_val, flag, sizeof flag);
+    xdeny_cols(xdeny, dm, sizeof dm, db, sizeof db, flag, sizeof flag);
+    const bool bits = deny_val || force_val || pcrec_xset_any(xdeny);
     axis_row(sb, p->axis, order, candidate, kind,
              p->stamp_macro, stamp_value,
-             deny_val ? axis_macro_name(deny_val) : "", db,
+             dm, db,
              force_val ? axis_macro_name(force_val) : "", fb,
-             (deny_val || force_val) ? flag : cli_flag_lit, applies);
+             bits ? flag : cli_flag_lit, applies);
 }
 
 static void emit_pred_row(StrBuf *sb, const PredAxis *p, int order,
@@ -455,8 +495,21 @@ static void emit_pred_row(StrBuf *sb, const PredAxis *p, int order,
                           uint64_t deny_val, uint64_t force_val,
                           const char *cli_flag_lit, const char *applies)
 {
+    const PcrecXSet none = { 0 };
     emit_kind_row(sb, p, "predicate", order, candidate, stamp_value,
-                  deny_val, force_val, cli_flag_lit, applies);
+                  deny_val, none, force_val, cli_flag_lit, applies);
+}
+
+/* [FLAG-DEMOTE] a predicate row denied by an INTERNAL key `xk` (a test-only
+ * lever) rather than a public bit; rendered by the same `emit_kind_row`. */
+static void emit_pred_xrow(StrBuf *sb, const PredAxis *p, int order,
+                           const char *candidate, const char *stamp_value,
+                           PcrecXKey xk, const char *applies)
+{
+    PcrecXSet x = { 0 };
+    pcrec_xset_add(&x, xk);
+    emit_kind_row(sb, p, "predicate", order, candidate, stamp_value,
+                  0, x, 0, "", applies);
 }
 
 /* [DEC-FALLBACK] B6/B7: the three fallback axes (`engine-route`, `size-term`,
@@ -472,7 +525,8 @@ static void emit_fb_axis(StrBuf *sb, const char *axis, const char *stamp)
     PredAxis p = { axis, NULL, stamp, "", 0, NULL, 0, NULL, NULL, NULL };
     const FbList *l;
     for (int i = 0; (l = pcrec_fb_list_row(axis, i)); i++)
-        emit_kind_row(sb, &p, "list", l->order, l->name, l->name, l->deny, l->force, l->cli, l->desc);
+        emit_kind_row(sb, &p, "list", l->order, l->name, l->name, l->deny, XNONE, l->force,
+                      l->cli, l->desc);
 }
 
 /* [DEC-FALLBACK] B7 (Q4(b)): T1 and T2 listed WHOLE, one `list` candidate per
@@ -487,7 +541,7 @@ static void emit_fb_table_axis(StrBuf *sb, const char *axis,
     PredAxis p = { axis, NULL, "", "", 0, NULL, 0, NULL, NULL, NULL };
     FbTabRow r;
     for (int i = 0; row(i, &r); i++)
-        emit_kind_row(sb, &p, "list", i + 1, r.name, "", r.deny, 0, "", r.desc);
+        emit_kind_row(sb, &p, "list", i + 1, r.name, "", r.deny, XNONE, 0, "", r.desc);
 }
 
 /* `--list-axes`' eleven hand-stated VM/engine-selection axis rows — the
@@ -647,8 +701,7 @@ static void emit_predicate_axes(StrBuf *sb)
      * altcls-merge's own comment gives one axis up. */
     {
         PredAxis p = { "alt-island", NULL, "RX_VM_ALT_ISLANDS", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "island", "",
-                     PCREC_NO_ALT_ISLAND, 0, "",
+        emit_pred_xrow(sb, &p, 1, "island", "", PCREC_XKEY(ALT_ISLAND),
                      "per flat alternation on the VM route: the whole subtree's language is a finite set of literal byte strings within the emitter's enumeration budget (a caseless alternation is class-leading by D23 and declines)");
         emit_pred_row(sb, &p, 2, "denied", "",
                      0, 0, "", "always (fallback) — vm_alt's serial resume chain, one frame per untried branch");

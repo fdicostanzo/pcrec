@@ -48,7 +48,7 @@
 # in the time this row had, and what was tried.
 #
 # *** A FINDING, NOT PART OF F1'S OWN CLAIM: `--tune=min-size` DROPS THIS
-# ARTIFACT TO 578,203 B -- A 40% SHRINK, FROM `-fno-premul-table`'s
+# ARTIFACT TO 578,203 B -- A 40% SHRINK, FROM the premultiplied-table denial's
 # UNCONDITIONAL DENIAL AT `-2`. THAT SAME MECHANISM IS WHAT F3 BELOW TURNS
 # INTO A REFUSAL-SET VIOLATION. *** Read F3's header before assuming this
 # row is only about growth.
@@ -115,14 +115,14 @@ n ""
 # rung fixes.
 #
 # THE FIX, measured (build/pcrec, this commit): `compile_driver`'s drop
-# ladder gains a rung that denies `-fno-premul-table` on a DFA-engine
+# ladder gains a rung that denies the premultiplied table on a DFA-engine
 # artifact still refused after the anchored machine (rung 1) is dropped —
 # `src/core/internal.h`'s `SDR_NO_PREMUL`, `src/core/compile.c`'s
 # `premul_eligible` block. All five positions now compile:
 #
 #   --tune=balanced    COMPILES: 453,525 B (both rungs fire — see stamps)
 #   --tune=size        COMPILES: 453,521 B (both rungs fire)
-#   --tune=min-size    COMPILES: 608,196 B (CALLER's own `-fno-premul-table`
+#   --tune=min-size    COMPILES: 608,196 B (CALLER's own premultiplied-table denial
 #                      denial alone is sufficient; NEITHER drop-ladder rung
 #                      fires — `RX_ENGINE_SEL "selected"`, not
 #                      `"size-cap-retry"`; `RX_DFA_MATCH "unwrapped"`, the

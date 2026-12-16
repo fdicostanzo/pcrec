@@ -76,7 +76,7 @@
 # r173b NETS-1), the switch moves the floor to 0, and a floor left above 0
 # loses the EDGE accept the twin reaches at 0 (product_edge.rxt's `bcc`
 # from 1 is that value net, plant S4190);
-# (3) the twin table's INDEXED layout (`-fno-premul-table`: every machine over
+# (3) the twin table's INDEXED layout (`--harness=no-premul-table`: every machine over
 # the premultiplied cap), which no .rxt block compiles (plant V4IX, 635 wrong
 # cells). The by-class row covers that tail's bound arm.
 #
@@ -212,15 +212,15 @@ RESOLVE='
 |abcabc|5|5,6|reverse_state = rx_reverse_twin[reverse_state];|(?<=ab)c+
 |xabc|1|3,4|reverse_state = rx_reverse_twin[reverse_state];|(?<=ab)c+
 |aaabc|2|4,5|reverse_state = rx_reverse_twin[reverse_state];|(?<=ab)c+
--fno-premul-table|abc|2|2,3|RX_DFA_TABLE "indexed"|(?<=ab)c+
--fno-premul-table|aabc|2|3,4|RX_DFA_TABLE "indexed"|(?<=ab)c+
--fno-premul-table|xabc|3|3,4|RX_DFA_TABLE "indexed"|(?<=ab)c+
+--harness=no-premul-table|abc|2|2,3|RX_DFA_TABLE "indexed"|(?<=ab)c+
+--harness=no-premul-table|aabc|2|3,4|RX_DFA_TABLE "indexed"|(?<=ab)c+
+--harness=no-premul-table|xabc|3|3,4|RX_DFA_TABLE "indexed"|(?<=ab)c+
 |ab cd|3|3,5|reverse_floor = 0;|(?<![a-z]{2})\b\w+
 |ab1 cd|4|4,6|reverse_floor = 0;|(?<![a-z]{2})\b\w+
 |cc|0|0,2|rx_reverse_is_accepting_at_edge[reverse_state]|(?<!ab)c+
 |bcc|1|1,3|rx_reverse_is_accepting_at_edge[reverse_state]|(?<!ab)c+
--fno-premul-table|c|0|0,1|rx_reverse_is_accepting_at_edge[|(?<!ab)c+
--fno-premul-table|cc|1|1,2|rx_reverse_is_accepting_at_edge[|(?<!ab)c+
+--harness=no-premul-table|c|0|0,1|rx_reverse_is_accepting_at_edge[|(?<!ab)c+
+--harness=no-premul-table|cc|1|1,2|rx_reverse_is_accepting_at_edge[|(?<!ab)c+
 ||0|0,0|rx_reverse_is_accepting_at_edge[|(?<!ab)c*\z
 '
 # DECLINE (U2e-2 (i), lane u2e2b6; ONE-DECLINE-TABLE since U3 step 1, r175
