@@ -2970,10 +2970,11 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             collapse_reason = fit_cr_of(w->cr, collapse_reason);
             size_drop_rung = fit_sdr_of(w->sdr, size_drop_rung);
             if (w->comp == FIT_COMP_OFF) comp_state = COMP_OFF;
-            {
-                const PcrecDenyWrite dw = { w->flags_or, w->xdeny_or };
-                pcrec_deny_write_apply(&defo.flags, &xdeny, dw);
-            }
+            /* A compound literal, not a named local: a named automatic here
+             * sits in the FAIL setjmp's frame, and gcc's -Wclobbered flags it
+             * (the -DPCREC_NO_* reference builds are warning-clean, R-5). */
+            pcrec_deny_write_apply(&defo.flags, &xdeny,
+                                   (PcrecDenyWrite){ w->flags_or, w->xdeny_or });
             const bool restart_term = w->restart;
             fit_record(rung, fit_seq_rows, fit_seq_cells, &fit_nseq, &fit_fired);
             if (restart_term) {

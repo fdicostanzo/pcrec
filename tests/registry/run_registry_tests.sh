@@ -743,9 +743,14 @@ axesn="$(grep -c '^PASS: ' "$AXESOUT" || true)"
 # 3 checks (macro/bit, cli flag RUN on build/pcrec, tuning.md `(bit 58)`
 # heading); the `harness-only:` arm is retired with its one producer (-1).
 # Measured: 251 PASS, 0 failed.
-if [ "$axesn" -ne 251 ]; then
+# 251 -> 281 at [FLAG-DEMOTE] C1-C3 (lane flagbuild/flagbuild2, 2026-12-15,
+# D195): each demoted axis's row is now an internal key (x0..x9, 10 keys),
+# 3 checks each (key in the --list-axes xrow, the lever RUN on
+# pcrec-harness, the shipped compiler REFUSES it). Measured on C3's build:
+# 281 PASS, 0 failed. Later batches move it by 3 per key.
+if [ "$axesn" -ne 281 ]; then
     if grep -q "^checks failed: 0" "$AXESOUT"; then
-        echo "registry: axes_registry_check COVERAGE CHANGED — $axesn passing checks, expected 251." >&2
+        echo "registry: axes_registry_check COVERAGE CHANGED — $axesn passing checks, expected 281." >&2
         echo "registry:   if you added or removed axes/checks on purpose, update this number" >&2
         echo "registry:   in the same commit; if not, coverage was removed" >&2
     else
