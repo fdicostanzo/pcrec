@@ -709,11 +709,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   ruling: owner 2026-12-15 "flip-build-go" (D212 add. 1): census now on today's population; a STOP is revisited with predicate-shaped patterns (the predicate manager's review + the drafts' worked examples) before it stands; [CHECKERS] toward intersection (and perhaps conditions) comes before further optimization work
 - [UTF8-RATE] STATE:started — a UTF-8 byte-rate table for `-e utf8` (lead bytes carry their block's mass), census first
   filed: 2026-12-13 owner (D206 add. 5: "we file the utf fix as an item concerning the need for utf tables with the census"), from K189 (`(?<=é)x` scans 0xC3, x4.1)
-  status (2026-12-15): census u8census (2026-12-14): ~500 utf8 compiles move on UTF-8 mass, ~2,000 if any rate is served; repertoire tables leave K189 unfixed. Rules lane u8rules launched (owner go)
-  next: u8rules (report only): generic structural rules + the PATTERN-EVIDENCE rule (a pattern's non-ASCII chars mark their bytes common), K189 check, movers vs today/repertoire/with-without, sensitivity to the non-ASCII share; then the owner
+  status (2026-12-15): u8rules + u8ana (lane/u8ana caee63ea7): over all 331 Unicode blocks, bad (a shared lead byte scanned) today 331, repertoire 161, lead-byte rule 16 at 2/10% and 0 at 30%, + pattern rule 0; owner chose the FIXED table at 30%
+  next: lane u8bench: the variety of fixed UTF-8 tables as analysis files (no build change), checked to reproduce the prototype's choices; then the bench runs them (inbox item, owner's ask: unintended changes); then the table's design (ship, re-pin, timing)
   refs: K189; docs/dev/lanes/u3untri_report.md; K105; D157; [CHECKERS]
   ruling: owner 2026-12-15 (after u8rules partial): "Let's be careful we aren't basing that on what we happen to be currently testing. It should be based on all utf, whatever that means": the analysis checks every Unicode block/script with generated witnesses, per-block results
   ruling: owner 2026-12-15 utf8-weighting: not a bug but missing/bad data; the bench stays generic (accept some losses; users can analyze their own text, --analysis); structure goes to the kit only through the frequency table (no new interface); "We have the pattern, can we just use that to fudge the generic table? Use one of the optimization flags you freed up to turn it off but based on the pattern, fudge structural bytes"; "Go" (internal key first; a public deny bit if it ships as default)
+  ruling: owner 2026-12-15 utf8-table-form: "fixed table 30%. Since its almost a config change, perhaps we get bench to run the utf with a variety of fixed utf freq tables. I'm curious if there are unintended changes" (the pattern rule is not built)
 
 
 - [CLASS-RUN-SKIP] STATE:started — one stay-set skip for every walker, a kit site (R-54)
