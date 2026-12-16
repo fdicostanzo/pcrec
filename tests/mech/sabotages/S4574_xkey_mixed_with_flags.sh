@@ -7,6 +7,7 @@ SAB_SUITES='core'
 SAB_DESC='an internal key read as a public flags bit (flags & xdeny): the types refuse the mix at build time'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4574.'
 SAB_EXPECT=BUILD-REFUSED
+SAB_REFUSAL_RE='invalid operands to binary &.*PcrecXSet'
 SAB_COUNT=1
 SAB_BEFORE='    if (pcrec_cx_xhas(v->cx, PCREC_XKEY(ALT_ISLAND))) return false;'
 SAB_AFTER='    if (v->cx->opt->flags & v->cx->xdeny) return false;   /* SABOTAGE S4574 */'

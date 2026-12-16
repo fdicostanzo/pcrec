@@ -103,7 +103,7 @@
  * axes" needs, and bit order is recoverable from the macro. */
 
 #ifndef PCREC_XAXIS
-#error "an includer of core/axes.def defines PCREC_XAXIS too: say what an internal row means to it"
+#error "an includer of core/axes.def must define PCREC_XAXIS too: say what an internal row means to it"
 #endif
 
 #ifndef PCREC_AXIS_DEFAULT_ON

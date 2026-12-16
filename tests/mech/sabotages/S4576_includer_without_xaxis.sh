@@ -7,6 +7,7 @@ SAB_SUITES='core'
 SAB_DESC='a non-first axes.def includer omits its PCREC_XAXIS definition: the #error in axes.def refuses the build'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4576.'
 SAB_EXPECT=BUILD-REFUSED
+SAB_REFUSAL_RE='error: #error "an includer of core/axes.def must define'
 SAB_COUNT=1
 SAB_BEFORE='    if ((fm) && (uint64_t)(fm) == force) f = ff;
 #define PCREC_XAXIS(n, NAME, lever, defst)   /* internal keys: no public bit */'

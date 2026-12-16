@@ -8,6 +8,7 @@ SAB_SUITES='harness'
 SAB_DESC='PCREC_PREFIX_K_MAX 24 -> 33: the prefilter'"'"'s walked offsets would be stated past pcrec'"'"'s non-cover statement bound; the build refuses'
 SAB_DOC_FIGURE='Expected BUILD-REFUSED (the assertion text "the k-set walk'"'"'s depth lies within pcrec'"'"'s non-cover statement bounds"); the measured figure is the cloud mech run owed after lane covs2b.'
 SAB_EXPECT=BUILD-REFUSED
+SAB_REFUSAL_RE='static assertion failed: "the k-set walk'
 SAB_COUNT=1
 SAB_BEFORE='PCREC_LIMIT(PCREC_PREFIX_K_MAX, 24,'
 SAB_AFTER='PCREC_LIMIT(PCREC_PREFIX_K_MAX, 33, /* SABOTAGE S3262 */'

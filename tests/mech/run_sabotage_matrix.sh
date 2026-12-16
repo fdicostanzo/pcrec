@@ -59,6 +59,9 @@
 #                     PRINTED whether it passes or fails. The regex is
 #                     everything between the FIRST and the LAST `|`, so an
 #                     ERE alternation inside it needs no escaping.
+#   SAB_REFUSAL_RE    REQUIRED for SAB_EXPECT=BUILD-REFUSED (forbidden otherwise): an ERE the
+#                     failed build's log must match -- the guard that MUST refuse, so a plant
+#                     refused by some other error reads UNDETECTED (r245 F13).
 #   SAB_REQUIRE       space-separated instrument requirements; the vocabulary
 #                     is CLOSED and today holds exactly `asan`.
 #
@@ -1529,6 +1532,7 @@ run_one() {
         SAB_REACH_EXPECT=""
         SAB_REACH_POP=""
         SAB_REQUIRE=""
+        SAB_REFUSAL_RE=""
         SAB_EXPECT_REASON=""
         SAB_CATCH_OPTIONAL=""
         SAB_FAMILY=""
@@ -1550,6 +1554,19 @@ run_one() {
                      "DETECTED, UNDETECTED, UNREACHED, BUILD-REFUSED or COMPILE-CATCH (got '$SAB_EXPECT')" >&2
                 exit 2 ;;
         esac
+        # [r245 F13] A BUILD-REFUSED row names WHICH guard refuses: the build
+        # log must match SAB_REFUSAL_RE (an ERE), else a plant refused by some
+        # OTHER error (an implicit declaration, a compiler-version warning
+        # turned error) would read DETECTED while its own guard is dead.
+        if [ "${SAB_EXPECT:-DETECTED}" = "BUILD-REFUSED" ] && [ -z "$SAB_REFUSAL_RE" ]; then
+            echo "FATAL[$(basename "$sab_path")]: SAB_EXPECT=BUILD-REFUSED needs SAB_REFUSAL_RE" \
+                 "(the build-log ERE naming the guard that must refuse)" >&2
+            exit 2
+        fi
+        if [ "${SAB_EXPECT:-DETECTED}" != "BUILD-REFUSED" ] && [ -n "$SAB_REFUSAL_RE" ]; then
+            echo "FATAL[$(basename "$sab_path")]: SAB_REFUSAL_RE is set but SAB_EXPECT is not BUILD-REFUSED" >&2
+            exit 2
+        fi
         # ---- [MECH-REACH] THE REACH FIELDS, VALIDATED BEFORE ANYTHING RUNS --
         # Same rule the suite vocabulary and SAB_EXPECT already hold: a field
         # that is half-written must be a FATAL, never a silent fall-back,
@@ -1984,7 +2001,13 @@ run_one() {
             # time). Any other expectation keeps the ANOMALY reading -- an
             # unbuildable tree measures nothing.
             if [ "${SAB_EXPECT:-DETECTED}" = "BUILD-REFUSED" ]; then
-                printf '%s\t%s\t%s\t%s\tbuild-refused\tDETECTED (build refused, EXPECTED -- see %s)\n' \
+                if ! grep -Eq -- "$SAB_REFUSAL_RE" "$work/build.log"; then
+                    printf '%s\t%s\t%s\t%s\tbuild-refused-other\t**UNDETECTED -- THE BUILD FAILED BUT NOT WITH THE DECLARED GUARD (SAB_REFUSAL_RE=%s; see %s)** ***UNEXPECTED***\n' \
+                        "$SAB_ID" "$SAB_FILE" "$SAB_DESC" "$SAB_SUITES" "$SAB_REFUSAL_RE" "$work/build.log"
+                    [ "$KEEP" = "1" ] || rm -rf "$work"
+                    exit 0
+                fi
+                printf '%s\t%s\t%s\t%s\tbuild-refused\tDETECTED (build refused by the declared guard, EXPECTED -- see %s)\n' \
                     "$SAB_ID" "$SAB_FILE" "$SAB_DESC" "$SAB_SUITES" "$work/build.log"
                 [ "$KEEP" = "1" ] || rm -rf "$work"
                 exit 0

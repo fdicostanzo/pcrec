@@ -13,6 +13,7 @@ SAB_SUITES="harness"
 SAB_DESC='ctxfn.def writes the \z row'\''s class as CONTEXT where its grid derives PIN_END'
 SAB_DOC_FIGURE='OWED (lane ctxp2e): by hand 2026-10-20, the build refuses (static assertion: SUBJECT_END written CONTEXT, grid derives PIN_END)'
 SAB_EXPECT='BUILD-REFUSED'
+SAB_REFUSAL_RE='static assertion failed: "ctxfn.def row SUBJECT_END'
 SAB_COUNT='1'
 SAB_BEFORE='          PIN_END, VMCTX_END, NULL, false,'
 SAB_AFTER='          CONTEXT, VMCTX_END, NULL, false,   /* SABOTAGE S1186 */'
