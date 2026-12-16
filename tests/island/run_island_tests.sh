@@ -30,7 +30,6 @@ export LC_ALL=C
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
-HARNESS_BIN="${PCREC_HARNESS:-$(dirname "$PCREC")/pcrec-harness}"
 . "${ROOT_DIR}/tests/lib/gen_timeout.sh"  # [K37] pcrec_run
 
 WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/island.XXXXXX")"
@@ -43,8 +42,7 @@ bad() { echo "FAIL: $1" >&2; fail=$((fail + 1)); }
 
 gen() {   # gen <out> <pattern> [args...]
     local out="$1" pat="$2"; shift 2
-    local bin="$PCREC"; case " $* " in *" --harness="*) bin="$HARNESS_BIN";; esac
-    pcrec_run "$bin" -p rx --engine=vm "$@" -o "$WORKDIR/$out.c" --pattern "$pat" \
+    pcrec_run "$PCREC" -p rx --engine=vm "$@" -o "$WORKDIR/$out.c" --pattern "$pat" \
         >/dev/null 2>"$WORKDIR/$out.err"
 }
 
@@ -322,7 +320,7 @@ for k in 4 6 8 10 12 14; do
     pat="$(mkpat "$k")"
     on_ok=1; off_ok=1
     pcrec_run "$PCREC" -p rx -o "$WORKDIR/lad_on.c"  --pattern "$pat" >/dev/null 2>&1 || on_ok=0
-    pcrec_run "$HARNESS_BIN" -p rx --harness=no-alt-island -o "$WORKDIR/lad_off.c" --pattern "$pat" >/dev/null 2>&1 || off_ok=0
+    pcrec_run "$PCREC" -p rx --harness=no-alt-island -o "$WORKDIR/lad_off.c" --pattern "$pat" >/dev/null 2>&1 || off_ok=0
     if [ "$off_ok" = "1" ] && [ "$on_ok" = "0" ]; then
         bad "REFUSAL IDENTITY: k=$k is REFUSED with the island and ACCEPTED under --harness=no-alt-island. An optimization axis must never narrow what pcrec accepts — this is the regression the size rule exists to prevent"
         refusal_bad=$((refusal_bad + 1))
@@ -422,7 +420,7 @@ for arm in on off; do
     # chain ever runs, so the divergence this block exists to witness
     # cannot occur ([MECH-REACH]).
     # shellcheck disable=SC2086
-    pcrec_run "$HARNESS_BIN" -p rx --engine=vm $fl -o "$d/gen.c" --pattern "$BUDGET_PAT" >/dev/null 2>&1         || { bad "the budget witness did not compile ($arm)"; bud_ok=0; break; }
+    pcrec_run "$PCREC" -p rx --engine=vm $fl -o "$d/gen.c" --pattern "$BUDGET_PAT" >/dev/null 2>&1         || { bad "the budget witness did not compile ($arm)"; bud_ok=0; break; }
 
     cp "$WORKDIR/bdrv.c" "$d/bdrv.c"
     if ! "${CC:-gcc}" -O1 -w -std=gnu11 -I"$d" -o "$d/t" "$d/bdrv.c" "$d/gen.c" 2>"$d/cc.err"; then bad "the budget witness driver did not build ($arm): $(head -2 "$d/cc.err" | tr '\n' ' ')"; bud_ok=0; break; fi
@@ -539,7 +537,7 @@ for N in 260 300 340; do
     # shellcheck disable=SC2086
     pcrec_run "$PCREC" -p rx --engine=vm $NOOWN -o "$WORKDIR/cap_on.c"  --pattern "$pat" >/dev/null 2>"$WORKDIR/cap_on.err" || on_ok=0
     # shellcheck disable=SC2086
-    pcrec_run "$HARNESS_BIN" -p rx --engine=vm $NOOWN --harness=no-alt-island -o "$WORKDIR/cap_off.c" --pattern "$pat" >/dev/null 2>&1 || off_ok=0
+    pcrec_run "$PCREC" -p rx --engine=vm $NOOWN --harness=no-alt-island -o "$WORKDIR/cap_off.c" --pattern "$pat" >/dev/null 2>&1 || off_ok=0
     if [ "$off_ok" = "1" ] && [ "$on_ok" = "0" ]; then
         bad "CAP GUARD: the N=$N rung is REFUSED with the island and ACCEPTED under --harness=no-alt-island. Its islands cross PCREC_MAX_VM_EMIT_CODE_BYTES where the chain does not, and neither the guard nor the drop-islands retry caught it (K139)"
         cap_bad=$((cap_bad + 1))
@@ -549,7 +547,7 @@ for N in 260 300 340; do
         # retried without islands (the row); either way it IS the chain's.
         # A rung whose islands fit (N=260 since the owner) keeps them.
         # shellcheck disable=SC2086,SC2046
-        if ! pcrec_run "$HARNESS_BIN" -p rx --engine=vm $NOOWN --harness=no-alt-island $(chain_extra "$WORKDIR/cap_on.err") \
+        if ! pcrec_run "$PCREC" -p rx --engine=vm $NOOWN --harness=no-alt-island $(chain_extra "$WORKDIR/cap_on.err") \
                  -o "$WORKDIR/cap_off.c" --pattern "$pat" >/dev/null 2>&1 ||
            ! diff <(grep -v '^#include "' "$WORKDIR/cap_on.c") \
                   <(grep -v '^#include "' "$WORKDIR/cap_off.c") >/dev/null; then
@@ -582,7 +580,7 @@ elif ! grep -q "dropped the VM's alternation islands" "$WORKDIR/rr_on.err"; then
 elif ! grep -q '^#define RX_VM_ALT_ISLANDS 0$' "$WORKDIR/rr_on.c"; then
     bad "RETRY: after the drop-islands note the artifact still stamps an island"
 # shellcheck disable=SC2046
-elif ! pcrec_run "$HARNESS_BIN" -p rx --engine=vm --harness=no-alt-island $(chain_extra "$WORKDIR/rr_on.err") -o "$WORKDIR/rr_off.c" --pattern "$pat" >/dev/null 2>&1 ||
+elif ! pcrec_run "$PCREC" -p rx --engine=vm --harness=no-alt-island $(chain_extra "$WORKDIR/rr_on.err") -o "$WORKDIR/rr_off.c" --pattern "$pat" >/dev/null 2>&1 ||
      ! diff <(grep -v '^#include "' "$WORKDIR/rr_on.c") <(grep -v '^#include "' "$WORKDIR/rr_off.c") >/dev/null; then
     bad "RETRY: the drop-islands artifact differs from the caller's own --harness=no-alt-island one (or that build refused)"
 else

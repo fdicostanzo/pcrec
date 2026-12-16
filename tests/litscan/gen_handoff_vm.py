@@ -21,7 +21,7 @@ on the decoy `a` run exhaust the step budget under `-fno-req-handoff` (it
 gives up, `PCREC_ERR_STEPS`), and with the handoff the whole run's first
 hit, less K = 20, starts the loop past them, so it answers libpcre2's
 (unbounded) answer. (reqvm0's own `(a?){12}a{12}xyz` also gives up inside
-the matching attempt under `-fno-length-prune`, so it would move that axis
+the matching attempt under `--harness=no-length-prune`, so it would move that axis
 too; this one moves only `-fno-req-handoff` and the two denies that remove
 the pre-check, `-fno-req-byte` and `-fno-req-run`, measured.) The corpus cells are that
 answer; the deny arm's give-ups are run_axes.sh's GIVEUP1 manifest entries

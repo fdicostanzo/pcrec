@@ -2230,7 +2230,6 @@ ROWS
 # demoted axes' `--harness=no-` lever cells (run on pcrec-harness): a
 # demotion moves a spelling between the two families, never out of the sweep,
 # so the floor counts both (51 = 49 + 2 at C1).
-HARN6B="${PCREC_HARNESS:-$(dirname "$PCREC")/pcrec-harness}"
 REG_FLAGS="$(pcrec_run "$PCREC" --list-axes 2>/dev/null | grep -v '^#' | awk -F'\t' '$11 != "" {print $11}' \
              | sed 's# / #\n#g; s#|#\n#g' | grep -E '^(-f|--harness=no-)' | LC_ALL=C sort -u)"
 n_reg=$(printf '%s\n' "$REG_FLAGS" | grep -c .)
@@ -2252,10 +2251,8 @@ for enc in byte utf8; do
     moved=0; held=0; kept_seen=0
     for f in $REG_FLAGS; do
         d="$WORKDIR/s6b_deny_${enc}_$RANDOM.c"
-        case "$f" in
-            (--harness=*) PCREC="$HARN6B" emit "$d" "$w" -e "$enc" "$f" ;;
-            (*) emit "$d" "$w" -e "$enc" "$f" ;;
-        esac
+        # a lever cell runs on pcrec-harness: pcrec_run's lever rule
+        emit "$d" "$w" -e "$enc" "$f"
         if [ $? -ne 0 ]; then
             [ "$f" = -fprefilter ] && [ "$w" = abc ] && continue
             bad "[6b] $w -e $enc $f: refused"; continue

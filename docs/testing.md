@@ -443,7 +443,7 @@ wave's history), and stage 2 adds three callees holding a backreference
 (fixed, varying, unbounded). Measured at stage 2 (2026-12-01): 1,406 patterns,
 20,108 cells, 20,108 agree, 0 pcrec-refuses, 492 both-refuse, 0 pcrec-only.
 
-**[ENG-BREP] (2026-08-16) — the D45 positive control needed `-fno-revdet`, and
+**[ENG-BREP] (2026-08-16) — the D45 positive control needed `--harness=no-revdet`, and
 that is D46's own scenario reached from the outside.** `run_gen_timeout_tests.sh`
 proves the compile budget FIRES by compiling a real artifact that must exceed
 it, and the artifact it used was `((a)|b){0,64}c` — slow because the VM emitter
@@ -461,13 +461,13 @@ apply to the three deny-family sections below.**
 
 MINIMUM-REMAINING-LENGTH pruning (K23's fix, D51 ruling 1) is NOT A RUNG. It
 is a bound emitted ON whichever rung a quantifier already took, so
-`-fno-length-prune` changes no rung, no slot and no capacity, and a denied
+`--harness=no-length-prune` changes no rung, no slot and no capacity, and a denied
 artifact is byte-for-byte the one pcrec emitted before MRL existed —
 `run_mrl_tests.sh` asserts exactly that over every pattern in the tree (701 of
 944 compilable ones carry no bound and are byte-identical). That is the
 strongest form of "the denied build is the ground truth" available in this
 project. It is also why the DENIAL LEAVES NO TRACE, including in the stamps:
-`<PREFIX>_VM_PRUNE_CEILING` reads `"none"` under `-fno-length-prune`, exactly
+`<PREFIX>_VM_PRUNE_CEILING` reads `"none"` under `--harness=no-length-prune`, exactly
 as it does for a bound-free pattern, because a stamp announcing the denial
 would destroy the byte-identity property it is there to support. The do-or-die
 is asserted by the ABSENCE of a bound in the artifact.
@@ -544,7 +544,7 @@ the measured fail counts).
 **[ENG-BREP] (2026-08-16) — an eleventh section, `test-rungselect`.** The
 REVERSE-DETERMINISTIC rung's suite, the same three-part shape as
 `test-possessify` one rung down the ladder, and everything said below about that
-section applies here with `-fno-revdet` in place of `-fno-possessify`. Two
+section applies here with `--harness=no-revdet` in place of `-fno-possessify`. Two
 things are specific to it and worth knowing before reading a failure.
 
 **Denying this rung falls to LITERAL REPLICATION, which is the ground truth in
@@ -3922,7 +3922,7 @@ to the spec->dump sweep, neither a gap: `RX_DFA_TABLE`'s `"mixed"`/
 machine's own per-machine choice, never a value this dump's per-machine
 `table` axis could select on its own; three of the nine bit constants
 (`_RUNG_CURSOR`/`_FRAMES_BOUNDED`/`_FRAMES_UNBOUNDED`) have no individual
-`-fno-*` deny flag at all (only `-fno-revdet`/`-fno-counter` address a
+`-fno-*` deny flag at all (only `--harness=no-revdet`/`--harness=no-counter` address a
 rung of their own — `src/gen/CLAUDE.md`'s `[ENG-BREP]` rung-ladder
 section), so no axis in this dump can ever carry them.
 
@@ -3945,7 +3945,7 @@ no subject sweep).
 
 **Sabotage validation** (2026-08-28, scratchpad only, never committed),
 one per direction — three at the check's landing, a fourth from [OPT-K]:
-- A scratch copy of `tuning.md` with `-fno-counter`'s `(bit 6)` heading
+- A scratch copy of `tuning.md` with `--harness=no-counter`'s `(bit 6)` heading
   deleted, run via `TUNING=<scratch> bash tests/registry/
   axes_registry_check.sh`, fires exactly one named failure —
   `[counter/counter] bit 6 has no '(bit 6)' heading anywhere in
@@ -4101,7 +4101,7 @@ never documented as possible, always a failure).
 `run_axes.sh` does the axis-specific half: `REFUSAL_PATTERN` is a per-flag
 substring lookup — verified live against the shipped `pcrec_ctx_fail` text, never
 guessed — that decides whether a REFUSED case names THIS axis's own
-documented limit (`"would replicate its body"` for `-fno-counter`'s
+documented limit (`"would replicate its body"` for `--harness=no-counter`'s
 replication cap; `"-fprefilter requires the VM engine"` for `-fprefilter`'s
 force-refusal; `"requires the VM engine"`, the shared phrasing every
 `select_engine.c` do-or-die refusal under `--engine=dfa` uses, for the
@@ -4118,8 +4118,8 @@ uses, so an axis with no entry treats any refusal as worth investigating.
 
 | axis | shape | reclassified as |
 |---|---|---|
-| `-fno-counter` | 228 LOST, all `tests/counterk/counterk.rxt` (the above-replication-cap patterns, `docs/spec/tuning.md` §2.3: "the cap is what refuses it") | REFUSED-DOCUMENTED |
-| `-fno-length-prune` | 24 MISMATCH, all axis `trc=124` (the K23 ambiguous-decomposition patterns are intractable without pruning) | BUDGET |
+| `--harness=no-counter` | 228 LOST, all `tests/counterk/counterk.rxt` (the above-replication-cap patterns, `docs/spec/tuning.md` §2.3: "the cap is what refuses it") | REFUSED-DOCUMENTED |
+| `--harness=no-length-prune` | 24 MISMATCH, all axis `trc=124` (the K23 ambiguous-decomposition patterns are intractable without pruning) | BUDGET |
 | `-fno-prefilter` | 2 MISMATCH, same `trc=124` shape on the same K23 patterns | BUDGET |
 | `-fprefilter` | 13,242 LOST (the documented force-refusal on every DFA-selected pattern) + 2 MISMATCH in `tests/harness/giveup.rxt` (default gives up steps/frames, the forced prefilter answers nomatch) | REFUSED-DOCUMENTED + BUDGET |
 

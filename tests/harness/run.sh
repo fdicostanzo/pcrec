@@ -124,7 +124,7 @@
 #              refused this pattern, here is why" apart from "this case's
 #              key is silently absent" — indistinguishable from any other
 #              cause of absence, which is exactly what let a documented,
-#              expected refusal population (e.g. -fno-counter's replication
+#              expected refusal population (e.g. --harness=no-counter's replication
 #              cap) read as an undifferentiated, unexplained LOST count. A
 #              THIRD producer ([PFFIX], `dump_ccfail`): a case whose block's
 #              GENERATED C fails to compile or link under $CC writes a line

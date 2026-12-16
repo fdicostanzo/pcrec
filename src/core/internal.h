@@ -851,8 +851,7 @@ static inline uint64_t pcrec_flags_without(uint64_t flags, uint64_t key)
  * it parses from lib/pcrec.h (two writings, compared). */
 #define PCREC_FLAGS_KNOWN \
     (PCREC_CASELESS | PCREC_EMIT_MAIN | PCREC_NO_CAPTURES | PCREC_TRACE | \
-     PCREC_NO_POSSESSIFY | PCREC_NO_REVDET | PCREC_NO_COUNTER | \
-     PCREC_NO_LENGTH_PRUNE | PCREC_NO_PREFILTER | PCREC_FORCE_PREFILTER | \
+     PCREC_NO_POSSESSIFY | PCREC_NO_PREFILTER | PCREC_FORCE_PREFILTER | \
      PCREC_NO_ALTCLS_MERGE | PCREC_NO_ALTCLS_FACTOR | \
      PCREC_NO_ATOMIC_DISCHARGE | PCREC_NO_SPLICE_CALLS | \
      PCREC_NO_TIERED_ENTRY | PCREC_NO_OFFSET_SKIP | PCREC_NO_ANCHORED_DFA | \
@@ -864,7 +863,7 @@ static inline uint64_t pcrec_flags_without(uint64_t flags, uint64_t key)
      PCREC_NO_RUN_PREFILTER | PCREC_NO_LIT_RUN | PCREC_UCP | \
      PCREC_NO_CTX_NODE | PCREC_NO_CLS_KIT | PCREC_NO_HYB_RESEED | \
      PCREC_NO_CLS_PACK | PCREC_FORCE_UTF_CHECK | PCREC_FORCE_STARTPOS_ALIGN | \
-     PCREC_SIZE_CAP_REFUSE | PCREC_NO_VIEW_EDGE | PCREC_NO_RUN_OVERLAP | \
+     PCREC_SIZE_CAP_REFUSE | PCREC_NO_RUN_OVERLAP | \
      PCREC_NO_REQ_RUN_FOLD | PCREC_NO_REQ_SET_LEAD | PCREC_NO_REQ_HANDOFF | \
      PCREC_NO_START_SET | PCREC_NO_MEMFN_SIMD | PCREC_FORCE_MEMFN_SIMD | \
      PCREC_NO_POSS_CTX_FOLLOW | PCREC_NO_POSS_BREF_FIRST | PCREC_NO_REV_END | \
@@ -2031,7 +2030,7 @@ struct Ast {
              * emitted machinery and never what the quantifier matches, so every
              * consumer other than src/gen/emit_vm.c ignores it. The arena zeroes, so a
              * node nothing analysed keeps its machinery, which is what makes
-             * `-fno-revdet` byte-identity-safe. */
+             * `--harness=no-revdet` byte-identity-safe. */
             const Ast  *revbody;
             /* [INLINE-C] 1b THE QUANTIFIER'S PATTERN OFFSET, its blame byte
              * (`p_rep`'s `cx->pos - 1`: the `*`, `+` or `?`, or a brace

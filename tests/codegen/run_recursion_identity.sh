@@ -288,7 +288,6 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
-HARNESS_BIN="${PCREC_HARNESS:-$(dirname "$PCREC")/pcrec-harness}"
 . "${ROOT_DIR}/tests/lib/gen_timeout.sh"  # [K37] pcrec_run
 . "$ROOT_DIR/tests/lib/lib_srcs.sh"   # [MEMFN] R4a: the library's source list (src/ + memfn/src/)
 . "$ROOT_DIR/tests/lib/cc_resolve.sh"   # [MACPORT] resolves a real GNU gcc when bare gcc is Apple clang
@@ -1502,7 +1501,7 @@ gen_d() { "$ABASE" --features all -p rx -fcomments $2 -o - --pattern "$1" 2>/dev
 # artifact would read green. Denying the axis and getting the PINNED bytes back
 # is what says the movement is the island's and nothing else's.
 # shellcheck disable=SC2086
-gen_noisl() { pcrec_run "$HARNESS_BIN" --features all -p rx -fcomments $2 --harness=no-alt-island -o - --pattern "$1" 2>/dev/null; }
+gen_noisl() { pcrec_run "$PCREC" --features all -p rx -fcomments $2 --harness=no-alt-island -o - --pattern "$1" 2>/dev/null; }
 # [FORM-CHAR] THE FIFTH AND SIXTH BUILDS, the fold axis's own copies of the
 # island's shape one paragraph up: the SUBJECT compiler with the ascii-fold
 # class test denied, and with BOTH region-moving deny axes denied for the
@@ -1513,7 +1512,7 @@ gen_noisl() { pcrec_run "$HARNESS_BIN" --features all -p rx -fcomments $2 --harn
 # shellcheck disable=SC2086
 gen_nofold() { pcrec_run "$PCREC" --features all -p rx -fcomments $2 -fno-cls-fold -o - --pattern "$1" 2>/dev/null; }
 # shellcheck disable=SC2086
-gen_denyboth() { pcrec_run "$HARNESS_BIN" --features all -p rx -fcomments $2 --harness=no-alt-island -fno-cls-fold -o - --pattern "$1" 2>/dev/null; }
+gen_denyboth() { pcrec_run "$PCREC" --features all -p rx -fcomments $2 --harness=no-alt-island -fno-cls-fold -o - --pattern "$1" 2>/dev/null; }
 # [OPT-LITSCAN] S2a THE THIRD REGION-MOVING AXIS, -fno-lit-run, and the
 # general form the two above are special cases of: the subject compiler with
 # EXACTLY the deny flags in $3 (the stamped axes, see the excuse below).

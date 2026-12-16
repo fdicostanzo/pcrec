@@ -98,7 +98,7 @@
 <a id="s3-1-2"></a>
 #### 3.1.2 `prune-ceiling`
 
-<a id="s3-1-2-p1"></a>[3.1.2¶1] `prune-ceiling` uses the same three words as the artifact's own `<PREFIX>_VM_PRUNE_CEILING` stamp. The two are computed INDEPENDENTLY, so a consumer can compare them by equality. This row's `none` means `-fno-length-prune`; the stamp's `none` means no bound site was emitted. The two agree on every artifact that clamps, which is the population any check about them is scoped to.
+<a id="s3-1-2-p1"></a>[3.1.2¶1] `prune-ceiling` uses the same three words as the artifact's own `<PREFIX>_VM_PRUNE_CEILING` stamp. The two are computed INDEPENDENTLY, so a consumer can compare them by equality. This row's `none` means the length-prune denial (`tuning.md` §2.4); the stamp's `none` means no bound site was emitted. The two agree on every artifact that clamps, which is the population any check about them is scoped to.
 
 <a id="s3-2"></a>
 ### 3.2 `slots` — `family | slot | holds | note`

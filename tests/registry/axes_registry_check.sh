@@ -39,8 +39,8 @@
 # (`_RUNG_CURSOR`/`_FRAMES_BOUNDED`/`_FRAMES_UNBOUNDED`) are a NAMED,
 # CITED exception to the spec->dump sweep: no `-fno-*` flag denies "use the
 # cursor rung" or a specific frames sub-rung individually (`src/gen/
-# CLAUDE.md`'s `[ENG-BREP]` rung-ladder section — only `-fno-revdet` and
-# `-fno-counter` address a rung of their own), so no axis in this dump can
+# CLAUDE.md`'s `[ENG-BREP]` rung-ladder section — only `--harness=no-revdet` and
+# `--harness=no-counter` address a rung of their own), so no axis in this dump can
 # ever carry those three as a candidate's `stamp_value`; the six directly
 # controllable pairs (POSSESSIVE/BACKTRACKING, REVDET, COUNTER, CLAMPED/
 # UNCLAMPED) are checked in full both directions.
@@ -90,12 +90,12 @@ export LC_ALL=C   # K35 — see tests/harness/run.sh's own header for why
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/table.sh"
-. "$ROOT_DIR/tests/lib/timeout_bin.sh"   # [K37] resolves TIMEOUT_BIN for this file's own bare compiler call below
+. "$ROOT_DIR/tests/lib/timeout_bin.sh"
+. "$ROOT_DIR/tests/lib/gen_timeout.sh"   # [K37] pcrec_run (its lever rule runs a --harness= call on pcrec-harness)   # [K37] resolves TIMEOUT_BIN for this file's own bare compiler call below
 . "$ROOT_DIR/tests/lib/assoc.sh"   # [MACPORT] HDR_BIT below is string-keyed (C macro names) — bash 3.2 (this box) has no declare -A at all
 
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 # [FLAG-DEMOTE] the test binary: an internal key's lever is accepted there only
-HARNESS_BIN="${PCREC_HARNESS:-$(dirname "$PCREC")/pcrec-harness}"
 TUNING="${TUNING:-$ROOT_DIR/docs/spec/tuning.md}"
 CLIMAIN="${CLIMAIN:-$ROOT_DIR/cli/main.c}"
 MATCHAPI="${MATCHAPI:-$ROOT_DIR/docs/spec/match_api.md}"
@@ -348,7 +348,7 @@ check_xkey_unit() {
     fi
     seen_xkeys="$seen_xkeys $name"
     ok "[$axis/$cand] internal key $macro (x$n, $lever) matches src/core/axes.def"
-    if "$TIMEOUT_BIN" 30 "$HARNESS_BIN" "$lever" --count-groups --pattern 'a(b)' >/dev/null 2>&1; then
+    if pcrec_run "$PCREC" "$lever" --count-groups --pattern 'a(b)' >/dev/null 2>&1; then
         ok "[$axis/$cand] lever '$lever' is accepted by pcrec-harness"
     else
         bad "[$axis/$cand] lever '$lever' is advertised by --list-axes but pcrec-harness REFUSES it"
@@ -547,10 +547,11 @@ while IFS=$'\t' read -r xname xn xlever; do
     esac
     old="-fno-${xlever#--harness=no-}"
     for sp in "$xlever" "$old"; do
+        # the SHIPPED binary, called directly: pcrec_run would route a lever to pcrec-harness
         if "$TIMEOUT_BIN" 30 "$PCREC" "$sp" --count-groups --pattern 'a(b)' >/dev/null 2>&1; then
-            bad "the shipped build/pcrec ACCEPTS '$sp', a demoted denial of internal key x$xn (test-only: pcrec-harness only)"
+            bad "the shipped compiler ACCEPTS '$sp', a demoted denial of internal key x$xn (test-only: pcrec-harness only)"
         else
-            ok "the shipped build/pcrec refuses '$sp' (internal key x$xn)"
+            ok "the shipped compiler refuses '$sp' (internal key x$xn)"
         fi
     done
 done <<< "$XKEY_ROWS"

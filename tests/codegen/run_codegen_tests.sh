@@ -2730,7 +2730,7 @@ fi
 # legend declares as a CUT MARK. A raw `RX_SET(<digit>` is the same defect seen
 # from the other side — `vm_slot_name` could not resolve the slot at all.
 ag_slots=0; ag_slotbad=0
-for agf in '' '-fno-possessify' '-fno-revdet' '-fno-counter'; do
+for agf in '' '-fno-possessify' '--harness=no-revdet' '--harness=no-counter'; do
     for agp in '(?>a*)b' '(?>(?:a|bc){2})d' '(?>(?:ab|b){8,})c' '(?>(?:a|bc)*)d' \
                '(?>(?:ab|b){1,3})c' '(?>a|ab)c' '(?>ab)+c' '(?>(?:a*)*)b'; do
         pcrec_run "$PCREC" $AG -p rx --engine=vm --no-captures $agf -o "$WORKDIR/ag_sl.c" \

@@ -120,7 +120,6 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
-HARNESS_BIN="${PCREC_HARNESS:-$(dirname "$PCREC")/pcrec-harness}"
 CC="${CC:-cc}"
 KEEP="${KEEP:-0}"
 . "$ROOT_DIR/tests/lib/gen_timeout.sh"   # [K37] pcrec_run / gen_cc / gen_run
@@ -739,7 +738,7 @@ while IFS= read -r pat; do
     [ -n "$pat" ] || continue
     d="$WORKDIR/id$idtried"; mkdir -p "$d"; idtried=$((idtried + 1))
     pcrec_run "$PCREC" -p rx --features all --no-captures --emit-main -o "$d/pm.c" --pattern "$pat" >/dev/null 2>&1 || continue
-    pcrec_run "$HARNESS_BIN" -p rx --features all --no-captures --emit-main --harness=no-premul-table -o "$d/ix.c" --pattern "$pat" >/dev/null 2>&1 || continue
+    pcrec_run "$PCREC" -p rx --features all --no-captures --emit-main --harness=no-premul-table -o "$d/ix.c" --pattern "$pat" >/dev/null 2>&1 || continue
     pmform=$(grep -m1 '^#define RX_DFA_TABLE' "$d/pm.c" | sed 's/.*"\(.*\)".*/\1/')
     ixform=$(grep -m1 '^#define RX_DFA_TABLE' "$d/ix.c" | sed 's/.*"\(.*\)".*/\1/')
     # A pattern whose scan carries no numeric transition table (ENG_ATTEMPT,

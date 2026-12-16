@@ -590,8 +590,7 @@ static void emit_predicate_axes(StrBuf *sb)
     /* revdet — §2.2, RX_VM_RUNGS bit PCREC_VM_RUNG_REVDET */
     {
         PredAxis p = { "revdet", NULL, "RX_VM_RUNGS", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "revdet", "PCREC_VM_RUNG_REVDET",
-                     PCREC_NO_REVDET, 0, "",
+        emit_pred_xrow(sb, &p, 1, "revdet", "PCREC_VM_RUNG_REVDET", PCREC_XKEY(REVDET),
                      "per A_REP: forward unique-iteration lets the body run backward with no choice points");
         emit_pred_row(sb, &p, 2, "denied", "",
                      0, 0, "", "always (fallback) — the ladder's next rung (counter, or literal frames)");
@@ -599,8 +598,7 @@ static void emit_predicate_axes(StrBuf *sb)
     /* counter — §2.3, RX_VM_RUNGS bit PCREC_VM_RUNG_COUNTER */
     {
         PredAxis p = { "counter", NULL, "RX_VM_RUNGS", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "counter", "PCREC_VM_RUNG_COUNTER",
-                     PCREC_NO_COUNTER, 0, "",
+        emit_pred_xrow(sb, &p, 1, "counter", "PCREC_VM_RUNG_COUNTER", PCREC_XKEY(COUNTER),
                      "per A_REP: a bounded repeat, unrolled by --unroll=K (default PCREC_DEFAULT_UNROLL_K), below the replication cap");
         emit_pred_row(sb, &p, 2, "denied", "",
                      0, 0, "", "always (fallback) — literal replication (frames)");
@@ -640,8 +638,7 @@ static void emit_predicate_axes(StrBuf *sb)
     /* length-prune — §2.4, RX_VM_PRUNES's own named pair */
     {
         PredAxis p = { "length-prune", NULL, "RX_VM_PRUNES", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "clamped", "PCREC_VM_PRUNE_CLAMPED",
-                     PCREC_NO_LENGTH_PRUNE, 0, "",
+        emit_pred_xrow(sb, &p, 1, "clamped", "PCREC_VM_PRUNE_CLAMPED", PCREC_XKEY(LENGTH_PRUNE),
                      "per A_REP: a minimum-remaining-length bound is derivable for this quantifier's rung");
         emit_pred_row(sb, &p, 2, "unclamped", "PCREC_VM_PRUNE_UNCLAMPED",
                      0, 0, "", "always (fallback) — no bound derivable, or the axis denied");
@@ -982,8 +979,7 @@ static void emit_predicate_axes(StrBuf *sb)
      * `(?:[a-z]{0,n})\z`-shaped artifact is its observable consequence. */
     {
         PredAxis p = { "view-edge", NULL, "RX_DFA_SCAN_EDGE", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "view-tolerant", "",
-                     PCREC_NO_VIEW_EDGE, 0, "",
+        emit_pred_xrow(sb, &p, 1, "view-tolerant", "", PCREC_XKEY(VIEW_EDGE),
                      "per CHAIN: on a machine whose walk ends at the subject's end, a member may carry an END (\\z) view the scan's pos == n exit evaluates; and on any machine a chain whose head is another state's view target starts one link later instead of being refused");
         emit_pred_row(sb, &p, 2, "view-free", "",
                      0, 0, "", "always (fallback) -- a chain touching a position view is refused, as before [OPT-VEDGE]; changes no answer");

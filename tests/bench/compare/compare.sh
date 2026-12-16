@@ -547,7 +547,7 @@ with open(os.path.join(outdir, "j_bits_captures.bin"), "wb") as f:
 # deliberately EXCLUDES 'a' (case (g)'s technique) so no accidental 'a'-run
 # can occur anywhere except the plant -- the only possible match in the whole
 # buffer. Measured on this tree (2026-08-17, mechanics probe, not a floor
-# run): default (MRL) build 0.000502s/15947 MB/s vs an -fno-length-prune
+# run): default (MRL) build 0.000502s/15947 MB/s vs an --harness=no-length-prune
 # control build 0.027267s/293.395 MB/s on the identical subject -- a ~54x
 # gap, so a regression in the MRL fix reads as a catastrophic throughput
 # crash on this case, not a percentage nudge.

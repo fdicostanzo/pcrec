@@ -100,7 +100,7 @@
 # 24892.958*0.800 = 19914.366 MB/s -- a regression exceeding 1.25x would be
 # needed to fire, but note the case's OWN signal is far louder than that:
 # the mechanics probe measured a ~54x gap between this pruned build and an
-# -fno-length-prune control on the identical subject, so a real MRL
+# --harness=no-length-prune control on the identical subject, so a real MRL
 # regression will not be a borderline call against this margin.
 #
 # l (latency, `([a-z]{2,4}){2,8}b` over 40 bytes of 'b'): 317.29 / 311.37 /

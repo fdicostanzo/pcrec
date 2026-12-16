@@ -2643,7 +2643,7 @@ built from the named bit constants of the shared block (§2):
 
 <a id="s6-3-8-p7"></a>[6.3.8¶7] **`<PREFIX>_VM_PRUNE_CEILING`** — the match-end ceiling the length pruning
 clamps against: `"prefilter-window"` (the hybrid prefilter's span end),
-`"subject-end"`, or `"none"` (no length pruning, e.g. `-fno-length-prune`).
+`"subject-end"`, or `"none"` (no length pruning, e.g. under the length-prune denial, `tuning.md` §2.4).
 `--emit-ir`'s `prune-ceiling` row uses the same three words
 (`ir_listing.md` §3.1.2).
 

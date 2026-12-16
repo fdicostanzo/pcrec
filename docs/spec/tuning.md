@@ -6,9 +6,9 @@
 - [§1](#s1) What a tuning flag is
 - [§2](#s2) The axes
   - [§2.1](#s2-1) `-fno-possessify` — `PCREC_NO_POSSESSIFY` (bit 4)
-  - [§2.2](#s2-2) `-fno-revdet` — `PCREC_NO_REVDET` (bit 5)
-  - [§2.3](#s2-3) `-fno-counter` — `PCREC_NO_COUNTER` (bit 6)
-  - [§2.4](#s2-4) `-fno-length-prune` — `PCREC_NO_LENGTH_PRUNE` (bit 7)
+  - [§2.2](#s2-2) revdet (internal key x2)
+  - [§2.3](#s2-3) counter (internal key x3)
+  - [§2.4](#s2-4) length-prune (internal key x4)
   - [§2.5](#s2-5) `-fno-prefilter` / `-fprefilter` — `PCREC_NO_PREFILTER` (bit 8) / `PCREC_FORCE_PREFILTER` (bit 9)
   - [§2.6](#s2-6) `-fno-altcls-merge` — `PCREC_NO_ALTCLS_MERGE` (bit 10)
   - [§2.7](#s2-7) `-fno-altcls-factor` — `PCREC_NO_ALTCLS_FACTOR` (bit 11)
@@ -41,7 +41,7 @@
   - [§2.34](#s2-34) `-fno-cls-pack` — `PCREC_NO_CLS_PACK` (bit 38)
   - [§2.35](#s2-35) `-fno-hyb-reseed` — `PCREC_NO_HYB_RESEED` (bit 37)
   - [§2.36](#s2-36) `-futf-check` — `PCREC_FORCE_UTF_CHECK` (bit 39)
-  - [§2.37](#s2-37) `-fno-view-edge` — `PCREC_NO_VIEW_EDGE` (bit 42)
+  - [§2.37](#s2-37) view-edge (internal key x5)
   - [§2.38](#s2-38) `-fno-run-overlap` — `PCREC_NO_RUN_OVERLAP` (bit 43)
   - [§2.39](#s2-39) `-fno-req-run-fold` — `PCREC_NO_REQ_RUN_FOLD` (bit 44)
   - [§2.40](#s2-40) `-fno-req-set-lead` — `PCREC_NO_REQ_SET_LEAD`, bit 45 retired (an alias of `--memfn=no-pres-set-lead`)
@@ -113,9 +113,9 @@
 | § | spelling | bit | default | class | `rx_info.flags` | stamp |
 |---|---|---|---|---|---|---|
 | 2.1 | `-fno-possessify` | 4 | on | answer-identical | masked | `<PREFIX>_VM_STRATS` |
-| 2.2 | `-fno-revdet` | 5 | on | answer-identical | masked | `<PREFIX>_VM_RUNGS` |
-| 2.3 | `-fno-counter` | 6 | on | answer-identical | masked | `<PREFIX>_VM_RUNGS` |
-| 2.4 | `-fno-length-prune` | 7 | on | answer-identical | masked | `<PREFIX>_VM_PRUNES` |
+| 2.2 | test-only lever (revdet) | x2 | on | answer-identical | — | `<PREFIX>_VM_RUNGS` |
+| 2.3 | test-only lever (counter) | x3 | on | answer-identical | — | `<PREFIX>_VM_RUNGS` |
+| 2.4 | test-only lever (length-prune) | x4 | on | answer-identical | — | `<PREFIX>_VM_PRUNES` |
 | 2.5 | `-fno-prefilter` / `-fprefilter` | 8 / 9 | selected with the engine | answer-identical; the force is do-or-die | masked | `<PREFIX>_VM_PREFILTER` |
 | 2.6 | `-fno-altcls-merge` | 10 | on | answer-identical | masked | `<PREFIX>_ALTCLS_MERGES` |
 | 2.7 | `-fno-altcls-factor` | 11 | on | answer-identical | masked | `<PREFIX>_ALTCLS_FACTORED` |
@@ -148,7 +148,7 @@
 | 2.34 | `-fno-cls-pack` | 38 | on | answer-identical | masked | `<PREFIX>_VM_CLS_ATOMS` |
 | 2.35 | `-fno-hyb-reseed` | 37 | on | answer-identical | masked | `<PREFIX>_VM_RESEED` |
 | 2.36 | `-futf-check` | 39 | off | contract | kept, masked under `byte` | `<PREFIX>_UTF_CHECK` |
-| 2.37 | `-fno-view-edge` | 42 | on | answer-identical | masked | `<PREFIX>_DFA_SCAN_EDGE` |
+| 2.37 | test-only lever (view-edge) | x5 | on | answer-identical | — | `<PREFIX>_DFA_SCAN_EDGE` |
 | 2.38 | `-fno-run-overlap` | 43 | on | answer-identical | masked | `<PREFIX>_RUN_WORDS` |
 | 2.39 | `-fno-req-run-fold` | 44 | on | answer-identical | masked | `<PREFIX>_REQ_RUN` |
 | 2.40 | `-fno-req-set-lead` (RETIRED: an alias of the kit deny `--memfn=no-pres-set-lead`) | 45, reserved | on | answer-identical | cleared by the compile (the alias) | none (the emitted text) |
@@ -182,18 +182,18 @@
 <a id="s2-1-p5"></a>[2.1¶5] **Dial:** no cell, GATE 3 (§5.4).
 
 <a id="s2-2"></a>
-### 2.2 `-fno-revdet` — `PCREC_NO_REVDET` (bit 5)
+### 2.2 revdet (internal key x2)
 
-<a id="s2-2-p1"></a>[2.2¶1] **Denies** the REVERSE-DETERMINISTIC cursor rung (`docs/design/backtracking_vm/engine_m4.md` §2.5): a quantifier that would take the rung drops one rung further, to literal replication with frames. Default: the rung runs where it applies. ANSWER-IDENTICAL, masked out of `rx_info.flags`. **The stamp** is the `<PREFIX>_VM_RUNGS` bitmask's `PCREC_VM_RUNG_REVDET` bit.
+<a id="s2-2-p1"></a>[2.2¶1] **Denies** the REVERSE-DETERMINISTIC cursor rung (`docs/design/backtracking_vm/engine_m4.md` §2.5): a quantifier that would take the rung drops one rung further, to literal replication with frames. Default: the rung runs where it applies. ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. **The stamp** is the `<PREFIX>_VM_RUNGS` bitmask's `PCREC_VM_RUNG_REVDET` bit.
 
 <a id="s2-2-p2"></a>[2.2¶2] **Differential:** `tests/rungselect/run_rungdiff.sh`, on the shared driver of §2.1.
 
 <a id="s2-2-p3"></a>[2.2¶3] **Dial:** no cell, GATE 3 (§5.4).
 
 <a id="s2-3"></a>
-### 2.3 `-fno-counter` — `PCREC_NO_COUNTER` (bit 6)
+### 2.3 counter (internal key x3)
 
-<a id="s2-3-p1"></a>[2.3¶1] **Denies** the COUNTER rung (`docs/design/counterk_impl/counterk_design.md`): a bounded repeat that would take it drops to literal replication. Default: the rung runs where it applies, unrolled by `K` (§2.10). ANSWER-IDENTICAL, masked out of `rx_info.flags`. **The stamp** is the `<PREFIX>_VM_RUNGS` bitmask's `PCREC_VM_RUNG_COUNTER` bit.
+<a id="s2-3-p1"></a>[2.3¶1] **Denies** the COUNTER rung (`docs/design/counterk_impl/counterk_design.md`): a bounded repeat that would take it drops to literal replication. Default: the rung runs where it applies, unrolled by `K` (§2.10). ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. **The stamp** is the `<PREFIX>_VM_RUNGS` bitmask's `PCREC_VM_RUNG_COUNTER` bit.
 
 <a id="s2-3-p2"></a>[2.3¶2] **Its denial has a limit.** Literal replication is capped at `PCREC_MAX_VM_REPEAT_COPIES` copies of one repeat's body (`limits.md` §3.3), so a repeat above the cap compiles with the counter rung and is refused under the denial. `make test-axes` records that refusal as this axis's documented limit. Below the cap, the replicated build is the counter rung's only ground truth: no third strategy sits under it.
 
@@ -202,9 +202,9 @@
 <a id="s2-3-p4"></a>[2.3¶4] **Dial:** no cell, NOT A RUNG: the rung is the floor the ladder's other rungs are checked against, not a size or speed lever (§5.4).
 
 <a id="s2-4"></a>
-### 2.4 `-fno-length-prune` — `PCREC_NO_LENGTH_PRUNE` (bit 7)
+### 2.4 length-prune (internal key x4)
 
-<a id="s2-4-p1"></a>[2.4¶1] **Denies** MINIMUM-REMAINING-LENGTH (MRL) pruning (`docs/design/backtracking_vm/k23_impl/k23_design.md`, D51): a bound, emitted on whichever rung a quantifier took, that abandons a loop iteration once the subject left is too short for the rest of the pattern. Default: MRL prunes where a bound is derivable. ANSWER-IDENTICAL, masked out of `rx_info.flags`. It changes no rung, no slot and no capacity, so the denied artifact is the emitter's program without the bounds. **The stamp** is the `<PREFIX>_VM_PRUNES` bitmask (`PCREC_VM_PRUNE_CLAMPED` / `PCREC_VM_PRUNE_UNCLAMPED`), beside `<PREFIX>_VM_PRUNE_CEILING`, the ceiling the bounds are measured against.
+<a id="s2-4-p1"></a>[2.4¶1] **Denies** MINIMUM-REMAINING-LENGTH (MRL) pruning (`docs/design/backtracking_vm/k23_impl/k23_design.md`, D51): a bound, emitted on whichever rung a quantifier took, that abandons a loop iteration once the subject left is too short for the rest of the pattern. Default: MRL prunes where a bound is derivable. ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. It changes no rung, no slot and no capacity, so the denied artifact is the emitter's program without the bounds. **The stamp** is the `<PREFIX>_VM_PRUNES` bitmask (`PCREC_VM_PRUNE_CLAMPED` / `PCREC_VM_PRUNE_UNCLAMPED`), beside `<PREFIX>_VM_PRUNE_CEILING`, the ceiling the bounds are measured against.
 
 <a id="s2-4-p2"></a>[2.4¶2] **Differential:** `tests/mrl/run_mrldiff.sh`, on the shared driver of §2.1, over both engines: the default route's prefilter-windowed ceiling and `--engine=vm`'s subject-end ceiling are different arithmetic, so both run.
 
@@ -842,14 +842,14 @@ A fact deny over the run: every consumer sees no run — the run pre-check and `
 <a id="s2-36-p5"></a>[2.36¶5] **Dial:** no cell, GATE 1 (§5.4).
 
 <a id="s2-37"></a>
-### 2.37 `-fno-view-edge` — `PCREC_NO_VIEW_EDGE` (bit 42)
+### 2.37 view-edge (internal key x5)
 
 <a id="s2-37-p1"></a>[2.37¶1] **Denies** VIEW-TOLERANT scan edges, axis `view-edge` in `--list-axes`. §2.18's pass refuses any chain that touches a `$`/`\Z`/`\z` position view, which leaves the whole-subject form `(?:[a-z]{0,n})\z` (`match_api.md` §3.6) walking its tables once per byte on the forward pass and the reverse one. With this axis on, two refusals are lifted:
 
 1. <a id="s2-37-p2"></a>[2.37¶2] A member may carry an END view (`\z`, and no EOL view) on a machine whose walk ends at the subject's end: the forward search machine and the anchored match-here machine. There the END view is consulted at one position, `n`, where the loop selects it, reads its accept bit and stops. Every member's END view must carry the same accept bit, and a member whose own bit is set while its END view's is clear is refused, because the scan records its own bit at `n` too. The reverse machine steps from its END view (its walk starts at `n`), so this half never applies to it.
 2. <a id="s2-37-p3"></a>[2.37¶3] A chain whose head is another state's view target is trimmed, not refused, on any machine: it starts at the head's class successor, if that state's only way in is the head. `(?:[a-z]{0,n})\z`'s reverse machine is the case: its start state reaches the counting chain only through its END view.
 
-<a id="s2-37-p4"></a>[2.37¶4] Default: on. ANSWER-IDENTICAL, masked out of `rx_info.flags`. Deny-only. No stamp of its own: `<PREFIX>_DFA_SCAN_EDGE` leaving `"none"` is what it changes. Denied, the pass is §2.18's without these two lifts. The reverse pass remains on a whole-subject form (§2.19's pinned start cannot apply where the start state accepts only at `n`).
+<a id="s2-37-p4"></a>[2.37¶4] Default: on. ANSWER-IDENTICAL. Deny-only, and the denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. No stamp of its own: `<PREFIX>_DFA_SCAN_EDGE` leaving `"none"` is what it changes. Denied, the pass is §2.18's without these two lifts. The reverse pass remains on a whole-subject form (§2.19's pinned start cannot apply where the start state accepts only at `n`).
 
 <a id="s2-38"></a>
 ### 2.38 `-fno-run-overlap` — `PCREC_NO_RUN_OVERLAP` (bit 43)
@@ -1268,9 +1268,6 @@ $ build/pcrec -p rx -o - --pattern 'a(b|c)+d' | grep -E '^#define RX_(ENGINE |VM
 | `pcrec_options` field | CLI spelling | axis |
 |---|---|---|
 | `flags` bit `PCREC_NO_POSSESSIFY` | `-fno-possessify` | §2.1 |
-| `flags` bit `PCREC_NO_REVDET` | `-fno-revdet` | §2.2 |
-| `flags` bit `PCREC_NO_COUNTER` | `-fno-counter` | §2.3 |
-| `flags` bit `PCREC_NO_LENGTH_PRUNE` | `-fno-length-prune` | §2.4 |
 | `flags` bits `PCREC_NO_PREFILTER` / `PCREC_FORCE_PREFILTER` | `-fno-prefilter` / `-fprefilter` | §2.5 |
 | `flags` bit `PCREC_NO_ALTCLS_MERGE` | `-fno-altcls-merge` | §2.6 |
 | `flags` bit `PCREC_NO_ALTCLS_FACTOR` | `-fno-altcls-factor` | §2.7 |
@@ -1299,7 +1296,6 @@ $ build/pcrec -p rx -o - --pattern 'a(b|c)+d' | grep -E '^#define RX_(ENGINE |VM
 | `flags` bit `PCREC_NO_CLS_PACK` | `-fno-cls-pack` | §2.34 |
 | `flags` bit `PCREC_NO_HYB_RESEED` | `-fno-hyb-reseed` | §2.35 |
 | `flags` bit `PCREC_FORCE_UTF_CHECK` | `-futf-check` | §2.36 |
-| `flags` bit `PCREC_NO_VIEW_EDGE` | `-fno-view-edge` | §2.37 |
 | `flags` bit `PCREC_NO_RUN_OVERLAP` | `-fno-run-overlap` | §2.38 |
 | `flags` bit `PCREC_NO_REQ_RUN_FOLD` | `-fno-req-run-fold` | §2.39 |
 | `flags` bit `PCREC_NO_REQ_SET_LEAD` (RETIRED, an alias of `--memfn=no-pres-set-lead`) | `-fno-req-set-lead` | §2.40 |
@@ -1404,13 +1400,13 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 | `-fno-altcls-factor` | — | — | **allow** | — | — | §2.7; wrong-signed |
 | `--engine` | — | — | **auto** | — | — | §2.11; GATE 5 and GATE 2 (`--engine=dfa` refuses a pattern with captures) |
 | `-fno-possessify` | — | — | — | — | — | §2.1; GATE 3: size wrong-signed, time unmeasured |
-| `-fno-revdet` | — | — | — | — | — | §2.2; GATE 3: size a wash, time unmeasured |
+| revdet (internal key x2) | — | — | — | — | — | §2.2; GATE 3: size a wash, time unmeasured |
 | `-fno-prefilter` | — | — | — | — | — | §2.5; GATE 3: measured only through an engine-changing proxy |
 | `-fno-atomic-discharge` | — | — | — | — | — | §2.8; GATE 3; it moves engine selection |
 | `-fno-splice-calls` | — | — | — | — | — | §2.9; GATE 4 |
 | `-fno-prefilter-collapse` | — | — | — | — | — | §2.17; GATE 4 |
-| `-fno-counter` | — | — | — | — | — | §2.3; NOT A RUNG: a correctness floor |
-| `-fno-length-prune` | — | — | — | — | — | §2.4; NOT A RUNG: trades nothing |
+| counter (internal key x3) | — | — | — | — | — | §2.3; NOT A RUNG: a correctness floor |
+| length-prune (internal key x4) | — | — | — | — | — | §2.4; NOT A RUNG: trades nothing |
 | `-fno-start-pinned` | — | — | — | — | — | §2.19; PURE WIN |
 | `-fno-start-width` | — | — | — | — | — | §2.47; PURE WIN |
 | `-fno-start-landing` | — | — | — | — | — | §2.48; PURE WIN |

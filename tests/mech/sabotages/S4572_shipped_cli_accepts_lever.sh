@@ -4,7 +4,7 @@
 SAB_ID='S4572-shipped_cli_accepts_lever'
 SAB_FILE='cli/main.c'
 SAB_SUITES='axesreg'
-SAB_DESC='the shipped CLIs axis arm accepts an internal keys lever spelling (a test-only denial reachable from build/pcrec)'
+SAB_DESC='the shipped CLIs axis arm accepts an internal keys lever spelling (a test-only denial reachable from the shipped binary)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4572.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

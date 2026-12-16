@@ -370,7 +370,7 @@ static const char    *const vm_strat_kindname[2] =
  * threading bug, and only the stamp can tell a test which.
  *
  * D47.3's do-or-die half rides on this exactly as it does on the strategy
- * mask: under `-fno-length-prune` the CLAMPED bit must not appear in any
+ * mask: under `--harness=no-length-prune` the CLAMPED bit must not appear in any
  * artifact, and tests/mrl/run_mrl_tests.sh asserts that rather than trusting
  * the flag. */
 typedef enum {
@@ -668,7 +668,7 @@ typedef struct {
      * automatically -- the same inherit-by-default rule `fmin` itself has. */
     const char *fdyn;
     bool      mrl;        /* [M4.6d] MRL pruning is ON for this artifact
-                           * (i.e. `-fno-length-prune` was not passed). Read
+                           * (i.e. `--harness=no-length-prune` was not passed). Read
                            * at every emission site through vm_mrl_test /
                            * vm_mrl_gate, never re-derived from the flags. */
     bool      mrl_win;    /* [M4.6d] the CEILING is the prefilter's match-end
@@ -1362,11 +1362,11 @@ static bool vm_marked(const Vm *v, int group)
  * So byte-identity holds at K > count and nowhere else.
  *
  * [r61 F6] A PURE SHAPE PREDICATE, like `vm_cursor_fits`/`vm_revdet_fits` --
- * `PCREC_NO_COUNTER` is read at each of the three call sites, not in here.
+ * `PCREC_XKEY(COUNTER)` is read at each of the three call sites, not in here.
  * It used to be read in here too, and that made this the one rung predicate
  * out of the three that reads the option flags at all: `vm_cursor_fits` has
  * no deny axis, and `vm_revdet_fits` reads nothing because its own
- * `-fno-revdet` gates the ANALYSIS PASS that writes `u.rep.revbody`
+ * `--harness=no-revdet` gates the ANALYSIS PASS that writes `u.rep.revbody`
  * (src/opt/select_engine.c's `run_revdet`), so a denied build never
  * produces a revbody for this predicate to see. The counter rung has no
  * separate analysis pass to gate — its shape and its flag are both decided
@@ -2489,7 +2489,7 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
      * hard way: the artifact would size for 8 iterations and take 4000. */
     if (!cursor
         && !vm_revdet_fits(a, under_atomic)
-        && !pcrec_opt_has(v->cx->opt, PCREC_NO_COUNTER)
+        && !pcrec_cx_xhas(v->cx, PCREC_XKEY(COUNTER))
         && vm_counter_fits(v, a)) {
         Cost body = vm_cost(v, a->l, false);
         const long long K = v->unroll_k;
@@ -3227,7 +3227,7 @@ static void vm_count_slots_rep(Vm *v, const Ast *a, long long repl,
      * performs, and this rung does not replicate per iteration — it emits a
      * fixed K + residue whatever `m` is. Multiplying here would re-import
      * exactly the explosion the rung removes. */
-    if (!pcrec_opt_has(v->cx->opt, PCREC_NO_COUNTER) && vm_counter_fits(v, a)) {
+    if (!pcrec_cx_xhas(v->cx, PCREC_XKEY(COUNTER)) && vm_counter_fits(v, a)) {
         const int K = v->unroll_k;
         const int nopt = a->u.rep.rmax - a->u.rep.rmin;
         int copies = vm_counter_copies(v, a, cuts);
@@ -6851,7 +6851,7 @@ static PCREC_OWN_FRAME void vm_rep(Vm *v, int entry, const Ast *a, int next, boo
      * one that catches the bodies all three above decline. Selected by the one
      * shared predicate the two pre-passes also call, never by a second reading
      * of the same conditions. */
-    if (!pcrec_opt_has(v->cx->opt, PCREC_NO_COUNTER) && vm_counter_fits(v, a)) {
+    if (!pcrec_cx_xhas(v->cx, PCREC_XKEY(COUNTER)) && vm_counter_fits(v, a)) {
         vm_counter_rep(v, entry, a, next, under_atomic);
         return;
     }
@@ -7048,7 +7048,7 @@ static PCREC_OWN_FRAME void vm_rep(Vm *v, int entry, const Ast *a, int next, boo
  * without the third `a`, and the follow matches "ab" — (0,4), the UNCUT
  * language. With the follow cut off at the group boundary the bound is the
  * body's own width, the loop takes the third `a`, the follow fails at offset 3
- * and there is nothing to retreat to. `-fno-length-prune` gave the right
+ * and there is nothing to retreat to. `--harness=no-length-prune` gave the right
  * answer throughout, which is what identified the prune as the carrier.
  *
  * SO BOTH ROUTES OUT OF THIS FUNCTION SCOPE IT, and the general shape needed
@@ -10093,7 +10093,7 @@ static void vm_render_listing(Vm *v, StrBuf *o, const VmStamp *st)
      * that makes that visible. */
     vm_row3(o, "prune-ceiling",
             !v->mrl ? "none" : v->mrl_win ? "prefilter-window" : "subject-end",
-            !v->mrl ? "-fno-length-prune"
+            !v->mrl ? "--harness=no-length-prune"
             : v->mrl_win
               ? "min(subject_length, prefilter window end) -- D51 ruling 2"
               : "the subject end -- either no prefilter, or the prefilter's"
@@ -10690,7 +10690,7 @@ static void vm_init(Vm *v, Ctx *cx, Ast *root, GenNames *g)
      * only by the stamp and by the entry points, because the walk itself sees
      * the ceiling through a macro and never needs to know which of the two it
      * is. `fit.prefilter` is select_engine's verdict and is final by now. */
-    v->mrl     = !pcrec_opt_has(cx->opt, PCREC_NO_LENGTH_PRUNE);
+    v->mrl     = !pcrec_cx_xhas(cx, PCREC_XKEY(LENGTH_PRUNE));
     /* [M6.4.2 / M6.6.2 wave E / OPT-4] RULE H3 — THE PREFILTER'S SPAN END IS
      * AN UPPER BOUND ONLY WHERE THE PREFILTER ANSWERS FOR THIS EXACT
      * LANGUAGE, and the three conjuncts are three ways it does not.
@@ -12052,7 +12052,7 @@ static void vm_emit_stamps(Vm *v, const VmPlan *pl, const VmEntry *en,
     pcrec_sb_stampf(c, v->up, "VM_PRUNES", "0x%xu", v->prunes);
     /* The CEILING the artifact actually uses, and "none" when it uses none —
      * which is the same word whether the analysis produced nothing or was
-     * DENIED. That identity is deliberate and load-bearing: `-fno-length-prune`
+     * DENIED. That identity is deliberate and load-bearing: `--harness=no-length-prune`
      * has to leave no trace on a pattern that carries no bound, or the
      * byte-identity property that makes the denied build the differential's
      * ground truth is destroyed by the stamp announcing the denial. It is the

@@ -646,7 +646,7 @@ fi
 # clss2fix, D139): `scan-body` reads its run tests off the class-form table,
 # whose `fold` row carries `-fno-cls-fold` (bit 24), one more triple.
 # Measured on the clss2fix tree: 171 PASS, 0 failed.
-# 171 -> 174 at [OPT-VEDGE] (lane vedge, 2026-10-03): `-fno-view-edge`
+# 171 -> 174 at [OPT-VEDGE] (lane vedge, 2026-10-03): `--harness=no-view-edge`
 # (`PCREC_NO_VIEW_EDGE`, bit 42) is one single-bit axis self-registering its
 # (macro, bit, flag) triple — 3 lines, `lit-run`'s shape. Measured: 174 PASS.
 # 174 -> 177 at [OPT-LITSCAN] S4 C1 (lane s4build, 2026-10-03; landed on

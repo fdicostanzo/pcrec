@@ -118,9 +118,9 @@
  * quantifier inside a pattern. A strategy that cannot be denied cannot be
  * differentially tested, which is why every one of these exists. */
 PCREC_AXIS(PCREC_NO_POSSESSIFY,   "-fno-possessify",   0, "", PCREC_AXIS_DEFAULT_ON)
-PCREC_AXIS(PCREC_NO_REVDET,       "-fno-revdet",       0, "", PCREC_AXIS_DEFAULT_ON)
-PCREC_AXIS(PCREC_NO_COUNTER,      "-fno-counter",      0, "", PCREC_AXIS_DEFAULT_ON)
-PCREC_AXIS(PCREC_NO_LENGTH_PRUNE, "-fno-length-prune", 0, "", PCREC_AXIS_DEFAULT_ON)
+PCREC_XAXIS(2, REVDET, "--harness=no-revdet", PCREC_AXIS_DEFAULT_ON)
+PCREC_XAXIS(3, COUNTER, "--harness=no-counter", PCREC_AXIS_DEFAULT_ON)
+PCREC_XAXIS(4, LENGTH_PRUNE, "--harness=no-length-prune", PCREC_AXIS_DEFAULT_ON)
 /* [ART-POSS-ARMS] arm B of possessify: VM-only by construction (a
  * backreference is), so a rung-ladder member rather than an engine axis. */
 PCREC_AXIS(PCREC_NO_POSS_BREF_FIRST, "-fno-poss-bref-first", 0, "", PCREC_AXIS_DEFAULT_ON)
@@ -199,7 +199,7 @@ PCREC_AXIS(PCREC_NO_RUN_PREFILTER, "-fno-run-prefilter", 0, "", PCREC_AXIS_DEFAU
 PCREC_AXIS(PCREC_NO_ANCHORED_DFA, "-fno-anchored-dfa", 0, "", PCREC_AXIS_DEFAULT_ON)
 PCREC_AXIS(PCREC_NO_SCAN_EDGE,    "-fno-scan-edge",    0, "", PCREC_AXIS_DEFAULT_ON)
 /* [OPT-VEDGE] the view-tolerant half of the scan edge above. */
-PCREC_AXIS(PCREC_NO_VIEW_EDGE,    "-fno-view-edge",    0, "", PCREC_AXIS_DEFAULT_ON)
+PCREC_XAXIS(5, VIEW_EDGE, "--harness=no-view-edge", PCREC_AXIS_DEFAULT_ON)
 PCREC_AXIS(PCREC_NO_START_PINNED, "-fno-start-pinned", 0, "", PCREC_AXIS_DEFAULT_ON)
 /* [START-LANDING] the two RECOVER rows between `pinned` and the reverse pass
  * (docs/spec/tuning.md §2.19). */

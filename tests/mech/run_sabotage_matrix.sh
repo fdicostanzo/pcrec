@@ -2911,7 +2911,7 @@ run_one() {
                 # the arm exists for the same reason possdiff's does, one rung
                 # down: a rung selected on an unsound condition still matches
                 # correctly on most subjects, so the signal is a divergence
-                # between the rung build and the `-fno-revdet` (replication,
+                # between the rung build and the `--harness=no-revdet` (replication,
                 # i.e. ground truth) one rather than a corpus failure.
                 PCREC="$pcrec" CC="$CC" \
                     "${ARMT[@]}" bash "$tree/tests/rungselect/run_rungdiff.sh" \
@@ -2924,7 +2924,7 @@ run_one() {
                 # [ENG-BREP] the COUNTER rung's differential, the third arm of
                 # the same shape and for the same reason: a rung whose boundary
                 # arithmetic is off still matches correctly on most subjects, so
-                # the signal is a divergence against the `-fno-counter`
+                # the signal is a divergence against the `--harness=no-counter`
                 # (replication = ground truth) build rather than a corpus
                 # failure. Its population carries RESIDUE and STRIDE axes,
                 # without which a sabotage like S54 (residue tail deleted) is
@@ -2939,7 +2939,7 @@ run_one() {
             mrldiff)
                 # [M4.6d] MRL pruning's differential, the fourth arm of the
                 # same shape. The signal for a WRONG BOUND is a divergence
-                # against the `-fno-length-prune` build, not a corpus failure:
+                # against the `--harness=no-length-prune` build, not a corpus failure:
                 # an over-estimating bound still matches correctly on every
                 # subject with slack, and only a subject at or near the
                 # pattern's own minimum can tell. Its population carries the

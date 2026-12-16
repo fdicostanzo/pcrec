@@ -4,7 +4,7 @@
 # requirement).
 #
 # For each pattern it compiles TWO artifacts from the same pattern text — one
-# with the rung and one with `-fno-revdet` — links both into one driver, and
+# with the rung and one with `--harness=no-revdet` — links both into one driver, and
 # sweeps subjects comparing the span, every capture slot and the failure
 # surface. Denying the rung drops the quantifier to the FRAMES rung, which for a
 # bounded repeat is LITERAL REPLICATION: not an approximation of `{m,n}`
@@ -175,7 +175,7 @@ one_pattern() {
         skipped=$((skipped + 1))
         return 0                       # a pattern pcrec refuses is not a cell
     fi
-    if ! pcrec_run "$PCREC" -p pb --engine=vm -fno-revdet -o "$d/pb.c" --pattern "$pat" \
+    if ! pcrec_run "$PCREC" -p pb --engine=vm --harness=no-revdet -o "$d/pb.c" --pattern "$pat" \
             >/dev/null 2>"$d/err_b"; then
         # NOT a skip. The denied build IS the ground truth, so a pattern whose
         # ground truth cannot be built is a hole in the instrument, and the most
@@ -194,7 +194,7 @@ one_pattern() {
         return 0
     fi
     if [ $(( 0x$pb_mask & 0x$pb_bit )) -ne 0 ]; then
-        bad "'$pat': -fno-revdet was passed and the artifact still stamps REVDET (D47.3 do-or-die)"
+        bad "'$pat': --harness=no-revdet was passed and the artifact still stamps REVDET (D47.3 do-or-die)"
         return 0
     fi
 
@@ -209,7 +209,7 @@ one_pattern() {
     # shellcheck disable=SC2086
     if ! gen_cc "rungdiff '$pat'" $CC -O1 -Wall -Wextra -std=gnu11 $GENCFLAGS \
                 -DDIFF_A_LABEL='"revdet rung"' \
-                -DDIFF_B_LABEL='"-fno-revdet (replication)"' \
+                -DDIFF_B_LABEL='"--harness=no-revdet (replication)"' \
                 -I "$d" -o "$d/t" "$DRIVER" "$d/pa.c" "$d/pb.c"; then
         printf '%s\n' "$GEN_CC_LOG" > "$d/cc"
         bad "'$pat': the two-artifact driver did not compile"

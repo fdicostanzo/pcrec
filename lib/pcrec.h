@@ -100,59 +100,15 @@ enum {
      * each quantifier walks its own ladder skipping the denied steps, so a
      * denial composes per-quantifier with no need to ADDRESS one quantifier
      * inside a pattern. It is the first member of a family — the rest of the
-     * ladder's denials (`-fno-counter`, a rung selector, a value parameter for
+     * ladder's denials (the counter-rung denial, a rung selector, a value parameter for
      * K) arrive with the strategies they deny. */
     PCREC_NO_POSSESSIFY = PCREC_BIT(4),
-    /* [ENG-BREP] `-fno-revdet`: DENY the REVERSE-DETERMINISTIC rung
-     * (docs/design/backtracking_vm/engine_m4.md §2.5, D47.3), the second member of the family
-     * the bit above opened.
-     *
-     * Same shape and same reasons. The rung changes no answer — a quantifier
-     * emitted as one body copy plus a backward walk matches exactly what the
-     * same quantifier replicated `n` times matches — so the only reason to turn
-     * it off is to CHECK that claim, and the check is a pcrec-vs-pcrec
-     * differential in which the DENIED build falls one rung to frames, i.e. to
-     * literal replication, i.e. to the semantic ground truth
-     * (eng_brep_design.md §5.1). A strategy that cannot be denied cannot be
-     * differentially tested.
-     *
-     * DENY rather than FORCE, so it composes per quantifier with no need to
-     * ADDRESS one quantifier inside a pattern: each walks its own ladder
-     * skipping the denied rungs. Denying this one drops a qualifying
-     * quantifier to frames; denying it does not, and must not, deny
-     * possessification, which is an orthogonal modifier at every rung. */
-    PCREC_NO_REVDET     = PCREC_BIT(5),
-    /* [ENG-BREP] `-fno-counter`: DENY the COUNTER rung
-     * (docs/design/counterk_impl/counterk_design.md), the THIRD member of the
-     * family, and the one whose denial is load-bearing beyond testing.
-     *
-     * Same shape and same reasons as the two above. What is specific to it:
-     * denying the rung drops a bounded repeat to VM_RUNG_FRAMES_BOUNDED, which
-     * for a bounded repeat is LITERAL REPLICATION — N copies of the body, which
-     * is exactly what ships today and is therefore the semantic GROUND TRUTH
-     * the differential compares against (§8.1). So this flag is not merely how
-     * the rung is tested; it is what makes the ground truth reachable at all,
-     * the same role `-fno-revdet` plays one rung up.
-     *
-     * That ground truth has a KNOWN LIMIT, and it is this rung's own endgame:
-     * above the replication cap there is no `-fno-counter` build to compare
-     * against, because the cap is what refuses it. §8.1's differential is blind
-     * there by construction, and §8.5 cell 1 covers that region by the oracle
-     * sweep and by the strategy's own N-independence instead. */
-    PCREC_NO_COUNTER    = PCREC_BIT(6),
-    /* [M4.6d] `-fno-length-prune`: DENY MINIMUM-REMAINING-LENGTH pruning
-     * (docs/design/backtracking_vm/k23_impl/k23_design.md, D51 ruling 1), the family's FOURTH
-     * member and D46's controllability half for this optimization.
-     *
-     * Same shape and same reasons as the three above, with one difference
-     * worth stating: MRL is not a RUNG, it is a bound emitted ON whichever
-     * rung a quantifier already took, so denying it changes no rung, no slot
-     * and no capacity — an artifact built with it is byte-for-byte the one
-     * pcrec emitted before MRL existed. That is what makes the denial the
-     * ground truth of the differential: the same corpus, the same subjects,
-     * pruned against unpruned, byte-identical answers expected on every
-     * capture slot (§7.4's pcrec-vs-pcrec instrument). */
-    PCREC_NO_LENGTH_PRUNE = PCREC_BIT(7),
+    /* Bit 5 is FREE ([FLAG-DEMOTE], D195): the reverse-determinism rung denial
+     * is an internal key, a test-only lever (docs/spec/tuning.md §2.2). */
+    /* Bit 6 is FREE ([FLAG-DEMOTE], D195): the counter rung denial
+     * is an internal key, a test-only lever (docs/spec/tuning.md §2.3). */
+    /* Bit 7 is FREE ([FLAG-DEMOTE], D195): the length-prune denial
+     * is an internal key, a test-only lever (docs/spec/tuning.md §2.4). */
     /* [M4.6f] `-fno-prefilter`/`-fprefilter`: the D46 close-out for the
      * PREFILTER axis (docs/design/backtracking_vm/engine_m4.md §6.1/§4.7, D46/D47.3).
      *
@@ -987,19 +943,8 @@ enum {
  * or without it, so it is masked out of `rx_info.flags`. A `#define` for
  * bit 32's reason. */
 #define PCREC_SIZE_CAP_REFUSE PCREC_BIT(41)
-/* [OPT-VEDGE] `-fno-view-edge` — deny the VIEW-TOLERANT SCAN EDGE
- * (src/opt/scanedge.c; docs/spec/tuning.md §2.37). The scan edge
- * (`PCREC_NO_SCAN_EDGE`) refused any counted chain that touched a `\z`
- * position view, so the `(?:[a-z]{0,n})\z` whole-subject form kept one
- * table step per byte on both of its passes. This axis admits two such
- * chains: on a machine whose walk ENDS at the subject's end (the forward
- * search and the anchored match-here machine), a member carrying only an
- * END view, whose accept the scan's own `pos == n` exit evaluates; and on
- * any machine, a chain whose HEAD is another state's view target, which is
- * trimmed to start one link later instead of being refused. Denied, the
- * pass is the pre-row one, byte for byte. It changes no answer either way,
- * so it is masked out of `rx_info.flags`. A `#define` for bit 32's reason. */
-#define PCREC_NO_VIEW_EDGE PCREC_BIT(42)
+/* Bit 42 is FREE ([FLAG-DEMOTE], D195): the view-tolerant scan-edge denial
+ * is an internal key, a test-only lever (docs/spec/tuning.md §2.37). */
 /* [OPT-LITSCAN] S4 the run compare's OVERLAP row (docs/spec/tuning.md §2.38,
  * docs/design/literal_scan/litscan_s4.md §1.3). An exact literal-run compare of length 3,
  * 5-7 or 9-15 — where gcc's constant `memcmp` decomposes into 2-4

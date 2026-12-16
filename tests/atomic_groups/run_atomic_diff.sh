@@ -562,7 +562,7 @@ while IFS=$'\t' read -r cls pat; do
         # TWO PAIRS, because [M6.4.4] split what used to be one question.
         #   b_*  PRUNE ENABLED — what a user gets. The follow BARRIER is
         #        visible here and is asserted below, in its direction.
-        #   p_*  PRUNE DISABLED on BOTH arms (`-fno-length-prune`) — the
+        #   p_*  PRUNE DISABLED on BOTH arms (`--harness=no-length-prune`) — the
         #        comparison §5.4's byte claim is actually about. The barrier
         #        acts on the length prune and on nothing else, so removing the
         #        prune AT THE SOURCE isolates the axis instead of sed-erasing
@@ -575,9 +575,9 @@ while IFS=$'\t' read -r cls pat; do
         pcrec_run "$PCREC" --features all -p rx --engine=vm --no-captures \
                  -fno-atomic-discharge -o - --pattern "$pat" > "$d/b_off.c" 2>/dev/null
         pcrec_run "$PCREC" --features all -p rx --engine=vm --no-captures \
-                 -fno-length-prune -o - --pattern "$pat" > "$d/p_on.c" 2>/dev/null
+                 --harness=no-length-prune -o - --pattern "$pat" > "$d/p_on.c" 2>/dev/null
         pcrec_run "$PCREC" --features all -p rx --engine=vm --no-captures \
-                 -fno-length-prune -fno-atomic-discharge \
+                 --harness=no-length-prune -fno-atomic-discharge \
                  -o - --pattern "$pat" > "$d/p_off.c" 2>/dev/null
         nd_bytes=$((nd_bytes + 1))
         # TWO AXES ARE NORMALISED AND EXACTLY TWO, and both are things that
@@ -611,7 +611,7 @@ while IFS=$'\t' read -r cls pat; do
         # present with the cut deleted and absent with it alive.
         #
         # SO THE PRUNE IS REMOVED AT THE SOURCE RATHER THAN SED-ERASED. `p_on`
-        # and `p_off` are both built `-fno-length-prune`, which takes the one
+        # and `p_off` are both built `--harness=no-length-prune`, which takes the one
         # axis the barrier acts on out of the question entirely and leaves
         # §5.4's claim standing EXACTLY where it is still true — MEASURED:
         # byte-identical on every dead-cut pattern once the prune is off.

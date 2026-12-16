@@ -224,6 +224,20 @@ pcrec_run() {
     # watchdog path CPU = the budget itself (load-independent, D45's own
     # CPU-primary shape: GENCPU 10 s under GENTIMEOUT 60 s). The harness's
     # per-case budget is NOT changed here -- that is [TT-10]'s open residue.
+    # [FLAG-DEMOTE] (D195) A LEVER NAMES ITS BINARY: a `--harness=` spelling
+    # is accepted only by pcrec-harness (the same libpcrec, a superset CLI),
+    # so a call that passes one to a `pcrec` binary runs its sibling
+    # pcrec-harness instead ($PCREC_HARNESS overrides its path). One rule for
+    # every pcrec_run site; a call site spells the lever and nothing else. A
+    # check that the SHIPPED binary refuses a lever calls it without pcrec_run.
+    if [ "$#" -gt 1 ] && [ "$(basename -- "$1")" = pcrec ]; then
+        local _a
+        for _a in "${@:2}"; do
+            case "$_a" in --harness=*)
+                set -- "${PCREC_HARNESS:-$(dirname -- "$1")/pcrec-harness}" "${@:2}"; break ;;
+            esac
+        done
+    fi
     local _secs; _secs="$(pcrec_timeout_secs)"
     if [ "$hostile" -eq 1 ]; then
         "$GEN_LIB_ROOT/scripts/watchdog" -l "$what" -S "${WATCHDOG_SECTION:-pcrec_run}" \

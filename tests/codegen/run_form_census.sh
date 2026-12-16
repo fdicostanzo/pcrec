@@ -86,7 +86,6 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 export WATCHDOG_SECTION="form_census"
 
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
-HARNESS_BIN="${PCREC_HARNESS:-$(dirname "$PCREC")/pcrec-harness}"
 KEEP="${KEEP:-0}"
 
 if [ ! -x "$PCREC" ]; then
@@ -462,9 +461,8 @@ synthetic_table_witness() {   # synthetic_table_witness <pattern> <extra-flags> 
     echo "census: SYNTHETIC WITNESS '$pat' (flags: ${flags:-none}) for RX_DFA_TABLE \"$want\"..."
     local wart="$WORKDIR/witness_$want.c"
     # a --harness= lever runs the harness binary (beside $PCREC, same sources)
-    local bin="$PCREC"; case " $flags " in *" --harness="*) bin="$HARNESS_BIN";; esac
     # shellcheck disable=SC2086
-    if ! pcrec_run "$bin" -p rx --no-captures $flags -o "$wart" --pattern "$pat" >/dev/null 2>&1; then
+    if ! pcrec_run "$PCREC" -p rx --no-captures $flags -o "$wart" --pattern "$pat" >/dev/null 2>&1; then
         bad "synthetic witness '$pat' (flags: ${flags:-none}) failed to compile at all — the witness itself is broken, not merely unreachable"
         return
     fi

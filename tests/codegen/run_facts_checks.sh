@@ -111,6 +111,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 # [K37] every compiler call below is bounded by `$TIMEOUT_BIN`.
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"
+. "$ROOT_DIR/tests/lib/gen_timeout.sh"   # [K37] pcrec_run (its lever rule runs a --harness= call on pcrec-harness)
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 # The build directory the binary was linked in (a path computation, not an
 # invocation): its `obj/` is what the link assertion reads, and its parent is
@@ -273,14 +274,13 @@ TUNING="$TREE/docs/spec/tuning.md"
   grep -oE '^PCREC_XAXIS\( *[0-9]+ *, *[A-Z_0-9]+ *, *"--harness=no-[a-z0-9-]+"' "$TREE/src/core/axes.def" |
     grep -oE '"--harness=no-[a-z0-9-]+"' | tr -d '"'
 } > "$WORKDIR/denyflags"
-HARN_FW="${PCREC_HARNESS:-$(dirname "$PCREC")/pcrec-harness}"
 nflags="$(wc -l < "$WORKDIR/denyflags" | tr -d ' ')"
 nclaim=0; wbad=""
 while read -r flag; do
     # The flag's own `### 2.N` section, and in it the "Facts emptied" line.
     case "$flag" in
-        (--harness=no-*) hkey="${flag#--harness=no-} (internal key"; bin="$HARN_FW" ;;
-        (*) hkey="\`$flag\`"; bin="$PCREC" ;;
+        (--harness=no-*) hkey="${flag#--harness=no-} (internal key" ;;
+        (*) hkey="\`$flag\`" ;;
     esac
     want="$(awk -v f="$hkey" '
         /^### / { insec = (index($0, f) > 0); next }
@@ -288,7 +288,7 @@ while read -r flag; do
             line = $0; sub(/^.*\): */, "", line); gsub(/[`.,]/, " ", line); print line }' "$TUNING" |
         tr ' ' '\n' | grep -v '^$' | LC_ALL=C sort -u | tr '\n' ' ')"
     [ -n "$want" ] && nclaim=$((nclaim + 1))
-    if ! "$TIMEOUT_BIN" 120 "$bin" --emit-facts "$flag" --pattern "$LISTPAT" > "$WORKDIR/lw" 2> "$WORKDIR/lw.err"; then
+    if ! pcrec_run "$PCREC" --emit-facts "$flag" --pattern "$LISTPAT" > "$WORKDIR/lw" 2> "$WORKDIR/lw.err"; then
         wbad="$wbad $flag: refused ($(head -1 "$WORKDIR/lw.err"));"
         continue
     fi

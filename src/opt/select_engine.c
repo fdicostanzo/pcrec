@@ -730,7 +730,7 @@ static void run_possessify(Ctx *cx, Ast *root, const EngineFit *fit)
 static void run_revdet(Ctx *cx, Ast *root, const EngineFit *fit)
 {
     if (fit->chosen != ENGM_VM) return;
-    if (pcrec_opt_has(cx->opt, PCREC_NO_REVDET)) return;
+    if (pcrec_cx_xhas(cx, PCREC_XKEY(REVDET))) return;
     (void)pcrec_revdet(cx, root);
 }
 

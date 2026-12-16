@@ -45,7 +45,7 @@ unit	shard	weight_s	weight_source
 --analysis=fire-c2b	8	248	runner measured
 --analysis=fire-c4	8	513	runner measured
 --memfn=no-precheck-assign-byte	8	774	ESTIMATE-median-default (local x2 where ESTIMATE)
--fno-length-prune	8	375	runner measured
+--harness=no-length-prune	8	375	runner measured
 -fno-long-lookaround-dfa	8	387	ESTIMATE-median-default (local x2 where ESTIMATE)
 -fno-prefilter	8	432.5	runner measured
 --memfn=no-fd-pres-g1	9	774	ESTIMATE-median-default (local x2 where ESTIMATE)
@@ -53,7 +53,7 @@ unit	shard	weight_s	weight_source
 -fno-end-window	9	307	runner measured
 -fno-req-run	9	434	runner measured
 -fno-run-overlap	9	387	ESTIMATE-median-default (local x2 where ESTIMATE)
--fno-view-edge	9	378.5	runner measured
+--harness=no-view-edge	9	378.5	runner measured
 --harness=restore=tie	10	504.5	runner measured
 --memfn=no-fd-pres-pick	10	774	ESTIMATE-median-default (local x2 where ESTIMATE)
 -fno-cls-kit	10	433.5	runner measured
@@ -92,10 +92,10 @@ unit	shard	weight_s	weight_source
 --memfn=no-span-vector-q16	16	774	ESTIMATE-median-default (local x2 where ESTIMATE)
 --vm-entry-shape=3	16	489	runner measured
 -fno-poss-ctx-follow	16	374	runner measured
--fno-revdet	16	478.5	runner measured
+--harness=no-revdet	16	478.5	runner measured
 --harness=no-compound	17	484.5	runner measured
 --part-inline-rank=none	17	357	runner measured
--fno-counter	17	487.5	runner measured
+--harness=no-counter	17	487.5	runner measured
 -futf-check	17	774	median-default(pass) (local x2 where ESTIMATE)
 --analysis=fire-c2a	18	383.5	runner measured
 --memfn=no-vrun-w32	18	773	runner measured
