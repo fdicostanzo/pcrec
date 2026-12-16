@@ -42,4 +42,4 @@ Verdicts arrive as CLOUD-DONE; not waited.
 ## STATE AT HANDOFF
 
 Rulings applied: none (rulings file empty). Branch lane/kitland at the merge commit plus this report; not merged to main.
-Owed: cloud verdicts (above); floor re-pin for emit_sweep composition (main). Pre-existing, not caused here.
+OWED: none (queue). Follow-ups for main, not runs: the cloud verdicts above; the emit_sweep composition floor re-pin (pre-existing on main).
