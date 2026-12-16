@@ -61,3 +61,7 @@ completion line `ALLDONE` in `.../flagtri4/rc.txt`, each `<key> rc=0` expected, 
 
 Rulings applied: none (file empty). Edit in scripts/emit_sweep.py committed on lane/flagtri4.
 OWED: sample re-run of the corrected form (every-6, both kept keys, -e utf8), queued behind the box lock; logs and completion line in Validation OWED above
+
+## Manager addendum (2026-12-16 03:05)
+
+The owed corrected-form re-run completed (`/var/tmp/pcrec-pcrec/scratch/flagtri4/rc.txt`: atomic-discharge rc=0, poss-ctx-follow rc=0, ALLDONE). Each log has 6 lines of `movers=0 asymmetric=0` (population 8088; c-default, c-vm and emit-ir, byte and `-e utf8`). The two kept keys' arms are identical to the pre-demotion base apart from the declared `.flags` line. OWED: none.
