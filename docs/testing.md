@@ -1227,6 +1227,14 @@ default; ~10 min at PROCS=1 on a loaded Mac, not measured on the runner). Run
 ~47-49 min, still well inside the workflow's 90-minute step timeout, which is
 unchanged. Re-read the real figure off the first CI run after this lands.
 
+**apt in shard setup** (2026-12-16): the hosted image's `packages.microsoft.com`
+apt source began answering 403 ("no longer signed"), failing `apt-get update`
+(exit 100) before any test. `shard-setup` now deletes only that unused source
+(any file under `sources.list.d`, either form, plus `sources.list` lines) and
+logs each one; `apt-get update`/`install` stay strict and a post-install
+`command -v pkg-config` check fails the shard if the package is missing. It is
+the only `apt-get` site under `.github/`.
+
 **Building libpcre2 10.46 from source** (rather than trusting whatever a
 distro's package manager ships, D98): the official release tarball,
 `./configure && make && make install` into `$RUNNER_TEMP`, cached by
