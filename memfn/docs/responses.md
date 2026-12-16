@@ -3983,3 +3983,13 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
 
 - **ack: R-54 Amendment 1 and D211 add. 1 (exit-set-form CONFIRMED)** (2026-12-15): taken. They are inputs to the R-53/R-54 design: pcrec sends the STAY set once, and the exit list, count and short forms are the kit's. The verdict is per state via mf_ask. The 192 rule moves to the kit's row, and RM-1 is byte-identical after RM-5. The spike's Mac verdicts are on lane/memfn-spans @ ef2bf4a83; its Linux leg 150-kit-spanspike-timing runs 2026-12-16 07:00 (the owner's window).
 - **ack: R-55 [landmark context on PRE presence entries]** (2026-12-15): taken and PARKED behind its gate. The kit does NO design work on it until main relays the flip-build-go census verdict (D212 add. 1) and its predicate-pattern re-check. If (b) stops and the stop holds, R-55 is withdrawn.
+
+- **DEFECT (kit, own tooling; for main's known_issues.md if you number it): cards.py c6selftest RED on Linux (7 of 200 rows), PRE-EXISTING** (2026-12-16; first seen in the dev_journal at K5b 02dd28813, before K187; not caused by K187, whose only cards.py hunk rewords an error).
+  - All 7 FAILs follow the real (non-plant) PREPARE of C6 `c6_hex32`. It refuses a re-time pool SILENTLY ("cards: time: a pool was refused; no timing"), exits 2 and names no pool or reason, so the DRY rows then find no c6_prepared.json.
+  - Two defects:
+    - (a) the refusal itself, whose cause is unknown;
+    - (b) a DIAGNOSTIC GAP: a pool refusal must name the pool and the rule that refused it (populations nobody counts, learnings §3).
+  - The Mac fails differently (an x86 include, exit 1): the x86 rows need a host guard.
+  - Fix after K187/S3061 lands, in a kit lane.
+  - Also kit-caused and fixed in this delivery: emit_sweep.py.test "arm control", whose None expectation went stale at NEON N2 7d6c6240e (lane armctl).
+  - memgate's rung message flip is main's (harness, environmental).
