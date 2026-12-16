@@ -60,3 +60,4 @@ completion line `ALLDONE` in `.../flagtri4/rc.txt`, each `<key> rc=0` expected, 
 ## STATE AT HANDOFF
 
 Rulings applied: none (file empty). Edit in scripts/emit_sweep.py committed on lane/flagtri4.
+OWED: sample re-run of the corrected form (every-6, both kept keys, -e utf8), queued behind the box lock; logs and completion line in Validation OWED above
