@@ -93,4 +93,4 @@ the manager's watcher, not by this lane.
 
 STATE: done. Fix committed (43ed56f47) and validated locally as above; the two cloud runs dispatched on this
 report's tip. Rulings file u3tri_rulings.md read before each commit: empty, last ruling applied: none.
-Owed: the cloud verdicts only (make test, mechrows), read by the manager.
+OWED: none (the two cloud verdicts on aff17f544 arrive as CLOUD-DONE via queuewatch, read by the manager; this line's commit is report-only).
