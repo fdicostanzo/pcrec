@@ -14,7 +14,8 @@
 # directory convention. This directory is not a second home for them.
 #
 # Usage: bash tests/core/run_core_tests.sh
-# Env: CC (resolved via cc_resolve.sh), LIBPCREC (default
+# Env: PCREC (the sibling pcrec-harness is the one run, so a sanitizer pair
+#   is instrumented, r245 F3), CC (resolved via cc_resolve.sh), LIBPCREC (default
 #   <root>/build/libpcrec.a — SAN-1 override), SANFLAGS (SAN-1, default
 #   empty), KEEP=1
 

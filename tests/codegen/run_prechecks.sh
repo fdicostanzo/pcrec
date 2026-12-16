@@ -2166,6 +2166,10 @@ a="$WORKDIR/s512_q.c"; emit "$a" '(?>a|ab)c'
 # OF THE THREE BATCH-1 DENY BITS
 # =========================================================================
 #
+# [FLAG-DEMOTE] note: the three denials are now internal keys (test-only
+# `--harness=no-<axis>` levers of pcrec-harness, no bit), so the section runs
+# the levers; the freed-bit half of the class (a bit with no key is ignored at
+# intake) is tests/core/features_opt_check.c's, guarded by sabotage S295.
 # K68 (docs/dev/known_issues.md): PCREC_NO_VM_ANCHOR_BOUND/PCREC_NO_END_WINDOW/
 # PCREC_NO_REQ_BYTE (bits 28-30) shipped OUTSIDE emit_info_def's
 # strategy_denials mask, so each moved five bytes of rx_info.flags on EVERY

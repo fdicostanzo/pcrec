@@ -1801,8 +1801,8 @@ denials that change no answer masked OUT, so two identically-behaving
 artifacts do not differ in their reflection surface. The rule is general and
 derived: every axis bit is masked except the named kept set
 (`docs/spec/tuning.md` §2, "THE `rx_info.flags` RULE"), so a new axis is
-masked on arrival. The rule keeps the engine-selecting denials and the
-contract axes (the startpos guard, bits 25 and 40, and `-futf-check`, bit 39),
+masked on arrival. The rule keeps the one public engine-selecting denial
+(`PCREC_NO_SPLICE_CALLS`) and the contract axes (the startpos guard, bits 25 and 40, and `-futf-check`, bit 39),
 the contract bits masked only under `byte`, where they are inert. Option bits
 that are not axes (`PCREC_CASELESS`, `PCREC_NO_CAPTURES`, `PCREC_UCP`, …) are
 reflected as compiled (§8.2). `tuning.md` §2 is
@@ -1811,8 +1811,8 @@ the per-bit catalogue and `tuning.md` §4 maps every bit to its
 `rx_info.flags` finds the masked bits missing, legitimately. A bit
 `lib/pcrec.h` does not define (a FREED position, `tuning.md` §4¶1b) is
 ignored at intake and never appears in `flags`. The macros, by
-contrast, move when a denial is exercised: on `'(x)(?:a|bc)+d'`,
-The possessify denial (`tuning.md` §2.1) moves `RX_VM_STRATS` from `0x1u` (POSSESSIVE) to `0x2u`
+contrast, move when a denial is exercised: on `'(x)(?:a|bc)+d'`
+the possessify denial (an internal key, `tuning.md` §2.1) moves `RX_VM_STRATS` from `0x1u` (POSSESSIVE) to `0x2u`
 (BACKTRACKING) while `rx_info.flags` is unchanged; the whole initializer is
 identical between the two builds except `frame_capacity`, because denying
 possessification costs a frame. To see what was asked for on a masked axis,

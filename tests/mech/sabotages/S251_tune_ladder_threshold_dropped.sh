@@ -13,7 +13,7 @@
 # §3.5's own "the ladder rows carry two disclosed dependencies" fold warns
 # about: the two parameters move TOGETHER for every ratified cell in §5.4's
 # table, so an arm that reads only ONE of them (the bar, say, by checking
-# `-fno-premul-table`'s neighbouring deny bit or some other single-axis
+# the premul-table denial's neighbouring deny or some other single-axis
 # proxy) would see the correct bar and never notice the threshold never
 # moved.
 #

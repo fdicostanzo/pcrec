@@ -34,7 +34,7 @@ scaffolding version, which changes far more often than a release does. See
 - The literal-run compare is one emitter with a row table ([OPT-LITSCAN] S4
   C1, abi 58): an exact run of length 3, 5-7 or 9-15 is compared as two
   overlapping word loads instead of a `memcmp`, on both engines.
-  `-fno-run-overlap` restores the `memcmp`; `<PREFIX>_RUN_WORDS` counts the
+  pcrec-harness's `--harness=no-run-overlap` lever (test-only) restores the `memcmp`; `<PREFIX>_RUN_WORDS` counts the
   word compares (`docs/spec/tuning.md` §2.38).
 - The necessary-run pre-check understands caseless words ([OPT-LITSCAN] S4
   C3, abi 59): a run position may be a two-member cube such as `[Ss]`, runs

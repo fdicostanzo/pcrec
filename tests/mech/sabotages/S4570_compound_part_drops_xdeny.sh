@@ -6,7 +6,7 @@ SAB_FILE='src/core/compound.c'
 SAB_SUITES='fallbacktable'
 SAB_DESC='a compound part compiles without its parents internal deny set (the carrier is dropped)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4570.'
-SAB_EXPECT=
+SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='                             .xdeny = xdeny };'
 SAB_AFTER='                             };   /* SABOTAGE S4570 */'

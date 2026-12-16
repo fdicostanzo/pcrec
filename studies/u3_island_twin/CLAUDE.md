@@ -36,3 +36,5 @@ proves it answer-identical, then times it against what pcrec emits today.
                 `bench_summary.tsv`, `bench.log`.
 
 Read the memo before the numbers; see README.md for the run recipe.
+
+Note ([FLAG-DEMOTE], 2026-12-16): `gen_bases.py` and `f1.py` pass the 2026-09 spellings `-fno-premul-table`, `-fno-anchored-dfa` and others to `pcrec`; those denials are now test-only levers (`--harness=no-<axis>`) of `pcrec-harness`, which the shipped `pcrec` refuses. The study is reference material and is not rerun as is; reproduce with the levers on `build/pcrec-harness`.

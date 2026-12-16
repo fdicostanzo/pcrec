@@ -1209,8 +1209,9 @@ char *pcrec_axes_tsv(void)
         "# PCREC_FORCE_* bit (lib/pcrec.h) that removes/forces this candidate,\n"
         "# empty when none exists — axis B's own missing deny flag is a named\n"
         "# finding (docs/design/emitter_form.md §3), not an omission here.\n"
-        "# cli_flag: the -f/-fno-/--engine= spelling, empty for a candidate\n"
-        "# reached only as a fallback.\n"
+        "# cli_flag: the -f/-fno-/--engine= spelling, or an internal key's\n"
+        "# test-only --harness= lever; empty for a candidate reached only\n"
+        "# as a fallback.\n"
         "#axis\torder\tcandidate\tkind\tstamp_macro\tstamp_value\tdeny_macro\t"
         "deny_bit\tforce_macro\tforce_bit\tcli_flag\tapplies\n");
 

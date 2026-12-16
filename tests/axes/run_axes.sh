@@ -91,6 +91,9 @@
 # it compiles to the pure DFA engine — which makes it the RIGHT population
 # for cross-checking a DFA-side axis and the WRONG one for a VM-only rung
 # (possessify/revdet/counter never fire on a capture-free pattern at all).
+# [FLAG-DEMOTE] note: the premul-table denial is now the internal key's lever
+# `--harness=no-premul-table` (pcrec-harness only); the demonstration below keeps
+# the 2026-08-26 spelling it was performed with.
 # `-fno-premul-table` (bit 15, §2.13) is DFA-side and answer-identity, so
 # this script runs PC-4 twice — once plain, once through a one-line wrapper
 # that prepends `-fno-premul-table` to every pcrec invocation (a flag before

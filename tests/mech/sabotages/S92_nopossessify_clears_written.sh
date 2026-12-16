@@ -2,9 +2,9 @@
 #
 # §3.2 RULE 2 IS THAT THE MODULE NEVER WRITES `Ast.possessive`, and this row is
 # what that rule buys. That field is possessify's OPTIMISATION mark, deniable
-# by `--harness=no-possessify` and CLEARED by revdet's copy constructor
+# by the test-only `--harness=no-possessify` lever and CLEARED by revdet's copy constructor
 # (`src/opt/revdet.c:179`). Storing a LANGUAGE FEATURE there would make an
-# optimisation flag a MISCOMPILER — a flag whose entire contract is that it
+# optimisation denial a MISCOMPILER — a denial whose entire contract is that it
 # changes no answer.
 #
 # THE ROW'S FAILING DIRECTION IS RED ONLY UNDER THE FLAG, and that is why
