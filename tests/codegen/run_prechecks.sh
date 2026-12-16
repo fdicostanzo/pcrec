@@ -1536,7 +1536,7 @@ done <<'ROWS'
 (x?)([a-z]+)+Z.@\1%-e byte%64%K65's witness under byte: the prior picks Z (90), so @ (64) is the rest
 (x?)([a-z]+)+Z.@\1%-e utf8%90%the same under utf8: the rightmost fallback picks @ (64), so Z (90) is the rest
 (x?)([a-z]+)+Z.@#\1%-e byte%none%the RUN form: the run @# (64 35) is tested whole and Z (90), rarer than its scan byte, LEADS it ([K82] set-leads, §5.11), so no member is left
-(x?)([a-z]+)+Z.@#\1%-e byte -fno-req-set-lead%90%the same with the lead denied: Z (90) alone is the rest
+(x?)([a-z]+)+Z.@#\1%-e byte --memfn=no-pres-set-lead%90%the same with the lead denied: Z (90) alone is the rest
 [a-z]+Z.@%--engine=vm -e byte%64%a FRAMELESS unanchored forced-VM program: linear per attempt but retried at every start, so its give-up (work, on ~200 KB) followed the pick too
 (Z)\1%-e byte%none%a one-member set: the pick IS the set, nothing is left to emit
 (x?)([a-z]+)+Z.@%-e byte%none%no backreference: an exact hybrid DFA scans in front, so the pick alone suffices
@@ -1592,7 +1592,7 @@ done <<'ROWS'
 (x?)([a-z]+)+.eeeeeeee~#~#~#~#\1%-e byte%eeeeeeee~#~#~#~# 16%none%K66's witness under byte: the window is ~#~#~#~#, the run is 16 bytes, and every set byte is in it
 (x?)([a-z]+)+.eeeeeeee~#~#~#~#\1%-e utf8%eeeeeeee~#~#~#~# 16%none%the same under utf8: both encodings compare the same run
 (x?)([a-z]+)+Q.abcdefghij\1%-e byte%abcdefghij 10%none%a 10-byte run beside a set member outside it: Q (81) is rarer than the run's scan byte, so it LEADS ([K82] set-leads) and nothing is left; never the two run bytes outside the window
-(x?)([a-z]+)+Q.abcdefghij\1%-e byte -fno-req-set-lead%abcdefghij 10%81%the same with the lead denied: the rest is Q (81) alone
+(x?)([a-z]+)+Q.abcdefghij\1%-e byte --memfn=no-pres-set-lead%abcdefghij 10%81%the same with the lead denied: the rest is Q (81) alone
 (x?)([a-z]+)+abcdefgh\1%-e byte%none%none%a run of exactly 8: the window IS the run, nothing more is emitted
 (x?)([a-z]+)+eeeeeeee~#~#~#~#%-e byte%none%none%no backreference: an exact hybrid DFA scans in front, so the window alone suffices
 (x?)([a-z]+)+eeeeeeee~#~#~#~#\1%-e byte -fno-req-run%none%35, 101%-fno-req-run: no run at all, so the one-byte pick (126) and the K65 rest (# and e) stand
@@ -1700,7 +1700,7 @@ while IFS='%' read -r pat flags wantlead wantrun why; do
 done <<'ROWS'
 (?:user|USER)[ \t]*=%%61%55534552@0/dfdfdfdf%userpass's shape: '=' (3323 ppm) is rarer than the scan pair u/U, so it leads (k82diag twin T1)
 (?:user|USER)[ \t]*=%--engine=vm%61%55534552@0/dfdfdfdf%the same on the VM route
-(?:user|USER)[ \t]*=%-fno-req-set-lead%-%55534552@0/dfdfdfdf%the deny: the run search alone, the abi-59 program
+(?:user|USER)[ \t]*=%--memfn=no-pres-set-lead%-%55534552@0/dfdfdfdf%the deny: the run search alone, the abi-59 program
 cat.+sate%%99%73617465@0%an EXACT run under the byte-rate: c (18442) is rarer than the scan byte s (42034), so the row is not caseless-only (cat\s+sat no longer serves: its two 3-byte runs tie, and the run choice takes the rarer cat, review r5; [RUN-POS-SET] S2 re-aim from cat\s+sate, whose \s became a run position, [09-0d20]sate)
 (?i:xqz).+e%%-%58515a@2/dfdfdf%the rate decides, not the shape: e (84235) is commoner than the z/Z pair (548), so the run stays alone ([RUN-POS-SET] S2 re-aim from \d+, now a run position)
 (?i)union.*?select%%-%*%an empty necessary set: nothing can lead (union-select keeps its win)

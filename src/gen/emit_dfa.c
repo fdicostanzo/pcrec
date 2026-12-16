@@ -9843,8 +9843,8 @@ static bool req_untestable_applies(const CandSel *s)
  * than the run's scan member, one PICK over the two guards, the run's scan
  * cube first, so a tie keeps the run alone), read off the presence links:
  * a member at the HEAD of the chain in front of a stated run. Its deny is the
- * kit's `--memfn=no-pres-set-lead` (pcrec's `-fno-req-set-lead`, bit 45, until
- * B3b; PCREC_NO_REQ_SET_LEAD stays its alias, compile.c). The set is asked
+ * kit's `--memfn=no-pres-set-lead` (pcrec's bit 45 until B3b; its alias left
+ * at [FLAG-DEMOTE] C6). The set is asked
  * as a PASS here as before (the facts' `used` record: the kit's row consumes
  * it where this row always asked it, Q-WR-12). */
 static bool req_set_leads_applies(const CandSel *s)
@@ -9871,7 +9871,7 @@ static bool req_set_leads_applies(const CandSel *s)
  * ask what that is. `set-leads` ([K82] (A), docs/dev/lanes/k82fix_report.md)
  * is a SHAPE of an admitted run pre-check, so it follows every decline: a
  * pre-check that is not emitted has no first byte. Denied
- * (`-fno-req-set-lead`), the run pre-check is the abi-59 one. A declined
+ * (`--memfn=no-pres-set-lead`), the run pre-check is the abi-59 one. A declined
  * artifact keeps the `req_byte` fact and its `<PREFIX>_REQ_BYTE`/
  * `<PREFIX>_REQ_RUN` stamps unchanged — the analysis ran and its answer is
  * still true of the pattern — so this slot is a statement about EMISSION
@@ -11823,7 +11823,7 @@ static const CandRow cand_rows[] = {
       .slot = CAND_SLOT_PRESENCE, .routes = CAND_ALL_ROUTES, .tok = "set-leads",
       .map = CM_PRESENCE, .hands = CT_VERDICT | CT_HIT,
       .list = { [CAND_ROUTE_DFA] = { "req-admit", 5, "set-leads" } },
-      .desc = "a run pre-check is admitted and the memfn kit's PRES row P4 (`--memfn=no-pres-set-lead`, the retired -fno-req-set-lead) leads with the necessary set's pick: it is strictly rarer than the run's scan member (one PICK over the two guards, the run first, so a tie keeps the run alone; under no byte-rate a byte against a two-member pair): the set pick's memchr first, then the run search",
+      .desc = "a run pre-check is admitted and the memfn kit's PRES row P4 (`--memfn=no-pres-set-lead`) leads with the necessary set's pick: it is strictly rarer than the run's scan member (one PICK over the two guards, the run first, so a tie keeps the run alone; under no byte-rate a byte against a two-member pair): the set pick's memchr first, then the run search",
       .u.admit = { REQ_ADMIT_SET_LEADS } },
     { .c = { "emitted", 0, cand_always }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "emitted", .map = CM_PRESENCE,

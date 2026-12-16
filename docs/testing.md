@@ -65,7 +65,7 @@ of the eight.
 >   half — that the island fired where the stamp says, declined where
 >   `docs/spec/tuning.md` §2.20 says it must (including both directions of the
 >   measured narrow-width knee), allocated no slot, and left the declined
->   population byte-identical under `-fno-alt-island`. 24 checks, **0.5 s** —
+>   population byte-identical under `--harness=no-alt-island`. 24 checks, **0.5 s** —
 >   it compiles ~25 single artifacts and runs none of them, so it is one of the
 >   cheapest sections in the suite. Its `.rxt` corpus rides `test-corpus` like
 >   every other module's and is deliberately BLIND to the island, the axis
@@ -4044,6 +4044,16 @@ check BY CONVENTION, and before this row only 4 of the 13 documented axes
 
 ### The answer-identity sweep (`tests/axes/run_axes.sh`)
 
+[FLAG-DEMOTE] (D195, 2026-12-15): twenty denials are internal keys, not
+`flags` bits (`PCREC_XAXIS` rows of `src/core/axes.def`). Their arms are
+`--harness=no-<axis>` levers run on `build/pcrec-harness` (the INTERNAL_ARMS
+runner, derived from those rows; `tests/axes/xaxis_manifest.tsv` pins the
+set). A test that passes a lever goes through the lever rule
+(`tests/lib/lever_bin.sh`: `pcrec_run`, `tests/lib/pcrec_lever`); a check
+that the shipped binary REFUSES a lever calls `build/pcrec` directly. Bit
+45's alias (`-fno-req-set-lead`) is gone; its deny is
+`--memfn=no-pres-set-lead`.
+
 Sweeps the WHOLE `.rxt` corpus over every bit-flag axis (12, derived live
 from `lib/pcrec.h`'s `PCREC_BIT(N)` constants and `cli/main.c`'s flag-parsing
 loop — never hand-copied, cross-checked against `tuning.md` §2's own
@@ -4134,12 +4144,12 @@ line. Before it such a case wrote no dump row and read as an unnamed
 `lost-other` (pflost_report.md: `ab\Gcd` under `-fprefilter`).
 
 **The oracle cross-check**: one DFA-side answer-identity axis
-(`-fno-premul-table`, bit 15) is additionally run through
+(`--harness=no-premul-table`, bit 15) is additionally run through
 `tests/registry/run_pc4.sh` — PC-4, the tree's only LIVE libpcre2
 match-semantics differential — via a one-line wrapper that prepends the
 flag to every `pcrec` invocation. PC-4's own pattern space is capture-free
 (compiles to the pure DFA engine), which is exactly the population
-`-fno-premul-table` touches, and its own pinned population (273 patterns,
+`--harness=no-premul-table` touches, and its own pinned population (273 patterns,
 232 accepted, 62,872 cells) is asserted 0-failure under both the plain and
 the denied build — a control whose ground truth is external, so a bug
 that broke default AND denied identically (which a default-vs-axis
@@ -4147,9 +4157,9 @@ comparison alone cannot see) would still be caught here.
 
 **Detect demonstration** (docs/dev/learnings.md §3): `premul_val`
 (`src/gen/emit_dfa.c:1521`), the identity function on the indexed-table
-form `-fno-premul-table` selects, was changed to `st + 1` in a scratch copy
+form `--harness=no-premul-table` selects, was changed to `st + 1` in a scratch copy
 outside this worktree (never `src/`, never committed). Rebuilt, pointed
-`run_axes.sh` at the sabotaged binary for the `-fno-premul-table` axis
+`run_axes.sh` at the sabotaged binary for the `--harness=no-premul-table` axis
 alone against `tests/base/alternation.rxt`: **22 of 26 cases MISMATCH**,
 each named individually (span and capture-slot divergences both), e.g.
 line 38: default `match 0 2 0 1`, sabotaged axis `nomatch`. Full transcript
@@ -4275,7 +4285,7 @@ forcing the wider population rather than needing a hand-picked cell.
 entries, over the 65,535-entry premultiplication bound; reverse machine
 premultiplied — both sides of the bound in one artifact).
 `RX_DFA_TABLE "indexed"` <- `(?:[a-z]+)@(?:[a-z]+)` with
-`-fno-premul-table` (§2.13's own deny flag forces the indexed form
+`--harness=no-premul-table` (§2.13's own deny flag forces the indexed form
 directly — the corpus-gap witness §2.13 predicts a compiler-axis
 controllability lever should be able to reach).
 

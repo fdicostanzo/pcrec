@@ -281,19 +281,9 @@ done < <(grep -oE '(PCREC_(NO|FORCE)_[A-Z_]+ *= *PCREC_BIT\([0-9]+\))|(#define P
           | sed -E 's/^#define +//; s/ *= */ /' \
           | sed -E 's/^(PCREC_(NO|FORCE)_[A-Z_]+) +PCREC_BIT\(([0-9]+)\)$/\1\t\3/')
 
-# [MEMFN] R17-b' B3b A RETIRED BIT is no axis: tuning.md §2 retires it with a
-# heading `bit N retired` (no `(bit N)`), and its lib/pcrec.h macro stays as a
-# RESERVED alias of what replaced it (bit 45, `-fno-req-set-lead`, is the memfn
-# kit's `--memfn=no-pres-set-lead`, which the `--memfn=` arm below sweeps).
-# Read off tuning.md's own text (the registry check holds the same reading:
-# defined in the header, named on no --list-axes row), and dropped from the
-# derived set here, so the sweep neither runs a dead flag nor calls the alias
-# a header bit with no spelling.
-for rbit in $(sed -n '/^## 2\./,/^## 3\./p' "$ROOT_DIR/docs/spec/tuning.md" \
-                  | grep -oE '^### 2\.[0-9]+ .*bit [0-9]+ retired' | grep -oE 'bit [0-9]+ retired' \
-                  | grep -oE '[0-9]+'); do
-    unset "bit_macro[$rbit]"
-done
+# [MEMFN] R17-b' B3b retired bit 45 (the `set-leads` row, now the memfn
+# kit's `--memfn=no-pres-set-lead`, which the `--memfn=` arm below sweeps);
+# its header alias left at [FLAG-DEMOTE] C6, so the derived set never meets it.
 
 n_bits=${#bit_macro[@]}
 if [ "$n_bits" -eq 0 ]; then

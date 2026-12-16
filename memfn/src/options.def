@@ -65,9 +65,8 @@ MF_OPT("fd-d1", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
  * slot's three denies, one per deniable row of the routed slot (P0 is
  * undeniable, D158; P9 is the total default). Each MOVES bytes (DIFFER): the
  * PRES rows are routed, so the deny reaches every pre-check its row decides.
- * `pres-set-lead` is pcrec's retired `-fno-req-set-lead` (bit 45, KW-11,
- * Q-WR-12), which lib/pcrec.h's PCREC_NO_REQ_SET_LEAD stays an alias of
- * (Q-R17P-19). */
+ * `pres-set-lead` is pcrec's retired bit 45 (KW-11, Q-WR-12); pcrec's alias
+ * of it (Q-R17P-19) left at [FLAG-DEMOTE] C6. */
 MF_OPT("fd-pres-g1", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
        "the finder table's PRES row P2 (G1, ported): a pre-check whose leading check the start "
        "search already proves is dropped; denied, the pre-check is kept (the pick decides it)")

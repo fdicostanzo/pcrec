@@ -3,14 +3,11 @@
 # ROUTED presence decision, at the pcrec level (lane b3b; docs/design/memfn/
 # r17b_prime.md rev 3 §3.1 row B3b). Run by run_finder.sh as part `presence`.
 #
-#  A. THE ALIAS (Q-R17P-19; the kit manager's Q-19, binding: PCREC_NO_REQ_SET_LEAD
-#     stays a WORKING alias of the kit's deny, never a silent no-op). For each
-#     witness, the artifact under `-fno-req-set-lead` (the CLI spelling of bit
-#     45, which the library rewrites) is BYTE-IDENTICAL to the one under
-#     `--memfn=no-pres-set-lead`, and both DIFFER from the default (the deny
-#     acts there: K35); and the alias composes with another kit option
-#     (`--memfn=no-fd-d1` beside it equals `--memfn=no-fd-d1,no-pres-set-lead`).
-#     The expectation is the kit deny's own artifact, never the alias's code.
+#  A. THE DENY ACTS. For each witness, the artifact under
+#     `--memfn=no-pres-set-lead` DIFFERS from the default (K35), so the
+#     witnesses stay witnesses. (Until [FLAG-DEMOTE] C6 this section also held
+#     pcrec's bit-45 alias, `-fno-req-set-lead`, byte-identical to the deny
+#     (Q-R17P-19); the alias is gone, and the CLI refuses the spelling.)
 #  B. PR-8 (§4.4, window_contract §2.4): on the route with no DFA scan (a
 #     backreference declines the hybrid; W1, and W2 under `(?m)^`), the
 #     presence verdict precedes the first attempt: in the artifact's
@@ -88,26 +85,16 @@ WIT = [([], "(?:é.|ü.){2,3}cat"), (["--engine=vm"], "(?:é.|ü.){2,3}cat"), ([
        ([], "(?:user|USER)[ \\t]*="), (["-e", "byte"], "(x?)([a-z]+)+Z.@#\\1")]
 na = 0
 for i, (fl, pat) in enumerate(WIT):
-    a = art("a%d" % i, fl + ["-fno-req-set-lead"], pat)
     b = art("b%d" % i, fl + ["--memfn=no-pres-set-lead"], pat)
     d = art("d%d" % i, fl, pat)
-    c1 = art("c%d" % i, fl + ["--memfn=no-fd-d1", "-fno-req-set-lead"], pat)
-    c2 = art("e%d" % i, fl + ["--memfn=no-fd-d1,no-pres-set-lead"], pat)
-    if None in (a, b, d, c1, c2):
-        fail("[alias] %s %s: a compile was refused" % (" ".join(fl), pat)); continue
-    if a != b:
-        fail("[alias] %s %s: -fno-req-set-lead's artifact is not --memfn=no-pres-set-lead's"
-             % (" ".join(fl), pat))
-    elif a == d:
-        fail("[alias] %s %s: the deny moves nothing here (not a witness: K35)" % (" ".join(fl), pat))
-    elif c1 != c2:
-        fail("[alias] %s %s: the alias beside another kit option is not the joined deny"
-             % (" ".join(fl), pat))
+    if None in (b, d):
+        fail("[deny] %s %s: a compile was refused" % (" ".join(fl), pat)); continue
+    if b == d:
+        fail("[deny] %s %s: the deny moves nothing here (not a witness: K35)" % (" ".join(fl), pat))
     else:
         na += 1
-        good("[alias] %s %s: -fno-req-set-lead == --memfn=no-pres-set-lead != default, and composes"
-             % (" ".join(fl), pat))
-(good if na >= 4 else fail)("[alias-population] %d alias witnesses (floor 4)" % na)
+        good("[deny] %s %s: --memfn=no-pres-set-lead != default" % (" ".join(fl), pat))
+(good if na >= 4 else fail)("[deny-population] %d deny witnesses (floor 4)" % na)
 
 # B
 import re

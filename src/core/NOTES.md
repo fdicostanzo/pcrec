@@ -19,7 +19,7 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
 
 ## Retired bit 45 (moved from CLAUDE.md by lane u2e2b1, 2026-12-04)
 
-Retired bit 45 (`-fno-req-set-lead`) is rewritten by the driver to the kit's `no-pres-set-lead`; header macro kept as alias.
+Retired bit 45 (the `set-leads` row) is the kit's `--memfn=no-pres-set-lead`; its alias (the `-fno-req-set-lead` spelling, the header macro and the driver's rewrite) left at [FLAG-DEMOTE] C6, and the bit is FREE.
 
 ## Raise-only caps (moved from CLAUDE.md by lane u3s3fix, RAISE-ONLY-FAMILY, r197 F1b)
 

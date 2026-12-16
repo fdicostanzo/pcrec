@@ -3814,7 +3814,7 @@ IDENT_AXIS_DROPPED = ("-fstartpos-guard",)
 # spelling leaves the shipped binary's accepted set, so without this pin the
 # gate's population would shrink silently by one arm per demotion. 50 through
 # [FLAG-DEMOTE] C5; 49 from C6 (the dropped alias `-fno-req-set-lead` leaves).
-IDENT_ARMS_PIN = 50
+IDENT_ARMS_PIN = 49
 
 
 def ident_lever_axes(tree_bin):

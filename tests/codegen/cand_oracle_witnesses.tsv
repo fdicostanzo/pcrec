@@ -46,7 +46,7 @@ dominated	--memfn=no-window-search	foo\b
 # a `.` after each member, no run position: the run is CAT/dfdfdf again and
 # the necessary c3 leads it. The handoff-attempts-entry line below likewise.)
 set-leads	-	(?:é.|ü.){2,5}((?i:cat))
-emitted	-fno-req-set-lead	(?:é.|ü.){2,5}((?i:cat))
+emitted	--memfn=no-pres-set-lead	(?:é.|ü.){2,5}((?i:cat))
 emitted	-	a(b|c)+d
 # [RUN-POS-SET] stage 3 + memfn Part D (S2 joint landing, lane s2land): the kit
 # DECLINES {c,d}{a,o}{t,g} (no position findable), so the stated run is untested

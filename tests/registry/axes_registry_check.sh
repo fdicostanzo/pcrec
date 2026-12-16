@@ -269,16 +269,6 @@ fi
 # column. tuning.md's heading no longer carries a count at all.
 doc_bits_raw="$(sed -n '/^## 2\./,/^## 3\./p' "$TUNING" \
     | grep -oE '\(bit [0-9]+\)' | grep -oE '[0-9]+')"
-# [MEMFN] R17-b' B3b A RETIRED BIT (tuning.md §2's heading says `bit N
-# retired`, no `(bit N)`): an axis whose row left pcrec (bit 45, the
-# `set-leads` row, to the memfn kit's `--memfn=no-pres-set-lead`) and whose
-# lib/pcrec.h macro stays as a RESERVED alias (Q-R17P-19). It must still be
-# defined in the header, and must NOT be dumped: a retired bit back on a
-# row is an un-retired axis with no heading. Read off tuning.md's own text,
-# never a list kept here.
-retired_bits_raw="$(sed -n '/^## 2\./,/^## 3\./p' "$TUNING" \
-    | grep -oE '^### 2\.[0-9]+ .*bit [0-9]+ retired' | grep -oE 'bit [0-9]+ retired' \
-    | grep -oE '[0-9]+')"
 
 # ============================================================================
 # DIRECTION 1: DUMP -> SOURCES. Every dumped row with a deny/force macro
@@ -513,25 +503,41 @@ hdr_bits_sorted="$(printf '%s\n' $hdr_bits_family | sort -n -u)"
 hdr_bits_lo="$(printf '%s' "$hdr_bits_sorted" | head -1)"
 hdr_bits_hi="$(printf '%s' "$hdr_bits_sorted" | tail -1)"
 missing_from_dump2=""
-retired_sorted="$(printf '%s\n' $retired_bits_raw | sort -n -u)"
 for b in $hdr_bits_sorted; do
-    if grep -qxF "$b" <<< "$retired_sorted"; then continue; fi
     if ! grep -qxF "$b" <<< "$dumped_bits_sorted"; then
         missing_from_dump2="$missing_from_dump2 $b"
     fi
 done
-retired_bad=""
-for b in $retired_sorted; do
-    if grep -qxF "$b" <<< "$dumped_bits_sorted" || ! grep -qxF "$b" <<< "$hdr_bits_sorted"; then
-        retired_bad="$retired_bad $b"
-    fi
+# [FLAG-DEMOTE] THE RESERVED BLOCK (map 2, r241 F18; replaced the retired-bit
+# rule at C6, whose one member, bit 45's alias, left): a `flags` position
+# with no lib/pcrec.h `PCREC_BIT(n)` key is FREE, and a free position is on
+# NO --list-axes row (no PCREC_AXIS row can name it: a row names a macro).
+# PCREC_FLAGS_KNOWN's operands are held equal to the header's keys by
+# tests/core/flag_access_check.py. The defined set is read off the header
+# TEXT (every `PCREC_BIT(n)`, all families), never a list kept here.
+defined_bits="$(grep -oE 'PCREC_BIT\([0-9]+\)' "$ROOT_DIR/lib/pcrec.h" | grep -oE '[0-9]+' | sort -n -u)"
+# a keyless position the header gives to the memfn kit (`Bit N is the kit's`,
+# today 55, r241 F16) is RESERVED, not free; both kinds stay off the listing
+kit_bits="$(grep -oE 'Bit [0-9]+ is the kit' "$ROOT_DIR/lib/pcrec.h" | grep -oE '[0-9]+' | sort -n -u)"
+free_bits="" n_free=0 nokey_bits=""
+for b in $(seq 0 63); do
+    grep -qxF "$b" <<< "$defined_bits" && continue
+    nokey_bits="$nokey_bits $b"
+    grep -qxF "$b" <<< "$kit_bits" && continue
+    free_bits="$free_bits $b"; n_free=$((n_free + 1))
 done
-if [ -z "$retired_sorted" ]; then
-    echo "UNREACHED: [retired bits] tuning.md §2 retires no bit (no '### 2.N ... bit N retired' heading); nothing to check (K35)"
-elif [ -n "$retired_bad" ]; then
-    bad "tuning.md retires bit(s)$retired_bad, but each must stay defined in lib/pcrec.h (the alias) and be named on NO --list-axes row (a retired axis back in the dump)"
+if [ -z "$defined_bits" ]; then
+    bad "read ZERO PCREC_BIT(n) keys from lib/pcrec.h (the extraction broke; K35)"
 else
-    ok "every bit tuning.md §2 retires ($( printf '%s' "$retired_sorted" | tr '\n' ' ' )) is a header alias named on no --list-axes row"
+    free_dumped=""
+    for b in $nokey_bits; do
+        grep -qxF "$b" <<< "$dumped_bits_sorted" && free_dumped="$free_dumped $b"
+    done
+    if [ -n "$free_dumped" ]; then
+        bad "the reserved block: free bit(s)$free_dumped (no lib/pcrec.h key) named on a --list-axes row"
+    else
+        ok "the reserved block: $n_free free bit(s) ($(printf '%s' "$free_bits" | sed 's/^ //')) and the kit's ($(printf '%s' "$kit_bits" | tr '\n' ' ' | sed 's/ $//')), none on a --list-axes row"
+    fi
 fi
 # [FLAG-DEMOTE] DIRECTION 2 for the internal keys, and the SHIPPED binary's
 # refusals (r241 F2): every PCREC_XAXIS row is named on some listing row, and
