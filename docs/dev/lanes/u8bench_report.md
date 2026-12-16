@@ -47,6 +47,27 @@ DONE so far:
 
 OWED: the full sweep over all 331 blocks (about 6,000 shipped and 6,000 prototype compiles, a few thousand gcc compiles for the answer check). Queued as a `boxlock run --label u8bench-repro` (it waits behind the `100-main-u3land-test` make test; nice, 2 jobs). Log `$PCREC_TMPDIR/scratch/u8bench/repro.log`, results `$PCREC_TMPDIR/scratch/u8bench/repro.jsonl` (`$PCREC_TMPDIR` = `/var/tmp/pcrec-pcrec`). Completion line: `== repro COMPLETE: 331 blocks` in the log. To finish: `python3 -I docs/dev/lanes/u8bench_evidence/repro_summary.py $PCREC_TMPDIR/scratch/u8bench/repro.jsonl`, then paste its output here. Expected, from the u8rules per-block table: BAD blocks 0 for `u8g2s30` and `u8g2s50`, 16 (class shape only) for `u8g2s2` and `u8g2s10`, 161 for `u8t1s10`; any mismatch count above 0, any answer difference or any compile failure is a finding to stop on and report.
 
+
+**Full 331-block sweep (manager, 2026-12-16 00:25, run by the lane's queued boxlock job; summary by repro_summary.py):**
+
+```
+blocks 331 cells (block x shape x arm) 5958
+proto-vs-shipped mismatches (text or scan): 0 []
+digest mismatches: 0 []
+compile failures: 0
+answers differ across emitted texts: []
+arm       BAD cells lb/lit/cls
+base      331 / 0 / 0
+u8g2s2    0 / 0 / 16
+u8g2s10   0 / 0 / 16
+u8g2s30   0 / 0 / 0
+u8g2s50   0 / 0 / 0
+u8t1s10   18 / 161 / 161
+u8t0      331 / 0 / 16
+```
+
+All as expected: 0 prototype-vs-shipped mismatches, 0 digest mismatches, 0 compile failures, no answer differences; BAD counts match u8rules (u8g2s30/s50 0; s2/s10 16 class-shape; t1 161).
+
 ## Bench inbox item draft
 
 (For the manager to file in pcrec-bench `docs/dev/inbox_from_pcrec.md`; nothing was written there.)
