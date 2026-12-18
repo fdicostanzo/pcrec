@@ -10,3 +10,4 @@ Validation: `make -s test-plan-lint` PASS (see handback).
 
 ## STATE AT HANDOFF
 STATE: done. Branch lane/flipplan; only docs/dev/plan.md and this report changed. Last ruling applied: none (rulings file empty).
+OWED: none
