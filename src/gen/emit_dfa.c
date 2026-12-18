@@ -1380,6 +1380,9 @@ static void req_set_rest_members(const mf_site *s, const mf_class *cls,
 {
     int n = 0, run = req_pres_run(s);
     bool member[256] = { false };
+    /* INVARIANT: every verified order-2 member's term has exactly one set bit
+     * and no two members share a byte (written by `pcrec_memfn_term_byte`);
+     * so taking the first set bit and deduping equals appending every bit. */
     for (unsigned i = 0; i < s->npspan; i++)
         if ((int)i != run && cls->pres[i].verify && cls->pres[i].order == 2 &&
             req_pres_byte(s, (int)i) >= 0)
@@ -5601,11 +5604,15 @@ static int pick_skip_states(const Dfa *d, int exclude, int out[4])
 }
 
 /* Is state `st`'s edge on class `cl` a PURE STAY (the step leaves the machine
- * in `st` itself)? The one spelling of the question ([FLIP-LOSSES] RM-5):
- * the stay set below, `pick_skip_states`' per-class count and
- * `cand_from_escapes` (its complement, the exit set) all read it. An edge
- * INTO some other named state (a seed, `s0`, a scan target) is a different
- * question and does not route here. */
+ * in `st` itself)? The emitter's one spelling of the question ([FLIP-LOSSES]
+ * RM-5): the stay set below, `pick_skip_states`' per-class count and
+ * `cand_from_escapes` (its complement, the exit set) all read it. Not the
+ * only one in the tree: src/opt/scanedge.c still asks it three more times
+ * through locals (`nx == s`, `t == p`, `t == s` after a `tr[]` load; it
+ * cannot call this `static`); the plan routes them through a shared inline
+ * (architecture.md part 3, register row 52). An edge INTO some other named
+ * state (a seed, `s0`, a scan target) is a different question and does not
+ * route here. */
 static bool dfa_edge_stays(const Dfa *d, int st, int cl)
 {
     return d->st[st].tr[cl] == st;

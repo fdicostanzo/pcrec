@@ -239,9 +239,12 @@ void pcrec_memfn_part_window_stated(Ctx *cx, mf_pred *p, const mf_walt *alts, in
                                     mf_wfloor fl);
 /* THE KIND of presence entry `p` (an `mf_site.pspans[]` entry pcrec states):
  * the RUN, stated in set form (one window alternative, no term), or a
- * one-byte MEMBER. The one read of an entry's kind: pcrec's run finder
- * (emit_dfa.c `req_pres_run`) and the MFPRES trace record classify through
- * it, never by the entry's layout. */
+ * one-byte MEMBER. pcrec's one read of an entry's kind (the kit keeps its
+ * own recognizer, memfn/src/presence.c): pcrec's run finder (emit_dfa.c
+ * `req_pres_run`) and the MFPRES trace record classify through it, never by
+ * the entry's layout. The layout itself (the run is the span stating nalt 1
+ * and nterm 0, LAST in pspans) is memfn.h's statement at `mf_site.pspans`;
+ * a change on either side turns up in one grep of those two. */
 typedef enum { PCREC_PRES_MEMBER, PCREC_PRES_RUN } PcrecPresKind;
 PcrecPresKind pcrec_memfn_pres_kind(const mf_pred *p);
 

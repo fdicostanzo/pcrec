@@ -9,14 +9,17 @@
 # for the NEIGHBOUR state (`tr[cl] == st + 1`), so every reader is wrong
 # together.
 #
-# TWO DIRECTIONS, TWO DETECTORS (the design's, r242 READY-6):
-# (i) the real stay state is no longer chosen, so no table: test-codegen's
-#     `.*=.*` presence fixture (`-fno-scan-edge`) reports NO skip table;
-# (ii) the answer: `.*=.*` on "x\na=b" answers no match against libpcre2's
-#     2 5 (tests/base/eol_scan_avoidance.rxt's no-`$` section, added with this
-#     row). HAND-MEASURED by lane flipref (scratch copy of the tree with the
-#     plant, build/pcrec --emit-main): default and -fno-scan-edge both emit no
-#     `_stay` table, and every `.*=.*` subject with a match answers nomatch.
+# WHAT THE PLANT SHOWS: direction (i) of the design's two (r242 READY-6):
+# the real stay state is no longer chosen, so no table: test-codegen's
+#     `.*=.*` presence fixture (`-fno-scan-edge`) reports NO skip table.
+# Direction (ii), a wrong ANSWER (`.*=.*` on "x\na=b" answering no match
+# against libpcre2's 2 5; tests/base/eol_scan_avoidance.rxt's no-`$` section,
+# added with this row), is reached here only as a consequence of the wrong
+# exit set. A stay_set-only wrongness (tables still emitted) is caught by the
+# harness arm on that file (coordinator plant V1, r246: 15 cases red).
+# HAND-MEASURED by lane flipref (scratch copy of the tree with the plant,
+# build/pcrec --emit-main): default and -fno-scan-edge both emit no `_stay`
+# table, and every `.*=.*` subject with a match answers nomatch.
 SAB_ID="S4610-stay-primitive-neighbour"
 SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="codegen harness"
