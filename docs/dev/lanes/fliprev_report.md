@@ -182,7 +182,7 @@ Rows anchored in `req_pres_spans` (C26: S1101, S1102, S3048, S3412) bind 2b and 
 - Branch lane/fliprev: design commit e1984d35f, plus this report's commit.
 - Rulings file docs/dev/lanes/fliprev_rulings.md: read at start, before the design commit and before this report.
   It is empty, so the last R-n applied is: none.
-- Owed runs: none (design only; no build, no make test, no sabotage run).
+OWED: none (design only; no build, no make test, no sabotage run).
 - Not done (by brief): no src/, cli/, lib/ or memfn/ edits; no facts_listing.md hunk (it lands at the build, D80); no
   sabotage ids (named only).
 - Scratch: $PCREC_TMPDIR/scratch/fliprev/ (f2.md, a copy of lane/flipref2's report; h1new.txt and 2d.txt, edit
