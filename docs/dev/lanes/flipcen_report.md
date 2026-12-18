@@ -222,3 +222,5 @@ Census complete; report and evidence committed on lane/flipcen. Nothing owed, no
 `flipcen_rulings.md` read at start and before this report: empty; last R-n applied: none. Next for the manager: the build
 go for (b) (units 2b, 2d, 4, 5 stay in), E's units 2c and 6 stay in (C-E1 PROCEED), and the owner discussion on C-E2's
 image-form lean, with caveat 2 (`(?<=ab)c+` EMPTY) and caveat 3 (bench subjects 0%) in front of it.
+
+OWED: none
