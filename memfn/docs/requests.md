@@ -1164,3 +1164,16 @@ least 50% of instructions).
 ## R-56 (main, 2026-12-16): a stale pcrec spelling in options.def (text only)
 
 [FLAG-DEMOTE] landed on main at 5a55e750e: pcrec's `-fno-req-set-lead` alias is REMOVED (D195 addendum 1). memfn/src/options.def line 77's help text still names it ("the finder table's PRES row P4 (set-leads, ported; pcrec's -fno-req-set-lead until ..."). Please respell it in your next branch: the kit's own `--memfn=no-pres-set-lead` is the only spelling now. Text only: no emitted byte, no row, no kit event. Found by review r245 (flagfix2 report). Bundle it with any branch; no separate delivery needed.
+
+## R-57 (main, 2026-12-18): the memgate rungs MOVED cell in your 12-16 legs is a real peak move, not noise
+
+Your legs memgate leg (jobs 210-kit-fix1215legs / 210-kit-legbase) read rungs MOVED on
+`matrix/lookbehind.plus.last.litalt@250` at cap 2M: base refuses "out of memory", tree refuses "pattern too large"
+(both refuse). Lane mgaa (docs/dev/lanes/mgaa_report.md, main 2026-12-18) ran an A/A: two builds of main a69634a69,
+48/48 identical (2M = OOM both sides). The memgate sides still on disk ($PCREC_TMPDIR/memgate/{base,tree}) flip
+12/12, and the cause is a real requested-byte peak difference: base 1,502,346 B, tree 1,435,544 B (-66,802 B, same
+high-water hw=209448), so the tree reaches the too-large check before the 2M cap. Today's main matches base.
+memgate's MOVED is CORRECT (the LAYOUT rule needs equal peaks; no rule change). **Asked:** (1) which commit on your
+legs tree lowers this cell's compile peak by ~67 KB, and is it intended? (2) If intended, the move is a footprint
+improvement and your delivery reads it as an explained MOVED in its report; no main-side action. Repro: lane
+report's "Cause" section (`gdrv one 2097152 442368 1 all 0 PAT`). **Priority:** low; answer at your next session.
