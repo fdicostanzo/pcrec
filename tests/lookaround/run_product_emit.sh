@@ -438,10 +438,14 @@ done <<< "$HYBRIDS"
 # keeps the window's RESEED alternative, and so the offset-set rows, off
 # primed machines: emptied (S4489), these movers take `offset-set` instead of
 # `handoff` (30 of the 153 byte lever movers move, u3bbfix V2 run).
+# The two `none` rows bind the start-accept widening (S4620, r247 CHECKS-1+3):
+# unanch_start's seed-image iterator reading only row 0 moves them off none.
 # `stamp|pattern`, compiled under the levers.
 STAMPS='
 handoff|(?<!item )done
 handoff|(?<=foo)bar
+none|(?<=c|zca)a*
+none|(?<=a|bc)d*
 '
 nstamp=0
 while IFS='|' read -r want pat; do

@@ -4326,11 +4326,19 @@ int pcrec_dfa_seed_of(Ctx *cx, const Dfa *d, int row, int u)
 }
 
 /* A seed-image cursor before the first cell of `d` (internal.h, arch RM-1):
- * every column row, plus the `\G` family's cell per atom when `with_gstart`. */
-PcrecSeedIter pcrec_dfa_seed_iter(const Dfa *d, bool with_gstart)
+ * every start-index column row of every atom; `_g` adds the `\G` family's
+ * cell per atom. Two constructors, not a flag: a start-readers row counts
+ * calls by name, so `+pcrec_dfa_seed_iter_g` binds "reads s1g". */
+PcrecSeedIter pcrec_dfa_seed_iter(const Dfa *d)
 {
-    return (PcrecSeedIter){ .u = 0, .k = -1, .rows = pcrec_dfa_seed_rows(d),
-                            .with_g = with_gstart };
+    return (PcrecSeedIter){ .u = 0, .k = -1, .rows = pcrec_dfa_seed_rows(d) };
+}
+
+PcrecSeedIter pcrec_dfa_seed_iter_g(const Dfa *d)
+{
+    PcrecSeedIter it = pcrec_dfa_seed_iter(d);
+    it.with_g = true;
+    return it;
 }
 
 /* Steps the cursor to the next start cell, atom-major with the `\G` cell

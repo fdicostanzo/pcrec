@@ -26,7 +26,7 @@ src/ir/dfa.c	decline_framed	BUILD	nprime,s0,s1g,s1u,seedcol	the decline landing 
 src/ir/dfa.c	seed_cell	ACCESSOR	s1u,seedcol	the one cell read of the column (s1u when there is none)
 src/ir/dfa.c	pcrec_dfa_seed_of	ACCESSOR	nprime,seedcol	the cell read with the range invariant
 src/ir/dfa.c	pcrec_dfa_seed_rows	ACCESSOR	nprime	the rows a start is read from (nprime when primed, else 1): r164 R-6's one spelling
-src/ir/dfa.c	pcrec_dfa_seed_iter_next	ACCESSOR	s1g +pcrec_dfa_seed_of	THE SEED-IMAGE ITERATOR (arch RM-1): every column cell through pcrec_dfa_seed_of, atom-major, plus s1g[u] after each atom's rows when the caller opts in; read by unanch_start, reseed_cell_accepts and dfa_form_derive's precondition (8)
+src/ir/dfa.c	pcrec_dfa_seed_iter_next	ACCESSOR	s1g +pcrec_dfa_seed_of	THE SEED-IMAGE ITERATOR (arch RM-1): every column cell through pcrec_dfa_seed_of, atom-major, plus s1g[u] after each atom's rows from the `_g` constructor; read by unanch_start, reseed_cell_accepts and dfa_form_derive's precondition (8)
 src/ir/dfa.c	pcrec_dfa_primed	ACCESSOR	nprime,seedcol	the machine fact read off the built column (r161)
 src/ir/dfa.c	pcrec_dfa_seedcol_has_dead	ACCESSOR	nprime,seedcol	a dead cell in any column row, through seed_cell
 src/ir/dfa.c	pcrec_dfa_pair_matches_nothing	EMPTY	s0 +pcrec_dfa_interior_dead +pcrec_dfa_interior_dead	FIXED r164 R-1: every start of both machines (s0 and pcrec_dfa_interior_dead), not s1u
@@ -57,7 +57,7 @@ src/gen/emit_dfa.c	revend_seed_state	SEED	s0,s1u	under rev-end only: declined by
 src/gen/emit_dfa.c	revend_nl_last	SEED	s0	under rev-end only (as revend_seed_state)
 src/gen/emit_dfa.c	cand_from_live_seeds	SEED	s1u	ENG_ATTEMPT's start candidates from s1u: no product machine reaches ENG_ATTEMPT until U2e-2; its `attempt-look` admission row is owed there (R-2)
 src/gen/emit_dfa.c	emit_attempt	EMIT	s0,s1g,s1u	ENG_ATTEMPT's per-attempt seed dispatch: dark; `attempt-look` owed by U2e-2 (R-2)
-src/gen/emit_dfa.c	dfa_form_derive	EMIT	s0 +pcrec_dfa_seed_iter	skip states and seed targets of the emitted form: dark (U2e-2 (a), the emitted column); U3 3d-B C-B2: the agreement check (precondition (8)) reads every start-index column row and the \G family through the seed-image iterator with its s1g opt-in (arch RM-1), so neither `s1u` nor `s1g` is read directly
+src/gen/emit_dfa.c	dfa_form_derive	EMIT	s0 +pcrec_dfa_seed_iter_g	skip states and seed targets of the emitted form: dark (U2e-2 (a), the emitted column); U3 3d-B C-B2: the agreement check (precondition (8)) reads every start-index column row and the \G family through `pcrec_dfa_seed_iter_g`, the seed-image iterator's s1g constructor (arch RM-1), so neither `s1u` nor `s1g` is read directly
 src/gen/emit_dfa.c	dfa_prime_of	ACCESSOR	nprime,prime	THE ROLE ACCESSOR, the priming table's one emitter reader (checkers.md r167 D6): Job.dfa/adfa/nedfa -> Job.nfa.prime, Job.rdfa -> Job.rnfa.prime; asserts nprime == prime->nrows on every call
 src/gen/emit_dfa.c	prime_pool_emit	EMIT	nprime +dfa_prime_of	the pool emit site (r167 D3): every Job machine with nprime > 0 must be mapped by dfa_prime_of (an internal error otherwise, S4032); pools and emits each mapped table once
 src/gen/emit_dfa.c	dfa_s0_cell	START0	s0	the s0 cell (position 0)

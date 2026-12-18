@@ -9225,22 +9225,25 @@ int  pcrec_dfa_seed_of(Ctx *cx, const Dfa *d, int row, int u);
  * one per call of `pcrec_dfa_seed_iter_next`: each context atom `u` in
  * turn, and for it every start-index column row (`pcrec_dfa_seed_rows`,
  * read through `pcrec_dfa_seed_of`), then, when the caller opted in, the
- * `\G` family's cell `s1g[u]` (reported at row 0, `gstart` set). ORDER is
- * atom-major, the `\G` cell after its atom's rows: a reader that names the
- * FIRST cell it rejects (`dfa_form_derive`'s precondition (8)) relies on
- * it. Every cell is yielded, dead ones (`state < 0`) included: a filter
- * (live, dead, reachable) is the caller's, never the iterator's.
- *     for (PcrecSeedIter it = pcrec_dfa_seed_iter(d, false);
+ * `\G` family's cell `s1g[u]` (reported at row 0, `gstart` set) when built by
+ * `pcrec_dfa_seed_iter_g`. ORDER is atom-major, the `\G` cell after its
+ * atom's rows: precondition (8)'s message names the first failing cell in
+ * this order; diagnostic only, bound by no check. Every cell is yielded, dead
+ * ones (`state < 0`) included: a filter (live, dead, reachable) is the
+ * caller's, never the iterator's.
+ *     for (PcrecSeedIter it = pcrec_dfa_seed_iter(d);
  *          pcrec_dfa_seed_iter_next(cx, d, &it); ) ... it.state ...
  * `u`, `row`, `state` and `gstart` are the yielded cell; `k`, `rows` and
- * `with_g` are the cursor's own. */
+ * `with_g` are the cursor's own: do not read or write them. `d` in `_next`
+ * must be the machine given to the constructor (`rows` is cached from it). */
 typedef struct {
     int  u, row, state;
     bool gstart;
     int  k, rows;
     bool with_g;
 } PcrecSeedIter;
-PcrecSeedIter pcrec_dfa_seed_iter(const Dfa *d, bool with_gstart);
+PcrecSeedIter pcrec_dfa_seed_iter(const Dfa *d);
+PcrecSeedIter pcrec_dfa_seed_iter_g(const Dfa *d);   /* plus the `\G` cells */
 bool pcrec_dfa_seed_iter_next(Ctx *cx, const Dfa *d, PcrecSeedIter *it);
 /* [CHECKERS] U2c-3 the machine-fact record's readers (`PcrecDfaFacts`). */
 /* `primed`: some start-index column row past 0 differs from row 0 (a
