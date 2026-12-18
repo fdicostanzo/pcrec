@@ -17,3 +17,4 @@ scripts/emit_sweep.py: "ofs-need" removed from TRACE_SITES with a comment naming
 
 ## STATE AT HANDOFF
 Last ruling applied: none (rulings file empty). Committed on lane/trsite; nothing owed. Not done: no gate was added to run --trace by default (not chartered).
+OWED: none
