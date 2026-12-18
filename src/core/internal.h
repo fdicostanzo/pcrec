@@ -9221,6 +9221,27 @@ bool pcrec_dfa_pair_matches_nothing(const Dfa *fd, const Dfa *rd);
  * no consumed-side checker, or when nothing was consumed) and previous-byte
  * context atom `u`; -1 = dead. A row out of range is an internal error. */
 int  pcrec_dfa_seed_of(Ctx *cx, const Dfa *d, int row, int u);
+/* [FLIP-LOSSES] arch RM-1 THE SEED-IMAGE ITERATOR: every start cell of `d`,
+ * one per call of `pcrec_dfa_seed_iter_next`: each context atom `u` in
+ * turn, and for it every start-index column row (`pcrec_dfa_seed_rows`,
+ * read through `pcrec_dfa_seed_of`), then, when the caller opted in, the
+ * `\G` family's cell `s1g[u]` (reported at row 0, `gstart` set). ORDER is
+ * atom-major, the `\G` cell after its atom's rows: a reader that names the
+ * FIRST cell it rejects (`dfa_form_derive`'s precondition (8)) relies on
+ * it. Every cell is yielded, dead ones (`state < 0`) included: a filter
+ * (live, dead, reachable) is the caller's, never the iterator's.
+ *     for (PcrecSeedIter it = pcrec_dfa_seed_iter(d, false);
+ *          pcrec_dfa_seed_iter_next(cx, d, &it); ) ... it.state ...
+ * `u`, `row`, `state` and `gstart` are the yielded cell; `k`, `rows` and
+ * `with_g` are the cursor's own. */
+typedef struct {
+    int  u, row, state;
+    bool gstart;
+    int  k, rows;
+    bool with_g;
+} PcrecSeedIter;
+PcrecSeedIter pcrec_dfa_seed_iter(const Dfa *d, bool with_gstart);
+bool pcrec_dfa_seed_iter_next(Ctx *cx, const Dfa *d, PcrecSeedIter *it);
 /* [CHECKERS] U2c-3 the machine-fact record's readers (`PcrecDfaFacts`). */
 /* `primed`: some start-index column row past 0 differs from row 0 (a
  * constant column is not primed, whatever the checker list holds). */

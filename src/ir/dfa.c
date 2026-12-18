@@ -4325,6 +4325,27 @@ int pcrec_dfa_seed_of(Ctx *cx, const Dfa *d, int row, int u)
     return seed_cell(d, row, u);
 }
 
+/* A seed-image cursor before the first cell of `d` (internal.h, arch RM-1):
+ * every column row, plus the `\G` family's cell per atom when `with_gstart`. */
+PcrecSeedIter pcrec_dfa_seed_iter(const Dfa *d, bool with_gstart)
+{
+    return (PcrecSeedIter){ .u = 0, .k = -1, .rows = pcrec_dfa_seed_rows(d),
+                            .with_g = with_gstart };
+}
+
+/* Steps the cursor to the next start cell, atom-major with the `\G` cell
+ * after its atom's rows; false past the last atom. */
+bool pcrec_dfa_seed_iter_next(Ctx *cx, const Dfa *d, PcrecSeedIter *it)
+{
+    const int per = it->rows + (it->with_g ? 1 : 0);
+    if (++it->k >= per) { it->k = 0; it->u++; }
+    if (it->u >= d->natoms) return false;
+    it->gstart = it->k == it->rows;
+    it->row    = it->gstart ? 0 : it->k;
+    it->state  = it->gstart ? d->s1g[it->u] : pcrec_dfa_seed_of(cx, d, it->row, it->u);
+    return true;
+}
+
 /* [CHECKERS] U3 3d-B R-2 THE FACT `s0-fresh` of a primed forward machine `d`
  * over its priming table `pt`: at every configuration the forward scan can
  * reach in which its state is `s0`, the start-index column's cell for that

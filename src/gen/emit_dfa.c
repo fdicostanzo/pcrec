@@ -5133,14 +5133,11 @@ static void unanch_start(Ctx *cx, UnanchStart *o)
     bool start_acc = state_acc_any(fd, &fd->st[fs]);
     /* [CHECKERS] U2e a PRIMED machine starts in a start-index column cell
      * (checkers.md §3.10): seeded for this proof, every row asked */
-    const int rows = pcrec_dfa_seed_rows(fd);   /* r164 R-6: one spelling */
     bool fseed = pcrec_dfa_interior_seeded(fd);
     if (fseed) {
-        for (int row = 0; row < rows; row++)
-            for (int u = 0; u < fd->natoms; u++) {
-                int su = pcrec_dfa_seed_of(cx, fd, row, u);
-                start_acc = start_acc || (su >= 0 && state_acc_any(fd, &fd->st[su]));
-            }
+        for (PcrecSeedIter it = pcrec_dfa_seed_iter(fd, false);
+             pcrec_dfa_seed_iter_next(cx, fd, &it); )
+            start_acc = start_acc || (it.state >= 0 && state_acc_any(fd, &fd->st[it.state]));
     }
     /* [D63] THE SHARED DERIVATION, this engine's caller. */
     cand_from_escapes(&o->cand, fd, fs);
@@ -8791,12 +8788,9 @@ static void pf_emit_ofs_reseed(StrBuf *c, const DfaForm *f, const char *ind)
 static bool reseed_cell_accepts(const DfaForm *f)
 {
     const Dfa *d = f->d;
-    const int rows = pcrec_dfa_seed_rows(d);
-    for (int row = 0; row < rows; row++)
-        for (int u = 0; u < d->natoms; u++) {
-            int t = pcrec_dfa_seed_of(f->cx, d, row, u);
-            if (t >= 0 && t < d->n && acc_cell(d, t)) return true;
-        }
+    for (PcrecSeedIter it = pcrec_dfa_seed_iter(d, false);
+         pcrec_dfa_seed_iter_next(f->cx, d, &it); )
+        if (it.state >= 0 && it.state < d->n && acc_cell(d, it.state)) return true;
     return false;
 }
 
@@ -14695,12 +14689,9 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
      *      head is not refused (it keeps its self-loop cell), and nothing
      *      is where the reseed cannot fire (`pf_reseed_can_fire`). */
     if (f->nscan > 0 && pf_reseed_can_fire(d, f->pf)) {
-        const int rows = pcrec_dfa_seed_rows(d);
-        for (int u = 0; u < d->natoms; u++) {
-            for (int row = 0; row < rows; row++)
-                seed_cell_not_edge_head(f, pcrec_dfa_seed_of(cx, d, row, u), "seed", u, row);
-            seed_cell_not_edge_head(f, d->s1g[u], "s1g", u, 0);
-        }
+        for (PcrecSeedIter it = pcrec_dfa_seed_iter(d, true);
+             pcrec_dfa_seed_iter_next(cx, d, &it); )
+            seed_cell_not_edge_head(f, it.state, it.gstart ? "s1g" : "seed", it.u, it.row);
     }
     /* [CC-DIFF] (b) THE FOLDS, and this is the ONLY place they are computed.
      * After the repr and acc selections above, because the transition cell's
