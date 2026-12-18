@@ -2531,12 +2531,16 @@ TRACE_RECORDS_FLOOR = {"c-default": 270131, "c-vm": 120691}
 # [OPT-REVEND] L2 (lane revbuild): `form-other` retired -- NEXT is asked only
 # for the forward machine (`dfa_form_derive`); reverse and anchored machines
 # take the slot's fallback row without a selection.
+# `ofs-need` retired: wsc6 (76e80e89b, D172 S2 commit 6) deleted
+# `ofs_pred_trace` (the PRESENCE / `ofs-need` record) with the old-decision
+# statements; the offset-skip block states window facts only. No src emitter
+# for the literal remains (lane trsite).
 TRACE_SITES = ("pf-of", "vm-start", "scan-state", "form-fwd",
                "search-start", "req-admit", "req-use", "reseed", "end-window",
                "attempt-cand", "attempt-bound", "vm-bound", "root-minw",
                "dfa-engine", "entry-gate", "engine-empty", "run-tests",
                "set-rest", "prefix-k", "req-site", "req-gate", "req-handoff",
-               "req-from", "ofs-need")
+               "req-from")
 
 
 # [CAND-PATH-READS] triage (lane pathtri): a trace run at an `--extra` that
