@@ -120,7 +120,7 @@ or `--ref 4cf0c3a1a` where the arm needs the harness binary. SUBJECT is the 2c b
 | `--extra='-e utf8' --no-differ-floor` | `DONE rc=0`, every stream `movers=0 asymmetric=0` |
 | `--arms start` (`--ref 4cf0c3a1a --bin` 2c with its pcrec-harness) | `DONE rc=0`, every stream `movers=0 asymmetric=0`; the 46 start arms read equal differ/stamp/refusal counts on both sides |
 | `--extra=-fno-long-lookaround-dfa --no-differ-floor` (deny arm) | `DONE rc=0`, every stream `movers=0 asymmetric=0` |
-| `--trace` (`--ref 4cf0c3a1a --tree-rev b42720b4b`) | see "STATE AT HANDOFF" (read from sweep-2c-trace.log) |
+| `--trace` (`--ref 4cf0c3a1a --tree-rev b42720b4b`) | `DONE rc=0`, every stream `movers=0 asymmetric=0`, `trace: CLEAN` |
 
 My first start-arm run read rc=2. I passed `--ref-bin` with no `pcrec-harness` beside it, so the
 `--harness=no-start-pinned` lever arm had no binary. That was a set-up error, not a mover. The re-run above used
@@ -145,12 +145,11 @@ Sabotage ids S4620-S4622 come from the brief's range S4620-S4639. Before taking 
 
 ## STATE AT HANDOFF
 
-STATE: stopped. 2c is delivered and its validation is partly OWED. 2d is not built: finding D1 waits on the design
+STATE: stopped. 2c is delivered: byte identity is complete on all five arms, and make test plus its mech rows are OWED. 2d is not built: finding D1 waits on the design
 owner's ruling between options (a) and (b), or another. Last ruling applied: none (flipref2_rulings.md was empty
 at every read).
 - Commits on lane/flipref2: ae894f6e8 (2c), b42720b4b (src/ir/CLAUDE.md), plus this report's commit.
-- OWED queue jobs (chained, on worktrees/flipref2): KEYS-PENDING.
-- OWED identity arm: `--trace`, log `$PCREC_TMPDIR/scratch/flipref2/sweep-2c-trace.log`. Its completion line is
-  `emit_sweep: DONE rc=0`, with every stream reading `movers=0 asymmetric=0`.
+- OWED queue jobs (batch b20261218152711840294, chained, each waits for the one before to go green): `300-flipref2-b20261218152711840294.build`, `301-flipref2-b20261218152711840294.test` (make test via perfrun; covers test-codegen), `302-flipref2-b20261218152711840294.mech` (S4620 S4621 S4622; S3372 S3373 S3376 S3377 S3378 are not queued because 2d did not touch them).
+- Identity: COMPLETE on all five arms (base, utf8, start, deny, trace), each `emit_sweep: DONE rc=0`.
 - The temporary witness probe (stderr prints under an environment variable) was reverted before the 2c commit.
   `grep -c FR2 src/gen/emit_dfa.c` reads 0. Nothing was written outside the worktree and the lane scratch.
