@@ -1,0 +1,32 @@
+answers differing between arms: 0 of 224 cells
+A/A spread (two runs of arm A, instructions:u): max 1.0001, cells with A1 != A2: 156 of 224
+== arm B1
+  rare      regime verdict PASS     cells  14  RECOVERED  10 NEUTRAL   4 LOSE 0 UNDECIDED 0
+  dense     regime verdict PASS     cells  14  RECOVERED  11 NEUTRAL   3 LOSE 0 UNDECIDED 0
+  lit       regime verdict PASS     cells  14  RECOVERED  11 NEUTRAL   3 LOSE 0 UNDECIDED 0
+  random    regime verdict PASS     cells  14  RECOVERED  10 NEUTRAL   4 LOSE 0 UNDECIDED 0
+  chunk512  regime verdict PASS     cells  56  RECOVERED  42 NEUTRAL  14 LOSE 0 UNDECIDED 0
+  instruction ratios above 1.000 (information): 2 [('k3_ctl', 'chunk512', 'rare', '1.017'), ('k3_ctl', 'chunk512', 'random', '1.014')]
+== arm B2
+  rare      regime verdict PASS     cells  14  RECOVERED  11 NEUTRAL   3 LOSE 0 UNDECIDED 0
+  dense     regime verdict PASS     cells  14  RECOVERED  12 NEUTRAL   2 LOSE 0 UNDECIDED 0
+  lit       regime verdict PASS     cells  14  RECOVERED  14 NEUTRAL   0 LOSE 0 UNDECIDED 0
+  random    regime verdict PASS     cells  14  RECOVERED  11 NEUTRAL   3 LOSE 0 UNDECIDED 0
+  chunk512  regime verdict PASS     cells  56  RECOVERED  48 NEUTRAL   8 LOSE 0 UNDECIDED 0
+  instruction ratios above 1.000 (information): 10 [('k1_qz', 'random', 'random', '1.002'), ('k1_qz', 'chunk512', 'rare', '1.004'), ('k1_qz', 'chunk512', 'dense', '1.004'), ('k1_qz', 'chunk512', 'random', '1.005'), ('k1_dig', 'rare', 'rare', '1.002'), ('k1_dig', 'random', 'random', '1.004'), ('k1_dig', 'chunk512', 'rare', '1.002'), ('k1_dig', 'chunk512', 'random', '1.004'), ('k3_ctl', 'chunk512', 'rare', '1.017'), ('k3_ctl', 'chunk512', 'random', '1.014')]
+== per pattern, B2, best/worst ratio across all cells
+  k1_cd        min 0.415 max 0.850  cells 8
+  k1_bc        min 0.398 max 0.838  cells 8
+  k1_qz        min 0.777 max 1.005  cells 8
+  k1_dig       min 0.886 max 1.004  cells 8
+  k1_dxd       min 0.738 max 0.844  cells 8
+  k3_abcz      min 0.428 max 0.828  cells 8
+  k3_pabcz     min 0.426 max 0.823  cells 8
+  k3_abcx      min 0.427 max 0.831  cells 8
+  k3_aaab      min 0.492 max 0.830  cells 8
+  k3_aaaax     min 0.465 max 0.828  cells 8
+  k3_abx       min 0.498 max 0.830  cells 8
+  k3_abcx2     min 0.425 max 0.921  cells 8
+  k3_xax       min 0.505 max 0.833  cells 8
+  k3_ctl       min 0.791 max 1.017  cells 8
+== B1 cells identical to A by construction (gap entry not stated at (b)1): ['k1_bc', 'k1_cd', 'k1_dig', 'k1_dxd', 'k1_qz', 'k3_aaaax', 'k3_aaab', 'k3_abcx', 'k3_abcx2', 'k3_abcz', 'k3_abx', 'k3_ctl', 'k3_pabcz', 'k3_xax']

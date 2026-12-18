@@ -1,0 +1,41 @@
+k1_cd	(?<=ab)c?d	byte 100	HANDOFF 1	n=2 live=2 gap=True W=2 H2 H2
+  B2: diff lines 22
+k1_bc	b?(?<=ab)c	byte 99	HANDOFF 1	n=2 live=2 gap=False W=2 E1 E1
+  B1: diff lines 22
+  B2: diff lines 22
+k1_qz	(?<=qz)x?a:	run 613a@1	HANDOFF 1	n=2 live=2 gap=True W=2 H2 H2
+  B2: diff lines 8
+k1_dig	(?<=ab)\\d{4,8}c	run [30-39][30-39][30-39][30-39]63@4	HANDOFF 4	n=5 live=5 gap=True W=2 H11 H12
+  B2: diff lines 8
+k1_dxd	(?<=ab)d|xd	byte 100	HANDOFF 1	n=2 live=2 gap=False W=1 H2
+  B1: diff lines 21
+  B2: diff lines 21
+k3_abcz	(?<=abc)z	byte 122	HANDOFF 0	n=1 live=1 gap=False W=3 E1 E1 E1
+  B1: diff lines 23
+  B2: diff lines 23
+k3_pabcz	(?<*abc)z	byte 122	HANDOFF 0	n=1 live=1 gap=False W=3 E1 E1 E1
+  B1: diff lines 23
+  B2: diff lines 23
+k3_abcx	(?<=abc)x	byte 120	HANDOFF 0	n=1 live=1 gap=False W=3 E1 E1 E1
+  B1: diff lines 23
+  B2: diff lines 23
+k3_aaab	(?<=aaa)b	byte 98	HANDOFF 0	n=1 live=1 gap=False W=3 E1 E1 E1
+  B1: diff lines 23
+  B2: diff lines 23
+k3_aaaax	(?<=aaaa)x	byte 120	HANDOFF 0	n=1 live=1 gap=False W=4 E1 E1 E1 E1
+  B1: diff lines 24
+  B2: diff lines 24
+k3_abx	(?<=ab)x	byte 120	HANDOFF 0	n=1 live=1 gap=False W=2 E1 E1
+  B1: diff lines 22
+  B2: diff lines 22
+k3_abcx2	(?<=a[bc])x	byte 120	HANDOFF 0	n=1 live=1 gap=False W=2 E2 E1
+  B1: diff lines 22
+  B2: diff lines 22
+k3_xax	x(?<=ax)	byte 120	HANDOFF 0	n=1 live=1 gap=False W=1 E1
+  B1: diff lines 21
+  B2: diff lines 21
+k3_long	(?<!xc)x(?!ab)a[bc](?:xcx(?!ab)a[bc])*w	run 786162@0/fffffe	NO LC STATED (neg; n=2) -> B = A bytes
+k3_ctl	(?<=foo)(?i)bar	run 424152@0/dfdfdf	HANDOFF 0	n=1 live=1 gap=False W=3 E1 E1 E1
+  B1: diff lines 9
+  B2: diff lines 9
+bench_abcp	(?<=ab)c+	byte 99	NO LC STATED (wall; n=1) -> B = A bytes
