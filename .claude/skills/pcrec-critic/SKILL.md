@@ -172,6 +172,8 @@ When a revision REPLACES a reader's input with another producer, the soundness b
 
 A row the subject declares REACH-ONLY or UNDETECTED: at setup, run the tree-local censuses (start_readers_check.py and the like) IN THE PLANT TREE and a plant-vs-SUBJECT byte sweep; either can refute the declaration in minutes (r247 CHECKS-1/3: a REACH-ONLY plant reddened a census and moved bytes on 7 patterns).
 
+A rule KEYED BY NODE (a branch choice, a width group) is drilled under an EXACT repeat (each copy chooses on its own) and at a MERGED description position (same-width branches sharing a byte position): instance vs node (r249 F1/F2: both answer-level).
+
 When a subject re-adopts a shape the owner once REJECTED, the ruling lens runs the rejection's stated reason under the new rule (r116, 2026-11-30).
 
 PREDICATE DOCUMENTS (subject under docs/design/predicates/ or docs/dev/pred/), design mode: read `.claude/skills/pcrec-critic/predicate_rounds.md` for the extra rules.
