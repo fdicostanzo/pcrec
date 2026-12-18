@@ -599,7 +599,6 @@ tests/litscan/spanarms.rxt:626	--features all --engine=vm	6162283f21636429283f3c
 tests/litscan/spanarms.rxt:643	--features all --engine=vm	61626364282965666768
 tests/litscan/spanarms.rxt:660	--features all --engine=vm	61626364283f3a7c2965666768
 tests/litscan/spanarms.rxt:675	--features all --engine=vm	6162283f3a7c78296364
-tests/litscan/spanarms.rxt:690	--features all --engine=vm	7879283f3a61627c616263297a77
 # reqpast (2026-11-12, [REQ-PAST-LAST]): tests/litscan/handoff_vm.rxt regenerated (six unbounded-K blocks inserted before the declines): rows 485, 509, 550 removed and the file's movers re-pinned under their new ids; the VM hat row read off each block's own compile on the lane build, no other file's row moved.
 # mechund (2026-11-14): +2 rows, the two --engine=vm blocks added to tests/base/vm_lazy_rmin_prefix.rxt (S711's alternative-wrapped witnesses, lines 268/276), correct movers never pinned; no existing row moved.
 # r1on (2026-11-14, [RUN-POS-SET] rule (1) on): tests/litscan/spanarms.rxt gains S-c's two blocks at its end (`xy(?:ab|abc)zw`, lines 683 default and 690 engine vm); vm_auto +1 row (690), vm_forced +2 (683, 690); no existing row moved.
@@ -620,55 +619,9 @@ tests/litscan/d27/partd_required.rxt:58	--features all	285c77295c315b612d7a5d7b3
 tests/litscan/d27/partd_required.rxt:66	--features all	285c64295b612d665d7b367d5c31
 tests/litscan/d27/partd_required.rxt:75	--features all	2861295c313f5b302d375d7b347d
 tests/litscan/presence_deny.rxt:838	--features all --encoding=byte --engine=vm	5b61635d7b31377d5b62635d7b31377d283f3c3d283f3c3d63617b31367d29627b31377d292e
-tests/litscan/spanarms.rxt:1009	--features all --engine=vm	283f3a283f3d61626364296162296364
-tests/litscan/spanarms.rxt:1025	--features all --engine=vm	5b61635d62283f3c3d61627c622963
-tests/litscan/spanarms.rxt:1041	--features all --engine=vm	283f3a283f3d61626329612e3f295b62635d63
-tests/litscan/spanarms.rxt:1057	--features all --engine=vm	79283f3a78283f3c3d797829297a
-tests/litscan/spanarms.rxt:1072	--features all --engine=vm	792a283f3a6162283f3c3d786162296329
-tests/litscan/spanarms.rxt:1087	--features all --engine=vm	78795b61635d62283f3a283f3c3d616229627c6329
-tests/litscan/spanarms.rxt:1115	--features all --engine=vm	5b61635d5b61635d283f3c3d6163283f3d636329296363
-tests/litscan/spanarms.rxt:1130	--features all --engine=vm	78283f3d6162293f615b62635d
-tests/litscan/spanarms.rxt:1145	--features all --engine=vm	283f3a616263283f3d616229297b327d
-tests/litscan/spanarms.rxt:1174	--features all --engine=vm	78283f21616229615b62635d
-tests/litscan/spanarms.rxt:715	--features all --engine=vm	7879283f3d6263295b62635d63
-tests/litscan/spanarms.rxt:734	--features all --engine=vm	61283f3d62295b62635d
-tests/litscan/spanarms.rxt:753	--features all --engine=vm	61625b78795d5b78795d283f3d283f3c3d78782979295b78795d
-tests/litscan/spanarms.rxt:772	--features all --engine=vm	5b61635d5b61635d6363283f3c3d61636329283f3c3d63632964
-tests/litscan/spanarms.rxt:790	--features all --engine=vm	78283f3d7172295b70715d72
-tests/litscan/spanarms.rxt:806	--features all --engine=vm	666f6f283f3d6261722962617a
-tests/litscan/spanarms.rxt:821	--features all --engine=vm	283f3c3d616229283f3c3d63622963
-tests/litscan/spanarms.rxt:849	--features all --engine=vm	78283f3a283f3d61626364296162296364
-tests/litscan/spanarms.rxt:864	--features all --engine=vm	5b78795d283f3a283f3d61707129612e3f295b70715d5b717a5d7a7a
-tests/litscan/spanarms.rxt:893	--features all --engine=vm	78283f3a666f6f283f3d6261722962617a293f79
-tests/litscan/spanarms.rxt:907	--features all --engine=vm	283f3a666f6f283f3d6261722962617a7c7129
-tests/litscan/spanarms.rxt:921	--features all --engine=vm	78283f21666f6f283f3d6261722962617a2979
-tests/litscan/spanarms.rxt:934	--features all --engine=vm	283f3a666f6f283f3d6261722962617a297b307d78
-tests/litscan/spanarms.rxt:978	--features all --engine=vm	78283f3d61627c616329612e
-tests/litscan/spanarms.rxt:993	--features all --engine=vm	5b61635d7b31377d5b62635d7b31377d283f3c3d283f3c3d63617b31367d29627b31377d292e
 # lane l3feat2 (2026-11-20): +22 rows, every one a NEW block of span_arms L3 (tests/litscan/spanarms.rxt's Unit L3 section,
 # past base line 1178; tests/litscan/presence_deny.rxt's W-T3 blocks, past base line 951), found by vmhat_checks [vm-movers]; no existing row moved.
 tests/litscan/presence_deny.rxt:1124	--features all --encoding=byte --engine=vm	283f3c3d617b32307d29627b32307d
-tests/litscan/spanarms.rxt:1243	--features all --encoding=byte --engine=vm	283f3c3d666f6f29626172
-tests/litscan/spanarms.rxt:1320	--features all --encoding=byte --engine=vm	283f3c3d61627c622963
-tests/litscan/spanarms.rxt:1372	--features all --encoding=byte --engine=vm	283f3c3d61622961625b612d7a5d2a71
-tests/litscan/spanarms.rxt:1401	--features all --encoding=byte	283f3c3d61622961625b612d7a5d2a71285c772a295c31
-tests/litscan/spanarms.rxt:1430	--features all --encoding=byte --engine=vm	283f3c3d61622961625b612d7a5d2a71285c772a295c31
-tests/litscan/spanarms.rxt:1460	--features all --encoding=byte	283f3c3d6162296162285c77295c31
-tests/litscan/spanarms.rxt:1495	--features all --encoding=byte --engine=vm	283f3c3d6162296162285c77295c31
-tests/litscan/spanarms.rxt:1531	--features all --encoding=byte	283f3c3d612961285c77295c31
-tests/litscan/spanarms.rxt:1555	--features all --encoding=byte --engine=vm	283f3c3d612961285c77295c31
-tests/litscan/spanarms.rxt:1665	--features all --encoding=byte --engine=vm	283f3c3d436f6e74656e742d4c656e6774683a20295c64
-tests/litscan/spanarms.rxt:1802	--features all --encoding=byte --engine=vm	283f3c3d666f6f626172295c642a78
-tests/litscan/spanarms.rxt:2052	--features all --encoding=byte --engine=vm	283f3c3d617b33327d2962
-tests/litscan/spanarms.rxt:2330	--features all --encoding=byte --engine=vm	283f3c3d61616161616161616161616161616161616161612962626262626262627a6262626262626262626262
-tests/litscan/spanarms.rxt:2496	--features all --encoding=utf8 --engine=vm	283f3c3dc3a961296263
-tests/litscan/spanarms.rxt:2551	--features all --encoding=byte --engine=vm	283f3c3d5c7863335c7861392978
-tests/litscan/spanarms.rxt:2636	--features all --encoding=byte --engine=vm	283f3c3d6974656d2029646f6e65
-tests/litscan/spanarms.rxt:2724	--features all --encoding=byte --engine=vm	283f3c3d61295c4b62
-tests/litscan/spanarms.rxt:2765	--features all --encoding=byte --engine=vm	283f3c3d5c47612962
-tests/litscan/spanarms.rxt:2829	--features all --encoding=byte --engine=vm	283f3c3d666f6f29626172283f3d62617a29
-tests/litscan/spanarms.rxt:2897	--features all --encoding=byte --engine=vm	283f3c3d616229283f3c3d63622963
-tests/litscan/spanarms.rxt:2987	--features all --encoding=byte --engine=vm	283f3c3d657b31307d296565656565717a78
 # lane l3tri3 (2026-11-21): +123 rows, every one a block of the new corpus file d27_l3 (L3 blinded witnesses, tests/lookaround/d27_l3/l3d27_witnesses.rxt), found by vmhat_checks [vm-movers]; no existing row moved.
 tests/lookaround/d27_l3/l3d27_witnesses.rxt:59	--features lookaround --engine=vm	283f3c3d666f6f29626172
 tests/lookaround/d27_l3/l3d27_witnesses.rxt:291	--features lookaround --engine=vm	283f3c3d666f6f2962
@@ -946,23 +899,72 @@ tests/lookaround/d27/vlb2_match.rxt:1958	--features all	283f4a29283f3c6e3e612928
 # lane l2build (2026-12-01): +6 rows, every one a block span_arms L2 added (spanarms.rxt's L2 answer blocks,
 # presence_deny.rxt's W-T2); no existing row moved (tests/startset/vmhat_checks.py, every mover listed).
 tests/litscan/presence_deny.rxt:1499	--features all --encoding=byte --engine=vm	617b32307d283f3d626262626262626262626262626262626262626229
-tests/litscan/spanarms.rxt:3482	--features all --encoding=byte --engine=vm	5b612d7a5d3f5b612d7a5d61283f3d626329
-tests/litscan/spanarms.rxt:3533	--features all --encoding=byte --engine=vm	5b302d395d3f78797a283f3d61626329
-tests/litscan/spanarms.rxt:3608	--features all --encoding=byte --engine=vm	6161616161616161616161616161616161616161283f3d62626262627a626262626262626262626262626229
-tests/litscan/spanarms.rxt:3787	--features all --encoding=byte --engine=vm	717a5c772a78283f3d797a29
-tests/litscan/spanarms.rxt:3824	--features all --encoding=byte --engine=vm	6974656d282a706c613a20646f6e6529
 # lane l2fix2 (2026-12-01): +2 rows, every one a block lane l2fix added (spanarms.rxt's review r140 CHECK-2/CHECK-4
 # witnesses, engine vm blocks); no existing row moved (tests/startset/vmhat_checks.py, every mover listed).
-tests/litscan/spanarms.rxt:4046	--features all --encoding=byte --engine=vm	61625c643f63283f3d646529
-tests/litscan/spanarms.rxt:4170	--features all --encoding=byte --engine=vm	5c642a78797a283f3d6162636429
 # pinregen pinregenfix-hexfix (2026-12-06): +4 rows (corpus, census_s1.py NO_BENCH=1), -4 gone (0 re-keyed same options and hex, 4 lost)
-tests/litscan/spanarms.rxt:1160	--features all --engine=vm	6162283f3c3d62295b62635d645c772a65
-tests/litscan/spanarms.rxt:835	--features all --engine=vm	785b5e5c7830302d5c7866665d79
-tests/litscan/spanarms.rxt:879	--features all --engine=vm	78283f3d5b5e5c7830302d5c7866665d2979
-tests/litscan/spanarms.rxt:949	--features all --engine=vm	5c772a283f3d61295c77
 # pinregen k177fix: tests/size/size_decline_dfa.rxt (2026-12-06): +1 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
 tests/size/size_decline_dfa.rxt:15		5b61625d2a615b61625d7b31337d633f643f653f663f
 # pinregen k179fix: tests/size/size_decline_nfa.rxt (2026-12-06): +3 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (1 re-keyed same options and hex, 0 lost)
 tests/size/size_decline_dfa.rxt:37		283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a612a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a7a7c5b61625d2a615b61625d7b31337d633f643f653f663f
 tests/size/size_term.rxt:33	--engine=vm	283f3a283f3a283f3a283f3a283f3a283f3a617c62297b34317d297b34317d297b34317d297b34317d297b34317d297b34317d
 # pinregen (2026-12-06): +0 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (0 re-keyed same options and hex, 1 lost)
+# pinregen (2026-12-18): +59 rows (corpus, census_s1.py NO_BENCH=1), -58 gone (58 re-keyed same options and hex, 0 lost)
+tests/litscan/spanarms.rxt:1014	--features all --engine=vm	5b61635d7b31377d5b62635d7b31377d283f3c3d283f3c3d63617b31367d29627b31377d292e
+tests/litscan/spanarms.rxt:1030	--features all --engine=vm	283f3a283f3d61626364296162296364
+tests/litscan/spanarms.rxt:1046	--features all --engine=vm	5b61635d62283f3c3d61627c622963
+tests/litscan/spanarms.rxt:1062	--features all --engine=vm	283f3a283f3d61626329612e3f295b62635d63
+tests/litscan/spanarms.rxt:1078	--features all --engine=vm	79283f3a78283f3c3d797829297a
+tests/litscan/spanarms.rxt:1093	--features all --engine=vm	792a283f3a6162283f3c3d786162296329
+tests/litscan/spanarms.rxt:1108	--features all --engine=vm	78795b61635d62283f3a283f3c3d616229627c6329
+tests/litscan/spanarms.rxt:1136	--features all --engine=vm	5b61635d5b61635d283f3c3d6163283f3d636329296363
+tests/litscan/spanarms.rxt:1151	--features all --engine=vm	78283f3d6162293f615b62635d
+tests/litscan/spanarms.rxt:1166	--features all --engine=vm	283f3a616263283f3d616229297b327d
+tests/litscan/spanarms.rxt:1181	--features all --engine=vm	6162283f3c3d62295b62635d645c772a65
+tests/litscan/spanarms.rxt:1195	--features all --engine=vm	78283f21616229615b62635d
+tests/litscan/spanarms.rxt:1264	--features all --encoding=byte --engine=vm	283f3c3d666f6f29626172
+tests/litscan/spanarms.rxt:1341	--features all --encoding=byte --engine=vm	283f3c3d61627c622963
+tests/litscan/spanarms.rxt:1393	--features all --encoding=byte --engine=vm	283f3c3d61622961625b612d7a5d2a71
+tests/litscan/spanarms.rxt:1422	--features all --encoding=byte	283f3c3d61622961625b612d7a5d2a71285c772a295c31
+tests/litscan/spanarms.rxt:1451	--features all --encoding=byte --engine=vm	283f3c3d61622961625b612d7a5d2a71285c772a295c31
+tests/litscan/spanarms.rxt:1481	--features all --encoding=byte	283f3c3d6162296162285c77295c31
+tests/litscan/spanarms.rxt:1516	--features all --encoding=byte --engine=vm	283f3c3d6162296162285c77295c31
+tests/litscan/spanarms.rxt:1552	--features all --encoding=byte	283f3c3d612961285c77295c31
+tests/litscan/spanarms.rxt:1576	--features all --encoding=byte --engine=vm	283f3c3d612961285c77295c31
+tests/litscan/spanarms.rxt:1686	--features all --encoding=byte --engine=vm	283f3c3d436f6e74656e742d4c656e6774683a20295c64
+tests/litscan/spanarms.rxt:1823	--features all --encoding=byte --engine=vm	283f3c3d666f6f626172295c642a78
+tests/litscan/spanarms.rxt:2073	--features all --encoding=byte --engine=vm	283f3c3d617b33327d2962
+tests/litscan/spanarms.rxt:2351	--features all --encoding=byte --engine=vm	283f3c3d61616161616161616161616161616161616161612962626262626262627a6262626262626262626262
+tests/litscan/spanarms.rxt:2517	--features all --encoding=utf8 --engine=vm	283f3c3dc3a961296263
+tests/litscan/spanarms.rxt:2572	--features all --encoding=byte --engine=vm	283f3c3d5c7863335c7861392978
+tests/litscan/spanarms.rxt:2657	--features all --encoding=byte --engine=vm	283f3c3d6974656d2029646f6e65
+tests/litscan/spanarms.rxt:2745	--features all --encoding=byte --engine=vm	283f3c3d61295c4b62
+tests/litscan/spanarms.rxt:2786	--features all --encoding=byte --engine=vm	283f3c3d5c47612962
+tests/litscan/spanarms.rxt:2850	--features all --encoding=byte --engine=vm	283f3c3d666f6f29626172283f3d62617a29
+tests/litscan/spanarms.rxt:2918	--features all --encoding=byte --engine=vm	283f3c3d616229283f3c3d63622963
+tests/litscan/spanarms.rxt:3008	--features all --encoding=byte --engine=vm	283f3c3d657b31307d296565656565717a78
+tests/litscan/spanarms.rxt:3503	--features all --encoding=byte --engine=vm	5b612d7a5d3f5b612d7a5d61283f3d626329
+tests/litscan/spanarms.rxt:3554	--features all --encoding=byte --engine=vm	5b302d395d3f78797a283f3d61626329
+tests/litscan/spanarms.rxt:3629	--features all --encoding=byte --engine=vm	6161616161616161616161616161616161616161283f3d62626262627a626262626262626262626262626229
+tests/litscan/spanarms.rxt:3808	--features all --encoding=byte --engine=vm	717a5c772a78283f3d797a29
+tests/litscan/spanarms.rxt:3845	--features all --encoding=byte --engine=vm	6974656d282a706c613a20646f6e6529
+tests/litscan/spanarms.rxt:4067	--features all --encoding=byte --engine=vm	61625c643f63283f3d646529
+tests/litscan/spanarms.rxt:4191	--features all --encoding=byte --engine=vm	5c642a78797a283f3d6162636429
+tests/litscan/spanarms.rxt:693	--features all --engine=vm	6162283f3a637c297b327d6465
+tests/litscan/spanarms.rxt:711	--features all --engine=vm	7879283f3a61627c616263297a77
+tests/litscan/spanarms.rxt:736	--features all --engine=vm	7879283f3d6263295b62635d63
+tests/litscan/spanarms.rxt:755	--features all --engine=vm	61283f3d62295b62635d
+tests/litscan/spanarms.rxt:774	--features all --engine=vm	61625b78795d5b78795d283f3d283f3c3d78782979295b78795d
+tests/litscan/spanarms.rxt:793	--features all --engine=vm	5b61635d5b61635d6363283f3c3d61636329283f3c3d63632964
+tests/litscan/spanarms.rxt:811	--features all --engine=vm	78283f3d7172295b70715d72
+tests/litscan/spanarms.rxt:827	--features all --engine=vm	666f6f283f3d6261722962617a
+tests/litscan/spanarms.rxt:842	--features all --engine=vm	283f3c3d616229283f3c3d63622963
+tests/litscan/spanarms.rxt:856	--features all --engine=vm	785b5e5c7830302d5c7866665d79
+tests/litscan/spanarms.rxt:870	--features all --engine=vm	78283f3a283f3d61626364296162296364
+tests/litscan/spanarms.rxt:885	--features all --engine=vm	5b78795d283f3a283f3d61707129612e3f295b70715d5b717a5d7a7a
+tests/litscan/spanarms.rxt:900	--features all --engine=vm	78283f3d5b5e5c7830302d5c7866665d2979
+tests/litscan/spanarms.rxt:914	--features all --engine=vm	78283f3a666f6f283f3d6261722962617a293f79
+tests/litscan/spanarms.rxt:928	--features all --engine=vm	283f3a666f6f283f3d6261722962617a7c7129
+tests/litscan/spanarms.rxt:942	--features all --engine=vm	78283f21666f6f283f3d6261722962617a2979
+tests/litscan/spanarms.rxt:955	--features all --engine=vm	283f3a666f6f283f3d6261722962617a297b307d78
+tests/litscan/spanarms.rxt:970	--features all --engine=vm	5c772a283f3d61295c77
+tests/litscan/spanarms.rxt:999	--features all --engine=vm	78283f3d61627c616329612e

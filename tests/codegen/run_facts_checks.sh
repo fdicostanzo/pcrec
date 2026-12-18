@@ -914,7 +914,16 @@ fi
 #     `(?:a|bc){2}` is three widths (2 `aa`, 3 the hull of `abc` and `bca`,
 #     4 `bcbc`); `(?:ab){20}(?:c|de)` keeps each group's last 32 positions at
 #     widths 41 and 42 (S1920: the saturated copies add no width); a variable
-#     repeat stays `not-fixed-width`.
+#     repeat stays `not-fixed-width`: `x(?:ab){1,2}(?:y|zz)` (two groups
+#     after it, so a rule that described `X{m,n}` as its `m` copies would list
+#     the 4- and 5-wide pieces, not only a `why`; S4640);
+#   - the description's per-kind rule (src/facts/desc.c) decides T2 row 1 at
+#     the default arms only (flipcand_design.md F7 (B)); a RESTORED arm keeps
+#     its old writes: under `empty` rows 2-3 meet a width-0 body and keep
+#     today's copies/none (`[ab](?<=(?:a{0})*b)x`: set `120`, no run; the
+#     rule's unit would list `98,120` and `6278`), under `zero` and `rep` row
+#     1 keeps `runs.maxw == 0` (`xy(?:\b)*zw`, `xy(?:a{0})*zw`: `xyzw` joined;
+#     the rule's predicate would split it to `zw`).
 RP='xy(?:ab){2}zw'
 rbad=""; nrw=0
 rget() { # rget <bin> <arm-or-flag-or-empty> <pattern> <fact> -> "value<TAB>why" (byte)
@@ -954,6 +963,11 @@ p	-	(?:a|bc){2}	req_pieces	2:[97][97]|3:[97,98][98,99][97,99]|4:[98][99][98][99]
 h	rep	(?:a|bc){2}	req_pieces	none	harness:rep
 p	-	(?:ab){20}(?:c|de)	req_pieces	41@9:[98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][99]|42@10:[97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][100][101]	-
 p	-	xy(?:ab){1,2}zw	req_pieces	none	decline:not-fixed-width
+p	-	x(?:ab){1,2}(?:y|zz)	req_pieces	none	decline:not-fixed-width
+h	empty	[ab](?<=(?:a{0})*b)x	req_set	120	harness:empty
+h	empty	[ab](?<=(?:a{0})*b)x	req_whole_run	none	harness:empty
+h	zero	xy(?:\b)*zw	req_whole_run	78797a77	harness:zero
+h	rep	xy(?:a{0})*zw	req_whole_run	78797a77	harness:rep
 RPEOF
 fi
 echo "REACH: $nrw [REPEAT-RUN] listing cell(s)"
