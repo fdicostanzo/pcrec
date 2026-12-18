@@ -38,3 +38,4 @@ was empty (no prior rule patches). Follow-up for the kit: explain the -66.8 KB p
 ## STATE AT HANDOFF
 Last ruling applied: none (rulings file empty). Report only; scratch under
 $PCREC_TMPDIR/scratch/mgaa/ (A1, A2, aa.py, it.py).
+OWED: none
