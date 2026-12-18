@@ -3597,6 +3597,8 @@ call, not this row's to make.
 
 ## The `timeout` binary itself (`TIMEOUT_BIN`, [TT-6], 2026-08-23)
 
+**Update 2026-12-18:** the ~105 ms tax is uutils **0.8.0**'s. On the Linux dev box (uutils **0.10.0**, GNU 9.7 as `gnutimeout`) a quick 20-call check gave 2 ms/call vs 1 ms/call, and the DuxEvents project measured +4 ms/call on uutils 0.10.0: the polling cost is version-dependent and largely gone in 0.10. `timeout_bin.sh` still prefers GNU; nothing changes.
+
 **The finding** (`docs/dev/tt4_measurement.md`, "The `timeout` binary
 itself"; [TT-4.1]/[TT-5] chartered [TT-6] off it). This box's default
 `/usr/bin/timeout` is **uutils coreutils 0.8.0**, which polls its child
