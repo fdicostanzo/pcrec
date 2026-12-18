@@ -701,7 +701,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   NOTE (2026-11-12, lane capspike, studies/dfacap_spike/): a priority-ordered tagged DFA matched PCRE2 capture offsets exactly: 70 hard cases (incl. re2c's lazy doubt (a*)|(a*?), K18 empty iterations, last-iteration restore) and 730 of the 815 captures-only census patterns over ~752k subjects, 0 mismatches; copy-free after fixed-offset tags + union-find register colouring (all 730 anchored; 695 unanchored). Chained to [COND-FAMILY]'s plan (Frank 2026-11-12). Proposed Stage 1 admission: copy-free after fixed offsets.
 - [FLIP-LOSSES] STATE:started — recover the two speed losses the lookaround default flip took vs the VM program
   filed: 2026-12-15 manager (owner "flip-losses: agree", 2026-12-15; bench O-128 / inbox I-190)
-  status (2026-12-18): census DONE (lane flipcen, merged): C-b1 PROCEED, C-E1 PROCEED (bench subjects 0 of 621 cells reach 1%), C-E2 OWNER (image-form lean); next units 2a-2d; design flipcand_design.md rev 2.1; seam D211; rulings D212 (add. 1 = the go)
+  status (2026-12-18): census done; 2a/2b landed d8f9ea6b9; 2c built (lane/flipref2 + fix lane/flipref2x, landing pending its make test); design rev 2.4 landed db0678079 (reviews r248, r249; D168 add. 5; D212 add. 2); next: build 2d, then the kit's unit 3, then unit 4
   trigger: STARTED 2026-12-15 as the OPTIMIZATION lane (owner: "run the optimization lanes like flip losses in their own lane as normal three lane dev"); step 1 = fail-fast census (D191 add. 1), lane fliploss1
   refs: pcrec-bench outbox O-128 (b159win), inbox I-190; docs/dev/reviews/2026-12-13-r232-u3flip.md; [CHECKERS]; tuning.md 2.57
   ruling: owner 2026-12-15 "flip-recovery-bar: confirm but discuss the narrowing when or if it occurs first": D186's per-regime bar governs (b) and (E); a regime that loses is DISCUSSED with the owner before any narrowing of a mechanism's condition
@@ -945,6 +945,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-02): UNSCHEDULED; mostly front end (numbering restarts per alternative). Note (r146 gap 5): the shape `(?|` gives a lookbehind reference (the 7 latent vlb2 cells) is this row's to settle
   trigger: (D77) a caller or corpus pattern refused for it, or a compliance push that takes the unbuilt planned modules
   refs: docs/pcre2_compliance.md (`(?|...)`); src registry row `branch-reset`; [ARRAY-CAPTURE] (another capture-numbering extension); [COND-FAMILY] (umbrella; D193: the name table M2 is built by whichever of this row or the product comes first)
+  RIDE-ALONG (r249 rec. 3, 2026-12-18): when this module's lowering lands, THE PLACEMENT RULE (docs/design/dfa_engine/flipcand_design.md H1) gains its row: each branch of `(?|...)` is an alternative, placed as an alternation branch. Trigger: the lowering lands (D77).
   Scope: parser numbering; group-count and rx_info.groups facts; backreferences and subroutine calls into a reset group; NAMED groups (Frank 2026-11-09: names are bound by ORDER inside the construct: the k-th group of every branch is one number, so a name attaches to that number, so `(?|(?<a>x)|(y))` gives `a` for BOTH branches' group (the name is the NUMBER's; Frank 2026-11-09); differing names for the same number are PCRE2's error case as the manager understands it; confirm every naming rule against libpcre2 as the oracle before building, and route any rule only its source shows through a pcre2-reader note, D181); an oracle-checked .rxt set (byte and utf8). Build note (2026-11-09): Frank's explicit group numbering `(?<N>...)` ([POSTFACT] body, the group-0 entry) would make branch reset sugar for one general mechanism; if that is ruled in first, build this row on it.
 - [ARRAY-CAPTURE] STATE:not-started — `(X){m,n}` with an opt-in syntax reports every iteration's span in n fixed slots; bounded only
   filed: 2026-11-09 manager (Frank: "array capture for (X){M, N} perhaps using special syntax. Cap N become N capture groups. No unbounded")
@@ -1476,6 +1477,16 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: a second machine-side consumer of a context side, or cover B1 (kit_proof.md §7)
   refs: docs/design/span_arms.md §5.3, §10; docs/design/kit_notes/ctx_span.md §3.10; D168; [DD-11.5]
   One producer of subject sets at signed offsets (D168); the machine reading becomes its control (ctx_span.md's UL-8 shape).
+- [DESC-NODE-FACT] STATE:not-started — one per-node description fact, so LC is a pure reader and the walkers drop from three to two
+  filed: 2026-12-18 manager (review r248 F19; flipcand_design.md rev 2.4 "Register and roadmap rows")
+  status (2026-12-18): PROPOSED, not built: desc.c's rule applied once per node and stored; LC reads both slices (lookbehind bodies and the consumed pieces around p); H1 "THE WALKERS, COUNTED" names three walkers today
+  trigger: (D77) unit 4's design of LC's consumed-position walk shows it re-walks more than the pieces between an entry and its context, or [CTX-SIDES-PRODUCER]'s start
+  refs: docs/design/dfa_engine/flipcand_design.md H1; docs/dev/reviews/2026-12-18-r248-fliprev-design.md F19; docs/dev/lanes/fliprev2_report.md Open points 4; [FLIP-LOSSES]
+- [LA-DESC-BOTH-SIDES] STATE:not-started — the lookaround-descriptions fact per positive lookaround, both sides (lookahead groups left-aligned)
+  filed: 2026-12-18 manager (review r248 F20; flipcand_design.md rev 2.4 H1 "THE LOOKAHEAD SIDE IS A NAMED GAP")
+  status (2026-12-18): PROPOSED, not built: the fact lists positive lookbehinds only; the lookahead half mirrors it; LC reads the lookbehind half; until then the lookahead side is a named gap
+  trigger: (D77) [CTX-SIDES-PRODUCER]'s start (its `ctx_after`) or D172's builder restatement (post-span lookaheads)
+  refs: docs/design/dfa_engine/flipcand_design.md H1; docs/dev/reviews/2026-12-18-r248-fliprev-design/fixind.md (FIXIND-3); r248 F20; docs/dev/lanes/fliprev3_report.md; [CTX-SIDES-PRODUCER]; D168; D172
 - [PRES-OMIN-TRUE] STATE:not-started — the kit's true positive presence omin, from the run's [omin, maxoff] interval
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN)
   status (2026-11-08): not started; pcrec states presence omin 0, a sound under-estimate (memfn.h: "the true omin is B5's")
@@ -1563,6 +1574,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-11-05): PARKED, a separate effort (Frank 2026-11-05); investigation done (docs/dev/lanes/condinv_report.md): no outside demand; one general condition node when designed
   next: FOLLOW-UP (owner 2026-12-02: "ok saying that it is a followup item once everything else is in place"): built on the predicate infrastructure ([CHECKERS] + the first predicate build) once that is in place; then the four questions in condinv_report.md
   refs: docs/dev/lanes/scoreboard_report.md; docs/pcre2_compliance.md; [COND-FAMILY] (umbrella)
+  RIDE-ALONG (r249 rec. 3, 2026-12-18): when this module's lowering lands, THE PLACEMENT RULE (docs/design/dfa_engine/flipcand_design.md H1) gains its row: a conditional's branches are an alternation (one branch fixed per alignment); a lookbehind CONDITION is both polarities, so it stays `unplaced`. Trigger: the lowering lands (D77).
 - [PCRE2-GAPS-TBD] STATE:not-started — PCRE2 gap rank 4 (catch-all, TBD): the remaining refused constructs, each 0-1 uses
   filed: 2026-11-05 Frank ("one rank 4 item as a catch all group rank 4 'tbd'"), from the completeness scoreboard
   status (2026-11-05): members `\R`, `(*ACCEPT)`, `(*FAIL)`, `\C`, `\cX`, `\o{}`, `\N{U+..}`, `(?#..)`, `(?|..)`, `[[:<:]]`; each 0 or 1 corpus/bench uses; unranked within the group
