@@ -5132,15 +5132,13 @@ static void unanch_start(Ctx *cx, UnanchStart *o)
      * comment warns about. */
     bool start_acc = state_acc_any(fd, &fd->st[fs]);
     /* [CHECKERS] U2e a PRIMED machine starts in a start-index column cell
-     * (checkers.md §3.10): seeded for this proof, every row asked */
-    const int rows = pcrec_dfa_seed_rows(fd);   /* r164 R-6: one spelling */
+     * (checkers.md §3.10): seeded for this proof: every cell of the seed image,
+     * through the seed-image iterator */
     bool fseed = pcrec_dfa_interior_seeded(fd);
     if (fseed) {
-        for (int row = 0; row < rows; row++)
-            for (int u = 0; u < fd->natoms; u++) {
-                int su = pcrec_dfa_seed_of(cx, fd, row, u);
-                start_acc = start_acc || (su >= 0 && state_acc_any(fd, &fd->st[su]));
-            }
+        for (PcrecSeedIter it = pcrec_dfa_seed_iter(fd);
+             pcrec_dfa_seed_iter_next(cx, fd, &it); )
+            start_acc = start_acc || (it.state >= 0 && state_acc_any(fd, &fd->st[it.state]));
     }
     /* [D63] THE SHARED DERIVATION, this engine's caller. */
     cand_from_escapes(&o->cand, fd, fs);
@@ -8791,12 +8789,9 @@ static void pf_emit_ofs_reseed(StrBuf *c, const DfaForm *f, const char *ind)
 static bool reseed_cell_accepts(const DfaForm *f)
 {
     const Dfa *d = f->d;
-    const int rows = pcrec_dfa_seed_rows(d);
-    for (int row = 0; row < rows; row++)
-        for (int u = 0; u < d->natoms; u++) {
-            int t = pcrec_dfa_seed_of(f->cx, d, row, u);
-            if (t >= 0 && t < d->n && acc_cell(d, t)) return true;
-        }
+    for (PcrecSeedIter it = pcrec_dfa_seed_iter(d);
+         pcrec_dfa_seed_iter_next(f->cx, d, &it); )
+        if (it.state >= 0 && it.state < d->n && acc_cell(d, it.state)) return true;
     return false;
 }
 
@@ -14689,18 +14684,18 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
      *      start-index column's, every row of it (`pcrec_dfa_seed_of`; row 0
      *      is `s1u[]`, so a seeded machine reads what it always read), plus
      *      the `\G` family `s1g[]`: a primed reseed writes a column row past
-     *      0, which the `s1u[]`-only reading never saw.
+     *      0, which the `s1u[]`-only reading never saw. Both are read through
+     *      the seed-image iterator (`pcrec_dfa_seed_iter_g`, internal.h);
+     *      the failing cell named in the error is the iterator's first, an
+     *      order no check binds.
      *      [r208 CONTRACT-2] Both narrowings of (8) are read here as the
      *      pass reads them, each on primed machines only: an unbounded
      *      head is not refused (it keeps its self-loop cell), and nothing
      *      is where the reseed cannot fire (`pf_reseed_can_fire`). */
     if (f->nscan > 0 && pf_reseed_can_fire(d, f->pf)) {
-        const int rows = pcrec_dfa_seed_rows(d);
-        for (int u = 0; u < d->natoms; u++) {
-            for (int row = 0; row < rows; row++)
-                seed_cell_not_edge_head(f, pcrec_dfa_seed_of(cx, d, row, u), "seed", u, row);
-            seed_cell_not_edge_head(f, d->s1g[u], "s1g", u, 0);
-        }
+        for (PcrecSeedIter it = pcrec_dfa_seed_iter_g(d);
+             pcrec_dfa_seed_iter_next(cx, d, &it); )
+            seed_cell_not_edge_head(f, it.state, it.gstart ? "s1g" : "seed", it.u, it.row);
     }
     /* [CC-DIFF] (b) THE FOLDS, and this is the ONLY place they are computed.
      * After the repr and acc selections above, because the transition cell's
