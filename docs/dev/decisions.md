@@ -9927,6 +9927,11 @@ the manager aligns that NOTE when filing."
 
 [CTX-FACTS-NEG]'s NOTE is aligned in the same change (it now names the width-1 negative lookbehind's complement besides `\b`, past the end and thread context).
 
+### D168 addendum 5 — the item's "second reader" move fires only for a reader of the WALK'S item (Frank, 2026-12-18, ruling `item-home`)
+
+Asked when [FLIP-LOSSES] unit 2d (lane flipref2) stopped: the lookaround item is an OUTPUT of the run walk (it reads the walk's run state, depends on the walk's parameters, and is absent when the walk is denied), so add. 4's move into `desc.c` as a pattern fact would need a second walk. Owner, verbatim: "item-home: is this something that needs an adjustment to policy? i'm ok with that if its clear. if the walk produces data that is valid only for that walk then it doesn't need to be shared". RULING (manager's reading, stated to the owner the same turn): option (b). Add. 4's move fires only when a second reader needs the item AS THE WALK BUILDS IT; a reader that needs only DESCRIPTION facts (here the per-width-group byte sets of a lookbehind body, for the landmark-context filter LC) reads a `desc.c` producer of those facts, and the item stays the walk's private data. flipcand_design.md's unit 2d (arch RM-7) is revised to that shape before build.
+
+
 ## D169 — R17-b′ B4's default under unknown landing predictability is V1 (Frank, 2026-10-20, session 120)
 
 - **Decision:** grid2 showed that neither search length (M9: V1 beats the walk at every N >= 8) nor candidate gap (M15) decides V1 versus the walk: landing predictability does, and it is a property of the data, unknown at compile time. Short candidate gaps tend to come with short subjects, whose total search time and absolute losses are small; large gaps come with large subjects, where throughput matters. So presume large gaps and large subjects, and all else being equal, default to V1. The walk stays the default only where a measured row keeps it (the VM hat, D1w, until F2); one-byte sites keep LIBC (D1); a measured or caller-stated regular regime may select the walk (R5's MEASURED-E path).
