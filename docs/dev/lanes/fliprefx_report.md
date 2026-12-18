@@ -17,4 +17,4 @@ All text/test-side; no emitted byte moved.
 
 ## STATE AT HANDOFF
 STATE: delivered with owed runs. Last ruling applied: none (rulings file empty).
-OWED queue jobs (batch on worktrees/fliprefx tip, chained): KEYS-NAMED-IN-REPORT
+OWED queue jobs (batch on worktrees/fliprefx tip, chained): 300-fliprefx-b2026121813124274314.build, 301-fliprefx-b2026121813124274314.test, 302-fliprefx-b2026121813124274314.mech (S4610 S459 S01 S78 S614 S72 S1101 S1102 S3048 S3412 S460)
