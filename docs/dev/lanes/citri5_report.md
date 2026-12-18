@@ -22,4 +22,5 @@ tests/mech/sabotages/S1047_*.sh and S1048_*.sh: SAB_BEFORE re-read to the live t
 - Premise holds: shard 5 and gather were the only failed jobs in 49847108607.
 
 ## STATE AT HANDOFF
+OWED: none (optional matrix confirm named in Validation).
 Branch lane/citri5, fix and report committed. Rulings applied: none (file empty). Owed runs: none queued; optional matrix confirm named above. Not added to the lanes history index (no index entry found for sibling esfloor either; manager to place if wanted).
