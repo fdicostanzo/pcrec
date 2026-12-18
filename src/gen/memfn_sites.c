@@ -685,6 +685,13 @@ void pcrec_memfn_part_window_stated(Ctx *cx, mf_pred *p, const mf_walt *alts, in
     p->wfloor = (uint8_t)fl;
 }
 
+/* A presence entry is the RUN exactly where `pcrec_memfn_part_window_stated`
+ * stated it: one window alternative and no term (req_pres_spans' layout). */
+PcrecPresKind pcrec_memfn_pres_kind(const mf_pred *p)
+{
+    return p->nalt == 1 && p->nterm == 0 ? PCREC_PRES_RUN : PCREC_PRES_MEMBER;
+}
+
 /* ---- C10: a site against its DELEG_SITES row ------------------------------ */
 
 /* The MF_TK_* kinds a predicate's terms use. */
@@ -821,7 +828,7 @@ static void pres_record(DelegSite id, const mf_site *s)
     for (unsigned i = 0; i < s->npspan; i++) {
         const mf_pred *p = &s->pspans[i];
         /* the run in set form (R-38 K38-2): one window alternative, no term */
-        if (p->nalt == 1 && p->nterm == 0) runlen = p->alts[0].spans[0].len;
+        if (pcrec_memfn_pres_kind(p) == PCREC_PRES_RUN) runlen = p->alts[0].spans[0].len;
         else members++;
     }
     fprintf(stderr, "MFPRES\t%s\t%s\t%u\t%u\t%s\t%lld\n", pcrec_deleg_sites[id].id,

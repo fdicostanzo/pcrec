@@ -237,6 +237,13 @@ void pcrec_memfn_window_stated(Ctx *cx, mf_site *s, const mf_walt *alts, int n,
  * ruling 3: window facts PER PART), with the same bound checks. */
 void pcrec_memfn_part_window_stated(Ctx *cx, mf_pred *p, const mf_walt *alts, int n,
                                     mf_wfloor fl);
+/* THE KIND of presence entry `p` (an `mf_site.pspans[]` entry pcrec states):
+ * the RUN, stated in set form (one window alternative, no term), or a
+ * one-byte MEMBER. The one read of an entry's kind: pcrec's run finder
+ * (emit_dfa.c `req_pres_run`) and the MFPRES trace record classify through
+ * it, never by the entry's layout. */
+typedef enum { PCREC_PRES_MEMBER, PCREC_PRES_RUN } PcrecPresKind;
+PcrecPresKind pcrec_memfn_pres_kind(const mf_pred *p);
 
 /* The kit's define, use and call for DELEG_SITES row `id`; each fails the
  * compile with the kit's refusal text (pcrec_ctx_fail's internal-error

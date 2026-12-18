@@ -345,6 +345,10 @@ static bool req_admit_emits(ReqAdmit a)
  * builder lays its parts out from the same answer. */
 static mf_site *req_pres_ask(Ctx *cx, const mf_pres_proof *proof, mf_class *cls);
 static int req_pres_run(const mf_site *s);
+/* The byte of presence entry `i` at its offset 0 (a member's one byte), or -1
+ * where the entry states none: every reader of an entry's byte reads it here
+ * (defined beside `req_pres_spans`). */
+static int req_pres_byte(const mf_site *s, int i);
 /* The span the links put at the HEAD of the chain (verified, order 0: the
  * set's leading member), or -1; `lead` 1 asks for it only in front of a
  * stated run (`set-leads`'s shape). */
@@ -1375,13 +1379,13 @@ static void req_set_rest_members(const mf_site *s, const mf_class *cls,
                                  unsigned char rest[256], int *np)
 {
     int n = 0, run = req_pres_run(s);
+    bool member[256] = { false };
+    for (unsigned i = 0; i < s->npspan; i++)
+        if ((int)i != run && cls->pres[i].verify && cls->pres[i].order == 2 &&
+            req_pres_byte(s, (int)i) >= 0)
+            member[req_pres_byte(s, (int)i)] = true;
     for (int b = 0; b < 256; b++)
-        for (unsigned i = 0; i < s->npspan; i++) {
-            const mf_term *t = &s->pspans[i].term[0];
-            if ((int)i != run && cls->pres[i].verify && cls->pres[i].order == 2 &&
-                (t->set[b >> 3] >> (b & 7) & 1))
-                rest[n++] = (unsigned char)b;
-        }
+        if (member[b]) rest[n++] = (unsigned char)b;
     *np = n;
 }
 
@@ -1598,13 +1602,26 @@ static const mf_pred *req_pres_spans(Ctx *cx, uint16_t *n)
     return p;
 }
 
+/* The byte of presence entry `i` of `s` at its offset 0: a MEMBER's one byte
+ * (its term's one set bit), -1 for the RUN, which states no term. The one
+ * read of an entry's byte ([FLIP-LOSSES] the entry-byte accessor): the gate,
+ * the landmark, the set rest, their K and mass, and the trace build's pick
+ * shadow all read it, so a layout that puts other positions before offset 0
+ * changes this function alone. */
+static int req_pres_byte(const mf_site *s, int i)
+{
+    const mf_pred *p = &s->pspans[i];
+    return pcrec_memfn_pres_kind(p) == PCREC_PRES_RUN ? -1 : mf_term_byte(&p->term[0]);
+}
+
 /* THE RUN's presence span in `s`, the one pcrec states LAST (the kit's run
- * recognizer reads the same layout: `nalt` 1, `nterm` 0, last), or -1. */
+ * recognizer reads the same layout), or -1. The entry's kind is read through
+ * `pcrec_memfn_pres_kind`, the one classifier. */
 static int req_pres_run(const mf_site *s)
 {
     if (!s->npspan) return -1;
-    const mf_pred *p = &s->pspans[s->npspan - 1];
-    return p->nalt == 1 && p->nterm == 0 ? (int)s->npspan - 1 : -1;
+    return pcrec_memfn_pres_kind(&s->pspans[s->npspan - 1]) == PCREC_PRES_RUN
+         ? (int)s->npspan - 1 : -1;
 }
 
 /* THE ONE PREDICATE every reader of "a run shipped" reads (part_d.md §9,
@@ -1694,7 +1711,7 @@ static const struct MemfnPre *req_site_define(Ctx *cx, StrBuf *c)
     head = req_pres_head(s, cls, false);
     nrun = req_run_tested(s, cls);
     if (head >= 0) {
-        gate = mf_term_byte(&s->pspans[head].term[0]);
+        gate = req_pres_byte(s, head);
         /* part_d.md §9 item 2 (P1): the head part's need is keyed on the
          * TESTED run (the kit's `pres_layout_check` expects it so). Where
          * no run is stated the head is the `req_byte` landmark; where a
@@ -10078,7 +10095,7 @@ static bool req_parts_in_whole(Ctx *cx)
     if (run < 0 || !cls->pres[run].verify) return false;
     if (cls->run.ver_lo != 0 || cls->run.ver_len != r->whole_len) return false;
     head = req_pres_head(s, cls, false);
-    if (head >= 0 && !req_whole_holds_byte(r, mf_term_byte(&s->pspans[head].term[0])))
+    if (head >= 0 && !req_whole_holds_byte(r, req_pres_byte(s, head)))
         return false;
     req_set_rest_members(s, cls, rest, &nrest);
     for (int i = 0; i < nrest; i++)
@@ -10232,7 +10249,7 @@ static PfBound req_landmark_k(Ctx *cx)
     if (req_run_tested(ps, cls)) return pcrec_fact_req_landmark_maxoff(cx);
     int head = req_pres_head(ps, cls, false);
     return head < 0 ? pcrec_bound_none()
-         : pcrec_bound_of(pcrec_fact_req_set_maxoff(cx)->maxoff[mf_term_byte(&ps->pspans[head].term[0])]);
+         : pcrec_bound_of(pcrec_fact_req_set_maxoff(cx)->maxoff[req_pres_byte(ps, head)]);
 }
 
 /* [START-TABLE] C6 `req_use`'s selection READ by another slot's predicate,
@@ -10271,7 +10288,7 @@ static unsigned long long req_landmark_hit_ppm(Ctx *cx, const uint32_t *rate)
      * run (part_d.md §9 item 2) the head member, the landmark there */
     if (!ps) lb = pcrec_fact_req_byte(cx);
     else if (!req_run_tested(ps, cls) && req_pres_head(ps, cls, false) >= 0)
-        lb = mf_term_byte(&ps->pspans[req_pres_head(ps, cls, false)].term[0]);
+        lb = req_pres_byte(ps, req_pres_head(ps, cls, false));
     if (lb >= 0) {
         memset(set, 0, sizeof set);
         set[lb] = 1;
@@ -12761,9 +12778,9 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
         fprintf(stderr, "MFPICKSITE\tstated\t%s\n", kind);
         /* set */
         int pc = req_set_pick_of(cx, set);
-        int kb = k.set_pick >= 0 ? mf_term_byte(&site->pspans[k.set_pick].term[0]) : -1;
+        int kb = k.set_pick >= 0 ? req_pres_byte(site, k.set_pick) : -1;
         if (pick_plant("set") && nm >= 2)
-            kb = mf_term_byte(&site->pspans[(k.set_pick + 1) % nm].term[0]);
+            kb = req_pres_byte(site, (k.set_pick + 1) % nm);
         pick_rec("set", pc, kb, nm >= 2, pc >= 0 && pc != set->rightmost, kind);
         /* the run's scan and window records RETIRED at R-38 K38-2 (pcrec cuts
            no window and keeps no scan of its own; span_runs_sheet.md §4.3:
@@ -12830,9 +12847,9 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
                 if (runi >= 0 && !req_run_wide(cx)) pick_rec("rlead", pl, kl, 1, pl, kind);
                 int hd = req_pres_head(ps, rc, false);
                 if (runi < 0) {
-                    int kh = hd >= 0 ? mf_term_byte(&ps->pspans[hd].term[0]) : -1;
+                    int kh = hd >= 0 ? req_pres_byte(ps, hd) : -1;
                     if (pick_plant("rhead") && nm >= 2)
-                        kh = mf_term_byte(&ps->pspans[(hd + 1) % nm].term[0]);
+                        kh = req_pres_byte(ps, (hd + 1) % nm);
                     pick_rec("rhead", pc, kh, nm >= 2, pc >= 0 && pc != set->rightmost, kind);
                 }
                 /* rwin and rwhole RETIRED at R-38 K38-2 with the window and
