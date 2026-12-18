@@ -29212,3 +29212,9 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - Summaries refreshed (lane sumfresh, 20944eb34), FRESH K187/S3061 entry corrected. Bench timing window granted (owner: "utf8-timing-night: yes"), job 700-bench-b160win 12-17 01:00-07:00. Kit and bench both paused.
 - Cloud still owed at close: full mech on the [FLAG-DEMOTE] merge 5e0043721 (run 49813920334; shard 40 RED = S3061, the known kit red fixed by PR #6; the emit_sweep row is expected red too, fixed by esfloor). Axes on 5e0043721 GREEN.
 - Note: my clock stamps 10:20-10:55 earlier today ran ahead of the real time (actual ~09:00-09:55).
+
+## 2026-12-18 — session 160 (main)
+
+- README rewritten for the owner's resume use (purpose, strengths, ability tables, performance paragraph pointing at pcrec-bench; like-for-like win share 331/399 stated beside the all-pairs 661/737), a69634a69.
+- CI RED on main since cb25dbfb5 (shard 5, test-codegen [SABANCHOR]): lane citri5 found S1047/S1048 still anchored on the pre-[ESFLOOR] vm-arm floors 39/90; esfloor's re-pin (00814208f) skipped the anchor checker its delivery bar names. Class: a sabotage row copies a pinned figure and the re-pin did not re-derive it (2 stale of 13 rows copying a floor figure). Re-anchored to 40/94 (plants 41/95); scripts/m6read_check_sab_anchors.py clean; landed 1e10883ba, pushed.
+- Lanes launched: flipcen ([FLIP-LOSSES] census C-b1/C-E1/C-E2, design rev 2.1 unit 1; the earlier fliploss1 report is the pre-rev-2.1 census) and mgaa (memgate A/A on the oom-vs-too-large refusal flip).
