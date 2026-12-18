@@ -22,7 +22,7 @@ SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="codegen harness"
 SAB_HARNESS_TARGET="tests/base/eol_scan_avoidance.rxt"
 SAB_DESC="the pure-stay primitive dfa_edge_stays answers for the neighbour state (tr[cl] == st + 1): pick_skip_states no longer chooses the stay states of '.*=.*' (no _stay table) and the start state's exit set is wrong, so '.*=.*' on \"x\\na=b\" answers no match against 2 5"
-SAB_DOC_FIGURE="HAND-MEASURED by lane flipref 2026-12-18 (scratch tree + plant): '.*=.*' emits no rx_*_stay table (default and -fno-scan-edge); \"x\\na=b\", \"a=b\", \"xy\\nzz\\nk=v\\n\" answer nomatch against 2 5, 0 3, 6 9. Canonical figure from run_sabotage_matrix.sh S4610."
+SAB_DOC_FIGURE="HAND-MEASURED by lane flipref 2026-12-18 (scratch tree + plant): '.*=.*' emits no rx_*_stay table (default and -fno-scan-edge); \"x\\na=b\", \"a=b\", \"xy\\nzz\\nk=v\\n\" answer nomatch against 2 5, 0 3, 6 9. MATRIX 2026-12-18 at 76a2771da (lane flipref): reach:ok(1/1),codegen:15fail/346pass,corpus:28fail/141pass DETECTED."
 SAB_REACH='"$PCREC" -p rx -fno-scan-edge -o "$REACH_TMP/o.c" --pattern ".*=.*" && grep -qE "rx_(forward|reverse)_stay[0-9]+\[256\]" "$REACH_TMP/o.c" && echo REACH-STAY-TABLE-PRESENT; rm -f "$REACH_TMP/o.c"'
 SAB_REACH_EXPECT="REACH-STAY-TABLE-PRESENT"
 SAB_EXPECT=DETECTED
