@@ -9,6 +9,8 @@ image-MEMBERSHIP accessor lands at E's wiring, its first reader, not in arch RM-
 H1's superset-form question is DECIDED NO by the design (the item stays exact per width group; LC's union is
 reader-local; S15 WIDEN and general form 2 read accordingly; r244 F10). "RM-1" in D211 means the KIT's RM-1 (the M2.1
 delegation); this note's RM-1 is the seed-image iterator (r242 F3).
+ADDENDUM 2 (2026-12-18, lane fliprev2, manager ruling R-c after review r248): RM-7's site map under D168 add. 5, at the
+end of this note ("Addendum 2026-12-18: RM-7 under D168 add. 5"). Where it differs from the body, the ADDENDUM governs.
 Was: DRAFT rev 3 (lane fliparch3, 2026-12-15; a FRESH architect applying review r237,
 docs/dev/reviews/2026-12-15-r237-flipcand2.md, as ruled in its "Manager rulings (2026-12-15)", plus three owner rulings
 made after rev 2). Rev 2 (lane fliparch2, 89400d721) was NOT READY (r237); rev 1 (lane fliparch, 1f5c74b23) was NOT
@@ -835,3 +837,59 @@ SIBLING (the machine reading at -1); MLINE = SIBLING (a `{\n}` context at -1); L
 MF_H_* values (7, memfn.h): ASSIGN and ON_MISS = PRE's (HOME, unchanged); ADVANCE = STAY's (HOME, unchanged);
 ON_CAND = the alternative seam (0 uses); RETURN, BOOL, ON_DIFF = -. `mf_entry` values: PARKED (H11, moot), RESEED
 (S20, AS-IS).
+
+## Addendum 2026-12-18: RM-7 under D168 add. 5 (R-c; lane fliprev2, after review r248)
+
+Dated addendum; the body above is not rewritten. Written by the design's fix lane as the manager's ruling R-c asks
+(review r248, docs/dev/reviews/2026-12-18-r248-fliprev-design.md, "Manager's ruling"), and NOT re-checked as an
+architecture note by itself (r248: "Not a finding by itself"). The design of record is flipcand_design.md rev 2.3.
+What changed: the owner's `item-home` ruling (D168 add. 5, 2026-12-18): the lookaround ITEM is an OUTPUT of the run walk
+(it reads the walk's run state, depends on the walk's parameters, and is absent when the walk is denied), so add. 4's
+"the assembly moves into `desc.c` when a second reader of the item exists" fires only for a reader that needs the
+item AS THE WALK BUILDS IT. (b)'s LC needs only DESCRIPTION facts (the per-width-group byte sets of each positive
+lookbehind body, and where every match asserts it), so it reads those, and the item stays the walk's private data.
+The manager's readings R-a (the per-kind RULE lives in desc.c; the DERIVATION in a named src/facts owner FILE; desc.c
+stays the carve-out of tests/codegen/run_facts_checks.sh) and R-b (the new fact lands in the design's unit 4 with LC,
+its first reader; the design's unit 2d is the byte-identical rule refactor only) bind below.
+
+RM-7'S SITE MAP, AS IT NOW STANDS (each row the body's site-map columns in short; sites S30-S32 are NEW ids, added here
+because the body's map has none for them):
+
+| site | what | today | change | unit (design) |
+|---|---|---|---|---|
+| S15 | req.c `rb_look_item`, `rb_ctx_item`, `rb_zero_look_pos`, `rb_guard_of_head` (the ITEM, the walk's guard) | the walk's private product | AS-IS. Nothing of it moves; its five anchored rows (S3372, S3373, S3376, S3377, S3378) stay put, one anchor each. No superset form, no absent cell, no stored item (the design's decision under H1: NO, every stated set exact per width group) | none |
+| S30 (new) | desc.c: the piece description's PER-KIND RULE (the mirror of the head's `pcrec_ph_node`) and the byte ALPHABET (req.c's `rb_pd_join`, `rb_pd_same`, `rb_pd_bytes` move beside it, public) | the per-kind choice is spelled inline in the walk's rows (`grep -c 'desc = ' src/facts/req.c`: 15); the alphabet req.c-static | NEW: the rule (one spelling: a class leaf the caller's position; `A_EMPTY` unit; every other zero-width kind zero; `A_CAP`/`A_ATOMIC` their body; `A_REP` unit where the body is described and every group has width 0, pow at `rmin == rmax`, else none; `A_BREF`/`A_VAR`/`A_CALL`/a consuming callout walls). desc.c still never walks and stays the node-grain carve-out (no fact read, no `facts_derive.h`; R-a) | 2d |
+| S31 (new) | req.c: the run walk's DESCRIPTION writes (`rb_class_into`, `rb_zero_into`'s two `rb_zero_unit_into` arguments, `rb_zero_item_fin`, `rb_gap_into`, T2's `rb_rep_unit_val`/`rb_rep_exact_val`/`rb_rep_split_val`) and T2 row 1's predicate `rb_rep_width0` | inline choices; row 1 tests `b->runs.maxw == 0` | READ S30's rule at the default arms, byte-identical, the `A_REP` decision asked ONCE per repeat (r248 F7, ruled (B)); the RESTORED arms (the test lever) keep their own old writes, with two overrides (restored `empty`: rows 2-3 write today's `pow`/`none`; restored `zero`: row 1 keeps `runs.maxw == 0`). Anchors re-checked: S1905, S1906, S1925, S1926 (plus the design's list) | 2d |
+| S32 (new) | a NEW src/facts owner FILE (name at the build) and its facts.def `PF_FACT` row: the LOOKBEHIND DESCRIPTIONS fact (epoch 2, PF_CORE, deny 0, xdeny 0, depends "") | none | NEW E2 fact: per positive lookbehind (pre-order, keyed by node), its PLACEMENT (`unplaced` under a negative lookaround or a zero-admitting repeat, else placed with its branch path) and, where placed, its body's width groups by S30's rule (exact per group); its one listing row (docs/spec/facts_listing.md §4.1.2) and a reader added to two limits.def descriptions (`--list-limits` text moves) | 4 |
+| (LC) | the design's LC derivation (PF_DERIVED, its own facts.def row naming a src/facts FILE as owner) | none | reads S32's fact, the entry facts (`req_whole_run`, `req_set`, `req_set_maxoff`, walk OUTPUTS) and the consumed pieces through S30's rule; nothing of the walk's private state | 4 |
+
+This replaces the body's RM-7 bullet ("Remodels that land first"): its "the item's assembly moves req.c -> desc.c and
+the item becomes a stored fact" and "Deletes: req.c's private statics for the item" are WITHDRAWN; what 2d deletes is
+req.c's private byte ALPHABET and the walk's inline per-kind choices. Its "[CTX-SIDES-PRODUCER] ... is the same second
+reader: whichever lands first owns this unit" now reads: [CTX-SIDES-PRODUCER] moves the item only if it needs the
+item as the walk builds it; for description facts it reads S32 (its LOOKBEHIND side only: S32 states no lookahead, a
+named gap, with a PLAN unlock "the fact per positive LOOKAROUND, both sides", triggered by [CTX-SIDES-PRODUCER]'s start
+or D172's restatement; r248 F20). The appendix row "facts.def `PF_FACT` (20 rows) | facts | HOME after RM-7 (the
+stored item ...)" now reads: HOME of S32's fact and LC's, at unit 4 (21 rows today; 23 after unit 4); the stored item
+is not built.
+
+D168 ADD. 4'S PRODUCER SENTENCE, NARROWED (r248 F23). Add. 4 says "the ITEM is the one producer of POSITIVE one-sided
+lookaround sets", and S15's row above (in the body) repeats "ONE producer of positive one-sided lookaround sets". Add.
+5 does not repeal the sentence; under it, this note reads it NARROWED: the item is the walk's private product, valid
+for the walk; the per-offset sets of a positive LOOKBEHIND body have ONE RULE (S30, desc.c) and ONE STATED FACT (S32,
+the owner file), and the item and LC are two readers of that rule's output, each placing it in its own coordinates
+and neither writing back (add. 4's reader rule, which add. 5 keeps). For positive LOOKAHEAD sets the item remains
+the only producer until the unlock above fires. The manager may add this line to D168 add. 5.
+
+THE SEAM ROW "facts -> gen, the left-context item", NARROWED (r248 F23). Its WRITER column is now: the item
+(req.c `rb_look_item`) for the walk only; for gen, LC (the design's derived fact, unit 4), built from S32's fact by
+S30's rule. Its READERS column: gen reads LC (through a NON-PASS `_stated` accessor, so `used` stays `no`), NEVER the
+item; the item has no reader outside the run walk, so the body's "under branch B or any pcrec-side placement gen reads
+the ITEM, the second reader (RM-7)" is withdrawn. Its text round trip: `--emit-facts` gains S32's row and LC's row at
+unit 4 (not a "stored item" row). Facts down/up and new calls are unchanged (per-offset sets at signed offsets; none;
+gen reads facts, down).
+
+THE WALKERS (r248 F19, for the next design's general form). By the design's unit 4 three walks apply S30's rule over
+one tree: the run walk, S32's walk, and LC's consumed-position walk. The general form that makes them two is a
+per-node DESCRIPTION fact (the rule applied once and stored, LC reading both slices); the design books it as a PLAN
+row with its trigger, not built now (D77).
