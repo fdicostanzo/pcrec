@@ -4845,6 +4845,9 @@ static void cand_derive(CandSet *cs, const uint8_t set[256], int offset)
     cs->one_member = cs->usable && cs->count == 1;
 }
 
+/* the pure-stay primitive, defined beside `stay_set` (its home) */
+static bool dfa_edge_stays(const Dfa *d, int st, int cl);
+
 /* ENG_UNANCH's caller: the bytes on which the start state does not stay put —
  * i.e. the bytes that ADVANCE the pattern. A run of bytes outside this set
  * leaves the machine parked in `st`, so the scan may jump over it. */
@@ -4852,7 +4855,7 @@ static void cand_from_escapes(CandSet *cs, const Dfa *d, int st)
 {
     uint8_t set[256];
     for (int b = 0; b < 256; b++)
-        set[b] = (uint8_t)(d->st[st].tr[d->clsmap[b]] != st);
+        set[b] = (uint8_t)!dfa_edge_stays(d, st, d->clsmap[b]);
     cand_derive(cs, set, 0);
 }
 
@@ -5571,7 +5574,7 @@ static int pick_skip_states(const Dfa *d, int exclude, int out[4])
             if (taken) continue;
             int stay = 0;
             for (int cl = 0; cl < d->ncls; cl++)
-                if (d->st[i].tr[cl] == i) stay += cls_size[cl];
+                if (dfa_edge_stays(d, i, cl)) stay += cls_size[cl];
             if (stay > bestcnt) { bestcnt = stay; best = i; }
         }
         if (best < 0) break;
@@ -5580,13 +5583,24 @@ static int pick_skip_states(const Dfa *d, int exclude, int out[4])
     return nout;
 }
 
+/* Is state `st`'s edge on class `cl` a PURE STAY (the step leaves the machine
+ * in `st` itself)? The one spelling of the question ([FLIP-LOSSES] RM-5):
+ * the stay set below, `pick_skip_states`' per-class count and
+ * `cand_from_escapes` (its complement, the exit set) all read it. An edge
+ * INTO some other named state (a seed, `s0`, a scan target) is a different
+ * question and does not route here. */
+static bool dfa_edge_stays(const Dfa *d, int st, int cl)
+{
+    return d->st[st].tr[cl] == st;
+}
+
 /* The STAY set of state `idx` (1 for every byte whose step leaves the machine
  * in that state): the table below and the STAY site's term read this one
  * derivation. */
 static void stay_set(const Dfa *d, int idx, uint8_t stay[256])
 {
     for (int b = 0; b < 256; b++)
-        stay[b] = (uint8_t)(d->st[idx].tr[d->clsmap[b]] == idx);
+        stay[b] = (uint8_t)dfa_edge_stays(d, idx, d->clsmap[b]);
 }
 
 /* The 256-byte STAY set for state `idx`: 1 for every byte that leaves the

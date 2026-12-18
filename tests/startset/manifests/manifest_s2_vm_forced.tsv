@@ -5504,3 +5504,5 @@ tests/lookaround/d27_restart/mid.rxt:72	--features lookaround	5b61625d2b283f3c3d
 tests/lookaround/d27_restart/mid.rxt:78	--features lookaround	617b327d283f3c3d61612962
 tests/lookaround/d27_restart/mid.rxt:91	--features lookaround	283f3c3d6129283f3c2162612962
 tests/lookaround/d27_restart/mid.rxt:98	--features lookaround	623f283f3c3d61622963
+# pinregen (2026-12-18): +1 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/base/eol_scan_avoidance.rxt:365		2e2a3d2e2a
