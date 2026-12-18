@@ -1,5 +1,5 @@
 # Checkers and lookaround on the DFA
-verified: be39d948b5dd9ec3dbc08a5a668805682aaaf030 2026-12-16
+verified: e8d5105b6448e5c604fba9da927b6a7caeddb772 2026-12-18
 
 **State.** [CHECKERS] (the checker mechanism shared with the predicate language) has landed U1-U3 step 4 (U4 onward unbuilt, next toward U7 AHEAD of further optimization: D212 add. 1; step 5, the pinned re-measure, still to do). U3 step 4, the lookaround DEFAULT FLIP, landed 2026-12-14
 (merge 0ee804f35): a capture-free lookaround whose body is also assertion-free, cut-free and reference-free with
@@ -29,7 +29,7 @@ end-alt-z-lb arm decision and the step-5 re-read); [UTF8-RATE] (K189 `(?<=é)x` 
 u8bench's table variety goes to the bench, design/ship ahead); [UCP-LOOKBUDGET] (D206 add. 3).
 
 **[FLIP-LOSSES]** (opt lane, started 2026-12-15; bench O-128): two losses vs the VM program; BUILD GO D212 add. 1 (a STOP is revisited
-with predicate patterns first); design flipcand_design.md rev 2.1 (r244); seam D211; `flip-recovery-bar`: a losing
+with predicate patterns first); design flipcand_design.md rev 2.3 (D168 add. 5; re-check before unit 4); seam D211; `flip-recovery-bar`: a losing
 regime is discussed with the owner before any narrowing.
 (1) single-byte skip lost: a two-byte begin set runs a table loop where the VM used memchr (x1.5-x3.1);
 (2) early reject lost (x1.09). Census docs/dev/lanes/fliploss1_report.md; spike
@@ -40,5 +40,5 @@ with the peek); (b) recovers ~half the K3 dense loss. REFUTED as tried (a)
 one entry per run; REFUTED in scalar form (d) resumable byte search (SIMD form not measured, D210); (c)
 memchr2/3 WEAK, to [OPT-A]. Owner: D186, discuss any narrowing first.
 (E) = first consumer of [CLASS-RUN-SKIP]. (b) is built as a reject-only FILTER (proof half parked
-in [MATCH-KNOWN]). Arch note ACCEPTED (docs/design/dfa_engine/flipcand_arch.md; its alignment addendum: the design
+in [MATCH-KNOWN]). Arch note ACCEPTED (docs/design/dfa_engine/flipcand_arch.md; its addenda: the design
 governs). The deny restores both losses today.
