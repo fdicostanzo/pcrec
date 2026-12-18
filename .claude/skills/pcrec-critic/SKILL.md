@@ -170,6 +170,8 @@ measured twice). Subject column: D = design document, C = code diff, A = archite
 
 When a revision REPLACES a reader's input with another producer, the soundness brief lists every property the OLD input encoded implicitly (polarity, optionality, branch path, domain cut) and drills each on the new input (r248 F2: a fact-derived replacement for the walk's item lost path, polarity and optionality; four answer-level shapes). A ruling that MOVES a piece between units gets its "what moves" sweep from ONE lens (r248 F6: three lenses, one list).
 
+A row the subject declares REACH-ONLY or UNDETECTED: at setup, run the tree-local censuses (start_readers_check.py and the like) IN THE PLANT TREE and a plant-vs-SUBJECT byte sweep; either can refute the declaration in minutes (r247 CHECKS-1/3: a REACH-ONLY plant reddened a census and moved bytes on 7 patterns).
+
 When a subject re-adopts a shape the owner once REJECTED, the ruling lens runs the rejection's stated reason under the new rule (r116, 2026-11-30).
 
 PREDICATE DOCUMENTS (subject under docs/design/predicates/ or docs/dev/pred/), design mode: read `.claude/skills/pcrec-critic/predicate_rounds.md` for the extra rules.
