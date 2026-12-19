@@ -445,6 +445,12 @@ fi
 #                    owner's work budget; no set is rendered. Added by lane
 #                    alttri 2026-11-07 (the 171 triage: the budget charge
 #                    arrived in stage 2b and the allowlist was never widened)
+#   src/facts/groups.c:go_class_width — [ENG-TDFA] U3's `group_offsets`
+#                    byte width: reads each interval's two END code points
+#                    to ask whether every member encodes to one length (the
+#                    E1 walk runs ABOVE the lowering, where a byte bitmap is
+#                    wrong); no set is rendered. FUNCTION-scoped. Added by
+#                    lane tdfau3 2026-12-15
 #
 # Everything else — every emitter, the NFA builder, the two DECLINE analyses —
 # reaches a class ONLY through `pcrec_cls_bits`, `pcrec_cls_bits_widen` or
@@ -462,7 +468,7 @@ ALLOW='src/core/internal.h|src/core/cpset.c|src/parse/parse.c|src/opt/altcls.c|s
 # silently cover the next read to land in a same-named function). The first
 # entry is [ART-POSS-ARMS]'s (lane posstri): possessify.c's one reader is the
 # function `cls_polarity`, so that file is NOT on ALLOW.
-ALLOW_FN='src/opt/possessify.c:cls_polarity src/opt/derive.c:is_never_leaf src/parse/definitions.c:eol_tail_plain src/opt/callout.c:co_line_push src/opt/callout.c:co_line src/opt/altnf.c:anf_cls_hash src/opt/altnf.c:anf_cls_eq src/opt/altnf.c:anf_cls_disjoint src/opt/altnf.c:anf_cls_union src/opt/altnf.c:anf_passes src/opt/altnf.c:anf_node_same src/opt/altnf.c:anf_prefix'
+ALLOW_FN='src/opt/possessify.c:cls_polarity src/opt/derive.c:is_never_leaf src/parse/definitions.c:eol_tail_plain src/opt/callout.c:co_line_push src/opt/callout.c:co_line src/opt/altnf.c:anf_cls_hash src/opt/altnf.c:anf_cls_eq src/opt/altnf.c:anf_cls_disjoint src/opt/altnf.c:anf_cls_union src/opt/altnf.c:anf_passes src/opt/altnf.c:anf_node_same src/opt/altnf.c:anf_prefix src/facts/groups.c:go_class_width'
 
 # fn_span FILE FUNCTION -> "START END" (1-based, inclusive) or nothing.
 fn_span() {
@@ -934,7 +940,7 @@ fi
 # VM-only `#define RX_VM_POSS_ARMS 0x0u` stamp line (`a(b|c)+d`,
 # `(a)(b)(c)`, `(?<=foo)bar`, `(a(?1)?b)`; the abi digit is the same width and
 # the DFA rows carry no VM stamp block, so they do not move). The fifth,
-# `(\w+)\s+\1`, is the one MOVER: arm B (`-fno-poss-bref-first`) folds the
+# `(\w+)\s+\1`, is the one MOVER: arm B (`--harness=no-poss-bref-first`) folds the
 # referenced group's first set into the `\1` read, so `\w+` (followed by `\s+`,
 # a disjoint class) possessifies, the frames shed one resume and one trail
 # slot, the program turns FRAMELESS and takes the `inline` entry shape:

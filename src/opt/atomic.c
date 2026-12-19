@@ -389,7 +389,7 @@ bool pcrec_ast_stamped_by(const Ast *a, const RegRow *row)
  * identical verdict on the same quantifier and re-marks it, so the emitted VM
  * code is byte-identical whether or not the discharge ran. The discharge
  * changes ENGINE SELECTION and nothing else. THE ONE CARVE-OUT is
- * `-fno-possessify`: with that flag `run_possessify` does not run while this
+ * `--harness=no-possessify`: with that flag `run_possessify` does not run while this
  * pass still does, so a DISCHARGED `a*+` emits a plain backtracking loop where
  * the undischarged one emits a cut. Not a correctness problem — the
  * discharge's own verdict says the two lower to the same answers — but it is
@@ -530,8 +530,8 @@ static Ast *dis_walk(DischargeSet *d, Ast *a)
 
 /* Deletes every A_ATOMIC cut possessify's survey proves is a no-op: fast-paths
  * out on a cut-free tree (so a pattern with no cut never runs the survey at
- * all, per the comment above), honours -fno-possessify's own
- * PCREC_NO_ATOMIC_DISCHARGE deny flag (a separate flag from -fno-possessify
+ * all, per the comment above), honours --harness=no-possessify's own
+ * PCREC_XKEY(ATOMIC_DISCHARGE) internal key (a separate flag from --harness=no-possessify
  * itself, since this changes engine selection), then surveys and rewrites in
  * place via dis_walk. */
 Ast *pcrec_discharge_atomic(Ctx *cx, Ast *root)
@@ -543,11 +543,11 @@ Ast *pcrec_discharge_atomic(Ctx *cx, Ast *root)
      * by CONSTRUCTION rather than by the survey happening to change nothing. */
     if (!pcrec_has_atomic(root)) return root;
 
-    /* [M6.4.2] D46's controllability half, and `-fno-possessify`'s DENY shape.
+    /* [M6.4.2] D46's controllability half, and `--harness=no-possessify`'s DENY shape.
      * See lib/pcrec.h for why this is its OWN flag rather than a clause on
      * that one: this denial changes which ENGINE a pattern gets, and an
      * optimisation flag must not. */
-    if (cx->opt && pcrec_opt_has(cx->opt, PCREC_NO_ATOMIC_DISCHARGE)) return root;
+    if (pcrec_cx_xhas(cx, PCREC_XKEY(ATOMIC_DISCHARGE))) return root;
 
     DischargeSet d;
     memset(&d, 0, sizeof d);
@@ -838,96 +838,120 @@ void pcrec_bref_mark(const Ast *a, bool *mark, int nmark)
  * which is a lost capture — the failure the sabotage row over this function
  * plants, and the reason the `A_REP` test below is `rmax == 0` exactly and not
  * "a small maximum". */
-/* True iff some group in the tree is LIVE: reachable EMITTED code writes its
- * capture slot. Asks one structural fact and no construct's name -- a group
+/* What ONE NODE contributes to "can emitted code write a capture slot": the
+ * per-node arms of the liveness walk, asked by its two walkers
+ * (fixcap_design.md section 2.3, r230 F2): `pcrec_has_live_capture` below
+ * (the whole-subtree question, read by src/opt/callout.c's lookaround retry
+ * proof) and the `group_offsets` fact (src/facts/groups.c), which collects
+ * from the same arms its `dead` groups and its delivered set D and from which
+ * the kind mask's `live_capture` bit is DERIVED. One function, never a copy:
+ * a group the fact calls `dead` is one this walk calls unreachable, by
+ * construction. Asks one structural fact and no construct's name -- a group
  * whose only occurrence lies under an A_REP with rmax==0 emits no code at all
  * (X{0} is "matches empty, no code"), which covers (?(DEFINE)...), (?:...){0}
  * and a bare (a){0} identically, without a DEFINE-shaped special case.
  * Declines A_CALL (a subroutine call is capture-transparent, per the comment
  * above -- a group live only through a call is never visibly live) exactly as
- * the whole-tree walks above do, for the same back-edge reason.
- * select_engine.c's forces_captures reads this to decide whether the
- * capture-recording engine is even needed; named for the SAFE polarity (true =
- * keep the VM), since over-reporting costs an engine and under-reporting loses
- * a match. */
+ * the whole-tree walks above do, for the same back-edge reason; a DELIVERING
+ * call is the one call that is live. Named for the SAFE polarity (an arm that
+ * answers LIVE keeps the VM), since over-reporting costs an engine and
+ * under-reporting loses a match. */
+PcrecLiveArm pcrec_live_arm(const Ast *a)
+{
+    switch (a->k) {
+    case A_CAP:
+        return PCREC_LIVE_GROUP;
+    case A_CLASS: case A_EMPTY: case A_EOL:
+    case A_CTX: case A_GSTART: case A_KRESET:
+    case A_BREF:
+    case A_VAR:
+    case A_CALLOUT:
+        return PCREC_LIVE_NONE;
+    /* CAPTURE-TRANSPARENT (§3.1), and no descent — see the header — EXCEPT
+     * WHEN THE SITE DELIVERS.
+     *
+     * [DD-13b.W1.3] THIS ARM IS A NAMED DEVIATION AND IT IS LOAD-BEARING.
+     * A plain call is capture-transparent, so it answers false and the
+     * pattern may take the DFA; that is PCRE2's meaning and D87 rule 5's
+     * zero-cost default. A DELIVERING call is not: its whole purpose is to
+     * leave the callee's exported spans readable after it returns, which
+     * IS a live capture.
+     *
+     * WITHOUT THIS LINE THE FEATURE FAILS SILENTLY AND COMPLETELY, and the
+     * failure was measured before it was written (w1_impl §2.8's B1). A
+     * composed pattern whose captures all live in DEFINITIONS reaches this
+     * predicate as: the caller's own text (no `A_CAP`), plus the injected
+     * `A_REP{0,0}(A_CAP(body))`, which the `A_REP` arm below PRUNES
+     * because zero repetitions emit no code. So the whole pattern looks
+     * capture-DEAD, the DFA takes it, and every delivered slot reads
+     * `(-1,-1)` — a green build delivering nothing.
+     *
+     * IT IS KEYED ON THE CALL AND NEVER ON THE WRAPPER'S SHAPE. Testing
+     * for `A_REP{0,0}` over an `A_CAP` here would be a DEFINE-shaped
+     * special case, which this file's own header forbids, and it would be
+     * wrong in both directions: a hand-written `(?:(?<g>a)){0}` is not a
+     * delivery, and a delivering call whose callee the composer spliced
+     * carries no wrapper at this node at all. The delivering bit is on the
+     * `A_CALL`, written explicitly by every producer, and that is what
+     * this reads. */
+    case A_CALL:
+        return a->u.call.delivers ? PCREC_LIVE_DELIVERS : PCREC_LIVE_NONE;
+    case A_REP:
+        /* THE ONE ARM THAT PRUNES. Zero repetitions emit no code, so
+         * nothing below can be written.
+         *
+         * SPELLED `rmin == 0 && rmax == 0` TO MATCH `vm_count_slots`'
+         * GUARD EXACTLY (src/gen/emit_vm.c's `A_REP` arm), because these
+         * two are ONE predicate — "does this repeat emit anything" — asked
+         * by two passes, and two spellings of one question are two chances
+         * to disagree. They cannot today (`rmax == 0` implies `rmin == 0`;
+         * the parser refuses `{2,0}`), which is precisely why the
+         * divergence would be silent if a future construct ever produced
+         * the pair some other way. */
+        if (a->u.rep.rmin == 0 && a->u.rep.rmax == 0) return PCREC_LIVE_PRUNE;
+        return PCREC_LIVE_BODY;
+    case A_LOOK:
+    /* A LOOKAROUND BODY'S GROUPS ARE LIVE. MEASURED on 10.46:
+     * `(?=(a))a` on "a" answers g1 = (0,1) — an assertion that SUCCEEDS
+     * leaves its captures set — so its body is walked like any other. */
+    case A_ATOMIC:
+    case A_WCLASS:   /* [CLS-TREE] S3: its byte child holds no group */
+        return PCREC_LIVE_BODY;
+    case A_CAT:
+    case A_ALT:
+        return PCREC_LIVE_SPINE;
+    }
+    /* No default arm — this file's header rule. */
+    return PCREC_LIVE_NONE;
+}
+
+/* True iff some group in the subtree is LIVE: reachable EMITTED code writes
+ * its capture slot, by `pcrec_live_arm`'s arms walked over the whole subtree
+ * (spines iteratively). Its one reader is src/opt/callout.c's lookaround
+ * retry proof (a lookaround BODY's liveness); the pattern-level answer is the
+ * kind mask's `live_capture` bit, derived from the `group_offsets` fact. */
 bool pcrec_has_live_capture(const Ast *a)
 {
     for (;;) {
-        switch (a->k) {
-        case A_CAP:
+        switch (pcrec_live_arm(a)) {
+        case PCREC_LIVE_GROUP:
+        case PCREC_LIVE_DELIVERS:
             return true;
-        case A_CLASS: case A_EMPTY: case A_EOL:
-        case A_CTX: case A_GSTART: case A_KRESET:
-        case A_BREF:
-        case A_VAR:
-        case A_CALLOUT:
+        case PCREC_LIVE_NONE:
+        case PCREC_LIVE_PRUNE:
             return false;
-        /* CAPTURE-TRANSPARENT (§3.1), and no descent — see the header — EXCEPT
-         * WHEN THE SITE DELIVERS.
-         *
-         * [DD-13b.W1.3] THIS ARM IS A NAMED DEVIATION AND IT IS LOAD-BEARING.
-         * A plain call is capture-transparent, so it answers false and the
-         * pattern may take the DFA; that is PCRE2's meaning and D87 rule 5's
-         * zero-cost default. A DELIVERING call is not: its whole purpose is to
-         * leave the callee's exported spans readable after it returns, which
-         * IS a live capture.
-         *
-         * WITHOUT THIS LINE THE FEATURE FAILS SILENTLY AND COMPLETELY, and the
-         * failure was measured before it was written (w1_impl §2.8's B1). A
-         * composed pattern whose captures all live in DEFINITIONS reaches this
-         * predicate as: the caller's own text (no `A_CAP`), plus the injected
-         * `A_REP{0,0}(A_CAP(body))`, which the `A_REP` arm below PRUNES
-         * because zero repetitions emit no code. So the whole pattern looks
-         * capture-DEAD, the DFA takes it, and every delivered slot reads
-         * `(-1,-1)` — a green build delivering nothing.
-         *
-         * IT IS KEYED ON THE CALL AND NEVER ON THE WRAPPER'S SHAPE. Testing
-         * for `A_REP{0,0}` over an `A_CAP` here would be a DEFINE-shaped
-         * special case, which this file's own header forbids, and it would be
-         * wrong in both directions: a hand-written `(?:(?<g>a)){0}` is not a
-         * delivery, and a delivering call whose callee the composer spliced
-         * carries no wrapper at this node at all. The delivering bit is on the
-         * `A_CALL`, written explicitly by every producer, and that is what
-         * this reads. */
-        case A_CALL:
-            return a->u.call.delivers;
-        case A_REP:
-            /* THE ONE ARM THAT PRUNES. Zero repetitions emit no code, so
-             * nothing below can be written.
-             *
-             * SPELLED `rmin == 0 && rmax == 0` TO MATCH `vm_count_slots`'
-             * GUARD EXACTLY (src/gen/emit_vm.c's `A_REP` arm), because these
-             * two are ONE predicate — "does this repeat emit anything" — asked
-             * by two passes, and two spellings of one question are two chances
-             * to disagree. They cannot today (`rmax == 0` implies `rmin == 0`;
-             * the parser refuses `{2,0}`), which is precisely why the
-             * divergence would be silent if a future construct ever produced
-             * the pair some other way. */
-            if (a->u.rep.rmin == 0 && a->u.rep.rmax == 0) return false;
+        case PCREC_LIVE_BODY:
             a = a->l;
             continue;
-        case A_LOOK:
-        /* A LOOKAROUND BODY'S GROUPS ARE LIVE. MEASURED on 10.46:
-         * `(?=(a))a` on "a" answers g1 = (0,1) — an assertion that SUCCEEDS
-         * leaves its captures set — so its body is walked like any other. */
-        case A_ATOMIC:
-        case A_WCLASS:   /* [CLS-TREE] S3: its byte child holds no group */
-            a = a->l;
-            continue;
-        case A_CAT:
-            while (a->k == A_CAT) {
-                if (pcrec_has_live_capture(a->r)) return true;
-                a = a->l;
-            }
-            continue;
-        case A_ALT:
-            while (a->k == A_ALT) {
+        case PCREC_LIVE_SPINE: {
+            const AKind k = a->k;
+            while (a->k == k) {
                 if (pcrec_has_live_capture(a->r)) return true;
                 a = a->l;
             }
             continue;
         }
-        /* No default arm — this file's header rule. */
+        }
         return false;
     }
 }

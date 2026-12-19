@@ -332,6 +332,17 @@ if printf '%s\n' "$out" | grep -qP '\treq_set_maxoff\t.*\t97:0,98:unbounded\t'; 
 else
     bad "--emit-facts --callout 1:consume: want req_set_maxoff 97:0,98:unbounded, got: $(printf '%s\n' "$out" | grep req_set_maxoff)"
 fi
+# ...and the necessary-run walk (src/facts/req.c) reads a consume site as a gap,
+# so no required run spans it and nothing is handed off past it (S1653's req.c
+# half, r250 F2): `xy(?C"two,consume")zw` keeps its run `zw` with no handoff
+# (read as empty, the plant hands off at offset 2).
+out="$("$TIMEOUT_BIN" 60 "$PCREC" -p rx --features all -o "$WORK/co_run.c" --pattern 'xy(?C"two,consume")zw' 2>&1)"
+if [ $? -eq 0 ] && grep -qxF '#define RX_REQ_RUN "7a77@0"' "$WORK/co_run.c" &&
+   grep -qxF '#define RX_REQ_HANDOFF "none"' "$WORK/co_run.c"; then
+    ok "the required-run walk reads a consume site as a gap (no handoff past it)"
+else
+    bad "xy(?C\"two,consume\")zw: want RX_REQ_RUN 7a77@0 and RX_REQ_HANDOFF none, got: $(grep -E 'RX_REQ_(RUN|HANDOFF)' "$WORK/co_run.c" 2>&1) $out"
+fi
 # harness.manifest (rxt_format.md §6¶3-4): a bad line FAILS the file's
 # cases even when no driver needs the link; a good one runs them.
 mkdir -p "$WORK/mf"

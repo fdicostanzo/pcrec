@@ -342,7 +342,7 @@ static const char    *const vm_rung_kindname[VM_NRUNG] =
  * A_REP, so an artifact whose quantifiers differ needs a mask, not a scalar.
  *
  * The do-or-die half D47.3 moves to observability rides on this: under
- * `-fno-possessify` the POSSESSIVE bit must not appear in any artifact, and
+ * `--harness=no-possessify` the POSSESSIVE bit must not appear in any artifact, and
  * tests/possessify/run_possessify_tests.sh asserts exactly that rather than
  * trusting the flag. */
 typedef enum {
@@ -370,7 +370,7 @@ static const char    *const vm_strat_kindname[2] =
  * threading bug, and only the stamp can tell a test which.
  *
  * D47.3's do-or-die half rides on this exactly as it does on the strategy
- * mask: under `-fno-length-prune` the CLAMPED bit must not appear in any
+ * mask: under `--harness=no-length-prune` the CLAMPED bit must not appear in any
  * artifact, and tests/mrl/run_mrl_tests.sh asserts that rather than trusting
  * the flag. */
 typedef enum {
@@ -668,7 +668,7 @@ typedef struct {
      * automatically -- the same inherit-by-default rule `fmin` itself has. */
     const char *fdyn;
     bool      mrl;        /* [M4.6d] MRL pruning is ON for this artifact
-                           * (i.e. `-fno-length-prune` was not passed). Read
+                           * (i.e. `--harness=no-length-prune` was not passed). Read
                            * at every emission site through vm_mrl_test /
                            * vm_mrl_gate, never re-derived from the flags. */
     bool      mrl_win;    /* [M4.6d] the CEILING is the prefilter's match-end
@@ -1362,11 +1362,11 @@ static bool vm_marked(const Vm *v, int group)
  * So byte-identity holds at K > count and nowhere else.
  *
  * [r61 F6] A PURE SHAPE PREDICATE, like `vm_cursor_fits`/`vm_revdet_fits` --
- * `PCREC_NO_COUNTER` is read at each of the three call sites, not in here.
+ * `PCREC_XKEY(COUNTER)` is read at each of the three call sites, not in here.
  * It used to be read in here too, and that made this the one rung predicate
  * out of the three that reads the option flags at all: `vm_cursor_fits` has
  * no deny axis, and `vm_revdet_fits` reads nothing because its own
- * `-fno-revdet` gates the ANALYSIS PASS that writes `u.rep.revbody`
+ * `--harness=no-revdet` gates the ANALYSIS PASS that writes `u.rep.revbody`
  * (src/opt/select_engine.c's `run_revdet`), so a denied build never
  * produces a revbody for this predicate to see. The counter rung has no
  * separate analysis pass to gate — its shape and its flag are both decided
@@ -1508,7 +1508,7 @@ static bool vm_lifts(const Ast *a)
  * pointer and the pre-passes are independent descents from the root, so a node
  * cannot ask whether it is under an `A_ATOMIC`; the obvious alternative is a
  * `lifted` flag written at parse time, and it goes STALE — under
- * `-fno-possessify` the free discharge RUNS and `run_possessify` DOES NOT, so
+ * `--harness=no-possessify` the free discharge RUNS and `run_possessify` DOES NOT, so
  * a flag left behind by a deleted `A_ATOMIC` would cut a loop the flag was
  * passed to leave uncut. Threading has no state a rewrite can leave behind,
  * because the answer is recomputed from the shape that is actually there.
@@ -1533,7 +1533,7 @@ static bool vm_cuts(const Ast *a, bool under_atomic)
  *
  * THE SECOND CONDITION IS RULE 3's (d), and putting it at only ONE of the three
  * sites is a MEASURED defect rather than a tidiness argument. With the decline
- * in `vm_rep` alone, `pcrec --engine=vm --no-captures -fno-possessify
+ * in `vm_rep` alone, `pcrec --engine=vm --no-captures --harness=no-possessify
  * '(?>(?:a|bc){2})d'` emitted an artifact whose pre-pass had allocated three
  * REVDET slots and no mark while the emitter took the FRAMES rung and asked for
  * a mark — so `RX_SET(RX_SLOT_REVDET0_ENTRY, resume_depth)` and `RX_CUT(2)`
@@ -1546,7 +1546,7 @@ static bool vm_cuts(const Ast *a, bool under_atomic)
  * not imply it. The population is measured EMPTY at the default flags —
  * `rd_shape`'s gate is strictly stronger than §2.2's on everything
  * constructible, so a revdet-approved exact-count body is always possessified
- * too — and `-fno-possessify` is what makes the branch live, since the
+ * too — and `--harness=no-possessify` is what makes the branch live, since the
  * discharge and the lift both run while `run_possessify` does not. */
 static bool vm_revdet_fits(const Ast *a, bool under_atomic)
 {
@@ -1603,7 +1603,7 @@ static int vm_cls(Vm *v, const uint8_t *bits)
         v->clscap = ncap;
     }
     memcpy(v->cls[v->ncls], bits, 32);
-    ClsSelectIn in = { v->cx->opt->tune, pcrec_clskit_deny_of(v->cx->opt->flags),
+    ClsSelectIn in = { v->cx->opt->tune, pcrec_clskit_deny_of(pcrec_cx_denies(v->cx)),
                        NULL, CLSS_VM, 1 };
     int n;
     const PcrecCpRange *iv = vm_cls_runs(v, bits, &n);
@@ -1671,7 +1671,7 @@ static int vm_wcls(Vm *v, const Ast *a)
         v->wclscap = ncap;
     }
     VmWcls *w = &v->wcls[v->nwcls];
-    ClsSelectIn in = { v->cx->opt->tune, pcrec_clskit_deny_of(v->cx->opt->flags),
+    ClsSelectIn in = { v->cx->opt->tune, pcrec_clskit_deny_of(pcrec_cx_denies(v->cx)),
                        NULL, CLSS_VM, 1 };
     w->iv = iv;
     w->n = n;
@@ -1884,7 +1884,7 @@ static void vm_cls_tables(Vm *v)
          * program reads it: a kit is inlined per read, a table is paid once
          * (clskit.c's `byte-kit` predicate, D139 item 1). */
         ClsKit k = v->clsch[i].kit;
-        ClsSelectIn in = { cx->opt->tune, pcrec_clskit_deny_of(cx->opt->flags),
+        ClsSelectIn in = { cx->opt->tune, pcrec_clskit_deny_of(pcrec_cx_denies(cx)),
                            &k, CLSS_VM, vm_cls_reads(v, i) };
         pcrec_clskit_select(&cx->arena, k.iv, k.n, &in, &v->clsch[i]);
         if (v->clstab.form == CLST_ATOM)             v->clsrd[i] = VCR_ATOM;
@@ -2489,7 +2489,7 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
      * hard way: the artifact would size for 8 iterations and take 4000. */
     if (!cursor
         && !vm_revdet_fits(a, under_atomic)
-        && !pcrec_opt_has(v->cx->opt, PCREC_NO_COUNTER)
+        && !pcrec_cx_xhas(v->cx, PCREC_XKEY(COUNTER))
         && vm_counter_fits(v, a)) {
         Cost body = vm_cost(v, a->l, false);
         const long long K = v->unroll_k;
@@ -2807,7 +2807,7 @@ static PCREC_OWN_FRAME int vm_cost_alt_island(Vm *v, const Ast *a)
  * over-charge makes an artifact DECLARE a smaller subject than it can
  * actually match. MEASURED as a failing check before it was a comment:
  * `tests/possessify/run_possessify_tests.sh`'s boundary row drives
- * `(x)(?:a|bc)+d`, whose `-fno-possessify` build stamps a ceiling of 1024
+ * `(x)(?:a|bc)+d`, whose `--harness=no-possessify` build stamps a ceiling of 1024
  * and must start failing within 64 bytes above it. `isl.pushes` is the
  * count of chain entries beyond the first, summed over end nodes, positive
  * exactly where some alternative is a prefix of another; the branches
@@ -3227,7 +3227,7 @@ static void vm_count_slots_rep(Vm *v, const Ast *a, long long repl,
      * performs, and this rung does not replicate per iteration — it emits a
      * fixed K + residue whatever `m` is. Multiplying here would re-import
      * exactly the explosion the rung removes. */
-    if (!pcrec_opt_has(v->cx->opt, PCREC_NO_COUNTER) && vm_counter_fits(v, a)) {
+    if (!pcrec_cx_xhas(v->cx, PCREC_XKEY(COUNTER)) && vm_counter_fits(v, a)) {
         const int K = v->unroll_k;
         const int nopt = a->u.rep.rmax - a->u.rep.rmin;
         int copies = vm_counter_copies(v, a, cuts);
@@ -4092,7 +4092,8 @@ static int vm_mrl_gate(Vm *v, int entry, long long minrest, int dst,
  *     disjoint, the property the whole argument above rests on
  *     (`src/ir/nfa.c`'s rule 2 in the emitter's own vocabulary).
  *   - fewer than `VM_ISL_MIN_BRANCHES` branches.
- *   - `PCREC_NO_ALT_ISLAND`.
+ *   - the internal key `PCREC_XKEY(ALT_ISLAND)` (a test lever, or the
+ *     size-cap ladder's `drop-islands`).
  *
  * The analysis is ONE function (`vm_isl_build`), called by `vm_alt` to emit
  * and by `vm_count_slots` to count the resume points it will emit — the "site
@@ -4433,7 +4434,7 @@ static void vm_isl_insert(Vm *v, VmIsl *t, const uint8_t *w, int len, int idx)
 static bool vm_isl_build(Vm *v, VmIsl *t, const Ast *a)
 {
     memset(t, 0, sizeof *t);
-    if (pcrec_opt_has(v->cx->opt, PCREC_NO_ALT_ISLAND)) return false;
+    if (pcrec_cx_xhas(v->cx, PCREC_XKEY(ALT_ISLAND))) return false;
 
     long long budget = VM_ISL_MAX_BYTES;
     VmIslWL wl;
@@ -4507,7 +4508,7 @@ static bool vm_isl_build(Vm *v, VmIsl *t, const Ast *a)
      * `((?:aa|bb)(?:aa|bb)…×10|zzz)` — 10 factors, 96 characters, default
      * flags, default engine — was REFUSED under the island at 897,983 bytes of
      * emitted code against the 500,000 cap, and compiles at 30,179 under
-     * `-fno-alt-island`. An optimization axis had made pcrec REJECT a pattern
+     * `--harness=no-alt-island`. An optimization axis had made pcrec REJECT a pattern
      * it accepts without it, which is not a size regression but an ACCEPTANCE
      * one, and no answer-identity sweep can see it: `make test-axes` counted
      * `refused=0` because no corpus pattern has the shape.
@@ -4881,7 +4882,7 @@ static void vm_isl_emit(Vm *v, VmIsl *t, int entry, int next)
  * case: `vm_isl_build` either returns the trie for a flat alternation of
  * literal branches or declines (false), and a declined alternation falls
  * straight through to `vm_alt`'s chain unchanged — which is what makes
- * `-fno-alt-island` a byte-identity control on every pattern the predicate
+ * `--harness=no-alt-island` a byte-identity control on every pattern the predicate
  * declines. `v->nislands` is bumped HERE, in the call that emits, so
  * `<PREFIX>_VM_ALT_ISLANDS` cannot drift from the program text.
  *
@@ -6850,7 +6851,7 @@ static PCREC_OWN_FRAME void vm_rep(Vm *v, int entry, const Ast *a, int next, boo
      * one that catches the bodies all three above decline. Selected by the one
      * shared predicate the two pre-passes also call, never by a second reading
      * of the same conditions. */
-    if (!pcrec_opt_has(v->cx->opt, PCREC_NO_COUNTER) && vm_counter_fits(v, a)) {
+    if (!pcrec_cx_xhas(v->cx, PCREC_XKEY(COUNTER)) && vm_counter_fits(v, a)) {
         vm_counter_rep(v, entry, a, next, under_atomic);
         return;
     }
@@ -7047,7 +7048,7 @@ static PCREC_OWN_FRAME void vm_rep(Vm *v, int entry, const Ast *a, int next, boo
  * without the third `a`, and the follow matches "ab" — (0,4), the UNCUT
  * language. With the follow cut off at the group boundary the bound is the
  * body's own width, the loop takes the third `a`, the follow fails at offset 3
- * and there is nothing to retreat to. `-fno-length-prune` gave the right
+ * and there is nothing to retreat to. `--harness=no-length-prune` gave the right
  * answer throughout, which is what identified the prune as the carrier.
  *
  * SO BOTH ROUTES OUT OF THIS FUNCTION SCOPE IT, and the general shape needed
@@ -10028,14 +10029,17 @@ static void vm_render_listing(Vm *v, StrBuf *o, const VmStamp *st)
      * row per copy; these are per SOURCE `A_REP`, which is the only population
      * comparable with eng_brep_design.md §2.6's own census. Counting the rows
      * instead would measure replication as much as it measures the rule. */
-    if (pcrec_opt_has(cx->opt, PCREC_NO_POSSESSIFY))
+    if (pcrec_cx_xhas(cx, PCREC_XKEY(POSSESSIFY)))
         /* The value is EMPTY, not "0/0": "0 of 0" would read as "this program
          * has no quantifiers", which is a different fact and usually a false
          * one. A denied pass has not counted anything, and an empty field is
          * the contract's own way of saying there is no value here. */
-        vm_row3(o, "possessify", NULL,
-                "DENIED (-fno-possessify): the pass did not run, so nothing"
-                " here was analysed");
+    {
+        char why[160];
+        snprintf(why, sizeof why, "DENIED (%s): the pass did not run, so nothing"
+                 " here was analysed", PCREC_XKEY(POSSESSIFY)->lever);
+        vm_row3(o, "possessify", NULL, why);
+    }
     else
         vm_row3(o, "possessify",
                 vm_rolef(v, "%d/%d", cx->poss_marked, cx->poss_total),
@@ -10092,7 +10096,7 @@ static void vm_render_listing(Vm *v, StrBuf *o, const VmStamp *st)
      * that makes that visible. */
     vm_row3(o, "prune-ceiling",
             !v->mrl ? "none" : v->mrl_win ? "prefilter-window" : "subject-end",
-            !v->mrl ? "-fno-length-prune"
+            !v->mrl ? PCREC_XKEY(LENGTH_PRUNE)->lever
             : v->mrl_win
               ? "min(subject_length, prefilter window end) -- D51 ruling 2"
               : "the subject end -- either no prefilter, or the prefilter's"
@@ -10689,7 +10693,7 @@ static void vm_init(Vm *v, Ctx *cx, Ast *root, GenNames *g)
      * only by the stamp and by the entry points, because the walk itself sees
      * the ceiling through a macro and never needs to know which of the two it
      * is. `fit.prefilter` is select_engine's verdict and is final by now. */
-    v->mrl     = !pcrec_opt_has(cx->opt, PCREC_NO_LENGTH_PRUNE);
+    v->mrl     = !pcrec_cx_xhas(cx, PCREC_XKEY(LENGTH_PRUNE));
     /* [M6.4.2 / M6.6.2 wave E / OPT-4] RULE H3 — THE PREFILTER'S SPAN END IS
      * AN UPPER BOUND ONLY WHERE THE PREFILTER ANSWERS FOR THIS EXACT
      * LANGUAGE, and the three conjuncts are three ways it does not.
@@ -11957,7 +11961,7 @@ static void vm_emit_stamps(Vm *v, const VmPlan *pl, const VmEntry *en,
      * IT READS AGAINST `<PREFIX>_DFA_SCAN`, deliberately: the DFA's own
      * three-valued `start_max` is the same fact on the other engine, and the
      * two vocabularies are now one. `unanchored` covers both "nothing to
-     * prove" and `-fno-vm-anchor-bound`, which is the no-trace rule a denied
+     * prove" and `--harness=no-vm-anchor-bound`, which is the no-trace rule a denied
      * axis follows everywhere in this tree.
      *
      * IT IS THE SABOTAGE ROW'S ONLY DETECTOR, and that is a property of the
@@ -12011,13 +12015,13 @@ static void vm_emit_stamps(Vm *v, const VmPlan *pl, const VmEntry *en,
      * reason: possessification is decided PER A_REP, so an artifact whose
      * quantifiers differ needs a mask.
      *
-     * It also carries D47.3's do-or-die half. `-fno-possessify` denies the
+     * It also carries D47.3's do-or-die half. `--harness=no-possessify` denies the
      * rewrite, and the way a check knows the denial was honoured is that
      * PCREC_VM_STRAT_POSSESSIVE is absent from this value — not that the
      * flag was passed. A denied strategy appearing in a stamp is a hard test
      * failure, which is testable precisely because the stamp is built from
      * the same `vm_cuts()` answer the emitter acts on. [M6.4.2]: under
-     * `-fno-possessify` a WRITTEN possessive still cuts — the flag denies the
+     * `--harness=no-possessify` a WRITTEN possessive still cuts — the flag denies the
      * REWRITE, never a construct the user spelled — so this bit is present on
      * such an artifact and its absence is the denial's own evidence only for
      * a pattern with no atomic construct in it.
@@ -12051,7 +12055,7 @@ static void vm_emit_stamps(Vm *v, const VmPlan *pl, const VmEntry *en,
     pcrec_sb_stampf(c, v->up, "VM_PRUNES", "0x%xu", v->prunes);
     /* The CEILING the artifact actually uses, and "none" when it uses none —
      * which is the same word whether the analysis produced nothing or was
-     * DENIED. That identity is deliberate and load-bearing: `-fno-length-prune`
+     * DENIED. That identity is deliberate and load-bearing: `--harness=no-length-prune`
      * has to leave no trace on a pattern that carries no bound, or the
      * byte-identity property that makes the denied build the differential's
      * ground truth is destroyed by the stamp announcing the denial. It is the
@@ -13922,7 +13926,7 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
      *
      * THE DECLARATION IS CONDITIONAL AND THE UNANCHORED TEXT IS UNCHANGED:
      * an artifact with nothing to bound must be byte-identical to the one
-     * before this mechanism, which is what makes `-fno-vm-anchor-bound`'s
+     * before this mechanism, which is what makes `--harness=no-vm-anchor-bound`'s
      * sweep a real control rather than a comparison of two new shapes. */
     const char *att_max = "subject_length";
     /* [START-TABLE] C5 BOUND's row on the VM route decides; the bound's

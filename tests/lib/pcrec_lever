@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# tests/lib/pcrec_lever BIN ARGS... -- execs BIN, or its sibling pcrec-harness
+# where ARGS name a test-only lever: tests/lib/lever_bin.sh's rule, in the
+# exec form a scripts/watchdog-bounded call needs (a shell function cannot
+# follow `watchdog --`). [FLAG-DEMOTE] (D195).
+. "$(dirname -- "${BASH_SOURCE[0]}")/lever_bin.sh"
+bin="$(pcrec_lever_bin "$@")"
+shift
+exec "$bin" "$@"

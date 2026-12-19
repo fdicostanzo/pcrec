@@ -75,7 +75,7 @@ compile() {
 
 if compile 'éabc' "$TMP/w1.c" -e utf8 --engine=vm; then
     # The five-byte run is spelled by the run-compare kit (src/gen/runcmp.c):
-    # `memcmp(..., "\303\251abc", 5)` under -fno-run-overlap, two overlapping
+    # `memcmp(..., "\303\251abc", 5)` under --harness=no-run-overlap, two overlapping
     # four-byte words since [OPT-LITSCAN] S4 C1 (abi 58) — either spelling is
     # the one run compare this witness asks for.
     if grep -q '"\\303\\251abc", 5)' "$TMP/w1.c" ||

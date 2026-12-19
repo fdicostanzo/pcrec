@@ -123,3 +123,6 @@ Evidence: the rounds' process.md files (scratch/crit-*/, not committed; the revi
 
 ## 2026-11-18 — critic round predspec26 (review r47)
 - Coordinator pattern again cheap: freeze to draft in about 25 min, 6 agents, no manager wake-ups. Inline verification of quote/grep findings by the coordinator plus one verifier for the 14 drill items (7 min) split the load well. Three lenses spent effort on the same nullable finding because three briefs all named hit-carry/nullable: assign each drill topic to one lens. A mid-round FREEZE DRIFT (six conditional rulings in about 20 min) was found only by the hand-back diff; with rounds this fast a single hand-back re-diff suffices. The lens table has no row for "a restructure must lose nothing"; fix-induced fitted with a rewritten question (now a named sub-part).
+
+## 2026-12-18 (r246 flipref-code)
+- A zero-mover small refactor sized at 3 critics + coordinator sweeps finished in about 20 minutes wall; the coordinator's inline plants replaced a verifier. The pattern fits small identity units well when the setup (plants, trace pair, kit) is done before briefing.

@@ -281,13 +281,13 @@ check_ir_value "T2 forced-on/SIZECAP"       'yes-collapsed'         '^(\p{Xwd}{1
 # size-dropped | NONE ([DEC-VAR-ATTRIB] §4.5: the [PF-DROP] artifact's
 # listing names the rung, not the flag the rung ORs in; it listed
 # 'no-fno-prefilter' until abi 69). forced-off is NONE only (above): the
-# rung is the only writer of the bit at SIZECAP. `-fno-start-landing`: since
+# rung is the only writer of the bit at SIZECAP. `--harness=no-start-landing`: since
 # [START-LANDING] SL2 (abi 74) the witness takes RECOVER's `landing` row,
 # drops the reverse machine and fits with its prefilter (a FIT mover); the
 # masked deny puts it back on the reverse pass and the rung (lane sltri).
 # RE-AIMED 2026-11-06 (lane altfix): `(\p{Xwd})` fits since [RUN-POS-SET]
 # stage 1 shrank its tables; the two-branch-longer witness still drops.
-check_ir_value "T2 size-dropped/NONE"       'no-size-cap'           '(\p{Xwd}|\p{Nd}x|\p{Sc}y)'   $IRF -e utf8 -fno-start-landing
+check_ir_value "T2 size-dropped/NONE"       'no-size-cap'           '(\p{Xwd}|\p{Nd}x|\p{Sc}y)'   $IRF -e utf8 --harness=no-start-landing
 check_ir_value "T2 forced-off vs rung"      'no-fno-prefilter'      '(\p{Xwd}|\p{Nd}x|\p{Sc}y)'   $IRF -e utf8 -fno-prefilter
 # var | NONE ([DEC-VAR-ATTRIB] F-B1 + F1: a construct row, listing
 # 'no-variable'; until abi 69 'no-engine-vm', 'no-nullable-exact' on a

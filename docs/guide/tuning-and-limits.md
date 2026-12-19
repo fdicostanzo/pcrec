@@ -28,7 +28,7 @@ touches, your explicit flag wins.
 ## The `-f`/`-fno-` flag family
 
 A larger family of individual optimization switches exists
-(`-fno-possessify`, `-fno-prefilter`, and others) for finer control than
+(`-fno-prefilter`, `-fno-splice-calls`, and others) for finer control than
 the dial gives you, or for testing and diagnosis. Most don't appear in
 `--help` — they're a tuning and testing surface, not top-level features —
 and the full roster with what each one does lives in

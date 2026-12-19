@@ -36,7 +36,7 @@ HEADER = """# [LANDWALK] stage 1 THE `landmark-walk` ANSWER NET (lane p1build;
 # Families W, R and U take the walk in the default build
 # (`<PREFIX>_DFA_SCAN "landmark-walk"`, held by tests/landwalk/run_landwalk.sh);
 # the axes sweep runs the same cells under `-fno-landmark-walk` and
-# `-fno-anchored-dfa` (the forward-then-reverse search) and `--engine=vm`.
+# `--harness=no-anchored-dfa` (the forward-then-reverse search) and `--engine=vm`.
 #
 # FAMILIES: W the walk (dead hits, several hits, the floor at the start
 # position, the landmark at 0 and at the end); R the reach guard (an anchored

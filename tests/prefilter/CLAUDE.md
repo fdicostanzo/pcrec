@@ -15,8 +15,8 @@ src/opt/select_engine.c).
 
 ## Why a FORCE pair, not a deny-only flag
 
-Every other member of D47.3's family (`-fno-possessify`, `-fno-revdet`,
-`-fno-counter`, `-fno-length-prune`) is deny-only, and D47.3 rules that
+Every other member of D47.3's family (`--harness=no-possessify`, `--harness=no-revdet`,
+`--harness=no-counter`, `--harness=no-length-prune`) is deny-only, and D47.3 rules that
 deliberate: each denies a PER-QUANTIFIER strategy, so "force possessify on
 THIS quantifier" has no addressing problem to solve because a quantifier
 that wants it already gets it and a denial simply skips that ladder step

@@ -356,3 +356,14 @@ pattern [^\n]*=
 m "aaaaaaaaaa=bbb\n" 0 11
 m "=" 0 1
 m "k=v=w" 0 4
+
+# --- no `$`: the self-loop skip tables of `.*=.*` with a line BEFORE the
+# match ([FLIP-LOSSES] RM-5, sabotage S4610 stay-primitive-neighbour). The
+# pure-stay primitive (emit_dfa.c `dfa_edge_stays`) picks the skip states and
+# derives their tables and the start state's exit set; answering for the
+# wrong state loses these matches. Expectations from libpcre2 (tests/lib/p2gen.py).
+pattern .*=.*
+m "x\na=b" 2 5
+m "a=b" 0 3
+m "xy\nzz\nk=v\n" 6 9
+n "noeq\n"

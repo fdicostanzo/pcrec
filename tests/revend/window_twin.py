@@ -89,9 +89,11 @@ def compile_art(pcrec, row, prefix, outc, extra):
     if "u" in row["flags"]:
         argv += ["--ucp"]
     if "N" in row["flags"]:
-        argv += ["-fno-anchored-dfa"]
+        argv += ["--harness=no-anchored-dfa"]
     argv += extra + ["--pattern", row["pat"]]
-    r = subprocess.run(argv, capture_output=True)
+    # [FLAG-DEMOTE] a test-only lever runs on pcrec-harness beside the
+    # compiler: the lever rule's exec form (tests/lib/lever_bin.sh)
+    r = subprocess.run([os.path.join(HERE, "..", "lib", "pcrec_lever")] + argv, capture_output=True)
     return r.returncode == 0
 
 

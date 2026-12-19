@@ -51,7 +51,7 @@
  * design of record; every witness below is 10.46-confirmed there). Neither
  * adds a ladder row: each changes what FIRST answers for one node kind.
  *
- *   - ARM A, a context gate in the follow (`-fno-poss-ctx-follow` denies
+ *   - ARM A, a context gate in the follow (`--harness=no-poss-ctx-follow` denies
  *     both halves). An `A_CTX(C, fn)` passes only where the next
  *     character's membership in C is in Q(P) = { q : some p in P, fn(p,q) },
  *     P the possible left polarities; FIRST is S(P), the bytes with that
@@ -69,7 +69,7 @@
  *           A-F1), and GREEDY ONLY, load-bearing (`(\w+?(?:\b|))` on "ab":
  *           a lazy loop stops at its lowest exit through an empty bypass,
  *           which row 2's may_end catches and A1 would skip, N2).
- *   - ARM B, a backreference's FIRST (`-fno-poss-bref-first`): the union
+ *   - ARM B, a backreference's FIRST (`--harness=no-poss-bref-first`): the union
  *     over every member of refs[] of every A_CAP with that number of the
  *     TEXT the body can begin with (`first_eval`'s `text` reading: a zero-width item is
  *     (no bytes, nullable) — a gate is in no text, N1's
@@ -217,8 +217,8 @@ typedef struct FqFrame FqFrame;
 
 typedef struct {
     Ctx     *cx;
-    bool     arm_a;     /* A0 + A1; cleared by -fno-poss-ctx-follow */
-    bool     arm_b;     /* cleared by -fno-poss-bref-first */
+    bool     arm_a;     /* A0 + A1; cleared by --harness=no-poss-ctx-follow */
+    bool     arm_b;     /* cleared by --harness=no-poss-bref-first */
     PossCap *cap;       /* arm B's capture fact; NULL when arm_b is off */
     /* Did an arm NARROW an answer on this walk? Only then can its stamp
      * bit be set, so only then does `pcrec_possessify` pay the counterfactual
@@ -2238,15 +2238,14 @@ static void pss_root(Pss *P, Ast *root)
     pss_walk(P, root, f, me, e, NULL);
 }
 
-/* [ART-POSS-ARMS] The walk's arms, from the two deny bits (§9: each denies
+/* [ART-POSS-ARMS] The walk's arms, from the two internal deny keys (§9: each denies
  * its arm in BOTH entries — one verdict). */
 static void fq_init(Fq *q, Ctx *cx)
 {
-    uint64_t fl = cx->opt ? cx->opt->flags : 0;
     memset(q, 0, sizeof *q);
     q->cx    = cx;
-    q->arm_a = !pcrec_flags_has(fl, PCREC_NO_POSS_CTX_FOLLOW);
-    q->arm_b = !pcrec_flags_has(fl, PCREC_NO_POSS_BREF_FIRST);
+    q->arm_a = !pcrec_cx_xhas(cx, PCREC_XKEY(POSS_CTX_FOLLOW));
+    q->arm_b = !pcrec_cx_xhas(cx, PCREC_XKEY(POSS_BREF_FIRST));
 }
 
 static void pss_run(Pss *P, Ast *root);

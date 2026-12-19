@@ -75,7 +75,7 @@ optional families ([START-TABLE] C0, docs/design/start_table.md §3.2-§3.3):
   on the arm's own plumbing: the DIFFER count is held against a pinned FLOOR
   (DIFFER_PINS, from docs/design/start_table/deny_census.tsv and
   plain_arms.tsv), a MANIFEST names one pattern per arm that must differ, a
-  few cells are an asserted EXACT 0 (`-fno-end-window` at utf8: W1's fact
+  few cells are an asserted EXACT 0 (`--harness=no-end-window` at utf8: W1's fact
   declines every multi-byte encoding), and a NULL arm (an empty flag) must
   read exactly 0 on every population.
 
@@ -258,6 +258,7 @@ to stdout; a full per-row TSV per stream is written under --out.
 import argparse
 import collections
 import concurrent.futures
+import threading
 import hashlib
 import os
 import re
@@ -369,8 +370,8 @@ PINS = {
     # blocks and no `target` line is a definitions library that builds
     # nothing, where the one-block file built itself (2 artifacts). Main's
     # tree measures 38 with this file and 37 without it; no other file moved.
-    "composition_producing_floor": 39,    # 37 -> 39 (r198 PINS-3): size_decline_nfa.rxt/size_decline_dfa.rxt added 2 producing files; measured 39 on the plain, -e utf8 and vm arms. Was: measured 37 at SL2 (38 at C0 and at B1, was 32)
-    "composition_artifacts_floor": 90,    # 86 -> 90 (r198 PINS-3, same 2 files; plain arm measured 90). 100 -> 86 (2026-10-29, [SWEEP-COMP-FLOOR]): F7, a file build with a refused
+    "composition_producing_floor": 40,    # 39 -> 40 (esfloor: 9d3f6fb0b U3 merge, tests/rxtsource/fixtures/deliver_zerocall.rxtin, +1 producing / +4 artifacts, see COMPOSITION_EXTRA_PINS). 37 -> 39 (r198 PINS-3): size_decline_nfa.rxt/size_decline_dfa.rxt added 2 producing files; measured 39 on the plain, -e utf8 and vm arms. Was: measured 37 at SL2 (38 at C0 and at B1, was 32)
+    "composition_artifacts_floor": 94,    # 90 -> 94 (esfloor, same fixture). 86 -> 90 (r198 PINS-3, same 2 files; plain arm measured 90). 100 -> 86 (2026-10-29, [SWEEP-COMP-FLOOR]): F7, a file build with a refused
                                            # target writes nothing, so the plain arm measures 86 (kit job 622, lands3).
                                            # was: measured 108 at C0 and at B1 (was 88 / 96); an 8-artifact
                                            # margin (one file's worth, at
@@ -491,16 +492,16 @@ DIFFER_PINS = {
     ("byte", "-fno-run-prefilter", "c-vm"): (0, 0, None),
     ("byte", "-fno-start-set", "c-default"): (136, 136, b"(\\b)x"),    # S3 re-pin (manifest was b"\\Bx")
     ("byte", "-fno-start-set", "c-vm"): (2327, 2327, b"."),
-    ("byte", "-fno-start-pinned", "c-default"): (183, 183, b".*"),
-    ("byte", "-fno-start-pinned", "c-vm"): (0, 0, None),
+    ("byte", "--harness=no-start-pinned", "c-default"): (183, 183, b".*"),
+    ("byte", "--harness=no-start-pinned", "c-vm"): (0, 0, None),
     ("byte", "-fno-req-handoff", "c-default"): (226, 226, b"ab?c"),    # S3 re-pin (was 339/339, b"SS"); was 163: L1 re-pin, header
     ("byte", "-fno-req-handoff", "c-vm"): (0, 0, None),
     ("byte", "-fno-hyb-reseed", "c-default"): (357, 357, b"a*+a"),    # U3 flip re-pin 2026-12-15 (was 403/403): 413 lookaround patterns left VM hybrid for DFA, deny -fno-long-lookaround-dfa restores 413/413 (u3floor_report.md)
     ("byte", "-fno-hyb-reseed", "c-vm"): (0, 0, None),
-    ("byte", "-fno-vm-anchor-bound", "c-default"): (337, 337, b"^(a)"),
-    ("byte", "-fno-vm-anchor-bound", "c-vm"): (488, 488, b"^"),
-    ("byte", "-fno-end-window", "c-default"): (272, 272, b"^$"),    # was 288, b"$": REVEND re-pin, header
-    ("byte", "-fno-end-window", "c-vm"): (288, 288, b"$"),
+    ("byte", "--harness=no-vm-anchor-bound", "c-default"): (337, 337, b"^(a)"),
+    ("byte", "--harness=no-vm-anchor-bound", "c-vm"): (488, 488, b"^"),
+    ("byte", "--harness=no-end-window", "c-default"): (272, 272, b"^$"),    # was 288, b"$": REVEND re-pin, header
+    ("byte", "--harness=no-end-window", "c-vm"): (288, 288, b"$"),
     ("byte", "-fno-req-byte", "c-default"): (2639, 2043, b"$"),
     ("byte", "-fno-req-byte", "c-vm"): (3222, 2043, b"$"),
     ("byte", "-fno-req-run", "c-default"): (530, 102, b"SS"),    # S3 re-pin (stamp was 208); stamp was 296: L1 re-pin (301 before REVEND), header
@@ -509,8 +510,8 @@ DIFFER_PINS = {
     ("byte", "-fno-req-run-fold", "c-vm"): (48, 17, b"(?i)abc"),
     ("byte", "-fprefilter-collapse", "c-default"): (213, 212, b"(a){3}"),
     ("byte", "-fprefilter-collapse", "c-vm"): (0, 0, None),
-    ("byte", "-fno-length-prune", "c-default"): (449, 112, b"(a)*b"),
-    ("byte", "-fno-length-prune", "c-vm"): (678, 0, b"(a)*b"),
+    ("byte", "--harness=no-length-prune", "c-default"): (449, 112, b"(a)*b"),
+    ("byte", "--harness=no-length-prune", "c-vm"): (678, 0, b"(a)*b"),
     # the two non-start-family flags, the ONLY floors that let a SIMD-on or a
     # comments-on zero-mover sweep run ([SWEEPARM]): neither moves a start stamp
     # (stamp floor 0). MEASURED, not estimated, at lane/memfn-fd 39f13e397 (main
@@ -544,16 +545,16 @@ DIFFER_PINS = {
     ("utf8", "-fno-run-prefilter", "c-vm"): (0, 0, None),
     ("utf8", "-fno-start-set", "c-default"): (127, 127, b"(\\b)x"),    # S3 re-pin (manifest was b"\\Bx")
     ("utf8", "-fno-start-set", "c-vm"): (2352, 2352, b"."),
-    ("utf8", "-fno-start-pinned", "c-default"): (183, 183, b".*"),
-    ("utf8", "-fno-start-pinned", "c-vm"): (0, 0, None),
+    ("utf8", "--harness=no-start-pinned", "c-default"): (183, 183, b".*"),
+    ("utf8", "--harness=no-start-pinned", "c-vm"): (0, 0, None),
     ("utf8", "-fno-req-handoff", "c-default"): (349, 347, b"ab?c"),    # S3 re-pin (was 519/517, b"123"); was 275: L1 re-pin (280 before REVEND), header
     ("utf8", "-fno-req-handoff", "c-vm"): (0, 0, None),
     ("utf8", "-fno-hyb-reseed", "c-default"): (355, 355, b"a*+a"),    # U3 flip re-pin 2026-12-15 (was 420/420): 427 movers, deny restores 427/427 (u3floor_report.md)
     ("utf8", "-fno-hyb-reseed", "c-vm"): (0, 0, None),
-    ("utf8", "-fno-vm-anchor-bound", "c-default"): (337, 337, b"^(a)"),
-    ("utf8", "-fno-vm-anchor-bound", "c-vm"): (488, 488, b"^"),
-    ("utf8", "-fno-end-window", "c-default"): (0, 0, None),   # ASSERT_ZERO
-    ("utf8", "-fno-end-window", "c-vm"): (0, 0, None),        # ASSERT_ZERO
+    ("utf8", "--harness=no-vm-anchor-bound", "c-default"): (337, 337, b"^(a)"),
+    ("utf8", "--harness=no-vm-anchor-bound", "c-vm"): (488, 488, b"^"),
+    ("utf8", "--harness=no-end-window", "c-default"): (0, 0, None),   # ASSERT_ZERO
+    ("utf8", "--harness=no-end-window", "c-vm"): (0, 0, None),        # ASSERT_ZERO
     ("utf8", "-fno-req-byte", "c-default"): (2631, 2071, b"$"),
     ("utf8", "-fno-req-byte", "c-vm"): (3230, 2071, b"$"),
     ("utf8", "-fno-req-run", "c-default"): (572, 58, b"SS"),    # S3 re-pin (stamp was 79); stamp was 294: L1 re-pin (299 before REVEND), header
@@ -562,8 +563,8 @@ DIFFER_PINS = {
     ("utf8", "-fno-req-run-fold", "c-vm"): (38, 15, b"(?i)abc"),
     ("utf8", "-fprefilter-collapse", "c-default"): (213, 211, b"(a){3}"),
     ("utf8", "-fprefilter-collapse", "c-vm"): (0, 0, None),
-    ("utf8", "-fno-length-prune", "c-default"): (468, 118, b"(a)*b"),
-    ("utf8", "-fno-length-prune", "c-vm"): (815, 0, b"(a)*b"),
+    ("utf8", "--harness=no-length-prune", "c-default"): (468, 118, b"(a)*b"),
+    ("utf8", "--harness=no-length-prune", "c-vm"): (815, 0, b"(a)*b"),
     ("utf8", "-fmemfn-simd=x86-64", "c-default"): (15, 0, b"((?i:abc))"),    # r2 re-pin (S3: 10; main: 15, b"(?i)cat"; byte cell's note)
     ("utf8", "-fmemfn-simd=x86-64", "c-vm"): (13, 0, b"(?i)cat"),    # S2 arms re-pin (was 15): [RUN-POS-SET] stage 3 states a utf8 caseless s/k as a wide position, so vrun declines those runs (memfn_arm.py's vrun comment: six corpus patterns left the utf8 reach); measured 13/13 by s2arms
     ("utf8", "-fcomments", "c-default"): (4255, 0, b"a"),
@@ -640,10 +641,10 @@ DIFFER_PINS = {
 
 # Cells that must read EXACTLY 0 on every population (a zero holds on any
 # subset, so these apply under --no-corpus/--every too). W1's fact declines
-# every non-boundary encoding, so -fno-end-window cannot act at utf8 — and a
+# every non-boundary encoding, so --harness=no-end-window cannot act at utf8 — and a
 # utf8 base that lost `-e utf8` reads byte's 288 here.
-ASSERT_ZERO = {("utf8", "-fno-end-window", "c-default"),
-               ("utf8", "-fno-end-window", "c-vm")} | {
+ASSERT_ZERO = {("utf8", "--harness=no-end-window", "c-default"),
+               ("utf8", "--harness=no-end-window", "c-vm")} | {
     # R17-b' B2: fd-d1 acts on the DFA body's and the hybrid's one-byte sites
     # only; under --engine=vm it has none
     ("byte", "--memfn=no-fd-d1", "c-vm"), ("utf8", "--memfn=no-fd-d1", "c-vm")} | {
@@ -755,8 +756,11 @@ def compile_stream_ir_auto(pcrec_bin, pattern, timeout, extra=()):
     argv = [pcrec_bin, "--features", "all"] + opt_argv(extra) + ["--emit-ir"]
     argv += _pattern_argv(pcrec_bin, pattern)
     rc, out, err = run(argv, timeout)
+    v = compile_verdict(rc, err)
+    if v == "failure":
+        raise compile_failure(rc, err, f"emit-ir-auto {pattern!r} {pcrec_bin}")
     blob = b"rc=%s\n%s\n#stderr\n%s" % (str(rc).encode(), out, err)
-    return rc is not None, (blob if rc is not None else None), ("" if rc is not None else "TIMEOUT")
+    return True, blob, ""
 
 
 def _rc_of(blob):
@@ -795,6 +799,8 @@ def compile_stream_stderr(pcrec_bin, pattern, timeout, extra=()):
             argv.append(f"--engine={engine}")
         argv += opt_argv(extra) + ["-o", "-"] + _pattern_argv(pcrec_bin, pattern)
         rc, _, err = run(argv, timeout)
+        if compile_verdict(rc, err) == "failure":
+            raise compile_failure(rc, err, f"stderr stream {pattern!r} {pcrec_bin}")
         parts.append(b"%s rc=%s\n%s" % ((engine or "default").encode(), str(rc).encode(), err))
     return True, b"\n#--\n".join(parts), ""
 
@@ -955,6 +961,136 @@ def run(argv, timeout, cwd=None, input_bytes=None):
         return None, b"", b"TIMEOUT"
 
 
+# K187: "the compiler refused" is pcrec's OWN diagnostic, never an exit code
+# alone (docs/spec/cli.md §3.1: exit 1 = a usage error or compile refusal, and
+# every diagnostic is `pcrec: <message>` on stderr). A timeout (rc None), a
+# signal kill (rc < 0), a crash or any other exit leaves NO such text and is a
+# FAILURE: it must red the run and name the cell, never drop out of the
+# measured population as a "refusal". THE ONE classifier; every pcrec compile
+# whose non-zero exit used to read as a refusal calls it (grep `compile_verdict`).
+_SANITIZER_RE = re.compile(rb"Sanitizer|runtime error:|Assertion .* failed")
+
+
+class CompileFailure(RuntimeError):
+    """A pcrec compile that neither succeeded nor refused (timeout, signal, crash).
+    `.cause` is the short reading the sweep's failed-cell trailer prints:
+    "timeout", "signal N", "sanitizer" or "bare exit N"."""
+    cause = "unknown"
+
+
+def compile_failure_cause(rc, err):
+    if rc is None:
+        return "timeout"
+    if rc < 0:
+        return "signal %d" % -rc
+    if _SANITIZER_RE.search(err or b""):
+        return "sanitizer"
+    return "bare exit %d" % rc
+
+
+def compile_verdict(rc, err):
+    """'ok' (rc 0), 'refused' (rc 1 AND a `pcrec: ` diagnostic line on stderr,
+    no sanitizer report), else 'failure'."""
+    if rc == 0:
+        return "ok"
+    if rc == 1 and not _SANITIZER_RE.search(err or b""):
+        for ln in (err or b"").splitlines():
+            if ln.startswith(b"pcrec: "):
+                return "refused"
+    return "failure"
+
+
+def compile_failure_text(rc, err, what=""):
+    how = ("TIMED OUT" if rc is None else
+           "was killed by signal %d" % -rc if rc < 0 else
+           "exited %d with no pcrec diagnostic" % rc)
+    return "pcrec compile FAILURE%s: %s (%s)" % (
+        " [" + what + "]" if what else "", how, _err_tail(err or b"", 160))
+
+
+def compile_failure(rc, err, what=""):
+    """The CompileFailure of one failed compile (text + .cause)."""
+    e = CompileFailure(compile_failure_text(rc, err, what))
+    e.cause = compile_failure_cause(rc, err)
+    return e
+
+
+def compile_ok(rc, out, err, what=""):
+    """(ok, out-or-None, err_tail) of one pcrec compile: a refusal reads
+    (False, None, tail); a failure RAISES CompileFailure naming `what`."""
+    v = compile_verdict(rc, err)
+    if v == "failure":
+        raise compile_failure(rc, err, what)
+    ok = v == "ok"
+    return ok, (out if ok else None), ("" if ok else _err_tail(err))
+
+
+# K187 follow-up (R1): in the SWEEP a CompileFailure is COLLECTED per cell, not
+# raised. The sweep finishes, the failed cell is never compared (it reads
+# neither "refused" nor identical), and the run ends RED with a trailer naming
+# every failed cell (completion_trailer). Kit sites (tests/memfn, cards.py)
+# keep the raising entries above.
+#
+# EXPECTED_FAILURES is the NAMED allowlist of corpus rows EXPECTED to crash or
+# time out: {(stream, pattern-text): reason}; stream "*" = any. A hit is still
+# not compared, is printed as EXPECTED and does not red. Empty: no corpus row
+# crashes or times out today (measured, docs/dev/lanes/k187b_report.md).
+EXPECTED_FAILURES = {}
+
+_FAILED_LOCK = threading.Lock()
+FAILED_CELLS = []      # unexpected: [(stream, arm, side, pattern, cause)]
+EXPECTED_CELLS = []    # allowlisted: [(stream, arm, side, pattern, cause, reason)]
+
+
+class CellFailed(Exception):
+    """Internal: a cell's compile failed and was collected; `.kind` is
+    "failed" or "expected" (the row tag the merges read)."""
+
+    def __init__(self, kind):
+        super().__init__(kind)
+        self.kind = kind
+
+
+def note_failure(stream, arm, side, pattern, exc):
+    """Collect one failed cell; returns "expected" (allowlisted) or "failed"."""
+    pat = pattern if isinstance(pattern, str) else repr(pattern)
+    cause = getattr(exc, "cause", "unknown")
+    with _FAILED_LOCK:
+        for st in (stream, "*"):
+            reason = EXPECTED_FAILURES.get((st, pat))
+            if reason is not None:
+                EXPECTED_CELLS.append((stream, arm, side, pat, cause, reason))
+                return "expected"
+        FAILED_CELLS.append((stream, arm, side, pat, cause))
+    return "failed"
+
+
+def cell_compile(fn, stream, arm, side, pattern, *args, **kw):
+    """Run one compile call of a sweep cell; a CompileFailure is collected and
+    re-raised as CellFailed (the caller drops the cell, never compares it)."""
+    try:
+        return fn(*args, **kw)
+    except CompileFailure as e:
+        raise CellFailed(note_failure(stream, arm, side, pattern, e))
+
+
+def failed_cells_trailer():
+    """(lines, red): the trailer naming every failed cell, and whether any
+    UNEXPECTED one exists (the run is then RED whatever else passed)."""
+    lines = []
+    if FAILED_CELLS:
+        lines.append(f"emit_sweep: FAILED CELLS ({len(FAILED_CELLS)}): a pcrec compile timed out, "
+                     "was killed or crashed; the cell was NOT compared and the run is RED")
+        for st, arm, side, pat, cause in sorted(FAILED_CELLS, key=repr):
+            lines.append(f"  FAILED stream={st} arm={arm} side={side} cause={cause} pattern={pat[:100]}")
+    if EXPECTED_CELLS:
+        lines.append(f"emit_sweep: EXPECTED FAILURES ({len(EXPECTED_CELLS)}, EXPECTED_FAILURES allowlist):")
+        for st, arm, side, pat, cause, reason in sorted(EXPECTED_CELLS, key=repr):
+            lines.append(f"  EXPECTED stream={st} arm={arm} side={side} cause={cause} "
+                         f"pattern={pat[:100]} ({reason})")
+    return lines, bool(FAILED_CELLS)
+
+
 def resolve_cc(tree):
     """ONE implementation lives in tests/lib/cc_resolve.sh; this shells out
     to it rather than re-deriving GNU-gcc resolution a second time in
@@ -1103,19 +1239,18 @@ def compile_stream_c(pcrec_bin, pattern, timeout, engine=None, extra=(),
     argv += ["-o", "-"]
     argv += _pattern_argv(pcrec_bin, pattern)
     rc, out, err = run(argv, timeout)
-    ok = rc == 0
+    ok, out, tail = compile_ok(rc, out, err, f"stream c {pattern!r} {pcrec_bin}")
     if want_err:
         # the trace stream: stderr is the trace, NEVER mixed into the artifact
-        return ok, (out if ok else None), err
-    return ok, (out if ok else None), ("" if ok else _err_tail(err))
+        return ok, out, err
+    return ok, out, tail
 
 
 def compile_stream_ir(pcrec_bin, pattern, timeout, extra=()):
     argv = [pcrec_bin, "--features", "all", "--engine=vm"] + opt_argv(extra) + ["--emit-ir"]
     argv += _pattern_argv(pcrec_bin, pattern)
     rc, out, err = run(argv, timeout)
-    ok = rc == 0
-    return ok, (out if ok else None), ("" if ok else _err_tail(err))
+    return compile_ok(rc, out, err, f"stream {pattern!r} {pcrec_bin}")
 
 
 # [CHECKERS] U3 step 3 THE DECLINE NORMALIZER (docs/design/checkers/checkers.md U3,
@@ -1162,6 +1297,74 @@ def decline_normalized(kind, blob):
         if k == kind:
             blob = rx.sub(b"", blob)
     return blob
+
+
+# [FLAG-DEMOTE] THE TWO-BINARY COMPARISON'S DECLARED DIFFERENCES (map rev 2.1
+# G6): under `--axis-arm AXIS`, a demoted lever may differ from the parent's
+# old flag ONLY in the lines named here, per stream kind; each rule rewrites
+# the two sides' line to one form. A pattern equal after the rewrite is
+# counted apart from the movers (AXIS-DECLARED); a declared axis whose count is
+# ZERO over a stream the rule names is red (the line vanished).
+def _spelling_rule(axis):
+    """an emit-ir line naming the denying spelling: the working side's lever
+    is rewritten to the reference's old flag"""
+    rx = re.compile(rb"--harness=no-" + axis.encode())
+    return lambda a, b: (a, rx.sub(b"-fno-" + axis.encode(), b))
+
+
+_FLAGS_LINE = re.compile(rb"^(    \.flags = )([0-9]+)(ULL,)$", re.M)
+# The measured-size figures an artifact quotes for a DECLINED attempt
+# (compile.c's FIT_CARRY_SIZEWHY / FIT_CARRY_LOOKWHY texts): limits.md §8.1
+# measures every non-comment byte, so the declined attempt's figure counts its
+# own `.flags` line (map G6 3/4's size-figure class, lane flagtri).
+_SIZE_FIGURES = (
+    re.compile(rb"(dfa over the emitted-size cap: )([0-9]+)( bytes \(limit )"),
+    re.compile(rb"(lookaround DFA: emitted size )([0-9]+)( > )"),
+)
+
+
+def _flags_bit_rule(bit):
+    """the artifact's `.flags = NULL` line: the old flag was a KEPT bit (its
+    value carried it), the internal key has no bit (map R3), so the bit is
+    cleared on the REFERENCE side's value. A declined attempt's quoted size
+    counted that line, so the reference's figure drops by exactly the
+    value's digit-count change (G6 3/4, size-figure class); any other size
+    difference stays a mover."""
+    def rule(a, b):
+        m = _FLAGS_LINE.search(a)
+        if m is None:
+            return a, b
+        v = int(m.group(2))
+        d = len(str(v)) - len(str(v & ~(1 << bit)))
+        a = _FLAGS_LINE.sub(lambda m: m.group(1) + str(int(m.group(2)) & ~(1 << bit)).encode()
+                            + m.group(3), a)
+        if d:
+            for rx in _SIZE_FIGURES:
+                a = rx.sub(lambda m: m.group(1) + str(int(m.group(2)) - d).encode() + m.group(3), a)
+        return a, b
+    return rule
+
+
+AXIS_ARM_DECLARED = {
+    # G6 1/2: emit_vm.c's possessify and prune-ceiling rows name the denying spelling
+    "possessify": (("ir", _spelling_rule("possessify")),),
+    "length-prune": (("ir", _spelling_rule("length-prune")),),
+    # G6 3/4: bits 12 and 50 leave `kept` (map R3)
+    "atomic-discharge": (("c", _flags_bit_rule(12)),),
+    "poss-ctx-follow": (("c", _flags_bit_rule(50)),),
+}
+AXIS_ARM = None
+
+
+def axis_declared_equal(stream, c_a, c_b):
+    rules = AXIS_ARM_DECLARED.get(AXIS_ARM or "", ())
+    kind = decline_kind(stream)
+    mine = [fn for k, fn in rules if k == kind]
+    if not mine or c_a is None or c_b is None:
+        return False
+    for fn in mine:
+        c_a, c_b = fn(c_a, c_b)
+    return c_a == c_b
 
 
 def decline_equal(stream, c_a, c_b):
@@ -1242,8 +1445,7 @@ def compile_stream_facts(pcrec_bin, pattern, timeout):
     argv = [pcrec_bin, "--features", "all", "--emit-facts=" + FACTS_ENCODINGS]
     argv += _pattern_argv(pcrec_bin, pattern)
     rc, out, err = run(argv, timeout)
-    ok = rc == 0
-    return ok, (out if ok else None), ("" if ok else _err_tail(err))
+    return compile_ok(rc, out, err, f"stream {pattern!r} {pcrec_bin}")
 
 
 def run_composition(pcrec_bin, rxt_file, out_root, tag, timeout, extra=()):
@@ -1256,6 +1458,8 @@ def run_composition(pcrec_bin, rxt_file, out_root, tag, timeout, extra=()):
     else:
         argv = [pcrec_bin, "--features", "all"] + opt_argv(extra) + ["--source", rxt_file, "-o", outdir]
     rc, out, err = run(argv, timeout)
+    if compile_verdict(rc, err) == "failure":
+        raise compile_failure(rc, err, f"composition {rxt_file} {pcrec_bin}")
     artifacts = {}
     if os.path.isdir(outdir):
         for fn in sorted(os.listdir(outdir)):
@@ -1299,9 +1503,12 @@ class StreamResult:
         self.movers = []       # list of (key, hunk)
         self.declines = []     # [CHECKERS] U3 --decline-normalize: keys that moved only in the stamp line set
         self.twins = []        # [CHECKERS] U3 3d-C --twin-normalize: keys that moved only by the one twin rule
+        self.axis_declared = []  # [FLAG-DEMOTE] G6: keys that moved only in the axis arm's declared lines
         self.declared_patterns = 0   # --facts-declared-moves: patterns whose listing moved as declared
         self.declared_moves = 0      # ... and the rows that moved
         self.asymmetric = []   # list of (key, side_ok_a, side_ok_b, err_a, err_b)
+        self.failed = []       # K187: keys of cells whose compile FAILED (collected; RED)
+        self.expected_failed = []   # ... allowlisted in EXPECTED_FAILURES (not red)
         self.mirrored = False  # both sides one binary: identity trivial
         self.hash_a = {}       # pattern index -> sha256 of side a's output
         self.hash_b = {}
@@ -1484,12 +1691,24 @@ def argv_stream_task(compile_fn, item, bin_a, bin_b, mirror, timeout,
     differ; tags are tally_fn's reading of each side's content (None without
     one)."""
     f, kind, pat = item
-    ok_a, c_a, e_a = compile_fn(bin_a, pat, timeout)
+    key = f"{f}:{kind}:{pat[:60]!r}"
+    try:
+        return _argv_stream_cell(compile_fn, f, kind, pat, key, bin_a, bin_b, mirror, timeout,
+                                 census_fn, declared_keys, tally_fn, declared_moves, stream)
+    except CellFailed as cf:
+        # a failed cell is dropped from the comparison (never neutral, never
+        # a refusal); its row carries the tag the merge counts it under
+        return key, False, False, None, None, None, "", "", False, None, None, pat, 0, False, cf.kind
+
+
+def _argv_stream_cell(compile_fn, f, kind, pat, key, bin_a, bin_b, mirror, timeout,
+                      census_fn, declared_keys, tally_fn, declared_moves, stream):
+    ok_a, c_a, e_a = cell_compile(compile_fn, stream, "-", ("ref+working" if mirror else "ref"),
+                                  pat, bin_a, pat, timeout)
     if mirror:
         ok_b, c_b, e_b = ok_a, c_a, e_a
     else:
-        ok_b, c_b, e_b = compile_fn(bin_b, pat, timeout)
-    key = f"{f}:{kind}:{pat[:60]!r}"
+        ok_b, c_b, e_b = cell_compile(compile_fn, stream, "-", "working", pat, bin_b, pat, timeout)
     hunk = first_diff_hunk(c_a, c_b) if ok_a and ok_b and c_a != c_b else None
     declined = False
     if hunk is not None and DECLINE_NORMALIZE and decline_equal(stream, c_a, c_b):
@@ -1497,6 +1716,9 @@ def argv_stream_task(compile_fn, item, bin_a, bin_b, mirror, timeout,
     # a TWIN rides the `declined` slot as the value "twin" (one tuple shape)
     if hunk is not None and TWIN_NORMALIZE and twin_equal(stream, c_a, c_b):
         hunk, declined = None, "twin"
+    # [FLAG-DEMOTE] G6: an axis arm's declared line, the value "axis"
+    if hunk is not None and AXIS_ARM and axis_declared_equal(stream, c_a, c_b):
+        hunk, declined = None, "axis"
     if census_fn is None:
         hit = ok_a and census_hit(c_a)
     else:
@@ -1511,7 +1733,8 @@ def argv_stream_task(compile_fn, item, bin_a, bin_b, mirror, timeout,
             for enc in ("byte", "utf8"):
                 if ("%s\tRX_VM_PROGRAM_BYTES\t" % enc).encode() not in c_a:
                     continue
-                ok_c, c_c, _ = census_fn(bin_a, pat, timeout, enc)
+                ok_c, c_c, _ = cell_compile(census_fn, stream, "census-" + enc, "ref", pat,
+                                            bin_a, pat, timeout, enc)
                 hit = hit or (ok_c and census_hit(c_c))
         if hunk is not None and declared_keys is not None:
             if not facts_diff_keys(c_a, c_b) <= declared_keys:
@@ -1524,7 +1747,7 @@ def argv_stream_task(compile_fn, item, bin_a, bin_b, mirror, timeout,
     if tally_fn is not None:
         tags_a = tally_fn(c_a)
         tags_b = tags_a if mirror else tally_fn(c_b)
-    return key, ok_a, ok_b, sha(c_a), sha(c_b), hunk, e_a, e_b, hit, tags_a, tags_b, pat, n_declared, declined
+    return key, ok_a, ok_b, sha(c_a), sha(c_b), hunk, e_a, e_b, hit, tags_a, tags_b, pat, n_declared, declined, None
 
 
 def merge_argv_stream(name, rows, mirror):
@@ -1535,12 +1758,21 @@ def merge_argv_stream(name, rows, mirror):
     res.mirrored = mirror
     if CENSUS_RES is not None:
         res.census_hits = set()
-    if rows and rows[0][9] is not None:
+    if any(r[9] is not None for r in rows):
         res.tags = [collections.Counter(), collections.Counter()]
         res.tag_pats = [collections.defaultdict(set), collections.defaultdict(set)]
-    for idx, (key, ok_a, ok_b, h_a, h_b, hunk, e_a, e_b, hit, tags_a, tags_b, pat, n_declared, declined) in enumerate(rows):
+    for idx, (key, ok_a, ok_b, h_a, h_b, hunk, e_a, e_b, hit, tags_a, tags_b, pat, n_declared, declined,
+              failed) in enumerate(rows):
+        if failed:
+            # K187: a failed cell is counted apart: not reach, not a refusal,
+            # not asymmetric, not a comparison
+            (res.failed if failed == "failed" else res.expected_failed).append(key)
+            res.hash_a[idx], res.hash_b[idx] = None, None
+            continue
         if declined == "twin":
             res.twins.append(key)
+        elif declined == "axis":
+            res.axis_declared.append(key)
         elif declined:
             res.declines.append(key)
         if n_declared:
@@ -1570,11 +1802,16 @@ def merge_argv_stream(name, rows, mirror):
 def composition_task(item, bin_a, bin_b, out_root, timeout, extra):
     """ONE composition file, both sides, compared inside the worker. Returns
     (f, verdict, payload): verdict "asym" (payload = the asymmetric row),
-    "refuse", or "ok" (payload = (base, [(name, hunk-or-None)], deliver_seen))."""
+    "refuse", "failed"/"expected" (K187: a compile failed, collected), or "ok" (payload = (base, [(name, hunk-or-None)], deliver_seen))."""
     idx, f = item
     tag = f"f{idx}"
-    rc_a, art_a, e_a = run_composition(bin_a, f, os.path.join(out_root, "a"), tag, timeout, extra)
-    rc_b, art_b, e_b = run_composition(bin_b, f, os.path.join(out_root, "b"), tag, timeout, extra)
+    try:
+        rc_a, art_a, e_a = cell_compile(run_composition, "composition", "-", "ref", f,
+                                        bin_a, f, os.path.join(out_root, "a"), tag, timeout, extra)
+        rc_b, art_b, e_b = cell_compile(run_composition, "composition", "-", "working", f,
+                                        bin_b, f, os.path.join(out_root, "b"), tag, timeout, extra)
+    except CellFailed as cf:
+        return f, cf.kind, None
     # [BSWEEP r1 fix, 2026-09-19] Compare artifacts whenever BOTH sides agree
     # on the artifact NAME SET, regardless of the overall process's rc --
     # NOT gated on `rc == 0`. First cut of this function gated the whole
@@ -1632,6 +1869,9 @@ def merge_composition(files, rows):
     for f, verdict, payload in rows:
         if verdict == "asym":
             res.asymmetric.append(payload)
+            continue
+        if verdict in ("failed", "expected"):
+            (res.failed if verdict == "failed" else res.expected_failed).append(f)
             continue
         if verdict == "refuse":
             res.both_refuse += 1
@@ -2022,8 +2262,8 @@ def target_expects_text(row, levels):
     one SIMD level for the row (target_text.admitted: family and features
     against each level's needs); False when the target has no family at all
     (the portable target: nothing can be written); None when it has a family
-    but no level yet (armv8-a before its NEON row: its family guard may be
-    written, nothing is required). A vanished text row cannot empty both the
+    but the table admits no level for it (a family with no level row: its
+    family guard may be written, nothing is required). A vanished text row cannot empty both the
     expectation and the output."""
     if target_text.admitted(row, levels):
         return True
@@ -2116,9 +2356,22 @@ def sweep_arms(arms, pats, bin_a, bin_b, timeout, jobs, tree=None):
                              + ("wrote no target text on the control pattern" if want else
                                 "wrote target text its table row does not declare"))
 
-    def compile_pair(p, engine, args):
-        a = compile_stream_c(bin_a, p, timeout, engine=engine, extra=args)
-        b = a if mirror else compile_stream_c(bin_b, p, timeout, engine=engine, extra=args)
+    def compile_pair(p, engine, args, stream="arms", arm="<base>"):
+        """(a, b), or None when either side's compile FAILED (collected; the
+        cell is dropped, never compared)."""
+        # [FLAG-DEMOTE] a lever cell resolves per side (lever_argv, map R4)
+        xa, aa = lever_argv(bin_a, args)
+        try:
+            a = cell_compile(compile_stream_c, "arms-" + stream, arm, "ref", p,
+                             xa, p, timeout, engine=engine, extra=aa)
+            if mirror:
+                b = a
+            else:
+                xb, ab = lever_argv(bin_b, args)
+                b = cell_compile(compile_stream_c, "arms-" + stream, arm, "working", p,
+                                 xb, p, timeout, engine=engine, extra=ab)
+        except CellFailed:
+            return None
         return a, b
 
     def side_cmp(arm_side, base_side, aside=()):
@@ -2143,12 +2396,23 @@ def sweep_arms(arms, pats, bin_a, bin_b, timeout, jobs, tree=None):
         for stream, engine in ARM_STREAMS.items():
             base_out = {}
             for base, base_args in bases.items():
-                ra, rb = base_out[base] = compile_pair(p, engine, list(base_args))
+                pair = base_out[base] = compile_pair(p, engine, list(base_args), stream)
+                if pair is None:
+                    continue
+                ra, rb = pair
                 hunk = first_diff_hunk(ra[1], rb[1]) if ra[0] and rb[0] and ra[1] != rb[1] else None
+                # [FLAG-DEMOTE] G6 (flagtri4): an axis arm's declared line is no mover here either
+                if hunk is not None and AXIS_ARM and axis_declared_equal(stream, ra[1], rb[1]):
+                    hunk = None
                 out.append(((base, "<base>", stream), ra[0], rb[0], hunk, None))
             for base, base_args, flag in arms:
-                ra, rb = compile_pair(p, engine, list(base_args) + shlex.split(flag))
+                pair = compile_pair(p, engine, list(base_args) + shlex.split(flag), stream, flag)
+                if pair is None or base_out[base] is None:
+                    continue
+                ra, rb = pair
                 hunk = first_diff_hunk(ra[1], rb[1]) if ra[0] and rb[0] and ra[1] != rb[1] else None
+                if hunk is not None and AXIS_ARM and axis_declared_equal(stream, ra[1], rb[1]):
+                    hunk = None
                 if hunk is not None and targets and "memfn-simd" in flag and \
                         same_but_target(ra[1], rb[1], fixed[(0, base, flag)], fixed[(1, base, flag)], targets):
                     hunk = None
@@ -2267,12 +2531,16 @@ TRACE_RECORDS_FLOOR = {"c-default": 270131, "c-vm": 120691}
 # [OPT-REVEND] L2 (lane revbuild): `form-other` retired -- NEXT is asked only
 # for the forward machine (`dfa_form_derive`); reverse and anchored machines
 # take the slot's fallback row without a selection.
+# `ofs-need` retired: wsc6 (76e80e89b, D172 S2 commit 6) deleted
+# `ofs_pred_trace` (the PRESENCE / `ofs-need` record) with the old-decision
+# statements; the offset-skip block states window facts only. No src emitter
+# for the literal remains (lane trsite).
 TRACE_SITES = ("pf-of", "vm-start", "scan-state", "form-fwd",
                "search-start", "req-admit", "req-use", "reseed", "end-window",
                "attempt-cand", "attempt-bound", "vm-bound", "root-minw",
                "dfa-engine", "entry-gate", "engine-empty", "run-tests",
                "set-rest", "prefix-k", "req-site", "req-gate", "req-handoff",
-               "req-from", "ofs-need")
+               "req-from")
 
 
 # [CAND-PATH-READS] triage (lane pathtri): a trace run at an `--extra` that
@@ -2328,10 +2596,10 @@ TRACE_EXTRA_PINS = {
 # floor (the run says so), never the plain arm's (the `--engine=vm` run read
 # 86 < 100 on both sides, ref-vs-ref).
 COMPOSITION_EXTRA_PINS = {
-    ("-e", "utf8"): {"composition_producing_floor": 39,
-                     "composition_artifacts_floor": 90},  # r198 PINS-3: 37 / 86 -> measured 39 / 90 (479 files, all three arms identical)
-    ("--engine=vm",): {"composition_producing_floor": 39,
-                       "composition_artifacts_floor": 90},  # [U3-CHECKDEBT] 5 re-pin (was 38 / 88; job 695: 37 / 86)
+    ("-e", "utf8"): {"composition_producing_floor": 40,
+                     "composition_artifacts_floor": 94},  # r198 PINS-3: 37 / 86 -> measured 39 / 90 (479 files, all three arms identical)
+    ("--engine=vm",): {"composition_producing_floor": 40,
+                       "composition_artifacts_floor": 94},  # [U3-CHECKDEBT] 5 re-pin (was 38 / 88; job 695: 37 / 86)
     # [COMPPIN] the two non-start-family DIFFER_PINS arms ([SWEEPARM]). Neither
     # changes WHICH composition files compile, only the text: both read the
     # plain arm's population, producing 37 / artifacts 106, measured at
@@ -2339,10 +2607,17 @@ COMPOSITION_EXTRA_PINS = {
     # binary, 386 composition files). Floors AT the measured value (the
     # counts are deterministic), the --engine=vm entry's stance. Re-pinned
     # 37 / 106 -> 38 / 88 from job 695-kit-simdset-comppin (header above).
-    ("-fmemfn-simd=x86-64",): {"composition_producing_floor": 39,
-                        "composition_artifacts_floor": 90},
-    ("-fcomments",): {"composition_producing_floor": 39,
-                      "composition_artifacts_floor": 90},
+    ("-fmemfn-simd=x86-64",): {"composition_producing_floor": 40,
+                        "composition_artifacts_floor": 94},
+    ("-fcomments",): {"composition_producing_floor": 40,
+                      "composition_artifacts_floor": 94},
+    # [ESFLOOR] (lane esfloor, 2026-12-16): every arm above, and PINS' plain
+    # floors, now read 40 / 94 (489 composition files), up from 39 / 90 (488):
+    # the U3 merge 9d3f6fb0b added tests/rxtsource/fixtures/deliver_zerocall.rxtin,
+    # a ONE-file fixture with two targets (zerocall, zerocallplain) that builds
+    # itself (+1 producing, +4 artifacts; bisected, 2bf56c0be and 9d3f6fb0b^1
+    # 488 files 39 / 90 -> 9d3f6fb0b 489 files 40 / 94, one binary per side).
+    # Re-pinned AT the measured value, the stance of every entry here.
     # [U3-CHECKDEBT] 5 (lane u3debt, 2026-12-08): the three arms above read
     # 39 / 90 since 45c64738a (k179fix) added tests/size/size_decline_nfa.rxt,
     # a ONE-`pattern`-block file that builds itself (+1 producing, +2
@@ -2395,9 +2670,14 @@ def sweep_trace(patterns, tbin_a, tbin_b, timeout, jobs, out_dir, default_hashes
         idx, (f, kind, pat) = item
         res = []
         for stream, engine in ARM_STREAMS.items():
-            a = compile_stream_c(tbin_a, pat, timeout, engine=engine, extra=extra, want_err=True)
-            b = a if mirror else compile_stream_c(tbin_b, pat, timeout, engine=engine, extra=extra,
+            try:
+                a = cell_compile(compile_stream_c, "trace-" + stream, "-", "ref", pat,
+                                 tbin_a, pat, timeout, engine=engine, extra=extra, want_err=True)
+                b = a if mirror else cell_compile(compile_stream_c, "trace-" + stream, "-", "working", pat,
+                                                  tbin_b, pat, timeout, engine=engine, extra=extra,
                                                   want_err=True)
+            except CellFailed:
+                continue    # collected: no trace rows, no hash compare for this cell
             res.append((stream, a, b))
         return idx, res
 
@@ -2422,16 +2702,31 @@ def sweep_trace(patterns, tbin_a, tbin_b, timeout, jobs, out_dir, default_hashes
 
 # ---------------------------------------------------------------------------
 
-def report_stream(res, floor=None, identity_required=False):
+def report_stream(res, floor=None, identity_required=False, self_check=False):
     lines = []
     lines.append(f"-- stream: {res.name} --")
     lines.append(f"  population={res.population} both_ok(reach)={res.both_ok} "
                  f"both_refuse={res.both_refuse} movers={len(res.movers)} "
                  f"asymmetric={len(res.asymmetric)}")
     ok = True
+    if res.failed:
+        ok = False
+        lines.append(f"  FAILED CELLS ({len(res.failed)}): a compile timed out / crashed; "
+                     "not compared (named in the trailer)")
+        lines.extend(f"    {k}" for k in res.failed[:5])
+    if res.expected_failed:
+        lines.append(f"  EXPECTED FAILURES ({len(res.expected_failed)}, allowlisted, not compared)")
     if res.twins:
         lines.append(f"  TWINS (--twin-normalize: moved only by the one twin rule, "
                      f"counted apart from the movers): {len(res.twins)}")
+    rules = [k for k, _ in AXIS_ARM_DECLARED.get(AXIS_ARM or "", ())]
+    if res.axis_declared or decline_kind(res.name) in rules:
+        lines.append(f"  AXIS-DECLARED (--axis-arm {AXIS_ARM}: moved only in the map's G6 "
+                     f"declared lines, counted apart from the movers): {len(res.axis_declared)}")
+        # the self-check compares the ref with itself: no declared line can move there
+        if decline_kind(res.name) in rules and res.both_ok and not res.axis_declared and not self_check:
+            ok = False
+            lines.append("  RED: the declared line count is ZERO on a stream its rule names")
     if res.declines:
         lines.append(f"  DECLINES (--decline-normalize: moved only in the stamp line set, "
                      f"counted apart from the movers): {len(res.declines)}")
@@ -3638,13 +3933,20 @@ def run_data_census(args):
 
     def one(cell):
         st, b, p = cell
-        a = data_compile(bin_a, p, ARM_BASES[b], data_a, engine_of[st], args.timeout)
-        z = data_compile(bin_b, p, ARM_BASES[b], data_b, engine_of[st], args.timeout)
+        try:
+            a = cell_compile(data_compile, "data-" + st, b, "old", p,
+                             bin_a, p, ARM_BASES[b], data_a, engine_of[st], args.timeout)
+            z = cell_compile(data_compile, "data-" + st, b, "new", p,
+                             bin_b, p, ARM_BASES[b], data_b, engine_of[st], args.timeout)
+        except CellFailed:
+            return cell, None, None
         return cell, a, z
 
     movers, problems, compiled = [], [], 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
         for (st, b, p), a, z in ex.map(one, cells):
+            if a is None:
+                continue    # K187: a failed cell, collected, never compared
             compiled += 1
             pe = encode_escape(p if isinstance(p, bytes) else
                                p.encode("utf-8", "surrogateescape"))
@@ -3677,10 +3979,15 @@ def run_data_census(args):
     if args.limit:
         comp = comp[:args.limit]
     for i, f in enumerate(comp):
-        ra, fa, _ = run_composition(bin_a, f, os.path.join(out_dir, "data_comp"), f"a{i}",
-                                    args.comp_timeout or 90, extra=data_a)
-        rb, fb, _ = run_composition(bin_b, f, os.path.join(out_dir, "data_comp"), f"b{i}",
-                                    args.comp_timeout or 90, extra=data_b)
+        try:
+            ra, fa, _ = cell_compile(run_composition, "data-composition", "-", "old", f,
+                                     bin_a, f, os.path.join(out_dir, "data_comp"), f"a{i}",
+                                     args.comp_timeout or 90, extra=data_a)
+            rb, fb, _ = cell_compile(run_composition, "data-composition", "-", "new", f,
+                                     bin_b, f, os.path.join(out_dir, "data_comp"), f"b{i}",
+                                     args.comp_timeout or 90, extra=data_b)
+        except CellFailed:
+            continue
         na = {k: DATA_STAMP_RE.sub(b"", v) for k, v in fa.items()}
         nb = {k: DATA_STAMP_RE.sub(b"", v) for k, v in fb.items()}
         compiled += 1
@@ -3747,6 +4054,91 @@ IDENT_AXIS_STREAMS = {"-fprefilter": "c-vm,emit-ir"}
 # -fstartpos-guard is not an optimization axis flag that changes a body (every
 # pattern refuses it: a vacuous arm), so it is not an arm.
 IDENT_AXIS_DROPPED = ("-fstartpos-guard",)
+# [FLAG-DEMOTE] (docs/design/flag_demote_map.md 6.2) THE AXIS-ARM PIN: public
+# `-f` arms plus demoted-axis LEVER arms (`--axis-arm NAME`, below). A demoted
+# spelling leaves the shipped binary's accepted set, so without this pin the
+# gate's population would shrink silently by one arm per demotion. 50 through
+# [FLAG-DEMOTE] C5; 49 from C6 (the dropped alias `-fno-req-set-lead` leaves).
+IDENT_ARMS_PIN = 49
+
+
+def ident_lever_axes(tree_bin):
+    """The demoted axes: every `--list-axes` row whose cli_flag cell names a
+    `--harness=no-NAME` lever (an internal key's, registry.md §6)."""
+    out = subprocess.run([tree_bin, "--list-axes"], capture_output=True, text=True).stdout
+    names = set()
+    for line in out.splitlines():
+        cells = line.split("\t")
+        if line.startswith("#") or len(cells) < 11:
+            continue
+        names |= set(re.findall(r"--harness=no-([a-z0-9-]+)", cells[10]))
+    return sorted(names)
+
+
+_LISTINGS = {}
+
+
+def lever_spelling(side_bin, axis, strict=True):
+    """[FLAG-DEMOTE] (map R4) how ONE side spells the denial of demoted AXIS,
+    read from that side's own `--list-axes`: (exe, flag) = its pcrec-harness
+    with `--harness=no-AXIS` where the listing names the lever, its pcrec with
+    `-fno-AXIS` where it names the old flag (a ref older than the demotion).
+    Neither is a hard error, never a skipped arm (`strict`); non-strict, it
+    is None (a lever that is no demoted axis, e.g. `--harness=no-compound`)."""
+    if side_bin not in _LISTINGS:
+        _LISTINGS[side_bin] = subprocess.run([side_bin, "--list-axes"], capture_output=True,
+                                             text=True).stdout
+    listing = _LISTINGS[side_bin]
+    lever, old = f"--harness=no-{axis}", f"-fno-{axis}"
+    if re.search(r"(?:^|[\s|])" + re.escape(lever) + r"(?:$|[\s|])", listing, re.M):
+        exe = os.path.join(os.path.dirname(side_bin), "pcrec-harness")
+        if not os.path.exists(exe):
+            log(f"[emit_sweep] lever {lever}: {exe} missing")
+            sys.exit(2)
+        return exe, lever
+    if re.search(r"(?:^|[\s|])" + re.escape(old) + r"(?:$|[\s|])", listing, re.M):
+        return side_bin, old
+    if not strict:
+        return None
+    log(f"[emit_sweep] lever {lever}: {side_bin}'s --list-axes names neither {lever} nor {old}")
+    sys.exit(2)
+
+
+def lever_argv(side_bin, args):
+    """(exe, args) for one side's compile whose `args` may name demoted
+    levers `--harness=no-AXIS` (an `--arms` table cell): each resolved by
+    lever_spelling on THIS side; any other `--harness=` lever runs on the
+    side's pcrec-harness as spelled; args naming none pass through."""
+    exe, out = side_bin, []
+    harness = os.path.join(os.path.dirname(side_bin), "pcrec-harness")
+    for a in args:
+        m = re.fullmatch(r"--harness=no-([a-z0-9-]+)", a) if isinstance(a, str) else None
+        r = lever_spelling(side_bin, m.group(1), strict=False) if m else None
+        if r:
+            if r[0] != side_bin:
+                exe = r[0]
+            out.append(r[1])
+        else:
+            if isinstance(a, str) and a.startswith("--harness="):
+                exe = harness
+            out.append(a)
+    return exe, out
+
+
+def axis_arm_wrapper(side_bin, axis, out_dir, label):
+    """[FLAG-DEMOTE] one SIDE of a demoted axis's arm, resolved from THAT side's
+    own `--list-axes` (map R4): where it names the lever `--harness=no-AXIS`,
+    the side runs its pcrec-harness with the lever; where it names `-fno-AXIS`
+    (a ref older than the demotion), its pcrec with that flag. A wrapper script
+    prepends the spelling, so every stream runs the side identically. Neither
+    spelling on the side's listing is a hard error, never a skipped arm."""
+    exe, flag = lever_spelling(side_bin, axis)
+    w = os.path.join(out_dir, f"axisarm_{label}_{axis}")
+    with open(w, "w") as f:
+        f.write(f"#!/bin/sh\nexec {shlex.quote(exe)} {shlex.quote(flag)} \"$@\"\n")
+    os.chmod(w, 0o755)
+    log(f"[emit_sweep] --axis-arm {axis}: {label} side runs {exe} {flag}")
+    return w
 
 
 def ident_axes(tree_bin):
@@ -3777,9 +4169,16 @@ def ident_arms(tree_bin, ref_rev):
     ]
     for m in IDENT_MEMFN:
         rows.append((f"memfn-{m}", f"--streams {IDENT_STREAMS} --extra=--memfn=no-{m} --no-differ-floor"))
-    for f in ident_axes(tree_bin):
+    pub = ident_axes(tree_bin)
+    for f in pub:
         st = IDENT_AXIS_STREAMS.get(f, IDENT_NOCOMP if f"axis{f}" in IDENT_EXEMPT else IDENT_STREAMS)
         rows.append((f"axis{f}", f"--streams {st} --extra={f} --no-differ-floor"))
+    levers = ident_lever_axes(tree_bin)
+    for a in levers:
+        rows.append((f"axis--harness=no-{a}", f"--streams {IDENT_STREAMS} --axis-arm {a} --no-differ-floor"))
+    if len(pub) + len(levers) != IDENT_ARMS_PIN:
+        sys.exit(f"emit_sweep: ident arm pin: {len(pub)} public -f arms + {len(levers)} lever arms "
+                 f"!= IDENT_ARMS_PIN {IDENT_ARMS_PIN} (an axis arm appeared or vanished)")
     rows.append(("witness", f"--ref {ref_rev} --tree-rev HEAD --build-cflags={q('-O2 -g -DPCREC_SIMD_WITNESS')} "
                             "--streams c-default,c-vm --every 4"))
     return [(n, a if n == "witness" else f"{a} --ident-arm {n}") for n, a in rows]
@@ -3898,6 +4297,10 @@ def main():
     ap.add_argument("--no-differ-floor", action="store_true")
     ap.add_argument("--arms", choices=("start",))
     ap.add_argument("--arms-ref-predates", metavar="FLAG", action="append", default=[])
+    ap.add_argument("--axis-arm", metavar="AXIS",
+                    help="[FLAG-DEMOTE] a demoted axis's arm: each side runs the "
+                         "spelling its own --list-axes names (lever on pcrec-harness, "
+                         "or -fno-AXIS on a ref older than the demotion)")
     ap.add_argument("--patterns-file", action="append", default=[])
     ap.add_argument("--no-corpus", action="store_true")
     ap.add_argument("--every", type=int, default=1)
@@ -3954,6 +4357,15 @@ def main():
         ap.error(f"--streams: unknown {bad} (known: {','.join(STREAMS_ALL)})")
     if args.arms and (args.extra or args.extra_base):
         ap.error("--arms and --extra/--extra-base are exclusive (an arm's base is the table's)")
+    # r245 F20: a `--harness=` lever in --extra/--extra-base goes to the plain
+    # `pcrec` of both sides (which refuses it), never through the axis-arm
+    # wrapper that routes it to pcrec-harness: say so before the first compile.
+    if not args.axis_arm and any(a.startswith("--harness=")
+                                 for e in list(args.extra) + ([args.extra_base] if args.extra_base else [])
+                                 for a in shlex.split(e)):
+        ap.error("--extra/--extra-base carries a --harness= lever without --axis-arm AXIS: "
+                 "the shipped pcrec refuses it (a demoted axis's lever is routed to "
+                 "pcrec-harness only under --axis-arm)")
     if args.no_corpus and not args.patterns_file:
         ap.error("--no-corpus needs at least one --patterns-file")
     if args.trace and not (args.tree_rev or args.trace_bin):
@@ -4027,6 +4439,13 @@ def main():
         corpus_dir = tree
         tree_label = f"bin:{tree_bin}"
 
+    if args.axis_arm:
+        global AXIS_ARM
+        AXIS_ARM = args.axis_arm
+        ref_bin = axis_arm_wrapper(ref_bin, args.axis_arm, out_dir, "ref")
+        tree_bin = axis_arm_wrapper(tree_bin, args.axis_arm, out_dir, "tree")
+        ref_label += f" [{os.path.basename(ref_bin)}]"
+        tree_label += f" [{os.path.basename(tree_bin)}]"
     log(f"[emit_sweep] reference={ref_label} working={tree_label} corpus_dir={corpus_dir}")
 
     patterns = [] if args.no_corpus else enumerate_corpus(tree_bin, corpus_dir, args.timeout)
@@ -4167,7 +4586,7 @@ def main():
         print("\n===== SELF-CHECK (ref vs. independent rebuild of the same rev) =====")
         sc_ok = True
         for s in res.values():
-            ok, text = report_stream(s, floor=None, identity_required=True)
+            ok, text = report_stream(s, floor=None, identity_required=True, self_check=True)
             print(text)
             sc_ok = sc_ok and ok
         print("self-check reach: " + " ".join(f"{k}={v.both_ok}" for k, v in res.items())
@@ -4419,19 +4838,35 @@ def completion_trailer():
     finished sweep read INCOMPLETE (lane p2dland read arms.tsv by hand,
     2026-10-20). A run re-exec'd under scripts/boxlock never reaches this
     line in the parent; the exec'd child prints its own."""
+    def failed_trailer():
+        # K187: every ending names the failed cells; an unexpected one makes the
+        # ending RED whatever the comparison said
+        lines, red = failed_cells_trailer()
+        for ln in lines:
+            print(ln, flush=True)
+        return red
+
     try:
         main()
     except SystemExit as e:
         c = e.code
         rc = 0 if c is None else c if isinstance(c, int) else 1
         sys.stderr.flush()
+        if failed_trailer() and rc == 0:
+            rc = 1
         print(f"emit_sweep: DONE rc={rc}", flush=True)
+        if rc != c and isinstance(c, (int, type(None))):
+            sys.exit(rc)
         raise
     except BaseException:
         sys.stderr.flush()
+        failed_trailer()
         print("emit_sweep: DONE rc=1 (uncaught exception, traceback follows)", flush=True)
         raise
-    print("emit_sweep: DONE rc=0", flush=True)
+    rc = 1 if failed_trailer() else 0
+    print(f"emit_sweep: DONE rc={rc}", flush=True)
+    if rc:
+        sys.exit(rc)
 
 
 if __name__ == "__main__":

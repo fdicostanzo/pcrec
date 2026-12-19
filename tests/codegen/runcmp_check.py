@@ -26,7 +26,7 @@ Then, per artifact: the helpers are declared iff the artifact writes a word
 compare, only the widths it uses, ahead of their first use; the
 `<PREFIX>_RUN_WORDS` stamp equals the number of word compares in the text;
 the pay-for-what-you-use directions (an L = 4, 8 or 16 run stays a `memcmp`);
-under `-fno-run-overlap` no word compare and no helper remain, the stamp reads
+under `--harness=no-run-overlap` no word compare and no helper remain, the stamp reads
 0, and each word compare became exactly one `memcmp`; and every witness
 compiles under the harness's own `-Wall -Wextra -Werror`.
 
@@ -40,6 +40,9 @@ import subprocess
 import sys
 
 PCREC, WORK, CC = sys.argv[1], sys.argv[2], sys.argv[3] or "cc"
+# the lever rule's exec form (tests/lib/lever_bin.sh): a `--harness=` flag
+# runs on the sibling pcrec-harness, which the shipped pcrec refuses
+LEVER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib", "pcrec_lever")
 npass = nfail = 0
 
 
@@ -70,7 +73,7 @@ DEFAULT_PATH = {"cover7"}
 def emit(tag, pat, *flags):
     out = os.path.join(WORK, "rc_" + tag + ".c")
     deny = () if tag.split("_")[0] in DEFAULT_PATH else (COVER_DENY,)
-    r = subprocess.run([PCREC, "--features", "all", "-p", "rx", *deny, *flags,
+    r = subprocess.run([LEVER, PCREC, "--features", "all", "-p", "rx", *deny, *flags,
                         "-o", out, "--pattern", pat],
                        capture_output=True, text=True, timeout=120)
     if r.returncode != 0:
@@ -221,21 +224,21 @@ for tag, pat, flags, runs in WITNESSES:
         bad(f"'{pat}': does not compile under -Wall -Wextra -Werror: {r.stderr.strip()[:300]}")
     else:
         ok(f"'{pat}': compiles under -Wall -Wextra -Werror")
-    den = emit(tag + "_deny", pat, *flags, "-fno-run-overlap")
+    den = emit(tag + "_deny", pat, *flags, "--harness=no-run-overlap")
     if den is None:
-        bad(f"'{pat}' -fno-run-overlap: refused")
+        bad(f"'{pat}' --harness=no-run-overlap: refused")
         continue
     dtext = den[1]
     dstamp = re.search(r"^#define RX_RUN_WORDS (\d+)$", dtext, re.M)
     nm_def, nm_den = text.count("!memcmp("), dtext.count("!memcmp(")
     if chains(dtext) or "rx_w2(" in dtext or "rx_w4(" in dtext or "rx_w8(" in dtext \
             or not dstamp or dstamp.group(1) != "0":
-        bad(f"'{pat}' -fno-run-overlap: a word compare, a helper or a non-zero RX_RUN_WORDS survives the deny")
+        bad(f"'{pat}' --harness=no-run-overlap: a word compare, a helper or a non-zero RX_RUN_WORDS survives the deny")
     elif nm_den != nm_def + len(cs):
-        bad(f"'{pat}' -fno-run-overlap: {nm_den} memcmp compares, expected {nm_def} + {len(cs)} "
+        bad(f"'{pat}' --harness=no-run-overlap: {nm_den} memcmp compares, expected {nm_def} + {len(cs)} "
             "(each word compare restored to exactly one memcmp)")
     else:
-        ok(f"'{pat}' -fno-run-overlap: no word compare, RX_RUN_WORDS 0, and the {len(cs)} word "
+        ok(f"'{pat}' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the {len(cs)} word "
            f"compare(s) restored to memcmp ({nm_den} in all)")
 
 # PAY FOR WHAT YOU USE: the lengths gcc already lowers to one load (or a vector

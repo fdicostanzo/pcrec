@@ -39,7 +39,7 @@ rq3-witness	1700000
 # SIMD family (memfn/tests/run_g2_simd.py) at pcrec's placeholder prefix and
 # longest FUNC name, each row rendered ALONE: worst 2,661 (w16) and 2,721
 # (w32) bytes, a 32-byte masked run compared byte by byte under
-# -fno-run-overlap and filtered on two masked positions (lane rankuse's KB;
+# --harness=no-run-overlap and filtered on two masked positions (lane rankuse's KB;
 # R-13's KA-only filter measured 2,383 / 2,413); both rendered 5,370 <=
 # 2,700 + 2,800. Those are the whole-run verify's (`--memfn=no-vrun-trim`);
 # R-14's trimmed verify writes 2,583 / 2,643 / 5,214 there (lane r14b), so

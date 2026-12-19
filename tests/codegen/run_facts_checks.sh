@@ -4,6 +4,30 @@
 # §11.6).
 #
 # =========================================================================
+# [facts-groups] THE `group_offsets` FACT ([ENG-TDFA] U3, fixcap_design.md
+#    2.1-2.3, 4.5) AGAINST ORACLES IT SHARES NO SOURCE WITH
+# =========================================================================
+# (a) THE MANIFEST: `group_offsets_check.py` lists every row of the four
+#     committed manifest arms (census, gate, selftest, witness;
+#     docs/design/dfa_engine/dfa_captures/) and compares; the manifest is the
+#     model's output, oracle-checked against libpcre2. Each disagreement is
+#     NAMED in that file with its evidence; each arm's population is counted
+#     AND held to the literals below (GO_EXPECT, an independent source: a
+#     deleted manifest row is red, r240 F5), and every reason facts.h can
+#     list has a witness row (bar the file's NO_PRODUCER names).
+# (b) HAND ROWS, written here from design 2.1's text, one per sabotage row's
+#     site (S4546-S4551): the S/E spelling and its off-by-one, the
+#     alternation's unset path, the repeat's last-iteration offset, the utf8
+#     class's byte width (and the E2 invariance, which refuses the compile on
+#     a disagreement), the lookaround and start-reset reasons, and the
+#     ruled reason ORDER (r240 F1: path reasons before `width`/`repeated`,
+#     the outer construct's path reason winning).
+# (c) ROUTES of the delivered and {0}-call compositions (R-2: the listing
+#     cannot take a `.rxt` file; U4 asserts their listings): selfcall stays
+#     on the VM with 6 slots, zerocall is a DFA with 6 slots, zerocallplain a
+#     DFA with 2.
+#
+# =========================================================================
 # 1-2. WHO MAY REACH A DERIVATION (design §4.2.3)
 # =========================================================================
 # A consumer reads a pattern fact through `src/facts/facts.h`'s accessor. A
@@ -111,6 +135,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 # [K37] every compiler call below is bounded by `$TIMEOUT_BIN`.
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"
+. "$ROOT_DIR/tests/lib/gen_timeout.sh"   # [K37] pcrec_run (its lever rule runs a --harness= call on pcrec-harness)
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 # The build directory the binary was linked in (a path computation, not an
 # invocation): its `obj/` is what the link assertion reads, and its parent is
@@ -265,19 +290,29 @@ fi
 
 # 4. why-truthfulness, over every deny flag axes.def spells.
 TUNING="$TREE/docs/spec/tuning.md"
-grep -oE '^PCREC_AXIS\([A-Z_0-9]+, *"-fno-[a-z0-9-]+"' "$TREE/src/core/axes.def" |
-    grep -oE '"-fno-[a-z0-9-]+"' | tr -d '"' > "$WORKDIR/denyflags"
+# [FLAG-DEMOTE] (flag_demote_map.md 6.1, rev 2.1 G10) plus every demoted
+# axis's lever (`PCREC_XAXIS` rows), run on pcrec-harness and joined to its
+# tuning.md section by the AXIS NAME (`### 2.N <axis> (internal key x<n>)`).
+{ grep -oE '^PCREC_AXIS\([A-Z_0-9]+, *"-fno-[a-z0-9-]+"' "$TREE/src/core/axes.def" |
+    grep -oE '"-fno-[a-z0-9-]+"' | tr -d '"'
+  grep -oE '^PCREC_XAXIS\( *[0-9]+ *, *[A-Z_0-9]+ *, *"--harness=no-[a-z0-9-]+"' "$TREE/src/core/axes.def" |
+    grep -oE '"--harness=no-[a-z0-9-]+"' | tr -d '"'
+} > "$WORKDIR/denyflags"
 nflags="$(wc -l < "$WORKDIR/denyflags" | tr -d ' ')"
 nclaim=0; wbad=""
 while read -r flag; do
     # The flag's own `### 2.N` section, and in it the "Facts emptied" line.
-    want="$(awk -v f="\`$flag\`" '
+    case "$flag" in
+        (--harness=no-*) hkey="${flag#--harness=no-} (internal key" ;;
+        (*) hkey="\`$flag\`" ;;
+    esac
+    want="$(awk -v f="$hkey" '
         /^### / { insec = (index($0, f) > 0); next }
         insec && /^(<a id="[^"]*"><\/a>\[[^]]*\] )?\*\*Facts emptied\*\*/ {
             line = $0; sub(/^.*\): */, "", line); gsub(/[`.,]/, " ", line); print line }' "$TUNING" |
         tr ' ' '\n' | grep -v '^$' | LC_ALL=C sort -u | tr '\n' ' ')"
     [ -n "$want" ] && nclaim=$((nclaim + 1))
-    if ! "$TIMEOUT_BIN" 120 "$PCREC" --emit-facts "$flag" --pattern "$LISTPAT" > "$WORKDIR/lw" 2> "$WORKDIR/lw.err"; then
+    if ! pcrec_run "$PCREC" --emit-facts "$flag" --pattern "$LISTPAT" > "$WORKDIR/lw" 2> "$WORKDIR/lw.err"; then
         wbad="$wbad $flag: refused ($(head -1 "$WORKDIR/lw.err"));"
         continue
     fi
@@ -304,8 +339,8 @@ nstamp=0; dbad=""
 for spec in "dfa|/user|/users|" "hybrid|(a|b)+c|" "vm|(a|b)+\\1c|--features all --engine=vm"; do
     what="${spec%%|*}"; rest="${spec#*|}"; pat="${rest%|*}"; extra="${rest##*|}"
     # shellcheck disable=SC2086
-    if ! "$TIMEOUT_BIN" 120 "$PCREC" -p rx -o - $extra --pattern "$pat" > "$WORKDIR/d.c" 2>/dev/null ||
-       ! "$TIMEOUT_BIN" 120 "$PCREC" $extra --emit-facts --pattern "$pat" > "$WORKDIR/d.l" 2>/dev/null; then
+    if ! "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -o - $extra --pattern "$pat" > "$WORKDIR/d.c" 2>/dev/null ||
+       ! "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" $extra --emit-facts --pattern "$pat" > "$WORKDIR/d.l" 2>/dev/null; then
         dbad="$dbad $what: '$pat' did not compile;"; continue
     fi
     grep -E '^#define (RX_|PCREC_FEATURE_)[A-Za-z0-9_]+' "$WORKDIR/d.c" |
@@ -432,8 +467,13 @@ while IFS=$'\t' read -r _ enc pat wkinds wnull wadmit; do
 done < "$WORKDIR/e1w"
 # The bits are the rows of facts.h's `PF_KIND_ROWS` X-list (one `X(NAME,
 # "name")` row per bit since lane ic1bfix, 2026-10-26; the enum is generated
-# from it), so the population is counted off those rows.
-nbits="$(grep -cE '^[[:space:]]*X\([A-Z_]+,[[:space:]]*"' "$HDR")"
+# from it), so the population is counted off those rows — inside that
+# list's own `#define` alone, since facts.h holds other X-lists of the same
+# row shape (the `group_offsets` reasons, [ENG-TDFA] U3).
+nbits="$(awk '/^#define PF_KIND_ROWS\(X\)/ { on = 1 }
+              on && /^[[:space:]]*X\([A-Z_]+,[[:space:]]*"/ { n++ }
+              on && !/\\$/ { on = 0 }
+              END { print n + 0 }' "$HDR")"
 ncov="$(grep -v '^none$' "$WORKDIR/e1kinds" | LC_ALL=C sort -u | wc -l | tr -d ' ')"
 echo "REACH: $nwit E1 witness(es), $nlow under utf8 with a class the lowering rewrites; $ncov of $nbits PF_KIND_* bit(s) witnessed"
 if [ "$nwit" -eq 0 ] || [ "$nlow" -eq 0 ] || [ "$nbits" -eq 0 ]; then
@@ -483,8 +523,8 @@ while IFS=$'\t' read -r _ xf pat wroute wwalk wpin; do
     nwit3=$((nwit3 + 1))
     [ "$xf" = - ] && xf=""
     # shellcheck disable=SC2086
-    if ! "$TIMEOUT_BIN" 120 "$PCREC" --features all $xf -p rx -o - --pattern "$pat" > "$WORKDIR/e3.c" 2>/dev/null ||
-       ! "$TIMEOUT_BIN" 120 "$PCREC" --features all $xf --emit-facts --pattern "$pat" > "$WORKDIR/e3.l" 2> "$WORKDIR/e3.err"; then
+    if ! "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" --features all $xf -p rx -o - --pattern "$pat" > "$WORKDIR/e3.c" 2>/dev/null ||
+       ! "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" --features all $xf --emit-facts --pattern "$pat" > "$WORKDIR/e3.l" 2> "$WORKDIR/e3.err"; then
         e3bad="$e3bad '$pat': refused;"; continue
     fi
     route="$(sed -n 's/^#define RX_DFA_SCAN "\(.*\)"$/\1/p' "$WORKDIR/e3.c")"
@@ -874,13 +914,30 @@ fi
 #     `(?:a|bc){2}` is three widths (2 `aa`, 3 the hull of `abc` and `bca`,
 #     4 `bcbc`); `(?:ab){20}(?:c|de)` keeps each group's last 32 positions at
 #     widths 41 and 42 (S1920: the saturated copies add no width); a variable
-#     repeat stays `not-fixed-width`.
+#     repeat stays `not-fixed-width`: `x(?:ab){1,2}(?:y|zz)` (two groups
+#     after it, so a rule that described `X{m,n}` as its `m` copies would list
+#     the 4- and 5-wide pieces, not only a `why`; S4640);
+#   - the description's per-kind rule (src/facts/desc.c) decides T2 row 1 at
+#     the default arms only (flipcand_design.md F7 (B)); a RESTORED arm keeps
+#     its old writes: under `empty` rows 2-3 meet a width-0 body and keep
+#     today's copies/none (`[ab](?<=(?:a{0})*b)x`: set `120`, no run; the
+#     rule's unit would list `98,120` and `6278`), under `zero` and `rep` row
+#     1 keeps `runs.maxw == 0` (`xy(?:\b)*zw`, `xy(?:a{0})*zw`: `xyzw` joined;
+#     the rule's predicate would split it to `zw`).
+#   - the repeat's DESCRIPTION override (req.c `rb_rep_desc`, keyed on ANY
+#     restored arm, r250 F1): under EVERY restored arm rows 1-3 keep their
+#     own old write; load-bearing under `empty` (rows 2-3, the cells above)
+#     and under `zero` and `rep` (row 1's own unit): `xy(?:\b){2}(?:zw|u)`
+#     restore=zero and `xy(?:a{0}){2,3}(?:zw|u)` restore=rep list their
+#     `req_pieces` (a rule-only description reads `none`).
 RP='xy(?:ab){2}zw'
 rbad=""; nrw=0
 rget() { # rget <bin> <arm-or-flag-or-empty> <pattern> <fact> -> "value<TAB>why" (byte)
     local arm=()   # an arm name is a --harness=restore= arm; a `-f...` is a compiler flag
     case "$2" in "") ;; -*) read -ra arm <<< "$2" ;; *) arm=("--harness=restore=$2") ;; esac   # flags split on spaces
-    "$TIMEOUT_BIN" 120 "$1" --features all "${arm[@]}" --emit-facts --pattern "$3" > "$WORKDIR/rp.l" 2> "$WORKDIR/rp.err" ||
+    # the lever rule (tests/lib/lever_bin.sh): a `--harness=` flag in a `-f...`
+    # cell (a D195 internal key, e.g. --harness=no-ctx-node) runs on pcrec-harness
+    "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$1" --features all "${arm[@]}" --emit-facts --pattern "$3" > "$WORKDIR/rp.l" 2> "$WORKDIR/rp.err" ||
         { printf 'REFUSED\t%s\n' "$(head -1 "$WORKDIR/rp.err")"; return; }
     sect "$WORKDIR/rp.l" facts | grep -F "$(printf 'encoding=byte\t')" | arow "$4" /dev/stdin > "$WORKDIR/rp.r"
     printf '%s\t%s\n' "$(col value < "$WORKDIR/rp.r")" "$(col why < "$WORKDIR/rp.r")"
@@ -912,6 +969,13 @@ p	-	(?:a|bc){2}	req_pieces	2:[97][97]|3:[97,98][98,99][97,99]|4:[98][99][98][99]
 h	rep	(?:a|bc){2}	req_pieces	none	harness:rep
 p	-	(?:ab){20}(?:c|de)	req_pieces	41@9:[98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][99]|42@10:[97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][97][98][100][101]	-
 p	-	xy(?:ab){1,2}zw	req_pieces	none	decline:not-fixed-width
+p	-	x(?:ab){1,2}(?:y|zz)	req_pieces	none	decline:not-fixed-width
+h	empty	[ab](?<=(?:a{0})*b)x	req_set	120	harness:empty
+h	empty	[ab](?<=(?:a{0})*b)x	req_whole_run	none	harness:empty
+h	zero	xy(?:\b)*zw	req_whole_run	78797a77	harness:zero
+h	rep	xy(?:a{0})*zw	req_whole_run	78797a77	harness:rep
+h	zero	xy(?:\b){2}(?:zw|u)	req_pieces	3:[120][121][117]|4:[120][121][122][119]	harness:zero
+h	rep	xy(?:a{0}){2,3}(?:zw|u)	req_pieces	3:[120][121][117]|4:[120][121][122][119]	harness:rep
 RPEOF
 fi
 echo "REACH: $nrw [REPEAT-RUN] listing cell(s)"
@@ -938,11 +1002,11 @@ fi
 #     lookahead's bytes, `barbaz` at K 0 (at L1 it stayed `bar`);
 #   - W-D1 `foo(?=bar)baz`, W-D2 `(?<=ab)(?<=cb)c`, W-D8 `x[^\x00-\xff]y`
 #     and W-D9 `x(?=[^\x00-\xff])y` (the empty position as an `A_CTX` item,
-#     r55 C; under `-fno-ctx-node` too) list `dead` (`dead` ranks above
+#     r55 C; under `--harness=no-ctx-node` too) list `dead` (`dead` ranks above
 #     `harness:`); W-D3, W-D4, W-D5, W-D6 and
 #     W-D7 (the contradiction is optional, one branch, negated, repeated zero
 #     times; W-T1's live pattern) do NOT;
-#   - the run is equal with and without `-fno-ctx-node` where the lowering
+#   - the run is equal with and without `--harness=no-ctx-node` where the lowering
 #     can differ (`a(?=b)[bc]`, `ab[xy](?=(?<=x)y)[xy]`: the item is the
 #     lookaround's body or its context node, one answer, §14.4 L1 Tests).
 # span arms L3 (span_arms.md §14.4 L3, BACK): a left guard standing at the
@@ -1068,7 +1132,7 @@ p	-	(?<=ab)(?<=cb)c	req_whole_run	none	dead
 p	--engine=vm	(?<=ab)(?<=cb)c	req_whole_run	6263	dead
 p	-	x[^\x00-\xff]y	req_whole_run	none	dead
 p	-	x(?=[^\x00-\xff])y	req_whole_run	7879	dead
-p	-fno-ctx-node	x(?=[^\x00-\xff])y	req_whole_run	7879	dead
+p	--harness=no-ctx-node	x(?=[^\x00-\xff])y	req_whole_run	7879	dead
 h	look	x(?=[^\x00-\xff])y	req_whole_run	7879	harness:look
 p	-	y(?=q)[pq].e(?=e)[ae]	req_set	101,113,121	-
 h	tie	y(?=q)[pq].e(?=e)[ae]	req_set	101,113,121	-
@@ -1177,20 +1241,20 @@ LKEOF
     for pat in 'a(?=b)[bc]' 'ab[xy](?=(?<=x)y)[xy]'; do
         nlk=$((nlk + 1))
         for side in on off; do
-            fl=(); [ "$side" = off ] && fl=(-fno-ctx-node)
-            "$TIMEOUT_BIN" 120 "$PCREC" --features all "${fl[@]}" --emit-facts --pattern "$pat" > "$WORKDIR/lk.l" 2> /dev/null ||
+            fl=(); [ "$side" = off ] && fl=(--harness=no-ctx-node)
+            "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" --features all "${fl[@]}" --emit-facts --pattern "$pat" > "$WORKDIR/lk.l" 2> /dev/null ||
                 { lbad="$lbad '$pat' refused ($side);"; continue; }
             sect "$WORKDIR/lk.l" facts | grep -F "$(printf 'encoding=byte\t')" | arow req_whole_run /dev/stdin | col value > "$WORKDIR/lk.$side"
         done
         cmp -s "$WORKDIR/lk.on" "$WORKDIR/lk.off" && [ -s "$WORKDIR/lk.on" ] && ! grep -qx none "$WORKDIR/lk.on" ||
-            lbad="$lbad '$pat' run [$(cat "$WORKDIR/lk.on")] with the context node, [$(cat "$WORKDIR/lk.off")] under -fno-ctx-node;"
+            lbad="$lbad '$pat' run [$(cat "$WORKDIR/lk.on")] with the context node, [$(cat "$WORKDIR/lk.off")] under --harness=no-ctx-node;"
     done
 fi
 echo "REACH: $nlk [facts-look] listing cell(s)"
 if [ "$nlk" -eq 0 ] || [ -n "$lbad" ]; then
     bad "[facts-look] the lookaround item's listing is wrong:${lbad:- no cell was read}"
 else
-    ok "[facts-look] $nlk cells: a lookaround narrows the run and joins the set, --harness=restore=look restores the unit, dead is listed exactly where no attempt can match, and the run is the same under -fno-ctx-node"
+    ok "[facts-look] $nlk cells: a lookaround narrows the run and joins the set, --harness=restore=look restores the unit, dead is listed exactly where no attempt can match, and the run is the same under --harness=no-ctx-node"
 fi
 
 # [REPEAT-RUN] the lever's REACH on a `.rxt` FILE compile (sar1mrg pairb,
@@ -1356,6 +1420,90 @@ if [ "$nah" -eq 0 ] || [ -n "$abad" ]; then
     bad "[facts-ahead] the stage-3 run or rule (1)'s default lists the wrong run:${abad:- no cell was read}"
 else
     ok "[facts-ahead] $nah cells: the default walk states stage-3 set positions the kit accepts and makes an equal-width all-branch alternation all (never an unequal one), each rule (1) cell beside its restore=alt twin"
+fi
+
+# ---- [facts-groups] (header above) ----
+GOCHK="$TREE/tests/codegen/group_offsets_check.py"
+# The manifest arms' row counts, pinned here: re-pin ON PURPOSE when a
+# manifest file gains or loses a row (r240 F5).
+GO_EXPECT="census=820,gate=43,unread=13,selftest=19,witness=8"
+if goout=$("$TIMEOUT_BIN" 600 python3 -I "$GOCHK" "$PCREC" "$TREE" --expect "$GO_EXPECT" 2>&1); then
+    ok "[facts-groups] manifest: $(printf '%s\n' "$goout" | tail -1)"
+else
+    printf '%s\n' "$goout" | head -20 >&2
+    bad "[facts-groups] the C group_offsets fact disagrees with the manifest: $(printf '%s\n' "$goout" | tail -1)"
+fi
+# ENC <TAB> PATTERN <TAB> VALUE, written by hand from fixcap_design.md 2.1.
+ngh=0; ghbad=
+while IFS=$'\t' read -r genc gpat gwant; do
+    [ -z "$gpat" ] && continue
+    ngh=$((ngh + 1))
+    ggot=$("$TIMEOUT_BIN" 60 "$PCREC" --features all -e "$genc" --emit-facts --pattern "$gpat" \
+               2>"$WORKDIR/gh_err" | awk -F'\t' '$2 == "group_offsets" { print $7 }')
+    [ "$ggot" = "$gwant" ] ||
+        ghbad="$ghbad [$genc] $gpat: want $gwant, got '${ggot}'$( [ -s "$WORKDIR/gh_err" ] && printf ' (%s)' "$(head -1 "$WORKDIR/gh_err")")"
+done <<'GHEOF'
+byte	foo(bar)	g1=S+3..S+6
+byte	^(ab)c	g1=S+0..S+2
+byte	x([a-z]*)	g1=S+1..E-0
+byte	(a)+b	g1=E-2..E-1
+byte	(?:(a)b){3}	g1=S+4..S+5
+byte	a(b|c)+d	g1=E-2..E-1
+byte	(a|bc)d	g1=S+0..E-1
+byte	(a)|b	g1=tracked(unset-path)
+byte	x(a)?y	g1=tracked(unset-path)
+byte	(a|bc)(d|ef)	g1=tracked(width);g2=tracked(width)
+byte	^(a?)(?2)$(?(DEFINE)(a))	g1=S+0..E-1;g2=dead
+byte	(?!(a))b	g1=tracked(lookaround)
+byte	(?=(a|bc))x	g1=tracked(lookaround)
+byte	(?=(a)|b)x	g1=tracked(lookaround)
+byte	a\K(b)	g1=tracked(start-reset)
+byte	(a)b\K	g1=tracked(start-reset)
+byte	(a)\1	g1=tracked(read)
+byte	abc	none
+utf8	x(é)y	g1=S+1..S+3
+utf8	([\x{80}-\x{7ff}])z	g1=S+0..S+2
+utf8	x(.)y	g1=S+1..E-1
+utf8	(a|\x{e9})+$	g1=tracked(width)
+utf8	(?i)k(a)y	g1=E-2..E-1
+GHEOF
+echo "REACH: $ngh [facts-groups] hand row(s)"
+if [ "$ngh" -lt 23 ] || [ -n "$ghbad" ]; then
+    bad "[facts-groups] hand rows ($ngh read):${ghbad:- fewer rows than written}"
+else
+    ok "[facts-groups] $ngh hand rows list the value design 2.1 gives, byte and utf8"
+fi
+# (c) routes: TARGET <TAB> FILE <TAB> ENGINE <TAB> NCAPS
+nrt=0; rtbad=
+while IFS=$'\t' read -r rt rf reng rnc; do
+    [ -z "$rt" ] && continue
+    nrt=$((nrt + 1))
+    rh="$WORKDIR/route_$rt"
+    if ! "$TIMEOUT_BIN" 120 "$PCREC" --features all "$TREE/tests/rxtsource/fixtures/$rf" \
+            --target "$rt" -o "$rh.c" >/dev/null 2>&1; then
+        rtbad="$rtbad $rt: did not compile"; continue
+    fi
+    up=$(printf '%s' "$rt" | tr '[:lower:]' '[:upper:]')
+    geng=$(cat "$rh.c" "$rh.h" 2>/dev/null | awk -v m="${up}_ENGINE" '$1 == "#define" && $2 == m { print $3; exit }')
+    gnc=$(cat "$rh.c" "$rh.h" 2>/dev/null | awk -v m="${up}_NCAPS" '$1 == "#define" && $2 == m { print $3; exit }')
+    [ "$geng" = "\"$reng\"" ] && [ "$gnc" = "$rnc" ] || rtbad="$rtbad $rt: want $reng/$rnc, got $geng/$gnc"
+    # zerocall: the delivered rows stay in the named-group table (design 4.5)
+    if [ "$rt" = zerocall ]; then
+        for nrow in '{ "s.kept", 4, 4, "piece" }' '{ "s.other", 5, 5, "piece" }'; do
+            grep -qF "$nrow" "$rh.c" "$rh.h" 2>/dev/null || rtbad="$rtbad zerocall: no row $nrow"
+        done
+    fi
+done <<'RTEOF'
+selfcall	deliver_forms.rxtin	vm	6
+sitecall	deliver_forms.rxtin	vm	6
+plaincall	deliver_forms.rxtin	dfa	2
+zerocall	deliver_zerocall.rxtin	dfa	6
+zerocallplain	deliver_zerocall.rxtin	dfa	2
+RTEOF
+if [ "$nrt" -ne 5 ] || [ -n "$rtbad" ]; then
+    bad "[facts-groups] composition routes ($nrt read):${rtbad:- fewer rows than written}"
+else
+    ok "[facts-groups] $nrt composition routes: the delivered call keeps the VM, the {0}-call is a DFA with every slot"
 fi
 
 echo "checks passed: $pass"

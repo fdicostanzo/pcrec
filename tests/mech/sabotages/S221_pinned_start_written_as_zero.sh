@@ -17,7 +17,7 @@
 # detector is not a corpus cell at all — it is
 # `tests/codegen/run_search_pinned.sh` §10's own driver, which sweeps EVERY
 # startpos from 0 to n+1 on every subject and reads `caps[0][0]` EXPLICITLY
-# against the `-fno-start-pinned` build's independently derived answer.
+# against the `--harness=no-start-pinned` build's independently derived answer.
 #
 # THE POPULATION IS COUNTED, WHICH IS THE NOTE'S FIRST ACCEPTABLE DISCHARGE
 # (§5.6d), AND THE WITNESSES ARE BUILT, WHICH IS ITS SECOND. MEASURED
@@ -52,7 +52,7 @@ SAB_DOC_FIGURE="PREDICTED (the canonical DETECTED figure is owed from the manage
 # NARROWED by r233 F5 (lane tdfau2fix): the retry writer (the success
 # writer's unguarded GUARD_FILL shape) also writes `search_from` into
 # caps[0][0], so the old bare grep matched on an artifact with no pinned site
-# (`-fno-start-pinned`). The probe now requires the pinned stamp AND the
+# (`--harness=no-start-pinned`). The probe now requires the pinned stamp AND the
 # search site's guarded one-line spelling (S788's form).
 SAB_REACH='"$PCREC" --features all -p rx --no-captures -o "$REACH_TMP/o.c" --pattern "a*" && grep -q "^#define RX_DFA_START \"pinned\"" "$REACH_TMP/o.c" && grep -q "if (capture_spans) { capture_spans\[0\]\[0\] = (ptrdiff_t)search_from;" "$REACH_TMP/o.c" && echo REACH-PINNED-WRITES-SEARCH-FROM'
 SAB_REACH_EXPECT="REACH-PINNED-WRITES-SEARCH-FROM"

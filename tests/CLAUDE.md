@@ -29,7 +29,7 @@ editing here: read NOTES.md first (binding rules: every test expectation is orac
 - captures/ — [M4.5a] capture-group expectation corpus (`g`/`gp` lines).
 - possessify/ — [ENG-BREP] possessification rung: corpus, differential, mech.
 - rungselect/ — [ENG-BREP] reverse-deterministic rung, same three shapes.
-- counterk/ — [ENG-BREP] counter rung's differential against `-fno-counter`.
+- counterk/ — [ENG-BREP] counter rung's differential against `--harness=no-counter`.
 - mrl/ — [M4.6d] minimum-remaining-length pruning.
 - prefilter/ — [M4.6f] the D46 close-out for the prefilter axis.
 - altcls/ — [OPT-ALTCLS] alternation-to-class normalization.

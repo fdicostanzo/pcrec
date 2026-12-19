@@ -32,7 +32,7 @@ set -u
 SCRIPT_DIR="$(builtin cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(builtin cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"
-HARN="${PCREC_HARNESS:-$ROOT_DIR/build/pcrec-harness}"
+HARN="${PCREC_HARNESS:-$(dirname "${PCREC:-$ROOT_DIR/build/pcrec}")/pcrec-harness}"
 out=/dev/stdout
 [ "${1:-}" = "-o" ] && out="$2"
 command -v perf >/dev/null || { echo "card_decline_cost: no perf: UNMEASURED" >&2; exit 2; }

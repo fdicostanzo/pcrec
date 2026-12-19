@@ -8,7 +8,7 @@
 #      written here (never read off the row), and for a walk its own text
 #      (`lmwalk_reach`, the reach guard) present, for any other scan absent;
 #   §2 THE DENY, both directions: under `-fno-landmark-walk` (and under
-#      `-fno-anchored-dfa`, whose machine the walk runs) a walk witness reads
+#      `--harness=no-anchored-dfa`, whose machine the walk runs) a walk witness reads
 #      `"unanchored"` with no walk text, and a declining witness is
 #      BYTE-IDENTICAL to its default artifact (the deny is masked out of
 #      `rx_info.flags` and moves nothing else);
@@ -31,6 +31,7 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 CC="${CC:-gcc}"
 . "$ROOT_DIR/tests/lib/timeout_bin.sh" >/dev/null
+. "$ROOT_DIR/tests/lib/gen_timeout.sh"   # [K37] pcrec_run (its lever rule)
 WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/landwalk.XXXXXX")"
 trap 'rm -rf "$WORKDIR"' EXIT
 pass=0; fail=0
@@ -40,7 +41,7 @@ bad() { echo "FAIL: $1" >&2; fail=$((fail + 1)); }
 
 comp() {   # comp OUT FLAGS... -- the last argument is the pattern
     local out="$1"; shift
-    "$TIMEOUT_BIN" 60 "$PCREC" --features all -p rx -o - "$@" > "$out" 2>/dev/null
+    pcrec_run "$PCREC" --features all -p rx -o - "$@" > "$out" 2>/dev/null
 }
 scan_of() { sed -n 's/^#define RX_DFA_SCAN "\(.*\)"$/\1/p' "$1"; }
 has_walk() { grep -q 'size_t lmwalk_reach = search_from;' "$1"; }
@@ -65,7 +66,7 @@ while IFS='|' read -r enc scan row pat; do
         why="$(sed -n 's/^#define RX_REQ_WHY "\(.*\)"$/\1/p' "$a")"
         if [ "$why" = dominated ]; then ok "[presence] '$pat' ($enc): RX_REQ_WHY \"dominated\" on the walk"
         else bad "[presence] '$pat' ($enc): RX_REQ_WHY \"$why\" on a walk artifact, expected \"dominated\""; fi
-        for deny in -fno-landmark-walk -fno-anchored-dfa; do
+        for deny in -fno-landmark-walk --harness=no-anchored-dfa; do
             comp "$n" "${fl[@]}" "$deny" --pattern "$pat" || { bad "[deny] '$pat' $deny does not compile"; continue; }
             g2="$(scan_of "$n")"
             if [ "$g2" != landmark-walk ] && ! has_walk "$n"; then ok "[deny] '$pat' ($enc) $deny: \"$g2\", no walk text"

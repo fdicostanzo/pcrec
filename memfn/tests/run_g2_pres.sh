@@ -67,7 +67,8 @@
 #                           token per plant site the text reaches.
 #
 # Env: CC (tests/lib/cc_resolve.sh's), LIB, TMPDIR, G2P_SITES, G2P_SEED,
-# G2P_NOASAN (skip the ASan build), G2P_SKIP_ARMS (targets to skip, by name),
+# G2P_REC_WALL (the recording driver's wall in seconds, default 600; a kill prints
+# `RECORDER-WALL: <tag>: ...` into that pass's run log), G2P_NOASAN (skip the ASan build), G2P_SKIP_ARMS (targets to skip, by name),
 # G2P_KEEP (keep the work directory; its path is printed).
 set -u
 export LC_ALL=C
@@ -88,6 +89,7 @@ TARGETS="x86-64-v3 x86-64 generic"
 # failure (host_has, by family)
 TARGETS="$TARGETS armv8-a"
 ORACLE="$ROOT/tests/memfn/occurrence_oracle.py"
+REC_WALL="${G2P_REC_WALL:-600}"   # the recording driver's wall, seconds (the mech matrix's g2pres arm sets it short: a planted spin is bounded)
 RECFLAGS="-fsanitize=kernel-address --param asan-instrumentation-with-call-threshold=0 --param asan-stack=0 --param asan-globals=0"
 
 # --- the floors (K35): hand-written literals, sharing no source with the
@@ -518,9 +520,16 @@ one_pass() {
             "$WORK/$tag.rec.o" -o "$WORK/$tag.rec" 2>> "$WORK/$tag.recbuild" \
         || { echo "FAIL: $tag: the recording build fails"; head -20 "$WORK/$tag.recbuild"; return 1; }
     # shellcheck disable=SC2086
-    "$TIMEOUT_BIN" 600 "$WORK/$tag.rec" --records "$WORK/$tag.rec.tsv" --seed "$SEED" $LVARGS \
+    "$TIMEOUT_BIN" "$REC_WALL" "$WORK/$tag.rec" --records "$WORK/$tag.rec.tsv" --seed "$SEED" $LVARGS \
         > "$WORK/$tag.run.log" 2>&1
-    rc=$((rc || $?))
+    local rrc=$?
+    rc=$((rc || rrc))
+    # a recorder killed at its wall is NAMED, never left to read as "printed no counts" (lane s3061fix):
+    # a spin is a defect of the run, not an answer, and the mech matrix's g2pres arm refuses to
+    # score it as a detection (it reads the FAIL lines the driver flushed before the wall)
+    if [ "$rrc" = 124 ]; then
+        echo "RECORDER-WALL: $tag: the recording driver was killed at its ${REC_WALL} s wall (G2P_REC_WALL)" | tee -a "$WORK/$tag.run.log"
+    fi
     if [ -z "${G2P_NOASAN:-}" ]; then
         "$CC" -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -DG2P_ASAN \
             -I"$G2" "$G2/g2_pres_run.c" "$o/g2p_sites.c" -o "$WORK/$tag.asan" 2> "$WORK/$tag.asanbuild" \

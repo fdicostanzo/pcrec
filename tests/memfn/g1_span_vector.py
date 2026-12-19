@@ -89,10 +89,14 @@ def decade(n):
 def compile_c(pcrec, pattern, flags):
     """(status, artifact): status "ok" (artifact the bytes), "fail" (a nonzero exit) or "timeout"."""
     argv = [pcrec, "-p", "rx", "--features", "all"] + flags + ["-o", "-", "--pattern", pattern.decode("utf-8", "surrogateescape")]
+    # K187: "fail" is pcrec's own refusal; a signal kill or crash RAISES (emit_sweep.compile_verdict)
+    import emit_sweep as es
     try:
         r = subprocess.run(argv, capture_output=True, timeout=TIMEOUT)
     except subprocess.TimeoutExpired:
         return "timeout", None
+    if es.compile_verdict(r.returncode, r.stderr) == "failure":
+        raise es.CompileFailure(es.compile_failure_text(r.returncode, r.stderr, "g1 %r" % pattern))
     return ("ok", r.stdout) if r.returncode == 0 else ("fail", None)
 
 

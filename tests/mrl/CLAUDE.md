@@ -13,7 +13,7 @@ and `tests/counterk/` inherited:
 
 - the `.rxt` files — what each pattern MATCHES, oracle-verified against
   python `re`;
-- `run_mrldiff.sh` — that the pruned build and the `-fno-length-prune` build
+- `run_mrldiff.sh` — that the pruned build and the `--harness=no-length-prune` build
   AGREE, over a subject sweep, on span + every capture slot + the failure
   surface;
 - `run_mrl_tests.sh` — that the bound is EMITTED where the stamp says and

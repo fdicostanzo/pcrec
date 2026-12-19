@@ -35,7 +35,7 @@
  * scan edge says so as data. `--tune` reaches both tables as their position
  * bit. The public flags reach the row denies through ONE mapping,
  * `pcrec_clskit_deny_of`/`pcrec_clskit_tabdeny_of`: `-fno-cls-kit` denies
- * `byte-kit` (and the atom row), `-fno-cls-fold` the fold rows,
+ * `byte-kit` (and the atom row), `--harness=no-cls-fold` the fold rows,
  * `-fno-cls-pack` the atom row — wherever the tables are read.
  */
 #ifndef PCREC_CLSKIT_H
@@ -246,7 +246,7 @@ void pcrec_clskit_select_tables(Arena *a, const PcrecCpRange *const *sets,
                                 ClsSite site, unsigned deny, ClsTabChoice *out);
 const ClsTabRow *pcrec_clskit_table_rows(int *nrows);
 unsigned pcrec_clskit_kit_lambda(void);
-unsigned pcrec_clskit_deny_of(uint64_t flags);
+unsigned pcrec_clskit_deny_of(PcrecDenies dn);
 unsigned pcrec_clskit_tabdeny_of(uint64_t flags);
 ClsTest pcrec_clskit_test(const ClsChoice *ch);
 const char *pcrec_clskit_test_name(ClsTest t, ClsTabForm f);

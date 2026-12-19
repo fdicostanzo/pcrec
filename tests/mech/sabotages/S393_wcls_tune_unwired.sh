@@ -16,9 +16,9 @@ SAB_DESC="vm_wcls hands pcrec_clskit_select position 0 whatever --tune says, so 
 SAB_DOC_FIGURE="MEASURED solo 2026-09-30 at the s4build tip: tunedial:3fail/19pass DETECTED -- §3d at -2, -1 and +2."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    ClsSelectIn in = { v->cx->opt->tune, pcrec_clskit_deny_of(v->cx->opt->flags),
+SAB_BEFORE='    ClsSelectIn in = { v->cx->opt->tune, pcrec_clskit_deny_of(pcrec_cx_denies(v->cx)),
                        NULL, CLSS_VM, 1 };
     w->iv = iv;'
-SAB_AFTER='    ClsSelectIn in = { 0, pcrec_clskit_deny_of(v->cx->opt->flags),
+SAB_AFTER='    ClsSelectIn in = { 0, pcrec_clskit_deny_of(pcrec_cx_denies(v->cx)),
                        NULL, CLSS_VM, 1 };
     w->iv = iv;'

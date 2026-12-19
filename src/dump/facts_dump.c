@@ -45,19 +45,19 @@ typedef struct {
 
 /* `facts.def`'s own name, epoch, kind and owner columns, by row. */
 static const char *const fd_name[PF_NFACTS] = {
-#define PF_FACT(ID, name, epoch, kind, deny, owner, depends) [PF_##ID] = name,
+#define PF_FACT(ID, name, epoch, kind, deny, owner, depends, xdeny) [PF_##ID] = name,
 #include "facts/facts.def"
 };
 static const int fd_epoch[PF_NFACTS] = {
-#define PF_FACT(ID, name, epoch, kind, deny, owner, depends) [PF_##ID] = (epoch),
+#define PF_FACT(ID, name, epoch, kind, deny, owner, depends, xdeny) [PF_##ID] = (epoch),
 #include "facts/facts.def"
 };
 static const PfKind fd_kind[PF_NFACTS] = {
-#define PF_FACT(ID, name, epoch, kind, deny, owner, depends) [PF_##ID] = kind,
+#define PF_FACT(ID, name, epoch, kind, deny, owner, depends, xdeny) [PF_##ID] = kind,
 #include "facts/facts.def"
 };
 static const char *const fd_owner[PF_NFACTS] = {
-#define PF_FACT(ID, name, epoch, kind, deny, owner, depends) [PF_##ID] = owner,
+#define PF_FACT(ID, name, epoch, kind, deny, owner, depends, xdeny) [PF_##ID] = owner,
 #include "facts/facts.def"
 };
 
@@ -70,6 +70,7 @@ static const char *fd_deny_flag(Ctx *cx, uint64_t bit)
      * constants, which gcc reads as a likely mistake in a boolean context. */
 #define PCREC_AXIS(dm, df, fm, ff, defst)                         \
     if ((uint64_t)(dm) != 0 && (uint64_t)(dm) == bit) return df;
+#define PCREC_XAXIS(n, NAME, lever, defst)   /* internal keys: no public bit */
 #include "core/axes.def"
     return pcrec_sb_fragf(&cx->arena, "0x%llx", (unsigned long long)bit);
 }
@@ -101,6 +102,9 @@ static const char *fd_why(Ctx *cx, const PfWhy *w, const char *enc)
     switch ((PfWhyCode)w->code) {
     case PF_WHY_NONE:             return "";
     case PF_WHY_DENY:
+        /* [FLAG-DEMOTE] an internal key names its lever (a test-only lever
+         * of pcrec-harness), as a public bit names its flag */
+        if (w->xdeny) return pcrec_sb_fragf(&cx->arena, "deny:%s", w->xdeny->lever);
         return pcrec_sb_fragf(&cx->arena, "deny:%s", fd_deny_flag(cx, w->deny));
     case PF_WHY_ENC_MULTIBYTE:    return "decline:enc-multibyte";
     case PF_WHY_NOT_END_ANCHORED: return "decline:not-end-anchored";

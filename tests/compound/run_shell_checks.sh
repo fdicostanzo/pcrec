@@ -32,7 +32,7 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
-HARNESS="${PCREC_HARNESS:-$ROOT_DIR/build/pcrec-harness}"
+HARNESS="${PCREC_HARNESS:-$(dirname "${PCREC:-$ROOT_DIR/build/pcrec}")/pcrec-harness}"
 CC="${CC:-gcc}"
 . "$ROOT_DIR/tests/lib/gen_timeout.sh"   # [K37] pcrec_run
 . "$ROOT_DIR/tests/lib/lib_srcs.sh"

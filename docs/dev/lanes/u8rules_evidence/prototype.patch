@@ -1,0 +1,49 @@
+diff --git a/src/core/findings.c b/src/core/findings.c
+index ab4fe873c..f7009224a 100644
+--- a/src/core/findings.c
++++ b/src/core/findings.c
+@@ -40,6 +40,7 @@
+  * (the truncation window and its pick, `pcrec_find_run_window_start`,
+  * retired with `PCREC_MAX_REQ_RUN_EMIT`). */
+ 
++#include <ctype.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -301,6 +302,36 @@ static PcrecFindStatus find_derive_byte_rate_status(Ctx *cx, PcrecFindRec *fr)
+         chain = &one;
+     }
+     fb = pcrec_find_chain_answer(chain, "byte-rate", enc, &link, &sv);
++    if (!fb && !strcmp(enc, "utf8") && getenv("U8R_COUNTS")) { /* SCRATCH PROTOTYPE u8rules, NEVER COMMITTED */
++        unsigned long long c[256]; FILE *f = fopen(getenv("U8R_COUNTS"), "r"); int i = 0;
++        if (f) { while (i < 256 && fscanf(f, "%llu", &c[i]) == 1) i++; fclose(f); }
++        if (i == 256 && getenv("U8R_P")) { /* rule P: pattern-evidence */
++            unsigned long long l[26], lev, t; int a, b2;
++            for (a = 0; a < 26; a++) l[a] = c['a' + a];
++            for (a = 1; a < 26; a++) { t = l[a]; for (b2 = a - 1; b2 >= 0 && l[b2] > t; b2--) l[b2 + 1] = l[b2]; l[b2 + 1] = t; }
++            lev = (l[12] + l[13]) / 2;
++            const unsigned char *p = (const unsigned char *)cx->pat; size_t n = cx->patlen, k = 0;
++            while (k < n) {
++                unsigned char u[4]; int m = 0;
++                if (p[k] >= 0xC2 && p[k] < 0xF5) {
++                    int len = p[k] >= 0xF0 ? 4 : p[k] >= 0xE0 ? 3 : 2;
++                    if (k + len <= n) { for (int j = 0; j < len; j++) u[j] = p[k + j]; m = len; }
++                    k += len;
++                } else if (p[k] == '\\' && k + 3 < n && p[k + 1] == 'x' && p[k + 2] == '{') {
++                    unsigned long cp = 0; size_t j = k + 3;
++                    while (j < n && isxdigit(p[j])) { cp = cp * 16 + (isdigit(p[j]) ? p[j] - '0' : (p[j] | 32) - 'a' + 10); j++; }
++                    if (j < n && p[j] == '}' && cp >= 0x80 && cp <= 0x10FFFF) m = pcrec_utf8_encode((uint32_t)cp, u);
++                    k = j;
++                } else k++;
++                for (int j = 0; j < m; j++) if (c[u[j]] < lev) c[u[j]] = lev;
++            }
++        }
++        if (i == 256 && pcrec_find_normalize(c, fr->byte_rate) == 0) {
++            static PcrecFindTblBlock fake = { "u8proto", "freq", 0, NULL, 0, NULL, NULL, 0, "authored", 0ull, NULL }; fr->byte_rate_block = &fake; fr->byte_rate_have = true; fr->byte_rate_bundle = "u8proto";
++            fr->byte_rate_digest = pcrec_find_byte_rate_digest(fr->byte_rate);
++            return fr->byte_rate_status = PCREC_FIND_ST_OK;
++        }
++    }
+     if (!fb) return fr->byte_rate_status = PCREC_FIND_ST_NONE;
+     fr->byte_rate_block = fb;
+     fr->byte_rate_via = sv->via;

@@ -145,9 +145,9 @@ arms	pf_walk_bounded	pcrec	pattern	-fno-offset-skip -fno-req-handoff --memfn=no-
 arms	pf_memchr_back	pcrec	pattern	-	(?m)^abc	 - subject) + 1;	-	abc[0-9]+xyz
 arms	mismatch_inplace	pcrec	pattern	-	(?i)(ab)\1	unsigned char x, y;	-	(ab)\1
 arms	generic	pcrec	pattern	-	a[^x]*	subject_length) && (	-	abc
-runcmp	words	pcrec	pattern	-	(?i)(cat)s?dog	) & rx_w	-fno-run-overlap	=
-runcmp	overlap	pcrec	pattern	-	abc[0-9]+xyz	") && rx_w2(	-fno-run-overlap	=
-runcmp	bytes	pcrec	pattern	-fno-run-overlap	(?i)(cat)s?dog	& 223) ==	-	=
+runcmp	words	pcrec	pattern	-	(?i)(cat)s?dog	) & rx_w	--harness=no-run-overlap	=
+runcmp	overlap	pcrec	pattern	-	abc[0-9]+xyz	") && rx_w2(	--harness=no-run-overlap	=
+runcmp	bytes	pcrec	pattern	--harness=no-run-overlap	(?i)(cat)s?dog	& 223) ==	-	=
 runcmp	memcmp	pcrec	pattern	-	(ab)c?userpass	!memcmp(	-	abc[0-9]+xyz
 fn	fn-pair	pcrec	pattern	-	(?i)cat	size_t ha = 0, hb = 0, wa	-fno-req-run-fold --memfn=no-window-search	=
 fn	fn-memchr	pcrec	pattern	-	abc[0-9]+xyz	if (!q) return n;	-fno-req-run -fno-offset-skip	=

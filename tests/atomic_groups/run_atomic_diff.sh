@@ -21,7 +21,7 @@
 #       cells of silent match loss were MEASURED on the emitted prefilter
 #       before RULE H3 existed; this is the arm they would show up in.
 #
-#   §2b THE `-fno-possessify` ARM. Without it sabotage row S92 (the flag
+#   §2b THE `--harness=no-possessify` ARM. Without it sabotage row S92 (the flag
 #       CLEARS a user-written possessive) cannot be scored at all: its whole
 #       failing direction is "RED only under the flag", and a corpus with no
 #       flag arm has nowhere for it to be red. The flag denies possessify's
@@ -31,7 +31,7 @@
 #       question.
 #
 #   §3  THE DISCHARGE DIFFERENTIAL, pcrec against pcrec. Every pattern is
-#       compiled with and without `-fno-atomic-discharge`, asserting IDENTICAL
+#       compiled with and without `--harness=no-atomic-discharge`, asserting IDENTICAL
 #       ANSWERS. The discharge deletes a cut possessify's §2.2 verdict proves
 #       dead; "changes no answer" is its entire claim and this is the only
 #       thing in the tree that checks it. It also asserts §5.4's
@@ -373,8 +373,8 @@ while IFS=$'\t' read -r cls pat; do
     if ! gen "$d/vm" "$pat" --engine=vm; then
         bad "could not build a --engine=vm artifact for '$pat': $(head -2 "$d/vm/err")"; continue
     fi
-    if ! gen "$d/np" "$pat" -fno-possessify; then
-        bad "could not build a -fno-possessify artifact for '$pat': $(head -2 "$d/np/err")"; continue
+    if ! gen "$d/np" "$pat" --harness=no-possessify; then
+        bad "could not build a --harness=no-possessify artifact for '$pat': $(head -2 "$d/np/err")"; continue
     fi
 
     # The oracle's answers for THIS pattern, in the cell list's order. `awk`
@@ -449,7 +449,7 @@ while IFS=$'\t' read -r cls pat; do
 done < "$WORKDIR/patlist"
 
 if [ "$ndiff" -eq 0 ]; then
-    ok "§1/§2/§2b differential: $ncells DEFAULT (hybrid, prefilter LIVE), $nvm --engine=vm (prefilter OFF) and $nnp -fno-possessify cells over $npat patterns x $NSUBJ subjects x every startpos in [0, n] agree with libpcre2 exactly"
+    ok "§1/§2/§2b differential: $ncells DEFAULT (hybrid, prefilter LIVE), $nvm --engine=vm (prefilter OFF) and $nnp --harness=no-possessify cells over $npat patterns x $NSUBJ subjects x every startpos in [0, n] agree with libpcre2 exactly"
 else
     bad "§1/§2/§2b differential: $ndiff cells disagree with libpcre2:"
     head -40 "$WORKDIR/diffs.txt" >&2
@@ -500,7 +500,7 @@ fi
 # TWO ASSERTIONS, and they are different claims about the same rewrite.
 #
 #   ANSWERS. The discharge deletes a cut §2.2 proves dead; "changes no answer"
-#   is its entire claim, and denying it with `-fno-atomic-discharge` is the
+#   is its entire claim, and denying it with `--harness=no-atomic-discharge` is the
 #   only way to check it. Asserted over EVERY class, not just `dead`: a
 #   discharge that fired on a `cut` pattern (sabotage S91) shows up here as a
 #   wrong answer rather than as a missing optimisation.
@@ -515,7 +515,7 @@ nd_ans=0; nd_bytes=0; nd_same=0; nd_engine=0; nd_barrier=0; ndd=0
 while IFS=$'\t' read -r cls pat; do
     d="$WORKDIR/d$ndd"; ndd=$((ndd + 1))
     gen "$d/on"  "$pat"                        || continue
-    gen "$d/off" "$pat" -fno-atomic-discharge   || continue
+    gen "$d/off" "$pat" --harness=no-atomic-discharge   || continue
     gen_run "atomic discharge on '$pat'"  "$d/on/t"  < "$WORKDIR/cells" > "$d/a" 2>/dev/null \
         || { bad "§3 discharge: '$pat': the discharge-on driver hung or failed (RUN-FAIL rc=$?)"; continue; }
     gen_run "atomic discharge off '$pat'" "$d/off/t" < "$WORKDIR/cells" > "$d/b" 2>/dev/null \
@@ -527,7 +527,7 @@ while IFS=$'\t' read -r cls pat; do
         nd_bad=$(paste "$d/a" "$d/b" | awk -F'\t' '$1 != $2' | wc -l)
         if [ "$nd_bad" -ne 0 ]; then
             ndiff=$((ndiff + nd_bad))
-            printf 'DISCHARGE %s: %s cells differ with and without -fno-atomic-discharge\n' \
+            printf 'DISCHARGE %s: %s cells differ with and without --harness=no-atomic-discharge\n' \
                 "$pat" "$nd_bad" >> "$WORKDIR/diffs.txt"
             paste "$WORKDIR/cells" "$d/a" "$d/b" \
                 | awk -F'\t' '$3 != $4 { print "   [" $1 "] @" $2 ": on=" $3 " off=" $4 }' \
@@ -544,7 +544,7 @@ while IFS=$'\t' read -r cls pat; do
     # spellings the moment the DFA started stamping.
     if [ "$cls" = "dead" ]; then
         pcrec_run "$PCREC" --features all -p rx --no-captures -o "$d/e_on.c"  --pattern "$pat" 2>/dev/null
-        pcrec_run "$PCREC" --features all -p rx --no-captures -fno-atomic-discharge \
+        pcrec_run "$PCREC" --features all -p rx --no-captures --harness=no-atomic-discharge \
                  -o "$d/e_off.c" --pattern "$pat" 2>/dev/null
         if grep -q '^#define RX_ENGINE "dfa"$' "$d/e_on.c" \
            && grep -q '^#define RX_ENGINE "vm"$' "$d/e_off.c"; then
@@ -562,7 +562,7 @@ while IFS=$'\t' read -r cls pat; do
         # TWO PAIRS, because [M6.4.4] split what used to be one question.
         #   b_*  PRUNE ENABLED — what a user gets. The follow BARRIER is
         #        visible here and is asserted below, in its direction.
-        #   p_*  PRUNE DISABLED on BOTH arms (`-fno-length-prune`) — the
+        #   p_*  PRUNE DISABLED on BOTH arms (`--harness=no-length-prune`) — the
         #        comparison §5.4's byte claim is actually about. The barrier
         #        acts on the length prune and on nothing else, so removing the
         #        prune AT THE SOURCE isolates the axis instead of sed-erasing
@@ -573,11 +573,11 @@ while IFS=$'\t' read -r cls pat; do
         pcrec_run "$PCREC" --features all -p rx --engine=vm --no-captures \
                  -o - --pattern "$pat" > "$d/b_on.c" 2>/dev/null
         pcrec_run "$PCREC" --features all -p rx --engine=vm --no-captures \
-                 -fno-atomic-discharge -o - --pattern "$pat" > "$d/b_off.c" 2>/dev/null
+                 --harness=no-atomic-discharge -o - --pattern "$pat" > "$d/b_off.c" 2>/dev/null
         pcrec_run "$PCREC" --features all -p rx --engine=vm --no-captures \
-                 -fno-length-prune -o - --pattern "$pat" > "$d/p_on.c" 2>/dev/null
+                 --harness=no-length-prune -o - --pattern "$pat" > "$d/p_on.c" 2>/dev/null
         pcrec_run "$PCREC" --features all -p rx --engine=vm --no-captures \
-                 -fno-length-prune -fno-atomic-discharge \
+                 --harness=no-length-prune --harness=no-atomic-discharge \
                  -o - --pattern "$pat" > "$d/p_off.c" 2>/dev/null
         nd_bytes=$((nd_bytes + 1))
         # TWO AXES ARE NORMALISED AND EXACTLY TWO, and both are things that
@@ -589,8 +589,10 @@ while IFS=$'\t' read -r cls pat; do
         #     because `--engine=vm` asked), so the why reads "--engine=vm";
         #     with it OFF the surviving A_ATOMIC forces it and the why names
         #     the construct. That IS the per-pattern split being observable.
-        #   .flags. The artifact stamps which pcrec_options flags built it, and
-        #     `-fno-atomic-discharge` is one of them (bit 12): 4 vs 4100.
+        #   .flags. The artifact stamps which pcrec_options flags built it; the
+        #     old public flag was one of them (bit 12: 4 vs 4100). Since
+        #     [FLAG-DEMOTE] the denial is an internal key with no bit, so the
+        #     two .flags lines agree and this normalisation is inert.
         #
         # Everything else — every label, every slot, every cut, every capacity
         # — is compared byte for byte. MEASURED before the normalisation
@@ -611,7 +613,7 @@ while IFS=$'\t' read -r cls pat; do
         # present with the cut deleted and absent with it alive.
         #
         # SO THE PRUNE IS REMOVED AT THE SOURCE RATHER THAN SED-ERASED. `p_on`
-        # and `p_off` are both built `-fno-length-prune`, which takes the one
+        # and `p_off` are both built `--harness=no-length-prune`, which takes the one
         # axis the barrier acts on out of the question entirely and leaves
         # §5.4's claim standing EXACTLY where it is still true — MEASURED:
         # byte-identical on every dead-cut pattern once the prune is off.
@@ -646,14 +648,14 @@ while IFS=$'\t' read -r cls pat; do
         if [ "$off_ceil" = '"none"' ] && [ "$on_ceil" != '"none"' ]; then
             nd_barrier=$((nd_barrier + 1))
         else
-            bad "§3 follow barrier: '$pat' — with the cut ALIVE (-fno-atomic-discharge) the follow must not cross it, so the VM artifact must carry NO follow-derived MRL ceiling; got on=$on_ceil off=$off_ceil (want on!=\"none\", off=\"none\")"
+            bad "§3 follow barrier: '$pat' — with the cut ALIVE (--harness=no-atomic-discharge) the follow must not cross it, so the VM artifact must carry NO follow-derived MRL ceiling; got on=$on_ceil off=$off_ceil (want on!=\"none\", off=\"none\")"
         fi
     fi
 done < "$WORKDIR/patlist"
 
 if [ "$nd_ans" -ge 5000 ] && [ "$nd_engine" -ge 8 ] && [ "$nd_bytes" -ge 8 ] \
    && [ "$nd_same" -eq "$nd_bytes" ] && [ "$nd_barrier" -eq "$nd_bytes" ]; then
-    ok "§3 discharge: $nd_ans answer cells identical with and without -fno-atomic-discharge (floor 5000); $nd_engine dead-cut patterns move DFA<->VM as the flag says (floor 8); all $nd_bytes of them emit byte-identical VM code either way with the length prune off on both arms (§5.4 emission-neutrality, isolated at the source by [M6.4.4]); and all $nd_barrier of them show the FOLLOW BARRIER in its direction on the prune-ENABLED build — a follow-derived MRL ceiling with the cut deleted, none with it alive"
+    ok "§3 discharge: $nd_ans answer cells identical with and without --harness=no-atomic-discharge (floor 5000); $nd_engine dead-cut patterns move DFA<->VM as the flag says (floor 8); all $nd_bytes of them emit byte-identical VM code either way with the length prune off on both arms (§5.4 emission-neutrality, isolated at the source by [M6.4.4]); and all $nd_barrier of them show the FOLLOW BARRIER in its direction on the prune-ENABLED build — a follow-derived MRL ceiling with the cut deleted, none with it alive"
 elif [ "$fail" -eq 0 ]; then
     bad "§3 discharge: populations too small — $nd_ans answer cells (floor 5000), $nd_engine engine moves (floor 8), $nd_same/$nd_bytes byte-identical, $nd_barrier/$nd_bytes barrier-directional"
 fi

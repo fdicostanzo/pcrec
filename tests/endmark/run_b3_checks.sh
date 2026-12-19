@@ -5,9 +5,9 @@
 # construction. `make test-endmark`; mech arm `endmark`.
 #
 #   §1 ANSWERS, three arms: tests/endmark/b3_rows.rxt (libpcrec2-generated)
-#      under the default build, `-fno-anchored-dfa` (a `tagged` tie with no
+#      under the default build, `--harness=no-anchored-dfa` (a `tagged` tie with no
 #      anchored machine RELOCATES over the lowered forward machine: S1's cell)
-#      and `-fno-rev-end-onewalk` (the denied form).
+#      and `--harness=no-rev-end-onewalk` (the denied form).
 #   §2 NAMED WITNESSES, one per row and class, the expectation written here
 #      from the design and PCRE2's own priority (never read off the table):
 #      `--emit-facts`' `end_mark` names the form and `mark_prio`.
@@ -18,7 +18,7 @@
 #      it, its `mark_prio`. The population's counts are LITERAL floors
 #      (§R.4.0), re-counted here (K35).
 #   §4 THE GATES per artifact (§R.6.1), each artifact against its own
-#      `-fno-rev-end-onewalk` build (today's text): G1 the tagged reverse
+#      `--harness=no-rev-end-onewalk` build (today's text): G1 the tagged reverse
 #      machine's emitted states <= 2x today's + 1 (two named exemptions), G2
 #      the lowered forward and anchored machines <= 2x today's + 4, G3 the
 #      emitted size <= today's + the PROBE's state growth x today's bytes per
@@ -48,8 +48,10 @@ bad() { echo "FAIL: $1" >&2; fail=$((fail + 1)); }
 
 # The form (and `mark_prio`) one compile chose: `end_mark`'s `form=`/`prio=`
 # parts, `-` where the table was not asked.
+. "$ROOT_DIR/tests/lib/lever_bin.sh"   # [FLAG-DEMOTE] a lever runs on pcrec-harness
 form_of() {   # form_of PCREC FLAGS... -- PATTERN  ->  "FORM PRIO"
     local bin="$1"; shift
+    bin="$(pcrec_lever_bin "$bin" "$@")"
     "$TIMEOUT_BIN" 60 "$bin" --emit-facts --features all "$@" 2>/dev/null \
         | awk -F'\t' '$2 == "end_mark" { f = "-"; p = "-"; n = split($7, a, ",");
                 for (i = 1; i <= n; i++) {
@@ -59,7 +61,7 @@ form_of() {   # form_of PCREC FLAGS... -- PATTERN  ->  "FORM PRIO"
 }
 
 # ---- §1 answers, three arms -------------------------------------------------
-for arm in "" "-fno-anchored-dfa" "-fno-rev-end-onewalk"; do
+for arm in "" "--harness=no-anchored-dfa" "--harness=no-rev-end-onewalk"; do
     RXTFLAGS="$arm" PCREC="$PCREC" PROCS="${PROCS:-4}" TMPDIR="$WORKDIR" \
         "$TIMEOUT_BIN" 600 bash "$ROOT_DIR/tests/harness/run.sh" "$SCRIPT_DIR/b3_rows.rxt" \
         > "$WORKDIR/ans.log" 2>&1
@@ -105,8 +107,8 @@ witness tagged    const0          utf8 -                     '\s+$'
 witness two-seed  -               byte -                     '(?:a|b\n)+$'
 witness two-seed  -               byte -                     'a\n$'
 witness two-seed  -               byte -                     '(?:\n\n|a){0,4}$'
-witness denied    -               byte -fno-rev-end-onewalk  '\s+$'
-witness denied    -               byte -fno-rev-end-onewalk  '\d+$'
+witness denied    -               byte --harness=no-rev-end-onewalk  '\s+$'
+witness denied    -               byte --harness=no-rev-end-onewalk  '\d+$'
 witness -         -               byte -                     '\s\z'
 witness -         -               byte -                     '(?m)\s$'
 
@@ -191,9 +193,11 @@ done
 # holds K = states x classes cells and `<p>_<m>_byte_class` names the class
 # count (its largest entry + 1). The size is `--warn-emit-bytes=1`'s count,
 # the caps' own measure.
-python3 -I - "$PCREC" "$CENSUS" "$WORKDIR" > "$WORKDIR/gates.out" <<'PY'
+# The gates compile under a lever: every compile execs through the lever
+# rule's exec form, tests/lib/pcrec_lever (flagtri2).
+python3 -I - "$PCREC" "$CENSUS" "$WORKDIR" "$ROOT_DIR/tests/lib/pcrec_lever" > "$WORKDIR/gates.out" <<'PY'
 import os, re, subprocess, sys
-pcrec, census, wd = sys.argv[1:4]
+pcrec, census, wd, lever = sys.argv[1:5]
 EXEMPT = {r'[^c]{0,4}?$', r'[^c]{0,4}$'}
 # G3's model prices STATES only; a tagged machine may carry a scan edge per
 # distance state, each with its own 256-byte class table (the emitter keeps
@@ -210,7 +214,7 @@ def unesc(s):
             out.append(s[i]); i += 1
     return ''.join(out)
 def comp(pat, enc, icase, extra):
-    a = [pcrec, '--features', 'all', '-p', 'rx', '-o', os.path.join(wd, 'g.c'), '--warn-emit-bytes=1']
+    a = [lever, pcrec, '--features', 'all', '-p', 'rx', '-o', os.path.join(wd, 'g.c'), '--warn-emit-bytes=1']
     if enc == 'utf8': a += ['-e', 'utf8']
     if icase == '1': a += ['-i']
     r = subprocess.run(a + extra + ['--pattern', pat], capture_output=True, text=True, timeout=120)
@@ -232,7 +236,7 @@ for line in open(census):
     id_, pop, enc, icase, pat, row = v[:6]
     rt, rg, ft, fg, at, ag, rb, fb, ab = v[7:16]
     pat = unesc(pat)
-    d = comp(pat, enc, icase, []); t = comp(pat, enc, icase, ['-fno-rev-end-onewalk'])
+    d = comp(pat, enc, icase, []); t = comp(pat, enc, icase, ['--harness=no-rev-end-onewalk'])
     if not d or not t:
         bad += 1; print('BAD %s: does not compile' % id_); continue
     (dc, db), (tc, tb) = d, t
@@ -260,7 +264,7 @@ for line in open(census):
     # them than the model counts. The size is therefore read with the edge pass denied on BOTH arms
     # (the sizes G3 compares are the machines', the edge tables are the edge census's:
     # run_scan_edge_census.sh).
-    ds, ts = comp(pat, enc, icase, ['-fno-scan-edge']), comp(pat, enc, icase, ['-fno-rev-end-onewalk', '-fno-scan-edge'])
+    ds, ts = comp(pat, enc, icase, ['-fno-scan-edge']), comp(pat, enc, icase, ['--harness=no-rev-end-onewalk', '-fno-scan-edge'])
     if ds and ts: db, tb = ds[1], ts[1]
     grow = 0.0
     for a, b, bps in ((rg, rt, rb), (fg, ft, fb), (ag, at, ab)):

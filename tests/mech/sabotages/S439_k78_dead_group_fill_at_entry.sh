@@ -8,7 +8,7 @@
 # caps[1..NCAPS-1] overwritten, against match_api.md §3.1. Every RETURN value
 # is unchanged and a success still writes every pair, so the corpus is green
 # by construction; the detector is tests/codegen/run_nomatch_caps.sh (the
-# dead-group witnesses' auto, -fno-anchored-dfa and -e utf8 routes, and the
+# dead-group witnesses' auto, --harness=no-anchored-dfa and -e utf8 routes, and the
 # corpus slice's dead-group artifacts).
 SAB_ID="S439-k78-dead-group-fill-at-entry"
 SAB_FILE="src/gen/emit_dfa.c"

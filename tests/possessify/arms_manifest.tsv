@@ -1,8 +1,8 @@
 # tests/possessify/arms_manifest.tsv -- the NAMED FLOOR of run_possdiff.sh's [ART-POSS-ARMS] section
 # (docs/design/poss_arms.md 8.1 item 4). name TAB want-stamp TAB flags ('-' = none) TAB pattern.
 # want = the EXACT RX_VM_POSS_ARMS the armed artifact stamps (0x1 A0, 0x2 A1, 0x4 B) and, read
-# again from --emit-ir, the marked count must move against -fno-poss-ctx-follow iff want&3 and
-# against -fno-poss-bref-first iff want&4. mover/* = 5.2's six default-route movers by pattern;
+# again from --emit-ir, the marked count must move against --harness=no-poss-ctx-follow iff want&3 and
+# against --harness=no-poss-bref-first iff want&4. mover/* = 5.2's six default-route movers by pattern;
 # fire/* = a designed shape per arm; hold/* = the 8.2 sabotage witnesses, which must stay SILENT
 # (the plant is what makes them fire); hold/A4/* = ctx_span.md 4.2.5's `(?m)` cells, an absent-reading
 # row possessify must not narrow (S1156's plant). Adding a row: measure it, then pin what you measured.

@@ -3,10 +3,10 @@
 # Detector: tests/lookaround/run_product_emit.sh (product_edge.rxt's answers and its edge-table REACH; the RESOLVE edge cells).
 # ACTUAL red cells (lane u2e2b6, the planted harness through run_product_emit.sh's RESOLVE cells, ASan+UBSan;
 # the .rxt files' cells were not separately listed): `(?<!ab)c+` "cc"/0 got 1,2 want 0,2; "bcc"/1 got 2,3 want 1,3;
-# -fno-premul-table "c"/0 got - want 0,1; -fno-premul-table "cc"/1 (reach text absent); `(?<!ab)c*\z` ""/0 got - want 0,0.
+# --harness=no-premul-table "c"/0 got - want 0,1; --harness=no-premul-table "cc"/1 (reach text absent); `(?<!ab)c*\z` ""/0 got - want 0,0.
 # Each also loses its `rx_reverse_is_accepting_at_edge[` REACH text (the edge table folded away where it differs).
 # ACTUAL red cells (KEEP=1 plant run, lane land1205c, at e5133ca53; r175b CHECKS-A): prodemit 16 FAIL lines, 14 distinct.
-# RESOLVE cells (no `rx_reverse_is_accepting_at_edge[` in the artifact): `(?<!ab)c+` (2 lines, plus its -fno-premul-table cell, 2 lines)
+# RESOLVE cells (no `rx_reverse_is_accepting_at_edge[` in the artifact): `(?<!ab)c+` (2 lines, plus its --harness=no-premul-table cell, 2 lines)
 # and `(?<!ab)c*\z`. product_edge.rxt: `passed 141 failed 44`, `4 of 13 blocks reach`, and the blocks `(?<!ab)c+`, `(?<!ab)c+\d{4}`,
 # `(?<!ab)c*\z`, `(?<![a-z]{2})\b\w+`, `(?<![a-z]{2})\B\w+`, `(?<!b\n)c*$`, `(?<![\s\S]{2})c+`, `(?<!x{300})c+`, `[ab]+(?<!ab)$` carry no edge table.
 # Read the current figure from a run:

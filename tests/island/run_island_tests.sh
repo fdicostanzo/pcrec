@@ -8,7 +8,7 @@
 #   island.rxt   what each pattern MATCHES, oracle-verified against python3
 #                `re`. BLIND to the island by construction — an alternation
 #                the island takes and the same alternation under
-#                `-fno-alt-island` answer identically, which IS the claim, so
+#                `--harness=no-alt-island` answer identically, which IS the claim, so
 #                a corpus that could tell them apart would be testing the
 #                wrong thing.
 #   this file    that the island FIRED where the stamp says it did, that it
@@ -141,7 +141,7 @@ decline d_cap    '(a)|(b)'            'a capture inside a branch'
 decline d_dot    'a.|bc'              'the dot enumerates 255 words; the size row keeps the chain'
 decline d_anch   '^a|b'               'an assertion in a branch'
 decline d_ci     'cat|dog'            'caseless letters are written two-member classes (D23); the size row keeps the chain' -i
-decline d_flag   'cat|dog|cow'        'the axis denied' -fno-alt-island
+decline d_flag   'cat|dog|cow'        'the axis denied' --harness=no-alt-island
 
 # The NARROW PREFIX-BEARING decline, and it needs BOTH directions asserted
 # because it is the one decline whose condition is a measurement rather than a
@@ -175,22 +175,22 @@ n="$(islands "$WORKDIR/narrow_ok.c")"
 
 # ---------------------------------------------------------------------------
 # 5. THE DECLINED POPULATION IS BYTE-IDENTICAL UNDER THE FLAG. This is what
-# makes `-fno-alt-island` a usable reference rather than a build that differs
-# from itself, and it is the property `PCREC_NO_ALT_ISLAND`'s membership in
+# makes `--harness=no-alt-island` a usable reference rather than a build that differs
+# from itself, and it is the property `PCREC_XKEY(ALT_ISLAND)`'s membership in
 # `emit_info_def`'s `strategy_denials` mask exists to hold — without it the
 # flag moves `rx_info.flags` on every artifact, including ones the predicate
 # cannot act on at all.
 # ---------------------------------------------------------------------------
 for pat in 'a+b' '[ab]p|[bc]x' '(a)|(b)' 'a.|bc'; do
     gen ident_on  "$pat"
-    gen ident_off "$pat" -fno-alt-island
+    gen ident_off "$pat" --harness=no-alt-island
     # The two runs differ only in the -o basename, which the artifact echoes
     # in its own #include line; compare past that one line.
     if diff <(grep -v '^#include "' "$WORKDIR/ident_on.c") \
             <(grep -v '^#include "' "$WORKDIR/ident_off.c") >/dev/null; then
-        ok "declined '$pat' is byte-identical under -fno-alt-island"
+        ok "declined '$pat' is byte-identical under --harness=no-alt-island"
     else
-        bad "declined '$pat' MOVES under -fno-alt-island — the denied build is not a reference"
+        bad "declined '$pat' MOVES under --harness=no-alt-island — the denied build is not a reference"
     fi
 done
 
@@ -203,7 +203,7 @@ done
 # `RX_NSLOTS`, which must be what the same pattern's chain allocates.
 # ---------------------------------------------------------------------------
 gen mask_on  '(?:abcd|abc|ab|a)z'
-gen mask_off '(?:abcd|abc|ab|a)z' -fno-alt-island
+gen mask_off '(?:abcd|abc|ab|a)z' --harness=no-alt-island
 son="$(sed -n 's/^#define RX_NSLOTS \([0-9]*\)$/\1/p' "$WORKDIR/mask_on.c")"
 sof="$(sed -n 's/^#define RX_NSLOTS \([0-9]*\)$/\1/p' "$WORKDIR/mask_off.c")"
 if [ -n "${son:-}" ] && [ "${son:-}" = "${sof:-}" ]; then
@@ -240,7 +240,7 @@ n="$(frameless "$WORKDIR/pfree.c")"
 # derived by `vm_cost`, which is a third reader of the same analysis, so this
 # also catches a cost model that stopped mirroring the emitter.
 gen pbear 'cat|cats|dog|dogs'
-gen pbear_off 'cat|cats|dog|dogs' -fno-alt-island
+gen pbear_off 'cat|cats|dog|dogs' --harness=no-alt-island
 n="$(frameless "$WORKDIR/pbear.c")"
 i="$(islands "$WORKDIR/pbear.c")"
 fc_on="$(grep -oE '\.frame_capacity = [0-9]+' "$WORKDIR/pbear.c" | grep -oE '[0-9]+$')"
@@ -259,7 +259,7 @@ fi
 # RX_VM_FRAMELESS, RX_NSLOTS) are written from `vm_isl_build` — so an emitter
 # that set `nislands` and then fell through to `vm_alt`'s chain would pass all
 # of them. What cannot be faked is the emitted PROGRAM: a taking pattern's
-# region must DIFFER from its own -fno-alt-island region, and a declined one's
+# region must DIFFER from its own --harness=no-alt-island region, and a declined one's
 # must be byte-identical.
 # ---------------------------------------------------------------------------
 # the first region only: the iterator's guarded matcher copy follows (iterfix2)
@@ -267,27 +267,27 @@ region() { sed -n '/^    goto rx_L0;$/,/^rx_accept:/{p;/^rx_accept:/q}' "$1"; }
 
 for pat in 'cat|dog|cow' 'cat|cats|dog|dogs' 'foo|bar' 'thin|think|thinker|thinking'; do
     gen reg_on  "$pat"
-    gen reg_off "$pat" -fno-alt-island
+    gen reg_off "$pat" --harness=no-alt-island
     ion="$(islands "$WORKDIR/reg_on.c")"
     if [ "${ion:-0}" -lt 1 ]; then
         bad "region check: '$pat' was chosen as a TAKING witness and stamps ${ion:-<none>} islands — the witness has stopped witnessing"
     elif diff <(region "$WORKDIR/reg_on.c") <(region "$WORKDIR/reg_off.c") >/dev/null; then
-        bad "region check: '$pat' stamps $ion island(s) and yet its emitted PROGRAM REGION is byte-identical to its own -fno-alt-island build — the stamp is set and no trie was emitted"
+        bad "region check: '$pat' stamps $ion island(s) and yet its emitted PROGRAM REGION is byte-identical to its own --harness=no-alt-island build — the stamp is set and no trie was emitted"
     else
-        ok "taking '$pat': the emitted program region DIFFERS from its own -fno-alt-island build (the stamp is not the only evidence)"
+        ok "taking '$pat': the emitted program region DIFFERS from its own --harness=no-alt-island build (the stamp is not the only evidence)"
     fi
 done
 
 for pat in '[ab]p|[bc]x|[ab]xy' 'a+|b' '(a)|(b)' 'fo|foo'; do
     gen reg_on2  "$pat"
-    gen reg_off2 "$pat" -fno-alt-island
+    gen reg_off2 "$pat" --harness=no-alt-island
     ion="$(islands "$WORKDIR/reg_on2.c")"
     if [ "${ion:-0}" -ne 0 ]; then
         bad "region check: '$pat' was chosen as a DECLINED witness and stamps $ion island(s)"
     elif diff <(region "$WORKDIR/reg_on2.c") <(region "$WORKDIR/reg_off2.c") >/dev/null; then
-        ok "declined '$pat': its program region is byte-identical to its own -fno-alt-island build"
+        ok "declined '$pat': its program region is byte-identical to its own --harness=no-alt-island build"
     else
-        bad "region check: '$pat' stamps NO island and yet its program region MOVES under -fno-alt-island — denying an axis that did not fire must change nothing"
+        bad "region check: '$pat' stamps NO island and yet its program region MOVES under --harness=no-alt-island — denying an axis that did not fire must change nothing"
     fi
 done
 
@@ -297,7 +297,7 @@ done
 # The island shipped a CALLER-OBSERVABLE ACCEPTANCE REGRESSION and no check in
 # this tree could see it: `((?:aa|bb)x10|zzz)` — 96 characters, default flags,
 # default engine — was REFUSED at 897,983 bytes of emitted code against the
-# 500,000 cap, and compiles at 30,179 under `-fno-alt-island`. An optimization
+# 500,000 cap, and compiles at 30,179 under `--harness=no-alt-island`. An optimization
 # axis had made pcrec REJECT a pattern it accepts without it.
 #
 # `make test-axes` cannot see this class: it sweeps the CORPUS, no corpus
@@ -320,9 +320,9 @@ for k in 4 6 8 10 12 14; do
     pat="$(mkpat "$k")"
     on_ok=1; off_ok=1
     pcrec_run "$PCREC" -p rx -o "$WORKDIR/lad_on.c"  --pattern "$pat" >/dev/null 2>&1 || on_ok=0
-    pcrec_run "$PCREC" -p rx -fno-alt-island -o "$WORKDIR/lad_off.c" --pattern "$pat" >/dev/null 2>&1 || off_ok=0
+    pcrec_run "$PCREC" -p rx --harness=no-alt-island -o "$WORKDIR/lad_off.c" --pattern "$pat" >/dev/null 2>&1 || off_ok=0
     if [ "$off_ok" = "1" ] && [ "$on_ok" = "0" ]; then
-        bad "REFUSAL IDENTITY: k=$k is REFUSED with the island and ACCEPTED under -fno-alt-island. An optimization axis must never narrow what pcrec accepts — this is the regression the size rule exists to prevent"
+        bad "REFUSAL IDENTITY: k=$k is REFUSED with the island and ACCEPTED under --harness=no-alt-island. An optimization axis must never narrow what pcrec accepts — this is the regression the size rule exists to prevent"
         refusal_bad=$((refusal_bad + 1))
     fi
 done
@@ -333,7 +333,7 @@ done
 for k in 10 12; do
     pat="$(mkpat "$k")"
     gen lad2_on  "$pat"
-    gen lad2_off "$pat" -fno-alt-island
+    gen lad2_off "$pat" --harness=no-alt-island
     n="$(islands "$WORKDIR/lad2_on.c")"
     # THE DISCRIMINATOR IS THE COUNT, and it is exact rather than a threshold.
     # If the TOP-LEVEL alternation takes the island it subsumes the whole
@@ -410,7 +410,7 @@ for arm in on off; do
     # shared tail, which has no island; the cell is about the island's budget,
     # so both arms compile the words as written.
     fl="-fno-req-byte -fno-altcls-merge -fno-altcls-factor"
-    [ "$arm" = off ] && fl="-fno-alt-island $fl"
+    [ "$arm" = off ] && fl="--harness=no-alt-island $fl"
     d="$WORKDIR/bud_$arm"; mkdir -p "$d"
     # -fno-req-byte: [OPT-REQBYTE] stamps a whole-window memchr for this
     # pattern's one required byte ('q'), absent from every BUDGET_SUBJECTS
@@ -492,7 +492,7 @@ fi
 # THE EXACT STATEMENT IS A RETRY: the size-cap ladder's `drop-islands` row
 # (docs/spec/limits.md §8.4, `fit_rungs[]` in src/core/compile.c) re-emits a
 # refused island-bearing VM attempt with islands denied, which is the
-# caller's own `-fno-alt-island` artifact. The guard stays as a SHORTCUT
+# caller's own `--harness=no-alt-island` artifact. The guard stays as a SHORTCUT
 # that saves the refused attempt where its estimate is right.
 #
 # THE LADDER IS THE WITNESS BECAUSE THE NUMBERS HAVE TO BE NEAR THE CAP.
@@ -537,9 +537,9 @@ for N in 260 300 340; do
     # shellcheck disable=SC2086
     pcrec_run "$PCREC" -p rx --engine=vm $NOOWN -o "$WORKDIR/cap_on.c"  --pattern "$pat" >/dev/null 2>"$WORKDIR/cap_on.err" || on_ok=0
     # shellcheck disable=SC2086
-    pcrec_run "$PCREC" -p rx --engine=vm $NOOWN -fno-alt-island -o "$WORKDIR/cap_off.c" --pattern "$pat" >/dev/null 2>&1 || off_ok=0
+    pcrec_run "$PCREC" -p rx --engine=vm $NOOWN --harness=no-alt-island -o "$WORKDIR/cap_off.c" --pattern "$pat" >/dev/null 2>&1 || off_ok=0
     if [ "$off_ok" = "1" ] && [ "$on_ok" = "0" ]; then
-        bad "CAP GUARD: the N=$N rung is REFUSED with the island and ACCEPTED under -fno-alt-island. Its islands cross PCREC_MAX_VM_EMIT_CODE_BYTES where the chain does not, and neither the guard nor the drop-islands retry caught it (K139)"
+        bad "CAP GUARD: the N=$N rung is REFUSED with the island and ACCEPTED under --harness=no-alt-island. Its islands cross PCREC_MAX_VM_EMIT_CODE_BYTES where the chain does not, and neither the guard nor the drop-islands retry caught it (K139)"
         cap_bad=$((cap_bad + 1))
     elif [ "$on_ok" = "1" ] && [ "$off_ok" = "1" ] &&
          grep -q '^#define RX_VM_ALT_ISLANDS 0$' "$WORKDIR/cap_on.c"; then
@@ -547,11 +547,11 @@ for N in 260 300 340; do
         # retried without islands (the row); either way it IS the chain's.
         # A rung whose islands fit (N=260 since the owner) keeps them.
         # shellcheck disable=SC2086,SC2046
-        if ! pcrec_run "$PCREC" -p rx --engine=vm $NOOWN -fno-alt-island $(chain_extra "$WORKDIR/cap_on.err") \
+        if ! pcrec_run "$PCREC" -p rx --engine=vm $NOOWN --harness=no-alt-island $(chain_extra "$WORKDIR/cap_on.err") \
                  -o "$WORKDIR/cap_off.c" --pattern "$pat" >/dev/null 2>&1 ||
            ! diff <(grep -v '^#include "' "$WORKDIR/cap_on.c") \
                   <(grep -v '^#include "' "$WORKDIR/cap_off.c") >/dev/null; then
-            bad "CAP GUARD: the N=$N rung stamps no island but DIFFERS from its -fno-alt-island artifact. An artifact whose islands were all declined (the guard) or dropped (the drop-islands retry) must be the chain's byte for byte"
+            bad "CAP GUARD: the N=$N rung stamps no island but DIFFERS from its --harness=no-alt-island artifact. An artifact whose islands were all declined (the guard) or dropped (the drop-islands retry) must be the chain's byte for byte"
             cap_bad=$((cap_bad + 1))
         fi
     fi
@@ -563,7 +563,7 @@ done
 # refused (518,578 code bytes, measured) where the chain fits (444,706), the
 # guard's estimate letting the island through. Asserted from the artifact and
 # the stderr note, never from the guard: the compile succeeds, the note names
-# the islands, the artifact stamps no island and equals `-fno-alt-island`'s.
+# the islands, the artifact stamps no island and equals `--harness=no-alt-island`'s.
 # Deleting the row (the K139 plant) refuses this pattern.
 randwit() {   # randwit <N> -- N random eight-letter words, seeded by N
     python3 -c '
@@ -580,11 +580,11 @@ elif ! grep -q "dropped the VM's alternation islands" "$WORKDIR/rr_on.err"; then
 elif ! grep -q '^#define RX_VM_ALT_ISLANDS 0$' "$WORKDIR/rr_on.c"; then
     bad "RETRY: after the drop-islands note the artifact still stamps an island"
 # shellcheck disable=SC2046
-elif ! pcrec_run "$PCREC" -p rx --engine=vm -fno-alt-island $(chain_extra "$WORKDIR/rr_on.err") -o "$WORKDIR/rr_off.c" --pattern "$pat" >/dev/null 2>&1 ||
+elif ! pcrec_run "$PCREC" -p rx --engine=vm --harness=no-alt-island $(chain_extra "$WORKDIR/rr_on.err") -o "$WORKDIR/rr_off.c" --pattern "$pat" >/dev/null 2>&1 ||
      ! diff <(grep -v '^#include "' "$WORKDIR/rr_on.c") <(grep -v '^#include "' "$WORKDIR/rr_off.c") >/dev/null; then
-    bad "RETRY: the drop-islands artifact differs from the caller's own -fno-alt-island one (or that build refused)"
+    bad "RETRY: the drop-islands artifact differs from the caller's own --harness=no-alt-island one (or that build refused)"
 else
-    ok "the drop-islands retry fires at the default flags: the 1,000-word random set's island attempt is refused on the cap and the shipped artifact is -fno-alt-island's byte for byte, with its stderr note"
+    ok "the drop-islands retry fires at the default flags: the 1,000-word random set's island attempt is refused on the cap and the shipped artifact is --harness=no-alt-island's byte for byte, with its stderr note"
 fi
 
 # The retry must not cost an island that FITS: the dense sets (every 5-letter

@@ -19,7 +19,7 @@ is no module gate to open. It gets its own directory for the reason
   entire claim. Every expectation was produced by BOTH oracles (python3 `re` and
   libpcre2) and agreed — 0 disagreements over the whole file.
 - **`run_rungdiff.sh`** — the row's PRIMARY instrument (§5.1). Same pattern
-  compiled twice, once with the rung and once with `-fno-revdet`, both artifacts
+  compiled twice, once with the rung and once with `--harness=no-revdet`, both artifacts
   linked into ONE translation unit, and every subject compared at every start
   position on the span, EVERY capture slot and the FAILURE SURFACE. Denying the
   rung drops the quantifier to the frames rung, which for a bounded repeat is

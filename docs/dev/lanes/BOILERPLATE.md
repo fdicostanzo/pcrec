@@ -148,6 +148,10 @@ must stop early, put `STATE: stopped` in the report (a committed one) and run
 lanecheck: rc=2 is the honest stop, not a pass.
 
 ## Delivery bar
+
+A lane whose change moves an anchor a summary in `docs/summary/` cites (a plan row, a D entry, a spec §, a cited
+file) runs `python3 -I scripts/summary_lint.py --drift` before delivery and updates each summary it drifted
+(re-read, edit, bump `verified:`). Drift a lane did not cause is not its to fix; name it in the report.
 Branch lane/<lane>, committed, report committed, targeted validation run
 with numbers in the handback. RE-PIN EVERY MANIFEST/COUNT/PIN YOUR CHANGE
 MOVES in the same delivery (readers found by grep) — post-merge manager

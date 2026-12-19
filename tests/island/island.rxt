@@ -5,7 +5,7 @@
 # against the pattern text -- WHAT each pattern matches, never whether the
 # island fired on it. That is deliberate and it is the whole point of the
 # axis: an alternation the island takes and the same alternation under
-# `-fno-alt-island` must answer identically, so a corpus that could tell them
+# `--harness=no-alt-island` must answer identically, so a corpus that could tell them
 # apart would be testing the wrong thing. `make test-axes` sweeps the flag
 # over this file along with every other; tests/island/run_island_tests.sh is
 # what actually SEES the island fire.

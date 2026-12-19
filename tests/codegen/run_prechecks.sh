@@ -212,20 +212,20 @@ abc%%unanchored
 ^a|b%%unanchored
 ROWS
 
-# §1.2 — THE DENIAL LEAVES NO TRACE. `-fno-vm-anchor-bound` must produce the
+# §1.2 — THE DENIAL LEAVES NO TRACE. `--harness=no-vm-anchor-bound` must produce the
 # artifact an unanchored pattern would have produced, not a third shape:
 # that is what makes `make test-axes`' own sweep of this bit a control.
-if emit "$WORKDIR/s1_deny.c" '^abc' --engine=vm -fno-vm-anchor-bound; then
+if emit "$WORKDIR/s1_deny.c" '^abc' --engine=vm --harness=no-vm-anchor-bound; then
     got="$(stamp "$WORKDIR/s1_deny.c" VM_START)"
     if [ "$got" = "unanchored" ] \
        && grep -q 'if (attempt_position >= subject_length) return 0;' "$WORKDIR/s1_deny.c" \
        && ! grep -q 'const size_t attempt_max = search_from;' "$WORKDIR/s1_deny.c"; then   # re-aimed, lane minw: the width stop may declare attempt_max
-        ok "[1.2] -fno-vm-anchor-bound: ^abc stamps \"unanchored\" and emits the unbounded loop"
+        ok "[1.2] --harness=no-vm-anchor-bound: ^abc stamps \"unanchored\" and emits the unbounded loop"
     else
-        bad "[1.2] -fno-vm-anchor-bound: ^abc stamps \"${got:-<absent>}\" / bound text still present"
+        bad "[1.2] --harness=no-vm-anchor-bound: ^abc stamps \"${got:-<absent>}\" / bound text still present"
     fi
 else
-    bad "[1.2] -fno-vm-anchor-bound: ^abc refused"
+    bad "[1.2] --harness=no-vm-anchor-bound: ^abc refused"
 fi
 
 # §1.3 — THE AGREEMENT WITH THE OTHER ENGINE, read off both artifacts'
@@ -254,7 +254,7 @@ done
 # deleted emitter line and a lever that stopped reaching it both go red.
 # Sites: the VM entry check and the VM attempt loop's bound (`a(b|c)+d`, W=3),
 # and the DFA front check and `pf_close`'s block check (`cat|dog|...`, W=3).
-HBIN="${PCREC_HARNESS:-$ROOT_DIR/build/pcrec-harness}"   # the built harness beside the compiler under test
+HBIN="${PCREC_HARNESS:-$(dirname "${PCREC:-$ROOT_DIR/build/pcrec}")/pcrec-harness}"   # the built harness beside the compiler under test
 if [ ! -x "$HBIN" ]; then
     bad "[1.3b] no pcrec-harness at $HBIN -- run \`make\` first"
 else
@@ -370,17 +370,17 @@ ROWS
 # pattern is the empty engine (stamp "none"); `abc(?=\n)$` is the same
 # zero-width-lookahead witness that CAN match ("abc\n"), window 4 unchanged.
 
-# §2.2 — THE DENIAL LEAVES NO TRACE, `-fno-end-window` on a witness that
+# §2.2 — THE DENIAL LEAVES NO TRACE, `--harness=no-end-window` on a witness that
 # otherwise carries a bound.
-if emit "$WORKDIR/s2_deny.c" 'abc$' -fno-end-window; then
+if emit "$WORKDIR/s2_deny.c" 'abc$' --harness=no-end-window; then
     got="$(stamp "$WORKDIR/s2_deny.c" END_WINDOW)"
     if [ "$got" = "none" ] && ! grep -q 'search_from = subject_length - ' "$WORKDIR/s2_deny.c"; then
-        ok "[2.2] -fno-end-window: abc\$ stamps \"none\" and emits no clamp"
+        ok "[2.2] --harness=no-end-window: abc\$ stamps \"none\" and emits no clamp"
     else
-        bad "[2.2] -fno-end-window: abc\$ stamps \"${got:-<absent>}\" / clamp text still present"
+        bad "[2.2] --harness=no-end-window: abc\$ stamps \"${got:-<absent>}\" / clamp text still present"
     fi
 else
-    bad "[2.2] -fno-end-window: abc\$ refused"
+    bad "[2.2] --harness=no-end-window: abc\$ refused"
 fi
 
 # §2.3 — BOTH ENGINES CARRY IT, which is the half a DFA-only sweep would
@@ -855,11 +855,11 @@ while IFS='%' read -r pat _sep run len idx off; do
     # and its pre-check elided (tuning.md §2.29/§2.30); `-fno-offset-skip`
     # removes both S1 row families and restores the run check this section
     # reads the text of. The VM route (§4.6) needs no flag.
-    # [OPT-LITSCAN] S4 C1: `-fno-run-overlap` keeps the run compare on its
+    # [OPT-LITSCAN] S4 C1: `--harness=no-run-overlap` keeps the run compare on its
     # `memcmp` row, so this arm reads the pre-check's LOOP text it was written
     # for; the `overlap` row's spelling of these same four runs is pinned by
     # run_codegen_tests.sh's [OPT-LITSCAN S4] block.
-    if ! emit "$a" "$pat" -fno-offset-skip -fno-run-overlap; then bad "[4.1] $pat: refused"; continue; fi
+    if ! emit "$a" "$pat" -fno-offset-skip --harness=no-run-overlap; then bad "[4.1] $pat: refused"; continue; fi
     # `run` is the run as the emitted STRING LITERAL reads it (escapes and all),
     # so its length in bytes is not its length in characters: `len` is the
     # compare's own third argument and is spelled per row rather than counted.
@@ -1536,7 +1536,7 @@ done <<'ROWS'
 (x?)([a-z]+)+Z.@\1%-e byte%64%K65's witness under byte: the prior picks Z (90), so @ (64) is the rest
 (x?)([a-z]+)+Z.@\1%-e utf8%90%the same under utf8: the rightmost fallback picks @ (64), so Z (90) is the rest
 (x?)([a-z]+)+Z.@#\1%-e byte%none%the RUN form: the run @# (64 35) is tested whole and Z (90), rarer than its scan byte, LEADS it ([K82] set-leads, §5.11), so no member is left
-(x?)([a-z]+)+Z.@#\1%-e byte -fno-req-set-lead%90%the same with the lead denied: Z (90) alone is the rest
+(x?)([a-z]+)+Z.@#\1%-e byte --memfn=no-pres-set-lead%90%the same with the lead denied: Z (90) alone is the rest
 [a-z]+Z.@%--engine=vm -e byte%64%a FRAMELESS unanchored forced-VM program: linear per attempt but retried at every start, so its give-up (work, on ~200 KB) followed the pick too
 (Z)\1%-e byte%none%a one-member set: the pick IS the set, nothing is left to emit
 (x?)([a-z]+)+Z.@%-e byte%none%no backreference: an exact hybrid DFA scans in front, so the pick alone suffices
@@ -1579,10 +1579,10 @@ while IFS='%' read -r pat flags want wantrq why; do
     [ -n "$pat" ] || continue
     a="$WORKDIR/s59_$RANDOM$RANDOM.c"
     # shellcheck disable=SC2086  # $flags is a word list on purpose
-    # [OPT-LITSCAN] S4 C1: `-fno-run-overlap`, so a 10-byte whole run reads as
+    # [OPT-LITSCAN] S4 C1: `--harness=no-run-overlap`, so a 10-byte whole run reads as
     # the `memcmp` this arm extracts it from (its `overlap` spelling is the
     # run compare's own check, run_codegen_tests.sh [OPT-LITSCAN S4]).
-    if ! emit "$a" "$pat" $flags -fno-run-overlap; then bad "[5.9] $pat [$flags]: refused"; continue; fi
+    if ! emit "$a" "$pat" $flags --harness=no-run-overlap; then bad "[5.9] $pat [$flags]: refused"; continue; fi
     got="$(wholerun "$a")"; got="${got:-none}"
     gotrq="$(rqset "$a")"; gotrq="${gotrq:-none}"
     [ "$got" = "$want" ] && [ "$gotrq" = "$wantrq" ] \
@@ -1592,7 +1592,7 @@ done <<'ROWS'
 (x?)([a-z]+)+.eeeeeeee~#~#~#~#\1%-e byte%eeeeeeee~#~#~#~# 16%none%K66's witness under byte: the window is ~#~#~#~#, the run is 16 bytes, and every set byte is in it
 (x?)([a-z]+)+.eeeeeeee~#~#~#~#\1%-e utf8%eeeeeeee~#~#~#~# 16%none%the same under utf8: both encodings compare the same run
 (x?)([a-z]+)+Q.abcdefghij\1%-e byte%abcdefghij 10%none%a 10-byte run beside a set member outside it: Q (81) is rarer than the run's scan byte, so it LEADS ([K82] set-leads) and nothing is left; never the two run bytes outside the window
-(x?)([a-z]+)+Q.abcdefghij\1%-e byte -fno-req-set-lead%abcdefghij 10%81%the same with the lead denied: the rest is Q (81) alone
+(x?)([a-z]+)+Q.abcdefghij\1%-e byte --memfn=no-pres-set-lead%abcdefghij 10%81%the same with the lead denied: the rest is Q (81) alone
 (x?)([a-z]+)+abcdefgh\1%-e byte%none%none%a run of exactly 8: the window IS the run, nothing more is emitted
 (x?)([a-z]+)+eeeeeeee~#~#~#~#%-e byte%none%none%no backreference: an exact hybrid DFA scans in front, so the window alone suffices
 (x?)([a-z]+)+eeeeeeee~#~#~#~#\1%-e byte -fno-req-run%none%35, 101%-fno-req-run: no run at all, so the one-byte pick (126) and the K65 rest (# and e) stand
@@ -1700,7 +1700,7 @@ while IFS='%' read -r pat flags wantlead wantrun why; do
 done <<'ROWS'
 (?:user|USER)[ \t]*=%%61%55534552@0/dfdfdfdf%userpass's shape: '=' (3323 ppm) is rarer than the scan pair u/U, so it leads (k82diag twin T1)
 (?:user|USER)[ \t]*=%--engine=vm%61%55534552@0/dfdfdfdf%the same on the VM route
-(?:user|USER)[ \t]*=%-fno-req-set-lead%-%55534552@0/dfdfdfdf%the deny: the run search alone, the abi-59 program
+(?:user|USER)[ \t]*=%--memfn=no-pres-set-lead%-%55534552@0/dfdfdfdf%the deny: the run search alone, the abi-59 program
 cat.+sate%%99%73617465@0%an EXACT run under the byte-rate: c (18442) is rarer than the scan byte s (42034), so the row is not caseless-only (cat\s+sat no longer serves: its two 3-byte runs tie, and the run choice takes the rarer cat, review r5; [RUN-POS-SET] S2 re-aim from cat\s+sate, whose \s became a run position, [09-0d20]sate)
 (?i:xqz).+e%%-%58515a@2/dfdfdf%the rate decides, not the shape: e (84235) is commoner than the z/Z pair (548), so the run stays alone ([RUN-POS-SET] S2 re-aim from \d+, now a run position)
 (?i)union.*?select%%-%*%an empty necessary set: nothing can lead (union-select keeps its win)
@@ -2166,6 +2166,10 @@ a="$WORKDIR/s512_q.c"; emit "$a" '(?>a|ab)c'
 # OF THE THREE BATCH-1 DENY BITS
 # =========================================================================
 #
+# [FLAG-DEMOTE] note: the three denials are now internal keys (test-only
+# `--harness=no-<axis>` levers of pcrec-harness, no bit), so the section runs
+# the levers; the freed-bit half of the class (a bit with no key is ignored at
+# intake) is tests/core/features_opt_check.c's, guarded by sabotage S295.
 # K68 (docs/dev/known_issues.md): PCREC_NO_VM_ANCHOR_BOUND/PCREC_NO_END_WINDOW/
 # PCREC_NO_REQ_BYTE (bits 28-30) shipped OUTSIDE emit_info_def's
 # strategy_denials mask, so each moved five bytes of rx_info.flags on EVERY
@@ -2192,7 +2196,7 @@ while IFS='%' read -r pat extra why; do
     # shellcheck disable=SC2086  # $extra is a word list on purpose
     if ! emit "$base" "$pat" $extra; then bad "[6] $pat [$extra]: baseline refused"; continue; fi
     fb="$(flags_of "$base")"
-    for deny in -fno-vm-anchor-bound -fno-end-window -fno-req-byte; do
+    for deny in --harness=no-vm-anchor-bound --harness=no-end-window -fno-req-byte; do
         d="$WORKDIR/s6_deny_$RANDOM$RANDOM.c"
         # shellcheck disable=SC2086
         if ! emit "$d" "$pat" $extra "$deny"; then bad "[6] $pat [$extra $deny]: refused"; continue; fi
@@ -2226,14 +2230,18 @@ ROWS
 # and the KEPT set doubles as the positive control: each kept flag must MOVE
 # .flags where it is kept, so a comparison that could not see a move reads red
 # rather than green.
+# [FLAG-DEMOTE] (flag_demote_map.md 6.1) the population is `-f` cells AND the
+# demoted axes' `--harness=no-` lever cells (run on pcrec-harness): a
+# demotion moves a spelling between the two families, never out of the sweep,
+# so the floor counts both (51 = 49 + 2 at C1).
 REG_FLAGS="$(pcrec_run "$PCREC" --list-axes 2>/dev/null | grep -v '^#' | awk -F'\t' '$11 != "" {print $11}' \
-             | sed 's# / #\n#g; s#|#\n#g' | grep '^-f' | LC_ALL=C sort -u)"
+             | sed 's# / #\n#g; s#|#\n#g' | grep -E '^(-f|--harness=no-)' | LC_ALL=C sort -u)"
 n_reg=$(printf '%s\n' "$REG_FLAGS" | grep -c .)
 [ "$n_reg" -ge 40 ] \
-    && ok "[6b] the registry names $n_reg -f spellings (floor 40)" \
-    || bad "[6b] the registry names only $n_reg -f spellings (floor 40) -- the population this arm sweeps has shrunk or its extraction broke"
+    && ok "[6b] the registry names $n_reg -f / lever spellings (floor 40)" \
+    || bad "[6b] the registry names only $n_reg -f / lever spellings (floor 40) -- the population this arm sweeps has shrunk or its extraction broke"
 # kept regardless of encoding / kept only off `byte`
-KEPT_ALWAYS=" -fno-atomic-discharge -fno-splice-calls -fno-poss-ctx-follow "
+KEPT_ALWAYS=" -fno-splice-calls "   # [FLAG-DEMOTE] R3: the other two engine-selecting denials are internal keys (no bit)
 KEPT_NONBYTE=" -fno-startpos-guard -fstartpos-guard=align -futf-check "
 # Two witnesses: `abc` (no flag can act on it) and a captured hybrid
 # `(a|b)*c(d)` where several can. `-fprefilter` is DO-OR-DIE (it refuses a
@@ -2247,7 +2255,9 @@ for enc in byte utf8; do
     moved=0; held=0; kept_seen=0
     for f in $REG_FLAGS; do
         d="$WORKDIR/s6b_deny_${enc}_$RANDOM.c"
-        if ! emit "$d" "$w" -e "$enc" "$f"; then
+        # a lever cell runs on pcrec-harness: pcrec_run's lever rule
+        emit "$d" "$w" -e "$enc" "$f"
+        if [ $? -ne 0 ]; then
             [ "$f" = -fprefilter ] && [ "$w" = abc ] && continue
             bad "[6b] $w -e $enc $f: refused"; continue
         fi

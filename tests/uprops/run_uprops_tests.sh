@@ -187,18 +187,18 @@ done
 # code-point space of its emitted artifact, append `NAME lo-hi ...` to <outfile>.
 sweep_names() {
     local enc="$1" out="$2" n extra="" maxcp; shift 2
-    # `-fno-premul-table` is an ANSWER-IDENTICAL axis (D82, and
+    # `--harness=no-premul-table` is an ANSWER-IDENTICAL axis (D82, and
     # `make test-axes` is what holds it to that), taken here because several
     # properties exceed D84's emitted-source cap under `utf8` at default
     # axes (see the lane report's size census).  Using it keeps the
     # differential's POPULATION the whole shipped set rather than the subset
     # that happens to fit: a property nobody can compile is a size finding,
     # not a reason to stop checking what it matches.
-    [ "$enc" = "utf8" ] && extra="-fno-premul-table"
+    [ "$enc" = "utf8" ] && extra="--harness=no-premul-table"
     maxcp=0xFF; [ "$enc" = "utf8" ] && maxcp=0x10FFFF
     : > "$out"
     for n in "$@"; do
-        if ! "$TIMEOUT_BIN" 60 "$PCREC" --features unicode-props -e "$enc" $extra \
+        if ! pcrec_run "$PCREC" --features unicode-props -e "$enc" $extra \
                 -p rx -o "$WORKDIR/g.c" --pattern "\\p{$n}" >/dev/null 2>&1; then
             bad "$enc: \\p{$n} does not compile (the differential cannot run on it)"
             continue
@@ -238,7 +238,7 @@ else
     pin=$("$WORKDIR/ucd_dump" --version)
     echo "  oracle: libpcre2 $lib_ver, Unicode $uni_ver; pcrec pinned at Unicode $pin"
     for enc in ${ENC:-byte utf8}; do
-        # `-fno-premul-table` is an ANSWER-IDENTICAL axis (D82, and
+        # `--harness=no-premul-table` is an ANSWER-IDENTICAL axis (D82, and
         # `make test-axes` is what holds it to that), taken here because five
         # of the 44 properties exceed D84's emitted-source cap under `utf8` at
         # default axes — see the lane report's size census. Using it keeps the
@@ -288,8 +288,8 @@ echo "== §4 the oracle-free semantic invariants =="
 # consulted, so no Unicode version can weaken them.
 sweep_one() {   # sweep_one <enc> <pattern> <outfile>
     local enc="$1" pat="$2" out="$3" extra="" maxcp=0xFF
-    [ "$enc" = "utf8" ] && { extra="-fno-premul-table"; maxcp=0x10FFFF; }
-    "$TIMEOUT_BIN" 60 "$PCREC" --features unicode-props -e "$enc" $extra \
+    [ "$enc" = "utf8" ] && { extra="--harness=no-premul-table"; maxcp=0x10FFFF; }
+    pcrec_run "$PCREC" --features unicode-props -e "$enc" $extra \
         -p rx -o "$WORKDIR/inv.c" --pattern "$pat" >/dev/null 2>&1 || return 1
     gen_cc "uprops inv $enc $pat" "$CC" -O1 -std=gnu11 -I "$WORKDIR" \
         -DUPROPS_ARTIFACT='"inv.c"' -DUPROPS_MAXCP=$maxcp \
@@ -301,8 +301,8 @@ sweep_one() {   # sweep_one <enc> <pattern> <outfile>
 # make a red cell here ambiguous between the two.
 sweep_one_i() { # sweep_one_i <enc> <pattern> <outfile>
     local enc="$1" pat="$2" out="$3" extra="" maxcp=0xFF
-    [ "$enc" = "utf8" ] && { extra="-fno-premul-table"; maxcp=0x10FFFF; }
-    "$TIMEOUT_BIN" 60 "$PCREC" --features unicode-props -i -e "$enc" $extra \
+    [ "$enc" = "utf8" ] && { extra="--harness=no-premul-table"; maxcp=0x10FFFF; }
+    pcrec_run "$PCREC" --features unicode-props -i -e "$enc" $extra \
         -p rx -o "$WORKDIR/inv.c" --pattern "$pat" >/dev/null 2>&1 || return 1
     gen_cc "uprops inv -i $enc $pat" "$CC" -O1 -std=gnu11 -I "$WORKDIR" \
         -DUPROPS_ARTIFACT='"inv.c"' -DUPROPS_MAXCP=$maxcp \
@@ -394,7 +394,7 @@ echo "== §5 the size-cap ladder's last rung ([PF-DROP], D135) =="
 # [START-LANDING] (lane slbuild, 2026-10-10): the witness takes the `landing`
 # start by default and then fits with its prefilter (a FIT mover), so the
 # compile denies that row to keep reaching the rung whose artifact this
-# section sweeps; `-fno-start-landing` is masked and moves no answer.
+# section sweeps; `--harness=no-start-landing` is masked and moves no answer.
 # RE-AIMED 2026-11-06 (lane altfix): [RUN-POS-SET] stage 1 shrank
 # `(\p{Xwd})`'s tables (933,498 B), so it fits with its prefilter and no
 # longer reaches the rung. `(\p{Xwd}|\p{Nd}x|\p{Sc}y)` does (hybrid
@@ -408,7 +408,7 @@ case " ${ENC:-byte utf8} " in
   *) echo "SKIP: uprops §5: ENC excludes utf8 (make test-uprops-utf8 runs it)"; wit="" ;;
 esac
 if [ -z "$wit" ]; then :
-elif "$TIMEOUT_BIN" 60 "$PCREC" -e utf8 -fno-start-landing -p rx -o "$WORKDIR/pd/pd.c" \
+elif pcrec_run "$PCREC" -e utf8 --harness=no-start-landing -p rx -o "$WORKDIR/pd/pd.c" \
         --pattern "$wit" 2>"$WORKDIR/pd.err"; then
     ok "utf8: $wit compiles at default axes (the prefilter-drop rung rescued it)"
     # WHAT IT MATCHES: the whole code-point space, against the plain

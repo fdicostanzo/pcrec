@@ -26,7 +26,9 @@
 # item 1) is each slot's selection control.
 #
 # THE POPULATION IS COUNTED (K35). Every row identity in the table's own
-# source (`.c = { "<identity>"` inside `static const CandRow cand_rows[]`)
+# source (`.c = { "<identity>"`, or the designated `.c = { .name =
+# "<identity>"` a row with an internal deny key takes, inside `static const
+# CandRow cand_rows[]`)
 # must have a witness line, and the table must have at least one row.
 #
 # A ROW WITH NO PRODUCER YET ([RUN-POS-SET] stage 3, lane rps3c): a row the
@@ -120,7 +122,7 @@ nharness=0
 
 # The table's row identities, read off its source text.
 rows="$(awk '/^static const CandRow cand_rows\[\] = \{/{f=1;next} f&&/^\};/{f=0} f' "$EMIT" \
-        | grep -oE '\.c = \{ "[^"]+"' | sed 's/.*"\([^"]*\)"/\1/' | sort -u)"
+        | grep -oE '\.c = \{ (\.name = )?"[^"]+"' | sed 's/.*"\([^"]*\)"/\1/' | sort -u)"
 nrows=$(printf '%s\n' "$rows" | grep -c . || true)
 if [ "$nrows" -ge 1 ]; then ok "[cand-oracle-population] cand_rows[] has $nrows row identities"
 else bad "[cand-oracle-population] no row identity read from cand_rows[] (table moved or renamed?)"; fi
@@ -185,10 +187,22 @@ done < "$WIT"
 # row only the lever routes that a default build reached would be shipped.
 # The population is counted (K35): at least one harness witness exists, and
 # every harness witness is checked.
+#
+# A HARNESS-ONLY ROW is a row whose EVERY witness carries a `--harness=`
+# option: a row some lever-free witness reaches is a shipped row however a
+# lever also reaches it. Since [FLAG-DEMOTE] (D195) a `--harness=no-<axis>`
+# DENY is spelled like a routing lever, and a deny steers a compile to a row
+# the default also reaches (`verify-at` on \s+$ under no-rev-end-onewalk):
+# that is not a shipped harness-only row, so the population is chosen by the
+# rows' witnesses, never by the option's spelling (flagtri2).
+pubrows="$(grep -v '^#' "$WIT" | awk -F'\t' 'NF>=3 && (" " $2 " ") !~ / --harness=/ {print $1}' | sort -u)"
+nhonly=0
 nshipped=0
 while IFS=$'\t' read -r row flags pat; do
     case "$row" in ''|'#'*) continue ;; esac
     case " $flags " in *" --harness="*) ;; *) continue ;; esac
+    printf '%s\n' "$pubrows" | grep -qxF "$row" && continue
+    nhonly=$((nhonly + 1))
     fl=(); read -r -a all <<< "$flags"
     for o in "${all[@]}"; do case "$o" in --harness=*) ;; *) fl+=("$o") ;; esac; done
     nshipped=$((nshipped + 1))
@@ -202,14 +216,14 @@ while IFS=$'\t' read -r row flags pat; do
         ok "[cand-oracle-shipped] the shipped compiler declines '$row' on $pat"
     fi
 done < "$WIT"
-if [ "$nharness" -eq 0 ] && [ "$nshipped" -eq 0 ]; then
+if [ "$nhonly" -eq 0 ] && [ "$nshipped" -eq 0 ]; then
     # D172 S3 routed `cover`, the one row only the lever routed, by default: no
     # harness-only row exists, so this check has no population. Said so, never
     # scored as a pass; it bites again when a lever routes a row of its own.
     echo "UNREACHED: [cand-oracle-shipped] no harness-only row exists (cover ships since D172 S3)"
-elif [ "$nshipped" -ge 1 ] && [ "$nshipped" -eq "$nharness" ]; then
-    ok "[cand-oracle-shipped] $nshipped harness witnesses, each also compiled without the lever"
-else bad "[cand-oracle-shipped] $nharness harness witnesses reached, $nshipped checked without the lever"; fi
+elif [ "$nshipped" -ge 1 ] && [ "$nshipped" -eq "$nhonly" ]; then
+    ok "[cand-oracle-shipped] $nshipped harness-only-row witnesses (of $nharness lever witnesses), each also compiled without the lever"
+else bad "[cand-oracle-shipped] $nhonly harness-only-row witnesses, $nshipped checked without the lever"; fi
 
 # [OPT-REVEND] L0 THE BOUNDARY PROJECTION (locate_finish.md §1.2, LR-S2): a
 # hybrid whose prefilter's language is the pattern's records `BOUNDARY vm

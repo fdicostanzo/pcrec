@@ -86,7 +86,7 @@ if [ -z "$REF_SRCS" ]; then
 fi
 # shellcheck disable=SC2086
 if ! $CC -O0 -std=gnu11 -Wall -Wextra -I"$ROOT_DIR/lib" -I"$ROOT_DIR/src" \
-        -DPCREC_NO_WORDCTX $SANFLAGS \
+        -DPCREC_NO_WORDCTX -DPCREC_HARNESS $SANFLAGS \
         -o "$REF" "$ROOT_DIR"/cli/main.c $REF_SRCS \
         2>"$WORKDIR/refbuild.log"; then
     echo "FAIL: could not build the -DPCREC_NO_WORDCTX reference compiler:" >&2
@@ -110,12 +110,14 @@ fi
 # is now a CONTEXT NODE on the very class axis this knob removes, so a
 # `\b`-free pattern like `(?=a)b` would read as "paying for the word context"
 # here when what it pays for is its own lookaround's set. The gate is about
-# `\b`'s axis; under `-fno-ctx-node` every such lookaround is its pre-U2 VM
+# `\b`'s axis; under `--harness=no-ctx-node` every such lookaround is its pre-U2 VM
 # sub-match in both builds, and `\b` still builds the node, so the positive
-# control below is unchanged. T3's own identity is tests/ucp/
+# control below is unchanged. The ctx-node denial is a test-only lever
+# ([FLAG-DEMOTE]), so the reference is a harness build (-DPCREC_HARNESS)
+# and gen_a's pcrec_run runs the subject's pcrec-harness. T3's own identity is tests/ucp/
 # run_ctxnode_tests.sh's (the corpus both ways, and the route manifest).
-gen_a() { pcrec_run "$PCREC" --features all -fno-ctx-node -p rx ${2:+"$2"} -o - --pattern "$1" 2>/dev/null; }
-gen_b() { "$REF"   --features all -fno-ctx-node -p rx ${2:+"$2"} -o - --pattern "$1" 2>/dev/null; }
+gen_a() { pcrec_run "$PCREC" --features all --harness=no-ctx-node -p rx ${2:+"$2"} -o - --pattern "$1" 2>/dev/null; }
+gen_b() { "$REF"   --features all --harness=no-ctx-node -p rx ${2:+"$2"} -o - --pattern "$1" 2>/dev/null; }
 
 # ---- the corpus ----------------------------------------------------------
 # Every `pattern` line from every .rxt under tests/, known_fail included: a

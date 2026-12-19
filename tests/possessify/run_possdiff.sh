@@ -4,7 +4,7 @@
 # requirement).
 #
 # For each pattern it compiles TWO artifacts from the same pattern text — one
-# with the possessification rewrite, one with `-fno-possessify` — links both
+# with the possessification rewrite, one with `--harness=no-possessify` — links both
 # into one driver, and sweeps subjects comparing the span, every capture slot
 # and the failure surface. The denied build is the shipped semantics, so any
 # disagreement is a bug by construction. See possdiff_driver.c's header.
@@ -178,7 +178,7 @@ one_pattern() {
         skipped=$((skipped + 1))
         return 0                       # a pattern pcrec refuses is not a cell
     fi
-    if ! pcrec_run "$PCREC" -p pb --engine=vm -fno-possessify $feat_args $flag_args -o "$d/pb.c" --pattern "$pat" \
+    if ! pcrec_run "$PCREC" -p pb --engine=vm --harness=no-possessify $feat_args $flag_args -o "$d/pb.c" --pattern "$pat" \
             >/dev/null 2>"$d/err_b"; then
         bad "'$pat': the possessified build compiled and the DENIED one did not"
         return 0
@@ -212,7 +212,7 @@ one_pattern() {
         exit 1
     fi
     if [ $(( 0x$pb_strats & 0x$pb_poss )) -ne 0 ]; then
-        bad "'$pat': -fno-possessify was passed and the artifact still stamps POSSESSIVE (D47.3 do-or-die)"
+        bad "'$pat': --harness=no-possessify was passed and the artifact still stamps POSSESSIVE (D47.3 do-or-die)"
         return 0
     fi
 
@@ -367,7 +367,7 @@ ir_marked() {
 # while every arm is dead. Each row names a pattern, the exact arm stamp its
 # armed artifact must carry (bit 0x1 A0, 0x2 A1, 0x4 B; 0 = a witness that
 # must NOT fire), and the marked-count movement against each deny flag:
-# armed > -fno-poss-ctx-follow iff want & 3, armed > -fno-poss-bref-first iff
+# armed > --harness=no-poss-ctx-follow iff want & 3, armed > --harness=no-poss-bref-first iff
 # want & 4. Two readings of one fact (the stamp and the IR count) so neither
 # is a control sharing a source with the other. A row that stops firing fails
 # BY NAME.
@@ -402,9 +402,9 @@ manifest_check() {
         # shellcheck disable=SC2086
         m_arm=$(ir_marked "$mpat" --engine=vm --features all $mfl)
         # shellcheck disable=SC2086
-        m_noa=$(ir_marked "$mpat" --engine=vm --features all $mfl -fno-poss-ctx-follow)
+        m_noa=$(ir_marked "$mpat" --engine=vm --features all $mfl --harness=no-poss-ctx-follow)
         # shellcheck disable=SC2086
-        m_nob=$(ir_marked "$mpat" --engine=vm --features all $mfl -fno-poss-bref-first)
+        m_nob=$(ir_marked "$mpat" --engine=vm --features all $mfl --harness=no-poss-bref-first)
         if [ -z "$m_arm" ] || [ -z "$m_noa" ] || [ -z "$m_nob" ]; then
             bad "MANIFEST '$mname': could not read the --emit-ir marked count ($m_arm/$m_noa/$m_nob)"
             continue

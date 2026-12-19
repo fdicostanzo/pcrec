@@ -229,7 +229,7 @@ xyz(a|ab)c
 foo(?:username|password|passphrase)bar'
 #
 # [ART-POSS-ARMS] (abi 66) THE FIFTH REGION-MOVING AXIS PAIR, the possessify
-# ARMS (`-fno-poss-ctx-follow` / `-fno-poss-bref-first`, tuning.md §2.44/
+# ARMS (`--harness=no-poss-ctx-follow` / `--harness=no-poss-bref-first`, tuning.md §2.44/
 # §2.45): a mover's possessified loop emits no retreat. Its excuse is the
 # same stamp-or-deny claim as the four above, read off
 # `RX_VM_POSS_ARMS` (nonzero, and denying BOTH arms restores the pin), and
@@ -689,7 +689,7 @@ REFCOMMIT="${RECURSION_IDENTITY_REF:-ac4917d}"
 # WHOLE program, so an unrelated emitter regression inside an island-bearing
 # artifact read green (panel r53, F3). What is asserted now: a moved region is
 # excused IFF building the SAME pattern with the SUBJECT compiler under
-# `-fno-alt-island` restores the PINNED region byte for byte. Denying the new
+# `--harness=no-alt-island` restores the PINNED region byte for byte. Denying the new
 # axis has to put the artifact back where the pin left it; anything else that
 # moved is not the island's to excuse and lands in `rdiff`.
 #
@@ -698,7 +698,7 @@ REFCOMMIT="${RECURSION_IDENTITY_REF:-ac4917d}"
 # stops being able to fail as soon as any other change lands — the two differ
 # for that reason instead, and the converse passes for the wrong one. Both
 # directions are about THIS compiler: an artifact that STAMPS an island must
-# differ from its own `-fno-alt-island` build, and one that does NOT must be
+# differ from its own `--harness=no-alt-island` build, and one that does NOT must be
 # byte-identical to it, which is also what makes the denied build a usable
 # reference for every other check that leans on it.
 #
@@ -714,7 +714,7 @@ REFCOMMIT="${RECURSION_IDENTITY_REF:-ac4917d}"
 # says the island ANSWERS correctly; it says which bytes moved and licenses
 # exactly one reason for them to have moved. Correctness is the answer corpus
 # (`tests/island/`, oracle-verified against python3 `re`) and `make test-axes`
-# (`-fno-alt-island` answer-identical over 22,407 corpus cells). A reader who
+# (`--harness=no-alt-island` answer-identical over 22,407 corpus cells). A reader who
 # takes a green run here as evidence the island matches correctly is reading
 # the wrong instrument.
 #
@@ -803,7 +803,7 @@ REFCOMMIT="${RECURSION_IDENTITY_REF:-ac4917d}"
 # history to move comparison (A) on purpose — so (A)'s excuse machinery
 # gains the fold as a second deny axis on the island's own terms: a moved
 # region is excused IFF denying exactly the stamped region-moving axes
-# (`-fno-alt-island` and/or `-fno-cls-fold`, per the artifact's own stamps)
+# (`--harness=no-alt-island` and/or `--harness=no-cls-fold`, per the artifact's own stamps)
 # restores the PINNED region byte for byte, both converse directions are
 # asserted against the deny axis, and `FOLD_PATTERNS` is the enumerated
 # non-vacuity manifest (11 default-axis / 23 vm-axis corpus patterns stamp
@@ -1501,7 +1501,7 @@ gen_d() { "$ABASE" --features all -p rx -fcomments $2 -o - --pattern "$1" 2>/dev
 # artifact would read green. Denying the axis and getting the PINNED bytes back
 # is what says the movement is the island's and nothing else's.
 # shellcheck disable=SC2086
-gen_noisl() { pcrec_run "$PCREC" --features all -p rx -fcomments $2 -fno-alt-island -o - --pattern "$1" 2>/dev/null; }
+gen_noisl() { pcrec_run "$PCREC" --features all -p rx -fcomments $2 --harness=no-alt-island -o - --pattern "$1" 2>/dev/null; }
 # [FORM-CHAR] THE FIFTH AND SIXTH BUILDS, the fold axis's own copies of the
 # island's shape one paragraph up: the SUBJECT compiler with the ascii-fold
 # class test denied, and with BOTH region-moving deny axes denied for the
@@ -1510,9 +1510,9 @@ gen_noisl() { pcrec_run "$PCREC" --features all -p rx -fcomments $2 -fno-alt-isl
 # not fire is asserted a byte-level no-op by the converse arms below, and
 # the restore claim is sharpest when the deny set names what fired).
 # shellcheck disable=SC2086
-gen_nofold() { pcrec_run "$PCREC" --features all -p rx -fcomments $2 -fno-cls-fold -o - --pattern "$1" 2>/dev/null; }
+gen_nofold() { pcrec_run "$PCREC" --features all -p rx -fcomments $2 --harness=no-cls-fold -o - --pattern "$1" 2>/dev/null; }
 # shellcheck disable=SC2086
-gen_denyboth() { pcrec_run "$PCREC" --features all -p rx -fcomments $2 -fno-alt-island -fno-cls-fold -o - --pattern "$1" 2>/dev/null; }
+gen_denyboth() { pcrec_run "$PCREC" --features all -p rx -fcomments $2 --harness=no-alt-island --harness=no-cls-fold -o - --pattern "$1" 2>/dev/null; }
 # [OPT-LITSCAN] S2a THE THIRD REGION-MOVING AXIS, -fno-lit-run, and the
 # general form the two above are special cases of: the subject compiler with
 # EXACTLY the deny flags in $3 (the stamped axes, see the excuse below).
@@ -1871,7 +1871,7 @@ sweep() { # sweep <label> <extra pcrec args>
             # emitter moves — any other landed change makes the two differ and
             # the converse passes for the wrong reason. The claim that does not
             # decay: an artifact that STAMPS an island must differ from ITS OWN
-            # `-fno-alt-island` build, and one that does not must be byte-
+            # `--harness=no-alt-island` build, and one that does not must be byte-
             # identical to it. Both directions are about THIS compiler.
             if [ "${isl_a:-0}" -gt 0 ]; then
                 rn2="$(printf '%s\n' "$(gen_noisl "$pat" "$args")" | stamp_strip | prog_region)"
@@ -1883,7 +1883,7 @@ sweep() { # sweep <label> <extra pcrec args>
                 rn3="$(printf '%s\n' "$(gen_noisl "$pat" "$args")" | stamp_strip | prog_region)"
                 if [ "$ra" != "$rn3" ]; then
                     rnoislmoved=$((rnoislmoved + 1))
-                    printf 'NO ISLAND STAMPED YET -fno-alt-island MOVES THE REGION %s\n' "$pat" >> "$WORKDIR/diff.$label"
+                    printf 'NO ISLAND STAMPED YET --harness=no-alt-island MOVES THE REGION %s\n' "$pat" >> "$WORKDIR/diff.$label"
                 fi
             fi
             # [FORM-CHAR] THE FOLD CONVERSE, the island pair's shape exactly
@@ -1893,7 +1893,7 @@ sweep() { # sweep <label> <extra pcrec args>
             # CONSTRUCTION rather than by sweep — running the deny build
             # there would double this gate's compile count to re-derive a
             # structural fact. An artifact that STAMPS folds must differ from
-            # its own `-fno-cls-fold` build; a VM artifact that stamps 0 must
+            # its own `--harness=no-cls-fold` build; a VM artifact that stamps 0 must
             # be byte-identical to it, which is what makes the denied build a
             # usable reference for every other check that leans on it.
             if [ -n "${fold_a:-}" ]; then
@@ -1907,7 +1907,7 @@ sweep() { # sweep <label> <extra pcrec args>
                     rn5="$(printf '%s\n' "$(gen_nofold "$pat" "$args")" | stamp_strip | prog_region)"
                     if [ "$ra" != "$rn5" ]; then
                         rnofoldmoved=$((rnofoldmoved + 1))
-                        printf 'NO FOLD STAMPED YET -fno-cls-fold MOVES THE REGION %s\n' "$pat" >> "$WORKDIR/diff.$label"
+                        printf 'NO FOLD STAMPED YET --harness=no-cls-fold MOVES THE REGION %s\n' "$pat" >> "$WORKDIR/diff.$label"
                     fi
                 fi
             fi
@@ -1930,7 +1930,7 @@ sweep() { # sweep <label> <extra pcrec args>
             # must differ from its own both-arms-denied build, and a zero
             # stamp must not (D47.3's do-or-die, read off the artifact).
             if [ -n "${poss_a:-}" ]; then
-                rn8="$(printf '%s\n' "$(gen_deny "$pat" "$args" "-fno-poss-ctx-follow -fno-poss-bref-first")" | stamp_strip | prog_region)"
+                rn8="$(printf '%s\n' "$(gen_deny "$pat" "$args" "--harness=no-poss-ctx-follow --harness=no-poss-bref-first")" | stamp_strip | prog_region)"
                 if [ "$poss_a" -gt 0 ] && [ "$ra" = "$rn8" ]; then
                     # [recidtri] THE STAMP'S OWN DEFINITION, not a stronger
                     # one (match_api.md §6.3: an arm NEEDED for some positive
@@ -2014,17 +2014,17 @@ sweep() { # sweep <label> <extra pcrec args>
         grep '^BASE REFUSED' "$WORKDIR/diff.$label" | head -10 >&2
     fi
     if [ "$rislsame" -ne 0 ]; then
-        bad "[$label] (A) $rislsame artifacts stamp RX_VM_ALT_ISLANDS > 0 and yet are BYTE-IDENTICAL to their own -fno-alt-island build. The stamp claims a trie the program does not contain — the direction a merely decorative count fails in, and the reason this is a biconditional against the DENY AXIS rather than against a pin that decays:"
+        bad "[$label] (A) $rislsame artifacts stamp RX_VM_ALT_ISLANDS > 0 and yet are BYTE-IDENTICAL to their own --harness=no-alt-island build. The stamp claims a trie the program does not contain — the direction a merely decorative count fails in, and the reason this is a biconditional against the DENY AXIS rather than against a pin that decays:"
         grep '^ISLAND STAMPED BUT DENYING IT CHANGES NOTHING' "$WORKDIR/diff.$label" | head -10 >&2
     fi
     if [ "$rnoislmoved" -ne 0 ]; then
-        bad "[$label] $rnoislmoved artifacts stamp NO island and yet -fno-alt-island MOVES their program region. Denying an axis that did not fire must change nothing — that byte-identity is what makes the denied build a usable reference for every other check that leans on it:"
+        bad "[$label] $rnoislmoved artifacts stamp NO island and yet --harness=no-alt-island MOVES their program region. Denying an axis that did not fire must change nothing — that byte-identity is what makes the denied build a usable reference for every other check that leans on it:"
         grep '^NO ISLAND STAMPED YET' "$WORKDIR/diff.$label" | head -10 >&2
     fi
     # [FORM-CHAR] the fold axis's two converse directions, the island pair's
     # wording and reasons one axis over.
     if [ "$rfoldsame" -ne 0 ]; then
-        bad "[$label] (A) $rfoldsame artifacts stamp RX_VM_CLS_FOLDS > 0 and yet are BYTE-IDENTICAL to their own -fno-cls-fold build. The stamp claims a fold compare the program does not contain — the direction a merely decorative count fails in:"
+        bad "[$label] (A) $rfoldsame artifacts stamp RX_VM_CLS_FOLDS > 0 and yet are BYTE-IDENTICAL to their own --harness=no-cls-fold build. The stamp claims a fold compare the program does not contain — the direction a merely decorative count fails in:"
         grep '^FOLDS STAMPED BUT DENYING THEM CHANGES NOTHING' "$WORKDIR/diff.$label" | head -10 >&2
     fi
     if [ "$rlitsame" -ne 0 ]; then
@@ -2040,7 +2040,7 @@ sweep() { # sweep <label> <extra pcrec args>
         grep '^NO LIT RUN STAMPED YET' "$WORKDIR/diff.$label" | head -10 >&2
     fi
     if [ "$rnofoldmoved" -ne 0 ]; then
-        bad "[$label] $rnofoldmoved VM artifacts stamp ZERO folds and yet -fno-cls-fold MOVES their program region. Denying an axis that did not fire must change nothing:"
+        bad "[$label] $rnofoldmoved VM artifacts stamp ZERO folds and yet --harness=no-cls-fold MOVES their program region. Denying an axis that did not fire must change nothing:"
         grep '^NO FOLD STAMPED YET' "$WORKDIR/diff.$label" | head -10 >&2
     fi
     # THE NON-VACUITY FLOOR IS AN ENUMERATED MANIFEST, NOT A NUMBER (panel r53,
@@ -2213,7 +2213,7 @@ PSRC_EOF
 #   2. HANDED TO THE SUBJECT ONLY it still moves every artifact, because the
 #      flag is deliberately NOT in `emit_info_def`'s `strategy_denials` mask
 #      (lib/pcrec.h: it can change which ENGINE a pattern gets, which is
-#      `PCREC_NO_ATOMIC_DISCHARGE`'s shape and not `-fno-possessify`'s), so
+#      `PCREC_NO_ATOMIC_DISCHARGE`'s shape and not `--harness=no-possessify`'s), so
 #      `rx_info.flags` reads `8192ULL` on one side and `0ULL` on the other —
 #      MEASURED at 2,196 differing.
 #

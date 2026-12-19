@@ -34,6 +34,11 @@
  * full group is reused whole by every step to its left (no copy), and a
  * suffix of a piece is a piece.
  *
+ * WHICH arm a node takes is THE DESCRIPTION'S PER-KIND RULE
+ * (`pcrec_pd_node`, its repeat decision `pcrec_pd_rep_form`), spelled once
+ * here for every walker of the description, as the head's is
+ * (`pcrec_ph_node`); the byte alphabet (`pcrec_pd_bytes`) sits beside it.
+ *
  * THE ADJACENCY HEAD (`PdHead`, desc.h) is the second column: FIRST
  * positions, read through zero-width nodes, with the consumed width range and
  * WRITES. Its combinators sit after the description's. */
@@ -191,6 +196,113 @@ PdDesc pcrec_pd_pow(Ctx *cx, const PdCfg *c, PdDesc d, int k)
         o = pcrec_pd_cat(cx, c, d, o);
     }
     return o;
+}
+
+/* ---- the byte alphabet ----------------------------------------------- */
+
+/* The union of two byte positions: an argument where it equals the union
+ * (no allocation), else a new set. */
+static const void *pd_byte_join(Ctx *cx, const void *a, const void *b)
+{
+    const unsigned char *x = a, *y = b;
+    bool xs = true, ys = true;
+    for (int i = 0; i < 32; i++) {
+        if (y[i] & ~x[i]) xs = false;
+        if (x[i] & ~y[i]) ys = false;
+    }
+    if (xs) return a;
+    if (ys) return b;
+    unsigned char *u = pcrec_arena_alloc(&cx->arena, 32);
+    for (int i = 0; i < 32; i++) u[i] = x[i] | y[i];
+    return u;
+}
+
+/* Two byte positions hold the same bytes. */
+static bool pd_byte_same(const void *a, const void *b)
+{
+    return memcmp(a, b, 32) == 0;
+}
+
+const PdAlpha pcrec_pd_bytes = { pd_byte_join, pd_byte_same };
+
+/* ---- the description's per-kind rule --------------------------------- */
+
+/* The one body of a one-body kind (a group, an atomic group, a repeat). A
+ * NULL here is the caller's mismatch: a loud internal error. */
+static const PdDesc *pd_body(Ctx *cx, const Ast *a, const PdDesc *body)
+{
+    if (!body)
+        pcrec_ctx_fail(cx, 0, "internal error: the description's per-kind rule "
+                       "got no body for a one-body node (kind %d)", (int)a->k);
+    return body;
+}
+
+/* The repeat decision (desc.h). "Every group has width 0" reads the WIDEST
+ * group (`pd_norm` sorts by width); a body with no description (a wall, or
+ * over the group bound) has no groups, and the test must not hold of it
+ * vacuously, or `xy(?:b*){2}(?:zw|u)` would join across a consuming repeat. */
+PdRepForm pcrec_pd_rep_form(const Ast *a, PdDesc body)
+{
+    if (body.ng >= 1 && body.g[body.ng - 1].w == 0) return PD_REP_UNIT;
+    return a->u.rep.rmin == a->u.rep.rmax ? PD_REP_POW : PD_REP_NONE;
+}
+
+/* The description a repeat decision `f` writes for the repeat `a` of body
+ * description `body`: the unit, the body's `rmin` copies, or none. */
+PdDesc pcrec_pd_of_rep(Ctx *cx, const PdCfg *c, const Ast *a, PdRepForm f,
+                       PdDesc body)
+{
+    switch (f) {
+    case PD_REP_UNIT: return pcrec_pd_unit();
+    case PD_REP_POW:  return pcrec_pd_pow(cx, c, body, a->u.rep.rmin);
+    case PD_REP_NONE: return pcrec_pd_none();
+    }
+    return pcrec_pd_none();   /* unreachable under -Wswitch */
+}
+
+/* THE DESCRIPTION'S PER-KIND RULE (desc.h): node `a`'s description from its
+ * body's `body` (NULL for a leaf) and the caller's position `pos` for a leaf
+ * that consumes one symbol. Which leaf is a position is the ALPHABET's fact,
+ * the caller's answer (`A_WCLASS` as `A_CLASS`, as the head's rule reads it).
+ * A zero-width node other than the empty string is `zero`: its strings are a
+ * subset of the empty string's, so it is not CAT's identity. */
+PdDesc pcrec_pd_node(Ctx *cx, const PdCfg *c, const Ast *a, const PdDesc *body,
+                     const void *pos)
+{
+    switch (a->k) {
+    case A_CLASS:
+        return pos ? pcrec_pd_pos(cx, pos) : pcrec_pd_none();
+    case A_WCLASS:    /* its own arm: never shares A_CLASS's (wclass census [5b]) */
+        return pos ? pcrec_pd_pos(cx, pos) : pcrec_pd_none();
+    case A_EMPTY:
+        return pcrec_pd_unit();
+    case A_EOL:
+    case A_CTX:
+    case A_GSTART:
+    case A_KRESET:
+    case A_LOOK:
+        return pcrec_pd_zero();
+    case A_CALLOUT:
+        if (pcrec_ast_row(a).text == KTEXT_ANY) return pcrec_pd_none();
+        return pcrec_pd_zero();
+    case A_BREF:
+    case A_VAR:
+    case A_CALL:
+        return pcrec_pd_none();
+    case A_CAP:
+    case A_ATOMIC:
+        return *pd_body(cx, a, body);
+    case A_REP: {
+        PdDesc b = *pd_body(cx, a, body);
+        return pcrec_pd_of_rep(cx, c, a, pcrec_pd_rep_form(a, b), b);
+    }
+    case A_CAT:
+    case A_ALT:
+        pcrec_ctx_fail(cx, 0, "internal error: a %s spine reached the description's "
+                       "per-kind rule; its walker folds it with pcrec_pd_%s",
+                       a->k == A_CAT ? "CAT" : "ALT", a->k == A_CAT ? "cat" : "alt");
+    }
+    return pcrec_pd_none();   /* unreachable under -Wswitch */
 }
 
 /* ---- the adjacency head ---------------------------------------------- */

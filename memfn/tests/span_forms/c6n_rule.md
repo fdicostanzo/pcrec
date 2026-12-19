@@ -15,6 +15,13 @@ into this block BEFORE any timing. That moves the sha, which is why it happens b
 results file recorded under an earlier sha is refused (RECORD). While the line still reads `UNMEASURED DEFAULT:` the rule
 REFUSES every run (DARWIN clause). Design of record: neon_v.md §6.
 
+
+K187 (2026-12-15): in this card family "pcrec refused" means pcrec's OWN diagnostic (exit 1 with a `pcrec: ` line,
+docs/spec/cli.md section 3.1). A compile killed by a signal, timed out or crashed is a FAILURE that reds the card
+(`cards.py` `artifact` raises, never drops the cell from the measured population); this paragraph is outside the
+fenced rule block, so the rule sha is unmoved. The sweep tooling's one classifier is `scripts/emit_sweep.py`
+`compile_verdict`.
+
 ```
 THE RULE (card C6-N `span_vector_neon`, NEON V; written 2026-12-11 (unit N2) before any timing; it adapts card C6's
 rule, c6_rule.md, sha 9a2875a6bf089837, clause by clause as named at the end; every constant is labelled):

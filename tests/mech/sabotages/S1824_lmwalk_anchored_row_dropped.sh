@@ -3,7 +3,7 @@
 # DROPPED: the walk is admitted without the anchored machine its seed verify
 # runs.
 #
-# WHERE IT IS SEEN. Under `-fno-anchored-dfa` the walk is still selected and
+# WHERE IT IS SEEN. Under `--harness=no-anchored-dfa` the walk is still selected and
 # its emitter refuses (an internal error), so tests/codegen/run_landmark_walk.sh's
 # deny cells fail to compile, as does the answer net under the axes sweep.
 SAB_ID='S1824-lmwalk-anchored-row-dropped'
@@ -18,7 +18,7 @@ SAB_AFTER='    return (void)st, true;   /* SABOTAGE S1824 */'
 # RE-ARMED 2026-10-30 (lane p1mech): the first run (job 713) read UNDETECTED,
 # because the LOCATE predicate `locate_landmark_walk_applies` re-read
 # `anchored_ok` itself, a second mechanism for row 2's fact that masked the
-# plant (byte-identical artifacts under -fno-anchored-dfa). The re-read is
+# plant (byte-identical artifacts under --harness=no-anchored-dfa). The re-read is
 # gone (manager ruling); A's availability is row 2's alone, re-asked through
 # the memo key. Under the plant the deny cells now fail to compile ("the
 # selected path asks slot FINISH and its selection is empty", measured on a+b).

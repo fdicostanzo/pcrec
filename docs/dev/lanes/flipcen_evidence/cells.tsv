@@ -1,0 +1,16 @@
+k1_cd	(?<=ab)c?d	
+k1_bc	b?(?<=ab)c	
+k1_qz	(?<=qz)x?a:	byte
+k1_dig	(?<=ab)\\d{4,8}c	
+k1_dxd	(?<=ab)d|xd	
+k3_abcz	(?<=abc)z	
+k3_pabcz	(?<*abc)z	
+k3_abcx	(?<=abc)x	
+k3_aaab	(?<=aaa)b	
+k3_aaaax	(?<=aaaa)x	
+k3_abx	(?<=ab)x	
+k3_abcx2	(?<=a[bc])x	
+k3_xax	x(?<=ax)	
+k3_long	(?<!xc)x(?!ab)a[bc](?:xcx(?!ab)a[bc])*w	
+k3_ctl	(?<=foo)(?i)bar	
+bench_abcp	(?<=ab)c+	
