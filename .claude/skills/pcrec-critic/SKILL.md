@@ -174,6 +174,10 @@ A design that names ONE writer or source shared by N render paths ("both landmar
 
 A design that renders a filter or check into emitted text: the run kit ships a SPLICE helper and a two-sided guard-page find-all driver (r251: the sound lens built both itself, and they decided the answer question in one lens).
 
+A fix that introduces an ACCESSOR and substitutes it into an existing reader under a byte-identity claim: the fix-induced brief states the substituted reader's question in one line beside the accessor's, then runs it over the reader's whole population (every handoff, every layout) (r252 F1: the landmark accessor replaced a head reader; `a.*z` failed the define in one compile).
+
+A FILTER (reject-only) design: COMMON states that an under-checking plant returns a superset the end-to-end oracle cannot see (the engine re-verifies), so the design's checker must be an EXACT kit-level comparison; the checks lens names the existing family check's direction (one-sided or exact) first (r252 F6: 4 of 17 rows stayed green one-sided).
+
 A row the subject declares REACH-ONLY or UNDETECTED: at setup, run the tree-local censuses (start_readers_check.py and the like) IN THE PLANT TREE and a plant-vs-SUBJECT byte sweep; either can refute the declaration in minutes (r247 CHECKS-1/3: a REACH-ONLY plant reddened a census and moved bytes on 7 patterns).
 
 A rule KEYED BY NODE (a branch choice, a width group) is drilled under an EXACT repeat (each copy chooses on its own) and at a MERGED description position (same-width branches sharing a byte position): instance vs node (r249 F1/F2: both answer-level).
