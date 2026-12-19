@@ -180,6 +180,8 @@ A FILTER (reject-only) design: COMMON states that an under-checking plant return
 
 A design whose render READS a recorded decision: the fix-induced lens lists the emission ORDER of every writer on that sink (comments, functions, tables) and checks each decision is written before its first reader prints (r253 PFX-1: a comment printed before the define that decides it).
 
+A revision that SPLITS or moves a function: grep the tests/mech SAB_BEFORE anchors on the split lines and name every row whose anchor moves in the unit's gate (r254 FIXIND-4: S691, S692, S695 sat on fn_define's split line, unnamed).
+
 A row the subject declares REACH-ONLY or UNDETECTED: at setup, run the tree-local censuses (start_readers_check.py and the like) IN THE PLANT TREE and a plant-vs-SUBJECT byte sweep; either can refute the declaration in minutes (r247 CHECKS-1/3: a REACH-ONLY plant reddened a census and moved bytes on 7 patterns).
 
 A rule KEYED BY NODE (a branch choice, a width group) is drilled under an EXACT repeat (each copy chooses on its own) and at a MERGED description position (same-width branches sharing a byte position): instance vs node (r249 F1/F2: both answer-level).
