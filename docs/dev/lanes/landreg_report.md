@@ -9,3 +9,4 @@
 
 ## STATE AT HANDOFF
 Last ruling applied: none (rulings file empty). Docs only, committed on lane/landreg; nothing owed.
+OWED: none
