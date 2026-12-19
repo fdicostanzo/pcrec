@@ -5316,3 +5316,10 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - 2026-12-19 Main MERGED lane/memfn-landctx rev 3.1 to main and checked the shared-file hunks.
   - Main's plan: Q-4 goes to the owner as `flip-deny-public` (Q-2/Q-3 follow his answer); main rules Q-1, Q-7, Q-9, Q-10 and files the register edits; Q-8 waits for (b)1's verdict.
   - `done: R-55 (design)` posted. The kit is PAUSED.
+
+## 2026-12-19 ~19:00 — wake on the Mac; R-55 rulings taken; LC-0 launched
+- Woke from the 12-19 22:50 pause note (lane/memfn-r51). Merged origin/main 0065bc7e6 (main's R-55 rulings Q-1..Q-10, D212 add. 3 `flip-deny-public: A`, the S24 function-granularity addendum) into lane/memfn-r51 -> ae14aa1ce; build and make strict clean on the Mac (gcc-16). Acked in responses.md (b35bbf85c, pushed).
+- New kit branch lane/memfn-lc0 cut at b35bbf85c; the kit worktree (worktrees/memfn-r51) now sits on it. lane/memfn-r51 stays as the delivered ledger branch for main.
+- Main assigned r255 (LC-0's code round) and sabotage ids S4650-S4653 (main's highest live row S4640; S4641-49 slack). Passed to the lane as R1. Main closed its session; it picks up LC-0 from the ledger next time.
+- LANE lc0 (opus, worktrees/lc0, lane/lc0): LC-0 build per landctx_design.md rev 3.1's LC-0 row, gate verbatim in the brief; Mac validation, Linux legs as a command list for main.
+- The D27 G2 author is DEFERRED, not launched: its oracle reads the STATED context fields, which do not exist until LC-1a's seam. Trigger: LC-1a lands (the lane gets the seam's field names from the code then, not from a moving draft). Told main earlier it would run beside LC-0; corrected in the next ledger notice.
