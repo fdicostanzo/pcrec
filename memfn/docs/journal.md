@@ -5288,3 +5288,7 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - Units: KR-0 -> KR-1a -> KR-1b -> main's unit 4 (bytes move only there).
   - Main: nothing blocks unit 4 planning. Main rules Q-1..Q-4 and Q-6 AFTER r251; it leans Q-4 = not a public flag (flip-flag-budget is about flags-word bits). Q-5 is the kit's.
   - r251 coordinator (opus) launched on 03a7f61ef.
+- 2026-12-19 r251 memfn-landctx-design FILED + RULED (lane/memfn-landctx 05cf32df6). NOT READY as written; one text revision. No answer-level defect (real-artifact splice 0/~39k find-all runs, guard pages on both sides).
+  - FIX-NOW A-V. A: the member landmark path is precheck.c landmark() + pcrec's one-term preds[0], not verify_chain/wf_parts_prepare. B: vrun-w16/w32 declines at -fmemfn-simd. C: run_comment under -fcomments. D: the start refusal is missing. K: spec hunks (main's, unit 4). L: four enumerating checks. Q-T: checks that cannot fail. DOC: W, X.
+  - Rulings: W drops the b0 form. Q-5 becomes OWED rewording (D207), before or with LC-1b. Units renamed LC-0/LC-1a/LC-1b/LC-2. D27 G2 author at the build go. Critic lessons are in pcrec-critic SKILL.md and critics.md (main checks them at merge).
+  - Fix lane landctx2 (opus) launched for rev 1. Main reserved r252 (memfn-landctx2-design) for the re-check, and rules Q-1/2/3/4/6 after r252.
