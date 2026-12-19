@@ -126,3 +126,6 @@ Evidence: the rounds' process.md files (scratch/crit-*/, not committed; the revi
 
 ## 2026-12-18 (r246 flipref-code)
 - A zero-mover small refactor sized at 3 critics + coordinator sweeps finished in about 20 minutes wall; the coordinator's inline plants replaced a verifier. The pattern fits small identity units well when the setup (plants, trace pair, kit) is done before briefing.
+
+## 2026-12-19 (r251 memfn-landctx-design, kit)
+- A five-lens design round with a pre-built run kit (oracle, find-all, trace compiler, the coordinator's own premise probe) took ~17 min of critic wall after ~45 min of setup; every critic finished in its launch turn with a complete file. The denied-evidence FREEZE NOTE pattern (the coordinator writes its own probe) worked: three lenses re-derived the premise with it.
