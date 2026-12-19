@@ -170,6 +170,10 @@ measured twice). Subject column: D = design document, C = code diff, A = archite
 
 When a revision REPLACES a reader's input with another producer, the soundness brief lists every property the OLD input encoded implicitly (polarity, optionality, branch path, domain cut) and drills each on the new input (r248 F2: a fact-derived replacement for the walk's item lost path, polarity and optionality; four answer-level shapes). A ruling that MOVES a piece between units gets its "what moves" sweep from ONE lens (r248 F6: three lenses, one list).
 
+A design that names ONE writer or source shared by N render paths ("both landmarks call it"): the premise lens traces EACH path's actual writer and term source at the build tree, and the gate's field contracts (`serves` cells) on each; other lenses cite its answer (r251: three lenses found the member landmark off both named functions; the gate contracts were found by one).
+
+A design that renders a filter or check into emitted text: the run kit ships a SPLICE helper and a two-sided guard-page find-all driver (r251: the sound lens built both itself, and they decided the answer question in one lens).
+
 A row the subject declares REACH-ONLY or UNDETECTED: at setup, run the tree-local censuses (start_readers_check.py and the like) IN THE PLANT TREE and a plant-vs-SUBJECT byte sweep; either can refute the declaration in minutes (r247 CHECKS-1/3: a REACH-ONLY plant reddened a census and moved bytes on 7 patterns).
 
 A rule KEYED BY NODE (a branch choice, a width group) is drilled under an EXACT repeat (each copy chooses on its own) and at a MERGED description position (same-width branches sharing a byte position): instance vs node (r249 F1/F2: both answer-level).
