@@ -3,7 +3,8 @@
 # docs/design/span_arms.md §3.6) -- T2 ROW 1 READS THE MINIMUM WIDTH.
 #
 # Row 1 of the necessary-run walk's repeat table (src/facts/req.c
-# `rb_rep_rows`) is "the body's MAXIMUM width is 0". This plant reads the
+# `rb_rep_rows`) is decided at the default arms by the piece description's rule
+# (src/facts/desc.c `pcrec_pd_rep_form`): "the body's MAXIMUM width is 0". This plant reads the
 # minimum width, so the nullable body of `ab(?:c|){2}de` counts as width 0, the
 # repeat becomes the unit and the run `abde` is claimed: the pre-check deletes
 # every match that takes a `c`. Detector: the harness on

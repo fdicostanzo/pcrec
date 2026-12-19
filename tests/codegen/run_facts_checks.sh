@@ -924,6 +924,12 @@ fi
 #     rule's unit would list `98,120` and `6278`), under `zero` and `rep` row
 #     1 keeps `runs.maxw == 0` (`xy(?:\b)*zw`, `xy(?:a{0})*zw`: `xyzw` joined;
 #     the rule's predicate would split it to `zw`).
+#   - the repeat's DESCRIPTION override (req.c `rb_rep_desc`, keyed on ANY
+#     restored arm, r250 F1): under EVERY restored arm rows 1-3 keep their
+#     own old write; load-bearing under `empty` (rows 2-3, the cells above)
+#     and under `zero` and `rep` (row 1's own unit): `xy(?:\b){2}(?:zw|u)`
+#     restore=zero and `xy(?:a{0}){2,3}(?:zw|u)` restore=rep list their
+#     `req_pieces` (a rule-only description reads `none`).
 RP='xy(?:ab){2}zw'
 rbad=""; nrw=0
 rget() { # rget <bin> <arm-or-flag-or-empty> <pattern> <fact> -> "value<TAB>why" (byte)
@@ -968,6 +974,8 @@ h	empty	[ab](?<=(?:a{0})*b)x	req_set	120	harness:empty
 h	empty	[ab](?<=(?:a{0})*b)x	req_whole_run	none	harness:empty
 h	zero	xy(?:\b)*zw	req_whole_run	78797a77	harness:zero
 h	rep	xy(?:a{0})*zw	req_whole_run	78797a77	harness:rep
+h	zero	xy(?:\b){2}(?:zw|u)	req_pieces	3:[120][121][117]|4:[120][121][122][119]	harness:zero
+h	rep	xy(?:a{0}){2,3}(?:zw|u)	req_pieces	3:[120][121][117]|4:[120][121][122][119]	harness:rep
 RPEOF
 fi
 echo "REACH: $nrw [REPEAT-RUN] listing cell(s)"

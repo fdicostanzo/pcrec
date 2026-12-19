@@ -19,7 +19,7 @@
 #   records       run_part_terms records on the shipped arts the sweep must see (a sweep whose summarize dropped the record
 #                 again, p14, reds here too); records_band as pop_band.
 cell	census_floor	census_band	compiles	failed	pop_band	records	records_band	provenance
-byte/c-default	89	0	5651	578	0	550	0	repin pinregen v0.2.0-beta-13231-g17e3c292e 2026-12-18
-byte/c-vm	267	0	5651	578	0	1564	0	repin pinregen v0.2.0-beta-13231-g17e3c292e 2026-12-18
-utf8/c-default	132	0	5723	506	0	677	0	repin pinregen v0.2.0-beta-13231-g17e3c292e 2026-12-18
-utf8/c-vm	342	0	5698	531	0	1687	0	repin pinregen v0.2.0-beta-13231-g17e3c292e 2026-12-18
+byte/c-default	89	0	5651	578	0	550	0	repin pinregen v0.2.0-beta-13231-g17e3c292e 2026-12-18 ([CHECKERS] U3 flip: 101 -> 89, records 577 -> 550: 12 lookaround patterns left the VM part-term census for the checker product; c-vm unchanged; r232 F6; 2d: +1 compile = spanarms `ab(?:c|){2}de`)
+byte/c-vm	267	0	5651	578	0	1564	0	repin pinregen v0.2.0-beta-13231-g17e3c292e 2026-12-18 (2d: +1 compile, +1 vm record = spanarms `ab(?:c|){2}de`)
+utf8/c-default	132	0	5723	506	0	677	0	repin pinregen v0.2.0-beta-13231-g17e3c292e 2026-12-18 ([CHECKERS] U3 flip: 145 -> 132, records 731 -> 677: 13 lookaround patterns left the VM part-term census for the checker product; c-vm unchanged; r232 F6; 2d: +1 compile = spanarms `ab(?:c|){2}de`)
+utf8/c-vm	342	0	5698	531	0	1687	0	repin pinregen v0.2.0-beta-13231-g17e3c292e 2026-12-18 (2d: +1 compile, +1 vm record = spanarms `ab(?:c|){2}de`)

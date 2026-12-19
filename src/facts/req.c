@@ -1320,8 +1320,10 @@ static RbRepRow rb_rep_row(const RbWalk *w, const RbRep *q)
 
 /* The description rows 1-3 write for the repeat `q`: the rule's, from its
  * one decision, at the default arms; under a restored arm the row's OWN old
- * form `own` (restored `empty` passes row 1 over, so a width-0 body reaches
- * rows 2-3, which keep their copies / none rather than the rule's unit). */
+ * form `own`, under EVERY restored arm (`empty`, `zero`, `rep`, r250 F1):
+ * load-bearing under `empty` (it passes row 1 over, so a width-0 body reaches
+ * rows 2-3, which keep their copies / none rather than the rule's unit) and
+ * under `zero` and `rep` (row 1 keeps its own unit's write). */
 static PdDesc rb_rep_desc(const RbWalk *w, const RbRep *q, PdRepForm own)
 {
     return pcrec_pd_of_rep(w->cx, &w->pd, q->a, w->restored ? own : q->form,
@@ -1532,7 +1534,13 @@ static void rb_zero_into(RbWalk *w, RbVal *acc, const Ast *a, RbVal *t)
 /* `acc` := node `a` followed by `acc`, for a kind whose ROW answers for its
  * text: ZERO consumes nothing (T3's rows), ANY is a gap of unbounded width
  * (no byte, a broken run, every run to its right moved). An OWN kind has its
- * own arm; it would get the gap, which is always sound. The head reads a
+ * own arm and never reaches here (kindrow.def gives every kind dispatched
+ * to this function ZERO or ANY, r250 F3): the fall-through below is sound
+ * only under that precondition, since the gap now writes the piece
+ * description's per-kind rule for the node (`rb_gap_into`), which answers an
+ * OWN zero-width kind `zero` and fails loudly on a bodiless A_CAP/A_ATOMIC/
+ * A_REP; a new OWN kind added to this dispatch gets the rule's answer for
+ * its kind, not a wall. The head reads a
  * lookaround THROUGH whatever its body (`pcrec_ph_node`'s A_LOOK row reads
  * only the body's WRITES, which no reader here asks), so its body is the
  * unit's head. */
