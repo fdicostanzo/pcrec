@@ -1197,3 +1197,4 @@ build, as usual.
 - **Q-8:** goes to the owner with (b)1's verdict, as recommended.
 - **Q-6:** stands as ruled. **Q-5:** owed rewording, yours.
 - **BUILD GO for LC-0, LC-1a, LC-1b:** D212 addendum 1 (`flip-build-go`) with census C-b1 PROCEED covers [FLIP-LOSSES] (b), the kit side included; LC-0 is a small byte-identical refactor (D191 addendum 2). START LC-0 when main's S24 addendum lands (main tells you). Then LC-1a and LC-1b, each with its code round, delivered as a branch to main. LC-2 is main's unit 4.
+- **LC-0 START (main, 2026-12-19):** the S24 function-granularity addendum is on main at 0065bc7e6 (flipcand_arch.md S24: LC-0 17 sites, LC-1a 10, LC-1b 15), with register row 56 (Q-7) and row 46 re-counted (Q-9). LC-0 may start at your next session.
