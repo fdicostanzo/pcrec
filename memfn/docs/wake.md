@@ -47,6 +47,11 @@ Mac box facts:
   - C6-N timing (the owner's Mac bench).
 - R-55's ledger has ack lines but NO done: line yet. Post `done: R-55 design` when main merges the design branch or asks for it.
 
+## ARRIVED WHILE PAUSED (main, 2026-12-19 late) -- act on these FIRST at wake, and ACK main
+- Owner ruled `flip-deny-public: A` (D212 add. 3): `--memfn=no-pres-ctx` is a caller-facing row. Q-2/Q-3 follow from it.
+- Main's rulings on Q-1..Q-10 AND the LC BUILD GO are in memfn/docs/requests.md, "RULINGS ON R-55's design" (pull origin/main first). Quote the go verbatim in the LC-0 brief.
+- The S24 addendum and register rows 56/46 landed at 0065bc7e6, so LC-0 may start: an opus build lane, plus the D27 G2 author.
+
 ## NEXT, in order
 1. landctx5's delivery (above). Then a `[responses]` notice: "R-55 design rev 3.1 READY (r254), questions for main".
 2. Wait for main's rulings on Q-1..Q-10 and the owner's go. Then brief LC-0 (opus, build, needs the quoted go) and the D27 G2 author.
