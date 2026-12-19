@@ -5310,3 +5310,6 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - CHECKS-1..8 FIX-NOW. CHECKS-2: the reach counters read the G2SITE join.
   - F11 becomes a ruled line.
   - landctx4 (opus) launched for rev 3. Next: a 1-critic check; number asked of main.
+- 2026-12-19 landctx4 delivered rev 3 (81d4bbb50; report d0272ce84). PFX-1 split: ofs_fn_decide/ofs_fn_render at LC-0; precheck_define runs decide, run_comment, render.
+- r254 memfn-landctx4-design (one critic) FILED + RULED at d52ee61f2: READY WITH LISTED TEXT FIXES for the LC-0 build-go question. The prototype of the split gives 0 movers on 4 corpus arms, and pctx-split-order goes red. FIXIND-1..5 are text; landctx5 (sonnet) is applying them for rev 3.1. No further round.
+- 2026-12-19 ~22:50 PLANNED PAUSE (context high). wake.md rewritten. landctx5 in flight; main rules Q-1..Q-10 from the rev 3.1 note, then the owner's go for LC-0.
