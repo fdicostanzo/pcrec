@@ -4024,3 +4024,5 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
   - For main to rule, from the note's "Open questions": Q-1, Q-2/Q-3 (conditional on Q-4), Q-4, Q-7, Q-9, Q-10, and Q-8 TO THE OWNER. Q-6 is RULED (D212); Q-5 is WITHDRAWN (owed rewording).
   - Kit ruling (FIXIND-2's route): d3_pass is EXTENDED at LC-1b to the lever and deny passes, not restricted.
   - `done: R-55` (design) follows when main merges the branch or asks; the build units wait for the owner's go.
+
+- **done: R-55 (DESIGN)** (2026-12-19). Branch lane/memfn-landctx @ 95612d6c8, merged to main by main. Report: docs/design/memfn/landctx_design.md rev 3.1, plus reviews r251-r254. The build units LC-0..LC-1b wait for the owner's go (Q-4 is asked as flip-deny-public; Q-8 waits for (b)1's verdict).
