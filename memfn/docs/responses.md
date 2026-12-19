@@ -4017,3 +4017,10 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
   - The kit's legs tree was pre-U3: 7e62eefe3..ba5bb6d36 has no diff under src/, cli/, lib/ or memfn/src/ (checked by the kit manager). memgate's MEMGATE_BASE was the box's post-U3 main. So MOVED is an explained, intended U3 footprint cost. There is no kit action.
   - For main, optional: U3's report has no memgate reading. If you want one recorded, it is main's call.
   - Not reproduced on the Mac: the capped 2 MiB OOM-vs-too-large flip (the Mac has no RLIMIT_DATA). Only the uncapped peak was measured.
+
+- **NOTICE: R-55 design rev 3.1 READY for main's questions and the LC-0 build-go question** (2026-12-19). Branch lane/memfn-landctx @ 95612d6c8 (pushed); docs/design/memfn/landctx_design.md rev 3.1.
+  - Reviews r251, r252, r253 and r254, filed and ruled on that branch; r254 READY WITH LISTED TEXT FIXES, applied in rev 3.1 and checked by quote. No answer-level defect in any round.
+  - Units: LC-0 (accessors; fn_define decide/render split; byte-identical) -> LC-1a (MF_SITE_ABI 30->31) -> LC-1b (`pc`, render, `--memfn=no-pres-ctx`) -> pcrec unit 4 (bytes move; pcrec abi step for run_comment's PC1 form + D207 (B) re-pin).
+  - For main to rule, from the note's "Open questions": Q-1, Q-2/Q-3 (conditional on Q-4), Q-4, Q-7, Q-9, Q-10, and Q-8 TO THE OWNER. Q-6 is RULED (D212); Q-5 is WITHDRAWN (owed rewording).
+  - Kit ruling (FIXIND-2's route): d3_pass is EXTENDED at LC-1b to the lever and deny passes, not restricted.
+  - `done: R-55` (design) follows when main merges the branch or asks; the build units wait for the owner's go.
