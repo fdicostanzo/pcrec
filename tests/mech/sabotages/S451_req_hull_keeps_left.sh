@@ -18,8 +18,9 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "(?:S(?i:
 SAB_REACH_EXPECT="REACH-HULL-HEAD"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        const unsigned char *u = rb_pd_join(w->cx, a.pos[o.n], b.pos[o.n]);'
+SAB_BEFORE='        const unsigned char *u = pcrec_pd_bytes.join(w->cx, a.pos[o.n], b.pos[o.n]);'
 SAB_AFTER='        const unsigned char *u = a.pos[o.n];   /* SABOTAGE S451: the left branch'\''s set */'
 # RE-ANCHORED 2026-11-13 (lane rps3, [RUN-POS-SET] stage 3): the common head is the
 # per-position UNION of the branches' sets; the plant keeps the left branch's set, so an
 # exact left `S` beside a caseless right `[Ss]` claims `S` alone, as before.
+# RE-ANCHORED (lane flipref3, 2026-12-18, [FLIP-LOSSES] unit 2d): req.c's private byte alphabet moved to desc.c (`pcrec_pd_bytes`), so the union is spelled `pcrec_pd_bytes.join`; the intent and the witness are unchanged.

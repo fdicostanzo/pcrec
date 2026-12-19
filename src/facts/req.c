@@ -565,8 +565,6 @@ static RbRun rn_better(const RbWalk *w, RbRun a, RbRun b)
     return rn_cmp(w, &a, &b) >= 0 ? a : b;
 }
 
-static const void *rb_pd_join(Ctx *cx, const void *a, const void *b);
-
 /* The two branches' longest COMMON PREFIX, position by position the UNION
  * of their sets (the smallest set holding both), claimed conservatively: only
  * positions both actually store, and only while the union stays inside the
@@ -578,7 +576,7 @@ static RbRun rn_common_head(const RbWalk *w, RbRun a, RbRun b)
 {
     RbRun o = rn_none();
     while (o.n < a.n && o.n < b.n) {
-        const unsigned char *u = rb_pd_join(w->cx, a.pos[o.n], b.pos[o.n]);
+        const unsigned char *u = pcrec_pd_bytes.join(w->cx, a.pos[o.n], b.pos[o.n]);
         if (!rn_admits(w, u)) break;
         rn_put(w, &o, u);
     }
@@ -593,7 +591,7 @@ static RbRun rn_common_tail(const RbWalk *w, RbRun a, RbRun b)
     const unsigned char *u[PCREC_MAX_REQ_RUN_SCAN];
     int k = 0;
     while (k < a.n && k < b.n) {
-        u[k] = rb_pd_join(w->cx, a.pos[a.n - 1 - k], b.pos[b.n - 1 - k]);
+        u[k] = pcrec_pd_bytes.join(w->cx, a.pos[a.n - 1 - k], b.pos[b.n - 1 - k]);
         if (!rn_admits(w, u[k])) break;
         k++;
     }
@@ -978,14 +976,15 @@ static PCREC_OWN_FRAME void rb_alt_into(const RbWalk *w, RbVal *r,
     if (w->ahead) r->head = pcrec_ph_alt(w->cx, &w->pd, b->head, r->head);
 }
 
-/* `acc` := a stretch of width `maxw` that makes no byte necessary and breaks
- * every run, followed by `acc`. */
+/* `acc` := the node `a`, a stretch of width `maxw` that makes no byte
+ * necessary and breaks every run, followed by `acc`; its description is the
+ * per-kind rule's (a wall). */
 static PCREC_OWN_FRAME void rb_gap_into(const RbWalk *w, RbVal *acc,
-                                        long long maxw)
+                                        const Ast *a, long long maxw)
 {
     acc->set  = rb_union(rb_empty(), acc->set, maxw);
     acc->runs = rr_cat(w, rr_none(maxw), acc->runs, NULL);
-    acc->desc = pcrec_pd_none();
+    acc->desc = pcrec_pd_node(w->cx, &w->pd, a, NULL, NULL);
 }
 
 /* span_arms L1 (D-10) the head's per-kind rule's POSITION at byte level: a
@@ -1088,30 +1087,6 @@ static RbRuns rr_rep_split(const RbWalk *w, RbRuns b, int m, int n,
     return o;
 }
 
-/* [RUN-POS-SET] stage 2p THE BYTE ALPHABET of the piece description: a
- * position is a 256-bit set (`rb_has`'s layout), 32 bytes. */
-static const void *rb_pd_join(Ctx *cx, const void *a, const void *b)
-{
-    const unsigned char *x = a, *y = b;
-    bool xs = true, ys = true;
-    for (int i = 0; i < 32; i++) {
-        if (y[i] & ~x[i]) xs = false;
-        if (x[i] & ~y[i]) ys = false;
-    }
-    if (xs) return a;
-    if (ys) return b;
-    unsigned char *u = pcrec_arena_alloc(&cx->arena, 32);
-    for (int i = 0; i < 32; i++) u[i] = x[i] | y[i];
-    return u;
-}
-
-static bool rb_pd_same(const void *a, const void *b)
-{
-    return memcmp(a, b, 32) == 0;
-}
-
-static const PdAlpha rb_pd_bytes = { rb_pd_join, rb_pd_same };
-
 /* The lowered class `a`'s byte set as a piece position; `b` its single
  * member or -1. A single byte's set is built once per walk. */
 static const unsigned char *rb_pos_set(RbWalk *w, const Ast *a, int b)
@@ -1147,8 +1122,10 @@ static PCREC_OWN_FRAME void rb_class_into(RbWalk *w, RbVal *acc,
     const unsigned char *ps = rb_pos_set(w, a, b);
     rb_head_node(w, acc, a, NULL);
     /* [RUN-POS-SET] stage 2p: a piece position is the class's exact byte
-     * SET, with no member bound (nothing scans a piece, §3.4). */
-    PdDesc desc = pcrec_pd_cat(w->cx, &w->pd, pcrec_pd_pos(w->cx, ps), acc->desc);
+     * SET, with no member bound (nothing scans a piece, §3.4); the per-kind
+     * rule makes it the class's description. */
+    PdDesc desc = pcrec_pd_cat(w->cx, &w->pd, pcrec_pd_node(w->cx, &w->pd, a, NULL, ps),
+                               acc->desc);
     if (!rn_admits(w, ps)) {
         /* A class outside the run's domain (stage 3: more than `pos_set`
          * members, no information) contributes no byte and no run, and it
@@ -1180,15 +1157,17 @@ static PCREC_OWN_FRAME void rb_assert_into(const RbWalk *w, RbVal *acc)
     acc->desc = pcrec_pd_none();   /* a CUT, as in the run (§3.4) */
 }
 
-/* `acc` := a node that consumes nothing, followed by `acc`: the width-0 unit
- * for the run (no byte, `all`, width 0), so the bytes on its two sides join.
- * `d` is the node's description, T3's row's: the empty string's (exact) or
- * desc.c `zero` (a width-0 group that is not exact). */
+/* `acc` := the node `a`, which consumes nothing, followed by `acc`: the
+ * width-0 unit for the run (no byte, `all`, width 0), so the bytes on its two
+ * sides join. Its description is the per-kind rule's: the empty string's
+ * (exact) for `A_EMPTY`, desc.c `zero` (a width-0 group that is not exact)
+ * for any other. */
 static PCREC_OWN_FRAME void rb_zero_unit_into(const RbWalk *w, RbVal *acc,
-                                              PdDesc d)
+                                              const Ast *a)
 {
     acc->runs = rr_cat(w, rr_unit(), acc->runs, NULL);
-    acc->desc = pcrec_pd_cat(w->cx, &w->pd, d, acc->desc);
+    acc->desc = pcrec_pd_cat(w->cx, &w->pd, pcrec_pd_node(w->cx, &w->pd, a, NULL, NULL),
+                             acc->desc);
 }
 
 /* THE REPEAT'S VALUE, one builder per row of T2 below: each writes into
@@ -1201,31 +1180,34 @@ static PCREC_OWN_FRAME void rb_zero_unit_into(const RbWalk *w, RbVal *acc,
 /* T2 row 1, a repeat of the WIDTH-0 body `b`: at `m == 0` the unit, else
  * the body's value (every copy is the same zero-width stretch); either way
  * `all`, because a subtree that consumes nothing leaves the bytes on its two
- * sides adjacent in the subject, whether it matches zero times or many. */
-static PCREC_OWN_FRAME void rb_rep_unit_val(RbVal *v, const RbVal *b, int m)
+ * sides adjacent in the subject, whether it matches zero times or many. `d`
+ * is the repeat's description (`rb_rep_desc`: the unit). */
+static PCREC_OWN_FRAME void rb_rep_unit_val(RbVal *v, const RbVal *b, int m,
+                                            PdDesc d)
 {
     if (m == 0) rb_init(v);
     else *v = *b;
-    v->desc = pcrec_pd_unit();   /* the body is width 0 at either m */
+    v->desc = d;
     v->runs.all = true;
 }
 
-/* T2 row 2, the exact repeat `X{m}`: the power arm's runs, and as pieces the
- * body's `m` copies (`pcrec_pd_pow`). */
+/* T2 row 2, the exact repeat `X{m}`: the power arm's runs; `d` its
+ * description (`rb_rep_desc`: the body's `m` copies). */
 static PCREC_OWN_FRAME void rb_rep_exact_val(const RbWalk *w, RbVal *v,
-                                             const RbVal *b, int m)
+                                             const RbVal *b, int m, PdDesc d)
 {
     v->runs = rr_rep_exact(w, b->runs, m, &b->set, &v->set);
-    v->desc = pcrec_pd_pow(w->cx, &w->pd, b->desc, m);
+    v->desc = d;
 }
 
-/* T2 row 3, the repeat `X{m,n}`: the power arm's runs; not fixed-width, so
- * no pieces. */
+/* T2 row 3, the repeat `X{m,n}`: the power arm's runs; `d` its description
+ * (`rb_rep_desc`: none, not fixed-width). */
 static PCREC_OWN_FRAME void rb_rep_split_val(const RbWalk *w, RbVal *v,
-                                             const RbVal *b, int m, int n)
+                                             const RbVal *b, int m, int n,
+                                             PdDesc d)
 {
     v->runs = rr_rep_split(w, b->runs, m, n, &b->set, &v->set);
-    v->desc = pcrec_pd_none();
+    v->desc = d;
 }
 
 /* The replaced form at `m >= 1` (a restored arm): the body's BEST run
@@ -1271,37 +1253,50 @@ typedef enum {
     RB_REP_UNIT, RB_REP_EXACT, RB_REP_SPLIT, RB_REP_BEST, RB_REP_GAP
 } RbRepRow;
 
-/* The body consumes nothing on any path: its widest match is 0 bytes. */
-static bool rb_rep_width0(const Ast *a, const RbVal *b)
+/* One repeat as T2's rows read it: the node, its body's value, and the
+ * description rule's decision for it (desc.c `pcrec_pd_rep_form`), asked
+ * ONCE per repeat (flipcand_design.md F7 (B): row 1's predicate and the
+ * description every row writes are that one answer). */
+typedef struct {
+    const Ast *a;
+    const RbVal *b;
+    PdRepForm form;
+} RbRep;
+
+/* The body consumes nothing on any path: the rule's decision, the unit. A
+ * RESTORED arm keeps the old test, the body's widest match is 0 bytes: its
+ * old forms write a width-0 node (`zero`'s cut) or `X{0}` (`rep`'s gap) as
+ * no description, which the rule reads as no unit. */
+static bool rb_rep_width0(const RbWalk *w, const RbRep *q)
 {
-    (void)a;
-    return b->runs.maxw == 0;
+    if (!w->restored) return q->form == PD_REP_UNIT;
+    return q->b->runs.maxw == 0;
 }
 
 /* Every match takes the same number of copies: `X{m}`. */
-static bool rb_rep_exact(const Ast *a, const RbVal *b)
+static bool rb_rep_exact(const RbWalk *w, const RbRep *q)
 {
-    (void)b;
-    return a->u.rep.rmin == a->u.rep.rmax;
+    (void)w;
+    return q->a->u.rep.rmin == q->a->u.rep.rmax;
 }
 
 /* Every match takes at least one copy of the body. */
-static bool rb_rep_min1(const Ast *a, const RbVal *b)
+static bool rb_rep_min1(const RbWalk *w, const RbRep *q)
 {
-    (void)b;
-    return a->u.rep.rmin >= 1;
+    (void)w;
+    return q->a->u.rep.rmin >= 1;
 }
 
 /* Every repeat. */
-static bool rb_rep_any(const Ast *a, const RbVal *b)
+static bool rb_rep_any(const RbWalk *w, const RbRep *q)
 {
-    (void)a;
-    (void)b;
+    (void)w;
+    (void)q;
     return true;
 }
 
 static const struct {
-    bool (*when)(const Ast *a, const RbVal *b);
+    bool (*when)(const RbWalk *w, const RbRep *q);
     RbRepRow row;
     unsigned arm;   /* the restored arm (walk_arms.def) that passes it over */
 } rb_rep_rows[] = {
@@ -1314,23 +1309,36 @@ static const struct {
     { rb_rep_min1,   RB_REP_BEST,  0 },
 };
 
-/* The first row of T2 that matches the repeat `a` with body value `b` and
- * that the walk does not restore; none, the default: a gap. */
-static RbRepRow rb_rep_row(const RbWalk *w, const Ast *a, const RbVal *b)
+/* The first row of T2 that matches the repeat `q` and that the walk does
+ * not restore; none, the default: a gap. */
+static RbRepRow rb_rep_row(const RbWalk *w, const RbRep *q)
 {
     size_t i;
-    RB_ROW_SCAN(i, w, rb_rep_rows, rb_rep_rows[i].when(a, b));
+    RB_ROW_SCAN(i, w, rb_rep_rows, rb_rep_rows[i].when(w, q));
     return i < RB_ROWS(rb_rep_rows) ? rb_rep_rows[i].row : RB_REP_GAP;
+}
+
+/* The description rows 1-3 write for the repeat `q`: the rule's, from its
+ * one decision, at the default arms; under a restored arm the row's OWN old
+ * form `own`, under EVERY restored arm (`empty`, `zero`, `rep`, r250 F1):
+ * load-bearing under `empty` (it passes row 1 over, so a width-0 body reaches
+ * rows 2-3, which keep their copies / none rather than the rule's unit) and
+ * under `zero` and `rep` (row 1 keeps its own unit's write). */
+static PdDesc rb_rep_desc(const RbWalk *w, const RbRep *q, PdRepForm own)
+{
+    return pcrec_pd_of_rep(w->cx, &w->pd, q->a, w->restored ? own : q->form,
+                           q->b->desc);
 }
 
 /* `v` := the value of the repeat `a` with body value `b`, by its T2 row. */
 static void rb_rep_val(const RbWalk *w, const Ast *a, const RbVal *b, RbVal *v)
 {
     int m = a->u.rep.rmin, n = a->u.rep.rmax;
-    switch (rb_rep_row(w, a, b)) {
-    case RB_REP_UNIT:  rb_rep_unit_val(v, b, m);     return;
-    case RB_REP_EXACT: rb_rep_exact_val(w, v, b, m); return;
-    case RB_REP_SPLIT: rb_rep_split_val(w, v, b, m, n); return;
+    RbRep q = { a, b, pcrec_pd_rep_form(a, b->desc) };
+    switch (rb_rep_row(w, &q)) {
+    case RB_REP_UNIT:  rb_rep_unit_val(v, b, m, rb_rep_desc(w, &q, PD_REP_UNIT));     return;
+    case RB_REP_EXACT: rb_rep_exact_val(w, v, b, m, rb_rep_desc(w, &q, PD_REP_POW));  return;
+    case RB_REP_SPLIT: rb_rep_split_val(w, v, b, m, n, rb_rep_desc(w, &q, PD_REP_NONE)); return;
     case RB_REP_BEST:  rb_rep_best_val(v, b, n);     return;
     case RB_REP_GAP:   rb_rep_gap_val(v, b, n);      return;
     }
@@ -1363,9 +1371,9 @@ static void rb_walk(RbWalk *w, const Ast *a, RbVal *out)
  * meaning). A row whose `arm` the walk parameters restore is passed over;
  * the default (after the table, the old cut) matches every node. */
 typedef enum {
-    RB_ZERO_EMPTY,   /* the unit, described as the empty string (exact) */
+    RB_ZERO_EMPTY,   /* the unit for `A_EMPTY` (the rule: the empty string, exact) */
     RB_ZERO_ITEM,    /* the unit carrying the lookaround's item (E-5i) */
-    RB_ZERO_UNIT,    /* the unit, described by desc.c `zero` (not exact) */
+    RB_ZERO_UNIT,    /* the unit for another node (the rule: desc.c `zero`) */
     RB_ZERO_CUT      /* the old form: a cut */
 } RbZeroRow;
 
@@ -1485,7 +1493,8 @@ static PCREC_OWN_FRAME void rb_zero_item_fin(RbWalk *w, RbVal *acc,
     if (a->k == A_LOOK) rb_look_item(w, a, &t[0], &u);
     else rb_ctx_item(w, a, &u);
     acc->runs = rr_cat(w, u, acc->runs, &acc->set);
-    acc->desc = pcrec_pd_cat(w->cx, &w->pd, pcrec_pd_zero(), acc->desc);
+    acc->desc = pcrec_pd_cat(w->cx, &w->pd, pcrec_pd_node(w->cx, &w->pd, a, NULL, NULL),
+                             acc->desc);
 }
 
 /* THE DESCENT AND THE ITEM IN SEPARATE FRAMES ([DD-10], l1ttri): the body's
@@ -1515,9 +1524,9 @@ static void rb_zero_into(RbWalk *w, RbVal *acc, const Ast *a, RbVal *t)
     RB_ROW_SCAN(i, w, rb_zero_rows, rb_zero_rows[i].when(a));
     if (i < RB_ROWS(rb_zero_rows)) row = rb_zero_rows[i].row;
     switch (row) {
-    case RB_ZERO_EMPTY: rb_zero_unit_into(w, acc, pcrec_pd_unit()); return;
+    case RB_ZERO_EMPTY: rb_zero_unit_into(w, acc, a);              return;
     case RB_ZERO_ITEM:  rb_zero_item_into(w, acc, a, t);           return;
-    case RB_ZERO_UNIT:  rb_zero_unit_into(w, acc, pcrec_pd_zero()); return;
+    case RB_ZERO_UNIT:  rb_zero_unit_into(w, acc, a);              return;
     case RB_ZERO_CUT:   rb_assert_into(w, acc);                     return;
     }
 }
@@ -1525,7 +1534,13 @@ static void rb_zero_into(RbWalk *w, RbVal *acc, const Ast *a, RbVal *t)
 /* `acc` := node `a` followed by `acc`, for a kind whose ROW answers for its
  * text: ZERO consumes nothing (T3's rows), ANY is a gap of unbounded width
  * (no byte, a broken run, every run to its right moved). An OWN kind has its
- * own arm; it would get the gap, which is always sound. The head reads a
+ * own arm and never reaches here (kindrow.def gives every kind dispatched
+ * to this function ZERO or ANY, r250 F3): the fall-through below is sound
+ * only under that precondition, since the gap now writes the piece
+ * description's per-kind rule for the node (`rb_gap_into`), which answers an
+ * OWN zero-width kind `zero` and fails loudly on a bodiless A_CAP/A_ATOMIC/
+ * A_REP; a new OWN kind added to this dispatch gets the rule's answer for
+ * its kind, not a wall. The head reads a
  * lookaround THROUGH whatever its body (`pcrec_ph_node`'s A_LOOK row reads
  * only the body's WRITES, which no reader here asks), so its body is the
  * unit's head. */
@@ -1535,10 +1550,10 @@ static void rb_row_into(RbWalk *w, RbVal *acc, const Ast *a, RbVal *t)
     rb_head_node(w, acc, a, a->k == A_LOOK ? &unit : NULL);
     switch (pcrec_ast_row(a).text) {
     case KTEXT_ZERO: rb_zero_into(w, acc, a, t); return;
-    case KTEXT_ANY:  rb_gap_into(w, acc, PCREC_W_UNBOUNDED); return;
+    case KTEXT_ANY:  rb_gap_into(w, acc, a, PCREC_W_UNBOUNDED); return;
     case KTEXT_OWN:  break;
     }
-    rb_gap_into(w, acc, PCREC_W_UNBOUNDED);
+    rb_gap_into(w, acc, a, PCREC_W_UNBOUNDED);
 }
 
 /* The bytes and the runs EVERY match of `a` must contain, into `*acc`; `t` is
@@ -1648,7 +1663,7 @@ static void rb_walk_at(RbWalk *w, const Ast *a, RbVal *acc, RbVal *t)
          * above rather than computed. */
         case A_CALL:
             rb_head_node(w, acc, a, NULL);
-            rb_gap_into(w, acc, PCREC_W_UNBOUNDED);
+            rb_gap_into(w, acc, a, PCREC_W_UNBOUNDED);
             return;
         }
     }
@@ -1872,7 +1887,7 @@ void pcrec_req_walk(Ctx *cx, const Ast *root, const ReqWalkParams *p,
     w->pos_set = p->pos_set;
     w->restored = p->restored;
     w->rate = p->rate;
-    w->pd = (PdCfg){ &rb_pd_bytes, p->max_pieces, PCREC_MAX_REQ_RUN_SCAN };
+    w->pd = (PdCfg){ &pcrec_pd_bytes, p->max_pieces, PCREC_MAX_REQ_RUN_SCAN };
     w->onebyte_max = p->onebyte_max;
     w->ahead = 0;
     w->lb_bytes = p->lb_bytes;

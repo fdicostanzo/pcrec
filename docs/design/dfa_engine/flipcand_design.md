@@ -1035,6 +1035,10 @@ below, not built; it may build ahead of unit 4's soundness re-check (r248 ruling
   `[ab](?<=(?:a{0})*b)x` under `restore=empty` (today `req_set 120`, `req_whole_run none`) , `xy(?:\b)*zw` under
   `restore=zero` (today `req_whole_run 78797a77`) and `xy(?:a{0})*zw` under `restore=rep` (today `req_whole_run
   78797a77`; rev 2.4, r249 F3).
+  The description override (req.c `rb_rep_desc`) is keyed on ANY restored arm, so under all THREE arms (`empty`, `zero`,
+  `rep`) rows 1-3 keep their own old write; it is load-bearing under `empty` (rows 2-3) AND under `zero` and `rep`
+  (row 1's own unit), and run_facts_checks.sh's [facts-rep] holds a `req_pieces` witness for each of the last two,
+  `xy(?:\b){2}(?:zw|u)` under `restore=zero` and `xy(?:a{0}){2,3}(?:zw|u)` under `restore=rep` (r250 F1).
   CHECKS THAT BIND: tests/codegen/run_facts_checks.sh unchanged ([facts-include]: desc.c still includes no
   `facts_derive.h`, the CARVE list unchanged; no facts.def row moves); the L1-L3 corpora and the D27 cells' declared
   tables under tests/lookaround (the walk unchanged); the [DD-10] deep-nesting rows of
@@ -1114,6 +1118,9 @@ Sizes and gates: "Census and size of the build". This section holds each unit's 
    (The exact mark on a one-byte `A_CTX` set: the group is exact by the description's own bit, a set of members, D187
    add. 1, as `(?<=[ab])`'s `1:[97,98]!`; the build confirms the bit `pcrec_pd_pos` sets and fixes the fixture to the
    TEXT's rule if they disagree only after a ruling.)
+   OWED (r250 F7): fixtures for the description rule's caller-less arms land with unit 4 (A_WCLASS, A_CAP, A_ATOMIC,
+   A_REP's composition, `pd_body`'s fail, A_CLASS with pos NULL: no 2d caller reaches them), one per arm through the
+   fact's walk, e.g. `(?<=(a)b)c`, `(?<=(?>ab))c`, `(?<=(?:ab){2})c`, `(?<=(?:\b){0,2}a)c`.
    (4.2) LC, on every presence entry WITHOUT gap alignments (one alignment per position, per lookbehind width group
    and per branch choice: alternation and repetition, each choice per INSTANCE (per repeat copy) and a merged position
    per merged branch (rev 2.4, r249 F1, F2), the alternation keys numbered over the whole tree (r249 F4), each lookbehind's stated width groups and placement (4.1's

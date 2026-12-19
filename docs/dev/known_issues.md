@@ -17,6 +17,16 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K191 — deferred (found by lane flipref3x, 2026-12-18, r250 F6; the second time) — TOOLING DEFECT: `regen_pins.py` d3 re-pin overwrites every `d3_floor.tsv` row's provenance, dropping hand-written notes
+
+REPRO (twice observed on main's pins; the mechanism read in the code, not re-run here): edit a `d3_floor.tsv` data row's last column to carry a note (the `[CHECKERS] U3 flip: 101 -> 89 ...` text on `byte/c-default`), then `scripts/boxlock run -- python3 -I scripts/regen_pins.py --only d3` after any corpus change that moves a count. The row comes back as `repin pinregen <describe> <date>` alone: the note is gone (first seen at the [CHECKERS] U3 flip's pin, again at unit 2d's, r250 F6; both needed a hand restore).
+
+MECHANISM: `tests/memfn/d3_floor.py` `floor_text` rebuilds each data row from the sweep with `provenance="repin %s" % a_note` and never reads the old row's provenance; `regen_pins.py`'s `d3_norm` (which ignores the last column when deciding "no change") then hides the loss from its per-pin report.
+
+CLASS: a regenerator that rewrites a hand-annotated file wholesale (house rule: learnings §3, a generated pin keeps what a human wrote). Fix shape: `floor_text` keeps the old provenance and appends or replaces only its own `repin ...` prefix; a unit test on a row with a note. Not fixed here (r250 ruling: do NOT fix the tool).
+
+
+
 ## K182 — FIXED (2026-12-09, branch lane/k182fix: `pf_emit_ofs_land`, src/gen/emit_dfa.c, the offset-set and run-pinned rows re-seed only where the skip moved; docs/dev/lanes/k182fix_report.md. Found by review r199 u3fixd, ANS-1 (soundB SOUNDB-1/1a/1b, slots SLOTS-10), 2026-12-09; reproduced by the manager on main; a bug, D203) — DEFAULT WRONG ANSWER: a scan restart drops an in-flight match on a seeded DFA machine
 
 REPRO (RUN, main b5b86c4de, plain `build/pcrec -p rx --features all --emit-main`, no lever; libpcre2 10.46 and python3 `re` agree): `(?<!b)XYZ(?:bXYZ)*c` on `XYZbXYZc` -> nomatch (want 0..8); `\bab(?:cab)*d` on `abcabd` -> nomatch (0..6); `(?<![a-z])abc(?:dabc)*e` on `abcdabce` -> nomatch (0..8); `\bAB(?:_AB)*c` on `AB_ABc` -> nomatch (0..6); `\bitem(?:xitem)* done` on `itemxitem done` -> nomatch (0..14). The first, second, fourth and fifth stamp `RX_DFA_PREFILTER "offset-set-bounded"`, the third `"run-pinned-bounded"`.

@@ -4801,3 +4801,4 @@ never edited afterwards.
 - `flipref2_report.md` — [FLIP-LOSSES] unit 2c built (arch RM-1, the seed-image iterator `PcrecSeedIter`/`pcrec_dfa_seed_iter` joining unanch_start, reseed_cell_accepts, precondition (8); S4620-S4622) and unit 2d STOPPED (the lookbehind item is the run walk's output, not a pattern fact: no byte-identical desc.c stored fact; options (a)/(b) for the design owner) (2026-12-18, lane flipref2, opus).
 - `fliprefx_report.md` — [FLIP-LOSSES] fix lane for code review r246 (2026-12-18).
 - `flipref2x_report.md` — [FLIP-LOSSES] fix lane for code review r247 (2026-12-18).
+- `flipref3_report.md` — [FLIP-LOSSES] unit 2d built (byte-identical): desc.c per-kind description rule `pcrec_pd_node` + repeat decision `pcrec_pd_rep_form` + byte alphabet `pcrec_pd_bytes`, read by the req walk (F7 (B), three restore overrides); S4640 pdrule-split-as-copies, S1905/S1906 re-aimed into desc.c; validation queued (2026-12-18, lane flipref3, opus).
