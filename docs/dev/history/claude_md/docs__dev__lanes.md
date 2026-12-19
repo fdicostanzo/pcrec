@@ -4802,3 +4802,4 @@ never edited afterwards.
 - `fliprefx_report.md` — [FLIP-LOSSES] fix lane for code review r246 (2026-12-18).
 - `flipref2x_report.md` — [FLIP-LOSSES] fix lane for code review r247 (2026-12-18).
 - `flipref3_report.md` — [FLIP-LOSSES] unit 2d built (byte-identical): desc.c per-kind description rule `pcrec_pd_node` + repeat decision `pcrec_pd_rep_form` + byte alphabet `pcrec_pd_bytes`, read by the req walk (F7 (B), three restore overrides); S4640 pdrule-split-as-copies, S1905/S1906 re-aimed into desc.c; validation queued (2026-12-18, lane flipref3, opus).
+- `landctx_report.md` — [FLIP-LOSSES] unit 3 / kit R-55 design: the landmark context on PRE presence entries as R-53's per-offset OPTIONAL SET terms read as a check (MF_SITE_ABI 31 seam), `pc` CHOICE table, `c >= w` bounds test, `no-pres-ctx` deny; premise probe in `landctx_evidence/` (lane landctx, 2026-12-19).
