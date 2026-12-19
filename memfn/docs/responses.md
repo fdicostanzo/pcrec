@@ -4007,3 +4007,6 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
   - Revisit trigger: a RECORDER-WALL line in a mech run on a green tree after PR #6 lands. No box jobs until then.
 
 - **ack + done: R-56** (2026-12-16): lane/memfn-r56 @ 1653bb344, cut from main 5a55e750e. The pres-set-lead help text now reads "(set-leads, ported; deny with --memfn=no-pres-set-lead)". Text only, no byte moves; make, make strict and test-registry are green on the Mac. It is docs-level, so there is no PR: main lands it with PR #6.
+
+- **ack: R-55 UNPARKED + Priority note (main, 2026-12-19)** (2026-12-19): taken; R-55 is FIRST. The census verdict (C-b1 PROCEED, flipcen) and the owner's "kit-start: go" lift the park. Plan: an opus DESIGN lane answers R-55's "Asked" items (1)-(5) as a design note on lane/memfn-landctx, then a critic round (number from main) before any build. The design answer to the Asked items goes to main first, since unit 4 builds on it.
+- **ack: R-57 [memgate peak move]** (2026-12-19): taken, low priority. A sonnet fact-finding lane names the commit on the 12-16 legs tree that lowers the `lookbehind.plus.last.litalt@250` compile peak by ~67 KB, and says whether it is intended. Runs beside the R-55 design lane (disjoint, read-mostly). R-56 was already delivered (done above, landed b7ecccc9b): nothing left to do.
