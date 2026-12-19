@@ -156,11 +156,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     status (2026-11-24): filed; a pure move of compose.c :29-108 plus a declared layer order for memfn/src with its known violations
     trigger: ARV-9 ([KIT-WINSPLIT]; ARV-7 before or with it), or the next structural compose.c change
     refs: memfn/docs/arch_review_2026-11.md §7 ARV-7, B-s3
-  - [ARV-8-REACH-TABLES] STATE:not-started — kit: REACH from the declared tables, not a hand list; delete the 4 enumerators
+  - [ARV-8-REACH-TABLES] STATE:not-started — kit: REACH from the declared tables, not a hand list; delete the enumerators (5 after LC-1b)
     filed: 2026-11-24 kit arch review (R-49, note rev 4 accepted; suggestions filed, not built)
     status (2026-11-24): filed; M, harness; registration choice (H7) decides which readers go red; amends plan_frame.md R5 / r13 V-3's recorded scope (the kit manager's amendment)
-    trigger: the next new declared table (= ride-along register row 19's event)
+    trigger: the next new declared table (= ride-along register row 19's event); ANSWERED, NOT TAKEN at LC-1b (landctx rev 3.1 Q-9, main 2026-12-19), see the ruling line
     refs: memfn/docs/arch_review_2026-11.md §7 ARV-8, B-s4
+    ruling: main 2026-12-19 (landctx Q-9): the fifth pass goes into gate.c `reach_print`; ARV-8's population is the 5 enumerators plus the four declared tables the hand list never walked (window_stop.c `wf_atable`, window_frame.c `wf_etable`, window_margin.c `wf_mtable`, window_span.c `wf_spantable`); ARV-8 is TAKEN at the first of (i) a declared table whose REACH a check wants and whose pass is missed (a table in rows.tsv with no pass, or a pass with no rows.tsv row), (ii) REACH wanted for the four window tables, (iii) the hand chain reaching six passes (then the next table's change carries ARV-8 instead of a sixth pass)
   - [ARV-10-ONE-DENY] STATE:not-started — kit: one deny mechanism at the seam (the bit's 3 readers plus the reversed reader)
     filed: 2026-11-24 kit arch review (R-49, note rev 4 accepted; suggestions filed, not built)
     status (2026-11-24): filed; M, kit (MF_SITE_ABI) + pcrec edit in the same commit + G2 re-cut; serialises with [FLAG-DEMOTE]; needs the kit manager's amendment of Q-M1b-1
@@ -701,7 +702,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   NOTE (2026-11-12, lane capspike, studies/dfacap_spike/): a priority-ordered tagged DFA matched PCRE2 capture offsets exactly: 70 hard cases (incl. re2c's lazy doubt (a*)|(a*?), K18 empty iterations, last-iteration restore) and 730 of the 815 captures-only census patterns over ~752k subjects, 0 mismatches; copy-free after fixed-offset tags + union-find register colouring (all 730 anchored; 695 unanchored). Chained to [COND-FAMILY]'s plan (Frank 2026-11-12). Proposed Stage 1 admission: copy-free after fixed offsets.
 - [FLIP-LOSSES] STATE:started — recover the two speed losses the lookaround default flip took vs the VM program
   filed: 2026-12-15 manager (owner "flip-losses: agree", 2026-12-15; bench O-128 / inbox I-190)
-  status (2026-12-18): census done; 2a/2b landed d8f9ea6b9; 2c built (lane/flipref2 + fix lane/flipref2x, landing pending its make test); design rev 2.4 landed db0678079 (reviews r248, r249; D168 add. 5; D212 add. 2); next: build 2d, then the kit's unit 3, then unit 4
+  status (2026-12-19): 2a/2b/2c landed or built; design rev 2.4 landed db0678079; unit 3 (kit R-55, landctx rev 3.1) design READY after r251-r254, merged 2026-12-19; owner flip-deny-public: A (D212 add. 3); kit builds LC-0/1a/1b next
   trigger: STARTED 2026-12-15 as the OPTIMIZATION lane (owner: "run the optimization lanes like flip losses in their own lane as normal three lane dev"); step 1 = fail-fast census (D191 add. 1), lane fliploss1
   refs: pcrec-bench outbox O-128 (b159win), inbox I-190; docs/dev/reviews/2026-12-13-r232-u3flip.md; [CHECKERS]; tuning.md 2.57
   ruling: owner 2026-12-15 "flip-recovery-bar: confirm but discuss the narrowing when or if it occurs first": D186's per-regime bar governs (b) and (E); a regime that loses is DISCUSSED with the owner before any narrowing of a mechanism's condition
