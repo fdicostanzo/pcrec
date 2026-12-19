@@ -165,7 +165,7 @@ in the layer row.
   flags the context.
 
 ### K. Spec hunks incomplete: match_api §6.3.7¶11's "LEAST CANDIDATE" promise becomes false under PC1; registry §6¶8a and tuning §2.43¶3c describe one memchr; cli.md §1.16 has no row list (RULING-1, part of RULING-2) — doc (contract, D80) — **FIX-NOW**
-- Verified: match_api.md:2573 reads "the pre-check's search block returns the LEAST CANDIDATE ...". Under PC1, a
+- Verified: match_api §6.3.7¶11 reads "the pre-check's search block returns the LEAST CANDIDATE ...". Under PC1, a
   landmark occurrence whose context fails lies in [lo, c).
 - Fix: the design names these hunks and their owner (pcrec's unit 4, where the fact is first stated, per D80), and
   drops the non-existent cli.md list hunk.

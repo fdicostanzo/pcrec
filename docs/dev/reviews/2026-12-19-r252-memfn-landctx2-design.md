@@ -246,7 +246,7 @@ Fix:
   `run-verify-wide` precedent. So the design states that reading, flags it for the kit manager to confirm, and deletes
   the contrary clause.
 - §2.43¶3c's "new scalar row named" half is a row hunk (LC-1b), not unit 4's.
-- Verified at match_api.md:2573-2577: ¶11 also says "(where that is the whole run, `c` is the least occurrence)" and
+- Verified at match_api §6.3.7¶11: also says "(where that is the whole run, `c` is the least occurrence)" and
   "or `n` when there is no candidate, and then no occurrence". Both are false under PC1. Name all three clauses.
 
 ### F12. G2 goal covers 8 of C-b1's 12 stated patterns; the five K>0 handoffs (both RUN-site cells among them) and the control are neither measured nor excluded (CHECKS-6) — doc/design — **FIX-NOW** (XS)
