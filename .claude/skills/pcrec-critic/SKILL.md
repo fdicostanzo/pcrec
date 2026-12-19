@@ -324,7 +324,7 @@ proposed process change. Then END.
    reason); commit the review as `docs/dev/reviews/YYYY-MM-DD-rN-<topic>.md`
    (+ sibling dir of critic texts), indexed in `docs/dev/reviews/INDEX.md` (one line, appended; never in its CLAUDE.md). Before that commit, `grep -rnE 'plan\.md:[0-9]' <review>.md <review dir>` must find nothing:
    plan_lint PL14 rejects line-numbered plan.md cites (they rot), and one blocked main's push of 2026-11-04 r1;
-   cite a row by its tag instead. A review must not cite a spec by LINE either (the pre-commit hook rejects it): cite the section (2026-11-15 r13/r14).
+   cite a row by its tag instead. A review must not cite a spec by LINE either (the pre-commit hook rejects it): cite the section (2026-11-15 r13/r14). The hook did not catch it on 2026-12-19 (r251/r252 filed with match_api line cites, red only at `make test-spec-history`): the filer runs `make -s test-spec-history` beside plan-lint before committing.
 2. FIX-NOW items go to fix lanes on the subject branch (fresh agents, the
    review as brief source); the round closes when every finding has a
    disposition and every FIX-NOW is landed or ruled. In arch mode the fix lane is a FRESH architect
