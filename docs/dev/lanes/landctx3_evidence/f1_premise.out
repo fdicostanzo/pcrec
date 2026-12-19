@@ -1,0 +1,35 @@
+=== a.*z
+site=1 chosen=precheck site=1 pred=0 link=v1p0m1o0 site=1 pred=1 link=v0p0m1o0 site=2 chosen=pf_memchr site=3 chosen=generic site=4 chosen=generic site=5 chosen=generic site=6 chosen=generic
+CANDTRACE FIRST - on-miss req-handoff
+CANDTRACE PRESENCE - byte req-gate
+CANDTRACE PRESENCE - byte req-site
+T: compiles (rc 0)
+rev1sub: FAILS rc 1 -- pcrec: internal error: the memfn kit refused a site: mf_define: the pre-check's parts are not its presence links' layout (r17b_prime.md §1.4): no run is tested and a member is verified, yet no presenc
+=== [a-c]z.{0,3}done
+site=1 chosen=ofsskip site=2 chosen=precheck_assign site=2 pred=0 link=v1p0m1o0 site=2 pred=1 link=v0p0m1o0 site=2 pred=2 link=v0p0m1o0 site=2 pred=3 link=v0p0m1o0 site=2 pred=4 link=v0p0m1o0 site=2 pred=5 link=v1p0m0o1
+CANDTRACE FIRST - assign req-handoff
+CANDTRACE PRESENCE - lead-optional req-gate
+CANDTRACE PRESENCE - run req-site
+T: compiles (rc 0)
+rev1sub: FAILS rc 1 -- pcrec: internal error: the memfn kit refused a site: mf_define: the pre-check's parts are not its presence links' layout (r17b_prime.md §1.4): its first part is not the HEAD member its presence links 
+=== z\w*done
+site=1 chosen=precheck site=1 pred=0 link=v1p0m1o0 site=1 pred=1 link=v0p0m1o0 site=1 pred=2 link=v0p0m1o0 site=1 pred=3 link=v0p0m1o0 site=1 pred=4 link=v0p0m1o0 site=1 pred=5 link=v1p0m0o1 site=2 chosen=pf_memchr
+CANDTRACE FIRST - on-miss req-handoff
+CANDTRACE PRESENCE - lead-optional req-gate
+CANDTRACE PRESENCE - run req-site
+T: compiles (rc 0)
+rev1sub: FAILS rc 1 -- pcrec: internal error: the memfn kit refused a site: mf_define: the pre-check's parts are not its presence links' layout (r17b_prime.md §1.4): its run part (the FUNC part the kit derives) is not where
+=== (?<=item )done
+site=1 chosen=precheck_assign site=1 pred=0 link=v0p0m4o0 site=1 pred=1 link=v0p0m4o0 site=1 pred=2 link=v0p0m4o0 site=1 pred=3 link=v0p0m4o0 site=1 pred=4 link=v1p0m0o1
+CANDTRACE FIRST - assign req-handoff
+CANDTRACE PRESENCE - none req-gate
+CANDTRACE PRESENCE - run req-site
+T: compiles (rc 0)
+rev1sub: FAILS rc 1 -- pcrec: internal error: the memfn kit refused a site: mf_define: the pre-check's parts are not its presence links' layout (r17b_prime.md §1.4): its first part is not the HEAD member its presence links 
+=== (?<=abc)z
+site=1 chosen=precheck_assign_byte site=1 pred=0 link=v1p0m1o0
+CANDTRACE FIRST - assign req-handoff
+CANDTRACE PRESENCE - byte req-gate
+CANDTRACE PRESENCE - byte req-site
+T: compiles (rc 0)
+rev1sub: compiles (rc 0)
