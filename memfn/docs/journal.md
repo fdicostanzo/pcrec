@@ -5271,3 +5271,9 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - 2026-12-16: K187+S3061 delivered: lane/memfn-fix1215 @ ba5bb6d36, PR #6; main lands it after [FLAG-DEMOTE]. 210-kit-legbase reproduced all 3 leg reds at the pre-K187 base.
 - 2026-12-16: s3061bt ran in main's worktrees/s3061q at 549e7b8c6 (the merge of lane/s3061fix, i.e. the FIX tree with the recorder wall), single plant, so the no-repro is on the fixed recorder outside mech load.
 - 2026-12-16 ~10:2x: /close (owner). Delivered today: K187+S3061 (PR #6, lane/memfn-fix1215 @ ba5bb6d36; main merged it on lane/kitland 239072e93, landing on main pending), R-56 + stale comments (lane/memfn-r56 @ 66c006900), spike Linux leg + arch comparison (lane/memfn-spans @ c6bf75fc2). Open: kit defects cards c6selftest and the S3061 stall (bounded); R-55 parked. Next: the spans DESIGN lane. wake.md rewritten.
+- 2026-12-19 ~13:40 Kit session (Mac). Registered as kit, heartbeat 17,47. Fetched origin: PR #6 and R-56 are on main. lane/memfn-r51 merged origin/main 6c2473822 cleanly.
+  - Main's priority note (requests.md, 2026-12-19): R-55 FIRST (it is [FLIP-LOSSES] unit 3; owner "kit-start: go"), then R-56 (already done: b7ecccc9b), then R-57. Census C-b1 PROCEED lifts R-55's park.
+  - Acks at 05e2ea629. Main reserved r251 (topic memfn-landctx-design) for the R-55 design round.
+  - Lanes launched:
+    - landctx (opus, worktrees/landctx, lane/landctx off the kit branch lane/memfn-landctx = origin/main 6c2473822): the R-55 design note docs/design/memfn/landctx_design.md, the Asked (1)-(5) answers first; no build go.
+    - r57peak (sonnet, worktrees/r57peak off origin/main): bisects the legs-tree commit behind the -66,802 B peak (Mac reproduction first, STOP if the delta does not show).
