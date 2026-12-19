@@ -5292,3 +5292,9 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - FIX-NOW A-V. A: the member landmark path is precheck.c landmark() + pcrec's one-term preds[0], not verify_chain/wf_parts_prepare. B: vrun-w16/w32 declines at -fmemfn-simd. C: run_comment under -fcomments. D: the start refusal is missing. K: spec hunks (main's, unit 4). L: four enumerating checks. Q-T: checks that cannot fail. DOC: W, X.
   - Rulings: W drops the b0 form. Q-5 becomes OWED rewording (D207), before or with LC-1b. Units renamed LC-0/LC-1a/LC-1b/LC-2. D27 G2 author at the build go. Critic lessons are in pcrec-critic SKILL.md and critics.md (main checks them at merge).
   - Fix lane landctx2 (opus) launched for rev 1. Main reserved r252 (memfn-landctx2-design) for the re-check, and rules Q-1/2/3/4/6 after r252.
+- 2026-12-19 landctx2 delivered rev 1 (b63117048; report 9fabe5a80). r252 memfn-landctx2-design (5 opus lenses) FILED + RULED at c41863d4f: NOT READY, one smaller text revision.
+  - No answer-level defect (splice 0/~70k, incl. x86-64 SIMD).
+  - F1, an LC-0 build-breaker: the landmark accessor replaced pres_layout_check's HEAD question. Fix: kit_pres_head + kit_pres_landmark.
+  - F2: the run own-length floor. F3: a per-site pc record. F6-F8: an exact G2 comparison, a member-landmark site, on_miss_leaves.
+  - F17: D198's trigger fires. F18: Q-4's lean sourced to main's 12-19 message (main, verbatim in spirit: "a --memfn= row takes no flags-word bit, so not a public flag; mine to confirm"); both readings stated vs D195's test-only clause. F19: row 47's trigger fires and is answered.
+  - landctx3 (opus) launched for rev 2. A sized re-check (2 critics) next; number asked of main.
