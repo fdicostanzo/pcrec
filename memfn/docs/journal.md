@@ -5277,3 +5277,14 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - Lanes launched:
     - landctx (opus, worktrees/landctx, lane/landctx off the kit branch lane/memfn-landctx = origin/main 6c2473822): the R-55 design note docs/design/memfn/landctx_design.md, the Asked (1)-(5) answers first; no build go.
     - r57peak (sonnet, worktrees/r57peak off origin/main): bisects the legs-tree commit behind the -66,802 B peak (Mac reproduction first, STOP if the delta does not show).
+- 2026-12-19 R-57 DONE (813a42aa2). The peak move is main's U3 (640de4185 + 5be86083b, +66,802 B, intended per r240 F6). The kit's legs tree was pre-U3 with no code diff. Main accepted it and recorded it as U3's memgate reading. Mac main tree ff'd to 6c2473822 (main's go). 9 delivered worktrees and 6 branches pruned.
+- 2026-12-19 landctx DELIVERED: lane/memfn-landctx = 03a7f61ef (pushed). docs/design/memfn/landctx_design.md is PROPOSED rev 0, and its premise holds: kit_presence_check refuses all three widened shapes.
+  - Answers sent to main:
+    - (1) R-53's per-offset statement as a CHECK; SEAM event MF_SITE_ABI 30->31 (ctx_exact appended last).
+    - (2) A new table `pc`, PC1 check / PC2 skip; first form "check whenever stated"; an info-bits floor is pre-declared but not applied.
+    - (3) The recognizers take it unchanged; position readers need KR-0 (accessors, byte-identical).
+    - (4) The `c >= w` compare in verify_chain; MFTRACE table=pc + PCTX checked=MASK.
+    - (5) Two separate events; R-55's step comes first.
+  - Units: KR-0 -> KR-1a -> KR-1b -> main's unit 4 (bytes move only there).
+  - Main: nothing blocks unit 4 planning. Main rules Q-1..Q-4 and Q-6 AFTER r251; it leans Q-4 = not a public flag (flip-flag-budget is about flags-word bits). Q-5 is the kit's.
+  - r251 coordinator (opus) launched on 03a7f61ef.
