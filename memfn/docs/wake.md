@@ -24,7 +24,7 @@ Mac box facts:
 - **R-55 ([FLIP-LOSSES] unit 3, main's priority #1): DESIGN DONE.** Branch lane/memfn-landctx (pushed).
   - Rev 0 went through r251 (NOT READY), r252 (NOT READY), r253 (NOT READY) and r254: **READY WITH LISTED TEXT FIXES for the LC-0 build-go question.** No answer-level defect in any round (real-artifact splices: 0 diffs over ~39k, ~70k and ~5M calls).
   - Units: LC-0 (accessors kit_pres_head/kit_pres_landmark and fn_define's decide/render split; byte-identical) -> LC-1a (seam, MF_SITE_ABI 30->31) -> LC-1b (`pc` table, render, `--memfn=no-pres-ctx`) -> main's unit 4 (bytes move; pcrec abi step + D207 (B) re-pin).
-  - IN FLIGHT at pause: lane **landctx5** (sonnet, worktrees/landctx5, lane/landctx5 off lane/memfn-landctx d52ee61f2) is applying r254 FIXIND-1..5 to make rev 3.1. On delivery: check each fix by quote, `git branch -f lane/memfn-landctx lane/landctx5`, push, and tell main the sha.
+  - landctx5 DELIVERED rev 3.1: lane/memfn-landctx @ 95612d6c8 (pushed); kit ruled FIXIND-2 = extend d3_pass at LC-1b. Notice posted in responses.md. Nothing in flight.
 - **Main's open questions, which main rules from the note's "Open questions" at the rev 3.1 commit (main's agreement 12-19):**
   - Q-1: the spelling. Recommended: accept.
   - Q-2 and Q-3: conditional on Q-4.
