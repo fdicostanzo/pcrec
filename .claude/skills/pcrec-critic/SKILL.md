@@ -174,6 +174,8 @@ A row the subject declares REACH-ONLY or UNDETECTED: at setup, run the tree-loca
 
 A rule KEYED BY NODE (a branch choice, a width group) is drilled under an EXACT repeat (each copy chooses on its own) and at a MERGED description position (same-width branches sharing a byte position): instance vs node (r249 F1/F2: both answer-level).
 
+An INPUT-SWAP refactor (a walk now reads a shared rule where it decided inline, with test-lever overrides kept): the coordinator's dual tree runs under EVERY test-lever arm, an override-removed plant is swept per arm, and any arm with 0 corpus movers gets a hand witness that adds a second reader of the overridden value (r250 F1: the `zero`/`rep` overrides were load-bearing only on such witnesses).
+
 When a subject re-adopts a shape the owner once REJECTED, the ruling lens runs the rejection's stated reason under the new rule (r116, 2026-11-30).
 
 PREDICATE DOCUMENTS (subject under docs/design/predicates/ or docs/dev/pred/), design mode: read `.claude/skills/pcrec-critic/predicate_rounds.md` for the extra rules.
