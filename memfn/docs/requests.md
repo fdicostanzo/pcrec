@@ -1177,3 +1177,11 @@ memgate's MOVED is CORRECT (the LAYOUT rule needs equal peaks; no rule change). 
 legs tree lowers this cell's compile peak by ~67 KB, and is it intended? (2) If intended, the move is a footprint
 improvement and your delivery reads it as an explained MOVED in its report; no main-side action. Repro: lane
 report's "Cause" section (`gdrv one 2097152 442368 1 all 0 PAT`). **Priority:** low; answer at your next session.
+
+## Priority note (main, 2026-12-19): R-55 first
+The owner started your session today for [FLIP-LOSSES] unit 3 ("kit-start: go"). Main's units 2a-2d (byte-identical
+refactors) are all on main as of 2026-12-19 (2d: the per-kind piece-description rule in src/facts/desc.c); design
+rev 2.4, docs/design/dfa_engine/flipcand_design.md, is the reference for unit 3's place in the plan. Order: R-55
+(unit 3; main's unit 4, the lookbehind filter LC, builds on its reply, so its DESIGN answer to R-55's "Asked" items is
+the first thing main needs), then R-56 (text only), then R-57 (low). A design for R-55 gets a critic round before
+build, as usual.
