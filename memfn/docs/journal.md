@@ -5298,3 +5298,10 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - F2: the run own-length floor. F3: a per-site pc record. F6-F8: an exact G2 comparison, a member-landmark site, on_miss_leaves.
   - F17: D198's trigger fires. F18: Q-4's lean sourced to main's 12-19 message (main, verbatim in spirit: "a --memfn= row takes no flags-word bit, so not a public flag; mine to confirm"); both readings stated vs D195's test-only clause. F19: row 47's trigger fires and is answered.
   - landctx3 (opus) launched for rev 2. A sized re-check (2 critics) next; number asked of main.
+- 2026-12-19 landctx3 delivered rev 2 (1e27bbf70; F1 evidence 71c2881ff; report 5a021214b).
+  - F1: the two accessors. Rev 1's substitution refuses 4 of 5 witnesses at mf_define, incl. (?<=item )done.
+  - F5: run_comment gets a PC1 form, so main's unit 4 also carries a pcrec abi step.
+  - New Qs for main: Q-8 (owner: D198 N), Q-9 (row 46), Q-10 (unmapped ride-along sites).
+  - Kit manager CONFIRMED the F11 reading: deny-ROW spec hunks at LC-1b (D80), EFFECT hunks at unit 4.
+- 2026-12-19 FINDING (mine): the filed r251/r252 reviews cited match_api by line, so test-spec-history was red; the pre-commit hook did not catch it. Fixed d9dc51bc9; pcrec-critic §9 now has the filer run test-spec-history (e534ff9f3).
+- r253 memfn-landctx3-design (sized: 2 opus critics) launched on rev 2.
