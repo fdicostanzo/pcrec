@@ -1,8 +1,10 @@
 # R-55: the landmark context on PRE presence entries (the kit's design)
 
-STATUS: PROPOSED, rev 2 (lane landctx3, opus, 2026-12-19), fixing review r252
-(docs/dev/reviews/2026-12-19-r252-memfn-landctx2-design.md, verdict NOT READY, one text revision; the kit manager
-accepted every disposition as drafted). Was: rev 1 (lane landctx2, b63117048), fixing review r251
+STATUS: PROPOSED, rev 3 (lane landctx4, opus, 2026-12-19), fixing review r253
+(docs/dev/reviews/2026-12-19-r253-memfn-landctx3-design.md, verdict NOT READY, one small revision; the kit manager
+accepted every disposition as drafted and CHOSE PFX-1's shape (i), the split of `fn_define`). Was: rev 2 (lane
+landctx3, 1e27bbf70), fixing review r252 (docs/dev/reviews/2026-12-19-r252-memfn-landctx2-design.md); rev 1 (lane
+landctx2, b63117048), fixing review r251
 (docs/dev/reviews/2026-12-19-r251-memfn-landctx-design.md); rev 0 (lane landctx, 03a7f61ef). Design only: no build go
 (R-55's own words, "design first"; the owner's "kit-start: go" of 2026-12-19 started the kit's session, it is not a
 build go). A sized re-check round comes before any build. Answers kit request R-55 (memfn/docs/requests.md, "R-55
@@ -18,11 +20,12 @@ R-55 = these units. "KR-2" in D211 and flipcand_design.md is main's R-54 amendme
 alone (no number) stays pcrec's name for the stated lookbehind context fact (flipcand).
 
 TREE: T = 6c2473822 (main). This lane's branch carries no code change past T (`git -C
-/Users/claude/pcrec/worktrees/landctx3 diff --stat 6c2473822 HEAD -- src memfn cli lib` prints nothing). Every "today"
+/Users/claude/pcrec/worktrees/landctx4 diff --stat 6c2473822 HEAD -- src memfn cli lib` prints nothing). Every "today"
 claim below carries its command, run at T (rev 1's in /Users/claude/pcrec/worktrees/landctx2, rev 2's in
-/Users/claude/pcrec/worktrees/landctx3; build: `make CC=gcc-16 -j10`; trace build: `make -s -j10 CC=gcc-16
-BUILD_DIR=$SC/trb CFLAGS="-O2 -g -DPCREC_CAND_TRACE -DMF_TRACE" all`, with SC=/var/tmp/pcrec-claude/scratch/landctx2
-for rev 1 and .../landctx3 for rev 2). Mac (aarch64), so no timing here is a verdict.
+/Users/claude/pcrec/worktrees/landctx3, rev 3's in /Users/claude/pcrec/worktrees/landctx4; build: `make CC=gcc-16
+-j10`; trace build: `make -s -j10 CC=gcc-16 BUILD_DIR=$SC/trb CFLAGS="-O2 -g -DPCREC_CAND_TRACE -DMF_TRACE" all`, with
+SC=/var/tmp/pcrec-claude/scratch/landctx2 for rev 1, .../landctx3 for rev 2 and .../landctx4 for rev 3; rev 3's
+commands are run from the worktree root). Mac (aarch64), so no timing here is a verdict.
 
 READS: rev 0's list (R-53, R-54 + Amendment 1, R-55 and the priority note; flipcand_design.md rev 2.4 and
 flipcand_arch.md rev 3; flipspike_report.md; flipcen_report.md; spans_arch.md rev 3 on lane/memfn-spans;
@@ -38,7 +41,42 @@ kit.h `site_rec`, g2_pres_gen.c's layouts and generic pass, g2_pres_run.c `pres_
 memfn_sites.c `pres_record`, gate.c `reach_print`, emit_sweep.py `IDENT_MEMFN`, window_check.c `wf_old_fields`,
 window_text.c `wf_at`/`wf_pos_test`, generic.c `at`, flipcen_evidence/cells.out.tsv and hand_lc.out.txt,
 flipcand_arch.md's `flip-flag-budget` question, plan.md [ARV-10-ONE-DENY], [KIT-DENY-CLASS], [ARV-8-REACH-TABLES],
-architecture.md register rows 46-47, memfn/docs/responses.md's protocol.
+architecture.md register rows 46-47, memfn/docs/responses.md's protocol. Rev 3 adds: review r253, its two critic texts
+(pfx, checks) and the kit manager's ruling; at T: ofsskip.c `fn_define`, `fn_select`, `fn_rungs`, `ofs_fn_fits`,
+`verify_chain`, `ofsskip_define`; precheck.c `precheck_define`, `run_comment`, `set_rest`, `precheck_use`;
+window_find.c `b_fn_define`; window.h's `wf_at` declaration; window_text.c `wf_at`, `wf_member`, `wf_member_of`,
+`wf_pos_test`; generic.c `at`, `member_test`, `kit_set_test`; kit.h `fn_in`; g2_pres_gen.c `sk_cmt_open`, its lever and
+`G2SITE` lines; g2_pres_run.c `pres_check`; memfn/tests/run_g2_pres.sh (`TARGETS`, `d3_pass`, `FLOOR_D3`);
+tests/memfn/d27_frame (the deny draw, floors.tsv); tests/memfn/run_presence.sh; scripts/emit_sweep.py's `-fcomments` arm;
+the `## Site map` sections of flipcand_arch.md rev 3 and spans_arch.md rev 3 (lane/memfn-spans).
+
+## REVISION 3 (r253 finding -> the section that fixes it)
+
+Every correction is marked inline `[r253 ID]`. Every r251 and r252 fix stays. r253's "Status of r252 findings" table
+named F3, F5, F6, F7, F14 and F16(a) PARTLY; the items below close them (F3 by PFX-1 and PFX-2, F5 by PFX-1, PFX-8(d)
+and CHECKS-3, F6 by CHECKS-1, F7 by CHECKS-2, F14 by PFX-4 and PFX-5, F16(a) by PFX-6). The one design change of rev 3
+is PFX-1's: the kit manager CHOSE shape (i), so `fn_define` splits into a DECIDE half and a RENDER half at LC-0, and
+`run_comment` reads the decision between them.
+
+| r253 | fixed in |
+|---|---|
+| PFX-1 | "Today" (PREMISE TEST 4: the emission order); "The landmark, the order and the decision" (THE FUNC DEFINE'S TWO HALVES; THE EVALUATION ORDER step 4 lists `run_comment` as a reader; THE READERS OF THE RECORD); "Units" (LC-0's split and its byte-identity statement over every caller); "The render at the scalar layer" (TEXT FACTS read the decision written before them); sabotage rows `pctx-split-order`, `pctx-comment-before-decide` |
+| PFX-2 | "The landmark, the order and the decision" (THE ASK POPULATION: sites with a landmark entry of w >= 1; P1 is the ask's precondition; PCTX `why=role` with no ask); "The CHOICE table `pc`"; `pctx-pc-reask` |
+| PFX-3 | Q-10 (granularity stated: FUNCTION; the list re-derived by the stated command; recommendation re-sized: an addendum to flipcand_arch.md's S24 row) |
+| PFX-4 | "The readers raised" (`wf_at`'s declaration moves from window.h to kit.h at LC-0; the `kb` temporary per position; verify_chain's table branch reads the same index temporary, its RUN branch a named one-off) |
+| PFX-5 | "The readers raised" and THE BOUND'S HOMES (the MEMBERSHIP family named: three choosers over one leaf; `set_at` is verify_chain's own, extracted, not a fourth; why it is not `wf_member`); Q-7's register row |
+| PFX-6 | "The readers raised" (one signature per helper with its `art` and its `kb` temporaries); "The render at the scalar layer" |
+| PFX-7 | "The statement" (the cut cannot fire today; the kept `len > MF_WSPAN_POS` refusal is the guard; LC-1a's memfn.h hunk re-words `mf_run_reply`'s indexes and `n` as the run's OWN); "Notes to main"; "Units" (unit 4's row) |
+| PFX-8 | (a) THE FLOOR; (b) THE BOUND'S HOMES and Q-7 (window_text.c:158/:160); (c) "The readers raised"; (d) TEXT FACTS (the scan-less branch's PC1 clause) |
+| CHECKS-1 | "G2 tests and sabotage rows" (THE ORACLE reads THREE replies: the verified member set added; the ASSIGN oracle statement gains "every verified member other than the landmark occurs in `[lo, n)`"); "The ASSIGN semantics"; standing question 2 |
+| CHECKS-2 | "G2 tests and sabotage rows" (THE REACH COUNTERS' SOURCE: the trace generator joined by `G2SITE`, as D3's census is; no reply field, as ruled) |
+| CHECKS-3 | "G2 tests and sabotage rows" (THE COMMENTS-OPEN RENDER: a second define per widened run-landmark site through a sink whose comment gate is open, outside the hash-pinned stream; its reach floor; plants `pctx-comment-pc2`, `pctx-comment-before-decide`, `pctx-cmt-closed`) |
+| CHECKS-4 | "The enumerating checks the deny row meets" ((f) `test-memfn-d27frame`; run_presence.sh's hand list decided) |
+| CHECKS-5 | "G2 tests and sabotage rows" (THE EXPECTED CHOICE derives the rung at every pass from the RUNG reply; "in EVERY pass" now holds; plant `pctx-rung-by-target`) |
+| CHECKS-6 | "Goals" (G2's count sentence) |
+| CHECKS-7 | Q-9 (row 46's cells re-counted; the condition under which ARV-8 is TAKEN) |
+| CHECKS-8 | "G2 tests and sabotage rows" (THE PC2 IDENTITY GATE's causes gain `why=body`, with witnesses and a reach count) |
+| r253 F11 reading | "What moves bytes, abi and spec" (the FLAGGED bullet is now a RULED line) |
 
 ## REVISION 2 (r252 finding -> the section that fixes it)
 
@@ -260,8 +298,9 @@ Priority for conflicts: G1 > G3 > G2 > G4.
 - G2 [r251 U, r252 F12] (bench users of DFA-hosted lookbehinds, [FLIP-LOSSES] (b)): the kit's render keeps the
   census's recovery. Measure: on each (b)1 cell of a pattern whose LC census C-b1 STATED under arm B1, arm B's
   instructions:u ratio B/A is at most the census's B1 ratio for the same pattern and regime times x1.044 (flipcand's
-  floor). It is read as a goal reading, not a verdict. C-b1 states LC on 12 of its 14 patterns
-  (flipcen_report.md "Patterns:"); each is covered or excluded here, with its per-pattern B1 range over its 8 cells
+  floor). It is read as a goal reading, not a verdict. [r253 CHECKS-6] C-b1's census carries 16 patterns; LC is
+  stated on 14, and B1 states it on 11 (docs/dev/lanes/flipcen_evidence/hand_lc.out.txt lists the 16; cells.out.tsv
+  carries the 14; the 3 B1 gap patterns read x1.000 on all 8 cells). Each of the 16 is covered or excluded here, with its per-pattern B1 range over its 8 cells
   (command: per (pattern, arm) min/max of the `B/A` column of docs/dev/lanes/flipcen_evidence/cells.out.tsv; landmark
   kind from hand_lc.out.txt):
   - COVERED, member landmark (`precheck-assign-byte` + the loop): the eight K3 representatives `(?<=abc)z`,
@@ -356,6 +395,34 @@ layout starts at the FUNC part, while rev 1's rule hands it the run). Only the b
 the verified non-run entry with order 0 on every witness that has one, whatever the handoff; that is the question
 `kit_pres_head` answers.
 
+PREMISE TEST 4 [r253 PFX-1] (the emission order on the define sink), at T in /Users/claude/pcrec/worktrees/landctx4,
+SC=/var/tmp/pcrec-claude/scratch/landctx4. HOLDS as r253 found: `run_comment`'s bytes precede every byte `fn_define`
+writes, on the same sink.
+
+    build/pcrec --features all -fcomments -p rx -o $SC/item.c --pattern '(?<=item )done'   (rc 0; header "abi 116")
+    grep -n 'NECESSARY-RUN SEARCH\|rx_reqrun__body\|^static inline size_t' $SC/item.c
+    183:/* [OPT-REQPOS] THE NECESSARY-RUN SEARCH: the first position >= `pos` at     (run_comment)
+    189:static inline size_t rx_reqrun__body(const unsigned char *subject, size_t n, size_t pos)   (fn_define: BODY)
+    203:static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t pos)          (fn_define: selector)
+
+The per-part order is precheck.c `precheck_define`'s (`grep -n 'run_cmp_prepare(art\|h->note(h->u, o, i)\|run_comment(h\|
+ofs_fn_define(art' memfn/src/precheck.c` -> 269, 270, 272, 274 in `precheck_define`, 374 in `precheck_use`):
+`run_cmp_prepare` (the run compare's helpers), pcrec's `note`, `run_comment`, then `ofs_fn_define`, whose BODY walk,
+PREFIX walk and `fn_rungs` (P4's inputs) run inside it (ofsskip.c `fn_define`). So rev 2's "each define writes
+`site_rec.pc` BEFORE its render reads it" was true of the FUNC render and FALSE of `run_comment`: a READ CYCLE. The
+callers of `fn_define` (`grep -n 'fn_define\(_at\)\?(art' memfn/src/*.c` at T): precheck.c:274 (`precheck_define`),
+ofsskip.c:962 (`ofsskip_define`, the OFS FIND arm), window_find.c:289 (`b_fn_define`, the window family), and the two
+wrappers ofsskip.c:781 (`ofs_fn_define` -> `ofs_fn_define_at`) and :787 (`ofs_fn_define_at` -> `fn_define`). Facts the
+split rests on (each a command at T):
+- `fn_define` writes nothing to its sink before `fn_head`: `o` is READ once at the top (`o->simd_open &&
+  o->simd_close`, into `fn_in.brackets`), and its first write is `fn_head(art, h, p, x.body_fn, o)` after the walks
+  (`sed -n '790,830p' memfn/src/ofsskip.c`). The PREFIX walk's fit test (`ofs_fn_fits`) renders a helper into its OWN
+  counting sink (`mf_sink c`, `fit_cmt_open` answers closed), never `o`.
+- `run_comment` reads only its arguments (`h`, `p`, `i`, `whole`, `n`, `o`), no art state and no trace:
+  `sed -n '/^static void run_comment/,/^}/p' memfn/src/precheck.c | grep -c 'trace\|MFTRACE\|art'` -> 0.
+- scripts/emit_sweep.py already sweeps a `-fcomments` arm ([SWEEPARM]; `grep -n 'fcomments' scripts/emit_sweep.py`),
+  so LC-0's byte identity covers the comment bytes on the corpus.
+
 Other facts at T (each command run at the build tree):
 - `MF_SITE_ABI 30` on main and the kit branch lane/memfn-r51 (`git show <b>:memfn/include/memfn.h | grep '#define
   MF_SITE_ABI'`); r251 checked 5 of 5 branches. `MF_MAX_BACK 8`, `MF_MAX_TERM 32`, `MF_CLASS_V 11` (`grep -n '#define
@@ -390,9 +457,17 @@ RUN paragraph are re-worded in the same change):
   fact about the RUN's own positions, which `kit_run_decide` and `run_part_terms` rely on. Under LC-1a it is restated
   over L: 2 <= L, and `len` = w + L <= MF_WSPAN_POS. Left as written it would read w + L: w = 1 with L = 1, and w = 2
   with L = 0, would pass, and with L = 0 the by-value own view's `set` would point past the host's `len`-entry storage
-  (memfn.h: "`len` entries, HOST storage"). The cap stays on the whole span (the host storage is `len` entries), so a
-  run near MF_WSPAN_POS loses room for its context: pcrec CUTS the context (outermost positions first) where w + L
-  would exceed MF_WSPAN_POS, a pcrec-side statement rule for unit 4 ("Notes to main"); the kit never shortens a run.
+  (memfn.h: "`len` entries, HOST storage"). The cap stays on the whole span (the host storage is `len` entries).
+  [r253 PFX-7] It CANNOT bind today: w <= MF_MAX_BACK 8 and pcrec's pre-check run is 32 or fewer (memfn.h, above
+  `#define MF_WSPAN_POS 4095`; `grep -n '32 or fewer\|define MF_WSPAN_POS' memfn/include/memfn.h` -> 665, 666), so w + L
+  <= 40. The KEPT `len > MF_WSPAN_POS` refusal is the guard; no cut rule is asked of unit 4 (a branch with no witness,
+  D77, [MECH-REACH]). If pcrec's run cap is ever raised past MF_WSPAN_POS - MF_MAX_BACK, the refusal fires first and
+  that change states its own rule. The kit never shortens a run.
+  [r253 PFX-7] LC-1a's memfn.h hunk also re-words `mf_run_reply`'s invariants ("scan < n ...; ver_lo + ver_len <= n;
+  n <= MF_WSPAN_POS"): the reply's indexes are the run's OWN positions (the by-value view's, "The readers raised") and
+  its `n` is L, not the widened span's `len`. Every host reader indexes own positions today (pcrec over `ReqRun`, G2's
+  run reader over `pt->at + j`), so no reader moves; the sentence is what keeps a widened-run G2 generator from setting
+  `pt->at` to span index 0 instead of index w (off by w).
 - BOTH: `ctx_exact` (new, `uint8_t`, appended LAST): bit i set iff offset -(i + 1) is EXACT. `ctx_exact` must be 0 on
   every predicate that is not a pspans entry. [r252 F16(c)] The clear checks are THREE, not two: compose.c
   `pres_pred_clear` and `pres_span0_clear` (the site's own `pred`, through `site_check`), and window_check.c
@@ -427,8 +502,9 @@ RUN paragraph are re-worded in the same change):
 - `kit_pres_run_span` [r251 E(a)]: returns the run's OWN-positions view BY VALUE, an `mf_wspan` with `start` 0, `len`
   L, `core_lo` 0, `core_len` L, and `set`/`table_ref` advanced by w. No arena, no signature change beyond the return
   type, and the accessor is asked per define and per `mf_ask` at no allocation. [r252 F16(d)] Three of the 4 callers
-  hold the span as a (nullable) POINTER today (finder.c:815 and presence.c:261 through `run >= 0 ? ... : NULL`, the
-  latter passing it on as `kit_wspan_at`'s `const void *` source; window_parts.c:143), so the edit is "hold a local
+  hold the span as a (nullable) POINTER today (finder.c:815 and presence.c:261 through `run >= 0 ? ... : NULL`, both
+  passing it on as `kit_wspan_at`'s `const void *` source [r253 PFX-8(c)] (finder.c:880, `kit_run_decide(...,
+  kit_wspan_at, rs, rs->len, NULL)`); window_parts.c:143), so the edit is "hold a local
   view and pass `&v`", not only `->` to `.`. The run reply holds indexes only, so no pointer to the local outlives it.
 - `kit_pres_member_term(p)`: a member's term at offset 0 (`term[nterm - 1]`). It is the only reader of a member's own
   byte. The 10 reads go through it.
@@ -453,28 +529,55 @@ RUN paragraph are re-worded in the same change):
     - `ret_pred` is 0 and `preds[0]` is a byte part: `kit_pres_head(s, cls)` (pcrec: `if (handoff && !nrun)
       s->ret_pred = (uint8_t)np; /* the byte IS the landmark */`);
     - anything else (ON_MISS, `ret_pred` MF_NO_PRED, no pspans): -1.
-    Its readers are `pc` (rule P1), `precheck_define`/`fn_define` (which context to hand the render) and
-    `kit_pc_close`. It is NOT read by `pres_layout_check`.
+    Its readers are `pc` (rule P1, THE ASK POPULATION), `precheck_define`/the FUNC's decide half `ofs_fn_decide`
+    [r253 PFX-1] (which context to hand the render) and `kit_pc_close`. It is NOT read by `pres_layout_check`.
   LC-0's byte-identity gate names the witnesses of PREMISE TEST 3 (`a.*z`, `[a-c]z.{0,3}done`, `z\w*done`,
   `(?<=item )done`, control `(?<=abc)z`): each compiles at LC-0 with the same artifact bytes as at T, and the plant
   `rev1sub` (head := the landmark) is the check's proof that it can fail (4 of 5 refused at T).
-- [r252 F16(a)] ONE signature per helper, written once here; every call below uses it:
+- [r252 F16(a), r253 PFX-6] ONE signature per helper, written once here; every call below uses it. The kit's text
+  primitives write into a `kb` (an arena buffer); a writer whose output is the SINK builds each piece in a `kb`
+  TEMPORARY initialised on `art->a` (an out-of-memory `kb` is a `kit_fail`) and puts it to the sink, as verify_chain's
+  `kit_set_test` branch does today (ofsskip.c `verify_chain`: `kb byte, test; kb_init(&byte, art->a); ...
+  o->puts(o->u, test.p)`). So the sink writers take `art`:
   - `kit_back_bound(kb *b, const char *cand, unsigned d, const char *fl)` [r251 F]: the kit's one spelling of "a CORE
     read d below the candidate holds only if the candidate is at least d (above the floor)". It writes `cand >= d`, or
     `cand >= FL + d` when `fl` (a floor text) is non-NULL. generic.c `pred_test`'s negative-offset branch becomes its
     call (byte-identical; the caller keeps its own `used |= PARAM_FL`). At the context chain `fl` is NULL: PC1 serves
     no stated floor (THE FLOOR).
-  - `set_at(mf_sink *o, const char *subj, const char *cand, int32_t d, const uint8_t *set)` (o = the chain's output):
-    verify_chain's per-position SET spelling, extracted: `subj[` + the index + `]` then `== b` for one member, else
-    `kit_set_test`. [r252 F14] The index is spelled through window_text.c `wf_at(kb, cand, d)` (already non-static),
-    the kit's writer of "the candidate text at signed offset d" (`cand + d`, `cand - |d|`, bare at 0). That is a
-    FAMILY with two identical members today, generic.c `at` (static, `long`) and window_text.c `wf_at` (`int32_t`),
-    plus one-offs at window_find.c and vrun.c; `set_at` JOINS it through `wf_at` rather than becoming a third writer.
-    Byte-identical for d >= 0 (verify_chain's `subject[cand + %d]` and `subject[cand]` are exactly `subject[` +
-    `wf_at(cand, d)` + `]`). Folding generic.c `at` onto `wf_at` is the same cleanup as Q-7's and goes with it.
-  - `kit_ctx_chain(mf_sink *o, const char *subj, const char *cand, const kit_ctx *ctx)` (ofsskip.c, beside
-    `verify_chain`): writes `kit_back_bound(cand, ctx->w, fl = NULL)` then, for d = w..1, ` && set_at(o, subj, cand,
-    -d, ctx->set[w - d])`.
+  - `int set_at(mf_art *art, mf_sink *o, const char *subj, const char *cand, int32_t d, const uint8_t *set)`:
+    verify_chain's per-position SET spelling for a TABLELESS set, extracted: one `kb` index temporary holding `subj[` +
+    `wf_at(&idx, cand, d)` + `]`, then `== b` for one member, else `kit_set_test(&test, set, idx.p)` into a second
+    temporary; the result put to `o`. [r252 F14] The index is spelled through window_text.c `wf_at(kb *b, const char
+    *c, int32_t k)` (already non-static), the kit's writer of "the candidate text at signed offset d" (`cand + d`,
+    `cand - |d|`, bare at 0). That is a FAMILY with two identical members today, generic.c `at` (static, `long`) and
+    window_text.c `wf_at` (`int32_t`), plus one-offs at window_find.c and vrun.c; `set_at` JOINS it through `wf_at`
+    rather than becoming a third writer. Byte-identical for d >= 0 (verify_chain's `subject[cand + %d]` and
+    `subject[cand]` are exactly `subject[` + `wf_at(cand, d)` + `]`). Folding generic.c `at` onto `wf_at` is the same
+    cleanup as Q-7's and goes with it.
+    [r253 PFX-4] VISIBILITY: `wf_at` is declared only in the window family's private header (`grep -n 'wf_at'
+    memfn/src/window.h` -> 474 `#define wf_at MF_NS(wf_at)`, 489 the prototype), and ofsskip.c and generic.c include
+    only kit.h (`grep -n '#include' memfn/src/ofsskip.c memfn/src/generic.c`). LC-0 MOVES the two lines (the `MF_NS`
+    define and the prototype) from window.h to kit.h, beside `kit_set_test`'s (kit.h, `#define kit_set_test`); the
+    definition stays in window_text.c, and every `window_*.c` still sees it (window.h includes kit.h). It is a
+    window.h and kit.h edit, and a site of Q-10's list. Byte-identical: a declaration moves.
+    [r253 PFX-4] verify_chain's OTHER index spellings after the extraction: its TABLE branch (`%s[subject[cand + %d]]`,
+    ofsskip.c `verify_chain`) reads the SAME index temporary (`tbl[` + `subject[` + `wf_at` + `]` + `]`,
+    byte-identical for d >= 0), so verify_chain spells the candidate index once, through `wf_at`, on all three set
+    branches; a context position never offers a table, so `set_at` has no table branch. Its RUN branch
+    (`run_cmp_render(art, t, "subject + cand", t->offset, o)`) passes a pointer base and an offset, the run compare's
+    own interface (runcmp.c), and stays a NAMED one-off: a context never holds a RUN term.
+    [r253 PFX-5] THE MEMBERSHIP FAMILY ("is the byte at candidate + d in set S", index plus test) is a second family
+    beside the index family. Its LEAF is one writer, `kit_set_test` (generic.c, declared in kit.h; a tableless exact
+    test). Its CHOOSERS (which spelling a position takes: one-member compare, a table, or the leaf) are three at T:
+    window_text.c `wf_member` -> `wf_member_of` (the window plan's per-position table, `rc->used` bits), generic.c
+    `member_test` (pcrec's member hook, else the leaf) and ofsskip.c `verify_chain` (one-member compare, the term's
+    `table_ref`, else the leaf). `set_at` is verify_chain's chooser EXTRACTED, and verify_chain calls it, so the count
+    stays three: it is not a fourth. It is not `wf_member` because `wf_member` takes a `wf_rc` (a window PLAN, its
+    `off[]`/`table[]` per plan index and its `used` bits); a context has no plan and no table. Unifying the three
+    choosers is not this note's (their table sources differ by kind); it is named in Q-7's register row.
+  - `int kit_ctx_chain(mf_art *art, mf_sink *o, const char *subj, const char *cand, const kit_ctx *ctx)` (ofsskip.c,
+    beside `verify_chain`): one `kb` temporary `bnd`, `kit_back_bound(&bnd, cand, ctx->w, NULL)` put to `o`, then, for
+    d = w..1, ` && ` and `set_at(art, o, subj, cand, -(int32_t)d, ctx->set[w - d])`.
 - What the kit derives (never stated): w, each position's information bits, the check order and form.
 
 ### The landmark, the order and the decision [r251 A, B]
@@ -483,9 +586,10 @@ THE SHAPE, in three lines:
 1. The context stays in the landmark ENTRY. The kit maps `ret_pred` to that entry through `kit_pres_landmark` and
    reads its context through `kit_pres_ctx`. `preds[0]`, the derived run part and every rendered term are never
    widened.
-2. `pc` is asked ONCE per site at define, at the first point where its last input is fixed: after the render row, and
-   for a FUNC after its BODY and PREFIX walks. Its outcome is recorded on the site record, and the renders read only
-   that record.
+2. `pc` is asked ONCE per site that has a landmark entry with a stated context (THE ASK POPULATION [r253 PFX-2]), at
+   define, at the first point where its last input is fixed: after the render row, and for a FUNC after its BODY and
+   PREFIX walks, which [r253 PFX-1] the FUNC define's DECIDE half runs BEFORE anything of the part is printed. Its
+   outcome is recorded on the site record, and every render and comment reads only that record, after it is written.
 3. The ONE context-chain writer, `kit_ctx_chain`, takes the subject and candidate spellings as parameters. It is
    called by `landmark()` (part 0 only) and by `verify_chain`'s tail (the FUNC's scalar BODY rows only).
 
@@ -497,25 +601,89 @@ THE EVALUATION ORDER at `mf_define` (compose.c `define_sel`, today's order, unch
    the row is picked on facts the context cannot change.
 3. `kit_class`, `fd_pres` (the presence links; firewall: no context), `pres_layout_check` (its `head` through
    `kit_pres_head`, today's loop moved, [r252 F1]; it never reads `kit_pres_landmark`).
-4. `row->define` (compose.c `row->define(art, h, def, file_scope)`):
+4. `row->define` (compose.c `row->define(art, h, def, file_scope)`) [r253 PFX-1]:
    - the MEMBER landmark: precheck.c `precheck_define` asks `pc` where `byte_landmark(s)` holds (the row is
-     `precheck_assign_byte`; part 0 only);
-   - the RUN landmark: ofsskip.c `fn_define`, for the FUNC part that `ret_pred` names on a site with a landmark entry,
-     asks `pc` after `fn_select(..., FN_BODY)` and `fn_select(..., FN_PREFIX)`/`fn_rungs` and BEFORE `body->render`.
-     It sets `fn_in.ctx` to the context view iff PC1.
-   Each of the two writes its decision into `site_rec.pc` (THE RECORD) BEFORE its render reads it, PC1 or PC2.
-5. NEW, after `row->define`: `kit_pc_close(art, h)` reads `site_rec.pc`. [r252 F3] It asks `pc` ONLY where
-   `site_rec.pc.decided` is 0 (the render row is not a landmark row: `generic`, the ON_MISS `precheck`, a window-family
-   plan), with that row as the render and BODY/rungs "none", and records the result the same way. So `pc` is asked
-   exactly once per site with a landmark, and a decision made inside `fn_define` (P4's `why=rung`, `body=fn-pair`,
+     `precheck_assign_byte`; part 0 only), before its per-part loop. Its one render, `landmark()`, runs at the USE
+     (`precheck_use`), after the define has closed; no define-sink writer reads this decision.
+   - the RUN landmark: for the FUNC part that `ret_pred` names, `precheck_define` runs, in this order: the FUNC's
+     DECIDE half (`ofs_fn_decide`: the BODY walk, the PREFIX walk and `fn_rungs`, then the `pc` ask with the chosen
+     BODY row and rung count; it writes `site_rec.pc` and sets the plan's `fn_in.ctx` to the context view iff PC1);
+     then `run_comment` (a READER: it prints the form `site_rec.pc.row` names, TEXT FACTS); then the FUNC's RENDER half
+     (`ofs_fn_render`, a READER through `fn_in.ctx`). THE FUNC DEFINE'S TWO HALVES, below, is the split.
+   Each ask writes its decision into `site_rec.pc` (THE RECORD) BEFORE any reader runs, PC1 or PC2. THE READERS OF THE
+   RECORD and their order on the sinks (r253's lesson 1: every writer on the sink, in emission order):
+   - DEFINE sink, per FUNC part: `run_cmp_prepare`'s helpers (no reader), pcrec's `note` (no reader), [DECIDE: the
+     ask, no bytes], `run_comment` (reads `row`), the BODY helper / level blocks / selector (read `ctx` through
+     `fn_in.ctx`; `pctx-rung-checked`'s assertion reads `rungs`).
+   - USE sink: pcrec's `note`, then per part `run_line` (no reader: the FUNC call is the same call), `landmark()`
+     (reads `row` and `ctx`), `gate()` and `set_rest()` (no reader: PC2 by role).
+   - after `row->define`: `kit_pc_close` (reads `decided`), then PCTX (reads every field).
+   No reader precedes its writer on any sink: the cycle r253 found (PREMISE TEST 4) is removed by construction, not by
+   a sentence. Plant `pctx-comment-before-decide` targets its return.
+5. NEW, after `row->define`: `kit_pc_close(art, h)` reads `site_rec.pc`. [r252 F3, r253 PFX-2] It asks `pc` ONLY on a
+   site in THE ASK POPULATION whose `site_rec.pc.decided` is 0, that is a landmark site whose render row is not a
+   landmark row (`generic`, by the deny, `on_miss_leaves` 0 or a stated floor), with that row as the render and
+   BODY/rungs "none", and records the result the same way. So `pc` is asked exactly once per site of THE ASK
+   POPULATION and on no other site, and a decision made in the FUNC's decide half (P4's `why=rung`, `body=fn-pair`,
    `rungs=1` for `(?<=foo)(?i)bar` at `-fmemfn-simd=x86-64`) is PRINTED from its record, never re-derived from a
    "none" input (which would print `why=body` and undercount the layer report's `why=rung` population). The close then
-   writes one PCTX record per entry with w >= 1: the landmark's decision from the record, and PC2
-   `role=lead|rest|presence|test` for every other entry.
+   writes one PCTX record per entry with w >= 1 on EVERY site, asked or not: the landmark's decision from the record,
+   and PC2 `role=lead|rest|presence|test` for every other entry, read off the class with NO ask (`why=role`).
+
+THE ASK POPULATION [r253 PFX-2]: `pc` is asked on exactly the sites where `kit_pres_landmark(s, cls) >= 0` AND that
+entry's context is stated (`kit_pres_ctx(s, landmark).w >= 1`); landmark-bearing sites are ALL_PRESENT sites with
+`npspan` (`kit_presence_check` refuses pspans elsewhere). Every other site (`site_rec` is zeroed on every define,
+compose.c `memset(r, 0, sizeof *r)`, so "undecided" alone would be every OFS FIND, `pf_*`, `runcmp`, `generic` and
+window site of every art) is NEVER asked and writes no `SEL/ROW/END table=pc` record: an ON_MISS site and a
+window-family plan have no landmark (`kit_pres_landmark` -1), and a landmark with w = 0 has nothing to decide. So
+before unit 4 (nothing stated) the corpus asks `pc` NOWHERE, its trace carries no `table=pc` record, and rows.tsv's
+PC1/PC2 REACH comes from G2 alone. P1 below is the ask's precondition, checked by the caller before the walk; the
+walk's rules are P2-P4.
+
+THE FUNC DEFINE'S TWO HALVES [r253 PFX-1, shape (i), CHOSEN by the kit manager; unit LC-0, byte-identical]:
+- `ofs_fn_define`'s body today (`fn_define`, ofsskip.c) splits at the line between the walks and the first sink write
+  (`fn_head`). Shape (ii) (print the comment after the function) moves PC2 bytes; shape (iii) (buffer the comment)
+  adds a sink mechanism; both were rejected in the ruling.
+- DECIDE, `int ofs_fn_decide(mf_art *art, uint32_t handle, const mf_site *site, const mf_hooks *h, const mf_pred *p,
+  const char *fn, const mf_sink *o, int ask, fn_plan *pl)` (LC-0 lands it WITHOUT `ask`, which arrives with the
+  table at LC-1b: no parameter ahead of its reader, D77): builds `pl->x` (`fn_in`; it READS `o->simd_open &&
+  o->simd_close`, nothing else of the sink), names `<fn>__body`, walks the BODY slot (`fn_select(..., FN_BODY)`),
+  writes `site_rec.fn_pick` and `art->fn_body` as today, walks the PREFIX slot and `fn_rungs` (whose fit test renders
+  into its own counting sink), and names the rungs' helpers (`fn_level_name`). From LC-1b, where `ask` is set, it then
+  asks `pc` (P2-P4 over the render row, `pl->body`, `pl->nr`), writes `site_rec.pc`, and sets `pl->x.ctx` iff PC1. It
+  writes NO byte to the sink.
+- RENDER, `int ofs_fn_render(mf_art *art, const mf_hooks *h, const mf_pred *p, const char *fn, const fn_plan *pl,
+  mf_sink *o)`: `fn_head`, `body->render`, the level blocks in ascending order, `fn_selector`, `fn_note_form`, exactly
+  today's tail of `fn_define`.
+- `fn_plan` (kit.h, beside `fn_in`): `{ fn_in x; const fn_row *body; const fn_row *rung[MF_NLEVEL]; const char
+  *names[MF_NLEVEL]; unsigned nr; }`, today's locals of `fn_define` gathered. It lives on the caller's stack between
+  the two calls (one FUNC part at a time), never on the art: a few hundred bytes, under the R-28 4 KB frame bar.
+- `ofs_fn_define` and `ofs_fn_define_at` KEEP their signatures and become `ofs_fn_decide(..., ask = 0, &pl)` then
+  `ofs_fn_render(..., &pl, o)`, back to back.
+THE BYTE-IDENTITY STATEMENT over EVERY caller of `fn_define` (found by `grep -n 'fn_define\(_at\)\?(art'
+memfn/src/*.c` at T, PREMISE TEST 4):
+- ofsskip.c `ofsskip_define` (the OFS FIND arm, through `ofs_fn_define`) and window_find.c `b_fn_define` (the window
+  family, through `ofs_fn_define_at`): they run the SAME statements in the SAME order as today (decide then render,
+  nothing between), with `ask` 0, so they never reach the `pc` ask. Identical sink bytes and trace records by
+  construction.
+- precheck.c `precheck_define` (the one reordered caller): it calls `ofs_fn_decide` (from LC-1b with `ask` set only
+  on the part `ret_pred` names, on a site of THE ASK POPULATION) BEFORE `run_comment` and `ofs_fn_render` after it. The move crosses exactly
+  ONE call, `run_comment`, which reads no state the decide half writes and writes no trace record, while the decide
+  half writes no sink byte (PREMISE TEST 4). `run_cmp_prepare` and `note` keep their place before both, so the sink's
+  bytes and the trace stream's record order are both unchanged. The one observable difference is on a FAILING define
+  (the BODY slot's floor `kit_fail`): the refusal now comes before the comment text is written rather than after; a
+  refused define refuses the art either way (pcrec exits non-zero, "the memfn kit refused a site"), so no artifact
+  byte depends on it.
+- LC-0's gate (Units): emit_sweep both bases, its `-fcomments` arm included (the comment bytes on every corpus FUNC
+  part); the `-fcomments` artifact of `(?<=item )done` byte-equal to T's (PREMISE TEST 4's command); the trace
+  build's MFTRACE stream for the PREMISE TEST 3 witnesses record-equal to T's; G2's window passes green. Plant
+  `pctx-split-order` (render before `run_comment`, rev 3's halves in shape (ii)'s order) must red the `-fcomments` arm
+  and the `(?<=item )done` compare: the identity check can fail.
 
 THE RULES of `pc` (a first-match table in the kit's standard shape, its input `pc_in` = {site, landmark entry, its
 `kit_ctx`, the art's denies, the render row id, the FUNC's BODY row id and rung count, or none}):
-- P1 (stated): PC1 needs a landmark entry (`kit_pres_landmark` >= 0) with w >= 1.
+- P1 (stated): PC1 needs a landmark entry (`kit_pres_landmark` >= 0) with w >= 1. [r253 PFX-2] It is THE ASK
+  POPULATION's test, checked by the asker before the walk, so a walk never sees it fail; the table's rows test P2-P4.
 - P2 (deny): PC1 needs `--memfn=no-pres-ctx` absent.
 - P3 (render) [r251 A, the widened admission restricted to part 0]: PC1 needs the render row to be
   `precheck_assign_byte`, whose kept part is part 0 (`byte_landmark`: `ret_pred == 0`, a byte part), or
@@ -538,8 +706,10 @@ THE RULES of `pc` (a first-match table in the kit's standard shape, its input `p
   default; pcrec states none at OFS/PRE, rev 0's premise, held by r251). The decline of a stated floor has ONE home,
   and it is not `pc`: the KEPT `[FLD_floor] = 0` cells of the render rows P3 admits (precheck.c:457, PRECHECK_SERVES, in
   both `precheck_assign_ct` and `precheck_assign_byte_ct`) and of the FUNC's BODY rows (ofsskip.c:1106,
-  FN_BODY_SERVES). compose.c `select_arm` checks them at define BEFORE `row->define`, and `mf_use` re-checks them at
-  the use, so a site stating a floor reaches `pc` only as `render=generic` (P3, `why=render`). A `[FLD_floor] = 0` cell
+  FN_BODY_SERVES). [r253 PFX-8(a)] compose.c `select_arm` checks the PRECHECK rows' cell at define BEFORE
+  `row->define`, and `mf_use` re-checks it at the use (`gate_check(r->arm->ct, ...)`, the precheck row only); the
+  FN_BODY_SERVES cell is read by `fn_select`'s BODY walk INSIDE `row->define` (the decide half). The precheck cell
+  declines first, so a site stating a floor reaches `pc` only as `render=generic` (P3, `why=render`). A `[FLD_floor] = 0` cell
   on PC1 could never decline (rev 1 claimed it did); rev 2 DROPS it (PC1's `serves` leaves `floor` MF_ANY), so the
   rule lives once. The kept cells' comments become its statement ((3) of the answers: "reads nothing below 0; serves
   no stated floor"). PCTX's `why` has no floor token, consistently.
@@ -550,10 +720,12 @@ THE RULES of `pc` (a first-match table in the kit's standard shape, its input `p
 THE RECORD [r252 F3]: kit.h `site_rec` today holds `fn_pick` (the define's record of its BODY walk) and no decision,
 reason, body row or rung count (`nr` is a local of `fn_define`; `art->fn_body` is art-level). `site_rec.pc` is its
 SIBLING, a small BY-VALUE record on EVERY site (zero = undecided): `{ uint8_t decided, row, why, render, body, rungs,
-checked; const kit_ctx *ctx; }`, written by whichever of `precheck_define`, `fn_define` or `kit_pc_close` asks `pc`.
+checked; const kit_ctx *ctx; }`, written by whichever of `precheck_define`, the FUNC's decide half (`ofs_fn_decide`,
+[r253 PFX-1]) or `kit_pc_close` asks `pc`.
 `row` is PC1/PC2, `why` the PCTX token, `render`/`body` row ids, `rungs` the rung count, `checked` the mask. Only under
 PC1 does the define also copy the `kit_ctx` (w <= 8 sets of 32 bytes) into one arena allocation (`ctx`, never per
-ask); `precheck_use` and `fn_define` read only that copy, never host storage at use. `site_rec` regrowth (compose.c's
+ask); `precheck_use`, `run_comment` and the FUNC's render half read only the record and that copy, never host
+storage at use. `site_rec` regrowth (compose.c's
 memcpy) keeps the by-value record and the arena pointer valid (held by r252's fixind lens).
 
 `mf_ask` does not ask `pc` [r251 A(iv)]: its last input (the FUNC's rungs) is fixed only inside the define, and nothing
@@ -565,8 +737,10 @@ touch.
 Let E be the landmark entry (`kit_pres_landmark`), c its candidate (its position 0), w its context length, S_-d its
 set at offset -d, and `cfloor` today's candidate floor (`lo` for a member; `kit_run_floor`'s `max(0, lo + omin)` for
 the run). Under PC1 the ASSIGNed result is the least c with `cfloor <= c < n` at which E's own positions hold as today
-AND c >= w AND s[c - d] is in S_-d for every d in 1..w. No such c is a MISS (NOMATCH), as today. Under PC2 it is today's
-result. This is §14.5's RETURN/ASSIGN rule with the context terms OPTIONAL. A form that tests a SUBSET of the positions
+AND c >= w AND s[c - d] is in S_-d for every d in 1..w. No such c is a MISS (NOMATCH), as today. [r253 CHECKS-1] As
+today, the use then tests every VERIFIED member other than the landmark for presence in `[lo, n)` (`gate()` for a part
+0 not kept, `set_rest()` for the rest), and an absent one is a MISS whatever c is; the context never enters those
+tests (PC2 by role). Under PC2 it is today's result. This is §14.5's RETURN/ASSIGN rule with the context terms OPTIONAL. A form that tests a SUBSET of the positions
 is also sound (a superset of candidates), but the first form tests all w, and gate S(a) holds it to all w.
 
 Reads, at a hit c (c < n, the find's own invariant):
@@ -589,11 +763,14 @@ the stretch is contiguous core. It is NOT a third spelling: it calls `kit_back_b
 `pred_test`. Moving `wf_lower` onto the same helper would make it one writer. window_text.c is outside both
 architecture notes' site maps, so that move is Q-7, not this note's. [r252 F15] A third spelling of the same FLOOR
 HALF sits inside a DIFFERENT rule: window_text.c `wf_pos_test`'s three-way guard for a NON-core position (`C < d ||
-(C >= FL + d && ...)` under an EXPR floor, window_text.c:155-158), where off the subject PASSES. It is a NON-member of
+(C >= FL + d && ...)` under an EXPR floor, window_text.c:158/:160 [r253 PFX-8(b)]), where off the subject PASSES. It is a NON-member of
 the core-bound family (its rule differs: a non-core read below the floor is not a failed candidate), and only its
-`C >= FL + d` text coincides. Q-7's cleanup names it as such and leaves it. [r252 F14] The INDEX spelling ("the
-candidate at signed offset d") is a separate family, `wf_at`/generic.c `at`, which `set_at` joins ("The readers
-raised").
+`C >= FL + d` text coincides. [r253 PFX-8(b)] Its guard is window_text.c:158 (`(C < d || `) and its floor half :160
+(`(C >= FL + d && `) (`grep -n '(%s < %d || \|>= %s + %d && ' memfn/src/window_text.c`). Q-7's cleanup names it as
+such and leaves it. [r252 F14] The INDEX spelling ("the candidate at signed offset d") is a separate family,
+`wf_at`/generic.c `at`, which `set_at` joins ("The readers raised"). [r253 PFX-5] So is the MEMBERSHIP test (three
+choosers over the one leaf `kit_set_test`), which `set_at` joins as verify_chain's own chooser, extracted ("The
+readers raised").
 
 Why the presence check reads below `lo` while a context-stop FIND may not: there are not two readings of §14.7. The
 rule is "reads are bounded by the STATED floor, else by 0", and the two sites differ in what the host states.
@@ -604,7 +781,8 @@ applies. If pcrec ever stated a floor at PRE, PC1's contract would decline it (P
 ### The CHOICE table `pc`, its deny, its firewall, its homes
 
 - A first-match table walked by `kit_walk` (as finder.c's and ofsskip.c's are), rows PC1 `ctx-check` and PC2
-  `ctx-skip`, rules P1-P4 above, asked once per site with a landmark at define (never by `mf_ask`). Home: presence.c
+  `ctx-skip`, rules P2-P4 above, asked once per site of THE ASK POPULATION (P1: a landmark entry with w >= 1) at
+  define, and on no other site [r253 PFX-2] (never by `mf_ask`). Home: presence.c
   (a site in flipcand_arch's branch-B map, beside the accessors).
 - THE DENY: `--memfn=no-pres-ctx` (PROPOSED name), an `MF_OPT_DENY`, `MF_B_ANY`, `MF_L_SCALAR` row in memfn/src/
   options.def, in the SAME commit as the render (D147 add. 9, D144 item 4); denied, P2 fails. Caller-facing under
@@ -638,10 +816,11 @@ applies. If pcrec ever stated a floor at PRE, PC1's contract would decline it (P
 
 ### The render at the scalar layer (unit LC-1b)
 
-ONE writer of the context check: `kit_ctx_chain(o, subj, cand, ctx)` (ofsskip.c, beside `verify_chain`; signatures
-once, under "The readers raised" [r252 F16(a)]). It writes `kit_back_bound(b, cand, w, NULL)` (`fl` = none: PC1
-serves no stated floor) then, for d = w..1 (ascending offset, the pattern's own order), `&& set_at(o, subj, cand, -d,
-S_-d)`. It is called from exactly two places:
+ONE writer of the context check: `kit_ctx_chain(art, o, subj, cand, ctx)` (ofsskip.c, beside `verify_chain`;
+signatures once, under "The readers raised" [r252 F16(a), r253 PFX-6]). It writes `kit_back_bound(&bnd, cand, w,
+NULL)` into its `kb` temporary and puts it to `o` (`fl` = none: PC1 serves no stated floor), then, for d = w..1
+(ascending offset, the pattern's own order), `&& ` and `set_at(art, o, subj, cand, -d, S_-d)`. It is called from
+exactly two places:
 - MEMBER LANDMARK (precheck.c `landmark()`, part 0 only, reached only where `byte_landmark` holds). Under PC1 (the site
   record says so) the kept `memchr` becomes a loop; under PC2 the text is today's, byte for byte. The admission
   predicates (`single_byte`, `byte_landmark`, `precheck_parts`) do not change: `preds[0]` is still one byte. Shape for
@@ -660,7 +839,8 @@ S_-d)`. It is called from exactly two places:
 - RUN LANDMARK (the derived run part's FUNC, ofsskip.c). `run_part_terms` is UNCHANGED: it writes the run's own terms
   from the own-positions view, so the part `vrun_applies`, `ofs_fn_applies`, `run_part` and `run_comment` read is
   today's part [r251 B, C, E(b)]. Under PC1 (`fn_in.ctx` set, P4 held: a scalar BODY row and no rung),
-  `verify_chain` appends `&& (` + `kit_ctx_chain(o, "subject", "cand", ctx)` + `)` after its own chain. The BODY row's scan, upper
+  `verify_chain` appends `&& (` + `kit_ctx_chain(art, o, "subject", "cand", ctx)` + `)` after its own chain, inside
+  the render half (`ofs_fn_render`), which runs after the decide half wrote the decision [r253 PFX-1]. The BODY row's scan, upper
   guard (`maxk`, `max_reach`: context offsets are not terms) and table parameters (context positions carry no table)
   are unchanged.
 - THE SIMD LAYER [r251 B]: "keep the context out of the part vrun admits" is the decision. The derived part never
@@ -685,7 +865,14 @@ S_-d)`. It is called from exactly two places:
   - `run_comment` gains ONE PC1 form, read off `site_rec.pc` (never re-derived), applied to EVERY branch alike: the
     position clause becomes "... at which [the run] begins (may begin) AND its W-position stated left context holds"
     and the per-hit clause gains "and of the W context positions". Under PC2 the text is today's, byte for byte (the
-    PC2 identity gate holds it). The member landmark's `landmark()` writes no comment; pcrec's `[OPT-REQBYTE]` note
+    PC2 identity gate holds it, through THE COMMENTS-OPEN RENDER [r253 CHECKS-3]). [r253 PFX-1] `run_comment` can
+    read the record because `precheck_define` calls it AFTER the FUNC's decide half (THE FUNC DEFINE'S TWO HALVES);
+    at T it runs before `fn_define` (PREMISE TEST 4), and rev 2's form could only have printed the PC2 sentence.
+    [r253 PFX-8(d)] The SCAN-LESS branch (`plan_hint` MF_NO_PRED, P0's `fn-every-pos`, which P4 admits) has no
+    per-hit clause: it says "every position from `pos` is tested, a set test at each of positions X". Its PC1 form
+    keeps the position clause's "AND its W-position stated left context holds" and extends that sentence: "every
+    position from `pos` is tested, a set test at each of positions X, and a test of the W context positions below
+    it". So every branch says, once, that the W positions are tested per candidate. The member landmark's `landmark()` writes no comment; pcrec's `[OPT-REQBYTE]` note
     ("every match of this pattern contains the byte 122, so a window without it holds no match at all") and the
     re-entry note stay TRUE under PC1 (held by r252's premise lens), so they do not move.
   - The kit writes the PC1 form at LC-1b. It moves no corpus byte there (nothing is PC1 before unit 4). It first
@@ -749,10 +936,11 @@ before anything narrows (D212).
   - EFFECT hunks land in unit 4's commit (pcrec's), where pcrec first states a context and the effect first exists;
     the kit writes their kit-side wording, main lands them: match_api.md §6.3.7¶11, registry.md §6¶8a's
     `precheck-assign-byte` wording, tuning.md §2.43¶3c's one-memchr sentence.
-  - FLAGGED for the kit manager: the r251 ruling reads "the spec hunks are owned by pcrec's unit 4 ... the kit writes
-    the kit-side ones". Rev 2 reads it as "row hunks land with the row (LC-1b), by D80", which departs from its letter
-    for the row hunks only. Rev 1's contrary clause ("main lands it with unit 4's commit" for every hunk) is DELETED.
-    Under Q-4's reading (B) there is no row and no row hunk.
+  - RULED [r253 F11 reading] (kit manager, 2026-12-19: deny-ROW spec hunks at LC-1b, D80; EFFECT hunks at unit 4).
+    The reading refines r251 ruling K; it replaces rev 2's FLAGGED bullet. Rev 1's contrary clause ("main lands it with
+    unit 4's commit" for every hunk) stays DELETED. Under Q-4's reading (B) there is no row and no row hunk (the
+    reading is silent there). integration.md §14's presence paragraphs (below) are the kit's contract, not docs/spec,
+    and the reading does not reach them.
   - match_api.md §6.3.7¶11 (unit 4): THREE clauses become false under PC1, because a context-failing occurrence of the
     landmark lies in `[lo, c)`: (i) "no occurrence of the landmark has its position 0 in `[max(0, startpos + min(0,
     K)), c)`"; (ii) "(where that is the whole run, `c` is the least occurrence)"; (iii) "or `n` when there is no
@@ -768,8 +956,8 @@ before anything narrows (D212).
 
 ### The enumerating checks the deny row meets [r251 L, r252 F10]
 
-Each is a gate line at the unit named, under Q-4's reading (A) (a caller-facing row; under reading (B) (a), (b), (c)
-and (e) do not apply, (d) does). Three of them go red on a miss; [r252 F10] (c), (d) and (e) are SILENT, so the LC-1b
+Each is a gate line at the unit named, under Q-4's reading (A) (a caller-facing row; under reading (B) (a), (b), (c),
+(e) and (f) do not apply, (d) does). [r253 CHECKS-4] The list is six, not five: (f) below was missed. Three of them go red on a miss; [r252 F10] (c), (d) and (e) are SILENT, so the LC-1b
 brief carries each as a rule.
 - (a) tests/axes/memfn_arm.py: `--list-axes`' memfn rows must equal MEMFN_CLASS's keys (red on a miss). LC-1b adds
   (`pres-ctx`, `default`) and (`pres-ctx`, `simd`) as ASSERT_ZERO (nothing is stated before unit 4). pcrec's unit-4
@@ -796,21 +984,46 @@ brief carries each as a rule.
   on, the `memfn-pres-ctx` arm is the CORPUS check of "denied = today's bytes" (the reference, main before unit 4, has
   the row from LC-1b), so the PC2 identity gate's "emit_sweep cannot see it" holds only BEFORE unit 4; unit 4's gate
   names the arm.
+- (f) [r253 CHECKS-4] tests/memfn/d27_frame (`make test-memfn-d27frame`, a `make test` section, Makefile:485): its
+  generator collects EVERY `MF_OPT_DENY` row from `mf_options` and draws `no-<row>` with `rn(g_ndeny)` (`grep -n
+  'MF_OPT_DENY\|g_ndeny' tests/memfn/d27_frame/d27_frame.c` -> :303, :459-463, :1486-1487), so a 16th row changes WHICH
+  deny each case draws and moves every population; its populations are FLOORED (tests/memfn/d27_frame/cases/
+  floors.tsv: "A population below its floor ... turns the run red"). Precedent (floors.tsv's header): neonk5's 14 -> 15
+  rows moved `E-find/D1w` 187 -> 158. RED on a crossed floor, SILENT on a moved population. The LC-1b brief carries it:
+  run it; re-measure any crossed floor by the file's own method (seeds 1-3 x 20000 cases, traced seed 1, the least
+  less about 10 %); record the cause in the file's header, as neonk5 did. Under Q-4 (B) it does not apply (no row).
+  Narrower, same shape: tests/memfn/run_presence.sh runs the presence corpus under a HAND list of three presence
+  denies (`no-fd-pres-pick`, `no-fd-pres-g1`, `no-pres-set-lead`; `grep -n 'for deny in' tests/memfn/run_presence.sh`).
+  DECIDED: `no-pres-ctx` does NOT join at LC-1b (the corpus states no context, so the run would be byte-identical to
+  the default and certify nothing); it joins in unit 4's commit, where the corpus first states a context ("Notes to
+  main").
 
 ### G2 tests and sabotage rows (ids at the go)
 
 THE ORACLE (independent control): a scalar byte loop in G2's DRIVER, written from the ASSIGN rule above over the
 site's STATED facts as the generator drew them (its sets, w, `lo`, `omin`). It reads none of the kit's derived terms,
 ranks, text or trace records (learnings §3). The kit's `mf_ref_*` reference functions are not used (they share the
-kit's source). [r252 F6 / CHECKS-2] It reads exactly TWO kit replies, both the PICKS the generator already lays the
-site out from (FAM-2's practice: read off the reply, never derived by G2): which member the class makes the HEAD (the
-byte the generator wrote into `preds[0]`) and, at a run landmark, the run's VERIFIED EXTENT `[ver_lo, ver_lo +
-ver_len)` from `mf_class.run` (g2_pres.h `g2p_part`). The extent can be PARTIAL (P3's pick), so "E's own positions hold
-as today" means "the verified positions hold", a kit decision; an oracle over the stated sets alone would predict the
-least WHOLE occurrence and could only be one-sided. Both replies are INDEPENDENT of the context decision: they are
-decided by finder.c (P3 and the run decision) before `pc` exists (define step 3), no context position enters them
-(THE FIREWALL), and the firewall control pins them identical with and without a stated context; the extent itself is
-already controlled by G2's C2 EXTENT classifier (memfn/tests/run_g2_pres.sh `FLOOR_EXTENT`).
+kit's source). [r252 F6 / CHECKS-2, r253 CHECKS-1] Its answer reads exactly THREE kit replies, all PICKS the generator
+already lays the site out from (FAM-2's practice: read off the reply, never derived by G2): which member the class
+makes the HEAD (the byte the generator wrote into `preds[0]`); at a run landmark, the run's VERIFIED EXTENT `[ver_lo,
+ver_lo + ver_len)` from `mf_class.run` (g2_pres.h `g2p_part`); and [r253 CHECKS-1] the VERIFIED MEMBER SET, the
+members the class marks `verify` (g2_pres_gen.c lays them out as `c.pres[i].verify` members, "the head ... then the
+rest members", and copies their bytes into `g2p_site.mem[]`). The extent can be PARTIAL (P3's pick), so "E's own
+positions hold as today" means "the verified positions hold", a kit decision; an oracle over the stated sets alone
+would predict the least WHOLE occurrence and could only be one-sided. The member set matters because every precheck
+use tests the verified members other than the landmark after the landmark's line: `gate()` (part 0 not kept) and
+`set_rest()` (the rest) run `on_miss` when one is absent from `[lo, n)` (precheck.c `precheck_use`, `set_rest`), so
+the kit's answer is NOMATCH there whatever the landmark finds; today's one-sided `pres_check` already returns early
+unless every `mem[k]` occurs in `[origin, n)` (g2_pres_run.c `pres_check`). An oracle without the third reply gives a
+false red. All three replies are INDEPENDENT of the context decision: they are decided by finder.c (`fd_pres`: P3,
+the run decision and the members' `verify`) before `pc` exists (define step 3), no context position enters them (THE
+FIREWALL), and the firewall control pins them identical with and without a stated context; the extent itself is
+already controlled by G2's C2 EXTENT classifier (memfn/tests/run_g2_pres.sh `FLOOR_EXTENT`). THE ORACLE's ASSIGN
+statement, for both landmark kinds [r253 CHECKS-1]: the answer is the least c with `cfloor <= c < n` at which E's
+verified positions hold, c >= w, and s[c - d] is in S_-d for d in 1..w, PROVIDED every verified member other than the
+landmark occurs in `[lo, n)`; otherwise, and where no such c exists, NOMATCH. A fourth input, the RUNG reply, is read
+at SIMD passes only (THE EXPECTED CHOICE [r253 CHECKS-5]); it decides which reading the oracle answers with, not the
+answer's rule.
 
 THE EXACT CHECK [r252 F6] (NEW; proposed name `pctx_exact`; it is NOT today's `pres_check`): on every widened site,
 at entry and at re-entry, in every layout and every pass, traced or not, the kit's ASSIGN answer EQUALS the oracle's:
@@ -832,13 +1045,28 @@ THE EXPECTED CHOICE [r251 Q, r252 F8]: the driver derives PC1/PC2 per site from 
   (every precheck row serves `[FLD_on_miss_leaves] = CM(YES)`: G2's existing GENERIC pass states 0 on every site, so
   every landmark there is PC2, `render=generic`), `no-precheck-assign-byte` for a member landmark, the precheck rows'
   `[FLD_denies]` cell (`CM(NONE) | CM(RUN_OVERLAP)`) and floor cell (no stated floor);
-- at a run landmark, the BODY row and rungs: scalar default level only (the SIMD case is below).
-The oracle answers with that expected reading, and THE EXACT CHECK holds the kit's ANSWER to it in EVERY pass.
-Subjects are drawn so that each site's first landmark occurrence has a FAILING context and a later one holds, so the
-PC1 and PC2 answers differ and an untraced pass sees a wrong choice. The trace pass additionally holds PCTX's `row`,
-`why` and `checked` to the expected choice. At a SIMD level the expected choice of a run landmark is not derived (the
-rung's admission is the kit's). There G2 holds that every level's answer equals the scalar body's, which rule P4 makes
-the PC2 reading. PLANTS proving the derivation's inputs matter: `pctx-generic-pc1` (kit: P3 dropped, so `pc` answers
+- at a run landmark, the BODY row and the rungs [r253 CHECKS-5], at EVERY target pass: the BODY row from the BODY
+  axis the generator drew, read back like the HEAD (a pick: the trace's BODY-slot `END table=fn phase=define chosen=`
+  record, THE REACH COUNTERS' SOURCE below), and the RUNG reply: whether the FUNC's PREFIX walk chose a rung, read from
+  the same trace join (the PREFIX-slot record: `chosen=vrun-*`/`mfind-*` a rung, `chosen=none` none; PREMISE "THE SIMD
+  FACT" shows both records). At the scalar default level the SIMD layer is off (D147), so the reply is "none" there by
+  rule and the join confirms it. The rung reply is a kit PICK made before `pc` (define step 4's decide half, ahead of
+  the ask) and context-free: `vrun_applies` and the PREFIX rows read the derived part, which never carries a context
+  (THE FIREWALL; the firewall control pins `RX_MEMFN_FORMS` identical with and without a stated context). It decides
+  WHICH reading the oracle answers with (PC2 where a rung exists, P4), never the answer's rule.
+The oracle answers with that expected reading, and THE EXACT CHECK holds the kit's ANSWER to it in EVERY pass, the
+SIMD target passes included [r253 CHECKS-5]: G2's presence passes run per target (`grep -n '^TARGETS=\|TARGETS="\$TARGETS'
+memfn/tests/run_g2_pres.sh` -> `x86-64-v3 x86-64 generic`, plus `armv8-a` on an arm host; another family's targets
+SKIP, so the x86 rows run on the Linux box). The per-site rung reply reaches the untraced pass the way D3's join does
+today: the trace generator runs over the same arguments with its site file held byte-equal to the pass's (`d3_pass`),
+and the join writes a per-site rung column the driver reads beside the site file (an S build item at LC-1b). Rev 2's
+"at a SIMD level the expected choice is not derived; every level's answer equals the scalar body's" is WITHDRAWN: it
+was false for a run landmark whose FUNC carries NO rung at a SIMD target (`vrun_applies` admits only a one-RUN-term
+part, vrun.c:233), which is PC1 there by P4. Subjects are drawn so that each site's first landmark occurrence has a
+FAILING context and a later one holds, so the PC1 and PC2 answers differ and an untraced pass sees a wrong choice. The
+trace pass additionally holds PCTX's `row`, `why`, `rungs` and `checked` to the expected choice. G2's existing
+per-level answer identity stays as a second, weaker check. Plant `pctx-rung-by-target` (below) proves a P4 that
+OVER-declines at a SIMD pass is detected. PLANTS proving the derivation's inputs matter: `pctx-generic-pc1` (kit: P3 dropped, so `pc` answers
 PC1 under `render=generic`; the text still checks nothing) is red on the generic pass's trace compare (PCTX `row=PC1`
 vs expected PC2); and a CONTROL-ON-THE-CONTROL run at LC-1b, the driver's derivation with `on_miss_leaves` removed,
 must go red on the generic pass (FLOOR_GENERIC's population, 318 sites at T: `grep -n 'FLOOR_GENERIC'
@@ -847,8 +1075,36 @@ memfn/tests/run_g2_pres.sh`), recorded once in the LC-1b report.
 THE PC2 IDENTITY GATE [r251 R, r252 F8]: for every G2-generated site, the emitted site text under each PC2 cause
 equals, byte for byte, the same site emitted with the context REMOVED (w = 0), member and run landmarks both. The PC2
 causes: `no-pres-ctx`; the generic row by `no-precheck-assign-byte`; the generic row by `on_miss_leaves` 0 (the
-family's existing generic pass); a SIMD rung; a non-landmark entry's context. The text compared is the define's
-file-scope text and every use's text (the `-fcomments` text included: `run_comment`'s PC2 form is today's). This is
+family's existing generic pass); a SIMD rung; [r253 CHECKS-8] a non-admitted BODY row (P4 `why=body`); a
+non-landmark entry's context. Each cause has a reach count (sites compared under it, from THE REACH COUNTERS' SOURCE)
+and a floor measured at LC-1b. The `why=body` cause's witnesses: (i) `fn-mfind`, the lever-only BODY row (it holds only
+under the test-only lever `mfind`, ofsskip.c `mfind_holds`); G2's presence family sets one lever today (`grep -n
+'mf_lever(art' memfn/tests/g2/g2_pres_gen.c` -> `run-tie-left` only), so the NEW widened stream gains an `mfind` lever
+state for its run-landmark sites (outside the hash-pinned stream); (ii) `fn-every-pos` while P4's fallback is in force
+(THE GENERATED SPACE), reached only if the fallback fires. If (i) cannot draw a site above its floor at LC-1b, the
+cause is reported UNREACHED in the LC-1b report and `pctx-rung-checked`'s `kit_fail` assertion ("a scalar BODY row
+and zero rungs") is its only guard, said so there. The text compared is the define's file-scope text and every use's
+text. [r253 CHECKS-3] The `-fcomments` text is compared only through THE COMMENTS-OPEN RENDER (below): the family's
+own sink answers every comment gate CLOSED (`static int sk_cmt_open(...) { ...; return 0; }`, `grep -n 'sk_cmt_open'
+memfn/tests/g2/g2_pres_gen.c` -> :121, wired at :137), and `run_comment` returns before writing a byte when the gate is
+closed (precheck.c `run_comment`'s first line), so the hash-pinned stream carries no `run_comment` text in either form.
+
+THE COMMENTS-OPEN RENDER [r253 CHECKS-3]: for every widened RUN-landmark site of the new stream, the generator defines
+the site a SECOND time through a comments-open sink (its `cmt_open` writes the opener and returns 1, its `cmt_close`
+the closer), and the same for its unwidened (w = 0) twin. It is never the hash-pinned stream's sink (run_g2_pres.sh
+`SITE_HASHES` does not move) and never the answer's render (the answers come from the first define). Two checks read
+it:
+- PC2 sites (every cause above that reaches a run landmark): the comments-open text equals the twin's byte for byte
+  (the identity gate, comment bytes included).
+- PC1 sites: the comment carries the PC1 form ("... AND its W-position stated left context holds"), with W the w the
+  generator STATED, and the twin's (PC2) text with exactly that clause and the per-hit clause added (TEXT FACTS),
+  checked per `run_comment` branch (scan-less, `nterm > 1`, stretch, whole exact, whole masked).
+REACH: compared comment texts counted per (form, branch), floored at LC-1b (no margin, as the family's floors are);
+a branch the family cannot draw is named UNREACHED in the LC-1b report, never floored at zero. PLANTS that prove the
+checks can fail: `pctx-comment-pc2` (PC1 form under PC2) reds the PC2 compare; `pctx-comment-before-decide` (rev 2's
+order: `run_comment` called before the decide half, so it reads an undecided record and prints the PC2 form under PC1)
+reds the PC1 check; `pctx-cmt-closed` (the comments-open sink answers closed, today's `sk_cmt_open`) reds the reach
+floor. This is
 what arm A of the card and of (b)1 rests on ("denied = today's bytes") on synthetic sites. BEFORE unit 4 emit_sweep
 cannot see it (the corpus states no context); from unit 4 on, check (e)'s `memfn-pres-ctx` identity arm is its
 corpus counterpart.
@@ -864,12 +1120,12 @@ THE GENERATED SPACE (G2's presence family, g2_pres_gen.c, extended) [r251 S, r25
   `floor-lo`, `wrong-entry` at a member, `pick-leak`, `loop-under-deny`) and the member arms of THE EXPECTED CHOICE and
   of THE PC2 IDENTITY GATE name this layout as their witness's site class. It is a SEPARATE stream with its own seed,
   appended after today's, so today's hash-pinned site stream (memfn/tests/run_g2_pres.sh `SITE_HASHES`) does not move.
-  Its own reach counter (member-landmark sites defined with `precheck_assign_byte`, counted by the driver from the
-  define's row id, a REACH count, not an answer input) and floor, measured at LC-1b with no margin, as the family's
-  floors are;
+  Its own reach counter (member-landmark sites defined with `precheck_assign_byte`, from THE REACH COUNTERS' SOURCE
+  below [r253 CHECKS-2], a REACH count, not an answer input) and floor, measured at LC-1b with no margin, as the
+  family's floors are;
 - [r252 F7 / SOUND-1] THE BODY ROW is an AXIS of run-landmark sites: `fn-memchr` at scan offset k = 0 and k >= 1,
-  `fn-pair`, `fn-every-pos`, each with a per-row reach floor counted by the driver (rendered bodies per row, from the
-  define's row id, never from PCTX). No corpus pattern reaches `fn-every-pos` (r252's sound lens: 30 patterns, none);
+  `fn-pair`, `fn-every-pos`, each with a per-row reach floor (rendered bodies per row, from THE REACH COUNTERS'
+  SOURCE [r253 CHECKS-2], never from PCTX). No corpus pattern reaches `fn-every-pos` (r252's sound lens: 30 patterns, none);
   G2-generated sites do (partd2_report.md's S3125 site). If LC-1b cannot draw it above its floor, P4 drops
   `fn-every-pos` (PC2, `why=body`) until a site reaches it, rather than admitting an unexercised render;
 - EVERY entry widened, with DISTINCT contexts, and sites whose landmark is NOT entry 0 (a set pick on a later member);
@@ -881,6 +1137,22 @@ THE GENERATED SPACE (G2's presence family, g2_pres_gen.c, extended) [r251 S, r25
 REACH PLANTS [r252 F7]: `pctx-no-member-sites` (the generator's member-landmark layout disabled) must red the
 member-landmark reach floor, and `pctx-no-every-pos` (the BODY axis drawing no `fn-every-pos`) must red that row's
 floor: each floor can fail.
+THE REACH COUNTERS' SOURCE [r253 CHECKS-2, as ruled: no reply field]: the untraced driver CANNOT count these. It never
+links the kit, and per site it holds only `mf_defined`'s form id, which is `"precheck"` for all three precheck rows
+(`grep -n '^    "precheck",$' memfn/src/precheck.c` -> :536, :553, :570, the three arms' ids), and `mf_result` carries no
+BODY row. So every new reach counter reads the TRACE generator joined by `G2SITE`, as D3's census does today
+(memfn/tests/run_g2_pres.sh `d3_pass`: the `-DMF_TRACE` generator over the pass's arguments with `G2P_G2SITE`, its
+site file byte-equal to the pass's, each site's define closed by a `G2SITE id=N` line on the stream the MFTRACE records
+share, g2_pres_gen.c; joined by run_part_census.py; floors `FLOOR_D3`):
+- member-landmark sites: the define-phase `END table=arms chosen=precheck_assign_byte` record per G2SITE;
+- BODY rows: the define-phase BODY-slot `END table=fn chosen=fn-memchr|fn-pair|fn-every-pos|fn-mfind` record per
+  G2SITE (`fn-memchr` split by the generator's stated scan offset k = 0 / k >= 1); the RUNG reply is the PREFIX-slot
+  record of the same join (THE EXPECTED CHOICE);
+- PC2 causes and comment texts: the `SEL/END table=pc` and PCTX records per G2SITE, and the comments-open render's own
+  count (THE COMMENTS-OPEN RENDER).
+`pctx-no-every-pos`'s floor and P4's `fn-every-pos` FALLBACK ("If LC-1b cannot draw it above its floor") read the same
+counter. The join runs per target pass the host family runs (d3_pass already does, per target and level), and the new
+stream (THE MEMBER-LANDMARK SITE, the widened run-landmark sites) is part of the trace generator's arguments.
 THE LAYOUTS (existing, g2_pres_run.c, reused, never re-invented [r251 X / EVIDENCE-8]): U (guard page at s + n), L
 (subject at a page start, guard page below) and A (ASan build: the bytes below the subject poisoned). Each row names
 its layout below. THE POPULATION is counted by the driver's own reach counters per cell of that product (K35), with
@@ -891,6 +1163,10 @@ below is THE EXACT CHECK (never `pres_check`); "member layout" is THE MEMBER-LAN
 - `pctx-head-is-landmark` [r252 F1] (LC-0): `pres_layout_check` takes its `head` from `kit_pres_landmark` (rev 1's
   wiring; the plant `rev1sub`). Witnesses: `a.*z`, `[a-c]z.{0,3}done`, `z\w*done`, `(?<=item )done`. Detector:
   `mf_define` refuses (4 of 5 at T, PREMISE TEST 3), so LC-0's witness compiles and emit_sweep go red.
+- `pctx-split-order` [r253 PFX-1] (LC-0): `precheck_define` calls the FUNC's render half BEFORE `run_comment` (the
+  comment after the function, the rejected shape (ii)). Witness: `(?<=item )done` with `-fcomments`, and every corpus
+  FUNC part in emit_sweep's `-fcomments` arm. Detector: LC-0's byte identity (the `-fcomments` artifact moves: at T
+  the comment precedes the FUNC, PREMISE TEST 4). Expressible in emitted bytes, so it is a real plant at LC-0.
 - `pctx-no-bound`: the `c >= w` compare dropped (in `kit_ctx_chain`, so both renders). Witness: a hit at c < w (member
   layout and run sites). Detector: a fault in L, an ASan report in A, EXACT.
 - `pctx-bound-member-only` / `pctx-bound-run-only` [S(e)]: the compare dropped at one call site of the writer only.
@@ -910,8 +1186,8 @@ below is THE EXACT CHECK (never `pres_check`); "member layout" is THE MEMBER-LAN
   landmark not at index 0 (at a member landmark: member layout with a set pick on a later member; at a run landmark:
   members precede the run, reachable today). Detector: EXACT, U.
 - `pctx-rest-leak` [S(d)]: the rest loop (`set_rest`) is handed a context. Witness: a rest member whose context fails
-  everywhere while the landmark's holds. Detector: EXACT (a NOMATCH the oracle does not give) and the PC2 identity
-  gate.
+  everywhere while the landmark's holds. Detector: EXACT (a NOMATCH the oracle does not give; the oracle models the
+  rest through its third reply, the verified member set [r253 CHECKS-1]) and the PC2 identity gate.
 - `pctx-pick-leak`: `kit_pres_member_term` returns `term[0]`. Witness: a widened member whose outermost context byte
   differs from its own (member layout). Detector: `pres_layout_check` refuses at define (its `span_byte` reads go
   through the same accessor; stronger than rev 1 stated, r252's checks lens), then the firewall control and G2.
@@ -928,15 +1204,34 @@ below is THE EXACT CHECK (never `pres_check`); "member layout" is THE MEMBER-LAN
   (`row=PC1` vs expected PC2); the answer holds (generic renders `preds` only).
 - `pctx-pc-reask` [r252 F3]: `kit_pc_close` ignores `site_rec.pc.decided` and re-asks. Witness: `(?<=foo)(?i)bar`-shaped
   run sites at `-fmemfn-simd=x86-64` (P4 `why=rung`). Detector: the trace pass requires exactly ONE `SEL table=pc` per
-  landmark site, and the PCTX `why`/`rungs` of a rung site to be `rung`/>= 1.
+  site of THE ASK POPULATION and NONE elsewhere [r253 PFX-2] (an ON_MISS site, a window plan, a landmark with w = 0),
+  and the PCTX `why`/`rungs` of a rung site to be `rung`/>= 1.
+- `pctx-ask-everywhere` [r253 PFX-2]: the close asks `pc` wherever `site_rec.pc.decided` is 0 (rev 2's wording).
+  Witness: an ON_MISS widened site and a w = 0 landmark site (both in the family). Detector: the same "none elsewhere"
+  count in the trace pass, and rows.tsv's PC2 REACH rising on the corpus (which asks nowhere before unit 4).
+- `pctx-rung-by-target` [r253 CHECKS-5]: P4 reads "the art's target admits a rung" instead of "the PREFIX walk chose
+  one", so every run landmark at a SIMD target is PC2 `why=rung`. Witness: a run landmark at a SIMD target pass whose
+  PREFIX walk chose NO rung (a `(?<=item )done`-shaped run: BODY `fn-memchr`, PREFIX `chosen=none`, "THE SIMD FACT"),
+  its first landmark occurrence failing its context. Detector: EXACT at that pass (the expected choice is PC1 by the
+  RUNG reply; the kit answers the earlier, context-failing occurrence) and the trace pass's PCTX compare (`why=rung`,
+  `rungs=0` vs expected PC1). A kit-source plant, built at LC-1b like the other `pc` plants (r253 could not build it
+  before the code; it is not expressible as an edit of emitted C).
 - `pctx-loop-under-deny` [R]: the member landmark renders the loop form (with an empty or a true chain) under PC2.
   Witness: a widened member under `no-pres-ctx` (member layout). Detector: the PC2 identity gate (the answer may
   hold).
-- `pctx-comment-pc2` [r252 F5]: `run_comment` prints its PC1 form under PC2. Witness: a widened run under
-  `no-pres-ctx`, `-fcomments`. Detector: the PC2 identity gate.
+- `pctx-comment-pc2` [r252 F5, r253 CHECKS-3]: `run_comment` prints its PC1 form under PC2. Witness: a widened run
+  landmark under `no-pres-ctx`, in THE COMMENTS-OPEN RENDER (the hash-pinned stream's sink answers every comment gate
+  closed, so the plant is green there by construction). Detector: the PC2 identity gate's comments-open compare.
+- `pctx-comment-before-decide` [r253 PFX-1, CHECKS-3]: `run_comment` called before the FUNC's decide half (rev 2's
+  order, the read cycle). Witness: a widened run landmark with PC1, in THE COMMENTS-OPEN RENDER. Detector: the PC1
+  comment check (the comment prints the PC2 form where the record says PC1).
+- `pctx-cmt-closed` [r253 CHECKS-3]: the comments-open render's sink answers closed (today's `sk_cmt_open`). Detector:
+  the compared-comment REACH floor (THE COMMENTS-OPEN RENDER), so the comment checks cannot go green on no witness.
 - `pctx-rung-checked` [B]: `fn_in.ctx` set while a rung exists. Witness: a vrun-shaped widened run at a SIMD level.
-  Detector: the define-time assertion, and G2's per-level answer identity.
-- `pctx-no-member-sites`, `pctx-no-every-pos` [r252 F7]: the REACH PLANTS above. Detector: their reach floors.
+  Detector: the define-time assertion, and THE EXACT CHECK at that pass (expected PC2 by the RUNG reply [r253
+  CHECKS-5]); G2's per-level answer identity as a second check.
+- `pctx-no-member-sites`, `pctx-no-every-pos` [r252 F7]: the REACH PLANTS above. Detector: their reach floors (THE REACH
+  COUNTERS' SOURCE [r253 CHECKS-2]).
 - A refusal witness per new refusal and per kept run refusal whose domain widened ("The statement"), as
   `kit_presence_check`'s are pinned today.
 
@@ -944,10 +1239,10 @@ below is THE EXACT CHECK (never `pres_check`); "member layout" is THE MEMBER-LAN
 
 | unit | owner | what | gate | trigger |
 |---|---|---|---|---|
-| LC-0 | kit | the accessors (`kit_pres_member_term`, by-value `kit_pres_run_span`, `kit_pres_ctx`, `kit_pres_head` read by `pres_layout_check`, `kit_pres_landmark` defined on it [r252 F1]), `kit_back_bound`, `set_at` (through `wf_at`); every reader in (3) through them | byte identity (emit_sweep both bases) AND the PREMISE TEST 3 witnesses `a.*z`, `[a-c]z.{0,3}done`, `z\w*done`, `(?<=item )done`, `(?<=abc)z` compiling to T's bytes (plant `pctx-head-is-landmark` red); G2 green | met (R-55) |
+| LC-0 | kit | the accessors (`kit_pres_member_term`, by-value `kit_pres_run_span`, `kit_pres_ctx`, `kit_pres_head` read by `pres_layout_check`, `kit_pres_landmark` defined on it [r252 F1]), `kit_back_bound`, `set_at` (through `wf_at`, whose declaration moves from window.h to kit.h [r253 PFX-4]; verify_chain's table branch on the same index); every reader in (3) through them; [r253 PFX-1] THE FUNC DEFINE'S TWO HALVES (`ofs_fn_decide` / `ofs_fn_render`, `fn_plan`; `precheck_define` calls decide before `run_comment`; `ofs_fn_define`/`ofs_fn_define_at` = decide + render) | byte identity (emit_sweep both bases, its `-fcomments` arm included) AND the PREMISE TEST 3 witnesses `a.*z`, `[a-c]z.{0,3}done`, `z\w*done`, `(?<=item )done`, `(?<=abc)z` compiling to T's bytes (plant `pctx-head-is-landmark` red); [r253 PFX-1] the split's byte-identity statement over every caller of `fn_define` (precheck.c `precheck_define`, ofsskip.c `ofsskip_define`, window_find.c `b_fn_define`): the `-fcomments` artifact of `(?<=item )done` byte-equal to T's and the witnesses' MFTRACE streams record-equal (plant `pctx-split-order` red); G2 green, its window passes included | met (R-55) |
 | LC-1a | kit (+ pcrec rebuild) | the seam: the widened entry's rules (the run's own length L [r252 F2]), `ctx_exact` and its three clear sites, the refusals (new and kept-with-new-domain), PCTX record (PC2 only) | byte identity; G2 refusal table (L = 0, 1 at w = 1, 2); `MF_SITE_ABI` readers by grep; register row 47's trigger answered (Q-2) | after LC-0 |
-| LC-1b | kit | the `pc` table and its order, `site_rec.pc` [r252 F3], `kit_ctx_chain` and both renders, `run_comment`'s PC1 form [r252 F5], the deny (channel per Q-4), the firewall control, THE EXACT CHECK, the PC2 identity gate, G2 space (member layout, BODY axis) and sabotage rows, the kit card, the four floor comments (F4), checks (a)-(e), the row hunks (F11) | byte identity on the corpus (nothing stated yet); G2 incl. its new reach floors; the identity gate; kit card reported; the abi rewording (M) landed before or with it; register row 46 answered (Q-9) | after LC-1a |
-| unit 4 | pcrec (main) | LC stated (with the lookbehind-descriptions fact; the context cut where w + L > MF_WSPAN_POS), MFPRES append (with an entry column, asked), the effect spec hunks (K), the memfn_arm re-class (L(a)), the trace readers (J) | flipcand's (b)1 verdict; (B) re-pin AND a pcrec `abi` step for the PC1 run comment [r252 F5]; emit_sweep's `memfn-pres-ctx` identity arm (e) | after LC-1b |
+| LC-1b | kit | the `pc` table and its order, `site_rec.pc` [r252 F3], `kit_ctx_chain` and both renders, `run_comment`'s PC1 form [r252 F5], the deny (channel per Q-4), the firewall control, THE EXACT CHECK, the PC2 identity gate, G2 space (member layout, BODY axis) and sabotage rows, the kit card, the four floor comments (F4), checks (a)-(f) [r253 CHECKS-4], the row hunks (F11, RULED), the `ask` half of `ofs_fn_decide` [r253 PFX-1], THE COMMENTS-OPEN RENDER [r253 CHECKS-3], the RUNG reply join [r253 CHECKS-5], the `mfind` lever state of the new stream [r253 CHECKS-8] | byte identity on the corpus (nothing stated yet; no `table=pc` record in its trace, THE ASK POPULATION [r253 PFX-2]); G2 incl. its new reach floors (from the `G2SITE` trace join [r253 CHECKS-2]); the identity gate, its comments-open compare included; `test-memfn-d27frame` green or its crossed floors re-measured (f); kit card reported; the abi rewording (M) landed before or with it; register row 46 answered (Q-9) | after LC-1a |
+| unit 4 | pcrec (main) | LC stated (with the lookbehind-descriptions fact; no context cut: it cannot bind, w + L <= 40 [r253 PFX-7]), `no-pres-ctx` joins run_presence.sh's deny list (f) [r253 CHECKS-4], MFPRES append (with an entry column, asked), the effect spec hunks (K), the memfn_arm re-class (L(a)), the trace readers (J) | flipcand's (b)1 verdict; (B) re-pin AND a pcrec `abi` step for the PC1 run comment [r252 F5]; emit_sweep's `memfn-pres-ctx` identity arm (e) | after LC-1b |
 | LC-2 | kit | a WORD form of the chain (one masked load of the w bytes where every position is one member or a cube; runcmp.c's spelling) or a rarest-first order: a UNIT change | D186 kind 1 per regime | [r251 I, r252 F9] a (b)1 LOSE/UNDECIDED cell (after the owner's discussion, D212) whose kit-card `dins_check` at that cell's (kind, w, bits) exceeds the cell's per-rejected-hit saving, where the saving is (arm A - arm B instructions:u) / rejected hits and the rejected hits come from G2's reference loop run in count mode over the cell's subject with the context SETS read from pcrec's unit-4 LC fact row (`--emit-facts`; MFPRES's `ctx_*` columns are counts and carry no sets). Producer: the kit, at that V2 |
 | U-a | kit | a context on presence-only entries, the set rest, and ON_MISS sites | D186 per regime | [r251 I] the census of ON_MISS PRE sites with LC stated, counting false "present" answers a context would have refused. Run by the unit-4 lane with flipcen's census instrument plus a handoff column, and reported with (b)1 |
 | U-b | kit | context mass in the landmark admission (the FIFTH) | its own one-axis arm | [r251 I, r252 F9] the count, over (b)1's population, of sites whose PRE admission DECLINED (`<PREFIX>_REQ_WHY` not an admission, match_api.md §6.3.7¶8) while pcrec's unit-4 LC fact row (`--emit-facts`) states a context of w >= 1 on an entry, joined per pattern with the cell's verdict. MFPRES cannot produce it: a declined site is never defined (emit_dfa.c returns before `mf_define`, CANDTRACE "PRESENCE declined req-site") and `pres_record` runs only after `mf_define` succeeds. Whether the fact row is written where the admission declines is unit 4's to state. Produced by the unit-4 lane's population run. Fires on one such site in a LOSE/UNDECIDED cell |
@@ -971,8 +1266,12 @@ LC-0 to LC-1b may land before or after R-54's M2.1 delegation: they are independ
 - [r252 F9] MFPRES is one line per DEFINED site with no entry index. Asked: unit 4's append gains a per-entry form
   (an entry column, or one `MFPRES` line per widened entry), so PCTX can join it per entry; without it PCTX joins
   MFPRES per site only. U-b and LC-2 read pcrec's LC fact row instead (Units).
-- [r252 F2] The run's context is CUT by pcrec where w + L would exceed MF_WSPAN_POS (outermost positions first): a
-  statement rule of unit 4's builder; the kit refuses an over-long span and never shortens a run.
+- [r252 F2, r253 PFX-7] NO context-cut rule is asked of unit 4: w + L <= 8 + 32 = 40, far below MF_WSPAN_POS 4095, so
+  a cut would be an unreachable branch (D77, [MECH-REACH]). The kit's kept `len > MF_WSPAN_POS` refusal is the guard;
+  the kit never shortens a run. The reply's indexes and `n` are the run's OWN positions and L (LC-1a's memfn.h hunk),
+  which pcrec's readers already assume.
+- [r253 CHECKS-4] tests/memfn/run_presence.sh's hand list of presence denies gains `no-pres-ctx` in unit 4's commit,
+  where the corpus first states a context (under Q-4 (A)).
 - `req_pres_byte` (pcrec's LANDED accessor) is the one pcrec site that becomes `term[w]` at unit 4.
 
 ### Owed: the abi-wording rewording [r251 M, r252 F13]
@@ -1048,18 +1347,24 @@ the kit card's per-position-bits and hold-rate columns (and (b)1's verdict) as i
    reported, never judged (D210). Mac numbers here are directional only; none is used.
 2. THE INDEPENDENT CONTROL: RELEVANT. G2's oracle is a scalar loop over the generator's stated facts, and its EXPECTED
    CHOICE comes from those facts, never from PCTX. Neither shares anything with the kit's derivation, text or trace,
-   except two kit PICKS the generator lays the site out from (the head member, the run's verified extent), which are
+   except three kit PICKS the generator lays the site out from (the head member, the run's verified extent, the
+   verified member set [r253 CHECKS-1]) and, at SIMD passes, the RUNG reply [r253 CHECKS-5], which are
    decided before `pc` and pinned context-free by the firewall control [r252 F6]. THE EXACT CHECK holds the answer by
    EQUALITY, so an under-checking filter (a superset) goes red; a one-sided check would not [r252 F6].
    The PC2 identity gate compares the kit's text with its own unwidened text (a control on "no other axis moved",
    whose reference side states no context). The firewall control compares the kit's replies with and without a
-   statement. pcrec's answers are checked against libpcre2 (flipcand). G2's reach counters count the population (K35);
+   statement. pcrec's answers are checked against libpcre2 (flipcand). G2's reach counters count the population (K35),
+   read from the `G2SITE` trace join [r253 CHECKS-2] (the untraced driver sees only form id `precheck`); the comment
+   checks count their own compared texts, so a closed comment gate cannot pass them on no witness [r253 CHECKS-3];
    each sabotage witness's reach is checked ([MECH-REACH]), with its layout named.
 3. WHAT MOVES WHEN DATA IS REGENERATED: RELEVANT, narrowly. No table or calibration is introduced (the first form has
    no constant; no narrowing form is proposed). The kit card is reported data and moves nothing. A re-measured
    `byte-rate` kind moves no byte of this check. The emitted program moves with pcrec's LC statement (unit 4): a D207
    (B) re-pin, and [r252 F5] a pcrec `abi` step for the PC1 run landmarks' `-fcomments` text (`run_comment`'s PC1
-   form; readers found by grep, D76/D94). No stamp value is set.
+   form; readers found by grep, D76/D94). No stamp value is set. [r253 CHECKS-4] One generated population moves when
+   the deny row is added (Q-4 (A)): d27_frame's deny draw over every `MF_OPT_DENY` row re-draws its case mix, so
+   its floored populations move at LC-1b (no emitted byte, no `abi` event); crossed floors are re-measured by the
+   file's own method in LC-1b's commit (check (f)).
 
 ## Open questions
 
@@ -1113,14 +1418,14 @@ Each with a recommended answer. Q-1, Q-2, Q-3, Q-4, Q-7, Q-9 and Q-10 are main's
   byte-identical edit of about three lines: generic.c `pred_test` and `wf_lower` print the same text for the same
   (cand, d, floor); only the caller's `used |= PARAM_FL` differs, which `kit_back_bound` leaves to the caller in both.
   So the deferral's cost saving is nil; it rests on the SITE-MAP PROCEDURE alone (a change edits only sites an
-  accepted architecture note maps). `wf_pos_test`'s floor half (window_text.c:155-158) is a NON-member (a different
+  accepted architecture note maps). `wf_pos_test`'s floor half (window_text.c:160, its guard :158 [r253 PFX-8(b)]) is a NON-member (a different
   rule, THE BOUND'S HOMES), and generic.c `at` folding onto `wf_at` (F14) is the same cleanup. Recommended: NOT in
   R-55's units, recorded as an architecture.md register row (main's file; text proposed here for main to file, this
   lane does not edit it):
 
   | # | remodel | shape (rule) | where | event that carries it | size, gate | deletes | status |
   |---|---|---|---|---|---|---|---|
-  | (next) | the kit's below-candidate CORE bound and signed-offset index, one writer each (R-55 landctx rev 2, Q-7) | One question, one primitive | window_text.c `wf_lower` onto `kit_back_bound`; generic.c `at` onto window_text.c `wf_at`; `wf_pos_test`'s floor half named a non-member | the next change that edits window_text.c or generic.c under a mapped architecture note | XS, byte identity (emit_sweep both bases) | 1 bound spelling, 1 index spelling | open |
+  | (next) | the kit's below-candidate CORE bound and signed-offset index, one writer each (R-55 landctx rev 3, Q-7) | One question, one primitive | window_text.c `wf_lower` onto `kit_back_bound`; generic.c `at` onto window_text.c `wf_at`; `wf_pos_test`'s floor half named a non-member; [r253 PFX-5] the MEMBERSHIP family's three choosers over the leaf `kit_set_test` (window_text.c `wf_member_of`, generic.c `member_test`, ofsskip.c `set_at` = verify_chain's own) NAMED, unified only if their table sources (plan, pcrec's member hook, `table_ref`) take one shape | the next change that edits window_text.c or generic.c under a mapped architecture note | XS, byte identity (emit_sweep both bases) | 1 bound spelling, 1 index spelling | open |
 
 - Q-8 (main, to the OWNER) [r252 F17]: D198's revisit trigger FIRES on this design ("General form and unlocks").
   Does the owner's N (a) ("if the span exceeds N positions, the hull is not needed") apply to (b)'s filter? The first
@@ -1128,13 +1433,58 @@ Each with a recommended answer. Q-1, Q-2, Q-3, Q-4, Q-7, Q-9 and Q-10 are main's
   question: the kit card's per-position-bits columns (0 / low / high) and hold-rate columns, and (b)1's verdict. No
   recommendation on N itself (the owner's judgement call by his own words); recommended PROCESS: put it with (b)1's
   verdict, not before.
-- Q-9 (main) [r252 F10(c)]: the `pc` table FIRES architecture.md register row 46 ([ARV-8-REACH-TABLES], "the next new
-  declared table"). Recommended: ANSWERED, NOT TAKEN at LC-1b: the fifth pass is added to gate.c `reach_print`
-  (check (d)), because ARV-8 is M-sized harness work whose registration choice (H7) decides which readers go red, and
-  bundling it would hold LC-1b and so unit 4; trigger KEPT for the next declared table.
-- Q-10 (main) [r252 F10(c), F16(c), the brief's site-map rule]: rev 2 needs sites neither accepted architecture note
-  maps (flipcand_arch rev 3, spans_arch rev 3; `git show lane/memfn-spans:docs/design/spans_arch.md | grep -n
-  'reach_print\|wf_old_fields'` and the same over flipcand_arch.md print nothing): gate.c `reach_print` (one pass, check
-  (d)), window_check.c `wf_old_fields` (one field, F16(c)), and trace_format.md (the PCTX record). Rev 1's Q-7 premise
-  "needs only mapped sites" was false for gate.c. Recommended: admit the three as NAMED ride-alongs of LC-1a/LC-1b
-  (each a narrow addition beside an existing entry of the same kind), rather than an architecture note revision.
+- Q-9 (main) [r252 F10(c), r253 CHECKS-7]: the `pc` table FIRES architecture.md register row 46
+  ([ARV-8-REACH-TABLES], "the next new declared table"). Recommended: ANSWERED, NOT TAKEN at LC-1b: the fifth pass is
+  added to gate.c `reach_print` (check (d)), because ARV-8 is M-sized harness work whose registration choice (H7)
+  decides which readers go red, and bundling it would hold LC-1b and so unit 4; trigger KEPT. [r253 CHECKS-7] The
+  answer RE-COUNTS row 46's own cells, which LC-1b makes stale: its "where" cell ("gate.c:907-913; the 4
+  `*_row_contract`s"; the hand chain is at gate.c:911-913 at T, `grep -n '_row_contract(i)\|kit_arm_contract(i)'
+  memfn/src/gate.c`) becomes "the 5 `*_row_contract`s (`pc_row_contract` added at LC-1b)", and its "deletes" cell
+  ("the hand list, 4 enumerators", and [ARV-8-REACH-TABLES]'s "delete the 4 enumerators") becomes 5, PLUS the four
+  declared tables the hand list never walked (`grep -n 'kit_walk(' memfn/src/*.c`: window_stop.c `wf_atable`,
+  window_frame.c `wf_etable`, window_margin.c `wf_mtable`, window_span.c `wf_spantable`), named as ARV-8's
+  population. The CONDITION under which ARV-8 is TAKEN rather than answered again (the trigger would otherwise fire on
+  the same terms at every new table while the list grows one pass at a time): the first of (i) a declared table whose
+  REACH is WANTED by a check and whose pass is missed (a table in rows.tsv with no pass, or a pass with no rows.tsv
+  row, found at review or by a red), (ii) REACH wanted for the four window tables, or (iii) the hand chain reaching
+  six passes. At (iii) the next table's change carries ARV-8 instead of a sixth pass. Main rules Q-9 and edits row 46
+  and [ARV-8-REACH-TABLES] (main's files; this lane edits neither).
+- Q-10 (main) [r252 F10(c), F16(c), r253 PFX-3, the brief's site-map rule]: which R-55 sites do the accepted
+  architecture notes (flipcand_arch.md rev 3, spans_arch.md rev 3) NOT map? [r253 PFX-3] Rev 2 answered "three" (gate.c
+  `reach_print`, window_check.c `wf_old_fields`, trace_format.md) by a grep for two names, which is neither
+  granularity's answer. GRANULARITY, stated: FUNCTION. A site-map row authorizes an edit to the sites it names, and the
+  file-level row that names the kit's files for R-55, flipcand_arch.md's S24, says of them "named, not edited: the
+  kit's sites, D146" (`awk '/^## Site map/,/^## Register rows/' docs/design/dfa_engine/flipcand_arch.md | grep -n
+  '^| S24 '`), so a file-level hit authorizes no kit edit. RE-DERIVED by that granularity: every function or
+  declaration site this note edits, by unit, counted in both notes' `## Site map` sections (`awk '/^## Site
+  map/,/^## Register rows/' FILE | grep -c NAME`, FILE = flipcand_arch.md at T and spans_arch.md from `git show
+  lane/memfn-spans:docs/design/spans_arch.md`):
+  - LC-0: presence.c `kit_pres_run_span` (raised), `kit_pres_picks`, and the new `kit_pres_member_term`,
+    `kit_pres_ctx`, `kit_pres_head`, `kit_pres_landmark`; finder.c `fd_pres`; compose.c `pres_layout_check`;
+    precheck.c `precheck_define`; window_parts.c `run_part_terms`; generic.c `pred_test`; ofsskip.c `verify_chain`,
+    `fn_define` (split into `ofs_fn_decide`/`ofs_fn_render`), `ofs_fn_define`, `ofs_fn_define_at`; kit.h (`fn_plan`,
+    the halves' and `wf_at`'s declarations); window.h (`wf_at`'s declaration removed). 17 sites.
+  - LC-1a: memfn.h `mf_pred` (`ctx_exact`, PRESENCE CLASS and THE RUN paragraphs), `mf_run_reply`'s invariants,
+    `MF_SITE_ABI`; compose.c `kit_presence_check`, `pres_run_check`, `pres_pred_clear`, `pres_span0_clear`;
+    window_check.c `wf_old_fields`; trace_format.md (PCTX, PC2); integration.md §14. 10 sites.
+  - LC-1b: presence.c the `pc` table, its rows and `pc_row_contract`; kit.h `site_rec.pc`; compose.c `define_sel`
+    (`kit_pc_close`); precheck.c `precheck_define` (the ask), `landmark()`, `run_comment`, the `[FLD_floor]` comment;
+    ofsskip.c `kit_ctx_chain`, `verify_chain`'s tail, `ofs_fn_decide`'s ask, three comments; options.def's row; gate.c
+    `reach_print`. 15 sites (and the checks: rows.tsv, emit_sweep.py `IDENT_MEMFN`, memfn_arm.py, the cloud shards,
+    d27_frame's floors, the G2 files, which no site map lists for any kit change).
+  Result: of these 42 site edits (38 distinct sites: `precheck_define`, `verify_chain`, kit.h and `fn_define`'s
+  decide half recur), ONE is mapped by name: `MF_SITE_ABI` (S24's column (b): "a kit SEAM event, `MF_SITE_ABI`'s
+  readers found by grep in that change"). The other hits are of OTHER sites (`fn_define` in spans_arch, 5 hits, is
+  pcrec's `pcrec_memfn_define`; `options.def` in spans_arch, 1 hit, is R-53's own row; `landmark` in flipcand_arch is
+  pcrec's emit_dfa.c landmark sites S9-S11, S26). At FILE granularity the answer differs the other way: S24 names compose.c,
+  presence.c, window_parts.c, precheck.c, generic.c, kit.h and `MF_SITE_ABI`, and window_check.c in its reason
+  column; spans_arch's rows name ofsskip.c, finder.c, gate.c, options.def, kit.h and memfn.h for R-53's own edits;
+  window.h, trace_format.md and integration.md are in neither. So rev 2's list was neither answer, and its
+  recommendation ("three NAMED ride-alongs") rested on the count.
+  Recommended (re-sized on the full list): NOT ride-alongs. At function granularity the unmapped set is all of LC-0,
+  LC-1a and LC-1b, so the procedure asks for an ADDENDUM to flipcand_arch.md's S24 row (the row that already owns
+  "the kit-side refusal and floor" for R-55's branch B), in the shape of that note's own "Addendum 2026-12-18" (RM-7):
+  it changes S24 from "named, not edited" to "edited by R-55's units LC-0..LC-1b (landctx_design.md rev 3)" and lists
+  the 42 sites by unit as above, with this note's byte-identity statements as their gates. flipcand_arch.md is main's
+  file: the text is proposed here; main files it (or rules otherwise) before LC-0's build go. Q-7's `wf_lower`
+  move stays OUT of the addendum (it is not an R-55 site; its register row carries it).
