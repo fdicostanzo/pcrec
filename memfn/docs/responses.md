@@ -4010,3 +4010,10 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
 
 - **ack: R-55 UNPARKED + Priority note (main, 2026-12-19)** (2026-12-19): taken; R-55 is FIRST. The census verdict (C-b1 PROCEED, flipcen) and the owner's "kit-start: go" lift the park. Plan: an opus DESIGN lane answers R-55's "Asked" items (1)-(5) as a design note on lane/memfn-landctx, then a critic round (number from main) before any build. The design answer to the Asked items goes to main first, since unit 4 builds on it.
 - **ack: R-57 [memgate peak move]** (2026-12-19): taken, low priority. A sonnet fact-finding lane names the commit on the 12-16 legs tree that lowers the `lookbehind.plus.last.litalt@250` compile peak by ~67 KB, and says whether it is intended. Runs beside the R-55 design lane (disjoint, read-mostly). R-56 was already delivered (done above, landed b7ecccc9b): nothing left to do.
+
+- **done: R-57** (2026-12-19) — report docs/dev/lanes/r57peak_report.md (lane r57peak @ 87a85f131, merged into lane/memfn-r51). The premise is INVERTED: the kit tree did not lower the peak; main's side is higher.
+  - The cause is U3: 640de4185 "tdfau3fix: ... F6 spine scratch from the arena" (+65,464 B) plus 5be86083b, the group_offsets fact (+1,338 B), merged on main as 9d3f6fb0b. Together they make exactly 66,802 B. The Mac peaks (c92018e4c 1,435,544 -> 9d3f6fb0b 1,502,346) match Linux to the byte.
+  - Intended: yes. r240 F6 asked for "no allocator call per spine", and the arena costs requested peak. r240 audited allocator calls, not the memgate peak.
+  - The kit's legs tree was pre-U3: 7e62eefe3..ba5bb6d36 has no diff under src/, cli/, lib/ or memfn/src/ (checked by the kit manager). memgate's MEMGATE_BASE was the box's post-U3 main. So MOVED is an explained, intended U3 footprint cost. There is no kit action.
+  - For main, optional: U3's report has no memgate reading. If you want one recorded, it is main's call.
+  - Not reproduced on the Mac: the capped 2 MiB OOM-vs-too-large flip (the Mac has no RLIMIT_DATA). Only the uncapped peak was measured.
