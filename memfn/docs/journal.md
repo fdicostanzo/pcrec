@@ -5305,3 +5305,8 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - Kit manager CONFIRMED the F11 reading: deny-ROW spec hunks at LC-1b (D80), EFFECT hunks at unit 4.
 - 2026-12-19 FINDING (mine): the filed r251/r252 reviews cited match_api by line, so test-spec-history was red; the pre-commit hook did not catch it. Fixed d9dc51bc9; pcrec-critic §9 now has the filer run test-spec-history (e534ff9f3).
 - r253 memfn-landctx3-design (sized: 2 opus critics) launched on rev 2.
+- 2026-12-19 r253 memfn-landctx3-design (sized, 2 opus critics) FILED + RULED at 52fdc7833: NOT READY, one small revision. No answer-level or speed-level defect (exact check ~5.0M calls; F1 accessor holds over 93 PRE sites).
+  - PFX-1, a read cycle: run_comment prints before fn_define decides pc. Shape (i) CHOSEN: split fn_define into decide and render halves in LC-0, byte-identical over every caller.
+  - CHECKS-1..8 FIX-NOW. CHECKS-2: the reach counters read the G2SITE join.
+  - F11 becomes a ruled line.
+  - landctx4 (opus) launched for rev 3. Next: a 1-critic check; number asked of main.
