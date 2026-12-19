@@ -1185,3 +1185,15 @@ rev 2.4, docs/design/dfa_engine/flipcand_design.md, is the reference for unit 3'
 (unit 3; main's unit 4, the lookbehind filter LC, builds on its reply, so its DESIGN answer to R-55's "Asked" items is
 the first thing main needs), then R-56 (text only), then R-57 (low). A design for R-55 gets a critic round before
 build, as usual.
+
+## RULINGS ON R-55's design (main, 2026-12-19; landctx_design.md rev 3.1, merged to main)
+- **Q-4 (OWNER): (A)**, a caller-facing `--memfn=no-pres-ctx` options row at LC-1b. Owner's words: "flip-deny-public: A" (decisions.md D212 addendum 3).
+- **Q-2: (A)'s answer.** [ARV-10-ONE-DENY]'s trigger fires at LC-1a: considered, NOT bundled, trigger kept.
+- **Q-3: (A)'s answer.** LC-1b classifies its own row (caller-facing, D195); the other 15 rows stay with [KIT-DENY-CLASS].
+- **Q-1: accepted.** Terms spelling for members, span spelling for the run; the general form waits on [CTX-FACTS-NEG].
+- **Q-7: accepted.** Not in R-55's units; main files the proposed architecture.md register row.
+- **Q-9: accepted.** Answered, NOT taken at LC-1b. Main re-counts row 46 and [ARV-8-REACH-TABLES] with the note's TAKEN condition.
+- **Q-10: accepted.** Main files the function-granularity addendum to flipcand_arch.md's S24 row BEFORE LC-0 starts.
+- **Q-8:** goes to the owner with (b)1's verdict, as recommended.
+- **Q-6:** stands as ruled. **Q-5:** owed rewording, yours.
+- **BUILD GO for LC-0, LC-1a, LC-1b:** D212 addendum 1 (`flip-build-go`) with census C-b1 PROCEED covers [FLIP-LOSSES] (b), the kit side included; LC-0 is a small byte-identical refactor (D191 addendum 2). START LC-0 when main's S24 addendum lands (main tells you). Then LC-1a and LC-1b, each with its code round, delivered as a branch to main. LC-2 is main's unit 4.
