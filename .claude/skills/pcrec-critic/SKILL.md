@@ -170,6 +170,18 @@ measured twice). Subject column: D = design document, C = code diff, A = archite
 
 When a revision REPLACES a reader's input with another producer, the soundness brief lists every property the OLD input encoded implicitly (polarity, optionality, branch path, domain cut) and drills each on the new input (r248 F2: a fact-derived replacement for the walk's item lost path, polarity and optionality; four answer-level shapes). A ruling that MOVES a piece between units gets its "what moves" sweep from ONE lens (r248 F6: three lenses, one list).
 
+A design that names ONE writer or source shared by N render paths ("both landmarks call it"): the premise lens traces EACH path's actual writer and term source at the build tree, and the gate's field contracts (`serves` cells) on each; other lenses cite its answer (r251: three lenses found the member landmark off both named functions; the gate contracts were found by one).
+
+A design that renders a filter or check into emitted text: the run kit ships a SPLICE helper and a two-sided guard-page find-all driver (r251: the sound lens built both itself, and they decided the answer question in one lens).
+
+A fix that introduces an ACCESSOR and substitutes it into an existing reader under a byte-identity claim: the fix-induced brief states the substituted reader's question in one line beside the accessor's, then runs it over the reader's whole population (every handoff, every layout) (r252 F1: the landmark accessor replaced a head reader; `a.*z` failed the define in one compile).
+
+A FILTER (reject-only) design: COMMON states that an under-checking plant returns a superset the end-to-end oracle cannot see (the engine re-verifies), so the design's checker must be an EXACT kit-level comparison; the checks lens names the existing family check's direction (one-sided or exact) first (r252 F6: 4 of 17 rows stayed green one-sided).
+
+A design whose render READS a recorded decision: the fix-induced lens lists the emission ORDER of every writer on that sink (comments, functions, tables) and checks each decision is written before its first reader prints (r253 PFX-1: a comment printed before the define that decides it).
+
+A revision that SPLITS or moves a function: grep the tests/mech SAB_BEFORE anchors on the split lines and name every row whose anchor moves in the unit's gate (r254 FIXIND-4: S691, S692, S695 sat on fn_define's split line, unnamed).
+
 A row the subject declares REACH-ONLY or UNDETECTED: at setup, run the tree-local censuses (start_readers_check.py and the like) IN THE PLANT TREE and a plant-vs-SUBJECT byte sweep; either can refute the declaration in minutes (r247 CHECKS-1/3: a REACH-ONLY plant reddened a census and moved bytes on 7 patterns).
 
 A rule KEYED BY NODE (a branch choice, a width group) is drilled under an EXACT repeat (each copy chooses on its own) and at a MERGED description position (same-width branches sharing a byte position): instance vs node (r249 F1/F2: both answer-level).
@@ -316,7 +328,7 @@ proposed process change. Then END.
    reason); commit the review as `docs/dev/reviews/YYYY-MM-DD-rN-<topic>.md`
    (+ sibling dir of critic texts), indexed in `docs/dev/reviews/INDEX.md` (one line, appended; never in its CLAUDE.md). Before that commit, `grep -rnE 'plan\.md:[0-9]' <review>.md <review dir>` must find nothing:
    plan_lint PL14 rejects line-numbered plan.md cites (they rot), and one blocked main's push of 2026-11-04 r1;
-   cite a row by its tag instead. A review must not cite a spec by LINE either (the pre-commit hook rejects it): cite the section (2026-11-15 r13/r14).
+   cite a row by its tag instead. A review must not cite a spec by LINE either (the pre-commit hook rejects it): cite the section (2026-11-15 r13/r14). The hook did not catch it on 2026-12-19 (r251/r252 filed with match_api line cites, red only at `make test-spec-history`): the filer runs `make -s test-spec-history` beside plan-lint before committing.
 2. FIX-NOW items go to fix lanes on the subject branch (fresh agents, the
    review as brief source); the round closes when every finding has a
    disposition and every FIX-NOW is landed or ruled. In arch mode the fix lane is a FRESH architect
