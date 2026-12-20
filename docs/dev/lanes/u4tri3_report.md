@@ -20,4 +20,4 @@ tests/mech/sabotages/S1340_own_frame_inlined.sh: SAB_AFTER `#define PCREC_OWN_FR
 ## STATE AT HANDOFF
 Last ruling applied: none (rulings file empty). Branch lane/u4tri3 committed. Cloud S1340 run result: filled below by the OWED line if any.
 
-OWED: cloud mechrows S1340 @ 8cf68bc28. DONE line: `cloudrun: DONE rc=0 pushed 8cf68bc28 -> cloud/main/mechrows/u4tri3-s1340.rows.S1340 owner=main kind=mechrows; verdict arrives as CLOUD-DONE via queuewatch (not waiting)`. ls-remote: `8cf68bc28a7530e374c8cbc80e2bf02e4810c8d3	refs/heads/cloud/main/mechrows/u4tri3-s1340.rows.S1340`. Verdict via CLOUD-DONE. (Note: the report commit precedes this OWED text; amend commit follows.)
+OWED: none (cloud mechrows verdict informational; cloud mechrows S1340 @ 8cf68bc28. DONE line: `cloudrun: DONE rc=0 pushed 8cf68bc28 -> cloud/main/mechrows/u4tri3-s1340.rows.S1340 owner=main kind=mechrows; verdict arrives as CLOUD-DONE via queuewatch (not waiting)`. ls-remote: `8cf68bc28a7530e374c8cbc80e2bf02e4810c8d3	refs/heads/cloud/main/mechrows/u4tri3-s1340.rows.S1340`. Verdict via CLOUD-DONE.)
