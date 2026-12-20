@@ -30,3 +30,4 @@ History (not auto-injected): docs/dev/history/claude_md/docs__dev__lanes.md
 - `predlint_report.md` — scripts/pred_doc_lint.py: the predicate-document L1-L11 lint, its selftest and reader (lane predlint).
 - `cardsfix_report.md` — cards.py `c6selftest`: pool refusals name pool/round/rule, x86 host guard (counted SKIP), planted refusal-text control; the Linux refusal's cause still owed.
 - `cardsfix2_report.md` — cards.py x86 pool layout collapse: `layout_of` read only the `rxa_search` wrapper (hot loops are in `rxa__search`); pool_proof names its inputs; failure_exit_text at the dry/deny sites; Linux proof list.
+- `cardsfix3_report.md` — cards.py layout reader: each loop head measured from its OWN function (r261 FIDELITY-1: 13/36 a64 pools now refuse; the variants are the remedy), layout_of's argv bound, the real refusal exits driven (CHECKS-1/2); Linux proof list.

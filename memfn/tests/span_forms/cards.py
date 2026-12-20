@@ -132,7 +132,7 @@ Env: PCREC_TREE (default: this file's tree), FROZEN (the frozen tree's build dir
 the tree's build/), WIDTH_FLAG (default `--window-search-width=4095`; `none` on a tree without
 main's width option), CPU (taskset core, default 15), LAUNCHES (default 5), JOBS.
 """
-import functools, hashlib, json, math, os, random, re, resource, shutil, statistics, subprocess, sys, threading, time
+import functools, hashlib, json, math, os, random, re, resource, shutil, statistics, subprocess, sys, threading, time, types
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1152,9 +1152,9 @@ def build_cell(rundir, pat, arm, layer, v=0, retime=0):
     return exe, a
 
 
-def search_addr(exe):
-    """The address of `rxa_search` in an exe (nm), or None."""
-    r = subprocess.run(["nm", exe], capture_output=True, text=True, timeout=60)
+def search_addr(exe, run=subprocess.run):
+    """The address of `rxa_search` in an exe (nm), or None. `run`: the subprocess seam (c6selftest's argv rows)."""
+    r = run(["nm", exe], capture_output=True, text=True, timeout=60)
     for ln in r.stdout.splitlines():
         f = ln.split()
         if len(f) == 3 and f[2] in (PREFIX + "_search", "_" + PREFIX + "_search"):
@@ -1168,39 +1168,67 @@ BRANCH_RE = re.compile(r"^\s*([0-9a-f]+):\s+j[a-z]+\s+([0-9a-f]+) <")
 BRANCH_A64_RE = re.compile(r"^\s*([0-9a-f]+):\s+(?:b|b\.[a-z]+|cbn?z|tbn?z)\s+(?:[^\n]*?[ ,])?0x([0-9a-f]+) <")
 
 
-def layout_heads(dis, at, a64):
-    """The hot-loop heads in an objdump listing `dis` (one or more functions): the targets of its backward branches that stay
-    inside the function holding them, as offsets from `at`. The listing's text format is `a64`'s (Apple objdump) or x86's."""
-    heads, start = set(), at
+# The two functions whose loops the layout reads, in the ORDER a descriptor lists them (never address order: two variants may
+# place them either way round): the wrapper `rxa_search` and the out-of-line static body `rxa__search`.
+LAYOUT_SYMS = (PREFIX + "_search", PREFIX + "__search")
+
+
+def layout_heads(dis, a64):
+    """The hot-loop heads in an objdump listing `dis` (one or more functions), PER FUNCTION: {name: (entry address, heads)} where
+    `heads` are the targets of that function's backward branches that stay inside the function holding them (>= its entry), as
+    offsets from THAT function's own entry, never from another function's (lane cardsfix3, r261 FIDELITY-1: heads measured from the
+    wrapper `rxa_search` carried the wrapper-to-body DISTANCE, i.e. the padding of whatever the linker put between the two, so the
+    relative layout moved with code that is not the loop). `name` has the Mach-O leading underscore dropped. The listing's text
+    format is `a64`'s (Apple objdump) or x86's."""
+    funcs, name, start = {}, None, 0
     for ln in dis.splitlines():
-        h = re.match(r"^([0-9a-f]+) <[^>]*>:$", ln)
+        h = re.match(r"^([0-9a-f]+) <([^>]*)>:$", ln)
         if h:
-            start = int(h.group(1), 16)
+            start, name = int(h.group(1), 16), h.group(2).lstrip("_")
+            funcs[name] = (start, set())
             continue
         m = (BRANCH_A64_RE if a64 else BRANCH_RE).match(ln)
-        if m and int(m.group(2), 16) < int(m.group(1), 16) and int(m.group(2), 16) >= start:
-            heads.add(int(m.group(2), 16) - at)
-    return tuple(sorted(heads))
+        if name and m and int(m.group(2), 16) < int(m.group(1), 16) and int(m.group(2), 16) >= start:
+            funcs[name][1].add(int(m.group(2), 16) - start)
+    return {n: (e, tuple(sorted(hs))) for n, (e, hs) in funcs.items()}
 
 
-def layout_of(exe):
-    """An exe's LAYOUT as built (rev 12, r41 L9; nm + objdump, never counts): (rxa_search's address,
-    its loop heads' offsets from it: the targets of its backward branches, the hot loops). Its
-    64-B PHASES are the loop heads' absolute addresses mod 64 (the entry's when it has no loop); its
-    RELATIVE layout is the tuple of offsets.
+def layout_argv(exe, a64):
+    """The objdump command that lists BOTH symbols' functions (the defect site of lane cardsfix2: the x86 read `rxa_search`
+    alone and saw no loop in the wrapper). Mach-O symbols carry a leading underscore. GNU objdump honours `--disassemble=` given
+    twice only from binutils 2.45 (r261 FIDELITY-2: on 2.44 and earlier only the last is listed; the wrapper is a bare jump, so
+    the heads are the same either way today)."""
+    if a64:
+        return ["objdump", "-d", "--no-show-raw-insn", "--disassemble-symbols=" + ",".join("_" + s for s in LAYOUT_SYMS), exe]
+    return ["objdump", "-d", "--no-show-raw-insn"] + ["--disassemble=" + s for s in LAYOUT_SYMS] + [exe]
+
+
+def layout_of(exe, a64=None, run=subprocess.run):
+    """An exe's LAYOUT as built (rev 12, r41 L9; nm + objdump, never counts): (rxa_search's address, the per-function readings
+    ((entry address, heads relative to THAT entry) for each of LAYOUT_SYMS present, in LAYOUT_SYMS order)). Its 64-B PHASES are
+    the loop heads' absolute addresses (entry + offset) mod 64 (the functions' entries' when no function has a loop); its RELATIVE
+    layout is the tuple of per-function head offsets, never an offset across two functions.
     The matcher may be OUT OF LINE behind a one-branch `rxa_search` (the emitted text is `return rxa__search(...)`, a static
     function the compiler need not inline: Apple clang on arm64 does not, and neither does clang x86), so the hot loops are read
-    from BOTH symbols on every host (lane cardsfix2: the x86 read only `rxa_search`, saw no loop in the wrapper, and described
-    every variant by the wrapper's entry alone: one relative layout)."""
-    at = search_addr(exe)
+    from BOTH symbols on every host (lane cardsfix2) and each head is measured from its own function (lane cardsfix3).
+    `a64`/`run`: the host's text format and the subprocess seam (c6selftest's argv rows)."""
+    a64 = IS_DARWIN if a64 is None else a64
+    at = search_addr(exe, run)
     if at is None:
         return None
-    a64 = IS_DARWIN
-    syms = ("_%s_search,_%s__search" % (PREFIX, PREFIX)) if a64 else None
-    r = subprocess.run(["objdump", "-d", "--no-show-raw-insn"] + (
-        ["--disassemble-symbols=" + syms] if a64 else ["--disassemble=%s_search" % PREFIX, "--disassemble=%s__search" % PREFIX]) + [exe],
-        capture_output=True, text=True, timeout=120)
-    return at, layout_heads(r.stdout, at, a64)
+    r = run(layout_argv(exe, a64), capture_output=True, text=True, timeout=120)
+    fs = layout_heads(r.stdout, a64)
+    return at, tuple(fs[n] for n in LAYOUT_SYMS if n in fs)
+
+
+def layout_desc(at, fns):
+    """One variant's descriptor (64-B phase of each hot loop in order, the 32-B phases, relative layout) from `layout_of`'s
+    reading: the phases are the loop heads' ABSOLUTE addresses (a function's entry + the head's offset in it; the functions'
+    entries when no function has a loop), IN ORDER, never a set (two loops 32 B apart moving by 32 swap phases and keep the
+    set); the relative layout is each function's own head offsets (`()` for a function without a loop), so it never sees the
+    distance between two functions (lane cardsfix3, r261 FIDELITY-1)."""
+    pts = [e + o for e, hs in fns for o in hs] or [e for e, _h in fns] or [at]
+    return (tuple(x % 64 for x in pts), tuple(x % 32 for x in pts), tuple(hs for _e, hs in fns))
 
 
 def pool_proof(rundir, pat, arm, layer, retime=0):
@@ -1215,19 +1243,22 @@ def pool_proof(rundir, pat, arm, layer, retime=0):
         if lo is None:
             return lay, pool_refused_text(pat, arm, layer, retime, "v%d: no %s_search symbol in the built exe (layout_of)" % (
                 v, PREFIX), "pool_proof")
-        at, rel = lo
-        ents[v] = at
-        pts = [at + o for o in rel] or [at]
-        # per hot loop, IN ITS ORDER (never a set: two loops 32 B apart moving by 32 swap phases and keep the set)
-        lay[v] = (tuple(x % 64 for x in pts), tuple(x % 32 for x in pts), rel)
+        at, fns = lo
+        ents[v] = [e for e, _h in fns]
+        lay[v] = layout_desc(at, fns)
     why = pool_refusal(lay)
     if why:
         # what the refusal was computed FROM, so a red run names its inputs (lane cardsfix2: "one 64-B phase (16,)" alone could not
         # say whether the prelude failed to move the entry or the reader saw no loop): per variant the entry's address mod 64 and
         # the count of hot-loop heads read
-        why += " {entry mod 64 / loop heads read per variant: %s}" % ", ".join(
-            "v%d %d/%d" % (v, ents[v] % 64, len(lay[v][2])) for v in sorted(lay))
+        why += " {each function's entry mod 64 / loop heads read per variant: %s}" % ", ".join(
+            "v%d %s/%d" % (v, ",".join(str(e % 64) for e in ents[v]), sum(len(h) for h in lay[v][2])) for v in sorted(lay))
     return lay, (pool_refused_text(pat, arm, layer, retime, why, "pool_refusal") if why else None)
+
+
+def layout_from_json(l):
+    """A manifest's layout entry ([64-B phases, 32-B phases, per-function head offsets]) back to pool_proof's descriptor."""
+    return (tuple(l[0]), tuple(l[1]), tuple(tuple(h) for h in l[2]))
 
 
 def pool_refused_text(pat, arm, layer, retime, why, rule):
@@ -8045,39 +8076,125 @@ def cmd_c6selftest(args):
         and all(proofs_refusal([None], {("p", "on"): x}) for x in (bad_aa, bad_rt, miss)),
         "POOL DISJOINTNESS: clean pools pass; a refused pool, H64.b on H64's layouts, a re-time sharing one first-pass layout "
         "and an unproved pool are each refused")
-    # ---- A POOL REFUSAL NAMES ITS POOL, ROUND AND RULE (lane cardsfix; no build: constructed layouts through the real
-    # pool_refusal / proofs_refusal / pool_refusal_exit_text, the prepare's own tail). The control: one clean pool must NOT exit.
-    lay_dup = {v: ((16,), (16,), (0,)) for v in range(POOL_SIZE)}        # four variants, ONE layout: pool_refusal fires
-    lay_ok = {v: ((16 * v,), (16 * v % 32,), (v,)) for v in range(POOL_SIZE)}
-    w_bad = pool_refused_text("c6_hex32", "H64", "on", 1, pool_refusal(lay_dup), "pool_refusal")
-    bad_x = proofs_refusal([w_bad, None], {("c6_hex32", "on"): good})
-    pool_refusal_exit = pool_refusal_exit_text(bad_x)
-    try:
-        with contextlib.redirect_stderr(io.StringIO()):
-            raise SystemExit2(pool_refusal_exit)
-    except SystemExit as e:
-        rc_x = e.code
-    row(pool_refusal(lay_ok) is None and pool_refusal(lay_dup) and rc_x == 2
-        and all(x in pool_refusal_exit for x in ("c6_hex32", "H64", "on", "re-time round 1", "[rule: pool_refusal]", "1 pool refusal(s)"))
-        and "first pass" in pool_refused_text("p", "V", "on", 0, "w", "r")
-        and not proofs_refusal([None], {("p", "on"): good}),
-        "POOL REFUSAL TEXT (planted control): a pool of one layout reads RED, exit 2, naming its pattern, arm, layer, round and rule "
-        "(%s); a clean pool and an unplanted prepare tail refuse nothing" % pool_refusal_exit.splitlines()[-1].strip())
-    # ---- THE LAYOUT READER SEES AN OUT-OF-LINE MATCHER (lane cardsfix2; no build, host-independent): GNU objdump text of the
-    # shape the emitted C builds to when `rxa_search` is a one-jump wrapper of the static `rxa__search` (the loop is there, not in
-    # the wrapper). Read through the wrapper alone the pool has NO hot loop: every variant is described by the wrapper's entry,
-    # `pool_refusal` sees one relative layout. The pair of listings is what `layout_of` hands `layout_heads`.
+    # ---- A POOL REFUSAL NAMES ITS POOL, ROUND AND RULE (lane cardsfix; lane cardsfix3: through the REAL exits). pool_proof and
+    # c6_prepare run in-process on STUBBED builds (build_cell, layout_of and the C6 text/reach checks are replaced; everything
+    # else is the real code: pool_proof's refusal text and entry suffix, proofs_refusal, c6_prepare's tail and exit). No
+    # compile. The control: a clean stub must NOT refuse.
+    lay_dup = {v: ((16,), (16,), ((), (0,))) for v in range(POOL_SIZE)}   # four variants, ONE layout: pool_refusal fires
+    lay_ok = {v: ((16 * v,), (16 * v % 32,), ((), (v,))) for v in range(POOL_SIZE)}
+    arms_ix = ["V", "V-N", "H64", "H64.b", "V-body"]
+
+    def stub_layout(mode):
+        """layout_of's stub: `build_cell`'s fake exe name is 'arm|retime|v'; -> (at, per-function (entry, heads))."""
+        def lo(exe, a64=None, run=None):
+            arm, rt, v = exe.split("|")
+            v, k = int(v), arms_ix.index(arm) * 3 + int(rt)
+            if mode == "collapsed":
+                return 0x1000, ((0x1000, ()), (0x1040, (0x28,)))
+            if mode == "shared":    # four distinct layouts, THE SAME in every pool: C6_DISJOINT's pairs collide
+                return 0x1000, ((0x1000, ()), (0x1040 + 16 * v, (0x20 + 8 * v,)))
+            return 0x1000, ((0x1000, ()), (0x1040 + 16 * v, (0x20 + 4 * (k * POOL_SIZE + v),)))     # "clean": no two alike
+        return lo
+
+    def drive(fn, mode):
+        """`fn()` with build_cell/layout_of/the C6 text and reach checks stubbed: (exit code or None, stdout, stderr, result)."""
+        g, saved = globals(), {}
+        stubs = {"build_cell": lambda rd, pat, arm, layer, v=0, retime=0: ("%s|%d|%d" % (arm, retime, v), None),
+                 "layout_of": stub_layout(mode), "check_c6": lambda rd, pop: ([], 0),
+                 "c6_reach_depth": lambda rd, pat, layer, regime, n: (5, 1), "c6_reach_refusal": lambda keys, calls: None}
+        for k, v in stubs.items():
+            saved[k], g[k] = g[k], v
+        out, err, rc, res = io.StringIO(), io.StringIO(), None, None
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                try:
+                    res = fn()
+                except SystemExit as e:
+                    rc = e.code
+        finally:
+            g.update(saved)
+            PLANT.clear()
+        return rc, out.getvalue(), err.getvalue(), res
+    prd = os.path.join(dd, "stubprep")
+    _, _, _, pp_bad = drive(lambda: pool_proof(prd, "c6_hex32", "H64", "on", 1), "collapsed")
+    _, _, _, pp_ok = drive(lambda: pool_proof(prd, "c6_hex32", "H64", "on", 1), "clean")
+    rc_c, _o, err_c, _r = drive(lambda: c6_prepare(prd, ["C6"], ["c6_hex32"], []), "collapsed")
+    rc_s, _o, err_s, _r = drive(lambda: c6_prepare(prd, ["C6"], ["c6_hex32"], []), "shared")
+    rc_p, out_p, _e, _r = drive(lambda: c6_prepare(prd, ["C6"], ["c6_hex32"], ["pool-overlap"]), "shared")
+    row(pool_refusal(lay_ok) is None and pool_refusal(lay_dup)
+        and pp_bad[1] and pp_ok[1] is None
+        and all(x in pp_bad[1] for x in ("POOL REFUSED c6_hex32 H64 on re-time round 1", "[rule: pool_refusal]",
+                                          "each function's entry mod 64 / loop heads read per variant: v0 0,0/1", "v3 0,0/1"))
+        and rc_c == 2 and rc_s == 2
+        and all(x in err_c for x in ("pool refusal(s); no timing", "POOL REFUSED c6_hex32 ", " on first pass", "re-time round 1",
+                                     "[rule: pool_refusal]", "loop heads read per variant"))
+        and all(x in err_s for x in ("pool refusal(s); no timing", "NOT LAYOUT-DISJOINT", "[rule: C6_DISJOINT"))
+        and "[rule: pool_refusal]" not in err_s and rc_p == 2 and "NOT REFUSED" not in out_p
+        and "first pass" in pool_refused_text("p", "V", "on", 0, "w", "r"),
+        "POOL REFUSAL TEXT (planted control, the REAL exits): pool_proof on a collapsed pool returns the refusal naming its pool, round, "
+        "rule and the per-variant entry/loop-head suffix, a clean pool None; c6_prepare's tail exits 2 with the count and each pool's "
+        "line (pool_refusal clause) and, on pools sharing built layouts, the C6_DISJOINT line (%s)" % (
+            err_c.strip().splitlines()[-1].strip()[:70] if err_c.strip() else "no stderr"))
+    # ---- THE LAYOUT READER (lane cardsfix2, cardsfix3; no build, host-independent): GNU objdump text of the shape the emitted C
+    # builds to when `rxa_search` is a one-jump wrapper of the static `rxa__search` (the loop is there, not in the wrapper). Read
+    # through the wrapper alone the pool has NO hot loop; each head is measured from ITS OWN function (r261 FIDELITY-1).
     wrap = "0000000000401000 <rxa_search>:\n  401000:\tjmp    401040 <rxa__search>\n"
     body = ("0000000000401040 <rxa__search>:\n  401040:\tmov    %rdi,%rax\n  401048:\tadd    $0x1,%rax\n"
             "  40104c:\tcmp    %rsi,%rax\n  401050:\tjb     401048 <rxa__search+0x8>\n  401052:\tret\n")
-    heads_wrap, heads_both = layout_heads(wrap, 0x401000, False), layout_heads(wrap + body, 0x401000, False)
+    heads_wrap, heads_both = layout_heads(wrap, False), layout_heads(wrap + body, False)
     a64_both = layout_heads("0000000000001000 <_rxa_search>:\n  1000:\tb\t0x1040 <_rxa__search>\n"
-                            "0000000000001040 <_rxa__search>:\n  1048:\tcmp\tx0, x1\n  104c:\tb.ne\t0x1048 <_rxa__search+0x8>\n", 0x1000, True)
-    row(heads_wrap == () and heads_both == (0x48,) and a64_both == (0x48,)
-        and layout_heads(body.replace("jb     401048", "jb     401060"), 0x401000, False) == (),
-        "LAYOUT READER (planted control): the one-jump `rxa_search` wrapper alone reads NO hot loop (the x86 collapse's shape: one "
-        "layout per pool), wrapper plus `rxa__search` reads its backward-branch head at +0x48 (x86 and a64 listings); a forward "
-        "branch is not a head")
+                            "0000000000001040 <_rxa__search>:\n  1048:\tcmp\tx0, x1\n  104c:\tb.ne\t0x1048 <_rxa__search+0x8>\n", True)
+    # (CHECKS-3) a backward branch INTO AN EARLIER FUNCTION is no head of this one (the `>= start` clause)
+    into_earlier = layout_heads(wrap + body.replace("jb     401048", "jb     401000"), False)
+    row(heads_wrap == {"rxa_search": (0x401000, ())}
+        and heads_both == {"rxa_search": (0x401000, ()), "rxa__search": (0x401040, (0x8,))}
+        and a64_both == {"rxa_search": (0x1000, ()), "rxa__search": (0x1040, (0x8,))}
+        and layout_heads(body.replace("jb     401048", "jb     401060"), False)["rxa__search"][1] == ()
+        and into_earlier["rxa__search"][1] == (),
+        "LAYOUT READER (planted control): the one-jump wrapper alone reads NO hot loop; wrapper plus `rxa__search` reads the body's "
+        "backward-branch head at +0x8 FROM THE BODY'S ENTRY (x86 and a64 listings); a forward branch, and a backward branch into an "
+        "EARLIER function (the `>= entry` clause), are not heads")
+
+    def fake_run(wrap_at, body_at, loop=0x8, a64=False, only=None):
+        """subprocess.run's seam for layout_of: nm names `rxa_search` at `wrap_at`; objdump lists a function only when the argv
+        NAMES it (as GNU / Apple objdump would), a one-jump wrapper and a body with ONE backward-branch loop at body_at + loop."""
+        us = "_" if a64 else ""
+
+        def run(argv, **kw):
+            if argv[0] == "nm":
+                return types.SimpleNamespace(stdout="%016x T %srxa_search\n%016x t %srxa__search\n" % (wrap_at, us, body_at, us))
+            named = ",".join(argv)
+            txt = ""
+            if (us + "rxa_search") in named.replace("rxa__search", ""):
+                txt += "%016x <%srxa_search>:\n  %x:\tjmp    %x <%srxa__search>\n" % (wrap_at, us, wrap_at, body_at, us)
+            if (us + "rxa__search") in named:
+                head = body_at + loop
+                txt += "%016x <%srxa__search>:\n  %x:\tadd    $0x1,%%rax\n  %x:\tjb     %x <%srxa__search+0x%x>\n" % (
+                    body_at, us, head, head + 4, head, us, loop)
+                if a64:
+                    txt = txt.replace("jb     %x" % head, "b.ne\t0x%x" % head)
+            return types.SimpleNamespace(stdout=txt)
+        return run
+    desc = {}
+    for a64 in (False, True):
+        # (FIDELITY-3) IDENTICAL bodies, different wrapper-to-body DISTANCES (multiples of 64: the loop's phases agree): ONE
+        # descriptor, and a pool of four such variants refuses as one relative layout; (CHECKS-1) layout_of's own argv names both
+        # symbols: the fake lists only what the argv names, so a read of `rxa_search` alone has no body loop and reads red
+        las = [layout_of("e", a64, fake_run(0x401000, 0x401000 + dist, 0x8, a64)) for dist in (0x40, 0x900, 0x940, 0xa00)]
+        ds = [layout_desc(*la) for la in las]
+        moved = layout_desc(*layout_of("e", a64, fake_run(0x401000, 0x401040, 0x14, a64)))
+        desc[a64] = (ds, moved)
+    row(all(all(d == ds[0] for d in ds) and ds[0][2] == ((), (0x8,)) and moved[2] == ((), (0x14,))
+            and pool_refusal(dict(enumerate(ds))) and "one relative layout" in pool_refusal(dict(enumerate(ds)))
+            for ds, moved in desc.values())
+        and all(all(sym in " ".join(layout_argv("e", a64)) for sym in ("rxa_search" if not a64 else "_rxa_search",
+                                                                     "rxa__search" if not a64 else "_rxa__search"))
+                for a64 in (False, True))
+        and layout_of("e", False, lambda argv, **kw: types.SimpleNamespace(stdout="")) is None,
+        "LAYOUT OF (planted control, r261 FIDELITY-1/3 + CHECKS-1): through layout_of's real argv and the real reader, four variants "
+        "of IDENTICAL bodies at wrapper distances 0x40/0x900/0x940/0xa00 read ONE descriptor (relative layout ((), (8,)); the pool "
+        "refuses as one relative layout), a body whose loop moved reads another (x86 and a64 text); the objdump argv names BOTH "
+        "symbols")
     fx = failure_exit_text("c3: the deny check", ["DENY IGNORED: arm I emits a span loop: p on I"] * 7)
     row(all(x in fx for x in ("c3: the deny check", "7 failure(s)", "DENY IGNORED", "2 more")) and fx.count("DENY IGNORED") == 5
         and "failure(s):" in failure_exit_text("dry", ["x"], tail=""),
@@ -8137,7 +8254,7 @@ def cmd_c6selftest(args):
         lays = {}
         for pl in man["pools"]:
             lays.setdefault((pl["pat"], pl["layer"]), {})[(pl["arm"], pl["retime"])] = {
-                v: tuple(tuple(x) for x in pl["layouts"][v]) for v in range(POOL_SIZE)}
+                v: layout_from_json(pl["layouts"][v]) for v in range(POOL_SIZE)}
         row(lays and not proofs_refusal([], lays), "PREPARE: the manifest's BUILT layouts are layout-disjoint over %d pools" % len(
             man["pools"]))
         rc, txt = run_time([d, "--dry"], env_card_time=True)
