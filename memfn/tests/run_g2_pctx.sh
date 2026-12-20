@@ -68,8 +68,11 @@ pass_tag() { echo "$1.$([ "$2" = 1 ] && echo mfind || echo default).oml$3.deny-$
 if [ "${1:-}" != --plant ] && [ "${1:-}" != --plants ] && [ "${1:-}" != --reach ] && [ "${1:-}" != --plant-check ] && [ $# -gt 0 ]; then
     echo "usage: run_g2_pctx.sh [--plant ID | --plants | --reach]" >&2; exit 2
 fi
-WORK="$(mktemp -d "${TMPDIR:-/var/tmp}/g2pctx.XXXXXX")"
-if [ -n "${G2PC_KEEP:-}" ]; then echo "work directory: $WORK"; else trap 'rm -rf "$WORK"' EXIT; fi
+# no work directory for --plant-check: it execs the applier (an EXIT trap would never run) and builds nothing
+if [ "${1:-}" != --plant-check ]; then
+    WORK="$(mktemp -d "${TMPDIR:-/var/tmp}/g2pctx.XXXXXX")"
+    if [ -n "${G2PC_KEEP:-}" ]; then echo "work directory: $WORK"; else trap 'rm -rf "$WORK"' EXIT; fi
+fi
 fail_setup() { echo "FAIL: $1"; echo "checks passed: 0"; echo "checks failed: 1"; exit 1; }
 
 kit_objs() {   # kit_objs SRCDIR OUTDIR [CFLAGS..]: every kit source compiled into OUTDIR (parallel)
