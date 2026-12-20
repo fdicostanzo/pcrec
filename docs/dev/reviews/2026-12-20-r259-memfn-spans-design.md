@@ -117,3 +117,9 @@ VERDICT: NOT READY, as proposed. Rev 1 by a FRESH design lane (never the rev 0 a
 - D27 spec-first author for the forms' G2 references (forward and reverse plain loops, c = end + 1, borrow alphabets): ACCEPTED, launched with or after rev 1, before any build.
 - Lessons 1-3: ACCEPTED into the pcrec-critic skill in this commit.
 - Questions for MAIN: Q-M1 is [PRIME-SPAN]'s census waived for U6, or does it stand (kit leaning: it stands)? Q-M2 are Q-2/Q-4 (pcrec halves) held under D212 add. 1, or excepted? Plus main's own Q-2..Q-5 and the owner's Q-1, which now wait for rev 1 (F21 rewrites Q-1 first).
+
+## ERRATUM (kit manager, 2026-12-20, from r260 RULING-4/5)
+
+- F15's "The C12 row is deleted names the wrong file (C12 is search_vocab.tsv)" is itself wrong: the C12 row is tests/memfn/c12_ceilings.tsv (R-51's record); search_vocab.tsv's line is the walk-stmt VOCABULARY regex and must not be deleted (r260 F56).
+- F22's "[KIT-DENY-CLASS]'s trigger ... U2 fires" is stale: the trigger fired at LC-1b before this round (`pres-ctx`, D212 add. 3); each unit classes its own new row at landing (r260 F53).
+- The ruling's F13 bullet "One deny per form, not per (form, slot)" is AMENDED by r260 F47: one deny per form per scope-widening change (D144 item 4).

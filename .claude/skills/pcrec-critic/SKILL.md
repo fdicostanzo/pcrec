@@ -204,6 +204,14 @@ A design that routes an existing site through a lookup the kit already does for 
 
 A design that reuses a spike's job or kernel for its Linux legs: the premise lens diffs the reused job's statistic against the verdict rule the design adopts (r259 PREMISE-12: medians with one perf run cannot feed a five-run rule).
 
+A design RE-CHECK whose previous round ADOPTED a general form that re-wires an existing selection path: build a PROTOTYPE of the FIRST ROUTING unit from the TEXT at setup (not only the byte-identical first unit) and run one witness end to end (r260: U1's prototype proved identity, but FIXIND-1/4/5/6 sat in U3/U4; a U3 prototype shows FD_NO_ROW in one compile).
+
+A design whose timing arm A is a `--memfn=no-<row>` deny of an EXISTING row whose scope the unit widens: at setup compile the cells' patterns BASE vs BASE-with-the-deny; a DIFFER means arm A is not today (r260 F47; D144 item 4: one OFF arm per scope-widening change).
+
+A design naming timed CELLS for a unit: the measurement lens compiles each cell at its job's flags and names the site the unit's row reaches; a cell no row reaches turns the verdict rule's 'no effect' into a STOP (r260 F48).
+
+A coordinator's own finding TEXT that a fix lane copies is checked like any finding before the ruling cites it (r260: r259 F15's file and F22's premise reached rev 1 through the binding ruling).
+
 PREDICATE DOCUMENTS (subject under docs/design/predicates/ or docs/dev/pred/), design mode: read `.claude/skills/pcrec-critic/predicate_rounds.md` for the extra rules.
 
 Always add the two standing questions to one lens (say which): **sibling of a
