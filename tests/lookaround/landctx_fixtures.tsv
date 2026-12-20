@@ -62,3 +62,7 @@
 # an empty class at a stated position: no alignment fills it, so NEVER and no context (the kit refuses an empty term; lane unit4 found it via regen_pins, 2026-12-20)
 -	x[^\x00-\xff]y	landmark_ctx	121=never;120=empty	-
 -	(?<=[^\x00-\xff])x	landmark_ctx	120=never	-
+# review r258 F1: the line walker's stack (LC_STACK 48) full at the next item ENDS the line there: 48 levels state
+# the nearest eight, 49 levels state nothing (the overflow once dropped the item and stated level 47's bytes, +cut39)
+-	(?n)[ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]())))))))))))))))))))))))))))))))))))))))))))))))Q	landmark_ctx	81=8:[97,98]![97,98]![97,98]![97,98]![97,98]![97,98]![97,98]![97,98]!+cut40;run=not:cap	-
+-	(?n)[ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]()))))))))))))))))))))))))))))))))))))))))))))))))Q	landmark_ctx	81=empty;run=not:cap	-

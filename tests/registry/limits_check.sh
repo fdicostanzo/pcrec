@@ -354,8 +354,10 @@ done <<< "$anchored"
 #     by name (D149); past it the entry is NOT STATED, which is sound (a
 #     context not stated constrains nothing) and changes no answer
 #   LC_STACK (src/facts/landctx.c) -- a line walker's pending-item stack;
-#     on overflow the material beyond is left unread (a STOP item), the same
-#     sound omission, argued at the constant
+#     a push that finds it full ENDS the line where it stands (a wall at the
+#     cursor: nothing nearer is skipped, nothing farther is read), so the
+#     context is only shorter, the same sound omission, argued at the
+#     constant (review r258 F1: the first build dropped the pushed item)
 #   (C_MEMCHR, C_BITMAP, C_VERIFY, C_ENTER, C_MISPRED, MATERIAL_NUM and
 #     MATERIAL_DEN, src/opt/prefix_k.c's cost model, left this list with that
 #     file at D172 S2 commit 6: the selection is the memfn kit's, its

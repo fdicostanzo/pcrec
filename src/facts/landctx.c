@@ -491,6 +491,11 @@ typedef struct {
     const Ast    *a;
     int           lo, hi;    /* LI_COPIES: the copy count, hi -1 = unbounded */
 } LcItem;
+/* A line's pending-item bound. Items are popped NEAREST first, so a push that
+ * finds the stack full holds the very next material: the line is ENDED where
+ * it stands (`full`, read before the next pop as a wall at the cursor), never
+ * continued past the item it could not hold (review r258 F1: dropping that
+ * item placed farther bytes at the cursor's distance, an over-check). */
 #define LC_STACK 48
 
 /* One alignment's map: covered offsets (bit d-1 for offset -d), the sets and
@@ -506,7 +511,7 @@ typedef struct {
  * consulted next, the instance's copy choice per REP edge, its stack. */
 typedef struct {
     LcMap         map;
-    bool          right, crossed;
+    bool          right, crossed, full;
     int           dist;
     const LcEdge *edge;
     int           ci;        /* the next REP edge's index into `copy` */
@@ -524,11 +529,20 @@ typedef struct {
     LcMap         *maps;     /* PCREC_LC_MAX_ALIGN_UNMEASURED of them */
 } LcEnum;
 
+/* One compile's working storage for every entry's enumeration, allocated
+ * once and reused entry after entry (r258 F12: a fixed array per member entry
+ * held up to 256 x 16 x 16 maps for the whole compile); an entry's result is
+ * copied out into its `LcEntry`, so nothing here outlives `lc_entry`. */
+typedef struct {
+    LcMap  *maps;            /* an entry's met maps, 16 x 16 */
+    LcMap  *lm;              /* an instance's left and right line results, 2 x 16 */
+    LcLine *ln;              /* an instance's starting line */
+} LcScratch;
+
 static void lc_push(LcLine *l, unsigned char kind, const Ast *a, int lo, int hi)
 {
-    if (l->nst == LC_STACK) {
-        /* sound: the material beyond is left unread (STOP) */
-        l->st[0] = (LcItem){ LI_STOP, NULL, 0, 0 };
+    if (l->nst == LC_STACK) {    /* the next material does not fit: the line ends here */
+        l->full = true;
         return;
     }
     l->st[l->nst++] = (LcItem){ kind, a, lo, hi };
@@ -712,6 +726,10 @@ static void lc_line_run(LcEnum *x, LcLine *l, int depth)
     for (;;) {
         bool stop = false;
         if (x->over || x->gap) return;
+        if (l->full) {                /* a wall at the cursor: nothing beyond is read */
+            if (!l->right) l->map.end = l->dist;
+            break;
+        }
         if (depth > PCREC_LC_MAX_ALIGN_UNMEASURED) { x->over = true; return; }
         if (l->right ? l->dist >= x->lb->maxw : l->dist >= LC_TRACK) break;
         if (!l->nst && !lc_line_edge(x, l)) break;
@@ -779,14 +797,12 @@ static void lc_line_run(LcEnum *x, LcLine *l, int depth)
 /* The left and the right lines of one instance (leaf `c`, copy choice
  * `copy`), every alignment's map met and appended to `out`; false where the
  * entry is not stated (`*why`). */
-static bool lc_instance(LcMemo *m, const LbDescs *lb, const LcCand *c, const int *copy,
-                        LcMap *out, int *nout, int *nenum, unsigned char *why)
+static bool lc_instance(LcMemo *m, const LbDescs *lb, const LcScratch *sc, const LcCand *c,
+                        const int *copy, LcMap *out, int *nout, int *nenum, unsigned char *why)
 {
-    Ctx *cx = m->cx;
-    LcMap *lm = pcrec_arena_alloc(&cx->arena, 2 * PCREC_LC_MAX_ALIGN_UNMEASURED * sizeof *lm);
-    LcEnum L = { m, lb, copy, 0, 0, false, false, lm };
-    LcEnum R = { m, lb, copy, 0, 0, false, false, lm + PCREC_LC_MAX_ALIGN_UNMEASURED };
-    LcLine *ln = pcrec_arena_alloc(&cx->arena, sizeof *ln);
+    LcEnum L = { m, lb, copy, 0, 0, false, false, sc->lm };
+    LcEnum R = { m, lb, copy, 0, 0, false, false, sc->lm + PCREC_LC_MAX_ALIGN_UNMEASURED };
+    LcLine *ln = sc->ln;
     memset(ln, 0, sizeof *ln);
     ln->map.end = LC_TRACK;
     ln->edge = c->edge;
@@ -833,16 +849,14 @@ static bool lc_instance(LcMemo *m, const LbDescs *lb, const LcCand *c, const int
 /* The LC of one entry: its candidates expanded to instances (one per copy
  * choice of every repeat on the path) inside its window [wlo, whi], the
  * alignments enumerated, united. */
-static LcEntry *lc_entry(LcMemo *m, const LbDescs *lb, const LcCands *cs, long long wlo,
-                         long long whi)
+static LcEntry *lc_entry(LcMemo *m, const LbDescs *lb, const LcScratch *sc, const LcCands *cs,
+                         long long wlo, long long whi)
 {
     Ctx *cx = m->cx;
     LcEntry *e = pcrec_arena_alloc(&cx->arena, sizeof *e);
     memset(e, 0, sizeof *e);
     if (cs->over) { e->st = LC_NOT_CAP; return e; }
-    LcMap *maps = pcrec_arena_alloc(&cx->arena,
-                                    PCREC_LC_MAX_ALIGN_UNMEASURED * PCREC_LC_MAX_ALIGN_UNMEASURED *
-                                    sizeof *maps);
+    LcMap *maps = sc->maps;
     int nmaps = 0, nenum = 0, ninst = 0;
     for (int ci = 0; ci < cs->n; ci++) {
         const LcCand *c = &cs->c[ci];
@@ -880,7 +894,7 @@ static LcEntry *lc_entry(LcMemo *m, const LbDescs *lb, const LcCands *cs, long l
             }
             if (lo > whi || hi < wlo) continue;
             if (++ninst > PCREC_LC_MAX_ALIGN_UNMEASURED) { e->st = LC_NOT_CAP; return e; }
-            if (!lc_instance(m, lb, c, copy, maps, &nmaps, &nenum, &e->st)) return e;
+            if (!lc_instance(m, lb, sc, c, copy, maps, &nmaps, &nenum, &e->st)) return e;
         }
     }
     if (!ninst) { e->st = LC_EMPTY; return e; }
@@ -929,9 +943,15 @@ LandCtx pcrec_landmark_ctx(Ctx *cx, const Ast *root, const LbDescs *lb, const Re
     memset(w, 0, sizeof *w);
     *w = (LcPWalk){ .m = &m, .set = set, .run = run };
     lc_pwalk(w, root, NULL, (LcIv){ 0, 0 });
+    LcScratch sc = {
+        pcrec_arena_alloc(&cx->arena, PCREC_LC_MAX_ALIGN_UNMEASURED * PCREC_LC_MAX_ALIGN_UNMEASURED *
+                                      sizeof *sc.maps),
+        pcrec_arena_alloc(&cx->arena, 2 * PCREC_LC_MAX_ALIGN_UNMEASURED * sizeof *sc.lm),
+        pcrec_arena_alloc(&cx->arena, sizeof *sc.ln),
+    };
     for (int b = 0; b < 256; b++) {
         if (!((set->bits[b >> 3] >> (b & 7)) & 1)) continue;
-        out.member[b] = lc_entry(&m, lb, &w->mem[b], 0, set->maxoff[b]);
+        out.member[b] = lc_entry(&m, lb, &sc, &w->mem[b], 0, set->maxoff[b]);
     }
     if (run->whole_len >= 2) {
         int lo, hi;
@@ -946,7 +966,7 @@ LandCtx pcrec_landmark_ctx(Ctx *cx, const Ast *root, const LbDescs *lb, const Re
             memset(e, 0, sizeof *e);
             e->st = LC_EMPTY;
         } else {
-            e = lc_entry(&m, lb, &w->rc, pcrec_run_omin(run), run->whole_maxoff);
+            e = lc_entry(&m, lb, &sc, &w->rc, pcrec_run_omin(run), run->whole_maxoff);
         }
         out.run = e;
     }

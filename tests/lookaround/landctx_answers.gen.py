@@ -47,3 +47,24 @@ BLOCKS=[
  dict(c='A context through a free byte (the member is any byte a dot consumes).', p='x.{3}abcde', f=F, s=['x123abcde', 'xabcde', 'xxxxabcde']),
  dict(c='A dense landmark with a rare context.', p='(?<=item )done', f=F, s=['item done', 'items done', 'done done item done'], mg=['done item done done item done']),
 ]
+
+# review r258 F1: a line walker's pending-item stack (LC_STACK, 48) full at the
+# next item ends the line there; the overflow once DROPPED that item, so
+# farther material was placed at the cursor (an over-check: lost matches from
+# 49 nested levels on). The witnesses: checks' alternating-class nest before
+# a rare member, and soundpc's nest before a run (a variable piece nearest).
+def _nest(n):
+    cls = [r'[\x00-\x90]' if i % 2 == 0 else r'[\x60-\xf0]' for i in range(n)]
+    return '(?n)' + ''.join(c + '(' for c in cls) + ')' * n + r'\xff'
+def _nest_subj(n):
+    return b'zz' + bytes(1 if i % 2 == 0 else 0xa0 for i in range(n)) + b'\xff zz'
+for _n in (48, 49, 55):
+    BLOCKS.append(dict(c='r258 F1: %d nested levels left of the member (the stack holds 48).' % _n, p=_nest(_n), f=F,
+                       s=[_nest_subj(_n), b'zz\xff'] ))
+BLOCKS.append(dict(c='r258 F1: the 49-level nest, the VM route.', p=_nest(49), f=F, eng='vm', s=[_nest_subj(49)]))
+_deep = '(?n)' + '([^Q]' * 40 + '([a-p]' * 10 + '[^Q]*' + ')' * 50 + 'QXZJKqxzjk'
+for _eng in (None, 'vm'):
+    BLOCKS.append(dict(c='r258 F1: 50 nested levels, a variable piece nearest the run' + (' (the VM route).' if _eng else '.'),
+                       p=_deep, f=F, **({'eng': _eng} if _eng else {}),
+                       s=['a' * 40 + 'e' * 10 + 'QXZJKqxzjk', 'a' * 40 + 'e' * 10 + 'zzQXZJKqxzjk',
+                          'zz' + 'a' * 40 + 'e' * 10 + 'zQXZJKqxzjkzz']))
