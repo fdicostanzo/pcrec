@@ -139,4 +139,4 @@ The REVISION 4 block at the top of the note lists it. In short:
 - Validation COMPLETE (all sweeps above finished; numbers inline). Box lock released.
 - 8dacf2778 and c206fff4e are cited on main's word. They are not objects in this checkout (not fetched); the lane did
   not fetch.
-- Nothing owed.
+OWED: none
