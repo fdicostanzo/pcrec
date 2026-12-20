@@ -470,6 +470,9 @@ if [ "${1:-}" = "--reach" ]; then
     echo "reach: rendered=${r:-0} decisive=${f:-0} agree=${m:-0}" >&2
     [ "${r:-0}" -ge 100 ] && [ "${f:-0}" -ge "$REACH_DECISIVE_FLOOR" ] && [ "${m:-0}" -eq "${r:-0}" ] \
         && echo "REACH-G2W-INRUN rendered=$r decisive=$f agree=$m"
+    # S4662 (R-55 LC-1a): the control site the three presence-fact cases perturb was rendered
+    # (its refusals are the plant's detector, so the token rests on the control, not on them)
+    grep -q 'presence fact' "$WORK/reach.gen.log" && echo "REACH-G2W-CTX-OLDFIELDS"
     exit 0
 fi
 

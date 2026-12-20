@@ -714,6 +714,12 @@ if [ "${1:-}" = "--reach" ]; then
     # S3064: sites whose reply's extent ends before the run does (the plant's +1 shows)
     m=$(grep -oE ' room=[0-9]+' "$WORK/reach.0.log" | grep -oE '[0-9]+$')
     [ "${m:-0}" -ge 20 ] && echo "REACH-G2P-REPLY-ROOM n=$m"
+    # S4660-S4663 (R-55 LC-1a): the ctx table's cases (refusals by their own
+    # rule, admissions) and the widened twins compared byte for byte
+    m=$(grep -oE '^G2PCTX \S+ cases=[0-9]+ admitted=[0-9]+' "$WORK/reach.0.log" | grep -oE 'cases=[0-9]+' | grep -oE '[0-9]+$')
+    [ "${m:-0}" -ge 31 ] && echo "REACH-G2P-CTX-TABLE n=$m"
+    m=$(grep -oE ' twins=[0-9]+' "$WORK/reach.0.log" | grep -oE '[0-9]+$')
+    [ "${m:-0}" -ge 150 ] && echo "REACH-G2P-CTX-TWIN n=$m"
     # S3043: the GENERIC row's inline run-part loop starting at the run's floor
     # below the origin (the generic pass, on_miss_leaves 0)
     mkdir -p "$WORK/reach.g"
