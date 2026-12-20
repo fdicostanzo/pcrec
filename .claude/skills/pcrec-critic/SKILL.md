@@ -182,6 +182,8 @@ A design whose render READS a recorded decision: the fix-induced lens lists the 
 
 A revision that SPLITS or moves a function: grep the tests/mech SAB_BEFORE anchors on the split lines and name every row whose anchor moves in the unit's gate (r254 FIXIND-4: S691, S692, S695 sat on fn_define's split line, unnamed).
 
+A subject that changes a DECLARATION (return type, signature) or SPLITS a function: at setup the coordinator runs a whole-ledger plant COMPILE census (apply each row's edits, `gcc -fsyntax-only` the edited file, BASE and SUBJECT), since anchor maps see BEFORE texts only and an AFTER text can read the old shape from an untouched function (r255 F1/F2: S687, S3064 + its G2 twin; ~1 min for 239 kit rows). A row declared UNDETECTED whose only detector is a unit's ONE-TIME gate gets the question: which standing check reads this invariant until the unit named to flip it, and does that check target THIS defect (r255 F4)?
+
 A row the subject declares REACH-ONLY or UNDETECTED: at setup, run the tree-local censuses (start_readers_check.py and the like) IN THE PLANT TREE and a plant-vs-SUBJECT byte sweep; either can refute the declaration in minutes (r247 CHECKS-1/3: a REACH-ONLY plant reddened a census and moved bytes on 7 patterns).
 
 A rule KEYED BY NODE (a branch choice, a width group) is drilled under an EXACT repeat (each copy chooses on its own) and at a MERGED description position (same-width branches sharing a byte position): instance vs node (r249 F1/F2: both answer-level).
