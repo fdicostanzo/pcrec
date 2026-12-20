@@ -1,0 +1,10 @@
+ok   (A) one RECOVERED + one LOSE in LIT -> V2 OWNER: VERDICT: V2 OWNER
+ok   (B) one RECOVERED, rest NEUTRAL -> V3 PASS: VERDICT: V3 PASS
+ok   (C) all NEUTRAL -> V4 STOP: VERDICT: V4 STOP
+ok   (D) A/A spread x1.06, re-run still noisy -> UNDECIDED -> V2 OWNER: VERDICT: V2 OWNER
+ok   (E) A/A spread x1.06, re-run quiet and RECOVERED -> V3 PASS: VERDICT: V3 PASS
+ok   (F) a ratio past the floor inside the reference IQR -> NEUTRAL -> V4 STOP: VERDICT: V4 STOP
+ok   (G) a SIMD-layer loss is reported, not a regime LOSE -> V3 PASS: VERDICT: V3 PASS
+ok   (H) emit diff outside the axis -> V1 INVALID: VERDICT: V1 INVALID (bytes moved outside the arm's axis: p7)
+ok   (I) rule 1 fires and no re-run was written -> UNDECIDED (re-run owed) -> V2 OWNER: VERDICT: V2 OWNER
+VERDICT: drill PASS

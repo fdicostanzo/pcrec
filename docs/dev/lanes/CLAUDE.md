@@ -29,3 +29,4 @@ History (not auto-injected): docs/dev/history/claude_md/docs__dev__lanes.md
 - `i1build`/`i1tri*`/`s1300`/`i2design`/`i2build`/`iteropt`/`iteropt2`/`itertri`/`iterdoc`/`iterland` `_report.md` — [FINDALL-NEXT] iterator lanes (I0-I4); one-liners in NOTES.md.
 - `predlint_report.md` — scripts/pred_doc_lint.py: the predicate-document L1-L11 lint, its selftest and reader (lane predlint).
 - `spansdes_report.md` + `spansdes_evidence/` — R-53 k = 1 / R-54 design lane (docs/design/memfn/spans_design.md rev 0); one-liner in the history index.
+- `spansdes2_report.md` + `spansdes2_evidence/` — spans_design.md rev 1 (r259 fixes; forms prototype, splices, U1 order sim, verdict reducer); one-liner in the history index.

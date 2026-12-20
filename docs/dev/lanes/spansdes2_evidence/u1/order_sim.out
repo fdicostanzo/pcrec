@@ -1,0 +1,2 @@
+cases=8687926 failures=0 max_asks_n<=6=6
+VERDICT: rev 1 order == today (S192) and == greedy-over-accepted (any verdict)
