@@ -1,0 +1,29 @@
+LIBC fwd |EXIT|1                   EXIT{x}         alphabet=5 exhaustive<=9: calls=304260254 (+963206 structured L10..600) fail=0 oob=0
+LIBC fwd |EXIT|1                   EXIT{00}        alphabet=4 exhaustive<=9: calls=42952780 (+963206 structured L10..600) fail=0 oob=0
+LIBC fwd |EXIT|1                   EXIT{80}        alphabet=4 exhaustive<=9: calls=42952780 (+963206 structured L10..600) fail=0 oob=0
+LIBC fwd |EXIT|1                   EXIT{ff}        alphabet=4 exhaustive<=9: calls=42952780 (+963206 structured L10..600) fail=0 oob=0
+PAIR fwd |EXIT|2                   EXIT{",\n}      alphabet=7 exhaustive<=7: calls=81721392 (+1844854 structured L10..600) fail=0 oob=0
+PAIR fwd |EXIT|2                   EXIT{00,01}     alphabet=4 exhaustive<=9: calls=42952780 (+1844854 structured L10..600) fail=0 oob=0
+PAIR fwd |EXIT|2                   EXIT{7f,80}     alphabet=6 exhaustive<=8: calls=209777320 (+1844854 structured L10..600) fail=0 oob=0
+PAIR fwd |EXIT|2                   EXIT{ff,00}     alphabet=5 exhaustive<=9: calls=304260254 (+1844854 structured L10..600) fail=0 oob=0
+WORD fwd sign-EXIT                 EXIT[80,ff]     alphabet=4 exhaustive<=9: calls=42952780 (+2726502 structured L10..600) fail=0 oob=0
+WORD rev sign-EXIT                 EXIT[80,ff]     alphabet=4 exhaustive<=9: calls=21126865 (+1329854 structured L10..600) fail=0 oob=0
+WORD fwd sign-STAY                 STAY[80,ff]     alphabet=4 exhaustive<=9: calls=42952780 (+963206 structured L10..600) fail=0 oob=0
+WORD rev sign-STAY                 STAY[80,ff]     alphabet=4 exhaustive<=9: calls=21126865 (+488976 structured L10..600) fail=0 oob=0
+WORD fwd not-in{x}                 STAY{x}         alphabet=5 exhaustive<=9: calls=304260254 (+3608150 structured L10..600) fail=0 oob=0
+WORD rev not-in{x}                 STAY{x}         alphabet=5 exhaustive<=9: calls=149688721 (+1750293 structured L10..600) fail=0 oob=0
+WORD fwd not-in{00}                STAY{00}        alphabet=4 exhaustive<=9: calls=42952780 (+2726502 structured L10..600) fail=0 oob=0
+WORD rev not-in{00}                STAY{00}        alphabet=4 exhaustive<=9: calls=21126865 (+1329854 structured L10..600) fail=0 oob=0
+WORD fwd not-in{ff}                STAY{ff}        alphabet=4 exhaustive<=9: calls=42952780 (+2726502 structured L10..600) fail=0 oob=0
+WORD rev not-in{80}                STAY{80}        alphabet=4 exhaustive<=9: calls=21126865 (+1329854 structured L10..600) fail=0 oob=0
+rec rev EXIT exact-zero            EXIT{x}         alphabet=5 exhaustive<=9: calls=149688721 (+488976 structured L10..600) fail=0 oob=0
+rec rev EXIT exact-zero            EXIT{00,01}     alphabet=4 exhaustive<=9: calls=21126865 (+909415 structured L10..600) fail=0 oob=0
+rec rev EXIT exact-zero            EXIT{ff,00,80}  alphabet=5 exhaustive<=9: calls=149688721 (+1329854 structured L10..600) fail=0 oob=0
+rec fwd not-in exact-nz            STAY{00,01}     alphabet=4 exhaustive<=9: calls=42952780 (+1844854 structured L10..600) fail=0 oob=0
+rec rev not-in exact-nz            STAY{7f,80,ff}  alphabet=6 exhaustive<=8: calls=102873121 (+1329854 structured L10..600) fail=0 oob=0
+ctl rev EXIT haszero (rev0 F1)     EXIT{x}         alphabet=5 exhaustive<=9: calls=149688721 (+488976 structured L10..600) fail=991474 oob=0 first: len=8 c=8 floor=0 eb=-1
+ctl fwd LIBC no guard (rev0 F3)    EXIT{x}         alphabet=5 exhaustive<=9: calls=304260254 (+963206 structured L10..600) fail=71535620 oob=71535620 first: len=0 c=1 n=0 eb=0
+ctl fwd not-in hz-compl (rev0 F2)  STAY{x}         alphabet=5 exhaustive<=9: calls=304260254 (+3608150 structured L10..600) fail=583360 oob=0 first: len=8 c=0 n=8 eb=0
+ctl rev not-in hz-compl (rev0 F2)  STAY{x}         alphabet=5 exhaustive<=9: calls=149688721 (+1750293 structured L10..600) fail=477210 oob=0 first: len=8 c=8 floor=0 eb=-1
+total calls=3199251564
+VERDICT: PASS (admitted forms failing: 0; recorded forms failing: 0; negative controls NOT failing: 0)
