@@ -34,6 +34,6 @@ revisited with predicate patterns first); design flipcand_design.md rev 2.4 (D16
 `flip-recovery-bar`: a losing regime is discussed with the owner before any narrowing (D186). (b) = reject-only seed-derived
 FILTER (proof half parked in [MATCH-KNOWN]); (E) = skip from every seed state, first consumer of [CLASS-RUN-SKIP]. Units: 2a-2d
 (byte-identical refactors) LANDED; 3 = kit R-55 (landmark context on PRE entries; landctx_design.md rev 3.1, merged, build go
-LC-0/LC-1a/LC-1b; LC-0 + LC-1a landed, LC-1b building; S24 edits per flipcand_arch.md addendum 2026-12-19); 4 = main's lookbehind filter LC, next.
+LC-0/LC-1a/LC-1b; LC-0, LC-1a, LC-1b LANDED (kit side done); S24 edits per flipcand_arch.md addendum 2026-12-19); 4 = main's lookbehind filter LC, next.
 Owner D212 add. 3 flip-deny-public: A, `--memfn=no-pres-ctx` a public row at LC-1b, outside the flag-bit budget. The public
 deny restores both losses today. Spike: docs/dev/lanes/flipspike_report.md; census fliploss1_report.md (pre rev 2.1).
