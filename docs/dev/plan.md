@@ -2685,13 +2685,13 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-11-24): filed, nothing built; the ranges live only in worktrees/.mgr/sabotage_ids.txt (gitignored, main-only); instance: kit runner plant S1540 collided with mech S1540 (renumbered S1544)
   trigger: the next sabotage id collision, or the plant-check landing
   refs: tests/mech/sabotages (registry and the anchor check); worktrees/.mgr/sabotage_ids.txt; [G2-PLANT-WANT]; learnings.md section 3
+  Goal: a collision is caught by a check, not by chance: one committed place lists each id range with its owner (main, kit), and the registry or anchor check reads it.
 - [PLANT-SYNTAX-CENSUS] STATE:not-started — apply every mech sabotage row's edits to a copy and `gcc -fsyntax-only` the result
   filed: 2026-12-19 review r255 F3 (kit LC-0 code round); lane lc0notes
   status (2026-12-19): filed, nothing built; the anchor checks read SAB_BEFORE only, so LC-0's declaration change broke two AFTER texts (S687, S3064) that only a mech run would read
   trigger: fired (two misses in one unit, LC-0); admin lane
   refs: docs/dev/reviews/2026-12-19-r255-memfn-lc0.md F3; tests/mech/sabotages; prototype synall.py at /var/tmp/pcrec-claude/scratch/crit-memfn-lc0/.coord/ on the Mac (kit rows only; src/ rows need their include paths); [SAB-ID-RANGES]
   Goal: a row whose AFTER text no longer compiles is caught in seconds by a check, not by a mech run; src/ rows are main's half, the kit rows the kit's.
-  Goal: a collision is caught by a check, not by chance: one committed place lists each id range with its owner (main, kit), and the registry or anchor check reads it.
 - [RUNNER-PLANTS-POOL] STATE:not-started — kit: a process pool for the runners' --plants modes
   filed: 2026-11-24 kit review r94 (memfn-plantcheck), PLAN item 4; owner of the work: the kit
   status (2026-11-24): filed, nothing built; the --plants modes run their plants one after another
