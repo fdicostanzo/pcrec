@@ -65,7 +65,10 @@ A field with nothing to say is written "none", never dropped.
     (A lane that dispatches CLOUD runs proves each one in its report with the matching
     `git ls-remote origin 'refs/heads/cloud/OWNER/*/NAME*'` line; lanecheck knows only box-queue
     keys, so its report says `OWED: none` and names the cloud runs in their own section; 2026-11-16.)
-    OWED RUNS: queue every owed stage as a box-queue job (RUNS.md), name
+    OWED RUNS: make test and mech go to the CLOUD by default (owner 2026-12-14: "long correctness
+    stages go to the cloud by default"; RUNS.md "Cloud dispatch": pin sections locally first);
+    timing and other box-only stages are box-queue jobs (2026-12-20: unit4's brief queued make test
+    on the box and the manager had to re-route it by ruling). For box stages: queue each as a box-queue job (RUNS.md), name
     their keys in STATE AT HANDOFF, run lanecheck, SendMessage, then END.
     Do NOT wait for the jobs or for any notification: a fresh agent reads
     the verdicts. (Lanes idled "waiting for a notification" with owed jobs
