@@ -183,7 +183,13 @@ and `^.*$` move only at `--engine=vm`. All p3 artifacts compile standalone (rc 0
 **F64 narrowing sweep** (byte base; `u4/`). The prototype is under `-DPROTO_U4_NEWPICK`: FF_PAIR_SHOT, with the new
 RB_ST_PAIR row keyed on it.
 - Narrowing, p3 against p4 (`u4/sweep_newpick.summary`): 0 movers on every stream (r262's result was also 0).
-- Hazard control, p3 against p4h, the same row keyed `FF_PAIR` (= rev 2's un-narrowed shape): HAZARD_RESULT.
+- Hazard control, p3 against p4h, the same row keyed `FF_PAIR` (= rev 2's un-narrowed shape), from
+  `u4/sweep_hazard.summary`:
+  - c-default: 241 movers, +26 asymmetric;
+  - c-vm: 594 movers, +377 asymmetric (the stand-in arm refuses);
+  - facts: 174 movers;
+  - composition: 0.
+  The narrowing sweep can therefore fail.
   `u4/smoke.out` already shows the hazard moving `[ab]cd`, `foo|bar` and `[Qq]uit` at vm, and refusing `ab|cd`.
 - Reach control, p4 against p4n, where PAIR never holds: 143 movers on c-default and 143 on facts
   (`u4/sweep_reach_pairnever.summary`). This equals r262's 143, so the 0 above is not blind.
@@ -265,3 +271,5 @@ They were outside the lane's write scope. They were verified empty, removed with
   The last applied is the owner's "spans-rate-source: agree B" (D186 add. 3).
 - Scratch prototypes are left in `/var/tmp/pcrec-claude/scratch/spansdes4/`.
 - The Mac suite lock has been released.
+
+OWED: none

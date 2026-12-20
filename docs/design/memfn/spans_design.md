@@ -542,10 +542,13 @@ site. It is slot FIND's existing first-match walk (`fd_find`, T-FIND), with:
   narrows PAIR; no asker fact returns)" (the table's own rule, "An edit to a row is logged"). PROTOTYPE
   (spansdes4_evidence/u4/; rev 3's U3 text prototype plus the new value, its `ff_name`/`wf_wsearch`/`wf_support`
   entries and an E-stmt pair renderer row keyed by it, its arm a stand-in (`pf_memchr_arm`) whose text differs from
-  PAIR's, so any decision that reached it would be LOUD): the whole byte corpus, every stream, against the same prototype without the U4
+  PAIR's, so any decision that reached it would be LOUD): the whole byte corpus, every stream, against the same
+  prototype without the U4
   pieces: 0 movers, 0 asymmetric (PAIR keeps every decision it makes today and gains none on E-stmt); HAZARD CONTROL
-  (the same row keyed by `FF_PAIR`, rev 2's shape with no narrowing) MOVES composer two-member sites (counts in the
-  evidence); REACH CONTROL (PAIR never holds) moves the corpus rows PAIR decides today, so the 0 is not blind (r262's
+  (the same row keyed by `FF_PAIR`, rev 2's shape with no narrowing) MOVES: c-default 241 movers (+26 asymmetric),
+  c-vm 594 (+377 asymmetric: the stand-in arm REFUSES, rc 1), facts 174; composition 0 (u4/sweep_hazard.summary), so
+  an un-narrowed key would have reached hundreds of argv sites PAIR does not decide today; REACH CONTROL (PAIR never
+  holds) moves the corpus rows PAIR decides today, so the 0 is not blind (r262's
   `PAIR_NEVER`: 143 argv rows). The sweep proves the NARROWING only; PAIR-r's own reach is U4's gate (F63).
 - `SF_REVERSE` ON FORWARD-ONLY ROWS (r262 F65). D1 and PAIR-r carry nofact `SF_REVERSE` (no ISO libc reverse search;
   PAIR-r's leapfrog is forward only). PAIR does NOT: `fd_find`'s only `st`-non-NULL caller (window_ren.c) is reached
