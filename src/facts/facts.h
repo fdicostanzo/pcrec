@@ -361,6 +361,79 @@ typedef struct {
  * saturated finite minimum share (nevermatch_report.md). */
 typedef enum { PF_NEVER_NO = 0, PF_NEVER_MACHINE } PfNever;
 
+/* [ENG-TDFA] THE GROUP OFFSETS (fact `group_offsets`, E1 core;
+ * docs/design/dfa_engine/fixcap_design.md section 2, src/facts/groups.c):
+ * per declared group, whether emitted code can set it and, where it can,
+ * where each of its two BOUNDARIES lies against a DECLARED ANCHOR (section
+ * 2.1a). The anchor table, one row per anchor, `S`/`E` its spelling and
+ * `+`/`-` the direction of its constant: `match-start` S (the matched text's
+ * first byte, `S+k`) and `match-end` E (`E-k`). Section 2.1a's third row,
+ * `boundary (h, start|end)` (another group's boundary or an internal cut), is
+ * DECLARED there and produced by nobody at stage 1: it joins this table with
+ * the finish stage that produces it (D77). The zero is `unresolved`. */
+#define PF_GO_ANCHOR_ROWS(X)                                                  \
+    X(MATCH_START, 'S', '+')                                                  \
+    X(MATCH_END,   'E', '-')
+typedef enum {
+    PF_GO_UNRESOLVED = 0,
+#define PF_GO_ANCHOR_ID_(n, sp, dir) PF_GO_AT_##n,
+    PF_GO_ANCHOR_ROWS(PF_GO_ANCHOR_ID_)
+#undef PF_GO_ANCHOR_ID_
+} PfGoAnchor;
+
+/* One boundary: `at (anchor, k)`, or `unresolved` (anchor 0, `k` 0). */
+typedef struct {
+    unsigned char anchor;    /* PfGoAnchor */
+    long long     k;         /* >= 0 */
+} PfGoBound;
+
+/* A group's VALUE (section 2.1's first-match table): `dead` (no emitted code
+ * can set it; reported UNSET), `fixed` (both boundaries at a consumed anchor
+ * on every accepting path), `tracked` (anything else; `reason` says which
+ * row of the table answered). */
+typedef enum { PF_GV_DEAD = 0, PF_GV_FIXED, PF_GV_TRACKED } PfGoValue;
+
+/* A `tracked` group's REASON, one row per reason in the order the per-group
+ * table in src/facts/groups.c meets them: the two PATH reasons, then
+ * `repeated`, then the rest. That is the RULED order (review r240 F1;
+ * fixcap_design.md's rev 3 addendum), not section 2.1's original list,
+ * which put `width` and `repeated` before `lookaround`: a lookaround body's
+ * boundaries are never fixed, so under that list no group could ever list
+ * `lookaround`. The listing spells each as the name beside it. */
+#define PF_GO_REASON_ROWS(X)                                                  \
+    X(DELIVERED,   "read:delivered") /* a reached call's deliver_to slot */   \
+    X(UNSET_PATH,  "unset-path")     /* alternation / optional repeat above */ \
+    X(LOOKAROUND,  "lookaround")     /* inside an assertion body */           \
+    X(REPEATED,    "repeated")       /* more than one live occurrence */      \
+    X(WIDTH,       "width")          /* a boundary neither S- nor E-fixed */  \
+    X(READ,        "read")           /* a backreference reads it */           \
+    X(START_RESET, "start-reset")    /* the pattern holds `\K` */            \
+    X(CALLOUT,     "callout")        /* the pattern holds a callout */
+typedef enum {
+    PF_GR_NONE = 0,
+#define PF_GO_REASON_ID_(n, s) PF_GR_##n,
+    PF_GO_REASON_ROWS(PF_GO_REASON_ID_)
+#undef PF_GO_REASON_ID_
+    PF_GR_N
+} PfGoReason;
+
+/* One group's record. A `tracked` group keeps the boundaries the walk
+ * resolved (section 2.1a: a declined pattern still carries them); a `dead`
+ * one has none. */
+typedef struct {
+    unsigned char value;     /* PfGoValue */
+    unsigned char reason;    /* PfGoReason, PF_GR_NONE unless tracked */
+    PfGoBound     start, end;
+} PfGroupOffset;
+
+/* The record: `g[1..ngroups]` (`g[0]` unused, so a group's number is its
+ * index), arena-owned for the compile. `ngroups` is `Ctx.ncap`, every
+ * declared group and delivered slot. */
+typedef struct {
+    int                  ngroups;
+    const PfGroupOffset *g;
+} GroupOffsets;
+
 /* THE KIND MASK's bits (fact `kinds`, E1): which construct kinds the pattern
  * contains, each the root answer of the node predicate named beside it
  * (src/facts/kinds.c). A bit exists only where a pass asks it at the root.
@@ -375,7 +448,7 @@ typedef enum { PF_NEVER_NO = 0, PF_NEVER_MACHINE } PfNever;
     X(VAR,             "var")              /* pcrec_has_var */               \
     X(ATOMIC,          "atomic")           /* pcrec_has_atomic */            \
     X(LOOK,            "lookaround")       /* pcrec_has_lookaround */        \
-    X(LIVE_CAPTURE,    "live_capture")     /* pcrec_has_live_capture */      \
+    X(LIVE_CAPTURE,    "live_capture")     /* pcrec_group_offsets_live */    \
     X(COLLAPSIBLE_REP, "collapsible_rep")  /* pcrec_has_collapsible_rep */   \
     X(CALLOUT,         "callout")          /* pcrec_has_callout */
 
@@ -409,7 +482,7 @@ typedef enum { PF_CORE = 0, PF_DERIVED } PfKind;
 
 /* One id per `facts.def` row, in row order. */
 typedef enum {
-#define PF_FACT(ID, name, epoch, kind, deny, owner, depends) PF_##ID,
+#define PF_FACT(ID, name, epoch, kind, deny, owner, depends, xdeny) PF_##ID,
 #include "facts/facts.def"
     PF_NFACTS
 } PfFactId;
@@ -505,6 +578,9 @@ typedef struct {
      * leaves `status` to `code`. Last, so a positional `PfWhy` stays as it
      * was. */
     unsigned char arms;
+    /* [FLAG-DEMOTE] the internal key that denied the fact (NULL: none, or a
+     * public bit did: `deny`). Last, for `arms`' reason. */
+    PcrecXKey     xdeny;
 } PfWhy;
 
 typedef struct {
@@ -531,8 +607,13 @@ typedef struct {
      * iterator, whose NOTEMPTY_ATSTART retry is emitted exactly where it
      * holds (`pcrec_fact_reports_empty`). */
     bool      reports_empty;
+    /* [ENG-TDFA] E1 structural, forced at the seal: the per-group offsets
+     * (src/facts/groups.c), re-derived on the lowered tree at the E2 seal.
+     * No deny. Its first reader is the kind mask's `live_capture` bit
+     * (some group is not dead, fixcap_design.md section 2.3). */
+    GroupOffsets group_offsets;
     /* [OPT-ANCHOR-VM] E2 core: `PCREC_SANCH_*`; `PCREC_SANCH_NONE` under
-     * `-fno-vm-anchor-bound`, deliberately indistinguishable from "nothing to
+     * `--harness=no-vm-anchor-bound`, deliberately indistinguishable from "nothing to
      * bound". The VM bounds its attempt loop on it; the DFA asserts its own,
      * independently derived answer agrees in the sound direction. */
     int       start_anchor;
@@ -543,13 +624,13 @@ typedef struct {
      * satisfies; no deny of its own (the reader rows carry theirs). */
     int       end_pin;
     /* [OPT-ENDWIN] E2 core: the end-anchor start window in BYTES, or -1 where
-     * the analysis declines; -1 under `-fno-end-window`. Both emitters. Since
+     * the analysis declines; -1 under `--harness=no-end-window`. Both emitters. Since
      * [OPT-REVEND] L1 a READER of `end_pin` (the width and the encoding over
      * the pin), so the two cannot drift. */
     long long end_window;
     /* D164 B3 E2 derived: the end mark's tails and whether lowering them
      * completes the pin (`EndMark`). No deny of its own: the reader row's
-     * deny (`-fno-rev-end-onewalk`) never empties the fact. */
+     * deny (`--harness=no-rev-end-onewalk`) never empties the fact. */
     EndMark   end_mark;
     /* [K65] E2 core: the whole necessary set; empty under `-fno-req-byte`. */
     ReqSet    req_set;
@@ -629,6 +710,9 @@ bool           pcrec_fact_empty_admits(Ctx *cx);
 /* E1: the minimum reported width is 0 -- some match's REPORTED span can be
  * empty (a nullable pattern, or one whose `\K` can sit at the end). */
 bool           pcrec_fact_reports_empty(Ctx *cx);
+/* E1 [ENG-TDFA]: the per-group offsets record (fixcap_design.md section 2).
+ * No pass asks it yet; the kind mask reads it along its DEPENDS-ON edge. */
+const GroupOffsets *pcrec_fact_group_offsets(Ctx *cx);
 
 int            pcrec_fact_start_anchor(Ctx *cx);
 const StartSet *pcrec_fact_start_set(Ctx *cx);   /* E2 */

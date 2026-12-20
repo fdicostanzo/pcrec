@@ -44,8 +44,9 @@
  * the caller's `s`, `n` and `lo`. The run compare is the kit's own (runcmp.c,
  * since M1b) and a multi-byte set's table is pcrec's (`table_name`, rule 7).
  *
- * The function's miss is its `n` and its reads are bounded by `pos` and `n`,
- * so the arm serves only a site whose `miss` is STATED as `n` (MF_MISS_N, or
+ * The function's miss is its `n` and it reads nothing below 0 (a stated
+ * landmark context, R-55 LC-1b, reads below `pos`, down to 0) and nothing
+ * at or past `n`; it serves no stated floor (§14.7), so the arm serves only a site whose `miss` is STATED as `n` (MF_MISS_N, or
  * the `n` hook's own text) and that states no `floor` (K96: lane m1bfix's G2
  * sites, a `((size_t)-1)` miss and a floor above `lo`). Since N3 that is the
  * row contract's, at the end of this file, and the gate's, not this file's
@@ -87,8 +88,9 @@ static int scan_only(const mf_pred *p, unsigned i)
     return i == p->plan_hint && p->term[i].kind == MF_T_SET;
 }
 
-/* The function bounds its reads by `pos` and `n` only, so it serves no
- * stated `floor` (§14.7): the row contracts of its two customers say so
+/* The function reads nothing below 0 (a landmark context, R-55 LC-1b, reads
+ * below `pos`) and nothing at or past `n`; it serves no stated `floor`
+ * (§14.7): the row contracts of its two customers say so
  * (ofsskip's, precheck's), and the gate declines such a site before this
  * predicate is asked (N3). pcrec states none at OFS/PRE. `derived` (kit.h):
  * the derived run part's SCOPED admissions, a tableless multi-member SET
@@ -178,6 +180,58 @@ static int table_params(mf_art *art, const mf_hooks *h, const mf_pred *p,
     return 0;
 }
 
+/* `<subj>[<cand> + d]` (wf_at's index spelling) into the temporary `idx`:
+ * the chain's ONE spelling of the byte a SET term reads. 0, or -1 after
+ * kit_fail. */
+static int set_index(mf_art *art, kb *idx, const char *subj, const char *cand, int32_t d)
+{
+    kb_init(idx, art->a);
+    kb_printf(idx, "%s[", subj);
+    wf_at(idx, cand, d);
+    kb_puts(idx, "]");
+    return idx->oom || !idx->p ? kit_fail(art, "ofsskip: out of memory") : 0;
+}
+
+/* The chain's test that the byte at `cand` + d is in the TABLELESS set
+ * `set` (landctx_design.md rev 3.1 "The readers raised"): a compare for one
+ * member, else the kit's own membership test (kit_set_test), put to `o`.
+ * verify_chain's own chooser, extracted; the context chain (R-55 LC-1b)
+ * joins it. 0, or -1 after kit_fail. */
+static int set_at(mf_art *art, mf_sink *o, const char *subj, const char *cand, int32_t d,
+                  const uint8_t *set)
+{
+    kb idx, test;
+    if (set_index(art, &idx, subj, cand, d)) return -1;
+    if (kit_pos_count(set) == 1) {
+        kit_out(o, "%s == %d", idx.p, kit_pos_first(set));
+        return 0;
+    }
+    kb_init(&test, art->a);
+    kit_set_test(&test, set, idx.p);
+    if (test.oom || !test.p) return kit_fail(art, "ofsskip: out of memory");
+    o->puts(o->u, test.p);
+    return 0;
+}
+
+/* kit.h: THE CONTEXT CHAIN. The bound first, so no read below 0 happens
+ * where it fails (`&&` short-circuits): every context position is CORE and
+ * contiguous from -w, so `cand >= w` is the whole lower bound (THE BOUND'S
+ * HOMES: kit_back_bound's form, no floor). */
+int kit_ctx_chain(mf_art *art, mf_sink *o, const char *subj, const char *cand,
+                  const kit_ctx *ctx)
+{
+    kb bnd;
+    kb_init(&bnd, art->a);
+    kit_back_bound(&bnd, cand, ctx->w, NULL);
+    if (bnd.oom || !bnd.p) return kit_fail(art, "ofsskip: out of memory");
+    o->puts(o->u, bnd.p);
+    for (unsigned d = ctx->w; d >= 1; d--) {
+        o->puts(o->u, " && ");
+        if (set_at(art, o, subj, cand, -(int32_t)d, ctx->set[ctx->w - d])) return -1;
+    }
+    return 0;
+}
+
 /* The `if (...)` a candidate must pass: every term but the scanned SET, in
  * the predicate's order (pcrec sends them ascending by offset, so a reader
  * of the artifact sees the pattern's own order). A singleton set is a byte
@@ -198,27 +252,24 @@ static int verify_chain(mf_art *art, const mf_hooks *h, const fn_in *x,
         if (t->kind == MF_T_RUN) {
             if (run_cmp_render(art, t, "subject + cand", t->offset, o))
                 return -1;
-        } else if (kit_pos_count(t->set) == 1) {
-            if (t->offset == 0) kit_out(o, "subject[cand] == %d", kit_pos_first(t->set));
-            else kit_out(o, "subject[cand + %d] == %d", t->offset, kit_pos_first(t->set));
-        } else if (!t->table_ref) {
-            kb byte, test;
-            kb_init(&byte, art->a);
-            kb_init(&test, art->a);
-            if (t->offset == 0) kb_puts(&byte, "subject[cand]");
-            else kb_printf(&byte, "subject[cand + %d]", t->offset);
-            if (byte.oom || !byte.p) return kit_fail(art, "ofsskip: out of memory");
-            kit_set_test(&test, t->set, byte.p);
-            if (test.oom || !test.p) return kit_fail(art, "ofsskip: out of memory");
-            o->puts(o->u, test.p);
+        } else if (kit_pos_count(t->set) == 1 || !t->table_ref) {
+            if (set_at(art, o, "subject", "cand", t->offset, t->set)) return -1;
         } else {
             const char *tbl = table_of(art, h, t);
-            if (!tbl) return -1;
-            if (t->offset == 0) kit_out(o, "%s[subject[cand]]", tbl);
-            else kit_out(o, "%s[subject[cand + %d]]", tbl, t->offset);
+            kb idx;
+            if (!tbl || set_index(art, &idx, "subject", "cand", t->offset)) return -1;
+            kit_out(o, "%s[%s]", tbl, idx.p);
         }
     }
-    return first ? kit_fail(art, "ofsskip: an empty verify chain") : 0;
+    if (first) return kit_fail(art, "ofsskip: an empty verify chain");
+    /* R-55 LC-1b: under PC1 (the decide half set `ctx`) the landmark's
+       context, after the candidate's own chain */
+    if (x->ctx) {
+        o->puts(o->u, " && (");
+        if (kit_ctx_chain(art, o, "subject", "cand", x->ctx)) return -1;
+        o->puts(o->u, ")");
+    }
+    return 0;
 }
 
 /* kit.h: the chain for a row of another file (vrun.c's one-member finder). */
@@ -266,6 +317,11 @@ typedef struct fn_row {
     fd_form pick;       /* a BODY row's search pick (the fact the window
                            family's reply reads, unit 3.0b); FF_UNSTATED on
                            a PREFIX row */
+    int checks_cand;    /* 1: a scalar BODY row whose returned candidate is
+                           its own checked scan's, so a landmark context may
+                           follow it (the `pc` table's rule P4, R-55 LC-1b:
+                           fn_body_checks); 0: fn-mfind and every PREFIX row,
+                           whose text checks nothing of it */
 } fn_row;
 
 /* THE PAIR LEAPFROG (kit.h's ofs_pair). Each stream keeps a FRONTIER, an
@@ -479,22 +535,22 @@ static int prefix_holds(const mf_formdecl *d, const fn_in *x)
 }
 
 static const fn_row fn_rows[] = {
-    { FN_BODY, every_pos_holds, every_pos_body, &fn_every_pos_ct, NULL, FF_NONE },
-    { FN_BODY, pair_holds,   pair_body,   &fn_pair_ct,   NULL, FF_PAIR },
+    { FN_BODY, every_pos_holds, every_pos_body, &fn_every_pos_ct, NULL, FF_NONE, 1 },
+    { FN_BODY, pair_holds,   pair_body,   &fn_pair_ct,   NULL, FF_PAIR, 1 },
     /* the inline one-member finder (vrun.c's mfind_text, its SWAR word):
        ahead of fn-memchr, whose site it takes under the lever alone. A
        measuring instrument only (D197): unpicked, never a pick */
-    { FN_BODY, mfind_holds,  mfind_body,  &fn_mfind_ct,  NULL, FF_MFIND },
-    { FN_BODY, memchr_holds, memchr_body, &fn_memchr_ct, NULL, FF_LIBC },
+    { FN_BODY, mfind_holds,  mfind_body,  &fn_mfind_ct,  NULL, FF_MFIND, 0 },
+    { FN_BODY, memchr_holds, memchr_body, &fn_memchr_ct, NULL, FF_LIBC, 1 },
     /* FN_PREFIX (R4e' batch 1, §R4.9.2.4): the SIMD rows, first match, the
        widest level first; a chosen row's narrower rungs are its NAMED ones */
-    { FN_PREFIX, NULL, NULL, &vrun_w32_ct, &vrun_w32_decl, FF_UNSTATED },
-    { FN_PREFIX, NULL, NULL, &vrun_w16_ct, &vrun_w16_decl, FF_UNSTATED },
+    { FN_PREFIX, NULL, NULL, &vrun_w32_ct, &vrun_w32_decl, FF_UNSTATED, 0 },
+    { FN_PREFIX, NULL, NULL, &vrun_w16_ct, &vrun_w16_decl, FF_UNSTATED, 0 },
     /* the one-member finder's levels, over fn-mfind only (their OVER), so
        disjoint from vrun's (over fn-pair): their order decides nothing. A
        measuring instrument only (D197): unpicked, never a pick */
-    { FN_PREFIX, NULL, NULL, &mfind_w32_ct, &mfind_w32_decl, FF_UNSTATED },
-    { FN_PREFIX, NULL, NULL, &mfind_w16_ct, &mfind_w16_decl, FF_UNSTATED },
+    { FN_PREFIX, NULL, NULL, &mfind_w32_ct, &mfind_w32_decl, FF_UNSTATED, 0 },
+    { FN_PREFIX, NULL, NULL, &mfind_w16_ct, &mfind_w16_decl, FF_UNSTATED, 0 },
 };
 #define NFN (sizeof fn_rows / sizeof fn_rows[0])
 
@@ -527,6 +583,14 @@ const gate_contract *fn_row_contract(size_t i)
     return i < NFN ? fn_rows[i].ct : NULL;
 }
 
+/* kit.h. The row's own flag, found by its contract (the record's key). */
+int fn_body_checks(const gate_contract *ct)
+{
+    for (size_t i = 0; i < NFN; i++)
+        if (fn_rows[i].ct == ct) return fn_rows[i].slot == FN_BODY && fn_rows[i].checks_cand;
+    return 0;
+}
+
 /* The row slot `slot` chooses for predicate `x` of site `handle` (the site
  * the gate reads is `x->site`), NULL when none does. A BODY with no row is an
  * error (the slot has a floor); an empty PREFIX is the ordinary answer, and
@@ -557,7 +621,8 @@ int ofs_fn_serves(const mf_art *art, const mf_site *site, const mf_hooks *h,
 {
     *pick = FF_UNSTATED;
     if (!ofs_fn_applies(p, h, 0)) return 0;
-    fn_in x = { p, max_reach(p), 0, 0, 0, site, NULL, NULL, 0, art->levers, NULL, NULL };
+    fn_in x = { p, max_reach(p), 0, 0, 0, site, NULL, NULL, 0, art->levers, NULL, NULL,
+                NULL };
     ofs_fn_scan(p, &x.k, &x.a, &x.b);
     gate_in in = { .s = site, .h = h, .art = art };
     gate_tctx tc = { art, "fn", art->nsites + 1, MF_PH_DEFINE, &in, 0, 1, 0, NULL };
@@ -766,14 +831,82 @@ static void fn_note_form(mf_art *art, const fn_row *const *rung, unsigned nr)
         kb_printf(&art->forms, "%s%s", j ? "+" : "", kit_level(rung[j]->decl->level)->stamp);
 }
 
-/* THE SEAM (integration.md §R4.9.2.5, step R4e'.0b): the BODY walk, then the
- * PREFIX walk (handed the BODY row and its helper's name), then the text in
- * its fixed order: the BODY row's loop as the helper `<fn>__body`, the
- * PREFIX row's helpers, then the selector `<fn>`. The helper keeps the
- * function's head and loop byte for byte, renamed; the selector forwards
- * the same arguments. */
-static int fn_define(mf_art *art, uint32_t handle, const mf_site *site, const mf_hooks *h,
-                     const mf_pred *p, const char *fn, mf_sink *o);
+/* THE SEAM (integration.md §R4.9.2.5, step R4e'.0b), in two halves (R-55
+ * LC-0, landctx_design.md rev 3.1 "THE FUNC DEFINE'S TWO HALVES"). DECIDE:
+ * the BODY walk, then the PREFIX walk (handed the BODY row and its helper's
+ * name) and its rungs, into `pl`, writing no byte to `o` (it reads only
+ * whether `o` offers the bracket ops; the PREFIX fit test renders into its
+ * own counting sink). RENDER: the text in its fixed order, the BODY row's
+ * loop as the helper `<fn>__body`, the PREFIX row's helpers, then the
+ * selector `<fn>`. The helper keeps the function's head and loop byte for
+ * byte, renamed; the selector forwards the same arguments. A caller may
+ * write between the halves (precheck.c's run comment); the plan lives on
+ * its stack and holds pointers into the art's arena only. */
+int ofs_fn_decide(mf_art *art, uint32_t handle, const mf_site *site, const mf_hooks *h,
+                  const mf_pred *p, const char *fn, const mf_sink *o, int ask, fn_plan *pl)
+{
+    fn_in *x = &pl->x;
+    *x = (fn_in){ p, max_reach(p), 0, 0, 0, site, NULL, NULL, o->simd_open && o->simd_close,
+                  art->levers, art, h, NULL };
+    ofs_fn_scan(p, &x->k, &x->a, &x->b);
+    /* the libc note and include are the chosen BODY row's own (note_memchr) */
+
+    kb body_fn;
+    kb_init(&body_fn, art->a);
+    kb_printf(&body_fn, "%s__body", fn);
+    if (body_fn.oom) return kit_fail(art, "ofsskip: out of memory");
+    x->body_fn = body_fn.p;
+
+    const fn_row *body = fn_select(art, handle, h, x, FN_BODY);
+    if (!body) return -1;
+    /* the define's record of its BODY row's pick (site_rec.fn_pick: the
+       agreement reads it where the site's own arm is this function) */
+    art->sites[handle - 1].fn_pick = (uint8_t)body->pick;
+    x->body_row = body->ct->row;
+    art->fn_body = body->ct->row;
+    pl->body = body;
+    const fn_row *prefix = fn_select(art, handle, h, x, FN_PREFIX);
+    pl->nr = prefix ? fn_rungs(art, handle, h, x, prefix, pl->rung) : 0;
+    for (unsigned j = 0; j < pl->nr; j++)
+        if (!(pl->names[j] = fn_level_name(art, fn, pl->rung[j]))) return -1;
+    if (!ask) return 0;
+    /* R-55 LC-1b: the `pc` ask, its last inputs now fixed (the BODY row and
+       the rungs, P4), before any byte of the part is written */
+    site_rec *r = &art->sites[handle - 1];
+    if (kit_pc_ask(art, handle, kit_pres_landmark(&r->site, &r->cls), r->arm, body->ct,
+                   pl->nr))
+        return -1;
+    if (r->pc.row == KIT_PC1) x->ctx = r->pc.ctx;
+    /* THE RULE P4 AS A CHECKED FACT: a context reaches the chain only over a
+       scalar BODY row with no rung (every level's helper returns the body's
+       candidate, so a rung would check nothing). It reads this define's rung
+       count and the BODY row's own flag (fn_body_checks' one home), never the
+       record's copies of them */
+    if (x->ctx && (pl->nr || !body->checks_cand))
+        return kit_fail(art, "ofsskip: a landmark context handed to a FUNC with a rung or a "
+                        "non-scalar BODY row (`pc` rule P4)");
+    return 0;
+}
+
+int ofs_fn_render(mf_art *art, const mf_hooks *h, const mf_pred *p, const char *fn,
+                  const fn_plan *pl, mf_sink *o)
+{
+    const fn_in *x = &pl->x;
+    const fn_row *body = pl->body;
+    const fn_row *const *rung = pl->rung;
+    const char *const *names = pl->names;
+    unsigned nr = pl->nr;
+    if (fn_head(art, h, p, x->body_fn, o) || body->render(art, h, x, o)) return -1;
+    /* the level blocks in ASCENDING order (the rungs reversed): each helper
+       is defined before the one that falls through to it */
+    for (unsigned j = nr; j-- > 0;)
+        if (fn_level_block(art, h, x, rung[j], names[j],
+                           j + 1 < nr ? names[j + 1] : x->body_fn, o))
+            return -1;
+    if (fn_selector(art, h, p, fn, x->body_fn, rung, names, nr, o)) return -1;
+    if (nr) fn_note_form(art, rung, nr);
+    return 0;
+}
 
 int ofs_fn_define(mf_art *art, uint32_t handle, const mf_hooks *h,
                   const mf_pred *p, const char *fn, mf_sink *o)
@@ -784,47 +917,9 @@ int ofs_fn_define(mf_art *art, uint32_t handle, const mf_hooks *h,
 int ofs_fn_define_at(mf_art *art, uint32_t handle, const mf_site *site, const mf_hooks *h,
                      const mf_pred *p, const char *fn, mf_sink *o)
 {
-    return fn_define(art, handle, site, h, p, fn, o);
-}
-
-static int fn_define(mf_art *art, uint32_t handle, const mf_site *site, const mf_hooks *h,
-                     const mf_pred *p, const char *fn, mf_sink *o)
-{
-    fn_in x = { p, max_reach(p), 0, 0, 0, site, NULL, NULL, o->simd_open && o->simd_close,
-                art->levers, art, h };
-    ofs_fn_scan(p, &x.k, &x.a, &x.b);
-    /* the libc note and include are the chosen BODY row's own (note_memchr) */
-
-    kb body_fn;
-    kb_init(&body_fn, art->a);
-    kb_printf(&body_fn, "%s__body", fn);
-    if (body_fn.oom) return kit_fail(art, "ofsskip: out of memory");
-    x.body_fn = body_fn.p;
-
-    const fn_row *body = fn_select(art, handle, h, &x, FN_BODY);
-    if (!body) return -1;
-    /* the define's record of its BODY row's pick (site_rec.fn_pick: the
-       agreement reads it where the site's own arm is this function) */
-    art->sites[handle - 1].fn_pick = (uint8_t)body->pick;
-    x.body_row = body->ct->row;
-    art->fn_body = body->ct->row;
-    const fn_row *prefix = fn_select(art, handle, h, &x, FN_PREFIX);
-    const fn_row *rung[MF_NLEVEL];
-    const char *names[MF_NLEVEL];
-    unsigned nr = prefix ? fn_rungs(art, handle, h, &x, prefix, rung) : 0;
-    for (unsigned j = 0; j < nr; j++)
-        if (!(names[j] = fn_level_name(art, fn, rung[j]))) return -1;
-
-    if (fn_head(art, h, p, x.body_fn, o) || body->render(art, h, &x, o)) return -1;
-    /* the level blocks in ASCENDING order (the rungs reversed): each helper
-       is defined before the one that falls through to it */
-    for (unsigned j = nr; j-- > 0;)
-        if (fn_level_block(art, h, &x, rung[j], names[j],
-                           j + 1 < nr ? names[j + 1] : x.body_fn, o))
-            return -1;
-    if (fn_selector(art, h, p, fn, x.body_fn, rung, names, nr, o)) return -1;
-    if (nr) fn_note_form(art, rung, nr);
-    return 0;
+    fn_plan pl;
+    return ofs_fn_decide(art, handle, site, h, p, fn, o, 0, &pl) ||
+           ofs_fn_render(art, h, p, fn, &pl, o) ? -1 : 0;
 }
 
 int ofs_fn_call(mf_art *art, const mf_hooks *h, const mf_pred *p,
@@ -1103,8 +1198,10 @@ const arm ofsskip_arm = {
                                                          its own `subject` */ \
     [FLD_n]               = MF_ANY,                   /* as s: its own `n` */ \
     [FLD_lo]              = MF_ANY,                   /* as s: its own `pos` */ \
-    [FLD_floor]           = 0,                        /* the body reads nothing below `pos`: no \
-                                                         stated floor is served (K96's floor half) */ \
+    [FLD_floor]           = 0,                        /* the body reads nothing below 0 (a \
+                                                         landmark context reads below `pos`, R-55 \
+                                                         LC-1b) and serves no stated floor \
+                                                         (§14.7; K96's floor half) */ \
     [FLD_result]          = MF_ANY,                   /* not read */ \
     [FLD_result_decl]     = MF_ANY,                   /* not read */ \
     [FLD_miss]            = MF_ANY,                   /* the body returns its `n`; what a caller's \

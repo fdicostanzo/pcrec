@@ -1,6 +1,6 @@
 # tests/counterk/patterns.txt — the COUNTER rung's differential population
 # (counterk_design.md §8.1). One pattern per line; `#` comments and blank lines
-# are skipped. Every line is swept against its own `-fno-counter` build.
+# are skipped. Every line is swept against its own `--harness=no-counter` build.
 #
 # THE COUNTS ARE CHOSEN FOR THEIR RESIDUE MOD K (K = 8), not for roundness.
 # This rung's boundary arithmetic lives on that lattice — the trip guard is

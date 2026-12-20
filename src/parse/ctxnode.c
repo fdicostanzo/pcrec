@@ -174,12 +174,12 @@ static bool t3_product_applies(Ctx *cx, const Ast *body, PcrecLookEvidence *ev)
  * registry.c's 18 `pcrec_laport_group` rows DISPLAY the same value, a tie
  * tests/registry/registry_check.c asserts. */
 const PcrecLookRow pcrec_look_rows[] = {
-    { "ctx-node", PCREC_NO_CTX_NODE,
+    { "ctx-node", 0,
       "the body is capture-free and assertion-free, its LANGUAGE is a set of "
       "single characters, and every member is one byte of the encoding "
       "(ucp_design.md §2.3)",
       t3_ctx_applies, LOOK_BUILD_CTX, LOOK_DFA_CTX, LOOK_VM_CTX,
-      ENGM_DFA | ENGM_VM, LOOK_REACH_ONE, 0 },
+      ENGM_DFA | ENGM_VM, LOOK_REACH_ONE, 0, PCREC_XKEY(CTX_NODE) },
     /* [CHECKERS] U2e THE CHECKER PRODUCT's row (checkers.md §2.1, §6.1),
      * on by default since U3 step 4. Its DFA host is the checker
      * product (an `N_CHK` under a PRODUCT record, an epsilon under ERASE),
@@ -192,16 +192,16 @@ const PcrecLookRow pcrec_look_rows[] = {
        * (checkers.md §6.1 is the admission's design) */
       "the body is capture-free, assertion-free, "
       "cut-free and reference-free, with every repeat bounded; a body row 1 "
-      "admits takes row 1 first unless `-fno-ctx-node` denies it; "
+      "admits takes row 1 first unless the ctx-node denial removes it; "
       "`-fprefilter` also removes the row",
       t3_product_applies, LOOK_BUILD_LOOK, LOOK_DFA_CHECKER, LOOK_VM_INLINE,
       ENGM_DFA | ENGM_VM, LOOK_REACH_WIDTHS,
       /* U3 step 2 (r193 F1): a forced VM hybrid keeps it on the VM */
-      PCREC_FORCE_PREFILTER },
+      PCREC_FORCE_PREFILTER, NULL },
     { "lookaround", 0,
       "always (fallback) — today's A_LOOK lowering: a VM sub-match",
       t3_always, LOOK_BUILD_LOOK, LOOK_DFA_NONE, LOOK_VM_INLINE,
-      ENGM_VM, LOOK_REACH_WIDTHS, 0 },
+      ENGM_VM, LOOK_REACH_WIDTHS, 0, NULL },
 };
 const int pcrec_look_nrows = (int)(sizeof pcrec_look_rows / sizeof pcrec_look_rows[0]);
 
@@ -262,7 +262,7 @@ int pcrec_look_reach_chars(Ctx *cx, const Ast *look)
 static bool look_row_admits(Ctx *cx, const PcrecLookRow *r, const Ast *body,
                             PcrecLookEvidence *ev)
 {
-    if (r->deny && pcrec_opt_has(cx->opt, r->deny)) return false;
+    if (pcrec_denied(pcrec_cx_denies(cx), r->deny, r->xdeny)) return false;
     if (r->yields_to && pcrec_opt_has(cx->opt, r->yields_to)) return false;
     return r->applies(cx, body, ev);
 }

@@ -33,7 +33,7 @@
 #
 # The detector is `run_anchored_diff.sh` §2, the CAPTURES-ON arm added for
 # exactly this finding: eight named witnesses with `RX_NCAPS >= 2`, compared
-# against the `-fno-anchored-dfa` build's delivered array. It is a RUN, not a
+# against the `--harness=no-anchored-dfa` build's delivered array. It is a RUN, not a
 # grep, which is the only kind of check a bound can be wrong in front of.
 #
 # RE-ANCHORED by [ENG-TDFA] RF-3 (lane tdfau2): the anchored fill is now the one

@@ -9,7 +9,7 @@ class-dependent tie, the S3 distance-set merges, the S5 unmarked arms, F3
 S8's held cases (find-all, startpos, `\\Z` = `$`, `\\z`, `(?m)$`, utf8).
 The file is green on the tree BEFORE the build (it states semantics, not a
 form); the forms are the build's, and the axes sweep runs the same cells
-under `-fno-rev-end-onewalk`, `-fno-anchored-dfa` and `--engine=vm`.
+under `--harness=no-rev-end-onewalk`, `--harness=no-anchored-dfa` and `--engine=vm`.
 
 Usage: gen_b3_rows.py ORACLE_BIN SCRATCH_DIR > tests/endmark/b3_rows.rxt
 ORACLE_BIN is tests/fuzz/pcre2_oracle.c built against libpcre2-8 (options=0:

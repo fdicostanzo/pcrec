@@ -67,7 +67,8 @@
 #                           token per plant site the text reaches.
 #
 # Env: CC (tests/lib/cc_resolve.sh's), LIB, TMPDIR, G2P_SITES, G2P_SEED,
-# G2P_NOASAN (skip the ASan build), G2P_SKIP_ARMS (targets to skip, by name),
+# G2P_REC_WALL (the recording driver's wall in seconds, default 600; a kill prints
+# `RECORDER-WALL: <tag>: ...` into that pass's run log), G2P_NOASAN (skip the ASan build), G2P_SKIP_ARMS (targets to skip, by name),
 # G2P_KEEP (keep the work directory; its path is printed).
 set -u
 export LC_ALL=C
@@ -88,6 +89,7 @@ TARGETS="x86-64-v3 x86-64 generic"
 # failure (host_has, by family)
 TARGETS="$TARGETS armv8-a"
 ORACLE="$ROOT/tests/memfn/occurrence_oracle.py"
+REC_WALL="${G2P_REC_WALL:-600}"   # the recording driver's wall, seconds (the mech matrix's g2pres arm sets it short: a planted spin is bounded)
 RECFLAGS="-fsanitize=kernel-address --param asan-instrumentation-with-call-threshold=0 --param asan-stack=0 --param asan-globals=0"
 
 # --- the floors (K35): hand-written literals, sharing no source with the
@@ -215,6 +217,21 @@ FLOOR_DENY="deny_sites:518 deny_one:72"
 # of x86-64-v3, x86-64 and generic; the generic pass's 558 records over 576
 # sites are counted apart (reported, outside the equalities)
 FLOOR_D3="pop:502 unspelled:750 everypos:9"
+# R-55 LC-1a (landctx_design.md rev 3.1 "The statement"; MF_SITE_ABI 31): the
+# generator's G2PCTX census, per pass. cases/admitted/refused are a FIXED
+# table held by EQUALITY: `admitted` and `refused` count PASSES (an admission
+# admitted; a refusal refused by its own rule, on every entry it drives), so a
+# case that fails moves one of them (review r256 F4); 25 refusals, 2 of them
+# the derived run part's through mf_pres_ports/mf_define/mf_ask/mf_emit (r256
+# F1), and 8 admissions; the
+# twins (a widened statement defined in a fresh art, byte-equal to the plain
+# site's) and their shapes are floors, measured by lane lc1a on the Mac
+# (twins 291 wmem 105 wrun 239 wmax 58 full 500), the least less about 10 %.
+CTX_TABLE="cases:33 admitted:8 refused:25"
+# R-55 LC-1b: `twindeny`, the twins whose widened LANDMARK the `pc` table would check (PC1) and which
+# therefore state `--memfn=no-pres-ctx` (the PC2 identity gate's deny cause), measured by lane lc1b on the
+# Mac (149 on every pass, seed 20261110), the least less about 10 %; the other twins keep no deny.
+FLOOR_CTX="twins:260 wmem:94 wrun:215 wmax:52 full:450 twindeny:134"
 
 # THE PLANTS: id, then one line FILE@@FROM@@TO per edit (FILE under
 # memfn/src; FROM replaced by TO, `\n` a newline, `\\n` the C escape, `\&`
@@ -285,8 +302,8 @@ plant_spec() {
         # 2026-11-24, lane plantfix, FUW-12: site 1 of its mech twin
         # tests/mech/sabotages/S3064_reply_claims_one_more_position.sh, which ad5a89b26
         # re-anchored onto 4d00fccfe's statement form of the ALL_PRESENT branch)
-        echo 'compose.c@@            memset(out, 0, sizeof *out);    /* On -1 *out is zeroed (memfn.h) */\n            return -1;\n        }\n        return 0;@@            memset(out, 0, sizeof *out);    /* On -1 *out is zeroed (memfn.h) */\n            return -1;\n        }   /* SABOTAGE S3064 */\n        { int r_ = kit_pres_run(s); if (r_ >= 0 \&\& out->pres[r_].verify \&\& out->run.ver_len \&\& out->run.ver_lo + out->run.ver_len < kit_pres_run_span(s, r_)->len) out->run.ver_len++; }\n        return 0;'
-        echo 'compose.c@@            return kit_fail(art, "mf_define: the presence decision refuses this site: %s", pw);@@            return kit_fail(art, "mf_define: the presence decision refuses this site: %s", pw);\n        { int r_ = kit_pres_run(s); if (r_ >= 0 \&\& r->cls.pres[r_].verify \&\& r->cls.run.ver_len \&\& r->cls.run.ver_lo + r->cls.run.ver_len < kit_pres_run_span(s, r_)->len) r->cls.run.ver_len++; }' ;;
+        echo 'compose.c@@            memset(out, 0, sizeof *out);    /* On -1 *out is zeroed (memfn.h) */\n            return -1;\n        }\n        return 0;@@            memset(out, 0, sizeof *out);    /* On -1 *out is zeroed (memfn.h) */\n            return -1;\n        }   /* SABOTAGE S3064 */\n        { int r_ = kit_pres_run(s); if (r_ >= 0 \&\& out->pres[r_].verify \&\& out->run.ver_len \&\& out->run.ver_lo + out->run.ver_len < kit_pres_run_span(s, r_).len) out->run.ver_len++; }\n        return 0;'
+        echo 'compose.c@@            return kit_fail(art, "mf_define: the presence decision refuses this site: %s", pw);@@            return kit_fail(art, "mf_define: the presence decision refuses this site: %s", pw);\n        { int r_ = kit_pres_run(s); if (r_ >= 0 \&\& r->cls.pres[r_].verify \&\& r->cls.run.ver_len \&\& r->cls.run.ver_lo + r->cls.run.ver_len < kit_pres_run_span(s, r_).len) r->cls.run.ver_len++; }' ;;
     # R-38 K38-3 (lane k383; ids S3098-S3105, from the top of the free range
     # above S3077, 3.0b's S3078-S3097 aside). THE W-K4 PLANTS, per admitted
     # level: the arm's first load starts below the run's floor. W-K4a's
@@ -329,7 +346,7 @@ plant_spec() {
         echo 'window_parts.c@@            memcpy(t->set, run->set[j], 32);@@            memcpy(t->set, run->set[j], 32);\n            { int a0 = 255, o0 = 0; for (int z = 0; z < 256; z++) if (run->set[j][z >> 3] >> (z & 7) & 1) { a0 &= z; o0 |= z; } int k0 = ~(a0 ^ o0) & 255; for (int z = 0; z < 256; z++) if ((z & k0) == (a0 & k0)) t->set[z >> 3] |= (uint8_t)(1u << (z & 7)); }   /* SABOTAGE S3110 */' ;;
     S3111) # p6': one member dropped from the verify chain's set test (the lowest):
         # an occurrence holding it is missed (the occurrence oracle's plant)
-        echo 'ofsskip.c@@            kit_set_test(&test, t->set, byte.p);@@            { uint8_t s2[32]; memcpy(s2, t->set, 32); for (int z = 0; z < 256; z++) if (s2[z >> 3] >> (z & 7) & 1) { s2[z >> 3] &= (uint8_t)~(1u << (z & 7)); break; } kit_set_test(&test, s2, byte.p); }   /* SABOTAGE S3111 */' ;;
+        echo 'ofsskip.c@@    kit_set_test(&test, set, idx.p);@@    { uint8_t s2[32]; memcpy(s2, set, 32); for (int z = 0; z < 256; z++) if (s2[z >> 3] >> (z & 7) & 1) { s2[z >> 3] &= (uint8_t)~(1u << (z & 7)); break; } kit_set_test(&test, s2, idx.p); }   /* SABOTAGE S3111 */' ;;
     S3112) # p7: the direct translation's stretch widened past a wide position:
         # the RUN term reaches a position with no (T, K) spelling
         echo 'window_parts.c@@        while (b < hi && kit_pos_spelled(run->set[b])) b++;@@        while (b < hi) b++;   /* SABOTAGE S3112 */' ;;
@@ -518,9 +535,16 @@ one_pass() {
             "$WORK/$tag.rec.o" -o "$WORK/$tag.rec" 2>> "$WORK/$tag.recbuild" \
         || { echo "FAIL: $tag: the recording build fails"; head -20 "$WORK/$tag.recbuild"; return 1; }
     # shellcheck disable=SC2086
-    "$TIMEOUT_BIN" 600 "$WORK/$tag.rec" --records "$WORK/$tag.rec.tsv" --seed "$SEED" $LVARGS \
+    "$TIMEOUT_BIN" "$REC_WALL" "$WORK/$tag.rec" --records "$WORK/$tag.rec.tsv" --seed "$SEED" $LVARGS \
         > "$WORK/$tag.run.log" 2>&1
-    rc=$((rc || $?))
+    local rrc=$?
+    rc=$((rc || rrc))
+    # a recorder killed at its wall is NAMED, never left to read as "printed no counts" (lane s3061fix):
+    # a spin is a defect of the run, not an answer, and the mech matrix's g2pres arm refuses to
+    # score it as a detection (it reads the FAIL lines the driver flushed before the wall)
+    if [ "$rrc" = 124 ]; then
+        echo "RECORDER-WALL: $tag: the recording driver was killed at its ${REC_WALL} s wall (G2P_REC_WALL)" | tee -a "$WORK/$tag.run.log"
+    fi
     if [ -z "${G2P_NOASAN:-}" ]; then
         "$CC" -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -DG2P_ASAN \
             -I"$G2" "$G2/g2_pres_run.c" "$o/g2p_sites.c" -o "$WORK/$tag.asan" 2> "$WORK/$tag.asanbuild" \
@@ -538,11 +562,13 @@ one_pass() {
 # G2P_G2SITE, its site file held byte-equal to the pass's (the trace kit
 # renders the same text), its records joined to the pass's G2PRP lines by
 # run_part_census.py through the census's ONE parser (CENSUS0, census0.py).
-# Prints the checker's FAIL lines and its RPCENSUS line.
+# Prints the checker's FAIL lines and its RPCENSUS line. LEVER and DENY
+# (default 0) are the pass's own (kit ruling FIXIND-2, R-55 LC-1b: the
+# census rides the lever and deny passes too, not the default pass alone).
 d3_pass() {
     local tag="$1" o="$WORK/$1.tr.out"
     mkdir -p "$o"
-    G2P_G2SITE=1 "$TIMEOUT_BIN" 600 "$WORK/trace.gen" "$SEED" "$NSITES" "$o" "$2" 0 "$3" "$NWIDE" 0 \
+    G2P_G2SITE=1 "$TIMEOUT_BIN" 600 "$WORK/trace.gen" "$SEED" "$NSITES" "$o" "$2" "${5:-0}" "$3" "$NWIDE" "${6:-0}" \
         > "$WORK/$tag.tr.log" 2> "$WORK/$tag.tr.err"
     cmp -s "$o/g2p_sites.c" "$WORK/$tag.out/g2p_sites.c" \
         || echo "FAIL: $tag: D3 the trace kit's site file differs from the plain kit's"
@@ -697,6 +723,16 @@ if [ "${1:-}" = "--reach" ]; then
     # S3064: sites whose reply's extent ends before the run does (the plant's +1 shows)
     m=$(grep -oE ' room=[0-9]+' "$WORK/reach.0.log" | grep -oE '[0-9]+$')
     [ "${m:-0}" -ge 20 ] && echo "REACH-G2P-REPLY-ROOM n=$m"
+    # S4660-S4663 (R-55 LC-1a): the ctx table's cases (refusals by their own
+    # rule, admissions) and the widened twins compared byte for byte
+    m=$(grep -oE '^G2PCTX \S+ cases=[0-9]+ admitted=[0-9]+' "$WORK/reach.0.log" | grep -oE 'cases=[0-9]+' | grep -oE '[0-9]+$')
+    [ "${m:-0}" -ge 33 ] && echo "REACH-G2P-CTX-TABLE n=$m"
+    # S4664 (review r256 F1): the derived run part's rows refused by their own rule on all four
+    # entries (mf_pres_ports, mf_define, mf_ask, mf_emit: the line prints only then)
+    m=$(grep -c '^G2PCTXREF derived run part: ' "$WORK/reach.0.log")
+    [ "${m:-0}" -ge 2 ] && echo "REACH-G2P-CTX-DERIVED n=$m"
+    m=$(grep -oE ' twins=[0-9]+' "$WORK/reach.0.log" | grep -oE '[0-9]+$')
+    [ "${m:-0}" -ge 150 ] && echo "REACH-G2P-CTX-TWIN n=$m"
     # S3043: the GENERIC row's inline run-part loop starting at the run's floor
     # below the origin (the generic pass, on_miss_leaves 0)
     mkdir -p "$WORK/reach.g"
@@ -868,6 +904,19 @@ fi
 # --- the run ----------------------------------------------------------------------
 [ -f "$LIB" ] || fail_setup "$LIB not built (make all first)"
 tp=0 tf=0 skipped=0 cellskip=0
+
+# R-55 LC-1b: the landmark-context ORACLE's self-test first (D27, lane lcg2; kit ruling R1): every pctx
+# EXACT check below reads it. Its own script names gcc-16; on a box without one the same build runs with $CC
+if command -v gcc-16 > /dev/null 2>&1; then
+    TMPDIR="$WORK" sh "$ROOT/memfn/tests/g2/pctx_oracle/run_selftest.sh" > "$WORK/pctx_oracle.log" 2>&1
+else
+    "$CC" -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all \
+        -I"$ROOT/memfn/tests/g2/pctx_oracle" "$ROOT/memfn/tests/g2/pctx_oracle/selftest.c" \
+        "$ROOT/memfn/tests/g2/pctx_oracle/g2_pctx_oracle.c" -o "$WORK/pctx_selftest" > "$WORK/pctx_oracle.log" 2>&1 \
+        && "$WORK/pctx_selftest" >> "$WORK/pctx_oracle.log" 2>&1
+fi
+if [ $? = 0 ]; then tp=$((tp + 1)); echo "pctx oracle self-test: PASS ($(tail -1 "$WORK/pctx_oracle.log" | cut -c1-160))"
+else tf=$((tf + 1)); echo "FAIL: the pctx oracle's self-test: $(tail -3 "$WORK/pctx_oracle.log")"; fi
 build_gen main "$LIB" || fail_setup "the generator does not build"
 kit_objs "$ROOT/memfn/src" "$WORK/trk" -DMF_TRACE || fail_setup "the trace kit (-DMF_TRACE) does not compile"
 build_gen trace "$WORK/trk"/*.o || fail_setup "the trace generator does not build"
@@ -941,6 +990,12 @@ for tgt in $TARGETS; do
         floor "$tag p2_refused" "$(gv p2_refused)" "$FLOOR_P2_REFUSED"
         floor "$tag ctl_nopart" "$(gv ctl_nopart)" "$FLOOR_CTL_NOPART"
         floor "$tag ctl_two" "$(gv ctl_two)" "$FLOOR_CTL_TWO"
+        cv() { grep -h "^G2PCTX " "$WORK/$tag.gen.log" | grep -oE " $1=[0-9]+" | cut -d= -f2; }
+        for x in $CTX_TABLE; do
+            if [ "$(cv "${x%%:*}")" = "${x#*:}" ]; then tp=$((tp + 1))
+            else note "$tag: LC-1a ctx table ${x%%:*}=$(cv "${x%%:*}") (want ${x#*:})"; fi
+        done
+        for x in $FLOOR_CTX; do floor "$tag ctx ${x%%:*}" "$(cv "${x%%:*}")" "${x#*:}"; done
         for x in $FLOOR_REACH; do floor "$tag reach ${x%%:*}" "$(rv reach "${x%%:*}")" "${x#*:}"; done
         re=$(grep -h '^G2P reach' "$WORK/$tag.run.log" | sed 's/.*reentry//')
         for x in $FLOOR_REACH_RE; do
@@ -985,12 +1040,13 @@ for tgt in $TARGETS; do
         fi
         if grep -qE "^G2PWK3 $tgt\.(default|lever) site [0-9]+ reached" "$WORK/$tag.gen.log"; then tp=$((tp + 1))
         else note "$tag: W-K3's witness (stated rates m > h) did not reach"; fi
-        # R-38 Part D D3: the record census, joined to G2's own counts (default pass)
+        # R-38 Part D D3: the record census, joined to G2's own counts (every
+        # pass since FIXIND-2; the floors are the default pass's)
+        d3=$(d3_pass "$tag" "$tgt" 1 "$ROOT/docs/design/memfn/span_pick/census0.py" "$lev")
+        echo "$d3" | grep '^RPCENSUS\|^FAIL' | head -12
+        nd3=$(echo "$d3" | grep -c '^FAIL')
+        if [ "$nd3" = 0 ]; then tp=$((tp + 1)); else note "$tag: D3's record census: $nd3 failure line(s)"; fi
         if [ "$lev" = 0 ]; then
-            d3=$(d3_pass "$tag" "$tgt" 1 "$ROOT/docs/design/memfn/span_pick/census0.py")
-            echo "$d3" | grep '^RPCENSUS\|^FAIL' | head -12
-            nd3=$(echo "$d3" | grep -c '^FAIL')
-            if [ "$nd3" = 0 ]; then tp=$((tp + 1)); else note "$tag: D3's record census: $nd3 failure line(s)"; fi
             dl=$(echo "$d3" | grep '^RPCENSUS')
             [ -n "$dl" ] || note "$tag: D3's census printed no RPCENSUS line"
             for x in $FLOOR_D3; do
@@ -1087,6 +1143,11 @@ if [ -z "${G2P_NOASAN:-}" ]; then
     if [ "$p" = x ] || [ "$f" = x ]; then note "$tag: the ASan+UBSan driver printed no counts"
     else tp=$((tp + p)); tf=$((tf + f)); echo "$tag ASan+UBSan driver: passed $p failed $f"; fi
 fi
+# D3 on the deny pass (FIXIND-2): the census's equalities hold under the deny too
+d3=$(d3_pass "$tag" generic 1 "$ROOT/docs/design/memfn/span_pick/census0.py" 0 1)
+echo "$d3" | grep '^RPCENSUS\|^FAIL' | head -12
+nd3=$(echo "$d3" | grep -c '^FAIL')
+if [ "$nd3" = 0 ]; then tp=$((tp + 1)); else note "$tag: D3's record census: $nd3 failure line(s)"; fi
 for x in $FLOOR_DENY; do
     floor "$tag ${x%%:*}" "$(grep -h '^G2PWIDE' "$WORK/$tag.gen.log" | grep -oE " ${x%%:*}=[0-9]+" | cut -d= -f2)" "${x#*:}"
 done
@@ -1108,6 +1169,12 @@ OWED) note "ORACLE OWED: $ORACLE is absent; $nrec records written, NOT checked" 
       else note "the oracle's trailer does not count every record ($o; $nrec records)"; fi ;;
 *)    note "the oracle: $o (see its VIOLATION lines)"; grep -m 20 '^VIOLATION' "$WORK/oracle.log" ;;
 esac
+# R-55 LC-1b: G2's LANDMARK-CONTEXT family (run_g2_pctx.sh, its own stream, seed and floors), its counts added
+G2PC_NOASAN="${G2P_NOASAN:-}" TMPDIR="$WORK" LIB="$LIB" CC="$CC" "$TIMEOUT_BIN" 1800 bash "$ROOT/memfn/tests/run_g2_pctx.sh" > "$WORK/pctx.log" 2>&1
+grep -E '^(FAIL|UNREACHED|PASS |floors:|text-only)' "$WORK/pctx.log" | head -40
+read -r p f < <(counts "$WORK/pctx.log")
+if [ "$p" = x ] || [ "$f" = x ]; then note "the landmark-context family (run_g2_pctx.sh) printed no counts: $(tail -2 "$WORK/pctx.log")"
+else tp=$((tp + p)); tf=$((tf + f)); echo "landmark-context family: passed $p failed $f"; fi
 echo "skipped arms: $skipped"
 echo "other-family (host $HOST_FAMILY): $skipped_fam arm(s) and $skipped_lv level(s) SKIPPED, $cellskip cell line(s) SKIPPED (counted, not failures); levels not served by vrun: $unserved_lv"
 [ "$skipped" -eq 0 ] || note "$skipped target arm(s) skipped: the family's floors are per pass, a skip is not a pass"

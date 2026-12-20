@@ -5,55 +5,55 @@
 
 - [§1](#s1) What a tuning flag is
 - [§2](#s2) The axes
-  - [§2.1](#s2-1) `-fno-possessify` — `PCREC_NO_POSSESSIFY` (bit 4)
-  - [§2.2](#s2-2) `-fno-revdet` — `PCREC_NO_REVDET` (bit 5)
-  - [§2.3](#s2-3) `-fno-counter` — `PCREC_NO_COUNTER` (bit 6)
-  - [§2.4](#s2-4) `-fno-length-prune` — `PCREC_NO_LENGTH_PRUNE` (bit 7)
+  - [§2.1](#s2-1) possessify (internal key x6)
+  - [§2.2](#s2-2) revdet (internal key x2)
+  - [§2.3](#s2-3) counter (internal key x3)
+  - [§2.4](#s2-4) length-prune (internal key x4)
   - [§2.5](#s2-5) `-fno-prefilter` / `-fprefilter` — `PCREC_NO_PREFILTER` (bit 8) / `PCREC_FORCE_PREFILTER` (bit 9)
   - [§2.6](#s2-6) `-fno-altcls-merge` — `PCREC_NO_ALTCLS_MERGE` (bit 10)
   - [§2.7](#s2-7) `-fno-altcls-factor` — `PCREC_NO_ALTCLS_FACTOR` (bit 11)
-  - [§2.8](#s2-8) `-fno-atomic-discharge` — `PCREC_NO_ATOMIC_DISCHARGE` (bit 12)
+  - [§2.8](#s2-8) atomic-discharge (internal key x7)
   - [§2.9](#s2-9) `-fno-splice-calls` — `PCREC_NO_SPLICE_CALLS` (bit 13)
   - [§2.10](#s2-10) `--unroll=K` — the counter rung's value parameter
   - [§2.11](#s2-11) `--engine=dfa|vm|auto` — the engine request
   - [§2.12](#s2-12) `-fno-tiered-entry` — `PCREC_NO_TIERED_ENTRY` (bit 14)
-  - [§2.13](#s2-13) `-fno-premul-table` — `PCREC_NO_PREMUL_TABLE` (bit 15)
+  - [§2.13](#s2-13) premul-table (internal key x0)
   - [§2.14](#s2-14) `-fno-offset-skip` — `PCREC_NO_OFFSET_SKIP` (bit 16)
-  - [§2.15](#s2-15) `-fno-anchored-dfa` — `PCREC_NO_ANCHORED_DFA` (bit 17)
+  - [§2.15](#s2-15) anchored-dfa (internal key x10)
   - [§2.16](#s2-16) `-fno-size-term` — `PCREC_NO_SIZE_TERM` (bit 18)
   - [§2.17](#s2-17) `-fno-prefilter-collapse` / `-fprefilter-collapse` — `PCREC_NO_PREFILTER_COLLAPSE` (bit 19) / `PCREC_FORCE_PREFILTER_COLLAPSE` (bit 20)
   - [§2.18](#s2-18) `-fno-scan-edge` — `PCREC_NO_SCAN_EDGE` (bit 21)
-  - [§2.19](#s2-19) `-fno-start-pinned` — `PCREC_NO_START_PINNED` (bit 22)
-  - [§2.20](#s2-20) `-fno-alt-island` — `PCREC_NO_ALT_ISLAND` (bit 23)
+  - [§2.19](#s2-19) start-pinned (internal key x11)
+  - [§2.20](#s2-20) alt-island (internal key x1)
   - [§2.21](#s2-21) `--vm-entry-shape=N` — the VM entry chain's shape
-  - [§2.22](#s2-22) `-fno-cls-fold` — `PCREC_NO_CLS_FOLD` (bit 24)
+  - [§2.22](#s2-22) cls-fold (internal key x17)
   - [§2.23](#s2-23) `-fno-startpos-guard` / `-fstartpos-guard=align` — `PCREC_NO_STARTPOS_GUARD` (bit 25) / `PCREC_FORCE_STARTPOS_ALIGN` (bit 40)
   - [§2.24](#s2-24) `-fno-comments` / `-fcomments` — `PCREC_NO_COMMENTS` (bit 26), `PCREC_FORCE_COMMENTS` (bit 27)
-  - [§2.25](#s2-25) `-fno-vm-anchor-bound` — `PCREC_NO_VM_ANCHOR_BOUND` (bit 28)
-  - [§2.26](#s2-26) `-fno-end-window` — `PCREC_NO_END_WINDOW` (bit 29)
+  - [§2.25](#s2-25) vm-anchor-bound (internal key x15)
+  - [§2.26](#s2-26) end-window (internal key x16)
   - [§2.27](#s2-27) `-fno-req-byte` — `PCREC_NO_REQ_BYTE` (bit 30)
   - [§2.28](#s2-28) `-fno-req-run` — `PCREC_NO_REQ_RUN` (bit 31)
   - [§2.29](#s2-29) The pre-checks' ADMISSION — `<PREFIX>_REQ_WHY`, the `req-admit` table
   - [§2.30](#s2-30) `-fno-run-prefilter` — `PCREC_NO_RUN_PREFILTER` (bit 32)
   - [§2.31](#s2-31) `-fno-lit-run` — `PCREC_NO_LIT_RUN` (bit 33)
-  - [§2.32](#s2-32) `-fno-ctx-node` — `PCREC_NO_CTX_NODE` (bit 35)
+  - [§2.32](#s2-32) ctx-node (internal key x18)
   - [§2.33](#s2-33) `-fno-cls-kit` — `PCREC_NO_CLS_KIT` (bit 36)
   - [§2.34](#s2-34) `-fno-cls-pack` — `PCREC_NO_CLS_PACK` (bit 38)
   - [§2.35](#s2-35) `-fno-hyb-reseed` — `PCREC_NO_HYB_RESEED` (bit 37)
   - [§2.36](#s2-36) `-futf-check` — `PCREC_FORCE_UTF_CHECK` (bit 39)
-  - [§2.37](#s2-37) `-fno-view-edge` — `PCREC_NO_VIEW_EDGE` (bit 42)
-  - [§2.38](#s2-38) `-fno-run-overlap` — `PCREC_NO_RUN_OVERLAP` (bit 43)
+  - [§2.37](#s2-37) view-edge (internal key x5)
+  - [§2.38](#s2-38) run-overlap (internal key x19)
   - [§2.39](#s2-39) `-fno-req-run-fold` — `PCREC_NO_REQ_RUN_FOLD` (bit 44)
-  - [§2.40](#s2-40) `-fno-req-set-lead` — `PCREC_NO_REQ_SET_LEAD`, bit 45 retired (an alias of `--memfn=no-pres-set-lead`)
+  - [§2.40](#s2-40) set-leads (retired; the kit deny `--memfn=no-pres-set-lead`, bit 45 free)
   - [§2.41](#s2-41) `-fno-req-handoff` — `PCREC_NO_REQ_HANDOFF` (bit 46)
   - [§2.42](#s2-42) `-fno-start-set` — `PCREC_NO_START_SET` (bit 47)
   - [§2.43](#s2-43) `-fno-memfn-simd` / `-fmemfn-simd` — `PCREC_NO_MEMFN_SIMD` (bit 48), `PCREC_FORCE_MEMFN_SIMD` (bit 49)
-  - [§2.44](#s2-44) `-fno-poss-ctx-follow` — `PCREC_NO_POSS_CTX_FOLLOW` (bit 50)
-  - [§2.45](#s2-45) `-fno-poss-bref-first` — `PCREC_NO_POSS_BREF_FIRST` (bit 51)
+  - [§2.44](#s2-44) poss-ctx-follow (internal key x8)
+  - [§2.45](#s2-45) poss-bref-first (internal key x9)
   - [§2.46](#s2-46) `-fno-rev-end` — `PCREC_NO_REV_END` (bit 52)
-  - [§2.47](#s2-47) `-fno-start-width` — `PCREC_NO_START_WIDTH` (bit 53)
-  - [§2.48](#s2-48) `-fno-start-landing` — `PCREC_NO_START_LANDING` (bit 54)
-  - [§2.50](#s2-50) `-fno-rev-end-onewalk` — `PCREC_NO_REV_END_ONEWALK` (bit 56)
+  - [§2.47](#s2-47) start-width (internal key x12)
+  - [§2.48](#s2-48) start-landing (internal key x13)
+  - [§2.50](#s2-50) rev-end-onewalk (internal key x14)
   - [§2.51](#s2-51) `--part-layout=CLASS:V` — the parts' layout, per class
   - [§2.52](#s2-52) `--part-inline-rank=R` — the parts' inline threshold
   - [§2.53](#s2-53) `--part-residual=V` — the layout of every other part
@@ -75,7 +75,7 @@
 
 <a id="s0-p1"></a>[0¶1] This document is the contract for pcrec's generation-time tuning axes: every `-f`/`-fno-` flag, the value parameters `--unroll=K` and `--vm-entry-shape=N`, `--engine=` where it meets them, and the `--tune=N` dial. For each axis it states what the axis denies or forces, its default, the stamp an emitted artifact carries for it, whether `rx_info.flags` reflects it, and its class (§1). The value set of every stamp named here is `match_api.md` §6.3; the resource bounds are `limits.md`; the columns of `pcrec --list-axes` are `registry.md` §6. Design documents and decisions cited below are background, not part of the contract. The history of this document is `docs/dev/history/tuning_record.md`, which is not normative.
 
-<a id="s0-p2"></a>[0¶2] Each axis's option bit is declared once, in `lib/pcrec.h`. Its CLI spellings and its default polarity are one row of `src/core/axes.def`, and every reader is derived from that row: the parser's whole `-f` grammar, and the `deny_macro`, `deny_bit`, `force_macro`, `force_bit` and `cli_flag` columns of `--list-axes`. A spelling in this document, in the listing and in the parser is therefore one fact.
+<a id="s0-p2"></a>[0¶2] Each axis's option bit is declared once, in `lib/pcrec.h` (an internal-key axis declares no bit, §4¶1b). Its CLI spellings and its default polarity are one row of `src/core/axes.def`, and every reader is derived from that row: the parser's whole `-f` grammar, and the `deny_macro`, `deny_bit`, `force_macro`, `force_bit` and `cli_flag` columns of `--list-axes`. A spelling in this document, in the listing and in the parser is therefore one fact.
 
 <a id="s0-p3"></a>[0¶3] `pcrec --list-axes` is the machine-readable view of the axes: one row per (axis, candidate) for every bit-flag axis below, plus the DFA layer-1 axes (`table`, `prefilter`, `view`, `seed`, `accept`, `direction`; a candidate of these carries a flag only where a section below names one) and the first-match selection tables (`engine-route`, `fallback`, `prefilter-admit`, `req-admit`, `req-use`, `hyb-reseed`). It reports what this build's axes are; this document states what denying or forcing one does.
 
@@ -85,7 +85,7 @@
 <a id="s1-p1"></a>[1¶1] A tuning flag is a generation-time choice (D18: options are compiled away, never a runtime parameter). It selects among machinery the compiler could otherwise choose on its own. Every axis belongs to one of four classes:
 
 - <a id="s1-p2"></a>[1¶2] **ANSWER-IDENTICAL.** Denying or forcing the axis does not change what the emitted matcher answers for any subject: the span, every capture slot, and the failure surface (no-match, or a give-up and which one) are identical between the two builds under the default budgets. It changes how the answer is found, never the answer. Where an axis can move the give-up surface under a caller-tuned budget, its section says so and in which direction. Most axes are in this class.
-- <a id="s1-p3"></a>[1¶3] **ENGINE-SELECTING.** Denying the axis leaves a DFA-excluding construct in the pattern, so a pattern that would compile to the DFA engine compiles to the VM instead, and `--engine=dfa` with the denial refuses. Answers are identical across the axis. §2.8, §2.9 and §2.44 are the engine-selecting denials `rx_info.flags` keeps (§2¶3); §2.32 moves the engine in the same way and is masked.
+- <a id="s1-p3"></a>[1¶3] **ENGINE-SELECTING.** Denying the axis leaves a DFA-excluding construct in the pattern, so a pattern that would compile to the DFA engine compiles to the VM instead, and `--engine=dfa` with the denial refuses. Answers are identical across the axis. §2.9 is the one engine-selecting denial `rx_info.flags` keeps (§2¶3); §2.8 and §2.44 are internal keys with no bit, and §2.32 moves the engine in the same way and is masked.
 - <a id="s1-p4"></a>[1¶4] **CONTRACT.** The axis selects between ruled semantics, and the builds give different answers on one input class on purpose. §2.23 and §2.36.
 - <a id="s1-p5"></a>[1¶5] **RENDERING.** §2.24 alone: it changes the emitted comments and nothing a compiler sees.
 
@@ -95,7 +95,7 @@
 
 <a id="s1-p8"></a>[1¶8] `--tune=N` (§5) is a profile: one option that sets a group of axes from a pinned table. An axis's default in §2 is its value at `--tune=0` (`balanced`), and §5.4 gives its value at the other four positions. The dial changes an axis only where §5.4 has a cell for it.
 
-<a id="s1-p9"></a>[1¶9] An explicit per-axis flag beats the dial wherever a spelling exists. Two kinds of dial cell have no spelling that could override them: a deny-only axis the dial denies has no force twin (`-fno-premul-table` at `−2`), and the `[ART-SIZE]` ladder's two parameters (§2.16) have no CLI spelling at all — the materiality bar is the `limits.def` row `PCREC_SIZE_TERM_BAR` and the threshold is `PCREC_SIZE_TERM_THRESHOLD`, which only a `-D` at pcrec's build moves (`limits.md` §8b).
+<a id="s1-p9"></a>[1¶9] An explicit per-axis flag beats the dial wherever a spelling exists. Two kinds of dial cell have no spelling that could override them: a deny-only axis the dial denies has no force twin (the premultiplied table at `−2`, §2.13), and the `[ART-SIZE]` ladder's two parameters (§2.16) have no CLI spelling at all — the materiality bar is the `limits.def` row `PCREC_SIZE_TERM_BAR` and the threshold is `PCREC_SIZE_TERM_THRESHOLD`, which only a `-D` at pcrec's build moves (`limits.md` §8b).
 
 <a id="s1-p10"></a>[1¶10] Where an axis has both a deny and a force spelling, passing both is not an override. `-fprefilter` with `-fno-prefilter`, `-fprefilter-collapse` with `-fno-prefilter-collapse`, and `-fstartpos-guard=align` with `-fno-startpos-guard` are refused as a pair. `-fcomments` with `-fno-comments` compile, and the deny spelling wins. `-fmemfn-simd` with `-fno-memfn-simd` on the command line is not a pair: the last one wins (`cli.md` §1.24). In the library, where both bits can be set, the deny bit wins.
 
@@ -106,60 +106,60 @@
 
 <a id="s2-p2"></a>[2¶2] `make test-axes` (`tests/axes/run_axes.sh`) enforces every answer-identity promise below: the whole `.rxt` corpus, case by case, under every deny and force spelling `--list-axes` carries and under `--engine=`, compared against the default build. It classifies a documented refusal (§2.3's replication cap, §2.5's forced-prefilter refusal, §2.33's denied-kit size refusal) and a budget boundary moving (a give-up or a per-case timeout on either side) separately from an answer disagreement; `docs/testing.md`, "Answer-identity sweep", says how to read a failure. `-futf-check` is excluded from the identity sweep by name and has its own arm (§2.36).
 
-<a id="s2-p3"></a>[2¶3] **The `rx_info.flags` rule.** Every axis bit `src/core/axes.def` names is masked out of `rx_info.flags`, on every artifact, whether or not the axis could act on it, except the bits in a fixed KEPT set: the three engine-selecting denials `PCREC_NO_ATOMIC_DISCHARGE`, `PCREC_NO_SPLICE_CALLS` and `PCREC_NO_POSS_CTX_FOLLOW` (§2.8, §2.9, §2.44), and the contract bits `PCREC_NO_STARTPOS_GUARD`, `PCREC_FORCE_STARTPOS_ALIGN` and `PCREC_FORCE_UTF_CHECK` (§2.23, §2.36), which are masked only under the `byte` encoding, where they are inert. `PCREC_SIZE_CAP_REFUSE` (`--size-cap=refuse`, `limits.md` §8.4) is not an axis row and is masked too. The mask is derived from the axis table with "masked" as the default (`emit_info_def`, `src/gen/emit_dfa.c`), so a new axis is masked from the day it is added. A masked axis changes no answer, so two artifacts that behave identically do not differ in their reflection surface over it; what the emitter did is recorded in the stamp its section names. `tests/codegen/run_prechecks.sh` section 6b checks every `-f` spelling `--list-axes` carries against this rule.
+<a id="s2-p3"></a>[2¶3] **The `rx_info.flags` rule.** Every axis bit `src/core/axes.def` names is masked out of `rx_info.flags`, on every artifact, whether or not the axis could act on it, except the bits in a fixed KEPT set: the one public engine-selecting denial `PCREC_NO_SPLICE_CALLS` (§2.9; the other two engine-selecting denials, §2.8 and §2.44, are internal keys with no bit), and the contract bits `PCREC_NO_STARTPOS_GUARD`, `PCREC_FORCE_STARTPOS_ALIGN` and `PCREC_FORCE_UTF_CHECK` (§2.23, §2.36), which are masked only under the `byte` encoding, where they are inert. `PCREC_SIZE_CAP_REFUSE` (`--size-cap=refuse`, `limits.md` §8.4) is not an axis row and is masked too. The mask is derived from the axis table with "masked" as the default (`emit_info_def`, `src/gen/emit_dfa.c`), so a new axis is masked from the day it is added. A masked axis changes no answer, so two artifacts that behave identically do not differ in their reflection surface over it; what the emitter did is recorded in the stamp its section names. `tests/codegen/run_prechecks.sh` section 6b checks every `-f` spelling `--list-axes` carries against this rule.
 
 <a id="s2-p4"></a>[2¶4] The axes, in section order:
 
 | § | spelling | bit | default | class | `rx_info.flags` | stamp |
 |---|---|---|---|---|---|---|
-| 2.1 | `-fno-possessify` | 4 | on | answer-identical | masked | `<PREFIX>_VM_STRATS` |
-| 2.2 | `-fno-revdet` | 5 | on | answer-identical | masked | `<PREFIX>_VM_RUNGS` |
-| 2.3 | `-fno-counter` | 6 | on | answer-identical | masked | `<PREFIX>_VM_RUNGS` |
-| 2.4 | `-fno-length-prune` | 7 | on | answer-identical | masked | `<PREFIX>_VM_PRUNES` |
+| 2.1 | test-only lever (possessify) | x6 | on | answer-identical | — | `<PREFIX>_VM_STRATS` |
+| 2.2 | test-only lever (revdet) | x2 | on | answer-identical | — | `<PREFIX>_VM_RUNGS` |
+| 2.3 | test-only lever (counter) | x3 | on | answer-identical | — | `<PREFIX>_VM_RUNGS` |
+| 2.4 | test-only lever (length-prune) | x4 | on | answer-identical | — | `<PREFIX>_VM_PRUNES` |
 | 2.5 | `-fno-prefilter` / `-fprefilter` | 8 / 9 | selected with the engine | answer-identical; the force is do-or-die | masked | `<PREFIX>_VM_PREFILTER` |
 | 2.6 | `-fno-altcls-merge` | 10 | on | answer-identical | masked | `<PREFIX>_ALTCLS_MERGES` |
 | 2.7 | `-fno-altcls-factor` | 11 | on | answer-identical | masked | `<PREFIX>_ALTCLS_FACTORED` |
-| 2.8 | `-fno-atomic-discharge` | 12 | on | engine-selecting | kept | `<PREFIX>_ENGINE` |
+| 2.8 | test-only lever (atomic-discharge) | x7 | on | engine-selecting | — | `<PREFIX>_ENGINE` |
 | 2.9 | `-fno-splice-calls` | 13 | on | engine-selecting | kept | `<PREFIX>_VM_CALL_SPLICED`, `<PREFIX>_VM_CALL_LINKED` |
 | 2.10 | `--unroll=K` | — | `PCREC_DEFAULT_UNROLL_K` | answer-identical | — | `<PREFIX>_UNROLL_K` |
 | 2.11 | `--engine=` | — | `auto` | do-or-die | — | `<PREFIX>_ENGINE`, `<PREFIX>_ENGINE_SEL` |
 | 2.12 | `-fno-tiered-entry` | 14 | on | answer-identical | masked | `<PREFIX>_FAST_FRAMES`, `<PREFIX>_FAST_TRAIL` |
-| 2.13 | `-fno-premul-table` | 15 | on | answer-identical | masked | `<PREFIX>_DFA_TABLE` |
+| 2.13 | test-only lever (premul-table) | x0 | on | answer-identical | — | `<PREFIX>_DFA_TABLE` |
 | 2.14 | `-fno-offset-skip` | 16 | on | answer-identical | masked | `<PREFIX>_DFA_PREFILTER`, `<PREFIX>_DFA_PREFILTER_OFFSETS` |
-| 2.15 | `-fno-anchored-dfa` | 17 | on | answer-identical | masked | `<PREFIX>_DFA_MATCH` |
+| 2.15 | test-only lever (anchored-dfa) | x10 | on | answer-identical | — | `<PREFIX>_DFA_MATCH` |
 | 2.16 | `-fno-size-term` | 18 | on | answer-identical | masked | `<PREFIX>_UNROLL_K_WHY` |
 | 2.17 | `-fno-prefilter-collapse` / `-fprefilter-collapse` | 19 / 20 | neither | answer-identical | masked | `<PREFIX>_VM_PREFILTER_LANG`, `<PREFIX>_VM_PREFILTER_LANG_WHY` |
 | 2.18 | `-fno-scan-edge` | 21 | on | answer-identical | masked | `<PREFIX>_DFA_SCAN_EDGE` |
-| 2.19 | `-fno-start-pinned` | 22 | on | answer-identical | masked | `<PREFIX>_DFA_START` |
-| 2.20 | `-fno-alt-island` | 23 | on | answer-identical | masked | `<PREFIX>_VM_ALT_ISLANDS` |
+| 2.19 | test-only lever (start-pinned) | x11 | on | answer-identical | — | `<PREFIX>_DFA_START` |
+| 2.20 | test-only lever (alt-island) | x1 | on | answer-identical | — | `<PREFIX>_VM_ALT_ISLANDS` |
 | 2.21 | `--vm-entry-shape=N` | — | `0` (auto) | answer-identical | — | `<PREFIX>_VM_ENTRY_SHAPE`, `<PREFIX>_VM_PROGRAM_BYTES` |
-| 2.22 | `-fno-cls-fold` | 24 | on | answer-identical | masked | `<PREFIX>_VM_CLS_FOLDS`, `<PREFIX>_DFA_SCAN_EDGE` |
+| 2.22 | test-only lever (cls-fold) | x17 | on | answer-identical | — | `<PREFIX>_VM_CLS_FOLDS`, `<PREFIX>_DFA_SCAN_EDGE` |
 | 2.23 | `-fno-startpos-guard` / `-fstartpos-guard=align` | 25 / 40 | guarded | contract | kept, masked under `byte` | `<PREFIX>_STARTPOS_GUARD` |
 | 2.24 | `-fno-comments` / `-fcomments` | 26 / 27 | essential comments only | rendering | masked | none |
-| 2.25 | `-fno-vm-anchor-bound` | 28 | on | answer-identical | masked | `<PREFIX>_VM_START` |
-| 2.26 | `-fno-end-window` | 29 | on | answer-identical | masked | `<PREFIX>_END_WINDOW` |
+| 2.25 | test-only lever (vm-anchor-bound) | x15 | on | answer-identical | — | `<PREFIX>_VM_START` |
+| 2.26 | test-only lever (end-window) | x16 | on | answer-identical | — | `<PREFIX>_END_WINDOW` |
 | 2.27 | `-fno-req-byte` | 30 | on | answer-identical | masked | `<PREFIX>_REQ_BYTE` |
 | 2.28 | `-fno-req-run` | 31 | on | answer-identical | masked | `<PREFIX>_REQ_RUN` |
 | 2.29 | (no flag: the pre-check admission) | — | — | — | — | `<PREFIX>_REQ_WHY` |
 | 2.30 | `-fno-run-prefilter` | 32 | on | answer-identical | masked | `<PREFIX>_DFA_PREFILTER` |
 | 2.31 | `-fno-lit-run` | 33 | on | answer-identical | masked | `<PREFIX>_VM_LIT_RUNS` |
-| 2.32 | `-fno-ctx-node` | 35 | on | answer-identical, engine-moving | masked | `<PREFIX>_ENGINE` |
+| 2.32 | test-only lever (ctx-node) | x18 | on | answer-identical, engine-moving | — | `<PREFIX>_ENGINE` |
 | 2.33 | `-fno-cls-kit` | 36 | on | answer-identical | masked | `<PREFIX>_VM_CLS_KIT`, `<PREFIX>_DFA_SCAN_EDGE` |
 | 2.34 | `-fno-cls-pack` | 38 | on | answer-identical | masked | `<PREFIX>_VM_CLS_ATOMS` |
 | 2.35 | `-fno-hyb-reseed` | 37 | on | answer-identical | masked | `<PREFIX>_VM_RESEED` |
 | 2.36 | `-futf-check` | 39 | off | contract | kept, masked under `byte` | `<PREFIX>_UTF_CHECK` |
-| 2.37 | `-fno-view-edge` | 42 | on | answer-identical | masked | `<PREFIX>_DFA_SCAN_EDGE` |
-| 2.38 | `-fno-run-overlap` | 43 | on | answer-identical | masked | `<PREFIX>_RUN_WORDS` |
+| 2.37 | test-only lever (view-edge) | x5 | on | answer-identical | — | `<PREFIX>_DFA_SCAN_EDGE` |
+| 2.38 | test-only lever (run-overlap) | x19 | on | answer-identical | — | `<PREFIX>_RUN_WORDS` |
 | 2.39 | `-fno-req-run-fold` | 44 | on | answer-identical | masked | `<PREFIX>_REQ_RUN` |
-| 2.40 | `-fno-req-set-lead` (RETIRED: an alias of the kit deny `--memfn=no-pres-set-lead`) | 45, reserved | on | answer-identical | cleared by the compile (the alias) | none (the emitted text) |
+| 2.40 | `--memfn=no-pres-set-lead` (RETIRED as a pcrec axis: the kit deny) | 45, free | on | answer-identical | — | none (the emitted text) |
 | 2.41 | `-fno-req-handoff` | 46 | on | answer-identical | masked | `<PREFIX>_REQ_HANDOFF`, `<PREFIX>_DFA_PREFILTER` |
 | 2.42 | `-fno-start-set` | 47 | on | answer-identical | masked | `<PREFIX>_VM_START_SCAN`, `<PREFIX>_DFA_PREFILTER` |
 | 2.43 | `-fno-memfn-simd` / `-fmemfn-simd` | 48 / 49 | off | answer-identical | masked | `<PREFIX>_MEMFN_FORMS` |
-| 2.44 | `-fno-poss-ctx-follow` | 50 | on | engine-selecting | kept | `<PREFIX>_VM_POSS_ARMS` |
-| 2.45 | `-fno-poss-bref-first` | 51 | on | answer-identical | masked | `<PREFIX>_VM_POSS_ARMS` |
+| 2.44 | test-only lever (poss-ctx-follow) | x8 | on | engine-selecting | — | `<PREFIX>_VM_POSS_ARMS` |
+| 2.45 | test-only lever (poss-bref-first) | x9 | on | answer-identical | — | `<PREFIX>_VM_POSS_ARMS` |
 | 2.46 | `-fno-rev-end` | 52 | on | answer-identical | masked | `<PREFIX>_DFA_SCAN` |
-| 2.47 | `-fno-start-width` | 53 | on | answer-identical | masked | `<PREFIX>_DFA_START` |
-| 2.48 | `-fno-start-landing` | 54 | on | answer-identical | masked | `<PREFIX>_DFA_START` |
+| 2.47 | test-only lever (start-width) | x12 | on | answer-identical | — | `<PREFIX>_DFA_START` |
+| 2.48 | test-only lever (start-landing) | x13 | on | answer-identical | — | `<PREFIX>_DFA_START` |
 | 2.51 | `--part-layout=CLASS:V` | — | unset (`auto`) | answer-identical | — | `<PREFIX>_PART_LAYOUT` |
 | 2.52 | `--part-inline-rank=R` | — | unset (`none`) | answer-identical | — | `<PREFIX>_PART_LAYOUT`, `<PREFIX>_PART_LAYOUT_WHY` |
 | 2.53 | `--part-residual=V` | — | unset (`auto`) | answer-identical | — | `<PREFIX>_PART_LAYOUT` |
@@ -169,9 +169,9 @@
 | 2.57 | `-fno-long-lookaround-dfa` | 58 | on | answer-identical, engine-moving | masked | `<PREFIX>_ENGINE` |
 
 <a id="s2-1"></a>
-### 2.1 `-fno-possessify` — `PCREC_NO_POSSESSIFY` (bit 4)
+### 2.1 possessify (internal key x6)
 
-<a id="s2-1-p1"></a>[2.1¶1] **Denies** the possessification rewrite (`src/opt/possessify.c`; design `docs/design/eng_brep_design.md` §2): a quantifier whose loop cannot give back a character the continuation needs is emitted possessive. Default: the rewrite runs. ANSWER-IDENTICAL, masked out of `rx_info.flags`.
+<a id="s2-1-p1"></a>[2.1¶1] **Denies** the possessification rewrite (`src/opt/possessify.c`; design `docs/design/eng_brep_design.md` §2): a quantifier whose loop cannot give back a character the continuation needs is emitted possessive. Default: the rewrite runs. ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it.
 
 <a id="s2-1-p2"></a>[2.1¶2] **The stamp** is the `<PREFIX>_VM_STRATS` bitmask: `PCREC_VM_STRAT_POSSESSIVE` (`0x1`) where some quantifier possessified and `PCREC_VM_STRAT_BACKTRACKING` (`0x2`) where some quantifier kept its backtracking loop (`lib/pcrec.h`'s shared ABI block names the bits; the emitted line carries only the hex value). `.frame_capacity` can grow under the denial, because a backtracking loop needs a resume frame a possessive one does not (`match_api.md` §6¶16).
 
@@ -182,18 +182,18 @@
 <a id="s2-1-p5"></a>[2.1¶5] **Dial:** no cell, GATE 3 (§5.4).
 
 <a id="s2-2"></a>
-### 2.2 `-fno-revdet` — `PCREC_NO_REVDET` (bit 5)
+### 2.2 revdet (internal key x2)
 
-<a id="s2-2-p1"></a>[2.2¶1] **Denies** the REVERSE-DETERMINISTIC cursor rung (`docs/design/backtracking_vm/engine_m4.md` §2.5): a quantifier that would take the rung drops one rung further, to literal replication with frames. Default: the rung runs where it applies. ANSWER-IDENTICAL, masked out of `rx_info.flags`. **The stamp** is the `<PREFIX>_VM_RUNGS` bitmask's `PCREC_VM_RUNG_REVDET` bit.
+<a id="s2-2-p1"></a>[2.2¶1] **Denies** the REVERSE-DETERMINISTIC cursor rung (`docs/design/backtracking_vm/engine_m4.md` §2.5): a quantifier that would take the rung drops one rung further, to literal replication with frames. Default: the rung runs where it applies. ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. **The stamp** is the `<PREFIX>_VM_RUNGS` bitmask's `PCREC_VM_RUNG_REVDET` bit.
 
 <a id="s2-2-p2"></a>[2.2¶2] **Differential:** `tests/rungselect/run_rungdiff.sh`, on the shared driver of §2.1.
 
 <a id="s2-2-p3"></a>[2.2¶3] **Dial:** no cell, GATE 3 (§5.4).
 
 <a id="s2-3"></a>
-### 2.3 `-fno-counter` — `PCREC_NO_COUNTER` (bit 6)
+### 2.3 counter (internal key x3)
 
-<a id="s2-3-p1"></a>[2.3¶1] **Denies** the COUNTER rung (`docs/design/counterk_impl/counterk_design.md`): a bounded repeat that would take it drops to literal replication. Default: the rung runs where it applies, unrolled by `K` (§2.10). ANSWER-IDENTICAL, masked out of `rx_info.flags`. **The stamp** is the `<PREFIX>_VM_RUNGS` bitmask's `PCREC_VM_RUNG_COUNTER` bit.
+<a id="s2-3-p1"></a>[2.3¶1] **Denies** the COUNTER rung (`docs/design/counterk_impl/counterk_design.md`): a bounded repeat that would take it drops to literal replication. Default: the rung runs where it applies, unrolled by `K` (§2.10). ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. **The stamp** is the `<PREFIX>_VM_RUNGS` bitmask's `PCREC_VM_RUNG_COUNTER` bit.
 
 <a id="s2-3-p2"></a>[2.3¶2] **Its denial has a limit.** Literal replication is capped at `PCREC_MAX_VM_REPEAT_COPIES` copies of one repeat's body (`limits.md` §3.3), so a repeat above the cap compiles with the counter rung and is refused under the denial. `make test-axes` records that refusal as this axis's documented limit. Below the cap, the replicated build is the counter rung's only ground truth: no third strategy sits under it.
 
@@ -202,9 +202,9 @@
 <a id="s2-3-p4"></a>[2.3¶4] **Dial:** no cell, NOT A RUNG: the rung is the floor the ladder's other rungs are checked against, not a size or speed lever (§5.4).
 
 <a id="s2-4"></a>
-### 2.4 `-fno-length-prune` — `PCREC_NO_LENGTH_PRUNE` (bit 7)
+### 2.4 length-prune (internal key x4)
 
-<a id="s2-4-p1"></a>[2.4¶1] **Denies** MINIMUM-REMAINING-LENGTH (MRL) pruning (`docs/design/backtracking_vm/k23_impl/k23_design.md`, D51): a bound, emitted on whichever rung a quantifier took, that abandons a loop iteration once the subject left is too short for the rest of the pattern. Default: MRL prunes where a bound is derivable. ANSWER-IDENTICAL, masked out of `rx_info.flags`. It changes no rung, no slot and no capacity, so the denied artifact is the emitter's program without the bounds. **The stamp** is the `<PREFIX>_VM_PRUNES` bitmask (`PCREC_VM_PRUNE_CLAMPED` / `PCREC_VM_PRUNE_UNCLAMPED`), beside `<PREFIX>_VM_PRUNE_CEILING`, the ceiling the bounds are measured against.
+<a id="s2-4-p1"></a>[2.4¶1] **Denies** MINIMUM-REMAINING-LENGTH (MRL) pruning (`docs/design/backtracking_vm/k23_impl/k23_design.md`, D51): a bound, emitted on whichever rung a quantifier took, that abandons a loop iteration once the subject left is too short for the rest of the pattern. Default: MRL prunes where a bound is derivable. ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. It changes no rung, no slot and no capacity, so the denied artifact is the emitter's program without the bounds. **The stamp** is the `<PREFIX>_VM_PRUNES` bitmask (`PCREC_VM_PRUNE_CLAMPED` / `PCREC_VM_PRUNE_UNCLAMPED`), beside `<PREFIX>_VM_PRUNE_CEILING`, the ceiling the bounds are measured against.
 
 <a id="s2-4-p2"></a>[2.4¶2] **Differential:** `tests/mrl/run_mrldiff.sh`, on the shared driver of §2.1, over both engines: the default route's prefilter-windowed ceiling and `--engine=vm`'s subject-end ceiling are different arithmetic, so both run.
 
@@ -255,15 +255,15 @@
 <a id="s2-7-p3"></a>[2.7¶3] **Dial:** no cell: wrong-signed (§5.4).
 
 <a id="s2-8"></a>
-### 2.8 `-fno-atomic-discharge` — `PCREC_NO_ATOMIC_DISCHARGE` (bit 12)
+### 2.8 atomic-discharge (internal key x7)
 
-<a id="s2-8-p1"></a>[2.8¶1] **Denies** the FREE DISCHARGE (`src/opt/atomic.c`; design `docs/design/atomic_groups_design.md` §5.3): deleting an atomic group, or a possessive quantifier's atomic suffix, whose cut the possessify verdict proves is a no-op. Default: the discharge runs where it is provably safe. It is not gated by `-fno-possessify`: an optimization denial does not decide which engine a pattern gets.
+<a id="s2-8-p1"></a>[2.8¶1] **Denies** the FREE DISCHARGE (`src/opt/atomic.c`; design `docs/design/atomic_groups_design.md` §5.3): deleting an atomic group, or a possessive quantifier's atomic suffix, whose cut the possessify verdict proves is a no-op. Default: the discharge runs where it is provably safe. It is not gated by the possessify denial (§2.1): an optimization denial does not decide which engine a pattern gets.
 
-<a id="s2-8-p2"></a>[2.8¶2] ENGINE-SELECTING, KEPT in `rx_info.flags`. An undischarged atomic group is DFA-excluding, so under the denial a pattern that would compile to the DFA compiles to the VM, and `--engine=dfa` with the denial refuses with the construct's diagnostic (`possessive quantifier requires the VM engine, which --engine=dfa excludes`, on `[^"]*+"` with `--no-captures`). No stamp of its own: `<PREFIX>_ENGINE` is the observable consequence.
+<a id="s2-8-p2"></a>[2.8¶2] ENGINE-SELECTING. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. An undischarged atomic group is DFA-excluding, so under the denial a pattern that would compile to the DFA compiles to the VM, and `--engine=dfa` with the denial refuses with the construct's diagnostic (`possessive quantifier requires the VM engine, which --engine=dfa excludes`, on `[^"]*+"` with `--no-captures`). No stamp of its own: `<PREFIX>_ENGINE` is the observable consequence.
 
 <a id="s2-8-p3"></a>[2.8¶3] The discharge asks the possessify verdict, so the arms of §2.44 and §2.45 widen what it discharges: `\w++\b` is discharged and routed to the DFA by default, and denying §2.44 keeps it on the VM.
 
-<a id="s2-8-p4"></a>[2.8¶4] **Differential:** `tests/atomic_groups/run_atomic_diff.sh` §3, pcrec against pcrec with and without the flag, beside that suite's sweeps against libpcre2.
+<a id="s2-8-p4"></a>[2.8¶4] **Differential:** `tests/atomic_groups/run_atomic_diff.sh` §3, pcrec against pcrec with and without the denial, beside that suite's sweeps against libpcre2.
 
 <a id="s2-8-p5"></a>[2.8¶5] **Dial:** no cell, GATE 3 (§5.4).
 
@@ -320,9 +320,9 @@
 <a id="s2-12-p4"></a>[2.12¶4] **Dial:** no cell today; conditional at `−2` and `−1` pending an unmeasured quantity (§5.4).
 
 <a id="s2-13"></a>
-### 2.13 `-fno-premul-table` — `PCREC_NO_PREMUL_TABLE` (bit 15)
+### 2.13 premul-table (internal key x0)
 
-<a id="s2-13-p1"></a>[2.13¶1] **Denies** the PRE-MULTIPLIED transition table. A DFA scan's table normally holds `next_state * classes` rather than `next_state`, so the emitted step is `state = table[state + class]` over 16-bit cells with `65535` for dead; denied, it emits the INDEXED form, `table[state * classes + class]`. The same states, byte classes and transitions are written down differently. Default: pre-multiplied, subject to the bound below. ANSWER-IDENTICAL, masked out of `rx_info.flags`. Deny-only. Design: `docs/design/dfa_engine/premultiplied_dfa_table.md`.
+<a id="s2-13-p1"></a>[2.13¶1] **Denies** the PRE-MULTIPLIED transition table. A DFA scan's table normally holds `next_state * classes` rather than `next_state`, so the emitted step is `state = table[state + class]` over 16-bit cells with `65535` for dead; denied, it emits the INDEXED form, `table[state * classes + class]`. The same states, byte classes and transitions are written down differently. Default: pre-multiplied, subject to the bound below. ANSWER-IDENTICAL. Deny-only, and the denial is NOT a public option (D195): it is an internal key, set by the dial (¶5), by the size-cap ladder (¶4) and by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. Design: `docs/design/dfa_engine/premultiplied_dfa_table.md`.
 
 <a id="s2-13-p2"></a>[2.13¶2] **The bound is not this flag.** The pre-multiplied form is declined per machine, at generation time, when the machine's `states * classes` exceeds 65,535 or an emitted seed cell would be negative: a cell must fit 16 bits and stay distinguishable from the dead sentinel. It is a correctness condition, not a budget, and declining it never refuses a pattern. The forward, reverse and anchored machines decide separately, which is why `"mixed"` exists.
 
@@ -344,15 +344,15 @@
 <a id="s2-14-p4"></a>[2.14¶4] **Dial:** no cell: flat, below the dial's materiality bar (§5.4).
 
 <a id="s2-15"></a>
-### 2.15 `-fno-anchored-dfa` — `PCREC_NO_ANCHORED_DFA` (bit 17)
+### 2.15 anchored-dfa (internal key x10)
 
-<a id="s2-15-p1"></a>[2.15¶1] **Denies** the ANCHORED MACHINE behind `<prefix>_match` and `<prefix>_match_caps` on a DFA artifact. With the axis on, the artifact carries a third machine — the same subset construction over the same NFA, rooted at the pattern's own first state instead of the start-anywhere self-loop — and runs it forward from `ctx->pos`, with no reverse pass and no candidate skip. Denied, those entries run the artifact's unanchored search and reject a match whose start is not `ctx->pos`, and no third machine is built; the landmark walk (§2.54), which runs the anchored machine once at each start it locates, is declined with it. Default: on, subject to the selection below. ANSWER-IDENTICAL (`match_api.md` §3.2; the argument is `docs/design/dfa_engine/anchored_match_unwrapped.md` §3), masked out of `rx_info.flags`. Deny-only.
+<a id="s2-15-p1"></a>[2.15¶1] **Denies** the ANCHORED MACHINE behind `<prefix>_match` and `<prefix>_match_caps` on a DFA artifact. With the axis on, the artifact carries a third machine — the same subset construction over the same NFA, rooted at the pattern's own first state instead of the start-anywhere self-loop — and runs it forward from `ctx->pos`, with no reverse pass and no candidate skip. Denied, those entries run the artifact's unanchored search and reject a match whose start is not `ctx->pos`, and no third machine is built; the landmark walk (§2.54), which runs the anchored machine once at each start it locates, is declined with it. Default: on, subject to the selection below. ANSWER-IDENTICAL (`match_api.md` §3.2; the argument is `docs/design/dfa_engine/anchored_match_unwrapped.md` §3). The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. Deny-only.
 
 <a id="s2-15-p2"></a>[2.15¶2] **The selection is not this flag.** The anchored form needs the one-pass unanchored DFA engine (a `^`- or `\G`-bearing pattern runs on the per-start `attempt` scan and keeps the search-filter form), an artifact that is not the empty engine, and an anchored machine that builds inside the DFA caps (`PCREC_ANCHORED_MAX_STATES`, and the shared caps after the mandatory machines are built). A machine over a cap declines the form; it never refuses a pattern.
 
 <a id="s2-15-p3"></a>[2.15¶3] **The stamp** is `<PREFIX>_DFA_MATCH`, `"unwrapped"`, `"search-filter"` or, on the empty engine, `"nomatch"` (`<prefix>_match` returns no match without a scan), mirrored at run time by `rx_info.match_form` (§3). On `^foo` the selection declines without the flag (`RX_DFA_SCAN "attempt"`, `RX_DFA_MATCH "search-filter"`). Denying it can also move `<PREFIX>_DFA_SCAN` off `"landmark-walk"` (§2.54).
 
-<a id="s2-15-p4"></a>[2.15¶4] **pcrec may set this axis itself on a size-cap refusal.** The anchored machine is optional, but its bytes count toward the emitted-size caps. On a size-cap refusal with the machine present, the ladder's `drop-anchored` rung (`limits.md` §8.4) drops it and re-emits; the artifact is the one this flag produces plus `<PREFIX>_ENGINE_SEL "size-cap-retry"`, which tells "pcrec dropped it to fit" apart from "the caller passed the flag" (`"selected"`). It is asked after the `drop-landmark-walk` rung (§2.54¶5), which keeps the machine. If the cap still refuses, §2.13's `drop-premul` rung follows; an artifact whose retry fired both reads `RX_DFA_MATCH "search-filter"` and `RX_DFA_TABLE` off `"premultiplied"`. Passing the flag still denies the machine unconditionally. The rung is skipped where the drop would add a machine (`limits.md` §8.4¶2a).
+<a id="s2-15-p4"></a>[2.15¶4] **pcrec may set this axis itself on a size-cap refusal.** The anchored machine is optional, but its bytes count toward the emitted-size caps. On a size-cap refusal with the machine present, the ladder's `drop-anchored` rung (`limits.md` §8.4) drops it and re-emits; the artifact is the one this flag produces plus `<PREFIX>_ENGINE_SEL "size-cap-retry"`, which tells "pcrec dropped it to fit" apart from "the caller denied it" (`"selected"`). It is asked after the `drop-landmark-walk` rung (§2.54¶5), which keeps the machine. If the cap still refuses, §2.13's `drop-premul` rung follows; an artifact whose retry fired both reads `RX_DFA_MATCH "search-filter"` and `RX_DFA_TABLE` off `"premultiplied"`. The denial still removes the machine unconditionally. The rung is skipped where the drop would add a machine (`limits.md` §8.4¶2a).
 
 <a id="s2-15-p5"></a>[2.15¶5] **Dial:** no cell, deliberately excluded from `−2` pending its own measurement (§5.4).
 
@@ -469,7 +469,7 @@ for (;;) {
 | `scan-edge` | `scan-edge`, `table-walk` | per state: does this state emit an edge? This flag removes the first candidate. |
 | `scan-body` | `range`, `fold`, `kit`, `bitmap` | per edge: which run test does the edge use? Not this flag's: the class-form table's (below). |
 
-<a id="s2-18-p7"></a>[2.18¶7] **The run test is the class-form table's answer.** A scan edge asks `src/gen/clskit.c`'s class-form table (§2.33, §5.4's λ row) for its class's form at the artifact's `--tune` position and at the SCAN site, and writes the answer through the emitters a VM class read uses. The byte rows give `range` (one interval, a compare against immediates), `fold` (an ASCII case pair, `(b | 0x20) == x`, at `−2`/`−1` only), `kit` (the class's kit matcher, at `−2`/`−1` only and only where it is smaller than the edge's table) or a table read — the table selection's `scan-table` row, one 256-byte table per edge. `-fno-cls-fold` denies the fold and `-fno-cls-kit` the kit, here as on the VM (§2.22, §2.33). At the default positions a fold pair on a scan edge is a table.
+<a id="s2-18-p7"></a>[2.18¶7] **The run test is the class-form table's answer.** A scan edge asks `src/gen/clskit.c`'s class-form table (§2.33, §5.4's λ row) for its class's form at the artifact's `--tune` position and at the SCAN site, and writes the answer through the emitters a VM class read uses. The byte rows give `range` (one interval, a compare against immediates), `fold` (an ASCII case pair, `(b | 0x20) == x`, at `−2`/`−1` only), `kit` (the class's kit matcher, at `−2`/`−1` only and only where it is smaller than the edge's table) or a table read — the table selection's `scan-table` row, one 256-byte table per edge. the cls-fold denial (§2.22) removes the fold and `-fno-cls-kit` the kit, here as on the VM (§2.22, §2.33). At the default positions a fold pair on a scan edge is a table.
 
 <a id="s2-18-p8"></a>[2.18¶8] **The stamp** is `<PREFIX>_DFA_SCAN_EDGE` (§3): `"range"`, `"fold"`, `"kit"` or `"bitmap"` when every edge the artifact carries took that form, `"mixed"` when its edges took more than one, `"none"` when it carries none. A VM hybrid that inlines a DFA scan carries it too.
 
@@ -478,7 +478,7 @@ for (;;) {
 <a id="s2-18-p10"></a>[2.18¶10] **Dial:** no cell: flat (§5.4).
 
 <a id="s2-19"></a>
-### 2.19 `-fno-start-pinned` — `PCREC_NO_START_PINNED` (bit 22)
+### 2.19 start-pinned (internal key x11)
 
 <a id="s2-19-p1"></a>[2.19¶1] **Denies** the PINNED START, axis `search-start` in `--list-axes`. A DFA search runs two scans: the forward one finds where a match ends, and a backwards one over an independently built REVERSE machine finds where that match began. When the forward machine's start state accepts unconditionally — at every position, under every position view and in every class context — a match exists wherever the search begins, accept pruning (D3) has removed the start-anywhere self-loop from every accepting closure, and every accept the forward loop records belongs to a thread that began at `search_from`. The backwards scan would then end at exactly `search_from`, so the pinned form returns it without one, and the reverse machine is not emitted at all (no tables, no accessors, no reverse loop):
 
@@ -489,7 +489,7 @@ if (capture_spans) { capture_spans[0][0] = (ptrdiff_t)search_from;
 return 1;
 ```
 
-<a id="s2-19-p2"></a>[2.19¶2] `[a-z]{0,4096}`, `a*`, `.*` and `\w*` take it; `abc`, `[a-z]{4096,}` and `(?m)a*$` do not. Default: on. ANSWER-IDENTICAL, masked out of `rx_info.flags`. Deny-only; a machine the predicate declines emits the reverse pass, a selection outcome and never a refusal. Design: `docs/design/opt5_step2_twopass.md`.
+<a id="s2-19-p2"></a>[2.19¶2] `[a-z]{0,4096}`, `a*`, `.*` and `\w*` take it; `abc`, `[a-z]{4096,}` and `(?m)a*$` do not. Default: on. ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. Deny-only; a machine the predicate declines emits the reverse pass, a selection outcome and never a refusal. Design: `docs/design/opt5_step2_twopass.md`.
 
 <a id="s2-19-p3"></a>[2.19¶3] **The `last_accept_position == (size_t)-1` gate is load-bearing.** A search at `startpos > 0` on a machine whose start state depends on a context byte can begin with no live closure; it records no accept, and "no match begins here" is the correct answer. The compiler also declines the pinned form on any machine with a dead seed state.
 
@@ -504,9 +504,9 @@ return 1;
 <a id="s2-19-p8"></a>[2.19¶8] **The axis `search-start` has four rows, first match**: `pinned` (the start is `search_from`), `end-minus-width` (§2.47), `landing` (§2.48), and the reverse pass, which no flag denies. Each deny removes its row and the walk falls to the next; where both §2.47 and §2.48 apply only the two flags together reach the reverse pass, and only the three together reach it from a `pinned` artifact whose width is 0.
 
 <a id="s2-20"></a>
-### 2.20 `-fno-alt-island` — `PCREC_NO_ALT_ISLAND` (bit 23)
+### 2.20 alt-island (internal key x1)
 
-<a id="s2-20-p1"></a>[2.20¶1] **Denies** the ALTERNATION ISLAND, axis `alt-island` in `--list-axes`. Without it, `src/gen/emit_vm.c` lowers an N-way alternation as a chain: one resume frame per untried branch, each branch its own run of byte tests, so matching the last of N branches costs N − 1 push/fail/pop round trips. The island replaces that with a TRIE over the alternatives' literal bytes: a byte compare at a node with one child, a `switch` on the subject byte at a node with several, and one try site per node where an alternative ends. Default: on. ANSWER-IDENTICAL, masked out of `rx_info.flags`. Deny-only. VM route only: the DFA determinizes the same trie on its own, so no DFA artifact carries the stamp.
+<a id="s2-20-p1"></a>[2.20¶1] **Denies** the ALTERNATION ISLAND, axis `alt-island` in `--list-axes`. Without it, `src/gen/emit_vm.c` lowers an N-way alternation as a chain: one resume frame per untried branch, each branch its own run of byte tests, so matching the last of N branches costs N − 1 push/fail/pop round trips. The island replaces that with a TRIE over the alternatives' literal bytes: a byte compare at a node with one child, a `switch` on the subject byte at a node with several, and one try site per node where an alternative ends. Default: on. ANSWER-IDENTICAL; the denial is NOT a public option (D195) but an internal key, set by the size-cap ladder's rung 6 (`limits.md` §8.4) and by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell), so `rx_info.flags` never carries it. Deny-only. VM route only: the DFA determinizes the same trie on its own, so no DFA artifact carries the stamp.
 
 <a id="s2-20-p2"></a>[2.20¶2] **What it applies to.** The island is built when the alternation's whole subtree matches a FINITE set of literal byte strings — every element a byte class, read as its member bytes (a class of `k` members is `k` one-byte words, a literal the one-member case), every combination enumerable within the island's budgets (`VM_ISL_MAX_WORDS`, `VM_ISL_MAX_BYTES`, `VM_ISL_MAX_DEPTH`). A `utf8` wide class is read as its code-point SET: the boxes of its canonical UTF-8 split (before §2.6's merge), each read member by member, so its words are the members' encodings in ascending code point. The predicate is over the language, not the branch list, so it does not depend on how far §2.7's factoring got. Each of these declines, and the alternation keeps the chain:
 
@@ -554,9 +554,9 @@ return 1;
 <a id="s2-21-p7"></a>[2.21¶7] **Dial:** the term, never a value of `N`: `4,096` at `0`, `8,192` at `+1` and `+2` (§5.4). An explicit `--vm-entry-shape=N` overrides whatever the dial set.
 
 <a id="s2-22"></a>
-### 2.22 `-fno-cls-fold` — `PCREC_NO_CLS_FOLD` (bit 24)
+### 2.22 cls-fold (internal key x17)
 
-<a id="s2-22-p1"></a>[2.22¶1] **Denies** the FOLD COMPARE for an ASCII case pair, axis `cls-fold` in `--list-axes`. D23 folds a caseless letter into a two-member class at parse time (`(?i)a` is `{'A','a'}`). An ASCII fold pair — two letters differing only in bit `0x20` — is tested as `(byte | 0x20) == lower`, one or-mask and one compare, and its class table is not emitted. The rows are the class-form table's `byte-fold` (at `−2`/`−1`, both sites) and `byte-fold-default` (at `0`/`+1`/`+2`, the VM site only), both denied by this flag (`src/gen/clskit.c`, predicate `is_ascii_fold_pair`). Default: on. ANSWER-IDENTICAL, masked out of `rx_info.flags`. Deny-only.
+<a id="s2-22-p1"></a>[2.22¶1] **Denies** the FOLD COMPARE for an ASCII case pair, axis `cls-fold` in `--list-axes`. D23 folds a caseless letter into a two-member class at parse time (`(?i)a` is `{'A','a'}`). An ASCII fold pair — two letters differing only in bit `0x20` — is tested as `(byte | 0x20) == lower`, one or-mask and one compare, and its class table is not emitted. The rows are the class-form table's `byte-fold` (at `−2`/`−1`, both sites) and `byte-fold-default` (at `0`/`+1`/`+2`, the VM site only), both denied by this axis (`src/gen/clskit.c`, predicate `is_ascii_fold_pair`). Default: on. ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. Deny-only.
 
 <a id="s2-22-p2"></a>[2.22¶2] **Where it reaches.** A VM program's class reads at every position, and a DFA scan edge's run test at `−2`/`−1`. At the default positions a scan edge's fold pair keeps its 256-byte table, so no DFA artifact moves under the flag there. The DFA's byte-class partition never reads the class-form table. Denied, the class falls to the next byte row: its table at `0`/`+1`/`+2`, and at `−2`/`−1` its kit matcher where that is smaller (§2.33).
 
@@ -629,9 +629,9 @@ return 1;
 <a id="s2-24-p8"></a>[2.24¶8] **Where the gate is.** One render-time decision in the emission kit (`pcrec_sb_cmt_open` / `pcrec_sb_cmt_close`, `src/core/sb.c`; D108): the emitters emit every comment event, and the buffer decides whether the text is written, so no comment is ever half-removed.
 
 <a id="s2-25"></a>
-### 2.25 `-fno-vm-anchor-bound` — `PCREC_NO_VM_ANCHOR_BOUND` (bit 28)
+### 2.25 vm-anchor-bound (internal key x15)
 
-<a id="s2-25-p1"></a>[2.25¶1] **Denies** the VM's attempt-loop START BOUND. A pattern whose every alternative begins with `^` (outside multiline) or `\A` can match only at absolute offset 0; one whose every alternative begins with `\G` can match only at `search_from`. Either way at most one start can match, and with the axis on a VM artifact's attempt loop stops after it (`const size_t attempt_max = search_from;`, read by the loop's existing continue test in place of `subject_length`). Every other VM artifact and every DFA artifact is byte-identical under the flag. Default: on. ANSWER-IDENTICAL: every attempt the bound removes is one that would have run and failed. Masked out of `rx_info.flags`.
+<a id="s2-25-p1"></a>[2.25¶1] **Denies** the VM's attempt-loop START BOUND. A pattern whose every alternative begins with `^` (outside multiline) or `\A` can match only at absolute offset 0; one whose every alternative begins with `\G` can match only at `search_from`. Either way at most one start can match, and with the axis on a VM artifact's attempt loop stops after it (`const size_t attempt_max = search_from;`, read by the loop's existing continue test in place of `subject_length`). Every other VM artifact and every DFA artifact is byte-identical under the flag. Default: on. ANSWER-IDENTICAL: every attempt the bound removes is one that would have run and failed. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it.
 
 <a id="s2-25-p2"></a>[2.25¶2] **Where the fact comes from.** One predicate, `pcrec_start_anchor` (`src/facts/startanch.c`), over the lowered AST above either engine. The DFA route keeps its own tighter derivation for its own loop and asserts that this one does not disagree in the unsound direction.
 
@@ -641,9 +641,9 @@ return 1;
 A fact deny: the start-anchor fact reads `unanchored` for every consumer at once — the VM's attempt-loop bound and `<PREFIX>_VM_START`, the DFA route's agreement assertion, the pre-check admission's VM one-attempt arm (§2.29: a denied anchor never admits `"one-attempt"` on a VM route), and the hybrid re-seed table's `anchored` row (§2.35).
 
 <a id="s2-26"></a>
-### 2.26 `-fno-end-window` — `PCREC_NO_END_WINDOW` (bit 29)
+### 2.26 end-window (internal key x16)
 
-<a id="s2-26-p1"></a>[2.26¶1] **Denies** the END-ANCHOR START WINDOW. When every alternative of a pattern ends in `$`, `\Z` or `\z` outside multiline, every match ends at the subject's end (or one byte before it, under `$`/`\Z`'s final-newline allowance). If the pattern's maximum width is also finite, every match begins within `maxw + eps` bytes of the end, and a search starts its scan there instead of at `search_from`. Both engines emit the clamp from the same fact through one emitter. Default: on. Masked out of `rx_info.flags`.
+<a id="s2-26-p1"></a>[2.26¶1] **Denies** the END-ANCHOR START WINDOW. When every alternative of a pattern ends in `$`, `\Z` or `\z` outside multiline, every match ends at the subject's end (or one byte before it, under `$`/`\Z`'s final-newline allowance). If the pattern's maximum width is also finite, every match begins within `maxw + eps` bytes of the end, and a search starts its scan there instead of at `search_from`. Both engines emit the clamp from the same fact through one emitter. Default: on. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it.
 
 <a id="s2-26-p2"></a>[2.26¶2] **Where the fact comes from.** `pcrec_end_window` (`src/facts/endwin.c`), one walk over the lowered AST. It answers "no window" — never a guess — when the maximum width is unbounded; when the encoding has positions that are not character boundaries (a computed offset could land inside a character); when the pattern contains `\G` anywhere (its truth depends on the `search_from` the clamp moves); and on a multiline `$`.
 
@@ -693,7 +693,7 @@ A fact deny over the run: every consumer sees no run — the run pre-check and `
 <a id="s2-29"></a>
 ### 2.29 The pre-checks' ADMISSION — `<PREFIX>_REQ_WHY`, the `req-admit` table
 
-<a id="s2-29-p1"></a>[2.29¶1] Not an axis with a flag of its own: the rule that decides whether §2.27's and §2.28's pre-check is emitted at all, and in which shape. It is stated here because its outcome is caller-observable — one stamp, and the presence of a `memchr` in the artifact. It is a first-match table of six rows, listed by `--list-axes` as axis `req-admit` (the presence rows of the start table `cand_rows[]`), in this order: `none`, `one-attempt`, `dominated`, `untestable`, `set-leads`, `emitted`. The first row whose predicate holds decides. No row carries a pcrec deny bit: since R17-b′ B3b (`docs/design/memfn/r17b_prime.md` §1.4) the PRESENCE decisions are the memfn kit's routed PRES rows, read by these rows through the kit's presence links (`registry.md` §6¶8a): `dominated`'s G1 half is the kit's P2 (deny `--memfn=no-fd-pres-g1`), `set-leads` is its P4 (deny `--memfn=no-pres-set-lead`, the retired `-fno-req-set-lead`, §2.40), and WHICH spans an emitted pre-check tests (§2.27's byte, §2.28's run, ¶3's whole set and ¶4's verified extent of the run) is its P0, P3 and P9 (P3's deny `--memfn=no-fd-pres-pick` tests every member and the whole run on every route). `none`, `one-attempt` and `dominated`'s LOCATE half stay pcrec's: they WITHHOLD presence (no span reaches the kit, Q-WR-4). The `--list-axes` rows (`req-admit`) are this table's, as before; their `applies` text names the kit row each reads, and the kit's three denies are listed in its `memfn` section. A second table, `req-use` (§2.41), decides what the body does with an emitted run pre-check's answer and calls this one.
+<a id="s2-29-p1"></a>[2.29¶1] Not an axis with a flag of its own: the rule that decides whether §2.27's and §2.28's pre-check is emitted at all, and in which shape. It is stated here because its outcome is caller-observable — one stamp, and the presence of a `memchr` in the artifact. It is a first-match table of six rows, listed by `--list-axes` as axis `req-admit` (the presence rows of the start table `cand_rows[]`), in this order: `none`, `one-attempt`, `dominated`, `untestable`, `set-leads`, `emitted`. The first row whose predicate holds decides. No row carries a pcrec deny bit: since R17-b′ B3b (`docs/design/memfn/r17b_prime.md` §1.4) the PRESENCE decisions are the memfn kit's routed PRES rows, read by these rows through the kit's presence links (`registry.md` §6¶8a): `dominated`'s G1 half is the kit's P2 (deny `--memfn=no-fd-pres-g1`), `set-leads` is its P4 (deny `--memfn=no-pres-set-lead`, §2.40), and WHICH spans an emitted pre-check tests (§2.27's byte, §2.28's run, ¶3's whole set and ¶4's verified extent of the run) is its P0, P3 and P9 (P3's deny `--memfn=no-fd-pres-pick` tests every member and the whole run on every route). `none`, `one-attempt` and `dominated`'s LOCATE half stay pcrec's: they WITHHOLD presence (no span reaches the kit, Q-WR-4). The `--list-axes` rows (`req-admit`) are this table's, as before; their `applies` text names the kit row each reads, and the kit's three denies are listed in its `memfn` section. A second table, `req-use` (§2.41), decides what the body does with an emitted run pre-check's answer and calls this one.
 
 <a id="s2-29-p2"></a>[2.29¶2] **`one-attempt`: not in front of an exit that is already cheaper.** Where the artifact's search route tries exactly one start position, linearly, a whole-window pass only adds work. On the DFA side the route is one attempt when every interior start state is dead (`^`-anchored, or `\G`-anchored); on the VM side when `<PREFIX>_VM_START` is `"anchored"` or `"gstart"` AND the attempt is linear by a fact the artifact states: an exact-language hybrid DFA runs in front (`<PREFIX>_VM_PREFILTER "hybrid"` with `<PREFIX>_VM_PREFILTER_LANG "exact"`), or the program is frameless (`<PREFIX>_VM_FRAMELESS 1`). A framed one-attempt VM program with no prefilter or a collapsed one can backtrack exponentially before failing — `^([a-zA-Z0-9._%+-]+)+@` under `--engine=vm` on a long class run with no `@` returns `PCREC_ERR_STEPS` without the check — so there the pre-check is a no-match proof that bounds the call, and it is emitted.
 
@@ -747,19 +747,19 @@ A fact deny over the run: every consumer sees no run — the run pre-check and `
 <a id="s2-31-p5"></a>[2.31¶5] **The stamp** is `<PREFIX>_VM_LIT_RUNS`, the number of run compares the program writes; `0` on every VM artifact that writes none and under the flag. Denied, the program is the per-byte chain, byte for byte apart from that stamp line.
 
 <a id="s2-32"></a>
-### 2.32 `-fno-ctx-node` — `PCREC_NO_CTX_NODE` (bit 35)
+### 2.32 ctx-node (internal key x18)
 
 <a id="s2-32-p1"></a>[2.32¶1] **Denies** the CONTEXT NODE for a one-character lookaround, axis `ctx-node`. The lowering is a first-match table of three rows, read live off `src/parse/ctxnode.c`'s `pcrec_look_rows` by `--list-axes` (design `docs/design/ucp_design.md` §0.1, §2.2):
 
 | # | row | deny | applies | action |
 |---|---|---|---|---|
-| 1 | `ctx-node` | `-fno-ctx-node` | the body is capture-free and assertion-free, its language is a set of single characters, and every member is one byte of the encoding | the context node: `(?<=C)`, `(?<!C)`, `(?=C)`, `(?!C)` (and the non-atomic and alpha spellings) read "is the previous / next character in `C`" |
-| 2 | `product` | `-fno-long-lookaround-dfa` (§2.57) | the body is capture-free, assertion-free, cut-free and reference-free, with every repeat bounded; a body row 1 admits takes row 1 first unless `-fno-ctx-node` denies it; `-fprefilter` also removes the row | the lookaround (and the non-atomic and alpha spellings, as in row 1: `(?*abc)z`, `(?<*ab)z` and `(*plb:(?:ab\|cd))x` compile to the DFA as `(?=` does) hosted as a checker product on the DFA (`docs/design/checkers/checkers.md`): the row's engines are the DFA (the product machine) and the VM (inline code), and a compile selects the DFA unless another construct excludes it. A capture group a match can set, a recursion or a call the compiler does not splice is such a construct by its own rule, unchanged by the row (`^(?!)(?<g>a\|ab)\|^(?&g)c$` stays `"vm"`, its WHY the capture group at offset 5; a spliced call does not exclude it: `(?(DEFINE)(?<d>x))(?<=ab)(?&d)` compiles to the DFA); a repeat's own decline keeps its stamp (`(?=a)*+` under `-fno-ctx-node`: `"vm"`, `declined-nullable-default`). Two shapes exclude it beyond the other rows of the selection: a pattern that routes to the attempt form (a start anchor `^`, `\A`, `\G` outside every lookaround body) beside a product LOOKBEHIND selects the VM, naming the earliest node the DFA excludes, the product lookbehind itself when no earlier one does (`(?<=...) at pattern offset N`; `--engine=dfa` refuses with `(?<=...) requires the VM engine, which --engine=dfa excludes`). A lookaround the row hosts is never itself named as a reason: `(?<=foo)\Kbar` names `\K` (offset 8), in `RX_ENGINE_WHY` and in `--engine=dfa`'s refusal alike; and a product lookaround beside a word boundary over the Unicode word set (`-e utf8 --ucp`) is refused (`a lookaround beside a word boundary over the Unicode word set is not supported yet; restrict the word set with (?aW)`). The DFA hosts such a compile within TWO bounds (`limits.md` §3.3.4a): the cells budget, which the sum over the hosted lookarounds of their shortest match in bytes plus one must not cross before any machine is built, and which the cells the compile's machines intern must not cross while they are built; and every other DFA or emitted-size limit. Crossing either DECLINES the lookaround DFA: the compile ships as under `-fno-long-lookaround-dfa`, stamped `declined-lookaround-dfa` (`match_api.md` §6.3.3) |
+| 1 | `ctx-node` | the ctx-node denial (test-only lever) | the body is capture-free and assertion-free, its language is a set of single characters, and every member is one byte of the encoding | the context node: `(?<=C)`, `(?<!C)`, `(?=C)`, `(?!C)` (and the non-atomic and alpha spellings) read "is the previous / next character in `C`" |
+| 2 | `product` | `-fno-long-lookaround-dfa` (§2.57) | the body is capture-free, assertion-free, cut-free and reference-free, with every repeat bounded; a body row 1 admits takes row 1 first unless the ctx-node denial removes it; `-fprefilter` also removes the row | the lookaround (and the non-atomic and alpha spellings, as in row 1: `(?*abc)z`, `(?<*ab)z` and `(*plb:(?:ab\|cd))x` compile to the DFA as `(?=` does) hosted as a checker product on the DFA (`docs/design/checkers/checkers.md`): the row's engines are the DFA (the product machine) and the VM (inline code), and a compile selects the DFA unless another construct excludes it. A capture group a match can set, a recursion or a call the compiler does not splice is such a construct by its own rule, unchanged by the row (`^(?!)(?<g>a\|ab)\|^(?&g)c$` stays `"vm"`, its WHY the capture group at offset 5; a spliced call does not exclude it: `(?(DEFINE)(?<d>x))(?<=ab)(?&d)` compiles to the DFA); a repeat's own decline keeps its stamp (`(?=a)*+` under the ctx-node denial: `"vm"`, `declined-nullable-default`). Two shapes exclude it beyond the other rows of the selection: a pattern that routes to the attempt form (a start anchor `^`, `\A`, `\G` outside every lookaround body) beside a product LOOKBEHIND selects the VM, naming the earliest node the DFA excludes, the product lookbehind itself when no earlier one does (`(?<=...) at pattern offset N`; `--engine=dfa` refuses with `(?<=...) requires the VM engine, which --engine=dfa excludes`). A lookaround the row hosts is never itself named as a reason: `(?<=foo)\Kbar` names `\K` (offset 8), in `RX_ENGINE_WHY` and in `--engine=dfa`'s refusal alike; and a product lookaround beside a word boundary over the Unicode word set (`-e utf8 --ucp`) is refused (`a lookaround beside a word boundary over the Unicode word set is not supported yet; restrict the word set with (?aW)`). The DFA hosts such a compile within TWO bounds (`limits.md` §3.3.4a): the cells budget, which the sum over the hosted lookarounds of their shortest match in bytes plus one must not cross before any machine is built, and which the cells the compile's machines intern must not cross while they are built; and every other DFA or emitted-size limit. Crossing either DECLINES the lookaround DFA: the compile ships as under `-fno-long-lookaround-dfa`, stamped `declined-lookaround-dfa` (`match_api.md` §6.3.3) |
 | 3 | `lookaround` | — | always | the lookaround's VM sub-match |
 
-<a id="s2-32-p2"></a>[2.32¶2] The predicate is over the language, not the spelling: `(?<=a|b)` and `(?<=[ab])` are the same node, and `(?=a?)`, `(?<=ab)`, `(?<=(a))` are not. The context node is what `\b`/`\B` are: the DFA carries it on its class axis (a per-machine list of context sets, whose atoms index every per-state view) and the VM tests it as one guarded byte read. `\b` and `\B` build the node directly and are not affected by the flag. Under `-e utf8` every member must be ASCII: a non-ASCII member is not readable byte-wise (`(?<=[^a])a` on `80 61` would read the stray continuation byte as in `[^a]`), so such a set takes row 2, as does any one-character body under `-fno-ctx-node`. Row 2 does not apply under its deny `-fno-long-lookaround-dfa` (§2.57) or under `-fprefilter` (§2.5), where the walk passes it as if denied and the table answers as the two rows around it. Default: on.
+<a id="s2-32-p2"></a>[2.32¶2] The predicate is over the language, not the spelling: `(?<=a|b)` and `(?<=[ab])` are the same node, and `(?=a?)`, `(?<=ab)`, `(?<=(a))` are not. The context node is what `\b`/`\B` are: the DFA carries it on its class axis (a per-machine list of context sets, whose atoms index every per-state view) and the VM tests it as one guarded byte read. `\b` and `\B` build the node directly and are not affected by the flag. Under `-e utf8` every member must be ASCII: a non-ASCII member is not readable byte-wise (`(?<=[^a])a` on `80 61` would read the stray continuation byte as in `[^a]`), so such a set takes row 2, as does any one-character body under the ctx-node denial. Row 2 does not apply under its deny `-fno-long-lookaround-dfa` (§2.57) or under `-fprefilter` (§2.5), where the walk passes it as if denied and the table answers as the two rows around it. Default: on.
 
-<a id="s2-32-p3"></a>[2.32¶3] ANSWER-IDENTICAL, and ENGINE-MOVING without being kept in `rx_info.flags`. Under the denial a one-character lookaround takes row 2, the checker product on the DFA, so a pattern whose only DFA-excluding construct is such a lookaround still compiles to the DFA; it reaches the VM only where row 2 does not take it as well (its deny `-fno-long-lookaround-dfa`, `-fprefilter`, or a body outside row 2's `applies` cell) or excludes it ([¶1](#s2-32-p1) row 2: a product lookbehind in the attempt form, `^a(?<=a)b` with `-fno-ctx-node` is `"vm"`), and `--engine=dfa` then refuses (`(?<=...) requires the VM engine, which --engine=dfa excludes`, on `(?<=a)b` with `--features lookaround -fno-ctx-node -fno-long-lookaround-dfa`); beside a word boundary over the Unicode word set (`-e utf8 --ucp`) the compile is refused by row 2's island exclusion. The bit is masked: an artifact built under the flag reports the same `.flags` as one built without it, and `<PREFIX>_ENGINE` is the observable consequence only where row 2 does not take the lookaround: `(?<=a)b` is `"dfa"` under the denial alone and `"vm"` under the denial with `-fno-long-lookaround-dfa`. No stamp of its own.
+<a id="s2-32-p3"></a>[2.32¶3] ANSWER-IDENTICAL, and ENGINE-MOVING without being kept in `rx_info.flags`. Under the denial a one-character lookaround takes row 2, the checker product on the DFA, so a pattern whose only DFA-excluding construct is such a lookaround still compiles to the DFA; it reaches the VM only where row 2 does not take it as well (its deny `-fno-long-lookaround-dfa`, `-fprefilter`, or a body outside row 2's `applies` cell) or excludes it ([¶1](#s2-32-p1) row 2: a product lookbehind in the attempt form, `^a(?<=a)b` with the ctx-node denial is `"vm"`), and `--engine=dfa` then refuses (`(?<=...) requires the VM engine, which --engine=dfa excludes`, on `(?<=a)b` with `--features lookaround -fno-long-lookaround-dfa` and the ctx-node denial); beside a word boundary over the Unicode word set (`-e utf8 --ucp`) the compile is refused by row 2's island exclusion. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. So an artifact built under it reports the same `.flags` as one built without it, and `<PREFIX>_ENGINE` is the observable consequence only where row 2 does not take the lookaround: `(?<=a)b` is `"dfa"` under the denial alone and `"vm"` under the denial with `-fno-long-lookaround-dfa`. No stamp of its own.
 
 <a id="s2-32-p4"></a>[2.32¶4] A DFA machine carries at most `PCREC_MAX_CTX_SETS` distinct context sets and `PCREC_MAX_CTX_ATOMS` atoms (`limits.md` §3.9); over either, the DFA is declined as for a state-cap overflow (§2.11). `tests/ucp/run_ctxnode_tests.sh` runs the context-node corpus both ways.
 
@@ -806,7 +806,7 @@ A fact deny over the run: every consumer sees no run — the run pre-check and `
 |---|---|---|---|---|
 | 1 | `exact` | — | the prefilter's language is the pattern's own (no cut, no lookaround, no collapse) | the fixed retry: re-seed where an MRL clamp exists (§2.4), else step. A failed attempt at an answer does not arise |
 | 2 | `clamped` | — | an MRL clamp exists | the fixed retry, which already re-seeds after every failed attempt; a step block would add attempts that retry skips, so an answer could become a give-up |
-| 3 | `anchored` | — | the pattern is start-anchored (the `start_anchor` fact, `<PREFIX>_VM_START`, §2.25) | the fixed retry: the attempt loop's bound returns after the first failed attempt, so no retry runs. `-fno-vm-anchor-bound` empties the fact and the row together |
+| 3 | `anchored` | — | the pattern is start-anchored (the `start_anchor` fact, `<PREFIX>_VM_START`, §2.25) | the fixed retry: the attempt loop's bound returns after the first failed attempt, so no retry runs. the vm-anchor-bound denial (§2.25) empties the fact and the row together |
 | 4 | `adaptive-dense` | `-fno-hyb-reseed` | the compile's byte-rate puts the candidate scan's byte set at a mean gap under the crossover below (under `-e byte` with no `--analysis`, the built-in `default` analysis, so a single common byte such as a space qualifies); where no byte-rate applies the rate is the set's cardinality, so a single byte never qualifies and a wide class can | ADAPTIVE, starting inside an armed step block |
 | 5 | `adaptive` | `-fno-hyb-reseed` | always | ADAPTIVE, starting with a short step budget |
 | 6 | `fixed` | — | always | the fixed retry |
@@ -842,17 +842,17 @@ A fact deny over the run: every consumer sees no run — the run pre-check and `
 <a id="s2-36-p5"></a>[2.36¶5] **Dial:** no cell, GATE 1 (§5.4).
 
 <a id="s2-37"></a>
-### 2.37 `-fno-view-edge` — `PCREC_NO_VIEW_EDGE` (bit 42)
+### 2.37 view-edge (internal key x5)
 
 <a id="s2-37-p1"></a>[2.37¶1] **Denies** VIEW-TOLERANT scan edges, axis `view-edge` in `--list-axes`. §2.18's pass refuses any chain that touches a `$`/`\Z`/`\z` position view, which leaves the whole-subject form `(?:[a-z]{0,n})\z` (`match_api.md` §3.6) walking its tables once per byte on the forward pass and the reverse one. With this axis on, two refusals are lifted:
 
 1. <a id="s2-37-p2"></a>[2.37¶2] A member may carry an END view (`\z`, and no EOL view) on a machine whose walk ends at the subject's end: the forward search machine and the anchored match-here machine. There the END view is consulted at one position, `n`, where the loop selects it, reads its accept bit and stops. Every member's END view must carry the same accept bit, and a member whose own bit is set while its END view's is clear is refused, because the scan records its own bit at `n` too. The reverse machine steps from its END view (its walk starts at `n`), so this half never applies to it.
 2. <a id="s2-37-p3"></a>[2.37¶3] A chain whose head is another state's view target is trimmed, not refused, on any machine: it starts at the head's class successor, if that state's only way in is the head. `(?:[a-z]{0,n})\z`'s reverse machine is the case: its start state reaches the counting chain only through its END view.
 
-<a id="s2-37-p4"></a>[2.37¶4] Default: on. ANSWER-IDENTICAL, masked out of `rx_info.flags`. Deny-only. No stamp of its own: `<PREFIX>_DFA_SCAN_EDGE` leaving `"none"` is what it changes. Denied, the pass is §2.18's without these two lifts. The reverse pass remains on a whole-subject form (§2.19's pinned start cannot apply where the start state accepts only at `n`).
+<a id="s2-37-p4"></a>[2.37¶4] Default: on. ANSWER-IDENTICAL. Deny-only, and the denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. No stamp of its own: `<PREFIX>_DFA_SCAN_EDGE` leaving `"none"` is what it changes. Denied, the pass is §2.18's without these two lifts. The reverse pass remains on a whole-subject form (§2.19's pinned start cannot apply where the start state accepts only at `n`).
 
 <a id="s2-38"></a>
-### 2.38 `-fno-run-overlap` — `PCREC_NO_RUN_OVERLAP` (bit 43)
+### 2.38 run-overlap (internal key x19)
 
 <a id="s2-38-p1"></a>[2.38¶1] **Denies** the WORD rows of the run compare, on both engines. Every literal-run compare in emitted C — the offset-skip block's run term (§2.30, which is also the run pre-check's compare, §2.28) and the VM's literal runs and island single-child chains (§2.31) — is written by one renderer, pcrec-memory-functions' run compare (`memfn/src/runcmp.c`), through a first-match row table walked live by `--list-axes`, axis `run-overlap`. The flag reaches the kit as its in-emitter deny `MF_D_RUN_OVERLAP` (`docs/design/memfn/integration.md` §14.10). Design: `docs/design/literal_scan/litscan_s4.md` §1.3-§1.5, §2.1.
 
@@ -928,11 +928,11 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 <a id="s2-39-p5"></a>[2.39¶5] **Dial:** no cell, NOT A RUNG (§5.4).
 
 <a id="s2-40"></a>
-### 2.40 `-fno-req-set-lead` — `PCREC_NO_REQ_SET_LEAD`, bit 45 retired (an alias of `--memfn=no-pres-set-lead`)
+### 2.40 set-leads (retired; the kit deny `--memfn=no-pres-set-lead`, bit 45 free)
 
 <a id="s2-40-p1"></a>[2.40¶1] **RETIRED as a pcrec axis** (R17-b′ B3b, `docs/design/memfn/r17b_prime.md` §1.4 and §3.4; KW-11). The `set-leads` row of §2.29's admission table reads the memfn kit's PRES row P4 (set-leads, ported verbatim from the predicate this section described), and its deny is the kit's: `--memfn=no-pres-set-lead` (`registry.md` §6¶8a). What the row does is unchanged. A run pre-check (§2.28) rejects a window that lacks the run, and costs one compare per occurrence of its scan member. Where a byte of the necessary SET is rarer than that scan member, a window lacking that byte holds no match either. So where the run pre-check is admitted (no earlier row of §2.29 applies) and the set's pick (§2.27) is strictly rarer than the run's scan member, the artifact emits the set pick's one-byte check first and the run search after it. Rarer is one PICK (`findings.md` §4) over the two guards, the run's scan cube first, so a tie keeps the run alone: under a byte-rate, the set pick's rate against the scan cube's summed rate; with none, the uniform answer, so a byte leads a two-member pair and never an exact byte. On the no-DFA-scan VM route §2.29's whole-set half then skips the byte the lead already tested. `wild-secrets-username-password-pair` (`(?:username|USERNAME|user|USER)[ \t]*=…`) is the witness: `=` is tested first and a subject without it returns after one `memchr`.
 
-<a id="s2-40-p2"></a>[2.40¶2] **Bit 45 is RESERVED, and an ALIAS.** `lib/pcrec.h` keeps `PCREC_NO_REQ_SET_LEAD`, and the CLI keeps the spelling `-fno-req-set-lead`; neither is an axis any more (`--list-axes` lists the row's deny in its `memfn` section, `src/core/axes.def` has no row). Either one is EXACTLY `--memfn=no-pres-set-lead`: the compile clears the bit and appends `no-pres-set-lead` to `pcrec_options.memfn`, so the artifact is that deny's byte for byte and `rx_info.flags` carries neither. A `--memfn` string too long to carry the appended option is refused, never truncated. ANSWER-IDENTICAL. `<PREFIX>_REQ_WHY` reads `"emitted"` either way, so the activity record is the emitted text (`--list-axes` axis `req-admit`, row `set-leads`). Denied, the run pre-check alone.
+<a id="s2-40-p2"></a>[2.40¶2] **Bit 45 is FREE.** The retired spelling and its `lib/pcrec.h` macro are gone: the CLI refuses the old spelling as an unknown option, and a caller's bit 45 is ignored like every undefined bit (§4). The row's one deny is `--memfn=no-pres-set-lead` (`--list-axes` lists it in its `memfn` section; `src/core/axes.def` has no row). ANSWER-IDENTICAL. `<PREFIX>_REQ_WHY` reads `"emitted"` either way, so the activity record is the emitted text (`--list-axes` axis `req-admit`, row `set-leads`). Denied, the run pre-check alone.
 
 <a id="s2-40-p3"></a>[2.40¶3] **Dial:** no cell, NOT A RUNG (§5.4).
 
@@ -993,7 +993,7 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 - <a id="s2-43-p3"></a>[2.43¶3] **On:** the kit may render hardware-optimized forms for a specific CPU, and such an artifact may not execute elsewhere. What it renders is the kit's choice per site, at the levels the compile's CPU TARGET admits. pcrec states that target, the one member of the compile's target set (¶3e), on every art the kit renders through (`pcrec_memfn_target`, `src/gen/memfn_targets.c`; the kit's `mf_art_target`), places the kit's family guard and region text for it in the artifact (`match_api.md` §6.3.10¶15) and names it in `<PREFIX>_TARGETS` (§6.3.10¶14). pcrec carries no ISA axis of its own: the axis's values, their features and their C text are the kit's.
 - <a id="s2-43-p3a"></a>[2.43¶3a] **What On renders:** the kit's `vrun` rows (`registry.md` §6¶8a). The rows are CANDIDATE, not accepted on a bench reading, and no speed claim is made for them. Each offset-skip/pre-check FUNC whose predicate is ONE run (2 to 32 bytes) scanned at a two-member cube (a caseless letter: the two-stream "pair" body), and which is its site's only predicate, gains a helper per level the target admits beside its scalar helper `<fn>__body`, and the FUNC becomes a selector whose body is ONE call, to the top admitted level. The text carries no CPU `#if`: the 16-byte level is admitted by the amd64 baseline target `x86-64` (SSE2), the 32-byte level by `x86-64-v3` (AVX2), and the target's region supplies those features to the artifact's functions whatever the consumer's `-march` (`match_api.md` §6.3.10¶15, §10.7¶4); an artifact for another family's target stops at the kit's guard. A span shorter than a level's reach falls to the next level, and finally to `<fn>__body`. Answers never change. `<PREFIX>_MEMFN_FORMS` names the forms and their RENDERED levels (`vrun@w16` at `x86-64`, `vrun@w32+w16` at `x86-64-v3`; `match_api.md` §6.3), and `<PREFIX>_SIMD_GUARDED_BYTES` counts the target-dependent text (the helpers, the selector's call, the guard, the region and the headers placed ahead of it, or where it would open), which no size decision reads (`limits.md` §8.3). A target whose region text is empty (`armv8-a`) has no region: the guard, and where a form renders a level there, its header at file scope; `x86-64` keeps its region (`match_api.md` §6.3.10¶15). The `vrun` rows have no arm64 level: at `armv8-a` they render nothing (their FUNC keeps `<fn>__body`). **The vector span** (`registry.md` §6¶8a `span-vector`, ¶3d below) is On's second form, CANDIDATE like the `vrun` rows: at a target admitting the 32-byte level (`x86-64-v3`) its function `<prefix>_mf<handle>_vs0` gains a 32-byte level helper `..._vs0__w32`, which tests the stretch 32 bytes per step where it spans 32 positions or more, else 16, and the function's one call names it; at `armv8-a` its 16-byte level helper `..._vs0__q16` (the arm64 level: NEON table lookups, 16 bytes per step), which needs the family's baseline (NEON) enabled in the consumer's compile (`match_api.md` §6.3.10¶15, §10.7¶4); at `x86-64` (16-byte level only) and at every other target the call stays `..._vs0__body`. The site's `MEMFN_FORMS` token is `span-vector@w32` at `x86-64-v3`, `span-vector@q16` at `armv8-a`. Answers never change.
 - <a id="s2-43-p3b"></a>[2.43¶3b] **Its per-form switches** are the kit's `--memfn=` rows: `--memfn=no-vrun-w32` denies the 32-byte row (the 16-byte one is then the top level) and `--memfn=no-vrun-w16` the 16-byte row (the 32-byte level then falls straight to `<fn>__body`). By default the 32-byte row's candidate mask also tests a second filter position (the kit chooses it from the rarity ranking pcrec states, D157) and the 16-byte row's, standalone or as the 32-byte row's fall-through, tests the scanned position alone; `--memfn=no-vrun-kb` keeps both rows and drops the second position, so every block's candidate mask tests the scanned position alone. `--memfn=no-vrun-trim` keeps both rows and their filter but verifies each candidate over the whole run; by default the verify skips the run positions the candidate mask already tested, and a run the mask covers whole (a two-byte run with its second position read) has no verify at all. `--memfn=no-vrun-pad` keeps that verify everywhere; by default, in the main block loop, a run of 3 or 5 to 7 bytes is verified as one wider masked word (4 or 8 bytes) whose bytes past the run are masked off, the loop stopping that many bytes earlier so the read stays inside the subject (the final block keeps the run compare). Given at the default `-fno-memfn-simd`, a SIMD row's deny is accepted and does nothing. The vector span's arm64 level has its own SIMD-layer row: `--memfn=no-span-vector-q16` keeps the function and its call at `armv8-a` but the call names `..._vs0__body` again, the bytes of the build before that level (its `abi` digits aside); its 32-byte x86 level has no SIMD-layer row. `--memfn=no-span-vector` (¶3d), layer `scalar`, removes every level helper with the rest of the function, at every target.
-- <a id="s2-43-p3c"></a>[2.43¶3c] **The kit's scalar rows' switches** are `--memfn=` rows too, of layer `scalar` (`registry.md` §6¶8a), and they are live at BOTH settings of this axis: a scalar row is the SIMD-off layer's own form, so its deny moves the artifact whether or not `-fmemfn-simd` is given. The one today is `--memfn=no-precheck-assign-byte`: where the pre-check keeps the position of its first byte for the handoff, the kit finds it with one `memchr` behind the empty test, and the deny leaves the site to the kit's generic row (a byte-at-a-time loop), the same answer. pcrec's site of that shape is `[REQ-HANDOFF-L1]`'s byte landmark (the handoff's entry and its re-entry), where the deny reproduces the generic loop; on a run-landmark pre-check (a different row) the deny is accepted and moves no artifact.
+- <a id="s2-43-p3c"></a>[2.43¶3c] **The kit's scalar rows' switches** are `--memfn=` rows too, of layer `scalar` (`registry.md` §6¶8a), and they are live at BOTH settings of this axis: a scalar row is the SIMD-off layer's own form, so its deny moves the artifact whether or not `-fmemfn-simd` is given. Among them are the pre-check's rows. `--memfn=no-precheck-assign-byte`: where the pre-check keeps the position of its first byte for the handoff, the kit finds it with one `memchr` behind the empty test, and the deny leaves the site to the kit's generic row (a byte-at-a-time loop), the same answer. pcrec's site of that shape is `[REQ-HANDOFF-L1]`'s byte landmark (the handoff's entry and its re-entry), where the deny reproduces the generic loop; on a run-landmark pre-check (a different row) the deny is accepted and moves no artifact. `--memfn=no-pres-ctx`: where a stated landmark context is checked by the pre-check's scalar landmark search (`registry.md` §6¶8a), the deny leaves the search to the text with no context, which skips no landmark hit; pcrec states no landmark context today, so it is accepted and moves no artifact at either setting.
 
 - <a id="s2-43-p3d"></a>[2.43¶3d] **The window search's denies** (D172; `registry.md` §6¶8a): `--memfn=no-window-search` turns the window search off, so the `cover` LOCATE row declines and every `<PREFIX>_DFA_SCAN "cover"` artifact becomes the `"unanchored"` one (`match_api.md` §6.3.4¶2); `--memfn=no-window-skip` keeps the window search but drops its skip for a common byte set, the search then jumping to its chosen bytes and resuming one byte on. Both are live at both settings of this axis and both answer-identical; the widest fixed width the window search reports is §2.56's; the two together render each artifact as the build before the window search was the default did, but for its `abi` digits and the two-stream find's bounded look-ahead (§2.39¶2: every two-stream pre-check and offset-skip function). The window family's SPAN FORMS (`registry.md` §6¶8a `span-loop`, the one pair row): where a window's tested positions hold a stretch of two or more consecutive offsets carrying one byte set the run compare cannot take (three or more bytes, or two that differ in more than one bit), the kit tests that stretch by ONE loop from an inline head on, and the positions before the head inline as before (in the window family's own candidate test; a window site the kit renders through an older row keeps that row's text); a literal or caseless stretch stays one run compare in every form. The shipped head is 64 positions (UNMEASURED DEFAULT: CHOSEN, the cards' grid top; the form cards will replace it), so at the default window width no window's stretch reaches it and the default emits the same bytes as the deny, but for a stretch the vector span takes (below). `--memfn=no-span-loop` tests every position inline; `--memfn=span-loop` forces the head to 0 (every such stretch at a non-negative offset loops), over the test-only head lever too; given both, the deny wins. All three are answer-identical wherever they compile and live at both settings of this axis; past about 3,300 wide positions the deny (and a lever head that high) can exceed the emitted-code cap `PCREC_MAX_VM_EMIT_CODE_BYTES` and is refused where the default compiles. Dense near-miss subjects (a long window whose positions nearly all match at most starts) are the window search's known slow regime in every form: each failed candidate restarts one byte on. The window family's VECTOR SPAN (`registry.md` §6¶8a `span-vector`, `docs/design/memfn/block_span.md`): where such a stretch is tested by the kit's own set test and spans 16 to 1000 positions on a window search that skips by its shift table, or 24 to 64 on one that walks to its stop with the default set walk, the window search's first such stretch is tested by ONE call of a function, `<prefix>_mf<handle>_vs0`, at BOTH settings of this axis and at every target: the function's one body, `..._vs0__body`, is the stretch's former inline text, both `static inline` and `always_inline`; at a target with 32-byte vectors (`x86-64-v3`) the function's one call names its 32-byte level helper instead, and at `armv8-a` its 16-byte arm64 level helper (¶3a). The span-loop deny and force keep their own text (they come first). `--memfn=no-span-vector` tests the stretch inline as before and is live at both settings: denied, every artifact's bytes are those of the build before the vector span, its `abi` digits aside. Answer-identical, with one edge: the call's text adds a few hundred bytes, so a pattern within that margin of `PCREC_MAX_VM_EMIT_CODE_BYTES` (a window width near 4095) can be refused by default where the deny compiles; the refusal's message names the cap's other levers, not this deny. In source the wrapper is code organization; the machine code a compiler makes of the wrapped stretch can still differ from the unwrapped one on some byte sets.
 
@@ -1002,20 +1002,20 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 <a id="s2-43-p4"></a>[2.43¶4] `-fno-memfn-simd` renders the default artifact byte for byte, and `-fmemfn-simd` renders it byte for byte, its target's own text aside (`<PREFIX>_TARGETS`, the guard and region, the headers placed ahead of the region (or where it would open), a compound part's or a `--trace` VM's moved there from inside it, the guarded-byte count), wherever no kit row renders a SIMD form (`<PREFIX>_MEMFN_FORMS` reads `"none"`). `make test-memfn-stamps` checks both, compiling sampled artifacts under each flag against the default; `make test-memfn-simdfloor` holds every On artifact, at every target with a level, to the SIMD-off text plus guarded insertions and one replaced call per SIMD function, with the target's guard and region at their places and no other directive. The kit's per-form switches are its own `--memfn=` namespace (`registry.md` §6, `cli.md` §1.16), not this axis. ANSWER-IDENTICAL. Both bits are masked out of `rx_info.flags`. **The stamp** is `<PREFIX>_MEMFN_FORMS` (`match_api.md` §6.3), `"none"` iff the artifact is identical to its SIMD-off compile, its target's own text aside; it names forms, not portability, which `<PREFIX>_TARGETS` states (`match_api.md` §6.3.10¶4). SIMD-guarded bytes are excluded from the size caps and from `<PREFIX>_VM_PROGRAM_BYTES` (`limits.md` §8.3).
 
 <a id="s2-44"></a>
-### 2.44 `-fno-poss-ctx-follow` — `PCREC_NO_POSS_CTX_FOLLOW` (bit 50)
+### 2.44 poss-ctx-follow (internal key x8)
 
 <a id="s2-44-p1"></a>[2.44¶1] **Denies** possessify's ARM A (design `docs/design/poss_arms.md` §2): a context gate — `\b`, `\B`, or a one-character lookaround (§2.32's context node) — in a quantifier's follow is valued by the next characters it can admit, instead of widening the follow to every byte. One bit, two halves: A0 (nothing known on the gate's left, so it narrows only a lookahead-born gate: `[A-Za-z0-9.]+(?=@)`) and A1 (the left is the loop's own last characters, so `\w+\b` and `(?:a\.)+\B` possessify; greedy loops with at least one mandatory iteration only). Default: both run. Each changes no answer.
 
-<a id="s2-44-p2"></a>[2.44¶2] ENGINE-SELECTING, KEPT in `rx_info.flags`. The free discharge (§2.8) asks the same verdict, so the arm can delete an atomic group or possessive suffix and move a pattern to the DFA; denied, the group stays on the VM, and `--engine=dfa` with the denial refuses (`\w++\b` with `--features all`: `possessive quantifier requires the VM engine, which --engine=dfa excludes`; without the flag it compiles to `RX_ENGINE "dfa"`).
+<a id="s2-44-p2"></a>[2.44¶2] ENGINE-SELECTING. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. The free discharge (§2.8) asks the same verdict, so the arm can delete an atomic group or possessive suffix and move a pattern to the DFA; denied, the group stays on the VM, and `--engine=dfa` with the denial refuses (`\w++\b` with `--features all`: `possessive quantifier requires the VM engine, which --engine=dfa excludes`; without the flag it compiles to `RX_ENGINE "dfa"`).
 
 <a id="s2-44-p3"></a>[2.44¶3] **The stamp** is `<PREFIX>_VM_POSS_ARMS` bits `0x1` (A0) and `0x2` (A1) (`match_api.md` §6.3), both `0` under the denial (`tests/possessify/run_possessify_tests.sh` asserts it). **Differential:** `tests/possessify/run_possdiff.sh`, denied against armed.
 
 <a id="s2-45"></a>
-### 2.45 `-fno-poss-bref-first` — `PCREC_NO_POSS_BREF_FIRST` (bit 51)
+### 2.45 poss-bref-first (internal key x9)
 
 <a id="s2-45-p1"></a>[2.45¶1] **Denies** possessify's ARM B (design `docs/design/poss_arms.md` §3): a backreference's first character is read from its groups — the union, over every group number it can name, of the first character of the text each such group can capture, folded where the reference is caseless — instead of every byte. So `\s+` before `\1` in `\b(\w+)\b\s+\1\b` possessifies. Default: it runs.
 
-<a id="s2-45-p2"></a>[2.45¶2] ANSWER-IDENTICAL, masked out of `rx_info.flags`. A backreference is VM-only (under `--no-captures` too), so the arm can change the program and the free discharge but never `<PREFIX>_ENGINE`; `--engine=dfa` refuses a backreference pattern with and without it. `tests/reject/`'s `reject_engine_dfa_bref_nocaptures` holds that premise: if a backreference ever becomes DFA-runnable, this axis becomes engine-selecting. **The stamp** is `<PREFIX>_VM_POSS_ARMS` bit `0x4`, `0` under the denial. **Differential:** `tests/possessify/run_possdiff.sh`.
+<a id="s2-45-p2"></a>[2.45¶2] ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. A backreference is VM-only (under `--no-captures` too), so the arm can change the program and the free discharge but never `<PREFIX>_ENGINE`; `--engine=dfa` refuses a backreference pattern with and without it. `tests/reject/`'s `reject_engine_dfa_bref_nocaptures` holds that premise: if a backreference ever becomes DFA-runnable, this axis becomes engine-selecting. **The stamp** is `<PREFIX>_VM_POSS_ARMS` bit `0x4`, `0` under the denial. **Differential:** `tests/possessify/run_possdiff.sh`.
 
 <a id="s2-46"></a>
 ### 2.46 `-fno-rev-end` — `PCREC_NO_REV_END` (bit 52)
@@ -1031,18 +1031,18 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 <a id="s2-46-p5"></a>[2.46¶5] **Under the size caps.** Without its anchored machine a walk that can tie relocates through the forward-then-reverse search and so carries the forward machine, a larger artifact; the size-cap ladder's `drop-anchored` rung is skipped there (`limits.md` §8.4¶2a).
 
 <a id="s2-47"></a>
-### 2.47 `-fno-start-width` — `PCREC_NO_START_WIDTH` (bit 53)
+### 2.47 start-width (internal key x12)
 
-<a id="s2-47-p1"></a>[2.47¶1] **Denies** the END-MINUS-WIDTH start, axis `search-start` in `--list-axes`. When every match of the pattern is the same number of bytes `W` (the `width` fact is `[W,W]`, `facts_listing.md` §4.1.2¶7b; assertions are zero-width), the match ending at the forward scan's verified end began `W` bytes before it, so the search writes that start without a backwards scan and the reverse machine is not emitted. Default: on. ANSWER-IDENTICAL, masked out of `rx_info.flags`. Deny-only; a declined artifact is byte-identical under the flag.
+<a id="s2-47-p1"></a>[2.47¶1] **Denies** the END-MINUS-WIDTH start, axis `search-start` in `--list-axes`. When every match of the pattern is the same number of bytes `W` (the `width` fact is `[W,W]`, `facts_listing.md` §4.1.2¶7b; assertions are zero-width), the match ending at the forward scan's verified end began `W` bytes before it, so the search writes that start without a backwards scan and the reverse machine is not emitted. Default: on. ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. Deny-only; a declined artifact is byte-identical under the flag.
 
 <a id="s2-47-p2"></a>[2.47¶2] `ab|cd`, `(?<=ab)cd`, `(?!a)` and the other `$`-free fixed-width patterns the window search does not take (`match_api.md` §6.3.4¶2's `"cover"`, §2.43¶3d) take it, and so, under `--memfn=no-window-search`, do `abcd`, `a|b` and `[a-z]`; `x*y`, `a|bc` and every unbounded repeat do not. It is not taken on a `"rev-end"` artifact (§2.46), whose ends are the walk's speculative seeds rather than a verified match end, nor on a body with no reverse pass to replace (`"attempt"`, `"cover"`, `"empty"`). A `pinned` artifact (§2.19) keeps `pinned`.
 
 <a id="s2-47-p3"></a>[2.47¶3] **The stamp** is `<PREFIX>_DFA_START "end-minus-width"` and `rx_info.search_form`; the denied build reads the next row's value (`"landing"` where §2.48 applies, else `"reverse-pass"`). Design: `docs/design/start_landing.md` §3.
 
 <a id="s2-48"></a>
-### 2.48 `-fno-start-landing` — `PCREC_NO_START_LANDING` (bit 54)
+### 2.48 start-landing (internal key x13)
 
-<a id="s2-48-p1"></a>[2.48¶1] **Denies** the LANDING start, axis `search-start` in `--list-axes`. When every one-character path from the pattern's own start ends dead or unconditionally accepting, with no assertion before the accept and no empty match (the `land_char` fact, `facts_listing.md` §4.1.2¶7a), the match the forward scan finds began at the position its candidate-start skip last handed the machine at its start state: the skip records that position (one statement in its block), and the search writes it as the start without a backwards scan, so the reverse machine is not emitted. Default: on. ANSWER-IDENTICAL, masked out of `rx_info.flags`. Deny-only; a declined artifact is byte-identical under the flag.
+<a id="s2-48-p1"></a>[2.48¶1] **Denies** the LANDING start, axis `search-start` in `--list-axes`. When every one-character path from the pattern's own start ends dead or unconditionally accepting, with no assertion before the accept and no empty match (the `land_char` fact, `facts_listing.md` §4.1.2¶7a), the match the forward scan finds began at the position its candidate-start skip last handed the machine at its start state: the skip records that position (one statement in its block), and the search writes it as the start without a backwards scan, so the reverse machine is not emitted. Default: on. ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. Deny-only; a declined artifact is byte-identical under the flag.
 
 <a id="s2-48-p2"></a>[2.48¶2] `\w+`, `[a-z]+\d*`, `(?s).+` and, under `-e utf8`, `.` and `\p{L}+` take it; `ab`, `x*y`, `\b\w+`, `\w+\b` and `.{3,8}` do not. It needs a candidate-start skip (a forward scan whose `<PREFIX>_DFA_PREFILTER` is `"none"` declines), and, like §2.47, a verified match end. Where both apply §2.47 is taken first; the two answer identically there.
 
@@ -1051,9 +1051,9 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 <a id="s2-48-p4"></a>[2.48¶4] **The stamp** is `<PREFIX>_DFA_START "landing"` and `rx_info.search_form`; the denied build reads `"reverse-pass"`. Design: `docs/design/start_landing.md` §2.
 
 <a id="s2-50"></a>
-### 2.50 `-fno-rev-end-onewalk` — `PCREC_NO_REV_END_ONEWALK` (bit 56)
+### 2.50 rev-end-onewalk (internal key x14)
 
-<a id="s2-50-p1"></a>[2.50¶1] **Denies** the ONE-WALK forms of §2.46's reverse-from-end search on a `$`/`\Z` artifact (a `\z`-only artifact has one seed and no form). The form is a first-match table, the axis `rev-end-form` in `--list-axes`: `denied` (this flag), `one-seed`, `tagged`, `two-seed`, and `overflow` (the fallback). Default: on. ANSWER-IDENTICAL, masked out of `rx_info.flags`. Deny-only.
+<a id="s2-50-p1"></a>[2.50¶1] **Denies** the ONE-WALK forms of §2.46's reverse-from-end search on a `$`/`\Z` artifact (a `\z`-only artifact has one seed and no form). The form is a first-match table, the axis `rev-end-form` in `--list-axes`: `denied` (this denial), `one-seed`, `tagged`, `two-seed`, and `overflow` (the fallback). Default: on. ANSWER-IDENTICAL. The denial is NOT a public option (D195): it is an internal key, set by a test-only lever of pcrec-harness (`--list-axes` names it in the axis's `cli_flag` cell); `pcrec_options.flags` has no bit for it, so `rx_info.flags` never carries it. Deny-only.
 
 <a id="s2-50-p2"></a>[2.50¶2] **`one-seed`** applies where no match can end by consuming a final newline (read off the reverse machine): every match then ends at `n - 1` when the subject ends in a newline and at `n` otherwise, except a zero-length match at `n` itself, so ONE seed, chosen by the last byte, is walked, and the end at `n` is probed only where that walk accepts nowhere (`\B$` on `"a\n"` is `(2,2)`). The newline is the first byte of the tail `\Z`'s definition consumes (`--list-definitions`); a tail of another width or first byte declines to the next row.
 
@@ -1189,7 +1189,7 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 <a id="s2-57"></a>
 ### 2.57 `-fno-long-lookaround-dfa` — `PCREC_NO_LONG_LOOKAROUND_DFA` (bit 58)
 
-<a id="s2-57-p1"></a>[2.57¶1] **Denies** the DFA's checker product for a LONG lookaround: row 2 (`product`) of the lookaround lowering table, axis `ctx-node` (§2.32). "Long" is the row's own applies cell (§2.32¶1) read against row 1's: a lookaround row 2 admits that row 1 does not take, that is, a body that is not a set of single one-byte characters (it can match more than one character, or the empty string, or a non-ASCII character under `-e utf8`), and, when `-fno-ctx-node` denies row 1, every body row 2 admits. So `(?<=ab)c` and `(?=a?)b` move to the VM under this denial alone, while a one-character `(?<=a)b` stays on the DFA (row 1) until `-fno-ctx-node` also denies row 1: with both flags it takes the VM. Denied, the walk passes row 2 and such a lookaround keeps its VM sub-match (row 3), the program this compiler emitted before the checker product. Row 1 is not affected. Default: on.
+<a id="s2-57-p1"></a>[2.57¶1] **Denies** the DFA's checker product for a LONG lookaround: row 2 (`product`) of the lookaround lowering table, axis `ctx-node` (§2.32). "Long" is the row's own applies cell (§2.32¶1) read against row 1's: a lookaround row 2 admits that row 1 does not take, that is, a body that is not a set of single one-byte characters (it can match more than one character, or the empty string, or a non-ASCII character under `-e utf8`), and, when the ctx-node denial (§2.32) removes row 1, every body row 2 admits. So `(?<=ab)c` and `(?=a?)b` move to the VM under this denial alone, while a one-character `(?<=a)b` stays on the DFA (row 1) until the ctx-node denial also removes row 1: with both flags it takes the VM. Denied, the walk passes row 2 and such a lookaround keeps its VM sub-match (row 3), the program this compiler emitted before the checker product. Row 1 is not affected. Default: on.
 
 <a id="s2-57-p2"></a>[2.57¶2] ANSWER-IDENTICAL, and ENGINE-MOVING without being kept in `rx_info.flags` (§2.32¶3's shape): a pattern whose only DFA-excluding construct is such a lookaround compiles to the DFA with the row and to the VM under the denial; `--engine=dfa` with the denial refuses. Answer-identical as answers, not as give-ups: the VM's budgets can give up (`limits.md` §3.1¶5's `(?<=a{1,254}b)` from 7,890 bytes) where the row's DFA, which has none, answers. The bit is masked; `<PREFIX>_ENGINE` is the observable consequence. No stamp of its own. Row 2 is on by default, so the flag moves every lookaround row 2 takes back to its VM sub-match.
 
@@ -1267,49 +1267,29 @@ $ build/pcrec -p rx -o - --pattern 'a(b|c)+d' | grep -E '^#define RX_(ENGINE |VM
 
 | `pcrec_options` field | CLI spelling | axis |
 |---|---|---|
-| `flags` bit `PCREC_NO_POSSESSIFY` | `-fno-possessify` | §2.1 |
-| `flags` bit `PCREC_NO_REVDET` | `-fno-revdet` | §2.2 |
-| `flags` bit `PCREC_NO_COUNTER` | `-fno-counter` | §2.3 |
-| `flags` bit `PCREC_NO_LENGTH_PRUNE` | `-fno-length-prune` | §2.4 |
 | `flags` bits `PCREC_NO_PREFILTER` / `PCREC_FORCE_PREFILTER` | `-fno-prefilter` / `-fprefilter` | §2.5 |
 | `flags` bit `PCREC_NO_ALTCLS_MERGE` | `-fno-altcls-merge` | §2.6 |
 | `flags` bit `PCREC_NO_ALTCLS_FACTOR` | `-fno-altcls-factor` | §2.7 |
-| `flags` bit `PCREC_NO_ATOMIC_DISCHARGE` | `-fno-atomic-discharge` | §2.8 |
 | `flags` bit `PCREC_NO_SPLICE_CALLS` | `-fno-splice-calls` | §2.9 |
 | `flags` bit `PCREC_NO_TIERED_ENTRY` | `-fno-tiered-entry` | §2.12 |
-| `flags` bit `PCREC_NO_PREMUL_TABLE` | `-fno-premul-table` | §2.13 |
 | `flags` bit `PCREC_NO_OFFSET_SKIP` | `-fno-offset-skip` | §2.14 |
-| `flags` bit `PCREC_NO_ANCHORED_DFA` | `-fno-anchored-dfa` | §2.15 |
 | `flags` bit `PCREC_NO_SIZE_TERM` | `-fno-size-term` | §2.16 |
 | `flags` bits `PCREC_NO_PREFILTER_COLLAPSE` / `PCREC_FORCE_PREFILTER_COLLAPSE` | `-fno-prefilter-collapse` / `-fprefilter-collapse` | §2.17 |
 | `flags` bit `PCREC_NO_SCAN_EDGE` | `-fno-scan-edge` | §2.18 |
-| `flags` bit `PCREC_NO_START_PINNED` | `-fno-start-pinned` | §2.19 |
-| `flags` bit `PCREC_NO_START_WIDTH` | `-fno-start-width` | §2.47 |
-| `flags` bit `PCREC_NO_START_LANDING` | `-fno-start-landing` | §2.48 |
-| `flags` bit `PCREC_NO_ALT_ISLAND` | `-fno-alt-island` | §2.20 |
-| `flags` bit `PCREC_NO_CLS_FOLD` | `-fno-cls-fold` | §2.22 |
 | `flags` bits `PCREC_NO_STARTPOS_GUARD` / `PCREC_FORCE_STARTPOS_ALIGN` | `-fno-startpos-guard` / `-fstartpos-guard=align` | §2.23 |
 | `flags` bits `PCREC_NO_COMMENTS` / `PCREC_FORCE_COMMENTS` | `-fno-comments` / `-fcomments` | §2.24 |
-| `flags` bit `PCREC_NO_VM_ANCHOR_BOUND` | `-fno-vm-anchor-bound` | §2.25 |
-| `flags` bit `PCREC_NO_END_WINDOW` | `-fno-end-window` | §2.26 |
 | `flags` bit `PCREC_NO_REQ_BYTE` | `-fno-req-byte` | §2.27 |
 | `flags` bit `PCREC_NO_REQ_RUN` | `-fno-req-run` | §2.28 |
 | `flags` bit `PCREC_NO_RUN_PREFILTER` | `-fno-run-prefilter` | §2.30 |
 | `flags` bit `PCREC_NO_LIT_RUN` | `-fno-lit-run` | §2.31 |
-| `flags` bit `PCREC_NO_CTX_NODE` | `-fno-ctx-node` | §2.32 |
 | `flags` bit `PCREC_NO_CLS_KIT` | `-fno-cls-kit` | §2.33 |
 | `flags` bit `PCREC_NO_CLS_PACK` | `-fno-cls-pack` | §2.34 |
 | `flags` bit `PCREC_NO_HYB_RESEED` | `-fno-hyb-reseed` | §2.35 |
 | `flags` bit `PCREC_FORCE_UTF_CHECK` | `-futf-check` | §2.36 |
-| `flags` bit `PCREC_NO_VIEW_EDGE` | `-fno-view-edge` | §2.37 |
-| `flags` bit `PCREC_NO_RUN_OVERLAP` | `-fno-run-overlap` | §2.38 |
 | `flags` bit `PCREC_NO_REQ_RUN_FOLD` | `-fno-req-run-fold` | §2.39 |
-| `flags` bit `PCREC_NO_REQ_SET_LEAD` (RETIRED, an alias of `--memfn=no-pres-set-lead`) | `-fno-req-set-lead` | §2.40 |
 | `flags` bit `PCREC_NO_REQ_HANDOFF` | `-fno-req-handoff` | §2.41 |
 | `flags` bit `PCREC_NO_START_SET` | `-fno-start-set` | §2.42 |
 | `flags` bits `PCREC_NO_MEMFN_SIMD` / `PCREC_FORCE_MEMFN_SIMD` | `-fno-memfn-simd` / `-fmemfn-simd` | §2.43 |
-| `flags` bit `PCREC_NO_POSS_CTX_FOLLOW` | `-fno-poss-ctx-follow` | §2.44 |
-| `flags` bit `PCREC_NO_POSS_BREF_FIRST` | `-fno-poss-bref-first` | §2.45 |
 | `flags` bit `PCREC_NO_REV_END` | `-fno-rev-end` | §2.46 |
 | `flags` bit `PCREC_NO_LANDMARK_WALK` | `-fno-landmark-walk` | §2.54 |
 | `flags` bit `PCREC_NO_LONG_LOOKAROUND_DFA` | `-fno-long-lookaround-dfa` | §2.57 |
@@ -1321,6 +1301,8 @@ $ build/pcrec -p rx -o - --pattern 'a(b|c)+d' | grep -E '^#define RX_(ENGINE |VM
 | `part_residual` (`PCREC_PART_UNSET` / `_AUTO` / `_SHARED` / `_INLINE`) | `--part-residual=V` | §2.53 |
 | `tune` (`PCREC_TUNE_MIN_SIZE` … `PCREC_TUNE_MAX_SPEED`, `-2..+2`) | `--tune=N` | §5 |
 | `window_search_width` (0 = `PCREC_DEFAULT_WINDOW_SEARCH_WIDTH`) | `--window-search-width=N` | §2.56 |
+
+<a id="s4-p1b"></a>[4¶1b] **A denial that is an internal key has no `flags` bit** (D195; every §2 section headed "(internal key x<n>)", 20 today); a test-only lever of pcrec-harness sets it. A bit position with no `lib/pcrec.h` key is FREE: a library caller that sets one has it ignored at intake, never read by any axis and never echoed in `rx_info.flags`. A freed bit position is reassigned only with an abi step and a CHANGELOG line; the positions freed by demotion (12, 50) are reassigned last, after every never-used position. (An artifact built before the demotion can carry 12 or 50 in its `.flags`; a position reused early would read as the new flag.)
 
 <a id="s4-p2"></a>[4¶2] **The `flags` bits that are not tuning axes:** `PCREC_CASELESS`, `PCREC_EMIT_MAIN` and `PCREC_NO_CAPTURES` are semantic and output options (`match_api.md` §8.2, `cli.md`); `PCREC_UCP` (`--ucp`) is a semantic axis — it changes what `\d`, `\s`, `\w` and the POSIX classes match, so it is reflected in `rx_info.flags` unmasked, no `--tune` position sets it, and `make test-axes` does not sweep it (`cli.md` §1.9); `PCREC_TRACE` (`--trace`) selects an instrumented matcher that writes an event stream to stderr, which changes what the artifact does at run time (`table_contract.md` §1¶3); and `PCREC_SIZE_CAP_REFUSE` (`--size-cap=refuse`) decides only whether a slower artifact that fits ships or the compile refuses (`limits.md` §8.4), and is masked out of `rx_info.flags`.
 
@@ -1393,8 +1375,8 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 | λ (class-matcher kit) | smaller of `K`, `P3` | = `−2` | **`P3`** if `K` ≥ 16 sections and `P3` ≤ 1.26×`K`, else `K` | — | smaller of `P2`, `B1` where `0` chose `P3`, else as `0` | the VM's wide-class matcher form (§2.33): one kit constant (λ = 4, the sectioning's size end, `K`) at every position plus a first-match row over the whole-set tables `P3`/`P2`/`B1` (`src/gen/clskit.c` `ROWS`; D131; calibration `docs/design/cls_tree_design.md` §1.7). BYTE classes: a one-interval set is one inline compare and an ASCII fold pair the §2.22 fold compare at every position on the VM (at `−2`/`−1` only on a scan edge); any other byte class reads its kit matcher at `−2`/`−1` where it is smaller than the table its site reads, and a table otherwise (§2.33, §2.34). The same table serves the VM and the scan edge (§2.18) |
 | `[ART-SIZE]` ladder — bar | **0.95** | **0.85** | **0.75** | — | — | §2.16 (`PCREC_SIZE_TERM_BAR`); the speed it would buy is below the speed floor `s` |
 | `[ART-SIZE]` ladder — threshold | **40,000** | **80,000** | **120,000** | — | — | §2.16 (`PCREC_SIZE_TERM_THRESHOLD`) |
-| `-fno-premul-table` | **deny** | — `†` | **allow** | — | — | §2.13; `−2` holds for every share of scan time; `−1` pending the scan-time share `φ_scan` |
-| `-fno-anchored-dfa` | — (excluded `†`) | — | **allow** | — | — | §2.15; its worst measured population exceeds the bound `x₂`; pending its own A/B on the shipped flag |
+| premul-table (internal key x0) | **deny** | — `†` | **allow** | — | — | §2.13; `−2` holds for every share of scan time; `−1` pending the scan-time share `φ_scan` |
+| anchored-dfa (internal key x10) | — (excluded `†`) | — | **allow** | — | — | §2.15; its worst measured population exceeds the bound `x₂`; pending its own A/B on the shipped flag |
 | `-fno-tiered-entry` | — `†` | — `†` | **allow** | — | — | §2.12; pending the entry-time share `φ_entry` |
 | `--vm-entry-shape` term | — | — | **4,096** | **8,192** | **8,192** (= `+1`) | §2.21 (`VM_INLINE_CHAIN_MAX_BYTES`); 8,192 covers the measured cheap band, and nothing above it is measured |
 | `--unroll=K` | — | — | — | — | — | NOT A RUNG: set by the ladder rows above, never directly (§2.10) |
@@ -1403,25 +1385,25 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 | `-fno-altcls-merge` | — | — | **allow** | — | — | §2.6; wrong-signed, and GATE 2 |
 | `-fno-altcls-factor` | — | — | **allow** | — | — | §2.7; wrong-signed |
 | `--engine` | — | — | **auto** | — | — | §2.11; GATE 5 and GATE 2 (`--engine=dfa` refuses a pattern with captures) |
-| `-fno-possessify` | — | — | — | — | — | §2.1; GATE 3: size wrong-signed, time unmeasured |
-| `-fno-revdet` | — | — | — | — | — | §2.2; GATE 3: size a wash, time unmeasured |
+| possessify (internal key x6) | — | — | — | — | — | §2.1; GATE 3: size wrong-signed, time unmeasured |
+| revdet (internal key x2) | — | — | — | — | — | §2.2; GATE 3: size a wash, time unmeasured |
 | `-fno-prefilter` | — | — | — | — | — | §2.5; GATE 3: measured only through an engine-changing proxy |
-| `-fno-atomic-discharge` | — | — | — | — | — | §2.8; GATE 3; it moves engine selection |
+| atomic-discharge (internal key x7) | — | — | — | — | — | §2.8; GATE 3; it moves engine selection |
 | `-fno-splice-calls` | — | — | — | — | — | §2.9; GATE 4 |
 | `-fno-prefilter-collapse` | — | — | — | — | — | §2.17; GATE 4 |
-| `-fno-counter` | — | — | — | — | — | §2.3; NOT A RUNG: a correctness floor |
-| `-fno-length-prune` | — | — | — | — | — | §2.4; NOT A RUNG: trades nothing |
-| `-fno-start-pinned` | — | — | — | — | — | §2.19; PURE WIN |
-| `-fno-start-width` | — | — | — | — | — | §2.47; PURE WIN |
-| `-fno-start-landing` | — | — | — | — | — | §2.48; PURE WIN |
+| counter (internal key x3) | — | — | — | — | — | §2.3; NOT A RUNG: a correctness floor |
+| length-prune (internal key x4) | — | — | — | — | — | §2.4; NOT A RUNG: trades nothing |
+| start-pinned (internal key x11) | — | — | — | — | — | §2.19; PURE WIN |
+| start-width (internal key x12) | — | — | — | — | — | §2.47; PURE WIN |
+| start-landing (internal key x13) | — | — | — | — | — | §2.48; PURE WIN |
 | `-fno-landmark-walk` | — | — | — | — | — | §2.54; GATE 3: its loss cells (a dense landmark) are a non-goal, unmeasured against the size it adds |
-| `-fno-alt-island` | — | — | — | — | — | §2.20; PURE WIN |
-| `-fno-cls-fold` | — | — | — | — | — | §2.22; NOT A RUNG: absorbed into λ |
+| alt-island (internal key x1) | — | — | — | — | — | §2.20; PURE WIN |
+| cls-fold (internal key x17) | — | — | — | — | — | §2.22; NOT A RUNG: absorbed into λ |
 | `-fno-startpos-guard` / `-fstartpos-guard=align` | — | — | — | — | — | §2.23; GATE 1 |
 | `-futf-check` | — | — | — | — | — | §2.36; GATE 1 |
 | `-fno-size-term` | — | — | — | — | — | §2.16; NOT A RUNG: the mechanism the two ladder rows parameterise |
-| `-fno-run-overlap` | — | — | — | — | — | §2.38; NOT A RUNG: the row and the `memcmp` it replaces are within a word of each other in size |
-| `-fno-req-set-lead` | — | — | — | — | — | §2.40; NOT A RUNG: one more `memchr`, not a size/speed trade |
+| run-overlap (internal key x19) | — | — | — | — | — | §2.38; NOT A RUNG: the row and the `memcmp` it replaces are within a word of each other in size |
+| `--memfn=no-pres-set-lead` | — | — | — | — | — | §2.40; NOT A RUNG: one more `memchr`, not a size/speed trade |
 | `-fno-req-handoff` | — | — | — | — | — | §2.41; NOT A RUNG: removes a rescan, not a size/speed trade |
 | `-fno-start-set` | — | — | — | — | — | §2.42; NOT A RUNG: removes attempts and scan steps that cannot begin a match |
 | `-fno-req-run-fold` | — | — | — | — | — | §2.39; NOT A RUNG: a narrower or wider necessary fact, not a size/speed trade |

@@ -679,6 +679,27 @@ m "abcd" 0 4
 m "abxcd" 0 5
 n "abycd"
 
+
+# T2 row 1 (flipref3, 2d): a repeat of a body whose description has a width-0 AND a width-1 group is not the unit (the description rule reads the WIDEST group), so the run stays `ab`; S1906 reads the narrowest, claims `abde` and deletes every match that takes a `c`
+pattern ab(?:c|){2}de
+features all
+m "abccde" 0 6
+m "abcde" 0 5
+m "abde" 0 4
+m "xxabcdexx" 2 7
+n "abxde"
+
+# T2 row 1 (flipref3, 2d): a repeat of a body whose description has a width-0 AND a width-1 group is not the unit (the description rule reads the WIDEST group), so the run stays `ab`; S1906 reads the narrowest, claims `abde` and deletes every match that takes a `c` [engine vm]
+pattern ab(?:c|){2}de
+features all
+engine vm
+m "abccde" 0 6
+m "abcde" 0 5
+m "abde" 0 4
+m "xxabcdexx" 2 7
+n "abxde"
+
+
 # S-c (alt_normal_form §5 stage 2a, rule (1) default since lane r1on): `ab|abc` has unequal widths, so `rr_alt` row 1 never claims it `all` and the run stays `xyab`; S3130 drops the equal-width test, claims `xyabzw` and deletes `xyabczw`; `xyabzw` catches the form that keeps the longer width
 pattern xy(?:ab|abc)zw
 features all

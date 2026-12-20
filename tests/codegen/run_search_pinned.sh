@@ -17,7 +17,7 @@
 #
 # `docs/design/opt5_step2_twopass.md` is the note and §3.2 the proof;
 # `docs/spec/tuning.md` §2.19 is the axis and `make test-axes`'s
-# `-fno-start-pinned` sweep is the corpus-wide ANSWER control.
+# `--harness=no-start-pinned` sweep is the corpus-wide ANSWER control.
 #
 # THIS FILE TESTS THE OTHER THING — that the artifact is the shape the stamp
 # says it is — plus the two behavioural claims no `.rxt` corpus can express.
@@ -25,7 +25,7 @@
 #
 #   §1  named witnesses: one pattern per documented value, expectation spelled
 #       HERE rather than harvested. Plus the negative control for the whole
-#       file: default and `-fno-start-pinned` must DIFFER on a pinned pattern,
+#       file: default and `--harness=no-start-pinned` must DIFFER on a pinned pattern,
 #       or every row below compares a build against itself.
 #   §2  stamp == body == mirror, over the WHOLE CORPUS and in BOTH directions
 #       (note §5.4 checks 1, 2, 3 and 8). An accepted artifact carries no
@@ -206,7 +206,7 @@ witness "two counted runs"   '[a-z]{0,64}[0-9]{0,8}' pinned   n
 # (start_landing.md §7.4, S218/S220's reach re-aim). D172 S3 (job 600): `abc`
 # is also a fixed-width window, a `cover` artifact by default with no forward
 # or reverse machine, so its row adds the cover row's deny `--memfn=no-window-search`.
-witness "not nullable"       'abc'               reverse-pass y -fno-start-width -fno-start-landing --memfn=no-window-search
+witness "not nullable"       'abc'               reverse-pass y --harness=no-start-width --harness=no-start-landing --memfn=no-window-search
 witness "non-null counted"   '[a-z]{4096,}'      reverse-pass y
 witness "eol view (P1/P2)"   '$'                 reverse-pass y
 witness "multiline eol"      '(?m)a*$'           reverse-pass y
@@ -218,11 +218,11 @@ witness "class context"      '\bx*'              reverse-pass y
 # check is the only guard. Without it these stamp "pinned" and answer
 # `(?!a)` on "a" as 0..1 where the answer is the empty match at 1 (lane
 # r1mtriage, 2026-10-05: S220's witness, which no .rxt cell supplies).
-witness "lookahead view (P2)" '(?!a)'            reverse-pass y -fno-start-width -fno-start-landing
+witness "lookahead view (P2)" '(?!a)'            reverse-pass y --harness=no-start-width --harness=no-start-landing
 witness "lookahead after star" 'x*(?!a)'         reverse-pass y
 witness "whole form \\z"     '(?:[a-z]{0,64})\z' reverse-pass y
 witness "attempt engine"     '^a*'               attempt-start n
-witness "deny flag"          'a*'                reverse-pass y -fno-start-pinned
+witness "deny flag"          'a*'                reverse-pass y --harness=no-start-pinned
 [ "$fail" -eq 0 ] && ok "§1 seventeen named witnesses stamp the documented value, mirror it in rx_info, and carry (or do not carry) the reverse machine accordingly"
 
 # `^a*` is the ENG_ATTEMPT row and it is the one witness above whose "no
@@ -239,14 +239,14 @@ emit "$WORKDIR/att.c" '^a*' \
 # it. The deny-flag row and this one differ in exactly one flag, so a build in
 # which the form is dead makes them EQUAL and this goes red.
 emit "$WORKDIR/on.c"  'a*'
-emit "$WORKDIR/off.c" 'a*' -fno-start-pinned
+emit "$WORKDIR/off.c" 'a*' --harness=no-start-pinned
 # cmp_c_artifacts (tests/lib/c_artifact_cmp.sh), not a raw cmp -- see
 # run_anchored_match.sh's identical fix (adm71 item 5, 2026-09-19) for why
 # a raw cmp on two different -o basenames cannot report "identical" here.
 if cmp_c_artifacts "$WORKDIR/on.c" "$WORKDIR/off.c"; then
-    bad "§1 the default and -fno-start-pinned artifacts for 'a*' are IDENTICAL — the axis has nothing to deny, so every row in this file is comparing a build against itself (docs/dev/learnings.md §3)"
+    bad "§1 the default and --harness=no-start-pinned artifacts for 'a*' are IDENTICAL — the axis has nothing to deny, so every row in this file is comparing a build against itself (docs/dev/learnings.md §3)"
 else
-    ok "§1 the axis has a live difference to deny (default vs -fno-start-pinned artifacts differ)"
+    ok "§1 the axis has a live difference to deny (default vs --harness=no-start-pinned artifacts differ)"
 fi
 
 # =========================================================================
@@ -522,21 +522,21 @@ one() {
 
     # ---- §9: a DECLINED artifact is byte-identical under the deny flag ----
     # [START-LANDING] every artifact the pinned predicate declined, the two
-    # new rows' included: -fno-start-pinned has nothing to act on there.
+    # new rows' included: --harness=no-start-pinned has nothing to act on there.
     if [ "$start" != "pinned" ]; then
-        if pcrec_run "$PCREC" --features all -fcomments -p rx --no-captures $axflags -fno-start-pinned -o - --pattern "$pat" > "$den" 2>/dev/null; then
+        if pcrec_run "$PCREC" --features all -fcomments -p rx --no-captures $axflags --harness=no-start-pinned -o - --pattern "$pat" > "$den" 2>/dev/null; then
             if cmp -s "$art" "$den"; then echo "DENYSAME-$ax"; else
-                echo "DENYDIFF-$ax"; echo "BAD: a DECLINED artifact is NOT byte-identical under -fno-start-pinned ($ax) — the flag has an effect on a pattern the axis cannot act on, so the declined population is not a usable reference: $pat"
+                echo "DENYDIFF-$ax"; echo "BAD: a DECLINED artifact is NOT byte-identical under --harness=no-start-pinned ($ax) — the flag has an effect on a pattern the axis cannot act on, so the declined population is not a usable reference: $pat"
             fi
         else
-            echo "DENYREFUSED-$ax"; echo "BAD: the -fno-start-pinned build REFUSED a pattern the default build compiled ($ax) — a deny flag that changes the accepted language is not an axis: $pat"
+            echo "DENYREFUSED-$ax"; echo "BAD: the --harness=no-start-pinned build REFUSED a pattern the default build compiled ($ax) — a deny flag that changes the accepted language is not an axis: $pat"
         fi
     fi
 }
 while IFS= read -r pat; do
     one default
     # [OPT-5 STEP 2] THE FORCE AXIS, and the note's §5.1 asks for it by name:
-    # "-fno-start-pinned crossed with -fprefilter is where the uncounted
+    # "--harness=no-start-pinned crossed with -fprefilter is where the uncounted
     # hybrid population lives". MEASURED 2026-09-02 before this arm existed:
     # the DEFAULT axis has 742 hybrids and ZERO of them pinned, so every
     # claim this sweep makes about a PINNED HYBRID rested on §4's single
@@ -573,7 +573,7 @@ if [ "$n_bad" -eq 0 ]; then
     ok "§2 stamp == body == mirror on all $npat corpus patterns x TWO AXES (default and -fprefilter), both engines, in BOTH directions (a pinned artifact carries no rewind_position, no reverse accessor block and no reverse table; a reverse-pass one carries them; a plain VM artifact stamps nothing and mirrors NULL)"
     ok "§3 RX_DFA_TABLE and RX_DFA_SCAN_EDGE agree with a fold recomputed from the machines each artifact ACTUALLY CONTAINS, on all $n_foldcmp artifacts with a DFA scan — so neither stamp names a machine the elision removed"
     ok "§5 every pinned artifact keeps the last_accept_position == (size_t)-1 gate AND its LOAD-BEARING comment"
-    ok "§9 all $n_denysame DECLINED artifacts (both axes) are byte-identical under -fno-start-pinned — the flag is inert where the axis cannot act, so the declined population is a usable reference"
+    ok "§9 all $n_denysame DECLINED artifacts (both axes) are byte-identical under --harness=no-start-pinned — the flag is inert where the axis cannot act, so the declined population is a usable reference"
 else
     bad "§2/§3/§5/§9 the corpus sweep reported $n_bad failures; first eight:"
     grep -m8 '^BAD: ' "$WORKDIR/all.out" >&2
@@ -902,10 +902,10 @@ run_diff() { # run_diff <pattern> <require-c3: y|n>
         || { bad "§10 '$pat' did not compile"; return 1; }
     # THE REFERENCE DENIES ALL THREE ROWS THAT ANSWER WITHOUT THE REVERSE PASS
     # ([START-LANDING] start_landing.md §7.2): a pinned row with W = 0 falls to
-    # `end-minus-width` under -fno-start-pinned alone, so only the product
+    # `end-minus-width` under --harness=no-start-pinned alone, so only the product
     # reaches the independently built reverse machine.
-    pcrec_run "$PCREC" -p off --no-captures --features all -fcomments -fno-start-pinned -fno-start-width -fno-start-landing -o "$d/off.c" --pattern "$pat" >/dev/null 2>&1 \
-        || { bad "§10 the -fno-start-pinned build REFUSED a pattern the default build compiled: $pat"; return 1; }
+    pcrec_run "$PCREC" -p off --no-captures --features all -fcomments --harness=no-start-pinned --harness=no-start-width --harness=no-start-landing -o "$d/off.c" --pattern "$pat" >/dev/null 2>&1 \
+        || { bad "§10 the --harness=no-start-pinned build REFUSED a pattern the default build compiled: $pat"; return 1; }
     if [ "$c3" = y ]; then
         grep -q '^#define ON_DFA_START "pinned"' "$d/on.c" \
             || { bad "§6 '$pat' is a named member of the pinned ∩ search-filter population but does NOT stamp \"pinned\" — the population this section asserts C3 over has moved"; return 1; }
@@ -919,7 +919,7 @@ run_diff() { # run_diff <pattern> <require-c3: y|n>
     local out rc
     out="$(gen_run "search-pinned $pat" "$d/drv" < "$WORKDIR/subjects" 2>&1)"; rc=$?
     if [ "$rc" -ne 0 ]; then
-        bad "§10 '$pat': the default and -fno-start-pinned builds DISAGREE (exit $rc)"
+        bad "§10 '$pat': the default and --harness=no-start-pinned builds DISAGREE (exit $rc)"
         printf '%s\n' "$out" | head -6 >&2
         return 1
     fi
@@ -951,7 +951,7 @@ done <<EOF
 $DIFF_PATTERNS
 EOF
 [ "$diff_bad" -eq 0 ] \
-    && ok "§10 $diff_n patterns spanning every accept and decline reason answer IDENTICALLY under the default build and the build denying all three rows that skip the reverse pass (-fno-start-pinned -fno-start-width -fno-start-landing), at every startpos from 0 to n+1, comparing the verdict AND caps[0][0] AND caps[0][1] of search, match and match_caps — the denied build's answer comes from an independently built reverse automaton"
+    && ok "§10 $diff_n patterns spanning every accept and decline reason answer IDENTICALLY under the default build and the build denying all three rows that skip the reverse pass (--harness=no-start-pinned --harness=no-start-width --harness=no-start-landing), at every startpos from 0 to n+1, comparing the verdict AND caps[0][0] AND caps[0][1] of search, match and match_caps — the denied build's answer comes from an independently built reverse automaton"
 
 c3_bad=0; c3_n=0
 while IFS= read -r cp; do

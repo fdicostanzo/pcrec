@@ -41,4 +41,4 @@ if ! "$TIMEOUT_BIN" 600 make -s -C "$TREE" build/libpcrec_mftrace.a > "$WORK/mft
 fi
 TMPDIR="$WORK" "$TIMEOUT_BIN" 2400 python3 "$TREE/tests/memfn/simd_floor_check.py" --pcrec "$PCREC" \
     --levels "$WORK/simd_levels" \
-    --harness "${PCREC_HARNESS:-$TREE/build/pcrec-harness}" --trace "$WORK/pcrec-trace" --every "$EVERY" --jobs "${SIMD_FLOOR_JOBS:-4}"
+    --harness "${PCREC_HARNESS:-$(dirname "${PCREC:-$TREE/build/pcrec}")/pcrec-harness}" --trace "$WORK/pcrec-trace" --every "$EVERY" --jobs "${SIMD_FLOOR_JOBS:-4}"

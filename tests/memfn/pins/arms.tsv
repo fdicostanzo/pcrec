@@ -233,3 +233,10 @@ ofsskip	ofs-mfind-w16	def	3478	b853882aae3984d3b930a775fef2015bd1e021b2fc5a9fbf1
 ofsskip	ofs-mfind-w16	use	46	61315c62957c5a8dcdb45d0c55c7b896994dbcfe0a73b30abd3289697737c8e7
 ofsskip	ofs-mfind-w32	def	4441	81f659caa1a802804a807e648458bc94ccf7c2444f45a0562babbf342138f61c
 ofsskip	ofs-mfind-w32	use	46	61315c62957c5a8dcdb45d0c55c7b896994dbcfe0a73b30abd3289697737c8e7
+# lc1b ADDED (no row re-pinned; R-55 LC-1b): pctx-member (the member landmark's PC1 loop testing its
+# stated context) and pctx-member-deny (the same site under --memfn=no-pres-ctx: PC2, the one memchr).
+# Digests recorded by this script's own digest over arm_fixtures.c's output at lane/lc1b, never hand-computed.
+precheck	pctx-member	def	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+precheck	pctx-member	use	626	47bca532dee9ed2a5712c1eab7818b168e7dc3d2aae67eeb515676a0909d491b
+precheck	pctx-member-deny	def	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+precheck	pctx-member-deny	use	339	fa7aedb7b62f47d1fa0283c3bab14c3ad4013717732e63005ec056eacfe779cc

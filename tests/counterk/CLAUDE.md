@@ -1,14 +1,14 @@
 # tests/counterk — the [ENG-BREP] COUNTER rung's differential
 
 The rung's PRIMARY validation instrument (`docs/design/counterk_impl/counterk_design.md`
-§8.1): the counter build against its own `-fno-counter` build, compared on span,
+§8.1): the counter build against its own `--harness=no-counter` build, compared on span,
 every capture slot and the failure surface.
 
-`-fno-counter` is the GROUND TRUTH, not merely a control. Denying the rung
+`--harness=no-counter` is the GROUND TRUTH, not merely a control. Denying the rung
 leaves a bounded repeat on the frames rung, which for `{m,n}` is literal
 replication — `{m,n}` unrolled, which is what ships today — so the denied build
 is the semantic definition and any disagreement is a bug by construction. That
-is the same role `-fno-revdet` plays one rung up, and the reason D47.3 made the
+is the same role `--harness=no-revdet` plays one rung up, and the reason D47.3 made the
 family DENY rather than FORCE.
 
 ## Files

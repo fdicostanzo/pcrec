@@ -15,7 +15,28 @@ runs:
 
     - name: Install build tools (pkg-config)
       shell: bash
-      run: sudo apt-get update && sudo apt-get install -y pkg-config
+      run: |
+        set -eu
+        # The hosted image ships a packages.microsoft.com apt source we never use; on 2026-12-16 it began
+        # answering 403 / "no longer signed", which made `apt-get update` exit 100 and killed every shard
+        # before any test. Drop ONLY that third-party source (one-list and deb822 forms, and any sources.list
+        # line), then keep `apt-get update` and the install strict: a failure for anything else still fails.
+        shopt -s nullglob
+        for f in /etc/apt/sources.list.d/*; do
+          [ -f "$f" ] || continue
+          if grep -qi 'packages\.microsoft\.com' "$f"; then
+            echo "shard-setup: skipping unused apt source $f (packages.microsoft.com)"
+            sudo rm -f "$f"
+          fi
+        done
+        if grep -qi 'packages\.microsoft\.com' /etc/apt/sources.list 2>/dev/null; then
+          echo "shard-setup: skipping unused apt source lines in /etc/apt/sources.list (packages.microsoft.com)"
+          sudo sed -i '/packages\.microsoft\.com/d' /etc/apt/sources.list
+        fi
+        sudo apt-get update
+        sudo apt-get install -y pkg-config
+        command -v pkg-config >/dev/null || { echo "shard-setup: pkg-config missing after install" >&2; exit 1; }
+        echo "shard-setup: pkg-config installed: $(pkg-config --version)"
 
     # [REL-1.6]/D98: build the PINNED libpcre2 10.46 from the official release tarball rather than trusting a
     # distro package (run 1, 35675372280, installed Ubuntu 22.04's 10.42 and measured 60 PC-3 failures that were

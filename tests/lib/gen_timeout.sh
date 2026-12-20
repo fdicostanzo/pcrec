@@ -4,6 +4,7 @@
 # GEN_LIB_ROOT — the repo root, computed once here (was previously computed
 # again, identically, further down near gen_run; ONE implementation).
 GEN_LIB_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/../.." && pwd)"
+. "$GEN_LIB_ROOT/tests/lib/lever_bin.sh"   # [FLAG-DEMOTE] pcrec_lever_bin
 
 # [TT-6] TIMEOUT_BIN — the coreutils `timeout` this file's own gen_cc wall
 # wrapper (below) invokes, resolved once by tests/lib/timeout_bin.sh (see
@@ -224,6 +225,14 @@ pcrec_run() {
     # watchdog path CPU = the budget itself (load-independent, D45's own
     # CPU-primary shape: GENCPU 10 s under GENTIMEOUT 60 s). The harness's
     # per-case budget is NOT changed here -- that is [TT-10]'s open residue.
+    # [FLAG-DEMOTE] (D195) A LEVER NAMES ITS BINARY: a `--harness=` spelling
+    # is accepted only by pcrec-harness (the same libpcrec, a superset CLI),
+    # so a call that passes one to a `pcrec` binary runs its sibling
+    # pcrec-harness instead (the sibling always wins; an inherited $PCREC_HARNESS is not read). One rule for
+    # every pcrec_run site; a call site spells the lever and nothing else. A
+    # check that the SHIPPED binary refuses a lever calls it without pcrec_run.
+    # The rule itself is tests/lib/lever_bin.sh's, shared with pcrec_lever.
+    if [ "$#" -gt 1 ]; then set -- "$(pcrec_lever_bin "$@")" "${@:2}"; fi
     local _secs; _secs="$(pcrec_timeout_secs)"
     if [ "$hostile" -eq 1 ]; then
         "$GEN_LIB_ROOT/scripts/watchdog" -l "$what" -S "${WATCHDOG_SECTION:-pcrec_run}" \

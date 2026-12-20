@@ -11,7 +11,7 @@
 # subjects with slack still match (the over-estimate does not bite until the
 # remaining bytes fall below the inflated bound), so a corpus assembled from
 # comfortable inputs stays green. `run_mrldiff.sh` sees it because its ground
-# truth is the SAME pattern built `-fno-length-prune`, and its subject sweep
+# truth is the SAME pattern built `--harness=no-length-prune`, and its subject sweep
 # walks every length up to 24 rather than a handful of chosen ones.
 #
 # THE UNBOUNDED ARM IS WHY THE EXPRESSION IS WRITTEN WITH A CONDITIONAL rather

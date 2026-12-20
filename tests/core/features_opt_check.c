@@ -175,6 +175,54 @@ int main(void)
                 ok_all1, ok_none, ok_all2, ok_null, ok_all3);
     }
 
+    /* ==================================================================
+     * 6. [FLAG-DEMOTE] r245 F8: THE INTAKE MASK. A bit position with no
+     *    lib/pcrec.h key (a position FREED by the demotion, or never
+     *    defined) is ignored at intake and never echoed in rx_info.flags:
+     *    the artifact compiled with such a bit set is byte-identical to the
+     *    default one. Positions are the freed/undefined ones of 2026-12; a
+     *    position reassigned later by an abi step leaves this list (its
+     *    key's own checks then own it).
+     * ================================================================== */
+    {
+        static const int FREED[] = { 6, 7, 12, 28, 29, 45, 50, 59, 63 };
+        static const char *const PAT[] = { "a(b|c)+d", "(?>ab|a)c", "^abc$" };
+        int moved = 0;
+        for (size_t p = 0; p < sizeof PAT / sizeof *PAT; p++) {
+            pcrec_options dopt; pcrec_output dout; pcrec_error derr;
+            pcrec_default_options(&dopt); dopt.features = "all";
+            memset(&dout, 0, sizeof dout); memset(&derr, 0, sizeof derr);
+            if (pcrec_compile(PAT[p], &dopt, &dout, &derr) != 0) {
+                bad("intake mask: default compile of '%s' refused: %s", PAT[p], derr.msg);
+                moved++;
+                continue;
+            }
+            for (size_t b = 0; b < sizeof FREED / sizeof *FREED; b++) {
+                pcrec_options o; pcrec_output out; pcrec_error err;
+                pcrec_default_options(&o);
+                o.features = "all";
+                o.flags |= 1ULL << FREED[b];
+                memset(&out, 0, sizeof out); memset(&err, 0, sizeof err);
+                if (pcrec_compile(PAT[p], &o, &out, &err) != 0) {
+                    bad("intake mask: bit %d set, '%s' refused: %s", FREED[b], PAT[p], err.msg);
+                    moved++;
+                } else {
+                    if (strcmp(out.c_src, dout.c_src) != 0) {
+                        bad("intake mask: bit %d set changed the artifact of '%s' (read or echoed)",
+                            FREED[b], PAT[p]);
+                        moved++;
+                    }
+                    pcrec_output_free(&out);
+                }
+            }
+            pcrec_output_free(&dout);
+        }
+        if (!moved)
+            ok("intake mask: %zu freed/undefined bits x %zu patterns, each artifact "
+               "byte-identical to the default", sizeof FREED / sizeof *FREED,
+               sizeof PAT / sizeof *PAT);
+    }
+
     printf("\nchecks passed: %d\n", pass_n);
     printf("checks failed: %d\n", fail_n);
     return fail_n ? 1 : 0;

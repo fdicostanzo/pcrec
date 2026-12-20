@@ -7,7 +7,7 @@
 #      and declines, the startpos seeds, UCP `\b` under `-e byte`) and
 #      tests/utf8/axis13_ctx_illformed.rxt (§2.3's hazard cells), through
 #      tests/harness/run.sh — pcrec's live answers against the oracle's.
-#   2. THE SAME CORPUS UNDER `-fno-ctx-node` — the GEN-4-SHAPED CHECK. With
+#   2. THE SAME CORPUS UNDER `--harness=no-ctx-node` — the GEN-4-SHAPED CHECK. With
 #      T3's `ctx-node` row DENIED the walk must reach the `lookaround` row, a
 #      sound VM sub-match, and answer every cell identically; a denial that
 #      fell through to anything else (an erased lookaround, a truncated set)
@@ -16,7 +16,7 @@
 #   3. THE ROUTE, BY NAMED MANIFEST (r49's rule — a population is a list, not
 #      a count): every row of tests/ucp/ctxnode_route.tsv compiles to the
 #      engine its `default` column names, and to its `denied` column's under
-#      `-fno-ctx-node`. The manifest is the U2 mover census's own list
+#      `--harness=no-ctx-node`. The manifest is the U2 mover census's own list
 #      (a one-character lookaround that moved VM -> DFA) plus declines that
 #      must stay VM; a floor on its size fails an emptied manifest (K35).
 #
@@ -60,12 +60,12 @@ corpus_run() {
 
 echo "== [UCP] U2 1. the corpus, default =="
 corpus_run "" "ctxnode corpus (default)" default
-echo "== [UCP] U2 2. the corpus with T3's ctx-node row DENIED (-fno-ctx-node) =="
-corpus_run "-fno-ctx-node" "ctxnode corpus (-fno-ctx-node)" denied
+echo "== [UCP] U2 2. the corpus with T3's ctx-node row DENIED (--harness=no-ctx-node) =="
+corpus_run "--harness=no-ctx-node" "ctxnode corpus (--harness=no-ctx-node)" denied
 
 echo "== [UCP] U2 3. the route, by named manifest (tests/ucp/ctxnode_route.tsv) =="
 engine_of() {
-    "$TIMEOUT_BIN" 120 "$PCREC" --features all -e "$1" $2 -p rx -o "$WORKDIR/r.c" \
+    "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" --features all -e "$1" $2 -p rx -o "$WORKDIR/r.c" \
         --pattern "$3" >/dev/null 2>&1 || { echo REFUSED; return; }
     sed -n 's/^#define RX_ENGINE "\(.*\)"$/\1/p' "$WORKDIR/r.c" | head -1
 }
@@ -78,11 +78,11 @@ while IFS=$'\t' read -r id enc flags want_def want_den pat; do
     # [CHECKERS] U3 step 2 (checkers.md 6.3): the denied row falls to the
     # `product` row, which hosts the lookaround on the DFA once on by
     # default; its deny keeps this arm the VM route the manifest states
-    got_den="$(engine_of "$enc" "$flags -fno-ctx-node -fno-long-lookaround-dfa" "$pat")"
+    got_den="$(engine_of "$enc" "$flags --harness=no-ctx-node -fno-long-lookaround-dfa" "$pat")"
     if [ "$got_def" = "$want_def" ] && [ "$got_den" = "$want_den" ]; then
         pass=$((pass + 1))
     else
-        bad "route $id [$enc] '$pat': default $got_def (want $want_def), -fno-ctx-node $got_den (want $want_den)"
+        bad "route $id [$enc] '$pat': default $got_def (want $want_def), --harness=no-ctx-node $got_den (want $want_den)"
     fi
 done < "$SCRIPT_DIR/ctxnode_route.tsv"
 if [ "$rows" -lt 100 ]; then

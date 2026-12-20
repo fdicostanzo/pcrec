@@ -7,7 +7,7 @@
 SAB_ID='S1073-e0c-finish-filter-start-test-dropped'
 SAB_FILE='src/gen/emit_comb.c'
 SAB_SUITES='anchdiff'
-SAB_DESC='the search-and-filter <prefix>_match returns the length of a LATER match where none begins at ctx->pos; anchdiff'"'"'s ground truth (the -fno-anchored-dfa build, which is this form) disagrees with the unwrapped form'
+SAB_DESC='the search-and-filter <prefix>_match returns the length of a LATER match where none begins at ctx->pos; anchdiff'"'"'s ground truth (the --harness=no-anchored-dfa build, which is this form) disagrees with the unwrapped form'
 SAB_DOC_FIGURE='HAND-MEASURED by lane e0c 2026-10-16 (plant applied to a git-archive HEAD tree, run_anchored_diff.sh): anchdiff 10fail/4pass -- 1,280 patterns diverge between the unwrapped form and the planted search-and-filter ground truth. The matrix figure is owed at the slot.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

@@ -111,7 +111,7 @@ contents block).
   else; a `--list-axes`-checked `(bit N)` in every flag heading);
   `tests/codegen/run_facts_checks.sh` reads each `-fno-` section's
   `**Facts emptied**` paragraph; `tests/codegen/run_tune_dial.sh` reads §5.4's
-  table rows by their first cell (`-fno-premul-table`, `ladder — bar`,
+  table rows by their first cell (`premul-table (internal key x0)`, `ladder — bar`,
   `ladder — threshold`: no earlier table may start a row with those);
   `tests/memfn/rows_check.py` reads §2.38's row table. Every pre-rewrite
   section number was kept.

@@ -54,7 +54,8 @@ static unsigned part_kept(unsigned need)
  * measurement set and analysis chain/object, which the part reads instead of
  * resolving `parent`'s options again (NULL: no walk, as from `pcrec_compile_part`).
  * `harness` is the caller's whole lever record (NULL: none), as `--pattern`'s
- * compile carries it. `defs`/`compose` are the PARENT's definition set and
+ * compile carries it; `xdeny` the shell attempt's effective internal deny
+ * keys ([FLAG-DEMOTE]: the ladder's writes reach a part only through it). `defs`/`compose` are the PARENT's definition set and
  * composer, the same two the parent compiled with (NULL, NULL: none, as from
  * `pcrec_compile_part`): the part's pattern is the target's own text, whose
  * `(?&d)` calls resolve only through them [K175]. The part is already
@@ -64,6 +65,7 @@ static int part_compile(const char *pattern, const pcrec_options *parent,
                         PcrecPartFacts *facts, bool unrendered, PcrecEntry pe,
                         const PcrecMeasInherit *meas,
                         const PcrecHarnessOptions *harness,
+                        PcrecXSet xdeny,
                         const RxtDefs *defs, PcrecComposeFn compose,
                         pcrec_output *out, pcrec_error *err)
 {
@@ -78,7 +80,8 @@ static int part_compile(const char *pattern, const pcrec_options *parent,
                              .part_entry = pe,
                              .bound = part->bound, .derive = part->derive->fn,
                              .derive_report = report, .unrendered = unrendered,
-                             .facts = facts, .harness = harness, .meas = meas };
+                             .facts = facts, .harness = harness, .meas = meas,
+                             .xdeny = xdeny };
     return pcrec_compile_driver(pattern, &o, out, err, NULL, defs, compose, NULL,
                                 NULL, &in);
 }
@@ -118,8 +121,9 @@ int pcrec_compile_part(const char *pattern, const pcrec_options *parent,
         }
         return -1;
     }
+    const PcrecXSet none = { 0 };
     return part_compile(pattern, parent, part, report, NULL, false,
-                        PCREC_ENTRY_COMP_A, NULL, NULL, NULL, NULL, out, err);
+                        PCREC_ENTRY_COMP_A, NULL, NULL, none, NULL, NULL, out, err);
 }
 
 /* ---- [COMPOUND] B4: THE ROW TABLE, THE PLACEMENT TABLE AND THE WALK -------
@@ -206,6 +210,11 @@ static int walk_part(CompWalk *w, int i)
                                  * not a field list: a lever reaches a part
                                  * as it reaches its parent (NULL: none) */
                                 w->cx->emit_in ? w->cx->emit_in->harness : NULL,
+                                /* [FLAG-DEMOTE] the shell attempt's effective
+                                 * internal denials (the size-cap ladder's
+                                 * among them), carried into the part (map
+                                 * 1.3 item 4) */
+                                w->cx->xdeny,
                                 /* [K175] the parent's definition set and
                                  * composer, the SAME record it compiled
                                  * with: the target's own text calls `(?&d)`

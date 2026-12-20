@@ -97,7 +97,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 proposals (then called the graph form) and the findings delivered by the predicate session (P-48)
   status (2026-12-14): U3 step 4 (lookaround default flip) LANDED at merge 0ee804f35 (r232 READY WITH LISTED FIXES, FIX-NOW done; make test, mech, cloud axes green). Next: [U3-REBENCH] with r232 F19-F21 cells, and [ENG-TDFA] U2.
-  next: U3 3d-A/3d-B LANDED; O-127 read; flip PROCEEDS (D206 add. 5); BUILD GO step 4, owner 2026-12-13: "flip-build-go: go"; next = step 4 (the flip, the five cells named), after [ENG-TDFA] U1 lands; then step 5; then U4+
+  next: U3 lands (lane/u3tri green, landing after 01:00 12-16); then U4+ to U7 (intersection, `&`) and perhaps the conditions, AHEAD of further optimization work (owner 2026-12-15, D212 add. 1: representative predicate-shaped patterns first); U4 needs re-sizing for its composition-listing surface
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
   2026-12-07 record: U2e-2 complete; U2f CLOSED 34a4e4412 (tests/checkers_d27: 142,586 D27 cells, 0 wrong vs libpcre2 in both modes; found K177, K178, both fixed; review r187). Lever-only, default byte-identical. U3 steps 1-3d landed; step 4 (the flip) STARTED 2026-12-13, lane u3flip.
   NOTE (2026-12-05, r175 GENERAL-4): U3 prerequisites (the default flip): r161 rep 10's moved fallback artifact + its instructions:u figure; a size policy (product artifacts x3-x13 the VM's on heavy rows); the island refusal wording (D174); rev-end vs unanchored cost with a `-fno-rev-end` arm; LANDING-DELETE-OR-PROVE (CLOSED 2026-12-07, lane landproof: decline kept, theorem refuted on primed machines); r188 F7 the `pinned` assert (CLOSED 2026-12-07, lane pinproof: decline kept, premise refuted on primed machines, the assert reads the primed fact) and cover-entry settled first; a public deny + its spec section; the carried rows naming the flip. Record: docs/dev/reviews/2026-12-05-r175-u2e2b6.md
@@ -156,11 +156,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     status (2026-11-24): filed; a pure move of compose.c :29-108 plus a declared layer order for memfn/src with its known violations
     trigger: ARV-9 ([KIT-WINSPLIT]; ARV-7 before or with it), or the next structural compose.c change
     refs: memfn/docs/arch_review_2026-11.md §7 ARV-7, B-s3
-  - [ARV-8-REACH-TABLES] STATE:not-started — kit: REACH from the declared tables, not a hand list; delete the 4 enumerators
+  - [ARV-8-REACH-TABLES] STATE:not-started — kit: REACH from the declared tables, not a hand list; delete the enumerators (5 after LC-1b)
     filed: 2026-11-24 kit arch review (R-49, note rev 4 accepted; suggestions filed, not built)
     status (2026-11-24): filed; M, harness; registration choice (H7) decides which readers go red; amends plan_frame.md R5 / r13 V-3's recorded scope (the kit manager's amendment)
-    trigger: the next new declared table (= ride-along register row 19's event)
+    trigger: the next new declared table (= ride-along register row 19's event); ANSWERED, NOT TAKEN at LC-1b (landctx rev 3.1 Q-9, main 2026-12-19), see the ruling line
     refs: memfn/docs/arch_review_2026-11.md §7 ARV-8, B-s4
+    ruling: main 2026-12-19 (landctx Q-9): the fifth pass goes into gate.c `reach_print`; ARV-8's population is the 5 enumerators plus the four declared tables the hand list never walked (window_stop.c `wf_atable`, window_frame.c `wf_etable`, window_margin.c `wf_mtable`, window_span.c `wf_spantable`); ARV-8 is TAKEN at the first of (i) a declared table whose REACH a check wants and whose pass is missed (a table in rows.tsv with no pass, or a pass with no rows.tsv row), (ii) REACH wanted for the four window tables, (iii) the hand chain reaching six passes (then the next table's change carries ARV-8 instead of a sixth pass)
   - [ARV-10-ONE-DENY] STATE:not-started — kit: one deny mechanism at the seam (the bit's 3 readers plus the reversed reader)
     filed: 2026-11-24 kit arch review (R-49, note rev 4 accepted; suggestions filed, not built)
     status (2026-11-24): filed; M, kit (MF_SITE_ABI) + pcrec edit in the same commit + G2 re-cut; serialises with [FLAG-DEMOTE]; needs the kit manager's amendment of Q-M1b-1
@@ -691,25 +692,38 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   DIRECTION library-vs-process (Frank 2026-11-20, his words): "Also, library vs process. I want to see if a series of tests run in a single process using the library crashes. That will test if it cleans up". The runner gains a LIBRARY mode: one process calls pcrec_compile on the whole cell series (refusals and memory-cap failures included) and must not crash, must leave no leak (LeakSanitizer) and must still compile a control pattern correctly at the end; the CLI-per-cell mode stays.
 - [ENG-TDFA] STATE:started — tagged DFA: carry match-position tags in DFA states
   filed: 2026-10-09 Frank
-  status (2026-12-12): architecture note ACCEPTED (tdfa_arch.md rev 3; r226, r227); stage 1 design rev 3 MERGED (docs/design/dfa_engine/fixcap_design.md; reviews r228, r230; 456 of 820 admitted, 0 mismatches); owner BUILD GO for U1-U3, 2026-12-12, verbatim: "fixcap3: go" (asked as fixcap-build-go: units 1-3, U4 not asked)
-  next: U1 LANDED 7f3f7f591 (RF-2 + K188; review r231); U2 LANDED 0fc9a6b73 (RF-3, one DFA success writer + r233 fixes, new row S4538); next U3 (the fact, dark), each with a code round before landing; U4's timing rule waits on pcrec-bench I-187, frozen before data
+  status (2026-12-16): U3 LANDED 9d3f6fb0b (the group_offsets fact, dark, no emitted byte moved; r240 READY WITH LISTED FIXES, fixes by lane tdfau3fix; u3tri's wide-class arm fix; make test on the merge green, job 100-main-u3land-test)
+  next: U1 LANDED 7f3f7f591 (r231); U2 LANDED 0fc9a6b73 (r233); U3 LANDED 9d3f6fb0b (r240); next U4, which needs RE-SIZING for its composition-listing surface (a new CLI + facts_listing.md hunk; fixcap_design.md §12); [CHECKERS] toward U7 has priority (D212 add. 1)
   U4 CARRIES (review r233, 2026-12-14; trigger: U4 design/build go): (F2) the census gate that enforces "every DFA success site writes group 0 through the one success writer": a one-line check that the `[0][0] = (ptrdiff_t)` spelling occurs in the src/gen/ DFA emitters only inside `emit_group0`, red on S1135's hand-write shape; U4 adds the per-group capture write, the point where a bypass first becomes an answer bug. (F10) the tag-table fill names emit_compound.c's part-group UNSET fill (a fifth fill spelling outside the writer): fold it into the writer, or state why not.
+  U4 CARRIES (lane tdfau3 R-1/R-2 and review r240, 2026-12-15; trigger: U4 design/build go): U4 owns the composition listing gap (lane tdfau3 R-2, 2026-12-15): --emit-facts cannot list a .rxt composition, so the delivered/zerocall LISTING witnesses wait for a listing surface U4 adds (a NEW surface, CLI + facts_listing.md hunk, not in U4's M-L sizing: fixcap_design.md section 12); until then U3's sabotage rows (9) S4552, (10)'s pruning-walk clause S4553 and the `pcrec_live_arm` DELIVERS arm S4554 are caught by [facts-groups] (c)'s ROUTES (review r240 F3), and (10)'s `deliver_from` clause, which moves no route, is U4's with that surface. U4 adds the `no-group-offsets` lever row (lane tdfau3 R-1: a lever with no reader is a dead row; U4's row 1 is its first reader).
+  PLAN (review r240, 2026-12-15): (F10; trigger: the `callout` reason narrowed, or conditions implemented) src/facts/groups.c hand-spells two kind-row columns: `go_width` gives every A_CALLOUT width 0 while `pcrec_ast_row` gives a `consume` callout TEXT ANY, and `go_note`'s A_BREF arm reads `u.bref.refs`, not the row's `.reads`; masked today (any callout makes every group `tracked(callout)`), a wrong FIXED offset once a trigger lands; fix: the leaf arms read `pcrec_ast_row(a)`. (F11; folded into the r228 S10 register row, its trigger unchanged, or a third encoding) `go_cp_bytes` tests `e->id != PCREC_ENC_UTF8`, an encoding conditional inside a fact derivation (src/CLAUDE.md), loud for a third encoding; fix: one per-node width primitive with a UNIT column.
   Two uses, designed together. (1) START tags recover a match's start inside the forward scan with no reverse pass. This is the general form of [START-LANDING]'s landing: the DFA DOES restart at each position, but a restart folded into a transition never passes back through idle, so the scan cannot see it. Tags make every restart visible. Tags also handle the case where one minimized state merges an old live attempt with a fresh restart (`xa|a`, start_landing.md §2.3: a state-keyed landing gives 55,152 wrong answers). It subsumes the filed [START-LANDING-EXC] ("die-together", ≤0.58 ms of bench weight, start_landing.md §2.8). (2) CAPTURE tags give submatch extraction in the DFA, so capture-bearing patterns need not route to the VM. Frank: "once we do, we might also look at 'tagging' states that clearly show a capture group and thats a bigger fish".
   Literature lead: re2c's TDFA (Trofimovich), already named on [ENG-DIRECT] as the road to captures in direct-coded DFAs. Opens only on Frank's word. First step when opened: a study (the survey by measurement, OPT-A's rule) of the populations the capture half would move off the VM, against PCRE2 leftmost-first priority semantics (TDFA literature is mostly POSIX/leftmost-longest).
   NOTE (2026-11-12, lane capspike, studies/dfacap_spike/): a priority-ordered tagged DFA matched PCRE2 capture offsets exactly: 70 hard cases (incl. re2c's lazy doubt (a*)|(a*?), K18 empty iterations, last-iteration restore) and 730 of the 815 captures-only census patterns over ~752k subjects, 0 mismatches; copy-free after fixed-offset tags + union-find register colouring (all 730 anchored; 695 unanchored). Chained to [COND-FAMILY]'s plan (Frank 2026-11-12). Proposed Stage 1 admission: copy-free after fixed offsets.
 - [FLIP-LOSSES] STATE:started — recover the two speed losses the lookaround default flip took vs the VM program
   filed: 2026-12-15 manager (owner "flip-losses: agree", 2026-12-15; bench O-128 / inbox I-190)
-  status (2026-12-15): census + spike DONE; arch note flipcand_arch.md rev 3 ACCEPTED (r235, r237); (E) = [CLASS-RUN-SKIP]'s first consumer; owner questions flip-verify-home, flip-flag-budget open; next: design
+  status (2026-12-19): 2a/2b/2c landed or built; design rev 2.4 landed db0678079; unit 3 (kit R-55, landctx rev 3.1) design READY after r251-r254, merged 2026-12-19; owner flip-deny-public: A (D212 add. 3); kit builds LC-0/1a/1b next
   trigger: STARTED 2026-12-15 as the OPTIMIZATION lane (owner: "run the optimization lanes like flip losses in their own lane as normal three lane dev"); step 1 = fail-fast census (D191 add. 1), lane fliploss1
   refs: pcrec-bench outbox O-128 (b159win), inbox I-190; docs/dev/reviews/2026-12-13-r232-u3flip.md; [CHECKERS]; tuning.md 2.57
   ruling: owner 2026-12-15 "flip-recovery-bar: confirm but discuss the narrowing when or if it occurs first": D186's per-regime bar governs (b) and (E); a regime that loses is DISCUSSED with the owner before any narrowing of a mechanism's condition
+  ruling: owner 2026-12-15 "flip-verify-home: agree with lean": (b) is built NOW as a [FLIP-LOSSES] FILTER unit (reject only: no proof, no search-is-over, no verify request); the proof half stays [MATCH-KNOWN]'s, parked (D161 add. 16 home kept for it)
+  ruling: owner 2026-12-15 "flip-flag-budget: agree with lean. In particular we should do the flag cleanup next session": no public bit at design time; a mechanism still slower after the discussion waits for [FLAG-DEMOTE] first
   NOTE: (1) single-byte skip lost: a DFA-hosted lookaround whose begin set is two bytes ({a,c}) runs a table loop where the VM program used memchr (x1.5-x3.1, `run-nlb-ab-cd4`, class 3 widened); (2) early reject lost: the VM program rejected at an early byte in O(1), the hosted DFA walks the rest (x1.09, `reach-dense`, a 4th class). Scalar first (D210). Deny `-fno-long-lookaround-dfa` restores both today.
+  ruling: owner 2026-12-15 "flip-build-go" (D212 add. 1): census now on today's population; a STOP is revisited with predicate-shaped patterns (the predicate manager's review + the drafts' worked examples) before it stands; [CHECKERS] toward intersection (and perhaps conditions) comes before further optimization work
+- [UTF8-RATE] STATE:started — a UTF-8 byte-rate table for `-e utf8` (lead bytes carry their block's mass), census first
+  filed: 2026-12-13 owner (D206 add. 5: "we file the utf fix as an item concerning the need for utf tables with the census"), from K189 (`(?<=é)x` scans 0xC3, x4.1)
+  status (2026-12-15): u8rules + u8ana (lane/u8ana caee63ea7): over all 331 Unicode blocks, bad (a shared lead byte scanned) today 331, repertoire 161, lead-byte rule 16 at 2/10% and 0 at 30%, + pattern rule 0; owner chose the FIXED table at 30%
+  next: lane u8bench: the variety of fixed UTF-8 tables as analysis files (no build change), checked to reproduce the prototype's choices; then the bench runs them (inbox item, owner's ask: unintended changes); then the table's design (ship, re-pin, timing)
+  refs: K189; docs/dev/lanes/u3untri_report.md; K105; D157; [CHECKERS]
+  ruling: owner 2026-12-15 (after u8rules partial): "Let's be careful we aren't basing that on what we happen to be currently testing. It should be based on all utf, whatever that means": the analysis checks every Unicode block/script with generated witnesses, per-block results
+  ruling: owner 2026-12-15 utf8-weighting: not a bug but missing/bad data; the bench stays generic (accept some losses; users can analyze their own text, --analysis); structure goes to the kit only through the frequency table (no new interface); "We have the pattern, can we just use that to fudge the generic table? Use one of the optimization flags you freed up to turn it off but based on the pattern, fudge structural bytes"; "Go" (internal key first; a public deny bit if it ships as default)
+  ruling: owner 2026-12-15 utf8-table-form: "fixed table 30%. Since its almost a config change, perhaps we get bench to run the utf with a variety of fixed utf freq tables. I'm curious if there are unintended changes" (the pattern rule is not built)
 
 
 - [CLASS-RUN-SKIP] STATE:started — one stay-set skip for every walker, a kit site (R-54)
   filed: 2026-12-15 manager (owner "negspan-design: let's start kit on spans. Write it up and I'll start kit to take it on"; generalisation agreed in discussion)
   status (2026-12-15): kit request R-54 filed (memfn/docs/requests.md); pcrec half not started
-  next: pcrec half = stay/exit facts per walker, delegate the M2.1 stay skip (`pick_skip_states`, 192 rule retires), wire consumers; fail-fast census of run lengths per consumer (D191 add. 1)
+  next: pcrec half per D211 = the STAY set once per eligible state, the kit's per-state skip-or-step verdict via `mf_ask` (192 rule to the kit; `pick_skip_states` keeps eligibility, order, the 4 cap), RM-5 before the delegation; fail-fast census of run lengths per consumer (= [FLIP-LOSSES] C-E1)
   refs: R-54, R-53 (composed, k=1); [FLIP-LOSSES] (E) first consumer; instances [OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN]; lossread_report.md C4; D146/D157/D186/D210
   ruling: owner 2026-12-15 `flip-recovery-bar` applies: a losing regime is discussed with the owner before the condition narrows
 
@@ -914,13 +928,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   WITNESS (2026-12-13, owner observation on `^(?=ab)a(?<=ab)`: "the lookbehind makes the pattern not matchable"; run by the manager on lane/u3fix's build): a START-ANCHORED pattern whose lookbehind needs more bytes than its anchored offset allows takes the attempt form (vm) and is NOT proved: `^(?=ab)a(?<=ab)`, `^a(?<=ab)`, `^a(?<=ab)b` read `never_matches` no and RX_ENGINE vm (--engine=dfa refuses), while `^(?<=a)b` and `\A(?<=x)y` ARE proved (empty-machine, the empty DFA artifact). Class: the attempt-form route is taken before any machine the empty-machine proof reads is built. No wrong answer (python re and the VM both find no match). Not scheduled.
   NOTE (2026-11-12, review r1-s1 NMSOUND-2, ruling R2): `never_matches` is filed E2 CORE but reads route choices and machines; a separate `Job.machines_final` bool, beside the `PfEpoch` mechanism, guards it, and one pattern reads differently by route (`no` under `--engine=vm`). The general form is a machine-final epoch (E4, or E3 sealed on both routes) in the facts epoch vocabulary; not urgent (no second reader today). Same review: `(*ACCEPT)` and the other verbs are refused today, so `pcrec_minw` (src/opt/mrl.c) needs no arm; when they land it must not count width after an `(*ACCEPT)` ([FIND-MINW]'s trigger too). Proposed unlocks, with triggers, in docs/dev/reviews/2026-11-12-r1-s1.md (U1 `(?!)` as the empty class, U2 proof-only superset machine, U3 `unbounded-width` proof, U5 island row consuming its proof).
   NOTE (2026-11-19, lane l1ffix, review r55 J): the L1 half of this trigger FIRED with L1's build; its first measured case is filed as [NEVER-DEAD].
-- [FLAG-DEMOTE] STATE:not-started — demote 20 public -f deny flags to test-only levers and drop one alias (~21 bits)
-  filed: 2026-11-12 manager, from the read-only audit docs/dev/flag_audit_2026-11-12.md; Frank 2026-11-12: "Let's do the 20 plus drop. Agree with plan"
-  status (2026-11-12): GO given; its own set after S1 and the kit's K38-2 land (same option table). The 3 medium and 6 unsure flags stay public; bit 55's dead reservation released if nothing reads it.
-  next: owner 2026-12-08: stays on plan, NOT now ("revisit later"; after U3 at the earliest); not built: bits 58-63 free before U3, 58 to U3's deny
-  refs: docs/dev/flag_audit_2026-11-12.md; D195; [IFACE-PUSH] (hard trigger <= 4 free bits; 5 free at bc98f6507 (bit 58 went to U3; r226 RULING-2)); memory pcrec-flag-follows-caller-effect
-  First step: an internal deny word, so the size-cap ladder and the tune dial stop setting public bits; then each demotion moves its spelling to --harness=, the axes table gets a harness-spelling column, spec hunks, rx_info KEPT-set change (abi event), a pcrec-bench inbox item (configs.toml pins -fno-cls-fold, -fno-alt-island).
-  NOTE (2026-11-12, manager): build map docs/design/flag_demote_map.md (lane flagprep); its rulings R1-R5 (§5) ACCEPTED as recommended (axis-derived --harness=no-<axis> allowed in tests/scripts/cli by the lever fence; tuning headings name internal keys; rx_info kept set drops 12 and 50; emit_sweep resolves spellings per side; freed bits reserved in lib/pcrec.h). Commit order §6, proving pair premul + alt-island first.
 - [FIND-MINW] STATE:not-started — searches stop where too few bytes remain for any match (minimum width)
   filed: 2026-11-10 Frank ("File"), after asking whether the kit's find window gets the minimum required bytes; it does not
   status (2026-11-12): part A BUILT on lane/minw (abi 103): WIDTH row `min-width` on every route; DFA unanchored + VM entry, DFA skip landing, VM attempt bound stop at W; ATTEMPT/cover/rev-end/landmark/kit sites not reached; kit fact drafted for R-40 (minw_report.md)
@@ -939,6 +946,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-02): UNSCHEDULED; mostly front end (numbering restarts per alternative). Note (r146 gap 5): the shape `(?|` gives a lookbehind reference (the 7 latent vlb2 cells) is this row's to settle
   trigger: (D77) a caller or corpus pattern refused for it, or a compliance push that takes the unbuilt planned modules
   refs: docs/pcre2_compliance.md (`(?|...)`); src registry row `branch-reset`; [ARRAY-CAPTURE] (another capture-numbering extension); [COND-FAMILY] (umbrella; D193: the name table M2 is built by whichever of this row or the product comes first)
+  RIDE-ALONG (r249 rec. 3, 2026-12-18): when this module's lowering lands, THE PLACEMENT RULE (docs/design/dfa_engine/flipcand_design.md H1) gains its row: each branch of `(?|...)` is an alternative, placed as an alternation branch. Trigger: the lowering lands (D77).
   Scope: parser numbering; group-count and rx_info.groups facts; backreferences and subroutine calls into a reset group; NAMED groups (Frank 2026-11-09: names are bound by ORDER inside the construct: the k-th group of every branch is one number, so a name attaches to that number, so `(?|(?<a>x)|(y))` gives `a` for BOTH branches' group (the name is the NUMBER's; Frank 2026-11-09); differing names for the same number are PCRE2's error case as the manager understands it; confirm every naming rule against libpcre2 as the oracle before building, and route any rule only its source shows through a pcre2-reader note, D181); an oracle-checked .rxt set (byte and utf8). Build note (2026-11-09): Frank's explicit group numbering `(?<N>...)` ([POSTFACT] body, the group-0 entry) would make branch reset sugar for one general mechanism; if that is ruled in first, build this row on it.
 - [ARRAY-CAPTURE] STATE:not-started — `(X){m,n}` with an opt-in syntax reports every iteration's span in n fixed slots; bounded only
   filed: 2026-11-09 manager (Frank: "array capture for (X){M, N} perhaps using special syntax. Cap N become N capture groups. No unbounded")
@@ -1221,11 +1229,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   TRIGGER: the growth diagnosis. Round-3 overlap: shares the view-edge site with K81 (3b-8), so file/diagnose before K81 is designed.
 
 ## Backlog
-- [UTF8-RATE] STATE:not-started — a UTF-8 byte-rate table for `-e utf8` (lead bytes carry their block's mass), census first
-  filed: 2026-12-13 owner (D206 add. 5: "we file the utf fix as an item concerning the need for utf tables with the census"), from K189 (`(?<=é)x` scans 0xC3, x4.1)
-  status (2026-12-13): filed; nothing run
-  next: fail-fast census: how many `-e utf8` patterns change their chosen byte (pcrec's admissions AND the kit's `kit_byte_rate` choices) under a code-point-derived table; then design (the default table's source, official data only); owner expects other patterns to move, so a minibench
-  refs: K189; docs/dev/lanes/u3untri_report.md; K105; D157; [CHECKERS]
+- [LEVER-RULE-CLOSED] STATE:not-started — the test lever rule holds by construction, not by inspection (r245 F19)
+  filed: 2026-12-16 manager ([FLAG-DEMOTE] landing, review r245 F19 PLAN, flagfix3 residual)
+  status (2026-12-16): not started. The rule is re-implemented in 5 places; 13 scripts still prefer an inherited PCREC_HARNESS (safe today: the mech matrix sets PCREC and PCREC_HARNESS together); 3 sites turn rc != 0 into a skip
+  trigger: the next test adding a lever outside pcrec_run, a population shrink traced to a misroute, or the axes shard time being the CI long pole
+  refs: docs/dev/reviews/2026-12-16-r245-flagcode.md (F19, F20); docs/dev/lanes/flagfix3_report.md; tests/lib/lever_bin.sh; [K37]
+  NOTE: measured at landing: cloud axes shard 1 takes ~130 min on the branch (65 measured before); explain it here
 - [UTF8-RESTART-CELLS] STATE:not-started — UTF-8 restart cell set (block points and landings inside a character; START0 SEEK)
   filed: 2026-12-11 manager (land1211c, from rd27rch's report, review r219)
   status (2026-12-11): not started; the scan-restart D27 corpus (tests/lookaround/d27_restart) does not cover RS-5 cells inside a multibyte character
@@ -1469,6 +1478,16 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: a second machine-side consumer of a context side, or cover B1 (kit_proof.md §7)
   refs: docs/design/span_arms.md §5.3, §10; docs/design/kit_notes/ctx_span.md §3.10; D168; [DD-11.5]
   One producer of subject sets at signed offsets (D168); the machine reading becomes its control (ctx_span.md's UL-8 shape).
+- [DESC-NODE-FACT] STATE:not-started — one per-node description fact, so LC is a pure reader and the walkers drop from three to two
+  filed: 2026-12-18 manager (review r248 F19; flipcand_design.md rev 2.4 "Register and roadmap rows")
+  status (2026-12-18): PROPOSED, not built: desc.c's rule applied once per node and stored; LC reads both slices (lookbehind bodies and the consumed pieces around p); H1 "THE WALKERS, COUNTED" names three walkers today
+  trigger: (D77) unit 4's design of LC's consumed-position walk shows it re-walks more than the pieces between an entry and its context, or [CTX-SIDES-PRODUCER]'s start
+  refs: docs/design/dfa_engine/flipcand_design.md H1; docs/dev/reviews/2026-12-18-r248-fliprev-design.md F19; docs/dev/lanes/fliprev2_report.md Open points 4; [FLIP-LOSSES]
+- [LA-DESC-BOTH-SIDES] STATE:not-started — the lookaround-descriptions fact per positive lookaround, both sides (lookahead groups left-aligned)
+  filed: 2026-12-18 manager (review r248 F20; flipcand_design.md rev 2.4 H1 "THE LOOKAHEAD SIDE IS A NAMED GAP")
+  status (2026-12-18): PROPOSED, not built: the fact lists positive lookbehinds only; the lookahead half mirrors it; LC reads the lookbehind half; until then the lookahead side is a named gap
+  trigger: (D77) [CTX-SIDES-PRODUCER]'s start (its `ctx_after`) or D172's builder restatement (post-span lookaheads)
+  refs: docs/design/dfa_engine/flipcand_design.md H1; docs/dev/reviews/2026-12-18-r248-fliprev-design/fixind.md (FIXIND-3); r248 F20; docs/dev/lanes/fliprev3_report.md; [CTX-SIDES-PRODUCER]; D168; D172
 - [PRES-OMIN-TRUE] STATE:not-started — the kit's true positive presence omin, from the run's [omin, maxoff] interval
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN)
   status (2026-11-08): not started; pcrec states presence omin 0, a sound under-estimate (memfn.h: "the true omin is B5's")
@@ -1556,6 +1575,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-11-05): PARKED, a separate effort (Frank 2026-11-05); investigation done (docs/dev/lanes/condinv_report.md): no outside demand; one general condition node when designed
   next: FOLLOW-UP (owner 2026-12-02: "ok saying that it is a followup item once everything else is in place"): built on the predicate infrastructure ([CHECKERS] + the first predicate build) once that is in place; then the four questions in condinv_report.md
   refs: docs/dev/lanes/scoreboard_report.md; docs/pcre2_compliance.md; [COND-FAMILY] (umbrella)
+  RIDE-ALONG (r249 rec. 3, 2026-12-18): when this module's lowering lands, THE PLACEMENT RULE (docs/design/dfa_engine/flipcand_design.md H1) gains its row: a conditional's branches are an alternation (one branch fixed per alignment); a lookbehind CONDITION is both polarities, so it stays `unplaced`. Trigger: the lowering lands (D77).
 - [PCRE2-GAPS-TBD] STATE:not-started — PCRE2 gap rank 4 (catch-all, TBD): the remaining refused constructs, each 0-1 uses
   filed: 2026-11-05 Frank ("one rank 4 item as a catch all group rank 4 'tbd'"), from the completeness scoreboard
   status (2026-11-05): members `\R`, `(*ACCEPT)`, `(*FAIL)`, `\C`, `\cX`, `\o{}`, `\N{U+..}`, `(?#..)`, `(?|..)`, `[[:<:]]`; each 0 or 1 corpus/bench uses; unranked within the group
@@ -2666,6 +2686,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: the next sabotage id collision, or the plant-check landing
   refs: tests/mech/sabotages (registry and the anchor check); worktrees/.mgr/sabotage_ids.txt; [G2-PLANT-WANT]; learnings.md section 3
   Goal: a collision is caught by a check, not by chance: one committed place lists each id range with its owner (main, kit), and the registry or anchor check reads it.
+- [PLANT-SYNTAX-CENSUS] STATE:not-started — apply every mech sabotage row's edits to a copy and `gcc -fsyntax-only` the result
+  filed: 2026-12-19 review r255 F3 (kit LC-0 code round); lane lc0notes
+  status (2026-12-19): filed, nothing built; the anchor checks read SAB_BEFORE only, so LC-0's declaration change broke two AFTER texts (S687, S3064) that only a mech run would read
+  trigger: fired (two misses in one unit, LC-0); admin lane
+  refs: docs/dev/reviews/2026-12-19-r255-memfn-lc0.md F3; tests/mech/sabotages; prototype synall.py at /var/tmp/pcrec-claude/scratch/crit-memfn-lc0/.coord/ on the Mac (kit rows only; src/ rows need their include paths); [SAB-ID-RANGES]
+  Goal: a row whose AFTER text no longer compiles is caught in seconds by a check, not by a mech run; src/ rows are main's half, the kit rows the kit's.
 - [RUNNER-PLANTS-POOL] STATE:not-started — kit: a process pool for the runners' --plants modes
   filed: 2026-11-24 kit review r94 (memfn-plantcheck), PLAN item 4; owner of the work: the kit
   status (2026-11-24): filed, nothing built; the --plants modes run their plants one after another
@@ -2684,10 +2710,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: K182; review r199 (ANS-1); docs/dev/learnings.md §3; [MECH-REACH]
 - [PRIME-SPAN] STATE:not-started — DFA walks over a run of one byte class answered by a span scan (general case + census)
   filed: 2026-12-09 Frank ("Prime run: file unscheduled with a note to the kit. I'd want to have the item look for the general case and a census.")
-  status (2026-12-09): UNSCHEDULED (owner). Seen at U3 3d-A: `(?<!x{300})c+` on a ~300-byte `x` run stays ~x2.1-2.6 vs the VM; priming, forward counter and reverse pass step the run as a table chain. Body: docs/design/plan_row_bodies/PRIME-SPAN.md
-  next: unscheduled; when taken, first the general case and a census (body), only then a design
+  status (2026-12-15): SCHEDULED by the owner (prime-span-in-unit): not held; proceeds with the spans work: the kit's R-54 design covers the priming walk as a walker kind; pcrec's wiring follows it (general case + census first, as filed)
+  next: (body docs/design/plan_row_bodies/PRIME-SPAN.md) the kit's R-54 design names the priming walk (`(?<!x{300})c+`) among its walker kinds; then pcrec's census of priming-walk run lengths and the wiring unit
   refs: [ENG-COMPOSE] (a span scan inside a DFA walk is an island: owner 2026-12-09); [CHECKERS] U3 step 3d; lane/u3ba report; u3slow report; [CAND-SPAN]; [SPAN-ISEL]; memfn ideas 2026-12-09
   WITNESS (2026-12-13, lossread, window 12-13 pin 8ebbb8813, capability@0.4, ratio = pcrec/engine), a new witness none of the span rows named: logparse-atomic-removed large vs x18.7 (third-worst cell; jit x1.9), 583,353 instr on t-hyb-logline-16k: the hybrid prefilter DFA walks the 16 KiB line (14 instr/B) and the VM walks it again over `(.*)` (12 instr/B). Suggestion 3 second half: a prefilter DFA that reaches a pure run-to-end-of-line state should stop walking (hybrid/VM seam). Sibling logparse-atomic jit x1.97, pwd-strength-chain jit x3.3. UNSCHEDULED stays (owner); the owner is to see the witness before deciding whether it stays so. docs/dev/lanes/lossread_report.md.
+  ruling: owner 2026-12-15 prime-span-in-unit: "The spirit of the hold is to avoid structural optimizations that need predicate examples. This is not that. Proceed with what is needed to complete."
 - [ENG-COMPOSE] STATE:not-started — architecture note: engine composition (islands, hand-offs, fallbacks, one attempt budget)
   filed: 2026-12-08 Frank ("islands framework: agree with lean with the caveat that we'll make the decision after the research note")
   status (2026-12-10): architecture note ACCEPTED (docs/design/eng_compose_arch.md rev 3.2; reviews r210/r211/r213/r215); owner adopt-shape: confirm with amendments; optional-spend-cap and vm-guest-under-restriction ANSWERED 2026-12-10 (no; "dfa or fail" option)
@@ -2703,6 +2730,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/reviews/2026-12-09-r204-u3bc.md; src/gen/entries.c
 
 ## Boonies
+- [KIT-DENY-CLASS] STATE:not-started — class the kit's 15 caller-facing `--memfn=no-*` deny rows under D195's caller-effect rule
+  filed: 2026-12-16 manager ([FLAG-DEMOTE] landing; design flag_demote_map.md 4.3, r241 F21)
+  status (2026-12-16): not started; BOONIES weight. The kit (2026-12-15): ARV-10 is not in flight; when it opens it takes the lever channel, not an options row
+  trigger: [ARV-10-ONE-DENY] opening, or the next `MF_OPT_DENY` row
+  refs: D195 (add. 1); docs/design/flag_demote_map.md 4.3; memfn/src/options.def
 - [LOOKBEHIND-RUN-COST] STATE:not-started — compile cost of a lookbehind over a counted run (r232 F22)
   filed: 2026-12-14 manager (landing u3land, from review r232 F22 / EMITTED-4, ruling 2026-12-13)
   status (2026-12-14): not started; BOONIES weight; N ~2,048-16,000 costs x3 time and x2.8-3.3 RSS per doubling (0.2 s, 133 MB) before it declines, capped, outcome is the base artifact; lower bound ~N+1 vs observed ~8N would close the band

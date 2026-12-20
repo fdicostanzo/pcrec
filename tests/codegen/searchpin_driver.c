@@ -2,7 +2,7 @@
  *
  * Two artifacts for ONE pattern, linked into one program: `on_*` built at the
  * default (axis J may select `pinned`) and `off_*` built under
- * `-fno-start-pinned` (the reverse pass, always). It drives BOTH at every
+ * `--harness=no-start-pinned` (the reverse pass, always). It drives BOTH at every
  * `startpos` from 0 to n+1 and compares, per call:
  *
  *     the VERDICT, caps[0][0] and caps[0][1] of `<p>_search`

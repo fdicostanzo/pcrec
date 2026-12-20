@@ -129,7 +129,7 @@ static const AxisDesc AXIS_DESC[] = {
     { "scan-edge", "table-walk", "always (fallback) -- this state counts nothing, or the axis is denied and the pass left every state where it was" },
 
     { "scan-body", "range", "the class-form table (src/gen/clskit.c ROWS, site scan) answers byte-range: the edge's class is ONE interval, tested inline against immediates (the same spelling a VM class read uses), no memory touched but the subject ([OPT-5]; D139)" },
-    { "scan-body", "fold", "size-leaning --tune positions only (-2/-1): the class-form table answers byte-fold, an ASCII case pair {X, x}, tested inline as (byte | 0x20) == x; at the default positions the scan edge's pair keeps its table until D138 Q1's measurement rules the default fold for both sites; -fno-cls-fold denies it ([CLS-TREE] S2 review fixes, D139)" },
+    { "scan-body", "fold", "size-leaning --tune positions only (-2/-1): the class-form table answers byte-fold, an ASCII case pair {X, x}, tested inline as (byte | 0x20) == x; at the default positions the scan edge's pair keeps its table until D138 Q1's measurement rules the default fold for both sites; the cls-fold axis (an internal key, tuning.md §2.22) denies it ([CLS-TREE] S2 review fixes, D139)" },
     { "scan-body", "kit", "size-leaning --tune positions only (-2/-1): the class-form table answers byte-kit, i.e. the class's kit matcher written at the edge's two test sites is smaller than its 256-byte table, tested by a static inline kit matcher <prefix>_<machine>_scankit<N>; -fno-cls-kit denies it ([CLS-TREE] S2, D131 item 5, D139 item 1)" },
     { "scan-body", "bitmap", "always (fallback) -- the class-form table answers byte-table and the table selection (TAB_ROWS, site scan) picks the scan-table row: one 256-byte membership table per edge. The load is VALUE-addressed, not result-addressed, so the cursor is still the only loop-carried register. A per-ISA SIMD run-extension form would be a form of the edge's LOOP ([OPT-SIMD]; ISA-neutral by ruling, scalar forms always the fallback)" },
 
@@ -205,6 +205,7 @@ static const char *axis_macro_name(uint64_t v)
 #define PCREC_AXIS(dm, df, fm, ff, defst)                 \
     if ((dm) && (uint64_t)(dm) == v) return #dm;          \
     if ((fm) && (uint64_t)(fm) == v) return #fm;
+#define PCREC_XAXIS(n, NAME, lever, defst)   /* internal keys: no public bit */
 #include "core/axes.def"
     return NULL;
 }
@@ -229,12 +230,14 @@ static void axis_cli_flag(uint64_t deny, uint64_t force, char *buf, size_t cap)
         if (!(deny & bit)) continue;
 #define PCREC_AXIS(dm, df, fm, ff, defst)                        \
         if ((dm) && (uint64_t)(dm) == bit) one = df;
+#define PCREC_XAXIS(n, NAME, lever, defst)   /* internal keys: no public bit */
 #include "core/axes.def"
         if (one && n < sizeof d)
             n += (size_t)snprintf(d + n, sizeof d - n, "%s%s", n ? "|" : "", one);
     }
 #define PCREC_AXIS(dm, df, fm, ff, defst)                        \
     if ((fm) && (uint64_t)(fm) == force) f = ff;
+#define PCREC_XAXIS(n, NAME, lever, defst)   /* internal keys: no public bit */
 #include "core/axes.def"
     if (d[0] && f) snprintf(buf, cap, "%s / %s", d, f);
     else if (d[0]) snprintf(buf, cap, "%s", d);
@@ -269,6 +272,35 @@ static void deny_cols(uint64_t v, char *macro, size_t macrocap, char *bit, size_
         }
         if (k < bitcap)
             k += (size_t)snprintf(bit + k, bitcap - k, "%s%u", k ? "|" : "", bit_of(one));
+    }
+}
+
+/* The empty internal key set, for a row that names none. */
+static const PcrecXSet XNONE;
+
+/* Appends `text` to the `|`-joined cell `buf` (a full cell stays as is). */
+static void cell_append(char *buf, size_t cap, const char *text)
+{
+    size_t n = strlen(buf);
+    if (n < cap) snprintf(buf + n, cap - n, "%s%s", n ? "|" : "", text);
+}
+
+/* [FLAG-DEMOTE] appends the INTERNAL keys of `x` to a row's three deny
+ * cells, AFTER its public bits, one unit per key in index order and never
+ * split (docs/spec/registry.md's `|` convention; map 1.4): `deny_macro` the
+ * row's `PCREC_XKEY(NAME)`, `deny_bit` `x<n>`, `cli_flag` its lever cell,
+ * a test-only lever of pcrec-harness. */
+static void xdeny_cols(PcrecXSet x, char *macro, size_t macrocap,
+                       char *bit, size_t bitcap, char *flag, size_t flagcap)
+{
+    PcrecXKey k;
+    for (unsigned i = 0; (k = pcrec_xkey_at(i)) != NULL; i++) {
+        if (!pcrec_xset_has(x, k)) continue;
+        char xb[16];
+        snprintf(xb, sizeof xb, "x%u", k->n);
+        cell_append(macro, macrocap, k->macro);
+        cell_append(bit, bitcap, xb);
+        cell_append(flag, flagcap, k->lever);
     }
 }
 
@@ -307,10 +339,12 @@ static void emit_dfa_list_axis(StrBuf *sb, const char *axis, const char *kind,
     PcrecAxisCand cands[16] = { { 0 } };
     size_t n = get(cands, 16);
     for (size_t i = 0; i < n; i++) {
-        char deny_macro[64], deny_bit[8], flag[96];
+        char deny_macro[64], deny_bit[24], flag[96];
         const char *stamp_macro = stamp_macro_of(axis);
         deny_cols(cands[i].deny, deny_macro, sizeof deny_macro, deny_bit, sizeof deny_bit);
         axis_cli_flag(cands[i].deny, 0, flag, sizeof flag);
+        xdeny_cols(cands[i].xdeny, deny_macro, sizeof deny_macro, deny_bit, sizeof deny_bit,
+                   flag, sizeof flag);
         const char *stamp_value = stamp_macro[0] ? cands[i].name : "";
         axis_row(sb, axis, (int)(i + 1), cands[i].name, kind,
                  stamp_macro, stamp_value,
@@ -338,9 +372,11 @@ static void emit_cand_axis(StrBuf *sb, const char *axis)
 {
     PcrecCandListRow r;
     for (int i = 0; pcrec_cand_list_row(axis, i, &r); i++) {
-        char deny_macro[64], deny_bit[8], flag[96];
+        char deny_macro[64], deny_bit[24], flag[96];
         deny_cols(r.deny, deny_macro, sizeof deny_macro, deny_bit, sizeof deny_bit);
         axis_cli_flag(r.deny, 0, flag, sizeof flag);
+        xdeny_cols(r.xdeny, deny_macro, sizeof deny_macro, deny_bit, sizeof deny_bit,
+                   flag, sizeof flag);
         /* A row with no desc prints `desc_of`'s placeholder, which the axis
          * registry check reads as an unauthored candidate, never an empty
          * cell nothing reads. */
@@ -436,18 +472,24 @@ typedef struct {
  * fact. */
 static void emit_kind_row(StrBuf *sb, const PredAxis *p, const char *kind, int order,
                           const char *candidate, const char *stamp_value,
-                          uint64_t deny_val, uint64_t force_val,
+                          uint64_t deny_val, PcrecXSet xdeny, uint64_t force_val,
                           const char *cli_flag_lit, const char *applies)
 {
-    char db[8] = "", fb[8] = "", flag[96];
+    char db[24] = "", fb[8] = "", flag[96], dm[64] = "";
     if (deny_val) snprintf(db, sizeof db, "%u", bit_of(deny_val));
     if (force_val) snprintf(fb, sizeof fb, "%u", bit_of(force_val));
+    if (deny_val) {
+        const char *mn = axis_macro_name(deny_val);
+        snprintf(dm, sizeof dm, "%s", mn ? mn : "");
+    }
     axis_cli_flag(deny_val, force_val, flag, sizeof flag);
+    xdeny_cols(xdeny, dm, sizeof dm, db, sizeof db, flag, sizeof flag);
+    const bool bits = deny_val || force_val || pcrec_xset_any(xdeny);
     axis_row(sb, p->axis, order, candidate, kind,
              p->stamp_macro, stamp_value,
-             deny_val ? axis_macro_name(deny_val) : "", db,
+             dm, db,
              force_val ? axis_macro_name(force_val) : "", fb,
-             (deny_val || force_val) ? flag : cli_flag_lit, applies);
+             bits ? flag : cli_flag_lit, applies);
 }
 
 static void emit_pred_row(StrBuf *sb, const PredAxis *p, int order,
@@ -455,8 +497,21 @@ static void emit_pred_row(StrBuf *sb, const PredAxis *p, int order,
                           uint64_t deny_val, uint64_t force_val,
                           const char *cli_flag_lit, const char *applies)
 {
+    const PcrecXSet none = { 0 };
     emit_kind_row(sb, p, "predicate", order, candidate, stamp_value,
-                  deny_val, force_val, cli_flag_lit, applies);
+                  deny_val, none, force_val, cli_flag_lit, applies);
+}
+
+/* [FLAG-DEMOTE] a predicate row denied by an INTERNAL key `xk` (a test-only
+ * lever) rather than a public bit; rendered by the same `emit_kind_row`. */
+static void emit_pred_xrow(StrBuf *sb, const PredAxis *p, int order,
+                           const char *candidate, const char *stamp_value,
+                           PcrecXKey xk, const char *applies)
+{
+    PcrecXSet x = { 0 };
+    pcrec_xset_add(&x, xk);
+    emit_kind_row(sb, p, "predicate", order, candidate, stamp_value,
+                  0, x, 0, "", applies);
 }
 
 /* [DEC-FALLBACK] B6/B7: the three fallback axes (`engine-route`, `size-term`,
@@ -472,7 +527,8 @@ static void emit_fb_axis(StrBuf *sb, const char *axis, const char *stamp)
     PredAxis p = { axis, NULL, stamp, "", 0, NULL, 0, NULL, NULL, NULL };
     const FbList *l;
     for (int i = 0; (l = pcrec_fb_list_row(axis, i)); i++)
-        emit_kind_row(sb, &p, "list", l->order, l->name, l->name, l->deny, l->force, l->cli, l->desc);
+        emit_kind_row(sb, &p, "list", l->order, l->name, l->name, l->deny, XNONE, l->force,
+                      l->cli, l->desc);
 }
 
 /* [DEC-FALLBACK] B7 (Q4(b)): T1 and T2 listed WHOLE, one `list` candidate per
@@ -487,7 +543,7 @@ static void emit_fb_table_axis(StrBuf *sb, const char *axis,
     PredAxis p = { axis, NULL, "", "", 0, NULL, 0, NULL, NULL, NULL };
     FbTabRow r;
     for (int i = 0; row(i, &r); i++)
-        emit_kind_row(sb, &p, "list", i + 1, r.name, "", r.deny, 0, "", r.desc);
+        emit_kind_row(sb, &p, "list", i + 1, r.name, "", r.deny, XNONE, 0, "", r.desc);
 }
 
 /* `--list-axes`' eleven hand-stated VM/engine-selection axis rows — the
@@ -504,8 +560,7 @@ static void emit_predicate_axes(StrBuf *sb)
     /* possessify — tuning.md §2.1, RX_VM_STRATS's own named pair */
     {
         PredAxis p = { "possessify", NULL, "RX_VM_STRATS", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "possessive", "PCREC_VM_STRAT_POSSESSIVE",
-                     PCREC_NO_POSSESSIFY, 0, "",
+        emit_pred_xrow(sb, &p, 1, "possessive", "PCREC_VM_STRAT_POSSESSIVE", PCREC_XKEY(POSSESSIFY),
                      "per A_REP: possessify.c proves the loop's body can never profitably re-enter");
         emit_pred_row(sb, &p, 2, "backtracking", "PCREC_VM_STRAT_BACKTRACKING",
                      0, 0, "", "always (fallback)");
@@ -516,19 +571,16 @@ static void emit_predicate_axes(StrBuf *sb)
      * ENGINE-SELECTING (the free discharge asks the same verdict). */
     {
         PredAxis p = { "poss-ctx-follow", NULL, "RX_VM_POSS_ARMS", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "a0", "0x1",
-                     PCREC_NO_POSS_CTX_FOLLOW, 0, "",
+        emit_pred_xrow(sb, &p, 1, "a0", "0x1", PCREC_XKEY(POSS_CTX_FOLLOW),
                      "per A_REP: a lookahead-born context gate in the follow narrows to the characters it admits with nothing known on its left (S(P) at P = {0,1})");
-        emit_pred_row(sb, &p, 2, "a1", "0x2",
-                     PCREC_NO_POSS_CTX_FOLLOW, 0, "",
+        emit_pred_xrow(sb, &p, 2, "a1", "0x2", PCREC_XKEY(POSS_CTX_FOLLOW),
                      "per greedy A_REP with m >= 1: row 3 re-asked over the loop's continuation, each gate valued by the polarities of the body's LAST classes");
         emit_pred_row(sb, &p, 3, "widen", "",
                      0, 0, "", "always (fallback) — a gate widens the follow to every byte; ENGINE-SELECTING: a possessive suffix the arm would discharge stays, so RX_ENGINE can move to \"vm\"");
     }
     {
         PredAxis p = { "poss-bref-first", NULL, "RX_VM_POSS_ARMS", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "group-text", "0x4",
-                     PCREC_NO_POSS_BREF_FIRST, 0, "",
+        emit_pred_xrow(sb, &p, 1, "group-text", "0x4", PCREC_XKEY(POSS_BREF_FIRST),
                      "per A_BREF: FIRST is the union of every referenced group's captured-TEXT first characters, folded when the reference is caseless (in progress or past PCREC_MAX_POSS_REF_DEPTH: widen)");
         emit_pred_row(sb, &p, 2, "widen", "",
                      0, 0, "", "always (fallback) — every byte, nullable");
@@ -536,8 +588,7 @@ static void emit_predicate_axes(StrBuf *sb)
     /* revdet — §2.2, RX_VM_RUNGS bit PCREC_VM_RUNG_REVDET */
     {
         PredAxis p = { "revdet", NULL, "RX_VM_RUNGS", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "revdet", "PCREC_VM_RUNG_REVDET",
-                     PCREC_NO_REVDET, 0, "",
+        emit_pred_xrow(sb, &p, 1, "revdet", "PCREC_VM_RUNG_REVDET", PCREC_XKEY(REVDET),
                      "per A_REP: forward unique-iteration lets the body run backward with no choice points");
         emit_pred_row(sb, &p, 2, "denied", "",
                      0, 0, "", "always (fallback) — the ladder's next rung (counter, or literal frames)");
@@ -545,8 +596,7 @@ static void emit_predicate_axes(StrBuf *sb)
     /* counter — §2.3, RX_VM_RUNGS bit PCREC_VM_RUNG_COUNTER */
     {
         PredAxis p = { "counter", NULL, "RX_VM_RUNGS", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "counter", "PCREC_VM_RUNG_COUNTER",
-                     PCREC_NO_COUNTER, 0, "",
+        emit_pred_xrow(sb, &p, 1, "counter", "PCREC_VM_RUNG_COUNTER", PCREC_XKEY(COUNTER),
                      "per A_REP: a bounded repeat, unrolled by --unroll=K (default PCREC_DEFAULT_UNROLL_K), below the replication cap");
         emit_pred_row(sb, &p, 2, "denied", "",
                      0, 0, "", "always (fallback) — literal replication (frames)");
@@ -586,8 +636,7 @@ static void emit_predicate_axes(StrBuf *sb)
     /* length-prune — §2.4, RX_VM_PRUNES's own named pair */
     {
         PredAxis p = { "length-prune", NULL, "RX_VM_PRUNES", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "clamped", "PCREC_VM_PRUNE_CLAMPED",
-                     PCREC_NO_LENGTH_PRUNE, 0, "",
+        emit_pred_xrow(sb, &p, 1, "clamped", "PCREC_VM_PRUNE_CLAMPED", PCREC_XKEY(LENGTH_PRUNE),
                      "per A_REP: a minimum-remaining-length bound is derivable for this quantifier's rung");
         emit_pred_row(sb, &p, 2, "unclamped", "PCREC_VM_PRUNE_UNCLAMPED",
                      0, 0, "", "always (fallback) — no bound derivable, or the axis denied");
@@ -647,8 +696,7 @@ static void emit_predicate_axes(StrBuf *sb)
      * altcls-merge's own comment gives one axis up. */
     {
         PredAxis p = { "alt-island", NULL, "RX_VM_ALT_ISLANDS", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "island", "",
-                     PCREC_NO_ALT_ISLAND, 0, "",
+        emit_pred_xrow(sb, &p, 1, "island", "", PCREC_XKEY(ALT_ISLAND),
                      "per flat alternation on the VM route: the whole subtree's language is a finite set of literal byte strings within the emitter's enumeration budget (a caseless alternation is class-leading by D23 and declines)");
         emit_pred_row(sb, &p, 2, "denied", "",
                      0, 0, "", "always (fallback) — vm_alt's serial resume chain, one frame per untried branch");
@@ -657,8 +705,7 @@ static void emit_predicate_axes(StrBuf *sb)
      * stamp_value left empty on both rows for alt-island's reason above. */
     {
         PredAxis p = { "cls-fold", NULL, "RX_VM_CLS_FOLDS", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "fold", "",
-                     PCREC_NO_CLS_FOLD, 0, "",
+        emit_pred_xrow(sb, &p, 1, "fold", "", PCREC_XKEY(CLS_FOLD),
                      "per VM pool class: the set is exactly an ASCII fold pair (two members differing only in bit 0x20, both letters — what D23's parse-time caseless folding produces), so the test is one or-mask-and-compare and the 32-byte bitmap is not emitted");
         emit_pred_row(sb, &p, 2, "denied", "",
                      0, 0, "", "always (fallback) — the class keeps its singleton/range/bitmap shape");
@@ -700,21 +747,23 @@ static void emit_predicate_axes(StrBuf *sb)
      * LIVE off the kit's own table (`mf_run_rows`, memfn/src/runcmp.c,
      * [MEMFN] M1b), so this surface cannot state a predicate the renderer
      * does not ask. Each row's MF_D_* deny is shown as pcrec's flag through
-     * the one deny map (`pcrec_memfn_deny_flags`). RX_RUN_WORDS is an
+     * the one deny map (`pcrec_memfn_deny_pair`). RX_RUN_WORDS is an
      * ACTIVITY COUNT, stamp_value empty for alt-island's reason. */
     {
         PredAxis p = { "run-overlap", NULL, "RX_RUN_WORDS", "", 0, NULL, 0, NULL, NULL, NULL };
         const mf_run_row *r;
-        for (size_t i = 0; (r = mf_run_rows(i)) != NULL; i++)
-            emit_pred_row(sb, &p, (int)i + 1, r->name, "",
-                         pcrec_memfn_deny_flags(r->deny), 0, "", r->doc);
+        for (size_t i = 0; (r = mf_run_rows(i)) != NULL; i++) {
+            const PcrecDenies dp = pcrec_memfn_deny_pair(r->deny);
+            emit_kind_row(sb, &p, "predicate", (int)i + 1, r->name, "",
+                          dp.flags, dp.x, 0, "", r->doc);
+        }
     }
     /* [OPT-ANCHOR-VM] vm-anchor-bound — §2.25. The VM's attempt-loop start
      * bound: the BOUND rows of `cand_rows[]` listed on the VM route since
      * [START-TABLE] C6 (C5 made `<PREFIX>_VM_START` read the same rows, so the
      * listing and the stamp name one set). Its stamp is a closed TOKEN, so
      * `stamp_value` is spelled on every row; the two anchored rows show
-     * `-fno-vm-anchor-bound`, the `start_anchor` FACT's deny, as a projection
+     * `--harness=no-vm-anchor-bound`, the `start_anchor` FACT's deny, as a projection
      * (start_table.md §3.7): the bit empties the landmark, not the row.
      *
      * THE AXIS IS THE VM's AND THE FACT IS NOT. The same three values
@@ -732,7 +781,7 @@ static void emit_predicate_axes(StrBuf *sb)
      * NUMBER when the analysis proved a bound (there is no named value to
      * put here, `alt-island`'s reason) and the literal token `"none"` when it
      * declined (which IS a named value, and a consumer buckets on it). The
-     * `window` row shows `-fno-end-window`, the `end_window` FACT's deny, as
+     * `window` row shows `--harness=no-end-window`, the `end_window` FACT's deny, as
      * a projection (§3.7). */
     emit_cand_axis(sb, "end-window");
     /* [OPT-REQBYTE] req-byte — §2.27. The NECESSARY-BYTE whole-window
@@ -876,8 +925,7 @@ static void emit_predicate_axes(StrBuf *sb)
      * gets). */
     {
         PredAxis p = { "atomic-discharge", NULL, "", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "discharged", "",
-                     PCREC_NO_ATOMIC_DISCHARGE, 0, "",
+        emit_pred_xrow(sb, &p, 1, "discharged", "", PCREC_XKEY(ATOMIC_DISCHARGE),
                      "possessify's own verdict proves the A_ATOMIC node's cut is a no-op (docs/design/atomic_groups_design.md §5.3)");
         emit_pred_row(sb, &p, 2, "denied", "",
                      0, 0, "", "always (fallback) — ENGINE-SELECTING: the A_ATOMIC node stays, which is DFA-excluding, so RX_ENGINE can move to \"vm\"");
@@ -891,10 +939,13 @@ static void emit_predicate_axes(StrBuf *sb)
         /* [CHECKERS] U3 step 2: the `cli_flag` cell is the row's deny
          * spelling (the `product` row's `-fno-long-lookaround-dfa`); its
          * test-only lever is not listed (registry.md §6) */
-        for (int i = 0; i < pcrec_look_nrows; i++)
-            emit_pred_row(sb, &p, i + 1, pcrec_look_rows[i].name, "",
-                         pcrec_look_rows[i].deny, 0, "",
-                         pcrec_look_rows[i].applies_desc);
+        for (int i = 0; i < pcrec_look_nrows; i++) {
+            PcrecXSet x = { 0 };
+            pcrec_xset_add(&x, pcrec_look_rows[i].xdeny);
+            emit_kind_row(sb, &p, "predicate", i + 1, pcrec_look_rows[i].name, "",
+                          pcrec_look_rows[i].deny, x, 0, "",
+                          pcrec_look_rows[i].applies_desc);
+        }
     }
     /* [OPT-HYB-RESEED] hyb-reseed — §2.35, the VM hybrid's retry re-seed:
      * the RETRY rows of `cand_rows[]` (since [START-TABLE] C5; was
@@ -929,8 +980,7 @@ static void emit_predicate_axes(StrBuf *sb)
      * `(?:[a-z]{0,n})\z`-shaped artifact is its observable consequence. */
     {
         PredAxis p = { "view-edge", NULL, "RX_DFA_SCAN_EDGE", "", 0, NULL, 0, NULL, NULL, NULL };
-        emit_pred_row(sb, &p, 1, "view-tolerant", "",
-                     PCREC_NO_VIEW_EDGE, 0, "",
+        emit_pred_xrow(sb, &p, 1, "view-tolerant", "", PCREC_XKEY(VIEW_EDGE),
                      "per CHAIN: on a machine whose walk ends at the subject's end, a member may carry an END (\\z) view the scan's pos == n exit evaluates; and on any machine a chain whose head is another state's view target starts one link later instead of being refused");
         emit_pred_row(sb, &p, 2, "view-free", "",
                      0, 0, "", "always (fallback) -- a chain touching a position view is refused, as before [OPT-VEDGE]; changes no answer");
@@ -1159,8 +1209,9 @@ char *pcrec_axes_tsv(void)
         "# PCREC_FORCE_* bit (lib/pcrec.h) that removes/forces this candidate,\n"
         "# empty when none exists — axis B's own missing deny flag is a named\n"
         "# finding (docs/design/emitter_form.md §3), not an omission here.\n"
-        "# cli_flag: the -f/-fno-/--engine= spelling, empty for a candidate\n"
-        "# reached only as a fallback.\n"
+        "# cli_flag: the -f/-fno-/--engine= spelling, or an internal key's\n"
+        "# test-only --harness= lever; empty for a candidate reached only\n"
+        "# as a fallback.\n"
         "#axis\torder\tcandidate\tkind\tstamp_macro\tstamp_value\tdeny_macro\t"
         "deny_bit\tforce_macro\tforce_bit\tcli_flag\tapplies\n");
 

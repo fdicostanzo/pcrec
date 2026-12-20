@@ -161,24 +161,39 @@ static void set_positions(const mf_pred *p, mf_sink *o)
         if (p->term[j].kind == MF_T_SET) kit_out(o, "%s%d", m++ ? ", " : "", (int)p->term[j].offset);
 }
 
+/* R-55 LC-1b (landctx_design.md rev 3.1 TEXT FACTS): under PC1 (`pc`, the
+ * site's record, says so) the text gains ONE form on every branch alike: the
+ * position clause "AND its W-position stated left context holds" after
+ * `[pos, n)`, and the per-hit clause "and of the W context positions"
+ * before ` per hit` (the scan-less branch, which has none, says "and a test
+ * of the W context positions below it"). Under PC2, or undecided, both are
+ * empty and the text is today's byte for byte. It reads the record, never
+ * re-derives it, so it must run after the decide half wrote it. */
 static void run_comment(const mf_hooks *h, const mf_pred *p, uint32_t i,
-                        int whole, unsigned n, mf_sink *o)
+                        int whole, unsigned n, const kit_pc_rec *pc, mf_sink *o)
 {
     if (!o->cmt_open || !o->cmt_open(o->u, h->comment_tier)) return;
     const char *tag = h->note_tag ? h->note_tag(h->u, i) : NULL;
+    char cpos[64] = "", chit[48] = "", cscan[64] = "";
+    if (pc && pc->row == KIT_PC1 && pc->ctx) {
+        unsigned w = pc->ctx->w;
+        snprintf(cpos, sizeof cpos, " AND its %u-position stated left context holds", w);
+        snprintf(chit, sizeof chit, " and of the %u context positions", w);
+        snprintf(cscan, sizeof cscan, ", and a test of the %u context positions below it", w);
+    }
     if (p->plan_hint == MF_NO_PRED) {
         kit_out(o,
             "%s THE NECESSARY-RUN SEARCH: the first position >= `pos` at\n"
             " * which the %u-position %s every match contains may begin inside\n"
-            " * [pos, n), or `n` when there is none -- no position is searched\n"
+            " * [pos, n)%s, or `n` when there is none -- no position is searched\n"
             " * for: every position from `pos` is tested, a set test at each of\n"
             " * positions ",
-            tag ? tag : "", n, whole ? "whole run" : "run");
+            tag ? tag : "", n, whole ? "whole run" : "run", cpos);
         set_positions(p, o);
         kit_out(o,
-            ".\n"
+            "%s.\n"
             " * The search entry answers NOMATCH on `n`. -fno-req-byte removes\n"
-            " * the pre-check.");
+            " * the pre-check.", cscan);
         if (o->cmt_close) o->cmt_close(o->u);
         return;
     }
@@ -189,14 +204,15 @@ static void run_comment(const mf_hooks *h, const mf_pred *p, uint32_t i,
         kit_out(o,
             "%s THE NECESSARY-RUN SEARCH: the first position >= `pos` at\n"
             " * which the %u-position %s every match contains may begin inside\n"
-            " * [pos, n), or `n` when there is none --\n * ",
-            tag ? tag : "", n, whole ? "whole run" : "run");
+            " * [pos, n)%s, or `n` when there is none --\n * ",
+            tag ? tag : "", n, whole ? "whole run" : "run", cpos);
         if (b >= 0) kit_out(o, "two memchr streams for its bytes %d and %d", a, b);
         else        kit_out(o, "one memchr for its byte %d", a);
         kit_out(o,
             " at offset %d, one %scompare of its\n"
-            " * positions %d..%d per hit, and a set test at each of positions ",
-            k, t->mask ? "masked " : "", (int)t->offset, (int)(t->offset + t->run_len - 1));
+            " * positions %d..%d%s per hit, and a set test at each of positions ",
+            k, t->mask ? "masked " : "", (int)t->offset, (int)(t->offset + t->run_len - 1),
+            chit);
         set_positions(p, o);
         kit_out(o,
             ".\n"
@@ -206,45 +222,49 @@ static void run_comment(const mf_hooks *h, const mf_pred *p, uint32_t i,
         kit_out(o,
             "%s THE NECESSARY-RUN SEARCH: the first position >= `pos` at\n"
             " * which the %u-position %s every match contains may begin inside\n"
-            " * [pos, n), or `n` when there is none --\n * ",
-            tag ? tag : "", n, whole ? "whole run" : "run");
+            " * [pos, n)%s, or `n` when there is none --\n * ",
+            tag ? tag : "", n, whole ? "whole run" : "run", cpos);
         if (b >= 0) kit_out(o, "two memchr streams for its bytes %d and %d", a, b);
         else        kit_out(o, "one memchr for its byte %d", a);
         kit_out(o,
             " at offset %d, one %scompare of its\n"
-            " * positions %d..%d per hit. The search entry answers NOMATCH on `n`.\n"
+            " * positions %d..%d%s per hit. The search entry answers NOMATCH on `n`.\n"
             " * -fno-req-run replaces it with the one-byte check, -fno-req-byte\n"
             " * removes the pre-check.",
-            k, t->mask ? "masked " : "", (int)t->offset, (int)(t->offset + t->run_len - 1));
+            k, t->mask ? "masked " : "", (int)t->offset, (int)(t->offset + t->run_len - 1),
+            chit);
     } else if (!t->mask)
         kit_out(o,
             "%s THE NECESSARY-RUN SEARCH: the first position >= `pos` at\n"
-            " * which the %d-byte %s every match contains begins inside [pos, n),\n"
+            " * which the %d-byte %s every match contains begins inside [pos, n)%s,\n"
             " * or `n` when there is none -- one memchr for its byte %d at offset\n"
-            " * %d, one compare of the whole run per hit. The search entry answers\n"
+            " * %d, one compare of the whole run%s per hit. The search entry answers\n"
             " * NOMATCH on `n`. -fno-req-run replaces it with the one-byte check,\n"
             " * -fno-req-byte removes the pre-check.",
-            tag ? tag : "", (int)t->run_len, whole ? "whole run" : "run", a, k);
+            tag ? tag : "", (int)t->run_len, whole ? "whole run" : "run", cpos, a, k, chit);
     else {
         kit_out(o,
             "%s THE NECESSARY-RUN SEARCH: the first position >= `pos` at\n"
             " * which the %d-position MASKED %s every match contains begins\n"
-            " * inside [pos, n), or `n` when there is none -- ",
-            tag ? tag : "", (int)t->run_len, whole ? "whole run" : "run");
+            " * inside [pos, n)%s, or `n` when there is none -- ",
+            tag ? tag : "", (int)t->run_len, whole ? "whole run" : "run", cpos);
         if (b >= 0) kit_out(o, "two memchr streams for its bytes %d and %d", a, b);
         else        kit_out(o, "one memchr for its byte %d", a);
         kit_out(o,
             " at offset %d, one\n"
-            " * masked compare of the whole run per hit. The search entry answers\n"
+            " * masked compare of the whole run%s per hit. The search entry answers\n"
             " * NOMATCH on `n`. -fno-req-run-fold keeps exact positions only,\n"
             " * -fno-req-run replaces it with the one-byte check, -fno-req-byte\n"
-            " * removes the pre-check.", k);
+            " * removes the pre-check.", k, chit);
     }
     if (o->cmt_close) o->cmt_close(o->u);
 }
 
 /* Each FUNC part, in predicate order: its run compare's helpers, pcrec's
- * file-scope note for it, its comment, its function. The names are kept on
+ * file-scope note for it, its comment, its function. The function's DECIDE
+ * half runs before the comment and writes no byte, its RENDER half after it
+ * (R-55 LC-0, landctx_design.md rev 3.1: the comment is a reader of the
+ * decision, never ahead of its writer). The names are kept on
  * the record for the use. (R-30's implied part and led compare retired at
  * R-38 K38-2: the host states one run part.) */
 static int precheck_define(mf_art *art, uint32_t handle, const mf_hooks *h,
@@ -256,6 +276,14 @@ static int precheck_define(mf_art *art, uint32_t handle, const mf_hooks *h,
     r->fns = art->a->alloc(art->a->u, s->npred * sizeof *r->fns);
     if (!r->fns) return kit_fail(art, "precheck: out of memory");
     memset(r->fns, 0, s->npred * sizeof *r->fns);
+    /* R-55 LC-1b: THE ASK POPULATION's landmark. The member landmark (the
+       kept byte of part 0, this row precheck_assign_byte) is decided here,
+       before any part: its one render (`landmark`) runs at the use. The run
+       landmark is decided by its FUNC's decide half, below */
+    int ask = kit_pc_asks(s, &r->cls);
+    if (ask && byte_landmark(s) &&
+        kit_pc_ask(art, handle, kit_pres_landmark(s, &r->cls), r->arm, NULL, 0))
+        return -1;
     int part = 0;
     for (uint32_t i = 0; i < s->npred; i++) {
         const mf_pred *p = &s->preds[i];
@@ -269,9 +297,13 @@ static int precheck_define(mf_art *art, uint32_t handle, const mf_hooks *h,
         if (run_cmp_prepare(art, p, o)) return -1;
         if (h->note) h->note(h->u, o, i);
         int run = kit_pres_run(s);
+        fn_plan pl;
+        int lm_part = ask && i == s->ret_pred;
+        if (ofs_fn_decide(art, handle, s, h, p, r->fns[i], o, lm_part, &pl)) return -1;
         run_comment(h, p, i, part++ > 0,
-                    run >= 0 ? kit_pres_run_span(s, run)->len : p->term[0].run_len, o);
-        if (ofs_fn_define(art, handle, h, p, r->fns[i], o)) return -1;
+                    run >= 0 ? kit_pres_run_span(s, run).len : p->term[0].run_len,
+                    lm_part ? &r->pc : NULL, o);
+        if (ofs_fn_render(art, h, p, r->fns[i], &pl, o)) return -1;
     }
     return 0;
 }
@@ -298,11 +330,42 @@ static void gate(const mf_hooks *h, int b, mf_sink *o)
  * `memchr` is never handed a NULL subject with length 0), and on `n` pcrec's
  * on_miss. The hit's pointer lives in a statement expression, so `result`
  * may be declared by the line (`result_decl`) and a second use of the site
- * in the same scope declares nothing twice. */
-static void landmark(const mf_art *art, uint32_t handle, const mf_hooks *h,
-                     int b, mf_sink *o)
+ * in the same scope declares nothing twice.
+ * R-55 LC-1b: under PC1 (the site's record) the memchr is a LOOP over the
+ * landmark's hits, keeping the first whose stated left context holds (the
+ * context chain, kit_ctx_chain, reading the subject as unsigned bytes) and
+ * resuming at the hit + 1; its names (`_c`, `_q`) live in the statement
+ * expression, as `_q` does in the memchr form. Under PC2 the text is
+ * today's, byte for byte. 0, or -1 after kit_fail. */
+static int landmark(mf_art *art, uint32_t handle, const mf_hooks *h,
+                    int b, const kit_pc_rec *pc, mf_sink *o)
 {
     const char *ind = h->indent;
+    if (pc->row == KIT_PC1 && pc->ctx) {
+        const char *pf = art->prefix;
+        kb subj, cand;
+        kb_init(&subj, art->a);
+        kb_init(&cand, art->a);
+        kb_printf(&subj, "((const unsigned char *)%s)", h->s);
+        kb_printf(&cand, "%s_mf%u_c", pf, handle);
+        if (subj.oom || cand.oom || !subj.p || !cand.p)
+            return kit_fail(art, "precheck: out of memory");
+        kit_out(o,
+            "%s%s%s = ({ size_t %s = %s; for (;;) {"
+            " const void *%s_mf%u_q = %s > %s ? memchr(%s + %s, %d, %s - %s) : NULL;"
+            " if (!%s_mf%u_q) { %s = %s; break; }"
+            " %s = (size_t)((const unsigned char *)%s_mf%u_q - (const unsigned char *)%s);"
+            " if (",
+            ind, h->result_decl ? h->result_decl : "", h->result, cand.p, h->lo,
+            pf, handle, h->n, cand.p, h->s, cand.p, b, h->n, cand.p,
+            pf, handle, cand.p, h->n,
+            cand.p, pf, handle, h->s);
+        if (kit_ctx_chain(art, o, subj.p, cand.p, pc->ctx)) return -1;
+        kit_out(o, ") break; %s++; } %s; });\n"
+                   "%sif (%s >= %s) %s\n",
+                cand.p, cand.p, ind, h->result, h->n, h->on_miss);
+        return 0;
+    }
     kit_out(o,
         "%s%s%s = ({ const void *%s_mf%u_q = %s > %s ? memchr(%s + %s, %d, %s - %s) : NULL;"
         " %s_mf%u_q ? (size_t)((const unsigned char *)%s_mf%u_q - (const unsigned char *)%s) : %s; });\n"
@@ -311,6 +374,7 @@ static void landmark(const mf_art *art, uint32_t handle, const mf_hooks *h,
         art->prefix, handle, h->n, h->lo, h->s, h->lo, b, h->n, h->lo,
         art->prefix, handle, art->prefix, handle, h->s, h->n,
         ind, h->result, h->n, h->on_miss);
+    return 0;
 }
 
 /* Every later byte, one table loop: `memchr` for each, any absent one
@@ -378,7 +442,7 @@ static int precheck_use(mf_art *art, uint32_t handle, const mf_hooks *h,
             if (i == s->ret_pred) {
                 if (!h->result)
                     return kit_fail(art, "precheck: ASSIGN needs the result hook");
-                landmark(art, handle, h, only_byte(p), o);
+                if (landmark(art, handle, h, only_byte(p), &r->pc, o)) return -1;
             } else {
                 gate(h, only_byte(p), o);
             }
@@ -454,9 +518,11 @@ static const gate_use precheck_assign_uses[] = {
     [FLD_n]               = CM(IDENT),                /* :210-211, :251 raw in `%s <= %s`, \
                                                          `%s - %s` (S3) */ \
     [FLD_lo]              = CM(IDENT),                /* :210-211, :251 raw, as n (S4) */ \
-    [FLD_floor]           = 0,                        /* a run part's function reads nothing \
-                                                         below `pos` and takes no floor \
-                                                         (ofsskip.c ofs_fn_applies): a stated \
+    [FLD_floor]           = 0,                        /* a run part's function and the kept \
+                                                         landmark read nothing below 0 (a stated \
+                                                         context, R-55 LC-1b, reads below `pos`) \
+                                                         and serve no stated floor (§14.7; \
+                                                         ofsskip.c ofs_fn_applies): a stated \
                                                          floor is declined at define and refused \
                                                          at the use (R2) */ \
     [FLD_on_miss]         = CM(JUMP) | CM(BRACED),    /* :212, :252, :273, :278 the `if`'s ONE \

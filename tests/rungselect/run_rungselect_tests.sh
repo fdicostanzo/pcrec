@@ -229,9 +229,9 @@ ceil_of() {   # ceil_of <pattern> [args...] -> the stamped subject ceiling
 # nothing. `...{0,60}a` has an OVERLAPPING follow, so the denied build keeps a
 # real frame per optional copy and the two are actually comparable.
 fon="$(cap_of '((a)|b){0,20}a')"
-foff="$(cap_of '((a)|b){0,20}a' -fno-revdet)"
+foff="$(cap_of '((a)|b){0,20}a' --harness=no-revdet)"
 fon60="$(cap_of '((a)|b){0,60}a')"
-foff60="$(cap_of '((a)|b){0,60}a' -fno-revdet)"
+foff60="$(cap_of '((a)|b){0,60}a' --harness=no-revdet)"
 if [ -n "$fon" ] && [ "$fon" = "$fon60" ] && [ "$foff" != "$foff60" ]; then
     ok "capacity: the rung's frame requirement does not depend on the count ($fon at {0,20} and at {0,60}), where replication's does ($foff -> $foff60)"
 else
@@ -241,11 +241,11 @@ fi
 # build must DECLARE the length past which it can fail (D44.1's honest ceiling
 # replacing a silent cap) and the rung build has nothing to declare.
 con="$(ceil_of '((a)|b){0,60}a' --backtrack-frames=8)"
-coff="$(ceil_of '((a)|b){0,60}a' --backtrack-frames=8 -fno-revdet)"
+coff="$(ceil_of '((a)|b){0,60}a' --backtrack-frames=8 --harness=no-revdet)"
 if [ -z "$con" ] && [ -n "$coff" ]; then
     ok "capacity: at --backtrack-frames=8 the rung declares NO subject ceiling and replication declares $coff bytes -- the stamp moved with the machinery"
 else
-    bad "capacity: at --backtrack-frames=8 expected no ceiling on the rung and a real one under -fno-revdet; got on='${con:-none}' off='${coff:-none}'"
+    bad "capacity: at --backtrack-frames=8 expected no ceiling on the rung and a real one under --harness=no-revdet; got on='${con:-none}' off='${coff:-none}'"
 fi
 
 # ---------------------------------------------------------------------------
@@ -267,18 +267,18 @@ while IFS= read -r pat; do
             >/dev/null 2>&1; then
         nskip=$((nskip + 1)); continue
     fi
-    if ! pcrec_run "$PCREC" -p rx --engine=vm -fno-revdet -o "$WORKDIR/off/gen.c" --pattern "$pat" \
+    if ! pcrec_run "$PCREC" -p rx --engine=vm --harness=no-revdet -o "$WORKDIR/off/gen.c" --pattern "$pat" \
             >/dev/null 2>&1; then
         # The rung compiles things replication cannot (that is its point), so
         # this is only a failure when the pattern's count is small enough for
         # the ground truth to exist. Report it either way: it is the boundary
         # of what the differential can check, and it should be visible.
-        echo "note: '$pat' compiles on the rung and NOT under -fno-revdet (replication cap) -- outside the differential's reach"
+        echo "note: '$pat' compiles on the rung and NOT under --harness=no-revdet (replication cap) -- outside the differential's reach"
         continue
     fi
     if has_revdet "$WORKDIR/off/gen.c"; then
         nviol=$((nviol + 1))
-        [ "$nviol" -le 3 ] && bad "D47.3 do-or-die: '$pat' stamps REVDET under -fno-revdet"
+        [ "$nviol" -le 3 ] && bad "D47.3 do-or-die: '$pat' stamps REVDET under --harness=no-revdet"
     fi
     if has_revdet "$WORKDIR/on/gen.c"; then
         nrev=$((nrev + 1))
@@ -293,7 +293,7 @@ while IFS= read -r pat; do
 done < "$corpus"
 
 echo "corpus: $np patterns, $nskip refused by pcrec, $nrev with a rung-selected quantifier, $nident rung-free and byte-identical"
-[ "$nviol" -eq 0 ] && ok "D47.3 do-or-die: no artifact stamps REVDET under -fno-revdet ($((np - nskip)) patterns)"
+[ "$nviol" -eq 0 ] && ok "D47.3 do-or-die: no artifact stamps REVDET under --harness=no-revdet ($((np - nskip)) patterns)"
 [ "$nident_bad" -eq 0 ] && ok "byte-identity: all $nident rung-free patterns emit identical C with the rung on and off"
 if [ "$nrev" -eq 0 ]; then
     bad "NOT ONE corpus pattern took the rung -- the byte-identity gate above then proves only that the compiler is deterministic"
@@ -313,12 +313,12 @@ while IFS= read -r pat; do
     [ -n "$pat" ] || continue
     pcrec_run "$PCREC" -p rx -o "$WORKDIR/on/d.c" --pattern "$pat" >/dev/null 2>&1 || continue
     grep -q '^#define RX_ENGINE "vm"$' "$WORKDIR/on/d.c" && continue
-    pcrec_run "$PCREC" -p rx -fno-revdet -o "$WORKDIR/off/d.c" --pattern "$pat" >/dev/null 2>&1 || continue
+    pcrec_run "$PCREC" -p rx --harness=no-revdet -o "$WORKDIR/off/d.c" --pattern "$pat" >/dev/null 2>&1 || continue
     if cmp -s "$WORKDIR/on/d.c" "$WORKDIR/off/d.c"; then
         ndfa=$((ndfa + 1))
     else
         ndfa_bad=$((ndfa_bad + 1))
-        [ "$ndfa_bad" -le 3 ] && bad "a DFA-routed pattern's C changed with -fno-revdet: '$pat'"
+        [ "$ndfa_bad" -le 3 ] && bad "a DFA-routed pattern's C changed with --harness=no-revdet: '$pat'"
     fi
 done < "$corpus"
 [ "$ndfa_bad" -eq 0 ] && ok "DFA-routed patterns are byte-identical with the rung on and off ($ndfa patterns)"

@@ -15,5 +15,9 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_REACH='"$PCREC" --features all --tune=max-speed --emit-facts --pattern "(a)b" | tr "\t" " "'
 SAB_REACH_EXPECT='byte unset unset unset unset unset unset K,T0'
-SAB_BEFORE='    { PCREC_TUNE_MAX_SPEED, "max-speed",  0,      0, 8192, 0, 0, 0, 0 }'
-SAB_AFTER='    { PCREC_TUNE_MAX_SPEED, "max-speed",  0,      0, 8192, 0, PCREC_PART_INLINE, 0, 0 }   /* SABOTAGE S1116 */'
+SAB_BEFORE='.token = "max-speed", .size_term_bar = 0,
+      .size_term_threshold = 0, .vm_inline_chain_max = 8192, .deny = { 0, { 0 } },
+      .part_residual = 0,'
+SAB_AFTER='.token = "max-speed", .size_term_bar = 0,
+      .size_term_threshold = 0, .vm_inline_chain_max = 8192, .deny = { 0, { 0 } },
+      .part_residual = PCREC_PART_INLINE, /* SABOTAGE S1116 */'

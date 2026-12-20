@@ -13,6 +13,6 @@ SAB_DESC='a selection read ignores its reader'\''s under bits, so G1'\''s read o
 SAB_DOC_FIGURE='Validated by plant at landing (docs/dev/lanes/rlhbuild_report.md §5); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S810.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    const CandRow *r = cand_select(slot, s, s->cx->opt->flags |
-                                            cand_nodes[reader].under[slot]);'
-SAB_AFTER='    const CandRow *r = cand_select(slot, s, s->cx->opt->flags);   /* SABOTAGE S810 */'
+SAB_BEFORE='    const CandRow *r = cand_select(slot, s, cand_denies_or(pcrec_cx_denies(s->cx),
+                                                           cand_nodes[reader].under[slot]));'
+SAB_AFTER='    const CandRow *r = cand_select(slot, s, pcrec_cx_denies(s->cx));   /* SABOTAGE S810 */'

@@ -2,7 +2,7 @@
 
 The pcrec-vs-pcrec differential for `docs/design/dfa_engine/anchored_match_unwrapped.md`:
 the same pattern compiled with the unwrapped anchored machine and with
-`-fno-anchored-dfa`, linked into ONE translation unit under two prefixes and
+`--harness=no-anchored-dfa`, linked into ONE translation unit under two prefixes and
 compared on every anchored entry, every capture slot and every position.
 
 ## Why the directory exists at all
@@ -14,7 +14,7 @@ this tree asks what `<prefix>_match` ANSWERS.**
   It touches the anchored entries only as an `_in`-vs-un-suffixed cross-check
   ([DD-14.FB]), and both sides of that are the same code path.
 - `make test-axes` compares the corpus's SEARCH answers under each deny flag,
-  so `-fno-anchored-dfa` rides that sweep without asking about `_match`.
+  so `--harness=no-anchored-dfa` rides that sweep without asking about `_match`.
 - `tests/codegen/run_anchored_match.sh` reads the ARTIFACT — which form was
   selected, which tables are present, what the entry bodies are shaped like —
   and says nothing about what they compute.
@@ -29,7 +29,7 @@ failed, and this script is the only thing that is red.
 
 ## The ground truth is the DENIED build, and that is not circular
 
-Under `-fno-anchored-dfa` the entry is the pre-row code, which derives its
+Under `--harness=no-anchored-dfa` the entry is the pre-row code, which derives its
 answer from `<prefix>_search` — the entry every `.rxt` cell, both oracles and
 every differential in this tree already verify. A disagreement is therefore a
 bug by construction, with no question about which side is right and no

@@ -2102,7 +2102,7 @@ have:
              * names the corrected one deliberately.
              *
              * IT DOES NOT WRITE `r->u.rep.possessive`. That field is possessify's
-             * OPTIMISATION mark, deniable by `-fno-possessify` and CLEARED by
+             * OPTIMISATION mark, deniable by `--harness=no-possessify` and CLEARED by
              * revdet's copy constructor (`src/opt/revdet.c:226`), so storing a
              * LANGUAGE FEATURE there would make an optimisation flag a
              * miscompiler and let a copy delete the feature. Sabotage rows S92

@@ -1,5 +1,17 @@
 # [FLIP-LOSSES] candidate pre-verify and the seed-state skip: architecture note
-STATUS: DRAFT rev 3 (lane fliparch3, 2026-12-15; a FRESH architect applying review r237,
+STATUS: ACCEPTED (rev 3, r235/r237 + manager diff-check). ALIGNMENT ADDENDUM (manager, 2026-12-15, session 159; no re-check, r244
+ruling): the design of record docs/design/dfa_engine/flipcand_design.md rev 2.1 departs from this note in four places,
+and where they differ the DESIGN governs: (1) "What is deleted" no longer retires `pick_skip_states`: under D211 DIS-3
+it keeps eligibility + order + the named 4-state cap, and only its 192 threshold leaves for the kit's per-state verdict
+(S16's "the CHOICE moves to the kit's row" reads "the per-state skip-or-step verdict moves"); (2) arch RM-1 touches
+`dfa_form_derive` beyond its skip-selection call: its `s1g` read moves into the seed-image iterator (r242 F11); (3) the
+image-MEMBERSHIP accessor lands at E's wiring, its first reader, not in arch RM-1's unit (r242 F3, r244 F12); (4) arch
+H1's superset-form question is DECIDED NO by the design (the item stays exact per width group; LC's union is
+reader-local; S15 WIDEN and general form 2 read accordingly; r244 F10). "RM-1" in D211 means the KIT's RM-1 (the M2.1
+delegation); this note's RM-1 is the seed-image iterator (r242 F3).
+ADDENDUM 2 (2026-12-18, lane fliprev2, manager ruling R-c after review r248): RM-7's site map under D168 add. 5, at the
+end of this note ("Addendum 2026-12-18: RM-7 under D168 add. 5"). Where it differs from the body, the ADDENDUM governs.
+Was: DRAFT rev 3 (lane fliparch3, 2026-12-15; a FRESH architect applying review r237,
 docs/dev/reviews/2026-12-15-r237-flipcand2.md, as ruled in its "Manager rulings (2026-12-15)", plus three owner rulings
 made after rev 2). Rev 2 (lane fliparch2, 89400d721) was NOT READY (r237); rev 1 (lane fliparch, 1f5c74b23) was NOT
 ACCEPTED (r235). Marks: `[r237 N-n]` for review fixes, `[owner flip-recovery-bar]` and `[owner negspan-design]` for the
@@ -270,7 +282,7 @@ the exit) is H8's census, not this note's [owner negspan-design].
 | S21 | lmwalk.c `lm_next_declines[]` matched by `strcmp(lw->cf_tok, ...)`; the token copied at emit_dfa.c:13380 (`lw->cf_tok = r->tok` in `pcrec_cand_lmwalk_next_cf`, which reads `r->u.pf.scan` two lines later), stored in `PcrecLmwalk.cf_tok` (internal.h) | C22 | a by-name copy of the NEXT rows with `.u.pf.scan` in {OFS, LANDMARK} | CHAIN->TABLE (pre-existing; E no longer adds a NEXT row): PROPOSED register row P-2 [r237 N-10] | Act through the row |
 | S22 | FIRST-slot rows `handoff-attempts`, `-entry`, `-unbounded` | C23 | the entry handoff (b) also covers | (b): AS-IS (same S10 site, same statement) | - |
 | S23 | the trace records `MFWSTMT` / `MFPRES` (memfn_sites.c, stderr under the trace build) | C25 | MFWSTMT: start/len/verify/core/sets, no `omin`; MFPRES: no `omin`. READ BACK: run_deleg_sites.sh:207 parses MFPRES (check 5 vs c10_presence.tsv; sabotage S1102 anchors it); MFWSTMT feeds the cover-cap sweep's mover prediction (memfn_sites.c comment) | (b): WIDEN: a new field is APPENDED, never inserted, and c10 re-pinned [r237 N-2] | Manifesto principle 9 |
-| S24 | the kit-side refusal and floor (named, not edited: the kit's sites, D146): memfn/src/compose.c:676 (`p->omin < 0` refused on a member presence span; also more than one term, a term offset != 0, a window), presence.c:103-105 (floor `max(0, lo + omin)` from the RUN span only), window_parts.c, precheck.c, generic.c, kit.h; `MF_SITE_ABI` 30 | C8c | branch B's term is refused here; window spans DO accept `start >= -MF_MAX_BACK` (window_check.c) | (b): NEW-SEAM fact under branch B: a kit SEAM event, `MF_SITE_ABI`'s readers found by grep in that change (D94) [r237 N-2, SITEMAP-3] | Across the kit boundary |
+| S24 | the kit-side refusal and floor (named, not edited: the kit's sites, D146): memfn/src/compose.c:676 (`p->omin < 0` refused on a member presence span; also more than one term, a term offset != 0, a window), presence.c:103-105 (floor `max(0, lo + omin)` from the RUN span only), window_parts.c, precheck.c, generic.c, kit.h; `MF_SITE_ABI` 30 (31 at R-55 LC-1a) | C8c | branch B's term is refused here; window spans DO accept `start >= -MF_MAX_BACK` (window_check.c) | (b): NEW-SEAM fact under branch B: a kit SEAM event, `MF_SITE_ABI`'s readers found by grep in that change (D94) [r237 N-2, SITEMAP-3] | Across the kit boundary |
 | S25 | emit_dfa.c `req_site_define`: `s->head_max = 0` / `MF_HEAD_MAX_UNBOUNDED` / `(int64_t)k.v` from `req_handoff_k` (1751-1762) | C16b | K as `head_max`: the K statement that crosses the seam | (b): WIDEN under branch A (K's statement moves with the run); AS-IS under B [r237 N-9] | A shape states the inputs it covers |
 | S26 | emit_dfa.c `req_landmark_admits` (10317; callers 10379, 12753) and direct `pcrec_bound_negative` readers 8909 (`pf_emit_handoff`'s "K<0 needs a primed machine" internal error), 15523 (`emit_unanchored`'s assertion) | C16b | K's sign and margin outside C16's accessors | (b): WIDEN under branch A (members of the K-sign family, rows 21/30); AS-IS under B [r237 N-9] | Notice siblings |
 | S27 | dfa.c `pcrec_dfa_reseed_writes` (4205: `needs_seed || (primed && !declines(RESEED))`; SEED-FACT-ACCESSORS family, 4186); readers emit_dfa.c 8720, 8790 (`pf_emit_ofs_reseed`/`_land`), 10492 (`pf_reseed_can_fire`), 10499 (`pcrec_dfa_scan_state_written`) | C30 | today's ONE home of "does the restart write the state on this machine" | CONDITIONAL on the image form: WIDEN; the ONE fresh-start accessor joins this family [r237 N-4] | One question, one primitive |
@@ -637,7 +649,7 @@ Unlocks, each with its trigger:
 
 | seam | writer | readers | facts down | facts up | new calls and their layer direction | text round trip |
 |---|---|---|---|---|---|---|
-| pcrec -> kit, the PRE site (MODULE seam, D146). Contract: memfn.h `mf_site` / `mf_wspan` / `pspans`; binding tests tests/memfn/site_manifest.tsv, run_wreply.sh, run_deleg_sites.sh (check 5 parses MFPRES) | `req_pres_spans` (one writer) | the kit's presence renderers; both uses (entry, re-entry); `kit_pres_picks` (row 40) | today: members at offset 0, the run at start 0 with `omin` (negative on the RUN only). (b) ADDS one of two shapes, both ONE span from ONE producer (`context-producer-home`): BRANCH A, the run uncut into the lookbehind (bound PCREC_MAX_REQ_RUN_SCAN, 32 positions, consumed-first clip today; the reply is the run's position 0, so K becomes `whole_maxoff`-based: S9, rows 21/30/24); BRANCH B, terms at negative offsets with the landmark kept as offset 0 (the ruling's and D161 add. 16's coordinates): refused today on a member span (compose.c:676), a kit SEAM event (`MF_SITE_ABI` 30; readers by grep in that change). Each position carries its set (exact, or a union marked not exact) and the core rule; any position not sent is a stated, visible omission (D161 add. 4 licence) | the ASSIGNed position (B: the least hit at or after `lo` whose stated positions hold; A: the run's position 0, `max(0, lo + omin) <= c`); a miss = NOMATCH | none new | THE ADDED FACT: yes (pure data). THE SITE'S FRAME: no (C hooks, host pointers, callbacks). TODAY'S TEXT: MFWSTMT/MFPRES omit `omin`; the design APPENDS the new statement and `omin` (MFPRES is parsed by run_deleg_sites.sh:207, S1102: append, never insert; re-pin c10) [r237 N-2] |
+| pcrec -> kit, the PRE site (MODULE seam, D146). Contract: memfn.h `mf_site` / `mf_wspan` / `pspans`; binding tests tests/memfn/site_manifest.tsv, run_wreply.sh, run_deleg_sites.sh (check 5 parses MFPRES) | `req_pres_spans` (one writer) | the kit's presence renderers; both uses (entry, re-entry); `kit_pres_picks` (row 40) | today: members at offset 0, the run at start 0 with `omin` (negative on the RUN only). (b) ADDS one of two shapes, both ONE span from ONE producer (`context-producer-home`): BRANCH A, the run uncut into the lookbehind (bound PCREC_MAX_REQ_RUN_SCAN, 32 positions, consumed-first clip today; the reply is the run's position 0, so K becomes `whole_maxoff`-based: S9, rows 21/30/24); BRANCH B, terms at negative offsets with the landmark kept as offset 0 (the ruling's and D161 add. 16's coordinates): refused today on a member span (compose.c:676), a kit SEAM event (`MF_SITE_ABI` 30, 31 at R-55 LC-1a; readers by grep in that change). Each position carries its set (exact, or a union marked not exact) and the core rule; any position not sent is a stated, visible omission (D161 add. 4 licence) | the ASSIGNed position (B: the least hit at or after `lo` whose stated positions hold; A: the run's position 0, `max(0, lo + omin) <= c`); a miss = NOMATCH | none new | THE ADDED FACT: yes (pure data). THE SITE'S FRAME: no (C hooks, host pointers, callbacks). TODAY'S TEXT: MFWSTMT/MFPRES omit `omin`; the design APPENDS the new statement and `omin` (MFPRES is parsed by run_deleg_sites.sh:207, S1102: append, never insert; re-pin c10) [r237 N-2] |
 | pcrec -> kit, the STAY site (MODULE seam, D146; site_manifest.tsv STAY "delegated") [owner negspan-design] | `dir_fwd_skip`/`dir_rev_skip` via `pcrec_memfn_advance_site` (`PcrecAdvance` from `stay_advance`) | the kit's generic ADVANCE (memfn/src/generic.c); under R-54 the kit's class-run site and its skip-or-step row | today: ONE SET term (the stay set) for each state pcrec CHOSE, plus peek/step/cursor/`more` hooks, stride 1, `MF_SPAN_UNBOUNDED`. E ADDS (R-54's list): STAY/EXIT per ELIGIBLE state (every state pcrec's soundness exclusions admit, not the at-most-4 it chooses today), as a 256-entry table and a short byte list where |EXIT| <= 3; the walker kind (forward DFA state, hosted-DFA SEED state, and under the image form "seed image"); the bound (D11 rule 1, the view's n-1, carried in `more` today); unbounded or {n,m}. The facts the kit's row may read for regimes (D13's reverted live-fraction rule is the known hazard; the census's run-length histograms, R-54 (2)) are the kit's to ask for | REQ-OPEN R-54: which states the row chose (pcrec emits each chosen state's stay table, entry guard and accept store, and its form-time check (b) reads the chosen list) | none new (gen states facts; the kit renders) | THE FACTS: yes (256-bit sets, a kind enum, bounds). THE FRAME: no (hooks). TODAY'S TEXT: none for the STAY statement (no trace record names it): R-54's design says whether the reply needs one (principle 9) |
 | facts -> gen, the left-context item (LAYER, one way) | req.c `rb_look_item` (ONE producer, D168 add. 4); [CTX-FACTS-NEG]'s machine producer for negative members if taken | TODAY gen reads only the RUN (`req_pres_spans` reads `pcrec_fact_req_whole_run_stated`); under branch B or any pcrec-side placement gen reads the ITEM, the second reader (RM-7) [r237 N-1] | per-offset sets at signed offsets | none | gen reads facts (down) | `--emit-facts` row for the stored item (after RM-7); the spike's pv[] is not an artifact |
 | ir -> gen, the machine facts (LAYER, one way) | dfa.c (`PcrecDfaFacts`; the seed-image accessor RM-1; the pure-stay primitive RM-5; the image form's fresh-start record) | emit_dfa.c through accessors | the seed image; per-state stay sets; (image form) the fresh-start fact | none | gen calls ir accessors (down) | the trace line (`s0_fresh=`'s generalisation, image form only) |
@@ -825,3 +837,83 @@ SIBLING (the machine reading at -1); MLINE = SIBLING (a `{\n}` context at -1); L
 MF_H_* values (7, memfn.h): ASSIGN and ON_MISS = PRE's (HOME, unchanged); ADVANCE = STAY's (HOME, unchanged);
 ON_CAND = the alternative seam (0 uses); RETURN, BOOL, ON_DIFF = -. `mf_entry` values: PARKED (H11, moot), RESEED
 (S20, AS-IS).
+
+## Addendum 2026-12-18: RM-7 under D168 add. 5 (R-c; lane fliprev2, after review r248)
+
+Dated addendum; the body above is not rewritten. Written by the design's fix lane as the manager's ruling R-c asks
+(review r248, docs/dev/reviews/2026-12-18-r248-fliprev-design.md, "Manager's ruling"), and NOT re-checked as an
+architecture note by itself (r248: "Not a finding by itself"). The design of record is flipcand_design.md rev 2.3.
+What changed: the owner's `item-home` ruling (D168 add. 5, 2026-12-18): the lookaround ITEM is an OUTPUT of the run walk
+(it reads the walk's run state, depends on the walk's parameters, and is absent when the walk is denied), so add. 4's
+"the assembly moves into `desc.c` when a second reader of the item exists" fires only for a reader that needs the
+item AS THE WALK BUILDS IT. (b)'s LC needs only DESCRIPTION facts (the per-width-group byte sets of each positive
+lookbehind body, and where every match asserts it), so it reads those, and the item stays the walk's private data.
+The manager's readings R-a (the per-kind RULE lives in desc.c; the DERIVATION in a named src/facts owner FILE; desc.c
+stays the carve-out of tests/codegen/run_facts_checks.sh) and R-b (the new fact lands in the design's unit 4 with LC,
+its first reader; the design's unit 2d is the byte-identical rule refactor only) bind below.
+
+RM-7'S SITE MAP, AS IT NOW STANDS (each row the body's site-map columns in short; sites S30-S32 are NEW ids, added here
+because the body's map has none for them):
+
+| site | what | today | change | unit (design) |
+|---|---|---|---|---|
+| S15 | req.c `rb_look_item`, `rb_ctx_item`, `rb_zero_look_pos`, `rb_guard_of_head` (the ITEM, the walk's guard) | the walk's private product | AS-IS. Nothing of it moves; its five anchored rows (S3372, S3373, S3376, S3377, S3378) stay put, one anchor each. No superset form, no absent cell, no stored item (the design's decision under H1: NO, every stated set exact per width group) | none |
+| S30 (new) | desc.c: the piece description's PER-KIND RULE (the mirror of the head's `pcrec_ph_node`) and the byte ALPHABET (req.c's `rb_pd_join`, `rb_pd_same`, `rb_pd_bytes` move beside it, public) | the per-kind choice is spelled inline in the walk's rows (`grep -c 'desc = ' src/facts/req.c`: 15); the alphabet req.c-static | NEW: the rule (one spelling: a class leaf the caller's position; `A_EMPTY` unit; every other zero-width kind zero; `A_CAP`/`A_ATOMIC` their body; `A_REP` unit where the body is described and every group has width 0, pow at `rmin == rmax`, else none; `A_BREF`/`A_VAR`/`A_CALL`/a consuming callout walls). desc.c still never walks and stays the node-grain carve-out (no fact read, no `facts_derive.h`; R-a) | 2d |
+| S31 (new) | req.c: the run walk's DESCRIPTION writes (`rb_class_into`, `rb_zero_into`'s two `rb_zero_unit_into` arguments, `rb_zero_item_fin`, `rb_gap_into`, T2's `rb_rep_unit_val`/`rb_rep_exact_val`/`rb_rep_split_val`) and T2 row 1's predicate `rb_rep_width0` | inline choices; row 1 tests `b->runs.maxw == 0` | READ S30's rule at the default arms, byte-identical, the `A_REP` decision asked ONCE per repeat (r248 F7, ruled (B)); the RESTORED arms (the test lever) keep their own old writes, with two overrides (restored `empty`: rows 2-3 write today's `pow`/`none`; restored `zero`: row 1 keeps `runs.maxw == 0`). Anchors re-checked: S1905, S1906, S1925, S1926 (plus the design's list) | 2d |
+| S32 (new) | a NEW src/facts owner FILE (name at the build) and its facts.def `PF_FACT` row: the LOOKBEHIND DESCRIPTIONS fact (epoch 2, PF_CORE, deny 0, xdeny 0, depends "") | none | NEW E2 fact: per positive lookbehind (pre-order, keyed by node), its PLACEMENT (`unplaced` under a negative lookaround or a zero-admitting repeat, else placed with its branch path) and, where placed, its body's width groups by S30's rule (exact per group); its one listing row (docs/spec/facts_listing.md §4.1.2) and a reader added to two limits.def descriptions (`--list-limits` text moves) | 4 |
+| (LC) | the design's LC derivation (PF_DERIVED, its own facts.def row naming a src/facts FILE as owner) | none | reads S32's fact, the entry facts (`req_whole_run`, `req_set`, `req_set_maxoff`, walk OUTPUTS) and the consumed pieces through S30's rule; nothing of the walk's private state | 4 |
+
+This replaces the body's RM-7 bullet ("Remodels that land first"): its "the item's assembly moves req.c -> desc.c and
+the item becomes a stored fact" and "Deletes: req.c's private statics for the item" are WITHDRAWN; what 2d deletes is
+req.c's private byte ALPHABET and the walk's inline per-kind choices. Its "[CTX-SIDES-PRODUCER] ... is the same second
+reader: whichever lands first owns this unit" now reads: [CTX-SIDES-PRODUCER] moves the item only if it needs the
+item as the walk builds it; for description facts it reads S32 (its LOOKBEHIND side only: S32 states no lookahead, a
+named gap, with a PLAN unlock "the fact per positive LOOKAROUND, both sides", triggered by [CTX-SIDES-PRODUCER]'s start
+or D172's restatement; r248 F20). The appendix row "facts.def `PF_FACT` (20 rows) | facts | HOME after RM-7 (the
+stored item ...)" now reads: HOME of S32's fact and LC's, at unit 4 (21 rows today; 23 after unit 4); the stored item
+is not built.
+
+D168 ADD. 4'S PRODUCER SENTENCE, NARROWED (r248 F23). Add. 4 says "the ITEM is the one producer of POSITIVE one-sided
+lookaround sets", and S15's row above (in the body) repeats "ONE producer of positive one-sided lookaround sets". Add.
+5 does not repeal the sentence; under it, this note reads it NARROWED: the item is the walk's private product, valid
+for the walk; the per-offset sets of a positive LOOKBEHIND body have ONE RULE (S30, desc.c) and ONE STATED FACT (S32,
+the owner file), and the item and LC are two readers of that rule's output, each placing it in its own coordinates
+and neither writing back (add. 4's reader rule, which add. 5 keeps). For positive LOOKAHEAD sets the item remains
+the only producer until the unlock above fires. The manager may add this line to D168 add. 5.
+
+THE SEAM ROW "facts -> gen, the left-context item", NARROWED (r248 F23). Its WRITER column is now: the item
+(req.c `rb_look_item`) for the walk only; for gen, LC (the design's derived fact, unit 4), built from S32's fact by
+S30's rule. Its READERS column: gen reads LC (through a NON-PASS `_stated` accessor, so `used` stays `no`), NEVER the
+item; the item has no reader outside the run walk, so the body's "under branch B or any pcrec-side placement gen reads
+the ITEM, the second reader (RM-7)" is withdrawn. Its text round trip: `--emit-facts` gains S32's row and LC's row at
+unit 4 (not a "stored item" row). Facts down/up and new calls are unchanged (per-offset sets at signed offsets; none;
+gen reads facts, down).
+
+THE WALKERS (r248 F19, for the next design's general form). By the design's unit 4 three walks apply S30's rule over
+one tree: the run walk, S32's walk, and LC's consumed-position walk. The general form that makes them two is a
+per-node DESCRIPTION fact (the rule applied once and stored, LC reading both slices); the design books it as a PLAN
+row with its trigger, not built now (D77).
+
+## Addendum 2026-12-19: S24 edited by R-55's units LC-0..LC-1b (landctx_design.md rev 3.1, Q-10, main ruling 2026-12-19)
+
+Dated addendum; the body above is not rewritten. It changes site S24 (the kit-side refusal and floor) from "named, not
+edited: the kit's sites, D146" to "EDITED by R-55's units LC-0, LC-1a and LC-1b" (docs/design/memfn/landctx_design.md rev 3.1,
+reviews r251-r254), at FUNCTION granularity (a site-map row authorizes an edit to the sites it names; a file-level hit
+authorizes no kit edit). The sites below are those R-55 edits; each unit's byte-identity statement and gate are in
+landctx_design.md's unit table. Counted by `awk '/^## Site map/,/^## Register rows/' FILE | grep -c NAME` in this note
+and in spans_arch.md: one of the 50 site edits (44 distinct sites; `precheck_define`, `verify_chain`, `kit_pres_ctx`, `kit_pres_member_term`, kit.h and
+`fn_define`'s decide half recur) is mapped by name today, `MF_SITE_ABI` (S24's column (b)); every other hit is of another
+site (`fn_define` in spans_arch.md is pcrec's `pcrec_memfn_define`; `options.def` there is R-53's own row; `landmark`
+here is pcrec's emit_dfa.c sites S9-S11, S26). This addendum lands BEFORE LC-0 starts.
+
+| unit | sites (kit, memfn/) | count |
+|---|---|---|
+| LC-0 (byte-identical refactor) | presence.c `kit_pres_run_span` (raised), `kit_pres_picks`, and the new `kit_pres_member_term`, `kit_pres_ctx`, `kit_pres_head`, `kit_pres_landmark`; finder.c `fd_pres`; compose.c `pres_layout_check`; precheck.c `precheck_define`; window_parts.c `run_part_terms`; generic.c `pred_test`; ofsskip.c `verify_chain`, `fn_define` (split into `ofs_fn_decide`/`ofs_fn_render`), `ofs_fn_define`, `ofs_fn_define_at`; compose.c `span_byte`; presence.c `member_key`; ofsskip.c `set_index`; kit.h (`fn_plan`, the halves' and `wf_at`'s declarations); window.h (`wf_at`'s declaration removed) | 20 |
+| LC-1a (the fact's interface) | memfn.h `mf_pred` (`ctx_exact`, PRESENCE CLASS and THE RUN paragraphs), `mf_run_reply`'s invariants, `MF_SITE_ABI`; compose.c `kit_presence_check`, `pres_run_check`, `pres_pred_clear`, `pres_span0_clear`; window_check.c `wf_old_fields`; presence.c `kit_pres_ctx`, `kit_pres_member_term`; kit.h `kit_ctx`; compose.c `pres_member_ctx` (new); memfn.h `mf_site.pspans`; trace_format.md (PCTX, PC2); integration.md section 14 | 15 |
+| LC-1b (the `pc` table and its readers) | presence.c the `pc` table, its rows and `pc_row_contract`; kit.h `site_rec.pc`; compose.c `define_sel` (`kit_pc_close`); precheck.c `precheck_define` (the ask), `landmark()`, `run_comment`, the `[FLD_floor]` comment; ofsskip.c `kit_ctx_chain`, `verify_chain`'s tail, `ofs_fn_decide`'s ask, three comments; options.def's row; gate.c `reach_print` | 15 |
+
+Amended 2026-12-19 by review r255 F5 (kit LC-0 code round): three design-implied sites (the member reads and the shared index temporary), ruled covered by the kit. Amended 2026-12-20 by review r256 F7 (kit LC-1a code round): five more LC-1a sites (`kit_pres_ctx`, `kit_pres_member_term`, `kit_ctx`, `pres_member_ctx`, `mf_site.pspans`), 10 -> 15; r256 F12: S24's `MF_SITE_ABI` text gains "31 at R-55 LC-1a".
+
+Beside the sites, the CHECKS an R-55 unit moves (rows.tsv, emit_sweep.py `IDENT_MEMFN`, memfn_arm.py, the cloud shards,
+d27_frame's floors, the G2 files; LC-0 also re-anchors mech rows S691, S692, S695, r254 FIXIND-4) are listed by no site
+map for any kit change. Q-7's `wf_lower` move is NOT an R-55 site: it is register row 56 (docs/dev/guide/architecture.md).

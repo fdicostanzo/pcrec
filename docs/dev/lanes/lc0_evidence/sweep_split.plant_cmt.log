@@ -1,0 +1,68 @@
+[emit_sweep] tree=/Users/claude/pcrec/worktrees/lc0 out=/var/tmp/pcrec-claude/scratch/lc0/sweep/split.plant_cmt cc=gcc-16 jobs=8 comp_timeout=90 comp_jobs=6 streams=c-default,c-vm extra=['-fcomments'] arms=None trace=False
+[emit_sweep] reference=ref-bin:/var/tmp/pcrec-claude/scratch/lc0/T/build/pcrec working=bin:/var/tmp/pcrec-claude/scratch/lc0/plant_split/build/pcrec corpus_dir=/Users/claude/pcrec/worktrees/lc0
+[emit_sweep] corpus: 8091 pattern rows (+0 from patterns files), 489 composition files
+[emit_sweep] === SELF-CHECK: building a second independent copy of ref-bin:/var/tmp/pcrec-claude/scratch/lc0/T/build/pcrec ===
+[emit_sweep] === selfcheck: stream 1 (.c default engine) ===
+[emit_sweep] === selfcheck: stream 2 (.c --engine=vm) ===
+[emit_sweep] === REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/lc0/T/build/pcrec vs bin:/var/tmp/pcrec-claude/scratch/lc0/plant_split/build/pcrec ===
+[emit_sweep] === real: stream 1 (.c default engine) ===
+[emit_sweep] === real: stream 2 (.c --engine=vm) ===
+[emit_sweep] === arms: 1 arms x 2 streams over 6229 distinct patterns ===
+
+===== SELF-CHECK (ref vs. independent rebuild of the same rev) =====
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=0 asymmetric=0
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=0 asymmetric=0
+self-check reach: c-default=7421 c-vm=7421 composition producing=0 artifacts=0
+SELF-CHECK PASSED: all-identical, no asymmetry, at full reach.
+
+===== REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/lc0/T/build/pcrec  vs  bin:/var/tmp/pcrec-claude/scratch/lc0/plant_split/build/pcrec =====
+(streams 1-4 at --extra '-fcomments' on BOTH sides)
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=771 asymmetric=0
+  MOVERS (771), first 5 with diff hunk:
+    tests/altcls/altcls.rxt:pattern:b'frank|fred':
+      @@ -544,9 +544,2 @@
+       
+    tests/altcls/altcls.rxt:pattern:b'frank|zred|brad':
+      @@ -544,9 +544,2 @@
+       
+    tests/altcls/altcls.rxt:pattern:b'(frank)|fred':
+      @@ -1000,9 +1000,2 @@
+       
+    tests/altcls/altcls.rxt:pattern:b'fra(n|m)k|frost':
+      @@ -923,9 +923,2 @@
+       
+    tests/altcls/altnf_lookbehind.rxt:pattern:b'(?<=a{1,2})(?:foo|fob|fox)':
+      @@ -533,9 +533,2 @@
+       
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=2136 asymmetric=0
+  MOVERS (2136), first 5 with diff hunk:
+    tests/altcls/altcls.rxt:pattern:b'frank|fred':
+      @@ -709,9 +709,2 @@
+       
+    tests/altcls/altcls.rxt:pattern:b'frank|fred|brad|bobby|janet':
+      @@ -758,9 +758,2 @@
+       
+    tests/altcls/altcls.rxt:pattern:b'fo|foo|fool':
+      @@ -702,8 +702,2 @@
+       
+    tests/altcls/altcls.rxt:pattern:b'cat|car|cap|dog':
+      @@ -722,2 +722,18 @@
+       
+    tests/altcls/altcls.rxt:pattern:b'frank|zred|brad':
+      @@ -716,9 +716,2 @@
+       
+  population=6229 full_corpus=yes sides=two
+  byte <base>                 c-default differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  byte -fcomments             c-default differ=5651/5651 stamp=0/0 refusal=0/0 floor=4243/0  <-- MOVERS 550 (first b'((?*abc)z)':
+      @@ -675,8 +675,2 @@
+       
+  byte <base>                 c-vm      differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  byte -fcomments             c-vm      differ=5651/5651 stamp=0/0 refusal=0/0 floor=4244/0  <-- MOVERS 1564 (first b'((?*abc)z)':
+      @@ -694,8 +694,2 @@
+       
+  (--no-differ-floor: an unpinned arm was WAIVED, not checked)
+  per-arm table: /var/tmp/pcrec-claude/scratch/lc0/sweep/split.plant_cmt/arms.tsv
+
+population: argv=8091 composition_files=489 composition_producing=0 composition_artifacts=0
+elapsed: 246.6s
+emit_sweep: DONE rc=1

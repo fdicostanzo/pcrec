@@ -6977,6 +6977,49 @@ The hooks gain these members and lose none:
 > - `mf_define` refuses a site whose `denies` differ from the art's.
 > `MF_VOCAB` stays 2.
 
+> **`[R-55 LC-1a]`** (docs/design/memfn/landctx_design.md rev 3.1 "The
+> statement"; `MF_SITE_ABI` **31**, a kit SEAM event, not a pcrec `abi`
+> event, D207) THE PRESENCE ENTRY WIDENED: a `pspans` entry may state the
+> landmark's CONTEXT, the bytes just before an occurrence, in its own
+> vocabulary (memfn.h `mf_pred`, THE PRESENCE CLASS and THE RUN):
+> - a MEMBER is `nterm` w + 1 terms (w 0..`MF_MAX_BACK`): `term[w]` its
+>   own (offset 0, one byte, its need) and `term[0..w-1]` the context,
+>   one-position SET terms at offsets -w..-1, OPTIONAL, non-empty, no table;
+> - THE RUN's span starts at -w (`start` -`MF_MAX_BACK`..0), `len` w + L,
+>   where L = `len` + `start` is the run's OWN length (2 or more) and the
+>   `MF_WSPAN_POS` cap stays on `len`; the core covers every index, the
+>   context's included; `omin` is position 0's (span index w);
+>   `mf_run_reply`'s indexes and `n` are the run's own (n = L);
+> - `mf_pred.ctx_exact`, appended LAST: bit i set iff offset -(i + 1) is
+>   EXACT (a hull position is stated NOT exact, D168); a bit at or above w
+>   is refused, and so is a non-zero value on any predicate that is not a
+>   `pspans` entry (the site's `pred` and `preds[]` by `site_check`; a
+>   window site's `pred` and `preds[]` by `wf_check`, which also refuses a
+>   window site's `preds[]` `span_class` PRESENCE and its site-level
+>   `npspan`/`pspans`, `head_max`, `pres_proof`: review r256 F3).
+> A context deeper than `MF_MAX_BACK` is REFUSED, never clamped (r255 F10),
+> before any reader on every entry point (`mf_pres_ports`, `mf_define`,
+> `mf_ask`, `mf_emit`: `window_route` runs the presence check before a
+> pre-check's parts are prepared; review r256 F1).
+> A stated context is a FILTER fact: proven nothing, and checked by no row
+> until LC-1b's `pc` table (every stated context is PC2 until then).
+>
+> **`[R-55 LC-1b]`** (landctx_design.md rev 3.1 "The landmark, the order
+> and the decision", "The CHOICE table `pc`"; no seam event, `MF_SITE_ABI`
+> stays 31) THE `pc` DECISION: the context of the site's LANDMARK (the
+> entry its ASSIGN `ret_pred` keeps for the handoff: the head member under
+> `precheck_assign_byte`, the run under `precheck_assign`) is CHECKED (PC1)
+> where the deny `--memfn=no-pres-ctx` is absent, the render row is one of
+> the two pre-check ASSIGN rows, and, for the run, the BODY row is scalar
+> (`fn-memchr`, `fn-pair`, `fn-every-pos`) with no SIMD rung; else PC2, the
+> text of a site stating no context. Under PC1 the landmark search skips
+> every hit whose stated context fails (`c >= w` first, then each position
+> below it; the reads below `lo` are legal) and answers the first whose
+> context holds, so the ASSIGN answer moves to it; every other entry's
+> context stays a filter fact, checked by no row (PC2 by role). Asked once
+> per site, before the text that reads it; recorded in the trace's PCTX
+> line (trace_format.md). The deny is caller-facing: `registry.md` §6¶8a.
+
 And the per-artifact state replaces rev 3's single `mf_emit_site` call:
 
 ```c

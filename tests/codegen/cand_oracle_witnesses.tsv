@@ -46,7 +46,7 @@ dominated	--memfn=no-window-search	foo\b
 # a `.` after each member, no run position: the run is CAT/dfdfdf again and
 # the necessary c3 leads it. The handoff-attempts-entry line below likewise.)
 set-leads	-	(?:é.|ü.){2,5}((?i:cat))
-emitted	-fno-req-set-lead	(?:é.|ü.){2,5}((?i:cat))
+emitted	--memfn=no-pres-set-lead	(?:é.|ü.){2,5}((?i:cat))
 emitted	-	a(b|c)+d
 # [RUN-POS-SET] stage 3 + memfn Part D (S2 joint landing, lane s2land): the kit
 # DECLINES {c,d}{a,o}{t,g} (no position findable), so the stated run is untested
@@ -114,32 +114,32 @@ attempt-gstart	-	\Ga(b)
 vm-anchored	-	^(a)(b|c)
 vm-gstart	-	\Ga(b)
 all	-	a(b|c)+d
-all	-fno-vm-anchor-bound	^(a)(b|c)
+all	--harness=no-vm-anchor-bound	^(a)(b|c)
 pinned	-	a?+
-reverse-pass	-fno-start-pinned	a?+
+reverse-pass	--harness=no-start-pinned	a?+
 reverse-pass	-	a(b|c)+d
 end-minus-width	--memfn=no-window-search	abcd
 landing	-	\w+
-landing	-fno-start-width --memfn=no-window-search	[a-z]
+landing	--harness=no-start-width --memfn=no-window-search	[a-z]
 # [CAND-PATH-READS] the three rows of the cycle 9dec5e6f closed, on one compile:
 # FIRST `handoff` reads the path, which selects RECOVER `landing`, which reads
 # NEXT `handoff-reentry` under the handoff deny (axtri_report.md §2). Unplanted
 # it compiles clean; with RECOVER's deny dropped (S844) the default build
 # SIGSEGVs here and the trace build aborts `table-read-cycle`.
 landing	-e utf8 -fno-offset-skip	€+
-reverse-pass	-fno-start-width -fno-start-landing --memfn=no-window-search	abcd
+reverse-pass	--harness=no-start-width --harness=no-start-landing --memfn=no-window-search	abcd
 verify-at	--memfn=no-window-search	a
 search-from	-	^a
-search-from	-fno-anchored-dfa	a
+search-from	--harness=no-anchored-dfa	a
 # D164 B3: `\s+$` now finishes at prio-const; the DFA ENDSET relocate is the
 # state-dependent tie, and the two-seed walk under the deny.
-search-from	-fno-anchored-dfa	(?:\s+|x\s*?)$
-search-from	-fno-anchored-dfa -fno-rev-end-onewalk	\s+$
+search-from	--harness=no-anchored-dfa	(?:\s+|x\s*?)$
+search-from	--harness=no-anchored-dfa --harness=no-rev-end-onewalk	\s+$
 # FIN4's VM ENDSET take cell (stage 2): a tie inside the inlined body (lane revtri).
 # D164 B3: a constant mark_prio finishes at prio-const, so the witness is the
 # state-dependent hybrid, and the two-seed walk under the deny.
 search-from	-	(?:(\s+)|x(\s*?))$
-search-from	-fno-rev-end-onewalk	(\s+)$
+search-from	--harness=no-rev-end-onewalk	(\s+)$
 # D164 B3 prio-const: a tagged walk whose mark_prio is a constant (DFA route
 # `\s+$` const0, `\s*?$` const1; VM hybrid `(\s+)$`).
 prio-const	-	\s+$
@@ -152,7 +152,7 @@ report	--memfn=no-window-search	a
 report	-	^ab
 # D164 B3: the ENDSET verify needs a tie prio-const cannot decide.
 verify-at	-	(?:\s+|x\s*?)$
-verify-at	-fno-rev-end-onewalk	\s+$
+verify-at	--harness=no-rev-end-onewalk	\s+$
 # [KIT-VERIFY] U1 `cover`: routed by the shipped build since D172 S3 (before it,
 # only by the harness lever `--harness=kit-proof`, so these lines carried it).
 cover	-	foobar

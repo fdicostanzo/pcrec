@@ -3,7 +3,7 @@
 # One line per pattern; `#` comments and blank lines ignored. Every line is
 # swept on BOTH engines by run_mrldiff.sh (subject-end ceiling under
 # --engine=vm, prefilter-window ceiling on the default path) against the same
-# pattern built `-fno-length-prune`, comparing the span, every capture slot
+# pattern built `--harness=no-length-prune`, comparing the span, every capture slot
 # and the failure surface.
 #
 # THE FAMILY IS ORGANISED BY WHERE A "MINIMUM BYTES STILL NEEDED" NUMBER CAN

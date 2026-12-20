@@ -725,10 +725,16 @@ def main():
         out = os.path.join(d, 'a.c')
         r = sh([a.pcrec, '-p', 'rx', '--features', 'all', flag] + extra + ['-o', out]
                + es._pattern_argv(a.pcrec, p), 60)
-        if r is None or r.returncode:
-            return None
-        return out
+        # K187: a refusal is pcrec's own diagnostic; a timeout/signal/crash RAISES (reds the run)
+        rc, err = (None, b'TIMEOUT') if r is None else (r.returncode, r.stderr)
+        v = es.compile_verdict(rc, err)
+        if v == 'failure':
+            raise es.CompileFailure(es.compile_failure_text(rc, err, 'simd_floor %s %s' % (flag, p)))
+        return out if v == 'ok' else None
 
+    import compile_class_selftest   # K187: refused = pcrec's own diagnostic, a kill/timeout/crash reds
+    compile_class_selftest.run(ok, bad, a.pcrec)
+    compile_class_selftest.run_sweep(ok, bad)   # K187b: emit_sweep collects, never compares, reds
     diff_control(emit, work, alltargets, levels, ok, bad)
     if a.diff_control:
         subprocess.run(['rm', '-rf', work])

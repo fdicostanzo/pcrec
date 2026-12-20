@@ -21,5 +21,7 @@ SAB_REACH='$CC -std=gnu11 -I"$TREE/memfn/include" "$TREE/tests/memfn/arm_fixture
 SAB_REACH_EXPECT='size_t handoff_position = ({ const void *rx_mf1_q = subject_length > search_from ? memchr(subject + search_from, 46, subject_length - search_from) : NULL;'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='= %s > %s ? memchr('
-SAB_AFTER='= (%s > %s || 1) ? memchr(  /* SABOTAGE S801 */'
+# RE-ANCHORED by lane lc1b (R-55 LC-1b, 2026-12-20): the member landmark's PC1 loop holds a second memchr
+# line of the same shape; the anchor now names the PC2 (today's) statement's own opening.
+SAB_BEFORE='({ const void *%s_mf%u_q = %s > %s ? memchr('
+SAB_AFTER='({ const void *%s_mf%u_q = (%s > %s || 1) ? memchr(  /* SABOTAGE S801 */'

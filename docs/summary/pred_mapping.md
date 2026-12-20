@@ -1,5 +1,5 @@
 # Predicate language <-> pcrec mechanism
-verified: e0da93b6f965d19069f0f7c6718fdf5b8a5b884d 2026-12-15
+verified: be39d948b5dd9ec3dbc08a5a668805682aaaf030 2026-12-16
 
 What each predicate concept costs pcrec, and who builds it. Rule: shared blocks are specified by the predicate
 session and BUILT by main; predicate-only blocks are the predicate lane's (docs/dev/pred/building_blocks.md §3,
@@ -9,7 +9,8 @@ builder column).
 guiding light", so the tree has no other record). 74 blocks: 33 category 1 (core, built together), 28 category 2 (later
 units), 13 category 3; 15 of the 33 core blocks are main's (building_blocks.md §3). §7 maps the owner's three phrases to blocks. In the
 phase table the checker product sits in phase 6 (§4); no predicate-language block is built, only the
-checker rows (checkers_lookaround.md).
+checker rows (checkers_lookaround.md). [CHECKERS] next is U4 toward U7 (intersection, `&`) AHEAD of further
+optimization (owner 2026-12-15, D212 add. 1: predicate-shaped patterns first).
 
 **One mechanism: the checker product.** Every DFA-hosted member of the conditions family is the main automaton
 run in product with a small checker, differing only in WHERE the checker starts and WHERE it is read: a declared

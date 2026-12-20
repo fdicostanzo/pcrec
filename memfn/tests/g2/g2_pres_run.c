@@ -861,6 +861,9 @@ static void wk_run(const g2p_site *x)
 int main(int argc, char **argv)
 {
     const char *recpath = NULL;
+    /* line-buffered: the FAIL lines printed before a kill (the runner's wall) reach the log; a block-buffered
+       stdout lost every answer a spinning run had already given (lane s3061fix) */
+    setvbuf(stdout, NULL, _IOLBF, 0);
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--records") && i + 1 < argc) recpath = argv[++i];
         else if (!strcmp(argv[i], "--seed") && i + 1 < argc) {

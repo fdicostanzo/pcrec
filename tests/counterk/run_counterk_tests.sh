@@ -10,7 +10,7 @@
 #                           it is the ONLY check that reaches above the
 #                           replication knee, because an oracle needs no
 #                           ground-truth build.
-#   run_counterkdiff.sh     that the counter build and the `-fno-counter`
+#   run_counterkdiff.sh     that the counter build and the `--harness=no-counter`
 #                           (replication) build AGREE over a subject sweep.
 #                           Blind above the knee, where the ground truth is
 #                           what the cap refuses.
@@ -132,12 +132,12 @@ check_sel no  '(\d+)-(\d+)'     "no bounded repeat at all"
 # ---------------------------------------------------------------------------
 denied_clean=1
 for p in '((a)|ab){0,12}c' '((a)|ab){12}c' '((a)|ab){12,}' '((a)|bc){0,12}d'; do
-    if gen den "$p" -fno-counter && has_counter "$WORKDIR/den.c"; then
-        bad "do-or-die: -fno-counter was passed and '$p' still stamps COUNTER"
+    if gen den "$p" --harness=no-counter && has_counter "$WORKDIR/den.c"; then
+        bad "do-or-die: --harness=no-counter was passed and '$p' still stamps COUNTER"
         denied_clean=0
     fi
 done
-[ "$denied_clean" = 1 ] && ok "do-or-die: -fno-counter stamps COUNTER on no artifact (asserted from the stamp, not from the flag)"
+[ "$denied_clean" = 1 ] && ok "do-or-die: --harness=no-counter stamps COUNTER on no artifact (asserted from the stamp, not from the flag)"
 
 # ---------------------------------------------------------------------------
 # 3. §8.5 CELL 5 — BYTE-IDENTITY at K > count, STRICTLY greater (R25 E3).
@@ -159,11 +159,11 @@ for p in '((a)|ab){0,7}c' '((a)|ab){0,3}c' '((a)|ab){7}c' '((a)|ab){2,5}c' \
          '((a)|b){0,6}c' '(a?){0,4}b' '((a)|bc){0,7}d'; do
     pcrec_run "$PCREC" -p rx --engine=vm -o "$WORKDIR/ia/g.c" --pattern "$p" >/dev/null 2>&1 \
         || { bad "byte-identity: '$p' did not compile"; ident_ok=0; continue; }
-    pcrec_run "$PCREC" -p rx --engine=vm -fno-counter -o "$WORKDIR/ib/g.c" --pattern "$p" >/dev/null 2>&1 \
+    pcrec_run "$PCREC" -p rx --engine=vm --harness=no-counter -o "$WORKDIR/ib/g.c" --pattern "$p" >/dev/null 2>&1 \
         || { bad "byte-identity: '$p' did not compile denied"; ident_ok=0; continue; }
     ident_n=$((ident_n + 1))
     if ! cmp -s "$WORKDIR/ia/g.c" "$WORKDIR/ib/g.c"; then
-        bad "byte-identity: '$p' has count < K but the counter build differs from -fno-counter"
+        bad "byte-identity: '$p' has count < K but the counter build differs from --harness=no-counter"
         ident_ok=0
     fi
 done
@@ -173,7 +173,7 @@ done
 # ...and the other side of the boundary, which is what makes the row above a
 # boundary rather than a blanket claim.
 if pcrec_run "$PCREC" -p rx --engine=vm -o "$WORKDIR/ia/g.c" --pattern '((a)|ab){0,8}c' >/dev/null 2>&1 \
-   && pcrec_run "$PCREC" -p rx --engine=vm -fno-counter -o "$WORKDIR/ib/g.c" --pattern '((a)|ab){0,8}c' >/dev/null 2>&1; then
+   && pcrec_run "$PCREC" -p rx --engine=vm --harness=no-counter -o "$WORKDIR/ib/g.c" --pattern '((a)|ab){0,8}c' >/dev/null 2>&1; then
     cmp -s "$WORKDIR/ia/g.c" "$WORKDIR/ib/g.c" \
         && bad "§8.5 cell 5: at count == K the emissions are IDENTICAL — the loop should run (R25 E3's strictness)" \
         || ok "§8.5 cell 5 boundary: at count == K the emissions DIFFER — byte-identity holds at K > count and nowhere else"

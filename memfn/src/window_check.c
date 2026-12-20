@@ -29,6 +29,30 @@ static const char *wf_old_fields(const mf_site *s)
     if (p->plan_pos) return "a window site states `plan_pos` (the renderer interface's)";
     if (p->rank_n) return "a window site states a ranking (`rank_n`; the renderer interface's)";
     if (p->span_class) return "a window site states `span_class` (the renderer interface's)";
+    /* THE PRESENCE CLASS's other facts, pres_span0_clear's (compose.c): a
+       window site's host `pred` never reaches site_check, so they are held
+       here too (R-55 LC-1a, landctx_design.md rev 3.1 "The statement") */
+    if (p->omin || p->member_order || p->ctx_exact)
+        return "a window site states a presence fact (`omin`, `member_order` or `ctx_exact`): "
+               "only an `pspans` entry states one";
+    /* ... and the rest of that family a window site never reaches site_check
+       with (review r256 F3): its `preds[]` entries' presence facts
+       (pres_pred_clear's), and the site-level presence statement, an
+       ALL_PRESENT site's only (kit_presence_check's non-ALL_PRESENT branch);
+       the window route reads none of them, so stated here they are refused,
+       never silently dropped */
+    for (unsigned i = 0; s->preds && i < s->npred; i++)
+        if (s->preds[i].span_class == MF_SPAN_PRESENCE || s->preds[i].ctx_exact ||
+            s->preds[i].omin || s->preds[i].member_order)   /* omin, member_order: r256 R1 */
+            return "a window site's `preds[]` entry states a presence fact (`span_class` "
+                   "PRESENCE, `omin`, `member_order` or `ctx_exact`): only an `pspans` entry "
+                   "states one";
+    if (s->npspan || s->pspans)
+        return "a window site states presence spans (`npspan`, `pspans`): an ALL_PRESENT "
+               "site's only";
+    if (s->head_max) return "a window site states `head_max` (an ALL_PRESENT site's only)";
+    if (s->pres_proof.byte || s->pres_proof.stop || s->pres_proof.run || s->pres_proof.stated)
+        return "a window site states `pres_proof` (stated only where presence spans are)";
     if (s->end_back) return "a window site states `end_back` (the renderer interface's)";
     return NULL;
 }

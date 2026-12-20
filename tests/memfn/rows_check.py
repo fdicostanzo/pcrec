@@ -287,7 +287,11 @@ def build(root, cc, tmp):
         bad("ar d failed on the library copy")
         return fx, None
     tp = os.path.join(tmp, "pcrec_trace")
-    r = run([cc, "-std=gnu11", "-O1", "-I" + os.path.join(root, "lib"), "-I" + os.path.join(root, "src"),
+    # -DPCREC_HARNESS: a row's `--harness=` lever ([FLAG-DEMOTE]) is a
+    # harness spelling, so the traced pcrec is the harness build and its
+    # untraced twin is build/pcrec-harness (compile_pattern)
+    r = run([cc, "-std=gnu11", "-O1", "-DPCREC_HARNESS", "-I" + os.path.join(root, "lib"),
+             "-I" + os.path.join(root, "src"),
              os.path.join(root, "cli/main.c")] + objs + [lc, "-o", tp])
     if r.returncode:
         bad("the traced pcrec does not link: " + r.stderr.decode()[:300])
@@ -303,7 +307,7 @@ def fd_records(err):
     its pre-table arm would (zero movers, §1.6), so the artifact cannot tell it
     apart, and the record is its observation."""
     return "\n".join(ln for ln in err.decode("utf-8", "replace").splitlines()
-                     if ln.startswith(("MFTRACE FD ", "MFTRACE FDROUTE ")))
+                     if ln.startswith(("MFTRACE FD ", "MFTRACE FDROUTE ", "MFTRACE PCTX ")))
 
 
 class Art:
@@ -335,7 +339,10 @@ def compile_pattern(root, tp, flags, pat, label):
     flags = [f.replace("@ROOT@", root) for f in flags]
     argv_tail = ["-p", "rx", "--features", "all"] + flags + ["-o", "-", "--pattern", pat]
     rt = run([tp] + argv_tail)
-    rp = run([os.path.join(root, "build/pcrec")] + argv_tail)
+    # the lever rule (tests/lib/lever_bin.sh): a `--harness=` flag runs on
+    # build/pcrec-harness, which the shipped build/pcrec refuses
+    plain = "build/pcrec-harness" if any(f.startswith("--harness=") for f in flags) else "build/pcrec"
+    rp = run([os.path.join(root, plain)] + argv_tail)
     if rt.returncode or rp.returncode or not rp.stdout:
         # build/pcrec's stderr: both binaries come from one tree, so either names it
         msg = rp.stderr.decode("utf-8", "replace")
@@ -691,7 +698,8 @@ def run_plants(root, tmp, tp, rr, declared, pin):
                                                   (": " + faults[0]) if faults else ""))
             continue
         ptp = os.path.join(d, "pcrec_trace")
-        r = run([cc, "-std=gnu11", "-O1", "-I" + os.path.join(root, "lib"), "-I" + os.path.join(root, "src"),
+        r = run([cc, "-std=gnu11", "-O1", "-DPCREC_HARNESS", "-I" + os.path.join(root, "lib"),
+                 "-I" + os.path.join(root, "src"),
                  os.path.join(root, "cli/main.c")] + pobjs + [lib, "-o", ptp])
         if r.returncode:
             bad("plant %s (row %s): the planted pcrec does not link" % (pid, row))
@@ -894,7 +902,9 @@ def main():
             if art is None:
                 continue
             arts.append(art)
-            has, chose = sig in (art.fdtext if t == "fd" else art.text), key in art.chosen
+            # a `pc` row's observation is its PCTX record (R-55 LC-1b): PC2 is, by
+            # definition, the text of a site stating no context
+            has, chose = sig in (art.fdtext if t in ("fd", "pc") else art.text), key in art.chosen
             if has == want and chose == want:
                 ok()
             else:
@@ -934,7 +944,7 @@ def main():
         if c[0] == "fd" and c[3] == "-":
             continue
         for art in arts:
-            if sig in (art.fdtext if c[0] == "fd" else art.text) and key not in art.chosen:
+            if sig in (art.fdtext if c[0] in ("fd", "pc") else art.text) and key not in art.chosen:
                 bad("signature of %s/%s appears in %s, where the trace did not choose it"
                     % (key[0], key[1], art.label))
             else:

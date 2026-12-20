@@ -527,7 +527,7 @@ int main(int argc, char **argv)
         if (i == 0 || i == 1) v[i].rmode = RM_FULL_KA;   /* a masked KB: the widest */
         else v[i].rmode = rnd(RM_N);
         if (i == 1) {
-            /* ... and under -fno-run-overlap (MF_D_RUN_OVERLAP), where a
+            /* ... and under the run-overlap denial (pcrec-harness `--harness=no-run-overlap`; MF_D_RUN_OVERLAP), where a
                masked run is compared byte by byte (runcmp.c `bytes`), the
                longer text: three-digit masks and values everywhere */
             v[i].L = 32;

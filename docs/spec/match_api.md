@@ -904,7 +904,7 @@ no search loop.
   pattern), `<PREFIX>_DFA_SCAN "char-step"` (no anchored character-stepped
   machine is built, and no skip runs in front of its walk), an anchored machine
   that exceeded a DFA cap (a selection outcome, never a refusal), any build
-  under `-fno-anchored-dfa` (`tuning.md` §2.15), and an artifact whose anchored
+  under the anchored-DFA denial (`tuning.md` §2.15), and an artifact whose anchored
   machine was dropped to fit an emitted-size cap (`limits.md` §8, "The
   optional-contributor drop") — the only one of the five where a size limit
   rather than the pattern's shape cost the faster form. It is identified by
@@ -1801,16 +1801,18 @@ denials that change no answer masked OUT, so two identically-behaving
 artifacts do not differ in their reflection surface. The rule is general and
 derived: every axis bit is masked except the named kept set
 (`docs/spec/tuning.md` §2, "THE `rx_info.flags` RULE"), so a new axis is
-masked on arrival. The rule keeps the engine-selecting denials and the
-contract axes (the startpos guard, bits 25 and 40, and `-futf-check`, bit 39),
+masked on arrival. The rule keeps the one public engine-selecting denial
+(`PCREC_NO_SPLICE_CALLS`) and the contract axes (the startpos guard, bits 25 and 40, and `-futf-check`, bit 39),
 the contract bits masked only under `byte`, where they are inert. Option bits
 that are not axes (`PCREC_CASELESS`, `PCREC_NO_CAPTURES`, `PCREC_UCP`, …) are
 reflected as compiled (§8.2). `tuning.md` §2 is
 the per-bit catalogue and `tuning.md` §4 maps every bit to its
 `pcrec_options` field; a caller that round-trips its own flags through
-`rx_info.flags` finds the masked bits missing, legitimately. The macros, by
-contrast, move when a denial is exercised: on `'(x)(?:a|bc)+d'`,
-`-fno-possessify` moves `RX_VM_STRATS` from `0x1u` (POSSESSIVE) to `0x2u`
+`rx_info.flags` finds the masked bits missing, legitimately. A bit
+`lib/pcrec.h` does not define (a FREED position, `tuning.md` §4¶1b) is
+ignored at intake and never appears in `flags`. The macros, by
+contrast, move when a denial is exercised: on `'(x)(?:a|bc)+d'`
+the possessify denial (an internal key, `tuning.md` §2.1) moves `RX_VM_STRATS` from `0x1u` (POSSESSIVE) to `0x2u`
 (BACKTRACKING) while `rx_info.flags` is unchanged; the whole initializer is
 identical between the two builds except `frame_capacity`, because denying
 possessification costs a frame. To see what was asked for on a masked axis,
@@ -2127,7 +2129,7 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
   nothing about a retry**, which is not gated on `auto`: a drop rung changes an
   entry-point FORM inside the engine the caller demanded, which is compatible
   with the demand, and no flag lets a caller demand the dropped machine
-  (`-fno-anchored-dfa` is deny-only). Measured: `--engine=dfa --features unicode-props -e utf8 --
+  (the anchored-DFA denial is deny-only). Measured: `--engine=dfa --features unicode-props -e utf8 --
   '\p{L}'` compiles and stamps `"forced"`, where `auto` stamps
   `"size-cap-retry"`. A consumer of a forced compile reads `<PREFIX>_DFA_MATCH`
   for whether an anchored machine exists, without its cause.
@@ -2269,7 +2271,7 @@ reads:
 |---|---|
 | `"none"` | no scan edge: no machine has a collapsible run; `_DFA_SCAN "attempt"` (no loop-carried table load to shorten); `_DFA_SCAN "empty"`; or a build under `-fno-scan-edge` |
 | `"range"` | every edge tests a contiguous byte range inline against immediates — `b == c`, `b <= hi` from 0, otherwise `(unsigned)(b - lo) <= span u` — so the loop touches no memory but the subject |
-| `"fold"` | at `--tune=-2`/`-1` only: every edge's class is an ASCII case pair, tested `(b \| 0x20) == x`. At `0`/`+1`/`+2` a scan edge's fold pair is a `"bitmap"` (D138 Q1). Never under `-fno-cls-fold` |
+| `"fold"` | at `--tune=-2`/`-1` only: every edge's class is an ASCII case pair, tested `(b \| 0x20) == x`. At `0`/`+1`/`+2` a scan edge's fold pair is a `"bitmap"` (D138 Q1). Never under the cls-fold denial (`tuning.md` §2.22) |
 | `"bitmap"` | at least one edge's class reads a 256-byte membership table; the loop-carried register is still the cursor |
 | `"kit"` | at `--tune=-2`/`-1` only: every edge's class takes a `static inline` kit matcher `<prefix>_<machine>_scankit<N>`, smaller than its 256-byte table (`tuning.md` §2.33). Never at `0`/`+1`/`+2`, never under `-fno-cls-kit` |
 | `"mixed"` | the artifact's edges took more than one form; the choice is per edge, and a machine may carry up to four |
@@ -2440,7 +2442,7 @@ maximum width 0 may begin only at the end). The value is the bound both
 search entries clamp to, from the same compile-time field as the clamp.
 `"none"` is reported by a pattern that is not end-anchored, one of unbounded
 width, one containing `\G`, one under a multi-byte encoding, and any build
-under `-fno-end-window` (`tuning.md` §2.26). A non-`"none"` artifact does
+under the end-window denial (`tuning.md` §2.26). A non-`"none"` artifact does
 constant work on an arbitrarily long subject; `"none"` does not mean "not
 end-anchored".
 
@@ -2641,7 +2643,7 @@ built from the named bit constants of the shared block (§2):
 
 <a id="s6-3-8-p7"></a>[6.3.8¶7] **`<PREFIX>_VM_PRUNE_CEILING`** — the match-end ceiling the length pruning
 clamps against: `"prefilter-window"` (the hybrid prefilter's span end),
-`"subject-end"`, or `"none"` (no length pruning, e.g. `-fno-length-prune`).
+`"subject-end"`, or `"none"` (no length pruning, e.g. under the length-prune denial, `tuning.md` §2.4).
 `--emit-ir`'s `prune-ceiling` row uses the same three words
 (`ir_listing.md` §3.1.2).
 
@@ -2770,7 +2772,7 @@ class. `0` under `-fno-cls-pack`; `-fno-cls-kit` denies the atom table too.
 |---|---|
 | `"anchored"` | every alternative of the whole pattern begins with `^` (outside multiline) or `\A`, so only offset 0 can start a match |
 | `"gstart"` | every alternative begins with `\G`, so only the caller's `search_from` can start a match |
-| `"unanchored"` | nothing was proved, or `-fno-vm-anchor-bound` was given |
+| `"unanchored"` | nothing was proved, or the vm-anchor-bound denial (`tuning.md` §2.25) was given |
 
 <a id="s6-3-8-p19"></a>[6.3.8¶19] Either non-`"unanchored"` value means the emitted search loop stops after one
 attempt (`tuning.md` §2.25). The fact is `pcrec_start_anchor`'s, derived above
@@ -2839,7 +2841,7 @@ writes as WORD compares, counting each compare once whatever engine wrote it:
 the `overlap` row (an exact run of length 3, 5-7 or 9-15) and the `words` row
 (a masked run; `tuning.md` §2.38, §2.39). Any other exact run compare is a
 `memcmp` and is not counted. `0` where none is written and under
-`-fno-run-overlap`. An unquoted integer. It is on both engines because the run
+the run-overlap denial. An unquoted integer. It is on both engines because the run
 compare writes the DFA scan's run term and run pre-check as well as the VM's
 literal runs and island chains (since the kit owns the run compare,
 `memfn/src/runcmp.c`).

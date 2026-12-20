@@ -41,7 +41,7 @@
  * EVERY DECISION IS IN THE SOUND DIRECTION. Anything this pass cannot model
  * DECLINES, and a declined quantifier keeps exactly the machinery it has today
  * and matches exactly what it matches today. That is the invariant to preserve
- * when extending this file, and it is also why `-fno-revdet` is
+ * when extending this file, and it is also why `--harness=no-revdet` is
  * byte-identity-safe: denying the pass leaves every node in the state the arena
  * zeroed it into.
  *

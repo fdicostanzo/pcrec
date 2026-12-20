@@ -7,6 +7,13 @@ literal, and parses the CONSTANTS line from here (`c6selftest` checks both). `ca
 constructed outcomes. Design of record: docs/design/memfn/block_span.md §8. An edit of the block is a new rule: it moves
 the sha, and a results file recorded under the old sha is refused (RECORD).
 
+
+K187 (2026-12-15): in this card family "pcrec refused" means pcrec's OWN diagnostic (exit 1 with a `pcrec: ` line,
+docs/spec/cli.md section 3.1). A compile killed by a signal, timed out or crashed is a FAILURE that reds the card
+(`cards.py` `artifact` raises, never drops the cell from the measured population); this paragraph is outside the
+fenced rule block, so the rule sha is unmoved. The sweep tooling's one classifier is `scripts/emit_sweep.py`
+`compile_verdict`.
+
 ```
 THE RULE (card C6 `span_vector` and its compiler-axis card C6c; R-47 U5, written 2026-11-22 before any timing; it adapts
 job 710's rule, rule_710.md, sha 6351bff3901e3955, clause by clause as named at the end):

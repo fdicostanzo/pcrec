@@ -4,7 +4,7 @@
 # evidence bar carried forward into the build).
 #
 # For each pattern it compiles TWO artifacts from the same pattern text — one
-# with MRL pruning, one with `-fno-length-prune` — links both into ONE driver,
+# with MRL pruning, one with `--harness=no-length-prune` — links both into ONE driver,
 # and sweeps subjects comparing the span, EVERY CAPTURE SLOT and the failure
 # surface. Denying the pruning leaves the emitter byte-for-byte where it was
 # before MRL existed, so the denied build is the shipped semantics and any
@@ -230,7 +230,7 @@ one_pattern() {   # one_pattern <pattern> <engine-args...>
         return 0                       # a pattern pcrec refuses is not a cell
     fi
     # shellcheck disable=SC2086
-    if ! pcrec_run "$PCREC" -p pb $eng -fno-length-prune -fno-req-byte --step-budget=$MRLDIFF_STEPS \
+    if ! pcrec_run "$PCREC" -p pb $eng --harness=no-length-prune -fno-req-byte --step-budget=$MRLDIFF_STEPS \
             -o "$d/pb.c" --pattern "$pat" >/dev/null 2>"$d/err_b"; then
         bad "'$pat' [$eng]: the pruned build compiled and the DENIED (ground-truth) one did not"
         return 0
@@ -241,11 +241,11 @@ one_pattern() {   # one_pattern <pattern> <engine-args...>
     # all, which is not a violation -- MRL is a VM mechanism and there is
     # nothing there to deny.
     if grep -q '^#define PB_VM_PRUNES ' "$d/pb.c" && has_clamp "$d/pb.c" PB; then
-        bad "'$pat' [$eng]: -fno-length-prune was passed and the artifact still stamps CLAMPED (D47.3 do-or-die)"
+        bad "'$pat' [$eng]: --harness=no-length-prune was passed and the artifact still stamps CLAMPED (D47.3 do-or-die)"
         return 0
     fi
     if grep -q 'PB_MRL_SHORT\|PB_MRL_CAP' "$d/pb.c"; then
-        bad "'$pat' [$eng]: -fno-length-prune was passed and the artifact still emits an MRL bound"
+        bad "'$pat' [$eng]: --harness=no-length-prune was passed and the artifact still emits an MRL bound"
         return 0
     fi
 
@@ -279,7 +279,7 @@ one_pattern() {   # one_pattern <pattern> <engine-args...>
     # shellcheck disable=SC2086
     if ! gen_cc "mrldiff '$pat' [$eng]" $CC -O1 -Wall -Wextra -std=gnu11 $GENCFLAGS \
                 -DDIFF_A_LABEL='"MRL pruning"' \
-                -DDIFF_B_LABEL='"-fno-length-prune"' \
+                -DDIFF_B_LABEL='"--harness=no-length-prune"' \
                 -DDIFF_A_MAY_ANSWER_MORE=1 $ref_flag \
                 -I "$d" -o "$d/t" "$ROOT_DIR/tests/possessify/possdiff_driver.c" \
                 "$d/pa.c" "$d/pb.c" ${ref_flag:+"$d/pc.c"}; then

@@ -222,6 +222,44 @@ r17b_prime.md §4.5 rule 2, included) writes one line after it answers:
 A presence ask (`out->npres` > 0) also records its links as `MFTRACE FD`
 lines with `phase=ask`.
 
+## The landmark context (PCTX)
+
+R-55 (docs/design/memfn/landctx_design.md rev 3.1, "WHY A PCTX RECORD" and
+"The landmark, the order and the decision"). The format is fixed with the
+statement (`MF_SITE_ABI` 31, unit LC-1a); its WRITER is the define's close,
+`kit_pc_close` in compose.c (unit LC-1b), which runs after the render row's
+define: it asks the `pc` table for an undecided site of THE ASK POPULATION
+(an ASSIGN site whose `ret_pred` names a landmark entry stating w >= 1;
+the member landmark and the run landmark are asked earlier, in their
+render, before the text that reads the decision) and then prints one line
+per `pspans` entry stating a context (w >= 1), on every defined site but
+a window plan's (the window family reads no context):
+
+    MFTRACE PCTX art=A site=H entry=I kind=member|run role=landmark|lead|rest|presence|test w=W exact=E bits=B pbits=b1,..,bw row=PC1|PC2 checked=MASK render=ROW body=ROW|- rungs=N why=-|deny|render|body|rung|role
+
+- `art`, `site`: as on `SEL`; `entry`: the index in `pspans` (FD
+  slot=PRES's `pred=`, the join key with it on (art, site, entry)).
+- `kind`: the entry's spelling (a member's context terms, the run's span
+  indexes before position 0); `role`: the entry's part in the site's
+  layout -- `landmark` (the entry the site's `ret_pred` keeps for the
+  handoff), else for the run `test` (its link verified) or `presence`,
+  for a member `presence` (unverified), `lead` (verified, order 0) or
+  `rest` (verified, later); `w`: the context's length; `exact`: the entry's `ctx_exact`.
+- `pbits`, `bits`: `pbits` the information bits PER POSITION, `8 -
+  ceil(log2 |S|)` (one member 8, all 256 0), and `bits` their SUM
+  (landctx_design.md rev 3.1); printed, read by no decision.
+- `row`: the `pc` table's decision on the landmark, PC2 on every other
+  entry. PC2 has `checked=0`, and `why` names the reason no check was
+  rendered: `role` on every entry that is not the landmark (no ask),
+  and on a landmark the first failing rule in the order `deny` (P2,
+  `--memfn=no-pres-ctx`), `render` (P3, the render row is not a
+  pre-check ASSIGN row), `body` (P4, the run's BODY row is not scalar),
+  `rung` (P4, a SIMD rung was chosen). PC1 has `checked` all w bits and
+  `why=-`. `render`, `body` and `rungs` are the decision's inputs (the
+  render row, the run's BODY row or `-`, the rung count), on the
+  landmark read off the decision's record (`site_rec.pc`); on another
+  entry `render` is the site's arm, `body` `-` and `rungs` 0.
+
 ## Reach (at exit)
 
 At process exit, one line per row of each table, in table order, one

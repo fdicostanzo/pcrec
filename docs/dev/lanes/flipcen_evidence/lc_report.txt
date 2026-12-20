@@ -1,0 +1,137 @@
+== POPULATION 555, default compile (DFA consumer)
+ entries 860 statements 437
+  stated                 388
+  empty-nocontext        192
+  empty-wall             77
+  empty-neg              57
+  dead-never             55
+  nopos-la               45
+  omit-K<0               16
+  nopos                  15
+  omit-gap               11
+  omit-overcap           4
+  stated: lclen dist [(1, 145), (2, 123), (3, 66), (4, 22), (5, 15), (6, 2), (7, 2), (8, 3), (10, 2), (15, 1), (16, 1), (17, 1), (20, 2), (28, 1), (32, 1), (36, 1)]
+  stated: info bits EXACT 5876 HULL 812; entries with >=1 EXACT position-bit 309; with HULL bits 80; cut at 8: 124
+  stated: entries whose every position is all-256 (0 bits): 6
+  gap entries: stated by (b)2 would add bits 11
+  alignment COUNT dist (entries): [(0, 60), (1, 515), (2, 161), (3, 59), (4, 33), (5, 6), (6, 1), (7, 1), (8, 1), (9, 2), (12, 1), (19, 1), (20, 3)]
+  K dist: [('-4', 2), ('-3', 9), ('-2', 4), ('-1', 1), ('0', 443), ('None', 112), ('1', 151), ('2', 79), ('3', 37), ('4', 9), ('5', 6), ('6', 2), ('7', 2), ('8', 3)]
+  kind {'byte': 698, 'run': 162}
+== POPULATION 555, default compile, stamp handoff only
+ entries 315 statements 190
+  stated                 209
+  empty-neg              31
+  empty-wall             20
+  nopos-la               17
+  omit-K<0               16
+  empty-nocontext        13
+  omit-gap               7
+  omit-overcap           2
+  stated: lclen dist [(1, 56), (2, 67), (3, 46), (4, 15), (5, 11), (6, 1), (7, 1), (8, 2), (10, 2), (15, 1), (16, 1), (17, 1), (20, 2), (28, 1), (32, 1), (36, 1)]
+  stated: info bits EXACT 3679 HULL 494; entries with >=1 EXACT position-bit 162; with HULL bits 49; cut at 8: 124
+  stated: entries whose every position is all-256 (0 bits): 4
+  gap entries: stated by (b)2 would add bits 7
+  alignment COUNT dist (entries): [(0, 17), (1, 193), (2, 59), (3, 12), (4, 8), (5, 6), (8, 1), (9, 1), (19, 1), (20, 1)]
+  K dist: [('-4', 2), ('-3', 9), ('-2', 4), ('-1', 1), ('0', 218), ('None', 10), ('1', 40), ('2', 19), ('3', 5), ('4', 1), ('5', 1), ('6', 1), ('7', 1), ('8', 3)]
+  kind {'byte': 239, 'run': 76}
+== POPULATION 555, deny compile (VM consumer)
+ entries 865 statements 438
+  stated                 383
+  empty-nocontext        191
+  empty-wall             76
+  dead-never             64
+  empty-neg              52
+  nopos-la               52
+  omit-K<0               17
+  nopos                  15
+  omit-gap               11
+  omit-overcap           4
+  stated: lclen dist [(1, 144), (2, 119), (3, 66), (4, 22), (5, 15), (6, 2), (7, 2), (8, 3), (10, 2), (15, 1), (16, 1), (17, 1), (20, 2), (28, 1), (32, 1), (36, 1)]
+  stated: info bits EXACT 5828 HULL 798; entries with >=1 EXACT position-bit 305; with HULL bits 79; cut at 8: 124
+  stated: entries whose every position is all-256 (0 bits): 6
+  gap entries: stated by (b)2 would add bits 11
+  alignment COUNT dist (entries): [(0, 67), (1, 514), (2, 159), (3, 59), (4, 33), (5, 6), (6, 1), (7, 1), (8, 1), (9, 2), (12, 1), (19, 1), (20, 3)]
+  K dist: [('-4', 2), ('-3', 9), ('-2', 5), ('-1', 1), ('0', 464), ('None', 95), ('1', 151), ('2', 79), ('3', 37), ('4', 9), ('5', 6), ('6', 2), ('7', 2), ('8', 3)]
+  kind {'byte': 698, 'run': 167}
+== dfa/dfa (364) default
+ entries 339 statements 222
+  stated                 102
+  empty-nocontext        91
+  empty-wall             72
+  empty-neg              33
+  dead-never             24
+  nopos-la               6
+  nopos                  5
+  omit-gap               3
+  omit-K<0               2
+  omit-overcap           1
+  stated: lclen dist [(1, 79), (2, 16), (3, 6), (4, 1)]
+  stated: info bits EXACT 933 HULL 74; entries with >=1 EXACT position-bit 92; with HULL bits 10; cut at 8: 0
+  stated: entries whose every position is all-256 (0 bits): 1
+  gap entries: stated by (b)2 would add bits 3
+  alignment COUNT dist (entries): [(0, 11), (1, 239), (2, 49), (3, 12), (4, 7), (5, 4), (6, 6), (9, 6), (10, 1), (15, 1), (18, 1)]
+  K dist: [('-1', 2), ('0', 168), ('None', 70), ('1', 52), ('2', 26), ('3', 15), ('4', 2), ('5', 3), ('10', 1)]
+  kind {'byte': 302, 'run': 37}
+== vm/vm (649) default (VM / hybrid)
+ entries 611 statements 405
+  stated                 236
+  empty-nocontext        172
+  empty-wall             106
+  dead-never             33
+  empty-neg              30
+  nopos-la               19
+  omit-gap               6
+  nopos                  5
+  omit-overcap           4
+  stated: lclen dist [(1, 153), (2, 34), (3, 31), (4, 9), (5, 9)]
+  stated: info bits EXACT 2706 HULL 377; entries with >=1 EXACT position-bit 194; with HULL bits 46; cut at 8: 0
+  stated: entries whose every position is all-256 (0 bits): 1
+  gap entries: stated by (b)2 would add bits 6
+  alignment COUNT dist (entries): [(0, 24), (1, 422), (2, 103), (3, 25), (4, 17), (6, 4), (8, 2), (9, 4), (10, 2), (12, 2), (15, 2), (18, 4)]
+  K dist: [('0', 357), ('None', 86), ('1', 93), ('2', 55), ('3', 8), ('4', 6), ('6', 1), ('8', 2), ('10', 1), ('17', 2)]
+  kind {'byte': 534, 'run': 77}
+== statements by status (non-entry rows)
+  ('dfa/dfa', 'a', 'nosite') 138
+  ('dfa/dfa', 'a', 'unparsed') 4
+  ('dfa/dfa', 'd', 'nosite') 138
+  ('dfa/dfa', 'd', 'unparsed') 4
+  ('dfa/vm', 'a', 'nosite') 93
+  ('dfa/vm', 'a', 'omit') 6
+  ('dfa/vm', 'a', 'unparsed') 17
+  ('dfa/vm', 'd', 'nosite') 93
+  ('dfa/vm', 'd', 'omit') 6
+  ('dfa/vm', 'd', 'unparsed') 17
+  ('vm/vm', 'a', 'nosite') 122
+  ('vm/vm', 'a', 'omit') 14
+  ('vm/vm', 'a', 'unparsed') 108
+  ('vm/vm', 'd', 'nosite') 122
+  ('vm/vm', 'd', 'omit') 14
+  ('vm/vm', 'd', 'unparsed') 108
+== unparsed reasons [('unparsed-call', 108), ('unparsed-conditional', 58), ('unparsed-nonascii', 48), ('unparsed-group-syntax', 18), ('unparsed-x>255', 16), ('unparsed-esc-p', 6), ('unparsed-flag-R', 2), ('unparsed-verb', 2)]
+== consumer stamps over pop statements (default): [('dfa/none', 241), ('dfa/handoff', 202), ('dfa/memchr', 37), ('dfa/byte-class', 23), ('dfa/memchr-bounded', 18), ('dfa/byte-class-bounded', 18), ('dfa/offset-set-bounded', 7), ('dfa/run-pinned-bounded', 3)]
+== POPULATION 555, per consumer (stamp = engine/prefilter of the default compile; deny = VM): entries by status
+  default dfa/byte-class       {'empty-wall': 2, 'nopos': 1}
+  default dfa/byte-class-bounded {'empty-wall': 2, 'empty-nocontext': 1}
+  default dfa/handoff          {'stated': 209, 'empty-neg': 31, 'empty-wall': 20, 'nopos-la': 17, 'omit-K<0': 16, 'empty-nocontext': 13, 'omit-gap': 7, 'omit-overcap': 2}
+  default dfa/memchr           {'stated': 24, 'empty-wall': 18, 'nopos': 4, 'empty-neg': 4, 'empty-nocontext': 1}
+  default dfa/memchr-bounded   {'empty-wall': 9, 'empty-nocontext': 8, 'stated': 5, 'nopos-la': 1, 'empty-neg': 1}
+  default dfa/none             {'empty-nocontext': 161, 'stated': 122, 'dead-never': 55, 'empty-wall': 25, 'empty-neg': 21, 'nopos-la': 20, 'nopos': 8, 'omit-gap': 1}
+  default dfa/offset-set       {'stated': 2, 'nopos': 1, 'empty-wall': 1}
+  default dfa/offset-set-bounded {'stated': 6, 'nopos-la': 5, 'empty-nocontext': 4, 'omit-gap': 3, 'omit-overcap': 2}
+  default dfa/run-pinned       {'stated': 13, 'empty-nocontext': 2, 'nopos': 1}
+  default dfa/run-pinned-bounded {'stated': 7, 'nopos-la': 2, 'empty-nocontext': 2}
+  deny    vm/?                 {'omit-K<0': 12, 'nopos-la': 3}
+  deny    vm/byte-class        {'empty-wall': 6, 'nopos': 2, 'stated': 1}
+  deny    vm/byte-class-bounded {'empty-nocontext': 1}
+  deny    vm/first-memchr-bounded {'stated': 6}
+  deny    vm/handoff           {'empty-nocontext': 50, 'stated': 31, 'nopos-la': 27, 'omit-gap': 6, 'empty-wall': 4, 'nopos': 3, 'dead-never': 3, 'empty-neg': 1}
+  deny    vm/memchr            {'stated': 106, 'empty-wall': 48, 'empty-nocontext': 35, 'empty-neg': 26, 'dead-never': 13, 'omit-K<0': 3, 'nopos': 3, 'omit-gap': 2, 'nopos-la': 2}
+  deny    vm/memchr-bounded    {'stated': 4, 'omit-K<0': 1, 'empty-wall': 1}
+  deny    vm/none              {'empty-wall': 3, 'empty-nocontext': 2, 'omit-K<0': 1, 'stated': 1}
+  deny    vm/offset-set        {'stated': 98, 'empty-nocontext': 51, 'dead-never': 18, 'nopos-la': 15, 'empty-neg': 12, 'nopos': 6, 'empty-wall': 6, 'omit-overcap': 3, 'omit-gap': 3}
+  deny    vm/offset-set-bounded {'stated': 2, 'empty-neg': 1, 'empty-nocontext': 1}
+  deny    vm/run-pinned        {'stated': 132, 'empty-nocontext': 49, 'dead-never': 30, 'empty-neg': 12, 'empty-wall': 8, 'nopos-la': 5, 'omit-overcap': 1, 'nopos': 1}
+  deny    vm/run-pinned-bounded {'empty-nocontext': 2, 'stated': 2}
+== K=None (unbounded/none handoff) entries per consumer, default compile: Counter({'dfa/none': 62, 'dfa/memchr': 25, 'dfa/handoff': 10, 'dfa/memchr-bounded': 7, 'dfa/offset-set': 2, 'dfa/byte-class': 2, 'dfa/run-pinned': 2, 'dfa/byte-class-bounded': 2})
+== entries with LC longer than 8 positions (cut at MF_MAX_BACK=8), default compile pop: 10 entries; 124 positions
+== stated entries, EXACT-only / HULL-containing / all-256-only: 302 80 6

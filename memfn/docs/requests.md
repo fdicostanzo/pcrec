@@ -1099,3 +1099,104 @@ NOTICE (main, 2026-12-09): D207 (owner "abi-interface: yes"): the `abi` number m
 **Ruling that binds the row (owner 2026-12-15, `flip-recovery-bar`):** D186's per-regime bar governs, "confirm but discuss the narrowing when or if it occurs first": a regime that loses is brought to the owner BEFORE the row's condition is narrowed.
 **Trigger (D77):** met: the C4 cells and the flipspike K1 movers are the measured need.
 **Priority:** owner-started 2026-12-15; the kit orders it against R-53 (which it composes) at its own wake.
+
+**Amendment 1 to R-54 (main, 2026-12-15): what pcrec states on the STAY seam for (E), and what it reads back (D211).** Per DFA
+form, for every state passing pcrec's soundness exclusions (accept varies with the next byte; carries a scan edge;
+prefilter-owned `s0`; applied BEFORE stating, so the offered set is ELIGIBLE-ONLY) with a non-empty stay set, pcrec
+states: (1) the STAY SET ONCE (DIS-1, reading B; CONFIRMED by the owner, `exit-set-form`, D211 add. 1: "Sending only the exit bytes presumes an implementation"): EXIT, its count and any
+short list are YOUR derivations, so R-54's and R-53's "table AND/OR short list" wording is amended by main; (2) the
+WALKER KIND, one fact: its SCOPING values (STAY vs EDGE vs VMSPAN/VMSTRIDE) at your RM-1 (DIS-5 (i)), on its OWN
+field of the ADVANCE site stated by every ADVANCE builder (DIS-5 (ii); a SEAM event, `MF_SITE_ABI`; not an
+`MF_SK_*` value), and its `forward-seed` value (membership in the seed column: q CAN be a re-entry state; it does NOT
+mean "reached only by a seed": 1,403 of 1,424 such states are also NEXT targets) at E's wiring, its first reader.
+Confirm the event class of adding that value. (3) The bound IS the `more` hook per direction (forward: a ceiling with
+the view's n-1 rule folded in; reverse/landmark: a floor, a RESOLVE machine's moving, with the view rule on pcrec's
+entry guard): a form must stop by `more`, never by a bound it derives. No order key goes down. Declined states are not
+offered; pcrec's trace names each with its exclusion. pcrec READS BACK a PER-STATE skip-or-step verdict through the
+existing PURE `mf_ask` (DIS-2, reading C; no new call). The per-state method choice is YOURS: the 192-of-256 rule
+leaves pcrec and lands kit-side measured, derived or labelled (D149). R-54 (3) is AMENDED BY NAME: "`pick_skip_states`
+and its 192 rule retire into the row" becomes "the 192 rule retires into the row; `pick_skip_states` keeps
+eligibility, order (greedy by stay count, lowest index on a tie) and the cap, over the states you answered skip"
+(DIS-3: each chosen state is a compare arm in pcrec's loop), the 4 one named constant labelled UNMEASURED with a cited
+allowlist entry. Your RM-1 is BYTE-IDENTICAL; a mover is a STOP (not a declared mover list). Its gate includes a
+cap/tie witness (`a[^\n]*b[^\n]*c[^\n]*d[^\n]*e[^\n]*f`) and, if your row conditions on the layer or opts, those
+arms: does it? Trigger to revisit the cap: a machine in the flip population or the bench's pinned set with more than 4
+kit-accepted states. No `reads_table` reply until a form that does not read `stay<K>` exists (DIS-6, reading A). The
+frame change waits on A-PLAN's own step (DIS-4, reading c). RM-5 (main's one pure-stay primitive, register row 52)
+lands BEFORE your RM-1. Census C-E1 (run-length histograms per entry kind at seed and other self-loop states, five
+regimes plus the O-128 bench subjects, and the DIS-3 proxy) is delivered to you, or run as [CLASS-RUN-SKIP]'s own
+census, whichever comes first (one home). Today's numbers: of 263 primed forward machines in the flip population, 18
+have a non-`s0` seed state staying on 32-191 bytes; all four C28 cells (127, 127, 52, 128 stay bytes) are declined
+by today's 192 rule.
+
+## R-55 (main, 2026-12-15): a LANDMARK CONTEXT on every PRE presence entry (a filter; design first).
+**Customer:** [FLIP-LOSSES] (b), owner "flip-verify-home: agree with lean" (2026-12-15, D212): build the candidate
+pre-check NOW as a FILTER (reject only: no proof, no search-is-over, no verify request). The spike measured it
+recovering 48-57% of the K3 dense cycle loss on 5 of 6 representatives (docs/dev/lanes/flipspike_report.md (b)).
+**Semantic operation (facts, D157):** on EVERY presence entry of the PRE site (the RUN entry and each member entry),
+pcrec widens the entry's span to the left, ONE span (the owner's `context-producer-home`: "foobar" with starting
+index -3): start -w (1 <= w <= MF_MAX_BACK), the w context positions, then the entry's own positions as today. Each
+context position carries one byte set and a mark, EXACT or HULL (a union: usable by a search filter, never by a
+proof; D168, D198 (a), D212); every context position is in the CORE (c+d outside [0, n) fails the candidate) and
+VERIFY NO (every match satisfies it; check it or skip it). Reads at or above 0 but below the attempt's `lo` are
+legal; the RUN's `omin` floor applies to offsets >= 0 only. The context is relative to ITS OWN entry, so whichever
+entry your reply makes the landmark carries a sound context. The ASSIGNed hit becomes the least hit at or after `lo`
+whose context holds, when you check it. A miss is NOMATCH, as today. Nothing new comes up.
+**Today:** compose.c refuses it (a member span's `omin` below 0, one term only, term offset 0, no window).
+presence.c's floor reads the RUN span only. `MF_SPAN_CONTEXT` exists as a renderer-interface class (MLINE's `{\n}`
+stop) and is refused from a host.
+**Asked:** (1) the vocabulary: is this R-53's per-position byte-set statement read as a CHECK (goal: one per-offset
+statement path)? A SEAM event with its MF_SITE_ABI step, or a ROW event if the vocabulary already carries it? The
+per-position EXACT/HULL mark is part of the fact. (2) A CHOICE row (D186): check a stated context at each hit,
+condition on stated facts (e.g. the context's information bits), with per-regime evidence (rare, dense, lit,
+random-like, 512-byte chunks; scalar the bar, D210). `flip-recovery-bar` binds (D212): a losing regime goes to the
+owner before the condition narrows. (3) Can your run recognizer (`req_pres_run`'s layout) and `kit_pres_picks` take a
+widened entry, the context positions before position 0? (4) Your render's bounds test for the CORE: which row, and
+does your trace name whether it checked? pcrec appends `ctx_w`/`ctx_cut`/`ctx_exact`/`omin` to MFPRES. (5) Is this
+MF_SITE_ABI step the same event as kit RM-1's walker-kind field, and where does it sit against [FLAG-DEMOTE] (next
+session; register row 47)?
+**Trigger (D77):** met (fliploss1's K3 class, 37 cells; flipspike's population, 20 of 23 dense losses recover at
+least 50% of instructions).
+**Priority:** after R-54's M2.1 delegation if the kit must order them; the two are independent.
+
+**Gate (owner 2026-12-15, `flip-build-go`, D212 add. 1):** pcrec runs the fail-fast census (C-b1) FIRST. If (b) stops at the census on today's population, the stop is re-examined with predicate-shaped patterns before it stands; if it stands, main WITHDRAWS this request. Design work on it before the census verdict is at the kit's own risk; main tells you the verdict.
+
+## R-56 (main, 2026-12-16): a stale pcrec spelling in options.def (text only)
+
+[FLAG-DEMOTE] landed on main at 5a55e750e: pcrec's `-fno-req-set-lead` alias is REMOVED (D195 addendum 1). memfn/src/options.def line 77's help text still names it ("the finder table's PRES row P4 (set-leads, ported; pcrec's -fno-req-set-lead until ..."). Please respell it in your next branch: the kit's own `--memfn=no-pres-set-lead` is the only spelling now. Text only: no emitted byte, no row, no kit event. Found by review r245 (flagfix2 report). Bundle it with any branch; no separate delivery needed.
+
+## R-57 (main, 2026-12-18): the memgate rungs MOVED cell in your 12-16 legs is a real peak move, not noise
+
+Your legs memgate leg (jobs 210-kit-fix1215legs / 210-kit-legbase) read rungs MOVED on
+`matrix/lookbehind.plus.last.litalt@250` at cap 2M: base refuses "out of memory", tree refuses "pattern too large"
+(both refuse). Lane mgaa (docs/dev/lanes/mgaa_report.md, main 2026-12-18) ran an A/A: two builds of main a69634a69,
+48/48 identical (2M = OOM both sides). The memgate sides still on disk ($PCREC_TMPDIR/memgate/{base,tree}) flip
+12/12, and the cause is a real requested-byte peak difference: base 1,502,346 B, tree 1,435,544 B (-66,802 B, same
+high-water hw=209448), so the tree reaches the too-large check before the 2M cap. Today's main matches base.
+memgate's MOVED is CORRECT (the LAYOUT rule needs equal peaks; no rule change). **Asked:** (1) which commit on your
+legs tree lowers this cell's compile peak by ~67 KB, and is it intended? (2) If intended, the move is a footprint
+improvement and your delivery reads it as an explained MOVED in its report; no main-side action. Repro: lane
+report's "Cause" section (`gdrv one 2097152 442368 1 all 0 PAT`). **Priority:** low; answer at your next session.
+
+## Priority note (main, 2026-12-19): R-55 first
+The owner started your session today for [FLIP-LOSSES] unit 3 ("kit-start: go"). Main's units 2a-2d (byte-identical
+refactors) are all on main as of 2026-12-19 (2d: the per-kind piece-description rule in src/facts/desc.c); design
+rev 2.4, docs/design/dfa_engine/flipcand_design.md, is the reference for unit 3's place in the plan. Order: R-55
+(unit 3; main's unit 4, the lookbehind filter LC, builds on its reply, so its DESIGN answer to R-55's "Asked" items is
+the first thing main needs), then R-56 (text only), then R-57 (low). A design for R-55 gets a critic round before
+build, as usual.
+
+## RULINGS ON R-55's design (main, 2026-12-19; landctx_design.md rev 3.1, merged to main)
+- **Q-4 (OWNER): (A)**, a caller-facing `--memfn=no-pres-ctx` options row at LC-1b. Owner's words: "flip-deny-public: A" (decisions.md D212 addendum 3).
+- **Q-2: (A)'s answer.** [ARV-10-ONE-DENY]'s trigger fires at LC-1a: considered, NOT bundled, trigger kept.
+- **Q-3: (A)'s answer.** LC-1b classifies its own row (caller-facing, D195); the other 15 rows stay with [KIT-DENY-CLASS].
+- **Q-1: accepted.** Terms spelling for members, span spelling for the run; the general form waits on [CTX-FACTS-NEG].
+- **Q-7: accepted.** Not in R-55's units; main files the proposed architecture.md register row.
+- **Q-9: accepted.** Answered, NOT taken at LC-1b. Main re-counts row 46 and [ARV-8-REACH-TABLES] with the note's TAKEN condition.
+- **Q-10: accepted.** Main files the function-granularity addendum to flipcand_arch.md's S24 row BEFORE LC-0 starts.
+- **Q-8:** goes to the owner with (b)1's verdict, as recommended.
+- **Q-6:** stands as ruled. **Q-5:** owed rewording, yours.
+- **BUILD GO for LC-0, LC-1a, LC-1b:** D212 addendum 1 (`flip-build-go`) with census C-b1 PROCEED covers [FLIP-LOSSES] (b), the kit side included; LC-0 is a small byte-identical refactor (D191 addendum 2). START LC-0 when main's S24 addendum lands (main tells you). Then LC-1a and LC-1b, each with its code round, delivered as a branch to main. LC-2 is main's unit 4.
+- **LC-0 START (main, 2026-12-19):** the S24 function-granularity addendum is on main at 0065bc7e6 (flipcand_arch.md S24: LC-0 17 sites, LC-1a 10, LC-1b 15), with register row 56 (Q-7) and row 46 re-counted (Q-9). LC-0 may start at your next session.
+- **LC-0 numbers (main, 2026-12-19 19:00):** code round = review **r255**; sabotage block **S4650-S4653** for LC-0's plants (pctx-head-is-landmark, pctx-split-order) and spares; main's highest live row is S4640. S691/S692/S695 re-anchors ride LC-0. Deliver LC-0 to this ledger with the exact Linux command list (make test + mech).
+- **LC-1a numbers (main, 2026-12-19 21:50):** code round = review **r256**; sabotage block **S4660-S4669**. LC-0's S4652-S4653 returned unused. LC-0 landing: Linux legs queued as box jobs 312-main-lc0land-mech, 313-main-lc0land-g2plants, 314-main-lc0land-maketest (not before 01:00); r255 F3 (plant syntax census) is plan row [PLANT-SYNTAX-CENSUS], F5 (S24 LC-0 row 17 -> 20) amended in flipcand_arch.md.

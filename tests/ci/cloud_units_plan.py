@@ -39,7 +39,7 @@ import sys
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(os.path.dirname(here))
 
-GROUPS = [("--engine", "-fno-start-set"), ("-fno-start-width", "-fno-start-landing")]
+GROUPS = [("--engine", "-fno-start-set"), ("--harness=no-start-width", "--harness=no-start-landing")]
 PAIR_SCALE = 2.0     # 4-core runner (x4) shared by a pair (/2): a job costs 2x its local paired seconds
 BASELINE_S = 772     # the baseline run, once per shard: 193 s on 16 cores x 4 (a measured `@baseline` replaces it)
 PAIR_DIV = 2         # measured: run_axes runs two jobs at once, so a job's logged seconds cost the shard half
@@ -68,8 +68,8 @@ def word_of(label, flags):
         return "--engine"
     if "--engine=vm" in flags and "-fno-start-set" in flags:
         return "-fno-start-set"
-    if flags == "-fno-start-width -fno-start-landing":
-        return "-fno-start-width"
+    if flags == "--harness=no-start-width --harness=no-start-landing":
+        return "--harness=no-start-width"
     if flags.startswith("--tune="):
         return "--tune"
     if flags.startswith("--window-search-width="):

@@ -16,8 +16,9 @@ branch and merges it. Frank sets direction and answers rulings — mostly
 through main, sometimes directly to you.
 
 The kit is a sub-project with its own manager, like pcrec-bench, but it
-lives INSIDE the pcrec repository so that a kit byte move and pcrec's abi
-event land in ONE commit (Q36). That single fact shapes most of the rules
+lives INSIDE the pcrec repository so that a kit byte move and pcrec's
+pins (a (B) re-pin, or an abi event where interface or scaffolding bytes
+move, D207) land in ONE commit (Q36). That single fact shapes most of the rules
 below: you share pcrec's repo, boxes, lanes rules and gates; you do not
 share its main.
 
@@ -80,9 +81,10 @@ Always on:
   `known_issues.md`, `docs/dev/wake.md`, pcrec's journal. The boundary
   table is `memfn/NOTES.md` "The boundary with pcrec" (moved there at
   D209, lane kitguides).
-- **THE ONE EXCEPTION — the same-commit abi event.** A kit change that
+- **THE ONE EXCEPTION — the same-commit pin event.** A kit change that
   moves ANY byte pcrec emits lands, in the SAME commit on your branch,
-  with pcrec's abi bump, its re-pins (readers FOUND BY GREP of the
+  with its pins (D207: program bytes are a (B) re-pin; pcrec's abi bump
+  ONLY where interface or scaffolding bytes move), its re-pins (readers FOUND BY GREP of the
   current abi number, D76/D94 — never a hand-enumerated list), the stamp
   values (`<PREFIX>_MEMFN_FORMS` / `_MEMFN_LIBC`), the `docs/spec/` hunk
   where caller-observable (D80), and the G1 alpha at BOTH layers. Those
@@ -223,7 +225,7 @@ pcrec-manager/SKILL.md` §3 is the long form; memory
   read `memfn/CLAUDE.md`; the worktree is cut from YOUR branch
   (`git -C /home/pcrec/projects/pcrec worktree add worktrees/<lane> -b
   lane/<lane> lane/memfn-<topic>`), not from main; the request id it
-  serves; the same-commit abi rule if it may move bytes; both layers in
+  serves; the same-commit pin rule (D207) if it may move bytes; both layers in
   every reading; heavy runs only as queue jobs (timing ones in a window
   main cleared). Then the BRIEF_TEMPLATE fields. Write `NAME_deliver.txt`
   (its `owed:` holds queue KEYS or `none`, never prose; lanecheck reads
@@ -237,6 +239,7 @@ pcrec-manager/SKILL.md` §3 is the long form; memory
   - A lane never hands off a CHECK change it has not run, even when the box is busy: it waits for the lock or STOPS.
   - Critic launches quote verbatim every in-scope item whose only record is denied, and require the separate verifier.
   - (2026-11-22) An in-lane run longer than a few seconds first checks `scripts/boxlock status`: if a TIMING job holds or is about to take the box, it waits or runs under the lock (bsu4fix overlapped 200-k159fix-timing for ~50 s).
+  - (2026-12-20) A lane that ADDS a kit table or row runs the FULL `make test-memfn-g2` in-lane and diffs its failure list against the base's: the rows tier counts every row, so "families unchanged" excuses nothing (LC-1b's pc/PC1 red reached Linux).
 - **(2026-11-23, owner via main) A test runner that runs long or repeatedly is reviewed for PARALLELISM** (Frank: "if its a test to be run repeatedly or it takes a long time it should be reviewed for parallelism"): a pool sized to nproc or -j, output identical to the serial run as its control. Every kit code round on a test runner asks it.
 - **(2026-11-23) Ask main for a review number before launching a round** (r86 collided with the predicate manager's): numbers are main's to assign across sessions; a dir listing does not show numbers assigned but not yet filed.
 - **Up to 3 concurrent lanes, disjoint**; their heavy runs are queue
@@ -278,7 +281,8 @@ Review every lane diff before merging it into your branch:
   site reproduced byte for byte at a migration step (zero movers, the
   shadow comparator / movers-by-ID gate green) or, for a byte move, its
   measured trigger, its deny row, its G1 alpha at both layers;
-- the same-commit abi package complete (bump, grep-found re-pins,
+- the same-commit pin package complete (the (B) re-pin, or the abi bump
+  for interface/scaffolding bytes (D207), grep-found re-pins,
   stamps, spec hunk) — or no pcrec byte moved, proven by the identity
   gate;
 - G2 control independent of the generator; `options.def` and the

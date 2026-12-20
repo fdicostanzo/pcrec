@@ -13,6 +13,19 @@ scaffolding version, which changes far more often than a release does. See
 
 ### Changed
 
+- **Twenty test-only denials leave the public flags** ([FLAG-DEMOTE],
+  D195): `-fno-possessify`, `-fno-revdet`, `-fno-counter`,
+  `-fno-length-prune`, `-fno-atomic-discharge`, `-fno-premul-table`,
+  `-fno-anchored-dfa`, `-fno-start-pinned`, `-fno-alt-island`,
+  `-fno-cls-fold`, `-fno-vm-anchor-bound`, `-fno-end-window`,
+  `-fno-ctx-node`, `-fno-view-edge`, `-fno-run-overlap`,
+  `-fno-poss-ctx-follow`, `-fno-poss-bref-first`, `-fno-start-width`,
+  `-fno-start-landing` and `-fno-rev-end-onewalk`, with their `PCREC_NO_*`
+  macros, are gone from `pcrec` and `lib/pcrec.h` (pre-1.0, no alias). Each
+  was answer-identical; they remain as internal test levers. The retired
+  `-fno-req-set-lead` alias (bit 45) is also gone: use
+  `--memfn=no-pres-set-lead`. A library caller's undefined `flags` bit is
+  ignored (`docs/spec/tuning.md` §4). No default artifact byte moves.
 - **`--fast-or-fail` is renamed `--size-cap=refuse|degrade`** (default
   `degrade`, today's behaviour). The old spelling is retired with no alias
   (pre-1.0); the library bit 41 is `PCREC_SIZE_CAP_REFUSE`. The scope is
@@ -21,7 +34,7 @@ scaffolding version, which changes far more often than a release does. See
 - The literal-run compare is one emitter with a row table ([OPT-LITSCAN] S4
   C1, abi 58): an exact run of length 3, 5-7 or 9-15 is compared as two
   overlapping word loads instead of a `memcmp`, on both engines.
-  `-fno-run-overlap` restores the `memcmp`; `<PREFIX>_RUN_WORDS` counts the
+  pcrec-harness's `--harness=no-run-overlap` lever (test-only) restores the `memcmp`; `<PREFIX>_RUN_WORDS` counts the
   word compares (`docs/spec/tuning.md` §2.38).
 - The necessary-run pre-check understands caseless words ([OPT-LITSCAN] S4
   C3, abi 59): a run position may be a two-member cube such as `[Ss]`, runs

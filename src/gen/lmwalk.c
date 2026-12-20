@@ -130,7 +130,7 @@ static void lm_prefix_nfa(LmSt *st)
 static bool lc_finisher(LmSt *st) { return pcrec_cand_finisher_dfa(st->cx); }
 
 /* 2 `anchored-A`: the anchored machine is built, the seed AT's taker
- * (`verify-at`); `-fno-anchored-dfa` and the `drop-anchored` rung decline
+ * (`verify-at`); `--harness=no-anchored-dfa` and the `drop-anchored` rung decline
  * here. */
 static bool lc_anchored(LmSt *st)
 {

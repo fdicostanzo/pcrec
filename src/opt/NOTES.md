@@ -57,8 +57,8 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
   EIGHT preconditions, each a decline ((6) view-target heads, (7) smaller source index,
   (8) no seed-family head on a RESEEDING prefilter, taken as a PARAMETER from
   `pcrec_dfa_scan_state_written`); [OPT-EDGE] STEP 1 renumbers heads to the top rows;
-  STEP 1.1 narrowed (8); [OPT-VEDGE] relaxes (3)/(6) under `-fno-view-edge`
-  (`PCREC_NO_VIEW_EDGE`, bit 42; `end_is_exit` parameter); exports
+  STEP 1.1 narrowed (8); [OPT-VEDGE] relaxes (3)/(6) under the view-edge denial
+  (bit 42 until [FLAG-DEMOTE] C2, now internal key x5; `end_is_exit` parameter); exports
   `pcrec_state_view_invariant` (STEP 2). Gate `-fno-scan-edge` (`PCREC_NO_SCAN_EDGE`),
   docs/spec/tuning.md §2.18. Tests: counterk/classes/bounded_repeats/possessify/k18_*,
   tests/codegen/run_scan_edge_census.sh, tests/assertions/view_edge.rxt; sabotage

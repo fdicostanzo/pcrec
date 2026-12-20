@@ -71,7 +71,7 @@
 # THE COARSE AXIS (§2.11, `--engine=vm`/`--engine=dfa`) rides the identical
 # mechanism — RXTFLAGS accepts an arbitrary extra flag, not only a `-f`
 # spelling, verified live (`build/pcrec --engine=vm ...` compiles exactly as
-# `build/pcrec -fno-possessify ...` does, both flags landing in `pflags`
+# `build/pcrec --harness=no-possessify ...` does, both flags landing in `pflags`
 # before the pattern's own `--`) — but its refusal population is NOT
 # do-or-die-exceptional the way bit 9's is: tuning.md §2.11 documents BOTH
 # directions as capable of refusing (`--engine=dfa` on anything needing
@@ -91,6 +91,9 @@
 # it compiles to the pure DFA engine — which makes it the RIGHT population
 # for cross-checking a DFA-side axis and the WRONG one for a VM-only rung
 # (possessify/revdet/counter never fire on a capture-free pattern at all).
+# [FLAG-DEMOTE] note: the premul-table denial is now the internal key's lever
+# `--harness=no-premul-table` (pcrec-harness only); the demonstration below keeps
+# the 2026-08-26 spelling it was performed with.
 # `-fno-premul-table` (bit 15, §2.13) is DFA-side and answer-identity, so
 # this script runs PC-4 twice — once plain, once through a one-line wrapper
 # that prepends `-fno-premul-table` to every pcrec invocation (a flag before
@@ -168,7 +171,7 @@
 #   the delivered `make test-axes` runs with no arguments.
 # Env:
 #   AXES        space-separated list of CLI flag spellings (e.g.
-#               "-fno-possessify -fno-revdet") to restrict the sweep to —
+#               "--harness=no-possessify --harness=no-revdet") to restrict the sweep to —
 #               empty (default) runs every bit-flag axis derived from
 #               lib/pcrec.h (bits 4..31) plus both
 #               engine directions plus the [OPT-DIAL] `--tune=` positions
@@ -281,19 +284,9 @@ done < <(grep -oE '(PCREC_(NO|FORCE)_[A-Z_]+ *= *PCREC_BIT\([0-9]+\))|(#define P
           | sed -E 's/^#define +//; s/ *= */ /' \
           | sed -E 's/^(PCREC_(NO|FORCE)_[A-Z_]+) +PCREC_BIT\(([0-9]+)\)$/\1\t\3/')
 
-# [MEMFN] R17-b' B3b A RETIRED BIT is no axis: tuning.md §2 retires it with a
-# heading `bit N retired` (no `(bit N)`), and its lib/pcrec.h macro stays as a
-# RESERVED alias of what replaced it (bit 45, `-fno-req-set-lead`, is the memfn
-# kit's `--memfn=no-pres-set-lead`, which the `--memfn=` arm below sweeps).
-# Read off tuning.md's own text (the registry check holds the same reading:
-# defined in the header, named on no --list-axes row), and dropped from the
-# derived set here, so the sweep neither runs a dead flag nor calls the alias
-# a header bit with no spelling.
-for rbit in $(sed -n '/^## 2\./,/^## 3\./p' "$ROOT_DIR/docs/spec/tuning.md" \
-                  | grep -oE '^### 2\.[0-9]+ .*bit [0-9]+ retired' | grep -oE 'bit [0-9]+ retired' \
-                  | grep -oE '[0-9]+'); do
-    unset "bit_macro[$rbit]"
-done
+# [MEMFN] R17-b' B3b retired bit 45 (the `set-leads` row, now the memfn
+# kit's `--memfn=no-pres-set-lead`, which the `--memfn=` arm below sweeps);
+# its header alias left at [FLAG-DEMOTE] C6, so the derived set never meets it.
 
 n_bits=${#bit_macro[@]}
 if [ "$n_bits" -eq 0 ]; then
@@ -428,7 +421,7 @@ fi
 # when its diagnostic TEXT contains the axis's own documented limit
 # substring, verified live against the shipped diagnostics below (never
 # hand-guessed): src/gen/emit_vm.c's replication-cap pcrec_ctx_fail
-# ("would replicate its body") for -fno-counter, and
+# ("would replicate its body") for --harness=no-counter, and
 # src/opt/select_engine.c's force-prefilter refusal
 # ("-fprefilter requires the VM engine") for -fprefilter. This is
 # DELIBERATELY NOT a blanket per-axis exemption: an axis with NO entry here
@@ -462,7 +455,7 @@ declare -A REFUSAL_PATTERN=(
     # has nothing to do with the size term") REFUSES under five axes, and
     # every one of the five is a REAL, documented pcrec limit — not a
     # defect — that the axis's own denial reaches by a route this sweep had
-    # no entry for. `-fno-counter` has TWO distinct replication-cap
+    # no entry for. `--harness=no-counter` has TWO distinct replication-cap
     # diagnostic shapes in src/gen/emit_vm.c (verified live 2026-08-26/
     # 2026-09-03): the single-level one this entry already matched
     # ("a bounded repeat would replicate its body"), and — reached only by
@@ -475,7 +468,7 @@ declare -A REFUSAL_PATTERN=(
     # (size_term.rxt:34-35); no full-corpus resweep performed to raise the
     # floor (K35: a floor is a measured number, and this file's count is
     # not the corpus's).
-    ["-fno-counter"]="would replicate its body${REFUSAL_DELIM}nested bounded repeats would replicate a body"
+    ["--harness=no-counter"]="would replicate its body${REFUSAL_DELIM}nested bounded repeats would replicate a body"
     # -fprefilter's do-or-die (§2.5) has THREE distinct diagnostic shapes
     # in src/opt/select_engine.c, verified live (2026-08-26, against the
     # actual full-corpus REFUSED population — 12,537 of the first shape,
@@ -619,14 +612,14 @@ declare -A REFUSAL_PATTERN=(
     # (src/opt/select_engine.c `island_refuse`), measured on run 43053543333:
     # `--engine=vm` 8728 cases, "... which --engine=vm excludes: the VM cannot
     # read that word set yet; restrict the word set with (?aW)"; and
-    # `-fno-ctx-node` 87 cases (tests/utf8/island_illformed.rxt), where the
+    # `--harness=no-ctx-node` 87 cases (tests/utf8/island_illformed.rxt), where the
     # denial makes the lookaround a VM need, "... needs the VM engine, which
     # cannot read that word set yet". The substrings are the diagnostics' own
     # tails, so any other refusal text stays UNDOCUMENTED. The product arm
     # `--engine=vm -fno-start-set` inherits the first through its component
     # flag, and its [START-SET] check below reads this same table.
     # [CHECKERS] U3 step 4c: with the `product` row on by default, every
-    # body `-fno-ctx-node` denies is one row 2 admits (row 1's applies cell
+    # body `--harness=no-ctx-node` denies is one row 2 admits (row 1's applies cell
     # implies row 2's), so the island's PRODUCT EXCLUSION refuses it first
     # (tuning.md §2.32¶5): "a lookaround beside a word boundary over the
     # Unicode word set is not supported yet; restrict the word set with
@@ -635,7 +628,7 @@ declare -A REFUSAL_PATTERN=(
     # precedent below: a substring nothing reaches would read green on a
     # regression that brought it back). docs/dev/lanes/u3flip_report.md.
     ["--engine=vm"]="--engine=vm excludes: the VM cannot read that word set yet"
-    ["-fno-ctx-node"]="a lookaround beside a word boundary over the Unicode word set is not supported yet"
+    ["--harness=no-ctx-node"]="a lookaround beside a word boundary over the Unicode word set is not supported yet"
     # `-fno-size-term` denies the size term's own K-ladder (the mechanism
     # this whole file's r40 R1 witness exists to test), so on this tower
     # the emitted C reverts to its unchunked size and trips the emitted-
@@ -667,11 +660,11 @@ declare -A REFUSAL_PATTERN=(
     # docs/dev/lanes/s4build_report.md.
 )
 declare -A REFUSAL_FLOOR=(
-    ["-fno-counter"]=180
+    ["--harness=no-counter"]=180
     ["-fprefilter"]=12000      # measured 70950 (keys) on BOTH the pre-flip base b95e667b9 and the [CHECKERS] U3 flip tree (lane u3fix, r232 F3): the product row yields to -fprefilter, so the flip moves none of its refusals
     ["--engine=dfa"]=12370     # half the 24740 measured on the [CHECKERS] U3 step 4c tree (was 8000)
     ["--engine=vm"]=4000       # half the 8728 measured (run 43053543333)
-    ["-fno-ctx-node"]=43       # half the 87 measured (87 again on the [CHECKERS] U3 step 4c tree, every one the exclusion text; was 40)
+    ["--harness=no-ctx-node"]=43       # half the 87 measured (87 again on the [CHECKERS] U3 step 4c tree, every one the exclusion text; was 40)
 )
 
 # ============================================================================
@@ -706,7 +699,7 @@ declare -A REFUSAL_FLOOR=(
 # survives a different checkout root unchanged.
 #
 declare -A GIVEUP1_ALLOWANCE=(
-# GROUP A — bit 7, `-fno-length-prune` (PCREC_NO_LENGTH_PRUNE), 45 cases, all
+# GROUP A — bit 7, `--harness=no-length-prune` (PCREC_NO_LENGTH_PRUNE), 45 cases, all
 # tests/base/d27_k23_ambiguous_decomposition.rxt (the D27 blinded corpus for
 # `(a{1,3}){65}`). Direction: DEFAULT answers a real match (MRL pruning
 # intact), denied axis gives up (steps). MRL pruning IS the K23 fix
@@ -724,55 +717,55 @@ declare -A GIVEUP1_ALLOWANCE=(
 # tests/mrl/run_mrldiff.sh's own 22-cell answer-more asymmetry exemption is
 # this same shape one axis over (deny MRL entirely vs. deny it on one
 # engine). Verified live 2026-09-26 (single-file baseline vs.
-# `RXTFLAGS="-fno-length-prune"`, this file alone): keys_base=89 keys_
+# `RXTFLAGS="--harness=no-length-prune"`, this file alone): keys_base=89 keys_
 # axis=89 agree=44 budget=0 giveup1=45 mismatches=0 — the exact count and
 # shape (0 mismatches, 0 lost, 0 gained) the triage measured; the 45 keys
 # below are dump_diff.awk's own ROWSFILE for that run, not a re-derivation.
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:22"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:23"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:24"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:25"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:26"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:27"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:28"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:29"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:30"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:31"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:32"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:33"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:34"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:35"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:36"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:37"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:38"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:39"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:40"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:41"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:42"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:43"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:44"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:45"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:46"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:47"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:48"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:49"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:50"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:51"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:52"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:53"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:54"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:55"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:56"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:57"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:60"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:61"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:62"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:63"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:64"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:65"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:90"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:105"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
-    ["-fno-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:118"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, -fno-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:22"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:23"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:24"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:25"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:26"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:27"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:28"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:29"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:30"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:31"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:32"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:33"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:34"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:35"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:36"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:37"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:38"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:39"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:40"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:41"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:42"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:43"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:44"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:45"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:46"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:47"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:48"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:49"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:50"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:51"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:52"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:53"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:54"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:55"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:56"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:57"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:60"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:61"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:62"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:63"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:64"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:65"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:90"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:105"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
+    ["--harness=no-length-prune|tests/base/d27_k23_ambiguous_decomposition.rxt:118"]="K23/MRL band (tuning.md §2.4, k23_design.md §9.1/§14.5): default matches with MRL pruning intact, --harness=no-length-prune reverts to the pre-MRL emitter and gives up (steps) inside the documented ambiguous-decomposition band"
 
 # GROUP B — bit 8, `-fno-prefilter` (PCREC_NO_PREFILTER), 2 cases, the SAME
 # file's lines 90 and 98. Direction: DEFAULT (hybrid DFA prefilter ahead of
@@ -1873,6 +1866,39 @@ while IFS= read -r walk_arm; do
 done <<< "$walk_arm_names"
 INTERNAL_ARMS+=("--harness=no-min-width")
 INTERNAL_ARMS+=("--harness=mfind")
+# [FLAG-DEMOTE] (D195; docs/design/flag_demote_map.md 6.2) THE DEMOTED AXES'
+# LEVER ARMS, DERIVED from src/core/axes.def's `PCREC_XAXIS` rows (their one
+# home), never hand-listed: one `--harness=no-<axis>` arm per row, run on
+# pcrec-harness like every arm here. The rows are held to the hand-written
+# manifest tests/axes/xaxis_manifest.tsv (its `landed=yes` rows, names and
+# x<n>) and to tuning.md's "(internal key x<n>)" headings, FATAL on any
+# difference (rev 2.1 G9): a demoted arm cannot vanish from the sweep.
+AXES_DEF="$ROOT_DIR/src/core/axes.def"
+xaxis_rows=$(printf '#define PCREC_AXIS(dm, df, fm, ff, defst)\n#define PCREC_XAXIS(n, NAME, lever, defst) PCREC_XROW n lever\n#include "%s"\n' \
+               "$AXES_DEF" | "$CC" -E -P -x c - | sed -n 's/^PCREC_XROW \([0-9]*\) "--harness=no-\([a-z0-9-]*\)"$/\2 \1/p' | LC_ALL=C sort)
+xaxis_text=$(grep -cE '^PCREC_XAXIS\(' "$AXES_DEF")
+xaxis_read=$(printf '%s\n' "$xaxis_rows" | grep -c .)
+if [ "$xaxis_read" -lt 1 ] || [ "$xaxis_read" != "$xaxis_text" ]; then
+    echo "run_axes.sh: FATAL: $xaxis_read PCREC_XAXIS lever rows read from src/core/axes.def, its text holds $xaxis_text rows" >&2
+    exit 1
+fi
+XMANIFEST="$ROOT_DIR/tests/axes/xaxis_manifest.tsv"
+xaxis_landed=$(awk -F'\t' '!/^#/ && $1 != "axis" && $4 == "yes" { print $1, $2 }' "$XMANIFEST" | LC_ALL=C sort)
+# r245 F14: the heading leg compares (name, n) PAIRS, not indexes alone: a
+# heading naming the wrong axis, or two headings with swapped x<n>, stays red.
+xaxis_headings=$(sed -n '/^## 2\./,/^## 3\./p' "$ROOT_DIR/docs/spec/tuning.md" \
+                 | sed -n 's/^### 2\.[0-9]* \([a-z0-9-]*\) (internal key x\([0-9]*\))$/\1 \2/p' | LC_ALL=C sort)
+if [ "$xaxis_rows" != "$xaxis_landed" ] || [ "$xaxis_headings" != "$xaxis_rows" ]; then
+    echo "run_axes.sh: FATAL: the demoted axes disagree (rev 2.1 G9):" >&2
+    echo "  axes.def PCREC_XAXIS rows: $(echo $xaxis_rows)" >&2
+    echo "  manifest landed=yes rows:  $(echo $xaxis_landed)" >&2
+    echo "  tuning.md internal keys:   $(echo $xaxis_headings)" >&2
+    exit 1
+fi
+while read -r xaxis _; do
+    INTERNAL_ARMS+=("--harness=no-$xaxis")
+done <<< "$xaxis_rows"
+echo "axes: $xaxis_read demoted axes (PCREC_XAXIS rows == manifest == tuning.md headings), each a --harness= lever arm"
 # [CHECKERS] U2e's `--harness=product` arm RETIRED at U3 step 4c: the row it
 # opened is the default, and its deny `-fno-long-lookaround-dfa` is the axis
 # job that sweeps the same population (the `--list-axes` deny row).
@@ -1940,14 +1966,14 @@ if [ -z "$AXES" ] || case " $AXES " in (*" -fno-start-set "*) true ;; (*) false 
 fi
 # [START-LANDING] THE PRODUCT ARM (docs/design/start_landing.md §7.2,
 # [r2 SL-C7]; lane slbuild, 2026-10-10). Where BOTH new RECOVER rows apply,
-# `-fno-start-width` alone selects `landing` and `-fno-start-landing` alone
+# `--harness=no-start-width` alone selects `landing` and `--harness=no-start-landing` alone
 # selects `end-minus-width`, so neither single-flag job reaches the reverse
 # pass there; the product job denies both and is the one arm that compares the
 # rows' starts against the independently built reverse machine on every mover.
 # A job against the DEFAULT baseline like the bit jobs; its floor is below the
 # job loop. Selected by the empty AXES= or by either of its two flags.
-if [ -z "$AXES" ] || case " $AXES " in (*" -fno-start-width "*|*" -fno-start-landing "*) true ;; (*) false ;; esac; then
-    job_label+=("-fno-start-width -fno-start-landing (§2.47 x §2.48)"); job_flags+=("-fno-start-width -fno-start-landing"); job_lost_ok+=("0")
+if [ -z "$AXES" ] || case " $AXES " in (*" --harness=no-start-width "*|*" --harness=no-start-landing "*) true ;; (*) false ;; esac; then
+    job_label+=("--harness=no-start-width --harness=no-start-landing (§2.47 x §2.48)"); job_flags+=("--harness=no-start-width --harness=no-start-landing"); job_lost_ok+=("0")
 fi
 # [CC-DIFF] STEP 2 THE VM ENTRY SHAPE (§2.21), the coarse axis's shape one
 # option over: an ORDINAL rather than a bit, so it is appended here for the
@@ -2128,7 +2154,7 @@ fi
 # failure" rule is necessary but not sufficient on its own, though — a
 # COUNT of undocumented refusals can be equal on both sides of a comparison
 # while naming two different patterns, which is exactly the shape design
-# §6.2 warns both of this design's hazards (`-fno-anchored-dfa`'s and the
+# §6.2 warns both of this design's hazards (`--harness=no-anchored-dfa`'s and the
 # emitted-size caps') could slip through AT ONCE, since they run in
 # OPPOSITE directions. DIAL-S3, after the job loop below, is the SEPARATE
 # keyed-set check that rules out that shape — it reuses these same runs'
@@ -2269,7 +2295,7 @@ done
 # EITHER direction, because "refused" is an answer a caller can observe and
 # depend on and a dial whose positions accept different LANGUAGES is not a
 # tuning knob. A count-only comparison is the ONE shape that could pass
-# while both of this design's hazards fired at once — `-fno-anchored-dfa`
+# while both of this design's hazards fired at once — `--harness=no-anchored-dfa`
 # losing a pattern's answer and the emitted-size caps gaining one run in
 # OPPOSITE directions, so equal counts on both sides can hide two different
 # patterns moving past each other. So: SETS of `file:line` keys, both
@@ -2373,13 +2399,13 @@ if [ "${#dial_dump_file[@]}" -gt 0 ]; then
 fi
 
 # ============================================================================
-# THE ORACLE CROSS-CHECK — PC-4 (live libpcre2) under -fno-premul-table
+# THE ORACLE CROSS-CHECK — PC-4 (live libpcre2) under the premultiplied-table lever
 # ============================================================================
 
 oracle_verdict="SKIPPED"
 if [ "$SKIP_ORACLE" != "1" ]; then
     echo
-    echo "axes: oracle cross-check — PC-4 (live libpcre2) under -fno-premul-table (bit 15, §2.13, DFA-side and answer-identity; PC-4's own pattern space is capture-free -> pure DFA, so this is the family member it actually exercises)..."
+    echo "axes: oracle cross-check — PC-4 (live libpcre2) under the premultiplied-table lever (pcrec-harness --harness=no-premul-table, internal key x0, §2.13, DFA-side and answer-identity; PC-4's own pattern space is capture-free -> pure DFA, so this is the family member it actually exercises)..."
     PLAINOUT="$WORKDIR/pc4_plain.out"
     "$ROOT_DIR/scripts/watchdog" -l axes-pc4-plain -S axes -s 900 -- \
         env PCREC="$PCREC" CC="$CC" bash "$ROOT_DIR/tests/registry/run_pc4.sh" \
@@ -2389,7 +2415,8 @@ if [ "$SKIP_ORACLE" != "1" ]; then
         oracle_verdict="SKIPPED (libpcre2 runtime absent — see PC4OUT)"
         echo "  $oracle_verdict"
     else
-        # a one-line wrapper: -fno-premul-table PREPENDED, so it lands before
+        # a one-line wrapper: the lever PREPENDED on pcrec-harness
+        # ([FLAG-DEMOTE]: the denial is a test-only lever), so it lands before
         # run_pc4.sh's own -p/-o/--/pattern args regardless of their order —
         # verified live (see this file's header): a `-f` flag composes with
         # anything before `--` in any position. Bounded by "$TIMEOUT_BIN"
@@ -2402,7 +2429,7 @@ if [ "$SKIP_ORACLE" != "1" ]; then
         WRAP="$WORKDIR/pcrec_premuldeny"
         cat > "$WRAP" <<EOF
 #!/bin/sh
-exec "$TIMEOUT_BIN" "$(pcrec_timeout_secs)" "$PCREC" -fno-premul-table "\$@"
+exec "$TIMEOUT_BIN" "$(pcrec_timeout_secs)" "$HARNESS_BIN" --harness=no-premul-table "\$@"
 EOF
         chmod +x "$WRAP"
         DENIEDOUT="$WORKDIR/pc4_denied.out"
@@ -2417,7 +2444,7 @@ EOF
             oracle_verdict="FAIL (plain_rc=$plain_rc denied_rc=$denied_rc — see $PLAINOUT / $DENIEDOUT)"
             fail=1
         else
-            oracle_verdict="OK — both plain and -fno-premul-table PC-4 runs are 0-failure against live libpcre2"
+            oracle_verdict="OK — both plain and --harness=no-premul-table PC-4 runs are 0-failure against live libpcre2"
         fi
         echo "  plain:   rc=$plain_rc"
         echo "  denied:  rc=$denied_rc"
@@ -2568,7 +2595,7 @@ fi
 # count against any manifest of `<path>:<pattern line>` ids).
 # ============================================================================
 landing_verdict="not run (filtered out by AXES=)"
-if [ -z "$AXES" ] || case " $AXES " in (*" -fno-start-width "*|*" -fno-start-landing "*) true ;; (*) false ;; esac; then
+if [ -z "$AXES" ] || case " $AXES " in (*" --harness=no-start-width "*|*" --harness=no-start-landing "*) true ;; (*) false ;; esac; then
     sl_movers="$(python3 "$SCRIPT_DIR/startset_arm.py" "$BASE_DUMP" \
                     "$SCRIPT_DIR/start_landing_movers.tsv" "$ROOT_DIR")"
     sl_mc="$(echo "$sl_movers" | grep -oE 'mover_cases=[0-9]+' | cut -d= -f2)"

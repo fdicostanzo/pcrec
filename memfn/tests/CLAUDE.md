@@ -17,10 +17,14 @@ Editing here: read NOTES.md first ("CLAUDE.md before the D209 reshape": independ
 - `run_g2_any.py` — the FIND-ANY family runner (section 4y); its `g2/g2_any_gen.c`, `g2/g2_any_driver.c`.
 - `run_g2_win.sh` — the WINDOW family runner (section 4w, ~150 s).
 - `run_g2_pres.sh` — the PRESENCE family runner (section 4p).
+- `run_g2_pctx.sh` — the LANDMARK-CONTEXT family runner (R-55 LC-1b; called from `run_g2_pres.sh`).
+- `run_pctx_card.sh` — NOT G2: the kit card `pc` (R-55 LC-1b; information only, instructions:u on Linux), its `g2/g2_pctx_card.c`.
 - `g2_vspan.py` — G2-V, the vector span (block_span.md §10.2; `run_g2_win.sh` section V).
-- `g2/` — the families' generators, references and drivers (`g2.h`, `g2_gen.c`, `g2_ref.c`, `g2_driver.c`, `g2_k1.c`, the simd, win, pres, vspan, mfind and any files).
+- `g2/` — the families' generators, references and drivers (`g2.h`, `g2_gen.c`, `g2_ref.c`, `g2_driver.c`, `g2_k1.c`, the simd, win, pres, pctx, vspan, mfind and any files).
+- `g2/pctx_oracle/` — the landmark-context ORACLE (D27-authored by lane lcg2; own CLAUDE.md).
 - `g2n/` — G2-N, the D27-blinded NEON V test (own CLAUDE.md).
 - `span_forms/` — NOT G2: the span-form measurement cards and rules (own CLAUDE.md).
+- `check_run_comment_order.sh` — NOT G2: the necessary-run comment precedes `rx_reqrun__body` in the `-fcomments` artifact (mech S4651's detector; hosted by `tests/memfn/run_handoff_reach.sh`, `make test-memfn-reach`).
 - `check_targets.sh` — NOT G2: the kit's CPU TARGET TABLE CHECK (K0, R-36).
 - `parpool.py` — NOT G2: ordered unit pool (`-j N`).
 - `G2M4_REPORT.md`, `G2M6_REPORT.md`, `G2M7_REPORT.md`, `G2ROWS_REPORT.md`, `G2U_REPORT.md`, `G2X_REPORT.md` — lane reports.

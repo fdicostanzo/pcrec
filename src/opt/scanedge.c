@@ -206,7 +206,7 @@
  * It is not SIMD either — §7 of the profile is explicit that a vector run
  * extension stacks ON TOP of this and is [OPT-SIMD]'s row, not a substitute.
  *
- * `-fno-view-edge` (`PCREC_NO_VIEW_EDGE`) denies both [OPT-VEDGE] relaxations
+ * the internal key `PCREC_XKEY(VIEW_EDGE)` (a test lever) denies both [OPT-VEDGE] relaxations
  * — (3)'s above and (6)'s trim in `collect` — and leaves the pass the one
  * that shipped before them, byte for byte.
  *
@@ -663,7 +663,7 @@ void pcrec_scanedge_dfa(Ctx *cx, Dfa *d, bool prefilter_reseeds, bool end_is_exi
      * the pre-[OPT-5] compiler emitted, byte for byte. */
     if (pcrec_opt_has(cx->opt, PCREC_NO_SCAN_EDGE)) return;
     if (d->n <= 0 || d->ncls < 2) return;
-    bool vedge = !pcrec_opt_has(cx->opt, PCREC_NO_VIEW_EDGE);
+    bool vedge = !pcrec_cx_xhas(cx, PCREC_XKEY(VIEW_EDGE));
     bool end_view_ok = vedge && end_is_exit;
 
     int    n     = d->n;

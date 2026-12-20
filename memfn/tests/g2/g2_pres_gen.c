@@ -724,6 +724,409 @@ static void twin_check(gsite *g, const mf_art *art, const mf_site *s, int dec, i
     }
 }
 
+/* ---- R-55 LC-1a: THE WIDENED STATEMENT (MF_SITE_ABI 31) -------------------
+ * landctx_design.md rev 3.1 "The statement". Two checks, both on G2's OWN
+ * stream (g_crng: the family's draws, and so every site, rate and floor
+ * above, never move):
+ * THE TWIN: a site's statement WIDENED (each member a context of w terms
+ * before its own, the run a context of w span indexes before position 0,
+ * `ctx_exact` drawn below w) is defined in a FRESH art (one define per art:
+ * mf_art_end refuses a second, landctx r254 FIXIND-3) with the same prefix
+ * and hooks, and its definition, uses, helpers, links and run reply must be
+ * the plain site's byte for byte: no kit row reads a context before LC-1b
+ * (every stated context is PC2), so the twin is the seam's own identity
+ * check, and its reply's `n` is the run's OWN length (memfn.h mf_run_reply).
+ * Not on the trace pass (G2P_G2SITE): the twin's records would fall inside
+ * the next site's G2SITE join (r254 FIXIND-1).
+ * THE CTX TABLE: the widened statement's admissions (mf_pres_ports admits)
+ * and every refusal "The statement" lists, each refused by ITS rule (the
+ * define's error text names it, so another refusal is no pass), at w = 1,
+ * 2, MF_MAX_BACK and MF_MAX_BACK + 1 (r255 F10). `admitted` and `refused`
+ * count PASSES, never attempts (review r256 F4): each is held by equality.
+ * The DERIVED rows (review r256 F1) state a derived run part beside the run,
+ * so mf_define, mf_ask and mf_emit prepare the parts, whose preparation reads
+ * the run's own view: the refusal must come first on EVERY entry point. */
+static uint64_t g_crng;
+static unsigned crnd(unsigned n)
+{
+    g_crng = g_crng * 6364136223846793005ull + 1442695040888963407ull;
+    return (unsigned)((g_crng >> 33) % n);
+}
+static mf_pred g_cps[5];
+static mf_wspan g_crw;
+static mf_walt g_cra;
+static uint8_t g_crw_set[MF_WSPAN_POS + MF_MAX_BACK + 1][32];
+static uint32_t g_crw_tab[MF_WSPAN_POS + MF_MAX_BACK + 1];
+static long g_ctx_twins, g_ctx_wmem, g_ctx_wrun, g_ctx_wmax, g_ctx_full, g_ctx_cases, g_ctx_admit,
+            g_ctx_refused, g_ctx_twin_deny;
+
+/* a context position's set: all 256 (a bound only) a quarter of the time,
+   else one to eight drawn bytes */
+static void ctx_set(uint8_t set[32])
+{
+    memset(set, 0, 32);
+    if (!crnd(4)) { memset(set, 0xFF, 32); g_ctx_full++; return; }
+    for (unsigned k = 1 + crnd(8); k; k--) set_add(set, crnd(256));
+}
+
+/* member `p` (one own term) widened by a context of `w` terms */
+static void widen_member(mf_pred *p, unsigned w)
+{
+    mf_term own = p->term[0];
+    for (unsigned j = 0; j < w; j++) {
+        mf_term *t = &p->term[j];
+        memset(t, 0, sizeof *t);
+        t->kind = MF_T_SET;
+        t->offset = (int32_t)j - (int32_t)w;
+        t->need = MF_OPTIONAL;
+        t->ppm_hi = MF_PPM_FULL;
+        ctx_set(t->set);
+    }
+    p->term[w] = own;
+    p->nterm = (uint8_t)(w + 1);
+    p->ctx_exact = (uint8_t)crnd(1u << w);
+}
+
+/* the run `p` widened by `w` span indexes before position 0 */
+static void widen_run(mf_pred *p, unsigned w)
+{
+    const mf_wspan *o = &p->alts[0].spans[0];
+    g_crw = *o;
+    for (unsigned j = 0; j < w; j++) ctx_set(g_crw_set[j]);
+    memcpy(g_crw_set[w], o->set, (size_t)o->len * 32);
+    memset(g_crw_tab, 0, sizeof g_crw_tab);
+    g_crw.set = (const uint8_t (*)[32])g_crw_set;
+    g_crw.table_ref = g_crw_tab;
+    g_crw.start = -(int32_t)w;
+    g_crw.len = (uint16_t)(o->len + w);
+    g_crw.core_lo = 0;
+    g_crw.core_len = g_crw.len;
+    g_cra = p->alts[0];
+    g_cra.spans = &g_crw;
+    p->alts = &g_cra;
+    p->ctx_exact = (uint8_t)crnd(1u << w);
+}
+
+static void ctx_cmp(int id, const char *what, const buf *a, const buf *b)
+{
+    size_t na = a->p ? a->len : 0, nb = b->p ? b->len : 0;
+    if (na != nb || (na && memcmp(a->p, b->p, na))) fail(id, "LC-1a twin: the widened statement's text differs", what);
+}
+
+static void ctx_twin(gsite *g, const mf_site *s, const mf_hooks *h, const mf_hooks *u, int assign,
+                     const mf_analysis *anp, const char *pfx, const mf_result *dr,
+                     const buf *def, const buf *ent, const buf *ree, const buf *hl)
+{
+    g_crng = 0x6c63316174770000ull + (uint64_t)g->id * 2654435761ull;
+    unsigned run = s->npspan - 1u, mode = (unsigned)g->id % 3, wide = 0;
+    /* review r256 F6: the run is the LAST entry only where the site states
+       one (state_spans always does today; the run-less twin is the pctx
+       family's, run_g2_pctx.sh): never widen a member as the run */
+    int has_run = s->pspans[run].nalt == 1 && s->pspans[run].nterm == 0;
+    if (!has_run) run = s->npspan;
+    mf_site sw = *s;
+    memcpy(g_cps, s->pspans, s->npspan * sizeof *g_cps);
+    sw.pspans = g_cps;
+    for (unsigned i = 0; i < run && mode != 1; i++) {
+        unsigned w = 1 + crnd(MF_MAX_BACK);
+        widen_member(&g_cps[i], w);
+        g_ctx_wmax += w == MF_MAX_BACK;
+        wide = 1;
+    }
+    g_ctx_wmem += wide;
+    int wrun = 0;
+    if (has_run && (mode != 0 || !wide)) {
+        unsigned w = 1 + crnd(MF_MAX_BACK);
+        widen_run(&g_cps[run], w);
+        g_ctx_wmax += w == MF_MAX_BACK;
+        g_ctx_wrun++;
+        wrun = 1;
+    }
+    /* R-55 LC-1b: a widened LANDMARK (an ASSIGN site whose `ret_pred` names
+       the derived run part -- the run -- or the head byte part 0 -- the head
+       member, every member widened when `wide`) is PC1 wherever the `pc`
+       table admits it, and its text then MOVES (the check): the twin states
+       the deny there, so it is THE PC2 IDENTITY GATE under cause
+       `no-pres-ctx` (landctx_design.md rev 3.1); every other twin (ON_MISS
+       sites, a widened member beside a plain run landmark: PC2 by role)
+       keeps no deny, the identity with no cause but the role. The widened
+       PC1 answers are the pctx family's (run_g2_pctx.sh) */
+    char opts[96];
+    int lm_run = s->ret_pred < s->npred && s->preds[s->ret_pred].fn_ref;
+    int lm_wide = s->ret_pred < s->npred && (lm_run ? wrun : s->ret_pred == 0 && wide);
+    if (assign && lm_wide) {
+        snprintf(opts, sizeof opts, "%s%sno-pres-ctx", sw.opts ? sw.opts : "", sw.opts ? "," : "");
+        sw.opts = opts;
+        g_ctx_twin_deny++;
+    }
+    mf_art *art = art_of(pfx, anp);
+    if (!art) { fail(g->id, "LC-1a twin", "the art refused its target or lever"); return; }
+    buf d2 = { 0 }, e2 = { 0 }, r2 = { 0 }, h2 = { 0 };
+    mf_sink sd = mk_sink(&d2), se = mk_sink(&e2), sr = mk_sink(&r2), sh = mk_sink(&h2);
+    uint32_t hd;
+    mf_result d2r, res;
+    if (mf_define(art, &sw, h, &sd, &hd)) fail(g->id, "LC-1a twin: the widened statement refused", mf_art_error(art));
+    else if (mf_defined(art, hd, &d2r)) fail(g->id, "LC-1a twin: mf_defined", mf_art_error(art));
+    else if (memcmp(&d2r.cls.run, &dr->cls.run, sizeof d2r.cls.run) || d2r.cls.npres != dr->cls.npres ||
+             memcmp(d2r.cls.pres, dr->cls.pres, dr->cls.npres * sizeof *dr->cls.pres) ||
+             strcmp(d2r.form_id, dr->form_id))
+        fail(g->id, "LC-1a twin", "the widened statement's links, run reply or form differ from the plain one's");
+    else if (mf_use(art, hd, u, &se, &res)) fail(g->id, "LC-1a twin: mf_use (entry)", mf_art_error(art));
+    else {
+        int ok = 1;
+        if (assign) {
+            mf_hooks r = *u;
+            r.lo = "posvar"; r.result = "landmark_position"; r.result_decl = NULL;
+            if (mf_use(art, hd, &r, &sr, &res)) { fail(g->id, "LC-1a twin: mf_use (re-entry)", mf_art_error(art)); ok = 0; }
+        }
+        if (ok && mf_flush_helpers(art, &sh)) { fail(g->id, "LC-1a twin: mf_flush_helpers", mf_art_error(art)); ok = 0; }
+        if (ok && mf_art_end(art, NULL)) { fail(g->id, "LC-1a twin: mf_art_end", mf_art_error(art)); ok = 0; }
+        if (ok) {
+            ctx_cmp(g->id, "definition", def, &d2);
+            ctx_cmp(g->id, "entry use", ent, &e2);
+            ctx_cmp(g->id, "re-entry use", ree, &r2);
+            ctx_cmp(g->id, "helpers", hl, &h2);
+            g_ctx_twins++;
+        }
+    }
+    free(d2.p); free(e2.p); free(r2.p); free(h2.p);
+}
+
+/* THE CTX TABLE's base: STMT/ALL_PRESENT/ON_MISS on the DFA-scan route, one
+   member 'x' and the run "abc", both OPTIONAL; parts a one-byte 'x'. Its
+   storage is the table's own. */
+static mf_pred c_ps[2], c_part;
+static mf_walt c_ra;
+static mf_wspan c_rw;
+static uint8_t c_set[MF_WSPAN_POS + MF_MAX_BACK + 1][32];
+static uint32_t c_tab[MF_WSPAN_POS + MF_MAX_BACK + 1];
+static void ctx_base(mf_site *s)
+{
+    site_base(s);
+    s->body = MF_BODY_ONESHOT;
+    s->form = MF_FORM_STMT;
+    s->op = MF_OP_ALL_PRESENT;
+    s->handoff = MF_H_ON_MISS;
+    s->empty = MF_EMPTY_MISS;
+    s->use = MF_USE_ENTRY;
+    s->site_kind = MF_SK_DFA_SCAN;
+    s->on_miss_leaves = 1;
+    s->pres_proof = (mf_pres_proof){ -1, 0, 0, 1 };
+    memset(c_ps, 0, sizeof c_ps);
+    memset(c_set, 0, sizeof c_set);
+    memset(c_tab, 0, sizeof c_tab);
+    mf_term *t = &c_ps[0].term[0];
+    t->kind = MF_T_SET;
+    t->need = MF_OPTIONAL;
+    t->ppm_hi = MF_PPM_FULL;
+    set_add(t->set, 'x');
+    c_ps[0].nterm = 1;
+    c_ps[0].member_order = 1;
+    memset(&c_rw, 0, sizeof c_rw);
+    for (unsigned j = 0; j < 3; j++) set_add(c_set[j], (unsigned)"abc"[j]);
+    c_rw.set = (const uint8_t (*)[32])c_set;
+    c_rw.table_ref = c_tab;
+    c_rw.len = 3;
+    c_rw.verify = MF_VERIFY_NO;
+    c_rw.core = MF_CORE_STATED;
+    c_rw.core_len = 3;
+    c_ra = (mf_walt){ MF_ENTRY_NONE, 1, &c_rw };
+    c_ps[1].nalt = 1;
+    c_ps[1].alts = &c_ra;
+    c_ps[1].wfloor = MF_WFLOOR_SUBJECT;
+    for (unsigned i = 0; i < 2; i++) {
+        c_ps[i].need = MF_OPTIONAL;
+        c_ps[i].plan_hint = MF_NO_PRED;
+        c_ps[i].span_class = MF_SPAN_PRESENCE;
+    }
+    s->npspan = 2;
+    s->pspans = c_ps;
+    memset(&c_part, 0, sizeof c_part);
+    c_part.nterm = 1;
+    c_part.plan_hint = MF_NO_PRED;
+    c_part.need = MF_REQUIRED;
+    c_part.term[0] = c_ps[0].term[0];
+    c_part.term[0].need = MF_REQUIRED;
+    s->npred = 1;
+    s->preds = &c_part;
+}
+/* the member's context: w terms, each one byte ('p' + j), OPTIONAL */
+static void c_mem(unsigned w)
+{
+    mf_term own = c_ps[0].term[0];
+    for (unsigned j = 0; j < w; j++) {
+        mf_term *t = &c_ps[0].term[j];
+        memset(t, 0, sizeof *t);
+        t->kind = MF_T_SET;
+        t->offset = (int32_t)j - (int32_t)w;
+        t->need = MF_OPTIONAL;
+        t->ppm_hi = MF_PPM_FULL;
+        set_add(t->set, 'p' + j);
+    }
+    c_ps[0].term[w] = own;
+    c_ps[0].nterm = (uint8_t)(w + 1);
+}
+/* the run's context: `start` -w and `len` w + L (the run "abc" cut or
+   padded to L), each context index one byte ('q' + j) */
+static void c_run(unsigned w, unsigned L)
+{
+    memset(c_set, 0, sizeof c_set);
+    for (unsigned j = 0; j < w; j++) set_add(c_set[j], 'q' + j % 8);
+    for (unsigned j = 0; j < L; j++) set_add(c_set[w + j], (unsigned)"abc"[j % 3]);
+    c_rw.start = -(int32_t)w;
+    c_rw.len = (uint16_t)(w + L);
+    c_rw.core_len = c_rw.len;
+}
+static mf_hooks c_hooks(void)
+{
+    mf_hooks h;
+    memset(&h, 0, sizeof h);
+    h.start = "search_from";
+    return h;
+}
+/* an admission: the statement passes the presence rules (mf_pres_ports) */
+static void ctx_admit(const char *name, const mf_site *s)
+{
+    mf_art *art = art_of("g2pc", NULL);
+    mf_pres_picks pk;
+    g_ctx_cases++;
+    if (!art || mf_pres_ports(art, s, NULL, NULL, &pk)) fail(-1, "LC-1a ctx table: an admission refused", name);
+    else g_ctx_admit++;
+    if (art) mf_art_end(art, NULL);
+}
+/* a refusal: mf_pres_ports refuses, and mf_define's error names `want` */
+static void ctx_refuse(const char *name, const mf_site *s, const char *want)
+{
+    mf_art *art = art_of("g2pc", NULL);
+    mf_pres_picks pk;
+    char why[600];
+    g_ctx_cases++;
+    if (!art) { fail(-1, "LC-1a ctx table: the art", name); return; }
+    mf_hooks h = c_hooks();
+    buf t = { 0 };
+    mf_sink sk = mk_sink(&t);
+    uint32_t hd;
+    int ports = mf_pres_ports(art, s, NULL, NULL, &pk);
+    const char *err = mf_define(art, s, &h, &sk, &hd) ? mf_art_error(art) : NULL;
+    if (!ports || !err || !strstr(err, want)) {
+        snprintf(why, sizeof why, "%s: ports rc %d, define %s", name, ports, err ? err : "NOT refused");
+        fail(-1, "LC-1a ctx table: a refusal not refused by its rule", why);
+    } else {
+        g_ctx_refused++;
+        printf("G2PCTXREF %s: \"%s\"\n", name, err);
+    }
+    free(t.p);
+}
+
+/* a refusal of a site stating THE DERIVED RUN PART (review r256 F1): the
+   parts become the head's byte part and the derived run part (`fn_ref`, no
+   term, no window), and each entry, in its own fresh art, refuses:
+   mf_pres_ports and mf_ask by their -1, mf_define and mf_emit naming `want`.
+   Under a reader ahead of the refusal the define faults or refuses by
+   another rule. */
+static mf_pred c_dparts[2];
+static void ctx_refuse_derived(const char *name, mf_site *s, const char *want)
+{
+    memset(c_dparts, 0, sizeof c_dparts);
+    c_dparts[0] = c_part;
+    c_dparts[1].fn_ref = 1;
+    s->npred = 2;
+    s->preds = c_dparts;
+    g_ctx_cases++;
+    mf_hooks h = c_hooks();
+    mf_pres_picks pk;
+    mf_class cls;
+    static mf_rows rows;
+    static uint8_t pr[4096][32];
+    rows.proof = pr;
+    rows.proof_cap = 4096;
+    char why[900];
+    const char *err[2] = { NULL, NULL };
+    char keep[2][400];
+    mf_art *a[4];
+    for (int k = 0; k < 4; k++) a[k] = art_of("g2pc", NULL);
+    if (!a[0] || !a[1] || !a[2] || !a[3]) { fail(-1, "LC-1a ctx table: the art", name); return; }
+    int ports = mf_pres_ports(a[0], s, NULL, NULL, &pk);
+    int ask = mf_ask(a[1], s, &h, &cls, &rows);
+    buf t1 = { 0 }, t2 = { 0 }, t3 = { 0 };
+    mf_sink k1 = mk_sink(&t1), k2 = mk_sink(&t2), k3 = mk_sink(&t3);
+    uint32_t hd;
+    mf_result res;
+    if (mf_define(a[2], s, &h, &k1, &hd)) err[0] = mf_art_error(a[2]);
+    if (mf_emit(a[3], s, &h, &k2, &k3, &res)) err[1] = mf_art_error(a[3]);
+    for (int k = 0; k < 2; k++) snprintf(keep[k], sizeof keep[k], "%s", err[k] ? err[k] : "NOT refused");
+    if (!ports || ask != -1 || !err[0] || !strstr(err[0], want) || !err[1] || !strstr(err[1], want)) {
+        snprintf(why, sizeof why, "%s: ports rc %d, ask rc %d, define %s, emit %s", name, ports, ask,
+                 keep[0], keep[1]);
+        fail(-1, "LC-1a ctx table: a derived-part refusal not refused by its rule on every entry", why);
+    } else {
+        g_ctx_refused++;
+        printf("G2PCTXREF %s: define \"%s\" emit \"%s\"\n", name, keep[0], keep[1]);
+    }
+    free(t1.p); free(t2.p); free(t3.p);
+}
+
+static void ctx_table(void)
+{
+    mf_site s;
+#define BASE() (ctx_base(&s))
+    /* the controls: the base, and each widened shape at its bounds, ADMITTED */
+    BASE(); ctx_admit("base (no context)", &s);
+    BASE(); c_mem(1); ctx_admit("member w=1", &s);
+    BASE(); c_mem(MF_MAX_BACK); c_ps[0].ctx_exact = (uint8_t)((1u << MF_MAX_BACK) - 1u);
+        ctx_admit("member w=MF_MAX_BACK, every position EXACT", &s);
+    BASE(); c_mem(2); memset(c_ps[0].term[0].set, 0xFF, 32); ctx_admit("member w=2, a full (256) position", &s);
+    BASE(); c_run(1, 2); ctx_admit("run w=1 L=2 (start -1 len 3)", &s);
+    BASE(); c_run(2, 2); c_ps[1].ctx_exact = 3; ctx_admit("run w=2 L=2 (start -2 len 4), EXACT", &s);
+    BASE(); c_run(MF_MAX_BACK, 3); ctx_admit("run w=MF_MAX_BACK L=3", &s);
+    BASE(); c_mem(3); c_run(4, 3); ctx_admit("member w=3 and run w=4", &s);
+    /* the NEW refusals */
+    BASE(); c_mem(2); memset(c_ps[0].term[0].set, 0, 32);
+        ctx_refuse("member context: the EMPTY set", &s, "context term states the EMPTY set");
+    BASE(); c_mem(2); c_ps[0].term[1].need = MF_REQUIRED;
+        ctx_refuse("member context: a REQUIRED term", &s, "context term is OPTIONAL");
+    BASE(); c_mem(1); c_ps[0].term[0].kind = MF_T_RUN; c_ps[0].term[0].run = (const uint8_t *)"pq";
+        c_ps[0].term[0].run_len = 2; ctx_refuse("member context: a RUN term (not one position)", &s, "context term is ONE position");
+    BASE(); c_mem(2); c_ps[0].term[0].offset = -3;
+        ctx_refuse("member context: not contiguous to -1", &s, "offsets -w..-1");
+    BASE(); c_mem(2); c_ps[0].term[0].offset = -1; c_ps[0].term[1].offset = -2;
+        ctx_refuse("member context: descending", &s, "offsets -w..-1");
+    BASE(); c_mem(2); c_ps[0].term[1].table_ref = 1;
+        ctx_refuse("member context: a table offered", &s, "context term offers no table");
+    BASE(); c_mem(MF_MAX_BACK + 1);
+        ctx_refuse("member context: w = MF_MAX_BACK + 1 (r255 F10)", &s, "deeper than MF_MAX_BACK");
+    BASE(); c_run(MF_MAX_BACK + 1, 3);
+        ctx_refuse("run context: w = MF_MAX_BACK + 1 (r255 F10)", &s, "deeper than MF_MAX_BACK");
+    BASE(); c_run(1, 0); ctx_refuse("run L=0 at w=1 (start -1 len 1)", &s, "OWN length");
+    BASE(); c_run(1, 1); ctx_refuse("run L=1 at w=1 (start -1 len 2)", &s, "OWN length");
+    BASE(); c_run(2, 0); ctx_refuse("run L=0 at w=2 (start -2 len 2)", &s, "OWN length");
+    BASE(); c_run(2, 1); ctx_refuse("run L=1 at w=2 (start -2 len 3)", &s, "OWN length");
+    BASE(); c_run(0, 3); c_rw.start = 1; ctx_refuse("run start +1", &s, "occurrence-relative");
+    BASE(); c_mem(2); c_ps[0].ctx_exact = 4; ctx_refuse("member ctx_exact bit w (w=2)", &s, "outside its context EXACT");
+    BASE(); c_ps[0].ctx_exact = 1; ctx_refuse("member ctx_exact at w=0", &s, "outside its context EXACT");
+    BASE(); c_run(2, 3); c_ps[1].ctx_exact = 4; ctx_refuse("run ctx_exact bit w (w=2)", &s, "outside its context EXACT");
+    BASE(); c_ps[1].ctx_exact = 1; ctx_refuse("run ctx_exact at w=0", &s, "outside its context EXACT");
+    /* the three clear sites' site-check two (window_check.c's is G2-W's) */
+    BASE(); s.pred.ctx_exact = 1; ctx_refuse("the site's own pred states ctx_exact", &s, "`ctx_exact`): only an `pspans`");
+    BASE(); c_part.ctx_exact = 1; ctx_refuse("a preds[] part states ctx_exact", &s, "`ctx_exact`): only an `pspans`");
+    /* the KEPT run checks, their domain widened to the context indexes */
+    BASE(); c_run(1, MF_WSPAN_POS); ctx_refuse("run len w + L > MF_WSPAN_POS (w=1)", &s, "at most MF_WSPAN_POS");
+    BASE(); c_run(2, 3); c_rw.core_lo = 2; c_rw.core_len = 3;
+        ctx_refuse("run core leaving the context out", &s, "core is STATED over every position");
+    BASE(); c_run(2, 3); memset(c_set[1], 0, 32); ctx_refuse("run context index: the EMPTY set", &s, "EMPTY set");
+    BASE(); c_run(2, 3); c_tab[0] = 1; ctx_refuse("run context index: a table offered", &s, "offers no table");
+    /* the DERIVED run part's malformed runs (review r256 F1): the run's
+       context longer than its span (-start > len), within and beyond
+       MF_MAX_BACK; on the pre-fix order the parts' preparation read the run's
+       own view first (a wrapped `len`, `set` past the storage) */
+    BASE(); c_run(0, 2); c_rw.start = -5;
+        ctx_refuse_derived("derived run part: L < 0 (start -5 len 2)", &s, "OWN length");
+    BASE(); c_run(0, 4); c_rw.start = -20;
+        ctx_refuse_derived("derived run part: start -20 len 4 (deeper than MF_MAX_BACK, -start > len)", &s,
+                           "deeper than MF_MAX_BACK");
+#undef BASE
+}
+
 /* Generates, states, asks, lays out, defines and renders site `g` into `fs`
  * (file scope) and fills `o`. */
 static void one_site(gsite *g, buf *fs, gout *o)
@@ -1047,6 +1450,7 @@ static void one_site(gsite *g, buf *fs, gout *o)
     if (mf_flush_helpers(art, &sh)) { fail(g->id, "mf_flush_helpers", mf_art_error(art)); return; }
     g_inc |= mf_includes(art);
     if (mf_art_end(art, NULL)) { fail(g->id, "mf_art_end", mf_art_error(art)); return; }
+    if (!g_g2site && g->id % 2 == 0) ctx_twin(g, &s, &h, &u, o->assign, anp, pfx, &dr, &def, &ent, &ree, &hl);
 
     /* the census (K35): the populations K38-2 adds */
     if (o->omin < 0) g_neg_omin++;
@@ -1113,6 +1517,7 @@ int main(int argc, char **argv)
              g_deny ? ".deny" : "");
     g_tag = tag;
     mf_finder_rows(&g_rows);
+    if (!g_g2site) ctx_table();         /* never inside the trace pass's G2SITE join */
 
     int nw = 24;                        /* the lever witnesses, first */
     int nwk = G2P_W_N - 1;              /* the §3.5 witness sites, LAST */
@@ -1288,6 +1693,10 @@ int main(int argc, char **argv)
            g_nobg, g_f24, g_f24_3, g_scan_findable, g_route_sites[G2P_PD], g_declines, g_dec_member,
            g_dec_assign, g_dec_twin, g_dec_untested, g_dec_refused, g_dec_rendered, g_dec_noprecheck,
            g_scanless_req, g_dom_noscan, g_deny_sites, g_deny_one, g_r41, g_r41_flip);
+    /* R-55 LC-1a's census (the runner's floors read it) */
+    printf("G2PCTX %s cases=%ld admitted=%ld refused=%ld twins=%ld wmem=%ld wrun=%ld wmax=%ld full=%ld twindeny=%ld\n",
+           tag, g_ctx_cases, g_ctx_admit, g_ctx_refused, g_ctx_twins, g_ctx_wmem, g_ctx_wrun, g_ctx_wmax,
+           g_ctx_full, g_ctx_twin_deny);
     printf("g2_pres_gen: twins maxrun=%d (MF_WSPAN_POS %d, MF_MAX_TERM %d)\n", (int)G2P_MAXRUN, (int)MF_WSPAN_POS, (int)MF_MAX_TERM);
     printf("g2_pres_gen failures: %d\n", g_fails);
     return g_fails ? 1 : 0;

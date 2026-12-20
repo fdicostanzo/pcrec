@@ -95,7 +95,7 @@ recorded in `src/parse/mod_modifiers.c`.
   word context at the start edge, end_pin's declines (`(?:a$)?`, `(?m)a$`,
   `\Ga$|b$`), a superset hybrid, and the bounded widths the end window used to
   serve. The default build runs the walk; the axes sweep runs `-fno-rev-end`,
-  `-fno-anchored-dfa` (the tie relocates) and `--engine=vm`.
+  `--harness=no-anchored-dfa` (the tie relocates) and `--engine=vm`.
 - **`end_window.rxt`** — [OPT-ENDWIN], `[OPTLOOP.1]` batch 1 (2026-09-22):
   the END-ANCHOR START WINDOW's correctness carve-outs, 66 cases over eleven
   blocks. The mechanism raises a search's start position to

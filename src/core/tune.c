@@ -36,7 +36,7 @@
  * can differ from one built with no flag at all. That is an acceptance cell
  * (`tests/codegen/run_tune_dial.sh` section 1) rather than a promise.
  *
- * WHAT IS DELIBERATELY ABSENT. `-fno-anchored-dfa` — the largest size lever
+ * WHAT IS DELIBERATELY ABSENT. `--harness=no-anchored-dfa` — the largest size lever
  * the dial has — is NOT in the `min-size` row. Its penalty is a
  * three-population distribution (1.161x / 1.986x / 2.114x,
  * docs/dev/opt2_anchored_match_measurement.md) whose WORST population is
@@ -69,33 +69,42 @@
  * `measured` + residual `shared` (D163 addendum 10's answer to Q8); `+2`
  * residual `inline`. A cell here changes only by that diff, and the spec's
  * §5.4 copy is what `tests/partlayout/` reads. They are each row's last
- * three cells, `0, 0, 0`. */
+ * three cells, `.part_residual`, `.part_inline_rank`, `.part_layout`. */
 
 static const PcrecTuneRow TUNE_TABLE[5] = {
     /* −2 `min-size`: the [ART-SIZE] ladder's two parameters, plus
-     * `-fno-premul-table` denied UNCONDITIONALLY — premultiplication's
+     * the premultiplied table denied UNCONDITIONALLY (an internal key since
+     * [FLAG-DEMOTE]) — premultiplication's
      * denial costs `1 + 0.794*phi_scan` of match time, which is inside a
      * doubling for EVERY share of scan time, so this cell needs no
      * measurement it does not have. */
-    { PCREC_TUNE_MIN_SIZE,  "min-size",  95,  40000, 0,
-      PCREC_NO_PREMUL_TABLE, 0, 0, 0 },
+    { .pos = PCREC_TUNE_MIN_SIZE, .token = "min-size", .size_term_bar = 95,
+      .size_term_threshold = 40000, .vm_inline_chain_max = 0,
+      .deny = { .flags_or = 0, .xdeny_or = PCREC_XSET_INIT(PREMUL_TABLE) },
+      .part_residual = 0, .part_inline_rank = 0, .part_layout = 0 },
 
     /* −1 `size`: the ladder's two parameters alone. The three
      * phi-conditional cells (premul, tiered-entry, lambda) stay em-dashed
      * until their own on-demand measurement — a condition is not a cell. */
-    { PCREC_TUNE_SIZE,      "size",      85,  80000, 0, 0, 0, 0, 0 },
+    { .pos = PCREC_TUNE_SIZE, .token = "size", .size_term_bar = 85,
+      .size_term_threshold = 80000, .vm_inline_chain_max = 0, .deny = { 0, { 0 } },
+      .part_residual = 0, .part_inline_rank = 0, .part_layout = 0 },
 
     /* 0 `balanced`: TODAY'S DEFAULTS, BYTE FOR BYTE (Frank's
      * keep-the-defaults ruling, 2026-09-04). Every cell is the sentinel;
      * this row must stay all-sentinel or the no-op acceptance cell is a
      * lie. */
-    { PCREC_TUNE_BALANCED,  "balanced",   0,      0, 0, 0, 0, 0, 0 },
+    { .pos = PCREC_TUNE_BALANCED, .token = "balanced", .size_term_bar = 0,
+      .size_term_threshold = 0, .vm_inline_chain_max = 0, .deny = { 0, { 0 } },
+      .part_residual = 0, .part_inline_rank = 0, .part_layout = 0 },
 
     /* +1 `speed`: the VM entry chain's size term raised to 8,192, which
      * admits the three measured cells just above today's 4,096 (program
      * 5,183 / 5,985 / 6,954 bytes, five times better bytes-per-ns than the
      * next cell up) and admits nothing beyond them. */
-    { PCREC_TUNE_SPEED,     "speed",      0,      0, 8192, 0, 0, 0, 0 },
+    { .pos = PCREC_TUNE_SPEED, .token = "speed", .size_term_bar = 0,
+      .size_term_threshold = 0, .vm_inline_chain_max = 8192, .deny = { 0, { 0 } },
+      .part_residual = 0, .part_inline_rank = 0, .part_layout = 0 },
 
     /* +2 `max-speed`: IDENTICAL TO +1 ON EVERY CELL OF THIS TABLE.
      *
@@ -111,7 +120,9 @@ static const PcrecTuneRow TUNE_TABLE[5] = {
      * carried — an entry-chain term of 13,312 — was WITHDRAWN because its
      * number came from a recommendation phrase and not from a measurement,
      * and there is no measured cell above program 6,954 bytes to cite. */
-    { PCREC_TUNE_MAX_SPEED, "max-speed",  0,      0, 8192, 0, 0, 0, 0 }
+    { .pos = PCREC_TUNE_MAX_SPEED, .token = "max-speed", .size_term_bar = 0,
+      .size_term_threshold = 0, .vm_inline_chain_max = 8192, .deny = { 0, { 0 } },
+      .part_residual = 0, .part_inline_rank = 0, .part_layout = 0 }
 };
 
 /* The alias table is the SAME data read the other way. It is derived from
@@ -257,15 +268,16 @@ long long pcrec_tune_vm_inline_chain_max(int tune)
     return pcrec_tune_row(tune)->vm_inline_chain_max;
 }
 
-/* THE DENY MASK. These are OR'd into the caller's own flags, never assigned
- * over them: a caller who typed `-fno-premul-table` at `+1` keeps their
- * denial, because the dial sets a policy and does not revoke an explicit
+/* THE DENY WRITE ([FLAG-DEMOTE] map 1.3 item 2): the public bits and the
+ * internal keys the position denies. Applied by `pcrec_deny_write_apply`,
+ * which ORs, never assigns: a caller's (or a test lever's) own denial is
+ * kept, because the dial sets a policy and does not revoke an explicit
  * request. Where a FORCE spelling exists the explicit flag wins outright;
  * where one does not, the spec says so rather than implying otherwise
  * (docs/spec/tuning.md §1¶9, the narrowed "where a spelling exists" clause). */
-uint64_t pcrec_tune_deny_flags(int tune)
+PcrecDenyWrite pcrec_tune_deny(int tune)
 {
-    return pcrec_tune_row(tune)->deny_flags;
+    return pcrec_tune_row(tune)->deny;
 }
 
 /* [ENTRY-TABLE] E1 the three part-layout preset cells (0 = em-dash; the

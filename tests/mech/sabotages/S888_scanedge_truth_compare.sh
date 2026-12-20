@@ -10,8 +10,8 @@ SAB_DESC='the scan-edge pass compares accept TRUTH (S3), so a chain merges state
 # Re-aimed twice. (1) lane suitefix (2026-12-04): U2e's ACCEPT-UNIFORM (b8bedb3a8) moved the chain compare from
 # `acc_of` to `acc_same`; the old plant at `acc_of` was an equivalent mutant (its one caller is a truth test).
 # (2) lane s888fix (2026-12-04): suitefix's plant (drop the distance/EDGE arm, keep the accept VALUE compare)
-# was an equivalent mutant too: measured over 10.6k corpus/generated patterns x {default, -fno-anchored-dfa,
-# -fno-rev-end-onewalk, -e utf8}, the census, and tests/core/product_check.c (792 checks), no chain pair ever has
+# was an equivalent mutant too: measured over 10.6k corpus/generated patterns x {default, --harness=no-anchored-dfa,
+# --harness=no-rev-end-onewalk, -e utf8}, the census, and tests/core/product_check.c (792 checks), no chain pair ever has
 # equal accept values and different distances, so the arm changes no emitted byte and no check. The live class is
 # the one this header names: accept is a VALUE on a tagged machine (the distance set), so the plant compares the
 # TRUTH (nonzero or not) of both accepts. That changes the emitted text of `\n{1,4}$`, `\s+$` and others, and

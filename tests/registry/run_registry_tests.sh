@@ -447,15 +447,16 @@ fi
 # battery AFTER the merge night — the merge itself missed this reader, the
 # same class as the manifest/census re-pins that battery caught). The
 # `cls-fold` axis contributes the +3 in the alt-island shape exactly:
-# `PCREC_NO_CLS_FOLD` (bit 24) matches lib/pcrec.h, the `-fno-cls-fold`
+# `PCREC_NO_CLS_FOLD` (bit 24) matches lib/pcrec.h, the `--harness=no-cls-fold`
 # cli pairing, and the bit's tuning.md documentation; `RX_VM_CLS_FOLDS`
 # gains no value-set pair (an activity count, `RX_ALTCLS_MERGES`' shape).
 #
 # 93 -> 96 ([ENG-ISL] STEP 1, 2026-09-03, READ FROM A RUN per this guard's own
 # standing rule). The `alt-island` axis contributes +3 and NOT axis J's +5,
 # and the difference is the part worth writing down: its two candidate rows
-# (`island`, `denied`) join the per-row sweep, and the `PCREC_NO_ALT_ISLAND`
-# bit-23 heading plus the `-fno-alt-island` cli/main.c pairing are asserted
+# (`island`, `denied`) join the per-row sweep, and the axis heading plus its
+# cli/main.c lever pairing (then `PCREC_NO_ALT_ISLAND` bit 23 and `-fno-alt-island`;
+# now internal key x1 and `--harness=no-alt-island`, [FLAG-DEMOTE]) are asserted
 # once on the candidate that owns the flag — but `RX_VM_ALT_ISLANDS` gains NO
 # value-set pair, because it is an activity COUNT rather than a closed value
 # set. That is `RX_ALTCLS_MERGES`/`_FACTORED`'s own shape (neither has a pair
@@ -467,7 +468,7 @@ fi
 # number below comes from the run). Axis J (`search-start`, the START-PINNED
 # SEARCH) contributes +5, which is axis G's own shape at [ENG-ABS]: two
 # CANDIDATE rows join the per-row sweep (`pinned`, `reverse-pass`), the
-# `PCREC_NO_START_PINNED` bit-22 heading and the `-fno-start-pinned`
+# `PCREC_NO_START_PINNED` bit-22 heading and the `--harness=no-start-pinned`
 # cli/main.c pairing are asserted ONCE on the candidate that owns the flag
 # (three checks, the shape ruling R1 gave `scan-edge`), and `RX_DFA_START`
 # gains its own value-set PAIR (dump->spec, spec->dump) beside the seven
@@ -618,7 +619,7 @@ fi
 # (`PCREC_NO_LIT_RUN`, bit 33) is one single-bit axis self-registering the
 # (macro, bit, flag) triple — 3 lines, `req-run`'s shape.
 #
-# 138 -> 141 at [UCP] U2 (2026-09-29): `-fno-ctx-node` (`PCREC_NO_CTX_NODE`,
+# 138 -> 141 at [UCP] U2 (2026-09-29): `--harness=no-ctx-node` (`PCREC_NO_CTX_NODE`,
 # bit 35) is one single-bit axis self-registering its (macro, bit, flag)
 # triple — 3 lines, `lit-run`'s shape. Measured: 141 PASS, 0 failed.
 #
@@ -643,14 +644,14 @@ fi
 # (macro, bit, flag) triple — the review's V-1 red on chain2, where the pin
 # was not moved with the row. 158 -> 171 at the S2 review fixes (lane
 # clss2fix, D139): `scan-body` reads its run tests off the class-form table,
-# whose `fold` row carries `-fno-cls-fold` (bit 24), one more triple.
+# whose `fold` row carries `--harness=no-cls-fold` (bit 24), one more triple.
 # Measured on the clss2fix tree: 171 PASS, 0 failed.
-# 171 -> 174 at [OPT-VEDGE] (lane vedge, 2026-10-03): `-fno-view-edge`
+# 171 -> 174 at [OPT-VEDGE] (lane vedge, 2026-10-03): `--harness=no-view-edge`
 # (`PCREC_NO_VIEW_EDGE`, bit 42) is one single-bit axis self-registering its
 # (macro, bit, flag) triple — 3 lines, `lit-run`'s shape. Measured: 174 PASS.
 # 174 -> 177 at [OPT-LITSCAN] S4 C1 (lane s4build, 2026-10-03; landed on
 # lane/r1land after [OPT-VEDGE], so 174 -> 177 there, 171 -> 174 on its branch):
-# `-fno-run-overlap` (`PCREC_NO_RUN_OVERLAP`, bit 43) on the `run-overlap`
+# `--harness=no-run-overlap` (`PCREC_NO_RUN_OVERLAP`, bit 43) on the `run-overlap`
 # axis's `overlap` row, one single-bit (macro, bit, flag) triple, `lit-run`'s
 # shape. Measured: 177 PASS, 0 failed.
 # 177 -> 183 at [OPT-LITSCAN] S4 C3 (lane c3build, 2026-10-03): two new
@@ -742,16 +743,27 @@ axesn="$(grep -c '^PASS: ' "$AXESOUT" || true)"
 # 3 checks (macro/bit, cli flag RUN on build/pcrec, tuning.md `(bit 58)`
 # heading); the `harness-only:` arm is retired with its one producer (-1).
 # Measured: 251 PASS, 0 failed.
-if [ "$axesn" -ne 251 ]; then
+# 251 -> 281 at [FLAG-DEMOTE] C1-C3 (lane flagbuild/flagbuild2, 2026-12-15,
+# D195): each demoted axis's row is now an internal key (x0..x9, 10 keys),
+# 3 checks each (key in the --list-axes xrow, the lever RUN on
+# pcrec-harness, the shipped compiler REFUSES it). Measured on C3's build:
+# 281 PASS, 0 failed. Later batches move it by 3 per key.
+# 281 -> 311 at the tip of C4-C6 (lane flagtri, 2026-12-15): x10..x19, 10 more
+# keys x 3 checks; C6's reserved-block rule replaces the retired-bit rule at
+# no net count. Measured on 6ca31bc66's build: 311 PASS, 0 failed. (C2 went
+# red in the cloud at 269 because its 4 keys did not move the pin in the same
+# commit, flagtri report "Registry red".)
+AXES_PIN=311
+if [ "$axesn" -ne "$AXES_PIN" ]; then
     if grep -q "^checks failed: 0" "$AXESOUT"; then
-        echo "registry: axes_registry_check COVERAGE CHANGED — $axesn passing checks, expected 251." >&2
+        echo "registry: axes_registry_check COVERAGE CHANGED — $axesn passing checks, expected $AXES_PIN." >&2
         echo "registry:   if you added or removed axes/checks on purpose, update this number" >&2
         echo "registry:   in the same commit; if not, coverage was removed" >&2
     else
         axesnf="$(sed -n 's/^checks failed: //p' "$AXESOUT" | tail -1)"
-        echo "registry: axes_registry_check shows $axesn passing checks (236 expected; ${axesnf:-?} failed," >&2
+        echo "registry: axes_registry_check shows $axesn passing checks ($AXES_PIN expected; ${axesnf:-?} failed," >&2
         echo "registry:   so a lower count is expected here). Fix the failures first; then this" >&2
-        echo "registry:   number must return to 229 — if it does not, coverage was removed too" >&2
+        echo "registry:   number must return to $AXES_PIN — if it does not, coverage was removed too" >&2
     fi
     rc=1
 fi

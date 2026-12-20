@@ -145,9 +145,9 @@ arms	pf_walk_bounded	pcrec	pattern	-fno-offset-skip -fno-req-handoff --memfn=no-
 arms	pf_memchr_back	pcrec	pattern	-	(?m)^abc	 - subject) + 1;	-	abc[0-9]+xyz
 arms	mismatch_inplace	pcrec	pattern	-	(?i)(ab)\1	unsigned char x, y;	-	(ab)\1
 arms	generic	pcrec	pattern	-	a[^x]*	subject_length) && (	-	abc
-runcmp	words	pcrec	pattern	-	(?i)(cat)s?dog	) & rx_w	-fno-run-overlap	=
-runcmp	overlap	pcrec	pattern	-	abc[0-9]+xyz	") && rx_w2(	-fno-run-overlap	=
-runcmp	bytes	pcrec	pattern	-fno-run-overlap	(?i)(cat)s?dog	& 223) ==	-	=
+runcmp	words	pcrec	pattern	-	(?i)(cat)s?dog	) & rx_w	--harness=no-run-overlap	=
+runcmp	overlap	pcrec	pattern	-	abc[0-9]+xyz	") && rx_w2(	--harness=no-run-overlap	=
+runcmp	bytes	pcrec	pattern	--harness=no-run-overlap	(?i)(cat)s?dog	& 223) ==	-	=
 runcmp	memcmp	pcrec	pattern	-	(ab)c?userpass	!memcmp(	-	abc[0-9]+xyz
 fn	fn-pair	pcrec	pattern	-	(?i)cat	size_t ha = 0, hb = 0, wa	-fno-req-run-fold --memfn=no-window-search	=
 fn	fn-memchr	pcrec	pattern	-	abc[0-9]+xyz	if (!q) return n;	-fno-req-run -fno-offset-skip	=
@@ -169,3 +169,9 @@ fd	PD	pending-site:[RUN-POS-SET]-stage-3	fixture	-	fd-PD	 row=PD link=v0p0m0o0	-
 fd	P3	pcrec	pattern	-	a.{1,5}z	 row=P3 link=v1p0m1o0	--memfn=no-fd-pres-pick	=
 fd	P4	pcrec	pattern	-	(?:user|USER)[ \t]*=	 row=P3+P4 link=v1p0m1o0	--memfn=no-pres-set-lead	=
 fd	P9	pcrec	pattern	--memfn=no-fd-pres-pick	a.{1,5}z	 row=P9 link=v1p0m0o0	-	=
+# R-55 LC-1b (lane lc1b): table `pc`, the landmark-context CHOICE (memfn/src/presence.c `pc_rows[]`;
+# landctx_design.md rev 3.1). pending-site until pcrec states a landmark context (R-55 unit 4, main's).
+# A `pc` row's signature is read from its `MFTRACE PCTX` record (PC2's text IS a no-context site's);
+# witnesses: arm_fixtures' pctx-member (PC1) and pctx-member-deny (PC2, `--memfn=no-pres-ctx`).
+pc	PC1	pending-site:[FLIP-LOSSES]-unit-4	fixture	-	pctx-member	role=landmark w=3 exact=0 bits=24 pbits=8,8,8 row=PC1 checked=7	-	pctx-member-deny
+pc	PC2	pending-site:[FLIP-LOSSES]-unit-4	fixture	-	pctx-member-deny	row=PC2 checked=0 render=precheck_assign_byte body=- rungs=0 why=deny	-	pctx-member
