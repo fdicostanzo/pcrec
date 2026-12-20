@@ -225,7 +225,7 @@ pcrec-manager/SKILL.md` §3 is the long form; memory
   read `memfn/CLAUDE.md`; the worktree is cut from YOUR branch
   (`git -C /home/pcrec/projects/pcrec worktree add worktrees/<lane> -b
   lane/<lane> lane/memfn-<topic>`), not from main; the request id it
-  serves; the same-commit abi rule if it may move bytes; both layers in
+  serves; the same-commit pin rule (D207) if it may move bytes; both layers in
   every reading; heavy runs only as queue jobs (timing ones in a window
   main cleared). Then the BRIEF_TEMPLATE fields. Write `NAME_deliver.txt`
   (its `owed:` holds queue KEYS or `none`, never prose; lanecheck reads
@@ -280,7 +280,8 @@ Review every lane diff before merging it into your branch:
   site reproduced byte for byte at a migration step (zero movers, the
   shadow comparator / movers-by-ID gate green) or, for a byte move, its
   measured trigger, its deny row, its G1 alpha at both layers;
-- the same-commit abi package complete (bump, grep-found re-pins,
+- the same-commit pin package complete (the (B) re-pin, or the abi bump
+  for interface/scaffolding bytes (D207), grep-found re-pins,
   stamps, spec hunk) — or no pcrec byte moved, proven by the identity
   gate;
 - G2 control independent of the generator; `options.def` and the
