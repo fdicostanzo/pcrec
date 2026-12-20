@@ -457,7 +457,8 @@ Other facts at T (each command run at the build tree):
 Facts pcrec states per presence entry, appended to today's rules (memfn.h `mf_pred`'s PRESENCE CLASS paragraph and THE
 RUN paragraph are re-worded in the same change):
 - MEMBER, widened: `nterm` = w + 1 (1 <= w <= MF_MAX_BACK). `term[0..w-1]` are the CONTEXT: `kind` MF_T_SET, `offset`
-  -w + i (ascending, contiguous), `need` MF_OPTIONAL, a non-empty set, `table_ref` 0, `ppm_lo/ppm_hi` 0/MF_PPM_FULL.
+  -w + i (ascending, contiguous), `need` MF_OPTIONAL, a non-empty set, `table_ref` 0; `ppm_lo/ppm_hi` UNREAD on a
+  context term (no kit reader, D77; review r256 F2).
   `term[w]` is the member's own term exactly as today (offset 0, one byte, its stated need). `omin` stays >= 0.
 - RUN, widened: `alts[0].spans[0].start` = -w, `len` = w + L, `set[0..w-1]` the context, `set[w..w+L-1]` the run as
   today. `core` STATED, `core_lo` 0, `core_len` w + L. `verify` NO; `table_ref[j]` 0. `omin` keeps its meaning for

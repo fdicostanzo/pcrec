@@ -741,7 +741,11 @@ static void twin_check(gsite *g, const mf_art *art, const mf_site *s, int dec, i
  * THE CTX TABLE: the widened statement's admissions (mf_pres_ports admits)
  * and every refusal "The statement" lists, each refused by ITS rule (the
  * define's error text names it, so another refusal is no pass), at w = 1,
- * 2, MF_MAX_BACK and MF_MAX_BACK + 1 (r255 F10). */
+ * 2, MF_MAX_BACK and MF_MAX_BACK + 1 (r255 F10). `admitted` and `refused`
+ * count PASSES, never attempts (review r256 F4): each is held by equality.
+ * The DERIVED rows (review r256 F1) state a derived run part beside the run,
+ * so mf_define, mf_ask and mf_emit prepare the parts, whose preparation reads
+ * the run's own view: the refusal must come first on EVERY entry point. */
 static uint64_t g_crng;
 static unsigned crnd(unsigned n)
 {
@@ -753,7 +757,8 @@ static mf_wspan g_crw;
 static mf_walt g_cra;
 static uint8_t g_crw_set[MF_WSPAN_POS + MF_MAX_BACK + 1][32];
 static uint32_t g_crw_tab[MF_WSPAN_POS + MF_MAX_BACK + 1];
-static long g_ctx_twins, g_ctx_wmem, g_ctx_wrun, g_ctx_wmax, g_ctx_full, g_ctx_cases, g_ctx_admit;
+static long g_ctx_twins, g_ctx_wmem, g_ctx_wrun, g_ctx_wmax, g_ctx_full, g_ctx_cases, g_ctx_admit,
+            g_ctx_refused;
 
 /* a context position's set: all 256 (a bound only) a quarter of the time,
    else one to eight drawn bytes */
@@ -983,9 +988,58 @@ static void ctx_refuse(const char *name, const mf_site *s, const char *want)
         snprintf(why, sizeof why, "%s: ports rc %d, define %s", name, ports, err ? err : "NOT refused");
         fail(-1, "LC-1a ctx table: a refusal not refused by its rule", why);
     } else {
+        g_ctx_refused++;
         printf("G2PCTXREF %s: \"%s\"\n", name, err);
     }
     free(t.p);
+}
+
+/* a refusal of a site stating THE DERIVED RUN PART (review r256 F1): the
+   parts become the head's byte part and the derived run part (`fn_ref`, no
+   term, no window), and each entry, in its own fresh art, refuses:
+   mf_pres_ports and mf_ask by their -1, mf_define and mf_emit naming `want`.
+   Under a reader ahead of the refusal the define faults or refuses by
+   another rule. */
+static mf_pred c_dparts[2];
+static void ctx_refuse_derived(const char *name, mf_site *s, const char *want)
+{
+    memset(c_dparts, 0, sizeof c_dparts);
+    c_dparts[0] = c_part;
+    c_dparts[1].fn_ref = 1;
+    s->npred = 2;
+    s->preds = c_dparts;
+    g_ctx_cases++;
+    mf_hooks h = c_hooks();
+    mf_pres_picks pk;
+    mf_class cls;
+    static mf_rows rows;
+    static uint8_t pr[4096][32];
+    rows.proof = pr;
+    rows.proof_cap = 4096;
+    char why[900];
+    const char *err[2] = { NULL, NULL };
+    char keep[2][400];
+    mf_art *a[4];
+    for (int k = 0; k < 4; k++) a[k] = art_of("g2pc", NULL);
+    if (!a[0] || !a[1] || !a[2] || !a[3]) { fail(-1, "LC-1a ctx table: the art", name); return; }
+    int ports = mf_pres_ports(a[0], s, NULL, NULL, &pk);
+    int ask = mf_ask(a[1], s, &h, &cls, &rows);
+    buf t1 = { 0 }, t2 = { 0 }, t3 = { 0 };
+    mf_sink k1 = mk_sink(&t1), k2 = mk_sink(&t2), k3 = mk_sink(&t3);
+    uint32_t hd;
+    mf_result res;
+    if (mf_define(a[2], s, &h, &k1, &hd)) err[0] = mf_art_error(a[2]);
+    if (mf_emit(a[3], s, &h, &k2, &k3, &res)) err[1] = mf_art_error(a[3]);
+    for (int k = 0; k < 2; k++) snprintf(keep[k], sizeof keep[k], "%s", err[k] ? err[k] : "NOT refused");
+    if (!ports || ask != -1 || !err[0] || !strstr(err[0], want) || !err[1] || !strstr(err[1], want)) {
+        snprintf(why, sizeof why, "%s: ports rc %d, ask rc %d, define %s, emit %s", name, ports, ask,
+                 keep[0], keep[1]);
+        fail(-1, "LC-1a ctx table: a derived-part refusal not refused by its rule on every entry", why);
+    } else {
+        g_ctx_refused++;
+        printf("G2PCTXREF %s: define \"%s\" emit \"%s\"\n", name, keep[0], keep[1]);
+    }
+    free(t1.p); free(t2.p); free(t3.p);
 }
 
 static void ctx_table(void)
@@ -1037,6 +1091,15 @@ static void ctx_table(void)
         ctx_refuse("run core leaving the context out", &s, "core is STATED over every position");
     BASE(); c_run(2, 3); memset(c_set[1], 0, 32); ctx_refuse("run context index: the EMPTY set", &s, "EMPTY set");
     BASE(); c_run(2, 3); c_tab[0] = 1; ctx_refuse("run context index: a table offered", &s, "offers no table");
+    /* the DERIVED run part's malformed runs (review r256 F1): the run's
+       context longer than its span (-start > len), within and beyond
+       MF_MAX_BACK; on the pre-fix order the parts' preparation read the run's
+       own view first (a wrapped `len`, `set` past the storage) */
+    BASE(); c_run(0, 2); c_rw.start = -5;
+        ctx_refuse_derived("derived run part: L < 0 (start -5 len 2)", &s, "OWN length");
+    BASE(); c_run(0, 4); c_rw.start = -20;
+        ctx_refuse_derived("derived run part: start -20 len 4 (deeper than MF_MAX_BACK, -start > len)", &s,
+                           "deeper than MF_MAX_BACK");
 #undef BASE
 }
 
@@ -1607,8 +1670,9 @@ int main(int argc, char **argv)
            g_dec_assign, g_dec_twin, g_dec_untested, g_dec_refused, g_dec_rendered, g_dec_noprecheck,
            g_scanless_req, g_dom_noscan, g_deny_sites, g_deny_one, g_r41, g_r41_flip);
     /* R-55 LC-1a's census (the runner's floors read it) */
-    printf("G2PCTX %s cases=%ld admitted=%ld twins=%ld wmem=%ld wrun=%ld wmax=%ld full=%ld\n", tag,
-           g_ctx_cases, g_ctx_admit, g_ctx_twins, g_ctx_wmem, g_ctx_wrun, g_ctx_wmax, g_ctx_full);
+    printf("G2PCTX %s cases=%ld admitted=%ld refused=%ld twins=%ld wmem=%ld wrun=%ld wmax=%ld full=%ld\n",
+           tag, g_ctx_cases, g_ctx_admit, g_ctx_refused, g_ctx_twins, g_ctx_wmem, g_ctx_wrun, g_ctx_wmax,
+           g_ctx_full);
     printf("g2_pres_gen: twins maxrun=%d (MF_WSPAN_POS %d, MF_MAX_TERM %d)\n", (int)G2P_MAXRUN, (int)MF_WSPAN_POS, (int)MF_MAX_TERM);
     printf("g2_pres_gen failures: %d\n", g_fails);
     return g_fails ? 1 : 0;

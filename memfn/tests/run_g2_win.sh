@@ -470,9 +470,11 @@ if [ "${1:-}" = "--reach" ]; then
     echo "reach: rendered=${r:-0} decisive=${f:-0} agree=${m:-0}" >&2
     [ "${r:-0}" -ge 100 ] && [ "${f:-0}" -ge "$REACH_DECISIVE_FLOOR" ] && [ "${m:-0}" -eq "${r:-0}" ] \
         && echo "REACH-G2W-INRUN rendered=$r decisive=$f agree=$m"
-    # S4662 (R-55 LC-1a): the control site the three presence-fact cases perturb was rendered
-    # (its refusals are the plant's detector, so the token rests on the control, not on them)
-    grep -q 'presence fact' "$WORK/reach.gen.log" && echo "REACH-G2W-CTX-OLDFIELDS"
+    # S4662 (R-55 LC-1a): the token rests on S4662's OWN witness, the `ctx_exact` case's refusal
+    # by wf_old_fields (review r256 F5): the other cases' refusals and the FAIL text never print it
+    grep -q '^G2WCTX refused ctx_exact: ' "$WORK/reach.gen.log" && echo "REACH-G2W-CTX-OLDFIELDS"
+    # S4665 (review r256 F3): the `preds[]` cases' refusals by wf_old_fields' preds[] rule
+    grep -q '^G2WCTX refused preds\[\]\.ctx_exact: ' "$WORK/reach.gen.log" && echo "REACH-G2W-CTX-PREDS"
     exit 0
 fi
 
@@ -560,9 +562,11 @@ qry=$(grep -h '^g2_win_gen:' "$WORK/plain.gen.log" | grep -oE 'queries agreeing 
 floor queries "${qry:-0}" "$FLOOR_QUERIES"
 two=$(grep -h '^g2_win_gen:' "$WORK/plain.gen.log" | grep -oE 'two runs refused [0-9]+' | grep -oE '[0-9]+$')
 floor two_runs "${two:-0}" "$FLOOR_TWO_RUNS"
-# R-55 LC-1a: wf_old_fields' three presence-fact refusals, held by EQUALITY (a fixed table of 3)
+# R-55 LC-1a + review r256 F3: wf_old_fields' presence-fact refusals, held by EQUALITY (a fixed
+# table of 8: `pred`'s three, `preds[]`'s two, the site-level `pspans`, `head_max`, `pres_proof`;
+# a line prints only where the case is refused by its own rule)
 wc3=$(grep -c '^G2WCTX refused ' "$WORK/plain.gen.log")
-if [ "$wc3" = 3 ]; then tp=$((tp + 1)); else note "LC-1a window presence-fact refusals: $wc3 of 3 (G2WCTX)"; fi
+if [ "$wc3" = 8 ]; then tp=$((tp + 1)); else note "LC-1a window presence-fact refusals: $wc3 of 8 (G2WCTX)"; fi
 floor calls "$(grep -h '^G2W sites' "$WORK/plain.run.log" | awk '{print $5}')" "$FLOOR_CALLS"
 floor hits "$(grep -h '^G2W sites' "$WORK/plain.run.log" | awk '{print $7}')" "$FLOOR_HITS"
 for pf in $PATH_FLOORS; do floor "path ${pf%%:*}" "$(val paths "${pf%%:*}")" "${pf#*:}"; done

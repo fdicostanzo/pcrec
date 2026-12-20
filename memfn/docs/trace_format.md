@@ -240,8 +240,9 @@ define:
 - `kind`: the entry's spelling (a member's context terms, the run's span
   indexes before position 0); `role`: the entry's part in the site's
   layout; `w`: the context's length; `exact`: the entry's `ctx_exact`.
-- `bits`, `pbits`: the information bits, per position `8 - ceil(log2 |S|)`
-  (one member 8, all 256 0) and their sum; printed, read by no decision.
+- `pbits`, `bits`: `pbits` the information bits PER POSITION, `8 -
+  ceil(log2 |S|)` (one member 8, all 256 0), and `bits` their SUM
+  (landctx_design.md rev 3.1); printed, read by no decision.
 - `row`: the `pc` table's decision. Its first form carries PC2 only:
   `checked=0`, and `why` names the reason no check was rendered (`role`
   on every entry that is not the landmark, with no ask; `deny`, `render`,

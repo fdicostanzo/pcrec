@@ -827,10 +827,11 @@ typedef struct mf_pred {            /* a CONJUNCTION of terms                 */
      * OWN term (offset 0, one SET member, its stated need); term[0..w-1],
      * where w >= 1, are its CONTEXT: each a SET term of one position at
      * offset -w + i (ascending, contiguous to -1), OPTIONAL, a non-empty set,
-     * `table_ref` 0 (ppm_lo/ppm_hi 0/MF_PPM_FULL). A context states only
-     * that the bytes before an occurrence lie in those sets (a full set
-     * states only the bound c >= w); the kit may check it or not, never
-     * proves from it. Each constant is refused where it is not true. */
+     * `table_ref` 0; a context term's `ppm_lo`/`ppm_hi` are UNREAD (no kit
+     * reader, D77; review r256 F2). A context states only that the bytes
+     * before an occurrence lie in those sets (a full set states only the
+     * bound c >= w); the kit may check it or not, never proves from it.
+     * Each other constant is refused where it is not true. */
     uint8_t  span_class;
     int32_t  omin;
     uint16_t member_order;
@@ -867,8 +868,12 @@ typedef struct mf_pred {            /* a CONJUNCTION of terms                 */
      * pspans entry stating a context of w positions (THE PRESENCE CLASS's
      * member, THE RUN's `start` -w), bit i set iff offset -(i + 1)'s set is
      * EXACT (D168: a union (hull) position is stated NOT exact). Bits at or
-     * above w are refused; 0 on every predicate that is not a pspans entry
-     * (`pred`, `preds[]`, a window site's `pred`), refused otherwise */
+     * above w are refused; 0 on every predicate that is not a pspans entry,
+     * refused otherwise: `pred` and `preds[]` by site_check, and on a WINDOW
+     * site (which never reaches site_check) its `pred` and its `preds[]` by
+     * wf_check (window_check.c wf_old_fields, which also refuses a window
+     * site's `preds[]` `span_class` PRESENCE and its `npspan`/`pspans`,
+     * `head_max` and `pres_proof`; review r256 F3) */
     uint8_t         ctx_exact;
 } mf_pred;
 

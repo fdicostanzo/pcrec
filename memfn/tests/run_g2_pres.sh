@@ -218,12 +218,16 @@ FLOOR_DENY="deny_sites:518 deny_one:72"
 # sites are counted apart (reported, outside the equalities)
 FLOOR_D3="pop:502 unspelled:750 everypos:9"
 # R-55 LC-1a (landctx_design.md rev 3.1 "The statement"; MF_SITE_ABI 31): the
-# generator's G2PCTX census, per pass. cases/admitted are a FIXED table (held
-# by EQUALITY: 23 refusals each refused by its own rule, 8 admissions); the
+# generator's G2PCTX census, per pass. cases/admitted/refused are a FIXED
+# table held by EQUALITY: `admitted` and `refused` count PASSES (an admission
+# admitted; a refusal refused by its own rule, on every entry it drives), so a
+# case that fails moves one of them (review r256 F4); 25 refusals, 2 of them
+# the derived run part's through mf_pres_ports/mf_define/mf_ask/mf_emit (r256
+# F1), and 8 admissions; the
 # twins (a widened statement defined in a fresh art, byte-equal to the plain
 # site's) and their shapes are floors, measured by lane lc1a on the Mac
 # (twins 291 wmem 105 wrun 239 wmax 58 full 500), the least less about 10 %.
-CTX_TABLE="cases:31 admitted:8"
+CTX_TABLE="cases:33 admitted:8 refused:25"
 FLOOR_CTX="twins:260 wmem:94 wrun:215 wmax:52 full:450"
 
 # THE PLANTS: id, then one line FILE@@FROM@@TO per edit (FILE under
@@ -717,7 +721,11 @@ if [ "${1:-}" = "--reach" ]; then
     # S4660-S4663 (R-55 LC-1a): the ctx table's cases (refusals by their own
     # rule, admissions) and the widened twins compared byte for byte
     m=$(grep -oE '^G2PCTX \S+ cases=[0-9]+ admitted=[0-9]+' "$WORK/reach.0.log" | grep -oE 'cases=[0-9]+' | grep -oE '[0-9]+$')
-    [ "${m:-0}" -ge 31 ] && echo "REACH-G2P-CTX-TABLE n=$m"
+    [ "${m:-0}" -ge 33 ] && echo "REACH-G2P-CTX-TABLE n=$m"
+    # S4664 (review r256 F1): the derived run part's rows refused by their own rule on all four
+    # entries (mf_pres_ports, mf_define, mf_ask, mf_emit: the line prints only then)
+    m=$(grep -c '^G2PCTXREF derived run part: ' "$WORK/reach.0.log")
+    [ "${m:-0}" -ge 2 ] && echo "REACH-G2P-CTX-DERIVED n=$m"
     m=$(grep -oE ' twins=[0-9]+' "$WORK/reach.0.log" | grep -oE '[0-9]+$')
     [ "${m:-0}" -ge 150 ] && echo "REACH-G2P-CTX-TWIN n=$m"
     # S3043: the GENERIC row's inline run-part loop starting at the run's floor
@@ -964,7 +972,7 @@ for tgt in $TARGETS; do
         floor "$tag p2_refused" "$(gv p2_refused)" "$FLOOR_P2_REFUSED"
         floor "$tag ctl_nopart" "$(gv ctl_nopart)" "$FLOOR_CTL_NOPART"
         floor "$tag ctl_two" "$(gv ctl_two)" "$FLOOR_CTL_TWO"
-        cv() { grep -h "^G2PCTX" "$WORK/$tag.gen.log" | grep -oE " $1=[0-9]+" | cut -d= -f2; }
+        cv() { grep -h "^G2PCTX " "$WORK/$tag.gen.log" | grep -oE " $1=[0-9]+" | cut -d= -f2; }
         for x in $CTX_TABLE; do
             if [ "$(cv "${x%%:*}")" = "${x#*:}" ]; then tp=$((tp + 1))
             else note "$tag: LC-1a ctx table ${x%%:*}=$(cv "${x%%:*}") (want ${x#*:})"; fi

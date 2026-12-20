@@ -6993,9 +6993,14 @@ The hooks gain these members and lose none:
 > - `mf_pred.ctx_exact`, appended LAST: bit i set iff offset -(i + 1) is
 >   EXACT (a hull position is stated NOT exact, D168); a bit at or above w
 >   is refused, and so is a non-zero value on any predicate that is not a
->   `pspans` entry (the site's `pred` and `preds[]` by `site_check`, a
->   window site's `pred` by `wf_check`).
-> A context deeper than `MF_MAX_BACK` is REFUSED, never clamped (r255 F10).
+>   `pspans` entry (the site's `pred` and `preds[]` by `site_check`; a
+>   window site's `pred` and `preds[]` by `wf_check`, which also refuses a
+>   window site's `preds[]` `span_class` PRESENCE and its site-level
+>   `npspan`/`pspans`, `head_max`, `pres_proof`: review r256 F3).
+> A context deeper than `MF_MAX_BACK` is REFUSED, never clamped (r255 F10),
+> before any reader on every entry point (`mf_pres_ports`, `mf_define`,
+> `mf_ask`, `mf_emit`: `window_route` runs the presence check before a
+> pre-check's parts are prepared; review r256 F1).
 > A stated context is a FILTER fact: proven nothing, and checked by no row
 > until LC-1b's `pc` table (every stated context is PC2 until then).
 

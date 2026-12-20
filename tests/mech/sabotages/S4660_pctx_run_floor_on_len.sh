@@ -13,7 +13,8 @@
 # generator's LC-1a ctx table (g2_pres_gen.c ctx_table): the witnesses start -1
 # len 2, start -2 len 2 and start -2 len 3 must be refused naming the run's OWN
 # length; under the plant they are admitted (FAIL g2p ... a refusal not refused
-# by its rule), and the CTX_TABLE equality and the generator's failures go red.
+# by its rule), so the generator's failures go red and the CTX_TABLE equality's
+# `refused` (a count of PASSES, review r256 F4) falls below its table.
 SAB_ID="S4660-pctx-run-floor-on-len"
 SAB_FILE="memfn/src/compose.c"
 SAB_SUITES="g2pres"
