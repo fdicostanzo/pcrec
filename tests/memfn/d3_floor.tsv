@@ -19,7 +19,7 @@
 #   records       run_part_terms records on the shipped arts the sweep must see (a sweep whose summarize dropped the record
 #                 again, p14, reds here too); records_band as pop_band.
 cell	census_floor	census_band	compiles	failed	pop_band	records	records_band	provenance
-byte/c-default	90	0	5672	578	0	563	0	repin pinregen [FLIP-LOSSES] unit 4: tests/lookaround/landctx_answers.rxt added (lane unit4) 2026-12-20
-byte/c-vm	272	0	5672	578	0	1583	0	repin pinregen [FLIP-LOSSES] unit 4: tests/lookaround/landctx_answers.rxt added (lane unit4) 2026-12-20
-utf8/c-default	134	0	5744	506	0	688	0	repin pinregen [FLIP-LOSSES] unit 4: tests/lookaround/landctx_answers.rxt added (lane unit4) 2026-12-20
-utf8/c-vm	347	0	5719	531	0	1706	0	repin pinregen [FLIP-LOSSES] unit 4: tests/lookaround/landctx_answers.rxt added (lane unit4) 2026-12-20
+byte/c-default	90	0	5681	578	0	567	0	repin pinregen v0.2.0-beta-13399-ga79cd61d8 2026-12-20
+byte/c-vm	272	0	5681	578	0	1587	0	repin pinregen v0.2.0-beta-13399-ga79cd61d8 2026-12-20
+utf8/c-default	135	0	5753	506	0	695	0	repin pinregen v0.2.0-beta-13399-ga79cd61d8 2026-12-20
+utf8/c-vm	348	0	5728	531	0	1713	0	repin pinregen v0.2.0-beta-13399-ga79cd61d8 2026-12-20
