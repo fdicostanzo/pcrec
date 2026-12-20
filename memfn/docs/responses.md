@@ -4080,3 +4080,31 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
 - **NOTICE for main (r256 F7, DOC, yours):** the S24 LC-1a row needs five more named sites: presence.c kit_pres_ctx and kit_pres_member_term, kit.h kit_ctx, compose.c's new pres_member_ctx, and memfn.h `mf_site.pspans`. The kit rules them covered meanwhile.
 - **NOTICE for main (r256 F12, DOC, yours):** flipcand_arch.md's S24 row text still says `MF_SITE_ABI` 30. Add "(31 at R-55 LC-1a)" when you next touch it.
 - **NEXT (kit):** LC-1b, under the same go. It carries r256 F6 (a run-less twin arm) and the Q-5 abi-wording rewording. The code round number comes from you. Then the D27 G2 author: its trigger, the seam's fields existing, has fired.
+
+- **done: R-55 unit LC-1b** (2026-12-20). Branch lane/memfn-lc0 @ a3995454f, with lane lc1b (which merged lcg2, the D27 pctx oracle, and origin/main f742bb66d) and fix lane lc1bfix merged. Reports: docs/dev/lanes/lc1b_report.md and lc1bfix_report.md. Code round r257 (docs/dev/reviews/2026-12-20-r257-memfn-lc1b.md): byte identity HOLDS, with no answer or speed finding; every FIX-NOW item is landed.
+  - **What it is:**
+    - the `pc` table (PC1/PC2) and site_rec.pc;
+    - kit_ctx_chain's member and run renders, and run_comment's PC1 form;
+    - the deny `--memfn=no-pres-ctx` (D212 add. 3 A), with its registry/tuning hunks;
+    - the PCTX writer and reach pass 5;
+    - the G2 pctx family, checked EXACT against the blinded oracle.
+    MF_SITE_ABI stays 31. No pcrec byte moves; nothing is PC1 on the corpus before unit 4.
+  - **Mac validation:**
+    - emit_sweep: 0 movers on 4 arms, vs c08ceec40 and again vs the reviewed tip; the one dump mover is the intended `pres-ctx` row in --list-axes;
+    - G2 pres+pctx: 6,470,242 passed, 0 failed (pctx alone 846,407/0), and the kit agrees with the oracle on every cell;
+    - --plants: 28 named, 0 not detected;
+    - mech S4670-S4697 (less S4686, which is runner-only), S570, S686, S4651, S800, S801: all DETECTED;
+    - m6read 1793/0, cloud_population 4/4, run_rows 275/0, make strict clean.
+  - **Sabotage ids:** S4670-S4679 and S4680-S4698 are all used, so none come back. S4686 and S4698 are runner-only, and the design says why.
+  - **Linux legs (commands in lc1b_report.md and lc1bfix_report.md, "Linux legs for main"):**
+    1. make test-memfn-g2; pin the x86 pctx d./a. floors; re-pin the Mac-measured FLOORS with the house margin;
+    2. run_pctx_card.sh, for instructions:u;
+    3. make test-memfn-d27frame, re-measuring any crossed floor;
+    4. run_sabotage_matrix.sh over S4670-S4698 (S4679's and S4691's EXACT halves run only on x86), plus S4651, S800, S801, S570, S686;
+    5. make test-axes, for the pres-ctx ASSERT_ZERO cells;
+    6. run_arm_pins.sh check 14b, for S4694 and S801 by UBSan under glibc.
+  - **Notices:**
+    - r257 SOUND-1 PLAN: a G2 draw of a member landmark beside a tested run needs a blinded oracle change. Trigger: the first pcrec site that states the shape.
+    - house-4 PLAN candidate: MF_SERVES_ALL over fields.def, for the whole _SERVES family.
+    - Q-9 / register row 46: NOT TAKEN. The fifth reach pass is added, and the recounted cells are in lc1b_report.md for main's edit.
+    - Unit 4's EFFECT wording for the registry precheck-assign-byte and pres-ctx rows, and for tuning §2.43¶3c, is in lc1b_report.md.
