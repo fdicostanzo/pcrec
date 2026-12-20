@@ -5,7 +5,7 @@
 Editing here: read NOTES.md first ("memfn/: CLAUDE.md before the D209 reshape": the standing rules in full, the layers, the option namespace, the stack bar, the boundary, history). The binding rules a kit worker must not miss, one line each, full text in NOTES.md:
 
 - Layers (D147): ONE SIMD switch `-fno-memfn-simd`/`-fmemfn-simd`, OFF by default; the scalar layer is live and a SIMD layer must beat it; no CPU `#if` and no `#include` in kit text.
-- Option namespace (D147 add. 9): per-form switches are `--memfn=<opt>`; a byte-moving change adds its own `no-NAME` row in `src/options.def` in the SAME commit.
+- Option namespace (D147 add. 9): per-form switches are `--memfn=<opt>`; a byte-moving change that CAN BE SLOWER adds its own `no-NAME` row in `src/options.def` in the SAME commit; an answer- and speed-neutral one by construction (a re-homed loop) gets a test-only OFF arm (D195 caller-effect rule; main 2026-12-20, r262 F77).
 - A kit byte move lands with its pins in the SAME commit (Q36, D207): re-pins found by grep (program bytes: a (B) re-pin), a pcrec `abi` bump ONLY where it changes interface or scaffolding bytes, `docs/spec/` hunk, G1 alpha at both layers; a split commit is a delivery failure.
 - Boundary: pcrec reaches the kit ONLY through `include/memfn.h`; the kit links nothing from `src/`, `cli/`, `lib/`; generated artifacts never depend on the kit.
 - Symbols: every external symbol via `MF_NS(name)` -> `pcrec_mf_name`, internals `static` (C15).
