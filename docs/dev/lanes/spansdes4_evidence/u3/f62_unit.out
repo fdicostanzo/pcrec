@@ -1,0 +1,25 @@
+# F62 unit repro (r262 FIXIND drv.c, unmodified; VM_SPAN site, STAY = all bytes but newline, s/n/peek/more/step/cursor stated)
+# p3 = rev 3 U3 text prototype (K-vmspan admits only a site stating no counter / result_decl / on_miss / note / moved)
+# plant = p3 with that admission test dropped (PROTO_PLANT_F62_HOOKS_IGNORED) = r262's text prototype behaviour
+# (r262 FIXIND-2: BASE renders generic with k_++ on count=1)
+== p3 [W=V count=1]
+RENDERED form_id=generic
+    unsigned long k_ = 0;
+    while ((c < n) && (MEMBER(c))) {
+        c++;
+        k_++;
+    }
+== p3 [W=V count=0]
+RENDERED form_id=adv_libc
+    if ((c) < (n)) {
+        const void *q_ = memchr((s) + (c), 10, (n) - (c));
+        (c) = q_ ? (size_t)((const unsigned char *)q_ - (s)) : (n);
+    }
+== plant [W=V count=1]
+REFUSED: mf_define: no row serves this site (the finder row D1's routed pick): `count` (R2: stated as OTHER, not served)
+== plant [W=V count=0]
+RENDERED form_id=adv_libc
+    if ((c) < (n)) {
+        const void *q_ = memchr((s) + (c), 10, (n) - (c));
+        (c) = q_ ? (size_t)((const unsigned char *)q_ - (s)) : (n);
+    }

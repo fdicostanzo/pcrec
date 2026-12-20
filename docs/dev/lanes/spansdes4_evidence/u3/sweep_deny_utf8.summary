@@ -1,0 +1,27 @@
+-- stream: c-default --
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=0 asymmetric=0
+-- stream: c-vm --
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=0 asymmetric=0
+-- stream: emit-ir-vm --
+  population=8091 both_ok(reach)=7445 both_refuse=646 movers=0 asymmetric=0
+-- stream: facts --
+  population=8091 both_ok(reach)=7439 both_refuse=652 movers=0 asymmetric=0
+-- stream: emit-ir-auto --
+  population=8091 both_ok(reach)=8091 both_refuse=0 movers=0 asymmetric=0
+-- stream: emit-ir-auto[-fno-prefilter] --
+  population=8091 both_ok(reach)=8091 both_refuse=0 movers=0 asymmetric=0
+-- stream: emit-ir-auto[-fprefilter] --
+  population=8091 both_ok(reach)=8091 both_refuse=0 movers=0 asymmetric=0
+-- stream: emit-ir-auto[-fno-prefilter-collapse] --
+  population=8091 both_ok(reach)=8091 both_refuse=0 movers=0 asymmetric=0
+-- stream: stderr --
+  population=8091 both_ok(reach)=8091 both_refuse=0 movers=0 asymmetric=0
+-- stream: composition --
+  population=489 both_ok(reach)=40 both_refuse=449 movers=0 asymmetric=0
+-- stream: dumps --
+  population=7 both_ok(reach)=7 both_refuse=0 movers=1 asymmetric=0
+    --list-axes:
+      +fd-scope-vmspan	deny	any	scalar	--memfn=no-fd-scope-vmspan	the VM span loop (one position, unbounded, forward) in the finder's FIND slot, so its one-byte exit is searched by memchr (row D1); denied, the span loop walks as before
+population: argv=8091 composition_files=489 composition_producing=40 composition_artifacts=94
+elapsed: 527.2s
+emit_sweep: DONE rc=1
