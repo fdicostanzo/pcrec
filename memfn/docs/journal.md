@@ -5365,3 +5365,8 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - Main's answers: Q-M1 census-first stands; Q-M2 Q-2/Q-4 HELD; F22's check is main's row. spans-u1-go is with the OWNER (main); F52 (U3/U5's pcrec hunks under the hold) and Q-1 go to the owner together after r262 is filed.
   - CARDS DEFECT: cardsfix (named refusals, x86 host guard) + cardsfix2 (cause: x86 layout_of read only the wrapper rxa_search, never the out-of-line rxa__search). Linux 330-main-cardslin2 GREEN (refused 0 of 6; c6selftest 204/0/0). lane/memfn-cards @ c448438d8, PR #8. MISS: delivered with no code round (owner rule 2026-11-15); main held the merge; r261 (sized code round) RUNNING. Rule added to the kit skill (22864e0ea).
   - Lessons: a refused whole Bash command runs NONE of its parts (an edit + commit both skipped); mk_d27_cell.sh validates the allowlist against the MAIN tree; lanewatch --follow takes ONE name.
+
+## 2026-12-20 — lane spansu1: R-54 U1 built (the M2.1 delegation)
+- spans_design.md rev 4.1 (r264 F106-F110 text fixes) committed alone, then U1 built from the text: `mf_site.walker` (MF_SITE_ABI 32), slot STAY with rows S192/S-step and the K-stay scope, `fd_admit` (ask mode), the walker refusals; pcrec's `pick_skip_states` asks the kit per state (cap PCREC_STAY_SKIP_CAP 4, UNMEASURED) and the ride-along `pcrec_dstate_stays`.
+- Premise (r264 text prototype) reproduced: 0 movers at both bases, body plant 1,728 / 0. The build: 0 movers / 0 asymmetric on every stream at byte and utf8, and under -fno-scan-edge.
+- Plants S4731-S4742 (main's ids); report docs/dev/lanes/spansu1_report.md. Owed on Linux: the d3 regen re-pin, the C3 pins at the reference python.
