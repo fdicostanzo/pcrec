@@ -214,6 +214,8 @@ A coordinator's own finding TEXT that a fix lane copies is checked like any find
 
 A harness-fidelity brief for an ADDRESS or LAYOUT reader asks: relative to WHAT anchor, and can that anchor move without the measured code? A reader that adds a second function to its read set must re-base its offsets on that function (r261 FIDELITY-1: heads measured from the wrapper rxa_search, not the out-of-line rxa__search; 13 of 36 a64 pools changed verdict). Disassemble an object or exe, never `.s` text, to tell a backward branch from a forward one.
 
+r262 lessons (2026-12-20): a PROTOTYPE's answer check also compiles every artifact STANDALONE (`gcc -c`, no driver): a driver that includes headers ahead of the artifact hides a missing `#include` (F61). On a re-check, classify each divergence between the lane's prototype and the coordinator's TEXT prototype as text-silent / lane-deviated / builder-deviated, and say which the design's numbers rest on. The coordinator LAUNCHES every long job it promises critics BEFORE the critic launch call (a launch call returns only when the critics end). A plant whose net judges ANSWERS is run once against that net's population before it is booked: a route-only mutant passes it (F69). A critic interrupted mid-round is RELAUNCHED or its ids are listed as unverified in the verdict (READYU1).
+
 PREDICATE DOCUMENTS (subject under docs/design/predicates/ or docs/dev/pred/), design mode: read `.claude/skills/pcrec-critic/predicate_rounds.md` for the extra rules.
 
 Always add the two standing questions to one lens (say which): **sibling of a

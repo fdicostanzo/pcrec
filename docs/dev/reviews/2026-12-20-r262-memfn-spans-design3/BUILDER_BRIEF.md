@@ -1,0 +1,30 @@
+# BUILDER brief: U3 prototype FROM THE TEXT of spans_design.md rev 2 (critic round r262, memfn-spans-design3)
+
+You are a PROTOTYPE BUILDER for a critic round's coordinator (agent name "crit-memfn-spans-design3"). You implement ONE unit of a design document FROM ITS TEXT, so the round can test whether the text, built as written, does what it claims. You are not the design's author and you have never seen its author's prototype. Where the text leaves a choice open, or the code cannot do what the text says, you RECORD it (an "OC", open choice) rather than silently inventing; then pick the most literal reading and go on.
+
+`$R` = /var/tmp/pcrec-claude/scratch/crit-memfn-spans-design3 (spell it out absolutely).
+
+## Scope mandate (binding)
+- Write ONLY under `$R/tproto/` (your build tree: a `git archive` copy of kit commit 1cbdb2b48, already built with gcc-16, `build/` seeded) and `$R/tproto_notes/` (your NOTES.md). Nothing else on the machine: the pcrec repo /Users/claude/pcrec is READ-ONLY to you (never edit, commit, or run make in it), pcrec-bench read-only, never /Users/fdicostanzo, ~/.claude, $HOME or /tmp.
+- DENIED (never open, list, grep or diff): `$R/.coord/`, `$R/lproto/`, any path matching `docs/dev/lanes/spansdes*` in any tree, `memfn/docs/journal.md`, `memfn/docs/responses.md`, `memfn/docs/wake.md`, anything under /Users/claude/pcrec/worktrees/, git log bodies. (The design's own author built a prototype; it is denied to you on purpose: your build is the independent one.)
+- Box: Mac aarch64. GNU C is `gcc-16` (plain `gcc` is clang). Build with `(cd $R/tproto && nice make -j2 CC=gcc-16)`; never `make test`. A hook blocks `cd X && ...` chains outside a subshell: use `(cd X && ...)`. Bare `timeout` is GNU.
+
+## Inputs
+- THE TEXT: `$R/R/subject/spans_design_rev2.md` (rev 2; authoritative). Sections you implement: "The statement (facts down)" (the walker field and its refusals as far as U3 reads them; "THE BOUND"), "KS2, THE SCOPE TABLE", "The FORM question" (D1 widened, the ADVANCE renderer row, the routed-only arm slot), "The forms" (the LIBC row: exact text), and the unit "U3 THE VM SPAN EXIT FORM" in "Units, in order" (its PCREC and KIT lists and its PLANTS).
+- The accepted architecture note (background only): `$R/R/subject/spans_arch_rev3.md`.
+- Optional reference: `$R/tproto_notes/r260_u1_rev1.patch` + `r260_u1_NOTES.md`: a previous round's U1 prototype built from REV 1's text (the walker field, KS2, slot STAY). Rev 2 is authoritative wherever they differ; you may borrow mechanics.
+- The code: `$R/tproto` (kit under memfn/, pcrec under src/). memfn/CLAUDE.md, memfn/src/CLAUDE.md and docs/dev/guide/ orient you.
+
+## What to build (priority order; record what you skip)
+1. U1's pieces that U3 READS: `mf_site.walker` (appended last; enum `mf_walker` with the values in the text's table; `walker_name[]`), every pcrec ADVANCE builder stating it (`stay_advance`, `edge_advance`, `vm_span_advance`, `pcrec_memfn_advance_site`'s copy), the `site_check` refusals the text lists (at least: ADVANCE with walker unstated; non-ADVANCE with it stated; ADVANCE stating `site_kind`), KS2 as the declared table `fd_scope_rows[]` returning a SLOT SET (rows K-find, K-pres, K-vmspan; K-stay and slot STAY's admission rows/`fd_admit` are U1-only and may be skipped: say so).
+2. U3 KIT: scope row `K-vmspan` with its opt key `fd-scope-vmspan` (an options.def row); `kit_pos_exit`; the ADVANCE branch of `find_facts`; `SF_REVERSE`; D1's `use_kind_form` + nofact `SF_REVERSE`; renderer row `RB_ADV_LIBC` first in `ren_search[]` with the `RB_ST_*` rows conjoined `handoff != MF_H_ADVANCE`; `adv_libc_arm` with the contract the U3 bullet states; the arm table's `slot` column (routed-only slot 1; `select_arm`'s walk asks slot 0 only); the LIBC form text EXACTLY as the forms table writes it.
+3. U3 PCREC: `vm_span_advance` states `n` = its bound and `end_back` 0 through `PcrecAdvance`, copied by `pcrec_memfn_advance_site`.
+4. The `adv-bound` lever (both halves: pcrec `--harness=adv-bound` and the kit's ENTRY + EXIT tests) if time allows; else record it skipped.
+5. EVERY U3 PLANT named in the U3 bullet, each as a compile-time define `PROTO_PLANT_<NAME>` so the coordinator can build one binary per plant: D1 on `use_kind`; K-vmspan dropped; K-vmspan's walker term dropped; `kit_pos_exit` returning STAY; routed-only slot dropped AND arm uses dropped; arm `peek` use dropped; per-scope key not consulted; entry guard dropped; miss written `n`; `end_back` ignored; `n - end_back - c` before the guard; `n` = `lim_ + 1` (pcrec side). Name the define for each in NOTES.md.
+6. SEPARATELY, under `#ifdef PROTO_U4_WINDOW_STOP` (OFF in the default build): U4's PAIR narrowing as the text states it ("PAIR's NARROWING (F29)": a new stop fact `SF_WINDOW_STOP` set by `fd_find` when the asker states a stop, PAIR's facts gain it, nofact `SF_REVERSE`), with NO U4 renderers. The coordinator will build it as a second binary and sweep it against BASE.
+
+## Deliverables
+- `$R/tproto/build/pcrec` and `build/pcrec-harness` built (default: no plant defines) from your edits.
+- `$R/tproto_notes/u3_text.patch`: `diff -ruN` of your edited source files vs `$R/base` (exclude build/).
+- `$R/tproto_notes/NOTES.md`, written INCREMENTALLY (create it first): `## Status`; `## Open choices (OC-n)`: each a text sentence (quote it with its section) the code could not follow literally or that left a choice, what you chose, and why; `## Plants` (define -> what it changes); `## Smoke` (at least: `build/pcrec -p rx --engine=vm -o x.c --pattern '[^\n]*x'` shows memchr in the span loop; the same with `--memfn=no-fd-scope-vmspan` is byte-identical to `$R/base/build/pcrec`'s output; one default-engine pattern unchanged); `## Skipped`.
+- SendMessage to "crit-memfn-spans-design3" ONE short line when `build/pcrec` first exists with items 1-3 (the coordinator starts sweeps then), and ONE when you finish. Time box: about 75 minutes; if you hit it, finish the build that compiles, write NOTES.md, and report what is missing.

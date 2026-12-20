@@ -149,3 +149,7 @@ VERDICT: NOT READY for a U3+ build go; U1 READY WITH LISTED TEXT FIXES (F40-F46)
 - F53 and F56 correct r259's own text: an ERRATUM is appended to r259's file in this commit.
 - U1: separable, and ready to build once F40-F46 are in its text, gated by this round's identity sweep (re-run on the build). Its build go is main's to give or to take to the owner; asked of main.
 - Lessons 1-4: ACCEPTED into the pcrec-critic skill in this commit.
+
+## ERRATUM 2 (kit manager, 2026-12-20, from r262 F76)
+
+F43's ruling rested on a false premise: that D211 DIS-3 rules WHICH cap, not WHERE it lives. DIS-3 names the home ("ONE named constant, labelled UNMEASURED, with a cited allowlist entry (not a caller-listed `limits.def` row ...)") and excludes limits.def with a reason. F43's limits.def-row fix is WITHDRAWN; DIS-3's home stands (r262 ruling).
