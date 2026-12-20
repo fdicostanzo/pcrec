@@ -74,7 +74,7 @@ static int32_t kit_tie_member_key(unsigned member_order, int byte)
 /* A member span's key under the TIE table's presence-member row. */
 static int32_t member_key(const mf_pred *p)
 {
-    return kit_tie_member_key(p->member_order, one_byte(&p->term[0]));
+    return kit_tie_member_key(p->member_order, one_byte(kit_pres_member_term(p)));
 }
 
 const uint8_t *kit_wspan_at(const void *src, unsigned j, uint8_t buf[32])
@@ -92,9 +92,67 @@ int kit_pres_run(const mf_site *s)
     return p->nalt == 1 && p->nterm == 0 ? (int)s->npspan - 1 : -1;
 }
 
-const mf_wspan *kit_pres_run_span(const mf_site *s, int run)
+mf_wspan kit_pres_run_span(const mf_site *s, int run)
 {
-    return &s->pspans[run].alts[0].spans[0];
+    kit_ctx c;
+    kit_pres_ctx(s, (unsigned)run, &c);
+    mf_wspan v = s->pspans[run].alts[0].spans[0];
+    v.start = 0;
+    v.len = (uint16_t)(v.len - c.w);
+    v.core_lo = 0;
+    v.core_len = v.len;
+    v.set += c.w;
+    if (v.table_ref) v.table_ref += c.w;
+    return v;
+}
+
+/* kit.h. `nterm` 0 is the run's layout, never a member's: read as term 0 so
+   a misdirected call reads the entry's storage, never before it. */
+const mf_term *kit_pres_member_term(const mf_pred *p)
+{
+    return &p->term[p->nterm ? p->nterm - 1 : 0];
+}
+
+/* kit.h. The context's length is the entry's layout: a member's terms
+   before its own (nterm - 1), the run's positions before 0 (-start); the
+   composer refuses both today, so every admitted entry reads w 0. Capped at
+   MF_MAX_BACK, the view's room (a longer statement is refused before any
+   reader asks). */
+void kit_pres_ctx(const mf_site *s, unsigned i, kit_ctx *out)
+{
+    const mf_pred *p = &s->pspans[i];
+    memset(out, 0, sizeof *out);
+    if ((int)i == kit_pres_run(s)) {
+        const mf_wspan *sp = &p->alts[0].spans[0];
+        unsigned w = sp->start < 0 && -(int64_t)sp->start <= sp->len ? (unsigned)-sp->start : 0;
+        out->w = w <= MF_MAX_BACK ? w : 0;
+        for (unsigned j = 0; j < out->w; j++) out->set[j] = sp->set[j];
+    } else {
+        unsigned w = p->nterm ? p->nterm - 1u : 0u;
+        out->w = w <= MF_MAX_BACK ? w : 0;
+        for (unsigned j = 0; j < out->w; j++) out->set[j] = p->term[j].set;
+    }
+}
+
+/* kit.h. pres_layout_check's own head loop, moved (R-55 LC-0): the LAST
+   verified order-0 non-run entry, of which fd_pres writes at most one. */
+int kit_pres_head(const mf_site *s, const mf_class *cls)
+{
+    int run = kit_pres_run(s), head = -1;
+    for (unsigned i = 0; i < s->npspan; i++)
+        if ((int)i != run && cls->pres[i].verify && cls->pres[i].order == 0) head = (int)i;
+    return head;
+}
+
+/* kit.h. pcrec names the landmark through `ret_pred` only under a handoff
+   (emit_dfa.c: the run part where the run is tested, else byte part 0). */
+int kit_pres_landmark(const mf_site *s, const mf_class *cls)
+{
+    if (!s->npspan || s->handoff != MF_H_ASSIGN || s->ret_pred == MF_NO_PRED ||
+        s->ret_pred >= s->npred)
+        return -1;
+    if (s->preds[s->ret_pred].fn_ref) return kit_pres_run(s);
+    return s->ret_pred == 0 ? kit_pres_head(s, cls) : -1;
 }
 
 const char *kit_run_floor(mf_art *art, const char *lo, const mf_site *s, const char *who)
@@ -258,20 +316,25 @@ void kit_pres_picks(const mf_art *art, const mf_site *s, const mf_pres_proof *pr
     if (!s->npspan) return;
     const uint32_t *rate = kit_byte_rate(art);
     int run = kit_pres_run(s);
-    const mf_wspan *rs = run >= 0 ? kit_pres_run_span(s, run) : NULL;
+    mf_wspan rv;
+    const mf_wspan *rs = NULL;
+    if (run >= 0) {
+        rv = kit_pres_run_span(s, run);
+        rs = &rv;
+    }
     kit_pick bs = KIT_PICK_NONE;
 
     /* P3: the set's pick */
     for (unsigned i = 0; i < s->npspan; i++) {
         const mf_pred *p = &s->pspans[i];
         if ((int)i == run) continue;
-        uint32_t m = kit_mass(rate, p->term[0].set, 1, KIT_MASS_SUM);
+        uint32_t m = kit_mass(rate, kit_pres_member_term(p)->set, 1, KIT_MASS_SUM);
         if (kit_pick_takes(&bs, m, T_PRES_MEMBER, member_key(p)))
             bs = (kit_pick){ (int)i, member_key(p), m };
     }
     int best = bs.pos;
     out->set_pick = (int16_t)best;
-    int q = best >= 0 ? one_byte(&s->pspans[best].term[0]) : -1;
+    int q = best >= 0 ? one_byte(kit_pres_member_term(&s->pspans[best])) : -1;
 
     /* the run's scan, the run decision's (the scan is every mode's member:
        the stretch alone reads the route). `rsc`: a run WITH a scan; a run
@@ -289,7 +352,8 @@ void kit_pres_picks(const mf_art *art, const mf_site *s, const mf_pres_proof *pr
 
     /* P4: set-leads, the set's pick against the run's scan member */
     if (rsc && q >= 0)
-        out->set_leads = kit_mass(rate, s->pspans[best].term[0].set, 1, KIT_MASS_SUM) < scan_mass;
+        out->set_leads = kit_mass(rate, kit_pres_member_term(&s->pspans[best])->set, 1,
+                                  KIT_MASS_SUM) < scan_mass;
 
     /* P2 (G1): the proof against the leading check (an exact scan position's
        byte, else the set's pick); a run with no scan is RUN-LESS here (the
@@ -320,7 +384,8 @@ void kit_pres_picks(const mf_art *art, const mf_site *s, const mf_pres_proof *pr
         unsigned long long h = 1000000u, m = 1000000u;
         unsigned long long k = s->head_max > 0 ? (unsigned long long)s->head_max : 0;
         if (!rs || !ext->ver_len) { /* the set's pick alone (none picked: the empty set, 0) */
-            h = q >= 0 ? kit_mass(rate, s->pspans[best].term[0].set, 1, KIT_MASS_CAP) : 0;
+            h = q >= 0 ? kit_mass(rate, kit_pres_member_term(&s->pspans[best])->set, 1,
+                                 KIT_MASS_CAP) : 0;
         } else {
             for (unsigned j = ext->ver_lo; j < (unsigned)ext->ver_lo + ext->ver_len; j++)
                 h = (h * kit_mass(rate, rs->set[j], 1, KIT_MASS_CAP) + 999999u) / 1000000u;

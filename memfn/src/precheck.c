@@ -244,7 +244,10 @@ static void run_comment(const mf_hooks *h, const mf_pred *p, uint32_t i,
 }
 
 /* Each FUNC part, in predicate order: its run compare's helpers, pcrec's
- * file-scope note for it, its comment, its function. The names are kept on
+ * file-scope note for it, its comment, its function. The function's DECIDE
+ * half runs before the comment and writes no byte, its RENDER half after it
+ * (R-55 LC-0, landctx_design.md rev 3.1: the comment is a reader of the
+ * decision, never ahead of its writer). The names are kept on
  * the record for the use. (R-30's implied part and led compare retired at
  * R-38 K38-2: the host states one run part.) */
 static int precheck_define(mf_art *art, uint32_t handle, const mf_hooks *h,
@@ -269,9 +272,11 @@ static int precheck_define(mf_art *art, uint32_t handle, const mf_hooks *h,
         if (run_cmp_prepare(art, p, o)) return -1;
         if (h->note) h->note(h->u, o, i);
         int run = kit_pres_run(s);
+        fn_plan pl;
+        if (ofs_fn_decide(art, handle, s, h, p, r->fns[i], o, &pl)) return -1;
         run_comment(h, p, i, part++ > 0,
-                    run >= 0 ? kit_pres_run_span(s, run)->len : p->term[0].run_len, o);
-        if (ofs_fn_define(art, handle, h, p, r->fns[i], o)) return -1;
+                    run >= 0 ? kit_pres_run_span(s, run).len : p->term[0].run_len, o);
+        if (ofs_fn_render(art, h, p, r->fns[i], &pl, o)) return -1;
     }
     return 0;
 }

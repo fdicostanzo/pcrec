@@ -1,0 +1,30 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+[ORACLE-LINK] libpcre2 resolved: 10.48 (via pkg-config; tests/lib/resolve_pcre2.sh)
+== pcrec sabotage detection matrix (MECH-1) ==
+tree SHA measured: e3bb6e1a0723791c8423188873b5591d7b4e4966
+scratch root: /var/tmp/pcrec-claude/scratch/lc0/mech
+
+reach reference: clean tree built at e3bb6e1a0723791c8423188873b5591d7b4e4966 (/var/tmp/pcrec-claude/scratch/lc0/mech/_clean/tree)
+
+-- running S4650_pctx_head_is_landmark.sh --
+S4650-pctx-head-is-landmark	memfn/src/compose.c	pres_layout_check takes its HEAD from kit_pres_landmark (the entry ret_pred names) instead of kit_pres_head (part 0's entry): ON_MISS member heads, lead + tested-run sites and the pure run landmark are refused at mf_define	harness	pop:tests/litscan/spanarms.rxt:/^pattern \(\?<=item \)done$/=2(want>=2),reach:ok(2/2),corpus:2660fail/533pass	DETECTED
+-- running S4651_pctx_split_order.sh --
+S4651-pctx-split-order	memfn/src/precheck.c	precheck_define renders the FUNC (ofs_fn_render) before run_comment, so the -fcomments NECESSARY-RUN comment follows the function it describes (shape (ii) of r253 PFX-1)	harness	reach:ok(2/2),corpus:0fail/3193pass	UNDETECTED (EXPECTED -- see this row's SAB_DOC_FIGURE for what would close it)
+-- running S691_fn_unrouted.sh --
+S691-fn-unrouted	memfn/src/ofsskip.c	the seam renders the offset-skip function's loop under <fn> itself and writes no selector, the pre-R4e'.0b shape (D155 item 6 undone)	memfnstamps memfnarms	reach:ok(1/1),memfnstamps:42fail/32pass,memfnarms:16fail/382pass	DETECTED
+-- running S692_fn_body_holds_if.sh --
+S692-fn-body-holds-if	memfn/src/ofsskip.c	the seam writes an #if/#endif pair at the top of <fn>__body, a conditional directive in a function that does work (D155 addendum 1)	memfnstamps memfnarms	reach:ok(1/1),memfnstamps:42fail/32pass,memfnarms:16fail/382pass	DETECTED
+-- running S695_fn_helper_below_selector.sh --
+S695-fn-helper-below-selector	memfn/src/ofsskip.c	the seam writes the selector <fn> above its helper <fn>__body, so the selector calls an undeclared function	memfnstamps memfnarms	reach:ok(1/1),memfnstamps:42fail/32pass,memfnarms:16fail/382pass	DETECTED
+
+== detection matrix ==
+id                             file                  edit                                                                                                                                                                                                                            suites run             results                                                                                                        verdict
+S4650-pctx-head-is-landmark    memfn/src/compose.c   pres_layout_check takes its HEAD from kit_pres_landmark (the entry ret_pred names) instead of kit_pres_head (part 0's entry): ON_MISS member heads, lead + tested-run sites and the pure run landmark are refused at mf_define  harness                pop:tests/litscan/spanarms.rxt:/^pattern \(\?<=item \)done$/=2(want>=2),reach:ok(2/2),corpus:2660fail/533pass  DETECTED
+S4651-pctx-split-order         memfn/src/precheck.c  precheck_define renders the FUNC (ofs_fn_render) before run_comment, so the -fcomments NECESSARY-RUN comment follows the function it describes (shape (ii) of r253 PFX-1)                                                       harness                reach:ok(2/2),corpus:0fail/3193pass                                                                            UNDETECTED (EXPECTED -- see this row's SAB_DOC_FIGURE for what would close it)
+S691-fn-unrouted               memfn/src/ofsskip.c   the seam renders the offset-skip function's loop under <fn> itself and writes no selector, the pre-R4e'.0b shape (D155 item 6 undone)                                                                                           memfnstamps memfnarms  reach:ok(1/1),memfnstamps:42fail/32pass,memfnarms:16fail/382pass                                               DETECTED
+S692-fn-body-holds-if          memfn/src/ofsskip.c   the seam writes an #if/#endif pair at the top of <fn>__body, a conditional directive in a function that does work (D155 addendum 1)                                                                                             memfnstamps memfnarms  reach:ok(1/1),memfnstamps:42fail/32pass,memfnarms:16fail/382pass                                               DETECTED
+S695-fn-helper-below-selector  memfn/src/ofsskip.c   the seam writes the selector <fn> above its helper <fn>__body, so the selector calls an undeclared function                                                                                                                     memfnstamps memfnarms  reach:ok(1/1),memfnstamps:42fail/32pass,memfnarms:16fail/382pass                                               DETECTED
+
+
+== mech run COMPLETE: 5 rows (unexpected: 0, undetected: 1, unreached: 0, anomalies: 0, oracle-skipped: 0, git-skipped: 0, retired-skipped: 0, other-family-skipped: 0) at e3bb6e1a0723791c8423188873b5591d7b4e4966 ==
+mech rc=0

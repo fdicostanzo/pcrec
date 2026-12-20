@@ -22,12 +22,12 @@ SAB_BEFORE='            memset(out, 0, sizeof *out);    /* On -1 *out is zeroed 
 SAB_AFTER='            memset(out, 0, sizeof *out);    /* On -1 *out is zeroed (memfn.h) */
             return -1;
         }   /* SABOTAGE S3064 */
-        { int r_ = kit_pres_run(s); if (r_ >= 0 && out->pres[r_].verify && out->run.ver_len && out->run.ver_lo + out->run.ver_len < kit_pres_run_span(s, r_)->len) out->run.ver_len++; }
+        { int r_ = kit_pres_run(s); if (r_ >= 0 && out->pres[r_].verify && out->run.ver_len && out->run.ver_lo + out->run.ver_len < kit_pres_run_span(s, r_).len) out->run.ver_len++; }
         return 0;'
 SAB_FILE2="memfn/src/compose.c"
 SAB_COUNT2=1
 SAB_BEFORE2='            return kit_fail(art, "mf_define: the presence decision refuses this site: %s", pw);'
 SAB_AFTER2='            return kit_fail(art, "mf_define: the presence decision refuses this site: %s", pw);
-        { int r_ = kit_pres_run(s); if (r_ >= 0 && r->cls.pres[r_].verify && r->cls.run.ver_len && r->cls.run.ver_lo + r->cls.run.ver_len < kit_pres_run_span(s, r_)->len) r->cls.run.ver_len++; }   /* SABOTAGE S3064 */'
+        { int r_ = kit_pres_run(s); if (r_ >= 0 && r->cls.pres[r_].verify && r->cls.run.ver_len && r->cls.run.ver_lo + r->cls.run.ver_len < kit_pres_run_span(s, r_).len) r->cls.run.ver_len++; }   /* SABOTAGE S3064 */'
 SAB_REACH='TMPDIR="$REACH_TMP" bash "$TREE/memfn/tests/run_g2_pres.sh" --reach'
 SAB_REACH_EXPECT="REACH-G2P-REPLY-ROOM"

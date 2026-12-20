@@ -201,6 +201,15 @@ else
     ok "attempt-loop reach floor: $vmreached >= $VM_ATTEMPT_FLOOR"
 fi
 
+# [R-55 LC-0, r255 F4] THE NECESSARY-RUN COMMENT'S ORDER (mech row S4651): in
+# the -fcomments artifact it precedes rx_reqrun__body. The kit's own script
+# (memfn/tests/check_run_comment_order.sh) holds the check; this arm hosts it.
+if PCREC="$pcrec" TMPDIR="$work" bash "$root/memfn/tests/check_run_comment_order.sh" "$root" >"$work/order.log" 2>&1; then
+    ok "the necessary-run comment precedes its function ($(grep -m1 '^order witnesses reached' "$work/order.log"))"
+else
+    bad "the necessary-run comment's order check failed: $(grep -m3 '^FAIL' "$work/order.log" | tr '\n' ' ')"
+fi
+
 echo "checks passed: $passed"
 echo "checks failed: $failed"
 [ "$failed" -eq 0 ]

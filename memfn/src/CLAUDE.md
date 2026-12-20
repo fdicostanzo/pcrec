@@ -12,7 +12,7 @@ Editing here: read ../NOTES.md first ("memfn/src: CLAUDE.md before the D209 resh
 - `kit_pos.c` — the position questions: the set family `kit_pos_*`, `kit_mass`, `kit_run_member`, `kit_run_set`/`kit_run_at`.
 - `kit_pick.c` — the TIE table `wf_ties` and its searchers: `kit_pick_takes`, `kit_tie_exchanges`, `kit_tie_reseeds`.
 - `generic.c` — the generic scalar row: plain byte loop for every vocabulary site; last row of every table.
-- `ofsskip.c` — offset-skip arm: `fn_rows[]` BODY and PREFIX slots, `ofs_fn_define`, `ofs_pair_text`.
+- `ofsskip.c` — offset-skip arm: `fn_rows[]` BODY and PREFIX slots, `ofs_fn_define` (= `ofs_fn_decide` + `ofs_fn_render`), `ofs_pair_text`.
 - `vrun.c` — fused run-scan SIMD rows `vrun-w16`/`vrun-w32`; the inline one-member finder `fn-mfind`/`mfind-w16`/`-w32`.
 - `vany.c` — STANDALONE kernel, NOT ROUTED: `mf_kernel_find_any`, find any of 2-3 bytes.
 - `levels.def` — the ISA levels' facts (`MF_LEVEL`).
@@ -32,7 +32,7 @@ Editing here: read ../NOTES.md first ("memfn/src: CLAUDE.md before the D209 resh
 - `options.def` — option registry `MF_OPT(...)`, one table for `--list-axes` and `--memfn=`.
 - `options.c` — `mf_options`, `mf_opts_check`, `kit_opt_denied` (`no-<name>`).
 - `finder.c` — the finder table (`fd_rows[]`, `fd_decide`, `fd_find` (T-FIND, one walk), `mf_finder_rows`).
-- `presence.c` — KW-8 ports `mf_pres_ports` / `kit_pres_picks`; THE RUN DECISION `kit_run_decide`; `kit_byte_rate`.
+- `presence.c` — KW-8 ports `mf_pres_ports` / `kit_pres_picks`; the entries' accessors `kit_pres_*` (R-55 LC-0); THE RUN DECISION `kit_run_decide`; `kit_byte_rate`.
 - `formhash.c` — `mf_form_hash[_text]` (R-MS3): the ENTRY TABLE of form hashes.
 - `plan_cost.def` — the window family's cost table `MF_COST(name, value, unit, provenance, box, basis)`.
 - `window.h` — the window family's private header (window_*.c only): shared types, row vocabulary, crossing names, the two arms.

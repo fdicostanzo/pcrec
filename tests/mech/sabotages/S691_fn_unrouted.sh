@@ -22,6 +22,8 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 # Re-aimed by lane r13 (R-13, 2026-10-09): its anchor moved with the R4e' batch 1 seam
 # (kit_walk's per-row step / fn_rows[]'s decl column / the seam's level blocks); same intent.
-SAB_BEFORE='    if (fn_head(art, h, p, x.body_fn, o) || body->render(art, h, &x, o)) return -1;'
-SAB_AFTER='    if (fn_head(art, h, p, fn, o) || body->render(art, h, &x, o)) return -1;   /* SABOTAGE S691 */
+# Re-aimed by lane lc0 (R-55 LC-0, review r254 FIXIND-4, 2026-12-19): fn_define split into
+# ofs_fn_decide/ofs_fn_render; the anchor is the RENDER half's first sink write; same intent.
+SAB_BEFORE='    if (fn_head(art, h, p, x->body_fn, o) || body->render(art, h, x, o)) return -1;'
+SAB_AFTER='    if (fn_head(art, h, p, fn, o) || body->render(art, h, x, o)) return -1;   /* SABOTAGE S691 */
     return 0;'
