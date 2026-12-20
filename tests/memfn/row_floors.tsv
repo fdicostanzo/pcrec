@@ -84,6 +84,12 @@
 # tests/memfn/row_map.tsv) is PLACEHOLDER in both columns until the next N2
 # census and a G2 rows run measure it (no number invented).
 #
+# The landmark-context table's rows (table `pc`, R-55 LC-1b, lane lc1b): reach
+# `pending-site:[FLIP-LOSSES]-unit-4` (rows.tsv), so pcrec_floor `-` (pcrec states
+# no context; the corpus trace holds no `table=pc` record). g2_floor PLACEHOLDER:
+# run_g2.sh's rows tier asks no `pc`; G2's pctx family (run_g2_pctx.sh) floors
+# its PC1/PC2 reach itself.
+#
 # table	row	pcrec_floor	g2_floor
 arms	ofsskip	50493	20190
 arms	precheck	253352	2061
@@ -121,3 +127,5 @@ fd	PD	-	PLACEHOLDER
 fd	P3	218956	PLACEHOLDER
 fd	P4	3994	PLACEHOLDER
 fd	P9	2982	PLACEHOLDER
+pc	PC1	-	PLACEHOLDER
+pc	PC2	-	PLACEHOLDER

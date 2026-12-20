@@ -307,7 +307,7 @@ def fd_records(err):
     its pre-table arm would (zero movers, §1.6), so the artifact cannot tell it
     apart, and the record is its observation."""
     return "\n".join(ln for ln in err.decode("utf-8", "replace").splitlines()
-                     if ln.startswith(("MFTRACE FD ", "MFTRACE FDROUTE ")))
+                     if ln.startswith(("MFTRACE FD ", "MFTRACE FDROUTE ", "MFTRACE PCTX ")))
 
 
 class Art:
@@ -902,7 +902,9 @@ def main():
             if art is None:
                 continue
             arts.append(art)
-            has, chose = sig in (art.fdtext if t == "fd" else art.text), key in art.chosen
+            # a `pc` row's observation is its PCTX record (R-55 LC-1b): PC2 is, by
+            # definition, the text of a site stating no context
+            has, chose = sig in (art.fdtext if t in ("fd", "pc") else art.text), key in art.chosen
             if has == want and chose == want:
                 ok()
             else:
@@ -942,7 +944,7 @@ def main():
         if c[0] == "fd" and c[3] == "-":
             continue
         for art in arts:
-            if sig in (art.fdtext if c[0] == "fd" else art.text) and key not in art.chosen:
+            if sig in (art.fdtext if c[0] in ("fd", "pc") else art.text) and key not in art.chosen:
                 bad("signature of %s/%s appears in %s, where the trace did not choose it"
                     % (key[0], key[1], art.label))
             else:
