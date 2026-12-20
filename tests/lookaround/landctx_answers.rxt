@@ -211,40 +211,81 @@ mg "done item done done item done" 2
 
 # r258 F1: 48 nested levels left of the member (the stack holds 48).
 pattern (?n)[\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]())))))))))))))))))))))))))))))))))))))))))))))))\xff
-features lookaround
+features lookaround,modifiers
 m "zz\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\xff zz" 2 51
 n "zz\xff"
 
 # r258 F1: 49 nested levels left of the member (the stack holds 48).
 pattern (?n)[\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]()))))))))))))))))))))))))))))))))))))))))))))))))\xff
-features lookaround
+features lookaround,modifiers
 m "zz\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xff zz" 2 52
 n "zz\xff"
 
 # r258 F1: 55 nested levels left of the member (the stack holds 48).
 pattern (?n)[\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]()))))))))))))))))))))))))))))))))))))))))))))))))))))))\xff
-features lookaround
+features lookaround,modifiers
 m "zz\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xff zz" 2 58
 n "zz\xff"
 
 # r258 F1: the 49-level nest, the VM route.
 pattern (?n)[\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]([\x60-\xf0]([\x00-\x90]()))))))))))))))))))))))))))))))))))))))))))))))))\xff
-features lookaround
+features lookaround,modifiers
 engine vm
 m "zz\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xa0\x01\xff zz" 2 52
 
 # r258 F1: 50 nested levels, a variable piece nearest the run.
 pattern (?n)([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([a-p]([a-p]([a-p]([a-p]([a-p]([a-p]([a-p]([a-p]([a-p]([a-p][^Q]*))))))))))))))))))))))))))))))))))))))))))))))))))QXZJKqxzjk
-features lookaround
+features lookaround,modifiers
 m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeQXZJKqxzjk" 0 60
 m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeezzQXZJKqxzjk" 0 62
 m "zzaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeezQXZJKqxzjkzz" 0 63
 
 # r258 F1: 50 nested levels, a variable piece nearest the run (the VM route).
 pattern (?n)([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([^Q]([a-p]([a-p]([a-p]([a-p]([a-p]([a-p]([a-p]([a-p]([a-p]([a-p][^Q]*))))))))))))))))))))))))))))))))))))))))))))))))))QXZJKqxzjk
-features lookaround
+features lookaround,modifiers
 engine vm
 m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeQXZJKqxzjk" 0 60
 m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeezzQXZJKqxzjk" 0 62
 m "zzaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeezQXZJKqxzjkzz" 0 63
+
+# r258 F6: an unbounded piece between the lookbehind and the entry ends the map.
+pattern (?<=ab)x*dq
+features lookaround
+m "abxdq" 2 5
+m "abdq" 2 4
+n "xdq"
+m "abxxdq" 2 6
+
+# r258 F6: a backreference is a wall (lc-wall-read-through).
+pattern (ab)(?i:\1)dq
+features lookaround,backrefs,modifiers
+m "abaBdq" 0 6
+g 1 0 2
+m "ababdq" 0 6
+g 1 0 2
+n "abdq"
+
+# r258 F6: a negative lookbehind constrains nothing on its own alignment.
+pattern (?<=ab)d|(?<!x)yd
+features lookaround
+m "abd" 2 3
+m "yd" 0 2
+n "d"
+n "xyd"
+
+# r258 F6: a lookahead is read through at width 0.
+pattern (?=[ab])bd|q(?=[ab])bd
+features lookaround
+m "bd" 0 2
+m "qbd" 0 3
+n "ad"
+m "xbd" 1 3
+
+# r258 F6: a lookbehind of varying width is not described.
+pattern (?<=ab{1,2})c
+features lookaround
+m "abc" 2 3
+m "abbc" 3 4
+n "ac"
+n "bbc"
 

@@ -27,7 +27,7 @@ check() {   # $1 fixture file; prints "<fact>\t<ok|bad>\t<message>" per row
 }
 check "$FIX" > "$T/out"
 while IFS=$'\t' read -r f r m; do [ "$r" = bad ] && { echo "FAIL: $m"; fail=1; }; done < "$T/out"
-for f in lookbehind_descs:20 landmark_ctx:16; do
+for f in lookbehind_descs:30 landmark_ctx:22; do   # each floor IS its population (r258 F9)
     n="$(awk -F'\t' -v f="${f%%:*}" '$1 == f && $2 == "ok"' "$T/out" | wc -l | tr -d ' ')"
     if [ "$n" -lt "${f##*:}" ]; then echo "FAIL: ${f%%:*}: $n passing rows, floor ${f##*:}"; fail=1; fi
     echo "${f%%:*}: $n rows passed"

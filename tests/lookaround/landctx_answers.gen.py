@@ -59,12 +59,26 @@ def _nest(n):
 def _nest_subj(n):
     return b'zz' + bytes(1 if i % 2 == 0 else 0xa0 for i in range(n)) + b'\xff zz'
 for _n in (48, 49, 55):
-    BLOCKS.append(dict(c='r258 F1: %d nested levels left of the member (the stack holds 48).' % _n, p=_nest(_n), f=F,
+    BLOCKS.append(dict(c='r258 F1: %d nested levels left of the member (the stack holds 48).' % _n, p=_nest(_n), f=F + ',modifiers',
                        s=[_nest_subj(_n), b'zz\xff'] ))
-BLOCKS.append(dict(c='r258 F1: the 49-level nest, the VM route.', p=_nest(49), f=F, eng='vm', s=[_nest_subj(49)]))
+BLOCKS.append(dict(c='r258 F1: the 49-level nest, the VM route.', p=_nest(49), f=F + ',modifiers', eng='vm', s=[_nest_subj(49)]))
 _deep = '(?n)' + '([^Q]' * 40 + '([a-p]' * 10 + '[^Q]*' + ')' * 50 + 'QXZJKqxzjk'
 for _eng in (None, 'vm'):
     BLOCKS.append(dict(c='r258 F1: 50 nested levels, a variable piece nearest the run' + (' (the VM route).' if _eng else '.'),
-                       p=_deep, f=F, **({'eng': _eng} if _eng else {}),
+                       p=_deep, f=F + ',modifiers', **({'eng': _eng} if _eng else {}),
                        s=['a' * 40 + 'e' * 10 + 'QXZJKqxzjk', 'a' * 40 + 'e' * 10 + 'zzQXZJKqxzjk',
                           'zz' + 'a' * 40 + 'e' * 10 + 'zQXZJKqxzjkzz']))
+
+# review r258 F6: the design's answer witnesses no corpus file held (each the
+# subject of an answer-red sabotage row; "Answer witnesses" lands its subject
+# as a .rxt row where the corpus lacks one).
+BLOCKS += [
+ dict(c='r258 F6: an unbounded piece between the lookbehind and the entry ends the map.', p='(?<=ab)x*dq', f=F,
+      s=['abxdq', 'abdq', 'xdq', 'abxxdq']),
+ dict(c='r258 F6: a backreference is a wall (lc-wall-read-through).', p=r'(ab)(?i:\1)dq', f=F + ',backrefs,modifiers',
+      s=['abaBdq', 'ababdq', 'abdq']),
+ dict(c='r258 F6: a negative lookbehind constrains nothing on its own alignment.', p='(?<=ab)d|(?<!x)yd', f=F,
+      s=['abd', 'yd', 'd', 'xyd']),
+ dict(c='r258 F6: a lookahead is read through at width 0.', p='(?=[ab])bd|q(?=[ab])bd', f=F, s=['bd', 'qbd', 'ad', 'xbd']),
+ dict(c='r258 F6: a lookbehind of varying width is not described.', p='(?<=ab{1,2})c', f=F, s=['abc', 'abbc', 'ac', 'bbc']),
+]

@@ -205,12 +205,17 @@ typedef struct {
 
 /* [FLIP-LOSSES] unit 4 THE LOOKBEHIND DESCRIPTIONS (src/facts/landctx.c;
  * flipcand_design.md H1 "THE LOOKBEHIND DESCRIPTIONS AND RM-7" (2)): one item
- * per POSITIVE lookbehind, in pre-order. PLACEMENT: unplaced under a negative
- * lookaround (any depth), else under a zero-admitting repeat, else placed
- * with its BRANCH PATH (the enclosing alternations' whole-tree pre-order key
- * and branch, both from 1, outermost first). A placed item states its body's
- * width groups (`desc`, `dwhy` LBD_DESCRIBED) or why none. */
-typedef enum { LB_PLACED, LB_UNDER_NEGATIVE, LB_UNDER_OPTIONAL } LbPlace;
+ * per POSITIVE lookbehind, in pre-order. PLACEMENT, first match: unplaced
+ * under a negative lookaround (any depth); under a zero-admitting repeat;
+ * and the two STAGED (b)1 omissions (review r258 F2; placing them is
+ * [LC-PLACE-STAGED]): inside another lookaround's body, and under a repeat
+ * of varying copy count whose body is width 0; else placed with its BRANCH
+ * PATH (the enclosing alternations' whole-tree pre-order key and branch, both
+ * from 1, outermost first). A placed item states its body's width groups
+ * (`desc`, `dwhy` LBD_DESCRIBED) or why none. */
+typedef enum {
+    LB_PLACED, LB_UNDER_NEGATIVE, LB_UNDER_OPTIONAL, LB_IN_LOOKAROUND, LB_ZERO_WIDTH_REPEAT
+} LbPlace;
 enum { LBD_DESCRIBED, LBD_NOT_FIXED, LBD_OVER, LBD_NOT_ONE_BYTE };
 typedef struct { int alt, branch; } LbPathStep;
 typedef struct {

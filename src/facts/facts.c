@@ -962,7 +962,8 @@ static const char *pf_render_lbdescs(Ctx *cx, const LbDescs *d)
 {
     static const char *const place[] = {
         [LB_PLACED] = "", [LB_UNDER_NEGATIVE] = "under-negative",
-        [LB_UNDER_OPTIONAL] = "under-optional" };
+        [LB_UNDER_OPTIONAL] = "under-optional", [LB_IN_LOOKAROUND] = "in-lookaround",
+        [LB_ZERO_WIDTH_REPEAT] = "zero-width-repeat" };
     static const char *const none[] = {
         [LBD_DESCRIBED] = "", [LBD_NOT_FIXED] = "not-fixed-width",
         [LBD_OVER] = "over-bound", [LBD_NOT_ONE_BYTE] = "not-one-byte" };

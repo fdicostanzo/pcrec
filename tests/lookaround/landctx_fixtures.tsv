@@ -10,10 +10,12 @@
 #   value   the `--emit-facts` value cell, exactly
 #   why     the `why` cell (`-` empty)
 # Spellings: facts_listing.md §4.1.2 (the two rows' value paragraphs).
-# A row marked DISAGREES below is one where the design text and desc.c's one
-# rule differ; the rule's value is pinned and the difference reported (unit 4
-# report, "Change"): the outer lookbehind of a nested pair is `zero` + `b`,
-# and desc.c's `zero` group is NOT exact, so `L1@=1:[98]` carries no `!`.
+# EXCEPTIONS to "written from the design", each by a ruling of review r258:
+# F3 (the BUILT value stands): the outer lookbehind of a nested pair is `zero`
+# + `b`, and desc.c's `zero` group is NOT exact, so `L1@=1:[98]` carries no
+# `!` (the design text, amended, now says so). F2 (today's values PINNED): the
+# design's three witnesses of (b)1's STAGED omissions (H1 "STAGED IN (b)1")
+# carry the value the build states, not the placement H1 promises.
 -	(?<=ab|xyz)c	lookbehind_descs	L1@=2:[97][98]!|3:[120][121][122]!	-
 -	(?<=ab(?:c|de))x	lookbehind_descs	L1@=3:[97][98][99]!|4:[97][98][100][101]!	-
 -	(?<=ab|cd)x	lookbehind_descs	L1@=2:[97,99][98,100]	-
@@ -24,9 +26,11 @@
 -	(?=[ab])c	lookbehind_descs	none	decline:no-lookbehind
 -	(?m)^c	lookbehind_descs	none	decline:no-lookbehind
 -	\bc	lookbehind_descs	none	decline:no-lookbehind
--	(?=(?<=ab)c)c	lookbehind_descs	L1@=2:[97][98]!	-
-# DISAGREES (design text `L1@=1:[98]!;L2@=1:[97]!`):
--	(?<=(?<=a)b)c	lookbehind_descs	L1@=1:[98];L2@=1:[97]!	-
+-	(?=(?<=ab)c)c	lookbehind_descs	L1@=unplaced:in-lookaround	-
+# r258 F3 (built value) + F2 (the nested one staged):
+-	(?<=(?<=a)b)c	lookbehind_descs	L1@=1:[98];L2@=unplaced:in-lookaround	-
+-	(?:(?<=ab))+cd	lookbehind_descs	L1@=unplaced:zero-width-repeat	-
+-	(?:(?<=ab)){2}cd	lookbehind_descs	L1@=2:[97][98]!	-
 -	(?:(?<=ab))?cd	lookbehind_descs	L1@=unplaced:under-optional	-
 -	(?:(?<=ab)){0}cd	lookbehind_descs	L1@=unplaced:under-optional	-
 -	(?!(?<=ab))cd	lookbehind_descs	L1@=unplaced:under-negative	-
@@ -66,3 +70,10 @@
 # the nearest eight, 49 levels state nothing (the overflow once dropped the item and stated level 47's bytes, +cut39)
 -	(?n)[ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]())))))))))))))))))))))))))))))))))))))))))))))))Q	landmark_ctx	81=8:[97,98]![97,98]![97,98]![97,98]![97,98]![97,98]![97,98]![97,98]!+cut40;run=not:cap	-
 -	(?n)[ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]()))))))))))))))))))))))))))))))))))))))))))))))))Q	landmark_ctx	81=empty;run=not:cap	-
+# r258 F2: the design's three witnesses of the STAGED (b)1 omissions, TODAY's values pinned (H1 promises -2 {a}, and
+# a placed `ab` for the other two; [LC-PLACE-STAGED] places them)
+-	(?=(?<=ab)c)cd	landmark_ctx	100=1:[99]!;99=empty;run=empty	-
+-	(?<=(?<=a)b)cd	landmark_ctx	100=2:[98][99]!;99=1:[98];run=1:[98]	-
+-	(?:(?<=ab))+cd	landmark_ctx	100=1:[99]!;99=empty;run=empty	-
+# r258 F6: a wall (a backreference) ends the map: H1 "WHERE A MAP ENDS" gives `(ab)(?i:\1)dq` LC EMPTY at its landing entry `d`
+-	(ab)(?i:\1)dq	landmark_ctx	113=1:[100]!;100=empty;98=1:[97]!;97=empty;run=empty	-

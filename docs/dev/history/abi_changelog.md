@@ -28,9 +28,11 @@ the bump's own commit.**
   `tuning.md` §2.43¶3c and §2.58, `registry.md` §6¶8a).** THE LANDMARK CONTEXT: pcrec states, on each pre-check
   presence entry, the bytes every match has at the eight offsets before the entry's hit (new facts
   `lookbehind_descs` and `landmark_ctx`, src/facts/landctx.c), and the memfn kit's landmark search renders its
-  context-check row (PC1: a memchr loop that skips a hit whose stated context fails). The scaffolding event is the
-  kit's run comment, which takes its PC1 form where a context is checked (landctx_design.md "TEXT FACTS"); the
-  program bytes move at those sites (161 byte / 188 utf8 corpus patterns on the default stream, 7 / 3 on the VM
+  context-check row (PC1: on a member landmark a memchr loop that skips a hit whose stated context fails; on a run
+  landmark the offset-skip run search's candidate test gains the context clause). The scaffolding event is the
+  kit's run comment, which takes its PC1 form where a context is checked (landctx_design.md "TEXT FACTS"): it is
+  emitted only under `-fcomments`, so at default flags no comment byte moves (review r258 F11 (a): the 54-mover
+  default sample moved none); the program bytes move at those sites (161 byte / 188 utf8 corpus patterns on the default stream, 7 / 3 on the VM
   stream). Under `--memfn=no-pres-ctx` every artifact is the pre-unit-4 text apart from the abi digits. No stamp,
   entry or `rx_info` member changed.
 - **`rx_info.abi` was `116` (R-48 NEON V unit N2, lane neonn2 2026-12-11; 115 -> 116,

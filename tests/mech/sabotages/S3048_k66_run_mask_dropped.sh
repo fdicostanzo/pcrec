@@ -18,7 +18,7 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='            pcrec_memfn_wpos_bits(cx, sp, w + j, run->pos[j]);'
 SAB_AFTER='            { int t_, k_; pcrec_req_cube(run->pos[j], &t_, &k_); pcrec_memfn_wpos_cube(cx, sp, w + j, (unsigned)t_, 0xFF); }   /* SABOTAGE S3048 */'
-SAB_REACH='"$PCREC" --features all -p rx --engine=vm -o "$REACH_TMP/k.c" --pattern "(x?)(?i:abcdefghijkl)\\1" && grep -q "RX_REQ_RUN \"4142434445464748494a4b4c@[0-9]*/dfdf" "$REACH_TMP/k.c" && echo REACH-K66-MASKED-RUN'
+SAB_REACH='"$PCREC" --features all -p rx --engine=vm -o "$REACH_TMP/k.c" --pattern "(x?)(?i:abcdefghijkl)\\1" && grep -q "memchr(subject + ha, 74" "$REACH_TMP/k.c" && echo REACH-K66-MASKED-RUN'
 SAB_REACH_EXPECT="REACH-K66-MASKED-RUN"
 # RE-ANCHORED 2026-11-13 (lane rps3, [RUN-POS-SET] stage 3): the run presence span states
 # each position's SET (`pcrec_memfn_wpos_bits`); the plant states its lower member exact, as before.
@@ -26,3 +26,8 @@ SAB_REACH_EXPECT="REACH-K66-MASKED-RUN"
 # the compile's `Ctx`; the plant is the same statement with `cx` added.
 # RE-ANCHORED 2026-12-20 (lane unit4, [FLIP-LOSSES] unit 4): the run's positions sit after its w stated
 # context positions (`w + j`); the plant is the same statement at the shifted index.
+# REACH RE-AIMED 2026-12-20 (lane unit4fix, review r258 F7): the REACH grepped the
+# `RX_REQ_RUN` fact stamp, which the planted writer never touches (it printed on
+# the base, the subject and the plant alike). It now greps the run part's
+# two-stream pair (`memchr(subject + ha, 74`), an emitted byte the planted
+# statement produces: present on the subject, gone under the plant.

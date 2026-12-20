@@ -10,10 +10,10 @@
  *
  * `lookbehind_descs` (PF_CORE) lists every POSITIVE lookbehind (`A_LOOK`
  * behind, not negated; an `A_CTX` whose function is the PREV row exactly) in
- * pre-order with its PLACEMENT (THE PLACEMENT RULE: unplaced under a
- * negative lookaround or a zero-admitting repeat, else placed with its
- * branch path) and, where placed, its body's width groups. It reads no fact,
- * no option and no walk parameter.
+ * pre-order with its PLACEMENT (THE PLACEMENT RULE: unplaced under a negative
+ * lookaround or a zero-admitting repeat; unplaced as one of (b)1's two STAGED
+ * omissions, below; else placed with its branch path) and, where placed, its
+ * body's width groups. It reads no fact, no option and no walk parameter.
  *
  * `landmark_ctx` (PF_DERIVED) states, per presence entry (each necessary
  * member byte and the run), the context bytes every match has before the
@@ -22,11 +22,13 @@
  * the placed lookbehinds' groups, read at offsets -1..-PCREC_LC_MAX_BACK.
  * UNIT (b)1's limits, each a SOUND omission (a position not placed
  * constrains nothing): an entry with a GAP alignment (a bounded
- * variable-width piece with something placed beyond it) is not stated; a
- * lookbehind nested in another lookaround's body is not placed; a
- * lookbehind inside a repeat whose copy count the alignment does not fix is
- * not placed; material right of the entry is read only for the lookbehinds
- * it places (its consumed bytes never narrow an alignment).
+ * variable-width piece with something placed beyond it) is not stated (the
+ * design's (b)1/(b)2 split); and the STAGED omissions (flipcand_design.md H1
+ * "STAGED IN (b)1", review r258 F2; placing them is [LC-PLACE-STAGED]): a
+ * lookbehind nested in another lookaround's body is not placed, nor one in a
+ * width-0 body under a copy count the alignment does not fix (the fact lists
+ * both `unplaced`), and material right of the entry is read only for the
+ * lookbehinds it places (its consumed bytes never narrow an alignment).
  *
  * Walks: spines are iterated (`pcrec_spine_flatten`/`PCREC_SPINE_EACH`) and
  * recursion is one frame per nesting level holding pointers ([DD-10]). */
@@ -231,8 +233,13 @@ static PdDesc lb_ctx_desc(LbWalk *w, const Ast *a, unsigned char *why)
     return pcrec_pd_pos(w->m->cx, s);
 }
 
+/* The placement state a walk carries down: how many enclosing negative
+ * lookarounds, zero-admitting repeats, lookaround bodies and width-0-body
+ * repeats of varying count stand over the node. */
+typedef struct { int neg, opt, look, zrep; } LbAt;
+
 /* Lists lookbehind `a` (its placement, path and, where placed, description). */
-static void lb_record(LbWalk *w, const Ast *a, int neg, int opt, const LbStep *path)
+static void lb_record(LbWalk *w, const Ast *a, LbAt at, const LbStep *path)
 {
     Ctx *cx = w->m->cx;
     if (w->out.n == w->cap) {
@@ -245,7 +252,8 @@ static void lb_record(LbWalk *w, const Ast *a, int neg, int opt, const LbStep *p
     LbItem *it = (LbItem *)&w->out.it[w->out.n++];
     memset(it, 0, sizeof *it);
     it->node = a;
-    it->place = neg ? LB_UNDER_NEGATIVE : opt ? LB_UNDER_OPTIONAL : LB_PLACED;
+    it->place = at.neg ? LB_UNDER_NEGATIVE : at.opt ? LB_UNDER_OPTIONAL
+              : at.look ? LB_IN_LOOKAROUND : at.zrep ? LB_ZERO_WIDTH_REPEAT : LB_PLACED;
     it->desc = pcrec_pd_none();
     it->npath = path ? path->depth : 0;
     if (it->npath) {
@@ -266,17 +274,33 @@ static void lb_record(LbWalk *w, const Ast *a, int neg, int opt, const LbStep *p
         w->out.maxw = it->desc.g[it->desc.ng - 1].w;
 }
 
+/* Is `a`'s description width 0 in every group (a body whose copies share one
+ * cursor)? */
+static bool lb_width0(LcMemo *m, const Ast *a)
+{
+    PdDesc d = lc_desc(m, a);
+    if (d.ng < 1) return false;
+    for (int i = 0; i < d.ng; i++)
+        if (d.g[i].w) return false;
+    return true;
+}
+
 /* The pre-order walk: lookbehinds listed outer first, the placement state
- * (negation depth, optional depth, branch path) carried down. */
-static PCREC_OWN_FRAME void lb_walk(LbWalk *w, const Ast *a, int neg, int opt,
-                                    const LbStep *path)
+ * (`LbAt`, the branch path) carried down. LC reaches a lookbehind only on an
+ * alignment's line, so the fact states placed only what a line can meet:
+ * never one inside a lookaround body (LC reads a lookaround as width 0), nor
+ * one in a width-0 body under a count the alignment does not fix (LC reads
+ * such copies as one described piece); both are (b)1's STAGED omissions
+ * (flipcand_design.md H1, review r258 F2), sound (a context not stated
+ * constrains nothing). */
+static PCREC_OWN_FRAME void lb_walk(LbWalk *w, const Ast *a, LbAt at, const LbStep *path)
 {
     for (;;) {
         switch (a->k) {
         case A_CAT: {
             Ast **el;
             int n = pcrec_spine_flatten(w->m->cx, a, A_CAT, &el);
-            for (int i = 0; i < n; i++) lb_walk(w, el[i], neg, opt, path);
+            for (int i = 0; i < n; i++) lb_walk(w, el[i], at, path);
             return;
         }
         case A_ALT: {
@@ -285,7 +309,7 @@ static PCREC_OWN_FRAME void lb_walk(LbWalk *w, const Ast *a, int neg, int opt,
             int key = ++w->nalt;
             for (int i = 0; i < n; i++) {
                 LbStep st = { key, i + 1, path, path ? path->depth + 1 : 1 };
-                lb_walk(w, el[i], neg, opt, &st);
+                lb_walk(w, el[i], at, &st);
             }
             return;
         }
@@ -295,16 +319,18 @@ static PCREC_OWN_FRAME void lb_walk(LbWalk *w, const Ast *a, int neg, int opt,
             a = a->l;
             continue;
         case A_REP:
-            opt += a->u.rep.rmin == 0;
+            at.opt += a->u.rep.rmin == 0;
+            at.zrep += a->u.rep.rmin != a->u.rep.rmax && lb_width0(w->m, a->l);
             a = a->l;
             continue;
         case A_LOOK:
-            if (lc_is_lb(a)) lb_record(w, a, neg, opt, path);
-            neg += a->u.look.neg;
+            if (lc_is_lb(a)) lb_record(w, a, at, path);
+            at.neg += a->u.look.neg;
+            at.look++;
             a = a->l;
             continue;
         case A_CTX:
-            if (lc_is_lb(a)) lb_record(w, a, neg, opt, path);
+            if (lc_is_lb(a)) lb_record(w, a, at, path);
             return;
         case A_CLASS:
         case A_EMPTY:
@@ -325,7 +351,7 @@ LbDescs pcrec_lookbehind_descs(Ctx *cx, const Ast *root, unsigned onebyte_max)
     LcMemo m;
     lc_memo_init(&m, cx);
     LbWalk w = { &m, onebyte_max, 0, { 0, NULL, 0 }, 0 };
-    lb_walk(&w, root, 0, 0, NULL);
+    lb_walk(&w, root, (LbAt){ 0, 0, 0, 0 }, NULL);
     return w.out;
 }
 
@@ -674,7 +700,7 @@ static void lc_lookbehind(LcEnum *x, LcLine *l, int depth, const Ast *a, bool *s
     const LbItem *it = NULL;
     for (int i = 0; i < x->lb->n; i++)
         if (x->lb->it[i].node == a) { it = &x->lb->it[i]; break; }
-    if (!it || it->place != LB_PLACED || it->desc.ng < 1) return;
+    if (!it || it->place != LB_PLACED || it->desc.ng < 1) return;   /* the fact's placement */
     if (l->right) {
         /* a lookbehind right of the entry places only where it reaches left */
         if (it->desc.g[it->desc.ng - 1].w <= l->dist) return;
