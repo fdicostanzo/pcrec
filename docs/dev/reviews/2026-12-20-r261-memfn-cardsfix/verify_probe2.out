@@ -1,0 +1,73 @@
+c6_hex32   off-a64       V-N    subject:PASS | own-function:REFUSED: variants 0 and 3 of one relative layout share the 32-B phases (0,)
+     subject rel: [(-2896,), (-2644,), (-2624,)]  own rel: [(28,), (32,)]
+c6_hex32   off-a64       H64    subject:PASS | own-function:REFUSED: variants 1 and 2 of one relative layout share the 32-B phases (0,); 3 distinct built layouts of 4 variants (text_var charges sL2 / 4)
+     subject rel: [(-2896,), (-2644,), (-2624,)]  own rel: [(28,), (32,)]
+c6_hex32   off-a64       H64.b  subject:PASS | own-function:REFUSED: variants 1 and 2 of one relative layout share the 32-B phases (0,); 3 distinct built layouts of 4 variants (text_var charges sL2 / 4)
+     subject rel: [(-2896,), (-2644,), (-2624,)]  own rel: [(28,), (32,)]
+c6_hex32   off-a64       V-body subject:PASS | own-function:REFUSED: variants 0 and 3 of one relative layout share the 32-B phases (0,)
+     subject rel: [(-2896,), (-2644,), (-2624,)]  own rel: [(28,), (32,)]
+c6_hex32   on-a64        V-N    subject:PASS | own-function:PASS
+     subject rel: [(-1840, -1680), (-1600, -1452), (-1592, -1444)]  own rel: [(40, 188), (48, 196), (48, 208)]
+c6_hex32   on-a64        H64    subject:PASS | own-function:REFUSED: variants 1 and 2 of one relative layout share the 32-B phases (0,); 3 distinct built layouts of 4 variants (text_var charges sL2 / 4)
+     subject rel: [(-2896,), (-2644,), (-2624,)]  own rel: [(28,), (32,)]
+c6_hex32   on-a64        H64.b  subject:PASS | own-function:REFUSED: variants 1 and 2 of one relative layout share the 32-B phases (0,); 3 distinct built layouts of 4 variants (text_var charges sL2 / 4)
+     subject rel: [(-2896,), (-2644,), (-2624,)]  own rel: [(28,), (32,)]
+c6_hex32   on-a64        V-body subject:PASS | own-function:REFUSED: variants 0 and 3 of one relative layout share the 32-B phases (0,)
+     subject rel: [(-2896,), (-2644,), (-2624,)]  own rel: [(28,), (32,)]
+c6_hex32   on-a64-clang  V-N    subject:PASS | own-function:PASS
+     subject rel: [(60,), (64,)]  own rel: [(60,), (64,)]
+c6_hex32   on-a64-clang  H64    subject:PASS | own-function:PASS
+     subject rel: [(40,), (64,)]  own rel: [(36,), (48,)]
+c6_hex32   on-a64-clang  H64.b  subject:PASS | own-function:PASS
+     subject rel: [(40,), (64,)]  own rel: [(36,), (48,)]
+c6_hex32   on-a64-clang  V-body subject:PASS | own-function:PASS
+     subject rel: [(40,), (64,)]  own rel: [(36,), (48,)]
+c6_hexb32  off-a64       V-N    subject:PASS | own-function:PASS
+     subject rel: [(-3120, -3040), (-2848, -2780), (-2844, -2776)]  own rel: [(36, 104), (48, 116), (48, 128)]
+c6_hexb32  off-a64       H64    subject:PASS | own-function:PASS
+     subject rel: [(-3120, -3040), (-2848, -2780), (-2844, -2776)]  own rel: [(36, 104), (48, 116), (48, 128)]
+c6_hexb32  off-a64       H64.b  subject:PASS | own-function:PASS
+     subject rel: [(-3120, -3040), (-2848, -2780), (-2844, -2776)]  own rel: [(36, 104), (48, 116), (48, 128)]
+c6_hexb32  off-a64       V-body subject:PASS | own-function:PASS
+     subject rel: [(-3120, -3040), (-2848, -2780), (-2844, -2776)]  own rel: [(36, 104), (48, 116), (48, 128)]
+c6_hexb32  on-a64        V-N    subject:PASS | own-function:PASS
+     subject rel: [(-2016, -1984, -1904, -1760), (-1756, -1736, -1664, -1532), (-1740, -1720, -1648, -1516)]  own rel: [(52, 72, 144, 276), (64, 96, 176, 320)]
+c6_hexb32  on-a64        H64    subject:PASS | own-function:PASS
+     subject rel: [(-3120, -3040), (-2848, -2780), (-2844, -2776)]  own rel: [(36, 104), (48, 116), (48, 128)]
+c6_hexb32  on-a64        H64.b  subject:PASS | own-function:PASS
+     subject rel: [(-3120, -3040), (-2848, -2780), (-2844, -2776)]  own rel: [(36, 104), (48, 116), (48, 128)]
+c6_hexb32  on-a64        V-body subject:PASS | own-function:PASS
+     subject rel: [(-3120, -3040), (-2848, -2780), (-2844, -2776)]  own rel: [(36, 104), (48, 116), (48, 128)]
+c6_hexb32  on-a64-clang  V-N    subject:PASS | own-function:PASS
+     subject rel: [(72, 160), (80, 168)]  own rel: [(72, 160), (80, 168)]
+c6_hexb32  on-a64-clang  H64    subject:PASS | own-function:REFUSED: every variant shares one relative layout
+     subject rel: [(52, 140), (64, 152)]  own rel: [(48, 136)]
+c6_hexb32  on-a64-clang  H64.b  subject:PASS | own-function:REFUSED: every variant shares one relative layout
+     subject rel: [(52, 140), (64, 152)]  own rel: [(48, 136)]
+c6_hexb32  on-a64-clang  V-body subject:PASS | own-function:REFUSED: every variant shares one relative layout
+     subject rel: [(52, 140), (64, 152)]  own rel: [(48, 136)]
+c6_dig32   off-a64       V-N    subject:PASS | own-function:PASS
+     subject rel: [(-2560, -2544), (-2272, -2264), (-2264, -2256)]  own rel: [(8, 16), (16, 24), (16, 32)]
+c6_dig32   off-a64       H64    subject:PASS | own-function:PASS
+     subject rel: [(-2560, -2544), (-2272, -2264), (-2264, -2256)]  own rel: [(8, 16), (16, 24), (16, 32)]
+c6_dig32   off-a64       H64.b  subject:PASS | own-function:PASS
+     subject rel: [(-2560, -2544), (-2272, -2264), (-2264, -2256)]  own rel: [(8, 16), (16, 24), (16, 32)]
+c6_dig32   off-a64       V-body subject:PASS | own-function:PASS
+     subject rel: [(-2560, -2544), (-2272, -2264), (-2264, -2256)]  own rel: [(8, 16), (16, 24), (16, 32)]
+c6_dig32   on-a64        V-N    subject:PASS | own-function:PASS
+     subject rel: [(-1840, -1744, -1680), (-1612, -1520, -1472), (-1596, -1504, -1456)]  own rel: [(36, 128, 176), (48, 144, 208)]
+c6_dig32   on-a64        H64    subject:PASS | own-function:PASS
+     subject rel: [(-2560, -2544), (-2272, -2264), (-2264, -2256)]  own rel: [(8, 16), (16, 24), (16, 32)]
+c6_dig32   on-a64        H64.b  subject:PASS | own-function:PASS
+     subject rel: [(-2560, -2544), (-2272, -2264), (-2264, -2256)]  own rel: [(8, 16), (16, 24), (16, 32)]
+c6_dig32   on-a64        V-body subject:PASS | own-function:PASS
+     subject rel: [(-2560, -2544), (-2272, -2264), (-2264, -2256)]  own rel: [(8, 16), (16, 24), (16, 32)]
+c6_dig32   on-a64-clang  V-N    subject:PASS | own-function:PASS
+     subject rel: [(8, 44, 56), (8, 48, 60)]  own rel: [(8, 44, 56), (8, 48, 60)]
+c6_dig32   on-a64-clang  H64    subject:PASS | own-function:REFUSED: every variant shares one relative layout
+     subject rel: [(12, 20, 28), (24, 32, 40)]  own rel: [(8, 16, 24)]
+c6_dig32   on-a64-clang  H64.b  subject:PASS | own-function:REFUSED: every variant shares one relative layout
+     subject rel: [(12, 20, 28), (24, 32, 40)]  own rel: [(8, 16, 24)]
+c6_dig32   on-a64-clang  V-body subject:PASS | own-function:REFUSED: every variant shares one relative layout
+     subject rel: [(12, 20, 32), (24, 32, 44)]  own rel: [(8, 16, 28)]
+pools 36 verdict differs 13

@@ -132,7 +132,7 @@ Env: PCREC_TREE (default: this file's tree), FROZEN (the frozen tree's build dir
 the tree's build/), WIDTH_FLAG (default `--window-search-width=4095`; `none` on a tree without
 main's width option), CPU (taskset core, default 15), LAUNCHES (default 5), JOBS.
 """
-import functools, hashlib, json, math, os, random, re, resource, shutil, statistics, subprocess, sys, threading, time
+import functools, hashlib, json, math, os, random, re, resource, shutil, statistics, subprocess, sys, threading, time, types
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -153,6 +153,7 @@ GRID = [0, 1, 2, 4, 8, 16, 24, 32, 64]
 GRID_TOP = 64
 SIMD = "-fmemfn-simd=x86-64-v3"
 SIMD_A64 = "-fmemfn-simd=armv8-a"       # C6-N's SIMD switch (NEON V, neon_v.md §6.2): the Darwin / arm64 layers' flag
+X86_HOST = os.uname().machine in ("x86_64", "AMD64", "i386", "i686")   # the x86 cards' layers build and link only here (c6selftest's SKIP)
 IS_DARWIN = sys.platform == "darwin"    # the box the a64 cards (C6N, C6Ni, C6Nc) time on: the Mac (neon_v.md §6.5)
 CLANG = os.environ.get("CLANG", "clang")
 # THE LAYER TABLE (R-47 U5; review r79 F3, F13): one row per layer, every fact of a layer a DECLARED COLUMN, never read off
@@ -1151,9 +1152,9 @@ def build_cell(rundir, pat, arm, layer, v=0, retime=0):
     return exe, a
 
 
-def search_addr(exe):
-    """The address of `rxa_search` in an exe (nm), or None."""
-    r = subprocess.run(["nm", exe], capture_output=True, text=True, timeout=60)
+def search_addr(exe, run=subprocess.run):
+    """The address of `rxa_search` in an exe (nm), or None. `run`: the subprocess seam (c6selftest's argv rows)."""
+    r = run(["nm", exe], capture_output=True, text=True, timeout=60)
     for ln in r.stdout.splitlines():
         f = ln.split()
         if len(f) == 3 and f[2] in (PREFIX + "_search", "_" + PREFIX + "_search"):
@@ -1167,31 +1168,67 @@ BRANCH_RE = re.compile(r"^\s*([0-9a-f]+):\s+j[a-z]+\s+([0-9a-f]+) <")
 BRANCH_A64_RE = re.compile(r"^\s*([0-9a-f]+):\s+(?:b|b\.[a-z]+|cbn?z|tbn?z)\s+(?:[^\n]*?[ ,])?0x([0-9a-f]+) <")
 
 
-def layout_of(exe):
-    """An exe's LAYOUT as built (rev 12, r41 L9; nm + objdump, never counts): (rxa_search's address,
-    its loop heads' offsets from it: the targets of its backward branches, the hot loops). Its
-    64-B PHASES are the loop heads' absolute addresses mod 64 (the entry's when it has no loop); its
-    RELATIVE layout is the tuple of offsets."""
-    at = search_addr(exe)
-    if at is None:
-        return None
-    a64 = IS_DARWIN
-    # on arm64 the matcher may be OUT OF LINE behind a one-branch `rxa_search` (Apple clang: `b _rxa__search`), so the hot
-    # loops are read from both symbols; a loop head is the target of a backward branch inside the function holding it
-    syms = ("_%s_search,_%s__search" % (PREFIX, PREFIX)) if a64 else None
-    r = subprocess.run(["objdump", "-d", "--no-show-raw-insn",
-                        ("--disassemble-symbols=" + syms) if a64 else "--disassemble=%s_search" % PREFIX, exe],
-                       capture_output=True, text=True, timeout=120)
-    heads, start = set(), at
-    for ln in r.stdout.splitlines():
-        h = re.match(r"^([0-9a-f]+) <[^>]*>:$", ln)
+# The two functions whose loops the layout reads, in the ORDER a descriptor lists them (never address order: two variants may
+# place them either way round): the wrapper `rxa_search` and the out-of-line static body `rxa__search`.
+LAYOUT_SYMS = (PREFIX + "_search", PREFIX + "__search")
+
+
+def layout_heads(dis, a64):
+    """The hot-loop heads in an objdump listing `dis` (one or more functions), PER FUNCTION: {name: (entry address, heads)} where
+    `heads` are the targets of that function's backward branches that stay inside the function holding them (>= its entry), as
+    offsets from THAT function's own entry, never from another function's (lane cardsfix3, r261 FIDELITY-1: heads measured from the
+    wrapper `rxa_search` carried the wrapper-to-body DISTANCE, i.e. the padding of whatever the linker put between the two, so the
+    relative layout moved with code that is not the loop). `name` has the Mach-O leading underscore dropped. The listing's text
+    format is `a64`'s (Apple objdump) or x86's."""
+    funcs, name, start = {}, None, 0
+    for ln in dis.splitlines():
+        h = re.match(r"^([0-9a-f]+) <([^>]*)>:$", ln)
         if h:
-            start = int(h.group(1), 16)
+            start, name = int(h.group(1), 16), h.group(2).lstrip("_")
+            funcs[name] = (start, set())
             continue
         m = (BRANCH_A64_RE if a64 else BRANCH_RE).match(ln)
-        if m and int(m.group(2), 16) < int(m.group(1), 16) and int(m.group(2), 16) >= start:
-            heads.add(int(m.group(2), 16) - at)
-    return at, tuple(sorted(heads))
+        if name and m and int(m.group(2), 16) < int(m.group(1), 16) and int(m.group(2), 16) >= start:
+            funcs[name][1].add(int(m.group(2), 16) - start)
+    return {n: (e, tuple(sorted(hs))) for n, (e, hs) in funcs.items()}
+
+
+def layout_argv(exe, a64):
+    """The objdump command that lists BOTH symbols' functions (the defect site of lane cardsfix2: the x86 read `rxa_search`
+    alone and saw no loop in the wrapper). Mach-O symbols carry a leading underscore. GNU objdump honours `--disassemble=` given
+    twice only from binutils 2.45 (r261 FIDELITY-2: on 2.44 and earlier only the last is listed; the wrapper is a bare jump, so
+    the heads are the same either way today)."""
+    if a64:
+        return ["objdump", "-d", "--no-show-raw-insn", "--disassemble-symbols=" + ",".join("_" + s for s in LAYOUT_SYMS), exe]
+    return ["objdump", "-d", "--no-show-raw-insn"] + ["--disassemble=" + s for s in LAYOUT_SYMS] + [exe]
+
+
+def layout_of(exe, a64=None, run=subprocess.run):
+    """An exe's LAYOUT as built (rev 12, r41 L9; nm + objdump, never counts): (rxa_search's address, the per-function readings
+    ((entry address, heads relative to THAT entry) for each of LAYOUT_SYMS present, in LAYOUT_SYMS order)). Its 64-B PHASES are
+    the loop heads' absolute addresses (entry + offset) mod 64 (the functions' entries' when no function has a loop); its RELATIVE
+    layout is the tuple of per-function head offsets, never an offset across two functions.
+    The matcher may be OUT OF LINE behind a one-branch `rxa_search` (the emitted text is `return rxa__search(...)`, a static
+    function the compiler need not inline: Apple clang on arm64 does not, and neither does clang x86), so the hot loops are read
+    from BOTH symbols on every host (lane cardsfix2) and each head is measured from its own function (lane cardsfix3).
+    `a64`/`run`: the host's text format and the subprocess seam (c6selftest's argv rows)."""
+    a64 = IS_DARWIN if a64 is None else a64
+    at = search_addr(exe, run)
+    if at is None:
+        return None
+    r = run(layout_argv(exe, a64), capture_output=True, text=True, timeout=120)
+    fs = layout_heads(r.stdout, a64)
+    return at, tuple(fs[n] for n in LAYOUT_SYMS if n in fs)
+
+
+def layout_desc(at, fns):
+    """One variant's descriptor (64-B phase of each hot loop in order, the 32-B phases, relative layout) from `layout_of`'s
+    reading: the phases are the loop heads' ABSOLUTE addresses (a function's entry + the head's offset in it; the functions'
+    entries when no function has a loop), IN ORDER, never a set (two loops 32 B apart moving by 32 swap phases and keep the
+    set); the relative layout is each function's own head offsets (`()` for a function without a loop), so it never sees the
+    distance between two functions (lane cardsfix3, r261 FIDELITY-1)."""
+    pts = [e + o for e, hs in fns for o in hs] or [e for e, _h in fns] or [at]
+    return (tuple(x % 64 for x in pts), tuple(x % 32 for x in pts), tuple(hs for _e, hs in fns))
 
 
 def pool_proof(rundir, pat, arm, layer, retime=0):
@@ -1199,18 +1236,36 @@ def pool_proof(rundir, pat, arm, layer, retime=0):
     loop in offset order, the 32-B phases, relative layout)}; and the refusal text when the variants share ONE 64-B
     phase set or ONE relative layout (the pool would not move what a head's body moves), else None. `retime`: the
     re-time round's pool (C6's `time` proves its fresh pools too)."""
-    lay = {}
+    lay, ents = {}, {}
     for v in range(POOL_SIZE):
         exe, _a = build_cell(rundir, pat, arm, layer, v, retime)
         lo = layout_of(exe)
         if lo is None:
-            return lay, "%s %s %s v%d: no %s_search symbol" % (pat, arm, layer, v, PREFIX)
-        at, rel = lo
-        pts = [at + o for o in rel] or [at]
-        # per hot loop, IN ITS ORDER (never a set: two loops 32 B apart moving by 32 swap phases and keep the set)
-        lay[v] = (tuple(x % 64 for x in pts), tuple(x % 32 for x in pts), rel)
+            return lay, pool_refused_text(pat, arm, layer, retime, "v%d: no %s_search symbol in the built exe (layout_of)" % (
+                v, PREFIX), "pool_proof")
+        at, fns = lo
+        ents[v] = [e for e, _h in fns]
+        lay[v] = layout_desc(at, fns)
     why = pool_refusal(lay)
-    return lay, ("POOL REFUSED %s %s %s: %s" % (pat, arm, layer, why) if why else None)
+    if why:
+        # what the refusal was computed FROM, so a red run names its inputs (lane cardsfix2: "one 64-B phase (16,)" alone could not
+        # say whether the prelude failed to move the entry or the reader saw no loop): per variant the entry's address mod 64 and
+        # the count of hot-loop heads read
+        why += " {each function's entry mod 64 / loop heads read per variant: %s}" % ", ".join(
+            "v%d %s/%d" % (v, ",".join(str(e % 64) for e in ents[v]), sum(len(h) for h in lay[v][2])) for v in sorted(lay))
+    return lay, (pool_refused_text(pat, arm, layer, retime, why, "pool_refusal") if why else None)
+
+
+def layout_from_json(l):
+    """A manifest's layout entry ([64-B phases, 32-B phases, per-function head offsets]) back to pool_proof's descriptor."""
+    return (tuple(l[0]), tuple(l[1]), tuple(tuple(h) for h in l[2]))
+
+
+def pool_refused_text(pat, arm, layer, retime, why, rule):
+    """THE one wording of a refused pool (lane cardsfix: a refusal names the POOL, its round and the RULE that refused it, never
+    an exit code alone; `time --prepare` and `dry` both print it): `rule` the function whose clause fired."""
+    return "POOL REFUSED %s %s %s %s: %s [rule: %s]" % (pat, arm, layer, "re-time round %d" % retime if retime else "first pass",
+                                                       why, rule)
 
 
 def pool_refusal(lay):
@@ -2157,7 +2212,7 @@ def proofs_refusal(proofs, lays, pairs_of=None):
     for (pat, ly), lay in sorted(lays.items()):
         why = pool_disjoint_refusal(lay, None if pairs_of is None else pairs_of(ly))
         if why:
-            bad.append("POOL REFUSED %s %s: NOT LAYOUT-DISJOINT: %s" % (pat, ly, why))
+            bad.append("POOL REFUSED %s %s: NOT LAYOUT-DISJOINT: %s [rule: C6_DISJOINT pairs, ruling (c)]" % (pat, ly, why))
     return bad
 
 
@@ -2250,6 +2305,21 @@ def cmd_time(args):
         uninstall()
 
 
+def pool_refusal_exit_text(bad):
+    """The prepare's refusal message: the COUNT and every refused pool's own line (pool, round, rule), on stderr as well as the
+    FAIL lines on stdout (a caller that captures stdout, as c6selftest's `run_time` does, still sees which pool; lane cardsfix:
+    the notice's 'a pool was refused; no timing' named none)."""
+    return "cards: time: %d pool refusal(s); no timing:\n  %s" % (len(bad), "\n  ".join(bad))
+
+
+def failure_exit_text(what, bad, tail="no timing"):
+    """The one exit text of a failed check: `what` (the command and check), the COUNT, `tail`, and the first FAIL lines themselves
+    (at most 5), so a caller that captures stdout (c6selftest's `run_time`) or reads only the exit message still sees the cause
+    (lane cardsfix2: `dry`'s and the deny checks' exits named a generic 'failed' while the detail went to stdout alone)."""
+    return "cards: %s: %d failure(s)%s:\n  %s%s" % (what, len(bad), "; " + tail if tail else "", "\n  ".join(str(b) for b in bad[:5]),
+                                                  "\n  ... %d more" % (len(bad) - 5) if len(bad) > 5 else "")
+
+
 def c6_prepare(rundir, sel, patterns, plants):
     """`time --prepare` (r80 FIDELITY-5, ruling (b)): the job stage BEFORE the quiet wait that builds and proves
     everything `time` will run: the C6 text check, the reach build's span calls (N/A; REACH CONTROL), every pool the run can
@@ -2268,7 +2338,8 @@ def c6_prepare(rundir, sel, patterns, plants):
     if cbad:
         for b in cbad:
             print("FAIL", b)
-        raise SystemExit2("cards: time: the C6 text check failed; no timing")
+        raise SystemExit2("cards: time: the C6 text check failed on %d of %d (pattern, layer) pairs; no timing; first: %s" % (
+            len(cbad), cn, cbad[0]))
     # 2. N/A (c6_rule.md): the reach build's span calls, one UNTIMED instrumented pass per cell over the timed subject
     keys = list(dict.fromkeys((c[0], c[1], c[3], c[4]) for c in pop))
     with ThreadPoolExecutor(max_workers=jobs) as ex:
@@ -2302,7 +2373,7 @@ def c6_prepare(rundir, sel, patterns, plants):
     if bad:
         for w in bad:
             print("FAIL", w)
-        raise SystemExit2("cards: time: a pool was refused; no timing")
+        raise SystemExit2(pool_refusal_exit_text(bad))
     if PLANT:
         print("cards: time: prepare: PLANT %s NOT REFUSED: the control did not fire" % ",".join(sorted(PLANT)))
         return 1
@@ -3614,6 +3685,8 @@ def cmd_dry(args):
             "%s/%s:%s" % (p, ly, ",".join(map(str, hs))) for p, d in sorted(same.items()) for ly, hs in sorted(d.items())))
     for b in bad[:20]:
         print("FAIL", b)
+    if bad:
+        print(failure_exit_text("dry", bad, tail=""), file=sys.stderr)
     return 1 if bad else 0
 
 
@@ -3658,7 +3731,7 @@ def cmd_run(args):
         for b in dbad:
             print("FAIL", b)
         os.remove(res)
-        raise SystemExit("cards: the deny check failed; no timing")
+        raise SystemExit(failure_exit_text("the deny check", dbad))
     json.dump(identical_to_I(rundir), open(os.path.join(rundir, "same_as_I.json"), "w"))
     time_cells(rundir, cells(cards=STEP1), res, with_approx="--with-approx" in opt)
     print("cards: results in %s; next: cards.py rule %s" % (res, rundir))
@@ -3693,7 +3766,7 @@ def cmd_c3(args):
     if dbad:
         for b in dbad:
             print("FAIL", b)
-        raise SystemExit("cards: c3: the deny check failed; no timing")
+        raise SystemExit(failure_exit_text("c3: the deny check", dbad))
     open(res, "w").close()
     time_cells(rundir, cells(hstar=h, cards=("C3",)), res, with_approx=False)
     with open(os.path.join(rundir, "sizes_h%d.tsv" % h), "w") as f:
@@ -7536,6 +7609,12 @@ def cmd_c6selftest(args):
         print("%s  c6selftest: %s" % ("ok  " if ok else "FAIL", what))
         if not ok:
             fails.append(what)
+    skipped = []
+
+    def skip(what):
+        """A row that cannot run on this host: a COUNTED, printed SKIP, never a silent pass (lane cardsfix)."""
+        skipped.append(what)
+        print("SKIP  c6selftest: %s (host %s builds no x86 layer: owed on an x86 box)" % (what, os.uname().machine))
     row(rule_sha(C6_RULE_710_FILE) == C6_RULE_710_RECORDED,
         "rule_710.md's block sha %s is job 710's recorded %s" % (rule_sha(C6_RULE_710_FILE), C6_RULE_710_RECORDED))
     row(C6_RULE_SHA != C6_RULE_710_RECORDED and re.fullmatch(r"[0-9a-f]{16}", C6_RULE_SHA),
@@ -7997,6 +8076,130 @@ def cmd_c6selftest(args):
         and all(proofs_refusal([None], {("p", "on"): x}) for x in (bad_aa, bad_rt, miss)),
         "POOL DISJOINTNESS: clean pools pass; a refused pool, H64.b on H64's layouts, a re-time sharing one first-pass layout "
         "and an unproved pool are each refused")
+    # ---- A POOL REFUSAL NAMES ITS POOL, ROUND AND RULE (lane cardsfix; lane cardsfix3: through the REAL exits). pool_proof and
+    # c6_prepare run in-process on STUBBED builds (build_cell, layout_of and the C6 text/reach checks are replaced; everything
+    # else is the real code: pool_proof's refusal text and entry suffix, proofs_refusal, c6_prepare's tail and exit). No
+    # compile. The control: a clean stub must NOT refuse.
+    lay_dup = {v: ((16,), (16,), ((), (0,))) for v in range(POOL_SIZE)}   # four variants, ONE layout: pool_refusal fires
+    lay_ok = {v: ((16 * v,), (16 * v % 32,), ((), (v,))) for v in range(POOL_SIZE)}
+    arms_ix = ["V", "V-N", "H64", "H64.b", "V-body"]
+
+    def stub_layout(mode):
+        """layout_of's stub: `build_cell`'s fake exe name is 'arm|retime|v'; -> (at, per-function (entry, heads))."""
+        def lo(exe, a64=None, run=None):
+            arm, rt, v = exe.split("|")
+            v, k = int(v), arms_ix.index(arm) * 3 + int(rt)
+            if mode == "collapsed":
+                return 0x1000, ((0x1000, ()), (0x1040, (0x28,)))
+            if mode == "shared":    # four distinct layouts, THE SAME in every pool: C6_DISJOINT's pairs collide
+                return 0x1000, ((0x1000, ()), (0x1040 + 16 * v, (0x20 + 8 * v,)))
+            return 0x1000, ((0x1000, ()), (0x1040 + 16 * v, (0x20 + 4 * (k * POOL_SIZE + v),)))     # "clean": no two alike
+        return lo
+
+    def drive(fn, mode):
+        """`fn()` with build_cell/layout_of/the C6 text and reach checks stubbed: (exit code or None, stdout, stderr, result)."""
+        g, saved = globals(), {}
+        stubs = {"build_cell": lambda rd, pat, arm, layer, v=0, retime=0: ("%s|%d|%d" % (arm, retime, v), None),
+                 "layout_of": stub_layout(mode), "check_c6": lambda rd, pop: ([], 0),
+                 "c6_reach_depth": lambda rd, pat, layer, regime, n: (5, 1), "c6_reach_refusal": lambda keys, calls: None}
+        for k, v in stubs.items():
+            saved[k], g[k] = g[k], v
+        out, err, rc, res = io.StringIO(), io.StringIO(), None, None
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                try:
+                    res = fn()
+                except SystemExit as e:
+                    rc = e.code
+        finally:
+            g.update(saved)
+            PLANT.clear()
+        return rc, out.getvalue(), err.getvalue(), res
+    prd = os.path.join(dd, "stubprep")
+    _, _, _, pp_bad = drive(lambda: pool_proof(prd, "c6_hex32", "H64", "on", 1), "collapsed")
+    _, _, _, pp_ok = drive(lambda: pool_proof(prd, "c6_hex32", "H64", "on", 1), "clean")
+    rc_c, _o, err_c, _r = drive(lambda: c6_prepare(prd, ["C6"], ["c6_hex32"], []), "collapsed")
+    rc_s, _o, err_s, _r = drive(lambda: c6_prepare(prd, ["C6"], ["c6_hex32"], []), "shared")
+    rc_p, out_p, _e, _r = drive(lambda: c6_prepare(prd, ["C6"], ["c6_hex32"], ["pool-overlap"]), "shared")
+    row(pool_refusal(lay_ok) is None and pool_refusal(lay_dup)
+        and pp_bad[1] and pp_ok[1] is None
+        and all(x in pp_bad[1] for x in ("POOL REFUSED c6_hex32 H64 on re-time round 1", "[rule: pool_refusal]",
+                                          "each function's entry mod 64 / loop heads read per variant: v0 0,0/1", "v3 0,0/1"))
+        and rc_c == 2 and rc_s == 2
+        and all(x in err_c for x in ("pool refusal(s); no timing", "POOL REFUSED c6_hex32 ", " on first pass", "re-time round 1",
+                                     "[rule: pool_refusal]", "loop heads read per variant"))
+        and all(x in err_s for x in ("pool refusal(s); no timing", "NOT LAYOUT-DISJOINT", "[rule: C6_DISJOINT"))
+        and "[rule: pool_refusal]" not in err_s and rc_p == 2 and "NOT REFUSED" not in out_p
+        and "first pass" in pool_refused_text("p", "V", "on", 0, "w", "r"),
+        "POOL REFUSAL TEXT (planted control, the REAL exits): pool_proof on a collapsed pool returns the refusal naming its pool, round, "
+        "rule and the per-variant entry/loop-head suffix, a clean pool None; c6_prepare's tail exits 2 with the count and each pool's "
+        "line (pool_refusal clause) and, on pools sharing built layouts, the C6_DISJOINT line (%s)" % (
+            err_c.strip().splitlines()[-1].strip()[:70] if err_c.strip() else "no stderr"))
+    # ---- THE LAYOUT READER (lane cardsfix2, cardsfix3; no build, host-independent): GNU objdump text of the shape the emitted C
+    # builds to when `rxa_search` is a one-jump wrapper of the static `rxa__search` (the loop is there, not in the wrapper). Read
+    # through the wrapper alone the pool has NO hot loop; each head is measured from ITS OWN function (r261 FIDELITY-1).
+    wrap = "0000000000401000 <rxa_search>:\n  401000:\tjmp    401040 <rxa__search>\n"
+    body = ("0000000000401040 <rxa__search>:\n  401040:\tmov    %rdi,%rax\n  401048:\tadd    $0x1,%rax\n"
+            "  40104c:\tcmp    %rsi,%rax\n  401050:\tjb     401048 <rxa__search+0x8>\n  401052:\tret\n")
+    heads_wrap, heads_both = layout_heads(wrap, False), layout_heads(wrap + body, False)
+    a64_both = layout_heads("0000000000001000 <_rxa_search>:\n  1000:\tb\t0x1040 <_rxa__search>\n"
+                            "0000000000001040 <_rxa__search>:\n  1048:\tcmp\tx0, x1\n  104c:\tb.ne\t0x1048 <_rxa__search+0x8>\n", True)
+    # (CHECKS-3) a backward branch INTO AN EARLIER FUNCTION is no head of this one (the `>= start` clause)
+    into_earlier = layout_heads(wrap + body.replace("jb     401048", "jb     401000"), False)
+    row(heads_wrap == {"rxa_search": (0x401000, ())}
+        and heads_both == {"rxa_search": (0x401000, ()), "rxa__search": (0x401040, (0x8,))}
+        and a64_both == {"rxa_search": (0x1000, ()), "rxa__search": (0x1040, (0x8,))}
+        and layout_heads(body.replace("jb     401048", "jb     401060"), False)["rxa__search"][1] == ()
+        and into_earlier["rxa__search"][1] == (),
+        "LAYOUT READER (planted control): the one-jump wrapper alone reads NO hot loop; wrapper plus `rxa__search` reads the body's "
+        "backward-branch head at +0x8 FROM THE BODY'S ENTRY (x86 and a64 listings); a forward branch, and a backward branch into an "
+        "EARLIER function (the `>= entry` clause), are not heads")
+
+    def fake_run(wrap_at, body_at, loop=0x8, a64=False, only=None):
+        """subprocess.run's seam for layout_of: nm names `rxa_search` at `wrap_at`; objdump lists a function only when the argv
+        NAMES it (as GNU / Apple objdump would), a one-jump wrapper and a body with ONE backward-branch loop at body_at + loop."""
+        us = "_" if a64 else ""
+
+        def run(argv, **kw):
+            if argv[0] == "nm":
+                return types.SimpleNamespace(stdout="%016x T %srxa_search\n%016x t %srxa__search\n" % (wrap_at, us, body_at, us))
+            named = ",".join(argv)
+            txt = ""
+            if (us + "rxa_search") in named.replace("rxa__search", ""):
+                txt += "%016x <%srxa_search>:\n  %x:\tjmp    %x <%srxa__search>\n" % (wrap_at, us, wrap_at, body_at, us)
+            if (us + "rxa__search") in named:
+                head = body_at + loop
+                txt += "%016x <%srxa__search>:\n  %x:\tadd    $0x1,%%rax\n  %x:\tjb     %x <%srxa__search+0x%x>\n" % (
+                    body_at, us, head, head + 4, head, us, loop)
+                if a64:
+                    txt = txt.replace("jb     %x" % head, "b.ne\t0x%x" % head)
+            return types.SimpleNamespace(stdout=txt)
+        return run
+    desc = {}
+    for a64 in (False, True):
+        # (FIDELITY-3) IDENTICAL bodies, different wrapper-to-body DISTANCES (multiples of 64: the loop's phases agree): ONE
+        # descriptor, and a pool of four such variants refuses as one relative layout; (CHECKS-1) layout_of's own argv names both
+        # symbols: the fake lists only what the argv names, so a read of `rxa_search` alone has no body loop and reads red
+        las = [layout_of("e", a64, fake_run(0x401000, 0x401000 + dist, 0x8, a64)) for dist in (0x40, 0x900, 0x940, 0xa00)]
+        ds = [layout_desc(*la) for la in las]
+        moved = layout_desc(*layout_of("e", a64, fake_run(0x401000, 0x401040, 0x14, a64)))
+        desc[a64] = (ds, moved)
+    row(all(all(d == ds[0] for d in ds) and ds[0][2] == ((), (0x8,)) and moved[2] == ((), (0x14,))
+            and pool_refusal(dict(enumerate(ds))) and "one relative layout" in pool_refusal(dict(enumerate(ds)))
+            for ds, moved in desc.values())
+        and all(all(sym in " ".join(layout_argv("e", a64)) for sym in ("rxa_search" if not a64 else "_rxa_search",
+                                                                     "rxa__search" if not a64 else "_rxa__search"))
+                for a64 in (False, True))
+        and layout_of("e", False, lambda argv, **kw: types.SimpleNamespace(stdout="")) is None,
+        "LAYOUT OF (planted control, r261 FIDELITY-1/3 + CHECKS-1): through layout_of's real argv and the real reader, four variants "
+        "of IDENTICAL bodies at wrapper distances 0x40/0x900/0x940/0xa00 read ONE descriptor (relative layout ((), (8,)); the pool "
+        "refuses as one relative layout), a body whose loop moved reads another (x86 and a64 text); the objdump argv names BOTH "
+        "symbols")
+    fx = failure_exit_text("c3: the deny check", ["DENY IGNORED: arm I emits a span loop: p on I"] * 7)
+    row(all(x in fx for x in ("c3: the deny check", "7 failure(s)", "DENY IGNORED", "2 more")) and fx.count("DENY IGNORED") == 5
+        and "failure(s):" in failure_exit_text("dry", ["x"], tail=""),
+        "FAILURE EXIT TEXT (planted control): the dry / deny-check exits name the check, the count and the first FAIL lines, not "
+        "a generic 'failed; no timing'")
     # ---- THE TIMER END TO END, DRY (r80: CHECKS-3/4/5/7, FIDELITY-2/4/5, RULE-3/4): `time --prepare` and `time --dry`
     # in-process over C6 c6_hex32 (a window site: hit-dense, near-miss-in, miss-heavy, random timed; the exercise model's
     # voids are deterministic there), in sub-rundirs sharing RUNDIR's build caches (~20 compiles on a fresh RUNDIR)
@@ -8024,87 +8227,100 @@ def cmd_c6selftest(args):
                 PLANT.clear()
         return rc, buf.getvalue()
     hx = ["--cards", "C6", "--patterns", "c6_hex32"]
-    for plant, want in (("reach-dead", r"REACH CONTROL"), ("pool-overlap", r"NOT LAYOUT-DISJOINT")):
-        d = sub("plant_" + plant)
+    if not X86_HOST:
+        skip("the x86 timer end to end (PREPARE plants, PREPARE C6 c6_hex32 and its layout-disjoint proof, DRY exercise/window/"
+             "gatefail/wiring-plant, the rule_710 move, the no-manifest refusals)")
+        d, d2, man = sub("dry"), sub("noprep"), {"pools": []}
+    else:
+        for plant, want in (("reach-dead", r"REACH CONTROL"), ("pool-overlap", r"NOT LAYOUT-DISJOINT")):
+            d = sub("plant_" + plant)
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                rc, txt = run_time([d, "--prepare", "--plant", plant] + hx)
+            row(rc == 2 and re.search(want, txt + err.getvalue()) and not os.path.exists(os.path.join(d, C6_PREPARED))
+                and (plant != "pool-overlap" or re.search(r"POOL REFUSED c6_hex32 on: NOT LAYOUT-DISJOINT: .*H64\.b.*\[rule: C6_DISJOINT",
+                                                         err.getvalue())),
+                "PREPARE plant %s: REFUSED (exit %s, %s), no manifest; a planted pool refusal names its pool and rule" % (
+                    plant, rc, want))
+        d = sub("dry")
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
-            rc, txt = run_time([d, "--prepare", "--plant", plant] + hx)
-        row(rc == 2 and re.search(want, txt + err.getvalue()) and not os.path.exists(os.path.join(d, C6_PREPARED)),
-            "PREPARE plant %s: REFUSED (exit %s, %s), no manifest" % (plant, rc, want))
-    d = sub("dry")
-    rc, txt = run_time([d, "--prepare"] + hx)
-    row(rc == 0 and os.path.exists(os.path.join(d, C6_PREPARED)), "PREPARE C6 c6_hex32: exit %s, the manifest written" % rc)
-    man = json.load(open(os.path.join(d, C6_PREPARED))) if rc == 0 else {"pools": []}
-    lays = {}
-    for pl in man["pools"]:
-        lays.setdefault((pl["pat"], pl["layer"]), {})[(pl["arm"], pl["retime"])] = {
-            v: tuple(tuple(x) for x in pl["layouts"][v]) for v in range(POOL_SIZE)}
-    row(lays and not proofs_refusal([], lays), "PREPARE: the manifest's BUILT layouts are layout-disjoint over %d pools" % len(
-        man["pools"]))
-    rc, txt = run_time([d, "--dry"], env_card_time=True)
-    rec = re.search(r"-> (\S+results_c6_\S+\.tsv)", txt)
-    rec = rec.group(1) if rec else None
-    rc2, txt2 = decide(rec) if rec else (None, "")
-    row(rc == 0 and "CARD_TIME was set in the inherited environment: removed" in txt and
-        "clock calls 0, timed execs refused 0" in txt and txt2 and txt2 in txt and rc2 == 0,
-        "DRY exercise (CARD_TIME preset): exit %s, clock calls 0, the record round-trips through c6decide (exit %s)" % (rc, rc2))
-    a1, nret, own = 0, 0, set()
-    if rec:
-        for x in open(rec):
-            f = x.rstrip("\n").split("\t")
-            if f[0] == "first" and f[6] == "ok":
-                a1 += len(f[9].split(","))
-            if f[0] == "retime":
-                nret += 1
-        a1 += sum(1 for x in open(rec.replace("results_c6_", "voids_c6_")) if x.startswith("first\t"))
-    row(nret >= 6, "DRY exercise: %d re-time rows (the owed cells' three arms), first-pass attempts %d" % (nret, a1))
-    dl = 1.0 * QC_SECS + DRY_LAUNCH_S * (QC_CAL_REPS + a1) - DRY_LAUNCH_S / 2
-    rc, txt = run_time([d, "--dry", "--deadline", "+%.3f" % dl])
-    rec = re.search(r"-> (\S+results_c6_\S+\.tsv)", txt)
-    rows_ = [x.split("\t") for x in open(rec.group(1))] if rec else []
-    fnr = sum(1 for f in rows_ if f[0] == "first" and f[6] == "notrun")
-    rnr = [f[6] for f in rows_ if f[0] == "retime"]
-    # the VOID BY METHOD cells come after the last timed cell: the window, closed by then, must leave them `method` (they
-    # never start; lane bsu6fix2)
-    meth = [f[6] for f in rows_ if f[0] == "first" and f[4] in APPROX]
-    row(rc == 4 and fnr == 0 and rnr and all(x == "notrun" for x in rnr) and meth and all(x == "method" for x in meth)
-        and re.search(r"^C6 on: TRUNCATED: ", txt, re.M),
-        "DRY WINDOW: a deadline (+%.2f s) inside the first pass's last launch: first pass complete (%d NOT-RUN rows; its %d "
-        "void-by-method rows read method), every re-time row NOT-RUN (%d), the verdict TRUNCATED (r80 RULE-4), exit %s" % (
-            dl, fnr, sum(x == "method" for x in meth), len(rnr), rc))
-    rc, txt = run_time([d, "--dry", "--dry-model", "gatefail"])
-    row(rc == 1 and re.search(r"^GATE FAIL C6/c6_hex32/hit-dense/on V: ", txt, re.M),
-        "DRY gatefail: a wrong answer at a TIMED launch is the row's gatefail and the run is RED (exit %s; r80 FIDELITY-4)" % rc)
-    orig = globals()["prepare_cell"]
-    globals()["prepare_cell"] = lambda rd, c, n, retime=0: orig(rd, c, n, 0)
-    try:
+            rc, txt = run_time([d, "--prepare"] + hx)
+        # a red PREPARE names its refused pools, rounds and rules in the row itself (cardsfix: the notice's red said "exit 2")
+        row(rc == 0 and os.path.exists(os.path.join(d, C6_PREPARED)), "PREPARE C6 c6_hex32: exit %s, the manifest written%s" % (
+            rc, "" if rc == 0 else ": " + " | ".join(l.strip() for l in (txt + err.getvalue()).splitlines()
+                                                     if "REFUSED" in l or "refusal" in l or "refused" in l)))
+        man = json.load(open(os.path.join(d, C6_PREPARED))) if rc == 0 else {"pools": []}
+        lays = {}
+        for pl in man["pools"]:
+            lays.setdefault((pl["pat"], pl["layer"]), {})[(pl["arm"], pl["retime"])] = {
+                v: layout_from_json(pl["layouts"][v]) for v in range(POOL_SIZE)}
+        row(lays and not proofs_refusal([], lays), "PREPARE: the manifest's BUILT layouts are layout-disjoint over %d pools" % len(
+            man["pools"]))
+        rc, txt = run_time([d, "--dry"], env_card_time=True)
+        rec = re.search(r"-> (\S+results_c6_\S+\.tsv)", txt)
+        rec = rec.group(1) if rec else None
+        rc2, txt2 = decide(rec) if rec else (None, "")
+        row(rc == 0 and "CARD_TIME was set in the inherited environment: removed" in txt and
+            "clock calls 0, timed execs refused 0" in txt and txt2 and txt2 in txt and rc2 == 0,
+            "DRY exercise (CARD_TIME preset): exit %s, clock calls 0, the record round-trips through c6decide (exit %s)" % (rc, rc2))
+        a1, nret, own = 0, 0, set()
+        if rec:
+            for x in open(rec):
+                f = x.rstrip("\n").split("\t")
+                if f[0] == "first" and f[6] == "ok":
+                    a1 += len(f[9].split(","))
+                if f[0] == "retime":
+                    nret += 1
+            a1 += sum(1 for x in open(rec.replace("results_c6_", "voids_c6_")) if x.startswith("first\t"))
+        row(nret >= 6, "DRY exercise: %d re-time rows (the owed cells' three arms), first-pass attempts %d" % (nret, a1))
+        dl = 1.0 * QC_SECS + DRY_LAUNCH_S * (QC_CAL_REPS + a1) - DRY_LAUNCH_S / 2
+        rc, txt = run_time([d, "--dry", "--deadline", "+%.3f" % dl])
+        rec = re.search(r"-> (\S+results_c6_\S+\.tsv)", txt)
+        rows_ = [x.split("\t") for x in open(rec.group(1))] if rec else []
+        fnr = sum(1 for f in rows_ if f[0] == "first" and f[6] == "notrun")
+        rnr = [f[6] for f in rows_ if f[0] == "retime"]
+        # the VOID BY METHOD cells come after the last timed cell: the window, closed by then, must leave them `method` (they
+        # never start; lane bsu6fix2)
+        meth = [f[6] for f in rows_ if f[0] == "first" and f[4] in APPROX]
+        row(rc == 4 and fnr == 0 and rnr and all(x == "notrun" for x in rnr) and meth and all(x == "method" for x in meth)
+            and re.search(r"^C6 on: TRUNCATED: ", txt, re.M),
+            "DRY WINDOW: a deadline (+%.2f s) inside the first pass's last launch: first pass complete (%d NOT-RUN rows; its %d "
+            "void-by-method rows read method), every re-time row NOT-RUN (%d), the verdict TRUNCATED (r80 RULE-4), exit %s" % (
+                dl, fnr, sum(x == "method" for x in meth), len(rnr), rc))
+        rc, txt = run_time([d, "--dry", "--dry-model", "gatefail"])
+        row(rc == 1 and re.search(r"^GATE FAIL C6/c6_hex32/hit-dense/on V: ", txt, re.M),
+            "DRY gatefail: a wrong answer at a TIMED launch is the row's gatefail and the run is RED (exit %s; r80 FIDELITY-4)" % rc)
+        orig = globals()["prepare_cell"]
+        globals()["prepare_cell"] = lambda rd, c, n, retime=0: orig(rd, c, n, 0)
+        try:
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                rc, txt = run_time([d, "--dry"])
+        finally:
+            globals()["prepare_cell"] = orig
+        row(rc == 2 and "REFUSED" in err.getvalue() and "the retime pass ran" in err.getvalue(),
+            "DRY plant: the re-time handed the FIRST pass's exes is a WiringFault, REFUSED (exit %s; r80 FIDELITY-2)" % rc)
+        r710 = os.path.join(dd, "rule_710_moved.md")
+        open(r710, "w").write(open(C6_RULE_710_FILE).read().replace("CLAIM (amended", "CLAIM (moved, amended", 1))
+        old710 = globals()["C6_RULE_710_FILE"]
+        globals()["C6_RULE_710_FILE"] = r710
+        try:
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                rc, _t = run_time([d, "--dry"])
+        finally:
+            globals()["C6_RULE_710_FILE"] = old710
+        row(rc == 2 and "is not job 710's" in err.getvalue(), "TIME refuses a rule_710.md whose sha is not job 710's (exit %s; "
+                                                             "the read-back cannot: it hashes the same moved file)" % rc)
+        d2 = sub("noprep")
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
-            rc, txt = run_time([d, "--dry"])
-    finally:
-        globals()["prepare_cell"] = orig
-    row(rc == 2 and "REFUSED" in err.getvalue() and "the retime pass ran" in err.getvalue(),
-        "DRY plant: the re-time handed the FIRST pass's exes is a WiringFault, REFUSED (exit %s; r80 FIDELITY-2)" % rc)
-    r710 = os.path.join(dd, "rule_710_moved.md")
-    open(r710, "w").write(open(C6_RULE_710_FILE).read().replace("CLAIM (amended", "CLAIM (moved, amended", 1))
-    old710 = globals()["C6_RULE_710_FILE"]
-    globals()["C6_RULE_710_FILE"] = r710
-    try:
-        err = io.StringIO()
-        with contextlib.redirect_stderr(err):
-            rc, _t = run_time([d, "--dry"])
-    finally:
-        globals()["C6_RULE_710_FILE"] = old710
-    row(rc == 2 and "is not job 710's" in err.getvalue(), "TIME refuses a rule_710.md whose sha is not job 710's (exit %s; "
-                                                         "the read-back cannot: it hashes the same moved file)" % rc)
-    d2 = sub("noprep")
-    err = io.StringIO()
-    with contextlib.redirect_stderr(err):
-        rc, _t = run_time([d2, "--dry"])
-        rc_t, _t = run_time([d, "--cap", "3600"])
-        rc_d, _t = run_time([d, "--deadline", "+60"])
-    row(rc == 2 and rc_t == 2 and rc_d == 2, "TIME refusals: no manifest (exit %s), a timing without --job-start (%s), a "
-                                             "timing with a DRY's --deadline (%s)" % (rc, rc_t, rc_d))
+            rc, _t = run_time([d2, "--dry"])
+            rc_t, _t = run_time([d, "--cap", "3600"])
+            rc_d, _t = run_time([d, "--deadline", "+60"])
+        row(rc == 2 and rc_t == 2 and rc_d == 2, "TIME refusals: no manifest (exit %s), a timing without --job-start (%s), a "
+                                                 "timing with a DRY's --deadline (%s)" % (rc, rc_t, rc_d))
     # THE WINDOW's own computation (c6_rule.md WINDOW; r80 RULE-3), called directly: a timing with NO window flag refused
     # (through `time` it would reach a real probe, so never driven that way here), the deadline min(stop_at, start + cap
     # - JOB_MARGIN_S) either way round, a DRY with none has none (lane bsu6fix2: no row reached the no-window refusal)
@@ -8167,7 +8383,9 @@ def cmd_c6selftest(args):
         COMPILE_OK = True
     row(refused, "TIME refuses to compile: a build with COMPILE_OK clear exits 2 (r80 FIDELITY-5)")
     # ---- check_c6's plants (on RUNDIR's artifacts: `dry`'s, or built here)
-    if True:
+    if not X86_HOST:
+        skip("check_c6's controls and 6 plants (they read the x86 layers' built artifacts)")
+    else:
         os.makedirs(rundir, exist_ok=True)
         it = {(p, ly): (open(artifact(rundir, p, "V", ly), "rb").read(), open(artifact(rundir, p, "H64", ly), "rb").read())
               for p, ly in (("c6_hex32", "on"), ("c6_dig32", "on"), ("c6_hex32", "off-clang"))}
@@ -8197,7 +8415,8 @@ def cmd_c6selftest(args):
         for what, its, site in plants:
             b, _n = check_c6_texts(its, site)
             row(bool(b), "check_c6 plant %s: RED (%s)" % (what, b[0] if b else "no failure"))
-    print("c6selftest: %d rows, %d failed" % (n, len(fails)))
+    print("c6selftest: %d rows, %d failed, %d SKIPPED (not run on this host: %s)" % (
+        n, len(fails), len(skipped), "; ".join(skipped) or "none"))
     return 1 if fails else 0
 
 
