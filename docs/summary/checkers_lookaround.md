@@ -1,5 +1,5 @@
 # Checkers and lookaround on the DFA
-verified: c6d332bf4886e9a99e1ae1098565516288943b26 2026-12-18
+verified: b137b0c8df80423f5913920e1fb6af7fe552c74a 2026-12-19
 
 **State.** [CHECKERS] (the checker mechanism shared with the predicate language) has landed U1-U3 step 4 (U4 onward unbuilt, next toward U7 AHEAD of further optimization: D212 add. 1; step 5, the pinned re-measure, still to do). U3 step 4, the lookaround DEFAULT FLIP, landed 2026-12-14
 (merge 0ee804f35): a capture-free lookaround whose body is also assertion-free, cut-free and reference-free with
@@ -28,17 +28,12 @@ counted-run lookarounds (`(?<=a{300})c+` x3.1 instr); F20 assertion-only dense f
 end-alt-z-lb arm decision and the step-5 re-read); [UTF8-RATE] (K189 `(?<=é)x` -e utf8 x4.1; owner ruled a FIXED table at 30%, validated over all 331 Unicode blocks (u8rules/u8ana);
 u8bench's table variety goes to the bench, design/ship ahead); [UCP-LOOKBUDGET] (D206 add. 3).
 
-**[FLIP-LOSSES]** (opt lane, started 2026-12-15; bench O-128): two losses vs the VM program; BUILD GO D212 add. 1 (a STOP is revisited
-with predicate patterns first); design flipcand_design.md rev 2.4 (D168 add. 5; placement per copy); seam D211; `flip-recovery-bar`: a losing
-regime is discussed with the owner before any narrowing.
-(1) single-byte skip lost: a two-byte begin set runs a table loop where the VM used memchr (x1.5-x3.1);
-(2) early reject lost (x1.09). Census docs/dev/lanes/fliploss1_report.md; spike
-docs/dev/lanes/flipspike_report.md: VALIDATED (b) seed-derived pre-verify (needs the k+1-byte window; the
-one-byte form was WRONG on `(?<=ab)c?d`) and new (E) skip from every seed state (100% recovery on the four
-walk-stuck representatives, same answers on 113 patterns; dense cost: 8 of 87 dense wins shrink, 3
-with the peek); (b) recovers ~half the K3 dense loss. REFUTED as tried (a)
-one entry per run; REFUTED in scalar form (d) resumable byte search (SIMD form not measured, D210); (c)
-memchr2/3 WEAK, to [OPT-A]. Owner: D186, discuss any narrowing first.
-(E) = first consumer of [CLASS-RUN-SKIP]. (b) is built as a reject-only FILTER (proof half parked
-in [MATCH-KNOWN]). Arch note ACCEPTED (docs/design/dfa_engine/flipcand_arch.md; its addenda: the design
-governs). The deny restores both losses today.
+**[FLIP-LOSSES]** (opt lane, bench O-128): two losses vs the VM program: (1) single-byte skip (a two-byte begin set runs a
+table loop where the VM used memchr, x1.5-x3.1); (2) early reject (x1.09). BUILD GO D212 add. 1 (census C-b1 PROCEED; a STOP is
+revisited with predicate patterns first); design flipcand_design.md rev 2.4 (D168 add. 5, item-home b; placement per copy);
+`flip-recovery-bar`: a losing regime is discussed with the owner before any narrowing (D186). (b) = reject-only seed-derived
+FILTER (proof half parked in [MATCH-KNOWN]); (E) = skip from every seed state, first consumer of [CLASS-RUN-SKIP]. Units: 2a-2d
+(byte-identical refactors) LANDED; 3 = kit R-55 (landmark context on PRE entries; landctx_design.md rev 3.1, merged, build go
+LC-0/LC-1a/LC-1b; LC-0 + LC-1a landed, LC-1b building; S24 edits per flipcand_arch.md addendum 2026-12-19); 4 = main's lookbehind filter LC, next.
+Owner D212 add. 3 flip-deny-public: A, `--memfn=no-pres-ctx` a public row at LC-1b, outside the flag-bit budget. The public
+deny restores both losses today. Spike: docs/dev/lanes/flipspike_report.md; census fliploss1_report.md (pre rev 2.1).
