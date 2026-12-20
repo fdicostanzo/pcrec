@@ -1323,6 +1323,15 @@ static void gate_cases(void)
     av.empty = MF_EMPTY_AT_N;
     mf_hooks vh = adv_hooks(cls[0].h, &uf);
     gate_case("adv-at-n-refused", &av, &vh, &vh);
+    /* R-54 U1 (MF_SITE_ABI 32; spans_design rev 4.1 "REFUSALS"): the walker
+       IS an ADVANCE site's kind, so a stated `site_kind` is refused, as is an
+       unstated walker (sabotage S4740's net) */
+    mf_site aw = adv_site(0, MF_SPAN_UNBOUNDED);
+    aw.site_kind = MF_SK_DFA_SCAN;
+    gate_case("adv-site_kind-stated", &aw, &vh, &vh);
+    aw = adv_site(0, MF_SPAN_UNBOUNDED);
+    aw.walker = MF_WK_UNSTATED;
+    gate_case("adv-walker-unstated", &aw, &vh, &vh);
 
     /* M7 prep (R-8, MF_VOCAB 3, MF_SITE_ABI 7): the MISMATCH. POSITIVE: the
        exact and expression folds take the generic row, the in-place fold
