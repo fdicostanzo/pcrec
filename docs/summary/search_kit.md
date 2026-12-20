@@ -1,5 +1,5 @@
 # Search sites and the memfn kit
-verified: be39d948b5dd9ec3dbc08a5a668805682aaaf030 2026-12-16
+verified: b137b0c8df80423f5913920e1fb6af7fe552c74a 2026-12-19
 
 **Delegation** (D146): pcrec hands a search SITE to the kit as a description: the operation, operands,
 pcrec's proven FACTS (span bounds, anchoring, a density hint), fusion hooks. The kit returns the C text and owns
@@ -34,7 +34,5 @@ states the STAY SET once, the kit derives exit/count and returns a per-state ski
 CLASS-RUN SKIP site (first byte outside a state's stay set; composes R-53 k=1; a skip-or-step choice row; the M2.1
 stay skip `pick_skip_states`, still pcrec-emitted, delegated first), pcrec umbrella [CLASS-RUN-SKIP]; instances
 [OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN] (scheduled with the spans work, owner prime-span-in-unit; the kit's R-54 design names the priming
-walk); pcrec's half not started; R-55 (landmark context on PRE entries, for [FLIP-LOSSES] (b), design first); R-56 (stale
-`-fno-req-set-lead` text in the kit's options.def). Kit open defects: K187 (card tooling reads a killed compile as
-refused), S3061 (recorder spin under the plant); the kit's next design waits behind them; [FLIP-LOSSES] (E) is its first consumer. Rest of [SPAN-ISEL] stays
-unscheduled. A kit kernel change follows memfn/CLAUDE.md and its pins land in the same commit. Landmark walk family: [LANDWALK]. Owner ideas log: memfn/docs/ideas.md.
+walk); pcrec's half not started; R-55 ([FLIP-LOSSES] unit 3: landmark context on PRE entries; landctx_design.md rev 3.1, reviews r251-r254; build go LC-0/LC-1a/LC-1b, LC-0 started; owner D212 add. 3: public `--memfn=no-pres-ctx` at LC-1b; LC-2 is main's unit 4); R-56 landed (b7ecccc9b); R-57 answered (the memgate peak move is main's U3, intended, no action). Kit open defects: K187 and S3061 delivered (PR #6; S3061 stays bounded-open); [FLIP-LOSSES] (E) is [CLASS-RUN-SKIP]'s first consumer. Rest of [SPAN-ISEL] stays
+unscheduled. A kit kernel change follows memfn/CLAUDE.md and its pins land in the same commit. Landmark walk family: [LANDWALK].
