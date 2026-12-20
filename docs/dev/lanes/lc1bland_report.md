@@ -52,3 +52,5 @@ All on the Linux dev box (Ryzen 7 7700X, gcc 15.2), worktree lane/lc1bland, TMPD
 - OWED: the sabotage matrix job (name below in the handback message); its log is `build/boxqueue` log for key `319-main-lc1bland-mech`; the verdict is the matrix table's rc (read with `scripts/verdict`). `main-lc1bland-maketest` was deliberately NOT queued (R1).
 - STOP rule: fired once (leg 1 red, not a floor); not fixed, per R1.
 - No run of mine is live except the queued job.
+
+STATE: stopped (R1: make test deliberately not queued, so the deliver file's owed key main-lc1bland-maketest cannot exist; lanecheck rc=1 on that item only)
