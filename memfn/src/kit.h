@@ -360,7 +360,49 @@ enum { KIT_LEVER_RUN_LEFT = 1u << 1, KIT_LEVER_MFIND = 1u << 2, KIT_LEVER_SPAN_H
 #define kit_pres_run_span MF_NS(kit_pres_run_span)
 #define kit_wspan_at      MF_NS(kit_wspan_at)
 int kit_pres_run(const mf_site *s);
-const mf_wspan *kit_pres_run_span(const mf_site *s, int run);
+/* The run's OWN positions (`run` = kit_pres_run(s) >= 0), BY VALUE
+ * (landctx_design.md rev 3.1, "The readers raised"): the run span with its
+ * context (kit_pres_ctx's w positions before position 0) stepped over:
+ * `start` 0, `len` the run's own length L, the core [0, L), `set` and
+ * `table_ref` advanced by w. It points into the host's storage, so a caller
+ * holds it as a local for the site's lifetime and hands `&view` on (no
+ * arena). Every reader of the run's positions reads them here. */
+mf_wspan kit_pres_run_span(const mf_site *s, int run);
+
+/* THE PRESENCE ENTRIES' ACCESSORS (R-55 unit LC-0, landctx_design.md rev 3.1
+ * "The readers raised"): every reader of an entry's own byte, its context or
+ * the part<->entry map goes through these, so the entries' spelling has one
+ * kit reader each. Defined in presence.c. */
+#define kit_pres_member_term MF_NS(kit_pres_member_term)
+#define kit_pres_ctx         MF_NS(kit_pres_ctx)
+#define kit_pres_head        MF_NS(kit_pres_head)
+#define kit_pres_landmark    MF_NS(kit_pres_landmark)
+/* A member entry's own term, the one at offset 0 (`term[nterm - 1]`: any
+ * context terms precede it); the ONLY reader of a member's own byte. */
+const mf_term *kit_pres_member_term(const mf_pred *p);
+/* Entry `i`'s stated CONTEXT, by value: `w` positions, `set[0]` at offset
+ * -w ... `set[w - 1]` at -1, `exact` bit d - 1 set iff offset -d is EXACT. A
+ * member spells it as its terms 0..w-1, the run as its span's indexes
+ * 0..w-1 (`start` -w). The ONE reader of a context. Every entry the
+ * composer admits states none today (w 0; kit_presence_check). */
+typedef struct {
+    unsigned       w;
+    uint8_t        exact;
+    const uint8_t *set[MF_MAX_BACK];
+} kit_ctx;
+void kit_pres_ctx(const mf_site *s, unsigned i, kit_ctx *out);
+/* The HEAD entry, the one part 0 is laid out from (any handoff, the run
+ * tested or not): the verified non-run entry of order 0 in the class `cls`
+ * the presence decision wrote, or -1. finder.c `fd_pres` writes at most one
+ * (pcrec's mirror: emit_dfa.c `req_pres_head`). compose.c's
+ * pres_layout_check reads it, and nothing else, for its head. */
+int kit_pres_head(const mf_site *s, const mf_class *cls);
+/* The LANDMARK entry, the one `ret_pred` names on an ASSIGN site, read off
+ * the class, never re-derived: the run entry where `ret_pred` names the FUNC
+ * part, kit_pres_head where it names byte part 0, else -1 (ON_MISS, no
+ * `ret_pred`, no presence spans). A different question from the head's: a
+ * run landmark has no head, an ON_MISS head is no landmark. */
+int kit_pres_landmark(const mf_site *s, const mf_class *cls);
 /* A window span's (`src`, an mf_wspan) position j as its set. */
 const uint8_t *kit_wspan_at(const void *src, unsigned j, uint8_t buf[32]);
 /* THE RUN's FLOOR (span_runs_sheet.md §3.3): the C text of the lowest
@@ -552,6 +594,17 @@ int kit_pick_takes(const kit_pick *b, unsigned long long v, int r, int32_t key);
  * the empty set, "1" for the full one. 1 iff the text reads `byte`. */
 #define kit_set_test MF_NS(kit_set_test)
 int kit_set_test(kb *b, const uint8_t set[32], const char *byte);
+/* `C + k`, `C - k` or `C` (window_text.c): the candidate text `c` at signed
+ * offset k, the kit's index spelling. */
+#define wf_at MF_NS(wf_at)
+void wf_at(kb *b, const char *c, int32_t k);
+/* THE BELOW-CANDIDATE BOUND (generic.c; memfn.h THE CORE RULE, §14.7): a
+ * core read d below candidate `cand` holds only if `cand` is at least d
+ * above the floor. Writes `cand >= d`, or `cand >= FL + d` where `fl` (the
+ * floor's text) is non-NULL; a caller that names the floor marks its own
+ * use of it. */
+#define kit_back_bound MF_NS(kit_back_bound)
+void kit_back_bound(kb *b, const char *cand, unsigned d, const char *fl);
 
 #define kit_fail MF_NS(kit_fail)
 /* Records the first internal error on the artifact; always returns -1. */
@@ -1065,6 +1118,33 @@ int ofs_fn_define(mf_art *art, uint32_t handle, const mf_hooks *h,
 #define ofs_fn_define_at MF_NS(ofs_fn_define_at)
 int ofs_fn_define_at(mf_art *art, uint32_t handle, const mf_site *site, const mf_hooks *h,
                      const mf_pred *p, const char *fn, mf_sink *o);
+/* THE FUNC DEFINE'S TWO HALVES (R-55 LC-0; landctx_design.md rev 3.1):
+ * ofs_fn_define_at is ofs_fn_decide then ofs_fn_render, back to back. The
+ * PLAN carries the decision between them, today's locals of the one define
+ * gathered: the walk input, the BODY row, the rendered rungs top-down with
+ * their helpers' names. It lives on the caller's stack (one FUNC part at a
+ * time), never on the art. */
+struct fn_row;
+typedef struct {
+    fn_in                x;
+    const struct fn_row *body;
+    const struct fn_row *rung[MF_NLEVEL];
+    const char          *names[MF_NLEVEL];
+    unsigned             nr;
+} fn_plan;
+#define ofs_fn_decide MF_NS(ofs_fn_decide)
+#define ofs_fn_render MF_NS(ofs_fn_render)
+/* DECIDE: the BODY and PREFIX walks for predicate `p` of site `site` (the
+ * define `handle`'s), into `pl`; records the BODY row's pick on the site
+ * record and the art. Writes NO byte to `o`: it reads only whether `o`
+ * offers the bracket ops. 0, or -1 after kit_fail. */
+int ofs_fn_decide(mf_art *art, uint32_t handle, const mf_site *site, const mf_hooks *h,
+                  const mf_pred *p, const char *fn, const mf_sink *o, fn_plan *pl);
+/* RENDER: the function `fn` that plan `pl` decided (the same `p` and
+ * `fn`), to `o`: `<fn>__body`, the rungs' helpers, the selector, then the
+ * MEMFN_FORMS token. Reads nothing the decide half did not record. */
+int ofs_fn_render(mf_art *art, const mf_hooks *h, const mf_pred *p, const char *fn,
+                  const fn_plan *pl, mf_sink *o);
 /* 1 iff the function serves predicate `p` of site `site` under the define
  * hooks `h`: ofs_fn_applies and the BODY slot's walk (the gate's verdict),
  * asked quietly; *pick the pick of the BODY row it takes (fn_rows' pick
