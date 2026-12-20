@@ -138,7 +138,10 @@ same bytes.
 - S4694, by hand: RED by check 2's pin on the Mac (see CHECKS-4).
 - mech: 29 rows = S4670-S4693 less S4686, S4694, S4695-S4697, S570, S686. Command:
   `PCREC_BOXLOCK=0 PROCS=4 MAKEFLAGS='CC=gcc-16' bash tests/mech/run_sabotage_matrix.sh <ids>`, log
-  `scratch/lc1bfix/mech.log`. Verdict: MECH_PLACEHOLDER
+  `scratch/lc1bfix/mech.log`. Verdict at 30709f97d: `COMPLETE: 29 rows (unexpected: 0, undetected: 0, unreached: 0, anomalies: 0)`, EXIT=0.
+  - Every row: reach ok, DETECTED.
+  - S4694 (memfnarms): 1 failed / 406 passed, by the pin.
+  - S4679 (g2pres): reach ok, DETECTED.
 - cloud population: all 4 kinds PASS after the reweight (mech: 90 shards hold 1,793 ids). check_sab_reach_arms.py and
   its --selftest: green.
 - Other runs: make strict clean; test-registry rc 0; test-plan-lint 2 passed, 0 failed; summary_lint --drift 0;
