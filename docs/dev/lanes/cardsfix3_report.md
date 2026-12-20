@@ -85,3 +85,4 @@ From a worktree at this branch after `make -j16`, TMPDIR under the temp root:
 ## STATE AT HANDOFF
 Last rulings entry applied: none (cardsfix3_rulings.md empty at every re-read).
 Committed on lane/cardsfix3 (cards.py, NOTES.md, lanes CLAUDE.md, this report). Not merged. Lock released. Open: 13/36 a64 pools refuse (variants decision), x86 prepare owed on Linux.
+OWED: none
