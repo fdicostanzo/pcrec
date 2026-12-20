@@ -4537,6 +4537,7 @@ static void st_refusals(void)
             static const char *const CN[4] = { "SKIP/STMT/ASSIGN", "SKIP/EXPR/RETURN", "SKIP/FUNC/RETURN", "SKIP/STMT/ASSIGN, result_decl" };
             st_ref_base(&B, &h, SW[w], c & 1);
             B.s.handoff = c == 0 || c == 3 ? MF_H_ASSIGN : MF_H_RETURN;
+            B.s.walker = MF_WK_UNSTATED;    /* not an ADVANCE site (MF_SITE_ABI 32) */
             B.s.form = c == 0 || c == 3 ? MF_FORM_STMT : c == 1 ? MF_FORM_EXPR : MF_FORM_FUNC;
             B.s.empty = c == 0 || c == 3 ? MF_EMPTY_NOP : MF_EMPTY_MISS;
             if (c == 2) B.s.pred.fn_ref = 5;
@@ -4549,6 +4550,7 @@ static void st_refusals(void)
     for (int c = 0; c < 3; c++) {
         st_ref_base(&B, &h, 1, 0);
         B.s.handoff = c == 0 ? MF_H_ASSIGN : MF_H_RETURN;
+        B.s.walker = MF_WK_UNSTATED;        /* not an ADVANCE site (MF_SITE_ABI 32) */
         B.s.form = c == 0 ? MF_FORM_STMT : c == 1 ? MF_FORM_EXPR : MF_FORM_FUNC;
         B.s.empty = c == 0 ? MF_EMPTY_NOP : MF_EMPTY_MISS;
         if (c == 2) B.s.pred.fn_ref = 5;
