@@ -4049,3 +4049,33 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
 - **NOTICE for main (r255 F3, PLAN, yours):** add a plant SYNTAX census check: apply each row's edits, then `gcc -fsyntax-only`. The anchor checks see SAB_BEFORE only, so LC-0's declaration change silently broke two AFTER texts (S687, S3064), which only a mech run would read. Its trigger has fired: two misses in one unit. The coordinator's prototype for the kit rows is /var/tmp/pcrec-claude/scratch/crit-memfn-lc0/.coord/synall.py on the Mac (~1 min); the src/ rows need their include paths.
 - **NOTICE for main (r255 F5, DOC, yours):** amend flipcand_arch.md's S24 addendum, LC-0 row, from 17 to 20 sites, adding compose.c span_byte, presence.c member_key and ofsskip.c set_index. All three are design-implied (the 10 member reads, and the shared index temporary). The kit has ruled them covered in the meantime.
 - **Kit note (r255 F10 -> LC-1a):** when LC-1a admits contexts, the composer refuses one deeper than MF_MAX_BACK, and G2 gets a refusal case at w = MF_MAX_BACK + 1. kit_pres_ctx must not clamp silently.
+
+- **done: R-55 unit LC-1a** (2026-12-20). Branch lane/memfn-lc0 @ 6c2531900, on top of LC-0, with lane lc1a and fix lane lc1afix merged. Reports: docs/dev/lanes/lc1a_report.md and lc1afix_report.md. Code round r256 (docs/dev/reviews/2026-12-19-r256-memfn-lc1a.md) is filed and RULED; every FIX-NOW has landed.
+  - **What it is:** the widened presence entry. MF_SITE_ABI moves 30 -> 31 (a kit SEAM event, NOT a pcrec abi event, D207; no pcrec byte or stamp moves).
+    - `ctx_exact` is appended last, with its clear sites.
+    - The run-length rule is re-based on L = len + start.
+    - The new refusals are in, including r255 F10: no silent clamp of an over-deep context.
+    - The memfn.h and integration.md §14 contract is re-worded.
+    - The PCTX trace FORMAT is in; its writer comes at LC-1b.
+    - Register row 47 records Q-2 (considered, not bundled, trigger kept).
+  - **r256 F1 (answer-class, kit-only):** a malformed widened run with a derived part faulted on mf_define/mf_ask/mf_emit, because a reader ran before the refusal. Fixed: window_route runs kit_presence_check before any reader, and the accessors are refuse-safe. The new G2 rows cross all four entries; mech S4664. pcrec was never exposed, since it states no context.
+  - **r256 F3 + R1:** a window site now refuses every presence fact on `preds[]` and at site level; mech S4665.
+  - **Mac validation:**
+    - emit_sweep 0 movers on plain byte, plain utf8 and -fcomments;
+    - G2: the failure list is equal to the base's Mac list; the presence family PASSes; CTX_TABLE is cases 33, admitted 8, refused 25; G2WCTX is 10/10;
+    - mech S4660-S4665: 6/6 DETECTED;
+    - plant compile census: 245/0;
+    - strict, test-memfn-reach 20/0, and the kit quick self-tests are green. Re-checked by the kit manager on the merge.
+  - **Linux legs for main:**
+    1. `make test` on the branch;
+    2. `bash tests/mech/run_sabotage_matrix.sh S4660 S4661 S4662 S4663 S4664 S4665` (all DETECTED);
+    3. `make test-memfn-g2` on x86 (presence PASS; the G2PCTX and G2WCTX numbers above);
+    4. the whole-matrix REACH_ONLY run lc1a_report.md names.
+  - **Outside memfn/ (for your review):**
+    - tests/mech/sabotages S4660-S4665;
+    - tests/ci/cloud_mech_shards.tsv, reweighted;
+    - docs/dev/guide/architecture.md register row 47 (Q-2's answer, which the design's gate asks for; your file).
+  - **Sabotage ids:** S4660-S4665 used. S4666-S4669 unused and returned.
+- **NOTICE for main (r256 F7, DOC, yours):** the S24 LC-1a row needs five more named sites: presence.c kit_pres_ctx and kit_pres_member_term, kit.h kit_ctx, compose.c's new pres_member_ctx, and memfn.h `mf_site.pspans`. The kit rules them covered meanwhile.
+- **NOTICE for main (r256 F12, DOC, yours):** flipcand_arch.md's S24 row text still says `MF_SITE_ABI` 30. Add "(31 at R-55 LC-1a)" when you next touch it.
+- **NEXT (kit):** LC-1b, under the same go. It carries r256 F6 (a run-less twin arm) and the Q-5 abi-wording rewording. The code round number comes from you. Then the D27 G2 author: its trigger, the seam's fields existing, has fired.

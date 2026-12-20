@@ -222,6 +222,33 @@ r17b_prime.md §4.5 rule 2, included) writes one line after it answers:
 A presence ask (`out->npres` > 0) also records its links as `MFTRACE FD`
 lines with `phase=ask`.
 
+## The landmark context (PCTX)
+
+R-55 (docs/design/memfn/landctx_design.md rev 3.1, "WHY A PCTX RECORD" and
+"The landmark, the order and the decision"). The format is fixed with the
+statement (`MF_SITE_ABI` 31, unit LC-1a); its WRITER is the define's close,
+`kit_pc_close` in compose.c, which lands with the `pc` table at unit LC-1b.
+At `MF_SITE_ABI` 31 nothing writes the record: no kit row reads a stated
+context, so every one is PC2 and unrecorded. From LC-1b, one line per
+`pspans` entry stating a context (w >= 1), on every defined site, after the
+define:
+
+    MFTRACE PCTX art=A site=H entry=I kind=member|run role=landmark|lead|rest|presence|test w=W exact=E bits=B pbits=b1,..,bw row=PC1|PC2 checked=MASK render=ROW body=ROW|- rungs=N why=-|deny|render|body|rung|role
+
+- `art`, `site`: as on `SEL`; `entry`: the index in `pspans` (FD
+  slot=PRES's `pred=`, the join key with it on (art, site, entry)).
+- `kind`: the entry's spelling (a member's context terms, the run's span
+  indexes before position 0); `role`: the entry's part in the site's
+  layout; `w`: the context's length; `exact`: the entry's `ctx_exact`.
+- `pbits`, `bits`: `pbits` the information bits PER POSITION, `8 -
+  ceil(log2 |S|)` (one member 8, all 256 0), and `bits` their SUM
+  (landctx_design.md rev 3.1); printed, read by no decision.
+- `row`: the `pc` table's decision. Its first form carries PC2 only:
+  `checked=0`, and `why` names the reason no check was rendered (`role`
+  on every entry that is not the landmark, with no ask; `deny`, `render`,
+  `body`, `rung` on a landmark). LC-1b adds PC1 (`checked` all w bits,
+  `why=-`), with `render`, `body` and `rungs` the decision's inputs.
+
 ## Reach (at exit)
 
 At process exit, one line per row of each table, in table order, one
