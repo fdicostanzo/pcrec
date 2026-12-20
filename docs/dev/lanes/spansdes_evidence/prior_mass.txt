@@ -1,0 +1,8 @@
+# rows 256 total 1000000
+lar/pwd [^\n] EXIT {\n}	mass_ppm=9969	expected_run=100.3
+qd EXIT {",'}	mass_ppm=4569	expected_run=218.9
+js EXIT {f,n,t}	mass_ppm=119624	expected_run=8.4
+qs EXIT {",\n}	mass_ppm=13292	expected_run=75.2
+hb EXIT [0x80,0xff]	mass_ppm=256	expected_run=3906.2
+at EXIT ws6 (\S's complement)	mass_ppm=137857	expected_run=7.3
+eq EXIT {=}	mass_ppm=3323	expected_run=300.9
