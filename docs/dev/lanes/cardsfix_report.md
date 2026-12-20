@@ -66,3 +66,5 @@ established, Linux list given. Parpool: reported. No edits outside memfn/tests/s
 
 ## STATE AT HANDOFF
 Rulings file last entry applied: none (empty at every re-read). Branch lane/cardsfix, Mac. cards.py selftest 222/0 rc 0; c6selftest 185/0/2 SKIP rc 0; strict rc 0. Nothing owed except the Linux command list. Mac suite lock released.
+
+OWED: none
