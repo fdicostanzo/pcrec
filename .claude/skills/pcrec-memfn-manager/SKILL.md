@@ -294,6 +294,8 @@ Review every lane diff before merging it into your branch:
 Send change requests back to the lane (or a fresh lane with the review
 notes) rather than fixing large problems yourself.
 
+- (2026-12-20) EVERY code delivery gets a SIZED CODE ROUND before it is delivered, TEST CODE INCLUDED (owner rule 2026-11-15): the cards.py fix (~300 lines of kit test tooling) went to main as PR #8 with no round, and main held the merge (r261 ran after). Ask main for the number when the fix lane is accepted, not at delivery.
+
 **Delivering a unit to main:** your branch tip passes the validation
 the request names (on the slot agreed with main), the report is
 committed (`memfn/docs/` or `docs/dev/lanes/<lane>_report.md` per the
