@@ -198,6 +198,12 @@ An INPUT-SWAP refactor (a walk now reads a shared rule where it decided inline, 
 
 When a subject re-adopts a shape the owner once REJECTED, the ruling lens runs the rejection's stated reason under the new rule (r116, 2026-11-30).
 
+A design that specifies SWAR WORD TESTS: the forms lens prototypes each test from the TEXT and runs it against the plain loop EXHAUSTIVELY over a borrow-triggering alphabet (a member, member^1, 0x00/0x80/0xff), in BOTH directions and at c = end + 1, then splices the worst form into one real emitted site (r259 FORMS: three answer-level defects in ~9 min; the spike had run no reverse or view case).
+
+A design that routes an existing site through a lookup the kit already does for another frame (first-match renderer rows, arm-identity maps): the soundness lens traces the lookup's first-match ORDER and every arm-identity reader, not only the new row (r259 SOUNDU1-1/-2: an unreachable row, and a shared arm flipping window replies).
+
+A design that reuses a spike's job or kernel for its Linux legs: the premise lens diffs the reused job's statistic against the verdict rule the design adopts (r259 PREMISE-12: medians with one perf run cannot feed a five-run rule).
+
 PREDICATE DOCUMENTS (subject under docs/design/predicates/ or docs/dev/pred/), design mode: read `.claude/skills/pcrec-critic/predicate_rounds.md` for the extra rules.
 
 Always add the two standing questions to one lens (say which): **sibling of a
