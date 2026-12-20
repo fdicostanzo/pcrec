@@ -2284,7 +2284,8 @@ def c6_prepare(rundir, sel, patterns, plants):
     if cbad:
         for b in cbad:
             print("FAIL", b)
-        raise SystemExit2("cards: time: the C6 text check failed; no timing")
+        raise SystemExit2("cards: time: the C6 text check failed on %d of %d (pattern, layer) pairs; no timing; first: %s" % (
+            len(cbad), cn, cbad[0]))
     # 2. N/A (c6_rule.md): the reach build's span calls, one UNTIMED instrumented pass per cell over the timed subject
     keys = list(dict.fromkeys((c[0], c[1], c[3], c[4]) for c in pop))
     with ThreadPoolExecutor(max_workers=jobs) as ex:
