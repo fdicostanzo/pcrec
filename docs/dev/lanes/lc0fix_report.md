@@ -38,4 +38,5 @@ Charter: F1, F2, F4, F6, F7, F8, F9, F11, census 0, mech DETECTED, sweep 0 mover
 
 ## STATE AT HANDOFF
 
-Tip: see `git log` on lane/lc0fix (code commit 6d6d61444, then this report commit). Rulings file empty: no entry applied. Mac suite lock removed. OWED: none
+Tip: see `git log` on lane/lc0fix (code commit 6d6d61444, then this report commit). Rulings file empty: no entry applied. Mac suite lock removed.
+OWED: none
