@@ -5343,3 +5343,17 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - lc1bfix (opus) landed everything: 0 movers on 4 arms, 28 plants RED, mech 29 rows clean. Merged and built, make strict clean.
 - done: R-55 LC-1b posted with the Linux legs and notices.
 - NEXT: main lands LC-1b, then unit 4 (pcrec, main's). Kit items carried: SOUND-1's G2 draw (needs a blinded author, triggered by a pcrec site stating the shape), and pruning the delivered worktrees.
+
+## 2026-12-20 ~08:30 — LC-1b LANDED; R-55 kit side complete
+- Main's Linux legs found three things:
+  - Leg 1 RED: G2 rows (b) "pc/PC1 never chosen". Kit fix c56f7f46b: a traced pctx pass in the rows unit, and pc g2 floors 666/134.
+  - The Mac missed it because nobody ran the full make test-memfn-g2 ("families unchanged"). The lesson is accepted into critics.md and the critic skill.
+  - make test 320 RED in three doc/test-tier sections. Kit's two fixes are 2f371575c: the r257 line citation, and arch words in S4679/S4691 including the reach token, renamed REACH-G2PC-RUNGTGT-PC1 with no allowlist row. The third was main's own SAB_AFTER lint false positive.
+- make test 321 GREEN, mech 32/32. LC-1b is on main and PR #7 is MERGED.
+- Kit is idle. NEXT: unit 4 is main's; it will file any kit request through the ledger.
+- Housekeeping blocked: wtprune judges against the Mac's local main, which is not fast-forwarded. Asked main for the go.
+
+## 2026-12-20 ~09:30 — session CLOSE (/close)
+- The kit is idle: nothing in flight, the wait list empty, the delivered lanes pruned, and the Mac main tree fast-forwarded to feb75f7a4 (main's go).
+- wake.md was rewritten at bfa5866d3. The kit skill gains the 12-20 brief rule: a lane adding a kit table or row runs the full make test-memfn-g2. It is a shared file, proposed to main.
+- NEXT: main's unit 4 requests through the ledger, or main names the next kit priority (R-53/R-54 spans, R-52 class-jump rev 3, the cards defect).
