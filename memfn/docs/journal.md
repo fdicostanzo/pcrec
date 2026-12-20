@@ -5357,3 +5357,6 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - The kit is idle: nothing in flight, the wait list empty, the delivered lanes pruned, and the Mac main tree fast-forwarded to feb75f7a4 (main's go).
 - wake.md was rewritten at bfa5866d3. The kit skill gains the 12-20 brief rule: a lane adding a kit table or row runs the full make test-memfn-g2. It is a shared file, proposed to main.
 - NEXT: main's unit 4 requests through the ledger, or main names the next kit priority (R-53/R-54 spans, R-52 class-jump rev 3, the cards defect).
+- 2026-12-20 ~09:40 SESSION START (Mac, after /clear). Registered kit; heartbeat 17,47. Main merged lane/memfn-lc0 @ 6882e448a (push pending main's CI). Main's priority: (a) R-53/R-54 spans design now, (c) the cards c6selftest defect beside it, (b) R-52 rev 3 after (a) goes to review; review number to ask at (a)'s round (r258 = unit 4).
+  - Kit branch lane/memfn-spans brought up to date: merged lane/memfn-lc0 -> 6ea70daa5 (one conflict, docs/dev/history/claude_md/docs__dev__lanes.md, an append-only list resolved as a union); make + strict clean (gcc-16). Ack 624afd828.
+  - Lanes: spansdes (opus) off lane/memfn-spans, writing docs/design/memfn/spans_design.md rev 0; cardsfix (sonnet) off new kit branch lane/memfn-cards @ 6882e448a. lanewatch --follow armed per lane (it takes ONE name).
