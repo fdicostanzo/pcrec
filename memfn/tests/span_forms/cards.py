@@ -1168,23 +1168,11 @@ BRANCH_RE = re.compile(r"^\s*([0-9a-f]+):\s+j[a-z]+\s+([0-9a-f]+) <")
 BRANCH_A64_RE = re.compile(r"^\s*([0-9a-f]+):\s+(?:b|b\.[a-z]+|cbn?z|tbn?z)\s+(?:[^\n]*?[ ,])?0x([0-9a-f]+) <")
 
 
-def layout_of(exe):
-    """An exe's LAYOUT as built (rev 12, r41 L9; nm + objdump, never counts): (rxa_search's address,
-    its loop heads' offsets from it: the targets of its backward branches, the hot loops). Its
-    64-B PHASES are the loop heads' absolute addresses mod 64 (the entry's when it has no loop); its
-    RELATIVE layout is the tuple of offsets."""
-    at = search_addr(exe)
-    if at is None:
-        return None
-    a64 = IS_DARWIN
-    # on arm64 the matcher may be OUT OF LINE behind a one-branch `rxa_search` (Apple clang: `b _rxa__search`), so the hot
-    # loops are read from both symbols; a loop head is the target of a backward branch inside the function holding it
-    syms = ("_%s_search,_%s__search" % (PREFIX, PREFIX)) if a64 else None
-    r = subprocess.run(["objdump", "-d", "--no-show-raw-insn",
-                        ("--disassemble-symbols=" + syms) if a64 else "--disassemble=%s_search" % PREFIX, exe],
-                       capture_output=True, text=True, timeout=120)
+def layout_heads(dis, at, a64):
+    """The hot-loop heads in an objdump listing `dis` (one or more functions): the targets of its backward branches that stay
+    inside the function holding them, as offsets from `at`. The listing's text format is `a64`'s (Apple objdump) or x86's."""
     heads, start = set(), at
-    for ln in r.stdout.splitlines():
+    for ln in dis.splitlines():
         h = re.match(r"^([0-9a-f]+) <[^>]*>:$", ln)
         if h:
             start = int(h.group(1), 16)
@@ -1192,7 +1180,27 @@ def layout_of(exe):
         m = (BRANCH_A64_RE if a64 else BRANCH_RE).match(ln)
         if m and int(m.group(2), 16) < int(m.group(1), 16) and int(m.group(2), 16) >= start:
             heads.add(int(m.group(2), 16) - at)
-    return at, tuple(sorted(heads))
+    return tuple(sorted(heads))
+
+
+def layout_of(exe):
+    """An exe's LAYOUT as built (rev 12, r41 L9; nm + objdump, never counts): (rxa_search's address,
+    its loop heads' offsets from it: the targets of its backward branches, the hot loops). Its
+    64-B PHASES are the loop heads' absolute addresses mod 64 (the entry's when it has no loop); its
+    RELATIVE layout is the tuple of offsets.
+    The matcher may be OUT OF LINE behind a one-branch `rxa_search` (the emitted text is `return rxa__search(...)`, a static
+    function the compiler need not inline: Apple clang on arm64 does not, and neither does clang x86), so the hot loops are read
+    from BOTH symbols on every host (lane cardsfix2: the x86 read only `rxa_search`, saw no loop in the wrapper, and described
+    every variant by the wrapper's entry alone: one relative layout)."""
+    at = search_addr(exe)
+    if at is None:
+        return None
+    a64 = IS_DARWIN
+    syms = ("_%s_search,_%s__search" % (PREFIX, PREFIX)) if a64 else None
+    r = subprocess.run(["objdump", "-d", "--no-show-raw-insn"] + (
+        ["--disassemble-symbols=" + syms] if a64 else ["--disassemble=%s_search" % PREFIX, "--disassemble=%s__search" % PREFIX]) + [exe],
+        capture_output=True, text=True, timeout=120)
+    return at, layout_heads(r.stdout, at, a64)
 
 
 def pool_proof(rundir, pat, arm, layer, retime=0):
@@ -1200,7 +1208,7 @@ def pool_proof(rundir, pat, arm, layer, retime=0):
     loop in offset order, the 32-B phases, relative layout)}; and the refusal text when the variants share ONE 64-B
     phase set or ONE relative layout (the pool would not move what a head's body moves), else None. `retime`: the
     re-time round's pool (C6's `time` proves its fresh pools too)."""
-    lay = {}
+    lay, ents = {}, {}
     for v in range(POOL_SIZE):
         exe, _a = build_cell(rundir, pat, arm, layer, v, retime)
         lo = layout_of(exe)
@@ -1208,10 +1216,17 @@ def pool_proof(rundir, pat, arm, layer, retime=0):
             return lay, pool_refused_text(pat, arm, layer, retime, "v%d: no %s_search symbol in the built exe (layout_of)" % (
                 v, PREFIX), "pool_proof")
         at, rel = lo
+        ents[v] = at
         pts = [at + o for o in rel] or [at]
         # per hot loop, IN ITS ORDER (never a set: two loops 32 B apart moving by 32 swap phases and keep the set)
         lay[v] = (tuple(x % 64 for x in pts), tuple(x % 32 for x in pts), rel)
     why = pool_refusal(lay)
+    if why:
+        # what the refusal was computed FROM, so a red run names its inputs (lane cardsfix2: "one 64-B phase (16,)" alone could not
+        # say whether the prelude failed to move the entry or the reader saw no loop): per variant the entry's address mod 64 and
+        # the count of hot-loop heads read
+        why += " {entry mod 64 / loop heads read per variant: %s}" % ", ".join(
+            "v%d %d/%d" % (v, ents[v] % 64, len(lay[v][2])) for v in sorted(lay))
     return lay, (pool_refused_text(pat, arm, layer, retime, why, "pool_refusal") if why else None)
 
 
@@ -2264,6 +2279,14 @@ def pool_refusal_exit_text(bad):
     FAIL lines on stdout (a caller that captures stdout, as c6selftest's `run_time` does, still sees which pool; lane cardsfix:
     the notice's 'a pool was refused; no timing' named none)."""
     return "cards: time: %d pool refusal(s); no timing:\n  %s" % (len(bad), "\n  ".join(bad))
+
+
+def failure_exit_text(what, bad, tail="no timing"):
+    """The one exit text of a failed check: `what` (the command and check), the COUNT, `tail`, and the first FAIL lines themselves
+    (at most 5), so a caller that captures stdout (c6selftest's `run_time`) or reads only the exit message still sees the cause
+    (lane cardsfix2: `dry`'s and the deny checks' exits named a generic 'failed' while the detail went to stdout alone)."""
+    return "cards: %s: %d failure(s)%s:\n  %s%s" % (what, len(bad), "; " + tail if tail else "", "\n  ".join(str(b) for b in bad[:5]),
+                                                  "\n  ... %d more" % (len(bad) - 5) if len(bad) > 5 else "")
 
 
 def c6_prepare(rundir, sel, patterns, plants):
@@ -3631,6 +3654,8 @@ def cmd_dry(args):
             "%s/%s:%s" % (p, ly, ",".join(map(str, hs))) for p, d in sorted(same.items()) for ly, hs in sorted(d.items())))
     for b in bad[:20]:
         print("FAIL", b)
+    if bad:
+        print(failure_exit_text("dry", bad, tail=""), file=sys.stderr)
     return 1 if bad else 0
 
 
@@ -3675,7 +3700,7 @@ def cmd_run(args):
         for b in dbad:
             print("FAIL", b)
         os.remove(res)
-        raise SystemExit("cards: the deny check failed; no timing")
+        raise SystemExit(failure_exit_text("the deny check", dbad))
     json.dump(identical_to_I(rundir), open(os.path.join(rundir, "same_as_I.json"), "w"))
     time_cells(rundir, cells(cards=STEP1), res, with_approx="--with-approx" in opt)
     print("cards: results in %s; next: cards.py rule %s" % (res, rundir))
@@ -3710,7 +3735,7 @@ def cmd_c3(args):
     if dbad:
         for b in dbad:
             print("FAIL", b)
-        raise SystemExit("cards: c3: the deny check failed; no timing")
+        raise SystemExit(failure_exit_text("c3: the deny check", dbad))
     open(res, "w").close()
     time_cells(rundir, cells(hstar=h, cards=("C3",)), res, with_approx=False)
     with open(os.path.join(rundir, "sizes_h%d.tsv" % h), "w") as f:
@@ -8038,6 +8063,26 @@ def cmd_c6selftest(args):
         and not proofs_refusal([None], {("p", "on"): good}),
         "POOL REFUSAL TEXT (planted control): a pool of one layout reads RED, exit 2, naming its pattern, arm, layer, round and rule "
         "(%s); a clean pool and an unplanted prepare tail refuse nothing" % pool_refusal_exit.splitlines()[-1].strip())
+    # ---- THE LAYOUT READER SEES AN OUT-OF-LINE MATCHER (lane cardsfix2; no build, host-independent): GNU objdump text of the
+    # shape the emitted C builds to when `rxa_search` is a one-jump wrapper of the static `rxa__search` (the loop is there, not in
+    # the wrapper). Read through the wrapper alone the pool has NO hot loop: every variant is described by the wrapper's entry,
+    # `pool_refusal` sees one relative layout. The pair of listings is what `layout_of` hands `layout_heads`.
+    wrap = "0000000000401000 <rxa_search>:\n  401000:\tjmp    401040 <rxa__search>\n"
+    body = ("0000000000401040 <rxa__search>:\n  401040:\tmov    %rdi,%rax\n  401048:\tadd    $0x1,%rax\n"
+            "  40104c:\tcmp    %rsi,%rax\n  401050:\tjb     401048 <rxa__search+0x8>\n  401052:\tret\n")
+    heads_wrap, heads_both = layout_heads(wrap, 0x401000, False), layout_heads(wrap + body, 0x401000, False)
+    a64_both = layout_heads("0000000000001000 <_rxa_search>:\n  1000:\tb\t0x1040 <_rxa__search>\n"
+                            "0000000000001040 <_rxa__search>:\n  1048:\tcmp\tx0, x1\n  104c:\tb.ne\t0x1048 <_rxa__search+0x8>\n", 0x1000, True)
+    row(heads_wrap == () and heads_both == (0x48,) and a64_both == (0x48,)
+        and layout_heads(body.replace("jb     401048", "jb     401060"), 0x401000, False) == (),
+        "LAYOUT READER (planted control): the one-jump `rxa_search` wrapper alone reads NO hot loop (the x86 collapse's shape: one "
+        "layout per pool), wrapper plus `rxa__search` reads its backward-branch head at +0x48 (x86 and a64 listings); a forward "
+        "branch is not a head")
+    fx = failure_exit_text("c3: the deny check", ["DENY IGNORED: arm I emits a span loop: p on I"] * 7)
+    row(all(x in fx for x in ("c3: the deny check", "7 failure(s)", "DENY IGNORED", "2 more")) and fx.count("DENY IGNORED") == 5
+        and "failure(s):" in failure_exit_text("dry", ["x"], tail=""),
+        "FAILURE EXIT TEXT (planted control): the dry / deny-check exits name the check, the count and the first FAIL lines, not "
+        "a generic 'failed; no timing'")
     # ---- THE TIMER END TO END, DRY (r80: CHECKS-3/4/5/7, FIDELITY-2/4/5, RULE-3/4): `time --prepare` and `time --dry`
     # in-process over C6 c6_hex32 (a window site: hit-dense, near-miss-in, miss-heavy, random timed; the exercise model's
     # voids are deterministic there), in sub-rundirs sharing RUNDIR's build caches (~20 compiles on a fresh RUNDIR)
