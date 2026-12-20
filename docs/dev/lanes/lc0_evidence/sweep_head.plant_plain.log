@@ -1,0 +1,36 @@
+[emit_sweep] tree=/Users/claude/pcrec/worktrees/lc0 out=/var/tmp/pcrec-claude/scratch/lc0/sweep/head.plant_plain cc=gcc-16 jobs=8 comp_timeout=90 comp_jobs=6 streams=c-default,c-vm extra=[] arms=None trace=False
+[emit_sweep] reference=ref-bin:/var/tmp/pcrec-claude/scratch/lc0/T/build/pcrec working=bin:/var/tmp/pcrec-claude/scratch/lc0/plant_head/build/pcrec corpus_dir=/Users/claude/pcrec/worktrees/lc0
+[emit_sweep] corpus: 8091 pattern rows (+0 from patterns files), 489 composition files
+[emit_sweep] === SELF-CHECK: building a second independent copy of ref-bin:/var/tmp/pcrec-claude/scratch/lc0/T/build/pcrec ===
+[emit_sweep] === selfcheck: stream 1 (.c default engine) ===
+[emit_sweep] === selfcheck: stream 2 (.c --engine=vm) ===
+[emit_sweep] === REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/lc0/T/build/pcrec vs bin:/var/tmp/pcrec-claude/scratch/lc0/plant_head/build/pcrec ===
+[emit_sweep] === real: stream 1 (.c default engine) ===
+[emit_sweep] === real: stream 2 (.c --engine=vm) ===
+
+===== SELF-CHECK (ref vs. independent rebuild of the same rev) =====
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=0 asymmetric=0
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=0 asymmetric=0
+self-check reach: c-default=7421 c-vm=7421 composition producing=0 artifacts=0
+SELF-CHECK PASSED: all-identical, no asymmetry, at full reach.
+
+===== REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/lc0/T/build/pcrec  vs  bin:/var/tmp/pcrec-claude/scratch/lc0/plant_head/build/pcrec =====
+  population=8091 both_ok(reach)=6361 both_refuse=670 movers=0 asymmetric=1060
+  ASYMMETRIC ROWS (1060), first 5:
+    tests/altcls/altcls.rxt:pattern:b'a(b|c)+d': side_a_ok=True side_b_ok=False err_a='' err_b="pcrec: internal error: the memfn kit refused a site: mf_define: the pre-check's parts are not its presence links' layout (r17b_prime.md §1.4): no run is tested and a member is verified, yet no presenc"
+    tests/altcls/altcls.rxt:pattern:b'frank|fred': side_a_ok=True side_b_ok=False err_a='' err_b="pcrec: internal error: the memfn kit refused a site: mf_define: the pre-check's parts are not its presence links' layout (r17b_prime.md §1.4): its first part is not the HEAD member its presence links "
+    tests/altcls/altcls.rxt:pattern:b'frank|zred|brad': side_a_ok=True side_b_ok=False err_a='' err_b="pcrec: internal error: the memfn kit refused a site: mf_define: the pre-check's parts are not its presence links' layout (r17b_prime.md §1.4): its first part is not the HEAD member its presence links "
+    tests/altcls/altcls.rxt:pattern:b'(frank)|fred': side_a_ok=True side_b_ok=False err_a='' err_b="pcrec: internal error: the memfn kit refused a site: mf_define: the pre-check's parts are not its presence links' layout (r17b_prime.md §1.4): its first part is not the HEAD member its presence links "
+    tests/altcls/altcls.rxt:pattern:b'fra(n|m)k|frost': side_a_ok=True side_b_ok=False err_a='' err_b="pcrec: internal error: the memfn kit refused a site: mf_define: the pre-check's parts are not its presence links' layout (r17b_prime.md §1.4): its first part is not the HEAD member its presence links "
+  population=8091 both_ok(reach)=3224 both_refuse=670 movers=0 asymmetric=4197
+  ASYMMETRIC ROWS (4197), first 5:
+    tests/altcls/altcls.rxt:pattern:b'a(b|c)+d': side_a_ok=True side_b_ok=False err_a='' err_b="pcrec: internal error: the memfn kit refused a site: mf_define: the pre-check's parts are not its presence links' layout (r17b_prime.md §1.4): no run is tested and a member is verified, yet no presenc"
+    tests/altcls/altcls.rxt:pattern:b'frank|fred': side_a_ok=True side_b_ok=False err_a='' err_b="pcrec: internal error: the memfn kit refused a site: mf_define: the pre-check's parts are not its presence links' layout (r17b_prime.md §1.4): its first part is not the HEAD member its presence links "
+    tests/altcls/altcls.rxt:pattern:b'frank|fred|brad|bobby|janet': side_a_ok=True side_b_ok=False err_a='' err_b="pcrec: internal error: the memfn kit refused a site: mf_define: the pre-check's parts are not its presence links' layout (r17b_prime.md §1.4): its first part is not the HEAD member its presence links "
+    tests/altcls/altcls.rxt:pattern:b'f|frank': side_a_ok=True side_b_ok=False err_a='' err_b="pcrec: internal error: the memfn kit refused a site: mf_define: the pre-check's parts are not its presence links' layout (r17b_prime.md §1.4): no run is tested and a member is verified, yet no presenc"
+    tests/altcls/altcls.rxt:pattern:b'frank|f': side_a_ok=True side_b_ok=False err_a='' err_b="pcrec: internal error: the memfn kit refused a site: mf_define: the pre-check's parts are not its presence links' layout (r17b_prime.md §1.4): no run is tested and a member is verified, yet no presenc"
+  REACH FLOOR VIOLATION: 3224 < floor 4920
+
+population: argv=8091 composition_files=489 composition_producing=0 composition_artifacts=0
+elapsed: 92.8s
+emit_sweep: DONE rc=1
