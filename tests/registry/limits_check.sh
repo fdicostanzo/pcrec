@@ -344,6 +344,18 @@ done <<< "$anchored"
 #     and pf_window_of) with its argument beside it; the bounds a pattern is
 #     measured against are the writers' own rows (PCREC_MAX_REQ_RUN_SCAN,
 #     PCREC_PREFIX_K_MAX), never these
+#   PCREC_LC_MAX_BACK (src/facts/facts.h, [FLIP-LOSSES] unit 4) -- the
+#     landmark context's statement width, a SEAM INVARIANT equal to the
+#     kit's MF_MAX_BACK (`_Static_assert` beside req_pres_spans, the one
+#     writer); positions beyond it are DROPPED and counted (`cut`), never a
+#     reject or a promise, so a pattern is never measured against it
+#   PCREC_LC_MAX_ALIGN_UNMEASURED (src/facts/facts.h) -- THE BOUNDS' cap on
+#     an entry's enumerated alignments (flipcand_design.md H1): UNMEASURED
+#     by name (D149); past it the entry is NOT STATED, which is sound (a
+#     context not stated constrains nothing) and changes no answer
+#   LC_STACK (src/facts/landctx.c) -- a line walker's pending-item stack;
+#     on overflow the material beyond is left unread (a STOP item), the same
+#     sound omission, argued at the constant
 #   (C_MEMCHR, C_BITMAP, C_VERIFY, C_ENTER, C_MISPRED, MATERIAL_NUM and
 #     MATERIAL_DEN, src/opt/prefix_k.c's cost model, left this list with that
 #     file at D172 S2 commit 6: the selection is the memfn kit's, its
@@ -588,7 +600,10 @@ VM_FAST_TIER_MIN
 VM_MRL_DYN_MAX
 SELECT_MAX_ROUNDS
 PCREC_WSTMT_POS
-PCREC_WSTMT_REACH"
+PCREC_WSTMT_REACH
+PCREC_LC_MAX_BACK
+PCREC_LC_MAX_ALIGN_UNMEASURED
+LC_STACK"
 
 NONLIMIT_ALLOWLIST="PREMUL_DEAD
 REG_SEL_ANY

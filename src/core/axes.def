@@ -241,6 +241,12 @@ PCREC_AXIS(0, "", PCREC_FORCE_UTF_CHECK, "-futf-check", PCREC_AXIS_DEFAULT_OFF)
  * to emit a bound it has not proved. */
 PCREC_XAXIS(15, VM_ANCHOR_BOUND, "--harness=no-vm-anchor-bound", PCREC_AXIS_DEFAULT_ON)
 PCREC_XAXIS(16, END_WINDOW, "--harness=no-end-window", PCREC_AXIS_DEFAULT_ON)
+/* [FLIP-LOSSES] unit 4 (D195, no public bit): THE LANDMARK CONTEXT stated
+ * on the pre-check's presence entries (src/facts/landctx.c, the
+ * `landmark_ctx` fact's internal-key deny). Denied, no entry states a
+ * context, so the kit renders no context check: today's bytes, the (b)1
+ * verdict's arm A. */
+PCREC_XAXIS(20, LANDMARK_CTX, "--harness=no-landmark-ctx", PCREC_AXIS_DEFAULT_ON)
 PCREC_AXIS(PCREC_NO_REQ_BYTE, "-fno-req-byte", 0, "", PCREC_AXIS_DEFAULT_ON)
 /* [OPTLOOP.2] batch 2: the same fact at WORD grain, and the one member of
  * this group that adds emitted code rather than a verdict — which is why it

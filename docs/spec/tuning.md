@@ -61,6 +61,7 @@
   - [§2.55](#s2-55) The minimum-width stop (no flag)
   - [§2.56](#s2-56) `--window-search-width=N` — the window search's width
   - [§2.57](#s2-57) `-fno-long-lookaround-dfa` — `PCREC_NO_LONG_LOOKAROUND_DFA` (bit 58)
+  - [§2.58](#s2-58) landmark-ctx (internal key x20)
 - [§3](#s3) The DFA scan's stamps
   - [§3.1](#s3-1) A VM hybrid carries the scan's stamps
   - [§3.2](#s3-2) `rx_info` carries the same facts at run time
@@ -167,6 +168,7 @@
 | 2.55 | (no flag: the minimum-width stop) | — | — | answer-identical | — | — |
 | 2.56 | `--window-search-width=N` | — | `PCREC_DEFAULT_WINDOW_SEARCH_WIDTH` (`limits.md` §3.12) | answer-identical | — | `<PREFIX>_DFA_SCAN` |
 | 2.57 | `-fno-long-lookaround-dfa` | 58 | on | answer-identical, engine-moving | masked | `<PREFIX>_ENGINE` |
+| 2.58 | test-only lever (landmark-ctx) | x20 | on | answer-identical | — | none (the emitted text) |
 
 <a id="s2-1"></a>
 ### 2.1 possessify (internal key x6)
@@ -1211,6 +1213,17 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 
 <a id="s2-57-p4"></a>[2.57¶4] **Dial:** no cell (§5.4). Design: `docs/design/checkers/checkers.md` "U3: the default flip", step 2; D206.
 
+<a id="s2-58"></a>
+### 2.58 landmark-ctx (internal key x20)
+
+<a id="s2-58-p1"></a>[2.58¶1] **Denies** THE LANDMARK CONTEXT: the pre-check's presence entries (§2.27's necessary members, §2.28's necessary run) state no context to the memory-functions kit, so the kit renders no context check behind them. The context is the byte sets every match has at the eight offsets before an entry's hit, read off the pattern's consumed positions and its placed positive lookbehinds (`facts_listing.md` §4.1.2, fact `landmark_ctx`; design `docs/design/dfa_engine/flipcand_design.md` H1). A test-only lever (`build/pcrec-harness` only); the caller's deny is the kit's `--memfn=no-pres-ctx` (§2.43¶3c), which leaves the statement in place and renders as if it were absent.
+
+<a id="s2-58-p2"></a>[2.58¶2] ANSWER-IDENTICAL: a context check only rejects a candidate no match can begin at (a context position stated EXACT is met by every match; one that is a union over alignments is a superset of every match's byte), so removing it moves the time a search takes, never an answer. No stamp of its own; denied, the emitted text is the pre-unit-4 text at every site.
+
+<a id="s2-58-p3"></a>[2.58¶3] **Facts emptied** (`--emit-facts`, `docs/spec/facts_listing.md`): `landmark_ctx`.
+
+<a id="s2-58-p4"></a>[2.58¶4] **Dial:** no cell, NOT A RUNG (§5.4).
+
 <a id="s3"></a>
 ## 3. The DFA scan's stamps
 
@@ -1403,6 +1416,7 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 | `-futf-check` | — | — | — | — | — | §2.36; GATE 1 |
 | `-fno-size-term` | — | — | — | — | — | §2.16; NOT A RUNG: the mechanism the two ladder rows parameterise |
 | run-overlap (internal key x19) | — | — | — | — | — | §2.38; NOT A RUNG: the row and the `memcmp` it replaces are within a word of each other in size |
+| landmark-ctx (internal key x20) | — | — | — | — | — | §2.58; NOT A RUNG: a reject-only check, not a size/speed trade |
 | `--memfn=no-pres-set-lead` | — | — | — | — | — | §2.40; NOT A RUNG: one more `memchr`, not a size/speed trade |
 | `-fno-req-handoff` | — | — | — | — | — | §2.41; NOT A RUNG: removes a rescan, not a size/speed trade |
 | `-fno-start-set` | — | — | — | — | — | §2.42; NOT A RUNG: removes attempts and scan steps that cannot begin a match |

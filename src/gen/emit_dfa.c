@@ -11861,8 +11861,9 @@ static const CandRow cand_rows[] = {
     { .c = { "emitted", 0, cand_always }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "emitted", .map = CM_PRESENCE,
       .hands = CT_VERDICT | CT_HIT,
-      .list = { [CAND_ROUTE_DFA] = { "req-admit", 6, "emitted" } },
-      .desc = "always (fallback): the pre-check on the req_byte fact, or the run search where a run shipped",
+      .list = { [CAND_ROUTE_DFA] = { "req-admit", 6, "emitted",
+                                     .fact_xdeny = PCREC_XKEY(LANDMARK_CTX) } },
+      .desc = "always (fallback): the pre-check on the req_byte fact, or the run search where a run shipped; each presence entry states its landmark context (fact landmark_ctx)",
       .u.admit = { REQ_ADMIT_EMITTED } },
 
     /* WIDTH (read by every search entry's minimum-width check, [FIND-MINW]:

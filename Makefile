@@ -1289,6 +1289,7 @@ test-lookaround: all
 	LOOK_FLAGS=-fno-long-lookaround-dfa bash tests/lookaround/run_lookaround_diff.sh
 	bash tests/lookaround/run_expansion_diff.sh
 	bash tests/lookaround/run_product_emit.sh
+	bash tests/lookaround/run_landctx_fixtures.sh
 	python3 -I tests/lookaround/run_decline_pins.py
 	python3 tests/lookaround/d27_l1/check_listing.py build/pcrec
 	python3 tests/lookaround/d27_l1/check_listing.py build/pcrec tests/lookaround/d27_l3

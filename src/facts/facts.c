@@ -135,6 +135,8 @@ static void pf_store_empty(PatFacts *pf, PfFactId f)
         break;
     case PF_REQ_BYTE:     pf->req_byte = -1; break;
     case PF_REQ_LANDMARK_MAXOFF: pf->req_landmark_maxoff = pcrec_bound_none(); break;
+    case PF_LOOKBEHIND_DESCS: pf->lookbehind_descs = (LbDescs){ 0, NULL, 0 }; break;
+    case PF_LANDMARK_CTX: memset(&pf->landmark_ctx, 0, sizeof pf->landmark_ctx); break;
     case PF_KSET_WALK:    memset(&pf->kset_walk, 0, sizeof pf->kset_walk); break;
     case PF_RUN_PIN:      pf->run_pin = (RunPin){ false, 0, 0, 0, 0 }; break;
     case PF_LAND_CHAR:    pf->land_char = (LandChar){ false, false }; break;
@@ -217,7 +219,8 @@ static void pf_done_why(PatFacts *pf, PfFactId f, PfWhyCode code)
                 code == PF_WHY_DEAD_START || code == PF_WHY_ALIVE_NOT_ACCEPT ||
                 code == PF_WHY_ASSERT_AFTER || code == PF_WHY_CALL ||
                 code == PF_WHY_PIECES_WALL || code == PF_WHY_PIECES_OVER ||
-                code == PF_WHY_PIECES_ONE || code == PF_WHY_ISLAND;
+                code == PF_WHY_PIECES_ONE || code == PF_WHY_ISLAND ||
+                code == PF_WHY_NO_LOOKBEHIND;
     pf->have |= pf_bit(f);
     pf->why[f] = (PfWhy){ decl ? PF_ST_DECLINED : PF_ST_DERIVED,
                           (unsigned char)code, 0, 0, NULL };
@@ -435,6 +438,26 @@ static void pf_derive(Ctx *cx, PfFactId f)
         if (pcrec_bound_stated(pf->req_landmark_maxoff) &&
             !pcrec_bound_bounded(pf->req_landmark_maxoff))
             why = PF_WHY_UNBOUNDED;
+        break;
+    case PF_LOOKBEHIND_DESCS:
+        /* [FLIP-LOSSES] unit 4: the lowered tree and the encoding
+         * descriptor's one-byte repertoire, resolved here once (design
+         * §4.2.2 carve-out (d)); no fact, option or walk parameter. */
+        pf->lookbehind_descs =
+            pcrec_lookbehind_descs(cx, pf->root,
+                                   pcrec_enc_by_id(cx->opt->encoding)->onebyte_max);
+        if (!pf->lookbehind_descs.n) why = PF_WHY_NO_LOOKBEHIND;
+        break;
+    case PF_LANDMARK_CTX:
+        /* [FLIP-LOSSES] unit 4: the entries' facts and the lookbehind
+         * descriptions, asked along the DEPENDS-ON edges as NON-PASS reads,
+         * so no `used` bit moves (r244 F4). */
+        pf_ask(cx, PF_REQ_SET, false);
+        pf_ask(cx, PF_REQ_SET_MAXOFF, false);
+        pf_ask(cx, PF_REQ_WHOLE_RUN, false);
+        pf_ask(cx, PF_LOOKBEHIND_DESCS, false);
+        pf->landmark_ctx = pcrec_landmark_ctx(cx, pf->root, &pf->lookbehind_descs,
+                                              &pf->req_set, &pf->req_run);
         break;
     case PF_KSET_WALK:
         /* The machine E3 sealed: `Job.nfa`, wrapped, never rebuilt after. */
@@ -697,6 +720,12 @@ PfBound pcrec_fact_req_landmark_maxoff(Ctx *cx)
     return cx->job->pf.req_landmark_maxoff;
 }
 
+const LandCtx *pcrec_fact_landmark_ctx_stated(Ctx *cx)
+{
+    pf_ask(cx, PF_LANDMARK_CTX, false);
+    return &cx->job->pf.landmark_ctx;
+}
+
 const KsetWalk *pcrec_fact_kset_walk(Ctx *cx)
 {
     pf_ask(cx, PF_KSET_WALK, true);
@@ -908,6 +937,100 @@ static const char *pf_render_groups(Ctx *cx, const GroupOffsets *go)
  * `"none"` — the stamps' own member for "declined", because 0 is a legal
  * byte and a legal window and no number is free to mean it. The switch has
  * no `default:`, so a `facts.def` row with no renderer does not compile. */
+/* One width group in the `req_pieces` GROUP spelling (§4.1.2¶8c): `W:` or
+ * `W@o:` and one bracketed ascending byte list per stored position. */
+static void pf_group_text(StrBuf *sb, const PdGroup *g)
+{
+    pcrec_sb_printf(sb, "%lld", g->w);
+    if (g->n < g->w) pcrec_sb_printf(sb, "@%lld", g->w - g->n);
+    pcrec_sb_putc(sb, ':');
+    for (int k = 0; k < g->n; k++) {
+        const unsigned char *set = g->pos[k];
+        int m = 0;
+        pcrec_sb_putc(sb, '[');
+        for (int b = 0; b < 256; b++)
+            if ((set[b >> 3] >> (b & 7)) & 1) pcrec_sb_printf(sb, "%s%d", m++ ? "," : "", b);
+        pcrec_sb_putc(sb, ']');
+    }
+}
+
+/* [FLIP-LOSSES] unit 4 `lookbehind_descs`' value (facts_listing.md §4.1.2):
+ * `L<k>@<path>=<description>` per item, `;`-joined in pre-order; the path the
+ * `A<i>.<b>` pairs `/`-joined; the description `unplaced:<reason>`,
+ * `none:<reason>` or the groups `|`-joined, each followed by `!` where exact. */
+static const char *pf_render_lbdescs(Ctx *cx, const LbDescs *d)
+{
+    static const char *const place[] = {
+        [LB_PLACED] = "", [LB_UNDER_NEGATIVE] = "under-negative",
+        [LB_UNDER_OPTIONAL] = "under-optional" };
+    static const char *const none[] = {
+        [LBD_DESCRIBED] = "", [LBD_NOT_FIXED] = "not-fixed-width",
+        [LBD_OVER] = "over-bound", [LBD_NOT_ONE_BYTE] = "not-one-byte" };
+    if (!d->n) return "none";
+    StrBuf sb = pcrec_sb_scratch(&cx->arena);
+    for (int i = 0; i < d->n; i++) {
+        const LbItem *it = &d->it[i];
+        pcrec_sb_printf(&sb, "%sL%d@", i ? ";" : "", i + 1);
+        for (int j = 0; j < it->npath; j++)
+            pcrec_sb_printf(&sb, "%sA%d.%d", j ? "/" : "", it->path[j].alt, it->path[j].branch);
+        pcrec_sb_putc(&sb, '=');
+        if (it->place != LB_PLACED) pcrec_sb_printf(&sb, "unplaced:%s", place[it->place]);
+        else if (it->dwhy != LBD_DESCRIBED) pcrec_sb_printf(&sb, "none:%s", none[it->dwhy]);
+        else
+            for (int g = 0; g < it->desc.ng; g++) {
+                if (g) pcrec_sb_putc(&sb, '|');
+                pf_group_text(&sb, &it->desc.g[g]);
+                if (it->desc.g[g].exact) pcrec_sb_putc(&sb, '!');
+            }
+    }
+    const char *t = pcrec_sb_fragf(&cx->arena, "%s", sb.p);
+    pcrec_sb_free(&sb);
+    return t;
+}
+
+/* One LC entry: `W:` and its positions from -W to -1, each a bracketed
+ * ascending byte list followed by `!` where EXACT, `+cut<n>` where positions
+ * past PCREC_LC_MAX_BACK were dropped; or its bucket's word. */
+static void pf_lc_text(StrBuf *sb, const LcEntry *e)
+{
+    static const char *const bucket[] = {
+        [LC_UNSTATED] = "unstated", [LC_STATED] = "", [LC_EMPTY] = "empty",
+        [LC_NOT_KNEG] = "not:k-neg", [LC_NOT_CAP] = "not:cap", [LC_NOT_GAP] = "not:gap",
+        [LC_NEVER] = "never" };
+    if (e->st != LC_STATED) { pcrec_sb_puts(sb, bucket[e->st]); return; }
+    pcrec_sb_printf(sb, "%d:", e->w);
+    for (int d = e->w - 1; d >= 0; d--) {
+        int m = 0;
+        pcrec_sb_putc(sb, '[');
+        for (int b = 0; b < 256; b++)
+            if ((e->set[d][b >> 3] >> (b & 7)) & 1) pcrec_sb_printf(sb, "%s%d", m++ ? "," : "", b);
+        pcrec_sb_putc(sb, ']');
+        if ((e->exact >> d) & 1) pcrec_sb_putc(sb, '!');
+    }
+    if (e->cut) pcrec_sb_printf(sb, "+cut%d", e->cut);
+}
+
+/* [FLIP-LOSSES] unit 4 `landmark_ctx`' value (facts_listing.md §4.1.2): one
+ * `<entry>=<lc>` per presence entry, `;`-joined in the pre-check's statement
+ * order (members by descending byte, then `run`); `none` with no entry. */
+static const char *pf_render_landctx(Ctx *cx, const PatFacts *pf)
+{
+    const LandCtx *l = &pf->landmark_ctx;
+    StrBuf sb = pcrec_sb_scratch(&cx->arena);
+    for (int b = 255; b >= 0; b--) {
+        if (!l->member[b]) continue;
+        pcrec_sb_printf(&sb, "%s%d=", sb.len ? ";" : "", b);
+        pf_lc_text(&sb, l->member[b]);
+    }
+    if (l->run) {
+        pcrec_sb_printf(&sb, "%srun=", sb.len ? ";" : "");
+        pf_lc_text(&sb, l->run);
+    }
+    const char *t = sb.len ? pcrec_sb_fragf(&cx->arena, "%s", sb.p) : "none";
+    pcrec_sb_free(&sb);
+    return t;
+}
+
 const char *pcrec_fact_render(Ctx *cx, PfFactId f)
 {
     const PatFacts *pf = &cx->job->pf;
@@ -1033,6 +1156,10 @@ const char *pcrec_fact_render(Ctx *cx, PfFactId f)
         if (!pcrec_bound_stated(pf->req_landmark_maxoff)) return "none";
         if (!pcrec_bound_bounded(pf->req_landmark_maxoff)) return "unbounded";
         return pcrec_sb_fragf(&cx->arena, "%lld", pf->req_landmark_maxoff.v);
+    case PF_LOOKBEHIND_DESCS:
+        return pf_render_lbdescs(cx, &pf->lookbehind_descs);
+    case PF_LANDMARK_CTX:
+        return pf_render_landctx(cx, pf);
     case PF_KSET_WALK: {
         /* One item per offset, offset order: a singleton as its byte in
          * decimal, a wider set as `[N]`, its member count. */
