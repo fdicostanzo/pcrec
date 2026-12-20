@@ -169,6 +169,13 @@ fd	PD	pending-site:[RUN-POS-SET]-stage-3	fixture	-	fd-PD	 row=PD link=v0p0m0o0	-
 fd	P3	pcrec	pattern	-	a.{1,5}z	 row=P3 link=v1p0m1o0	--memfn=no-fd-pres-pick	=
 fd	P4	pcrec	pattern	-	(?:user|USER)[ \t]*=	 row=P3+P4 link=v1p0m1o0	--memfn=no-pres-set-lead	=
 fd	P9	pcrec	pattern	--memfn=no-fd-pres-pick	a.{1,5}z	 row=P9 link=v1p0m0o0	-	=
+fd	S192	pcrec	pattern	-	.*=.*	 row=S192 admit=SKIP basis=UNMEASURED-DEFAULT phase=ask	-	abc
+fd	S-step	pcrec	pattern	-	a(b|c)+d	 row=S-step admit=STEP basis=DERIVED phase=ask	-	abc
+# R-54 U1 (lane spansu1; spans_design.md rev 4.1 "Slot STAY: the ADMISSION only"): slot STAY's rows S192
+# and S-step, APPENDED after the PRES rows. Decided at the ASK only (pcrec's pick_skip_states asks
+# `mf_ask` per eligible state; a STEP site is never defined), so each signature is the `MFTRACE FD ...
+# slot=STAY` ask record (` phase=ask`, counted as `asked`); the control `abc` asks neither (no eligible
+# DFA state with a non-empty stay set outside the prefilter-owned s0).
 # R-55 LC-1b (lane lc1b): table `pc`, the landmark-context CHOICE (memfn/src/presence.c `pc_rows[]`;
 # landctx_design.md rev 3.1). pending-site until pcrec states a landmark context (R-55 unit 4, main's).
 # A `pc` row's signature is read from its `MFTRACE PCTX` record (PC2's text IS a no-context site's);

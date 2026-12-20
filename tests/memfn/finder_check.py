@@ -154,6 +154,11 @@ RETIRED_DENIES = ["fd-r0", "fd-r5", "fd-r8", "fd-ndisp"]
 KEYLESS_MEASURED = {"R7w"}
 # R-38 Part D (part_d.md §2.4 item 2): PD, the decline, between P2 and P3
 PRES_ROWS = ["P0", "P2", "PD", "P3", "P4", "P9"]
+# R-54 U1 (spans_design rev 4.1 "Slot STAY"): slot STAY's ADMISSION rows, APPENDED after
+# the PRES rows (pres_row indices unmoved); S-step, the default, LAST (U2 inserts S-seed
+# between); a STAY row's pick column is its admission (SKIP / STEP)
+STAY_ROWS = ["S192", "S-step"]
+STAY_ADMIT = {"S192": "SKIP", "S-step": "STEP"}
 DERIVED_Q = {"saving", "xover", "block", "dom", "lstar", "g8"}
 B1_DENIES = ["fd-d1"]
 B3B_DENIES = ["fd-pres-g1", "fd-pres-pick", "pres-set-lead"]
@@ -280,14 +285,23 @@ def check_table(fx):
     rows, opts = listing(fx)
     find = [r["id"] for r in rows if r["slot"] == "FIND"]
     pres = [r["id"] for r in rows if r["slot"] == "PRES"]
+    stay = [r["id"] for r in rows if r["slot"] == "STAY"]
     (ok if find == FIND_ROWS else bad)("FIND rows %s, the design's %s" % (find, FIND_ROWS)) \
         if find != FIND_ROWS else ok()
     if pres != PRES_ROWS:
         bad("PRES rows %s, the design's %s" % (pres, PRES_ROWS))
     else:
         ok()
-    if len(rows) != len(FIND_ROWS) + len(PRES_ROWS):
-        bad("the table holds %d rows, not the %d of B1" % (len(rows), len(FIND_ROWS) + len(PRES_ROWS)))
+    if stay != STAY_ROWS:
+        bad("STAY rows %s, the design's %s" % (stay, STAY_ROWS))
+    else:
+        ok()
+    if [r["id"] for r in rows] != FIND_ROWS + PRES_ROWS + STAY_ROWS:
+        bad("the table's order %s, not FIND, PRES, then STAY (the STAY rows are appended)"
+            % [r["id"] for r in rows])
+    if len(rows) != len(FIND_ROWS) + len(PRES_ROWS) + len(STAY_ROWS):
+        bad("the table holds %d rows, not the %d of B1 + U1"
+            % (len(rows), len(FIND_ROWS) + len(PRES_ROWS) + len(STAY_ROWS)))
     for r in rows:
         ks = keys_of(r)
         if r["basis"] not in ("MEASURED", "DERIVED", "UNMEASURED-DEFAULT"):
@@ -295,6 +309,8 @@ def check_table(fx):
             continue
         if r["slot"] == "FIND" and r["pick"] in ("-", ""):
             bad("%s: a FIND row with no pick" % r["id"])
+        if r["slot"] == "STAY" and r["pick"] != STAY_ADMIT.get(r["id"]):
+            bad("%s: a STAY row admitting %r, the design's %r" % (r["id"], r["pick"], STAY_ADMIT.get(r["id"])))
         if r["unpaid"] != "-":
             bad("%s: an unpaid pick %s, but the pay rule retired (span_pick 1f)" % (r["id"], r["unpaid"]))
         if not ks and r["basis"] == "MEASURED" and r["id"] not in KEYLESS_MEASURED:
@@ -308,7 +324,7 @@ def check_table(fx):
         if d != "-" and d not in opts and PENDING_DENIES.get(d) != r["step"]:
             bad("%s: deny %s is not in options.def" % (r["id"], d))
         ok()
-    for slot, ids in (("FIND", FIND_ROWS), ("PRES", PRES_ROWS)):
+    for slot, ids in (("FIND", FIND_ROWS), ("PRES", PRES_ROWS), ("STAY", STAY_ROWS)):
         last = [r for r in rows if r["id"] == ids[-1]]
         if not last or keys_of(last[0]):
             bad("the last %s row %s reads a key (§1.5 rule 3: totality)" % (slot, ids[-1]))

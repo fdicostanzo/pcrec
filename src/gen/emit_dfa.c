@@ -10553,11 +10553,15 @@ static int pick_skip_states(const DfaForm *f, int exclude, int out[PCREC_STAY_SK
 #ifdef PCREC_CAND_TRACE
     const char *mname = f->dir->c.name, *mdir = f->dir->reverse ? "rev" : "fwd";
 #define MFSTAY_DECLINE(i, why)                                                 \
-    fprintf(stderr, "MFSTAY %s %s %d - decline=%s chosen=0 order=-\n", mname, mdir, (i), why)
+    fprintf(stderr, "MFSTAY %s %s %d %d decline=%s chosen=0 order=-\n", mname, mdir, (i), stay, why)
 #else
 #define MFSTAY_DECLINE(i, why) ((void)0)
 #endif
     for (int i = 0; i < d->n; i++) {
+        /* the state's stay count, pcrec's own (every MFSTAY line carries it) */
+        int stay = 0;
+        for (int cl = 0; cl < d->ncls; cl++)
+            if (pcrec_dstate_stays(&d->st[i], i, cl)) stay += cls_size[cl];
         if (i == exclude) { MFSTAY_DECLINE(i, "prefilter-s0"); continue; }
         /* [M6.2 wave B] A STATE WHOSE ACCEPT DEPENDS ON THE NEXT BYTE IS
          * NOT SKIP-ELIGIBLE, and this is the D11-rule-1 hazard §3.6.1
@@ -10601,9 +10605,6 @@ static int pick_skip_states(const DfaForm *f, int exclude, int out[PCREC_STAY_SK
          * under `-fno-scan-edge` the pass writes no annotation, so
          * neither the axis nor this test can be true. */
         if (d->st[i].scan_span != 0) { MFSTAY_DECLINE(i, "scan-edge"); continue; }
-        int stay = 0;
-        for (int cl = 0; cl < d->ncls; cl++)
-            if (pcrec_dstate_stays(&d->st[i], i, cl)) stay += cls_size[cl];
         if (stay == 0) { MFSTAY_DECLINE(i, "empty"); continue; }
         cand[ncand++] = (StayCand){ i, stay };
     }
