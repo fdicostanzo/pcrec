@@ -1,0 +1,12 @@
+# rev 2's admitted form TEXTS vs fmg2's D27 forms oracle (memfn/tests/g2/forms_oracle, default tier stream)
+## run_selftest.sh (TMPDIR=scratch)
+plant 7 [skip stops on a STAY byte (set sense inverted)]: detector [ADVANCE-flavoured sets] 461927 cases, red in detector 371593, red outside 1818943, min witness subject length 1 -> RED (good)
+SELFTEST OK
+stream: 1160 sets, 37509 subjects, 2571673 cases, 0 bad, end marker seen
+## formsdrv.c (rev 2 text: LIBC fwd, V1 sign + not-in-one both directions, reverse store + 1, ctzll/clzll), plants 1-4 must FAIL
+plant 0: plant=0 cases=3748687 libc_fwd=907394 v1_sign=209716 v1_notin=451531 failures=0 VERDICT: PASS
+plant 1: plant=1 cases=3748687 libc_fwd=907394 v1_sign=209716 v1_notin=451531 failures=35850 VERDICT: FAIL
+plant 2: plant=2 cases=3748687 libc_fwd=907394 v1_sign=209716 v1_notin=451531 failures=19410 VERDICT: FAIL
+plant 3: plant=3 cases=3748687 libc_fwd=907394 v1_sign=209716 v1_notin=451531 failures=142038 VERDICT: FAIL
+plant 4: plant=4 cases=3748687 libc_fwd=907394 v1_sign=209716 v1_notin=451531 failures=194392 VERDICT: FAIL
+VERDICT: PASS (1,568,641 form calls, 0 failures, 0 out-of-window reads; the 4 negative controls FAIL)

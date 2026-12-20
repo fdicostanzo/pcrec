@@ -1,0 +1,37 @@
+# F47: the per-scope deny --memfn=no-fd-scope-vmspan on every compile of the U3 prototype vs BASE, the whole corpus (emit_sweep, byte base, PCREC_BOXLOCK=0, --jobs 4, every stream)
+# command: sweeps.sh (first job): emit_sweep.py --ref-bin base/build/pcrec --bin pcrec-deny --tree proto --no-self-check --jobs 4 --bases byte
+18:-- stream: c-default --
+19:  population=8091 both_ok(reach)=7421 both_refuse=670 movers=0 asymmetric=0
+20:-- stream: c-vm --
+21:  population=8091 both_ok(reach)=7421 both_refuse=670 movers=0 asymmetric=0
+22:-- stream: emit-ir-vm --
+23:  population=8091 both_ok(reach)=7445 both_refuse=646 movers=0 asymmetric=0
+24:-- stream: facts --
+25:  population=8091 both_ok(reach)=7439 both_refuse=652 movers=0 asymmetric=0
+26:-- stream: emit-ir-auto --
+27:  population=8091 both_ok(reach)=8091 both_refuse=0 movers=0 asymmetric=0
+30:-- stream: emit-ir-auto[-fno-prefilter] --
+31:  population=8091 both_ok(reach)=8091 both_refuse=0 movers=0 asymmetric=0
+34:-- stream: emit-ir-auto[-fprefilter] --
+35:  population=8091 both_ok(reach)=8091 both_refuse=0 movers=0 asymmetric=0
+38:-- stream: emit-ir-auto[-fno-prefilter-collapse] --
+39:  population=8091 both_ok(reach)=8091 both_refuse=0 movers=0 asymmetric=0
+42:-- stream: stderr --
+43:  population=8091 both_ok(reach)=8091 both_refuse=0 movers=0 asymmetric=0
+46:-- stream: composition --
+47:  population=489 both_ok(reach)=40 both_refuse=449 movers=0 asymmetric=0
+48:-- stream: dumps --
+49:  population=7 both_ok(reach)=7 both_refuse=0 movers=1 asymmetric=0
+  MOVERS (1), first 5 with diff hunk:
+    --list-axes:
+      --- 
+      +++ 
+      @@ -226,2 +226,3 @@
+       pres-ctx	deny	any	scalar	--memfn=no-pres-ctx	the pre-check's landmark checks the left context its presence entry states (the kept byte's memchr becomes a
+      +fd-scope-vmspan	deny	any	scalar	--memfn=no-fd-scope-vmspan	slot FIND's scope widened to the VM span skip (an unbounded stride-1 ADVANCE): its one EXIT by
+       fd-d1	deny	any	scalar	--memfn=no-fd-d1	the finder table's row D1: a one-member stop outside a VM attempt seek is searched by the C library; denied, the s
+population: argv=8091 composition_files=489 composition_producing=40 composition_artifacts=94
+elapsed: 414.8s
+emit_sweep: DONE rc=1
+# rc=1 is the dumps stream's one mover: the new options.def row itself in --list-axes (a declared new row at landing)
+VERDICT: PASS (0 movers, 0 asymmetric on every artifact stream over 8,091 argv rows and 489 composition files; the only mover is the deny's own --list-axes row)

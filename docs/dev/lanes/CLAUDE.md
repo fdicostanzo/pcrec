@@ -30,3 +30,4 @@ History (not auto-injected): docs/dev/history/claude_md/docs__dev__lanes.md
 - `predlint_report.md` — scripts/pred_doc_lint.py: the predicate-document L1-L11 lint, its selftest and reader (lane predlint).
 - `spansdes_report.md` + `spansdes_evidence/` — R-53 k = 1 / R-54 design lane (docs/design/memfn/spans_design.md rev 0); one-liner in the history index.
 - `spansdes2_report.md` + `spansdes2_evidence/` — spans_design.md rev 1 (r259 fixes; forms prototype, splices, U1 order sim, verdict reducer); one-liner in the history index.
+- `spansdes3_report.md` + `spansdes3_evidence/` — spans_design.md rev 2 (r260 fixes; U3 prototype diff + witnesses, per-scope deny identity sweep, forms vs D27 oracle).

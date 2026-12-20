@@ -1,0 +1,3 @@
+#!/bin/bash
+# the U3 prototype with its per-scope OFF arm on every compile (r260 F47)
+exec /var/tmp/pcrec-claude/scratch/spansdes3/proto/build/pcrec "$@" --memfn=no-fd-scope-vmspan

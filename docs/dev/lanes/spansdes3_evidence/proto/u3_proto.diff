@@ -1,0 +1,444 @@
+diff -ruN base/src/gen/emit_vm.c proto/src/gen/emit_vm.c
+--- base/src/gen/emit_vm.c	2026-12-20 11:38:34
++++ proto/src/gen/emit_vm.c	2026-12-20 11:43:08
+@@ -4960,7 +4960,9 @@
+         .step = vm_rolef(v, "%s += %d", cur, stride), .cursor = cur,
+         .count = cap >= 0 ? "it_" : NULL, .count_start = 0,
+         .span = cap >= 0 ? (uint64_t)cap : MF_SPAN_UNBOUNDED,
+-        .indent = "        " };
++        .indent = "        ",
++        /* SPANS PROTO U3: more is `cur + W <= bound`: n = bound, end_back 0 */
++        .n = bound, .end_back = 0, .walker = MF_WK_VM_SPAN };
+ }
+ 
+ /* Emits the bounded span-scan block that advances the cursor forward in fixed strides for as long as every position's class test holds.
+diff -ruN base/src/gen/memfn_sites.c proto/src/gen/memfn_sites.c
+--- base/src/gen/memfn_sites.c	2026-12-20 11:38:34
++++ proto/src/gen/memfn_sites.c	2026-12-20 11:43:08
+@@ -1082,6 +1082,8 @@
+     s->empty = MF_EMPTY_NOP;
+     s->use = MF_USE_POSITION;
+     s->span_hi = a->span;
++    s->end_back = a->end_back;     /* SPANS PROTO U3 */
++    s->walker = a->walker;         /* SPANS PROTO U1 */
+     s->count_by_caller = a->count != NULL;
+     s->pred.nterm = (uint8_t)a->stride;
+     s->pred.need = MF_REQUIRED;
+@@ -1092,7 +1094,7 @@
+     *own = *a;
+     PcrecMfU *u = pcrec_arena_alloc(&cx->arena, sizeof *u);
+     *u = (PcrecMfU){ .cx = cx, .site = s, .own = own, .indent = a->indent };
+-    *h = (mf_hooks){ .s = a->subject, .more = a->more, .peek = a->peek,
++    *h = (mf_hooks){ .s = a->subject, .n = a->n, .more = a->more, .peek = a->peek,
+                      .step = a->step, .cursor = a->cursor, .count = a->count,
+                      .count_start = a->count_start, .member = adv_member,
+                      .indent = a->indent, .comment_tier = PCREC_CMT_NONESSENTIAL,
+diff -ruN base/src/gen/memfn_sites.h proto/src/gen/memfn_sites.h
+--- base/src/gen/memfn_sites.h	2026-12-20 11:38:34
++++ proto/src/gen/memfn_sites.h	2026-12-20 11:43:08
+@@ -386,6 +386,10 @@
+     long               count_start;
+     uint64_t           span;
+     const char        *indent;
++    /* SPANS PROTO U3: the bound in PcrecFind's spelling (NULL n: unstated) and the walker */
++    const char        *n;
++    uint8_t            end_back;
++    uint8_t            walker;
+ } PcrecAdvance;
+ /* The site and hooks for ADVANCE `a` under DELEG_SITES row `id`: STMT /
+  * SKIP / ADVANCE over `a->stride` SET terms, term i at offset i (one at 0
+diff -ruN base/memfn/include/memfn.h proto/memfn/include/memfn.h
+--- base/memfn/include/memfn.h	2026-12-20 11:38:34
++++ proto/memfn/include/memfn.h	2026-12-20 11:43:08
+@@ -526,6 +526,9 @@
+  *                C14) */
+ typedef enum { MF_SK_UNSTATED, MF_SK_DFA_SCAN, MF_SK_DFA_HAT, MF_SK_HYB_PF,
+                MF_SK_VM_ATTEMPT, MF_SK_DFA_ATTEMPT, MF_SK_REPORT } mf_site_kind;
++/* SPANS PROTO (U1 prerequisite, minimal): the ADVANCE walker kind */
++typedef enum { MF_WK_UNSTATED, MF_WK_DFA_STAY, MF_WK_DFA_EDGE, MF_WK_VM_SPAN,
++               MF_WK_DFA_SEED, MF_WK_PRIME } mf_walker;
+ /* §14.5: how the site's result is consumed. POSITION: read as a position;
+  * DISCARD: compared with its miss value only. ENTRY (MF_VOCAB 4, R17-b' B3b,
+  * Q-R17P-18; r17b_prime.md §3.4, §4.4): the ACTIVATION'S PRESENCE VERDICT,
+@@ -1025,6 +1028,7 @@
+     uint8_t         nalt;
+     const mf_walt  *alts;
+     uint8_t         wfloor;
++    uint8_t         walker;     /* SPANS PROTO: mf_walker (U1) */
+ } mf_site;
+ 
+ /* ---- the sink, the arena, the hooks (§8.3, §14.0, §14.2) ----------------- */
+diff -ruN base/memfn/src/advfind.c proto/memfn/src/advfind.c
+--- base/memfn/src/advfind.c	1969-12-31 19:00:00
++++ proto/memfn/src/advfind.c	2026-12-20 11:45:42
+@@ -0,0 +1,95 @@
++/* SPDX-License-Identifier: 0BSD
++ * SPANS PROTO (lane spansdes3; throwaway, outside the repo): U3's ADVANCE
++ * form arm, built from spans_design.md rev 2's text. Routed only (the arm
++ * table's slot 1): select_arm reaches it through finder row D1's decision on
++ * an ADVANCE site in KS2's VM_SPAN scope, never through the walk.
++ *
++ * The form (rev 2 "The forms", LIBC, forward), X = EXIT = kit_pos_exit(STAY):
++ *   if ((c) + E < (n)) { q_ = memchr((s) + (c), e, (n) - E - (c));
++ *                        (c) = q_ ? q_ - (s) : (n) - E; }
++ * E = end_back, omitted at 0. Past the bound at entry the cursor is left
++ * UNCHANGED (r260 F60, ADVANCE's past-bound result). */
++#include "kit.h"
++#include <stdio.h>
++#include <string.h>
++
++static int adv_applies(const mf_site *s, const mf_hooks *def)
++{
++    (void)s;
++    (void)def;
++    return 1;           /* routed only: the finder row decided (rev 2 F30) */
++}
++
++static int adv_define(mf_art *art, uint32_t handle, const mf_hooks *h, mf_sink *out)
++{
++    (void)art; (void)handle; (void)h; (void)out;
++    return 0;           /* a STMT part: nothing at file scope */
++}
++
++static int adv_use(mf_art *art, uint32_t handle, const mf_hooks *h, mf_sink *out)
++{
++    const mf_site *s = &art->sites[handle - 1].site;
++    uint8_t ex[32];
++    kit_pos_exit(s->pred.term[0].set, ex);
++    int e = kit_pos_first(ex);
++    if (kit_pos_count(ex) != 1 || e < 0)
++        return kit_fail(art, "adv_libc: EXIT is not one byte (the finder row D1 decided it)");
++    const char *ind = h->indent ? h->indent : "";
++    char eb[8];
++    if (s->end_back) snprintf(eb, sizeof eb, " + %u", (unsigned)s->end_back);
++    else eb[0] = '\0';
++    char ebm[8];
++    if (s->end_back) snprintf(ebm, sizeof ebm, " - %u", (unsigned)s->end_back);
++    else ebm[0] = '\0';
++    kb b;
++    kb_init(&b, art->a);
++#ifdef PROTO_PLANT_NO_GUARD
++    kb_printf(&b, "%sif (1) {\n", ind);
++#else
++    kb_printf(&b, "%sif ((%s)%s < (%s)) {\n", ind, h->cursor, eb, h->n);
++#endif
++    kb_printf(&b, "%s    const void *q_ = memchr((%s) + (%s), %d, (size_t)((%s)%s - (%s)));\n",
++              ind, h->s, h->cursor, e, h->n, ebm, h->cursor);
++    kb_printf(&b, "%s    (%s) = q_ ? (size_t)((const unsigned char *)q_ - (const unsigned char *)(%s))"
++              " : (size_t)((%s)%s);\n", ind, h->cursor, h->s, h->n, ebm);
++    kb_printf(&b, "%s}\n", ind);
++    return kit_flush(art, &b, out, "mf_use");
++}
++
++/* uses: the bound hooks and the ADVANCE hooks Q-G2-14 makes required (the
++ * form writes `cursor` and reads `s[c]`, not `peek`, so it declares `peek`
++ * too: an ADVANCE-without-peek site is REFUSED, as generic refuses it). */
++#ifndef PROTO_PLANT_ARM_NOUSES
++static const gate_use adv_uses[] = {
++    { CM(STMT), CM(ADVANCE), MF_PH_DEFINE | MF_PH_USE, FM(s) | FM(n), GATE_ALWAYS },
++    { CM(STMT), CM(ADVANCE), MF_PH_USE,
++      FM(cursor) | FM(more) | FM(peek) | FM(step), GATE_ALWAYS },
++};
++#else   /* rev 1's text: the arm reads s[c] and states no uses */
++static const gate_use adv_uses[] = { { CM(STMT), CM(ADVANCE), MF_PH_USE, 0, GATE_ALWAYS } };
++#endif
++
++#pragma GCC diagnostic push
++#pragma GCC diagnostic ignored "-Woverride-init"
++#define MF_FIELD(name, phase, absent, classify, classes, doc) [FLD_##name] = MF_ANY,
++#define MF_CLASS(name, doc)
++static const gate_contract adv_libc_ct = {
++    "arms", "adv_libc", adv_uses, sizeof adv_uses / sizeof adv_uses[0], {
++#include "fields.def"
++    [FLD_form]            = CM(STMT),
++    [FLD_op]              = CM(SKIP),
++    [FLD_handoff]         = CM(ADVANCE),
++    [FLD_reverse]         = CM(NO),
++    [FLD_end_back]        = CM(ZERO) | CM(ONE),
++    [FLD_count_by_caller] = CM(NO),
++    [FLD_span_hi]         = CM(UNBOUNDED),
++    [FLD_stride]          = CM(ONE),
++}};
++#pragma GCC diagnostic pop
++#undef MF_FIELD
++#undef MF_CLASS
++
++const arm adv_libc_arm = {
++    "adv_libc", 0, adv_applies, adv_define, adv_use, &adv_libc_ct, NULL,
++    0, MF_INC_STRING_H, 1, ARM_TESTS_EVERY,
++};
+diff -ruN base/memfn/src/compose.c proto/memfn/src/compose.c
+--- base/memfn/src/compose.c	2026-12-20 11:38:34
++++ proto/memfn/src/compose.c	2026-12-20 11:44:02
+@@ -56,6 +56,10 @@
+     &pf_memchr_back_arm,
+     &mismatch_inplace_arm,
+     &generic_arm,
++    /* SPANS PROTO U3 (rev 2 F30): ROUTED-ONLY arms, in their own slot of the
++       arm table: the walk (slot 0) never asks them; select_arm's routed ask
++       (kit_ask, by index) does */
++    &adv_libc_arm,
+ };
+ 
+ /* ---- the shared walk ------------------------------------------------------
+@@ -164,7 +168,17 @@
+     return arms[i]->opt;
+ }
+ 
+-static const kit_table arm_table = { "arms", NARMS, arm_ct, NULL, NULL, arm_row_holds, arm_opt };
++/* SPANS PROTO U3: the arm table's slots: 0 the walk, 1 routed only */
++static int arm_slot(size_t i)
++{
++#ifdef PROTO_PLANT_ARM_WALKED
++    (void)i;
++    return 0;
++#else
++    return arms[i] == &adv_libc_arm ? 1 : 0;
++#endif
++}
++static const kit_table arm_table = { "arms", NARMS, arm_ct, arm_slot, NULL, arm_row_holds, arm_opt };
+ 
+ /* The first row the gate passes AND whose predicate holds (kit_walk). NULL
+  * when no row serves; `*why` is then the last declined row's verdict (the
+diff -ruN base/memfn/src/finder.c proto/memfn/src/finder.c
+--- base/memfn/src/finder.c	2026-12-20 11:38:34
++++ proto/memfn/src/finder.c	2026-12-20 12:00:54
+@@ -110,6 +110,8 @@
+                                    >= 0 (span_pick 1e: Table D's predicate)   */
+     SF_HORS_DENSE   = 1u << 17, /* the stop set's mass under the handed rates
+                                    is at least HORS_MIN (plan_cost.def)       */
++    SF_ADVANCE      = 1u << 19, /* SPANS PROTO U3: an ADVANCE site (X = EXIT)  */
++    SF_REVERSE      = 1u << 20, /* SPANS PROTO U3: the site reads backward     */
+     SF_RUN_NOSCAN   = 1u << 18, /* the RUN span, where the run has no position
+                                    the kit finds (part_d.md §2.4 item 2)      */
+ };
+@@ -193,6 +195,13 @@
+ static const gate_use use_none[] = { { MF_ANY, MF_ANY, MF_PH_DEFINE, 0, GATE_ALWAYS } };
+ static const gate_use use_kind[] = {
+     { MF_ANY, MF_ANY, MF_PH_DEFINE, FM(site_kind), GATE_ALWAYS } };
++/* SPANS PROTO U3 (rev 2 F32, F28): a FORM row widened to ADVANCE reads the
++   consumer kind on FIND sites only, and the bound hooks on ADVANCE (forward:
++   s, n), so an ADVANCE site with no bound stated is DECLINED by the finder
++   row (FD_NO_ROW: the walk), never refused by the arm */
++static const gate_use use_kind_form[] = {
++    { MF_ANY, MF_ANY & ~CM(ADVANCE), MF_PH_DEFINE, FM(site_kind), GATE_ALWAYS },
++    { CM(STMT), CM(ADVANCE), MF_PH_DEFINE, FM(s) | FM(n), GATE_ALWAYS } };
+ #define NU(u) u, (unsigned)(sizeof u / sizeof u[0])
+ 
+ /* One contract per row: its uses, then its four constrained serves. `body`
+@@ -211,7 +220,10 @@
+    whole, as its Table D contract did (WF_SERVES_LEGACY, WF_SERVES_WINDOW) */
+ FD_CT_T(ct_d_hors, "D-hors", use_none, MF_ANY,     MF_ANY,          MF_ANY,      MF_ANY,
+         MF_ANY, CM(CORED))
+-FD_CT(ct_d1,  "D1",  use_kind,    KD_STOP,           NEED_ALL,        MF_ANY,      LY_ALL)
++#ifdef PROTO_PLANT_D1_USE_KIND   /* rev 1's text: D1 keeps use_kind (r260 F32) */
++#define use_kind_form use_kind
++#endif
++FD_CT(ct_d1,  "D1",  use_kind_form, KD_STOP,           NEED_ALL,        MF_ANY,      LY_ALL)
+ /* D1c: MLINE's back search, and a window site's stop below the candidate
+    (window_site.md §2.2: re-keyed to "the stop lies below the candidate",
+    [rev3 bB7]); REPORT is the one window kind it serves beyond MLINE's */
+@@ -266,7 +278,7 @@
+       "r27b_report.md RESULT: wins hex8 2-6x on real and no-hit text)",
+       "HORS_MIN is PROVISIONAL (plan_cost.def): a measured cell where c + 1 and the stop's "
+       "find beat the skip at or above it", &ct_d_hors },
+-    { "D1", FD_FIND, KN_P, SF_SPAN0 | SF_ONE_MEMBER, SF_SEEK_ROLE,
++    { "D1", FD_FIND, KN_P, SF_SPAN0 | SF_ONE_MEMBER, SF_SEEK_ROLE | SF_REVERSE,
+       { { FL_NONE, NULL, 0, NULL, NULL } },
+       FF_LIBC, FF_UNSTATED, { 0, 0, 0, 0 }, "fd-d1", FB_UNMEASURED_DEFAULT, "B2",
+       "Q-WR-1's count rule, today's: one member, not a VM attempt seek: the libc search",
+@@ -277,7 +289,7 @@
+       "MLINE: no span 0, one context byte one before the origin: the libc back search "
+       "(pf_memchr_back, LOOP_EXIT)",
+       "a measured libc-free back FIND beating libc on (?m)^ (B7, Q-WR-7)", &ct_d1c },
+-    { "D1w", FD_FIND, KN_P, SF_SPAN0 | SF_ONE_MEMBER, 0,
++    { "D1w", FD_FIND, KN_P, SF_SPAN0 | SF_ONE_MEMBER, SF_ADVANCE,
+       { { FL_NONE, NULL, 0, NULL, NULL } },
+       FF_WALK, FF_UNSTATED, { 0, 0, 0, 0 }, NULL, FB_UNMEASURED_DEFAULT, "B2",
+       "one member anywhere else (the VM hat's seek, Q-R5; fd-d1's OFF arm): the table walk "
+@@ -290,7 +302,11 @@
+        not one), so its place among them decides nothing; above R7w, which
+        it narrows. No deny: within E-find it moves bytes under E-find's own
+        (`window-search`), and fn-pair has none */
++#ifndef PROTO_PLANT_PAIR_NOREV
++    { "PAIR", FD_FIND, KN_P, SF_SPAN0 | SF_TWO_MEMBER, SF_ADVANCE | SF_REVERSE,
++#else
+     { "PAIR", FD_FIND, KN_P, SF_SPAN0 | SF_TWO_MEMBER, 0,
++#endif
+       { { FL_NONE, NULL, 0, NULL, NULL } },
+       FF_PAIR, FF_UNSTATED, { 0, 0, 0, 0 }, NULL, FB_UNMEASURED_DEFAULT, "S3",
+       "a window site's stop of two bytes, any two, at or past the candidate: two memchr "
+@@ -306,7 +322,7 @@
+        ported and whose condition no compile reaches is built ahead of need
+        (D77). The re-open trigger is plan row [MEMFN-REGIME]; the edit is
+        logged in memfn/docs/finder_history.md (§1.8). */
+-    { "R7w", FD_FIND, KN_P, SF_SPAN0, 0,
++    { "R7w", FD_FIND, KN_P, SF_SPAN0, SF_ADVANCE,
+       { { FL_NONE, NULL, 0, NULL, NULL } },
+       FF_WALK, FF_UNSTATED, { 0, 0, 0, 0 }, NULL, FB_MEASURED, "B4",
+       "the default for every set FIND: main's walk (zero-mover; the walk ruling, D169 "
+@@ -608,6 +624,15 @@
+ {
+     const mf_term *t = &q->site->pred.term[0];
+     q->span = &q->site->pred;
++    /* SPANS PROTO U3: an ADVANCE site's X is EXIT, the complement of its
++       STAY term, taken in ONE place (kit_pos_exit) */
++    if (q->site->handoff == MF_H_ADVANCE) {
++        uint8_t ex[32];
++        kit_pos_exit(t->set, ex);
++        set_facts(q, ex, 0);
++        seek_facts(q);
++        return;
++    }
+     if (t->kind == MF_T_SET) {
+         set_facts(q, t->set, t->offset);
+         if (t->offset < 0) return;
+@@ -623,13 +648,38 @@
+  * ALL_PRESENT site stating presence spans (the pre-check composite, B3a) for
+  * slot PRES, one decision per span. Every other site (OFS, ADVANCE, VERIFY,
+  * MISMATCH) is outside this delivery. */
+-static int fd_scope(const mf_site *s)
++/* SPANS PROTO (KS2 as a TABLE, rev 2): every row that holds adds its slot
++   (a SLOT SET, F35); a row with an `opt` is that scope widening's OFF arm
++   (`no-<opt>`, D144 item 4 per r260 F47), restoring today's bytes. */
++static int sc_find(const mf_site *s)
+ {
+-    if (s->op == MF_OP_FIND && s->form == MF_FORM_STMT && !s->reverse && s->pred.nterm == 1)
+-        return 1 << FD_FIND;
+-    if (s->op == MF_OP_ALL_PRESENT && s->npspan && s->pspans) return 1 << FD_PRES;
++    return s->op == MF_OP_FIND && s->form == MF_FORM_STMT && !s->reverse && s->pred.nterm == 1;
++}
++static int sc_pres(const mf_site *s) { return s->op == MF_OP_ALL_PRESENT && s->npspan && s->pspans; }
++static int sc_vmspan(const mf_site *s)
++{
++#ifdef PROTO_PLANT_SCOPE_OFF
+     return 0;
++#endif
++    return s->op == MF_OP_SKIP && s->form == MF_FORM_STMT && s->handoff == MF_H_ADVANCE &&
++           s->walker == MF_WK_VM_SPAN && !s->reverse && s->pred.nterm == 1 &&
++           s->span_hi == MF_SPAN_UNBOUNDED && !s->count_by_caller;
+ }
++static const struct { const char *id; int slot; int (*holds)(const mf_site *); const char *opt; }
++fd_scope_rows[] = {
++    { "K-find",   FD_FIND, sc_find,   NULL },
++    { "K-pres",   FD_PRES, sc_pres,   NULL },
++    { "K-vmspan", FD_FIND, sc_vmspan, "fd-scope-vmspan" },  /* U3 */
++};
++static int fd_scope(const mf_site *s)
++{
++    int set = 0;
++    for (size_t i = 0; i < sizeof fd_scope_rows / sizeof fd_scope_rows[0]; i++)
++        if (fd_scope_rows[i].holds(s) &&
++            !(fd_scope_rows[i].opt && kit_opt_denied(s->opts, fd_scope_rows[i].opt)))
++            set |= 1 << fd_scope_rows[i].slot;
++    return set;
++}
+ 
+ /* ---- T-FIND, THE ONE WALK (span_pick.md rev 5.2 unit 1e) -------------------- *
+  *
+@@ -713,6 +763,9 @@
+         }
+         q.ff.need = q.span && q.span->need == MF_OPTIONAL ? CL_N_OPTIONAL : CL_N_REQUIRED;
+     }
++    /* SPANS PROTO U3: the site's direction and handoff, facts of either asker */
++    if (s->handoff == MF_H_ADVANCE) q.facts |= SF_ADVANCE;
++    if (s->reverse) q.facts |= SF_REVERSE;
+     gate_in in = { .s = s, .h = def, .fd = &q.ff, .wf = st ? st->wf : NULL };
+     gate_tctx tc = { art, "fd", q.handle, MF_PH_DEFINE, &in, 1, quiet, 0, NULL };
+     fd_decision d;
+diff -ruN base/memfn/src/kit.h proto/memfn/src/kit.h
+--- base/memfn/src/kit.h	2026-12-20 11:38:34
++++ proto/memfn/src/kit.h	2026-12-20 11:44:02
+@@ -568,6 +568,9 @@
+ int kit_pos_shape(const uint8_t s[32], int *a, int *b);
+ void kit_pos_two(const uint8_t s[32], int m[2]);
+ int kit_pos_full(const uint8_t s[32]);
++/* SPANS PROTO U3: the ONE complement home (DIS-1 B): exit = not stay */
++#define kit_pos_exit  MF_NS(kit_pos_exit)
++void kit_pos_exit(const uint8_t stay[32], uint8_t exit[32]);
+ 
+ /* THE RUN DECISION (presence.c; R-38 K38-1, span_runs_sheet.md rev 1.3
+  * §2.3): a run's scan position and the stretch its check verifies, ONE
+@@ -786,6 +789,7 @@
+ #define pf_walk_bounded_arm   MF_NS(pf_walk_bounded_arm)
+ #define pf_memchr_back_arm    MF_NS(pf_memchr_back_arm)
+ #define mismatch_inplace_arm  MF_NS(mismatch_inplace_arm)
++#define adv_libc_arm          MF_NS(adv_libc_arm)
+ 
+ extern const arm generic_arm;   /* generic.c: every site (§14.6)              */
+ extern const arm ofsskip_arm;   /* ofsskip.c: the offset-skip FUNC (§15.1)    */
+@@ -805,6 +809,7 @@
+  * ids `pf_memchr`, `pf_walk`. M4 (R-7) added pf_memchr_back, the memchr over
+  * a term one byte below the candidate (`(?m)^`'s skip). */
+ extern const arm pf_memchr_arm;         /* one byte, end_back 0, on_miss leaves */
++extern const arm adv_libc_arm;          /* SPANS PROTO U3: D1 on ADVANCE (routed only) */
+ extern const arm pf_memchr_bounded_arm; /* one byte, end_back 1, miss n - 1     */
+ extern const arm pf_walk_arm;           /* table, end_back 0, miss n            */
+ extern const arm pf_walk_bounded_arm;   /* table, end_back 1, miss n - 1        */
+diff -ruN base/memfn/src/kit_pos.c proto/memfn/src/kit_pos.c
+--- base/memfn/src/kit_pos.c	2026-12-20 11:38:34
++++ proto/memfn/src/kit_pos.c	2026-12-20 11:44:02
+@@ -141,3 +141,14 @@
+     kit_run_set(src, j, buf);
+     return buf;
+ }
++
++/* SPANS PROTO U3 (kit.h): the complement of a stated STAY set, the one home
++ * every EXIT reader reads (finder.c find_facts, advfind.c's renderers). */
++void kit_pos_exit(const uint8_t stay[32], uint8_t exit[32])
++{
++#ifdef PROTO_PLANT_EXIT_IS_STAY
++    for (unsigned i = 0; i < 32; i++) exit[i] = stay[i];
++#else
++    for (unsigned i = 0; i < 32; i++) exit[i] = (uint8_t)~stay[i];
++#endif
++}
+diff -ruN base/memfn/src/options.def proto/memfn/src/options.def
+--- base/memfn/src/options.def	2026-12-20 11:38:34
++++ proto/memfn/src/options.def	2026-12-20 11:44:02
+@@ -67,6 +67,12 @@
+  * (DIFFER, since B2: its OFF arm is D1w, the walk). `fd-r0` and `fd-r5`
+  * RETIRED at B4' with their rows, `fd-r8` and `fd-ndisp` at span_pick 1f
+  * with R8, R1 and R2 (finder.c; finder_history.md). */
++/* SPANS PROTO U3 (r260 F47 ruled: one deny per form PER SCOPE-WIDENING
++ * CHANGE): KS2's VM_SPAN row into slot FIND; denied, every VM span takes
++ * today's walk (generic) and today's bytes */
++MF_OPT("fd-scope-vmspan", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
++       "slot FIND's scope widened to the VM span skip (an unbounded stride-1 ADVANCE): its "
++       "one EXIT byte is found by the C library; denied, the span is walked as before")
+ MF_OPT("fd-d1", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
+        "the finder table's row D1: a one-member stop outside a VM attempt seek is searched by "
+        "the C library; denied, the site takes D1w's table walk (a MOVING deny: it moves "
+diff -ruN base/memfn/src/window_ren.c proto/memfn/src/window_ren.c
+--- base/memfn/src/window_ren.c	2026-12-20 11:38:34
++++ proto/memfn/src/window_ren.c	2026-12-20 11:44:02
+@@ -130,11 +130,16 @@
+  * keyed also by the site's `end_back` (its predicate, over the site); its id
+  * is FDROUTE's `ren=`. A RUN span 0 takes the composer's walk with no
+  * deciding row. */
+-static int stmt_end0_holds(const void *x) { return !((const mf_site *)x)->end_back; }
+-static int stmt_end1_holds(const void *x) { return !!((const mf_site *)x)->end_back; }
+-enum { RB_PAIR, RB_MEMCHR, RB_WALK, RB_HORS, RB_ST_MEMCHR, RB_ST_MEMCHR_B, RB_ST_BACK, RB_ST_WALK,
++/* SPANS PROTO U3: the E-stmt FIND rows hold off ADVANCE; RB_ADV_* on it */
++static int stmt_adv(const void *x) { return ((const mf_site *)x)->handoff == MF_H_ADVANCE; }
++static int stmt_end0_holds(const void *x) { return !stmt_adv(x) && !((const mf_site *)x)->end_back; }
++static int stmt_end1_holds(const void *x) { return !stmt_adv(x) && !!((const mf_site *)x)->end_back; }
++static int stmt_any_holds(const void *x) { return !stmt_adv(x); }
++enum { RB_ADV_LIBC, RB_PAIR, RB_MEMCHR, RB_WALK, RB_HORS, RB_ST_MEMCHR, RB_ST_MEMCHR_B, RB_ST_BACK, RB_ST_WALK,
+        RB_ST_WALK_B, RB_N };
+ static const ren_search_row ren_search[] = {
++    [RB_ADV_LIBC]    = { .k = { E_STMT, REN_PICK(FF_LIBC), "adv_libc", stmt_adv },
++                         .arm = &adv_libc_arm, .basis = "LIBC on ADVANCE: memchr for the one EXIT byte" },
+     [RB_PAIR]   = { { E_FIND, REN_PICK(FF_PAIR), "B-pair", NULL }, 1, "", NULL, b_pair_state,
+                     wf_b_pair, find_head, NULL,
+                     "PAIR elsewhere (any two bytes, a cube outside a run term included): "
+@@ -155,7 +160,7 @@
+                          .arm = &pf_memchr_arm, .basis = "LIBC: the memchr row" },
+     [RB_ST_MEMCHR_B] = { .k = { E_STMT, REN_PICK(FF_LIBC), "pf_memchr_bounded", stmt_end1_holds },
+                          .arm = &pf_memchr_bounded_arm, .basis = "LIBC, end_back 1: the bounded memchr row" },
+-    [RB_ST_BACK]     = { .k = { E_STMT, REN_PICK(FF_LIBC_BACK), "pf_memchr_back", NULL },
++    [RB_ST_BACK]     = { .k = { E_STMT, REN_PICK(FF_LIBC_BACK), "pf_memchr_back", stmt_any_holds },
+                          .arm = &pf_memchr_back_arm, .basis = "LIBC_BACK: the memchr below the candidate" },
+     [RB_ST_WALK]     = { .k = { E_STMT, REN_PICK(FF_WALK), "pf_walk", stmt_end0_holds },
+                          .arm = &pf_walk_arm, .basis = "WALK: the walk" },
+VERDICT: prototype diff (throwaway; built make CC=gcc-16, rc 0, no warnings); 11 files
