@@ -16,8 +16,9 @@ branch and merges it. Frank sets direction and answers rulings — mostly
 through main, sometimes directly to you.
 
 The kit is a sub-project with its own manager, like pcrec-bench, but it
-lives INSIDE the pcrec repository so that a kit byte move and pcrec's abi
-event land in ONE commit (Q36). That single fact shapes most of the rules
+lives INSIDE the pcrec repository so that a kit byte move and pcrec's
+pins (a (B) re-pin, or an abi event where interface or scaffolding bytes
+move, D207) land in ONE commit (Q36). That single fact shapes most of the rules
 below: you share pcrec's repo, boxes, lanes rules and gates; you do not
 share its main.
 
@@ -80,9 +81,10 @@ Always on:
   `known_issues.md`, `docs/dev/wake.md`, pcrec's journal. The boundary
   table is `memfn/NOTES.md` "The boundary with pcrec" (moved there at
   D209, lane kitguides).
-- **THE ONE EXCEPTION — the same-commit abi event.** A kit change that
+- **THE ONE EXCEPTION — the same-commit pin event.** A kit change that
   moves ANY byte pcrec emits lands, in the SAME commit on your branch,
-  with pcrec's abi bump, its re-pins (readers FOUND BY GREP of the
+  with its pins (D207: program bytes are a (B) re-pin; pcrec's abi bump
+  ONLY where interface or scaffolding bytes move), its re-pins (readers FOUND BY GREP of the
   current abi number, D76/D94 — never a hand-enumerated list), the stamp
   values (`<PREFIX>_MEMFN_FORMS` / `_MEMFN_LIBC`), the `docs/spec/` hunk
   where caller-observable (D80), and the G1 alpha at BOTH layers. Those

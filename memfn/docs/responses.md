@@ -10,7 +10,8 @@ Per request `R-n` / defect `D-n`, append under a heading naming it:
 
 - `ack: <date> — <plan>` when the work is taken up;
 - `done: <date> — <kit commit>, MF_VOCAB <n> if the vocabulary moved,
-  the abi event it rode (pcrec abi N → N+1), both-layer readings (D147)`;
+  the abi event it rode, if any (D207: interface or scaffolding bytes
+  only), and the (B) re-pin otherwise, both-layer readings (D147)`;
 - or `declined: <date> — <why>` (the manager rules what follows).
 
 The kit's own durable notices (a re-tune that will move bytes, a switch

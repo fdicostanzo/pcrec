@@ -19,7 +19,7 @@
  * rows that read this table is integer and truncates, in prefix_k's order.
  *
  * RE-MEASURING ANY ROW IS A BYTE-MOVING KIT EVENT (integration.md §21.3): its
- * own deny, a pcrec abi event, G1 at both layers. HORS_MIN (§3.3's last row)
+ * own deny, its pins (a D207 (B) re-pin: program bytes), G1 at both layers. HORS_MIN (§3.3's last row)
  * is D-hors's (finder.c's D-hors row, hors_facts), landed at S3 with its own
  * deny `window-skip`. Every reader takes a value from kit.h's KIT_COST_ enum. */
 #ifndef MF_COST
