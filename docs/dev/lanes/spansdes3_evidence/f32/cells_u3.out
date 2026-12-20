@@ -1,0 +1,22 @@
+# per spike cell (cells.tsv, --features all): base vs the U3 prototype; diff_lines counts '>' lines (1 = the include basename only); U3_memchr_sites = VM span loops the prototype's D1 renders
+hb	default	diff_lines=1	U3_memchr_sites=0
+hb	vm	diff_lines=1	U3_memchr_sites=0
+qd	default	diff_lines=1	U3_memchr_sites=0
+qd	vm	diff_lines=1	U3_memchr_sites=0
+js	default	diff_lines=1	U3_memchr_sites=0
+js	vm	diff_lines=1	U3_memchr_sites=0
+slp	default	diff_lines=1	U3_memchr_sites=0
+slp	vm	diff_lines=1	U3_memchr_sites=0
+lar	default	diff_lines=5	U3_memchr_sites=1
+lar	vm	diff_lines=5	U3_memchr_sites=1
+pwd	default	diff_lines=17	U3_memchr_sites=5
+pwd	vm	diff_lines=17	U3_memchr_sites=5
+eq	default	diff_lines=1	U3_memchr_sites=0
+eq	vm	diff_lines=8	U3_memchr_sites=2
+at	default	diff_lines=1	U3_memchr_sites=0
+at	vm	diff_lines=1	U3_memchr_sites=0
+dw	default	diff_lines=1	U3_memchr_sites=0
+dw	vm	diff_lines=1	U3_memchr_sites=0
+qs	default	diff_lines=1	U3_memchr_sites=0
+qs	vm	diff_lines=1	U3_memchr_sites=0
+VERDICT: U3 reaches lar (1 site) and pwd (5) at the DEFAULT engine; eq at --engine=vm only (2); hb, qd, js, slp, at, dw, qs: no U3 site on either engine
