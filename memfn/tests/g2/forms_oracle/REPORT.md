@@ -1,0 +1,31 @@
+# fmg2: the FIND-forms G2 reference oracle (D27 spec-first)
+
+## Summary
+Delivered `g2_forms_oracle.h/.c` (forward and reverse plain loops), the predicate-space generator (`g2_forms_gen.*`, `forms_gen_main.c`, a line stream documented in CLAUDE.md), `selftest.c`, `run_selftest.sh`, CLAUDE.md. `run_selftest.sh` (gcc-16, `-Wall -Wextra -Werror`, ASan+UBSan) prints SELFTEST OK: clean run green against an independent second reference, and all 7 plants red by their own detectors. Premise test passed (cell holds build/ docs/ memfn/ fmg2_rulings.md; gcc-16 16.2.0; pctx_oracle present). No kit code, src/, tests/ or history was read; I read only the cell's integration.md (grep of the FIND/bound passages) and requests R-53/R-54.
+
+## The contract as read
+Forward: `while (c + end_back < n && s[c] not in X) c++; return c`. Reverse: `while (c > floor && s[c-1] not in X) c--; return c`. X is the stated set at a FIND site and the complement of STAY at an ADVANCE site (the oracle takes X as given; the generator marks complement sets flavour A). Past-bound entry (c >= n - end_back forward, c <= floor reverse) returns c unchanged with no read and no wrap; the forward test is spelt `c < n && n - c > end_back`, never `n - end_back` (which wraps at n = 0, end_back = 1). Window: forward reads are within `[c, n-eb)`; reverse within `[floor, n)`; empty when past the bound.
+
+## The predicate space
+Sets (1160): empty; full; 256 singletons; 128 pairs {b,b^1}; 128 pairs {b,b^0x80}; {0x00,0xff}; {0x7f,0x80}; 64 fixed pseudo-random pairs; ranges [0x80,0xff] and [0x00,0x7f]; 256 complements of a byte; 321 complements of a pair. Subjects, per set: EXHAUSTIVE over the borrow alphabet {lowest member m, m^1, m+1, 0x00, 0x80, 0xff, first nonmember} (deduped, up to 7 symbols; m=0x41 for the empty/full sets), lengths 0..L where L = 2 (all sets), 3 (core sets, about 40), 4 (6 deep sets); `--quick` is 1/2/3, `--deep` is 3/4/5. Each exhaustive subject is also run with n = len-1 (a past-the-bound trap byte at the end). LONG subjects, 12 long-sets x lengths {8,9,15,16,17,64,65,130,257,600}: `hit1` a single hit at EVERY offset (so every 8-byte word boundary) plus a member trap at s[n]; `past` members only in [n-1, n+2) (forward) or only below the floor (reverse); `none` no member. Background byte is m+1 (the borrow trap) when a nonmember. Cursors: exhaustive, every c in [floor..n+1] forward (end_back 0 and 1) and [0..n] reverse (so c = floor and c < floor are the past-bound entries); long, a sparse set (floor+0..9, hit-9..hit+1, n-9..n+1, 0, floor-1). Floors 0 and n/2.
+
+## The oracle
+Two functions and one set test, nothing else. The generator computes `exp` with them. Independence comes from the self-test's second reference: a sorted member list (binary search), limit computed as `n > eb ? n - eb : 0`, index-scan forward and a largest-member-below scan reverse, all reads through a window-checking accessor.
+
+## Selftest and plants
+Hand cases (27, expectations derived in comments, including n = 0 with end_back = 1, c = n, n + 1, holdback hit, sign bytes, borrow neighbours) pass. Over the quick stream: oracle == generator, second reference == oracle, zero window violations by the second reference, zero field inconsistencies. A separate pass (`forms_gen --quick | selftest --stream`) re-parses the printed stream and re-verifies every record: 2571673 cases, 0 bad. Plants (a plant is red if its answer differs or it reads outside the window), each against its own detector class, all RED: (1) off-by-one at the bound, 1210846 red in detector; (2) end_back ignored, 332828; (3) reverse reads s[c], 248509; (4) forward past-bound wrap, 133658 of 133658; (4b) reverse past-bound wrap (extra), 106779 of 106779; (5) borrow, 1226690; (6) skip stops on a STAY byte, 371593. The clean run is green. Detectors are predicates on the case, so a plant's redness inside its own class is what is asserted; red outside is reported.
+
+## Reach and counts
+Quick tier: 2571673 cases (fwd 1676236, rev 895437). Default tier: 3748687; deep: 13076097. Axes (quick): exh 136644 cases / 8545 subjects, minimum subject length 0; hit1 2409816 / 28344, min 9 (lengths 8..600 plus the trap byte); past 9444 / 360, min 8; none 15769 / 260, min 9. Forward end_back = 1: 838118; forward c = n+1: 93880; forward c > n - eb: 133658; reverse c < floor: 106779; floor > 0: 1172057; ADVANCE-flavoured: 461927; past-bound entries with trap bytes: 320866. MINIMUM WITNESS LENGTH per plant (shortest subject on which the plant goes red in its detector): bound off-by-one 0 (n = 0), end_back ignored 1, reverse index 1, forward wrap 0 (n = 0, end_back = 1), reverse wrap 2, borrow 1, stay/exit 1. Note: subject length here is the bytes supplied (m), which includes trap bytes.
+
+## Questions
+1. Reverse cursors past `n`: the lane text says every c in [floor .. n+1] for BOTH directions, but reverse c = n+1 reads s[n], outside the stated window [floor, n). I generate reverse c in [0..n] only and treat c <= floor as the past-bound entry. If reverse c = n+1 is intended, the contract needs a reverse clamp.
+2. FIND `empty` outcome vs the oracle: integration.md (the `empty`, `end_back` table, "MISS, 0 ... the loop guard fails -> return n") suggests a FIND site's empty range returns `n`, and the sites with end_back 1 name `miss` as `subject_length - 1`. The oracle (per the lane contract) returns the ENTRY c unchanged when past the bound: for c = n+1 that is n+1, and for c = n with end_back = 1 it is n, not n-1. Not resolved here; if the kit's FIND returns a fixed miss value rather than c at past-bound entry, the stream's `exp` for those records (ok window empty) is the disagreement to rule on.
+3. Reverse floor with c < floor: I include it (c <= floor in the lane text); the contract's `more(c)` iff `c > floor` makes the answer c.
+4. Forward floor: the contract has none; I use `floor` as the lowest forward cursor (mid-subject starts), carried in the C line.
+No outside file reached me beyond the injected session-root CLAUDE.md and memory index.
+
+## STATE AT HANDOFF
+Deliverable complete in the cell; nothing committed (per brief). Rulings file fmg2_rulings.md re-read before the report: empty, no entry applied. Run `run_selftest.sh` (about 25 s). The manager copies the dir back.
+
+OWED: none

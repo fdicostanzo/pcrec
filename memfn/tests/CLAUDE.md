@@ -22,6 +22,7 @@ Editing here: read NOTES.md first ("CLAUDE.md before the D209 reshape": independ
 - `g2_vspan.py` — G2-V, the vector span (block_span.md §10.2; `run_g2_win.sh` section V).
 - `g2/` — the families' generators, references and drivers (`g2.h`, `g2_gen.c`, `g2_ref.c`, `g2_driver.c`, `g2_k1.c`, the simd, win, pres, pctx, vspan, mfind and any files).
 - `g2/pctx_oracle/` — the landmark-context ORACLE (D27-authored by lane lcg2; own CLAUDE.md).
+- `g2/forms_oracle/` — the one-set FIND forms REFERENCE + predicate space (D27-authored by lane fmg2 from the spans design contract; own CLAUDE.md).
 - `g2n/` — G2-N, the D27-blinded NEON V test (own CLAUDE.md).
 - `span_forms/` — NOT G2: the span-form measurement cards and rules (own CLAUDE.md).
 - `check_run_comment_order.sh` — NOT G2: the necessary-run comment precedes `rx_reqrun__body` in the `-fcomments` artifact (mech S4651's detector; hosted by `tests/memfn/run_handoff_reach.sh`, `make test-memfn-reach`).
