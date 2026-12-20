@@ -1,0 +1,10 @@
+witness 1 'a.*z': rc rc=0 trace_records=3946 bytes_c=34491
+DIFF witness 2 ([a-c]z.{0,3}done): 2.cm.c
+witness 2 '[a-c]z.{0,3}done': rc rc=0 trace_records=10631 bytes_c=37342
+DIFF witness 3 (z\w*done): 3.cm.c
+witness 3 'z\w*done': rc rc=0 trace_records=31689 bytes_c=30574
+DIFF witness 4 ((?<=item )done): 4.cm.c
+witness 4 '(?<=item )done': rc rc=0 trace_records=16699 bytes_c=29434
+witness 5 '(?<=abc)z': rc rc=0 trace_records=1166 bytes_c=26996
+witness verdict: MOVED
+rc=1

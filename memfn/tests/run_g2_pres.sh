@@ -287,8 +287,8 @@ plant_spec() {
         # 2026-11-24, lane plantfix, FUW-12: site 1 of its mech twin
         # tests/mech/sabotages/S3064_reply_claims_one_more_position.sh, which ad5a89b26
         # re-anchored onto 4d00fccfe's statement form of the ALL_PRESENT branch)
-        echo 'compose.c@@            memset(out, 0, sizeof *out);    /* On -1 *out is zeroed (memfn.h) */\n            return -1;\n        }\n        return 0;@@            memset(out, 0, sizeof *out);    /* On -1 *out is zeroed (memfn.h) */\n            return -1;\n        }   /* SABOTAGE S3064 */\n        { int r_ = kit_pres_run(s); if (r_ >= 0 \&\& out->pres[r_].verify \&\& out->run.ver_len \&\& out->run.ver_lo + out->run.ver_len < kit_pres_run_span(s, r_)->len) out->run.ver_len++; }\n        return 0;'
-        echo 'compose.c@@            return kit_fail(art, "mf_define: the presence decision refuses this site: %s", pw);@@            return kit_fail(art, "mf_define: the presence decision refuses this site: %s", pw);\n        { int r_ = kit_pres_run(s); if (r_ >= 0 \&\& r->cls.pres[r_].verify \&\& r->cls.run.ver_len \&\& r->cls.run.ver_lo + r->cls.run.ver_len < kit_pres_run_span(s, r_)->len) r->cls.run.ver_len++; }' ;;
+        echo 'compose.c@@            memset(out, 0, sizeof *out);    /* On -1 *out is zeroed (memfn.h) */\n            return -1;\n        }\n        return 0;@@            memset(out, 0, sizeof *out);    /* On -1 *out is zeroed (memfn.h) */\n            return -1;\n        }   /* SABOTAGE S3064 */\n        { int r_ = kit_pres_run(s); if (r_ >= 0 \&\& out->pres[r_].verify \&\& out->run.ver_len \&\& out->run.ver_lo + out->run.ver_len < kit_pres_run_span(s, r_).len) out->run.ver_len++; }\n        return 0;'
+        echo 'compose.c@@            return kit_fail(art, "mf_define: the presence decision refuses this site: %s", pw);@@            return kit_fail(art, "mf_define: the presence decision refuses this site: %s", pw);\n        { int r_ = kit_pres_run(s); if (r_ >= 0 \&\& r->cls.pres[r_].verify \&\& r->cls.run.ver_len \&\& r->cls.run.ver_lo + r->cls.run.ver_len < kit_pres_run_span(s, r_).len) r->cls.run.ver_len++; }' ;;
     # R-38 K38-3 (lane k383; ids S3098-S3105, from the top of the free range
     # above S3077, 3.0b's S3078-S3097 aside). THE W-K4 PLANTS, per admitted
     # level: the arm's first load starts below the run's floor. W-K4a's
@@ -331,7 +331,7 @@ plant_spec() {
         echo 'window_parts.c@@            memcpy(t->set, run->set[j], 32);@@            memcpy(t->set, run->set[j], 32);\n            { int a0 = 255, o0 = 0; for (int z = 0; z < 256; z++) if (run->set[j][z >> 3] >> (z & 7) & 1) { a0 &= z; o0 |= z; } int k0 = ~(a0 ^ o0) & 255; for (int z = 0; z < 256; z++) if ((z & k0) == (a0 & k0)) t->set[z >> 3] |= (uint8_t)(1u << (z & 7)); }   /* SABOTAGE S3110 */' ;;
     S3111) # p6': one member dropped from the verify chain's set test (the lowest):
         # an occurrence holding it is missed (the occurrence oracle's plant)
-        echo 'ofsskip.c@@            kit_set_test(&test, t->set, byte.p);@@            { uint8_t s2[32]; memcpy(s2, t->set, 32); for (int z = 0; z < 256; z++) if (s2[z >> 3] >> (z & 7) & 1) { s2[z >> 3] &= (uint8_t)~(1u << (z & 7)); break; } kit_set_test(&test, s2, byte.p); }   /* SABOTAGE S3111 */' ;;
+        echo 'ofsskip.c@@    kit_set_test(&test, set, idx.p);@@    { uint8_t s2[32]; memcpy(s2, set, 32); for (int z = 0; z < 256; z++) if (s2[z >> 3] >> (z & 7) & 1) { s2[z >> 3] &= (uint8_t)~(1u << (z & 7)); break; } kit_set_test(&test, s2, idx.p); }   /* SABOTAGE S3111 */' ;;
     S3112) # p7: the direct translation's stretch widened past a wide position:
         # the RUN term reaches a position with no (T, K) spelling
         echo 'window_parts.c@@        while (b < hi && kit_pos_spelled(run->set[b])) b++;@@        while (b < hi) b++;   /* SABOTAGE S3112 */' ;;

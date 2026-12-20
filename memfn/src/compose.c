@@ -718,21 +718,18 @@ static int part_is_byte(const mf_pred *p, int b, mf_need need)
 
 static int span_byte(const mf_pred *p)
 {
-    return kit_pos_first(p->term[0].set);
+    return kit_pos_first(kit_pres_member_term(p)->set);
 }
 
 static const char *pres_layout_check(const mf_art *art, const mf_site *s, const mf_class *c)
 {
     (void)art;
-    int run = kit_pres_run(s), head = -1, member = 0;
+    int run = kit_pres_run(s), head = kit_pres_head(s, c), member = 0;
     /* the run is TESTED (part_d.md §2.4 item 4): a declined run's site is
        laid out as a run-less one */
     int trun = run >= 0 && c->pres[run].verify;
     for (unsigned i = 0; i < s->npspan; i++)
-        if ((int)i != run && c->pres[i].verify) {
-            member = 1;
-            if (c->pres[i].order == 0) head = (int)i;
-        }
+        if ((int)i != run && c->pres[i].verify) member = 1;
     if (!trun && member && head < 0)
         return "no run is tested and a member is verified, yet no presence link is the HEAD "
                "(a run-less layout leads with the set's pick)";

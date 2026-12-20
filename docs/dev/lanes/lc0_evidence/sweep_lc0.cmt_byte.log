@@ -1,0 +1,37 @@
+[emit_sweep] tree=/Users/claude/pcrec/worktrees/lc0 out=/var/tmp/pcrec-claude/scratch/lc0/sweep/lc0.cmt_byte cc=gcc-16 jobs=8 comp_timeout=90 comp_jobs=6 streams=c-default,c-vm,composition extra=['-fcomments'] arms=None trace=False
+[emit_sweep] reference=ref-bin:/var/tmp/pcrec-claude/scratch/lc0/T/build/pcrec working=bin:/Users/claude/pcrec/worktrees/lc0/build/pcrec corpus_dir=/Users/claude/pcrec/worktrees/lc0
+[emit_sweep] corpus: 8091 pattern rows (+0 from patterns files), 489 composition files
+[emit_sweep] === SELF-CHECK: building a second independent copy of ref-bin:/var/tmp/pcrec-claude/scratch/lc0/T/build/pcrec ===
+[emit_sweep] === selfcheck: stream 4 (composition) ===
+[emit_sweep] === selfcheck: stream 1 (.c default engine) ===
+[emit_sweep] === selfcheck: stream 2 (.c --engine=vm) ===
+[emit_sweep] === REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/lc0/T/build/pcrec vs bin:/Users/claude/pcrec/worktrees/lc0/build/pcrec ===
+[emit_sweep] === real: stream 4 (composition) ===
+[emit_sweep] === real: stream 1 (.c default engine) ===
+[emit_sweep] === real: stream 2 (.c --engine=vm) ===
+[emit_sweep] === arms: 1 arms x 2 streams over 6229 distinct patterns ===
+
+===== SELF-CHECK (ref vs. independent rebuild of the same rev) =====
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=0 asymmetric=0
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=0 asymmetric=0
+  population=489 both_ok(reach)=40 both_refuse=449 movers=0 asymmetric=0
+self-check reach: c-default=7421 c-vm=7421 composition=40 composition producing=40 artifacts=94
+SELF-CHECK PASSED: all-identical, no asymmetry, at full reach.
+
+===== REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/lc0/T/build/pcrec  vs  bin:/Users/claude/pcrec/worktrees/lc0/build/pcrec =====
+(streams 1-4 at --extra '-fcomments' on BOTH sides)
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=0 asymmetric=0
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=0 asymmetric=0
+  population=489 both_ok(reach)=40 both_refuse=449 movers=0 asymmetric=0
+DELIVER witness: OK (at least one composition artifact carries the cross-group SET-pair shape; both named fixtures produced).
+  population=6229 full_corpus=yes sides=two
+  byte <base>                 c-default differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  byte -fcomments             c-default differ=5651/5651 stamp=0/0 refusal=0/0 floor=4243/0
+  byte <base>                 c-vm      differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  byte -fcomments             c-vm      differ=5651/5651 stamp=0/0 refusal=0/0 floor=4244/0
+  (--no-differ-floor: an unpinned arm was WAIVED, not checked)
+  per-arm table: /var/tmp/pcrec-claude/scratch/lc0/sweep/lc0.cmt_byte/arms.tsv
+
+population: argv=8091 composition_files=489 composition_producing=40 composition_artifacts=94
+elapsed: 253.5s
+emit_sweep: DONE rc=0

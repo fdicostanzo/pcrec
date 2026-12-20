@@ -13,6 +13,9 @@ SAB_SUITES="candoracle"
 SAB_DESC="SN-6: the set-leads port leads on an EQUALLY rare set pick; caught by the -e utf8 x.*abc tie witness"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        out->set_leads = kit_mass(rate, s->pspans[best].term[0].set, 1, KIT_MASS_SUM) <'
-SAB_AFTER='        out->set_leads = kit_mass(rate, s->pspans[best].term[0].set, 1, KIT_MASS_SUM) <=   /* SABOTAGE S1097 */'
+# Re-aimed by lane lc0 (R-55 LC-0, 2026-12-19): the member's byte is read through kit_pres_member_term; same intent.
+SAB_BEFORE='        out->set_leads = kit_mass(rate, kit_pres_member_term(&s->pspans[best])->set, 1,
+                                  KIT_MASS_SUM) <'
+SAB_AFTER='        out->set_leads = kit_mass(rate, kit_pres_member_term(&s->pspans[best])->set, 1,
+                                  KIT_MASS_SUM) <=   /* SABOTAGE S1097 */'
 SAB_DOC_FIGURE="HAND-MEASURED by lane sp1c (re-anchor; docs/dev/lanes/sp1c_report.md): the row's plant on a git archive of 439c263c8, built, tests/codegen/run_cand_oracle.sh: candoracle:16fail/149pass DETECTED (clean 0fail/178pass). Earlier: lane b3afix, candoracle:11fail/121pass at ebfb5a88a."

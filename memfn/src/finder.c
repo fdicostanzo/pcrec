@@ -812,7 +812,12 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
     int noscan;
     kit_pres_picks(art, s, &s->pres_proof, NULL, NULL, &pk, &noscan);
     int run = kit_pres_run(s);
-    const mf_wspan *rs = run >= 0 ? kit_pres_run_span(s, run) : NULL;
+    mf_wspan rv;
+    const mf_wspan *rs = NULL;
+    if (run >= 0) {
+        rv = kit_pres_run_span(s, run);
+        rs = &rv;
+    }
     size_t p4 = FD_NROWS;
     for (size_t i = 0; i < FD_NROWS; i++)
         if (!strcmp(fd_rows[i].id, "P4")) p4 = i;
@@ -847,7 +852,7 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
         if (pk.dominated == 1) q.facts |= SF_PROVEN;
         q.facts |= SF_PRES_SPLIT;       /* every span: a set member, or the run */
         if (member) {
-            q.members = kit_pos_count(sp->term[0].set);
+            q.members = kit_pos_count(kit_pres_member_term(sp)->set);
             if (pk.set_leads == 1 && (int)i == pk.set_pick) q.facts |= SF_SET_RARER;
         } else if (noscan) {
             q.facts |= SF_RUN_NOSCAN;
@@ -927,7 +932,7 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
         if (!k->verify) continue;
         if ((int)i == run) { k->order = FD_ORDER_RUN; continue; }
         if ((int)i == head) continue;
-        int b = kit_pos_first(s->pspans[i].term[0].set);
+        int b = kit_pos_first(kit_pres_member_term(&s->pspans[i])->set);
         if (b >= 0 && kit_pos_in(covered, (unsigned)b)) { k->verify = 0; continue; }
         k->order = FD_ORDER_REST;
     }
@@ -942,7 +947,7 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
                     art->trace_id, handle, i,
                     kind_name(kind_cl(s->site_kind)) ? kind_name(kind_cl(s->site_kind)) : "UNSTATED",
                     sp->need == MF_OPTIONAL ? "OPTIONAL" : "REQUIRED",
-                    (int)i != run ? kit_pos_count(sp->term[0].set) : 0u,
+                    (int)i != run ? kit_pos_count(kit_pres_member_term(sp)->set) : 0u,
                     rows[i]->id, led[i] ? "+P4" : "", k->verify, k->proven_by, k->member,
                     k->order, fb_name[rows[i]->basis], mode == FD_PRES_ASK ? "ask" : "define");
         }
