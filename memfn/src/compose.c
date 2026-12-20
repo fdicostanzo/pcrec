@@ -554,15 +554,17 @@ static const char *window_check(const mf_site *s)
  * member order: those are a presence span's facts. A presence span (an entry
  * of `pspans`, an ALL_PRESENT site's only) is PRESENCE, states no `omax`
  * (C-1), a need, and is either a MEMBER (one SET term of one byte, an `omin`
- * >= 0, a member order) or, LAST and at most once, THE RUN (MF_SITE_ABI 27:
+ * >= 0, a member order; since MF_SITE_ABI 31 after a context of w terms,
+ * pres_member_ctx) or, LAST and at most once, THE RUN (MF_SITE_ABI 27:
  * its positions one window statement, `nterm` 0, an `omin` of either sign;
  * memfn.h mf_pred's THE RUN paragraph; every constant a true fact, refused
- * where it is not). `head_max` is an ALL_PRESENT site's. */
+ * where it is not). `ctx_exact` is a pspans entry's only (MF_SITE_ABI 31).
+ * `head_max` is an ALL_PRESENT site's. */
 static const char *pres_pred_clear(const mf_pred *p)
 {
-    if (p->span_class || p->omin || p->member_order)
-        return "a rendered predicate states a presence class (`span_class`, `omin` "
-               "or `member_order`): only an `pspans` entry is a presence span";
+    if (p->span_class || p->omin || p->member_order || p->ctx_exact)
+        return "a rendered predicate states a presence class (`span_class`, `omin`, "
+               "`member_order` or `ctx_exact`): only an `pspans` entry is a presence span";
     return NULL;
 }
 
@@ -571,15 +573,22 @@ static const char *pres_pred_clear(const mf_pred *p)
  * here (MF_SITE_ABI 18). */
 static const char *pres_span0_clear(const mf_pred *p)
 {
-    if (p->span_class == MF_SPAN_PRESENCE || p->omin || p->member_order)
-        return "a rendered predicate states a presence class (`span_class`, `omin` "
-               "or `member_order`): only an `pspans` entry is a presence span";
+    if (p->span_class == MF_SPAN_PRESENCE || p->omin || p->member_order || p->ctx_exact)
+        return "a rendered predicate states a presence class (`span_class`, `omin`, "
+               "`member_order` or `ctx_exact`): only an `pspans` entry is a presence span";
     return NULL;
 }
 
 /* THE RUN's statement (MF_SITE_ABI 27; span_runs_sheet.md §2.1): pspans[i]
  * of site `s`, NULL iff it is the run's set form. Each constant is a true
- * fact the kit reads, refused where it is not. */
+ * fact the kit reads, refused where it is not. Since MF_SITE_ABI 31 (R-55
+ * LC-1a, landctx_design.md rev 3.1 "The statement") the span may state a
+ * CONTEXT of w = -`start` positions (0..MF_MAX_BACK) before position 0, so
+ * the run's OWN length is L = `len` + `start`: the 2-position floor is L's
+ * (kit_run_decide and run_part_terms read the run's own positions), the
+ * MF_WSPAN_POS cap the whole span's (the host's storage is `len` entries),
+ * and the core, set and table rules cover every span index, the context's
+ * included. */
 static const char *pres_run_check(const mf_site *s, unsigned i)
 {
     const mf_pred *p = &s->pspans[i];
@@ -601,10 +610,19 @@ static const char *pres_run_check(const mf_site *s, unsigned i)
         return "the run presence span's statement is ONE span with no entry fact "
                "(`entry` NONE, `nspan` 1)";
     const mf_wspan *w = &a->spans[0];
-    if (w->start != 0)
-        return "the run presence span's positions are occurrence-relative (`start` 0)";
-    if (w->len < 2 || w->len > MF_WSPAN_POS)
-        return "the run presence span is 2..MF_WSPAN_POS positions (`len`)";
+    if (w->start > 0)
+        return "the run presence span's positions are occurrence-relative (`start` 0, or "
+               "-w where it states a context)";
+    if (w->start < -MF_MAX_BACK)
+        return "the run presence span states a context deeper than MF_MAX_BACK (`start` "
+               "below -MF_MAX_BACK)";
+    if ((int32_t)w->len + w->start < 2)
+        return "the run presence span's OWN length (`len` + `start`) is below 2";
+    if (w->len > MF_WSPAN_POS)
+        return "the run presence span is at most MF_WSPAN_POS positions (`len`)";
+    if (p->ctx_exact >> -w->start)
+        return "the run presence span marks a position outside its context EXACT "
+               "(`ctx_exact` bit at or above w = -`start`)";
     if (w->verify != MF_VERIFY_NO)
         return "the run presence span's verify fact is NO (the host's exact finish follows)";
     if (w->core != MF_CORE_STATED || w->core_lo != 0 || w->core_len != w->len)
@@ -617,6 +635,42 @@ static const char *pres_run_check(const mf_site *s, unsigned i)
             return "a run presence position states the EMPTY set (the span would never hold, "
                    "D187)";
     }
+    return NULL;
+}
+
+/* A MEMBER's CONTEXT (MF_SITE_ABI 31, R-55 LC-1a; memfn.h THE PRESENCE
+ * CLASS): its terms before the last, w = `nterm` - 1 of them (0..
+ * MF_MAX_BACK), each ONE position (a SET term), OPTIONAL, at offset -w + i
+ * (ascending, contiguous to -1), a non-empty set offering no table, and
+ * `ctx_exact` marking none at or above w. NULL iff they hold. The own term
+ * (term[w]) is kit_presence_check's. PRECONDITION `nterm` >= 1 (so w does
+ * not wrap): kit_presence_check routes an `nterm` 0 entry to the run's rules
+ * (pres_run_check) and calls this only on a member. */
+static const char *pres_member_ctx(const mf_pred *p)
+{
+    unsigned w = p->nterm - 1u;
+    if (w > MF_MAX_BACK)
+        return "a member presence span states a context deeper than MF_MAX_BACK (`nterm` "
+               "over MF_MAX_BACK + 1)";
+    for (unsigned i = 0; i < w; i++) {
+        const mf_term *t = &p->term[i];
+        if (t->kind != MF_T_SET)
+            return "a member presence span's context term is ONE position (a SET term, "
+                   "`term` before its own)";
+        if (t->offset != (int32_t)i - (int32_t)w)
+            return "a member presence span's context terms sit at offsets -w..-1, ascending "
+                   "and contiguous (`term` offset)";
+        if (t->need != MF_OPTIONAL)
+            return "a member presence span's context term is OPTIONAL (`term` need)";
+        if (t->table_ref)
+            return "a member presence span's context term offers no table (`table_ref` 0)";
+        if (!kit_pos_count(t->set))
+            return "a member presence span's context term states the EMPTY set (the span "
+                   "would never hold, D187)";
+    }
+    if (p->ctx_exact >> w)
+        return "a member presence span marks a position outside its context EXACT "
+               "(`ctx_exact` bit at or above w = `nterm` - 1)";
     return NULL;
 }
 
@@ -668,15 +722,15 @@ const char *kit_presence_check(const mf_site *s)
             if ((why = pres_run_check(s, i))) return why;
             continue;
         }
+        if ((why = pres_member_ctx(p))) return why;
         if (!pred_kinds(p, &kinds, &why)) return why;
         if (p->alts || p->wfloor)
             return "a member presence span states no window (`alts`, `wfloor`: the run's "
                    "set form only, MF_SITE_ABI 27)";
-        if (p->nterm != 1) return "a member presence span is ONE term (`pspans`, PR-5)";
         if (p->omin < 0)
             return "a member presence span's `omin` is below the attempt start (only the "
                    "run's may be negative, MF_SITE_ABI 27)";
-        const mf_term *t = &p->term[0];
+        const mf_term *t = &p->term[p->nterm - 1];
         if (t->offset != 0) return "a presence span's term sits at offset 0";
         if (t->kind != MF_T_SET)
             return "a member presence span is ONE SET term (MF_SITE_ABI 27: the run is "
@@ -1052,7 +1106,14 @@ static int window_route(const mf_art *art, const mf_site *site, const mf_hooks *
     *plan = NULL;
     if (path) *path = NULL;
     if ((*why = wf_parts_check(site))) return -1;
-    if (wf_has_parts(site) && wf_parts_prepare(art, site, def, quiet, s, why))
+    /* the presence statement is refused BEFORE ITS FIRST READER (review r256
+       F1): the parts' preparation reads the run's own view and every member's
+       own term (run_part_terms -> fd_pres_run -> kit_pres_picks), so
+       kit_presence_check runs here on mf_define, mf_ask and mf_emit alike,
+       as mf_pres_ports runs it before kit_pres_picks; site_check's later
+       call sees the same verdict (the preparation rewrites no presence fact) */
+    if (wf_has_parts(site) &&
+        ((*why = kit_presence_check(site)) || wf_parts_prepare(art, site, def, quiet, s, why)))
         return -1;
     if (!WF_STATES(site)) return 0;
     if ((*why = wf_check(site, 1))) return -1;

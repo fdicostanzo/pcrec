@@ -457,7 +457,8 @@ Other facts at T (each command run at the build tree):
 Facts pcrec states per presence entry, appended to today's rules (memfn.h `mf_pred`'s PRESENCE CLASS paragraph and THE
 RUN paragraph are re-worded in the same change):
 - MEMBER, widened: `nterm` = w + 1 (1 <= w <= MF_MAX_BACK). `term[0..w-1]` are the CONTEXT: `kind` MF_T_SET, `offset`
-  -w + i (ascending, contiguous), `need` MF_OPTIONAL, a non-empty set, `table_ref` 0, `ppm_lo/ppm_hi` 0/MF_PPM_FULL.
+  -w + i (ascending, contiguous), `need` MF_OPTIONAL, a non-empty set, `table_ref` 0; `ppm_lo/ppm_hi` UNREAD on a
+  context term (no kit reader, D77; review r256 F2).
   `term[w]` is the member's own term exactly as today (offset 0, one byte, its stated need). `omin` stays >= 0.
 - RUN, widened: `alts[0].spans[0].start` = -w, `len` = w + L, `set[0..w-1]` the context, `set[w..w+L-1]` the run as
   today. `core` STATED, `core_lo` 0, `core_len` w + L. `verify` NO; `table_ref[j]` 0. `omin` keeps its meaning for
@@ -1482,7 +1483,7 @@ Each with a recommended answer. Q-1, Q-2, Q-3, Q-4, Q-7, Q-9 and Q-10 are main's
     ofsskip.c `kit_ctx_chain`, `verify_chain`'s tail, `ofs_fn_decide`'s ask, three comments; options.def's row; gate.c
     `reach_print`. 15 sites (and the checks: rows.tsv, emit_sweep.py `IDENT_MEMFN`, memfn_arm.py, the cloud shards,
     d27_frame's floors, the G2 files, which no site map lists for any kit change).
-  Result: of these 42 site edits (38 distinct sites: `precheck_define`, `verify_chain`, kit.h and `fn_define`'s
+  Result: of these 45 site edits (41 distinct sites, [lc1a R1] as main 1852c5f75's S24 addendum amendment counts them, r255 F5, LC-0's row 20 sites: `precheck_define`, `verify_chain`, kit.h and `fn_define`'s
   decide half recur), ONE is mapped by name: `MF_SITE_ABI` (S24's column (b): "a kit SEAM event, `MF_SITE_ABI`'s
   readers found by grep in that change"). The other hits are of OTHER sites (`fn_define` in spans_arch, 5 hits, is
   pcrec's `pcrec_memfn_define`; `options.def` in spans_arch, 1 hit, is R-53's own row; `landmark` in flipcand_arch is
@@ -1495,6 +1496,6 @@ Each with a recommended answer. Q-1, Q-2, Q-3, Q-4, Q-7, Q-9 and Q-10 are main's
   LC-1a and LC-1b, so the procedure asks for an ADDENDUM to flipcand_arch.md's S24 row (the row that already owns
   "the kit-side refusal and floor" for R-55's branch B), in the shape of that note's own "Addendum 2026-12-18" (RM-7):
   it changes S24 from "named, not edited" to "edited by R-55's units LC-0..LC-1b (landctx_design.md rev 3)" and lists
-  the 42 sites by unit as above, with this note's byte-identity statements as their gates. flipcand_arch.md is main's
+  the 45 sites ([lc1a R1], main 1852c5f75) by unit as above, with this note's byte-identity statements as their gates. flipcand_arch.md is main's
   file: the text is proposed here; main files it (or rules otherwise) before LC-0's build go. Q-7's `wf_lower`
   move stays OUT of the addendum (it is not an R-55 site; its register row carries it).
