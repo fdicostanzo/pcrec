@@ -48,7 +48,7 @@ each naming the check, the count and the first 5 FAIL lines (`... N more`). Row:
 ## Checks run
 Mac (arm64), gcc-16, under worktrees/.mac-suite.lock, TMPDIR in scratch: `c6selftest`: 187 rows, 0 failed, 2 SKIPPED (the x86
 groups), rc 0 (part 1's 185 + 2 rows; the base run itself was not repeated, part 1 recorded 185/0/2 at this base);
-`make CC=gcc-16` rc 0; `make strict CC=gcc-16` rc 0; `cards.py selftest`: SELFTEST_RESULT below.
+`make CC=gcc-16` rc 0; `make strict CC=gcc-16` rc 0; `cards.py selftest`: 222 checks, 0 failed (about 25 min).
 
 ## Linux command list for main
 From a worktree at this branch, after `make -j16`, `TMPDIR` under the temp root:
@@ -78,4 +78,5 @@ done (3). Edits outside memfn/tests/span_forms and docs/dev/lanes: none.
 Rulings file last entry applied: none (empty at every re-read). Branch lane/cardsfix2. Owed: the Linux command list (main). Mac suite
 lock released after the selftest.
 
-OWED: Linux proof (list above)
+The Linux proof is main's command list above, not a run owed by this lane.
+OWED: none
