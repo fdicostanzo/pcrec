@@ -38,6 +38,7 @@ Mac box facts:
     2. Strip `plan.md:N` cites; run make test-plan-lint and test-spec-history.
     3. Rule each finding; accept the lessons into the pcrec-critic skill.
     4. Then tell main, which takes F52 + Q-1 to the owner together.
+- **OWNER BUILD GO for U1 (via main, 2026-12-20), verbatim "spans u1 go: go"** (recorded in requests.md under R-54 on main). CONDITIONS: r262 is filed with NO NEW U1 finding, and the identity sweep re-run on the BUILD shows 0 movers (a mover is a STOP). U3+ are NOT covered. Launch the U1 build lane (opus) only after r262 is filed; quote the go verbatim in its brief.
 - **OWNER, via main**:
   - spans-u1-go: U1's build go, once rev 2's F40-F46 are in and the identity sweep re-runs on the build.
   - F52: U3/U5's pcrec hunks under the D212 add. 1 hold.
