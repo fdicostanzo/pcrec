@@ -54,6 +54,10 @@ static const char *wf_old_fields(const mf_site *s)
     if (s->pres_proof.byte || s->pres_proof.stop || s->pres_proof.run || s->pres_proof.stated)
         return "a window site states `pres_proof` (stated only where presence spans are)";
     if (s->end_back) return "a window site states `end_back` (the renderer interface's)";
+    /* THE WALKER KIND (MF_SITE_ABI 32, R-54 U1; spans_design rev 4
+       "REFUSALS"): an ADVANCE site's kind; a window site never reaches
+       site_check, so it is refused here */
+    if (s->walker) return "a window site states `walker` (an ADVANCE site's kind)";
     return NULL;
 }
 

@@ -344,6 +344,16 @@ done <<< "$anchored"
 #     and pf_window_of) with its argument beside it; the bounds a pattern is
 #     measured against are the writers' own rows (PCREC_MAX_REQ_RUN_SCAN,
 #     PCREC_PREFIX_K_MAX), never these
+#   PCREC_STAY_SKIP_CAP (src/gen/emit_dfa.c, R-54 U1; decisions.md D211
+#     DIS-3: "the 4-state cap: pcrec's, as its own dispatch cost ... The 4
+#     becomes ONE named constant, labelled UNMEASURED, with a cited
+#     allowlist entry (not a caller-listed `limits.def` row, whose reason
+#     [OPT-EDGE] SP-1 may delete)") -- how many kit-accepted stay states one
+#     DFA machine carries: each is a compare arm in pcrec's emitted scan
+#     loop, so the cap prices pcrec's frame, not the search method, and no
+#     pattern or caller is measured against it (nothing a caller sees moves:
+#     no `--list-limits` row). M2.1's four, kept byte-identical; revisit on a
+#     census showing a machine with more than 4 kit-accepted states
 #   (C_MEMCHR, C_BITMAP, C_VERIFY, C_ENTER, C_MISPRED, MATERIAL_NUM and
 #     MATERIAL_DEN, src/opt/prefix_k.c's cost model, left this list with that
 #     file at D172 S2 commit 6: the selection is the memfn kit's, its
@@ -588,7 +598,8 @@ VM_FAST_TIER_MIN
 VM_MRL_DYN_MAX
 SELECT_MAX_ROUNDS
 PCREC_WSTMT_POS
-PCREC_WSTMT_REACH"
+PCREC_WSTMT_REACH
+PCREC_STAY_SKIP_CAP"
 
 NONLIMIT_ALLOWLIST="PREMUL_DEAD
 REG_SEL_ANY

@@ -4960,7 +4960,7 @@ static PcrecAdvance vm_span_advance(Vm *v, const uint8_t (*seq)[32],
         .step = vm_rolef(v, "%s += %d", cur, stride), .cursor = cur,
         .count = cap >= 0 ? "it_" : NULL, .count_start = 0,
         .span = cap >= 0 ? (uint64_t)cap : MF_SPAN_UNBOUNDED,
-        .indent = "        " };
+        .indent = "        ", .walker = MF_WK_VM_SPAN };
 }
 
 /* Emits the bounded span-scan block that advances the cursor forward in fixed strides for as long as every position's class test holds.

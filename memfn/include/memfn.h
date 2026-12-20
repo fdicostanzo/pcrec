@@ -36,7 +36,7 @@
 #define MF_NS(name) pcrec_mf_##name
 #endif
 
-#define MF_SITE_ABI 31  /* layout and meaning of every struct below. 4 (M1b,
+#define MF_SITE_ABI 32  /* layout and meaning of every struct below. 4 (M1b,
                            §R4.8): mf_sink.stamp_int; mf_hooks.run_cmp
                            retired; `note` no longer carries helpers. 5
                            (R4h prep, Q-R4h-1 (a), 2026-10-08):
@@ -287,7 +287,15 @@
                            predicate); mf_run_reply's indexes and `n` are
                            the run's own. A kit seam event, not a pcrec
                            abi event (D207): nothing states a context
-                           yet, and no pcrec byte moved. */
+                           yet, and no pcrec byte moved.
+                           32 (R-54 U1, spans_design rev 4 "THE WALKER
+                           KIND"): mf_site.walker (mf_walker), appended
+                           LAST: an ADVANCE site's consumer kind (DFA_STAY,
+                           DFA_EDGE, VM_SPAN); UNSTATED on every other
+                           site; refused where it is not true (site_check;
+                           window_check.c wf_old_fields). Slot STAY's
+                           admission is asked through mf_ask (a layout
+                           step; no pcrec byte moved). */
 #define MF_VOCAB    4   /* the operation vocabulary: op x handoff x term kinds,
                            and the use kinds. 3 (M7 prep, R-8): MISMATCH /
                            ON_DIFF / REF. 4 (R17-b' B3b, Q-R17P-18):
@@ -526,6 +534,23 @@ typedef enum { MF_BODY_UNSTATED, MF_BODY_ONESHOT, MF_BODY_PARAM } mf_body;
  *                C14) */
 typedef enum { MF_SK_UNSTATED, MF_SK_DFA_SCAN, MF_SK_DFA_HAT, MF_SK_HYB_PF,
                MF_SK_VM_ATTEMPT, MF_SK_DFA_ATTEMPT, MF_SK_REPORT } mf_site_kind;
+/* THE WALKER KIND (MF_SITE_ABI 32, R-54 U1; spans_design rev 4 "THE WALKER
+ * KIND", DIS-5): an ADVANCE site's consumer kind (the role `site_kind` plays
+ * on a FIND site: one field per question, so an ADVANCE site states
+ * `site_kind` UNSTATED), stated by every ADVANCE builder; UNSTATED (0) on
+ * every other site. Refused (site_check, after its vocabulary, handoff and
+ * `empty` checks): an ADVANCE site with it UNSTATED; a non-ADVANCE site with
+ * it stated; a value outside the enum; an ADVANCE site stating `site_kind`;
+ * DFA_STAY with `pred.nterm` != 1, a finite `span_hi`, or `count_by_caller`
+ * 1. A window site stating it: window_check.c wf_old_fields.
+ *   DFA_STAY  a DFA machine's stay skip (one state's self-loop run): slot
+ *             STAY's scope (K-stay)
+ *   DFA_EDGE  a DFA scan edge's run (src/opt/scanedge.c); in no scope
+ *   VM_SPAN   the VM's span loop (VMSPAN, nterm 1) and its strided form
+ *             (VMSTRIDE, nterm W); in no scope at U1
+ * The names: mf_walker_name (the kit's one table). */
+typedef enum { MF_WK_UNSTATED, MF_WK_DFA_STAY, MF_WK_DFA_EDGE, MF_WK_VM_SPAN,
+               MF_WK__COUNT } mf_walker;
 /* §14.5: how the site's result is consumed. POSITION: read as a position;
  * DISCARD: compared with its miss value only. ENTRY (MF_VOCAB 4, R17-b' B3b,
  * Q-R17P-18; r17b_prime.md §3.4, §4.4): the ACTIVATION'S PRESENCE VERDICT,
@@ -1025,6 +1050,8 @@ typedef struct {
     uint8_t         nalt;
     const mf_walt  *alts;
     uint8_t         wfloor;
+    /* THE WALKER KIND (MF_SITE_ABI 32, appended LAST): mf_walker, above */
+    uint8_t         walker;
 } mf_site;
 
 /* ---- the sink, the arena, the hooks (§8.3, §14.0, §14.2) ----------------- */
@@ -1573,6 +1600,7 @@ typedef struct mf_analysis {
 #define mf_form_hash      MF_NS(form_hash)
 #define mf_form_hash_text MF_NS(form_hash_text)
 #define mf_finder_rows    MF_NS(finder_rows)
+#define mf_walker_name    MF_NS(walker_name)
 #define mf_reach          MF_NS(reach)
 #define mf_reach_table    MF_NS(reach_table)
 
@@ -1678,8 +1706,17 @@ int mf_defined(const mf_art *, uint32_t handle, mf_result *out);
  * site's ask leaves its decision's working state in the art's arena (sized
  * by the alternatives' extent, about 7.8 KB at a small extent; review r27
  * MEM-3), as a define does. */
+/* SLOT STAY's ADMISSION (MF_SITE_ABI 32, R-54 U1): an ADVANCE SKIP site in
+ * slot STAY's scope (K-stay: one term, `span_hi` unbounded, no caller
+ * counter, a DFA_STAY walker, either direction) is decided by the slot's
+ * rows at the ask (fd_admit). Not admitted
+ * (STEP): the class { MF_CLASS_V, exists 0, every proof all ones }, rc 0, and
+ * pcrec emits no site for it (mf_define/mf_emit REFUSE it). Admitted (SKIP):
+ * the class of the row the define renders (exists 1). */
 int mf_ask(const mf_art *, const mf_site *site, const mf_hooks *def, mf_class *out,
            mf_rows *rows);
+/* The name of walker `w` (mf_walker), "?" outside the enum. */
+const char *mf_walker_name(uint8_t w);
 /* = mf_define + mf_use, for a site whose parts all sit at one point */
 int mf_emit  (mf_art *, const mf_site *, const mf_hooks *,
               mf_sink *body, mf_sink *file_scope, mf_result *res);

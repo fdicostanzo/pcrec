@@ -386,6 +386,8 @@ typedef struct {
     long               count_start;
     uint64_t           span;
     const char        *indent;
+    uint8_t            walker;   /* mf_walker (MF_SITE_ABI 32): STATED by
+                                  * every builder (0 is refused)          */
 } PcrecAdvance;
 /* The site and hooks for ADVANCE `a` under DELEG_SITES row `id`: STMT /
  * SKIP / ADVANCE over `a->stride` SET terms, term i at offset i (one at 0

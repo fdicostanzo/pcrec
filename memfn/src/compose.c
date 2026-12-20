@@ -884,6 +884,52 @@ static const char *kit_proof_check(const mf_site *s)
     return NULL;
 }
 
+/* THE WALKER KIND's names (MF_SITE_ABI 32, R-54 U1): the kit's one table,
+ * designated, read through mf_walker_name (pcrec's trace prints through it).
+ * Here rather than in memfn.h beside the enum: a table in the public header
+ * would be defined in every includer. */
+static const char *const walker_name[] = {
+    [MF_WK_UNSTATED] = "UNSTATED", [MF_WK_DFA_STAY] = "DFA_STAY",
+    [MF_WK_DFA_EDGE] = "DFA_EDGE", [MF_WK_VM_SPAN] = "VM_SPAN",
+};
+_Static_assert(sizeof walker_name / sizeof walker_name[0] == MF_WK__COUNT,
+               "walker_name names every mf_walker");
+
+const char *mf_walker_name(uint8_t w)
+{
+    return w < MF_WK__COUNT ? walker_name[w] : "?";
+}
+
+/* THE WALKER KIND's refusals (spans_design rev 4 "REFUSALS", r260 F41, F44),
+ * NULL iff they hold: an ADVANCE site states its walker, no other site
+ * states one, the value is in the enum, an ADVANCE site states no
+ * `site_kind` (F32: the walker is its kind), and a STAY walker's site is
+ * one position, unbounded, with no caller counter (three facts, three
+ * refusals; a kit-declared counter, `count` with `count_by_caller` 0, is
+ * legal). "VM_SPAN with `nterm != stride`" is not spelled: the kit's stride
+ * IS `pred.nterm` on an ADVANCE site (gate.c cl_stride; r260 F41 (b)). Run
+ * by site_check AFTER its vocabulary, handoff and `empty` checks, so every
+ * older ADVANCE refusal keeps its reason and named field; a window site,
+ * which never reaches site_check, is refused in wf_old_fields. */
+static const char *walker_check(const mf_site *s)
+{
+    if (s->walker >= MF_WK__COUNT) return "`walker` outside mf_walker";
+    if (s->handoff == MF_H_ADVANCE && s->walker == MF_WK_UNSTATED)
+        return "an ADVANCE site states its `walker` (MF_SITE_ABI 32): UNSTATED is refused";
+    if (s->handoff != MF_H_ADVANCE && s->walker != MF_WK_UNSTATED)
+        return "`walker` is for an ADVANCE site only (MF_SITE_ABI 32)";
+    if (s->handoff == MF_H_ADVANCE && s->site_kind != MF_SK_UNSTATED)
+        return "an ADVANCE site states no `site_kind`: its `walker` is its kind (MF_SITE_ABI 32)";
+    if (s->walker == MF_WK_DFA_STAY) {
+        if (s->pred.nterm != 1) return "a DFA_STAY `walker` reads one position (`pred.nterm` 1)";
+        if (s->span_hi != MF_SPAN_UNBOUNDED)
+            return "a DFA_STAY `walker` is unbounded (`span_hi` MF_SPAN_UNBOUNDED)";
+        if (s->count_by_caller)
+            return "a DFA_STAY `walker` counts nothing of the caller's (`count_by_caller` 0)";
+    }
+    return NULL;
+}
+
 static const char *site_check(const mf_site *s)
 {
     const char *why = NULL;
@@ -960,6 +1006,7 @@ static const char *site_check(const mf_site *s)
     if ((s->empty == MF_EMPTY_MISS || s->empty == MF_EMPTY_AT_N) &&
         s->handoff == MF_H_ADVANCE)
         return "ADVANCE has no miss to give an empty range (`empty`)";
+    if ((why = walker_check(s))) return why;
     if (s->guard_by_caller) {
         if (!(s->op == MF_OP_VERIFY && s->form == MF_FORM_EXPR))
             return "guard_by_caller is for an EXPR VERIFY only";
@@ -1172,6 +1219,20 @@ static int ask_sel(const mf_art *art, const mf_site *s, const mf_hooks *def,
         }
         return 0;
     }
+    /* THE STAY ASK (R-54 U1; spans_design rev 4 "THE ASK BRANCH"): a site in
+       slot STAY's scope is decided by the slot's rows (fd_admit, quiet). STEP
+       is answered here, in the presence ask's shape (exists 0, every proof
+       all ones: no search text is rendered, and pcrec emits no site); SKIP
+       falls through to the walk below, so the class is the define's */
+    {
+        const char *arow;
+        if (fd_admit(art, s, def, FD_ADMIT_QUIET, &arow) == FA_STEP) {
+            out->v = MF_CLASS_V;
+            memset(out->proven0, 0xFF, sizeof out->proven0);
+            memset(out->proven_prev, 0xFF, sizeof out->proven_prev);
+            return 0;
+        }
+    }
     gate_verdict declined = { 0, 0 };
     const char *rid;
     const ren_key *ren;
@@ -1230,6 +1291,14 @@ int mf_ask(const mf_art *art, const mf_site *site, const mf_hooks *def, mf_class
         mf_class rec;
         const char *why;
         fd_pres(art, art->nsites + 1, site, FD_PRES_ASK, &rec, &why);
+    }
+    /* R-54 U1 (spans_design rev 4 "THE ASK BRANCH"): slot STAY's
+       admission, recorded at the ask (one `MFTRACE FD ... slot=STAY ...
+       phase=ask` record, phase SHADOW, counted as `asked`): a STEP site is
+       asked and never defined, so this is its only observation */
+    if (!rc) {
+        const char *arow;
+        fd_admit(art, site, def, FD_ADMIT_ASK, &arow);
     }
 #endif
     return rc;
@@ -1338,6 +1407,14 @@ static int define_sel(mf_art *art, const mf_site *s, const mf_hooks *def,
         return kit_fail(art, "mf_define: site denies 0x%llx are not the art's 0x%llx",
                         (unsigned long long)s->denies,
                         (unsigned long long)art->denies);
+    /* R-54 U1: a STEP verdict is answered by mf_ask only */
+    {
+        const char *arow;
+        if (!wplan && fd_admit(art, s, def, FD_ADMIT_QUIET, &arow) == FA_STEP)
+            return kit_fail(art, "mf_define: slot STAY's row `%s` does not admit this "
+                            "site (STEP): a step verdict is answered by mf_ask only; "
+                            "pcrec emits no site for it", arow);
+    }
     gate_verdict declined = { 0, 0 };
     const char *rid = NULL;
     const ren_key *ren = NULL;

@@ -482,7 +482,7 @@ static void gen_case(kase *k, int idx)
         case 11: s->form = MF_FORM_FUNC; s->handoff = MF_H_ASSIGN; k->frame = 1; break;
         case 12: s->form = MF_FORM_STMT; s->handoff = MF_H_RETURN; break;
         case 13: s->pred.fn_ref = 0; break;
-        case 14: s->handoff = MF_H_ADVANCE; break;
+        case 14: s->handoff = MF_H_ADVANCE; s->walker = MF_WK_DFA_EDGE; break;  /* MF_SITE_ABI 32 (R-54 U1) */
         case 15: s->op = MF_OP_ALL_PRESENT; break;
         default: s->op = MF_OP_MISMATCH; break;
         }
