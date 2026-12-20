@@ -34,7 +34,8 @@ Mac box facts:
     - The d27_frame.c case 14 walker edit is MECHANICAL.
   - The D27 G2 reference is memfn/tests/g2/forms_oracle (lane fmg2, merged).
   - **r262 FILED and RULED** (bee68378c): rev 2 NOT READY. U1 is BLOCKED by F76 (the cap's home is D211 DIS-3's: a named constant, not a limits.def row). U3 is ready with text fixes; U4/U5/U6c/U7 are not ready. Ruled: F64 (narrow PAIR by the renderable set), F62 (admission excludes counter sites), F77 (U6b's two-tree OFF arm; main then narrowed memfn/CLAUDE.md's deny rule to D195's caller-effect rule, d3e03226d), F76 (r260 ERRATUM 2).
-  - **Lane spansdes4 (opus) RUNNING: rev 3**, worktree worktrees/spansdes4 off bee68378c. On delivery: review, merge into lane/memfn-spans, then launch re-check **r263** (number from main), F40-F46 + F76 FIRST.
+  - **Rev 3 MERGED** (lane spansdes4, f36027db2, pushed): F76 is DIS-3's home; F64 is the renderable set; F62 is Q-9 (DEFINE-phase statement). Kit ruled Q-13: the `named` bit on the byte-rate kind (U4). Q-12 (U5's DFA include writer) was asked of main.
+  - **r263 re-check RUNNING**: coordinator crit-memfn-spans-design4, round dir /var/tmp/pcrec-claude/scratch/crit-memfn-spans-design4/. READYU1 (F40-F46, F76, U1 identity) comes first. File and rule it as for r262; if READYU1 passes, tell main (the owner's U1 go re-attaches), then launch U1's build lane (opus).
 - **OWNER'S U1 GO** ("spans u1 go: go"): its condition FAILED on F76. Main: it RE-ATTACHES once rev 3 fixes F76 and r263 confirms F40-F46 + F76; main tells the owner, who can object. After that, U1's build lane (opus); any identity mover is a STOP.
 - **OWNER 2026-12-20: "spans-hold-exception: approved through u5."** (D212 add. 4, main c206fff4e): the pcrec hunks of U1-U5 are out of the hold. It is NOT a build go (each step: re-checked design, own go, deny/OFF arm, code round). Not covered: U6c's pcrec bound statement, U7, Q-2/Q-4. Q-1 RULED: "spans-rate-source: agree B" (D186 add. 3): only a caller-named --analysis bundle states a regime for PAIR-r/V1-r/SF_STOP_SPARSE.
 - **OWNER, via main**:
@@ -54,8 +55,8 @@ Mac box facts:
 - **Pending after spans**: R-52 class-jump rev 3 (main: after (a) goes to review, which it has). The S3061 recorder stall stays bounded.
 
 ## NEXT, in order
-1. spansdes4 delivers rev 3: review it against r262's ruling, merge it into lane/memfn-spans, push, and tell main.
-2. Launch re-check r263 (assigned by main): F40-F46 + F76 FIRST, then the rev 3 fixes. If it passes, main confirms the owner's U1 go re-attached; then launch U1's build lane.
+1. (done) Rev 3 merged.
+2. r263 is RUNNING: file and rule it. If it passes, main confirms the owner's U1 go re-attached; then launch U1's build lane.
 3. Cards: the variants redesign (see the cards entry above); C6 stays out of timing verdicts.
 4. R-52 class-jump rev 3: ask main whether to start it.
 5. Prune the delivered lane worktrees (wtprune dry run, then --apply): spansdes, spansdes2, spansdes3, cardsfix, cardsfix2, cardsfix3, fmg2.
