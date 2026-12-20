@@ -36,6 +36,7 @@ Mac box facts:
   - **r262 FILED and RULED** (bee68378c): rev 2 NOT READY. U1 is BLOCKED by F76 (the cap's home is D211 DIS-3's: a named constant, not a limits.def row). U3 is ready with text fixes; U4/U5/U6c/U7 are not ready. Ruled: F64 (narrow PAIR by the renderable set), F62 (admission excludes counter sites), F77 (U6b's two-tree OFF arm; main then narrowed memfn/CLAUDE.md's deny rule to D195's caller-effect rule, d3e03226d), F76 (r260 ERRATUM 2).
   - **Lane spansdes4 (opus) RUNNING: rev 3**, worktree worktrees/spansdes4 off bee68378c. On delivery: review, merge into lane/memfn-spans, then launch re-check **r263** (number from main), F40-F46 + F76 FIRST.
 - **OWNER'S U1 GO** ("spans u1 go: go"): its condition FAILED on F76. Main: it RE-ATTACHES once rev 3 fixes F76 and r263 confirms F40-F46 + F76; main tells the owner, who can object. After that, U1's build lane (opus); any identity mover is a STOP.
+- **OWNER 2026-12-20: "spans-hold-exception: approved through u5."** (D212 add. 4, main c206fff4e): the pcrec hunks of U1-U5 are out of the hold. It is NOT a build go (each step: re-checked design, own go, deny/OFF arm, code round). Not covered: U6c's pcrec bound statement, U7, Q-2/Q-4. Q-1 is still with the owner.
 - **OWNER, via main**:
   - spans-u1-go: U1's build go, once rev 2's F40-F46 are in and the identity sweep re-runs on the build.
   - F52: U3/U5's pcrec hunks under the D212 add. 1 hold.
