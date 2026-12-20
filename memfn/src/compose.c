@@ -643,7 +643,9 @@ static const char *pres_run_check(const mf_site *s, unsigned i)
  * MF_MAX_BACK), each ONE position (a SET term), OPTIONAL, at offset -w + i
  * (ascending, contiguous to -1), a non-empty set offering no table, and
  * `ctx_exact` marking none at or above w. NULL iff they hold. The own term
- * (term[w]) is kit_presence_check's. */
+ * (term[w]) is kit_presence_check's. PRECONDITION `nterm` >= 1 (so w does
+ * not wrap): kit_presence_check routes an `nterm` 0 entry to the run's rules
+ * (pres_run_check) and calls this only on a member. */
 static const char *pres_member_ctx(const mf_pred *p)
 {
     unsigned w = p->nterm - 1u;
@@ -1104,7 +1106,14 @@ static int window_route(const mf_art *art, const mf_site *site, const mf_hooks *
     *plan = NULL;
     if (path) *path = NULL;
     if ((*why = wf_parts_check(site))) return -1;
-    if (wf_has_parts(site) && wf_parts_prepare(art, site, def, quiet, s, why))
+    /* the presence statement is refused BEFORE ITS FIRST READER (review r256
+       F1): the parts' preparation reads the run's own view and every member's
+       own term (run_part_terms -> fd_pres_run -> kit_pres_picks), so
+       kit_presence_check runs here on mf_define, mf_ask and mf_emit alike,
+       as mf_pres_ports runs it before kit_pres_picks; site_check's later
+       call sees the same verdict (the preparation rewrites no presence fact) */
+    if (wf_has_parts(site) &&
+        ((*why = kit_presence_check(site)) || wf_parts_prepare(art, site, def, quiet, s, why)))
         return -1;
     if (!WF_STATES(site)) return 0;
     if ((*why = wf_check(site, 1))) return -1;

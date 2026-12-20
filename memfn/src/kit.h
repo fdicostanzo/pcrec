@@ -422,8 +422,10 @@ const char *kit_run_floor(mf_art *art, const char *lo, const mf_site *s, const c
 
 #define kit_presence_check MF_NS(kit_presence_check)
 /* The presence class's rules (compose.c), NULL iff the site holds them: a
- * part of site_check (mf_define, mf_ask), and the whole of what
- * mf_pres_ports checks (it reads the presence spans and nothing else). */
+ * part of site_check (mf_define, mf_ask, mf_emit), run AGAIN by window_route
+ * before a pre-check's parts are prepared (their preparation reads the
+ * presence spans; review r256 F1), and the whole of what mf_pres_ports
+ * checks (it reads the presence spans and nothing else). */
 const char *kit_presence_check(const mf_site *s);
 
 #define kit_pres_picks MF_NS(kit_pres_picks)

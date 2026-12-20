@@ -97,6 +97,13 @@ mf_wspan kit_pres_run_span(const mf_site *s, int run)
     kit_ctx c;
     kit_pres_ctx(s, (unsigned)run, &c);
     mf_wspan v = s->pspans[run].alts[0].spans[0];
+    /* REFUSE-SAFE (review r256 F1(b)): a context longer than the span (a
+       bypassed refusal) has NO VIEW, `len` 0 and no storage, never a wrapped
+       length or a `set` past the host's `len` entries */
+    if (c.w > v.len) {
+        memset(&v, 0, sizeof v);
+        return v;
+    }
     v.start = 0;
     v.len = (uint16_t)(v.len - c.w);
     v.core_lo = 0;
@@ -121,12 +128,20 @@ const mf_term *kit_pres_member_term(const mf_pred *p)
 /* kit.h. The context's length is the entry's layout: a member's terms
    before its own (nterm - 1), the run's positions before 0 (-start); its
    EXACT marks are `ctx_exact` (MF_SITE_ABI 31). NO CLAMP (r255 F10): the
-   composer refuses a context deeper than MF_MAX_BACK before any reader asks
-   (compose.c pres_member_ctx, pres_run_check), so `w` is the STATED length
-   and kit_pres_run_span steps over exactly it. Were the refusal ever
-   bypassed, the view keeps the stated `w` and fills no set (every `set[j]`
-   NULL): a reader of the context faults loudly, and the run's own positions
-   stay right, rather than a context read as the run's (rev 0's clamp). */
+   composer refuses a context deeper than MF_MAX_BACK, and a run whose own
+   length L = `len` + `start` is below 2, before any reader asks, on every
+   entry point (compose.c kit_presence_check: site_check, window_route ahead
+   of the parts' preparation, mf_pres_ports; review r256 F1), so `w` is the
+   STATED length and kit_pres_run_span steps over exactly it. Were the
+   refusal ever bypassed: a context deeper than MF_MAX_BACK, or a run's
+   longer than its span (`w` > `len`), keeps the stated `w` and fills no set
+   (every `set[j]` NULL), so a reader of the context faults loudly rather
+   than read a context as the run's (rev 0's clamp) or past the host's
+   storage; kit_pres_run_span then steps over `w` where `w` <= `len` (the
+   run's own positions stay right) and returns NO VIEW (`len` 0, no `set`)
+   where `w` > `len`, never a wrapped length. */
+_Static_assert(MF_MAX_BACK <= 8, "mf_pred.ctx_exact is 8 bits, one per context position: "
+               "MF_MAX_BACK over 8 has no spelling (`ctx_exact >> w` would drop marks)");
 void kit_pres_ctx(const mf_site *s, unsigned i, kit_ctx *out)
 {
     const mf_pred *p = &s->pspans[i];
@@ -134,7 +149,7 @@ void kit_pres_ctx(const mf_site *s, unsigned i, kit_ctx *out)
     memset(out, 0, sizeof *out);
     if (sp) out->w = sp->start < 0 ? (unsigned)-(int64_t)sp->start : 0u;
     else out->w = p->nterm ? p->nterm - 1u : 0u;
-    if (out->w > MF_MAX_BACK) return;
+    if (out->w > MF_MAX_BACK || (sp && out->w > sp->len)) return;
     out->exact = p->ctx_exact;
     for (unsigned j = 0; j < out->w; j++) out->set[j] = sp ? sp->set[j] : p->term[j].set;
 }

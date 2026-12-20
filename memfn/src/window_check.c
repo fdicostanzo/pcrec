@@ -35,6 +35,22 @@ static const char *wf_old_fields(const mf_site *s)
     if (p->omin || p->member_order || p->ctx_exact)
         return "a window site states a presence fact (`omin`, `member_order` or `ctx_exact`): "
                "only an `pspans` entry states one";
+    /* ... and the rest of that family a window site never reaches site_check
+       with (review r256 F3): its `preds[]` entries' presence facts
+       (pres_pred_clear's), and the site-level presence statement, an
+       ALL_PRESENT site's only (kit_presence_check's non-ALL_PRESENT branch);
+       the window route reads none of them, so stated here they are refused,
+       never silently dropped */
+    for (unsigned i = 0; s->preds && i < s->npred; i++)
+        if (s->preds[i].span_class == MF_SPAN_PRESENCE || s->preds[i].ctx_exact)
+            return "a window site's `preds[]` entry states a presence fact (`span_class` "
+                   "PRESENCE or `ctx_exact`): only an `pspans` entry states one";
+    if (s->npspan || s->pspans)
+        return "a window site states presence spans (`npspan`, `pspans`): an ALL_PRESENT "
+               "site's only";
+    if (s->head_max) return "a window site states `head_max` (an ALL_PRESENT site's only)";
+    if (s->pres_proof.byte || s->pres_proof.stop || s->pres_proof.run || s->pres_proof.stated)
+        return "a window site states `pres_proof` (stated only where presence spans are)";
     if (s->end_back) return "a window site states `end_back` (the renderer interface's)";
     return NULL;
 }
