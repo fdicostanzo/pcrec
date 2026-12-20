@@ -5323,3 +5323,10 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - Main assigned r255 (LC-0's code round) and sabotage ids S4650-S4653 (main's highest live row S4640; S4641-49 slack). Passed to the lane as R1. Main closed its session; it picks up LC-0 from the ledger next time.
 - LANE lc0 (opus, worktrees/lc0, lane/lc0): LC-0 build per landctx_design.md rev 3.1's LC-0 row, gate verbatim in the brief; Mac validation, Linux legs as a command list for main.
 - The D27 G2 author is DEFERRED, not launched: its oracle reads the STATED context fields, which do not exist until LC-1a's seam. Trigger: LC-1a lands (the lane gets the seam's field names from the code then, not from a moving draft). Told main earlier it would run beside LC-0; corrected in the next ledger notice.
+
+## 2026-12-19 ~21:30 — LC-0 delivered (r255 ruled, fixes landed)
+- lc0 (opus) built LC-0: 0 movers on 5 arms, the witnesses' artifacts and MFTRACE identical, plants S4650/S4651 red. Two lane stalls on background-run notifications (nudged twice; lanewatch QUIET both times).
+- r255 (code, opus coordinator, 4 critics, inline verify): byte identity HOLDS; no answer or speed finding. FIX-NOW F1/F2: two mech plants (S687, S3064 + its G2 twin) stopped COMPILING after the split and the by-value return. Only a plant compile census saw them, since anchor maps read BEFORE texts only. F4: S4651 had no standing detector until LC-1b; ruled FIX-NOW, not DOC. Lessons accepted into pcrec-critic + critics.md.
+- lc0fix (sonnet) landed every FIX-NOW: census 239/0, mech 7 DETECTED, new memfn/tests/check_run_comment_order.sh hosted by tests/memfn/run_handoff_reach.sh, 0 movers. Merged -> d2c0f85d5; build, strict and test-memfn-reach 20/0 green on the merge.
+- done: R-55 LC-0 posted with the Linux legs. Notices to main: r255 F3 (plant syntax census, theirs), F5 (S24 addendum to 20 sites). F10 is carried to LC-1a.
+- NEXT: LC-1a (the seam, MF_SITE_ABI 30->31; carries F10), after main's Linux legs or in parallel (it is the same go); then the D27 G2 author once the seam's fields exist.
