@@ -1,0 +1,24 @@
+   3 0    1 exit_n   44 1   69 2   17 3    2 4    3 5    3 7    1 62   18 63    5 64 
+5570 NONE
+ 578 REFUSED
+  58 anchored
+  56 forward
+   4 lmverify
+   9 retry
+  38 reverse
+  25 anchored le3
+  19 anchored one
+  14 anchored other
+  38 forward le3
+   7 forward one
+  11 forward other
+   1 lmverify le3
+   3 lmverify other
+   1 machine|status exit_shape
+   1 retry le3
+   6 retry one
+   2 retry other
+  21 reverse le3
+  12 reverse one
+   5 reverse other
+      82
