@@ -1,0 +1,11 @@
+# r257 crit-memfn-lc1b process log
+- setup start ~03:30 2026-12-20. SUBJECT eef2a121e (tip 0375bded9 +1 report-only). BASE c08ceec40. rulings freeze origin/main f742bb66d (decisions/plan last touched 0935e3bd0).
+- FREEZE NOTE: lc1b_rulings.md (R1, R2) is UNTRACKED, only in worktrees/lc1b; copied to R/R/.
+- builds: subject + base, ~2 min, rc 0. g2 full run 52 s GREEN. plants + emit_sweep launched at setup (coordinator jobs).
+- mac suite lock taken (worktrees/.mac-suite.lock owner crit-memfn-lc1b).
+- critics launched together ~03:45: sound (opus), checks (opus), contract (opus), house (sonnet). All returned in the launch turn (foreground-like); all files complete with CRITIC COMPLETE. Durations: house 2.5 min, sound 9.8, contract 10.9, checks 16.7. No resends, no nudges. Final replies all undeliverable (expected).
+- COORDINATOR DEFECT: COMMON promised R/evidence/g2pctx_plants.log and R/evidence/sweep_summary.txt; I never copied them in before the critics finished (the critics returned in the launch turn). checks re-ran the 10 plants itself (one extra g2 run); contract cited "not present". Lesson: place promised evidence BEFORE launching, or don't promise it.
+- first emit_sweep run ABORTED at self-check: one facts-stream compile timed out (size_decline_dfa nested pattern, 90 s cap) under load from the concurrent plant run; real comparison never ran. Re-run with --comp-timeout 400, jobs 6.
+- verification: inline (every CONFIRMED is a quote claim or a plant log already on disk): CHECKS-1 quoted :343-355 + SAB_REACH_EXPECT lines (HOLDS); CHECKS-2 plants_design.log 18/18 RED (HOLDS); CHECKS-4 plants_sib.log P801L GREEN (HOLDS; expected since plant mode runs no ASan/UBSan and the defect is memchr(NULL,..,0) UB); CONTRACT-1 grep pc.render -> presence.c:571 only, compose.c:1281 prints r->arm (HOLDS); CONTRACT-2 tuning.md:996 quoted (HOLDS); CONTRACT-3 rows.tsv 37 -> 39 lines (critic said 36 -> 38; the floor 36 was already below the base's count, so drift predates LC-1b; PARTLY).
+- draft written ~04:15; handback with sweep placeholder (HANDBACK-PENDING)
+- sweep done ~04:45: 0 movers + intended --list-axes row; -fcomments 0 movers; placeholders filled
