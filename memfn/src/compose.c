@@ -71,6 +71,14 @@ static const arm *const arms[] = {
  * holds is CHOSEN. `kit_ask` asks ONE named row the same questions (a
  * PREFIX row's named rungs, §R4.9.2.3 "the ladder"). */
 
+/* kit.h. The walk's one deny test (walk_row reads it, and so does an asker
+ * that names why its table's row was not chosen: presence.c kit_pc_ask). */
+int kit_row_denied(const kit_table *t, size_t i, const gate_in *in, uint64_t denies)
+{
+    uint64_t d = t->deny ? t->deny(i) : 0;
+    return (d & denies) || (t->opt && in->s && kit_opt_denied(in->s->opts, t->opt(i)));
+}
+
 /* One row's verdict: 1 CHOSEN, 0 not (traced either way). `mc`/`mv` record
  * the first row the gate moved the selection off (trace only). */
 static int walk_row(const kit_table *t, size_t i, const gate_in *in, unsigned gphases,
@@ -78,10 +86,8 @@ static int walk_row(const kit_table *t, size_t i, const gate_in *in, unsigned gp
                     gate_verdict *why, const gate_contract **mc, gate_verdict *mv)
 {
     const gate_contract *c = t->ct(i);
-    uint64_t d = t->deny ? t->deny(i) : 0;
-    if ((d & denies) ||
-        (t->opt && in->s && kit_opt_denied(in->s->opts, t->opt(i)))) {
-        gate_trace_row(tc, c, "DENIED", d & denies, NULL);
+    if (kit_row_denied(t, i, in, denies)) {
+        gate_trace_row(tc, c, "DENIED", (t->deny ? t->deny(i) : 0) & denies, NULL);
         return 0;
     }
     gate_verdict v = gate_check(c, gphases, in);
@@ -1274,11 +1280,15 @@ static void pc_trace(const mf_art *art, uint32_t h, const site_rec *r)
         }
         int mine = (int)i == lm;
         const gate_contract *bc = mine && r->pc.body ? fn_row_contract(r->pc.body - 1u) : NULL;
+        /* the landmark's render row is the record's (THE RECORD); another
+           entry's is the site's arm */
+        const gate_contract *rc = mine && r->pc.render ? kit_arm_contract(r->pc.render - 1u)
+                                                       : r->arm->ct;
         fprintf(stderr, "MFTRACE PCTX art=%u site=%u entry=%u kind=%s role=%s w=%u exact=%u "
                 "bits=%u pbits=%s row=%s checked=%u render=%s body=%s rungs=%u why=%s\n",
                 art->trace_id, h, i, (int)i == run ? "run" : "member", role, c.w,
                 (unsigned)c.exact, bits, pb, mine && r->pc.row == KIT_PC1 ? "PC1" : "PC2",
-                mine ? (unsigned)r->pc.checked : 0u, r->arm->ct->row, bc ? bc->row : "-",
+                mine ? (unsigned)r->pc.checked : 0u, rc->row, bc ? bc->row : "-",
                 mine ? (unsigned)r->pc.rungs : 0u,
                 pc_why_name[mine ? r->pc.why : KIT_PCW_ROLE]);
     }

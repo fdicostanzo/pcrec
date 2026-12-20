@@ -425,7 +425,8 @@ void kit_pres_ctx(const mf_site *s, unsigned i, kit_ctx *out);
  * ONCE per site of THE ASK POPULATION (kit_pc_asks), at define, and on no
  * other site (never by mf_ask). kit_pc_ask walks it for the landmark entry
  * `lm` of define `handle` under the render row `render` (the site's arm),
- * the FUNC's BODY row `body` (NULL: none) and its rendered rung count, and
+ * the FUNC's BODY row's contract `body` (NULL: none) and its rendered rung
+ * count, and
  * writes the record (site_rec.pc). 0, or -1 after kit_fail. kit_pc_close is
  * the define's close (compose.c, after the arm's define): it asks where the
  * site is in the population and still undecided, then (MF_TRACE) writes one
@@ -436,7 +437,7 @@ void kit_pres_ctx(const mf_site *s, unsigned i, kit_ctx *out);
 #define pc_row_contract  MF_NS(pc_row_contract)
 int kit_pc_asks(const mf_site *s, const mf_class *cls);
 int kit_pc_ask(mf_art *art, uint32_t handle, int lm, const struct arm *render,
-               const char *body, unsigned rungs);
+               const gate_contract *body, unsigned rungs);
 int kit_pc_close(mf_art *art, uint32_t handle);
 /* The HEAD entry, the one part 0 is laid out from (any handoff, the run
  * tested or not): the verified non-run entry of order 0 in the class `cls`
@@ -1478,6 +1479,12 @@ int  wf_plan_reads_table(const struct wf_plan *plan);
 const gate_contract *kit_arm_contract(size_t i);
 const gate_contract *rc_row_contract(size_t i);
 const gate_contract *fn_row_contract(size_t i);
+/* 1 iff `ct` is a BODY row of `fn_rows[]` whose returned candidate is its
+ * own checked scan's (its `checks_cand` flag: fn-memchr, fn-pair,
+ * fn-every-pos), the `pc` table's rule P4 (presence.c) and the FUNC decide
+ * half's assertion of it (ofsskip.c) both read it */
+#define fn_body_checks   MF_NS(fn_body_checks)
+int fn_body_checks(const gate_contract *ct);
 /* the finder table's rows (finder.c `fd_rows[]`, both slots; R17-b' B1) */
 const gate_contract *fd_row_contract(size_t i);
 /* the `pc` table's rows (presence.c, R-55 LC-1b) */
@@ -1534,6 +1541,7 @@ typedef struct {
 #define kit_ask        MF_NS(kit_ask)
 #define kit_opt_denied MF_NS(kit_opt_denied)
 #define kit_opt_state MF_NS(kit_opt_state)
+#define kit_row_denied MF_NS(kit_row_denied)
 
 /* The first row of slot `slot` of table `t` that `denies` does not deny,
  * that the gate passes at `gphases` over `in`, and whose predicate holds over
@@ -1544,6 +1552,11 @@ typedef struct {
 size_t kit_walk(const kit_table *t, int slot, const gate_in *in, unsigned gphases,
                 uint64_t denies, const void *x, const gate_tctx *tc,
                 gate_verdict *why);
+
+/* 1 iff the walk skips row `i` of table `t` as DENIED: its MF_D_* bit in
+ * `denies`, or `no-<its options.def name>` in the site's `--memfn=` string.
+ * kit_walk's own test, its one home (compose.c). */
+int kit_row_denied(const kit_table *t, size_t i, const gate_in *in, uint64_t denies);
 
 /* Asks row `i` of table `t` the walk's questions (deny, gate, predicate) on
  * its own: 1 iff it would be CHOSEN. Traced as a one-row selection under

@@ -317,6 +317,11 @@ typedef struct fn_row {
     fd_form pick;       /* a BODY row's search pick (the fact the window
                            family's reply reads, unit 3.0b); FF_UNSTATED on
                            a PREFIX row */
+    int checks_cand;    /* 1: a scalar BODY row whose returned candidate is
+                           its own checked scan's, so a landmark context may
+                           follow it (the `pc` table's rule P4, R-55 LC-1b:
+                           fn_body_checks); 0: fn-mfind and every PREFIX row,
+                           whose text checks nothing of it */
 } fn_row;
 
 /* THE PAIR LEAPFROG (kit.h's ofs_pair). Each stream keeps a FRONTIER, an
@@ -530,22 +535,22 @@ static int prefix_holds(const mf_formdecl *d, const fn_in *x)
 }
 
 static const fn_row fn_rows[] = {
-    { FN_BODY, every_pos_holds, every_pos_body, &fn_every_pos_ct, NULL, FF_NONE },
-    { FN_BODY, pair_holds,   pair_body,   &fn_pair_ct,   NULL, FF_PAIR },
+    { FN_BODY, every_pos_holds, every_pos_body, &fn_every_pos_ct, NULL, FF_NONE, 1 },
+    { FN_BODY, pair_holds,   pair_body,   &fn_pair_ct,   NULL, FF_PAIR, 1 },
     /* the inline one-member finder (vrun.c's mfind_text, its SWAR word):
        ahead of fn-memchr, whose site it takes under the lever alone. A
        measuring instrument only (D197): unpicked, never a pick */
-    { FN_BODY, mfind_holds,  mfind_body,  &fn_mfind_ct,  NULL, FF_MFIND },
-    { FN_BODY, memchr_holds, memchr_body, &fn_memchr_ct, NULL, FF_LIBC },
+    { FN_BODY, mfind_holds,  mfind_body,  &fn_mfind_ct,  NULL, FF_MFIND, 0 },
+    { FN_BODY, memchr_holds, memchr_body, &fn_memchr_ct, NULL, FF_LIBC, 1 },
     /* FN_PREFIX (R4e' batch 1, §R4.9.2.4): the SIMD rows, first match, the
        widest level first; a chosen row's narrower rungs are its NAMED ones */
-    { FN_PREFIX, NULL, NULL, &vrun_w32_ct, &vrun_w32_decl, FF_UNSTATED },
-    { FN_PREFIX, NULL, NULL, &vrun_w16_ct, &vrun_w16_decl, FF_UNSTATED },
+    { FN_PREFIX, NULL, NULL, &vrun_w32_ct, &vrun_w32_decl, FF_UNSTATED, 0 },
+    { FN_PREFIX, NULL, NULL, &vrun_w16_ct, &vrun_w16_decl, FF_UNSTATED, 0 },
     /* the one-member finder's levels, over fn-mfind only (their OVER), so
        disjoint from vrun's (over fn-pair): their order decides nothing. A
        measuring instrument only (D197): unpicked, never a pick */
-    { FN_PREFIX, NULL, NULL, &mfind_w32_ct, &mfind_w32_decl, FF_UNSTATED },
-    { FN_PREFIX, NULL, NULL, &mfind_w16_ct, &mfind_w16_decl, FF_UNSTATED },
+    { FN_PREFIX, NULL, NULL, &mfind_w32_ct, &mfind_w32_decl, FF_UNSTATED, 0 },
+    { FN_PREFIX, NULL, NULL, &mfind_w16_ct, &mfind_w16_decl, FF_UNSTATED, 0 },
 };
 #define NFN (sizeof fn_rows / sizeof fn_rows[0])
 
@@ -576,6 +581,14 @@ static const kit_table fn_table = { "fn", NFN, fn_ct, fn_slot, NULL, fn_row_hold
 const gate_contract *fn_row_contract(size_t i)
 {
     return i < NFN ? fn_rows[i].ct : NULL;
+}
+
+/* kit.h. The row's own flag, found by its contract (the record's key). */
+int fn_body_checks(const gate_contract *ct)
+{
+    for (size_t i = 0; i < NFN; i++)
+        if (fn_rows[i].ct == ct) return fn_rows[i].slot == FN_BODY && fn_rows[i].checks_cand;
+    return 0;
 }
 
 /* The row slot `slot` chooses for predicate `x` of site `handle` (the site
@@ -860,15 +873,16 @@ int ofs_fn_decide(mf_art *art, uint32_t handle, const mf_site *site, const mf_ho
     /* R-55 LC-1b: the `pc` ask, its last inputs now fixed (the BODY row and
        the rungs, P4), before any byte of the part is written */
     site_rec *r = &art->sites[handle - 1];
-    if (kit_pc_ask(art, handle, kit_pres_landmark(&r->site, &r->cls), r->arm, body->ct->row,
+    if (kit_pc_ask(art, handle, kit_pres_landmark(&r->site, &r->cls), r->arm, body->ct,
                    pl->nr))
         return -1;
     if (r->pc.row == KIT_PC1) x->ctx = r->pc.ctx;
     /* THE RULE P4 AS A CHECKED FACT: a context reaches the chain only over a
        scalar BODY row with no rung (every level's helper returns the body's
-       candidate, so a rung would check nothing) */
-    if (x->ctx && (pl->nr || !(body->render == memchr_body || body->render == pair_body ||
-                               body->render == every_pos_body)))
+       candidate, so a rung would check nothing). It reads this define's rung
+       count and the BODY row's own flag (fn_body_checks' one home), never the
+       record's copies of them */
+    if (x->ctx && (pl->nr || !body->checks_cand))
         return kit_fail(art, "ofsskip: a landmark context handed to a FUNC with a rung or a "
                         "non-scalar BODY row (`pc` rule P4)");
     return 0;
