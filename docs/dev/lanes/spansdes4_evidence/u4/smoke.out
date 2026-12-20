@@ -1,0 +1,14 @@
+[ab]cd                        p4=same p4h=same(rc=0) p4n=same
+[ab]cd           --engine=vm  p4=same p4h=DIFF(rc=0) p4n=same
+x[ab]                         p4=same p4h=same(rc=0) p4n=same
+x[ab]            --engine=vm  p4=same p4h=same(rc=0) p4n=same
+(?:ab|cd)e                    p4=same p4h=same(rc=0) p4n=same
+(?:ab|cd)e       --engine=vm  p4=same p4h=DIFF(rc=0) p4n=same
+foo|bar                       p4=same p4h=same(rc=0) p4n=same
+foo|bar          --engine=vm  p4=same p4h=DIFF(rc=0) p4n=same
+[Qq]uit                       p4=same p4h=same(rc=0) p4n=DIFF
+[Qq]uit          --engine=vm  p4=same p4h=DIFF(rc=0) p4n=same
+x[^ab]*[ab]                   p4=same p4h=same(rc=0) p4n=same
+x[^ab]*[ab]      --engine=vm  p4=same p4h=same(rc=0) p4n=same
+ab|cd                         p4=same p4h=DIFF(rc=0) p4n=same
+ab|cd            --engine=vm  p4=same p4h=DIFF(rc=1) p4n=same

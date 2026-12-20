@@ -1,0 +1,25 @@
+-- stream: c-default --
+  population=8091 both_ok(reach)=7395 both_refuse=670 movers=241 asymmetric=26
+-- stream: c-vm --
+  population=8091 both_ok(reach)=7044 both_refuse=670 movers=594 asymmetric=377
+-- stream: emit-ir-vm --
+  population=8091 both_ok(reach)=7067 both_refuse=646 movers=0 asymmetric=378
+-- stream: facts --
+  population=8091 both_ok(reach)=7412 both_refuse=652 movers=174 asymmetric=27
+-- stream: emit-ir-auto --
+  population=8091 both_ok(reach)=8091 both_refuse=0 movers=27 asymmetric=0
+-- stream: emit-ir-auto[-fno-prefilter] --
+  population=8091 both_ok(reach)=8091 both_refuse=0 movers=116 asymmetric=0
+-- stream: emit-ir-auto[-fprefilter] --
+  population=8091 both_ok(reach)=8091 both_refuse=0 movers=0 asymmetric=0
+-- stream: emit-ir-auto[-fno-prefilter-collapse] --
+  population=8091 both_ok(reach)=8091 both_refuse=0 movers=27 asymmetric=0
+-- stream: stderr --
+  population=8091 both_ok(reach)=8091 both_refuse=0 movers=377 asymmetric=0
+-- stream: composition --
+  population=489 both_ok(reach)=40 both_refuse=449 movers=0 asymmetric=0
+-- stream: dumps --
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+population: argv=8091 composition_files=489 composition_producing=40 composition_artifacts=94
+elapsed: 435.4s
+emit_sweep: DONE rc=1

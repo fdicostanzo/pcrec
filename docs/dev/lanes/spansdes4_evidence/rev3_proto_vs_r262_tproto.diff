@@ -1,0 +1,167 @@
+--- crit-memfn-spans-design3/tproto/memfn/src/finder.c	2026-12-20 12:17:54
++++ spansdes4/p3/memfn/src/finder.c	2026-12-20 13:59:44
+@@ -68,6 +68,9 @@
+  * the enum with their rows: memfn/docs/finder_history.md). */
+ static const char *const ff_name[] = {
+     "-", "NONE", "LIBC", "LIBC_BACK", "WALK", "V1", "W64", "A3", "PAIR", "HORS", "MFIND",
++#ifdef PROTO_U4_NEWPICK
++    "PAIR_SHOT",
++#endif
+ };
+ _Static_assert(sizeof ff_name / sizeof ff_name[0] == FF__COUNT, "ff_name names every fd_form");
+ /* The forms this kit renders a site with, by layer: at B1 LIBC (pf_memchr),
+@@ -571,6 +574,9 @@
+     const fd_x *q = x;
+     const fd_row *r = &fd_rows[i];
+     if ((q->facts & r->facts) != r->facts || (q->facts & r->nofacts)) return 0;
++#ifdef PROTO_PLANT_PAIR_NEVER
++    if (r->slot == FD_FIND && r->pick == FF_PAIR) return 0;   /* REACH CONTROL */
++#endif
+     /* slot FIND: the pick is one the asker's frame RENDERS (plan_frame.md
+        §2.4; window.c wf_renders: a search renderer row and a stream Table S
+        admits), so no row decides a find its asker cannot write. A PRES row
+@@ -667,19 +673,33 @@
+  * is not denied (not first match). A row's `opt` is its SCOPE WIDENING's OFF
+  * arm (`--memfn=no-<opt>`, kit_opt_denied on the site's `opts`; r260 F47).
+  * K-stay (slot STAY, U1) is not built in this prototype. */
+-static int scope_k_find(const mf_site *s)
++static int scope_k_find(const mf_site *s, const mf_hooks *def)
+ {
++    (void)def;
+     return s->op == MF_OP_FIND && s->form == MF_FORM_STMT && !s->reverse && s->pred.nterm == 1;
+ }
+-static int scope_k_pres(const mf_site *s)
++static int scope_k_pres(const mf_site *s, const mf_hooks *def)
+ {
++    (void)def;
+     return s->op == MF_OP_ALL_PRESENT && s->npspan && s->pspans;
+ }
+ /* K-vmspan (U3): SKIP/ADVANCE, walker VM_SPAN, forward, one position,
+    `span_hi` unbounded, no caller counter */
+-static int scope_k_vmspan(const mf_site *s)
++/* rev 3 (r262 F62, the kit manager's ruling): K-vmspan admits only a site
++   that states NO counter and none of the caller-visible hooks the form does
++   not keep (result_decl, on_miss, note, moved): the SITE's statement, read
++   at the admission (define), so such a site is not admitted and walks. */
++static int scope_no_kept_hooks(const mf_hooks *def)
+ {
+-    return s->op == MF_OP_SKIP && s->handoff == MF_H_ADVANCE &&
++#ifdef PROTO_PLANT_F62_HOOKS_IGNORED
++    (void)def; return 1;
++#else
++    return !def || (!def->count && !def->result_decl && !def->on_miss && !def->note && !def->moved);
++#endif
++}
++static int scope_k_vmspan(const mf_site *s, const mf_hooks *def)
++{
++    return scope_no_kept_hooks(def) && s->op == MF_OP_SKIP && s->handoff == MF_H_ADVANCE &&
+ #ifndef PROTO_PLANT_VMSPAN_NO_WALKER
+            s->walker == MF_WK_VM_SPAN &&
+ #endif
+@@ -689,7 +709,7 @@
+ static const struct {
+     const char *id;
+     int         slot;
+-    int       (*holds)(const mf_site *s);
++    int       (*holds)(const mf_site *s, const mf_hooks *def);
+     const char *opt;        /* options.def name of the OFF arm, or NULL       */
+ } fd_scope_rows[] = {
+     { "K-find",   FD_FIND, scope_k_find,   NULL },
+@@ -699,11 +719,11 @@
+ #endif
+ };
+ 
+-static int fd_scope(const mf_site *s)
++static int fd_scope(const mf_site *s, const mf_hooks *def)
+ {
+     int set = 0;
+     for (size_t i = 0; i < sizeof fd_scope_rows / sizeof fd_scope_rows[0]; i++) {
+-        if (!fd_scope_rows[i].holds(s)) continue;
++        if (!fd_scope_rows[i].holds(s, def)) continue;
+ #ifndef PROTO_PLANT_SCOPE_KEY_IGNORED
+         if (fd_scope_rows[i].opt && kit_opt_denied(s->opts, fd_scope_rows[i].opt)) continue;
+ #endif
+@@ -766,7 +786,7 @@
+ {
+     *pick = FF_UNSTATED;
+     *row = NULL;
+-    if (!st && !(fd_scope(s) & (1 << FD_FIND))) return FD_NO_ROW;
++    if (!st && !(fd_scope(s, def) & (1 << FD_FIND))) return FD_NO_ROW;
+     fd_x q;
+     memset(&q, 0, sizeof q);
+     q.art = art;
+@@ -891,7 +911,7 @@
+     *why = NULL;
+     cls->npres = 0;
+     cls->run = KIT_RUN_NONE;
+-    if (!(fd_scope(s) & (1 << FD_PRES))) return 0;
++    if (!(fd_scope(s, NULL) & (1 << FD_PRES))) return 0;
+     if (s->npspan > MF_MAX_PRES) { *why = "npspan > MF_MAX_PRES"; return -1; }
+     mf_pres_picks pk;
+     int noscan;
+--- crit-memfn-spans-design3/tproto/memfn/src/kit.h	2026-12-20 12:18:59
++++ spansdes4/p3/memfn/src/kit.h	2026-12-20 13:59:24
+@@ -842,6 +842,9 @@
+  * finds no stop: it probes the window's end and resumes by a shift table. */
+ typedef enum { FF_UNSTATED = 0, FF_NONE, FF_LIBC, FF_LIBC_BACK, FF_WALK, FF_V1,
+                FF_W64, FF_A3, FF_PAIR, FF_HORS, FF_MFIND,
++#ifdef PROTO_U4_NEWPICK
++               FF_PAIR_SHOT, /* rev 3 F64: PAIR-r's pick, its own renderer key */
++#endif
+                FF__COUNT /* not a form: the member count, the bound every
+                             per-form table is held to (review r6 CHECKS-A1) */ } fd_form;
+ /* FF_MFIND, THE INLINE ONE-MEMBER FINDER (lane mfind, vrun.c): the pick of
+--- crit-memfn-spans-design3/tproto/memfn/src/window_ask.c	2026-12-20 12:11:22
++++ spansdes4/p3/memfn/src/window_ask.c	2026-12-20 13:59:24
+@@ -27,6 +27,9 @@
+     [FF_LIBC] = MF_WSEARCH_LIBC, [FF_LIBC_BACK] = MF_WSEARCH_LIBC_BACK,
+     [FF_WALK] = MF_WSEARCH_WALK, [FF_PAIR] = MF_WSEARCH_PAIR, [FF_HORS] = MF_WSEARCH_HORS,
+     [FF_MFIND] = MF_WSEARCH_NONE, /* the inline one-member finder renders no search piece */
++#ifdef PROTO_U4_NEWPICK
++    [FF_PAIR_SHOT] = MF_WSEARCH_PAIR, /* rev 3 F64: the reply names the method PAIR either way */
++#endif
+ };
+ /* Sized by its own initializers (the last designated form + 1) and held to
+  * the enum's count FF__COUNT, as finder.c's ff_name is: a form added after
+--- crit-memfn-spans-design3/tproto/memfn/src/window_ren.c	2026-12-20 12:18:05
++++ spansdes4/p3/memfn/src/window_ren.c	2026-12-20 14:00:19
+@@ -138,7 +138,11 @@
+ static int stmt_end1_holds(const void *x) { return not_adv(x) && !!((const mf_site *)x)->end_back; }
+ static int stmt_back_holds(const void *x) { return not_adv(x); }
+ enum { RB_ADV_LIBC, RB_PAIR, RB_MEMCHR, RB_WALK, RB_HORS, RB_ST_MEMCHR, RB_ST_MEMCHR_B, RB_ST_BACK, RB_ST_WALK,
+-       RB_ST_WALK_B, RB_N };
++       RB_ST_WALK_B,
++#if defined(PROTO_U4_NEWPICK) || defined(PROTO_U4_HAZARD)
++       RB_ST_PAIR,
++#endif
++       RB_N };
+ static const ren_search_row ren_search[] = {
+     [RB_ADV_LIBC]    = { .k = { E_STMT, REN_PICK(FF_LIBC), "adv_libc", adv_holds },
+                          .arm = &adv_libc_arm,
+@@ -170,6 +174,15 @@
+                          .arm = &pf_walk_arm, .basis = "WALK: the walk" },
+     [RB_ST_WALK_B]   = { .k = { E_STMT, REN_PICK(FF_WALK), "pf_walk_bounded", stmt_end1_holds },
+                          .arm = &pf_walk_bounded_arm, .basis = "WALK, end_back 1: the bounded walk" },
++#if defined(PROTO_U4_NEWPICK)
++    /* rev 3 F64 prototype: U4's E-stmt pair row keyed by PAIR-r's OWN pick (stub arm) */
++    [RB_ST_PAIR]     = { .k = { E_STMT, REN_PICK(FF_PAIR_SHOT), "find_pair", stmt_end0_holds },
++                         .arm = &pf_memchr_arm, .basis = "PAIR_SHOT: U4's E-stmt pair (prototype stub: an arm that declines two members, so a decision is LOUD)" },
++#elif defined(PROTO_U4_HAZARD)
++    /* hazard control: the same row keyed by FF_PAIR (rev 2's shape with no narrowing) */
++    [RB_ST_PAIR]     = { .k = { E_STMT, REN_PICK(FF_PAIR), "find_pair", stmt_end0_holds },
++                         .arm = &pf_memchr_arm, .basis = "PAIR on E-stmt (hazard control stub: LOUD)" },
++#endif
+ };
+ _Static_assert(sizeof ren_search / sizeof *ren_search == RB_N, "every search renderer row is declared");
+ 
+@@ -243,6 +256,10 @@
+     { "PAIR",      FF_PAIR,      WF_ST_RESTART,
+       "DERIVED: the frontiers are the search's own state, declared before the loop and "
+       "kept across restarts; the restart is still c + 1" },
++#ifdef PROTO_U4_NEWPICK
++    { "PAIR_SHOT", FF_PAIR_SHOT, WF_ST_RESTART,
++      "DERIVED (prototype): one shot; the caller's loop continues from the returned cursor" },
++#endif
+     { "HORS",      FF_HORS,      WF_ST_SHIFT,
+       "DERIVED: the shift table over the window is its stream (_sh[256] iff HORS)" },
+     { "floor",     WF_NO_SEARCH, WF_ST_RESTART,

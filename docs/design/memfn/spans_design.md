@@ -1,22 +1,35 @@
 # R-54 [CLASS-RUN-SKIP] with R-53 at k = 1: the class-run skip and the one-set find (the kit's design)
 
-STATUS: PROPOSED rev 2 (lane spansdes3, opus, 2026-12-20; a FRESH author, from review r260's ruled findings).
+STATUS: PROPOSED rev 3 (lane spansdes4, opus, 2026-12-20; from review r262's ruled findings). Not yet reviewed at
+rev 3.
 Rev 0 (lane spansdes) was reviewed by r259 (docs/dev/reviews/2026-12-20-r259-memfn-spans-design.md, ruling + ERRATUM):
-NOT READY. Rev 1 (lane spansdes2) was reviewed by r260 (docs/dev/reviews/2026-12-20-r260-memfn-spans-design2.md):
-NOT READY for a U3+ build go; U1 READY WITH LISTED TEXT FIXES (F40-F46, applied here). Not yet reviewed at rev 2.
-NO BUILD GO: this note designs; nothing here is built. Branch lane/spansdes3, cut from the kit branch lane/memfn-spans
-at 2d38d92f7.
+NOT READY. Rev 1 (lane spansdes2) was reviewed by r260 (docs/dev/reviews/2026-12-20-r260-memfn-spans-design2.md, ruling
++ ERRATUM + ERRATUM 2): NOT READY for a U3+ build go. Rev 2 (lane spansdes3) was reviewed by r262
+(docs/dev/reviews/2026-12-20-r262-memfn-spans-design3.md, Manager's ruling): NOT READY as written; U1 READY WITH
+LISTED TEXT FIXES, F76 U1-BLOCKING. U1 IS NOT CLEARED: the owner's build go ("spans u1 go: go", via main, 2026-12-20)
+was CONDITIONED on rev 2 passing r262 with no new U1 finding; F76 is one, so the condition FAILED and U1 does not build
+on rev 2. Main has ruled (2026-12-20, this lane's rulings file) that the owner's U1 go RE-ATTACHES once rev 3 fixes
+F76 AND re-check r263 confirms F40-F46 and F76; until r263 does, U1 is still not cleared (r262 did NOT re-check F40-F42,
+F44-F46; r263 checks them FIRST).
+NO BUILD GO: this note designs; nothing here is built. Branch lane/spansdes4, cut from the kit branch lane/memfn-spans
+at bee68378c.
 ARCHITECTURE NOTE OF RECORD: docs/design/spans_arch.md rev 3 (ACCEPTED after r238, r239). This design stays inside its
 site map (S1-S17, KS1-KS8). Where r259 F13's ADOPTED general form departs from the note's slot layout, the section
 "Departures from the accepted note" names every note section it supersedes, for main.
 RULINGS READ (verbatim where short; full text in docs/dev/decisions.md): D144 (item 4); D169 and its addendum; D176;
 D186 (+ add. 2); D90; D195 (+ add. 1); D197; D207; D210; D211 (DIS-1 B, DIS-2 C, DIS-3 pcrec's cap, DIS-4 (c), DIS-5
-(i) B / (ii) B, DIS-6 A for now, register row 52 literal) and its addendum 1; D212 (add. 1, add. 3); R-53, R-54 (+
+(i) B / (ii) B, DIS-6 A for now, register row 52 literal; DIS-3 QUOTED IN FULL under "The ask, pcrec's side") and its
+addendum 1; D212 (add. 1, add. 3); R-53, R-54 (+
 Amendment 1), R-55 (memfn/docs/requests.md); finder ROW D1 (finder.c; D169's "one-byte sites keep LIBC (D1)": NOT
 decisions.md D1, which is the two-engine design, r260 F55 (b)); r259's Manager's ruling and its ERRATUM; r260's
-Manager's ruling (binding); main's R1-R3 (2026-12-20: R1 [PRIME-SPAN]'s census-first STANDS; R2 Q-2/Q-4 HELD, only
-[PRIME-SPAN] excepted, "If a kit unit cannot land without one of them, say so ... and main takes that exception to the
-owner"; R3 the IDENT_MEMFN check is main's plan row). Owner, quoted where they bind: R-53 ("the R53 item has a
+Manager's ruling (binding); r262's Manager's ruling (binding: F64, F62, F77, F76, F78 and the U1 sentence, quoted
+where rev 3 relies on them); the kit manager's Q-8 ruling (the per-scope keys `fd-scope-vmspan`/`-stay`/`-prime` on
+KS2's scope rows) and MECHANICAL ruling (the d27_frame.c case 14 walker edit); main's rulings of 2026-12-20, named
+here by main's own ids (r262 F82: rev 2 called them R1-R3, which collided with the lane rulings file's R1): Q-M1
+("census-first STANDS ... as long as the census reports before any wiring builds"), Q-M2 ("Q-2 and Q-4 (the pcrec
+halves) are HELD under D212 add. 1. Only [PRIME-SPAN] is excepted"; "If a kit unit cannot land without one of them, say
+so ... and main takes that exception to the owner"), R3 (the IDENT_MEMFN check is main's plan row). Owner, quoted where
+they bind: R-53 ("the R53 item has a
 suggested approach of looking at the negative class but consider it a suggestion"); `prime-span-in-unit` ("The spirit
 of the hold is to avoid structural optimizations that need predicate examples. This is not that. Proceed with what is
 needed to complete."); `kit-design-under-hold` ("The kit work is not held by optimization hold as its stuff is not
@@ -24,15 +37,57 @@ structural in that way"); `exit-set-form` ("confirm. Sending only the exit bytes
 `flip-flag-budget`: the owner's words are "agree with lean. In particular we should do the flag cleanup next session"
 (D212); the LEAN he agreed with is D212's Decision sentence, "No public flag bit at design time; a mechanism still
 slower after the discussion waits for [FLAG-DEMOTE] first" (the manager's wording, not the owner's; r260 F55 (a), kit
-manager's correction R1 of this lane's rulings file). It binds the same way.
-EVIDENCE: this lane's docs/dev/lanes/spansdes3_evidence/ (the premise test, the U3 PROTOTYPE built from this text, its
-witnesses, the per-scope deny's identity sweep, the forms against the D27 oracle); rev 1's docs/dev/lanes/
+manager's correction R1 of lane spansdes3's rulings file). It binds the same way.
+EVIDENCE: this lane's docs/dev/lanes/spansdes4_evidence/ (the r262 premise re-run, rev 3's U3 TEXT PROTOTYPE re-run:
+movers, standalone compiles, the per-scope deny at both bases, the F62 admission repro; the F64 narrowing sweep with its
+hazard and reach controls); r262's TEXT PROTOTYPE (its review dir: u3_text.patch, NOTES.md, built blind from rev 2's
+text) on which rev 3's U3 prototype is based; rev 2's docs/dev/lanes/spansdes3_evidence/ (the lane prototype: r262 F61,
+F70 found its artifacts deviate from the text, so rev 3 rests no number on it; the forms against the D27 oracle,
+re-run by r262 identical); rev 1's docs/dev/lanes/
 spansdes2_evidence/ (the forms prototype, the splices, the U1 order and stay counts, the verdict reducer); rev 0's
 docs/dev/lanes/spansdes_evidence/ (the stay census, the prior's masses, the priming probe); the precheck spike
 (docs/dev/lanes/spanspike_report.md; `A` = Mac, `B` = Linux); flipcen's C-E1; r260's U1 prototype and its identity
 sweep (review dir, SWEEP.md). Mac numbers are directional (D144 add. 1); verdicts are Linux's.
 
-## REVISION 2 (what changed from rev 1, in one place; the lane report maps every finding F28-F60)
+## REVISION 3 (what changed from rev 2, in one place; the lane report docs/dev/lanes/spansdes4_report.md maps every finding F61-F83)
+
+Answers review r262 as RULED in its "Manager's ruling" (every FIX-NOW F61-F65, F67, F69-F74, F76, F78-F81, F83; DOC
+F68, F75, F82 and F31's nits; F66 noted SUSPECTED with its check). U3's TEXT is re-prototyped (spansdes4_evidence/):
+116 movers answer-identical AND compiling standalone, the per-scope deny equal to BASE at both bases; the F64
+narrowing is re-swept with a hazard and a reach control.
+- U1 / RULINGS. F76: the cap goes back to D211 DIS-3's home (ONE named constant labelled UNMEASURED, a cited
+  LIMIT_ALLOWLIST entry; no `limits.def` row, no limits.md hunk), DIS-3 quoted in full. U1 is NOT cleared (STATUS):
+  the owner's go re-attaches only when re-check r263 confirms F40-F46 and F76 (main).
+  F40-F42, F44-F46 (r260's U1 fixes, not re-checked by r262) verified present by this lane, a line each in the report.
+- U3. F61: the arm records its ART facts and pcrec's prologue line is U3's named include writer (VM path; U5 names the
+  DFA path's); every prototype answer check compiles each artifact standalone. F62: K-vmspan admits only a site
+  stating no counter and none of `result_decl`/`on_miss`/`note`/`moved` (the ruling), read at the admission from the
+  site's DEFINE statement (Q-9, RULED).
+  F69: every U3 plant has a net that can fail (MEMFN_CLASS DIFFER, a two-sided G2 pin, two new G2 refusal cases;
+  the equivalent mutant dropped). F70: `n` at stride 1 only; `MF_INC_STDLIB_H` booked; the evidence rests on the TEXT
+  prototype, not the lane's. F72: the short-regime cells named with their engines (`(?m)^.*$` default, `[^\n]*\n` vm).
+- U4. F64 (RULED): PAIR is narrowed by the RENDERABLE SET: PAIR-r gets its own pick `FF_PAIR_SHOT`, the key of every
+  new pair renderer row; `SF_WINDOW_STOP` (the retired asker fact) is withdrawn and the PAIR row is unchanged. F63:
+  `SF_STOP_SPARSE` in `mass_facts` on BOTH branches (the composer's rate `kit_byte_rate`), with a PAIR-r reach witness
+  and control. F65: PAIR's nofact `SF_REVERSE` dropped. F66: the arm-identity text corrected, its check booked. F67:
+  the word MASK has one writer, the lever is `--harness=mfind`, three hashes. F68: support rows in the table's shape,
+  the ADVANCE reading stated once. F71: qs is U4's one cell; slp, at NO CELL REACHED. F74: the uniform-mass plant's
+  witness is byte-mode. F83: denies `fd-pair-r`, `fd-v1-r`; PAIR stays deny-less.
+- U2 / U5 / U6. F75: `S-seed` inserted before `S-step`. F61: U5's DFA-path include writer (the target-headers mark).
+  F77 (RULED; settled by main, kit commit d3e03226d): U6b's OFF arm is the two-tree arm A (H9, U6b). F78: D1 widens
+  into PRIME at U6c BY SHAPE
+  (reverse priming's forward sync), the key enumeration and K-prime's columns fixed. F31's nits in U6b's plants.
+- MEASUREMENT AND REGISTER. F73: one run count (five runs, two metric rows each, cells keyed (cell, metric)), the
+  import is `cell_outcome` behind a `__main__` guard, `--answers` read, drill rows listed. F79: register row 49 NOT
+  CARRIED. F80: SP-1 and SP-3 carried PROPOSED, open, not met. F81: U-b, U-d, U-e and Q-2/Q-4 restated. F82: Q-8
+  marked RULED; main's rulings named Q-M1/Q-M2/R3.
+- OWNER RULINGS DURING THE LANE (2026-12-20, via main). D212 add. 4 ("spans-hold-exception: approved through u5"):
+  the pcrec hunks of U3-U5 are OUT of the hold (Q-6 settled; not a build go); U6c's pcrec bound statement, U7 and
+  Q-2/Q-4 stay held. D186 add. 3 ("spans-rate-source: agree B"; Q-1 CLOSED): only a caller-named `--analysis` bundle
+  states a regime for PAIR-r, V1-r and `SF_STOP_SPARSE`; U4 adds the NAMED-REGIME FACT the kit needs to tell a named
+  bundle from the default prior (Q-13).
+
+## REVISION 2 (what changed from rev 1, in one place; the lane report maps every finding F28-F60; KEPT AS THE RECORD: rev 3's block above supersedes it where they differ, e.g. `SF_WINDOW_STOP` and the lane prototype's numbers)
 
 - ANSWER LEVEL FIRST. F28: the bound's absent class is the FINDER ROW's `uses` (forward `s`, `n`; reverse `s`,
   `floor`, overriding `floor`'s EXEMPT reading on ADVANCE), so an unstated bound WALKS, never refuses; `end_back` is
@@ -54,7 +109,7 @@ sweep (review dir, SWEEP.md). Mac numbers are directional (D144 add. 1); verdict
   `adv-bound` lever is booked, tests entry AND exit, and each plant sits at the unit whose form reads it (F37); U3's
   plants are bound by named nets (F38); the bookkeeping is recounted (F39); U1's text fixes (F40-F46); U4's cells per
   engine and site (F48); the job spec as an additions table (F49); the reducer's input checks (F50); U2/U4 plants
-  (F51); Q-6 restated under R2 (F52); [KIT-DENY-CLASS] (F53); [FLAG-DEMOTE] landed (F54); quotations (F55); the C12
+  (F51); Q-6 restated under Q-M2 (F52); [KIT-DENY-CLASS] (F53); [FLAG-DEMOTE] landed (F54); quotations (F55); the C12
   row's file (F56); UNLOCKS and EDGE (F57); register gaps (F58); evidence text (F59); the past-bound result (F60).
 
 ## Goals
@@ -64,14 +119,17 @@ Priority order for conflicts: G1 > G2 > G3 > G4. Each measurable on the box name
 - G1 NO REGIME SLOWER THAN TODAY (who: every pcrec user; the default artifact). Measured: flipcand's frozen VERDICT
   RULE (flipcand_design.md, "THE VERDICT RULE, ONE TABLE"), no regime LOSE at any unit; U1 and U6b by byte or answer
   identity; arm A of every timed unit is that unit's OWN per-scope deny key (U3 `fd-scope-vmspan`, U5
-  `fd-scope-stay`) or its new row's deny (U2 `stay-seed`, U4 `fd-pair`/`fd-v1`), whose OFF arm restores TODAY's bytes
-  (checked by `emit_sweep` of the tip under the key against the unit's base BEFORE any clock: the U3 prototype's run,
-  spansdes3_evidence/f47/sweep_deny.out, 0 movers). U6b's arm A is its base tree (two trees).
+  `fd-scope-stay`) or its new row's deny (U2 `stay-seed`, U4 `fd-pair-r`/`fd-v1-r`), whose OFF arm restores TODAY's
+  bytes (checked by `emit_sweep` of the tip under the key against the unit's base BEFORE any clock: rev 3's U3 text
+  prototype, spansdes4_evidence/u3/, 0 movers at the byte AND the utf8 base; r262's text prototype the same). U6b's
+  arm A is its base tree (two trees: the stated exception, r262 F77, H9).
 - G2 CLOSE THE VM-SPAN HALF OF LOSSREAD C4 IN SCALAR (who: the bench's C4 cells; D210). Measured: U3's arm B vs arm A
   (`--memfn=no-fd-scope-vmspan`) on lar (`t-hyb-logline-16k`) and pwd (`t-evil-match-60k`), both reached at the
-  DEFAULT engine (prototype: lar 1 VM span site, pwd 5; spansdes3_evidence/f32/cells_u3.out): regime PASS. The
+  DEFAULT engine (rev 2's lane prototype: lar 1 VM span site, pwd 5; spansdes3_evidence/f32/cells_u3.out; a REACH
+  count, which r262's text prototype's mover set reproduces in kind: 20 default-engine movers, the same set): regime
+  PASS. The
   vectorscan ratio of `logparse-atomic-removed` (x18.7 today) is REPORTED, not targeted: the cell's other walk is the
-  hybrid label state (F4, Q-2, HELD under D212 add. 1, R2). An instruction-count inference puts the span's share at
+  hybrid label state (F4, Q-2, HELD under D212 add. 1, Q-M2). An instruction-count inference puts the span's share at
   about a third of the cell (lossread's cachegrind split); that split is from lossread's binary, whose 583,353 ins/pass
   exceeds the spike's own artifact (393,601 ins/pass on the same cell), so the share is an order of magnitude, not a
   target, and assumes cycles track instructions on a dependent loop (r260 F59, MEASURE-9). Closing C4 to x3 needs
@@ -79,8 +137,10 @@ Priority order for conflicts: G1 > G2 > G3 > G4. Each measurable on the box name
 - G3 ONE HOME PER QUESTION (who: the kit and main's maintainers; the note's Goal 1). Measured by grep at each landing:
   the 192 rule appears once (row `S192`); the complement of a stated set is taken in one function (kit_pos.c
   `kit_pos_exit`, called by `find_facts` and by each ADVANCE renderer, never re-spelled); every ADVANCE site states its
-  walker kind in one field; one row set answers "which text finds the first byte of X"; the 8-byte word test has one
-  writer (vrun.c's, generalised at U4). One `fd_form` VALUE is not added: V1's slot is reused for a NEW one-shot text
+  walker kind in one field; one row set answers "which text finds the first byte of X"; the SWAR word MASK has one
+  writer (vrun.c's `mfind_mask`, generalised at U4; r262 F67: the mask only, each form keeps its own ctzll/clzll
+  consumer). ONE `fd_form` VALUE IS ADDED, at U4: `FF_PAIR_SHOT`, PAIR-r's own pick, which is the renderer key that
+  narrows PAIR by the renderable set itself (r262 F64, ruled; below). V1's value is reused for a NEW one-shot text
   (named as new, F34), not for V1's multi-call mask stream.
 - G4 C1's TWO CELLS: CLOSE WHAT SCALAR CAN UNDER A STATED REGIME, REPORT THE REST (who: the bench; R-53's D210
   amendment). Measured: `high-byte-run` and `quoted-delim-match` ratios vs their competitors under U4's regime rows; a
@@ -90,11 +150,20 @@ Priority order for conflicts: G1 > G2 > G3 > G4. Each measurable on the box name
 NON-GOALS: a SIMD default (D210); k >= 2 (H4); the image form (D212 add. 2); [OPT-3-RUNEND] (a)'s general self-loop
 admission; a frame change on the STAY seam (DIS-4 (c)); a per-machine plan call (DIS-2); a one-member inline SWAR
 finder (D197: FF_MFIND is an instrument, never a pick); a re-open of walk-vs-V1 §6 (nothing measured here argues for
-one); pcrec's hybrid label-state site (Q-2) and the VM table member (Q-4), HELD (R2).
+one); pcrec's hybrid label-state site (Q-2) and the VM table member (Q-4), HELD (Q-M2).
 
 ## Premise test and today numbers
 
-THE PREMISE TEST (the brief's; both reproduce, so the review's findings stand):
+REV 3's PREMISE TEST (the brief's; both reproduce, so r262's findings stand; spansdes4_evidence/premise/):
+- r262 F76: decisions.md D211 DIS-3 reads "The 4 becomes ONE named constant, labelled UNMEASURED, with a cited allowlist
+  entry (not a caller-listed `limits.def` row, whose reason [OPT-EDGE] SP-1 may delete)"; rev 2's cap paragraph and
+  its DIS-3 table row made it "a `limits.def` ROW" with a limits.md hunk. CONTRADICTION REPRODUCED (f76_premise.out).
+- r262 F61: `[^\n]*` at `--engine=vm`, compiled by rev 2's lane prototype (spansdes3's u3_proto.diff) and then
+  `gcc-16 -O1 -c` STANDALONE (no driver): rc 1, "implicit declaration of function 'memchr'"; the artifact calls memchr
+  twice, includes no `<string.h>` and stamps `RX_MEMFN_LIBC "none"`. BASE: rc 0 (no memchr); r262's text prototype
+  (with OC-13's line): rc 0, one `#include <string.h>`, stamp "memchr" (f61_premise.out).
+
+REV 2's PREMISE TEST (r260's findings; kept as the record):
 - r260 F32 (spansdes3_evidence/premise/f32_premise.out): on BASE, D1's contract uses `site_kind` always
   (memfn/src/finder.c:194-195, :214), `fd_find` reads `kind_cl(s->site_kind)` (:695) whose UNSTATED is -1 (:420),
   gate_check declines a used unstated field (R1, memfn/src/gate.c:829), and `pcrec_memfn_advance_site`
@@ -124,9 +193,13 @@ that copy; spansdes2's numbers below are rev 1's, re-cited with their commands):
   the cap witness `a[^\n]*b[^\n]*c[^\n]*d[^\n]*e[^\n]*f` 6 / 5 / 5; N3 the prior's masses; N4 the priming witness
   x2.72, the kit's part 14.1 % of the loss; N5 E's population; N6 the ask cost; N7 the 191/192 pair; N8 U5's |EXIT|
   1 witness `a(?:$|.)*`). Their commands are rev 1's (spansdes2_evidence/).
-- N9 U3's POPULATION (prototype, spansdes3_evidence/f32/sweep_default: `emit_sweep --ref-bin BASE --bin PROTO
-  --bases byte --streams c-default,c-vm`): 20 movers at the default engine, 96 at `--engine=vm`, of 8,091 argv rows;
-  every one answer-identical (movers_answers.out: 116 of 116, drv.c over {a,x,\n,y,0x80} to length 6, every start).
+- N9 U3's POPULATION, ON THE TEXT PROTOTYPE (r262 F70: rev 2's figure was the lane prototype's, whose artifacts
+  deviate from the text and 56 of whose 116 movers do not compile standalone, F61). Rev 3's U3 text prototype
+  (spansdes4_evidence/u3/: r262's blind text prototype plus rev 3's U3 text changes; `emit_sweep --ref-bin BASE --bin
+  P3 --bases byte --streams c-default,c-vm`): 20 movers at the default engine, 96 at `--engine=vm`, of 8,091 argv rows,
+  0 asymmetric, the SET identical to r262's text prototype's and to the lane's list; every one answer-identical to
+  BASE (116 of 116, the lane's drv.c over {a,x,\n,y,0x80} to length 6, every start) AND every artifact of both
+  compilers compiles STANDALONE (`gcc-16 -O1 -c`, no driver: BASE 116/116, P3 116/116).
 
 ## The rulings re-read: where each changes the architecture note
 
@@ -134,18 +207,20 @@ that copy; spansdes2's numbers below are rev 1's, re-cited with their commands):
 |---|---|---|
 | DIS-1 A, A', B | D211 DIS-1 B; add. 1 | pcrec states the STAY set ONCE; EXIT and its members are kit_pos.c's (`kit_pos_exit`, KS8), taken at the first reader (U3). |
 | DIS-2 A-D | DIS-2 C | One PURE `mf_ask` per asked state; the verdict is `mf_class.exists` (1 skip, 0 step), answered by a NEW ask branch. No order key. |
-| DIS-3 (i)-(iii) | pcrec's cap; D90 | pcrec keeps eligibility, order (count desc, index asc) and the cap. `PCREC_STAY_SKIP_CAP` (4) is a `limits.def` ROW (D90: "a new number is a table row"; r260 F43), kind "selection knee", override NONE, home INTERNAL_H, its text "UNMEASURED"; its spec hunk (limits.md, `--list-limits`) is in U1 (D80). Trigger: a machine with more than 4 kit-accepted states, counted in the trace build. |
+| DIS-3 (i)-(iii) | D211 DIS-3, main's later and specific ruling over D90 (r262 F76, ruled; r260 F43's premise was false: ERRATUM on r260) | pcrec keeps eligibility, order (count desc, index asc) and the cap. `PCREC_STAY_SKIP_CAP` (4) is DIS-3's home: ONE named constant, labelled UNMEASURED, with a cited allowlist entry (tests/registry/limits_check.sh's LIMIT allowlist), NOT a `limits.def` row and NO limits.md hunk (nothing caller-visible: no `--list-limits` row). Trigger (DIS-3's): "a census showing a machine with more than 4 kit-accepted states", counted in the trace build. |
 | DIS-4 | (c) | No frame change; hooks kept. |
 | DIS-5 (i)/(ii) | B/B | `mf_site.walker`, its own field, at U1. The bound per builder at its first reader, in `PcrecFind`'s spelling (below). |
 | DIS-6 | A for now | Trigger: the first form not reading `stay<K>` on a STAY site: U5. |
 | register row 52 "else" | literal: RM-5 first; RIDE-ALONG | CARRIED by U1's pcrec hunk (the text below names the four sites and the signature change, r260 F45). |
-| H9 "no kit deny bit either" | D212 add. 3; D144 item 4; D195; r260 F47, F53 | UNCHANGED: no flags-word bit. Each byte-moving change owes its OFF-arm options row (D144 item 4, options.def's header); a SCOPE WIDENING of an existing row owes its own per-scope key (r260 F47). Each unit CLASSES its own new row under D195 at landing (D212 add. 3's LC-1b precedent: `pres-ctx`; [KIT-DENY-CLASS]'s trigger fired there, before this round; only the legacy 15 rows wait on it). The ground per row is in H9. |
+| H9 "no kit deny bit either" | D212 add. 3; D144 item 4; D195; r260 F47, F53; r262 F77 (ruled) | UNCHANGED: no flags-word bit. Each byte-moving OPTIMIZATION owes its OFF-arm options row (D144 item 4, options.def's header); a SCOPE WIDENING of an existing row owes its own per-scope key (r260 F47). The ONE stated exception is U6b, a delegation REFACTOR, whose OFF arm is the two-tree arm A (r262 F77; H9). Each unit CLASSES its own new row under D195 at landing (D212 add. 3's LC-1b precedent: `pres-ctx`; [KIT-DENY-CLASS]'s trigger fired there, before this round; only the legacy 15 rows wait on it). The ground per row is in H9. |
 | D169 addendum ("a set-FIND site uses the WALK; V1 or a wider mask form is chosen only where a measured or caller-stated regime says the stops are sparse or irregular") | binds every multi-member and mask form | PAIR-r (two members) and V1-r (a mask) on any site are regime-gated rows: [MEMFN-REGIME]'s first instance. |
 | finder row D1 (D169's base: "one-byte sites keep LIBC (D1)") | binds one-member forms | A one-member FORWARD stop is D1's libc `memchr`, by shape, on ADVANCE sites too (r259 F12 ruling). |
 | D197 (FF_MFIND "a measuring instrument only. It is never a pick") | binds every inline one-member finder | No inline one-member SWAR form is admitted anywhere; a reverse one-member stop takes the walk. |
-| D186 add. 2 ("I'd say if no analysis is provided, use the default." "The default is by encoding as well.") | the rate a row reads | Q-1 is posed with it: leaning (B) NARROWS it for the regime rows; the owner decides. |
-| D212 add. 1 item 3 (holds "[CLASS-RUN-SKIP]'s own units past RM-5, new opt rounds"); kit exempt; R2 | scope of the hold | U1: a byte-identical refactor (no optimization). U2: E's (flip units a census justifies proceed). U6: `prime-span-in-unit` (the one exception, R2). The KIT halves of U3-U5, U7: kit-exempt. The PCREC hunks of U3 and U5 are pcrec code under the hold: U3 and U5 CANNOT LAND WITHOUT THEM, so main takes that exception to the owner (R2; r260 F52 ruling). This design does not schedule them by leaning (Q-6). Q-2, Q-4: PCREC rows, HELD (R2). |
-| `prime-span-in-unit` | owner: "Proceed with what is needed to complete."; R1 | U6, with [PRIME-SPAN]'s census FIRST: the census REPORTS before any wiring builds (U6's gate). |
+| D186 add. 2 ("I'd say if no analysis is provided, use the default." "The default is by encoding as well.") | the rate a row reads | governs every choice row EXCEPT the regime rows, which D186 add. 3 narrows (next row). |
+| D186 add. 3 (owner 2026-12-20, "spans-rate-source: agree B"; Q-1 CLOSED) | the rate a REGIME row reads | Only a caller-named `--analysis` bundle states a regime for the regime rows (PAIR-r, V1-r, `SF_STOP_SPARSE`). A blind or NONE compile sets no `SF_STOP_SPARSE` and keeps the walk; the known loss cells stay reported. The kit cannot tell a named bundle from the default prior today (mf_akind carries no source, D186 add. 2 / span_pick unit 1g), so U4 adds the seam fact that says so (U4, THE NAMED-REGIME FACT; Q-13). |
+| D212 add. 4 (owner 2026-12-20, "spans-hold-exception: approved through u5"; main c206fff4e) | the pcrec hunks under the hold | The pcrec hunks of every spans step up to and including U5 are OUT of the D212 add. 1 hold (settles r260 F52). NOT a build go: each step builds on a re-checked design and its own go, with its deny/OFF arm and a code round. NOT covered: U6c's pcrec bound statement, U7, the pcrec rows Q-2/Q-4. |
+| D212 add. 1 item 3 (holds "[CLASS-RUN-SKIP]'s own units past RM-5, new opt rounds"); kit exempt; main's Q-M2 | scope of the hold | U1: a byte-identical refactor (no optimization). U2: E's (flip units a census justifies proceed). U6: `prime-span-in-unit` (the one exception, Q-M2). The KIT halves of U3-U5, U7: kit-exempt. The PCREC hunks of U3, U4 and U5: OUT of the hold by D212 add. 4 (next rows; r260 F52 settled), not a build go. U6c's pcrec bound statement and U7: still HELD (not covered by D212 add. 4). Q-2, Q-4: PCREC rows, HELD (Q-M2). |
+| `prime-span-in-unit` | owner: "Proceed with what is needed to complete."; main's Q-M1 | U6, with [PRIME-SPAN]'s census FIRST: the census REPORTS before any wiring builds (U6's gate). |
 | R-53 "scalar AND SIMD-layer forms" | D210 | SIMD optional (U7), against pcrec's own scalar only. |
 | r259 F13 (ADOPTED); r260 F47 (amends its deny sentence) | binding | Slot STAY = admission only; slot FIND = the one form row set, scope widened per walker; one deny per form PER SCOPE-WIDENING CHANGE. See "Departures". |
 
@@ -176,7 +251,8 @@ returns from its `wplan` branch before it, compose.c:1150-1157; `mf_define` skip
   ADVANCE site with `walker` UNSTATED; a non-ADVANCE site with it stated; a value out of range; an ADVANCE site
   stating `site_kind` (F32: the walker is its kind); `DFA_STAY`, `DFA_SEED` or `PRIME` with `pred.nterm != 1`, with
   `span_hi` finite, or with `count_by_caller` 1 (the SITE fact: a kit-declared counter, hook `count` stated with
-  `count_by_caller` 0, is legal on every ADVANCE site and is not refused; three facts, three refusal witnesses);
+  `count_by_caller` 0, is legal on every ADVANCE site and is not refused; three facts, three refusal witnesses; it is
+  also not ADMITTED to a form: K-vmspan admits only a site stating no counter, so such a site walks, r262 F62, KS2);
 - in window_check.c `wf_old_fields` (the window family's own refusal of fields it does not read): a window site
   stating `walker`.
 No refusal for `VM_SPAN` against its stride: the kit's stride IS `pred.nterm` (gate.c `cl_stride`), so rev 1's
@@ -200,7 +276,9 @@ readers.
 THE BOUND, IN `PcrecFind`'S SPELLING (r259 F3, F11, F14; r260 F28, F36, F37, F60). No new fact: the ADVANCE builder
 states the kit's EXISTING FIND hooks and field, at its first form's event (U3 VMSPAN, U5 STAY, U6c PRIMESYNC):
 - forward: `s` (the subject), `n` (the read limit) and `end_back` (the D11 holdback, 0 or 1), with pcrec's stated
-  invariant, at stride W, `more(c)` iff `c + (W - 1) + end_back < n` (W = 1: `c + end_back < n`). VMSPAN: `n` = the
+  invariant, at stride W, `more(c)` iff `c + (W - 1) + end_back < n` (W = 1: `c + end_back < n`). VMSPAN:
+  `vm_span_advance` is the ONE builder of VMSPAN and VMSTRIDE (emit_vm.c, `stride == 1 ? DELEG_VMSPAN :
+  DELEG_VMSTRIDE`), so it states `n` AT STRIDE 1 ONLY (`n = stride == 1 ? bound : NULL`; r262 F70 OC-1), `n` = the
   span's `bound` (`lim_` under the folded clamp, else `subject_length`; its `more` is `cur + W <= bound`),
   `end_back` 0. DFA forward (U5): `n` = `subject_length`, `end_back` 1 on a view site (`c + 1 < n`), 0 else. PRIMESYNC
   reverse priming's forward scan (U6c): `n` = `high`, `end_back` 0.
@@ -250,7 +328,10 @@ states the kit's EXISTING FIND hooks and field, at its first form's event (U3 VM
   never a shipped compile; F37): under it the kit writes, around every form that reads the bound, an ENTRY test
   `if (!(more) != !(<bound test>) || ((more) && (peek) != s[c])) abort();` and an EXIT test (after the form: `more`
   is false iff the form stopped at the bound, else the byte at the stop is in X), with `<stdlib.h>` in the arm's
-  `includes` under the lever. ITS PCREC HALF is booked: a `--harness=adv-bound` bit in src/core/internal.h's harness
+  `includes` AND the art's include facts under the lever. The kit has NO include bit for `<stdlib.h>` today (memfn.h's
+  `MF_INC_*` name `<string.h>` and the three level headers), so U3's KIT list BOOKS `MF_INC_STDLIB_H` and its
+  includes_c.def row (r262 F70 OC-4): a public-interface addition, set on an art only under the test lever. ITS PCREC
+  HALF is booked: a `--harness=adv-bound` bit in src/core/internal.h's harness
   table and its wiring in memfn_sites.c beside the other levers (`pcrec_harness_lever_on(..., LEVER_ADV_BOUND) &&
   mf_lever(...)`), part of U3's pcrec hunk. Plants, each at the unit whose form reads it: U3 `n` = `lim_ + 1` (witness
   `[^\n]*x --engine=vm`, which binds `lim_`; `(?>[^\n]*)x --features all` binds `subject_length`); U5 `end_back` 0 on
@@ -279,21 +360,62 @@ governs: every byte-moving change carries its own OFF arm restoring today's byte
 | `K-find` | FIND | FIND/STMT, forward, one term (today's) | exists | none |
 | `K-pres` | PRES | ALL_PRESENT stating presence spans (today's) | exists | none |
 | `K-stay` | STAY | SKIP/ADVANCE, `walker` in {DFA_STAY, DFA_SEED}, `pred.nterm` 1, `span_hi` unbounded, `count_by_caller` 0, either direction | U1 | none (U1 is today's bytes) |
-| `K-vmspan` | FIND | SKIP/ADVANCE, `walker` VM_SPAN, forward, `pred.nterm` 1, `span_hi` unbounded, `count_by_caller` 0 | U3 | `fd-scope-vmspan` |
-| `K-stayfwd` | FIND | SKIP/ADVANCE, `walker` DFA_STAY, forward, not landmark (H7), `pred.nterm` 1, unbounded, no counter | U5 | `fd-scope-stay` |
-| `K-prime` | FIND | SKIP/ADVANCE, `walker` PRIME, either direction | U6c | `fd-scope-prime` |
+| `K-vmspan` | FIND | SKIP/ADVANCE, `walker` VM_SPAN, forward, `pred.nterm` 1, `span_hi` unbounded, `count_by_caller` 0, the site STATES NO counter and none of `result_decl`, `on_miss`, `note`, `moved` (r262 F62) | U3 | `fd-scope-vmspan` |
+| `K-stayfwd` | FIND | SKIP/ADVANCE, `walker` DFA_STAY, forward, not landmark (H7), `pred.nterm` 1, unbounded, `count_by_caller` 0, no counter and none of the four hooks (as K-vmspan) | U5 | `fd-scope-stay` |
+| `K-prime` | FIND | SKIP/ADVANCE, `walker` PRIME, either direction, `pred.nterm` 1, `span_hi` unbounded, `count_by_caller` 0, no counter and none of the four hooks (as its siblings; r262 F78) | U6c | `fd-scope-prime` |
+
+THE ADMISSION OF A SITE THAT STATES A COUNTER (r262 F62; the kit manager's ruling: "K-vmspan ADMITS ONLY A SITE THAT
+STATES NO counter and none of OC-12's caller-visible hooks (result_decl, on_miss, note, moved). That is a SITE fact,
+tested by the admission, never by the hook. No pcrec site states `count` with count_by_caller 0 today, so serving
+`count` from the form is a later request with its own trigger (D77). G2 gets the refusal witness."). Why: `count` is a
+USE-phase hook, so a form row's DEFINE contract never sees it; a routed arm that then declines a stated `count` is a
+REFUSAL (compose.c `select_arm`), and an arm that served it would leave the caller's counter at 0 (a wrong count;
+r262 FIXIND-2). So the question "does this site state a counter (or a hook the forms do not keep)" is answered at the
+ADMISSION, where a NO means the site is not in slot FIND and walks exactly as today (`generic`, which keeps the count).
+WHERE THE ADMISSION READS IT: `fd_scope` takes the site and the DEFINE statement (`fd_scope(s, def)`, called from
+`fd_find`, which already holds `def`); the scope predicate reads whether the site states `count`, `result_decl`,
+`on_miss`, `note` or `moved`. `note` and `moved` are DEFINE|USE hooks today (fields.def: "Read at define (a form that
+cannot tell a moved candidate declines a site stating it)"); `count`, `result_decl` and `on_miss` are USE-phase, so on
+an ADVANCE site they become read at define WHERE STATED (fields.def gains MF_PH_DEFINE for them, `fold`'s and
+`moved`'s existing "read at define where stated" shape): a site's statement is one hook set, which pcrec's ADVANCE
+builder already passes at define and use alike (`pcrec_memfn_advance_site` builds one `mf_hooks`). That is a MEANING
+step of the ADVANCE statement, folded into U3's `MF_SITE_ABI` meaning step (Q-5). RULED (Q-9, the kit manager,
+2026-12-20): "A DEFINE-time statement read by the admission IS the site fact"; no new OBLIG site field and no
+`count_by_caller` value step. THAT STEP's READERS, BY GREP (`git grep -n MF_SITE_ABI` at the kit tip bee68378c,
+review/lane/journal history excluded): the define and its history comment in memfn/include/memfn.h (where the meaning
+step is written down, with fields.def's three phase changes and their doc lines); `define_sel`'s abi refusal
+(compose.c), which reads it SYMBOLICALLY; 87 source/test files carrying it symbolically (`.abi = MF_SITE_ABI` in
+pcrec's builders, the fixtures, G2, the mech sabotage rows, arm pins), which move with the number and need no edit;
+NO literal pin of the current number in memfn/, src/, tests/ or scripts/ (`git grep -nE
+"MF_SITE_ABI[^A-Za-z_]{0,6}3[0-4]"`: 0 lines; G2 is symbolic, plan_frame.md's literal-pins row) and none in the prose
+readers (docs/summary/search_kit.md, memfn/include/CLAUDE.md, the NOTES files: 0 numbered cites). The build re-runs
+that grep at U3's landing (D94: readers found by grep in the change). The routed arm keeps its contract
+(those hooks served 0, a belt the admission makes unreachable). PROTOTYPE (spansdes4_evidence/u3/f62_unit.out, r262's
+FIXIND unit driver unchanged): a VM_SPAN site stating `count = "k_"` renders `generic` (`unsigned long k_ = 0; ...
+k_++;`, today's text), where r262's text prototype REFUSED it; with the admission's hook test planted out
+(`PROTO_PLANT_F62_HOOKS_IGNORED`) the refusal returns; the same site with no counter renders `adv_libc`. THE G2
+WITNESS (an ADMISSION-REFUSAL witness, RULED, Q-9: "the counted site walks and its count is right"): G2's ADVANCE
+family gains a
+VM_SPAN case per hook (a kit-declared `count`, `result_decl`, `on_miss`, `note`, `moved`) over a one-byte EXIT with
+`n` stated, expecting the WALK's answer and form id (`generic`), never a refusal; its plant is the admission's hook
+test dropped (each case then REFUSES: loud).
 
 The existing whole-row deny `fd-d1` keeps its meaning (D1 everywhere it decides: its OFF arm D1w at FIND sites, the
-walk on ADVANCE sites, since no other row decides there). MEASURED on the U3 prototype (spansdes3_evidence/f47/
-sweep_deny.out): every compile with `--memfn=no-fd-scope-vmspan` against BASE, the whole corpus (8,091 argv rows x
-c-default, c-vm, emit-ir-vm, facts, emit-ir-auto x4, stderr; 489 composition files): 0 movers, 0 asymmetric; the one
-dump mover is the key's own `--list-axes` row.
+walk on ADVANCE sites, since no other row decides there). WHAT EACH PER-SCOPE KEY TURNS OFF (r262 F78, F82: Q-8 is
+RULED, keys on the scope rows; F47 ruled only "one key per widening"): `fd-scope-vmspan` turns off D1 on VM spans at
+U3, and from U4 also PAIR-r and V1-r there (they are admitted by the same scope row); `fd-scope-stay` the same set on
+forward DFA STAY sites (U5); `fd-scope-prime` D1 on reverse priming's FORWARD sync (one-byte EXIT, by shape, on the
+default compile) and PAIR-r/V1-r on both syncs (U6c). MEASURED on rev 3's U3 text prototype (spansdes4_evidence/u3/):
+every compile with `--memfn=no-fd-scope-vmspan` against BASE, the whole corpus (8,091 argv rows x c-default, c-vm,
+emit-ir-vm, facts, emit-ir-auto x4, stderr; 489 composition files), at the BYTE base and at the UTF8 base: 0 movers,
+0 asymmetric; the one dump mover is the key's own `--list-axes` row (r262's job 1 on its text prototype: the same).
 
 ### Slot STAY: the ADMISSION only (r259 F13)
 
 Slot STAY's rows have NO pick: their column is the ADMISSION (`FA_SKIP` or `FA_STEP`), a new `fd_row` column beside
 `pick` (FIND) and `link` (PRES). Rows, first match, APPENDED after the PRES rows (so `pres_row` indices do not move at
-U1):
+U1), in the table's order; U2 INSERTS `S-seed` BETWEEN `S192` and `S-step` (`S-step` is the default and stays LAST:
+appended after it, `S-seed` would be unreachable and its plants vacuous; r262 F75):
 
 | row | lands | condition (stated facts) | admission | basis | deny |
 |---|---|---|---|---|---|
@@ -357,13 +479,22 @@ fd:S192,fd:S-step` (U2 adds `fd:S-seed`; U3 `arms:adv_libc` and the fd D1 ADVANC
   exact: `MFSTAY` per state `machine direction state stay_count verdict|decline=<accept-varies|scan-edge|prefilter-s0|
   empty> row=<id> chosen=<0|1> order=<n>`; per machine `cap=4 accepted=<n>`.
 - rc -1 FROM `mf_ask` is an INTERNAL ERROR (`pcrec_ctx_fail`), never read as step.
-- `bestcnt = 191` goes; `PCREC_STAY_SKIP_CAP` replaces the three bare 4s (`out[4]`, `pass < 4`, `DfaForm.skip[4]`,
-  the last in emit_dfa.c where `DfaForm` is file-local). It is a `limits.def` row (D90; r260 F43): `PCREC_LIMIT(
-  PCREC_STAY_SKIP_CAP, 4, "states", "selection knee", NONE, "", "[CLASS-RUN-SKIP] D211 DIS-3: the most stay tables one
-  DFA machine carries, the kit's admitted states taken in pcrec's order (count desc, index asc); UNMEASURED: M2.1's
-  four, kept byte-identical until a machine with more than 4 admitted states is measured", INTERNAL_H)`, so it is
-  listed by `--list-limits`; its limits.md §3 row is U1's spec hunk (D80). The sibling `PCREC_MAX_SCAN_EDGES` says the
-  same at its site (internal.h's comment beside `pcrec_scan_has`).
+- `bestcnt = 191` goes; `PCREC_STAY_SKIP_CAP` replaces the three bare 4s (`out[4]`, `pass < 4`, `DfaForm.skip[4]`).
+  THE CAP's HOME IS D211 DIS-3's (r262 F76, RULED: "D211 DIS-3 is main's later, specific ruling and stands. Rev 3
+  restores its home"; r260 F43's premise was false, ERRATUM on r260). DIS-3, quoted in full (decisions.md D211):
+  "**DIS-3 (the 4-state cap): pcrec's, as its own dispatch cost.** Each chosen state is a compare arm in pcrec's
+  emitted loop (`emit_scan_loop`, `dir_fwd_skip`): the cap prices pcrec's frame, not the search method.
+  `pick_skip_states` survives as eligibility + order + cap (today's greedy by stay count, lowest index on a tie, kept
+  byte-identical) over the states the kit answered "skip"; its 192 threshold leaves. The 4 becomes ONE named constant,
+  labelled UNMEASURED, with a cited allowlist entry (not a caller-listed `limits.def` row, whose reason [OPT-EDGE] SP-1
+  may delete). TRIGGER to revisit (reading D, or a measured cost): a census showing a machine with more than 4
+  kit-accepted states." SO: ONE `#define PCREC_STAY_SKIP_CAP 4` in src/gen/emit_dfa.c, ahead of `pick_skip_states`
+  (all three readers are in that file; `DfaForm` is file-local there), its comment labelling it UNMEASURED ("M2.1's
+  four, kept byte-identical; the cap prices pcrec's dispatch frame, D211 DIS-3; revisit on a census showing a machine
+  with more than 4 kit-accepted states"); its CITED ALLOWLIST ENTRY is a line `PCREC_STAY_SKIP_CAP` in
+  tests/registry/limits_check.sh's `LIMIT_ALLOWLIST`, argued in that file's comment block (whose rule is "every name
+  here is argued in the comment block above"), citing D211 DIS-3. NO `limits.def` row, NO limits.md hunk, nothing
+  listed by `--list-limits` (the cap is not caller-visible), so U1 has no spec hunk for it (D80 is not engaged).
 
 ### The FORM question: ONE row set in slot FIND (r259 F12, F13; r260 F29, F30, F32-F34, F38)
 
@@ -387,32 +518,67 @@ site. It is slot FIND's existing first-match walk (`fd_find`, T-FIND), with:
   nothing. The binding mechanism is D1's `use_kind_form` against the others' `use_kind`, and U1's refusal of a stated
   kind on ADVANCE; both have plants (U1, U3). (The prototype also carried an `SF_ADVANCE` nofact on D1w/PAIR/R7w;
   this text drops it as redundant.)
-- PAIR's NARROWING (F29). The existing PAIR row is E-find-only today SOLELY because E-stmt renders no PAIR
-  (`wf_renders`); U4 adds E-stmt PAIR renderers, so without a mechanism PAIR would hold BY SHAPE on every two-member
-  composer FIND site (F12's ruled-out shape-only form). The mechanism: a NEW stop fact `SF_WINDOW_STOP`, set by
-  `fd_find` when the asker states a stop (`st` non-NULL: the window family's E-find), and PAIR's facts become
-  `SF_SPAN0 | SF_TWO_MEMBER | SF_WINDOW_STOP`, with nofact `SF_REVERSE`. It is NOT the retired bit 15 (the "asker
-  fact", plan_frame.md 3.0a): that bit keyed rows by what the asker's FRAME renders, which the renderable set replaced
-  and still answers; `SF_WINDOW_STOP` states what PAIR's EVIDENCE is about ("a window site's stop of two bytes",
-  window_site.md §2.2, Frank 2026-10-23: a stop a window plan states, at or past its candidate, NOT gated by D169's
-  regime because the ruling was made for that stop), a fact of the stop, under a NEW bit number (bit 15 stays retired,
-  never reused). Every forward-only form row (D1, PAIR, PAIR-r) carries nofact `SF_REVERSE`. PROTOTYPE (f30_f29/
-  unit.out): a reverse ADVANCE site with a two-byte stop and a STATED kind, asked under E-find's frame (which renders
-  PAIR): BASE decides PAIR (the F29 hazard: a forward leapfrog on a reverse site); this text NO_ROW; with the nofacts
-  planted out, PAIR again.
-- ARM IDENTITY, carried to the FIND pair arm (F29). U4's E-stmt pair arm for FIND sites (`find_pair_arm`) is a FIND
-  arm, so a window site's legacy composer walk (`kit_legacy_arm`, window_ask.c) could return it and `wf_arm_pick` would
-  flip `fused`/`method`/`search`/`stream` of a window reply. It cannot: it lives in the ROUTED-ONLY slot (next bullet),
-  and the legacy walk reaches a routed arm only through a FIND row's decision, which on a window site's translated
-  FIND is PAIR-r's, which requires a stated regime AND (as every routed row) its renderer; under Q-1 (B) no regime is
-  stated on a blind compile. Where `--analysis` states one, `wf_arm_pick(find_pair_arm)` = FF_PAIR, the same pick
-  E-find's B-pair renders for the stop: the reply's `method`/`search` name PAIR either way, `fused` and `stream` are
-  E-stmt's (S-caller) as for every routed E-stmt arm. U4's gate runs the window reply comparison (window_ask.c's held
-  reply, reach_equal's window table) with and without `--analysis` on the corpus's two-member legacy span-0 sites.
+- PAIR's NARROWING, BY THE RENDERABLE SET (F29; r262 F64, RULED: "Rev 3 does NOT re-instate it. It narrows PAIR by
+  the RENDERABLE SET ITSELF, giving PAIR-r its own renderer key: plan_frame's general form, so no asker fact comes
+  back"). The existing PAIR row is E-find-only today SOLELY because no E-stmt search renderer row names `FF_PAIR`
+  (`wf_renders`, T-FIND's gate in `fd_holds`, slot FIND only; plan_frame.md §2.4). Rev 2 keyed U4's E-stmt pair
+  renderers by `FF_PAIR`, which would make PAIR renderable on E-stmt and let it hold BY SHAPE on every two-member
+  composer FIND site (F12's ruled-out shape-only form); it then narrowed PAIR by a stop fact `SF_WINDOW_STOP`, which
+  r262 F64 showed IS the retired asker fact (bit 15's first name, its setter `st != NULL`, its row: finder_history.md
+  2026-10-23, 2026-11-05, 2026-11-07, "never reused"). REV 3 WITHDRAWS `SF_WINDOW_STOP` entirely. THE MECHANISM: PAIR-r
+  picks a NEW `fd_form` value, `FF_PAIR_SHOT` ("the two-byte stop, one shot": PAIR's leapfrog over [c, N) with fresh
+  frontiers, no state kept between calls), and EVERY renderer row U4 adds for the pair forms is keyed by
+  `REN_PICK(FF_PAIR_SHOT)`: `RB_ADV_PAIR` (E-stmt, handoff ADVANCE) and `RB_ST_PAIR` (E-stmt FIND, `find_pair_arm`). No
+  row is keyed by `FF_PAIR` on E-stmt and no row by `FF_PAIR_SHOT` on E-find. So the renderable set itself separates
+  them: on E-find, PAIR holds as today and PAIR-r is not renderable; on E-stmt, PAIR is not renderable (as today) and
+  only PAIR-r, gated by its regime fact, can decide. THE PAIR ROW IS UNCHANGED AT U4: no fact, no nofact, no deny is
+  added to it (it stays deny-less by design, finder.c's PAIR comment: E-find's `window-search` governs it; F83). What
+  the new value costs, by grep of `FF__COUNT` (its readers hold every per-form table to it): `ff_name[]` (finder.c,
+  "PAIR_SHOT"), `wf_wsearch[]` (window_ask.c: `[FF_PAIR_SHOT] = MF_WSEARCH_PAIR`, so the window reply's public
+  vocabulary gains no word and names the method PAIR either way), `wf_support[]`'s row for it (below) and the
+  renderer key space's assert (`FF__COUNT <= 31`, window_ren.c; 12 <= 31). `fd_form` is kit-internal (kit.h): no
+  `MF_SITE_ABI` or `MF_CLASS_V` event. G3's "no value added" is withdrawn for this one value (G3). finder_history.md
+  logs, at U4, "PAIR-r ADDED (pick FF_PAIR_SHOT, a new fd_form value: PAIR-r's own renderer key, so the renderable set
+  narrows PAIR; no asker fact returns)" (the table's own rule, "An edit to a row is logged"). PROTOTYPE
+  (spansdes4_evidence/u4/; rev 3's U3 text prototype plus the new value, its `ff_name`/`wf_wsearch`/`wf_support`
+  entries and an E-stmt pair renderer row keyed by it, its arm a stand-in (`pf_memchr_arm`) whose text differs from
+  PAIR's, so any decision that reached it would be LOUD): the whole byte corpus, every stream, against the same
+  prototype without the U4
+  pieces: 0 movers, 0 asymmetric (PAIR keeps every decision it makes today and gains none on E-stmt); HAZARD CONTROL
+  (the same row keyed by `FF_PAIR`, rev 2's shape with no narrowing) MOVES: c-default 241 movers (+26 asymmetric),
+  c-vm 594 (+377 asymmetric: the stand-in arm REFUSES, rc 1), facts 174; composition 0 (u4/sweep_hazard.summary), so
+  an un-narrowed key would have reached hundreds of argv sites PAIR does not decide today; REACH CONTROL (PAIR never
+  holds) moves the corpus rows PAIR decides today, so the 0 is not blind (r262's
+  `PAIR_NEVER`: 143 argv rows). The sweep proves the NARROWING only; PAIR-r's own reach is U4's gate (F63).
+- `SF_REVERSE` ON FORWARD-ONLY ROWS (r262 F65). D1 and PAIR-r carry nofact `SF_REVERSE` (no ISO libc reverse search;
+  PAIR-r's leapfrog is forward only). PAIR does NOT: `fd_find`'s only `st`-non-NULL caller (window_ren.c) is reached
+  only after `wf_check(s, 1)`, which refuses `s->reverse` (window_check.c), so on every site PAIR can decide
+  `SF_REVERSE` is 0 and the nofact would certify nothing (rev 2's own F38 rule). Rev 2's F29 prototype line ("a
+  reverse ADVANCE site with a two-byte stop and a STATED kind, asked under E-find's frame ... BASE decides PAIR") used
+  a call no caller makes (a stated kind is refused on ADVANCE from U1, and `st` non-NULL is E-find's): WITHDRAWN. The
+  real reverse hazard is a reverse PRIME composer site (U6c), carried by D1's and PAIR-r's nofact `SF_REVERSE`; its net
+  is U6c's plant ("`SF_REVERSE` dropped from D1 and PAIR-r").
+- ARM IDENTITY at `find_pair_arm` (F29; r262 F66, SUSPECTED, noted with its check). `find_pair_arm` is a FIND arm in
+  the ROUTED-ONLY slot (next bullet), so a window site's legacy composer walk (`kit_legacy_arm`, window_ask.c) reaches
+  it only through a FIND row's decision, which on a window site's translated FIND can be PAIR-r's only (PAIR is not
+  renderable on E-stmt). Rev 2's "the reply names PAIR either way" was WRONG as worded: the reply's `method`/`search`
+  map `FF_PAIR_SHOT` to `MF_WSEARCH_PAIR`, but the reply names the DECIDING row (PAIR-r, window_ask.c), and without
+  `--analysis` the same site's reply is R7w/WALK: under `--analysis` the reply MOVES (an intended choice move, not an
+  identity). A SECOND HAZARD (SUSPECTED): `kit_legacy_serves` (compose.c; Table E's legacy row) is `select_arm(...) !=
+  NULL`; a PAIR-r decision whose `find_pair_arm` declines the translated site's hooks makes it 0 (a routed decline is a
+  refusal) and Table E answers another frame. The framed/held reply EQUALITY (r259 F5's hazard) holds by code. Its
+  CHECK, in U4's gate: (a) Table E's row UNCHANGED with and without `--analysis` over the corpus's two-member legacy
+  span-0 window sites (window_ask.c's held reply, reach_equal's window table), and (b) the reply comparison under
+  `--analysis` lists each moved reply as PAIR-r's decision, never a frame change. Reachable only once F63's fix makes
+  PAIR-r hold.
 - RENDERER ROWS (KS4) for each pick on ADVANCE, keyed `(E_STMT, pick)` with predicate `handoff == MF_H_ADVANCE`,
   placed FIRST in `ren_search[]`; the existing `RB_ST_*` rows' predicates conjoin `handoff != MF_H_ADVANCE` (the
   `RB_ST_BACK` row gains that predicate; it had none). Each names a NEW arm object (`adv_libc_arm` U3; `adv_pair_arm`,
-  `adv_v1_arm`, `find_pair_arm` U4).
+  `adv_v1_arm`, `find_pair_arm` U4; the two pair rows keyed by `FF_PAIR_SHOT`, F64). EVERY arm whose text calls a
+  libc function records the ART facts as every libc renderer does today (pffind.c, precheck.c, window_find.c:
+  `art->includes |= MF_INC_STRING_H` and `mf_art_note_libc(art, "memchr")`), beside its row-level `includes`/`libc`
+  bound (kit.h: "the art's mf_includes stays the exact end-of-art record"); a row bound alone writes no include and
+  stamps `RX_MEMFN_LIBC "none"` over a memchr call (r262 F61: rev 2's lane prototype did exactly that).
 - THE NEW ARMS ARE ROUTED-ONLY, IN THEIR OWN SLOT OF THE ARM TABLE (F30). `arm_table` gains a `slot` column
   (`arm_slot(i)`: 0 for today's twelve arms, 1 for the routed-only arms). `select_arm`'s walk asks slot 0 (`kit_walk`
   skips a row of another slot), so a site `generic` DECLINES (its contract USES `step`/`more`/`peek` on ADVANCE, and
@@ -435,24 +601,54 @@ THE ROWS (slot FIND, first match; existing rows keep their order; new rows sit b
 
 | row | lands | facts / uses | pick | X's form | basis | deny |
 |---|---|---|---|---|---|---|
-| `D1` (EXISTS) | its scope widens at U3 (`K-vmspan`), U5 (`K-stayfwd`); U6c via V1-r only | one member, span 0, nofacts `SF_SEEK_ROLE`, `SF_REVERSE`; uses `use_kind_form` | `FF_LIBC` | libc `memchr`, forward | finder row D1 (D169: "one-byte sites keep LIBC (D1)"), `FB_UNMEASURED_DEFAULT` | `fd-d1` (EXISTS, unchanged meaning) + the per-scope keys |
-| `PAIR` (EXISTS) | narrowed at U4 (before its E-stmt renderers land) | + `SF_WINDOW_STOP`; nofact `SF_REVERSE` | `FF_PAIR` | E-find's B-pair (unchanged) | window_site.md §2.2 | none (E-find's `window-search`) |
-| `PAIR-r` | U4 (CONDITIONAL, Q-1) | two members, span 0, `SF_STOP_SPARSE`; nofact `SF_REVERSE`, `SF_WINDOW_STOP`; uses `use_kind_form` | `FF_PAIR` | PAIR's leapfrog, one shot | [MEMFN-REGIME]; `FB_UNMEASURED_DEFAULT` until U4's verdict | `fd-pair` |
-| `V1-r` | U4 (CONDITIONAL, Q-1); scope gains PRIME at U6c | X a one-bit cube (`kit_pos_cube`: the sign ranges) or the complement of one byte, `SF_STOP_SPARSE`; uses `use_kind_form` forward, `use_floor_form` reverse | `FF_V1` | V1's slot, a NEW one-shot word test (below), both directions | [MEMFN-REGIME]; `FB_UNMEASURED_DEFAULT` | `fd-v1` |
+| `D1` (EXISTS) | its scope widens at U3 (`K-vmspan`), U5 (`K-stayfwd`) and U6c (`K-prime`: BY SHAPE on reverse priming's FORWARD sync where its EXIT is one byte, on the DEFAULT compile, no regime; r262 F78, reach SUSPECTED until U6a's census counts it) | one member, span 0, nofacts `SF_SEEK_ROLE`, `SF_REVERSE`; uses `use_kind_form` | `FF_LIBC` | libc `memchr`, forward | finder row D1 (D169: "one-byte sites keep LIBC (D1)"), `FB_UNMEASURED_DEFAULT` | `fd-d1` (EXISTS, unchanged meaning) + the per-scope keys |
+| `PAIR` (EXISTS) | UNCHANGED (narrowed by the renderable set: no E-stmt row names `FF_PAIR`, F64) | as today: `SF_SPAN0`, `SF_TWO_MEMBER` | `FF_PAIR` | E-find's B-pair (unchanged) | window_site.md §2.2 | none, deliberately (E-find's `window-search`; r262 F83) |
+| `PAIR-r` | U4 (a caller-named regime only, D186 add. 3) | two members, span 0, `SF_STOP_SPARSE`; nofact `SF_REVERSE`; uses `use_kind_form` | `FF_PAIR_SHOT` (NEW, F64) | PAIR's leapfrog, one shot (E-stmt rows only) | [MEMFN-REGIME]; `FB_UNMEASURED_DEFAULT` until U4's verdict | `fd-pair-r` |
+| `V1-r` | U4 (a caller-named regime only, D186 add. 3); scope gains PRIME at U6c | X a one-bit cube (`kit_pos_cube`: the sign ranges) or the complement of one byte, `SF_STOP_SPARSE`; uses `use_kind_form` forward, `use_floor_form` reverse | `FF_V1` | V1's slot, a NEW one-shot word test (below), both directions | [MEMFN-REGIME]; `FB_UNMEASURED_DEFAULT` | `fd-v1-r` |
 
-THE REGIME FACT (F34, F58 (c)). `SF_STOP_SPARSE`: the stop set's byte-rate mass under the HANDED rates is at or below
-the regime threshold, `kit_mass(st_rate, X, 1, KIT_MASS_CAP) <= KIT_COST_SPARSE_MAX` (a `plan_cost.def` row,
-PROVISIONAL until U4's Linux verdict). It is computed beside `SF_HORS_DENSE` in ONE function (`hors_facts` renamed
-`mass_facts`), the one reader of the handed rates in the finder (register row 31's WHERE), so the two mass gates are
-siblings in one home. Its rate is what Q-1 rules: under (A) the shipped default prior counts as handed; under (B) only
-a caller-named `--analysis` bundle does, and a NONE compile (no rate) sets no `SF_STOP_SPARSE`. No row reads
+THE DENY NAMES (r262 F83). The finder-deny family names a row by its id (`fd-d1` -> D1). The new rows' denies are
+`fd-pair-r` and `fd-v1-r`; `fd-pair` would name the EXISTING row PAIR, which stays deny-less by design (a
+`--memfn=no-fd-pair` would not deny window PAIR), and `fd-v1` would name no row.
+
+THE REGIME FACT (F34, F58 (c); r262 F63). `SF_STOP_SPARSE`: the set X's byte-rate mass under the HANDED rates is at
+or below the regime threshold, `kit_mass(rate, X, 1, KIT_MASS_CAP) <= KIT_COST_SPARSE_MAX` (a `plan_cost.def` row,
+PROVISIONAL until U4's Linux verdict). ONE function, `mass_facts(q, rate, X)` (`hors_facts` renamed and widened), the
+one reader of the handed rates in the finder (register row 31's WHERE), computes it in BOTH branches of `fd_find`:
+- the window branch (`st` non-NULL): `rate` = the stop's `st->rate`, X = the stop set; `SF_HORS_DENSE` is computed
+  there as today (its own window facts), and only there;
+- the composer branch (`st` NULL: every ADVANCE site and every composer FIND site, the only branch PAIR-r and V1-r can
+  decide in): `rate` = `kit_byte_rate(art)` (presence.c; the window's own source of the handed rates, window_decide.c),
+  X = EXIT (`kit_pos_exit(term[0].set)`) on an ADVANCE site, the term's set on a FIND site.
+Rev 2 computed it beside `SF_HORS_DENSE` only, i.e. only where `st` is non-NULL (finder.c's `if (st)` branch), which
+is exactly where PAIR-r cannot decide and V1-r's scopes never reach: both rows were DEAD under either rate source and a
+dead row passes an identity gate as "0 movers" (r262 F63). U4's gate therefore adds a PAIR-r REACH WITNESS
+(`"[^"\n]*"` at `--engine=vm` under `--analysis` with a bundle whose X mass is below the threshold: PAIR-r decides;
+MF_TRACE's row count > 0) and a reach control shaped like r262's `PAIR_NEVER` (a plant "PAIR-r never holds" whose
+sweep under `--analysis` must MOVE), so U4's identity numbers cannot be a dead row's. Its rate is what D186 add. 3
+rules (Q-1 CLOSED, (B)): only
+a caller-named `--analysis` bundle counts; a blind compile (the shipped default prior) and a NONE compile (no rate) set
+no `SF_STOP_SPARSE`. THE NAMED-REGIME FACT: the kit cannot tell those apart today (`kit_byte_rate` returns the default
+prior's table on a blind compile, findings.c links the `default` bundle when the chain is empty, and mf_akind states
+no source by design, D186 add. 2 / span_pick unit 1g). U4 therefore adds ONE seam fact, pcrec-stated: the byte-rate
+kind's `named` bit (set iff the answering chain holds a caller-named bundle, i.e. findings.c did NOT take its
+empty-chain `default` link), read by `mass_facts` ONLY (no other row reads it, so D186 add. 2 keeps governing every
+other choice row). It is a layout step of the analysis object (`MF_ANALYSIS_LIST_V` or the kind's `version`, the
+build names which by grep) and a pcrec hunk inside D212 add. 4. Its plant: "`named` ignored" (a blind compile of qs
+then decides PAIR-r): net, the narrowing sweep at the byte base WITHOUT `--analysis` (must move under the plant; 0
+movers on the clean build). Q-13 asks the kit manager to confirm the bit's home. No row reads
 `cand_ppm_*`, so register rows 31/32's "corrected first if a k = 1 form comes to read `cand_ppm_*`" is NOT met.
 
-V1's SUPPORT ROW (F33). `wf_renders` needs a search row AND Table S's ST-one (window_ren.c `table_s`), and the support
-table has no V1 row ("the unbuilt picks (V1, W64, A3, NONE) have no row"). U4 adds `wf_support[]`'s V1 row (FF_V1 ->
-S-caller on E-stmt, ST-one), its pin in tests/memfn/stream_support.tsv and its basis naming its SOURCE: "the ADVANCE
-caller's loop continues from the returned cursor; S-caller's 'restarts at c + 1' is the FIND reading, and an ADVANCE
-skip's caller reads the cursor as a position (the site's `use` POSITION)". rows_check.py §S reads the pin.
+THE SUPPORT ROWS (F33; r262 F68). `wf_renders` needs a search row AND Table S's ST-one (window_ren.c `table_s`), and
+the support table has no V1 row ("the unbuilt picks (V1, W64, A3, NONE) have no row"). `wf_support[]` is FRAME-FREE
+(pick -> stream bits; Table S intersects them with the frame's streams), so U4 adds two rows in its shape:
+`{ "V1", FF_V1, WF_ST_RESTART, basis }` and `{ "PAIR_SHOT", FF_PAIR_SHOT, WF_ST_RESTART, basis }` ("S-caller on
+E-stmt, ST-one" is their CONSEQUENCE, not a column), each pinned in tests/memfn/stream_support.tsv (rows_check.py §S).
+THE ADVANCE READING IS STATED ONCE, not per row: "on an ADVANCE site the caller's loop continues from the returned
+cursor (the site's `use` POSITION); S-caller's 'restarts at c + 1' is the FIND reading". It is true of EVERY pick
+rendered on an ADVANCE site through S-caller (LIBC at U3, PAIR_SHOT and V1 at U4), so it goes in ONE place: the
+S-caller stream row's basis (Table S's E-stmt stream), written at U3 with the first ADVANCE pick; the V1 and PAIR_SHOT
+rows' bases are DERIVED ("one shot: the S-caller reading above"). window_ren.c's comment "the unbuilt picks (V1, W64,
+A3, NONE) have no row" moves with it (V1 is built at U4).
 
 ### The forms: exact text and exact per-byte tests (r259 F1-F3; r260 F34, F59)
 
@@ -464,7 +660,7 @@ target fact or table refusal exists.
 | form (pick) | X | direction | text | the exact per-byte test |
 |---|---|---|---|---|
 | LIBC (`FF_LIBC`) | one byte e | forward | `if (c + end_back < n) { const void *q_ = memchr(s + c, e, n - end_back - c); c = q_ ? (size_t)((const unsigned char *)q_ - s) : n - end_back; }` | libc's own (the first byte equal to e) |
-| PAIR (`FF_PAIR`) | two bytes a, b | forward | `if (c + end_back < n)`: ofsskip.c's `ofs_pair_text` with `at` = c, `n` = N, fresh frontiers `ha = hb = c`, widths PAIR_LOOKAHEAD, the miss = N; `c` = the nearer hit | libc's own per stream; "a hit that is still the lower frontier is the answer" |
+| PAIR_SHOT (`FF_PAIR_SHOT`, PAIR-r's pick, F64) | two bytes a, b | forward | `if (c + end_back < n)`: ofsskip.c's `ofs_pair_text` with `at` = c, `n` = N, fresh frontiers `ha = hb = c`, widths PAIR_LOOKAHEAD, the miss = N; `c` = the nearer hit | libc's own per stream; "a hit that is still the lower frontier is the answer" |
 | V1 sign (`FF_V1`) | [0x80, 0xff] (mask 0x80, value 0x80) or [0x00, 0x7f] (mask 0x80, value 0) | forward | `if (c + end_back < n) { N = n - end_back; while (N - c >= 8) { w = load(s + c); m = w & 0x8080..` (value 0x80) or `~w & 0x8080..` (value 0); `if (m) { c += __builtin_ctzll(m) >> 3; goto done; } c += 8; } while (c < N && !inX(s[c])) c++; done: ; }` | bit 7 of each byte: no carry or borrow crosses a byte, exact at EVERY byte |
 | V1 sign | as above | reverse | `if (c > floor) { while (c - floor >= 8) { w = load(s + c - 8); m = ...; if (m) { c = c - 8 + ((63 - __builtin_clzll(m)) >> 3) + 1; goto done; } c -= 8; } while (c > floor && !inX(s[c - 1])) c--; done: ; }` | as above; the `+ 1`: the reverse loop leaves `c` ONE ABOVE the exit byte |
 | V1 not-in-one (`FF_V1`) | the complement of one byte x (STAY = {x}) | both | as V1 sign with `m = w ^ (x * 0x0101010101010101)` (a byte of m is non-zero iff it is not x); forward `ctzll`, reverse `(63 - clzll(m)) >> 3` and `+ 1` | pure XOR, exact at every byte |
@@ -483,13 +679,20 @@ this design REUSES the `FF_V1` value for a new one-shot text and says so: the pi
 test of a cube- or complement-shaped X), and the renderer row (`RB_ADV_V1`, U4) names which text; a future resumable
 V1 (the mask kept between calls) is a SECOND renderer row of the same pick on another frame, D190's resumable piece,
 where `mfind_text`'s mask stream already lives (D197). G3's "no `fd_form` value is added" holds as a VALUE count and is
-not claimed as reuse of V1's text. THE WRITER: vrun.c's `mfind_mask` (vrun.c:567-583) writes only the exact ZERO
-test after an XOR, `ctz` only, with `subject` hard-coded. U4 GENERALISES it into ONE writer `word_test_text(kind,
-dir, s_text, base_text, ...)`: mask kind in {zero-after-xor (today's), nonzero-after-xor (not-in-one), and-mask with
-value (the cube: sign today)} x direction {forward ctzll, reverse clzll with the `+ 1`} x the subject's spelling (the
-`s` hook's text, `subject` at today's call), and `mfind_text` calls it with today's arguments: BYTE-IDENTITY GATED
-under `--memfn-lever=mfind` (the lever that renders FF_MFIND as an instrument) by emit_sweep with that lever, both
-bases, and the kit-grid `mfind-*` form hashes unchanged. No second spelling of the word test exists after U4.
+not claimed as reuse of V1's text. THE WRITER (r262 F67 corrects rev 2's and r260 F34's description). vrun.c's
+`mfind_mask` writes the per-word MASK only: the exact ZERO test after an XOR for the SWAR word, and a SIMD branch for
+the `mfind-w16`/`mfind-w32` levels; it has NO ctz and NO direction part (the `ctz` and the multi-hit `while (m)` loop
+are `mfind_text`'s, the CONSUMER). U4 GENERALISES the SWAR word mask into ONE writer `word_mask_text(kind, s_text,
+base_text, ...)`, mask kind in {zero-after-xor (today's), nonzero-after-xor (not-in-one), and-mask with value (the
+cube: sign today)}, the subject's spelling a parameter (the `s` hook's text; `subject` at today's call), and
+`mfind_mask`'s SWAR branch calls it with today's arguments; its SIMD branch is untouched. Each FORM keeps its own
+consumer: `mfind_text` its `ctz` and `while (m)` loop; the one-shot forms their `ctzll` (forward) / `(63 - clzll(m))
+>> 3` with the `+ 1` (reverse) pick. "No second spelling" is SCOPED to the SWAR word mask: after U4 exactly one writer
+spells the 8-byte mask; the consumers are per form by design (a multi-hit stream vs a one-shot first hit). THE GATE:
+byte identity of the instrument's text under the harness lever that renders FF_MFIND, spelled `pcrec-harness
+--harness=mfind` (src/core/harness_levers.def's `mfind` row; there is NO `--memfn-lever=mfind`, an unknown option:
+r262 F67), by emit_sweep with that binary and lever at both bases, and ALL THREE kit-grid form hashes unchanged
+(formhash.c's `mfind-swar`, `mfind-w16`, `mfind-w32`).
 
 THE VERIFY-SIDE SIBLING (F34, one line). window_span.c's `wf_spanrows[]` and window_vform.c's block writers answer
 "does EVERY byte of [a, b) lie in S" (an all-reduction); a skip over a one-class run answers "where is the FIRST byte
@@ -555,16 +758,20 @@ direction stated" for every asker; KS2's scope table says which site shapes ask 
 own OFF arm; slot STAY answers only the admission. What this makes free, each with its trigger:
 - U-a THE FORM ROWS ARE ONE SET for VMSPAN (U3), forward STAY (U5) and PRIME (U6c): a new walker is one scope row and
   its builder's bound statement, no new form row. Trigger: each builder's event (FU-1).
-- U-b THE S16 VALID SITE and [OPT-NEG]'s EDGE instance get the forms with no new form row: each is one scope row.
-  Trigger: their own events (below for EDGE).
+- U-b THE S16 VALID SITE and [OPT-NEG]'s EDGE instance (r262 F81: rev 2's "each is one scope row" was not
+  triggerable). EDGE needs a COUNTED form first (the EDGE paragraph below), so it is one scope row PLUS that form;
+  S16's sign-range EXIT has only the regime-gated V1-r, so on a blind compile (D186 add. 3) the scope row alone would
+  change nothing, and without a regime fact it must not replace today's ASCII SWAR. Trigger: a counted form's design
+  (EDGE); for S16, its own event AND a stated regime (a caller-named bundle, D186 add. 3).
 - U-c [FIND-BOUNDARY-SIDE] (a FIND over a complement) fits unchanged: its X is a stated set; `find_facts` already reads
   a FIND site's set. Trigger: its own design.
 - U-d THE NOTE's U-1 (the hybrid prefilter's STAY skip): the label state's site (Q-2, pcrec's, HELD) gets U1's
-  admission and U5's forms by stating a walker. Trigger: the row's first [OPT-NEG] form and main's exception to the
-  hold (R2).
+  admission and U5's forms by stating a walker. Trigger: the row's first [OPT-NEG] form and the OWNER's exception to
+  the hold, which main carries to the owner (Q-M2, D212 add. 1; r262 F81: not "main's exception").
 - U-e THE NOTE's U-2 (the resumable find): a second renderer row of `FF_V1`/`FF_MFIND` on a resumable frame (D190),
-  beside the one-shot text. Trigger: D197's timing run reporting.
-- U-f THE NOTE's U-3 (PRIMESYNC delegated): U6b. Trigger: [PRIME-SPAN]'s schedule (R1: after U6a's census reports).
+  beside the one-shot text. Trigger: D197's timing run reporting a WIN, plus the owner's go (r262 F81: a report alone,
+  either way, unlocks nothing; FF_MFIND stays an instrument until then).
+- U-f THE NOTE's U-3 (PRIMESYNC delegated): U6b. Trigger: [PRIME-SPAN]'s schedule (Q-M1: after U6a's census reports).
 - U-g k >= 2 (H4): the conjunction after a k = 1 hit; KS2 widened to `nterm > 1`. Trigger: U4's verdict.
 
 EDGE AND VMSTRIDE ARE NOT IN THIS DESIGN (r260 F57 (b); rev 1's "never" withdrawn). EDGE is bounded and counted
@@ -593,6 +800,14 @@ The note left the skip-or-step home OPEN under DIS-2 and wrote READING C's form 
   second kit selection table beside `fd_rows[]`' is PREVENTED only UNDER DIS-2 READING C" is MET, not superseded
   (r260 F58 (d)): the admission rows ARE rows of `fd_rows[]` (one table, one more slot); `fd_scope_rows[]` is KS2's
   scope table (a declared form of today's chain), not a selection table.
+- KEPT (r262 F64): plan_frame.md 3.0a's general form, "a frame renders a pick iff a renderer row exists" (the
+  renderable set), and its retirement of the asker fact (finder_history.md 2026-11-07: bit 15 "never reused"). Rev 2
+  had departed from it without naming the departure (`SF_WINDOW_STOP`); rev 3 narrows PAIR by the renderable set
+  through PAIR-r's own pick, so NO Departure is argued and no finder_history.md re-instatement row is written (only
+  U4's ordinary "PAIR-r ADDED" row). The new `fd_form` value is not a note-level departure: the note's KS1 row lists
+  today's picks and assigns no closed pick set.
+- STATED (r262 F77, ruled; main's deny rule of 2026-12-20, kit commit d3e03226d): U6b, a byte-moving delegation
+  refactor, answer- and speed-neutral by construction, carries no options row; its OFF arm is the two-tree arm A (H9).
 - NOT LEFT: no site outside the note's map is touched (STOP rule checked).
 
 ## Design answers H1-H10
@@ -604,13 +819,18 @@ The note left the skip-or-step home OPEN under DIS-2 and wrote READING C's form 
   `end_back`, `floor`; "The bound"); the render path: KS4 renderer rows and routed-only arms (Departures); a reverse
   one-set search stays an ADVANCE site with `reverse`; the walker: its own field, the kit's one name table. Unstated
   values: the walker is REFUSED on ADVANCE; the bound DECLINES at the finder row (the walk).
-- H3 (SP-1). Not at these units: the cap stays pcrec's (DIS-3). U2's first form at >= 32 is predicted not to fire it.
+- H3 (the cap's home; SP-1). The cap stays pcrec's, D211 DIS-3's ONE named constant (F76). SP-1 is NOT "the cap's
+  home" (r262 F80): it is the note's proposed row, one stop predicate for every state with an in-loop action (S3's
+  CHAIN->TABLE), and its text is owner-independent (what it deletes: "the 4 as a dispatch cost (whoever owns it,
+  DIS-3)"); carried PROPOSED, OPEN, NOT MET at these units. Its trigger is the note's: an admission proposal stating
+  more than 4 skip states on one machine (E's seed states: U2's census counts it), the 4 raised, or a measured cost of
+  the chain on a real cell. U2's first form at >= 32 is predicted not to fire it.
 - H4 (k >= 2). Not designed; shape recorded (U-g). Trigger: U4's verdict.
 - H5 (SP-2). Re-keyed at U4 only as far as U4's rows make text false: `"byte-class"` stays the caller-facing identity
   of "more than one member", a NOTED DEVIATION row proposed in the register (below); match_api.md's value text
   re-worded in U4's spec hunk (D80); the two PF method comments (`pf_comment_memchr`, `pf_comment_bcls`) read the kit's
   form from the class: that is SCAFFOLDING (an abi event under D207/D76, its own hunk at U4, separate from the fact
-  statements; Q-6).
+  statements; OUT of the hold by D212 add. 4).
 - H6 (kind and evidence). U1: refactor, byte identity. U6b: refactor, answer identity + (B) re-pin. U2-U5, U6c: CHOICE
   (D186), flipcand's VERDICT RULE verbatim (reducer below), scalar the bar, cards in the change (D176). Unknown-subject
   default: the walk (D169 addendum) except D1's one member.
@@ -622,9 +842,18 @@ The note left the skip-or-step home OPEN under DIS-2 and wrote READING C's form 
   neither is reached by U4 at any engine; both are REPORTED losses (R-53's D210 amendment), "no cell reached".
 - H9 (flags, stamps, abi). UNCHANGED: no flags-word bit. OFF-arm options rows (D144 item 4), each CLASSED by its own
   unit at landing (D195; F53): `stay-seed` (U2: caller-facing, seed states below 192 can be slower, [OPT-3-RUNEND]'s
-  2-6 byte runs priced a loss), `fd-scope-vmspan` (U3: caller-facing, memchr's call cost on short runs, the untimed
-  20-byte-line regime), `fd-pair` and `fd-v1` (U4: caller-facing, the spike's qs and js LOSSES), `fd-scope-stay` (U5:
-  as U3's), `fd-scope-prime` (U6c: internal unless V1-r fires by default). None for `S192`, U1 or U6b (each is today).
+  2-6 byte runs priced a loss), `fd-scope-vmspan` (U3: caller-facing, memchr's call cost on short runs, the
+  20-byte-line regime timed by U3's short cells), `fd-pair-r` and `fd-v1-r` (U4: caller-facing, the spike's qs and js
+  LOSSES), `fd-scope-stay` (U5:
+  as U3's), `fd-scope-prime` (U6c: CALLER-FACING where D1 fires by shape on reverse priming's forward sync, F78;
+  internal only if U6a's census finds that unreached). None for `S192` or U1 (each is today's bytes). U6b (r262 F77,
+  replacing rev 2's "each is today", which was FALSE for U6b: its PROGRAM bytes move on every primed artifact): U6b is
+  a delegation REFACTOR proven by answer identity and a (B) re-pin, not an optimization (D144 item 4 governs
+  optimizations); its OFF arm is the TWO-TREE arm A (U6b's base tree), as for R-51's delegations, which carried no
+  options row. SETTLED BY MAIN (2026-12-20; kit commit d3e03226d on lane/memfn-spans): memfn/CLAUDE.md's deny rule now
+  follows D195's caller-effect rule, "a byte-moving change that CAN BE SLOWER adds its own no-NAME row; an answer- and
+  speed-neutral change by construction gets a test-only OFF arm". U6b takes the two-tree OFF arm; if its timing leg
+  ever shows a slower cell, it gets a key then.
   READERS each new row owes in its unit's gate (r259 CHECKS-4, F53): tests/axes/memfn_arm.py `MEMFN_CLASS` (LOUD:
   red until classed), emit_sweep.py `IDENT_MEMFN` (silent; main's R3 plan row ties it to options.def), registry.md §6's
   memfn floor (axes_registry_check.sh; silent), tests/ci/cloud_axes_shards.tsv, tests/memfn/rows.tsv / pins/arms.tsv /
@@ -640,8 +869,11 @@ The note left the skip-or-step home OPEN under DIS-2 and wrote READING C's form 
 Each: kind, gate, plants (ids S-TBD from main; each with its NET), deny, register rows met, Linux legs.
 
 - U0 RM-5 (main; LANDED). Premise P2.
-- U1 RM-1, THE M2.1 DELEGATION (kit + pcrec, one landing; REFACTOR, BYTE-IDENTICAL, a mover is a STOP; r260: READY
-  once these text fixes are in, gated by the identity sweep re-run on the build).
+- U1 RM-1, THE M2.1 DELEGATION (kit + pcrec, one landing; REFACTOR, BYTE-IDENTICAL, a mover is a STOP). NOT CLEARED
+  (STATUS): r260 found it ready once F40-F46 were in; r262 found F76 (the cap's home, fixed here) U1-BLOCKING and did
+  not re-check F40-F42, F44-F46. Rev 3's lane verified each is in this text (the lane report's finding map gives each
+  its line); the owner's go re-attaches only when re-check r263 confirms F40-F46 and F76 (main, 2026-12-20). Gated by
+  the identity sweep re-run on the build.
   KIT: the `walker` field, its enum, name table and refusals (two homes, `site_check` after the vocabulary/handoff/
   `empty` checks; `wf_old_fields`) (`MF_SITE_ABI` 32, layout); KS2 as `fd_scope_rows[]` answering a slot SET, with
   `K-stay`; the ADMISSION column; rows `S192`, `S-step` APPENDED after PRES with `FD_SERVES_STAY` and `use_none`; a
@@ -649,7 +881,9 @@ Each: kind, gate, plants (ids S-TBD from main; each with its NET), deny, registe
   printed for STAY rows; the ask branch `fd_admit`; the STEP-define refusal; the MF_TRACE ASK record; reach_equal.py
   `--born` and its rows_check.py reader.
   PCREC: every ADVANCE builder states `walker`; `more` moves into `stay_advance`; `pick_skip_states(const DfaForm *,
-  ...)` asks in order; `PCREC_STAY_SKIP_CAP` as a `limits.def` row and its limits.md §3 spec hunk; `MFSTAY`; rc -1
+  ...)` asks in order; `PCREC_STAY_SKIP_CAP` as ONE named constant in emit_dfa.c labelled UNMEASURED, with its cited
+  LIMIT_ALLOWLIST entry in tests/registry/limits_check.sh (D211 DIS-3; NO limits.def row, NO spec hunk; F76); `MFSTAY`;
+  rc -1
   fails the compile; ONE `mf_rows` per machine; RIDE-ALONG (register row 52): `dfa_edge_stays` becomes an inline
   `pcrec_dstate_stays(const DState *d, int self, int cls)` beside `pcrec_scan_has` in src/core/internal.h (that point
   precedes `Dfa`'s definition, so the inline takes the state, not `const Dfa *`: a signature change at its three
@@ -674,7 +908,9 @@ Each: kind, gate, plants (ids S-TBD from main; each with its NET), deny, registe
   adv-stay-*, adv-edge-*, adv-vmspan* unchanged; run_codegen_tests.sh (the M2.10 "skip-ineligible" assertion);
   start_readers_check.py; finder_check.py with `STAY_ROWS` literals (totality per slot, as today); rows_check.py with
   S192/S-step witnesses and their ` phase=ask` counts; reach_equal.py `--born fd:S192,fd:S-step`; site_manifest row STAY
-  and run_deleg_sites.sh (C10); limits_check.sh and the `--list-limits` dump (the new row: a declared dumps mover);
+  and run_deleg_sites.sh (C10); limits_check.sh (its scan reaches the new constant through its LIMIT_ALLOWLIST entry,
+  arm 3a; the 3c vacuity check
+  sees the entry used); the `--list-limits` dump UNCHANGED (no new row: not a dumps mover);
   the anchored sabotage rows re-run: S01, S78 (`pick_skip_states`), S4130, S4252 (`dfa_form_derive`), S4063, S227
   (`emit_scan_loop`), S614 (`dir_fwd_skip`), S72 (`dir_rev_skip`), S615 (re-anchored if `.walker` lands on its
   initializer line); `m6read_check_sab_anchors.py`; the N2 witness (12 tables; `MFSTAY` `accepted` 6 / 5 / 5); G2:
@@ -694,7 +930,8 @@ Each: kind, gate, plants (ids S-TBD from main; each with its NET), deny, registe
   [ARV-10-ONE-DENY] (r260 F54). Row 52 CARRIED; row 33 NOT met (no arm added); row 37 (below); A-PLAN FIRES, NOT
   CARRIED; A-KIND/SP-4 NOT carried (DIS-5). No timing leg.
 - U2 E's ADMISSION (kit side of [FLIP-LOSSES] unit 6; CHOICE). `MF_WK_DFA_SEED` (`MF_SITE_ABI` 33, value) stated by
-  main's accessor; `K-stay` already admits DFA_SEED; row `S-seed` (>= 32) appended; deny `stay-seed`, classed at
+  main's accessor; `K-stay` already admits DFA_SEED; row `S-seed` (>= 32) INSERTED before `S-step` (F75); deny
+  `stay-seed`, classed at
   landing (H9). VERDICT: flipcand's E verdict (arm A main at its unit 6; arm B + E), one verdict. GATE: emit_sweep
   both bases BEFORE main's accessor (U2's kit half must be byte-identical then: no site states DFA_SEED); verdict
   PASS; `MFSTAY` counted over the flip population and the bench set: machines with `accepted > 4` (N5 predicts none at
@@ -703,87 +940,153 @@ Each: kind, gate, plants (ids S-TBD from main; each with its NET), deny, registe
   stay tables on `\w`-shaped and class sets; net emit_sweep, both bases, at U2's kit half); the threshold at 31 and at
   33 (net: a NEW G2 `DFA_SEED` family at counts 31/32/33, U2's G2 hunk; no corpus witness exists before main's
   accessor). (Rev 1's "S192's walker test dropped" is dropped: value-equal with S-seed, no net.)
-- U3 THE VM SPAN EXIT FORM (FU-1's VMSPAN event; [OPT-NEG]'s VM instance; lossread C4's F3; CHOICE). PROTOTYPED from
-  this text (spansdes3_evidence/proto/u3_proto.diff).
-  PCREC (CANNOT LAND WITHOUT IT; under D212 add. 1's hold: main takes the exception to the owner, R2, Q-6):
-  `vm_span_advance` states `n` = its `bound`, `end_back` 0 (with `s` = "subject", stated today) through `PcrecAdvance`
-  (new members `n`, `end_back`; `walker` from U1), and `pcrec_memfn_advance_site` copies them (hook `n`, site
-  `end_back`); the `--harness=adv-bound` bit and its lever wiring (memfn_sites.c, beside the other levers).
-  KIT: scope row `K-vmspan` with key `fd-scope-vmspan` (options.def row, caller-facing per H9); `kit_pos_exit` and
-  the ADVANCE branch of `find_facts`; `SF_REVERSE`; D1's `use_kind_form` and nofact `SF_REVERSE`; renderer row
-  `RB_ADV_LIBC` first in `ren_search[]` (`RB_ST_*` conjoined off ADVANCE); `adv_libc_arm` (uses `s`, `n` at define
-  and use, `cursor`, `more`, `peek`, `step` at use; serves STMT/SKIP/ADVANCE, forward, `end_back` 0|1,
-  `count_by_caller` 0, `span_hi` unbounded, stride 1; includes `<string.h>`, `libc` 1); the arm table's `slot` column
-  (slot 1, routed only); the `adv-bound` lever; `MF_SITE_ABI` 34 (MEANING, scoped). Counted spans and VMSTRIDE stay on
-  the walk. No new form row; `fd-d1`'s meaning unchanged (its cli.md/tuning.md text gains "and, on an admitted ADVANCE
-  site, the span's walk": D80).
-  PROTOTYPE RESULTS (all spansdes3_evidence/): `[^\n]*x --engine=vm`: the span loop renders
-  `if ((rx_span_cursor) < (lim_)) { memchr((subject) + (rx_span_cursor), 10, ...) ... }`; the corpus moves 20 rows at
-  the default engine and 96 at `--engine=vm` (N9), every one answer-identical; the spike cells reached: lar 1 site, pwd
-  5, both at the default engine (eq at `--engine=vm` only, 2); `--memfn=no-fd-scope-vmspan` is byte-identical to BASE
-  over the whole corpus.
-  GATE: verdict per H6 on lar and pwd (default engine, the sites above) and the short-line regimes (a 20-byte-line
-  synthetic; 512-byte chunks, generators committed with U3's job), arm A = `--memfn=no-fd-scope-vmspan`; emit_sweep of
-  the tip under the key vs the base (0 movers, the prototype's run; the dumps stream's declared new row); answer
-  identity over the corpus at `--engine=vm` and the default engine (the .rxt harness); the `adv-bound` lever run
-  (`pcrec-harness --harness=adv-bound` over the answer corpus at `--engine=vm`); G2's ADVANCE LIBC family against the
-  D27 forms oracle (memfn/tests/g2/forms_oracle: c = n + 1, end_back 0/1, borrow alphabets; register row 50 is MET if
-  G2 links the oracle as its reference: the kit's call); the reach instruments: the arm-reach counter, `MFROUTED`'s row,
-  reach_equal `--born arms:adv_libc` and the fd D1 ADVANCE decisions, rows.tsv's `RB_ADV_LIBC` and D1 ADVANCE
-  witnesses; H9's readers for `fd-scope-vmspan`.
-  PLANTS (each with its NET; r260 F38, MEASURE-5): D1 put back on `use_kind` (the VMSPAN movers vanish: emit_sweep; the
-  prototype's `PROTO_PLANT_D1_USE_KIND` shows it); `K-vmspan` dropped (the same; `PROTO_PLANT_SCOPE_OFF`); `K-vmspan`'s
-  walker term dropped (NO corpus net at U3: no DFA STAY or EDGE site states `n` before U5, so D1 declines by R1 on `n`:
-  net G2 only, whose ADVANCE family states `n` on every walker); `kit_pos_exit` returning STAY (D1 sees 255 members,
-  the movers vanish: emit_sweep; `PROTO_PLANT_EXIT_IS_STAY`); the routed-only slot dropped AND the arm's uses dropped
-  (G2's "ADVANCE-without-peek" restated at walker DFA_EDGE renders memchr: `PROTO_PLANT_ARM_WALKED`); the arm's
-  `peek` use dropped (G2's "ADVANCE-without-peek" at walker VM_SPAN renders: `PROTO_PLANT_ARM_NOUSES`); the per-scope
-  key not consulted (emit_sweep under the key moves: the deny sweep); the entry guard dropped, the miss written `n`
-  instead of `n - end_back`, `end_back` ignored, `n - end_back - c` computed before the guard (G2 ONLY: every compiled
-  VM span enters at c <= lim_ = n and states end_back 0, so no corpus artifact can tell; G2's c = n + 1 / end_back 1
-  family and the D27 oracle bind them; MEASURE-5); `n` = `lim_ + 1` (the `adv-bound` lever's ENTRY/EXIT test on
-  `[^\n]*x --engine=vm`). `SF_REVERSE` dropped from D1: UNBOUND until a reverse site enters slot FIND, filed at U6c.
+- U3 THE VM SPAN EXIT FORM (FU-1's VMSPAN event; [OPT-NEG]'s VM instance; lossread C4's F3; CHOICE). PROTOTYPED FROM
+  THE TEXT: r262's blinded builder built rev 2's U3 from its text alone (its review dir, u3_text.patch, NOTES.md);
+  rev 3's U3 text prototype is that build plus rev 3's U3 changes (the F62 admission), spansdes4_evidence/u3/.
+  PCREC (CANNOT LAND WITHOUT IT; OUT of the hold by D212 add. 4, "approved through u5"; not a build go):
+  `vm_span_advance` states, AT STRIDE 1 ONLY (OC-1), `n` = its `bound` and `end_back` 0 (with `s` = "subject", stated
+  today) through `PcrecAdvance` (new members `n`, `end_back`; `walker` from U1), and `pcrec_memfn_advance_site` copies
+  them (hook `n`, site `end_back`); the `--harness=adv-bound` bit and its lever wiring (memfn_sites.c, beside the other
+  levers); THE INCLUDE's WRITER (r262 F61), named, pcrec's: one line in `pcrec_emit_prologue` (emit_dfa.c), a fifth
+  `need_string_h` customer, `if (pcrec_memfn_art_includes(cx) & MF_INC_STRING_H) need_string_h = true;` (r262's
+  OC-13 line). It is valid on the VM path ONLY, because the VM writes its body BEFORE the prologue (emit_vm.c), so the
+  span form's art fact exists when the prologue decides; without it every VM artifact whose only memchr is the span
+  form FAILS pcrec's own assertion at art end ("the memfn kit's text calls <string.h> functions the prologue did not
+  include", memfn_sites.c `pcrec_memfn_art_end`; r262: 5 of 5 such patterns). On the DFA path the prologue precedes
+  every body and every stay ask, so this line cannot see a later art: U5 owes a different writer, named there.
+  KIT: scope row `K-vmspan` with key `fd-scope-vmspan` (options.def row, caller-facing per H9), its admission reading
+  the site's statement (no counter, none of `result_decl`/`on_miss`/`note`/`moved`: `fd_scope(s, def)`; fields.def's
+  `count`, `result_decl`, `on_miss` read at define where stated on ADVANCE; F62, KS2); `kit_pos_exit` and the ADVANCE
+  branch of `find_facts`; `SF_REVERSE`; D1's `use_kind_form` and nofact `SF_REVERSE`; renderer row `RB_ADV_LIBC`
+  first in `ren_search[]` (`RB_ST_*` conjoined off ADVANCE); the S-caller stream row's ADVANCE basis (F68);
+  `adv_libc_arm` (uses `s`, `n` at define and use, `cursor`, `more`, `peek`, `step` at use; serves STMT/SKIP/ADVANCE,
+  forward, `end_back` 0|1, `count_by_caller` 0, `span_hi` unbounded, stride 1; `count`, `result_decl`, `on_miss`,
+  `note`, `moved` served 0, a belt the admission makes unreachable; row bound `<string.h>`, `libc` 1, AND the ART facts
+  `art->includes |= MF_INC_STRING_H`, `mf_art_note_libc(art, "memchr")`, F61); the arm table's `slot` column (slot 1,
+  routed only); the `adv-bound` lever and `MF_INC_STDLIB_H` with its includes_c.def row (OC-4); `MF_SITE_ABI` 34
+  (MEANING, scoped: the bound, and the four hooks read at define where stated). The arm FOLDS the stated `end_back`
+  constant into its text (end_back 0: `(c) < (n)`, `(n) - (c)`, miss `(n)`; 1: `(c) + 1 < (n)`, `(n) - 1 - (c)`, miss
+  `(n) - 1`), every hook pasted parenthesized (r262 OC-2; the forms table's symbolic text is its meaning). Counted
+  spans and VMSTRIDE stay on the walk. No new form row; `fd-d1`'s meaning unchanged (its cli.md/tuning.md text gains
+  "and, on an admitted ADVANCE site, the span's walk": D80).
+  PROTOTYPE RESULTS (rev 3's U3 text prototype, spansdes4_evidence/u3/; every artifact compiled STANDALONE, r262 lesson
+  1): `[^\n]*x --engine=vm`: the span loop renders `if ((rx_span_cursor) < (lim_)) { const void *q_ =
+  memchr((subject) + (rx_span_cursor), 10, (lim_) - (rx_span_cursor)); ... }`; the corpus moves 20 rows at the default
+  engine and 96 at `--engine=vm` (N9, the same SET as r262's text prototype and the lane's list), 116 of 116
+  answer-identical to BASE and 116 of 116 compiling standalone (`gcc-16 -O1 -c`, no driver; BASE 116/116);
+  `--memfn=no-fd-scope-vmspan` is byte-identical to BASE over the whole corpus at the byte AND the utf8 base, every
+  stream (the dumps stream's one mover is the key's own `--list-axes` row); a VM span stating a counter walks (F62).
+  Rev 2's "the spike cells reached: lar 1 site, pwd 5" is the lane prototype's reach count (kept as such; the text
+  prototype's default-engine mover set is the same 20 rows).
+  GATE: verdict per H6 on lar and pwd (DEFAULT engine, the sites above) and on the SHORT-LINE regime (r262 F72: rev 2
+  named no pattern, and r262's five candidates `[^\n]*x`, `a[^\n]*b`, `[^\n]*\n`, `.*=.*`, `^.*$` all move at
+  `--engine=vm` only). Rev 3 names, each with its engine (spansdes4_evidence/u3/short_cells.out: BASE vs the text
+  prototype, one compile each): `(?m)^.*$` at the DEFAULT engine (REACHED: a default-engine mover, so G1's default
+  artifact has a short-regime cell) and `[^\n]*\n` at `--engine=vm` (a `--engine=vm` cell, named as such: not G1's
+  default artifact), each over the 20-byte-line synthetic and over 512-byte chunks (generators committed with U3's
+  job); a loss on either goes to the owner (V2) with `fd-scope-vmspan` restoring today; arm A =
+  `--memfn=no-fd-scope-vmspan`; emit_sweep of the tip under the key vs the base, BOTH bases (0 movers; the dumps
+  stream's declared new row); answer identity over the corpus at `--engine=vm` and the default engine (the .rxt
+  harness), and every mover artifact compiled STANDALONE (`gcc -c`, no driver, both engines: F61's net); the
+  `adv-bound` lever run (`pcrec-harness --harness=adv-bound` over the answer corpus at `--engine=vm`); G2's ADVANCE
+  LIBC family against the D27 forms oracle (memfn/tests/g2/forms_oracle: c = n + 1, end_back 0/1, borrow alphabets;
+  register row 50 is MET if G2 links the oracle as its reference: the kit's call); G2's NEW cases below; the reach
+  instruments: the arm-reach counter, `MFROUTED`'s row, reach_equal `--born arms:adv_libc` and the fd D1 ADVANCE
+  decisions, rows.tsv's `RB_ADV_LIBC` and D1 ADVANCE witnesses; H9's readers for `fd-scope-vmspan`, among them
+  tests/axes/memfn_arm.py `MEMFN_CLASS`'s `fd-scope-vmspan` row CLASSED as a DIFFER row with a floor and the witnesses
+  `[^\n]*x` (c-vm) and `(?>[^\n]*)x --features all` (c-default).
+  PLANTS, EACH WITH A NET THAT CAN FAIL (r262 F69, lesson 4: a plant whose net judges ANSWERS is run once against that
+  net's population before it is booked):
+  (1) D1 put back on `use_kind`; (2) `K-vmspan` dropped; (3) `kit_pos_exit` returning STAY. Each returns BASE bytes,
+  so "the tip under the key vs the base, 0 movers" stays GREEN under it (F69 (d)): their NET is `MEMFN_CLASS`'s
+  `fd-scope-vmspan` DIFFER row (memfn_arm.py: the default arm must DIFFER from the deny arm on its witnesses
+  `[^\n]*x` c-vm and `(?>[^\n]*)x --features all` c-default, and on at least its floor of rows), which goes RED
+  under each (r262 ran them: the movers vanish).
+  (4) `K-vmspan`'s walker term dropped: no corpus net (no DFA STAY or EDGE site states `n` before U5) and G2 judges
+  answers, which the route move keeps (F69 (a)). Its NET is a TWO-SIDED G2 PIN in the shape G2 already uses for
+  ofsskip's scope (g2_gen.c's "EXACTLY 0 while the scope stands", pinned by run_g2.sh): "G2 sites `adv_libc` renders
+  whose `walker` is not VM_SPAN: EXACTLY 0 at U3" (U5 widens it to forward DFA_STAY).
+  (5) the routed-only slot dropped AND the arm's uses dropped; (6) the arm's `peek` use dropped. G2's existing
+  "ADVANCE-without-peek" NCASE has STAY {'a'} (a 255-byte EXIT) and never reaches a one-byte form (F69 (b)): their NET
+  is TWO NEW G2 refusal cases, the complement of one byte with `n` stated and no `peek`, at walker DFA_EDGE (REFUSED
+  naming `peek` unplanted; (5) renders `adv_libc`) and at walker VM_SPAN (REFUSED naming `peek` through D1's routed
+  pick; (6) renders `adv_libc`): r262 ran both, loud.
+  (7) the per-scope key not consulted: the deny sweep moves (the tip under the key vs the base).
+  (8) the entry guard dropped; (9) the miss written `n` instead of `n - end_back`; (10) `end_back` ignored. These MOVE
+  corpus bytes but no corpus ANSWER can tell (every compiled VM span enters at c <= lim_ = n and states end_back 0):
+  NET G2's c = n + 1 / end_back 1 family and the D27 oracle (rev 2 said "no corpus artifact can tell": the bytes do
+  move, the answers do not; r262 F69).
+  (11) "`n - end_back - c` computed before the guard": DROPPED, an EQUIVALENT MUTANT (the wrapped length is read only
+  inside the guard: r262 ran 1,792 cases under ASan, 0 bad; F69 (c)).
+  (12) `n` = `lim_ + 1` (pcrec): the `adv-bound` lever's ENTRY/EXIT test on `[^\n]*x --engine=vm` (aborts; r262 ran it).
+  (13) the art facts dropped from `adv_libc_arm` (F61): no include is written and the stamp reads "none", so the
+  STANDALONE compile of the movers FAILS (rev 2's lane prototype IS this plant: 56 of 116 movers fail; the
+  standalone-compile gate is its net); (13b) pcrec's include line dropped, the facts kept: pcrec's art-end assertion
+  fails the compile of `[^\n]*` at `--engine=vm` (r262's builder hit it on 5 of 5 such patterns).
+  (14) `K-vmspan`'s hook test dropped (F62): G2's new counted-VM-span cases REFUSE (spansdes4_evidence/u3/f62_unit.out).
+  `SF_REVERSE` dropped from D1: UNBOUND until a reverse site enters slot FIND, filed at U6c.
   Sabotage rows touching the site: S680 (`vm_span_advance`'s `.span =` line, re-anchored), S706/S707/S710 (the lazy
   cap), S684 (VMSTRIDE's pinned render must not move). REGISTER: row 47 (a meaning step: not a layout event; NOT
   met); row 13 ([VMREC]) NOT CARRIED (U3's hunk states facts on the VMSPAN site, FU-1's widening, not [VMREC]'s
   representation); A-SKIP's [OPT-NEG] trigger FIRES: "the area's next step is NOT carryable yet: its prerequisites
   P-b and [VMREC] step (b) are unmet"; H-ABI/H-COUNTS FIRE (program bytes, (B) re-pin).
-- U4 THE REGIME ROWS ([MEMFN-REGIME]'s first instance; CONDITIONAL on Q-1; CHOICE). `PAIR-r` and `V1-r` before `R7w`;
-  PAIR narrowed (`SF_WINDOW_STOP`, nofact `SF_REVERSE`) in the same change, BEFORE its E-stmt renderers; the
-  `SF_STOP_SPARSE` fact in `mass_facts`; `kit_pos_cube`; renderer rows `RB_ADV_PAIR`, `RB_ADV_V1`, `RB_ST_PAIR` (the
-  E-stmt pair for FIND sites) and their routed-only arms `adv_pair_arm`, `adv_v1_arm`, `find_pair_arm`; V1's support
-  row + its stream_support.tsv pin; the word-test writer generalised from vrun.c's `mfind_mask` (byte-identity under
-  `--memfn-lever=mfind`); denies `fd-pair`, `fd-v1` (classed at landing). The two rows sit before `R7w`, BEFORE the
-  PRES and STAY rows, so `mf_class.pres_row`/`pres_led` indices SHIFT: an `MF_CLASS_V` step by precedent (memfn.h's
-  steps 6, 7, 8, 10: "R3a, R3b and R4 left the listing ahead of the PRES rows, so pres_row/pres_led's indices moved"),
-  booked in Q-5, and the listing's STAY-row indices shift too. `pres_row` readers re-pinned in the change (grep of
-  `pres_row|pres_led`, r260 F39): src/gen/memfn_sites.c, memfn/tests/g2/g2_pres_gen.c, g2_pres.h, g2_pctx_gen.c
-  (R-55 LC-1b's family), tests/mech/sabotages/S1122_pres-p0-pred-false.sh, memfn/src/finder.c's own readers; the
-  `mf_finder_rows` readers (d27_frame.c, arm_fixtures.c, g2_win_gen.c) re-pinned for the listing. H5's spec hunk and,
-  SEPARATELY, its PF comment hunk (scaffolding: an abi event under D207/D76, its readers by grep).
-  CELLS (r260 F48), per cell the engine and the site that carries a U4 row: at U4 the admitted ADVANCE scope is
-  `K-vmspan` only, so U4 reaches a cell only through an uncounted stride-1 VM span: qs at `--engine=vm` (`"[^"\n]*"`'s
-  span, EXIT {",\n}: PAIR-r), slp at `--engine=vm` (4 spans), at at `--engine=vm` (2), plus the composer FIND sites
-  with a two-member stop (`find_pair_arm`). At the DEFAULT engine qs, slp and at are forward DFA STAY sites (U5's),
-  hb is an EDGE site and counted at `--engine=vm`, qd and js have no kit site. So U4's verdict cells are the
-  `--engine=vm` compiles of qs, slp, at (named as such: G1's default artifact is NOT what they time) and every cell
-  reached by nothing is reported "NO CELL REACHED", an outcome of its own, distinct from the reducer's V4 STOP; U4's
-  default-artifact effect waits for U5's admission (its trigger) or an EDGE counted form. js stays the walk (three
-  members).
-  GATE: verdict per H6 on the reached cells, with and without `--analysis` per Q-1; the window reply comparison (arm
-  identity, F29); G2's two-member, cube and not-in-one families against the D27 oracle; H9's readers; reach
-  `--born` for the new arms and rows.
-  PLANTS (r260 F51, MEASURE-12): the regime condition dropped (rows fire by shape: emit_sweep moves at `--engine=vm` on
-  `"[^"\n]*"`, the base-compilable witness); the sign polarity inverted (G2's cube family; no uncounted stride-1 sign
-  span exists in the corpus, G2 only); V1's ctzll/clzll swapped by direction (no reverse site is admitted before U6c:
-  G2 only); PAIR's lower-frontier rule `<=`/`<` swapped (G2's two-member family); `SF_WINDOW_STOP` dropped from PAIR
-  (composer two-member FIND sites decide PAIR by shape under no regime: emit_sweep on the default compile); a
-  threshold read from the uniform mass (a NONE compile fires: witness `-e utf8` with a PAIR-eligible VM span and no
-  `--analysis`, `MF_TRACE`'s row count; confirmed at the U4 tip). REGISTER: rows 31/32 NOT met (no row reads
-  `cand_ppm_*`; the regime fact reads the handed rates through `kit_mass`, row 31's WHERE); H-SITES NOT met (no new
-  site); H5's noted-deviation row PROPOSED (register); [MEMFN-PAIRSTOP] (below).
-- U5 THE STAY EXIT FORM (FU-1's STAY event; DIS-6's trigger; DEFERRED). PCREC (under the hold, as U3's: Q-6): forward
-  `stay_advance` states `s`, `n` = `subject_length` and `end_back` per the view TOGETHER (the scoped meaning). KIT:
+- U4 THE REGIME ROWS ([MEMFN-REGIME]'s first instance; a caller-named regime only, D186 add. 3; CHOICE). `PAIR-r` and
+  `V1-r` before `R7w`;
+  the NEW `fd_form` value `FF_PAIR_SHOT` (PAIR-r's pick and renderer key: `ff_name`, `wf_wsearch` -> PAIR,
+  `wf_support`; F64) in the same change as the pair renderers, so PAIR is narrowed by the renderable set and the PAIR
+  row is UNCHANGED; the `SF_STOP_SPARSE` fact in `mass_facts(q, rate, X)`, BOTH branches of `fd_find` (F63);
+  `kit_pos_cube`; renderer rows `RB_ADV_PAIR`, `RB_ADV_V1`, `RB_ST_PAIR` (the E-stmt pair for FIND sites; the two pair
+  rows keyed `FF_PAIR_SHOT`) and their routed-only arms `adv_pair_arm`, `adv_v1_arm`, `find_pair_arm` (each recording
+  its art facts, F61); the V1 and PAIR_SHOT support rows + their stream_support.tsv pins (F68); the SWAR word-mask
+  writer generalised from vrun.c's `mfind_mask` (byte identity under `pcrec-harness --harness=mfind`, all three
+  `mfind-*` hashes; F67); denies `fd-pair-r`, `fd-v1-r` (classed at landing; F83). The two rows sit before `R7w`,
+  BEFORE the PRES and STAY rows, so `mf_class.pres_row`/`pres_led` indices SHIFT: an `MF_CLASS_V` step by precedent
+  (memfn.h's steps 6, 7, 8, 10: "R3a, R3b and R4 left the listing ahead of the PRES rows, so pres_row/pres_led's
+  indices moved"), booked in Q-5, and the listing's STAY-row indices shift too. `pres_row` readers re-pinned in the
+  change (grep of `pres_row|pres_led`, r260 F39): src/gen/memfn_sites.c, memfn/tests/g2/g2_pres_gen.c, g2_pres.h,
+  g2_pctx_gen.c (R-55 LC-1b's family), tests/mech/sabotages/S1122_pres-p0-pred-false.sh, memfn/src/finder.c's own
+  readers; the `mf_finder_rows` readers (d27_frame.c, arm_fixtures.c, g2_win_gen.c) re-pinned for the listing. H5's
+  spec hunk and, SEPARATELY, its PF comment hunk (scaffolding: an abi event under D207/D76, its readers by grep).
+  finder_history.md logs PAIR-r, V1-r and the new value (F64).
+  CELLS (r260 F48; r262 F71), per cell the engine, the site and its X: at U4 the admitted ADVANCE scope is `K-vmspan`
+  only, so U4 reaches a cell only through an uncounted stride-1 VM span whose X PAIR-r (|X| 2) or V1-r (a one-bit
+  cube, or the complement of one byte) admits. qs at `--engine=vm` (`"[^"\n]*"`'s span, X = EXIT {",\n}: PAIR-r) is
+  REACHED and is U4's ONE timed cell. slp at `--engine=vm`: NO CELL REACHED (its spans' STAY is `\s`, X = EXIT is 250
+  bytes: neither row holds). at at `--engine=vm`: NO CELL REACHED (X = {9-13, 32}, 6 bytes, not a cube). The composer
+  FIND sites with a two-member stop (`find_pair_arm`): no bench cell is named for them, reported as such. At the
+  DEFAULT engine qs, slp and at are forward DFA STAY sites (U5's), hb is an EDGE site and counted at `--engine=vm`, qd
+  and js have no kit site. So U4's verdict is the `--engine=vm` compile of qs (named as such: G1's default artifact is
+  NOT what it times), the SHORT regime has NO U4 cell, and every cell reached by nothing (slp, at, hb, qd) is reported
+  "NO CELL REACHED", an outcome of its own, distinct from the reducer's V4 STOP; U4's default-artifact effect waits for
+  U5's admission (its trigger) or an EDGE counted form. js stays the walk (three members).
+  GATE: verdict per H6 on qs, with `--analysis` (the only arm in which the rows fire, D186 add. 3) and without it (must
+  equal BASE: the blind walk); the NARROWING sweep (the tip against the tip with
+  the U4 rows removed, the whole corpus, every stream: 0 movers on every row PAIR decides today) with its HAZARD
+  control (the pair rows keyed `FF_PAIR`: must MOVE) and its REACH control (PAIR never holds: must move the rows PAIR
+  decides, r262: 143); PAIR-r's REACH witness and its `PAIR_NEVER`-shaped control (F63, "THE REGIME FACT"); the window
+  reply comparison and Table E's row unchanged with and without `--analysis` (F66's check); G2's two-member, cube and
+  not-in-one families against the D27 oracle; H9's readers; reach `--born` for the new arms and rows.
+  PLANTS (r260 F51, MEASURE-12; r262 F74): the regime condition dropped (rows fire by shape: emit_sweep moves at
+  `--engine=vm` on `"[^"\n]*"`, the base-compilable witness); the sign polarity inverted (G2's cube family; no
+  uncounted stride-1 sign span exists in the corpus, G2 only); V1's ctzll/clzll swapped by direction (no reverse site
+  is admitted before U6c: G2 only); PAIR's lower-frontier rule `<=`/`<` swapped (G2's two-member family); a pair
+  renderer row keyed `FF_PAIR` instead of `FF_PAIR_SHOT` (composer two-member FIND sites decide PAIR by shape under no
+  regime: the narrowing sweep MOVES, the default compile; rev 3's hazard control, spansdes4_evidence/u4/); a threshold
+  read from the uniform mass (a NONE compile fires): its WITNESS is BYTE mode, `--engine=vm`, no `--analysis`, on
+  `"[^"\n]*"` (or the corpus's `[^@ ]+@x`), read by `MF_TRACE`'s PAIR-r row count (0 unplanted, > 0 planted); rev 2's
+  `-e utf8` witness does not exist (no `-e utf8` stride-1 span has a two-byte EXIT) and its "confirmed at the U4 tip"
+  is withdrawn. REGISTER: rows 31/32 NOT met (no row reads `cand_ppm_*`; the regime fact reads the handed rates through
+  `kit_mass`, row 31's WHERE); H-SITES NOT met (no new site); H5's noted-deviation row PROPOSED (register);
+  [MEMFN-PAIRSTOP] (below).
+- U5 THE STAY EXIT FORM (FU-1's STAY event; DIS-6's trigger; DEFERRED). PCREC (OUT of the hold by D212 add. 4, as
+  U3's): forward
+  `stay_advance` states `s`, `n` = `subject_length` and `end_back` per the view TOGETHER (the scoped meaning); AND THE
+  INCLUDE's WRITER ON THE DFA PATH (r262 F61): U3's prologue line cannot serve here (the DFA prologue precedes every
+  body and every stay ask, emit_dfa.c), so U5 uses the general writer that already exists, the finishing pass's
+  target-headers mark (memfn_targets.c `pcrec_memfn_target_headers`, which writes every `mf_includes` fact not
+  already ahead of it, after the last emit, on every target), and re-states `pcrec_memfn_art_end`'s assertion as "the
+  mark or the prologue wrote it". It is pcrec's code, inside D212 add. 4's exception (main confirms the writer, Q-12;
+  booked here so no builder chooses it). KIT:
   scope row `K-stayfwd` with key `fd-scope-stay`; D1 then picks LIBC on |EXIT| 1 (and U4's rows on |EXIT| 2/cube where
   a regime is stated). The site is in slot STAY (the admission, at the ask) AND slot FIND (the form, at the define):
   `fd_scope`'s slot SET. DIS-6 reading C: `mf_class.reads_member` (an `MF_CLASS_V` step), and `emit_machine_tables`
@@ -792,7 +1095,7 @@ Each: kind, gate, plants (ids S-TBD from main; each with its NET), deny, registe
   c = n); no bench cell is named yet. The `adv-bound` plant `end_back` 0 on a view site binds here (N8). READERS of a
   dropped table (the note's DIS-6 list): run_codegen_tests.sh's stay-table assertions, run_thread_tests.sh TS-2,
   run_bench.sh THROUGHPUT (e), site_manifest STAY, the mech `mlinediff` arm, the adv-stay-* pins.
-- U6 THE PRIMING WALK ([PRIME-SPAN]; `prime-span-in-unit`; R-51's two loops). THREE STEPS, in order (R1):
+- U6 THE PRIMING WALK ([PRIME-SPAN]; `prime-span-in-unit`; R-51's two loops). THREE STEPS, in order (Q-M1):
   - U6a THE CENSUS (pcrec's, main's lane; FIRST; its report is U6's GATE: no wiring builds before it REPORTS). (1)
     THE GENERAL CASE: which walks step a run of one byte class, and which this design covers: the forward and
     reverse/landing DFA scans (STAY sites: U1 admission; forward forms U5; reverse and landmark: none, H7); the VM's
@@ -803,7 +1106,10 @@ Each: kind, gate, plants (ids S-TBD from main; each with its NET), deny, registe
     spellings, per artifact), and the run lengths real subjects reach in the sync scan and the row walk (an
     instrumented artifact; Linux, on the bench capability subjects, a job), with the N4 subject's generator committed.
     Instruments committed; populations counted by script (K35).
-  - U6b THE DELEGATION (a BYTE-MOVING REFACTOR: answer identity + (B) re-pin). The PRIMESYNC builder delegates both sync
+  - U6b THE DELEGATION (a BYTE-MOVING REFACTOR: answer identity + (B) re-pin; NO options row: its OFF arm is the
+    TWO-TREE arm A, U6b's base tree, under memfn/CLAUDE.md's deny rule as settled by main 2026-12-20, kit commit
+    d3e03226d: "an answer- and speed-neutral change by construction gets a test-only OFF arm"; if its timing leg ever
+    shows a slower cell, it gets a key then; r262 F77, H9). The PRIMESYNC builder delegates both sync
     loops through `pcrec_memfn_advance_site` (walker PRIME, `MF_SITE_ABI` step; NO bound hooks yet: no form reads them
     before U6c, and the scoped meaning keeps `more` the range); no scope row admits PRIME until U6c, so the kit renders
     `generic`'s `while ((more) && (member)) {\n step;\n}` in place of today's one-line loop: PROGRAM bytes move on every
@@ -818,25 +1124,38 @@ Each: kind, gate, plants (ids S-TBD from main; each with its NET), deny, registe
     answer hash vs base): (a) the bound dropped on the delegated FORWARD priming's reverse sync (reads below `low`):
     answer-equivalent on every witness (reading below `low` is in-bounds and row-irrelevant), so its NET is
     AddressSanitizer with EXACT-SIZE heap subjects (`make asan`'s generated-code axis over product_walk.rxt with
-    unpadded subjects; the forward case only, at low == 0), named as the plant's only net; (b) STAY/EXIT swapped
-    (caught on all four); (c) the direction reversed: routed to `(?<=[0-9]{2}|[a-z]x)!` (the one two-class pattern
-    that catches it); (d) PINNED by polarity: `low + 1` forward and `high - 1` reverse (the caught polarity per
-    direction: "+1 forward, -1 reverse"). The anchored rows S4031, S4466, S4091, S4092, S4463, S4464/S4465: re-run,
+    unpadded subjects; the forward case only, at low == 0), named as the plant's only net: EXACT under ASan only (r262
+    MEASURE: 5 fail under ASan, 0 without, product_walk.rxt through the real harness); (b) STAY/EXIT swapped (caught
+    on all four patterns; r262 MEASURE: 23 failing cases); (c) the direction reversed: routed to
+    `(?<=[0-9]{2}|[a-z]x)!`, "the one two-class pattern that catches it" holding for r260's plant SHAPE only (r262
+    MEASURE's own direction-reversed plant fails on three patterns); (d) PINNED by polarity: `low + 1` forward and
+    `high - 1` reverse (the caught polarity per direction: "+1 forward, -1 reverse"), where "off by one" means the
+    BOUND'S DEFINITION moves (`low`/`high` as the delegated loop's bound), not a loop-test-only edit, which this net
+    does not catch (r262 F31 nits). The anchored rows S4031, S4466, S4091, S4092, S4463, S4464/S4465: re-run,
     re-anchored where U6b moves their text. (`floor` = `low` off by one is NOT a U6b plant: nothing reads `floor` at
     U6b; it moves to U6c.)
-  - U6c THE CHOICE: PCREC states the bound (forward priming's reverse sync: `s`, `floor` = `low`; reverse priming's
+  - U6c THE CHOICE: PCREC (HELD: D212 add. 4 does not cover U6c's pcrec bound statement; main takes it to the
+    owner) states the bound (forward priming's reverse sync: `s`, `floor` = `low`; reverse priming's
     forward sync: `s`, `n` = `high`, `end_back` 0); scope row `K-prime` (key `fd-scope-prime`) admits walker PRIME to
-    slot FIND both directions; the reverse rows USE `floor` on ADVANCE (fields.def's `floor` doc amended, F28);
-    `V1-r`'s not-in-one form then serves forward priming's reverse sync where STAY is one byte AND a regime is stated
-    (no PRIME-specific row). By default (Q-1 leaning B) it does not fire, and N4 says the kit's part is 14 % of the
-    loss: the rest is pcrec's row walk (Q-3). PLANTS here: `SF_REVERSE` dropped from D1 and PAIR-r (a reverse PRIME
-    site with a two-byte EXIT decides PAIR: the F29 witness shape, G2's reverse PRIME family); `floor` off by one (the
+    slot FIND both directions; the reverse rows USE `floor` on ADVANCE (fields.def's `floor` doc amended, F28).
+    TWO forms then fire, not one (r262 F78; rev 2's "U6c via V1-r only" was FALSE): (i) D1 BY SHAPE, on the DEFAULT
+    compile: reverse priming's FORWARD sync states `s`, `n` = `high` (D1's ADVANCE uses) and no `SF_REVERSE` (it is a
+    forward scan, emit_dfa.c), so where its sync set's EXIT is one byte D1 decides LIBC (`memchr` over [c, high)) with
+    no regime; its reach is SUSPECTED until U6a's census counts the reverse-primed artifacts whose forward sync has a
+    one-byte EXIT (the census's own row, added here); (ii) `V1-r`'s not-in-one form on forward priming's REVERSE sync
+    where STAY is one byte AND a regime is stated (no PRIME-specific row). So `fd-scope-prime` turns off D1, PAIR-r and
+    V1-r on PRIME sites, and its class is CALLER-FACING when (i) reaches (a byte-moving default), INTERNAL only if U6a's
+    census finds (i) unreached (H9). By default (D186 add. 3) (ii) does not fire, and N4 says the kit's part is 14 %
+    of the loss: the rest is pcrec's row walk (Q-3). U6c stays NOT READY (r262). PLANTS here: `SF_REVERSE` dropped from
+    D1 and PAIR-r (a reverse PRIME
+    site with a one- or two-byte EXIT decides D1 or PAIR-r: a forward form on a reverse site, G2's reverse PRIME family;
+    the real reverse hazard r262 F65 named, which replaces rev 2's unreachable PAIR witness); `floor` off by one (the
     `adv-bound` lever on `(?<!x{300})c+` under `--analysis`). CONDITIONAL on U4.
 - U7 SIMD-LAYER FORMS (optional, last; D210). vany.c's `mf_kernel_find_any` as the SIMD form of PAIR under
   `-fmemfn-simd`; reported against pcrec's scalar artifact only; it ROUTES vany.c, so register row 51 is MET and closes
   with it, and [MEMFN-PAIRSIMD] closes with its scalar-beating measurement. Register row 44 is MET here (the first
   SIMD-layer form that changes a spelling table).
-- NOT SCHEDULED: [OPT-3-RUNEND] (a); the pcrec rows Q-2 and Q-4 (HELD, R2); EDGE's scope row (a counted form).
+- NOT SCHEDULED: [OPT-3-RUNEND] (a); the pcrec rows Q-2 and Q-4 (HELD, Q-M2); EDGE's scope row (a counted form).
 
 FOLD / SUPERSEDE (R-53 asks; closing rows is main's): [MEMFN-PAIRSTOP]: its charter ("ANY TWO-BYTE SET AT ANY WINDOW
 POSITION", priced in the stop choice) is MET by PAIR at window sites (finder.c "any two bytes"); its open half is
@@ -857,12 +1176,12 @@ D176's PRICING (the Q1/Q3 cards, [MEASURE-SET]), independent of U4. [MEMFN-PAIRS
 | 8 | NOT MET (no public bit) | none | NOT met |
 | 21 | CONDITIONAL on U-2 | none | NOT met (U-e's trigger) |
 | 31/32 | corrected first if a k = 1 form reads `cand_ppm_*` | U4 | NOT met: `SF_STOP_SPARSE` reads the handed rates through `kit_mass` (row 31's WHERE, `mass_facts`), never `cand_ppm_*` |
-| 49 | NOT CARRIED (a new entry id) | U3, U4 (cards) | MET at U3/U4: the cards add NEW `entries[]` ids and an ADVANCE shape to formhash.c (r260 F49): the row's event is a new entry; carried as its own card ver (Measurement plan) |
+| 49 | NOT CARRIED (a new entry id) | none | NOT CARRIED, NOT MET (r262 F79; rev 2's "MET" contradicted the register): the row's event is "a measured library-size or link cost" (architecture.md's register), and a new `entries[]` id or an ADVANCE shape in formhash.c (U3/U4's cards, r260 F49) measures no size or link cost. The cards are carried under their own card ver (Measurement plan), not as this row's event |
 | 50 | met by a new G2 reference or re-link | U3 (the D27 forms oracle) | MET where G2 links memfn/tests/g2/forms_oracle as its reference: the kit's call |
 | 51 | met by routing vany.c | U7 | MET and closed at U7 |
-| SP-1 (the note's proposed row: the cap's home) | H3's | none | NOT proposed at these units (DIS-3 keeps the cap pcrec's) |
+| SP-1 (the note's proposed row: one stop predicate for every state with an in-loop action) | open | none | PROPOSED, OPEN, NOT MET at these units (r262 F80: rev 2 mislabelled it "the cap's home" and withdrew it with no Departure); trigger the note's (H3); the cap's home is DIS-3's, independent of it |
 | SP-2 (the note's proposed row: "byte-class" re-keyed) | H5's | U4 | H5 takes SP-2's alternative: a NOTED DEVIATION row is PROPOSED here, WHERE: match_api.md's `byte-class` value and pcrec's PF stamp; retiring trigger: the next caller-facing stamp revision ([FLAG-DEMOTE]'s successor row or a D195 class change) |
-| SP-3 (the note's proposed row: k >= 2) | H4's | none | NOT proposed (U-g) |
+| SP-3 (the note's proposed row: one find describer for set terms, S10/S11: a k-term form goes through ONE existing describer, never a fourth) | open | none | PROPOSED, OPEN, NOT MET at these units (r262 F80: rev 2 called it "k >= 2" and withdrew it with no Departure); its event is R-53 k >= 2's (or [CAND-SPAN]'s) first product form (U-g) |
 | roadmap A-SKIP | per trigger; next step not carryable | U3 ([OPT-NEG] fires), U5 | FIRES; NOT CARRIED (P-b, [VMREC] (b) unmet) |
 | roadmap A-PLAN | FIRES; C NOT CARRIED | U1 | NOT CARRIED |
 | roadmap A-KIND, SP-4 | not carried under DIS-5 | none | NOT carried |
@@ -876,12 +1195,23 @@ D176's PRICING (the Q1/Q3 cards, [MEASURE-SET]), independent of U4. [MEMFN-PAIRS
 THE RULE: flipcand_design.md's VERDICT RULE table, verbatim (THE STATISTIC: five runs, MED = x[2], IQR = x[3] - x[1];
 CELL OUTCOME 1-4 with the A/A pair and the single re-run; REGIME VERDICT; V1-V4). Its reducer is prototyped and
 drilled: spansdes2_evidence/linux/verdict_reduce.py (r260 MEASURE: rule logic faithful on 20 constructed outcomes).
-ITS INPUT CHECKS, added by the first timed unit's lane with a drill row each (r260 F50): REJECT a cell whose run count
-disagrees with its `metric` (5 for cycles:u, 1 for instructions:u); REJECT an empty runs.tsv (no "V4 STOP" from a job
-that wrote nothing); REJECT a round 2 missing any of A, A2, B (a named error, no traceback); a MANDATORY answer-log
-argument whose RED is part of the verdict line; and NO CELL REACHED (an empty emit diff for a cell the unit names) is
-its own outcome line, never V4. The reducer prints round 1 whenever round 2 is used, and lists every instructions:u
-ratio above 1.000 (flipcand).
+THE REDUCER CONTRACT (r262 F73: rev 2's said three different run counts for instructions:u, named a nonexistent import
+and accepted an ignored `--answers`). ONE run count: every (cell, arm) gets FIVE `perf stat -e cycles:u,instructions:u`
+runs, and each run yields TWO rows, one per metric (`metric` = `cycles` and `instructions`), so the reducer keys a cell
+by (cell, metric): five values per (cell, metric, arm). The verdict reads the `cycles` rows (the VERDICT RULE); the
+`instructions` rows are the population's second metric (MED of five, every ratio above 1.000 listed, flipcand). The
+reducer's own header ("`instructions` (a population cell: one run)") is CHANGED to that by the first timed lane, and
+its run-count check becomes "5 per (cell, metric, arm)". The A/A re-run is decided by the reducer's EXISTING
+function `cell_outcome(r1, r2)` (spansdes2_evidence/linux/verdict_reduce.py; it returns `RERUN` where rule 1 owes a
+round 2), IMPORTED by the job; the module today calls `main()` at import, so the first timed lane adds an
+`if __name__ == "__main__":` guard (there is no `rule1`). `--answers` is MANDATORY and READ: a RED answer log is part
+of the verdict line. ITS INPUT CHECKS (r260 F50), each with a DRILL ROW the first timed lane runs on constructed
+runs.tsv files: (d1) a (cell, metric, arm) with 4 or 6 runs: REJECTED, named; (d2) an empty runs.tsv: REJECTED (no "V4
+STOP" from a job that wrote nothing); (d3) a round 2 missing any of A, A2, B: a named error, no traceback; (d4) an
+answers log with one RED line: the verdict line carries RED; (d5) an EMPTY emit diff for a cell the unit names: the
+outcome line NO CELL REACHED, never V4 and never "V3 PASS" (r262 MEASURE drilled rev 2's reducer printing V3 PASS
+there); (d6) round 1 is printed whenever round 2 is used. The checks are the first timed lane's to build; the
+CONTRACT is this text's.
 
 THE JOB (each timed unit's build lane writes the job file; main queues; `NNN` is main's number). It is a REWRITE, not
 spanspike's `150-kit-spanspike-timing` with changes (r260 F49); what it adds over the spike's job.py:
@@ -889,9 +1219,9 @@ spanspike's `150-kit-spanspike-timing` with changes (r260 F49); what it adds ove
 | item | the spike's job | this job |
 |---|---|---|
 | arms | `xform.py` over committed `src/*.c` | each cell's PATTERN compiled per arm by the unit's binary: `build/pcrec -p rx --features all [--engine=E] [--memfn=no-KEY] -o $OUT/<cell>.<arm>.c --pattern P`, the engine E PER CELL from its row (U3: default; U4: `--engine=vm`) |
-| runs | 3 reps x 50 ms, one `perf stat` per (cell, arm) | five `perf stat -e cycles:u,instructions:u` runs per (cell, arm), `taskset -c 7`, ROUND-ROBIN across arms per run index (A, A2, B, A, A2, B, ...; the spike's drift rule) |
+| runs | 3 reps x 50 ms, one `perf stat` per (cell, arm) | five `perf stat -e cycles:u,instructions:u` runs per (cell, arm), `taskset -c 7`, ROUND-ROBIN across arms per run index (A, A2, B, A, A2, B, ...; the spike's drift rule); each run writes one row per metric (F73) |
 | value | wide TSV `cells_<machine>.tsv` | `runs.tsv` (round, cell, regime, metric, arm, run, value[, layer]), value PER PASS, `passes` calibrated ONCE per cell on arm A and FIXED across arms |
-| A/A re-run | none | NOT decided in the job: the job writes round 1, the REDUCER (imported, `verdict_reduce.rule1(...)`) names the cells owed a round 2, the job runs them; one implementation of rule 1 |
+| A/A re-run | none | NOT decided in the job: the job writes round 1, the REDUCER (imported: `verdict_reduce.cell_outcome(r1, None)` returning `RERUN`, behind the module's new `__main__` guard; F73) names the cells owed a round 2, the job runs them; one implementation of rule 1 |
 | emit diff | none | `emit_diff.tsv`: `<pattern-id>\t<named|outside>`, produced by a per-SITE diff keyed by the kit's site ids from an `MF_TRACE` build of each arm (a cell is `named` iff every differing site is one the unit's scope row admits); arm A IS today's bytes by the per-scope key, so no cell is mislabelled by an unrelated deny (r260 MEASURE-3) |
 | answers | none | the answer log: match count and span hash per subject, every arm against arm A |
 | subjects | gen_subjects.c's four files, `subjects.sha256` | + the 20-byte-line synthetic and 512-byte chunks (a chunk mode added to drv.c: one `rx_search` per chunk) for U3, flipcand's five regime generators for U2/U3, the N4 subject (U6a), the bench's lookflip subjects (U6b): each GENERATOR committed with the first unit that times it, its sha pinned |
@@ -902,8 +1232,10 @@ window. The verdict line: `python3 -I <reducer> $OUT/runs.tsv --emit-diff $OUT/e
 
 REGIMES (H6): LONG (lar, pwd), SHORT (js, slp, at, dw), MID (qs), flipcand's five (rare, dense, LIT, RANDOM-LIKE,
 512-byte chunks), the bench cells; per unit: U2 flipcand's E population; U3 lar on `t-hyb-logline-16k`, pwd on
-`t-evil-match-60k` (both default engine), `[^\n]` on 512-byte chunks and a 20-byte-line synthetic; U4 qs, slp, at at
-`--engine=vm`, with and without `--analysis`, hb and qd reported NO CELL REACHED; U6b the N4 subject and the bench's
+`t-evil-match-60k` (both default engine), `(?m)^.*$` (default engine) and `[^\n]*\n` (`--engine=vm`) on 512-byte
+chunks and a 20-byte-line synthetic (r262 F72); U4 qs at `--engine=vm`,
+with and without `--analysis`; slp, at, hb and qd reported NO CELL REACHED (r262 F71: slp's X is 250 bytes, at's is 6
+bytes and not a cube; the short regime has no U4 cell); U6b the N4 subject and the bench's
 lookflip subjects.
 
 VECTORSCAN (G2's report): the inference rule spanspike's "Scaled" paragraph used (pcrec ns x ratio / vectorscan ns,
@@ -923,10 +1255,12 @@ LINUX LEGS (exact commands; `<u>` = u2 | u3 | u4 | u6b; `<tip>` the unit's tip):
       cd /home/pcrec/projects/pcrec
       git fetch origin lane/spans-<u> && git worktree add worktrees/spans-<u> <tip>
       scripts/boxlock run -- make -C worktrees/spans-<u> -j16 build/pcrec
-      scripts/boxqueue add --name NNN-kit-spans-<u>-timing worktrees/spans-<u>/docs/dev/lanes/spans_<u>_evidence/linux/NNN-kit-spans-<u>-timing
+      scripts/boxqueue add --name NNN-kit-spans-<u>-timing
+      worktrees/spans-<u>/docs/dev/lanes/spans_<u>_evidence/linux/NNN-kit-spans-<u>-timing
       # its header sets SPANS_TREE (and, U6b, SPANS_BASE_TREE); the verdict:
       python3 -I worktrees/spans-<u>/docs/dev/lanes/spansdes2_evidence/linux/verdict_reduce.py \
-          worktrees/spans-<u>/build/spans-<u>/out/runs.tsv --emit-diff worktrees/spans-<u>/build/spans-<u>/out/emit_diff.tsv \
+          worktrees/spans-<u>/build/spans-<u>/out/runs.tsv --emit-diff
+          worktrees/spans-<u>/build/spans-<u>/out/emit_diff.tsv \
           --answers worktrees/spans-<u>/build/spans-<u>/out/answers.log
 
 U1: none (byte identity). U2: flipcand's unit-6 E job (main's), whose output feeds the same reducer (its runs.tsv
@@ -934,7 +1268,11 @@ format confirmed against the reducer's input checks when main writes it).
 
 ## Questions for main and the owner
 
-- Q-1 (OWNER; asked through main) WHICH RATE MAY A REGIME ROW READ? THE QUESTION: for a stop set of two bytes, or a
+- Q-1 (OWNER; CLOSED 2026-12-20: "spans-rate-source: agree B", D186 add. 3; rev 3 adopts (B) as ruled: only a
+  caller-named `--analysis` bundle states a regime for PAIR-r, V1-r and `SF_STOP_SPARSE`; a blind or NONE compile
+  keeps the walk; the known loss cells stay reported; D186 add. 2's default still governs every other choice row. The
+  question as asked is kept as the record:) WHICH RATE MAY A REGIME ROW READ? THE QUESTION: for a stop set of two
+  bytes, or a
   byte range, the kit has search forms that win when the stops are rare and lose when they are common. Two rulings
   pull different ways. The walk ruling: your words were "use the walk when the subject is not known" (D169 addendum);
   the record's Ruling sentence states it as "V1 or a wider mask form is chosen only where a measured or caller-stated
@@ -954,47 +1292,75 @@ format confirmed against the reducer's input checks when main writes it).
   1/L = 31,250-41,700 ppm; and the in-situ median run 16-32, mass by median = mean x ln 2: 21,700-43,300 ppm; r260
   F59); on Linux the crossover is 1-2 on non-periodic runs. It is UNMEASURED for the verdict box, so U4's Linux verdict
   sets it, never these numbers.
-- Q-2 (MAIN; PCREC ROW, HELD under D212 add. 1, R2) THE HYBRID's `[^\n]` LABEL STATE (U-d; lossread C4's F4): `rx_s53`
-  in logparse's hybrid prefilter steps `[^\n]` with no stay site. A pcrec row: give the label representation a STAY
-  site. TRIGGER: U3's verdict and main's exception to the hold. No kit unit needs it to land; G2's vectorscan target
+- Q-2 (MAIN; PCREC ROW, HELD under D212 add. 1, Q-M2) THE HYBRID's `[^\n]` LABEL STATE (U-d; lossread C4's F4):
+  `rx_s53` in logparse's hybrid prefilter steps `[^\n]` with no stay site. A pcrec row: give the label representation
+  a STAY site. TRIGGER: U3's verdict and the owner's exception to the hold, carried by main (Q-M2; r262 F81). No kit
+  unit needs it to land; G2's vectorscan target
   does.
 - Q-3 (MAIN) THE PRIMING ROW-WALK JUMP (U6's pcrec half; excepted with [PRIME-SPAN] by `prime-span-in-unit`): N4
-  measured it at x0.516 alone (76.7 % of the loss). LEANING: main designs it AFTER U6a's census (R1), as its own axis
+  measured it at x0.516 alone (76.7 % of the loss). LEANING: main designs it AFTER U6a's census (Q-M1), as its own axis
   (its own arm: not inside U6b's or U6c's deny).
-- Q-4 (MAIN; PCREC ROW, HELD, R2) THE VM CLASS TEST AS A TABLE (spanspike's Tb): the clean witnesses are cells with no
+- Q-4 (MAIN; PCREC ROW, HELD, Q-M2) THE VM CLASS TEST AS A TABLE (spanspike's Tb): the clean witnesses are cells with no
   F4: dw t-1m:bench x0.875 (B), pwd x0.972 (B); lar's x0.491 (B) includes a NEW skip at F4; on B slp Tb x1.036, eq
-  x1.013. A pcrec T4 member row (D139 item 2). TRIGGER: main's exception to the hold.
+  x1.013. A pcrec T4 member row (D139 item 2). TRIGGER: the owner's exception to the hold, carried by main (Q-M2; r262
+  F81).
 - Q-5 (MAIN, FYI) THE SEAM STEPS: `MF_SITE_ABI` U1 32 (layout: `walker`), U2 33 (value DFA_SEED), U3 34 (meaning:
-  ADVANCE's bound, scoped to a site stating `n`/`floor`), U6b 35 (value PRIME); `MF_CLASS_V`: U4 (the `pres_row`/
+  ADVANCE's bound, scoped to a site stating `n`/`floor`; and, F62, `count`/`result_decl`/`on_miss` read at define where
+  stated on ADVANCE), U6b 35 (value PRIME); U3 also adds the public `mf_includes` bit `MF_INC_STDLIB_H` (r262 F70 OC-4;
+  set only under the `adv-bound` test lever; its version step per memfn.h's own rule, named by the build);
+  `MF_CLASS_V`: U4 (the `pres_row`/
   `pres_led` index shift, by precedent), U5 (`reads_member`). R-55 Asked (5)'s second half ("where does it sit against
   [FLAG-DEMOTE]"): [FLAG-DEMOTE] LANDED 2026-12-16 (5a55e750e); U1's layout step meets register row 47's layout clause:
   NOT CARRIED, trigger kept (LC-1a's disposition); the row's live channel is [ARV-10-ONE-DENY] (r260 F54).
-- Q-6 (MAIN, to take to the OWNER per R2) THE PCREC HUNKS UNDER THE HOLD (r260 F52, ruled). U3 CANNOT LAND without its
+- Q-6 (SETTLED 2026-12-20 by the owner: "spans-hold-exception: approved through u5", D212 add. 4, main c206fff4e: the
+  pcrec hunks of U3, U4 and U5 are OUT of the hold; NOT a build go; NOT covered: U6c's pcrec bound statement (rev 2
+  read it as "inside [PRIME-SPAN]'s exception already": D212 add. 4 names it NOT covered, so it stays HELD until main
+  takes it to the owner), U7, Q-2/Q-4. The question as carried is kept as the record:) THE PCREC HUNKS UNDER THE HOLD
+  (r260 F52, ruled). U3 CANNOT LAND without its
   pcrec hunk (`vm_span_advance` states `n` and `end_back` through `PcrecAdvance`; the `--harness=adv-bound` bit and
   its lever wiring), and U5 cannot land without its own (`stay_advance` states `n`/`end_back`; the `stay<K>` table
   loop made conditional on `reads_member`, which moves program bytes); U6c needs PRIMESYNC's bound statement (inside
   [PRIME-SPAN]'s exception already). They are pcrec code; D212 add. 1 holds "[CLASS-RUN-SKIP]'s own units past RM-5"
-  and the kit exemption covers "the kit work". So main takes the exception to the owner (R2); this design does not
+  and the kit exemption covers "the kit work". So main takes the exception to the owner (Q-M2); this design does not
   schedule them. AN ARGUMENT main may carry: stating `s`/`n`/`end_back` is a STATEMENT of what pcrec's loop already
   reads, not a pattern-structural optimization (the owner's own test in `prime-span-in-unit`: "The spirit of the hold
   is to avoid structural optimizations that need predicate examples"); the optimization (the form) is the kit's.
   SEPARATELY, U4's PF comment hunk (H5: `pf_comment_memchr`, `pf_comment_bcls` read the kit's form) is SCAFFOLDING, an
   abi event under D207/D76, not a fact statement: named on its own for the same exception.
+- Q-13 (KIT MANAGER) THE NAMED-REGIME FACT's HOME (D186 add. 3's mechanism, U4): a `named` bit on the byte-rate
+  analysis kind, stated by pcrec (set iff findings.c's chain held a caller-named bundle), read by `mass_facts` only.
+  The alternative is pcrec handing NO byte-rate kind to the regime rows on a blind compile, which would also blind
+  every other choice row that D186 add. 2 says reads the default: rejected. LEANING: the bit.
 - Q-7 (MAIN) THE IDENT_MEMFN CHECK: main's plan row (R3) tying emit_sweep.py's IDENT_MEMFN hand list to options.def;
-  the new rows here (`stay-seed`, `fd-scope-vmspan`, `fd-pair`, `fd-v1`, `fd-scope-stay`, `fd-scope-prime`) are added
+  the new rows here (`stay-seed`, `fd-scope-vmspan`, `fd-pair-r`, `fd-v1-r`, `fd-scope-stay`, `fd-scope-prime`) are added
   to the hand list by each unit until it lands.
-- Q-8 (KIT MANAGER) THE PER-SCOPE KEYS' HOME AND NAMES (r260 F47 asked rev 2 to name them). This design puts each key on
-  its KS2 SCOPE ROW (`fd-scope-vmspan`, `fd-scope-stay`, `fd-scope-prime`), not as a second key on D1 (`fd-d1-adv`):
-  a scope row is the widening itself, so one key turns off every form that widening admits (D1 at U3; D1, PAIR-r and
-  V1-r at U5), and it restores today's bytes exactly (measured). The ruling's example name `fd-d1-adv` is the
-  alternative (a per-(row, scope) key), which needs one key per form per widening. LEANING: the scope-row keys.
+- Q-8 (KIT MANAGER; RULED, r262 F82) THE PER-SCOPE KEYS' HOME AND NAMES. RULED by the kit manager: each key on its KS2
+  SCOPE ROW (`fd-scope-vmspan`, `fd-scope-stay`, `fd-scope-prime`), not a second key on D1 (`fd-d1-adv`). What r260 F47
+  ruled is only "one key per widening" (D144 item 4); the keys' HOME and NAMES are Q-8's ruling, not F47's (rev 2 cited
+  F47 for Q-8's choice twice: corrected). The per-key enumeration of what each turns off is in KS2 (r262 F78: from U4
+  `fd-scope-vmspan` turns off PAIR-r and V1-r on VM spans too; `fd-scope-prime` turns off D1 by shape at U6c).
+- Q-9 (KIT MANAGER; RULED 2026-12-20) THE F62 SITE FACT. No site field states it at the tree (the only counter site
+  fact, `count_by_caller`, K-vmspan already requires 0; `count`, `result_decl`, `on_miss` are USE-phase hooks,
+  `note`/`moved` DEFINE|USE). RULED as rev 3 proposed: "On ADVANCE, `count`, `result_decl` and `on_miss` gain
+  MF_PH_DEFINE (the existing "read at define where stated" mechanism, as `moved`/`fold`/`note`). K-vmspan's predicate
+  reads the site's DEFINE statement (`fd_scope(s, def)`), so a site stating any of them is NOT admitted and walks
+  today's arm (generic, `k_++`); it is never refused. The ruling's "never by the hook" meant: never decided by the
+  routed arm at USE time. A DEFINE-time statement read by the admission IS the site fact. G2's witness is an
+  ADMISSION-REFUSAL witness: the counted site walks and its count is right. It folds into U3's MF_SITE_ABI 34 meaning
+  step ... No new OBLIG site field and no count_by_caller value step." PROTOTYPED (spansdes4_evidence/u3/
+  f62_unit.out). The step's reader list is in KS2 ("THE ADMISSION OF A SITE THAT STATES A COUNTER").
+- Q-10 (MAIN; SETTLED 2026-12-20, kit commit d3e03226d) memfn/CLAUDE.md's deny rule: now D195's caller-effect rule
+  ("a byte-moving change that CAN BE SLOWER adds its own no-NAME row; an answer- and speed-neutral change by
+  construction gets a test-only OFF arm"). U6b takes the two-tree OFF arm; a slower cell in its timing leg would give
+  it a key then (H9). Nothing open.
 
 ## Standing questions (docs/design/CLAUDE.md)
 
 1. Measurement regime: RELEVANT. Every timed number names its box (Mac directional, Linux verdict), compiler (gcc-16
    Mac, gcc 15.2 Linux), libc (macOS vs glibc AVX2 `memchr`: the spike's memchr crossover moves from 32 (A) to 1-2 (B)
    on non-periodic runs), regime (periodic vs geometric runs, hit vs miss, whole subject vs 512-byte chunks), engine
-   (per cell: U3 default, U4 `--engine=vm`), and the statistic (five runs, MED, IQR, A/A). A Mac-only crossover never
+   (PER CELL, named with the cell: U3 lar, pwd and `(?m)^.*$` default, `[^\n]*\n` `--engine=vm`; U4 qs `--engine=vm`;
+   r262 F72), and the statistic (five runs, MED, IQR, A/A). A Mac-only crossover never
    sets a threshold. The prior's masses and the stay counts are compile-time facts, not timings. A regime that flips a
    verdict goes to the owner (V2) before any narrowing.
 2. Independent control: RELEVANT. U1: today's emitted bytes (emit_sweep at both bases and the measured
@@ -1002,15 +1368,21 @@ format confirmed against the reducer's input checks when main writes it).
    simulated against today's own algorithm. U3+: the per-scope key's OFF arm against BASE (emit_sweep: a different
    binary, today's tree); the forms against the D27 oracle (written by a blinded author from the contract text, sharing
    no code with the forms; formsdrv.c's four negative controls fail); answer identity of every mover against BASE's
-   binary. The cross-hook bound: the `adv-bound` lever, entry and exit. Populations counted by scripts (stay_census.py,
+   binary, AND every mover artifact compiled STANDALONE (`gcc -c`, no driver: a driver that includes headers ahead of
+   the artifact hid r262 F61); the F64 narrowing sweep's 0 against its HAZARD control (must move) and its REACH
+   control (PAIR never holds: must move), so the 0 is neither blind nor a dead row's (F63's PAIR-r reach witness the
+   same for the new rows). The cross-hook bound: the `adv-bound` lever, entry and exit. Populations counted by scripts
+   (stay_census.py,
    mfstay_count.py, the U6a census, emit_sweep's mover lists; K35). Each plant names its NET; the plants no corpus
    witness can fail are labelled "G2 only" or "ASAN only", and the unbound ones (`prefilter_owns_start`, `SF_REVERSE`)
    get witnesses before they are filed.
 3. What moves when data is regenerated: RELEVANT. `S192`'s 192, `S-seed`'s 32, `KIT_COST_SPARSE_MAX` and
-   `PCREC_STAY_SKIP_CAP` are labelled row data (`basis`, D149; a `limits.def` row lists through `--list-limits`); a
+   `PCREC_STAY_SKIP_CAP` are labelled data (the rows' `basis`, D149; the cap a named constant labelled UNMEASURED with
+   its cited allowlist entry, D211 DIS-3, listed nowhere caller-visible); a
    re-measured threshold moves PROGRAM bytes only ((B) re-pin, D207). `MF_SITE_ABI` and `MF_CLASS_V` steps are kit seam
    events, not artifact abi events; U4's PF comment hunk IS an artifact abi event (scaffolding, D76/D94: readers by
-   grep). A regenerated `default` prior moves U4's picks only under Q-1 (A); [UTF8-RATE]'s table is the first such
+   grep). A regenerated `default` prior moves NO U4 pick (D186 add. 3: the default is not a regime for the regime
+   rows); [UTF8-RATE]'s table is the first such
    event. Cards are append-only by version.
 
 ## What is deleted
@@ -1020,11 +1392,14 @@ format confirmed against the reducer's input checks when main writes it).
 - U3: VMSPAN's "descriptive only" clause. U5: STAY's, and the unconditional `stay<K>` loop. U6b: the two hand sync
   loops, PRIMESYNC's `pending` row, the C12 ceiling row for emit_dfa.c `walk-stmt` in tests/memfn/c12_ceilings.tsv
   (or its count lowered to 1).
-- U4: `mfind_mask`'s private spelling (generalised into the one word-test writer).
+- U4: `mfind_mask`'s private SWAR word-mask spelling (generalised into the one mask writer; its SIMD branch and
+  every form's consumer stay, F67). NOT ADDED (rev 2 proposed them; r262 withdrew them): `SF_WINDOW_STOP` (the retired
+  asker fact, F64), PAIR's nofact `SF_REVERSE` (F65), the `limits.def` row and limits.md hunk for the cap (F76).
 - PREVENTED by the shape (the note's entries, carried): a second finder for the class-run skip (the form is slot FIND's
   row set); a pcrec `memchr2`/`memchr3` row or stamp; a second complement home (kit_pos.c's `kit_pos_exit` only); a
   second home for a two-member one-position find beside PAIR (F19); a second resumable-find form beside `mfind_text`
   (F20); a second one-member inline finder beside FF_MFIND (D197); a per-consumer skip site for E, [OPT-NEG],
   [OPT-3-RUNEND] or [PRIME-SPAN]; a `!=`-chain form; a second writer of the 8-byte word test; a second consumer-kind
-  field for ADVANCE sites (the walker is it); a walkable arm for a routed-only form; a deny per (form, slot) pair (the
+  field for ADVANCE sites (the walker is it); an asker fact for the frame (the renderable set answers it, plan_frame
+  3.0a; F64); a walkable arm for a routed-only form; a deny per (form, slot) pair (the
   per-scope keys live on the scope rows, one per widening, r260 F47).

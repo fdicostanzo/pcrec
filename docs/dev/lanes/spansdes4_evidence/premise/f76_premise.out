@@ -1,0 +1,7 @@
+# F76 premise: decisions.md D211 DIS-3 (verbatim) vs rev 2 spans_design.md cap text
+10467:- **DIS-3 (the 4-state cap): pcrec's, as its own dispatch cost.** Each chosen state is a compare arm in pcrec's emitted loop (`emit_scan_loop`, `dir_fwd_skip`): the cap prices pcrec's frame, not the search method. `pick_skip_states` survives as eligibility + order + cap (today's greedy by stay count, lowest index on a tie, kept byte-identical) over the states the kit answered "skip"; its 192 threshold leaves. The 4 becomes ONE named constant, labelled UNMEASURED, with a cited allowlist entry (not a caller-listed `limits.def` row, whose reason [OPT-EDGE] SP-1 may delete). TRIGGER to revisit (reading D, or a measured cost): a census showing a machine with more than 4 kit-accepted states.
+
+137:| DIS-3 (i)-(iii) | pcrec's cap; D90 | pcrec keeps eligibility, order (count desc, index asc) and the cap. `PCREC_STAY_SKIP_CAP` (4) is a `limits.def` ROW (D90: "a new number is a table row"; r260 F43), kind "selection knee", override NONE, home INTERNAL_H, its text "UNMEASURED"; its spec hunk (limits.md, `--list-limits`) is in U1 (D80). Trigger: a machine with more than 4 kit-accepted states, counted in the trace build. |
+361:  the last in emit_dfa.c where `DfaForm` is file-local). It is a `limits.def` row (D90; r260 F43): `PCREC_LIMIT(
+652:  ...)` asks in order; `PCREC_STAY_SKIP_CAP` as a `limits.def` row and its limits.md §3 spec hunk; `MFSTAY`; rc -1
+1010:   `PCREC_STAY_SKIP_CAP` are labelled row data (`basis`, D149; a `limits.def` row lists through `--list-limits`); a

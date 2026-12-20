@@ -1,0 +1,6 @@
+# F61 premise (spansdes4, Mac, gcc-16 -O1 -c standalone, no driver), pattern [^\n]* (backslash-n) --engine=vm
+# compilers: base=r262 BASE (kit 1cbdb2b48), lproto=rev 2 lane prototype (spansdes3 u3_proto.diff), tproto=r262 text prototype (with OC-13)
+base: standalone rc=0 memchr_calls=0 string_h_includes=0 #define RX_MEMFN_LIBC "none"
+lproto: standalone rc=1 memchr_calls=2 string_h_includes=0 #define RX_MEMFN_LIBC "none"
+lproto-3d25d9.c:197:30: error: implicit declaration of function 'memchr' [-Wimplicit-function-declaration]
+tproto: standalone rc=0 memchr_calls=2 string_h_includes=1 #define RX_MEMFN_LIBC "memchr"

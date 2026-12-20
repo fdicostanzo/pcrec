@@ -31,3 +31,4 @@ History (not auto-injected): docs/dev/history/claude_md/docs__dev__lanes.md
 - `spansdes_report.md` + `spansdes_evidence/` — R-53 k = 1 / R-54 design lane (docs/design/memfn/spans_design.md rev 0); one-liner in the history index.
 - `spansdes2_report.md` + `spansdes2_evidence/` — spans_design.md rev 1 (r259 fixes; forms prototype, splices, U1 order sim, verdict reducer); one-liner in the history index.
 - `spansdes3_report.md` + `spansdes3_evidence/` — spans_design.md rev 2 (r260 fixes; U3 prototype diff + witnesses, per-scope deny identity sweep, forms vs D27 oracle).
+- `spansdes4_report.md` + `spansdes4_evidence/` — spans_design.md rev 3 (r262 fixes; text-prototype re-run: movers + standalone compile, deny identity, PAIR narrowing with hazard/reach controls).

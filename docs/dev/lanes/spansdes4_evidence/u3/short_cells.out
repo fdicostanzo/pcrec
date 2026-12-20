@@ -1,0 +1,13 @@
+# spansdes4 (r262 F72): short-regime cell candidates, BASE (r262 base) vs rev 3 U3 text prototype (p3), one compile each, -p rx; MOVES = U3's row reaches the cell
+[^\n]*x      default      same   p3_standalone_rc=0 memchr_in_p3=1
+[^\n]*x      --engine=vm  MOVES  p3_standalone_rc=0 memchr_in_p3=2
+a[^\n]*b     default      same   p3_standalone_rc=0 memchr_in_p3=2
+a[^\n]*b     --engine=vm  MOVES  p3_standalone_rc=0 memchr_in_p3=3
+[^\n]*\n     default      same   p3_standalone_rc=0 memchr_in_p3=1
+[^\n]*\n     --engine=vm  MOVES  p3_standalone_rc=0 memchr_in_p3=2
+.*=.*        default      same   p3_standalone_rc=0 memchr_in_p3=1
+.*=.*        --engine=vm  MOVES  p3_standalone_rc=0 memchr_in_p3=3
+^.*$         default      same   p3_standalone_rc=0 memchr_in_p3=0
+^.*$         --engine=vm  MOVES  p3_standalone_rc=0 memchr_in_p3=2
+(?m)^.*$     default      MOVES  p3_standalone_rc=0 memchr_in_p3=2
+(?m)^.*$     --engine=vm  MOVES  p3_standalone_rc=0 memchr_in_p3=2
