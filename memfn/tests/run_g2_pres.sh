@@ -228,7 +228,10 @@ FLOOR_D3="pop:502 unspelled:750 everypos:9"
 # site's) and their shapes are floors, measured by lane lc1a on the Mac
 # (twins 291 wmem 105 wrun 239 wmax 58 full 500), the least less about 10 %.
 CTX_TABLE="cases:33 admitted:8 refused:25"
-FLOOR_CTX="twins:260 wmem:94 wrun:215 wmax:52 full:450"
+# R-55 LC-1b: `twindeny`, the twins whose widened LANDMARK the `pc` table would check (PC1) and which
+# therefore state `--memfn=no-pres-ctx` (the PC2 identity gate's deny cause), measured by lane lc1b on the
+# Mac (149 on every pass, seed 20261110), the least less about 10 %; the other twins keep no deny.
+FLOOR_CTX="twins:260 wmem:94 wrun:215 wmax:52 full:450 twindeny:134"
 
 # THE PLANTS: id, then one line FILE@@FROM@@TO per edit (FILE under
 # memfn/src; FROM replaced by TO, `\n` a newline, `\\n` the C escape, `\&`
@@ -559,11 +562,13 @@ one_pass() {
 # G2P_G2SITE, its site file held byte-equal to the pass's (the trace kit
 # renders the same text), its records joined to the pass's G2PRP lines by
 # run_part_census.py through the census's ONE parser (CENSUS0, census0.py).
-# Prints the checker's FAIL lines and its RPCENSUS line.
+# Prints the checker's FAIL lines and its RPCENSUS line. LEVER and DENY
+# (default 0) are the pass's own (kit ruling FIXIND-2, R-55 LC-1b: the
+# census rides the lever and deny passes too, not the default pass alone).
 d3_pass() {
     local tag="$1" o="$WORK/$1.tr.out"
     mkdir -p "$o"
-    G2P_G2SITE=1 "$TIMEOUT_BIN" 600 "$WORK/trace.gen" "$SEED" "$NSITES" "$o" "$2" 0 "$3" "$NWIDE" 0 \
+    G2P_G2SITE=1 "$TIMEOUT_BIN" 600 "$WORK/trace.gen" "$SEED" "$NSITES" "$o" "$2" "${5:-0}" "$3" "$NWIDE" "${6:-0}" \
         > "$WORK/$tag.tr.log" 2> "$WORK/$tag.tr.err"
     cmp -s "$o/g2p_sites.c" "$WORK/$tag.out/g2p_sites.c" \
         || echo "FAIL: $tag: D3 the trace kit's site file differs from the plain kit's"
@@ -899,6 +904,19 @@ fi
 # --- the run ----------------------------------------------------------------------
 [ -f "$LIB" ] || fail_setup "$LIB not built (make all first)"
 tp=0 tf=0 skipped=0 cellskip=0
+
+# R-55 LC-1b: the landmark-context ORACLE's self-test first (D27, lane lcg2; kit ruling R1): every pctx
+# EXACT check below reads it. Its own script names gcc-16; on a box without one the same build runs with $CC
+if command -v gcc-16 > /dev/null 2>&1; then
+    TMPDIR="$WORK" sh "$ROOT/memfn/tests/g2/pctx_oracle/run_selftest.sh" > "$WORK/pctx_oracle.log" 2>&1
+else
+    "$CC" -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all \
+        -I"$ROOT/memfn/tests/g2/pctx_oracle" "$ROOT/memfn/tests/g2/pctx_oracle/selftest.c" \
+        "$ROOT/memfn/tests/g2/pctx_oracle/g2_pctx_oracle.c" -o "$WORK/pctx_selftest" > "$WORK/pctx_oracle.log" 2>&1 \
+        && "$WORK/pctx_selftest" >> "$WORK/pctx_oracle.log" 2>&1
+fi
+if [ $? = 0 ]; then tp=$((tp + 1)); echo "pctx oracle self-test: PASS ($(tail -1 "$WORK/pctx_oracle.log" | cut -c1-160))"
+else tf=$((tf + 1)); echo "FAIL: the pctx oracle's self-test: $(tail -3 "$WORK/pctx_oracle.log")"; fi
 build_gen main "$LIB" || fail_setup "the generator does not build"
 kit_objs "$ROOT/memfn/src" "$WORK/trk" -DMF_TRACE || fail_setup "the trace kit (-DMF_TRACE) does not compile"
 build_gen trace "$WORK/trk"/*.o || fail_setup "the trace generator does not build"
@@ -1022,12 +1040,13 @@ for tgt in $TARGETS; do
         fi
         if grep -qE "^G2PWK3 $tgt\.(default|lever) site [0-9]+ reached" "$WORK/$tag.gen.log"; then tp=$((tp + 1))
         else note "$tag: W-K3's witness (stated rates m > h) did not reach"; fi
-        # R-38 Part D D3: the record census, joined to G2's own counts (default pass)
+        # R-38 Part D D3: the record census, joined to G2's own counts (every
+        # pass since FIXIND-2; the floors are the default pass's)
+        d3=$(d3_pass "$tag" "$tgt" 1 "$ROOT/docs/design/memfn/span_pick/census0.py" "$lev")
+        echo "$d3" | grep '^RPCENSUS\|^FAIL' | head -12
+        nd3=$(echo "$d3" | grep -c '^FAIL')
+        if [ "$nd3" = 0 ]; then tp=$((tp + 1)); else note "$tag: D3's record census: $nd3 failure line(s)"; fi
         if [ "$lev" = 0 ]; then
-            d3=$(d3_pass "$tag" "$tgt" 1 "$ROOT/docs/design/memfn/span_pick/census0.py")
-            echo "$d3" | grep '^RPCENSUS\|^FAIL' | head -12
-            nd3=$(echo "$d3" | grep -c '^FAIL')
-            if [ "$nd3" = 0 ]; then tp=$((tp + 1)); else note "$tag: D3's record census: $nd3 failure line(s)"; fi
             dl=$(echo "$d3" | grep '^RPCENSUS')
             [ -n "$dl" ] || note "$tag: D3's census printed no RPCENSUS line"
             for x in $FLOOR_D3; do
@@ -1124,6 +1143,11 @@ if [ -z "${G2P_NOASAN:-}" ]; then
     if [ "$p" = x ] || [ "$f" = x ]; then note "$tag: the ASan+UBSan driver printed no counts"
     else tp=$((tp + p)); tf=$((tf + f)); echo "$tag ASan+UBSan driver: passed $p failed $f"; fi
 fi
+# D3 on the deny pass (FIXIND-2): the census's equalities hold under the deny too
+d3=$(d3_pass "$tag" generic 1 "$ROOT/docs/design/memfn/span_pick/census0.py" 0 1)
+echo "$d3" | grep '^RPCENSUS\|^FAIL' | head -12
+nd3=$(echo "$d3" | grep -c '^FAIL')
+if [ "$nd3" = 0 ]; then tp=$((tp + 1)); else note "$tag: D3's record census: $nd3 failure line(s)"; fi
 for x in $FLOOR_DENY; do
     floor "$tag ${x%%:*}" "$(grep -h '^G2PWIDE' "$WORK/$tag.gen.log" | grep -oE " ${x%%:*}=[0-9]+" | cut -d= -f2)" "${x#*:}"
 done
@@ -1145,6 +1169,12 @@ OWED) note "ORACLE OWED: $ORACLE is absent; $nrec records written, NOT checked" 
       else note "the oracle's trailer does not count every record ($o; $nrec records)"; fi ;;
 *)    note "the oracle: $o (see its VIOLATION lines)"; grep -m 20 '^VIOLATION' "$WORK/oracle.log" ;;
 esac
+# R-55 LC-1b: G2's LANDMARK-CONTEXT family (run_g2_pctx.sh, its own stream, seed and floors), its counts added
+G2PC_NOASAN="${G2P_NOASAN:-}" TMPDIR="$WORK" LIB="$LIB" CC="$CC" "$TIMEOUT_BIN" 1800 bash "$ROOT/memfn/tests/run_g2_pctx.sh" > "$WORK/pctx.log" 2>&1
+grep -E '^(FAIL|UNREACHED|PASS |floors:|text-only)' "$WORK/pctx.log" | head -40
+read -r p f < <(counts "$WORK/pctx.log")
+if [ "$p" = x ] || [ "$f" = x ]; then note "the landmark-context family (run_g2_pctx.sh) printed no counts: $(tail -2 "$WORK/pctx.log")"
+else tp=$((tp + p)); tf=$((tf + f)); echo "landmark-context family: passed $p failed $f"; fi
 echo "skipped arms: $skipped"
 echo "other-family (host $HOST_FAMILY): $skipped_fam arm(s) and $skipped_lv level(s) SKIPPED, $cellskip cell line(s) SKIPPED (counted, not failures); levels not served by vrun: $unserved_lv"
 [ "$skipped" -eq 0 ] || note "$skipped target arm(s) skipped: the family's floors are per pass, a skip is not a pass"

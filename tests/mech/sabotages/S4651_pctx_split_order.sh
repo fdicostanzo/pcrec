@@ -30,11 +30,15 @@ SAB_REACH_EXPECT='THE NECESSARY-RUN SEARCH: the first position >= `pos` at
 static inline size_t rx_reqrun__body(const unsigned char *subject, size_t n, size_t pos)'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (ofs_fn_decide(art, handle, s, h, p, r->fns[i], o, &pl)) return -1;
+# RE-ANCHORED by lane lc1b (R-55 LC-1b, 2026-12-20): ofs_fn_decide gained its `ask` argument and run_comment
+# its `pc` record (the PC1 clauses); the defect planted is the same order swap.
+SAB_BEFORE='        if (ofs_fn_decide(art, handle, s, h, p, r->fns[i], o, lm_part, &pl)) return -1;
         run_comment(h, p, i, part++ > 0,
-                    run >= 0 ? kit_pres_run_span(s, run).len : p->term[0].run_len, o);
+                    run >= 0 ? kit_pres_run_span(s, run).len : p->term[0].run_len,
+                    lm_part ? &r->pc : NULL, o);
         if (ofs_fn_render(art, h, p, r->fns[i], &pl, o)) return -1;'
-SAB_AFTER='        if (ofs_fn_decide(art, handle, s, h, p, r->fns[i], o, &pl)) return -1;
+SAB_AFTER='        if (ofs_fn_decide(art, handle, s, h, p, r->fns[i], o, lm_part, &pl)) return -1;
         if (ofs_fn_render(art, h, p, r->fns[i], &pl, o)) return -1;   /* SABOTAGE S4651 */
         run_comment(h, p, i, part++ > 0,
-                    run >= 0 ? kit_pres_run_span(s, run).len : p->term[0].run_len, o);'
+                    run >= 0 ? kit_pres_run_span(s, run).len : p->term[0].run_len,
+                    lm_part ? &r->pc : NULL, o);'

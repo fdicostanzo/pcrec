@@ -13,6 +13,8 @@ literals stripped) of some .c/.h under src/ lib/ cli/ memfn/src/ shared/:
   - a CALLEE         name(
   - a MACRO/ENUM     ALL_CAPS name of 4+ characters
   - a FIELD          after -> or after a `.` that follows an identifier, `]` or `)`
+A site's names are also known if they occur in that site's OWN file (SAB_FILE / SAB_FILE2,
+comments and strings stripped), since the plant edits that file and sees its names.
 Exempt: a name the AFTER itself defines (a function definition `name(...) {`, a `#define`,
 an enum/struct/typedef tag, or a declaration of a local `type name`), a C keyword, and a
 short list of libc/builtin names (LIBC below).
@@ -133,7 +135,21 @@ def row_sites(path):
     return None, sites
 
 
-def lint_row(path, known):
+_FILE_CACHE = {}
+
+
+def file_idents(root, f):
+    """Identifiers of one site file (comments/strings stripped), read once per path."""
+    full = os.path.join(root, f)
+    if full not in _FILE_CACHE:
+        try:
+            _FILE_CACHE[full] = set(IDENT.findall(strip(open(full, errors="replace").read())))
+        except OSError:
+            _FILE_CACHE[full] = set()
+    return _FILE_CACHE[full]
+
+
+def lint_row(path, known, root=HERE):
     """list of (file, name, kind) flagged; or (None, why) when unreadable."""
     why, sites = row_sites(path)
     if why:
@@ -142,8 +158,9 @@ def lint_row(path, known):
     for f, before, after in sites:
         if not f.endswith((".c", ".h")):
             continue
+        own_file = file_idents(root, f)
         for n, k in new_names(before, after):
-            if n not in known:
+            if n not in known and n not in own_file:
                 flagged.append((f, n, k))
     return flagged, None
 
@@ -162,8 +179,17 @@ def selftest():
         ("libc",                  "x;",        "memcpy(a, b, 1);",               []),
     ]
     bad = 0
-    for name, b, a, want in cases:
-        got = [(n, k) for n, k in new_names(b, a) if n not in known]
+    # per-site file text: a name only in the row's own file is known; absent from it, flagged
+    site_text = "enum { K_RUN, K_STOP };"
+    site_known = known | set(IDENT.findall(strip(site_text)))
+    cases += [
+        ("name only in own file",  "x;", "x = K_RUN;",  [], site_known),
+        ("name absent from file",  "x;", "x = K_GONE;", [("K_GONE", "macro")], site_known),
+    ]
+    for case in cases:
+        name, b, a, want = case[:4]
+        kn = case[4] if len(case) > 4 else known
+        got = [(n, k) for n, k in new_names(b, a) if n not in kn]
         ok = got == want
         print("selftest %-26s %s%s" % (name, "ok" if ok else "FAIL", "" if ok else "  got %r want %r" % (got, want)))
         bad += not ok
@@ -174,20 +200,23 @@ def selftest():
 def main(argv):
     if argv[:1] == ["--selftest"]:
         return 1 if selftest() else 0
-    known = tree_idents(HERE)
+    root = HERE
+    if argv[:1] == ["--root"] and len(argv) >= 2:
+        root, argv = os.path.abspath(argv[1]), argv[2:]
+    known = tree_idents(root)
     if len(known) < 1000:
         print("after-ident lint: CANNOT READ: only %d identifiers in the tree" % len(known))
         return 2
     if argv[:1] == ["--row"] and len(argv) == 2:
         rows = [argv[1]]
     elif not argv:
-        rows = [os.path.join(SABDIR, f) for f in sorted(os.listdir(SABDIR)) if f.endswith(".sh")]
+        rows = [os.path.join(root, "tests/mech/sabotages", f) for f in sorted(os.listdir(os.path.join(root, "tests/mech/sabotages"))) if f.endswith(".sh")]
     else:
-        print("usage: check_sab_after_idents.py [--selftest | --row FILE]")
+        print("usage: check_sab_after_idents.py [--root DIR] [--selftest | --row FILE]")
         return 2
     bad, unread, nc = [], [], 0
     for r in rows:
-        fl, why = lint_row(r, known)
+        fl, why = lint_row(r, known, root)
         if fl is None:
             unread.append((os.path.basename(r), why))
             continue

@@ -7003,6 +7003,22 @@ The hooks gain these members and lose none:
 > pre-check's parts are prepared; review r256 F1).
 > A stated context is a FILTER fact: proven nothing, and checked by no row
 > until LC-1b's `pc` table (every stated context is PC2 until then).
+>
+> **`[R-55 LC-1b]`** (landctx_design.md rev 3.1 "The landmark, the order
+> and the decision", "The CHOICE table `pc`"; no seam event, `MF_SITE_ABI`
+> stays 31) THE `pc` DECISION: the context of the site's LANDMARK (the
+> entry its ASSIGN `ret_pred` keeps for the handoff: the head member under
+> `precheck_assign_byte`, the run under `precheck_assign`) is CHECKED (PC1)
+> where the deny `--memfn=no-pres-ctx` is absent, the render row is one of
+> the two pre-check ASSIGN rows, and, for the run, the BODY row is scalar
+> (`fn-memchr`, `fn-pair`, `fn-every-pos`) with no SIMD rung; else PC2, the
+> text of a site stating no context. Under PC1 the landmark search skips
+> every hit whose stated context fails (`c >= w` first, then each position
+> below it; the reads below `lo` are legal) and answers the first whose
+> context holds, so the ASSIGN answer moves to it; every other entry's
+> context stays a filter fact, checked by no row (PC2 by role). Asked once
+> per site, before the text that reads it; recorded in the trace's PCTX
+> line (trace_format.md). The deny is caller-facing: `registry.md` §6¶8a.
 
 And the per-artifact state replaces rev 3's single `mf_emit_site` call:
 

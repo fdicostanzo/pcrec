@@ -1,6 +1,9 @@
 # R-55: the landmark context on PRE presence entries (the kit's design)
 
-STATUS: rev 3.1, READY WITH TEXT FIXES APPLIED (r254); build go pending (owner via main).
+STATUS: rev 3.1, READY WITH TEXT FIXES APPLIED (r254); build go pending (owner via main). LC-1b built (lane lc1b) and
+its review r257's text fixes applied in place (lane lc1bfix, 2026-12-20), each marked `[r257 ID]`: THE RECORD's `entry`
+and PCTX's `render` source (CONTRACT-1); the tested run that is not the landmark (SOUND-1, "The ASSIGN semantics"); the
+sabotage rows' ids, the runner-only rows and `pctx-rung-checked`'s detector (CHECKS-2, CHECKS-3).
 
 REVISION 3.1 [r254, lane landctx5, sonnet, 2026-12-19]: text only, five fixes to review r254
 (docs/dev/reviews/2026-12-19-r254-memfn-landctx4-design.md), each marked inline: [r254 FIXIND-1] the G2SITE join keyed per
@@ -731,9 +734,12 @@ THE RULES of `pc` (a first-match table in the kit's standard shape, its input `p
 THE RECORD [r252 F3]: kit.h `site_rec` today holds `fn_pick` (the define's record of its BODY walk) and no decision,
 reason, body row or rung count (`nr` is a local of `fn_define`; `art->fn_body` is art-level). `site_rec.pc` is its
 SIBLING, a small BY-VALUE record on EVERY site (zero = undecided): `{ uint8_t decided, row, why, render, body, rungs,
-checked; const kit_ctx *ctx; }`, written by whichever of `precheck_define`, the FUNC's decide half (`ofs_fn_decide`,
+checked, entry; const kit_ctx *ctx; }`, written by whichever of `precheck_define`, the FUNC's decide half (`ofs_fn_decide`,
 [r253 PFX-1]) or `kit_pc_close` asks `pc`.
-`row` is PC1/PC2 [r254 FIXIND-5]: its values are 1 = PC1 and 2 = PC2, and 0 is RESERVED for "undecided" (never PC1's encoding), so a reader that runs before the decide half sees 0 and not a form, and plant `pctx-comment-before-decide` can fail; `why` the PCTX token, `render`/`body` row ids, `rungs` the rung count, `checked` the mask. Only under
+`row` is PC1/PC2 [r254 FIXIND-5]: its values are 1 = PC1 and 2 = PC2, and 0 is RESERVED for "undecided" (never PC1's encoding), so a reader that runs before the decide half sees 0 and not a form, and plant `pctx-comment-before-decide` can fail; `why` the PCTX token, `render`/`body` row ids, `rungs` the rung count, `checked` the mask, [r257 CONTRACT-1]
+`entry` the landmark's `pspans` index (PCTX's `role=landmark` keys on it). PCTX prints the landmark's `render=` from
+the record's `render` (another entry's `render=` is the site's arm, which asks nothing), so a wrong recorded row is
+visible to PCTX and to rows.tsv's PC2 signature. Only under
 PC1 does the define also copy the `kit_ctx` (w <= 8 sets of 32 bytes) into one arena allocation (`ctx`, never per
 ask); `precheck_use`, `run_comment` and the FUNC's render half read only the record and that copy, never host
 storage at use. `site_rec` regrowth (compose.c's
@@ -751,7 +757,9 @@ the run). Under PC1 the ASSIGNed result is the least c with `cfloor <= c < n` at
 AND c >= w AND s[c - d] is in S_-d for every d in 1..w. No such c is a MISS (NOMATCH), as today. [r253 CHECKS-1] As
 today, the use then tests every VERIFIED member other than the landmark for presence in `[lo, n)` (`gate()` for a part
 0 not kept, `set_rest()` for the rest), and an absent one is a MISS whatever c is; the context never enters those
-tests (PC2 by role). Under PC2 it is today's result. This is §14.5's RETURN/ASSIGN rule with the context terms OPTIONAL. A form that tests a SUBSET of the positions
+tests (PC2 by role). [r257 SOUND-1] A TESTED run that is not the landmark (a member landmark beside a run the site
+tests) gates from its own run floor, the window `[max(0, lo + omin), n)` (`kit_run_floor`), not `[lo, n)`; it has no
+context (PC2 by role) and its test is today's. Under PC2 it is today's result. This is §14.5's RETURN/ASSIGN rule with the context terms OPTIONAL. A form that tests a SUBSET of the positions
 is also sound (a superset of candidates), but the first form tests all w, and gate S(a) holds it to all w.
 
 Reads, at a hit c (c < n, the find's own invariant):
@@ -1170,7 +1178,21 @@ its layout below. THE POPULATION is counted by the driver's own reach counters p
 floors.
 
 SABOTAGE ROWS (each with its witness, its detector and its layout; reach checked, [MECH-REACH]). [r252 F6, F7] "EXACT"
-below is THE EXACT CHECK (never `pres_check`); "member layout" is THE MEMBER-LANDMARK SITE layout:
+below is THE EXACT CHECK (never `pres_check`); "member layout" is THE MEMBER-LANDMARK SITE layout.
+[r257 CHECKS-2] THE IDS: every LC-1b row below is a `plant_spec` case of memfn/tests/run_g2_pctx.sh (`--plant ID`,
+`--plants`) under its id, and, but for the two runner-only rows, the declared twin of the tests/mech/sabotages row of
+that id (arm g2pres): `pctx-no-bound` S4670, `pctx-chain-short` S4671, `pctx-origin-scan` S4672, `pctx-floor-lo` S4673,
+`pctx-wrong-entry` S4674, `pctx-deny-ignored` S4675, `pctx-generic-pc1` S4676, `pctx-comment-before-decide` S4677,
+`pctx-pc-reask` S4678, `pctx-rung-checked` S4679, `pctx-bound-member-only` S4680, `pctx-bound-run-only` S4681,
+`pctx-off-by-one` S4682, `pctx-skip-inner` S4683, `pctx-floor-run` S4684, `pctx-rest-leak` S4685, `pctx-pick-leak`
+S4686, `pctx-run-view` S4687, `pctx-trace-lies` S4688, `pctx-never-pc1` S4689, `pctx-ask-everywhere` S4690,
+`pctx-rung-by-target` S4691, `pctx-loop-under-deny` S4692, `pctx-comment-pc2` S4693, `pctx-cmt-closed` S4695,
+`pctx-no-member-sites` S4696, `pctx-no-every-pos` S4697, and the join's control-on-the-control (`--drop oml`) S4698.
+RUNNER-ONLY (no mech row): `pctx-pick-leak` S4686, whose detector is the kit's own define refusal (LOUD by design: a
+mech row would certify the kit's self-check on every member-landmark site, which the runner already shows), and the
+control S4698, which plants the join's flags (`--drop oml`), a thing no tree edit and so no mech row can carry. S801's
+class at its second site (the PC1 member loop's empty test) is mech row S4694 (arm memfnarms: run_arm_pins.sh check
+14b, the `pctx-member` fixture under UBSan, and its C5 pin); G2 cannot see it (plant mode runs no UBSan).
 - `pctx-head-is-landmark` [r252 F1] (LC-0): `pres_layout_check` takes its `head` from `kit_pres_landmark` (rev 1's
   wiring; the plant `rev1sub`). Witnesses: `a.*z`, `[a-c]z.{0,3}done`, `z\w*done`, `(?<=item )done`. Detector:
   `mf_define` refuses (4 of 5 at T, PREMISE TEST 3), so LC-0's witness compiles and emit_sweep go red.
@@ -1239,8 +1261,9 @@ below is THE EXACT CHECK (never `pres_check`); "member layout" is THE MEMBER-LAN
 - `pctx-cmt-closed` [r253 CHECKS-3]: the comments-open render's sink answers closed (today's `sk_cmt_open`). Detector:
   the compared-comment REACH floor (THE COMMENTS-OPEN RENDER), so the comment checks cannot go green on no witness.
 - `pctx-rung-checked` [B]: `fn_in.ctx` set while a rung exists. Witness: a vrun-shaped widened run at a SIMD level.
-  Detector: the define-time assertion, and THE EXACT CHECK at that pass (expected PC2 by the RUNG reply [r253
-  CHECKS-5]); G2's per-level answer identity as a second check.
+  Detector [r257 CHECKS-3]: the define-time P4 assertion (`ofs_fn_decide`), whose refusals also drop the pass's
+  `g.run` floor. THE EXACT CHECK never sees a rung site under the plant: the refused define never reaches the site
+  file, on any host, so the assertion is this class's one guard, said so here as for `why=body`.
 - `pctx-no-member-sites`, `pctx-no-every-pos` [r252 F7]: the REACH PLANTS above. Detector: their reach floors (THE REACH
   COUNTERS' SOURCE [r253 CHECKS-2]).
 - A refusal witness per new refusal and per kept run refusal whose domain widened ("The statement"), as

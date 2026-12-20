@@ -261,6 +261,18 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     refs: memfn/docs/responses.md; decisions D77 D155
     FILED, NOT SCHEDULED (Frank, 2026-10-08, D155). RUNTIME DISPATCH for SIMD forms. Why: a 500 KB artifact must not need 4-5 whole copies, one per CPU. OUT OF SCOPE: per-arch separate artifacts (one lib.so per -march, selected at load) already work through static selection; pcrec needs nothing for them. SHAPE: per-site multiversioning — only the hot helpers are duplicated per level; the level set is named at compile time and need not cascade (e.g. "AVX-512 or scalar"); static and runtime selection share the same file-scope helpers (D155 Q-R9-6 amendment). DISPATCH BY FREQUENCY CLASS per site: INFREQUENT sites (pre-check, find-start; about once per search call) may choose at runtime; FREQUENT hot-loop sites never pay a hardware check — they take a static choice, the lowest common level of the selected set or a named most-common level. Each site states its class (e.g.
     PRE FUNC per call; the OFS re-seed sits inside the scan loop). TRIGGER (D77): more than one architecture selected for runtime support AND a hot-loop SIMD form exists — possibly theoretical today. If built, the class is a `freq` column in DELEG_SITES (D155 addendum 1, Q-R9-11). Text: memfn/docs/responses.md (lane/memfn-m7 tip).
+  - [MEMFN-G2-TESTEDRUN] STATE:not-started — G2 draw of a member landmark beside a TESTED run, with a run-gate oracle input
+    filed: 2026-12-20 manager (r257 SOUND-1, lc1b landing)
+    status (2026-12-20): filed; nothing built. The kit admits the shape (precheck.c byte_landmark) but G2 never draws it and the blinded oracle has no run-gate input.
+    trigger: the first pcrec site that states the shape (kit unit 4 or later).
+    refs: docs/dev/reviews/2026-12-20-r257-memfn-lc1b.md (SOUND-1); memfn/tests/g2/pctx_oracle/CLAUDE.md
+    Charter: a tested run that is not the landmark gates from its run floor (window [max(0, lo + omin), n)), no context, PC2 by role. A G2 draw of that shape needs a run-gate oracle input: a D27 oracle change, so a blinded author or the manager's ruling; or a stated exclusion.
+  - [MEMFN-SERVES-ALL] STATE:not-started — ONE MF_SERVES_ALL OVER fields.def FOR THE WHOLE _SERVES FAMILY
+    filed: 2026-12-20 manager (r257 house-4, lc1b landing)
+    status (2026-12-20): filed; nothing built. PC_SERVES is the ninth hand copy of the field enum among the _SERVES homes; a missed new field declines the rows loudly at the first stating site that reaches pc.
+    trigger: the next new field added to fields.def, or a missed-field decline surfacing at a stating site.
+    refs: docs/dev/reviews/2026-12-20-r257-memfn-lc1b.md (house-4)
+    Charter: replace the hand-copied field lists of the _SERVES family (9 homes) with MF_SERVES_ALL, an X-macro over fields.def. One change for the whole family, not per home.
 - [OPT-SIMD] STATE:ongoing — SIMD emission for candidate scanning, ISA-neutral from day one
   filed: 2026-10-08 filer not recorded
   status (2026-10-12): RQ-3 MERGED 2026-10-09 631771b7 (abi 71) and RQ-2 MERGED 2026-10-09 7b98a046 (D157 ranked rarity array, MF_SITE_ABI 9, S731-S737); R-13 batch 1 (the vrun rows) and the R-14/R-15/R-16 follow-ups are BUILT (docs/dev/lanes/r13_report.md, r14b, r14p, r15b, r16b)…
@@ -1229,6 +1241,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   TRIGGER: the growth diagnosis. Round-3 overlap: shares the view-edge site with K81 (3b-8), so file/diagnose before K81 is designed.
 
 ## Backlog
+- [ARCH-VOCAB-ROWTOKEN] STATE:not-started — arch-vocabulary detector has no rule for a mech row's family/REACH token
+  filed: 2026-12-20 main admin (lane sabfile)
+  status (2026-12-20): not started. tests/memfn/arch_blind_check.py scans mech-row prose; a row's declared SAB_FAMILY / SAB_REACH token is a required literal but the detector has no rule for it, so each new row needs an allowlist row: 26 rows added to tests/memfn/c4_allowlist.tsv in 14 days, 23 of them for that one cause.
+  trigger: fired; first step = a declared-token rule in arch_blind_check.py (class exemption by the row's own SAB_FAMILY/SAB_REACH field, not per-row allowlist), then retire the per-row allowlist entries it covers
+  refs: tests/memfn/c4_allowlist.tsv; tests/memfn/arch_blind_check.py (FILE-LEVEL EXEMPTIONS)
 - [LEVER-RULE-CLOSED] STATE:not-started — the test lever rule holds by construction, not by inspection (r245 F19)
   filed: 2026-12-16 manager ([FLAG-DEMOTE] landing, review r245 F19 PLAN, flagfix3 residual)
   status (2026-12-16): not started. The rule is re-implemented in 5 places; 13 scripts still prefer an inherited PCREC_HARNESS (safe today: the mech matrix sets PCREC and PCREC_HARNESS together); 3 sites turn rc != 0 into a skip

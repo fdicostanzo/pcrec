@@ -758,7 +758,7 @@ static mf_walt g_cra;
 static uint8_t g_crw_set[MF_WSPAN_POS + MF_MAX_BACK + 1][32];
 static uint32_t g_crw_tab[MF_WSPAN_POS + MF_MAX_BACK + 1];
 static long g_ctx_twins, g_ctx_wmem, g_ctx_wrun, g_ctx_wmax, g_ctx_full, g_ctx_cases, g_ctx_admit,
-            g_ctx_refused;
+            g_ctx_refused, g_ctx_twin_deny;
 
 /* a context position's set: all 256 (a bound only) a quarter of the time,
    else one to eight drawn bytes */
@@ -819,6 +819,11 @@ static void ctx_twin(gsite *g, const mf_site *s, const mf_hooks *h, const mf_hoo
 {
     g_crng = 0x6c63316174770000ull + (uint64_t)g->id * 2654435761ull;
     unsigned run = s->npspan - 1u, mode = (unsigned)g->id % 3, wide = 0;
+    /* review r256 F6: the run is the LAST entry only where the site states
+       one (state_spans always does today; the run-less twin is the pctx
+       family's, run_g2_pctx.sh): never widen a member as the run */
+    int has_run = s->pspans[run].nalt == 1 && s->pspans[run].nterm == 0;
+    if (!has_run) run = s->npspan;
     mf_site sw = *s;
     memcpy(g_cps, s->pspans, s->npspan * sizeof *g_cps);
     sw.pspans = g_cps;
@@ -829,11 +834,30 @@ static void ctx_twin(gsite *g, const mf_site *s, const mf_hooks *h, const mf_hoo
         wide = 1;
     }
     g_ctx_wmem += wide;
-    if (mode != 0 || !wide) {
+    int wrun = 0;
+    if (has_run && (mode != 0 || !wide)) {
         unsigned w = 1 + crnd(MF_MAX_BACK);
         widen_run(&g_cps[run], w);
         g_ctx_wmax += w == MF_MAX_BACK;
         g_ctx_wrun++;
+        wrun = 1;
+    }
+    /* R-55 LC-1b: a widened LANDMARK (an ASSIGN site whose `ret_pred` names
+       the derived run part -- the run -- or the head byte part 0 -- the head
+       member, every member widened when `wide`) is PC1 wherever the `pc`
+       table admits it, and its text then MOVES (the check): the twin states
+       the deny there, so it is THE PC2 IDENTITY GATE under cause
+       `no-pres-ctx` (landctx_design.md rev 3.1); every other twin (ON_MISS
+       sites, a widened member beside a plain run landmark: PC2 by role)
+       keeps no deny, the identity with no cause but the role. The widened
+       PC1 answers are the pctx family's (run_g2_pctx.sh) */
+    char opts[96];
+    int lm_run = s->ret_pred < s->npred && s->preds[s->ret_pred].fn_ref;
+    int lm_wide = s->ret_pred < s->npred && (lm_run ? wrun : s->ret_pred == 0 && wide);
+    if (assign && lm_wide) {
+        snprintf(opts, sizeof opts, "%s%sno-pres-ctx", sw.opts ? sw.opts : "", sw.opts ? "," : "");
+        sw.opts = opts;
+        g_ctx_twin_deny++;
     }
     mf_art *art = art_of(pfx, anp);
     if (!art) { fail(g->id, "LC-1a twin", "the art refused its target or lever"); return; }
@@ -1670,9 +1694,9 @@ int main(int argc, char **argv)
            g_dec_assign, g_dec_twin, g_dec_untested, g_dec_refused, g_dec_rendered, g_dec_noprecheck,
            g_scanless_req, g_dom_noscan, g_deny_sites, g_deny_one, g_r41, g_r41_flip);
     /* R-55 LC-1a's census (the runner's floors read it) */
-    printf("G2PCTX %s cases=%ld admitted=%ld refused=%ld twins=%ld wmem=%ld wrun=%ld wmax=%ld full=%ld\n",
+    printf("G2PCTX %s cases=%ld admitted=%ld refused=%ld twins=%ld wmem=%ld wrun=%ld wmax=%ld full=%ld twindeny=%ld\n",
            tag, g_ctx_cases, g_ctx_admit, g_ctx_refused, g_ctx_twins, g_ctx_wmem, g_ctx_wrun, g_ctx_wmax,
-           g_ctx_full);
+           g_ctx_full, g_ctx_twin_deny);
     printf("g2_pres_gen: twins maxrun=%d (MF_WSPAN_POS %d, MF_MAX_TERM %d)\n", (int)G2P_MAXRUN, (int)MF_WSPAN_POS, (int)MF_MAX_TERM);
     printf("g2_pres_gen failures: %d\n", g_fails);
     return g_fails ? 1 : 0;

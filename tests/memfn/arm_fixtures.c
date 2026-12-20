@@ -3402,6 +3402,35 @@ int main(int argc, char **argv)
     s = pre_site(lm, 2, 1);
     bad |= render(dir, "pre-landmark-later", &s, "rx_reqrun");
 
+    /* R-55 LC-1b (landctx_design.md rev 3.1, "The CHOICE table `pc`"): the
+     * `pc` table's two rows, pending the pcrec site that states a context
+     * (unit 4). A MEMBER landmark (the head byte 'z' kept for the handoff,
+     * precheck_assign_byte) whose presence entry states the 3-position left
+     * context "abc": PC1, the memchr loop testing it; its control the same
+     * site under `--memfn=no-pres-ctx`: PC2 (why=deny), today's one memchr */
+    for (int deny = 0; deny < 2; deny++) {
+        static mf_pred cm[1], cp[1];
+        memset(cm, 0, sizeof cm);
+        for (int i = 0; i < 3; i++) {
+            t_byte(&cm[0].term[i], i - 3, "abc"[i]);
+            cm[0].term[i].need = MF_OPTIONAL;
+        }
+        t_byte(&cm[0].term[3], 0, 'z');
+        cm[0].nterm = 4;
+        cm[0].need = MF_REQUIRED;
+        cm[0].plan_hint = MF_NO_PRED;
+        cm[0].span_class = MF_SPAN_PRESENCE;
+        cm[0].member_order = 1;
+        p_byte(&cp[0], 'z');
+        s = pre_site(cp, 1, 0);
+        s.site_kind = MF_SK_VM_ATTEMPT;
+        s.pspans = cm;
+        s.npspan = 1;
+        s.pres_proof = (mf_pres_proof){ .byte = -1, .stated = 1 };
+        if (deny) s.opts = "no-pres-ctx";
+        bad |= render(dir, deny ? "pctx-member-deny" : "pctx-member", &s, "rx_reqrun");
+    }
+
     /* R-38 Part D (part_d.md §5.1.1 D2 [r2pd P10]): fn-every-pos's witness,
      * a REQUIRED run with NO findable position (two positions of the digits,
      * each WIDE): P0 verifies it scan-less (K66), its derived part has no
