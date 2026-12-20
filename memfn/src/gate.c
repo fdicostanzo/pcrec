@@ -906,11 +906,12 @@ static void put_fields(const gate_verdict *v, const gate_in *in)
 
 static void reach_print(void)
 {
-    for (int pass = 0; pass < 4; pass++) {
+    for (int pass = 0; pass < 5; pass++) {
         for (size_t i = 0;; i++) {
             const gate_contract *c = pass == 0 ? kit_arm_contract(i)
                                    : pass == 1 ? rc_row_contract(i)
-                                   : pass == 2 ? fn_row_contract(i) : fd_row_contract(i);
+                                   : pass == 2 ? fn_row_contract(i)
+                                   : pass == 3 ? fd_row_contract(i) : pc_row_contract(i);
             if (!c) break;
             unsigned slot = 0;
             while (slot < REACH_ROWS && reach_row[slot] != c) slot++;

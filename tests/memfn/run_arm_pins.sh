@@ -834,7 +834,67 @@ else
     cat "$T/lm.err"; bad "the kept-landmark program does not build"
 fi
 
-echo "arm pins: $rows rows over $(wc -l < "$T/ids" | tr -d ' ') fixtures; gate cases: $ncase; r4h targets: $ntgt; n7 targets: $n7tgt; m6 targets: $m6tgt; mismatch calls: ${mcalls:-0}; strided calls: ${scalls:-0}; landmark cases: $(awk '/^RAN/ { print $2 }' "$T/lm.out" 2>/dev/null)"
+# 14b: THE KEPT LANDMARK'S CONTEXT LOOP (R-55 LC-1b, review r257 CHECKS-4).
+# pctx-member (the `pc` table's PC1 member landmark: 'z' kept, its context
+# "abc" at -3..-1) renders a memchr LOOP whose call sits behind the same
+# empty test as check 14's (S801's class at its second site, the loop's own
+# line). Run, under the same -fsanitize=undefined, on a NULL subject at n = 0
+# and on every subject of length 0..5 over { 'a', 'b', 'c', 'z' } from every
+# lo in [0, n], against `ref`, the ASSIGN rule with the context
+# (landctx_design.md "The ASSIGN semantics"): the leftmost c in [lo, n) with
+# s[c] = 'z', c >= 3 and s[c-3..c-1] = "abc" (the context may lie below lo),
+# none a miss. K35: the case count is a literal and every case must run.
+LANDMARK_CTX_CASES=7738
+cat > "$T/lmc.c" <<'EOF7B'
+#include <stdio.h>
+#include <string.h>
+static int ref(const unsigned char *s, size_t n, size_t lo, size_t *out)
+{
+    for (size_t c = lo; c < n; c++)
+        if (s[c] == 'z' && c >= 3 && !memcmp(s + c - 3, "abc", 3)) { *out = c; return 1; }
+    return 0;
+}
+static int row(const unsigned char *subject, size_t subject_length, size_t search_from,
+               size_t *out)
+{
+#include "out/pctx-member.use"
+    *out = handoff_position;
+    return 1;
+}
+static long ran, bad;
+static void one(const unsigned char *s, size_t n, size_t lo)
+{
+    size_t r = 0, a = 0;
+    int hr = ref(s, n, lo, &r), ha = row(s, n, lo, &a);
+    ran++;
+    if (ha != hr || (hr && a != r)) {
+        if (bad++ < 5) printf("BAD n %zu lo %zu: ref %d/%zu row %d/%zu\n", n, lo, hr, r, ha, a);
+    }
+}
+int main(void)
+{
+    unsigned char buf[5];
+    one(NULL, 0, 0);
+    for (size_t n = 0; n <= 5; n++)
+        for (unsigned m = 0; m < (1u << (2 * n)); m++) {
+            for (size_t i = 0; i < n; i++) buf[i] = (unsigned char)"abcz"[(m >> (2 * i)) & 3];
+            for (size_t lo = 0; lo <= n; lo++) one(buf, n, lo);
+        }
+    printf("RAN %ld BAD %ld\n", ran, bad);
+    return bad != 0;
+}
+EOF7B
+if "$CC" -std=gnu11 -O1 -Wall -Wextra -Werror $LMSAN -I"$T" "$T/lmc.c" -o "$T/lmc" 2>"$T/lmc.err"; then
+    gen_run "arm_pins lmc" "$T/lmc" > "$T/lmc.out" 2>&1; lcrc=$?
+    grep '^BAD n' "$T/lmc.out" | sed 's/^BAD/FAIL: kept landmark context:/'
+    grep 'runtime error' "$T/lmc.out" | head -3 | sed 's/^/FAIL: kept landmark context: /'
+    if [ "$lcrc" -eq 0 ] && grep -qx "RAN $LANDMARK_CTX_CASES BAD 0" "$T/lmc.out"; then ok
+    else bad "the kept landmark's context loop answered wrong, faulted or ran short ($(tail -1 "$T/lmc.out"))"; fi
+else
+    cat "$T/lmc.err"; bad "the kept-landmark context program does not build"
+fi
+
+echo "arm pins: $rows rows over $(wc -l < "$T/ids" | tr -d ' ') fixtures; gate cases: $ncase; r4h targets: $ntgt; n7 targets: $n7tgt; m6 targets: $m6tgt; mismatch calls: ${mcalls:-0}; strided calls: ${scalls:-0}; landmark cases: $(awk '/^RAN/ { print $2 }' "$T/lm.out" 2>/dev/null); landmark context cases: $(awk '/^RAN/ { print $2 }' "$T/lmc.out" 2>/dev/null)"
 echo "checks passed: $pass"
 echo "checks failed: $fail"
 [ "$fail" -eq 0 ]
