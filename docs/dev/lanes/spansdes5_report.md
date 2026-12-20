@@ -17,12 +17,12 @@ Neither stop-rule item fired:
   `find_derive_byte_rate_status` from the ANSWERING block's identity (not one of the store's `default` blocks).
 
 The proof was built from rev 4's TEXT on top of r263's two blind text prototypes (R4P), on the Mac:
-- **U1**: whole corpus, every stream, BASE vs R4P-U1: U1BYTE_R at the byte base, U1UTF8_R at the utf8 base. U1's own
+- **U1**: whole corpus, every stream, BASE vs R4P-U1: 0 movers and 0 asymmetric on every stream at the byte base AND at the utf8 base. U1's own
   plant (the STAY rows' `body` served by no class) is RED: 1,728 c-default movers.
 - **U3 on shape (iii)**: 20 c-default + 96 c-vm movers. All 116 are answer-identical to BASE. All 116 compile
   STANDALONE for both compilers (`gcc-16 -O1 -c`, also with `-Werror=implicit-function-declaration`). The deny
-  `--memfn=no-fd-scope-vmspan` vs BASE: DENYB_R (byte), DENYU_R (utf8).
-- **F64 narrowing**: NARROW_R. Both controls were checked against their last known counts BEFORE reading the 0:
+  `--memfn=no-fd-scope-vmspan` vs BASE: 0 movers on every artifact stream, dumps 1 (the key's `--list-axes` row) (byte), the same, 0 movers, dumps 1 (utf8).
+- **F64 narrowing**: 0 movers on every artifact stream; the one dumps mover is the new `--list-axes` row (`fd-pair-r`). Both controls were checked against their last known counts BEFORE reading the 0:
   - reach: 143 c-default + 143 facts, equal to the last known 143.
   - hazard: 325 (+44 asym) / 971 (+0) / 249 (+44) for c-default / c-vm / facts. That is 369 / 971 / 293 rows touched,
     the same rows as r263's 299 (+70) / 594 (+377) / 222 (+71). Only the split moved: U3's one include writer turns
@@ -44,7 +44,7 @@ Both premises REPRODUCED, exactly (`spansdes5_evidence/premise/`; `emit_sweep --
 
 | id | ruling | where in rev 4 | evidence |
 |---|---|---|---|
-| F84 | FIX-NOW | "Slot STAY": THE STAY ROWS' GATE CONTRACT is the house `FD_CT(..., use_none, KD_ALL, NEED_ALL, MF_ANY, LY_ALL)` line. It carries a phase table checked against fields.def, and USE hooks are not listed. U1 bullet: contract + plant re-stated | R4P-U1 U1BYTE_R / U1UTF8_R; plant 1,728 |
+| F84 | FIX-NOW | "Slot STAY": THE STAY ROWS' GATE CONTRACT is the house `FD_CT(..., use_none, KD_ALL, NEED_ALL, MF_ANY, LY_ALL)` line. It carries a phase table checked against fields.def, and USE hooks are not listed. U1 bullet: contract + plant re-stated | R4P-U1 0 movers at byte and utf8; plant 1,728 |
 | F85 | DOC | KS2 "THE STEP's READERS, BY GREP": 67 lines (57 outside journal/responses). TWO live readers of 31 (memfn.h:39, memfn/NOTES.md); the rest are history. The grep is re-run per step; Q-5 | `git grep` at e541f8452 |
 | F86 | DOC | U1 GATE: `--extra=-fno-scan-edge --no-differ-floor`, c-default hand-pinned DIFFER_PINS cell, c-vm ASSERT_ZERO | r263 READYU1-3 |
 | F87 | DOC | (a) MFSTAY has no `row=` field; the mfstay_count.py join supplies it. (b) section M reads row_map.tsv + ROW_MAP_PIN. (c) the cap goes "ahead of `struct DfaForm`". (d) `.*=.*` default is the prefilter-s0 plant's witness | text |
@@ -78,18 +78,18 @@ Results, all sweeps 8,091 argv rows:
 
 | run | ref vs bin | base | result |
 |---|---|---|---|
-| U1 identity | BASE vs R4P-U1, every stream | byte | U1BYTE_R |
-| U1 identity | same | utf8 | U1UTF8_R |
+| U1 identity | BASE vs R4P-U1, every stream | byte | 0 movers, 0 asymmetric, every stream (dumps included), rc 0 |
+| U1 identity | same | utf8 | the same: 0 movers, rc 0 |
 | U1 plant (`body` no class) | BASE vs plant, c-default,c-vm | byte | 1,728 / 0 movers: RED |
 | U1 smoke | 15 patterns x 2 engines | - | R4P-U1 0 differ; plant (`body`), plant (`need`), rev 3 literal: 11 differ each |
 | U3 movers | BASE vs R4P-U3, c-default,c-vm | byte | 20 / 96, 0 asym; set = r263 `u3oc_default` |
 | U3 answers | 116 movers, drv.c {a,x,\n,y,0x80} len <= 6 | - | 116/116 same; standalone BASE 116, R4P 116; with -Werror=ifd 116/116 both |
-| U3 deny | BASE vs R4P-U3 + `--memfn=no-fd-scope-vmspan`, every stream | byte | DENYB_R |
-| U3 deny | same | utf8 | DENYU_R |
+| U3 deny | BASE vs R4P-U3 + `--memfn=no-fd-scope-vmspan`, every stream | byte | 0 movers on every artifact stream, dumps 1 (the key's `--list-axes` row) |
+| U3 deny | same | utf8 | the same, 0 movers, dumps 1 |
 | F62 unit | r263 FIXIND driver on R4P-U3 / plant (14) | - | count/rd/om/note walk (`generic`) one- and two-call; plant: all four REFUSE; `moved` refused both |
 | (13) | art facts dropped | - | `[^\n]*` vm: stamp "none", no include, standalone -Werror=ifd rc 1 |
 | (13b) re-stated | mark record dropped | - | `[^\n]*` vm: rc 1, the re-stated assertion |
-| narrowing | R4P-U3 vs R4P-U4, every stream | byte | NARROW_R |
+| narrowing | R4P-U3 vs R4P-U4, every stream | byte | 0 movers on every artifact stream; the one dumps mover is the new `--list-axes` row (`fd-pair-r`) |
 | reach control | R4P-U4 vs PAIR_NEVER | byte | 143 c-default, 0 c-vm, 143 facts (last known 143: EQUAL) |
 | hazard control | R4P-U4 vs HAZARD | byte | 325+44 / 971+0 / 249+44 (touched 369/971/293 = r263's) |
 | F96 | qs vm: blind, `--analysis=default`, utf8-only bundle, onehot-e | - | R4P-U4: the first three = blind, onehot moves. Plant: default and utf8-only MOVE |
@@ -124,10 +124,10 @@ The REVISION 4 block at the top of the note lists it. In short:
 | rev 4 answers FIX-NOW F84, F89-F100, F102, F104 | yes, see the map |
 | rev 4 answers DOC F85-F87, F101, F103, F105 | yes |
 | premise test F84 + F89 reproduce | yes, both exact (premise/) |
-| U1: whole-corpus identity, 0 movers at byte and utf8, plant RED | U1BYTE_R / U1UTF8_R; plant 1,728 |
+| U1: whole-corpus identity, 0 movers at byte and utf8, plant RED | 0 / 0 movers; plant 1,728 |
 | U3 shape (iii): 116-mover answer check with standalone compiles | 116/116, standalone 116/116 (+ -Werror=ifd) |
-| U3: per-scope deny = BASE at both bases | DENYB_R / DENYU_R |
-| F64 narrowing re-run with BOTH controls compared to last known first | reach 143 = 143; hazard touched = r263's; narrow NARROW_R |
+| U3: per-scope deny = BASE at both bases | 0 movers on every artifact stream, dumps 1 (the key's `--list-axes` row) / the same, 0 movers, dumps 1 |
+| F64 narrowing re-run with BOTH controls compared to last known first | reach 143 = 143; hazard touched = r263's; narrow 0 movers on every artifact stream; the one dumps mover is the new `--list-axes` row (`fd-pair-r`) |
 | evidence under spansdes5_evidence/, small text | yes (delta patches, summaries, scripts) |
 | lanes/CLAUDE.md + history index updated | yes |
 | no kit or pcrec code landed | yes (only the design doc, report, evidence, CLAUDE.md, history index) |

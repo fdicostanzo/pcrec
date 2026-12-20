@@ -1,0 +1,16 @@
+# s3_u4_pairnever: [emit_sweep] === REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/spansdes5/var/u4s3/pcrec vs bin:/var/tmp/pcrec-claude/scratch/spansdes5/var/u4s3_pairnever/pcrec ===
+-- stream: c-default --
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=143 asymmetric=0
+-- stream: c-vm --
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=0 asymmetric=0
+-- stream: facts --
+  population=8091 both_ok(reach)=7439 both_refuse=652 movers=143 asymmetric=0
+population: argv=8091 composition_files=489 composition_producing=0 composition_artifacts=0
+elapsed: 131.8s
+emit_sweep: DONE rc=1
+# movers:
+c-default	mover	tests/altcls/altcls.rxt:pattern:b'b|c'
+c-default	mover	tests/altcls/altnf_lookbehind.rxt:pattern:b'(?:cat|bat)(?<=[cb]at|a{1,3}t)s'
+c-default	mover	tests/altcls/altnf_rules.rxt:pattern:b'ab|abc|ad'
+c-default	mover	tests/altcls/altnf_rules.rxt:pattern:b'(?:ab\\b|ad\\b)'
+c-default	mover	tests/assertions/d27/word_boundary.rxt:pattern:b'(?i)\\bcat\\b'

@@ -1,0 +1,14 @@
+# s3_u3_default: [emit_sweep] === REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/spansdes5/base/build/pcrec vs bin:/var/tmp/pcrec-claude/scratch/spansdes5/var/u3s3/pcrec ===
+-- stream: c-default --
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=20 asymmetric=0
+-- stream: c-vm --
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=96 asymmetric=0
+population: argv=8091 composition_files=489 composition_producing=0 composition_artifacts=0
+elapsed: 68.0s
+emit_sweep: DONE rc=1
+# movers:
+c-default	mover	tests/atomic_groups/d27/possessive_spellings.rxt:pattern:b'[^b]*+c'
+c-default	mover	tests/compound/split.rxt:pattern:b'(?:^|,)([^,]*)'
+c-default	mover	tests/compound/split.rxt:pattern:b'(?:^|,)("(?:[^"]|"")*"|[^,]*)'
+c-default	mover	tests/compound/split.rxt:pattern:b'(?:^|\\t)([^\\t]*)'
+c-default	mover	tests/endmark/b3_rows.rxt:pattern:b'([^/]+)$'

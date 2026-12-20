@@ -1,0 +1,14 @@
+# s3_u1plant_body: [emit_sweep] === REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/spansdes5/base/build/pcrec vs bin:/var/tmp/pcrec-claude/scratch/spansdes5/var/u1r4_body/pcrec ===
+-- stream: c-default --
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=1728 asymmetric=0
+-- stream: c-vm --
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=0 asymmetric=0
+population: argv=8091 composition_files=489 composition_producing=0 composition_artifacts=0
+elapsed: 71.0s
+emit_sweep: DONE rc=1
+# movers:
+c-default	mover	tests/altcls/altcls.rxt:pattern:b'a(b|c)+d'
+c-default	mover	tests/altcls/altcls.rxt:pattern:b'frank|fred'
+c-default	mover	tests/altcls/altcls.rxt:pattern:b'frank|fred|brad|bobby|janet'
+c-default	mover	tests/altcls/altcls.rxt:pattern:b'cat|car|cap|dog'
+c-default	mover	tests/altcls/altcls.rxt:pattern:b'frank|zred|brad'

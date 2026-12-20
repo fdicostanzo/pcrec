@@ -178,7 +178,7 @@ Priority order for conflicts: G1 > G2 > G3 > G4. Each measurable on the box name
   identity; arm A of every timed unit is that unit's OWN per-scope deny key (U3 `fd-scope-vmspan`, U5
   `fd-scope-stay`) or its new row's deny (U2 `stay-seed`, U4 `fd-pair-r`/`fd-v1-r`), whose OFF arm restores TODAY's
   bytes (checked by `emit_sweep` of the tip under the key against the unit's base BEFORE any clock: rev 4's U3 text
-  prototype R4P-U3, shape (iii), spansdes5_evidence/u3/: DENYG1_PLACEHOLDER; rev 3's LITERAL text's deny arm was NOT
+  prototype R4P-U3, shape (iii), spansdes5_evidence/u3/: 0 movers on every artifact stream at the byte AND the utf8 base, the dumps stream's one mover the key's own `--list-axes` row; rev 3's LITERAL text's deny arm was NOT
   today's bytes, 2,006 + 2,950 movers at both bases, r263 F89). U6b's
   arm A is its base tree (two trees: the stated exception, r262 F77, H9).
 - G2 CLOSE THE VM-SPAN HALF OF LOSSREAD C4 IN SCALAR (who: the bench's C4 cells; D210). Measured: U3's arm B vs arm A
@@ -495,7 +495,7 @@ forward DFA STAY sites (U5); `fd-scope-prime` D1 on reverse priming's FORWARD sy
 default compile) and PAIR-r/V1-r on both syncs (U6c). MEASURED on R4P-U3 (shape (iii); spansdes5_evidence/u3/): every
 compile with `--memfn=no-fd-scope-vmspan` against BASE, the whole corpus (8,091 argv rows x c-default, c-vm,
 emit-ir-vm, facts, emit-ir-auto x4, stderr; 489 composition files), at the BYTE base and at the UTF8 base:
-DENYBYTE_PLACEHOLDER. (Rev 3's "0 movers" was a build without rev 3's own phase change; the literal rev 3 text's deny
+0 movers and 0 asymmetric on every artifact stream at BOTH bases (c-default, c-vm, emit-ir-vm, facts, the four emit-ir-auto arms, stderr, composition); the one dumps mover at each base is the key's own `--list-axes` row. (Rev 3's "0 movers" was a build without rev 3's own phase change; the literal rev 3 text's deny
 arm moves 2,006 + 2,950 at both bases, r263 F90.)
 
 ### Slot STAY: the ADMISSION only (r259 F13)
@@ -542,7 +542,7 @@ The four stated DEFINE fields are each NECESSARY (r263's U1 builder, OC-1: dropp
 moves 11 of 30 smoke compiles; R4P-U1: the same). SHAPE (iii) adds no DEFINE phase to any field (Q-9 as re-ruled), so
 this contract needs no ADVANCE-hook entry at U3 either (r263 F84's cross-unit note applied only to a kept phase change,
 shape (i), which is rejected). MEASURED (R4P-U1, spansdes5_evidence/u1/): the whole corpus, BASE vs R4P-U1, every
-stream, at the byte and the utf8 base: U1BYTE_PLACEHOLDER; U1's own plant (below) RED.
+stream, at the byte and the utf8 base: 0 movers and 0 asymmetric on EVERY stream (c-default, c-vm, emit-ir-vm, facts, the four emit-ir-auto arms, stderr, composition, dumps; emit_sweep rc 0) at the byte base AND at the utf8 base; U1's own plant (below) RED.
 
 `S-seed`'s first form is NOT "every offered seed state": at stay >= 1 the design's own N5 predicts 7 machines with 8
 accepted states, which fires D211 DIS-3's trigger, R-54 Amendment 1's and the note's SP-1. At >= 32 N5 predicts none
@@ -675,7 +675,7 @@ site. It is slot FIND's existing first-match walk (`fd_find`, T-FIND), with:
   would make V1 renderable by shape there, F12's ruled-out form); U-e's trigger carries that check.
   PROTOTYPE (R4P-U4, spansdes5_evidence/u4/: R4P-U3 plus U4's pieces under `PROTO_U4`; r263's U4 build otherwise,
   its `find_pair_arm` a stand-in that declines every site, so any decision reaching it is LOUD or a frame change): the
-  NARROWING SWEEP (R4P-U3 vs R4P-U4, the whole byte corpus, every stream): NARROW_PLACEHOLDER. Its CONTROLS, each
+  NARROWING SWEEP (R4P-U3 vs R4P-U4, the whole byte corpus, every stream): 0 movers and 0 asymmetric on every artifact stream (c-default, c-vm, emit-ir-vm, facts, the four emit-ir-auto arms, stderr, composition); the one dumps mover is the new `fd-pair-r` row of `--list-axes` (PAIR keeps every decision it makes today and gains none on E-stmt). Its CONTROLS, each
   count compared with its LAST KNOWN value BEFORE the narrowing's 0 is read (r263 lesson 2): the REACH control (PAIR
   never holds; R4P-U4 vs the same with `PROTO_PLANT_PAIR_NEVER`) moves 143 c-default + 143 facts rows (last known: 143,
   r262 and r263's `u4oc_pairnever`): EQUAL, so the 0 is not blind; the HAZARD control (the pair rows keyed `FF_PAIR`,
@@ -1216,7 +1216,7 @@ Each: kind, gate, plants (ids S-TBD from main; each with its NET), deny, registe
   engine and 96 at `--engine=vm` (N9; the set of r263's repaired build `u3oc_default`), 116 of 116 answer-identical to
   BASE and 116 of 116 compiling standalone (`gcc-16 -O1 -c`, no driver, and again with
   `-Werror=implicit-function-declaration`; BASE 116/116 both ways); `--memfn=no-fd-scope-vmspan` vs BASE over the
-  whole corpus, every stream: DENYBYTE_PLACEHOLDER; a VM span stating a counter, `result_decl`, `on_miss` or `note`
+  whole corpus, every stream: 0 movers and 0 asymmetric on every artifact stream at BOTH bases (c-default, c-vm, emit-ir-vm, facts, the four emit-ir-auto arms, stderr, composition); the one dumps mover at each base is the key's own `--list-axes` row; a VM span stating a counter, `result_decl`, `on_miss` or `note`
   walks, one-call and two-call (F62, f62_matrix.out). Rev 3's "PROTOTYPE RESULTS" and N9 were a build WITHOUT rev 3's
   own phase change (r263 F90); its literal text moved 2,026 + 3,015 (reproduced, Premise test).
   GATE: verdict per H6 on lar and pwd (DEFAULT engine, the sites above) and on the SHORT-LINE regime (r262 F72; r263
