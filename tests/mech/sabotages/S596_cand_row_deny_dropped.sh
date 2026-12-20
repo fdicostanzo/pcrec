@@ -23,5 +23,7 @@ SAB_DESC='a dropped deny: the kit PRES row P4 (set-leads, bit 45 retired into it
 SAB_DOC_FIGURE='Validated by plant at landing (docs/dev/lanes/stc2_report.md); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S596.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='      FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, "pres-set-lead", FB_UNMEASURED_DEFAULT, "B3b",'
-SAB_AFTER='      FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, NULL /* SABOTAGE S596 */, FB_UNMEASURED_DEFAULT, "B3b",'
+SAB_BEFORE='      FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, FA_NONE, "pres-set-lead", FB_UNMEASURED_DEFAULT, "B3b",'
+SAB_AFTER='      FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, FA_NONE, NULL /* SABOTAGE S596 */, FB_UNMEASURED_DEFAULT, "B3b",'
+
+# RE-ANCHORED 2026-12-20 by lane spansu1 (R-54 U1, spans_design rev 4.1): fd_row gained the slot-STAY `admit` column (FA_NONE on every PRES row). Intent re-verified: the plant still drops P4's deny.

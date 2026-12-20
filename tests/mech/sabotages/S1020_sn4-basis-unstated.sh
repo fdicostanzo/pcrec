@@ -17,5 +17,7 @@ SAB_DESC="the finder row R7w states no basis (FB_UNSTATED), so its listing reads
 SAB_DOC_FIGURE="HAND-MEASURED by lane fdb1: see docs/dev/lanes/fdb1_report.md (the solo mech run of this row)."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='      FF_WALK, FF_UNSTATED, { 0, 0, 0, 0 }, NULL, FB_MEASURED, "B4",'
-SAB_AFTER='      FF_WALK, FF_UNSTATED, { 0, 0, 0, 0 }, NULL, FB_UNSTATED, "B4",   /* SABOTAGE S1020 */'
+SAB_BEFORE='      FF_WALK, FF_UNSTATED, { 0, 0, 0, 0 }, FA_NONE, NULL, FB_MEASURED, "B4",'
+SAB_AFTER='      FF_WALK, FF_UNSTATED, { 0, 0, 0, 0 }, FA_NONE, NULL, FB_UNSTATED, "B4",   /* SABOTAGE S1020 */'
+
+# RE-ANCHORED 2026-12-20 by lane spansu1 (R-54 U1, spans_design rev 4.1): fd_row gained the slot-STAY `admit` column (FA_NONE on every FIND row). Intent re-verified: the plant still unstates R7w's basis.

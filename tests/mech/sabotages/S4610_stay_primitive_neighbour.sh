@@ -21,7 +21,7 @@
 # build/pcrec --emit-main): default and -fno-scan-edge both emit no `_stay`
 # table, and every `.*=.*` subject with a match answers nomatch.
 SAB_ID="S4610-stay-primitive-neighbour"
-SAB_FILE="src/gen/emit_dfa.c"
+SAB_FILE="src/core/internal.h"
 SAB_SUITES="codegen harness"
 SAB_HARNESS_TARGET="tests/base/eol_scan_avoidance.rxt"
 SAB_DESC="the pure-stay primitive dfa_edge_stays answers for the neighbour state (tr[cl] == st + 1): pick_skip_states no longer chooses the stay states of '.*=.*' (no _stay table) and the start state's exit set is wrong, so '.*=.*' on \"x\\na=b\" answers no match against 2 5"
@@ -30,5 +30,7 @@ SAB_REACH='"$PCREC" -p rx -fno-scan-edge -o "$REACH_TMP/o.c" --pattern ".*=.*" &
 SAB_REACH_EXPECT="REACH-STAY-TABLE-PRESENT"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return d->st[st].tr[cl] == st;'
-SAB_AFTER='    return d->st[st].tr[cl] == (st + 1) % d->n;   /* SABOTAGE S4610 */'
+SAB_BEFORE='    return d->tr[cls] == self;'
+SAB_AFTER='    return d->tr[cls] == self + 1;   /* SABOTAGE S4610 */'
+
+# RE-ANCHORED 2026-12-20 by lane spansu1 (R-54 U1, spans_design rev 4.1): the ride-along (register row 52): dfa_edge_stays became the inline pcrec_dstate_stays(const DState *, int self, int cls) in src/core/internal.h, which src/opt/scanedge.c's three stay tests now also read; the row has no `Dfa` there, so the neighbour is `self + 1` (no wrap: a last state's neighbour matches no edge). Intent re-verified: the primitive still answers for the neighbour state (the HAND-MEASURED figure above predates the move; the matrix figure is owed).
