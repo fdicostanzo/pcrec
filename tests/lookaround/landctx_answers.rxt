@@ -1,0 +1,210 @@
+# tests/lookaround/landctx_answers.rxt -- [FLIP-LOSSES] unit 4 (lane unit4):
+# THE LANDMARK CONTEXT's answer rows. The pre-check now rejects a landmark
+# hit whose preceding bytes fail the context the pattern states
+# (flipcand_design.md H1; the kit's PC1 row), so each row below is a shape
+# whose context derivation could drop a match if it were wrong: the design's
+# T-LC23 and T-LC24 rows (each spliced in its revision's table), the subject
+# edges of the check (an entry at an index below the context's width; a
+# start offset inside the context; a context read below the start offset),
+# and dense subjects where the check rejects most hits (`mg` counts).
+#
+# EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
+# p2probe).
+
+# T-LC23: the empty consumed extent (an AHEAD run, no consumed tail).
+pattern z[ac]?(?=cde)
+features lookaround
+m "zacde" 0 2
+m "zcde" 0 1
+n "zade"
+
+# T-LC23 placement: a lookbehind under a zero-admitting repeat is not placed.
+pattern (?:(?<=ab))?cd
+features lookaround
+m "cd" 0 2
+m "abcd" 2 4
+m "xcd" 1 3
+
+# T-LC23 placement: X{0}.
+pattern (?:(?<=ab)){0}cd
+features lookaround
+m "cd" 0 2
+m "abcd" 2 4
+
+# T-LC23 placement: an empty sibling branch.
+pattern (?:(?<=ab)|)cd
+features lookaround
+m "cd" 0 2
+m "abcd" 2 4
+
+# T-LC23 placement: one lookbehind per branch, the union.
+pattern (?:(?<=b)|(?<=x))cd
+features lookaround
+m "bcd" 1 3
+m "xcd" 1 3
+n "acd"
+m "acdbcd" 4 6
+
+# T-LC23 placement: a lookbehind on one branch path only.
+pattern (?:x(?<=ax)|y)cd
+features lookaround
+m "ycd" 0 3
+m "axcd" 1 4
+n "xcd"
+
+# T-LC23 placement: under a negative lookahead.
+pattern (?!(?<=ab))cd
+features lookaround
+m "cd" 0 2
+n "abcd"
+m "xbcd" 2 4
+
+# T-LC23 placement: under a negative lookahead, deeper.
+pattern (?!(?<=ab)c)cd
+features lookaround
+m "cd" 0 2
+n "abcd"
+
+# T-LC23 placement: inside a negative lookbehind.
+pattern (?<!b(?<=ab))cd
+features lookaround
+m "cd" 0 2
+n "abcd"
+m "bcd" 1 3
+
+# T-LC23: the offset INTERVAL behind an unbounded piece.
+pattern (?<=ab)dq|x*dq
+features lookaround
+m "dq" 0 2
+m "abdq" 2 4
+m "xxdq" 0 4
+
+# T-LC23: the BYTE grain under UTF-8.
+pattern (?<=q)[aé]bc
+features lookaround
+encoding utf8
+m "q\xc3\xa9bc" 1 5
+m "qabc" 1 4
+n "x\xc3\xa9bc"
+
+# T-LC23: the A_CTX PREV row exactly (a multiline ^ is not a lookbehind).
+pattern (?m)^cd
+features lookaround,modifiers,assertions
+m "cd\x0acd" 0 2
+n "xcd"
+
+# T-LC23: the per-group count, a union held as a hull.
+pattern b(?<=ab|cd)z
+features lookaround
+m "abz" 1 3
+n "cbz"
+n "bz"
+
+# T-LC24: the branch choice PER COPY.
+pattern (?:(?<=xa)b|(?<=b)[bc]){2}d
+features lookaround
+m "xabbd" 2 5
+m "xabcd" 2 5
+n "abbd"
+
+# T-LC24: the same, a capture group.
+pattern ((?<=xa)b|(?<=b)[bc]){2}d
+features lookaround
+m "xabbd" 2 5
+g 1 3 4
+n "abbd"
+
+# T-LC24: the one-copy alignment held.
+pattern (?:(?<=xa)b|(?<=b)[bc]){1,2}d
+features lookaround
+m "xabd" 2 4
+m "xabbd" 2 5
+m "bcd" 1 3
+
+# T-LC24: the per-MERGED-BRANCH position.
+pattern (?:(?<=xw)a|(?<=yw)b)cd
+features lookaround
+m "ywbcd" 2 5
+m "xwacd" 2 5
+n "xwbcd"
+n "ywacd"
+
+# EDGES: an entry at an index below the context width; a start offset inside the context.
+pattern (?<=abc)z
+features lookaround
+n "z"
+n "bcz"
+m "abcz" 3 4
+ms 1 "abcz" 3 4
+ms 2 "abcz" 3 4
+ms 3 "abcz" 3 4
+ns 4 "abcz"
+m "xz..abcz" 7 8
+m "zabcz" 4 5
+
+# EDGES: a context read below the start offset, the hit later.
+pattern (?<=ab)c+
+features lookaround
+ms 2 "abc" 2 3
+ms 1 "abcc" 2 4
+m "acbcabc" 6 7
+m "cccabccc" 5 8
+mg "abcabcxcabc" 3
+mg "cccc" 0
+
+# A cut context: ten lookbehind bytes, eight stated.
+pattern (?<=abcdefghij)z
+features lookaround
+m "abcdefghijz" 10 11
+n "xbcdefghijz"
+n "cdefghijz"
+n "abcdefghiz"
+
+# A union context (not exact).
+pattern (?<=ab)d|xd
+features lookaround
+m "abd" 2 3
+m "xd" 0 2
+n "bd"
+n "cd"
+mg "abdxdbdxd" 3
+
+# A placed lookbehind after an optional.
+pattern b?(?<=ab)c
+features lookaround
+m "abc" 1 3
+n "ac"
+n "bc"
+n "xbc"
+
+# A consumed context, no lookbehind: the run and its members.
+pattern (?<=xy)abc+
+features lookaround
+m "xyabc" 2 5
+n "zyabc"
+n "abc"
+mg "xyabcxyabcc yabc" 2
+
+# The run begins inside a lookbehind (K < 0).
+pattern (?<=foo)bar
+features lookaround
+engine vm
+m "foobar" 3 6
+n "fobar"
+n "xoobar"
+
+# A context through a free byte (the member is any byte a dot consumes).
+pattern x.{3}abcde
+features lookaround
+m "x123abcde" 0 9
+n "xabcde"
+m "xxxxabcde" 0 9
+
+# A dense landmark with a rare context.
+pattern (?<=item )done
+features lookaround
+m "item done" 5 9
+n "items done"
+m "done done item done" 15 19
+mg "done item done done item done" 2
+

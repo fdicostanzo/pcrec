@@ -17,6 +17,8 @@ editing here: read NOTES.md first (binding rules: a block python cannot verify i
 - lever_mover_check.py / lever_movers_3db.tsv — U3 3d-B's C-B3/C-B4 lever-mover check and its declared mover list (opt-in).
 - lookahead.rxt — `(?=` and `(?!`: bodies, contexts, degenerate forms.
 - lookbehind.rxt — `(?<=` and `(?<!` with fixed bodies and same-length alternatives.
+- landctx_answers.rxt / landctx_answers.gen.py — [FLIP-LOSSES] unit 4: the landmark context's answer rows (T-LC23/T-LC24, the check's subject edges; libpcre2-generated).
+- landctx_fixtures.tsv / run_landctx_fixtures.sh — [FLIP-LOSSES] unit 4: the `lookbehind_descs`/`landmark_ctx` facts' values from the design (run by tests/codegen/run_facts_checks.sh [facts-landctx]).
 - lookbehind_group_alt.rxt / lookbehind_group_alt.gen.py — K123: a lookbehind alternative that is a group of alternatives (libpcre2-generated).
 - lookbehind_variable.rxt — [VLOOKBEHIND] stage 1: bounded variable-width bodies, libpcre2-answered.
 - lookbehind_variable_witness.rxt / lookbehind_variable_witness.gen.py — sabotage witnesses W1-W16.

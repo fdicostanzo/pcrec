@@ -161,6 +161,9 @@ mf_pred *pcrec_memfn_preds(Ctx *cx, int n);
 void pcrec_memfn_term_byte(mf_term *t, int off, int b, mf_need need);
 /* Fills `t` as a SET term over `set` (one byte per member, nonzero = in),
  * reached through pcrec's table `table_ref` where it holds more than one. */
+/* A SET term at `off` over the bitmap `bits` (bit b of byte b>>3), `table_ref`
+ * 0, density unknown: [FLIP-LOSSES] unit 4's context terms. */
+void pcrec_memfn_term_bits(mf_term *t, int off, const uint8_t bits[32], mf_need need);
 void pcrec_memfn_term_set(mf_term *t, int off, const uint8_t set[256],
                           uint32_t table_ref, mf_need need);
 /* Fills `t` as a RUN term: `len` bytes `run`, masked by `mask` (NULL where

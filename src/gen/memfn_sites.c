@@ -544,6 +544,16 @@ void pcrec_memfn_term_set(mf_term *t, int off, const uint8_t set[256],
     term_unknown_density(t);
 }
 
+void pcrec_memfn_term_bits(mf_term *t, int off, const uint8_t bits[32], mf_need need)
+{
+    memset(t, 0, sizeof *t);
+    t->kind = MF_T_SET;
+    t->offset = off;
+    t->need = need;
+    memcpy(t->set, bits, 32);
+    term_unknown_density(t);
+}
+
 void pcrec_memfn_term_run(mf_term *t, int off, const unsigned char *run,
                           const unsigned char *mask, int len, mf_need need)
 {
@@ -816,25 +826,50 @@ static void routed_record(DelegSite id, const mf_site *s, const char *row)
 /* [MEMFN] R17-b' B3a THE PRESENCE RECORD (r17b_prime.md §3.4's C10 row,
  * Q-R17P-18): the presence spans a site STATES, read off the site pcrec
  * defines (`mf_site.pspans`), under the same switch:
- * `MFPRES<TAB>site<TAB>kind<TAB>members<TAB>runlen<TAB>need<TAB>head_max`,
+ * `MFPRES<TAB>site<TAB>kind<TAB>members<TAB>runlen<TAB>need<TAB>head_max
+ *  <TAB>ctx_w<TAB>ctx_cut<TAB>ctx_exact<TAB>omin`,
  * one per defined site that states any (`members` the one-byte spans,
- * `runlen` the run span's length or 0, `head_max` signed since R-38 K38-2, `need` REQUIRED/OPTIONAL, every span's
- * one need). C10's presence fixtures read it. */
-static void pres_record(DelegSite id, const mf_site *s)
+ * `runlen` the run's OWN length (`len` + `start`) or 0, `head_max` signed
+ * since R-38 K38-2, `need` REQUIRED/OPTIONAL, every span's one need).
+ * [FLIP-LOSSES] unit 4 appends THE LANDMARK CONTEXT, each a SUM over the
+ * site's entries: `ctx_w` the context positions stated, `ctx_cut` the
+ * positions the fact held that the statement drops (past MF_MAX_BACK, or
+ * past the run's statement bound), `ctx_exact` the positions marked EXACT;
+ * and `omin` the run entry's (0 without a run). C10's presence fixtures
+ * read it. */
+static void pres_record(Ctx *cx, DelegSite id, const mf_site *s)
 {
     const char *const *kn = routed_kind_name;
-    unsigned members = 0, runlen = 0;
+    unsigned members = 0, runlen = 0, cw = 0, cut = 0, cex = 0;
+    long long omin = 0;
     if (!getenv("PCREC_MF_ROUTE_TRACE") || !s->npspan) return;
+    const LandCtx *lc = pcrec_fact_landmark_ctx_stated(cx);
     for (unsigned i = 0; i < s->npspan; i++) {
         const mf_pred *p = &s->pspans[i];
+        const LcEntry *e;
+        unsigned w;
         /* the run in set form (R-38 K38-2): one window alternative, no term */
-        if (pcrec_memfn_pres_kind(p) == PCREC_PRES_RUN) runlen = p->alts[0].spans[0].len;
-        else members++;
+        if (pcrec_memfn_pres_kind(p) == PCREC_PRES_RUN) {
+            w = (unsigned)-p->alts[0].spans[0].start;
+            runlen = p->alts[0].spans[0].len - w;
+            omin = p->omin;
+            e = lc->run;
+        } else {
+            w = p->nterm - 1u;
+            members++;
+            int b = 0;   /* the own term's one member */
+            while (b < 255 && !((p->term[w].set[b >> 3] >> (b & 7)) & 1)) b++;
+            e = lc->member[b];
+        }
+        cw += w;
+        for (uint8_t x = p->ctx_exact; x; x &= (uint8_t)(x - 1)) cex++;
+        if (e && e->st == LC_STATED) cut += e->cut + e->w - w;
     }
-    fprintf(stderr, "MFPRES\t%s\t%s\t%u\t%u\t%s\t%lld\n", pcrec_deleg_sites[id].id,
+    fprintf(stderr, "MFPRES\t%s\t%s\t%u\t%u\t%s\t%lld\t%u\t%u\t%u\t%lld\n",
+            pcrec_deleg_sites[id].id,
             s->site_kind < sizeof routed_kind_name / sizeof kn[0] ? kn[s->site_kind] : "?",
             members, runlen, s->pspans[0].need == MF_REQUIRED ? "REQUIRED" : "OPTIONAL",
-            (long long)s->head_max);
+            (long long)s->head_max, cw, cut, cex, omin);
 }
 
 /* [COVER-CAP] THE WINDOW STATEMENT RECORD (r45_reply.md rev 6 §3 "The record
@@ -948,7 +983,7 @@ uint32_t pcrec_memfn_define(Ctx *cx, DelegSite id, const mf_site *s,
         mf_result *r = pcrec_arena_alloc(&cx->arena, sizeof *r);
         kit_check(cx, art, mf_defined(art, handle, r));
         routed_record(id, s, r->row);
-        pres_record(id, s);
+        pres_record(cx, id, s);
         stmt_record(id, s);
         if (s->npspan) pcrec_memfn_pres_routed(s, &r->cls);
     }

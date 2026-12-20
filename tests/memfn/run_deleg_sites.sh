@@ -198,15 +198,15 @@ if "$TIMEOUT_BIN" 900 make -s -C "$ROOT_DIR" -j4 BUILD_DIR="$TRB" \
     # 7: the presence fixtures (R17-b' B3a, Q-R17P-18)
     PFIX="$ROOT_DIR/tests/memfn/c10_presence.tsv"
     c10_pres() {   # $1 = fixture file; prints one problem per line
-        while IFS=$'\t' read -r fl pat kind mem run need hm; do
+        while IFS=$'\t' read -r fl pat kind mem run need hm cw cc ce om; do
             case "$fl" in '#'*|'') continue ;; esac
             set --
             [ "$fl" = - ] || set -- $fl
-            PCREC_MF_ROUTE_TRACE=1 "$TRB/pcrec" --features all "$@" -p rx -o "$T/p.c" \
+            PCREC_MF_ROUTE_TRACE=1 "$TRB/pcrec-harness" --features all "$@" -p rx -o "$T/p.c" \
                 --pattern "$pat" > /dev/null 2> "$T/p.err" || { echo "$pat: does not compile"; continue; }
-            got="$(awk -F'\t' '$1 == "MFPRES" && $2 == "PRE" { print $3, $4, $5, $6, $7 }' "$T/p.err")"
-            [ "$got" = "$kind $mem $run $need $hm" ] ||
-                echo "$pat: stated presence [${got:-none}], the fixture states [$kind $mem $run $need $hm]"
+            got="$(awk -F'\t' '$1 == "MFPRES" && $2 == "PRE" { print $3, $4, $5, $6, $7, $8, $9, $10, $11 }' "$T/p.err")"
+            [ "$got" = "$kind $mem $run $need $hm $cw $cc $ce $om" ] ||
+                echo "$pat: stated presence [${got:-none}], the fixture states [$kind $mem $run $need $hm $cw $cc $ce $om]"
         done < "$1"
     }
     c10_pres "$PFIX" > "$T/c10p"
@@ -220,6 +220,16 @@ if "$TIMEOUT_BIN" 900 make -s -C "$ROOT_DIR" -j4 BUILD_DIR="$TRB" \
     c10_pres "$T/pswap.tsv" > "$T/c10pswap"
     if ! cmp -s "$PFIX" "$T/pswap.tsv" && [ "$(wc -l < "$T/c10pswap" | tr -d ' ')" -ge 1 ]; then ok
     else bad "C10 presence: the planted need swap was not flagged"; fi
+    # [FLIP-LOSSES] unit 4: a context column planted (the first fixture stating
+    # a context claims one position fewer) must red that row alone
+    awk -F'\t' -v OFS='\t' '!d && $0 !~ /^#/ && $8 > 0 { $8 = $8 - 1; d = 1 } { print }' "$PFIX" > "$T/pctx.tsv"
+    c10_pres "$T/pctx.tsv" > "$T/c10pctx"
+    if ! cmp -s "$PFIX" "$T/pctx.tsv" && [ "$(wc -l < "$T/c10pctx" | tr -d ' ')" -eq 1 ]; then ok
+    else bad "C10 presence: the planted context width was not flagged exactly once"; fi
+    # the population: fixtures stating a context, one cut, one union, one negative omin
+    if awk -F'\t' '$0 !~ /^#/ && NF >= 11 { w += $8 > 0; c += $9 > 0; u += $8 > $10; o += $11 < 0 }
+            END { exit !(w >= 8 && c >= 1 && u >= 1 && o >= 1) }' "$PFIX"; then ok
+    else bad "C10 presence: the context fixtures lost a class (stated, cut, union, negative omin)"; fi
 else
     tail -5 "$T/trace.log"; bad "C10 one-byte: the trace build failed"
 fi

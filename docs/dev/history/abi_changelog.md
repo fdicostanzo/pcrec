@@ -23,7 +23,17 @@ suite's failure message had each drifted. Those are now a pointer, a pointer,
 and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
-- **`rx_info.abi` is `116` on every artifact today (R-48 NEON V unit N2, lane neonn2 2026-12-11; 115 -> 116,
+- **`rx_info.abi` is `117` on every artifact today ([FLIP-LOSSES] unit 4, lane unit4 2026-12-20; 116 -> 117,
+  provisional until the landing assigns it; `match_api.md` §6.3.7¶11, `facts_listing.md` §4.1.2¶8d-¶8e,
+  `tuning.md` §2.43¶3c and §2.58, `registry.md` §6¶8a).** THE LANDMARK CONTEXT: pcrec states, on each pre-check
+  presence entry, the bytes every match has at the eight offsets before the entry's hit (new facts
+  `lookbehind_descs` and `landmark_ctx`, src/facts/landctx.c), and the memfn kit's landmark search renders its
+  context-check row (PC1: a memchr loop that skips a hit whose stated context fails). The scaffolding event is the
+  kit's run comment, which takes its PC1 form where a context is checked (landctx_design.md "TEXT FACTS"); the
+  program bytes move at those sites (161 byte / 188 utf8 corpus patterns on the default stream, 7 / 3 on the VM
+  stream). Under `--memfn=no-pres-ctx` every artifact is the pre-unit-4 text apart from the abi digits. No stamp,
+  entry or `rx_info` member changed.
+- **`rx_info.abi` was `116` (R-48 NEON V unit N2, lane neonn2 2026-12-11; 115 -> 116,
   provisional until the landing assigns it; `match_api.md` §6.3.10¶4, ¶8, ¶15, §10.7¶4; `tuning.md` §2.43¶3a;
   `registry.md` §6¶8a).** THE VECTOR SPAN AT THE arm64 LEVEL: at `-fmemfn-simd=armv8-a` a long window span of one
   byte set (the vector span's stretches) is tested 16 bytes per step by NEON table lookups. Only armv8-a SIMD-on

@@ -52,7 +52,7 @@
  * abi ritual fires next, bump this ONE constant; grep for its old value
  * finds both emission sites plus every out-of-tree reader the ritual's own
  * site list already enumerates. */
-#define PCREC_ARTIFACT_ABI 116
+#define PCREC_ARTIFACT_ABI 117
 
 /* Writes the PROVENANCE line: a C comment naming pcrec, the compiler's abi, and the pattern this artifact matches.
  *
@@ -1567,10 +1567,26 @@ _Static_assert(PCREC_MAX_REQ_RUN_SCAN <= PCREC_WSTMT_POS &&
                PCREC_MAX_REQ_RUN_SCAN <= PCREC_WSTMT_REACH,
                "the run the analysis stores is stated uncut as one window span within "
                "pcrec's non-cover statement bounds (PCREC_WSTMT_POS, PCREC_WSTMT_REACH)");
+/* [FLIP-LOSSES] unit 4: the landmark context's statement width is the kit's
+ * own bound, held in facts.h below the gen layer. */
+_Static_assert(PCREC_LC_MAX_BACK == MF_MAX_BACK,
+               "the landmark context states the kit's MF_MAX_BACK positions");
+/* The context entry `e` states, cut to `cap` positions (the nearest kept):
+ * its width, and its exact marks into `*ex`. 0 where `e` states none. */
+static int req_ctx_width(const LcEntry *e, int cap, uint8_t *ex)
+{
+    *ex = 0;
+    if (!e || e->st != LC_STATED) return 0;
+    int w = e->w < cap ? e->w : cap;
+    *ex = (uint8_t)(e->exact & ((1u << w) - 1u));
+    return w;
+}
+
 static const mf_pred *req_pres_spans(Ctx *cx, uint16_t *n)
 {
     const ReqSet *set = pcrec_fact_req_set_stated(cx);
     const ReqRun *run = pcrec_fact_req_whole_run_stated(cx);
+    const LandCtx *lc = pcrec_fact_landmark_ctx_stated(cx);
     mf_need need = site_kind_of(cx, SKS_PRE) == MF_SK_VM_ATTEMPT ? MF_REQUIRED : MF_OPTIONAL;
     int nm = 0, k = 0;
     for (int b = 0; b < 256; b++) nm += (set->bits[b >> 3] >> (b & 7)) & 1;
@@ -1580,17 +1596,28 @@ static const mf_pred *req_pres_spans(Ctx *cx, uint16_t *n)
     mf_pred *p = pcrec_memfn_preds(cx, np);
     for (int b = 255; b >= 0; b--) {
         if (!((set->bits[b >> 3] >> (b & 7)) & 1)) continue;
-        pcrec_memfn_term_byte(&p[k].term[0], 0, b, need);
+        /* THE LANDMARK CONTEXT (MF_SITE_ABI 31): w OPTIONAL one-position
+         * context terms at -w..-1, the member's own term LAST */
+        int w = req_ctx_width(lc->member[b], PCREC_LC_MAX_BACK, &p[k].ctx_exact);
+        for (int i = 0; i < w; i++)
+            pcrec_memfn_term_bits(&p[k].term[i], i - w, lc->member[b]->set[w - 1 - i],
+                                  MF_OPTIONAL);
+        pcrec_memfn_term_byte(&p[k].term[w], 0, b, need);
         p[k].member_order = b == set->rightmost ? (uint16_t)nm : (uint16_t)MF_ORDER_UNKNOWN;
-        p[k].nterm = 1;
+        p[k].nterm = (uint8_t)(w + 1);
         k++;
     }
     if (run->whole_len >= 2) {
+        /* the run's context: the span starts at -w, the whole stays inside
+         * pcrec's statement bound (the nearest positions kept) */
+        int w = req_ctx_width(lc->run, PCREC_WSTMT_POS - run->whole_len, &p[k].ctx_exact);
         mf_walt *a = pcrec_memfn_walts(cx, 1);
         mf_wspan *sp = pcrec_memfn_walt_spans(cx, a, MF_ENTRY_NONE, 1);
-        pcrec_memfn_wspan(cx, sp, 0, run->whole_len, MF_VERIFY_NO);
+        pcrec_memfn_wspan(cx, sp, -w, w + run->whole_len, MF_VERIFY_NO);
+        for (int j = 0; j < w; j++)
+            pcrec_memfn_wpos_bits(cx, sp, j, lc->run->set[w - 1 - j]);
         for (int j = 0; j < run->whole_len; j++)
-            pcrec_memfn_wpos_bits(cx, sp, j, run->pos[j]);
+            pcrec_memfn_wpos_bits(cx, sp, w + j, run->pos[j]);
         pcrec_memfn_part_window_stated(cx, &p[k], a, 1, MF_WFLOOR_SUBJECT);
         k++;    /* nterm 0: the run states no term */
     }
@@ -1614,7 +1641,7 @@ static const mf_pred *req_pres_spans(Ctx *cx, uint16_t *n)
 static int req_pres_byte(const mf_site *s, int i)
 {
     const mf_pred *p = &s->pspans[i];
-    return pcrec_memfn_pres_kind(p) == PCREC_PRES_RUN ? -1 : mf_term_byte(&p->term[0]);
+    return pcrec_memfn_pres_kind(p) == PCREC_PRES_RUN ? -1 : mf_term_byte(&p->term[p->nterm - 1]);
 }
 
 /* THE RUN's presence span in `s`, the one pcrec states LAST (the kit's run
