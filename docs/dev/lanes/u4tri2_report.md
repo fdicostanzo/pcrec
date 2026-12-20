@@ -47,5 +47,6 @@ stay above their floors.
   /var/tmp/pcrec-pcrec/scratch/u4tri2/tf.log).
 
 ## STATE AT HANDOFF
-Branch lane/u4tri2, committed. Rulings file empty: no R-n applied. Owed: none.
-Main dispatches the cloud re-run. Not run: full make test (cloud's job).
+Branch lane/u4tri2, committed. Rulings file empty: no R-n applied.
+OWED: none
+Main dispatches the cloud re-run. Not run: full make test (cloud job).
