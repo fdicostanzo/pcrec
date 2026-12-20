@@ -1546,6 +1546,63 @@ int main(int argc, char **argv)
         else refused_ok++;
         if (strcmp(res.form_id, "") == 0) fail(-1, "control", "a spans-only site named no form");
         else refused_ok++;
+        /* R-55 LC-1a (landctx_design.md rev 3.1 "The statement"): a window
+           site's host `pred` never reaches site_check, so window_check.c's
+           wf_old_fields is the third clear site of the presence facts: a
+           window site stating `ctx_exact`, `omin` or `member_order` is
+           REFUSED by that rule (the error names it). Review r256 F3 adds the
+           rest of the family the window route never reads: a `preds[]`
+           entry's `ctx_exact` or `span_class` PRESENCE (and, ruling R1, its
+           `omin` and `member_order`), and the site-level
+           presence statement (`npspan`/`pspans`, `head_max`, `pres_proof`),
+           each refused by ITS OWN rule */
+        enum { NWCTX = 10 };
+        for (int v = 0; v < NWCTX; v++) {
+            static const char *const nm[NWCTX] = {
+                "ctx_exact", "omin", "member_order", "preds[].ctx_exact", "preds[].span_class",
+                "pspans", "head_max", "pres_proof", "preds[].omin", "preds[].member_order" };
+            static const char *const want[NWCTX] = {
+                "a window site states a presence fact", "a window site states a presence fact",
+                "a window site states a presence fact",
+                "a window site's `preds[]` entry states a presence fact",
+                "a window site's `preds[]` entry states a presence fact",
+                "a window site states presence spans", "a window site states `head_max`",
+                "a window site states `pres_proof`",
+                "a window site's `preds[]` entry states a presence fact",
+                "a window site's `preds[]` entry states a presence fact" };
+            static mf_pred wp, wps;
+            mf_site sv = s;
+            memset(&wp, 0, sizeof wp);
+            memset(&wps, 0, sizeof wps);
+            if (v == 0) sv.pred.ctx_exact = 1;
+            else if (v == 1) sv.pred.omin = 1;
+            else if (v == 2) sv.pred.member_order = 1;
+            else if (v == 3 || v == 4 || v == 8 || v == 9) {
+                if (v == 3) wp.ctx_exact = 1;
+                else if (v == 4) wp.span_class = MF_SPAN_PRESENCE;
+                else if (v == 8) wp.omin = 1;
+                else wp.member_order = 1;
+                sv.npred = 1;
+                sv.preds = &wp;
+            } else if (v == 5) {
+                wps.span_class = MF_SPAN_PRESENCE;
+                sv.npspan = 1;
+                sv.pspans = &wps;
+            } else if (v == 6) sv.head_max = 7;
+            else sv.pres_proof.stated = 1;
+            mf_art *av = g2_art_begin(&g_arena, "g2w", 0, NULL, NULL);
+            buf v1 = { 0 }, v2 = { 0 };
+            mf_sink vb = mk_sink(&v1), vf = mk_sink(&v2);
+            int rc = mf_emit(av, &sv, &h, &vb, &vf, &res);
+            const char *err = rc ? mf_art_error(av) : NULL;
+            if (!err || !strstr(err, want[v])) {
+                fail(-1, "LC-1a: a window site stating a presence fact not refused by wf_old_fields", nm[v]);
+            } else {
+                refused_ok++;
+                printf("G2WCTX refused %s: \"%s\"\n", nm[v], err);
+            }
+            free(v1.p); free(v2.p);
+        }
         s3_controls(&refused_ok);
         lever_controls(&refused_ok);
     }
