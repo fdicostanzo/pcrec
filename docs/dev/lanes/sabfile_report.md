@@ -18,3 +18,4 @@ scripts/check_sab_after_idents.py no longer flags an AFTER name defined only in 
 
 ## STATE AT HANDOFF
 Rulings file was empty (no R-n applied). Changes in scripts/ and docs/dev/plan.md only.
+OWED: none
