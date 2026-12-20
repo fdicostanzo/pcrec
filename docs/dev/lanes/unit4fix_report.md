@@ -63,8 +63,55 @@ Rulings file: R1 (correctness runs to the cloud) applied.
 
 ## Checks
 
-(filled at handoff)
+- Premise (scratch tool findall.sh, pcrec vs libpcre2 10.46, all starts): 49-level witness DIFF on 4270f6a56 default
+  engine; after F1 n = 40/47/48/49/50/55/60 and the 50-deep soundpc nest AGREE on both engines. Plant S4715
+  (scratch tree): DIFF again; harness red on `landctx_answers.rxt` rows (49/55 nests, run nests, both engines).
+  `tests/mech/sabotages/S4715_*` VALIDATE_ONLY passed.
+- `bash tests/harness/run.sh tests/lookaround/landctx_answers.rxt`: 125 passed, 0 failed.
+  `tests/codegen/run_facts_checks.sh`: 22 passed (landctx fixtures 30/22). `make strict` rc=0. `make test-registry` rc=0.
+- Corpus identity sweep (box lock, 25,000 cells, unit 4 base 4270f6a56 vs the F1-F11 build): code movers 0, facts
+  movers 0, `lookbehind_descs` movers 100 (84 `in-lookaround`, 16 `zero-width-repeat`; 25 patterns). So (A)/(B)
+  self-pinned to 617861ab6 (no corpus byte moves; abi stays 117).
+- Re-pins: `scripts/regen_pins.py` (lost=0, problems=0; rxtsource, startset s2 manifests, d3 census/floor
+  with provenance), `make cloud-reweight KIND=mech` (S4715), `tests/ci/cloud_population.sh` PASS,
+  `scripts/m6read_check_sab_anchors.py` rc=0, `check_sab_reach_arms.py --selftest` green, `REACH_ONLY=1`
+  matrix: S3048 REACHED. `summary_lint --drift` rc=0 (2 drift notes, [FLIP-LOSSES], for the manager).
+  `make test-plan-lint` green.
+- Axes `--engine=dfa` over `landctx_answers.rxt`: 0 mismatches, 0 UNDOCUMENTED refusals (the run's red is
+  only the whole-corpus K35 refused-documented floors, which a one-file run cannot meet).
+- timing.py: `--dry-run` rc=0; smoke (`--grep '\(\?<=abc\)z|item' --limit 2`) ran every phase to
+  `COMPARISON VERDICT: V3 PASS` / `TIMING DONE`; verdict code drilled on constructed outcomes (a PERF-FAIL
+  cell and an empty table -> INCOMPLETE, exit 3; INVALID-V1 and ANSWER-DIFF -> V1 INVALID).
+- R1 local pin sections (box lock): test-codegen, test-partlayout, test-resource, test-startset,
+  test-rxtsource green. Unit 4's five reds (box job 340-main-unit4-maketest, pre-fix), triaged:
+  - test-lookaround: STALE PIN. The pcre2-only population guard read 119 vs 118: unit 4 added
+    `landctx_answers.rxt`'s T-LC23 `(?<=q)[aé]bc` (utf8, python cannot answer) without re-deriving it.
+    Re-derived from the extractor (diff vs main: exactly that row) and bumped with its note.
+  - test-cpset-structure: STALE PIN. `(?<=foo)bar` EMITTED_BYTES 34269 -> 34368: +99 bytes, exactly the
+    `--memfn=no-pres-ctx` difference (the PC1 check). Re-recorded with its note.
+  - test-prechecks [5.12l]: STALE PIN. `(?:ab|c):`'s restart block re-asks through the kit's PC1 loop
+    (`size_t rx_mf1_c = scan_position;`), a form the regex did not list; added.
+  - test-compound G7: CHECK HONOURED. unit 4's spec lines named `--harness=no-landmark-ctx`/`no-ctx-node`
+    without the `harness-only` marker (tuning.md §2.43¶3c, facts_listing.md §4.1.2¶8d/¶8e); marked.
+  - test-memfn-simdfloor: NO ANSWER REGRESSION; THE CHECK DID NOT KNOW A DESIGNED KIT RULE. Under
+    `-fmemfn-simd` the kit's `pc` table declines PC1 at a run landmark whose FUNC has a SIMD rung (rule P4,
+    landctx_design.md rev 3.1), so ON's scalar floor line is OFF's minus its context clause; the floor rule
+    counted that as a stray deletion. `simd_floor_check.py` now sets aside exactly such a pair (one removed
+    parenthesis-balanced ` && (cand >= ...)` clause, rest of the line equal); probed: the real pair is set
+    aside, a pair with any other difference is not. Witnesses `(?<=ab)(?i:cdef)`, `(?<=foo)(?i)bar`.
+    Worth the manager's eye: under SIMD (off by default, D210) a run landmark checks no context at all.
+  Re-run of the five (box lock, scratch sections2.log): all green, rc=0.
 
 ## STATE AT HANDOFF
 
-(filled at handoff)
+- Branch `lane/unit4fix`, all work committed; worktree clean. Last rulings-file item applied: R1.
+- Abi stays 117 (no scaffolding moved); no flag bit; no new D/K number. Sabotage id used: S4715 (S4716-S4730 unused).
+- Owed, queued on the box (owner main, prio 340): `main-unit4fix-timing` (not before 2026-12-21T01:00, the
+  owner's 20:00-01:00 hold in its --ready, quiet-gated, idle-ok; writes
+  /var/tmp/pcrec-pcrec/scratch/unit4fix/timing/verdict.txt, last line TIMING DONE or TIMING INCOMPLETE).
+- Cloud (R1): see "Cloud runs" below.
+- Manager owes: merge (re-pin (A)/(B) to the merge), the cancelled `main-unit4-*` jobs stay cancelled
+  (this branch supersedes them), the two summary drift notes.
+- Proposed (no number taken): a K entry is not proposed (F1 is fixed with its witness); a learnings line —
+  "a population guard and a byte manifest sit in different suites from the lane's own checks: a lane that adds
+  a corpus file runs test-lookaround/test-cpset-structure before delivering" — for the manager to place.
