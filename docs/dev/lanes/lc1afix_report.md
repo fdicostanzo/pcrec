@@ -183,6 +183,8 @@ are "0 on `pred` and `preds[]`, refused otherwise"; on a WINDOW site's `preds[]`
 neither read nor refused (the ruling listed `ctx_exact` and `span_class` PRESENCE). Either two more wf_old_fields
 clauses with G2-W rows, or a narrowed header sentence.
 Rulings file: empty at every checkpoint (no entry applied).
+`scripts/summary_lint.py --drift`: 2 drifted summaries (checkers_lookaround.md on [FLIP-LOSSES]/flipcand_arch.md;
+search_kit.md on memfn/docs/requests.md/[FLIP-LOSSES]), neither anchor touched by this lane: not mine to fix.
 
 ## STATE AT HANDOFF
 
