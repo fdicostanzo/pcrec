@@ -1,0 +1,5 @@
+-- stream: c-default --
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=1728 asymmetric=0
+-- stream: c-vm --
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=0 asymmetric=0
+emit_sweep: DONE rc=1

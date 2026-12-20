@@ -218,6 +218,8 @@ r262 lessons (2026-12-20): a PROTOTYPE's answer check also compiles every artifa
 
 r263 lessons (2026-12-20): the TEXT prototype builds EVERY mechanism the text names, table and phase edits included, and the coordinator diffs it against the lane's prototype BEFORE critics read lane numbers (F89/F90: a lane shortcut gave 116 movers where the text gives 5,041). A REACH control's count is compared with its last known value BEFORE an identity 0 is read; a 0-mover reach control is itself red. A design that enumerates a contract's served fields is built literally AND against its governing sentence, with each field's PHASE checked against fields.def (F84). Never edit a job script while instances run (bash reads scripts by offset); write a new file.
 
+r264 lessons (2026-12-20): a builder handed an earlier round's prototype as a mechanics reference shares ANCESTRY with a lane that built on the same reference; the draft's divergence section says where the two builds are independent and claims independence only there. A text that cites a line ORDER ("X precedes Y") is checked with `grep -n` at setup (F106).
+
 PREDICATE DOCUMENTS (subject under docs/design/predicates/ or docs/dev/pred/), design mode: read `.claude/skills/pcrec-critic/predicate_rounds.md` for the extra rules.
 
 Always add the two standing questions to one lens (say which): **sibling of a
