@@ -46,6 +46,7 @@ Mac box facts:
   - No U1 build lane launches before the owner's go.
 - **Cards c6selftest DEFECT: PR #8 HELD.** lane/memfn-cards @ 96b337ac3 (pushed) carries r261's FIX-NOW (lane cardsfix3: heads measured from their own function; mutants M1-M4, M5e, M6, M14, M18 each red). Mac: c6selftest 188/0 with 2 SKIP; selftest 222/0.
   - THE REAL DEFECT, now exposed: on real a64 builds 13 of 36 pools REFUSE (c6_hex32 off-a64 + on-a64; c6_hexb32 and c6_dig32 on-a64-clang). The VARIANTS only move the wrapper's entry; the out-of-line rxa__search body is byte-identical and lands at the same own-function layout. Earlier passes rested on the wrapper-to-body distance.
+  - MAIN 2026-12-20: keep the C6 cards OUT of every timing verdict until the variants are redesigned and proven; main runs no Linux job until the kit asks.
   - NEXT (kit measurement design): redesign the pool VARIANTS so the HOT LOOP's 64-B phase and layout differ per variant (r80 ruling (c): fix the variants, never the rule). Read cardsfix3_report.md (per-function descriptors) and /var/tmp/pcrec-claude/scratch/cardsfix3/desc.out. Likely an opus design-then-fix lane; then a sized code round (number from main), the Linux proof via main, then tell main PR #8 may land.
 - **Waits** (worktrees/.mgr/waiting_on.kit): the owner's spans-u1-go (asked by main 11:39).
 - **Kit worktrees**:
