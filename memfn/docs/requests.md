@@ -1129,6 +1129,8 @@ census, whichever comes first (one home). Today's numbers: of 263 primed forward
 have a non-`s0` seed state staying on 32-191 bytes; all four C28 cells (127, 127, 52, 128 stay bytes) are declined
 by today's 192 rule.
 
+- 2026-12-20 BUILD GO for U1 (RM-1, the M2.1 delegation, byte-identical), owner verbatim: "spans u1 go: go". Conditions (the manager's question as asked): spans_design.md rev 2 passes r262 with no new U1 finding, and the identity sweep re-run on the build shows 0 movers (a mover is a STOP). U3+ are NOT covered; the F52 exception (U3/U5 pcrec hunks under the D212 add. 1 hold) and Q-1 go to the owner after r262.
+
 ## R-55 (main, 2026-12-15): a LANDMARK CONTEXT on every PRE presence entry (a filter; design first).
 **Customer:** [FLIP-LOSSES] (b), owner "flip-verify-home: agree with lean" (2026-12-15, D212): build the candidate
 pre-check NOW as a FILTER (reject only: no proof, no search-is-over, no verify request). The spike measured it
