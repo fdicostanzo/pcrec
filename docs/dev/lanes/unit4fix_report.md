@@ -115,3 +115,13 @@ Rulings file: R1 (correctness runs to the cloud) applied.
 - Proposed (no number taken): a K entry is not proposed (F1 is fixed with its witness); a learnings line —
   "a population guard and a byte manifest sit in different suites from the lane's own checks: a lane that adds
   a corpus file runs test-lookaround/test-cpset-structure before delivering" — for the manager to place.
+
+## Cloud runs
+
+Dispatched by `scripts/cloudrun` (owner main) on 6b9d0aaef, the last code-and-report commit; the commit after it adds only this section. Verdicts arrive as CLOUD-DONE via queuewatch; not waited on.
+
+```
+$ git ls-remote origin 'refs/heads/cloud/main/*/unit4fix*'
+6b9d0aaef6a4d7c29be44cec35b3dfaf723b9a3c	refs/heads/cloud/main/mech/unit4fix-mech-6b9d0aa
+6b9d0aaef6a4d7c29be44cec35b3dfaf723b9a3c	refs/heads/cloud/main/test/unit4fix-test-6b9d0aa
+```
