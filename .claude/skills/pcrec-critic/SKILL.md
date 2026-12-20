@@ -212,6 +212,8 @@ A design naming timed CELLS for a unit: the measurement lens compiles each cell 
 
 A coordinator's own finding TEXT that a fix lane copies is checked like any finding before the ruling cites it (r260: r259 F15's file and F22's premise reached rev 1 through the binding ruling).
 
+A harness-fidelity brief for an ADDRESS or LAYOUT reader asks: relative to WHAT anchor, and can that anchor move without the measured code? A reader that adds a second function to its read set must re-base its offsets on that function (r261 FIDELITY-1: heads measured from the wrapper rxa_search, not the out-of-line rxa__search; 13 of 36 a64 pools changed verdict). Disassemble an object or exe, never `.s` text, to tell a backward branch from a forward one.
+
 PREDICATE DOCUMENTS (subject under docs/design/predicates/ or docs/dev/pred/), design mode: read `.claude/skills/pcrec-critic/predicate_rounds.md` for the extra rules.
 
 Always add the two standing questions to one lens (say which): **sibling of a

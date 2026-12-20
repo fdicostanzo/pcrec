@@ -43,10 +43,12 @@ Mac box facts:
   - F52: U3/U5's pcrec hunks under the D212 add. 1 hold.
   - Q-1: the rate source; rev 2 leans B.
   - No U1 build lane launches before the owner's go.
-- **Cards c6selftest DEFECT: DELIVERED, merge HELD** on lane/memfn-cards @ c448438d8, PR #8.
-  - Linux 330-main-cardslin2 GREEN.
-  - Main holds the merge for PR #8's CI AND a code round.
-  - **r261 sized code round RUNNING**: coordinator crit-memfn-cardsfix, round dir /var/tmp/pcrec-claude/scratch/crit-memfn-cardsfix/. File and rule it the same way; any FIX-NOW goes to a fresh lane on lane/memfn-cards. Then tell main the round number and verdict.
+- **Cards c6selftest DEFECT: PR #8 HELD; r261 FILED (does NOT land as is)** on lane/memfn-cards @ 272616d42 (manager worktree worktrees/memfn-cards).
+  - FIDELITY-1 (answer level): loop heads were measured from the wrapper, not their own function.
+  - FIX-NOW: FIDELITY-1/3, CHECKS-1/2/3.
+  - Fix lane cardsfix3 (sonnet) is RUNNING off 272616d42. On delivery: review, ff lane/memfn-cards, push, then send main its Linux command list (prepare + c6selftest + an nm wrapper-to-body line).
+  - Then size a re-check (ask main for the number), then tell main PR #8 may land.
+  - If pools REFUSE after the fix, the remedy is the VARIANTS (r80 (c)): rule a variants lane.
 - **Waits** (worktrees/.mgr/waiting_on.kit): the owner's spans-u1-go (asked by main 11:39).
 - **Kit worktrees**:
   - memfn-spans (CURRENT kit branch) and memfn-r51 (lane/memfn-lc0, merged).
@@ -55,7 +57,7 @@ Mac box facts:
 - **Pending after spans**: R-52 class-jump rev 3 (main: after (a) goes to review, which it has). The S3061 recorder stall stays bounded.
 
 ## NEXT, in order
-1. File and rule r261, then r262, as each hands back.
+1. r261 is FILED (cardsfix3 fixing). File and rule r262 when it hands back.
 2. Tell main: r261 for PR #8; r262's verdict for the owner's F52 + Q-1.
 3. If r262 finds rev 2 ready (or ready with text fixes): a fix lane for any text, then wait for the owner's spans-u1-go before U1's build lane.
 4. R-52 class-jump rev 3: ask main whether to start it now.
