@@ -557,6 +557,9 @@ qry=$(grep -h '^g2_win_gen:' "$WORK/plain.gen.log" | grep -oE 'queries agreeing 
 floor queries "${qry:-0}" "$FLOOR_QUERIES"
 two=$(grep -h '^g2_win_gen:' "$WORK/plain.gen.log" | grep -oE 'two runs refused [0-9]+' | grep -oE '[0-9]+$')
 floor two_runs "${two:-0}" "$FLOOR_TWO_RUNS"
+# R-55 LC-1a: wf_old_fields' three presence-fact refusals, held by EQUALITY (a fixed table of 3)
+wc3=$(grep -c '^G2WCTX refused ' "$WORK/plain.gen.log")
+if [ "$wc3" = 3 ]; then tp=$((tp + 1)); else note "LC-1a window presence-fact refusals: $wc3 of 3 (G2WCTX)"; fi
 floor calls "$(grep -h '^G2W sites' "$WORK/plain.run.log" | awk '{print $5}')" "$FLOOR_CALLS"
 floor hits "$(grep -h '^G2W sites' "$WORK/plain.run.log" | awk '{print $7}')" "$FLOOR_HITS"
 for pf in $PATH_FLOORS; do floor "path ${pf%%:*}" "$(val paths "${pf%%:*}")" "${pf#*:}"; done

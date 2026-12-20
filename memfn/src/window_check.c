@@ -29,6 +29,12 @@ static const char *wf_old_fields(const mf_site *s)
     if (p->plan_pos) return "a window site states `plan_pos` (the renderer interface's)";
     if (p->rank_n) return "a window site states a ranking (`rank_n`; the renderer interface's)";
     if (p->span_class) return "a window site states `span_class` (the renderer interface's)";
+    /* THE PRESENCE CLASS's other facts, pres_span0_clear's (compose.c): a
+       window site's host `pred` never reaches site_check, so they are held
+       here too (R-55 LC-1a, landctx_design.md rev 3.1 "The statement") */
+    if (p->omin || p->member_order || p->ctx_exact)
+        return "a window site states a presence fact (`omin`, `member_order` or `ctx_exact`): "
+               "only an `pspans` entry states one";
     if (s->end_back) return "a window site states `end_back` (the renderer interface's)";
     return NULL;
 }

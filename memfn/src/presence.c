@@ -107,31 +107,36 @@ mf_wspan kit_pres_run_span(const mf_site *s, int run)
 }
 
 /* kit.h. `nterm` 0 is the run's layout, never a member's: read as term 0 so
-   a misdirected call reads the entry's storage, never before it. */
+   a misdirected call reads the entry's storage, never before it. KEPT at
+   R-55 LC-1a (r255 F10): it fails CLOSED, not open. The composer routes
+   every `nterm` 0 entry to the run's rules (kit_presence_check), so no
+   admitted member reaches the branch; a misdirected call on the run reads its
+   zeroed term[0], an EMPTY set, which no member reader can take for a byte
+   (kit_pos_first -1, kit_pos_count 0). */
 const mf_term *kit_pres_member_term(const mf_pred *p)
 {
     return &p->term[p->nterm ? p->nterm - 1 : 0];
 }
 
 /* kit.h. The context's length is the entry's layout: a member's terms
-   before its own (nterm - 1), the run's positions before 0 (-start); the
-   composer refuses both today, so every admitted entry reads w 0. Capped at
-   MF_MAX_BACK, the view's room (a longer statement is refused before any
-   reader asks). */
+   before its own (nterm - 1), the run's positions before 0 (-start); its
+   EXACT marks are `ctx_exact` (MF_SITE_ABI 31). NO CLAMP (r255 F10): the
+   composer refuses a context deeper than MF_MAX_BACK before any reader asks
+   (compose.c pres_member_ctx, pres_run_check), so `w` is the STATED length
+   and kit_pres_run_span steps over exactly it. Were the refusal ever
+   bypassed, the view keeps the stated `w` and fills no set (every `set[j]`
+   NULL): a reader of the context faults loudly, and the run's own positions
+   stay right, rather than a context read as the run's (rev 0's clamp). */
 void kit_pres_ctx(const mf_site *s, unsigned i, kit_ctx *out)
 {
     const mf_pred *p = &s->pspans[i];
+    const mf_wspan *sp = (int)i == kit_pres_run(s) ? &p->alts[0].spans[0] : NULL;
     memset(out, 0, sizeof *out);
-    if ((int)i == kit_pres_run(s)) {
-        const mf_wspan *sp = &p->alts[0].spans[0];
-        unsigned w = sp->start < 0 && -(int64_t)sp->start <= sp->len ? (unsigned)-sp->start : 0;
-        out->w = w <= MF_MAX_BACK ? w : 0;
-        for (unsigned j = 0; j < out->w; j++) out->set[j] = sp->set[j];
-    } else {
-        unsigned w = p->nterm ? p->nterm - 1u : 0u;
-        out->w = w <= MF_MAX_BACK ? w : 0;
-        for (unsigned j = 0; j < out->w; j++) out->set[j] = p->term[j].set;
-    }
+    if (sp) out->w = sp->start < 0 ? (unsigned)-(int64_t)sp->start : 0u;
+    else out->w = p->nterm ? p->nterm - 1u : 0u;
+    if (out->w > MF_MAX_BACK) return;
+    out->exact = p->ctx_exact;
+    for (unsigned j = 0; j < out->w; j++) out->set[j] = sp ? sp->set[j] : p->term[j].set;
 }
 
 /* kit.h. pres_layout_check's own head loop, moved (R-55 LC-0): the LAST

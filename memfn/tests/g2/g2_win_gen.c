@@ -1546,6 +1546,30 @@ int main(int argc, char **argv)
         else refused_ok++;
         if (strcmp(res.form_id, "") == 0) fail(-1, "control", "a spans-only site named no form");
         else refused_ok++;
+        /* R-55 LC-1a (landctx_design.md rev 3.1 "The statement"): a window
+           site's host `pred` never reaches site_check, so window_check.c's
+           wf_old_fields is the third clear site of the presence facts: a
+           window site stating `ctx_exact`, `omin` or `member_order` is
+           REFUSED by that rule (the error names it) */
+        for (int v = 0; v < 3; v++) {
+            static const char *const nm[3] = { "ctx_exact", "omin", "member_order" };
+            mf_site sv = s;
+            if (v == 0) sv.pred.ctx_exact = 1;
+            else if (v == 1) sv.pred.omin = 1;
+            else sv.pred.member_order = 1;
+            mf_art *av = g2_art_begin(&g_arena, "g2w", 0, NULL, NULL);
+            buf v1 = { 0 }, v2 = { 0 };
+            mf_sink vb = mk_sink(&v1), vf = mk_sink(&v2);
+            int rc = mf_emit(av, &sv, &h, &vb, &vf, &res);
+            const char *err = rc ? mf_art_error(av) : NULL;
+            if (!err || !strstr(err, "a window site states a presence fact")) {
+                fail(-1, "LC-1a: a window site stating a presence fact not refused by wf_old_fields", nm[v]);
+            } else {
+                refused_ok++;
+                printf("G2WCTX refused %s: \"%s\"\n", nm[v], err);
+            }
+            free(v1.p); free(v2.p);
+        }
         s3_controls(&refused_ok);
         lever_controls(&refused_ok);
     }

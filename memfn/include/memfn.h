@@ -36,7 +36,7 @@
 #define MF_NS(name) pcrec_mf_##name
 #endif
 
-#define MF_SITE_ABI 30  /* layout and meaning of every struct below. 4 (M1b,
+#define MF_SITE_ABI 31  /* layout and meaning of every struct below. 4 (M1b,
                            §R4.8): mf_sink.stamp_int; mf_hooks.run_cmp
                            retired; `note` no longer carries helpers. 5
                            (R4h prep, Q-R4h-1 (a), 2026-10-08):
@@ -273,7 +273,21 @@
                            storage) and the PURE mf_rows_need size it; the
                            new `rows` parameter of mf_ask and mf_wdecide;
                            MF_WMAX_SPAN spelled on its own derivation.
-                           MF_CLASS_V 11 inside it. No pcrec byte moved. */
+                           MF_CLASS_V 11 inside it. No pcrec byte moved.
+                           31 (R-55 unit LC-1a,
+                           docs/design/memfn/landctx_design.md rev 3.1
+                           "The statement"): THE LANDMARK CONTEXT on a
+                           presence entry. A member may state w (1..
+                           MF_MAX_BACK) OPTIONAL one-position SET terms
+                           before its own, at offsets -w..-1; the run
+                           span may start at -w (`start` -MF_MAX_BACK..
+                           0), its OWN length L = `len` + `start`, 2 or
+                           more; mf_pred.ctx_exact, appended LAST, marks
+                           each context position EXACT (0 on every other
+                           predicate); mf_run_reply's indexes and `n` are
+                           the run's own. A kit seam event, not a pcrec
+                           abi event (D207): nothing states a context
+                           yet, and no pcrec byte moved. */
 #define MF_VOCAB    4   /* the operation vocabulary: op x handoff x term kinds,
                            and the use kinds. 3 (M7 prep, R-8): MISMATCH /
                            ON_DIFF / REF. 4 (R17-b' B3b, Q-R17P-18):
@@ -785,7 +799,7 @@ typedef struct mf_pred {            /* a CONJUNCTION of terms                 */
     /* THE PRESENCE CLASS (MF_SITE_ABI 16, R17-b' B3a; r17b_prime.md §4.1;
      * appended LAST): FACTS pcrec states on every `mf_site.pspans` entry and
      * nowhere else (each must be 0 on `pred` and `preds[]`, refused
-     * otherwise).
+     * otherwise; `ctx_exact`, below, the same).
      *   span_class    mf_span_class: MF_SPAN_PRESENCE on a pspans entry.
      *   omin          the smallest offset, from the ATTEMPT start (the
      *                 entry's `search_from`, a re-entry's `lo`), at which an
@@ -796,7 +810,8 @@ typedef struct mf_pred {            /* a CONJUNCTION of terms                 */
      *                 bytes, L3); the kit states no bound (int32_t), and the
      *                 run part's candidates c satisfy max(0, lo + omin) <= c,
      *                 computed without an unsigned wrap. On a member span a
-     *                 negative value is refused.
+     *                 negative value is refused. On a run stating a context
+     *                 (THE RUN, below) it is position 0's, span index w.
      *   member_order  on a ONE-BYTE span split from a necessary set (PR-5,
      *                 PR-7): 1 + the member's position in PATTERN ORDER among
      *                 the set's members, where pcrec knows it, else
@@ -806,7 +821,16 @@ typedef struct mf_pred {            /* a CONJUNCTION of terms                 */
      *                 member count; a set carries no other order, so every
      *                 other member states MF_ORDER_UNKNOWN. 0 is UNSTATED and
      *                 refused there; on the RUN span it is 0 (refused
-     *                 otherwise) */
+     *                 otherwise)
+     * A MEMBER (MF_SITE_ABI 31, R-55; landctx_design.md rev 3.1 "The
+     * statement") is `nterm` w + 1 terms, w 0..MF_MAX_BACK: term[w] is its
+     * OWN term (offset 0, one SET member, its stated need); term[0..w-1],
+     * where w >= 1, are its CONTEXT: each a SET term of one position at
+     * offset -w + i (ascending, contiguous to -1), OPTIONAL, a non-empty set,
+     * `table_ref` 0 (ppm_lo/ppm_hi 0/MF_PPM_FULL). A context states only
+     * that the bytes before an occurrence lie in those sets (a full set
+     * states only the bound c >= w); the kit may check it or not, never
+     * proves from it. Each constant is refused where it is not true. */
     uint8_t  span_class;
     int32_t  omin;
     uint16_t member_order;
@@ -823,9 +847,12 @@ typedef struct mf_pred {            /* a CONJUNCTION of terms                 */
      * THE RUN (MF_SITE_ABI 27, R-38 K38-2; span_runs_sheet.md §2.1): the
      * pspans entry of the necessary run states its positions HERE, in set
      * form: nalt 1, alts[0] = { MF_ENTRY_NONE, 1 span }, the span's `start`
-     * 0 (positions relative to the occurrence's position 0), `len` n (2..
-     * MF_WSPAN_POS), `set[j]` position j's byte set, `table_ref[j]` 0,
-     * `core` STATED over all n positions, `verify` MF_VERIFY_NO (pcrec's
+     * -w (w 0..MF_MAX_BACK, its CONTEXT's length: positions relative to the
+     * occurrence's position 0, which is span index w), `len` w + L, where L
+     * = `len` + `start` is the run's OWN length (2 or more; `len` at most
+     * MF_WSPAN_POS), `set[j]` span index j's byte set (indexes 0..w-1 the
+     * context, w..w+L-1 the run), `table_ref[j]` 0, `core` STATED over all
+     * `len` positions (context included), `verify` MF_VERIFY_NO (pcrec's
      * exact finish follows); `wfloor` MF_WFLOOR_SUBJECT; and `nterm` 0 (no
      * RUN term). Each constant is a true fact, refused where it is not. The
      * run IS the presence span stating nalt 1 and nterm 0, LAST in pspans,
@@ -836,6 +863,13 @@ typedef struct mf_pred {            /* a CONJUNCTION of terms                 */
     uint8_t         nalt;
     const mf_walt  *alts;
     uint8_t         wfloor;
+    /* THE CONTEXT's EXACT MARKS (MF_SITE_ABI 31, R-55; appended LAST): on a
+     * pspans entry stating a context of w positions (THE PRESENCE CLASS's
+     * member, THE RUN's `start` -w), bit i set iff offset -(i + 1)'s set is
+     * EXACT (D168: a union (hull) position is stated NOT exact). Bits at or
+     * above w are refused; 0 on every predicate that is not a pspans entry
+     * (`pred`, `preds[]`, a window site's `pred`), refused otherwise */
+    uint8_t         ctx_exact;
 } mf_pred;
 
 typedef struct {
@@ -933,7 +967,8 @@ typedef struct {
        match the site's verdict guards, never a plan.
        pspans[0..npspan)  UNPICKED (PR-5): every member of the necessary set
                   as its own one-byte span (one SET term of one byte at offset
-                  0, `member_order` stated) and the WHOLE run, when there is
+                  0, after the context terms it may state since MF_SITE_ABI
+                  31, `member_order` stated) and the WHOLE run, when there is
                   one, as one span in SET form (MF_SITE_ABI 27: its window
                   statement, mf_pred's THE RUN paragraph; no RUN term), each
                   with its `need` (REQUIRED where no DFA scan fronts the route, the
@@ -1302,6 +1337,10 @@ typedef struct {
  *             ver_len); every candidate the run part yields holds each of
  *             them in its set (a COVER: never "the candidate matches");
  *             ver_len 0 = none verified, ver_lo then 0
+ * Its indexes are the run's OWN positions (0 is the occurrence's position
+ * 0; a stated context, THE RUN's indexes 0..w-1, is never indexed here), and
+ * n is the run's own length L (`len` + `start`), never the span's `len`
+ * (MF_SITE_ABI 31).
  * Invariants: scan < n where has_scan; ver_lo + ver_len <= n; n <=
  * MF_WSPAN_POS; has_scan 0 with ver_len > 0: every candidate position is
  * tested (no find). `scan` may lie outside the extent. The extent may hold

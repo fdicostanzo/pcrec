@@ -384,11 +384,12 @@ mf_wspan kit_pres_run_span(const mf_site *s, int run);
  * composer's own validation (kit_presence_check, pres_run_check). */
 const mf_term *kit_pres_member_term(const mf_pred *p);
 /* Entry `i`'s stated CONTEXT, by value: `w` positions, `set[0]` at offset
- * -w ... `set[w - 1]` at -1, `exact` bit d - 1 set iff offset -d is EXACT (0 until
- * LC-1a writes `ctx_exact`: no entry states a context at LC-0). A
- * member spells it as its terms 0..w-1, the run as its span's indexes
- * 0..w-1 (`start` -w). The ONE reader of a context. Every entry the
- * composer admits states none today (w 0; kit_presence_check). */
+ * -w ... `set[w - 1]` at -1, `exact` bit d - 1 set iff offset -d is EXACT (the
+ * entry's `ctx_exact`, MF_SITE_ABI 31). A member spells it as its terms
+ * 0..w-1, the run as its span's indexes 0..w-1 (`start` -w). The ONE reader
+ * of a context. The composer admits w 0..MF_MAX_BACK (kit_presence_check);
+ * the view never clamps (presence.c says what a bypassed refusal reads). No
+ * kit row reads a context before R-55 LC-1b: a stated one is PC2. */
 typedef struct {
     unsigned       w;
     uint8_t        exact;

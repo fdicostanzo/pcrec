@@ -217,6 +217,14 @@ FLOOR_DENY="deny_sites:518 deny_one:72"
 # of x86-64-v3, x86-64 and generic; the generic pass's 558 records over 576
 # sites are counted apart (reported, outside the equalities)
 FLOOR_D3="pop:502 unspelled:750 everypos:9"
+# R-55 LC-1a (landctx_design.md rev 3.1 "The statement"; MF_SITE_ABI 31): the
+# generator's G2PCTX census, per pass. cases/admitted are a FIXED table (held
+# by EQUALITY: 23 refusals each refused by its own rule, 8 admissions); the
+# twins (a widened statement defined in a fresh art, byte-equal to the plain
+# site's) and their shapes are floors, measured by lane lc1a on the Mac
+# (twins 291 wmem 105 wrun 239 wmax 58 full 500), the least less about 10 %.
+CTX_TABLE="cases:31 admitted:8"
+FLOOR_CTX="twins:260 wmem:94 wrun:215 wmax:52 full:450"
 
 # THE PLANTS: id, then one line FILE@@FROM@@TO per edit (FILE under
 # memfn/src; FROM replaced by TO, `\n` a newline, `\\n` the C escape, `\&`
@@ -950,6 +958,12 @@ for tgt in $TARGETS; do
         floor "$tag p2_refused" "$(gv p2_refused)" "$FLOOR_P2_REFUSED"
         floor "$tag ctl_nopart" "$(gv ctl_nopart)" "$FLOOR_CTL_NOPART"
         floor "$tag ctl_two" "$(gv ctl_two)" "$FLOOR_CTL_TWO"
+        cv() { grep -h "^G2PCTX" "$WORK/$tag.gen.log" | grep -oE " $1=[0-9]+" | cut -d= -f2; }
+        for x in $CTX_TABLE; do
+            if [ "$(cv "${x%%:*}")" = "${x#*:}" ]; then tp=$((tp + 1))
+            else note "$tag: LC-1a ctx table ${x%%:*}=$(cv "${x%%:*}") (want ${x#*:})"; fi
+        done
+        for x in $FLOOR_CTX; do floor "$tag ctx ${x%%:*}" "$(cv "${x%%:*}")" "${x#*:}"; done
         for x in $FLOOR_REACH; do floor "$tag reach ${x%%:*}" "$(rv reach "${x%%:*}")" "${x#*:}"; done
         re=$(grep -h '^G2P reach' "$WORK/$tag.run.log" | sed 's/.*reentry//')
         for x in $FLOOR_REACH_RE; do
