@@ -1,0 +1,57 @@
+# F30, F36, F29 (and F28's decline home) at the unit level: unit.c linked to each libpcrec.a
+## U3 prototype
+F32 vmspan exit{\n} s,n,peek stated          RENDERED memchr (adv_libc)
+F28 vmspan exit{\n} n UNSTATED               RENDERED the walk (generic)
+F30 walker UNSTATED, no peek                 REFUSED: mf_define: no row serves this site: `peek` (R1: used, not stated)
+F36 vmspan, no peek                          REFUSED: mf_define: no row serves this site (the finder row D1's routed pick): `peek` (R1: used, not stated)
+scope edge walker exit{\n}                   RENDERED the walk (generic)
+F29 reverse ADVANCE, stop {",\n}, E-find     fd_find=NO_ROW row=- pick=-
+F29 forward ADVANCE, stop {",\n}, E-find     fd_find=NO_ROW row=- pick=-
+F29 reverse ADVANCE+kind, stop 2, E-find     fd_find=NO_ROW row=- pick=-
+F29 forward ADVANCE+kind, stop 2, E-find     fd_find=NO_ROW row=- pick=-
+F29 control: forward FIND, E-find            fd_find=DECIDED row=PAIR pick=PAIR
+## BASE (-DBASE: no walker field)
+F32 vmspan exit{\n} s,n,peek stated          RENDERED the walk (generic)
+F28 vmspan exit{\n} n UNSTATED               RENDERED the walk (generic)
+F30 walker UNSTATED, no peek                 REFUSED: mf_define: no row serves this site: `peek` (R1: used, not stated)
+F36 vmspan, no peek                          REFUSED: mf_define: no row serves this site: `peek` (R1: used, not stated)
+scope edge walker exit{\n}                   RENDERED the walk (generic)
+F29 reverse ADVANCE, stop {",\n}, E-find     fd_find=NO_ROW row=- pick=-
+F29 forward ADVANCE, stop {",\n}, E-find     fd_find=NO_ROW row=- pick=-
+F29 reverse ADVANCE+kind, stop 2, E-find     fd_find=DECIDED row=PAIR pick=PAIR
+F29 forward ADVANCE+kind, stop 2, E-find     fd_find=DECIDED row=PAIR pick=PAIR
+F29 control: forward FIND, E-find            fd_find=DECIDED row=PAIR pick=PAIR
+## plant armwalked (rev 1: arms walked after generic, no uses)
+F32 vmspan exit{\n} s,n,peek stated          RENDERED memchr (adv_libc)
+F28 vmspan exit{\n} n UNSTATED               RENDERED the walk (generic)
+F30 walker UNSTATED, no peek                 RENDERED memchr (adv_libc)
+F36 vmspan, no peek                          RENDERED memchr (adv_libc)
+scope edge walker exit{\n}                   RENDERED the walk (generic)
+F29 reverse ADVANCE, stop {",\n}, E-find     fd_find=NO_ROW row=- pick=-
+F29 forward ADVANCE, stop {",\n}, E-find     fd_find=NO_ROW row=- pick=-
+F29 reverse ADVANCE+kind, stop 2, E-find     fd_find=NO_ROW row=- pick=-
+F29 forward ADVANCE+kind, stop 2, E-find     fd_find=NO_ROW row=- pick=-
+F29 control: forward FIND, E-find            fd_find=DECIDED row=PAIR pick=PAIR
+## plant nouses (the arm declares no uses)
+F32 vmspan exit{\n} s,n,peek stated          RENDERED memchr (adv_libc)
+F28 vmspan exit{\n} n UNSTATED               RENDERED the walk (generic)
+F30 walker UNSTATED, no peek                 REFUSED: mf_define: no row serves this site: `peek` (R1: used, not stated)
+F36 vmspan, no peek                          RENDERED memchr (adv_libc)
+scope edge walker exit{\n}                   RENDERED the walk (generic)
+F29 reverse ADVANCE, stop {",\n}, E-find     fd_find=NO_ROW row=- pick=-
+F29 forward ADVANCE, stop {",\n}, E-find     fd_find=NO_ROW row=- pick=-
+F29 reverse ADVANCE+kind, stop 2, E-find     fd_find=NO_ROW row=- pick=-
+F29 forward ADVANCE+kind, stop 2, E-find     fd_find=NO_ROW row=- pick=-
+F29 control: forward FIND, E-find            fd_find=DECIDED row=PAIR pick=PAIR
+## plant pairnorev (PAIR without the forward-only nofacts)
+F32 vmspan exit{\n} s,n,peek stated          RENDERED memchr (adv_libc)
+F28 vmspan exit{\n} n UNSTATED               RENDERED the walk (generic)
+F30 walker UNSTATED, no peek                 REFUSED: mf_define: no row serves this site: `peek` (R1: used, not stated)
+F36 vmspan, no peek                          REFUSED: mf_define: no row serves this site (the finder row D1's routed pick): `peek` (R1: used, not stated)
+scope edge walker exit{\n}                   RENDERED the walk (generic)
+F29 reverse ADVANCE, stop {",\n}, E-find     fd_find=NO_ROW row=- pick=-
+F29 forward ADVANCE, stop {",\n}, E-find     fd_find=NO_ROW row=- pick=-
+F29 reverse ADVANCE+kind, stop 2, E-find     fd_find=DECIDED row=PAIR pick=PAIR
+F29 forward ADVANCE+kind, stop 2, E-find     fd_find=DECIDED row=PAIR pick=PAIR
+F29 control: forward FIND, E-find            fd_find=DECIDED row=PAIR pick=PAIR
+VERDICT: PASS (proto: F30 site REFUSED as at base, never adv_libc; F36 REFUSED naming peek; F28 n-unstated walks; F29 reverse site with a stated kind NO_ROW where base and the plant decide PAIR; the 3 plants each fail their case)

@@ -1,0 +1,24 @@
+# r260 F32 premise: a VMSPAN ADVANCE site's site_kind is UNSTATED, so D1's contract declines (BASE source lines)
+## finder.c: D1 uses site_kind always
+static const gate_use use_kind[] = {
+    { MF_ANY, MF_ANY, MF_PH_DEFINE, FM(site_kind), GATE_ALWAYS } };
+FD_CT(ct_d1,  "D1",  use_kind,    KD_STOP,           NEED_ALL,        MF_ANY,      LY_ALL)
+## finder.c: fd_find reads the kind; UNSTATED -> -1
+    q.ff.kind = kind_cl(s->site_kind);
+    case MF_SK_UNSTATED:    return -1;
+## gate.c: a used field unstated -> R1 (DECLINED)
+    for (unsigned f = 0; f < FLD_N; f++) {
+        if (!(fields[f].phase & phase)) continue;
+        int k = class_of(f, in);
+        if (k < 0) {
+            if (uses >> f & 1) v.r1 |= (kit_set)1 << f;
+        } else if (class_set_of(f, in, k) & ~c->serves[f]) {
+## memfn_sites.c pcrec_memfn_advance_site (1069-1101): lines naming site_kind = 0
+## RUN: the U3 prototype with D1 kept on rev 1's use_kind (plant PROTO_PLANT_D1_USE_KIND), unit witness + the [^
+]*x --engine=vm emit
+F32 vmspan exit{\n} s,n,peek stated          RENDERED the walk (generic)
+memchr in the span loop: 0
+## the same with rev 2's use_kind_form (site_kind off ADVANCE; s, n on it)
+F32 vmspan exit{\n} s,n,peek stated          RENDERED memchr (adv_libc)
+memchr in the span loop: 1
+VERDICT: F32 REPRODUCES (D1 under use_kind never fires on ADVANCE: FD_NO_ROW, the walk; rev 2's uses fire it)

@@ -1,0 +1,33 @@
+# r260 F47 premise (BASE = lane/spansdes3 @ 2d38d92f7, built make CC=gcc-16 build/pcrec in a git-archive copy)
+# $B/build/pcrec -p rx -o a/t.c --pattern 'x[^
+]*y'   vs   the same + --memfn=no-fd-d1 ; diff a/t.c b/t.c
+109a110,127
+>     };
+>     static const unsigned char rx_can_begin_match[256] = {
+>           0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+>           0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+>           0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+>           0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+>           0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+>           0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+>           0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+>           0,   0,   0,   0,   0,   0,   0,   0,   1,   0,   0,   0,   0,   0,   0,   0,
+>           0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+>           0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+>           0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+>           0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+>           0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+>           0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+>           0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+>           0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+195a214
+>             while (scan_position < subject_length && !rx_can_begin_match[subject[scan_position]]) scan_position++;
+197,199d215
+<             const void *q = memchr(subject + scan_position, 120, subject_length - scan_position);
+<             if (!q) return 0;
+<             scan_position = (size_t)((const unsigned char *)q - subject);
+462c478
+< #define RX_MEMFN_LIBC "memchr"
+---
+> #define RX_MEMFN_LIBC "none"
+VERDICT: DIFFER (      29 diff lines): the existing whole-row deny fd-d1 is NOT today's bytes at the default engine (r260 F47 reproduces)

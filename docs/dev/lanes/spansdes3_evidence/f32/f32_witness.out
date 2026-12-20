@@ -1,0 +1,45 @@
+# F32 end to end: the U3 prototype (proto/u3_proto.diff) vs BASE
+## emit diff, [^
+]*x --engine=vm (the VMSPAN site, bound lim_)
+42c42
+< #define RX_VM_PROGRAM_BYTES 1231ULL
+---
+> #define RX_VM_PROGRAM_BYTES 1324ULL
+203,204c203,205
+<         while ((rx_span_cursor + 1 <= lim_) && ((rx_class_bitmap0[(subject[rx_span_cursor + 0]) >> 3] >> ((subject[rx_span_cursor + 0]) & 7)) & 1)) {
+<             rx_span_cursor += 1;
+---
+>         if ((rx_span_cursor) < (lim_)) {
+>             const void *q_ = memchr((subject) + (rx_span_cursor), 10, (size_t)((lim_) - (rx_span_cursor)));
+>             (rx_span_cursor) = q_ ? (size_t)((const unsigned char *)q_ - (const unsigned char *)(subject)) : (size_t)((lim_));
+## answers (drv.c: every subject over {a,x,
+,y,0x80} to length 8, every start; run.sh)
+pat=\[\^\\n\]\*x flags=[--engine=vm] emit=DIFFER memchr base/proto=2/3 | base:calls=4272461 matches=2180580 hash=bab5e3972c29ca2f proto:calls=4272461 matches=2180580 hash=bab5e3972c29ca2f
+pat=\(\?\>\[\^\\n\]\*\)x flags=[--engine=vm] emit=DIFFER memchr base/proto=/ | base:refused proto:refused
+pat=a\[\^y\]\*y flags=[--engine=vm] emit=DIFFER memchr base/proto=3/4 | base:calls=4272461 matches=846004 hash=dba3dfbe988a0a6b proto:calls=4272461 matches=846004 hash=dba3dfbe988a0a6b
+pat=x\[\^\\n\]\*y flags=[--engine=vm] emit=DIFFER memchr base/proto=3/4 | base:calls=4272461 matches=685318 hash=6dd964ec23f3733d proto:calls=4272461 matches=685318 hash=6dd964ec23f3733d
+pat=\[\^\\n\]\* flags=[--engine=vm] emit=DIFFER memchr base/proto=0/2 | base:calls=4272461 matches=4272461 hash=5a6ece7eda5f3a8a proto:calls=4272461 matches=4272461 hash=5a6ece7eda5f3a8a
+pat=a\[\^\\n\]\*+ flags=[--engine=vm] emit=DIFFER memchr base/proto=/ | base:refused proto:refused
+pat=\[\^a\]\*a flags=[--engine=vm] emit=DIFFER memchr base/proto=2/3 | base:calls=4272461 matches=2180580 hash=272add5bd52b3d97 proto:calls=4272461 matches=2180580 hash=272add5bd52b3d97
+pat=\(\?\>\[\^\\n\]\*\)x flags=[--engine=vm --features all] emit=DIFFER memchr base/proto=2/3 | base:calls=4272461 matches=0 hash=368faf12463d0857 proto:calls=4272461 matches=0 hash=368faf12463d0857
+pat=a\[\^\\n\]\*+ flags=[--engine=vm --features all] emit=DIFFER memchr base/proto=2/3 | base:calls=4272461 matches=2180580 hash=8adc26f3859fd17f proto:calls=4272461 matches=2180580 hash=8adc26f3859fd17f
+pat=\(\?\>\[\^\\x80\]\*\)\\x80 flags=[--engine=vm --features all] emit=DIFFER memchr base/proto=2/3 | base:calls=4272461 matches=2180580 hash=a4adfde85b919e17 proto:calls=4272461 matches=2180580 hash=a4adfde85b919e17
+pat=\(a\|x\)\[\^\\n\]\*y flags=[] emit=DIFFER memchr base/proto=2/3 | base:calls=4272461 matches=1084948 hash=3e978d04d28dbb8b proto:calls=4272461 matches=1084948 hash=3e978d04d28dbb8b
+pat=\\ba\[\^\\n\]\*y\$ flags=[] emit=DIFFER memchr base/proto=/ | base:refused proto:refused
+pat=x\[\^\\n\]\*y flags=[] emit=DIFFER memchr base/proto=4/4 | base:calls=4272461 matches=685318 hash=6dd964ec23f3733d proto:calls=4272461 matches=685318 hash=6dd964ec23f3733d
+pat=\(\?:a\|x\)+\[\^\\n\]\*\\n flags=[] emit=DIFFER memchr base/proto=2/2 | base:calls=4272461 matches=1294640 hash=b01d131dcc388d33 proto:calls=4272461 matches=1294640 hash=b01d131dcc388d33
+## corpus movers (emit_sweep base vs proto, byte base, streams c-default,c-vm; movers_default.txt)
+9:-- stream: c-default --
+10:  population=8091 both_ok(reach)=7421 both_refuse=670 movers=20 asymmetric=0
+47:-- stream: c-vm --
+48:  population=8091 both_ok(reach)=7421 both_refuse=670 movers=96 asymmetric=0
+## every mover answer-checked (movers_answers.py, length 6)
+movers=116 answered_same=116 differ_or_unrun=0 skipped=0
+## plants (each must move the witness back to the walk)
+d1usekind: unit=[F32 vmspan exit{
+} s,n,peek stated RENDERED the walk (generic)] emit memchr-in-span=0
+scopeoff: unit=[F32 vmspan exit{
+} s,n,peek stated RENDERED the walk (generic)] emit memchr-in-span=0
+exitisstay: unit=[F32 vmspan exit{
+} s,n,peek stated RENDERED the walk (generic)] emit memchr-in-span=0
+VERDICT: PASS (the VMSPAN row fires and the LIBC form renders; 116 corpus movers, all answer-identical; every refusal pattern unchanged; 3 plants each return the walk)
