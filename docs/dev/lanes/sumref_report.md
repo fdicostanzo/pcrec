@@ -12,3 +12,4 @@ Refreshed docs/summary/checkers_lookaround.md and docs/summary/search_kit.md; bo
 
 ## STATE AT HANDOFF
 Rulings file empty; last R-n applied: none. Committed on lane/sumref.
+OWED: none
