@@ -14,6 +14,8 @@ LC-0 is built as specified and is byte-identical to T. No byte moved, no abi num
 - The five PREMISE TEST 3 witnesses are byte-equal to T, plain and `-fcomments`, `.c` and `.h`, and their
   MFTRACE streams are record-equal.
 - Both LC-0 plants red as designed.
+- On the Mac, G2 quick and test-codegen are red exactly as at T (host floors / Mac tooling, identical failure lists).
+  Every other Mac check is green.
 - The three named mech rows (S691, S692, S695) are re-anchored on the render half.
 - Four more stale anchors and one G2 runner twin were re-anchored (below).
 STOP rule: not triggered. Every premise held. Sites outside the S24 list's NAMES are listed under "What changed"
@@ -158,7 +160,48 @@ detector.
 
 ## G2 and mech
 
-TBD
+MECH on the Mac, at e3bb6e1a0 (`PCREC_BOXLOCK=0 CC=gcc-16 MECH_SCRATCH=... bash tests/mech/run_sabotage_matrix.sh S691
+S692 S695 S4650 S4651`; log `lc0_evidence/mech_mac.log`). Trailer: `== mech run COMPLETE: 5 rows (unexpected: 0,
+undetected: 1, unreached: 0, anomalies: 0, ...) at e3bb6e1a0... ==`, rc 0.
+- S691: DETECTED. reach:ok(1/1), memfnstamps:42fail/32pass, memfnarms:16fail/382pass.
+- S692: DETECTED. Same cells.
+- S695: DETECTED. Same cells.
+- S4650: DETECTED. pop:spanarms.rxt `(?<=item )done`=2, reach:ok(2/2), corpus:2660fail/533pass.
+- S4651: UNDETECTED (EXPECTED, declared). reach:ok(2/2), corpus:0fail/3193pass. Its red is the gate's, under
+  "Plants".
+The re-anchored S1097, S458, S1107 and S3111 were NOT run as mech rows here. They are in the Linux leg. Their anchors
+resolve (`m6read_check_sab_anchors.py`: 1760 rows, 0 stale; 89 runner plants, 0 bad).
+
+OTHER MAC CHECKS (lane tip build; logs in /var/tmp/pcrec-claude/scratch/lc0/):
+- `make strict`: rc 0 ("whole tree compiles clean with -Werror -Wshadow; the kit's target table check passes").
+- `make test-registry`: rc 0 (PC-3 included; DD-11.3: 0 disagreements).
+- `make test-codegen`: rc 2 ON THE MAC, and identical to T. 20/23 scripts pass. The 3 red scripts were run alone at
+  T (scratch worktree) and at the lane, with the SAME `^FAIL` lines:
+  - run_size_term.sh: 1 FAIL, K100 (python 3.9's `re` refuses the possessive, "multiple repeat");
+  - run_case_spelling_identity.sh: 33 FAILs ("empty .text", the Mac's object reader);
+  - run_residual_twins.sh: 2 FAILs.
+  All three are box-environmental, not this change. `[SABANCHOR]` (inside test-codegen) PASSES: 1760 rows, 89
+  runner plants.
+- Kit quick self-tests: test-memfn-arms 398/0, test-memfn-link 12/0 (the R-28 stack bar), test-memfn-finder
+  28965/0, test-memfn-rows 118/0, test-memfn-stamps 39/0, test-memfn-deleg 14/0 (passed/failed).
+- `tests/ci/cloud_population.sh` (after `make cloud-reweight KIND=mech`): mech 90 shards hold 1760 ids exactly
+  once. `scripts/check_sab_reach_arms.py` and its `--selftest`: green.
+
+G2 (`make test-memfn-g2`, the quick tier: run_g2.sh, which runs the WINDOW family 4w and the PRESENCE family 4p):
+RED ON THE MAC, IDENTICAL TO T.
+- Totals: `checks passed: 70249049`, `checks failed: 10` at the lane AND at T. T was run by `make test-memfn-g2` in the
+  scratch T worktree.
+- The `failures:` lists diff EQUAL (`lc0_evidence/g2.failures.txt`, `g2.T.failures.txt`):
+  - the five SIMD-family arms (x86 levels on an arm64 host);
+  - the window family plain and traced, 2 each: `floor default loops report: 5 < 7` and `floor head 64 loops
+    report: 5 < 7`. Also red in a standalone run_g2_win.sh at T: 30211 passed, 2 failed;
+  - find-any (`population kernels 40 < floor 96`, `sites 160 < floor 384`);
+  - one-member, and rows (b) (`fn/mfind-w16 fn/mfind-w32` never chosen).
+  All are host-family floors (aarch64 Mac). None is this change.
+- The PRESENCE family, the one LC-0's accessors and split feed: `PASS: presence family (checks passed: 5623799)` at
+  both.
+- The window family's answer checks pass: 30211 checks, the only reds being the 2 floors.
+- G2 on the Linux box (x86 host, where those floors are met) rides main's `make test` leg.
 
 ## Linux legs for main
 
@@ -176,8 +219,33 @@ HANDOFF):
 
 ## Charter vs committed
 
-TBD
+| gate item (design's LC-0 row + brief) | artifact | verdict |
+|---|---|---|
+| accessors `kit_pres_member_term`, by-value `kit_pres_run_span`, `kit_pres_ctx` (w 0), `kit_pres_head` (loop moved), `kit_pres_landmark` | presence.c, kit.h (e3b827bb8) | done |
+| `kit_back_bound`; `set_at` through `wf_at`, declaration window.h -> kit.h; table branch on the same index | generic.c, ofsskip.c, kit.h, window.h (e3b827bb8) | done |
+| every reader through them (10 member reads, 4 run-span callers, pres_layout_check's head) | presence.c, finder.c, compose.c, window_parts.c, precheck.c | done |
+| `ofs_fn_decide`/`ofs_fn_render` + `fn_plan`; precheck_define decides before `run_comment`; `ofs_fn_define(_at)` = decide + render | ofsskip.c, precheck.c, kit.h | done (`ask` deferred to LC-1b, D77) |
+| byte identity, emit_sweep both bases incl. `-fcomments` | Byte identity table; `lc0_evidence/sweep_lc0.*.log` | 0 movers on 5 arms |
+| the 5 PREMISE TEST 3 witnesses compile to T's bytes | `lc0_evidence/witness_lc0.out` | IDENTICAL |
+| plant `pctx-head-is-landmark` red | S4650; `witness_plant_S4650.out`; `sweep_head.plant_plain.log`; mech | RED (4/5 refused; asymmetric 1060/4197; mech DETECTED) |
+| split's identity over every caller: `(?<=item )done -fcomments` byte-equal, MFTRACE record-equal | `witness_lc0.out` (cmp of .cm.c/.cm.h and .trace) | IDENTICAL |
+| plant `pctx-split-order` red | S4651; `sweep_split.plant_cmt.log`; `witness_plant_S4651.out` | RED at the gate (movers 771/2136); mech declared UNDETECTED |
+| G2 green, window passes included | G2 section | see G2 |
+| mech S691, S692, S695 re-anchored, shown DETECTED | 0b655a815; `mech_mac.log` | DETECTED (Mac) |
+| make, make strict, test-codegen, test-registry, kit quick self-tests (Mac) | G2 and mech section | green; test-codegen's 3 Mac reds identical at T |
+| Linux make test + mech rows | Linux legs for main | main's to queue |
 
 ## STATE AT HANDOFF
 
-TBD
+- STATE: done. Branch lane/lc0. Tip: the commit carrying this report (`git -C worktrees/lc0 log -1`; named in the
+  handback). Code tip e3b827bb8, unchanged since; later commits are checks, docs and evidence.
+- Rulings applied: R1 (S4650-S4653; S4650/S4651 used; code round r255), the only entry in lc0_rulings.md.
+- OWED: none (the Linux legs are main's: "Linux legs for main").
+- Mac suite lock worktrees/.mac-suite.lock: released. Scratch T worktree (`git worktree add --detach`): removed and
+  unregistered.
+- Summary drift (`summary_lint.py --drift`) names docs/summary/checkers_lookaround.md and search_kit.md. Both
+  drifted on anchors this lane did not move (flipcand_arch.md's S24 addendum, memfn/docs/requests.md, before T), so
+  they are not this lane's to fix.
+- Open for the manager:
+  - S4651's standing detector (UNDETECTED by every suite until LC-1b's comments-open render);
+  - the five sites named only through their parent function ("What changed").
