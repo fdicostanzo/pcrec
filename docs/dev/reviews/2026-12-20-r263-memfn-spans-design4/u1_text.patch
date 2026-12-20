@@ -1,0 +1,1340 @@
+diff -ruN -x build -x *.o base/memfn/include/memfn.h u1proto/memfn/include/memfn.h
+--- base/memfn/include/memfn.h	2026-12-20 14:25:28
++++ u1proto/memfn/include/memfn.h	2026-12-20 14:31:05
+@@ -36,7 +36,7 @@
+ #define MF_NS(name) pcrec_mf_##name
+ #endif
+ 
+-#define MF_SITE_ABI 31  /* layout and meaning of every struct below. 4 (M1b,
++#define MF_SITE_ABI 32  /* layout and meaning of every struct below. 4 (M1b,
+                            §R4.8): mf_sink.stamp_int; mf_hooks.run_cmp
+                            retired; `note` no longer carries helpers. 5
+                            (R4h prep, Q-R4h-1 (a), 2026-10-08):
+@@ -287,7 +287,13 @@
+                            predicate); mf_run_reply's indexes and `n` are
+                            the run's own. A kit seam event, not a pcrec
+                            abi event (D207): nothing states a context
+-                           yet, and no pcrec byte moved. */
++                           yet, and no pcrec byte moved.
++                           32 (R-54 U1, spans_design rev 3 "THE WALKER
++                           KIND"): mf_site.walker (mf_walker), appended
++                           LAST: which walker an ADVANCE site is (STAY,
++                           EDGE, VM span); UNSTATED on every other site,
++                           each refused where it is not true (site_check).
++                           Slot STAY's admission is asked through mf_ask. */
+ #define MF_VOCAB    4   /* the operation vocabulary: op x handoff x term kinds,
+                            and the use kinds. 3 (M7 prep, R-8): MISMATCH /
+                            ON_DIFF / REF. 4 (R17-b' B3b, Q-R17P-18):
+@@ -526,6 +532,21 @@
+  *                C14) */
+ typedef enum { MF_SK_UNSTATED, MF_SK_DFA_SCAN, MF_SK_DFA_HAT, MF_SK_HYB_PF,
+                MF_SK_VM_ATTEMPT, MF_SK_DFA_ATTEMPT, MF_SK_REPORT } mf_site_kind;
++/* THE WALKER KIND (MF_SITE_ABI 32, R-54 U1; spans_design rev 3 "THE WALKER
++ * KIND", DIS-5): on an ADVANCE site, which walker the site's run is, stated
++ * by every ADVANCE builder; UNSTATED (0) on every other site. Refused
++ * (site_check): an ADVANCE site with it UNSTATED, a non-ADVANCE site with it
++ * stated, a value outside the enum, an ADVANCE site stating `site_kind` (the
++ * walker IS its consumer kind); DFA_STAY with `nterm` != 1, a finite
++ * `span_hi`, or `count_by_caller` 1. A window site stating it is refused by
++ * the window family's own check (it never reaches site_check).
++ *   DFA_STAY  a DFA machine's stay skip (one state's self-loop run)
++ *   DFA_EDGE  a DFA scan edge's run (src/opt/scanedge.c)
++ *   VM_SPAN   the VM's span loop (VMSPAN, nterm 1) and its strided form
++ *             (VMSTRIDE, nterm W)
++ * The names: mf_walker_name (the kit's one table). */
++typedef enum { MF_WK_UNSTATED, MF_WK_DFA_STAY, MF_WK_DFA_EDGE, MF_WK_VM_SPAN,
++               MF_WK__COUNT } mf_walker;
+ /* §14.5: how the site's result is consumed. POSITION: read as a position;
+  * DISCARD: compared with its miss value only. ENTRY (MF_VOCAB 4, R17-b' B3b,
+  * Q-R17P-18; r17b_prime.md §3.4, §4.4): the ACTIVATION'S PRESENCE VERDICT,
+@@ -1025,6 +1046,8 @@
+     uint8_t         nalt;
+     const mf_walt  *alts;
+     uint8_t         wfloor;
++    /* THE WALKER KIND (MF_SITE_ABI 32, appended LAST): mf_walker, above */
++    uint8_t         walker;
+ } mf_site;
+ 
+ /* ---- the sink, the arena, the hooks (§8.3, §14.0, §14.2) ----------------- */
+@@ -1573,6 +1596,7 @@
+ #define mf_form_hash      MF_NS(form_hash)
+ #define mf_form_hash_text MF_NS(form_hash_text)
+ #define mf_finder_rows    MF_NS(finder_rows)
++#define mf_walker_name    MF_NS(walker_name)
+ #define mf_reach          MF_NS(reach)
+ #define mf_reach_table    MF_NS(reach_table)
+ 
+@@ -1678,8 +1702,16 @@
+  * site's ask leaves its decision's working state in the art's arena (sized
+  * by the alternatives' extent, about 7.8 KB at a small extent; review r27
+  * MEM-3), as a define does. */
++/* SLOT STAY's ADMISSION (MF_SITE_ABI 32, R-54 U1): an ADVANCE SKIP site in
++ * slot STAY's scope (one term, `span_hi` unbounded, no caller counter, a
++ * DFA_STAY walker) is decided by the slot's rows at the ask. Not admitted
++ * (STEP): the class { MF_CLASS_V, exists 0, every proof all ones }, rc 0, and
++ * pcrec emits no site for it (mf_define/mf_emit REFUSE it). Admitted (SKIP):
++ * the class of the row the define renders (exists 1). */
+ int mf_ask(const mf_art *, const mf_site *site, const mf_hooks *def, mf_class *out,
+            mf_rows *rows);
++/* The name of walker `w` (mf_walker), "?" outside the enum. */
++const char *mf_walker_name(uint8_t w);
+ /* = mf_define + mf_use, for a site whose parts all sit at one point */
+ int mf_emit  (mf_art *, const mf_site *, const mf_hooks *,
+               mf_sink *body, mf_sink *file_scope, mf_result *res);
+diff -ruN -x build -x *.o base/memfn/src/compose.c u1proto/memfn/src/compose.c
+--- base/memfn/src/compose.c	2026-12-20 14:25:28
++++ u1proto/memfn/src/compose.c	2026-12-20 14:31:57
+@@ -884,6 +884,50 @@
+     return NULL;
+ }
+ 
++/* THE WALKER KIND's names (MF_SITE_ABI 32, R-54 U1): the kit's one table,
++ * designated, read through mf_walker_name (pcrec's trace prints through it). */
++static const char *const walker_name[] = {
++    [MF_WK_UNSTATED] = "UNSTATED", [MF_WK_DFA_STAY] = "DFA_STAY",
++    [MF_WK_DFA_EDGE] = "DFA_EDGE", [MF_WK_VM_SPAN] = "VM_SPAN",
++};
++_Static_assert(sizeof walker_name / sizeof walker_name[0] == MF_WK__COUNT,
++               "walker_name names every mf_walker");
++
++const char *mf_walker_name(uint8_t w)
++{
++    return w < MF_WK__COUNT ? walker_name[w] : "?";
++}
++
++/* THE WALKER KIND's refusals (spans_design rev 3 "REFUSALS", site_check's
++ * home; the window family's is wf_old_fields), NULL iff they hold: an
++ * ADVANCE site states its walker, no other site states one, the value is in
++ * the enum, an ADVANCE site states no `site_kind` (the walker IS its kind,
++ * F32), and a STAY walker's site is one position, unbounded, with no caller
++ * counter (three facts, three refusals; a kit-declared counter, `count`
++ * stated with `count_by_caller` 0, is legal and not refused). No VM_SPAN
++ * stride refusal: the kit's stride IS `pred.nterm` (gate.c cl_stride). */
++static const char *walker_check(const mf_site *s)
++{
++    if (s->walker >= MF_WK__COUNT) return "`walker` outside mf_walker";
++    if (s->handoff == MF_H_ADVANCE && s->walker == MF_WK_UNSTATED)
++        return "an ADVANCE site states its `walker` (MF_SITE_ABI 32): UNSTATED is refused";
++    if (s->handoff != MF_H_ADVANCE && s->walker != MF_WK_UNSTATED)
++        return "`walker` is for an ADVANCE site only (MF_SITE_ABI 32)";
++#ifndef PROTO_PLANT_ADV_SITE_KIND_OK
++    if (s->handoff == MF_H_ADVANCE && s->site_kind != MF_SK_UNSTATED)
++        return "an ADVANCE site states no `site_kind`: its `walker` is its consumer kind "
++               "(MF_SITE_ABI 32)";
++#endif
++    if (s->walker == MF_WK_DFA_STAY) {
++        if (s->pred.nterm != 1) return "a DFA_STAY `walker` reads one position (`nterm` 1)";
++        if (s->span_hi != MF_SPAN_UNBOUNDED)
++            return "a DFA_STAY `walker` is unbounded (`span_hi` MF_SPAN_UNBOUNDED)";
++        if (s->count_by_caller)
++            return "a DFA_STAY `walker` counts nothing (`count_by_caller` 0)";
++    }
++    return NULL;
++}
++
+ static const char *site_check(const mf_site *s)
+ {
+     const char *why = NULL;
+@@ -960,6 +1004,7 @@
+     if ((s->empty == MF_EMPTY_MISS || s->empty == MF_EMPTY_AT_N) &&
+         s->handoff == MF_H_ADVANCE)
+         return "ADVANCE has no miss to give an empty range (`empty`)";
++    if ((why = walker_check(s))) return why;
+     if (s->guard_by_caller) {
+         if (!(s->op == MF_OP_VERIFY && s->form == MF_FORM_EXPR))
+             return "guard_by_caller is for an EXPR VERIFY only";
+@@ -1172,6 +1217,24 @@
+         }
+         return 0;
+     }
++    /* THE STAY ASK (R-54 U1; spans_design rev 3 "THE ASK BRANCH"): a site in
++       slot STAY's scope is decided by the slot's rows (fd_admit, quiet). STEP
++       is answered here, in the presence ask's shape (exists 0, every proof
++       all ones: no search text is rendered, and pcrec emits no site); SKIP
++       falls through to the walk below, so the class is the define's */
++    {
++        const char *arow;
++        int adm = fd_admit(art, s, def, FD_STAY_QUIET, &arow);
++#ifdef PROTO_PLANT_KIT_STAY_ASK_RC_M1
++        if (adm != FA_NONE) return -1;  /* the plant: the STAY ask fails */
++#endif
++        if (adm == FA_STEP) {
++            out->v = MF_CLASS_V;
++            memset(out->proven0, 0xFF, sizeof out->proven0);
++            memset(out->proven_prev, 0xFF, sizeof out->proven_prev);
++            return 0;
++        }
++    }
+     gate_verdict declined = { 0, 0 };
+     const char *rid;
+     const ren_key *ren;
+@@ -1231,6 +1294,12 @@
+         const char *why;
+         fd_pres(art, art->nsites + 1, site, FD_PRES_ASK, &rec, &why);
+     }
++    /* R-54 U1: slot STAY's admission, recorded at the ask (phase SHADOW,
++       counted as asked): a STEP site is asked and never defined */
++    if (!rc) {
++        const char *arow;
++        fd_admit(art, site, def, FD_STAY_ASK, &arow);
++    }
+ #endif
+     return rc;
+ }
+@@ -1338,6 +1407,14 @@
+         return kit_fail(art, "mf_define: site denies 0x%llx are not the art's 0x%llx",
+                         (unsigned long long)s->denies,
+                         (unsigned long long)art->denies);
++    /* R-54 U1: a STEP verdict is answered by mf_ask only */
++    {
++        const char *arow;
++        if (!wplan && fd_admit(art, s, def, FD_STAY_QUIET, &arow) == FA_STEP)
++            return kit_fail(art, "mf_define: slot STAY's row `%s` does not admit this "
++                            "site (STEP): a step verdict is answered by mf_ask only; "
++                            "pcrec emits no site for it", arow);
++    }
+     gate_verdict declined = { 0, 0 };
+     const char *rid = NULL;
+     const ren_key *ren = NULL;
+diff -ruN -x build -x *.o base/memfn/src/finder.c u1proto/memfn/src/finder.c
+--- base/memfn/src/finder.c	2026-12-20 14:25:28
++++ u1proto/memfn/src/finder.c	2026-12-20 14:35:22
+@@ -57,8 +57,15 @@
+ 
+ /* ---- the vocabulary -------------------------------------------------------- */
+ 
+-enum { FD_FIND = 0, FD_PRES = 1 };          /* the kit_table slots          */
++enum { FD_FIND = 0, FD_PRES = 1, FD_STAY = 2 };   /* the kit_table slots    */
++/* The slots' names, one home (R-54 U1): the listing's label reads it. */
++static const char *const fd_slot_name[] = {
++    [FD_FIND] = "FIND", [FD_PRES] = "PRES", [FD_STAY] = "STAY",
++};
+ 
++/* Slot STAY's column: kit.h fd_admission. */
++static const char *const fa_name[] = { [FA_NONE] = "-", [FA_SKIP] = "SKIP", [FA_STEP] = "STEP" };
++
+ /* The knowledge keys (regime_tables.md §2, rev 0.5). */
+ enum { KN_P = 1u << 0, KN_E = 1u << 1, KN_A = 1u << 2, KN_I = 1u << 3,
+        KN_M = 1u << 4, KN_N = 1u << 5 };
+@@ -112,6 +119,9 @@
+                                    is at least HORS_MIN (plan_cost.def)       */
+     SF_RUN_NOSCAN   = 1u << 18, /* the RUN span, where the run has no position
+                                    the kit finds (part_d.md §2.4 item 2)      */
++    SF_WK_DFA_STAY  = 1u << 19, /* slot STAY: the site's walker is DFA_STAY   */
++    SF_STAY_UNIFORM = 1u << 20, /* slot STAY: the stay set holds at least
++                                   FD_STAY_UNIFORM_MIN bytes (S192)           */
+ };
+ 
+ /* ONE comparator (§1.2 [rev3 D2]): lhs OP key, every threshold a set key. */
+@@ -151,6 +161,7 @@
+     fd_form     unpaid;         /* FF_UNSTATED on every row since the pay
+                                    rule retired with R1 and R2 (span_pick 1f) */
+     fd_link     link;           /* slot PRES                                 */
++    fd_admission admit;         /* slot STAY (R-54 U1)                       */
+     const char *opt;            /* options.def name, or NULL                 */
+     fd_basis    basis;          /* [rev3 C2] mandatory                       */
+     const char *step;           /* the routing step                          */
+@@ -241,7 +252,51 @@
+ FD_CT(ct_p3,  "P3",  use_none,    KD_ALL,            CM(N_OPTIONAL),  MF_ANY,      LY_ALL)
+ FD_CT(ct_p4,  "P4",  use_none,    KD_ALL,            NEED_ALL,        MF_ANY,      LY_ALL)
+ FD_CT(ct_p9,  "P9",  use_none,    KD_ALL,            NEED_ALL,        MF_ANY,      LY_ALL)
++/* Slot STAY's rows (R-54 U1; spans_design rev 3 "THE STAY ROWS' GATE
++   CONTRACT", r260 F40): each uses NOTHING and SERVES every class of every
++   field an ADVANCE site states: FD_SERVES_COMMON plus MF_ANY for the ADVANCE
++   hooks `more`, `peek`, `step`, `cursor`, `count`, `count_start`, `indent`,
++   `member` (and `walker`, which has no fields.def row: the gate does not
++   classify it). An admission reads only the set, the walker and the
++   direction, and renders nothing. */
++/* PROTOTYPE OC-1: the text's list alone DECLINES every STAY site (the gate
++   finds stated DEFINE fields it does not name); the default build adds the
++   fields below so the admission decides. -DPROTO_TEXT_SERVES_STAY_LITERAL
++   builds the text's list exactly. */
++#ifdef PROTO_TEXT_SERVES_STAY_LITERAL
++#define PROTO_STAY_SERVES_EXTRA
++#else
++#ifndef PROTO_STAY_SERVES_EXTRA
++#define PROTO_STAY_SERVES_EXTRA \
++    [FLD_body] = MF_ANY, [FLD_layer] = MF_ANY, [FLD_need] = MF_ANY, \
++    [FLD_table_ref] = MF_ANY,       /* each one alone, dropped, moves bytes */
++#endif
++#endif
++#ifndef PROTO_PLANT_STAY_SERVES_COMMON
++#define FD_SERVES_STAY \
++    FD_SERVES_COMMON \
++    [FLD_more] = MF_ANY, [FLD_peek] = MF_ANY, [FLD_step] = MF_ANY, \
++    [FLD_cursor] = MF_ANY, [FLD_count] = MF_ANY, [FLD_count_start] = MF_ANY, \
++    [FLD_indent] = MF_ANY,   /* `member`: already in FD_SERVES_COMMON */ \
++    PROTO_STAY_SERVES_EXTRA
++#else   /* the plant: the house FD_SERVES_COMMON alone */
++#define FD_SERVES_STAY FD_SERVES_COMMON
++#endif
++static const gate_contract ct_s192  = { "fd", "S192",   NU(use_none), { FD_SERVES_STAY } };
++static const gate_contract ct_sstep = { "fd", "S-step", NU(use_none), { FD_SERVES_STAY } };
+ 
++/* S192's threshold: "M2.1's alphabet-size threshold, set on one case (h,
++   `.*=.*`, 2026-08-09)" -- the uniform rate's mass (presence.c, "MASS is
++   cardinality"): 192 of 256 bytes. A literal, not a set key (spans_design
++   rev 3 states the row as `kit_pos_count(STAY) >= 192`; no set carries it) */
++#if defined(PROTO_PLANT_S192_AT_193)
++enum { FD_STAY_UNIFORM_MIN = 193 };
++#elif defined(PROTO_PLANT_S192_AT_191)
++enum { FD_STAY_UNIFORM_MIN = 191 };
++#else
++enum { FD_STAY_UNIFORM_MIN = 192 };
++#endif
++
+ /* ---- THE TABLE (r17b_prime.md rev 3 §1.3, §1.4) ---------------------------
+  *
+  * Slot FIND in first-match order (§1.3's #4-#17; F0/F1/F2, #1-#3, at B5),
+@@ -260,7 +315,7 @@
+        c + 1 */
+     { "D-hors", FD_FIND, KN_P | KN_E, SF_HORS_WINDOW | SF_HORS_DENSE, 0,
+       { { FL_NONE, NULL, 0, NULL, NULL } },
+-      FF_HORS, FF_UNSTATED, { 0, 0, 0, 0 }, "window-skip", FB_UNMEASURED_DEFAULT, "S3",
++      FF_HORS, FF_UNSTATED, { 0, 0, 0, 0 }, FA_NONE, "window-skip", FB_UNMEASURED_DEFAULT, "S3",
+       "a window site's stop whose set is common (mass >= HORS_MIN) over a window of two "
+       "positions or more: probe its last position, skip by the shift table (job 581, "
+       "r27b_report.md RESULT: wins hex8 2-6x on real and no-hit text)",
+@@ -268,18 +323,18 @@
+       "find beat the skip at or above it", &ct_d_hors },
+     { "D1", FD_FIND, KN_P, SF_SPAN0 | SF_ONE_MEMBER, SF_SEEK_ROLE,
+       { { FL_NONE, NULL, 0, NULL, NULL } },
+-      FF_LIBC, FF_UNSTATED, { 0, 0, 0, 0 }, "fd-d1", FB_UNMEASURED_DEFAULT, "B2",
++      FF_LIBC, FF_UNSTATED, { 0, 0, 0, 0 }, FA_NONE, "fd-d1", FB_UNMEASURED_DEFAULT, "B2",
+       "Q-WR-1's count rule, today's: one member, not a VM attempt seek: the libc search",
+       "a measured libc-free one-byte form beating libc (F1, M19-M21)", &ct_d1 },
+     { "D1c", FD_FIND, KN_P, SF_CONTEXT_STOP, 0,
+       { { FL_NONE, NULL, 0, NULL, NULL } },
+-      FF_LIBC_BACK, FF_UNSTATED, { 0, 0, 0, 0 }, NULL, FB_UNMEASURED_DEFAULT, "B2",
++      FF_LIBC_BACK, FF_UNSTATED, { 0, 0, 0, 0 }, FA_NONE, NULL, FB_UNMEASURED_DEFAULT, "B2",
+       "MLINE: no span 0, one context byte one before the origin: the libc back search "
+       "(pf_memchr_back, LOOP_EXIT)",
+       "a measured libc-free back FIND beating libc on (?m)^ (B7, Q-WR-7)", &ct_d1c },
+     { "D1w", FD_FIND, KN_P, SF_SPAN0 | SF_ONE_MEMBER, 0,
+       { { FL_NONE, NULL, 0, NULL, NULL } },
+-      FF_WALK, FF_UNSTATED, { 0, 0, 0, 0 }, NULL, FB_UNMEASURED_DEFAULT, "B2",
++      FF_WALK, FF_UNSTATED, { 0, 0, 0, 0 }, FA_NONE, NULL, FB_UNMEASURED_DEFAULT, "B2",
+       "one member anywhere else (the VM hat's seek, Q-R5; fd-d1's OFF arm): the table walk "
+       "over the one-member table",
+       "grid2's VM_ATTEMPT one-byte cells timing V1 below the walk (F2, B5)", &ct_d1w },
+@@ -292,7 +347,7 @@
+        (`window-search`), and fn-pair has none */
+     { "PAIR", FD_FIND, KN_P, SF_SPAN0 | SF_TWO_MEMBER, 0,
+       { { FL_NONE, NULL, 0, NULL, NULL } },
+-      FF_PAIR, FF_UNSTATED, { 0, 0, 0, 0 }, NULL, FB_UNMEASURED_DEFAULT, "S3",
++      FF_PAIR, FF_UNSTATED, { 0, 0, 0, 0 }, FA_NONE, NULL, FB_UNMEASURED_DEFAULT, "S3",
+       "a window site's stop of two bytes, any two, at or past the candidate: two memchr "
+       "streams, the nearer hit; no PAIR cost constant (window_site.md §2.2 [rev3 bB2])",
+       "a measured cell where the walk beats two memchr streams on a two-byte stop", &ct_pair },
+@@ -308,19 +363,19 @@
+        logged in memfn/docs/finder_history.md (§1.8). */
+     { "R7w", FD_FIND, KN_P, SF_SPAN0, 0,
+       { { FL_NONE, NULL, 0, NULL, NULL } },
+-      FF_WALK, FF_UNSTATED, { 0, 0, 0, 0 }, NULL, FB_MEASURED, "B4",
++      FF_WALK, FF_UNSTATED, { 0, 0, 0, 0 }, FA_NONE, NULL, FB_MEASURED, "B4",
+       "the default for every set FIND: main's walk (zero-mover; the walk ruling, D169 "
+       "addendum)",
+       "a MEASURED or caller-stated landing regime at the call on which a wide form beats the "
+       "walk by E8-style real-text acceptance ([MEMFN-REGIME])", &ct_r7w },
+     /* slot PRES (§1.4) */
+     { "P0", FD_PRES, KN_P, SF_REQUIRED, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
+-      FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, NULL, FB_DERIVED, "B3b",
++      FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, FA_NONE, NULL, FB_DERIVED, "B3b",
+       "a REQUIRED span: every member and the whole run verified before the first element "
+       "(K65, K66; G-1, G-2); undeniable (D158)",
+       "none: derived from the answer contract", &ct_p0 },
+     { "P2", FD_PRES, KN_P | KN_E, SF_PROVEN, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
+-      FF_UNSTATED, FF_UNSTATED, { 0, 1, 0, 0 }, "fd-pres-g1", FB_UNMEASURED_DEFAULT, "B3b",
++      FF_UNSTATED, FF_UNSTATED, { 0, 1, 0, 0 }, FA_NONE, "fd-pres-g1", FB_UNMEASURED_DEFAULT, "B3b",
+       "G1, ported: span 0's proof covers the span (identity, run_verified, or the density "
+       "conjunct on the prior): dropped",
+       "a measured cell where the dominated pre-check pays for itself", &ct_p2 },
+@@ -334,23 +389,36 @@
+        so no stretch mode; no deny (denying it would refuse the compile:
+        memory pcrec-flag-follows-caller-effect) */
+     { "PD", FD_PRES, KN_P, SF_RUN_NOSCAN, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
+-      FF_UNSTATED, FF_UNSTATED, { 0, 0, 0, 0 }, NULL, FB_DERIVED, "Part D",
++      FF_UNSTATED, FF_UNSTATED, { 0, 0, 0, 0 }, FA_NONE, NULL, FB_DERIVED, "Part D",
+       "a run with no findable position on an OPTIONAL route: declined, the run untested "
+       "(part_d §2.4 item 2)",
+       "none: derived from the reply contract (no find tests the run)", &ct_pd },
+     { "P3", FD_PRES, KN_P | KN_E, SF_PRES_SPLIT, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
+-      FF_UNSTATED, FF_UNSTATED, { 1, 0, 1, 0 }, "fd-pres-pick", FB_UNMEASURED_DEFAULT, "B3b",
++      FF_UNSTATED, FF_UNSTATED, { 1, 0, 1, 0 }, FA_NONE, "fd-pres-pick", FB_UNMEASURED_DEFAULT, "B3b",
+       "the pick, ported: the rarest member by the frequency kind (ties to the higher pattern "
+       "order), or the run's scan window",
+       "a measured cell where another member or window verifies cheaper", &ct_p3 },
+     { "P4", FD_PRES, KN_P | KN_E, SF_SET_RARER, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
+-      FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, "pres-set-lead", FB_UNMEASURED_DEFAULT, "B3b",
++      FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, FA_NONE, "pres-set-lead", FB_UNMEASURED_DEFAULT, "B3b",
+       "set-leads, ported: the set's pick strictly rarer than the run's scan member leads",
+       "a measured cell where the run leading is cheaper", &ct_p4 },
+     { "P9", FD_PRES, KN_P, 0, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
+-      FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, NULL, FB_UNMEASURED_DEFAULT, "B3b",
++      FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, FA_NONE, NULL, FB_UNMEASURED_DEFAULT, "B3b",
+       "the total default: verify (Q-WR-9)",
+       "a TUG cell measured losing for want of the priced pre-scan (P1, B5)", &ct_p9 },
++    /* slot STAY (R-54 U1; spans_design rev 3 "Slot STAY: the ADMISSION
++       only"), APPENDED after the PRES rows so `pres_row` indices do not move */
++    { "S192", FD_STAY, 0, SF_WK_DFA_STAY | SF_STAY_UNIFORM, 0,
++      { { FL_NONE, NULL, 0, NULL, NULL } },
++      FF_UNSTATED, FF_UNSTATED, { 0, 0, 0, 0 }, FA_SKIP, NULL, FB_UNMEASURED_DEFAULT, "U1",
++      "M2.1's alphabet-size threshold, set on one case (h, `.*=.*`, 2026-08-09); D13's "
++      "live-fraction variant regressed the reverse machine 27 %",
++      "a measured machine where the stay skip at 192 or more bytes loses to the table "
++      "step (none: it is today; D195)", &ct_s192 },
++    { "S-step", FD_STAY, 0, 0, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
++      FF_UNSTATED, FF_UNSTATED, { 0, 0, 0, 0 }, FA_STEP, NULL, FB_DERIVED, "U1",
++      "not admitted: step",
++      "none: derived (the default of the slot)", &ct_sstep },
+ };
+ #define FD_NROWS (sizeof fd_rows / sizeof fd_rows[0])
+ 
+@@ -618,17 +686,68 @@
+     seek_facts(q);
+ }
+ 
+-/* 1 iff the site is one the finder table decides (§1.1): a forward FIND /
+- * STMT over one term (the PF and MLINE sites, the VM hat) for slot FIND; an
+- * ALL_PRESENT site stating presence spans (the pre-check composite, B3a) for
+- * slot PRES, one decision per span. Every other site (OFS, ADVANCE, VERIFY,
+- * MISMATCH) is outside this delivery. */
++/* KS2, THE SCOPE TABLE (R-54 U1; spans_design rev 3 "KS2, THE SCOPE TABLE",
++ * CHAIN->TABLE, r260 F35, F47): one row per admission of a site shape into a
++ * slot, columns (id, slot, predicate over stated facts, opt). fd_scope
++ * answers the SET of the slots of EVERY row that holds and is not denied
++ * (not first match). Which asker reads which bit: fd_admit FD_STAY, fd_find
++ * FD_FIND, fd_pres FD_PRES. A row's `opt` is its scope widening's OFF arm
++ * (`--memfn=no-<opt>`; none at U1: K-find and K-pres are today's, K-stay is
++ * today's bytes). A predicate column at its ANY value is not read.
++ *   K-find  FIND / STMT, forward, one term (today's)
++ *   K-pres  ALL_PRESENT stating presence spans (today's)
++ *   K-stay  SKIP / ADVANCE, walker DFA_STAY (DFA_SEED from U2), `nterm` 1,
++ *           `span_hi` unbounded, `count_by_caller` 0, either direction */
++enum { SC_ANY = -1 };
++enum { SC_DIR_FWD = 1, SC_DIR_REV = 2, SC_DIR_BOTH = 3 };
++typedef struct {
++    const char *id;
++    int      slot;
++    int      op, form, handoff;     /* SC_ANY: not read                       */
++    unsigned walkers;               /* a mask of 1 << mf_walker; 0: not read  */
++    unsigned dirs;                  /* SC_DIR_*                               */
++    int      nterm;                 /* SC_ANY: not read                       */
++    int      span_unbounded;        /* 1: span_hi MF_SPAN_UNBOUNDED; SC_ANY   */
++    int      no_count;              /* 1: count_by_caller 0; SC_ANY           */
++    int      pres;                  /* 1: npspan and pspans stated; SC_ANY    */
++    const char *opt;                /* the OFF arm, or NULL                   */
++} fd_scope_row;
++
++#ifdef PROTO_PLANT_KSTAY_NO_WALKER
++#define KSTAY_WALKERS 0u            /* the plant: the walker term dropped     */
++#else
++#define KSTAY_WALKERS (1u << MF_WK_DFA_STAY)
++#endif
++static const fd_scope_row fd_scope_rows[] = {
++    { "K-find", FD_FIND, MF_OP_FIND, MF_FORM_STMT, SC_ANY, 0, SC_DIR_FWD, 1, SC_ANY, SC_ANY,
++      SC_ANY, NULL },
++    { "K-pres", FD_PRES, MF_OP_ALL_PRESENT, SC_ANY, SC_ANY, 0, SC_DIR_BOTH, SC_ANY, SC_ANY,
++      SC_ANY, 1, NULL },
++    { "K-stay", FD_STAY, MF_OP_SKIP, SC_ANY, MF_H_ADVANCE, KSTAY_WALKERS, SC_DIR_BOTH, 1, 1, 1,
++      SC_ANY, NULL },
++};
++
++static int scope_row_holds(const fd_scope_row *r, const mf_site *s)
++{
++    if (r->op != SC_ANY && (int)s->op != r->op) return 0;
++    if (r->form != SC_ANY && (int)s->form != r->form) return 0;
++    if (r->handoff != SC_ANY && (int)s->handoff != r->handoff) return 0;
++    if (r->walkers && (s->walker >= 32 || !(r->walkers >> s->walker & 1))) return 0;
++    if (!(r->dirs & (s->reverse ? SC_DIR_REV : SC_DIR_FWD))) return 0;
++    if (r->nterm != SC_ANY && s->pred.nterm != r->nterm) return 0;
++    if (r->span_unbounded == 1 && s->span_hi != MF_SPAN_UNBOUNDED) return 0;
++    if (r->no_count == 1 && s->count_by_caller) return 0;
++    if (r->pres == 1 && !(s->npspan && s->pspans)) return 0;
++    if (r->opt && kit_opt_denied(s->opts, r->opt)) return 0;
++    return 1;
++}
++
+ static int fd_scope(const mf_site *s)
+ {
+-    if (s->op == MF_OP_FIND && s->form == MF_FORM_STMT && !s->reverse && s->pred.nterm == 1)
+-        return 1 << FD_FIND;
+-    if (s->op == MF_OP_ALL_PRESENT && s->npspan && s->pspans) return 1 << FD_PRES;
+-    return 0;
++    int set = 0;
++    for (size_t i = 0; i < sizeof fd_scope_rows / sizeof fd_scope_rows[0]; i++)
++        if (scope_row_holds(&fd_scope_rows[i], s)) set |= 1 << fd_scope_rows[i].slot;
++    return set;
+ }
+ 
+ /* ---- T-FIND, THE ONE WALK (span_pick.md rev 5.2 unit 1e) -------------------- *
+@@ -968,6 +1087,46 @@
+     return 0;
+ }
+ 
++/* ---- SLOT STAY: THE ADMISSION (R-54 U1) ------------------------------------- */
++
++int fd_admit(const mf_art *art, const mf_site *s, const mf_hooks *def, int mode,
++             const char **row)
++{
++    *row = NULL;
++    if (!(fd_scope(s) & (1 << FD_STAY))) return FA_NONE;
++    fd_x q;
++    memset(&q, 0, sizeof q);
++    q.art = art;
++    q.handle = art->nsites + 1;
++    q.site = s;
++    q.span = &s->pred;
++    q.pred_ix = -1;
++    q.ff.kind = kind_cl(s->site_kind);
++    q.ff.layer = CL_L_OFF;
++    q.ff.need = CL_N_REQUIRED;
++    q.members = kit_pos_count(s->pred.term[0].set);
++    if (s->walker == MF_WK_DFA_STAY) q.facts |= SF_WK_DFA_STAY;
++    if (q.members >= FD_STAY_UNIFORM_MIN) q.facts |= SF_STAY_UNIFORM;
++    gate_in in = { .s = s, .h = def, .fd = &q.ff };
++    gate_tctx tc = { art, "fd", q.handle, mode == FD_STAY_ASK ? MF_PH_SHADOW : MF_PH_DEFINE,
++                     &in, 0, mode == FD_STAY_QUIET, mode == FD_STAY_ASK, NULL };
++    fd_decision d;
++    fd_decide(&q, FD_STAY, &in, &tc, &d);
++    if (d.terminal >= FD_NROWS) return FA_NONE;
++    *row = fd_rows[d.terminal].id;
++#ifdef MF_TRACE
++    /* the slot-STAY ASK record (spans_design rev 3 "THE ASK BRANCH"): the
++       admission printed with the slot's name and the row's, ` phase=ask` */
++    if (mode == FD_STAY_ASK)
++        fprintf(stderr, "MFTRACE FD art=%u site=%u slot=%s walker=%s dir=%s members=%u "
++                "row=%s admit=%s basis=%s phase=ask\n",
++                art->trace_id, q.handle, fd_slot_name[FD_STAY], mf_walker_name(s->walker),
++                s->reverse ? "rev" : "fwd", q.members, fd_rows[d.terminal].id,
++                fa_name[fd_rows[d.terminal].admit], fb_name[fd_rows[d.terminal].basis]);
++#endif
++    return fd_rows[d.terminal].admit;
++}
++
+ /* ---- the listing (R-MS4) -------------------------------------------------------- */
+ 
+ static const char *const needs_names = "PEAIMN";
+@@ -992,6 +1151,8 @@
+         if (r->slot == FD_PRES)
+             snprintf(pick, sizeof out->pick[i], "v%dp%dm%do%d", r->link.verify,
+                      r->link.proven_by, r->link.member, r->link.order);
++        else if (r->slot == FD_STAY)
++            snprintf(pick, sizeof out->pick[i], "%s", fa_name[r->admit]);
+         unsigned nk = 0;
+         for (unsigned k = 0; k < 2 && r->cmp[k].lhs != FL_NONE; k++) {
+             if (r->cmp[k].lhs == FL_KEY) keys[nk++] = (mf_finder_key){ r->cmp[k].lkey, "" };
+@@ -999,7 +1160,7 @@
+             if (r->cmp[k].op == FO_IN) keys[nk++] = (mf_finder_key){ r->cmp[k].key2, "" };
+         }
+         out->rows[i] = (mf_finder_row){
+-            r->id, r->slot == FD_FIND ? "FIND" : "PRES", needs,
++            r->id, fd_slot_name[r->slot], needs,
+             r->slot == FD_FIND ? ff_name[r->pick] : pick,
+             ff_name[r->unpaid], r->opt ? r->opt : "-", fb_name[r->basis],
+             r->evidence, r->refuted_by, r->step,
+diff -ruN -x build -x *.o base/memfn/src/kit.h u1proto/memfn/src/kit.h
+--- base/memfn/src/kit.h	2026-12-20 14:25:28
++++ u1proto/memfn/src/kit.h	2026-12-20 14:30:59
+@@ -967,6 +967,19 @@
+ #define fd_pres MF_NS(fd_pres)
+ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
+             mf_class *cls, const char **why);
++/* SLOT STAY's ADMISSION (finder.c, R-54 U1; spans_design rev 3 "Slot STAY:
++ * the ADMISSION only"): a STAY row picks no form and states no link; it
++ * ADMITS the site (FA_SKIP: the kit's skip text renders it) or does not
++ * (FA_STEP: pcrec steps the table and emits no site). FA_NONE on every FIND
++ * and PRES row, and fd_admit's answer for a site outside slot STAY's scope
++ * (*row NULL). Else the deciding row's admission, its id in *row. `mode`:
++ * FD_STAY_QUIET (no record), FD_STAY_ASK (the MF_TRACE build's record of a
++ * public query: phase SHADOW, counted as asked, never chosen). */
++typedef enum { FA_NONE = 0, FA_SKIP, FA_STEP } fd_admission;
++enum { FD_STAY_QUIET = 1, FD_STAY_ASK = 2 };
++#define fd_admit MF_NS(fd_admit)
++int fd_admit(const mf_art *art, const mf_site *s, const mf_hooks *def, int mode,
++             const char **row);
+ 
+ /* ---- writing to a sink --------------------------------------------------- */
+ 
+diff -ruN -x build -x *.o base/memfn/src/window_check.c u1proto/memfn/src/window_check.c
+--- base/memfn/src/window_check.c	2026-12-20 14:25:28
++++ u1proto/memfn/src/window_check.c	2026-12-20 14:31:05
+@@ -54,6 +54,10 @@
+     if (s->pres_proof.byte || s->pres_proof.stop || s->pres_proof.run || s->pres_proof.stated)
+         return "a window site states `pres_proof` (stated only where presence spans are)";
+     if (s->end_back) return "a window site states `end_back` (the renderer interface's)";
++    /* THE WALKER KIND (MF_SITE_ABI 32, R-54 U1; spans_design rev 3
++       "REFUSALS", its second home): an ADVANCE site's fact, and a window
++       site never reaches site_check's own walker refusal */
++    if (s->walker) return "a window site states `walker` (an ADVANCE site's only)";
+     return NULL;
+ }
+ 
+diff -ruN -x build -x *.o base/memfn/tests/g2/g2_gen.c u1proto/memfn/tests/g2/g2_gen.c
+--- base/memfn/tests/g2/g2_gen.c	2026-12-20 14:25:28
++++ u1proto/memfn/tests/g2/g2_gen.c	2026-12-20 14:30:04
+@@ -970,6 +970,19 @@
+     s->fold_kind = g->d.mm_fold == G2_FOLD_ASCII ? MF_FOLD_ASCII : g->d.mm_fold == G2_FOLD_UCP ? MF_FOLD_UCP : MF_FOLD_NONE;
+     s->count_by_caller = g->st_cbc;
+     if (st_mut16(g)) s->span_hi = g->d.span_hi + 1;          /* W2 16: the cap one iteration too many */
++    /* MF_SITE_ABI 32 (R-54 U1): every ADVANCE site states its walker. A
++       generated site is DFA_STAY only where slot STAY ADMITS it (one term,
++       unbounded, no caller counter, a set of >= 192 bytes: S192), so every
++       conforming site still renders; a strided site is the VM's (VMSTRIDE);
++       every other one-term site the scan edge's. The sets below 192 on
++       DFA_STAY are the refusal table's (STEP-define) */
++    if (s->handoff == MF_H_ADVANCE) {
++        if (g->d.fam == G2_FAM_STRIDE || s->pred.nterm != 1) s->walker = MF_WK_VM_SPAN;
++        else if (s->span_hi == MF_SPAN_UNBOUNDED && !s->count_by_caller &&
++                 s->pred.term[0].kind == MF_T_SET && set_count(s->pred.term[0].set) >= 192)
++            s->walker = MF_WK_DFA_STAY;
++        else s->walker = MF_WK_DFA_EDGE;
++    }
+ }
+ 
+ /* ---- W2: textual mutation of the rendered text ---------------------------- */
+@@ -2360,8 +2373,49 @@
+     CASE("empty-out-of-enum-past-AT_N", s.empty = (mf_empty)(MF_EMPTY_AT_N + 1));
+     /* Q-R7-2: AT_N is refused on ADVANCE (it has no miss), as MISS is */
+     CASE("ADVANCE-empty-AT_N",      (s.op = MF_OP_SKIP, s.form = MF_FORM_STMT, s.handoff = MF_H_ADVANCE,
+-                                     s.empty = MF_EMPTY_AT_N));
++                                     s.walker = MF_WK_DFA_EDGE, s.empty = MF_EMPTY_AT_N));
++    /* R-54 U1 (MF_SITE_ABI 32): THE WALKER KIND's refusals, one case each */
+     {
++        static const uint8_t full[32] = { [0 ... 31] = 0xFF };
++#define ADV_ (s.op = MF_OP_SKIP, s.form = MF_FORM_STMT, s.handoff = MF_H_ADVANCE, s.empty = MF_EMPTY_NOP, \
++              h.more = "c < n", h.peek = "s[c]", h.step = "c++", h.cursor = "c")
++        CASE("walker: ADVANCE-unstated",    (ADV_, s.walker = MF_WK_UNSTATED));
++        CASE("walker: non-ADVANCE-stated",  s.walker = MF_WK_DFA_EDGE);
++        CASE("walker: out-of-enum",         (ADV_, s.walker = MF_WK__COUNT));
++        CASE("walker: DFA_STAY-nterm-2",    (ADV_, s.walker = MF_WK_DFA_STAY, s.pred.nterm = 2,
++                                             s.pred.term[1] = s.pred.term[0], s.pred.term[1].offset = 1,
++                                             s.pred.term[0].need = MF_REQUIRED, s.pred.term[1].need = MF_REQUIRED,
++                                             memcpy(s.pred.term[0].set, full, 32), memcpy(s.pred.term[1].set, full, 32)));
++        CASE("walker: DFA_STAY-span-finite",(ADV_, s.walker = MF_WK_DFA_STAY, s.span_hi = 16,
++                                             memcpy(s.pred.term[0].set, full, 32)));
++        CASE("walker: DFA_STAY-count",      (ADV_, s.walker = MF_WK_DFA_STAY, s.count_by_caller = 1,
++                                             h.count = "k", memcpy(s.pred.term[0].set, full, 32)));
++        /* the STEP-define refusal (slot STAY's S-step): DFA_STAY below 192 */
++        CASE("walker: DFA_STAY-191-step-define", (ADV_, s.walker = MF_WK_DFA_STAY,
++                                             memset(s.pred.term[0].set, 0, 32),
++                                             memset(s.pred.term[0].set, 0xFF, 23), s.pred.term[0].set[23] = 0x7F));
++        CASE("walker: DFA_STAY-1-step-define", (ADV_, s.walker = MF_WK_DFA_STAY));
++        /* slot STAY's admission against its reference (count >= 192 on
++           DFA_STAY) at 191/192/193: the ask's `exists` */
++        for (int cnt = 191; cnt <= 193; cnt++) {
++            mf_site s = s0; mf_hooks h;
++            memset(&h, 0, sizeof h);
++            h.indent = "    ";
++            ADV_;
++            s.walker = MF_WK_DFA_STAY;
++            memset(s.pred.term[0].set, 0, 32);
++            for (int b = 0; b < cnt; b++) s.pred.term[0].set[b >> 3] |= (uint8_t)(1u << (b & 7));
++            mf_art *art = g2_art_begin(&g_arena, "g2k", 0, NULL, NULL);
++            mf_class cls;
++            mf_rows rows = { 0 };
++            int rc = mf_ask(art, G2W(&s), &h, &cls, &rows);
++            int want = cnt >= 192;
++            api_result(!rc && cls.exists == want, "slot STAY admission at %d bytes: rc=%d exists=%d "
++                       "(reference: %d)", cnt, rc, rc ? -1 : (int)cls.exists, want);
++        }
++#undef ADV_
++    }
++    {
+         static mf_pred two[2];
+         two[0] = s0.pred;
+         two[1] = s0.pred;
+@@ -2406,10 +2460,13 @@
+     NCASE("named: no-search-start-hook",    "lo",      h.lo = NULL);
+     /* ADVANCE requires more, peek and step (Q-G2-14) */
+     NCASE("named: ADVANCE-without-more",    "more",    (s.op = MF_OP_SKIP, s.form = MF_FORM_STMT, s.handoff = MF_H_ADVANCE,
++                                                        s.walker = MF_WK_DFA_EDGE,
+                                                         s.empty = MF_EMPTY_NOP, h.more = NULL));
+     NCASE("named: ADVANCE-without-peek",    "peek",    (s.op = MF_OP_SKIP, s.form = MF_FORM_STMT, s.handoff = MF_H_ADVANCE,
++                                                        s.walker = MF_WK_DFA_EDGE,
+                                                         s.empty = MF_EMPTY_NOP, h.peek = NULL));
+     NCASE("named: ADVANCE-without-step",    "step",    (s.op = MF_OP_SKIP, s.form = MF_FORM_STMT, s.handoff = MF_H_ADVANCE,
++                                                        s.walker = MF_WK_DFA_EDGE,
+                                                         s.empty = MF_EMPTY_NOP, h.step = NULL));
+     /* the shapes §R4.7.1 item 3 lists as refused, G2 had no case for
+      * (memfnfix report: "UNTESTED by G2") */
+@@ -3927,6 +3984,7 @@
+         { mf_site s = f0; mf_hooks h = fh; s.form = MF_FORM_STMT; s.handoff = MF_H_ON_MISS; s.fold_kind = MF_FOLD_ASCII;
+           mm_refuse("fold_kind ASCII on FIND/STMT/ON_MISS", &s, &h, "fold_kind", NULL); }
+         { mf_site s = f0; mf_hooks h = fh; s.op = MF_OP_SKIP; s.form = MF_FORM_STMT; s.handoff = MF_H_ADVANCE; s.empty = MF_EMPTY_NOP;
++          s.walker = MF_WK_DFA_EDGE;
+           h.cursor = "cur"; h.more = "cur < n"; h.peek = "s[cur]"; h.step = "cur++;"; s.fold_kind = MF_FOLD_ASCII;
+           mm_refuse("fold_kind ASCII on SKIP/STMT/ADVANCE", &s, &h, "fold_kind", NULL); }
+         /* a REF term in every other op (header: MISMATCH only) */
+@@ -4270,6 +4328,7 @@
+     s->form = MF_FORM_STMT;
+     s->op = MF_OP_SKIP;
+     s->handoff = MF_H_ADVANCE;
++    s->walker = W == 1 ? MF_WK_DFA_EDGE : MF_WK_VM_SPAN;     /* MF_SITE_ABI 32 */
+     s->empty = MF_EMPTY_NOP;
+     s->span_hi = MF_SPAN_UNBOUNDED;
+     s->policy = 0;
+diff -ruN -x build -x *.o base/src/core/internal.h u1proto/src/core/internal.h
+--- base/src/core/internal.h	2026-12-20 14:25:28
++++ u1proto/src/core/internal.h	2026-12-20 14:32:30
+@@ -3441,6 +3441,23 @@
+     return st->scan_span != 0 && (st->scan_set[cls >> 3] >> (cls & 7) & 1);
+ }
+ 
++/* Is state `self`'s (row `d`'s) edge on byte class `cls` a PURE STAY (the
++ * step leaves the machine in `self` itself)? The tree's one spelling of the
++ * question ([FLIP-LOSSES] RM-5, register row 52; R-54 U1's ride-along): the
++ * emitter's stay set, its per-class stay count and `cand_from_escapes`, and
++ * src/opt/scanedge.c's self-loop tests all read it. An edge INTO some other
++ * named state (a seed, `s0`, a scan target) is a different question and does
++ * not route here. It takes the state and its index rather than the `Dfa`
++ * (defined below this point). */
++static inline bool pcrec_dstate_stays(const DState *d, int self, int cls)
++{
++#ifdef PROTO_PLANT_RIDEALONG_NE
++    return d->tr[cls] != self;          /* the plant: `!=` */
++#else
++    return d->tr[cls] == self;
++#endif
++}
++
+ /* [OPT-5] `PCREC_MAX_SCAN_EDGES` — how many scan edges one machine may carry
+  * — is NOT declared here. It is a `limits.def` row (home INTERNAL_H, D90),
+  * generated by the X-macro include above, exactly as `PCREC_OFSK_MAX_SET`'s
+diff -ruN -x build -x *.o base/src/gen/emit_dfa.c u1proto/src/gen/emit_dfa.c
+--- base/src/gen/emit_dfa.c	2026-12-20 14:25:28
++++ u1proto/src/gen/emit_dfa.c	2026-12-20 14:35:22
+@@ -4865,9 +4865,6 @@
+     cs->one_member = cs->usable && cs->count == 1;
+ }
+ 
+-/* the pure-stay primitive, defined beside `stay_set` (its home) */
+-static bool dfa_edge_stays(const Dfa *d, int st, int cl);
+-
+ /* ENG_UNANCH's caller: the bytes on which the start state does not stay put —
+  * i.e. the bytes that ADVANCE the pattern. A run of bytes outside this set
+  * leaves the machine parked in `st`, so the scan may jump over it. */
+@@ -4875,7 +4872,7 @@
+ {
+     uint8_t set[256];
+     for (int b = 0; b < 256; b++)
+-        set[b] = (uint8_t)!dfa_edge_stays(d, st, d->clsmap[b]);
++        set[b] = (uint8_t)!pcrec_dstate_stays(&d->st[st], st, d->clsmap[b]);
+     cand_derive(cs, set, 0);
+ }
+ 
+@@ -5519,110 +5516,13 @@
+ 
+ /* ---- ENG_UNANCH: table-driven forward + reverse (D7) ---- */
+ 
+-/* M2.1 self-loop skip: pick up to 4 states (excluding `exclude`) that stay
+- * put on >= 192 of 256 bytes — their scan degenerates to a SIMD-friendly
+- * skip loop. Motivated by compare case h (`.*=.*`): the post-'=' state
+- * self-loops on everything but '\n' in both machines.
+- *
+- * M2.10 tried replacing this absolute byte count with a fraction of the
+- * state's LIVE bytes, so that narrow-alphabet patterns like `[01]*1[01]{8}`
+- * (2 live bytes, 100% stay) would qualify — R2-A5 had described that case as
+- * having "no skip-eligible states". The reasoning was sound and the result
+- * was a REGRESSION: it gives case (f) one reverse skip table and measures
+- * 158.6/159.1 -> 118.7 MB/s on the compare harness and 159.1/157.5 ->
+- * 115.9/115.8 MB/s on bdriver, spreads 1.01-1.02x, i.e. ~27% slower on the
+- * exact case it was meant to fix. Reverted; see D13 and the 2026-08-09
+- * journal entry. Do not re-attempt without measuring the REVERSE machine
+- * specifically — the suspicion is that a backward byte-at-a-time skip loop
+- * loses to the reverse table walk, but that is untested. */
+-static int pick_skip_states(const Dfa *d, int exclude, int out[4])
+-{
+-    int cls_size[256] = {0};
+-    for (int b = 0; b < 256; b++) cls_size[d->clsmap[b]]++;
+-    int nout = 0;
+-    for (int pass = 0; pass < 4; pass++) {
+-        int best = -1, bestcnt = 191;
+-        for (int i = 0; i < d->n; i++) {
+-            if (i == exclude) continue;
+-            /* [M6.2 wave B] A STATE WHOSE ACCEPT DEPENDS ON THE NEXT BYTE IS
+-             * NOT SKIP-ELIGIBLE, and this is the D11-rule-1 hazard §3.6.1
+-             * describes, resolved by declining rather than by intersecting.
+-             *
+-             * A skip advances without consulting accept flags and records
+-             * only its LANDING position. That is sound while the accept bit
+-             * is constant across the run — which the pre-wave scalar accept
+-             * made true unconditionally, and a class-indexed one does not.
+-             * The concrete loss: a forward skip whose run's bytes all accept
+-             * landing on a byte whose class does not, with `last` wanting the
+-             * LARGEST accepting position, throws away every position it just
+-             * passed.
+-             *
+-             * §3.6.1 argues from §3.5 that `\b` cannot reach this, on the
+-             * ground that a skip set is a union of classes and therefore
+-             * pins next-is-word across the run. THE SECOND HALF DOES NOT
+-             * FOLLOW: a union of classes may perfectly well contain both word
+-             * and non-word classes (a state that stays put on both `a` and
+-             * ` ` has exactly such a stay set). So the argument is not
+-             * available and this declines instead. Declining is always safe
+-             * and costs nothing on any pattern without a next-byte-sensitive
+-             * accept — i.e. nothing in the pre-wave corpus, where this test
+-             * is false at every state. */
+-            if (state_acc_varies(d, &d->st[i])) continue;
+-            /* [OPT-5] A STATE CARRYING A SCAN EDGE IS NOT SKIP-ELIGIBLE, and
+-             * this is a structural exclusion rather than a preference: the
+-             * scan edge's own soundness argument (src/opt/scanedge.c's
+-             * header) is that nothing between it and the step advances the
+-             * position, and a stay skip at the same state fires BEFORE it and
+-             * does exactly that. Its interior states are gone by then, so the
+-             * step that followed such a skip would read a table cell the pass
+-             * killed. Costs nothing on any machine without a scan edge, which
+-             * is every machine in the pre-[OPT-5] corpus.
+-             *
+-             * IT READS THE ANNOTATION AND NOT AXIS H, which is the honest
+-             * question rather than a shortcut past the selection: what this
+-             * exclusion needs to know is whether the PASS left a run's
+-             * interior deleted here, and this function has no `Ctx` to ask
+-             * an axis through. The two agree in both directions anyway —
+-             * under `-fno-scan-edge` the pass writes no annotation, so
+-             * neither the axis nor this test can be true. */
+-            if (d->st[i].scan_span != 0) continue;
+-            bool taken = false;
+-            for (int k = 0; k < nout; k++)
+-                if (out[k] == i) taken = true;
+-            if (taken) continue;
+-            int stay = 0;
+-            for (int cl = 0; cl < d->ncls; cl++)
+-                if (dfa_edge_stays(d, i, cl)) stay += cls_size[cl];
+-            if (stay > bestcnt) { bestcnt = stay; best = i; }
+-        }
+-        if (best < 0) break;
+-        out[nout++] = best;
+-    }
+-    return nout;
+-}
+-
+-/* Is state `st`'s edge on class `cl` a PURE STAY (the step leaves the machine
+- * in `st` itself)? The emitter's one spelling of the question ([FLIP-LOSSES]
+- * RM-5): the stay set below, `pick_skip_states`' per-class count and
+- * `cand_from_escapes` (its complement, the exit set) all read it. Not the
+- * only one in the tree: src/opt/scanedge.c still asks it three more times
+- * through locals (`nx == s`, `t == p`, `t == s` after a `tr[]` load; it
+- * cannot call this `static`); the plan routes them through a shared inline
+- * (architecture.md part 3, register row 52). An edge INTO some other named
+- * state (a seed, `s0`, a scan target) is a different question and does not
+- * route here. */
+-static bool dfa_edge_stays(const Dfa *d, int st, int cl)
+-{
+-    return d->st[st].tr[cl] == st;
+-}
+-
+ /* The STAY set of state `idx` (1 for every byte whose step leaves the machine
+  * in that state): the table below and the STAY site's term read this one
+  * derivation. */
+ static void stay_set(const Dfa *d, int idx, uint8_t stay[256])
+ {
+     for (int b = 0; b < 256; b++)
+-        stay[b] = (uint8_t)dfa_edge_stays(d, idx, d->clsmap[b]);
++        stay[b] = (uint8_t)pcrec_dstate_stays(&d->st[idx], idx, d->clsmap[b]);
+ }
+ 
+ /* The 256-byte STAY set for state `idx`: 1 for every byte that leaves the
+@@ -6366,6 +6266,16 @@
+     int            holdback;   /* the D11 bound the builder stated (`PcrecFind.holdback`) */
+ };
+ 
++/* THE STAY SKIP CAP (R-54 U1; D211 DIS-3: pcrec's, as its own dispatch
++ * cost). UNMEASURED: M2.1's four, kept byte-identical; the cap prices pcrec's
++ * dispatch frame (each chosen state is a compare arm in `emit_scan_loop`'s
++ * loop), D211 DIS-3; revisit on a census showing a machine with more than 4
++ * kit-accepted states. Its three readers are in this file (`DfaForm.skip`,
++ * `pick_skip_states`' `out[]` and its stop); its cited allowlist entry is
++ * tests/registry/limits_check.sh's LIMIT_ALLOWLIST (not a `limits.def` row:
++ * the cap is not caller-visible). */
++#define PCREC_STAY_SKIP_CAP 4
++
+ /* ONE MACHINE'S FORM. Everything an emitter below is allowed to read. */
+ struct DfaForm {
+     /* [OPT-K] the Ctx, originally for `pcrec_ctx_fail` alone. Two arms of the
+@@ -6411,7 +6321,7 @@
+     bool           viewsel;        /* the position-view indirection exists */
+     const char    *src;            /* the state the accept and the step read:
+                                     * `statev`, or `viewv` under `viewsel` */
+-    int            nskip, skip[4];
++    int            nskip, skip[PCREC_STAY_SKIP_CAP];
+     /* [OPT-5] The states carrying a SCAN EDGE, read straight off
+      * `DState.scan_span` — src/opt/scanedge.c chose them and this is a walk
+      * for them, never a second selection. The array is sized by the same
+@@ -10560,27 +10470,207 @@
+ 
+ /* ---- AXIS F: the two directions ----------------------------------------- */
+ 
++/* The STAY site's member for state `K`: pcrec's own stay-table read. */
++static const char *stay_member(const DfaForm *f, int K)
++{
++    return dfa_fragf(f->cx, "%s_%s_stay%d[%s]", f->p, f->dir->c.name, K, f->dir->peek);
++}
++
+ /* [MEMFN] R4h (M3): the STAY skip for state `K` as an in-loop ADVANCE site of
+  * DELEG_SITES row STAY (integration.md §15.7): the stay set, the direction's
+- * peek, step and cursor, and `more`, the run's bound, which is the caller's
+- * (under a view the forward run stops at n-1). The member is pcrec's own
+- * stay-table read. The kit writes the `while`; the entry guard, the accept
+- * store and the closing brace stay the caller's. */
+-static PcrecAdvance stay_advance(const DfaForm *f, int K, const char *more)
++ * peek, step and cursor, and `more`, the run's bound (R-54 U1: derived HERE,
++ * once, so the ask and the define read one derivation: forward
++ * `scan_position < subject_length`, or `+ 1 <` under a view, where the run
++ * stops at n-1; reverse the form's `scan_more`). The member is pcrec's own
++ * stay-table read, written into `member[0]`; the stay set into `set` (both
++ * the caller's storage, so one site can be re-pointed per state: the ask).
++ * The walker is DFA_STAY (MF_SITE_ABI 32). The kit writes the `while`; the
++ * entry guard, the accept store and the closing brace stay the caller's. */
++static PcrecAdvance stay_advance_in(const DfaForm *f, int K, uint8_t *set,
++                                    const char **member)
+ {
+-    uint8_t *set = pcrec_arena_alloc(&f->cx->arena, 256);
+     stay_set(f->d, K, set);
+-    const char **member = pcrec_arena_alloc(&f->cx->arena, sizeof *member);
+-    member[0] = dfa_fragf(f->cx, "%s_%s_stay%d[%s]", f->p, f->dir->c.name, K,
+-                          f->dir->peek);
++    member[0] = stay_member(f, K);
++    const char *more = f->dir->reverse ? f->scan_more
++                     : dfa_fragf(f->cx, "scan_position %s subject_length",
++                                 f->views ? "+ 1 <" : "<");
+     return (PcrecAdvance){
+         .stride = 1, .member = member,
+         .set = set, .reverse = f->dir->reverse, .more = more,
+         .peek = f->dir->peek, .step = f->dir->advance, .cursor = f->dir->posv,
+         .span = MF_SPAN_UNBOUNDED,
+-        .indent = dfa_fragf(f->cx, "%s    ", f->dir->bind) };
++        .indent = dfa_fragf(f->cx, "%s    ", f->dir->bind), .walker = MF_WK_DFA_STAY };
+ }
+ 
++static PcrecAdvance stay_advance(const DfaForm *f, int K)
++{
++    uint8_t *set = pcrec_arena_alloc(&f->cx->arena, 256);
++    const char **member = pcrec_arena_alloc(&f->cx->arena, sizeof *member);
++    return stay_advance_in(f, K, set, member);
++}
++
++/* M2.1 self-loop skip, DELEGATED (R-54 U1, spans_design rev 3 "The ask,
++ * pcrec's side"): which states of the machine carry a stay skip. pcrec
++ * keeps the three soundness declines below and its own ORDER (stay count
++ * descending, index ascending, over the eligible states with a non-empty
++ * stay set); the ADMISSION is the memfn kit's (slot STAY, asked through
++ * `mf_ask`: its row S192 admits a state staying put on >= 192 of 256 bytes,
++ * M2.1's threshold, motivated by compare case h (`.*=.*`)). pcrec asks in
++ * that order and stops when PCREC_STAY_SKIP_CAP states are admitted; the
++ * chosen list is the admitted states in ask order. ONE reusable site per
++ * machine: built once, its term and member re-pointed per state.
++ *
++ * M2.10 tried replacing this absolute byte count with a fraction of the
++ * state's LIVE bytes, so that narrow-alphabet patterns like `[01]*1[01]{8}`
++ * (2 live bytes, 100% stay) would qualify — R2-A5 had described that case as
++ * having "no skip-eligible states". The reasoning was sound and the result
++ * was a REGRESSION: it gives case (f) one reverse skip table and measures
++ * 158.6/159.1 -> 118.7 MB/s on the compare harness and 159.1/157.5 ->
++ * 115.9/115.8 MB/s on bdriver, spreads 1.01-1.02x, i.e. ~27% slower on the
++ * exact case it was meant to fix. Reverted; see D13 and the 2026-08-09
++ * journal entry. Do not re-attempt without measuring the REVERSE machine
++ * specifically — the suspicion is that a backward byte-at-a-time skip loop
++ * loses to the reverse table walk, but that is untested. */
++typedef struct { int st, cnt; } StayCand;
++
++#ifdef PROTO_PLANT_CAP_STOP_EARLY
++#define PROTO_CAP_ADJ - 1           /* the plant: the stop one early */
++#else
++#define PROTO_CAP_ADJ
++#endif
++
++static int stay_cand_order(const void *x, const void *y)
++{
++    const StayCand *a = x, *b = y;
++    if (a->cnt != b->cnt) return a->cnt > b->cnt ? -1 : 1;
++#ifdef PROTO_PLANT_SORT_TIE_FLIPPED
++    return (a->st < b->st) - (a->st > b->st);   /* the plant: index desc */
++#else
++    return (a->st > b->st) - (a->st < b->st);
++#endif
++}
++
++static int pick_skip_states(const DfaForm *f, int exclude, int out[PCREC_STAY_SKIP_CAP])
++{
++    const Dfa *d = f->d;
++    int cls_size[256] = {0};
++    for (int b = 0; b < 256; b++) cls_size[d->clsmap[b]]++;
++    StayCand *cand = pcrec_arena_alloc(&f->cx->arena, (size_t)(d->n > 0 ? d->n : 1) * sizeof *cand);
++    int ncand = 0;
++#ifdef PCREC_CAND_TRACE
++    /* MFSTAY: the declines, per state (the trace build's exact counts) */
++#define MFSTAY_DECLINE(why) \
++    fprintf(stderr, "MFSTAY machine=%s direction=%s state=%d stay_count=- decline=%s\n", \
++            f->dir->c.name, f->dir->reverse ? "rev" : "fwd", i, why)
++#else
++#define MFSTAY_DECLINE(why) ((void)0)
++#endif
++    for (int i = 0; i < d->n; i++) {
++        if (i == exclude) { MFSTAY_DECLINE("prefilter-s0"); continue; }
++        /* [M6.2 wave B] A STATE WHOSE ACCEPT DEPENDS ON THE NEXT BYTE IS
++         * NOT SKIP-ELIGIBLE, and this is the D11-rule-1 hazard §3.6.1
++         * describes, resolved by declining rather than by intersecting.
++         *
++         * A skip advances without consulting accept flags and records
++         * only its LANDING position. That is sound while the accept bit
++         * is constant across the run — which the pre-wave scalar accept
++         * made true unconditionally, and a class-indexed one does not.
++         * The concrete loss: a forward skip whose run's bytes all accept
++         * landing on a byte whose class does not, with `last` wanting the
++         * LARGEST accepting position, throws away every position it just
++         * passed.
++         *
++         * §3.6.1 argues from §3.5 that `\b` cannot reach this, on the
++         * ground that a skip set is a union of classes and therefore
++         * pins next-is-word across the run. THE SECOND HALF DOES NOT
++         * FOLLOW: a union of classes may perfectly well contain both word
++         * and non-word classes (a state that stays put on both `a` and
++         * ` ` has exactly such a stay set). So the argument is not
++         * available and this declines instead. Declining is always safe
++         * and costs nothing on any pattern without a next-byte-sensitive
++         * accept — i.e. nothing in the pre-wave corpus, where this test
++         * is false at every state. */
++        if (state_acc_varies(d, &d->st[i])) { MFSTAY_DECLINE("accept-varies"); continue; }
++        /* [OPT-5] A STATE CARRYING A SCAN EDGE IS NOT SKIP-ELIGIBLE, and
++         * this is a structural exclusion rather than a preference: the
++         * scan edge's own soundness argument (src/opt/scanedge.c's
++         * header) is that nothing between it and the step advances the
++         * position, and a stay skip at the same state fires BEFORE it and
++         * does exactly that. Its interior states are gone by then, so the
++         * step that followed such a skip would read a table cell the pass
++         * killed. Costs nothing on any machine without a scan edge, which
++         * is every machine in the pre-[OPT-5] corpus.
++         *
++         * IT READS THE ANNOTATION AND NOT AXIS H, which is the honest
++         * question rather than a shortcut past the selection: what this
++         * exclusion needs to know is whether the PASS left a run's
++         * interior deleted here, and this function has no `Ctx` to ask
++         * an axis through. The two agree in both directions anyway —
++         * under `-fno-scan-edge` the pass writes no annotation, so
++         * neither the axis nor this test can be true. */
++        if (d->st[i].scan_span != 0) { MFSTAY_DECLINE("scan-edge"); continue; }
++        int stay = 0;
++        for (int cl = 0; cl < d->ncls; cl++)
++            if (pcrec_dstate_stays(&d->st[i], i, cl)) stay += cls_size[cl];
++        if (stay == 0) { MFSTAY_DECLINE("empty"); continue; }
++        cand[ncand++] = (StayCand){ i, stay };
++    }
++#undef MFSTAY_DECLINE
++    if (ncand == 0) return 0;
++    qsort(cand, (size_t)ncand, sizeof *cand, stay_cand_order);
++    /* ONE site and ONE `mf_rows` per machine, re-pointed per state (its term
++       rewritten, its member re-pointed): the arena grows by the member text
++       per ask. pcrec asks IN ORDER and stops when PCREC_STAY_SKIP_CAP states
++       are accepted (the trace build asks every eligible state: no artifact
++       byte depends on it, so its counts are exact) */
++    uint8_t *set = pcrec_arena_alloc(&f->cx->arena, 256);
++    const char **member = pcrec_arena_alloc(&f->cx->arena, sizeof *member);
++    PcrecAdvance sa = stay_advance_in(f, cand[0].st, set, member);
++    mf_hooks h;
++    mf_site *site = pcrec_memfn_advance_site(f->cx, DELEG_STAY, &sa, &h);
++    mf_art *art = pcrec_memfn_art(f->cx);
++    mf_rows *rows = pcrec_memfn_rows(f->cx, site, PCREC_ROWS_PROOF);
++    int nout = 0;
++    for (int k = 0; k < ncand; k++) {
++#ifndef PCREC_CAND_TRACE
++        if (nout >= (PCREC_STAY_SKIP_CAP PROTO_CAP_ADJ)) break;
++#endif
++        int K = cand[k].st;
++        if (k > 0) {
++            stay_set(d, K, set);
++            member[0] = stay_member(f, K);
++            pcrec_memfn_term_set(&site->pred.term[0], 0, set, 0, MF_REQUIRED);
++        }
++        mf_class cls;
++        int rc = mf_ask(art, site, &h, &cls, rows);
++#ifdef PROTO_PLANT_RC_M1_AS_STEP
++        if (rc) { rc = 0; cls.exists = 0; }  /* the plant: rc -1 read as step */
++#endif
++        if (rc)
++            pcrec_ctx_fail(f->cx, 0, "internal error: the memfn kit refuses the stay "
++                           "skip's admission ask for state %d of the %s machine "
++                           "(src/gen/emit_dfa.c, pick_skip_states)", K, f->dir->c.name);
++#ifdef PROTO_PLANT_EXISTS_INVERTED
++        int skip = !cls.exists;             /* the plant: `exists` inverted */
++#else
++        int skip = cls.exists != 0;
++#endif
++        int chosen = skip && nout < (PCREC_STAY_SKIP_CAP PROTO_CAP_ADJ);
++#ifdef PCREC_CAND_TRACE
++        fprintf(stderr, "MFSTAY machine=%s direction=%s state=%d stay_count=%d verdict=%s "
++                "row=? chosen=%d order=%d\n", f->dir->c.name,
++                f->dir->reverse ? "rev" : "fwd", K, cand[k].cnt, skip ? "skip" : "step",
++                chosen, k);
++#endif
++        if (chosen) out[nout++] = K;
++    }
++#ifdef PCREC_CAND_TRACE
++    fprintf(stderr, "MFSTAY machine=%s direction=%s cap=%d accepted=%d\n", f->dir->c.name,
++            f->dir->reverse ? "rev" : "fwd", PCREC_STAY_SKIP_CAP, nout);
++#endif
++    return nout;
++}
++
+ /* AXIS F, forward: the in-loop STAY skip for state `K` — while the token is
+  * `K`, run past every byte the stay table says keeps it there. `kw` is `if`
+  * or `else if`, so a machine's skips chain. The table is named from the
+@@ -10602,8 +10692,7 @@
+      * `dir->c.name`), so a hardcoded "forward" here emitted a reference to a
+      * table that does not exist in that function. Byte-for-byte unchanged on
+      * the forward machine, whose `c.name` IS "forward". */
+-    PcrecAdvance sa = stay_advance(f, K, dfa_fragf(f->cx, "scan_position %s subject_length",
+-                                                   f->views ? "+ 1 <" : "<"));
++    PcrecAdvance sa = stay_advance(f, K);
+     mf_hooks h;
+     mf_site *s = pcrec_memfn_advance_site(f->cx, DELEG_STAY, &sa, &h);
+     pcrec_memfn_emit(f->cx, DELEG_STAY, s, &h, c);
+@@ -10632,7 +10721,7 @@
+      * but the reverse machine reaches this emitter today, so the text is
+      * unchanged; spelling it from `dir->c.name` is what stops the next
+      * direction re-learning [ENG-ABS]'s lesson. */
+-    PcrecAdvance sa = stay_advance(f, K, f->scan_more);
++    PcrecAdvance sa = stay_advance(f, K);
+     mf_hooks h;
+     mf_site *s = pcrec_memfn_advance_site(f->cx, DELEG_STAY, &sa, &h);
+     pcrec_memfn_emit(f->cx, DELEG_STAY, s, &h, c);
+@@ -14386,7 +14475,7 @@
+         .peek = f->dir->peek, .step = f->dir->advance, .cursor = f->dir->posv,
+         .count = span < 0 ? NULL : "scan_run_length", .count_start = 1,
+         .span = span < 0 ? MF_SPAN_UNBOUNDED : (uint64_t)span,
+-        .indent = dfa_fragf(f->cx, "%s    ", f->dir->bind) };
++        .indent = dfa_fragf(f->cx, "%s    ", f->dir->bind), .walker = MF_WK_DFA_EDGE };
+ }
+ 
+ /* Emits the [OPT-5] scan edge for chain head `head`: a bounded-count loop
+@@ -14625,8 +14714,12 @@
+     /* The SEARCH scan never skips out of its own start state — the prefilter
+      * owns that position. The reverse machine and [ENG-ABS]'s anchored
+      * MATCH-HERE machine have no prefilter, so nothing owns theirs. */
+-    f->nskip   = pick_skip_states(d, dir->prefilter_owns_start ? d->s0 : -1,
++#ifdef PROTO_PLANT_NO_PREFILTER_DECLINE
++    f->nskip   = pick_skip_states(f, -1, f->skip);  /* the plant: s0 eligible */
++#else
++    f->nskip   = pick_skip_states(f, dir->prefilter_owns_start ? d->s0 : -1,
+                                   f->skip);
++#endif
+     /* [OPT-5] and the scan edges, which are a READ rather than a selection:
+      * src/opt/scanedge.c annotated the machine, and a second choice here is
+      * exactly the two-derivations-of-one-fact this file keeps a rule against.
+diff -ruN -x build -x *.o base/src/gen/emit_vm.c u1proto/src/gen/emit_vm.c
+--- base/src/gen/emit_vm.c	2026-12-20 14:25:28
++++ u1proto/src/gen/emit_vm.c	2026-12-20 14:30:04
+@@ -4960,7 +4960,7 @@
+         .step = vm_rolef(v, "%s += %d", cur, stride), .cursor = cur,
+         .count = cap >= 0 ? "it_" : NULL, .count_start = 0,
+         .span = cap >= 0 ? (uint64_t)cap : MF_SPAN_UNBOUNDED,
+-        .indent = "        " };
++        .indent = "        ", .walker = MF_WK_VM_SPAN };
+ }
+ 
+ /* Emits the bounded span-scan block that advances the cursor forward in fixed strides for as long as every position's class test holds.
+diff -ruN -x build -x *.o base/src/gen/memfn_sites.c u1proto/src/gen/memfn_sites.c
+--- base/src/gen/memfn_sites.c	2026-12-20 14:25:28
++++ u1proto/src/gen/memfn_sites.c	2026-12-20 14:30:04
+@@ -1083,6 +1083,7 @@
+     s->use = MF_USE_POSITION;
+     s->span_hi = a->span;
+     s->count_by_caller = a->count != NULL;
++    s->walker = a->walker;
+     s->pred.nterm = (uint8_t)a->stride;
+     s->pred.need = MF_REQUIRED;
+     for (int i = 0; i < a->stride; i++)
+diff -ruN -x build -x *.o base/src/gen/memfn_sites.h u1proto/src/gen/memfn_sites.h
+--- base/src/gen/memfn_sites.h	2026-12-20 14:25:28
++++ u1proto/src/gen/memfn_sites.h	2026-12-20 14:30:04
+@@ -386,6 +386,8 @@
+     long               count_start;
+     uint64_t           span;
+     const char        *indent;
++    uint8_t            walker;   /* mf_walker (MF_SITE_ABI 32): STATED by
++                                  * every builder (0 is refused)          */
+ } PcrecAdvance;
+ /* The site and hooks for ADVANCE `a` under DELEG_SITES row `id`: STMT /
+  * SKIP / ADVANCE over `a->stride` SET terms, term i at offset i (one at 0
+diff -ruN -x build -x *.o base/src/opt/scanedge.c u1proto/src/opt/scanedge.c
+--- base/src/opt/scanedge.c	2026-12-20 14:25:28
++++ u1proto/src/opt/scanedge.c	2026-12-20 14:32:30
+@@ -456,7 +456,7 @@
+     for (int p = 0; p < d->n; p++) {
+         if (!ok[p]) continue;
+         int t = d->st[p].tr[cls];
+-        if (t < 0 || t >= d->n || t == p) continue;
++        if (t < 0 || t >= d->n || pcrec_dstate_stays(&d->st[p], p, cls)) continue;
+         if (same_shape(d, ok, exitv, p, t)) haspred[t] = true;
+     }
+ 
+@@ -502,7 +502,8 @@
+          * and the whole reverse walk kept one table step per byte. */
+         if (viewtgt[s]) {
+             int t = d->st[s].tr[cls];
+-            if (!trim_view_head || t < 0 || t >= d->n || t == s || indeg[t] != 1 ||
++            if (!trim_view_head || t < 0 || t >= d->n || pcrec_dstate_stays(&d->st[s], s, cls) ||
++                indeg[t] != 1 ||
+                 !same_shape(d, ok, exitv, s, t))
+                 continue;
+             s = t;
+@@ -564,7 +565,7 @@
+          * default change this lever fix may not make; checkers.md's open
+          * list carries it (`seeded-edge-fire`). */
+         if (prefilter_reseeds && seedtgt[s] && !pcrec_dfa_primed(d)) continue;
+-        int a = acc_of(d, s), nx = d->st[s].tr[cls];
++        int a = acc_of(d, s);
+ 
+         /* THE UNBOUNDED FORM: the head's class edge is its own self-loop.
+          * `*` and `+` are exactly this, and it is one state rather than a run,
+@@ -583,7 +584,7 @@
+          * ahead of the counted chains the slots are for. `[a-z]*`'s own s0
+          * self-loop is ACCEPTING and is kept: a machine whose start state
+          * accepts has no candidate-start prefilter at all. */
+-        if (nx == s) {
++        if (pcrec_dstate_stays(&d->st[s], s, cls)) {
+             if (s == d->s0 && !a) continue;
+             out[nout].head = s; out[nout].cls = cls;
+             out[nout].span = -1; out[nout].next = s;
+@@ -601,6 +602,11 @@
+         int m = 1, cur = s;
+         for (;;) {
+             int t = d->st[cur].tr[cls];
++            /* NOT `pcrec_dstate_stays` (R-54 U1, register row 52, left as
++             * written): `t == s` with `t = tr[cur][cls]` is a stay test on
++             * the first iteration only (cur == s); after it, it asks whether
++             * the chain's edge leads back INTO the head, an edge into some
++             * other named state, which is a different question */
+             if (t < 0 || t >= d->n || t == s) break;
+             if (!same_shape(d, ok, exitv, s, t)) break;
+             if (indeg[t] != 1) break;                /* an outside way in */
+diff -ruN -x build -x *.o base/tests/memfn/arm_fixtures.c u1proto/tests/memfn/arm_fixtures.c
+--- base/tests/memfn/arm_fixtures.c	2026-12-20 14:25:28
++++ u1proto/tests/memfn/arm_fixtures.c	2026-12-20 14:30:04
+@@ -802,6 +802,10 @@
+     s.pred.plan_hint = MF_NO_PRED;
+     t_set(&s.pred.term[0], 0, "0123456789", 0);
+     s.pred.term[0].need = MF_REQUIRED;
++    /* MF_SITE_ABI 32 (R-54 U1): the walker is STATED. These fixtures are the
++       scan edge's loop (its hooks, below), so DFA_EDGE; a STAY or VM fixture
++       states its own (tgt[], stride_site) */
++    s.walker = MF_WK_DFA_EDGE;
+     return s;
+ }
+ 
+@@ -918,6 +922,7 @@
+ static mf_site stride_site(const StrideFx *x)
+ {
+     mf_site s = adv_site(x->caller, x->span);
++    s.walker = MF_WK_VM_SPAN;           /* VMSTRIDE (MF_SITE_ABI 32) */
+     s.pred.nterm = (uint8_t)x->w;
+     for (unsigned i = 0; i < x->w; i++) {
+         mf_term *t = &s.pred.term[i];
+@@ -3603,49 +3608,49 @@
+        zero movers. The term's set is descriptive only: the member hook is
+        pcrec's own text and the kit pastes it opaque, parenthesized. */
+     static const struct { const char *name; int caller; uint64_t span;
+-                          const char *set_not, *set; AdvH h; AdvX x; } tgt[] = {
++                          const char *set_not, *set; AdvH h; AdvX x; uint8_t walker; } tgt[] = {
+         /* a[^x]*: STAY forward (dir_fwd_skip) */
+         { "adv-stay-fwd", 0, MF_SPAN_UNBOUNDED, "x", NULL,
+           { "scan_position < subject_length", "subject[scan_position]", "scan_position++",
+             NULL, 0 },
+-          { "rx_forward_stay1[subject[scan_position]]", "scan_position", "            " } },
++          { "rx_forward_stay1[subject[scan_position]]", "scan_position", "            " }, MF_WK_DFA_STAY },
+         /* a[^x]*: STAY reverse (dir_rev_skip; `peek` owns the -1) */
+         { "adv-stay-rev", 0, MF_SPAN_UNBOUNDED, "x", NULL,
+           { "rewind_position > search_from", "subject[rewind_position - 1]", "rewind_position--",
+             NULL, 0 },
+           { "rx_reverse_stay0[subject[rewind_position - 1]]", "rewind_position",
+-            "                " } },
++            "                " }, MF_WK_DFA_STAY },
+         /* a[^x]*x$: STAY forward with a view (`+ 1 <` in `more`) */
+         { "adv-stay-view", 0, MF_SPAN_UNBOUNDED, "x", NULL,
+           { "scan_position + 1 < subject_length", "subject[scan_position]", "scan_position++",
+             NULL, 0 },
+-          { "rx_forward_stay1[subject[scan_position]]", "scan_position", "            " } },
++          { "rx_forward_stay1[subject[scan_position]]", "scan_position", "            " }, MF_WK_DFA_STAY },
+         /* [a-z]*: EDGE unbounded (emit_scan_edge, span < 0) */
+         { "adv-edge-unbounded", 0, MF_SPAN_UNBOUNDED, NULL, "abcdefghijklmnopqrstuvwxyz",
+           { "scan_position < subject_length", "subject[scan_position]", "scan_position++",
+             NULL, 0 },
+-          { "(unsigned)(subject[scan_position] - 97) <= 25u", "scan_position", "            " } },
++          { "(unsigned)(subject[scan_position] - 97) <= 25u", "scan_position", "            " }, MF_WK_DFA_EDGE },
+         /* a[0-9]{3,20}x: EDGE bounded, forward (anchored machine), caller's counter */
+         { "adv-edge-counted-fwd", 1, 3, NULL, "0123456789",
+           { "scan_position < subject_length", "subject[scan_position]", "scan_position++",
+             "scan_run_length", 1 },
+-          { "(unsigned)(subject[scan_position] - 48) <= 9u", "scan_position", "            " } },
++          { "(unsigned)(subject[scan_position] - 48) <= 9u", "scan_position", "            " }, MF_WK_DFA_EDGE },
+         /* a[0-9]{3,20}x: EDGE bounded, reverse, caller's counter */
+         { "adv-edge-counted-rev", 1, 3, NULL, "0123456789",
+           { "rewind_position > search_from", "subject[rewind_position - 1]", "rewind_position--",
+             "scan_run_length", 1 },
+           { "(unsigned)(subject[rewind_position - 1] - 48) <= 9u", "rewind_position",
+-            "                " } },
++            "                " }, MF_WK_DFA_EDGE },
+         /* (a)[a-z]{2,9}x --engine=vm: VMSPAN with the caller's `it_` */
+         { "adv-vmspan-it", 1, 9, NULL, "abcdefghijklmnopqrstuvwxyz",
+           { "rx_span_cursor + 1 <= lim_", "subject[rx_span_cursor + 0]", "rx_span_cursor += 1",
+             "it_", 0 },
+-          { "(unsigned)(subject[rx_span_cursor + 0] - 97) <= 25u", "rx_span_cursor", "        " } },
++          { "(unsigned)(subject[rx_span_cursor + 0] - 97) <= 25u", "rx_span_cursor", "        " }, MF_WK_VM_SPAN },
+         /* a[a-z]*x --engine=vm: VMSPAN, no counter */
+         { "adv-vmspan", 0, MF_SPAN_UNBOUNDED, NULL, "abcdefghijklmnopqrstuvwxyz",
+           { "rx_span_cursor + 1 <= lim_", "subject[rx_span_cursor + 0]", "rx_span_cursor += 1",
+             NULL, 0 },
+-          { "(unsigned)(subject[rx_span_cursor + 0] - 97) <= 25u", "rx_span_cursor", "        " } },
++          { "(unsigned)(subject[rx_span_cursor + 0] - 97) <= 25u", "rx_span_cursor", "        " }, MF_WK_VM_SPAN },
+     };
+     for (size_t i = 0; i < sizeof tgt / sizeof tgt[0]; i++) {
+         s = adv_site(tgt[i].caller, tgt[i].span);
+@@ -3657,6 +3662,7 @@
+             t_set(t, 0, tgt[i].set, 0);
+         }
+         t->need = MF_REQUIRED;
++        s.walker = tgt[i].walker;
+         bad |= render_adv_x(dir, tgt[i].name, &s, tgt[i].h, &tgt[i].x);
+     }
+ 
+diff -ruN -x build -x *.o base/tests/memfn/d27_frame/d27_frame.c u1proto/tests/memfn/d27_frame/d27_frame.c
+--- base/tests/memfn/d27_frame/d27_frame.c	2026-12-20 14:25:28
++++ u1proto/tests/memfn/d27_frame/d27_frame.c	2026-12-20 14:36:06
+@@ -482,7 +482,7 @@
+         case 11: s->form = MF_FORM_FUNC; s->handoff = MF_H_ASSIGN; k->frame = 1; break;
+         case 12: s->form = MF_FORM_STMT; s->handoff = MF_H_RETURN; break;
+         case 13: s->pred.fn_ref = 0; break;
+-        case 14: s->handoff = MF_H_ADVANCE; break;
++        case 14: s->handoff = MF_H_ADVANCE; s->walker = MF_WK_DFA_EDGE; break;
+         case 15: s->op = MF_OP_ALL_PRESENT; break;
+         default: s->op = MF_OP_MISMATCH; break;
+         }
+diff -ruN -x build -x *.o base/tests/registry/limits_check.sh u1proto/tests/registry/limits_check.sh
+--- base/tests/registry/limits_check.sh	2026-12-20 14:25:28
++++ u1proto/tests/registry/limits_check.sh	2026-12-20 14:35:04
+@@ -344,6 +344,15 @@
+ #     and pf_window_of) with its argument beside it; the bounds a pattern is
+ #     measured against are the writers' own rows (PCREC_MAX_REQ_RUN_SCAN,
+ #     PCREC_PREFIX_K_MAX), never these
++#   PCREC_STAY_SKIP_CAP (src/gen/emit_dfa.c, R-54 U1) -- the stay-skip cap,
++#     D211 DIS-3 ("pcrec's, as its own dispatch cost ... ONE named constant,
++#     labelled UNMEASURED, with a cited allowlist entry (not a caller-listed
++#     `limits.def` row, whose reason [OPT-EDGE] SP-1 may delete)"): it prices
++#     pcrec's emitted dispatch frame (one compare arm per chosen state in
++#     `emit_scan_loop`), not anything a caller observes or raises, so
++#     `--list-limits` does not list it; M2.1's four kept byte-identical,
++#     revisited on a census showing a machine with more than 4 kit-accepted
++#     states
+ #   (C_MEMCHR, C_BITMAP, C_VERIFY, C_ENTER, C_MISPRED, MATERIAL_NUM and
+ #     MATERIAL_DEN, src/opt/prefix_k.c's cost model, left this list with that
+ #     file at D172 S2 commit 6: the selection is the memfn kit's, its
+@@ -588,7 +597,8 @@
+ VM_MRL_DYN_MAX
+ SELECT_MAX_ROUNDS
+ PCREC_WSTMT_POS
+-PCREC_WSTMT_REACH"
++PCREC_WSTMT_REACH
++PCREC_STAY_SKIP_CAP"
+ 
+ NONLIMIT_ALLOWLIST="PREMUL_DEAD
+ REG_SEL_ANY
