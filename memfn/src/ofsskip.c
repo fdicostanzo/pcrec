@@ -178,13 +178,6 @@ static int table_params(mf_art *art, const mf_hooks *h, const mf_pred *p,
     return 0;
 }
 
-/* The `if (...)` a candidate must pass: every term but the scanned SET, in
- * the predicate's order (pcrec sends them ascending by offset, so a reader
- * of the artifact sees the pattern's own order). A singleton set is a byte
- * compare, a wider one a probe of pcrec's table (or, with no table, the
- * kit's own exact membership test, kit_set_test: the derived run part's
- * wide positions, part_d.md §3.3), a run the kit's run compare (runcmp.c)
- * at the term's offset from the candidate. */
 /* `<subj>[<cand> + d]` (wf_at's index spelling) into the temporary `idx`:
  * the chain's ONE spelling of the byte a SET term reads. 0, or -1 after
  * kit_fail. */
@@ -218,6 +211,13 @@ static int set_at(mf_art *art, mf_sink *o, const char *subj, const char *cand, i
     return 0;
 }
 
+/* The `if (...)` a candidate must pass: every term but the scanned SET, in
+ * the predicate's order (pcrec sends them ascending by offset, so a reader
+ * of the artifact sees the pattern's own order). A singleton set is a byte
+ * compare, a wider one a probe of pcrec's table (or, with no table, the
+ * kit's own exact membership test, kit_set_test: the derived run part's
+ * wide positions, part_d.md §3.3), a run the kit's run compare (runcmp.c)
+ * at the term's offset from the candidate. */
 static int verify_chain(mf_art *art, const mf_hooks *h, const fn_in *x,
                         mf_sink *o)
 {

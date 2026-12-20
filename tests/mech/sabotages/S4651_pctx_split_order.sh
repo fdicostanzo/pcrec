@@ -11,24 +11,24 @@
 # Answer-identical; the default artifact is identical (the comment is
 # `-fcomments` prose).
 #
-# WHERE IT IS SEEN. LC-0's byte-identity gate: emit_sweep's `-fcomments` arm
-# against the branch base, and the `-fcomments` artifact of `(?<=item )done`
-# (lane lc0 measured both red on a planted build: docs/dev/lanes/lc0_report.md
-# "Plants"). NO STANDING SUITE pins the comment's position, so the row is
-# declared UNDETECTED here, measured: the harness arm compiles at the default
-# comment tier. Its standing detector is owed with LC-1b's COMMENTS-OPEN
-# RENDER (`pctx-comment-before-decide`'s order check, landctx_design.md
-# "G2 tests and sabotage rows"); re-measure this row then and flip it.
+# WHERE IT IS SEEN. memfn/tests/check_run_comment_order.sh (lane lc0fix,
+# review r255 F4), hosted by tests/memfn/run_handoff_reach.sh (arm
+# memfnreach, `make test-memfn-reach`): in the `-fcomments` artifact of
+# `(?<=item )done` and two more witnesses the NECESSARY-RUN comment must
+# precede `rx_reqrun__body`. The default tier is byte-identical on the plant
+# (the comment is `-fcomments` prose), so the identity gates at the default
+# tier and the harness arm never see it; LC-0's one-time emit_sweep
+# `-fcomments` arm did (lane lc0, docs/dev/lanes/lc0_report.md "Plants").
+# Declared UNDETECTED by lane lc0 until this net existed; flipped by lc0fix.
 SAB_ID="S4651-pctx-split-order"
 SAB_FILE="memfn/src/precheck.c"
-SAB_SUITES="harness"
-SAB_HARNESS_TARGET="tests/litscan/spanarms.rxt"
+SAB_SUITES="memfnreach"
 SAB_DESC="precheck_define renders the FUNC (ofs_fn_render) before run_comment, so the -fcomments NECESSARY-RUN comment follows the function it describes (shape (ii) of r253 PFX-1)"
-SAB_DOC_FIGURE="HAND-MEASURED by lane lc0 2026-12-19: emit_sweep -fcomments arm vs the branch base red on the planted build, the default arm green; see docs/dev/lanes/lc0_report.md \"Plants\"."
+SAB_DOC_FIGURE="HAND-MEASURED by lane lc0fix 2026-12-19: memfnreach red on the planted build (comment after rx_reqrun__body); also emit_sweep -fcomments red vs the branch base (lane lc0). Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4651."
 SAB_REACH='"$PCREC" --features all -fcomments -p rx -o - --pattern "(?<=item )done"'
 SAB_REACH_EXPECT='THE NECESSARY-RUN SEARCH: the first position >= `pos` at
 static inline size_t rx_reqrun__body(const unsigned char *subject, size_t n, size_t pos)'
-SAB_EXPECT=UNDETECTED
+SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='        if (ofs_fn_decide(art, handle, s, h, p, r->fns[i], o, &pl)) return -1;
         run_comment(h, p, i, part++ > 0,

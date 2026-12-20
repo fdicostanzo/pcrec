@@ -300,7 +300,7 @@ struct mf_art {
     uint64_t    denies;
     site_rec   *sites;          /* handle h is sites[h - 1]; 0 is no handle   */
     const char *fn_body;        /* the offset-skip BODY row the last define
-                                   chose (ofsskip.c fn_define); formhash's
+                                   chose (ofsskip.c ofs_fn_decide); formhash's
                                    RUNPART shape asserts it (R-38 Part D) */
     uint32_t    nsites, cap;
     uint32_t    includes;       /* MF_INC_* the rendered text needs           */
@@ -366,7 +366,9 @@ int kit_pres_run(const mf_site *s);
  * `start` 0, `len` the run's own length L, the core [0, L), `set` and
  * `table_ref` advanced by w. It points into the host's storage, so a caller
  * holds it as a local for the site's lifetime and hands `&view` on (no
- * arena). Every reader of the run's positions reads them here. */
+ * arena). Every reader of the run's positions reads them here, bar the
+ * composer's own validation (kit_presence_check, pres_run_check), which reads
+ * the raw statement before any accessor is sound. */
 mf_wspan kit_pres_run_span(const mf_site *s, int run);
 
 /* THE PRESENCE ENTRIES' ACCESSORS (R-55 unit LC-0, landctx_design.md rev 3.1
@@ -378,10 +380,12 @@ mf_wspan kit_pres_run_span(const mf_site *s, int run);
 #define kit_pres_head        MF_NS(kit_pres_head)
 #define kit_pres_landmark    MF_NS(kit_pres_landmark)
 /* A member entry's own term, the one at offset 0 (`term[nterm - 1]`: any
- * context terms precede it); the ONLY reader of a member's own byte. */
+ * context terms precede it); the ONLY reader of a member's own byte, bar the
+ * composer's own validation (kit_presence_check, pres_run_check). */
 const mf_term *kit_pres_member_term(const mf_pred *p);
 /* Entry `i`'s stated CONTEXT, by value: `w` positions, `set[0]` at offset
- * -w ... `set[w - 1]` at -1, `exact` bit d - 1 set iff offset -d is EXACT. A
+ * -w ... `set[w - 1]` at -1, `exact` bit d - 1 set iff offset -d is EXACT (0 until
+ * LC-1a writes `ctx_exact`: no entry states a context at LC-0). A
  * member spells it as its terms 0..w-1, the run as its span's indexes
  * 0..w-1 (`start` -w). The ONE reader of a context. Every entry the
  * composer admits states none today (w 0; kit_presence_check). */
@@ -598,11 +602,15 @@ int kit_set_test(kb *b, const uint8_t set[32], const char *byte);
  * offset k, the kit's index spelling. */
 #define wf_at MF_NS(wf_at)
 void wf_at(kb *b, const char *c, int32_t k);
-/* THE BELOW-CANDIDATE BOUND (generic.c; memfn.h THE CORE RULE, §14.7): a
- * core read d below candidate `cand` holds only if `cand` is at least d
+/* THE BELOW-CANDIDATE BOUND, the positive, stand-alone form (generic.c;
+ * THE CORE RULE is window_site.md §1.2, memfn.h; the floor is memfn.h's
+ * §14.7): a core read d below candidate `cand` holds only if `cand` is at least d
  * above the floor. Writes `cand >= d`, or `cand >= FL + d` where `fl` (the
  * floor's text) is non-NULL; a caller that names the floor marks its own
- * use of it. */
+ * use of it. The second member of the family is window_text.c's EMBEDDED
+ * spelling (`(C < d || (C >= FL + d && member))`, its own text, with the
+ * negated no-floor arm); folding generic.c's `at` into wf_at stays with
+ * Q-7's register row. */
 #define kit_back_bound MF_NS(kit_back_bound)
 void kit_back_bound(kb *b, const char *cand, unsigned d, const char *fl);
 

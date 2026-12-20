@@ -21,7 +21,10 @@ SAB_REACH_EXPECT='static inline size_t rx_ofsskip(const unsigned char *subject, 
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 # Re-aimed by lane r13 (R-13, 2026-10-09): its anchor moved with the R4e' batch 1 seam
+# Re-aimed by lane lc0fix (r255 F1, 2026-12-19): lc0 split fn_define; the plant sits in ofs_fn_render,
+# where `prefix` (a decide-half local) is out of scope; `nr` >= 1 iff a PREFIX row was chosen (fn_rungs
+# stores it as rung 0), so `!nr` is the same condition.
 # (kit_walk's per-row step / fn_rows[]'s decl column / the seam's level blocks); same intent.
 SAB_BEFORE='    for (unsigned j = nr; j-- > 0;)'
-SAB_AFTER='    if (!prefix) o->puts(o->u, "\n");   /* SABOTAGE S687 */
+SAB_AFTER='    if (!nr) o->puts(o->u, "\n");   /* SABOTAGE S687 */
     for (unsigned j = nr; j-- > 0;)'
