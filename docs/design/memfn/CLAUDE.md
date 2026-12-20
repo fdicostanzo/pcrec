@@ -50,4 +50,4 @@ Editing here: read NOTES.md first (standing rules, the full index lines, history
 - `neon_v_d27_extract.md` — the G2-N D27 blinded author's cut extract of `neon_v.md` (re-cut, never edited alone).
 - `walk_vs_v1_record.md` — the CLOSED record of the set-FIND form question (read before proposing a non-walk default).
 - `landctx_design.md` — R-55 landmark context on PRE presence entries: the kit design (rev 3.1, r254 text fixes applied).
-- `spans_design.md` — R-53 k = 1 + R-54 class-run skip / STAY seam: the kit's design (PROPOSED rev 0; units U1 RM-1 .. U7 SIMD).
+- `spans_design.md` — R-53 k = 1 + R-54 class-run skip / STAY seam: the kit's design (PROPOSED rev 1, r259 fixed; units U1 RM-1 .. U7 SIMD).
