@@ -417,3 +417,183 @@ void kit_pres_picks(const mf_art *art, const mf_site *s, const mf_pres_proof *pr
         else out->landmark = (int8_t)((1000000u - k * h) * m > 1000000u * h);
     }
 }
+
+/* ---- THE CHOICE TABLE `pc` (R-55 LC-1b) -------------------------------------
+ *
+ * landctx_design.md rev 3.1, "The landmark, the order and the decision" and
+ * "The CHOICE table `pc`": does the landmark's render check the context its
+ * entry states? A first-match table of two rows walked by kit_walk, asked
+ * ONCE per site of THE ASK POPULATION (rule P1, the asker's precondition:
+ * kit_pc_asks), at the define, at the first point where its last input is
+ * fixed (precheck.c's define for the member landmark; the FUNC's decide half
+ * for the run landmark; the define's close where the render row is not a
+ * landmark row). Its input is fixed BEFORE it: the render row (the arms
+ * walk's), the FUNC's BODY row and rungs. THE FIREWALL: no answer of it
+ * crosses up (mf_class, the picks, the links, the rendered parts' terms are
+ * all decided without it); it changes WHICH HIT the landmark keeps. The
+ * rules, each a reason PCTX names (`why`):
+ *   P2 (deny)   PC1's options.def row, `--memfn=no-pres-ctx` (the walk's
+ *               deny test, kit_walk);
+ *   P3 (render) the render row keeps the landmark: precheck_assign_byte
+ *               (part 0) or precheck_assign (the FUNC part), the two arms
+ *               (by pointer) whose use assigns the landmark's hit; anything
+ *               else, the generic row above all, renders `preds` only;
+ *   P4 (body, rung) at a run landmark, a BODY row whose candidate is its
+ *               own checked scan's (ofsskip.c's `checks_cand` flag, read by
+ *               contract: fn_body_checks) AND no rung: a SIMD rung's
+ *               helpers and fn-mfind check nothing, so every level returns
+ *               the same candidate. A member landmark has no BODY (none
+ *               passes).
+ * PC1 holds iff P2-P4 hold; PC2 always holds. No narrowing form (D212).
+ * pc1_why is P3-P4's one home: PC1's predicate is "it names no reason", and
+ * a PC2 record's `why` is the walk's deny (P2, kit_row_denied) or else it. */
+
+enum { PC_ROW_CHECK, PC_ROW_SKIP };     /* pc_rows[]'s order */
+
+typedef struct {
+    const arm           *render;    /* the render row (the site's arm) */
+    const gate_contract *body;      /* the FUNC's BODY row's, NULL: none */
+    unsigned             rungs;
+} pc_in;
+
+/* The first of P3, P4 that fails, as its PCTX `why`, or KIT_PCW_NONE. */
+static int pc1_why(const pc_in *x)
+{
+    if (x->render != &precheck_assign_byte_arm && x->render != &precheck_assign_arm)
+        return KIT_PCW_RENDER;
+    if (x->body && !fn_body_checks(x->body)) return KIT_PCW_BODY;
+    if (x->rungs) return KIT_PCW_RUNG;
+    return KIT_PCW_NONE;
+}
+
+static int pc1_holds(const void *v)
+{
+    return pc1_why(v) == KIT_PCW_NONE;
+}
+
+static int pc2_holds(const void *v)
+{
+    (void)v;
+    return 1;
+}
+
+/* The rows' contracts: the decision reads no site field beyond what the
+ * render row's own contract already declined on (THE FLOOR's one home is the
+ * render rows' `[FLD_floor] = 0` cells, P3 by construction), so each row
+ * serves every class of every field. PC1's `uses` are the hooks its member
+ * render reads at the use (landmark: s, n, lo, result); the run render reads
+ * none beyond its FUNC's. */
+#define PC_SERVES \
+    [FLD_form] = MF_ANY, [FLD_op] = MF_ANY, [FLD_handoff] = MF_ANY, \
+    [FLD_reverse] = MF_ANY, [FLD_empty] = MF_ANY, [FLD_end_back] = MF_ANY, \
+    [FLD_pred] = MF_ANY, [FLD_preds] = MF_ANY, [FLD_ret_pred] = MF_ANY, \
+    [FLD_guard_by_caller] = MF_ANY, [FLD_on_miss_leaves] = MF_ANY, \
+    [FLD_count_by_caller] = MF_ANY, [FLD_span_hi] = MF_ANY, [FLD_denies] = MF_ANY, \
+    [FLD_policy] = MF_ANY, [FLD_target] = MF_ANY, [FLD_fn_ref] = MF_ANY, \
+    [FLD_table_ref] = MF_ANY, [FLD_fold_kind] = MF_ANY, [FLD_stride] = MF_ANY, \
+    [FLD_decl_point] = MF_ANY, [FLD_body] = MF_ANY, [FLD_site_kind] = MF_ANY, \
+    [FLD_layer] = MF_ANY, [FLD_need] = MF_ANY, \
+    [FLD_s] = MF_ANY, [FLD_n] = MF_ANY, [FLD_lo] = MF_ANY, [FLD_floor] = MF_ANY, \
+    [FLD_result] = MF_ANY, [FLD_result_decl] = MF_ANY, [FLD_miss] = MF_ANY, \
+    [FLD_on_miss] = MF_ANY, [FLD_step] = MF_ANY, [FLD_more] = MF_ANY, \
+    [FLD_peek] = MF_ANY, [FLD_count] = MF_ANY, [FLD_count_start] = MF_ANY, \
+    [FLD_on_cand] = MF_ANY, [FLD_on_cand_reach] = MF_ANY, [FLD_member] = MF_ANY, \
+    [FLD_table_name] = MF_ANY, [FLD_fn_name] = MF_ANY, [FLD_note] = MF_ANY, \
+    [FLD_note_tag] = MF_ANY, [FLD_indent] = MF_ANY, [FLD_comment_tier] = MF_ANY, \
+    [FLD_ref] = MF_ANY, [FLD_reflen] = MF_ANY, [FLD_fold] = MF_ANY, \
+    [FLD_start] = MF_ANY, [FLD_moved] = MF_ANY, [FLD_cursor] = MF_ANY, \
+    [FLD_run] = MF_ANY, [FLD_run_len] = MF_ANY, [FLD_alts] = MF_ANY, \
+    [FLD_entry] = MF_ANY, [FLD_span_start] = MF_ANY, [FLD_core] = MF_ANY, \
+    [FLD_verify] = MF_ANY, [FLD_toffer] = MF_ANY, [FLD_wfloor] = MF_ANY,
+
+static const gate_use pc1_uses[] = {
+    /* precheck.c landmark: the loop reads s, n, lo and assigns result */
+    { CM(STMT), CM(ASSIGN), MF_PH_USE, FM(s) | FM(n) | FM(lo) | FM(result), GATE_ALWAYS },
+};
+
+static const gate_contract pc1_ct = {
+    "pc", "PC1", pc1_uses, sizeof pc1_uses / sizeof pc1_uses[0], { PC_SERVES }
+};
+static const gate_contract pc2_ct = { "pc", "PC2", NULL, 0, { PC_SERVES } };
+#undef PC_SERVES
+
+static const struct {
+    const gate_contract *ct;
+    int (*holds)(const void *x);
+    const char *opt;            /* options.def row, denied by `no-<opt>` */
+} pc_rows[] = {
+    [PC_ROW_CHECK] = { &pc1_ct, pc1_holds, "pres-ctx" },    /* ctx-check */
+    [PC_ROW_SKIP]  = { &pc2_ct, pc2_holds, NULL },          /* ctx-skip, the total default */
+};
+#define NPC (sizeof pc_rows / sizeof pc_rows[0])
+
+static const gate_contract *pc_ct(size_t i) { return pc_rows[i].ct; }
+static int pc_row_holds(size_t i, const void *x) { return pc_rows[i].holds(x); }
+static const char *pc_opt(size_t i) { return pc_rows[i].opt; }
+static const kit_table pc_table = { "pc", NPC, pc_ct, NULL, NULL, pc_row_holds, pc_opt };
+
+const gate_contract *pc_row_contract(size_t i)
+{
+    return i < NPC ? pc_rows[i].ct : NULL;
+}
+
+/* kit.h. THE ASK POPULATION (rule P1): a landmark entry (`ret_pred` names
+   one, kit_pres_landmark) stating a context (w >= 1). */
+int kit_pc_asks(const mf_site *s, const mf_class *cls)
+{
+    int lm = kit_pres_landmark(s, cls);
+    if (lm < 0) return 0;
+    kit_ctx c;
+    kit_pres_ctx(s, (unsigned)lm, &c);
+    return c.w >= 1;
+}
+
+/* kit.h. */
+int kit_pc_ask(mf_art *art, uint32_t handle, int lm, const struct arm *render,
+               const gate_contract *body, unsigned rungs)
+{
+    site_rec *r = &art->sites[handle - 1];
+    const mf_site *s = &r->site;
+    if (r->pc.decided)
+        return kit_fail(art, "presence: the `pc` table asked twice for one site");
+    if (lm < 0 || (unsigned)lm >= s->npspan)
+        return kit_fail(art, "presence: the `pc` table asked with no landmark entry");
+    kit_ctx c;
+    kit_pres_ctx(s, (unsigned)lm, &c);
+    if (c.w < 1 || c.w > MF_MAX_BACK)
+        return kit_fail(art, "presence: the `pc` table asked with no stated context");
+    pc_in x = { render, body, rungs };
+    gate_in in = { .s = s, .art = art };
+    gate_tctx tc = { art, "pc", handle, MF_PH_DEFINE, &in, 0, 0, 0, NULL };
+    gate_verdict why = { 0, 0 };
+    size_t i = kit_walk(&pc_table, 0, &in, MF_PH_DEFINE, art->denies, &x, &tc, &why);
+    if (i >= NPC) return kit_fail(art, "presence: no `pc` row serves the site");
+    r->pc.decided = 1;
+    r->pc.row = i == PC_ROW_CHECK ? KIT_PC1 : KIT_PC2;
+    r->pc.entry = (uint8_t)lm;
+    r->pc.rungs = (uint8_t)rungs;
+    for (size_t k = 0; kit_arm_contract(k); k++)
+        if (kit_arm_contract(k) == render->ct) r->pc.render = (uint8_t)(k + 1);
+    for (size_t k = 0; body && fn_row_contract(k); k++)
+        if (fn_row_contract(k) == body) r->pc.body = (uint8_t)(k + 1);
+    if (r->pc.row == KIT_PC2) {
+        r->pc.why = kit_row_denied(&pc_table, PC_ROW_CHECK, &in, art->denies) ? KIT_PCW_DENY
+                                                                              : pc1_why(&x);
+        return 0;
+    }
+    /* PC1: the context, copied once into the art's arena; the renders read
+       the copy, never host storage at the use */
+    kit_ctx *cp = art->a->alloc(art->a->u, sizeof *cp);
+    if (!cp) return kit_fail(art, "presence: out of memory");
+    *cp = c;
+    for (unsigned j = 0; j < c.w; j++) {
+        uint8_t *set = art->a->alloc(art->a->u, 32);
+        if (!set) return kit_fail(art, "presence: out of memory");
+        memcpy(set, c.set[j], 32);
+        cp->set[j] = set;
+    }
+    r->pc.ctx = cp;
+    r->pc.checked = (uint8_t)((1u << c.w) - 1u);
+    r->pc.why = KIT_PCW_NONE;
+    return 0;
+}

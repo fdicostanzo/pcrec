@@ -104,3 +104,4 @@ kit.h	kit_tie_reseeds	excluded	-	prototype of the TIE question (r206 CHECK-1: th
 window.h	wf_a_choose	excluded	-	prototype of decide's Table A walk (r206 CHECK-1: the accessor call shapes are backstop shapes)	-
 window.h	wf_m_choose	excluded	-	prototype of decide's Table M walk (r206 CHECK-1: the accessor call shapes are backstop shapes)	-
 window.h	wf_legacy_stream	excluded	-	prototype of the legacy frames' declared stream (r206 CHECK-1: the accessor call shapes are backstop shapes)	-
+presence.c	kit_pc_ask	fn	-	EXC:the landmark-context CHOICE table pc (R-55 LC-1b; whether the landmark's stated context is checked, no span question)	-

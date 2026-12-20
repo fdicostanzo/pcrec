@@ -248,6 +248,13 @@ MEMFN_CLASS = {
     # cover it: its answer identity is G2-V's and G2-N's, its population G1 alpha's (§8.1-§8.3).
     ("span-vector-q16", "default"): ("ASSERT_ZERO", {}, []),
     ("span-vector-q16", "simd"): ("ASSERT_ZERO", {}, []),
+    # pres-ctx (R-55 unit LC-1b, lane lc1b, 2026-12-20; landctx_design.md rev 3.1 CHECKS-4 (a);
+    # memfn/src/options.def): the landmark-context deny. pcrec states NO landmark context
+    # (that is unit 4, main's), so no corpus site is asked `pc` (the corpus trace holds no
+    # `table=pc` record, lc1b_report.md "Byte identity") and the deny is inert in every cell
+    # at both layers. Its moving population is G2's pctx family (run_g2_pctx.sh), not the corpus.
+    ("pres-ctx", "default"): ("ASSERT_ZERO", {}, []),
+    ("pres-ctx", "simd"): ("ASSERT_ZERO", {}, []),
     # The five vrun rows' utf8 witnesses (lane s2axes, 2026-11-13). [RUN-POS-SET] stage 3
     # (the S2 joint landing) states a utf8 caseless `s` or `k` as a WIDE position (`[Ss\xbf]`,
     # the last byte of U+017F; `k` likewise with U+212A), so a run through one is no single RUN

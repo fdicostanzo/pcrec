@@ -5335,3 +5335,11 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - lc1a (opus) built the seam (MF_SITE_ABI 31) with 0 movers. r256 (code, 4 critics) found an ANSWER-CLASS kit-contract defect, F1: on mf_define/ask/emit a reader of the widened run ran before the composer's refusal, so a malformed derived-part run SIGBUSed. The single-entry refusal table could not see it. Also F3: a window site admitted presence facts the text said were refused. Lessons accepted (entry-point x reader order; STATUS posting; freeze origin, launcher fetches first).
 - lc1afix (opus) fixed F1-F5 and F9-F11. R1 (mine): also refuse the window preds[] omin/member_order, so the memfn.h sentence holds as written. The lane idled once as R1 arrived; resumed by message. Merged -> 6c2531900; build, strict, reach and G2 pres are green on the merge.
 - done: R-55 LC-1a posted, with notices F7/F12 for main. NEXT: LC-1b (needs r257 from main), and the D27 G2 author.
+
+## 2026-12-20 ~05:30 — LC-1b delivered (r257 ruled, fixes landed)
+- lc1b (opus) built LC-1b on top of lcg2's D27 pctx oracle (R1). The G2 pctx family was built by a sub-agent and is green on the Mac (846k/0, 26 plants RED). R2 had the lane merge origin/main f742bb66d (LC-0/LC-1a landed) before its final pass. Mech S4670-S4679 13/13; 0 movers.
+- r257 (code, 4 critics) found byte identity HOLDS and no answer or speed finding. FIX-NOW: CHECKS-1..4 (17 design plants had been runner-only and uncommitted; three REACH tokens missed their own witness; S801's sibling in the new PC1 loop), CONTRACT-1..3, house-1/2/3. SOUND-1 is DOC+PLAN.
+- Main reserved S4680-S4698 (16 + 3), and all are used.
+- lc1bfix (opus) landed everything: 0 movers on 4 arms, 28 plants RED, mech 29 rows clean. Merged and built, make strict clean.
+- done: R-55 LC-1b posted with the Linux legs and notices.
+- NEXT: main lands LC-1b, then unit 4 (pcrec, main's). Kit items carried: SOUND-1's G2 draw (needs a blinded author, triggered by a pcrec site stating the shape), and pruning the delivered worktrees.

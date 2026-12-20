@@ -6,7 +6,7 @@ Editing here: read NOTES.md first ("memfn/: CLAUDE.md before the D209 reshape": 
 
 - Layers (D147): ONE SIMD switch `-fno-memfn-simd`/`-fmemfn-simd`, OFF by default; the scalar layer is live and a SIMD layer must beat it; no CPU `#if` and no `#include` in kit text.
 - Option namespace (D147 add. 9): per-form switches are `--memfn=<opt>`; a byte-moving change adds its own `no-NAME` row in `src/options.def` in the SAME commit.
-- A kit byte move is a pcrec abi event in the SAME commit (Q36): abi bump, re-pins found by grep, `docs/spec/` hunk, G1 alpha at both layers; a split commit is a delivery failure.
+- A kit byte move lands with its pins in the SAME commit (Q36, D207): re-pins found by grep (program bytes: a (B) re-pin), a pcrec `abi` bump ONLY where it changes interface or scaffolding bytes, `docs/spec/` hunk, G1 alpha at both layers; a split commit is a delivery failure.
 - Boundary: pcrec reaches the kit ONLY through `include/memfn.h`; the kit links nothing from `src/`, `cli/`, `lib/`; generated artifacts never depend on the kit.
 - Symbols: every external symbol via `MF_NS(name)` -> `pcrec_mf_name`, internals `static` (C15).
 - Licence: 0BSD (`LICENSE`, D145); an SPDX line + provenance header on every file that can reach an artifact, its row in `PROVENANCE.md` (C16).

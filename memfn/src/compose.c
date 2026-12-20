@@ -71,6 +71,14 @@ static const arm *const arms[] = {
  * holds is CHOSEN. `kit_ask` asks ONE named row the same questions (a
  * PREFIX row's named rungs, §R4.9.2.3 "the ladder"). */
 
+/* kit.h. The walk's one deny test (walk_row reads it, and so does an asker
+ * that names why its table's row was not chosen: presence.c kit_pc_ask). */
+int kit_row_denied(const kit_table *t, size_t i, const gate_in *in, uint64_t denies)
+{
+    uint64_t d = t->deny ? t->deny(i) : 0;
+    return (d & denies) || (t->opt && in->s && kit_opt_denied(in->s->opts, t->opt(i)));
+}
+
 /* One row's verdict: 1 CHOSEN, 0 not (traced either way). `mc`/`mv` record
  * the first row the gate moved the selection off (trace only). */
 static int walk_row(const kit_table *t, size_t i, const gate_in *in, unsigned gphases,
@@ -78,10 +86,8 @@ static int walk_row(const kit_table *t, size_t i, const gate_in *in, unsigned gp
                     gate_verdict *why, const gate_contract **mc, gate_verdict *mv)
 {
     const gate_contract *c = t->ct(i);
-    uint64_t d = t->deny ? t->deny(i) : 0;
-    if ((d & denies) ||
-        (t->opt && in->s && kit_opt_denied(in->s->opts, t->opt(i)))) {
-        gate_trace_row(tc, c, "DENIED", d & denies, NULL);
+    if (kit_row_denied(t, i, in, denies)) {
+        gate_trace_row(tc, c, "DENIED", (t->deny ? t->deny(i) : 0) & denies, NULL);
         return 0;
     }
     gate_verdict v = gate_check(c, gphases, in);
@@ -1229,6 +1235,78 @@ int mf_ask(const mf_art *art, const mf_site *site, const mf_hooks *def, mf_class
     return rc;
 }
 
+/* ---- the define's close: the `pc` table's last ask and PCTX (R-55 LC-1b) ----
+ *
+ * landctx_design.md rev 3.1, THE EVALUATION ORDER step 5. After the arm's
+ * define: a site of THE ASK POPULATION (kit_pc_asks) whose record is still
+ * UNDECIDED (its render row is no landmark row: generic, by a deny, by
+ * `on_miss_leaves` 0 or by a stated floor) is asked now, with that row as
+ * the render and no BODY or rung; a decision made inside the define (the
+ * member landmark's, the FUNC's decide half) is never re-asked, so `pc` is
+ * asked exactly once per site of the population and on no other. Then, in a
+ * trace build, one PCTX record per entry stating a context, on EVERY site
+ * (trace_format.md "The landmark context (PCTX)"): the landmark's decision
+ * read off the record, every other entry PC2 `why=role`, with no ask. */
+#ifdef MF_TRACE
+static unsigned pc_pbits(const uint8_t *set)
+{
+    unsigned c = kit_pos_count(set), lg = 0;
+    while ((1u << lg) < c) lg++;
+    return 8u - lg;
+}
+
+static const char *const pc_why_name[] = { "-", "deny", "render", "body", "rung", "role" };
+
+static void pc_trace(const mf_art *art, uint32_t h, const site_rec *r)
+{
+    const mf_site *s = &r->site;
+    int run = kit_pres_run(s);
+    int lm = r->pc.decided ? (int)r->pc.entry : -1;
+    for (unsigned i = 0; i < s->npspan; i++) {
+        kit_ctx c;
+        kit_pres_ctx(s, i, &c);
+        if (c.w < 1 || c.w > MF_MAX_BACK) continue;
+        const mf_link *pl = &r->cls.pres[i];
+        const char *role = (int)i == lm ? "landmark"
+                         : (int)i == run ? (pl->verify ? "test" : "presence")
+                         : !pl->verify ? "presence" : pl->order == 0 ? "lead" : "rest";
+        unsigned bits = 0;
+        char pb[8 * 4 + 1] = "";
+        size_t at = 0;
+        for (unsigned j = 0; j < c.w; j++) {
+            unsigned b = c.set[j] ? pc_pbits(c.set[j]) : 0;
+            bits += b;
+            at += (size_t)snprintf(pb + at, sizeof pb - at, "%s%u", j ? "," : "", b);
+        }
+        int mine = (int)i == lm;
+        const gate_contract *bc = mine && r->pc.body ? fn_row_contract(r->pc.body - 1u) : NULL;
+        /* the landmark's render row is the record's (THE RECORD); another
+           entry's is the site's arm */
+        const gate_contract *rc = mine && r->pc.render ? kit_arm_contract(r->pc.render - 1u)
+                                                       : r->arm->ct;
+        fprintf(stderr, "MFTRACE PCTX art=%u site=%u entry=%u kind=%s role=%s w=%u exact=%u "
+                "bits=%u pbits=%s row=%s checked=%u render=%s body=%s rungs=%u why=%s\n",
+                art->trace_id, h, i, (int)i == run ? "run" : "member", role, c.w,
+                (unsigned)c.exact, bits, pb, mine && r->pc.row == KIT_PC1 ? "PC1" : "PC2",
+                mine ? (unsigned)r->pc.checked : 0u, rc->row, bc ? bc->row : "-",
+                mine ? (unsigned)r->pc.rungs : 0u,
+                pc_why_name[mine ? r->pc.why : KIT_PCW_ROLE]);
+    }
+}
+#endif
+
+int kit_pc_close(mf_art *art, uint32_t h)
+{
+    site_rec *r = &art->sites[h - 1];
+    if (!r->wplan && !r->pc.decided && kit_pc_asks(&r->site, &r->cls) &&
+        kit_pc_ask(art, h, kit_pres_landmark(&r->site, &r->cls), r->arm, NULL, 0))
+        return -1;
+#ifdef MF_TRACE
+    if (!r->wplan) pc_trace(art, h, r);
+#endif
+    return 0;
+}
+
 /* mf_define's body, over the phases the selection gate reads. */
 static int define_sel(mf_art *art, const mf_site *s, const mf_hooks *def,
                       mf_sink *file_scope, uint32_t *handle, unsigned gphases)
@@ -1399,6 +1477,7 @@ static int define_sel(mf_art *art, const mf_site *s, const mf_hooks *def,
 #endif
 
     if (row->define(art, h, def, file_scope)) return -1;
+    if (kit_pc_close(art, h)) return -1;
 #ifdef MF_TRACE
     /* plan_frame.md §4.1 (unit 3.0b), THE AGREEMENT: a window site's framed
        phase-1 ask, re-asked with the define's site, hooks and call, answers
