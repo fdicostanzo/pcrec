@@ -1,0 +1,34 @@
+# R4P-U3 probes (BASE=/var/tmp/pcrec-claude/scratch/spansdes5/base/build/pcrec; R4P-U3=var/u3s3; deny=var/u3s3/pcrec-deny)
+base_spanx [--engine=vm --pattern [^
+]*x] rc=0 standalone(-Werror=ifd)=ok memchr_lines=2 string_h=1 libc_stamp=RX_MEMFN_LIBC "memchr" 
+r4p_spanx [--engine=vm --pattern [^
+]*x] rc=0 standalone(-Werror=ifd)=ok memchr_lines=3 string_h=1 libc_stamp=RX_MEMFN_LIBC "memchr" 
+deny_spanx [--engine=vm --pattern [^
+]*x] rc=0 standalone(-Werror=ifd)=ok memchr_lines=2 string_h=1 libc_stamp=RX_MEMFN_LIBC "memchr" 
+deny_spanx == BASE
+        if ((rx_span_cursor) < (lim_)) {
+            const void *q_ = memchr((subject) + (rx_span_cursor), 10, (lim_) - (rx_span_cursor));
+            (rx_span_cursor) = q_ ? (size_t)((const unsigned char *)q_ - (subject)) : (lim_);
+base_span [--engine=vm --pattern [^
+]*] rc=0 standalone(-Werror=ifd)=ok memchr_lines=0 string_h=0 libc_stamp=RX_MEMFN_LIBC "none" 
+r4p_span [--engine=vm --pattern [^
+]*] rc=0 standalone(-Werror=ifd)=ok memchr_lines=3 string_h=1 libc_stamp=RX_MEMFN_LIBC "memchr" 
+## (13) art facts dropped
+p13 [--engine=vm --pattern [^
+]*] rc=0 standalone(-Werror=ifd)=FAIL memchr_lines=2 string_h=0 libc_stamp=RX_MEMFN_LIBC "none" 
+## (13b) re-stated: the mark's record dropped
+p13b [--engine=vm --pattern [^
+]*] rc=1 standalone(-Werror=ifd)=FAIL memchr_lines= string_h= libc_stamp= pcrec: internal error: the memfn kit's text calls <string.h> functions neither the prologue nor the target-headers mark included (pattern of
+## F93 short cell (?m)^(.*)$ --features all
+base_m_def [--features all --pattern (?m)^(.*)$] rc=0 standalone(-Werror=ifd)=ok memchr_lines=0 string_h=0 libc_stamp=RX_MEMFN_LIBC "none" 
+r4p_m_def [--features all --pattern (?m)^(.*)$] rc=0 standalone(-Werror=ifd)=ok memchr_lines=3 string_h=1 libc_stamp=RX_MEMFN_LIBC "memchr" 
+deny_m_def [--features all --pattern (?m)^(.*)$] rc=0 standalone(-Werror=ifd)=ok memchr_lines=0 string_h=0 libc_stamp=RX_MEMFN_LIBC "none" 
+deny_m_def == BASE
+r4p_m_def MOVES
+base_m_vm [--features all --engine=vm --pattern (?m)^(.*)$] rc=0 standalone(-Werror=ifd)=ok memchr_lines=0 string_h=0 libc_stamp=RX_MEMFN_LIBC "none" 
+r4p_m_vm [--features all --engine=vm --pattern (?m)^(.*)$] rc=0 standalone(-Werror=ifd)=ok memchr_lines=3 string_h=1 libc_stamp=RX_MEMFN_LIBC "memchr" 
+deny_m_vm [--features all --engine=vm --pattern (?m)^(.*)$] rc=0 standalone(-Werror=ifd)=ok memchr_lines=0 string_h=0 libc_stamp=RX_MEMFN_LIBC "none" 
+deny_m_vm == BASE
+r4p_m_vm MOVES
+## rev 3's (?m)^.*$ without --features all
+r4p_m_plain [--pattern (?m)^.*$] rc=1 standalone(-Werror=ifd)=FAIL memchr_lines= string_h= libc_stamp= pcrec: inline option 'm' (multiline) requires module 'assertions' (pattern offset 2)

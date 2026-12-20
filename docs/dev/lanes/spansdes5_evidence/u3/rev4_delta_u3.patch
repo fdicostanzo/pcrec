@@ -1,0 +1,120 @@
+diff -ruN -x build -x build* -x *.o ref_u3/memfn/src/fields.def u3/memfn/src/fields.def
+--- ref_u3/memfn/src/fields.def	2026-12-20 16:05:20
++++ u3/memfn/src/fields.def	2026-12-20 15:50:58
+@@ -319,18 +319,15 @@
+ MF_FIELD(result, MF_PH_USE, HOOK, cl_result,
+          CM(OTHER),
+          "the lvalue written")
+-MF_FIELD(result_decl, MF_PH_DEFINE | MF_PH_USE, HOOK, cl_result_decl,
++MF_FIELD(result_decl, MF_PH_USE, HOOK, cl_result_decl,
+          CM(OTHER),
+-         "ASSIGN's declaration prefix. EXEMPT (absent offer): NULL means no declaration is asked for, not a value. "
+-         "Read at define where stated (R-54 U3, MF_SITE_ABI 34: KS2's K-vmspan admits only an ADVANCE "
+-         "site stating none, r262 F62)")
++         "ASSIGN's declaration prefix. EXEMPT (absent offer): NULL means no declaration is asked for, not a value")
+ MF_FIELD(miss, MF_PH_DEFINE | MF_PH_USE, HOOK, cl_miss,
+          CM(MISS_N) | CM(OTHER),
+          "the value written when no candidate exists")
+-MF_FIELD(on_miss, MF_PH_DEFINE | MF_PH_USE, HOOK, cl_on_miss,
++MF_FIELD(on_miss, MF_PH_USE, HOOK, cl_on_miss,
+          CM(JUMP) | CM(BRACED) | CM(LOOP_EXIT) | CM(OTHER),
+-         "pcrec's statement on a miss (LOOP_EXIT: Q-R7-3, MF_SITE_ABI 6). Read at define where stated "
+-         "(R-54 U3, MF_SITE_ABI 34: KS2's K-vmspan admits only an ADVANCE site stating none, r262 F62)")
++         "pcrec's statement on a miss (LOOP_EXIT: Q-R7-3, MF_SITE_ABI 6)")
+ MF_FIELD(step, MF_PH_USE, HOOK, cl_step,
+          CM(EXPR_STMT) | CM(OTHER),
+          "ADVANCE: pcrec's step statement (EXPR_STMT: the whole body of a `while`, raw)")
+@@ -340,12 +337,11 @@
+ MF_FIELD(peek, MF_PH_USE, HOOK, cl_peek,
+          CM(POSTFIX) | CM(OTHER),
+          "ADVANCE: the byte at the cursor (POSTFIX: any operator's operand, raw)")
+-MF_FIELD(count, MF_PH_DEFINE | MF_PH_USE, HOOK, cl_count,
++MF_FIELD(count, MF_PH_USE, HOOK, cl_count,
+          CM(OTHER),
+          "ADVANCE: the run counter's name. EXEMPT (absent offer) while count_by_caller is 0: NULL "
+          "means no counter is asked for. At count_by_caller 1 it names the caller's counter and "
+-         "a row USES it (R1). Read at define where stated (R-54 U3, MF_SITE_ABI 34: KS2's K-vmspan "
+-         "admits only an ADVANCE site stating no counter, r262 F62)")
++         "a row USES it (R1)")
+ MF_FIELD(count_start, MF_PH_USE, OBLIG, cl_count_start,
+          CM(ZERO) | CM(OTHER),
+          "OBLIG (NEW): the counter's first value; 0 is a value, set by every ADVANCE builder that names `count`")
+diff -ruN -x build -x *.o ref_u3/src/core/findings.c u3/src/core/findings.c
+--- ref_u3/src/core/findings.c	2026-12-20 16:05:20
++++ u3/src/core/findings.c	2026-12-20 15:52:32
+@@ -302,9 +302,11 @@
+        `default` link" is not this: a compile_driver compile resolves a
+        chain ending in the terminal, so `n == 0` is never the blind case */
+     fr->byte_rate_named = false;
++#ifdef PROTO_PLANT_NAMED_FROM_CHAIN   /* rev 4 plant: rev 3's "the chain holds" */
+     for (size_t li = 0; li < chain->n; li++)
+         if (chain->links[li].stop != PCREC_FIND_STOP_DEFAULT) fr->byte_rate_named = true;
+ #endif
++#endif
+     if (chain->n == 0) {
+         if (pcrec_find_store_link("default", PCREC_FIND_STOP_DEFAULT, &dflt))
+             one.n = 1;
+@@ -320,6 +322,19 @@
+     if (nr != 0) return fr->byte_rate_status = PCREC_FIND_ST_BROKEN;
+     fr->byte_rate_have = true;
+     fr->byte_rate_digest = pcrec_find_byte_rate_digest(fr->byte_rate);
++#if defined(PROTO_U4) && !defined(PROTO_PLANT_NAMED_FROM_CHAIN)
++    /* rev 4 THE NAMED-REGIME FACT (r263 F96, ruled): the block that ANSWERED
++       byte-rate for this encoding is not one of the shipped `default` prior's
++       blocks (by identity: the store's slice). --analysis=default, a bundle
++       that falls through to the terminal, and one serving another encoding
++       all answer from the default prior: not named. */
++    {
++        PcrecFindLink d0;
++        bool prior = pcrec_find_store_link("default", PCREC_FIND_STOP_STORE, &d0) &&
++                     d0.blocks && fb >= d0.blocks && fb < d0.blocks + d0.nblocks;
++        fr->byte_rate_named = !prior;
++    }
++#endif
+     return fr->byte_rate_status = PCREC_FIND_ST_OK;
+ }
+ 
+diff -ruN -x build -x *.o ref_u3/src/gen/emit_dfa.c u3/src/gen/emit_dfa.c
+--- ref_u3/src/gen/emit_dfa.c	2026-12-20 16:05:20
++++ u3/src/gen/emit_dfa.c	2026-12-20 15:52:32
+@@ -18003,7 +18003,7 @@
+      * BEFORE this prologue (the VM's), read off the kit art's own header
+      * fact. Valid on the VM path ONLY (the DFA prologue precedes every body:
+      * U5 owes the DFA path's writer). */
+-#ifndef PROTO_PLANT_PCREC_INCLUDE_DROPPED  /* PLANT (13b) */
++#ifdef PROTO_R3_PROLOGUE_WRITER   /* rev 3's VM-only writer (withdrawn, rev 4 F94) */
+     if (pcrec_memfn_art_includes(cx) & MF_INC_STRING_H) need_string_h = true;
+ #endif
+ 
+diff -ruN -x build -x *.o ref_u3/src/gen/memfn_sites.c u3/src/gen/memfn_sites.c
+--- ref_u3/src/gen/memfn_sites.c	2026-12-20 16:05:20
++++ u3/src/gen/memfn_sites.c	2026-12-20 15:52:32
+@@ -1147,7 +1147,9 @@
+     }
+ #endif
+     cx->job->meas_consulted = cx->job->meas_consulted || consulted;
+-    if ((mf_includes(art) & MF_INC_STRING_H) && !cx->job->string_h)
++    /* rev 4 (r263 F94): "the prologue or the target-headers mark wrote it";
++       a part has no mark: its facts go to its shell's (PcrecPartFacts) */
++    if ((mf_includes(art) & MF_INC_STRING_H) && !cx->job->string_h && !pcrec_is_part(cx))
+         pcrec_ctx_fail(cx, 0, "internal error: the memfn kit's text calls "
+-                       "<string.h> functions the prologue did not include");
++                       "<string.h> functions neither the prologue nor the target-headers mark included");
+ }
+diff -ruN -x build -x *.o ref_u3/src/gen/memfn_targets.c u3/src/gen/memfn_targets.c
+--- ref_u3/src/gen/memfn_targets.c	2026-12-20 15:45:59
++++ u3/src/gen/memfn_targets.c	2026-12-20 15:52:32
+@@ -251,6 +251,13 @@
+         if (!has_line(ahead, nahead, line) && !has_line(text, strlen(text), line))
+             text = pcrec_sb_fragf(&cx->arena, "%s%s", text, line);
+     }
++    /* [R-54 U3] rev 4 (r263 F94): the mark is the ONE writer of the kit's
++       header facts on both engines; every bit of `inc` is now ahead of the
++       region (written here or already in the prologue). Its record is what
++       pcrec_memfn_art_end asserts. */
++#ifndef PROTO_PLANT_MARK_RECORD_DROPPED
++    if (inc & MF_INC_STRING_H) cx->job->string_h = true;
++#endif
+     return text;
+ }
+ 

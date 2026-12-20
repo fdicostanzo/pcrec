@@ -1,0 +1,16 @@
+# s3_u4_hazard: [emit_sweep] === REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/spansdes5/var/u4s3/pcrec vs bin:/var/tmp/pcrec-claude/scratch/spansdes5/var/u4s3_hazard/pcrec ===
+-- stream: c-default --
+  population=8091 both_ok(reach)=7377 both_refuse=670 movers=325 asymmetric=44
+-- stream: c-vm --
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=971 asymmetric=0
+-- stream: facts --
+  population=8091 both_ok(reach)=7395 both_refuse=652 movers=249 asymmetric=44
+population: argv=8091 composition_files=489 composition_producing=0 composition_artifacts=0
+elapsed: 131.4s
+emit_sweep: DONE rc=1
+# movers:
+c-default	mover	tests/altcls/altcls.rxt:pattern:b'(b|c)'
+c-default	mover	tests/altcls/altcls.rxt:pattern:b'cat|car|cap|dog'
+c-default	mover	tests/altcls/altcls.rxt:pattern:b'(b)|c'
+c-default	mover	tests/altcls/altnf_rules.rxt:pattern:b'(?:ac|x|xc)'
+c-default	mover	tests/altcls/altnf_rules.rxt:pattern:b'(?:x(?:y)*z|w(?:y)*z)'

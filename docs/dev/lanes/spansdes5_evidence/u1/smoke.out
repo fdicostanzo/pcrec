@@ -1,0 +1,41 @@
+== u1r4 (u1 )
+smoke: 30 compiles, 0 differ
+== u1r4_body (u1 -DPROTO_PLANT_STAY_BODY_NARROW)
+DIFF a(b|c)+d default rc=0/0
+DIFF (?i)foo.*bar default rc=0/0
+DIFF x[^\n]*y default rc=0/0
+DIFF a[\x41-\xff]*\n default rc=0/0
+DIFF a[\x40-\xff]*\n default rc=0/0
+DIFF foo[^\n]*bar default rc=0/0
+DIFF [^\n]*x default rc=0/0
+DIFF x[a-z]{2,40}y default rc=0/0
+DIFF (?:ab)+c default rc=0/0
+DIFF [0-9]{4}-[a-z]*q default rc=0/0
+DIFF .*a.*b.*c default rc=0/0
+smoke: 30 compiles, 11 differ
+== u1r4_need (u1 -DPROTO_PLANT_STAY_NEED_NARROW)
+DIFF a(b|c)+d default rc=0/0
+DIFF (?i)foo.*bar default rc=0/0
+DIFF x[^\n]*y default rc=0/0
+DIFF a[\x41-\xff]*\n default rc=0/0
+DIFF a[\x40-\xff]*\n default rc=0/0
+DIFF foo[^\n]*bar default rc=0/0
+DIFF [^\n]*x default rc=0/0
+DIFF x[a-z]{2,40}y default rc=0/0
+DIFF (?:ab)+c default rc=0/0
+DIFF [0-9]{4}-[a-z]*q default rc=0/0
+DIFF .*a.*b.*c default rc=0/0
+smoke: 30 compiles, 11 differ
+== u1lit (u1 -DPROTO_TEXT_SERVES_STAY_LITERAL)
+DIFF a(b|c)+d default rc=0/0
+DIFF (?i)foo.*bar default rc=0/0
+DIFF x[^\n]*y default rc=0/0
+DIFF a[\x41-\xff]*\n default rc=0/0
+DIFF a[\x40-\xff]*\n default rc=0/0
+DIFF foo[^\n]*bar default rc=0/0
+DIFF [^\n]*x default rc=0/0
+DIFF x[a-z]{2,40}y default rc=0/0
+DIFF (?:ab)+c default rc=0/0
+DIFF [0-9]{4}-[a-z]*q default rc=0/0
+DIFF .*a.*b.*c default rc=0/0
+smoke: 30 compiles, 11 differ
