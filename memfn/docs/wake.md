@@ -44,12 +44,9 @@ Mac box facts:
   - F52: U3/U5's pcrec hunks under the D212 add. 1 hold.
   - Q-1: the rate source; rev 2 leans B.
   - No U1 build lane launches before the owner's go.
-- **Cards c6selftest DEFECT: PR #8 HELD; r261 FILED (does NOT land as is)** on lane/memfn-cards @ 272616d42 (manager worktree worktrees/memfn-cards).
-  - FIDELITY-1 (answer level): loop heads were measured from the wrapper, not their own function.
-  - FIX-NOW: FIDELITY-1/3, CHECKS-1/2/3.
-  - Fix lane cardsfix3 (sonnet) is RUNNING off 272616d42. On delivery: review, ff lane/memfn-cards, push, then send main its Linux command list (prepare + c6selftest + an nm wrapper-to-body line).
-  - Then size a re-check (ask main for the number), then tell main PR #8 may land.
-  - If pools REFUSE after the fix, the remedy is the VARIANTS (r80 (c)): rule a variants lane.
+- **Cards c6selftest DEFECT: PR #8 HELD.** lane/memfn-cards @ 96b337ac3 (pushed) carries r261's FIX-NOW (lane cardsfix3: heads measured from their own function; mutants M1-M4, M5e, M6, M14, M18 each red). Mac: c6selftest 188/0 with 2 SKIP; selftest 222/0.
+  - THE REAL DEFECT, now exposed: on real a64 builds 13 of 36 pools REFUSE (c6_hex32 off-a64 + on-a64; c6_hexb32 and c6_dig32 on-a64-clang). The VARIANTS only move the wrapper's entry; the out-of-line rxa__search body is byte-identical and lands at the same own-function layout. Earlier passes rested on the wrapper-to-body distance.
+  - NEXT (kit measurement design): redesign the pool VARIANTS so the HOT LOOP's 64-B phase and layout differ per variant (r80 ruling (c): fix the variants, never the rule). Read cardsfix3_report.md (per-function descriptors) and /var/tmp/pcrec-claude/scratch/cardsfix3/desc.out. Likely an opus design-then-fix lane; then a sized code round (number from main), the Linux proof via main, then tell main PR #8 may land.
 - **Waits** (worktrees/.mgr/waiting_on.kit): the owner's spans-u1-go (asked by main 11:39).
 - **Kit worktrees**:
   - memfn-spans (CURRENT kit branch) and memfn-r51 (lane/memfn-lc0, merged).
