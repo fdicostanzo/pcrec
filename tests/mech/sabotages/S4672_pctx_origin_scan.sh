@@ -4,11 +4,11 @@
 # WHAT IT BREAKS. the run landmark's context is read from the SCAN position (cand + k) instead of the run's position 0 (cand).
 #
 # WHERE IT IS SEEN. G2's landmark-context family (memfn/tests/run_g2_pctx.sh, called by run_g2_pres.sh):
-# the EXACT check on a run landmark at scan offset k >= 1 differs from the oracle. The same edit is that runner's own plant `pctx-origin-scan` (`run_g2_pctx.sh --plant pctx-origin-scan`, RED on the Mac).
+# the EXACT check on a run landmark at scan offset k >= 1 differs from the oracle. The same edit is that runner's own plant S4672, its declared twin (`run_g2_pctx.sh --plant S4672`, RED on the Mac).
 SAB_ID="S4672-pctx-origin-scan"
 SAB_SUITES="g2pres"
 SAB_DESC='the run landmark'\''s context is read from the SCAN position (cand + k) instead of the run'\''s position 0 (cand)'
-SAB_DOC_FIGURE='HAND-MEASURED by lane lc1b 2026-12-20 through run_g2_pctx.sh --plant pctx-origin-scan (RED by its detector); mech: docs/dev/lanes/lc1b_report.md "Plants and mech". Exact re-run: bash tests/mech/run_sabotage_matrix.sh S4672.'
+SAB_DOC_FIGURE='HAND-MEASURED by lane lc1b 2026-12-20 through run_g2_pctx.sh --plant S4672 (RED by its detector); mech: docs/dev/lanes/lc1b_report.md "Plants and mech". Exact re-run: bash tests/mech/run_sabotage_matrix.sh S4672.'
 SAB_EXPECT=DETECTED
 SAB_FILE="memfn/src/ofsskip.c"
 SAB_COUNT=1

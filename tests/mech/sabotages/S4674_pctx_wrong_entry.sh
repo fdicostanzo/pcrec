@@ -4,11 +4,11 @@
 # WHAT IT BREAKS. kit_pres_landmark names entry 0 always: the context checked is another entry's, not the landmark's.
 #
 # WHERE IT IS SEEN. G2's landmark-context family (memfn/tests/run_g2_pctx.sh, called by run_g2_pres.sh):
-# the EXACT check on a site whose landmark is not entry 0 differs from the oracle. The same edit is that runner's own plant `pctx-wrong-entry` (`run_g2_pctx.sh --plant pctx-wrong-entry`, RED on the Mac).
+# the EXACT check on a site whose landmark is not entry 0 differs from the oracle. The same edit is that runner's own plant S4674, its declared twin (`run_g2_pctx.sh --plant S4674`, RED on the Mac).
 SAB_ID="S4674-pctx-wrong-entry"
 SAB_SUITES="g2pres"
 SAB_DESC='kit_pres_landmark names entry 0 always: the context checked is another entry'\''s, not the landmark'\''s'
-SAB_DOC_FIGURE='HAND-MEASURED by lane lc1b 2026-12-20 through run_g2_pctx.sh --plant pctx-wrong-entry (RED by its detector); mech: docs/dev/lanes/lc1b_report.md "Plants and mech". Exact re-run: bash tests/mech/run_sabotage_matrix.sh S4674.'
+SAB_DOC_FIGURE='HAND-MEASURED by lane lc1b 2026-12-20 through run_g2_pctx.sh --plant S4674 (RED by its detector); mech: docs/dev/lanes/lc1b_report.md "Plants and mech". Exact re-run: bash tests/mech/run_sabotage_matrix.sh S4674.'
 SAB_EXPECT=DETECTED
 SAB_FILE="memfn/src/presence.c"
 SAB_COUNT=1
