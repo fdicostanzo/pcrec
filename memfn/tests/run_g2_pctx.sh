@@ -65,7 +65,7 @@ generic.default.oml0.deny-0 g.member:191 g.run:275 g.onmiss:62 g.w0:72 g.lm_not0
 
 pass_tag() { echo "$1.$([ "$2" = 1 ] && echo mfind || echo default).oml$3.deny-$4"; }
 
-if [ "${1:-}" != --plant ] && [ "${1:-}" != --plants ] && [ "${1:-}" != --reach ] && [ $# -gt 0 ]; then
+if [ "${1:-}" != --plant ] && [ "${1:-}" != --plants ] && [ "${1:-}" != --reach ] && [ "${1:-}" != --plant-check ] && [ $# -gt 0 ]; then
     echo "usage: run_g2_pctx.sh [--plant ID | --plants | --reach]" >&2; exit 2
 fi
 WORK="$(mktemp -d "${TMPDIR:-/var/tmp}/g2pctx.XXXXXX")"
@@ -203,103 +203,83 @@ j.member_sites|member-landmark sites (precheck_assign_byte)
 EOF
 }
 
-# ===== --plant / --plants ===========================================================================================
-# plant_spec ID: one line per edit, FILE@@FROM@@TO (FILE src/<kit file>, gen/g2_pctx_gen.c; `@N@` a newline), or
-# `JOIN@@--drop oml` (the join's derivation planted). Each FROM must match its file EXACTLY ONCE.
+# ===== --plant / --plants / --plant-check ==========================================================================
+# plant_spec ID: one line per edit, FILE@@FROM@@TO, FILE `src/<kit file>` (under the copy's root), `\n` a
+# newline; THE ONE APPLIER, tests/lib/plants.py, dialect `win`, applies them (each FROM exactly once). The ids
+# are the tests/mech/sabotages rows they twin (PLANT_TWINS): the same plant, detected by this runner, which the
+# mech arm g2pres runs through run_g2_pres.sh. The family's other plants (the bound split by kind, the
+# off-by-one, the inner skip, the run floor, the rest leak, the trace lie, never-PC1, the ask everywhere, the
+# rung by target, the loop under the deny, the PC2 comment, the closed-comment sink, the generator's reach
+# plants and the join's control-on-the-control) were measured RED by lane lc1b (docs/dev/lanes/lc1b_report.md
+# "Plants and mech") and wait for sabotage ids: a plant here needs one.
 plant_spec() {
     case "$1" in
-    pctx-no-bound) echo 'src/ofsskip.c@@    o->puts(o->u, bnd.p);@@    o->puts(o->u, "1");' ;;
-    pctx-bound-member-only) echo 'src/ofsskip.c@@    o->puts(o->u, bnd.p);@@    o->puts(o->u, strcmp(cand, "cand") ? bnd.p : "1");' ;;
-    pctx-bound-run-only) echo 'src/ofsskip.c@@    o->puts(o->u, bnd.p);@@    o->puts(o->u, strcmp(cand, "cand") ? "1" : bnd.p);' ;;
-    pctx-off-by-one) echo 'src/ofsskip.c@@set_at(art, o, subj, cand, -(int32_t)d, ctx->set@@set_at(art, o, subj, cand, -(int32_t)d + 1, ctx->set' ;;
-    pctx-chain-short) echo 'src/ofsskip.c@@for (unsigned d = ctx->w; d >= 1; d--)@@for (unsigned d = ctx->w - 1; d >= 1; d--)' ;;
-    pctx-skip-inner) echo 'src/ofsskip.c@@for (unsigned d = ctx->w; d >= 1; d--)@@for (unsigned d = ctx->w; d >= 2; d--)' ;;
-    pctx-origin-scan) echo 'src/ofsskip.c@@        if (kit_ctx_chain(art, o, "subject", "cand", x->ctx)) return -1;@@        char oc[48]; snprintf(oc, sizeof oc, "(cand + %d)", x->k > 0 ? x->k : 0);@N@        if (kit_ctx_chain(art, o, "subject", oc, x->ctx)) return -1;' ;;
-    pctx-floor-lo) echo 'src/precheck.c@@        if (kit_ctx_chain(art, o, subj.p, cand.p, pc->ctx)) return -1;@@        kit_out(o, "%s - %u >= %s && ", cand.p, pc->ctx->w, h->lo);@N@        if (kit_ctx_chain(art, o, subj.p, cand.p, pc->ctx)) return -1;' ;;
-    pctx-floor-run) echo 'src/ofsskip.c@@        o->puts(o->u, " && (");@@        kit_out(o, " && (cand >= pos + %u) && (", x->ctx->w);' ;;
-    pctx-wrong-entry) echo 'src/presence.c@@    if (s->preds[s->ret_pred].fn_ref) return kit_pres_run(s);@N@    return s->ret_pred == 0 ? kit_pres_head(s, cls) : -1;@@    (void)cls; if (s->preds[s->ret_pred].fn_ref) return 0;@N@    return s->ret_pred == 0 ? 0 : -1;' ;;
-    pctx-rest-leak) echo 'src/precheck.c@@            set_rest(h, s, i, o);@@            if (r->pc.row == KIT_PC1 && r->pc.ctx) { mf_hooks rh = *h; rh.result = "rq_leak"; rh.result_decl = "size_t "; kit_out(o, "%s{\n", h->indent); if (landmark(art, handle, &rh, only_byte(&s->preds[i]), &r->pc, o)) return -1; kit_out(o, "%s}\n", h->indent); }@N@            set_rest(h, s, i, o);' ;;
-    pctx-trace-lies) echo 'src/presence.c@@    r->pc.ctx = cp;@@    r->pc.ctx = NULL; (void)cp;' ;;
-    pctx-deny-ignored) echo 'src/presence.c@@{ &pc1_ct, pc1_holds, "pres-ctx" },@@{ &pc1_ct, pc1_holds, NULL },' ;;
-    pctx-never-pc1) echo 'src/presence.c@@    return pc_render_keeps(x->render) && pc_body_scalar(x->body) && x->rungs == 0;@@    return 0 && pc_render_keeps(x->render) && pc_body_scalar(x->body) && x->rungs == 0;' ;;
-    pctx-generic-pc1) echo 'src/presence.c@@    return pc_render_keeps(x->render) && pc_body_scalar(x->body) && x->rungs == 0;@@    return pc_body_scalar(x->body) && x->rungs == 0;' ;;
-    pctx-pc-reask)
+    S4670) # pctx-no-bound
+        echo 'src/ofsskip.c@@    o->puts(o->u, bnd.p);@@    o->puts(o->u, "1");' ;;
+    S4671) # pctx-chain-short
+        echo 'src/ofsskip.c@@for (unsigned d = ctx->w; d >= 1; d--)@@for (unsigned d = ctx->w - 1; d >= 1; d--)' ;;
+    S4672) # pctx-origin-scan
+        echo 'src/ofsskip.c@@        if (kit_ctx_chain(art, o, "subject", "cand", x->ctx)) return -1;@@        char oc[48]; snprintf(oc, sizeof oc, "(cand + %d)", x->k > 0 ? x->k : 0);\n        if (kit_ctx_chain(art, o, "subject", oc, x->ctx)) return -1;' ;;
+    S4673) # pctx-floor-lo
+        echo 'src/precheck.c@@        if (kit_ctx_chain(art, o, subj.p, cand.p, pc->ctx)) return -1;@@        kit_out(o, "%s - %u >= %s && ", cand.p, pc->ctx->w, h->lo);\n        if (kit_ctx_chain(art, o, subj.p, cand.p, pc->ctx)) return -1;' ;;
+    S4674) # pctx-wrong-entry
+        echo 'src/presence.c@@    if (s->preds[s->ret_pred].fn_ref) return kit_pres_run(s);\n    return s->ret_pred == 0 ? kit_pres_head(s, cls) : -1;@@    (void)cls; if (s->preds[s->ret_pred].fn_ref) return 0;\n    return s->ret_pred == 0 ? 0 : -1;' ;;
+    S4675) # pctx-deny-ignored
+        echo 'src/presence.c@@{ &pc1_ct, pc1_holds, "pres-ctx" },@@{ &pc1_ct, pc1_holds, NULL },' ;;
+    S4676) # pctx-generic-pc1
+        echo 'src/presence.c@@    return pc_render_keeps(x->render) && pc_body_scalar(x->body) && x->rungs == 0;@@    return pc_body_scalar(x->body) && x->rungs == 0;' ;;
+    S4677) # pctx-comment-before-decide
+        echo 'src/precheck.c@@        if (ofs_fn_decide(art, handle, s, h, p, r->fns[i], o, lm_part, &pl)) return -1;\n        run_comment(h, p, i, part++ > 0,\n                    run >= 0 ? kit_pres_run_span(s, run).len : p->term[0].run_len,\n                    lm_part ? &r->pc : NULL, o);@@        run_comment(h, p, i, part++ > 0,\n                    run >= 0 ? kit_pres_run_span(s, run).len : p->term[0].run_len,\n                    lm_part ? &r->pc : NULL, o);\n        if (ofs_fn_decide(art, handle, s, h, p, r->fns[i], o, lm_part, &pl)) return -1;' ;;
+    S4678) # pctx-pc-reask
         echo 'src/compose.c@@!r->wplan && !r->pc.decided && kit_pc_asks(@@!r->wplan && kit_pc_asks('
-        echo 'src/presence.c@@    if (r->pc.decided)@N@        return kit_fail(art, "presence: the@@    if (0)@N@        return kit_fail(art, "presence: the' ;;
-    pctx-ask-everywhere)
-        echo 'src/compose.c@@!r->pc.decided && kit_pc_asks(&r->site, &r->cls) &&@@!r->pc.decided && kit_pres_landmark(&r->site, &r->cls) >= 0 &&'
-        echo 'src/presence.c@@    if (c.w < 1 || c.w > MF_MAX_BACK)@N@        return kit_fail(art, "presence: the `pc` table asked with no stated@@    if (c.w > MF_MAX_BACK)@N@        return kit_fail(art, "presence: the `pc` table asked with no stated' ;;
-    pctx-rung-by-target) echo 'src/ofsskip.c@@body->ct->row,@N@                   pl->nr))@@body->ct->row,@N@                   art->target && art->target->family ? 1u : pl->nr))' ;;
-    pctx-loop-under-deny)
-        echo 'src/precheck.c@@    if (pc->row == KIT_PC1 && pc->ctx) {@@    if (pc->decided) {'
-        echo 'src/precheck.c@@        if (kit_ctx_chain(art, o, subj.p, cand.p, pc->ctx)) return -1;@@        if (pc->ctx ? kit_ctx_chain(art, o, subj.p, cand.p, pc->ctx) : (o->puts(o->u, "1"), 0)) return -1;' ;;
-    pctx-comment-pc2) echo 'src/precheck.c@@    if (pc && pc->row == KIT_PC1 && pc->ctx) {@N@        unsigned w = pc->ctx->w;@@    if (pc && pc->decided) {@N@        unsigned w = pc->ctx ? pc->ctx->w : 1;' ;;
-    pctx-comment-before-decide) echo 'src/precheck.c@@        if (ofs_fn_decide(art, handle, s, h, p, r->fns[i], o, lm_part, &pl)) return -1;@N@        run_comment(h, p, i, part++ > 0,@N@                    run >= 0 ? kit_pres_run_span(s, run).len : p->term[0].run_len,@N@                    lm_part ? &r->pc : NULL, o);@@        run_comment(h, p, i, part++ > 0,@N@                    run >= 0 ? kit_pres_run_span(s, run).len : p->term[0].run_len,@N@                    lm_part ? &r->pc : NULL, o);@N@        if (ofs_fn_decide(art, handle, s, h, p, r->fns[i], o, lm_part, &pl)) return -1;' ;;
-    pctx-rung-checked) echo 'src/ofsskip.c@@body->ct->row,@N@                   pl->nr))@@body->ct->row,@N@                   0))' ;;
-    pctx-cmt-closed) echo 'gen/g2_pctx_gen.c@@{ (void)tier; cbuf *c = u; c->in = 1; ck_put(c, "/*"); return 1; }@@{ (void)tier; (void)u; return 0; }' ;;
-    pctx-no-member-sites) echo 'gen/g2_pctx_gen.c@@g->kind = r < 30 ? K_MEMBER :@@g->kind = r < 30 ? K_RUN :' ;;
-    pctx-no-every-pos) echo 'gen/g2_pctx_gen.c@@b < 11 ? B_PAIR : B_EVERY;@@b < 11 ? B_PAIR : B_MEMCHRK;' ;;
-    ctl-oml) echo 'JOIN@@--drop oml' ;;
+        echo 'src/presence.c@@    if (r->pc.decided)\n        return kit_fail(art, "presence: the@@    if (0)\n        return kit_fail(art, "presence: the' ;;
+    S4679) # pctx-rung-checked
+        echo 'src/ofsskip.c@@body->ct->row,\n                   pl->nr))@@body->ct->row,\n                   0))' ;;
     *) return 1 ;;
     esac
 }
 # plant_expect ID: the FAIL-line pattern (grep -E) naming the detector the plant is FOR
 plant_expect() {
     case "$1" in
-    pctx-no-bound) echo 'EXACT: layout L .* FAULTED' ;;
-    pctx-bound-member-only) echo '\(run PC1 w=[0-9]+\): EXACT: layout L .* FAULTED' ;;
-    pctx-bound-run-only) echo '\(member PC1 w=[0-9]+\): EXACT: layout L .* FAULTED' ;;
-    pctx-off-by-one) echo 'PC1 w=[0-9]+\): EXACT: layout U ' ;;
-    pctx-chain-short|pctx-skip-inner) echo 'PC1 w=[0-9]+\): EXACT: layout U (entry|re-entry) class single' ;;
-    pctx-origin-scan) echo '\(run PC1 w=[0-9]+\): EXACT: layout U ' ;;
-    pctx-floor-lo) echo '\(member PC1 w=[0-9]+\): EXACT: layout U (entry|re-entry) class (belowlo|reentry_c1)' ;;
-    pctx-floor-run) echo '\(run PC1 w=[0-9]+\): EXACT: layout U (entry|re-entry) class ominbelow' ;;
-    pctx-wrong-entry) echo 'PC1 w=[0-9]+\): EXACT: layout U ' ;;
-    pctx-rest-leak) echo 'PC1 w=[0-9]+\): EXACT: layout U (entry|re-entry) class restfail' ;;
-    pctx-trace-lies|pctx-never-pc1) echo 'PC1 w=[0-9]+\): EXACT: layout U ' ;;
-    pctx-deny-ignored) echo 'deny-pres-ctx site [0-9]+ \((member|run) PC2 w=[0-9]+\): EXACT' ;;
-    pctx-generic-pc1) echo 'oml0\.deny-0 site [0-9]+: PC: .END table=pc chosen=PC1.' ;;
-    pctx-pc-reask) echo ': ASKS: 2 ' ;;
-    pctx-ask-everywhere) echo 'ASKS: 1 .*\(w0 site' ;;
-    pctx-rung-by-target) echo 'armv8-a\.default\.oml1\.deny-0 site [0-9]+ \(run PC1 w=[0-9]+\): EXACT' ;;
-    pctx-loop-under-deny) echo 'deny-pres-ctx site [0-9]+: IDENTITY' ;;
-    pctx-comment-pc2) echo 'deny-pres-ctx site [0-9]+: COMMENT: the PC2' ;;
-    pctx-comment-before-decide) echo 'COMMENT: the PC1 comment' ;;
-    pctx-rung-checked) echo 'x86-64.* mf_define: .*rule P4' ;;
-    pctx-cmt-closed) echo 'FAIL FLOOR: .* j\.cmt_' ;;
-    pctx-no-member-sites) echo 'FAIL FLOOR: .* j\.member_sites ' ;;
-    pctx-no-every-pos) echo 'FAIL FLOOR: .* j\.every ' ;;
-    ctl-oml) echo 'oml0\.deny-0 site [0-9]+: (RENDER|PC|IDENTITY)' ;;
+    S4670) echo 'EXACT: layout L .* FAULTED' ;;
+    S4671) echo 'PC1 w=[0-9]+\): EXACT: layout U (entry|re-entry) class single' ;;
+    S4672) echo '\(run PC1 w=[0-9]+\): EXACT: layout U ' ;;
+    S4673) echo '\(member PC1 w=[0-9]+\): EXACT: layout U (entry|re-entry) class (belowlo|reentry_c1)' ;;
+    S4674) echo 'PC1 w=[0-9]+\): EXACT: layout U ' ;;
+    S4675) echo 'deny-pres-ctx site [0-9]+ \((member|run) PC2 w=[0-9]+\): EXACT' ;;
+    S4676) echo 'oml0\.deny-0 site [0-9]+: PC: .END table=pc chosen=PC1.' ;;
+    S4677) echo 'COMMENT: the PC1 comment' ;;
+    S4678) echo ': ASKS: 2 ' ;;
+    S4679) echo 'x86-64.* mf_define: .*rule P4' ;;
     esac
 }
-PLANTS="pctx-no-bound pctx-bound-member-only pctx-bound-run-only pctx-off-by-one pctx-chain-short pctx-skip-inner
-pctx-origin-scan pctx-floor-lo pctx-floor-run pctx-wrong-entry pctx-rest-leak pctx-trace-lies pctx-deny-ignored
-pctx-never-pc1 pctx-generic-pc1 pctx-pc-reask pctx-ask-everywhere pctx-rung-by-target pctx-loop-under-deny
-pctx-comment-pc2 pctx-comment-before-decide pctx-cmt-closed pctx-rung-checked pctx-no-member-sites
-pctx-no-every-pos ctl-oml"
+PLANTS="S4670 S4671 S4672 S4673 S4674 S4675 S4676 S4677 S4678 S4679"
+# PLANT_TWINS: the PLANTS ids that are the same plant as the tests/mech/sabotages row of that id (an explicit list)
+PLANT_TWINS="S4670 S4671 S4672 S4673 S4674 S4675 S4676 S4677 S4678 S4679"
+# plant_edits ID: EDITS=(the plant's edits, one per plant_spec output line), or 1 if no plant ID
+plant_edits() {
+    local s l; s="$(plant_spec "$1")" || return 1
+    EDITS=(); while IFS= read -r l; do EDITS+=("$l"); done <<< "$s"
+}
+# --plant-check [check|dump]: every plant through the applier's loop over an in-memory copy of memfn/src (the
+# copy --plant makes), never applied or built (scripts/m6read_check_sab_anchors.py's plant pass)
+if [ "${1:-}" = "--plant-check" ]; then
+    case "${2:-check}" in check|dump) ;; *) echo "--plant-check [check|dump]" >&2; exit 2 ;; esac
+    args=()
+    for id in $PLANTS; do
+        if plant_edits "$id"; then args+=(--plant "$id" "${#EDITS[@]}" "${EDITS[@]}"); else args+=(--plant "$id" 0); fi
+    done
+    exec python3 -I "$ROOT/tests/lib/plants.py" "${2:-check}" win "$ROOT/memfn" \
+        "$ROOT/memfn/tests/run_g2_pctx.sh" --labels <(declare -f plant_spec) \
+        --files base <(cd "$ROOT/memfn" && ls src/*) --twins "$PLANT_TWINS" -- "${args[@]}"
+fi
 
-# apply_plant ID DIR: DIR/src (a copy of memfn/src) and DIR/gen.c (of the generator) with the plant's edits;
-# prints the join flags; non-zero (a message) when an edit does not match exactly once
+# apply_plant ID DIR: DIR/src (a copy of memfn/src) with the plant's edits, by THE ONE APPLIER
 apply_plant() {
     local id="$1" d="$2"
     cp -R "$ROOT/memfn/src" "$d/src"; cp "$G2/g2_pctx_gen.c" "$d/gen.c"
-    plant_spec "$id" | python3 -I -c '
-import sys
-d = sys.argv[1]
-flags = []
-for ln in sys.stdin.read().splitlines():
-    f, rest = ln.split("@@", 1)
-    if f == "JOIN":
-        flags.append(rest); continue
-    frm, to = rest.split("@@", 1)
-    frm, to = frm.replace("@N@", "\n"), to.replace("@N@", "\n")
-    p = d + "/" + ("gen.c" if f.startswith("gen/") else f)
-    s = open(p).read()
-    if s.count(frm) != 1:
-        sys.exit("plant edit FROM matches %d times in %s: %r" % (s.count(frm), f, frm[:80]))
-    open(p, "w").write(s.replace(frm, to))
-print(" ".join(flags))
-' "$d"
+    plant_edits "$id" || { echo "no plant $id"; return 1; }
+    python3 -I "$ROOT/tests/lib/plants.py" apply win "$d" -- "${EDITS[@]}" 2>&1 || return 1
 }
 
 if [ "${1:-}" = --plant ] || [ "${1:-}" = --plants ]; then
@@ -311,7 +291,7 @@ if [ "${1:-}" = --plant ] || [ "${1:-}" = --plants ]; then
     plant_one() {
         local id="$1" d="$WORK/plant.$id" jf f b
         mkdir -p "$d/kp" "$d/kt" "$d/run"
-        jf=$(apply_plant "$id" "$d") || { echo "PLANT $id SETUP-FAIL: $jf" > "$d/verdict"; return; }
+        jf=""; msg=$(apply_plant "$id" "$d") || { echo "PLANT $id SETUP-FAIL: $msg" > "$d/verdict"; return; }
         cp "$WORK"/kp0/*.o "$d/kp/"; cp "$WORK"/kt0/*.o "$d/kt/"
         for f in "$d"/src/*.c; do
             b=$(basename "${f%.c}")

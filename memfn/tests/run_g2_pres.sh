@@ -228,7 +228,10 @@ FLOOR_D3="pop:502 unspelled:750 everypos:9"
 # site's) and their shapes are floors, measured by lane lc1a on the Mac
 # (twins 291 wmem 105 wrun 239 wmax 58 full 500), the least less about 10 %.
 CTX_TABLE="cases:33 admitted:8 refused:25"
-FLOOR_CTX="twins:260 wmem:94 wrun:215 wmax:52 full:450"
+# R-55 LC-1b: `twindeny`, the twins whose widened LANDMARK the `pc` table would check (PC1) and which
+# therefore state `--memfn=no-pres-ctx` (the PC2 identity gate's deny cause), measured by lane lc1b on the
+# Mac (149 on every pass, seed 20261110), the least less about 10 %; the other twins keep no deny.
+FLOOR_CTX="twins:260 wmem:94 wrun:215 wmax:52 full:450 twindeny:134"
 
 # THE PLANTS: id, then one line FILE@@FROM@@TO per edit (FILE under
 # memfn/src; FROM replaced by TO, `\n` a newline, `\\n` the C escape, `\&`

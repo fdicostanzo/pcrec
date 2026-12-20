@@ -218,6 +218,7 @@ def mech_pass():
 PLANT_PINS = {   # exact plant count per runner (lane plantfix2, 2026-11-24; S3012 pres -> win, lane s3012fix)
     "memfn/tests/run_g2_win.sh": 39,
     "memfn/tests/run_g2_pres.sh": 34,
+    "memfn/tests/run_g2_pctx.sh": 10,   # R-55 LC-1b (lane lc1b): S4670-S4679, each the twin of its mech row
     "tests/memfn/run_proof.sh": 6,
     "tests/memfn/run_wreply.sh": 2,
     # U3 step 1 ONE-DECLINE-TABLE (lane u3s1): one GENERATED plant per witnessed decline_rows[] row
