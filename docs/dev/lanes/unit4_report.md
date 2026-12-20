@@ -140,8 +140,8 @@ Job `main-unit4-timing` (`docs/dev/lanes/unit4_evidence/timing.py`), `boxqueue: 
 
 - Branch `lane/unit4`, all work committed (HEAD = this report's commit). Worktree clean. The first
   maketest/mech jobs (queued on 4.2) were cancelled by me once the suite reds above were found; re-queued on 4.3.
-- (A)/(B) identity pins name 333ad9522; 4.3 moves bytes only at the two never-matching patterns (which failed to
-  compile on 4.2), so the manager's merge re-pin covers it.
+- (A)/(B) identity pins name 81a92265d (4.3, the last src commit); 4.3 moved bytes only at the two never-matching patterns (which failed to
+  compile on 4.2). The manager re-pins to the merge.
 - Queued (owner main, prio 340): `main-unit4-maketest`, `main-unit4-mech` (S4699-S4714 + S693 + S3048),
   `main-unit4-timing` (not before 2026-12-21 01:00). Not waited on.
 - Manager owes: merge (abi number final at merge; re-pin (A)/(B) to the merge), review r258, the N2 census for
