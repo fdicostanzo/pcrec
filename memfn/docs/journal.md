@@ -5352,3 +5352,8 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - make test 321 GREEN, mech 32/32. LC-1b is on main and PR #7 is MERGED.
 - Kit is idle. NEXT: unit 4 is main's; it will file any kit request through the ledger.
 - Housekeeping blocked: wtprune judges against the Mac's local main, which is not fast-forwarded. Asked main for the go.
+
+## 2026-12-20 ~09:30 — session CLOSE (/close)
+- The kit is idle: nothing in flight, the wait list empty, the delivered lanes pruned, and the Mac main tree fast-forwarded to feb75f7a4 (main's go).
+- wake.md was rewritten at bfa5866d3. The kit skill gains the 12-20 brief rule: a lane adding a kit table or row runs the full make test-memfn-g2. It is a shared file, proposed to main.
+- NEXT: main's unit 4 requests through the ledger, or main names the next kit priority (R-53/R-54 spans, R-52 class-jump rev 3, the cards defect).
