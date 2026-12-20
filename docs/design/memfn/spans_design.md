@@ -11,9 +11,9 @@ as written; U1 one paragraph from ready (F84 = r260 F40 RE-OPENED); U3 needed Q-
 U1 IS NOT CLEARED. The owner's build go ("spans u1 go: go", via main, 2026-12-20) was conditioned on rev 2 passing
 r262 with no new U1 finding; it failed (F76). Main ruled that it RE-ATTACHES when "a short re-check confirms F40-F46 +
 F76"; r263 did NOT confirm F40 (F84), so the condition is NOT met and U1 does not build on rev 3 or on this text until
-a re-check confirms it. The kit manager PROPOSES (r263's ruling) that rev 4's F84 paragraph be confirmed by a SHORT,
-U1-only re-check built from the text (0 movers at both bases, U1's plant red); how that check is framed to the owner
-is main's call.
+a re-check confirms it. MAIN (2026-12-20, this lane's rulings file): "The U1-only re-check of rev 4 is r264: 0 movers
+at both bases and U1's plant red. The owner's go re-attaches on it." R4P-U1 shows both on the Mac
+(spansdes5_evidence/u1/, with the patch and commands to rebuild it); r264 is the re-check.
 NO BUILD GO: this note designs; nothing here is built. Branch lane/spansdes5, cut from the kit branch lane/memfn-spans
 at e541f8452.
 ARCHITECTURE NOTE OF RECORD: docs/design/spans_arch.md rev 3 (ACCEPTED after r238, r239). This design ADDS SITES
@@ -29,11 +29,12 @@ Amendment 1), R-55 (memfn/docs/requests.md); finder ROW D1 (finder.c; D169's "on
 decisions.md D1, which is the two-engine design, r260 F55 (b)); r259's Manager's ruling and its ERRATUM; r260's
 Manager's ruling (binding); r262's Manager's ruling (binding: F64, F62, F77, F76, F78 and the U1 sentence, quoted
 where rev 3 relies on them); r263's Manager's ruling (binding: F84's fix shape, Q-9 RE-RULED shape (iii), F96's
-`named`, F103's U7 reading, F102, F105; quoted where rev 4 relies on them); the OWNER's rulings of 2026-12-20, by
-message via main: D186 add. 3 ("spans-rate-source: agree B"; Q-1 CLOSED) and D212 add. 4 ("spans-hold-exception:
-approved through u5"; NOT a build go; not covering U6c's bound statement, U7's pcrec hunks if any, or Q-2/Q-4); NEITHER
-addendum is in decisions.md at the kit tip e541f8452, and rev 3's record "main c206fff4e" is not an object in the
-repository (`git cat-file -t c206fff4e`: fatal; r263 FREEZE NOTE): main is asked for the record (Q-14); Q-9 (the kit
+`named`, F103's U7 reading, F102, F105; quoted where rev 4 relies on them); the OWNER's rulings of 2026-12-20: D186
+add. 3 ("spans-rate-source: agree B"; Q-1 CLOSED) and D212 add. 4 ("spans-hold-exception: approved through u5"; NOT a
+build go; not covering U6c's bound statement, pcrec hunks of U7 (it has none) or Q-2/Q-4), RECORDED in
+docs/dev/decisions.md on main: origin/main 8dacf2778 holds both, D212 add. 4 as commit c206fff4e (main, 2026-12-20,
+this lane's rulings file; r263's FREEZE NOTE found neither in the fetched repository then; neither is in the kit tip
+e541f8452's decisions.md, which predates them); Q-9 (the kit
 manager, AS RE-RULED by r263: shape (iii), no fields.def phase change; its rev 3 wording "gain MF_PH_DEFINE" is
 WITHDRAWN); Q-13 (the kit manager: the `named` bit, a U4 layout step; its DEFINITION as ruled by r263 F96); main's
 deny-rule settlement, kit commit d3e03226d (memfn/CLAUDE.md's deny rule follows D195's caller-effect rule; U6b takes
@@ -101,7 +102,7 @@ changes; Mac, gcc-16; spansdes5_evidence/), `BASE` = the same archive unpatched.
   `KIT_COST_SPARSE_MAX` 20,000 ppm with its basis. F101: doc nits. F104: `FF_PAIR_SHOT` reconciled with r259 F12 and
   F19.
 - RULINGS AND REGISTER. F102: the added sites listed under Departures, "NOT LEFT" withdrawn. F103: U7 kit-exempt
-  (pending main's confirmation, Q-16); U6c's bound statement HELD by main's word. F105: the header's rulings list.
+  (CONFIRMED by main: D210 applies); U6c's bound statement HELD by main's word. F105: the header's rulings list.
   F85-F87: U1's doc fixes (the `MF_SITE_ABI` reader grep, `-fno-scan-edge`'s floor, MFSTAY's `row`, the cap's
   place).
 
@@ -285,9 +286,9 @@ that copy; spansdes2's numbers below are rev 1's, re-cited with their commands):
 | finder row D1 (D169's base: "one-byte sites keep LIBC (D1)") | binds one-member forms | A one-member FORWARD stop is D1's libc `memchr`, by shape, on ADVANCE sites too (r259 F12 ruling). |
 | D197 (FF_MFIND "a measuring instrument only. It is never a pick") | binds every inline one-member finder | No inline one-member SWAR form is admitted anywhere; a reverse one-member stop takes the walk. |
 | D186 add. 2 ("I'd say if no analysis is provided, use the default." "The default is by encoding as well.") | the rate a row reads | governs every choice row EXCEPT the regime rows, which D186 add. 3 narrows (next row). |
-| D186 add. 3 (owner 2026-12-20, "spans-rate-source: agree B"; Q-1 CLOSED; by message via main, NOT in decisions.md at e541f8452: Q-14) | the rate a REGIME row reads | Only a caller-named `--analysis` bundle states a regime for the regime rows (PAIR-r, V1-r, `SF_STOP_SPARSE`). A blind or NONE compile sets no `SF_STOP_SPARSE` and keeps the walk; the known loss cells stay reported. The kit cannot tell a named bundle from the default prior today (mf_akind carries no source, D186 add. 2 / span_pick unit 1g), so U4 adds the seam fact that says so (U4, THE NAMED-REGIME FACT; Q-13), set only where a caller-named bundle other than the default prior ANSWERS byte-rate for the compile's encoding (r263 F96, the kit's reading of add. 3, ruled; main told, may object). |
-| D212 add. 4 (owner 2026-12-20, "spans-hold-exception: approved through u5"; by message via main; NOT in decisions.md at e541f8452, and rev 3's record "c206fff4e" does not resolve: Q-14) | the pcrec hunks under the hold | The pcrec hunks of every spans step up to and including U5 are OUT of the D212 add. 1 hold (settles r260 F52). NOT a build go: each step builds on a re-checked design and its own go, with its deny/OFF arm and a code round. NOT covered: U6c's pcrec bound statement (HELD, main 2026-12-20, r263 mid-round: "U6c's bound statement stays HELD"), U7's pcrec hunks IF ANY (U7 has none: kit-exempt, r263 F103, Q-16), the pcrec rows Q-2/Q-4. Main placed INSIDE it (r263 mid-round): U5's include writer (Q-12) and Q-13's `named` bit as a U4 layout step. |
-| D212 add. 1 item 3 (holds "[CLASS-RUN-SKIP]'s own units past RM-5, new opt rounds"); kit exempt; main's Q-M2 | scope of the hold | U1: a byte-identical refactor (no optimization). U2: E's (flip units a census justifies proceed). U6: `prime-span-in-unit` (the one exception, Q-M2). The KIT halves of U3-U5: kit-exempt. U7: KIT-EXEMPT whole (it has NO pcrec hunk: vany.c under `-fmemfn-simd`; D212 add. 4's "not covered" binds only a pcrec hunk; r263 F103 ruling, main asked to confirm, Q-16). The PCREC hunks of U3, U4 and U5: OUT of the hold by D212 add. 4 (next rows; r260 F52 settled), not a build go. U6c's pcrec bound statement: HELD (main 2026-12-20, r263 mid-round). Q-2, Q-4: PCREC rows, HELD (Q-M2). |
+| D186 add. 3 (owner 2026-12-20, "spans-rate-source: agree B"; Q-1 CLOSED; decisions.md on main, origin/main 8dacf2778) | the rate a REGIME row reads | Only a caller-named `--analysis` bundle states a regime for the regime rows (PAIR-r, V1-r, `SF_STOP_SPARSE`). A blind or NONE compile sets no `SF_STOP_SPARSE` and keeps the walk; the known loss cells stay reported. The kit cannot tell a named bundle from the default prior today (mf_akind carries no source, D186 add. 2 / span_pick unit 1g), so U4 adds the seam fact that says so (U4, THE NAMED-REGIME FACT; Q-13), set only where a caller-named bundle other than the default prior ANSWERS byte-rate for the compile's encoding (r263 F96, the kit's reading of add. 3, ruled; AGREED by main 2026-12-20: "`--analysis=default` is not caller-named"). |
+| D212 add. 4 (owner 2026-12-20, "spans-hold-exception: approved through u5"; decisions.md on main, commit c206fff4e, in origin/main 8dacf2778) | the pcrec hunks under the hold | The pcrec hunks of every spans step up to and including U5 are OUT of the D212 add. 1 hold (settles r260 F52). NOT a build go: each step builds on a re-checked design and its own go, with its deny/OFF arm and a code round. NOT covered: U6c's pcrec bound statement (HELD, main 2026-12-20, r263 mid-round: "U6c's bound statement stays HELD"), U7's pcrec hunks IF ANY (U7 has none: kit-exempt, CONFIRMED by main, r263 F103), the pcrec rows Q-2/Q-4. Main placed INSIDE it (r263 mid-round): U5's include writer (Q-12) and Q-13's `named` bit as a U4 layout step. |
+| D212 add. 1 item 3 (holds "[CLASS-RUN-SKIP]'s own units past RM-5, new opt rounds"); kit exempt; main's Q-M2 | scope of the hold | U1: a byte-identical refactor (no optimization). U2: E's (flip units a census justifies proceed). U6: `prime-span-in-unit` (the one exception, Q-M2). The KIT halves of U3-U5: kit-exempt. U7: KIT-EXEMPT whole, CONFIRMED by main (2026-12-20): "with no pcrec hunk, add. 4's 'not covered' binds pcrec hunks only, and U7 sits under -fmemfn-simd, so D210 applies" (r263 F103). The PCREC hunks of U3, U4 and U5: OUT of the hold by D212 add. 4 (next rows; r260 F52 settled), not a build go. U6c's pcrec bound statement: HELD (main 2026-12-20, r263 mid-round). Q-2, Q-4: PCREC rows, HELD (Q-M2). |
 | `prime-span-in-unit` | owner: "Proceed with what is needed to complete."; main's Q-M1 | U6, with [PRIME-SPAN]'s census FIRST: the census REPORTS before any wiring builds (U6's gate). |
 | R-53 "scalar AND SIMD-layer forms" | D210 | SIMD optional (U7), against pcrec's own scalar only. |
 | r259 F13 (ADOPTED); r260 F47 (amends its deny sentence) | binding | Slot STAY = admission only; slot FIND = the one form row set, scope widened per walker; one deny per form PER SCOPE-WIDENING CHANGE. See "Departures". |
@@ -791,7 +792,7 @@ THE NAMED-REGIME FACT (Q-13, the bit's home; its DEFINITION as RULED by r263 F96
 caller-named. `named` is set only when a bundle the CALLER named, other than the default prior, ANSWERS the byte-rate
 question for the compile's encoding. A chain that merely holds such a bundle does not set it, nor does a bundle
 answering for another encoding. Every other case keeps the walk. This is the kit's reading of D186 add. 3; it keeps
-today's behaviour where unsure, and main is told and can object."). The kit cannot tell a named bundle from the prior
+today's behaviour where unsure, and main is told and can object."). Main AGREED (2026-12-20): "`--analysis=default` is not caller-named". The kit cannot tell a named bundle from the prior
 today (`kit_byte_rate` returns the default prior's table on a blind compile; mf_akind states no source by design, D186
 add. 2 / span_pick unit 1g), so U4 adds ONE seam fact, pcrec-stated: the byte-rate kind's `named` bit, set in
 src/core/findings.c's byte-rate derivation (`find_derive_byte_rate_status`) AFTER the selection rule answers: `named`
@@ -1404,8 +1405,8 @@ Each: kind, gate, plants (ids S-TBD from main; each with its NET), deny, registe
     site with a one- or two-byte EXIT decides D1 or PAIR-r: a forward form on a reverse site, G2's reverse PRIME family;
     the real reverse hazard r262 F65 named, which replaces rev 2's unreachable PAIR witness); `floor` off by one (the
     `adv-bound` lever on `(?<!x{300})c+` under `--analysis`). CONDITIONAL on U4.
-- U7 SIMD-LAYER FORMS (optional, last; D210; KIT-EXEMPT: no pcrec hunk, so D212 add. 4's "not covered" does not bind
-  it, the kit manager's r263 F103 ruling, main asked to confirm, Q-16). vany.c's `mf_kernel_find_any` as the SIMD form of PAIR under
+- U7 SIMD-LAYER FORMS (optional, last; D210; KIT-EXEMPT, CONFIRMED by main 2026-12-20: "with no pcrec hunk, add. 4's
+  'not covered' binds pcrec hunks only, and U7 sits under -fmemfn-simd, so D210 applies"; r263 F103). vany.c's `mf_kernel_find_any` as the SIMD form of PAIR under
   `-fmemfn-simd`; reported against pcrec's scalar artifact only; it ROUTES vany.c, so register row 51 is MET and closes
   with it, and [MEMFN-PAIRSIMD] closes with its scalar-beating measurement. Register row 44 is MET here (the first
   SIMD-layer form that changes a spelling table).
@@ -1632,20 +1633,17 @@ format confirmed against the reducer's input checks when main writes it).
   U5's DFA-path include writer (the target-headers mark and the art_end assertion) is U5's pcrec hunk, inside D212
   add. 4." Rev 4 makes that writer the ONE writer for both engines and lands it at U3 (r263 F94; U3 PCREC); Q-15 asks
   main to confirm the move.
-- Q-14 (MAIN) THE RECORD OF THE OWNER's TWO RULINGS. D186 add. 3 ("spans-rate-source: agree B") and D212 add. 4
-  ("spans-hold-exception: approved through u5") are relied on throughout and are by message only: neither addendum is
-  in docs/dev/decisions.md at the kit tip e541f8452, and rev 3's cited record "main c206fff4e" is not an object in the
-  repository. Main is asked to write the two addenda (or name the commit that holds them) so the design cites a record.
+- Q-14 (MAIN; ANSWERED 2026-12-20) THE RECORD OF THE OWNER's TWO RULINGS: "the records now exist. origin/main
+  8dacf2778 holds D212 add. 4 (c206fff4e) and D186 add. 3; cite them by number and commit" (the header cites them).
 - Q-15 (MAIN) THE INCLUDE WRITER LANDS AT U3. Q-12 placed the mark + re-stated assertion in U5's pcrec hunk; rev 4
   lands it at U3 (the first unit whose kit text calls `memchr` from an ADVANCE form) as the ONE writer for both
   engines, withdrawing rev 3's VM-only prologue line (r263 F94). It is the same code under the same exception (D212
   add. 4, "approved through u5", covers U3 as it covers U5). Measured: R4P-U3's corpus movers are the same 116, all
   answer-identical and standalone-compilable; BASE artifacts do not move. LEANING: confirm.
-- Q-16 (MAIN) U7 AND THE HOLD (r263 F103; the kit manager's ruling: "U7 has NO pcrec hunk (kit-only vany.c under
-  -fmemfn-simd), so it is kit work exempt from the hold (D212 add. 1). D212 add. 4's 'not covered' binds only a pcrec
-  hunk, which U7 does not have. Main is asked to confirm."). U7's text: `mf_kernel_find_any` as the SIMD form of PAIR
-  under `-fmemfn-simd`, reported against pcrec's scalar artifact. LEANING: confirm (kit-exempt).
-- Q-17 (MAIN, FYI; the kit's reading of D186 add. 3 under r263 F96, which main may object to) THE NAMED FACT's EDGES.
+- Q-16 (MAIN; CONFIRMED 2026-12-20) U7 AND THE HOLD (r263 F103): "U7 is CONFIRMED kit-exempt: with no pcrec hunk,
+  add. 4's 'not covered' binds pcrec hunks only, and U7 sits under -fmemfn-simd, so D210 applies."
+- Q-17 (MAIN, FYI; F96's reading AGREED by main 2026-12-20, "`--analysis=default` is not caller-named"; edge (c) is
+  the kit's own and main may object) THE NAMED FACT's EDGES.
   (a) `--analysis=default` names the shipped prior and is NOT caller-named (ruled); (b) a caller bundle that serves
   byte-rate only for ANOTHER encoding, or that falls through to the terminal, answers from the prior: not named
   (ruled); (c) a `-I` file named `default.rxt`, resolved by `--analysis=default` before the store (the S2 stop

@@ -1,0 +1,8 @@
+# p_u3lit: [emit_sweep] tree=/var/tmp/pcrec-claude/scratch/spansdes5/base out=/var/tmp/pcrec-claude/scratch/spansdes5/sw/p_u3lit cc=gcc-16 jobs=3 comp_timeout=90 comp_jobs=3 streams=c-default,c-vm extra=[] arms=
+-- stream: c-default --
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=2026 asymmetric=0
+-- stream: c-vm --
+  population=8091 both_ok(reach)=7421 both_refuse=670 movers=3015 asymmetric=0
+elapsed: 84.9s
+emit_sweep: DONE rc=1
+EXIT rc=1

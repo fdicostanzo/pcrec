@@ -1,0 +1,59 @@
+diff -ruN -x build -x build* -x *.o ref_u1/memfn/src/finder.c u1/memfn/src/finder.c
+--- ref_u1/memfn/src/finder.c	2026-12-20 16:05:20
++++ u1/memfn/src/finder.c	2026-12-20 15:49:38
+@@ -252,38 +252,29 @@
+ FD_CT(ct_p3,  "P3",  use_none,    KD_ALL,            CM(N_OPTIONAL),  MF_ANY,      LY_ALL)
+ FD_CT(ct_p4,  "P4",  use_none,    KD_ALL,            NEED_ALL,        MF_ANY,      LY_ALL)
+ FD_CT(ct_p9,  "P9",  use_none,    KD_ALL,            NEED_ALL,        MF_ANY,      LY_ALL)
+-/* Slot STAY's rows (R-54 U1; spans_design rev 3 "THE STAY ROWS' GATE
+-   CONTRACT", r260 F40): each uses NOTHING and SERVES every class of every
+-   field an ADVANCE site states: FD_SERVES_COMMON plus MF_ANY for the ADVANCE
+-   hooks `more`, `peek`, `step`, `cursor`, `count`, `count_start`, `indent`,
+-   `member` (and `walker`, which has no fields.def row: the gate does not
+-   classify it). An admission reads only the set, the walker and the
+-   direction, and renders nothing. */
+-/* PROTOTYPE OC-1: the text's list alone DECLINES every STAY site (the gate
+-   finds stated DEFINE fields it does not name); the default build adds the
+-   fields below so the admission decides. -DPROTO_TEXT_SERVES_STAY_LITERAL
+-   builds the text's list exactly. */
+-#ifdef PROTO_TEXT_SERVES_STAY_LITERAL
+-#define PROTO_STAY_SERVES_EXTRA
+-#else
+-#ifndef PROTO_STAY_SERVES_EXTRA
+-#define PROTO_STAY_SERVES_EXTRA \
+-    [FLD_body] = MF_ANY, [FLD_layer] = MF_ANY, [FLD_need] = MF_ANY, \
+-    [FLD_table_ref] = MF_ANY,       /* each one alone, dropped, moves bytes */
+-#endif
+-#endif
+-#ifndef PROTO_PLANT_STAY_SERVES_COMMON
++/* Slot STAY's rows (R-54 U1; spans_design rev 4 "THE STAY ROWS' GATE
++   CONTRACT", r263 F84 / r260 F40): the house FD_CT shape, as P4/P9. Each
++   uses NOTHING and serves every DEFINE-phase field a STAY site states
++   (FD_SERVES_COMMON + table_ref, core, site_kind, need, body, layer). The
++   ask walks at MF_PH_DEFINE, so USE-phase hooks are never classified. */
++#ifdef PROTO_TEXT_SERVES_STAY_LITERAL   /* rev 3's text: the r263 F84 defect */
+ #define FD_SERVES_STAY \
+     FD_SERVES_COMMON \
+     [FLD_more] = MF_ANY, [FLD_peek] = MF_ANY, [FLD_step] = MF_ANY, \
+     [FLD_cursor] = MF_ANY, [FLD_count] = MF_ANY, [FLD_count_start] = MF_ANY, \
+-    [FLD_indent] = MF_ANY,   /* `member`: already in FD_SERVES_COMMON */ \
+-    PROTO_STAY_SERVES_EXTRA
+-#else   /* the plant: the house FD_SERVES_COMMON alone */
+-#define FD_SERVES_STAY FD_SERVES_COMMON
+-#endif
++    [FLD_indent] = MF_ANY,
+ static const gate_contract ct_s192  = { "fd", "S192",   NU(use_none), { FD_SERVES_STAY } };
+ static const gate_contract ct_sstep = { "fd", "S-step", NU(use_none), { FD_SERVES_STAY } };
++#elif defined(PROTO_PLANT_STAY_BODY_NARROW)  /* rev 4's plant: `body` served by no class */
++FD_CT(ct_s192,  "S192",   use_none, KD_ALL, NEED_ALL, 0, LY_ALL)
++FD_CT(ct_sstep, "S-step", use_none, KD_ALL, NEED_ALL, 0, LY_ALL)
++#elif defined(PROTO_PLANT_STAY_NEED_NARROW)  /* rev 4's plant, second shape: `need` N_OPTIONAL only */
++FD_CT(ct_s192,  "S192",   use_none, KD_ALL, CM(N_OPTIONAL), MF_ANY, LY_ALL)
++FD_CT(ct_sstep, "S-step", use_none, KD_ALL, CM(N_OPTIONAL), MF_ANY, LY_ALL)
++#else
++FD_CT(ct_s192,  "S192",   use_none, KD_ALL, NEED_ALL, MF_ANY, LY_ALL)
++FD_CT(ct_sstep, "S-step", use_none, KD_ALL, NEED_ALL, MF_ANY, LY_ALL)
++#endif
+ 
+ /* S192's threshold: "M2.1's alphabet-size threshold, set on one case (h,
+    `.*=.*`, 2026-08-09)" -- the uniform rate's mass (presence.c, "MASS is

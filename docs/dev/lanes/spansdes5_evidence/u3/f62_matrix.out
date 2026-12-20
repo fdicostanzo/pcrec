@@ -1,0 +1,24 @@
+u3s3             count=0        RENDERED form_id=adv_libc
+u3s3             count=0 two=1  RENDERED form_id=adv_libc
+u3s3             count=1        RENDERED form_id=generic
+u3s3             count=1 two=1  RENDERED form_id=generic
+u3s3             rd=1           RENDERED form_id=generic
+u3s3             rd=1 two=1     RENDERED form_id=generic
+u3s3             om=1           RENDERED form_id=generic
+u3s3             om=1 two=1     RENDERED form_id=generic
+u3s3             note=1         RENDERED form_id=generic
+u3s3             note=1 two=1   RENDERED form_id=generic
+u3s3             moved=1        REFUSED: mf_define: no row serves this site: `moved` (R2: stated as OTHER, not served)
+u3s3             moved=1 two=1  DEFINE REFUSED: mf_define: no row serves this site: `moved` (R2: stated as OTHER, not served)
+u3s3_f62plant    count=0        RENDERED form_id=adv_libc
+u3s3_f62plant    count=0 two=1  RENDERED form_id=adv_libc
+u3s3_f62plant    count=1        REFUSED: mf_define: no row serves this site (the finder row D1's routed pick): `count` (R2: stated as OTHER, not served)
+u3s3_f62plant    count=1 two=1  USE REFUSED: mf_use: row `adv_libc` does not serve this use of handle 1: `count` (R2: stated as OTHER, not served)
+u3s3_f62plant    rd=1           REFUSED: mf_define: no row serves this site (the finder row D1's routed pick): `result_decl` (R2: stated as OTHER, not served)
+u3s3_f62plant    rd=1 two=1     USE REFUSED: mf_use: row `adv_libc` does not serve this use of handle 1: `result_decl` (R2: stated as OTHER, not served)
+u3s3_f62plant    om=1           REFUSED: mf_define: no row serves this site (the finder row D1's routed pick): `on_miss` (R2: stated as JUMP, not served)
+u3s3_f62plant    om=1 two=1     USE REFUSED: mf_use: row `adv_libc` does not serve this use of handle 1: `on_miss` (R2: stated as JUMP, not served)
+u3s3_f62plant    note=1         REFUSED: mf_define: no row serves this site (the finder row D1's routed pick): `note` (R2: stated as OTHER, not served)
+u3s3_f62plant    note=1 two=1   DEFINE REFUSED: mf_define: no row serves this site (the finder row D1's routed pick): `note` (R2: stated as OTHER, not served)
+u3s3_f62plant    moved=1        REFUSED: mf_define: no row serves this site (the finder row D1's routed pick): `moved` (R2: stated as OTHER, not served)
+u3s3_f62plant    moved=1 two=1  DEFINE REFUSED: mf_define: no row serves this site (the finder row D1's routed pick): `moved` (R2: stated as OTHER, not served)
