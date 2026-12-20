@@ -1177,6 +1177,18 @@ if [ "$rows" = 1 ]; then
                 > "$work/prestr.log" 2> "$work/reach/gen-prestr.err" \
             || { tail -5 "$work/prestr.log" "$work/reach/gen-prestr.err"; echo "run_g2.sh: the traced PRESENCE generator failed" >&2; exit 2; }
     }
+    # R-55 LC-1b (the r257 landing's leg-1 red): the LANDMARK-CONTEXT generator (g2_pctx_gen.c), traced. Its
+    # sites are the only G2 sites stating a landmark context, so the `pc` table's PC1 row is chosen here alone
+    # until unit 4 (every other process's landmark sites are PC2 by role); the pctx family itself
+    # (run_g2_pctx.sh) runs its own kit objects, outside this census. One pass: generic target, default lever,
+    # comments open, no deny, run_g2_pctx.sh's own seed and site count.
+    want rows && {
+        "$TO" 300 "$gencc" -std=gnu11 -O1 -I "$inc" -I "$g2" "$g2/g2_pctx_gen.c" "$lib" -o "$work/g2_pctx_gen_tr" \
+            && mkdir -p "$work/pctxtr" \
+            && "$TO" 600 "$work/g2_pctx_gen_tr" 20261220 600 "$work/pctxtr" generic 0 1 0 \
+                > "$work/pctxtr.log" 2> "$work/reach/gen-pctxtr.err" \
+            || { tail -5 "$work/pctxtr.log" "$work/reach/gen-pctxtr.err"; echo "run_g2.sh: the traced LANDMARK-CONTEXT generator failed" >&2; exit 2; }
+    }
     echo "== rows: kit selection-table rows chosen over the whole tier (MFTRACE REACH, summed)"
     nproc_files=0; noreach=""
     for f in "$work"/reach/*.err; do

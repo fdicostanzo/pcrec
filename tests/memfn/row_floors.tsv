@@ -16,6 +16,11 @@
 #   g2_floor       the least number of selections of the row over G2 (memfn/
 #                  tests/run_g2.sh, the quick tier).
 #
+# The `pc` rows (R-55 LC-1b; the leg-1 red fixed by the kit 2026-12-20): g2 floors are floor(0.9 x) of
+# `make test-memfn-g2` with the traced LANDMARK-CONTEXT pass in the rows tier: PC1 741 chosen (Mac run
+# 2026-12-20, that pass alone; the pass is generic-target, seed 20261220, so its count is host-independent),
+# PC2 149 chosen (the Mac run and main's Linux leg-1 run agree). pcrec floors stay `-` until unit 4.
+#
 # PLACEHOLDER = not measured yet. NO NUMBER HERE IS INVENTED: each comes
 # from a run, and is written as floor(0.9 x measured) (the G2 floors' own
 # "measured less ~10%" rule), by hand, with the run named in the commit.
@@ -127,5 +132,5 @@ fd	PD	-	PLACEHOLDER
 fd	P3	218956	PLACEHOLDER
 fd	P4	3994	PLACEHOLDER
 fd	P9	2982	PLACEHOLDER
-pc	PC1	-	PLACEHOLDER
-pc	PC2	-	PLACEHOLDER
+pc	PC1	-	666
+pc	PC2	-	134
