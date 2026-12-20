@@ -53,13 +53,13 @@ report commit follows.
   `ppm_lo`/`ppm_hi` are UNREAD (no kit reader, D77); "each OTHER constant is refused where it is not true".
 - **F3** memfn/src/window_check.c `wf_old_fields`: refuses a `preds[]` entry's `span_class` PRESENCE or `ctx_exact`,
   `npspan`/`pspans`, `head_max`, `pres_proof` (any field nonzero), each with its own text. Exactly the ruled list:
-  `preds[]`'s `omin`/`member_order` on a window site stay unrefused (unread there); memfn.h's PRESENCE CLASS header
-  ("each must be 0 on `pred` and `preds[]`, refused otherwise") still over-claims for those two on a WINDOW site's
-  `preds[]` (pre-existing; not in the ruling: a question for the kit manager, see Charter vs committed). The memfn.h
+  then, by the kit manager's ruling R1 (rulings file), `preds[]`'s `omin` and `member_order` too, in the same clause
+  and text (432b20c73), so memfn.h's PRESENCE CLASS header ("each must be 0 on `pred` and `preds[]`, refused
+  otherwise") holds as written on a window site. The memfn.h
   `ctx_exact` comment and integration.md's `[R-55 LC-1a]` block now say which check refuses what on a window site
-  (and the block states F1's "before any reader on every entry point"). G2-W control block: 8 cases (the three `pred`
-  ones, `preds[].ctx_exact`, `preds[].span_class`, `pspans`, `head_max`, `pres_proof`), each held to ITS rule's text;
-  run_g2_win.sh's equality 3 -> 8. Corpus: the byte sweeps show no mover and no new refusal, so pcrec states none of
+  (and the block states F1's "before any reader on every entry point"). G2-W control block: 10 cases (the three `pred`
+  ones, `preds[].ctx_exact`, `preds[].span_class`, `pspans`, `head_max`, `pres_proof`, and R1's `preds[].omin`,
+  `preds[].member_order`), each held to ITS rule's text; run_g2_win.sh's equality 3 -> 10. Corpus: the byte sweeps show no mover and no new refusal, so pcrec states none of
   these on a window site (STOP rule not triggered).
 - **F4** g2_pres_gen.c: `g_ctx_refused` counts the pass (ctx_refuse and ctx_refuse_derived), printed as `refused=`;
   run_g2_pres.sh `CTX_TABLE="cases:33 admitted:8 refused:25"` (31 + the 2 F1 rows; 23 + 2 refusals) with its comment
@@ -117,16 +117,24 @@ asan PASS). `scripts/check_sab_reach_arms.py --selftest`: green (122 arms). `scr
 | S4664 (NEW, F1) | compose.c | ok (REACH-G2P-CTX-DERIVED) | g2pres 10 fail / 2815061 pass: DETECTED |
 | S4665 (NEW, F3) | window_check.c | ok (REACH-G2W-CTX-PREDS) | g2win 13 fail / 21937 pass: DETECTED |
 
+R1 RE-RUN at 432b20c73 (the clause widened, S4665 re-planted): `run_sabotage_matrix.sh S4662 S4665` (log scratch
+mech_r1.log): `COMPLETE: 2 rows (unexpected: 0, undetected: 0, unreached: 0, anomalies: 0 ...)`, both DETECTED
+(g2win 13 fail / 21937 pass each). G2-W standalone (`bash memfn/tests/run_g2_win.sh`, log scratch g2win_r1.log): rc 1,
+`checks passed: 30212`, `checks failed: 2`, the only FAIL lines the two Mac floors (`loops report: 5 < 7`), so the
+G2WCTX 10-of-10 equality held. Plant census `synall.py`: 245 rows, 0 failing. `make strict` rc 0. drv3 at 432b20c73:
+`preds[0].ctx_exact` / `span_class PRESENCE` refused by the widened `preds[]` rule, controls admitted.
+m6read_check_sab_anchors and check_sab_reach_arms --selftest green.
+
 S4664's failing direction measured at kit level too (Fixes, F1 (b)): with the window_route call disabled, the derived
 rows' define is refused by "a derived run part where the run's presence link is not tested", not by its own rule.
 Reach probes on the clean tip (`run_g2_pres.sh --reach`, `run_g2_win.sh --reach`): REACH-G2P-CTX-TABLE n=33,
 REACH-G2P-CTX-DERIVED n=2, REACH-G2P-CTX-TWIN n=178, REACH-G2W-CTX-OLDFIELDS, REACH-G2W-CTX-PREDS.
 
-G2 (`make test-memfn-g2`, quick tier) at the tip, log /var/tmp/pcrec-claude/scratch/lc1afix/g2_tip.log: rc 2, `checks
+G2 (`make test-memfn-g2`, quick tier) at b51719a2d (before R1), log /var/tmp/pcrec-claude/scratch/lc1afix/g2_tip.log: rc 2, `checks
 passed: 70249049`; its `failures:` list diffs EQUAL to the base's Mac-host list (the lc1a lane's G2 log of the same kit
 code, /var/tmp/pcrec-claude/scratch/lc1a/logs/g2_lane.log): five SIMD-family arms; window plain and traced 2 each (`floor
 default loops report: 5 < 7`, `floor head 64 loops report: 5 < 7`, the only FAIL lines in the window sections, so the
-G2WCTX 8-of-8 equality held); find-any 1; one-member 1; rows (b) `fn/mfind-w16 fn/mfind-w32`. `PASS: presence family
+G2WCTX equality, then 8 of 8, held; R1's 10 of 10 below); find-any 1; one-member 1; rows (b) `fn/mfind-w16 fn/mfind-w32`. `PASS: presence family
 (checks passed: 5623831)` (5623827 at the base per the lc1a report): the CTX_TABLE equality `cases:33 admitted:8 refused:25` held on
 every pass (a miss is a `note`, which fails the family).
 
@@ -146,7 +154,10 @@ scripts/emit_sweep.py, the LC-1a lane's shape (scratch `sweep.sh`): ref = `git a
 - plain utf8 (`--extra-base='-e utf8'`): rc 0; every stream `movers=0 asymmetric=0`.
 - `-fcomments` byte (`--streams c-default,c-vm,composition --extra=-fcomments --no-differ-floor`): rc 0; every stream
   `movers=0 asymmetric=0`.
-Logs: /var/tmp/pcrec-claude/scratch/lc1afix/sweep/lc1afix.{plain_byte,plain_utf8,cmt_byte}.log. No stamp moved (stamps
+Logs: /var/tmp/pcrec-claude/scratch/lc1afix/sweep/lc1afix.{plain_byte,plain_utf8,cmt_byte}.log.
+R1 re-run at 432b20c73, plain byte: rc 0, every stream `movers=0 asymmetric=0` (8091 argv, 489 composition files),
+self-check passed (sweep/lc1afix_r1.plain_byte.log): the corpus states no `preds[]` omin/member_order on a window site
+(R1's STOP condition not met). The utf8 and `-fcomments` arms ran at b51719a2d, before R1 (a kit refusal-only change). No stamp moved (stamps
 are artifact text). `MF_SITE_ABI` unchanged (31).
 
 ## Linux legs for main
@@ -154,7 +165,7 @@ are artifact text). `MF_SITE_ABI` unchanged (31).
 Run on the Linux dev box at the lane tip (from the worktree root, after `make -j16`):
 
     make strict
-    make test-memfn-g2            # presence family PASS; G2PCTX ... cases=33 admitted=8 refused=25; G2WCTX 8 of 8
+    make test-memfn-g2            # presence family PASS; G2PCTX ... cases=33 admitted=8 refused=25; G2WCTX 10 of 10
     bash tests/mech/run_sabotage_matrix.sh S4660 S4661 S4662 S4663 S4664 S4665   # all DETECTED
     make test-memfn-reach
     bash tests/ci/cloud_population.sh
@@ -173,22 +184,19 @@ plus main's usual merge gate (make test, full mech at the batch gate).
 | F1 entry-point x reader order table | "Entry-point order" |
 | F2 re-word (memfn.h, design MEMBER bullet) | done |
 | F3 wf_old_fields refusals + one G2-W row each + two sentences | done; plus mech S4665 (the brief's optional id) |
+| R1 (rulings file): window `preds[]` `omin`, `member_order` refused, one G2-W row each | done, 432b20c73; S4665 re-planted over the whole clause (two edits) |
 | F4 refused count, CTX_TABLE, S4660 header, cv() anchor | done: `cases:33 admitted:8 refused:25` |
 | F5 anchored grep + comment | done |
 | F9 static assert, F10 comment, F11 gloss | done |
 | STOP rules | none fired: 0 byte movers, `MF_SITE_ABI` 31, the corpus states none of F3's fields, premises held |
 
-Open for the kit manager (not done, outside the ruling's words): memfn.h's PRESENCE CLASS header says the presence facts
-are "0 on `pred` and `preds[]`, refused otherwise"; on a WINDOW site's `preds[]`, `omin` and `member_order` are still
-neither read nor refused (the ruling listed `ctx_exact` and `span_class` PRESENCE). Either two more wf_old_fields
-clauses with G2-W rows, or a narrowed header sentence.
-Rulings file: empty at every checkpoint (no entry applied).
+The question this report first left open (a window site's `preds[]` `omin`/`member_order`) was ruled R1: add the two
+clauses; done. Rulings file: R1 is its only entry, applied.
 `scripts/summary_lint.py --drift`: 2 drifted summaries (checkers_lookaround.md on [FLIP-LOSSES]/flipcand_arch.md;
 search_kit.md on memfn/docs/requests.md/[FLIP-LOSSES]), neither anchor touched by this lane: not mine to fix.
 
 ## STATE AT HANDOFF
 
-STATE: done. Branch lane/lc1afix, tip = the commit carrying this report (sha in the handback message; code at
-a7fb9748b, checks at 6cb84dc20, validated tree b51719a2d differs from the tip only in this report). Rulings file:
-empty, last entry applied: none. Suite lock released.
+STATE: done. Branch lane/lc1afix, tip = the commit carrying this report (sha in the handback message); code at
+a7fb9748b + R1's 432b20c73, checks at 6cb84dc20 + 432b20c73. Rulings file: last entry applied R1. Suite lock released.
 OWED: none
