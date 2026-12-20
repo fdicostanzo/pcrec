@@ -305,6 +305,8 @@ All at the lane tip, on the Linux dev box, in a lane worktree, with `export TMPD
   - R1 (oracle: merge, sets, CLAUDE.md lines, self-test wiring): applied.
   - R2 (merge origin/main before final validation): applied after mech. The merge is docs only (9 files, no code), so
     `make strict` and the doc lints were re-run, and the code gates were not re-run.
+OWED: none (the Linux legs are main's, as exact commands in "Linux legs for main").
+
 - No run of mine is live.
 - The Mac suite lock is released.
 - Scratch is /var/tmp/pcrec-claude/scratch/lc1b/: logs/, the base build, the trace build, the full 26-plant table,
