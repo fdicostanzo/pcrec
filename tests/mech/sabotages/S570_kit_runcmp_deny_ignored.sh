@@ -31,5 +31,7 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 # Re-aimed by lane r13 (R-13, 2026-10-09): its anchor moved with the R4e' batch 1 seam
 # (kit_walk's per-row step / fn_rows[]'s decl column / the seam's level blocks); same intent.
-SAB_BEFORE='    if ((d & denies) ||'
-SAB_AFTER='    if ((0 && (d & denies)) ||   /* SABOTAGE S570 */'
+# Re-anchored by lane lc1bfix (review r257 house-2, 2026-12-20): the walk's deny test moved, unchanged, into
+# its one home kit_row_denied (compose.c), which walk_row and the `pc` table's `why` both read.
+SAB_BEFORE='    return (d & denies) ||'
+SAB_AFTER='    return (0 && (d & denies)) ||   /* SABOTAGE S570 */'

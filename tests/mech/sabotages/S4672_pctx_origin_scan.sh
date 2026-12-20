@@ -16,4 +16,5 @@ SAB_BEFORE='        if (kit_ctx_chain(art, o, "subject", "cand", x->ctx)) return
 SAB_AFTER='        char oc[48]; snprintf(oc, sizeof oc, "(cand + %d)", x->k > 0 ? x->k : 0);   /* SABOTAGE S4672 */
         if (kit_ctx_chain(art, o, "subject", oc, x->ctx)) return -1;'
 SAB_REACH='TMPDIR="$REACH_TMP" bash "$TREE/memfn/tests/run_g2_pctx.sh" --reach'
-SAB_REACH_EXPECT="REACH-G2PC-RUN-PC1"
+# the row's OWN witness, a run at scan offset k >= 1 (the join's memchr_k1; review r257 CHECKS-1)
+SAB_REACH_EXPECT="REACH-G2PC-RUN-K1"

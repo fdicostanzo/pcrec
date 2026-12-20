@@ -34,9 +34,9 @@ SAB_COUNT=1
 # (kit_walk's per-row step / fn_rows[]'s decl column / the seam's level blocks); same intent.
 # RE-AIMED 2026-11-14 (lane mfind): fn-mfind's row now sits between pair and memchr, so the
 # plant writes memchr's row AHEAD of pair's (first match takes it; its own later row is unreached).
-SAB_BEFORE='    { FN_BODY, pair_holds,   pair_body,   &fn_pair_ct,   NULL, FF_PAIR },'
-SAB_AFTER='    { FN_BODY, memchr_holds, memchr_body, &fn_memchr_ct, NULL, FF_LIBC },   /* SABOTAGE S686 */
-    { FN_BODY, pair_holds,   pair_body,   &fn_pair_ct,   NULL, FF_PAIR },'
+SAB_BEFORE='    { FN_BODY, pair_holds,   pair_body,   &fn_pair_ct,   NULL, FF_PAIR, 1 },'
+SAB_AFTER='    { FN_BODY, memchr_holds, memchr_body, &fn_memchr_ct, NULL, FF_LIBC, 1 },   /* SABOTAGE S686 */
+    { FN_BODY, pair_holds,   pair_body,   &fn_pair_ct,   NULL, FF_PAIR, 1 },'
 # RE-AIMED 2026-11-14 (lane s686): [RUN-POS-SET] partd added fn-every-pos ABOVE both rows and
 # narrowed memchr_holds to `a >= 0 && b < 0`, so pair and memchr are DISJOINT and swapping them
 # alone is answer-invisible (the row went UNDETECTED at 0c9751138, reach ok). The plant now
