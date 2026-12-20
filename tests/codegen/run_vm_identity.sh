@@ -362,8 +362,17 @@ fi
 # witnesses now stamp a VM fallback naming the NFA-state cap instead of
 # failing: `(?:(?:(?:(?:(?:(?:a|b){41}){41}){41}){41}){41}){41}` and
 # `a{0,65535}b`, both "dfa overflowed: >131072 NFA states at pattern offset 0".
-if [ "$dfafallback" -eq 5 ]; then
-    ok "[SEL-1] --no-captures DFA-cap-overflow fallback pinned at 5:$dfafallbackpats"
+#
+# RE-PINNED 5 -> 6, 2026-12-20 (lane u4tri), A CORPUS EVENT: [FLIP-LOSSES]
+# unit 4 added tests/lookaround/landctx_answers.rxt (the line-stack-overflow
+# witnesses, a336e7c7a), whose 49-deep nested `(?n)([^Q]([^Q]...` pattern
+# overflows PCREC_MAX_DFA_STATES_TABLE (>32000 states) under --no-captures.
+# A/B'd: a scratch build of main 96f8bdae3 (which lacks the file) and of the
+# lane code both stamp `RX_ENGINE "vm"`, `RX_ENGINE_WHY "dfa overflowed:
+# >32000 states at pattern offset 0"` on that pattern, identically -- the
+# compiler did not move, the corpus gained a witness.
+if [ "$dfafallback" -eq 6 ]; then
+    ok "[SEL-1] --no-captures DFA-cap-overflow fallback pinned at 6:$dfafallbackpats"
 elif [ "$dfafallback" -eq 0 ]; then
     bad "[SEL-1] the --no-captures DFA-cap-overflow fallback population went to 0 -- the witness pattern stopped reaching its cap (a limits.h budget moved, or the corpus lost the witness); re-derive, do not delete this arm"
 else
