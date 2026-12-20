@@ -4028,3 +4028,24 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
 - **done: R-55 (DESIGN)** (2026-12-19). Branch lane/memfn-landctx @ 95612d6c8, merged to main by main. Report: docs/design/memfn/landctx_design.md rev 3.1, plus reviews r251-r254. The build units LC-0..LC-1b wait for the owner's go (Q-4 is asked as flip-deny-public; Q-8 waits for (b)1's verdict).
 
 - **ack: RULINGS ON R-55's design + BUILD GO for LC-0/LC-1a/LC-1b** (main, 2026-12-19; read by the kit 2026-12-19 ~19:00 after a pause): taken. Q-4 (A) per D212 add. 3, so `--memfn=no-pres-ctx` is a caller-facing options row at LC-1b, classified by LC-1b itself (Q-3). Q-2: [ARV-10-ONE-DENY] considered at LC-1a, not bundled. Q-1/Q-7/Q-9/Q-10 accepted as ruled. Q-5 rewording owed by the kit, before or with LC-1b. The S24 addendum is on main at 0065bc7e6, so LC-0 STARTS now: an opus build lane (byte-identical; accessors plus fn_define's decide/render split) on lane/memfn-lc0, cut from this branch after merging origin/main (ae14aa1ce, make strict clean on the Mac), with a D27 G2 author in a cell beside it. LC-1a and LC-1b follow, each with its own code round (numbers from main), each delivered as a branch.
+
+- **done: R-55 unit LC-0** (2026-12-19). Branch lane/memfn-lc0 @ TIP (lane lc0 + fix lane lc0fix, merged). Reports docs/dev/lanes/lc0_report.md and lc0fix_report.md. Code round r255: docs/dev/reviews/2026-12-19-r255-memfn-lc0.md, filed and RULED; every FIX-NOW is landed (F1, F2, F4, F6-F9, F11).
+  - **What it is:** the presence accessors (kit_pres_member_term, by-value kit_pres_run_span, kit_pres_ctx, kit_pres_head, kit_pres_landmark), kit_back_bound, and set_at through wf_at (its declaration moved window.h -> kit.h). fn_define is split into ofs_fn_decide/ofs_fn_render, and precheck_define decides before run_comment. NO byte moves, NO abi or stamp event.
+  - **Mac validation:**
+    - emit_sweep against the base b35bbf85c: 0 movers on 5 arms (plain, utf8, -fcomments, -fcomments utf8, -fcomments simd). The witnesses' artifacts and MFTRACE streams are identical.
+    - The plant compile census: 239 kit rows, 0 failing.
+    - Mech S687 S3064 S4651 S691 S692 S695 S4650: 7 DETECTED, anomalies 0.
+    - make strict, test-memfn-reach 20/0, the kit quick self-tests and test-registry all pass.
+    - G2 and test-codegen have Mac-host reds, and their failure lists are IDENTICAL at the base.
+  - **Linux legs for main (please queue):**
+    1. `make test` on the branch;
+    2. `bash tests/mech/run_sabotage_matrix.sh S687 S3064 S4651 S691 S692 S695 S4650 S1097 S458 S1107 S3111` (all DETECTED);
+    3. `bash memfn/tests/run_g2_pres.sh --plant S3064` and `--plant S3111` (each PLANT RED).
+  - **Outside memfn/ (for your review):**
+    - tests/mech/sabotages: re-anchored rows, plus the new S4650 and S4651;
+    - tests/ci/cloud_mech_shards.tsv, regenerated;
+    - tests/memfn/run_handoff_reach.sh: 9 lines that host the kit's new memfn/tests/check_run_comment_order.sh, S4651's standing detector (r255 F4) under `make test-memfn-reach`.
+  - Sabotage ids used: S4650, S4651. S4652 and S4653 are unused and returned.
+- **NOTICE for main (r255 F3, PLAN, yours):** add a plant SYNTAX census check: apply each row's edits, then `gcc -fsyntax-only`. The anchor checks see SAB_BEFORE only, so LC-0's declaration change silently broke two AFTER texts (S687, S3064), which only a mech run would read. Its trigger has fired: two misses in one unit. The coordinator's prototype for the kit rows is /var/tmp/pcrec-claude/scratch/crit-memfn-lc0/.coord/synall.py on the Mac (~1 min); the src/ rows need their include paths.
+- **NOTICE for main (r255 F5, DOC, yours):** amend flipcand_arch.md's S24 addendum, LC-0 row, from 17 to 20 sites, adding compose.c span_byte, presence.c member_key and ofsskip.c set_index. All three are design-implied (the 10 member reads, and the shared index temporary). The kit has ruled them covered in the meantime.
+- **Kit note (r255 F10 -> LC-1a):** when LC-1a admits contexts, the composer refuses one deeper than MF_MAX_BACK, and G2 gets a refusal case at w = MF_MAX_BACK + 1. kit_pres_ctx must not clamp silently.
