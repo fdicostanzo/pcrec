@@ -19,5 +19,5 @@ SAB_BEFORE='body->ct,
 SAB_AFTER='body->ct,   /* SABOTAGE S4679 */
                    0))'
 SAB_REACH='TMPDIR="$REACH_TMP" bash "$TREE/memfn/tests/run_g2_pctx.sh" --reach'
-# the row's OWN witness, a PREFIX-slot rung at the x86-64-v3 pass (j.prefix_rung, joined text-only; review r257 CHECKS-1)
+# the row's OWN witness, a PREFIX-slot rung at a rung-bearing target's pass (j.prefix_rung, joined text-only; review r257 CHECKS-1)
 SAB_REACH_EXPECT="REACH-G2PC-RUNG"

@@ -444,7 +444,7 @@ x86-64-v3 0 1 0"
     pos "$(jv $x c_deny)" && pos "$(jv $x member_sites)" && echo "REACH-G2PC-DENY-MEMBER"
     pos "$(jv $z c_render)" && pos "$(jv $b c_render)" && echo "REACH-G2PC-RENDER-PC2"
     pos "$(jv $v prefix_rung)" && echo "REACH-G2PC-RUNG"
-    pos "$(jv $v pc1)" && echo "REACH-G2PC-X86-PC1"
+    pos "$(jv $v pc1)" && echo "REACH-G2PC-RUNGTGT-PC1"
     exit 0
 fi
 asan=1; [ -n "${G2PC_NOASAN:-}" ] && asan=0
