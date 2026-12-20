@@ -90,6 +90,13 @@ static void and_sep(kb *b, int *first)
     *first = 0;
 }
 
+/* kit.h. `d` is at most MF_MAX_BACK (pred_kinds refuses a deeper offset). */
+void kit_back_bound(kb *b, const char *cand, unsigned d, const char *fl)
+{
+    if (fl) kb_printf(b, "%s >= %s + %u", cand, fl, d);
+    else    kb_printf(b, "%s >= %u", cand, d);
+}
+
 /* `<cand> + k`, `<cand> - k` or `<cand>`: a position k bytes from cand. */
 static void at(kb *b, const char *cand, long k)
 {
@@ -158,12 +165,8 @@ static int pred_test(rctx *rc, kb *b, const mf_pred *p, unsigned pidx,
             reads = 1;
             if (off < 0) {
                 and_sep(b, &first);
-                if (rc->has_floor) {
-                    kb_printf(b, "%s >= %s + %ld", cand, rc->FL, -off);
-                    rc->used |= PARAM_FL;
-                } else {
-                    kb_printf(b, "%s >= %ld", cand, -off);
-                }
+                kit_back_bound(b, cand, (unsigned)-off, rc->has_floor ? rc->FL : NULL);
+                if (rc->has_floor) rc->used |= PARAM_FL;
             } else if (rc->has_floor) {
                 and_sep(b, &first);
                 at(b, cand, off);

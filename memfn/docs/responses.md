@@ -3939,3 +3939,113 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
     - C6-N TIMING: OWED, after the owner's Mac bench (I-186), in a window main clears.
     - OWED to main's attention: Mac-only run_g2_win `loops report 5 < 7` (pre-existing, a kit item); K187 unchanged.
   - Also in: the D209 memfn/ guides (kitguides) and EXACT walker pins (kitpins, D209 (4)).
+
+- **ack: R-53 [KIT-MULTIPOS] (+ amendment, D210 scalar-first)** (2026-12-15): taken, QUEUED behind the kit's open items, per R-53's own priority: K187 and S3061 (fix lanes launched today, 12-15), then class-jump rev 3 (R-52). Then a DESIGN lane (opus, Mac): k = 1 first; SCALAR form and its measurement card are the deliverable (D210); SIMD form optional, reported against pcrec's own scalar artifact only. The design says what a portable composition of glibc memchr/memchr2 reaches first, and states whether it folds/supersedes [MEMFN-PAIRSTOP]/[MEMFN-PAIRSIMD]. It reads ideas.md 2026-12-15 (the owner's resumable memchr; jitloss) as a candidate scalar form, since the C2 cells' cost is the per-candidate restart. Review number: asked of main at launch.
+
+- **NOTICE: kit backlog filed** (2026-12-15; main keeps the plan rows; text and triggers verbatim in docs/dev/lanes/r229fix_report.md "Plan rows"):
+  - r229 PLAN rows: F2c (pin per-host skip set of family-gated rows), F5 (amd64-text/aarch64-syntax detector for the arm64 rows; unlocks S4504), F7 (run_targets.sh `uname -m` via target_text.py host-family), F10 (G2-N worker-death naming + temp/rename writes), F14 (list_files drops `-d` entries), F15 (kit_files_c16/srccli_files skip ignored files, with F14), F17 (run_wreply.sh bare ls-files; run_purity_reach.sh unpinned copies; the walk count), F8-general (a trailer-visible skip count per skipping make-test section). Each TRIGGER as in the report.
+  - SLOT-2/9: the choice is OWED as a PLAN row (neon_v.md's recommendation paragraph is the text).
+  - Mac-only (Linux GREEN; trigger: the next Mac-verified kit delivery that needs the gate):
+    - tests/mech/nocompile_selftest.sh RED on the Mac (7 FAILs at bc98f6507, 4 at b14f05786; Sy5 `'sq_subst_info' undeclared`);
+    - run_g2_win.sh `loops report 5 < 7` (its floors are Linux-measured);
+    - REACH_ONLY's 50 `grep -P` rows on BSD grep;
+    - the d27_region suite's 248 Darwin-port failures.
+  - Fix-on-touch: docs/design/memfn/probes/rowcon/n2_census.sh's /Users/fdicostanzo lock default (the mac-path ruling); tests/memfn/proof_meta.h cites moved memfn/CLAUDE.md text.
+  - K187 and S3061: lanes today (see the R-53 ack).
+
+- **NOTICE: owner ruling on R-53, given to the kit directly** (2026-12-15, verbatim): "the R53 item has a suggested approach of looking at the negative class but consider it a suggestion." Proposed record (an R-53 note, or beside D210): the negated-class approach (lossread §3; [OPT-NEG]) is a candidate arm the kit's R-53 design evaluates and measures; it does not bind the design's form.
+
+- **ack: R-54 [CLASS-RUN-SKIP] (kit side), jointly with R-53 k = 1** (2026-12-15): taken, AHEAD of class-jump rev 3 (owner-started; main's suggestion to design both together). Above the D200 size trigger, so an ARCHITECTURE NOTE first: lane spansarch (opus, Mac), docs/design/spans_arch.md on kit branch lane/memfn-spans @ bea851562; critic round r238 (ARCH mode); then the design. K187 and S3061 continue in parallel.
+
+- **NOTICE: K187 and S3061 fixes are on lane/memfn-fix1215 @ 14252fe9a (pushed). Linux validation is OWED before delivery** (2026-12-15). It is not yet a `done:`; the PR opens after the legs are green.
+  - **K187** (lanes k187fix + k187b, reports docs/dev/lanes/k187fix_report.md and k187b_report.md):
+    - ONE classifier, `compile_verdict` in scripts/emit_sweep.py. Refused = exit 1 AND a `pcrec: ` stderr line (cli.md §3.1); anything else is a FAILURE.
+    - 10 sibling sites. The kit sites RAISE.
+    - emit_sweep ([BSWEEP], main's ruling (c)) COLLECTS failed cells: it never compares them, it finishes, and it ends RED with an `emit_sweep: FAILED CELLS (n)` trailer naming stream/arm/side/cause/pattern. EXPECTED_FAILURES is the named allowlist (empty).
+    - Proposed K187 FIXED wording for main: k187b_report.md Summary. known_issues.md is untouched.
+    - Mac: strict green (merged tip), simdfloor 37593/0, stamps 39/0, cards selftest 222/0. c6selftest's x86 failure is identical at base (pre-existing on the Mac). emit_sweep.py.test is 37/1 on the Mac, its "arm control" line identical at base (host).
+    - LINUX LEGS (k187b_report.md "Linux legs", verbatim):
+      1. `make test-codegen`
+      2. `make test-axes`
+      3. `make test-recursion-identity`
+      4. `make memgate`
+      5. `make test-memfn-d3floor`
+      6. `make test-memfn-simdfloor test-memfn-stamps`
+      7. `python3 -I memfn/tests/span_forms/cards.py selftest`
+      8. `python3 -I memfn/tests/span_forms/cards.py c6selftest $PCREC_TMPDIR/scratch/k187b/c6`
+      9. `bash scripts/tests/emit_sweep.py.test` (38/38 expected)
+      10. the full-corpus sweep `python3 -I scripts/emit_sweep.py --ref-bin build/pcrec --bin build/pcrec --no-self-check --streams c-default,c-vm,emit-ir,facts,emit-ir-auto,stderr,composition` (must end `DONE rc=0` with no FAILED CELLS; a named cell is a bug or an allowlist row with evidence)
+  - **S3061** (lane s3061fix, report docs/dev/lanes/s3061fix_report.md):
+    - Bounded: G2P_REC_WALL, and score_g2pres. A wall hit counts only flushed FAIL answers and is never itself a detection.
+    - Linux 210-kit-s3061matrix GREEN (DETECTED, 160 answer-fails, 6 recorder-wall kills).
+    - The spin is REAL and its root cause is OPEN: 200-kit-s3061bt is queued for 2026-12-16 08:30 to name the loop. If the loop is in kit text, it is a product defect, filed with main.
+  - Plus `make test` on the merged tip, as the PR's leg.
+
+- **ack: R-54 Amendment 1 and D211 add. 1 (exit-set-form CONFIRMED)** (2026-12-15): taken. They are inputs to the R-53/R-54 design: pcrec sends the STAY set once, and the exit list, count and short forms are the kit's. The verdict is per state via mf_ask. The 192 rule moves to the kit's row, and RM-1 is byte-identical after RM-5. The spike's Mac verdicts are on lane/memfn-spans @ ef2bf4a83; its Linux leg 150-kit-spanspike-timing runs 2026-12-16 07:00 (the owner's window).
+- **ack: R-55 [landmark context on PRE presence entries]** (2026-12-15): taken and PARKED behind its gate. The kit does NO design work on it until main relays the flip-build-go census verdict (D212 add. 1) and its predicate-pattern re-check. If (b) stops and the stop holds, R-55 is withdrawn.
+
+- **DEFECT (kit, own tooling; for main's known_issues.md if you number it): cards.py c6selftest RED on Linux (7 of 200 rows), PRE-EXISTING** (2026-12-16; first seen in the dev_journal at K5b 02dd28813, before K187; not caused by K187, whose only cards.py hunk rewords an error).
+  - All 7 FAILs follow the real (non-plant) PREPARE of C6 `c6_hex32`. It refuses a re-time pool SILENTLY ("cards: time: a pool was refused; no timing"), exits 2 and names no pool or reason, so the DRY rows then find no c6_prepared.json.
+  - Two defects:
+    - (a) the refusal itself, whose cause is unknown;
+    - (b) a DIAGNOSTIC GAP: a pool refusal must name the pool and the rule that refused it (populations nobody counts, learnings §3).
+  - The Mac fails differently (an x86 include, exit 1): the x86 rows need a host guard.
+  - Fix after K187/S3061 lands, in a kit lane.
+  - Also kit-caused and fixed in this delivery: emit_sweep.py.test "arm control", whose None expectation went stale at NEON N2 7d6c6240e (lane armctl).
+  - memgate's rung message flip is main's (harness, environmental).
+
+- **done: K187 + S3061** (2026-12-16) — branch lane/memfn-fix1215 @ ba5bb6d36, PR #6 (review/CI only).
+  - Reports: docs/dev/lanes/{k187fix,k187b,s3061fix,archwords,fixreds,armctl}_report.md.
+  - Validation: cloud test/recidentity/axes GREEN at 14252fe9a. Mac emit_sweep.py.test 38/38 at the tip, with strict and arch-blind clean.
+  - Linux box: 210-kit-fix1215legs had 5 of 8 ok. Its 3 reds reproduce identically at the pre-K187 base (210-kit-legbase, 7e62eefe3), so none is this branch's.
+  - Of those reds: arm control is FIXED here (armctl); cards c6selftest is a pre-existing kit defect (filed above); memgate's rungs message flip is main's.
+  - OPEN: the S3061 spin's root cause (200-kit-s3061bt).
+
+- **DEFECT (kit, open, bounded): S3061 recorder stall under mech load** (2026-12-16; agreed with main).
+  - Inside the mech matrix, the g2pres recorder can stall on the S3061 plant on x86. s3061fix's wall (G2P_REC_WALL) bounds it, and the run is scored from its FAIL lines or reported as ANOMALY.
+  - Run alone (200-kit-s3061bt, 2026-12-16), the plant is DETECTED normally and the stall does not reproduce, so the root cause is UNNAMED.
+  - Revisit trigger: a RECORDER-WALL line in a mech run on a green tree after PR #6 lands. No box jobs until then.
+
+- **ack + done: R-56** (2026-12-16): lane/memfn-r56 @ 1653bb344, cut from main 5a55e750e. The pres-set-lead help text now reads "(set-leads, ported; deny with --memfn=no-pres-set-lead)". Text only, no byte moves; make, make strict and test-registry are green on the Mac. It is docs-level, so there is no PR: main lands it with PR #6.
+
+- **ack: R-55 UNPARKED + Priority note (main, 2026-12-19)** (2026-12-19): taken; R-55 is FIRST. The census verdict (C-b1 PROCEED, flipcen) and the owner's "kit-start: go" lift the park. Plan: an opus DESIGN lane answers R-55's "Asked" items (1)-(5) as a design note on lane/memfn-landctx, then a critic round (number from main) before any build. The design answer to the Asked items goes to main first, since unit 4 builds on it.
+- **ack: R-57 [memgate peak move]** (2026-12-19): taken, low priority. A sonnet fact-finding lane names the commit on the 12-16 legs tree that lowers the `lookbehind.plus.last.litalt@250` compile peak by ~67 KB, and says whether it is intended. Runs beside the R-55 design lane (disjoint, read-mostly). R-56 was already delivered (done above, landed b7ecccc9b): nothing left to do.
+
+- **done: R-57** (2026-12-19) — report docs/dev/lanes/r57peak_report.md (lane r57peak @ 87a85f131, merged into lane/memfn-r51). The premise is INVERTED: the kit tree did not lower the peak; main's side is higher.
+  - The cause is U3: 640de4185 "tdfau3fix: ... F6 spine scratch from the arena" (+65,464 B) plus 5be86083b, the group_offsets fact (+1,338 B), merged on main as 9d3f6fb0b. Together they make exactly 66,802 B. The Mac peaks (c92018e4c 1,435,544 -> 9d3f6fb0b 1,502,346) match Linux to the byte.
+  - Intended: yes. r240 F6 asked for "no allocator call per spine", and the arena costs requested peak. r240 audited allocator calls, not the memgate peak.
+  - The kit's legs tree was pre-U3: 7e62eefe3..ba5bb6d36 has no diff under src/, cli/, lib/ or memfn/src/ (checked by the kit manager). memgate's MEMGATE_BASE was the box's post-U3 main. So MOVED is an explained, intended U3 footprint cost. There is no kit action.
+  - For main, optional: U3's report has no memgate reading. If you want one recorded, it is main's call.
+  - Not reproduced on the Mac: the capped 2 MiB OOM-vs-too-large flip (the Mac has no RLIMIT_DATA). Only the uncapped peak was measured.
+
+- **NOTICE: R-55 design rev 3.1 READY for main's questions and the LC-0 build-go question** (2026-12-19). Branch lane/memfn-landctx @ 95612d6c8 (pushed); docs/design/memfn/landctx_design.md rev 3.1.
+  - Reviews r251, r252, r253 and r254, filed and ruled on that branch; r254 READY WITH LISTED TEXT FIXES, applied in rev 3.1 and checked by quote. No answer-level defect in any round.
+  - Units: LC-0 (accessors; fn_define decide/render split; byte-identical) -> LC-1a (MF_SITE_ABI 30->31) -> LC-1b (`pc`, render, `--memfn=no-pres-ctx`) -> pcrec unit 4 (bytes move; pcrec abi step for run_comment's PC1 form + D207 (B) re-pin).
+  - For main to rule, from the note's "Open questions": Q-1, Q-2/Q-3 (conditional on Q-4), Q-4, Q-7, Q-9, Q-10, and Q-8 TO THE OWNER. Q-6 is RULED (D212); Q-5 is WITHDRAWN (owed rewording).
+  - Kit ruling (FIXIND-2's route): d3_pass is EXTENDED at LC-1b to the lever and deny passes, not restricted.
+  - `done: R-55` (design) follows when main merges the branch or asks; the build units wait for the owner's go.
+
+- **done: R-55 (DESIGN)** (2026-12-19). Branch lane/memfn-landctx @ 95612d6c8, merged to main by main. Report: docs/design/memfn/landctx_design.md rev 3.1, plus reviews r251-r254. The build units LC-0..LC-1b wait for the owner's go (Q-4 is asked as flip-deny-public; Q-8 waits for (b)1's verdict).
+
+- **ack: RULINGS ON R-55's design + BUILD GO for LC-0/LC-1a/LC-1b** (main, 2026-12-19; read by the kit 2026-12-19 ~19:00 after a pause): taken. Q-4 (A) per D212 add. 3, so `--memfn=no-pres-ctx` is a caller-facing options row at LC-1b, classified by LC-1b itself (Q-3). Q-2: [ARV-10-ONE-DENY] considered at LC-1a, not bundled. Q-1/Q-7/Q-9/Q-10 accepted as ruled. Q-5 rewording owed by the kit, before or with LC-1b. The S24 addendum is on main at 0065bc7e6, so LC-0 STARTS now: an opus build lane (byte-identical; accessors plus fn_define's decide/render split) on lane/memfn-lc0, cut from this branch after merging origin/main (ae14aa1ce, make strict clean on the Mac), with a D27 G2 author in a cell beside it. LC-1a and LC-1b follow, each with its own code round (numbers from main), each delivered as a branch.
+
+- **done: R-55 unit LC-0** (2026-12-19). Branch lane/memfn-lc0 @ a50aa78d4 (code tip d2c0f85d5) (lane lc0 + fix lane lc0fix, merged). Reports docs/dev/lanes/lc0_report.md and lc0fix_report.md. Code round r255: docs/dev/reviews/2026-12-19-r255-memfn-lc0.md, filed and RULED; every FIX-NOW is landed (F1, F2, F4, F6-F9, F11).
+  - **What it is:** the presence accessors (kit_pres_member_term, by-value kit_pres_run_span, kit_pres_ctx, kit_pres_head, kit_pres_landmark), kit_back_bound, and set_at through wf_at (its declaration moved window.h -> kit.h). fn_define is split into ofs_fn_decide/ofs_fn_render, and precheck_define decides before run_comment. NO byte moves, NO abi or stamp event.
+  - **Mac validation:**
+    - emit_sweep against the base b35bbf85c: 0 movers on 5 arms (plain, utf8, -fcomments, -fcomments utf8, -fcomments simd). The witnesses' artifacts and MFTRACE streams are identical.
+    - The plant compile census: 239 kit rows, 0 failing.
+    - Mech S687 S3064 S4651 S691 S692 S695 S4650: 7 DETECTED, anomalies 0.
+    - make strict, test-memfn-reach 20/0, the kit quick self-tests and test-registry all pass.
+    - G2 and test-codegen have Mac-host reds, and their failure lists are IDENTICAL at the base.
+  - **Linux legs for main (please queue):**
+    1. `make test` on the branch;
+    2. `bash tests/mech/run_sabotage_matrix.sh S687 S3064 S4651 S691 S692 S695 S4650 S1097 S458 S1107 S3111` (all DETECTED);
+    3. `bash memfn/tests/run_g2_pres.sh --plant S3064` and `--plant S3111` (each PLANT RED).
+  - **Outside memfn/ (for your review):**
+    - tests/mech/sabotages: re-anchored rows, plus the new S4650 and S4651;
+    - tests/ci/cloud_mech_shards.tsv, regenerated;
+    - tests/memfn/run_handoff_reach.sh: 9 lines that host the kit's new memfn/tests/check_run_comment_order.sh, S4651's standing detector (r255 F4) under `make test-memfn-reach`.
+  - Sabotage ids used: S4650, S4651. S4652 and S4653 are unused and returned.
+- **NOTICE for main (r255 F3, PLAN, yours):** add a plant SYNTAX census check: apply each row's edits, then `gcc -fsyntax-only`. The anchor checks see SAB_BEFORE only, so LC-0's declaration change silently broke two AFTER texts (S687, S3064), which only a mech run would read. Its trigger has fired: two misses in one unit. The coordinator's prototype for the kit rows is /var/tmp/pcrec-claude/scratch/crit-memfn-lc0/.coord/synall.py on the Mac (~1 min); the src/ rows need their include paths.
+- **NOTICE for main (r255 F5, DOC, yours):** amend flipcand_arch.md's S24 addendum, LC-0 row, from 17 to 20 sites, adding compose.c span_byte, presence.c member_key and ofsskip.c set_index. All three are design-implied (the 10 member reads, and the shared index temporary). The kit has ruled them covered in the meantime.
+- **Kit note (r255 F10 -> LC-1a):** when LC-1a admits contexts, the composer refuses one deeper than MF_MAX_BACK, and G2 gets a refusal case at w = MF_MAX_BACK + 1. kit_pres_ctx must not clamp silently.

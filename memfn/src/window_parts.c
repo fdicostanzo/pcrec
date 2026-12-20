@@ -140,7 +140,7 @@ static int run_part_terms(const mf_art *art, const mf_site *s, unsigned part, in
                "reply verifies nothing)";
         return -1;
     }
-    const mf_wspan *run = kit_pres_run_span(s, kit_pres_run(s));
+    const mf_wspan rv = kit_pres_run_span(s, kit_pres_run(s)), *run = &rv;
     unsigned lo = rr.ver_lo, hi = (unsigned)rr.ver_lo + rr.ver_len, a = hi, b = hi;
     if (rr.has_scan) {
         if (rr.scan < lo || rr.scan >= hi) {

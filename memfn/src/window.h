@@ -471,7 +471,6 @@ int wf_find_prepare(mf_arena *al, const wf_dec *d, struct wf_plan *w,
 
 /* window_text.c */
 #define resume_next MF_NS(resume_next)
-#define wf_at MF_NS(wf_at)
 #define wf_bound MF_NS(wf_bound)
 #define wf_cand MF_NS(wf_cand)
 #define wf_close MF_NS(wf_close)
@@ -486,7 +485,6 @@ int wf_find_prepare(mf_arena *al, const wf_dec *d, struct wf_plan *w,
 #define wf_rc_init MF_NS(wf_rc_init)
 #define wf_span_h MF_NS(wf_span_h)
 void resume_next(const wf_rc *rc, kb *b);
-void wf_at(kb *b, const char *c, int32_t k);
 void wf_bound(const wf_rc *rc, kb *cond);
 void wf_cand(const wf_rc *rc, kb *e);
 void wf_close(const wf_rc *rc, kb *e, int want_value);
