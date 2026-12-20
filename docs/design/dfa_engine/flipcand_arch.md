@@ -901,16 +901,18 @@ edited: the kit's sites, D146" to "EDITED by R-55's units LC-0, LC-1a and LC-1b"
 reviews r251-r254), at FUNCTION granularity (a site-map row authorizes an edit to the sites it names; a file-level hit
 authorizes no kit edit). The sites below are those R-55 edits; each unit's byte-identity statement and gate are in
 landctx_design.md's unit table. Counted by `awk '/^## Site map/,/^## Register rows/' FILE | grep -c NAME` in this note
-and in spans_arch.md: one of the 42 site edits (38 distinct sites; `precheck_define`, `verify_chain`, kit.h and
+and in spans_arch.md: one of the 45 site edits (41 distinct sites; `precheck_define`, `verify_chain`, kit.h and
 `fn_define`'s decide half recur) is mapped by name today, `MF_SITE_ABI` (S24's column (b)); every other hit is of another
 site (`fn_define` in spans_arch.md is pcrec's `pcrec_memfn_define`; `options.def` there is R-53's own row; `landmark`
 here is pcrec's emit_dfa.c sites S9-S11, S26). This addendum lands BEFORE LC-0 starts.
 
 | unit | sites (kit, memfn/) | count |
 |---|---|---|
-| LC-0 (byte-identical refactor) | presence.c `kit_pres_run_span` (raised), `kit_pres_picks`, and the new `kit_pres_member_term`, `kit_pres_ctx`, `kit_pres_head`, `kit_pres_landmark`; finder.c `fd_pres`; compose.c `pres_layout_check`; precheck.c `precheck_define`; window_parts.c `run_part_terms`; generic.c `pred_test`; ofsskip.c `verify_chain`, `fn_define` (split into `ofs_fn_decide`/`ofs_fn_render`), `ofs_fn_define`, `ofs_fn_define_at`; kit.h (`fn_plan`, the halves' and `wf_at`'s declarations); window.h (`wf_at`'s declaration removed) | 17 |
+| LC-0 (byte-identical refactor) | presence.c `kit_pres_run_span` (raised), `kit_pres_picks`, and the new `kit_pres_member_term`, `kit_pres_ctx`, `kit_pres_head`, `kit_pres_landmark`; finder.c `fd_pres`; compose.c `pres_layout_check`; precheck.c `precheck_define`; window_parts.c `run_part_terms`; generic.c `pred_test`; ofsskip.c `verify_chain`, `fn_define` (split into `ofs_fn_decide`/`ofs_fn_render`), `ofs_fn_define`, `ofs_fn_define_at`; compose.c `span_byte`; presence.c `member_key`; ofsskip.c `set_index`; kit.h (`fn_plan`, the halves' and `wf_at`'s declarations); window.h (`wf_at`'s declaration removed) | 20 |
 | LC-1a (the fact's interface) | memfn.h `mf_pred` (`ctx_exact`, PRESENCE CLASS and THE RUN paragraphs), `mf_run_reply`'s invariants, `MF_SITE_ABI`; compose.c `kit_presence_check`, `pres_run_check`, `pres_pred_clear`, `pres_span0_clear`; window_check.c `wf_old_fields`; trace_format.md (PCTX, PC2); integration.md section 14 | 10 |
 | LC-1b (the `pc` table and its readers) | presence.c the `pc` table, its rows and `pc_row_contract`; kit.h `site_rec.pc`; compose.c `define_sel` (`kit_pc_close`); precheck.c `precheck_define` (the ask), `landmark()`, `run_comment`, the `[FLD_floor]` comment; ofsskip.c `kit_ctx_chain`, `verify_chain`'s tail, `ofs_fn_decide`'s ask, three comments; options.def's row; gate.c `reach_print` | 15 |
+
+Amended 2026-12-19 by review r255 F5 (kit LC-0 code round): three design-implied sites (the member reads and the shared index temporary), ruled covered by the kit.
 
 Beside the sites, the CHECKS an R-55 unit moves (rows.tsv, emit_sweep.py `IDENT_MEMFN`, memfn_arm.py, the cloud shards,
 d27_frame's floors, the G2 files; LC-0 also re-anchors mech rows S691, S692, S695, r254 FIXIND-4) are listed by no site
