@@ -245,6 +245,8 @@ All at the lane tip, on the Linux dev box, in a lane worktree, with `export TMPD
    - Expected: run_g2_pctx.sh's `d.`/`a.` floors are OWED for x86-64-v3/x86-64 (none are pinned).
    - Re-measure with `bash memfn/tests/run_g2_pctx.sh` and pin the floors in FLOORS (comment: Linux, date).
    - armv8-a becomes text-only there; its `d.`/`a.` floors skip.
+   - The FLOORS literals already pinned were measured on the Mac with NO margin. Re-measure them on Linux and
+     re-pin them with the house margin (least over runs, less ~10%).
 2. `bash memfn/tests/run_pctx_card.sh $PCREC_TMPDIR/scratch/lc1b/card_linux.tsv`
    - This produces the kit card's instructions:u columns (REPS 50, CALLS 1000000).
    - Report it with (b)1's verdict.
