@@ -1629,9 +1629,15 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: either delete the field, the column and the assert together, or record why the ratchet stays; refresh LATER_FORMS (finder_check.py:128), which still schedules W64 "B6", NONE "B5" and dispatch-twin "B4/B8", none of which is the plan any more
   refs: docs/dev/reviews/2026-11-03-r4-memfn-sp1f.md (CHECK-6); memfn/src/finder.c; memfn/tests/finder_check.py
   A check column that nothing can set, plus a schedule naming steps that no longer exist, reads as live coverage and is not. Unscheduled; fold into whichever unit next edits finder_check.
+- [SLICE-STABLE-HASH] STATE:not-started — check populations sliced by list INDEX re-deal on every corpus add; slice by a stable hash
+  filed: 2026-12-20 manager (lane u4tri2 class note, on the unit 4 cloud red)
+  status (2026-12-20): filed; C-PERT's `--every 16` slice took 35 new landctx_answers.rxt patterns and re-dealt 214 of 451 members, dropping noreq-pf/utf8 power 12 -> 7 with no check-power loss (main's exact slice gives 12 on the new build); the floor was re-pinned 8 -> 5.
+  next: census the checks that slice by index with a literal floor (grep `--every`/`[::N]` under tests/), then slice by a stable hash of (file, pattern) so a corpus add only adds members
+  refs: docs/dev/lanes/u4tri2_report.md (lane/u4tri2); tests/findings/c_pert.py FLOORS
+  Third re-pin of the same cause = scope question (manager skill rule 7).
 - [FINDER-DENY-LISTS] STATE:not-started — kit sweep: IDENT_MEMFN and B1_DENIES hand lists have no cross-check against --list-axes
   filed: 2026-11-03 file1103 (review 2026-11-03-r4 CHECK-7 (SUSPECTED, not verified))
-  status (2026-11-03): filed; SUSPECTED, not verified. 1f's edits match the binary (12 = 12), so no miss today; a newly added deny could silently miss the answer-identity sweep.
+  status (2026-12-20): r259 F22 (kit spans design round) re-found the IDENT_MEMFN-vs-options.def gap; main took it as this row (no second row). Earlier (2026-11-03): filed; SUSPECTED, not verified. 1f's edits match the binary (12 = 12), so no miss today; a newly added deny could silently miss the answer-identity sweep.
   next: a check that the two hand lists equal the `--list-axes` memfn section (the controls must not share a source with what they control: memory pcrec-check-design-lessons)
   refs: docs/dev/reviews/2026-11-03-r4-memfn-sp1f.md (CHECK-7); memory pcrec-check-design-lessons
   Pre-existing. Verify the suspicion first (diff the lists against the binary's axis list at the next kit unit), then add the cross-check or close the row.
