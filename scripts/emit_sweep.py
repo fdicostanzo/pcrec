@@ -515,7 +515,7 @@ DIFFER_PINS = {
     # R-54 U1 (lane spansu1, 2026-12-20; spans_design rev 4.1 U1 GATE): the
     # pre-existing -fno-scan-edge deny moves bytes on the default engine (the
     # scan edge's ADVANCE sites), none under --engine=vm (ASSERT_ZERO below).
-    # MEASURED at the U1 build vs BASE feb75f7a4, both under the flag: U1
+    # MEASURED at the U1 build vs BASE 700d9a6f9 (the kit tip), both under the flag: U1
     # delta 0 movers; c-default differ 1279/1279, stamp 0/0 on both sides.
     ("byte", "-fno-scan-edge", "c-default"): (1279, 0, b".*=.*"),
     ("byte", "-fno-scan-edge", "c-vm"): (0, 0, None),

@@ -2480,7 +2480,7 @@ static void refusal_table(void)
     NCASE("SKIP-offset-1",                  NULL,      (s.op = MF_OP_SKIP, s.pred.term[0].offset = 1));
     NCASE("SKIP-offset-minus-1",            NULL,      (s.op = MF_OP_SKIP, s.pred.term[0].offset = -1));
     NCASE("ADVANCE-empty-MISS",             NULL,      (s.op = MF_OP_SKIP, s.form = MF_FORM_STMT, s.handoff = MF_H_ADVANCE,
-                                                        s.empty = MF_EMPTY_MISS));
+                                                        s.walker = MF_WK_DFA_EDGE, s.empty = MF_EMPTY_MISS));
     NCASE("EXPR-empty-NOP",                 NULL,      s.empty = MF_EMPTY_NOP);
     NCASE("FUNC-empty-NOP",                 NULL,      (s.form = MF_FORM_FUNC, s.empty = MF_EMPTY_NOP));
     NCASE("gbc-on-FIND",                    NULL,      s.guard_by_caller = 1);
