@@ -25,7 +25,7 @@ BLOCKS=[
  dict(c='T-LC23 placement: under a negative lookahead, deeper.', p='(?!(?<=ab)c)cd', f=F, s=['cd', 'abcd']),
  dict(c='T-LC23 placement: inside a negative lookbehind.', p='(?<!b(?<=ab))cd', f=F, s=['cd', 'abcd', 'bcd']),
  dict(c='T-LC23: the offset INTERVAL behind an unbounded piece.', p='(?<=ab)dq|x*dq', f=F, s=['dq', 'abdq', 'xxdq']),
- dict(c='T-LC23: the BYTE grain under UTF-8.', p='(?<=q)[aé]bc', f=F, e='utf8', s=['qébc', 'qabc', 'xébc']),
+ dict(c='T-LC23: the BYTE grain under UTF-8.', p='(?<=q)[aé]bc', f=F, e='utf8', po=1, s=['qébc', 'qabc', 'xébc']),
  dict(c='T-LC23: the A_CTX PREV row exactly (a multiline ^ is not a lookbehind).', p='(?m)^cd', f=F+',modifiers,assertions', s=['cd\ncd', 'xcd']),
  dict(c='T-LC23: the per-group count, a union held as a hull.', p='b(?<=ab|cd)z', f=F, s=['abz', 'cbz', 'bz']),
  # T-LC24

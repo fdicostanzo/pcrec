@@ -903,6 +903,18 @@ static LcEntry *lc_entry(LcMemo *m, const LbDescs *lb, const LcCands *cs, long l
         }
         if (same && ex) e->exact |= (unsigned char)(1u << d);
     }
+    /* A stated position no byte can fill (an empty class, `[^\x00-\xff]` in byte mode) means no alignment
+     * matches: the entry never takes part in a match. State NEVER, no context: an empty term is not a context
+     * the kit takes (it refuses the span), and withholding a context is always answer-safe. */
+    for (int d = 0; d < e->w; d++) {
+        bool any = false;
+        for (int k = 0; k < 32; k++) any |= e->set[d][k] != 0;
+        if (!any) {
+            memset(e->set, 0, sizeof e->set);
+            e->w = 0; e->cut = 0; e->exact = 0; e->st = LC_NEVER;
+            break;
+        }
+    }
     return e;
 }
 

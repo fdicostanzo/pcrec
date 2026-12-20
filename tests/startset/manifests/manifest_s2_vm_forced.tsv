@@ -2569,7 +2569,6 @@ tests/lookaround/product_prime.rxt:59	--features lookaround	283f3c3d615b62635d29
 tests/lookaround/product_prime.rxt:82	--features lookaround	78283f3c3d617829
 tests/lookaround/product_prime.rxt:93	--features lookaround	283f3c3d612962283f3c3d616229
 tests/lookaround/product_resolve.rxt:117	--features lookaround,classes	283f3c3d6162295c647b342c387d63
-tests/lookaround/product_resolve.rxt:29	--features lookaround	283f3c3d616229632b
 tests/lookaround/product_resolve.rxt:42	--features lookaround	283f3c3d627b337d29622b
 tests/lookaround/product_resolve.rxt:62	--features lookaround	283f3c3d5b612d7a5d7b327d295b612d7a5d2b
 tests/lookaround/product_resolve.rxt:94	--features lookaround,classes	283f3c3d615c647b357d29632b
@@ -5509,3 +5508,27 @@ tests/litscan/spanarms.rxt:962	--features all	5c772a283f3d61295c77
 tests/litscan/spanarms.rxt:970	--features all --engine=vm	5c772a283f3d61295c77
 tests/litscan/spanarms.rxt:992	--features all	78283f3d61627c616329612e
 tests/litscan/spanarms.rxt:999	--features all --engine=vm	78283f3d61627c616329612e
+# pinregen [FLIP-LOSSES] unit 4: tests/lookaround/landctx_answers.rxt added (lane unit4) (2026-12-20): +23 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (1 re-keyed same options and hex, 0 lost)
+tests/lookaround/landctx_answers.rxt:105	--features lookaround	283f3a283f3c3d786129627c283f3c3d62295b62635d297b327d64
+tests/lookaround/landctx_answers.rxt:112	--features lookaround	28283f3c3d786129627c283f3c3d62295b62635d297b327d64
+tests/lookaround/landctx_answers.rxt:119	--features lookaround	283f3a283f3c3d786129627c283f3c3d62295b62635d297b312c327d64
+tests/lookaround/landctx_answers.rxt:126	--features lookaround	283f3a283f3c3d787729617c283f3c3d79772962296364
+tests/lookaround/landctx_answers.rxt:147	--features lookaround	283f3c3d616229632b
+tests/lookaround/landctx_answers.rxt:15	--features lookaround	7a5b61635d3f283f3d63646529
+tests/lookaround/landctx_answers.rxt:157	--features lookaround	283f3c3d6162636465666768696a297a
+tests/lookaround/landctx_answers.rxt:165	--features lookaround	283f3c3d616229647c7864
+tests/lookaround/landctx_answers.rxt:182	--features lookaround	283f3c3d7879296162632b
+tests/lookaround/landctx_answers.rxt:198	--features lookaround	782e7b337d6162636465
+tests/lookaround/landctx_answers.rxt:205	--features lookaround	283f3c3d6974656d2029646f6e65
+tests/lookaround/landctx_answers.rxt:22	--features lookaround	283f3a283f3c3d616229293f6364
+tests/lookaround/landctx_answers.rxt:29	--features lookaround	283f3a283f3c3d616229297b307d6364
+tests/lookaround/landctx_answers.rxt:35	--features lookaround	283f3a283f3c3d6162297c296364
+tests/lookaround/landctx_answers.rxt:41	--features lookaround	283f3a283f3c3d62297c283f3c3d7829296364
+tests/lookaround/landctx_answers.rxt:49	--features lookaround	283f3a78283f3c3d6178297c79296364
+tests/lookaround/landctx_answers.rxt:56	--features lookaround	283f21283f3c3d616229296364
+tests/lookaround/landctx_answers.rxt:63	--features lookaround	283f21283f3c3d61622963296364
+tests/lookaround/landctx_answers.rxt:69	--features lookaround	283f3c2162283f3c3d616229296364
+tests/lookaround/landctx_answers.rxt:76	--features lookaround	283f3c3d61622964717c782a6471
+tests/lookaround/landctx_answers.rxt:84	--features lookaround --encoding=utf8	283f3c3d71295b61c3a95d6263
+tests/lookaround/landctx_answers.rxt:92	--features lookaround,modifiers,assertions	283f6d295e6364
+tests/lookaround/landctx_answers.rxt:98	--features lookaround	62283f3c3d61627c6364297a

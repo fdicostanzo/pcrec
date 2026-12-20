@@ -80,6 +80,7 @@ m "abdq" 2 4
 m "xxdq" 0 4
 
 # T-LC23: the BYTE grain under UTF-8.
+# pcre2-only
 pattern (?<=q)[aé]bc
 features lookaround
 encoding utf8
