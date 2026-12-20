@@ -1133,6 +1133,8 @@ by today's 192 rule.
 
 - 2026-12-20 HOLD EXCEPTION (D212 add. 4), owner verbatim: "spans-hold-exception: approved through u5." The pcrec hunks of spans steps up to and including U5 are out of the D212 add. 1 hold. NOT a build go: each step builds on a re-checked design and its own go, with its deny/OFF arm and a code round. U6c's pcrec bound statement, U7, and pcrec rows Q-2/Q-4 are not covered.
 
+- 2026-12-20 Q-1 ANSWERED (D186 add. 3), owner verbatim: "spans-rate-source: agree B". Only a caller-named `--analysis` bundle states a regime for the regime rows (PAIR-r, V1-r, SF_STOP_SPARSE); a blind or NONE compile sets no SF_STOP_SPARSE and keeps the walk; the known loss cells stay reported. D186 add. 2's default prior still governs every other choice row.
+
 ## R-55 (main, 2026-12-15): a LANDMARK CONTEXT on every PRE presence entry (a filter; design first).
 **Customer:** [FLIP-LOSSES] (b), owner "flip-verify-home: agree with lean" (2026-12-15, D212): build the candidate
 pre-check NOW as a FILTER (reject only: no proof, no search-is-over, no verify request). The spike measured it
