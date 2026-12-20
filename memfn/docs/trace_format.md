@@ -256,7 +256,9 @@ a window plan's (the window family reads no context):
   pre-check ASSIGN row), `body` (P4, the run's BODY row is not scalar),
   `rung` (P4, a SIMD rung was chosen). PC1 has `checked` all w bits and
   `why=-`. `render`, `body` and `rungs` are the decision's inputs (the
-  render row, the run's BODY row or `-`, the rung count).
+  render row, the run's BODY row or `-`, the rung count), on the
+  landmark read off the decision's record (`site_rec.pc`); on another
+  entry `render` is the site's arm, `body` `-` and `rungs` 0.
 
 ## Reach (at exit)
 
