@@ -5330,3 +5330,8 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - lc0fix (sonnet) landed every FIX-NOW: census 239/0, mech 7 DETECTED, new memfn/tests/check_run_comment_order.sh hosted by tests/memfn/run_handoff_reach.sh, 0 movers. Merged -> d2c0f85d5; build, strict and test-memfn-reach 20/0 green on the merge.
 - done: R-55 LC-0 posted with the Linux legs. Notices to main: r255 F3 (plant syntax census, theirs), F5 (S24 addendum to 20 sites). F10 is carried to LC-1a.
 - NEXT: LC-1a (the seam, MF_SITE_ABI 30->31; carries F10), after main's Linux legs or in parallel (it is the same go); then the D27 G2 author once the seam's fields exist.
+
+## 2026-12-20 ~01:00 — LC-1a delivered (r256 ruled, fixes landed)
+- lc1a (opus) built the seam (MF_SITE_ABI 31) with 0 movers. r256 (code, 4 critics) found an ANSWER-CLASS kit-contract defect, F1: on mf_define/ask/emit a reader of the widened run ran before the composer's refusal, so a malformed derived-part run SIGBUSed. The single-entry refusal table could not see it. Also F3: a window site admitted presence facts the text said were refused. Lessons accepted (entry-point x reader order; STATUS posting; freeze origin, launcher fetches first).
+- lc1afix (opus) fixed F1-F5 and F9-F11. R1 (mine): also refuse the window preds[] omin/member_order, so the memfn.h sentence holds as written. The lane idled once as R1 arrived; resumed by message. Merged -> 6c2531900; build, strict, reach and G2 pres are green on the merge.
+- done: R-55 LC-1a posted, with notices F7/F12 for main. NEXT: LC-1b (needs r257 from main), and the D27 G2 author.
