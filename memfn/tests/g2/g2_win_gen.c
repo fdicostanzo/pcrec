@@ -1552,21 +1552,24 @@ int main(int argc, char **argv)
            window site stating `ctx_exact`, `omin` or `member_order` is
            REFUSED by that rule (the error names it). Review r256 F3 adds the
            rest of the family the window route never reads: a `preds[]`
-           entry's `ctx_exact` or `span_class` PRESENCE, and the site-level
+           entry's `ctx_exact` or `span_class` PRESENCE (and, ruling R1, its
+           `omin` and `member_order`), and the site-level
            presence statement (`npspan`/`pspans`, `head_max`, `pres_proof`),
            each refused by ITS OWN rule */
-        enum { NWCTX = 8 };
+        enum { NWCTX = 10 };
         for (int v = 0; v < NWCTX; v++) {
             static const char *const nm[NWCTX] = {
                 "ctx_exact", "omin", "member_order", "preds[].ctx_exact", "preds[].span_class",
-                "pspans", "head_max", "pres_proof" };
+                "pspans", "head_max", "pres_proof", "preds[].omin", "preds[].member_order" };
             static const char *const want[NWCTX] = {
                 "a window site states a presence fact", "a window site states a presence fact",
                 "a window site states a presence fact",
                 "a window site's `preds[]` entry states a presence fact",
                 "a window site's `preds[]` entry states a presence fact",
                 "a window site states presence spans", "a window site states `head_max`",
-                "a window site states `pres_proof`" };
+                "a window site states `pres_proof`",
+                "a window site's `preds[]` entry states a presence fact",
+                "a window site's `preds[]` entry states a presence fact" };
             static mf_pred wp, wps;
             mf_site sv = s;
             memset(&wp, 0, sizeof wp);
@@ -1574,9 +1577,11 @@ int main(int argc, char **argv)
             if (v == 0) sv.pred.ctx_exact = 1;
             else if (v == 1) sv.pred.omin = 1;
             else if (v == 2) sv.pred.member_order = 1;
-            else if (v == 3 || v == 4) {
+            else if (v == 3 || v == 4 || v == 8 || v == 9) {
                 if (v == 3) wp.ctx_exact = 1;
-                else wp.span_class = MF_SPAN_PRESENCE;
+                else if (v == 4) wp.span_class = MF_SPAN_PRESENCE;
+                else if (v == 8) wp.omin = 1;
+                else wp.member_order = 1;
                 sv.npred = 1;
                 sv.preds = &wp;
             } else if (v == 5) {

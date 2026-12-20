@@ -562,11 +562,11 @@ qry=$(grep -h '^g2_win_gen:' "$WORK/plain.gen.log" | grep -oE 'queries agreeing 
 floor queries "${qry:-0}" "$FLOOR_QUERIES"
 two=$(grep -h '^g2_win_gen:' "$WORK/plain.gen.log" | grep -oE 'two runs refused [0-9]+' | grep -oE '[0-9]+$')
 floor two_runs "${two:-0}" "$FLOOR_TWO_RUNS"
-# R-55 LC-1a + review r256 F3: wf_old_fields' presence-fact refusals, held by EQUALITY (a fixed
-# table of 8: `pred`'s three, `preds[]`'s two, the site-level `pspans`, `head_max`, `pres_proof`;
+# R-55 LC-1a + review r256 F3 (+ R1): wf_old_fields' presence-fact refusals, held by EQUALITY (a
+# fixed table of 10: `pred`'s three, `preds[]`'s four, the site-level `pspans`, `head_max`, `pres_proof`;
 # a line prints only where the case is refused by its own rule)
 wc3=$(grep -c '^G2WCTX refused ' "$WORK/plain.gen.log")
-if [ "$wc3" = 8 ]; then tp=$((tp + 1)); else note "LC-1a window presence-fact refusals: $wc3 of 8 (G2WCTX)"; fi
+if [ "$wc3" = 10 ]; then tp=$((tp + 1)); else note "LC-1a window presence-fact refusals: $wc3 of 10 (G2WCTX)"; fi
 floor calls "$(grep -h '^G2W sites' "$WORK/plain.run.log" | awk '{print $5}')" "$FLOOR_CALLS"
 floor hits "$(grep -h '^G2W sites' "$WORK/plain.run.log" | awk '{print $7}')" "$FLOOR_HITS"
 for pf in $PATH_FLOORS; do floor "path ${pf%%:*}" "$(val paths "${pf%%:*}")" "${pf#*:}"; done

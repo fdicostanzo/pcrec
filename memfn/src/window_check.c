@@ -42,9 +42,11 @@ static const char *wf_old_fields(const mf_site *s)
        the window route reads none of them, so stated here they are refused,
        never silently dropped */
     for (unsigned i = 0; s->preds && i < s->npred; i++)
-        if (s->preds[i].span_class == MF_SPAN_PRESENCE || s->preds[i].ctx_exact)
+        if (s->preds[i].span_class == MF_SPAN_PRESENCE || s->preds[i].ctx_exact ||
+            s->preds[i].omin || s->preds[i].member_order)   /* omin, member_order: r256 R1 */
             return "a window site's `preds[]` entry states a presence fact (`span_class` "
-                   "PRESENCE or `ctx_exact`): only an `pspans` entry states one";
+                   "PRESENCE, `omin`, `member_order` or `ctx_exact`): only an `pspans` entry "
+                   "states one";
     if (s->npspan || s->pspans)
         return "a window site states presence spans (`npspan`, `pspans`): an ALL_PRESENT "
                "site's only";
