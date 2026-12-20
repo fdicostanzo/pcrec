@@ -19,6 +19,8 @@ SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "abc[0-9]+xyz"'
 SAB_REACH_EXPECT='static inline size_t rx_ofsskip__body(const unsigned char *subject, size_t n, size_t pos)'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (fn_head(art, h, p, x.body_fn, o) || body->render(art, h, &x, o)) return -1;'
-SAB_AFTER='    if (fn_head(art, h, p, x.body_fn, o) || (o->puts(o->u, "#if 1\n#endif\n"), 0) ||   /* SABOTAGE S692 */
-        body->render(art, h, &x, o)) return -1;'
+# Re-aimed by lane lc0 (R-55 LC-0, review r254 FIXIND-4, 2026-12-19): fn_define split into
+# ofs_fn_decide/ofs_fn_render; the anchor is the RENDER half's first sink write; same intent.
+SAB_BEFORE='    if (fn_head(art, h, p, x->body_fn, o) || body->render(art, h, x, o)) return -1;'
+SAB_AFTER='    if (fn_head(art, h, p, x->body_fn, o) || (o->puts(o->u, "#if 1\n#endif\n"), 0) ||   /* SABOTAGE S692 */
+        body->render(art, h, x, o)) return -1;'

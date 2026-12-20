@@ -33,5 +33,8 @@ SAB_REACH='"$PCREC" --features all -p rx -e utf8 --memfn=no-window-search -o "$R
 SAB_REACH_EXPECT="REACH-TIE-NO-LEAD"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        out->set_leads = kit_mass(rate, s->pspans[best].term[0].set, 1, KIT_MASS_SUM) <'
-SAB_AFTER='        out->set_leads = kit_mass(rate, s->pspans[best].term[0].set, 1, KIT_MASS_SUM) <=   /* SABOTAGE S458 */'
+# Re-aimed by lane lc0 (R-55 LC-0, 2026-12-19): the member's byte is read through kit_pres_member_term; same intent.
+SAB_BEFORE='        out->set_leads = kit_mass(rate, kit_pres_member_term(&s->pspans[best])->set, 1,
+                                  KIT_MASS_SUM) <'
+SAB_AFTER='        out->set_leads = kit_mass(rate, kit_pres_member_term(&s->pspans[best])->set, 1,
+                                  KIT_MASS_SUM) <=   /* SABOTAGE S458 */'

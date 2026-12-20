@@ -331,7 +331,7 @@ plant_spec() {
         echo 'window_parts.c@@            memcpy(t->set, run->set[j], 32);@@            memcpy(t->set, run->set[j], 32);\n            { int a0 = 255, o0 = 0; for (int z = 0; z < 256; z++) if (run->set[j][z >> 3] >> (z & 7) & 1) { a0 &= z; o0 |= z; } int k0 = ~(a0 ^ o0) & 255; for (int z = 0; z < 256; z++) if ((z & k0) == (a0 & k0)) t->set[z >> 3] |= (uint8_t)(1u << (z & 7)); }   /* SABOTAGE S3110 */' ;;
     S3111) # p6': one member dropped from the verify chain's set test (the lowest):
         # an occurrence holding it is missed (the occurrence oracle's plant)
-        echo 'ofsskip.c@@            kit_set_test(&test, t->set, byte.p);@@            { uint8_t s2[32]; memcpy(s2, t->set, 32); for (int z = 0; z < 256; z++) if (s2[z >> 3] >> (z & 7) & 1) { s2[z >> 3] &= (uint8_t)~(1u << (z & 7)); break; } kit_set_test(&test, s2, byte.p); }   /* SABOTAGE S3111 */' ;;
+        echo 'ofsskip.c@@    kit_set_test(&test, set, idx.p);@@    { uint8_t s2[32]; memcpy(s2, set, 32); for (int z = 0; z < 256; z++) if (s2[z >> 3] >> (z & 7) & 1) { s2[z >> 3] &= (uint8_t)~(1u << (z & 7)); break; } kit_set_test(&test, s2, idx.p); }   /* SABOTAGE S3111 */' ;;
     S3112) # p7: the direct translation's stretch widened past a wide position:
         # the RUN term reaches a position with no (T, K) spelling
         echo 'window_parts.c@@        while (b < hi && kit_pos_spelled(run->set[b])) b++;@@        while (b < hi) b++;   /* SABOTAGE S3112 */' ;;

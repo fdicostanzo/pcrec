@@ -19,9 +19,10 @@ SAB_SUITES="memfnfinder"
 SAB_DESC='the define no longer holds a pre-check'"'"'s parts to its routed presence links'"'"' layout (the head and rest halves; the run half is a statement rule), so a dropped lead or rest member renders silently'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
+# Re-aimed by lane lc0 (R-55 LC-0, 2026-12-19): pres_layout_check's head is kit_pres_head's; same intent.
 SAB_BEFORE='    (void)art;
-    int run = kit_pres_run(s), head = -1, member = 0;'
+    int run = kit_pres_run(s), head = kit_pres_head(s, c), member = 0;'
 SAB_AFTER='    return NULL;   /* SABOTAGE S1107 */
     (void)art;
-    int run = kit_pres_run(s), head = -1, member = 0;'
+    int run = kit_pres_run(s), head = kit_pres_head(s, c), member = 0;'
 SAB_DOC_FIGURE="HAND-MEASURED by lane b3b: see docs/dev/lanes/b3b_report.md (the solo mech run of this row)."
