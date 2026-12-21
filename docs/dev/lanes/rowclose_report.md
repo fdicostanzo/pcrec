@@ -4,7 +4,7 @@
 
 - Seven of the eight rows are closed and moved to `docs/dev/plan_completed.md`: [DFA-MIN-FAST], [VLOOKBEHIND], [RUN-POS-SET], [REQ-EMPTYCAT], [LANDWALK], [GROWTH-SWEEP], [CLOUD-SUITE].
 - [KIT-ARCH-STEP] is NOT closed (stop rule). Its ruled stage 3 is "the kit manager skill gains main's trigger-table row". `.claude/skills/pcrec-memfn-manager/SKILL.md` has no such row and no mention of the step, on this tree or any memfn branch. The step is stated only in main's `pcrec-manager` SKILL.md trigger table and in `pcrec-architect`. rowpass_report.md's "standing rule in the kit skill" is wrong. This lane did not edit a skill file. The row's status and next now say so; its children stay nested.
-- 28 follow-up rows promoted or filed. [GROWTH-CLOUD] turned out to be already delivered and was archived, not promoted.
+- 30 follow-up rows promoted or filed. [GROWTH-CLOUD] turned out to be already delivered and was archived, not promoted.
 
 ## Closed rows
 
@@ -85,7 +85,7 @@ Placement: top-level not-started rows must sit in Backlog or Candidates. The opt
 
 - `make -s test-plan-lint`: 506 rows parsed, 0 violations; checks passed 2, failed 0.
 - `make test-doc-lint`: checks passed 20, failed 0.
-- `make -s test-spec-history`: checks passed 11, failed 0.
+- `make -s test-spec-history`: checks passed 187, failed 0, and 11, failed 0 (its two parts).
 - `python3 -I scripts/summary_lint.py`: checks passed 204, failed 0 (2 drift warnings, above).
 
 ## STATE AT HANDOFF
