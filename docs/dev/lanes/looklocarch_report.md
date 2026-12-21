@@ -51,4 +51,6 @@ Lane looklocarch (opus), 2026-12-21. A document only: no product code, no regist
 
 - Branch `lane/looklocarch`; the note, this report, the evidence scripts and one index line.
 - Last rulings entry applied: none (the rulings file is empty).
-- Owed runs: none. Next: the critic round, launched by the manager.
+- Next: the critic round, launched by the manager.
+
+OWED: none
