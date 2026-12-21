@@ -541,6 +541,8 @@ def run(argv, out, root=ROOT, entry=None):
 # ---------------------------------------------------------------- selftest
 
 FIXTURES = os.path.join(ROOT, "tests", "doc_lint", "fixtures", "summary_lint")
+HOOK_FILES = ("summary_lint.py", "entry", "doc_profiles.py", "plan_lint.py", "pred_doc_lint.py", "doc_census.py",
+              "hooks/pre-commit")  # what the pre-commit hook's summary block needs, copied into a fixture repo
 
 
 def selftest():
@@ -754,8 +756,7 @@ def selftest():
         # the pre-commit hook: runs the check only when docs/summary/ is staged, and blocks on a RED
         r = fresh_repo("hook")
         os.makedirs(os.path.join(r, "scripts", "hooks"))
-        for f in ("summary_lint.py", "entry", "doc_profiles.py", "plan_lint.py", "pred_doc_lint.py", "doc_census.py",
-                  "hooks/pre-commit"):
+        for f in HOOK_FILES:
             shutil.copy(os.path.join(HERE, f), os.path.join(r, "scripts", f))
 
         def hook(label, rc_want, has=(), lacks=()):
@@ -778,6 +779,70 @@ def selftest():
         hook("hook: nothing under docs/summary/ staged runs no summary lint", 0, lacks=["summary_lint"])
         git(r, "rm", "-q", "-f", "docs/summary/beta.md")
         hook("hook: a staged summary DELETION runs it (dangling INDEX line)", 1, has=["names beta.md"])
+        r = fresh_repo("hookmv")
+        os.makedirs(os.path.join(r, "scripts", "hooks"))
+        for f in HOOK_FILES:
+            shutil.copy(os.path.join(HERE, f), os.path.join(r, "scripts", f))
+        git(r, "mv", "docs/summary/beta.md", "docs/notes/moved.md")
+        hook("hook: a summary RENAMED out of docs/summary/ runs it", 1, has=["names beta.md"])
+
+        # --staged reads the index through every accessor, not the working files (r267 CHECKS-4)
+        def restore(repo, rel):
+            git(repo, "restore", "--source=HEAD", "--worktree", "--", rel)
+
+        r = fresh_repo("staged-row")
+        edit(r, "docs/dev/plan.md", "[DEMO-ROW]", "[GONE-ROW]", commit=False)
+        git(r, "add", "-A")
+        restore(r, "docs/dev/plan.md")
+        expect("RED: --staged sees a staged plan-row removal under a clean working file", r, 1,
+               has=["broken reference [DEMO-ROW]"], extra=("--staged",))
+        r = fresh_repo("staged-path")
+        git(r, "rm", "-q", "--cached", "docs/notes/small.md")
+        expect("RED: --staged sees a staged path deletion, the file still on disk", r, 1,
+               has=["no such path docs/notes/small.md"], extra=("--staged",))
+        r = fresh_repo("staged-review")
+        git(r, "rm", "-q", "--cached", "docs/dev/reviews/2026-12-01-r12-demo.md")
+        expect("RED: --staged sees a staged review deletion, the file still on disk", r, 1,
+               has=["broken reference r12"], extra=("--staged",))
+        r = fresh_repo("staged-drift")
+        edit(r, "docs/notes/small.md", "small", "small, staged", commit=False)
+        git(r, "add", "-A")
+        restore(r, "docs/notes/small.md")
+        expect("DRIFT: --staged sees a staged-only source change", r, 0,
+               has=["drift: docs/summary/beta.md", "docs/notes/small.md"], extra=("--staged",))
+        r = fresh_repo("unstaged-drift")
+        edit(r, "docs/notes/small.md", "small", "small, unstaged", commit=False)
+        expect("DRIFT control: --staged ignores an unstaged source change", r, 0, has=["drift 0 summaries"],
+               lacks=["WARNING"], extra=("--staged",))
+        # a resolved, not yet committed merge: a summary verified at the other side's commit is an ancestor
+        r = fresh_repo("merge")
+        main = git(r, "rev-parse", "--abbrev-ref", "HEAD")
+        git(r, "checkout", "-q", "-b", "side")
+        edit(r, "docs/notes/other.md", "other", "other, on the side")
+        side = git(r, "rev-parse", "HEAD")
+        edit(r, "docs/summary/beta.md", git(r, "rev-parse", "HEAD~2"), side)
+        git(r, "checkout", "-q", main)
+        edit(r, "docs/notes/sub/inner.md", "inner", "inner, on main")
+        git(r, "merge", "-q", "--no-ff", "--no-commit", "side")
+        expect("control: --staged accepts a resolved merge's verified sha", r, 0, has=["failed 0"],
+               lacks=["not an ancestor"], extra=("--staged",))
+        # the hand rulings bound an addendum: D2 addendum 2 ruled one line long, so its body is outside it
+        r = fresh_repo("rulings")
+        os.makedirs(os.path.join(r, os.path.dirname(RULINGS)))
+        with open(os.path.join(r, RULINGS), "w", encoding="utf-8") as fh:
+            fh.write("host\told_label\towner\tnumber\told_end\ttitle\tdate\treason\n"
+                     "D3\tD2 addendum 2 — 2026-12-04 — a second addendum, filed under D3\t-\t-\tlines:1\t-\t-\tfixture\n")
+        git(r, "add", "-A")
+        git(r, "commit", "-q", "-m", "rulings", "--no-verify")
+        ruled = git(r, "rev-parse", "HEAD")
+        edit(r, "docs/summary/gamma.md", git(r, "rev-parse", "HEAD~2"), ruled, commit=False)
+        with open(os.path.join(r, SUMDIR, "gamma.md"), "a", encoding="utf-8") as fh:
+            fh.write("The second: D2 add. 2.\n")
+        git(r, "add", "-A")
+        git(r, "commit", "-q", "-m", "cite add. 2", "--no-verify")
+        edit(r, "docs/dev/decisions.md", "Second addendum body.", "Second addendum, changed.")
+        expect("DRIFT scope: the rulings file bounds the cited addendum", r, 0,
+               lacks=["drift: docs/summary/gamma.md", "not located", "RED:"], extra=("--drift",))
         r = fresh_repo("fresh-edge")
         edit(r, "docs/summary/FRESH.md", "- 2026-12-14 09:00", "- 2026-11-24 09:00")
         expect("DRIFT control: a FRESH entry 21 days old is not expired", r, 0, has=["0 fresh expired"],

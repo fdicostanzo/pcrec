@@ -33,6 +33,11 @@
 # Summary tier: when a commit stages (or deletes) anything under docs/summary/,
 # scripts/summary_lint.py --staged judges the INDEX; a RED blocks, drift only
 # warns. Self-test: `summary_lint.py --selftest` (make test-doc-lint).
+# NOT seen by this hook (test-doc-lint, in make test and CI, catches both): a
+# clean `git merge`, which never runs pre-commit, and a break made from the
+# source side (a cited file or row removed with nothing under docs/summary/
+# staged). A change to this file takes effect only after `make hooks
+# HOOKS=pre-commit` is run again.
 set -u
 
 repo_root="$(git rev-parse --show-toplevel 2>/dev/null)"
@@ -109,8 +114,9 @@ if printf '%s\n' "$staged" | grep -qE '^(src|cli|lib|memfn/src|tests/mech/sabota
         rc=1
     fi
 fi
-# (7) summary tier: see the header. Unfiltered name list, so a deletion counts.
-if git diff --cached --name-only | grep -q '^docs/summary/'; then
+# (7) summary tier: see the header. Unfiltered name list, so a deletion counts; --no-renames,
+# so a file renamed OUT of docs/summary/ lists its old path too.
+if git diff --cached --name-only --no-renames | grep -q '^docs/summary/'; then
     if [ ! -f scripts/summary_lint.py ]; then
         echo "pre-commit: scripts/summary_lint.py is missing in this tree; summary lint skipped" >&2
     elif ! out="$(python3 -I scripts/summary_lint.py --staged 2>&1)"; then

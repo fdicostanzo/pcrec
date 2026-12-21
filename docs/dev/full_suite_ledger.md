@@ -575,4 +575,6 @@ Recount 2026-12-21 (lane adm1221): every first-parent merge since the last RUN l
 - 2026-12-18 42f38f2f2 major — merge lane/flipref2x: [FLIP-LOSSES] unit 2c (RM-1, the shared seed iterator in src/ir/dfa.c), r247; refactor of a shared mechanism, byte-identical; make test + mech S4620-S4622 GREEN
 - 2026-12-19 dfe1e19e5 major — merge lane/flipref3x: [FLIP-LOSSES] unit 2d (RM-7, desc.c owns the piece description's per-kind rule, req.c reads it), r250, K191 filed; refactor of a shared mechanism, byte-identical
 
+Count base (r267 CHECKS-8): the 2026-12-13 RUN line records mech RED on 2 rows and D177 says a red run resets nothing; this does not change the trigger conclusion below.
+
 Trigger state (D177), recounted 2026-12-21 from the 2026-12-13 RUN line: majors 4 (0ee804f35, d8f9ea6b9, 42f38f2f2, dfe1e19e5), minors 13 (7f3f7f591, 0fc9a6b73, 9d3f6fb0b, 5a55e750e, 746bb172c, f4fa224e6, e19f46310, 73ce50519 and the five check-only merges above). FIRED: row 3 (a major refactor), row 4 (2-3 majors), row 5 (4-6 minors): a full suite is due at the next window. A cloud run of about 2026-12-14 on the lookaround flip (docs/summary/FRESH.md: green except 8 stale mech rows and S3061) has no RUN line here, so it is not counted as a reset; counted from it instead, the three refactors alone still fire rows 3 and 4.

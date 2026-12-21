@@ -108,7 +108,10 @@ def set_why(fl, pinned, hit):
     return why
 
 
-# the provenance stamp floor_text / run_d3floor.sh write by default; anything after it (or instead of it) is a HAND NOTE
+# a machine stamp is `repin <a_note> [/repin]`: a_note is free text, so STAMP_END closes it and everything AFTER the token
+# is the HAND NOTE. AUTO_STAMP reads the rows written before the token (their two default stamps); any other text in an
+# untokened row is all hand note.
+STAMP_END = "[/repin]"
 AUTO_STAMP = re.compile(r"^repin (?:(?:pinregen )?v?\S+(?: tree,)? \d{4}-\d{2}-\d{2}|unspecified)(?=\s|$)")
 REREAD = "[RE-READ"
 
@@ -121,10 +124,12 @@ def provenance_after(old, row, a_note):
     moved = [k for k in INTCOLS if str(row[k]) != old[k]]
     if not moved:
         return old["provenance"]
-    note = AUTO_STAMP.sub("", old["provenance"]).strip()
+    text = old["provenance"]
+    stamped = text.startswith("repin ") and STAMP_END in text
+    note = (text.split(STAMP_END, 1)[1] if stamped else AUTO_STAMP.sub("", text)).strip()
     if note and not note.startswith(REREAD):
         note = "%s: written at %s] %s" % (REREAD, " ".join("%s=%s" % (k, old[k]) for k in moved), note)
-    return ("repin %s %s" % (a_note, note)).rstrip()
+    return ("repin %s %s %s" % (a_note.replace(STAMP_END, ""), STAMP_END, note)).rstrip()
 
 
 def floor_text(path, sets, a_note):
