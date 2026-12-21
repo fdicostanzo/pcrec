@@ -282,7 +282,7 @@ def fig_issues(toff, ton):
 
 
 # THE KIT'S P4 DECLINE ([FLIP-LOSSES] unit 4; memfn/src/presence.c's `pc`
-# table, landctx_design.md rev 3.1 rule P4; lane unit4fix): the run landmark's
+# table, landctx_design.md rev 3.1 rule P4, r251 B; lane unit4fix): the run landmark's
 # stated-context check (PC1) is declined where its FUNC has a SIMD rung, since a
 # rung's helpers check nothing and every level must return the same candidate.
 # So ON's scalar floor line is OFF's with its context clause ` && (cand >= ...)`
