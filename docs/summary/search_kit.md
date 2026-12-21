@@ -1,5 +1,5 @@
 # Search sites and the memfn kit
-verified: f94e8e3403faf7fada059c1706e89e17154ca87d 2026-12-20
+verified: 47900a153872dcac1f9a80efa8b86a4e2df90450 2026-12-20
 
 **Delegation** (D146): pcrec hands a search SITE to the kit as a description: the operation, operands,
 pcrec's proven FACTS (span bounds, anchoring, a density hint), fusion hooks. The kit returns the C text and owns
@@ -26,7 +26,7 @@ selected by measurement in an [OPTLOOP] cycle).
   11 of the 13 did not reproduce), 2 DFA table loop with no skip, 5 VM route, 13 marginal. Owner: filed as optimization evidence on [OPT-A], NOT widened into
   [FLIP-LOSSES].
 - flipspike (c) memchr2/3: WEAK (3 of 25 K1 patterns), moved to [OPT-A].
-- Kit request R-53 (multi-position byte-set find, k=1 first), built scalar FIRST (D210); the negative-class arm is a suggestion (owner to kit, 12-15). Kit designs R-53 k=1 + R-54 together: an arch note on the kit branch, then its review round.
+- Kit request R-53 (byte-set find, k=1; scalar first, D210) is designed with R-54 on the kit branch. 2026-12-20: owner "spans u1 go: go"; U1 (byte-identical seam refactor) BUILT there, its code round owed; D212 add. 4 lifts the opt hold for pcrec hunks of steps through U5 (not a build go); D186 add. 3: regime rows read only a caller-named `--analysis`.
 
 **Where search work lands now.** Owner 2026-12-15 "negspan-design: let's start kit on spans": kit request R-54 (amendment 1, the STAY seam, D211 DIS-1..6; D211 add. 1: owner confirmed pcrec
 states the STAY SET once, the kit derives exit/count and returns a per-state skip-or-step verdict via `mf_ask`;
@@ -34,5 +34,5 @@ states the STAY SET once, the kit derives exit/count and returns a per-state ski
 CLASS-RUN SKIP site (first byte outside a state's stay set; composes R-53 k=1; a skip-or-step choice row; the M2.1
 stay skip `pick_skip_states`, still pcrec-emitted, delegated first), pcrec umbrella [CLASS-RUN-SKIP]; instances
 [OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN] (scheduled with the spans work, owner prime-span-in-unit; the kit's R-54 design names the priming
-walk); pcrec's half not started; R-55 ([FLIP-LOSSES] unit 3: landmark context on PRE entries; landctx_design.md rev 3.1; LC-0 + LC-1a + LC-1b LANDED (MF_SITE_ABI 31, `ctx_exact`; LC-1b: `pc` table, public `no-pres-ctx` deny, G2 pctx family); owner D212 add. 3: public `--memfn=no-pres-ctx` at LC-1b; LC-2 is main's unit 4); R-56 landed (b7ecccc9b); R-57 answered. Kit open defects: K187 and S3061 delivered (PR #6; S3061 stays bounded-open); [FLIP-LOSSES] (E) is [CLASS-RUN-SKIP]'s first consumer. Rest of [SPAN-ISEL] stays
+walk); pcrec's half not started; R-55 ([FLIP-LOSSES] unit 3: landmark context on PRE entries; landctx_design.md rev 3.1; LC-0/LC-1a/LC-1b LANDED (MF_SITE_ABI 31; public deny `--memfn=no-pres-ctx`, D212 add. 3); LC-2 is main's unit 4, built, merge awaits timing); R-56 landed (b7ecccc9b); R-57 answered. Kit open defects: K187 and S3061 delivered (PR #6; S3061 stays bounded-open); [FLIP-LOSSES] (E) is [CLASS-RUN-SKIP]'s first consumer. Rest of [SPAN-ISEL] stays
 unscheduled. A kit kernel change follows memfn/CLAUDE.md and its pins land in the same commit. Landmark walk family: [LANDWALK].
