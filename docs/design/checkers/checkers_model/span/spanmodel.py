@@ -10,14 +10,19 @@
          the captured text (studies/andspike/p2cb.py), the three optimizations that skip callouts off (p2cb.NO_OPT:
          auto-possession, start optimizations, the leading `.*` anchor).
 DEF and MACH have ONE author and share readings (rev 0's loop rule was wrong in both, r266 F16): only P2 is independent.
+A CALL (r270 G1) is modelled as the later unit would build it, one resolved copy of the callee per call site (`unfold`); the first build
+refuses it. An OUTER `^` (r270 G2) is the match split: a floor part at offset 0, and a part for later starts where that `^` is never.
+NOT modelled: case flags (no node records one, r270 G3), `\\G`, lookarounds, an outer `$` or `\\z`.
 
 AST: ('c', chars) ('e',) ('cat', a, b..) ('alt', a, b..) ('rep', x, lo, hi|None, greedy) ('^',) ('z',) ('$',)
-     ('and', host, ((neg, checker), ...)).  '$' is PCRE's `$` and `\\Z` (the end, or before a final newline); 'z' is `\\z`.
+     ('and', host, ((neg, checker), ...))  ('cap', n, a) a numbered group  ('call', n, a) a call of it, carrying its body.
+      '$' is PCRE's `$` and `\\Z` (the end, or before a final newline); 'z' is `\\z`.
 Plants (PLANT=): dead-in  the span member takes the lookahead's resolution rows | revnotest  the reverse machine erases
 the pair | nodrop  TEST keeps its member | deadswap  the two dead rows exchanged | bodykey  a checker entry keyed by its
 body alone, bodypol  by body and polarity | mixevery / mixno  an anchor on some paths resolved as every / none |
-oldloop  rev 0's loop rule in DEF and MACH (an empty pass leaves a COUNTED loop too) | dollarend  `$` before what can be a
-newline read as the exact end (rev 0).
+oldloop  rev 0's loop rule in DEF and MACH (an empty pass leaves a COUNTED loop too) | dollarend  `$` read as the exact end
+(rev 0) | callthrough  a call reuses the callee AS RESOLVED WHERE IT STANDS | derivefirst  the split's later part is derived
+before the resolver, so an operand's `^` becomes never too.
 """
 import ctypes, os, re, sys
 PLANT = os.environ.get("PLANT", "")
@@ -25,10 +30,20 @@ SIGMA = "abc"
 
 class Refused(Exception): pass
 class Mixed(Refused): pass       # an anchor true on some paths only: not resolvable before lowering
-class DollarNL(Refused): pass    # `$` / `\\Z` where what follows can be one newline (r266 F1)
 
 def has_and(a):
     return a[0] == 'and' or any(has_and(x) for x in a[1:] if isinstance(x, tuple) and x and isinstance(x[0], str))
+def unfold(a):
+    """Groups dropped, each call replaced by its callee's body."""
+    if a[0] in ('cap', 'call'): return unfold(a[2])
+    return tuple(unfold(x) if isinstance(x, tuple) and x and isinstance(x[0], str) else
+                 tuple((n, unfold(c)) for n, c in x) if isinstance(x, tuple) else x for x in a)
+def has(a, k):
+    """Is there a node of kind `k` in `a`, operands included?"""
+    return a[0] == k or any(has(x, k) if isinstance(x[0], str) else any(has(c, k) for _, c in x) for x in a[1:] if isinstance(x, tuple) and x)
+def outer_hat(a):
+    """Does a `^` stand outside every `&`?"""
+    return a[0] == '^' or a[0] != 'and' and any(outer_hat(x) for x in a[1:] if isinstance(x, tuple) and x)
 def nested(a):
     """Does an operand of some `&` hold an `&`? (Refused by name in the first build; the model answers it.)"""
     if a[0] == 'and' and any(has_and(c) for _, c in a[2]): return True
@@ -50,6 +65,8 @@ def txt(a, py=False):
         return '(?:%s)%s%s' % (txt(a[1], py), q, '' if a[4] else '?')
     if k == 'and':
         return '${%s%s}' % (txt(a[1], py), ''.join(' & %s%s' % ('~' if n else '', txt(c, py)) for n, c in a[2]))
+    if k == 'cap': return '(%s)' % txt(a[2], py)
+    if k == 'call': return '(?%d)' % a[1]
     raise ValueError(k)
 
 # ---- what a piece can match, in three bits, and the anchor resolution (span_row.md "Anchors") ----
@@ -63,6 +80,7 @@ def bits(a):
     k = a[0]
     if k == 'c': return (NL_ if '\n' in a[1] else 0) | (O_ if set(a[1]) - {'\n'} else 0)
     if k in 'e^$z': return E_
+    if k in ('cap', 'call'): return bits(a[2])
     if k == 'and': return bits(a[1])                     # the host alone: a superset, so never a wrong "every"/"none"
     if k == 'cat':
         r = E_
@@ -85,13 +103,15 @@ def resolve(a, L=E_, R=E_):
     k = a[0]
     if k in '^$z':
         s = L if k == '^' else R
+        # `$` is true at the end and before one final newline: there the two are one case (r270 G8)
+        if k == '$' and s & NL_ and PLANT != 'dollarend': s = s & ~NL_ | E_
         if s == E_: return ('e',)
-        if k == '$' and s & NL_ and PLANT != 'dollarend': raise DollarNL(txt(a))
         if not s & E_: return NEVER
         if PLANT == 'mixevery': return ('e',)
         if PLANT == 'mixno': return NEVER
         raise Mixed(txt(a))
-    if k in 'ce': return a
+    if k in 'ce' or k == 'call': return a
+    if k == 'cap': return ('cap', a[1], resolve(a[2], L, R))
     if k == 'and': return a          # an inner `&` was resolved on its own: its operands' world is its own stretch
     if k == 'alt': return ('alt',) + tuple(resolve(x, L, R) for x in a[1:])
     if k == 'cat':
@@ -114,14 +134,37 @@ def prep(a):
     if k in ('cat', 'alt'): return (k,) + tuple(prep(x) for x in a[1:])
     if k == 'rep': return ('rep', prep(a[1])) + a[2:]
     if k == 'and': return ('and', resolve(prep(a[1])), tuple((n, resolve(prep(c))) for n, c in a[2]))
+    if k == 'cap': return ('cap', a[1], prep(a[2]))
     return a
+def link(a, caps=None):
+    """PLANT callthrough: every call becomes the callee's body as the tree now holds it (pcrec binds a call after the passes)."""
+    if caps is None:
+        caps = {}
+        def walk(x):
+            if x[0] == 'cap': caps[x[1]] = x[2]
+            for y in x[1:]:
+                if isinstance(y, tuple) and y: walk(y) if isinstance(y[0], str) else [walk(c) for _, c in y]
+        walk(a)
+    if a[0] == 'cap': return link(a[2], caps)
+    if a[0] == 'call': return link(caps.get(a[1], a[2]), caps)
+    return tuple(link(x, caps) if isinstance(x, tuple) and x and isinstance(x[0], str) else
+                 tuple((n, link(c, caps)) for n, c in x) if isinstance(x, tuple) else x for x in a)
+def kill(a):
+    """PLANT derivefirst: today's derivation with an arm that descends into an `&` as it does into a group."""
+    if a[0] == '^': return NEVER
+    return tuple(kill(x) if isinstance(x, tuple) and x and isinstance(x[0], str) else
+                 tuple((n, kill(c)) for n, c in x) if isinstance(x, tuple) else x for x in a)
 
 def hostprep(a):
     """Resolve the hosts only (libpcre2 reads a host anchor as the subject's; an operand is judged on its text)."""
     k = a[0]
     if k in ('cat', 'alt'): return (k,) + tuple(hostprep(x) for x in a[1:])
     if k == 'rep': return ('rep', hostprep(a[1])) + a[2:]
-    if k == 'and': return ('and', resolve(hostprep(a[1])), a[2])
+    if k == 'and':
+        h = a[1]
+        if has(h, 'call') and any(has(h, x) for x in '^$z'): h = unfold(h)     # one resolution per call site
+        return ('and', resolve(hostprep(h)), a[2])
+    if k in ('cap', 'call'): return (k, a[1], hostprep(a[2]))
     return a
 
 # ---- DEF ----
@@ -135,7 +178,7 @@ def ends(a, s, i, lo):
     elif k == '^':
         if i == lo: yield i, None
     elif k == 'z': yield i, frozenset([i])
-    elif k == '$': yield i, frozenset([i, i + 1] if s[i:i+1] == '\n' and PLANT != 'dollarend' else [i])
+    elif k == '$': yield i, frozenset([i, i + 1] if s[i:i+1] == '\n' else [i])
     elif k == 'alt':
         for x in a[1:]: yield from ends(x, s, i, lo)
     elif k == 'cat':
@@ -191,6 +234,7 @@ def findall(s, search, retry):
             else: p += 1; m = None
     return out
 def DEF(a, s):
+    a = unfold(a)
     return (d_first(a, s, 0, lambda e: e == len(s)) is not None, d_search(a, s, 0),
             findall(s, lambda p: d_search(a, s, p), lambda p: d_first(a, s, p, lambda e: e > p)))
 
@@ -416,9 +460,25 @@ def MACH(a, s, ms=None):
     def retry(p): return last(ms['notempty'], [(j, j + 1) for j in range(p, len(s))], None)[0]
     w = ms['whole']; q = w.s0
     for ch in s: q = w.step(q, ch)
+    if 'here0' in ms:                   # the split: offset 0 by the floor part, later starts by the other
+        def search2(p):
+            if p: return search(p)
+            e = last(ms['here0'], [(j, j + 1) for j in range(len(s))], 0)[0]
+            return (0, e) if e is not None else search(1) if s else None
+        def retry2(p): return retry(p) if p else last(ms['notempty0'], [(j, j + 1) for j in range(len(s))], None)[0]
+        return w.states[q][2], search2(0), findall(s, search2, retry2)
     return w.states[q][2], search(0), findall(s, search, retry)
 def mach(a):
-    a = prep(a)
+    if PLANT == 'callthrough':
+        a = link(prep(a))
+        if any(has(a, x) for x in '^$z'): raise Mixed('the callee stands outside the operand, its anchor never resolved: not run under this plant')
+    else: a = unfold(a)
+    if outer_hat(a):
+        f = resolve(prep(a)); q = resolve(prep(kill(a) if PLANT == 'derivefirst' else a), O_)
+        ms = {k: Mach(q, k) for k in ('notempty', 'reverse')}; ms['search'] = Search(q)
+        ms.update(whole=Mach(f, 'whole'), here0=Mach(f, 'here'), notempty0=Mach(f, 'notempty'))
+        return a, ms
+    a = prep(a) if PLANT != 'callthrough' else a
     ms = {k: Mach(a, k) for k in ('notempty', 'whole', 'reverse')}; ms['search'] = Search(a)
     return a, ms
 
@@ -434,25 +494,35 @@ def P2(a, s, cache={}):
     p = _p
     def compiled(a):
         if a in cache: return cache[a]
-        ops = []            # groups are numbered by their open: the `&` nodes in preorder
+        ops = []; ng = [0]  # groups are numbered by their open: the `&` nodes and the named groups, in text order
+        def called(x, kind):
+            """The groups `x` calls (or holds), outside filter operands."""
+            r = {x[1]: x[2]} if x[0] == kind else {}
+            for y in x[1:]:
+                if isinstance(y, tuple) and y and isinstance(y[0], str): r.update(called(y, kind))
+            return r
         def render(x):
             k = x[0]
             if k == 'and':
-                g = len(ops) + 1; ops.append([(n, compiled(c)) for n, c in x[2]])
-                return '(%s)(?C%d)' % (render(x[1]), g)
+                ng[0] += 1; i = len(ops); ops.append((ng[0], [(n, compiled(c)) for n, c in x[2]]))
+                return '(%s)(?C%d)' % (render(x[1]), i + 1)
+            if k == 'cap': ng[0] += 1; return '(?<g%d>%s)' % (x[1], render(x[2]))
+            if k == 'call': return '(?&g%d)' % x[1]
             if k == 'cat': return ''.join('(?:%s)' % render(y) for y in x[1:])
             if k == 'alt': return '|'.join(render(y) for y in x[1:])
             if k == 'rep':
                 return txt(('rep', ('c', 'Q')) + x[2:]).replace('Q', render(x[1]), 1)
             if x == NEVER: return '(?!)'
             return txt(x)
-        r = cache[a] = (p.Code('(?:%s)' % render(hostprep(a)), p.NO_OPT), ops)
+        h = hostprep(a); far = {n: b for n, b in called(h, 'call').items() if n not in called(h, 'cap')}
+        t = ''.join('(?(DEFINE)%s)' % render(('cap', n, b)) for n, b in far.items())
+        r = cache[a] = (p.Code('%s(?:%s)' % (t, render(h)), p.NO_OPT), ops)
         return r
     def caller(ops):
         def cb(blk):
-            g = blk.callout_number; ov = blk.offset_vector
+            g, fs = ops[blk.callout_number - 1]; ov = blk.offset_vector
             t = blk_subject(blk)[ov[2*g]:ov[2*g+1]]
-            for n, (code, o2) in ops[g-1]:
+            for n, (code, o2) in fs:
                 if (code.match(t, 0, p.ANCHORED | 0x20000000, caller(o2))[0] > 0) == n: return 1
             return 0
         return cb if ops else None

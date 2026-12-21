@@ -146,7 +146,7 @@ if __name__ == '__main__':
         bad = 0
         for p, u in CALIB:
             r = run(p, u=bool(u))
-            out = os.path.join(os.environ['PCREC_TMPDIR'], 'cells_calib.c')
+            out = os.path.join(os.environ.get('PCREC_TMPDIR', '/var/tmp/pcrec-' + os.environ.get('USER', 'pcrec')), 'cells_calib.c')
             e = subprocess.run([a[1], '-p', 'rx', '-e', 'utf8' if u else 'byte', '-o', out, '--pattern', p], env=dict(os.environ, PCREC_DFA_BUILD_TRACE='1'), capture_output=True, text=True).stderr
             g = {m[0]: tuple(map(int, m[1:])) for m in re.findall(r'site=(search|reverse|match-here)\s+interned=(\d+).*?minimized=(\d+)\s+ncell=(\d+)', e)}
             w = {n: r[k] + (r['classes'],) for n, k in (('search', 'search'), ('reverse', 'reverse'), ('match-here', 'here'))}

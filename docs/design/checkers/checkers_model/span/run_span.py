@@ -4,6 +4,7 @@ named  the programs the record names, with their ruled lines | core  HOST & [~]O
 ctx    `&` inside a program: around it, in loops, chained, nested | anch  operands and hosts holding `^` / `$`
 loop   loops whose body can be empty, counted ones included, in hosts, operands and around the `&` (r266 F16)
 nest   an `&` inside an operand (r266 F8) | nl  `$` and `\z` in operands over subjects holding newlines (r266 F1)
+call   subroutine calls in and into operands (r270 G1) | split  an outer `^` beside operands holding `^` (r270 G2)
 pins   built/minimized states of the pinned programs (r266 F17; from the round's READY critic)
 Prints cases, the mismatches of MACH and P2 against DEF, and the first witness of each. P2=0 skips libpcre2.
 JOBS=1 is the serial control. Programs the anchor rule refuses are counted, by reason, and not run."""
@@ -70,6 +71,28 @@ def fam(name):
         for h, i, n in itertools.product(hs, inner, (False, True)):
             x = AND(h, (n, i)); out += [x, cat(x, B), R(x, 1), AND(h, (n, i), IN(cs[2])), AND(h, (n, cat(R(B, 0, 1), i)))]
         return out
+    if name == 'call':
+        # the operand holds the group and its call, or the call alone (its group stands outside: a DEFINE)
+        CAP = lambda x: ('cap', 1, x)
+        CALL = lambda x: ('call', 1, x)
+        gs = [cat(BOL, A), cat(A, EOL), alt(cat(BOL, A), B), alt(A, cat(B, EOL)), A, R(AB, 1), alt(A, cat(A, B)), cat(BOL, AB), cat(AB, END)]
+        out = []
+        for g in gs:
+            here = [cat(CAP(g), CALL(g)), cat(CALL(g), CAP(g)), cat(CAP(g), R(CALL(g))), cat(CAP(g), R(AB), R(CALL(g), 0, 1)), cat(R(CAP(g), 0, 1), CALL(g), B)]
+            for p in here + [cat(CALL(g), R(AB)), cat(R(AB), CALL(g))]:
+                for o in (R(ANY, 1), cat(ANY, ANY), cat(A, R(ANY)), cat(R(ANY), B)):
+                    for n in (False, True):
+                        for P in (AND(p, (n, o)), AND(o, (n, p))): out += [P, R(P, 1), cat(P, B), alt(C, P)]
+        for h, o in ((R(AB, 1), cat(A, R(ANY))), (alt(A, cat(A, B)), R(A)), (cat(BOL, R(AB, 1)), cat(R(ANY), B, EOL))):   # the callee holds the `&`
+            for n in (False, True):
+                x = AND(h, (n, o)); out += [cat(CAP(x), C, CALL(x)), cat(CAP(x), CALL(x)), alt(cat(CALL(x), C), CAP(x))]
+        return out
+    if name == 'split':
+        an = [cat(BOL, A), cat(BOL, R(AB, 1)), alt(cat(BOL, A), B), cat(A, EOL), R(AB, 1), cat(BOL, ANY, EOL)]
+        fl = [C, A, cat(A, B), R(AB), E]
+        xs = [AND(h, (n, c)) for h, c in itertools.product(an, an + [ANY]) for n in (False, True)]
+        return [alt(cat(BOL, f), cat(x, t)) for f in fl for x in xs for t in (E, B)] + [alt(cat(x, B), cat(BOL, f)) for f in fl for x in xs] + \
+               [cat(alt(BOL, C), x) for x in xs] + [cat(BOL, x, R(ANY)) for x in xs]
     if name == 'nl':
         AN, X = ('c', 'a\n'), ('c', 'ab\n')
         hs = [R(X, 1), R(X), R(AN, 1, None, False), cat(A, R(NL, 0, 1)), cat(A, NL), alt(A, cat(A, NL)), cat(A, EOL), cat(A, END), cat(A, EOL, NL), R(cat(A, EOL), 1)]
@@ -86,12 +109,11 @@ def setup(name):
     if name == 'nl': M.SIGMA = 'ab\n'; SUBJ = subjects(4, 'a\nb')
 P2 = os.environ.get('P2', '1') == '1'
 def one(P):
-    r = [0, 0, 0, 0, None, None, 0, 0]    # cases, refused as mixed, machine wrong, libpcre2 differs, their witnesses,
-    try: ms = M.mach(P)                   # refused for `$` before a newline, holding matches
+    r = [0, 0, 0, 0, None, None, 0]       # cases, refused (an anchor on some paths), machine wrong, libpcre2 differs, their witnesses, matching
+    try: ms = M.mach(P)
     except M.Mixed: r[1] = 1; return r
-    except M.DollarNL: r[6] = 1; return r
     for s in SUBJ:
-        d = M.DEF(P, s); r[0] += 1; r[7] += d[1] is not None
+        d = M.DEF(P, s); r[0] += 1; r[6] += d[1] is not None
         m = M.MACH(P, s, ms)
         if m != d: r[2] += 1; r[4] = r[4] or (M.txt(P), s, d, m)
         if P2:
@@ -120,17 +142,19 @@ if __name__ == '__main__':
                  ("/\\d+/ & /^\\d$/", AND(R(D, 1), IN(cat(BOL, D, EOL))), "12 3"),
                  ("/\\d+/ & ~/7\\d*/", AND(R(D, 1), OUT(cat(D7, R(D)))), "a7 12"),
                  ("/\\d+/ & ~/7\\d*/", AND(R(D, 1), OUT(cat(D7, R(D)))), "7 12 77 37")]
-        M.SIGMA = "abxy01237 "
+        G = cat(BOL, A); D, X = R(A, 1), ('c', 'x'); N3 = ('c', 'abx\n')
+        rows += [("/(^a)(?1)/ & /../", AND(cat(('cap', 1, G), ('call', 1, G)), IN(cat(ANY, ANY))), "aa"),
+                 ("/../ & /(^a)(?1)/", AND(cat(ANY, ANY), IN(cat(('cap', 1, G), ('call', 1, G)))), "aa"),
+                 ("(DEFINE)(a+) /(?1)b/ & /a.*/", AND(cat(('call', 1, D), B), IN(cat(A, R(ANY)))), "xaab"),
+                 ("^x|${/^a/ & /./}b", alt(cat(BOL, X), cat(AND(cat(BOL, A), IN(ANY)), B)), "cab")]
+        rows += [("/a$\\n/ & /(?s:.)+/", AND(cat(A, EOL, NL), IN(R(N3, 1))), "a\n"), ("/a$\\n?/ & /(?s:.)+/", AND(cat(A, EOL, R(NL, 0, 1)), IN(R(N3, 1))), "a\n"),
+                 ("/(?s:.)+/ & /a$\\n/", AND(R(N3, 1), IN(cat(A, EOL, NL))), "a\n"), ("/a\\z\\n/ & /(?s:.)+/", AND(cat(A, END, NL), IN(R(N3, 1))), "a\n")]
+        M.SIGMA = "abcxy01237 \n"
         for t, P, s in rows:
             d = M.DEF(P, s)
-            print("%-30s on %-6s WHOLE %s SEARCHED %s FIND-ALL %s | machine %s | libpcre2 %s" %
+            print("%-30s on %-7r WHOLE %s SEARCHED %s FIND-ALL %s | machine %s | libpcre2 %s" %
                   (t, s, 'HOLDS' if d[0] else 'FAILS', d[1], d[2],
                    'same' if M.MACH(P, s) == d else 'DIFFERS', 'same' if M.P2(P, s) == d else 'DIFFERS'))
-        nl = cat(A, EOL, NL); M.SIGMA = "ab\n"
-        for h, c in ((R(('c', 'ab\n'), 1), nl), (nl, R(('c', 'ab\n'), 1))):
-            P = AND(h, IN(c))
-            try: M.prep(P); print('NOT REFUSED', repr(M.txt(P)))
-            except M.DollarNL: print("%-30s refused: `$` before what can be a newline; the definition on 'a\\n': WHOLE %s" % (repr(M.txt(P)), M.DEF(P, 'a\n')[0]))
         sys.exit()
     if name == 'pins':
         for t, P in [('/^a|b/ & /./', AND(alt(cat(BOL, A), B), IN(ANY))), ('/a+/ & /(?:aa)*/', AND(R(A, 1), IN(R(cat(A, A))))), ('/a+/ & ~/a/', AND(R(A, 1), OUT(A))),
@@ -140,9 +164,9 @@ if __name__ == '__main__':
         sys.exit()
     ps = fam(name)
     with mp.Pool(int(sys.argv[2]) if len(sys.argv) > 2 else 6, setup, (name,)) as pool: res = pool.map(one, ps, chunksize=40)
-    c, x, bm, bp, dn, pos = (sum(r[i] for r in res) for i in (0, 1, 2, 3, 6, 7))
-    print("%s plant=%s programs=%d mixed-refused=%d dollar-newline-refused=%d cases=%d matching=%d machine-wrong=%d libpcre2-differs=%s" %
-          (name, M.PLANT or '-', len(ps), x, dn, c, pos, bm, bp if P2 else 'not run'))
+    c, x, bm, bp, pos = (sum(r[i] for r in res) for i in (0, 1, 2, 3, 6))
+    print("%s plant=%s programs=%d mixed-refused=%d cases=%d matching=%d machine-wrong=%d libpcre2-differs=%s" %
+          (name, M.PLANT or '-', len(ps), x, c, pos, bm, bp if P2 else 'not run'))
     for i in (4, 5):
         w = min((r[i] for r in res if r[i]), key=lambda t: (len(t[1]), len(t[0])), default=None)
         if w: print("  first %s: %s on %r: definition %s, got %s" % (("machine" if i == 4 else "libpcre2",) + w))
