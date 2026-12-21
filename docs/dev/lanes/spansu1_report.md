@@ -262,7 +262,13 @@ BASE was built from an archive of 700d9a6f9. The build is the worktree at 13b734
 
 ## Cloud run
 
-CLOUD_LINE
+- **What runs:** `scripts/cloudrun --owner kit --kind test --name spansu1-<sha7>`, from the worktree, as the LAST act after `scripts/lanecheck` printed DONE rc=0. It runs the cloud `make test` (the shard jobs of CI) on this branch's tip.
+- **Dry run** (at 023bc5b6b, one commit before this section): "cloudrun: DRY-RUN would push 023bc5b6b -> origin cloud/kit/test/spansu1-023bc5b and record owner=kit kind=test in /var/tmp/pcrec-claude/.cloudrun/ledger.tsv".
+- **The real dispatch** pushes the report's final commit, the branch tip. Its printed line is in the reply to main, because it is produced after this file is committed.
+- **The verdict reaches kit** as CLOUD-DONE through queuewatch. The lane does not wait for it.
+- **What the cloud may show:**
+  - It runs `make test` only. d3floor (test-axes) and G2's full family are not in it.
+  - The C3 pins are hand-inferred (STATE AT HANDOFF). If they are off by the reference python's verdict on N7, the rxtsource section names it.
 
 ## Charter-vs-committed checklist
 
