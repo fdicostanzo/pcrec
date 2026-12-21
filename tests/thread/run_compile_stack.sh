@@ -329,10 +329,14 @@ early_case() {   # early_case ID WHAT CAP PATFILE — refused by size under CAP
 python3 -I -c 'import sys; n=1000; sys.stdout.write("".join("(?<g%d>a(?&g%d)?)" % (i, i + 1) for i in range(n)) + "(?<g%d>b)" % n)' > "$WORKDIR/m2.pat"
 python3 -I -c 'import sys; n=1000; sys.stdout.write("".join("(?<g%d>a(?&g%d)?)" % (i, i + 1) for i in range(n)) + "(?<g%d>b(?&g0)?)" % n)' > "$WORKDIR/m3.pat"
 python3 -I -c 'import sys; sys.stdout.write("|".join("%dx" % i for i in range(1000000)))' > "$WORKDIR/m4.pat"
+python3 -I -c 'import sys; sys.stdout.write("a*b" * 160000)' > "$WORKDIR/m5.pat"
 EARLY_CAP=$((24 << 20))
 early_case K151 "a chain of 1000 calls" "$EARLY_CAP" "$WORKDIR/m2.pat"
 early_case K165 "a ring of 1000 calls" "$EARLY_CAP" "$WORKDIR/m3.pat"
 early_case K154 "a 1000000-way alternation" "$EARLY_CAP" "$WORKDIR/m4.pat"
+# The longest text the K154 test lets through: 238 MB resident, over 1.5 GB
+# when the program's text was written out before it was measured.
+early_case K151 "160000 starred elements (480,000 bytes)" $((384 << 20)) "$WORKDIR/m5.pat"
 mout="$("$TIMEOUT_BIN" 120 "$GDRIVER" one "$EARLY_CAP" "$COMPILE_STACK" 1 all 0 "$WORKDIR/m2.pat" 2>"$WORKDIR/mem.err")"; mrc=$?
 case "$mrc:$mout" in
     0:rc=-1\ *"out of memory"*) ok "control: with the size limits lifted the chain of 1000 calls runs out of memory under the same $EARLY_CAP-byte cap, so the limit is what stops it" ;;
