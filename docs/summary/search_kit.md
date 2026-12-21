@@ -1,5 +1,5 @@
 # Search sites and the memfn kit
-verified: 47900a153872dcac1f9a80efa8b86a4e2df90450 2026-12-20
+verified: 915868797ba908b592f1dd191b57326f4a6c6a3e 2026-12-21
 
 **Delegation** (D146): pcrec hands a search SITE to the kit as a description: the operation, operands,
 pcrec's proven FACTS (span bounds, anchoring, a density hint), fusion hooks. The kit returns the C text and owns
@@ -35,4 +35,4 @@ CLASS-RUN SKIP site (first byte outside a state's stay set; composes R-53 k=1; a
 stay skip `pick_skip_states`, still pcrec-emitted, delegated first), pcrec umbrella [CLASS-RUN-SKIP]; instances
 [OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN] (scheduled with the spans work, owner prime-span-in-unit; the kit's R-54 design names the priming
 walk); pcrec's half not started; R-55 ([FLIP-LOSSES] unit 3: landmark context on PRE entries; landctx_design.md rev 3.1; LC-0/LC-1a/LC-1b LANDED (MF_SITE_ABI 31; public deny `--memfn=no-pres-ctx`, D212 add. 3); LC-2 is main's unit 4, built, merge awaits timing); R-56 landed (b7ecccc9b); R-57 answered. Kit open defects: K187 and S3061 delivered (PR #6; S3061 stays bounded-open); [FLIP-LOSSES] (E) is [CLASS-RUN-SKIP]'s first consumer. Rest of [SPAN-ISEL] stays
-unscheduled. A kit kernel change follows memfn/CLAUDE.md and its pins land in the same commit. Landmark walk family: [LANDWALK].
+unscheduled. A kit kernel change follows memfn/CLAUDE.md and its pins land in the same commit. Landwalk: `LANDWALK-*` rows.
