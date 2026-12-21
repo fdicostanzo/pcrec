@@ -17,10 +17,12 @@ SAB_COUNT=1
 SAB_BEFORE='        .on_miss = REQ_ON_MISS, .result = "landmark_position",
         .miss = MF_MISS_N, .comment_tier = PCREC_CMT_NONESSENTIAL, .u = &u,
     };
+    if (pre->ngate) emit_req_gates(cx, c, indent, posvar, "subject", "subject_length", false);
     pcrec_memfn_use(cx, pre->handle, &h, c);
     pcrec_memfn_check_use(cx, pre->site, true);'
 SAB_AFTER='        .on_miss = REQ_ON_MISS, .result = posvar[0] == '\''a'\'' ? "rx_dropped" : "landmark_position",   /* SABOTAGE S3074 */
         .miss = MF_MISS_N, .comment_tier = PCREC_CMT_NONESSENTIAL, .u = &u,
     };
+    if (pre->ngate) emit_req_gates(cx, c, indent, posvar, "subject", "subject_length", false);
     pcrec_memfn_use(cx, pre->handle, &h, c);
     pcrec_memfn_check_use(cx, pre->site, true);'
