@@ -19,11 +19,13 @@ Lane spansu1 (opus), 2026-12-20, Mac (aarch64, gcc-16). Branch lane/spansu1 off 
 - **Plants:**
   - The STAY rows' `body` served by no class gives 1,728 c-default / 0 c-vm, RED.
   - The `need` shape (CM(N_OPTIONAL)) gives 1,728 / 0, RED.
-  - The 12 design plants are mech rows S4731-S4742. Their verdicts are under "Plant and nets".
+  - The 12 design plants are mech rows S4731-S4742, all DETECTED (Mac mech, 0 undetected/unreached).
+  - Re-anchored S4610 is DETECTED. S680 is an ANOMALY that predates U1: BASE plus the plant emits the same bytes and fails the same -Werror check.
 - **Suites:**
   - Clean: `make`, `make strict`, test-memfn-finder, test-memfn-link, test-memfn-rows, test-memfn-manifest, run_deleg_sites, run_arm_pins (409/0), and the forms D27 oracle (SELFTEST OK).
   - G2: the generator stage is 0 fails. The full `make test-memfn-g2` fails 7 checks on the Mac, and BASE fails the same 7, line for line (Mac-only, pre-existing).
   - `make test-codegen` has 2 FAILs, both pre-existing on BASE: [SABAFTER] S4696 and [K100] (python 3.9's `re`).
+  - reach_equal `--born fd:S192,fd:S-step` is GREEN (0 differing), after one rule that is NOT in the text: "armed by a born row", item 9 under What was built. Flagged for a ruling.
 - **Not run:** `make test` was not run on the Mac, as briefed. The cloud test was dispatched as the last act.
 - **STOP rules:** none fired.
 
@@ -194,7 +196,35 @@ BASE was built from an archive of 700d9a6f9. The build is the worktree at 13b734
 
 **Re-anchored rows**, each carrying a RE-ANCHORED note: S01, S78, S614, S72, S1020, S596, S680, S4610. S4610 is now on internal.h: `return d->tr[cls] == self + 1;`.
 
-**Mech matrix (Mac, gcc-16)** over the 12 new rows plus the re-anchored and neighbouring rows: MECH_RESULTS.
+**Mech matrix (Mac, gcc-16, `run_sabotage_matrix.sh`, two runs).**
+- **Run 1:** S01 S1020 S227 S4063 S4130 S4252, then it was stopped by safekill inside S4610's first anchor (the hang described in TEXT vs REFERENCE item 10).
+- **Run 2:** S4610 (re-anchored) plus the 12 U1 rows, S596, S614, S615, S680, S72 and S78. Result: 19 rows, unexpected 0, undetected 0, unreached 0, anomalies 1.
+
+| row | arms | verdict |
+|---|---|---|
+| S4731 | reach ok, codegen 3 fail | DETECTED |
+| S4732 | reach ok, codegen 4 fail | DETECTED |
+| S4733 | memfnarms 25 fail | DETECTED |
+| S4734 | reach ok, codegen 84 fail | DETECTED |
+| S4735 | reach ok, codegen 13 fail | DETECTED |
+| S4736 | reach ok, codegen 3 fail | DETECTED |
+| S4737 | reach ok, codegen 3 fail | DETECTED |
+| S4738 | reach ok, codegen 8 fail | DETECTED |
+| S4739 | reach ok, codegen 22 fail | DETECTED |
+| S4740 | memfnarms 1 fail (gate case adv-site_kind-stated) | DETECTED |
+| S4741 | reach ok, codegen 6 fail | DETECTED |
+| S4742 | reach ok, codegen 6 fail | DETECTED |
+| S4610 (re-anchored) | reach ok, codegen 19 fail, corpus 28 fail | DETECTED |
+| S01 / S1020 / S227 / S4063 / S4130 / S4252 | codegen 13 / memfnfinder 1 / scanedge 11 / prodemit 60, 95, 56 | DETECTED |
+| S596 / S614 / S615 / S72 / S78 | candoracle 1 / corpus 2 / corpus 6 / codegen 3 / corpus 6 + mlinediff 1 | DETECTED |
+| S680 (re-anchored) | reach ok, corpus 41 fail | ANOMALY: PRE-EXISTING, not U1's |
+
+**S680's anomaly is the plant's own output, at BASE too.**
+- The compile gate sees the generated `it_` counter "set but not used" under -Werror (gcc-16).
+- Measured: BASE (700d9a6f9) plus S680's plant and U1 plus the same plant emit `(ab){2,4}` byte-identically, apart from the output file's own header name. Both fail `gcc-16 -Wall -Wextra -Werror` with the same error at gen.c:326.
+- So the plant needs a warning-clean shape. That is the row's existing debt, which U1 does not move (the identity sweep is 0 movers). It is NOT fixed here: the owner said "nothing is fixed beyond U1".
+
+**Scope note:** one corpus arm's scratch went to the system per-user temp (`/var/folders/.../T/tmp.*`) rather than the temp root, a harness child's mktemp. It was gone at the end of the run.
 
 ## G2 and suites
 
