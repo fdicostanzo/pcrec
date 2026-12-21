@@ -1206,6 +1206,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-01): unscheduled; waits for the first optimizer rewrite that changes the built machine and needs a machine-checked proof
   next: when that rewrite is designed, design the priority-aware construction (witness: `a|ab` vs `ab|a` on `ab` reports 0-1 vs 0-2, so it must say NOT equivalent)
   refs: D196 add. 2; docs/design/checkers/checkers_arch.md (compare-means); [CHECKERS]
+- [DFA-TABLE-DIAL] STATE:not-started — very large DFA tables only at the high-speed end of `--tune`, weighed against the cache
+  filed: 2026-12-21 owner, an OBSERVATION while discussing `span-size-limit`, verbatim: "\p{L}+ this is a strange case. this should be an exception that only becomes a dfa cell on the highest speed dial. even then, if it busts the cache its debateable. i wouldn't base any sizing on this one"
+  status (2026-12-21): not started. Today `\p{L}+` under `-e utf8` is a DFA of 260,585 bytes at `--tune` size, balanced and speed alike (the dial does not choose the engine); `--engine=vm` gives 10,759 bytes (main build, `size` of the object file). Speed of the two not measured here
+  trigger: the next change to engine selection, or a bench cell where such a table loses; D212 add. 1's hold applies (a new speed choice)
+  refs: [DFA-WIDE-STATES]; docs/spec/tuning.md §5.4; docs/dev/reviews/2026-12-21-r266-u7span.md F11
+  First step when opened: a census first: which corpus and bench patterns have a final table over the first-level cache (32 KB) and over the second (1 MB per core on the dev box), and what the VM or the hybrid costs on them; then a rule on the FINAL table's bytes, not on the construction cell count
 - [DFA-WIDE-STATES] STATE:not-started — table DFAs above 32,000 states: a wider state number, its speed cost and the cache cliff
   filed: 2026-12-01 Frank, UNSCHEDULED: "We might need to be able to support more than 32000 states. Do we currently allow one to specify higher and widen the state int type? Also, I'd be curious what the speed penalty is for such an engine and when the cpu cache drop off might occur as well as remedies (eg organizing state tables around common paths for cache)"
   status (2026-12-01): unscheduled. Today PCREC_MAX_DFA_STATES_TABLE (32000) is NOT raisable: the emitted cell is a 16-bit short (src/core/limits.def); the goto engine's 10000 and the NFA cap are raisable by flag. Nothing measured on speed or the cache cliff.

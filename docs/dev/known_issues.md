@@ -27,6 +27,22 @@ CLASS: a regenerator that rewrites a hand-annotated file wholesale (house rule: 
 
 
 
+## K192 — OPEN (found by review r268 looklocate, COORD-1, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: the engine loop's re-entry repeats an unbounded `memchr` for a necessary byte on every run hit, a LIVE QUADRATIC inside one search, default flags
+
+Where the pre-check is a required run PLUS a necessary byte outside the run, the re-entry (`-freq-handoff`) asks both again at each re-entry, and the byte's `memchr` runs to wherever that byte next occurs, often the end of the text: O(run hits x n). Answers are unaffected; this is time only.
+
+**Witnesses** (instructions:u, one `rx_search`, byte mode, gcc -O2, process start included):
+
+| pattern, subject | 256 KiB | 512 KiB | 1 MiB | 1 MiB, `-fno-req-handoff` |
+|---|---:|---:|---:|---:|
+| `(?<=ab)ab[a-z]*q` (corpus), `abab ` repeated, last byte `q` (manager, main build of 2026-12-20) | 658 M | 2,605 M | 10,363 M | 32.3 M |
+| the same on r268's subject | 177 M | 693 M | 2,743 M | 23.6 M |
+| `(?<=te)\d*(?:z.|.z)` (r268) | 145 M | 565 M | 2,235 M | 23.5 M |
+
+`ab[a-z]*q`, `foo\d*bar.*q` and `user=[a-z]+;` stayed linear on the texts tried. r268 counts five corpus patterns that emit the shape in byte mode and three in utf8 (a count of the emitted text, not of slow cases). [FLIP-LOSSES] unit 4 neither causes nor moves it (same counts on its build). [LOOK-LOCATE] would widen it, so this is fixed first.
+**Class:** a gate asked again per hit with no memory of its last answer; sibling K101 (the folded-run gate per find-all call). House rule: superlinear work in a size the user controls (guide/critics.md, complexity). A fix remembers the byte's last found position and asks again only once the scan has passed it; count every re-asked gate by grep, K101's included, before choosing the shape.
+**Witness rows owed with the fix** (D203 add. 1): a growth check at n, 2n, 4n that goes red on today's code.
+
 ## K182 — FIXED (2026-12-09, branch lane/k182fix: `pf_emit_ofs_land`, src/gen/emit_dfa.c, the offset-set and run-pinned rows re-seed only where the skip moved; docs/dev/lanes/k182fix_report.md. Found by review r199 u3fixd, ANS-1 (soundB SOUNDB-1/1a/1b, slots SLOTS-10), 2026-12-09; reproduced by the manager on main; a bug, D203) — DEFAULT WRONG ANSWER: a scan restart drops an in-flight match on a seeded DFA machine
 
 REPRO (RUN, main b5b86c4de, plain `build/pcrec -p rx --features all --emit-main`, no lever; libpcre2 10.46 and python3 `re` agree): `(?<!b)XYZ(?:bXYZ)*c` on `XYZbXYZc` -> nomatch (want 0..8); `\bab(?:cab)*d` on `abcabd` -> nomatch (0..6); `(?<![a-z])abc(?:dabc)*e` on `abcdabce` -> nomatch (0..8); `\bAB(?:_AB)*c` on `AB_ABc` -> nomatch (0..6); `\bitem(?:xitem)* done` on `itemxitem done` -> nomatch (0..14). The first, second, fourth and fifth stamp `RX_DFA_PREFILTER "offset-set-bounded"`, the third `"run-pinned-bounded"`.
