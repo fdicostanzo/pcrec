@@ -6748,3 +6748,14 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   refs: docs/dev/flag_audit_2026-11-12.md; D195; [IFACE-PUSH] (hard trigger <= 4 free bits; 5 free at bc98f6507 (bit 58 went to U3; r226 RULING-2)); memory pcrec-flag-follows-caller-effect
   First step: an internal deny word, so the size-cap ladder and the tune dial stop setting public bits; then each demotion moves its spelling to --harness=, the axes table gets a harness-spelling column, spec hunks, rx_info KEPT-set change (abi event), a pcrec-bench inbox item (configs.toml pins -fno-cls-fold, -fno-alt-island).
   NOTE (2026-11-12, manager): build map docs/design/flag_demote_map.md (lane flagprep); its rulings R1-R5 (§5) ACCEPTED as recommended (axis-derived --harness=no-<axis> allowed in tests/scripts/cli by the lever fence; tuning headings name internal keys; rx_info kept set drops 12 and 50; emit_sweep resolves spellings per side; freed bits reserved in lib/pcrec.h). Commit order §6, proving pair premul + alt-island first.
+- [LM-SPINE-DEPTH] STATE:completed — lm_flatten / lm_maxw recurse on the CAT spine: a compile crash on a long zero-width run (K148)
+  filed: 2026-11-01 manager (noted by lane p1build)
+  status (2026-12-21): FIXED by lane lmspine: both spines walked with PCREC_SPINE_EACH; the zero-width families compile to the NFA-state limit on the budget thread; limits.md §3.10 hunk; S4753-S4755
+  next: none
+  refs: known_issues K148; docs/dev/lanes/growsurv_report.md C1; [LANDWALK]; docs/dev/guide/coding.md (iterative spine descent); docs/dev/lanes/lmspine_report.md
+  Against the house rule on recursion: descend the spine iteratively and recurse only into items hanging off it. The same fix applies to both.
+- [K150-LMCAT-QUADRATIC] STATE:completed — the landmark walk's lm_cat rebuilds a CAT spine per candidate: quadratic compile memory (K150)
+  filed: 2026-11-20 lane growfile, from growsurv KR-D
+  status (2026-12-21): FIXED by lane lmspine: the prefix facts are folded once per element and the prefix spine built once; 3.46 GB -> 129 MB at 5,000 elements; no new limit; S4756, S4757
+  next: none
+  refs: known_issues K150; docs/dev/lanes/growsurv_report.md L1/C9; src/gen/lmwalk.c:70; docs/dev/lanes/lmspine_report.md

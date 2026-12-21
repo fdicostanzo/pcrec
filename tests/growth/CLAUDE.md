@@ -66,14 +66,15 @@ the exit, not the answer. Opt-in: `make test-growth` (long, NOT in
   pattern's own size is skipped (the pattern bytes are read before the cap is set).
 - `compile:norun=NAME` (limit cells only): a NAMED exception, compiles but the matcher is NOT built.
   NAME is a key of NORUN_EXCEPTIONS in run_growth.py (today the one name `limit-cell-matcher-cost`, owner ruling of
-  2026-11-21): the NFA-state / VM-node edge cells (cells.tsv 13 + `cnt`, `cnt_nest`; the 92 matrix `+` edges) run with the size limits lifted (raise 1), their
+  2026-11-21): the NFA-state / VM-node edge cells (cells.tsv 14 + `cnt`, `cnt_nest`; the 92 matrix `+` edges) run with the size limits lifted (raise 1), their
   emitted C is tens of MB (22 to 119 MB) and gcc -O0 takes about 10 minutes and 3.4 GB. An unnamed `compile:norun` is a
   table error; every run prints the count per name and `--list` names each reason. Each family
   that can be built at the SHIPPED caps has an extra pair (raise 0) that does run its matcher: the
   emit-code edge (`alt_lit`, `alt_cap_emit`, `cat_grp_emit`, `named_emit`) and the NFA edge that
   shipped caps reach (`lit_ship`, `anchors_ship`). No such pair exists for the other families:
-  z_b/z_look/z_nlook/z_lookb/z_cilook crash (K148) between 8,000 and 16,000 units, before the emit
-  cap refuses; z_cls/cat_ncgrp/uni run away in memory (K150) near 8,000.
+  the zero-width ones (`z_b` ... `z_mid`) also compile at the shipped caps up to the NFA edge, but one
+  unit past it another limit (the emit cap) refuses, so their twins cannot name one limit; z_cls/cat_ncgrp
+  meet the emit cap at 7,744 (the `memory/lm_*` pairs).
 - `plus_edges.tsv`: one row per matrix `+` cell (the lower limit that binds near depth 12-16); each
   row makes a limit cell at its edge E, a stability cell at E + 1, and the matrix@250 cell is the same
   pair's far-past member, when the limit that refuses @250 (`far_limit`, `far_text` columns, one text only) is the edge pair's own;
@@ -103,8 +104,8 @@ the exit, not the answer. Opt-in: `make test-growth` (long, NOT in
   refusal is the measured outcome, not a FAIL. Measured 2026-12-01: every step x1.4-x2.0 except `manylbrev.G` x2.91/x3.50 at
   0.06/0.22 s (under the 0.25 s floor; the call graph's eligibility term, K164). Since review r146 COMPLEXITY-2 `VLB2_TOPS`
   runs the G half on to 16000 (0.73 / 2.93 s, 337 MB / 1.3 GB at 8000 / 16000), so that term reaches the report.
-- OCCASIONAL tier = `Cell.occasional` = the ids in `OCCASIONAL_COSTLY` (cells MEASURED costly by nature; EMPTY today). The 107
-  compile-only cells (cells.tsv 15 + the 92 matrix `+` edges) measured <= 25 s CPU after K159, so they are in the default tier and
+- OCCASIONAL tier = `Cell.occasional` = the ids in `OCCASIONAL_COSTLY` (cells MEASURED costly by nature; EMPTY today). The 108
+  compile-only cells (cells.tsv 16 + the 92 matrix `+` edges) measured <= 25 s CPU after K159, so they are in the default tier and
   the shard table (r89 R89-11). An occasional cell is excluded from the default tier, `--list`, the shard table and the cloud;
   `GROWTH_TIER=occasional bash tests/growth/run_growth.sh` (CLI stage only, CPU 3600 s / wall 14400 s) runs them.
 - `gate_check.sh`: run_growth.sh's stage gates over a stubbed copy (unset, 1/1, K<N, N/N shard); run it after any change to the script.

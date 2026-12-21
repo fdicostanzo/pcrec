@@ -18,20 +18,20 @@
 # compile:norun=NAME (limit cells only): a NAMED exception (run_growth.py NORUN_EXCEPTIONS; owner ruling
 # limit-cell-matcher-cost, 2026-11-21): the cell must compile but its matcher is NOT built. At the NFA-state and
 # VM-node edges (emit caps lifted, raise 1) the emitted C is tens of MB and gcc -O0 needs 10 minutes and 3.4 GB
-# (25 MB measured on z_cls 131069). The runner prints the count per name (15 rows here: 13 plus `cnt` and
+# (25 MB measured on z_cls 131069). The runner prints the count per name (16 rows here: 14 plus `cnt` and
 # `cnt_nest`; the matrix `+` edge cells of plus_edges.tsv add 92 under the same name). The SHIPPED-cap edges that build do run:
 # alt_lit, alt_cap_emit, cat_grp_emit, named_emit (emit-code cap, raise 0) and lit_ship, anchors_ship (the NFA edge
-# at shipped caps). Not reachable at shipped caps: z_b z_look z_nlook z_lookb z_cilook crash (K148) between
-# n=8000 (compiles) and n=16000, before any size cap refuses; z_cls cat_ncgrp uni exceed 3 GB (K150) near 8000
-# (at 4000 they compile).
-# The memory-family compile cells (lm_cat, lm_cls, lm_alt2: 4 cells) are STABILITY cells past
-# PCREC_MAX_VM_EMIT_CODE_BYTES: K150's memory runaway starts near N=4,770 (3 GB), before the cap (about
-# N=7,700) can be approached, so no "just before" cell exists for them.
+# at shipped caps). No shipped-cap pair: z_b z_look z_nlook z_lookb z_cilook z_mid compile
+# up to the same NFA edge at raise 0, but one unit past it the emit-code cap refuses, so a pair would name two limits.
+# z_mid is the zero-width run BETWEEN two classes, inside a landmark candidate's prefix (K148, fixed 2026-12-21).
+# lm_cat, lm_cls, lm_alt2 (memory family, raise 0) are pairs at the emit-code edge, bisected 2026-12-21 after the
+# K150 fix: 7743 / 7744, 7743 / 7744, 5474 / 5475 (the far-past 8000 kept). With K150 back the limit cells run
+# away past the 3 GB bound.
 # The limit cells' sizes (2026-11-21, grow4; bisected with the default build, 1 unit past = refused):
 #   (raise 0 edges, bisected the same way, with a main(); limit n / twin n: alt_cap_emit 799 / 802, cat_grp_emit 1007 / 1009,
 #     named_emit 990 / 993 (emit code 500,000 bytes), lit_ship 131069 / 131070, anchors_ship 131070 / 131071 (NFA states))
 #   NFA states 131,072 (PCREC_MAX_NFA_STATES): z_b 131067, z_look/z_nlook/z_cilook 131068, z_lookb 131067,
-#     z_cls/lit/cat_ncgrp/uni 131069, anchors 131070.  VM nodes 131,072 (PCREC_MAX_VM_NODES): alt_cap
+#     z_cls/lit/cat_ncgrp/uni 131069, anchors 131070, z_mid 131066.  VM nodes 131,072 (PCREC_MAX_VM_NODES): alt_cap
 #     17772, cat_grp 65535, named 65535.  Emitted code 500,000 bytes (PCREC_MAX_VM_EMIT_CODE_BYTES,
 #     raise 0): alt_lit 70657 (a limit cell's artifact carries a main(), which counts; its stability twin has none and
 #     is refused from 70773).  The empty (`(?:)`) and inl (`(?i)(?-i)`) spine families are ORDINARY stability cells at
@@ -40,16 +40,18 @@
 #   count limits (bisected 2026-11-21, one unit past = refused): cnt `(?:ab){2,5}` x 9362 / 9363 (NFA states, raise 1);
 #     cnt_nest 10 / 11 nested `(?:...){2,3}` (NFA states, raise 1); calls 14 / 15 chained subroutine calls (emitted code cap, raise 0, with main;
 #     16 and up are refused by the same cap).
-z_b	spine	x	\b	-	-	-	y	131067	budget	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	spine/z_b	K148:CRASH
+z_b	spine	x	\b	-	-	-	y	131067	budget	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	spine/z_b	-
 z_b_past	spine	x	\b	-	-	-	y	131068	budget	1	stability	refuse:NFA exceeds	PCREC_MAX_NFA_STATES	spine/z_b	-
-z_look	spine	-	(?=a)	-	-	-	a	131068	budget	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	spine/z_look	K148:CRASH
+z_look	spine	-	(?=a)	-	-	-	a	131068	budget	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	spine/z_look	-
 z_look_past	spine	-	(?=a)	-	-	-	a	131069	budget	1	stability	refuse:NFA exceeds	PCREC_MAX_NFA_STATES	spine/z_look	-
-z_nlook	spine	-	(?!b)	-	-	-	a	131068	budget	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	spine/z_nlook	K148:CRASH
+z_nlook	spine	-	(?!b)	-	-	-	a	131068	budget	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	spine/z_nlook	-
 z_nlook_past	spine	-	(?!b)	-	-	-	a	131069	budget	1	stability	refuse:NFA exceeds	PCREC_MAX_NFA_STATES	spine/z_nlook	-
-z_lookb	spine	x	(?<=x)	-	-	-	y	131067	budget	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	spine/z_lookb	K148:CRASH
+z_lookb	spine	x	(?<=x)	-	-	-	y	131067	budget	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	spine/z_lookb	-
 z_lookb_past	spine	x	(?<=x)	-	-	-	y	131068	budget	1	stability	refuse:NFA exceeds	PCREC_MAX_NFA_STATES	spine/z_lookb	-
-z_cilook	spine	(?i)	(?=a)	-	-	-	a	131068	budget	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	spine/z_cilook	K148:CRASH
+z_cilook	spine	(?i)	(?=a)	-	-	-	a	131068	budget	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	spine/z_cilook	-
 z_cilook_past	spine	(?i)	(?=a)	-	-	-	a	131069	budget	1	stability	refuse:NFA exceeds	PCREC_MAX_NFA_STATES	spine/z_cilook	-
+z_mid	spine	[ab]	\b	-	-	-	[cd]@	131066	budget	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	spine/z_mid	-
+z_mid_past	spine	[ab]	\b	-	-	-	[cd]@	131067	budget	1	stability	refuse:NFA exceeds	PCREC_MAX_NFA_STATES	spine/z_mid	-
 z_cls	spine	-	[ab]	-	-	-	-	131069	budget	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	spine/z_cls	-
 z_cls_past	spine	-	[ab]	-	-	-	-	131070	budget	1	stability	refuse:NFA exceeds	PCREC_MAX_NFA_STATES	spine/z_cls	-
 lit	spine	-	a	-	-	-	-	131069	budget	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	spine/lit	-
@@ -80,14 +82,16 @@ anchors_ship	spine	-	^	-	-	-	a	131070	budget	0	limit	compile	PCREC_MAX_NFA_STATE
 anchors_ship_past	spine	-	^	-	-	-	a	131071	budget	0	stability	refuse:NFA exceeds	PCREC_MAX_NFA_STATES	spine/anchors_ship	-
 empty	spine	-	(?:)	-	-	-	-	1000000	budget	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	none=stability-only-by-ruling	-
 inl	spine	-	(?i)(?-i)	-	-	-	-	1000000	budget	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	none=stability-only-by-ruling	-
-lm_cat_past	memory	-	(?:a|b)	-	-	-	-	8000	main	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	none=runaway-before-limit	-
-lm_cls_past	memory	-	[ab]	-	-	-	-	8000	main	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	none=runaway-before-limit	-
-lm_alt2_past	memory	-	(?:a|b)(?:c|d)	-	-	-	-	8000	main	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	none=runaway-before-limit	-
+lm_cat	memory	-	(?:a|b)	-	-	-	-	7743	main	0	limit	compile	PCREC_MAX_VM_EMIT_CODE_BYTES	memory/lm_cat	-
+lm_cat_past	memory	-	(?:a|b)	-	-	-	-	7744,8000	main	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	memory/lm_cat	-
+lm_cls	memory	-	[ab]	-	-	-	-	7743	main	0	limit	compile	PCREC_MAX_VM_EMIT_CODE_BYTES	memory/lm_cls	-
+lm_cls_past	memory	-	[ab]	-	-	-	-	7744,8000	main	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	memory/lm_cls	-
+lm_alt2	memory	-	(?:a|b)(?:c|d)	-	-	-	-	5474	main	0	limit	compile	PCREC_MAX_VM_EMIT_CODE_BYTES	memory/lm_alt2	-
+lm_alt2_past	memory	-	(?:a|b)(?:c|d)	-	-	-	-	5475,8000	main	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	memory/lm_alt2	-
 lit_past	memory	-	a	-	-	-	-	1000000	main	0	stability	refuse:NFA exceeds	PCREC_MAX_NFA_STATES	spine/lit	-
 ncgrp_past	memory	-	(?:a|b)	-	-	-	-	300000	main	0	stability	refuse:NFA exceeds	PCREC_MAX_NFA_STATES	spine/cat_ncgrp	-
 cap_past	memory	-	(a)	-	-	-	-	100000	main	0	stability	refuse:VM exceeds	PCREC_MAX_VM_NODES	spine/cat_grp	-
 alt_past	memory	-	{i}x	|	-	-	-	500000	main	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	spine/alt_lit	-
-lm_alt2_k150	memory	-	(?:a|b)(?:c|d)	-	-	-	-	4000	main	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	none=runaway-before-limit	K150:RUNAWAY
 cnt	spine	-	(?:ab){2,5}	-	-	-	-	9362	budget	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	spine/cnt	-
 cnt_past	spine	-	(?:ab){2,5}	-	-	-	-	9363,16384,100000	budget	1	stability	refuse:NFA exceeds	PCREC_MAX_NFA_STATES	spine/cnt	-
 cnt_nest	memory	-	(?:	-	a	){2,3}	-	10	main	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	memory/cnt_nest	-
