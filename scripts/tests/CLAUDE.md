@@ -127,6 +127,8 @@ script's test coverage changes meaningfully.
   B0's base; an arm lost in `emit-ir-auto`'s plumbing, design S-I3, turns
   three lines red) and the variant plumbing control in both directions on
   the default build: 14 checks.
+  Sweeps run 6 at once (`--jobs 4`), judged in file order;
+  `EMIT_SWEEP_TEST_SERIAL=1` is the control.
 
 - **trace_diff.py.test** — [START-TABLE] C0's failing-direction control for
   `trace_diff.py`: synthetic trace streams with a planted swap, a reorder, a

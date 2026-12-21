@@ -1111,9 +1111,9 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Backlog
 - [SWEEP-SELFTEST-PAR] STATE:not-started — run emit_sweep.py.test's composition sweeps in parallel; it passes its 600 s bound
   filed: 2026-12-21 manager, from the first complete `make testscripts` run (the script Makefile had no rule for topic-named tests)
-  status (2026-12-21): not finished at 600 s (in the -j4 run) nor at 900 s alone on a box with other lanes; 21 PASS, 0 failures up to there; about 1.4 cores used of 16 (20 min user in 15 min)
-  next: small sonnet lane: one output dir and log per sweep, a pool over the arms and plants, the serial run as the control; keep every arm and plant
-  refs: scripts/tests/emit_sweep.py.test (csweep); D48
+  status (2026-12-21): lane sweeppar built, awaiting merge: a pool of 6 sweeps; 999 s serial before; 207 s on a quieter box and 299 s under load after; same 38 PASS lines
+  next: merge and close
+  refs: scripts/tests/emit_sweep.py.test (csweep); D48; docs/dev/lanes/sweeppar_report.md
 - [ARCH-VOCAB-ROWTOKEN] STATE:not-started — arch-vocabulary detector has no rule for a mech row's family/REACH token
   filed: 2026-12-20 main admin (lane sabfile)
   status (2026-12-20): not started. tests/memfn/arch_blind_check.py scans mech-row prose; a row's declared SAB_FAMILY / SAB_REACH token is a required literal but the detector has no rule for it, so each new row needs an allowlist row: 26 rows added to tests/memfn/c4_allowlist.tsv in 14 days, 23 of them for that one cause.
