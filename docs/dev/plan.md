@@ -2745,6 +2745,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: tests/ci/cloud_test_shards.tsv (header); tests/ci/cloud_plan.py; [CLOUD-SUITE] (closed parent, plan_completed.md)
 
 ## Boonies
+- [ALT-REPEAT-FIND] STATE:not-started — recognise a bounded repeat written out as alternatives (`ab|aab|aaab` is `a{1,3}?b`)
+  filed: 2026-12-21 owner, a question on K194, verbatim: "I'm hesitant to create pattern specific optimizations but isn't this a{1,x}?b ? I'm wondering if there is a general analysis"
+  status (2026-12-21): not started. The equivalence RUN in python3 `re`: 157,456 cases, 0 differ (shortest first is lazy, longest first is greedy). Test corpus: 0 of 6,231 patterns hold a chain of 3 or more (a floor: literal lists only)
+  trigger: a census of real patterns (mined corpora, counts only) or a user pattern that has the shape; D212 add. 1's hold applies
+  refs: known_issues K194 (the memory bug, separate); docs/design/alt_normal_form.md; src/opt/altnf.c
+  The general form: prefix factoring already gives nested lists `H(T|H(T|H(T)))`; when each level is the same H and T, the nest is `H{1,n}?T` (tail last at each level: greedy). H and T are any equal subtrees with no captures, compared by structure. H must match in one way only, or prefix factoring itself changes the order. Gain today is on the VM: 136,920 against 21,580 bytes of source at n = 200; the DFA already gets a small machine from both.
 - [KIT-DENY-CLASS] STATE:not-started — class the kit's 15 caller-facing `--memfn=no-*` deny rows under D195's caller-effect rule
   filed: 2026-12-16 manager ([FLAG-DEMOTE] landing; design flag_demote_map.md 4.3, r241 F21)
   status (2026-12-16): not started; BOONIES weight. The kit (2026-12-15): ARV-10 is not in flight; when it opens it takes the lever channel, not an options row
