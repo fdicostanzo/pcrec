@@ -1676,14 +1676,17 @@ ROWS
 # emitted BEFORE the run search. The column `lead` is that byte, derived by
 # hand from the pattern and `--list-analysis default`'s ppm (or "-": no
 # one-byte check precedes the run call). Read off the TEXT: the first
-# `!memchr(…, B, …)` line above the first `rx_reqrun(` call. (C) Under NONE
+# `!memchr(…, B, …)` line, or [K192] kept gate `gate_B_position`, above the
+# first `rx_reqrun(` call. (C) Under NONE
 # PICK takes the candidate with the fewest members, ties to the rightmost, so
 # a NONE run scans an exact position before a pair: the `run` column is
 # `<PREFIX>_REQ_RUN` as it must read ("*" = not asserted).
 lead_of() {
     awk '/rx_reqrun\(subject/ { exit }
          match($0, /!memchr\([a-z_]+ \+ [a-z_]+, [0-9]+,/) {
-             t = substr($0, RSTART, RLENGTH); sub(/,$/, "", t); sub(/.*, /, "", t); print t; exit }' "$1"
+             t = substr($0, RSTART, RLENGTH); sub(/,$/, "", t); sub(/.*, /, "", t); print t; exit }
+         match($0, /size_t gate_[0-9]+_position = /) {
+             t = substr($0, RSTART, RLENGTH); gsub(/[^0-9]/, "", t); print t; exit }' "$1"
 }
 while IFS='%' read -r pat flags wantlead wantrun why; do
     [ -n "$pat" ] || continue
