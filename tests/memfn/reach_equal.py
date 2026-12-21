@@ -30,7 +30,10 @@ process prints at exit is summed per (arm, line key): a row's `chosen` and
     on this command line only, as --gone is) mirrors it: rows
     with lines at HEAD and none at BASE, over all arms, must equal --born
     exactly, both directions; each born row's HEAD chosen/asked per arm is
-    printed, and its keys are left out of the per-pattern comparison;
+    printed, and its keys are left out of the per-pattern comparison; a
+    pattern ARMED BY A BORN ROW (BASE printed no REACH line, HEAD's born rows
+    were asked and every other HEAD key is 0: the trace prints the whole
+    registry once any selection arms it) compares equal, counted per arm;
   - the compile return codes and timeouts: the SETS of failing patterns
     per arm are equal at BASE and HEAD (a pattern failing on both sides
     is counted and printed);
@@ -198,6 +201,7 @@ def main():
     fails = {s: collections.defaultdict(dict) for s in ("base", "head")}   # arm -> {pattern: why}
     pending = {}                       # (arm, pattern) -> (side, counter) of the side that arrived first
     perpat = collections.Counter()     # arm -> patterns whose maps differ
+    armed_born = collections.Counter() # arm -> patterns armed at HEAD by a born row's ask alone (below)
     examples = []
     tasks = [(s, b, arm, p) for arm in arms for p in pats
              for s, b in (("base", a.ref_bin), ("head", a.bin))]
@@ -238,8 +242,18 @@ def main():
                 pending[(arm, p)] = (s, c)
                 continue
             b, h = (c, other[1]) if s == "base" else (other[1], c)
+            hb = sum(v for k, v in h.items() if (k[0], k[1]) in born and k[2] == "asked")
             b = {k: v for k, v in b.items() if (k[0], k[1]) not in gone}
             h = {k: v for k, v in h.items() if (k[0], k[1]) not in gone and (k[0], k[1]) not in born}
+            # ARMED BY A BORN ROW (R-54 U1, lane spansu1): the trace prints the
+            # WHOLE registry at exit once any selection armed it, so a pattern
+            # whose only kit selection at HEAD is a born row's ask prints every
+            # other row at 0 where BASE printed nothing. That pattern is equal
+            # ONLY IF BASE printed no REACH line, HEAD's born rows were asked
+            # (> 0), and every other HEAD key is 0; counted and printed per arm.
+            if not b and hb > 0 and h and not any(h.values()):
+                armed_born[arm] += 1
+                continue
             if b != h:
                 perpat[arm] += 1
                 if len(examples) < 20:
@@ -254,6 +268,9 @@ def main():
         nkeys += nh
         print("arm %-14r rows base %d head %d, patterns differing %d, head chosen total %d, failing base %d head %d"
               % (arm, nb, nh, armd, chosen_head[arm], len(fails["base"][arm]), len(fails["head"][arm])))
+        if born:
+            print("arm %-14r patterns armed by a born row's ask alone (BASE printed no REACH line, HEAD's other keys all 0): %d"
+                  % (arm, armed_born[arm]))
         if armd:
             problems.append("arm %r: %d patterns have a different reach map at HEAD" % (arm, armd))
         if rows["base"][arm] - gone != rows["head"][arm] - born:
