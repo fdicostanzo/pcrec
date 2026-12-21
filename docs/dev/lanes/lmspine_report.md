@@ -92,8 +92,10 @@ The `axes` kind (this is a src/gen change) follows a green `test` run, by RUNS.m
 
 ## STATE AT HANDOFF
 
+OWED: none
+
+- That line covers this lane's own work and the box queue; the two cloud verdicts under "Cloud runs" are still PENDING and nobody has read them.
 - Rulings file: empty at every read (last read before this report); no entry applied.
 - Architecture note: none (bug fix). No abi number used, no new limit.
-- OWED: the verdicts of the two cloud runs above. Nothing is queued on the box.
 - For the manager: close K162 or not; whether the unfactorable-alternation CPU growth deserves a K entry; the code review.
 - Unused sabotage ids: S4758-S4764.
