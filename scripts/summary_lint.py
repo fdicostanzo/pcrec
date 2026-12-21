@@ -39,7 +39,10 @@ DRIFT (warning, never red): a reference whose source moved after the summary's v
   tracker (a plan tag, a D entry, a § section, a REFERENCES key) the anchor's TEXT at the verified commit is
   compared with the working tree (whitespace-normalised: a reflow or a doubled space is not drift), so daily churn
   elsewhere in a big tracker does not stale every summary; a `D<n> add. <k>` cite compares ONLY that addendum's
-  text (the whole D entry when the addendum's own text cannot be located); for a
+  text, and a `PATH §N` cite only that section. What an addendum IS comes from scripts/doc_census.py (the one
+  addendum census: its extent runs to the next addendum or `## ` heading, sub-headings included), run on the
+  decisions file and rulings of each side. A cited part that cannot be located on either side is REPORTED
+  (`... (not located ...)`), never passed over. A plain `D<n>` or `PATH` cite is the whole item. For a
   plain path (a file or a directory) any commit touching it after the verified commit, or an uncommitted change,
   is drift (the owner's rule: "references older than the summary"). A FRESH entry older than FRESH_DAYS is drift:
   promote it into a summary or delete it.
@@ -68,6 +71,7 @@ FRESH_CAP = 16 * 1024     # FRESH.md on its own
 FRESH_DAYS = 21           # a FRESH entry older than this is promoted or deleted ("a few working weeks")
 DECISIONS = "docs/dev/decisions.md"
 OWNERS = "docs/dev/doc_index/decisions_owners.tsv"
+RULINGS = "docs/dev/doc_index/decisions_owner_rulings.tsv"
 REFS_MD = "REFERENCES.md"
 
 VERIFIED = re.compile(r"^verified: ([0-9a-f]{40}) (\d{4}-\d{2}-\d{2})\s*$")
@@ -82,16 +86,21 @@ HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
 D_HEAD = re.compile(r"^(#{2,3})\s+D(\d+)\b")
 
 
-def load_entry():
-    """scripts/entry as a module (the ONE plan parser; it has no .py suffix)."""
-    path = os.path.join(HERE, "entry")
-    loader = importlib.machinery.SourceFileLoader("pcrec_entry", path)
-    spec = importlib.util.spec_from_loader("pcrec_entry", loader)
+def load_script(fname):
+    """A sibling script as a module (scripts/entry has no .py suffix)."""
+    name = "pcrec_" + fname.split(".")[0]
+    loader = importlib.machinery.SourceFileLoader(name, os.path.join(HERE, fname))
+    spec = importlib.util.spec_from_loader(name, loader)
     mod = importlib.util.module_from_spec(spec)
     if HERE not in sys.path:
         sys.path.insert(0, HERE)
     loader.exec_module(mod)
     return mod
+
+
+def load_entry():
+    """scripts/entry: the ONE plan parser."""
+    return load_script("entry")
 
 
 class Tree:
@@ -101,6 +110,7 @@ class Tree:
         self.root, self.entry = root, entry
         self._text, self._ctx, self._changed = {}, {}, {}
         self._status = None
+        self._adds, self._census = {}, None
 
     def git(self, *args):
         return subprocess.run(["git", "-C", self.root] + list(args), capture_output=True, text=True, encoding="utf-8",
@@ -144,6 +154,24 @@ class Tree:
                 return "\n".join([hits[0].head] + hits[0].own)
         return None
 
+    def addendum(self, n, a, rev=None):
+        """The text of D<n>'s addendum <a> at REV as scripts/doc_census.py bounds it, or None when the census finds
+        no such addendum there."""
+        if rev not in self._adds:
+            text = self.read(DECISIONS, rev)
+            found = {}
+            if text is not None:
+                if self._census is None:
+                    self._census = load_script("doc_census.py")
+                tsv = [ln.split("\t") for ln in (self.read(RULINGS, rev) or "").split("\n")
+                       if ln and not ln.startswith("#")]
+                lines = text.split("\n")
+                rows = self._census.derive(lines, [dict(zip(tsv[0], r)) for r in tsv[1:]], "-")[1]
+                for row in rows:
+                    found[row["new_id"]] = "\n".join(lines[int(row["old_line"]) - 1:int(row["old_end"])])
+            self._adds[rev] = found
+        return self._adds[rev].get("D%s.a%s" % (n, a))
+
     def changed_since(self, rev):
         """Paths touched by a commit in rev..HEAD, plus uncommitted changes (the working tree is 'now')."""
         if rev not in self._changed:
@@ -173,30 +201,6 @@ def d_entry(text, n):
         if owner == str(n):
             out.append(ln)
     return "\n".join(out) if found else None
-
-
-ADD_ANY = re.compile(r"^\s{0,3}(?:#{1,6}\s+|[-*]\s+)?\*{0,2}(?:D\d+\s+)?[Aa]ddendum\b")
-
-
-def d_addendum_text(text, n, a):
-    """The lines of D<n>'s addendum <a> inside its entry text: from the line that opens it (`### D2 addendum 1`,
-    `- **D206 addendum 4 (...)`, `**D147 addendum 2 ...`, `- **Addendum 5 ...`; the unnumbered one is addendum 1) up to
-    the next addendum opener or heading. None when the entry or the opener is not found (the caller falls back to
-    the whole entry)."""
-    ent = d_entry(text, n)
-    if ent is None:
-        return None
-    opener = re.compile(r"^\s{0,3}(?:#{1,6}\s+|[-*]\s+)?\*{0,2}(?:D%s\s+)?[Aa]ddendum\s+%s\b" % (n, a))
-    if str(a) == "1":
-        opener = re.compile(r"^\s{0,3}(?:#{1,6}\s+|[-*]\s+)?\*{0,2}(?:D%s\s+)?[Aa]ddendum(?:\s+1\b|(?!\s*\d))" % n)
-    lines = ent.split("\n")
-    for i, ln in enumerate(lines):
-        if opener.match(ln):
-            j = i + 1
-            while j < len(lines) and not ADD_ANY.match(lines[j]) and not HEADING.match(lines[j]):
-                j += 1
-            return "\n".join(lines[i:j])
-    return None
 
 
 def norm(s):
@@ -313,22 +317,29 @@ def resolve(tree, ref):
     return None
 
 
+def anchor_moved(then, now, rev):
+    """Compare a cited PART at REV and now: False = unmoved, True = moved, a string = it cannot be located on a
+    side, so it cannot be checked (reported as drift)."""
+    if then is None or now is None:
+        where = [w for w, t in (("at %s" % rev[:9], then), ("now", now)) if t is None]
+        return "not located %s" % " or ".join(where)
+    return norm(then) != norm(now)
+
+
 def drifted(tree, ref, rev):
-    """True when the reference's source moved after REV (see the header)."""
+    """Truthy when the reference's source moved after REV (see the header and anchor_moved)."""
     if ref.kind == "tag" and getattr(ref, "sub", None) == "plan":
-        return norm(tree.plan_row(ref.extra, rev)) != norm(tree.plan_row(ref.extra))
+        return anchor_moved(tree.plan_row(ref.extra, rev), tree.plan_row(ref.extra), rev)
     if ref.kind == "tag":
-        return norm(md_section(tree.read(REFS_MD, rev), ref.key)) != norm(md_section(tree.read(REFS_MD), ref.key))
+        return anchor_moved(md_section(tree.read(REFS_MD, rev), ref.key), md_section(tree.read(REFS_MD), ref.key), rev)
     if ref.kind == "d":
         n, a = ref.extra
-        then, now = tree.read(DECISIONS, rev), tree.read(DECISIONS)
         if a:
-            t_a, n_a = d_addendum_text(then, n, a), d_addendum_text(now, n, a)
-            if t_a is not None and n_a is not None:
-                return norm(t_a) != norm(n_a)
-        return norm(d_entry(then, n)) != norm(d_entry(now, n))
+            return anchor_moved(tree.addendum(n, a, rev), tree.addendum(n, a), rev)
+        return anchor_moved(d_entry(tree.read(DECISIONS, rev), n), d_entry(tree.read(DECISIONS), n), rev)
     if ref.kind == "path" and ref.sec is not None:
-        return norm(md_section(tree.read(ref.path, rev), ref.sec)) != norm(md_section(tree.read(ref.path), ref.sec))
+        return anchor_moved(md_section(tree.read(ref.path, rev), ref.sec), md_section(tree.read(ref.path), ref.sec),
+                            rev)
     p = ref.path.rstrip("/")
     ch = tree.changed_since(rev)
     return any(c == p or c.startswith(p + "/") for c in ch)
@@ -404,8 +415,9 @@ def lint(root, today, entry=None):
                 if r.key in seen:
                     continue
                 seen.add(r.key)
-                if drifted(tree, r, sha):
-                    moved.append(r.key)
+                m = drifted(tree, r, sha)
+                if m:
+                    moved.append(r.key + (" (%s)" % m if isinstance(m, str) else ""))
             if moved:
                 rep.drift.append("drift: %s (verified %s %s): %s" % (rel, sha[:9], day, ", ".join(moved)))
 
@@ -660,6 +672,24 @@ def selftest():
             expect("DRIFT scope: " + label, r, 0,
                    has=["drift: docs/summary/%s" % w for w in who],
                    lacks=["drift: docs/summary/%s" % w for w in notwho] + ["RED:"], extra=("--drift",))
+        # the census bounds an addendum: a sub-heading inside it does not cut it short
+        r = fresh_repo("subhead")
+        edit(r, "docs/dev/decisions.md", "Sub-heading body.", "Sub-heading body, changed.")
+        expect("DRIFT: a cited addendum moved below its own sub-heading", r, 0,
+               has=["drift: docs/summary/gamma.md", "D2 add. 1"], lacks=["not located", "RED:"], extra=("--drift",))
+        # a cited part that cannot be located is reported, never passed over
+        for k, (label, rel, old, new, key) in enumerate([
+                ("an addendum", "docs/dev/decisions.md", "Unrelated body.",
+                 "Unrelated body.\n\n### D2 addendum 3 — 2026-12-05 — new\n\nThird.", "D2 add. 3"),
+                ("a section", "docs/spec/demo.md", "Three text.", "Three text.\n\n## 9. New\n\nNine.",
+                 "docs/spec/demo.md §9")]):
+            r = fresh_repo("unloc%d" % k)
+            edit(r, rel, old, new)
+            with open(os.path.join(r, SUMDIR, "gamma.md"), "a", encoding="utf-8") as fh:
+                fh.write("A late cite: %s.\n" % key)
+            expect("DRIFT: %s that did not exist at the verified commit is reported" % label, r, 0,
+                   has=["drift: docs/summary/gamma.md", "%s (not located at " % key], lacks=["RED:"],
+                   extra=("--drift",))
         # LINT-5: a whitespace-only change to an anchor is not drift (a reflow, a doubled space); a real one still is
         for k, (label, rel, old, new) in enumerate([
                 ("a plan row", "docs/dev/plan.md", "the demo row", "the   demo  row"),
