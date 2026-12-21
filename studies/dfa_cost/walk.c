@@ -14,7 +14,8 @@
  * accept per STATE (emitted "indexed"); P32, I32 the same with 32-bit cells; P8 u8 premultiplied (<= 255 cells),
  * I8 u8 indexed (<= 255 states); P16A, P32A premultiplied, accepting states numbered last, accept = one compare, no
  * accept array; COMB default-plus-exceptions: rows of exceptions overlapped in one array, each slot {next, owner},
- * a miss takes the class's default target.
+ * a miss takes the class's default target. RD16 (at most 65,000 slots), RD32: the same packing with a default PER ROW,
+ * kept in the row's first slot beside its accept flag; the other cells of the row are the exceptions.
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -33,8 +34,8 @@
 typedef struct { uint32_t n, k; uint8_t map[256]; int32_t *T; uint8_t *acc; } Dfa;
 typedef struct { uint32_t nl; uint32_t *len; uint8_t *b; size_t total; int whole; } Subj;
 typedef struct { uint64_t steps, attempts, sum, hits; } Res;
-enum { P16, I16, P32, I32, P8, I8, P16A, P32A, COMB, NFORM };
-static const char *FN[] = { "P16", "I16", "P32", "I32", "P8", "I8", "P16A", "P32A", "COMB" };
+enum { P16, I16, P32, I32, P8, I8, P16A, P32A, COMB, RD16, RD32, NFORM };
+static const char *FN[] = { "P16", "I16", "P32", "I32", "P8", "I8", "P16A", "P32A", "COMB", "RD16", "RD32" };
 enum { ASIS, SHUF, STRUCT, TRAIN, TRACE1, NORD };
 static const char *ON[] = { "asis", "shuffled", "structure", "trained", "firstvisit" };
 
@@ -103,7 +104,11 @@ typedef Res (*Walk)(const Tab *t, const Subj *s);
     return r;
 static inline uint32_t combstep(const uint64_t *T, const uint32_t *D, uint32_t q, unsigned c) {
     uint64_t e = T[(size_t)q + c]; uint32_t dflt = D[c], nx = (uint32_t)e; return (uint32_t)(e >> 32) == q ? nx : dflt; }
+static inline uint32_t rd16step(const uint32_t *T, uint32_t q, unsigned c) { uint32_t e = T[(size_t)q + 1 + c], h = T[q], nx = (uint16_t)e, df = (uint16_t)h; return (e >> 16) == q ? nx : df; }
+static inline uint32_t rd32step(const uint64_t *T, uint32_t q, unsigned c) { uint64_t e = T[(size_t)q + 1 + c], h = T[q]; uint32_t nx = (uint32_t)e, df = (uint32_t)h; return (uint32_t)(e >> 32) == q ? nx : df; }
 #define FORMS(K) \
+__attribute__((noinline)) static Res w_RD16_##K(const Tab *t, const Subj *s) { const uint32_t *T = t->T; BODY((T[q] >> 16) == 65535u, q = rd16step(T, q, c), q == 65535u, unsigned) } \
+__attribute__((noinline)) static Res w_RD32_##K(const Tab *t, const Subj *s) { const uint64_t *T = t->T; BODY((uint32_t)(T[q] >> 32) == UINT32_MAX, q = rd32step(T, q, c), q == UINT32_MAX, unsigned) } \
 __attribute__((noinline)) static Res w_P16_##K(const Tab *t, const Subj *s) { const uint16_t *T = t->T; const uint8_t *acc = t->acc; BODY(acc[q], q = T[q + c], q == 65535u, unsigned) } \
 __attribute__((noinline)) static Res w_I16_##K(const Tab *t, const Subj *s) { const int16_t *T = t->T; const uint8_t *acc = t->acc; BODY(acc[q], q = T[q * K + (int)c], q < 0, int) } \
 __attribute__((noinline)) static Res w_P32_##K(const Tab *t, const Subj *s) { const uint32_t *T = t->T; const uint8_t *acc = t->acc; BODY(acc[q], q = T[q + c], q == UINT32_MAX, unsigned) } \
@@ -116,7 +121,7 @@ __attribute__((noinline)) static Res w_COMB_##K(const Tab *t, const Subj *s) { c
     BODY(acc[q], q = combstep(T, D, q, c), q == UINT32_MAX, unsigned) }
 #define KLIST(X) X(3) X(4) X(5) X(6) X(9) X(16) X(21) X(22) X(23) X(25) X(26) X(27) X(28) X(31) X(34) X(37)
 KLIST(FORMS)
-#define ROW(K) case K: { static const Walk w[] = { w_P16_##K, w_I16_##K, w_P32_##K, w_I32_##K, w_P8_##K, w_I8_##K, w_P16A_##K, w_P32A_##K, w_COMB_##K }; return w[f]; }
+#define ROW(K) case K: { static const Walk w[] = { w_P16_##K, w_I16_##K, w_P32_##K, w_I32_##K, w_P8_##K, w_I8_##K, w_P16A_##K, w_P32A_##K, w_COMB_##K, w_RD16_##K, w_RD32_##K }; return w[f]; }
 static Walk pick(uint32_t k, int f) { switch (k) { KLIST(ROW) } die("class count has no loop instance: add it to KLIST"); return 0; }
 
 /* ---- building a form in an order --------------------------------------------------------------------------------- */
@@ -191,6 +196,28 @@ static Built build(const Dfa *d, int f, const uint32_t *p0) {
         B.t.T = T; B.t.acc = acc; B.t.D = D; B.tbytes = 8 * top; B.abytes = top; B.cell = 8; B.ok = 1;
         free(cnt); free(def); free(srt); free(used); free(isb); free(p); return B;
     }
+    if (f == RD16 || f == RD32) {
+        int32_t *def = malloc(4ul * n); uint64_t *srt = malloc(16ul * n);
+        for (uint32_t q = 0; q < n; q++) { const int32_t *R = d->T + (size_t)q * k; uint32_t bc = 0, e = 0;
+            for (uint32_t c = 0; c < k; c++) { uint32_t m = 0; for (uint32_t j = 0; j < k; j++) m += R[j] == R[c]; if (m > bc) { bc = m; def[q] = R[c]; } }
+            e = k - bc; B.exceptions += e; srt[2 * q] = q ? (uint64_t)(k - e) << 32 | p[q] : 0; srt[2 * q + 1] = q; }
+        qsort(srt, n, 16, cmpu); size_t cap = 2 * (cells + 2ul * n + 2ul * k), lo = 0, top = 0; uint8_t *used = calloc(cap, 1); uint64_t *shp = calloc(65536, 8); size_t *at = calloc(65536, 8);
+        for (uint32_t i = 0; i < n; i++) { uint32_t q = (uint32_t)srt[2 * i + 1]; const int32_t *R = d->T + (size_t)q * k; uint64_t mask = 0; for (uint32_t c = 0; c < k; c++) mask |= (uint64_t)(R[c] != def[q]) << c;
+            uint32_t h = (uint32_t)(mask * 0x9E3779B97F4A7C15ull >> 48); while (shp[h] && shp[h] != mask + 1) h = (h + 1) & 65535;   /* a shape never fits below its last place */
+            size_t o = q ? lo : 0; if (shp[h] && at[h] > o) o = at[h];
+            for (;; o++) { if (used[o]) continue; int ok = 1; for (uint32_t c = 0; ok && c < k; c++) if ((mask >> c & 1) && used[o + 1 + c]) ok = 0; if (ok) break; }
+            shp[h] = mask + 1; at[h] = o;
+            used[o] = 1; B.base[q] = (uint32_t)o; for (uint32_t c = 0; c < k; c++) if (R[c] != def[q]) used[o + 1 + c] = 1;
+            if (o + 1 + k > top) top = o + 1 + k;
+            while (used[lo]) lo++; }
+        if (f == RD16 && top > 65000) { free(def); free(srt); free(used); free(p); return B; }
+        int cw = f == RD16 ? 4 : 8; uint8_t *T = arena(cw * top); 
+        #define PUT(i, hi, v) do { if (f == RD16) ((uint32_t *)T)[i] = (uint32_t)(hi) << 16 | (uint16_t)(v); else ((uint64_t *)T)[i] = (uint64_t)(uint32_t)(hi) << 32 | (uint32_t)(v); } while (0)
+        for (size_t i = 0; i < top; i++) PUT(i, 0xFFFFFFFEu, 0);
+        for (uint32_t q = 0; q < n; q++) { size_t o = B.base[q]; PUT(o, d->acc[q] ? 0xFFFFFFFFu : 0xFFFFFFFEu, def[q] < 0 ? UINT32_MAX : B.base[def[q]]);
+            for (uint32_t c = 0; c < k; c++) { int32_t t = d->T[(size_t)q * k + c]; if (t != def[q]) PUT(o + 1 + c, o, t < 0 ? UINT32_MAX : B.base[t]); } }
+        B.t.T = T; B.tbytes = cw * top; B.cell = cw; B.ok = 1; free(def); free(srt); free(used); free(p); return B;
+    }
     int w = f == P32 || f == I32 || f == P32A ? 4 : f == P8 || f == I8 ? 1 : 2, pre = f == P16 || f == P32 || f == P8 || f == P16A || f == P32A;
     uint8_t *T = arena(cells * w);
     for (uint32_t q = 0; q < n; q++) { size_t r = (size_t)p[q] * k; B.base[q] = pre ? (uint32_t)r : p[q];
@@ -205,9 +232,11 @@ static Built build(const Dfa *d, int f, const uint32_t *p0) {
 
 /* every cell and every accept bit of a built form, decoded and compared with the logical machine */
 static uint64_t cellsbad(const Dfa *d, const Built *B, int f) { uint64_t bad = 0; uint32_t k = d->k; int pre = f != I16 && f != I32 && f != I8;
-    for (uint32_t q = 0; q < d->n; q++) { size_t b = B->base[q]; bad += f == P16A || f == P32A ? (b >= B->t.A) != d->acc[q] : B->t.acc[b] != d->acc[q];
+    for (uint32_t q = 0; q < d->n; q++) { size_t b = B->base[q]; bad += f == RD16 ? ((((const uint32_t *)B->t.T)[b] >> 16) == 65535u) != d->acc[q] : f == RD32 ? ((((const uint64_t *)B->t.T)[b] >> 32) == UINT32_MAX) != d->acc[q] : f == P16A || f == P32A ? (b >= B->t.A) != d->acc[q] : B->t.acc[b] != d->acc[q];
         for (uint32_t c = 0; c < k; c++) { int32_t t = d->T[(size_t)q * k + c]; uint32_t want = t < 0 ? UINT32_MAX : B->base[t], got; size_t i = pre ? b + c : b * k + c;
             if (f == COMB) got = combstep(B->t.T, B->t.D, (uint32_t)b, c);
+            else if (f == RD16) { got = rd16step(B->t.T, (uint32_t)b, c); if (got == 65535) got = UINT32_MAX; }
+            else if (f == RD32) got = rd32step(B->t.T, (uint32_t)b, c);
             else if (B->cell == 4) got = ((const uint32_t *)B->t.T)[i];
             else if (B->cell == 2) { got = ((const uint16_t *)B->t.T)[i]; if (got == 65535) got = UINT32_MAX; }
             else { got = ((const uint8_t *)B->t.T)[i]; if (got == 255) got = UINT32_MAX; }
@@ -240,6 +269,7 @@ static Tr trace(const Built *B, const Subj *s, const uint32_t *seq, size_t ns, i
         if (i == warm) { S0 = S; z0 = Z.tm2; }
         uint64_t ta = T + B->cell * ((pre ? (uint64_t)b : (uint64_t)b * (B->tbytes / B->cell / (B->abytes ? B->abytes : 1))) + c), aa = A + b;
         if (B->t.acc) { acc_(&S, aa, 0); acc_(&Z, aa, 0); L[m] = aa >> 6; Q[m++] = aa >> 12; }
+        if (f == RD16 || f == RD32) { uint64_t ha = T + B->cell * (uint64_t)b; ta += B->cell; acc_(&S, ha, 1); acc_(&Z, ha, 1); L[m] = ha >> 6; Q[m++] = ha >> 12; }
         acc_(&S, sb + i, 0); acc_(&Z, sb + i, 0); acc_(&S, (uint64_t)B->t.map + c, 0);
         acc_(&S, ta, 1); acc_(&Z, ta, 1); L[m] = ta >> 6; Q[m++] = ta >> 12; }
     double w = (double)(steps - warm);
@@ -276,7 +306,7 @@ static double shortcall(Walk w, const Built *B, const Subj *s, int cold, size_t 
 }
 
 static void report(const char *name, const char *subj, const char *fn, const char *on, const Built *B, Walk w, const Subj *s, uint64_t steps, const char *mode, int k) {
-    if (!strcmp(mode, "time")) { int reps; for (int arm = 0; arm < 2; arm++) { double ns = bestns(w, &B->t, s, 60, &reps); double al, c = shortcall(w, B, s, 1, 100, &al, k), h = shortcall(w, B, s, 0, 100, &al, k);
+    if (!strcmp(mode, "time")) { int reps; for (int arm = 0; arm < 2; arm++) { double ns = bestns(w, &B->t, s, 30, &reps); double al, c = shortcall(w, B, s, 1, 100, &al, k), h = shortcall(w, B, s, 0, 100, &al, k);
             printf("TIME\t%s\t%s\t%s\t%s\t%c\t%.4f\t%.1f\t%.1f\t%.1f\t%d\n", name, subj, fn, on, 'A' + arm, ns / steps, c, h, al, reps); } fflush(stdout); return; }
     static int fd[5]; static int init; uint64_t v[5] = {0}; const uint32_t ty[] = { 0, 0, 0, 3, 3 }; const uint64_t cf[] = { PERF_COUNT_HW_INSTRUCTIONS, PERF_COUNT_HW_CPU_CYCLES, PERF_COUNT_HW_BRANCH_MISSES,
         PERF_COUNT_HW_CACHE_L1D | PERF_COUNT_HW_CACHE_RESULT_MISS << 16, PERF_COUNT_HW_CACHE_DTLB | PERF_COUNT_HW_CACHE_RESULT_MISS << 16 };
@@ -324,15 +354,17 @@ int main(int argc, char **argv) {
         Res g = LOCK[K](t, &s); char nm[32]; snprintf(nm, 32, "lock%d", K);
         if (!strcmp(m, "check")) { printf("LOCK\t%s\t%llu\t%llu\t%llu\n", nm, (unsigned long long)g.hits, (unsigned long long)g.sum, (unsigned long long)g.steps); return 0; }
         if (!strcmp(m, "trace")) { printf("LOCKSIZE\t%s\t%zu\n", nm, by); return 0; }
-        Built all = {0}; Tab *tt = malloc(sizeof t); memcpy(tt, t, sizeof t);
-        if (!strcmp(m, "time")) { int reps; uint32_t nl = s.nl; for (int arm = 0; arm < 2; arm++) { double ns = bestns(LOCK[K], tt, &s, 60, &reps);
-                enum { N = 101 }; double v[2][N]; size_t tot = 0; for (int cold = 0; cold < 2; cold++) { const uint8_t *b = s.b; tot = 0; for (int i = 0; i < N; i++) { Subj one = { 1, &s.len[i % nl], (uint8_t *)b, s.len[i % nl], 1 }; b += s.len[i % nl]; tot += one.total;
+        Tab *tt = malloc(sizeof t); memcpy(tt, t, sizeof t);
+        if (!strcmp(m, "time")) { int reps; uint32_t nl = s.nl; for (int arm = 0; arm < 2; arm++) { double ns = bestns(LOCK[K], tt, &s, 30, &reps);
+                enum { N = 101 }; double v[2][N]; size_t tot = 0; for (int cold = 0; cold < 2; cold++) { const uint8_t *b = s.b; tot = 0; for (int i = 0; i < N; i++) { uint32_t cut = s.len[i % nl] < 100 ? s.len[i % nl] : 100; Subj one = { 1, &cut, (uint8_t *)b, cut, 1 }; b += s.len[i % nl]; tot += one.total;
                     LOCK[K](tt, &one); LOCK[K](tt, &one); if (cold) for (int j = 0; j < K; j++) { flush(t[j].T, Bs[j].tbytes); flush(t[j].acc, Bs[j].abytes); flush(t[j].map, 256); }
                     _mm_mfence(); _mm_lfence(); double a = now(); sink += LOCK[K](tt, &one).sum; _mm_lfence(); v[cold][i] = now() - a; } qsort(v[cold], N, 8, cmpd); }
                 printf("TIME\t%s\t%s\tLOCK\tasis\t%c\t%.4f\t%.1f\t%.1f\t%.1f\t%d\n", nm, base_(argv[4 + K]), 'A' + arm, ns / g.steps, v[1][N / 2], v[0][N / 2], (double)tot / N, reps); } return 0; }
-        all.t = tt[0]; (void)all; Built X = {0}; X.t = tt[0]; /* counters: the walk reads the array of Tab through a wrapper-free call */
-        { int fd = ev(0, PERF_COUNT_HW_INSTRUCTIONS); uint64_t v = 0; ioctl(fd, PERF_EVENT_IOC_ENABLE, 0); sink += LOCK[K](tt, &s).sum; ioctl(fd, PERF_EVENT_IOC_DISABLE, 0); if (read(fd, &v, 8) != 8) v = 0;
-          printf("COUNT\t%s\t%s\tLOCK\tasis\t%.3f\n", nm, base_(argv[4 + K]), (double)v / g.steps); }
+        { int f0 = ev(0, PERF_COUNT_HW_INSTRUCTIONS), f1 = ev(0, PERF_COUNT_HW_CPU_CYCLES); uint64_t v0 = 0, v1 = 0; sink += LOCK[K](tt, &s).sum;
+          ioctl(f0, PERF_EVENT_IOC_RESET, 0); ioctl(f1, PERF_EVENT_IOC_RESET, 0); ioctl(f0, PERF_EVENT_IOC_ENABLE, 0); ioctl(f1, PERF_EVENT_IOC_ENABLE, 0);
+          for (int i = 0; i < 4; i++) sink += LOCK[K](tt, &s).sum;
+          ioctl(f0, PERF_EVENT_IOC_DISABLE, 0); ioctl(f1, PERF_EVENT_IOC_DISABLE, 0); if (read(f0, &v0, 8) != 8 || read(f1, &v1, 8) != 8) v0 = v1 = 0;
+          printf("COUNT\t%s\t%s\tLOCK\tasis\t%.3f\t%.3f\n", nm, base_(argv[4 + K]), v0 / (4.0 * g.steps), v1 / (4.0 * g.steps)); }
         return 0;
     }
     Dfa d = load(argv[2]); Subj s = sload(argv[3]); char nm[64]; snprintf(nm, 64, "%s", base_(argv[2])); *strrchr(nm, '.') = 0; char sb[64]; snprintf(sb, 64, "%s", base_(argv[3])); *strrchr(sb, '.') = 0;
@@ -347,7 +379,7 @@ int main(int argc, char **argv) {
     for (int f = 0; f < NFORM; f++) for (int o = 0; o < NORD; o++) {
         char tag[40]; snprintf(tag, 40, "%s:%s", FN[f], ON[o]);
         if (cells) { const char *q = strstr(cells, tag); if (!q) continue; }
-        else if (f == COMB && o != ASIS) continue;
+        else if ((f >= COMB && o != ASIS) || (f == COMB && (size_t)d.n * d.k > 700000)) continue;   /* COMB: packing time, and it is dominated long before */
         if (!ords[o]) ords[o] = order(&d, o, &tr);
         Built B = build(&pd, f, ords[o]); if (!B.ok) continue; Walk w = pick(d.k, f);
         if (!strcmp(mode, "check")) { Res g = w(&B.t, &s); checked++; uint64_t cb = cellsbad(&d, &B, f); if (g.sum != r.sum || g.hits != r.hits) wrong++; if (cb || g.sum != r.sum || g.hits != r.hits) { bad++; printf("MISMATCH\t%s\t%s\t%s\n", nm, sb, tag); } }

@@ -1,0 +1,105 @@
+EMITTED words12: 1070 answers, 0 differ
+EMITTED words25: 1330 answers, 0 differ
+EMITTED words50: 1792 answers, 0 differ
+EMITTED words100: 2713 answers, 0 differ
+EMITTED words200: 4559 answers, 0 differ
+EMITTED words400: 8378 answers, 0 differ
+EMITTED words800: 16048 answers, 0 differ
+EMITTED words1200: 23682 answers, 0 differ
+EMITTED words3000: 57256 answers, 0 differ
+EMITTED nth5: 813 answers, 0 differ
+EMITTED nth6: 793 answers, 0 differ
+EMITTED nth7: 789 answers, 0 differ
+EMITTED nth8: 789 answers, 0 differ
+EMITTED nth9: 789 answers, 0 differ
+EMITTED nth10: 789 answers, 0 differ
+EMITTED nth11: 789 answers, 0 differ
+EMITTED nth12: 789 answers, 0 differ
+EMITTED nth13: 789 answers, 0 differ
+JSON k=1: 19236 lines, 14903 hold, 0 differ
+JSON k=2: 19236 lines, 12385 hold, 0 differ
+JSON k=3: 19236 lines, 10828 hold, 0 differ
+JSON k=4: 19236 lines, 9859 hold, 0 differ
+JSON k=5: 19236 lines, 9160 hold, 0 differ
+JSON k=6: 19236 lines, 8695 hold, 0 differ
+JSON k=7: 19236 lines, 8336 hold, 0 differ
+JSON k=8: 19236 lines, 8089 hold, 0 differ
+JSON k=4 PLANT last operand dropped: 19236 lines, 10828 hold, 969 differ
+DEFINITION pwW20: 4501 attempts, 206 hold, 0 differ
+DEFINITION pwW40: 4501 attempts, 271 hold, 0 differ
+DEFINITION pwW80: 4501 attempts, 568 hold, 0 differ
+DEFINITION pwS1_20: 2431 attempts, 2168 hold, 0 differ
+DEFINITION pwS2_20: 4190 attempts, 3927 hold, 0 differ
+DEFINITION pwS3_20: 4190 attempts, 3927 hold, 0 differ
+DEFINITION pwS4_20: 4523 attempts, 4108 hold, 0 differ
+DEFINITION pwS3_30: 4063 attempts, 3800 hold, 0 differ
+DEFINITION pwS3_40: 4091 attempts, 3828 hold, 0 differ
+DEFINITION pwS3_60: 4357 attempts, 4094 hold, 0 differ
+DEFINITION pwS3_70: 4503 attempts, 4240 hold, 0 differ
+DEFINITION logW20: 4501 attempts, 754 hold, 0 differ
+DEFINITION logW80: 4501 attempts, 986 hold, 0 differ
+DEFINITION logS10: 3850 attempts, 3490 hold, 0 differ
+DEFINITION logS20: 4004 attempts, 3642 hold, 0 differ
+DEFINITION logS40: 4318 attempts, 3948 hold, 0 differ
+DEFINITION logS80: 4528 attempts, 4185 hold, 0 differ
+DEFINITION pwW20 PLANT one rule dropped: 4501 attempts, 476 hold, 270 differ
+DEFINITION pwS3_20 PLANT one rule dropped: 4190 attempts, 3927 hold, 2057 differ
+DEFINITION logS20 PLANT one rule dropped: 4004 attempts, 3642 hold, 623 differ
+FORMS words12: words.hot.test forms=38 bad=0 wrong_answers=0 | words.typical.test forms=38 bad=0 wrong_answers=0 | words.adversarial.test forms=38 bad=0 wrong_answers=0
+FORMS words25: words.hot.test forms=38 bad=0 wrong_answers=0 | words.typical.test forms=38 bad=0 wrong_answers=0 | words.adversarial.test forms=38 bad=0 wrong_answers=0
+FORMS words50: words.hot.test forms=38 bad=0 wrong_answers=0 | words.typical.test forms=38 bad=0 wrong_answers=0 | words.adversarial.test forms=38 bad=0 wrong_answers=0
+FORMS words100: words.hot.test forms=33 bad=0 wrong_answers=0 | words.typical.test forms=33 bad=0 wrong_answers=0 | words.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS words200: words.hot.test forms=33 bad=0 wrong_answers=0 | words.typical.test forms=33 bad=0 wrong_answers=0 | words.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS words400: words.hot.test forms=33 bad=0 wrong_answers=0 | words.typical.test forms=33 bad=0 wrong_answers=0 | words.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS words800: words.hot.test forms=22 bad=0 wrong_answers=0 | words.typical.test forms=22 bad=0 wrong_answers=0 | words.adversarial.test forms=22 bad=0 wrong_answers=0
+FORMS words1200: words.hot.test forms=22 bad=0 wrong_answers=0 | words.typical.test forms=22 bad=0 wrong_answers=0 | words.adversarial.test forms=22 bad=0 wrong_answers=0
+FORMS words3000: words.hot.test forms=22 bad=0 wrong_answers=0 | words.typical.test forms=22 bad=0 wrong_answers=0 | words.adversarial.test forms=22 bad=0 wrong_answers=0
+FORMS nth5: nth.hot.test forms=38 bad=0 wrong_answers=0 | nth.typical.test forms=38 bad=0 wrong_answers=0 | nth.adversarial.test forms=38 bad=0 wrong_answers=0
+FORMS nth6: nth.hot.test forms=38 bad=0 wrong_answers=0 | nth.typical.test forms=38 bad=0 wrong_answers=0 | nth.adversarial.test forms=38 bad=0 wrong_answers=0
+FORMS nth7: nth.hot.test forms=33 bad=0 wrong_answers=0 | nth.typical.test forms=33 bad=0 wrong_answers=0 | nth.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS nth8: nth.hot.test forms=33 bad=0 wrong_answers=0 | nth.typical.test forms=33 bad=0 wrong_answers=0 | nth.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS nth9: nth.hot.test forms=33 bad=0 wrong_answers=0 | nth.typical.test forms=33 bad=0 wrong_answers=0 | nth.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS nth10: nth.hot.test forms=33 bad=0 wrong_answers=0 | nth.typical.test forms=33 bad=0 wrong_answers=0 | nth.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS nth11: nth.hot.test forms=33 bad=0 wrong_answers=0 | nth.typical.test forms=33 bad=0 wrong_answers=0 | nth.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS nth12: nth.hot.test forms=33 bad=0 wrong_answers=0 | nth.typical.test forms=33 bad=0 wrong_answers=0 | nth.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS nth13: nth.hot.test forms=22 bad=0 wrong_answers=0 | nth.typical.test forms=22 bad=0 wrong_answers=0 | nth.adversarial.test forms=22 bad=0 wrong_answers=0
+FORMS row1: json.hot.test forms=38 bad=0 wrong_answers=0 | json.typical.test forms=38 bad=0 wrong_answers=0 | json.adversarial.test forms=38 bad=0 wrong_answers=0
+FORMS row2: json.hot.test forms=38 bad=0 wrong_answers=0 | json.typical.test forms=38 bad=0 wrong_answers=0 | json.adversarial.test forms=38 bad=0 wrong_answers=0
+FORMS row3: json.hot.test forms=38 bad=0 wrong_answers=0 | json.typical.test forms=38 bad=0 wrong_answers=0 | json.adversarial.test forms=38 bad=0 wrong_answers=0
+FORMS row4: json.hot.test forms=38 bad=0 wrong_answers=0 | json.typical.test forms=38 bad=0 wrong_answers=0 | json.adversarial.test forms=38 bad=0 wrong_answers=0
+FORMS row5: json.hot.test forms=38 bad=0 wrong_answers=0 | json.typical.test forms=38 bad=0 wrong_answers=0 | json.adversarial.test forms=38 bad=0 wrong_answers=0
+FORMS row6: json.hot.test forms=38 bad=0 wrong_answers=0 | json.typical.test forms=38 bad=0 wrong_answers=0 | json.adversarial.test forms=38 bad=0 wrong_answers=0
+FORMS row7: json.hot.test forms=38 bad=0 wrong_answers=0 | json.typical.test forms=38 bad=0 wrong_answers=0 | json.adversarial.test forms=38 bad=0 wrong_answers=0
+FORMS row8: json.hot.test forms=38 bad=0 wrong_answers=0 | json.typical.test forms=38 bad=0 wrong_answers=0 | json.adversarial.test forms=38 bad=0 wrong_answers=0
+FORMS json1: json.hot.test forms=38 bad=0 wrong_answers=0 | json.typical.test forms=38 bad=0 wrong_answers=0 | json.adversarial.test forms=38 bad=0 wrong_answers=0
+FORMS json2: json.hot.test forms=38 bad=0 wrong_answers=0 | json.typical.test forms=38 bad=0 wrong_answers=0 | json.adversarial.test forms=38 bad=0 wrong_answers=0
+FORMS json3: json.hot.test forms=33 bad=0 wrong_answers=0 | json.typical.test forms=33 bad=0 wrong_answers=0 | json.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS json4: json.hot.test forms=33 bad=0 wrong_answers=0 | json.typical.test forms=33 bad=0 wrong_answers=0 | json.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS json5: json.hot.test forms=33 bad=0 wrong_answers=0 | json.typical.test forms=33 bad=0 wrong_answers=0 | json.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS json6: json.hot.test forms=23 bad=0 wrong_answers=0 | json.typical.test forms=23 bad=0 wrong_answers=0 | json.adversarial.test forms=23 bad=0 wrong_answers=0
+FORMS json7: json.hot.test forms=23 bad=0 wrong_answers=0 | json.typical.test forms=23 bad=0 wrong_answers=0 | json.adversarial.test forms=23 bad=0 wrong_answers=0
+FORMS json8: json.hot.test forms=22 bad=0 wrong_answers=0 | json.typical.test forms=22 bad=0 wrong_answers=0 | json.adversarial.test forms=22 bad=0 wrong_answers=0
+FORMS pwW20: pwW.hot.test forms=33 bad=0 wrong_answers=0 | pwW.typical.test forms=33 bad=0 wrong_answers=0 | pwW.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS pwW40: pwW.hot.test forms=33 bad=0 wrong_answers=0 | pwW.typical.test forms=33 bad=0 wrong_answers=0 | pwW.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS pwW80: pwW.hot.test forms=33 bad=0 wrong_answers=0 | pwW.typical.test forms=33 bad=0 wrong_answers=0 | pwW.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS pwS1_20: pwS.hot.test forms=43 bad=0 wrong_answers=0 | pwS.typical.test forms=43 bad=0 wrong_answers=0 | pwS.adversarial.test forms=43 bad=0 wrong_answers=0
+FORMS pwS2_20: pwS.hot.test forms=33 bad=0 wrong_answers=0 | pwS.typical.test forms=33 bad=0 wrong_answers=0 | pwS.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS pwS3_20: pwS.hot.test forms=33 bad=0 wrong_answers=0 | pwS.typical.test forms=33 bad=0 wrong_answers=0 | pwS.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS pwS4_20: pwS.hot.test forms=16 bad=0 wrong_answers=0 | pwS.typical.test forms=16 bad=0 wrong_answers=0 | pwS.adversarial.test forms=16 bad=0 wrong_answers=0
+FORMS pwS3_30: pwS.hot.test forms=22 bad=0 wrong_answers=0 | pwS.typical.test forms=22 bad=0 wrong_answers=0 | pwS.adversarial.test forms=22 bad=0 wrong_answers=0
+FORMS pwS3_40: pwS.hot.test forms=17 bad=0 wrong_answers=0 | pwS.typical.test forms=17 bad=0 wrong_answers=0 | pwS.adversarial.test forms=17 bad=0 wrong_answers=0
+FORMS pwS3_60: pwS.hot.test forms=16 bad=0 wrong_answers=0 | pwS.typical.test forms=16 bad=0 wrong_answers=0 | pwS.adversarial.test forms=16 bad=0 wrong_answers=0
+FORMS pwS3_70: pwS.hot.test forms=16 bad=0 wrong_answers=0 | pwS.typical.test forms=16 bad=0 wrong_answers=0 | pwS.adversarial.test forms=16 bad=0 wrong_answers=0
+FORMS logW20: logW.hot.test forms=38 bad=0 wrong_answers=0 | logW.typical.test forms=38 bad=0 wrong_answers=0 | logW.adversarial.test forms=38 bad=0 wrong_answers=0
+FORMS logW80: logW.hot.test forms=33 bad=0 wrong_answers=0 | logW.typical.test forms=33 bad=0 wrong_answers=0 | logW.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS logS10: logS.hot.test forms=38 bad=0 wrong_answers=0 | logS.typical.test forms=38 bad=0 wrong_answers=0 | logS.adversarial.test forms=38 bad=0 wrong_answers=0
+FORMS logS20: logS.hot.test forms=38 bad=0 wrong_answers=0 | logS.typical.test forms=38 bad=0 wrong_answers=0 | logS.adversarial.test forms=38 bad=0 wrong_answers=0
+FORMS logS40: logS.hot.test forms=33 bad=0 wrong_answers=0 | logS.typical.test forms=33 bad=0 wrong_answers=0 | logS.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS logS80: logS.hot.test forms=33 bad=0 wrong_answers=0 | logS.typical.test forms=33 bad=0 wrong_answers=0 | logS.adversarial.test forms=33 bad=0 wrong_answers=0
+FORMS PLANT words100: words.hot.test forms=33 bad=33 wrong_answers=0 | words.typical.test forms=33 bad=33 wrong_answers=0 | words.adversarial.test forms=33 bad=33 wrong_answers=33
+FORMS PLANT words200: words.hot.test forms=33 bad=33 wrong_answers=0 | words.typical.test forms=33 bad=33 wrong_answers=0 | words.adversarial.test forms=33 bad=33 wrong_answers=0
+FORMS PLANT nth10: nth.hot.test forms=33 bad=33 wrong_answers=0 | nth.typical.test forms=33 bad=33 wrong_answers=0 | nth.adversarial.test forms=33 bad=33 wrong_answers=0
+FORMS PLANT json3: json.hot.test forms=33 bad=33 wrong_answers=33 | json.typical.test forms=33 bad=33 wrong_answers=33 | json.adversarial.test forms=33 bad=33 wrong_answers=33
+FORMS PLANT json4: json.hot.test forms=33 bad=33 wrong_answers=33 | json.typical.test forms=33 bad=33 wrong_answers=33 | json.adversarial.test forms=33 bad=33 wrong_answers=33
+FORMS PLANT pwS3_20: pwS.hot.test forms=33 bad=33 wrong_answers=0 | pwS.typical.test forms=33 bad=33 wrong_answers=33 | pwS.adversarial.test forms=33 bad=33 wrong_answers=33
+RESULT: PASS
