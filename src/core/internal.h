@@ -5085,6 +5085,11 @@ struct Ctx {
     bool                 size_cap_refused;
     unsigned long long   size_cap_bytes;    /* what the artifact measured */
     unsigned long long   size_cap_limit;    /* what it exceeded */
+    /* K151 THE EARLY SIZE REFUSAL (`pcrec_size_floor`): the code-byte floor
+     * past which an attempt stops emitting, 0 on a compile that must run to
+     * its end, and whether this attempt stopped there. */
+    unsigned long long   size_floor_bound;
+    bool                 size_floor_refused;
 
     /* [K53-SELRETRY] WHICH RUNG OF THE OPTIONAL-CONTRIBUTOR DROP LADDER THIS
      * ATTEMPT IS (`SDR_*` below), and the retry's own INPUT in exactly
@@ -5562,6 +5567,15 @@ void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
  * `pos` is 0 (whole-pattern) at every site: an allocation failure is a property
  * of the pattern's total cost, not of a byte in it. */
 void pcrec_ctx_nomem(Ctx *cx) __attribute__((noreturn));
+
+/* K151 REFUSES EARLY when `code`, a LOWER BOUND on the bytes of code this
+ * attempt's artifact would hold, is already past the bound, so a pattern the
+ * emitted-code limit refuses never pays for the text it is refused for
+ * (docs/spec/limits.md §3.3.1). `code` must be PROVABLY no more than what the
+ * finished text would measure. An early refusal decides nothing a complete
+ * one would not: when any attempt was cut short and the compile then
+ * succeeds, `compile_driver` runs it again with every attempt complete. */
+void pcrec_size_floor(Ctx *cx, unsigned long long code);
 
 /* [CHECKERS] U2c-2 THE RECOVERY FRAME (docs/design/checkers/checkers.md §3.11, "The
  * ONE decline exit"; decisions.md D109 addendum, which quotes the owner's
@@ -7662,10 +7676,17 @@ int         pcrec_callgraph_ntargets(const struct CallGraph *cg);
 int         pcrec_callgraph_target(const struct CallGraph *cg, int i);
 const Ast  *pcrec_callgraph_body(const struct CallGraph *cg, int i);
 int         pcrec_callgraph_index(const struct CallGraph *cg, int target);
-/* Can region `i` reach region `j` through any chain of calls? TRANSITIVE, so
- * `reaches(i, i)` is exactly "target i is in a cycle" — §6.3's splice
- * eligibility question (wave G) and §4.4b's cycle test in one relation. */
-bool        pcrec_callgraph_reaches(const struct CallGraph *cg, int i, int j);
+/* Is target `i` in a cycle (§6.3's splice eligibility, §4.4b's cycle test)? */
+bool        pcrec_callgraph_cyclic(const struct CallGraph *cg, int i);
+/* Are distinct targets `i` and `j` in one cycle? They then reach the same
+ * set. One cycle's targets are consecutive in the order below. */
+bool        pcrec_callgraph_same_cycle(const struct CallGraph *cg, int i, int j);
+/* The k-th target in callees-first order (cycles in any order inside). */
+int         pcrec_callgraph_order(const struct CallGraph *cg, int k);
+/* Target `i`'s distinct direct callees, ascending, and their count. There is
+ * no "i reaches j" table (it was targets squared, K151): a reader that needs
+ * everything `i` reaches walks these rows from `i`. */
+const int  *pcrec_callgraph_callees(const struct CallGraph *cg, int i, int *n);
 /* [DD-14 wave G] Does every call site naming target `i` SPLICE (design §6.3)?
  * The per-node answer is `Ast.u.call.link`; this is the same fact addressed by
  * region index, which is what the emitter needs to decide whether to emit a

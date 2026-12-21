@@ -57,6 +57,7 @@
 #include <limits.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "core/internal.h"
@@ -409,6 +410,9 @@ typedef struct {
  * `Vm` now carries the per-region cost memo and `Vm` is defined first. The
  * struct's own definition and every comment on it are unmoved. */
 typedef struct Cost Cost;
+
+/* Groups `lo`..`hi`, a run of consecutive numbers in one region's body. */
+typedef struct { int lo, hi; } VmRun;
 
 typedef struct {
     Ctx      *cx;
@@ -800,19 +804,33 @@ typedef struct {
      * PCREC_MAX_VM_NODES) and take the C stack with it, and a hang is the one
      * failure a sabotage matrix cannot report. S-SR20 is the row. */
     int       splice_depth;
+    /* THE CLOSURE WALK's inputs and scratch (`vm_reach`): each target's own
+     * groups as runs `rgn_run[rgn_runoff[i] .. rgn_runoff[i+1])` of
+     * consecutive numbers, the queue of the last walk, and one stamp per
+     * target and per group. What a region reaches is walked when asked and
+     * never tabled: targets times slots is what K151 was. */
+    VmRun    *rgn_run;
+    int      *rgn_runoff;
+    int      *reach_q;    /* the last walk's targets, itself first */
+    int       reach_n;
+    int      *reach_grp;  /* its distinct groups */
+    int       reach_ng;
+    int      *seen_rgn, *seen_grp;
+    int       seen_now;
     /* |W| for a SPLICED call to target i — the CAPTURE half only (see
-     * `vm_splice`). Known BEFORE `vm_count_slots` runs, which is why it is a
-     * count and not a slot list: the indices need the family totals the
-     * counting pass produces, but the SIZE needs only the group set. */
-    const int *spl_nw;
-    bool     **rgn_grp;   /* rgn_grp[i][g]: region i can write group g */
+     * `vm_splice`) — or -1 until `vm_splice_nw` is first asked. Known BEFORE
+     * `vm_count_slots` runs, which is why it is a count and not a slot list:
+     * the indices need the family totals the counting pass produces, but the
+     * SIZE needs only the group set. */
+    int      *spl_nw;
     int       nsplice;       /* SLOT_SPLICE_SAVE<n> slots assigned so far */
     int       nsplice_total; /* SLOT_SPLICE_SAVE<n> slots overall, this
                                * artifact's eighth slot family */
     long long nsplicesite;   /* emitted SPLICE sites, counted as written */
     int      *rgn_lbl;    /* region i's ENTRY label id */
     int      *rgn_exit;   /* region i's EXIT label id (where RX_RETURN sits) */
-    int     **rgn_w;      /* W(i), ascending slot indices */
+    int     **rgn_w;      /* W(i), ascending slot indices; a spliced
+                           * target's is NULL until a site is emitted */
     int      *rgn_nw;     /* |W(i)| */
     Cost     *rgn_cost;   /* region i's own cost, memoised (§5.7) */
     /* class bitmap pool, deduplicated; `clsch[ci]` is class ci's `--tune`
@@ -841,6 +859,8 @@ typedef struct {
     int       nev, evcap;  /* events logged so far, and the log's current
                              * capacity */
 } Vm;
+
+static int vm_splice_nw(Vm *v, int i);
 
 /* Appends one event to the VM's listing stream — a label, goto, fail, push,
  * set, cut or note, with its two integer operands and the same `role` text
@@ -3022,7 +3042,7 @@ static PCREC_OWN_FRAME Cost vm_cost_call(Vm *v, const Ast *a)
     if (a->u.call.link != CALL_SPLICE) c.frames += 1;
     c.trail  += 2LL * a->u.call.nsave;
     c.trail  += 2LL * pcrec_call_deliver(a).n;
-    if (pcrec_callgraph_reaches(v->cg, idx, idx))
+    if (pcrec_callgraph_cyclic(v->cg, idx))
         c.unbounded = c.growable = true;
     return c;
 }
@@ -3454,8 +3474,7 @@ static void vm_count_slots(Vm *v, const Ast *a, long long repl,
      * `{0,4000}` replicates the body 4000 times, which is exactly what
      * `PCREC_MAX_VM_REPEAT_COPIES` and K22's product guard exist to bound.
      * Plus |W| of this site's own `SLOT_SPLICE_SAVE` block, whose SIZE is
-     * `spl_nw[idx]` — precomputed before this pass for the reason its field
-     * comment gives. Under-counting either half is K27's class in emitted
+     * `vm_splice_nw(idx)`, a count that needs no slot layout. Under-counting either half is K27's class in emitted
      * code, and `vm_splice` re-checks the block bound as it assigns. */
     case A_CALL: {
         if (a->u.call.link != CALL_SPLICE) return;
@@ -3465,7 +3484,11 @@ static void vm_count_slots(Vm *v, const Ast *a, long long repl,
             pcrec_ctx_fail(v->cx, 0, "internal error: subroutine call to group %d is "
                                "spliced but has no bound body",
                      a->u.call.target);
-        v->nsplice += v->spl_nw ? v->spl_nw[idx] : 0;
+        const int nw = vm_splice_nw(v, idx);
+        if (nw > INT_MAX / 2 - v->nsplice)   /* slot numbers are `int` */
+            pcrec_ctx_fail(v->cx, 0, "pattern too large: its inlined subroutine "
+                           "calls need more save slots than can be numbered");
+        v->nsplice += nw;
         if (++v->splice_depth > v->nregion)
             pcrec_ctx_fail(v->cx, 0, "internal error: a spliced subroutine call "
                                "nested more than %d deep, so the splice "
@@ -7935,42 +7958,111 @@ static void vm_walk_caps(Vm *v, const Ast *a,
     }
 }
 
-/* The `vm_walk_caps` callback that marks one visited group number as a member of a region's group set.
- *
- * [DD-14 wave G] THE REGION'S GROUP SET, collected BEFORE the slot layout
- * exists. `vm_w_cap_slots` below answers the same question in SLOT indices,
- * which need every family total the counting pass produces; a SPLICE has to
- * know the SIZE of its save block before that pass runs, and the size is a
- * function of the GROUP SET alone (two slots per group, plus one where the
- * group is marked). Same walk, same stopping rule, one level earlier. */
-static void vm_grp_set_cap(Vm *v, int n, void *u)
+/* A growable int list in the compile's arena. */
+typedef struct { int *v; int n, cap; } VmInts;
+
+/* Appends `x` to `l`. */
+static void vm_ints_push(Vm *v, VmInts *l, int x)
 {
-    bool *g = u;
-    if (n > 0 && n <= v->ngroups) g[n] = true;
+    if (l->n == l->cap) {
+        const int nc = l->cap ? 2 * l->cap : 16;
+        int *nv = pcrec_arena_alloc(&v->cx->arena, (size_t)nc * sizeof *nv);
+        if (l->n) memcpy(nv, l->v, (size_t)l->n * sizeof *nv);
+        l->v = nv;
+        l->cap = nc;
+    }
+    l->v[l->n++] = x;
 }
 
-/* The region's CAPTURE half, in SLOT indices: every group whose `A_CAP` lies
- * inside the region contributes its pair, and a MARKED group its pending slot
- * too. `nstate` travels in the closure because the walker's callback takes one
- * user pointer, and both it and the set are needed on every visit. */
-typedef struct { bool *w; int nstate; } VmWCaps;
-
-/* The `vm_walk_caps` callback that turns one visited group number into
- * save-set members: the group's capture pair, and its PENDING slot as well
- * when the group is marked. `u` is the `VmWCaps` closure above, carrying both
- * the set and the layout width because a walker callback gets one user
- * pointer. Every write is bounds-checked against `c->nstate`, so a group or
- * pending slot outside the layout is skipped rather than written past the
- * set. */
-static void vm_w_cap_slots(Vm *v, int g, void *u)
+/* qsort order of two ints. */
+static int vm_int_cmp(const void *a, const void *b)
 {
-    VmWCaps *c = u;
-    if (g > 0 && g <= v->ngroups) {
-        if (2 * g + 1 < c->nstate) { c->w[2 * g] = true; c->w[2 * g + 1] = true; }
-        if (vm_marked(v, g)) {
-            int ps = vm_slot_pend(v, g);
-            if (ps >= 0 && ps < c->nstate) c->w[ps] = true;
-        }
+    const int x = *(const int *)a, y = *(const int *)b;
+    return (x > y) - (x < y);
+}
+
+/* The runs being collected by `vm_own_group`. */
+typedef struct { VmRun *r; int n, cap; int from; } VmRuns;
+
+/* The `vm_walk_caps` callback that records one group number of a region's own
+ * body, extending the last run where it can: a body's groups are numbered
+ * together, so a region is one run however many groups it holds. */
+static void vm_own_group(Vm *v, int g, void *u)
+{
+    VmRuns *w = u;
+    if (g <= 0 || g > v->ngroups) return;
+    if (w->n > w->from) {
+        VmRun *t = &w->r[w->n - 1];
+        if (g == t->lo - 1) { t->lo = g; return; }
+        if (g == t->hi + 1) { t->hi = g; return; }
+        if (g >= t->lo && g <= t->hi) return;
+    }
+    if (w->n == w->cap) {
+        const int nc = w->cap ? 2 * w->cap : 16;
+        VmRun *nr = pcrec_arena_alloc(&v->cx->arena, (size_t)nc * sizeof *nr);
+        if (w->n) memcpy(nr, w->r, (size_t)w->n * sizeof *nr);
+        w->r = nr;
+        w->cap = nc;
+    }
+    w->r[w->n++] = (VmRun){ g, g };
+}
+
+/* THE CLOSURE WALK: every target region `i` reaches through calls, itself
+ * first, into `v->reach_q`, and every group any of them can write, each once,
+ * into `v->reach_grp`. Costs what it answers plus the edges it crosses. */
+static void vm_reach(Vm *v, int i)
+{
+    const int now = ++v->seen_now;
+    v->reach_n = v->reach_ng = 0;
+    v->reach_q[v->reach_n++] = i;
+    v->seen_rgn[i] = now;
+    for (int h = 0; h < v->reach_n; h++) {
+        const int j = v->reach_q[h];
+        for (int x = v->rgn_runoff[j]; x < v->rgn_runoff[j + 1]; x++)
+            for (int g = v->rgn_run[x].lo; g <= v->rgn_run[x].hi; g++) {
+                if (v->seen_grp[g] == now) continue;
+                v->seen_grp[g] = now;
+                v->reach_grp[v->reach_ng++] = g;
+            }
+        int nc;
+        const int *c = pcrec_callgraph_callees(v->cg, j, &nc);
+        for (int k = 0; k < nc; k++)
+            if (v->seen_rgn[c[k]] != now) {
+                v->seen_rgn[c[k]] = now;
+                v->reach_q[v->reach_n++] = c[k];
+            }
+    }
+}
+
+/* How many capture-half slots the last walk's groups are: a pair each, and a
+ * MARKED group's PENDING slot. */
+static int vm_reach_cap_slots(Vm *v)
+{
+    int n = 0;
+    for (int k = 0; k < v->reach_ng; k++)
+        n += 2 + (vm_marked(v, v->reach_grp[k]) ? 1 : 0);
+    return n;
+}
+
+/* |W| of a spliced call to target `i`: the size of its save block. */
+static int vm_splice_nw(Vm *v, int i)
+{
+    if (v->spl_nw[i] < 0) {
+        vm_reach(v, i);
+        v->spl_nw[i] = vm_reach_cap_slots(v);
+    }
+    return v->spl_nw[i];
+}
+
+/* Appends the last walk's CAPTURE half of W, in slot indices: each group's
+ * pair, and its pending slot when it is marked. */
+static void vm_w_caps(Vm *v, VmInts *w)
+{
+    for (int k = 0; k < v->reach_ng; k++) {
+        const int g = v->reach_grp[k];
+        vm_ints_push(v, w, 2 * g);
+        vm_ints_push(v, w, 2 * g + 1);
+        if (vm_marked(v, g)) vm_ints_push(v, w, vm_slot_pend(v, g));
     }
 }
 
@@ -8032,33 +8124,36 @@ static void vm_publish_saves(Vm *v, Ast *a, void *u)
                            "%d is not in the call graph",
                  a->u.call.target);
     a->u.call.save  = v->rgn_w[i];
-    a->u.call.nsave = v->rgn_nw[i];
+    a->u.call.nsave = v->rgn_emit[i] ? v->rgn_nw[i] : vm_splice_nw(v, i);
 }
 
-/* Marks slots `[lo, hi)` as members of the save set `w`, clipping to the
- * layout width `nstate`. Family bases are computed from totals, so an empty
- * or partly out-of-range span is legitimate and is skipped rather than
- * written. */
-static void vm_w_range(bool *w, int nstate, int lo, int hi)
+/* Appends slots `[lo, hi)` to the save set `w`; an empty range is legitimate. */
+static void vm_w_range(Vm *v, VmInts *w, int lo, int hi)
 {
-    for (int i = lo; i < hi; i++) if (i >= 0 && i < nstate) w[i] = true;
+    for (int i = lo; i < hi; i++) vm_ints_push(v, w, i);
 }
+
+/* Every restore line `vm_region` writes is at least this many bytes of code:
+ * `    X_SET(0, run->trail[run->resume_stack[run->call_top].trail_mark + 0]` and
+ * its tail. A LOWER bound, checked where the lines are written. */
+#define VM_RESTORE_MIN_CODE 64
 
 /* Builds each subroutine target's save set `W` -- every slot family a shared callee region can write and must therefore restore on return.
  *
  * [EP2-P3] THE `W` SAVE-SET BUILD, lifted out of `pcrec_emit_vm`.
  *
- * PRODUCES: `v->rgn_w[i]` / `v->rgn_nw[i]` per target, and — through
- * `vm_publish_saves` — `u.call.save`/`nsave` on every `A_CALL` node.
- * READS: `v->cg`, `v->rgn_emit`, `v->rgn_grp`, `v->spl_nw` (all from
- * `vm_plan_regions`), the layout width `nstate`, and the per-region counter
- * SNAPSHOTS.
+ * PRODUCES: `v->rgn_w[i]` / `v->rgn_nw[i]` per LINKED target, and — through
+ * `vm_publish_saves` — `u.call.nsave` on every `A_CALL` node and `save` on
+ * every linked one. A SPLICED target's list is built by `vm_splice_w` when
+ * its first site is emitted.
+ * READS: `v->cg`, `v->rgn_emit` and the closure walk (`vm_plan_regions`), the
+ * slot layout, and the per-region counter SNAPSHOTS.
  *
  * THE SNAPSHOTS ARE PARAMETERS AND HAVE TO BE (EP2 §3.2's correction to lens
  * 11's proposed signature): `before[i]`/`after[i]` are the counter ranges THIS
  * region's own `vm_count_slots` pass consumed, produced by the counting pass
  * INTERLEAVED between `vm_plan_regions` and this one. They are the only place
- * a region's own per-copy slot indices exist, so a `(Vm *, Ast *, int nstate)`
+ * a region's own per-copy slot indices exist, so a `(Vm *, Ast *)`
  * signature cannot express this pass — it would fail at compile time, not at
  * design time.
  *
@@ -8071,169 +8166,108 @@ static void vm_w_range(bool *w, int nstate, int lo, int hi)
  * way is forced by the layout: the CAPTURE slots by a walk (they are indexed
  * by GROUP NUMBER and are shared with the lexical occurrence), the other seven
  * families by the COUNTER RANGES above (they are per EMITTED COPY), and the
- * callees' sets by the graph's TRANSITIVE relation.
+ * callees' sets by walking everything the region reaches (`vm_reach`).
  *
- * THE UNION IS TAKEN FROM THE UNMODIFIED SETS. `reaches` is already
- * transitive, so `W(i) = base(i) | union of base(j) over reaches(i, j)` needs
- * one pass — but only if the right-hand side reads the ORIGINAL sets. OR-ing
- * in place would make the result depend on iteration order, which is the shape
- * of bug that shows up on one pattern in a corpus. */
-static void vm_build_region_saves(Vm *v, Ast *root, int nstate,
+ * COST: the lists ARE the emitted restores (`vm_region` writes one per
+ * member), so an artifact that fits the emitted-code limit has short ones.
+ * One that cannot fit is refused HERE, on the running sum, before the lists
+ * are built (K151: a chain of n mutually linked targets restores ~n * n
+ * slots). Targets in one cycle have one closure, so they share one list. */
+static void vm_build_region_saves(Vm *v, Ast *root,
                                   const VmSnap *before, const VmSnap *after)
 {
-    Ctx *cx = v->cx;
     const int nt = v->nregion;
-    bool **base = pcrec_arena_alloc(&cx->arena, (size_t)nt * sizeof *base);
-    for (int i = 0; i < nt; i++) {
-        base[i] = pcrec_arena_alloc(&cx->arena, (size_t)nstate * sizeof **base);
-        memset(base[i], 0, (size_t)nstate * sizeof **base);
-        VmWCaps wc = { base[i], nstate };
-        vm_walk_caps(v, pcrec_callgraph_body(v->cg, i),
-                     vm_w_cap_slots, &wc);
-        /* [DD-14 wave G] A SPLICED TARGET'S `W` IS THE CAPTURE HALF AND
-         * STOPS HERE. The seven per-copy families below are added from the
-         * REGION pass's counter ranges, and a spliced target had no region
-         * pass — its ranges are empty by construction. That is not merely
-         * an accounting consequence: `vm_splice`'s header derives that a
-         * splice's per-copy slots CANNOT need restoring, because two
-         * activations of one emitted splice site cannot nest, and §5.3b's
-         * two measured counterexamples (the lost match, the six false
-         * matches) are both about nested activations of ONE SHARED COPY. */
+    unsigned long long restores = 0;
+    for (int k = 0; k < nt; k++) {
+        const int i = pcrec_callgraph_order(v->cg, k);
         if (!v->rgn_emit[i]) continue;
-        vm_w_range(base[i], nstate,
-                   vm_slot_guard(v, before[i].guard),
-                   vm_slot_guard(v, after[i].guard));
-        vm_w_range(base[i], nstate,
-                   vm_slot_low(v, before[i].low),
-                   vm_slot_low(v, after[i].low));
-        vm_w_range(base[i], nstate,
-                   vm_slot_lblow(v, before[i].lblow),
-                   vm_slot_lblow(v, after[i].lblow));
-        vm_w_range(base[i], nstate,
-                   vm_slot_mark(v, before[i].mark),
-                   vm_slot_mark(v, after[i].mark));
-        vm_w_range(base[i], nstate,
-                   vm_slot_rev(v, before[i].rev, 0),
-                   vm_slot_rev(v, after[i].rev, 0));
-        vm_w_range(base[i], nstate,
-                   vm_slot_ctr(v, before[i].ctr),
-                   vm_slot_ctr(v, after[i].ctr));
-        vm_w_range(base[i], nstate,
-                   vm_slot_lookmark(v, before[i].lookmark),
-                   vm_slot_lookmark(v, after[i].lookmark));
-        vm_w_range(base[i], nstate,
-                   vm_slot_lookpos(v, before[i].lookpos),
-                   vm_slot_lookpos(v, after[i].lookpos));
-    }
-    for (int i = 0; i < nt; i++) {
-        bool *w = pcrec_arena_alloc(&cx->arena, (size_t)nstate * sizeof *w);
-        if (!v->rgn_emit[i]) {
-            /* [DD-14 wave G, FIX] A SPLICED TARGET'S `W` IS BUILT FROM THE
-             * TRANSITIVE GROUP SET AND NOT FROM THE UNION OF THE `base`
-             * SETS, and the two are NOT the same thing the moment a
-             * spliceable target REACHES A LINKED ONE.
-             *
-             * THE BUG THIS REPLACES, MEASURED: `base[i]` is narrowed to the
-             * capture half for a spliced `i` (the `continue` above), but
-             * `base[j]` for a reached LINKED `j` still carries that
-             * region's seven per-copy family RANGES — so the union handed
-             * `vm_splice` more slots than `spl_nw` reserved and the block
-             * overflowed. `(?:(a{2,5}(?1)?b)((?1)c)){0}(?2)` — a
-             * non-recursive helper calling a recursive rule, which is this
-             * module's own target shape — refused with "the splice save
-             * block overflowed (7 of 6 slots)" while `-fno-splice-calls`
-             * compiled it. FOUR such patterns were found and NONE of the
-             * wave's bars could see them: over 3,025 corpus patterns, 113
-             * artifacts have a SPLICED call and 37 have a LINKED one and
-             * **ZERO have both**, so `A == B`, the sabotage matrix and the
-             * specimen were structurally blind to the interaction.
-             *
-             * AND THE FIX IS DECIDED FROM THE SEMANTICS, NOT FROM WHICH
-             * NUMBER IS SMALLER. A spliced site must restore what its
-             * inlined body writes that is SHARED with the caller and that
-             * NOTHING ELSE restores. A reached LINKED target's per-copy
-             * slots are not that: the call to it is an `RX_CALL` into its
-             * shared region, and **that region's own `RX_RETURN` restores
-             * every slot in ITS `W`** before control comes back — so by the
-             * time the spliced body ends they are already back, and
-             * restoring them again would write a value that is already
-             * there. What is genuinely shared is the CAPTURE PAIRS and the
-             * `SLOT_GROUP<n>_PENDING` slots, which are indexed by GROUP
-             * NUMBER and are therefore the same cells the caller's own
-             * lexical occurrence writes. That is the capture half, and it
-             * is exactly what `spl_nw` counts.
-             *
-             * ONE MECHANISM, TWO RENDERINGS, AND THE TIMING FORCES THE
-             * SPLIT (src/gen/NOTES.md's standing hazard, and `W`'s own
-             * header makes the same point about slot indices): `rgn_grp[i]`
-             * — the transitive group set — is computed ONCE, before the
-             * layout exists. `spl_nw[i]` is its COUNT, which is all the
-             * pre-pass can use because slot INDICES do not exist yet;
-             * `rgn_w[i]` here is its INDICES. The assertion below is what
-             * makes "one mechanism" checkable rather than claimed. */
-            memset(w, 0, (size_t)nstate * sizeof *w);
-        /* `wg`, not `g`: this loop lived in `pcrec_emit_vm`, where
-         * `GenNames g` was in scope and `-Wshadow` under `make strict`
-         * caught the collision. The name is kept on the move (EP2-P3) so
-         * the text is byte-identical to what came out of there. */
-            for (int wg = 1; wg <= v->ngroups; wg++) {
-                if (!v->rgn_grp[i][wg]) continue;
-                if (2 * wg + 1 < nstate) {
-                    w[2 * wg] = true; w[2 * wg + 1] = true;
-                }
-                if (vm_marked(v, wg)) {
-                    int ps = vm_slot_pend(v, wg);
-                    if (ps >= 0 && ps < nstate) w[ps] = true;
-                }
-            }
+        const int prev = k ? pcrec_callgraph_order(v->cg, k - 1) : i;
+        if (prev != i && pcrec_callgraph_same_cycle(v->cg, prev, i)) {
+            v->rgn_w[i]  = v->rgn_w[prev];
+            v->rgn_nw[i] = v->rgn_nw[prev];
         } else {
-        memcpy(w, base[i], (size_t)nstate * sizeof *w);
-        for (int j = 0; j < nt; j++) {
-            if (j == i || !pcrec_callgraph_reaches(v->cg, i, j)) continue;
-            for (int k = 0; k < nstate; k++) if (base[j][k]) w[k] = true;
+            VmInts w = { NULL, 0, 0 };
+            vm_reach(v, i);
+            vm_w_caps(v, &w);
+            /* The seven per-copy families, from every LINKED region the walk
+             * met. A SPLICED target had no region pass, so its ranges are
+             * empty by construction; `vm_splice`'s header derives that a
+             * splice's per-copy slots CANNOT need restoring, because two
+             * activations of one emitted splice site cannot nest, and
+             * §5.3b's two measured counterexamples (the lost match, the six
+             * false matches) are both about nested activations of ONE SHARED
+             * COPY. */
+            for (int h = 0; h < v->reach_n; h++) {
+                const int j = v->reach_q[h];
+                vm_w_range(v, &w, vm_slot_guard(v, before[j].guard),
+                                  vm_slot_guard(v, after[j].guard));
+                vm_w_range(v, &w, vm_slot_low(v, before[j].low),
+                                  vm_slot_low(v, after[j].low));
+                vm_w_range(v, &w, vm_slot_lblow(v, before[j].lblow),
+                                  vm_slot_lblow(v, after[j].lblow));
+                vm_w_range(v, &w, vm_slot_mark(v, before[j].mark),
+                                  vm_slot_mark(v, after[j].mark));
+                vm_w_range(v, &w, vm_slot_rev(v, before[j].rev, 0),
+                                  vm_slot_rev(v, after[j].rev, 0));
+                vm_w_range(v, &w, vm_slot_ctr(v, before[j].ctr),
+                                  vm_slot_ctr(v, after[j].ctr));
+                vm_w_range(v, &w, vm_slot_lookmark(v, before[j].lookmark),
+                                  vm_slot_lookmark(v, after[j].lookmark));
+                vm_w_range(v, &w, vm_slot_lookpos(v, before[j].lookpos),
+                                  vm_slot_lookpos(v, after[j].lookpos));
+            }
+            /* ASCENDING, and no member twice: groups are walked once and
+             * every other family's ranges are disjoint per region. SLOTS 0
+             * AND 1 ARE NEVER MEMBERS (§3.4(b)'s `\K` measurement): groups
+             * start at 1 and no family's base reaches below
+             * `2 * (ngroups + 1)`. */
+            qsort(w.v, (size_t)w.n, sizeof *w.v, vm_int_cmp);
+            v->rgn_w[i]  = w.v;
+            v->rgn_nw[i] = w.n;
         }
-        }
-        /* SLOTS 0 AND 1 ARE NEVER MEMBERS (§3.4(b)'s `\K` measurement).
-         * Nothing above can put them there — the capture walk starts at
-         * group 1 and no family's base reaches below `2*(ngroups+1)` — so
-         * this is an ASSERTION written as a filter, and the filter is what
-         * makes it one line rather than a paragraph nobody checks. */
-        int n = 0;
-        for (int k = 2; k < nstate; k++) if (w[k]) n++;
-        int *lst = pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1) * sizeof *lst);
-        int q = 0;
-        for (int k = 2; k < nstate; k++) if (w[k]) lst[q++] = k;
-        v->rgn_w[i]  = lst;
-        v->rgn_nw[i] = n;
-        /* THE TWO RENDERINGS MUST AGREE, AND THIS IS THE LINE THAT SAYS SO
-         * — BUT IT IS A SAME-SOURCE CHECK AND MUST NOT BE READ AS ANYTHING
-         * MORE. Both sides count `rgn_grp[i]` through `vm_marked`:
-         * `spl_nw[i]` did it in the pre-pass, this does it again over the
-         * layout. So it catches a set that MOVED between the two readings
-         * — a group added to the transitive closure, a `pend_of` entry that
-         * appeared — and it CANNOT catch a set that is WRONG, because a
-         * wrong set is wrong identically on both sides.
-         *
-         * THAT IS THE DEFENCE RATHER THAN A GAP: the whole point of the fix
-         * this assertion belongs to is that there is ONE set instead of
-         * two, and what makes the set itself right is argued at
-         * `vm_splice`'s header (a splice restores only what is SHARED with
-         * the caller; a reached LINKED target's per-copy slots are restored
-         * by that region's own `RX_RETURN`) and MEASURED by
-         * `tests/recursion/bothlinkage.rxt` against libpcre2 — an
-         * independent oracle, which is where evidence about correctness
-         * comes from. This line's job is narrower and worth having anyway:
-         * before it, a disagreement announced itself as a save-block
-         * overflow at emission, three passes later, with nothing pointing
-         * at the cause. */
-        if (!v->rgn_emit[i] && v->spl_nw && n != v->spl_nw[i])
-            pcrec_ctx_fail(cx, 0, "internal error: the spliced callee for group "
+        /* K151: every linked region is emitted once and writes one restore
+         * per member (`vm_region`, which holds the line to this minimum). */
+        restores += (unsigned long long)v->rgn_nw[i];
+        pcrec_size_floor(v->cx, restores * VM_RESTORE_MIN_CODE);
+    }
+    vm_walk_calls(v, root, vm_publish_saves, NULL);
+}
+
+/* W of a SPLICED target `i` in slot indices, built when its first site is
+ * emitted.
+ *
+ * [DD-14 wave G, FIX] IT IS THE TRANSITIVE GROUP SET AND NOTHING MORE, and
+ * that is not the union of what the regions it reaches save. A spliced site
+ * must restore what its inlined body writes that is SHARED with the caller
+ * and that NOTHING ELSE restores. A reached LINKED target's per-copy slots
+ * are not that: its own `RX_RETURN` restores every slot in ITS `W` before
+ * control comes back. What is shared is the CAPTURE PAIRS and the
+ * `SLOT_GROUP<n>_PENDING` slots, which are indexed by GROUP NUMBER and are
+ * therefore the cells the caller's own lexical occurrence writes. Adding the
+ * linked families was a measured bug: `(?:(a{2,5}(?1)?b)((?1)c)){0}(?2)`
+ * refused with "the splice save block overflowed (7 of 6 slots)"
+ * (tests/recursion/bothlinkage.rxt holds the interaction).
+ *
+ * `spl_nw[i]` is this set's COUNT, taken before the layout existed; the
+ * check below catches a set that moved between the two readings. It cannot
+ * catch a set that is WRONG (both sides read one walk): the oracle rows of
+ * bothlinkage.rxt do that. */
+static const int *vm_splice_w(Vm *v, int i)
+{
+    if (!v->rgn_w[i]) {
+        VmInts w = { NULL, 0, 0 };
+        vm_reach(v, i);
+        vm_w_caps(v, &w);
+        if (w.n) qsort(w.v, (size_t)w.n, sizeof *w.v, vm_int_cmp);
+        if (w.n != v->spl_nw[i])
+            pcrec_ctx_fail(v->cx, 0, "internal error: the spliced callee for group "
                             "%d reserved %d save slots and needs %d -- the "
                             "pre-pass and the W build disagree about its "
                             "transitive group set",
-                     pcrec_callgraph_target(v->cg, i), v->spl_nw[i], n);
+                     pcrec_callgraph_target(v->cg, i), v->spl_nw[i], w.n);
+        v->rgn_w[i] = w.v;
     }
-    vm_walk_calls(v, root, vm_publish_saves, NULL);
+    return v->rgn_w[i];
 }
 
 /* Memoises each subroutine target's own match Cost, so a caller never has to walk a callee to cost a call.
@@ -8246,45 +8280,20 @@ static void vm_build_region_saves(Vm *v, Ast *root, int nstate,
  * READS: `v->cg`, `v->nregion`, and — through `vm_cost` — everything the
  * layout and the call graph's `nonnullable` have already settled.
  * THE INVARIANT A CALLER MUST NOT BREAK: `vm_plan_regions` runs first (this
- * reads nothing of `rgn_grp` directly, but `vm_cost`'s call arm charges
+ * reads nothing of the closure walk directly, but `vm_cost`'s call arm charges
  * `2 * |W|` of trail, so `vm_build_region_saves` must have published `W`).
  *
- * A CYCLIC TARGET IS `unbounded` AND SETTLED FIRST, which is what makes the
- * rest a finite DAG evaluation: a recursion's depth is data-dependent by
+ * A CYCLIC TARGET IS `unbounded`: a recursion's depth is data-dependent by
  * nature, so P12's honest-ceiling machinery is reused rather than a number
- * invented. Everything else is evaluated once its whole reachable set is
- * settled, and `nt` rounds suffice because each round settles at least one
- * more target. */
+ * invented. Everything else is a finite DAG evaluation, one pass in the call
+ * graph's callees-first order. */
 static void vm_memo_region_costs(Vm *v)
 {
-    Ctx *cx = v->cx;
-    const int nt = v->nregion;
-
-    for (int i = 0; i < nt; i++)
-        if (pcrec_callgraph_reaches(v->cg, i, i)) {
-            Cost u = { 0, 0, 0, 0, true, true };
-            v->rgn_cost[i] = u;
-        }
-    bool *done = pcrec_arena_alloc(&cx->arena, (size_t)nt * sizeof *done);
-    for (int i = 0; i < nt; i++)
-        done[i] = pcrec_callgraph_reaches(v->cg, i, i);
-    for (int round = 0; round <= nt; round++) {
-        bool changed = false, all = true;
-        for (int i = 0; i < nt; i++) {
-            if (done[i]) continue;
-            bool ready = true;
-            for (int j = 0; j < nt; j++)
-                if (j != i && pcrec_callgraph_reaches(v->cg, i, j)
-                           && !done[j]) ready = false;
-            if (!ready) { all = false; continue; }
-            v->rgn_cost[i] = vm_cost(v, pcrec_callgraph_body(v->cg, i), false);
-            done[i] = true;
-            changed = true;
-        }
-        if (all) break;
-        if (!changed)
-            pcrec_ctx_fail(cx, 0, "internal error: the subroutine cost "
-                            "memo did not settle");
+    for (int k = 0; k < v->nregion; k++) {
+        const int i = pcrec_callgraph_order(v->cg, k);
+        v->rgn_cost[i] = pcrec_callgraph_cyclic(v->cg, i)
+            ? (Cost){ 0, 0, 0, 0, true, true }
+            : vm_cost(v, pcrec_callgraph_body(v->cg, i), false);
     }
 }
 
@@ -8426,13 +8435,14 @@ static VmCaps vm_plan_capacities(Vm *v, const Ast *root)
     return c;
 }
 
-/* Decides, for every subroutine target, whether it still needs a shared emitted region and what its transitive group set is.
+/* Decides, for every subroutine target, whether it still needs a shared emitted region, and readies the walk that answers what it reaches.
  *
  * [EP2-P2] THE REGION PLAN, lifted out of `pcrec_emit_vm` verbatim: which
- * targets still need a shared region, and what each one's transitive GROUP
- * set is.
+ * targets still need a shared region, and each one's OWN groups, from which
+ * the closure walk (`vm_reach`) answers its transitive set when asked.
  *
- * PRODUCES: `v->rgn_emit`, `v->has_linked_calls`, `v->rgn_grp`, `v->spl_nw`.
+ * PRODUCES: `v->rgn_emit`, `v->has_linked_calls`, `v->rgn_run`/`rgn_runoff`
+ * and the walk's scratch, `v->spl_nw` (unasked).
  * READS: `v->cg`, `v->nregion`, `v->ngroups`, and `v->pend_of` through
  * `vm_marked`.
  * THE INVARIANT A CALLER MUST NOT BREAK: it runs BEFORE a slot is counted.
@@ -8445,12 +8455,7 @@ static VmCaps vm_plan_capacities(Vm *v, const Ast *root)
  * no exit label, no `RX_RETURN`, no second `goto *` and — the part that
  * matters for the size claim — none of its slot instances. §6.3 makes the
  * linkage a per-TARGET decision, so this is one flag per target and not a
- * survey of sites.
- *
- * THE UNION IS TAKEN FROM THE UNMODIFIED SETS, for `W`'s own reason in
- * `vm_build_region_saves`: `reaches` is already transitive, so one pass
- * suffices — but only if the right-hand side reads the ORIGINAL sets. OR-ing
- * in place would make the answer depend on iteration order. */
+ * survey of sites. */
 static void vm_plan_regions(Vm *v)
 {
     Ctx *cx = v->cx;
@@ -8463,30 +8468,21 @@ static void vm_plan_regions(Vm *v)
         if (v->rgn_emit[i]) v->has_linked_calls = true;
     }
 
-    const int ng = v->ngroups + 1;
-    bool **base = pcrec_arena_alloc(&cx->arena, (size_t)nt * sizeof *base);
+    const size_t zt = (size_t)nt, zg = (size_t)v->ngroups + 1;
+    v->rgn_runoff = pcrec_arena_alloc(&cx->arena, (zt + 1) * sizeof *v->rgn_runoff);
+    v->reach_q    = pcrec_arena_alloc(&cx->arena, zt * sizeof *v->reach_q);
+    v->seen_rgn   = pcrec_arena_alloc(&cx->arena, zt * sizeof *v->seen_rgn);
+    v->reach_grp  = pcrec_arena_alloc(&cx->arena, zg * sizeof *v->reach_grp);
+    v->seen_grp   = pcrec_arena_alloc(&cx->arena, zg * sizeof *v->seen_grp);
+    v->spl_nw     = pcrec_arena_alloc(&cx->arena, zt * sizeof *v->spl_nw);
+    VmRuns own = { NULL, 0, 0, 0 };
     for (int i = 0; i < nt; i++) {
-        base[i] = pcrec_arena_alloc(&cx->arena, (size_t)ng * sizeof **base);
-        memset(base[i], 0, (size_t)ng * sizeof **base);
-        vm_walk_caps(v, pcrec_callgraph_body(v->cg, i), vm_grp_set_cap,
-                     base[i]);
+        v->spl_nw[i] = -1;
+        v->rgn_runoff[i] = own.from = own.n;
+        vm_walk_caps(v, pcrec_callgraph_body(v->cg, i), vm_own_group, &own);
     }
-    bool **grp = pcrec_arena_alloc(&cx->arena, (size_t)nt * sizeof *grp);
-    int *snw = pcrec_arena_alloc(&cx->arena, (size_t)nt * sizeof *snw);
-    for (int i = 0; i < nt; i++) {
-        grp[i] = pcrec_arena_alloc(&cx->arena, (size_t)ng * sizeof **grp);
-        memcpy(grp[i], base[i], (size_t)ng * sizeof **grp);
-        for (int j = 0; j < nt; j++) {
-            if (j == i || !pcrec_callgraph_reaches(v->cg, i, j)) continue;
-            for (int q = 0; q < ng; q++) if (base[j][q]) grp[i][q] = true;
-        }
-        int n = 0;
-        for (int q = 1; q < ng; q++)
-            if (grp[i][q]) n += 2 + (vm_marked(v, q) ? 1 : 0);
-        snw[i] = n;
-    }
-    v->rgn_grp = grp;
-    v->spl_nw  = snw;
+    v->rgn_runoff[nt] = own.n;
+    v->rgn_run = own.r;
 }
 
 /* Emits a subroutine CALL site: a resume frame carrying the return label, plus trailed self-writes parking the caller's save-set values.
@@ -8652,6 +8648,7 @@ static void vm_splice(Vm *v, int entry, const Ast *a, int next)
                            "spliced but has no bound body", a->u.call.target);
 
     const int base = v->nsplice;
+    const int *save = vm_splice_w(v, idx);
     v->nsplice += a->u.call.nsave;
     if (v->nsplice > v->nsplice_total)
         /* K27's class, and the one this family can produce: the pre-pass and
@@ -8669,7 +8666,7 @@ static void vm_splice(Vm *v, int entry, const Ast *a, int next)
                      ? "splice the WHOLE PATTERN inline (anchors included)"
                      : "splice a capture group's pattern inline");
     for (int j = 0; j < a->u.call.nsave; j++) {
-        vm_set(v, vm_slot_splice(v, base + j), vm_slot_ref(v, a->u.call.save[j]),
+        vm_set(v, vm_slot_splice(v, base + j), vm_slot_ref(v, save[j]),
                "park this site's caller value (a trailed write into this "
                "splice's own save slot)");
     }
@@ -8743,7 +8740,7 @@ static void vm_splice(Vm *v, int entry, const Ast *a, int next)
          * re-establishes the callee's own values — §3.2 MEASURED the call
          * BACKTRACKABLE on 10.46 and §3.1's per-level cells show that is the
          * observable semantics. */
-        vm_set(v, a->u.call.save[j], val,
+        vm_set(v, save[j], val,
                "restore the caller's value, itself TRAILED so a retreat into "
                "this splice re-establishes the callee's own");
     }
@@ -8798,11 +8795,17 @@ static void vm_region(Vm *v, int i)
     vm_lbl(v, v->rgn_exit[i],
            vm_rolef(v, "the callee region for %s returns",
                     g == 0 ? "the whole pattern" : "a capture group"));
+    const size_t floor0 = pcrec_vm_b_code_floor(v->sb);
     for (int j = 0; j < v->rgn_nw[i]; j++) {
         vm_restore(v, v->rgn_w[i][j], j,
                    "restore the caller's value, itself TRAILED so a retreat into "
                    "this callee re-establishes the callee's own");
     }
+    if (pcrec_vm_b_code_floor(v->sb) - floor0 <
+        (size_t)v->rgn_nw[i] * VM_RESTORE_MIN_CODE)
+        pcrec_ctx_fail(v->cx, 0, "internal error: a region's restore line is under "
+                       "%d bytes, the minimum its early size refusal counts",
+                       VM_RESTORE_MIN_CODE);
     /* [K134] The return jumps back to a label of the CALLER's, which is not a
      * `vm_goto`: a chain of returns writes the restores above once per level
      * and passes no backward goto, so the return carries its own checkpoint. */
@@ -10942,6 +10945,9 @@ static void vm_plan(Vm *v, Ast *root, VmPlan *pl)
      * different licences (a proof, or the user writing the cut). */
     const int nmark_total = v->nmark;
     const int nctr_total  = v->nctr;    /* [ENG-BREP] counter loops, 1 slot each */
+    /* K151: said now as well as from the emitted program below, so an attempt
+     * refused mid-program still tells the driver the unroll ladder applies. */
+    if (nctr_total > 0) job->vm_rungs |= vm_rung_bit[VM_RUNG_COUNTER];
     const int nrev_total  = v->nrev;    /* [ENG-BREP] revdet loops, 3 slots each */
     /* [M6.6.2] the lookaround's two families — at most two per assertion and
      * sometimes one, decided per shape by `vm_look_needs_mark`/`_pos`, which
@@ -10984,16 +10990,9 @@ static void vm_plan(Vm *v, Ast *root, VmPlan *pl)
      * other seven families by the COUNTER RANGES this region's own
      * `vm_count_slots` pass consumed (they are per EMITTED COPY, so the ranges
      * are the only place the region's own indices exist), and the callees'
-     * sets by the graph's TRANSITIVE relation.
-     *
-     * THE UNION IS TAKEN FROM THE UNMODIFIED SETS. `reaches` is already
-     * transitive, so `W(i) = base(i) | union of base(j) over reaches(i, j)`
-     * needs one pass — but only if the right-hand side reads the ORIGINAL
-     * sets. OR-ing in place would make the result depend on iteration order,
-     * which is the shape of bug that shows up on one pattern in a corpus. */
+     * sets by the closure walk. */
     if (v->has_calls) {
-        vm_build_region_saves(v, root, nstate,
-                              snap_before, snap_after);
+        vm_build_region_saves(v, root, snap_before, snap_after);
         vm_memo_region_costs(v);
     }
 

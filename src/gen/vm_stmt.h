@@ -243,6 +243,10 @@ typedef struct VmBody VmBody;
  * spellings and the --trace axis. */
 VmBody *pcrec_vm_stmt_open(Ctx *cx, const char *p, const char *up, bool tracing);
 
+/* The bytes of FINISHED CODE built so far: a lower bound on the code the
+ * artifact will hold, summed over the kinds whose text nothing rewrites. */
+size_t  pcrec_vm_b_code_floor(const VmBody *sb);
+
 /* ---- fragments ---------------------------------------------------------- */
 VmFrag  pcrec_vm_frag(void);
 void    pcrec_vm_frag_text(VmBody *sb, VmFrag *f, const char *text);

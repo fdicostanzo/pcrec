@@ -90,32 +90,39 @@
  *     standing hazard for exactly this family.
  *
  * What this file DOES own is the GRAPH `W`'s fixpoint iterates over, and
- * it exports it (`pcrec_callgraph_ntargets`, `_target`, `_body`, `_reaches`
+ * it exports it (`pcrec_callgraph_ntargets`, `_target`, `_body`, `_callees`
  * and friends, core/internal.h) rather than letting the emitter re-derive
  * "which groups are called and what does each one reach" — that half
  * genuinely is one mechanism with three consumers. It also owns the group
  * table (`pcrec_group_table`, `_root`, `_count`), read by the lookbehind
  * judging walk and the lookbehind width entries (src/opt/mrl.c). */
 
+#include <stdlib.h>
 #include <string.h>
 
 #include "core/internal.h"
 
 /* Every distinct group number some `A_CALL` in this tree names, ascending, and
- * for each of them the region root and the transitive set of targets its
- * region can reach. `0` is a legal member and means THE ROOT (design §2.4:
+ * for each of them the region root, the targets its body calls and their
+ * condensation. `0` is a legal member and means THE ROOT (design §2.4:
  * `(?R)` re-runs the whole pattern, ANCHORS INCLUDED). */
 struct CallGraph {
     int          ntarget;
     int         *target;      /* ascending, may begin with 0 */
     const Ast  **body;        /* body[i] is target[i]'s region root */
-    unsigned char *reach;     /* reach[i*ntarget + j]: region i can reach j */
-    /* [DD-14 wave G] THE EDGE MULTIPLICITY, which `reach` deliberately loses.
-     * `site[i*ntarget + j]` is how many `A_CALL` nodes lie DIRECTLY in region
-     * i's body naming target j — not transitive, not saturated. §6.3's size
-     * budget is about COPIES, and a region that calls one callee four times
-     * costs four expansions where `reach` says only "yes". */
-    int         *site;
+    /* THE DIRECT EDGES, as rows: `edst[eoff[i] .. eoff[i+1])` are the targets
+     * region i's body names, ascending, and `emul[]` beside each is how many
+     * `A_CALL` nodes name it there (§6.3's size budget is about COPIES, and a
+     * region that calls one callee four times costs four expansions). Rows and
+     * not a targets-squared matrix: nothing bounds the target count, and a
+     * chain of n calls has n edges (K151, K164). */
+    int         *eoff, *edst, *emul;
+    /* THE CONDENSATION: every target index component by component, CALLEES
+     * FIRST (Tarjan's order), and `cyc[i]`: is target i in a cycle. Whatever
+     * needs a callee settled before its caller walks `order[]` once. */
+    int         *order;
+    int         *comp;        /* i's component */
+    bool        *cyc;
     /* [DD-14 wave G] `splice[i]`: may every call site naming target i be
      * emitted INLINE (design §6.3)? The decision is PER TARGET rather than
      * per site, which is a choice and not a forced one — see `cg_eligibility`.
@@ -198,8 +205,9 @@ static void cg_roots(void *ud, const Ast *a)
 /* Pass 3, per region: which targets does THIS subtree call. */
 typedef struct {
     const struct CallGraph *cg;
-    unsigned char *row;
-    int           *cnt;
+    int  *cnt;      /* [ntarget]: calls naming each target */
+    int  *seen;     /* the targets with a nonzero `cnt`, or NULL: not wanted */
+    int   nseen;
 } CgEdges;
 
 /* Index of target `t` in `cg->target[]`, or -1: one read of the group ->
@@ -216,7 +224,9 @@ static void cg_edges(void *ud, const Ast *a)
     CgEdges *e = ud;
     if (a->k != A_CALL) return;
     int i = cg_index(e->cg, a->u.call.target);
-    if (i >= 0) { e->row[i] = 1; e->cnt[i]++; }
+    if (i < 0) return;
+    if (e->seen && !e->cnt[i]) e->seen[e->nseen++] = i;
+    e->cnt[i]++;
 }
 
 /* [DD-14 wave G] AST NODES IN A REGION, for §6.3's size budget. Counts what
@@ -337,6 +347,8 @@ struct CgLoop {
     Ctx        *cx;
     int         nrow;
     const int  *eoff, *edst;    /* CSR edges, row -> row */
+    const int  *comp, *coff;    /* the condensation (`cg_condense`) */
+    int         ncomp;
     bool        saturate;       /* the followed column: no in-component rounds */
     /* Evaluates row r from the rows its recurrence reads; returns true when
      * its value DESCENDED (a change). */
@@ -348,16 +360,15 @@ struct CgLoop {
     void       *ud;
 };
 
-/* TARJAN'S STRONGLY CONNECTED COMPONENTS over `l`'s rows, ITERATIVE on an
+/* TARJAN'S STRONGLY CONNECTED COMPONENTS over the row graph `eoff`/`edst`, ITERATIVE on an
  * explicit stack (the row graph's paths are as long as the pattern's group
  * count, which nothing bounds, §6.2.1). Fills `comp[]` with the rows
  * component by component and `coff[0..ncomp]` with each component's start,
  * in the order Tarjan emits them: REVERSE topological, callees first.
  * Returns the component count. O(rows + edges). */
-static int cg_tarjan(const CgLoop *l, int *comp, int *coff)
+static int cg_tarjan(Ctx *cx, int n, const int *eoff, const int *edst,
+                     int *comp, int *coff)
 {
-    Ctx *cx = l->cx;
-    const int n = l->nrow;
     const size_t nz = (size_t)n + 1;
     int *index = pcrec_arena_alloc(&cx->arena, nz * sizeof *index);
     int *low   = pcrec_arena_alloc(&cx->arena, nz * sizeof *low);
@@ -371,17 +382,17 @@ static int cg_tarjan(const CgLoop *l, int *comp, int *coff)
     for (int s0 = 0; s0 < n; s0++) {
         if (index[s0] >= 0) continue;
         int fp = 0;
-        fv[fp] = s0; fe[fp] = l->eoff[s0]; fp++;
+        fv[fp] = s0; fe[fp] = eoff[s0]; fp++;
         index[s0] = low[s0] = next++;
         stk[sp++] = s0; on[s0] = 1;
         while (fp > 0) {
             const int v = fv[fp - 1];
-            if (fe[fp - 1] < l->eoff[v + 1]) {
-                const int w = l->edst[fe[fp - 1]++];
+            if (fe[fp - 1] < eoff[v + 1]) {
+                const int w = edst[fe[fp - 1]++];
                 if (index[w] < 0) {
                     index[w] = low[w] = next++;
                     stk[sp++] = w; on[w] = 1;
-                    fv[fp] = w; fe[fp] = l->eoff[w]; fp++;
+                    fv[fp] = w; fe[fp] = eoff[w]; fp++;
                 } else if (on[w] && index[w] < low[v]) {
                     low[v] = index[w];
                 }
@@ -414,6 +425,17 @@ static bool cg_self_edge(const CgLoop *l, int r)
     return false;
 }
 
+/* Fills `l`'s condensation from its edges. */
+static void cg_condense(CgLoop *l)
+{
+    const size_t nz = (size_t)l->nrow + 1;
+    int *comp = pcrec_arena_alloc(&l->cx->arena, nz * sizeof *comp);
+    int *coff = pcrec_arena_alloc(&l->cx->arena, (nz + 1) * sizeof *coff);
+    l->ncomp = cg_tarjan(l->cx, l->nrow, l->eoff, l->edst, comp, coff);
+    l->comp = comp;
+    l->coff = coff;
+}
+
 /* THE ONE LOOP: fills `l`'s column component by component in reverse
  * topological order — a trivial component evaluated once, a nontrivial one
  * saturated (the followed column) or iterated Gauss-Seidel to its first
@@ -422,11 +444,8 @@ static bool cg_self_edge(const CgLoop *l, int r)
 static void cg_loop(CgLoop *l)
 {
     Ctx *cx = l->cx;
-    const size_t nz = (size_t)l->nrow + 1;
-    int *comp = pcrec_arena_alloc(&cx->arena, nz * sizeof *comp);
-    int *coff = pcrec_arena_alloc(&cx->arena, (nz + 1) * sizeof *coff);
-    const int ncomp = cg_tarjan(l, comp, coff);
-    for (int c = 0; c < ncomp; c++) {
+    const int *comp = l->comp, *coff = l->coff;
+    for (int c = 0; c < l->ncomp; c++) {
         const int b = coff[c], e = coff[c + 1], size = e - b;
         if (size == 1 && !cg_self_edge(l, comp[b])) {
             l->top(l, comp[b]);
@@ -679,8 +698,10 @@ static void cg_follow(Ctx *cx, PcrecGroupTab *tab, Ast *root)
     for (int r = 0; r < nrow; r++) tab->row[grp[r]] = 1;
 
     CgFollow f = { tab, grp, root };
-    CgLoop l = { cx, nrow, eoff, ed.v, true, cg_follow_eval, cg_follow_top,
-                 "lookbehind-width", &f };
+    CgLoop l = { .cx = cx, .nrow = nrow, .eoff = eoff, .edst = ed.v,
+                 .saturate = true, .eval = cg_follow_eval, .top = cg_follow_top,
+                 .what = "lookbehind-width", .ud = &f };
+    cg_condense(&l);
     cg_loop(&l);
 }
 
@@ -704,7 +725,7 @@ static void cg_follow(Ctx *cx, PcrecGroupTab *tab, Ast *root)
  * CONDITION 1: NOT IN A CYCLE, AND IT IS ONE ARRAY LOOKUP
  * ================================================================
  *
- * `reaches(i, i)` over the transitive closure two functions up. A recursive
+ * `cyc[i]`, read off the condensation (`cg_condense`). A recursive
  * callee has no finite inlining, so a spliced one is an infinite emitter —
  * which is why `Ast.u.call.link`'s arena zero (`CALL_SPLICE`) is the WRONG
  * default and `cg_bind` sets `CALL_LINKAGE` on every node before this runs.
@@ -727,7 +748,7 @@ static void cg_follow(Ctx *cx, PcrecGroupTab *tab, Ast *root)
  *
  *     exp(i) = nodes(body[i])
  *            + SUM over targets j != i of  site[i][j] * (splice(j) ? exp(j) - 1 : 0)
- *     splice(i) = !reaches(i, i) && exp(i) <= PCREC_MAX_SPLICE_NODES
+ *     splice(i) = !cyc[i] && exp(i) <= PCREC_MAX_SPLICE_NODES
  *
  * `- 1` because the `A_CALL` node the expansion replaces is itself counted in
  * `nodes(body[i])`. The recurrence is WELL FOUNDED on the acyclic part: every
@@ -815,13 +836,24 @@ static void cg_publish_link(void *ud, const Ast *a)
  * above those two functions for the redundant-guard proof this merge
  * relies on. */
 
+/* One spliceable target's share of the total budget, and the order the budget
+ * drops them in: largest first, ties by descending target index. */
+typedef struct { unsigned long long c; int i; } CgContrib;
+
+static int cg_contrib_cmp(const void *pa, const void *pb)
+{
+    const CgContrib *a = pa, *b = pb;
+    if (a->c != b->c) return a->c < b->c ? 1 : -1;
+    return a->i < b->i ? 1 : a->i > b->i ? -1 : 0;
+}
+
 /* Decides each target's linkage — CALL_SPLICE (an exact finite inlining) or
  * link — and fills `cg->exp` with the composed expansion size a splice
  * would cost. `-fno-splice-calls` denies every splice unconditionally and
  * FIRST, before any budget arithmetic runs, so the denied build is exactly
  * the pre-splice artifact (§9.2's control) rather than a differently-priced
- * fourth variant. Cyclic targets (`pcrec_callgraph_reaches(cg, i, i)`) never
- * splice; the rest are evaluated cycles-first, then over the DAG. */
+ * fourth variant. Cyclic targets (`cyc[i]`) never
+ * splice; the rest are evaluated once each, callees first. */
 static void cg_eligibility(Ctx *cx, struct CallGraph *cg, Ast *root)
 {
     const int n = cg->ntarget;
@@ -839,77 +871,46 @@ static void cg_eligibility(Ctx *cx, struct CallGraph *cg, Ast *root)
     for (int i = 0; i < n; i++) { cg->splice[i] = false; cg->exp[i] = PCREC_MINW_MAX; }
     if (pcrec_opt_has(cx->opt, PCREC_NO_SPLICE_CALLS)) return;
 
-    /* Nodes per region, and the cycles settled first. */
-    long long *nodes = pcrec_arena_alloc(&cx->arena, nn * sizeof *nodes);
-    bool *done = pcrec_arena_alloc(&cx->arena, nn * sizeof *done);
-    for (int i = 0; i < n; i++) {
-        nodes[i] = 0;
-        pcrec_ast_visit(cg->body[i], cg_count, &nodes[i]);
-        done[i] = pcrec_callgraph_reaches(cg, i, i);   /* cyclic: exp stays INF */
-    }
-
-    /* THE DAG EVALUATION. `nt` rounds suffice because each round settles at
-     * least one more target — every unsettled target either has an unsettled
-     * callee (and some target in that chain has none, the chain being acyclic
-     * once the cycles are already done) or is itself ready. The `!changed`
-     * arm is an ASSERTION rather than a break: reaching it means a target is
-     * waiting on a callee that is waiting on it, which is a cycle the closure
-     * above did not report, and a graph that disagrees with itself must say so
-     * rather than silently leave a target at INF. */
-    for (int round = 0; round <= n; round++) {
-        bool changed = false, all = true;
-        for (int i = 0; i < n; i++) {
-            if (done[i]) continue;
-            bool ready = true;
-            for (int j = 0; j < n; j++)
-                if (j != i && pcrec_callgraph_reaches(cg, i, j) && !done[j])
-                    ready = false;
-            if (!ready) { all = false; continue; }
-            long long e = nodes[i];
-            for (int j = 0; j < n; j++) {
-                if (j == i || !cg->site[(size_t)i * nn + (size_t)j]) continue;
-                if (!cg->splice[j]) continue;
-                e = pcrec_sat_add(e, pcrec_sat_mul(cg->site[(size_t)i * nn + (size_t)j],
-                                             cg->exp[j] - 1, PCREC_MINW_MAX),
-                                  PCREC_MINW_MAX);
-            }
-            cg->exp[i]    = e;
-            cg->splice[i] = e <= PCREC_MAX_SPLICE_NODES;
-            done[i] = true;
-            changed = true;
+    /* THE DAG EVALUATION, one pass in the condensation's callees-first order:
+     * every callee of an acyclic target is settled before it. A cyclic target
+     * stays at INF and unspliced. */
+    for (int k = 0; k < n; k++) {
+        const int i = cg->order[k];
+        if (cg->cyc[i]) continue;
+        long long e = 0;
+        pcrec_ast_visit(cg->body[i], cg_count, &e);
+        for (int x = cg->eoff[i]; x < cg->eoff[i + 1]; x++) {
+            const int j = cg->edst[x];
+            if (cg->splice[j])
+                e = pcrec_sat_add(e, pcrec_sat_mul(cg->emul[x], cg->exp[j] - 1,
+                                                   PCREC_MINW_MAX), PCREC_MINW_MAX);
         }
-        if (all) break;
-        if (!changed)
-            pcrec_ctx_fail(cx, 0, "internal error: the subroutine splice-expansion "
-                            "evaluation did not settle");
+        cg->exp[i]    = e;
+        cg->splice[i] = e <= PCREC_MAX_SPLICE_NODES;
     }
 
     /* THE TOTAL. Lexical sites over the WHOLE tree — one walk, counted the way
-     * the artifact's own stamp counts them. */
-    int *lex = pcrec_arena_alloc(&cx->arena, nn * sizeof *lex);
-    for (int i = 0; i < n; i++) lex[i] = 0;
-    { CgEdges e = { cg, pcrec_arena_alloc(&cx->arena, nn), lex };
-      memset(e.row, 0, nn);
-      pcrec_ast_visit(root, cg_edges, &e); }
-
-    for (;;) {
-        long long total = 0;
-        for (int i = 0; i < n; i++)
-            if (cg->splice[i])
-                total = pcrec_sat_add(total, pcrec_sat_mul(lex[i], cg->exp[i] - 1, PCREC_MINW_MAX),
-                                       PCREC_MINW_MAX);
-        if (total <= PCREC_MAX_SPLICE_TOTAL) break;
-        /* Drop the largest contributor; ties by descending target number, so
-         * the rule is a function of the pattern and nothing else. */
-        int worst = -1;
-        long long worstc = -1;
-        for (int i = 0; i < n; i++) {
-            if (!cg->splice[i]) continue;
-            long long c = pcrec_sat_mul(lex[i], cg->exp[i] - 1, PCREC_MINW_MAX);
-            if (c >= worstc) { worstc = c; worst = i; }
+     * the artifact's own stamp counts them. Every contribution is at most the
+     * pattern's calls times PCREC_MAX_SPLICE_NODES, so the sum cannot wrap. */
+    CgEdges lex = { cg, pcrec_arena_alloc(&cx->arena, nn * sizeof *lex.cnt), NULL, 0 };
+    pcrec_ast_visit(root, cg_edges, &lex);
+    CgContrib *con = pcrec_arena_alloc(&cx->arena, nn * sizeof *con);
+    unsigned long long total = 0;
+    size_t nc = 0;
+    for (int i = 0; i < n; i++) {
+        if (!cg->splice[i]) continue;
+        con[nc].i = i;
+        con[nc].c = (unsigned long long)lex.cnt[i] * (unsigned long long)(cg->exp[i] - 1);
+        total += con[nc++].c;
+    }
+    if (total > PCREC_MAX_SPLICE_TOTAL) {
+        /* Drop the largest contributor first; ties by descending target
+         * number, so the rule is a function of the pattern and nothing else. */
+        qsort(con, nc, sizeof *con, cg_contrib_cmp);
+        for (size_t x = 0; total > PCREC_MAX_SPLICE_TOTAL; x++) {
+            cg->splice[con[x].i] = false;
+            total -= con[x].c;
         }
-        if (worst < 0) break;      /* nothing left to drop; unreachable */
-        cg->splice[worst] = false;
     }
 
     pcrec_ast_visit(root, cg_publish_link, cg);
@@ -942,7 +943,7 @@ static void cg_force_deliver_splice(void *ud, const Ast *a)
      * recursive call is an infinite emitter), while the budget and the denial
      * flag are properties of this build. */
     if (a->u.call.link != CALL_SPLICE && !d->cg->splice[i]) {
-        if (pcrec_callgraph_reaches(d->cg, i, i))
+        if (d->cg->cyc[i])
             pcrec_ctx_fail(d->cx, 0,
                      "a delivering call names a RECURSIVE definition (group "
                      "%d); delivery needs the callee inlined AT THE SITE so "
@@ -1005,6 +1006,38 @@ static void cg_force_deliver_splice(void *ud, const Ast *a)
  * `tests/recursion/kreset.rxt`. */
 
 /* ------------------------------------------------------------------------- */
+
+/* qsort order of two target indices. */
+static int cg_int_cmp(const void *a, const void *b)
+{
+    const int x = *(const int *)a, y = *(const int *)b;
+    return (x > y) - (x < y);
+}
+
+/* Fills `cg`'s direct-edge rows (`eoff`/`edst`/`emul`): one walk per region,
+ * each touching only the targets it names. */
+static void cg_build_edges(Ctx *cx, struct CallGraph *cg)
+{
+    const size_t nn = (size_t)cg->ntarget;
+    cg->eoff = pcrec_arena_alloc(&cx->arena, (nn + 1) * sizeof *cg->eoff);
+    CgEdges e = { cg, pcrec_arena_alloc(&cx->arena, nn * sizeof *e.cnt),
+                      pcrec_arena_alloc(&cx->arena, nn * sizeof *e.seen), 0 };
+    CgW dst = { cx, NULL, 0, 0 }, mul = { cx, NULL, 0, 0 };
+    for (int i = 0; i < cg->ntarget; i++) {
+        cg->eoff[i] = dst.n;
+        e.nseen = 0;
+        pcrec_ast_visit(cg->body[i], cg_edges, &e);
+        if (e.nseen) qsort(e.seen, (size_t)e.nseen, sizeof *e.seen, cg_int_cmp);
+        for (int k = 0; k < e.nseen; k++) {
+            cg_w_push(&dst, e.seen[k]);
+            cg_w_push(&mul, e.cnt[e.seen[k]]);
+            e.cnt[e.seen[k]] = 0;
+        }
+    }
+    cg->eoff[cg->ntarget] = dst.n;
+    cg->edst = dst.v;
+    cg->emul = mul.v;
+}
 
 /* pcrec_ast_visit callback: files each `A_CALL` under its target's site
  * list (`fill` is each target's next free slot). */
@@ -1106,40 +1139,23 @@ void pcrec_callgraph_build(Ctx *cx, Ast *root)
             pcrec_ast_visit(root, cg_sites, &st);
         }
 
-        /* THE EDGES, then their TRANSITIVE CLOSURE by Warshall. Cubic in the
-         * call-target count, which NOTHING bounds (limits.def has no
-         * pattern-wide group-count row, vlookbehind.md §6.2.1 "Termination
-         * and cost"): this is K164's term, kept until K164 lands. */
-        cg->reach = pcrec_arena_alloc(&cx->arena, nn * nn);
-        memset(cg->reach, 0, nn * nn);
-        /* [DD-14 wave G] The MULTIPLICITY beside the relation, filled by the
-         * same walk so the two cannot disagree about which sites exist. */
-        cg->site = pcrec_arena_alloc(&cx->arena, nn * nn * sizeof *cg->site);
-        memset(cg->site, 0, nn * nn * sizeof *cg->site);
-        for (int i = 0; i < n; i++) {
-            CgEdges e = { cg, cg->reach + (size_t)i * nn,
-                              cg->site  + (size_t)i * nn };
-            pcrec_ast_visit(cg->body[i], cg_edges, &e);
-        }
-        /* The DIRECT edges as CSR, for the column loop's condensation, read
-         * off `site` before the closure overwrites `reach`. */
-        int *eoff = pcrec_arena_alloc(&cx->arena, (nn + 1) * sizeof *eoff);
-        int ne = 0;
-        for (int i = 0; i < n; i++)
-            for (int j = 0; j < n; j++) if (cg->site[(size_t)i * nn + (size_t)j]) ne++;
-        int *edst = pcrec_arena_alloc(&cx->arena, ((size_t)ne + 1) * sizeof *edst);
-        ne = 0;
-        for (int i = 0; i < n; i++) {
-            eoff[i] = ne;
-            for (int j = 0; j < n; j++) if (cg->site[(size_t)i * nn + (size_t)j]) edst[ne++] = j;
-        }
-        eoff[n] = ne;
-        for (int k = 0; k < n; k++)
-            for (int i = 0; i < n; i++)
-                if (cg->reach[(size_t)i * nn + (size_t)k])
-                    for (int j = 0; j < n; j++)
-                        if (cg->reach[(size_t)k * nn + (size_t)j])
-                            cg->reach[(size_t)i * nn + (size_t)j] = 1;
+        /* THE DIRECT EDGES, then their condensation. Linear in the calls (a
+         * call inside k nested targets is an edge of each), with no
+         * targets-squared table and no closure: what a reader needs of "i
+         * reaches j" is either `cyc[i]` or a walk of these rows. */
+        cg_build_edges(cx, cg);
+        CgLoop l = { .cx = cx, .nrow = n, .eoff = cg->eoff, .edst = cg->edst };
+        cg_condense(&l);
+        cg->order = pcrec_arena_alloc(&cx->arena, nn * sizeof *cg->order);
+        cg->comp  = pcrec_arena_alloc(&cx->arena, nn * sizeof *cg->comp);
+        cg->cyc   = pcrec_arena_alloc(&cx->arena, nn * sizeof *cg->cyc);
+        memcpy(cg->order, l.comp, nn * sizeof *cg->order);
+        for (int c = 0; c < l.ncomp; c++)
+            for (int k = l.coff[c]; k < l.coff[c + 1]; k++) {
+                cg->comp[l.comp[k]] = c;
+                cg->cyc[l.comp[k]] = l.coff[c + 1] - l.coff[c] > 1 ||
+                                     cg_self_edge(&l, l.comp[k]);
+            }
         cx->callgraph = cg;
 
         /* ---- [DD-14 wave G] THE LINKAGE (design §6.3) --------------------
@@ -1174,14 +1190,18 @@ void pcrec_callgraph_build(Ctx *cx, Ast *root)
         long long *xv = pcrec_arena_alloc(&cx->arena, nn * sizeof *xv);
         {
             CgOpaque o = { cg, mv, true };
-            CgLoop l = { cx, n, eoff, edst, false, cg_opaque_eval, cg_opaque_top,
-                         "minimum-width", &o };
+            l.eval = cg_opaque_eval;
+            l.top  = cg_opaque_top;
+            l.what = "minimum-width";
+            l.ud   = &o;
             cg_loop(&l);
         }
         {
             CgOpaque o = { cg, xv, false };
-            CgLoop l = { cx, n, eoff, edst, false, cg_opaque_eval, cg_opaque_top,
-                         "maximum-width", &o };
+            l.eval = cg_opaque_eval;
+            l.top  = cg_opaque_top;
+            l.what = "maximum-width";
+            l.ud   = &o;
             cg_loop(&l);
         }
     }
@@ -1235,10 +1255,29 @@ int pcrec_callgraph_index(const struct CallGraph *cg, int target)
     return cg_index(cg, target);
 }
 
-/* True iff target i's reachability closure includes target j. */
-bool pcrec_callgraph_reaches(const struct CallGraph *cg, int i, int j)
+/* True iff target i is in a cycle. */
+bool pcrec_callgraph_cyclic(const struct CallGraph *cg, int i)
 {
-    return cg->reach[(size_t)i * (size_t)cg->ntarget + (size_t)j] != 0;
+    return cg->cyc[i];
+}
+
+/* True iff targets i and j are in one cycle, so each reaches the other. */
+bool pcrec_callgraph_same_cycle(const struct CallGraph *cg, int i, int j)
+{
+    return cg->comp[i] == cg->comp[j];
+}
+
+/* The k-th target of the callees-first order. */
+int pcrec_callgraph_order(const struct CallGraph *cg, int k)
+{
+    return cg->order[k];
+}
+
+/* Target i's distinct direct callees, ascending; the count into `*n`. */
+const int *pcrec_callgraph_callees(const struct CallGraph *cg, int i, int *n)
+{
+    *n = cg->eoff[i + 1] - cg->eoff[i];
+    return cg->edst + cg->eoff[i];
 }
 
 /* True iff target i was decided spliceable (tolerates a NULL graph or splice

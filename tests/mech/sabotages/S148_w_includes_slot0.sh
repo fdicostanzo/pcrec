@@ -50,14 +50,10 @@ SAB_DOC_FIGURE="PREDICTED (design 9.3 S-SR6): ^(a\\Kb)(?1)\$ on \"abab\" answers
 # -> `before`/`after`) instead of as locals. The plant and its intent are
 # UNCHANGED; the row was re-driven solo after the re-aim rather than assumed.
 SAB_COUNT=1
-SAB_BEFORE='        int n = 0;
-        for (int k = 2; k < nstate; k++) if (w[k]) n++;
-        int *lst = pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1) * sizeof *lst);
-        int q = 0;
-        for (int k = 2; k < nstate; k++) if (w[k]) lst[q++] = k;'
-SAB_AFTER='        w[0] = true;   /* SABOTAGE S148: slot 0 joins W */
-        int n = 0;
-        for (int k = 0; k < nstate; k++) if (w[k]) n++;
-        int *lst = pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1) * sizeof *lst);
-        int q = 0;
-        for (int k = 0; k < nstate; k++) if (w[k]) lst[q++] = k;'
+SAB_BEFORE='    for (int k = 0; k < v->reach_ng; k++) {
+        const int g = v->reach_grp[k];
+        vm_ints_push(v, w, 2 * g);'
+SAB_AFTER='    vm_ints_push(v, w, 0);   /* SABOTAGE S148: slot 0 joins W */
+    for (int k = 0; k < v->reach_ng; k++) {
+        const int g = v->reach_grp[k];
+        vm_ints_push(v, w, 2 * g);'

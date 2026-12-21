@@ -10,5 +10,5 @@ SAB_DESC='the goto kind'\''s row in vm_kind_rows[] loses its renderer, so a goto
 SAB_DOC_FIGURE='lane vmrec 2026-10-30, probed by hand on a planted build: internal error on a(b|c)+d --engine=vm (record kind 2 has no renderer); scored by the owed vmrec-mech job'
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'
-SAB_BEFORE='    [VK_GOTO]         = { VK_GOTO,         "goto",         vm_r_goto },'
-SAB_AFTER='    [VK_GOTO]         = { VK_GOTO,         "goto",         0 ? vm_r_goto : NULL },   /* SABOTAGE S1843 */'
+SAB_BEFORE='    [VK_GOTO]         = { VK_GOTO,         "goto",         vm_r_goto, true },'
+SAB_AFTER='    [VK_GOTO]         = { VK_GOTO,         "goto",         0 ? vm_r_goto : NULL, true },   /* SABOTAGE S1843 */'

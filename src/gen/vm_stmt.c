@@ -29,6 +29,7 @@ struct VmBody {
     int         gdepth;
     VmStmt     *rec;
     int         nrec, reccap;
+    size_t      floor;      /* code bytes of the `final` records so far */
 };
 
 static const char *vm_kind_name(VmKind k);
@@ -689,38 +690,41 @@ typedef struct {
     VmKind      kind;
     const char *name;
     void      (*render)(VmBody *, const VmStmt *);
+    bool        final;    /* whole lines of code, no comment, no table, and no
+                           * byte the class re-spelling can rewrite: its length
+                           * is code the artifact is sure to hold (K151) */
 } VmKindRow;
 
 static const VmKindRow vm_kind_rows[VK__COUNT] = {
-    [VK_LABEL]        = { VK_LABEL,        "label",        vm_r_label },
-    [VK_CHECKPOINT]   = { VK_CHECKPOINT,   "checkpoint",   vm_r_checkpoint },
-    [VK_GOTO]         = { VK_GOTO,         "goto",         vm_r_goto },
-    [VK_FAIL]         = { VK_FAIL,         "fail",         vm_r_fail },
-    [VK_ACCEPT]       = { VK_ACCEPT,       "accept",       vm_r_accept },
-    [VK_BRANCH]       = { VK_BRANCH,       "branch",       vm_r_branch },
-    [VK_GUARD]        = { VK_GUARD,        "guard",        vm_r_guard },
-    [VK_GUARD_END]    = { VK_GUARD_END,    "guard-end",    vm_r_guard_end },
-    [VK_SWITCH]       = { VK_SWITCH,       "switch",       vm_r_switch },
-    [VK_PUSH]         = { VK_PUSH,         "push",         vm_r_push },
-    [VK_SET]          = { VK_SET,          "set",          vm_r_set },
-    [VK_SNAPSHOT]     = { VK_SNAPSHOT,     "snapshot",     vm_r_snapshot },
-    [VK_RESTORE]      = { VK_RESTORE,      "restore",      vm_r_restore },
-    [VK_CUT]          = { VK_CUT,          "cut",          vm_r_cut },
-    [VK_CUT_LOCAL]    = { VK_CUT_LOCAL,    "cut-local",    vm_r_cut_local },
-    [VK_CALL]         = { VK_CALL,         "call",         vm_r_call },
-    [VK_RETURN]       = { VK_RETURN,       "return",       vm_r_return },
-    [VK_STEP]         = { VK_STEP,         "step",         vm_r_step },
-    [VK_WORK]         = { VK_WORK,         "work",         vm_r_work },
-    [VK_CONSUME]      = { VK_CONSUME,      "consume",      vm_r_consume },
-    [VK_CONSUME_BACK] = { VK_CONSUME_BACK, "consume-back", vm_r_consume_back },
-    [VK_SPAN]         = { VK_SPAN,         "span",         vm_r_span },
-    [VK_SPAN_MOVE]    = { VK_SPAN_MOVE,    "span-move",    vm_r_span_move },
-    [VK_SEEK]         = { VK_SEEK,         "seek",         vm_r_seek },
-    [VK_LSET]         = { VK_LSET,         "lset",         vm_r_lset },
-    [VK_BREF]         = { VK_BREF,         "bref",         vm_r_bref },
-    [VK_VAR]          = { VK_VAR,          "var",          vm_r_var },
-    [VK_CALLOUT]      = { VK_CALLOUT,      "callout",      vm_r_callout },
-    [VK_WITNESS]      = { VK_WITNESS,      "witness",      vm_r_witness },
+    [VK_LABEL]        = { VK_LABEL,        "label",        vm_r_label, false },
+    [VK_CHECKPOINT]   = { VK_CHECKPOINT,   "checkpoint",   vm_r_checkpoint, false },
+    [VK_GOTO]         = { VK_GOTO,         "goto",         vm_r_goto, true },
+    [VK_FAIL]         = { VK_FAIL,         "fail",         vm_r_fail, true },
+    [VK_ACCEPT]       = { VK_ACCEPT,       "accept",       vm_r_accept, false },
+    [VK_BRANCH]       = { VK_BRANCH,       "branch",       vm_r_branch, false },
+    [VK_GUARD]        = { VK_GUARD,        "guard",        vm_r_guard, false },
+    [VK_GUARD_END]    = { VK_GUARD_END,    "guard-end",    vm_r_guard_end, false },
+    [VK_SWITCH]       = { VK_SWITCH,       "switch",       vm_r_switch, false },
+    [VK_PUSH]         = { VK_PUSH,         "push",         vm_r_push, true },
+    [VK_SET]          = { VK_SET,          "set",          vm_r_set, true },
+    [VK_SNAPSHOT]     = { VK_SNAPSHOT,     "snapshot",     vm_r_snapshot, true },
+    [VK_RESTORE]      = { VK_RESTORE,      "restore",      vm_r_restore, true },
+    [VK_CUT]          = { VK_CUT,          "cut",          vm_r_cut, true },
+    [VK_CUT_LOCAL]    = { VK_CUT_LOCAL,    "cut-local",    vm_r_cut_local, true },
+    [VK_CALL]         = { VK_CALL,         "call",         vm_r_call, true },
+    [VK_RETURN]       = { VK_RETURN,       "return",       vm_r_return, true },
+    [VK_STEP]         = { VK_STEP,         "step",         vm_r_step, true },
+    [VK_WORK]         = { VK_WORK,         "work",         vm_r_work, false },
+    [VK_CONSUME]      = { VK_CONSUME,      "consume",      vm_r_consume, false },
+    [VK_CONSUME_BACK] = { VK_CONSUME_BACK, "consume-back", vm_r_consume_back, false },
+    [VK_SPAN]         = { VK_SPAN,         "span",         vm_r_span, false },
+    [VK_SPAN_MOVE]    = { VK_SPAN_MOVE,    "span-move",    vm_r_span_move, false },
+    [VK_SEEK]         = { VK_SEEK,         "seek",         vm_r_seek, false },
+    [VK_LSET]         = { VK_LSET,         "lset",         vm_r_lset, false },
+    [VK_BREF]         = { VK_BREF,         "bref",         vm_r_bref, false },
+    [VK_VAR]          = { VK_VAR,          "var",          vm_r_var, false },
+    [VK_CALLOUT]      = { VK_CALLOUT,      "callout",      vm_r_callout, false },
+    [VK_WITNESS]      = { VK_WITNESS,      "witness",      vm_r_witness, false },
 };
 
 /* The kind's name, or "?" for a kind with no row. */
@@ -786,7 +790,14 @@ static void vm_build(VmBody *sb, VmStmt *s)
     r->end = pcrec_sb_len_uncut(sb->b);
     r->tend = sb->b->len;
     sb->clock = r->end;
+    if (row->final) {
+        sb->floor += r->tend - r->tat;
+        pcrec_size_floor(sb->cx, sb->floor);
+    }
 }
+
+/* The bytes of finished code built so far (vm_stmt.h). */
+size_t pcrec_vm_b_code_floor(const VmBody *sb) { return sb->floor; }
 
 /* A zeroed record of kind `k`. */
 static VmStmt vm_rec(VmKind k)
