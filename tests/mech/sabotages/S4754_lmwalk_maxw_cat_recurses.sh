@@ -5,7 +5,7 @@
 # Answers and emitted bytes are unchanged; only the compile's own cost sees it.
 #
 # WHERE IT IS SEEN. tests/thread/run_compile_stack.sh's row
-# "20000 zero-width assertions inside an optional group" (killed by signal).
+# "100000 zero-width assertions inside an optional group" (killed by signal).
 SAB_ID="S4754-lmwalk-maxw-cat-recurses"
 SAB_FILE="src/gen/lmwalk.c"
 SAB_SUITES="compilestack"

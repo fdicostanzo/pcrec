@@ -24,7 +24,7 @@
 #          branch reset) is refused by name at depth 250. When one lands this
 #          arm fails, and the family moves to DEPTH and is measured.
 #   WIDTH  each long-chain family COMPILES on the same thread, at a length
-#          (2,000-40,000 elements) where a walk that recursed once per element
+#          (2,000-100,000 elements) where a walk that recursed once per element
 #          would need more than COMPILE_STACK even at a 48-byte frame — the
 #          [DD-10] crash was 48 bytes per alternative in pcrec_minw. A refusal
 #          is a failure: it would stop the compile before the walks it loads.
@@ -278,9 +278,10 @@ rep 'a' 20000           > "$WORKDIR/w3.pat";   width_case "a 20000-byte literal"
 { printf '(?<='; chain '%dx' 2000 '|'; printf ')y'; } > "$WORKDIR/w7.pat"; width_case "a lookbehind of 2000 alternatives" "$WORKDIR/w7.pat"
 # K148: the run sits BETWEEN two byte classes, so it is in the prefix of a
 # landmark candidate (src/gen/lmwalk.c), which w4 and w5 never are; and inside
-# an element, where only the element's own width walk meets it.
-{ printf '[ab]'; rep '\b' 20000; printf '[cd]@'; } > "$WORKDIR/w8.pat"; width_case "20000 zero-width assertions between two classes" "$WORKDIR/w8.pat"
-{ printf 'x(?:'; rep '\b' 20000; printf 'z)?y'; } > "$WORKDIR/w9.pat"; width_case "20000 zero-width assertions inside an optional group" "$WORKDIR/w9.pat"
+# an element, where only the element's own width walk meets it. 100,000: a
+# recursive walk is caught from about 5 bytes a frame (20,000 needed 20).
+{ printf '[ab]'; rep '\b' 100000; printf '[cd]@'; } > "$WORKDIR/w8.pat"; width_case "100000 zero-width assertions between two classes" "$WORKDIR/w8.pat"
+{ printf 'x(?:'; rep '\b' 100000; printf 'z)?y'; } > "$WORKDIR/w9.pat"; width_case "100000 zero-width assertions inside an optional group" "$WORKDIR/w9.pat"
 # Its alternation twin. The alternatives open with distinct overlapping classes
 # (nothing folds or factors them); 4,000 and not more: a longer one passes the
 # DFA's budget and the walk is not reached. 4,000 frames is about 105 KB over
@@ -299,6 +300,9 @@ WIDTH_STACK=$ALT_STACK width_case "4000 unfactorable alternatives in an optional
 MEM_CAP=$((192 << 20)); MEM_CTL=$((32 << 20))
 rep '(?:a|b)' 4000 > "$WORKDIR/m1.pat"
 mem_run() { mout="$("$TIMEOUT_BIN" 300 "$GDRIVER" one "$1" "$COMPILE_STACK" 0 all 0 "$WORKDIR/m1.pat" 2>"$WORKDIR/mem.err")"; mrc=$?; }
+if [ "$(uname -s)" = Darwin ]; then
+    echo "SKIP: [K150] the MEMORY arm: macOS does not enforce RLIMIT_DATA (tests/lib/heapcap.h), so neither cap would bind"
+else
 mem_run "$MEM_CAP"
 case "$mrc:$mout" in
     0:rc=0\ *) ok "4000 class elements compile under a $MEM_CAP-byte data cap" ;;
@@ -309,6 +313,7 @@ case "$mrc:$mout" in
     0:rc=-1\ *"out of memory"*) ok "control: the same compile under a $MEM_CTL-byte data cap is refused out of memory, so the cap binds" ;;
     *) bad "[K150] control: the same compile under a $MEM_CTL-byte data cap was not refused out of memory (exit $mrc: ${mout:-$(head -2 "$WORKDIR/mem.err")}): the cap bounds nothing" ;;
 esac
+fi
 
 # ---- CONTROL --------------------------------------------------------------
 # The depth-250 pattern on a CONTROL_STACK thread, through growth_driver (the

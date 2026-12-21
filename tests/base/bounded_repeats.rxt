@@ -129,3 +129,12 @@ m "aaa" 0 0
 pattern (a|b){3,3}c
 m "ababc" 1 5
 n "abc"
+
+# Nested counts inside a `{0}` body (review 2026-12-21 r269 COMPLEX-1): the body
+# adds no NFA state, so no cap bounds the counts' product, and src/gen/lmwalk.c's
+# width walk overflowed on it (`make ubsan` reads this file). Expectations from
+# python3 `re`; libpcre2 refuses the pattern as too large (error 120).
+pattern z(?:(?:(?:(?:a{65535}){65535}){65535}){65535}){0}qqx
+m "zqqx" 0 4
+m "zzqqx" 1 5
+n "zaqqx"
