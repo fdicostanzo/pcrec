@@ -723,7 +723,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [UTF8-RATE] STATE:started — a UTF-8 byte-rate table for `-e utf8` (lead bytes carry their block's mass), census first
   filed: 2026-12-13 owner (D206 add. 5: "we file the utf fix as an item concerning the need for utf tables with the census"), from K189 (`(?<=é)x` scans 0xC3, x4.1)
   status (2026-12-15): u8rules + u8ana (lane/u8ana caee63ea7): over all 331 Unicode blocks, bad (a shared lead byte scanned) today 331, repertoire 161, lead-byte rule 16 at 2/10% and 0 at 30%, + pattern rule 0; owner chose the FIXED table at 30%
-  next: u8bench LANDED (d3746e4c4: six tables as analysis files); the bench window was granted (I-194, 12-17 01:00-07:00); read its result (none recorded here), then design the table (ship, re-pin, timing)
+  next: u8bench LANDED (d3746e4c4: six tables as analysis files); the bench window was granted (I-194, 12-17 01:00-07:00); read its result (none recorded here), then design the table (ship, re-pin, timing); designed together with [LOOK-LOCATE] (D212 add. 5)
   refs: K189; docs/dev/lanes/u3untri_report.md; K105; D157; [CHECKERS]
   ruling: owner 2026-12-15 (after u8rules partial): "Let's be careful we aren't basing that on what we happen to be currently testing. It should be based on all utf, whatever that means": the analysis checks every Unicode block/script with generated witnesses, per-block results
   ruling: owner 2026-12-15 utf8-weighting: not a bug but missing/bad data; the bench stays generic (accept some losses; users can analyze their own text, --analysis); structure goes to the kit only through the frequency table (no new interface); "We have the pattern, can we just use that to fudge the generic table? Use one of the optimization flags you freed up to turn it off but based on the pattern, fudge structural bytes"; "Go" (internal key first; a public deny bit if it ships as default)
@@ -1467,8 +1467,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/design/vlookbehind.md §5.6; tests/codegen/enc_entry_list.c
 - [LOOK-LOCATE] STATE:not-started — a positive lookaround's fixed part as a LOCATE window span at its signed offset
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)
-  status (2026-11-08): not started; a reader of the lookaround item (docs/design/span_arms.md §5.3: the first member of D168's producer), not of U-G1
-  trigger: span_arms unit L3 has landed, and a bench cell whose rarest bytes sit in a lookbehind
+  status (2026-12-21): scheduled by the owner after [FLIP-LOSSES] unit 4, together with the [UTF8-RATE] table (D212 add. 5); architecture note in lane looklocarch; a reader of the lookaround item (docs/design/span_arms.md §5.3: the first member of D168's producer), not of U-G1
+  trigger: FIRED 2026-12-21: span_arms unit L3 has landed, and bench utf8 `asr-lb-fixed` (`(?<=é)x`) is a cell whose rarest bytes sit in a lookbehind
   refs: docs/design/span_arms.md §5.3, §10; docs/dev/reviews/2026-11-08-r1-spanarms.md; D168; D172; [REQ-LOOKAROUND]
   The item, placed at its negative offset, joins the one find-the-span choice set as a window span (Frank 2026-11-06: `(?<=\x00\x01)[a-z]+` locates on the lookbehind's bytes). The kit honours the span's verify flag (D172); no new kit mechanism.
 - [LOOK-STARTSET] STATE:not-started — start_set and the k-set walk read a positive lookaround's item
