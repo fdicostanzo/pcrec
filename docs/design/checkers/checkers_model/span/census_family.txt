@@ -1,0 +1,32 @@
+# The frozen size population of span_row.md's census ("The fail-fast census"). Frozen 2026-12-21 by lane u7rev. NOT RUN: only `cells.py check` (parse, no counts).
+# TAB-separated: group, encoding, left operand, then the filters ([~]PATTERN). `any*` = (?s:.)*  Group `stack` gets the verdict (20 lines, three filters each);
+# group `report` is reported only (JSONL field filters k = 2..8, UTF-8 lines). Mode: SEARCHED.
+stack	byte	\d+	[1-9]\d{0,3}	~\d*0	~19\d\d
+stack	byte	\d+	\d{4}	~0\d*	[12]\d*
+stack	byte	\d+	[1-9]?\d|1\d\d|2[0-4]\d|25[0-5]	~127	~10
+stack	byte	[a-z]+	[a-z]{3,12}	~admin|root|guest	[a-z]*[aeiou][a-z]*
+stack	byte	\w+	[A-Za-z_]\w*	\w{1,31}	~if|else|for|while|return|int|char|void
+stack	byte	[a-z0-9-]+	~-(?s:.)*	~(?s:.)*-	~(?s:.)*--(?s:.)*
+stack	byte	[a-z0-9.-]+	(?s:.)*\.(?:com|org|net)	~(?s:.)*\.\.(?s:.)*	(?s:.){4,63}
+stack	byte	[^/ ]+	(?s:.)*\.(?:jpg|png|gif)	~\.(?s:.)*	~(?s:.)*(?:tmp|bak)(?s:.)*
+stack	byte	[^" ]+	/api/(?s:.)*	~(?s:.)*/internal/(?s:.)*	~(?s:.)*\.\.(?s:.)*
+stack	byte	[0-9a-f]+	(?s:.){32}|(?s:.){40}	(?s:.)*[a-f](?s:.)*	~0(?s:.)*
+stack	byte	[!-~]+	(?s:.){12,64}	(?s:.)*\d(?s:.)*	(?s:.)*[^a-zA-Z0-9](?s:.)*
+stack	byte	[A-Z0-9]+	(?s:.){6,8}	(?s:.)*[A-Z](?s:.)*	~(?s:.)*[IOQ](?s:.)*
+stack	byte	.+	ERROR(?s:.)*	(?s:.)*timeout(?s:.)*	~(?s:.)*retry(?s:.)*
+stack	byte	.+	(?s:.)*GET(?s:.)*	(?s:.)* 5\d\d (?s:.)*	~(?s:.)*healthz(?s:.)*
+stack	byte	.+	(?s:.)*user=\w+(?s:.)*	(?s:.)*ip=[0-9.]+(?s:.)*	~(?s:.)*user=root(?s:.)*
+stack	byte	.+	\d\d\d\d-\d\d-\d\d (?s:.)*	(?s:.)*(?:WARN|ERROR)(?s:.)*	~(?s:.)*test(?s:.)*
+stack	byte	[^,\n]*	~	~ (?s:.)*	~(?s:.)* 
+stack	byte	[^,\n]+	(?s:.){1,20}	~(?s:.)*  (?s:.)*	(?s:.)*[A-Za-z](?s:.)*
+stack	byte	[^\n]+	#(?s:.)*	(?s:.)*TODO(?s:.)*	(?s:.){1,100}
+stack	byte	[^ ]+	(?s:.)*@(?s:.)*	~(?s:.)*@(?s:.)*@(?s:.)*	(?s:.)*\.[a-z]{2,6}
+report	utf8	[^,\n]+	(?s:.)*é(?s:.)*	~(?s:.)*è(?s:.)*	(?s:.){1,20}
+report	utf8	[^\n]+	(?s:.)*straße(?s:.)*	~(?s:.)*platz(?s:.)*	~\d(?s:.)*
+report	byte	JSONL	2
+report	byte	JSONL	3
+report	byte	JSONL	4
+report	byte	JSONL	5
+report	byte	JSONL	6
+report	byte	JSONL	7
+report	byte	JSONL	8

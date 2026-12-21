@@ -3,6 +3,7 @@ Grown from r266's CENSUS critic's r266/cells.py (its parser and class partition)
 minimized counts, every mandatory machine against each limit, refusal by the anchor rule, calibration against pcrec's build trace.
    python3 cells.py [-u] 'HOST' '[~]OPERAND'...      one program (-u: UTF-8)
    python3 cells.py stacks [JOBS]                    the committed filter stacks (out/rev1/stacks.txt)
+   python3 cells.py census|check FILE                census_family.txt: the frozen census's size half | parse it only, no counts
    python3 cells.py calib PCREC                      plain patterns: model vs `PCREC_DFA_BUILD_TRACE=1 PCREC`; red on a difference
 Not `\p{..}`: the owner set `\p{L}+` aside as sizing evidence (D213). Counts are the MODEL's; pcrec builds no `&` yet."""
 import multiprocessing as mp, os, re, subprocess, sys, time
@@ -106,7 +107,7 @@ _s = r'"(?:[^"\\\n]|\\.)*"'; _ws = r'[ \t]*'
 _ma = _ws + _s + _ws + ':' + _ws + r'(?:%s|-?\d+(?:\.\d+)?|(?:true|false|null))' % _s + _ws
 JROW = lambda k, v: r'\{(?:%s,)*%s"%s"%s:%s%s%s(?:,%s)*\}' % (_ma, _ws, k, _ws, _ws, v, _ws, _ma)     # predfind1_evidence/lockstep.py's rows
 JS = [JROW('ts', r'"2024-0[1-3]-(?:0[1-9]|[12]\d|3[01])"'), JROW('level', '"error"'), JROW('msg', r'"(?:[^"\\\n]|\\.)*timeout(?:[^"\\\n]|\\.)*"'),
-      JROW('host', r'"web\d"'), JROW('code', r'5\d\d'), JROW('user', _s)]
+      JROW('host', r'"web\d"'), JROW('code', r'5\d\d'), JROW('user', _s), JROW('svc', r'"(?:auth|billing)"'), JROW('lat', r'[1-9]\d{2,}')]
 STACKS = [
     ('number: 1..999, not 7.., even', r'\d+', [r'[1-9]\d{0,2}', r'~7\d*', r'\d*[02468]'], False),
     ('word: starts a, not ending ing, not containing foo', r'\w+', [S('a'), '~' + E('ing'), '~' + C('foo')], False),
@@ -122,13 +123,25 @@ STACKS = [
     ('.* & a.{13}', '.*', ['a.{13}'], False),
     ('.* & a.{14}', '.*', ['a.{14}'], False),
     ('.* & a.{15}', '.*', ['a.{15}'], False)] + [('JSONL line, %d rows' % k, r'[^\n]+', JS[:k], False) for k in (1, 2, 3, 4)]
+def family(path):
+    for l in open(path, encoding='utf-8'):
+        l = l.rstrip('\n')
+        if l.startswith('#') or not l: continue
+        g, e, h, *o = l.split('\t')
+        n = '%s: %s & %s' % (g, h, ' & '.join(o))
+        yield (n, r'[^\n]+', JS[:int(o[0])], False) if h == 'JSONL' else (n, h, o, e == 'utf8')
 def one(t): return line(t[0], run(*t[1:]))
 CALIB = [('a.{8}', 0), ('(?:a|b)*a(?:a|b){6}', 0), ('[^,]+', 1), ('\\d+x', 0), ('.*é.*', 1), ('[a-z]{3,20}@[a-z]+\\.com', 0), ('(?:ab|a)+b?', 0), ('a.{12}', 0)]
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if a[0] == 'stacks':
+    if a[0] == 'check':
+        F = list(family(a[1]))
+        for n, h, o, u in F: [parse(x, u) for x in [h] + [y[y[0] == '~':] if y else y for y in o]]
+        print('%d programs parse, %d of them stacks of %s filters' % (len(F), sum(n[0].startswith('stack') for n in F), {len(o) for n, h, o, u in F if n.startswith('stack')}))
+    elif a[0] in ('stacks', 'census'):
+        T = STACKS if a[0] == 'stacks' else list(family(a.pop(1)))
         with mp.Pool(int(a[1]) if len(a) > 1 else 3) as pool:
-            for l in pool.imap(one, STACKS): print(l, flush=True)
+            for l in pool.imap(one, T): print(l, flush=True)
     elif a[0] == 'calib':
         bad = 0
         for p, u in CALIB:
