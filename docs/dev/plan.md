@@ -1119,6 +1119,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-20): not started. tests/memfn/arch_blind_check.py scans mech-row prose; a row's declared SAB_FAMILY / SAB_REACH token is a required literal but the detector has no rule for it, so each new row needs an allowlist row: 26 rows added to tests/memfn/c4_allowlist.tsv in 14 days, 23 of them for that one cause.
   trigger: fired; first step = a declared-token rule in arch_blind_check.py (class exemption by the row's own SAB_FAMILY/SAB_REACH field, not per-row allowlist), then retire the per-row allowlist entries it covers
   refs: tests/memfn/c4_allowlist.tsv; tests/memfn/arch_blind_check.py (FILE-LEVEL EXEMPTIONS)
+- [SUMLINT-ADDENDA] STATE:not-started — summary lint: compare every census row an `add. k` cite can mean
+  filed: 2026-12-21 manager (r267 CHECKS-3)
+  status (2026-12-21): filed; `add. k` reads only census id D<n>.a<k>, so a change in a twin, `#` or sub-addendum row is not reported
+  next: in scripts/summary_lint.py `Tree.addendum`, compare every doc_census row whose id (`a<k>`, `a<k>#*`, `a<k>.*`) or written label matches k
+  refs: docs/dev/reviews/2026-12-21-r267-adm1221.md
+  Not a regression (the replaced regex stopped at the next opener too). Cases seen: D162.a4/a5 both labelled "addendum 4"; D168 add. 3 misses its two "addendum 3 note" blocks; D147.a8.1..3, D155.a4.1, D166.a1.1, D123.a3a by id list.
 - [LEVER-RULE-CLOSED] STATE:not-started — the test lever rule holds by construction, not by inspection (r245 F19)
   filed: 2026-12-16 manager ([FLAG-DEMOTE] landing, review r245 F19 PLAN, flagfix3 residual)
   status (2026-12-16): not started. The rule is re-implemented in 5 places; 13 scripts still prefer an inherited PCREC_HARNESS (safe today: the mech matrix sets PCREC and PCREC_HARNESS together); 3 sites turn rc != 0 into a skip

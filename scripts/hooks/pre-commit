@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/hooks/pre-commit — OPT-IN local gate with two CONDITIONAL checks:
+# scripts/hooks/pre-commit — OPT-IN local gate of CONDITIONAL checks:
 # (1) lints docs/dev/plan.md when a commit touches the plan ([PLAN-LINT]
 # step 3); (2) the spec-citation checks when a commit stages text files or a
 # docs/spec/*.md ([SPEC-HOOK], below).
@@ -29,6 +29,15 @@
 # anywhere in the index are checked too. A commit staging neither runs
 # nothing. The tree-wide scan stays in `make test`. PCREC_HOOK_TRACE=FILE
 # appends a line per spec-check run (the self-test's witness).
+#
+# Summary tier: when a commit stages (or deletes) anything under docs/summary/,
+# scripts/summary_lint.py --staged judges the INDEX; a RED blocks, drift only
+# warns. Self-test: `summary_lint.py --selftest` (make test-doc-lint).
+# NOT seen by this hook (test-doc-lint, in make test and CI, catches both): a
+# clean `git merge`, which never runs pre-commit, and a break made from the
+# source side (a cited file or row removed with nothing under docs/summary/
+# staged). A change to this file takes effect only after `make hooks
+# HOOKS=pre-commit` is run again.
 set -u
 
 repo_root="$(git rev-parse --show-toplevel 2>/dev/null)"
@@ -103,6 +112,20 @@ if printf '%s\n' "$staged" | grep -qE '^(src|cli|lib|memfn/src|tests/mech/sabota
         echo "pre-commit: a sabotage row's anchor is stale — commit blocked; re-derive it from the live source" >&2
         echo "pre-commit:   (tests/mech/sabotages/CLAUDE.md), or bypass once with 'git commit --no-verify'." >&2
         rc=1
+    fi
+fi
+# (7) summary tier: see the header. Unfiltered name list, so a deletion counts; --no-renames,
+# so a file renamed OUT of docs/summary/ lists its old path too.
+if git diff --cached --name-only --no-renames | grep -q '^docs/summary/'; then
+    if [ ! -f scripts/summary_lint.py ]; then
+        echo "pre-commit: scripts/summary_lint.py is missing in this tree; summary lint skipped" >&2
+    elif ! out="$(python3 -I scripts/summary_lint.py --staged 2>&1)"; then
+        printf '%s\n' "$out" >&2
+        echo "pre-commit: the staged summary tier is broken — commit blocked; fix the RED lines above" >&2
+        echo "pre-commit:   (docs/summary/NOTES.md), or bypass once with 'git commit --no-verify'." >&2
+        rc=1
+    else
+        printf '%s\n' "$out" | grep '^WARNING' >&2
     fi
 fi
 # (4) D205: no NEW file directly under docs/design/ or docs/dev/ (family

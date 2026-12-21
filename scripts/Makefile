@@ -44,6 +44,9 @@ tests/%.testreport: tests/%.test FORCE
 	. ../tests/lib/timeout_bin.sh && "$$TIMEOUT_BIN" 600 bash $< > $@ 2>&1
 FORCE:
 
+# regen_pins.py's d3 pin writer lives in tests/memfn/ (the test reads it)
+tests/regen_pins.py.testreport: ../tests/memfn/d3_floor.py
+
 clean:
 	rm -f tests/*.testreport
 
