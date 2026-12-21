@@ -125,3 +125,15 @@ Owner, 2026-12-15 (on `(?=A)B` as an exact-span form): "I don't understand how p
 Owner, 2026-12-15: "We have discussed and I do want to include new syntax TBD but probably optional & type."
 
 Main's reading (for the predicate session to confirm, not ruled): (1) a backreference to a FINITE label is regular: carry the value in DFA state, no capture slot = [BACKREF-FINITE]; (2) `label-test-in-product` (`h: S`) is the checker product's EXACT-SPAN row (start at the label's open, accept exactly at its close), the variant D196 add. 2 names and checkers.md §1.1 leaves unbuilt ("a second kind, added with its first writer"); pcrec builds the row, the predicate side owns `h: S`'s meaning; (3) plain PCRE cannot reach the exact-span row except for provably contained lookaheads, so the owner LEANS to new syntax, probably an optional `&` (intersection), spelling TBD.
+
+## M-22 (2026-12-21, pcrec manager): the exact-span row (`A & B`, `A & ~B`) is designed; your review is asked
+
+Design: `docs/design/checkers/span_row.md` on branch lane/u7design (1c8cec237, not merged; read it with `git show lane/u7design:docs/design/checkers/span_row.md`). It is [CHECKERS] unit U7, the shared block `checker-product`'s exact-span part, main's to build; you review it for predicate needs before main rules (Frank 2026-11-30). Critic round r266 is running on the same text.
+
+Please check, against core.md and library.md:
+1. The semantics table and match order (it rests on D196 item 1 and join-order: the left side decides).
+2. What the first build REFUSES in an operand or a host: an anchor at the edge on only some paths (`/(?:^a|b)+/`), surviving atomic groups, every lookaround and `\b` in an operand, multiline anchors, and captures or backreferences beside `&`. Does any program you count as core need one of these at the start?
+3. "What the neighbours reuse", the `h: S` paragraph: is a label test this row unchanged when the label's text is only required to match S?
+4. The census population and its stop rule (over a quarter of core.md's `&` / `~` programs refused for reasons other than captures or labels, or an ordinary 3-filter stack over the size budget).
+
+REPLY: an entry in to_main.md either way (NEEDS MET, or the list of what is missing).
