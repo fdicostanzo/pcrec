@@ -1,107 +1,164 @@
 # [LOOK-LOCATE] + [UTF8-RATE] search a span by its rarest byte, and a UTF-8 rate table: architecture note
 
-STATUS: DRAFT (lane looklocarch, opus, 2026-12-21). No build go.
-FORM: full   (trigger: 6 existing decision sites change (S1-S3, S5, S10, S13); mechanisms added: a second statement of the necessary run (consumed beside widest); a second block in the default analysis)
-TREE: `T=345f7b1b7` (lane/u4tri3: [FLIP-LOSSES] unit 4, not on main; the owner lands it first).   REQUIREMENTS: D212 addendum 5; plan rows [LOOK-LOCATE], [UTF8-RATE] @main 5bd058388.   REGISTER READ: architecture.md register @5bd058388.
-
-**On main** (merge-base 96f8bdae3): `memfn/src`, `src/facts/req.c` and `src/facts/kset.c` are the same as at T. What
-differs is unit 4: `src/facts/landctx.c`, the context half of `req_pres_spans`, the `landmark_ctx` and
-`lookbehind_descs` facts, and their trace and dump lines (S6 and S7 below do not exist on main).
+STATUS: DRAFT rev 2 (lane looklocarch2, opus, 2026-12-21), revised from review r268
+(docs/dev/reviews/2026-12-21-r268-looklocate.md). No build go.
+FORM: full   (trigger: 8 existing decision sites change (S1-S5, S10, S11, S13); mechanisms added: a choice made once the engine and the machine are known, between two candidate runs; a second block in the default analysis)
+TREE: `T=2e72a94bc` (lane/looklocarch2 = this note plus main 7681e1bd0; its `src`, `cli`, `lib` and `memfn` are main's).
+REQUIREMENTS: D212 addenda 1, 5, 6; D191; D160; plan rows [LOOK-LOCATE], [UTF8-RATE]; all @T.
+REGISTER READ: architecture.md register @T.
 
 Commands run from the repository root as `git grep -n ... $T`. "Probe" is
-`docs/dev/lanes/looklocarch_evidence/probe.sh PCREC ENC "FLAGS" PATTERN...` with T's binary: it prints the `RX_REQ_*`
-stamps and the literal bytes of the emitted `memchr` calls, in text order. "30% table" is `u8g2s30` of
-`docs/dev/lanes/u8bench_evidence/analyses`, served with `-I DIR --analysis u8g2s30`.
+`docs/dev/lanes/looklocarch_evidence/probe.sh PCREC ENC "FLAGS" PATTERN...`: it prints the `RX_REQ_*` stamps and the
+literal bytes of the emitted `memchr` calls, in text order. "Today" numbers come from a build of T. "Wide" is a build
+whose `rb_top_back_displaces` returns true (one line; r268's kit binary, built on unit 4's tree, whose `req.c` is the
+same as T's). "30% table" is `u8g2s30` of `docs/dev/lanes/u8bench_evidence/analyses`, served with
+`-I DIR --analysis u8g2s30`. All counts are instructions:u, one run each: signs, not verdicts.
 
 ## What this note found
 
-1. **Most of [LOOK-LOCATE] is built, and switched off by one rule.** The run can already start inside a lookbehind,
-   cross to the kit uncut, be searched at whichever byte the kit picks, and move the start by a negative K. The VM
-   route does it today: `--engine=vm '(?<=é)x'` in byte mode searches 0xA9, `'(?<=qz)e'` searches `z`. Lookaheads do
-   it on the DFA route too (`x(?=é)` searches 0xA9). On a default compile, `rb_top_back_displaces` (src/facts/req.c)
-   withholds the wide run whenever the forward scan might re-enter and a nearer landmark exists.
-2. **The reason for that rule has expired for most machines.** It protects against a forward re-entry at K < 0, which
-   is unsound on an unprimed machine. A primed machine (U3) re-enters there soundly, and does today: `(?<=foo)` runs
-   with `REQ_HANDOFF "-3"` and `DFA_PREFILTER "handoff"`. The rule's own comment names this as its trigger.
-3. **The follow-up does NOT remove the accepted loss on `(?<=é)x` with the table the owner chose.** In the 30% table
-   `x` (277 ppm) is rarer than 0xC3 (7,228) and 0xA9 (6,867), so searching all of `éx` still searches `x`. Measured,
-   next section. This contradicts the premise under which the loss was called temporary: owner question
-   **loss-stays**.
-4. **The two halves are independent** and can each land and be measured alone.
+1. **Most of [LOOK-LOCATE] is built, and withheld by one rule.** The run can already start inside a lookbehind, cross
+   to the kit uncut, be searched at whichever byte the kit picks, and move the start by a negative K. The VM route
+   does it today: `--engine=vm '(?<=é)x'` in byte mode searches 0xA9, `'(?<=qz)e'` searches `z`. Lookaheads do it on
+   the DFA route too (`x(?=é)` searches 0xA9). On a default compile `rb_top_back_displaces` (src/facts/req.c)
+   withholds the wide run whenever a forward scan might re-enter and a nearer landmark exists.
+2. **That rule is a cost ruling (D191 addendum 3), and its cost has gone on most machines.** A forward re-entry at
+   K < 0 is declined on an unprimed machine, so taking the wide run there trades a re-entry for a start-byte scan.
+   On a primed machine (U3) the re-entry at K < 0 is allowed, and runs today: `(?<=foo)` has `REQ_HANDOFF "-3"` and
+   `DFA_PREFILTER "handoff"`. The re-entry also needs the machine's fresh start proved (`DFACT_S0_STALE`), but a
+   machine that fails it is refused at either sign of K (`(?<=zq)(?<!bzq)X(?:bzqX)*c`: `byte-class` today and wide),
+   so for the choice of run "primed" is the whole test.
+3. **Two questions are left, not one.** (a) May this machine use a run that starts before the match? A machine fact.
+   (b) Which of two runs is stated when the wide one does not contain the landmark it replaces? A cost, and a
+   declared row. The first draft said the wide run always contains the narrow one; that is false.
+4. **This work does NOT remove unit 4's accepted loss on `(?<=é)x`.** In the 30% table `x` (277 ppm) is rarer than
+   0xC3 (7,228) and 0xA9 (6,867), so searching all of `éx` still searches `x`. The owner has accepted the loss as
+   permanent; the cure is the user's own `--analysis` (D212 addendum 6).
+5. **The two halves are independent.** They are designed together (the plan row), and can land and be measured apart.
+6. **One run value can cross the facts layer**, as D191 item 3 requires (question 6).
 
-### The loss, measured on five builds
+### What the wide run costs and gains, measured
 
-`(?<=é)x`, `-e utf8`, instructions:u for 200 no-match searches of 1 MiB, subject construction included (gcc -O2,
-dev box, one run each; a sign check, not a verdict;
-`docs/dev/lanes/looklocarch_evidence/signcheck.sh`). "Wide run" is stood in for by `--engine=vm`, which has it today.
+`(?<=é)x`, `-e utf8`, 200 no-match searches of 1 MiB, subject fill included
+(`signcheck.sh` with `signcheck_four_texts.c`, both in `docs/dev/lanes/looklocarch_evidence/`):
 
-| build | half `x`, no `é` | half `é`, no `x` |
-|---|---:|---:|
-| main (before unit 4) | 0.085 G | 0.117 G |
-| T (unit 4) | 3.739 G | 0.117 G |
-| T + 30% table | 3.739 G | 0.117 G |
-| T + 30% table + wide run | 3.949 G | 0.117 G |
-| T + `u8t0` table (no UTF-8 mass) + wide run | 0.085 G | 2.150 G |
+| build | half `x`, no `é` | half `é`, no `x` | `é` and `x`, never adjacent | many `é`, rare `x` |
+|---|---:|---:|---:|---:|
+| T (no unit 4) | 0.088 G | 0.052 G | 2.064 G | 2.060 G |
+| unit 4 | 3.743 G | 0.052 G | 0.937 G | 0.047 G |
+| unit 4 + 30% table | 3.743 G | 0.052 G | 0.937 G | 0.047 G |
+| unit 4 + 30% table + wide run | 3.952 G | 0.052 G | 0.990 G | 0.047 G |
+| unit 4 + `u8t0` (no UTF-8 mass) | 0.088 G | 2.863 G | 2.064 G | 2.071 G |
+| unit 4 + `u8t0` + wide run | 0.088 G | 2.131 G | 1.068 G | 1.075 G |
 
-The last row does search a byte of `é`; the loss then moves to text full of `é`. One fixed table is wrong on some
-text whichever way it is weighted. In the 30% table 15 ASCII lower-case letters are rarer than 0xA9 (b c f g j k m p
-q u v w x y z) and 11 are commoner, so `(?<=é)e` DOES move to 0xA9.
+- Unit 4 loses x43 on the first text and is 2.2 and 44 times LESS work on the last two. (D212 addendum 5's x25 is the
+  same loss on another synthetic text.) A caller can also switch unit 4 off: `--memfn=no-pres-ctx` gives T's row back.
+- On this pattern the wide run costs 5.6% more on the first text and gains nothing.
+- One fixed table is wrong on some text whichever way it is weighted. All four shares of the chosen rule (2, 10, 30,
+  50%) rate `x` below 0xC3, so no choice of share helps this pattern.
+- In the 30% table 15 ASCII lower-case letters are rarer than 0xA9 (b c f g j k m p q u v w x y z) and 11 are
+  commoner, so `(?<=é)e` DOES move to 0xA9.
+
+Where the wide run gains, `(?<=qz)e` in byte mode (`signcheck_qz.c`, 200 searches): `q`-dense text 4.154 G to 0.085 G;
+`z`-dense 0.085 G to 4.054 G; English-like letters equal.
+
+### The hazard: a live quadratic search (K192)
+
+Where the pre-check is a run plus a necessary byte outside the run, the engine loop's re-entry asks both again at each
+run hit, and the byte's `memchr` runs to wherever that byte next occurs. It is on main today, without this feature.
+`grow.sh` (same directory), one search:
+
+| pattern, byte mode | 256 KiB | 512 KiB | 1 MiB | 1 MiB, `-fno-req-handoff` |
+|---|---:|---:|---:|---:|
+| `(?<=ab)ab[a-z]*q` (corpus) | 349 M | 1,375 M | 5,460 M | 21.5 M |
+| `(?<=te)\d*(?:z.\|.z)` | 146 M | 566 M | 2,234 M | 22.5 M |
+| `(?<=te)(?:z.\|.z)`, today | 4.4 M | 6.5 M | 10.7 M | |
+| `(?<=te)(?:z.\|.z)`, wide | 146 M | 566 M | 2,234 M | |
+
+The feature would widen it: the third pattern turns from linear to quadratic. In T's corpus 4 patterns emit the shape
+in byte mode and 3 in utf8 (a count of emitted text, not of slow cases); with the wide run always stated, 8 and 3.
+**K192 is fixed by lane k192fix BEFORE the span unit.** Its fix is not designed here. **Requirement handed to the
+design:** the span unit's gate runs its moved patterns at n, 2n and 4n, the third pattern included.
 
 ## Goals served
 
-- **Rule 1, one home per question.** "Which byte do we search for" is answered by the kit for the landmark and,
-  separately, by the machine's start escape for the engine loop. The feature leaves one answer.
+- **Rule 1, one home per question.** "Which byte do we search for" is answered by the kit for the pre-check and,
+  separately, by the machine's start escape for the engine loop. The feature makes these two one answer on the
+  machines it reaches. The other choosers of question 1 stay separate; a register row is proposed for the family.
 - **Rule 3, seams.** pcrec states a wider fact; the kit keeps the method (D157). No new field crosses.
-- **Rule 4, remodels ride along.** Two answer-identical units land first.
-- **Traded against: D186's per-regime bar.** Every pick change loses on text dense in the newly picked byte (probe:
-  `(?<=qz)e` in byte mode, `q`-dense 4.15 G to 0.085 G, `z`-dense 0.085 G to 3.95 G). Such a regime goes to the owner
-  (`flip-recovery-bar`), not into a narrowing.
+- **Rule 4, remodels ride along.** One answer-identical unit lands first.
+- **Traded against: D186's per-regime bar.** Every pick change loses on text dense in the newly picked byte. Such a
+  regime is discussed with the owner (`flip-recovery-bar`) before any narrowing.
 
 ## Requirements read
 
 | requirement | what it fixes |
 |---|---|
-| D212 addendum 5 | unit 4 lands with its loss; this follow-up is [LOOK-LOCATE] plus the table, `(?<=é)x` the test case; design review before a build go |
-| D212 addendum 1 | the optimization hold, to which addendum 5 is read as an exception |
+| D212 addendum 5 | the follow-up is [LOOK-LOCATE] plus the table, after unit 4, with `(?<=é)x` as test case. Unit 4 lands on a condition: the reach-dense cells timed 2026-12-22 show nothing new. That the follow-up is an exception to addendum 1's hold is the MANAGER'S reading |
+| D212 addendum 6 | the loss on `(?<=é)x` is accepted as permanent; the follow-up goes ahead for its other gains; its build go is asked on the reviewed design |
+| D191 item 2 | the scan byte may come from ANY run position; the run crosses as one uncut span; `<PREFIX>_REQ_BYTE` stays a byte every match consumes |
+| D191 item 3 | a run outside the match is ONE run value, every reader raised together, never a second wider fact |
+| D191 addenda 1, 2 | a fail-fast census before any build; then the remodels, then the feature; the go briefing LISTS the remodels |
+| D191 addendum 3 | S1's rule. Undone by [L3-CONS-REENTRY] or [L3-BYTE-LANDMARK-WIN], "each re-measured against the base it then has"; the code comment adds a third trigger, a primed bench cell that loses for want of the wide run |
+| D160 | the default utf8 prior is authored and script-neutral, and is a `cpfreq` block. Its addendum 1 sets an acceptance floor |
+| the owner, 2026-12-15 (`utf8-table-form`, `utf8-weighting`) | a FIXED table at 30%, from all of Unicode; structure reaches the kit only through the frequency table; internal key first, and a flag to turn it off |
+| manager's ruling, r268 F9 | the owner's fixed 30% table supersedes D160 addendum 1's floor (a manager's rule); D160 itself holds |
 | the owner, 2026-11-18 (`context-producer-home`) | the search span reaches the kit with a negative starting index; one producer |
 | the owner, 2026-11-06 | a lookaround's fixed part joins the ONE find-the-span choice set; negative lookarounds only veto at FINISH |
-| D191.2 | the scan byte may come from ANY run position; the run crosses as one uncut span; `<PREFIX>_REQ_BYTE` stays a byte every match consumes |
 | D157, D167 | the kit gets facts, never methods; admission of the landmark is pcrec's |
-| D172, D168 and addenda | signed start offsets; one context producer |
-| D186 and addendum 2 | the per-regime bar; the default prior is by encoding; changing it is a logged data event with its census |
-| D198 (a) | hull positions may filter, never prove |
-| D210 | scalar decides |
-| [UTF8-RATE] rulings, 2026-12-15 | a FIXED table at 30%, from all of Unicode; structure reaches the kit only through the frequency table; internal key first |
+| D172, D168 and addenda | signed start offsets; one context producer. Addendum 5's trigger does not fire: the walk stays the only reader of its item |
+| D186 and addenda 2, 3 | the per-regime bar; the default prior is by encoding, and changing it is a logged data event with its census; on a blind compile the default table states no REGIME, so the kit's regime rows do not read it |
+| D195, D207 | a mechanism that can be slower gets a public deny; a moved pick is no `abi` step |
+| D198 (a), D210 | hull positions may filter, never prove; scalar decides |
+| K189, D206 addendum 5 | the table's recorded job is to stop a lookbehind scanning a shared LEAD byte. The 30% table does that: `(?<=é)x` no longer scans 0xC3 |
+| K192 | the hazard above |
 | docs/spec/findings.md §2, §3a, §5, §6 | what a rate block may serve; that `-e utf8` has none by default |
 
-**REQ-OPEN.** The bench's run of six tables (granted for 2026-12-17) has no result on record. It can change the
-table's NUMBERS (S10), not where the table lives nor the span half.
-**Not re-posed:** how many hull positions a filter may use is already with the owner; nothing here reads the answer.
-**Vocabulary with no hit at T:** a utf8 default rate block; a run fact with two statements.
+**REQ-OPEN `six-table-run`.** The bench's run of six tables (granted for 2026-12-17) has no result on record. It can change
+the table's NUMBERS (S10), not where the table lives nor the span half.
+**Already built at T:** the signed run, its consumed extent, the kit's pick over it and the negative move (span_arms L3).
+**Vocabulary with no hit at T:** a utf8 default rate block; a run chosen after the machine is built.
 
 ## Site map
 
 | # | site | command (at T) | today | class | rule |
 |---|---|---|---|---|---|
-| S1 | `rb_top_back_displaces`, src/facts/req.c | `'rb_top_back_displaces' -- src` (2) | withholds the wide run when `fwd_reentry` and a nearer landmark exists | CHAIN->TABLE | one home; decisions are declared tables |
+| S1 | `rb_top_back_displaces`, src/facts/req.c (the `displaces` cell of BACK's row in `rb_top_rows[]`) | `'rb_top_back_displaces' -- src` (2) | withholds the wide run when `fwd_reentry` and a nearer landmark exists; a cost rule (D191 add. 3) | CHAIN->TABLE | one home; decisions are declared tables |
 | S2 | `.fwd_reentry`, `pf_derive_req_walk`, src/facts/facts.c | `'fwd_reentry' -- src` (7) | PREDICTS re-entry from the options, before the engine or machine exists | CHAIN->TABLE (with S1) | one question, one primitive |
-| S3 | `req_whole_run` and the facts derived from it (`req_byte`, `req_landmark_maxoff`, `landmark_ctx`, `run_pin`) | `'pcrec_fact_req_whole_run' -- src/gen` (26 lines) | ONE run, chosen in the walk | WIDEN | a shape states the inputs it covers |
-| S4 | `req_k_reentry_sound`, `pf_handoff_applies`, src/gen/emit_dfa.c | `'req_k_reentry_sound' -- src` (9) | re-entry at K < 0 only on a primed machine | AS-IS | - |
-| S5 | `rb_top_judged` | `git show $T:src/facts/req.c` | an UNSTATED one-position consumed run still blocks the wide one (finding F-1) | ROW | one question, one primitive |
-| S6 | `req_pres_spans`, src/gen/emit_dfa.c | `'req_pres_spans' -- src` | the one statement to the kit: members, run at signed `omin`, unit 4's context | SHARED, already satisfied | one producer |
-| S7 | src/facts/landctx.c | `git show $T:src/facts/landctx.c` | context left of a landmark at K >= 0; a run at K < 0 states none (`run=not:k-neg`) | AS-IS | - |
-| S8 | `kit_pres_picks`, `kit_run_decide`, memfn/src/presence.c | `'kit_run_decide' -- memfn/src` | THE pick: rarest position of the stated run; context never enters it | AS-IS | D157 |
-| S9 | `emit_req_move_open`, `emit_req_landmark_move`, `emit_req_handoff_rest` | `'emit_req_move_open' -- src` | the move from hit to start at either sign of K | AS-IS | - |
+| S2b | `.handoff`, same function, read by `rb_top_rg` | `-w 'handoff' -- src/facts/req.c src/facts/facts.c src/facts/facts_derive.h` (16 lines, comments included) | drops a lookahead's bytes from both runs under `-fno-req-handoff` | AS-IS: it reads a deny, the same for both candidates, and predicts no engine | - |
+| S3 | `req_whole_run` and the facts derived from it (`req_byte`, `req_landmark_maxoff`, `run_pin`) | `'pcrec_fact_req_whole_run' -- src/gen` (26 lines) | ONE run, chosen in the walk | WIDEN (when it is chosen, not its shape) | a shape states the inputs it covers |
+| S4 | `req_k_reentry_sound`, called by `pf_handoff_applies`, src/gen/emit_dfa.c | `'req_k_reentry_sound' -- src` (9) | "may a forward re-entry start at this K": K >= 0, or primed | SHARED: the choice asks the same question earlier | one question, one primitive |
+| S4b | `decline_rows[PCREC_DSITE_RESEED]`, src/ir/dfa.c | `'decline_rows' -- src` (7) | the fresh-start half of the same admission, read by NEXT's row | AS-IS: refuses at either sign of K, so the choice need not read it | - |
+| S5 | `rb_top_judged` | `'rb_top_judged' -- src` (4) | an UNSTATED one-position consumed run still blocks the wide one (finding F-1) | ROW | one question, one primitive |
+| S6 | `req_pres_spans`, src/gen/emit_dfa.c | `'req_pres_spans' -- src` (9) | the one statement to the kit: members, and the run at signed `omin` | SHARED, already satisfied | one producer |
+| S7 | src/facts/landctx.c | not at T; lane/u4merge | see "What unit 4's landing moves" | AS-IS | - |
+| S8 | `kit_pres_picks`, `kit_run_decide`, memfn/src/presence.c | `'kit_run_decide' -- memfn/src` (22) | THE pick: rarest position of the stated run | AS-IS | D157 |
+| S9 | `emit_req_move_open`, `emit_req_landmark_move`, `emit_req_handoff_rest` | `'emit_req_move_open' -- src` (5) | the move from hit to start at either sign of K | AS-IS | - |
 | S10 | src/findings/default.rxt | `git show $T:src/findings/default.rxt` | one `freq` block, `serves byte-rate when byte` | ROW (a second block) | data with its code |
-| S11 | `pcrec_find_byte_rate`, src/core/findings.c | `'pcrec_find_byte_rate(' -- src/facts src/gen` (10) | the one accessor; none under utf8 | AS-IS, every reader moves | accessor |
+| S11 | the rate accessors, src/core/findings.c | `'pcrec_find_byte_rate(' -- src/facts src/gen` (10) and `'pcrec_find_set_ppm(' -- src/gen` (1, RETRY's `adaptive-dense`) | eleven readers; none gets a rate under utf8 | ROW for the default's off switch; every reader moves | accessor |
 | S12 | `hors_facts` (memfn/src/finder.c), `m_margin_holds` (window) | tests/memfn/decider_census.tsv | read NONE's uniform mass as a density | AS-IS; reached less often | register 31, 32 |
-| S13 | `pcrec_run_pin`, src/facts/kset.c | `'pcrec_run_pin' -- src` (6) | the engine's `run-pinned` start row, built on the same run | SHARED (needs the CONSUMED run) | - |
+| S13 | `pcrec_run_pin`, src/facts/kset.c | `'pcrec_run_pin' -- src` (5) | the engine's `run-pinned` start row, built on the same run | SHARED: reads the one run's CONSUMED extent | one run value |
+| S14 | `pcrec_never_matches`, src/facts/kset.c | `'machines_final' -- src` (5; the code lines are in internal.h, compile.c and kset.c) | the precedent: a facts-layer answer that reads the finished machines and refuses to be asked earlier | AS-IS; the choice is the second of its kind (NEW-SEAM, below) | goal 3 |
 
-## The five questions
+### What unit 4's landing moves (lane/u4merge, abi 117)
+
+`git diff $T...lane/u4merge -- src` touches 12 files. `src/facts/req.c`, `src/facts/kset.c`, `src/ir`,
+`src/core/compile.c`, `src/core/findings.c`, `src/findings`, `src/gen/lmwalk.c` and `memfn/src` do not move, so S1, S2b,
+S4b, S5, S8, S10, S12, S13 and S14 stand as mapped.
+
+| site | what moves |
+|---|---|
+| S6 | `req_pres_spans` states a context left of each entry (8 positions at most) and reads the new fact `landmark_ctx`; its hits go from 9 to 11 |
+| S7 | appears: src/facts/landctx.c, facts `lookbehind_descs` and `landmark_ctx`. A run at K < 0 states no context (`run=not:k-neg`); the members keep theirs (probe on unit 4's tree, wide: `120=2:[195]![169]!;run=not:k-neg`) |
+| S3 | gains a fourth derived fact: `landmark_ctx` reads `req_whole_run`, so it too is derived after the choice |
+| S2, S4, S9, S11 | same text and same counts; only neighbouring lines in facts.c and emit_dfa.c shift |
+
+Lane k192fix edits the re-entry's text in src/gen/emit_dfa.c (S9's neighbour); re-check S4 and S9 once it lands.
+
+## The questions
 
 ### 1. How many places choose the byte, and which one should they share
 
-At least eight (a floor: counted from the sites read, not from a shape):
+At least eleven (a floor: counted from the sites read, not from a shape):
 
 | # | place | chooses among | reads rates |
 |---|---|---|---|
@@ -110,38 +167,46 @@ At least eight (a floor: counted from the sites read, not from a shape):
 | c | `pcrec_req_pick` | necessary bytes (`REQ_BYTE`, the member landmark) | yes |
 | d | the kit's presence pick, S8 | run positions, or a member over the run | yes |
 | e | `pcrec_run_pin`, S13 | the pinned run's scan position (DFA start row) | yes |
-| f | the kit's window pick (`offset-set` start row) | core positions of the window | yes |
+| f | the kit's window pick, at `offset-set` start rows | core positions of the window | yes |
 | g | the DFA start-escape rows (`memchr`, `first-memchr`, `byte-class`) | nothing: the machine's own first byte, so for a lookbehind its FIRST byte | no |
 | h | the VM's `first-class` start scan | nothing: the start set | no |
+| i | the landmark walk, `pcrec_lmwalk` (src/gen/lmwalk.c, "THE CHOICE RULE") | top-level class positions: largest margin, then leftmost | yes |
+| j | the attempt engine's `pred-memchr` (NEXT) | nothing: the predecessor byte | no |
+| k | LOCATE's `cover` | the kit's window pick at a second site | yes |
 
-Three more read rates to decide WHETHER to search, not for what: the re-entry admission, the landmark walk's margin,
-and RETRY's `adaptive-dense`.
+Two more read rates to decide WHETHER to search: the re-entry admission and RETRY's `adaptive-dense`.
 
-**They should share (d)**, through the row that already shares it: NEXT's `handoff-reentry`, where the engine loop
-calls the pre-check's own search again. The losing case is (d) with (g): pre-check on `x`, loop on 0xC3. The
-disagreement is not only utf8: `(?<=é)xy` in byte mode searches `x`, then 0xC3.
+**(d) and (g) should share (d)**, through the row that already shares it: NEXT's `handoff-reentry`, where the engine loop
+calls the pre-check's own search again. The losing case is (d) with (g): pre-check on `x`, loop on 0xC3. It is not only
+utf8: `(?<=é)xy` in byte mode searches `x`, then 0xC3. (i) stays apart here because its build is declined on a primed
+anchored machine (`PCREC_DSITE_LANDMARK`); [LANDWALK-WINDOW] is the row that would merge it.
 
 By route:
 
-| route | today | with the wide run |
+| route | today | with the feature |
 |---|---|---|
-| DFA, primed | (d) on the consumed part; loop by re-entry, or by (g) where that is declined | (d) on the whole span, loop re-enters on it |
-| DFA, unprimed | the same | re-entry at K < 0 stays declined: keep today's run |
+| DFA, primed | (d) on the consumed part; loop by re-entry, or by (g) where that is declined | (d) on the whole span, loop re-enters on it, unless the cost row keeps the consumed landmark |
+| DFA, unprimed | the same | keep today's run (`(?<=x)qzjv[a-z]*\d` re-enters today, and would not with the wide run) |
 | VM, no prefilter, forced | already the whole span | unchanged |
 | VM, no prefilter, chosen by `auto` | withheld, because S2 predicts before the engine is known: `((?<=qz)e)\1` searches `e`, but `z` under `--engine=vm` | the same as forced |
-| VM hybrid (its prefilter is never primed) | (g) or (e) on consumed bytes | keep today's run |
+| VM hybrid (its prefilter is never primed) | (g) or (e) on consumed bytes | keep today's run (`(?<=(foo))bar` would go from one search to two) |
 
-Census over the corpus (`docs/dev/lanes/looklocarch_evidence/withheld_census.py`; 854 distinct patterns with `(?<=`):
+**The fail-fast census** (`docs/dev/lanes/looklocarch_evidence/primed_census.py`, the rule forced open against today):
 
-| | byte | utf8 | utf8, 30% table |
-|---|---:|---:|---:|
-| compiled | 720 | 725 | 725 |
-| wide run withheld | 212 | 218 | 218 |
-| of these DFA / VM | 142 / 70 | 144 / 74 | 144 / 74 |
-| first search byte would move | 41 | 20 | 38 |
-| artifacts searching two or more literal bytes (a ceiling for disagreement) | 30 | 103 | 29 |
+| corpus, encoding | compiled | run changes, DFA / VM | DFA that re-enter with it | of these, re-entered before too | lost a re-entry | old landmark not in the wide run (DFA) |
+|---|---:|---:|---:|---:|---:|---:|
+| T, byte | 720 | 139 / 69 | 105 | 84 | 0 | 11 |
+| T, utf8 | 725 | 141 / 73 | 108 | 56 | 0 | 11 |
+| T, utf8, 30% table | 725 | 141 / 73 | 105 | 87 | 0 | 11 |
+| unit 4's tree, byte | 741 | **146** / 70 | **110** | 89 | **0** | 12 |
+| unit 4's tree, utf8 | 746 | **148** / 74 | **114** | 60 | **0** | 13 |
 
-The table alone removes most of the utf8 disagreements; the span is what moves the pick into the lookbehind.
+Ruled large enough to go on (r268 F8, the bold figures). The VM column is mostly hybrids, which keep today's run: only 12
+of T's in each encoding have no prefilter and would move. The DFA column is a ceiling, since unprimed machines keep
+today's run too; the re-entry column is the closer count. Where a pattern re-entered before too, only the byte searched
+can change: the first searched byte moves on 39 / 14 / 36 artifacts of T's corpus (byte / utf8 / utf8 with the table).
+Artifacts that search two or more different literal bytes today: 30 / 103 / 29, a ceiling for disagreement; the table
+alone removes most of the utf8 ones.
 
 ### 2. Does unit 4's context already carry what the kit needs
 
@@ -151,8 +216,7 @@ No new seam fact is needed, but the carrier is the RUN, not unit 4's context.
   from every position. `(?<=abcdefghijkl)x` works on the VM at K -12: a presence run has no 8-byte limit.
 - Unit 4's context holds at most 8 positions, some of them hull, and the kit's rule is that context never changes the
   pick. Searching from it would mean lifting that rule and adding a reply saying where the scan byte lay.
-- The two do not double up: when the run is wide, `landmark_ctx` says `run=not:k-neg` and states nothing. Unit 4 stays
-  the filter wherever the run cannot be widened (unprimed machine, a gap between lookbehind and landmark, a member).
+- Unit 4 stays the filter wherever the run is not widened (unprimed machine, a variable gap, a member).
 
 What is missing is on pcrec's side of the seam: knowing, when it states the run, whether THIS machine can use it.
 
@@ -169,171 +233,265 @@ is emitted today for `(?<=foo)`:
 - **Re-use.** A kept hit is stale only once `position - hit > |K|`, not when `hit < position`.
 - **Character boundary (utf8).** A run of whole characters lands on a boundary; `emit_req_landmark_move` also rounds
   up. The design confirms this for a run that begins with a class position.
-- **Soundness.** Re-entry at K < 0 only on a primed machine whose fresh-start fact holds. Sabotage S3405 is the
-  counterexample, `(?<=foobar)\d*x`.
+- **Soundness.** S4 and S4b, asked of the live machine at emission. r268 ran 74 wide-run patterns on 1,500 subjects
+  each against libpcre2, every start offset: 0 differences (byte mode only).
 
 ### 4. Where the UTF-8 table lives, and what moves with it
 
-**Home:** a second `freq` block in `src/findings/default.rxt`, `serves byte-rate when utf8`. The format, resolver,
-digest and kit offer need no code; `--analysis u8g2s30` exercises them today. A `cpfreq` block cannot express the
-chosen rule. The 30% share and its generator are data with provenance (official Unicode data only).
+**Home:** a second block in `src/findings/default.rxt`, `serves byte-rate when utf8`. The format, resolver, digest and
+kit offer need no code; `--analysis u8g2s30` exercises them today.
 
-**Readers:** the ten call sites of S11 and, through the offer, every kit pick, for EVERY utf8 pattern. Measured
-already (docs/dev/lanes/u8rules_report.md): 1,893 of 13,175 compiling utf8 cases move (14.4%), most with ASCII-only
-patterns, 0 answer changes.
+**It amends D160's form.** D160 names a `cpfreq` block; the chosen rule raises lead bytes by structure, which a table of
+code points cannot say (u8bench_report.md, "Format and loading"), so the block is `freq`. This is recorded as amending
+D160 when the table lands. D160's substance holds: the table is authored from all of Unicode and favours no script.
+
+**Known misses, recorded.** D160 addendum 1's floor (docs/dev/optloop/lossreview/misc.md §3.1) is superseded. Two of
+its six cells still search 0x80 in the pre-check, as today, because the 30% table rates 0xF0 (76,187 ppm) above 0x80
+(3,977):
+
+| cell | shape | stops today | the floor's stops | with the 30% table |
+|---|---|---:|---:|---|
+| `lit-1ch-4b` | `😀` | 14,582 | 2,638 | still 0x80: a miss |
+| `qnt-bounded-4b` | `😀{2,4}` | 12,027 | 2,638 | pre-check still 0x80; the loop's byte moves 0x9F to 0x80: a miss, not re-counted |
+
+The other four shapes move as the floor wanted: `Straße` to `S`, `@é` and `user@例え.jp` to `@`, `(?i)abc` to `b`/`B`.
+
+**Readers:** S11's eleven and, through the offer, every kit pick that is not a regime row (D186 addendum 3), for EVERY
+utf8 pattern. Measured already (docs/dev/lanes/u8rules_report.md): 1,893 of 13,175 compiling utf8 cases move (14.4%),
+most with ASCII-only patterns, 0 answer changes.
+
+**The off switch.** Once `default` serves utf8, no caller and no test can get today's behaviour back: every analysis
+chain ends in `default`. The owner's words on the table include "use one of the optimization flags you freed up to turn
+it off", and D195 gives a public deny to anything that can be slower. The design supplies it; tests reach NONE by it.
 
 **What else moves:**
 - the `<PREFIX>_FINDINGS` stamp of every utf8 artifact that asks for a rate (`byte-rate=none` becomes a digest). Byte
-  artifacts keep theirs: the digest is over the served rates;
+  artifacts keep theirs. By D207 this is no `abi` step (a value the stamp already takes); D160's "an abi event when
+  built" is older. The design confirms it;
 - the listing's `why` (`rate:none(utf8)->rightmost`);
-- docs/spec/findings.md §2, §5 and §6, which state that utf8 has none;
-- **tests that use `-e utf8` as their way to reach NONE**: 13 files under tests/ name `none(utf8)` or
-  `byte-rate=none` (74 lines), among them sabotages S301, S308, S314, S993, S995 and S4535. They need another route to
-  NONE or they stop testing it silently;
+- **every check whose verdict depends on a compile having no rate.** That is the population, and it is not a string
+  count: 13 files under tests/ (74 lines) name `none(utf8)` or `byte-rate=none`, and others reach NONE through
+  `-e utf8` without naming it. Three kinds, with witnesses found so far (a floor):
+  - *go red*: S301, S308, S993, S995, S3450, S4535 stop reaching (r268's reach run);
+    tests/codegen/run_prechecks.sh §3.7c (its pattern's `REQ_BYTE` moves 101 to 120);
+  - *go silent*: S461 and S294 still reach (`REQ_BYTE` stays 120 and 64) but plant in a branch, or a tie, that a table
+    never takes; nothing reports it;
+  - *lose their tie*: S1094 (`ba`, 97 to 98), S1095 (`abcd`, 100 to 98), S1096, S1097 (`x.*abc`, 99 to 98), S458.
+  Finding the rest needs the suites run with a stand-in utf8 default, plus every sabotage row that plants in a no-rate
+  branch (`'!rate\|uniform_mass' -- src/core/findings.c`);
+- spec: findings.md §2, §5, §6; tuning.md §2.27¶3 (the pick is the rightmost member under other encodings), §2.54¶2
+  (`(*UCP)a\sb` under `-e utf8` has no prior), §2.35 (`adaptive-dense`); match_api.md §6.3.10¶10's stamp example;
 - [SPAN-PICK-UTF8] is answered by this table, and its landing is the retiring trigger of register rows 31 and 32.
 
-**Separating the two effects:** each has a switch today, so neither needs the other.
+**Separating the two effects:** each has a switch today, so neither needs the other. They interact in size, so the span
+is measured with the same table on both sides.
 
 | effect | vary | hold fixed |
 |---|---|---|
-| table | `--analysis u8g2s30` against none, `-e utf8` | the binary (T) |
+| table | `--analysis u8g2s30` against none, `-e utf8` | the binary |
 | span | the binary, before and after | `-e byte` (its table does not change), then `-e utf8 --analysis u8g2s30` on both sides |
 
 ### 5. Order, by dependency only
 
-1. [FLIP-LOSSES] unit 4 (the owner's order; S6 and S7 are its code).
-2. RM-1, then RM-2 (RM-2 reads what RM-1 stores), then the span unit.
-3. The table depends on none of RM-1, RM-2 or the span unit, nor they on it. Its numbers wait on the REQ-OPEN result
-   or a ruling to go without it.
+0. The fail-fast census (D191 addenda 1 and 2): DONE at compile level, question 1. The design refines it.
+1. Before the span half: [FLIP-LOSSES] unit 4 (S6, S7 and the fourth derived fact are its code), and the K192 fix.
+2. Remodel RM, then the span unit. The build-go briefing lists RM (D191 addendum 2). A span unit stopped before RM
+   lands none of it.
+3. The table depends on none of these, nor they on it. Its numbers wait on `six-table-run` or a ruling to go without.
+
+### 6. How one run value serves every reader
+
+D191 item 3 allows one run value across the facts layer. It is possible, by moving WHEN the run is chosen:
+
+- **The walk ends with two candidates; the facts layer publishes one.** The second is private to the walk's result and
+  dies at the choice. No accessor, no printer and no reader ever sees it. `--emit-facts` prints the chosen run.
+- **Nothing asks too early.** Every reader of the run and its derived facts is in src/gen (S3's command; no hit in
+  src/opt or src/ir). The first ask is the scan-edge pass's question to the emitter, in src/core/compile.c, after the
+  forward machine is built (`'pcrec_dfa_scan_state_written' -- src/core/compile.c`). A VM compile with no prefilter first
+  asks at emission.
+- **The consumed run is not a second fact.** It is the run's own consumed extent (`cons_lo`, `cons_hi`, stored today).
+  S13 already works from it: wide, `((?<=foo)bar)` lists run `666f6f626172` and `run_pin 0:3+3`, the `bar` part.
+- **The walk's other facts do not depend on the choice** (`req_set`, `req_set_maxoff`, `req_pieces`).
+- **Home: the facts layer**, not a slot of the start table. The facts derived from the run are the facts layer's, so a
+  choice in src/gen would make them call upward. S14 is the precedent for a facts answer that reads a finished machine.
+
+Constraints on the choice, handed to the design:
+
+1. It may read the engine verdict, "is this forward machine primed", K's sign, the two candidates and the compile's own
+   options. It may NOT read any start-table slot's answer (NEXT reads FIRST, PRESENCE and then the run: a cycle), nor a
+   deny mask (`cand_nodes[]` reads NEXT under counterfactual denies, and would see another run than the artifact's).
+2. "The machine is known" means the forward machine as built, not `machines_final`: the first reader comes before that.
+   An ask before the forward machine is an internal error, as at S14.
+3. It is made once per attempt and stored; every reader gets that answer. Primed is read live, and later passes can merge
+   start states or swap the machine (`rev-end`). That can cost a re-entry, never an answer: S4 asks again at emission.
+4. A compile that retries another engine has a new record and chooses again.
+5. Compound artifacts share a pattern's facts between parts with their own machines: not traced here, to be checked.
 
 ## Register rows looked up
 
-Search: the register table of architecture.md for each site's file, function and tag.
+Search: the register table for each site's file, function and tag.
 
 | row | why it matches | disposition |
 |---|---|---|
-| 10 (signed start offsets in `CandRow`) | its event IS [LOOK-LOCATE]; its missing bench cell is now `asr-lb-fixed` | NOT CARRIED: the form chosen keeps K in the run fact, no start-table row gains an offset, and the presence run has no -8 limit. Propose re-aiming the event at "a WINDOW-site locate at a negative offset" |
+| 19 (one first-row walker) | names req.c's `RB_ROW_SCAN` (4 uses) as a ride-along on that file's next edit; RM edits req.c and adds a declared table | RIDES FIRST: req.c's walker joins as its own no-mover commit, the new table walks on the shared walker, and the row's fallback-row check comes due with them |
+| 23 (record builders start from a stated value) | RM changes what the walk returns and who writes `ReqRun` | JOINS RM. At T the builders start from `rr_unit()` and `pf_req_run_none()`; RM's new record does too, and the manager can close the row there |
+| 24 (offset-bound family) | the run's offset | NOT CARRIED: K is done; RM changes no bound's representation. The rest keeps its own trigger |
+| 30 (K-sign family, noted deviation) | RM asks K's sign at a new place | NOT corrected first (its event is A-POSDOM's landing). The choice asks through S4's shared predicate, so the family gains a caller, not a hand test |
+| 2 (engine identity asked one way) | the choice asks the engine | NOT CARRIED; the choice asks through one accessor shared with S14, not a new `fit.chosen` test |
+| 14 (alternation folds, stage 3) | same walk in req.c | NOT CARRIED: stage 3m rides [RUN-POS-SET-REST]. The two passes serialise |
+| 10 (signed start offsets in `CandRow`) | its event IS [LOOK-LOCATE], now fully fired (the plan row names the bench cell) | NOT CARRIED: the form chosen keeps the offset in the run fact, no start-table row gains one, and a presence run has no -8 limit. Re-aim proposed below |
+| 12 (stream roadmap areas) | the choice could have sat in A-SEAM's start table | NOT CARRIED: it sits in the facts layer, so A-SEAM's files are not opened for it; A-PLAN's seam is unchanged |
 | 1 (rows carry their recover/finish action) | event names [LOOK-LOCATE] | not carried: no new act; `handoff-reentry` is reused |
 | 21 (one home for "where the search resumes") | S4, S9 | not carried: the same re-entry form on more patterns, not a second form |
 | 22 (asking cadence) | the re-entry admission reads the run's mass | not carried: the rule is unchanged, only its input widens |
-| 24 (offset-bound family) | S3 holds two bounds after RM-1 | joins RM-1: both use `PfBound` |
-| 30 (K-sign tests, noted deviation) | S9 | not carried: no new test of K's sign |
-| 31, 32 (NONE read as a density, noted) | S12 | the table fires their trigger; the kit re-reads both at that landing |
+| 31, 32 (NONE read as a density, noted) | S12 | the table fires their trigger. NOT CARRIED here: the off switch keeps NONE reachable, so the table does not correct them. At its landing main files a kit request to re-read both |
 | 37, 40, 41 (`fd_pres`, `kit_pres_picks`) | S8 | not carried: the kit's code is untouched |
 | 47, 48 (deny mechanism, renderer interface) | the seam | not carried: no `MF_SITE_ABI` event |
 | 56 (kit signed-offset index) | the signed-offset family | not carried: window_text.c and generic.c untouched |
 
-**Proposed row (one).** Remodel: the kit may pick its scan byte from an EXACT context position. Shape rule: a shape
-states the inputs it covers. Where: memfn/src/presence.c (the context rule) and the reply. Event: a bench cell whose
-rarest byte is in a lookbehind separated from the landmark by a gap, or on an unprimed machine. Size M, an
-`MF_SITE_ABI` event. Deletes: the rule that context never enters the pick, for exact positions only.
+**Proposed rows** (register columns; the manager writes them):
+
+| remodel | shape (rule) | where | event | size, gate | deletes | status |
+|---|---|---|---|---|---|---|
+| One home for "which byte does this artifact search for" | Notice siblings; One question, one primitive | question 1's choosers: `rn_choice_rows`, `pcrec_req_pick`, `pcrec_run_pin`, the DFA start-escape rows, `first-class`, `pcrec_lmwalk`, `pred-memchr`; the kit's presence and window picks | the next new start row that picks a byte, or a bench cell lost because an artifact's pre-check and loop search different bytes | L; each member no-mover until its pick changes | each member's own pick rule, as it joins | open |
+| The kit may pick its scan byte from an EXACT context position | A shape states the inputs it covers | memfn/src/presence.c (the context rule) and the reply | a bench cell whose rarest byte is an exact lookbehind position at a FIXED distance from the landmark, on an unprimed machine or a hybrid | M; an `MF_SITE_ABI` event | the rule that context never enters the pick, for exact positions | open |
+
+A variable gap between lookbehind and landmark cannot fire the second row: the facts state no context there
+(`(?<=é)\d{1,3}x` lists `120=not:gap` on unit 4's tree). It would need a second search.
+**Re-aim of row 10's event:** "a bench cell that loses because an `offset-set` row cannot scan a lookbehind position", its
+sentence on lookbehinds wider than 8 bytes (`-MF_MAX_BACK`) kept.
 **Noted deviations proposed:** none.
 
 ## Remodels that land first
 
-| unit | what changes shape | gate | size | checks that bind it | separable | deletes |
-|---|---|---|---|---|---|---|
-| RM-1 | the walk stores BOTH the best consumed run and the wide (BACK) run, with bounds and consumed extents; the accessor answers today's choice | no-mover: byte identity on both encodings and both engines, `--emit-facts` unchanged | S-M | `[facts-look]` in tests/codegen/run_facts_checks.sh; S3480-S3484, S3675-S3677 (anchored in the moved lines) | yes: nothing reads the second run | nothing alone; it exists for RM-2 |
-| RM-2 | S1 and S2 become one declared choice, "which stated run is this machine's landmark", asked where the engine and machine are known; its rows first reproduce today's answer | the same | M | the same, plus S3405 and the KW-8 pick shadow | yes: rows equal to today's rule move nothing | the `fwd_reentry` prediction in facts.c and BACK's `displaces` cell |
+One unit, RM (r268's RM-1 and RM-2, joined: the first deleted nothing alone and existed only for the second).
 
-Speed gate: byte-identical C is the proof for both.
-Hazards for RM-2: `req_landmark_maxoff`, `landmark_ctx`, `req_byte` and `run_pin` derive from the run, so they must
-derive after the choice; `run_pin` and the hybrid's `run-pinned` row need the consumed run whatever is chosen
-(`((?<=foo)bar)` pins `bar` today); a compile that retries another engine must choose again. No code under src/opt
-reads the run, so the later choice has no reader ahead of it (`'pcrec_fact_req_whole_run' -- src`: src/facts and
-src/gen only).
+| | RM: the run is chosen where the machine is known |
+|---|---|
+| what changes shape | (1) The walk returns its TOP answer twice, with the wide candidate admitted and with it refused, each a whole candidate (run, bound, consumed extent) with the lookahead part already judged inside it; plus today's judgement "the consumed part has a landmark to keep". (2) S1 and S2 become one declared choice in the facts layer between the two. (3) S4's predicate moves below src/gen, so the choice and NEXT ask one function |
+| why whole candidates | the lookahead part is judged against the running best, so taking the wide run decides whether it joins: `(?<=foo)\w*[ab](?=bar)` states `[ab]bar` today and `foo` when wide |
+| why the judgement is carried | today's rule reads a best run BELOW the listing floor, which no stated run shows |
+| rows in RM | today's answer exactly: the option prediction STAYS, as a row. It withholds the run on `auto`'s VM artifacts, and asking the real engine would move those with no prefilter (12 of T's corpus in each encoding; the 57 / 61 hybrids keep today's run) |
+| gate | no-mover: byte identity on both encodings and both engines, `--emit-facts` unchanged |
+| size | M |
+| checks that bind it | by command, not by list: `python3 -I docs/dev/lanes/looklocarch_evidence/anchor_rows.py REPO FILE FUNCTION...`. At T it names 24 sabotage rows: 19 in src/facts/req.c (`rb_top_landmark_free`, `rb_top_judged`, `rb_top`, `rb_top_back`, `rb_top_rg`, `rb_top_ahead`, `rb_top_ahead_displaces`, `pcrec_req_walk`: S3481-S3483, S3713, S3715, S3455, S3409, S3673, S3674, S3717, S3716, S3678-S3680, S3714, S3675-S3677, S1907), 2 in `pf_derive_req_walk` (S3480, S3484), 3 in `pf_handoff_applies` (S1707, S1712, S3405). It reads a row's first file only: S3382 (its second) and S3412, a reader of the run, are added by hand. Also `[facts-look]` in tests/codegen/run_facts_checks.sh, run_prechecks.sh [5.12a], tests/codegen/reqcube_check.py, tests/lookaround/d27_l1/check_listing.py (on d27_l1 and d27_l3), tests/lookaround/d27_l2/l2_check.py, and the KW-8 pick shadow |
+| generic writers to guard | `pf_store_empty` and the denied path (an empty run, no choice made); `pf_derive_req_walk`, which today fills all four of the walk's facts in one step |
+| separable | yes: rows equal to today's rule move nothing |
+| deletes | `fwd_reentry` as a walk parameter (its fields in facts_derive.h and `RbWalk`); emit_dfa.c's private copy of S4's predicate |
+
+Speed gate: byte-identical C is the proof.
+
+**What the span unit then does, and deletes:** the option-prediction row, `rb_top_back_displaces` and the unlisted-best
+judgement for the wide run go. Its declared movers include `auto`'s VM artifacts with no prefilter (12 at T in each
+encoding).
+Sabotage rows it retires or re-aims: S3480 and S3484 (the prediction), S3455 and S3481-S3483 (the `displaces` rule);
+S3677 (it plants a read of the walk parameter) already at RM.
 
 ## The general form and its siblings
 
-**General form.** The necessary run is ONE span of position sets with a signed start and a consumed extent. pcrec
-states the widest span this artifact's machine can restart from. The kit picks the byte. The first search and every
-re-search are the same site.
+**General form.** The necessary run is ONE span of position sets with a signed start and a consumed extent. Each
+artifact states one: the widest span its machine can restart from that still holds the consumed landmark. The kit picks
+the byte. The first search and every re-search are the same site.
 
-With the widest sound span stated there is no cost choice left in pcrec between BACK and the consumed run: the wide
-one contains the narrow one and the kit may still pick a consumed byte. S1's question becomes soundness, a machine
-fact.
+**Where the wide span does not hold the consumed landmark, a declared cost row decides.** The wide run is the lookbehind
+plus the pattern's HEAD, cut to the first 32 positions; the landmark it replaces may lie further on, and the kit cannot
+pick a byte it was not sent. 11 patterns of T's corpus in each encoding, all re-entering either way. Witnesses:
+
+| pattern, byte mode | today | wide | cost, 1 MiB of English |
+|---|---|---|---|
+| `(?<=the )e[0-9]{1,3}xqz` | `[0-9]xqz` at K 3 | `the e[0-9]` at K -4, `xqz` gone | 20 searches: 12.6 M to 81.0 M |
+| `(?<=te)(?:z.\|.z)` | byte `z` at K 1 | `te` at K -2, `z` only a gate | linear to quadratic (K192) |
+| `(?<=foobarbaz)x.{0,3}quux` | `quux` at K 4 | `foobarbazx` at K -9, `quux` gone | not measured |
+| `(?<=a{32})z` | byte `z` at K 0 | 32 x `a`, `z` gone | not measured here |
+
+The row's safe default is today's answer, the consumed landmark; the design may refine it within D186's bar.
 
 | member of the family | fit |
 |---|---|
 | L3 BACK (lookbehind + run) | is the form |
 | L2 AHEAD (run + lookahead) | already on the DFA route; the lookahead half of [LOOK-LOCATE] needs no unit |
-| unit 4's context | the same facts as a filter, where the run cannot be wide |
-| [L3-BYTE-LANDMARK-WIN] | absorbed for primed machines: the kit picks by rate |
+| unit 4's context | the same facts as a filter, where the run is not wide |
+| [L3-BYTE-LANDMARK-WIN] | NOT absorbed: it is the cost row's own case. Re-measured at T on its pattern `(?<=qz)(?:a.\|.a)`, 5 searches of 1 MiB: English 11.1 M both ways, `qz`-dense 89.3 M today and 115.5 M wide. Its recorded x6 win and x4.4 loss were against the base before U3 |
 | [L3-CONS-REENTRY] | needed only for unprimed machines, which keep today's run |
-| [L3-RUN-CAP], [L3-BACK-CLIP], [L3-CLASS-ONE], [L3-MEET-WIDE], [L3-NESTED-HEAD] | widen the producer; fit unchanged |
+| [L3-BOUNDED-RUN-REFINE] | F-1 below; the span unit closes its listed cases |
+| [L3-RUN-CAP], [L3-BACK-CLIP] | NOT neutral: a long lookbehind fills the 32 positions and drops consumed bytes, which is how a wide run loses its landmark. Both feed the cost row |
+| [L3-CLASS-ONE], [L3-MEET-WIDE], [L3-NESTED-HEAD] | widen the producer; fit unchanged |
+| [LOOK-STARTSET] | the start set and the k-set walk reading the same lookaround item: what the loop scans with wherever the wide run is refused. RM is not the second reader of the item that its body waits for |
 | [CTX-FACTS-NEG] | negative lookbehinds stay out: they only veto |
 | [CAND-SPAN], [CTX-SIDES-PRODUCER] | read the same positions; no conflict |
 
-**Finding F-1 (S5).** `(?<=foo)[ab]` states no run although nothing competes with `foo`: the consumed `[ab]`, one
-position and below the 16-bit floor, is never stated yet counts as "a landmark to keep". `(?<=foo)[ab]*` does state
-`foo`. The same rule stops [LOOK-LOCATE]'s own example, `(?<=\x00\x01)[a-z]+`, which searches 0x00, the lookbehind's
-first byte. RM-2's choice sees only STATED runs, which corrects it as the feature's first mover. Class: a choice row
-reading a value its own listing floor discards; one sibling was fixed (the running best, review r140), this is the
-other.
+**Finding F-1 (S5), already on record as [L3-BOUNDED-RUN-REFINE]** (review r66 EMIT-1 noted `(?<=foo)b` and
+`(?<=foo)[bc]`). `(?<=foo)[ab]` states no run although nothing competes with `foo`: the consumed `[ab]`, one position and
+below the 16-bit floor, is never stated yet counts as "a landmark to keep". The same rule stops [LOOK-LOCATE]'s own
+example, `(?<=\x00\x01)[a-z]+`, which searches 0x00. RM keeps this behaviour; the span unit corrects it, as a declared
+mover, by judging STATED runs only. That is a different fix from the row's proposed dominance facts, and it also ends the
+row's byte/utf8 difference: `(?<=a)(b)\1x` states `ab` in byte mode and nothing in utf8 today, and `ab` in both when wide.
 
-**Unlocks.** (1) The `auto` VM route gains the wide run once the choice is asked after engine selection; trigger: the
-span unit's census. (2) Scanning from exact context: the proposed register row.
+**Unlocks.** (1) The `auto` VM route gains the wide run; it comes with the span unit. (2) Scanning from exact context: the
+proposed row. (3) [LOOK-STARTSET], on its own trigger.
 
 ## Seams
 
-| seam | writer | readers | facts down | facts up | new calls | text round trip |
-|---|---|---|---|---|---|---|
-| facts -> gen, the run (LAYER) | req.c, one walk | RM-2's choice; `run_pin` | two runs, bounds, consumed extents | none | none against the layers | yes, `--emit-facts` |
-| ir -> gen, `pcrec_dfa_primed` (LAYER) | src/ir/dfa.c | S4 today, RM-2's choice added | primed or not | none | gen calls ir, down | existing accessor |
-| pcrec -> kit, the pre-check site (MODULE) | `req_pres_spans` | the kit's presence rows | UNCHANGED form; a longer run at a negative `omin` | the scan position and hit, as today | none | yes |
-| analysis -> every rate reader | default.rxt | S11, then the kit | a utf8 table where there was none | none | none | yes, the file is text |
+| seam | writer | readers | facts down | facts up | new calls | contract and test | text round trip |
+|---|---|---|---|---|---|---|---|
+| ir -> facts, the engine verdict and `pcrec_dfa_primed` (LAYER, NEW for the run) | src/ir/dfa.c, `Job.fit` | the choice; S4's predicate | primed or not; which engine | none | facts reads ir, down, as `pcrec_never_matches` does | the accessor's header; an ask before the machine is an internal error | two plain values, writable as text; not listed today (the listing shows the run they lead to) |
+| facts -> gen, the run (LAYER) | the choice, one place | S3's readers, `run_pin`, and `landmark_ctx` after unit 4 | ONE run, bound, consumed extent | none | none | docs/spec/facts_listing.md §4.1.2; `[facts-look]` | yes: the chosen run is the listed run |
+| pcrec -> kit, the pre-check site (MODULE) | `req_pres_spans` | the kit's presence rows | UNCHANGED form; a longer run at a negative `omin` | the scan position and hit, as today | none | API: `mf_site.pspans`, memfn/include/memfn.h. Checker: `pres_run_check`, memfn/src/compose.c, which puts no floor on `omin` (the forced VM sends -12 today). Test: tests/memfn/run_presence.sh | yes |
+| pcrec -> kit, the rate offer (MODULE) | src/core/findings.c | every kit pick but the regime rows | a utf8 table where there was none | none | none | docs/spec/findings.md §4, §5; tests/findings/ | yes, the file is text |
 
 ## What is deleted
 
-- RM-2: the `fwd_reentry` walk parameter and its prediction; BACK's `displaces` cell; the duplicate "is there a
-  landmark to keep" judgement for BACK.
-- The feature: the second search of the engine loop, for each artifact that moves to the re-entry.
-- The table: nothing. The NONE arms stay, for a caller's analysis that serves no utf8 rate.
+- RM: the `fwd_reentry` walk parameter; the private copy of S4's predicate.
+- The span unit: the option prediction, `rb_top_back_displaces`, the unlisted-best judgement for the wide run; and the
+  second search of the engine loop, for each artifact that moves to the re-entry.
+- The table: nothing. The NONE arms stay, for the off switch.
 
 ## What the design step must decide
 
-1. (S1, S2) RM-2's home: a new slot of the start table, or a choice in front of PRESENCE; and its row order.
-2. (S3) How the four derived facts follow the choice, and what `--emit-facts` prints for the run not chosen.
-3. (S4) The fail-fast census (D191 addendum 1): of the 142 / 144 withheld DFA patterns, how many are primed with the
-   fresh-start fact. This count is NOT known here; if it is small, the span unit stops.
-4. (S5) Whether F-1 lands with the span unit or as its own choice change.
-5. (S9) A wide run beginning with a class position under utf8: the boundary argument.
-6. (S7) That a pattern moving from unit 4's filter to the wide run loses no exact or hull position the filter tested;
-   the run is clipped at 32 positions, the context at 8.
-7. (S10) The table's numbers after the REQ-OPEN result, its generator and provenance; and how the owner's "internal
-   key first" is met: `--analysis` is already a key, the shipped default would be the second step.
-8. (S10) How tests reach NONE once utf8 has rates.
-9. The regimes for D186's bar, at least: dense in the picked byte, dense in the byte no longer picked, neither.
-10. The spec hunks: docs/spec/findings.md for the table; docs/spec/facts_listing.md and match_api.md for the run.
+1. (S1, S2) The choice's rows and their order, within question 6's constraints, and how the facts layer marks "the
+   forward machine is built".
+2. (S3) How the derived facts (three at T, four after unit 4) follow the choice.
+3. (S4) The refined census: which of the 139 / 141 (T) DFA patterns change the byte searched, in which regimes.
+4. (S1) The cost row, for runs that do not hold the consumed landmark: its condition and evidence.
+5. (S9) A wide run beginning with a class position under utf8: the boundary argument. r268's answer check was byte mode
+   only; utf8 is owed.
+6. (S6, S7) That a pattern moving from unit 4's filter to the wide run loses no exact or hull position the filter
+   tested; the run is clipped at 32 positions, the context at 8.
+7. (S10, S11) The table's numbers after `six-table-run`, its generator and provenance; "internal key first"
+   (`--analysis` is already a key; the shipped default is the second step); and the off switch, public by D195 because
+   the default can be slower.
+8. (S11) How tests reach NONE: by that switch; and the full list of checks question 4 describes.
+9. The regimes for D186's bar, at least: dense in the picked byte, dense in the byte no longer picked, neither. D191
+   addendum 3's condition binds: re-measured against the base as it then is. [L3-BYTE-LANDMARK-WIN]'s `qz`-dense cell
+   (x4.4 when recorded, x1.29 at T) is one of them.
+10. (K192) The growth check at n, 2n and 4n over the moved patterns, on a tree that holds the K192 fix.
+11. The spec hunks: for the table, question 4's list; for the run, facts_listing.md §4.1.2 and match_api.md §6.3.7
+    (`REQ_BYTE`, `REQ_RUN` and `REQ_HANDOFF` values move; e.g. `(?<=foobarbaz)x.{0,3}quux` 113 to 120 if made wide).
 
 ## Open questions for the owner
 
-**loss-stays.** You accepted unit 4's loss on `(?<=é)x` as temporary, expecting this work to remove it. It will not,
-with the table you chose.
-- TODAY: with unit 4, text full of `x` and with no `é` is about 44 times more work than before it.
-- EXAMPLE (run): add the 30% table and search all of `éx`: still `x`, because your table says `x` is rarer than either
-  byte of `é`. The same text costs the same. A table that treats UTF-8 bytes as never seen does search `é`, and then
-  text full of `é` is about 18 times more work.
-- Recorded so far: "accept some losses; users can analyze their own text" ([UTF8-RATE], 2026-12-15) covers a wrong
-  table guess in general. It was not said of this loss, which D212 addendum 5 calls temporary.
-- LEANING: keep the 30% table, record this loss as the ordinary price of a fixed table (cure: `--analysis` on the
-  user's own text), and build the follow-up for what it does give: one search instead of two, and the lookbehind's
-  byte wherever it is the rarer one (`(?<=é)e`, `(?<=qz)e`).
+None. `loss-stays` is answered: the loss is accepted as permanent (D212 addendum 6). The off switch is already in his
+words on the table (question 4). Losing regimes go to him with the design's numbers (`flip-recovery-bar`).
 
 ## Standing questions (docs/design/CLAUDE.md)
 
-- **Measurement regime.** Relevant. The numbers here are instruction counts on two or three synthetic texts, one run
-  each: signs, not verdicts.
-- **Independent control.** The census compares two compiles by one binary, so it shares the compiler with what it
-  counts; it sizes a population and proves nothing about answers.
+- **Measurement regime.** Relevant. The numbers here are instruction counts on synthetic texts, no-match searches, gcc -O2,
+  the dev box, one run each: signs, not verdicts. A different text flips them, as the tables show.
+- **Independent control.** The census compares two compiles that share the compiler with what it counts; it sizes a
+  population and proves nothing about answers. r268's answer check used libpcre2.
 - **What moves when the data is regenerated.** Relevant to the table: question 4.
 
 ## Appendix: declared tables against the general form
 
 | table | verdict |
 |---|---|
-| `rb_top_rows[]` (src/facts/req.c) | BACK's `displaces` cell leaves; AHEAD's stays |
+| `rb_top_rows[]` (src/facts/req.c) | BACK's `displaces` cell leaves with the span unit; AHEAD's stays |
+| `rn_choice_rows[]` (src/facts/req.c) | unchanged; still compares runs inside the walk |
+| the choice (new, src/facts) | RM adds it with today's rows |
+| `decline_rows[]` (src/ir/dfa.c) | unchanged; its RESEED row stays NEXT's |
 | `cand_rows[]` PRESENCE, FIRST, NEXT, RETRY (src/gen/emit_dfa.c) | no new act; `handoff` and `handoff-reentry` gain patterns |
+| `cand_nodes[]` (src/gen/emit_dfa.c) | no new node: the choice is not a slot |
+| `lmwalk` conjuncts (src/gen/lmwalk.c) | unchanged; declined on primed anchored machines |
 | `fd_rows[]`, `pc_rows[]` (memfn/src) | unchanged |
 | the `PRE` row of tests/memfn/site_manifest.tsv | unchanged statement form |
 | src/findings/default.rxt | one block added |

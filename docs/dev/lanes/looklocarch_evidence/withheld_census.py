@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""looklocarch: how many corpus lookbehind patterns lose the wide run to `rb_top_back_displaces`.
+"""SUPERSEDED by primed_census.py (review r268 F21: `-fno-req-handoff` also drops lookahead bytes, so it over-counts).
+looklocarch: how many corpus lookbehind patterns lose the wide run to `rb_top_back_displaces`.
 
 usage: python3 -I withheld_census.py REPO PCREC ANALYSIS_DIR SCRATCH_DIR
 Compiles every distinct corpus pattern containing `(?<=` as is and with `-fno-req-handoff` (which makes
