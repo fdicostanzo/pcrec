@@ -3,13 +3,25 @@
 Revised by lane unit4fix for review r258 F13-F21 (each tagged inline).
 
 usage: timing.py TREE OUTDIR [--dry-run] [--limit N] [--grep RE]
+       timing.py TREE OUTDIR [--pop-keys K,..] [--rep-cells NAME,..] [--base DIR]
+       timing.py --v1-selftest
+
+--pop-keys / --rep-cells run ONLY the named population keys and representative cells (naming either empties the other
+list unless it is named too). Without --base such a partial run records its rows and prints no comparison verdict.
+With --base DIR the verdict is computed over DIR's rows with this run's rows replacing the same key / cell+layer.
+
+INSTRUMENT CORRECTION (lane u4verdict, made AFTER the 2026-12-21 data was seen; no threshold, regime, floor or
+verdict line moved): V1 used to require a context byte read on every changed line of B. A lookbehind such as
+`(?<=(?s).{3})` renders a distance-only check (`c >= 3 && 1 && 1 && 1`) with no byte read, and was called INVALID.
+V1 now asks the design's own question: is B's line exactly A's line with a rendered context check added (v1_line).
+It is also stricter than the old test, which passed ANY changed line that happened to read a context byte.
 
 ARMS (one axis): A = `--memfn=no-pres-ctx` (byte-identical to main's default at unit 4), B = the default (the
 pre-check states and checks each presence entry's landmark context). Per mover, before any timing (F13, F20):
   - ARM-A IDENTITY: arm A's rx.c/rx.h equal a `build/pcrec-harness --harness=no-landmark-ctx` compile (the statement
     withheld): else the comparison is INVALID (an arm that is not "main at unit 4").
-  - V1 (one axis): rx.h identical, and every changed line of B against A reads a context byte (`[<cursor> - <n>]`):
-    else INVALID (B's diff moves bytes outside the rendered check).
+  - V1 (one axis): rx.h identical, and every changed line of B is A's line with a rendered context check added
+    (byte reads or the distance-only form; v1_line): else INVALID (B's diff moves bytes outside the rendered check).
 A pattern whose two artifacts are byte-identical is `same-bytes` and not timed (NEUTRAL by construction).
 
 POPULATION cells: the census population (flipcen_evidence/census.tsv, DFA by default / VM by deny, 555 keys), five
@@ -35,7 +47,18 @@ cells on bench subjects). Output: OUTDIR/pop.tsv, OUTDIR/rep.tsv, OUTDIR/verdict
 import os, sys, re, subprocess, random, hashlib, statistics, difflib, threading, queue, traceback
 from concurrent.futures import ThreadPoolExecutor
 
-TREE, OUT = sys.argv[1], sys.argv[2]
+SELFTEST = '--v1-selftest' in sys.argv
+TREE, OUT = ('.', '.') if SELFTEST else (sys.argv[1], sys.argv[2])
+
+
+def opt(name):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else None
+
+
+POP_KEYS = opt('--pop-keys').split(',') if opt('--pop-keys') else []
+REP_CELLS = opt('--rep-cells').split(',') if opt('--rep-cells') else []
+PARTIAL = bool(POP_KEYS or REP_CELLS)
+BASE = opt('--base')
 DRY = '--dry-run' in sys.argv
 LIMIT = int(sys.argv[sys.argv.index('--limit') + 1]) if '--limit' in sys.argv else 0
 GREP = sys.argv[sys.argv.index('--grep') + 1] if '--grep' in sys.argv else None   # smoke tests: keep matching patterns
@@ -52,7 +75,6 @@ REGIMES = [('rare', 'rare', None), ('dense', 'dense', None), ('lit', 'lit', None
 JUDGED = ('rare', 'dense', 'lit', 'random', 'chunk512', 'bench')
 K3 = ['(?<=abc)z', '(?<=aaaa)x', '(?<=ab)c+', '(?<=a[bc])x', 'x(?<=ax)', '(?<=ab)(?<=b)c']   # flipspike_report.md
 LKB_SUBJ = [BENCH + '/syntax/throughput/' + f for f in ('t-256k.bin', 't-lka-dense-256k.bin', 't-lka-sparse-256k.bin')]
-CTX_READ = re.compile(r'\[\s*[A-Za-z_][A-Za-z_0-9]*\s*-\s*\d+\s*\]')   # a context byte read: `[cursor - k]`
 FAIL = ('BUILD-FAIL', 'PERF-FAIL', 'ERROR')
 
 
@@ -84,6 +106,126 @@ def compile_arm(binp, pat, enc, flags, d, esc, link=True):
     return (exe if r.returncode == 0 else None), src, hdr
 
 
+# ---- V1: is arm B's line arm A's line with a rendered context check added, and nothing else? ----------------------
+
+def cond_ok(cond, cur):
+    """True iff `cond` is a rendered context check at cursor `cur`: `cur >= k` then `&&`-joined terms, each `1`, a
+    compare of a context byte `[cur - k]` with a constant, or a parenthesised &&/|| of such."""
+    m = re.match(r'%s >= \d+' % cur, cond)
+    if not m:
+        return False
+    rest = cond[m.end():]
+    tok = re.findall(r'(?:\(\(const unsigned char \*\)subject\)|subject)\[%s - \d+\] (?:==|<=|>=) \d+|&&|\|\||\(|\)|1|\S'
+                     % cur, rest)
+    pos = 0
+
+    def term():
+        nonlocal pos
+        if pos >= len(tok):
+            return False
+        t = tok[pos]; pos += 1
+        if t == '(':
+            if not expr(('&&', '||')) or pos >= len(tok) or tok[pos] != ')':
+                return False
+            pos += 1
+            return True
+        return t == '1' or re.search(r'\[%s - \d+\] (?:==|<=|>=) \d+$' % cur, t) is not None
+
+    def expr(ops):
+        nonlocal pos
+        if not term():
+            return False
+        while pos < len(tok) and tok[pos] in ops:
+            pos += 1
+            if not term():
+                return False
+        return True
+
+    while pos < len(tok):
+        if tok[pos] != '&&':
+            return False
+        pos += 1
+        if not term():
+            return False
+    return True
+
+
+FIND_A = re.compile(r'(?P<head>\s*(?:size_t )?\w+ = )\(\{ const void \*(?P<q>\w+) = subject_length > (?P<pos>\w+) \? '
+                    r'memchr\(subject \+ (?P=pos), (?P<byte>\d+), subject_length - (?P=pos)\) : NULL; (?P=q) \? \(size_t\)'
+                    r'\(\(const unsigned char \*\)(?P=q) - \(const unsigned char \*\)subject\) : subject_length; \}\);')
+
+
+def v1_line(a, b):
+    """-> True iff b is a with a context check rendered into it (the two forms the kit emits)."""
+    m = FIND_A.fullmatch(a)
+    if m:                                   # form 1: a one-shot memchr becomes a filter loop over the same memchr
+        head, q, pos, byte = m.group('head', 'q', 'pos', 'byte')
+        c = q[:-1] + 'c'
+        pre = (f'{head}({{ size_t {c} = {pos}; for (;;) {{ const void *{q} = subject_length > {c} ? memchr(subject + {c}, '
+               f'{byte}, subject_length - {c}) : NULL; if (!{q}) {{ {c} = subject_length; break; }} {c} = (size_t)'
+               f'((const unsigned char *){q} - (const unsigned char *)subject); if (')
+        post = f') break; {c}++; }} {c}; }});'
+        return b.startswith(pre) and b.endswith(post) and cond_ok(b[len(pre):-len(post)], c)
+    for m in re.finditer(r' && \(cand >= ', b):   # form 2: ` && (COND)` added to a run search's accept test
+        depth = 0
+        for j in range(m.start() + 4, len(b)):
+            depth += {'(': 1, ')': -1}.get(b[j], 0)
+            if depth == 0:
+                if b[:m.start()] + b[j + 1:] == a and cond_ok(b[m.start() + 5:j], 'cand'):
+                    return True
+                break
+    return False
+
+
+def v1_diff(ca, cb):
+    """-> '' when every difference is a rendered context check, else why not."""
+    al, bl = ca.split('\n'), cb.split('\n')
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, al, bl, autojunk=False).get_opcodes():
+        if op == 'equal':
+            continue
+        if i2 - i1 != j2 - j1:
+            return 'lines added or removed: ' + (bl[j1:j2] or al[i1:i2])[0].strip()[:120]
+        for x, y in zip(al[i1:i2], bl[j1:j2]):
+            if not v1_line(x, y):
+                return 'a changed line is not A plus a context check: ' + y.strip()[:120]
+    return ''
+
+
+def v1_selftest():
+    """Planted controls: the real renderings accept, each off-axis plant rejects."""
+    a = ('    size_t handoff_position = ({ const void *rx_mf1_q = subject_length > search_from ? memchr(subject + '
+         'search_from, 120, subject_length - search_from) : NULL; rx_mf1_q ? (size_t)((const unsigned char *)rx_mf1_q - '
+         '(const unsigned char *)subject) : subject_length; });')
+
+    def loop(cond, byte=120):
+        return ('    size_t handoff_position = ({ size_t rx_mf1_c = search_from; for (;;) { const void *rx_mf1_q = '
+                f'subject_length > rx_mf1_c ? memchr(subject + rx_mf1_c, {byte}, subject_length - rx_mf1_c) : NULL; if '
+                '(!rx_mf1_q) { rx_mf1_c = subject_length; break; } rx_mf1_c = (size_t)((const unsigned char *)rx_mf1_q '
+                f'- (const unsigned char *)subject); if ({cond}) break; rx_mf1_c++; }} rx_mf1_c; }});')
+    s = '((const unsigned char *)subject)'
+    read = f'rx_mf1_c >= 2 && {s}[rx_mf1_c - 2] == 195 && ({s}[rx_mf1_c - 1] == 169 || {s}[rx_mf1_c - 1] <= 9)'
+    dist = 'rx_mf1_c >= 3 && 1 && 1 && 1'
+    run = '        if (!memcmp(subject + cand, "ab", 2)) return cand;'
+    run_b = '        if (!memcmp(subject + cand, "ab", 2) && (cand >= 1 && subject[cand - 1] == 97)) return cand;'
+    cases = [
+        ('context bytes', True, a, loop(read)),
+        ('distance only', True, a, loop(dist)),
+        ('run accept test', True, run, run_b),
+        ('plant: landmark byte moved, check intact', False, a, loop(read, 121)),
+        ('plant: landmark byte moved, distance only', False, a, loop(dist, 121)),
+        ('plant: forward read', False, a, loop(f'rx_mf1_c >= 2 && {s}[rx_mf1_c + 1] == 9')),
+        ('plant: extra side effect in the check', False, a, loop('rx_mf1_c >= 3 && rx_mf1_c++')),
+        ('plant: run literal moved', False, run, run_b.replace('"ab"', '"ac"')),
+        ('plant: unrelated line reading a context byte', False, '    x = 1;', '    x = subject[pos - 1];'),
+    ]
+    bad = [name for name, want, x, y in cases if (v1_diff(x, y) == '') != want]
+    bad += ['plant: added line'] if v1_diff(a, loop(dist) + '\n    y = 2;') == '' else []
+    for name, want, x, y in cases:
+        print(f'{"accept" if want else "reject"}\t{"FAIL" if name in bad else "ok"}\t{name}')
+    print(f'v1 selftest: {len(cases) + 1} controls, {len(bad)} failed')
+    return 1 if bad else 0
+
+
 def arms(pat, enc, extra, d, esc):
     """Both arms built and checked (F13 V1, F20 arm-A identity). -> dict."""
     ea, ca, ha = compile_arm(P, pat, enc, ARMS['A'] + extra, d + '/A', esc)
@@ -102,14 +244,9 @@ def arms(pat, enc, extra, d, esc):
     if ha != hb:
         r['status'], r['why'] = 'INVALID-V1', 'rx.h moved'
         return r
-    al, bl = ca.decode('latin-1').split('\n'), cb.decode('latin-1').split('\n')
-    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, al, bl, autojunk=False).get_opcodes():
-        if op == 'equal':
-            continue
-        bad = [x for x in bl[j1:j2] if not CTX_READ.search(x)] + ([] if j2 > j1 else al[i1:i2])
-        if bad:
-            r['status'], r['why'] = 'INVALID-V1', 'a changed line reads no context: ' + bad[0].strip()[:120]
-            return r
+    why = v1_diff(ca.decode('latin-1'), cb.decode('latin-1'))
+    if why:
+        r['status'], r['why'] = 'INVALID-V1', why
     return r
 
 
@@ -192,11 +329,18 @@ def population():
         t = ln.rstrip('\n').split('\t')
         if len(t) >= 7 and t[2] == 'dfa' and t[3] == 'vm':
             rows.append(t)
+    if PARTIAL:
+        rows = [t for t in rows if t[0] in POP_KEYS]
+        assert len(rows) == len(POP_KEYS), ('unknown population key', POP_KEYS)
     if GREP:
         rows = [t for t in rows if re.search(GREP, t[6])]
     if LIMIT:
         rows = rows[:LIMIT]
     return rows
+
+
+def population_all():
+    return [ln for ln in open(EV + '/census.tsv', encoding='utf-8') if ln.split('\t')[2:4] == ['dfa', 'vm']]
 
 
 def subjects(pat, name, d):
@@ -284,6 +428,9 @@ REP_HEAD = ('cell\tlayer\tregime\tsubject\tstatus\tshaA\tshaB\tA1\tA2\tB\tA0\tB0
 
 def rep_all(f):
     cells = representatives()
+    if PARTIAL:
+        cells = [c for c in cells if c[0] in REP_CELLS]
+        assert len(cells) == len(REP_CELLS), ('unknown representative cell', REP_CELLS)
     if GREP:
         cells = [c for c in cells if re.search(GREP, c[1])]
     if LIMIT:
@@ -337,8 +484,14 @@ def verdict(pop_n):
     movers = set()
     for kind, fn, hcol in (('pop', 'pop.tsv', POP_HEAD), ('rep', 'rep.tsv', REP_HEAD)):
         cols = hcol.rstrip('\n').split('\t')
-        for ln in open(f'{OUT}/{fn}').read().splitlines()[1:]:
-            t = dict(zip(cols, ln.split('\t')))
+        recs = [dict(zip(cols, ln.split('\t'))) for ln in open(f'{OUT}/{fn}').read().splitlines()[1:]]
+        if BASE:                    # this run's rows replace the base's rows of the same key / cell+layer
+            ident = lambda t: t['key'] if kind == 'pop' else (t['cell'], t['layer'])
+            mine = {ident(t) for t in recs}
+            old = [dict(zip(cols, ln.split('\t'))) for ln in open(f'{BASE}/{fn}').read().splitlines()[1:]]
+            recs = [t for t in old if ident(t) not in mine] + recs
+            w(f'merged {kind}: replaced {sorted(map(str, mine))} of {BASE}/{fn}')
+        for t in recs:
             st = t['status']
             who = t['key'] if kind == 'pop' else f'{t["cell"]} {t["layer"]}'
             if st in FAIL:
@@ -438,12 +591,16 @@ def main():
     with open(f'{OUT}/rep.tsv', 'w') as f:
         f.write(REP_HEAD)
         rep_all(f)
-    return 0 if verdict(len(pop)) else 3
+    if PARTIAL and not BASE:
+        print(open(f'{OUT}/pop.tsv').read() + open(f'{OUT}/rep.tsv').read())
+        print('PARTIAL RUN: rows recorded, no comparison verdict (give --base DIR to merge)')
+        return 0
+    return 0 if verdict(len(population_all()) if BASE else len(pop)) else 3
 
 
 if __name__ == '__main__':
     try:
-        sys.exit(main())
+        sys.exit(v1_selftest() if SELFTEST else main())
     except Exception:
         traceback.print_exc()
         sys.exit(3)
