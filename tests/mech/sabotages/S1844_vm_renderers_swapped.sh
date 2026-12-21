@@ -10,7 +10,7 @@ SAB_DESC='the goto and fail rows of vm_kind_rows[] name each other'\''s renderer
 SAB_DOC_FIGURE='lane vmrec 2026-10-30, probed by hand on a planted build: internal error on a(b|c)+d --engine=vm (the goto renderer handed a fail record); scored by the owed vmrec-mech job'
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'
-SAB_BEFORE='    [VK_GOTO]         = { VK_GOTO,         "goto",         vm_r_goto, true },
-    [VK_FAIL]         = { VK_FAIL,         "fail",         vm_r_fail, true },'
-SAB_AFTER='    [VK_GOTO]         = { VK_GOTO,         "goto",         vm_r_fail, true },   /* SABOTAGE S1844 */
-    [VK_FAIL]         = { VK_FAIL,         "fail",         vm_r_goto, true },'
+SAB_BEFORE='    [VK_GOTO]         = { VK_GOTO,         "goto",         vm_r_goto },
+    [VK_FAIL]         = { VK_FAIL,         "fail",         vm_r_fail },'
+SAB_AFTER='    [VK_GOTO]         = { VK_GOTO,         "goto",         vm_r_fail },   /* SABOTAGE S1844 */
+    [VK_FAIL]         = { VK_FAIL,         "fail",         vm_r_goto },'

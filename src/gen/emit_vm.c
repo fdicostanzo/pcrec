@@ -1835,7 +1835,7 @@ static int vm_cls_kit_count(const Vm *v)
  * table read left unconverted. */
 static void vm_cls_respell(Vm *v)
 {
-    const char *needle = vm_rolef(v, "(%s_class_bitmap", v->p);
+    const char *needle = vm_rolef(v, "(%s" VM_CLS_READ, v->p);
     const char **from = pcrec_arena_alloc(&v->cx->arena, (size_t)v->ntabrd * sizeof *from);
     const char **to = pcrec_arena_alloc(&v->cx->arena, (size_t)v->ntabrd * sizeof *to);
     for (int i = 0; i < v->ntabrd; i++) {
