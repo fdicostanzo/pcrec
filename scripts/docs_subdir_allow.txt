@@ -3,7 +3,7 @@
 # One EXACT repo-relative path per line (a wildcard is an error; so is an entry
 # whose file does not exist and is not gitignored). Only ADDITIONS directly under docs/design/
 # or docs/dev/ are judged; a path named here may be added there.
-# Every entry needs a reason (scripts/tests/docs_subdir.test enforces it).
+# Every entry needs a reason (scripts/tests/check_docs_subdir.sh.test enforces it).
 # Grow it only by an owner ruling, never to quiet one commit: a one-off new
 # doc with no family uses PCREC_FAMILY_OF_ONE instead.
 docs/design/CLAUDE.md  # per-directory orientation guide (convention: every directory has one)
