@@ -166,8 +166,9 @@ Not worktrees: the 17 UNMANAGED directories in the dry run (the `*-cell` copies,
     summary_lint: checks passed 205, failed 0; drift 4 summaries, 0 fresh expired
     checks passed: 20
     checks failed: 0
-- `python3 -I scripts/summary_lint.py --drift`: the plan edits drifted captures_tdfa, checkers_lookaround and search_kit; each cited passage was re-read, is still true, and `verified:` was bumped. pred_mapping.md drifts too: on [CHECKERS] (still true) and, already on main before this lane, on docs/dev/pred/from_main.md; NOT bumped, so that older drift is not hidden.
+- `python3 -I scripts/summary_lint.py --drift`: the plan edits drifted captures_tdfa, checkers_lookaround, pred_mapping and search_kit; each cited passage was re-read, is still true, and `verified:` was bumped. On main, pred_mapping also drifts on docs/dev/pred/from_main.md (commit 1b6dc65ca, after this branch was cut): not this lane's, and it will still show after the merge.
 
 ## STATE AT HANDOFF
 
-STATE: delivered; nothing owed, nothing running. Branch lane/rowpass (plan.md text edits + this report). Rulings file: empty at every read, no entry applied. No build, no suite beyond the two lint checks, nothing deleted.
+OWED: none
+STATE: delivered; nothing running. Branch lane/rowpass (plan.md text edits + this report). Rulings file: empty at every read, no entry applied. No build, no suite beyond the two lint checks, nothing deleted.
