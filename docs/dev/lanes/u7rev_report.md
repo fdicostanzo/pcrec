@@ -86,4 +86,6 @@ Frozen in span_row.md, "The fail-fast census"; the 20 stacks are in `span/census
 
 ## STATE AT HANDOFF
 
-Complete. Branch lane/u7rev, not pushed. Rulings file: empty at every check, so no entry was applied. Next: the re-check (rules and readiness), then the census on a go. Owed runs: none.
+OWED: none
+
+Complete. Branch lane/u7rev, not pushed. Rulings file: empty at every check, so no entry was applied. Next: the re-check (rules and readiness), then the census on a go.

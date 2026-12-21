@@ -7,8 +7,8 @@ every repeat bounded (docs/spec/tuning.md §2.32 row 2) now gets a DFA-hosted pr
 of the VM program. Atomic, nested, context-node and unbounded-lookahead bodies are not moved (checkers.md "In one page"; U6 or the VM). Design of record:
 docs/design/checkers/checkers.md ("U3: the default flip"); architecture docs/design/checkers/checkers_arch.md.
 Family umbrella [COND-FAMILY]; first client [ENG-LOOK]'s form.
-U7 (`A & B`, `A & ~B`, the exact span) is designed, not built: docs/design/checkers/span_row.md rev 1 (after review r266);
-its census runs before U7a, `&` uses the general limits (D213), and it has no VM fallback.
+U7 (`A & B`, `A & ~B`) is designed, not built: docs/design/checkers/span_row.md rev 1 (r266);
+census before U7a; general limits (D213); no VM fallback.
 
 **Mechanism** (checkers.md "In one page"): a checker reads text already consumed (a global component of the DFA
 state, primed from the bytes before the scan: lookbehind forward) or text about to be consumed (a per-thread
