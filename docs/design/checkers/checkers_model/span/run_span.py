@@ -1,8 +1,12 @@
-"""run_span.py FAMILY [JOBS] -- the span model's three answers (spanmodel.py) over an enumerated family.
+r"""run_span.py FAMILY [JOBS] -- the span model's three answers (spanmodel.py) over an enumerated family.
 
 named  the programs the record names, with their ruled lines | core  HOST & [~]OPERAND, all pairs of small patterns
 ctx    `&` inside a program: around it, in loops, chained, nested | anch  operands and hosts holding `^` / `$`
-Prints cases, the mismatches of MACH and P2 against DEF, and the first witness of each. P2=0 skips libpcre2."""
+loop   loops whose body can be empty, counted ones included, in hosts, operands and around the `&` (r266 F16)
+nest   an `&` inside an operand (r266 F8) | nl  `$` and `\z` in operands over subjects holding newlines (r266 F1)
+pins   built/minimized states of the pinned programs (r266 F17; from the round's READY critic)
+Prints cases, the mismatches of MACH and P2 against DEF, and the first witness of each. P2=0 skips libpcre2.
+JOBS=1 is the serial control. Programs the anchor rule refuses are counted, by reason, and not run."""
 import itertools, os, sys, multiprocessing as mp
 import spanmodel as M
 A, B, C, AB, ANY, E = ('c','a'), ('c','b'), ('c','c'), ('c','ab'), ('c','abc'), ('e',)
@@ -12,7 +16,7 @@ alt = lambda *x: ('alt',) + x
 AND = lambda h, *c: ('and', h, tuple(c))
 IN = lambda c: (False, c)
 OUT = lambda c: (True, c)
-BOL, EOL = ('^',), ('$',)
+BOL, EOL, END, NL = ('^',), ('$',), ('z',), ('c', '\n')
 def small():
     at = [A, B, AB, ANY]
     q = [(0,None,True),(1,None,True),(0,1,True),(0,None,False),(1,None,False),(0,1,False),(2,2,True),(1,2,False)]
@@ -47,16 +51,47 @@ def fam(name):
         pl = [R(ANY, 1), R(ANY), cat(A, R(ANY)), ANY, alt(A, cat(A, B)), R(AB, 1, None, False)]
         ps = [AND(h, (n, c)) for h, c in [(x, y) for x in an for y in pl + an] + [(y, x) for x in an for y in pl] for n in (False, True)]
         return ps + [R(p, 1) for p in ps] + [cat(C, p) for p in ps] + [R(cat(p, B), 1) for p in ps]
+    if name == 'loop':
+        bodies = [alt(R(A), B), alt(E, A), alt(A, E), R(A, 0, 1), R(A, 0, 1, False), cat(R(A, 0, 1), R(B, 0, 1)), alt(E, B), alt(R(A, 0, None, False), B),
+                  cat(R(A, 0, 1), alt(E, B))]
+        cnt = [(0, 2), (1, 2), (2, 3), (0, 3), (2, 2), (0, 1), (0, None), (1, None), (2, None)]
+        ops = [OUT(E), OUT(A), IN(R(AB, 1)), OUT(cat(A, B)), OUT(B), IN(R(cat(AB, AB))), OUT(cat(A, A))]
+        out = []
+        for b, (lo, hi), g in itertools.product(bodies, cnt, (True, False)):
+            l = R(b, lo, hi, g)
+            for o in ops: out += [AND(l, o), R(AND(b, o), lo, hi, g), cat(AND(l, o), B)]
+            out += [AND(R(AB, 1), IN(l)), AND(R(AB), OUT(l)), AND(R(AB, 1, None, False), IN(l))]
+        return out
+    if name == 'nest':
+        hs = [R(AB, 1), R(AB, 1, None, False), alt(A, cat(A, B)), R(A), R(alt(A, E))]
+        cs = [R(A, 1), A, cat(A, R(ANY)), R(cat(AB, AB)), cat(R(ANY), B)]
+        inner = [AND(h, (n, c)) for h in (R(A, 1), R(AB), cat(A, R(AB)), alt(E, cat(A, B))) for c in cs for n in (False, True)]
+        out = []
+        for h, i, n in itertools.product(hs, inner, (False, True)):
+            x = AND(h, (n, i)); out += [x, cat(x, B), R(x, 1), AND(h, (n, i), IN(cs[2])), AND(h, (n, cat(R(B, 0, 1), i)))]
+        return out
+    if name == 'nl':
+        AN, X = ('c', 'a\n'), ('c', 'ab\n')
+        hs = [R(X, 1), R(X), R(AN, 1, None, False), cat(A, R(NL, 0, 1)), cat(A, NL), alt(A, cat(A, NL)), cat(A, EOL), cat(A, END), cat(A, EOL, NL), R(cat(A, EOL), 1)]
+        cs = [cat(A, EOL), cat(A, EOL, NL), cat(A, END), cat(A, END, NL), cat(R(X), EOL), cat(BOL, R(AB), EOL), cat(A, EOL, B), cat(alt(A, B), EOL, R(NL, 0, 1)),
+              alt(cat(A, EOL), B), cat(R(AN), NL, EOL), cat(EOL, NL), cat(R(A), END), cat(A, EOL, AB), R(cat(A, EOL)), cat(A, ('c', 'b\n'), EOL), X]
+        ps = [AND(h, (n, c)) for h in hs for c in cs for n in (False, True)]
+        return ps + [R(p, 1) for p in ps] + [cat(p, NL) for p in ps] + [cat(B, p, R(X, 0, 1)) for p in ps]
 def subjects(n, sig='ab'):
     return [''.join(t) for k in range(n + 1) for t in itertools.product(sig, repeat=k)]
 SUBJ = subjects(4) + ['ababa', 'aabab', 'bbbaa', 'abc', 'cab', 'cabc', 'aabca', 'babab', 'aacab', 'abababab', 'caabb', 'abcab']
+def setup(name):
+    # called in every worker too: a pool that does not fork (python 3.14's default) starts each worker on a fresh module
+    global SUBJ
+    if name == 'nl': M.SIGMA = 'ab\n'; SUBJ = subjects(4, 'a\nb')
 P2 = os.environ.get('P2', '1') == '1'
 def one(P):
-    r = [0, 0, 0, 0, None, None]          # cases, refused as mixed, machine wrong, libpcre2 differs, their witnesses
-    try: ms = M.mach(P)
+    r = [0, 0, 0, 0, None, None, 0, 0]    # cases, refused as mixed, machine wrong, libpcre2 differs, their witnesses,
+    try: ms = M.mach(P)                   # refused for `$` before a newline, holding matches
     except M.Mixed: r[1] = 1; return r
+    except M.DollarNL: r[6] = 1; return r
     for s in SUBJ:
-        d = M.DEF(P, s); r[0] += 1
+        d = M.DEF(P, s); r[0] += 1; r[7] += d[1] is not None
         m = M.MACH(P, s, ms)
         if m != d: r[2] += 1; r[4] = r[4] or (M.txt(P), s, d, m)
         if P2:
@@ -74,7 +109,11 @@ if __name__ == '__main__':
                 ("/a|ab|abb/ & ~/a/", AND(alt(A, cat(A, B), cat(A, B, B)), OUT(A)), "abb"),
                 ("/a+/ & /(?:aa)*/", AND(R(A, 1), IN(R(cat(A, A)))), "aaaaa"),
                 ("/a+?/ & /(?:aa)*/", AND(R(A, 1, None, False), IN(R(cat(A, A)))), "aaaaa"),
-                ("/a*/ & ~/a/", AND(R(A), OUT(A)), "ab")]
+                ("/a*/ & ~/a/", AND(R(A), OUT(A)), "ab"),
+                ("/(?:a*|b){0,2}/ & ~//", AND(R(alt(R(A), B), 0, 2), OUT(E)), "ba"),
+                ("/[ab]+/ & (/a+/ & ~/a/)", AND(R(AB, 1), IN(AND(R(A, 1), OUT(A)))), "aa"),
+                ("/a+/ & ~(/a+/ & /aa/)", AND(R(A, 1), OUT(AND(R(A, 1), IN(cat(A, A))))), "aa"),
+                ("/.*/ & /b.*/", AND(R(ANY), IN(cat(B, R(ANY)))), "ab")]
         D7, D = ('c', '7'), ('c', '01237')
         rows += [("x${/a$/ & /a/}y", cat(('c', 'x'), AND(cat(A, EOL), IN(A)), ('c', 'y')), "xay"),
                  ("/\\d+/ & /^\\d$/", AND(R(D, 1), IN(cat(BOL, D, EOL))), "a12 1"),
@@ -87,12 +126,23 @@ if __name__ == '__main__':
             print("%-30s on %-6s WHOLE %s SEARCHED %s FIND-ALL %s | machine %s | libpcre2 %s" %
                   (t, s, 'HOLDS' if d[0] else 'FAILS', d[1], d[2],
                    'same' if M.MACH(P, s) == d else 'DIFFERS', 'same' if M.P2(P, s) == d else 'DIFFERS'))
+        nl = cat(A, EOL, NL); M.SIGMA = "ab\n"
+        for h, c in ((R(('c', 'ab\n'), 1), nl), (nl, R(('c', 'ab\n'), 1))):
+            P = AND(h, IN(c))
+            try: M.prep(P); print('NOT REFUSED', repr(M.txt(P)))
+            except M.DollarNL: print("%-30s refused: `$` before what can be a newline; the definition on 'a\\n': WHOLE %s" % (repr(M.txt(P)), M.DEF(P, 'a\n')[0]))
+        sys.exit()
+    if name == 'pins':
+        for t, P in [('/^a|b/ & /./', AND(alt(cat(BOL, A), B), IN(ANY))), ('/a+/ & /(?:aa)*/', AND(R(A, 1), IN(R(cat(A, A))))), ('/a+/ & ~/a/', AND(R(A, 1), OUT(A))),
+                     ('/${/a+/ & /(?:aa)*/}b/', cat(AND(R(A, 1), IN(R(cat(A, A)))), B)), ('/${/a+/ & ~/a/}b/', cat(AND(R(A, 1), OUT(A)), B))]:
+            Q = M.prep(P); f = lambda m: '%d/%d' % m.explore()
+            print('%-9s %-26s search %-5s match-here %-5s reverse %s' % (M.PLANT or '-', t, f(M.Search(Q)), f(M.Mach(Q, 'here')), f(M.Mach(Q, 'reverse'))))
         sys.exit()
     ps = fam(name)
-    with mp.Pool(int(sys.argv[2]) if len(sys.argv) > 2 else 6) as pool: res = pool.map(one, ps, chunksize=40)
-    c, x, bm, bp = (sum(r[i] for r in res) for i in (0, 1, 2, 3))
-    print("%s plant=%s programs=%d mixed-refused=%d cases=%d machine-wrong=%d libpcre2-differs=%s" %
-          (name, M.PLANT or '-', len(ps), x, c, bm, bp if P2 else 'not run'))
+    with mp.Pool(int(sys.argv[2]) if len(sys.argv) > 2 else 6, setup, (name,)) as pool: res = pool.map(one, ps, chunksize=40)
+    c, x, bm, bp, dn, pos = (sum(r[i] for r in res) for i in (0, 1, 2, 3, 6, 7))
+    print("%s plant=%s programs=%d mixed-refused=%d dollar-newline-refused=%d cases=%d matching=%d machine-wrong=%d libpcre2-differs=%s" %
+          (name, M.PLANT or '-', len(ps), x, dn, c, pos, bm, bp if P2 else 'not run'))
     for i in (4, 5):
         w = min((r[i] for r in res if r[i]), key=lambda t: (len(t[1]), len(t[0])), default=None)
         if w: print("  first %s: %s on %r: definition %s, got %s" % (("machine" if i == 4 else "libpcre2",) + w))

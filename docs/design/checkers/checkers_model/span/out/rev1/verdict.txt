@@ -1,0 +1,1 @@
+families clean 6 of 6; plants red 10 of 11 (nodrop on core is the one expected 0); named wrong 0

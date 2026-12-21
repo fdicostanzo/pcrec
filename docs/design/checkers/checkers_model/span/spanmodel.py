@@ -1,23 +1,38 @@
 """spanmodel.py -- the exact-span row (checkers.md U7, span_row.md), three independent answers for one program.
 
   DEF    the definition (D196 (1)): the host's ends in PCRE's preference order from a backtracking enumerator;
-         the first end every operand accepts, the operand judged by python `re.fullmatch` on the EXTRACTED stretch.
+         the first end every operand accepts, the operand judged by python `re.fullmatch` on the EXTRACTED stretch
+         (an operand holding an `&` itself: by this same enumerator on the stretch).
   MACH   the machine: an NFA with a START / TEST pair per operand, a per-thread span member (operand, checker
          state), checkers = minimized complete DFAs, forward pruning search + reverse start finding, notempty retry,
          and the WHOLE build with the end anchor inside. Host and operand anchors are resolved before lowering.
   P2     libpcre2: the host as a pattern, each `&` a capture group followed by a callout that judges the operand on
-         the captured text (studies/andspike/p2cb.py), optimizations that skip callouts off.
+         the captured text (studies/andspike/p2cb.py), the three optimizations that skip callouts off (p2cb.NO_OPT:
+         auto-possession, start optimizations, the leading `.*` anchor).
+DEF and MACH have ONE author and share readings (rev 0's loop rule was wrong in both, r266 F16): only P2 is independent.
 
-AST: ('c', chars) ('e',) ('cat', a, b..) ('alt', a, b..) ('rep', x, lo, hi|None, greedy) ('^',) ('$',)
-     ('and', host, ((neg, checker), ...))
-Plants (PLANT=): dead-in  the span member takes the lookahead's resolution rows; revnotest  the reverse machine
-erases the pair.
+AST: ('c', chars) ('e',) ('cat', a, b..) ('alt', a, b..) ('rep', x, lo, hi|None, greedy) ('^',) ('z',) ('$',)
+     ('and', host, ((neg, checker), ...)).  '$' is PCRE's `$` and `\\Z` (the end, or before a final newline); 'z' is `\\z`.
+Plants (PLANT=): dead-in  the span member takes the lookahead's resolution rows | revnotest  the reverse machine erases
+the pair | nodrop  TEST keeps its member | deadswap  the two dead rows exchanged | bodykey  a checker entry keyed by its
+body alone, bodypol  by body and polarity | mixevery / mixno  an anchor on some paths resolved as every / none |
+oldloop  rev 0's loop rule in DEF and MACH (an empty pass leaves a COUNTED loop too) | dollarend  `$` before what can be a
+newline read as the exact end (rev 0).
 """
-import os, re, sys
+import ctypes, os, re, sys
 PLANT = os.environ.get("PLANT", "")
 SIGMA = "abc"
 
-class Mixed(Exception): pass     # an operand anchor true on some paths only: not resolvable before lowering
+class Refused(Exception): pass
+class Mixed(Refused): pass       # an anchor true on some paths only: not resolvable before lowering
+class DollarNL(Refused): pass    # `$` / `\\Z` where what follows can be one newline (r266 F1)
+
+def has_and(a):
+    return a[0] == 'and' or any(has_and(x) for x in a[1:] if isinstance(x, tuple) and x and isinstance(x[0], str))
+def nested(a):
+    """Does an operand of some `&` hold an `&`? (Refused by name in the first build; the model answers it.)"""
+    if a[0] == 'and' and any(has_and(c) for _, c in a[2]): return True
+    return any(nested(x) for x in a[1:] if isinstance(x, tuple) and x and isinstance(x[0], str))
 
 # ---- text of a node (python re / PCRE2 syntax) ----
 def txt(a, py=False):
@@ -25,7 +40,8 @@ def txt(a, py=False):
     if k == 'c': return a[1] if len(a[1]) == 1 else '[' + a[1] + ']'
     if k == 'e': return '(?:)'
     if k == '^': return r'\A'
-    if k == '$': return r'\Z' if py else r'\z'
+    if k == 'z': return r'\Z' if py else r'\z'
+    if k == '$': return '$'
     if k == 'cat': return ''.join('(?:%s)' % txt(x, py) if x[0] == 'alt' else txt(x, py) for x in a[1:])
     if k == 'alt': return '|'.join(txt(x, py) for x in a[1:])
     if k == 'rep':
@@ -36,51 +52,68 @@ def txt(a, py=False):
         return '${%s%s}' % (txt(a[1], py), ''.join(' & %s%s' % ('~' if n else '', txt(c, py)) for n, c in a[2]))
     raise ValueError(k)
 
-# ---- widths and the anchor resolution (span_row.md "Anchors in an operand") ----
-def width(a):
+# ---- what a piece can match, in three bits, and the anchor resolution (span_row.md "Anchors") ----
+E_, NL_, O_ = 1, 2, 4            # the empty text | exactly one newline | anything else; 0 = nothing
+def seq(p, q):
+    """The bits of a text of `p` followed by a text of `q`."""
+    if not p or not q: return 0
+    r = (q if p & E_ else 0) | (p if q & E_ else 0)
+    return r | (O_ if p & ~E_ and q & ~E_ else 0)
+def bits(a):
     k = a[0]
-    if k == 'c': return (1, 1)
-    if k in 'e^$': return (0, 0)
-    if k == 'and': return width(a[1])
-    ws = [width(x) for x in (a[1:] if k in ('cat', 'alt') else a[1:2])]
-    inf = float('inf')
-    if k == 'cat': return (sum(w[0] for w in ws), sum(w[1] for w in ws))
-    if k == 'alt': return (min(w[0] for w in ws), max(w[1] for w in ws))
-    hi = inf if a[3] is None else a[3]
-    return (ws[0][0] * a[2], 0 if ws[0][1] == 0 else ws[0][1] * hi)
+    if k == 'c': return (NL_ if '\n' in a[1] else 0) | (O_ if set(a[1]) - {'\n'} else 0)
+    if k in 'e^$z': return E_
+    if k == 'and': return bits(a[1])                     # the host alone: a superset, so never a wrong "every"/"none"
+    if k == 'cat':
+        r = E_
+        for x in a[1:]: r = seq(r, bits(x))
+        return r
+    if k == 'alt':
+        r = 0
+        for x in a[1:]: r |= bits(x)
+        return r
+    w = bits(a[1]); p = E_; r = 0                         # more than three copies add no new bit
+    for n in range(min(a[2], 3) + 4):
+        if n >= min(a[2], 3) and (a[3] is None or n <= a[3]): r |= p
+        p = seq(p, w)
+    return r
 
 NEVER = ('c', '')
-def resolve(a, L='T', R='T'):
-    """Replace each `^`/`$` of one operand by empty (always true there) or never; Mixed when paths differ.
-    L / R: is the operand's left / right edge at this point on every path (T), on none (F), on some (M)."""
+def resolve(a, L=E_, R=E_):
+    """Replace each anchor of one operand (or host) by empty (always true there) or never, or refuse.
+    L / R: the bits of the text between the stretch's left / right edge and this point, over every path."""
     k = a[0]
-    if k in '^$':
+    if k in '^$z':
         s = L if k == '^' else R
-        if s == 'M': raise Mixed(txt(a))
-        return ('e',) if s == 'T' else NEVER
+        if s == E_: return ('e',)
+        if k == '$' and s & NL_ and PLANT != 'dollarend': raise DollarNL(txt(a))
+        if not s & E_: return NEVER
+        if PLANT == 'mixevery': return ('e',)
+        if PLANT == 'mixno': return NEVER
+        raise Mixed(txt(a))
     if k in 'ce': return a
     if k == 'and': return a          # an inner `&` was resolved on its own: its operands' world is its own stretch
     if k == 'alt': return ('alt',) + tuple(resolve(x, L, R) for x in a[1:])
-    def past(s, w): return s if s == 'F' or w[1] == 0 else ('F' if w[0] > 0 else 'M')
     if k == 'cat':
-        xs = a[1:]; ws = [width(x) for x in xs]; out = []
-        for i, x in enumerate(xs):
-            l, r = L, R
-            for w in ws[:i]: l = past(l, w)
-            for w in ws[i+1:]: r = past(r, w)
-            out.append(resolve(x, l, r))
-        return ('cat',) + tuple(out)
-    w = width(a[1])
+        xs = a[1:]; ls = [L]; rs = [R]
+        for x in xs: ls.append(seq(ls[-1], bits(x)))
+        for x in reversed(xs): rs.append(seq(bits(x), rs[-1]))
+        rs.reverse()
+        return ('cat',) + tuple(resolve(x, ls[i], rs[i + 1]) for i, x in enumerate(xs))
     if a[3] == 1: return ('rep', resolve(a[1], L, R)) + a[2:]
-    again = lambda s: s if s == 'F' or w[1] == 0 else 'M'
-    return ('rep', resolve(a[1], again(L), again(R))) + a[2:]
+    w = bits(a[1])
+    def again(s, left):
+        r = p = s
+        for _ in range(3): p = seq(p, w) if left else seq(w, p); r |= p
+        return r
+    return ('rep', resolve(a[1], again(L, True), again(R, False))) + a[2:]
 
 def prep(a):
     """Resolve every operand of every `&`, innermost first."""
     k = a[0]
     if k in ('cat', 'alt'): return (k,) + tuple(prep(x) for x in a[1:])
     if k == 'rep': return ('rep', prep(a[1])) + a[2:]
-    if k == 'and': return ('and', resolve(prep(a[1])), tuple((n, resolve(c)) for n, c in a[2]))
+    if k == 'and': return ('and', resolve(prep(a[1])), tuple((n, resolve(prep(c))) for n, c in a[2]))
     return a
 
 def hostprep(a):
@@ -92,23 +125,25 @@ def hostprep(a):
     return a
 
 # ---- DEF ----
+def meet(p, q): return p if q is None else q if p is None else p & q
 def ends(a, s, i, lo):
-    """(end, required end or None) of node `a` from i, PCRE's order; `lo` = the enclosing operand's start."""
+    """(end, the ends allowed or None) of node `a` from i, PCRE's order; `lo` = the enclosing operand's start."""
     k = a[0]
     if k == 'c':
         if i < len(s) and s[i] in a[1]: yield i + 1, None
     elif k == 'e': yield i, None
     elif k == '^':
         if i == lo: yield i, None
-    elif k == '$': yield i, i
+    elif k == 'z': yield i, frozenset([i])
+    elif k == '$': yield i, frozenset([i, i + 1] if s[i:i+1] == '\n' and PLANT != 'dollarend' else [i])
     elif k == 'alt':
         for x in a[1:]: yield from ends(x, s, i, lo)
     elif k == 'cat':
         def go(j, p, req):
             if j == len(a): yield p, req; return
             for e, r in ends(a[j], s, p, lo):
-                if req is not None and e != req: continue
-                yield from go(j + 1, e, r if req is None else req)
+                q = meet(req, r)
+                if q is None or any(x >= e for x in q): yield from go(j + 1, e, q)
         yield from go(1, i, None)
     elif k == 'rep':
         x, mn, mx, greedy = a[1:]
@@ -116,9 +151,10 @@ def ends(a, s, i, lo):
             def more():
                 if mx is not None and n >= mx: return
                 for e, r in ends(x, s, p, lo):
-                    if req is not None and e != req: continue
-                    q = r if req is None else req
-                    if n >= mn and e == p: yield e, q            # an empty optional pass leaves the loop
+                    q = meet(req, r)
+                    if q is not None and not any(y >= e for y in q): continue
+                    # an empty pass leaves an UNBOUNDED loop only; a counted one goes on to its next copy (r266 F16)
+                    if n >= mn and e == p and (mx is None or PLANT == 'oldloop'): yield e, q
                     else: yield from it(n + 1, e, q)
             if n < mn: yield from more()
             elif greedy: yield from more(); yield p, req
@@ -126,9 +162,13 @@ def ends(a, s, i, lo):
         yield from it(0, i, None)
     elif k == 'and':
         for e, r in ends(a[1], s, i, i):
-            if r is not None and r != e: continue
+            if r is not None and e not in r: continue
             t = s[i:e]
-            if all(bool(re.fullmatch(txt(c, True), t)) != n for n, c in a[2]): yield e, None
+            if all(judge(c, t) != n for n, c in a[2]): yield e, None
+def judge(c, t):
+    """Does operand `c` match the whole text `t`?"""
+    if not has_and(c): return bool(re.fullmatch(txt(c, True), t))
+    return any(e == len(t) and (r is None or e in r) for e, r in ends(c, t, 0, 0))
 
 def d_first(a, s, i, ok=lambda e: True):
     for e, r in ends(a, s, i, 0):
@@ -184,13 +224,17 @@ def build(m, a, nxt):
         else:
             out = nxt
             for _ in range(mx - mn):
-                # one optional copy: an empty pass leaves the loop
+                # one optional copy; X = the end of its pass: on to the next copy, empty or not
                 h = m.add('L', None, out, g); back = m.add('X', h, nxt, out); m.st[h][1] = build(m, x, back); nxt = h
         for _ in range(mn): nxt = build(m, x, nxt)
         return nxt
     if k == 'and':
         ids = []
         for n, c in a[2]:
+            if PLANT.startswith('body'):
+                key = c if PLANT == 'bodykey' else (c, n); m.bk = getattr(m, 'bk', {})
+                if key in m.bk: ids.append(m.bk[key]); continue
+                m.bk[key] = len(m.chk)
             m.chk.append((n, checker(c))); ids.append(len(m.chk) - 1)
         return m.add('START', tuple(ids), build(m, a[1], m.add('TEST', tuple(ids), nxt)))
     raise ValueError(k)
@@ -199,6 +243,9 @@ _cc = {}
 def checker(c):
     """The operand's minimized DFA: (start, delta[(q, ch)] or -1, accept set)."""
     if c in _cc: return _cc[c]
+    if has_and(c):                       # an operand that is itself a product: its machine as a plain language DFA
+        m = Mach(c, 'lang'); d = m.table()
+        r = _cc[c] = minimize(len(m.states), d, lambda q: m.states[q][1]); return r
     m = NFA(); acc = m.add('ACC'); st = build(m, c, acc)
     def clo(ss):
         seen = set(); w = list(ss)
@@ -247,14 +294,14 @@ class Mach:
         self.mode = mode; m = self.m = NFA()
         self.acc = m.add('Z') if mode == 'whole' else m.add('ACC')
         self.start = build(m, rev(a) if mode == 'reverse' else a, self.acc)
-        self.prune = mode != 'reverse'
+        self.prune = mode not in ('reverse', 'lang')
         self.memo = {}; self.ids = {}; self.states = []
         self.s0 = self.intern(self.close([(self.start, ())], mode == 'notempty'))
     def resolve_member(self, c, q):
         """The span rows of 3.4: dead + holds-in kills, dead + holds-out discharges, any other is kept."""
         n, (s, d, A, _) = self.m.chk[c]
         if PLANT == 'dead-in' and q in A: return 'kill' if n else 'drop'     # the non-span rows
-        if q < 0: return 'drop' if n else 'kill'
+        if q < 0: return ('drop' if n else 'kill') if PLANT != 'deadswap' else ('kill' if n else 'drop')
         return 'keep'
     def close(self, pre, noacc=False):
         """Ordered (class state, payload) list, plus accept flags (now, at the end of the subject)."""
@@ -282,7 +329,7 @@ class Mach:
                 stk.append((n[2], ctx - {h}, p) if h in ctx else (h, ctx, p))
             elif k == 'X':
                 h = n[1]
-                stk.append((n[3], ctx - {h}, p) if h in ctx else (n[2], ctx, p))
+                stk.append((n[3] if h in ctx and PLANT == 'oldloop' else n[2], ctx - {h}, p))
             elif k == 'START':
                 if self.mode == 'reverse' and PLANT == 'revnotest': stk.append((n[2], ctx, p)); continue
                 np = [x for x in p if x[0] not in n[1]]; dead = False
@@ -294,9 +341,10 @@ class Mach:
             elif k == 'TEST':
                 have = dict(p); ok = True
                 for c in n[1]:
-                    if c in have and not (self.mode == 'reverse' and PLANT == 'revnotest'):
-                        neg, (_, _, A, _) = self.m.chk[c]; ok = ok and ((have[c] in A) != neg)
-                if ok: stk.append((n[2], ctx, tuple(x for x in p if x[0] not in n[1])))
+                    neg, (_, _, A, _) = self.m.chk[c]
+                    if c not in have: assert neg or PLANT, 'TEST: an `&` member is absent'
+                    elif not (self.mode == 'reverse' and PLANT == 'revnotest'): ok = ok and ((have[c] in A) != neg)
+                if ok: stk.append((n[2], ctx, p if PLANT == 'nodrop' else tuple(x for x in p if x[0] not in n[1])))
         return tuple(out), acc, accend
     def intern(self, st):
         if st not in self.ids: self.ids[st] = len(self.states); self.states.append(st)
@@ -315,13 +363,18 @@ class Mach:
             if not dead: pre.append((n[2], tuple(np)))
         t = self.memo[i, ch] = self.intern(self.close(pre))
         return t
-    def explore(self, cap=4000):
-        """Every reachable state; returns (states, minimized states)."""
+    def table(self, cap=None):
+        """Every reachable state's transitions, or None past `cap` states."""
         d = {}; i = 0
         while i < len(self.states):
-            if i >= cap: return None
+            if cap is not None and i >= cap: return None
             for ch in SIGMA: d[i, ch] = self.step(i, ch)
             i += 1
+        return d
+    def explore(self, cap=4000):
+        """(states, minimized states), or None past `cap`."""
+        d = self.table(cap)
+        if d is None: return None
         built = sum(1 for x in self.states if x[0] or x[1] or x[2] or x[3:] == (True,))
         r = minimize(len(self.states), d, lambda q: self.states[q][1] or self.states[q][2])
         return built, r[3]
@@ -379,12 +432,13 @@ def P2(a, s, cache={}):
         os.environ.setdefault('ANDSPIKE_PCRE2', 'libpcre2-8.so.0')
         import p2cb; _p = p2cb
     p = _p
-    if a not in cache:
+    def compiled(a):
+        if a in cache: return cache[a]
         ops = []            # groups are numbered by their open: the `&` nodes in preorder
         def render(x):
             k = x[0]
             if k == 'and':
-                g = len(ops) + 1; ops.append([(n, p.Code('(?:%s)' % (txt(c) or '(?:)'), p.NO_OPT)) for n, c in x[2]])
+                g = len(ops) + 1; ops.append([(n, compiled(c)) for n, c in x[2]])
                 return '(%s)(?C%d)' % (render(x[1]), g)
             if k == 'cat': return ''.join('(?:%s)' % render(y) for y in x[1:])
             if k == 'alt': return '|'.join(render(y) for y in x[1:])
@@ -392,17 +446,22 @@ def P2(a, s, cache={}):
                 return txt(('rep', ('c', 'Q')) + x[2:]).replace('Q', render(x[1]), 1)
             if x == NEVER: return '(?!)'
             return txt(x)
-        cache[a] = (p.Code('(?:%s)' % render(hostprep(a)), p.NO_OPT), ops)
-    code, ops = cache[a]
+        r = cache[a] = (p.Code('(?:%s)' % render(hostprep(a)), p.NO_OPT), ops)
+        return r
+    def caller(ops):
+        def cb(blk):
+            g = blk.callout_number; ov = blk.offset_vector
+            t = blk_subject(blk)[ov[2*g]:ov[2*g+1]]
+            for n, (code, o2) in ops[g-1]:
+                if (code.match(t, 0, p.ANCHORED | 0x20000000, caller(o2))[0] > 0) == n: return 1
+            return 0
+        return cb if ops else None
+    def blk_subject(blk): return ctypes.string_at(blk.subject, blk.subject_length)
+    code, ops = compiled(a)
     b = s.encode()
-    def cb(blk):
-        g = blk.callout_number; ov = blk.offset_vector
-        t = b[ov[2*g]:ov[2*g+1]]
-        for n, c in ops[g-1]:
-            if (c.match(t, 0, p.ANCHORED | 0x20000000)[0] > 0) == n: return 1
-        return 0
+    cb = caller(ops)
     def run(frm, o):
-        rc, ov = code.match(b, frm, o, cb if ops else None)
+        rc, ov = code.match(b, frm, o, cb)
         return ov[0] if rc > 0 else None
     r = lambda q: run(q, p.ANCHORED | 0x00000008)            # PCRE2_NOTEMPTY_ATSTART
     def retry(q):

@@ -1,0 +1,14 @@
+Hand list: further CONCRETE label-free `&` programs of core.md that sit only in prose or tables (from spans.py; schematic A & B left out).
+R   2125 /\w\w/ .. /c?/ & "bb"
+R   2031 /\d${/\d/ & ($0: /\d/)}/
+R   2852 /\d/ & ($0: rx.digit)
+R   2151 /[abAB]{2}/ & ~/ab/
+R   2554 /[a-z]+/ & /b.*/
+R   2556 /[a-z]x/ & /[A-Z]x/
+CUT 2123 (/\w\w/ :: /c?/) & "bb"
+CUT 2124 "bb" & (/\w\w/ :: /c?/)
+\b  2974 /\d+/ & /${num}/, num := /\b\d+\b/       (the document's own compile error)
+\b  3449 B := /ab\b/ & /a.*/                       (the document's own compile error)
+BREF 2565 /<${/([a-z]+)\1/ & /[a-z]+/}>/           (OPEN there: legal or an error)
+BREF 2571 /(?i)${/([a-z]+)\1/ & /[a-z]+/}/         (the document's own compile error)
+LOOK 2560 /(?i)${/x(?!ab)../ & /x.*/}/             (lookaround in the HOST, also W)

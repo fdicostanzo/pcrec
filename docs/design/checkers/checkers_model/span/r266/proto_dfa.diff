@@ -1,0 +1,80 @@
+--- tree/src/ir/dfa.c	2026-12-21 16:25:57.000000000 -0500
++++ fit/proto/dfa.c	2026-12-21 16:34:36.440627308 -0500
+@@ -1466,8 +1466,15 @@
+  * Returns the new count, or -1 when the thread dies. `end` reads a LIVE
+  * state as dead. The ONE home of the resolution (r153 INTERN-FAMILY): the
+  * span rows (U7) and the PEEK row (§7.5) land here once. */
++#define CHK_SPAN 2
++int span_end_mode;   /* 1: a span member is resolved at END like a lookahead's */
+ static int resolve_into(const Prod *pr, int *tmp, int n, int c, int q, bool end)
+ {
++    if (pr->nfa->chks[c].side == CHK_SPAN) {
++        ChkState cs = chk_state(pr, c, q, end && span_end_mode);
++        if (cs != CK_DEAD) return obl_insert(tmp, n, c, q);
++        return pr->nfa->chks[c].pol == CHK_HOLDS_IN ? -1 : n;
++    }
+     switch (chk_resolve[pr->nfa->chks[c].pol][chk_state(pr, c, q, end)]) {
+     case RS_KEEP:      return obl_insert(tmp, n, c, q);
+     case RS_DISCHARGE: return n;
+@@ -1549,6 +1556,28 @@
+  * stamped scratch `gchk_get` reads: O(the tuple's pairs), the start
+  * components untouched (their stamp is stale). Called once per make_state,
+  * before its closures; the tuple is fixed for all of them. */
++static int pay_test(Prod *pr, int pid, int c)
++{
++    const int nobl = pay_nobl(pr, pid);
++    prod_tmp(pr, PAY_OBL + 2 * nobl + 2);
++    const int *o = idtab_at(&pr->pay, pid) + PAY_OBL;
++    int n = 0, q = -2;
++    for (int i = 0; i < nobl; i++) {
++        if (o[2 * i] == c) {
++            DFA_INVARIANT(pr->cx, q == -2, "span: one checker twice in a thread");
++            q = o[2 * i + 1];
++            continue;
++        }
++        n = obl_insert(pr->tmp + PAY_OBL, n, o[2 * i], o[2 * i + 1]);
++    }
++    const bool in = pr->nfa->chks[c].pol == CHK_HOLDS_IN;
++    if (q == -2) {
++        DFA_INVARIANT(pr->cx, !in, "span: TEST with an absent `&` member");
++        return pid;
++    }
++    if (pr->nfa->chks[c].m->acc[q] != in) return -1;
++    return pay_make(pr, n, pay_dist(pr, pid));
++}
+ static void gchk_expand(Prod *pr, int g)
+ {
+     if (++pr->cqgen == 0) {   /* stamp wrap: clear and restart */
+@@ -1688,7 +1717,7 @@
+                       "built (the build site's checker_build was bypassed)");
+         bool cons = (ChkSide)nfa->chks[c].side == CHK_CONSUMED;
+         pr->slot[c] = cons ? pr->ncons++ : -1;
+-        pr->upcoming |= !cons;
++        pr->upcoming |= nfa->chks[c].side == CHK_UPCOMING;
+     }
+     prod_tmp(pr, 2 * pr->ncons > PAY_OBL ? 2 * pr->ncons : PAY_OBL);
+     pr->tmp[PAY_DIST] = 0;
+@@ -2437,6 +2466,9 @@
+ static bool clo_accept(Clo *cl, int s, int pid)
+ {
+     CloProd *cp = cl->p;
++    for (int i = 0; i < pay_nobl(cp->pr, pid); i++)
++        DFA_INVARIANT(cl->cx, cl->nfa->chks[idtab_at(&cp->pr->pay, pid)[PAY_OBL + 2 * i]].side != CHK_SPAN,
++                      "span: member pending at ACCEPT");
+     const AccAdmit adm = pay_dist(cp->pr, pid) > 0 ? ACC_ADMIT : cp->adm;
+     switch (acc_admit[adm].effect[cl->prune][pay_pending(cp->pr, pid)]) {
+     case AE_REFUSE:
+@@ -2686,6 +2718,13 @@
+                               "no checker product (Nfa.nchk was not set)");
+                 const int c = st->chk;
+                 const PcrecChk *ce = &cl->nfa->chks[c];
++                if (ce->side == CHK_SPAN) {
++                    pid = st->bot == 1 ? pay_add(cl->p->pr, pid, c, cl->p->up_abs)
++                                       : pay_test(cl->p->pr, pid, c);
++                    if (pid < 0) break;
++                    s = st->t1;
++                    continue;
++                }
+                 switch ((ChkSide)ce->side) {
+                 case CHK_CONSUMED: {
+                     int q = gchk_get(cl->p->pr, c);
