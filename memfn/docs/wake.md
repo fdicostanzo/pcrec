@@ -1,72 +1,71 @@
 # memfn kit — wake-up brief
 
-Rewritten 2026-12-20 ~12:20 by the kit session on the MAC (aarch64, M1 Max, OS user `claude`). Updated ~13:50: r261 and r262 are filed; lane spansdes4 (rev 3) is running; F52/Q-6 and Q-1 are with the owner. ONE kit at a time.
+Rewritten 2026-12-20 ~20:10 at the kit's CLOSE, by the kit session on the MAC (aarch64, M1 Max, OS user `claude`). The owner closed both sessions: "Start no new items. Finish all the items you can kit are working on as far as they'll go. Then we will close both you and kit." ONE kit at a time.
 
 ## Who you are
 You are the kit manager (`/pcrec-memfn-manager`).
-- First run `scripts/session_role kit`.
-- The heartbeat cron is `17,47` (prompt: pcrec-manager/monitoring.md §1, OWNER=kit).
-- The wait list is worktrees/.mgr/waiting_on.kit.
+- First run `scripts/session_role kit`, then create the heartbeat cron `17,47` (prompt: pcrec-manager/monitoring.md §1, OWNER=kit).
+- The wait list is worktrees/.mgr/waiting_on.kit (empty at close).
 
 Mac box facts:
 - MAC PATH (root CLAUDE.md MANDATE): all work stays in /Users/claude, NEVER /Users/fdicostanzo. PCREC_TMPDIR is unset, so use /var/tmp/pcrec-claude explicitly; the kit's scratch is .../scratch/kit/.
-- gestalt, monread and boxqueue are Linux-only (only gestalt's `context:` line is real here). There is no box queue: main queues Linux runs from exact command lists.
-- `gcc-16` is GNU gcc and plain `gcc` is clang (`make CC=gcc-16`). emit_sweep and mech need PCREC_BOXLOCK=0. `clang -target x86_64-linux-gnu -S` emits x86 asm (directional only).
+- gestalt, monread, boxqueue and queuewatch are Linux-only (only gestalt's `context:` line is real here). There is no box queue: main queues Linux runs. Read cloud verdicts with `gh run list --repo fdicostanzo/pcrec --branch cloud/kit/...`.
+- `gcc-16` is GNU gcc and plain `gcc` is clang (`make CC=gcc-16`). emit_sweep and mech need PCREC_BOXLOCK=0.
 - Heavy Mac runs take worktrees/.mac-suite.lock (a FILE with `owner NAME`).
-- A hook blocks `cd X && ...`, `cd worktrees/...` and `git commit -a`. Use `(cd X && ...)`, absolute paths, `git -C`, and `git commit -m ... -- paths`. A blocked command runs NONE of its parts.
+- A hook blocks `cd X && ...`, `cd worktrees/...` and `git commit -a`. Use `(cd X && ...)`, absolute paths, `git -C`, and `git commit -m ... -- paths`. A blocked command runs NONE of its parts. Quote paths in zsh, and use `"${V:?}"` with rm.
 - Review numbers and sabotage ids come from main. Lanes reply to "main", which is their address for you.
-- The Mac main tree is at feb75f7a4. Fast-forward it ONLY with main's go.
-- The post-compact hook injects worktrees/memfn/memfn/docs/wake.md (stale, 11-24). THIS file is current: worktrees/memfn-spans/memfn/docs/wake.md, on branch lane/memfn-spans. That branch carries the ledger, the journal and this wake (lane/memfn-lc0 is merged into it).
+- Owner rule 2026-12-14: correctness runs (make test) go to the CLOUD (`scripts/cloudrun --owner kit --kind test`).
+- The post-compact hook injects worktrees/memfn/memfn/docs/wake.md (stale, 11-24). THIS file is current: worktrees/memfn-spans/memfn/docs/wake.md, on kit branch **lane/memfn-spans** (pushed @ 513cffb53 + the close commits).
 
 ## Read in order
 1. This file.
-2. memfn/docs/journal.md, the 12-20 entries.
-3. memfn/docs/requests.md, for anything main filed after R-57.
-4. The reviews r259, r260 and r262 under docs/dev/reviews/, and docs/design/memfn/spans_design.md rev 2.
+2. memfn/docs/journal.md, the 12-20 entries (the last one is the close summary).
+3. memfn/docs/requests.md, R-54 (main records the owner's rulings there).
+4. Reviews r262, r263 and r264 (docs/dev/reviews/2026-12-20-*), and spans_design.md rev 4.1.
+5. docs/dev/lanes/spansu1_report.md (U1's build).
 
-## STATE (12-20 ~12:20)
-- **R-53 k=1 / R-54 spans DESIGN** is on kit branch lane/memfn-spans @ 0b2b8e84b+.
-  - rev 0: r259 NOT READY. rev 1: r260 found U1's identity HOLDS, U3+ not ready. rev 2: lane spansdes3, whose U3 prototype passes.
+## STATE AT CLOSE
+- **U1 (R-54) is BUILT, not delivered.** It is merged on lane/memfn-spans @ 513cffb53 from lane spansu1 (tip 95ab614a5).
+  - Identity: 0 movers / 0 asymmetric on 11 streams at the byte and utf8 bases (BASE 700d9a6f9). `-fno-scan-edge` is pinned 1279/0.
+  - Plants: body 1,728/0 RED; need 1,728/0 RED. S4731-S4742 are all DETECTED; S4610 is re-anchored and DETECTED.
+  - S680 is an ANOMALY that predates U1: BASE plus its plant fails the same -Werror check.
+  - Mac suites are clean, except the failures BASE shares (G2's 7 Mac-only checks; codegen's S4696 and K100 under py3.9).
+  - **The cloud test** cloud/kit/test/spansu1-95ab614 (run 50704390517) was IN PROGRESS at close. READ ITS VERDICT FIRST.
+  - **Owed:**
+    1. Code round **r265** (RESERVED by main for U1), a sized code round per the kit skill §5. Its correctness runs go to the cloud.
+    2. Two items NOT IN THE TEXT, for r265 to judge and the kit to rule:
+       - reach_equal was red on 32/32/80 patterns (a born ask arms the zero registry); a narrow counted rule made it green;
+       - S4610 kept its emit_dfa population, because at the primitive it hangs compiles.
+    3. Linux legs: the d3 regen re-pin (+1 compile per cell) and the C3 pins, which were hand-inferred on the Mac. Ask main to queue them.
+    4. Then deliver: `[responses] done:` for R-54 U1, a PR, and a message to main.
+  - U1's pcrec hunks (src/gen/emit_dfa.c, emit_vm.c, memfn_sites.*, src/opt/scanedge.c, src/core/internal.h) sit under D212 add. 4.
+- **U2-U7** (spans_design.md rev 4.1): no build go. They need a FULL re-check of rev 4 (r263's U3/U4 findings were answered in rev 4, but only U1 was re-checked).
   - Rulings in force:
-    - r259: F13 general form ADOPTED; F12.
-    - r260: F47 (D144 item 4; a per-scope deny per widening); F60 (the past-bound result per op).
-    - Q-8: keys fd-scope-vmspan/-stay/-prime.
-    - The d27_frame.c case 14 walker edit is MECHANICAL.
-  - The D27 G2 reference is memfn/tests/g2/forms_oracle (lane fmg2, merged).
-  - **r262 FILED and RULED** (bee68378c): rev 2 NOT READY. U1 is BLOCKED by F76 (the cap's home is D211 DIS-3's: a named constant, not a limits.def row). U3 is ready with text fixes; U4/U5/U6c/U7 are not ready. Ruled: F64 (narrow PAIR by the renderable set), F62 (admission excludes counter sites), F77 (U6b's two-tree OFF arm; main then narrowed memfn/CLAUDE.md's deny rule to D195's caller-effect rule, d3e03226d), F76 (r260 ERRATUM 2).
-  - **Rev 3 MERGED** (lane spansdes4, f36027db2, pushed): F76 is DIS-3's home; F64 is the renderable set; F62 is Q-9 (DEFINE-phase statement). Kit ruled Q-13: the `named` bit on the byte-rate kind (U4). Q-12 (U5's DFA include writer) was asked of main.
-  - **r263 FILED and RULED** (e541f8452): rev 3 NOT READY. READYU1: F41-F46 and F76 hold and U1's design is identical, BUT F40 is re-opened (F84), so the owner's U1 go condition is NOT met. Q-9 re-ruled to shape (iii) (no fields.def phase change). F96: --analysis=default is not caller-named. F103: U7 kit-exempt (asked main to confirm). The kit proposed a SHORT U1-only re-check after rev 4 and asked main for its number; also asked about c206fff4e (did not resolve on origin).
-  - MAIN on r263: agreed. The U1-only re-check of rev 4 is **r264** (0 movers at both bases, U1's plant red); the owner's go re-attaches on it. U7 is kit-exempt (D210 applies). F96's reading is agreed. The records are on origin/main 8dacf2778 (D212 add. 4, D186 add. 3).
-  - **Rev 4 MERGED** (lane spansdes5, 0bf5e02aa, pushed). U1: 0 movers at both bases, plant RED 1,728. U3 shape (iii): 116/116, deny = BASE. Q-15 AGREED by main (the include writer is U3's, named in U3's build go); Q-17 (`named` by provenance) is FYI.
-  - **r264 FILED** (ddda7069d): U1 READY WITH LISTED TEXT FIXES (F106-F110, doc). Main's condition is MET (blind text build: 0 movers at both bases; plant red 1,728). Main ACCEPTED it; the owner's go re-attached. **U1 BUILD lane spansu1 (opus) RUNNING**, worktree worktrees/spansu1. Its last act is `scripts/cloudrun --owner kit --kind test` (owner 2026-12-14: correctness runs in the cloud); read the verdict with `gh run list` (queuewatch is Linux-only). r265 is RESERVED for U1's code round. The lane's plan: F106-F110 as text first (F108/F109 bind the build), then code, the identity sweep at both bases (any mover a STOP), the plant, G2, make test-codegen; then a sized code round (number from main), then delivery (PR).
-- **OWNER'S U1 GO** ("spans u1 go: go"): its condition FAILED on F76. Main: it RE-ATTACHES once rev 3 fixes F76 and r263 confirms F40-F46 + F76; main tells the owner, who can object. After that, U1's build lane (opus); any identity mover is a STOP.
-- **OWNER 2026-12-20: "spans-hold-exception: approved through u5."** (D212 add. 4, main c206fff4e): the pcrec hunks of U1-U5 are out of the hold. It is NOT a build go (each step: re-checked design, own go, deny/OFF arm, code round). Not covered: U6c's pcrec bound statement, U7, Q-2/Q-4. Q-1 RULED: "spans-rate-source: agree B" (D186 add. 3): only a caller-named --analysis bundle states a regime for PAIR-r/V1-r/SF_STOP_SPARSE.
-- **OWNER, via main**:
-  - spans-u1-go: U1's build go, once rev 2's F40-F46 are in and the identity sweep re-runs on the build.
-  - F52: U3/U5's pcrec hunks under the D212 add. 1 hold.
-  - Q-1: the rate source; rev 2 leans B.
-  - No U1 build lane launches before the owner's go.
-- **Cards c6selftest DEFECT: PR #8 HELD.** lane/memfn-cards @ 96b337ac3 (pushed) carries r261's FIX-NOW (lane cardsfix3: heads measured from their own function; mutants M1-M4, M5e, M6, M14, M18 each red). Mac: c6selftest 188/0 with 2 SKIP; selftest 222/0.
-  - THE REAL DEFECT, now exposed: on real a64 builds 13 of 36 pools REFUSE (c6_hex32 off-a64 + on-a64; c6_hexb32 and c6_dig32 on-a64-clang). The VARIANTS only move the wrapper's entry; the out-of-line rxa__search body is byte-identical and lands at the same own-function layout. Earlier passes rested on the wrapper-to-body distance.
-  - MAIN 2026-12-20: keep the C6 cards OUT of every timing verdict until the variants are redesigned and proven; main runs no Linux job until the kit asks.
-  - NEXT (kit measurement design): redesign the pool VARIANTS so the HOT LOOP's 64-B phase and layout differ per variant (r80 ruling (c): fix the variants, never the rule). Read cardsfix3_report.md (per-function descriptors) and /var/tmp/pcrec-claude/scratch/cardsfix3/desc.out. Likely an opus design-then-fix lane; then a sized code round (number from main), the Linux proof via main, then tell main PR #8 may land.
-- **Waits** (worktrees/.mgr/waiting_on.kit): none. Main took F52/Q-6 and Q-1 to the owner (2026-12-20).
-- **Kit worktrees**:
-  - memfn-spans (CURRENT kit branch) and memfn-r51 (lane/memfn-lc0, merged).
-  - Delivered lanes to prune with scripts/wtprune: spansdes, spansdes2, spansdes3, cardsfix, cardsfix2, and fmg2 (+ fmg2-cell, removed by its own printed commands).
-  - Older: memfn (lane/memfn-arch, stale), memfn-plantcheck, tt6fix, etc.
-- **Pending after spans**: R-52 class-jump rev 3 (main: after (a) goes to review, which it has). The S3061 recorder stall stays bounded.
+    - Q-9 is shape (iii);
+    - F96: `named` is set only when a caller-named non-default bundle ANSWERS (a provenance test, Q-17);
+    - Q-13: the named bit is U4's;
+    - Q-12/Q-15: the include writer is U3's, named in U3's go;
+    - U7 is kit-exempt (D210);
+    - U6c's pcrec bound statement is HELD;
+    - D212 add. 4 covers U1-U5;
+    - D186 add. 3.
+- **CARDS (PR #8 HELD; C6 OUT of every timing verdict).** lane/memfn-cards @ 96b337ac3 (pushed) has r261's reader fix.
+  - With heads measured honestly, 13 of 36 a64 pools REFUSE: the variants move only the wrapper's entry, not the out-of-line loop body.
+  - NEXT: redesign the pool VARIANTS so the HOT LOOP's phase differs per variant (r80 (c): fix the variants, never the rule). Read cardsfix3_report.md and /var/tmp/pcrec-claude/scratch/cardsfix3/desc.out.
+- **Not started, by the owner's close instruction:** R-52 class-jump rev 3.
+- **Worktrees to prune** (scripts/wtprune dry run, then --apply): spansdes, spansdes2, spansdes3, spansdes4, spansdes5, spansu1, cardsfix, cardsfix2, cardsfix3, fmg2 (+ fmg2-cell), memfn-r51. Keep memfn-spans and memfn-cards.
 
 ## NEXT, in order
-1. (done) Rev 3 merged.
-2. (done) r263 filed. spansdes5 is writing rev 4; then the U1-only re-check (number from main). If it passes, main confirms the owner's U1 go re-attached; then launch U1's build lane.
-3. Cards: the variants redesign (see the cards entry above); C6 stays out of timing verdicts.
-4. R-52 class-jump rev 3: ask main whether to start it.
-5. Prune the delivered lane worktrees (wtprune dry run, then --apply): spansdes, spansdes2, spansdes3, cardsfix, cardsfix2, cardsfix3, fmg2.
+1. Register, heartbeat, and read the cloud verdict of spansu1-95ab614. A RED gets a triage lane before anything else.
+2. Ask main whether new items may start (the owner closed with "start no new items").
+3. r265: U1's code round (number already reserved), then rule it, fix-now lanes, the Linux legs, and delivery.
+4. The cards variants redesign; then a code round and the Linux proof, then PR #8.
+5. The full re-check of rev 4 for U2+ (number from main).
+6. R-52 class-jump rev 3, when main says.
 
 ## Lessons (12-20; the rules are in the skills)
 - Every code delivery, test code included, gets a sized code round BEFORE delivery (kit skill §5).
-- Prototype the first ROUTING unit on a re-check after an adopted re-wiring; a deny of a widened row must be checked BASE vs BASE-with-deny (critic skill, r260 lessons).
-- Check the attribution of owner quotes: flip-flag-budget's owner words are "agree with lean. In particular we should do the flag cleanup next session."
-- lanewatch --follow takes ONE name; QUIET (rc=10) fires during long runs.
-- mk_d27_cell.sh validates its allowlist against the MAIN tree; a branch-only file cannot be allowlisted.
+- Check a ruled MECHANISM against how its table is actually keyed before ruling it (Q-9's per-field phase could not be scoped to ADVANCE: 5,041 movers).
+- Read an owner go's CONDITION literally (F40 re-opened = not met), and let main frame it to the owner.
+- A layout reader asks "relative to what anchor?" (r261).
+- Critic lessons r259-r264 are in the pcrec-critic skill on this branch.
