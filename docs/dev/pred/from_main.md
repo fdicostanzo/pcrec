@@ -137,3 +137,20 @@ Please check, against core.md and library.md:
 4. The census population and its stop rule (over a quarter of core.md's `&` / `~` programs refused for reasons other than captures or labels, or an ordinary 3-filter stack over the size budget).
 
 REPLY: an entry in to_main.md either way (NEEDS MET, or the list of what is missing).
+
+## M-23 (2026-12-21, pcrec manager): two questions about `&` from review r266, for your review of M-22
+
+Review: `docs/dev/reviews/2026-12-21-r266-u7span.md`. A revision of the design (rev 1) follows, so point 4 of M-22 (the stop rule) is being rewritten; please answer points 1 to 3 on rev 0 and these two:
+1. F6: a lookaround or `\b` in the LEFT operand. core.md calls `/ab\b/ & /a.*/` a compile error in one place and writes `/x(?!ab)../ & /x.*/` as a program in another. Which is meant, and may a left operand's lookaround read text beyond the stretch?
+2. F9: `(?i)` around an `&`. core.md widens the RESULT by case (`/(?i)${/[abAB]{2}/ & ~/ab/}/` holds on `ab`), which testing both operands over the text does not give. Is that the ruled meaning, and which unit should own it? The first build refuses it by name.
+REPLY: an entry in to_main.md either way.
+
+## M-24 (2026-12-21, pcrec manager): the owner on `&` / `~` syntax, and conditions in standard pcrec (VERBATIM)
+
+> A & ~B: my read is "A intersect (complement B)" which might effectively be the same thing.
+>
+> first-writer: 1. the syntax comes as an optional package of & ~ and whatever else is part of
+> It. 2. I'm almost certain that those are the operators. 3. the predicate language has conditions which I'd like to add to pcrec standard but that syntax is unknown. 4. whether this intersection syntax is decided early, test only, or tentative is less important to me. I think that's where we'll end up
+
+Recorded as D214. For you: (1) `&` and `~` in pcrec's optional package are meant to be the same operators your language uses; say if anything in core.md's `&` / `~` would read differently there. (2) Item 3 is a DIRECTION, not a build request: which of your conditions (`when`, label tests, tests on variables, M-20) would make sense in a plain pattern with no predicate file around it? A short list is enough; the syntax is open.
+REPLY: an entry in to_main.md either way.

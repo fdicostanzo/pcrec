@@ -17,15 +17,52 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
-## K191 — deferred (found by lane flipref3x, 2026-12-18, r250 F6; the second time) — TOOLING DEFECT: `regen_pins.py` d3 re-pin overwrites every `d3_floor.tsv` row's provenance, dropping hand-written notes
+## K191 — FIXED (2026-12-21, branch lane/adm1221; found by lane flipref3x, 2026-12-18, r250 F6; seen twice) — TOOLING DEFECT: `regen_pins.py` d3 re-pin overwrote every `d3_floor.tsv` row's provenance, dropping hand-written notes
 
 REPRO (twice observed on main's pins; the mechanism read in the code, not re-run here): edit a `d3_floor.tsv` data row's last column to carry a note (the `[CHECKERS] U3 flip: 101 -> 89 ...` text on `byte/c-default`), then `scripts/boxlock run -- python3 -I scripts/regen_pins.py --only d3` after any corpus change that moves a count. The row comes back as `repin pinregen <describe> <date>` alone: the note is gone (first seen at the [CHECKERS] U3 flip's pin, again at unit 2d's, r250 F6; both needed a hand restore).
 
 MECHANISM: `tests/memfn/d3_floor.py` `floor_text` rebuilds each data row from the sweep with `provenance="repin %s" % a_note` and never reads the old row's provenance; `regen_pins.py`'s `d3_norm` (which ignores the last column when deciding "no change") then hides the loss from its per-pin report.
 
-CLASS: a regenerator that rewrites a hand-annotated file wholesale (house rule: learnings §3, a generated pin keeps what a human wrote). Fix shape: `floor_text` keeps the old provenance and appends or replaces only its own `repin ...` prefix; a unit test on a row with a note. Not fixed here (r250 ruling: do NOT fix the tool).
+CLASS: a regenerator that rewrites a hand-annotated file wholesale (house rule: learnings §3, a generated pin keeps what a human wrote). Fix shape: `floor_text` keeps the old provenance and appends or replaces only its own `repin ...` prefix; a unit test on a row with a note. Not fixed at the time (r250 ruling).
+
+FIX: `d3_floor.py` `provenance_after`: an unmoved row's provenance is kept byte for byte; a moved row gets the new stamp and then its hand note, marked `[RE-READ: written at <old counts>]` (a marked note keeps its first mark); `regen_pins.py` names each marked row in its report. A free stamp text (`--note`, `D3FLOOR_NOTE`) is closed by `[/repin]`, so it is never read back as a hand note. Check: `scripts/tests/regen_pins.py.test` (planted note, free stamp text, the report lines). It runs ONLY under `make testscripts`: neither `make test`, scripts/battery.sh nor CI names it, so a regression here is seen only when someone runs that target. As of 2026-12-21 `make testscripts` also stops before reaching it, on `scripts/tests/docs_subdir.test` (no script of that name, so the pattern rule has no prerequisite); run `make -C scripts tests/regen_pins.py.testreport`, or `-k`.
+
+SIBLINGS (same class, no shared writer, so reported and not fixed): four other regenerators of hand-annotated pins exist, `grep -nE 'def apply_rxtsource|def apply_manifests' scripts/regen_pins.py; grep -nE 'r\[3\] = ' tests/ci/*.py`. `tests/ci/cloud_plan.py --write`, the PRIMARY writer of `tests/ci/cloud_test_shards.tsv`, rewrites every row's `weight_source` with a generic string (`ci-measured <label>`, or `ESTIMATE (no measurement; previous table weight)`), dropping the hand reasons on unmeasured rows: the defect, at its largest site. `tests/ci/shard_rebalance.py` replaces a measured row's `weight_source`, hand `ESTIMATE ...` notes included (the same table): a second site with the defect. `apply_rxtsource` keeps earlier text behind `; before that:` but replaces the previous `# pinregen` lead-in, so words typed into a lead-in are lost: narrow. `apply_manifests` appends only: not affected.
 
 
+
+
+## K194 — OPEN (found by review r269 lmspine, GENFORM-1, 2026-12-21; no plan row: a bug, D203) — alternatives sharing ever longer prefixes cost gigabytes in `pcrec_altnf`, and the pattern is ACCEPTED
+
+REPRO (RUN, main): `ab|aab|aaab|...`, n alternatives. n = 50 / 100 / 200 peaks at 31 / 312 / 3,515 MB (x10 per doubling) on a pattern of 20 KB; rc 0.
+
+MECHANISM (the critic's heap profile; the code read, the attribution not re-run): `anf_heads_init` (src/opt/altnf.c) takes a new bucket table from the COMPILE arena on every merge pass, and factoring runs a pass per shared letter per list. The arena frees nothing before the compile ends.
+
+CLASS: scratch memory of a repeated pass taken from an arena that lives for the whole compile (coding guide: arena-backed builders). Sibling in the same file: K160 (time, not memory). Fix shape: one head map per compile that grows and is reused, or a scratch mark released after each pass; then grep the other passes under src/opt for a per-round `pcrec_arena_alloc(&cx->arena, ..)`. A growth-section cell with the fix.
+
+## K193 — OPEN (found by lane lmspine's whole-compiler probe, 2026-12-21; no plan row: a bug, D203) — alternatives that nothing factors compile quadratically, 15 s of CPU at 4,000
+
+REPRO: n alternatives opening with distinct overlapping classes (`[qa]0|[qb]1|[qab]2|...`) inside `(?:..){2}z`: 0.82 / 3.1 / 15.1 s at n = 1,000 / 2,000 / 4,000 and 31 / 76 / 283 MB (docs/dev/lanes/lmspine_evidence/sib.py on lane/lmspine).
+
+MECHANISM (profiled on the `(?:..)*z` form): the DFA subset construction (`make_state_plain`, `cont_push`), each state holding up to n positions. Bounded by the automatic DFA work budget, so it is slow, never unbounded.
+
+CLASS: the same cost as [SUBSET-WIDE] (wide literal alternations, about n^1.7); fix the two together, by cost, with a growth-section cell. `a?+` and `a{1,2}` repeated n times (3.0 s at 4,000) are not profiled and may be the same.
+
+## K192 — OPEN (found by review r268 looklocate, COORD-1, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: the engine loop's re-entry repeats an unbounded `memchr` for a necessary byte on every run hit, a LIVE QUADRATIC inside one search, default flags
+
+Where the pre-check is a required run PLUS a necessary byte outside the run, the re-entry (`-freq-handoff`) asks both again at each re-entry, and the byte's `memchr` runs to wherever that byte next occurs, often the end of the text: O(run hits x n). Answers are unaffected; this is time only.
+
+**Witnesses** (instructions:u, one `rx_search`, byte mode, gcc -O2, process start included):
+
+| pattern, subject | 256 KiB | 512 KiB | 1 MiB | 1 MiB, `-fno-req-handoff` |
+|---|---:|---:|---:|---:|
+| `(?<=ab)ab[a-z]*q` (corpus), `abab ` repeated, last byte `q` (manager, main build of 2026-12-20) | 658 M | 2,605 M | 10,363 M | 32.3 M |
+| the same on r268's subject | 177 M | 693 M | 2,743 M | 23.6 M |
+| `(?<=te)\d*(?:z.|.z)` (r268) | 145 M | 565 M | 2,235 M | 23.5 M |
+
+`ab[a-z]*q`, `foo\d*bar.*q` and `user=[a-z]+;` stayed linear on the texts tried. r268 counts five corpus patterns that emit the shape in byte mode and three in utf8 (a count of the emitted text, not of slow cases). [FLIP-LOSSES] unit 4 neither causes nor moves it (same counts on its build). [LOOK-LOCATE] would widen it, so this is fixed first.
+**Class:** a gate asked again per hit with no memory of its last answer; sibling K101 (the folded-run gate per find-all call). House rule: superlinear work in a size the user controls (guide/critics.md, complexity). A fix remembers the byte's last found position and asks again only once the scan has passed it; count every re-asked gate by grep, K101's included, before choosing the shape.
+**Witness rows owed with the fix** (D203 add. 1): a growth check at n, 2n, 4n that goes red on today's code.
 
 ## K182 — FIXED (2026-12-09, branch lane/k182fix: `pf_emit_ofs_land`, src/gen/emit_dfa.c, the offset-set and run-pinned rows re-seed only where the skip moved; docs/dev/lanes/k182fix_report.md. Found by review r199 u3fixd, ANS-1 (soundB SOUNDB-1/1a/1b, slots SLOTS-10), 2026-12-09; reproduced by the manager on main; a bug, D203) — DEFAULT WRONG ANSWER: a scan restart drops an in-flight match on a seeded DFA machine
 
@@ -219,7 +256,7 @@ CLASS: out-of-tree measurement programs linked to compiler INTERNALS (`#include 
 **Repro:** `gcc -std=gnu11 -w -Ilib -Isrc -c studies/lim2_m1/lim2_m1.c -o /dev/null`.
 Fix shape (class level): a probe is a RECORD of a measurement at a revision, and the tree gives its reader no signal of which. Either (a) each such directory's CLAUDE.md/README names "built against REV; re-port to re-run" (the measurement figures stay valid for that rev), or (b) the probes the plan still re-runs move to an opt-in compile-only target (the `make strict`/`lint` shape: separate output tree, writes nothing under build/) and the rest are marked frozen. (a) first: the harness-minimal rule says build the least; (b) only for a probe a plan row names as re-run. Not fixed here.
 
-## K168 — OPEN (found by review 2026-12-02 r146 vlbcode, CONTRACT-5, by measurement; filed by lane vlbfix per the manager's ruling; owning row [VLOOKBEHIND]) — `rx_VALID_LB` counts a lookbehind held in a `(?(DEFINE)...)` body inside another lookbehind; libpcre2's MAXLOOKBEHIND does not
+## K168 — OPEN (found by review 2026-12-02 r146 vlbcode, CONTRACT-5, by measurement; filed by lane vlbfix per the manager's ruling; no plan row: a bug, D203; [VLOOKBEHIND] closed 2026-12-21) — `rx_VALID_LB` counts a lookbehind held in a `(?(DEFINE)...)` body inside another lookbehind; libpcre2's MAXLOOKBEHIND does not
 
 CLASS: the LB fold does not apply libpcre2's DEFINE-in-lookbehind skip (the same skip pattern_language.md §9¶2 describes for refusals, U26). PRE-EXISTING at stage 1 for reference-free patterns; stage 2 extends it to reference lookbehinds, which stage 1 refused. Siblings: every LB reader (the `-futf-check` validity window, the startpos back-reads). Gate 3 compares VALID_LB with MAXLOOKBEHIND but holds no cell of this shape.
 **Repro** (lane vlbfix tree, 2026-12-02; libpcre2 10.46 via docs/design/eng_brep_measurements/probes/pcre2_ctypes.py `max_lookbehind()`):
@@ -228,13 +265,13 @@ CLASS: the LB fold does not apply libpcre2's DEFINE-in-lookbehind skip (the same
 - Observable (critic-measured): under `-e utf8 -futf-check`, `rx_search("\xff\xffax", 4, 3, caps)` on the first pattern gives PCREC_ERR_UTF; libpcre2 (PCRE2_UTF) from 3 matches (3,4). A top-level `(?(DEFINE)(?<=bcd))x` agrees (3 vs 3).
 Fix shape: skip a DEFINE-held lookbehind inside a lookbehind in the LB fold (or state the divergence); add a gate-3 EXTRA cell. match_api.md §9.4¶2 ("dead code (a `(?(DEFINE)…)` body) counts") is corrected WITH this fix, not before (manager, r146).
 
-## K169 — OPEN (found by lane vlbbuild 2026-12-01, test-rxtsource C1; filed by lane vlbfix per review r146's rulings; owning row [VLOOKBEHIND] until a harness row takes it) — the harness's own `pattern-esc` decoders read a `\xHH` byte >= 0x80 as a latin-1 CHARACTER and re-encode it in UTF-8
+## K169 — OPEN (found by lane vlbbuild 2026-12-01, test-rxtsource C1; filed by lane vlbfix per review r146's rulings; no plan row: a bug, D203; [VLOOKBEHIND] closed 2026-12-21) — the harness's own `pattern-esc` decoders read a `\xHH` byte >= 0x80 as a latin-1 CHARACTER and re-encode it in UTF-8
 
 CLASS: a test-side decoder of the `.rxt` escape table that works in characters where the format means bytes (docs/spec/rxt_format.md §1.5¶3, `\xHH` is one byte). Two sites, both `chr(int(HH, 16))` into a str: tests/rxtsource/esc_decode.py `decode_quoted` (C1's leg-B projection) and tests/harness/verify_rxt.py `parse_quoted` (the python-oracle leg). pcrec's own decoder (`--list-source`, rxt_source.c) is right. LATENT: no corpus file carries a `pattern-esc` high byte today (lane vlbbuild rewrote its 7 as raw UTF-8 `pattern` lines with the same bytes).
 **Repro** (lane vlbfix tree, 2026-12-02): a file `k169.rxt` holding `pattern-esc "\xc3\xa9a"` and `m "\xc3\xa9a" 0 3`; `printf '%s\t1\n' k169.rxt > keys; bash tests/harness/run.sh --dump k169.rxt | grep '^block' | python3 -I tests/rxtsource/esc_decode.py keys | cut -f6 | od -An -tx1` prints `c3 83 c2 a9 61` (Ã©a); `build/pcrec --list-source k169.rxt | grep '^pattern' | cut -f5 | od -An -tx1` prints `c3 a9 61` (éa). verify_rxt.py's `parse_quoted('"\\xc3\\xa9a"')` returns `'Ã©a'`.
 Fix shape: decode `\xHH` to a byte (bytes/surrogateescape end to end) in both decoders; then a `pattern-esc` high-byte cell can return to the corpus.
 
-## K167 — OPEN (found by lane vlbbuild 2026-12-01, by measurement; filed by the manager; owning row [VLOOKBEHIND]; class and times re-cut by lane vlbfix 2026-12-02 per review r146 COMPLEXITY-1) — the long zero-width doubling chains stage 2 accepts emit 2.3-9.3 MB of C, refused by the default emit-size cap
+## K167 — OPEN (found by lane vlbbuild 2026-12-01, by measurement; filed by the manager; no plan row: a bug, D203; [VLOOKBEHIND] closed 2026-12-21; class and times re-cut by lane vlbfix 2026-12-02 per review r146 COMPLEXITY-1) — the long zero-width doubling chains stage 2 accepts emit 2.3-9.3 MB of C, refused by the default emit-size cap
 
 CLASS (re-cut, measured by review r146's complexity critic): the PRE-EXISTING LINEAR size of VM emission per capture group (about 440 B) and per backreference (about 715 B), not a lookbehind cost. BASE (stage 1) emits the same bytes for the lookbehind-free twin (`x` in place of `(?<=\k)x`: S(2000) 2,304,630 B against 2,306,550 B with the lookbehind); the lookbehind adds about 1.9 KB. `()(\1\1)(\2\2)...(?<=\k)x` at k = 2000 passes the lookbehind check (lb-budget side A, owner 2026-12-01) and the default emit-size cap refuses it cleanly ("pattern too large"), as pattern_language.md §7.4¶5 states. With the caps raised, gcc -O1 builds S(2000) in 19.86 s and D(2000) in 51 s (the earlier "300 s" figure was wrong); only D(5000) plausibly passes 300 s. Built, the matcher gives up with PCREC_ERR_FRAMES on every subject, with or without the lookbehind (r146 CONTRACT-1; §7.4¶5). The held cells stay held (D45's 10 s budget; R-3): tests/known_fail/vlb2_chain_emit_size.rxt. Whether a K entry is owed at all for a linear size the cap refuses cleanly is the manager's call (r146). Fix shape: an emitted form for a chain of groups and references whose size is not linear in the unrolled chain (a loop over the doubling, or a shared per-reference routine), measured against the emit cap; with it (r146 PINS-1) split the known_fail file per cell, so one failing block does not hide the others, and add a live mid-size answer cell (D(200) or S(300) agree with libpcre2). Evidence: docs/dev/lanes/vlbbuild_report.md; docs/dev/reviews/2026-12-02-r146-vlbcode.md (COMPLEXITY-1, CONTRACT-1, PINS-1).
 
@@ -409,6 +446,7 @@ The Warshall closure and `cg_eligibility`'s rounds cost O(T^3): 5.7 s at T=2000 
 ## K143 — OPEN (found by review 2026-11-10 r6 vlb4 RDY-3; drafted by lane vlbrev52; fix rides [VLOOKBEHIND] stage 2 V1) — a call cycle through a lookbehind nested in a LOOKAHEAD compiles; libpcre2 refuses it, and the matcher gives up
 
 **Witness:** `((?=(?<=(?2))))(a(?=(?<=(?1))))`: libpcre2 10.46 REJECT 125 @4. pcrec at main d600e06fc COMPILES it (K127's length walk, `cg_length_calls`, returns at every lookaround, so it never meets the lookbehind inside the lookahead). The `--emit-main` matcher (gcc -O1) answers no match on `a` and `ba`, and GIVES UP (`frames`, rc 3) on `aa` and `aaa`: the call cycle at match time stops at the frame budget. Offset twin: `((?<=(?2)))(a(?=(?<=(?1))))` is libpcre2 @1, pcrec @16. docs/dev/lanes/vlbrev52_evidence/k_calltwin_run.out, cells52_rdy3.out. Accept-set tier (G1). **Fix:** [VLOOKBEHIND] stage 2's judging walk meets lookbehinds nested in lookaheads (vlookbehind.md §6.2.1, §6.2.2); gate 7 pins both cells, SV17 plants the descent.
+Note 2026-12-21 (lane rowclose): the witness and its offset twin are now refused at libpcre2's offsets (@4, @1) by the main tree's build of 2026-12-20; the fixing commit was not identified and the title is unchanged, so this needs a triage look. [VLOOKBEHIND] is closed.
 
 ## K142 — OPEN (found by review 2026-11-10 r5 vlb3 G17 and r6 vlb4 DC-3; drafted by lanes vlbrev51, vlbrev52; not scheduled) — a lookbehind's refusal reason follows pcrec's rule-table order, not libpcre2's first-written branch
 

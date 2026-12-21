@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# regen_pins.py.test -- K191: a d3 re-pin keeps the hand note in tests/memfn/d3_floor.tsv's provenance column, marks it
+# for re-reading when the row's counts moved, and leaves an unmoved row's provenance alone. Calls d3_floor.floor_text
+# (the writer --repin uses) on a planted copy of the floor file, and regen_pins.apply_d3 (the report) on a planted tree;
+# no sweep, no pcrec.
+set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"
+root=$(cd "$(dirname "$0")/../.." && pwd)
+T=$(mktemp -d "${TMPDIR:-/tmp}/regen_pins.py.test.XXXXXX"); trap 'rm -rf "$T"' EXIT
+timeout 60 python3 -I - "$root/tests/memfn" "$T/floor.tsv" "$root/scripts" <<'PY'
+import sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, sys.argv[1])
+import d3_floor as d
+path, fails = sys.argv[2], []
+cols = "cell census_floor census_band compiles failed pop_band records records_band provenance".split()
+STAMP = "repin pinregen v0.2.0-beta-1-gabc123 2026-12-18"
+def plant(notes):
+    with open(path, "w") as f:
+        f.write("# comment\n" + "\t".join(cols) + "\n")
+        for c in d.CELLS:
+            f.write("\t".join([c, "2", "0", "10", "1", "0", "5", "0", notes[c]]) + "\n")
+def repin(census, note="pinregen vNEW 2027-01-01"):
+    sets = {c: {"hit": set(range(census[c])), "n": 10, "nfail": 1, "nrec": 5} for c in d.CELLS}
+    text = d.floor_text(path, sets, note)
+    with open(path, "w") as f:
+        f.write(text)
+    return {l.split("\t")[0]: l.split("\t")[-1] for l in text.split("\n") if l.split("\t")[0] in d.CELLS}
+def check(label, got, want):
+    print(("PASS: " if got == want else "FAIL: ") + label + ("" if got == want else ": got %r want %r" % (got, want)))
+    if got != want:
+        fails.append(label)
+a, b, c, e = d.CELLS
+NEW, mark = "repin pinregen vNEW 2027-01-01 [/repin]", "[RE-READ: written at census_floor=2]"
+plant({a: STAMP + " (planted note)", b: STAMP + " (planted note)", c: STAMP, e: "hand text only"})
+p = repin({a: 3, b: 2, c: 3, e: 3})
+check("moved row keeps its note, marked", p[a], "%s %s (planted note)" % (NEW, mark))
+check("unmoved row's provenance is untouched", p[b], STAMP + " (planted note)")
+check("moved row without a note gets the bare stamp", p[c], NEW)
+check("a provenance with no stamp is all note", p[e], "%s %s hand text only" % (NEW, mark))
+p = repin({a: 4, b: 2, c: 3, e: 3}, "pinregen vNEWER 2027-02-01")
+check("a second move keeps the first mark, not nested", p[a], "repin pinregen vNEWER 2027-02-01 [/repin] %s (planted note)" % mark)
+
+# a FREE stamp text (regen_pins --note, D3FLOOR_NOTE) is never read back as a hand note, on a first or a second move
+plant({a: STAMP, b: STAMP + " (planted note)", c: STAMP, e: STAMP})
+p = repin({a: 3, b: 3, c: 2, e: 2}, "pinregen U3 flip 2027-01-01")
+check("free stamp text: bare row", p[a], "repin pinregen U3 flip 2027-01-01 [/repin]")
+p = repin({a: 4, b: 4, c: 2, e: 2}, "which change moved them")
+check("free stamp text is not read back as a note", p[a], "repin which change moved them [/repin]")
+check("free stamp text: the hand note survives both moves", p[b],
+      "repin which change moved them [/repin] %s (planted note)" % mark)
+p = repin({a: 5, b: 4, c: 2, e: 2}, "x [/repin] y")
+check("a note carrying the end token cannot forge a hand note", p[a], "repin x  y [/repin]")
+
+# the report half (regen_pins.apply_d3): every row the re-pin marked is named to the person running it
+import os, shutil
+sys.path.insert(0, sys.argv[3])
+import regen_pins as rp
+tree = os.path.join(os.path.dirname(path), "tree")
+os.makedirs(os.path.join(tree, "tests/memfn"))
+plant({a: STAMP + " (planted note)", b: STAMP, c: STAMP, e: STAMP})
+saved = {rp.D3FILES[0]: "", rp.D3FILES[1]: open(path).read()}
+repin({a: 3, b: 3, c: 2, e: 2})
+shutil.copy(path, os.path.join(tree, rp.D3FILES[1]))
+open(os.path.join(tree, rp.D3FILES[0]), "w").close()
+log, rep = path + ".log", []
+open(log, "w").close()
+rp.apply_d3(tree, 0, log, saved, rep, True, False)
+named = [l.split() for l in rep if "hand note kept, marked [RE-READ]: re-read it in " + rp.D3FILES[1] in l]
+check("the report names each marked row, and only those", [l[0] for l in named], [a])
+print("regen_pins.py: %d failed" % len(fails))
+sys.exit(1 if fails else 0)
+PY

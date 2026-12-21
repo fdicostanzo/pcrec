@@ -9,6 +9,8 @@ Usage:
   summary_lint.py [--root DIR] [--today YYYY-MM-DD]          the check: RED lines, then DRIFT warnings; exit 1 on any RED
   summary_lint.py --drift [--root DIR] [--today YYYY-MM-DD]  only the warnings, one line per drifting summary (and one
                                                              for FRESH.md), for the heartbeat (scripts/gestalt); exit 0
+  summary_lint.py --staged [--root DIR]                      the same check on the INDEX (what a commit would record),
+                                                             never the working files: scripts/hooks/pre-commit
   summary_lint.py --selftest                                 the planted fixtures (tests/doc_lint/fixtures/summary_lint/)
 
 FILES (docs/summary/): every `*.md` except CLAUDE.md, NOTES.md, INDEX.md and FRESH.md is a SUMMARY.
@@ -39,7 +41,10 @@ DRIFT (warning, never red): a reference whose source moved after the summary's v
   tracker (a plan tag, a D entry, a § section, a REFERENCES key) the anchor's TEXT at the verified commit is
   compared with the working tree (whitespace-normalised: a reflow or a doubled space is not drift), so daily churn
   elsewhere in a big tracker does not stale every summary; a `D<n> add. <k>` cite compares ONLY that addendum's
-  text (the whole D entry when the addendum's own text cannot be located); for a
+  text, and a `PATH §N` cite only that section. What an addendum IS comes from scripts/doc_census.py (the one
+  addendum census: its extent runs to the next addendum or `## ` heading, sub-headings included), run on the
+  decisions file and rulings of each side. A cited part that cannot be located on either side is REPORTED
+  (`... (not located ...)`), never passed over. A plain `D<n>` or `PATH` cite is the whole item. For a
   plain path (a file or a directory) any commit touching it after the verified commit, or an uncommitted change,
   is drift (the owner's rule: "references older than the summary"). A FRESH entry older than FRESH_DAYS is drift:
   promote it into a summary or delete it.
@@ -47,6 +52,7 @@ DRIFT (warning, never red): a reference whose source moved after the summary's v
 Every run ends `summary_lint: DONE rc=N`. Run with `python3 -I` (stdlib + scripts/entry, loaded in-process).
 """
 import datetime
+import fnmatch
 import glob
 import importlib.machinery
 import importlib.util
@@ -68,6 +74,7 @@ FRESH_CAP = 16 * 1024     # FRESH.md on its own
 FRESH_DAYS = 21           # a FRESH entry older than this is promoted or deleted ("a few working weeks")
 DECISIONS = "docs/dev/decisions.md"
 OWNERS = "docs/dev/doc_index/decisions_owners.tsv"
+RULINGS = "docs/dev/doc_index/decisions_owner_rulings.tsv"
 REFS_MD = "REFERENCES.md"
 
 VERIFIED = re.compile(r"^verified: ([0-9a-f]{40}) (\d{4}-\d{2}-\d{2})\s*$")
@@ -82,11 +89,11 @@ HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
 D_HEAD = re.compile(r"^(#{2,3})\s+D(\d+)\b")
 
 
-def load_entry():
-    """scripts/entry as a module (the ONE plan parser; it has no .py suffix)."""
-    path = os.path.join(HERE, "entry")
-    loader = importlib.machinery.SourceFileLoader("pcrec_entry", path)
-    spec = importlib.util.spec_from_loader("pcrec_entry", loader)
+def load_script(fname):
+    """A sibling script as a module (scripts/entry has no .py suffix)."""
+    name = "pcrec_" + fname.split(".")[0]
+    loader = importlib.machinery.SourceFileLoader(name, os.path.join(HERE, fname))
+    spec = importlib.util.spec_from_loader(name, loader)
     mod = importlib.util.module_from_spec(spec)
     if HERE not in sys.path:
         sys.path.insert(0, HERE)
@@ -94,19 +101,27 @@ def load_entry():
     return mod
 
 
+def load_entry():
+    """scripts/entry: the ONE plan parser."""
+    return load_script("entry")
+
+
 class Tree:
     """File text at a revision (None = the working tree), cached; plan rows through scripts/entry."""
 
-    def __init__(self, root, entry):
-        self.root, self.entry = root, entry
+    def __init__(self, root, entry, now=None):
+        """NOW: None = the working tree is 'now'; else a tree object (--staged: the index, written out)."""
+        self.root, self.entry, self.now = root, entry, now
         self._text, self._ctx, self._changed = {}, {}, {}
         self._status = None
+        self._adds, self._census = {}, None
 
     def git(self, *args):
         return subprocess.run(["git", "-C", self.root] + list(args), capture_output=True, text=True, encoding="utf-8",
                               errors="replace")
 
     def read(self, path, rev=None):
+        rev = rev or self.now
         k = (rev, path)
         if k not in self._text:
             if rev is None:
@@ -124,14 +139,30 @@ class Tree:
         return self.git("cat-file", "-e", sha + "^{commit}").returncode == 0
 
     def is_ancestor(self, sha):
-        return self.git("merge-base", "--is-ancestor", sha, "HEAD").returncode == 0
+        heads = ["HEAD"] + (["MERGE_HEAD"] if self.now else [])  # a resolved merge's commit brings its side's shas
+        return any(self.git("merge-base", "--is-ancestor", sha, h).returncode == 0 for h in heads)
 
-    def exists(self, path):
-        return os.path.exists(os.path.join(self.root, path.rstrip("/")))
+    def kind(self, path):
+        """"blob", "tree" or None."""
+        path = path.rstrip("/")
+        if self.now is None:
+            p = os.path.join(self.root, path)
+            return "tree" if os.path.isdir(p) else "blob" if os.path.exists(p) else None
+        r = self.git("cat-file", "-t", "%s:%s" % (self.now, path))
+        return r.stdout.strip() if r.returncode == 0 else None
+
+    def listdir(self, path):
+        """The names in directory PATH ('' = the top), empty when there is none."""
+        if self.now is None:
+            p = os.path.join(self.root, path)
+            return os.listdir(p) if os.path.isdir(p) else []
+        r = self.git("ls-tree", "--name-only", "%s:%s" % (self.now, path))
+        return r.stdout.splitlines() if r.returncode == 0 else []
 
     def plan_row(self, tag, rev=None):
         """The row's own text (its head and its own attribute/charter lines; a child row is its own anchor, so a
         child's churn does not move its parent), or None."""
+        rev = rev or self.now
         if rev not in self._ctx:
             self._ctx[rev] = self.entry.Ctx(self.root, self.entry.doc_profiles.PROFILES, rev)
         ctx = self._ctx[rev]
@@ -144,12 +175,34 @@ class Tree:
                 return "\n".join([hits[0].head] + hits[0].own)
         return None
 
+    def addendum(self, n, a, rev=None):
+        """The text of D<n>'s addendum <a> at REV as scripts/doc_census.py bounds it, or None when the census finds
+        no such addendum there."""
+        rev = rev or self.now
+        if rev not in self._adds:
+            text = self.read(DECISIONS, rev)
+            found = {}
+            if text is not None:
+                if self._census is None:
+                    self._census = load_script("doc_census.py")
+                tsv = [ln.split("\t") for ln in (self.read(RULINGS, rev) or "").split("\n")
+                       if ln and not ln.startswith("#")]
+                lines = text.split("\n")
+                rows = self._census.derive(lines, [dict(zip(tsv[0], r)) for r in tsv[1:]], "-")[1]
+                for row in rows:
+                    found[row["new_id"]] = "\n".join(lines[int(row["old_line"]) - 1:int(row["old_end"])])
+            self._adds[rev] = found
+        return self._adds[rev].get("D%s.a%s" % (n, a))
+
     def changed_since(self, rev):
         """Paths touched by a commit in rev..HEAD, plus uncommitted changes (the working tree is 'now')."""
         if rev not in self._changed:
             r = self.git("log", "--format=", "--name-only", "%s..HEAD" % rev)
             s = {ln.strip() for ln in r.stdout.splitlines() if ln.strip()}
-            if self._status is None:
+            if self._status is None and self.now:
+                st = self.git("diff", "--cached", "--name-only")
+                self._status = {ln.strip() for ln in st.stdout.splitlines() if ln.strip()}
+            elif self._status is None:
                 st = self.git("status", "--porcelain", "--untracked-files=no")
                 self._status = {ln[3:].split(" -> ")[-1].strip() for ln in st.stdout.splitlines() if len(ln) > 3}
             self._changed[rev] = s | self._status
@@ -173,30 +226,6 @@ def d_entry(text, n):
         if owner == str(n):
             out.append(ln)
     return "\n".join(out) if found else None
-
-
-ADD_ANY = re.compile(r"^\s{0,3}(?:#{1,6}\s+|[-*]\s+)?\*{0,2}(?:D\d+\s+)?[Aa]ddendum\b")
-
-
-def d_addendum_text(text, n, a):
-    """The lines of D<n>'s addendum <a> inside its entry text: from the line that opens it (`### D2 addendum 1`,
-    `- **D206 addendum 4 (...)`, `**D147 addendum 2 ...`, `- **Addendum 5 ...`; the unnumbered one is addendum 1) up to
-    the next addendum opener or heading. None when the entry or the opener is not found (the caller falls back to
-    the whole entry)."""
-    ent = d_entry(text, n)
-    if ent is None:
-        return None
-    opener = re.compile(r"^\s{0,3}(?:#{1,6}\s+|[-*]\s+)?\*{0,2}(?:D%s\s+)?[Aa]ddendum\s+%s\b" % (n, a))
-    if str(a) == "1":
-        opener = re.compile(r"^\s{0,3}(?:#{1,6}\s+|[-*]\s+)?\*{0,2}(?:D%s\s+)?[Aa]ddendum(?:\s+1\b|(?!\s*\d))" % n)
-    lines = ent.split("\n")
-    for i, ln in enumerate(lines):
-        if opener.match(ln):
-            j = i + 1
-            while j < len(lines) and not ADD_ANY.match(lines[j]) and not HEADING.match(lines[j]):
-                j += 1
-            return "\n".join(lines[i:j])
-    return None
 
 
 def norm(s):
@@ -298,37 +327,45 @@ def resolve(tree, ref):
             return "D%s has no addendum %s" % (n, a)
         return None
     if ref.kind == "review":
-        hits = glob.glob(os.path.join(tree.root, "docs/dev/reviews", "*-r%s-*.md" % ref.extra))
+        want = "*-r%s-*.md" % ref.extra
+        hits = fnmatch.filter(tree.listdir("docs/dev/reviews"), want)
         if not hits:
             return "no review docs/dev/reviews/*-r%s-*.md" % ref.extra
-        ref.path = os.path.relpath(sorted(hits)[0], tree.root)
+        ref.path = "docs/dev/reviews/" + sorted(hits)[0]
         return None
-    if not tree.exists(ref.path):
+    if not tree.kind(ref.path):
         return "no such path %s" % ref.path
     if ref.sec is not None:
-        if os.path.isdir(os.path.join(tree.root, ref.path)):
+        if tree.kind(ref.path) == "tree":
             return "§%s on a directory %s" % (ref.sec, ref.path)
         if md_section(tree.read(ref.path), ref.sec) is None:
             return "no section §%s in %s" % (ref.sec, ref.path)
     return None
 
 
+def anchor_moved(then, now, rev):
+    """Compare a cited PART at REV and now: False = unmoved, True = moved, a string = it cannot be located on a
+    side, so it cannot be checked (reported as drift)."""
+    if then is None or now is None:
+        where = [w for w, t in (("at %s" % rev[:9], then), ("now", now)) if t is None]
+        return "not located %s" % " or ".join(where)
+    return norm(then) != norm(now)
+
+
 def drifted(tree, ref, rev):
-    """True when the reference's source moved after REV (see the header)."""
+    """Truthy when the reference's source moved after REV (see the header and anchor_moved)."""
     if ref.kind == "tag" and getattr(ref, "sub", None) == "plan":
-        return norm(tree.plan_row(ref.extra, rev)) != norm(tree.plan_row(ref.extra))
+        return anchor_moved(tree.plan_row(ref.extra, rev), tree.plan_row(ref.extra), rev)
     if ref.kind == "tag":
-        return norm(md_section(tree.read(REFS_MD, rev), ref.key)) != norm(md_section(tree.read(REFS_MD), ref.key))
+        return anchor_moved(md_section(tree.read(REFS_MD, rev), ref.key), md_section(tree.read(REFS_MD), ref.key), rev)
     if ref.kind == "d":
         n, a = ref.extra
-        then, now = tree.read(DECISIONS, rev), tree.read(DECISIONS)
         if a:
-            t_a, n_a = d_addendum_text(then, n, a), d_addendum_text(now, n, a)
-            if t_a is not None and n_a is not None:
-                return norm(t_a) != norm(n_a)
-        return norm(d_entry(then, n)) != norm(d_entry(now, n))
+            return anchor_moved(tree.addendum(n, a, rev), tree.addendum(n, a), rev)
+        return anchor_moved(d_entry(tree.read(DECISIONS, rev), n), d_entry(tree.read(DECISIONS), n), rev)
     if ref.kind == "path" and ref.sec is not None:
-        return norm(md_section(tree.read(ref.path, rev), ref.sec)) != norm(md_section(tree.read(ref.path), ref.sec))
+        return anchor_moved(md_section(tree.read(ref.path, rev), ref.sec), md_section(tree.read(ref.path), ref.sec),
+                            rev)
     p = ref.path.rstrip("/")
     ch = tree.changed_since(rev)
     return any(c == p or c.startswith(p + "/") for c in ch)
@@ -344,16 +381,15 @@ class Report:
             self.red.append(msg)
 
 
-def lint(root, today, entry=None):
+def lint(root, today, entry=None, now=None):
     entry = entry or load_entry()
-    tree = Tree(root, entry)
+    tree = Tree(root, entry, now)
     rep = Report()
-    sdir = os.path.join(root, SUMDIR)
-    if not os.path.isdir(sdir):
+    if tree.kind(SUMDIR) != "tree":
         rep.check(False, "%s: no such directory" % SUMDIR)
         return rep
-    tops = set(os.listdir(root)) - {".git"}
-    names = sorted(f for f in os.listdir(sdir) if f.endswith(".md") and f not in NOT_SUMMARIES)
+    tops = set(tree.listdir("")) - {".git"}
+    names = sorted(f for f in tree.listdir(SUMDIR) if f.endswith(".md") and f not in NOT_SUMMARIES)
     rep.check(len(names) > 0, "%s: no summaries (a population of 0 is a broken sweep, not a clean tree)" % SUMDIR)
     total = 0
 
@@ -404,8 +440,9 @@ def lint(root, today, entry=None):
                 if r.key in seen:
                     continue
                 seen.add(r.key)
-                if drifted(tree, r, sha):
-                    moved.append(r.key)
+                m = drifted(tree, r, sha)
+                if m:
+                    moved.append(r.key + (" (%s)" % m if isinstance(m, str) else ""))
             if moved:
                 rep.drift.append("drift: %s (verified %s %s): %s" % (rel, sha[:9], day, ", ".join(moved)))
 
@@ -456,7 +493,7 @@ def lint(root, today, entry=None):
 
 
 def run(argv, out, root=ROOT, entry=None):
-    today, drift_only = datetime.date.today(), False
+    today, drift_only, staged, now = datetime.date.today(), False, False, None
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -466,12 +503,20 @@ def run(argv, out, root=ROOT, entry=None):
             today, i = datetime.date.fromisoformat(argv[i + 1]), i + 1
         elif a == "--drift":
             drift_only = True
+        elif a == "--staged":
+            staged = True
         else:
             out.write(__doc__)
             out.write("summary_lint: DONE rc=2\n")
             return 2
         i += 1
-    rep = lint(root, today, entry)
+    if staged:
+        r = subprocess.run(["git", "-C", root, "write-tree"], capture_output=True, text=True)
+        if r.returncode:
+            out.write("RED: cannot write the index as a tree: %s\nsummary_lint: DONE rc=1\n" % r.stderr.strip())
+            return 1
+        now = r.stdout.strip()
+    rep = lint(root, today, entry, now)
     nfresh = sum(1 for d in rep.drift if "/FRESH.md:" in d)
     nsum = len(rep.drift) - nfresh
     if drift_only:
@@ -496,6 +541,8 @@ def run(argv, out, root=ROOT, entry=None):
 # ---------------------------------------------------------------- selftest
 
 FIXTURES = os.path.join(ROOT, "tests", "doc_lint", "fixtures", "summary_lint")
+HOOK_FILES = ("summary_lint.py", "entry", "doc_profiles.py", "plan_lint.py", "pred_doc_lint.py", "doc_census.py",
+              "hooks/pre-commit")  # what the pre-commit hook's summary block needs, copied into a fixture repo
 
 
 def selftest():
@@ -660,6 +707,24 @@ def selftest():
             expect("DRIFT scope: " + label, r, 0,
                    has=["drift: docs/summary/%s" % w for w in who],
                    lacks=["drift: docs/summary/%s" % w for w in notwho] + ["RED:"], extra=("--drift",))
+        # the census bounds an addendum: a sub-heading inside it does not cut it short
+        r = fresh_repo("subhead")
+        edit(r, "docs/dev/decisions.md", "Sub-heading body.", "Sub-heading body, changed.")
+        expect("DRIFT: a cited addendum moved below its own sub-heading", r, 0,
+               has=["drift: docs/summary/gamma.md", "D2 add. 1"], lacks=["not located", "RED:"], extra=("--drift",))
+        # a cited part that cannot be located is reported, never passed over
+        for k, (label, rel, old, new, key) in enumerate([
+                ("an addendum", "docs/dev/decisions.md", "Unrelated body.",
+                 "Unrelated body.\n\n### D2 addendum 3 — 2026-12-05 — new\n\nThird.", "D2 add. 3"),
+                ("a section", "docs/spec/demo.md", "Three text.", "Three text.\n\n## 9. New\n\nNine.",
+                 "docs/spec/demo.md §9")]):
+            r = fresh_repo("unloc%d" % k)
+            edit(r, rel, old, new)
+            with open(os.path.join(r, SUMDIR, "gamma.md"), "a", encoding="utf-8") as fh:
+                fh.write("A late cite: %s.\n" % key)
+            expect("DRIFT: %s that did not exist at the verified commit is reported" % label, r, 0,
+                   has=["drift: docs/summary/gamma.md", "%s (not located at " % key], lacks=["RED:"],
+                   extra=("--drift",))
         # LINT-5: a whitespace-only change to an anchor is not drift (a reflow, a doubled space); a real one still is
         for k, (label, rel, old, new) in enumerate([
                 ("a plan row", "docs/dev/plan.md", "the demo row", "the   demo  row"),
@@ -677,6 +742,107 @@ def selftest():
         edit(r, "docs/summary/FRESH.md", "- 2026-12-14 09:00", "- 2026-11-23 09:00")
         expect("DRIFT: a FRESH entry 22 days old", r, 0, has=["1 entry older than 21 days (oldest 2026-11-23 09:00)"],
                extra=("--drift",))
+        # --staged judges the index, never the working file, both ways
+        r = fresh_repo("staged-red")
+        edit(r, "docs/summary/alpha.md", "[DEMO-ROW]", "[NO-SUCH-ROW]", commit=False)
+        git(r, "add", "-A")
+        edit(r, "docs/summary/alpha.md", "[NO-SUCH-ROW]", "[DEMO-ROW]", commit=False)
+        expect("RED: --staged judges a broken index under a clean working file", r, 1,
+               has=["broken reference [NO-SUCH-ROW]"], extra=("--staged",))
+        expect("control: the working file itself is green", r, 0, has=["failed 0"])
+        r = fresh_repo("staged-green")
+        edit(r, "docs/summary/alpha.md", "[DEMO-ROW]", "[NO-SUCH-ROW]", commit=False)
+        expect("control: --staged ignores an unstaged break", r, 0, has=["failed 0"], extra=("--staged",))
+        # the pre-commit hook: runs the check only when docs/summary/ is staged, and blocks on a RED
+        r = fresh_repo("hook")
+        os.makedirs(os.path.join(r, "scripts", "hooks"))
+        for f in HOOK_FILES:
+            shutil.copy(os.path.join(HERE, f), os.path.join(r, "scripts", f))
+
+        def hook(label, rc_want, has=(), lacks=()):
+            nonlocal n
+            n += 1
+            p = subprocess.run(["bash", "scripts/hooks/pre-commit"], cwd=r, capture_output=True, text=True, timeout=60)
+            out = p.stdout + p.stderr
+            bad = [h for h in has if h not in out] + ["(unwanted) " + x for x in lacks if x in out]
+            if p.returncode != rc_want or bad:
+                fails.append("%s: rc=%d want %d; %s\n%s" % (label, p.returncode, rc_want, bad, out))
+            else:
+                print("ok: %s" % label)
+
+        edit(r, "docs/summary/beta.md", "r12", "r99", commit=False)
+        git(r, "add", "docs/summary/beta.md")
+        hook("hook: a staged broken summary blocks the commit", 1, has=["broken reference r99", "commit blocked"])
+        git(r, "reset", "-q")
+        edit(r, "docs/notes/other.md", "other", "other, staged", commit=False)
+        git(r, "add", "docs/notes/other.md")
+        hook("hook: nothing under docs/summary/ staged runs no summary lint", 0, lacks=["summary_lint"])
+        git(r, "rm", "-q", "-f", "docs/summary/beta.md")
+        hook("hook: a staged summary DELETION runs it (dangling INDEX line)", 1, has=["names beta.md"])
+        r = fresh_repo("hookmv")
+        os.makedirs(os.path.join(r, "scripts", "hooks"))
+        for f in HOOK_FILES:
+            shutil.copy(os.path.join(HERE, f), os.path.join(r, "scripts", f))
+        git(r, "mv", "docs/summary/beta.md", "docs/notes/moved.md")
+        hook("hook: a summary RENAMED out of docs/summary/ runs it", 1, has=["names beta.md"])
+
+        # --staged reads the index through every accessor, not the working files (r267 CHECKS-4)
+        def restore(repo, rel):
+            git(repo, "restore", "--source=HEAD", "--worktree", "--", rel)
+
+        r = fresh_repo("staged-row")
+        edit(r, "docs/dev/plan.md", "[DEMO-ROW]", "[GONE-ROW]", commit=False)
+        git(r, "add", "-A")
+        restore(r, "docs/dev/plan.md")
+        expect("RED: --staged sees a staged plan-row removal under a clean working file", r, 1,
+               has=["broken reference [DEMO-ROW]"], extra=("--staged",))
+        r = fresh_repo("staged-path")
+        git(r, "rm", "-q", "--cached", "docs/notes/small.md")
+        expect("RED: --staged sees a staged path deletion, the file still on disk", r, 1,
+               has=["no such path docs/notes/small.md"], extra=("--staged",))
+        r = fresh_repo("staged-review")
+        git(r, "rm", "-q", "--cached", "docs/dev/reviews/2026-12-01-r12-demo.md")
+        expect("RED: --staged sees a staged review deletion, the file still on disk", r, 1,
+               has=["broken reference r12"], extra=("--staged",))
+        r = fresh_repo("staged-drift")
+        edit(r, "docs/notes/small.md", "small", "small, staged", commit=False)
+        git(r, "add", "-A")
+        restore(r, "docs/notes/small.md")
+        expect("DRIFT: --staged sees a staged-only source change", r, 0,
+               has=["drift: docs/summary/beta.md", "docs/notes/small.md"], extra=("--staged",))
+        r = fresh_repo("unstaged-drift")
+        edit(r, "docs/notes/small.md", "small", "small, unstaged", commit=False)
+        expect("DRIFT control: --staged ignores an unstaged source change", r, 0, has=["drift 0 summaries"],
+               lacks=["WARNING"], extra=("--staged",))
+        # a resolved, not yet committed merge: a summary verified at the other side's commit is an ancestor
+        r = fresh_repo("merge")
+        main = git(r, "rev-parse", "--abbrev-ref", "HEAD")
+        git(r, "checkout", "-q", "-b", "side")
+        edit(r, "docs/notes/other.md", "other", "other, on the side")
+        side = git(r, "rev-parse", "HEAD")
+        edit(r, "docs/summary/beta.md", git(r, "rev-parse", "HEAD~2"), side)
+        git(r, "checkout", "-q", main)
+        edit(r, "docs/notes/sub/inner.md", "inner", "inner, on main")
+        git(r, "merge", "-q", "--no-ff", "--no-commit", "side")
+        expect("control: --staged accepts a resolved merge's verified sha", r, 0, has=["failed 0"],
+               lacks=["not an ancestor"], extra=("--staged",))
+        # the hand rulings bound an addendum: D2 addendum 2 ruled one line long, so its body is outside it
+        r = fresh_repo("rulings")
+        os.makedirs(os.path.join(r, os.path.dirname(RULINGS)))
+        with open(os.path.join(r, RULINGS), "w", encoding="utf-8") as fh:
+            fh.write("host\told_label\towner\tnumber\told_end\ttitle\tdate\treason\n"
+                     "D3\tD2 addendum 2 — 2026-12-04 — a second addendum, filed under D3\t-\t-\tlines:1\t-\t-\tfixture\n")
+        git(r, "add", "-A")
+        git(r, "commit", "-q", "-m", "rulings", "--no-verify")
+        ruled = git(r, "rev-parse", "HEAD")
+        edit(r, "docs/summary/gamma.md", git(r, "rev-parse", "HEAD~2"), ruled, commit=False)
+        with open(os.path.join(r, SUMDIR, "gamma.md"), "a", encoding="utf-8") as fh:
+            fh.write("The second: D2 add. 2.\n")
+        git(r, "add", "-A")
+        git(r, "commit", "-q", "-m", "cite add. 2", "--no-verify")
+        edit(r, "docs/dev/decisions.md", "Second addendum body.", "Second addendum, changed.")
+        expect("DRIFT scope: the rulings file bounds the cited addendum", r, 0,
+               lacks=["drift: docs/summary/gamma.md", "not located", "RED:"], extra=("--drift",))
         r = fresh_repo("fresh-edge")
         edit(r, "docs/summary/FRESH.md", "- 2026-12-14 09:00", "- 2026-11-24 09:00")
         expect("DRIFT control: a FRESH entry 21 days old is not expired", r, 0, has=["0 fresh expired"],
