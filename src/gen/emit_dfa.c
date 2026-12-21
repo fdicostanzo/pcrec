@@ -380,6 +380,9 @@ static const char *req_handoff_stamp(Ctx *cx);
  * VM attempt loop's `handoff-attempts`)? Defined beside that row; the
  * entry's text reads it. */
 static bool req_reentered(Ctx *cx);
+/* does a forward DFA scan (the body's, or the hybrid's prefilter) re-enter
+ * the handoff? Defined beside `req_reentered`. */
+static bool req_scan_reentered(Ctx *cx);
 /* [REQRUN-VM] the re-entered handoff's move, the one text of its two
  * consumers; defined beside the forward scan's `handoff` row emitter. */
 struct DfaForm;
@@ -1443,6 +1446,18 @@ struct MemfnPre {
     const mf_site *site;
     uint32_t       handle;
     mf_run_reply   run;
+    /* [K192] the KEPT GATES (`req_gates_kept`): each a one-byte site of its
+     * own, asked ahead of `site`, which then states the landmark alone.
+     * None (0) on every other artifact. */
+    int                   ngate;
+    const struct ReqGate *gate;
+};
+
+/* [K192] One kept gate: its site, its handle and its byte. */
+struct ReqGate {
+    const mf_site *site;
+    uint32_t       handle;
+    int            byte;
 };
 
 /* The one byte of single-byte SET term `t`. */
@@ -1678,6 +1693,112 @@ static bool req_run_tested_cx(Ctx *cx)
     return req_run_tested(ps, cls);
 }
 
+/* [K192] MUST THE PRE-CHECK'S OTHER PARTS KEEP THEIR HITS? A re-entry that
+ * asks the pre-check again on every landmark hit rescans, for a part the
+ * landmark does not hold, to wherever that byte next occurs: O(hits x n) in
+ * one search when it occurs only at the end. True where the forward scan
+ * re-enters the handoff and some part is such a byte: each part then becomes
+ * a KEPT GATE, a one-byte site of its own whose last found position the
+ * re-entry reads, asking again only once the scan has passed it, so each
+ * gate reads the subject once per search. A byte the landmark HOLDS needs
+ * none: its search stops by the next landmark hit (the rule the VM attempt
+ * loop's `req_parts_in_whole` states for the whole run; here the run is held
+ * only as far as the kit VERIFIES it). `gate` is the head byte or -1, `nrun`
+ * whether the run is tested (else the head IS the landmark). */
+static bool req_gates_kept(Ctx *cx, const mf_class *cls, bool nrun, int gate,
+                           const unsigned char *rest, int nrest)
+{
+    const ReqRun *r = pcrec_fact_req_whole_run_stated(cx);
+    bool out = !nrun && nrest > 0;
+    for (int i = nrun && gate >= 0 ? -1 : 0; nrun && i < nrest; i++) {
+        int b = i < 0 ? gate : rest[i];
+        bool held = false;
+        for (int j = cls->run.ver_lo; j < cls->run.ver_lo + cls->run.ver_len; j++)
+            held |= pcrec_run_byte(r, j) == b;
+        out |= !held;
+    }
+    return out && req_scan_reentered(cx);
+}
+
+/* [K192] The statement `all` cut to its presence entry `i`: the same site
+ * facts over that one span, no part laid out yet. The start search's proof is
+ * not stated: the kit drops a pre-check only where the proof covers every
+ * span, and `all` as a whole was admitted (a gate the start byte would prove
+ * is still the one that rules out a text without it). */
+static mf_site *req_site_one_span(Ctx *cx, const mf_site *all, int i)
+{
+    mf_site *s = pcrec_arena_alloc(&cx->arena, sizeof *s);
+    *s = *all;
+    s->pspans = &all->pspans[i];
+    s->npspan = 1;
+    s->pres_proof = (mf_pres_proof){ .byte = -1, .stated = 1 };
+    return s;
+}
+
+/* [K192] Describes the kept gate for byte `b`, a member `all` states, into
+ * `kept[n]`: one REQUIRED byte whose least position at or after the asked
+ * one is ASSIGNED; the new count. The member's context is not stated: the
+ * gate asks where the byte is, never whether a match can begin there. */
+static int req_gate_add(Ctx *cx, const mf_site *all, struct ReqGate *kept, int n, int b)
+{
+    int i = 0;
+    while (i < all->npspan && req_pres_byte(all, i) != b) i++;
+    if (i == all->npspan)
+        pcrec_ctx_fail(cx, 0, "internal error: a kept gate's byte %d is no stated member", b);
+    mf_site *s = req_site_one_span(cx, all, i);
+    mf_pred *sp = pcrec_memfn_preds(cx, 1), *p = pcrec_memfn_preds(cx, 1);
+    *sp = all->pspans[i];
+    sp->term[0] = sp->term[sp->nterm - 1];
+    sp->nterm = 1;
+    sp->ctx_exact = 0;
+    s->pspans = sp;
+    p->need = MF_REQUIRED;
+    pcrec_memfn_term_byte(&p->term[0], 0, b, MF_REQUIRED);
+    p->nterm = 1;
+    s->preds = p;
+    s->npred = 1;
+    s->ret_pred = 0;
+    s->handoff = MF_H_ASSIGN;
+    s->use = MF_USE_ENTRY;
+    PfBound k = pcrec_bound_of(pcrec_fact_req_set_maxoff(cx)->maxoff[b]);
+    s->head_max = pcrec_bound_bounded(k) ? (int64_t)k.v : MF_HEAD_MAX_UNBOUNDED;
+    kept[n] = (struct ReqGate){ .site = s, .byte = b };
+    return n + 1;
+}
+
+/* [K192] The local that keeps gate `g`'s last found position. */
+static const char *req_gate_local(Ctx *cx, const struct ReqGate *g)
+{
+    return dfa_fragf(cx, "gate_%d_position", g->byte);
+}
+
+/* [K192] Writes the use of every kept gate at `indent`, asked from `posvar`,
+ * a miss answering NOMATCH. At the entry (`decl`) each declares its local; at
+ * the re-entry each is asked only where its kept position is behind
+ * `posvar`: while it is not, the byte occurs at or after `posvar`, which is
+ * all the gate states. */
+static void emit_req_gates(Ctx *cx, StrBuf *c, const char *indent, const char *posvar,
+                           const char *subjvar, const char *lenvar, bool decl)
+{
+    const struct MemfnPre *pre = cx->job->mf_pre;
+    const char *in = decl ? indent : dfa_fragf(cx, "%s    ", indent);
+    for (int i = 0; i < pre->ngate; i++) {
+        const struct ReqGate *g = &pre->gate[i];
+        PcrecMfU u = { cx, g->site, pre, in };
+        mf_hooks h = {
+            .s = subjvar, .n = lenvar, .lo = posvar, .indent = in,
+            .on_miss = REQ_ON_MISS, .result = req_gate_local(cx, g),
+            .result_decl = decl ? "size_t " : NULL, .miss = MF_MISS_N,
+            .note = decl ? req_site_note : NULL,
+            .comment_tier = PCREC_CMT_NONESSENTIAL, .u = &u,
+        };
+        if (!decl) pcrec_sb_printf(c, "%sif (%s < %s) {\n", indent, h.result, posvar);
+        pcrec_memfn_use(cx, g->handle, &h, c);
+        if (!decl) pcrec_sb_printf(c, "%s}\n", indent);
+        pcrec_memfn_check_use(cx, g->site, true);
+    }
+}
+
 /* Describes the pre-check to the kit and defines it at file scope (`c`):
  * NULL, and nothing defined, where no pre-check is emitted. Since R17-b' B3b
  * the PARTS are laid out from the kit's presence links (`req_pres_ask`: the
@@ -1715,10 +1836,13 @@ static bool req_run_tested_cx(Ctx *cx)
  * pcrec's own facts read the same choices (`req_byte` is the one-byte
  * landmark, whose K the handoff subtracts), so the head must BE `req_byte`
  * where no run ships: a difference is an internal error, never a silent
- * pick. */
+ * pick. [K192] Where a re-entry would rescan a part (`req_gates_kept`), the
+ * landmark is stated alone and each other part is a kept gate of its own. */
 static const struct MemfnPre *req_site_define(Ctx *cx, StrBuf *c)
 {
     int b = pcrec_fact_req_byte(cx), gate = -1, nrest = 0, np = 0, run, head;
+    struct ReqGate *kept = NULL;
+    int nkept = 0;
     bool nrun;
     mf_need gate_need = MF_REQUIRED;
     unsigned char rest[256];
@@ -1781,7 +1905,21 @@ static const struct MemfnPre *req_site_define(Ctx *cx, StrBuf *c)
                        "reads the same links)");
 
     struct MemfnPre *pre = pcrec_arena_alloc(&cx->arena, sizeof *pre);
+    memset(pre, 0, sizeof *pre);
     if (nrun) pre->run = cls->run;
+#ifdef PCREC_CAND_TRACE
+    const mf_site *stated = s;      /* the whole statement, which the shadow reads */
+#endif
+    if (handoff && req_gates_kept(cx, cls, nrun, gate, rest, nrest)) {
+        /* [K192] every part but the landmark becomes a site of its own */
+        const mf_site *all = s;
+        kept = pcrec_arena_alloc(&cx->arena, (size_t)(nrest + 1) * sizeof *kept);
+        if (nrun && gate >= 0) nkept = req_gate_add(cx, all, kept, nkept, gate);
+        for (int i = 0; i < nrest; i++) nkept = req_gate_add(cx, all, kept, nkept, rest[i]);
+        s = req_site_one_span(cx, all, nrun ? run : head);
+        if (nrun) gate = -1;
+        nrest = 0;
+    }
     mf_pred *p = pcrec_memfn_preds(cx, (gate >= 0) + nrun + nrest);
     if (gate >= 0) {
         if (handoff && !nrun) s->ret_pred = (uint8_t)np;   /* the byte IS the landmark */
@@ -1816,8 +1954,24 @@ static const struct MemfnPre *req_site_define(Ctx *cx, StrBuf *c)
         else if (k.st == PF_OFF_BOUNDED) s->head_max = (int64_t)k.v;
     }
 #ifdef PCREC_CAND_TRACE
-    req_pick_shadow(cx, s);
+    if (nkept) {        /* the shadow reads the statement's own handoff */
+        mf_site *whole = pcrec_arena_alloc(&cx->arena, sizeof *whole);
+        *whole = *stated;
+        whole->handoff = s->handoff;
+        whole->head_max = s->head_max;
+        stated = whole;
+    }
+    req_pick_shadow(cx, stated);
 #endif
+
+    for (int i = 0; i < nkept; i++) {
+        PcrecMfU gu = { cx, kept[i].site, pre, NULL };
+        mf_hooks gh = { .comment_tier = PCREC_CMT_NONESSENTIAL, .u = &gu,
+                        .start = PCREC_MF_ORIGIN };
+        kept[i].handle = pcrec_memfn_define(cx, DELEG_PRE, kept[i].site, &gh, c);
+    }
+    pre->ngate = nkept;
+    pre->gate = kept;
 
     PcrecMfU u = { cx, s, pre, NULL };
     mf_hooks h = {
@@ -1839,6 +1993,11 @@ static const struct MemfnPre *req_site_define(Ctx *cx, StrBuf *c)
             pcrec_ctx_fail(cx, 0, "internal error: the memfn kit's run reply at the define "
                            "differs from its pre-define ask's (mf_ask is pure)");
 #endif
+        /* [K192] the landmark stated alone must get the decision it got beside
+         * the gates: its K and its mass were read from that one */
+        if (nkept && memcmp(&r->cls.run, &pre->run, sizeof pre->run))
+            pcrec_ctx_fail(cx, 0, "internal error: the memfn kit decides the necessary run "
+                           "differently when it is stated without the kept gates");
         pre->run = r->cls.run;
     }
     return pre;
@@ -1909,6 +2068,7 @@ const char *pcrec_emit_req_byte_check(Ctx *cx, StrBuf *c, const char *indent,
         .note = req_site_note,
         .comment_tier = PCREC_CMT_NONESSENTIAL, .u = &u,
     };
+    if (pre->ngate) emit_req_gates(cx, c, indent, posvar, subjvar, lenvar, true);
     pcrec_memfn_use(cx, pre->handle, &h, c);
     if (s->handoff == MF_H_ASSIGN)
         emit_req_handoff_rest(cx, c, indent, posvar, subjvar, lenvar);
@@ -1927,7 +2087,8 @@ const char *pcrec_emit_req_byte_check(Ctx *cx, StrBuf *c, const char *indent,
  * site: the kit writes the text it writes at the entry, from another lower
  * bound. The miss is sound where the block runs, at the start state with no
  * accept pending: nothing begun earlier is pending, and every later match
- * holds the landmark at or after `posvar`. */
+ * holds the landmark at or after `posvar`. The kept gates ([K192]) are asked
+ * first, each only where the scan has passed its last hit. */
 static void emit_req_reentry_use(Ctx *cx, StrBuf *c, const char *indent,
                                  const char *posvar)
 {
@@ -1941,6 +2102,7 @@ static void emit_req_reentry_use(Ctx *cx, StrBuf *c, const char *indent,
         .on_miss = REQ_ON_MISS, .result = "landmark_position",
         .miss = MF_MISS_N, .comment_tier = PCREC_CMT_NONESSENTIAL, .u = &u,
     };
+    if (pre->ngate) emit_req_gates(cx, c, indent, posvar, "subject", "subject_length", false);
     pcrec_memfn_use(cx, pre->handle, &h, c);
     pcrec_memfn_check_use(cx, pre->site, true);
 }
@@ -15612,6 +15774,13 @@ static void emit_unanchored(Ctx *cx, const char *fn, PcrecEntry ent)
             pcrec_ctx_fail(cx, 0, "internal error: a prefilter keeps a re-entry "
                                   "site at a negative K");
         pcrec_sb_puts(c, "    size_t landmark_position = search_from;\n");
+        /* [K192] the kept gates' too: behind every re-ask's position, so the
+         * first re-ask of a call asks each once. The prefilter's caller drops
+         * them between calls; a call that finds a match reads a gate no
+         * further than that match's end, which its scan reads too */
+        for (int i = 0; i < cx->job->mf_pre->ngate; i++)
+            pcrec_sb_printf(c, "    size_t %s = search_from;\n",
+                            req_gate_local(cx, &cx->job->mf_pre->gate[i]));
     }
     emit_machine_tables(c, &fwd);
     if (rmem) emit_machine_tables(c, &rev);
