@@ -13,6 +13,8 @@ Summary to source files is n:m"; ruling summary-tier: yes, plus a fresh-knowledg
   has it), no restated specs (point at the § instead).
 - References name ANCHORS: a plan `[TAG]`, a decision `D123` / `D123 add. 2`, a path, `path §N` (a numbered
   heading), a review `r231`. A judgement line may stand alone. Cite another summary by bare file name (unchecked).
+- Cite the part your claim rests on (`D186 add. 2`, `path §N`): drift then compares only that part; a plain `D186`
+  or `path` drifts on any change to the whole. A part that cannot be located is reported as `(not located ...)`.
 - Caps: 4 KB per summary; all summaries + INDEX.md 40 KB (the wake read); FRESH.md 16 KB on its own.
 
 ## Drift and the update rule
