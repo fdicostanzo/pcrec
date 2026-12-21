@@ -7,6 +7,8 @@
 # so a floor cannot go loose behind a growing census (review r10 D3W-1/2/5). To re-pin after a deliberate change: run
 # `D3FLOOR_REPIN=1 D3FLOOR_NOTE="which change moved them" bash tests/memfn/run_d3floor.sh`; it rewrites d3_census.tsv AND the
 # four data rows here (bands 0, provenance "repin <note>"; this comment block and the header are kept), prints the member diff,
+# A hand note after that stamp is kept (K191): a row whose counts moved carries it marked `[RE-READ: written at ...]`; re-read
+# it, then rewrite it and delete the mark. A row whose counts did not move keeps its provenance byte for byte.
 # and REFUSES an empty/short sweep (a deliberate shrink: D3FLOOR_REPIN_SHRINK=1). Review the diff, commit both files.
 # columns (tab-separated): cell, census_floor, census_band, compiles, failed, pop_band, records, records_band, provenance
 #   census_floor  distinct corpus patterns whose SHIPPED art carries a run_part_terms record with an unspelled SET term.

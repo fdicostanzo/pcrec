@@ -273,6 +273,8 @@ def apply_d3(tree, rc, log, saved, rep, write, accept):
             n, o = l.split("\t"), oldrow.get(l.split("\t")[0])
             rep.append("  %-16s census %s -> %s, compiles %s -> %s, failed %s -> %s, records %s -> %s" % (
                 n[0], o[1] if o else "?", n[1], o[3] if o else "?", n[3], o[4] if o else "?", n[4], o[6] if o else "?", n[6]))
+    rep += ["  %-16s hand note kept, marked [RE-READ]: re-read it in %s" % (l.split("\t")[0], D3FILES[1])
+            for l in open(os.path.join(tree, D3FILES[1])).read().split("\n") if "[RE-READ" in l and not l.startswith("#")]
     rep.append("  census members gained %d, LOST %d" % (len(gained), len(lost)))
     rep += ["      " + l[len("D3-REPIN "):] for l in gained[:12]]
     rep += ["      LOST " + l for l in lost[:12]]

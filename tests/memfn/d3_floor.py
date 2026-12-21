@@ -34,6 +34,7 @@ Exit 0 green, 1 red (a cell, or a plant that did NOT go red).
 import argparse
 import json
 import os
+import re
 import sys
 
 CELLS = ("byte/c-default", "byte/c-vm", "utf8/c-default", "utf8/c-vm")
@@ -107,18 +108,40 @@ def set_why(fl, pinned, hit):
     return why
 
 
+# the provenance stamp floor_text / run_d3floor.sh write by default; anything after it (or instead of it) is a HAND NOTE
+AUTO_STAMP = re.compile(r"^repin (?:(?:pinregen )?v?\S+(?: tree,)? \d{4}-\d{2}-\d{2}|unspecified)(?=\s|$)")
+REREAD = "[RE-READ"
+
+
+def provenance_after(old, row, a_note):
+    """the provenance of a data row after a re-pin (K191). OLD: the row as it stands (strings by column); ROW: the newly
+    measured values. No count moved: OLD's text, byte for byte. A count moved: the new stamp, then OLD's hand note, if
+    any, marked `[RE-READ: written at <the old counts that moved>]` -- kept, never presented as current. A note still
+    marked from an earlier move keeps its first mark."""
+    moved = [k for k in INTCOLS if str(row[k]) != old[k]]
+    if not moved:
+        return old["provenance"]
+    note = AUTO_STAMP.sub("", old["provenance"]).strip()
+    if note and not note.startswith(REREAD):
+        note = "%s: written at %s] %s" % (REREAD, " ".join("%s=%s" % (k, old[k]) for k in moved), note)
+    return ("repin %s %s" % (a_note, note)).rstrip()
+
+
 def floor_text(path, sets, a_note):
-    """d3_floor.tsv with its comment block and header kept and the four data rows rewritten from the sweeps (bands 0)"""
+    """d3_floor.tsv with its comment block and header kept and the four data rows rewritten from the sweeps (bands 0);
+    hand notes in the provenance column survive (provenance_after)"""
     out, cols = [], None
     for ln in open(path).read().split("\n"):
         if ln and not ln.startswith("#"):
             if cols is None:
                 cols = ln.split("\t")
             else:
-                c = ln.split("\t")[0]
+                old = dict(zip(cols, ln.split("\t")))
+                c = old["cell"]
                 x = sets[c]
                 v = dict(cell=c, census_floor=len(x["hit"]), census_band=0, compiles=x["n"], failed=x["nfail"], pop_band=0,
-                         records=x["nrec"], records_band=0, provenance="repin %s" % a_note)
+                         records=x["nrec"], records_band=0)
+                v["provenance"] = provenance_after(old, v, a_note)
                 ln = "\t".join(str(v[k]) for k in cols)
         out.append(ln)
     return "\n".join(out)

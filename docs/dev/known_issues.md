@@ -17,13 +17,18 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
-## K191 — deferred (found by lane flipref3x, 2026-12-18, r250 F6; the second time) — TOOLING DEFECT: `regen_pins.py` d3 re-pin overwrites every `d3_floor.tsv` row's provenance, dropping hand-written notes
+## K191 — FIXED (2026-12-21, branch lane/adm1221; found by lane flipref3x, 2026-12-18, r250 F6; seen twice) — TOOLING DEFECT: `regen_pins.py` d3 re-pin overwrote every `d3_floor.tsv` row's provenance, dropping hand-written notes
 
 REPRO (twice observed on main's pins; the mechanism read in the code, not re-run here): edit a `d3_floor.tsv` data row's last column to carry a note (the `[CHECKERS] U3 flip: 101 -> 89 ...` text on `byte/c-default`), then `scripts/boxlock run -- python3 -I scripts/regen_pins.py --only d3` after any corpus change that moves a count. The row comes back as `repin pinregen <describe> <date>` alone: the note is gone (first seen at the [CHECKERS] U3 flip's pin, again at unit 2d's, r250 F6; both needed a hand restore).
 
 MECHANISM: `tests/memfn/d3_floor.py` `floor_text` rebuilds each data row from the sweep with `provenance="repin %s" % a_note` and never reads the old row's provenance; `regen_pins.py`'s `d3_norm` (which ignores the last column when deciding "no change") then hides the loss from its per-pin report.
 
-CLASS: a regenerator that rewrites a hand-annotated file wholesale (house rule: learnings §3, a generated pin keeps what a human wrote). Fix shape: `floor_text` keeps the old provenance and appends or replaces only its own `repin ...` prefix; a unit test on a row with a note. Not fixed here (r250 ruling: do NOT fix the tool).
+CLASS: a regenerator that rewrites a hand-annotated file wholesale (house rule: learnings §3, a generated pin keeps what a human wrote). Fix shape: `floor_text` keeps the old provenance and appends or replaces only its own `repin ...` prefix; a unit test on a row with a note. Not fixed at the time (r250 ruling).
+
+FIX: `d3_floor.py` `provenance_after`: an unmoved row's provenance is kept byte for byte; a moved row gets the new stamp and then its hand note, marked `[RE-READ: written at <old counts>]` (a marked note keeps its first mark); `regen_pins.py` names each marked row in its report. Check: `scripts/tests/regen_pins.py.test` (planted note; `make testscripts`).
+
+SIBLINGS (same class, no shared writer, so reported and not fixed): three other regenerators of hand-annotated pins exist, `grep -nE 'def apply_rxtsource|def apply_manifests' scripts/regen_pins.py; grep -n 'r\[3\] = ' tests/ci/shard_rebalance.py`. `tests/ci/shard_rebalance.py` replaces a measured row's `weight_source`, hand `ESTIMATE ...` notes included (`tests/ci/cloud_test_shards.tsv`): one site with the defect. `apply_rxtsource` keeps earlier text behind `; before that:` but replaces the previous `# pinregen` lead-in, so words typed into a lead-in are lost: narrow. `apply_manifests` appends only: not affected.
+
 
 
 
