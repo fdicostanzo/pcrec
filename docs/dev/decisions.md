@@ -10496,3 +10496,23 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 **Reading (the manager's).** The condition is settled by the tree: a table DFA over 16,384 cells IS supported today (limits.def: 2,000,000 entries, 32,000 states; `\p{L}+` under `-e utf8` builds one), so the 16k position does not apply and the middle one does. He named no number; until the study reports, `&` uses the limits every pattern has (those two, plus the emitted-size cap), which is the manager's choice and provisional. The lookaround budget of D206 is unchanged: it has a fallback.
 
 **Consequences.** The U7 design's Size section is written to this (rev 1). [DFA-WIDE-STATES] opens as the study: where a table DFA slows down and why, then the size-reducing options already discussed. Its result returns to the owner for the lasting limit.
+
+## D214 — `first-writer`: intersection syntax is an optional package of `&`, `~` and their family (Frank, 2026-12-21)
+
+**Context.** The question asked: a test-only way to write `A & B` first with the pattern syntax last, the syntax early, or an experimental option in between ([CHECKERS] U7, span_row.md "The first writer").
+
+**The owner's words, verbatim.**
+
+> A & ~B: my read is "A intersect (complement B)" which might effectively be the same thing.
+>
+> first-writer: 1. the syntax comes as an optional package of & ~ and whatever else is part of
+> It. 2. I'm almost certain that those are the operators. 3. the predicate language has conditions which I'd like to add to pcrec standard but that syntax is unknown. 4. whether this intersection syntax is decided early, test only, or tentative is less important to me. I think that's where we'll end up
+
+**What each part is.**
+1. RULING: the syntax is an OPTIONAL package holding `&`, `~` and the rest of the family. This answers D196 addendum 1's "needs an opt-in or syntax PCRE leaves free": an opt-in.
+2. STRONG LEAN ("almost certain"): the operators are `&` and `~`. `~` is the general complement, so and-not is `A & ~B`, not a separate `&!`. Final when the package is made public.
+3. DIRECTION: he wants the predicate language's conditions in standard pcrec too; no syntax, no schedule. Passed to the predicate manager (M-24); [CONDITIONALS] and [COND-FAMILY] are its rows.
+4. The order and the label (early, test only, tentative) are left to the manager.
+- His reading of `A & ~B` as A intersected with the complement of B is the design's meaning (D196 item 1 adds which match is reported: the left side's first choice that passes).
+
+**The manager's choice under 4.** ONE writer, not two: the optional package itself is the first writer, built with U7's second unit, off by default and marked provisional until U7's last unit documents it. No separate test-only notation is built. Two conditions for the design to meet: with the package off, `&` and `~` stay literal and every artifact is byte-identical; and `--features all` must NOT turn it on, since `a&b` and `a~b` are literals in existing patterns.
