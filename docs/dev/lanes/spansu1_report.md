@@ -138,6 +138,11 @@ The commits on lane/spansu1 after 604f08ebe:
 6. The `walker_name[]` table lives in compose.c. The public header carries only the `#define` and the declaration.
 7. Missing from the reference, which left G2 red: the three non-ADVANCE stride controls state `walker = UNSTATED` (it had "refusal fail 3"), and `ADVANCE-empty-MISS` states DFA_EDGE (F109).
 8. Added beyond the reference, as nets the text's plants need: the arm-pins gate cases, the codegen U1 block, and mfstay_count.py.
+9. NOT IN THE TEXT, flagged for a ruling: reach_equal's "armed by a born row" equality (G2 and suites, below). Rev 4.1 names `--born` but not the trace's whole-registry print once a born ask arms a process. Without the rule the proof is red on 32/32/80 patterns whose only difference is zero keys. Main or a critic may rule it out.
+10. S4610's re-anchor (a pre-existing row, not one of U1's plants):
+    - The obvious anchor, the new primitive `pcrec_dstate_stays` (`== self + 1`), widens the row into scanedge.c and HANGS the compiler: `abc` > 30 s, in known.c `cc_width` under `pcrec_cover`.
+    - The row therefore keeps its original population, the emit_dfa.c readers with `(st + 1) % d->n`, as two edits: cand_from_escapes and stay_set.
+    - The third reader, the pick's count, does not fit a two-edit row. S4739 plants the primitive itself (`!=`, no hang: `abc` 0.09 s).
 
 ## Identity sweep
 
@@ -215,7 +220,13 @@ BASE was built from an archive of 700d9a6f9. The build is the worktree at 13b734
   - run_arm_pins: 409/0, 91 gate cases.
   - limits_check: 45/0.
   - start_readers_check: pass.
-- **reach_equal** (`--born fd:S192,fd:S-step`, MF_TRACE builds of BASE and the build): REACH_RESULT.
+- **reach_equal** (`--born fd:S192,fd:S-step`, MF_TRACE-only builds of BASE and the build, 4 arms):
+  - **First run: RED, rc 1.** 32 / 32 / 80 patterns differed in the '' / -fmemfn-simd / -e utf8 arms (vm 0). Every difference read "base None, head 0" (`arms/generic`, `arms/mismatch_inplace`, ...).
+  - **Cause:** the trace prints the WHOLE registry at exit once any selection arms it. On these patterns the only kit selection at HEAD is the STAY ask, so the born row arms a process BASE never armed. Checked on `[a-z]*$`: BASE prints 0 REACH lines. HEAD prints 41, all 0 except `fd/S-step asked=3`.
+  - **The rule added:** a narrow, counted rule in reach_equal (the file the text already has this lane edit for `--born`). A pattern "armed by a born row" compares equal ONLY IF all three hold: BASE printed no REACH line, HEAD's born rows were asked (> 0), and every other HEAD key is 0. Its count is printed per arm.
+  - **Second run: GREEN, rc 0, 0 patterns differing.** Armed-by-born counts are 32 / 0 / 32 / 80, exactly the first run's differing sets. Row sets: base 38, head 40 (+ fd/S192, fd/S-step). Failing-compile sets are equal (578/578; utf8 506/506), and REACH_DROPPED is 0.
+  - **Born reach at HEAD:** S192 asked 167 (utf8 4), S-step asked 2364 (utf8 9612), vm 0. Chosen is 0 for both rows, because STAY rows decide at the ask only (rows_check's ask judge agrees).
+  - **This rule is NOT in rev 4.1's text.** See TEXT vs REFERENCE item 9.
 - **MF_SITE_ABI readers, re-pinned by grep:** memfn/include/memfn.h:39 and memfn/NOTES.md:97. Every other hit is history (spans_design.md :472-475 names the rule).
 - **summary_lint --drift:** rc 0, with one drift (search_kit.md vs memfn/CLAUDE.md) that predates the lane. memfn/CLAUDE.md is untouched here.
 
