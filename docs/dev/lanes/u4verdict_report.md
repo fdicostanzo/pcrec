@@ -153,6 +153,7 @@ whether a limit applies to this filter bears on this case.
 ## STATE AT HANDOFF
 
 - Rulings file `u4verdict_rulings.md`: empty at the last read; none applied.
-- Committed on `lane/u4verdict`. OWED runs: none for this lane. The reach-dense cycles:u run above is the
+OWED: none
+- Committed on `lane/u4verdict`. The reach-dense cycles:u run above is the
   manager's, in an owner-cleared window.
 - Scratch: `/var/tmp/pcrec-pcrec/scratch/u4verdict/` (disposable).
