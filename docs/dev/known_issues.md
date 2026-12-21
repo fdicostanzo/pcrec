@@ -32,6 +32,22 @@ SIBLINGS (same class, no shared writer, so reported and not fixed): four other r
 
 
 
+## K194 — OPEN (found by review r269 lmspine, GENFORM-1, 2026-12-21; no plan row: a bug, D203) — alternatives sharing ever longer prefixes cost gigabytes in `pcrec_altnf`, and the pattern is ACCEPTED
+
+REPRO (RUN, main): `ab|aab|aaab|...`, n alternatives. n = 50 / 100 / 200 peaks at 31 / 312 / 3,515 MB (x10 per doubling) on a pattern of 20 KB; rc 0.
+
+MECHANISM (the critic's heap profile; the code read, the attribution not re-run): `anf_heads_init` (src/opt/altnf.c) takes a new bucket table from the COMPILE arena on every merge pass, and factoring runs a pass per shared letter per list. The arena frees nothing before the compile ends.
+
+CLASS: scratch memory of a repeated pass taken from an arena that lives for the whole compile (coding guide: arena-backed builders). Sibling in the same file: K160 (time, not memory). Fix shape: one head map per compile that grows and is reused, or a scratch mark released after each pass; then grep the other passes under src/opt for a per-round `pcrec_arena_alloc(&cx->arena, ..)`. A growth-section cell with the fix.
+
+## K193 — OPEN (found by lane lmspine's whole-compiler probe, 2026-12-21; no plan row: a bug, D203) — alternatives that nothing factors compile quadratically, 15 s of CPU at 4,000
+
+REPRO: n alternatives opening with distinct overlapping classes (`[qa]0|[qb]1|[qab]2|...`) inside `(?:..){2}z`: 0.82 / 3.1 / 15.1 s at n = 1,000 / 2,000 / 4,000 and 31 / 76 / 283 MB (docs/dev/lanes/lmspine_evidence/sib.py on lane/lmspine).
+
+MECHANISM (profiled on the `(?:..)*z` form): the DFA subset construction (`make_state_plain`, `cont_push`), each state holding up to n positions. Bounded by the automatic DFA work budget, so it is slow, never unbounded.
+
+CLASS: the same cost as [SUBSET-WIDE] (wide literal alternations, about n^1.7); fix the two together, by cost, with a growth-section cell. `a?+` and `a{1,2}` repeated n times (3.0 s at 4,000) are not profiled and may be the same.
+
 ## K192 — OPEN (found by review r268 looklocate, COORD-1, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: the engine loop's re-entry repeats an unbounded `memchr` for a necessary byte on every run hit, a LIVE QUADRATIC inside one search, default flags
 
 Where the pre-check is a required run PLUS a necessary byte outside the run, the re-entry (`-freq-handoff`) asks both again at each re-entry, and the byte's `memchr` runs to wherever that byte next occurs, often the end of the text: O(run hits x n). Answers are unaffected; this is time only.

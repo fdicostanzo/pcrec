@@ -1230,6 +1230,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: the next change to engine selection, or a bench cell where such a table loses; D212 add. 1's hold applies (a new speed choice)
   refs: [DFA-WIDE-STATES]; docs/spec/tuning.md §5.4; docs/dev/reviews/2026-12-21-r266-u7span.md F11
   First step when opened: a census first: which corpus and bench patterns have a final table over the first-level cache (32 KB) and over the second (1 MB per core on the dev box), and what the VM or the hybrid costs on them; then a rule on the FINAL table's bytes, not on the construction cell count
+- [LMWALK-CHECKS] STATE:not-started — stronger tests for the landmark walk's prefix facts, and one width function
+  filed: 2026-12-21 manager, from review r269 (CHECKS-3, CHECKS-5, CHECKS-6, GENFORM-2)
+  status (2026-12-21): not started. Two wrong folds pass every suite; a small quadratic copy passes the 192 MB cap
+  trigger: the next change to src/gen/lmwalk.c or to `pcrec_cwmax`
+  refs: docs/dev/reviews/2026-12-21-r269-lmspine.md; K148, K150; src/gen/lmwalk.c; src/opt/mrl.c
+  Work: trace assertions on `(?!ab)[a-z]+@x` (decision `g1`) and on a summed width; peaks compared at two sizes instead of one cap; an assertion that the MEMORY arm reaches the fold; then `lm_maxw` against `pcrec_cwmax` (they differ on unbounded zero-width repeats, calls and callouts, so a swap can move bytes).
 - [W7-SITE-TALLY] STATE:not-started — W7's stride-4 scope window has no distinct-failure-site count (period-4 aliasing)
   filed: 2026-11-25 manager (review r104 CHECKS-7, lane arenafix)
   status (2026-11-25): filed; SUSPECTED only: stride 4 on scope-window points could alias a period-4 allocation pattern, and nothing counts the distinct failure sites the strided run reaches
@@ -2651,7 +2657,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [COVER-WALK-QUAD] STATE:not-started — cc_width/kn_walk in known.c quadratic on repeated .*a
   filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-  status (2026-12-01): measured, not designed: witnesses .*a x2048 2.1 s (p ~ 1.95), a*b x2048 1.4 s
+  status (2026-12-01): measured, not designed: witnesses .*a x2048 2.1 s (p ~ 1.95), a*b x2048 1.4 s; r269 (2026-12-21): `[0-9]*[a-z]` x 1000/2000/4000 0.19/0.70/2.58 s, `kn_step` under `pcrec_cover`
   next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
   refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [CLASS-UTF8-FLOOR] STATE:not-started — utf8 property classes cost a 0.2 s compile floor
