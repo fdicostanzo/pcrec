@@ -16,7 +16,7 @@ No wall-time verdict exists yet; it comes from the timing job.
 3. **The largest slowdown on ordinary text is one pcrec makes itself.** Above 65,535 cells the emitted loop changes form and multiplies on every byte. That is 1.67 times (predicted) or 1.58 times (ROUGH median of 93 pairs, same machine both ways), on every subject, whatever the cache does.
 4. **Cold short lines are the bigger cost for a predicate.** One 100-byte line on a table not yet in cache reads 31 lines of memory at one JSON row and 114 at five. ROUGH: 2 microseconds and 7, against 0.15 warm.
 5. **The emitted-size cap binds first, long before 2,000,000 cells.** At default settings a DFA stops fitting at about 190,000 cells, all its machines together.
-6. **Best options:** 32-bit offsets with the accept test folded into the state number, for machines over 65,535 cells (pays on 16 to 19 of 36 points, never loses); and numbering states in first-visit order, which in ROUGH timings cut the cold short line to between a third and nine tenths on the JSON and password machines, and did nothing for word lists.
+6. **Best options:** 32-bit offsets with the accept test folded into the state number, for machines over 65,535 cells (pays on 16 to 19 of 36 points, never loses); and numbering states in first-visit order, which in ROUGH timings cut the cold short line to 0.51 to 0.87 of its time on JSON and 0.35 to 0.56 on password searches of two rules or more (typical text), and did nothing for word lists.
 7. **For the `&` limit:** speed gives no good reason for a low cell limit. Lean: leave `&` on the general limits. The numbers are in "What it means for the limit".
 
 ## Question and frozen rule
@@ -226,6 +226,7 @@ To queue it: `scripts/boxqueue add --name 350-dfacost-timing worktrees/dfacost/s
 ## STATE AT HANDOFF
 
 - STATE: done, except the wall-time run, which the manager queues (R-1).
+- OWED: none
 - Last ruling applied: R-1.
 - To finish: read `timing/verdict.txt`. If its first line says VOID, the run is void by rule 6. Otherwise its "rule 3b and rule 4" lines replace the predicted verdicts above, and the ROUGH figures here should be dropped.
 - No abi number, sabotage id or plan row was taken. No jobs of this lane are in the live queue.
