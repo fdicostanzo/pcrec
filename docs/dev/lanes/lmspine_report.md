@@ -81,7 +81,14 @@ These are not filed as K entries; the manager may want one for the last row (own
 
 ## Cloud runs
 
-PENDING_CLOUD
+Both dispatched at 1f05b7947, verdicts OWED (they reach the manager as CLOUD-DONE): `test` (make test) and `mechrows` (S4753-S4757 and the twelve existing rows on `lmwalk` or its gate: S1820-S1829, S1855, S4000). `git ls-remote origin 'refs/heads/cloud/main/*/lmspine*'`:
+
+```
+1f05b7947bdfd28a24f2da11f2f961f20a0136eb	refs/heads/cloud/main/mechrows/lmspine.rows.S4753_S4754_S4755_S4756_S4757_S1820_S1821_S1822_S1823_S1824_S1825_S1826_S1827_S1828_S1829_S1855_S4000
+1f05b7947bdfd28a24f2da11f2f961f20a0136eb	refs/heads/cloud/main/test/lmspine
+```
+
+The `axes` kind (this is a src/gen change) follows a green `test` run, by RUNS.md; not dispatched.
 
 ## STATE AT HANDOFF
 
