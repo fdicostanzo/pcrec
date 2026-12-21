@@ -269,16 +269,17 @@ static void go_occurrence(GoWalk *g, const Ast *cap, long long so, long long eo,
     else if (eo >= 0) o->end = (PfGoBound){ PF_GO_AT_MATCH_END, eo };
 }
 
-/* A reached delivering call: its `deliver_to` slots join D. One with none
+/* A reached delivering call: its plan's `to` slots join D. One with none
  * cannot reach E1 (the composer refuses it, section 2.3), so it is refused
  * here rather than read as delivering nothing. */
 static void go_deliver(GoWalk *g, const Ast *call)
 {
-    if (call->u.call.deliver_n <= 0)
+    const AstDeliver dl = pcrec_call_deliver(call);
+    if (dl.n <= 0)
         pcrec_ctx_fail(g->cx, 0, "internal error: [ENG-TDFA] a reached delivering call "
                        "with no deliver_to slot (fixcap_design.md section 2.3)");
-    for (int i = 0; i < call->u.call.deliver_n; i++)
-        g->deliv[go_group(g, call->u.call.deliver_to[i])] = 1;
+    for (int i = 0; i < dl.n; i++)
+        g->deliv[go_group(g, dl.to[i])] = 1;
 }
 
 static void go_visit(GoWalk *g, const Ast *a, long long so, long long eo,

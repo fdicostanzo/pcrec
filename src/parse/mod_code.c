@@ -223,9 +223,9 @@ ExtResult pcrec_codeport(Ctx *cx, const RegRow *rw, ExtWant want, size_t at,
 
     Ast *a = pcrec_ast_node(cx, A_CALLOUT);
     a->not_repeatable = true;
-    a->u.callout.at = at;
-    a->u.callout.bind = CO_CODE;
-    a->u.callout.lang = L->tag;
+    a->u.callout->at = at;
+    a->u.callout->bind = CO_CODE;
+    a->u.callout->lang = L->tag;
 
     const char *why = NULL;
     /* ``(?C`c,attrs: code`)``: the recogniser that elected this row ran the
@@ -263,7 +263,7 @@ ExtResult pcrec_codeport(Ctx *cx, const RegRow *rw, ExtWant want, size_t at,
      * leaves this sentence under pcrec_error.msg's 256 bytes; a longer
      * one is cut mid-word by pcrec_ext_msgf (the lone-CR refusal was). */
     if (what && review)
-        a->u.callout.flag = pcrec_sb_fragf(&cx->arena, "U+%04X %s at byte %zu",
+        a->u.callout->flag = pcrec_sb_fragf(&cx->arena, "U+%04X %s at byte %zu",
                                            cp, what, off);
     else if (what)
         REFUSE(at, "the code segment at offset %zu contains U+%04X, %s, at "
@@ -283,16 +283,16 @@ ExtResult pcrec_codeport(Ctx *cx, const RegRow *rw, ExtWant want, size_t at,
     const char *real = def ? def->file_real : in ? in->code_origin : NULL;
     const RxtReach *g = def ? (cx->defs ? cx->defs->reach : NULL)
                             : in ? in->code_reach : NULL;
-    a->u.callout.trust = "local";
+    a->u.callout->trust = "local";
     if (real) {
         const RxtReachEdge *e = g ? pcrec_rxt_reach_unpinned(g, real) : NULL;
         if (!g)
             REFUSE(at, "internal error: reached code with no reach graph");
-        a->u.callout.trust = "pinned";
-        a->u.callout.reach = g;
-        a->u.callout.reach_real = real;
+        a->u.callout->trust = "pinned";
+        a->u.callout->reach = g;
+        a->u.callout->reach_real = real;
         if (e && review)
-            a->u.callout.trust = pcrec_sb_fragf(&cx->arena,
+            a->u.callout->trust = pcrec_sb_fragf(&cx->arena,
                 "refused: the %s line at %s:%zu carries no sha256 pin",
                 e->kind, e->from, e->line);
         else if (e)
@@ -303,22 +303,22 @@ ExtResult pcrec_codeport(Ctx *cx, const RegRow *rw, ExtWant want, size_t at,
     }
 
     /* F38: the segment's own source, on the node. */
-    a->u.callout.src = cx->pat;          /* a definition's own, inside one */
-    a->u.callout.srclen = cx->patlen;
-    a->u.callout.file = def ? def->file : in ? in->code_file : NULL;
-    a->u.callout.line = def ? def->line : in ? in->code_line : 0;
-    a->u.callout.col = def ? def->col : in ? in->code_col : 0;
-    a->u.callout.esc = def ? def->esc != NULL : in && in->code_esc;
+    a->u.callout->src = cx->pat;          /* a definition's own, inside one */
+    a->u.callout->srclen = cx->patlen;
+    a->u.callout->file = def ? def->file : in ? in->code_file : NULL;
+    a->u.callout->line = def ? def->line : in ? in->code_line : 0;
+    a->u.callout->col = def ? def->col : in ? in->code_col : 0;
+    a->u.callout->esc = def ? def->esc != NULL : in && in->code_esc;
     if (def && real && g && strcmp(real, g->root_real) != 0) {
-        a->u.callout.headers = def->code_headers;
-        a->u.callout.nheaders = def->ncode_headers;
+        a->u.callout->headers = def->code_headers;
+        a->u.callout->nheaders = def->ncode_headers;
     }
 
-    a->u.callout.text = text;
-    a->u.callout.textlen = textlen;
-    a->u.callout.code_at = (size_t)(code - p);
-    a->u.callout.code_exact = exact;
-    a->u.callout.seg = ++cx->ncodesegs;
+    a->u.callout->text = text;
+    a->u.callout->textlen = textlen;
+    a->u.callout->code_at = (size_t)(code - p);
+    a->u.callout->code_exact = exact;
+    a->u.callout->seg = ++cx->ncodesegs;
     pcrec_ast_stamp(a, rw, at);
     cx->ncallouts++;
 

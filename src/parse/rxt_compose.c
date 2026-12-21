@@ -635,9 +635,9 @@ static void rc_view(Ast *a, const int *map, int n, const NamedGroup *names)
     if (!a) return;
     switch (a->k) {
     case A_CALLOUT:
-        a->u.callout.view_n = n;
-        a->u.callout.view_map = map;
-        a->u.callout.view_names = names;
+        a->u.callout->view_n = n;
+        a->u.callout->view_map = map;
+        a->u.callout->view_names = names;
         return;
     case A_CAP: case A_LOOK: case A_REP: case A_ATOMIC: case A_WCLASS:
         rc_view(a->l, map, n, names);
@@ -919,7 +919,7 @@ Ast *pcrec_rxt_compose(Ctx *cx, Ast *root)
             }
             co.site[co.nsite].to   = b;
             co.site[co.nsite].node = pr->node;
-            co.site[co.nsite].site = pr->node->u.call.deliver_site;
+            co.site[co.nsite].site = pr->node->u.call.deliver->site;
             co.site[co.nsite].at   = pr->at;
             co.site[co.nsite].what = pr->what;
             co.nsite++;
@@ -1077,9 +1077,9 @@ Ast *pcrec_rxt_compose(Ctx *cx, Ast *root)
          * this site deliver" a COMPOSITION fact — the emitter has no notion
          * of an export list — and it is why a plain call carries `n == 0`
          * and copies nothing without the emitter testing for a site. */
-        st->node->u.call.deliver_n    = n;
-        st->node->u.call.deliver_from = from;
-        st->node->u.call.deliver_to   = to;
+        st->node->u.call.deliver->n    = n;
+        st->node->u.call.deliver->from = from;
+        st->node->u.call.deliver->to   = to;
     }
 
     /* ---- THE SPLICE ----------------------------------------------------

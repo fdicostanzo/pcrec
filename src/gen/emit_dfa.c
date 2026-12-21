@@ -2954,8 +2954,8 @@ static void emit_callout_surface(StrBuf *sb, Ctx *cx, const char *upper)
         const char *langs = "";
         for (size_t k = 0; k < nl; k++)
             for (int i = 1; i <= cx->ncallouts; i++)
-                if (cx->callout_nodes[i]->u.callout.bind == CO_CODE &&
-                    !strcmp(cx->callout_nodes[i]->u.callout.lang, L[k].tag)) {
+                if (cx->callout_nodes[i]->u.callout->bind == CO_CODE &&
+                    !strcmp(cx->callout_nodes[i]->u.callout->lang, L[k].tag)) {
                     langs = *langs ? pcrec_sb_fragf(&cx->arena, "%s,%s", langs,
                                                     L[k].tag)
                                    : L[k].tag;

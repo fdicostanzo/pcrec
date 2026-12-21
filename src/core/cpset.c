@@ -71,14 +71,15 @@ void pcrec_cpset_init(PcrecCpSet *s, Arena *ar)
     s->cap = 0;
 }
 
-/* Doubles the set's arena-backed interval array (from 8) until it holds at
- * least `want` entries, copying the live prefix forward -- the abandoned
+/* Doubles the set's arena-backed interval array (from 2, one arena unit: a
+ * literal character is one interval, and a pattern is mostly those, K154)
+ * until it holds at least `want` entries, copying the live prefix forward -- the abandoned
  * smaller block is never freed, by the arena's own no-leak-by-construction
  * design. */
 static void cpset_grow(PcrecCpSet *s, int want)
 {
     if (want <= s->cap) return;
-    int cap = s->cap ? s->cap * 2 : 8;
+    int cap = s->cap ? s->cap * 2 : 2;
     while (cap < want) cap *= 2;
     PcrecCpRange *iv = pcrec_arena_alloc(s->ar, (size_t)cap * sizeof *iv);
     if (s->n) memcpy(iv, s->iv, (size_t)s->n * sizeof *iv);

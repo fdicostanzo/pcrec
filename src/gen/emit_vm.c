@@ -3021,7 +3021,7 @@ static PCREC_OWN_FRAME Cost vm_cost_call(Vm *v, const Ast *a)
     c = v->rgn_cost[idx];
     if (a->u.call.link != CALL_SPLICE) c.frames += 1;
     c.trail  += 2LL * a->u.call.nsave;
-    c.trail  += 2LL * a->u.call.deliver_n;
+    c.trail  += 2LL * pcrec_call_deliver(a).n;
     if (pcrec_callgraph_reaches(v->cg, idx, idx))
         c.unbounded = c.growable = true;
     return c;
@@ -8726,9 +8726,10 @@ static void vm_splice(Vm *v, int entry, const Ast *a, int next)
      * A PLAIN CALL CARRIES `deliver_n == 0` AND THIS LOOP EMITS NOTHING —
      * D87 rule 5's "an undeclared call stays capture-transparent at zero
      * cost" held at the emitter rather than argued about. */
-    for (int j = 0; j < a->u.call.deliver_n; j++) {
-        const int from = a->u.call.deliver_from[j];
-        const int to   = a->u.call.deliver_to[j];
+    const AstDeliver dl = pcrec_call_deliver(a);
+    for (int j = 0; j < dl.n; j++) {
+        const int from = dl.from[j];
+        const int to   = dl.to[j];
         for (int half = 0; half < 2; half++) {
             vm_set(v, 2 * to + half, vm_slot_ref(v, 2 * from + half),
                    "DELIVER: keep the callee's exported span in this site's "
@@ -9359,17 +9360,17 @@ static void vm_callout(Vm *v, int entry, const Ast *a, int next)
     Ctx *cx = v->cx;
     const PcrecCalloutBinding bind = pcrec_callout_binding(cx, a);
     const char *sym = bind.symbol;
-    const bool pred = !a->u.callout.consume;
-    vm_lbl(v, entry, vm_rolef(v, "callout site %d: %s, %s", a->u.callout.site,
+    const bool pred = !a->u.callout->consume;
+    vm_lbl(v, entry, vm_rolef(v, "callout site %d: %s, %s", a->u.callout->site,
                               sym, pred ? "a check" : "consumes"));
-    vm_ev(v, VE_CALLOUT, entry, a->u.callout.site, a->u.callout.why);
+    vm_ev(v, VE_CALLOUT, entry, a->u.callout->site, a->u.callout->why);
     /* [INLINE-C] stage 3: a non-zero view is THE DEFINITION-SITE VIEW
      * (§1.9), the definition's groups in its own numbering, copied out of
      * the caller's slots at the fire; the CALLOUT record writes it. */
     const VmCalloutOps o = {
         .steps = v->has_budget, .callee_sym = bind.callee, .user = bind.user,
-        .ncap = v->ngroups + 1, .view_n = a->u.callout.view_n,
-        .view_map = a->u.callout.view_map, .vars = cx->n_vars > 0,
+        .ncap = v->ngroups + 1, .view_n = a->u.callout->view_n,
+        .view_map = a->u.callout->view_map, .vars = cx->n_vars > 0,
         .pred = pred, .lbl = next,
         .callee = {
             .conv = CS_CONV_MATCHFN, .vm = true, .guarded = true, .utf_check = true,
@@ -10396,9 +10397,9 @@ static void vm_render_listing(Vm *v, StrBuf *o, const VmStamp *st)
                 vm_rolef(v, "L%d", v->ev[i].a),
                 vm_rolef(v, "%d", v->ev[i].b),
                 pcrec_callout_binding(v->cx, a).symbol,
-                a->u.callout.consume ? "consume" : "check",
-                pcrec_callout_class_name(a->u.callout.fclass),
-                a->u.callout.tail ? "tail" : "-",
+                a->u.callout->consume ? "consume" : "check",
+                pcrec_callout_class_name(a->u.callout->fclass),
+                a->u.callout->tail ? "tail" : "-",
                 v->ev[i].role,
             };
             pcrec_sb_row(o, row, 7);

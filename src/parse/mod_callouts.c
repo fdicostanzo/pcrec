@@ -100,18 +100,18 @@ const char *pcrec_callout_attrs(Ctx *cx, Ast *a, const char *s, size_t n,
                                   co_attr_names[k]);
         seen[k] = true;
         switch (k) {
-        case CO_ATTR_CONSUME: a->u.callout.consume = true; break;
-        case CO_ATTR_ONCE:    a->u.callout.once = true;    break;
+        case CO_ATTR_CONSUME: a->u.callout->consume = true; break;
+        case CO_ATTR_ONCE:    a->u.callout->once = true;    break;
         case CO_ATTR_VERIFY:
             /* §4's `verify` mode is stage 4's: refused BY NAME until then.
              * The module named is the SITE's, which is enabled here: a code
              * site's is `code-<lang>`, never `callouts` (review
              * 2026-10-27-r1-ic2 F15: "module 'callouts' is enabled" was
              * false in a compile without it). */
-            return a->u.callout.bind == CO_CODE
+            return a->u.callout->bind == CO_CODE
                 ? pcrec_ext_msgf(cx, "module 'code-%s' " PCREC_UNBUILT_MARKER
                                  " the callout attribute 'verify' is not "
-                                 "implemented yet", a->u.callout.lang)
+                                 "implemented yet", a->u.callout->lang)
                 : pcrec_ext_msgf(cx, "module 'callouts' " PCREC_UNBUILT_MARKER
                                  " the callout attribute 'verify' is not "
                                  "implemented yet");
@@ -176,17 +176,17 @@ PcrecCalloutBinding pcrec_callout_binding(Ctx *cx, const Ast *a)
 {
     Arena *ar = &cx->arena;
     PcrecCalloutBinding b = { NULL, NULL, NULL, false };
-    switch (a->u.callout.bind) {
+    switch (a->u.callout->bind) {
     case CO_CODE:
         b.symbol = pcrec_sb_fragf(ar, "%s__code%d_ref", cx->opt->prefix,
-                                  a->u.callout.seg);
+                                  a->u.callout->seg);
         break;
     case CO_NAME:
-        b.symbol = pcrec_sb_fragf(ar, "rx_callout_%s", a->u.callout.name);
+        b.symbol = pcrec_sb_fragf(ar, "rx_callout_%s", a->u.callout->name);
         b.is_extern = true;
         break;
     case CO_NUM:
-        b.symbol = pcrec_sb_fragf(ar, "rx_callout_%d", a->u.callout.num);
+        b.symbol = pcrec_sb_fragf(ar, "rx_callout_%d", a->u.callout->num);
         b.is_extern = true;
         break;
     }
@@ -248,10 +248,10 @@ ExtResult pcrec_coport_callout(Ctx *cx, const RegRow *rw, ExtWant want,
 
     Ast *a = pcrec_ast_node(cx, A_CALLOUT);
     a->not_repeatable = true;
-    a->u.callout.at = at;
+    a->u.callout->at = at;
     if (!sc.string) {
-        a->u.callout.bind = CO_NUM;
-        a->u.callout.num = sc.num;
+        a->u.callout->bind = CO_NUM;
+        a->u.callout->num = sc.num;
     } else {
         /* Decode: a doubled closing delimiter is one literal byte (PCRE2's
          * rule, §2.3). The decoded text is what the grammar reads. */
@@ -281,8 +281,8 @@ ExtResult pcrec_coport_callout(Ctx *cx, const RegRow *rw, ExtWant want,
                    "reserved (rx_callout_<name> must not collide with a "
                    "<prefix>__<role> symbol)", (int)id, dec);
         dec[id] = 0;
-        a->u.callout.bind = CO_NAME;
-        a->u.callout.name = dec;
+        a->u.callout->bind = CO_NAME;
+        a->u.callout->name = dec;
         if (id < n) {
             const char *msg = pcrec_callout_attrs(cx, a, dec + id + 1,
                                                   n - id - 1, ',');

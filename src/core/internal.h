@@ -1823,6 +1823,117 @@ static inline bool ctxfn_reads_membership(uint16_t fn)
  * hi` a varying one (vlookbehind.md §5.2). */
 typedef struct { int lo, hi; } LookWidth;
 
+/* [INLINE-C] stage 1b A_CALLOUT (docs/design/inline_c/inline_c.md §1.1).
+ *
+ * `bind` picks the callee from the binding rows (§1.4): a NAMED
+ * binding is `rx_callout_<name>`, a NUMBERED one `rx_callout_<num>`;
+ * either way an `extern const rx_callout_ref` the artifact declares
+ * and the user defines. `name` (arena, NUL-terminated, a C
+ * identifier with no `__`) is read for `CO_NAME` only, `num`
+ * (0..255) for `CO_NUM` only.
+ *
+ * `consume` is the WIDTH CLASS: false is `W_PRED` (a check: the
+ * callee returns 0 or -1, and a positive return traps), true is
+ * `W_ANY` (any length, the `consume` attribute). `once` is the
+ * user's compiler-checked promise of §1.10 (firing class 1 or 2).
+ *
+ * `site` is the 1-based textual order among the pattern's sites, and
+ * `at` the site's pattern offset (the listing's and the `once`
+ * diagnostic's). `fclass`/`tail`/`why` are the FIRING CLASS (§1.10),
+ * derived once on the parsed tree by `pcrec_callout_classify`
+ * (src/opt/callout.c) before any optimization pass: `fclass` is a
+ * CalloutClass, `why` the arena reason text the listing prints. */
+typedef struct {
+    CalloutBind bind;
+    const char *name;
+    int         num;
+    bool        consume;
+    bool        once;
+    int         site;
+    size_t      at;
+    int         fclass;
+    bool        tail;
+    const char *why;
+    /* [INLINE-C] stage 2 `CO_CODE` only (inline_c.md §1.1, §3):
+     * `lang` the registered language tag ("c"); `text`/`textlen`
+     * the DECODED code bytes (arena, NUL-terminated: PCRE2's
+     * doubled delimiters undone);
+     * `seg` the 1-based textual order among the pattern's code
+     * segments (the generated function is `<prefix>__code<seg>`);
+     * `code_at` the pattern offset of the code's first byte, and
+     * `code_exact` true when every code byte is the pattern byte
+     * at its offset (no doubled delimiter undone), so `code_at`
+     * maps the segment onto its source line and column. */
+    const char *lang;
+    const char *text;
+    size_t      textlen;
+    int         seg;
+    size_t      code_at;
+    bool        code_exact;
+    /* [INLINE-C] stage 3 (review 2026-10-27-r1-ic2 F38) WHERE THE
+     * SEGMENT'S TEXT LIVES, carried on the node rather than read
+     * off the target: `src`/`srclen` the pattern text `code_at`
+     * indexes (a definition's own, inside a definition), and
+     * `file`/`line`/`col`/`esc` that text's source as
+     * PcrecEmitIn's `code_*` fields describe the target's.
+     * `headers`/`nheaders` the `code-header` lines of a REACHED
+     * file the segment came from (NULL/0: the target's own, in the
+     * emit input), and `chain` the reach graph's edges that bring
+     * the file in (the reviewer's provenance, §5.6). */
+    const char *src;
+    size_t      srclen;
+    const char *file;
+    size_t      line;
+    size_t      col;
+    bool        esc;
+    const PcrecCodeHeader *headers;
+    int         nheaders;
+    /* [INLINE-C] stage 3 THE DEFINITION-SITE VIEW (inline_c.md
+     * §1.9): a site inside a composed definition sees the
+     * DEFINITION's groups, numbered as the definition numbers
+     * them. `view_n` is that view's `ncap` (the definition's group
+     * count plus one) and `view_map[k]` the caller-space group
+     * number of the definition's group k (`view_map[0]` 0); 0
+     * `view_n` is the caller's own view. `view_names` the
+     * definition's named groups, numbers in the definition's own
+     * space, for its `RX_G_<name>` macros. Written by the composer
+     * once the definition's numbers are assigned. */
+    int         view_n;
+    const int  *view_map;
+    const struct NamedGroup *view_names;
+    /* [INLINE-C] stage 3 the reviewer's view (§5.6), written by
+     * the code port: `trust` "local", "pinned" or the refusal a
+     * build would raise (a `code_review` compile records it
+     * instead), `flag` a refused character the same way (NULL:
+     * none), and the reach graph and file a reached segment's
+     * provenance chain is read from (NULL: local). */
+    const char *trust;
+    const char *flag;
+    const struct RxtReach *reach;
+    const char *reach_real;
+} AstCallout;
+
+/* [DD-13b.W1.3] THE RETENTION PLAN of one delivering call, out of line
+ * (`u.call.deliver`, NULL on every plain call) so a plain call does not carry
+ * it (K154). `site` is the site name, or the sentinel `"*"` for the flat
+ * import, written by the call port. The rest is filled by the composer
+ * (src/parse/rxt_compose.c) and read by the emitter at the delivering site's
+ * RETURN path. `n` pairs: the callee's own hidden slot `from[i]` is copied
+ * into the caller's site slot `to[i]`, as a TRAILED write, BEFORE the ordinary
+ * restore puts the callee's slots back.
+ *
+ * THE COPY IS PER SITE AND SO ARE THE DESTINATIONS: two delivering calls of
+ * one definition under two site names are two scopes with two slot sets,
+ * which is exactly why the destination cannot be a property of the callee.
+ * A plain call copies nothing and costs nothing (D87 rule 5, held at the
+ * emitter). */
+typedef struct {
+    const char *site;
+    int         n;
+    const int  *from;
+    const int  *to;
+} AstDeliver;
+
 typedef struct Ast Ast;
 struct Ast {
     /* ---- COMMON FIELDS ----------------------------------------------------
@@ -1832,7 +1943,6 @@ struct Ast {
      * ownership survey"). A field belongs here only because the survey put it
      * here; the default home for anything per-kind is the union below. */
     AKind    k;
-    Ast     *l, *r;
 
     /* NOT A REPEATABLE ITEM (R20/SPEC-1). PCRE2 error 109's other half: a
      * quantifier after this node is an error rather than a repetition of it.
@@ -1855,6 +1965,8 @@ struct Ast {
      * at every group's `)`; and it is READ off an atom of ANY kind by
      * src/parse/parse.c's quantifier check. No union member could hold it. */
     bool     not_repeatable;
+
+    Ast     *l, *r;
 
     /* [M6.4.2 / SR-8, D67] THE PRODUCING ROW — the registry row whose port
      * built this node, or NULL for every node the BASE grammar built.
@@ -2333,6 +2445,7 @@ struct Ast {
              * reader that exists in this wave), by `src/opt/callgraph.c` and
              * by `vm_emit`'s `RX_CALL` site. */
             int         target;
+            int         nsave;      /* |W|: see `save` below */
             /* THE RESOLVED CALLEE SUBTREE. SHARED, NEVER OWNED — it is the
              * same `Ast *` that hangs at the callee's own lexical position
              * in this tree, so it is NEVER deep-copied and NEVER freed
@@ -2393,28 +2506,15 @@ struct Ast {
              * downstream can tell it from a site the author never declared.
              * This is `link`'s own situation and gets `link`'s own answer.
              *
-             * `deliver_site` is the site name, or the sentinel `"*"` for the
-             * flat import. It is NULL exactly when `delivers` is false. */
+             * The site name and the plan are `deliver`'s. */
             bool        delivers;
-            const char *deliver_site;
-            /* [DD-13b.W1.3] THE RETENTION PLAN, filled by the composer
-             * (src/parse/rxt_compose.c) and read by the emitter at the
-             * delivering site's RETURN path. `deliver_n` pairs: the callee's
-             * own hidden slot `deliver_from[i]` is copied into the caller's
-             * site slot `deliver_to[i]`, as a TRAILED write, BEFORE the
-             * ordinary restore puts the callee's slots back.
-             *
-             * THE COPY IS PER SITE AND SO ARE THE DESTINATIONS: two
-             * delivering calls of one definition under two site names are two
-             * scopes with two slot sets, which is exactly why the destination
-             * cannot be a property of the callee. `deliver_n == 0` on every
-             * plain call, so a plain call copies nothing and costs nothing —
-             * D87 rule 5 held at the emitter. */
-            int         deliver_n;
-            const int  *deliver_from;
-            const int  *deliver_to;
-            /* |W| — HOW MANY SLOTS THE RETURN RESTORES, and `save` is the
-             * ascending list of their INDICES. W is the CALLEE REGION's SLOT
+            bool        cwmax_known;    /* with `cwmax` below */
+            bool        nonnullable;    /* with `minw` below */
+            /* The plan of a delivering call; NULL exactly when `delivers` is
+             * false. */
+            AstDeliver *deliver;
+            /* `nsave` is |W| — HOW MANY SLOTS THE RETURN RESTORES, and `save`
+             * is the ascending list of their INDICES. W is the CALLEE REGION's SLOT
              * WRITE SET: EVERY slot family any node in the callee's
              * transitive body can write, NOT just the captures. Design
              * §5.3a's rule, and it is the row this design has had REFUTED
@@ -2437,7 +2537,6 @@ struct Ast {
              * WRITTEN by `src/opt/callgraph.c`'s `W` fixpoint (wave B+C).
              * Arena-allocated, ascending. READ by `vm_emit`'s save/restore
              * emission and charged by `vm_cost` as `2*nsave` of trail. */
-            int         nsave;
             const int  *save;
             /* [DD-14 wave B+C] THE THREE DERIVED FACTS A BARE `const Ast *`
              * WALKER CANNOT COMPUTE, cached ON THE NODE rather than in a memo
@@ -2524,101 +2623,28 @@ struct Ast {
              * for why a unit-parameterised single walk was declined. */
             long long   minw;
             long long   cwmax;
-            bool        cwmax_known;
-            bool        nonnullable;
         } call;
 
-        /* [INLINE-C] stage 1b A_CALLOUT (docs/design/inline_c/inline_c.md §1.1).
-         *
-         * `bind` picks the callee from the binding rows (§1.4): a NAMED
-         * binding is `rx_callout_<name>`, a NUMBERED one `rx_callout_<num>`;
-         * either way an `extern const rx_callout_ref` the artifact declares
-         * and the user defines. `name` (arena, NUL-terminated, a C
-         * identifier with no `__`) is read for `CO_NAME` only, `num`
-         * (0..255) for `CO_NUM` only.
-         *
-         * `consume` is the WIDTH CLASS: false is `W_PRED` (a check: the
-         * callee returns 0 or -1, and a positive return traps), true is
-         * `W_ANY` (any length, the `consume` attribute). `once` is the
-         * user's compiler-checked promise of §1.10 (firing class 1 or 2).
-         *
-         * `site` is the 1-based textual order among the pattern's sites, and
-         * `at` the site's pattern offset (the listing's and the `once`
-         * diagnostic's). `fclass`/`tail`/`why` are the FIRING CLASS (§1.10),
-         * derived once on the parsed tree by `pcrec_callout_classify`
-         * (src/opt/callout.c) before any optimization pass: `fclass` is a
-         * CalloutClass, `why` the arena reason text the listing prints. */
-        struct {
-            CalloutBind bind;
-            const char *name;
-            int         num;
-            bool        consume;
-            bool        once;
-            int         site;
-            size_t      at;
-            int         fclass;
-            bool        tail;
-            const char *why;
-            /* [INLINE-C] stage 2 `CO_CODE` only (inline_c.md §1.1, §3):
-             * `lang` the registered language tag ("c"); `text`/`textlen`
-             * the DECODED code bytes (arena, NUL-terminated: PCRE2's
-             * doubled delimiters undone);
-             * `seg` the 1-based textual order among the pattern's code
-             * segments (the generated function is `<prefix>__code<seg>`);
-             * `code_at` the pattern offset of the code's first byte, and
-             * `code_exact` true when every code byte is the pattern byte
-             * at its offset (no doubled delimiter undone), so `code_at`
-             * maps the segment onto its source line and column. */
-            const char *lang;
-            const char *text;
-            size_t      textlen;
-            int         seg;
-            size_t      code_at;
-            bool        code_exact;
-            /* [INLINE-C] stage 3 (review 2026-10-27-r1-ic2 F38) WHERE THE
-             * SEGMENT'S TEXT LIVES, carried on the node rather than read
-             * off the target: `src`/`srclen` the pattern text `code_at`
-             * indexes (a definition's own, inside a definition), and
-             * `file`/`line`/`col`/`esc` that text's source as
-             * PcrecEmitIn's `code_*` fields describe the target's.
-             * `headers`/`nheaders` the `code-header` lines of a REACHED
-             * file the segment came from (NULL/0: the target's own, in the
-             * emit input), and `chain` the reach graph's edges that bring
-             * the file in (the reviewer's provenance, §5.6). */
-            const char *src;
-            size_t      srclen;
-            const char *file;
-            size_t      line;
-            size_t      col;
-            bool        esc;
-            const PcrecCodeHeader *headers;
-            int         nheaders;
-            /* [INLINE-C] stage 3 THE DEFINITION-SITE VIEW (inline_c.md
-             * §1.9): a site inside a composed definition sees the
-             * DEFINITION's groups, numbered as the definition numbers
-             * them. `view_n` is that view's `ncap` (the definition's group
-             * count plus one) and `view_map[k]` the caller-space group
-             * number of the definition's group k (`view_map[0]` 0); 0
-             * `view_n` is the caller's own view. `view_names` the
-             * definition's named groups, numbers in the definition's own
-             * space, for its `RX_G_<name>` macros. Written by the composer
-             * once the definition's numbers are assigned. */
-            int         view_n;
-            const int  *view_map;
-            const struct NamedGroup *view_names;
-            /* [INLINE-C] stage 3 the reviewer's view (§5.6), written by
-             * the code port: `trust` "local", "pinned" or the refusal a
-             * build would raise (a `code_review` compile records it
-             * instead), `flag` a refused character the same way (NULL:
-             * none), and the reach graph and file a reached segment's
-             * provenance chain is read from (NULL: local). */
-            const char *trust;
-            const char *flag;
-            const struct RxtReach *reach;
-            const char *reach_real;
-        } callout;
+        /* [INLINE-C] A_CALLOUT: the payload is OUT OF LINE (`AstCallout`,
+         * above), allocated with the node by `node` (src/parse/parse.c), so
+         * the widest and rarest payload does not size every node (K154).
+         * A copied node shares it: every writer runs before any pass copies
+         * a callout node. */
+        AstCallout *callout;
     } u;
 };
+
+/* [K154] ONE NODE PER PATTERN CHARACTER AND ONE PER CONCATENATION, so this
+ * size is most of a long pattern's compile memory: a payload wider than the
+ * union's widest goes out of line, as `callout` and `call.deliver` do. */
+_Static_assert(sizeof(void *) != 8 || sizeof(Ast) <= 96,
+               "Ast grew: put the new payload out of line (K154)");
+
+/* The delivery plan of call node `a`: an empty plan for a plain call. */
+static inline AstDeliver pcrec_call_deliver(const Ast *a)
+{
+    return a->u.call.deliver ? *a->u.call.deliver : (AstDeliver){ NULL, 0, NULL, NULL };
+}
 
 /* [DD-11.5] P2e the CLASS of context node `n` (an A_CTX): `CTX_PIN_START`
  * for `^`/`\A`, `CTX_PIN_END` for `\z`, `CTX_CONTEXT` for every other row.
@@ -3126,7 +3152,7 @@ static inline KindRow pcrec_kind_row(AKind k)
 static inline KindRow pcrec_ast_row(const Ast *a)
 {
     KindRow r = pcrec_kind_row(a->k);
-    if (a->k == A_CALLOUT && a->u.callout.consume) r.text = KTEXT_ANY;
+    if (a->k == A_CALLOUT && a->u.callout->consume) r.text = KTEXT_ANY;
     if (a->k == A_LOOK && a->u.look.neg) r.never = KNEVER_NO;
     return r;
 }
