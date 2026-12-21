@@ -29,11 +29,20 @@
 TESTS   := $(wildcard tests/*.test)
 REPORTS := $(TESTS:.test=.testreport)
 
-.PHONY: test clean
+.PHONY: test clean FORCE
 test: $(REPORTS)
 
 tests/%.testreport: tests/%.test %
 	. ../tests/lib/timeout_bin.sh && "$$TIMEOUT_BIN" 600 bash $< > $@ 2>&1
+
+# A test named after a TOPIC (tests/hookrole.test), not after a script here:
+# make falls to this rule when no file of that name exists. It names no script
+# to depend on, so it ALWAYS runs (FORCE); a report kept as current would be a
+# control that silently stopped. Before 2026-12-21 such a test stopped the
+# whole run ("No rule to make target"), and every test after it went unrun.
+tests/%.testreport: tests/%.test FORCE
+	. ../tests/lib/timeout_bin.sh && "$$TIMEOUT_BIN" 600 bash $< > $@ 2>&1
+FORCE:
 
 clean:
 	rm -f tests/*.testreport

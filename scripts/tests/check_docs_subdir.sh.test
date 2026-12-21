@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/tests/docs_subdir.test -- planted-case self-test of D205's check
+# scripts/tests/check_docs_subdir.sh.test -- planted-case self-test of D205's check
 # (scripts/check_docs_subdir.sh, called from scripts/hooks/pre-commit). A
 # scratch git repo holds copies of the hook, the check and the allowlist; each
 # case stages a change and runs the hook DIRECTLY (nothing is installed into
@@ -135,5 +135,5 @@ if cmp -s "$S/mutant.sh" "$ROOT_DIR/scripts/check_docs_subdir.sh"; then fail=$((
 mkrepo "$S/mut" "$S/mutant.sh"
 plants "$S/mut" mutant
 
-echo "docs_subdir.test: $pass passed, $fail failed"
-[ "$fail" = 0 ] && echo "docs_subdir.test: DONE rc=0" || { echo "docs_subdir.test: DONE rc=1"; exit 1; }
+echo "check_docs_subdir.sh.test: $pass passed, $fail failed"
+[ "$fail" = 0 ] && echo "check_docs_subdir.sh.test: DONE rc=0" || { echo "check_docs_subdir.sh.test: DONE rc=1"; exit 1; }
