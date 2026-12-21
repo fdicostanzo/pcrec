@@ -37,11 +37,11 @@ BOUND: the walk's own memory and time are linear in the pattern's size, its stac
 
 ## Sibling sites
 
-Grep: `lmspine_evidence/arms.py` lists every function under `src/` that calls itself on `->l` and names A_CAT, A_ALT or a default arm: 39 functions. I read the concatenation arm of every one it did not mark as iterating, and checked four it did mark (`vm_det_seq`, `rd_reverse`, `rd_walk`, `vm_rev_emit`); the other marked ones rest on the pattern match and the probe below.
+Grep: `lmspine_evidence/arms.py` lists every function under `src/` that calls itself on `->l` and names A_CAT, A_ALT or a default arm: 32 functions. I read the concatenation arm of every one it did not mark as iterating, and checked four it did mark (`vm_det_seq`, `rd_reverse`, `rd_walk`, `vm_rev_emit`); the other marked ones rest on the pattern match and the probe below.
 
 - Recursing along the spine with a length the user controls: `lm_flatten` and `lm_maxw` only (both fixed, two spines).
 - Recursing along the spine but bounded: `vm_det_seq` (declines first past its cap), `vm_cap_offsets` (called only on a body `vm_det_seq` accepted, `VM_MAX_STRIDE` bytes), `eol_tail_plain` (walks `\Z`'s own definition text). No change.
-- Copying a prefix per candidate: `lm_cat` only. The other 11 spine builders (`grep pcrec_spine_build`, `pcrec_ast_node(.., A_CAT)`) build each result once; `altnf.c`'s factoring rounds were not measured separately.
+- Copying a prefix per candidate: `lm_cat` only. The other 12 spine-building sites (grep of `pcrec_spine_build` and `pcrec_ast_node(.., A_CAT)`; `q_cat` in derive.c builds its own) build each result once; `altnf.c`'s factoring rounds were not measured separately.
 
 Probe of the whole compiler on the fixed build (`lmspine_evidence/sib.py`): 22 repeated units x 13 surrounding constructs x 2 engines = 572 shapes at n = 1,000 / 2,000 / 4,000. No crash; no shape's stack grew by more than 8 KB from 2,000 to 4,000; 556 compiled at all three sizes. 24 shapes grew by more than x3 in CPU or memory on the last doubling. I profiled two of them (callgrind) and both spend it in the DFA subset construction (`make_state_plain`, `cont_push`), not in a walk over the spine:
 
