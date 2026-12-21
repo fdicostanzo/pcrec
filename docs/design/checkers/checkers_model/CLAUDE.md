@@ -46,6 +46,8 @@ extended by lane graphdesign2 for rev 1 (see `gfmodel.py`'s header) and by lane 
   `m1_*` r134's own model under its `PEEK_MODE` arms, `ctl_gfmin_*` the gfmodel-patch control, `bounds6_sep.out` the switch-plant counts; commands in
   checkers.md's REVISION 3 block); `out/rev4/` rev 4's (`premise_k1_*`, `rev4_k1_*` the predicate model's K1 runs,
   `rerun_rev3_m3_1.cmp` the byte-identity of rev 3's M3-1 re-run; commands in the REVISION 4 block).
+- `span/` — lane u7design (2026-12-21), the exact-span row (`../span_row.md`): `spanmodel.py` (definition, machine, libpcre2 callout arms;
+  `PLANT=dead-in|revnotest`), `run_span.py named|core|ctx|anch [JOBS]` (`P2=0` skips libpcre2), `count_span.py` (state counts); `out/` its runs.
 - `restart_theory.md` — lane rstheory (2026-12-09): when a DFA scan restart (a NEXT row's skip and reseed, the entry
   handoff, 3d-B/3d-D) keeps the answer: the model (a state is its residual; `s0` = the empty-past search of the rest),
   the theorem (exact per subject: true and empty-past searches from the restart point end alike), the compile-time
