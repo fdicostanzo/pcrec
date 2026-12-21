@@ -29271,3 +29271,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 2026-12-21 emit_sweep.py.test: not a failure, serial and slow (21 PASS, then its bound, at 600 s and at 900 s); filed [SWEEP-SELFTEST-PAR]. The rest of `make testscripts` is green.
 - 2026-12-21 lane/adm1221 MERGED (0ad611f6e; cloud test GREEN at 7044f838b): K191, summary drift keyed by content, r267's fixes; pre-commit hook reinstalled. u4merge cloud test GREEN; its recidentity pending.
 - 2026-12-21 looklocarch2 DELIVERED (2f65fef4f, r268's F1-F28 carried out; it disputes parts of F1, F2, F3, F10 with its own runs): re-check r271 launched. Lane earlyrefuse launched (K151, K154).
+- 2026-12-21 owner: "Run any timings tonight as needed". Read as the night window from 01:00 (the 20:00-01:00 hold stands): main-unit4-retime first, then dfacost's job if ready.
