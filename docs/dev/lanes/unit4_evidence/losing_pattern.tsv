@@ -1,0 +1,22 @@
+subject	arm	matches	hits	jumps	skipped	steps	instructions	net_of_baseline
+rare	A	0	1	1	199747	0	141128	18908
+rare	B	0	755	0	0	0	183908	61684
+rare	B/A	raw 1.303	net 3.262
+dense	A	0	1	1	200000	0	141076	18856
+dense	B	0	99848	0	0	0	3620758	3498534
+dense	B/A	raw 25.665	net 185.540
+lit	A	0	1	1	199998	0	141091	18871
+lit	B	0	100097	0	0	0	3629531	3507307
+lit	B/A	raw 25.725	net 185.857
+random	A	0	1	789	198085	1580	207516	85296
+random	B	0	749	0	0	0	183622	61398
+random	B/A	raw 0.885	net 0.720
+e-common x-rare, no match	A	0	1	24865	25469	124228	2807248	2685028
+e-common x-rare, no match	B	0	418	0	0	0	161184	38960
+e-common x-rare, no match	B/A	raw 0.057	net 0.015
+e-common x-rare, all match	A	385	385	0	0	770	216851	94631
+e-common x-rare, all match	B	385	385	0	0	770	216853	94629
+e-common x-rare, all match	B/A	raw 1.000	net 1.000
+e-common x-common, no match	A	0	1	49998	100004	149994	4024347	3902127
+e-common x-common, no match	B	0	50002	0	0	0	1874660	1752436
+e-common x-common, no match	B/A	raw 0.466	net 0.449

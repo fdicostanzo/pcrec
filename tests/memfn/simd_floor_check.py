@@ -281,6 +281,53 @@ def fig_issues(toff, ton):
             for a, b in zip(fo, fn) if not 0 <= int(b[1]) - int(a[1]) <= bound]
 
 
+# THE KIT'S P4 DECLINE ([FLIP-LOSSES] unit 4; memfn/src/presence.c's `pc`
+# table, landctx_design.md rev 3.1 rule P4; lane unit4fix): the run landmark's
+# stated-context check (PC1) is declined where its FUNC has a SIMD rung, since a
+# rung's helpers check nothing and every level must return the same candidate.
+# So ON's scalar floor line is OFF's with its context clause ` && (cand >= ...)`
+# removed: that pair, and only that pair (one removed, parenthesis-balanced
+# clause opening ` && (cand >= `, the rest of the line equal), is set aside
+# before the legs count deletions and inserted bytes. The clause is a
+# reject-only filter (D212 (b)): ON without it answers as OFF does.
+P4_CLAUSE = ' && (cand >= '
+
+
+def _p4_strip(d, i):
+    if len(i) >= len(d):
+        return False
+    a = 0
+    while a < len(i) and d[a] == i[a]:
+        a += 1
+    cut = d[a:a + len(d) - len(i)]
+    if d[:a] + d[a + len(cut):] != i:
+        return False
+    # the common prefix may have eaten the clause's leading bytes: re-align
+    for k in range(a, -1, -1):
+        c = d[k:k + len(cut)]
+        if c.startswith(P4_CLAUSE) and d[:k] + d[k + len(c):] == i:
+            depth = 0
+            for ch in c:
+                depth += ch == '('
+                depth -= ch == ')'
+                if depth < 0:
+                    return False
+            return depth == 0 and c.endswith(')')
+    return False
+
+
+def p4_pairs(dele, ins):
+    """(dele, ins) with every P4 pair (above) set aside, one-to-one."""
+    dele, ins = list(dele), list(ins)
+    for d in list(dele):
+        for j, i in enumerate(ins):
+            if _p4_strip(d, i):
+                dele.remove(d)
+                del ins[j]
+                break
+    return dele, ins
+
+
 def sh(cmd, timeout=120, **kw):
     try:
         return subprocess.run(cmd, capture_output=True, timeout=timeout, **kw)
@@ -326,7 +373,7 @@ def text_legs(toff, ton, t, adm, aside=0):
                 break
     # EXCLUSIVITY: cut the three declared texts (target_text.cut), then only
     # admitted includes
-    dele, ins = diff_lines(toff, cut(ton, t))
+    dele, ins = p4_pairs(*diff_lines(toff, cut(ton, t)))
     ins_code = [l for l in ins if not STAMP_MOVES.match(l)]
     for l in ins_code:
         if re.match(r'^\s*#', l):
@@ -360,7 +407,7 @@ def text_legs(toff, ton, t, adm, aside=0):
             issues.append('(c) SIMD FUNC %s replaced no floor call' % fn)
         elif '    return %s__%s(%s);' % (fn, st, replaced[fn]) not in ins_code:
             issues.append('(c) %s\'s level call does not forward its floor call\'s arguments' % fn)
-    rdele, rins = diff_lines(toff, ton)
+    rdele, rins = p4_pairs(*diff_lines(toff, ton))
     # `aside`: the moved header lines' bytes (moved_headers_aside), guarded text too
     nbytes = aside + sum(len(l.encode('utf-8', 'surrogateescape')) + 1
                          for l in rins if not STAMP_MOVES.match(l))
@@ -820,7 +867,7 @@ def main():
             if x is None or y is None:
                 rec['issues'].append('(b) preprocessing failed')
             else:
-                dele, _ = diff_lines(x, y)
+                dele, _ = p4_pairs(*diff_lines(x, y))
                 okdel = [l for l in dele if FLOOR_CALL.match(l) and FLOOR_CALL.match(l).group(1) in sel]
                 if len(dele) != len(sel) or len(okdel) != len(dele):
                     rec['issues'].append('(b) %d deleted line(s) for %d SIMD FUNC(s): %r'

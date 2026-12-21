@@ -12,15 +12,37 @@
 # §4.6), `head_max` the handoff's K (the run window's largest offset from a
 # match start) where the site hands its landmark on, else 0.
 #
+# [FLIP-LOSSES] unit 4 appends THE LANDMARK CONTEXT, each column a SUM over
+# the site's entries (members and run), written from the design's LC
+# definition (flipcand_design.md H1, H7 check 7): `ctx_w` the context
+# positions stated, `ctx_cut` the positions held past the eighth and
+# dropped, `ctx_exact` the positions marked EXACT, `omin` the run entry's
+# least offset (negative where it begins inside a lookbehind; 0 without a
+# run). A member whose occurrence a free byte (`.`, `.*`) could also
+# consume states the union over every alignment, so a `.` before it ends or
+# widens its context (P(e) is a superset by design).
+#
 # (D172 S3: the fixed-width handoff witness is a `cover` artifact by default, with
 # no pre-check; it is compiled under the cover row's deny, the default before S3.)
-# flags	pattern	kind	members	runlen	need	head_max
--	foo.*bar	DFA_SCAN	5	3	OPTIONAL	0
--	(x+)abcd	HYB_PF	5	5	OPTIONAL	0
+# flags	pattern	kind	members	runlen	need	head_max	ctx_w	ctx_cut	ctx_exact	omin
+-	foo.*bar	DFA_SCAN	5	3	OPTIONAL	0	1	0	1	0
+-	(x+)abcd	HYB_PF	5	5	OPTIONAL	0	6	0	6	0
 # TH-5 / R-41 (S2 joint landing): an unbounded handoff K states the kit's named MF_HEAD_MAX_UNBOUNDED, which memfn.h defines as 2^40 (the interim number, unchanged).
---engine=vm	(a+)+zq	VM_ATTEMPT	3	3	REQUIRED	1099511627776
--	(?m)^abc	DFA_ATTEMPT	3	3	OPTIONAL	0
+--engine=vm	(a+)+zq	VM_ATTEMPT	3	3	REQUIRED	1099511627776	1	0	1	0
+-	(?m)^abc	DFA_ATTEMPT	3	3	OPTIONAL	0	3	0	3	0
 # [RUN-POS-SET] S2 (set positions up to 128 members): the handoff witness was
 # x\d{3}abcde, whose `\d`s are run positions now (run x[30-39]{3}abcde, 9, K 0:
 # no handoff left). RE-AIMED with `.`, no run position: the run is abcde at 4.
---memfn=no-window-search	x.{3}abcde	DFA_SCAN	6	5	OPTIONAL	4
+--memfn=no-window-search	x.{3}abcde	DFA_SCAN	6	5	OPTIONAL	4	6	0	0	0
+# [FLIP-LOSSES] unit 4's context fixtures (H7 check 7): a lookbehind's bytes,
+# a cut past the eighth, a union (not exact), a placed optional, a gap (none),
+# a run's own context (its span starting at -2), a run beginning inside a
+# lookbehind (K < 0: the run states none, its members state the lookbehind)
+-	(?<=abc)z	DFA_SCAN	1	0	OPTIONAL	0	3	0	3	0
+-	(?<=abcdefghij)z	DFA_SCAN	1	0	OPTIONAL	0	8	2	8	0
+-	(?<=ab)d|xd	DFA_SCAN	1	0	OPTIONAL	1	1	0	0	0
+-	b?(?<=ab)c	DFA_SCAN	1	0	OPTIONAL	1	2	0	2	0
+-	(?<=ab)c?d	DFA_SCAN	1	0	OPTIONAL	1	0	0	0	0
+-	(?<=xy)abc+	DFA_SCAN	3	3	OPTIONAL	0	11	0	11	0
+--engine=vm	(?<=foo)bar	VM_ATTEMPT	3	6	REQUIRED	-3	12	0	12	-3
+--harness=no-landmark-ctx	(?<=abc)z	DFA_SCAN	1	0	OPTIONAL	0	0	0	0	0

@@ -208,11 +208,11 @@ own guard `PCREC_RX_SPAN_H`, on the same condition.
 refused.** The block opens
 
 ```c
-#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 116
-#error "pcrec: this artifact (abi 116) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
+#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 117
+#error "pcrec: this artifact (abi 117) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
 #endif
 #ifndef PCREC_RX_ABI_H
-#define PCREC_RX_ABI_H 116
+#define PCREC_RX_ABI_H 117
 ```
 
 so artifacts of one `abi` share the first block, and an artifact of another
@@ -1660,7 +1660,7 @@ compile time, where one exists.
 
 | # | field | type | meaning | mirror |
 |---|---|---|---|---|
-| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `116` | — |
+| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `117` | — |
 | 2 | `flags` | `uint64_t` | the `PCREC_*` option bits as compiled, with the answer-preserving testing/tuning denials masked out ([below](#s6-p16)) | — |
 | 3 | `encoding` | `int` | `PCREC_ENC_*`: `0` byte, `1` utf8 (§9.1) | — |
 | 4 | `ncaps` | `int` | this artifact's caps slot count, all-in; always `== <PREFIX>_NCAPS` | `<PREFIX>_NCAPS` |
@@ -1820,7 +1820,7 @@ possessification costs a frame. To see what was asked for on a masked axis,
 
 <a id="s6-p17"></a>[6¶17] **`abi` is the version of the emitted SCAFFOLDING as a whole** (D76) — every
 declaration, comment and macro the artifact carries, not only
-`struct rx_info`'s layout. It is `116` on every artifact pcrec emits today; it
+`struct rx_info`'s layout. It is `117` on every artifact pcrec emits today; it
 is mirrored by the `PCREC_RX_ABI_H` guard value (§1) and by the provenance
 line (below), and by no macro.
 
@@ -2571,10 +2571,14 @@ byte `_REQ_BYTE` where no run is stated, the necessary-set member the kit's
 links lead with where it declined the run; `K` is the landmark's position 0's maximum byte offset from the
 attempt start (the whole run's position-0 offset for a run), NEGATIVE where the run begins inside a lookbehind (¶6). Then every match
 begins at most `K` bytes before an occurrence of the landmark's position 0 (at `K < 0`, at least `−K` bytes after it); the pre-check's search block returns the LEAST CANDIDATE
-`c >= max(0, startpos + min(0, K))`: no occurrence of the landmark has its position 0 in `[max(0, startpos + min(0, K)), c)`, and `c` holds
+`c >= max(0, startpos + min(0, K))`: no occurrence of the landmark WHOSE STATED CONTEXT HOLDS has its position 0 in `[max(0, startpos + min(0, K)), c)`, and `c` holds
 the stretch of the run the pre-check verifies (where that is the whole run, `c` is the least
-occurrence) — or `n` when there is no candidate, and then no occurrence (the
-position itself is meaningful, not only its comparison with `n`); and the body begins its scan
+such occurrence) — or `n` when there is no candidate, and then no such occurrence (the
+position itself is meaningful, not only its comparison with `n`). An occurrence's STATED CONTEXT is the byte sets
+every match has at the offsets just before the landmark's position 0, where the pre-check states one and the kit checks
+it (`facts_listing.md` §4.1.2¶8e, `tuning.md` §2.43¶3c); an occurrence whose preceding bytes fail it begins no match,
+so it is skipped (`(?<=abc)z` on `"xz..abcz"`: `c` is 7, not 1). Under `--memfn=no-pres-ctx` no context is checked and
+every occurrence counts. The body begins its scan
 at `max(startpos, that − K)`, rounded up to a character start under a
 multibyte encoding when it moved; at `K < 0` where `that − K` passes the
 subject's end the search answers no match. The three bodies with a DFA scan read it at

@@ -683,7 +683,8 @@ fi
 # arm of the tree compiles that program any more (the comparison it replaces,
 # pcrec-harness against pcrec, compared one program with itself). Hash: the
 # sha256 (16 hex digits) of a.c + a.h, the abi NUMBER normalized (its four
-# spellings); pinned at abi 116, and every emitted-scaffolding change moves
+# spellings); pinned at abi 116 (normalized, so they held across 116 -> 117: the
+# deny restores the pre-unit-4 bytes), and every emitted-scaffolding change moves
 # them: an abi event re-pins them (D94; readers found by grep for this note).
 # The tip's DEFAULT of the same patterns differs (the product), so the pins
 # discriminate.

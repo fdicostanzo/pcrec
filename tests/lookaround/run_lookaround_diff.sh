@@ -297,9 +297,15 @@ PY
 # `(a|bc)(?<=\1)x`, a `perr` until stage 2, now answers, and python refuses
 # it (lane vlbbuild; the extractor's diff against base 8ff7e28c9 is exactly
 # that one row).
+# [FLIP-LOSSES] unit 4 118 -> 119: landctx_answers.rxt's T-LC23 `(?<=q)[aé]bc`
+# under UTF-8 (python's `re` reads the pattern as code points, not bytes, so
+# the generator marks it pcre2-only); unit 4 added the cell without re-deriving
+# this number and its make test went red here; lane unit4fix re-derived 119
+# from the extractor over the tree (its diff against main 96f8bdae3 is exactly
+# that one row; unit4fix's own new blocks all have a python answer).
 NPO=$(grep -c . "$WORKDIR/po_pats" || true)
-if [ "$NPO" -ne 118 ]; then
-    die "§1's population is $NPO pcre2-only answer-bearing blocks, not the 118 this guard is computed against — a cell was added or lost. Re-derive the number from this run and change it DELIBERATELY; do not relax it to a floor"
+if [ "$NPO" -ne 119 ]; then
+    die "§1's population is $NPO pcre2-only answer-bearing blocks, not the 119 this guard is computed against — a cell was added or lost. Re-derive the number from this run and change it DELIBERATELY; do not relax it to a floor"
 fi
 po_cells=0; po_bad=0
 while IFS=$'\t' read -r f pat; do

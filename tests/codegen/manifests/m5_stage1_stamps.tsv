@@ -62,7 +62,7 @@ cat|dog|cow|calf|camel	EMITTED_BYTES	37058
 (?<=foo)bar	RX_ENGINE_SEL	"selected"
 (?<=foo)bar	RX_DFA_TABLE	"mixed"
 (?<=foo)bar	RX_DFA_PREFILTER	"handoff"
-(?<=foo)bar	EMITTED_BYTES	34269
+(?<=foo)bar	EMITTED_BYTES	34368
 (a(?1)?b)	RX_ENGINE	"vm"
 (a(?1)?b)	RX_ENGINE_SEL	"selected"
 (a(?1)?b)	RX_VM_RUNGS	0x2u
