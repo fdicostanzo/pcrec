@@ -5423,7 +5423,6 @@ tests/litscan/spanarms.rxt:1213	--features all --encoding=byte	283f3c3d666f6f296
 tests/litscan/spanarms.rxt:1264	--features all --encoding=byte --engine=vm	283f3c3d666f6f29626172
 tests/litscan/spanarms.rxt:1317	--features all --encoding=byte	283f3c3d61627c622963
 tests/litscan/spanarms.rxt:1341	--features all --encoding=byte --engine=vm	283f3c3d61627c622963
-tests/litscan/spanarms.rxt:1365	--features all --encoding=byte	283f3c3d61622961625b612d7a5d2a71
 tests/litscan/spanarms.rxt:1393	--features all --encoding=byte --engine=vm	283f3c3d61622961625b612d7a5d2a71
 tests/litscan/spanarms.rxt:1422	--features all --encoding=byte	283f3c3d61622961625b612d7a5d2a71285c772a295c31
 tests/litscan/spanarms.rxt:1451	--features all --encoding=byte --engine=vm	283f3c3d61622961625b612d7a5d2a71285c772a295c31
@@ -5544,3 +5543,13 @@ tests/lookaround/landctx_answers.rxt:260	--features lookaround,backrefs,modifier
 tests/lookaround/landctx_answers.rxt:269	--features lookaround	283f3c3d616229647c283f3c2178297964
 tests/lookaround/landctx_answers.rxt:277	--features lookaround	283f3d5b61625d2962647c71283f3d5b61625d296264
 tests/lookaround/landctx_answers.rxt:285	--features lookaround	283f3c3d61627b312c327d2963
+# pinregen k192fix (2026-12-21): +9 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (1 re-keyed same options and hex, 0 lost)
+tests/litscan/gates.rxt:115	--features all --encoding=byte	283f693a636174295b612d7a5d2a37
+tests/litscan/gates.rxt:12	--features all --encoding=byte	283f3c3d61622961625b612d7a5d2a71
+tests/litscan/gates.rxt:166	--features all --encoding=byte	283f693a73656c656374295c642b78
+tests/litscan/gates.rxt:242	--features all --encoding=utf8	283f693a73656c656374295c642b78
+tests/litscan/gates.rxt:316	--features all --encoding=byte	7a5b61635d3f283f3d63646529
+tests/litscan/gates.rxt:367	--features all --encoding=byte	283f3a61627c63647c6171727c637374297b387d7a
+tests/litscan/gates.rxt:495	--features all --encoding=byte	28617c6263295b612d7a5d7b387d2e71
+tests/litscan/gates.rxt:650	--features all --encoding=utf8	28617c6263295b612d7a5d7b387d2e71
+tests/litscan/gates.rxt:69	--features all --encoding=byte	283f3c3d7465295c642a283f3a7a2e7c2e7a29

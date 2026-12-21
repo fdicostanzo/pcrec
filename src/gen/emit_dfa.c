@@ -1782,6 +1782,13 @@ static void emit_req_gates(Ctx *cx, StrBuf *c, const char *indent, const char *p
 {
     const struct MemfnPre *pre = cx->job->mf_pre;
     const char *in = decl ? indent : dfa_fragf(cx, "%s    ", indent);
+    if (!decl && pre->ngate) {
+        pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+        pcrec_sb_printf(c, "%s/* [K192] each byte's last hit is kept: asked again only once\n"
+                           "%s * the scan has passed it, so a search reads the text once. */\n",
+                        indent, indent);
+        pcrec_sb_cmt_close(c);
+    }
     for (int i = 0; i < pre->ngate; i++) {
         const struct ReqGate *g = &pre->gate[i];
         PcrecMfU u = { cx, g->site, pre, in };
