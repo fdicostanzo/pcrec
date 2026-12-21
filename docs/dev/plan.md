@@ -38,62 +38,18 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 **Rules.** Update the STATE tag and the `status` line in place when a step changes state; expand a milestone into substeps only when work on it begins. Process policy (lanes, boxes, closing a session) lives in decisions.md (D86), the root CLAUDE.md and the pcrec-manager skill, not here.
 
 ## Active
+- [DFA-WIDE-STATES] STATE:started — study: where a table DFA slows down (cache or other), and the options that shrink it or widen it
+  filed: 2026-12-01 Frank, UNSCHEDULED: "We might need to be able to support more than 32000 states. Do we currently allow one to specify higher and widen the state int type? Also, I'd be curious what the speed penalty is for such an engine and when the cpu cache drop off might occur as well as remedies (eg organizing state tables around common paths for cache)"
+  status (2026-12-21): study asked for by the owner (D213), lane dfacost. Today's ceiling of 32,000 states is not raisable (16-bit table cell, src/core/limits.def); the goto engine's 10000 and the NFA cap are raisable by flag. Nothing measured yet on speed or the cache cliff
+  next: part 1, cost per byte against the table bytes a walk really touches; part 2, the options on the same witnesses (lockstep machines, visited-order layout, hot/cold split, 8-bit cells, row dedupe, lazy states, 32-bit cells). Then the owner sets the `&` limit
+  refs: src/core/limits.def PCREC_MAX_DFA_STATES_TABLE; src/gen/emit_dfa.c; [DFA-MIN-FAST]; [CHECKERS] (lookaround products meet the cap); vm-fallback-regex-text (owner confirm 2026-12-01); owner 2026-12-12 (opinion: "we might need >16k states for complex patterns"): predicate-generated patterns (E-JSONL k-fold &, docs/dev/pred/graph_form_findings.md §6) and [ENG-TDFA] tag splits are the likely trigger; he clarified: "Meaning 32bit state" (a 32-bit state number; manager's lean: per machine, 16-bit kept below the ceiling); owner: wide states "should be considered among different options. The multi machines in parallel is precisely the pre compiled secret weapons were optimized for" (i.e. the building block lockstep-or-lazy, docs/dev/pred/building_blocks.md, main's); lane fixcap R7 counts the predicate population against both ceilings
+  NOTE (owner 2026-12-12, no action now): table cache layout. First pass over a table DFA misses on every new line; hits come only when later steps land near earlier ones (his framing: HP Dynamo/DynamoRIO, code laid out in executed order beat native). Manager's candidates (hand-reasoned, unmeasured): number states in TRACE order (structure: start state's likeliest exits first; or a training sample, gcc-PGO style) so a walk's rows share 64-byte lines (4 classes = 8-byte rows = 8 states per line); a hot/cold split of the state range (same permutation as the scan-edge sentinel renumbering); 8-bit cells under 256 states; default-plus-exceptions row compression. Matters only for large machines (capture census cells: median 16, p90 104, p99 1,803). First instrument when scheduled: distinct 64-byte lines touched per match from a state trace (deterministic, no timing window).
+  OBSERVATIONS (owner 2026-12-12, "No solutions there. Just observations"): (1) a known byte subrange (e.g. all bytes < 128) could drop or high-bit-test the rest, shrinking table data; (2) premultiplied cells are arbitrary offsets, so rows can sit anywhere ("jump around like a mad man"). Manager's links (hand-reasoned): (1) the byte-class table already compresses columns, so the gain is fewer classes and, under UTF-8, far fewer multibyte states; the knowledge could come from a caller option or a cheap vector high-bit pre-scan dispatching to an ASCII-only twin machine; (2) offset freedom is what makes trace-order layout, hot/cold placement and identical-row sharing free of renumbering, apart from the sentinel range the scan-edge test needs.
 - [DESIGN-DIRS] STATE:started — docs/design gets family subdirectories; a reference-rewriting move tool, pilot then batches
   filed: 2026-12-06 owner (design-dirs: "the directory is a bit too flat. We should at least start to put related docs into subdirectories."; design-map: "ok")
   status (2026-12-21): batch B1 complete: kit_notes + literal_scan moved too (8688d7872, decisions census --check in test-doc-lint); code-dir map code_map_2026-12-11.md
   next: batches B2-B4 per the map; a code-tree mode for scripts/design_move (design round first) before any code move (the kit's memfn/ moves wait on it); predicates/ is the pred session's (M-15)
   refs: docs/dev/design_dirs/; [pred-in] M-15
-- [DFA-MIN-FAST] STATE:started — DFA minimization is quadratic on large counted repeats; make it n log n
-  filed: 2026-11-13 manager (Frank: "It should be microseconds or at least under a second ... running some check nonlinearly"; "Agree" to filing it separately)
-  status (2026-12-21): B1+B2 LANDED 8abd4fb73; its owed cloud verdicts are met: main with it was merged (d72ea0120) into the lookbehind landing bcff1cb19, cloud test/axes/mech GREEN. Open: the child rows.
-  next: decide the close: promote the not-started child rows, then move the parent to plan_completed.md
-  refs: [LOOP-FIXW] (the counted-repeat shape itself); src/ir (pcrec_minimize_dfa); lane rps3c report (the dTLB/memcmp finding)
-  Frank 2026-11-13: "Have the row look at other long compiles as well". Compile time should be microseconds, at worst under a second; each slow phase gets a compile-time witness in tests/resource.
-  - [SUBSET-WIDE] STATE:not-started — subset construction make_state grows n^1.7 on wide literal alternations
-    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-    status (2026-12-01): measured, not designed: witness 512 random words (?:w1|...) 0.66 s; 1024 words 1.7 s then refused
-    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
-    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
-  - [REFUSE-EARLY] STATE:not-started — refusals burn the whole build first; return in microseconds
-    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-    status (2026-12-01): measured, not designed: 4096-word alternation 11.4 s then refused; depth-6 count nest 1.9 s; .*a x4096 1.0 s
-    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
-    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
-  - [DFA-ATTEMPT-PLATEAU] STATE:not-started — auto's abandoned DFA attempt costs a flat ~0.28 s before the VM
-    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-    status (2026-12-01): measured, not designed: witnesses a{16384}b, ((a)|ab){16384}c (0.6 s with captures)
-    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
-    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
-  - [FACTS-POSMASS] STATE:not-started — pcrec_find_pos_mass/req_cube/software popcount superlinear on long literals
-    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-    status (2026-12-01): measured, not designed: a x4096 1.4 s (n^1.5); (?<=a{16384})x 0.75 s (46 us/char); witness a x2048 0.56 s
-    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
-    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
-  - [COVER-WALK-QUAD] STATE:not-started — cc_width/kn_walk in known.c quadratic on repeated .*a
-    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-    status (2026-12-01): measured, not designed: witnesses .*a x2048 2.1 s (p ~ 1.95), a*b x2048 1.4 s
-    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
-    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
-  - [CLASS-UTF8-FLOOR] STATE:not-started — utf8 property classes cost a 0.2 s compile floor
-    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-    status (2026-12-01): measured, not designed: [^\p{L}]{2,3} 0.2 s; 53 corpus classes rows 0.17-0.24 s; \p{L}{n} n^1.3
-    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
-    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
-  - [CENSUS-BENCH-ROOT] STATE:not-started — cls_identity.py BENCH_ROOT is the Mac path: the census skips bench here
-    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-    status (2026-12-01): measured, not designed: bench = 1,424 triples, 93 of the 184 slow rows; make the root per box (CLAUDE.md MANDATE paths)
-    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
-    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
-  - [REFINE-BY-PRIM] STATE:not-started — refine_by onto the shared partition primitive (min_fast.md B3)
-    filed: 2026-12-01 manager, ruling on review r128
-    status (2026-12-01): designed as min_fast.md B3; split off by r128's ruling: needs the dedupe of repeated sets ([^a]{0,31000} +26% without it) and the island fix
-    next: after B1+B2 land; its own design check (dedupe of repeated sets; isl_na readers; a sweep that sees island machines)
-    refs: docs/design/dfa_engine/min_fast.md (B3); docs/dev/reviews/2026-12-01-r128-minfast.md (COMPLEXITY-2, SOUNDNESS-1/-2, READINESS-5)
-  - [KSET-QUAD] STATE:not-started — kset.c's wdrain/wclose quadratic on counted word alternations
-    filed: 2026-12-01 manager, from lane minfast (found after the minimization prototype removed the larger cost)
-    status (2026-12-01): measured, not designed: (?:get|post|...){1,k} 7.25 s at k=2000; also non-merging (?:[^"]|\\")\{1,n\} (r128 COMPLEXITY-4)
-    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
-    refs: docs/dev/lanes/minfast_report.md
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 proposals (then called the graph form) and the findings delivered by the predicate session (P-48)
   status (2026-12-14): U3 step 4 (lookaround default flip) LANDED at merge 0ee804f35 (r232 READY WITH LISTED FIXES, FIX-NOW done; make test, mech, cloud axes green). Next: [U3-REBENCH] with r232 F19-F21 cells, and [ENG-TDFA] U2.
@@ -113,8 +69,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: the A6 blinded retro test; open with the owner: speed-gate, new-rules; units: docs/design/plan_row_bodies/ARCH-STEP.md
 - [KIT-ARCH-STEP] STATE:started — the memfn kit adopts the architecture step, in stages (stage 2 DONE; stage 3 in force)
   filed: 2026-11-22 owner (ruling kit-arch-step)
-  status (2026-11-24): stage 1 done; stage 2 DONE (R-49: note rev 4 accepted after r91-r93; its suggestions filed below, owner ruling window-file-split = D204); stage 3 (an arch review per new kit feature, the kit manager skill's trigger row) is IN FORCE
-  next: stage 3 runs per new kit feature; the children below each wait on their own trigger; [KIT-WINSPLIT] DONE 35e9ff4c0 (NEON V's trigger met)
+  status (2026-12-21): stages 1-2 done. NOT closed (lane rowclose): stage 3's ruled trigger-table row is absent from .claude/skills/pcrec-memfn-manager/SKILL.md; only main's pcrec-manager row and pcrec-architect state the step
+  next: the kit (or main) adds the architecture-note row to the kit skill's trigger table, then this row closes and its children are promoted
   refs: [ARCH-STEP]; docs/design/plan_row_bodies/KIT-ARCH-STEP.md; memfn/docs/requests.md (R-49); .claude/skills/pcrec-memfn-manager; pcrec-architect; pcrec-critic (mode arch)
   - [KIT-NEONV] STATE:started — kit: the V form on aarch64/NEON (R-48), SIMD layer only, off by default
     filed: 2026-12-10 owner BUILD GO ("NEON V: go") on docs/design/memfn/neon_v.md rev 2.2 (lane/memfn-neonv f7a55c08c; reviews r209, r212, r214)
@@ -326,45 +282,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: design note + D37 addendum: versioned frozen members (basic1, extended1, pcre2-1) under a moving family name; std1 kept, unadvertised; default moves to `extended` at an announced boundary after the graduation criterion (panel + PC-3) holds for its modules.
   refs: decisions D37; src/parse/enabled.c (g_named_sets); docs/spec/cli.md §1.17; docs/spec/pattern_language.md §2.3; tags v0.1.0-beta, v0.2.0-beta
   vars (pcrec-only) is in no NAMED family but IS in `all` (Frank 2026-10-27); `all` and `none` stay as the unfrozen ends. Spec note: basic is roughly RE2's feature set (linear time). Interface work: rides [IFACE-PUSH] if it needs a new stamp or option field.
-- [VLOOKBEHIND] STATE:started — PCRE2 gap rank 1: variable-width (bounded) lookbehind, e.g. `(?<=a{1,3})b`, `(?<=(a|bc))b`
-  filed: 2026-11-05 Frank ("create tracking items at ranks 1-3"), from the completeness scoreboard rank 1
-  status (2026-12-03): stage 2 LANDED (merge of lane/vlbmerge 3afdcd322: vlbbuild..vlbfix6, vlbland, vlbmerge; r146/r156; box gates + cloud test/axes/mech GREEN; DD-13 refusal ceiling 642; D3-FLOOR re-pinned for the kit: lost 0, gained 12). lb-budget accept (owner 2026-12-01): no cap; a stated accepts-more divergence
-  next: lane vlbtidy is landed (37690da08; K170/K171 filed); open: the child rows below and the K168/K169 carries named in this row
-  refs: docs/design/plan_row_bodies/POSTFACT.md 2026-11-08 (lookbehind removal by \K with an earlier scan + floor; exact for fixed-length A); docs/dev/lanes/scoreboard_report.md; docs/dev/lanes/vlbinv_report.md; docs/dev/lanes/vlbdesign_report.md; docs/dev/reviews/2026-11-05-r3-vlookbehind.md; docs/dev/lanes/vlbrev1_report.md; [LB-EXIST]; docs/pcre2_compliance.md; [ENG-LOOK]; [LANDWALK-ALLACC]; [LANDWALK-VM]; src/opt/altcls.c (waits for this row: a lookbehind's alternatives); docs/dev/reviews/2026-11-10-r3-vlb2.md; docs/dev/lanes/vlbrev5_report.md; docs/design/vlb_d27_extract.md; known_issues K140-K143
-  Stage-2 note (2026-11-10, review r3 vlb2, ruled; supersedes the 2026-11-07 note): a backreference reached THROUGH A CALL is NOT a wording-tier item: libpcre2 ACCEPTS the bounded case (`(a)(\1)(?<=(?2))x` lb 1, `(a)(?(DEFINE)(?<g>\1b))(?<=(?&g))x` lb 2), so it is in stage 2's accept set (F2 (a), vlookbehind.md §6.2.1). `(a+)(?<=\1)x` moves from rule 0 (shape 5) to the unbounded refusal (shape 7, err 125 on both sides). Design: vlookbehind.md rev 5 §6.2 (lane vlbrev5); D27 extract docs/design/vlb_d27_extract.md; owner build go 2026-11-10; build lane after rev 5's fixes are checked.
-  Review r146 PLAN items held elsewhere (2026-12-02): CONTRACT-5 is K168 (LB counts a DEFINE-held lookbehind inside a lookbehind; match_api §9.4¶2 rides its fix); COMPLEXITY-3 is a K162 addendum; PINS-1 (split the known_fail file per cell) rides K167's fix; K169 (pattern-esc high bytes in the harness projections) is owned here until a harness row takes it.
-  - [VLB-PERR-PIN] STATE:not-started — a `perr` block pins no refusal shape or offset (rxt_format.md §1.5¶6)
-    filed: 2026-12-02 manager (review r146, spec gap 1 of lane vlbbuild's report; ruled PLAN)
-    status (2026-12-02): filed; today only `vlb2_gen.py` (outside `make test`) checks the shape and offset the d27 refusal cells promise in their `# tag` lines; the 7 DISPUTED cells of r146 are what that hid
-    next: design a `perr` form that pins the offset (and, where promised, a sentence substring), spec it in rxt_format.md §1.5¶6, then promote the vlb2_refuse.rxt tags
-    refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; docs/dev/lanes/vlbbuild_report.md (author finding 1); tests/lookaround/d27/vlb2_gen.py
-  - [VLB-WIDTH-EDGES] STATE:not-started — one `pcrec_width_edges` step for the width path's edges, spelled three times today
-    filed: 2026-12-02 manager (review r146 STRUCTURE-9, ruled PLAN)
-    status (2026-12-02): filed; `cg_wedges` (by the READS column), `lj_walk` and `lj_dupname` (by kind) agree because only A_BREF and A_CALL carry REFS/TARGET; the saturation shortcut's D1 rests on that agreement
-    trigger: the change that adds the next kind with a REFS or TARGET row (a conditional's group test, or [BRANCH-RESET]'s row 2) builds the one step in the same change
-    refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; src/opt/callgraph.c; src/parse/mod_lookaround.c
-  - [VLB-FOLLOWED-GENERAL] STATE:not-started — `cg_loop` as the general evaluator of per-group composed facts (followed columns)
-    filed: 2026-12-02 manager (review r146 STRUCTURE-4 + STRUCTURE-12, ruled PLAN; nothing to build now)
-    status (2026-12-02): filed; members: `cg_eligibility`'s `exp` and `vm_memo_region_costs` (O(n^3) ready-scans), possessify arm B's FIRST memo (UNMEASURED cap PCREC_MAX_POSS_REF_DEPTH 64), the followed column for lookbehind-free patterns
-    trigger: (b) the splice/cost loops ride K164's fix; (a) arm B becomes a followed column when one measured pattern hits the 64 cap (instrument F->depth); (c) the lookbehind-free followed column when a facts reader measurably loses to an unbounded backreference width (D77)
-    refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; K164; src/opt/callgraph.c (cg_loop)
-  - [VLB-REFUSE-WHY] STATE:not-started — vlb_accept.py compares each `refuse:WHY` label with pcrec's sentence
-    filed: 2026-12-02 manager (review r146 PINS-3, ruled PLAN, small)
-    status (2026-12-02): filed; 74 of the 107 refusal cells pin only "exits 1"; all 57 sentences measured are right today; about 10 lines (a WHY -> sentence-substring table)
-    next: when the next lookbehind refusal row is added or re-ordered, or with [VLB-PERR-PIN]
-    refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; tests/lookaround/vlb_accept.py
-- [RUN-POS-SET] STATE:started — required runs read one alternation normal form (folds are alternations; positions as sets at seam)
-  filed: 2026-11-04 Frank ("Let's file it"), from his question on how a caseless position's set is built per encoding
-  status (2026-11-18): stages 1, 2p, 2b LANDED (f77ed1130, abi 97); stage 3 + the kit's R-38 Part D + R-41 LANDED 2026-11-14 as set S2 (merge 9cecc3caa, abi 106; closed 11-14/15 with rule (1) on, abi 107); 2a census-first and 3m follow
-  waits: nothing in flight; the follow-ups (2a, 3m, the post-S2 measurement set in the body file) are not started
-  trigger: FIRED 2026-11-05 (rpsurvey: runs cut on bench/utf8 ci-* cells); the span_pick unit 1e gate is DISCHARGED ([MEASURE-SET]: stage 1 complete at 1e); build go given 2026-11-11 (above)
-  refs: docs/design/alt_normal_form.md; docs/dev/lanes/altdesign_report.md; docs/dev/lanes/altthink_report.md; docs/dev/lanes/rpsurvey_report.md (its derived москва/αβγ numbers corrected by altthink); D187; D186; D153; src/facts/req.c (rr_alt); src/opt/lower_enc.c (lower_class_utf8); src/opt/altcls.c; [POS-ONE-DETECTOR]; [SEQ-FOLD]; [DFA-ALPHA-MERGE]
-  Restated (Frank 2026-11-05): folds are set up as alternations and handled by ONE alternation normal form (width groups, exact sibling merge, a facts-only superset hull), owned by one module called from UTF-8 lowering and from altcls; the run reads it; positions cross the kit seam as sets. Staged: 1 lowering (byte artifacts unchanged), 2 rr_alt hull + A_EMPTY identity, 2b altcls, 3 set positions (with [POS-ONE-DETECTOR]), 3m mixed-width affixes.
-  Superseded framing (filed 2026-11-04; Frank 2026-11-05 replaced the byte-set framing with folds-as-alternations): "REQUIRED-RUN POSITIONS AS BYTE SETS: caseless UTF-8 letters stop cutting runs"; filed status: req.c's run carries one byte CUBE per position, so in UTF-8 (?i)k (k|K|E2 84 AA) and (?i)s (with U+017F) cut the run; filed trigger: the survey finds runs cut on real bench cells, or [SEQ-FOLD]'s first child lands.
-  Facts kept from the filing: a class that is not one cube, or has a member above 0xFF, is a gap; UTF-8 alternatives keep only their common cube-hull head/tail (rr_alt); single-byte encodings are unaffected for ASCII letters; the k-set path (src/facts/kset.c) already hands the kit full sets. The filed plan (a survey, then a D186 choice change) ran: survey rpsurvey, thought lane altthink, design altdesign.
-  note (Frank 2026-11-09): the member cap's recorded reason (PCREC_MAX_REQ_RUN_POS_SET = 2, limits.def: "every position must be a scan candidate", two scan arms) is SUPERSEDED: §12a/D191 lets the kit pick the scan position from any run position, and how wide a set the kit can SCAN is the kit's fact, not pcrec's (Frank: the kit can have techniques for classes wider than two; D157). Stage 3 re-rules the cap as: pcrec states every position's set (members, or a cube) (no per-position exact mark: exactness belongs to RANGES, R-38 Part C, owner 2026-11-09); the run stops only where a position carries no information (or the walk's own reach); what to scan and how far to verify is the kit's priced choice. Driver: utf8 non-ASCII classes cut the run at the continuation byte (`[α-ω]foo` -> 64-member second byte). Kit side filed as R-38 Part D.
-  NOTE (2026-11-12): readiness memo result, the joint rulings with the kit (R by role in a window site's alternative; P1; P8 + FIX-1 shadow retirements) and the stage 3 brief items: docs/design/plan_row_bodies/RUN-POS-SET.md §2026-11-12
-  2026-11-13 additions (rule (1) as the general hull; the post-S2 measurement set): see the body file.
 - [ANCH-AT] STATE:ready — one anchored DFA run where the start is known (F-11: 328 _match bodies)
   filed: 2026-11-06 Frank ("File it scheduled"), after asking why the DFA may drift to other starts when the start is known
   status (2026-11-10): trigger FIRED 2026-11-07 (lookbehind stage 1 c44649a69, alternation f77ed1130); scheduled by Frank 2026-11-06; a D186 CHOICE change on take[CR_ATTEMPT] adding AT (locate_finish §8 Q7), measured on the 328 bodies
@@ -373,17 +290,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/design/locate_finish.md (FIN3 verify-at, the F-11 cell, §8 Q7); decisions D156 D186
   The unanchored machine keeps its restart (start unknown); where the start is known (_match, a pinned candidate) the anchored machine fails at the first byte no prefix allows instead of scanning on. Gate: answers identical; instructions:u per moved body vs search-filter; losses listed by name.
 
-- [REQ-EMPTYCAT] STATE:started — THE REQUIRED-RUN PASS RESETS ITS RUN ON AN EMPTY NODE MID-CONCATENATION
-  filed: 2026-10-26 manager (the unfiled follow-up in [FLAG-SPELL]'s closure note)
-  status (2026-12-21): E1+E2+R1 LANDED (R1 f7eb10528); span units L1 (e653378fc), L3 and L2 (9bbe34428) LANDED since. Open: only the triggered notes below.
-  next: decide the close; the all-empty-alternation note and the other notes need a home first
-  refs: docs/dev/flag_spell_findings_2026-10-23.md; plan_completed.md [FLAG-SPELL]
-  note (2026-11-10, lane sartie, Frank): R1's rarity tie rule has its own TEST restore arm `--harness=restore=tie` (walk_arms.def; `rn_choice_rows` rows 2-4 passed over, the first run wins an equal-information tie); `restore=rep+tie` reproduces main-before-R1 exactly, so identity pairs need no probe build. Test-only, no public flag, no spec option beyond facts_listing 4.1.3 para 4a's arm list.
-  note (2026-10-26, lane rwsurvey): the stray A_EMPTY is NOT from `(?:)`/`(?i)`/`(?#)` (parse drops them; `a(?:)bc` gives req_run abc); it comes from pcrec_wrap_bare_anchor's `<anchor EMPTY>` wrapper under a quantifier and the derive hook's killed `\G`.
-  note (2026-11-09, reviews r3 sae1 / r4 sae2 PLAN items): (1) an alternation whose every branch consumes nothing (`a(?:\b|$)b`) still cuts the run: trigger, a corpus count of such alternations with a run mover; (2) one row selector for T2/T3/T4 when L1 adds T4 (span_arms §6)
-  note (2026-11-09, review r5 sar1 EMIT-2 cause 2, PLAN): a long required run's handoff can displace a cheaper memchr scan; after R1's spelling-independent tie fix, `A{33}x` on English text costs exactly what its unrolled literal costs on lane/u3mech (+86% vs the repeat spelling's old cost; 2.4x FASTER on prior text). Trigger: a bench cell whose run is >= 16 positions and whose time rises at R1's landing; the fix is pricing the run handoff against the scan it displaces (span_pick's priced choice), not a run-walk special case.
-  note (2026-11-09, lane identfix): scripts/emit_sweep.py's patterns-file reader drops lines starting with `#` as comments, so a real pattern `#` (bench litrun floor.rx) is never in any identity sweep: a population nobody counts (learnings §3). The span-arms ident_check prints a NOTE for `#`-led movers as a stopgap. The patterns-file format already has escapes (`--list-source` form, so `\x23` reads back as `#`): the fix is the WRITER escaping a leading `#` (the bench-pattern extraction that builds these files), plus emit_sweep refusing a file whose writer did not (a count of skipped `#` lines vs the source's). Not [RXT-MULTILINE] (a different file format); the general home is [RXT-ONE-READER] (one reader for every pattern-list format). Fix at the next emit_sweep change.
-  note (2026-11-09, lane sar1mt, ruled by main): R1's rate tie picks a run per ENCODING (byte and utf8 rate tables differ), so `\Gcat\Kdog` stamps RX_REQ_RUN dog (byte) vs cat (utf8): ACCEPTED as one more row of K50's EXACT `#UNDECLARED` list (tests/codegen/manifests/k50_gate_refinement.txt; answers equal, data not an encoding branch). If rate-tie rows grow past a handful, K50 should admit a run difference the artifact's own why stamp declares (the manifest's own 'a stamp, not a wider rule' doctrine), not grow the list.
 - [DOC-INDEX] STATE:started — ruling and tracker files as a short index plus greppable details, one accessor
   filed: 2026-11-10 Frank (the ask in the charter); manager wrote the row (review 2026-11-10-r1-docfmt FREEZE NOTE)
   status (2026-11-24): T1, unit 1.0, cite resolver and T1b LANDED (archived as [DOC-INDEX-T1] in plan_completed.md); open: T2 (plan_lint folds into doc_lint), CITE-FORMS
@@ -396,20 +302,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     trigger: T2 of [DOC-INDEX] (plan_lint folds into doc_lint), or the next cite rule proposed anywhere
     refs: docs/design/doc_index_format.md §2.4, §9; tests/spec_history/spec_history.py; scripts/plan_lint.py PL14
     Four cite checkers (spec_history, PL14, C8, C13) each carry their own regex, exemptions and baseline policy; the general form is one declared table (form, resolver, exemption prefixes, baseline, fail or warn) they all read.
-- [CLOUD-SUITE] STATE:started — run the full suite's correctness stages as sharded GitHub Actions jobs on a frozen commit
-  filed: 2026-11-10 Frank (a test server that spins up cloud boxes, "Kind of like CI. Perhaps it exists?"); manager: it exists as Actions workflow_dispatch + a matrix, no separate project
-  status (2026-12-21): BUILT and in use: scripts/cloudrun + tests/ci/cloud_kinds.tsv carry test, axes, ubsan, asan, mech, mechrows, recidentity and growth kinds (axes/san 2e972fcd6).
-  next: check the requirements below against the tree; close the row, filing any unmet one
-  refs: .github/workflows/ci.yml ([CI-SHARD], tests/ci/cloud_test_shards.tsv); scripts/battery.sh; scripts/verdict; decisions D177
-  REQUIREMENTS (Frank 2026-11-10): (1) CPU-aware: runner CPUs vary, so each shard records its CPU flags and SIMD-needing rows declare the feature they need; a row the CPU cannot run is a LOUD skip listed in the verdict, never green by absence; (2) casual use: `make test` on any branch, one command, not only the full suite; (3) the kit dispatches and reads its own runs independently (owner-tagged runs, its own results); (4) lane branches may be pushed (cloud/ prefix, deleted after the run); (5) NO model polling: a lane dispatches as its LAST act and ENDS (as with boxqueue add); the run's verdict reaches its owner through the zero-token watcher path (queuewatch/monread), never a lane or agent watching it; (6) SHARD BY LENGTH (Frank): casual use = sharded make test (frequent); in the full suite a stage runs WHOLE on one runner when its whole run is shorter than the target shard length, and only longer stages (mech, axes, likely san) are sharded
-  REQUIREMENTS cont.: (7) TABLE-DRIVEN (Frank): one declared kinds table (kind, command, selector, shards, per-shard limit, needs, owners) read by the workflow, cloudrun and the gather; no kind named in code (a check); (8) FAILURE OUTPUT: every shard uploads its full log; the verdict file names each red shard with its make `*** [...] Error` lines (or the failing mech row ids); the watcher event carries the run URL; `gh run download` fetches the logs for triage
-  REQUIREMENTS cont. 2: (9) CASUAL TARGET ~10 MIN WALL (Frank: else we are just waiting again; local make test ~28 min): shard count derived from CI's recorded per-section times, plus measured per-shard setup; every section whose own runner time exceeds the target is LISTED as the floor to split; (10) SHARD BUDGET (Frank): make test = 20 shards (two runs fit in Pro's 40); the full suite = 20 by default so a make test always fits beside it, a per-run override up to 40 for an overnight suite when nothing else needs runners; the budget is a kinds-table column; (11) MORE SHARDS THAN SLOTS (Frank): a kind declares shards (count) and max_parallel (the budget, Actions `strategy.max-parallel`) separately; extra shards queue inside the run and a freed slot takes the next one (dynamic balance at shard grain); the shard size is chosen against the measured per-shard setup cost (build once, pass the binary as an artifact, if setup dominates)
-  - [GROWTH-CLOUD] STATE:not-started — the growth sweep as a sharded cloud kind (CLI stage, library plain, library ASan)
-    filed: 2026-11-21 manager, from Frank ("Consider some of these new sections for sharding and running in the cloud")
-    status (2026-11-21): GO; lane growcloud building; one local run is ~1 h 40 min CLI + ~55 min plain library + ~2.5 h ASan library (the kit's bsu2 waited ~2 h behind it)
-    waits: nothing: GO (Frank 2026-11-21, "growth-cloud: yes"); built on lane/grow4's tables (the cell tables are reshaped there), lands after it
-    next: one `growth` row in tests/ci/cloud_kinds.tsv sharded by cell list; each shard runs CLI then library for its own cells so per-cell bounds come from the same runner; ASan library as its own shards; ubuntu-latest's gcc differs from the house gcc 15.2, so stack-depth headroom is read per compiler
-    refs: tests/ci/cloud_kinds.tsv; .github/workflows/cloud-test.yml; tests/growth/; docs/design/plan_row_bodies/GROWTH-SWEEP.md
 - [REQ-PAST-LAST] STATE:started — stop the search loop once attempts pass the LAST occurrence of a required run (unbounded handoff)
   filed: 2026-10-29 manager (kit observation at Frank's request, memfn/docs/responses.md on lane/memfn-r30)
   status (2026-11-13): BUILT on lane/reqpast (abi 105), review r2-reqpast FIX-NOW applied by lane rpfix, PORTED onto main's K38-2 (abi 104 -> 105) by lane rpport; row handoff-attempts-unbounded stops the VM attempt loop past the run's last occurrence; cloud test + axes + mechrows OWED on lane/rpport, awaits landing.
@@ -613,74 +505,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     Manager's lean (not a ruling): a drop-cover rung in the size ladder, as its own small unit with a design critic round.
     Finding: `build/pcrec --features all -p rx --window-search-width=4095 -o X.c --pattern '[0-9a-f]{4095}'` exits 1 with "pattern too large: 612696 bytes of emitted code (limit 500000)". The cover's code grows with k: at width 4095 `[0-9a-f]{k}` fits up to k = 3,328 and fails from k = 3,329 (500,093 bytes); `a{4095}` (a literal cover) fits; at `--window-search-width=4094` the same pattern declines the cover and the engine route fits (rc 0, RX_DFA_SCAN "unanchored", RX_ENGINE_SEL "selected"); `--max-emit-code-bytes=700000` ships the 4095 cover (612,708 bytes). `fit_rungs[]` has no row that declines the cover, so the ladder reaches `refuse`. limits.md section 3.12 para 4 (stage-2 branch only) promises the engine "through the size-cap ladder (section 8.4), stamped size-cap-retry", but section 8.4's table has no such rung: the spec contradicts itself as well as the code.
     Options (covs2c report): (a) a `drop-cover` ladder row: a new FitAct, an `applies` on "this artifact's scan is the cover", a Ctx bit `cc_fits` reads (like end_mark_dropped), its fit_seq_legal pairs, a facts `why` for the decline, the section 8.4 table row ("all ten" becomes eleven) and its order (a cost claim nothing has measured: suspect constant), plus the rung-table readers (pcrec_fit_table_row's dump, S237/S238/S420-shaped rows) and a witness row; general, moves no default byte, but touches the ladder, a dump and two spec sections. (b) Decline the cover in C15 when its code would pass the cap: needs a size estimate that does not exist. (c) Change section 3.12 para 4 to today's behaviour (a width whose cover passes the cap fails the compile; raise --max-emit-code-bytes): a contract change for the manager/owner. The lane's leaning: (a), as a small unit after the landing.
-- [LANDWALK] STATE:started — P1 landmark walk: one LOCATE row seeding a reverse machine at each landmark hit
-  filed: 2026-10-29 lane p1dsg2
-  status (2026-11-18): stage 1 LANDED on main at dc6a40dfb (abi 95, D184); the child rows stay open
-  refs: docs/dev/lanes/p1dsg3_report.md; docs/dev/lanes/p1dsg2_report.md; docs/dev/lanes/p1dsg_report.md; docs/dev/reviews/2026-10-29-r1-landwalk.md; docs/dev/reviews/2026-10-29-r5-landwalk2.md; docs/dev/optloop/primed_2026-10-29.md; decisions D151 D156 D161
-  The later rows below are the review's PLAN items and the general form's unlocks (r1 U1-U5); U3 (one walk emitter for rev-end and the landmark walk) is stage 1's own form (rev 1 D10), so it has no row. The admission sub-table's family unification is [ROWCONJ]; the VM hat's GIVEUP1 check is [GIVEUP-DIFF].
-  - [LANDWALK-CARD] STATE:not-started — the walk's measurement card in time units (lwhit, lwcall), and its wlen sweep
-    filed: 2026-10-29 lane p1dsg2
-    status (2026-10-29): the card script is BUILT (tests/landwalk/card_lwalk.sh, lane p1build; smoke in make test-codegen); its first --timed run is queued (p1build-timing); no set row until [MEASURE-SET] M3. Earlier lane evidence (p1dsg2_evidence/xo_fit.txt): per hit about 40 + 7 cycles per walked byte (miss), 95 + 8 (hit)
-    trigger: stage 1 of [LANDWALK] opens (its step 1); r1 MEAS-3/MEAS-4/MEAS-8, S4
-    refs: docs/dev/lanes/p1dsg2_report.md; docs/design/measure_sets.md; docs/spec/measures.md
-    pcrec card rows `lwhit` (dims wlen;arm, unit walkbytes, fitted a + b*wlen over wlen in {2,8,32} with a miss and a hit arm) and `lwcall` (the per-call fixed term on short calls, COST-4), timing only (measure_sets.md §7.4a), in measure/cards.tsv when [MEASURE-SET] M3 builds it. The rarity row reads the intercept as its per-hit constant; until a set carries it the constant is a labelled UNMEASURED default (D149).
-  - [LANDWALK-CENSUS] STATE:not-started — compile cost and route/NEXT split over the admitted and declined corpus
-    filed: 2026-10-29 lane p1dsg2
-    status (2026-10-29): not run (over 50 compiles; the box was held by queue job 622 all day)
-    trigger: stage 1 of [LANDWALK] opens (its step 1, under scripts/boxlock); r1 COST-9 (C6)
-    refs: docs/dev/lanes/p1dsg2_report.md; docs/dev/lanes/p1dsg2_evidence/population2.py
-    Per admission row: the route (RX_ENGINE), NEXT_cf (the counterfactual NEXT, rev 2; the census approximates it by P's width), the landmark the choice rule picks, and the compile-time cost of the NEXT_cf memo fill and of building the landmark machine and then declining, against the plain compile. Also counts the reach of unrolling a bounded repeat's first iteration at the cut (csv5's shape, r5 SOUND-4) before it is designed.
-  - [LANDWALK-ALLACC] STATE:not-started — walk OUTPUT = every accepting start ascending per hit (r1 U1)
-    filed: 2026-10-29 lane p1dsg2
-    status (2026-10-29): filed from review r1's general form; not designed
-    trigger: stage 2 ([LANDWALK-VM]) opens, or a bench cell in the `branches` row (ipv6, altwide/sfx-*) is a measured mover
-    refs: docs/dev/reviews/2026-10-29-r1-landwalk.md; decisions D151
-    Exact without UNIQUE or G4 (every start the shipped loop could try for a hit is tried, in order), so `excl-cand` and `excl-lower` merge on the VM, and D151 add. 6's multi-branch admission (one common L, per-branch starts) falls out of one reverse machine over the alternation.
-  - [LANDWALK-WINDOW] STATE:not-started — walk SEED = the kit's window stream, not only a req literal (r1 U2)
-    filed: 2026-10-29 lane p1dsg2
-    status (2026-10-29): filed from review r1's general form; stage 1 already asks the hits as ONE window request (rev 1 D8)
-    trigger: the kit's window request (R-21) delivers a candidate stream pcrec can read
-    refs: docs/dev/reviews/2026-10-29-r1-landwalk.md; decisions D157 D161
-    The landmark becomes any kit window; pcrec states the facts, the kit chooses the method (D157).
-  - [LANDWALK-FOLD] STATE:not-started — fold the constant-width start rows into the walk as constant walks (r1 U4, C5)
-    filed: 2026-10-29 lane p1dsg2
-    status (2026-10-29): filed; the rows stay in stage 1 and the landmark walk declines where they are selected
-    trigger: the [LANDWALK-CARD] intercept at width k within noise of `offset-set`'s / `end-minus-width`'s per-hit cost
-    refs: docs/dev/lanes/p1dsg2_report.md; decisions D161
-    Candidates (D161 add. 17: specialised methods that replace the reverse walk): NEXT `run-pinned[-bounded]`, `offset-set[-bounded]`, the req-handoff rows; RECOVER `pinned`, `end-minus-width`, `landing`. Each fold deletes a special case (the benefit) and must be answer-identical.
-  - [LANDWALK-FWD] STATE:not-started — a landmark-seeded FORWARD machine over L.S replacing the anchored verify (r1 U5)
-    filed: 2026-10-29 lane p1dsg2
-    status (2026-10-29): filed from review r1's general form; not designed
-    trigger: the [LANDWALK-CARD] hit arm shows the verify, not the walk, dominating the per-hit cost
-    refs: docs/dev/reviews/2026-10-29-r1-landwalk.md
-    Lane evidence so far: the hit arm costs about 55 cycles more per hit than the miss arm (xo_fit.txt), against 40 + 7/byte for the walk; not yet a domination.
-  - [LANDWALK-VM] STATE:not-started — stage 2: the VM hat (dup-param x1.33-1.45 per line, off-bench)
-    filed: 2026-10-29 lane p1dsg2
-    status (2026-10-29): designed to stage-1 depth only; open items below
-    trigger: locate_finish L3 landed AND a bench query-string cell exists for dup-param (r1 C2: acc-main is not a bench subject)
-    refs: docs/dev/lanes/p1dsg2_report.md; docs/design/locate_finish.md; [GIVEUP-DIFF]
-    Open at its design: (r1 D6) place the VM hat as NEXT/FIRST rows, not LOCATE, which may remove the L3 dependency; (r1 D5) the VM-route stamp ruling (RX_VM_START_SCAN is NEXT's; RX_DFA_SCAN on a VM artifact means the hybrid's DFA); (r1 SIM-6) `excl-lower`'s own per-call price; the A1 witnesses (unique_rule.py) as its answer net.
-    Rev 2 adds (r5): the net gains `((?:xy)?ab)=\1` on "xyab=aba" (UNIQUE's reach is one or more steps, SOUND-1) and keeps the hybrid witness `(?![a-z]*b)[a-z]+@x` (an erased prefilter body still declines); UNIQUE is decided on ML before the scan-edge pass (SOUND-3); `lmwalk_forms[]` (per-hit, lower-once, bot) is this stage's table (SLOT-11).
-    K136 (the default VM gives up with PCREC_ERR_FRAMES on dup-param-detect over the bench query-string subjects) is not closed by this row: the landmark walk is a speed mechanism and would not lift the frame cap.
-  - [LANDWALK-EDGEPRICE] STATE:not-started — p48's priced one-state relaxation on the walk's loops, as its own follow-up (r1 D11)
-    filed: 2026-10-29 lane p1dsg2
-    status (2026-10-29): split out of stage 1 by review r1. Stage 1's measurement (p1build_report.md "Speed"): on 5b/acc-main the walk's edge (form `bitmap`) COSTS 1.9% instructions (79.57M with it, 78.06M under -fno-scan-edge), where the p1dsg twin's plain edge saved 2.4%
-    trigger: stage 1 of [LANDWALK] landed and a card of its own shows the relaxation pays on the walk's loops
-    refs: docs/dev/lanes/p48_report.md; docs/dev/lanes/p1dsg2_report.md
-    p48's SCAN_SITE_ROWS row 4 (split-exit, priced by k* about 2.3 B); D161 add. 17 makes edges the optimization inside the walk, and this row is that optimization's priced form.
-  - [LANDWALK-PRES] STATE:not-started — the walk's `dominated` PRESENCE drops a required-run pre-check that is cheaper on a no-match subject
-    filed: 2026-10-29 lane p1build
-    status (2026-10-29): measured, not designed: `[a-z]+@x` on acc-small (830 `@`, no `@x`, no match): the walk 556K instructions against main's run pre-check 425K (x0.77); 5b is not affected (its required run is the landmark byte)
-    trigger: a bench or corpus cell where the walk's no-match subjects carry the landmark often and the required run rarely (the run longer or rarer than the landmark)
-    refs: docs/dev/lanes/p1build_report.md; docs/dev/lanes/p1build_evidence/speed_instr_2026-10-29.txt; docs/spec/match_api.md §6.3.4 (`dominated`)
-    The walk answers presence itself, so PRESENCE declines the whole-window pre-check (`dominated`), but the pre-check's run can be rarer than the walk's landmark; a priced PRESENCE rule (keep the pre-check where its run's prior is rarer than L's by the walk's per-hit cost) is the candidate, an admission change on PRESENCE, not on the walk.
-    Generated-code reading (manager, 2026-11-01, emitted C of `[a-z]+@x` on both builds): main's run pre-check is memchr('@') + memcmp("@x",2) per hit, so it ALSO visits all 830 `@`s, at 2 bytes each. P1's walk, per `@`, first REWINDS over the whole preceding [a-z] run (reverse DFA), then re-scans it FORWARD with the verify DFA, and meets the non-`x` byte LAST. LEADING CANDIDATE FIX (no pricing, not the PRESENCE slot): before the rewind, test the bytes the pattern requires right after the landmark (here `x` at L+1, the same test main's pre-check does); a failed test costs one compare and moves to the next landmark. The `whole` = always/by-scan PRESENCE fix (p1prep) stays the alternative.
-  - [SEL-WORLD] STATE:not-started — an explicit selection WORLD passed down cand_select/cand_read, not mutated Ctx state
-    filed: 2026-10-29 lane p1build (review 2026-10-29 r7 landwalk3, "Sibling of a family; general form and unlocks", PLAN)
-    status (2026-10-29): filed, not designed; three members today: the NEXT_cf memo's options copy, pcrec_cand_drop_anchored_shrinks's anchored_ok toggle, the facts hook's cx.opt swap
-    trigger: the next counterfactual reader (stage 2's VM walk, a second deep `under` read) or the next toggle site
-    refs: docs/dev/reviews/2026-10-29-r7-landwalk3.md; docs/dev/lanes/p1build_report.md; src/gen/emit_dfa.c (pcrec_cand_lmwalk_next_cf)
-    Reentrant and longjmp-safe, lets `under` propagate as the static walk assumes, and unifies the ladder's shrink test, the memo and the facts hook (forest-for-trees: the family's third member, so proposed, not built).
 - [LINT-FRAME] STATE:ready — `make lint` COMPILER STACK-FRAME CEILING PER CALL-GRAPH CYCLE
   filed: 2026-10-22 manager (lane dd10fix report section 4 item 1)
   status (2026-11-20): TRIGGER FIRED: K146 is the recursion regression it names (review r62 UNLOCK-1: no single dropped mark made any DEPTH_FAMILIES row die; 11 of 21 plants moved nothing). Nothing built.
@@ -689,17 +513,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   Note (review r67 F7 + F10, 2026-11-21): a partial undo of K152 is invisible to every check (each piece alone, marks dropped or nfa_rep alone inlined, leaves the deepest DEPTH_FAMILIES row 7.6% under the budget, and run_compile_stack.sh reads the budget, not headroom): the frame census this row charters (`-fstack-usage` per recursive dispatcher; compile_ast 384 to 32 B is measurable directly) makes a partial undo visible; trigger = this row's own. Sibling listed, no witness: src/gen/emit_vm.c `vm_rev_emit` has the same inlined kind-switch shape (288 B frame, vm_revdet_rep 720 B; `x(?<=(?:a ... b ...))y` peaks at 66,960 B at depth 100, depth 250 is refused by the group-depth limit); trigger to mark it = a DEPTH_FAMILIES row through a lookbehind body over 70% of the budget, or a raise of PCREC_MAX_GROUP_DEPTH.
   Note (review r64 F13, 2026-11-20): the mech coverage of K147's explicit stack has one unwitnessed decision point, gk_build's CAT update order (plant V3i was silent on 8 probes, 0 emitted-byte movers): find a witness first, then a row; the rest (the depth-- leak, ss_walk's ALT over-approximation, an out-of-range member, stack growth caught only by test-stackdepth) are answer-silent by construction and NOTED. An "explicit stack, no cycle" category belongs here once [ARENA-REGROW] lands.
   Charter: parse `-fcallgraph-info=su` (VCG) output into SCCs, a frame threshold per cycle member and an allowlist, as a `make lint` row.
-- [GROWTH-SWEEP] STATE:started — a test category for extreme growth (depth, length, memory): graceful refusals, never crashes
-  filed: 2026-11-20 manager, from the owner's go ("growth-sweep: go") and the survey lane growsurv
-  status (2026-12-21): runner BUILT and landed (aa75d837e, grow1-grow9fix); opt-in `make test-growth` plus the cloud kind. Still OPEN from it: K151, K154, K158 (K148, K150 fixed 2026-12-21, lane lmspine).
-  next: runner built and landed (aa75d837e, tests/growth/, cloud `growth` kind); open: the K151/K154/K158 fixes, each with its own row
-  refs: docs/dev/lanes/growsurv_report.md ("Suggested runner shape"); docs/dev/lanes/growsurv_evidence/; known_issues K147-K152; [LINT-FRAME]; [LM-SPINE-DEPTH]; docs/spec/limits.md §3.10
-  The owner: "These are stack based crashes. I suggest a new test category that looks at extreme growth directions like depth and length and looks for crashes. There might not be oracles for correctness. We are looking for graceful refusals instead of crashes. An examination of recursive and looped behavior at various stages of compilation would give candidates".
-  RULE (Frank 2026-11-20, his words): "all tests should hit a limit and refuse to compile (or crash). This is like the mech forced fail tests. If a test does not fail to compile, that is a failed test like mech failing to see the error". So each cell names the LIMIT it must hit and is sized past it; PASS = a clean refusal by that limit; FAIL = it compiles (the cell never reached its limit) or crashes, times out or runs away. A cell with no limit to hit (K150, K151) stays red until its fix adds one.
-  RULE addendum (Frank 2026-11-20): "a timeout should be considered the same as a crash": a cell that times out is a FINDING, filed and fixed like a crash; never retried longer, never read as slow infrastructure.
-  RULING growth-memcap (Frank 2026-11-20, his words): "yes. The point is to induce instability and make sure the exit is graceful." The runner also runs every cell under a LADDER of low memory caps (several caps, since the failing point moves with build and allocator); PASS = any clean refusal (the named limit or out-of-memory); FAIL = crash, abort, hang or timeout. The named-limit rule above still binds the uncapped column.
-  RULING growth-stackcap (Frank 2026-11-20): "no but note as future direction". FUTURE DIRECTION: a ladder of threads smaller than the stack budget; today limits.md §3.10¶4 promises an overflow, not a refusal, below the budget, so every such cell fails by design until that promise changes.
-  DIRECTION library-vs-process (Frank 2026-11-20, his words): "Also, library vs process. I want to see if a series of tests run in a single process using the library crashes. That will test if it cleans up". The runner gains a LIBRARY mode: one process calls pcrec_compile on the whole cell series (refusals and memory-cap failures included) and must not crash, must leave no leak (LeakSanitizer) and must still compile a control pattern correctly at the end; the CLI-per-cell mode stays.
 - [ENG-TDFA] STATE:started — tagged DFA: carry match-position tags in DFA states
   filed: 2026-10-09 Frank
   status (2026-12-16): U3 LANDED 9d3f6fb0b (the group_offsets fact, dark, no emitted byte moved; r240 READY WITH LISTED FIXES, fixes by lane tdfau3fix; u3tri's wide-class arm fix; make test on the merge green, job 100-main-u3land-test)
@@ -771,7 +584,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [GROWTH-AXES] STATE:not-started — the per-doubling report stops below the limit n and lacks several growth families
   filed: 2026-11-23 grow9fix, from review r89 TIER-4 (design half; the doc half is landed)
   status (2026-11-23): filed; nothing built. Axes double 500 up to the largest point under the limit n, so 65535/131069 are never points; five red-capped axes stop at 4000 where every point is under 0.25 s CPU and can never REPORT. Absent: memory cells, depth_families depths, cnt01/lazy/opt quantifiers, second/sole rows
-  trigger: the first growth bug found outside the measured axes (the K160 class lives in alternation width), or the next [GROWTH-SWEEP] axis review
+  trigger: the first growth bug found outside the measured axes (the K160 class lives in alternation width), or the next growth-runner (tests/growth) axis review
   refs: tests/growth/run_growth.py doubling_axes; known_issues K160, K161, K162; [GROWTH-SWEEP]; add the limit n as the last point (a non-doubling step, ratio normalised by log2 of the size ratio)
 - [K160-ALTNF-CUBIC] STATE:not-started — pcrec_altnf's class fold is about cubic in single-char alternatives; budget never binds
   filed: 2026-11-22 lane k159r81, from review r81 COMPLEXITY-2
@@ -1237,13 +1050,81 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/lanes/vedge_report.md; decisions D77 D137 D153; known_issues K81
   [OPT-VEDGE] (relax precondition (3), truncate the refused reverse head) fixed the run time but the size half needs a second mechanism. A state reached ONLY as an END view target is never stepped from, so its transitions and any family reachable only through them are dead weight. The vedge prototype (reachability walk over transitions and EOL links, clear transitions on END-only targets, merge those targets by accept signature) measured `cls-upto-4096\z` byte 476,963 -> 25,733 B and warned bench artifacts 143 -> 138 (the O-12 pair, `cls-upto-2048\z` utf8, `pw-8-64\z`/`prp-n\z` utf8 retire), but FOUR warned artifacts GREW (`unp-p-lc\z`/`prp-l\z` utf8 492,977 -> 783,246 etc.; undiagnosed, a size-cap-ladder rung choosing differently is the suspect) and it moves 35 corpus artifacts. Shape: its own deny bit, placed before `pcrec_minimize_dfa` so minimization does the merge.
   TRIGGER: the growth diagnosis. Round-3 overlap: shares the view-edge site with K81 (3b-8), so file/diagnose before K81 is designed.
+- [LANDWALK-ALLACC] STATE:not-started — walk OUTPUT = every accepting start ascending per hit (r1 U1)
+  filed: 2026-10-29 lane p1dsg2
+  status (2026-10-29): filed from review r1's general form; not designed
+  trigger: stage 2 ([LANDWALK-VM]) opens, or a bench cell in the `branches` row (ipv6, altwide/sfx-*) is a measured mover
+  refs: docs/dev/reviews/2026-10-29-r1-landwalk.md; decisions D151; [LANDWALK] (closed parent, plan_completed.md)
+  Exact without UNIQUE or G4 (every start the shipped loop could try for a hit is tried, in order), so `excl-cand` and `excl-lower` merge on the VM, and D151 add. 6's multi-branch admission (one common L, per-branch starts) falls out of one reverse machine over the alternation.
+- [LANDWALK-WINDOW] STATE:not-started — walk SEED = the kit's window stream, not only a req literal (r1 U2)
+  filed: 2026-10-29 lane p1dsg2
+  status (2026-10-29): filed from review r1's general form; stage 1 already asks the hits as ONE window request (rev 1 D8)
+  trigger: the kit's window request (R-21) delivers a candidate stream pcrec can read
+  refs: docs/dev/reviews/2026-10-29-r1-landwalk.md; decisions D157 D161; [LANDWALK] (closed parent, plan_completed.md)
+  The landmark becomes any kit window; pcrec states the facts, the kit chooses the method (D157).
+- [LANDWALK-FOLD] STATE:not-started — fold the constant-width start rows into the walk as constant walks (r1 U4, C5)
+  filed: 2026-10-29 lane p1dsg2
+  status (2026-10-29): filed; the rows stay in stage 1 and the landmark walk declines where they are selected
+  trigger: the [LANDWALK-CARD] intercept at width k within noise of `offset-set`'s / `end-minus-width`'s per-hit cost
+  refs: docs/dev/lanes/p1dsg2_report.md; decisions D161; [LANDWALK] (closed parent, plan_completed.md)
+  Candidates (D161 add. 17: specialised methods that replace the reverse walk): NEXT `run-pinned[-bounded]`, `offset-set[-bounded]`, the req-handoff rows; RECOVER `pinned`, `end-minus-width`, `landing`. Each fold deletes a special case (the benefit) and must be answer-identical.
+- [LANDWALK-FWD] STATE:not-started — a landmark-seeded FORWARD machine over L.S replacing the anchored verify (r1 U5)
+  filed: 2026-10-29 lane p1dsg2
+  status (2026-10-29): filed from review r1's general form; not designed
+  trigger: the [LANDWALK-CARD] hit arm shows the verify, not the walk, dominating the per-hit cost
+  refs: docs/dev/reviews/2026-10-29-r1-landwalk.md; [LANDWALK] (closed parent, plan_completed.md)
+  Lane evidence so far: the hit arm costs about 55 cycles more per hit than the miss arm (xo_fit.txt), against 40 + 7/byte for the walk; not yet a domination.
+- [LANDWALK-VM] STATE:not-started — stage 2: the VM hat (dup-param x1.33-1.45 per line, off-bench)
+  filed: 2026-10-29 lane p1dsg2
+  status (2026-10-29): designed to stage-1 depth only; open items below
+  trigger: locate_finish L3 landed AND a bench query-string cell exists for dup-param (r1 C2: acc-main is not a bench subject)
+  refs: docs/dev/lanes/p1dsg2_report.md; docs/design/locate_finish.md; [GIVEUP-DIFF]; [LANDWALK] (closed parent, plan_completed.md)
+  Open at its design: (r1 D6) place the VM hat as NEXT/FIRST rows, not LOCATE, which may remove the L3 dependency; (r1 D5) the VM-route stamp ruling (RX_VM_START_SCAN is NEXT's; RX_DFA_SCAN on a VM artifact means the hybrid's DFA); (r1 SIM-6) `excl-lower`'s own per-call price; the A1 witnesses (unique_rule.py) as its answer net.
+  Rev 2 adds (r5): the net gains `((?:xy)?ab)=\1` on "xyab=aba" (UNIQUE's reach is one or more steps, SOUND-1) and keeps the hybrid witness `(?![a-z]*b)[a-z]+@x` (an erased prefilter body still declines); UNIQUE is decided on ML before the scan-edge pass (SOUND-3); `lmwalk_forms[]` (per-hit, lower-once, bot) is this stage's table (SLOT-11).
+  K136 (the default VM gives up with PCREC_ERR_FRAMES on dup-param-detect over the bench query-string subjects) is not closed by this row: the landmark walk is a speed mechanism and would not lift the frame cap.
+- [LANDWALK-EDGEPRICE] STATE:not-started — p48's priced one-state relaxation on the walk's loops, as its own follow-up (r1 D11)
+  filed: 2026-10-29 lane p1dsg2
+  status (2026-10-29): split out of stage 1 by review r1. Stage 1's measurement (p1build_report.md "Speed"): on 5b/acc-main the walk's edge (form `bitmap`) COSTS 1.9% instructions (79.57M with it, 78.06M under -fno-scan-edge), where the p1dsg twin's plain edge saved 2.4%
+  trigger: (stage 1 landed dc6a40dfb) a card of its own shows the relaxation pays on the walk's loops
+  refs: docs/dev/lanes/p48_report.md; docs/dev/lanes/p1dsg2_report.md; [LANDWALK] (closed parent, plan_completed.md)
+  p48's SCAN_SITE_ROWS row 4 (split-exit, priced by k* about 2.3 B); D161 add. 17 makes edges the optimization inside the walk, and this row is that optimization's priced form.
+- [LANDWALK-PRES] STATE:not-started — the walk's `dominated` PRESENCE drops a required-run pre-check that is cheaper on a no-match subject
+  filed: 2026-10-29 lane p1build
+  status (2026-10-29): measured, not designed: `[a-z]+@x` on acc-small (830 `@`, no `@x`, no match): the walk 556K instructions against main's run pre-check 425K (x0.77); 5b is not affected (its required run is the landmark byte)
+  trigger: a bench or corpus cell where the walk's no-match subjects carry the landmark often and the required run rarely (the run longer or rarer than the landmark)
+  refs: docs/dev/lanes/p1build_report.md; docs/dev/lanes/p1build_evidence/speed_instr_2026-10-29.txt; docs/spec/match_api.md §6.3.4 (`dominated`); [LANDWALK] (closed parent, plan_completed.md)
+  The walk answers presence itself, so PRESENCE declines the whole-window pre-check (`dominated`), but the pre-check's run can be rarer than the walk's landmark; a priced PRESENCE rule (keep the pre-check where its run's prior is rarer than L's by the walk's per-hit cost) is the candidate, an admission change on PRESENCE, not on the walk.
+  Generated-code reading (manager, 2026-11-01, emitted C of `[a-z]+@x` on both builds): main's run pre-check is memchr('@') + memcmp("@x",2) per hit, so it ALSO visits all 830 `@`s, at 2 bytes each. P1's walk, per `@`, first REWINDS over the whole preceding [a-z] run (reverse DFA), then re-scans it FORWARD with the verify DFA, and meets the non-`x` byte LAST. LEADING CANDIDATE FIX (no pricing, not the PRESENCE slot): before the rewind, test the bytes the pattern requires right after the landmark (here `x` at L+1, the same test main's pre-check does); a failed test costs one compare and moves to the next landmark. The `whole` = always/by-scan PRESENCE fix (p1prep) stays the alternative.
+- [RUN-POS-SET-REST] STATE:not-started — required runs: the 2a census, 3m mixed-width affixes, the post-S2 measurement set
+  filed: 2026-12-21 lane rowclose, split from [RUN-POS-SET]
+  status (2026-12-21): none of the three is started
+  next: 2a census first (scope: every encoding, classes of 3-128 members and alternation unions), then 3m
+  refs: docs/design/plan_row_bodies/RUN-POS-SET.md; docs/design/alt_normal_form.md; docs/design/run_pos_set_stage3_readiness.md; [RUN-POS-SET] (closed parent, plan_completed.md)
+  Post-S2 set (Frank 2026-11-13: "Once this framework is in there are a bunch of items that can be measured"): first item = inline rarest-byte find + in-place neighbour check vs main vs S2 on IPv4, dot-heavy and number-dense texts (memfn/docs/ideas.md 2026-11-13).
+- [REQRUN-TRIGGERS] STATE:not-started — required run: two triggered notes (all-empty alternation cut, long-run handoff cost)
+  filed: 2026-12-21 lane rowclose, split from [REQ-EMPTYCAT]
+  status (2026-12-21): neither trigger has been measured
+  trigger: a corpus count of all-empty alternations with a run mover; or a bench cell with a run of >= 16 positions whose time rose at R1
+  refs: [REQ-EMPTYCAT] (closed parent, plan_completed.md: the notes in full, and the K50 rate-tie ruling); docs/spec/facts_listing.md
+  (1) `a(?:\b|$)b`: an alternation whose every branch consumes nothing still cuts the run. (2) A long required run's handoff can displace a cheaper memchr scan; the fix is pricing the handoff against the scan it displaces, not a run-walk special case.
 
 ## Backlog
+- [SWEEP-SELFTEST-PAR] STATE:not-started — run emit_sweep.py.test's composition sweeps in parallel; it passes its 600 s bound
+  filed: 2026-12-21 manager, from the first complete `make testscripts` run (the script Makefile had no rule for topic-named tests)
+  status (2026-12-21): not finished at 600 s (in the -j4 run) nor at 900 s alone on a box with other lanes; 21 PASS, 0 failures up to there; about 1.4 cores used of 16 (20 min user in 15 min)
+  next: small sonnet lane: one output dir and log per sweep, a pool over the arms and plants, the serial run as the control; keep every arm and plant
+  refs: scripts/tests/emit_sweep.py.test (csweep); D48
 - [ARCH-VOCAB-ROWTOKEN] STATE:not-started — arch-vocabulary detector has no rule for a mech row's family/REACH token
   filed: 2026-12-20 main admin (lane sabfile)
   status (2026-12-20): not started. tests/memfn/arch_blind_check.py scans mech-row prose; a row's declared SAB_FAMILY / SAB_REACH token is a required literal but the detector has no rule for it, so each new row needs an allowlist row: 26 rows added to tests/memfn/c4_allowlist.tsv in 14 days, 23 of them for that one cause.
   trigger: fired; first step = a declared-token rule in arch_blind_check.py (class exemption by the row's own SAB_FAMILY/SAB_REACH field, not per-row allowlist), then retire the per-row allowlist entries it covers
   refs: tests/memfn/c4_allowlist.tsv; tests/memfn/arch_blind_check.py (FILE-LEVEL EXEMPTIONS)
+- [SUMLINT-ADDENDA] STATE:not-started — summary lint: compare every census row an `add. k` cite can mean
+  filed: 2026-12-21 manager (r267 CHECKS-3)
+  status (2026-12-21): filed; `add. k` reads only census id D<n>.a<k>, so a change in a twin, `#` or sub-addendum row is not reported
+  next: in scripts/summary_lint.py `Tree.addendum`, compare every doc_census row whose id (`a<k>`, `a<k>#*`, `a<k>.*`) or written label matches k
+  refs: docs/dev/reviews/2026-12-21-r267-adm1221.md
+  Not a regression (the replaced regex stopped at the next opener too). Cases seen: D162.a4/a5 both labelled "addendum 4"; D168 add. 3 misses its two "addendum 3 note" blocks; D147.a8.1..3, D155.a4.1, D166.a1.1, D123.a3a by id list.
 - [LEVER-RULE-CLOSED] STATE:not-started — the test lever rule holds by construction, not by inspection (r245 F19)
   filed: 2026-12-16 manager ([FLAG-DEMOTE] landing, review r245 F19 PLAN, flagfix3 residual)
   status (2026-12-16): not started. The rule is re-implemented in 5 places; 13 scripts still prefer an inherited PCREC_HARNESS (safe today: the mech matrix sets PCREC and PCREC_HARNESS together); 3 sites turn rc != 0 into a skip
@@ -1343,13 +1224,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-01): unscheduled; waits for the first optimizer rewrite that changes the built machine and needs a machine-checked proof
   next: when that rewrite is designed, design the priority-aware construction (witness: `a|ab` vs `ab|a` on `ab` reports 0-1 vs 0-2, so it must say NOT equivalent)
   refs: D196 add. 2; docs/design/checkers/checkers_arch.md (compare-means); [CHECKERS]
-- [DFA-WIDE-STATES] STATE:not-started — table DFAs above 32,000 states: a wider state number, its speed cost and the cache cliff
-  filed: 2026-12-01 Frank, UNSCHEDULED: "We might need to be able to support more than 32000 states. Do we currently allow one to specify higher and widen the state int type? Also, I'd be curious what the speed penalty is for such an engine and when the cpu cache drop off might occur as well as remedies (eg organizing state tables around common paths for cache)"
-  status (2026-12-01): unscheduled. Today PCREC_MAX_DFA_STATES_TABLE (32000) is NOT raisable: the emitted cell is a 16-bit short (src/core/limits.def); the goto engine's 10000 and the NFA cap are raisable by flag. Nothing measured on speed or the cache cliff.
-  next: when scheduled, a measurement lane first: ns/B vs table bytes (states x classes x cell width) on this box's L1/L2/L3 sizes; then the options (32-bit cell above 32000, a cell width chosen per artifact, hot-path state ordering, row dedupe)
-  refs: src/core/limits.def PCREC_MAX_DFA_STATES_TABLE; src/gen/emit_dfa.c; [DFA-MIN-FAST]; [CHECKERS] (lookaround products meet the cap); vm-fallback-regex-text (owner confirm 2026-12-01); owner 2026-12-12 (opinion: "we might need >16k states for complex patterns"): predicate-generated patterns (E-JSONL k-fold &, docs/dev/pred/graph_form_findings.md §6) and [ENG-TDFA] tag splits are the likely trigger; he clarified: "Meaning 32bit state" (a 32-bit state number; manager's lean: per machine, 16-bit kept below the ceiling); owner: wide states "should be considered among different options. The multi machines in parallel is precisely the pre compiled secret weapons were optimized for" (i.e. the building block lockstep-or-lazy, docs/dev/pred/building_blocks.md, main's); lane fixcap R7 counts the predicate population against both ceilings
-  NOTE (owner 2026-12-12, no action now): table cache layout. First pass over a table DFA misses on every new line; hits come only when later steps land near earlier ones (his framing: HP Dynamo/DynamoRIO, code laid out in executed order beat native). Manager's candidates (hand-reasoned, unmeasured): number states in TRACE order (structure: start state's likeliest exits first; or a training sample, gcc-PGO style) so a walk's rows share 64-byte lines (4 classes = 8-byte rows = 8 states per line); a hot/cold split of the state range (same permutation as the scan-edge sentinel renumbering); 8-bit cells under 256 states; default-plus-exceptions row compression. Matters only for large machines (capture census cells: median 16, p90 104, p99 1,803). First instrument when scheduled: distinct 64-byte lines touched per match from a state trace (deterministic, no timing window).
-  OBSERVATIONS (owner 2026-12-12, "No solutions there. Just observations"): (1) a known byte subrange (e.g. all bytes < 128) could drop or high-bit-test the rest, shrinking table data; (2) premultiplied cells are arbitrary offsets, so rows can sit anywhere ("jump around like a mad man"). Manager's links (hand-reasoned): (1) the byte-class table already compresses columns, so the gain is fewer classes and, under UTF-8, far fewer multibyte states; the knowledge could come from a caller option or a cheap vector high-bit pre-scan dispatching to an ASCII-only twin machine; (2) offset freedom is what makes trace-order layout, hot/cold placement and identical-row sharing free of renumbering, apart from the sentinel range the scan-edge test needs.
+- [DFA-TABLE-DIAL] STATE:not-started — very large DFA tables only at the high-speed end of `--tune`, weighed against the cache
+  filed: 2026-12-21 owner, an OBSERVATION while discussing `span-size-limit`, verbatim: "\p{L}+ this is a strange case. this should be an exception that only becomes a dfa cell on the highest speed dial. even then, if it busts the cache its debateable. i wouldn't base any sizing on this one"
+  status (2026-12-21): not started. Today `\p{L}+` under `-e utf8` is a DFA of 260,585 bytes at `--tune` size, balanced and speed alike (the dial does not choose the engine); `--engine=vm` gives 10,759 bytes (main build, `size` of the object file). Speed of the two not measured here
+  trigger: the next change to engine selection, or a bench cell where such a table loses; D212 add. 1's hold applies (a new speed choice)
+  refs: [DFA-WIDE-STATES]; docs/spec/tuning.md §5.4; docs/dev/reviews/2026-12-21-r266-u7span.md F11
+  First step when opened: a census first: which corpus and bench patterns have a final table over the first-level cache (32 KB) and over the second (1 MB per core on the dev box), and what the VM or the hybrid costs on them; then a rule on the FINAL table's bytes, not on the construction cell count
 - [W7-SITE-TALLY] STATE:not-started — W7's stride-4 scope window has no distinct-failure-site count (period-4 aliasing)
   filed: 2026-11-25 manager (review r104 CHECKS-7, lane arenafix)
   status (2026-11-25): filed; SUSPECTED only: stride 4 on scope-window points could alias a period-4 allocation pattern, and nothing counts the distinct failure sites the strided run reaches
@@ -1383,7 +1263,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [STACKDRIVER-ENC] STATE:not-started — test-stackdepth cannot measure `-e utf8` (no encoding argument in its driver)
   filed: 2026-11-21 manager (review r67 k152 F9)
   status (2026-11-21): tests/thread/compile_stack_driver.c sets features and engine only, so no DEPTH_FAMILIES row reaches island or wide-class builds; the utf8 class nest `([e-u]bc|[e-u]bd(...abe)*)*d` was 440,560 B at BASE and is 64 B over the stated 319,504 B worst
-  trigger: [GROWTH-SWEEP]'s runner build, or the next utf8 depth finding: one ENCODING argument to the driver and one utf8 row (a test-harness edit, not a product change)
+  trigger: FIRED: the growth runner is built (aa75d837e); or the next utf8 depth finding: one ENCODING argument to the driver and one utf8 row (a test-harness edit, not a product change)
   refs: docs/dev/reviews/2026-11-21-r67-k152.md (F9); [GROWTH-SWEEP]; [K152-NFA-DEPTH]; tests/thread/run_compile_stack.sh
 - [SKIP-VISIBLE] STATE:not-started — sections that SKIP loudly (PC-3, test-spec) give a green make test with nothing decided
   filed: 2026-11-21 manager (review r70 RATCHET-3), written by lane specfix2
@@ -1740,7 +1620,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [KIND-FACT-GK] STATE:not-started — the kinds mask as ONE declared pass; \G, \K, any call, crosses-attempts join it
   filed: 2026-10-30 Frank (manager wrote the row); widened same day on his word
   status (2026-10-30): filed; pcrec_pattern_kinds runs 8 walks for 8 bits, and 5 more whole-pattern questions walk the tree themselves
-  trigger: after [LANDWALK] (P1) lands, so the P1 branch does not widen
+  trigger: FIRED: [LANDWALK] stage 1 (P1) landed dc6a40dfb; the row may be taken
   refs: src/facts/facts.h PF_KIND_ROWS; src/facts/kinds.c; src/opt/atomic.c (six pcrec_has_* walkers); src/gen/lmwalk.c lm_has_kind; src/facts/widths.c rw_find_k; src/facts/endwin.c ew_see_gstart, em_see_call; src/opt/derive.c xa_visit; docs/dev/lanes/p1kind_report.md; [PATFACTS]
   Frank 2026-10-30: "lm_has_kind & pcrec_ast_visit sound like patfacts"; widen, "and set up to be easy to add future predicates". ONE pcrec_ast_visit pass over a DECLARED row table (PF_KIND_ROWS grows a per-node test column: a kind, or a predicate on the node such as LINKED_CALL's link != CALL_SPLICE and CROSSES_ATTEMPTS' RF_CROSSES_ATTEMPTS). Adding a fact = adding ONE row (bit, name, test); no walker, no switch, no reader plumbing (the name table and enum already generate from the rows).
   New rows: GSTART, KRESET (lm_has_kind, rw_find_k, ew_see_gstart read the mask), CALL (em_see_call), CROSSES_ATTEMPTS (pcrec_ast_crosses_attempts). Whole-pattern callers of the six atomic.c walkers read the mask (e.g. atomic.c:544); SUBTREE callers (e.g. callout.c:309 live_capture on a look body) keep a per-subtree predicate. LIVE_CAPTURE/COLLAPSIBLE_REP stay walkers if a per-node test cannot express them (say which). The delete list is the benefit (simplification).
@@ -2749,6 +2629,114 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-09): filed; `__find` (5 spellings), compound parts `<p>__<role>_search` (3) and the VM `_run` stems are static (no PLT) and owe the twin rule nothing; today each spells its own name
   trigger: the first rename of a part or `__find`, or the first part entry with an internal caller (today refused by entries.c's `pcrec_is_part` guard); then one accessor beside `pcrec_entry_call_name`/`pcrec_entry_exported_name`
   refs: docs/dev/reviews/2026-12-09-r204-u3bc.md; src/gen/entries.c
+- [SUBSET-WIDE] STATE:not-started — subset construction make_state grows n^1.7 on wide literal alternations
+  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+  status (2026-12-01): measured, not designed: witness 512 random words (?:w1|...) 0.66 s; 1024 words 1.7 s then refused
+  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
+  refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
+- [REFUSE-EARLY] STATE:not-started — refusals burn the whole build first; return in microseconds
+  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+  status (2026-12-01): measured, not designed: 4096-word alternation 11.4 s then refused; depth-6 count nest 1.9 s; .*a x4096 1.0 s
+  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
+  refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
+- [DFA-ATTEMPT-PLATEAU] STATE:not-started — auto's abandoned DFA attempt costs a flat ~0.28 s before the VM
+  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+  status (2026-12-01): measured, not designed: witnesses a{16384}b, ((a)|ab){16384}c (0.6 s with captures)
+  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
+  refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
+- [FACTS-POSMASS] STATE:not-started — pcrec_find_pos_mass/req_cube/software popcount superlinear on long literals
+  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+  status (2026-12-01): measured, not designed: a x4096 1.4 s (n^1.5); (?<=a{16384})x 0.75 s (46 us/char); witness a x2048 0.56 s
+  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
+  refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
+- [COVER-WALK-QUAD] STATE:not-started — cc_width/kn_walk in known.c quadratic on repeated .*a
+  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+  status (2026-12-01): measured, not designed: witnesses .*a x2048 2.1 s (p ~ 1.95), a*b x2048 1.4 s
+  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
+  refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
+- [CLASS-UTF8-FLOOR] STATE:not-started — utf8 property classes cost a 0.2 s compile floor
+  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+  status (2026-12-01): measured, not designed: [^\p{L}]{2,3} 0.2 s; 53 corpus classes rows 0.17-0.24 s; \p{L}{n} n^1.3
+  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
+  refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
+- [CENSUS-BENCH-ROOT] STATE:not-started — cls_identity.py BENCH_ROOT is the Mac path: the census skips bench here
+  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+  status (2026-12-01): measured, not designed: bench = 1,424 triples, 93 of the 184 slow rows; make the root per box (CLAUDE.md MANDATE paths)
+  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
+  refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
+- [REFINE-BY-PRIM] STATE:not-started — refine_by onto the shared partition primitive (min_fast.md B3)
+  filed: 2026-12-01 manager, ruling on review r128
+  status (2026-12-01): designed as min_fast.md B3; split off by r128's ruling: needs the dedupe of repeated sets ([^a]{0,31000} +26% without it) and the island fix
+  next: B1+B2 landed 8abd4fb73, so startable: its own design check (dedupe of repeated sets; isl_na readers; a sweep that sees island machines)
+  refs: docs/design/dfa_engine/min_fast.md (B3); docs/dev/reviews/2026-12-01-r128-minfast.md (COMPLEXITY-2, SOUNDNESS-1/-2, READINESS-5); [DFA-MIN-FAST] (closed parent, plan_completed.md)
+- [KSET-QUAD] STATE:not-started — kset.c's wdrain/wclose quadratic on counted word alternations
+  filed: 2026-12-01 manager, from lane minfast (found after the minimization prototype removed the larger cost)
+  status (2026-12-01): measured, not designed: (?:get|post|...){1,k} 7.25 s at k=2000; also non-merging (?:[^"]|\\")\{1,n\} (r128 COMPLEXITY-4)
+  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
+  refs: docs/dev/lanes/minfast_report.md; [DFA-MIN-FAST] (closed parent, plan_completed.md)
+- [VLB-PERR-PIN] STATE:not-started — a `perr` block pins no refusal shape or offset (rxt_format.md §1.5¶6)
+  filed: 2026-12-02 manager (review r146, spec gap 1 of lane vlbbuild's report; ruled PLAN)
+  status (2026-12-02): filed; today only `vlb2_gen.py` (outside `make test`) checks the shape and offset the d27 refusal cells promise in their `# tag` lines; the 7 DISPUTED cells of r146 are what that hid
+  next: design a `perr` form that pins the offset (and, where promised, a sentence substring), spec it in rxt_format.md §1.5¶6, then promote the vlb2_refuse.rxt tags
+  refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; docs/dev/lanes/vlbbuild_report.md (author finding 1); tests/lookaround/d27/vlb2_gen.py; [VLOOKBEHIND] (closed parent, plan_completed.md)
+- [VLB-WIDTH-EDGES] STATE:not-started — one `pcrec_width_edges` step for the width path's edges, spelled three times today
+  filed: 2026-12-02 manager (review r146 STRUCTURE-9, ruled PLAN)
+  status (2026-12-02): filed; `cg_wedges` (by the READS column), `lj_walk` and `lj_dupname` (by kind) agree because only A_BREF and A_CALL carry REFS/TARGET; the saturation shortcut's D1 rests on that agreement
+  trigger: the change that adds the next kind with a REFS or TARGET row (a conditional's group test, or [BRANCH-RESET]'s row 2) builds the one step in the same change
+  refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; src/opt/callgraph.c; src/parse/mod_lookaround.c; [VLOOKBEHIND] (closed parent, plan_completed.md)
+- [VLB-FOLLOWED-GENERAL] STATE:not-started — `cg_loop` as the general evaluator of per-group composed facts (followed columns)
+  filed: 2026-12-02 manager (review r146 STRUCTURE-4 + STRUCTURE-12, ruled PLAN; nothing to build now)
+  status (2026-12-02): filed; members: `cg_eligibility`'s `exp` and `vm_memo_region_costs` (O(n^3) ready-scans), possessify arm B's FIRST memo (UNMEASURED cap PCREC_MAX_POSS_REF_DEPTH 64), the followed column for lookbehind-free patterns
+  trigger: (b) the splice/cost loops ride K164's fix; (a) arm B becomes a followed column when one measured pattern hits the 64 cap (instrument F->depth); (c) the lookbehind-free followed column when a facts reader measurably loses to an unbounded backreference width (D77)
+  refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; K164; src/opt/callgraph.c (cg_loop); [VLOOKBEHIND] (closed parent, plan_completed.md)
+- [VLB-REFUSE-WHY] STATE:not-started — vlb_accept.py compares each `refuse:WHY` label with pcrec's sentence
+  filed: 2026-12-02 manager (review r146 PINS-3, ruled PLAN, small)
+  status (2026-12-02): filed; 74 of the 107 refusal cells pin only "exits 1"; all 57 sentences measured are right today; about 10 lines (a WHY -> sentence-substring table)
+  next: when the next lookbehind refusal row is added or re-ordered, or with [VLB-PERR-PIN]
+  refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; tests/lookaround/vlb_accept.py; [VLOOKBEHIND] (closed parent, plan_completed.md)
+- [LANDWALK-CARD] STATE:not-started — the walk's measurement card in time units (lwhit, lwcall), and its wlen sweep
+  filed: 2026-10-29 lane p1dsg2
+  status (2026-10-29): the card script is BUILT (tests/landwalk/card_lwalk.sh, lane p1build; smoke in make test-codegen); its first --timed run is queued (p1build-timing); no set row until [MEASURE-SET] M3. Earlier lane evidence (p1dsg2_evidence/xo_fit.txt): per hit about 40 + 7 cycles per walked byte (miss), 95 + 8 (hit)
+  trigger: FIRED: stage 1 landed dc6a40dfb; open: the --timed run and the set row ([MEASURE-SET] M3); r1 MEAS-3/MEAS-4/MEAS-8, S4
+  refs: docs/dev/lanes/p1dsg2_report.md; docs/design/measure_sets.md; docs/spec/measures.md; [LANDWALK] (closed parent, plan_completed.md)
+  pcrec card rows `lwhit` (dims wlen;arm, unit walkbytes, fitted a + b*wlen over wlen in {2,8,32} with a miss and a hit arm) and `lwcall` (the per-call fixed term on short calls, COST-4), timing only (measure_sets.md §7.4a), in measure/cards.tsv when [MEASURE-SET] M3 builds it. The rarity row reads the intercept as its per-hit constant; until a set carries it the constant is a labelled UNMEASURED default (D149).
+- [LANDWALK-CENSUS] STATE:not-started — compile cost and route/NEXT split over the admitted and declined corpus
+  filed: 2026-10-29 lane p1dsg2
+  status (2026-10-29): not run (over 50 compiles; the box was held by queue job 622 all day)
+  trigger: FIRED: stage 1 landed dc6a40dfb; run under scripts/boxlock; r1 COST-9 (C6)
+  refs: docs/dev/lanes/p1dsg2_report.md; docs/dev/lanes/p1dsg2_evidence/population2.py; [LANDWALK] (closed parent, plan_completed.md)
+  Per admission row: the route (RX_ENGINE), NEXT_cf (the counterfactual NEXT, rev 2; the census approximates it by P's width), the landmark the choice rule picks, and the compile-time cost of the NEXT_cf memo fill and of building the landmark machine and then declining, against the plain compile. Also counts the reach of unrolling a bounded repeat's first iteration at the cut (csv5's shape, r5 SOUND-4) before it is designed.
+- [SEL-WORLD] STATE:not-started — an explicit selection WORLD passed down cand_select/cand_read, not mutated Ctx state
+  filed: 2026-10-29 lane p1build (review 2026-10-29 r7 landwalk3, "Sibling of a family; general form and unlocks", PLAN)
+  status (2026-10-29): filed, not designed; three members today: the NEXT_cf memo's options copy, pcrec_cand_drop_anchored_shrinks's anchored_ok toggle, the facts hook's cx.opt swap
+  trigger: the next counterfactual reader (stage 2's VM walk, a second deep `under` read) or the next toggle site
+  refs: docs/dev/reviews/2026-10-29-r7-landwalk3.md; docs/dev/lanes/p1build_report.md; src/gen/emit_dfa.c (pcrec_cand_lmwalk_next_cf); [LANDWALK] (closed parent, plan_completed.md)
+  Reentrant and longjmp-safe, lets `under` propagate as the static walk assumes, and unifies the ladder's shrink test, the memo and the facts hook (forest-for-trees: the family's third member, so proposed, not built).
+- [SWEEP-HASH-PATTERNS] STATE:not-started — emit_sweep drops pattern lines starting with `#`: a population nobody counts
+  filed: 2026-12-21 lane rowclose, split from [REQ-EMPTYCAT] (lane identfix 2026-11-09)
+  status (2026-12-21): open: a real pattern `#` is in no identity sweep
+  next: at the next emit_sweep change: the writer escapes a leading `#`, and emit_sweep refuses a file whose skipped count differs
+  refs: scripts/emit_sweep.py; docs/dev/learnings.md §3; [REQ-EMPTYCAT] (closed parent, plan_completed.md)
+- [CLOUD-SKIP-VERDICT] STATE:not-started — cloud verdict names skipped rows and SIMD rows declare the CPU feature they need
+  filed: 2026-12-21 lane rowclose, unmet [CLOUD-SUITE] requirement 1
+  status (2026-12-21): the verdict gives a skip_lines count and cpu_flags per shard; no row name and no per-row declaration
+  next: list the SKIP lines in the verdict; declare the needed feature on SIMD-needing rows
+  refs: tests/ci/cloud_gather.sh; [CLOUD-SUITE] (closed parent, plan_completed.md)
+- [CLOUD-PRUNE] STATE:not-started — cloud/ branches are deleted after their run, without a hand step
+  filed: 2026-12-21 lane rowclose, unmet [CLOUD-SUITE] requirement 4
+  status (2026-12-21): --prune is manual and was found to time out (pre-push check per deleted branch); 548 cloud/ branches on origin today
+  next: make --prune delete without the per-branch hook run, and call it from the watcher path
+  refs: scripts/cloudrun; scripts/hooks/pre-push; [CLOUD-SUITE] (closed parent, plan_completed.md)
+- [CLOUD-SUITE-BUDGET] STATE:not-started — the cloud full suite stays within 20 runners by default, override to 40
+  filed: 2026-12-21 lane rowclose, unmet [CLOUD-SUITE] requirement 10
+  status (2026-12-21): each kind has its own max_parallel and --suite dispatches all (test, axes, ubsan, asan 20 each, mech 30); no override
+  next: a suite-wide budget in the kinds table or cloudrun, with a per-run override
+  refs: tests/ci/cloud_kinds.tsv; scripts/cloudrun; [CLOUD-SUITE] (closed parent, plan_completed.md)
+- [CLOUD-WALL] STATE:not-started — cloud make test is ~20 min against the ~10 min casual target
+  filed: 2026-12-21 lane rowclose, unmet [CLOUD-SUITE] requirement 9
+  status (2026-12-21): plan says 1216 s: floor sections test-memfn-g2 1146 s and test-corpus 683 s cannot be helped by more shards
+  next: split test-memfn-g2 (kit) and test-corpus into units
+  refs: tests/ci/cloud_test_shards.tsv (header); tests/ci/cloud_plan.py; [CLOUD-SUITE] (closed parent, plan_completed.md)
 
 ## Boonies
 - [KIT-DENY-CLASS] STATE:not-started — class the kit's 15 caller-facing `--memfn=no-*` deny rows under D195's caller-effect rule
