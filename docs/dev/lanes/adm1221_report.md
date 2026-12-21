@@ -49,4 +49,6 @@ Real gaps found and fixed in scripts/summary_lint.py:
 
 ## STATE AT HANDOFF
 
+OWED: none
+
 Complete. Rulings file empty at each read; no entry applied. Cloud verdict pending (arrives to main as CLOUD-DONE). Scratch under /var/tmp/pcrec-pcrec/scratch/adm1221/.
