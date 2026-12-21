@@ -309,11 +309,13 @@ char *pcrec_limits_tsv(void);   /* lib/pcrec.h; caller frees with free() */
 | `PCREC_MAX_VM_EMIT_CODE_BYTES` | 500,000 | 85 KB | bytes outside table initializers: the part gcc compiles as control flow |
 | `PCREC_MAX_EMIT_BYTES` | 1,000,000 | 170 KB | the whole artifact |
 
-<a id="s8-1-p2"></a>[8.1¶2] Both are checked after emission and before anything is written, so an over-limit compile produces a refusal and no file. They are emergency failsafes, not tuned thresholds: nothing in pcrec's corpus comes near either.
+<a id="s8-1-p2"></a>[8.1¶2] Both are checked after emission and before anything is written (¶5 names the two earlier refusals by the same limits), so an over-limit compile produces a refusal and no file. They are emergency failsafes, not tuned thresholds: nothing in pcrec's corpus comes near either.
 
 <a id="s8-1-p3"></a>[8.1¶3] Two limits exist because the size shipped and the cost gcc pays are different quantities. A data-table entry costs gcc about 0.9 µs, a computed-goto jump-table entry about 8.7 µs and a VM node about 5.4 ms, so a table-dominated artifact can be too large to ship yet cheap to compile (the total limit refuses it, the code limit does not), while a deeply nested bounded repeat can emit a modest size and cost gcc a minute (both refuse it when over). One limit would have to get one of those answers wrong.
 
 <a id="s8-1-p4"></a>[8.1¶4] Comments are excluded from the measure, so `-fcomments`/`-fno-comments` (`tuning.md` §2.24) cannot rescue or refuse a pattern.
+
+<a id="s8-1-p5"></a>[8.1¶5] A pattern far past a limit is refused before the work the limit bounds is done, so a refusal's memory follows the limit and not the pattern (§3.3.1¶1's promise, for these limits). Two refusals come early, and neither refuses a pattern the finished check would have accepted. (a) The pattern's own text: an artifact with an `rx_info` carries it (`match_api.md` §6, `.pattern`), so a pattern longer than either limit is refused before it is parsed, whatever else is wrong with it (`pattern too large: its own text is N bytes of emitted code (limit M), ...`). (b) The VM program: once the lines already certain to be emitted pass three times the code limit, the attempt stops, and its refusal gives a lower bound (`pattern too large: at least N bytes of emitted code (limit M), ...`); up to that point the figure is exact, as before. Both follow the raised value of `--max-emit-code-bytes` and `--max-emit-bytes`. The shipped artifact never depends on (b): when a later attempt of the same compile fits, the compile runs again with every attempt complete.
 
 <a id="s8-2"></a>
 ### 8.2 Size limits and the prefix

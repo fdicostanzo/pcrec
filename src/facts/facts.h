@@ -401,7 +401,7 @@ typedef enum { PF_GV_DEAD = 0, PF_GV_FIXED, PF_GV_TRACKED } PfGoValue;
  * boundaries are never fixed, so under that list no group could ever list
  * `lookaround`. The listing spells each as the name beside it. */
 #define PF_GO_REASON_ROWS(X)                                                  \
-    X(DELIVERED,   "read:delivered") /* a reached call's deliver_to slot */   \
+    X(DELIVERED,   "read:delivered") /* a reached call's deliver slot  */   \
     X(UNSET_PATH,  "unset-path")     /* alternation / optional repeat above */ \
     X(LOOKAROUND,  "lookaround")     /* inside an assertion body */           \
     X(REPEATED,    "repeated")       /* more than one live occurrence */      \

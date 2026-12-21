@@ -7554,7 +7554,7 @@ bool pcrec_has_linked_call(const Ast *a);
 bool pcrec_has_live_capture(const Ast *a);
 /* What one node contributes to the liveness walk above (fixcap_design.md
  * section 2.3): `GROUP` an `A_CAP` (live where reached); `DELIVERS` a
- * delivering call (its `deliver_to` slots are live); `PRUNE` an `A_REP{0,0}`
+ * delivering call (its `deliver` slots are live); `PRUNE` an `A_REP{0,0}`
  * (nothing below emits code); `BODY` descend `l`; `SPINE` an `A_CAT`/`A_ALT`
  * spine, every element; `NONE` a leaf or a capture-transparent call. The
  * per-node arms both walkers share (`pcrec_has_live_capture`, the

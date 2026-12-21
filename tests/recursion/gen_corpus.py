@@ -1992,7 +1992,7 @@ INLOOKAROUND = [
              note="THE CALLEE IS NOT IN A CYCLE AND STILL HAS NO WIDTH: `g` "
                   "is acyclic and calls `h`, which is recursive. Refused by "
                   "both, at the same offset (44). This is the cell that "
-                  "rules out `pcrec_callgraph_reaches(i, i)` as the maxw "
+                  "rules out `pcrec_callgraph_cyclic(i)` as the maxw "
                   "rule -- `g` is not in a cycle, so a cycle TEST answers "
                   "\"finite\" here, while the fixpoint's SATURATION "
                   "propagates the callee's UNBOUNDED into `g` for free. One "

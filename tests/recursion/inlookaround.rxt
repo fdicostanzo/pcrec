@@ -134,7 +134,7 @@ pattern ^(?:(?<g>a(?&h)?b)){0}(?:(?<h>(?&g))){0}aabb(?<=(?&g))$
 features recursion,lookaround,atomic-groups,named-groups
 perr
 
-# THE CALLEE IS NOT IN A CYCLE AND STILL HAS NO WIDTH: `g` is acyclic and calls `h`, which is recursive. Refused by both, at the same offset (44). This is the cell that rules out `pcrec_callgraph_reaches(i, i)` as the maxw rule -- `g` is not in a cycle, so a cycle TEST answers "finite" here, while the fixpoint's SATURATION propagates the callee's UNBOUNDED into `g` for free. One mechanism instead of two.
+# THE CALLEE IS NOT IN A CYCLE AND STILL HAS NO WIDTH: `g` is acyclic and calls `h`, which is recursive. Refused by both, at the same offset (44). This is the cell that rules out `pcrec_callgraph_cyclic(i)` as the maxw rule -- `g` is not in a cycle, so a cycle TEST answers "finite" here, while the fixpoint's SATURATION propagates the callee's UNBOUNDED into `g` for free. One mechanism instead of two.
 # libpcre2 ALSO refuses to compile this: pcre2_compile failed at offset 44: length of lookbehind assertion is not limited
 pattern ^(?:(?<h>a(?&h)?b)){0}(?:(?<g>(?&h)x)){0}abx(?<=(?&g))$
 features recursion,lookaround,atomic-groups,named-groups

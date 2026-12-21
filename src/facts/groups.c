@@ -4,7 +4,7 @@
  * `group_offsets`, E1 core, `facts.def`).
  *
  * THE VALUE, per group, is section 2.1's first-match table (`go_rows` below):
- * `tracked (read: delivered)` for a reached delivering call's `deliver_to`
+ * `tracked (read: delivered)` for a reached delivering call's `deliver->to`
  * slot; `dead` where no live occurrence exists; `tracked (<reason>)` for the
  * first reason met; else `fixed`, both boundaries at a consumed anchor
  * (`S+k` from the match start, `E-k` from the match end; section 2.1a). The
@@ -14,14 +14,14 @@
  * ONE WALK, THE LIVENESS WALK'S (section 2.3, r230 F2). Every node is first
  * asked `pcrec_live_arm` (src/opt/atomic.c), the per-node arms
  * `pcrec_has_live_capture` walks: `GROUP` records an occurrence, `DELIVERS`
- * adds the call's `deliver_to` slots to the delivered set D, `PRUNE` (an
+ * adds the call's `deliver->to` slots to the delivered set D, `PRUNE` (an
  * `A_REP{0,0}`) turns the rest of the subtree into a SCAN that records no
  * occurrence and no delivery; and WHETHER AND WHERE the walk descends is
  * the arm's answer too, the kind being read only for offset arithmetic and
  * a leaf's reasons (`go_visit`; r240 F4). So "some group is not dead" is
  * that predicate's whole-tree answer by construction, and the kind mask's
  * `live_capture` bit is derived from this record (`pcrec_group_offsets_live`;
- * src/facts/kinds.c). A delivering call reached with no `deliver_to` slot,
+ * src/facts/kinds.c). A delivering call reached with no `deliver->to` slot,
  * the one shape on which the two could differ, is refused by the composer
  * before E1; here it is an internal-error refusal, never a silent `dead`.
  *

@@ -1261,8 +1261,9 @@ static bool fit_lmwalk_applies(const FitSel *s)
  * produces. The retry ORs that deny in, so the row never re-applies. */
 static bool fit_islands_applies(const FitSel *s)
 {
-    /* K151: an attempt stopped early never stamped its islands, so the row is
-     * asked as if it had some; the retry without them can only be smaller. */
+    /* K151: an attempt stopped early never stamped its islands, and they are
+     * IN the program that was too large, so the row is asked as if it had
+     * some: at worst one more attempt, itself stopped early. */
     if (s->cx->size_floor_refused)
         return !pcrec_xset_has(s->xdeny, PCREC_XKEY(ALT_ISLAND));
     return s->cx->job && s->cx->job->vm_islands;
@@ -1349,8 +1350,9 @@ static bool fit_premul_applies(const FitSel *s)
  * drop refused, and a later VM-only attempt is no hybrid. */
 static bool fit_handoff_applies(const FitSel *s)
 {
-    /* K151: as `fit_islands_applies`, for the rows an early stop never wrote. */
-    if (s->cx->size_floor_refused) return !s->cx->req_handoff_dropped;
+    /* K151: after an early stop this reads false (the rows were not reached),
+     * and rightly: they lie outside the VM program, so dropping them cannot
+     * bring that program under its bound. */
     return s->cx->job && s->cx->job->req_handoff_vm;
 }
 

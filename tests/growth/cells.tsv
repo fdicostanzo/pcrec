@@ -39,7 +39,12 @@
 #     against 500,000); K156 closed as not a defect, the caps-lifted variants dropped (review r74 VERDICT-1).
 #   count limits (bisected 2026-11-21, one unit past = refused): cnt `(?:ab){2,5}` x 9362 / 9363 (NFA states, raise 1);
 #     cnt_nest 10 / 11 nested `(?:...){2,3}` (NFA states, raise 1); calls 14 / 15 chained subroutine calls (emitted code cap, raise 0, with main;
-#     16 and up are refused by the same cap).
+#     16 and up are refused by the same cap); calls_ring 22 / 23, the same chain closed into ONE cycle (same cap, 2026-12-21).
+#   Two far-past refusals fire EARLY (limits.md 3.3.1): calls_past / calls_ring_past from the program's lower bound (K151), and
+#     alt_past from the pattern's own text, which is past the cap by itself (K154). Neither early point has a pair of its own:
+#     both are the emitted-code limit, and a pattern just before either is already refused by it at the end of the work.
+#     The far-past cells of the COUNT limits (lit_past, ncgrp_past, cap_past) therefore run at raise 1: at the shipped caps the
+#     emitted-code limit now answers first.
 z_b	spine	x	\b	-	-	-	y	131067	budget	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	spine/z_b	-
 z_b_past	spine	x	\b	-	-	-	y	131068	budget	1	stability	refuse:NFA exceeds	PCREC_MAX_NFA_STATES	spine/z_b	-
 z_look	spine	-	(?=a)	-	-	-	a	131068	budget	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	spine/z_look	-
@@ -88,14 +93,15 @@ lm_cls	memory	-	[ab]	-	-	-	-	7743	main	0	limit	compile	PCREC_MAX_VM_EMIT_CODE_BY
 lm_cls_past	memory	-	[ab]	-	-	-	-	7744,8000	main	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	memory/lm_cls	-
 lm_alt2	memory	-	(?:a|b)(?:c|d)	-	-	-	-	5474	main	0	limit	compile	PCREC_MAX_VM_EMIT_CODE_BYTES	memory/lm_alt2	-
 lm_alt2_past	memory	-	(?:a|b)(?:c|d)	-	-	-	-	5475,8000	main	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	memory/lm_alt2	-
-lit_past	memory	-	a	-	-	-	-	1000000	main	0	stability	refuse:NFA exceeds	PCREC_MAX_NFA_STATES	spine/lit	-
-ncgrp_past	memory	-	(?:a|b)	-	-	-	-	300000	main	0	stability	refuse:NFA exceeds	PCREC_MAX_NFA_STATES	spine/cat_ncgrp	-
-cap_past	memory	-	(a)	-	-	-	-	100000	main	0	stability	refuse:VM exceeds	PCREC_MAX_VM_NODES	spine/cat_grp	-
-alt_past	memory	-	{i}x	|	-	-	-	500000	main	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	spine/alt_lit	-
+lit_past	memory	-	a	-	-	-	-	1000000	main	1	stability	refuse:NFA exceeds	PCREC_MAX_NFA_STATES	spine/lit	-
+ncgrp_past	memory	-	(?:a|b)	-	-	-	-	300000	main	1	stability	refuse:NFA exceeds	PCREC_MAX_NFA_STATES	spine/cat_ncgrp	-
+cap_past	memory	-	(a)	-	-	-	-	100000	main	1	stability	refuse:VM exceeds	PCREC_MAX_VM_NODES	spine/cat_grp	-
+alt_past	memory	-	{i}x	|	-	-	-	500000,1000000	main	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	spine/alt_lit	-
 cnt	spine	-	(?:ab){2,5}	-	-	-	-	9362	budget	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	spine/cnt	-
 cnt_past	spine	-	(?:ab){2,5}	-	-	-	-	9363,16384,100000	budget	1	stability	refuse:NFA exceeds	PCREC_MAX_NFA_STATES	spine/cnt	-
 cnt_nest	memory	-	(?:	-	a	){2,3}	-	10	main	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_NFA_STATES	memory/cnt_nest	-
 cnt_nest_past	memory	-	(?:	-	a	){2,3}	-	11,60	main	1	stability	refuse:NFA exceeds	PCREC_MAX_NFA_STATES	memory/cnt_nest	-
 calls	memory	-	(?<g{i}>a(?&g{j})?)	-	-	-	(?<g{n}>b)	14	main	0	limit	compile	PCREC_MAX_VM_EMIT_CODE_BYTES	memory/calls	-
-calls_past	memory	-	(?<g{i}>a(?&g{j})?)	-	-	-	(?<g{n}>b)	15,20,80,160	main	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	memory/calls	-
-calls_big	memory	-	(?<g{i}>a(?&g{j})?)	-	-	-	(?<g{n}>b)	320,1000	main	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	none=runaway-before-limit	K151:RUNAWAY
+calls_past	memory	-	(?<g{i}>a(?&g{j})?)	-	-	-	(?<g{n}>b)	15,20,80,160,320,1000,4000	main	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	memory/calls	-
+calls_ring	memory	-	(?<g{i}>a(?&g{j})?)	-	-	-	(?<g{n}>b(?&g0)?)	22	main	0	limit	compile	PCREC_MAX_VM_EMIT_CODE_BYTES	memory/calls_ring	-
+calls_ring_past	memory	-	(?<g{i}>a(?&g{j})?)	-	-	-	(?<g{n}>b(?&g0)?)	23,46,320,1000,2000	main	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	memory/calls_ring	-

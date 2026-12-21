@@ -114,6 +114,35 @@ for cell in 'no|(?:ab|b)+c' 'yes|(?:ab|b){2,}c'; do
                          || bad "--unroll=1: '$p' takes the counter rung: '$got', expected $want"
 done
 
+# --- 3c. an attempt stopped EARLY decides nothing (limits.md 8.1p5, K151) ---
+# Both witnesses' default attempt (K=8) passes three times the code cap, so it
+# is refused from a lower bound before it is measured. The first must still
+# reach the unroll ladder and ship K=1; the second's first run finds a K that
+# fits, and only the complete re-run knows that its default attempt is refused
+# by the VM-node limit, which the ladder does not answer: shipping it would
+# accept a pattern whose refusal has another reason.
+EARLY_OK='(?:(?:(?:(?:(a|ab){0,9}c|y){0,9}d|y){0,9}e|y){0,9}f|y)'
+EARLY_NO='(?:(?:(?:(?:(?:(a|ab){0,9}c|y){0,9}d|y){0,9}e|y){0,9}f|y){0,9}g|y)'
+pcrec_run "$PCREC" -p rx --features all --unroll=8 -o "$WORK/e8.c" --pattern "$EARLY_OK" 2>"$WORK/e8.err"
+case "$(cat "$WORK/e8.err")" in
+    *"at least "*"bytes of emitted code"*) ok "early stop: the witness's K=8 attempt is refused from a lower bound" ;;
+    *) bad "early stop: the witness's K=8 attempt is not refused early, so the two cells below test nothing: $(head -c 200 "$WORK/e8.err")" ;;
+esac
+if pcrec_run "$PCREC" -p rx --features all -o "$WORK/eok.c" --pattern "$EARLY_OK" 2>"$WORK/eok.err"; then
+    [ "$(stamp UNROLL_K "$WORK/eok.c")" = 1 ] && ok "early stop: the ladder still runs and ships K=1" \
+        || bad "early stop: the witness shipped K=$(stamp UNROLL_K "$WORK/eok.c"), expected 1"
+else
+    bad "early stop: a pattern the unroll ladder fits is refused: $(head -c 200 "$WORK/eok.err")"
+fi
+if pcrec_run "$PCREC" -p rx --features all -o "$WORK/eno.c" --pattern "$EARLY_NO" 2>"$WORK/eno.err"; then
+    bad "early stop: a compile that cut an attempt short shipped without running again complete (its default attempt exceeds the VM-node limit)"
+else
+    case "$(cat "$WORK/eno.err")" in
+        *"VM exceeds"*) ok "early stop: the complete re-run decides, and refuses by the VM-node limit" ;;
+        *) bad "early stop: expected the VM-node refusal of the complete re-run, got: $(head -c 200 "$WORK/eno.err")" ;;
+    esac
+fi
+
 # --- 4. the effective caps follow the flags --------------------------------
 pcrec_run "$PCREC" -p rx --features all -o "$WORK/c1.c" --pattern 'a(b|c)+d' 2>/dev/null
 [ "$(stamp MAX_EMIT_BYTES "$WORK/c1.c")" = "1000000" ] \

@@ -127,7 +127,6 @@ NORUN_EXCEPTIONS = {
 # A cell with no twin of the other kind across its limit is UNPAIRED; a cells.tsv row declares WHY
 # (`none=NAME` in its pair column), so --pairs and the run report list only the unexplained ones.
 UNPAIRED_REASONS = {
-    "runaway-before-limit": "a memory runaway (K151) starts before any size limit: no just-before cell exists",
     "stability-only-by-ruling": "owner-manager ruling (K156 revision): an ordinary stability test at the shipped limit, no limit half asked",
     "no-depth-half-for-plus": "no `+` cell compiles at depth 250 (a lower limit binds near 12-16): the depth limit has no limit half for `+`",
     "far-limit-differs": "the matrix `+`@250 cell is refused by the replication product, not the edge pair's VM-node limit (a pair names ONE limit)",
@@ -649,7 +648,7 @@ def lib_mode(rn, cells, ladder):
           % (cpus_path(), sum(1 for c in cells if c.id in cpus), len(cells), LIB_FLOOR_S))
     with open(series, "w") as f:
         for c in cells:
-            # a known-red cell's UNCAPPED run is a known runaway (K151, NEW-n):
+            # a known-red cell's UNCAPPED run is a known runaway:
             # it would take the one process down with it; its capped runs stay
             for cap in ([] if c.red else [0]) + ladder:
                 bound = max(LIB_FLOOR_S, int(LIB_MARGIN * cpus.get(c.id, 0)) + 1)

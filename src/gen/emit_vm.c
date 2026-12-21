@@ -3012,10 +3012,10 @@ static PCREC_OWN_FRAME Cost vm_cost_look(Vm *v, const Ast *a)
  *
  * [DD-13b.W1.3] THE DELIVERY'S OWN TRAIL, CHARGED PER SITE. A delivering
  * site emits two trailed writes per exported group (the span's two halves)
- * at its return, before the restore — so the charge is `2 * deliver_n`, and
+ * at its return, before the restore — so the charge is `2 * deliver->n`, and
  * it is per SITE for the same reason the destination slots are: two
  * delivering calls of one definition are two scopes with two slot sets.
- * `deliver_n` is 0 on every plain call, so this line adds nothing to any
+ * `deliver` is NULL on every plain call, so this line adds nothing to any
  * pattern that does not deliver, which is what keeps every existing
  * artifact's trail arithmetic where it was.
  *
@@ -8710,7 +8710,7 @@ static void vm_splice(Vm *v, int entry, const Ast *a, int next)
      * point 3); a shared region has one exit for every site and could not
      * tell them apart. `src/opt/callgraph.c` FORCES a delivering site to
      * `CALL_SPLICE` for exactly this reason and refuses a delivering call it
-     * cannot splice, so reaching here with `deliver_n > 0` and no per-site
+     * cannot splice, so reaching here with a delivery and no per-site
      * body is not a state this file has to defend against.
      *
      * THE PAIRS ARE `(2g, 2g+1)`, the capture-pair layout this file already
@@ -8720,7 +8720,7 @@ static void vm_splice(Vm *v, int entry, const Ast *a, int next)
      * `nstate`'s `2 * (ngroups + 1)` term, and the composer allocated every
      * destination below `cx->ncap`, so no slot here is outside it.
      *
-     * A PLAIN CALL CARRIES `deliver_n == 0` AND THIS LOOP EMITS NOTHING —
+     * A PLAIN CALL CARRIES NO `deliver` AND THIS LOOP EMITS NOTHING —
      * D87 rule 5's "an undeclared call stays capture-transparent at zero
      * cost" held at the emitter rather than argued about. */
     const AstDeliver dl = pcrec_call_deliver(a);
