@@ -57,7 +57,14 @@
 
 /* ---- the vocabulary -------------------------------------------------------- */
 
-enum { FD_FIND = 0, FD_PRES = 1 };          /* the kit_table slots          */
+enum { FD_FIND = 0, FD_PRES = 1, FD_STAY = 2 };   /* the kit_table slots    */
+/* The slots' names, one home (R-54 U1): the listing's label reads it. */
+static const char *const fd_slot_name[] = {
+    [FD_FIND] = "FIND", [FD_PRES] = "PRES", [FD_STAY] = "STAY",
+};
+
+/* Slot STAY's column: kit.h fd_admission. */
+static const char *const fa_name[] = { [FA_NONE] = "-", [FA_SKIP] = "SKIP", [FA_STEP] = "STEP" };
 
 /* The knowledge keys (regime_tables.md §2, rev 0.5). */
 enum { KN_P = 1u << 0, KN_E = 1u << 1, KN_A = 1u << 2, KN_I = 1u << 3,
@@ -112,6 +119,9 @@ enum {
                                    is at least HORS_MIN (plan_cost.def)       */
     SF_RUN_NOSCAN   = 1u << 18, /* the RUN span, where the run has no position
                                    the kit finds (part_d.md §2.4 item 2)      */
+    SF_WK_DFA_STAY  = 1u << 19, /* slot STAY: the site's walker is DFA_STAY   */
+    SF_STAY_UNIFORM = 1u << 20, /* slot STAY: the stay set holds at least
+                                   FD_STAY_UNIFORM_MIN bytes (S192)           */
 };
 
 /* ONE comparator (§1.2 [rev3 D2]): lhs OP key, every threshold a set key. */
@@ -151,6 +161,7 @@ typedef struct {
     fd_form     unpaid;         /* FF_UNSTATED on every row since the pay
                                    rule retired with R1 and R2 (span_pick 1f) */
     fd_link     link;           /* slot PRES                                 */
+    fd_admission admit;         /* slot STAY (R-54 U1)                       */
     const char *opt;            /* options.def name, or NULL                 */
     fd_basis    basis;          /* [rev3 C2] mandatory                       */
     const char *step;           /* the routing step                          */
@@ -241,6 +252,23 @@ FD_CT(ct_pd,  "PD",  use_none,    KD_ALL,            CM(N_OPTIONAL),  MF_ANY,   
 FD_CT(ct_p3,  "P3",  use_none,    KD_ALL,            CM(N_OPTIONAL),  MF_ANY,      LY_ALL)
 FD_CT(ct_p4,  "P4",  use_none,    KD_ALL,            NEED_ALL,        MF_ANY,      LY_ALL)
 FD_CT(ct_p9,  "P9",  use_none,    KD_ALL,            NEED_ALL,        MF_ANY,      LY_ALL)
+/* Slot STAY's rows (R-54 U1; spans_design rev 4 "THE STAY ROWS' GATE
+   CONTRACT", r263 F84): the HOUSE line P4 and P9 use. The rows use nothing
+   and serve every class of every DEFINE-phase field a STAY site states: the
+   admission walks at MF_PH_DEFINE (fd_admit -> fd_decide -> gate_check), so
+   a USE-phase hook (more, peek, step, cursor, count, count_start, indent) is
+   never classified there; what a STAY site states at define beyond
+   FD_SERVES_COMMON is `table_ref` and `core` (FD_SERVES_REST, MF_ANY) and the
+   four constrained columns (`site_kind` UNSTATED on ADVANCE, `need`, `body`,
+   `layer`). `walker` has no fields.def row. */
+FD_CT(ct_s192, "S192", use_none,   KD_ALL,            NEED_ALL,        MF_ANY,      LY_ALL)
+FD_CT(ct_sstep, "S-step", use_none, KD_ALL,            NEED_ALL,        MF_ANY,      LY_ALL)
+
+/* S192's threshold: "M2.1's alphabet-size threshold, set on one case (h,
+   `.*=.*`, 2026-08-09)" -- the uniform rate's mass (presence.c, "MASS is
+   cardinality"): 192 of 256 bytes. A literal, not a set key (spans_design
+   rev 4 states the row as `kit_pos_count(STAY) >= 192`) */
+enum { FD_STAY_UNIFORM_MIN = 192 };
 
 /* ---- THE TABLE (r17b_prime.md rev 3 §1.3, §1.4) ---------------------------
  *
@@ -260,7 +288,7 @@ static const fd_row fd_rows[] = {
        c + 1 */
     { "D-hors", FD_FIND, KN_P | KN_E, SF_HORS_WINDOW | SF_HORS_DENSE, 0,
       { { FL_NONE, NULL, 0, NULL, NULL } },
-      FF_HORS, FF_UNSTATED, { 0, 0, 0, 0 }, "window-skip", FB_UNMEASURED_DEFAULT, "S3",
+      FF_HORS, FF_UNSTATED, { 0, 0, 0, 0 }, FA_NONE, "window-skip", FB_UNMEASURED_DEFAULT, "S3",
       "a window site's stop whose set is common (mass >= HORS_MIN) over a window of two "
       "positions or more: probe its last position, skip by the shift table (job 581, "
       "r27b_report.md RESULT: wins hex8 2-6x on real and no-hit text)",
@@ -268,18 +296,18 @@ static const fd_row fd_rows[] = {
       "find beat the skip at or above it", &ct_d_hors },
     { "D1", FD_FIND, KN_P, SF_SPAN0 | SF_ONE_MEMBER, SF_SEEK_ROLE,
       { { FL_NONE, NULL, 0, NULL, NULL } },
-      FF_LIBC, FF_UNSTATED, { 0, 0, 0, 0 }, "fd-d1", FB_UNMEASURED_DEFAULT, "B2",
+      FF_LIBC, FF_UNSTATED, { 0, 0, 0, 0 }, FA_NONE, "fd-d1", FB_UNMEASURED_DEFAULT, "B2",
       "Q-WR-1's count rule, today's: one member, not a VM attempt seek: the libc search",
       "a measured libc-free one-byte form beating libc (F1, M19-M21)", &ct_d1 },
     { "D1c", FD_FIND, KN_P, SF_CONTEXT_STOP, 0,
       { { FL_NONE, NULL, 0, NULL, NULL } },
-      FF_LIBC_BACK, FF_UNSTATED, { 0, 0, 0, 0 }, NULL, FB_UNMEASURED_DEFAULT, "B2",
+      FF_LIBC_BACK, FF_UNSTATED, { 0, 0, 0, 0 }, FA_NONE, NULL, FB_UNMEASURED_DEFAULT, "B2",
       "MLINE: no span 0, one context byte one before the origin: the libc back search "
       "(pf_memchr_back, LOOP_EXIT)",
       "a measured libc-free back FIND beating libc on (?m)^ (B7, Q-WR-7)", &ct_d1c },
     { "D1w", FD_FIND, KN_P, SF_SPAN0 | SF_ONE_MEMBER, 0,
       { { FL_NONE, NULL, 0, NULL, NULL } },
-      FF_WALK, FF_UNSTATED, { 0, 0, 0, 0 }, NULL, FB_UNMEASURED_DEFAULT, "B2",
+      FF_WALK, FF_UNSTATED, { 0, 0, 0, 0 }, FA_NONE, NULL, FB_UNMEASURED_DEFAULT, "B2",
       "one member anywhere else (the VM hat's seek, Q-R5; fd-d1's OFF arm): the table walk "
       "over the one-member table",
       "grid2's VM_ATTEMPT one-byte cells timing V1 below the walk (F2, B5)", &ct_d1w },
@@ -292,7 +320,7 @@ static const fd_row fd_rows[] = {
        (`window-search`), and fn-pair has none */
     { "PAIR", FD_FIND, KN_P, SF_SPAN0 | SF_TWO_MEMBER, 0,
       { { FL_NONE, NULL, 0, NULL, NULL } },
-      FF_PAIR, FF_UNSTATED, { 0, 0, 0, 0 }, NULL, FB_UNMEASURED_DEFAULT, "S3",
+      FF_PAIR, FF_UNSTATED, { 0, 0, 0, 0 }, FA_NONE, NULL, FB_UNMEASURED_DEFAULT, "S3",
       "a window site's stop of two bytes, any two, at or past the candidate: two memchr "
       "streams, the nearer hit; no PAIR cost constant (window_site.md §2.2 [rev3 bB2])",
       "a measured cell where the walk beats two memchr streams on a two-byte stop", &ct_pair },
@@ -308,19 +336,19 @@ static const fd_row fd_rows[] = {
        logged in memfn/docs/finder_history.md (§1.8). */
     { "R7w", FD_FIND, KN_P, SF_SPAN0, 0,
       { { FL_NONE, NULL, 0, NULL, NULL } },
-      FF_WALK, FF_UNSTATED, { 0, 0, 0, 0 }, NULL, FB_MEASURED, "B4",
+      FF_WALK, FF_UNSTATED, { 0, 0, 0, 0 }, FA_NONE, NULL, FB_MEASURED, "B4",
       "the default for every set FIND: main's walk (zero-mover; the walk ruling, D169 "
       "addendum)",
       "a MEASURED or caller-stated landing regime at the call on which a wide form beats the "
       "walk by E8-style real-text acceptance ([MEMFN-REGIME])", &ct_r7w },
     /* slot PRES (§1.4) */
     { "P0", FD_PRES, KN_P, SF_REQUIRED, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
-      FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, NULL, FB_DERIVED, "B3b",
+      FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, FA_NONE, NULL, FB_DERIVED, "B3b",
       "a REQUIRED span: every member and the whole run verified before the first element "
       "(K65, K66; G-1, G-2); undeniable (D158)",
       "none: derived from the answer contract", &ct_p0 },
     { "P2", FD_PRES, KN_P | KN_E, SF_PROVEN, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
-      FF_UNSTATED, FF_UNSTATED, { 0, 1, 0, 0 }, "fd-pres-g1", FB_UNMEASURED_DEFAULT, "B3b",
+      FF_UNSTATED, FF_UNSTATED, { 0, 1, 0, 0 }, FA_NONE, "fd-pres-g1", FB_UNMEASURED_DEFAULT, "B3b",
       "G1, ported: span 0's proof covers the span (identity, run_verified, or the density "
       "conjunct on the prior): dropped",
       "a measured cell where the dominated pre-check pays for itself", &ct_p2 },
@@ -334,23 +362,38 @@ static const fd_row fd_rows[] = {
        so no stretch mode; no deny (denying it would refuse the compile:
        memory pcrec-flag-follows-caller-effect) */
     { "PD", FD_PRES, KN_P, SF_RUN_NOSCAN, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
-      FF_UNSTATED, FF_UNSTATED, { 0, 0, 0, 0 }, NULL, FB_DERIVED, "Part D",
+      FF_UNSTATED, FF_UNSTATED, { 0, 0, 0, 0 }, FA_NONE, NULL, FB_DERIVED, "Part D",
       "a run with no findable position on an OPTIONAL route: declined, the run untested "
       "(part_d §2.4 item 2)",
       "none: derived from the reply contract (no find tests the run)", &ct_pd },
     { "P3", FD_PRES, KN_P | KN_E, SF_PRES_SPLIT, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
-      FF_UNSTATED, FF_UNSTATED, { 1, 0, 1, 0 }, "fd-pres-pick", FB_UNMEASURED_DEFAULT, "B3b",
+      FF_UNSTATED, FF_UNSTATED, { 1, 0, 1, 0 }, FA_NONE, "fd-pres-pick", FB_UNMEASURED_DEFAULT, "B3b",
       "the pick, ported: the rarest member by the frequency kind (ties to the higher pattern "
       "order), or the run's scan window",
       "a measured cell where another member or window verifies cheaper", &ct_p3 },
     { "P4", FD_PRES, KN_P | KN_E, SF_SET_RARER, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
-      FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, "pres-set-lead", FB_UNMEASURED_DEFAULT, "B3b",
+      FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, FA_NONE, "pres-set-lead", FB_UNMEASURED_DEFAULT, "B3b",
       "set-leads, ported: the set's pick strictly rarer than the run's scan member leads",
       "a measured cell where the run leading is cheaper", &ct_p4 },
     { "P9", FD_PRES, KN_P, 0, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
-      FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, NULL, FB_UNMEASURED_DEFAULT, "B3b",
+      FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, FA_NONE, NULL, FB_UNMEASURED_DEFAULT, "B3b",
       "the total default: verify (Q-WR-9)",
       "a TUG cell measured losing for want of the priced pre-scan (P1, B5)", &ct_p9 },
+    /* slot STAY (R-54 U1; spans_design rev 4 "Slot STAY: the ADMISSION
+       only"): its column is the ADMISSION (`admit`), first match, APPENDED
+       after the PRES rows so `pres_row` indices do not move; S-step, the
+       default, stays LAST (U2 inserts S-seed between) */
+    { "S192", FD_STAY, 0, SF_WK_DFA_STAY | SF_STAY_UNIFORM, 0,
+      { { FL_NONE, NULL, 0, NULL, NULL } },
+      FF_UNSTATED, FF_UNSTATED, { 0, 0, 0, 0 }, FA_SKIP, NULL, FB_UNMEASURED_DEFAULT, "U1",
+      "M2.1's alphabet-size threshold, set on one case (h, `.*=.*`, 2026-08-09); D13's "
+      "live-fraction variant regressed the reverse machine 27 %",
+      "a measured machine where the stay skip at 192 or more bytes loses to the table "
+      "step (none: it is today; D195)", &ct_s192 },
+    { "S-step", FD_STAY, 0, 0, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
+      FF_UNSTATED, FF_UNSTATED, { 0, 0, 0, 0 }, FA_STEP, NULL, FB_DERIVED, "U1",
+      "not admitted: step",
+      "none: derived (the default of the slot)", &ct_sstep },
 };
 #define FD_NROWS (sizeof fd_rows / sizeof fd_rows[0])
 
@@ -618,17 +661,59 @@ static void find_facts(fd_x *q)
     seek_facts(q);
 }
 
-/* 1 iff the site is one the finder table decides (§1.1): a forward FIND /
- * STMT over one term (the PF and MLINE sites, the VM hat) for slot FIND; an
- * ALL_PRESENT site stating presence spans (the pre-check composite, B3a) for
- * slot PRES, one decision per span. Every other site (OFS, ADVANCE, VERIFY,
- * MISMATCH) is outside this delivery. */
+/* KS2, THE SCOPE TABLE (R-54 U1; spans_design rev 4 "KS2, THE SCOPE TABLE",
+ * r260 F35, F47; CHAIN->TABLE): one row per admission of a site shape into
+ * a slot, columns (id, slot, predicate over stated facts, opt). fd_scope
+ * returns the SET of the slots of EVERY row that holds and is not denied
+ * (not first match). Which asker reads which bit: fd_find FD_FIND, fd_pres
+ * FD_PRES, the ask branch (fd_admit) FD_STAY. A row's `opt` is that scope
+ * widening's OFF arm (`--memfn=no-<opt>`, kit_opt_denied on the site's
+ * `opts`); the three rows of U1 have none (K-find and K-pres are today's,
+ * K-stay is today's bytes). Every other site (OFS, VERIFY, MISMATCH, an
+ * ADVANCE site of another walker) is in no slot. */
+static int sc_find(const mf_site *s)
+{
+    /* FIND/STMT, forward, one term (today's) */
+    return s->op == MF_OP_FIND && s->form == MF_FORM_STMT && !s->reverse && s->pred.nterm == 1;
+}
+
+static int sc_pres(const mf_site *s)
+{
+    /* ALL_PRESENT stating presence spans (today's) */
+    return s->op == MF_OP_ALL_PRESENT && s->npspan && s->pspans;
+}
+
+static int sc_stay(const mf_site *s)
+{
+    /* SKIP/ADVANCE, `walker` DFA_STAY (DFA_SEED joins at U2), `pred.nterm`
+       1, `span_hi` unbounded, `count_by_caller` 0, either direction */
+    return s->op == MF_OP_SKIP && s->handoff == MF_H_ADVANCE &&
+           s->walker == MF_WK_DFA_STAY &&
+           s->pred.nterm == 1 && s->span_hi == MF_SPAN_UNBOUNDED && !s->count_by_caller;
+}
+
+typedef struct {
+    const char *id;
+    int         slot;
+    int       (*holds)(const mf_site *s);
+    const char *opt;                /* options.def name, or NULL: no OFF arm  */
+} fd_scope_row;
+
+static const fd_scope_row fd_scope_rows[] = {
+    { "K-find", FD_FIND, sc_find, NULL },
+    { "K-pres", FD_PRES, sc_pres, NULL },
+    { "K-stay", FD_STAY, sc_stay, NULL },
+};
+
 static int fd_scope(const mf_site *s)
 {
-    if (s->op == MF_OP_FIND && s->form == MF_FORM_STMT && !s->reverse && s->pred.nterm == 1)
-        return 1 << FD_FIND;
-    if (s->op == MF_OP_ALL_PRESENT && s->npspan && s->pspans) return 1 << FD_PRES;
-    return 0;
+    int set = 0;
+    for (size_t i = 0; i < sizeof fd_scope_rows / sizeof fd_scope_rows[0]; i++) {
+        const fd_scope_row *r = &fd_scope_rows[i];
+        if (r->opt && kit_opt_denied(s->opts, r->opt)) continue;
+        if (r->holds(s)) set |= 1 << r->slot;
+    }
+    return set;
 }
 
 /* ---- T-FIND, THE ONE WALK (span_pick.md rev 5.2 unit 1e) -------------------- *
@@ -968,6 +1053,53 @@ int fd_pres_run(const mf_art *art, const mf_site *s, mf_run_reply *out, const ch
     return 0;
 }
 
+/* ---- SLOT STAY: THE ADMISSION (R-54 U1) ------------------------------------- *
+ *
+ * spans_design rev 4 "THE ASK BRANCH": ONE slot entry, a kit_walk over
+ * fd_table's slot STAY (the T-FIND one-walk shape, fd_decide), at
+ * MF_PH_DEFINE. The walk input states only what the rows read: the walker
+ * (SF_WK_DFA_STAY), the stay set's cardinality (SF_STAY_UNIFORM: S192), and
+ * the four constrained columns' facts (`site_kind` UNSTATED on ADVANCE, the
+ * span's `need`, layer OFF). */
+int fd_admit(const mf_art *art, const mf_site *s, const mf_hooks *def, int mode,
+             const char **row)
+{
+    *row = NULL;
+    if (!(fd_scope(s) & (1 << FD_STAY))) return FA_NONE;
+    fd_x q;
+    memset(&q, 0, sizeof q);
+    q.art = art;
+    q.handle = art->nsites + 1;
+    q.site = s;
+    q.span = &s->pred;
+    q.pred_ix = -1;
+    q.ff.kind = kind_cl(s->site_kind);
+    q.ff.layer = CL_L_OFF;
+    q.ff.need = s->pred.need == MF_OPTIONAL ? CL_N_OPTIONAL : CL_N_REQUIRED;
+    q.members = kit_pos_count(s->pred.term[0].set);
+    if (s->walker == MF_WK_DFA_STAY) q.facts |= SF_WK_DFA_STAY;
+    if (q.members >= FD_STAY_UNIFORM_MIN) q.facts |= SF_STAY_UNIFORM;
+    gate_in in = { .s = s, .h = def, .fd = &q.ff };
+    gate_tctx tc = { art, "fd", q.handle, mode == FD_ADMIT_ASK ? MF_PH_SHADOW : MF_PH_DEFINE,
+                     &in, 0, mode == FD_ADMIT_QUIET, mode == FD_ADMIT_ASK, NULL };
+    fd_decision d;
+    fd_decide(&q, FD_STAY, &in, &tc, &d);
+    int admit = d.terminal < FD_NROWS ? (int)fd_rows[d.terminal].admit : FA_NONE;
+    if (d.terminal < FD_NROWS) *row = fd_rows[d.terminal].id;
+#ifdef MF_TRACE
+    /* the slot-STAY ASK record (rows_check.py's "THE ASK" rule): the deciding
+       row, its admission, ` phase=ask` */
+    if (mode == FD_ADMIT_ASK)
+        fprintf(stderr, "MFTRACE FD art=%u site=%u slot=%s walker=%s dir=%s members=%u "
+                "row=%s admit=%s basis=%s phase=ask\n",
+                art->trace_id, q.handle, fd_slot_name[FD_STAY], mf_walker_name(s->walker),
+                s->reverse ? "rev" : "fwd",
+                q.members, *row ? *row : "-", fa_name[admit],
+                d.terminal < FD_NROWS ? fb_name[fd_rows[d.terminal].basis] : "-");
+#endif
+    return admit;
+}
+
 /* ---- the listing (R-MS4) -------------------------------------------------------- */
 
 static const char *const needs_names = "PEAIMN";
@@ -992,6 +1124,8 @@ void mf_finder_rows(mf_finder_listing *out)
         if (r->slot == FD_PRES)
             snprintf(pick, sizeof out->pick[i], "v%dp%dm%do%d", r->link.verify,
                      r->link.proven_by, r->link.member, r->link.order);
+        else if (r->slot == FD_STAY)
+            snprintf(pick, sizeof out->pick[i], "%s", fa_name[r->admit]);
         unsigned nk = 0;
         for (unsigned k = 0; k < 2 && r->cmp[k].lhs != FL_NONE; k++) {
             if (r->cmp[k].lhs == FL_KEY) keys[nk++] = (mf_finder_key){ r->cmp[k].lkey, "" };
@@ -999,7 +1133,7 @@ void mf_finder_rows(mf_finder_listing *out)
             if (r->cmp[k].op == FO_IN) keys[nk++] = (mf_finder_key){ r->cmp[k].key2, "" };
         }
         out->rows[i] = (mf_finder_row){
-            r->id, r->slot == FD_FIND ? "FIND" : "PRES", needs,
+            r->id, fd_slot_name[r->slot], needs,
             r->slot == FD_FIND ? ff_name[r->pick] : pick,
             ff_name[r->unpaid], r->opt ? r->opt : "-", fb_name[r->basis],
             r->evidence, r->refuted_by, r->step,

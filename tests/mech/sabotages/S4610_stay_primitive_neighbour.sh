@@ -30,5 +30,19 @@ SAB_REACH='"$PCREC" -p rx -fno-scan-edge -o "$REACH_TMP/o.c" --pattern ".*=.*" &
 SAB_REACH_EXPECT="REACH-STAY-TABLE-PRESENT"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return d->st[st].tr[cl] == st;'
-SAB_AFTER='    return d->st[st].tr[cl] == (st + 1) % d->n;   /* SABOTAGE S4610 */'
+SAB_BEFORE='        set[b] = (uint8_t)!pcrec_dstate_stays(&d->st[st], st, d->clsmap[b]);'
+SAB_AFTER='        set[b] = (uint8_t)!pcrec_dstate_stays(&d->st[st], (st + 1) % d->n, d->clsmap[b]);   /* SABOTAGE S4610 */'
+SAB_FILE2="src/gen/emit_dfa.c"
+SAB_COUNT2=1
+SAB_BEFORE2='        stay[b] = (uint8_t)pcrec_dstate_stays(&d->st[idx], idx, d->clsmap[b]);'
+SAB_AFTER2='        stay[b] = (uint8_t)pcrec_dstate_stays(&d->st[idx], (idx + 1) % d->n, d->clsmap[b]);   /* SABOTAGE S4610 */'
+
+# RE-ANCHORED 2026-12-20 by lane spansu1 (R-54 U1, spans_design rev 4.1): the ride-along (register row 52): dfa_edge_stays
+# became the inline pcrec_dstate_stays(const DState *, int self, int cls) in src/core/internal.h, which src/opt/scanedge.c's
+# three stay tests now also read. A plant AT the primitive (`== self + 1`) widens the row past its population into
+# scanedge.c and HANGS the compiler (`abc` > 30 s, in known.c cc_width under pcrec_cover; measured on the Mac at U1): the
+# matrix ran that shape 40 min into its codegen arm before it was stopped. So the row keeps its ORIGINAL population, the
+# emit_dfa.c readers, with its original neighbour `(st + 1) % d->n`: cand_from_escapes (the start state's exit set,
+# direction (ii)) and stay_set (the stay tables, direction (i)). The third emit_dfa reader, pick_skip_states' per-class
+# count, is the one a two-edit row cannot also hold; the primitive itself is S4739's plant (`!=`, no hang). Intent
+# re-verified on a scratch build: `abc` 0.11 s, `.*=.*` compiles; the matrix figure is owed to the run named in the lane report.

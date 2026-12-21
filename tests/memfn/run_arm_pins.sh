@@ -279,6 +279,8 @@ back-table-generic RENDER generic
 back-excluded-break-refused REFUSE on_miss
 pf-memchr-break-refused REFUSE on_miss
 adv-at-n-refused REFUSE empty
+adv-site_kind-stated REFUSE site_kind
+adv-walker-unstated REFUSE walker
 mm-exact RENDER generic
 mm-expr RENDER generic
 mm-inplace RENDER mismatch_inplace

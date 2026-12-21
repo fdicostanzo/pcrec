@@ -5,7 +5,8 @@ floors"; a stage-1 unit's witness beside byte identity). Opt-in, no make
 target; a corpus run is heavy (it takes the box lock through its caller).
 
   reach_equal.py --ref-bin BASE --bin HEAD --tree TREE
-                 [--patterns-file F]... [--gone TABLE:ROW,...] [--arms A;B;...]
+                 [--patterns-file F]... [--gone TABLE:ROW,...] [--born TABLE:ROW,...]
+                 [--arms A;B;...]
                  [--map FILE] [--jobs N] [--timeout S] [--limit N] [--no-corpus]
 
 Both binaries are built with -DMF_TRACE (`make BUILD_DIR=D CFLAGS="-O2 -g
@@ -23,7 +24,16 @@ process prints at exit is summed per (arm, line key): a row's `chosen` and
     HEAD less the declared gone rows; the GONE set is DERIVED (rows with
     lines at BASE and none at HEAD, over all arms) and must equal --gone
     exactly, both directions; each gone row's BASE chosen/asked per arm
-    is printed (a "zero reach" claim is read from it, not typed);
+    is printed (a "zero reach" claim is read from it, not typed); the
+    BORN set (R-54 U1, spans_design rev 4.1 "THE DEFINE PATH", r260 F42,
+    r264 F107: a row new at HEAD, which a --map MOVE cannot declare; declared
+    on this command line only, as --gone is) mirrors it: rows
+    with lines at HEAD and none at BASE, over all arms, must equal --born
+    exactly, both directions; each born row's HEAD chosen/asked per arm is
+    printed, and its keys are left out of the per-pattern comparison; a
+    pattern ARMED BY A BORN ROW (BASE printed no REACH line, HEAD's born rows
+    were asked and every other HEAD key is 0: the trace prints the whole
+    registry once any selection arms it) compares equal, counted per arm;
   - the compile return codes and timeouts: the SETS of failing patterns
     per arm are equal at BASE and HEAD (a pattern failing on both sides
     is counted and printed);
@@ -142,6 +152,7 @@ def main():
     ap.add_argument("--tree", required=True)
     ap.add_argument("--patterns-file", action="append", default=[])
     ap.add_argument("--gone", default="", help="TABLE:ROW,... rows deleted at HEAD (must equal the derived set)")
+    ap.add_argument("--born", default="", help="TABLE:ROW,... rows new at HEAD (must equal the derived set)")
     ap.add_argument("--arms", default=";".join(DEFAULT_ARMS), help="`;`-separated arm flag strings")
     ap.add_argument("--map", help="the declared row map (tests/memfn/row_map.tsv)")
     ap.add_argument("--jobs", type=int, default=8)
@@ -160,10 +171,19 @@ def main():
     smoke = bool(a.limit or a.no_corpus)
     arms = a.arms.split(";")
     gone = {tuple(g.split(":", 1)) for g in a.gone.split(",") if g}
+    born = {tuple(g.split(":", 1)) for g in a.born.split(",") if g}
     try:
         rmap = row_map.read_map(a.map) if a.map else []
     except row_map.MapError as e:
         raise SystemExit("reach_equal: " + str(e))
+    # born rows are declared HERE only, as --gone rows are (spans_design rev
+    # 4.1, r264 F107: row_map.tsv holds moves): a row is born or moved, never
+    # both, so a born key the map names (from or to) is refused
+    for ft, fr, tt, tr, _unit in rmap:
+        for k in ((ft, fr), (tt, tr)):
+            if k in born:
+                raise SystemExit("reach_equal: --born %s:%s is also a row-map line's row "
+                                 "(born or moved, never both)" % k)
     problems = []
     dissolved = {arm: collections.Counter() for arm in arms}
     mapped = collections.Counter()     # (side, to_table, to_row): chosen summed
@@ -175,11 +195,13 @@ def main():
     print("population: %d distinct patterns x %d arms%s" % (len(pats), len(arms), " (LIMITED smoke run)" if smoke else ""))
     rows = {s: {arm: set() for arm in arms} for s in ("base", "head")}
     gone_base = {arm: collections.Counter() for arm in arms}    # (table,row,chosen|asked) summed at BASE
+    born_head = {arm: collections.Counter() for arm in arms}    # (table,row,chosen|asked) summed at HEAD
     chosen_head = collections.Counter()
     dropped = collections.Counter()
     fails = {s: collections.defaultdict(dict) for s in ("base", "head")}   # arm -> {pattern: why}
     pending = {}                       # (arm, pattern) -> (side, counter) of the side that arrived first
     perpat = collections.Counter()     # arm -> patterns whose maps differ
+    armed_born = collections.Counter() # arm -> patterns armed at HEAD by a born row's ask alone (below)
     examples = []
     tasks = [(s, b, arm, p) for arm in arms for p in pats
              for s, b in (("base", a.ref_bin), ("head", a.bin))]
@@ -212,13 +234,26 @@ def main():
                         gone_base[arm][k] += v
             else:
                 chosen_head[arm] += sum(v for k, v in c.items() if k[2] == "chosen")
+                for k, v in c.items():
+                    if (k[0], k[1]) in born and k[2] in ("chosen", "asked"):
+                        born_head[arm][k] += v
             other = pending.pop((arm, p), None)
             if other is None:
                 pending[(arm, p)] = (s, c)
                 continue
             b, h = (c, other[1]) if s == "base" else (other[1], c)
+            hb = sum(v for k, v in h.items() if (k[0], k[1]) in born and k[2] == "asked")
             b = {k: v for k, v in b.items() if (k[0], k[1]) not in gone}
-            h = {k: v for k, v in h.items() if (k[0], k[1]) not in gone}
+            h = {k: v for k, v in h.items() if (k[0], k[1]) not in gone and (k[0], k[1]) not in born}
+            # ARMED BY A BORN ROW (R-54 U1, lane spansu1): the trace prints the
+            # WHOLE registry at exit once any selection armed it, so a pattern
+            # whose only kit selection at HEAD is a born row's ask prints every
+            # other row at 0 where BASE printed nothing. That pattern is equal
+            # ONLY IF BASE printed no REACH line, HEAD's born rows were asked
+            # (> 0), and every other HEAD key is 0; counted and printed per arm.
+            if not b and hb > 0 and h and not any(h.values()):
+                armed_born[arm] += 1
+                continue
             if b != h:
                 perpat[arm] += 1
                 if len(examples) < 20:
@@ -233,12 +268,16 @@ def main():
         nkeys += nh
         print("arm %-14r rows base %d head %d, patterns differing %d, head chosen total %d, failing base %d head %d"
               % (arm, nb, nh, armd, chosen_head[arm], len(fails["base"][arm]), len(fails["head"][arm])))
+        if born:
+            print("arm %-14r patterns armed by a born row's ask alone (BASE printed no REACH line, HEAD's other keys all 0): %d"
+                  % (arm, armed_born[arm]))
         if armd:
             problems.append("arm %r: %d patterns have a different reach map at HEAD" % (arm, armd))
-        if rows["base"][arm] - gone != rows["head"][arm]:
+        if rows["base"][arm] - gone != rows["head"][arm] - born:
             miss = sorted(rows["base"][arm] - gone - rows["head"][arm])
-            new = sorted(rows["head"][arm] - rows["base"][arm])
-            problems.append("arm %r: row sets differ beyond the declared gone rows: lost %s, new %s" % (arm, miss, new))
+            new = sorted(rows["head"][arm] - born - rows["base"][arm])
+            problems.append("arm %r: row sets differ beyond the declared gone and born rows: lost %s, new %s"
+                            % (arm, miss, new))
         if chosen_head[arm] == 0:
             problems.append("arm %r: no row chosen at HEAD (an empty population)" % arm)
         fb, fh = fails["base"][arm], fails["head"][arm]
@@ -289,6 +328,14 @@ def main():
         for arm in arms:
             print("gone %s/%s arm %r: BASE chosen %d asked %d" % (
                 t, r, arm, gone_base[arm][(t, r, "chosen")], gone_base[arm][(t, r, "asked")]))
+    derived_born = union_h - union_b
+    print("derived born rows (lines at HEAD, none at BASE): %s" % (", ".join("%s/%s" % g for g in sorted(derived_born)) or "none"))
+    if derived_born != born:
+        problems.append("derived born set %s != declared %s" % (sorted(derived_born), sorted(born)))
+    for t, r in sorted(derived_born | born):
+        for arm in arms:
+            print("born %s/%s arm %r: HEAD chosen %d asked %d" % (
+                t, r, arm, born_head[arm][(t, r, "chosen")], born_head[arm][(t, r, "asked")]))
     for s in ("base", "head"):
         if dropped[s]:
             problems.append("%s: REACH_DROPPED %d" % (s, dropped[s]))

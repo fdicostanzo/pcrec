@@ -456,7 +456,7 @@ static int collect(const Dfa *d, int cls, const int *indeg, const bool *ok,
     for (int p = 0; p < d->n; p++) {
         if (!ok[p]) continue;
         int t = d->st[p].tr[cls];
-        if (t < 0 || t >= d->n || t == p) continue;
+        if (t < 0 || t >= d->n || pcrec_dstate_stays(&d->st[p], p, cls)) continue;
         if (same_shape(d, ok, exitv, p, t)) haspred[t] = true;
     }
 
@@ -502,7 +502,8 @@ static int collect(const Dfa *d, int cls, const int *indeg, const bool *ok,
          * and the whole reverse walk kept one table step per byte. */
         if (viewtgt[s]) {
             int t = d->st[s].tr[cls];
-            if (!trim_view_head || t < 0 || t >= d->n || t == s || indeg[t] != 1 ||
+            if (!trim_view_head || t < 0 || t >= d->n || pcrec_dstate_stays(&d->st[s], s, cls) ||
+                indeg[t] != 1 ||
                 !same_shape(d, ok, exitv, s, t))
                 continue;
             s = t;
@@ -564,7 +565,7 @@ static int collect(const Dfa *d, int cls, const int *indeg, const bool *ok,
          * default change this lever fix may not make; checkers.md's open
          * list carries it (`seeded-edge-fire`). */
         if (prefilter_reseeds && seedtgt[s] && !pcrec_dfa_primed(d)) continue;
-        int a = acc_of(d, s), nx = d->st[s].tr[cls];
+        int a = acc_of(d, s);
 
         /* THE UNBOUNDED FORM: the head's class edge is its own self-loop.
          * `*` and `+` are exactly this, and it is one state rather than a run,
@@ -583,7 +584,7 @@ static int collect(const Dfa *d, int cls, const int *indeg, const bool *ok,
          * ahead of the counted chains the slots are for. `[a-z]*`'s own s0
          * self-loop is ACCEPTING and is kept: a machine whose start state
          * accepts has no candidate-start prefilter at all. */
-        if (nx == s) {
+        if (pcrec_dstate_stays(&d->st[s], s, cls)) {
             if (s == d->s0 && !a) continue;
             out[nout].head = s; out[nout].cls = cls;
             out[nout].span = -1; out[nout].next = s;
@@ -601,6 +602,10 @@ static int collect(const Dfa *d, int cls, const int *indeg, const bool *ok,
         int m = 1, cur = s;
         for (;;) {
             int t = d->st[cur].tr[cls];
+            /* LEFT as written, not routed through pcrec_dstate_stays (R-54
+             * U1 ride-along, r260 F45): `t` is `tr[cur][cls]`, so on the first
+             * iteration (cur == s) this is a stay test, and after it a test
+             * for an edge back INTO the head -- a different question */
             if (t < 0 || t >= d->n || t == s) break;
             if (!same_shape(d, ok, exitv, s, t)) break;
             if (indeg[t] != 1) break;                /* an outside way in */

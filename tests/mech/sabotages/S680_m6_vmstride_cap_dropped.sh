@@ -18,6 +18,8 @@ SAB_REACH_EXPECT='while ((rx_span_cursor + 2 <= subject_length) && it_ < 4ULL &&
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='        .span = cap >= 0 ? (uint64_t)cap : MF_SPAN_UNBOUNDED,
-        .indent = "        " };'
+        .indent = "        ", .walker = MF_WK_VM_SPAN };'
 SAB_AFTER='        .span = cap >= 0 && stride == 1 ? (uint64_t)cap : MF_SPAN_UNBOUNDED,  /* SABOTAGE S680 */
-        .indent = "        " };'
+        .indent = "        ", .walker = MF_WK_VM_SPAN };'
+
+# RE-ANCHORED 2026-12-20 by lane spansu1 (R-54 U1, spans_design rev 4.1): vm_span_advance states its walker (MF_SITE_ABI 32) on the `.indent` line. Intent re-verified: the plant still drops the strided cap.

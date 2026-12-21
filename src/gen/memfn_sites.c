@@ -1083,6 +1083,7 @@ mf_site *pcrec_memfn_advance_site(Ctx *cx, DelegSite id, const PcrecAdvance *a,
     s->use = MF_USE_POSITION;
     s->span_hi = a->span;
     s->count_by_caller = a->count != NULL;
+    s->walker = a->walker;
     s->pred.nterm = (uint8_t)a->stride;
     s->pred.need = MF_REQUIRED;
     for (int i = 0; i < a->stride; i++)

@@ -967,6 +967,19 @@ enum { FD_PRES_DEFINE = 0, FD_PRES_QUIET = 1, FD_PRES_ASK = 2 };
 #define fd_pres MF_NS(fd_pres)
 int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
             mf_class *cls, const char **why);
+/* SLOT STAY's ADMISSION (finder.c, R-54 U1; spans_design rev 4 "Slot STAY:
+ * the ADMISSION only"): a STAY row picks no form and states no link; it
+ * ADMITS the site (FA_SKIP: the kit's skip text renders it) or does not
+ * (FA_STEP: pcrec steps the table and emits no site). FA_NONE on every FIND
+ * and PRES row, and fd_admit's answer for a site outside slot STAY's scope
+ * (*row NULL). Else the deciding row's admission, its id in *row. `mode`:
+ * FD_ADMIT_QUIET (no record), FD_ADMIT_ASK (the MF_TRACE build's record of a
+ * public query: phase SHADOW, counted as asked, never chosen). */
+typedef enum { FA_NONE = 0, FA_SKIP, FA_STEP } fd_admission;
+enum { FD_ADMIT_QUIET = 1, FD_ADMIT_ASK = 2 };
+#define fd_admit MF_NS(fd_admit)
+int fd_admit(const mf_art *art, const mf_site *s, const mf_hooks *def, int mode,
+             const char **row);
 
 /* ---- writing to a sink --------------------------------------------------- */
 

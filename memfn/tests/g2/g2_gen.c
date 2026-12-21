@@ -970,6 +970,19 @@ static void fill_site(gsite *g, mf_site *s, mf_pred *pa)
     s->fold_kind = g->d.mm_fold == G2_FOLD_ASCII ? MF_FOLD_ASCII : g->d.mm_fold == G2_FOLD_UCP ? MF_FOLD_UCP : MF_FOLD_NONE;
     s->count_by_caller = g->st_cbc;
     if (st_mut16(g)) s->span_hi = g->d.span_hi + 1;          /* W2 16: the cap one iteration too many */
+    /* MF_SITE_ABI 32 (R-54 U1): every ADVANCE site states its walker. A
+       generated site is DFA_STAY only where slot STAY ADMITS it (one term,
+       unbounded, no caller counter, a set of >= 192 bytes: S192), so every
+       conforming site still renders; a strided site is the VM's (VMSTRIDE);
+       every other one-term site the scan edge's. The sets below 192 on
+       DFA_STAY are the refusal table's (STEP-define) */
+    if (s->handoff == MF_H_ADVANCE) {
+        if (g->d.fam == G2_FAM_STRIDE || s->pred.nterm != 1) s->walker = MF_WK_VM_SPAN;
+        else if (s->span_hi == MF_SPAN_UNBOUNDED && !s->count_by_caller &&
+                 s->pred.term[0].kind == MF_T_SET && set_count(s->pred.term[0].set) >= 192)
+            s->walker = MF_WK_DFA_STAY;
+        else s->walker = MF_WK_DFA_EDGE;
+    }
 }
 
 /* ---- W2: textual mutation of the rendered text ---------------------------- */
@@ -2360,7 +2373,52 @@ static void refusal_table(void)
     CASE("empty-out-of-enum-past-AT_N", s.empty = (mf_empty)(MF_EMPTY_AT_N + 1));
     /* Q-R7-2: AT_N is refused on ADVANCE (it has no miss), as MISS is */
     CASE("ADVANCE-empty-AT_N",      (s.op = MF_OP_SKIP, s.form = MF_FORM_STMT, s.handoff = MF_H_ADVANCE,
-                                     s.empty = MF_EMPTY_AT_N));
+                                     s.walker = MF_WK_DFA_EDGE, s.empty = MF_EMPTY_AT_N));
+    /* R-54 U1 (MF_SITE_ABI 32): THE WALKER KIND's refusals, one case each */
+    {
+        static const uint8_t full[32] = { [0 ... 31] = 0xFF };
+#define ADV_ (s.op = MF_OP_SKIP, s.form = MF_FORM_STMT, s.handoff = MF_H_ADVANCE, s.empty = MF_EMPTY_NOP, \
+              h.more = "c < n", h.peek = "s[c]", h.step = "c++", h.cursor = "c")
+        CASE("walker: ADVANCE-unstated",    (ADV_, s.walker = MF_WK_UNSTATED));
+        CASE("walker: non-ADVANCE-stated",  s.walker = MF_WK_DFA_EDGE);
+        CASE("walker: out-of-enum",         (ADV_, s.walker = MF_WK__COUNT));
+        CASE("walker: DFA_STAY-nterm-2",    (ADV_, s.walker = MF_WK_DFA_STAY, s.pred.nterm = 2,
+                                             s.pred.term[1] = s.pred.term[0], s.pred.term[1].offset = 1,
+                                             s.pred.term[0].need = MF_REQUIRED, s.pred.term[1].need = MF_REQUIRED,
+                                             memcpy(s.pred.term[0].set, full, 32), memcpy(s.pred.term[1].set, full, 32)));
+        CASE("walker: DFA_STAY-span-finite",(ADV_, s.walker = MF_WK_DFA_STAY, s.span_hi = 16,
+                                             memcpy(s.pred.term[0].set, full, 32)));
+        CASE("walker: DFA_STAY-count",      (ADV_, s.walker = MF_WK_DFA_STAY, s.count_by_caller = 1,
+                                             h.count = "k", memcpy(s.pred.term[0].set, full, 32)));
+        /* F32: the walker IS an ADVANCE site's kind, so a stated `site_kind`
+           is refused (spans_design rev 4 "REFUSALS") */
+        CASE("walker: ADVANCE-site_kind-stated", (ADV_, s.walker = MF_WK_DFA_EDGE,
+                                             s.site_kind = MF_SK_DFA_SCAN));
+        /* the STEP-define refusal (slot STAY's S-step): DFA_STAY below 192 */
+        CASE("walker: DFA_STAY-191-step-define", (ADV_, s.walker = MF_WK_DFA_STAY,
+                                             memset(s.pred.term[0].set, 0, 32),
+                                             memset(s.pred.term[0].set, 0xFF, 23), s.pred.term[0].set[23] = 0x7F));
+        CASE("walker: DFA_STAY-1-step-define", (ADV_, s.walker = MF_WK_DFA_STAY));
+        /* slot STAY's admission against its reference (count >= 192 on
+           DFA_STAY) at 191/192/193: the ask's `exists` */
+        for (int cnt = 191; cnt <= 193; cnt++) {
+            mf_site s = s0; mf_hooks h;
+            memset(&h, 0, sizeof h);
+            h.indent = "    ";
+            ADV_;
+            s.walker = MF_WK_DFA_STAY;
+            memset(s.pred.term[0].set, 0, 32);
+            for (int b = 0; b < cnt; b++) s.pred.term[0].set[b >> 3] |= (uint8_t)(1u << (b & 7));
+            mf_art *art = g2_art_begin(&g_arena, "g2k", 0, NULL, NULL);
+            mf_class cls;
+            mf_rows rows = { 0 };
+            int rc = mf_ask(art, G2W(&s), &h, &cls, &rows);
+            int want = cnt >= 192;
+            api_result(!rc && cls.exists == want, "slot STAY admission at %d bytes: rc=%d exists=%d "
+                       "(reference: %d)", cnt, rc, rc ? -1 : (int)cls.exists, want);
+        }
+#undef ADV_
+    }
     {
         static mf_pred two[2];
         two[0] = s0.pred;
@@ -2406,10 +2464,13 @@ static void refusal_table(void)
     NCASE("named: no-search-start-hook",    "lo",      h.lo = NULL);
     /* ADVANCE requires more, peek and step (Q-G2-14) */
     NCASE("named: ADVANCE-without-more",    "more",    (s.op = MF_OP_SKIP, s.form = MF_FORM_STMT, s.handoff = MF_H_ADVANCE,
+                                                        s.walker = MF_WK_DFA_EDGE,
                                                         s.empty = MF_EMPTY_NOP, h.more = NULL));
     NCASE("named: ADVANCE-without-peek",    "peek",    (s.op = MF_OP_SKIP, s.form = MF_FORM_STMT, s.handoff = MF_H_ADVANCE,
+                                                        s.walker = MF_WK_DFA_EDGE,
                                                         s.empty = MF_EMPTY_NOP, h.peek = NULL));
     NCASE("named: ADVANCE-without-step",    "step",    (s.op = MF_OP_SKIP, s.form = MF_FORM_STMT, s.handoff = MF_H_ADVANCE,
+                                                        s.walker = MF_WK_DFA_EDGE,
                                                         s.empty = MF_EMPTY_NOP, h.step = NULL));
     /* the shapes §R4.7.1 item 3 lists as refused, G2 had no case for
      * (memfnfix report: "UNTESTED by G2") */
@@ -2419,7 +2480,7 @@ static void refusal_table(void)
     NCASE("SKIP-offset-1",                  NULL,      (s.op = MF_OP_SKIP, s.pred.term[0].offset = 1));
     NCASE("SKIP-offset-minus-1",            NULL,      (s.op = MF_OP_SKIP, s.pred.term[0].offset = -1));
     NCASE("ADVANCE-empty-MISS",             NULL,      (s.op = MF_OP_SKIP, s.form = MF_FORM_STMT, s.handoff = MF_H_ADVANCE,
-                                                        s.empty = MF_EMPTY_MISS));
+                                                        s.walker = MF_WK_DFA_EDGE, s.empty = MF_EMPTY_MISS));
     NCASE("EXPR-empty-NOP",                 NULL,      s.empty = MF_EMPTY_NOP);
     NCASE("FUNC-empty-NOP",                 NULL,      (s.form = MF_FORM_FUNC, s.empty = MF_EMPTY_NOP));
     NCASE("gbc-on-FIND",                    NULL,      s.guard_by_caller = 1);
@@ -3927,6 +3988,7 @@ static void mm_refusals(void)
         { mf_site s = f0; mf_hooks h = fh; s.form = MF_FORM_STMT; s.handoff = MF_H_ON_MISS; s.fold_kind = MF_FOLD_ASCII;
           mm_refuse("fold_kind ASCII on FIND/STMT/ON_MISS", &s, &h, "fold_kind", NULL); }
         { mf_site s = f0; mf_hooks h = fh; s.op = MF_OP_SKIP; s.form = MF_FORM_STMT; s.handoff = MF_H_ADVANCE; s.empty = MF_EMPTY_NOP;
+          s.walker = MF_WK_DFA_EDGE;
           h.cursor = "cur"; h.more = "cur < n"; h.peek = "s[cur]"; h.step = "cur++;"; s.fold_kind = MF_FOLD_ASCII;
           mm_refuse("fold_kind ASCII on SKIP/STMT/ADVANCE", &s, &h, "fold_kind", NULL); }
         /* a REF term in every other op (header: MISMATCH only) */
@@ -4270,6 +4332,7 @@ static void st_ref_base(st_big *B, mf_hooks *h, int W, int member)
     s->form = MF_FORM_STMT;
     s->op = MF_OP_SKIP;
     s->handoff = MF_H_ADVANCE;
+    s->walker = MF_WK_VM_SPAN;      /* MF_SITE_ABI 32: the STRIDE family's reference, W = 1 included (spans_design rev 4.1, r264 F109) */
     s->empty = MF_EMPTY_NOP;
     s->span_hi = MF_SPAN_UNBOUNDED;
     s->policy = 0;
@@ -4474,6 +4537,7 @@ static void st_refusals(void)
             static const char *const CN[4] = { "SKIP/STMT/ASSIGN", "SKIP/EXPR/RETURN", "SKIP/FUNC/RETURN", "SKIP/STMT/ASSIGN, result_decl" };
             st_ref_base(&B, &h, SW[w], c & 1);
             B.s.handoff = c == 0 || c == 3 ? MF_H_ASSIGN : MF_H_RETURN;
+            B.s.walker = MF_WK_UNSTATED;    /* not an ADVANCE site (MF_SITE_ABI 32) */
             B.s.form = c == 0 || c == 3 ? MF_FORM_STMT : c == 1 ? MF_FORM_EXPR : MF_FORM_FUNC;
             B.s.empty = c == 0 || c == 3 ? MF_EMPTY_NOP : MF_EMPTY_MISS;
             if (c == 2) B.s.pred.fn_ref = 5;
@@ -4486,6 +4550,7 @@ static void st_refusals(void)
     for (int c = 0; c < 3; c++) {
         st_ref_base(&B, &h, 1, 0);
         B.s.handoff = c == 0 ? MF_H_ASSIGN : MF_H_RETURN;
+        B.s.walker = MF_WK_UNSTATED;        /* not an ADVANCE site (MF_SITE_ABI 32) */
         B.s.form = c == 0 ? MF_FORM_STMT : c == 1 ? MF_FORM_EXPR : MF_FORM_FUNC;
         B.s.empty = c == 0 ? MF_EMPTY_NOP : MF_EMPTY_MISS;
         if (c == 2) B.s.pred.fn_ref = 5;

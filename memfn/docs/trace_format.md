@@ -222,6 +222,19 @@ r17b_prime.md §4.5 rule 2, included) writes one line after it answers:
 A presence ask (`out->npres` > 0) also records its links as `MFTRACE FD`
 lines with `phase=ask`.
 
+A site in slot STAY's scope (R-54 U1, docs/design/memfn/spans_design.md rev
+4.1 "THE ASK BRANCH": an ADVANCE SKIP site stating walker DFA_STAY, one term,
+`span_hi` unbounded, `count_by_caller` 0) records its ADMISSION after the ASK
+line, when `rc` is 0:
+
+    MFTRACE FD art=A site=H slot=STAY walker=W dir=fwd|rev members=N row=S192|S-step admit=SKIP|STEP basis=B phase=ask
+
+- `walker`: `mf_walker_name`; `members`: the stay set's cardinality (the
+  row's input); `row`/`admit`: the deciding row and its admission; the
+  walk is counted as `asked`, never `chosen`. pcrec's own per-state record
+  (`MFSTAY`, a `PCREC_CAND_TRACE` build) is joined to it by stream order
+  (tests/memfn/mfstay_count.py).
+
 ## The landmark context (PCTX)
 
 R-55 (docs/design/memfn/landctx_design.md rev 3.1, "WHY A PCTX RECORD" and

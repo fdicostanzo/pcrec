@@ -50,14 +50,16 @@ SAB_COUNT=1
 # accept-store guard itself, led by the reverse skip's own builder call
 # (`stay_advance(f, K, f->dir->scan_more)`, which the forward skip does not
 # spell) so it matches once. Same intent: `!f->views` leaves the guard.
-SAB_BEFORE='    PcrecAdvance sa = stay_advance(f, K, f->scan_more);
+SAB_BEFORE='    PcrecAdvance sa = stay_advance(f, K);
     mf_hooks h;
     mf_site *s = pcrec_memfn_advance_site(f->cx, DELEG_STAY, &sa, &h);
     pcrec_memfn_emit(f->cx, DELEG_STAY, s, &h, c);
     if (!f->views && f->d->st[K].up[UPC_PLAIN].accept)'
-SAB_AFTER='    PcrecAdvance sa = stay_advance(f, K, f->scan_more);
+SAB_AFTER='    PcrecAdvance sa = stay_advance(f, K);
     mf_hooks h;
     mf_site *s = pcrec_memfn_advance_site(f->cx, DELEG_STAY, &sa, &h);
     pcrec_memfn_emit(f->cx, DELEG_STAY, s, &h, c);
     if (f->d->st[K].up[UPC_PLAIN].accept)   /* SABOTAGE S72 */'
 # re-anchored by u2e2b1 (U2e-2 R9, 2026-12-04): readers read the form's bound strings
+
+# RE-ANCHORED 2026-12-20 by lane spansu1 (R-54 U1, spans_design rev 4.1): stay_advance derives `more` itself; the reverse skip's call lost its argument (the 5-line anchor stays unique: the forward skip has a comment between). Intent re-verified: the plant still drops the view guard on the reverse skip's sfound writer.

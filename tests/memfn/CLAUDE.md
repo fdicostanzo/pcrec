@@ -26,7 +26,8 @@ editing here: read NOTES.md first (full per-check entries, the runner-plants rul
 - row_map.py / row_map.tsv — the one parser of the row map and its table.
 - renderer_rows.tsv / stream_support.tsv — renderer rows and stream-support declarations.
 - decider_census.py / decider_census.tsv — the decider census: every kit function deciding a "find the span" question.
-- reach_equal.py — reach equality between two trace builds (opt-in, no make target).
+- reach_equal.py — reach equality between two trace builds (opt-in, no make target; `--born` names rows new on the build side).
+- mfstay_count.py — counts a trace build's MFSTAY records (R-54 U1 slot STAY asks), joined to the kit's FD STAY records and re-derived from the emitted tables.
 - mk_mftrace_lib.sh — builds the traced library the rows half links against.
 - occurrence_oracle.py / occurrence_oracle_selftest.py — the occurrence oracle and its self-test.
 - compile_class_selftest.py — K187 drill: refused = pcrec's own diagnostic, a kill/timeout/crash RAISES at the kit sites; its `run_sweep` drills emit_sweep.py COLLECTING the same failures per cell and ending RED (both run by simd_floor_check.py).

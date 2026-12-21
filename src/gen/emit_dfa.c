@@ -4865,9 +4865,6 @@ static void cand_derive(CandSet *cs, const uint8_t set[256], int offset)
     cs->one_member = cs->usable && cs->count == 1;
 }
 
-/* the pure-stay primitive, defined beside `stay_set` (its home) */
-static bool dfa_edge_stays(const Dfa *d, int st, int cl);
-
 /* ENG_UNANCH's caller: the bytes on which the start state does not stay put —
  * i.e. the bytes that ADVANCE the pattern. A run of bytes outside this set
  * leaves the machine parked in `st`, so the scan may jump over it. */
@@ -4875,7 +4872,7 @@ static void cand_from_escapes(CandSet *cs, const Dfa *d, int st)
 {
     uint8_t set[256];
     for (int b = 0; b < 256; b++)
-        set[b] = (uint8_t)!dfa_edge_stays(d, st, d->clsmap[b]);
+        set[b] = (uint8_t)!pcrec_dstate_stays(&d->st[st], st, d->clsmap[b]);
     cand_derive(cs, set, 0);
 }
 
@@ -5519,110 +5516,13 @@ static int dfa_uniform_folds(Ctx *cx)
 
 /* ---- ENG_UNANCH: table-driven forward + reverse (D7) ---- */
 
-/* M2.1 self-loop skip: pick up to 4 states (excluding `exclude`) that stay
- * put on >= 192 of 256 bytes — their scan degenerates to a SIMD-friendly
- * skip loop. Motivated by compare case h (`.*=.*`): the post-'=' state
- * self-loops on everything but '\n' in both machines.
- *
- * M2.10 tried replacing this absolute byte count with a fraction of the
- * state's LIVE bytes, so that narrow-alphabet patterns like `[01]*1[01]{8}`
- * (2 live bytes, 100% stay) would qualify — R2-A5 had described that case as
- * having "no skip-eligible states". The reasoning was sound and the result
- * was a REGRESSION: it gives case (f) one reverse skip table and measures
- * 158.6/159.1 -> 118.7 MB/s on the compare harness and 159.1/157.5 ->
- * 115.9/115.8 MB/s on bdriver, spreads 1.01-1.02x, i.e. ~27% slower on the
- * exact case it was meant to fix. Reverted; see D13 and the 2026-08-09
- * journal entry. Do not re-attempt without measuring the REVERSE machine
- * specifically — the suspicion is that a backward byte-at-a-time skip loop
- * loses to the reverse table walk, but that is untested. */
-static int pick_skip_states(const Dfa *d, int exclude, int out[4])
-{
-    int cls_size[256] = {0};
-    for (int b = 0; b < 256; b++) cls_size[d->clsmap[b]]++;
-    int nout = 0;
-    for (int pass = 0; pass < 4; pass++) {
-        int best = -1, bestcnt = 191;
-        for (int i = 0; i < d->n; i++) {
-            if (i == exclude) continue;
-            /* [M6.2 wave B] A STATE WHOSE ACCEPT DEPENDS ON THE NEXT BYTE IS
-             * NOT SKIP-ELIGIBLE, and this is the D11-rule-1 hazard §3.6.1
-             * describes, resolved by declining rather than by intersecting.
-             *
-             * A skip advances without consulting accept flags and records
-             * only its LANDING position. That is sound while the accept bit
-             * is constant across the run — which the pre-wave scalar accept
-             * made true unconditionally, and a class-indexed one does not.
-             * The concrete loss: a forward skip whose run's bytes all accept
-             * landing on a byte whose class does not, with `last` wanting the
-             * LARGEST accepting position, throws away every position it just
-             * passed.
-             *
-             * §3.6.1 argues from §3.5 that `\b` cannot reach this, on the
-             * ground that a skip set is a union of classes and therefore
-             * pins next-is-word across the run. THE SECOND HALF DOES NOT
-             * FOLLOW: a union of classes may perfectly well contain both word
-             * and non-word classes (a state that stays put on both `a` and
-             * ` ` has exactly such a stay set). So the argument is not
-             * available and this declines instead. Declining is always safe
-             * and costs nothing on any pattern without a next-byte-sensitive
-             * accept — i.e. nothing in the pre-wave corpus, where this test
-             * is false at every state. */
-            if (state_acc_varies(d, &d->st[i])) continue;
-            /* [OPT-5] A STATE CARRYING A SCAN EDGE IS NOT SKIP-ELIGIBLE, and
-             * this is a structural exclusion rather than a preference: the
-             * scan edge's own soundness argument (src/opt/scanedge.c's
-             * header) is that nothing between it and the step advances the
-             * position, and a stay skip at the same state fires BEFORE it and
-             * does exactly that. Its interior states are gone by then, so the
-             * step that followed such a skip would read a table cell the pass
-             * killed. Costs nothing on any machine without a scan edge, which
-             * is every machine in the pre-[OPT-5] corpus.
-             *
-             * IT READS THE ANNOTATION AND NOT AXIS H, which is the honest
-             * question rather than a shortcut past the selection: what this
-             * exclusion needs to know is whether the PASS left a run's
-             * interior deleted here, and this function has no `Ctx` to ask
-             * an axis through. The two agree in both directions anyway —
-             * under `-fno-scan-edge` the pass writes no annotation, so
-             * neither the axis nor this test can be true. */
-            if (d->st[i].scan_span != 0) continue;
-            bool taken = false;
-            for (int k = 0; k < nout; k++)
-                if (out[k] == i) taken = true;
-            if (taken) continue;
-            int stay = 0;
-            for (int cl = 0; cl < d->ncls; cl++)
-                if (dfa_edge_stays(d, i, cl)) stay += cls_size[cl];
-            if (stay > bestcnt) { bestcnt = stay; best = i; }
-        }
-        if (best < 0) break;
-        out[nout++] = best;
-    }
-    return nout;
-}
-
-/* Is state `st`'s edge on class `cl` a PURE STAY (the step leaves the machine
- * in `st` itself)? The emitter's one spelling of the question ([FLIP-LOSSES]
- * RM-5): the stay set below, `pick_skip_states`' per-class count and
- * `cand_from_escapes` (its complement, the exit set) all read it. Not the
- * only one in the tree: src/opt/scanedge.c still asks it three more times
- * through locals (`nx == s`, `t == p`, `t == s` after a `tr[]` load; it
- * cannot call this `static`); the plan routes them through a shared inline
- * (architecture.md part 3, register row 52). An edge INTO some other named
- * state (a seed, `s0`, a scan target) is a different question and does not
- * route here. */
-static bool dfa_edge_stays(const Dfa *d, int st, int cl)
-{
-    return d->st[st].tr[cl] == st;
-}
-
 /* The STAY set of state `idx` (1 for every byte whose step leaves the machine
  * in that state): the table below and the STAY site's term read this one
  * derivation. */
 static void stay_set(const Dfa *d, int idx, uint8_t stay[256])
 {
     for (int b = 0; b < 256; b++)
-        stay[b] = (uint8_t)dfa_edge_stays(d, idx, d->clsmap[b]);
+        stay[b] = (uint8_t)pcrec_dstate_stays(&d->st[idx], idx, d->clsmap[b]);
 }
 
 /* The 256-byte STAY set for state `idx`: 1 for every byte that leaves the
@@ -6366,6 +6266,15 @@ struct MemfnFind {
     int            holdback;   /* the D11 bound the builder stated (`PcrecFind.holdback`) */
 };
 
+/* [R-54 U1] THE STAY SKIP CAP, UNMEASURED: M2.1's four, kept byte-identical;
+ * the cap prices pcrec's dispatch frame (each chosen state is a compare arm
+ * in the emitted scan loop: emit_scan_loop, dir_fwd_skip), D211 DIS-3; revisit
+ * on a census showing a machine with more than 4 kit-accepted states. Its
+ * readers, all in this file: `DfaForm.skip[]`, `pick_skip_states`' `out[]`
+ * and its stop. Not caller-visible (no limits.def row); its cited allowlist
+ * entry is tests/registry/limits_check.sh's LIMIT_ALLOWLIST. */
+#define PCREC_STAY_SKIP_CAP 4
+
 /* ONE MACHINE'S FORM. Everything an emitter below is allowed to read. */
 struct DfaForm {
     /* [OPT-K] the Ctx, originally for `pcrec_ctx_fail` alone. Two arms of the
@@ -6411,7 +6320,7 @@ struct DfaForm {
     bool           viewsel;        /* the position-view indirection exists */
     const char    *src;            /* the state the accept and the step read:
                                     * `statev`, or `viewv` under `viewsel` */
-    int            nskip, skip[4];
+    int            nskip, skip[PCREC_STAY_SKIP_CAP];
     /* [OPT-5] The states carrying a SCAN EDGE, read straight off
      * `DState.scan_span` — src/opt/scanedge.c chose them and this is a walk
      * for them, never a second selection. The array is sized by the same
@@ -10560,25 +10469,197 @@ bool pcrec_dfa_scan_state_written(Ctx *cx, const Dfa *d)
 
 /* ---- AXIS F: the two directions ----------------------------------------- */
 
+/* The STAY site's member for state `K`: pcrec's own stay-table read. */
+static const char *stay_member(const DfaForm *f, int K)
+{
+    return dfa_fragf(f->cx, "%s_%s_stay%d[%s]", f->p, f->dir->c.name, K, f->dir->peek);
+}
+
 /* [MEMFN] R4h (M3): the STAY skip for state `K` as an in-loop ADVANCE site of
  * DELEG_SITES row STAY (integration.md §15.7): the stay set, the direction's
- * peek, step and cursor, and `more`, the run's bound, which is the caller's
- * (under a view the forward run stops at n-1). The member is pcrec's own
- * stay-table read. The kit writes the `while`; the entry guard, the accept
- * store and the closing brace stay the caller's. */
-static PcrecAdvance stay_advance(const DfaForm *f, int K, const char *more)
+ * peek, step and cursor, and `more`, the run's bound (R-54 U1: derived HERE,
+ * once, so the ask and the define read one derivation: forward
+ * `scan_position < subject_length`, or `+ 1 <` under a view, where the run
+ * stops at n-1; reverse the form's `scan_more`). The member is pcrec's own
+ * stay-table read, written into `member[0]`; the stay set into `set` (both
+ * the caller's storage, so one site can be re-pointed per state: the ask).
+ * The walker is DFA_STAY (MF_SITE_ABI 32). The kit writes the `while`; the
+ * entry guard, the accept store and the closing brace stay the caller's. */
+static PcrecAdvance stay_advance_in(const DfaForm *f, int K, uint8_t *set,
+                                    const char **member)
 {
-    uint8_t *set = pcrec_arena_alloc(&f->cx->arena, 256);
     stay_set(f->d, K, set);
-    const char **member = pcrec_arena_alloc(&f->cx->arena, sizeof *member);
-    member[0] = dfa_fragf(f->cx, "%s_%s_stay%d[%s]", f->p, f->dir->c.name, K,
-                          f->dir->peek);
+    member[0] = stay_member(f, K);
+    const char *more = f->dir->reverse ? f->scan_more
+                     : dfa_fragf(f->cx, "scan_position %s subject_length",
+                                 f->views ? "+ 1 <" : "<");
     return (PcrecAdvance){
         .stride = 1, .member = member,
         .set = set, .reverse = f->dir->reverse, .more = more,
         .peek = f->dir->peek, .step = f->dir->advance, .cursor = f->dir->posv,
         .span = MF_SPAN_UNBOUNDED,
-        .indent = dfa_fragf(f->cx, "%s    ", f->dir->bind) };
+        .indent = dfa_fragf(f->cx, "%s    ", f->dir->bind), .walker = MF_WK_DFA_STAY };
+}
+
+static PcrecAdvance stay_advance(const DfaForm *f, int K)
+{
+    uint8_t *set = pcrec_arena_alloc(&f->cx->arena, 256);
+    const char **member = pcrec_arena_alloc(&f->cx->arena, sizeof *member);
+    return stay_advance_in(f, K, set, member);
+}
+
+/* M2.1 self-loop skip, DELEGATED (R-54 U1, spans_design rev 4 "The ask,
+ * pcrec's side"): which states of the machine carry a stay skip. pcrec
+ * keeps the three soundness declines below and its own ORDER (stay count
+ * descending, index ascending, over the eligible states with a non-empty
+ * stay set); the ADMISSION is the memfn kit's (slot STAY, asked through
+ * `mf_ask`: its row S192 admits a state staying put on >= 192 of 256 bytes,
+ * M2.1's threshold, motivated by compare case h (`.*=.*`)). pcrec asks in
+ * that order and stops when PCREC_STAY_SKIP_CAP states are accepted; the
+ * chosen list is the accepted states in ask order. ONE site and ONE
+ * `mf_rows` per machine: built once, the site's term and member re-pointed
+ * per state. A -1 from `mf_ask` is an internal error, never a step. A
+ * PCREC_CAND_TRACE build asks EVERY eligible state (no artifact byte depends
+ * on it) and writes one `MFSTAY` record per state and one per machine.
+ *
+ * M2.10 tried replacing this absolute byte count with a fraction of the
+ * state's LIVE bytes, so that narrow-alphabet patterns like `[01]*1[01]{8}`
+ * (2 live bytes, 100% stay) would qualify — R2-A5 had described that case as
+ * having "no skip-eligible states". The reasoning was sound and the result
+ * was a REGRESSION: it gives case (f) one reverse skip table and measures
+ * 158.6/159.1 -> 118.7 MB/s on the compare harness and 159.1/157.5 ->
+ * 115.9/115.8 MB/s on bdriver, spreads 1.01-1.02x, i.e. ~27% slower on the
+ * exact case it was meant to fix. Reverted; see D13 and the 2026-08-09
+ * journal entry. Do not re-attempt without measuring the REVERSE machine
+ * specifically — the suspicion is that a backward byte-at-a-time skip loop
+ * loses to the reverse table walk, but that is untested. */
+typedef struct { int st, cnt; } StayCand;
+
+static int stay_cand_order(const void *x, const void *y)
+{
+    const StayCand *a = x, *b = y;
+    if (a->cnt != b->cnt) return a->cnt > b->cnt ? -1 : 1;
+    return (a->st > b->st) - (a->st < b->st);    /* index ascending on a tie */
+}
+
+static int pick_skip_states(const DfaForm *f, int exclude, int out[PCREC_STAY_SKIP_CAP])
+{
+    const Dfa *d = f->d;
+    int cls_size[256] = {0};
+    for (int b = 0; b < 256; b++) cls_size[d->clsmap[b]]++;
+    StayCand *cand = pcrec_arena_alloc(&f->cx->arena,
+                                       (size_t)(d->n > 0 ? d->n : 1) * sizeof *cand);
+    int ncand = 0;
+#ifdef PCREC_CAND_TRACE
+    const char *mname = f->dir->c.name, *mdir = f->dir->reverse ? "rev" : "fwd";
+#define MFSTAY_DECLINE(i, why)                                                 \
+    fprintf(stderr, "MFSTAY %s %s %d %d decline=%s chosen=0 order=-\n", mname, mdir, (i), stay, why)
+#else
+#define MFSTAY_DECLINE(i, why) ((void)0)
+#endif
+    for (int i = 0; i < d->n; i++) {
+        /* the state's stay count, pcrec's own (every MFSTAY line carries it) */
+        int stay = 0;
+        for (int cl = 0; cl < d->ncls; cl++)
+            if (pcrec_dstate_stays(&d->st[i], i, cl)) stay += cls_size[cl];
+        if (i == exclude) { MFSTAY_DECLINE(i, "prefilter-s0"); continue; }
+        /* [M6.2 wave B] A STATE WHOSE ACCEPT DEPENDS ON THE NEXT BYTE IS
+         * NOT SKIP-ELIGIBLE, and this is the D11-rule-1 hazard §3.6.1
+         * describes, resolved by declining rather than by intersecting.
+         *
+         * A skip advances without consulting accept flags and records
+         * only its LANDING position. That is sound while the accept bit
+         * is constant across the run — which the pre-wave scalar accept
+         * made true unconditionally, and a class-indexed one does not.
+         * The concrete loss: a forward skip whose run's bytes all accept
+         * landing on a byte whose class does not, with `last` wanting the
+         * LARGEST accepting position, throws away every position it just
+         * passed.
+         *
+         * §3.6.1 argues from §3.5 that `\b` cannot reach this, on the
+         * ground that a skip set is a union of classes and therefore
+         * pins next-is-word across the run. THE SECOND HALF DOES NOT
+         * FOLLOW: a union of classes may perfectly well contain both word
+         * and non-word classes (a state that stays put on both `a` and
+         * ` ` has exactly such a stay set). So the argument is not
+         * available and this declines instead. Declining is always safe
+         * and costs nothing on any pattern without a next-byte-sensitive
+         * accept — i.e. nothing in the pre-wave corpus, where this test
+         * is false at every state. */
+        if (state_acc_varies(d, &d->st[i])) { MFSTAY_DECLINE(i, "accept-varies"); continue; }
+        /* [OPT-5] A STATE CARRYING A SCAN EDGE IS NOT SKIP-ELIGIBLE, and
+         * this is a structural exclusion rather than a preference: the
+         * scan edge's own soundness argument (src/opt/scanedge.c's
+         * header) is that nothing between it and the step advances the
+         * position, and a stay skip at the same state fires BEFORE it and
+         * does exactly that. Its interior states are gone by then, so the
+         * step that followed such a skip would read a table cell the pass
+         * killed. Costs nothing on any machine without a scan edge, which
+         * is every machine in the pre-[OPT-5] corpus.
+         *
+         * IT READS THE ANNOTATION AND NOT AXIS H, which is the honest
+         * question rather than a shortcut past the selection: what this
+         * exclusion needs to know is whether the PASS left a run's
+         * interior deleted here, and this function has no `Ctx` to ask
+         * an axis through. The two agree in both directions anyway —
+         * under `-fno-scan-edge` the pass writes no annotation, so
+         * neither the axis nor this test can be true. */
+        if (d->st[i].scan_span != 0) { MFSTAY_DECLINE(i, "scan-edge"); continue; }
+        if (stay == 0) { MFSTAY_DECLINE(i, "empty"); continue; }
+        cand[ncand++] = (StayCand){ i, stay };
+    }
+#undef MFSTAY_DECLINE
+    if (ncand == 0) {
+#ifdef PCREC_CAND_TRACE
+        fprintf(stderr, "MFSTAY %s %s cap=%d accepted=0\n", mname, mdir, PCREC_STAY_SKIP_CAP);
+#endif
+        return 0;
+    }
+    qsort(cand, (size_t)ncand, sizeof *cand, stay_cand_order);
+    /* ONE site and ONE `mf_rows` per machine, re-pointed per state (its term
+       rewritten, its member re-pointed) */
+    uint8_t *set = pcrec_arena_alloc(&f->cx->arena, 256);
+    const char **member = pcrec_arena_alloc(&f->cx->arena, sizeof *member);
+    PcrecAdvance sa = stay_advance_in(f, cand[0].st, set, member);
+    mf_hooks h;
+    mf_site *site = pcrec_memfn_advance_site(f->cx, DELEG_STAY, &sa, &h);
+    mf_art *art = pcrec_memfn_art(f->cx);
+    mf_rows *rows = pcrec_memfn_rows(f->cx, site, PCREC_ROWS_PROOF);
+    int nout = 0, nacc = 0;
+    for (int k = 0; k < ncand; k++) {
+#ifndef PCREC_CAND_TRACE
+        if (nout >= PCREC_STAY_SKIP_CAP) break;
+#endif
+        int K = cand[k].st;
+        if (k > 0) {
+            stay_set(d, K, set);
+            member[0] = stay_member(f, K);
+            pcrec_memfn_term_set(&site->pred.term[0], 0, set, 0, MF_REQUIRED);
+        }
+        mf_class cls;
+        int rc = mf_ask(art, site, &h, &cls, rows);
+        if (rc) {
+            pcrec_ctx_fail(f->cx, 0, "internal error: the memfn kit refuses the stay "
+                           "skip's admission ask for state %d of the %s machine "
+                           "(src/gen/emit_dfa.c, pick_skip_states)", K, f->dir->c.name);
+            return nout;
+        }
+        int accepted = cls.exists;
+        nacc += accepted;
+        int chosen = accepted && nout < PCREC_STAY_SKIP_CAP;
+        if (chosen) out[nout++] = K;
+#ifdef PCREC_CAND_TRACE
+        fprintf(stderr, "MFSTAY %s %s %d %d %s chosen=%d order=%d\n", mname, mdir, K,
+                cand[k].cnt, accepted ? "skip" : "step", chosen, k);
+#endif
+    }
+#ifdef PCREC_CAND_TRACE
+    fprintf(stderr, "MFSTAY %s %s cap=%d accepted=%d\n", mname, mdir,
+            PCREC_STAY_SKIP_CAP, nacc);
+#else
+    (void)nacc;
+#endif
+    return nout;
 }
 
 /* AXIS F, forward: the in-loop STAY skip for state `K` — while the token is
@@ -10602,8 +10683,7 @@ static void dir_fwd_skip(StrBuf *c, const DfaForm *f, int K, const char *kw)
      * `dir->c.name`), so a hardcoded "forward" here emitted a reference to a
      * table that does not exist in that function. Byte-for-byte unchanged on
      * the forward machine, whose `c.name` IS "forward". */
-    PcrecAdvance sa = stay_advance(f, K, dfa_fragf(f->cx, "scan_position %s subject_length",
-                                                   f->views ? "+ 1 <" : "<"));
+    PcrecAdvance sa = stay_advance(f, K);
     mf_hooks h;
     mf_site *s = pcrec_memfn_advance_site(f->cx, DELEG_STAY, &sa, &h);
     pcrec_memfn_emit(f->cx, DELEG_STAY, s, &h, c);
@@ -10632,7 +10712,7 @@ static void dir_rev_skip(StrBuf *c, const DfaForm *f, int K, const char *kw)
      * but the reverse machine reaches this emitter today, so the text is
      * unchanged; spelling it from `dir->c.name` is what stops the next
      * direction re-learning [ENG-ABS]'s lesson. */
-    PcrecAdvance sa = stay_advance(f, K, f->scan_more);
+    PcrecAdvance sa = stay_advance(f, K);
     mf_hooks h;
     mf_site *s = pcrec_memfn_advance_site(f->cx, DELEG_STAY, &sa, &h);
     pcrec_memfn_emit(f->cx, DELEG_STAY, s, &h, c);
@@ -14386,7 +14466,7 @@ static PcrecAdvance edge_advance(const DfaForm *f, int head, const char *test, i
         .peek = f->dir->peek, .step = f->dir->advance, .cursor = f->dir->posv,
         .count = span < 0 ? NULL : "scan_run_length", .count_start = 1,
         .span = span < 0 ? MF_SPAN_UNBOUNDED : (uint64_t)span,
-        .indent = dfa_fragf(f->cx, "%s    ", f->dir->bind) };
+        .indent = dfa_fragf(f->cx, "%s    ", f->dir->bind), .walker = MF_WK_DFA_EDGE };
 }
 
 /* Emits the [OPT-5] scan edge for chain head `head`: a bounded-count loop
@@ -14625,7 +14705,7 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
     /* The SEARCH scan never skips out of its own start state — the prefilter
      * owns that position. The reverse machine and [ENG-ABS]'s anchored
      * MATCH-HERE machine have no prefilter, so nothing owns theirs. */
-    f->nskip   = pick_skip_states(d, dir->prefilter_owns_start ? d->s0 : -1,
+    f->nskip   = pick_skip_states(f, dir->prefilter_owns_start ? d->s0 : -1,
                                   f->skip);
     /* [OPT-5] and the scan edges, which are a READ rather than a selection:
      * src/opt/scanedge.c annotated the machine, and a second choice here is

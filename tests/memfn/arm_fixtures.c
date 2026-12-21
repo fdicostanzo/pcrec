@@ -802,6 +802,10 @@ static mf_site adv_site(int caller, uint64_t span)
     s.pred.plan_hint = MF_NO_PRED;
     t_set(&s.pred.term[0], 0, "0123456789", 0);
     s.pred.term[0].need = MF_REQUIRED;
+    /* MF_SITE_ABI 32 (R-54 U1): the walker is STATED. These fixtures are the
+       scan edge's loop (its hooks, below), so DFA_EDGE; a STAY or VM fixture
+       states its own (tgt[], stride_site) */
+    s.walker = MF_WK_DFA_EDGE;
     return s;
 }
 
@@ -918,6 +922,7 @@ static const char *h_stride_member(void *u, uint32_t term, const char *byte_expr
 static mf_site stride_site(const StrideFx *x)
 {
     mf_site s = adv_site(x->caller, x->span);
+    s.walker = MF_WK_VM_SPAN;           /* VMSTRIDE (MF_SITE_ABI 32) */
     s.pred.nterm = (uint8_t)x->w;
     for (unsigned i = 0; i < x->w; i++) {
         mf_term *t = &s.pred.term[i];
@@ -1318,6 +1323,15 @@ static void gate_cases(void)
     av.empty = MF_EMPTY_AT_N;
     mf_hooks vh = adv_hooks(cls[0].h, &uf);
     gate_case("adv-at-n-refused", &av, &vh, &vh);
+    /* R-54 U1 (MF_SITE_ABI 32; spans_design rev 4.1 "REFUSALS"): the walker
+       IS an ADVANCE site's kind, so a stated `site_kind` is refused, as is an
+       unstated walker (sabotage S4740's net) */
+    mf_site aw = adv_site(0, MF_SPAN_UNBOUNDED);
+    aw.site_kind = MF_SK_DFA_SCAN;
+    gate_case("adv-site_kind-stated", &aw, &vh, &vh);
+    aw = adv_site(0, MF_SPAN_UNBOUNDED);
+    aw.walker = MF_WK_UNSTATED;
+    gate_case("adv-walker-unstated", &aw, &vh, &vh);
 
     /* M7 prep (R-8, MF_VOCAB 3, MF_SITE_ABI 7): the MISMATCH. POSITIVE: the
        exact and expression folds take the generic row, the in-place fold
@@ -3603,49 +3617,49 @@ int main(int argc, char **argv)
        zero movers. The term's set is descriptive only: the member hook is
        pcrec's own text and the kit pastes it opaque, parenthesized. */
     static const struct { const char *name; int caller; uint64_t span;
-                          const char *set_not, *set; AdvH h; AdvX x; } tgt[] = {
+                          const char *set_not, *set; AdvH h; AdvX x; uint8_t walker; } tgt[] = {
         /* a[^x]*: STAY forward (dir_fwd_skip) */
         { "adv-stay-fwd", 0, MF_SPAN_UNBOUNDED, "x", NULL,
           { "scan_position < subject_length", "subject[scan_position]", "scan_position++",
             NULL, 0 },
-          { "rx_forward_stay1[subject[scan_position]]", "scan_position", "            " } },
+          { "rx_forward_stay1[subject[scan_position]]", "scan_position", "            " }, MF_WK_DFA_STAY },
         /* a[^x]*: STAY reverse (dir_rev_skip; `peek` owns the -1) */
         { "adv-stay-rev", 0, MF_SPAN_UNBOUNDED, "x", NULL,
           { "rewind_position > search_from", "subject[rewind_position - 1]", "rewind_position--",
             NULL, 0 },
           { "rx_reverse_stay0[subject[rewind_position - 1]]", "rewind_position",
-            "                " } },
+            "                " }, MF_WK_DFA_STAY },
         /* a[^x]*x$: STAY forward with a view (`+ 1 <` in `more`) */
         { "adv-stay-view", 0, MF_SPAN_UNBOUNDED, "x", NULL,
           { "scan_position + 1 < subject_length", "subject[scan_position]", "scan_position++",
             NULL, 0 },
-          { "rx_forward_stay1[subject[scan_position]]", "scan_position", "            " } },
+          { "rx_forward_stay1[subject[scan_position]]", "scan_position", "            " }, MF_WK_DFA_STAY },
         /* [a-z]*: EDGE unbounded (emit_scan_edge, span < 0) */
         { "adv-edge-unbounded", 0, MF_SPAN_UNBOUNDED, NULL, "abcdefghijklmnopqrstuvwxyz",
           { "scan_position < subject_length", "subject[scan_position]", "scan_position++",
             NULL, 0 },
-          { "(unsigned)(subject[scan_position] - 97) <= 25u", "scan_position", "            " } },
+          { "(unsigned)(subject[scan_position] - 97) <= 25u", "scan_position", "            " }, MF_WK_DFA_EDGE },
         /* a[0-9]{3,20}x: EDGE bounded, forward (anchored machine), caller's counter */
         { "adv-edge-counted-fwd", 1, 3, NULL, "0123456789",
           { "scan_position < subject_length", "subject[scan_position]", "scan_position++",
             "scan_run_length", 1 },
-          { "(unsigned)(subject[scan_position] - 48) <= 9u", "scan_position", "            " } },
+          { "(unsigned)(subject[scan_position] - 48) <= 9u", "scan_position", "            " }, MF_WK_DFA_EDGE },
         /* a[0-9]{3,20}x: EDGE bounded, reverse, caller's counter */
         { "adv-edge-counted-rev", 1, 3, NULL, "0123456789",
           { "rewind_position > search_from", "subject[rewind_position - 1]", "rewind_position--",
             "scan_run_length", 1 },
           { "(unsigned)(subject[rewind_position - 1] - 48) <= 9u", "rewind_position",
-            "                " } },
+            "                " }, MF_WK_DFA_EDGE },
         /* (a)[a-z]{2,9}x --engine=vm: VMSPAN with the caller's `it_` */
         { "adv-vmspan-it", 1, 9, NULL, "abcdefghijklmnopqrstuvwxyz",
           { "rx_span_cursor + 1 <= lim_", "subject[rx_span_cursor + 0]", "rx_span_cursor += 1",
             "it_", 0 },
-          { "(unsigned)(subject[rx_span_cursor + 0] - 97) <= 25u", "rx_span_cursor", "        " } },
+          { "(unsigned)(subject[rx_span_cursor + 0] - 97) <= 25u", "rx_span_cursor", "        " }, MF_WK_VM_SPAN },
         /* a[a-z]*x --engine=vm: VMSPAN, no counter */
         { "adv-vmspan", 0, MF_SPAN_UNBOUNDED, NULL, "abcdefghijklmnopqrstuvwxyz",
           { "rx_span_cursor + 1 <= lim_", "subject[rx_span_cursor + 0]", "rx_span_cursor += 1",
             NULL, 0 },
-          { "(unsigned)(subject[rx_span_cursor + 0] - 97) <= 25u", "rx_span_cursor", "        " } },
+          { "(unsigned)(subject[rx_span_cursor + 0] - 97) <= 25u", "rx_span_cursor", "        " }, MF_WK_VM_SPAN },
     };
     for (size_t i = 0; i < sizeof tgt / sizeof tgt[0]; i++) {
         s = adv_site(tgt[i].caller, tgt[i].span);
@@ -3657,6 +3671,7 @@ int main(int argc, char **argv)
             t_set(t, 0, tgt[i].set, 0);
         }
         t->need = MF_REQUIRED;
+        s.walker = tgt[i].walker;
         bad |= render_adv_x(dir, tgt[i].name, &s, tgt[i].h, &tgt[i].x);
     }
 

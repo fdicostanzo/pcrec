@@ -64,3 +64,13 @@ pattern [\x80-\xff]+
 m "\x80\x90\xa0\xb0\xc0\xd0\xe0\xff" 0 8
 n "\x7f"
 
+
+# R-54 U1 (spans_design rev 4.1, N7; lane spansu1): a DFA state staying put on
+# exactly 191 bytes (\x41-\xff), one below the memfn kit's S192 admission, so
+# it STEPS (no stay table); the plant "S192 at 191" moves this artifact.
+# Expectations: python3 re over bytes.
+pattern a[\x41-\xff]*\n
+m "xaAB\xff\n" 1 6
+m "a\n" 0 2
+n "aA@\n"
+m "a\xc8Z\nq" 0 4

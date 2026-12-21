@@ -512,6 +512,13 @@ DIFFER_PINS = {
     ("byte", "-fprefilter-collapse", "c-vm"): (0, 0, None),
     ("byte", "--harness=no-length-prune", "c-default"): (449, 112, b"(a)*b"),
     ("byte", "--harness=no-length-prune", "c-vm"): (678, 0, b"(a)*b"),
+    # R-54 U1 (lane spansu1, 2026-12-20; spans_design rev 4.1 U1 GATE): the
+    # pre-existing -fno-scan-edge deny moves bytes on the default engine (the
+    # scan edge's ADVANCE sites), none under --engine=vm (ASSERT_ZERO below).
+    # MEASURED at the U1 build vs BASE 700d9a6f9 (the kit tip), both under the flag: U1
+    # delta 0 movers; c-default differ 1279/1279, stamp 0/0 on both sides.
+    ("byte", "-fno-scan-edge", "c-default"): (1279, 0, b".*=.*"),
+    ("byte", "-fno-scan-edge", "c-vm"): (0, 0, None),
     # the two non-start-family flags, the ONLY floors that let a SIMD-on or a
     # comments-on zero-mover sweep run ([SWEEPARM]): neither moves a start stamp
     # (stamp floor 0). MEASURED, not estimated, at lane/memfn-fd 39f13e397 (main
@@ -653,7 +660,9 @@ ASSERT_ZERO = {("utf8", "--harness=no-end-window", "c-default"),
     (base, "--memfn=no-" + row, "c-vm")
     for base in ("byte", "utf8") for row in ("fd-pres-g1", "fd-pres-pick")} | {
     # R-47 U2: the vector span is a window walk's; under --engine=vm there is none
-    (base, "--memfn=no-span-vector", "c-vm") for base in ("byte", "utf8")}
+    (base, "--memfn=no-span-vector", "c-vm") for base in ("byte", "utf8")} | {
+    # R-54 U1: the scan edge is the DFA's; under --engine=vm there is none
+    ("byte", "-fno-scan-edge", "c-vm")}
 
 # The NULL arm: the flag is empty, so BASE+FLAG is BASE's argv and the
 # DIFFER count must be exactly 0 (a deterministic compiler). It proves the

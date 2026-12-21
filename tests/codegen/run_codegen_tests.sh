@@ -227,6 +227,39 @@ if gen dense '[01]*1[01]{8}'; then
     fi
 fi
 
+# ---- R-54 U1: the stay skip's ADMISSION is the memfn kit's (slot STAY) -----
+# spans_design.md rev 4.1 (lane spansu1): pick_skip_states keeps pcrec's three
+# soundness declines and its ORDER (stay count desc, index asc), asks the kit
+# (`mf_ask`, slot STAY: S192 admits a DFA_STAY state staying put on >= 192 of
+# 256 bytes, S-step the rest) and stops at PCREC_STAY_SKIP_CAP accepted. The
+# EXACT table set per witness, today's bytes (U1 is a byte-identical
+# refactor), so each U1 plant moves one of them (S4731-S4742's codegen net):
+#   N2  a[^\n]*b..f   stay1..4 per machine: 6/5/5 accepted, the first 4 chosen
+#                     (a flipped tie or a stop at CAP - 1 moves it)
+#   N7  [\x40-\xff]   192 bytes: admitted (S192 at 193 drops it)
+#       [\x41-\xff]   191 bytes: stepped (S192 at 191 admits it)
+#   .*=.*             forward s0 is the prefilter's: no forward table
+#   a(b|c)+d          stays on 1-2 bytes: no table (a contract plant that
+#                     admits every state through `generic` adds one)
+u1_stays() { # u1_stays <name> -> the sorted stay tables of <name>.c, one line
+    grep -oE 'rx_[a-z]+_stay[0-9]+\[256\]' "$WORKDIR/$1.c" | LC_ALL=C sort -u | tr '\n' ' '
+}
+u1_want() { # u1_want <name> <pattern> <expected table list>
+    if gen "$1" "$2"; then
+        got="$(u1_stays "$1")"
+        if [ "$got" = "$3" ]; then
+            ok "R-54 U1: '$2' carries exactly its stay tables [${3:-none}]"
+        else
+            bad "R-54 U1: '$2' stay tables [${got:-none}], want [${3:-none}] (slot STAY's admission, the order, the cap or a decline moved)"
+        fi
+    fi
+}
+u1_want u1n2 'a[^\n]*b[^\n]*c[^\n]*d[^\n]*e[^\n]*f' 'rx_anchored_stay1[256] rx_anchored_stay2[256] rx_anchored_stay3[256] rx_anchored_stay4[256] rx_forward_stay1[256] rx_forward_stay2[256] rx_forward_stay3[256] rx_forward_stay4[256] rx_reverse_stay1[256] rx_reverse_stay2[256] rx_reverse_stay3[256] rx_reverse_stay4[256] '
+u1_want u1n192 'a[\x40-\xff]*\n' 'rx_anchored_stay1[256] rx_forward_stay1[256] rx_lmverify_stay1[256] '
+u1_want u1n191 'a[\x41-\xff]*\n' ''
+u1_want u1h '.*=.*' 'rx_anchored_stay0[256] rx_reverse_stay0[256] '
+u1_want u1step 'a(b|c)+d' ''
+
 # ---- M2.12 ordering is ASYMMETRIC, and deliberately so ------------------
 # EOL machines must evaluate accept AFTER scan avoidance (checked below).
 # Non-EOL machines must NOT: hoisting the prefilter above the accept check

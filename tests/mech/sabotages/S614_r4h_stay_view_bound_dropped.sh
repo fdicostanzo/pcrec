@@ -30,5 +30,7 @@ SAB_REACH='for p in "X(?:\$|[^abc])+" "(?:\$|[^abc]){2,}"; do "$PCREC" -p rx -o 
 SAB_REACH_EXPECT='REACH-STAY-VIEW-BOUND:X(?:$|[^abc])+
 REACH-STAY-VIEW-BOUND:(?:$|[^abc]){2,}'
 SAB_COUNT=1
-SAB_BEFORE='                                                   f->views ? "+ 1 <" : "<"));'
-SAB_AFTER='                                                   "<"));  /* SABOTAGE S614 */'
+SAB_BEFORE='                                 f->views ? "+ 1 <" : "<");'
+SAB_AFTER='                                 "<");  /* SABOTAGE S614 */'
+
+# RE-ANCHORED 2026-12-20 by lane spansu1 (R-54 U1, spans_design rev 4.1): `more`'s text moved from dir_fwd_skip into stay_advance_in (one derivation for the ask and the define). Intent re-verified: the plant still drops the forward STAY site's view bound.

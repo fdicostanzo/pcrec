@@ -1,7 +1,7 @@
 # R-54 [CLASS-RUN-SKIP] with R-53 at k = 1: the class-run skip and the one-set find (the kit's design)
 
-STATUS: PROPOSED rev 4 (lane spansdes5, opus, 2026-12-20; from review r263's ruled findings). Not yet reviewed at
-rev 4.
+STATUS: PROPOSED rev 4.1 (rev 4: lane spansdes5, opus, 2026-12-20, from review r263's ruled findings; rev 4.1: lane
+spansu1, r264's text fixes F106-F110). U1 re-checked at rev 4 by r264; U2-U7 not yet reviewed at rev 4.
 Rev 0 (lane spansdes) was reviewed by r259 (docs/dev/reviews/2026-12-20-r259-memfn-spans-design.md, ruling + ERRATUM):
 NOT READY. Rev 1 (lane spansdes2) was reviewed by r260 (docs/dev/reviews/2026-12-20-r260-memfn-spans-design2.md, ruling
 + ERRATUM + ERRATUM 2): NOT READY for a U3+ build go. Rev 2 (lane spansdes3) was reviewed by r262
@@ -14,8 +14,13 @@ F76"; r263 did NOT confirm F40 (F84), so the condition is NOT met and U1 does no
 a re-check confirms it. MAIN (2026-12-20, this lane's rulings file): "The U1-only re-check of rev 4 is r264: 0 movers
 at both bases and U1's plant red. The owner's go re-attaches on it." R4P-U1 shows both on the Mac
 (spansdes5_evidence/u1/, with the patch and commands to rebuild it); r264 is the re-check.
-NO BUILD GO: this note designs; nothing here is built. Branch lane/spansdes5, cut from the kit branch lane/memfn-spans
-at e541f8452.
+REV 4.1 (lane spansu1, 2026-12-20): r264 (docs/dev/reviews/2026-12-20-r264-memfn-spans-u1check.md, Manager's ruling)
+found U1 READY WITH LISTED TEXT FIXES F106-F110 (doc only), and the owner's U1 go re-attached ("spans u1 go: go", via
+main 2026-12-20). Rev 4.1 applies exactly those five fixes, each tagged `r264 F1nn` where it lands: F106 the cap's
+place, F107 born rows on reach_equal's command line only, F108 `fd_admit`'s walk facts, F109 G2's walker value per
+writer, F110 MFSTAY's `accepted`. Nothing else changes.
+BUILD GO: U1 ONLY (above). Nothing from U2-U7 is built. Rev 4 was written on lane/spansdes5, cut from the kit branch
+lane/memfn-spans at e541f8452.
 ARCHITECTURE NOTE OF RECORD: docs/design/spans_arch.md rev 3 (ACCEPTED after r238, r239). This design ADDS SITES
 OUTSIDE its site map (S1-S17, KS1-KS8): each is listed under "Departures from the accepted note" as an ADDED site with
 its register disposition (r263 F102; rev 3's "stays inside its site map" and "NOT LEFT" were false and are
@@ -551,7 +556,13 @@ text, not this design's.)
 
 THE ASK BRANCH (kit, U1). ONE slot entry, `fd_admit` (r260 F58 (a): one name at the ask and in the trace; rev 1 also
 wrote `fd_stay`): a `kit_walk` over `fd_table`'s slot STAY, the T-FIND one-walk shape (`fd_decide`), NOT a `fd_pres`-
-style chain. `ask_sel` (compose.c) gains, beside the PRESENCE ASK and before `select_arm`: a site with `FD_STAY` in
+style chain. ITS WALK FACTS (r264 F108: `site_kind`, `layer` and `need` are the ASKER's `fd_facts`, gate.c
+`cl_site_kind`/`cl_layer`/`cl_need` read `in->fd`, not site fields; CL_OTHER is class 0, so a zeroed `fd_facts` is
+U1's own plant, R2 on both rows): `fd_admit` states them exactly as `fd_find` does (finder.c `fd_find`'s non-stop
+branch): kind `kind_cl(s->site_kind)` (UNSTATED on every ADVANCE site, a stated kind being refused), layer
+`CL_L_OFF`, need from the site's `pred.need` (`MF_OPTIONAL` -> `CL_N_OPTIONAL`, else `CL_N_REQUIRED`; an UNSTATED
+need never arrives, `site_check`'s predicate check refuses it first; pcrec states `MF_REQUIRED` on every ADVANCE
+site, so the value is REQUIRED on every pcrec site), with `.fd = &q.ff` in the gate input. `ask_sel` (compose.c) gains, beside the PRESENCE ASK and before `select_arm`: a site with `FD_STAY` in
 its scope set is decided by `fd_admit` (quiet). STEP: the class `{ v, exists 0, every proof all ones }`, rc 0 (the
 presence ask's shape). SKIP: fall through to `select_arm`, so the class is the one the define will produce (`exists
 1`). `mf_define`/`mf_emit` of a site whose admission is STEP is REFUSED ("a step verdict is answered by `mf_ask` only;
@@ -566,8 +577,11 @@ row puts an ADVANCE site in slot FIND, so `fd_find` returns `FD_NO_ROW`, `rid` s
 move. What DOES move is the fd table's ASK records (two BORN rows, `S192` and `S-step`, asked on essentially every DFA
 compile with an eligible state). reach_equal's `--map` is a MOVE (from/to) and cannot declare a born row (r260 F42),
 so U1 adds a `--born TABLE:ROW,...` option to tests/memfn/reach_equal.py mirroring `--gone` (the derived new-row set
-must equal the declaration, both ways) and its rows_check.py section-M reader (section M reads tests/memfn/row_map.tsv
-and its `ROW_MAP_PIN`; the `--born` rows are declared there beside the `--gone` ones, r263 F87 (b)); U1's gate runs it with `--born
+must equal the declaration, both ways). BORN ROWS ARE DECLARED ON reach_equal's COMMAND LINE ONLY, as `--gone` rows are
+(r264 F107, correcting r263 F87 (b): tests/memfn/row_map.tsv holds MOVES only, no `--gone` lines, and its parser,
+row_map.py, refuses a `-`/`-` from-row twice); row_map.tsv, row_map.py, rows_check.py section M and run_rows.sh's
+`ROW_MAP_PIN` are UNCHANGED at U1. A born key is left out of the per-pattern comparison (it has no BASE records) and,
+where `--map` is also given, a born key that the map names is red (a row is born or moved, never both). U1's gate runs it with `--born
 fd:S192,fd:S-step` (U2 adds `fd:S-seed`; U3 `arms:adv_libc` and the fd D1 ADVANCE decisions).
 
 ### The ask, pcrec's side (main's U1 hunk)
@@ -592,7 +606,9 @@ fd:S192,fd:S-step` (U2 adds `fd:S-seed`; U3 `arms:adv_libc` and the fd D1 ADVANC
   compile multiply it (forward, reverse, anchored, retry, landmark, lmverify: up to 6 per pattern).
 - THE TRACE BUILD (`PCREC_CAND_TRACE`) asks EVERY eligible state (no artifact byte depends on it), so its counts are
   exact: `MFSTAY` per state `machine direction state stay_count verdict|decline=<accept-varies|scan-edge|prefilter-s0|
-  empty> chosen=<0|1> order=<n>`; per machine `cap=4 accepted=<n>`. NO `row=` field (r263 F87 (a)): `mf_ask` returns a
+  empty> chosen=<0|1> order=<n>`; per machine `cap=4 accepted=<n>`, where `accepted` counts EVERY state the kit
+  accepted (answered SKIP) in the trace build, chosen or not, so it may exceed the cap (r264 F110: the N2 witness's
+  `accepted 6` on a machine whose chosen list is 4); the chosen count is the `chosen=1` lines. NO `row=` field (r263 F87 (a)): `mf_ask` returns a
   class, not the deciding row, so pcrec has no source for it at the seam; the deciding row is the kit's MF_TRACE FD ASK
   record (`slot=STAY ... row=ID admit=SKIP|STEP phase=ask`), and `tests/memfn/mfstay_count.py` JOINS the two by
   (machine, state) where a count needs the row. Deriving it in pcrec from `exists` would restate S192's rule there.
@@ -606,9 +622,14 @@ fd:S192,fd:S-step` (U2 adds `fd:S-seed`; U3 `arms:adv_libc` and the fd D1 ADVANC
   byte-identical) over the states the kit answered "skip"; its 192 threshold leaves. The 4 becomes ONE named constant,
   labelled UNMEASURED, with a cited allowlist entry (not a caller-listed `limits.def` row, whose reason [OPT-EDGE] SP-1
   may delete). TRIGGER to revisit (reading D, or a measured cost): a census showing a machine with more than 4
-  kit-accepted states." SO: ONE `#define PCREC_STAY_SKIP_CAP 4` in src/gen/emit_dfa.c, ahead of `struct DfaForm` (r263 F87 (c):
-  `DfaForm.skip[]`, one of its three readers, is declared in that struct, which precedes `pick_skip_states` in the
-  file; all three readers are in that file; `DfaForm` is file-local there), its comment labelling it UNMEASURED ("M2.1's
+  kit-accepted states." SO: ONE `#define PCREC_STAY_SKIP_CAP 4` in src/gen/emit_dfa.c, immediately ahead of the
+  DEFINITION `struct DfaForm {` (r264 F106, correcting r263 F87 (c), whose line order was inverted: at the tip
+  `pick_skip_states` PRECEDES the struct definition, emit_dfa.c `pick_skip_states` ~:5538 vs `struct DfaForm {`
+  ~:6370). `pick_skip_states` MOVES below the struct definition (beside `stay_advance`, which it calls): its new
+  signature `pick_skip_states(const DfaForm *f, ...)` reads `f->cx`, `f->d`, `f->dir`, `f->views`, `f->scan_more`,
+  so it needs the complete type. All three readers of the cap (`DfaForm.skip[]`, `out[]`, the stop) then follow the
+  define in that one file; `DfaForm` is file-local there. The anchors of S01, S78 (in `pick_skip_states`) and S614
+  (`more`'s move out of `dir_fwd_skip`) move with it and are re-anchored at U1. Its comment labels it UNMEASURED ("M2.1's
   four, kept byte-identical; the cap prices pcrec's dispatch frame, D211 DIS-3; revisit on a census showing a machine
   with more than 4 kit-accepted states"); its CITED ALLOWLIST ENTRY is a line `PCREC_STAY_SKIP_CAP` in
   tests/registry/limits_check.sh's `LIMIT_ALLOWLIST`, argued in that file's comment block (whose rule is "every name
@@ -1097,7 +1118,7 @@ Each: kind, gate, plants (ids S-TBD from main; each with its NET), deny, registe
   KD_ALL, NEED_ALL, MF_ANY, LY_ALL)` contract (F84); a
   slot-name table `fd_slot_name[]` beside the slot enum (one home), read by `mf_finder_rows`' label and the admission
   printed for STAY rows; the ask branch `fd_admit`; the STEP-define refusal; the MF_TRACE ASK record; reach_equal.py
-  `--born` and its rows_check.py reader.
+  `--born` (command line only, as `--gone`; no row_map.tsv or rows_check.py section-M change, r264 F107).
   PCREC: every ADVANCE builder states `walker`; `more` moves into `stay_advance`; `pick_skip_states(const DfaForm *,
   ...)` asks in order; `PCREC_STAY_SKIP_CAP` as ONE named constant in emit_dfa.c labelled UNMEASURED, with its cited
   LIMIT_ALLOWLIST entry in tests/registry/limits_check.sh (D211 DIS-3; NO limits.def row, NO spec hunk; F76); `MFSTAY`;
@@ -1118,7 +1139,17 @@ Each: kind, gate, plants (ids S-TBD from main; each with its NET), deny, registe
   NEW expected-refusal cases below 192) AND its four other ADVANCE writer groups: the refusal table's ADVANCE CASEs
   (around `ADVANCE-empty-AT_N`), the named NCASEs `ADVANCE-without-more/peek/step` and `ADVANCE-empty-MISS`,
   `mm_refuse`'s `fold_kind ASCII on SKIP/STMT/ADVANCE`, and the strided reference family `st_ref_base` (W = 1 sites
-  included); G2's ADVANCE floors re-pinned. The walker check's position keeps every named NCASE naming its field.
+  included); G2's ADVANCE floors re-pinned. THE VALUE EACH G2 WRITER STATES (r264 F109; r260's prototype rule, carried):
+  in `fill_site`, a site of the STRIDE family or with `pred.nterm != 1` states `VM_SPAN` (the VM's builder states
+  VMSPAN and VMSTRIDE alike; a DFA_STAY stride site is refused by the nterm/`span_hi` rules above); otherwise a site
+  slot STAY ADMITS (one SET term, `span_hi` unbounded, `count_by_caller` 0, `kit_pos_count` >= 192: S192) states
+  `DFA_STAY`; every other one-term site states `DFA_EDGE` (in no scope at U1, so it renders exactly as today). The
+  strided reference family `st_ref_base` states `VM_SPAN` at every W, W = 1 included (it is the STRIDE family's
+  reference). The named NCASEs `ADVANCE-without-more/peek/step`, `ADVANCE-empty-MISS`, the refusal table's existing
+  ADVANCE CASEs and `mm_refuse`'s ADVANCE case state `DFA_EDGE`, so the STEP-define refusal can never fire before
+  the field they name. The new refusal cases state the value their refusal needs (UNSTATED, out of range, `DFA_STAY`
+  with nterm 2 / finite `span_hi` / `count_by_caller` 1, `DFA_EDGE` with a stated `site_kind`, `DFA_STAY` below
+  192 for the STEP-define refusal). The walker check's position keeps every named NCASE naming its field.
   `MF_FINDER_MAX` 32 vs 14 rows after U1 (P5).
   GATE: emit_sweep, both bases (byte, utf8), identical (r260's U1 prototype: 0 movers; re-run on the build); the
   `-fno-scan-edge` arm (it MOVES bytes on the default engine: `.*=.*`, `\W+x`): `--emit-pins` writes nothing in
