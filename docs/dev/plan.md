@@ -1538,6 +1538,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: the zen4 span cards are measured (stage 2); price windows by the PRODUCT of the position rates times verify cost then. Stage 1 stays byte-identical
   refs: memfn/src/presence.c (window_mass); docs/design/memfn/span_pick.md; [SPAN-PICK-PERCALL]; [MEASURE-SET]
   note (2026-11-04): pcrec-analyze already counts byte BIGRAMS per exemplar (analyze/; regime_eval E=exemplar-bigram); for adjacent positions a measured pair rate beats a product of independent rates. The survey compares sum, product and bigram joint rate.
+  note (2026-12-21): the survey also answers the owner's deferred idea of per-position facts beside the byte table (memfn/docs/ideas.md, 2026-12-21 entry).
   A sum over positions is monotone in the right direction for ranking but is not the chance that a window passes; a product is. The change moves picks, so it is a stage-2 data event with its census, not a stage-1 edit. Unscheduled.
 - [SP1D-M-INPUTS] STATE:not-started — span_pick: the WCAND record names M's inputs so the pick is determined by its trace
   filed: 2026-11-05 land1105 (review 2026-11-05-r1, F4)

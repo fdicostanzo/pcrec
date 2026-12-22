@@ -934,3 +934,24 @@ own memchr (I don't think we can go faster) plus potentially saving state betwee
   libc-free scalar replacement) would reuse the scalar layer. First guess at impact: the 13 S-dfa cells and
   [FLIP-LOSSES] (1).
 -> evaluated: 2026-12-15, lane flipspike (docs/dev/lanes/flipspike_report.md): the SCALAR resumable form is REFUTED on these populations (rare cells and controls x1.14-1.47 slower, 4 jitloss cells x1.04-1.60): it is the 8-byte SWAR mask-kept-between-calls shape the CLOSED walk-vs-V1 record already measured (docs/design/memfn/walk_vs_v1_record.md). glibc memchr stays; a SIMD-layer form is untested (D210: last lever).
+
+## 2026-12-21 — per-position facts beside the byte frequency table (owner idea, discussed with main; DEFERRED)
+
+- The idea (Frank, verbatim): "we currently provide kit a span of classes and bytes. we provide an overall byte freq
+  table. what if we instead provided a per span position "score" that pcrec builds instead of the freq table. it
+  could be the same thing as the freq table, or it could be extra data like last bytes or knowledge about the utf
+  system."
+- Frank, same day: "lets not act on this now but save the notes ... i don't anticipate significant improvements that
+  would warrent such a change". No work until a trigger.
+- Precedent: D157, the ranked position array (`rank_pos`/`rank_ppm`) for one site family.
+- Main's reasoning, NOTHING MEASURED:
+  - The number must stay a rate (stops per 1e6 bytes): the kit sums rates over sets and weighs them against scan cost.
+  - The FIRST search gains nothing from position: memchr for a byte stops at every such byte in the text, so its
+    figure is the byte's overall rate, which the table gives. The kit also prices sets it derives, so the table stays.
+  - The LATER checks could gain: the kit treats positions as independent, and in UTF-8 they are not (in Thai text,
+    after finding B8 the E0 before it is almost certain, so checking it rules out little; the third byte rules out much).
+  - An explicit "unknown" rate would make a tie deliberate; today it rests on the TIE table's order (D215 add. 2).
+  - A "prefer the last byte" bonus would be a method, not a fact (D157).
+- Shape if ever built: keep the table; add an OPTIONAL per-position chance of matching given its neighbours, plus "unknown".
+- Trigger: [SPAN-PICK-WINDOWMASS]'s survey (sum vs product vs byte-pair rate). Few moved picks: the table is enough.
+- First guess at impact: small.
