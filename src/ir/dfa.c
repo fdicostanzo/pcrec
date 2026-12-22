@@ -2198,6 +2198,21 @@ typedef struct {
     int  cap;
 } VBuf;
 
+/* K193 THE STEP MEMO: which DFA state a transition's pre-set became, so an
+ * equal pre-set is not closed again. The work it removes: most classes of
+ * most states step to the same few pre-sets (on an unanchored machine, "no
+ * thread but the start loop"), and each closure of one walks the pattern's
+ * whole width. `keys` holds the pre-sets kept, `tgt[id]` the state each
+ * became, `key` the lookup tuple under construction. */
+typedef struct {
+    IdTab keys;
+    int  *tgt;
+    int   tgtcap;
+    int  *key;
+    int   keycap;
+    int   longest;   /* the longest tuple kept: a longer one is not looked up */
+} StepMemo;
+
 /* Per-COMPILE closure scratch. THREAD SCOPING (note §5 item 11, TS-3): this
  * is an automatic local of pcrec_build_dfa (see its declaration) and every
  * buffer it holds comes from that compile's own arena, so two concurrent
@@ -2221,6 +2236,10 @@ typedef struct {
     Memo      tmemo, temit;
     /* the closure OUTPUT buffers, one per (position view, atom) */
     VBuf     *vb;
+    long long work;     /* K200 this build's work: threads stepped plus NFA
+                           states its closures visited (work_charge) */
+    long long charged0; /* `cx->subset_elems` when the build began */
+    StepMemo  steps;    /* the pre-sets already closed (step_target) */
 } CloScratch;
 
 
@@ -2493,16 +2512,21 @@ static bool clo_accept(Clo *cl, int s, int pid)
  * [CHECKERS] r154 CHECKER-FREE-COST `prod` is a COMPILE-TIME constant:
  * this body is instantiated twice (via `make_state_plain` / `make_state_prod`,
  * `build_kinds`' `make`) and the build picks one once (`Mach.make`), so a
- * checker-free closure WALK carries no product test (r155 COST-1). */
+ * checker-free closure WALK carries no product test (r155 COST-1).
+ *
+ * `*work` grows by the NFA states this walk visited (K200), counted in a
+ * local and stored at the three exits. */
 static inline __attribute__((always_inline))
-void clo_walk(Clo *cl, int s, int pid, const bool prod)
+void clo_walk(Clo *cl, int s, int pid, long long *work, const bool prod)
 {
     int ctx = 0;   /* the empty open-loop stack */
+    long long steps = 0;
 
     for (;;) {
         /* Descend the current path until it dies. */
         while (s >= 0) {
             const NState *st = &cl->nfa->st[s];
+            steps++;
 
             /* PCRE's empty-iteration rule, as a property of the PATH: this
              * loop entry is already OPEN on the walk that reached it, so the
@@ -2584,7 +2608,7 @@ void clo_walk(Clo *cl, int s, int pid, const bool prod)
                 break;
             case N_ACCEPT:
                 if (prod) {
-                    if (clo_accept(cl, s, pid)) return;
+                    if (clo_accept(cl, s, pid)) { *work += steps; return; }
                     break;
                 }
                 cl->accept |= (uint8_t)(1u << st->dist);
@@ -2594,7 +2618,7 @@ void clo_walk(Clo *cl, int s, int pid, const bool prod)
                  * becomes true, and closure() will not start another walk, so
                  * dropping the deferred branches here is the whole of the
                  * pre-K18 "if (prune && accept) return" unwinding. */
-                if (cl->prune) { cl->ks->n = 0; return; }
+                if (cl->prune) { cl->ks->n = 0; *work += steps; return; }
                 break;
             case N_EPS:
                 s = st->t1;
@@ -2707,7 +2731,7 @@ void clo_walk(Clo *cl, int s, int pid, const bool prod)
         }
 
         /* Resume the highest-priority branch this walk deferred. */
-        if (cl->ks->n == 0) return;
+        if (cl->ks->n == 0) { *work += steps; return; }
         Cont k = cl->ks->v[--cl->ks->n];
         s = k.s;
         ctx = k.ctx;
@@ -2779,7 +2803,7 @@ void closure(Nfa *nfa, const int *pre, const int *prepay, int npre,
          * the thread walks on */
         if (pid != 0 && sd.up_abs) pid = pay_end(sc->pr, pid);
         if (pid < 0) continue;
-        clo_walk(&cl, pre[i], pid, prod);
+        clo_walk(&cl, pre[i], pid, &sc->work, prod);
     }
     vb->list = cl.out;
     *nout = cl.nout;
@@ -2793,6 +2817,20 @@ void closure(Nfa *nfa, const int *pre, const int *prepay, int npre,
     }
 }
 
+
+/* K200 Brings this build's charge up to its WORK: whatever a build stores, it
+ * is charged at least one element per PCREC_SUBSET_WORK_PER_ELEM units of
+ * work. The lists `intern` keeps are charged there as before, so a build whose
+ * work is in proportion to them is charged nothing here, and the budget bounds
+ * the time of one that computes far more than it keeps. Charged on the ONE
+ * count, so the machine memo's and the driver's save and restore of
+ * `subset_elems` carry it. Called once per transition, after its closure. */
+static inline void work_charge(Ctx *cx, const Dfa *d, const CloScratch *sc)
+{
+    const long long owed = sc->work / PCREC_SUBSET_WORK_PER_ELEM -
+                           (cx->subset_elems - sc->charged0);
+    if (owed > 0) subset_charge(cx, d, owed);
+}
 
 /* ---- state interning ---- */
 
@@ -2867,7 +2905,7 @@ static inline bool pay_same(const DView *a, const DView *b)
 static inline bool view_same(const DView *a, const DView *b)
 {
     return a->nlist == b->nlist && pcrec_dview_accept_cmp(a, b) == 0 &&
-           (a->nlist == 0 ||
+           (a->nlist == 0 || a->list == b->list ||
             memcmp(a->list, b->list, (size_t)a->nlist * sizeof(int)) == 0) &&
            pay_same(a, b);
 }
@@ -3018,6 +3056,7 @@ typedef struct Mach {
     AccAdmit adm;             /* [CHECKERS] U2b how the walk meets ACCEPT
                                  ([FINDALL-NEXT]'s never-accepting start is
                                  ZERO_AFTER, or NO_NEW on a product build) */
+    bool has_eol;             /* a `$` view must be computed */
     bool has_end;             /* a `pos == n`-only view must be computed */
     bool has_gst;             /* [wave D] a `\G` start family must be closed */
     bool edge;                /* [CHECKERS] r153 REV-EDGE the views carry the
@@ -3121,6 +3160,8 @@ static int view_edge(Prod *pr, const Nfa *nfa, const DView *v)
  * worst case is nine closures and the pre-wave corpus is still two. The
  * guards are what make that true and each is PROVABLE rather than prudent:
  *
+ *  - `has_eol` off: `eol_ok` gates nothing (no N_EOL), so the second view
+ *    equals the first in the same way (K193: half of every closure walked);
  *  - `has_end` off: `end_ok` gates nothing (no absent-next row), so the
  *    third position view equals the second at every pre-set, element for
  *    element. Running it anyway costs a third of the subset construction's
@@ -3151,8 +3192,8 @@ int make_state_t(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
 
     for (int v = 0; v < V_N; v++) {
         for (int u = 0; u < m->natoms; u++) {
-            if (v == V_END && !m->has_end) {
-                vw[v][u] = vw[V_EOL][u];
+            if ((v == V_END && !m->has_end) || (v == V_EOL && !m->has_eol)) {
+                vw[v][u] = vw[v - 1][u];
                 continue;
             }
             uint8_t acc;
@@ -3247,6 +3288,61 @@ static int make_state(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
                    cons_atom, sc);
 }
 
+/* The memo holds at most 1/STEP_MEMO_SHARE of the elements the budget has
+ * been charged, so it can never be what a compile's memory goes to. The bound
+ * is for the counted repeat, whose pre-sets are as long as the states they
+ * become and never recur; an alternation's kept pre-sets are about a
+ * hundredth of its states' elements. */
+#define STEP_MEMO_SHARE 16
+
+/* The DFA state a TRANSITION enters: `make_state` for pre-set `pre` (with
+ * payloads `prepay` or NULL), consumed-side tuple `gchk` and consumed atom
+ * `cons_atom`, asked once per distinct pre-set (K193, `StepMemo`); -1 = dead.
+ *
+ * Exact because `make_state` is a function of the tuple below: every other
+ * input is the same at each transition of one build (`bot_ok`/`gst_ok`
+ * false) or follows from the phase (the Mach). A repeated call would intern
+ * nothing, so skipping it moves no state number. START states do not come
+ * here: their flags and their Mach differ. */
+static int step_target(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
+                       const int *pre, const int *prepay, int npre, int gchk,
+                       int cons_atom, CloScratch *sc)
+{
+    enum { K_PHASE, K_ATOM, K_GCHK, K_HDR };
+    StepMemo *sm = &sc->steps;
+    const int len = K_HDR + (prepay ? 2 : 1) * npre;
+    if (len > sm->keycap) {
+        sm->keycap = len > 2 * sm->keycap ? len : 2 * sm->keycap;
+        sm->key = pcrec_arena_alloc(&cx->arena, (size_t)sm->keycap * sizeof(int));
+    }
+    int *key = sm->key;
+    key[K_PHASE] = m->phase;
+    key[K_ATOM] = cons_atom;
+    key[K_GCHK] = gchk;
+    if (npre) memcpy(key + K_HDR, pre, (size_t)npre * sizeof(int));
+    if (npre && prepay)
+        memcpy(key + K_HDR + npre, prepay, (size_t)npre * sizeof(int));
+    if (len <= sm->longest) {
+        int id = sm->keys.tab[idtab_slot(&sm->keys, key, len)];
+        if (id >= 0) return sm->tgt[id];
+    }
+
+    const int tgt = make_state(cx, nfa, d, m, pre, prepay, npre, gchk, false,
+                               false, cons_atom, sc);
+    if ((long long)sm->keys.pooln + len > cx->subset_elems / STEP_MEMO_SHARE)
+        return tgt;
+    const int id = idtab_intern(&sm->keys, key, len);
+    if (id >= sm->tgtcap) {
+        int ncap = sm->tgtcap ? sm->tgtcap * 2 : 64;
+        sm->tgt = arena_regrow(&cx->arena, sm->tgt, (size_t)sm->tgtcap * sizeof(int),
+                               (size_t)ncap * sizeof(int));
+        sm->tgtcap = ncap;
+    }
+    sm->tgt[id] = tgt;
+    if (len > sm->longest) sm->longest = len;
+    return tgt;
+}
+
 /* [CHECKERS] U2d THE RESOLVE TWIN of ADMIT state `si` (checkers.md §3.9,
  * "The switch keeps the TENTATIVE entries only"): the RESOLVE state whose
  * entries are `si`'s tentative accepts, view by view (its `N_ACCEPT`
@@ -3325,8 +3421,9 @@ static void island_cells(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m, int si,
             if (isl_consumes(d, &nfa->st[ns], wsi[ns], a))
                 pre[npre++] = nfa->st[ns].t1;
         }
-        int tgt = make_state(cx, nfa, d, m, pre, NULL, npre, 0, false, false,
-                             cu, sc);
+        sc->work += nsrc;
+        int tgt = step_target(cx, nfa, d, m, pre, NULL, npre, 0, cu, sc);
+        work_charge(cx, d, sc);
         d->st[si].tr[d->ncls + a] = tgt;
     }
     d->st[si].tr[d->isl_na] = PCREC_DFA_DEAD;
@@ -3708,10 +3805,11 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     /* Hoisted once per machine, like `has_end` below and for the same reason:
      * the closure needs to know which position views are live before the
      * first state is built. */
-    bool has_end = false, has_gst = false;
+    bool has_eol = false, has_end = false, has_gst = false;
     int nchk_nodes = 0;
     for (int i = 0; i < nfa->n; i++) {
         switch (nfa->st[i].k) {
+        case N_EOL: has_eol = true; break;
         /* [K50] The gate makes the `pos == n` view live for `(?m)$`'s own
          * reason: "or the end of the subject" is wave A's `end_ok`, and a
          * machine that could not see `pos == n` would refuse the empty match
@@ -3804,6 +3902,9 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     sc.emit.mark = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n * sizeof(uint32_t));
     sc.emit.n = nfa->n;
     sc.memo.ar = sc.ks.ar = &cx->arena;
+    sc.charged0 = cx->subset_elems;
+    sc.steps.keys.cx = cx;
+    sc.steps.keys.d = d;
     sc.ctxs.cx = cx;      /* opened on the first push (lctx_intern) */
     sc.ctxs.d = d;
     sc.lcyc = eps_cyclic(&cx->arena, nfa);
@@ -3842,7 +3943,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
                   nfa->n };
 
     Mach m = { .prune = prune, .reverse = reverse, .adm = ACC_ADMIT,
-               .has_end = has_end, .has_gst = has_gst,
+               .has_eol = has_eol, .has_end = has_end, .has_gst = has_gst,
                .edge = reverse && bk->edge,
                .natoms = d->natoms, .atomvec = d->atomvec,
                .make = bk->make };
@@ -4018,6 +4119,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
                 subset_charge(cx, d, d->st[si].up[cu].nlist > 0
                                      ? d->st[si].up[cu].nlist : 1);
             int g;
+            sc.work += d->st[si].up[cu].nlist;
             int npre = bk->step(cx, nfa, &sc, &d->st[si], cu, b, &ps, &g);
             /* [M6.2 wave D] `gst_ok` is FALSE at every successor and there is
              * no case to consider: one transition means one byte consumed,
@@ -4026,8 +4128,9 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
              * special case anywhere — the branch simply dies in the closure
              * (§4.2's last paragraph, and `a\Gb` is measured never-matching
              * against libpcre2 at every startpos this wave swept). */
-            int tgt = make_state(cx, nfa, d, wm, ps.pre, ps.prepay, npre, g,
-                                 false, false, cu, &sc);
+            int tgt = step_target(cx, nfa, d, wm, ps.pre, ps.prepay, npre, g,
+                                  cu, &sc);
+            work_charge(cx, d, &sc);
             d->st[si].tr[c] = tgt;
         }
         if (d->island) island_cells(cx, nfa, d, &m, si, wsi, ps.pre, &sc);
