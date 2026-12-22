@@ -32,6 +32,21 @@ SIBLINGS (same class, no shared writer, so reported and not fixed): four other r
 
 
 
+## K195 — OPEN (found by lane k192fix's sibling survey, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: a VM artifact with a DFA pre-scan runs that scan again after every failed attempt, quadratic in the subject
+
+REPRO (RUN on main 78630e9f0, `--features all --emit-main`, gcc -O2, `perf stat -e instructions:u`, whole process). Answers are the same with and without the pre-scan.
+
+| pattern | subject | default, 16 / 32 / 64 KiB | `-fno-prefilter` |
+|---|---|---|---|
+| `(?>a\|ab)*c` | `abab..abc` | 884 / 3,524 / 14,075 M | 4.3 / 6.4 / 10.6 M |
+| `(?>a*?)b` | `aa..ab` | 14.7 / 48.1 / 178.2 M | 3.8 / 5.4 / 8.5 M |
+
+MECHANISM (read in the emitted `rx_search_run`): after a failed attempt the loop steps one position and calls `rx_prefilter` from there. The pre-scan answers for the pattern WITHOUT its cut or lookaround, so it accepts again at once, but only after reading to that wider match's end (here the end of the text), forward and then in reverse. Cost: failed attempts x distance to that end.
+
+CLASS: a check that is only a filter is asked again with no memory of what it has already read. K192 is the same class at the scan's own re-entry (a kept hit bounds it); that memory does not help here, because the machine itself runs again. Reach: any VM pattern whose pre-scan accepts what the VM rejects (cuts, lookarounds, backreferences). The lane's survey flagged 12 corpus patterns; in some (`[^b]*+c`, `a+(?=(?<!a))`) the VM is quadratic by itself with or without the pre-scan, which is ordinary backtracking cost and not this bug.
+
+**Fix shape (class level):** the pre-scan is a filter, so skipping a call never moves an answer: bound the total it may read by the progress made (an accept already in hand stays valid as "a wider match may start here"; or stop asking after its re-runs have read more than the subject once, and go on attempt by attempt). Which one is a design choice to be measured on patterns where the re-run pays. With the fix: cells in the counted-loads growth check (tests/litscan/gate_growth.py on lane/k192fix). Until then `-fno-prefilter` avoids it.
+
 ## K194 — OPEN (found by review r269 lmspine, GENFORM-1, 2026-12-21; no plan row: a bug, D203) — alternatives sharing ever longer prefixes cost gigabytes in `pcrec_altnf`, and the pattern is ACCEPTED
 
 REPRO (RUN, main): `ab|aab|aaab|...`, n alternatives. n = 50 / 100 / 200 peaks at 31 / 312 / 3,515 MB (x10 per doubling) on a pattern of 20 KB; rc 0.
