@@ -29300,3 +29300,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
   - Every one of those four losers is UNMOVED under the control table (ASCII rates only) and moved by all UTF-8 tables alike: the loss is the ORDER among continuation bytes, not the lead-byte mass. Shares 10, 30 and 50 give the same 0.78.
   - ASCII sets: loglines 3 patterns moved, long texts 0.13, 0.14, 0.94; altwide 1 pattern even; litrun up to x300 on its crafted near-miss texts (dense in the newly picked byte, what `-e byte` already does).
 - 2026-12-21 lane criticskill MERGED (the critic skill 97 KB -> 22 KB plus files read by trigger; SIM-46 and SD-26 added from r275). Lane looklocdes2 (opus) launched: rev 2.
+- 2026-12-21 owner, on the six-table result: "if someone is using chinese, they need a different freq table. i believe it is an item to create special tables like that". No row held it; filed [UTF8-LANG-TABLES].
