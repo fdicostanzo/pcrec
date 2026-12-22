@@ -55,9 +55,9 @@ $ git ls-remote origin 'refs/heads/cloud/main/*/k192fix2*'
 
 ## STATE AT HANDOFF
 
-OWED: none
+OWED: the cloud verdicts of the three runs above; no box-queue job.
 
-That line counts box-queue jobs only: the three cloud verdicts above are still to be read.
+`scripts/lanecheck` ends rc=1 on this report, and only the DELIVER file can change that: its line `owed: cloud verdicts` is read as two box-queue keys, `cloud` and `verdicts`, which do not exist (`owed: none` would pass with an `OWED: none` line here). I did not edit the manager's file. Those two are its only issues.
 
 - Last ruling applied: R-4.
 - For the landing: re-pin (A) and (B) in `tests/codegen/run_recursion_identity.sh` to the landing merge. They are self-pinned to 13a73e135, this lane's last source commit, so a green there says only that later commits moved nothing.
