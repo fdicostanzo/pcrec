@@ -295,11 +295,13 @@ static RbSet rb_intersect(RbSet l, RbSet r)
  * of the walk at recursion depth `d`, so a value never sits in a C frame
  * ([DD-10]: one `RbVal` is over a kilobyte, and the walk recurses once per
  * nesting level). */
+typedef struct RnPosTab RnPosTab;
 typedef struct {
     Ctx *cx;
     int pos_set;     /* the domain: a position's largest member count */
     unsigned restored;
     const uint32_t *rate;   /* the byte-rate, for the run comparison's tie row */
+    RnPosTab *postab;       /* each position set's answers, scanned once */
     int depth, nslot;
     RbVal **slot;
     /* [RUN-POS-SET] stage 2p: the description's bounds and byte alphabet,
@@ -345,6 +347,66 @@ static bool rn_admits(const RbWalk *w, const unsigned char *p)
     return c >= 1 && c <= w->pos_set;
 }
 
+/* What the run comparison reads of one position set: its information and its
+ * byte-rate mass, both a function of the set's bytes and the walk's one rate. */
+typedef struct {
+    const unsigned char *pos;   /* the set, the key; NULL: a free row */
+    uint32_t mass;
+    int info;
+} RnPosRow;
+
+/* THE POSITION TABLE ([FACTS-POSMASS]): every position set the walk has
+ * compared, scanned ONCE. A concatenation compares its runs four times, up to
+ * PCREC_MAX_REQ_RUN_SCAN positions a side, so without it each literal byte
+ * paid hundreds of 256-member scans of the same few sets. The key is the
+ * set's ADDRESS: a run's sets are arena-owned and never written once built
+ * (`RbRun`), so within one walk an address names one value; two equal sets at
+ * two addresses are two rows. Open addressing, `cap` a power of two, at most
+ * half full. `built` and `scans` are the work PCREC_WALK_TRACE reports. */
+struct RnPosTab {
+    RnPosRow *row;
+    unsigned cap, n;
+    int built;         /* positions put into a run */
+    long long scans;   /* sets scanned by the run comparison */
+};
+
+/* The row of set `p` in `t`, or the free row it belongs in. */
+static RnPosRow *rn_postab_slot(const RnPosTab *t, const unsigned char *p)
+{
+    unsigned i = (unsigned)(((uintptr_t)p >> 4) * 0x9E3779B1u) & (t->cap - 1);
+    while (t->row[i].pos && t->row[i].pos != p) i = (i + 1) & (t->cap - 1);
+    return &t->row[i];
+}
+
+/* An empty position table, arena-owned. */
+static RnPosTab *rn_postab_new(Ctx *cx)
+{
+    RnPosTab *t = pcrec_arena_alloc(&cx->arena, sizeof *t);
+    t->cap = 64;   /* doubles as it fills (`rn_pos_row`) */
+    t->row = pcrec_arena_alloc(&cx->arena, t->cap * sizeof *t->row);
+    return t;
+}
+
+/* The answers for set `p`, scanning it only the first time this walk asks. */
+static const RnPosRow *rn_pos_row(const RbWalk *w, const unsigned char *p)
+{
+    RnPosTab *t = w->postab;
+    RnPosRow *r = rn_postab_slot(t, p);
+    if (r->pos) return r;
+    if (2 * (t->n + 1) > t->cap) {
+        RnPosTab old = *t;
+        t->cap *= 2;
+        t->row = pcrec_arena_alloc(&w->cx->arena, t->cap * sizeof *t->row);
+        for (unsigned i = 0; i < old.cap; i++)
+            if (old.row[i].pos) *rn_postab_slot(t, old.row[i].pos) = old.row[i];
+        r = rn_postab_slot(t, p);
+    }
+    t->n++;
+    t->scans++;
+    *r = (RnPosRow){ p, pcrec_find_pos_mass(w->rate, p), pcrec_req_info(p) };
+    return r;
+}
+
 /* A position's information, 8 - ceil(log2 |p|) (0 for the empty set). */
 int pcrec_req_info(const unsigned char *p)
 {
@@ -354,10 +416,10 @@ int pcrec_req_info(const unsigned char *p)
 }
 
 /* A run's INFORMATION, the ranking's unit: the sum of its positions'. */
-static int rn_info(const RbRun *r)
+static int rn_info(const RbWalk *w, const RbRun *r)
 {
     int t = 0;
-    for (int i = 0; i < r->n; i++) t += pcrec_req_info(r->pos[i]);
+    for (int i = 0; i < r->n; i++) t += rn_pos_row(w, r->pos[i])->info;
     return t;
 }
 
@@ -382,6 +444,7 @@ static void rn_put(const RbWalk *w, RbRun *o, const unsigned char *p)
         pcrec_ctx_fail(w->cx, 0, "internal error: a necessary-run position of %d "
                        "members lies outside the walk's domain (src/facts/req.c)",
                        rn_count(p));
+    w->postab->built++;
     o->pos[o->n++] = p;
 }
 
@@ -466,20 +529,25 @@ typedef int (*RnChoiceRow)(const RbWalk *w, const RbRun *a, const RbRun *b);
  * information is 8 x its length, so among exact runs this is "the longer". */
 static int rn_more_info(const RbWalk *w, const RbRun *a, const RbRun *b)
 {
-    (void)w;
-    return rn_info(a) - rn_info(b);
+    return rn_info(w, a) - rn_info(w, b);
 }
 
 /* What the emitted scan of run `r` costs: the byte-rate mass of the members
  * of its scan position, the one `pcrec_find_run_scan_index` picks over EVERY
- * run position, the scan the kit may place on any of them (D191.2). Since
+ * run position. That pick is a position of the LEAST mass (its tie rule only
+ * says which one), so the cost is the minimum, read off the position table.
+ * It is the scan the kit may place on any of them (D191.2). Since
  * span_arms L3 this is not the `req_byte` pick, which reads only the run's
  * consumed extent (§14.3 D-4, D-6); the ranking follows the kit's scan. 0 for
  * the empty run, which has none. */
 static uint32_t rn_scan_mass(const RbWalk *w, const RbRun *r)
 {
-    if (r->n == 0) return 0;
-    return pcrec_find_pos_mass(w->rate, r->pos[pcrec_find_run_scan_index(w->rate, r->pos, r->n)]);
+    uint32_t lo = 0;
+    for (int i = 0; i < r->n; i++) {
+        uint32_t m = rn_pos_row(w, r->pos[i])->mass;
+        if (i == 0 || m < lo) lo = m;
+    }
+    return lo;
 }
 
 /* Row 2, at equal information: the RARER run, its scan position's mass
@@ -503,18 +571,20 @@ static int rn_nearer(const RbWalk *w, const RbRun *a, const RbRun *b)
  * cube `(t, k)` by `t` then `k`, then its set, then truncation), a total
  * order on what a run states. Two runs it calls equal are the same run at
  * the same offset. On cube positions the cube IS the set, so the order is
- * the pre-set one exactly (stage 3 moves no tie between cube runs). */
+ * the pre-set one exactly (stage 3 moves no tie between cube runs). Equal sets
+ * have equal cubes, so only the first position that differs is scanned. */
 static int rn_content(const RbWalk *w, const RbRun *a, const RbRun *b)
 {
-    (void)w;
     if (a->n != b->n) return a->n < b->n ? 1 : -1;
     for (int i = 0; i < a->n; i++) {
         int ta, ka, tb, kb, c;
+        if (a->pos[i] == b->pos[i] || (c = memcmp(a->pos[i], b->pos[i], 32)) == 0) continue;
+        w->postab->scans += 2;
         pcrec_req_cube(a->pos[i], &ta, &ka);
         pcrec_req_cube(b->pos[i], &tb, &kb);
         if (ta != tb) return ta < tb ? 1 : -1;
         if (ka != kb) return ka > kb ? 1 : -1;
-        if ((c = memcmp(a->pos[i], b->pos[i], 32)) != 0) return c < 0 ? 1 : -1;
+        return c < 0 ? 1 : -1;
     }
     return (int)b->trunc - (int)a->trunc;
 }
@@ -1823,9 +1893,10 @@ static const RbTopRow rb_top_rows[] = {
  * best. A run under the floor is never stated, so it keeps no re-entry to
  * lose: `(?<=f)\w*(?=bar)`'s one-position BACK run `f` must not block
  * AHEAD's `bar`, where `(?<=foo)\w*(?=bar)`'s `foo` at K -3 does. */
-static const RbRun *rb_top_judged(const RbRuns *root, const RbRun *run)
+static const RbRun *rb_top_judged(const RbWalk *w, const RbRuns *root,
+                                  const RbRun *run)
 {
-    return rn_info(run) >= PCREC_MIN_REQ_RUN_BITS ? run : &root->best;
+    return rn_info(w, run) >= PCREC_MIN_REQ_RUN_BITS ? run : &root->best;
 }
 
 /* `top->cand[which]` := the run TOP chooses from the root's runs `root` and
@@ -1844,7 +1915,7 @@ static void rb_top(const RbWalk *w, const RbRuns *root, const RbSet *set,
     RbCand best = { root->best, 0, root->best.n };
     RbCand cand;   /* outside the body: a macro argument */
     RB_ROW_EACH(i, w, rb_top_rows, rb_top_rows[i].when(w, root), {
-        const RbRun *judged = rb_top_judged(root, &best.run);
+        const RbRun *judged = rb_top_judged(w, root, &best.run);
         bool may = which == RB_TOP_WIDE;
         cand = rb_top_rows[i].cand(w, root);
         if (rb_top_rows[i].displaces)
@@ -1873,6 +1944,7 @@ void pcrec_req_walk(Ctx *cx, const Ast *root, const ReqWalkParams *p,
     w->pos_set = p->pos_set;
     w->restored = p->restored;
     w->rate = p->rate;
+    w->postab = rn_postab_new(cx);
     w->pd = (PdCfg){ &pcrec_pd_bytes, p->max_pieces, PCREC_MAX_REQ_RUN_SCAN };
     w->onebyte_max = p->onebyte_max;
     w->ahead = 0;
@@ -1886,6 +1958,7 @@ void pcrec_req_walk(Ctx *cx, const Ast *root, const ReqWalkParams *p,
     rb_top(w, &v->runs, &v->set, RB_TOP_WIDE, top);
     *pieces = v->desc;
     *never = v->runs.never;
+    pcrec_walk_trace("runpos", w->postab->built, w->postab->scans);
 }
 
 /* The rate rule a derived pick answered by, for `--emit-facts`' `why`

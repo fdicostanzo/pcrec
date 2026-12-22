@@ -2665,11 +2665,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-01): measured, not designed: witnesses a{16384}b, ((a)|ab){16384}c (0.6 s with captures)
   next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
   refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
-- [FACTS-POSMASS] STATE:not-started — pcrec_find_pos_mass/req_cube/software popcount superlinear on long literals
-  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-  status (2026-12-01): measured, not designed: a x4096 1.4 s (n^1.5); (?<=a{16384})x 0.75 s (46 us/char); witness a x2048 0.56 s
-  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
-  refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [CLASS-UTF8-FLOOR] STATE:not-started — utf8 property classes cost a 0.2 s compile floor
   filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
   status (2026-12-22): re-measured (lane cpset): not the code point sets; `[^\p{L}]{2,3}` 2.64 G instructions, over half in subset construction; 1.47 G on lane/subsetwide, then flat: no function over 16%
@@ -2680,9 +2675,9 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-01): designed as min_fast.md B3; split off by r128's ruling: needs the dedupe of repeated sets ([^a]{0,31000} +26% without it) and the island fix
   next: B1+B2 landed 8abd4fb73, so startable: its own design check (dedupe of repeated sets; isl_na readers; a sweep that sees island machines)
   refs: docs/design/dfa_engine/min_fast.md (B3); docs/dev/reviews/2026-12-01-r128-minfast.md (COMPLEXITY-2, SOUNDNESS-1/-2, READINESS-5); [DFA-MIN-FAST] (closed parent, plan_completed.md)
-- [COVER-WALK-DEPTHS] STATE:not-started — the cover walk is still quadratic on loops of two or more bytes; kn_liveness beside it too
+- [COVER-WALK-DEPTHS] STATE:not-started — the cover walk is still quadratic on loops of two or more bytes
   filed: 2026-12-22 manager, review r282 F1 and F2 (after lane quadwalk made the one-byte-loop case linear)
-  status (2026-12-22): prototypes built and measured: `(?:bc)*ac` x 1360, 2,881M instructions -> 2,514M (depths merged by union-find) and -> 2,656M (reverse edges); the 4,096-state ceiling bounds the loss
+  status (2026-12-22): prototypes built and measured: `(?:bc)*ac` x 1360, 2,881M instructions -> 2,514M (depths merged by union-find) and -> 2,656M (reverse edges); the 4,096-state ceiling bounds the loss; the reverse-edges half (kn_liveness) is built with [FACTS-POSMASS] on lane/posmass, the depths half remains
   next: by cost; the depths form replaces the kept/fresh pair, so it is also the simpler code
   refs: docs/dev/reviews/2026-12-22-r282-quadwalk-code.md; [COVER-WALK-QUAD]
 
