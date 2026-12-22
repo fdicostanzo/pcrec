@@ -2142,6 +2142,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-22): not designed, not counted. SPAN makes 6 of 8 JSON lookbehinds slower (x47 at worst): the default table rates `"` rare, and it is 12.8% of the JSON file measured
   next: after SPAN lands: a source by D215's rules, counts, then the eight JSON lookbehinds with and without it
   refs: src/findings/log.rxt and weblog.rxt (the two built-in tables today); [UTF8-LANG-TABLES]; docs/dev/lanes/looklocdes5_evidence/results5.txt; JSON structure mixed with a language's letters is the per-kind `include` question
+- [ANALYSIS-SPAN] STATE:not-started — an analysis that holds for one part of a pattern: pattern syntax plus an option flag
+  filed: 2026-12-22 owner, unscheduled: "I may have mentioned this. A pattern syntax and option flag that allows an analysis that is true for a span. (Illustrative:)  (?&persian)blah"
+  status (2026-12-22): an idea, not designed; no earlier record found. The spelling is illustrative: PCRE2 already reads `(?&name)` as a call to the group of that name
+  next: the owner's word; settle first what the analysis describes, the text that part matches or the text searched while looking for it
+  refs: [FIND-MIX] (rates of one mixed text); [UTF8-LANG-TABLES]; [JSON-RATE-TABLE]; docs/design/memfn/look_locate.md (the per-position score, 2026-12-21, notes only)
 - [FIND-MIX] STATE:not-started — WEIGHTED MIXTURE of findings data
   filed: 2026-09-28 Frank
   status (2026-09-28): not started; FILED by Frank 2026-09-28, eighty-fourth session, D125: filed, UNSCHEDULED; pairs with [FIND-UTF8-DEFAULT]
