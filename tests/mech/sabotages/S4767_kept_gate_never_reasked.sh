@@ -9,8 +9,8 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='memfnreach'
 SAB_DESC='a kept gate is asked at the entry alone, so the search no longer stops past the byte'\''s last occurrence'
 SAB_DOC_FIGURE='Validated by plant at landing (docs/dev/lanes/k192fix_report.md, Tests); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4767.'
-SAB_REACH='TMPDIR="$REACH_TMP" python3 "$TREE/tests/litscan/gate_growth.py" "$TREE/build/pcrec" "$TREE"'
-SAB_REACH_EXPECT='gate growth: 13 cells, 0 failed'
+SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "(?<=ab)ab[a-z]*q" && grep -q "if (gate_113_position < scan_position)" "$REACH_TMP/o.c" && echo REACH-KEPT-GATE'
+SAB_REACH_EXPECT='REACH-KEPT-GATE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='        if (!decl) pcrec_sb_printf(c, "%sif (%s < %s) {\n", indent, h.result, posvar);'

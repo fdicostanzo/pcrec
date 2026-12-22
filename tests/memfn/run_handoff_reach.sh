@@ -211,7 +211,8 @@ else
 fi
 
 # [K192] A RE-ENTRY'S GATE READS THE SUBJECT ONCE: counted loads at n, 2n and
-# 4n on the kept-gate witnesses and two controls (mech rows S4765-S4768).
+# 4n on the kept-gate witnesses and their controls (mech rows S4765, S4767,
+# S4768, S4770, S4771; S4766 is an answer row, tests/litscan/gates.rxt).
 if python3 "$root/tests/litscan/gate_growth.py" "$pcrec" "$root" >"$work/growth.log" 2>&1; then
     ok "$(tail -n 1 "$work/growth.log")"
 else

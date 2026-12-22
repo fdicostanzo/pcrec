@@ -62,7 +62,7 @@ MECHANISM (profiled on the `(?:..)*z` form): the DFA subset construction (`make_
 
 CLASS: the same cost as [SUBSET-WIDE] (wide literal alternations, about n^1.7); fix the two together, by cost, with a growth-section cell. `a?+` and `a{1,2}` repeated n times (3.0 s at 4,000) are not profiled and may be the same.
 
-## K192 — FIXED (2026-12-21, branch lane/k192fix, pending merge: `req_gates_kept` / `emit_req_gates`, src/gen/emit_dfa.c; docs/dev/lanes/k192fix_report.md. Found by review r268 looklocate, COORD-1, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: the engine loop's re-entry repeats an unbounded `memchr` for a necessary byte on every run hit, a LIVE QUADRATIC inside one search, default flags
+## K192 — FIXED (2026-12-21, branch lane/k192fix, pending merge: `req_gates_kept` / `emit_req_gates`, src/gen/emit_dfa.c; docs/dev/lanes/k192fix_report.md; review r273's corrections, lane k192fix2. Found by review r268 looklocate, COORD-1, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: the engine loop's re-entry repeats an unbounded `memchr` for a necessary byte on every run hit, a LIVE QUADRATIC inside one search, default flags
 
 Where the pre-check is a required run PLUS a necessary byte outside the run, the re-entry (`-freq-handoff`) asks both again at each re-entry, and the byte's `memchr` runs to wherever that byte next occurs, often the end of the text: O(run hits x n). Answers are unaffected; this is time only.
 
@@ -76,8 +76,8 @@ Where the pre-check is a required run PLUS a necessary byte outside the run, the
 
 `ab[a-z]*q`, `foo\d*bar.*q` and `user=[a-z]+;` stayed linear on the texts tried. r268 counts five corpus patterns that emit the shape in byte mode and three in utf8 (a count of the emitted text, not of slow cases). [FLIP-LOSSES] unit 4 neither causes nor moves it (same counts on its build). [LOOK-LOCATE] would widen it, so this is fixed first.
 **Class:** a gate asked again per hit with no memory of its last answer; sibling K101 (the folded-run gate per find-all call). House rule: superlinear work in a size the user controls (guide/critics.md, complexity). A fix remembers the byte's last found position and asks again only once the scan has passed it; count every re-asked gate by grep, K101's included, before choosing the shape.
-**Fix:** the re-entry states its landmark alone and keeps every other byte part as a gate with its own last found position (`gate_<byte>_position`), asked again only where the scan has passed it: at most one read of the subject per byte per search.
-**Witness rows:** `tests/litscan/gate_growth.py` (counted loads at n, 2n, 4n; red on the code before the fix; run by `make test-memfn-reach`), `tests/litscan/gates.rxt` (libpcre2 answers); sabotages S4765-S4769.
+**Fix:** the re-entry states its landmark alone and keeps every other byte part as a gate with its own last found position (`gate_<byte>_position`), asked again only where the scan has passed it: at most one read of the subject per byte per forward scan (the hybrid's repeated pre-scan is K195).
+**Witness rows:** `tests/litscan/gate_growth.py` (counted loads at n, 2n, 4n; red on the code before the fix; run by `make test-memfn-reach`), `tests/litscan/gates.rxt` (libpcre2 answers); sabotages S4765-S4768, S4770, S4771.
 
 ## K182 — FIXED (2026-12-09, branch lane/k182fix: `pf_emit_ofs_land`, src/gen/emit_dfa.c, the offset-set and run-pinned rows re-seed only where the skip moved; docs/dev/lanes/k182fix_report.md. Found by review r199 u3fixd, ANS-1 (soundB SOUNDB-1/1a/1b, slots SLOTS-10), 2026-12-09; reproduced by the manager on main; a bug, D203) — DEFAULT WRONG ANSWER: a scan restart drops an in-flight match on a seeded DFA machine
 

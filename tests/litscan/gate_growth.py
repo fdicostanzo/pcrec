@@ -25,9 +25,11 @@ literal, so a cell deleted from the table is a red.
 --fuzz draws patterns `run middle byte` (literal, caseless, set and
 lookaround runs; both encodings; the kit's presence denies), keeps those with
 a kept gate, and holds each to `linear` and, by a driver linked against
-libpcre2, to its answers over random subjects at every start offset and as
-a find-all. It found no answer difference at landing
-(docs/dev/lanes/k192fix_report.md)."""
+libpcre2, to its answers: match or no match and the whole match's span, over
+random subjects of the exact size, at every start offset (a find-all's own
+starts among them). Captures are not compared. The driver and the artifact are
+built with AddressSanitizer and UBSan, so a read outside the subject is a
+failure. A pattern pcrec refuses is counted, not failed."""
 import os, random, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
@@ -41,7 +43,7 @@ CFLAGS = ["-O0", "-fno-pie", "-no-pie", "-fsanitize=kernel-address", "--param",
           "-fno-builtin-memcmp", "-fno-builtin-memmem", "-w", "-fcf-protection=none"]
 CC = os.environ.get("CC", "gcc")
 N = 4096
-CELL_FLOOR = 13
+CELL_FLOOR = 17
 STOP_PER_BYTE = 1.5
 
 # (kind, kept gates, pattern, encoding, extra flags, unit, suffix or for `stop` the prefix)
@@ -54,6 +56,12 @@ CELLS = [
     ("linear", 1, r"z[ac]?(?=cde)", "byte", [], b"cde", b"zcde"),
     ("linear", 1, r"(?:ab|cd|aqr|cst){8}z", "byte", [], b"cdcdcdcdcdcdcdcd ", b"z"),
     ("linear", 1, r"(a|bc)[a-z]{8}.q", "byte", [], b"bcabcdefgh- ", b"q"),
+    # K < 0: the run inside the lookbehind, on a machine primed for it
+    ("linear", 1, r"(?<=te)\d*(?:z.|.z)", "byte", [], b"tex ", b"te1z."),
+    # no run at all (the landmark is a byte), and an artifact with three gates:
+    # both reached only under the deny
+    ("linear", 1, r"a.{0,3}q", "byte", P9, b"q ", b"aq"),
+    ("linear", 3, r"x.{0,3}ab.{0,3}q[0-9]*7", "byte", P9, b"ab q ", b"xabq7"),
     ("linear", 0, r"ab[a-z]*q", "byte", [], b"ab ", b"q"),
     ("linear", 0, r"(ab)c?userpass", "byte", ["--engine=vm"], b"userpass ", b"ab"),
     # [K101] the two-stream caseless run asked again by every find-all call
@@ -61,6 +69,8 @@ CELLS = [
     ("stop", 1, r"(?<=ab)ab[a-z]*q", "byte", [], b"abab ", b"q "),
     ("stop", 1, r"(?i:select)\d+x", "byte", [], b"sElEcT1 ", b"x "),
     ("stop", 1, r"(?i:cat)[a-z]*7", "byte", [], b"cat ", b"7 "),
+    # three gates; the byte that runs out (x) is not the first one asked
+    ("stop", 3, r"x.{0,3}ab.{0,3}q[0-9]*7", "byte", P9, b"ab q 7 ", b"x "),
 ]
 
 
@@ -141,9 +151,8 @@ int main(int argc, char **argv)
             const char *p = piece[(size_t)rand() % NP];
             memcpy(buf + n, p, strlen(p)); n += strlen(p);
         }
-        unsigned char *s = malloc(n + 1);   /* exact size: an overread is visible to a sanitizer */
+        unsigned char *s = malloc(n);   /* exact size (glibc: non-NULL at 0): ASan sees any overread */
         memcpy(s, buf, n);
-        size_t global = 0;
         for (size_t at = 0; at <= n; at++) {
             if ((OPTS & PCRE2_UTF) && at < n && (s[at] & 0xC0) == 0x80) continue;
             ptrdiff_t sp[RX_NCAPS][2];
@@ -155,7 +164,6 @@ int main(int argc, char **argv)
                 printf("DIFF at %zu of \"%.*s\": pcre2 %d pcrec %d\n", at, (int)n, (char *)s, want, got);
                 return 1;
             }
-            if (want && at == global) global = ov[1] > at ? ov[1] : at + 1;  /* a find-all's own starts */
         }
         free(s);
     }
@@ -190,17 +198,20 @@ def fuzz_one(a):
         name = "%s (%s %s)" % (pat, enc, " ".join(flags))
         try:
             c = build(pcrec, root, d, pat, enc, flags)
-            if c is None or not re.search(r"size_t gate_\d+_position", c):
+            if c is None:
+                return "refused"
+            if not re.search(r"size_t gate_\d+_position", c):
                 return None
             q = lambda s: '"%s"' % "".join("\\%03o" % b for b in s.encode())
             opts = "(PCRE2_UTF | PCRE2_MATCH_INVALID_UTF)" if enc == "utf8" else "0"
             open(d + "/a.c", "w").write(ANSWERS.replace("PIECES", ", ".join(map(q, pieces)))
                                         .replace("PATTERN", q(pat)).replace("OPTS", opts))
-            subprocess.run([CC, "-O1", "-w", "-I" + d, d + "/a.c", d + "/rx.c", "-o", d + "/a",
+            subprocess.run([CC, "-O1", "-w", "-fsanitize=address,undefined",
+                            "-fno-sanitize-recover=undefined", "-I" + d, d + "/a.c", d + "/rx.c", "-o", d + "/a",
                             "-lpcre2-8"], check=True)
             r = subprocess.run([d + "/a", str(i)], capture_output=True, timeout=120)
             if r.returncode:
-                return False, "%s: %s" % (name, r.stdout.decode("latin1")), 0
+                return False, "%s: %s" % (name, (r.stdout + r.stderr).decode("latin1")[:600]), 0
             counter(root, d)
             for u in (unit, unit[:-1] + b"\n"):
                 ok, why = linear(d, u, suffix)
@@ -215,12 +226,14 @@ def fuzz(pcrec, root, n, seed, jobs):
     rng = random.Random(seed)
     todo = [(pcrec, root, i, draw(rng)) for i in range(n)]
     with ThreadPoolExecutor(jobs) as ex:
-        got = [r for r in ex.map(fuzz_one, todo) if r]
+        res = list(ex.map(fuzz_one, todo))
+    refused = res.count("refused")
+    got = [r for r in res if r and r != "refused"]
     bad = [r for r in got if not r[0]]
     for r in bad:
         print("FAIL: fuzz " + r[1])
-    print("gate fuzz: %d patterns drawn, %d with a kept gate, %d failed, %d matching cells"
-          % (n, len(got), len(bad), sum(r[2] for r in got)))
+    print("gate fuzz: %d patterns drawn, %d refused, %d with a kept gate, %d failed, %d matching cells"
+          % (n, refused, len(got), len(bad), sum(r[2] for r in got)))
     return 1 if bad or not got else 0
 
 

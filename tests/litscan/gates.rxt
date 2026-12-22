@@ -70,45 +70,50 @@ pattern (?<=te)\d*(?:z.|.z)
 features all
 encoding byte
 m "te1z." 2 5
-n "te "
+n "tex "
 n "z"
 n ""
-n "te te te "
-m "te te te te1z." 11 14
-n "z te te "
-m "z te te te1z." 10 13
-m "te z te te te1z." 2 4
-m "te z te te " 2 4
-m "te z te z te te1z." 2 4
-m "te1z. te te z" 2 5
+n "tex tex tex "
+m "tex tex tex te1z." 14 17
+n "z tex tex "
+m "z tex tex te1z." 12 15
+m "tex z tex tex te1z." 16 19
+n "tex z tex tex "
+m "tex z tex z tex te1z." 18 21
+m "te1z. tex tex z" 2 5
 n "tez"
 n "zte"
-m "zzz te te1z." 9 12
-ms 1 "te te z te te te1z. te " 5 7
-ms 2 "te te z te te te1z. te " 5 7
-ms 3 "te te z te te te1z. te " 5 7
-ms 4 "te te z te te te1z. te " 5 7
-ms 5 "te te z te te te1z. te " 5 7
-ms 6 "te te z te te te1z. te " 16 19
-ms 7 "te te z te te te1z. te " 16 19
-ms 8 "te te z te te te1z. te " 16 19
-ms 9 "te te z te te te1z. te " 16 19
-ms 10 "te te z te te te1z. te " 16 19
-ms 11 "te te z te te te1z. te " 16 19
-ms 12 "te te z te te te1z. te " 16 19
-ms 13 "te te z te te te1z. te " 16 19
-ms 14 "te te z te te te1z. te " 16 19
-ms 15 "te te z te te te1z. te " 16 19
-ms 16 "te te z te te te1z. te " 16 19
-ns 17 "te te z te te te1z. te "
-ns 18 "te te z te te te1z. te "
-ns 19 "te te z te te te1z. te "
-ns 20 "te te z te te te1z. te "
-ns 21 "te te z te te te1z. te "
-ns 22 "te te z te te te1z. te "
-ns 23 "te te z te te te1z. te "
-mg "te z te1z. te te1z.z te te " 3
-mg "te te te " 0
+m "zzz tex te1z." 10 13
+ms 1 "tex tex z tex tex te1z. tex " 20 23
+ms 2 "tex tex z tex tex te1z. tex " 20 23
+ms 3 "tex tex z tex tex te1z. tex " 20 23
+ms 4 "tex tex z tex tex te1z. tex " 20 23
+ms 5 "tex tex z tex tex te1z. tex " 20 23
+ms 6 "tex tex z tex tex te1z. tex " 20 23
+ms 7 "tex tex z tex tex te1z. tex " 20 23
+ms 8 "tex tex z tex tex te1z. tex " 20 23
+ms 9 "tex tex z tex tex te1z. tex " 20 23
+ms 10 "tex tex z tex tex te1z. tex " 20 23
+ms 11 "tex tex z tex tex te1z. tex " 20 23
+ms 12 "tex tex z tex tex te1z. tex " 20 23
+ms 13 "tex tex z tex tex te1z. tex " 20 23
+ms 14 "tex tex z tex tex te1z. tex " 20 23
+ms 15 "tex tex z tex tex te1z. tex " 20 23
+ms 16 "tex tex z tex tex te1z. tex " 20 23
+ms 17 "tex tex z tex tex te1z. tex " 20 23
+ms 18 "tex tex z tex tex te1z. tex " 20 23
+ms 19 "tex tex z tex tex te1z. tex " 20 23
+ms 20 "tex tex z tex tex te1z. tex " 20 23
+ns 21 "tex tex z tex tex te1z. tex "
+ns 22 "tex tex z tex tex te1z. tex "
+ns 23 "tex tex z tex tex te1z. tex "
+ns 24 "tex tex z tex tex te1z. tex "
+ns 25 "tex tex z tex tex te1z. tex "
+ns 26 "tex tex z tex tex te1z. tex "
+ns 27 "tex tex z tex tex te1z. tex "
+ns 28 "tex tex z tex tex te1z. tex "
+mg "tex z te1z. tex te1z.z tex tex " 2
+mg "tex tex tex " 0
 mg "te1z.te1z.te1z." 3
 
 # a caseless run, scanned as two streams.

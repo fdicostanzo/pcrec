@@ -34,7 +34,7 @@ def blk(c, p, run, bad, good, g, e='byte', po=0, mg=1, **k):
 
 BLOCKS = [
  blk('the run at K 0 beside a lookbehind (K192\'s first witness).', r'(?<=ab)ab[a-z]*q', 'ab', 'abab ', 'ababcq', 'q'),
- blk('the run inside the lookbehind, the gate byte in two branches.', r'(?<=te)\d*(?:z.|.z)', 'te', 'te ', 'te1z.', 'z'),
+ blk('the run inside the lookbehind, the gate byte in two branches.', r'(?<=te)\d*(?:z.|.z)', 'te', 'tex ', 'te1z.', 'z'),
  blk('a caseless run, scanned as two streams.', r'(?i:cat)[a-z]*7', 'CaT', 'cat ', 'Cats7', '7'),
  blk('a caseless run ending in a class.', r'(?i:select)\d+x', 'select', 'sElEcT1 ', 'SELECT12x', 'x'),
  blk('the same under utf8 (its long-s member widens the run).', r'(?i:select)\d+x', 'select', 'sElEcT1 ', '\u017felect1x', 'x', e='utf8', po=1),

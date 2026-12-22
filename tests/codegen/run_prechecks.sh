@@ -1685,7 +1685,7 @@ lead_of() {
     awk '/rx_reqrun\(subject/ { exit }
          match($0, /!memchr\([a-z_]+ \+ [a-z_]+, [0-9]+,/) {
              t = substr($0, RSTART, RLENGTH); sub(/,$/, "", t); sub(/.*, /, "", t); print t; exit }
-         match($0, /size_t gate_[0-9]+_position = /) {
+         match($0, /size_t gate_[0-9]+_position = .*memchr\(/) {
              t = substr($0, RSTART, RLENGTH); gsub(/[^0-9]/, "", t); print t; exit }' "$1"
 }
 while IFS='%' read -r pat flags wantlead wantrun why; do

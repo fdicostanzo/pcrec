@@ -7,9 +7,9 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='memfnreach'
 SAB_DESC='the pre-check of a re-entered handoff is never split, so its byte gate is rescanned at every run hit'
 SAB_DOC_FIGURE='Validated by plant at landing (docs/dev/lanes/k192fix_report.md, Tests); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4768.'
-SAB_REACH='TMPDIR="$REACH_TMP" python3 "$TREE/tests/litscan/gate_growth.py" "$TREE/build/pcrec" "$TREE"'
-SAB_REACH_EXPECT='gate growth: 13 cells, 0 failed'
+SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "(?<=ab)ab[a-z]*q" && grep -q "if (gate_113_position < scan_position)" "$REACH_TMP/o.c" && echo REACH-KEPT-GATE'
+SAB_REACH_EXPECT='REACH-KEPT-GATE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return out && req_scan_reentered(cx);'
-SAB_AFTER='    return 0 && out && req_scan_reentered(cx);   /* SABOTAGE S4768 */'
+SAB_BEFORE='    return beside && req_scan_reentered(cx);'
+SAB_AFTER='    return 0 && beside && req_scan_reentered(cx);   /* SABOTAGE S4768 */'
