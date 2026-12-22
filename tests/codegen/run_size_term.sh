@@ -167,16 +167,16 @@ early_row() {
         ok "$l: the row fires after an early stop and K=1 ships (limit $cap)"
     fi
 }
-handoff_row() {   # handoff_row LABEL COMPILER PATTERN
-    local with without
-    with="$(k1_code "$2" "$3")"; without="$(k1_code "$2" "$3" -fno-req-handoff)"
+handoff_row() {   # handoff_row LABEL COMPILER-VARIABLE PATTERN
+    local with without b="${!2}"
+    with="$(k1_code "$b" "$3")"; without="$(k1_code "$b" "$3" -fno-req-handoff)"
     if [ -z "$with" ] || [ -z "$without" ] || [ $((with - without)) -lt 20 ]; then
         bad "$1: no window: K=1 is '$with' code bytes with the handoff and '$without' without"
     else
-        early_row "$1" "$2" "$3" "the VM's required-run handoff" $(( (with + without) / 2 ))
+        early_row "$1" "$b" "$3" "the VM's required-run handoff" $(( (with + without) / 2 ))
     fi
 }
-handoff_row "early stop, handoff row" "$PCREC" "((((((a|b){17}){17}){17}){17}){17})$(printf '(?:a|bc)d%.0s' $(seq 600))needle"
+handoff_row "early stop, handoff row" PCREC "((((((a|b){17}){17}){17}){17}){17})$(printf '(?:a|bc)d%.0s' $(seq 600))needle"
 
 # r274 F2: the analysis note belongs to the compile, not to each of its two runs
 NOTE2='(((((a|b){17}){17}){17}){17}){17}'
@@ -782,7 +782,7 @@ print("match %d %d" % m.span() if m else "nomatch")' "$subj")"
 
     # --- 10b. section 3c's drop rows, at limits a short pattern reaches -----
     HOROW='(((((a|b){17}){17}){17}){17}){17}needle'
-    handoff_row "lowsize, handoff row" "$REF3" "$HOROW"
+    handoff_row "lowsize, handoff row" REF3 "$HOROW"
     cp "$WORK/er.c" "$WORK/horow.c" 2>/dev/null; HOCAP="$(( ($(k1_code "$REF3" "$HOROW") + $(k1_code "$REF3" "$HOROW" -fno-req-handoff)) / 2 ))"
     # 40 random words (seed 40): one alternation island. One byte under the
     # K=1 size with islands and without the handoff, only the chain fits.
