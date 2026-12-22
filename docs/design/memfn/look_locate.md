@@ -1,14 +1,14 @@
 # [LOOK-LOCATE] + [UTF8-RATE]: search a lookbehind by its rarest byte, and a UTF-8 rate table: the design
 
-STATUS: PROPOSED rev 3, 2026-12-22 (lane looklocdes3, opus), after reviews r275 and r277. No build go.
-ARCHITECTURE: `look_locate_arch.md` rev 3 (ACCEPTED); site names S1-S14 and findings F-1 are its own. One new departure needs main's word: the kit's pick changes (unit PAIR, site S8).
-UNITS: RM (the answer-identical remodel), PAIR (a pair of bytes priced as two searches), SPAN (the lookbehind span), TABLE (the rate table).
-OWNER ANSWERS IN: `table-order`, table (b) (D215 addendum 2); `dense-in-new-byte`, yes (D186 addendum 4). Neither is a build go. One question is written and not yet asked: `pair-and-longer-compare`, at the end.
-WAITS ON: RM on nothing. PAIR on main's acceptance. SPAN and TABLE on a re-check of this revision, and on the new question.
+STATUS: PROPOSED rev 4, 2026-12-22 (lane looklocdes4, opus), after reviews r275, r277 and r278. No build go but RM's.
+ARCHITECTURE: `look_locate_arch.md` rev 3 (ACCEPTED); site names S1-S14 and findings F-1 are its own. Two departures: the price of a pair (PAIR, site S8; accepted by main at 2, 2026-12-22) and the needed byte's test (KEEP, site S8 and the start table's PRESENCE slot; needs main's word).
+UNITS: RM (the answer-identical remodel; being built), KEEP (a needed byte's early test stays), PAIR (a pair of bytes priced as two searches), SPAN (the lookbehind span), TABLE (the rate table).
+OWNER ANSWERS IN: `table-order`, table (b) (D215 addendum 2); `dense-in-new-byte`, yes (D186 addendum 4). Neither is a build go. One question is written for all units and not yet asked: `pair-and-longer-compare`, at the end.
+WAITS ON: KEEP on the K192 fix's landing, on main's acceptance and on the owner. PAIR, SPAN and TABLE on KEEP and on the owner. No unit waits on another design round.
 TREE: **N** = main eeedb8a06 plus the `src`, `cli`, `lib`, `memfn` and test changes of lane/k192fix2 56e4670f8, which contains
 lane/u4merge bdb3c77eb. **M** is rev 1's older tree (no 56e4670f8). A number is from N unless it says M.
 Counts are `instructions:u`, gcc -O2, the dev box: signs, not times and not verdicts. "x0.5" is after over before; under 1 is faster.
-Evidence: `docs/dev/lanes/looklocdes3_evidence/` for what rev 3 counted, `looklocdes2_evidence/` for rev 2, `looklocdes_evidence/` for rev 1 (section "Instruments").
+Evidence: `docs/dev/lanes/looklocdes4_evidence/` for what rev 4 counted, `looklocdes3_evidence/` for rev 3, `looklocdes2_evidence/` for rev 2, `looklocdes_evidence/` for rev 1 (section "Instruments").
 
 ## Goals
 
@@ -18,7 +18,7 @@ Evidence: `docs/dev/lanes/looklocdes3_evidence/` for what rev 3 counted, `looklo
 | 2 | No search turns quadratic | callers with large inputs | counted loads at n, 2n, 4n grow at most x2.2 and x4.4 on every moved pattern, and on crafted text for every row **on every kind of scan it can reach** |
 | 3 | A lookbehind's rare byte is searched for | callers whose lookbehind is rarer than what follows it | less work over the drawn population on real files (geometric mean under x0.95); a loss only where the new bytes, each counted as one search, are commoner in that text than the old ones, or is named in the owner's question |
 | 4 | A `-e utf8` compile knows which bytes are common | every utf8 caller | the same two measures, for the table |
-| 5 | Either half can be refused, exactly | a caller who loses; the test suites | SPAN: with its switch, the C is byte-identical to the C before it. TABLE: the same under `-e utf8`. "Before it" includes PAIR |
+| 5 | Either half can be refused, exactly | a caller who loses; the test suites | SPAN: with its switch, the C is byte-identical to the C before it. TABLE: the same under `-e utf8`. KEEP and PAIR: their kit rows. "Before it" includes the units landed before |
 
 The order is the priority in a conflict. Two limits of these goals:
 
@@ -27,8 +27,8 @@ The order is the priority in a conflict. Two limits of these goals:
 - TABLE's switch removes the built-in rates under **both** encodings. So with `-e byte` it does not give today's C: `foo\d+bar`
   changes. That is on purpose (findings.md §2¶3 forbids testing the encoding next to a rate).
 
-**Non-goals:** the pattern-driven raise of structural bytes (ruled out by the owner, 2026-12-15); lookbehinds on machines that
-cannot restart early (unprimed, hybrids); picking from unit 4's context; any change to the kit's code beyond PAIR's one price; curing K199; tables for one language
+**Non-goals:** the pattern-driven raise of structural bytes (not built: the owner chose a fixed 30% table, 2026-12-15); lookbehinds on machines that
+cannot restart early (unprimed, hybrids); picking from unit 4's context; any change to the kit's code beyond KEEP's one row and PAIR's one price; closing K199 (KEEP cures its own text and no more); tables for one language
 ([UTF8-LANG-TABLES], D215); closing [L3-BYTE-LANDMARK-WIN].
 
 ## Premise
@@ -44,7 +44,8 @@ cannot restart early (unprimed, hybrids); picking from unit 4's context; any cha
 | a second `freq` block needs no code | the schema refuses it: "a bundle has one 'freq'" | one word of `src/parse/rxt_schema.def` changes |
 | SPAN deletes the option prediction and the carried judgement | both stay, as rows 2 and 3 | they make the switch and the no-rate case exactly today's |
 | the kit's pick (S8) is as it is | PAIR changes how it compares positions | a caseless pair costs two searches; one rule then serves both units. Rev 2 had "any change to the kit's code" as a non-goal |
-| `req_pres_spans` (S6) states every member as optional on a DFA scan | it states one as required, where `holds` would drop a test that leads today | r277 F5; the kit already takes mixed needs |
+| the kit's pick (S8) is as it is | KEEP adds one row, so a needed byte that nothing implies is tested | K199, r277 F5, r278 F1, F2 and F10 are one class |
+| the start table gets no new row | KEEP adds one PRESENCE row, `lone-test` | the handoff must know that the test stands alone, and may not ask the kit itself |
 | the choice may read the verdict, primed, K's sign, the candidates and the options | rows 5 and 9 also read the byte rates | without rates the choice cannot know which byte is rare |
 | the artifact states the widest span that still holds the consumed landmark | row 9 states the narrower run when the wide one would not change the search for the better | a longer comparison bought nothing on 73 patterns (M) |
 | TABLE's switch gives back utf8's behaviour | the switch silences the built-in default for either encoding | findings.md §2¶3 |
@@ -133,17 +134,133 @@ Re-anchor S474 (its anchor is the `RB_ROW_SCAN` line) and S494 (the body of `pcr
 **Spec:** none. **Abi:** none, the C is byte-identical. **Timing:** none: identical C has nothing to time.
 **Stop number:** 1 moved artifact.
 
+## KEEP: a needed byte's early test stays unless something else makes it
+
+New in rev 4 (r278's general cure). This section is complete on its own. **It is a departure from the architecture note**, which has the kit's presence pick (site S8) as it is; the note does not map the start table's PRESENCE slot, which gains one row.
+
+**The fault.** A search first tests whether a byte that every match needs is in the text at all. The kit drops that test when it calls it redundant, and it decides that by comparing two byte rates. That is not the same as the byte being tested elsewhere.
+
+| pattern, on its own text without the needed byte | dropped by | test kept, instructions a byte | dropped | with KEEP |
+|---|---|---:|---:|---:|
+| `(?<=key=)[a-z ]*,` on `key=on ` | P2's density line, on N | | 15.0 | 0.09 |
+| `(?i:t)e +y` on `te ` | P2's identity line, once PAIR is in | 0.09 | 17.0 | 0.09 |
+| `(?<=id=)[a-z ]*,` on `id=on ` | P3 and P4, once SPAN is in: a tested run leaves a member untested unless the member is strictly rarer | 0.09 | 20.0 | 0.09 |
+| `(?<=key=)[a-z]+[^#]*d(?:$\|^)` (K199), 64 KiB of `key=ab ` | P3 and P4, on N; quadratic | | 187,000 | 0.1 |
+
+So it is one class and **not one line of code**: three places, one wrong question. The brief's literal cure, "not redundant while the dropped byte is rarer", cures one of the four, because in the other three the dropped byte is rated the commoner one.
+
+**The rule.** The set's pick is tested unless something already implies it. Two things imply a byte: it is the byte the start scan runs on, or the necessary run compares it exactly at some position. Rates choose the pick. They no longer decide whether it is tested.
+
+**Who owns it.** The kit (D146, D157). pcrec already states everything the rule needs: the members, the run, and what the start scan proves (`pres_proof`). `req_pres_spans` (S6) does not change.
+
+**Kit side.** One new PRES row, `P1`, after P0 and before P2, for the span that is the set's pick:
+
+| row | condition | does |
+|---|---|---|
+| P1 `lone-byte` | OPTIONAL; the set's pick; not implied | tests the byte; it stands in front of the run where the run is tested |
+
+- Rows are asked per span, so the rest follows from the table as it is. Where the scan proves the run, the run's own span still takes P2 and is not searched twice. P3 and P4 are unchanged below it.
+- P4 stays. With P1 on, it still decides 4 corpus patterns in byte mode and 5 in utf8 with table (b), all with a pick that is the scan's own byte.
+- **The test is bare.** Where the start scan stops on a byte no commoner than the pick, the `pc` table gives the pick no lookbehind context (PC2), so it is one `memchr`. With unit 4's context it became a loop over every hit: x9.1 at worst on real files.
+
+**pcrec side.** One PRESENCE row, `lone-test`, after `dominated` and before `untestable`: the kit's reply has every lead span proven and the pick still to test. Its record says "no start handed over". `<PREFIX>_REQ_WHY` stays `"emitted"`, so no value is added.
+
+- FIRST's `handoff` row reads that record and declines. The scan already finds the same landmark, so handing a start over would search it twice.
+- **It must be a row.** The prototype first asked the kit again from `req_handoff_applies`. That reads NEXT's choice from FIRST, which the slot graph forbids, and the trace build aborted (`CANDORACLE undeclared-read FIRST NEXT`). As a row it emits the same C on all 6,262 corpus patterns in three settings, and the abort is gone.
+- The trace build's shadow of the old rule (`req_byte_dominated_by`) keeps describing P2 alone.
+
+**Forms tried**, against one criterion written before any count (`cure_rule.txt`):
+
+| form | movers, byte | fails |
+|---|---:|---|
+| A: the brief's words | 11 | cures one of four |
+| C: the rule, with unit 4's context | 29 | price: 21% of cells slower, x9.1 at worst |
+| M: the rule, for the rarest byte that nothing implies | 110 | 28 to 41 patterns refused by an internal check |
+| B: C with a bare test | 29 | dense matches: mean x1.107 and x1.128, bar x1.10 |
+| **G: B, and the proven run is not searched again: this section** | 29 | nothing as I read the bars; see below |
+
+B and G were thought of after C's counts, and G after B's. The bars did not move. G's dense bar was judged on a fresh draw of patterns.
+
+**One bar depends on how it is read.** The mean had to be at most x1.02 on every file. On the JSON file G reads x1.023 in byte mode and x1.027 in utf8. The criterion also says that a slower cell under 0.05 instructions a byte counts as even. I read that as the difference, which gives x1.008 and x1.010. Without `(?<=\x00\xff)z` (0.094 to 0.118) the raw mean is under the bar too.
+
+### What moves, and what it costs
+
+| | byte | utf8, no rates | utf8, table (b) | forced VM | forced VM with a prefilter |
+|---|---:|---:|---:|---:|---:|
+| corpus patterns moved, of 6,262 | 29 | 63 | 25 | 7 | 23 |
+| of them: the lone test in front of a scan that proves the rest | 28 | 21 | 24 | | |
+| of them: the byte put in front of the run | 1 | 42 | 1 | | |
+
+| find-all, KEEP over N | cells | mean | slower than x1.05 | faster | worst |
+|---|---:|---:|---:|---:|---|
+| corpus movers, 7 real files, byte | 203 | x1.005 | 4 | 1 | x1.26, `(?<=\x00\xff)z` on JSON |
+| the same, utf8 without rates | 441 | x0.94 | 1 | 15 | x1.07 |
+| the same, utf8 with (b), 9 files | 225 | x0.94 | 4 | 9 | x1.26 |
+| 167 generated movers (150 read), byte: English | 150 | x1.025 | 27 | 0 | x1.15 (0.10 to 0.11 a byte) |
+| C source; web log | 150 each | x1.004; x1.001 | 1; 0 | 0 | x1.16 |
+| key=value lines | 150 | **x0.41** | 0 | 58 | x1.00 |
+| matches back to back, fresh draw, byte; utf8 | 150; 278 | x1.076; x1.088 | nearly all | 0 | x1.15; x1.20 |
+| a match every 60 bytes or so, the same | 150; 278 | x1.0995; x1.073 | nearly all | 0 | x1.20; x1.18 |
+
+- **The price is one short `memchr` per match**, 27 to 40 instructions, because the test is asked again at each search. It buys nothing on a text where the byte is always there.
+- **Growth:** 1,148 texts on 287 fresh generated movers (byte and utf8 with (b); 74 on the attempt scan), and 468 texts on the corpus movers: 0 newly quadratic. On main plus unit 4 **without the K192 fix**, form C made two utf8 cells quadratic (`(?<=te)\d*(?:z.|.z)`, `(?<=ab)ab[a-z]*q`). So KEEP lands after that fix.
+- **Answers:** 114 corpus movers, 383,953 cells, and 240 generated ones, 666,520 cells: 0 differences from libpcre2. 3 more are refused by it.
+
+**What it does not cure.**
+
+- **K199 stays open.** KEEP makes its own text linear. With one `d` at the end of the text the test passes and the attempt scan is quadratic again: 47.8, 766.6 and 12,270 million instructions at 4, 16 and 64 KiB. The fix shape in K199's entry, REQUIRED on the attempt scan, does not cure that either.
+- **Only the cheapest needed byte is tested.** `(?<=key=)[a-z]+[^#]*d[^#]*;(?:$|^)` on `key=ab ;` has its `;` and lacks its `d`, and stays quadratic. K199's fix shape does cure that one. Both belong to K199's own fix.
+
+**With KEEP, two things leave SPAN:** its kept test (`req_keep1`), and pcrec's copy of the kit's "findable" rule. See SPAN.
+
+### Building it
+
+**Switch.** A `--memfn=` row, `lone-byte`, spelled `--memfn=no-lone-byte` (D195, since it can be slower; D212 addendum 3 for the place). Denied, P1 is not asked and the C is today's exactly. It needs the `MF_OPT_DENY` row in `memfn/src/options.def`, tests/memfn/rows.tsv and pins/arms.tsv, tests/ci/cloud_axes_shards.tsv, and floors per encoding and engine in `scripts/emit_sweep.py`.
+
+**First step:** build the per-span row and compare its C with the prototype's (`cure_proto.diff`) over the corpus in byte, utf8 and utf8 with (b): 0 differ. The prototype uses a flag where this text has a row, so the row itself is not built yet. Then a full `make test` and `make test-axes`.
+
+**Reds, from running the suites on the prototype:**
+
+| suite | what fails | cure |
+|---|---|---|
+| run_prechecks `[5.11]`, `(?i:xqz).+e` | `e` is now tested first | new expectation; the old one takes the switch |
+| run_encoding_checks: 6 pairs | `(?m)^a` and others have `REQ_HANDOFF` "none" in byte and "0" in utf8 with the same `REQ_WHY`: only the byte side has a lone test | those pairs are compared with the switch on both sides, and counted by a floor |
+| the same: the presence-order witness `ab(c)\1x` | both encodings now test the byte first | the witness takes the switch |
+| test-memfn-finder, "L", 2 lines | `pre-lead`, `pre-lead-run`, `pre-opt` render alike with and without rates | the fixtures take the switch, and one new fixture has two members whose order the rates decide |
+| test-cand-oracle | row `lone-test` has no witness | `foo\d*,` |
+
+test-memfn-finder's "backstop hits" line and test-memfn-rows fail on N in the same way. Green on it: test-memfn-deleg, -stamps, -rank, -forms, run_facts_checks, run_offset_skip, run_landmark_walk, run_startset_checks, run_dfa_stamps, test-fallback-table, test-registry, test-rxtsource, and both blinded listings. Of these -stamps, -rank and -forms ran on the prototype's first form, which emits the same C.
+test-lookaround was cut by a limit of 420 s, on N and on the prototype alike, with no failure up to there. **Not run on it:** the rest of test-lookaround, test-corpus, test-vm, test-axes, mech.
+
+**Tests.** The four patterns above, by loads on their texts at 2, 4 and 8 KiB, each with its pair under the switch. `foo\d*,`: one test for `,`, no second search for `foo`, no handoff. `(?m)^ab*c` for the attempt scan. A dense text for the price.
+
+| plant | must be caught by |
+|---|---|
+| P1 never applies | `(?<=key=)[a-z ]*,` by loads |
+| "implied" ignores the run's compared bytes | `foobar(\w)\1` gains a second test, for `b` |
+| "implied" ignores the scan's byte | `x\d*` gains a second `memchr` for `x` |
+| the lone test takes unit 4's context | a loop appears in `(?<=ab\|b)a`'s pre-check |
+| the start is handed over under `lone-test` | `foo\d*,` stamps `REQ_HANDOFF "0"` |
+
+**Sabotage rows.** S265, S270, S286, S288, S317, S457, S458, S1097 and S3114 sit on P2, P4 or their picks. S458 and S1097 plant "an equal rate leads"; P1 now leads there anyway, so they go silent and take the switch. The builder runs all nine and re-aims what no longer goes red.
+
+**Spec:** tuning.md §2.29¶1, ¶5, ¶6 and ¶7 (`dominated` is about the run and the pick that something implies), §2.29¶10's rows `emitted` and `dominated`, §2.40¶1, §2.41 (a lone test hands no start over), §2.58¶1 (it states no context), and a new section for the switch with its rows; match_api.md §6.3.7¶8 and ¶10; registry.md §6¶3a and the kit options table. **Abi:** none (D207): no stamp value is new. **Kit:** a request, which main files.
+**Stop numbers:** 1 answer difference; 1 newly growing cell; 1 mover under the switch; more than 60 byte-mode movers.
+
 ## PAIR: a pair of bytes is priced as two searches
 
-New in rev 3 (r277 F5). **It needs main's acceptance as a departure from the architecture note**, which has the kit's pick (its site S8) as it is.
+New in rev 3 (r277 F5). A departure from the architecture note, which has the kit's pick (its site S8) as it is: **accepted by main at the price of 2** (r278). Its losses and its build go are the owner's (D186), and are in the question at the end.
 
 **The fault.** A caseless letter is a pair of bytes. Both the kit and pcrec compare positions by the summed rate alone, so with a rate table `(?i)panną` gives up a search for one byte for a search for two at the same share, and runs x1.65. Looking for two bytes costs about twice as much.
 Counted on 695 one-byte and 624 pair searches: an extra 0.364 instructions a byte for each percent of share for one byte, 0.645 for a pair, x1.77.
 
 **The rule.** A position is compared by **its summed rate times the number of its bytes**. With no rates every form orders positions as today, so no-rate C does not move.
 
+The number of bytes is the number of searches **for one byte and for two**. Three or more are one table walk, whatever their number, and there the rule is only a rough guide: `x[\x01-\x08]y` keeps searching for the class at 8.0 instructions a byte, before and after, where `x` alone is under 0.7. The general form is the cost of the search that will run. It is not built (D77); the kit request carries it as a register row, and its trigger is a real pattern whose window stops on a class beside a single byte.
+
 **Who owns it.** The kit chooses the method and pcrec states facts (D146, D157), so the rule is the **kit's**: one function, `kit_find_cost`, asked by `kit_run_member`, by `kit_run_decide`'s "after" member, by the set-leads compare in `presence.c`, and by the window's mass pick in `window_stop.c`.
 pcrec states the same rates as before. Its own **estimate** of the pick (`pcrec_find_pos_mass`, src/core/findings.c) uses the same price, or the estimate and the pick would part; `req_byte`, the run choice and SPAN's row 8 ask that estimate. One rule then serves TABLE's pick and SPAN's row 8.
+**The estimate reads the switch** through one new kit function, `mf_opt_denied(opts, id)`, over the same table `mf_opts_check` parses. pcrec asks it once at intake and keeps the price, 1 or 2, beside the options; `pcrec_find_pos_mass` and the picks over it take that price as an argument. No other kit rule is read this way.
 
 **How it was chosen.** Three forms: today's; *refuse* (never trade a byte for a pair); *price*. The first criterion was written before any count (`pair_rule.txt`).
 
@@ -158,10 +275,19 @@ pcrec states the same rates as before. Its own **estimate** of the pick (`pcrec_
 - *Price* did not pass the first criterion either: it leaves 44 of today's 94 "unexplained" losses, where a tenth was asked. That criterion counted a pair as one search, which is the thing in question.
 - A second criterion, again written before its counts, on fresh words (660 searches): today's rule 207 slower, 200 faster, mean x0.95; **price 80 slower, 146 faster, mean x0.87**. Pricing a pair at 3 or 4 is 2% better on the mean, under the 5% that was asked for a tuned number. So 2 stays: it is a count of searches.
 - That criterion too asked for a tenth of today's "unexplained" losses. By its new definition today's rule has 6 and price 7, so the test says nothing, and price does not pass it by the letter.
-- **So price is a judgement on the parts that do tell the forms apart, not the output of a passed rule.** Main confirms or refuses it.
+- **So price is a judgement on the parts that do tell the forms apart, not the output of a passed rule.** Review r278 drew 418 more words and phrases: today's rule 147 slower, 116 faster, x0.97; price 59, 80, x0.90; no rival more than about 1% better. A factor of 4 has fewer losses (49 of the 660 against 80), but 3 and 4 fail the design's own bar on English phrases (x1.06 where x1.02 was allowed). Main accepted 2.
 
-**What it moves with no other unit:** byte mode, 15 of 6,262 corpus patterns; utf8 with table (b), 14; no-rate, 0. On three ASCII texts the 15 read x0.72 in the mean over 57 cells: 32 faster, 6 slower. The six: `a[\18]b` x2.25 and x2.44 (a pair at 0.05% given up for one byte at 0.96%), `(a(?i)b)c` x1.50 and x1.29,
+**What it moves with no other unit** (rev 3's 15 and 14 were counted with SPAN on): **13** byte-mode corpus patterns of 6,262, **12** under utf8 with table (b), 0 without rates. The same with KEEP on both sides. Find-all on English, C source and a web log:
+
+| | cells | faster | slower | mean | worst |
+|---|---:|---:|---:|---:|---|
+| byte | 39 | 26 | 6 | x0.68 | x2.44 |
+| utf8 with (b) | 36 | 23 | 6 | x0.84 | x2.44 |
+
+The six in byte mode: `a[\18]b` x2.25 and x2.44 (a pair at 0.05% given up for one byte at 0.96%), `(a(?i)b)c` x1.50 and x1.29,
 `(?:x(?<=ax)|y)cd` x1.23 and x1.10. In each the new byte is commoner in the text.
+
+**The 660 caseless searches again, with KEEP on:** the table alone 207 slower and 200 faster, x0.95; with the price 80 and 146, x0.87. KEEP moves the C of 12 to 22 of them and none of these figures.
 
 **Reds, from running the suites on the prototype:**
 
@@ -171,14 +297,27 @@ pcrec states the same rates as before. Its own **estimate** of the pick (`pcrec_
 | run_encoding_checks, 4 lines | byte mode now picks `s` in `(?:cat\|bat)s`, as utf8 does, so the pairs that fed the "run pick position" admission no longer differ, and 5 pairs differ outside the named places | a new witness for that admission; the 5 pairs are read and named by the builder |
 | test-memfn-rows | a plant's anchor in `window_stop.c` moved | re-anchor |
 
+`(?i:t)e +y` would lose its test for `y` here (x36, r278 F10). KEEP lands first and it does not.
+
 Green on it: test-memfn-rank, -finder, -stamps, -forms, -deleg, test-cand-oracle, run_offset_skip, run_facts_checks, run_landmark_walk, run_startset_checks, run_dfa_stamps, test-registry, test-prefilter-collapse, test-fallback-table, test-possessify and both blinded listings. Not run on it: every other section.
 
-**Switch.** D195 gives a public switch to a change that can be slower, and this one can. Main rules it. My leaning is one, in the same place as the other two; without it neither TABLE's nor SPAN's switch gives back today's C on these 15 patterns, and goal 5 holds only against the C after PAIR.
-**Plants:** the kit's price dropped (the new `[3.1r]` expectation); pcrec's estimate not priced (a check that the estimate and the emitted byte agree on `(?i)panną -e utf8` with the table, and on `(ab|cd)e`).
-**Abi:** none (D207). **Spec:** tuning.md's text on how the searched byte is picked, one sentence. **Kit:** a request, which main files.
+**Switch.** A kit row, `--memfn=no-pair-price` (D195, D212 addendum 3; ruled by main), of the `MF_OPT_DENY` kind. Both sides read it, as above. Denied, the C is that of the build before PAIR. Its registration is KEEP's list.
+
+| plant, one per site | must be caught by |
+|---|---|
+| `kit_run_member` ignores the price | `(ab\|cd)e`: the run's scan position, the new `[3.1r]` expectation |
+| `kit_run_decide`'s "after" member ignores it | the builder finds a pattern whose `after` member changes; if there is none, the row is recorded as unreached |
+| the set-leads compare ignores it | the same rule. KEEP decides most of these first, so its witness takes `--memfn=no-lone-byte` |
+| the window's mass pick ignores it | `[0-9]e` |
+| pcrec's estimate ignores it | `e(?i:t)(\d+)y`: `REQ_BYTE` 101, and 121 without the price. (`(ab\|cd)e` and `(?i)panną` give the same `REQ_BYTE` both ways and catch nothing) |
+| pcrec's estimate ignores the switch | the same pattern with the switch: 121 |
+
+**Sabotage rows:** S458, S461 and S1097 sit on lines this unit rewrites; re-anchor and re-run them.
+**Abi:** none (D207). **Spec:** findings.md §4 (PICK's cost, the scan member's row, "least mass": three places), tuning.md §2.27 and §2.28 ("least-mass exact position"), and a section for the switch.
+**Comments that become false:** src/core/findings.h at `pcrec_find_pick` ("the two answer alike"), and the ranking text in `memfn/include/memfn.h`, which says the order is by rate. `rank_ppm` keeps the raw sum and nothing reads it. Main says in the kit request whether that text is a step of the kit's interface number; I lean no, since no field moves.
 **Stop numbers:** 1 answer difference; 1 no-rate artifact moved; more than 30 byte-mode corpus movers.
 
-**If main refuses it,** SPAN keeps rev 2's two-part row 8 (its C was measured that way too), and TABLE ships with today's rule; the owner's question below then carries the first column's losses, 207 of 660, not 80.
+**If the owner refuses it,** SPAN's row 8 compares summed rates and is counted again, and TABLE ships with today's rule and 207 slower searches of the 660, not 80.
 
 ## TABLE: rates for `-e utf8`
 
@@ -314,9 +453,14 @@ not check this block against its generator; `make test-uprops`, which runs `--ch
    answers both encodings. Its text becomes: "analysis 'A' declares no query under -e X; the built-in default's rates are used", or, with
    the switch, "...; every rate reader takes its no-information answer". For the note, "the built-in default" means only the link at the end of the chain (`PCREC_FIND_STOP_DEFAULT`): with `--analysis default` the caller named
    it and it answers, so no note is due. The stand-in excluded that link too and printed a false note there (`sw.txt`).
+   **When the switch silenced the bundle the caller named** (`--analysis default -fno-default-rate`, either encoding), "declares no query" would be false. The text is then: "analysis 'default' is switched off by -fno-default-rate; every rate reader takes its no-information answer".
+   **One new note under `-e byte`:** a bundle that serves utf8 only prints none today, because the default answers for byte and any answer counts. By the new question it prints one. It is in the spec hunks, and it gets a test.
 4. **One identity rule, used by the note and by the switch** (r277 F9). A caller's bundle may `include <default>`, and then the built-in default is a link of the caller's own chain. The switch silences the built-in default **wherever it stands in the chain**, so such a bundle gets no rates from that link, and the note must say so:
    with the switch, every link that is the built-in default counts as not answering. Without it, only the one at the end of the chain does. Two test cases: such a bundle with the switch (stamp `none`, note printed) and without (the default's digest, no note).
 5. `analyze/count.c`: `pcrec-analyze --dump-doc` keeps every block of a kind, in order, where today it keeps the last. Found by test-knowledge; it is product code outside `src/`.
+   The structure has one slot a kind (`blocks[KIND__COUNT]`, `order[]`, analyze/analyze.h), so this changes the structure and its other users in count.c and main.c. A slot becomes a list of blocks, each with its `serves` line.
+   `--check` checks each block by itself. `--merge` adds two blocks only when kind and `serves` are both the same, and otherwise keeps both. The renderer prints the blocks in file order. The three counters in main.c read the first block, which is all that `pcrec-analyze` itself ever writes.
+6. **The prior's log** (D186 addendum 2: a changed default prior is logged, and the log is filed with the first such change; this is the first). New file `src/findings/DEFAULT.log`, on the model of `measure_store/DEFAULTS.log`: a line each with sequence, date, encoding, old digest, new digest, ruling, census. First row: `1`, the landing date, `utf8`, none, `6811cc0157aee659`, D215 addendum 2, and the mover list the build commits.
 
 **Off switch, public by D195:** `-fno-default-rate`, `PCREC_NO_DEFAULT_RATE`: the built-in `default` answers no query. One test in
 `find_derive_byte_rate_status` (src/core/findings.c), after the chain answers. "Built-in" is decided by identity, never by name alone: the link's stop is
@@ -328,6 +472,7 @@ file named `default.rxt` still answers. On both stand-ins: with the switch, 0 of
 | what | (b) | (b), after PAIR |
 |---|---:|---:|
 | C moves | 898 | 890 |
+| the same with KEEP on both sides too: 902 | | |
 | the first `memchr` byte or another moves | 740 | 731 |
 | `REQ_BYTE`; `REQ_RUN` (rarest member; tie-breaks) | 607; 502 | 607; 496 |
 | `DFA_PREFILTER`, mostly from `offset-set` to `run-pinned` and from `memchr` to `handoff`; `DFA_PREFILTER_OFFSETS` | 236; 138 | 235; 137 |
@@ -357,7 +502,7 @@ either is not in this unit (D77); the trigger is a timed utf8 loss on a pattern 
 **Private-use characters.** 0xEE and 0xF4 get no row, so they read as the rarest bytes. With the table an icon-font character moves **to** its shared lead byte, away from its last byte: x1.94 on text full of icons. Accepted as a limit; raising
 them would move the digest, so it is decided now or not at all.
 
-**Bits.** This switch and SPAN's take the lowest positions never used (59 up). 24 stay free, above [IFACE-PUSH]'s trigger of 4.
+**Bits.** This switch and SPAN's take the lowest positions never used (59 up). 24 stay free, above [IFACE-PUSH]'s trigger of 4. Only five positions were never used, 59 to 63; after these two, three are left, and any other free one was used before, so taking it is an abi step (D195 addendum 1).
 
 ### Tests
 
@@ -378,6 +523,7 @@ them would move the digest, so it is decided now or not at all.
 | test-memfn-finder, run_presence.sh (1), `(?:é.\|ü.){2,3}(?i:cat)` | the same | the same |
 | test-cand-oracle, run_pres_picks.sh (3), `ba` and `x.*abc` | the same | the same |
 | run_encoding_checks.sh, DD12a(i) (11) | see the pair check | see the pair check |
+| tests/codegen/run_size_term.sh (came with lane/earlyrefuse2; read, not run) | it compiles `-e utf8 --analysis default` and wants the note exactly once; this design prints none | its witness names an analysis that serves byte only |
 
 **The pair check** (run_encoding_checks.sh, DD12a(i)): 11 lines fail. It compiles each pattern for byte and for utf8 and allows the C to differ only in named places; several of its buckets, floors and the [K50] manifest exist
 because only byte has a prior. Cure: its utf8 side takes the switch, so its inputs are exactly today's and every floor keeps its meaning. What it then no longer sees is an encoding condition that shows only when utf8 has rates.
@@ -386,7 +532,7 @@ So the build adds a second pass over the strict-identity pairs, **both** sides w
 Green on (b)'s stand-in: test-registry (whole), test-memfn-deleg, run_facts_checks, test-encseam, run_startset_checks. Green on (a)'s only: run_offset_skip, run_vmhat_checks, run_dfa_stamps, run_product_emit, run_decline_pins, the blinded `l2_promise` table,
 and the list "Green on both" in review r277, "Sections run by this round".
 **Never run on (b)'s stand-in:** everything not named above; test-corpus, test-vm, test-prefilter, test-axes and mech on neither. **So the build's first step, before any cure is written, is a full `make test` and `make test-axes` on the stand-in**, and every red not listed here is explained first.
-Two floors are expected to move there: the utf8 `-fno-offset-skip` floor (376) in `scripts/emit_sweep.py`, and tests/memfn/d3_floor.tsv lines `utf8`; both are planned re-pins.
+Two floors are expected to move there: the utf8 `-fno-offset-skip` floor (376) in `scripts/emit_sweep.py`, and tests/memfn/d3_floor.tsv lines `utf8`; both are planned re-pins. The switch's own arm needs new floors in `scripts/emit_sweep.py` for every engine, **for byte as well as utf8**, since it moves byte mode.
 
 **The blinded listings** are never edited to suit. For each of the 21 rows someone other than the builder checks the row's own specification column against the new
 listing. In all 21 the run, its K and its set are unchanged; only the source of the rate moves.
@@ -411,11 +557,11 @@ S458 (lose their tie). To find the rest, run on the build every row whose reach 
 of any character that starts with it, recomputed by Python's own encoder; and 64 equal continuation rates. **Its home** is tests/findings/run_findings_tests.sh §1, and the block's digest is a literal in §4, `6811cc0157aee659`. It cannot see a wrong share or a wrong
 weight: only the digest pin and `--check` do.
 
-**Spec hunks:** findings.md §1 ("at most one data block per kind"), §8.1, §8.2, §8.5, §2¶7, §2¶4 (two blocks of a kind), §4's table, §5¶1, §5¶3, §5¶9, §6¶1, §6¶3, §9's table row on the note, and one sentence in §8 that the listings ignore the
+**Spec hunks:** findings.md §1 ("at most one data block per kind"), §8.1, §8.2, §8.5, §2¶7, §2¶4 (two blocks of a kind), §4's table, §5¶1, §5¶3, §5¶9, §6¶1, §6¶3, §9's table row on the note (both texts, and the new note under `-e byte`), and one sentence in §8 that the listings ignore the
 switch; rxt_format.md §1.10 (`freq` repeats); tuning.md §2.27¶3, §2.35, §2.41¶8a, §2.43¶3c, §2.54¶2, a new axis section for the switch with its rows in §2 and §4;
 match_api.md §6.3.10¶10.
 **Other texts that become false:** third_party/CLAUDE.md step 3; the header of third_party/ucd-16.0.0/generate.py; tests/knowledge/CLAUDE.md and tests/findings/CLAUDE.md; lib/pcrec.h's comment at `PCREC_NO_REQ_BYTE` ("`-e byte` only"); the `adaptive-dense` row's description in the axis listing; the header of
-`src/findings/default.rxt` ("the one bundle with no generator", "answers NONE"); the header of `src/core/findings.c`; `src/findings/CLAUDE.md`; `src/opt/NOTES.md`; the products
+`src/findings/default.rxt` ("the one bundle with no generator", "answers NONE") and its `description` line, which calls it the hand-assigned byte table (the generator keeps that line, so it is edited by hand); the header of `src/core/findings.c`; `src/findings/CLAUDE.md`; `src/opt/NOTES.md`; the products
 column of `third_party/README.md`.
 **Decision to record:** D160 is superseded in shape. It rated continuation bytes common and alike, and its addendum 1 asked for an order (two-byte lead, continuation, four-byte lead)
 and an acceptance floor; the owner's choices of 2026-12-15 and 2026-12-21 (D215 addendum 2) replace both. (b) is close to D160's own text.
@@ -439,7 +585,7 @@ and an acceptance floor; the owner's choices of 2026-12-15 and 2026-12-21 (D215 
 | 5 | `no-rate` | no byte rate is served | consumed | SPAN |
 | 6 | `no-landmark` | the consumed candidate states no run, no necessary byte has a static bound, **and the forward scan, if there is one, is not the attempt scan** (`PCREC_ENG_ATTEMPT`) | wide | SPAN (F-1) |
 | 7 | `no-restart` | the artifact has a forward scan, and its machine cannot restart at the wide run's K (`req_k_reentry_sound`) | consumed | SPAN |
-| 8 | `nothing-better` | the wide run's cheapest position that a byte search can find, at PAIR's price, is not in the lookbehind | consumed | SPAN |
+| 8 | `nothing-better` | the wide run's cheapest position, at PAIR's price, is not in the lookbehind | consumed | SPAN |
 | 9 | `holds` | the wide run still contains the consumed landmark, looked for **from its first consumed position on**: the consumed run as one stretch, or the picked necessary byte as an exact position | wide | SPAN |
 | 10 | `landmark-out` | always | consumed | SPAN |
 
@@ -449,30 +595,32 @@ and an acceptance floor; the owner's choices of 2026-12-15 and 2026-12-21 (D215 
   Loads on `key=ab ` at 2, 4 and 8 KiB: today 2,044, 4,095, 8,190; rev 2 2.1, 8.4, 33.5 million; now today's. The pattern then falls to row 7 and keeps today's C.
   On the ordinary scan, which reads the text once, the dropped test costs nothing of this kind.
 - **SPAN avoids K199 and does not cure it:** `(?<=key=)[a-z]+[^#]*d(?:$|^)` is quadratic today through row 3, `landmark-free`, and stays so on the same C.
-- **Row 8 is one rule, PAIR's, where it was two.** Rev 2 also refused a position that admits more bytes than the one searched today; the price now does that job and is less blunt. "That a byte search can find" means one byte, or two bytes that differ in one bit; the last such position wins a tie. Without those words a pair like `[=:]`, which no byte search serves, would
-  win the row and buy only a longer compare (x1.05 to x1.14). The corpus gains two movers by it, `(?:(?<=xw)a|(?<=yw)b)cd`, which now searches for `w`, and `(?<=foo)(?i)bar`; it loses none. Among the lane's chosen lookbehinds 164 move where 144 did; the 20 are led by classes: `(?<=[àé]z)e` runs x0.05 to x0.22 and `(?<=(?i:ab))done` x0.29 to x0.98 on English and C source, up to x1.9 on a web log and x3.1 on random printable text.
+- **Row 8 is one rule, PAIR's, where it was two.** Rev 2 also refused a position that admits more bytes than the one searched today; the price now does that job and is less blunt. The corpus gains two movers by it, `(?:(?<=xw)a|(?<=yw)b)cd`, which now searches for `w`, and `(?<=foo)(?i)bar`; it loses none.
+- **Row 8 asks pcrec's own pick, `pcrec_run_scan_index`, and pcrec keeps no copy of the kit's "findable" rule** (r278 F2). Rev 3's text named that function and its prototype used a private copy of the kit's rule instead. The copy is dropped: with KEEP nothing else needs it, and what it is worth here is small.
+  The counts in this section were made with the copy still in. Without it 0 corpus patterns change, in byte and in utf8 with (b). Of 144 lookbehinds, many ending in a class, 9 change, all `(?<=[=:] )...`: the lookbehind's pair, which no byte search serves, wins the row and buys only a longer compare, x1.06 in the mean and x1.14 at worst (31,824 answer cells, 0 differences; none grows). That is point 2 of the owner's question.
 - **Row 9 lost "with no landmark at all: yes".** Without a landmark the case is row 6's, or row 7's.
 
-**What `holds` does not promise, and the kept test** (r277 F5, F10). `holds` keeps the landmark's bytes **compared**. It does not keep every byte that is **tested** today. `(?<=key=)on[a-z ]*,` needs a comma. Today the search tests for it, and on a text without one it ends at once; with the wide run the kit drops that test, x211 on such a text.
-Cure: **the test is kept where it leads today.** When row 9 takes the wide run, and the set's cheapest byte is cheaper than the consumed run's searched position but not cheaper than the wide run's, the choice records that byte, and `req_pres_spans` states that one member as REQUIRED. The kit then tests it as it does any required byte. That is a fact pcrec states; the kit's code does not change.
+**The needed byte's test** (r277 F5; r278 F1, F2). `holds` and `no-landmark` keep the landmark's bytes **compared**. They do not keep every byte that is **tested** today: with the wide run the kit dropped the comma's test of `(?<=key=)on[a-z ]*,`, x211 on a text without a comma. Rev 3 had pcrec name one member as required, for row 9 only, and so lost it on row 6 and on a run led by a class.
+**KEEP cures it in the kit, for every row, and the kept test is gone:** no recorded byte, no mixed needs, and `req_pres_spans` states what it states today. Against the round's own fix for rows 6 and 9:
 
-| `(?<=key=)on[a-z ]*,`, loads at 2, 4, 8 KiB | today | without the kept test | with it |
-|---|---|---|---|
-| `key=on ` repeated, no comma | 2,044; 4,095; 8,190 | 2,058; 4,109; 8,204 | today's |
-| `key=` repeated, at 8 KiB | 8,192 | 24,565 | 8,192 |
+| | byte | utf8 with (b) |
+|---|---:|---:|
+| generated lookbehinds that compile; SPAN moves | 2,340; 1,042 | 2,340; 1,002 |
+| the kept test applies; KEEP gives the same C there | 408; **408** | 360; **360** |
+| KEEP also keeps a test that the kept test missed | 136 | 119 |
 
-What it costs, on 60 of the 550 patterns that reach it among 2,240 generated lookbehinds, find-all:
+`(?<=id=)[a-z ]*,`, `(?<=key=)[a-z ]*,`, `(?<=key=)on[a-z ]*,` and `(?<=ref=)[;#]up[a-z ]*,`, on 1 MiB without a comma: 20.0 instructions a byte with SPAN alone, 0.09 with KEEP, 0.09 with the round's fix. What SPAN then costs on 60 of the generated movers, find-all, KEEP and PAIR on:
 
-| text | kept, over not kept | kept, over today | not kept, over today |
-|---|---|---|---|
-| English | x1.03, 12 slower, worst x1.11 | x0.11, 0 slower | in the evidence |
-| C source | x1.00 | x0.23, 0 slower | in the evidence |
-| web log | x1.00 | x0.28, 2 slower, worst x1.19 | in the evidence |
-| JSON | x1.02, 5 slower, worst x1.26 | x0.26, 2 slower, worst x1.36 | in the evidence |
-| synthetic log | x0.83 | x0.50, 0 slower | 12 slower, worst x8.4 |
-| key=value lines | **x0.12** | x0.81, 0 slower | x6.6, 40 slower, worst x36.7 |
+| text | over today with PAIR, byte: mean, slower of 60, worst | utf8 with (b) |
+|---|---|---|
+| English | x0.10, 2, x1.24 | x0.12, 4, x1.17 |
+| C source | x0.15, 0, x0.79 | x0.21, 0, x1.01 |
+| web log | x0.26, 8, x2.52 | x0.34, 9, x2.63 |
+| synthetic log | x0.26, 6, x2.16 | x0.50, 5, x2.03 |
+| JSON | x0.23, 12, x16.5 | x0.41, 14, x4.18 |
+| key=value lines | x0.81, 18, x14.6 | x0.70, 9, x14.6 |
 
-No corpus pattern reaches it, so its tests are named ones. Growth is linear on all, and no answer moves.
+In this sample "today" has no KEEP, so a few of the gains are KEEP's.
 
 **Rows 1-4 are exactly RM.** So with the switch nothing moves: measured, 0 movers in byte and in utf8 with a table.
 
@@ -480,7 +628,7 @@ No corpus pattern reaches it, so its tests are named ones. Growth is linear on a
 `(?<=foobar)\d*x` x11. *Which compiles reach it:* `-e utf8` before TABLE lands; `-fno-default-rate`; an encoding no block serves; and a named analysis when no bundle on its chain serves the encoding and the default does not either
 or is switched off.
 
-**Row 8 is an estimate.** It asks pcrec's own pick, `pcrec_run_scan_index`; the byte searched is the kit's choice (D157). A check counts the movers by `holds` whose emitted search is for a byte outside the lookbehind: 0 of 33
+**Row 8 is an estimate.** It asks pcrec's own pick; the byte searched is the kit's choice (D157). A check counts the movers by `holds` whose emitted search is for a byte outside the lookbehind: 0 of 33
 with a search site, in byte mode, on rev 2's prototype; pinned at 0, and re-read on the build now that both sides price a pair. There is no margin on the rates and none was measured. Trigger to add one: a timed cell where the two rates are
 within x1.5 and the wide run loses.
 
@@ -494,11 +642,13 @@ on the predicate, and an unprimed DFA has no other.
 
 **Fact edges** (SPAN's, not RM's): `req_whole_run` gains `req_set` and `req_set_maxoff` in facts.def, for rows 6 and 9, and both rows read them through `pf_ask`, so that a denied fact is seen as denied. The prototype has neither.
 
+**The record it replaces** (r278 F9). D191 addendum 3 says that the lookbehind's run never displaces a landmark that a forward re-entry keeps. The landing files a new addendum: rows 6, 8, 9 and 10 replace that rule on machines that can restart; rows 2, 3 and 7 keep it elsewhere; its un-do trigger [L3-BYTE-LANDMARK-WIN] stays open, and [L3-CONS-REENTRY] is not used here.
+
 **Off switch, public by D195:** `-fno-lookbehind-scan`, `PCREC_NO_LOOKBEHIND_SCAN`: row 4.
 
 ### What moves
 
-**On the final prototype: 44 movers in byte mode** (38 by `holds`, 6 by `no-landmark`) **and 41 under utf8 with (b)** (35 and 6); 0 with the switch. The split below was read on rev 2's, which had the same patterns less two.
+**On the final prototype: 44 movers in byte mode** (38 by `holds`, 6 by `no-landmark`) **and 41 under utf8 with (b)** (35 and 6), the same with KEEP and without; 0 with the switch. The split below was read on rev 2's, which had the same patterns less two.
 
 | | byte | utf8, (a) | utf8, (b) | utf8, no table |
 |---|---:|---:|---:|---:|
@@ -542,18 +692,18 @@ The generated patterns add 118 movers in byte mode: 1.2 million cells, 0 differe
 
 ### Cost by regime
 
-**The final prototype** (PAIR on both sides, the new rows 6 and 8, the kept test), against its own switch. Find-all, its movers and 15 everyday lookbehinds; the everyday list is not rev 2's, so these are a second sample and not a correction. This table was counted on 2026-12-22:
+**The final prototype** (KEEP and PAIR on both sides), against its own switch. Find-all, its corpus movers and the same 15 everyday lookbehinds as rev 3's table, counted again on 2026-12-22, 0 answers differ. The means differ a little from rev 3's: here a reading under 0.02 instructions a byte counts as 0.02.
 
-| text | byte: faster / slower, mean, worst | utf8 with (b): faster / slower, mean, worst |
+| text | byte, 59 patterns: faster / slower, mean, worst | utf8 with (b), 56: faster / slower, mean, worst |
 |---|---|---|
-| English | 47 / 0, x0.38, x1.00 | 46 / 0, x0.37, x1.00 |
-| C source | 47 / 0, x0.42, x1.00 | 46 / 0, x0.41, x1.00 |
-| web log | 44 / 3, x0.53, x2.34 `(?<=: )true` | 43 / 3, x0.52, x2.34 |
-| synthetic log | 45 / 2, x0.26, x1.55 | 44 / 2, x0.24, x1.52 |
-| JSON (a file of this repository) | 42 / 3, x0.50, x3.05 `(?<=price: )\d+` | 41 / 3, x0.50, x3.00 |
-| key=value lines | 20 / 19, x0.55, x7.58 | 19 / 19, x0.55, x7.46 |
-| random printable | 23 / 7, x0.70, x1.07 | 22 / 6, x0.71, x1.09 |
-| random bytes | 25 / 3, x0.70, x1.08 | not valid UTF-8, not run |
+| English | 47 / 0, x0.44, x1.00 | 46 / 0, x0.43, x1.00 |
+| C source | 47 / 0, x0.47, x1.00 | 46 / 0, x0.47, x1.00 |
+| web log | 44 / 3, x0.59, x2.30 `(?<=: )true` | 43 / 3, x0.59, x2.30 |
+| synthetic log | 45 / 2, x0.32, x1.55 | 44 / 2, x0.30, x1.52 |
+| JSON (a file of this repository) | 43 / 3, x0.55, x3.05 `(?<=price: )\d+` | 42 / 3, x0.56, x3.00 |
+| key=value lines | 20 / 19, x0.61, x7.58 | 19 / 19, x0.61, x7.46 |
+| random printable | 23 / 7, x0.74, x1.07 | 22 / 6, x0.75, x1.09 |
+| random bytes (rev 3's count) | 25 / 3, x0.70, x1.08 | not valid UTF-8, not run |
 
 These everyday patterns are not JSON lookbehinds. Of eight that are, seven run slower on such a file, x46 at worst (review r277 F2): `"` is 12.8% of it. `(?<="engine": ")vm` is a named timing cell for that reason (x46.9).
 
@@ -606,10 +756,10 @@ A row's witness must get a different answer from the rows below it, or disabling
 | `one-run` | any pattern without a lookbehind, by the row trace only: its answer is the same as every row's below it | | |
 | `no-restart` | `(?<=z)ee*` (an unprimed DFA); `(?<=(zq))bar` (a hybrid) | today's run | the same |
 | `nothing-better` | `(?<=foo)bar` | `626172` | the same |
-| `nothing-better`, a pair no byte search finds | `(?<=[=:] )host` | `686f7374` | the same |
 | `holds` | `(?<=item )done`, `((?<=qz)e)\1` | searches `d`, `e` | `m`, `z` |
 | `holds`, by the price of a pair | `(?:(?<=xw)a\|(?<=yw)b)cd` | searches `c` | `w` |
-| `holds`, the kept test | `(?<=key=)on[a-z ]*,` | tests `,` first | searches `=` and still tests `,`; loads on `key=on ` and `key=` as today |
+| KEEP under `holds` | `(?<=key=)on[a-z ]*,`; `(?<=ref=)[;#]up[a-z ]*,` | tests `,` first | searches the lookbehind's byte and still tests `,`; loads on `key=on `, `key=` and `ref=#up ` as today |
+| KEEP under `no-landmark` | `(?<=id=)[a-z ]*,` | the same | the same, on `id=on ` |
 | `holds`, the negative pair | `(?<=qx)a.{3}x` beside `(?<=qz)a.{3}x` | today's run | the same for both, by `landmark-out` |
 | `landmark-out` | the four witnesses of row 10 | today's run | the same |
 
@@ -636,9 +786,7 @@ today's rule and SPAN breaks it: A06 `(?<=ab)cd` (`run:6364:0`), A09 `(?<=foo)(?
 |---|---|
 | each of rows 4 to 9 disabled, one at a time | its witness above |
 | row 6 without its attempt-scan condition | its negative |
-| row 8 looks at every position, not only those a byte search finds | `(?<=[=:] )host` |
-| the kept test is not stated as required | `(?<=key=)on[a-z ]*,` on text without a comma, by loads |
-| the kept test is stated on every member | the same pattern's presence row in c10_presence.tsv |
+| KEEP's row P1 is off | the three KEEP patterns above, by loads |
 | row 5 moved below row 6 | `(?<=foobar)\d*x` without rates |
 | `holds` looks in the whole wide run | the negative pair |
 | the moved predicate returns true for an unprimed machine | `(?<=z)ee*`: `pf_emit_handoff`'s own test refuses the compile |
@@ -653,9 +801,9 @@ axis section for the switch with its rows in §2 and §4 and the 32-byte limit.
 
 ## Registering the two switches
 
-A third is added if main rules one for PAIR. Each needs all of: the macro in lib/pcrec.h; a row in src/core/axes.def (else the CLI refuses the spelling); the bit in `PCREC_FLAGS_KNOWN`, src/core/internal.h (else it is masked off at intake and does nothing); its place in the strategy
+KEEP's and PAIR's are kit rows (`--memfn=no-lone-byte`, `--memfn=no-pair-price`) and take no bit; their list is in KEEP. Each of the two here needs all of: the macro in lib/pcrec.h; a row in src/core/axes.def (else the CLI refuses the spelling); the bit in `PCREC_FLAGS_KNOWN`, src/core/internal.h (else it is masked off at intake and does nothing); its place in the strategy
 mask of `rx_info.flags`, masked, since neither changes an answer; two rows in `emit_predicate_axes`, src/dump/axes_dump.c, on the model of `req-run-fold`; `AXES_PIN` in run_registry_tests.sh (317 on N; the new value is read from the run);
-tests/ci/cloud_axes_shards.tsv, regenerated; lib/CLAUDE.md; a CHANGELOG line.
+tests/ci/cloud_axes_shards.tsv, regenerated; floors in `scripts/emit_sweep.py`, for each encoding and engine the switch moves; lib/CLAUDE.md; a CHANGELOG line.
 
 | axis | rows | the row that carries the bit |
 |---|---|---|
@@ -670,7 +818,7 @@ tests/ci/cloud_axes_shards.tsv, regenerated; lib/CLAUDE.md; a CHANGELOG line.
 4. **Cost row.** `landmark-out`, to the consumed run. Comparing rates there is not built (D77); [L3-BYTE-LANDMARK-WIN] stays open and is its trigger.
 5. **Class-led runs under utf8.** The run ends where the lookbehind ends, and a lookbehind ends on a character boundary, so for every true match hit + the size of K is a boundary. A false hit can land inside a character only if the position
    sets admit a byte mix no character has; `emit_req_landmark_move` then rounds up to the next boundary, which skips no start. Checked in the 156 patterns above.
-6. **Against unit 4's filter.** Where the wide run is chosen its lookbehind positions are compared exactly. Unit 4 then states no context for the run, so what it would have checked **after** the run is no longer checked for the run; the set members keep theirs. Contexts filter and never prove
+6. **Against unit 4's filter** (and KEEP's: a lone test states no context). Where the wide run is chosen its lookbehind positions are compared exactly. Unit 4 then states no context for the run, so what it would have checked **after** the run is no longer checked for the run; the set members keep theirs. Contexts filter and never prove
    (D198), so only speed can change; the counts above include it.
 7. **Numbers, generator, switches.** TABLE's section and "Registering".
 8. **Tests and NONE.** By TABLE's switch, or by a named analysis that does not serve the encoding.
@@ -687,13 +835,14 @@ tests/ci/cloud_axes_shards.tsv, regenerated; lib/CLAUDE.md; a CHANGELOG line.
 | `rb_top`, twice | 2 x 2 rows x 32 positions | none |
 | `holds` | 32 x 32 set comparisons | none |
 | `no-landmark` | 256 bytes | none |
-| `nothing-better`, and the kept test's compare | 32 positions x 256, twice | none |
+| `nothing-better` | 32 positions x 256 | none |
+| KEEP's "implied" test | 32 positions x 256, once a site | the test it keeps reads the text once a search, up to the first hit |
 | the generator | 155,000 code points, at development time | none |
 | the emitted search | unchanged form; a hit costs at most 32 compared positions | linear, by the re-entry K192 fixed; checked by row and by kind of scan |
 
 ## Timing verdicts, fixed before the data
 
-SPAN: before is the build with its switch set, after without. TABLE: the same with its own switch, so either way one binary and one difference, with PAIR on both sides. PAIR: with its switch if main rules one, else the build before it and the build with it. RM is not timed.
+SPAN: before is the build with its switch set, after without. TABLE: the same with its own switch, so either way one binary and one difference, with PAIR on both sides. PAIR and KEEP: the same, each with its own kit row; PAIR with KEEP on both sides. RM is not timed.
 **A cell whose C differs in the findings stamp only is not timed.**
 
 **Each cell's class is computed from its file before any timing.** O and N are the percent of the file's bytes in the set the first search looks for, before and after; where nothing is searched for, the set is all 256 bytes.
@@ -722,7 +871,7 @@ SPAN: before is the build with its switch set, after without. TABLE: the same wi
 - **Re-reads.** A cell between 1.02 and 1.08, **and every cell that would give row 4**, is read once more with 27 pairs, and the second reading stands. No other cell is re-read.
 - **Repeats.** A run without a verdict may be repeated twice. After the third the unit goes to main with the three null tables; no verdict is made from them. A run with a verdict is never repeated.
 - **Not known:** the noise of this protocol on the quiet box. The two null limits are choices, not measurements. The first run's null cells are reported whichever way it goes.
-- **Population** (row 6; never the named cells, or whoever picks them decides): TABLE, the 1,280 drawn words on their own language's file; SPAN, its movers and the 15 everyday patterns on the real files; PAIR, the 660 fresh caseless searches of `pairb.py`.
+- **Population** (row 6; never the named cells, or whoever picks them decides): TABLE, the 1,280 drawn words on their own language's file; SPAN, its movers and the 15 everyday patterns on the real files; PAIR, the 660 fresh caseless searches of `pairb.py`, **with table (b) given by `--analysis` on both sides**, since it lands before the table and moves nothing without rates, plus its 13 byte-mode movers on English, C source and the web log.
 
 **Files.** `cells3.txt` lists all 47 with length, sha256 and address; a different hash voids the run. Nothing is taken from a working tree or from the box's own system files.
 
@@ -732,6 +881,40 @@ SPAN: before is the build with its switch set, after without. TABLE: the same wi
 | 32 language texts | Common Voice, commit `bc5d2c4cc31f`, `server/data/<language>/sentence-collector.txt` (names tree `7a8ddd6eb`): the lines of `tables.py`, the even ones, 256 KiB. All 32 now have a hash. The text is not committed (D215 addendum 3) |
 | key=value, random bytes, random printable | `spanreg.py`, seed 1221 |
 | 7 crafted | the unit in quotes, repeated for 1 MiB |
+
+**KEEP has its own verdict, first match**, because it is not a speed-up and the table above would stop it at row 6:
+
+| # | verdict | condition |
+|---|---|---|
+| 1 | STOP | an answer differs |
+| 2 | no verdict | the noise rule fails |
+| 3 | STOP | a cure cell does not gain at least half of what was counted |
+| 4 | STOP | the population's geometric mean is above x1.03: its 29 byte-mode corpus movers on the real files |
+| 5 | to the owner, with every loss listed | a cell loses by more than 1.5 times its counted ratio |
+| 6 | GO | otherwise |
+
+| KEEP's named cell | file | kind | predicted |
+|---|---|---|---:|
+| `(?<=key=)[a-z ]*,` | `key=on ` for 1 MiB; key=value | cure | 0.006; 0.23 |
+| `(?<=key=)[a-z]+[^#]*d(?:$\|^)` | `key=ab ` for 16 KiB | cure | under 0.001 |
+| `(?<=key=)[a-z ]*,`; `foo\d*,` | English | real | 1.00; 1.00 |
+| `(?<=ab\|b)\d*e`; `(?<=ab\|b)a` | C source; JSON | real | 1.05; 1.04 |
+| `foo\d*,` | `foo12,` for 1 MiB; the same with 48 other bytes between | dense | 1.08; 1.12 |
+
+The counts give row 6, GO. This table was not drilled.
+
+**Named cells, PAIR**, table (b) and KEEP on both sides. The counted population is 225 utf8 cells that move, x0.76, 60 slower, and 39 byte-mode ones, x0.68, 6 slower; every loss is to a commoner byte.
+
+| pattern | file | O to N, % | class | predicted |
+|---|---|---|---|---:|
+| `(ab\|cd)e` | English; C source | 8.96 to 8.75; 7.16 to 7.05 | rarer | 0.96; 0.98 |
+| | random printable | 2.07 to 1.04 | rarer | 0.34 |
+| | `e~`; `c~` | 0 to 50; 50 to 0 | new-dense; old-dense | 106; under 0.01 |
+| `a[\18]b` | C source | 0.05 to 0.94 | commoner | 2.44 |
+| `(?i)ab(?-i:c)` | English; C source | 1.02 to 3.38; 1.10 to 3.00 | commoner | 1.50; 1.29 |
+| `(?:x(?<=ax)\|y)cd` | English | 1.50 to 3.38 | commoner | 1.10 |
+
+The table on these counts gives **row 8, GO** (`pairk.py`). Review r278 found one cell that would have stopped it, x1.07 with the same searched set. It is `(?i)belasısın` in Turkish: the price had made the kit call its test for a needed byte redundant differently. With KEEP on both sides its C no longer moves. The timing protocol is unchanged for the crafted files, which are the named unit repeated for 1 MiB.
 
 **Named cells, SPAN.** The predicted ratios are counts on the final prototype. `/L` is one search per line.
 
@@ -749,7 +932,7 @@ SPAN: before is the build with its switch set, after without. TABLE: the same wi
 | `(?<=Content-Length: )\d` | C source; `Content-Length: ~` | 0.60; 5.88 | same | 0.73; 1.14 |
 | `(?<="kind": ")compile`; `(?<="engine": ")vm` | JSON | 0.40 to 13.05; 0.02 to 13.05 | new-dense | 14.8; 46.9 |
 | `(?<=: )true` | JSON; web log | 0.96 to 3.63; 0.54 to 1.77 | commoner | 2.62; 2.34 |
-| `(?<=key=)on[a-z ]*,` (**the kept test**) | English; key=value; `key=on ` | 4.69 to 0.06; 1.57 to 8.75; 14.3 to 14.3 | rarer; new-dense; rarer | 0.07; 1.00; 1.00 |
+| `(?<=key=)on[a-z ]*,` (**KEEP's test**) | English; key=value; `key=on ` | 4.69 to 0.06; 1.57 to 8.75; 14.3 to 14.3 | rarer; new-dense; rarer | 0.07; 1.00; 1.00 |
 | `(?<=foo)(?i)bar` | English | 1.01 to 1.52 | commoner | 0.86 |
 | `(?<=(?i:ab))done` | web log; random printable | 0.75 to 0.92; 1.07 to 2.11 | pair | 1.92; 3.06 |
 | utf8 with (b): `(?<=é)e` | French; Japanese; `é~` | 2.44 to 1.48; 0.00 to 0.44; 33.3 to 33.3 | rarer; commoner; rarer | 0.47; 3.63; 0.51 |
@@ -777,21 +960,29 @@ Closest to a STOP: row 4, on a rarer cell that a noisy reading puts above 1.05.
 
 Main holds unit 4 and the K192 fix first. Each unit is its own go.
 
-1. **RM**, two commits. It can start now: it waits on nothing in this list below it.
+1. **RM**, two commits. Being built. It waits on nothing in this list below it, and nothing below but SPAN needs it.
 2. **Recount gate** (r275 F19), before each later unit, on main's own tip: the census, `rowshape.py`, `giveup.py`, `ans.py` and `keep.py` on the prototypes. A mover count that differs from this text is explained before the build goes on.
-3. **PAIR**, after main accepts the departure and files the kit request. The kit's change and pcrec's estimate land in one commit with their pins.
-4. **SPAN.** First step: the full `make test` and `make test-axes` on the prototype. It reaches byte mode only until TABLE lands. Its `no-rate` tests use plain `-e utf8`.
-5. **TABLE.** First step: the same, on the stand-in. It adds the switch to SPAN's `no-rate` tests, re-runs SPAN's census under utf8 (41 movers predicted), and times SPAN's utf8 cells.
+3. **KEEP**, after the K192 fix has landed (without it two utf8 patterns turn quadratic), after main accepts the departure and files the kit request. The kit's row, pcrec's PRESENCE row and the pins land in one commit.
+4. **PAIR**, after KEEP (without it `(?i:t)e +y` loses its test). The kit's change and pcrec's estimate land in one commit with their pins.
+5. **SPAN**, after RM, KEEP and PAIR. First step: the full `make test` and `make test-axes` on the prototype. It reaches byte mode only until TABLE lands. Its `no-rate` tests use plain `-e utf8`.
+6. **TABLE.** First step: the same, on the stand-in. It adds the switch to SPAN's `no-rate` tests, re-runs SPAN's census under utf8 (41 movers predicted), and times SPAN's utf8 cells.
 
-4 and 5 can swap; SPAN's `no-rate` tests then use the switch from the start. PAIR goes before both, or one of them must be counted again. The go briefing lists RM's two commits and SPAN's move of `req_k_reentry_sound` as the answer-identical refactors (D191 addendum 2), and says
-that TABLE's switch also changes `-e byte`, and that PAIR moves 15 byte-mode corpus patterns.
+5 and 6 can swap; SPAN's `no-rate` tests then use the switch from the start. If only one of KEEP, PAIR, SPAN and TABLE gets a go, KEEP can stand alone; the others need it.
+
+**What each go briefing must list:**
+
+- **KEEP:** the departure and the kit request; 29 byte-mode and 63 utf8 movers; about one short `memchr` a match, x1.10 on the mean of dense texts and x1.20 at worst; that the JSON bar passes on one reading only; that K199 stays open; the switch.
+- **PAIR:** the departure (accepted) and the kit request; 13 byte-mode movers, 6 of 39 runs slower, x2.44 at worst; that no written criterion chose the price; the switch; the timing cells.
+- **SPAN:** the move of `req_k_reentry_sound` (answer-identical, D191 addendum 2, with RM's two commits); about x400 on text of only the new byte, x46 on JSON; four blinded contract rows change first; the longer compare on `[=:] ` lookbehinds; byte mode only until TABLE; the switch.
+- **TABLE:** about 900 utf8 movers; the switch also changes `-e byte`; the note's new words and the new note; `pcrec-analyze` changes; D160 superseded; the prior's log; Polish loses; (b) was never timed; the switch.
+- **All:** no full suite has run on any prototype. It is each build's first step.
 
 ## Standing questions
 
 - **Regime.** Counts, not times: throughput, mostly few matches, one box, one compiler. Dense texts flip the sign, as the tables show.
-- **Independent control.** Answers: libpcre2. Growth: loads counted by a driver that shares nothing with the emitter, shown able to fail on r275's F1 and on r277's. The censuses share the compiler with what they count: they size a population and prove nothing about answers. The table's words and its texts are
+- **Independent control.** Answers: libpcre2. Growth: loads counted by a driver that shares nothing with the emitter, shown able to fail on r275's F1, on r277's, and on KEEP's form C before the K192 fix. The censuses share the compiler with what they count: they size a population and prove nothing about answers. The table's words and its texts are
   different lines of the same source, and neither enters the table.
-- **What a check here cannot see.** The per-block check behind the ruled 30% called any continuation byte good, so it could not see the Thai loss. The property check cannot see a wrong share. The growth cells see the scan kinds in their table and no other. The corpus holds no pattern that reaches the kept test, so only named patterns guard it.
+- **What a check here cannot see.** The per-block check behind the ruled 30% called any continuation byte good, so it could not see the Thai loss. The property check cannot see a wrong share. The growth cells see the scan kinds in their table and no other. No corpus pattern loses a needed byte's test by SPAN, so only named patterns guard that.
 - **Regenerating the data.** The utf8 block moves on a new UCD version, a new constant, or an edit to the byte block's ASCII rows. Then the digest in every utf8 artifact's stamp moves, and the picks of about 900 corpus patterns. No abi event. SPAN's rows read the rates, so its utf8 movers move too.
 
 ## Questions for the owner
@@ -802,38 +993,51 @@ that TABLE's switch also changes `-e byte`, and that PAIR moves 15 byte-mode cor
 - **`dense-in-new-byte`** (2026-12-21, D186 addendum 4): "absolutely. We are only providing defaults. Users have the tools to analyze their subjects." It covers a loss explained by how common the new byte is in the text. It does not cover growth, another cause, or a moved answer.
 
 What was asked was short in three places, and the record should have the right figures. On text of nothing but the new byte, either half is about **400 times** slower (rev 2 said 200 and 280, measured on text that was half that byte). On a real JSON file 7 of 8 everyday JSON lookbehinds run slower, the worst x46.
-How often, for what rev 2 did not give: lookbehinds under `-e utf8`, 61 of 343 slower, mean x0.48; the table, 27 of 1,280 words slower, mean x0.74. The owner was told about the 400 and about JSON on 2026-12-21.
+How often, for what rev 2 did not give: lookbehinds under `-e utf8`, 61 of 343 slower, mean x0.48; the table, 27 of 1,280 words slower, mean x0.74. The owner was told about the 400 on 2026-12-21. For JSON the record says he was shown x12, on indented JSON; the x46 is a later count, and he has not been given it as an answer to anything.
 
 ### Not yet asked: `pair-and-longer-compare`
 
-*May a few searches get a little slower for reasons other than the one you accepted?*
+For all units at once. Final text:
 
-You accepted that a search may lose on text full of the byte it newly looks for. Sorting the counted losses by cause left three kinds outside that answer. One is now cured. Two are left, and both are small.
-
-1. **One letter traded for an upper and lower case pair.** `(?i)hallábamo` in Spanish text: today the search looks for the second byte of `á`, one byte. With the UTF-8 table it looks for `h` and `H`, which together are rarer (1.45% of the text against 1.73%). But looking for two bytes costs about twice as much as looking for one, so it runs 1.6 times slower.
-   The compiler now counts a pair double, which removed most of these. Over 660 caseless words and phrases in 11 languages:
-
-   | | slower | faster | average |
-   |---|---:|---:|---:|
-   | the table alone | 207 | 200 | x0.95 |
-   | the table, pairs counted double | 80 | 146 | x0.87 |
-
-   Of the 80, 37 are the kind you accepted. **43 are not:** in 36 the pair is no commoner in that text than the old byte, but is once it is counted double (x1.7 at worst); in 5 the new and the old are equally common (x1.7 at worst); in 2 the pair is rarer even counted double (x1.6 and x1.05), and I have no cause for those two.
-2. **The same byte, a longer comparison.** `(?<=Content-Length: )\d` looks for the same byte before and after, but then compares the whole header name. On a text made of nothing but `Content-Length: ~` that costs x1.14, and x1.27 under `-e utf8`. No real file showed it: C source runs x0.73.
-
-*Cured, nothing to decide.* `(?<=key=)on[a-z ]*,` needs a comma. The lookbehind change had dropped the early test for it, and a text without one took 211 times the work. The test now stays. It costs about 3% on English for the lookbehinds it applies to, and they still do a ninth of today's work there.
-
-*For completeness.* Counting pairs double also moves 15 plain byte-mode patterns of our corpus. On three texts 32 of 57 runs are faster and 6 slower, `a[\18]b` x2.4 at worst, each because the new byte is commoner there. That is the kind you accepted, but you were not shown it for this change.
-
-*Why not cure the 43 too.* The compiler works from general rates and does not see the text. In these the rates were a little wrong for that language. Counting a pair three or four times gains 2% on average and is a tuned number, not a count of anything.
-
-*What a caller can do:* the same as before, a switch or their own rates.
-
-*Leaning: yes to both.* For caseless searches the gains are about twice the losses in number, and the losses are under x1.8.
+> **`pair-and-longer-compare`: may some searches get a little slower for reasons you have not accepted yet?** You can answer 1, 2 and 3 separately.
+>
+> You accepted that a search may lose on text full of the byte it newly looks for (I showed you x12 on JSON; the worst counted since is x46). Three other causes are left. All figures are counted work, not times.
+>
+> **1. A letter in both cases instead of one byte.** Take `(?i)hallábamo` in Spanish text. Today we look for the first byte of `á`, which most accented letters share (1.73% of the text). With the UTF-8 table we look for `b` and `B` (1.45%). That is rarer, but looking for two bytes costs about twice as much, so it runs 1.6 times slower.
+> So we now count such a pair double when we choose. Over 660 caseless words and phrases with accented or non-Latin letters:
+> - the table alone: 207 slower, 200 faster, average x0.95
+> - pairs counted double: 80 slower, 146 faster, average x0.87
+>
+> Of the 80, 37 are the kind you accepted (x8.5 at worst). 36 are this pair case (x1.7 at worst). 5 belong to point 2. For 2 we have no cause (x1.6 at worst). Counting a pair four times would leave fewer losses, 49, for 2% on the average, but it is a tuned number, and it makes some English phrases slower.
+> Counting pairs double also changes 13 patterns of our test corpus without the table: 26 runs faster, 6 slower, x2.4 at worst.
+>
+> **2. The same byte, then a longer comparison.** `(?<=Content-Length: )\d` looks for the same byte as today, then compares the whole header name. On text made only of near misses it is x1.14, or x1.27 with `-e utf8`. Five of the 660 searches above lose this way on real text, x1.7 at worst. Lookbehinds that end in a set, like `(?<=[=:] )host`, lose x1.14 at worst.
+>
+> **3. One extra check before each search.** `(?<=key=)[a-z ]*,` can only match where there is a comma. Today we often skip looking for one first, and then a text without a comma costs 160 times the work it needs. In one rare shape it is far worse: 12 billion instructions on a text of 64 KiB, where about ten thousand would do.
+> We now always look first. That costs one short extra look for each match found: nothing you would see on ordinary text (x1.005 on average over 29 changed patterns and 7 real files, x1.26 at worst on one tiny case), about x1.08 to x1.10 on text that matches every few bytes, x1.20 at worst there.
+>
+> **If you say no to 1,** the table ships without the double count, with the 207 slower searches, or waits for another rule. **If no to 2,** we must find a condition that keeps today's search in those cases, and the lookbehind change and the table wait for it. **If no to 3,** the lookbehind change and the double count would each bring back the skipped check in new places, so both wait for a narrower rule.
+> A caller can switch each change off or supply their own rates.
+> **My leaning: yes to all three.**
 
 ## Instruments
 
-Paths inside the scripts point at each lane's scratch directory. Rev 3's, in `docs/dev/lanes/looklocdes3_evidence/`:
+Paths inside the scripts point at each lane's scratch directory. Rev 4's, in `docs/dev/lanes/looklocdes4_evidence/`:
+
+| file | does |
+|---|---|
+| `cure_proto.diff` | rev 3's prototype to KEEP's (levers by environment; `CURE=G` is the design's form) |
+| `cure_rule.txt` | KEEP's criterion with the time it was written, and its dated amendment |
+| `lab.py`, `ag.py` | the arms and readings; answers against libpcre2 and growth of the corpus movers |
+| `movg.py`, `price.py`, `exact.py` | movers; the price on real files; the two readings of the JSON bar |
+| `gen.py` | the generated patterns (two draws): dense texts, real files, growth, answers |
+| `last.py`, `k2.py`, `nm.py` | the four patterns, K199's shapes, the named cells |
+| `pg.py`, `p4.py` | the row form against the first form; what P4 still decides |
+| `spank.py`, `r8.py`, `r8g.py` | SPAN with KEEP against the round's fix; row 8 without the findable copy |
+| `final2.py`, `pairk.py`, `tabg.py` | the later units counted again with KEEP on both sides; PAIR through the verdict table; TABLE's movers |
+| `results4.txt`, `suites4.txt` | the printed results; which suites ran and every red |
+
+Rev 3's, in `docs/dev/lanes/looklocdes3_evidence/`:
 
 | file | does |
 |---|---|

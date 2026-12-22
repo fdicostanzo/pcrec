@@ -51,4 +51,4 @@ Editing here: read NOTES.md first (standing rules, the full index lines, history
 - `walk_vs_v1_record.md` — the CLOSED record of the set-FIND form question (read before proposing a non-walk default).
 - `landctx_design.md` — R-55 landmark context on PRE presence entries: the kit design (rev 3.1, r254 text fixes applied).
 - `look_locate_arch.md` — architecture note (ACCEPTED rev 3): [LOOK-LOCATE] searching a lookbehind span by its rarest byte, and the [UTF8-RATE] table.
-- `look_locate.md` — its design (PROPOSED rev 3, after reviews r275 and r277): units RM, PAIR, SPAN, TABLE; the note's twelve items.
+- `look_locate.md` — its design (PROPOSED rev 4, after reviews r275, r277 and r278): units RM, KEEP, PAIR, SPAN, TABLE; the note's twelve items.
