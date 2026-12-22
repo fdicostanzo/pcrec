@@ -1,0 +1,45 @@
+points 1353 launches {9}
+warm void 0 of 1353
+cold void 104 of 1353
+hot-short void 33 of 1353
+=====
+WARM report form(P32 where refused) all n 129 stutter 10 bad 0 {'cells': (10, 1678070, 7.8), 'tbytes': (10, 8390350, 7.8), 'touched': (6, 251584.0, 4.7)} above: typical 0 of 0
+COLD report form novoid n 94 stutter 52 bad 40 {'cells': (22, 1656, 23.4), 'tbytes': (22, 4968, 23.4), 'touched': (8, 1728.0, 8.5)} above: typical 12 of 33
+COLD report form all n 129 stutter 72 bad 53 {'cells': (30, 4172, 23.3), 'tbytes': (30, 12516, 23.3), 'touched': (18, 4992.0, 14.0)} above: typical 21 of 28
+WARM only machines pcrec can build all n 117 stutter 6 bad 0 {'cells': (6, 646501, 5.1), 'tbytes': (6, 1310475, 5.1), 'touched': (5, 567424.0, 4.3)} above: typical 0 of 0
+COLD only buildable novoid n 82 stutter 40 bad 29 {'cells': (22, 1656, 26.8), 'tbytes': (22, 4968, 26.8), 'touched': (8, 1728.0, 9.8)} above: typical 8 of 29
+WARM option-1 form all n 129 stutter 19 bad 2 {'cells': (19, 128170, 14.7), 'tbytes': (19, 512680, 14.7), 'touched': (5, 173632.0, 3.9)} above: typical 4 of 8
+COLD option-1 form novoid n 92 stutter 52 bad 38 {'cells': (20, 1656, 21.7), 'tbytes': (20, 4968, 21.7), 'touched': (9, 1728.0, 9.8)} above: typical 15 of 33
+COLD option-1 form all n 129 stutter 72 bad 50 {'cells': (30, 4172, 23.3), 'tbytes': (30, 12516, 23.3), 'touched': (20, 1728.0, 15.5)} above: typical 21 of 28
+as-shipped baseline, buildable n 117 stutter 25 bad 3 cut 63381 wrong 3 2.6 typ 7 of 8 worst (3.87, 'words3000', 'words.adversarial.test')
+  over65535 min/med/max [1.36, 1.57, 1.57, 1.58, 1.72, 1.72, 1.72, 1.72, 1.74, 2.01, 2.11, 2.19, 2.39, 2.39, 2.41, 2.49, 2.58, 2.73, 2.76, 2.76, 2.93, 3.12, 3.79, 3.87]
+as-shipped baseline, all n 129 stutter 29 bad 3 cut 63381 wrong 11 8.5 typ 7 of 12 worst (3.87, 'words3000', 'words.adversarial.test')
+  over65535 min/med/max [0.92, 0.92, 0.93, 1.0, 1.0, 1.01, 1.02, 1.28, 1.36, 1.57, 1.57, 1.58, 1.64, 1.72, 1.72, 1.72, 1.72, 1.74, 1.94, 2.01, 2.11, 2.19, 2.39, 2.39, 2.41, 2.49, 2.56, 2.58, 2.66, 2.73, 2.76, 2.76, 2.93, 3.12, 3.79, 3.87]
+ bad: [('json7', 'json.typical.test', 3.12), ('json8', 'json.typical.test', 3.79), ('words3000', 'words.adversarial.test', 3.87)]
+step 0 ('hot', 'typical', 'adversarial') 93 1.58 1.15 1.97
+step 0 ('typical', 'adversarial') 62 1.57 1.15 1.92
+step 20000 ('hot', 'typical', 'adversarial') 18 1.58 1.15 1.96
+step 20000 ('typical', 'adversarial') 12 1.53 1.15 1.7
+option1 buildable warm 16 pays 13 loses 0 0.83 0.66 1.01
+option1 buildable cold 16 pays 1 loses 3 1.07 0.84 1.16
+void cold among today-form 14 of 129 [('json1', 'hot'), ('json2', 'adversarial'), ('json2', 'hot'), ('json2', 'typical'), ('json5', 'adversarial'), ('logS10', 'typical'), ('logS40', 'adversarial'), ('pwS2_20', 'typical'), ('pwW20', 'typical'), ('pwW40', 'hot'), ('pwW80', 'hot'), ('words12', 'adversarial'), ('words12', 'typical'), ('words3000', 'hot')]
+P16 13 93
+I16 7 117
+P32 7 141
+P32A 8 153
+I32 5 129
+json1 ok 2269.5 base void False
+json3 ok 4082.0 base void False
+json4 ok 4989.0 base void False
+json5 ok 5715.5 base void False
+json6 ok 6367.0 base void True
+json8 ok 7524.0 base void True
+pwS4_20 ok 5029.5 base void False
+pwS3_70 ok 3381.0 base void False
+words3000 ok 2795.5 base void False
+#### default-shippable: states<=32000 and cells<=190000 (forward machine alone)
+same-form 108 >=1.5: 3 [(2.12, 'nth12', 'adversarial', 36864), (1.85, 'nth13', 'adversarial', 73728), (1.67, 'json5', 'typical', 63381), (1.42, 'words1200', 'adversarial', 126144), (1.38, 'words400', 'adversarial', 45144), (1.37, 'logW80', 'hot', 9216)]
+as-shipped 108 >=1.5: 16 [(2.93, 'nth13', 'adversarial', 73728), (2.73, 'words1200', 'adversarial', 126144), (2.49, 'json6', 'typical', 133829), (2.41, 'words800', 'adversarial', 88182), (2.19, 'words1200', 'typical', 126144), (2.12, 'nth12', 'adversarial', 36864)]
+machines over 190000 cells or 32000 states: [('words3000', '291924', '10812'), ('json7', '305509', '8257'), ('json8', '646501', '17473'), ('pwS4_20', '771324', '128554'), ('pwS3_40', '307895', '61579'), ('pwS3_60', '1052845', '210569'), ('pwS3_70', '1678070', '335614')]
+report form wrong at each cut [(0, 119), (16384, 47), (63381, 30), (128170, 20), (307895, 14), (1678070, 10)]
+option-1 form wrong at each cut [(0, 110), (16384, 38), (63381, 21), (128170, 19), (307895, 21), (1678070, 19)]

@@ -8,3 +8,4 @@ dated record resolves through docs/design/MOVES.tsv.
 
 - `checkers_arch.md`, `checkers.md` — [CHECKERS] arch note; design (+ `checkers_model/`); `../eng_compose_arch.md` — [ENG-COMPOSE] arch.
 - `checkers_d27_extract.md` — checkers_d27_extract.md — the [CHECKERS] blinded author's extract
+- `span_limit_question.md` — the owner's question `span-size-limit` (D213) on one page: what limit `A & B` should have, from the study `studies/dfa_cost/`.

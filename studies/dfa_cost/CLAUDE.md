@@ -11,6 +11,7 @@
 - `time.sh`, `job.sh`, `time_rows.expected` — the wall-time run and its box-queue job (queued by the manager).
 - `timed.py` — what `analyze.py` leaves out of the timed run: exact doublings, cold calls under rule 6, option scores, lockstep.
 - `lift.py`, `census_limits.py` — span_row.md's size census counted past 32,000 states, and re-scored under each candidate `&` limit.
-- `results/` — the committed outputs the report quotes: `time_all.tsv.gz` (the timed run, 9 launches, 2026-12-22), `analysis_timed.txt` (the verdict), `timed_extra.txt`, `census_lift.txt`, `census_limits.txt`; `analysis_predicted.txt` is the simulation, `smoke_ROUGH.txt` one launch on a loaded box, not evidence.
+- `r279_mine.py`, `r279_more.py`, `r279_srch.py` — review r279's own analysis, re-scores and searched JSON machines (the critic's scripts, paths changed); `r279_ships.py` — the timed figures of the machines today's limits let through. The first two and the last need `TRACE=` a `sweep.sh trace` output.
+- `results/` — the committed outputs the report quotes: `time_all.tsv.gz` (the timed run, 9 launches, 2026-12-22), `analysis_timed.txt` (the verdict), `timed_extra.txt`, `census_lift.txt`, `census_limits.txt`; `analysis_predicted.txt` is the simulation, `smoke_ROUGH.txt` one launch on a loaded box, not evidence; `r279_more.out`, `r279_ships.txt`, `r279_model.txt` (span_row.md's model on the examples), `r279_machines.txt` (searched JSON sizes, object sizes).
 
 Run: `gcc -O2 -o walk walk.c`; `machines.py build/pcrec M`; `sweep.sh trace ./walk M > trace.tsv`; `analyze.py M trace.tsv count.tsv`.
