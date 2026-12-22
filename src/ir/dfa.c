@@ -1366,13 +1366,23 @@ typedef enum { CK_LIVE, CK_ACCEPTING, CK_DEAD } ChkState;
 /* What happens to the obligation, or to its thread. */
 typedef enum { RS_KEEP, RS_DISCHARGE, RS_DIE } ChkResolve;
 
-/* §3.4's OBLIGATION RESOLUTION, its non-span rows, by (polarity, checker
- * state). The span rows (U7) and the PEEK row (§7.5) join above these with
- * their units. */
-static const ChkResolve chk_resolve[2][3] = {
-    /*                 CK_LIVE  CK_ACCEPTING   CK_DEAD      */
-    [CHK_HOLDS_IN]  = { RS_KEEP, RS_DISCHARGE, RS_DIE       },
-    [CHK_HOLDS_OUT] = { RS_KEEP, RS_DIE,       RS_DISCHARGE },
+/* §3.4's OBLIGATION RESOLUTION, by (is it a span's, polarity, checker state).
+ * The PEEK row (§7.5) joins with its unit.
+ * [CHECKERS] U7c the SPAN line (span_row.md "The rows"): an accepting state
+ * decides nothing before TEST, since the stretch may still grow, so it is
+ * kept under both polarities; a dead one is final. The end-of-subject row is
+ * this same line: `chk_state` reads a live state as dead there and an
+ * accepting one stays, for the TEST that must stand at that position. */
+static const ChkResolve chk_resolve[2][2][3] = {
+    [false] = {
+        /*                 CK_LIVE  CK_ACCEPTING   CK_DEAD      */
+        [CHK_HOLDS_IN]  = { RS_KEEP, RS_DISCHARGE, RS_DIE       },
+        [CHK_HOLDS_OUT] = { RS_KEEP, RS_DIE,       RS_DISCHARGE },
+    },
+    [true] = {
+        [CHK_HOLDS_IN]  = { RS_KEEP, RS_KEEP,      RS_DIE       },
+        [CHK_HOLDS_OUT] = { RS_KEEP, RS_KEEP,      RS_DISCHARGE },
+    },
 };
 
 /* The product's tables. A payload is the `IdTab` tuple
@@ -1390,6 +1400,7 @@ typedef struct {
     int            ncons;      /* consumed-side checkers: `gchk`'s width */
     int           *slot;       /* per checker: its `gchk` component, or -1 */
     bool           upcoming;   /* some checker is UPCOMING-side */
+    bool           spans;      /* [CHECKERS] U7c some checker is a span's */
     IdTab          pay;        /* the payload table */
     IdTab          gchk;       /* the `gchk` tuple table (SPARSE, below) */
     /* scratch for one payload or tuple under construction */
@@ -1478,13 +1489,15 @@ static int pay_make(Prod *pr, int nobl, int dist)
 }
 
 /* Inserts (c, q) into the sorted pair list `tmp[0..2*n)` unless present;
- * returns the new count (the SET merge of the `obl` row). */
+ * returns the new count (the SET merge of the `obl` row). Searched from the
+ * END: every caller inserts in checker order, so an insertion passes only
+ * pairs of its own checker and a payload of k members is rebuilt in O(k). */
 static int obl_insert(int *tmp, int n, int c, int q)
 {
-    int i = 0;
-    while (i < n && (tmp[2 * i] < c || (tmp[2 * i] == c && tmp[2 * i + 1] < q)))
-        i++;
-    if (i < n && tmp[2 * i] == c && tmp[2 * i + 1] == q) return n;
+    int i = n;
+    while (i > 0 && (tmp[2 * i - 2] > c || (tmp[2 * i - 2] == c && tmp[2 * i - 1] > q)))
+        i--;
+    if (i > 0 && tmp[2 * i - 2] == c && tmp[2 * i - 1] == q) return n;
     memmove(tmp + 2 * i + 2, tmp + 2 * i, (size_t)(n - i) * 2 * sizeof(int));
     tmp[2 * i] = c;
     tmp[2 * i + 1] = q;
@@ -1494,11 +1507,12 @@ static int obl_insert(int *tmp, int n, int c, int q)
 /* Resolves obligation (checker `c`, state `q`) by §3.4's table into the
  * sorted pair list `tmp[0..2*n)`: KEEP inserts it, DISCHARGE drops it.
  * Returns the new count, or -1 when the thread dies. `end` reads a LIVE
- * state as dead. The ONE home of the resolution (r153 INTERN-FAMILY): the
- * span rows (U7) and the PEEK row (§7.5) land here once. */
+ * state as dead. The ONE home of the resolution (r153 INTERN-FAMILY), the
+ * span line included; the PEEK row (§7.5) lands here once. */
 static int resolve_into(const Prod *pr, int *tmp, int n, int c, int q, bool end)
 {
-    switch (chk_resolve[pr->nfa->chks[c].pol][chk_state(pr, c, q, end)]) {
+    const PcrecChk *ce = &pr->nfa->chks[c];
+    switch (chk_resolve[(ChkSide)ce->side == CHK_SPAN][ce->pol][chk_state(pr, c, q, end)]) {
     case RS_KEEP:      return obl_insert(tmp, n, c, q);
     case RS_DISCHARGE: return n;
     case RS_DIE:       return -1;
@@ -1551,22 +1565,69 @@ static int pay_step(Prod *pr, int pid, unsigned b, bool ages)
     return pay_resolve(pr, pid, b, false, ages ? 1 : 0);
 }
 
-/* The payload `pid` becomes when its thread crosses checker `c`'s UPCOMING
- * `N_CHK` (§3.4): the obligation (c, start) added and resolved at once (an
- * empty body accepts at its start), and at the END view every obligation
- * then resolved as if its checker died. -1 = the thread dies. */
-static int pay_add(Prod *pr, int pid, int c, bool end)
+/* The payload `pid` becomes when its thread crosses the UPCOMING `N_CHK` of
+ * checker `c` (§3.4; `k` is 1), or ([CHECKERS] U7c) the START of a span whose
+ * `k` filters' checkers begin at `c`: each obligation (c + i, start) added
+ * and resolved at once (an empty body accepts at its start), and at the END
+ * view every obligation then resolved as if its checker died. One payload for
+ * the whole list. -1 = the thread dies. O(pending + k): the new members go in
+ * between the pending ones below `c` and the rest, all in checker order. */
+static int pay_add(Prod *pr, int pid, int c, int k, bool end)
 {
     const int nobl = pay_nobl(pr, pid);
-    prod_tmp(pr, PAY_OBL + 2 * nobl + 2);
-    if (nobl)
-        memcpy(pr->tmp + PAY_OBL, idtab_at(&pr->pay, pid) + PAY_OBL,
-               (size_t)nobl * 2 * sizeof(int));
-    int n = resolve_into(pr, pr->tmp + PAY_OBL, nobl, c,
-                         pr->nfa->chks[c].m->start, false);
-    if (n < 0) return -1;
+    prod_tmp(pr, PAY_OBL + 2 * (nobl + k));
+    const int *o = idtab_at(&pr->pay, pid) + PAY_OBL;
+    int *tmp = pr->tmp + PAY_OBL;
+    int below = 0;
+    while (below < nobl && o[2 * below] < c) below++;
+    if (below) memcpy(tmp, o, (size_t)below * 2 * sizeof(int));
+    int n = below;
+    for (int i = c; i < c + k; i++) {
+        n = resolve_into(pr, tmp, n, i, pr->nfa->chks[i].m->start, false);
+        if (n < 0) return -1;
+    }
+    for (int i = below; i < nobl; i++) n = obl_insert(tmp, n, o[2 * i], o[2 * i + 1]);
     int id = pay_make(pr, n, pay_dist(pr, pid));
     return end ? pay_end(pr, id) : id;
+}
+
+/* [CHECKERS] U7c the payload `pid` becomes at the TEST of the span whose `k`
+ * filters' checkers begin at `c` (span_row.md "The rows"): each of their
+ * members is judged here, where the stretch ends, and leaves the payload: the
+ * thread passes an `&` member whose checker accepts and an `&~` member whose
+ * checker does not, and dies (-1) on any other. An `&~` member may be missing
+ * (dropped when its checker died); an `&` member may not, since its checker's
+ * death ends the thread. O(pending + k). */
+static int pay_test(Prod *pr, int pid, int c, int k)
+{
+    const int nobl = pay_nobl(pr, pid);
+    prod_tmp(pr, PAY_OBL + 2 * nobl);
+    const int *o = idtab_at(&pr->pay, pid) + PAY_OBL;
+    int n = 0, need = 0;
+    for (int i = c; i < c + k; i++) need += (ChkPol)pr->nfa->chks[i].pol == CHK_HOLDS_IN;
+    for (int i = 0; i < nobl; i++) {
+        const int ci = o[2 * i], q = o[2 * i + 1];
+        if (ci < c || ci >= c + k) {
+            pr->tmp[PAY_OBL + 2 * n] = ci;
+            pr->tmp[PAY_OBL + 2 * n++ + 1] = q;
+            continue;
+        }
+        const bool in = (ChkPol)pr->nfa->chks[ci].pol == CHK_HOLDS_IN;
+        if ((chk_state(pr, ci, q, false) == CK_ACCEPTING) != in) return -1;
+        need -= in;
+    }
+    DFA_INVARIANT(pr->cx, need == 0,
+                  "the TEST of an '&' met a thread without its member");
+    return pay_make(pr, n, pay_dist(pr, pid));
+}
+
+/* [CHECKERS] U7c whether payload `pid` holds a member of a span. */
+static bool pay_spans(const Prod *pr, int pid)
+{
+    const int *o = idtab_at(&pr->pay, pid) + PAY_OBL;
+    for (int i = 0, n = pay_nobl(pr, pid); i < n; i++)
+        if ((ChkSide)pr->nfa->chks[o[2 * i]].side == CHK_SPAN) return true;
+    return false;
 }
 
 /* [CHECKERS] U2c-3 A `gchk` IS SPARSE (r153 GCHK-DENSE, checkers.md §3.2
@@ -1719,6 +1780,7 @@ static Prod *prod_open(Ctx *cx, const Nfa *nfa, const Dfa *d)
         const ChkSide side = (ChkSide)nfa->chks[c].side;
         pr->slot[c] = side == CHK_CONSUMED ? pr->ncons++ : -1;
         pr->upcoming |= side == CHK_UPCOMING;
+        pr->spans |= side == CHK_SPAN;
     }
     prod_tmp(pr, 2 * pr->ncons > PAY_OBL ? 2 * pr->ncons : PAY_OBL);
     pr->tmp[PAY_DIST] = 0;
@@ -2481,10 +2543,16 @@ static const AccAdmitRow acc_admit[3] = {
  * the RESOLVE phase (NO_NEW, checkers.md §3.9) refuses every accept made
  * below `search_from` and keeps resolving the tentatives made above it,
  * whose `adist` it must report. The notempty root never meets one (its
- * pre-set is the root). */
+ * pre-set is the root).
+ *
+ * [CHECKERS] U7c a SPAN's members never arrive here: its TEST stands before
+ * every way out of it and drops them. A member that did would make the accept
+ * tentative, which only shows in an answer when text follows the span. */
 static bool clo_accept(Clo *cl, int s, int pid)
 {
     CloProd *cp = cl->p;
+    DFA_INVARIANT(cl->cx, !cp->pr->spans || !pay_spans(cp->pr, pid),
+                  "a thread reached ACCEPT with an '&' member pending");
     const AccAdmit adm = pay_dist(cp->pr, pid) > 0 ? ACC_ADMIT : cp->adm;
     switch (acc_admit[adm].effect[cl->prune][pay_pending(cp->pr, pid)]) {
     case AE_REFUSE:
@@ -2732,7 +2800,9 @@ void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod)
              * table, by side): a CONSUMED checker is read from this
              * position's `gchk` (accepting XOR holds-if-out passes; else the
              * thread dies here); an UPCOMING one adds its obligation to the
-             * path's payload, resolved at once. */
+             * path's payload, resolved at once. [CHECKERS] U7c a SPAN's
+             * node, by its role, adds or judges the members of all its
+             * owner's filters (`chks[c ..]`, consecutive). */
             case N_CHK: {
                 DFA_INVARIANT(cl->cx, prod,
                               "a checker node (N_CHK) reached a closure with "
@@ -2748,10 +2818,19 @@ void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod)
                     continue;
                 }
                 case CHK_UPCOMING:
-                    pid = pay_add(cl->p->pr, pid, c, cl->p->up_abs);
+                    pid = pay_add(cl->p->pr, pid, c, 1, cl->p->up_abs);
                     if (pid < 0) break;
                     s = st->t1;
                     continue;
+                case CHK_SPAN: {
+                    const int k = ce->owner->u.span->n;
+                    pid = (ChkRole)st->role == CHK_START
+                          ? pay_add(cl->p->pr, pid, c, k, cl->p->up_abs)
+                          : pay_test(cl->p->pr, pid, c, k);
+                    if (pid < 0) break;
+                    s = st->t1;
+                    continue;
+                }
                 }
                 break;
             }
@@ -3587,7 +3666,7 @@ static const BuildKind build_kinds[] = {
     { "product-upcoming", bk_upcoming,     make_state_prod,  step_prod,
       ACC_NO_NEW,     true,  true  },
     { "product-consumed", NULL,            make_state_prod,  step_prod,
-      ACC_NO_NEW,     false, true  },   /* fallback: consumed-side only */
+      ACC_NO_NEW,     false, true  },   /* fallback: consumed sides and spans only */
 };
 
 /* K174 (1) `dist_accepts` as a RUN fact: true when some accepting VIEW a scan
@@ -3886,9 +3965,10 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
             DFA_INVARIANT(cx, nfa->st[i].chk >= 0 && nfa->st[i].chk < nfa->nchk,
                           "a checker node (N_CHK) names no entry of its "
                           "build's checker list");
-            DFA_INVARIANT(cx, (ChkRole)nfa->st[i].role == CHK_CROSS,
-                          "a checker node (N_CHK) has a span role, which no "
-                          "closure row reads yet");
+            DFA_INVARIANT(cx, ((ChkRole)nfa->st[i].role != CHK_CROSS) ==
+                              ((ChkSide)nfa->chks[nfa->st[i].chk].side == CHK_SPAN),
+                          "a checker node (N_CHK) whose role and side "
+                          "disagree on whether it is a span's");
             if (!reverse &&
                 (ChkSide)nfa->chks[nfa->st[i].chk].side == CHK_UPCOMING)
                 has_end = true;

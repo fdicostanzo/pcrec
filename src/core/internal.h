@@ -2922,14 +2922,18 @@ typedef enum {
 } NKind;
 
 /* [CHECKERS] U2 an `N_CHK`'s side and polarity (checkers.md §3.1). */
-typedef enum { CHK_CONSUMED, CHK_UPCOMING } ChkSide;
+/* [CHECKERS] U7c SPAN: the checker of an exact span's filter (`A & B`), read
+ * over the stretch between its START and TEST nodes, so it has neither a
+ * consumed nor an upcoming side and means the same in both directions. */
+typedef enum { CHK_CONSUMED, CHK_UPCOMING, CHK_SPAN } ChkSide;
 typedef enum { CHK_HOLDS_IN, CHK_HOLDS_OUT } ChkPol;
 
 /* [CHECKERS] U7a an `N_CHK`'s ROLE (span_row.md "The mechanism"): the one
  * node a lookaround lowers to, where its checker is read or its obligation
  * added (CROSS, zero), or one end of an exact span: START adds the checkers
- * of one owning node, TEST judges them. The span roles have no writer before
- * U7c; `pcrec_build_dfa`'s entry scan refuses them. */
+ * of one owning node, TEST judges them. A span role stands exactly on a
+ * CHK_SPAN entry (`pcrec_build_dfa`'s entry scan holds it), and `chk` is then
+ * the FIRST of the owner's `AstSpan.n` consecutive entries. */
 typedef enum { CHK_CROSS, CHK_START, CHK_TEST } ChkRole;
 
 /* [CHECKERS] U2 the CASE MARK of a class edge (checkers.md §5.1): where
@@ -6633,10 +6637,10 @@ static inline bool pcrec_look_product_bearing(const Ctx *cx)
 }
 /* [CHECKERS] U7a DOES THE ATTEMPT BEAR ANY CHECKER: the WIDER question, built
  * on the budgeted one so that a construct added here (the exact span) leaves
- * the budget alone. Lookarounds are the only such construct today. */
+ * the budget alone: a lookaround product, or an `&` (`Ctx.span`). */
 static inline bool pcrec_checker_bearing(const Ctx *cx)
 {
-    return pcrec_look_product_bearing(cx);
+    return pcrec_look_product_bearing(cx) || (cx->span && cx->product.dfa);
 }
 /* The CHARACTERS reach of an A_LOOK, read through its row's column. */
 int pcrec_look_reach_chars(Ctx *cx, const Ast *look);

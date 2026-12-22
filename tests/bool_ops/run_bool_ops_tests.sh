@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # tests/bool_ops/run_bool_ops_tests.sh — module `bool-ops`, `A & B` and `A & ~B` ([CHECKERS] U7b; design
 # docs/design/checkers/span_row.md). No program with an `&` compiles yet, so this holds: what the package may not
-# touch while it is off, the plain spellings while it is on, every refusal's whole text, and the anchor resolver.
+# touch while it is off, the plain spellings while it is on, every refusal's whole text, the anchor resolver, and
+# (U7c) the machines built in process.
 #
 # Usage: bash tests/bool_ops/run_bool_ops_tests.sh
 # Env: PCREC, CC, LIBPCREC, SANFLAGS, GENCFLAGS (as every suite), JOBS (parallel refusal cases, default nproc), KEEP=1
@@ -156,6 +157,13 @@ grep -A1 '^FAIL' "$WORKDIR/resolver.out" >&2
 np="$(grep -c '^PASS' "$WORKDIR/resolver.out")"
 if [ "$rc" -eq 0 ] && [ "$np" -eq 48 ]; then ok "resolver: 32 trees, 9 refusals at their anchor, 5 records after the derivation, 2 counted costs"
 else bad "resolver: rc $rc, $np of 48 cases"; fi
+
+# ---- 6. the machines, against libpcre2 and the definition: the slice (the full run is `make test-span-check`) ----
+JOBS="$JOBS" bash "$SCRIPT_DIR/run_span_check.sh" slice >"$WORKDIR/span.out" 2>&1; rc=$?
+cat "$WORKDIR/span.out"
+pass=$((pass + $(grep -c '^PASS: ' "$WORKDIR/span.out")))
+fail=$((fail + $(grep -c '^FAIL: ' "$WORKDIR/span.out")))
+if [ "$rc" -ne 0 ] && ! grep -q '^FAIL: ' "$WORKDIR/span.out"; then bad "span_check: rc $rc and no FAIL line"; fi
 
 echo "checks passed: $pass"
 echo "checks failed: $fail"
