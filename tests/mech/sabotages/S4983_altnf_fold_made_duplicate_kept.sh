@@ -11,7 +11,7 @@ SAB_DESC='a branch that a fold made equal to an earlier one is dropped only if i
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4983."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='            if (b[h].cl[p] == b[j].cl[p]) { into = h; break; }
+SAB_BEFORE='            if (anf_same_at(r, &b[h], &b[j], p)) { into = h; dup = true; break; }
 '
 SAB_AFTER='            /* SABOTAGE S4983 */
 '

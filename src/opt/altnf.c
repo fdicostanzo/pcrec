@@ -132,10 +132,13 @@ typedef uint64_t AnfKey;
  * the tree. A published list is never written (cpset.c `pcrec_cpset_publish`),
  * which is all the record relies on. */
 typedef struct AnfCls AnfCls;
+typedef struct AnfGrow AnfGrow;
 struct AnfCls {
     AnfKey              h;      /* the hash of the list (anf_cls_hash) */
     const PcrecCpRange *iv;
-    int                 n;
+    int                 n;      /* -1: retired, equal to no class (anf_grow) */
+    bool                shared; /* found again since it was made */
+    AnfGrow            *grow;   /* the growth that last came to this set, or NULL */
     AnfCls             *kid[4]; /* the records below it, by its level's two bits
                                  * of the spread hash (`anf_cls_of`) */
 };
@@ -171,6 +174,21 @@ typedef struct {
     PdHead      hd;     /* NOT MERGEABLE: its adjacency head (§3.5) */
 } AnfBr;
 
+/* A GROWING CLASS: a position of a branch that folds are widening, from its
+ * first fold in a merge to the merge's end (header, GROWING CLASSES). `node`
+ * is the branch's class node there; it is this growth's own, and gets its list
+ * when the merge ends. */
+struct AnfGrow {
+    PcrecCpSet  set;
+    Ast        *node;
+    AnfBr      *b;
+    AnfCls      rec;    /* OPEN: the branch's record while the list changes. It
+                         * is not in the tree and has no hash */
+    bool        open;
+    AnfGrow    *next;       /* the merge's growths */
+    AnfGrow    *next_open;  /* those the pass in hand opened */
+};
+
 /* What one call did, for the growth witnesses of tests/resource
  * (`pcrec_walk_trace`); no decision reads it. */
 typedef struct {
@@ -179,6 +197,7 @@ typedef struct {
     long long finds, walked;    /* class lookups; the records they walked past */
     long long clashes;          /* records with the hash looked for, another list */
     long long pairs, positions; /* branches compared; the positions stepped over */
+    long long folds, copied;    /* classes widened; intervals copied to do it */
 } AnfTrace;
 
 /* One call's state: the rules, the work spent against the bound, the split
@@ -197,6 +216,8 @@ typedef struct {
                               * large as the widest branch every time (K197) */
     int             widthcap;   /* the entries each of the two has */
     AnfCls         *cls;     /* the distinct classes: a tree (`anf_cls_of`) */
+    AnfGrow        *grown;   /* the growths of the merge in hand */
+    AnfGrow        *opened;  /* those of them the pass in hand opened */
     AnfTrace        tr;
     PcrecAnfStats  *st;
 } AnfRun;
@@ -252,15 +273,15 @@ static unsigned anf_slot(AnfKey k, unsigned mask)
     return (unsigned)(anf_spread(k) >> 32) & mask;
 }
 
-/* A hash of class `a`'s interval list, the key unit of the grouping. */
-static AnfKey anf_cls_hash(const Ast *a)
+/* A hash of a class's `n` intervals `iv`, the key unit of the grouping. */
+static AnfKey anf_cls_hash(const PcrecCpRange *iv, int n)
 {
     AnfKey h = 0xcbf29ce484222325u;
-    for (int i = 0; i < a->u.cls.n; i++) {
-        h = (h ^ a->u.cls.iv[i].lo) * 0x100000001b3u;
-        h = (h ^ a->u.cls.iv[i].hi) * 0x100000001b3u;
+    for (int i = 0; i < n; i++) {
+        h = (h ^ iv[i].lo) * 0x100000001b3u;
+        h = (h ^ iv[i].hi) * 0x100000001b3u;
     }
-    return h ^ (AnfKey)a->u.cls.n;
+    return h ^ (AnfKey)n;
 }
 
 /* The first of the `n` intervals at which lists `x` and `y` differ, or `n`. */
@@ -284,21 +305,20 @@ static bool anf_cls_eq(AnfRun *r, const Ast *a, const Ast *b)
     return d == a->u.cls.n;
 }
 
-/* The record of class `a`'s set, made on its first use in this call. The records
+/* The record of the set `iv[0..n)`, made on its first use in this call. The records
  * are a tree: each level takes the next two bits of the spread hash, so two
  * hashes part within 32 levels, and only records of ONE hash stand further
- * down, in a chain. COST: two reads of each interval of `a`, one to hash it and
+ * down, in a chain. COST: two reads of each interval, one to hash it and
  * one to confirm the record found, and at most 32 records walked past. A table
  * of buckets has no such bound: classes that share a bucket are enumerated in a
  * second, and to charge that walk took the bound from the merge (review r297
- * F1). A record with the hash of `a` and another list is a false match; it
+ * F1). A record with the hash looked for and another list is a false match; it
  * takes a search to build, and like a branch's (`anf_key_confirm`) it is charged
  * what its comparison read. Past the work bound nothing is looked up: the class
  * then equals no other, and no new fold or run would start. */
-static AnfCls *anf_cls_of(AnfRun *r, const Ast *a)
+static AnfCls *anf_cls_of(AnfRun *r, const PcrecCpRange *iv, int n)
 {
-    AnfKey h = anf_cls_hash(a), bits = anf_spread(h);
-    int n = a->u.cls.n;
+    AnfKey h = anf_cls_hash(iv, n), bits = anf_spread(h);
     r->tr.ivs += n;
     r->tr.ivsteps += n;
     r->tr.finds++;
@@ -307,24 +327,24 @@ static AnfCls *anf_cls_of(AnfRun *r, const Ast *a)
         AnfCls *e = *slot;
         r->tr.walked++;
         if (e->h != h) continue;
-        int d = e->n == n ? anf_iv_diff(e->iv, a->u.cls.iv, n) : 0;
+        int d = e->n == n ? anf_iv_diff(e->iv, iv, n) : 0;
         r->tr.ivsteps += d;
-        if (e->n == n && d == n) return e;
+        if (e->n == n && d == n) { e->shared = true; return e; }
         r->tr.clashes++;
         anf_tick_reads(r, 1 + d);
     }
     AnfCls *e = pcrec_arena_alloc(r->tmp, sizeof *e);
-    *e = (AnfCls){ .h = h, .iv = a->u.cls.iv, .n = n };
+    *e = (AnfCls){ .h = h, .iv = iv, .n = n };
     if (!*slot) *slot = e;   /* else the bound stopped the walk half way */
     return e;
 }
 
-/* Do classes `a` and `b` share no member? A merge walk over two sorted lists. */
-static bool anf_cls_disjoint(const Ast *a, const Ast *b)
+/* Do the lists `x[0..xn)` and `y[0..yn)` share no member? A merge walk. */
+static bool anf_iv_disjoint(const PcrecCpRange *xs, int xn, const PcrecCpRange *ys, int yn)
 {
     int i = 0, k = 0;
-    while (i < a->u.cls.n && k < b->u.cls.n) {
-        const PcrecCpRange *x = &a->u.cls.iv[i], *y = &b->u.cls.iv[k];
+    while (i < xn && k < yn) {
+        const PcrecCpRange *x = &xs[i], *y = &ys[k];
         if (x->hi < y->lo) i++;
         else if (y->hi < x->lo) k++;
         else return false;
@@ -341,16 +361,6 @@ static Ast *anf_cls_union(Ctx *cx, const Ast *a, const Ast *b)
     pcrec_cpset_add_set(&s, a->u.cls.iv, a->u.cls.n);
     pcrec_cpset_add_set(&s, b->u.cls.iv, b->u.cls.n);
     pcrec_cpset_publish(&s, u);
-    return u;
-}
-
-/* The class rule M leaves at a folded position: the union of the unequal `a`
- * and `b`, recording the branches it stands for (`pcrec_cls_branches`), so a
- * reader can count the chain the fold replaced. */
-static const Ast *anf_cls_fold(Ctx *cx, const Ast *a, const Ast *b)
-{
-    Ast *u = anf_cls_union(cx, a, b);
-    pcrec_cls_set_branches(cx, u, pcrec_cls_branches(cx, a) + pcrec_cls_branches(cx, b));
     return u;
 }
 
@@ -463,7 +473,7 @@ static AnfSeq anf_seq_of(AnfRun *r, Ast *a)
     s.n = pcrec_spine_flatten(r->cx, a, A_CAT, &s.el);
     s.cl = pcrec_arena_alloc(r->tmp, (size_t)s.n * sizeof *s.cl);
     for (int i = 0; i < s.n; i++)
-        if (s.el[i]->k == A_CLASS) s.cl[i] = anf_cls_of(r, s.el[i]);
+        if (s.el[i]->k == A_CLASS) s.cl[i] = anf_cls_of(r, s.el[i]->u.cls.iv, s.el[i]->u.cls.n);
     return s;
 }
 
@@ -575,9 +585,11 @@ static bool anf_passes(AnfRun *r, AnfBr *m, const AnfBr *j)
     int mh = m->merge ? m->w : m->hd.h;
     int h = mh < j->w ? mh : j->w;
     for (int p = 0; p < h; p++) {
-        const Ast *mp = m->merge ? m->pos[p] : m->hd.pos[p];
-        if (!anf_tick(r, 1 + mp->u.cls.n + j->pos[p]->u.cls.n)) return false;
-        if (anf_cls_disjoint(mp, j->pos[p])) return true;          /* row 1 */
+        const Ast *hp = m->merge ? NULL : m->hd.pos[p];
+        const PcrecCpRange *mv = hp ? hp->u.cls.iv : m->cl[p]->iv;
+        int mn = hp ? hp->u.cls.n : m->cl[p]->n;
+        if (!anf_tick(r, 1 + mn + j->cl[p]->n)) return false;
+        if (anf_iv_disjoint(mv, mn, j->cl[p]->iv, j->cl[p]->n)) return true;   /* row 1 */
     }
     if (m->merge) return m->w == j->w;                      /* row 2 / 3 */
     return m->hd.minw == j->w && m->hd.bounded && m->hd.maxw == j->w &&
@@ -681,6 +693,98 @@ static const int *anf_others(AnfRun *r, AnfMerge *m, int w)
     return m->other;
 }
 
+/* ---- growing classes ----------------------------------------------------- */
+
+/* The growth of branch `b`'s class at `p`, OPEN: a fold may add to its set. The
+ * position's first fold in a merge gives it a node of its own and copies its
+ * list. A later pass goes on in the same list, unless it became a record's that
+ * another position has too: that one keeps it, and this one copies it. */
+static AnfGrow *anf_grow(AnfRun *r, AnfBr *b, int p)
+{
+    AnfCls *c = b->cl[p];
+    AnfGrow *g = c->grow;
+    bool own = g && g->node == b->pos[p];
+    if (own && g->open) return g;
+    if (!own) {
+        g = pcrec_arena_alloc(r->tmp, sizeof *g);
+        g->node = pcrec_ast_node(r->cx, A_CLASS);
+        g->b = b;
+        g->next = r->grown;
+        r->grown = g;
+        pcrec_cls_set_branches(r->cx, g->node, pcrec_cls_branches(r->cx, b->pos[p]));
+        b->pos[p] = g->node;
+    }
+    bool lent = own && c->iv == g->set.iv;      /* the record reads this list */
+    if (lent && !c->shared) c->n = -1;          /* and no other position has it */
+    if (!own || (lent && c->shared)) {
+        pcrec_cpset_init(&g->set, &r->cx->arena);
+        pcrec_cpset_add_set(&g->set, c->iv, c->n);
+        r->tr.copied += c->n;
+    }
+    b->sum -= anf_mix(c->h, p);
+    g->rec = (AnfCls){ .grow = g };
+    g->open = true;
+    g->next_open = r->opened;
+    r->opened = g;
+    b->cl[p] = &g->rec;
+    return g;
+}
+
+/* Rule M's fold: widens branch `b`'s class at `p` by branch `j`'s there, and
+ * counts the branches it now stands for (`pcrec_cls_branches`), so a reader can
+ * count the chain the fold replaced. */
+static void anf_fold(AnfRun *r, AnfBr *b, const AnfBr *j, int p)
+{
+    AnfGrow *g = anf_grow(r, b, p);
+    pcrec_cpset_add_set(&g->set, j->cl[p]->iv, j->cl[p]->n);
+    g->rec.iv = g->set.iv;
+    g->rec.n = g->set.n;
+    pcrec_cls_set_branches(r->cx, g->node, pcrec_cls_branches(r->cx, g->node) +
+                                           pcrec_cls_branches(r->cx, j->pos[p]));
+    r->tr.folds++;
+    r->tr.copied += j->cl[p]->n;
+}
+
+/* Ends the pass at position `p`: each class it widened is hashed, once, and
+ * gets its record back. Until here nothing asked for the hash: the keys of this
+ * pass leave position `p` out. */
+static void anf_settle(AnfRun *r, int p)
+{
+    for (AnfGrow *g = r->opened; g; g = g->next_open) {
+        AnfCls *c = anf_cls_of(r, g->set.iv, g->set.n);
+        c->grow = g;
+        g->b->cl[p] = c;
+        g->b->sum += anf_mix(c->h, p);
+        g->open = false;
+    }
+    r->opened = NULL;
+}
+
+/* Ends the merge: each grown class's list goes to its node and is never written
+ * again. */
+static void anf_publish(AnfRun *r)
+{
+    for (AnfGrow *g = r->grown; g; g = g->next) {
+        pcrec_cpset_publish(&g->set, g->node);
+        g->node = NULL;
+    }
+    r->grown = NULL;
+}
+
+/* Do head `h` and the later branch `j`, equal at every other position, have one
+ * class at `p` too? A record answers, but for a class this pass has widened:
+ * that one's list is read, and charged. */
+static bool anf_same_at(AnfRun *r, const AnfBr *h, const AnfBr *j, int p)
+{
+    const AnfCls *x = h->cl[p], *y = j->cl[p];
+    if (!x->grow || x != &x->grow->rec) return x == y;
+    if (x->n != y->n) return false;
+    int d = anf_iv_diff(x->iv, y->iv, x->n);
+    r->tr.ivsteps += d;
+    anf_tick_reads(r, d);
+    return d == x->n;
+}
+
 /* One (width `w`, position `p`) pass of step M over the `nm` branches `mem`,
  * the live mergeable ones of width `w` in list order: each folds into the
  * EARLIEST head of its all-but-`p` group it can reach (heads tried from the
@@ -691,7 +795,6 @@ static const int *anf_others(AnfRun *r, AnfMerge *m, int w)
  * `mem` is not looked at. */
 static int anf_merge_pass(AnfRun *r, AnfMerge *m, const int *mem, int nm, int w, int p)
 {
-    Ctx *cx = r->cx;
     AnfBr *b = m->b;
     AnfHeads *t = &m->t;
     anf_heads_clear(t, nm);
@@ -702,21 +805,17 @@ static int anf_merge_pass(AnfRun *r, AnfMerge *m, const int *mem, int nm, int w,
         AnfKey k = anf_key(&b[j], p);
         int *slot = anf_bucket(t, k);
         int into = -1, steps = 0;
+        bool dup = false;    /* equal to its head: a duplicate a fold made */
         for (int h = *slot; h >= 0 && !anf_spent(r); h = t->prev[h], steps++) {
             if (t->key[h] != k || !anf_key_confirm(r, &b[h], &b[j], p)) continue;
             m->met = true;
-            if (b[h].cl[p] == b[j].cl[p]) { into = h; break; }
+            if (anf_same_at(r, &b[h], &b[j], p)) { into = h; dup = true; break; }
             if (!anf_reach(r, b, anf_others(r, m, w), h, j)) break;
             into = h;
         }
         anf_tick_reads(r, steps);
         if (into >= 0) {
-            if (b[into].cl[p] != b[j].cl[p]) {   /* equal: a duplicate a fold made */
-                b[into].sum -= anf_mix(b[into].cl[p]->h, p);
-                b[into].pos[p] = anf_cls_fold(cx, b[into].pos[p], b[j].pos[p]);
-                b[into].cl[p] = anf_cls_of(r, b[into].pos[p]);
-                b[into].sum += anf_mix(b[into].cl[p]->h, p);
-            }
+            if (!dup) anf_fold(r, &b[into], &b[j], p);
             b[into].seq->node = NULL;
             b[j].dead = true;
             folds++;
@@ -726,6 +825,7 @@ static int anf_merge_pass(AnfRun *r, AnfMerge *m, const int *mem, int nm, int w,
         t->prev[j] = *slot;
         *slot = j;
     }
+    anf_settle(r, p);
     return folds;
 }
 
@@ -796,6 +896,7 @@ static int anf_merge_list(AnfRun *r, AnfSeq *br, int *n)
     AnfBr *b = pcrec_arena_alloc(&r->cx->arena, (size_t)*n * sizeof *b);
     for (int i = 0; i < *n; i++) anf_describe(&b[i], &br[i]);
     int nf = anf_merge(r, b, *n);
+    anf_publish(r);
     int out = 0;
     for (int i = 0; i < *n; i++)
         if (!b[i].dead) br[out++] = br[i];
@@ -975,6 +1076,7 @@ static void anf_trace(const AnfRun *r, int n)
         { "classclash", t->finds, t->clashes },
         { "branchcmp", t->pairs, t->positions },
         { "altnfwork", n, r->work },
+        { "classfold", t->folds, t->copied },
     };
     for (size_t i = 0; i < sizeof row / sizeof *row; i++)
         pcrec_walk_trace(row[i].walk, row[i].n < INT_MAX ? (int)row[i].n : INT_MAX, row[i].steps);

@@ -12,5 +12,5 @@ SAB_DESC='two classes with one hash share a record whatever their intervals are'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4935."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (e->n == n && d == n) return e;'
-SAB_AFTER='        if (d >= 0) return e;   /* SABOTAGE S4935 */'
+SAB_BEFORE='        if (e->n == n && d == n) { e->shared = true; return e; }'
+SAB_AFTER='        if (d >= 0) { e->shared = true; return e; }   /* SABOTAGE S4935 */'

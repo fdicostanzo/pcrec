@@ -201,43 +201,95 @@ static uint64_t page_part(const PcrecCpRange *r, unsigned p)
     return m << (lo - (p << 6));
 }
 
-/* PAGE64's (page count, distinct leaf count) for section `i..j`, without
- * building its table. Pages are ABSOLUTE (`cp >> 6`), so only a page an
- * interval starts or ends in can be partial: every page strictly inside an
- * interval is all-ones and every untouched page all-zero. The distinct
- * count is therefore over <= 2k boundary masks plus those two constants.
- * `scratch` holds 2 * (j - i + 1) + 2 pages and masks. */
-static void page64_price(const PcrecCpRange *iv, int i, int j,
-                         unsigned *bp, uint64_t *bm,
-                         unsigned *npages_out, unsigned *nleaf_out)
-{
-    unsigned npages = (iv[j].hi >> 6) - (iv[i].lo >> 6) + 1, touched = 0;
-    int nb = 0;
-    bool full = false;
-    long prev_last = -1;
+/* PAGE64's price for the sections that END at one interval `j`, read as the DP
+ * walks their start down from it. Pages are ABSOLUTE (`cp >> 6`), so only a
+ * page an interval starts or ends in can be partial: every page strictly
+ * inside an interval is all-ones and every untouched page all-zero. An interval
+ * in front can still change the mask of ONE page, the section's first; every
+ * other boundary mask is final, and stands once in `seen`. So a section costs
+ * the step from the one before it, not a reading of its intervals (K212).
+ * `seen` is open addressing; a slot of an earlier `j` is empty by its stamp. */
+#define PAGE_SLOTS 256      /* a power of two, twice the 2 * max_k masks a section can have */
+typedef struct {
+    const PcrecCpRange *iv;
+    int       j, i;         /* the section read so far: iv[i..j]; i > j: none */
+    unsigned  touched;      /* pages it touches */
+    unsigned  page;         /* its first page, */
+    uint64_t  mask;         /* and that page's mask */
+    bool      full;         /* some page lies strictly inside an interval */
+    unsigned  nseen;        /* the masks in `seen` */
+    long long steps;        /* intervals and slots read, for the work witness */
+    struct { uint64_t mask; int stamp; } seen[PAGE_SLOTS];
+} PageWalk;
 
-    for (int t = i; t <= j; t++) {
-        unsigned pl = iv[t].lo >> 6, ph = iv[t].hi >> 6;
-        if (ph - pl >= 2) full = true;
-        touched += ph - pl + 1;
-        if (prev_last == (long)pl) touched--;   /* a page two intervals share */
-        prev_last = (long)ph;
-        for (int e = 0; e < 2; e++) {
-            unsigned p = e ? ph : pl;
-            int f = nb - 1;
-            while (f >= 0 && bp[f] != p) f--;
-            if (f < 0) { bp[nb] = p; bm[nb] = 0; f = nb++; }
-            bm[f] |= page_part(&iv[t], p);
-        }
+/* The slot of mask `m` in `w->seen`: the one that holds it, or the empty one
+ * where it would stand. */
+static int page_slot(PageWalk *w, uint64_t m)
+{
+    unsigned s = (unsigned)((m ^ (m >> 32)) * 0x9e3779b97f4a7c15u >> 32);
+    for (;; s++) {
+        s &= PAGE_SLOTS - 1;
+        w->steps++;
+        if (w->seen[s].stamp != w->j + 1 || w->seen[s].mask == m) return (int)s;
     }
-    if (full) bm[nb++] = ~0ULL;
-    if (touched < npages) bm[nb++] = 0;
-    unsigned nd = 0;
-    for (int z = 0; z < nb; z++) {
-        int y = 0;
-        while (y < z && bm[y] != bm[z]) y++;
-        if (y == z) nd++;
+}
+
+/* Is mask `m` in `w->seen`? */
+static bool page_seen(PageWalk *w, uint64_t m)
+{
+    return w->seen[page_slot(w, m)].stamp == w->j + 1;
+}
+
+/* Records that a page's mask `m` is final. */
+static void page_final(PageWalk *w, uint64_t m)
+{
+    int s = page_slot(w, m);
+    if (w->seen[s].stamp == w->j + 1) return;
+    w->seen[s].stamp = w->j + 1;
+    w->seen[s].mask = m;
+    w->nseen++;
+}
+
+/* Starts `w` on the sections that end at interval `j`, with none read. */
+static void page_start(PageWalk *w, int j)
+{
+    w->j = j;
+    w->i = j + 1;
+    w->touched = w->nseen = 0;
+    w->full = false;
+}
+
+/* Puts the interval in front of `w`'s section into it. */
+static void page_extend(PageWalk *w)
+{
+    const PcrecCpRange *r = &w->iv[--w->i];
+    unsigned pl = r->lo >> 6, ph = r->hi >> 6;
+    bool first = w->i == w->j, joins = !first && ph == w->page;
+    w->steps++;
+    w->touched += ph - pl + 1 - joins;
+    if (ph - pl >= 2) w->full = true;
+    if (joins) w->mask |= page_part(r, ph);
+    else {
+        if (!first) page_final(w, w->mask);
+        w->mask = page_part(r, ph);
     }
+    if (pl != ph) {
+        page_final(w, w->mask);
+        w->mask = page_part(r, pl);
+    }
+    w->page = pl;
+}
+
+/* PAGE64's (page count, distinct leaf count) for section `i..j`, without
+ * building its table: the distinct boundary masks, all-ones if a page is
+ * inside an interval, all-zero if one is untouched. */
+static void page64_price(PageWalk *w, int i, unsigned *npages_out, unsigned *nleaf_out)
+{
+    while (w->i > i) page_extend(w);
+    unsigned npages = (w->iv[w->j].hi >> 6) - (w->iv[i].lo >> 6) + 1;
+    unsigned nd = w->nseen + !page_seen(w, w->mask);
+    if (w->full && w->mask != ~0ULL && !page_seen(w, ~0ULL)) nd++;
+    if (w->touched < npages) nd++;
     *npages_out = npages;
     *nleaf_out = nd;
 }
@@ -274,14 +326,15 @@ static long long leaf_rodata(ClsLeaf l, unsigned w, int k,
 /* Every allowed leaf that FITS section `i..j`, offered in LEAF order; the
  * first cheapest wins (strict `<`). Returns false when none fits. */
 static bool section_best(const PcrecCpRange *iv, int i, int j, unsigned lam,
-                         unsigned allow, unsigned *bp, uint64_t *bm, Offer *o)
+                         unsigned allow, PageWalk *pw, const long long *log2k,
+                         Offer *o)
 {
     unsigned w = iv[j].hi - iv[i].lo + 1, npages = 0, nleaf = 0;
     int k = j - i + 1;
     bool have = false;
 
     if (w >= LEAF[CLSK_PAGE64].min_w)
-        page64_price(iv, i, j, bp, bm, &npages, &nleaf);
+        page64_price(pw, i, &npages, &nleaf);
     for (int f = 0; f < CLSK_NLEAF; f++) {
         const LeafModel *m = &LEAF[f];
         unsigned care = 0, val = 0;
@@ -292,7 +345,7 @@ static bool section_best(const PcrecCpRange *iv, int i, int j, unsigned lam,
         long long bytes = leaf_rodata((ClsLeaf)f, w, k, npages, nleaf)
                           + m->text + (long long)m->text_per_iv * k;
         long long ops = ((long long)m->ops + (long long)m->ops_per_iv * k) * Q16
-                        + m->ops_per_log2k * log2_q16((unsigned)k);
+                        + m->ops_per_log2k * log2k[k];
         long long value = bytes * Q16 + (long long)lam * ops;
         if (!have || value < o->value) {
             *o = (Offer){ (ClsLeaf)f, care, val, bytes, value };
@@ -311,7 +364,11 @@ static bool section_best(const PcrecCpRange *iv, int i, int j, unsigned lam,
  *
  * `leaf_allow` restricts the leaf forms (bit per ClsLeaf, 0 = all). `ALL`
  * is always allowed so every set has a sectioning. The loop order (`i`
- * from `j` downward, strict `<`) is the study's, and it decides ties. */
+ * from `j` downward, strict `<`) is the study's, and it decides ties.
+ *
+ * COST: at most `n * max_k` sections; each costs a fixed number of leaf offers
+ * and one step of the page walk, and the cube test where it spans at most 256
+ * code points. Linear in `n`, and asked once per distinct class. */
 void pcrec_clskit_partition(Arena *a, const PcrecCpRange *iv, int n,
                             unsigned lam, unsigned leaf_allow, ClsKit *out)
 {
@@ -321,17 +378,24 @@ void pcrec_clskit_partition(Arena *a, const PcrecCpRange *iv, int n,
     long long *best = pcrec_arena_alloc(a, sizeof *best * (size_t)(n + 1));
     int *from = pcrec_arena_alloc(a, sizeof *from * (size_t)(n + 1));
     Offer *pick = pcrec_arena_alloc(a, sizeof *pick * (size_t)(n + 1));
-    unsigned *bp = pcrec_arena_alloc(a, sizeof *bp * (size_t)(2 * PLACE.max_k + 2));
-    uint64_t *bm = pcrec_arena_alloc(a, sizeof *bm * (size_t)(2 * PLACE.max_k + 2));
+    int nk = n < PLACE.max_k ? n : PLACE.max_k;
+    long long *log2k = pcrec_arena_alloc(a, sizeof *log2k * (size_t)(nk + 1));
+    for (int k = LEAF[CLSK_BSEARCH].min_k; k <= nk; k++) log2k[k] = log2_q16((unsigned)k);
+    PageWalk pw;
+    pw.iv = iv;
+    pw.steps = 0;
+    if (iv[n - 1].hi - iv[0].lo + 1 >= LEAF[CLSK_PAGE64].min_w)
+        memset(pw.seen, 0, sizeof pw.seen);     /* else no section is priced */
     long long disp = (long long)lam * PLACE.disp_ops * Q16;
 
     for (int j = 1; j <= n; j++) best[j] = LLONG_MAX;
     for (int j = 0; j < n; j++) {
         int lo_i = j - PLACE.max_k + 1 < 0 ? 0 : j - PLACE.max_k + 1;
+        page_start(&pw, j);
         for (int i = j; i >= lo_i; i--) {
             Offer o;
             if (best[i] == LLONG_MAX) continue;
-            if (!section_best(iv, i, j, lam, allow, bp, bm, &o)) continue;
+            if (!section_best(iv, i, j, lam, allow, &pw, log2k, &o)) continue;
             long long v = best[i] + o.value + disp;
             if (v < best[j + 1]) { best[j + 1] = v; from[j + 1] = i; pick[j + 1] = o; }
         }
