@@ -109,6 +109,12 @@ CASES = [
   "states `a^12 b^20` at 0, truly 8 (the lookahead body is spelled literally: a "
   "counted repeat in a lookahead body states no item terms)",
   ("", "vm")),
+ ("(?:é.|ü.){2,5}((?i:cat))", "utf8",
+  ["cat éxüycat", "éxcat éxéxCAT", "éxüyCat", "üxüxüxüxüxcat", "éécat", "éxcat", "cAt üéücat"],
+  "the emit_sweep DIFFER_PINS witness of the `--memfn=no-pres-set-lead` arms under utf8: "
+  "the start scan runs on 0xc3, the lead byte of é and ü, so row PL (R-58) declines it and "
+  "row P4 leads with it, rarer than the run `cat`; that arm's corpus floor counts it "
+  "(lane keepbyte2)"),
 ]
 
 

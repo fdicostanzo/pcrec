@@ -600,11 +600,11 @@ DIFFER_PINS = {
     #   fd-pres-pick   187 (byte) / 262 (utf8) on c-default (188 / 263 once the manifest `a.{1,5}z` joined the corpus, pinfix), no stamp moves
     #     (the parts the pre-check tests, not its admission); c-vm an exact 0:
     #     every span there is REQUIRED (P0), which the pick's deny cannot reach.
-    # [KEEP] (lane keepbyte): row PL decides most of these first, P4 what is left (was 6, `(?i:select)\d+x`)
-    ("byte", "--memfn=no-pres-set-lead", "c-default"): (1, 0, b"(?:\xc3\xa9.|\xc3\xbc.){2,5}((?i:cat))"),    # SAR1/R1 re-pin (was 14, b"x{2,5}(?i:cat)"): span arms R1 (f7eb10528) gives 9 patterns a longer required run, 2 joined; flr_report.md; S3 re-pin (was 16, "é{2}cat")
+    # [KEEP] (lane keepbyte): row PL decides many of these first and P4 what is left; the witness was `(?i:select)\d+x`. Floor kept: 10 on 2026-12-22
+    ("byte", "--memfn=no-pres-set-lead", "c-default"): (6, 0, b"(?:\xc3\xa9.|\xc3\xbc.){2,5}((?i:cat))"),    # SAR1/R1 re-pin (was 14, b"x{2,5}(?i:cat)"): span arms R1 (f7eb10528) gives 9 patterns a longer required run, 2 joined; flr_report.md; S3 re-pin (was 16, "é{2}cat")
     ("byte", "--memfn=no-pres-set-lead", "c-vm"): (11, 0, b"(?i:select)\\d+x"),    # SAR1/R1 re-pin (was 18, "é{2}cat"): R1 takes 11 patterns, 6 joined; flr_report.md
-    # [KEEP] (lane keepbyte): row PL decides most of these first, P4 what is left (was 3, `(?i:select)\d+x`)
-    ("utf8", "--memfn=no-pres-set-lead", "c-default"): (1, 0, b"(?:\xc3\xa9.|\xc3\xbc.){2,5}((?i:cat))"),    # SAR1/R1 re-pin (was 7, b"x{2,5}(?i:cat)"): R1 takes 4 patterns; flr_report.md; S3 re-pin (was 8, b"a{3}(?i:cat)")
+    # [KEEP] (lane keepbyte): as above. Floor kept: 3 on 2026-12-22, the third the witness itself, now a corpus row (presence_deny.rxt)
+    ("utf8", "--memfn=no-pres-set-lead", "c-default"): (3, 0, b"(?:\xc3\xa9.|\xc3\xbc.){2,5}((?i:cat))"),    # SAR1/R1 re-pin (was 7, b"x{2,5}(?i:cat)"): R1 takes 4 patterns; flr_report.md; S3 re-pin (was 8, b"a{3}(?i:cat)")
     ("utf8", "--memfn=no-pres-set-lead", "c-vm"): (3, 0, b"(?i:select)\\d+x"),    # SAR1/R1 re-pin (was 8, b"a{3}(?i:cat)"): R1 takes 5 patterns; flr_report.md
     # [KEEP] row PL (R-58; tuning.md 2.59), the needed byte nothing implies: the
     # movers of the row, MEASURED by lane keepbyte 2026-12-22 (6,262 patterns).
