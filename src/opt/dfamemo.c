@@ -505,7 +505,7 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
      * match-here and retry machines are three hosts over one Nfa, and a
      * checker is a function of its entry (body, side) and the Nfa's
      * direction, which every host build over that Nfa shares, so the entry
-     * keeps its machine (nfa_chk writes it NULL at each NFA build) and is
+     * keeps its machine (chk_entry writes it NULL at each NFA build) and is
      * built and charged once, not once per host. */
     /* [CHECKERS] U3 step 3 site A, ONCE per attempt (`look_lb_done`): the
      * first MANDATORY build over a checker-bearing NFA of a product-bearing

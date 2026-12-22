@@ -3,7 +3,8 @@
  *
  * Byte identity over the corpus reads artifacts, and a refusal is not one, so moving a refusal's words between
  * the table and its render function would pass every identity gate. Each case crosses one row's limit and
- * compares the caller's whole message; a row whose text depends on the route has a case per route. The
+ * compares the caller's whole message and its offset; a row whose text depends on the route has a case per route
+ * a pattern can reach. `lookaround-cells` has a second text, without "lower bound", that no known pattern reaches. The
  * literals were taken from the revision before the advice became a column (63f2633c1), where this file runs
  * green unchanged. `run_core_tests.sh` compares the case names with the table's own rows, so a row added
  * without a case is red.
@@ -37,9 +38,19 @@ static const Case cases[] = {
       "(?=o)x|(?=p)x|(?=q)x|(?=r)x|(?=s)x|(?=t)x|(?=u)x|(?=v)x|(?=w)x|(?=y)x|(?=z)x|(?=A)x|(?=B)x|(?=C)x|"
       "(?=D)x|(?=E)x|(?=F)x|(?=G)x|(?=H)x",
       "pattern too complex for the DFA engine (more than 32 context sets on one machine; try --engine=vm)" },
+    { "context-sets", "island", PCREC_ENGINE_AUTO, 1, 0, AT_NONE, ISL("(?:"
+      "(?=a)x|(?=b)x|(?=c)x|(?=d)x|(?=e)x|(?=f)x|(?=g)x|(?=h)x|(?=i)x|(?=j)x|(?=k)x|(?=l)x|(?=m)x|(?=n)x|"
+      "(?=o)x|(?=p)x|(?=q)x|(?=r)x|(?=s)x|(?=t)x|(?=u)x|(?=v)x|(?=w)x|(?=y)x|(?=z)x|(?=A)x|(?=B)x|(?=C)x|"
+      "(?=D)x|(?=E)x|(?=F)x|(?=G)x|(?=H)x" ")"),
+      "pattern too complex for the DFA engine (more than 32 context sets on one machine; "
+      "restrict the word set with (?aW))" },
     { "context-atoms", "vm", PCREC_ENGINE_DFA, 0, 0, AT_NONE,
       "(?=[bdfhjlnprt])x|(?=[cdghklopst])x|(?=[efghmnop])x|(?=[ijklmnop])x|(?=[qrst])x",
       "pattern too complex for the DFA engine (more than 16 context atoms on one machine; try --engine=vm)" },
+    { "context-atoms", "island", PCREC_ENGINE_AUTO, 1, 0, AT_NONE,
+      ISL("(?:(?=[bdfhjlnprt])x|(?=[cdghklopst])x|(?=[efghmnop])x|(?=[ijklmnop])x|(?=[qrst])x)"),
+      "pattern too complex for the DFA engine (more than 16 context atoms on one machine; "
+      "restrict the word set with (?aW))" },
     { "island-sets", "island", PCREC_ENGINE_AUTO, 1, 0, AT_NONE,
       ISL("\\p{Greek}\\p{Cyrillic}\\p{Han}\\p{Arabic}\\p{Hebrew}\\p{Thai}\\p{Armenian}\\p{Georgian}"),
       "pattern too complex for the DFA engine (more than 8 non-ASCII character sets on one machine; "
@@ -110,10 +121,10 @@ int main(void)
         int rc = pcrec_compile_driver(cur->pat, &o, &out, &err, NULL, NULL, at_limit, NULL, NULL, NULL);
         if (rc == 0) pcrec_output_free(&out);
         const char *got = rc ? err.msg : "compiled";
-        const int ok = strcmp(got, cur->want) == 0;
+        const int ok = rc && strcmp(got, cur->want) == 0 && err.pos == 0;   /* a limit is the whole pattern's */
         if (!ok) bad++;
-        printf("%s: decline_refusal: row=%s route=%s: %s\n", ok ? "PASS" : "FAIL", cur->row, cur->route, got);
-        if (!ok) printf("      want: %s\n", cur->want);
+        printf("%s: decline_refusal: row=%s route=%s: %s (offset %zu)\n", ok ? "PASS" : "FAIL", cur->row, cur->route, got, err.pos);
+        if (!ok) printf("      want: %s (offset 0)\n", cur->want);
     }
     return bad != 0;
 }

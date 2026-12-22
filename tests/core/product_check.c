@@ -444,7 +444,7 @@ static const CountCase counts[] = {
      * re-pin: 798,215 -> 1,590,794 (each state's entries charged once per
      * byte class stepped, 3 classes); window ~+-7%. U3 step 1 R1 re-pin
      * (lane u3s1, ruling R-3): 1,590,794 -> 1,323,030, the 512 copies of
-     * the one lookbehind node now share ONE checker entry (`nfa_chk`'s
+     * the one lookbehind node now share ONE checker entry (`chk_entry`'s
      * node-keyed lookup), fewer checker builds charged */
     { "(?:ab(?<=ab)){512}", NULL, 1230000, 1420000, false, 0, 0, 0 },
     /* s3909tri (2026-12-09) THE PROJECTION'S WITNESS since U3 step 1 R1:
@@ -491,7 +491,7 @@ static const CountCase counts[] = {
       "z",
       NULL, 21650, 24900, false, 0, 0, 0 },
     /* U3 step 1 R1's EFFECT pin (lane u3s1, ruling R-5): ONE lookbehind node
-     * in a counted repeat is ONE checker entry (`nfa_chk`'s node-keyed
+     * in a counted repeat is ONE checker entry (`chk_entry`'s node-keyed
      * lookup), so the walk table is charged for one walk, not for the 1000
      * copies' own (the base binary, before R1: 1,015,059). Its plant is
      * S4414 (the lookup bypassed); window ~+-7% */
