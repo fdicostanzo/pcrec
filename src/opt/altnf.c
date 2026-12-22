@@ -49,26 +49,53 @@
  * `PdHead`), built here by one walk per branch (`anf_head`) and read by rows
  * 1 and 2; its arms are §3.5 FIX-2's table.
  *
- * COST. Grouping is by a hash of the all-but-`p` key, so a sweep is O(n·w)
- * plus the adjacency checks of each attempted fold. A span whose every live
- * branch is mergeable of width `w` passes row 2 whole, read in O(1) from a
- * prefix count; only a span holding another width or a non-mergeable branch
- * walks its branches. The lowering's boxes come in ascending code point, so
- * their widths are contiguous and every span takes the O(1) path. A mixed-
- * width user list walks (§3.3 SIM-3), so the WORK of one call (adjacency
- * tests plus interval comparisons, `anf_tick`) is bounded by
+ * COST. Grouping is by a hash of the all-but-`p` key, taken in one step from
+ * the branch's hash sum, and a pass reads the branches of its own width only,
+ * so a sweep is linear in the list's text plus the adjacency checks of each
+ * attempted fold. A span whose every live branch is mergeable of width `w`
+ * passes row 2 whole, read in O(1) from a prefix count; only a span holding
+ * another width or a non-mergeable branch walks its branches. The lowering's
+ * boxes come in ascending code point, so their widths are contiguous and
+ * every span takes the O(1) path. A mixed-width user list walks (§3.3 SIM-3),
+ * and folds that enable folds ask for sweep after sweep, so the WORK of one
+ * call (adjacency tests, interval comparisons, and the branches read by each
+ * pass from a list's third sweep on; `anf_tick`) is bounded by
  * `PCREC_MAX_ALTNF_WORK`; past it the call stops rewriting and leaves the
- * rest of its lists as they are (a decline, never a refusal). */
+ * rest of its lists as they are (a decline, never a refusal). NOT CHARGED:
+ * what is linear in a list's text and done once per round of each list
+ * (describing it, its duplicates, its first two sweeps); the prefix counts of
+ * those two sweeps, one per width at most; the branches a span walk skips, or passes on row 2 without a
+ * comparison; and the union a fold builds (K160).
+ *
+ * SHAPE. A branch is an `AnfSeq`, a sequence of its elements, from the first
+ * line of the procedure to the last; the rests P makes and the heads S makes
+ * are windows on it, and a tree is built only for a branch the finished list
+ * keeps (K197: a spine per level was 6 KB per pattern byte). */
 #include "../core/internal.h"
 #include "facts/desc.h"
 
 #include <string.h>
 
+/* A branch as the sequence of its spine elements. The arrays are SHARED: what
+ * is left of a branch after its prefix is a window on the same arrays, so a
+ * split costs no copy and the tree is built once, at the end (K197). They are
+ * never written once published; a fold copies first (`anf_own`). `el[0]` is
+ * never an `A_CAT`: a cut that would leave one in front opens it
+ * (`anf_seq_part`), as re-reading the built spine would. */
+typedef struct {
+    Ast     **el;       /* the elements, left to right; an empty branch holds
+                         * one `A_EMPTY` */
+    unsigned *ph;       /* each class element's hash (anf_cls_hash) */
+    int       n;
+    Ast      *node;     /* the tree this sequence is, or NULL: not built */
+} AnfSeq;
+
 /* One branch of the list under rewrite. */
 typedef struct {
-    Ast        *node;   /* the branch as given; replaced only when `dirty` */
+    const AnfSeq *seq;  /* the branch as given; replaced only when `dirty` */
     const Ast **pos;    /* MERGEABLE: its `w` class nodes, left to right */
-    unsigned   *ph;     /* MERGEABLE: one hash per position (anf_cls_hash) */
+    unsigned   *ph;     /* MERGEABLE: one hash per position */
+    unsigned    sum;    /* MERGEABLE: `anf_mix` over every position */
     int         w;      /* MERGEABLE: its width in positions */
     bool        merge;  /* a fixed-position set sequence */
     bool        dirty;  /* a position was widened by a fold */
@@ -93,6 +120,12 @@ static bool anf_tick(AnfRun *r, long long n)
 {
     r->work += n;
     return r->work <= (long long)PCREC_MAX_ALTNF_WORK;
+}
+
+/* Has the call spent its bound? From then on no rule changes anything. */
+static bool anf_spent(const AnfRun *r)
+{
+    return r->work > (long long)PCREC_MAX_ALTNF_WORK;
 }
 
 /* A hash of class `a`'s interval list, the key unit of the grouping. */
@@ -227,48 +260,126 @@ static PdHead anf_head(const AnfRun *r, const Ast *a)
     return pcrec_ph_wall(0, false, 0, true);   /* unreachable under -Wswitch */
 }
 
-/* Fills `b` from branch `a`: a fixed-position set sequence (a class, or a
- * left-nested `A_CAT` spine whose every element is a class) is MERGEABLE and
- * gets its positions; anything else is kept whole and only ever passed over. */
-static void anf_describe(Ctx *cx, AnfBr *b, Ast *a)
+/* The adjacency head of branch `s`: `anf_head`'s `A_CAT` arm over the
+ * elements, which need no spine built for them. */
+static PdHead anf_seq_head(const AnfRun *r, const AnfSeq *s)
+{
+    if (s->n == 1) return anf_head(r, s->el[0]);
+    PdHead acc = pcrec_ph_unit();
+    for (int i = s->n - 1; i >= 0; i--)
+        acc = pcrec_ph_cat(r->cx, &r->pd, anf_head(r, s->el[i]), acc);
+    return acc;
+}
+
+/* Position `i`'s term in a branch's hash sum: class hash `h` bound to its
+ * place, so equal classes at other positions add another term. */
+static unsigned anf_mix(unsigned h, int i)
+{
+    h ^= (unsigned)i * 0x9e3779b9u;
+    h = (h ^ (h >> 16)) * 0x85ebca6bu;
+    h = (h ^ (h >> 13)) * 0xc2b2ae35u;
+    return h ^ (h >> 16);
+}
+
+/* ---- branches as element sequences ------------------------------------- */
+
+/* Fresh arrays for a sequence of `n` elements. */
+static AnfSeq anf_seq_new(Ctx *cx, int n)
+{
+    AnfSeq s = { .n = n };
+    s.el = pcrec_arena_alloc(&cx->arena, (size_t)n * sizeof *s.el);
+    s.ph = pcrec_arena_alloc(&cx->arena, (size_t)n * sizeof *s.ph);
+    return s;
+}
+
+/* The sequence of tree `a`. */
+static AnfSeq anf_seq_of(Ctx *cx, Ast *a)
+{
+    AnfSeq s = { .node = a };
+    s.n = pcrec_spine_flatten(cx, a, A_CAT, &s.el);
+    s.ph = pcrec_arena_alloc(&cx->arena, (size_t)s.n * sizeof *s.ph);
+    for (int i = 0; i < s.n; i++)
+        if (s.el[i]->k == A_CLASS) s.ph[i] = anf_cls_hash(s.el[i]);
+    return s;
+}
+
+/* `a`'s first `an` elements followed by `b`'s, in arrays of their own. */
+static AnfSeq anf_seq_join(Ctx *cx, const AnfSeq *a, int an, const AnfSeq *b)
+{
+    AnfSeq s = anf_seq_new(cx, an + b->n);
+    if (an) {
+        memcpy(s.el, a->el, (size_t)an * sizeof *s.el);
+        memcpy(s.ph, a->ph, (size_t)an * sizeof *s.ph);
+    }
+    if (b->n) {
+        memcpy(s.el + an, b->el, (size_t)b->n * sizeof *s.el);
+        memcpy(s.ph + an, b->ph, (size_t)b->n * sizeof *s.ph);
+    }
+    return s;
+}
+
+/* The `n` elements of `s` from `from` on: a window on `s`'s arrays, an EMPTY
+ * branch when `n` is 0. An `A_CAT` in front is opened, which copies. */
+static AnfSeq anf_seq_part(Ctx *cx, const AnfSeq *s, int from, int n)
+{
+    if (n == 0) return anf_seq_of(cx, pcrec_ast_node(cx, A_EMPTY));
+    AnfSeq v = { s->el + from, s->ph + from, n, n == 1 ? s->el[from] : NULL };
+    if (v.el[0]->k != A_CAT) return v;
+    AnfSeq in = anf_seq_of(cx, v.el[0]);
+    if (n == 1) return in;
+    v.el++;
+    v.ph++;
+    v.n--;
+    return anf_seq_join(cx, &in, in.n, &v);
+}
+
+/* The tree of `s`, built on the first ask. */
+static Ast *anf_seq_tree(Ctx *cx, AnfSeq *s)
+{
+    if (!s->node) s->node = pcrec_spine_build(cx, A_CAT, s->el, s->n);
+    return s->node;
+}
+
+/* ---- rule M ------------------------------------------------------------- */
+
+/* Fills `b` from branch `s`: a fixed-position set sequence (every element is a
+ * class) is MERGEABLE and gets its positions; anything else is kept whole and
+ * only ever passed over. */
+static void anf_describe(AnfBr *b, const AnfSeq *s)
 {
     memset(b, 0, sizeof *b);
-    b->node = a;
-    if (a->k == A_EMPTY) {          /* the empty sequence, width 0 (r7 SIM-5) */
+    b->seq = s;
+    if (s->n == 1 && s->el[0]->k == A_EMPTY) {   /* the empty sequence, width 0 (r7 SIM-5) */
         b->merge = true;
         return;
     }
-    int w = 0;
-    PCREC_SPINE_EACH(e, a, A_CAT) {
-        if (e->k != A_CLASS) return;
-        w++;
+    int w = s->n;
+    for (int i = 0; i < w; i++) {
+        if (s->el[i]->k != A_CLASS) return;
+        b->sum += anf_mix(s->ph[i], i);
     }
-    b->pos = pcrec_arena_alloc(&cx->arena, (size_t)w * sizeof *b->pos);
-    b->ph  = pcrec_arena_alloc(&cx->arena, (size_t)w * sizeof *b->ph);
-    int i = w;
-    PCREC_SPINE_EACH(e, a, A_CAT) {
-        b->pos[--i] = e;
-        b->ph[i] = anf_cls_hash(e);
-    }
+    b->pos = (const Ast **)s->el;
+    b->ph = s->ph;
     b->w = w;
     b->merge = true;
 }
 
-/* Is position `i` part of the grouping key that excludes position `p`? The
- * one statement of "equal everywhere but `p`", read by the hash and the
- * equality test alike. */
-static bool anf_in_key(int i, int p)
+/* Gives `b` position arrays of its own, before a fold writes them. */
+static void anf_own(Ctx *cx, AnfBr *b)
 {
-    return i != p;
+    if (b->dirty) return;
+    AnfSeq own = anf_seq_join(cx, b->seq, b->w, &(AnfSeq){ 0 });
+    b->pos = (const Ast **)own.el;
+    b->ph = own.ph;
+    b->dirty = true;
 }
 
-/* The all-but-`p` key hash of mergeable branch `b` (`p` = -1: every position). */
+/* The hash of the all-but-`p` key of mergeable branch `b` (`p` = -1: every
+ * position): the branch's sum less position `p`'s term, so a pass costs one
+ * step per branch and not its width. It only proposes; `anf_key_eq` decides. */
 static unsigned anf_key(const AnfBr *b, int p)
 {
-    unsigned h = (unsigned)b->w * 0x9e3779b9u;
-    for (int i = 0; i < b->w; i++)
-        if (anf_in_key(i, p)) h = (h ^ b->ph[i]) * 0x01000193u + (unsigned)i;
-    return h;
+    return p < 0 ? b->sum : b->sum - anf_mix(b->ph[p], p);
 }
 
 /* Are mergeable branches `a` and `b` (one width) equal at every position but
@@ -277,7 +388,7 @@ static bool anf_key_eq(const AnfBr *a, const AnfBr *b, int p)
 {
     if (a->w != b->w) return false;
     for (int i = 0; i < a->w; i++)
-        if (anf_in_key(i, p) && !anf_cls_eq(a->pos[i], b->pos[i])) return false;
+        if (i != p && !anf_cls_eq(a->pos[i], b->pos[i])) return false;
     return true;
 }
 
@@ -292,7 +403,7 @@ static bool anf_key_eq(const AnfBr *a, const AnfBr *b, int p)
 static bool anf_passes(AnfRun *r, AnfBr *m, const AnfBr *j)
 {
     if (!m->merge && !m->hd_set) {
-        m->hd = anf_head(r, m->node);
+        m->hd = anf_seq_head(r, m->seq);
         m->hd_set = true;
     }
     int mh = m->merge ? m->w : m->hd.h;
@@ -328,10 +439,13 @@ typedef struct {
     unsigned  mask;
 } AnfHeads;
 
-/* Empties `t` for its next pass. */
-static void anf_heads_clear(AnfHeads *t)
+/* Empties `t` for a pass over `n` branches (at most what it was made for). */
+static void anf_heads_clear(AnfHeads *t, int n)
 {
-    for (unsigned i = 0; i <= t->mask; i++) t->bucket[i] = -1;
+    unsigned sz = 16;
+    while (sz < 2u * (unsigned)n) sz <<= 1;
+    t->mask = sz - 1;
+    for (unsigned i = 0; i < sz; i++) t->bucket[i] = -1;
 }
 
 /* An empty head map for a list of `n` branches: ONE per merge, cleared per
@@ -339,13 +453,12 @@ static void anf_heads_clear(AnfHeads *t)
  * third of a wide alternation's memory (K154). */
 static void anf_heads_init(Ctx *cx, AnfHeads *t, int n)
 {
-    unsigned sz = 16;
-    while (sz < 2u * (unsigned)n) sz <<= 1;
-    t->mask = sz - 1;
+    size_t sz = 16;
+    while (sz < 2u * (size_t)n) sz <<= 1;
     t->bucket = pcrec_arena_alloc(&cx->arena, sz * sizeof *t->bucket);
     t->prev   = pcrec_arena_alloc(&cx->arena, (size_t)n * sizeof *t->prev);
     t->key    = pcrec_arena_alloc(&cx->arena, (size_t)n * sizeof *t->key);
-    anf_heads_clear(t);
+    anf_heads_clear(t, n);
 }
 
 /* Drops every mergeable branch identical to an earlier live mergeable one;
@@ -353,7 +466,7 @@ static void anf_heads_init(Ctx *cx, AnfHeads *t, int n)
 static int anf_drop_dups(AnfHeads *t, AnfBr *b, int n)
 {
     int drops = 0;
-    anf_heads_clear(t);
+    anf_heads_clear(t, n);
     for (int j = 0; j < n; j++) {
         if (b[j].dead || !b[j].merge) continue;
         unsigned k = anf_key(&b[j], -1);
@@ -369,33 +482,60 @@ static int anf_drop_dups(AnfHeads *t, AnfBr *b, int n)
     return drops;
 }
 
-/* One (width `w`, position `p`) pass of step M: each mergeable width-`w`
- * branch, in list order, folds into the EARLIEST head of its all-but-`p` group
- * it can reach (heads tried from the last backwards, stopping at the first
- * refusal: reach is monotone), or becomes a head. Returns the folds made. */
-static int anf_merge_pass(AnfRun *r, AnfHeads *t, AnfBr *b, int n, int w, int p,
-                          int *other)
+/* One merge's working state over the list `b[0..n)`. */
+typedef struct {
+    AnfBr   *b;
+    int      n;
+    AnfHeads t;
+    int     *other;     /* [n + 1]: how many live branches before each slot are
+                         * not mergeable of the width in hand */
+    int      counted;   /* the width `other` is filled for; 0 = none yet */
+    bool     late;      /* the third sweep or a later one: its reads are charged */
+} AnfMerge;
+
+/* `m->other` for width `w`, filled on the first ask: most passes find no two
+ * branches with one key and never read it. A fold of width `v` kills a branch
+ * of width `v` and asked for `v`'s counts first, so counts still held for `w`
+ * have seen no other width's fold and are current. */
+static const int *anf_others(AnfRun *r, AnfMerge *m, int w)
+{
+    if (m->counted == w) return m->other;
+    if (m->late) anf_tick(r, m->n);
+    for (int i = 0; i < m->n; i++)
+        m->other[i + 1] = m->other[i] + (!m->b[i].dead && !(m->b[i].merge && m->b[i].w == w));
+    m->counted = w;
+    return m->other;
+}
+
+/* One (width `w`, position `p`) pass of step M over the `nm` branches `mem`,
+ * the live mergeable ones of width `w` in list order: each folds into the
+ * EARLIEST head of its all-but-`p` group it can reach (heads tried from the
+ * last backwards, stopping at the first refusal: reach is monotone), or
+ * becomes a head. Returns the folds made. */
+static int anf_merge_pass(AnfRun *r, AnfMerge *m, const int *mem, int nm, int w, int p)
 {
     Ctx *cx = r->cx;
-    other[0] = 0;
-    for (int i = 0; i < n; i++)
-        other[i + 1] = other[i] + (!b[i].dead && !(b[i].merge && b[i].w == w));
-
-    anf_heads_clear(t);
+    AnfBr *b = m->b;
+    AnfHeads *t = &m->t;
+    anf_heads_clear(t, nm);
     int folds = 0;
-    for (int j = 0; j < n; j++) {
-        if (b[j].dead || !b[j].merge || b[j].w != w) continue;
+    for (int x = 0; x < nm; x++) {
+        int j = mem[x];
+        if (b[j].dead) continue;
         unsigned k = anf_key(&b[j], p);
         int *slot = &t->bucket[k & t->mask];
         int into = -1;
         for (int h = *slot; h >= 0; h = t->prev[h]) {
             if (t->key[h] != k || !anf_key_eq(&b[h], &b[j], p)) continue;
-            if (!anf_reach(r, b, other, h, j)) break;
+            if (!anf_reach(r, b, anf_others(r, m, w), h, j)) break;
             into = h;
         }
         if (into >= 0) {
+            anf_own(cx, &b[into]);
+            b[into].sum -= anf_mix(b[into].ph[p], p);
             b[into].pos[p] = anf_cls_fold(cx, b[into].pos[p], b[j].pos[p]);
-            b[into].dirty = true;
+            b[into].ph[p] = anf_cls_hash(b[into].pos[p]);
+            b[into].sum += anf_mix(b[into].ph[p], p);
             b[j].dead = true;
             folds++;
             continue;
@@ -404,60 +544,77 @@ static int anf_merge_pass(AnfRun *r, AnfHeads *t, AnfBr *b, int n, int w, int p,
         t->prev[j] = *slot;
         *slot = j;
     }
-    /* A fold widened a head at `p`; its hash there is re-read once, here. */
-    for (int i = 0; i < n; i++)
-        if (!b[i].dead && b[i].merge && b[i].w == w)
-            b[i].ph[p] = anf_cls_hash(b[i].pos[p]);
     return folds;
 }
 
 /* Step M to its fixpoint (§3.3): duplicates dropped, then every width
- * ascending and every position last first, swept until nothing folds. */
+ * ascending and every position last first, swept until nothing folds. A pass
+ * reads the branches of its own width only, one step each; a width with one
+ * live branch has nothing to fold and gets no pass. THE CHARGE (K198): the
+ * first sweep and the one that finds nothing left are owed by every list and
+ * read its text once each, as describing it did, so they are free; folds that
+ * keep enabling folds can ask for a sweep per fold, so from the third sweep on
+ * a pass is charged, as it starts, the branches it reads (and `anf_others` the
+ * list it counts). */
 static int anf_merge(AnfRun *r, AnfBr *b, int n)
 {
     Ctx *cx = r->cx;
-    int maxw = 0, folds = 0;
+    int maxw = 0;
     for (int i = 0; i < n; i++)
         if (b[i].merge && b[i].w > maxw) maxw = b[i].w;
-    int *other = pcrec_arena_alloc(&cx->arena, (size_t)(n + 1) * sizeof *other);
-    bool *has = pcrec_arena_alloc(&cx->arena, (size_t)(maxw + 1) * sizeof *has);
-    for (int i = 0; i < n; i++)
-        if (b[i].merge) has[b[i].w] = true;
+    AnfMerge m = { .b = b, .n = n };
+    m.other = pcrec_arena_alloc(&cx->arena, (size_t)(n + 1) * sizeof *m.other);
+    anf_heads_init(cx, &m.t, n);
+    int folds = anf_drop_dups(&m.t, b, n);
 
-    AnfHeads t;
-    anf_heads_init(cx, &t, n);
-    folds = anf_drop_dups(&t, b, n);
-    for (;;) {
+    /* `mem[at[w] .. at[w] + cnt[w])`: the live mergeable branches of width `w`. */
+    int *mem = pcrec_arena_alloc(&cx->arena, (size_t)n * sizeof *mem);
+    int *at  = pcrec_arena_alloc(&cx->arena, (size_t)(maxw + 2) * sizeof *at);
+    int *cnt = pcrec_arena_alloc(&cx->arena, (size_t)(maxw + 1) * sizeof *cnt);
+    for (int i = 0; i < n; i++)
+        if (b[i].merge && !b[i].dead) at[b[i].w + 1]++;
+    for (int w = 0; w <= maxw; w++) at[w + 1] += at[w];
+    for (int i = 0; i < n; i++)
+        if (b[i].merge && !b[i].dead) mem[at[b[i].w] + cnt[b[i].w]++] = i;
+
+    for (int sweep = 1;; sweep++) {
         int swept = 0;
+        m.late = sweep > 2;
         for (int w = 1; w <= maxw; w++) {
-            if (!has[w]) continue;
-            for (int p = w - 1; p >= 0; p--)
-                swept += anf_merge_pass(r, &t, b, n, w, p, other);
+            int *mw = mem + at[w], live = 0;
+            for (int x = 0; x < cnt[w]; x++)
+                if (!b[mw[x]].dead) mw[live++] = mw[x];
+            cnt[w] = live;
+            if (live < 2) continue;
+            for (int p = w - 1; p >= 0 && anf_tick(r, m.late ? live : 0); p--)
+                swept += anf_merge_pass(r, &m, mw, live, w, p);
         }
-        if (swept == 0) break;
         folds += swept;
+        if (swept == 0 || anf_spent(r)) break;
     }
     return folds;
 }
 
 /* Step M over the list `br[0..*n)`, compacted in place; returns the folds
  * (a dropped duplicate counts as one). */
-static int anf_merge_list(AnfRun *r, Ast **br, int *n)
+static int anf_merge_list(AnfRun *r, AnfSeq *br, int *n)
 {
     AnfBr *b = pcrec_arena_alloc(&r->cx->arena, (size_t)*n * sizeof *b);
-    for (int i = 0; i < *n; i++) anf_describe(r->cx, &b[i], br[i]);
+    AnfSeq *was = pcrec_arena_alloc(&r->cx->arena, (size_t)*n * sizeof *was);
+    memcpy(was, br, (size_t)*n * sizeof *was);
+    for (int i = 0; i < *n; i++) anf_describe(&b[i], &was[i]);
     int nf = anf_merge(r, b, *n);
     int out = 0;
     for (int i = 0; i < *n; i++)
         if (!b[i].dead)
             br[out++] = b[i].dirty
-                ? pcrec_spine_build(r->cx, A_CAT, (Ast *const *)b[i].pos, b[i].w)
-                : b[i].node;
+                ? (AnfSeq){ (Ast **)b[i].pos, b[i].ph, b[i].w, NULL }
+                : was[i];
     *n = out;
     return nf;
 }
 
-/* ---- rules P and S: spines as element arrays -------------------------- */
+/* ---- rules P and S ----------------------------------------------------- */
 
 /* Are nodes `a` and `b` IDENTICAL for suffix factoring (§3.2: the same node,
  * every capture index included)? Only kinds whose whole payload is compared
@@ -513,60 +670,53 @@ static bool anf_node_same(AnfRun *r, const Ast *a, const Ast *b)
     }
 }
 
-static int anf_list(AnfRun *r, Ast **br, int n);
+static int anf_list(AnfRun *r, AnfSeq *br, int n);
 
 /* The list `sub[0..m)` a rule just created, run through the procedure one
  * split deeper (past the depth bound it stays as it is), then spelled as
- * the element sequence it contributes to its branch: nothing for a lone
- * EMPTY, the spine of a lone branch, else one alternation. */
-static int anf_sublist(AnfRun *r, Ast **sub, int m, Ast ***elems)
+ * the element sequence it contributes to its branch: nothing (no elements)
+ * for a lone EMPTY, a lone branch's own, else one alternation. */
+static AnfSeq anf_sublist(AnfRun *r, AnfSeq *sub, int m)
 {
     if (r->depth < PCREC_MAX_ALTCLS_FACTOR_DEPTH) {
         r->depth++;
         m = anf_list(r, sub, m);
         r->depth--;
     }
-    if (m == 1 && sub[0]->k == A_EMPTY) { *elems = NULL; return 0; }
-    if (m == 1) return pcrec_spine_flatten(r->cx, sub[0], A_CAT, elems);
-    Ast **one = pcrec_arena_alloc(&r->cx->arena, sizeof *one);
-    one[0] = pcrec_spine_build(r->cx, A_ALT, sub, m);
-    *elems = one;
-    return 1;
+    if (m == 1 && sub[0].el[0]->k == A_EMPTY && sub[0].n == 1) return (AnfSeq){ 0 };
+    if (m == 1) return sub[0];
+    Ast **node = pcrec_arena_alloc(&r->cx->arena, (size_t)m * sizeof *node);
+    for (int i = 0; i < m; i++) node[i] = anf_seq_tree(r->cx, &sub[i]);
+    return anf_seq_of(r->cx, pcrec_spine_build(r->cx, A_ALT, node, m));
 }
 
 /* Rule P over `br[0..*n)`; true when it factored a run. */
-static bool anf_prefix(AnfRun *r, Ast **br, int *n)
+static bool anf_prefix(AnfRun *r, AnfSeq *br, int *n)
 {
     Ctx *cx = r->cx;
-    Ast ***el = pcrec_arena_alloc(&cx->arena, (size_t)*n * sizeof *el);
-    int *len = pcrec_arena_alloc(&cx->arena, (size_t)*n * sizeof *len);
-    for (int i = 0; i < *n; i++) len[i] = pcrec_spine_flatten(cx, br[i], A_CAT, &el[i]);
     int out = 0, i = 0;
     bool changed = false;
     while (i < *n) {
         int j = i + 1;
-        if (el[i][0]->k == A_CLASS)
-            while (j < *n && el[j][0]->k == A_CLASS && anf_tick(r, 1 + el[j][0]->u.cls.n) &&
-                   anf_cls_eq(el[i][0], el[j][0])) j++;
+        if (br[i].el[0]->k == A_CLASS)
+            while (j < *n && br[j].el[0]->k == A_CLASS && anf_tick(r, 1 + br[j].el[0]->u.cls.n) &&
+                   anf_cls_eq(br[i].el[0], br[j].el[0])) j++;
         if (j - i < 2) { br[out++] = br[i++]; continue; }
         int k = 1;
         for (;;) {
             bool all = true;
             for (int x = i; x < j && all; x++)
-                all = len[x] > k && el[x][k]->k == A_CLASS && len[i] > k &&
-                      el[i][k]->k == A_CLASS && anf_tick(r, 1 + el[x][k]->u.cls.n) &&
-                      anf_cls_eq(el[i][k], el[x][k]);
+                all = br[x].n > k && br[x].el[k]->k == A_CLASS && br[i].n > k &&
+                      br[i].el[k]->k == A_CLASS && anf_tick(r, 1 + br[x].el[k]->u.cls.n) &&
+                      anf_cls_eq(br[i].el[k], br[x].el[k]);
             if (!all) break;
             k++;
         }
-        Ast **rest = pcrec_arena_alloc(&cx->arena, (size_t)(j - i) * sizeof *rest);
-        for (int x = i; x < j; x++) rest[x - i] = pcrec_spine_build(cx, A_CAT, el[x] + k, len[x] - k);
-        Ast **tail;
-        int nt = anf_sublist(r, rest, j - i, &tail);
-        Ast **nb = pcrec_arena_alloc(&cx->arena, (size_t)(k + nt) * sizeof *nb);
-        memcpy(nb, el[i], (size_t)k * sizeof *nb);
-        if (nt) memcpy(nb + k, tail, (size_t)nt * sizeof *nb);
-        br[out++] = pcrec_spine_build(cx, A_CAT, nb, k + nt);
+        AnfSeq *rest = pcrec_arena_alloc(&cx->arena, (size_t)(j - i) * sizeof *rest);
+        for (int x = i; x < j; x++) rest[x - i] = anf_seq_part(cx, &br[x], k, br[x].n - k);
+        AnfSeq tail = anf_sublist(r, rest, j - i);
+        br[out++] = tail.n ? anf_seq_join(cx, &br[i], k, &tail)
+                           : anf_seq_part(cx, &br[i], 0, k);
         if (r->st) r->st->factored++;
         changed = true;
         i = j;
@@ -576,36 +726,30 @@ static bool anf_prefix(AnfRun *r, Ast **br, int *n)
 }
 
 /* Rule S over `br[0..*n)`, P's mirror; true when it factored a run. */
-static bool anf_suffix(AnfRun *r, Ast **br, int *n)
+static bool anf_suffix(AnfRun *r, AnfSeq *br, int *n)
 {
     Ctx *cx = r->cx;
-    Ast ***el = pcrec_arena_alloc(&cx->arena, (size_t)*n * sizeof *el);
-    int *len = pcrec_arena_alloc(&cx->arena, (size_t)*n * sizeof *len);
-    for (int i = 0; i < *n; i++) len[i] = pcrec_spine_flatten(cx, br[i], A_CAT, &el[i]);
     int out = 0, i = 0;
     bool changed = false;
     while (i < *n) {
-        int j = i + 1;
-        if (el[i][len[i] - 1]->k != A_EMPTY)
-            while (j < *n && anf_node_same(r, el[i][len[i] - 1], el[j][len[j] - 1])) j++;
+        int j = i + 1, len = br[i].n;
+        if (br[i].el[len - 1]->k != A_EMPTY)
+            while (j < *n && anf_node_same(r, br[i].el[len - 1], br[j].el[br[j].n - 1])) j++;
         if (j - i < 2) { br[out++] = br[i++]; continue; }
         int s = 1;
         for (;;) {
-            bool all = len[i] > s;
+            bool all = len > s;
             for (int x = i + 1; x < j && all; x++)
-                all = len[x] > s &&
-                      anf_node_same(r, el[i][len[i] - 1 - s], el[x][len[x] - 1 - s]);
+                all = br[x].n > s &&
+                      anf_node_same(r, br[i].el[len - 1 - s], br[x].el[br[x].n - 1 - s]);
             if (!all) break;
             s++;
         }
-        Ast **head = pcrec_arena_alloc(&cx->arena, (size_t)(j - i) * sizeof *head);
-        for (int x = i; x < j; x++) head[x - i] = pcrec_spine_build(cx, A_CAT, el[x], len[x] - s);
-        Ast **lead;
-        int nl = anf_sublist(r, head, j - i, &lead);
-        Ast **nb = pcrec_arena_alloc(&cx->arena, (size_t)(nl + s) * sizeof *nb);
-        if (nl) memcpy(nb, lead, (size_t)nl * sizeof *nb);
-        memcpy(nb + nl, el[i] + len[i] - s, (size_t)s * sizeof *nb);
-        br[out++] = pcrec_spine_build(cx, A_CAT, nb, nl + s);
+        AnfSeq *head = pcrec_arena_alloc(&cx->arena, (size_t)(j - i) * sizeof *head);
+        for (int x = i; x < j; x++) head[x - i] = anf_seq_part(cx, &br[x], 0, br[x].n - s);
+        AnfSeq lead = anf_sublist(r, head, j - i);
+        AnfSeq same = anf_seq_part(cx, &br[i], len - s, s);
+        br[out++] = lead.n ? anf_seq_join(cx, &lead, lead.n, &same) : same;
         if (r->st) r->st->factored++;
         changed = true;
         i = j;
@@ -617,7 +761,7 @@ static bool anf_suffix(AnfRun *r, Ast **br, int *n)
 /* THE PROCEDURE (§3.3) over the list `br[0..n)`, in place; returns the new
  * count. Rounds of M, P, S until a round's P and S change nothing; a list in
  * which M folded at least once is counted once (`merge_lists`). */
-static int anf_list(AnfRun *r, Ast **br, int n)
+static int anf_list(AnfRun *r, AnfSeq *br, int n)
 {
     bool merged = false;
     for (;;) {
@@ -637,5 +781,10 @@ int pcrec_altnf(Ctx *cx, Ast **br, int n, PcrecAnfRules rules, PcrecAnfStats *st
      * bytes: limits.def states this second reader and its unit (review r5
      * altcode SLOT-6). */
     AnfRun r = { cx, rules, { &anf_pd_cls, 0, PCREC_MAX_REQ_RUN_SCAN }, 0, 0, st };
-    return anf_list(&r, br, n);
+    if (n < 2) return n;
+    AnfSeq *seq = pcrec_arena_alloc(&cx->arena, (size_t)n * sizeof *seq);
+    for (int i = 0; i < n; i++) seq[i] = anf_seq_of(cx, br[i]);
+    n = anf_list(&r, seq, n);
+    for (int i = 0; i < n; i++) br[i] = anf_seq_tree(cx, &seq[i]);
+    return n;
 }

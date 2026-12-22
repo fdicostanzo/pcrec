@@ -51,6 +51,8 @@
 #        K7_CPU   CPU budget per compile, Section 1's own bound (default 10)
 #        MINFAST_CPU  CPU budget per compile of Section 1d's minimization
 #                  witnesses (default 1)
+#        ALTNF_CPU  CPU budget per compile of Section 1f's alternation
+#                  witnesses (default 4)
 #        LOAD_GUARD_RATIO  [TT-10] 1-min-load/nproc threshold above which a
 #                  123/124 kill is reported INCONCLUSIVE instead of FAIL
 #                  (default 2.0; tests/lib/load_guard.sh has the measurement)
@@ -1317,6 +1319,95 @@ vlbgrow_case lb 32000
 vlbgrow_case lb 64000
 vlbgrow_case cg 6000
 vlbgrow_case cg 12000
+
+echo
+
+# ---------------------------------------------------------------------------
+# Section 1f — K197, K198: THE ALTERNATION OWNER'S OWN COST (src/opt/altnf.c;
+# review r274 GROWTH-2 and GROWTH-3, lane altbound 2026-12-22).
+#
+#   stair   `a`*i `xy` `b`*(600-i-2), i = 0..598 (359,998 bytes): prefix
+#           factoring goes one letter deeper per level. Measured on the dev box:
+#           2,506 MB and 27 s when every level built each branch's rest as a
+#           tree, 216 MB and 0.4 s with the rests as windows on one array.
+#   mstair  its mirror behind alternating first letters, which only the SUFFIX
+#           rule splits: 2,677 MB and 27 s, then 216 MB and 0.4 s.
+#   widths  30,000 four-letter words beside 700 longer branches of 700 widths:
+#           a merge pass per width and position that read the whole list took
+#           8.6 s or more; a pass that reads its own width only, 0.2 s.
+#   cascade N rectangles `[a-b][c-d]`, each folding only after the one before
+#           it did: a sweep per two folds. The passes are inside
+#           PCREC_MAX_ALTNF_WORK, so 1,400 fold into one branch and 1,500 are
+#           left partly folded. The listing's own branch count is read, so this
+#           arm is counted and not timed.
+#
+# The first three must still be REFUSED BY THE VM'S NODE LIMIT: they stop right
+# after the pass under test, and a witness another limit answers first no longer
+# reaches it ([MECH-REACH]).
+# ---------------------------------------------------------------------------
+ALTNF_CPU="${ALTNF_CPU:-4}"
+echo "== [K197]/[K198] THE ALTERNATION OWNER'S COST (CPU budget ${ALTNF_CPU}s, memory $K7_MEM per compile) =="
+altnf_pat() {   # $1 kind, $2 N: the witness as a .rxt source on stdout
+    python3 -I - "$1" "$2" <<'PY'
+import sys
+kind, n = sys.argv[1], int(sys.argv[2])
+az = "abcdefghijklmnopqrstuvwxyz"
+if kind == "stair":
+    b = ["a" * i + "xy" + "b" * (n - i - 2) for i in range(n - 1)]
+elif kind == "mstair":
+    b = ["cd"[i % 2] + "b" * (n - i - 2) + "xy" + "a" * i for i in range(n - 1)]
+elif kind == "widths":
+    b = [az[i % 26] + az[i // 26 % 26] + az[i // 676 % 26] + az[i // 17576 % 26] for i in range(n)]
+    b += ["yz"[j % 2] * (5 + j) for j in range(700)]
+else:
+    r = lambda lo, hi: "[%c-%c]" % (0x20000 + lo, 0x20000 + hi) if hi > lo else chr(0x20000 + lo)
+    b, x, y = [r(0, 0) * 2], 1, 1
+    for i in range(n - 1):
+        if i % 2 == 0: b.append(r(x, x) + r(0, y - 1)); x += 1
+        else: b.append(r(0, x - 1) + r(y, y)); y += 1
+sys.stdout.buffer.write(("|".join(b) if kind == "cascade" else "pattern " + "|".join(b) + "\n").encode())
+PY
+}
+altnf_cost() {   # $1 kind, $2 N, $3 what a red means
+    local f="$WORKDIR/altnf.$1.$2" log rc
+    altnf_pat "$1" "$2" > "$f.rxt"
+    log="$("$ROOT_DIR/scripts/watchdog" -l "altnf $1 $2" -s "$K7_SECS" -c "$ALTNF_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" --engine=vm -p rx -o "$f.c" "$f.rxt" 2>&1)"   # [K37]: the wrapper IS the bound, on ONE line with the binary
+    rc=$?
+    [ "$rc" -eq 1 ] && case "$log" in *"pattern too large (VM exceeds "*" emitted nodes)"*) rc=0 ;; esac
+    case $rc in
+        0)   ok "[ALTNF] $1 $2 is refused by the VM's node limit within ${ALTNF_CPU}s of CPU and $K7_MEM" ;;
+        123) if load_guard_tripped; then
+                 inc "[ALTNF] $1 $2 EXCEEDED ${ALTNF_CPU}s of CPU, but the box is too contended for that to mean anything (ratio $(load_guard_ratio) > $LOAD_GUARD_RATIO) — solo re-run owed"
+             else
+                 bad "[ALTNF] $1 $2 EXCEEDED ${ALTNF_CPU}s of CPU — $3"
+             fi ;;
+        124) if load_guard_tripped; then
+                 inc "[ALTNF] $1 $2 EXCEEDED ${K7_SECS}s of wall time, but the box is too contended for that to mean anything (ratio $(load_guard_ratio) > $LOAD_GUARD_RATIO) — solo re-run owed"
+             else
+                 bad "[ALTNF] $1 $2 EXCEEDED ${K7_SECS}s of wall time (stuck, not working)"
+             fi ;;
+        122) bad "[ALTNF] $1 $2 EXCEEDED $K7_MEM of memory — $3" ;;
+        *)   bad "[ALTNF] $1 $2 is no longer refused by the VM's node limit (rc $rc): $(printf '%s' "$log" | head -1 | cut -c1-300)" ;;
+    esac
+}
+altnf_left() {   # $1 N: the branches the merge left of an N-rectangle cascade (0 = one class pair, no alternation), or "?"
+    local out rc
+    out="$("$ROOT_DIR/scripts/watchdog" -l "altnf cascade $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 --engine=vm -p rx --emit-ir --pattern "$(altnf_pat cascade "$1")" 2>/dev/null)"   # [K37]
+    rc=$?
+    [ "$rc" -eq 0 ] || { echo "?"; return; }
+    printf '%s\n' "$out" | LC_ALL=C sed -n 's/.*alternation entry (\([0-9]*\) branches).*/\1/p' | head -1 | grep . || echo 0
+}
+altnf_cost stair 600 "each level of the factoring builds or hashes every branch again (K197)"
+altnf_cost mstair 600 "each level of the suffix rule builds or hashes every branch again (K197)"
+altnf_cost widths 30000 "a merge pass reads branches of other widths (K198)"
+left="$(altnf_left 1400)"
+if [ "$left" = 0 ]; then ok "[ALTNF] a cascade of 1400 folds into one branch, inside the work limit"
+else bad "[ALTNF] a cascade of 1400 leaves '$left' branches, expected none: the merge gave up earlier than PCREC_MAX_ALTNF_WORK says, or did not compile"; fi
+left="$(altnf_left 1500)"
+case "$left" in
+    '?'|0|1) bad "[ALTNF] a cascade of 1500 leaves '$left' branches, expected several: the merge's passes are not charged to PCREC_MAX_ALTNF_WORK (K198)" ;;
+    *)       ok "[ALTNF] a cascade of 1500 stops at the work limit with $left branches left" ;;
+esac
 
 echo
 

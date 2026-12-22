@@ -17,7 +17,7 @@ SAB_REACH_EXPECT='ALTCLS_FACTORED 3'
 SAB_REACH_POP='tests/altcls/altnf_rules.rxt|^pattern \(\?:a\|ab\)c|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (el[i][0]->k == A_CLASS)
-            while (j < *n && el[j][0]->k == A_CLASS && anf_tick(r, 1 + el[j][0]->u.cls.n) &&
-                   anf_cls_eq(el[i][0], el[j][0])) j++;'
-SAB_AFTER='        while (j < *n && anf_node_same(r, el[i][0], el[j][0])) j++;   /* SABOTAGE S1889 */'
+SAB_BEFORE='        if (br[i].el[0]->k == A_CLASS)
+            while (j < *n && br[j].el[0]->k == A_CLASS && anf_tick(r, 1 + br[j].el[0]->u.cls.n) &&
+                   anf_cls_eq(br[i].el[0], br[j].el[0])) j++;'
+SAB_AFTER='        while (j < *n && anf_node_same(r, br[i].el[0], br[j].el[0])) j++;   /* SABOTAGE S1889 */'

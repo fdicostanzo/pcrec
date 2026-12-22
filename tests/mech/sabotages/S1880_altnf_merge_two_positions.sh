@@ -21,5 +21,23 @@ SAB_REACH_EXPECT='alternation entry (2 branches)'
 SAB_REACH_POP='tests/utf8/altnf_lowering.rxt|^pattern \(\?i\)β|2'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return i != p;'
-SAB_AFTER='    return i != p && i + 1 != p;   /* SABOTAGE S1880: two positions left out of the key */'
+SAB_BEFORE='    return p < 0 ? b->sum : b->sum - anf_mix(b->ph[p], p);
+}
+
+/* Are mergeable branches `a` and `b` (one width) equal at every position but
+ * `p` (`p` = -1: at every position)? */
+static bool anf_key_eq(const AnfBr *a, const AnfBr *b, int p)
+{
+    if (a->w != b->w) return false;
+    for (int i = 0; i < a->w; i++)
+        if (i != p && '
+SAB_AFTER='    return p < 0 ? b->sum : b->sum - anf_mix(b->ph[p], p) - (p > 0 ? anf_mix(b->ph[p - 1], p - 1) : 0);   /* SABOTAGE S1880: two positions left out of the key */
+}
+
+/* Are mergeable branches `a` and `b` (one width) equal at every position but
+ * `p` (`p` = -1: at every position)? */
+static bool anf_key_eq(const AnfBr *a, const AnfBr *b, int p)
+{
+    if (a->w != b->w) return false;
+    for (int i = 0; i < a->w; i++)
+        if (i != p && i + 1 != p && '
