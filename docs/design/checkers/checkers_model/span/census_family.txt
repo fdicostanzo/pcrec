@@ -1,5 +1,5 @@
 # The frozen size population of span_row.md's census ("The fail-fast census"). Group `three` frozen 2026-12-21 by lane u7rev, group `many` by lane
-# u7rev2 the same day (r270 G10). NOT RUN: only `cells.py check` (parse, no counts). Known before the run: JSONL 4 (out/rev2/stacks.txt).
+# u7rev2 the same day (r270 G10). Run 2026-12-21: out/rev3/census.txt. Known before the run: JSONL 4 (out/rev2/stacks.txt).
 # TAB-separated: group, encoding, left operand, then the filters ([~]PATTERN); JSONL rows give a number of field filters. Mode: SEARCHED.
 # `three`: 20 ordinary programs of three filters. `many`: 13 of four to six (ten written here, JSONL 4, 5, 6). `report`: no verdict.
 three	byte	\d+	[1-9]\d{0,3}	~\d*0	~19\d\d

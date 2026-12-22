@@ -3,7 +3,8 @@ Grown from r266's CENSUS critic's r266/cells.py (its parser and class partition)
 minimized counts, every mandatory machine against each limit, refusal by the anchor rule, calibration against pcrec's build trace.
    python3 cells.py [-u] 'HOST' '[~]OPERAND'...      one program (-u: UTF-8)
    python3 cells.py stacks [JOBS]                    the committed filter stacks (out/rev1/stacks.txt)
-   python3 cells.py census|check FILE                census_family.txt: the frozen census's size half | parse it only, no counts
+   python3 cells.py census|check FILE                census_family.txt: the frozen census's size half and its tally | parse it only, no counts
+   python3 cells.py tally FILE                       the tally of a saved `census` output (out/rev3/census.txt)
    python3 cells.py programs FILE                    census_programs.tsv: the frozen reach list, its tally and its printed answers
    python3 cells.py calib PCREC                      plain patterns: model vs `PCREC_DFA_BUILD_TRACE=1 PCREC`; red on a difference
 Not `\p{..}`: the owner set `\p{L}+` aside as sizing evidence (D213). Counts are the MODEL's; pcrec builds no `&` yet."""
@@ -162,6 +163,11 @@ def family(path):
         n = '%s: %s & %s' % (g, h, ' & '.join(o))
         yield (n, r'[^\n]+', JS[:int(o[0])], False) if h == 'JSONL' else (n, h, o, e == 'utf8')
 def one(t): return line(t[0], run(*t[1:]))
+def tally(lines):
+    """One line per group. `REFUSED:` marks a program over the limits; `ok, over 16384` fits."""
+    for g in ('three', 'many', 'report'):
+        G = [l for l in lines if l.startswith(g + ': ')]
+        print('tally: %-7s %2d of %2d over' % (g, sum('REFUSED:' in l for l in G), len(G)))
 CALIB = [('a.{8}', 0), ('(?:a|b)*a(?:a|b){6}', 0), ('[^,]+', 1), ('\\d+x', 0), ('.*é.*', 1), ('[a-z]{3,20}@[a-z]+\\.com', 0), ('(?:ab|a)+b?', 0), ('a.{12}', 0)]
 if __name__ == '__main__':
     a = sys.argv[1:]
@@ -173,7 +179,10 @@ if __name__ == '__main__':
     elif a[0] in ('stacks', 'census'):
         T = STACKS if a[0] == 'stacks' else list(family(a.pop(1)))
         with mp.Pool(int(a[1]) if len(a) > 1 else 3) as pool:
-            for l in pool.imap(one, T): print(l, flush=True)
+            out = []
+            for l in pool.imap(one, T): print(l, flush=True); out.append(l)
+        if a[0] == 'census': tally(out)
+    elif a[0] == 'tally': tally(list(open(a[1], encoding='utf-8')))
     elif a[0] == 'calib':
         bad = 0
         for p, u in CALIB:
