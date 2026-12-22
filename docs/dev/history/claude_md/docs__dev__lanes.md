@@ -4827,3 +4827,4 @@ never edited afterwards.
 - `quadwalk_report.md` — [COVER-WALK-QUAD]/[KSET-QUAD]: the cover walk and the byte-width walk expand each state once; `pcrec_scc` shared.
 - `quadwalkfix_report.md` — review r282's fixes to the two compile walks and the landing (rows S4825, S4826; [WIDTH-PATH-BOUND] closed).
 - `ledgerbuild_report.md` — K196: one compile run, every VM attempt stopped at the size limits, the VM-node limit a size refusal; rows S4907 to S4913.
+- `ledgerfix_report.md` — K196 landing fixes (review r294): capacities clamped, no useless ladder after a node stop, `--size-cap=refuse` past the node limit, a declined island analysis gives its memory back (K208); rows S4957 to S4966, S701.
