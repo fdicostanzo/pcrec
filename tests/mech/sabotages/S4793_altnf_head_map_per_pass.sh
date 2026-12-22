@@ -15,5 +15,5 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    anf_heads_clear(t, nm);
     int folds = 0;'
-SAB_AFTER='    anf_heads_init(cx, t, nm);   /* SABOTAGE S4793 */
+SAB_AFTER='    anf_heads_init(cx, t, m->n);   /* SABOTAGE S4793 */
     int folds = 0;'

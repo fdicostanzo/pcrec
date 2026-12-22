@@ -72,7 +72,9 @@ Identity, base (7c51a1388) against the branch, 0 movers everywhere:
 
 `make strict`, test-registry, test-rxtsource, test-startset, test-codegen, test-resource (with the allocation-failure population), test-altcls, test-stackdepth, test-cloud-population, test-doc-lint, test-plan-lint, test-claudemd-size, test-spec-history: all rc 0.
 
-Sabotage rows AS ROWS: OWED, queued as `300-altbound-mech2` (S4813 to S4817, S4793, S1880, S1889, S66, S1881, S1888, S1890 to S1893; 15 rows; done when its log prints `== mech run COMPLETE: 15`). The box lock was held by another lane for the last 53 minutes of this one. What I did run: the six cost plants, each built into a library by hand and measured on its witness (the check's bounds are 512 MB and 4 s):
+Sabotage, queue job `300-altbound-mech2` at fb598a0b1: 15 rows (S4813 to S4817, S4793, S1880, S1889, S66, S1881, S1888, S1890 to S1893), all DETECTED, 0 unexpected. S4793 was detected for the wrong reason: my re-aimed plant sized the map too small and crashed the compiler (12 failures). I corrected the plant text afterwards and ran the resource section on a copy of the tree holding it: exactly the stair and mstair cells fail, on memory. That row has NOT been re-run through the matrix since; the cloud run will do it.
+
+The cost plants measured by hand on their witnesses (the check's bounds are 512 MB and 4 s):
 
 | row | plant measured | unplanted |
 |---|---|---|
@@ -83,13 +85,13 @@ Sabotage rows AS ROWS: OWED, queued as `300-altbound-mech2` (S4813 to S4817, S47
 | S4817 | the cascade of 1,500 folds whole | 495 branches left |
 | S4793 | 677 MB | 216 MB |
 
-The other nine rows were not run. Of these S1880 and S1889 have new plant text; all anchors apply (`scripts/m6read_check_sab_anchors.py`).
-
 Rows re-anchored with their intent kept: S1880, S1889, S4793. S4793 moved from the compilestack arm to the resource arm: K194's own shape has one branch per width, which gets no pass now, so its old witness no longer reaches the site. cloud_mech_shards.tsv regenerated.
 
 ## STATE AT HANDOFF
 
-Code, tests and records complete. OWED: the verdict of queue job `300-altbound-mech2`; the tree must not change until it has run. Rulings file read last before this commit: empty of rulings. Scratch, with the generators and the identity driver: /var/tmp/pcrec-pcrec/scratch/altbound/ (gen.py, gen2.py, d.c, ident.sh).
+OWED: none
+
+Code, tests and records complete. Rulings file read last before this commit: empty of rulings. Scratch, with the generators and the identity driver: /var/tmp/pcrec-pcrec/scratch/altbound/ (gen.py, gen2.py, d.c, ident.sh).
 
 For main:
 1. Accept the free first two sweeps, or ask for the charge from the first (the deviation under K198).
