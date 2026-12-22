@@ -1,0 +1,146 @@
+# tests/assertions/step_memo.rxt -- K193 (lane subsetwide, 2026-12-22): two
+# transitions of a DFA build that carry the SAME threads but different
+# context must not share a state. The subset construction closes each distinct
+# pre-set once (src/ir/dfa.c step_target); each block below reaches one
+# pre-set over two bytes that differ only in what its memo key must hold: the
+# consumed byte's context (`\b`, `(?m)^`), what a lookbehind has read, what a
+# lookahead still owes. The alternation of 40 words after it makes the machine
+# wide, so the memo is past its first block and most transitions are answered
+# from it.
+#
+# Generated: python3 tests/lib/p2gen.py tests/assertions/step_memo.gen.py
+# EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
+# p2probe).
+
+# The word-boundary atom: `a` and `-` reach the same threads.
+pattern [a\-]\b[x\-]|kah00|kbi01|kcj02|kdk03|kel04|kfm05|kgn06|kao07|kbp08|kcq09|kdr10|keh11|kfi12|kgj13|kak14|kbl15|kcm16|kdn17|keo18|kfp19|kgq20|kar21|kbh22|kci23|kdj24|kek25|kfl26|kgm27|kan28|kbo29|kcp30|kdq31|ker32|kfh33|kgi34|kaj35|kbk36|kcl37|kdm38|ken39
+features assertions
+m "a-" 0 2
+n "--"
+n "ax"
+m "-x" 0 2
+n "a"
+n "-"
+m "xa-" 1 3
+n "x--"
+n "-ax"
+m "a-x" 0 2
+m "-a-" 1 3
+m "kah00" 0 5
+m "-kah00" 1 6
+ns 1 "a-"
+ns 1 "ax"
+ns 1 "-x"
+
+# Its complement.
+pattern [a\-]\B[x\-]|kah00|kbi01|kcj02|kdk03|kel04|kfm05|kgn06|kao07|kbp08|kcq09|kdr10|keh11|kfi12|kgj13|kak14|kbl15|kcm16|kdn17|keo18|kfp19|kgq20|kar21|kbh22|kci23|kdj24|kek25|kfl26|kgm27|kan28|kbo29|kcp30|kdq31|ker32|kfh33|kgi34|kaj35|kbk36|kcl37|kdm38|ken39
+features assertions
+n "a-"
+m "--" 0 2
+m "ax" 0 2
+n "-x"
+n "a"
+n "-"
+n "xa-"
+m "x--" 1 3
+m "-ax" 1 3
+n "a-x"
+n "-a-"
+m "kah00" 0 5
+m "-kah00" 1 6
+ns 1 "a-"
+ns 1 "ax"
+ns 1 "-x"
+
+# The newline atom: `a` and a newline reach the same threads.
+# pcre2-only
+pattern [a\n](?m:^)x|kah00|kbi01|kcj02|kdk03|kel04|kfm05|kgn06|kao07|kbp08|kcq09|kdr10|keh11|kfi12|kgj13|kak14|kbl15|kcm16|kdn17|keo18|kfp19|kgq20|kar21|kbh22|kci23|kdj24|kek25|kfl26|kgm27|kan28|kbo29|kcp30|kdq31|ker32|kfh33|kgi34|kaj35|kbk36|kcl37|kdm38|ken39
+features assertions,modifiers
+m "\x0ax" 0 2
+n "ax"
+n "x"
+m "a\x0ax" 1 3
+m "\x0a\x0ax" 1 3
+n "aax"
+m "kah00" 0 5
+ns 1 "\x0ax"
+ns 1 "ax"
+
+# The `$` view of a wide machine (a build that closes no `$` view on a
+# machine that has one reads `$` as never true before a final newline).
+# pcre2-only
+pattern (?:a|kah00|kbi01|kcj02|kdk03|kel04|kfm05|kgn06|kao07|kbp08|kcq09|kdr10|keh11|kfi12|kgj13|kak14|kbl15|kcm16|kdn17|keo18|kfp19|kgq20|kar21|kbh22|kci23|kdj24|kek25|kfl26|kgm27|kan28|kbo29|kcp30|kdq31|ker32|kfh33|kgi34|kaj35|kbk36|kcl37|kdm38|ken39)$
+features assertions
+m "a" 0 1
+m "a\x0a" 0 1
+n "ab"
+m "kah00" 0 5
+m "kah00\x0a" 0 5
+n "kah00\x0a\x0a"
+m "xa\x0a" 1 2
+ms 1 "xa" 1 2
+
+# What a lookbehind has read: `a`, `b` and `c` reach the same threads.
+pattern [a-c]{2}(?<=ab)x|kah00|kbi01|kcj02|kdk03|kel04|kfm05|kgn06|kao07|kbp08|kcq09|kdr10|keh11|kfi12|kgj13|kak14|kbl15|kcm16|kdn17|keo18|kfp19|kgq20|kar21|kbh22|kci23|kdj24|kek25|kfl26|kgm27|kan28|kbo29|kcp30|kdq31|ker32|kfh33|kgi34|kaj35|kbk36|kcl37|kdm38|ken39
+features lookaround
+m "abx" 0 3
+n "cbx"
+m "aabx" 1 4
+n "acbx"
+m "cabx" 1 4
+n "bx"
+n "abab"
+m "ababx" 2 5
+m "cbabx" 2 5
+m "kah00" 0 5
+ns 1 "abx"
+ms 1 "cabx" 1 4
+
+# The negative form, two bytes back.
+pattern [ac]b(?<!ab)x|kah00|kbi01|kcj02|kdk03|kel04|kfm05|kgn06|kao07|kbp08|kcq09|kdr10|keh11|kfi12|kgj13|kak14|kbl15|kcm16|kdn17|keo18|kfp19|kgq20|kar21|kbh22|kci23|kdj24|kek25|kfl26|kgm27|kan28|kbo29|kcp30|kdq31|ker32|kfh33|kgi34|kaj35|kbk36|kcl37|kdm38|ken39
+features lookaround
+n "abx"
+m "cbx" 0 3
+n "aabx"
+m "acbx" 1 4
+n "cabx"
+n "bx"
+n "abab"
+n "ababx"
+n "cbabx"
+m "kah00" 0 5
+ns 1 "abx"
+ns 1 "cabx"
+
+# What a lookahead still owes: `x` owes one, `y` does not.
+pattern (?:x(?=ab)|y)a[bc]|kah00|kbi01|kcj02|kdk03|kel04|kfm05|kgn06|kao07|kbp08|kcq09|kdr10|keh11|kfi12|kgj13|kak14|kbl15|kcm16|kdn17|keo18|kfp19|kgq20|kar21|kbh22|kci23|kdj24|kek25|kfl26|kgm27|kan28|kbo29|kcp30|kdq31|ker32|kfh33|kgi34|kaj35|kbk36|kcl37|kdm38|ken39
+features lookaround
+m "xab" 0 3
+n "xac"
+n "xcb"
+m "yab" 0 3
+m "yac" 0 3
+n "ycb"
+m "xyab" 1 4
+m "yxab" 1 4
+n "xa"
+n "ya"
+m "kah00" 0 5
+ms 1 "xyac" 1 4
+
+# The negative form.
+pattern (?:x(?!ab)|y)a[bc]|kah00|kbi01|kcj02|kdk03|kel04|kfm05|kgn06|kao07|kbp08|kcq09|kdr10|keh11|kfi12|kgj13|kak14|kbl15|kcm16|kdn17|keo18|kfp19|kgq20|kar21|kbh22|kci23|kdj24|kek25|kfl26|kgm27|kan28|kbo29|kcp30|kdq31|ker32|kfh33|kgi34|kaj35|kbk36|kcl37|kdm38|ken39
+features lookaround
+n "xab"
+m "xac" 0 3
+n "xcb"
+m "yab" 0 3
+m "yac" 0 3
+n "ycb"
+m "xyab" 1 4
+n "yxab"
+n "xa"
+n "ya"
+m "kah00" 0 5
+ms 1 "xyac" 1 4
+

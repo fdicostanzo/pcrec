@@ -561,6 +561,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: pcrec half per D211 = the STAY set once per eligible state, the kit's per-state skip-or-step verdict via `mf_ask` (192 rule to the kit; `pick_skip_states` keeps eligibility, order, the 4 cap), RM-5 before the delegation; fail-fast census of run lengths per consumer (= [FLIP-LOSSES] C-E1)
   refs: R-54, R-53 (composed, k=1); [FLIP-LOSSES] (E) first consumer; instances [OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN]; lossread_report.md C4; D146/D157/D186/D210
   ruling: owner 2026-12-15 `flip-recovery-bar` applies: a losing regime is discussed with the owner before the condition narrows
+- [SUBSET-WIDE] STATE:started — subset construction make_state grows n^1.7 on wide literal alternations
+  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+  status (2026-12-22): BUILT on lane/subsetwide with K193: each distinct pre-set is closed once; 512 words 10.8 to 5.3 G instructions, 1,024 words 30.1 to 11.0 G; what is left there is [FACTS-POSMASS]. K200's charge on work was built and removed (review r289)
+  next: landing, then close. Kept from r289 for the next change here: CHECKS-3 (trace prints the step memo's asked, hits, kept), CHECKS-6 (`clo_walk` counts at one exit), COMPLEXITY-3 (auto repeats a refused DFA build on retry), BUDGET-5 (refusal wording, next abi event)
+  refs: docs/dev/lanes/subsetwide2_report.md; docs/dev/lanes/subsetwide_report.md; docs/dev/reviews/2026-12-22-r289-subsetwide-code.md; docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 
 ## Candidates ([OPTLOOP])
 - [FH-INTRIN] STATE:not-started — mf_form_hash alpha-renames _mm* intrinsics, so a SIMD form change can leave its hash unchanged
@@ -2650,11 +2655,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-09): filed; `__find` (5 spellings), compound parts `<p>__<role>_search` (3) and the VM `_run` stems are static (no PLT) and owe the twin rule nothing; today each spells its own name
   trigger: the first rename of a part or `__find`, or the first part entry with an internal caller (today refused by entries.c's `pcrec_is_part` guard); then one accessor beside `pcrec_entry_call_name`/`pcrec_entry_exported_name`
   refs: docs/dev/reviews/2026-12-09-r204-u3bc.md; src/gen/entries.c
-- [SUBSET-WIDE] STATE:not-started — subset construction make_state grows n^1.7 on wide literal alternations
-  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-  status (2026-12-01): measured, not designed: witness 512 random words (?:w1|...) 0.66 s; 1024 words 1.7 s then refused
-  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
-  refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [REFUSE-EARLY] STATE:not-started — refusals burn the whole build first; return in microseconds
   filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
   status (2026-12-01): measured, not designed: 4096-word alternation 11.4 s then refused; depth-6 count nest 1.9 s; .*a x4096 1.0 s
@@ -2663,11 +2663,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [DFA-ATTEMPT-PLATEAU] STATE:not-started — auto's abandoned DFA attempt costs a flat ~0.28 s before the VM
   filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
   status (2026-12-01): measured, not designed: witnesses a{16384}b, ((a)|ab){16384}c (0.6 s with captures)
-  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
-  refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
-- [FACTS-POSMASS] STATE:not-started — pcrec_find_pos_mass/req_cube/software popcount superlinear on long literals
-  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-  status (2026-12-01): measured, not designed: a x4096 1.4 s (n^1.5); (?<=a{16384})x 0.75 s (46 us/char); witness a x2048 0.56 s
   next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
   refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [CLASS-UTF8-FLOOR] STATE:not-started — utf8 property classes cost a 0.2 s compile floor
@@ -2680,9 +2675,9 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-01): designed as min_fast.md B3; split off by r128's ruling: needs the dedupe of repeated sets ([^a]{0,31000} +26% without it) and the island fix
   next: B1+B2 landed 8abd4fb73, so startable: its own design check (dedupe of repeated sets; isl_na readers; a sweep that sees island machines)
   refs: docs/design/dfa_engine/min_fast.md (B3); docs/dev/reviews/2026-12-01-r128-minfast.md (COMPLEXITY-2, SOUNDNESS-1/-2, READINESS-5); [DFA-MIN-FAST] (closed parent, plan_completed.md)
-- [COVER-WALK-DEPTHS] STATE:not-started — the cover walk is still quadratic on loops of two or more bytes; kn_liveness beside it too
+- [COVER-WALK-DEPTHS] STATE:not-started — the cover walk is still quadratic on loops of two or more bytes
   filed: 2026-12-22 manager, review r282 F1 and F2 (after lane quadwalk made the one-byte-loop case linear)
-  status (2026-12-22): prototypes built and measured: `(?:bc)*ac` x 1360, 2,881M instructions -> 2,514M (depths merged by union-find) and -> 2,656M (reverse edges); the 4,096-state ceiling bounds the loss
+  status (2026-12-22): prototypes built and measured: `(?:bc)*ac` x 1360, 2,881M instructions -> 2,514M (depths merged by union-find) and -> 2,656M (reverse edges); the 4,096-state ceiling bounds the loss; the reverse-edges half (kn_liveness) is built with [FACTS-POSMASS] on lane/posmass, the depths half remains
   next: by cost; the depths form replaces the kept/fresh pair, so it is also the simpler code
   refs: docs/dev/reviews/2026-12-22-r282-quadwalk-code.md; [COVER-WALK-QUAD]
 

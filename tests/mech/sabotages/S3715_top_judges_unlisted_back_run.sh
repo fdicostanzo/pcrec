@@ -13,5 +13,5 @@ SAB_REACH='"$PCREC" --features all --emit-facts --pattern '\''(?<=f)\w*(?=bar)'\
 SAB_REACH_EXPECT="REACH-FLOOR"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return rn_info(run) >= PCREC_MIN_REQ_RUN_BITS ? run : &root->best;'
+SAB_BEFORE='    return rn_info(w, run) >= PCREC_MIN_REQ_RUN_BITS ? run : &root->best;'
 SAB_AFTER='    return run;   /* SABOTAGE S3715 */'

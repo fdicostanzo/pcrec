@@ -937,14 +937,15 @@ fi
 #     `req_pieces` (a rule-only description reads `none`).
 RP='xy(?:ab){2}zw'
 rbad=""; nrw=0
-rget() { # rget <bin> <arm-or-flag-or-empty> <pattern> <fact> -> "value<TAB>why" (byte)
+rget() { # rget <bin> <arm-or-flag-or-empty> <pattern> <fact> [enc] -> "value<TAB>why" (byte unless enc)
+    local enc="${5:-byte}"
     local arm=()   # an arm name is a --harness=restore= arm; a `-f...` is a compiler flag
     case "$2" in "") ;; -*) read -ra arm <<< "$2" ;; *) arm=("--harness=restore=$2") ;; esac   # flags split on spaces
     # the lever rule (tests/lib/lever_bin.sh): a `--harness=` flag in a `-f...`
     # cell (a D195 internal key, e.g. --harness=no-ctx-node) runs on pcrec-harness
-    "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$1" --features all "${arm[@]}" --emit-facts --pattern "$3" > "$WORKDIR/rp.l" 2> "$WORKDIR/rp.err" ||
+    "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$1" --features all "${arm[@]}" --emit-facts="$enc" --pattern "$3" > "$WORKDIR/rp.l" 2> "$WORKDIR/rp.err" ||
         { printf 'REFUSED\t%s\n' "$(head -1 "$WORKDIR/rp.err")"; return; }
-    sect "$WORKDIR/rp.l" facts | grep -F "$(printf 'encoding=byte\t')" | arow "$4" /dev/stdin > "$WORKDIR/rp.r"
+    sect "$WORKDIR/rp.l" facts | grep -F "$(printf 'encoding=%s\t' "$enc")" | arow "$4" /dev/stdin > "$WORKDIR/rp.r"
     printf '%s\t%s\n' "$(col value < "$WORKDIR/rp.r")" "$(col why < "$WORKDIR/rp.r")"
 }
 if [ ! -x "$HBIN" ]; then
@@ -954,8 +955,9 @@ else
         nrw=$((nrw + 1))
         b="$PCREC"
         [ "$bin" = h ] && b="$HBIN"
+        enc=byte; [ "$bin" = u ] && enc=utf8   # bin u: pcrec, the utf8 rows
         [ "$arm" = - ] && arm=""
-        got="$(rget "$b" "$arm" "$pat" "$fact")"
+        got="$(rget "$b" "$arm" "$pat" "$fact" "$enc")"
         gval="${got%%$'\t'*}"; gwhy="${got#*$'\t'}"
         [ "$wwhy" = - ] && wwhy=""
         [ "$gval" = "$want" ] || rbad="$rbad '$pat'${arm:+ restore=$arm} $fact value [$gval], want [$want];"
@@ -965,6 +967,8 @@ p	-	$RP	req_whole_run	7879616261627a77	rate:builtin-prior
 h	rep	$RP	req_whole_run	7a77	harness:rep
 h	rep	$RP	req_pieces	none	harness:rep
 h	rep	$RP	req_set	97,98,119,120,121,122	harness:rep
+p	-	.*87.*78	req_whole_run	3738	rate:builtin-prior
+u	-	.*87.*78	req_whole_run	3738	rate:none(utf8)->rightmost
 p	-	(?:abc){20}	req_whole_run	6162636162636162636162636162636162636162636162636162636162636162	rate:builtin-prior
 p	-	xy(?:ab){1,2}zw	req_whole_run	61627a77	rate:builtin-prior
 h	rep	xy(?:ab){1,2}zw	req_whole_run	7a77	harness:rep
@@ -1362,6 +1366,17 @@ else
         ok "[facts-tie] --harness=restore=tie reaches --pattern and a .rxt FILE compile alike (abcd.efgh: rarer run by default, the predecessor's restored)"
     fi
 fi
+
+# [facts-tie-min] [FACTS-POSMASS] the rarity a run is judged by is its RAREST
+# position's, the one a scan is placed on, not its commonest: `ze.th` holds two
+# required 2-byte runs, `ze` with the rarest byte of the four and the
+# commonest one, so the least-mass rule stamps `ze` and a most-mass rule `th`
+# (`abcd.efgh` above reads the same either way). Reach proof: S4892.
+mpc="$("$TIMEOUT_BIN" 120 "$PCREC" --features all -p rx -o - --pattern 'ze.th' 2>/dev/null | grep -E 'define RX_REQ_RUN ')"
+case "$mpc" in
+    *'"7a65'[@\"]*) ok "[facts-tie-min] ze.th stamps the run holding the rarest byte (ze)" ;;
+    *) bad "[facts-tie-min] ze.th stamps [$mpc], expected the run 7a65 (ze), whose z is the rarest byte" ;;
+esac
 
 # [facts-ahead] [RUN-POS-SET] stage 3 (DEFAULT since the S2 joint landing,
 # lane s2land) and stage 2a rule (1) (DEFAULT since lane r1on, abi 107, the

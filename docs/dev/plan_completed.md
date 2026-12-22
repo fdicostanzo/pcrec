@@ -6930,3 +6930,9 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   status (2026-12-22): DONE with [CPSET-ADD-QUAD], no separate build: 24.2 s to 0.22 s at 8,000 letters; the memory left is K211
   next: none
   refs: known_issues K160; src/gen/altnf.c; [GROWTH-SWEEP]; docs/dev/reviews/2026-11-22-r81-k159fix.md
+
+- [FACTS-POSMASS] STATE:completed — the necessary-run walk rescans the same position sets for every byte of a long literal
+  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+  status (2026-12-22): DONE, landed with lane/posmass2, reviewed: the cost was linear, about 1.15M instructions a byte; each position set is now scanned once per walk (a varied 16,384-byte literal under `--engine=vm`: 18,650M -> 819M)
+  next: none
+  refs: docs/dev/lanes/posmass_report.md; docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
