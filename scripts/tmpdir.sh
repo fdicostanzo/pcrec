@@ -49,7 +49,14 @@ pcrec_tmp_prune() {
         if awk -v p="$_pp_e" 'index($0, p) == 1 { c = substr($0, length(p) + 1, 1); if (c == "" || c == "/") { f = 1; exit } } END { exit !f }' "$_pp_busy"; then
             continue
         fi
-        rm -rf -- "$_pp_e"
+        rm -rf -- "$_pp_e" 2>/dev/null
+        # A tree made read-only (old review copies): give its directories their
+        # write bit back and remove once more, quietly. find does not follow
+        # symlinks, so nothing outside the entry is chmod'ed; \; runs before
+        # the descent, so an unreadable directory is opened too.
+        [ -e "$_pp_e" ] || continue
+        find "$_pp_e" -type d ! -perm -u=rwx -exec chmod u+rwx {} \; 2>/dev/null
+        rm -rf -- "$_pp_e" 2>/dev/null
     done
     rm -f "$_pp_busy"
 }

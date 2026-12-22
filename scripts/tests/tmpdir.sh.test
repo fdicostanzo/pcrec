@@ -8,7 +8,7 @@ set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
 R=$(mktemp -d "${TMPDIR:-/var/tmp}/tmpdir.test.XXXXXX")
-trap 'kill $P1 $P2 2>/dev/null; rm -rf "$R"' EXIT
+trap 'kill $P1 $P2 2>/dev/null; chmod -R u+rwx "$R" 2>/dev/null; rm -rf "$R"' EXIT
 P1= P2=
 pass=0 fail=0
 ok()  { echo "PASS: $*"; pass=$((pass+1)); }
@@ -29,8 +29,17 @@ old "$root/old/f" "$root/old" "$root/oldcwd/f" "$root/oldcwd" "$root/oldopen/f" 
 ( cd "$root/oldcwd" && exec sleep 60 ) & P1=$!
 ( exec sleep 60 < "$root/oldopen/f" ) & P2=$!
 mkdir "$R/outside"; touch -d '10 days ago' "$R/outside"
+# an old read-only tree (with an unreadable directory and a link out of the root)
+mkdir -p "$root/oldro/a/b" "$root/oldro/c" "$R/outside/ro"; touch "$root/oldro/a/b/f" "$root/oldro/c/f"
+ln -s "$R/outside/ro" "$root/oldro/a/link"
+old "$root/oldro/a/b/f" "$root/oldro/c/f" "$root/oldro/a/b" "$root/oldro/c" "$root/oldro/a" "$root/oldro"; touch -h -d '10 days ago' "$root/oldro/a/link"
+chmod a-w "$root/oldro/a/b" "$root/oldro/a" "$root/oldro" "$R/outside/ro"; chmod 000 "$root/oldro/c"
+old "$root/oldro/a"
 sleep 0.3
-PCREC_TMPDIR=$root bash -c ". '$here/tmpdir.sh'; pcrec_tmp_prune"
+noise=$(PCREC_TMPDIR=$root bash -c ". '$here/tmpdir.sh'; pcrec_tmp_prune" 2>&1)
+[ -e "$root/oldro" ] && bad "old read-only tree survived" || ok "old read-only tree pruned"
+eq "prune says nothing" "$noise" ""
+eq "a link's target outside the root keeps its mode" "$(stat -c %a "$R/outside/ro")" "$(printf '%o' $((0777 & ~0$(umask) & ~0222)))"
 [ -e "$root/old" ] && bad "old idle entry survived" || ok "old idle entry pruned"
 [ -e "$root/scratch/lane_old" ] && bad "old scratch lane survived" || ok "old scratch lane pruned"
 [ -e "$root/ref" ] && ok "old ref child kept ([TMP-PRUNE-REF])" || bad "ref child pruned"
