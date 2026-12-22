@@ -50,13 +50,15 @@ REPRO (the critic's, re-run by its coordinator): a 359,998-byte alternation is r
 
 CLASS: arena-backed builders that copy what they could share (coding guide), the family of K154 and K194. **Fix shape (class level):** share the tail between levels, or build it once at the last level; an arena byte budget per attempt (K196's ledger) bounds the whole class.
 
-## K196 — OPEN (found by review r274 earlyref, F10 and F13, 2026-12-21; no plan row: a bug, D203) — a compile rescued by a retry, and one refused after it, still builds whole over-limit artifacts
+## K196 — FIXED (lane ledgerbuild, 2026-12-22; found by review r274 earlyref, F10 and F13, 2026-12-21; no plan row: a bug, D203) — a compile rescued by a retry, and one refused after it, still builds whole over-limit artifacts
 
 REPRO (the critic's, re-run by its coordinator): six nested `{41}` are refused at 2,975 MB although `--unroll=1` compiles in 5.3 MB; a 242-byte ring of calls is refused at 597 MB. The same before and after K151's fix: the second, complete run is not stopped early (docs/dev/reviews/2026-12-21-r274-earlyref.md, GROWTH-1, RETRY-2).
 
 **Measured (lane attemptledger, 2026-12-22, at 8179f33e4; docs/dev/lanes/attemptledger_report.md):** both witnesses hold. The memory is the arena's per-node records, not the program text (2,893 of 2,976 MB on the nested `{41}`), so counting and discarding the text still takes 1,387 MB there. There is a SECOND cause, in the first run too: `vm_count_slots` walks every copy of a repeated body before the program is written. `(?:(?:(?:(?:[^x]y|y){20}|y){1,20}|y){20}){0,9}needle` compiles at 1,605 MB, a 2,740-byte pattern passes 4 GB, and twelve nested `{41}` pass 120 s.
 
-CLASS: work done before a size refusal (K151, K154). **Fix shape (class level, designed and prototyped, not built):** one run in which every VM attempt stops at the existing bound; the VM node cap becomes a size refusal, so the unroll ladder answers it; the slot count walks a repeated body once and multiplies. The two witnesses then compile, at 39 and 15 MB. The passes before emission (K197, K198) stay outside it.
+CLASS: work done before a size refusal (K151, K154).
+
+**Fixed (lane ledgerbuild, 2026-12-22; design review r290).** One run, in which every VM attempt stops at three times a size limit or at the VM-node limit, which is now a size refusal too, so the unroll ladder answers it (limits.md §8.1¶5, ¶6, §8.4¶1c). The slot count walks a repeated body once and multiplies (`vm_count_copies`), and an attempt's declared capacity is published before it can stop. Resident memory, before and after: six nested `{41}` 2,975 and 39 MB, the ring 597 and 15, the optional nest 1,605 and 127, the 2,740-byte pattern over 4 GB and 26, twelve nested `{41}` over 120 s and 0.1 s; each compiles at K=1. With the byte limits raised to 4e9 the node limit alone bounds an attempt, at up to 2.4 GB (twelve nested `{41}`); `docs/dev/reviews/2026-12-22-r290-attemptledger-design.md` says 102 MB there, because the prototype reset its own peak counter at each attempt. Checks: tests/thread/run_compile_stack.sh MEMORY arm, tests/codegen/run_size_term.sh section 3c; rows S4907 to S4913. The passes before emission (K197, K198) stay outside it.
 
 ## K195 — OPEN (found by lane k192fix's sibling survey, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: a VM artifact with a DFA pre-scan runs that scan again after every failed attempt, quadratic in the subject
 
