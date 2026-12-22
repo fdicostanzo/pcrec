@@ -2032,7 +2032,7 @@ static const StWhy st_whys[] = {
                     "the axis is denied: K stays at --unroll=K or PCREC_DEFAULT_UNROLL_K" } } },
     { "default",             stw_default, false,
       .axlist = { { "size-term", 3, "default", 0, 0, "",
-                    "the counter rung is not live, or the emitted CODE size did not exceed PCREC_SIZE_TERM_THRESHOLD, so the ladder never ran" } } },
+                    "the counter rung is not live and the artifact was not refused for its size, or the emitted CODE size did not exceed PCREC_SIZE_TERM_THRESHOLD, so the ladder never ran" } } },
     { NULL,                  stw_rescue,  true,
       .axlist = { { "size-term", 4, "cap-rescue", 0, 0, "",
                     "the ladder ran; the materiality bar declined its argmin K on bytes alone, but an emitted-size cap (--max-emit-bytes/--max-emit-code-bytes) took a smaller K anyway — natural corpus population 0 at the shipped caps (tests/codegen/run_size_term.sh §5/§6), reached only through a lowered-cap reference build" } } },
@@ -2473,6 +2473,26 @@ static bool unroll_could_fit(Ctx *cx, const pcrec_options *o, size_t code, size_
            total - code <= pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES));
 }
 
+/* K207 The first factor the ladder tries after this refusal, as an index of
+ * SIZE_TERM_LADDER. A program refused for its save slots is one whose slot
+ * lists no size stop bounds, and a factor in the middle can number them and
+ * then need several GB to write them: only the last factor, which writes the
+ * fewest copies, is tried. */
+static int size_ladder_first(const Ctx *cx)
+{
+    return cx->size_ref.kind == SIZE_REF_SLOTS ? SIZE_TERM_LADDER_N - 1 : 0;
+}
+
+/* Starts a ladder run at `first`: the factors before it are out, untried. */
+static int size_ladder_skip(int *k, bool *ok, int first)
+{
+    for (int i = 0; i < first; i++) {
+        k[i + 1] = SIZE_TERM_LADDER[i];
+        ok[i + 1] = false;
+    }
+    return first;
+}
+
 /* K207 THE LATE LADDER's STARTING STATE: the cross-attempt state at the first
  * VM attempt that was refused with no ladder run behind it, kept so that the
  * ladder can answer that attempt AFTER every row that keeps the default factor
@@ -2491,6 +2511,7 @@ typedef struct {
     bool               ok;              /* the attempt completed: sizes below are real */
     size_t             code, total, nodes, whylen;
     long long          fc, sc;
+    int                first;           /* `size_ladder_first` */
 } LateLadder;
 
 /* K207 The byte limits whose raising would let some attempt this compile was
@@ -3193,7 +3214,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 st_k[0] = PCREC_DEFAULT_UNROLL_K;
                 st_fc[0] = cx.job->vm_frame_capacity;
                 st_sc[0] = cx.job->vm_subject_ceiling;
-                st_phase = ST_LADDER; st_idx = 0;
+                st_phase = ST_LADDER;
+                st_idx = size_ladder_skip(st_k, st_ok, size_ladder_first(&cx));
                 job_cleanup(&cx);
                 if (err) { err->msg[0] = 0; err->pos = 0; err->input = PCREC_ERR_INPUT_PATTERN; }
                 continue;
@@ -3213,6 +3235,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 late.nodes = st_nodes[0]; late.whylen = st_whylen[0];
                 late.fc = cx.job->vm_frame_capacity;
                 late.sc = cx.job->vm_subject_ceiling;
+                late.first = size_ladder_first(&cx);
             }
             /* [DEC-FALLBACK] B3 THE ONE DISPATCH (docs/design/dec_fallback.md
              * §1.3, §4.2 B3): an arrival takes the first row of `fit_rungs[]`
@@ -3318,7 +3341,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                     st_code[0] = late.code; st_total[0] = late.total;
                     st_nodes[0] = late.nodes; st_whylen[0] = late.whylen;
                     st_fc[0] = late.fc; st_sc[0] = late.sc;
-                    st_idx = 0; st_past_nodes = false;
+                    st_idx = size_ladder_skip(st_k, st_ok, late.first);
+                    st_past_nodes = false;
                     st_phase = st_rescue_ok && user_unroll_k == 0 &&
                                !pcrec_flags_has(defo.flags, PCREC_NO_SIZE_TERM)
                                ? ST_LADDER : ST_PROBE;

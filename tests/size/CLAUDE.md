@@ -88,3 +88,7 @@ format changes.
 (Rest of this section: see the history file.)
 
 History (long narrative moved verbatim, not auto-injected): `docs/dev/history/claude_md/tests__size.md`.
+
+- **small_counts.rxt**, **small_counts.gen.py** — K207 (lane unrollfit,
+  2026-12-22): the answer cells of nested repeats of 2 to 7 that ship at a
+  smaller unroll factor; generated from libpcre2 by `tests/lib/p2gen.py`.

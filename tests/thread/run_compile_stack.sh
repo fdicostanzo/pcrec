@@ -403,12 +403,23 @@ for m in "n1 six nested {41}" "n2 a ring of 20 calls" "n3 an optional nest of re
     esac
 done
 # A count that reached its stop is refused, never used: 32,768 inlined calls
-# that each save 4,400 slots, with the size limits lifted.
-mout="$("$TIMEOUT_BIN" 30 "$GDRIVER" one "$STOP_CAP" "$COMPILE_STACK" 1 all 2 "$WORKDIR/n6.pat" 2>"$WORKDIR/mem.err")"; mrc=$?
-case "$mrc:$mout" in
-    0:rc=-1\ *"more save slots than can be numbered"*) ok "a save-slot count past its stop is refused under a $STOP_CAP-byte data cap, with the size limits lifted" ;;
-    *) bad "[K196] a save-slot count past its stop is not refused for it (exit $mrc: ${mout:-$(head -2 "$WORKDIR/mem.err")})" ;;
-esac
+# that each save 4,400 slots at the default factor, with the size limits lifted.
+# The ladder then goes straight to K=1, where one copy of the call is left: the
+# factors between can number the slots and need over 4 GB to list them (K207).
+for m in "--unroll=8" ""; do
+    nout="$( (ulimit -d $((STOP_CAP / 1024)); exec "$TIMEOUT_BIN" 30 "$PCREC" -p rx --features all --engine=vm $m \
+        --max-emit-code-bytes=4000000000 --max-emit-bytes=4000000000 -o "$WORKDIR/n6.c" --pattern "$(cat "$WORKDIR/n6.pat")") 2>&1 )"; mrc=$?
+    if [ -n "$m" ]; then
+        case "$mrc:$nout" in
+            1:*"more save slots than can be numbered"*) ok "a save-slot count past its stop is refused under a $STOP_CAP-byte data cap, with the size limits lifted" ;;
+            *) bad "[K196] a save-slot count past its stop is not refused for it (exit $mrc: $(printf %s "$nout" | head -c 200))" ;;
+        esac
+    elif [ "$mrc" -eq 0 ] && grep -q '^#define RX_UNROLL_K 1$' "$WORKDIR/n6.c"; then
+        ok "the same pattern ships at K=1 under the same cap when the factor is the compiler's"
+    else
+        bad "[K207] the save-slot witness does not ship at K=1 under a $STOP_CAP-byte data cap (exit $mrc: $(printf %s "$nout" | head -c 200))"
+    fi
+done
 
 # Slot counts that already prove the VM-node limit is passed refuse before the
 # program is begun: 4 MB, against over 2 GB when it is built up to the limit. In
