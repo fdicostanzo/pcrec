@@ -102,11 +102,17 @@ All local, on the dev box, before 20:00.
 - **Local gates, green on the final code:** `make strict`, `test-codegen`, `test-memfn-deleg`, `test-prechecks`, `test-memfn-finder`, `test-encoding-checks`, `test-memfn-rank`, `test-memfn-simdfloor`. Green on the first full version, before the test-side follow-ups: `test-rxtsource`, `test-startset`, `test-memfn-reach`, `test-memfn-forms`, `test-resource`, `test-compound`, `test-partlayout`, `test-cpset-structure`, `test-cloud-population`, `test-doc-lint`, `test-claudemd-size`, `test-spec`, `test-memfn-manifest`, `test-memfn-stamps`, `test-memfn-arms`, `test-prefilter`, `test-memfn-rows`. No source file changed between the two.
 - **`tests/axes/run_axes.sh` on `gates.rxt` alone, `--engine=dfa` and `--engine=vm`:** 0 mismatches, 0 undocumented refusals. The script itself exits red, because its population floors are for the whole corpus.
 - **Pins.** `regen_pins.py`: 1 file and 9 blocks gained. A second run reported 4 lines lost; those were four starts inside a character that I had removed from my own uncommitted draft, and I set the two line counts by hand.
-- **Identity gate.** (A) and (B) are self-pinned to a143e0136, this lane's last source commit. IDENTITY_RESULT
+- **Identity gate.** (A) and (B) are self-pinned to a143e0136, this lane's last source commit. `make test-recursion-identity` is INCOMPLETE: green with 0 differing at three of its four settings (default, vm, noprefilter); my one-hour watchdog stopped it during the fourth (nocaptures), which has no verdict. Since the pin is this lane's own source, a green here says the later commits moved nothing, not that the movers are right.
 
 ## Cloud runs
 
-CLOUD_LINES
+Dispatched on bb377c05f, the last commit before this section was filled in (only this report changed after it): `make test`, and 14 sabotage rows (S4765-S4769, the four re-anchored or re-witnessed rows, and five neighbours on the same code). No verdict yet.
+
+```
+$ git ls-remote origin 'refs/heads/cloud/main/*/k192fix*'
+bb377c05f267fe808bdba4cc33eab69a4131fcef	refs/heads/cloud/main/mechrows/k192fix.rows.S4765_S4766_S4767_S4768_S4769_S3074_S457_S458_S459_S460_S1102_S1108_S4650_S4710
+bb377c05f267fe808bdba4cc33eab69a4131fcef	refs/heads/cloud/main/test/k192fix
+```
 
 ## STATE AT HANDOFF
 
