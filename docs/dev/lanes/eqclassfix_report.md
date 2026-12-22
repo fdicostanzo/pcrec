@@ -56,6 +56,6 @@ OWED: none in the box queue. Three cloud runs, dispatched under owner main as th
 
 - No emitted scaffolding moves and nothing a caller sees is promised differently, so no abi event and no spec change (review ruling on F2, D207).
 - S1881's file is untouched, as told; main has the newer form.
-- The corpus pins and the cloud mech table are regenerated here; both move again when main is merged.
+- The corpus pins and the cloud mech table are regenerated here; both move again when main is merged. regen_pins.py stopped on one loss, accepted: the byte census's failed compiles go 578 to 580, the two K203 blocks, whose code points over U+00FF both compilers refuse in byte mode.
 - `summary_lint --drift` names checkers_lookaround and search_kit, neither through a file this lane changed.
 - The generator of the differential is docs/dev/lanes/altbuild_evidence/fold_dup_diff.py. Rulings file: no entry at the last read. Scratch: /var/tmp/pcrec-pcrec/scratch/eqclassfix/.
