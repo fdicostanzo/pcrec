@@ -121,11 +121,17 @@ rm -f "$T/qstate"*; l5=$(QUEUEWATCH_NO_CI=1 qw); grep -q CLOUD-DONE <<<"$l5" && 
 $CR --list | grep -q 'main test one cloud/main/test/one .* kept'; chk "--list shows the run as kept" $?
 ans "$SHA" in_progress ""; out=$($CR --prune 2>&1); [ -n "$(branches)" ] && grep -q 'pruned 0, kept' <<<"$out"; chk "--prune keeps a branch whose run has no verdict" $?
 ans "$SHA" completed success; out=$($CR --prune --dry-run 2>&1); grep -q 'would delete cloud/main/test/one' <<<"$out" && [ "$(branches | wc -w)" = 3 ]; chk "--prune --dry-run names the branch, deletes nothing" $?
+printf '#!/bin/sh\necho run >> "%s"\n' "$T/hook.runs" > "$R/.git/hooks/pre-push"; chmod +x "$R/.git/hooks/pre-push"
 out=$($CR --prune 2>&1); rc=$?
+[ "$(wc -l < "$T/hook.runs")" = 1 ]; chk "--prune of 2 branches runs the pre-push gate ONCE, not per branch" $?
+rm -f "$R/.git/hooks/pre-push"
 [ $rc = 0 ] && [ "$(branches)" = "cloud/lane-a/test/$SHA2-${SHA2:0:7} " ] && grep -q '^cloudrun: DONE rc=0 pruned 2, kept 1' <<<"$out"; chk "--prune deletes the 2 branches whose run has a verdict, keeps the third (its commit has no run in this answer)" $?
 grep -c '^P' "$T/ledger.tsv" | grep -qx 2; chk "ledger records 2 P rows" $?
 out=$($CR --prune 2>&1); grep -q 'pruned 0, kept 1' <<<"$out"; chk "a second --prune is a no-op" $?
 ans "$SHA2" completed failure; out=$($CR --prune 2>&1); [ -z "$(branches)" ] && grep -q 'pruned 1, kept 0' <<<"$out"; chk "a RED verdict also prunes (a verdict is a verdict)" $?
 $CR --list | grep -q ' pruned$'; chk "--list marks them pruned" $?
+$CR --owner main --kind test --name gone >/dev/null 2>&1; git -C "$T/remote.git" update-ref -d refs/heads/cloud/main/test/gone
+ans "$(git -C "$R" rev-parse HEAD)" completed success; out=$($CR --prune 2>&1); rc=$?
+[ $rc = 0 ] && grep -q 'pruned 1, kept' <<<"$out"; chk "a branch already gone from the remote is recorded pruned, not an error" $?
 
 echo "cloudrun.test: $pass passed, $fail failed"; [ $fail = 0 ]

@@ -31,7 +31,8 @@
 #                   (timing, bench) stay local. Runner slots: each kind has its own max_parallel, so a full suite asks
 #                   for more than Actions' 40 concurrent jobs and GitHub queues the surplus.
 #   scripts/cloudrun --prune [--dry-run]    delete the remote cloud/ branches whose run has a verdict
-#                   (completed, any conclusion); a run still pending/absent keeps its branch
+#                   (completed, any conclusion); a run still pending/absent keeps its branch. Deletions go
+#                   in one push per 100 branches (one pre-push gate run each), not one push per branch
 #   scripts/cloudrun --list                 the ledger, one line per run, with the branch's current state
 #   scripts/cloudrun --verdict BRANCH SHA   `GREEN|RED|INFRA|INFRA-RERUN|PENDING|NONE RUNID CONCLUSION URL` for the run of
 #                   that branch at that commit, from `gh run list` (what queuewatch and --prune ask). A failed run whose
@@ -60,6 +61,7 @@ root=$(git -C "$here" rev-parse --show-toplevel 2>/dev/null)
 remote=${CLOUDRUN_REMOTE:-origin}
 . "$here/../tests/lib/timeout_bin.sh" 2>/dev/null; TO=${TIMEOUT_BIN:-timeout}
 ledger=${CLOUDRUN_LEDGER:-}
+PRUNE_BATCH=100    # UNMEASURED: branches per delete push
 if [ -z "$ledger" ]; then q=$(bash "$here/boxqueue" path 2>/dev/null); ledger=${q:-${PCREC_TMPDIR:-/var/tmp/pcrec-$(id -un)}}/.cloudrun/ledger.tsv; fi
 usage() { sed -n '2,/^set -u/p' "$0" | sed '$d; s/^# \{0,1\}//' >&2; exit 64; }
 die() { echo "cloudrun: $*" >&2; exit "${2:-64}"; }
@@ -136,19 +138,36 @@ list)
     awk -F'\t' '$1 == "P" { p[$3] = 1 } $1 == "R" { r[++n] = $0 } END { for (i = 1; i <= n; i++) { split(r[i], f, "\t"); print f[2], f[3], f[4], f[5], f[6], substr(f[7], 1, 9), (f[6] in p) ? "pruned" : "kept" } }' "$ledger"; exit 0 ;;
 prune)
     [ -f "$ledger" ] || { echo "cloudrun: DONE rc=0 pruned 0 (no ledger)"; exit 0; }
-    n=0 kept=0 rc=0
+    n=0 kept=0 rc=0 gone=()
     # the newest run row of each branch not yet pruned
     while IFS=$'\t' read -r _ _ _ _ _ br sha; do
         read -r v id concl _ < <(verdict "$br" "$sha")
         case $v in
             GREEN|RED|INFRA)
                 if [ $dry = 1 ]; then echo "cloudrun: would delete $br ($v run $id $concl)"; n=$((n+1)); continue; fi
-                if "$TO" 60 git -C "$root" push -q "$remote" --delete "$br" 2>/dev/null; then
-                    printf 'P\t%s\t%s\n' "$(date +%s)" "$br" >> "$ledger"; n=$((n+1))
-                else echo "cloudrun: could not delete $br" >&2; rc=1; fi ;;
+                gone+=("$br") ;;
             *) kept=$((kept+1)) ;;
         esac
     done < <(awk -F'\t' '$1 == "P" { p[$3] = 1 } $1 == "R" { last[$6] = $0 } END { for (b in last) if (!(b in p)) print last[b] }' "$ledger")
+    # ONE push per PRUNE_BATCH branches, so the pre-push gate runs once per batch and not once per branch. A branch the
+    # remote no longer has is only recorded: naming it in a delete would fail the whole push.
+    if [ ${#gone[@]} -gt 0 ]; then
+        have=$("$TO" 60 git -C "$root" ls-remote --heads "$remote" 'refs/heads/cloud/*') || die "cannot list the branches of $remote" 1
+        have=$(awk '{sub(/^refs\/heads\//, "", $2); print $2}' <<<"$have")
+        del=()
+        for br in "${gone[@]}"; do
+            if grep -qxF -- "$br" <<<"$have"; then del+=("$br")
+            else printf 'P\t%s\t%s\n' "$(date +%s)" "$br" >> "$ledger"; n=$((n+1)); fi
+        done
+        i=0
+        while [ $i -lt ${#del[@]} ]; do
+            batch=("${del[@]:i:PRUNE_BATCH}"); i=$((i+PRUNE_BATCH))
+            # 600 s: the gate's own bound, as for a run's push below
+            if "$TO" 600 git -C "$root" push -q "$remote" --delete "${batch[@]}" 2>/dev/null; then
+                for br in "${batch[@]}"; do printf 'P\t%s\t%s\n' "$(date +%s)" "$br" >> "$ledger"; n=$((n+1)); done
+            else echo "cloudrun: could not delete ${#batch[@]} branch(es), ${batch[0]} first" >&2; rc=1; fi
+        done
+    fi
     echo "cloudrun: DONE rc=$rc pruned $n, kept $kept (no verdict yet)"; exit $rc ;;
 esac
 
