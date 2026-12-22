@@ -1,6 +1,7 @@
 # Lane subsetwide: the compile cost of DFA subset construction (K193, [SUBSET-WIDE], K200)
 
-STATE: built; checks owed (STATE AT HANDOFF)
+STATE: superseded by subsetwide2_report.md (review r289). The work charge described here (its K200 section, the weight 32,
+`fan` in the table, S4829) was removed, and the four jobs owed below were cancelled or re-queued there.
 
 ## Summary
 
