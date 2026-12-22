@@ -114,6 +114,36 @@ MECHANISM: `lctx_find` (src/ir/dfa.c) walks the whole chain of open loops for ea
 
 CLASS: K198's and K200's (work a limit does not see). FIX SHAPE: the invariant written beside the call says a hit is always the top of the chain, so asking only the top is enough; tried in the review: 134.8 to 43.4 G instructions, the same bytes over the corpus in two encodings. After lane/subsetwide lands (same file).
 
+## K212 — FIXED 2026-12-22 on lanes classfold and posmass (found by review r297, F10; no plan row: a bug, D203) — SLOW COMPILE: several hundred different large classes
+
+REPRO: 500 alternatives of the form `[\p{L}<c>]`, `--features all -e utf8 --engine=vm`, size limits lifted: 18.3 s; 1,000 take 48 s. With one tail those alternatives fold to one class (0.3 s today); a tail of its own for each alternative, or a concatenation, keeps the classes apart.
+
+MECHANISM, profiled (40 classes, instructions): 53% in `pcrec_clskit_partition` (src/gen/clskit.c), 44% in the ranking of the necessary run (src/facts/req.c, src/core/findings.c). Both are linear in the number of classes, with a large constant for each. The kit tries every section of at most 64 consecutive intervals; to price one as a page table it read all its intervals and compared every pair of page masks.
+
+CLASS: K198's (work no limit sees), and work repeated for what the step before already knew.
+
+**Fixed.** The kit prices a section from the one before it: one interval added, the page masks in a small hash table (`PageWalk`). Partition: 10.39 G to 0.90 G instructions. The ranking half is lane posmass's ([FACTS-POSMASS]). 500 / 1,000 alternatives with both and main's linear class builder: 3.6 / 7.4 s, x2.0 per doubling (17.3 s at 500 before). No emitted byte moves.
+
+WHAT BOUNDS IT NOW: 64 sections an interval in each distinct class, each one step of the page walk, a fixed number of leaf offers, and a cube test only for a section that spans at most 256. Nothing compares a class with every other here. What is left is about 67 M instructions a class for 11 KB of emitted text a class.
+
+Checks: tests/resource section 1h (`clskit`, a count of steps against the interval count, no clock); sabotage S5026, S5027.
+
+SIBLINGS, a reader that goes through every class for every class. Fixed: `vm_cls_tables` (src/gen/emit_vm.c) searched the whole body text once per class; one search now counts them all (8,000 / 16,000 one-byte classes: 1.4 / 5.3 s to 0.5 / 1.8 s). Not fixed: `pcrec_vm_stmt_respell` reads every recorded class read for every class, the quadratic term left in those figures; `vm_cls` and `vm_wcls` find an equal class by a linear search (16,000 wide classes: 2.9 s in all, the search a tenth of it at 4,000).
+
+## K211 — FIXED 2026-12-22 (lane classfold; found by main while landing K160's fix; no plan row: a bug, D203) — MEMORY: folding n single-character alternatives keeps n copies of the growing class
+
+REPRO: n alternatives of distinct 4-byte characters two code points apart, `-e utf8`: 108 / 384 / 1,443 MB peak at n = 4,000 / 8,000 / 16,000, x3.8 per doubling.
+
+MECHANISM: rule M's fold (src/opt/altnf.c) made a new class node each time and copied the whole interval list into the compile's arena; only the last was kept.
+
+CLASS: K197's (every step builds what only the end needs).
+
+**Fixed.** A folded position keeps one growing set (`AnfGrow`) and its node gets the list once, when the merge ends. The class is hashed, and gets its K203 record back, once at the end of each pass; a record whose list grows on is retired first, and a list that another position's record took over is copied. n = 4,000 / 8,000 / 16,000 with main's class builder: 13 / 19 / 30 MB. No emitted byte moves. The union work is still not charged to `PCREC_MAX_ALTNF_WORK`: a fold is a search and a move of the list's tail, not a copy.
+
+Checks: tests/resource section 1g (`letters`: hash work and copied intervals counted, and 16,000 under 128 MB); tests/altcls/altnf_rules.rxt, the two K211 blocks; sabotage S5022-S5025.
+
+SIBLING, fixed: the head of an alternation (`anf_alt_head`) was united branch by branch and kept every partial union; it is now united in halves, n log n (4,000 branches: 547 to 373 MB, most of the rest emitted text; section 1g `heads`, S5028).
+
 ## K203 — FIXED 2026-12-22 (lane eqclass; found by review r287, F5, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: comparing two large equal classes while merging alternatives was not charged to any limit
 
 REPRO: 32 branches of 120 `\p{L}` whose last five letters are `a` or `c` in every combination, `[a-z]*` between every two, beside a cascade of 3,000 (67 KB of pattern), `-e utf8`: 25.6 s of compile on main 080fdb9b5; 14.8 s in one merge call on lane/altboundfix with half its limit charged (docs/dev/reviews/2026-12-22-r287-altboundfix-code.md, F5). The last five letters matter: 32 equal branches are dropped as duplicates.

@@ -4828,3 +4828,4 @@ never edited afterwards.
 - `quadwalkfix_report.md` — review r282's fixes to the two compile walks and the landing (rows S4825, S4826; [WIDTH-PATH-BOUND] closed).
 - `altbound_report.md`, `altboundfix_report.md` — K197 and K198 (the alternation owner's memory and uncharged passes), and review r283's fixes: a read priced at 1/64 unit, 64-bit hashes, one pair of width tables, rows S4849-S4856.
 - `eqclass_report.md`, `eqclassfix_report.md` — K203: equal classes of a merge call share one record, and review r297's fixes: the records in a tree, a branch a fold made equal is dropped, counts against the pattern (S4934-S4937, S4981-S4984).
+- `classfold_report.md` — K211 and K212: a folded class is one growing set published once, the class kit prices a section by a step from the last (S5022-S5028).
