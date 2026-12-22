@@ -10528,3 +10528,5 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 3. The general default stays a separate question ([UTF8-RATE], `table-order`): a language table reaches only a compile that names it.
 
 **Measured at the start (2026-12-21).** Tatoeba's CC0 export has 62 languages but no usable Chinese, Japanese, Korean, Thai, Greek or Arabic text; Common Voice's sentence text (tree 7a8ddd6eb, CC0 1.0 in `server/data/LICENSE`) has 100 KB to 6 MB for each of about 25 languages.
+
+**D215 addendum 1 — `cc0-claim`: a contributor-asserted CC0 is enough (Frank, 2026-12-21).** Frank: "cc0-claim: yes. we are not releasing the text per se but using it as an analysis subject so the bar is lower". Read as: Common Voice's reviewed sentence files (`sentence-collector.txt`) qualify under item 1. The exclusions stand (`wiki.*`, `setimes*`, `europarl*`, bulk imports), and PROVENANCE.md states the residual risk.
