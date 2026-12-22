@@ -1,0 +1,3 @@
+tally: three    3 of 20 over
+tally: many     8 of 13 over
+tally: report   2 of  6 over

@@ -1,0 +1,9 @@
+a.{8}                      byte  equal {'search': (257, 10, 3), 'reverse': (10, 10, 3), 'match-here': (10, 10, 3)}
+(?:a|b)*a(?:a|b){6}        byte  equal {'search': (192, 192, 3), 'reverse': (8, 8, 3), 'match-here': (128, 128, 3)}
+[^,]+                      utf8  equal {'search': (34, 16, 12), 'reverse': (12, 7, 12), 'match-here': (34, 9, 12)}
+\d+x                       byte  equal {'search': (3, 3, 3), 'reverse': (3, 3, 3), 'match-here': (3, 3, 3)}
+.*é.*                      utf8  equal {'search': (36, 10, 14), 'reverse': (14, 13, 14), 'match-here': (36, 17, 14)}
+[a-z]{3,20}@[a-z]+\.com    byte  equal {'search': (46, 12, 7), 'reverse': (27, 27, 7), 'match-here': (27, 27, 7)}
+(?:ab|a)+b?                byte  equal {'search': (5, 4, 3), 'reverse': (5, 4, 3), 'match-here': (5, 4, 3)}
+a.{12}                     byte  equal {'search': (4097, 14, 3), 'reverse': (14, 14, 3), 'match-here': (14, 14, 3)}
+calibration: 0 of 8 differ

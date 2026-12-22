@@ -53,7 +53,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 proposals (then called the graph form) and the findings delivered by the predicate session (P-48)
   status (2026-12-14): U3 step 4 (lookaround default flip) LANDED at merge 0ee804f35 (r232 READY WITH LISTED FIXES, FIX-NOW done; make test, mech, cloud axes green). Next: [U3-REBENCH] with r232 F19-F21 cells, and [ENG-TDFA] U2.
-  next: U3 and its step 4 flip are landed (0ee804f35); then U4+ to U7 (intersection, `&`) and perhaps the conditions, AHEAD of further optimization work (owner 2026-12-15, D212 add. 1); U4 needs re-sizing for its composition-listing surface
+  next: U7 (`A & B`, `A & ~B`): design rev 3 merged (docs/design/checkers/span_row.md; r266, r270, r272); its size census says STOP (8 of 13 programs of 4-6 filters over) until [DFA-WIDE-STATES] reports, then the owner's go. U4 needs re-sizing. Order: D212 add. 1
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
   2026-12-07 record: U2e-2 complete; U2f CLOSED 34a4e4412 (tests/checkers_d27: 142,586 D27 cells, 0 wrong vs libpcre2 in both modes; found K177, K178, both fixed; review r187). Lever-only, default byte-identical. U3 steps 1-3d landed; step 4 (the flip) STARTED 2026-12-13, lane u3flip.
   NOTE (2026-12-05, r175 GENERAL-4): U3 prerequisites (the default flip): r161 rep 10's moved fallback artifact + its instructions:u figure; a size policy (product artifacts x3-x13 the VM's on heavy rows); the island refusal wording (D174); rev-end vs unanchored cost with a `-fno-rev-end` arm; LANDING-DELETE-OR-PROVE (CLOSED 2026-12-07, lane landproof: decline kept, theorem refuted on primed machines); r188 F7 the `pinned` assert (CLOSED 2026-12-07, lane pinproof: decline kept, premise refuted on primed machines, the assert reads the primed fact) and cover-entry settled first; a public deny + its spec section; the carried rows naming the flip. Record: docs/dev/reviews/2026-12-05-r175-u2e2b6.md
@@ -1109,11 +1109,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   (1) `a(?:\b|$)b`: an alternation whose every branch consumes nothing still cuts the run. (2) A long required run's handoff can displace a cheaper memchr scan; the fix is pricing the handoff against the scan it displaces, not a run-walk special case.
 
 ## Backlog
-- [SWEEP-SELFTEST-PAR] STATE:not-started — run emit_sweep.py.test's composition sweeps in parallel; it passes its 600 s bound
-  filed: 2026-12-21 manager, from the first complete `make testscripts` run (the script Makefile had no rule for topic-named tests)
-  status (2026-12-21): not finished at 600 s (in the -j4 run) nor at 900 s alone on a box with other lanes; 21 PASS, 0 failures up to there; about 1.4 cores used of 16 (20 min user in 15 min)
-  next: small sonnet lane: one output dir and log per sweep, a pool over the arms and plants, the serial run as the control; keep every arm and plant
-  refs: scripts/tests/emit_sweep.py.test (csweep); D48
 - [ARCH-VOCAB-ROWTOKEN] STATE:not-started — arch-vocabulary detector has no rule for a mech row's family/REACH token
   filed: 2026-12-20 main admin (lane sabfile)
   status (2026-12-20): not started. tests/memfn/arch_blind_check.py scans mech-row prose; a row's declared SAB_FAMILY / SAB_REACH token is a required literal but the detector has no rule for it, so each new row needs an allowlist row: 26 rows added to tests/memfn/c4_allowlist.tsv in 14 days, 23 of them for that one cause.
@@ -1230,6 +1225,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: the next change to engine selection, or a bench cell where such a table loses; D212 add. 1's hold applies (a new speed choice)
   refs: [DFA-WIDE-STATES]; docs/spec/tuning.md §5.4; docs/dev/reviews/2026-12-21-r266-u7span.md F11
   First step when opened: a census first: which corpus and bench patterns have a final table over the first-level cache (32 KB) and over the second (1 MB per core on the dev box), and what the VM or the hybrid costs on them; then a rule on the FINAL table's bytes, not on the construction cell count
+- [LMWALK-CHECKS] STATE:not-started — stronger tests for the landmark walk's prefix facts, and one width function
+  filed: 2026-12-21 manager, from review r269 (CHECKS-3, CHECKS-5, CHECKS-6, GENFORM-2)
+  status (2026-12-21): not started. Two wrong folds pass every suite; a small quadratic copy passes the 192 MB cap
+  trigger: the next change to src/gen/lmwalk.c or to `pcrec_cwmax`
+  refs: docs/dev/reviews/2026-12-21-r269-lmspine.md; K148, K150; src/gen/lmwalk.c; src/opt/mrl.c
+  Work: trace assertions on `(?!ab)[a-z]+@x` (decision `g1`) and on a summed width; peaks compared at two sizes instead of one cap; an assertion that the MEMORY arm reaches the fold; then `lm_maxw` against `pcrec_cwmax` (they differ on unbounded zero-width repeats, calls and callouts, so a swap can move bytes).
 - [W7-SITE-TALLY] STATE:not-started — W7's stride-4 scope window has no distinct-failure-site count (period-4 aliasing)
   filed: 2026-11-25 manager (review r104 CHECKS-7, lane arenafix)
   status (2026-11-25): filed; SUSPECTED only: stride 4 on scope-window points could alias a period-4 allocation pattern, and nothing counts the distinct failure sites the strided run reaches
@@ -1347,7 +1348,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/design/vlookbehind.md §5.6; tests/codegen/enc_entry_list.c
 - [LOOK-LOCATE] STATE:not-started — a positive lookaround's fixed part as a LOCATE window span at its signed offset
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)
-  status (2026-12-21): scheduled by the owner after [FLIP-LOSSES] unit 4, together with the [UTF8-RATE] table (D212 add. 5); architecture note in lane looklocarch; a reader of the lookaround item (docs/design/span_arms.md §5.3: the first member of D168's producer), not of U-G1
+  status (2026-12-21): after [FLIP-LOSSES] unit 4, with the [UTF8-RATE] table (D212 add. 5); architecture note ACCEPTED (docs/design/memfn/look_locate_arch.md); design in lane looklocdes, no build go; reads the lookaround item (docs/design/span_arms.md §5.3, D168's producer), not U-G1
   trigger: FIRED 2026-12-21: span_arms unit L3 has landed, and bench utf8 `asr-lb-fixed` (`(?<=é)x`) is a cell whose rarest bytes sit in a lookbehind
   refs: docs/design/span_arms.md §5.3, §10; docs/dev/reviews/2026-11-08-r1-spanarms.md; D168; D172; [REQ-LOOKAROUND]
   The item, placed at its negative offset, joins the one find-the-span choice set as a window span (Frank 2026-11-06: `(?<=\x00\x01)[a-z]+` locates on the lookbehind's bytes). The kit honours the span's verify flag (D172); no new kit mechanism.
@@ -2651,7 +2652,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [COVER-WALK-QUAD] STATE:not-started — cc_width/kn_walk in known.c quadratic on repeated .*a
   filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-  status (2026-12-01): measured, not designed: witnesses .*a x2048 2.1 s (p ~ 1.95), a*b x2048 1.4 s
+  status (2026-12-01): measured, not designed: witnesses .*a x2048 2.1 s (p ~ 1.95), a*b x2048 1.4 s; r269 (2026-12-21): `[0-9]*[a-z]` x 1000/2000/4000 0.19/0.70/2.58 s, `kn_step` under `pcrec_cover`
   next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
   refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [CLASS-UTF8-FLOOR] STATE:not-started — utf8 property classes cost a 0.2 s compile floor
@@ -2739,6 +2740,14 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: tests/ci/cloud_test_shards.tsv (header); tests/ci/cloud_plan.py; [CLOUD-SUITE] (closed parent, plan_completed.md)
 
 ## Boonies
+- [ALT-REPEAT-FIND] STATE:not-started — recognise a bounded repeat written out as alternatives (`ab|aab|aaab` is `a{1,3}?b`)
+  filed: 2026-12-21 owner, a question on K194, verbatim: "I'm hesitant to create pattern specific optimizations but isn't this a{1,x}?b ? I'm wondering if there is a general analysis"
+  status (2026-12-21): not started. The equivalence RUN in python3 `re`: 157,456 cases, 0 differ (shortest first is lazy, longest first is greedy). Test corpus: 0 of 6,231 patterns hold a chain of 3 or more (a floor: literal lists only)
+  trigger: a census of real patterns (mined corpora, counts only) or a user pattern that has the shape; D212 add. 1's hold applies
+  refs: known_issues K194 (the memory bug, separate); docs/design/alt_normal_form.md; src/opt/altnf.c
+  THE FORM (owner 2026-12-21, his proposal: work "from the end ... back towards the front incrementally, it might be more useful in general patterns as a way to simplify them"): after prefix factoring, fold bottom-up with local rules on ADJACENT branches: `T|H{1,n}?T` -> `H{0,n}?T`; `H{1,n}T|T` -> `H{0,n}T`; `H H{0,n}?` -> `H{1,n+1}?`. H and T are equal subtrees (a structural hash), no captures; nullable H NOT tested. n = 1 is the common case: `color|colour` -> `colou??r`, `http|https` -> `https??`.
+  RUN 2026-12-21 (python3 `re`): each rule 551,040 cases, 0 differ, H with several ways to match included; a partial list folds too (`ab|aab|aaab|ac` -> `a(?:a{0,2}?b|c)`). The one-way-H condition belongs to PREFIX FACTORING only: factoring a many-way H by hand differs on 510 of 45,920 (`(?:ab|a)b|(?:ab|a)(?:ab|a)b` on `abab`).
+  Reach, test corpus, plain literal lists: 16 patterns with an optional middle, 365 with an optional end (many are test shapes like `a|ab`). Compiled size on the VM: `color|colour` 4,245 -> 3,369 bytes, `http://|https://` 4,281 -> 3,699; the DFA unchanged. Speed not measured. K194 is not fixed by this: the list is factored first, and that is where the memory goes.
 - [KIT-DENY-CLASS] STATE:not-started — class the kit's 15 caller-facing `--memfn=no-*` deny rows under D195's caller-effect rule
   filed: 2026-12-16 manager ([FLAG-DEMOTE] landing; design flag_demote_map.md 4.3, r241 F21)
   status (2026-12-16): not started; BOONIES weight. The kit (2026-12-15): ARV-10 is not in flight; when it opens it takes the lever channel, not an options row

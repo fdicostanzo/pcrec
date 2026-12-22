@@ -574,6 +574,7 @@ Recount 2026-12-21 (lane adm1221): every first-parent merge since the last RUN l
 - 2026-12-18 d8f9ea6b9 major — merge lane/fliprefx: [FLIP-LOSSES] units 2a (RM-5, the pure-stay primitive dfa_edge_stays) and 2b (req_pres_byte + pcrec_memfn_pres_kind), r246; refactors of shared mechanisms, byte-identical (0 movers); make test + 11 mech rows GREEN
 - 2026-12-18 42f38f2f2 major — merge lane/flipref2x: [FLIP-LOSSES] unit 2c (RM-1, the shared seed iterator in src/ir/dfa.c), r247; refactor of a shared mechanism, byte-identical; make test + mech S4620-S4622 GREEN
 - 2026-12-19 dfe1e19e5 major — merge lane/flipref3x: [FLIP-LOSSES] unit 2d (RM-7, desc.c owns the piece description's per-kind rule, req.c reads it), r250, K191 filed; refactor of a shared mechanism, byte-identical
+- 2026-12-21 c447dc008 minor — merge lane/lmspine: K148 + K150, the lookbehind walk's facts and widths built once per element (src/gen/lmwalk.c), r269; emitted C byte-identical over the corpus; cloud make test + 5 mech rows GREEN
 
 Count base (r267 CHECKS-8): the 2026-12-13 RUN line records mech RED on 2 rows and D177 says a red run resets nothing; this does not change the trigger conclusion below.
 

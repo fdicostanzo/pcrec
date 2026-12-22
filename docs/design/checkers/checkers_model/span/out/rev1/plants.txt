@@ -1,0 +1,23 @@
+ctx plant=dead-in programs=1920 mixed-refused=0 dollar-newline-refused=0 cases=82560 matching=52163 machine-wrong=30503 libpcre2-differs=not run
+  first machine: c|${(?:[ab])+ & (?:a)*} on 'b': definition (False, None, []), got (True, (0, 1), [(0, 1)])
+ctx plant=revnotest programs=1920 mixed-refused=0 dollar-newline-refused=0 cases=82560 matching=52163 machine-wrong=5318 libpcre2-differs=not run
+  first machine: ${a|ab & ~a|ab}|b on 'ab': definition (False, (1, 2), [(1, 2)]), got (False, (0, 2), [(0, 2)])
+ctx plant=nodrop programs=1920 mixed-refused=0 dollar-newline-refused=0 cases=82560 matching=52163 machine-wrong=2435 libpcre2-differs=not run
+  first machine: ${(?:a)? & (?:a)*}(?:[abc])? on 'b': definition (True, (0, 1), [(0, 1), (1, 1)]), got (False, (0, 0), [(0, 0), (1, 1)])
+ctx plant=deadswap programs=1920 mixed-refused=0 dollar-newline-refused=0 cases=82560 matching=52163 machine-wrong=25749 libpcre2-differs=not run
+  first machine: c|${(?:[ab])+ & a|ab} on 'b': definition (False, None, []), got (True, (None, 1), [(None, 1)])
+ctx plant=bodykey programs=1920 mixed-refused=0 dollar-newline-refused=0 cases=82560 matching=52163 machine-wrong=3540 libpcre2-differs=not run
+  first machine: ${(?:a)? & ~a|ab & a|ab} on '': definition (False, None, []), got (True, (0, 0), [(0, 0)])
+ctx plant=bodypol programs=1920 mixed-refused=0 dollar-newline-refused=0 cases=82560 matching=52163 machine-wrong=292 libpcre2-differs=not run
+  first machine: ${${(?:a)? & (?:[ab][ab])*}(?:b)* & (?:[ab][ab])*} on 'b': definition (False, (0, 0), [(0, 0), (1, 1)]), got (True, (0, 1), [(0, 1), (1, 1)])
+core plant=nodrop programs=6728 mixed-refused=0 dollar-newline-refused=0 cases=289304 matching=189729 machine-wrong=0 libpcre2-differs=not run
+anch plant=mixevery programs=5120 mixed-refused=0 dollar-newline-refused=0 cases=220160 matching=94556 machine-wrong=6835 libpcre2-differs=not run
+  first machine: ${(?:a|b$)+ & ~a$} on 'ba': definition (False, (0, 1), [(0, 1)]), got (True, (0, 2), [(0, 2)])
+anch plant=mixno programs=5120 mixed-refused=0 dollar-newline-refused=0 cases=220160 matching=94556 machine-wrong=16626 libpcre2-differs=not run
+  first machine: ${a$ & (?:\Aa|b)+} on 'a': definition (True, (0, 1), [(0, 1)]), got (False, None, [])
+nl plant=dollarend programs=1280 mixed-refused=272 dollar-newline-refused=0 cases=121968 matching=38956 machine-wrong=1591 libpcre2-differs=not run
+  first machine: ${(?:[ab
+])+ & $
+} on '\n': definition (True, (0, 1), [(0, 1)]), got (False, None, [])
+loop plant=oldloop programs=3888 mixed-refused=0 dollar-newline-refused=0 cases=167184 matching=152030 machine-wrong=0 libpcre2-differs=616
+  first libpcre2: ${(?:(?:a)*|b){0,2} & ~a} on 'ba': definition (True, (0, 0), [(0, 0), (0, 2), (2, 2)]), got (True, (0, 0), [(0, 0), (0, 1), (1, 1), (2, 2)])

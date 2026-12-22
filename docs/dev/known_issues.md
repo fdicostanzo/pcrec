@@ -32,6 +32,55 @@ SIBLINGS (same class, no shared writer, so reported and not fixed): four other r
 
 
 
+## K198 — OPEN (found by review r274 earlyref, F12, 2026-12-21; no plan row: a bug, D203) — the alternation merge's passes are outside its own work limit
+
+REPRO (the critic's, the first figure re-run by its coordinator): 20,000 branches with 400 extra widths take 15 s of compile CPU, 4 s with the merge denied; a 474,939-byte pattern 100 s (docs/dev/reviews/2026-12-21-r274-earlyref.md, GROWTH-2).
+
+CLASS: a pass with a declared work limit (PCREC_MAX_ALTNF_WORK) that charges only part of its work. **Fix shape (class level):** charge a pass when it starts, by the branches it visits; then ask every other `PCREC_MAX_*_WORK` limit which loops it leaves out (grep limits.def). Siblings: K160, K194.
+
+## K197 — OPEN (found by review r274 earlyref, F11, 2026-12-21; no plan row: a bug, D203) — prefix factoring rebuilds every branch tail at every level: 2.5 GB before a refusal
+
+REPRO (the critic's, re-run by its coordinator): a 359,998-byte alternation is refused after 2,506 MB and 34 s; 125 MB and 1 s with factoring denied (docs/dev/reviews/2026-12-21-r274-earlyref.md, GROWTH-3).
+
+CLASS: arena-backed builders that copy what they could share (coding guide), the family of K154 and K194. **Fix shape (class level):** share the tail between levels, or build it once at the last level; an arena byte budget per attempt (K196's ledger) bounds the whole class.
+
+## K196 — OPEN (found by review r274 earlyref, F10 and F13, 2026-12-21; no plan row: a bug, D203) — a compile rescued by a retry, and one refused after it, still builds whole over-limit artifacts
+
+REPRO (the critic's, re-run by its coordinator): six nested `{41}` are refused at 2,975 MB although `--unroll=1` compiles in about 11 MB; a 242-byte ring of calls is refused at 597 MB. The same before and after K151's fix: the second, complete run is not stopped early (docs/dev/reviews/2026-12-21-r274-earlyref.md, GROWTH-1, RETRY-2).
+
+CLASS: work done before a size refusal (K151, K154). **Fix shape (class level):** one ledger per attempt (code bytes, total bytes, nodes, arena bytes) with two answers past a bound, stop or count only; the complete run needs an over-limit attempt's figures, not its text, so it counts and discards, and the second run goes away.
+
+## K195 — OPEN (found by lane k192fix's sibling survey, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: a VM artifact with a DFA pre-scan runs that scan again after every failed attempt, quadratic in the subject
+
+REPRO (RUN on main 78630e9f0, `--features all --emit-main`, gcc -O2, `perf stat -e instructions:u`, whole process). Answers are the same with and without the pre-scan.
+
+| pattern | subject | default, 16 / 32 / 64 KiB | `-fno-prefilter` |
+|---|---|---|---|
+| `(?>a\|ab)*c` | `abab..abc` | 884 / 3,524 / 14,075 M | 4.3 / 6.4 / 10.6 M |
+| `(?>a*?)b` | `aa..ab` | 14.7 / 48.1 / 178.2 M | 3.8 / 5.4 / 8.5 M |
+
+MECHANISM (read in the emitted `rx_search_run`): after a failed attempt the loop steps one position and calls `rx_prefilter` from there. The pre-scan answers for the pattern WITHOUT its cut or lookaround, so it accepts again at once, but only after reading to that wider match's end (here the end of the text), forward and then in reverse. Cost: failed attempts x distance to that end.
+
+CLASS: a check that is only a filter is asked again with no memory of what it has already read. K192 is the same class at the scan's own re-entry (a kept hit bounds it); that memory does not help here, because the machine itself runs again. Reach: any VM pattern whose pre-scan accepts what the VM rejects (cuts, lookarounds, backreferences). The lane's survey flagged 12 corpus patterns; in some (`[^b]*+c`, `a+(?=(?<!a))`) the VM is quadratic by itself with or without the pre-scan, which is ordinary backtracking cost and not this bug.
+
+**Fix shape (class level):** the pre-scan is a filter, so skipping a call never moves an answer: bound the total it may read by the progress made (an accept already in hand stays valid as "a wider match may start here"; or stop asking after its re-runs have read more than the subject once, and go on attempt by attempt). Which one is a design choice to be measured on patterns where the re-run pays. With the fix: cells in the counted-loads growth check (tests/litscan/gate_growth.py on lane/k192fix). Until then `-fno-prefilter` avoids it.
+
+## K194 — OPEN (found by review r269 lmspine, GENFORM-1, 2026-12-21; no plan row: a bug, D203) — alternatives sharing ever longer prefixes cost gigabytes in `pcrec_altnf`, and the pattern is ACCEPTED
+
+REPRO (RUN, main): `ab|aab|aaab|...`, n alternatives. n = 50 / 100 / 200 peaks at 31 / 312 / 3,515 MB (x10 per doubling) on a pattern of 20 KB; rc 0.
+
+MECHANISM (the critic's heap profile; the code read, the attribution not re-run): `anf_heads_init` (src/opt/altnf.c) takes a new bucket table from the COMPILE arena on every merge pass, and factoring runs a pass per shared letter per list. The arena frees nothing before the compile ends.
+
+CLASS: scratch memory of a repeated pass taken from an arena that lives for the whole compile (coding guide: arena-backed builders). Sibling in the same file: K160 (time, not memory). Fix shape: one head map per compile that grows and is reused, or a scratch mark released after each pass; then grep the other passes under src/opt for a per-round `pcrec_arena_alloc(&cx->arena, ..)`. A growth-section cell with the fix.
+
+## K193 — OPEN (found by lane lmspine's whole-compiler probe, 2026-12-21; no plan row: a bug, D203) — alternatives that nothing factors compile quadratically, 15 s of CPU at 4,000
+
+REPRO: n alternatives opening with distinct overlapping classes (`[qa]0|[qb]1|[qab]2|...`) inside `(?:..){2}z`: 0.82 / 3.1 / 15.1 s at n = 1,000 / 2,000 / 4,000 and 31 / 76 / 283 MB (docs/dev/lanes/lmspine_evidence/sib.py on lane/lmspine).
+
+MECHANISM (profiled on the `(?:..)*z` form): the DFA subset construction (`make_state_plain`, `cont_push`), each state holding up to n positions. Bounded by the automatic DFA work budget, so it is slow, never unbounded.
+
+CLASS: the same cost as [SUBSET-WIDE] (wide literal alternations, about n^1.7); fix the two together, by cost, with a growth-section cell. `a?+` and `a{1,2}` repeated n times (3.0 s at 4,000) are not profiled and may be the same.
+
 ## K192 — OPEN (found by review r268 looklocate, COORD-1, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: the engine loop's re-entry repeats an unbounded `memchr` for a necessary byte on every run hit, a LIVE QUADRATIC inside one search, default flags
 
 Where the pre-check is a required run PLUS a necessary byte outside the run, the re-entry (`-freq-handoff`) asks both again at each re-entry, and the byte's `memchr` runs to wherever that byte next occurs, often the end of the text: O(run hits x n). Answers are unaffected; this is time only.
@@ -332,7 +381,7 @@ The Warshall closure and `cg_eligibility`'s rounds cost O(T^3): 5.7 s at T=2000 
 **Repro:** `make && python3 -I tests/growth/run_growth.py --doubling --doubling-only spine/lit,spine/uni` (serial; REPORT lines name each step over x3.0).
 **Not diagnosed:** a walk quadratic in the spine length that a later size-keyed path replaces above n=4000 to 8000 (SUSPECTED, the drop at 8000 is the sign); no profile taken, no src/ read. The cost at the largest accepted n is small (a few seconds), so this is a measured superlinear step, not a limit failure.
 **Owner ruling that applies:** growth-time-bound ("fix first" for superlinear compile steps); the fix waits for the owner's go.
-**Addendum (lane lmspine, 2026-12-21): the witnesses are linear after the K150 fix.** The quadratic walk was the landmark walk's per-candidate prefix copy. `spine/lit` at 500 to 128,000 reads x1.6 to x2.6 per doubling and `z_cls`, `cat_ncgrp`, `uni` at most x2.96, no REPORT line; r146's `(a)a` + `b`×n + `x` peaks at 9 / 11 / 15 / 23 / 39 MB at n = 1000 to 16000 (was 142 / 545 / 2,150 MB at 1000 to 4000). Left OPEN for the manager to close: the lane's go named K148 and K150 only.
+**Addendum (lane lmspine, 2026-12-21; corrected by review r269 COMPLEX-2): most witnesses are linear after the K150 fix, `spine/uni` is not.** r269 re-ran it three times: x3.07 to x3.33 from 4000 to 8000, a REPORT line each time, and the same cost with the landmark walk switched off, so another pass owns that step. This issue stays OPEN for it. The quadratic walk was the landmark walk's per-candidate prefix copy. `spine/lit` at 500 to 128,000 reads x1.6 to x2.6 per doubling and `z_cls`, `cat_ncgrp` at most x2.96; r146's `(a)a` + `b`×n + `x` peaks at 9 / 11 / 15 / 23 / 39 MB at n = 1000 to 16000 (was 142 / 545 / 2,150 MB at 1000 to 4000).
 **Addendum (review 2026-12-02 r146, COMPLEXITY-3, pre-existing; filed by lane vlbfix):** the "not a limit failure" sentence is false for MEMORY. With a leading capture group the AUTO route's DFA attempt is quadratic in memory: `(a)a` + `b`×n + `x`, features all, default engine: n = 1000 / 2000 / 4000 → maxrss 142 / 545 / 2,150 MB (x3.8-3.9 per doubling); n = 8000 (an 8,005-byte pattern) and 16000 are killed by a 6 GB watchdog (peak 6.63 GB) at stage 1 and stage 2 alike; n = 32000 and 64000 compile (36, 65 MB: a budget declines the attempt). A limit failure, D203 class: an uncharged per-state store (sibling of K166). Repro and numbers: docs/dev/reviews/2026-12-02-r146-vlbcode.md (COMPLEXITY-3).
 
 ## K161 — OPEN (found by lane grow9's per-doubling report, 2026-11-23; filed by lane grow9fix; plan row [GROWTH-AXES] names the axes; not scheduled) — possessive and star depth nests cost x12 to x15 per doubling of depth, 27 to 45 s CPU at the shipped depth limit

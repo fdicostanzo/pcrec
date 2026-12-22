@@ -1,0 +1,72 @@
+--- tree/src/ir/nfa.c	2026-12-21 16:25:57.000000000 -0500
++++ fit/proto/nfa.c	2026-12-21 16:37:45.163976665 -0500
+@@ -102,9 +102,16 @@
+  * A_CAP). Missing one does not miscompile — the fallback is compile_ast's own
+  * entry deref — but it does perturb trie ELIGIBILITY, which would show up as a
+  * §5.4 byte-identity gate failure rather than as a wrong answer. */
++#define CHK_SPAN 2
++static int span_mode, span_here;
++static int is_span(const Ast *a)
++{
++    return a->k == A_CAP && a->l->k == A_CAT && a->l->r->k == A_LOOK && !a->l->r->u.look.behind;
++}
+ static const Ast *ast_bare(const NB *b, const Ast *a)
+ {
+     for (;;) {
++        if (is_span(a) && b->lower->look == NFA_LOOK_PRODUCT) return a;
+         /* [UCP] U3 an island build keeps the wide class: it IS the
+          * character-level edge, and its byte child is the all-byte form. */
+         if (b->island) {
+@@ -202,6 +209,7 @@
+ }
+ 
+ static Frag compile_ast(NB *b, const Ast *a);
++static Frag nfa_chk(NB *b, const Ast *a);
+ 
+ /* [UCP] U3 the ASCII members of code-point set `iv`/`n` as a byte image: the
+  * part of an island state that steps by bytes. */
+@@ -688,6 +696,27 @@
+      * result slot rather than one per site (K152); the calls and the joins
+      * are in the order the two loops made them. */
+     Frag f = { -1, {0} };
++    int m = 0;
++    const int spn = span_here; span_here = 0;
++    while (spn && m < nsp && rs[nsp - 1 - m]->k == A_LOOK && !rs[nsp - 1 - m]->u.look.behind) m++;
++    if (m && b->lower->look == NFA_LOOK_PRODUCT) {   /* span: host = the rest */
++        for (int k = 0; k < m; k++) {
++            span_mode = 1; Frag c = nfa_chk(b, rs[nsp - m + k]); span_mode = 0;
++            b->nfa->st[c.start].bot = 1;
++            f = f.start < 0 ? c : frag_cat2(b, f, c);
++        }
++        int hn = nsp - m;
++        for (int j = 0; j <= hn; j++) {
++            const Ast *x = !b->rev ? (j == 0 ? t : rs[j - 1]) : (j == hn ? t : rs[hn - 1 - j]);
++            f = frag_cat2(b, f, compile_ast(b, x));
++        }
++        for (int k = 0; k < m; k++) {
++            span_mode = 1; Frag c = nfa_chk(b, rs[nsp - m + k]); span_mode = 0;
++            b->nfa->st[c.start].bot = 2;
++            f = frag_cat2(b, f, c);
++        }
++        return f;
++    }
+     for (int j = 0; j <= nsp; j++) {
+         const Ast *x = !b->rev ? (j == 0 ? t : rs[j - 1])
+                                : (j == nsp ? t : rs[nsp - 1 - j]);
+@@ -914,7 +943,7 @@
+     }
+     PcrecChk *c = &nfa->chks[nfa->nchk];
+     c->look = a;
+-    c->side = (uint8_t)(a->u.look.behind != b->rev ? CHK_CONSUMED : CHK_UPCOMING);
++    c->side = (uint8_t)(span_mode ? CHK_SPAN : a->u.look.behind != b->rev ? CHK_CONSUMED : CHK_UPCOMING);
+     c->pol  = (uint8_t)(a->u.look.neg ? CHK_HOLDS_OUT : CHK_HOLDS_IN);
+     c->m = NULL;
+     Frag f = frag_single(b, N_CHK);
+@@ -1024,6 +1053,7 @@
+ static Frag compile_ast(NB *b, const Ast *a)
+ {
+     a = ast_bare(b, a);   /* [M4.5b]: the group erasure, re-applied — see above */
++    if (is_span(a) && b->lower->look == NFA_LOOK_PRODUCT) { span_here = 1; return nfa_cat(b, a->l); }
+     switch (a->k) {
+     case A_CLASS: return nfa_class(b, a);
+     case A_EMPTY: return frag_row(b, a);   /* [INLINE-C] 1a: its row (exact) */

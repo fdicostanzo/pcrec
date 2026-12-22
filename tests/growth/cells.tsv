@@ -25,8 +25,9 @@
 # up to the same NFA edge at raise 0, but one unit past it the emit-code cap refuses, so a pair would name two limits.
 # z_mid is the zero-width run BETWEEN two classes, inside a landmark candidate's prefix (K148, fixed 2026-12-21).
 # lm_cat, lm_cls, lm_alt2 (memory family, raise 0) are pairs at the emit-code edge, bisected 2026-12-21 after the
-# K150 fix: 7743 / 7744, 7743 / 7744, 5474 / 5475 (the far-past 8000 kept). With K150 back the limit cells run
-# away past the 3 GB bound.
+# K150 fix: 7743 / 7744, 7743 / 7744, 5474 / 5475 (the far-past 8000 kept). These sizes guard the copied
+# prefix: with a copy per candidate back the limit cells run away past the 3 GB bound. They do not reach the prefix-facts
+# fold (the decision stops earlier at this length); run_compile_stack.sh's MEMORY arm, at 4,000 elements, does.
 # The limit cells' sizes (2026-11-21, grow4; bisected with the default build, 1 unit past = refused):
 #   (raise 0 edges, bisected the same way, with a main(); limit n / twin n: alt_cap_emit 799 / 802, cat_grp_emit 1007 / 1009,
 #     named_emit 990 / 993 (emit code 500,000 bytes), lit_ship 131069 / 131070, anchors_ship 131070 / 131071 (NFA states))

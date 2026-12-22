@@ -1,0 +1,29 @@
+/^a|b/ & /./                   on 'b'     WHOLE HOLDS SEARCHED (0, 1) FIND-ALL [(0, 1)] | machine same | libpcre2 same
+(?:${/^a/ & /./})+             on 'aa'    WHOLE HOLDS SEARCHED (0, 2) FIND-ALL [(0, 2)] | machine same | libpcre2 same
+(?:${/^a|b/ & /./}b)+ & /.+/   on 'abab'  WHOLE HOLDS SEARCHED (0, 4) FIND-ALL [(0, 4)] | machine same | libpcre2 same
+/.+/ & /a.*/                   on 'bab'   WHOLE FAILS SEARCHED (1, 3) FIND-ALL [(1, 3)] | machine same | libpcre2 same
+/[ab]+/ & ~/a.*/               on 'abb'   WHOLE FAILS SEARCHED (1, 3) FIND-ALL [(1, 3)] | machine same | libpcre2 same
+/a|ab|abb/ & ~/a/              on 'abb'   WHOLE HOLDS SEARCHED (0, 2) FIND-ALL [(0, 2)] | machine same | libpcre2 same
+/a+/ & /(?:aa)*/               on 'aaaaa' WHOLE FAILS SEARCHED (0, 4) FIND-ALL [(0, 4)] | machine same | libpcre2 same
+/a+?/ & /(?:aa)*/              on 'aaaaa' WHOLE FAILS SEARCHED (0, 2) FIND-ALL [(0, 2), (2, 4)] | machine same | libpcre2 same
+/a*/ & ~/a/                    on 'ab'    WHOLE FAILS SEARCHED (0, 0) FIND-ALL [(0, 0), (1, 1), (2, 2)] | machine same | libpcre2 same
+/(?:a*|b){0,2}/ & ~//          on 'ba'    WHOLE HOLDS SEARCHED (0, 1) FIND-ALL [(0, 1), (1, 2)] | machine same | libpcre2 same
+/[ab]+/ & (/a+/ & ~/a/)        on 'aa'    WHOLE HOLDS SEARCHED (0, 2) FIND-ALL [(0, 2)] | machine same | libpcre2 same
+/a+/ & ~(/a+/ & /aa/)          on 'aa'    WHOLE FAILS SEARCHED (0, 1) FIND-ALL [(0, 1), (1, 2)] | machine same | libpcre2 same
+/.*/ & /b.*/                   on 'ab'    WHOLE FAILS SEARCHED (1, 2) FIND-ALL [(1, 2)] | machine same | libpcre2 same
+x${/a$/ & /a/}y                on 'xay'   WHOLE HOLDS SEARCHED (0, 3) FIND-ALL [(0, 3)] | machine same | libpcre2 same
+/\d+/ & /^\d$/                 on 'a12 1' WHOLE FAILS SEARCHED (1, 2) FIND-ALL [(1, 2), (2, 3), (4, 5)] | machine same | libpcre2 same
+/\d+/ & /^\d$/                 on '12 3'  WHOLE FAILS SEARCHED (0, 1) FIND-ALL [(0, 1), (1, 2), (3, 4)] | machine same | libpcre2 same
+/\d+/ & ~/7\d*/                on 'a7 12' WHOLE FAILS SEARCHED (3, 5) FIND-ALL [(3, 5)] | machine same | libpcre2 same
+/\d+/ & ~/7\d*/                on '7 12 77 37' WHOLE FAILS SEARCHED (2, 4) FIND-ALL [(2, 4), (8, 10)] | machine same | libpcre2 same
+/(^a)(?1)/ & /../              on 'aa'    WHOLE FAILS SEARCHED None FIND-ALL [] | machine same | libpcre2 same
+/../ & /(^a)(?1)/              on 'aa'    WHOLE FAILS SEARCHED None FIND-ALL [] | machine same | libpcre2 same
+(DEFINE)(a+) /(?1)b/ & /a.*/   on 'xaab'  WHOLE FAILS SEARCHED (1, 4) FIND-ALL [(1, 4)] | machine same | libpcre2 same
+^x|${/^a/ & /./}b              on 'cab'   WHOLE FAILS SEARCHED (1, 3) FIND-ALL [(1, 3)] | machine same | libpcre2 same
+/a$\n/ & /(?s:.)+/             on 'a\n'   WHOLE HOLDS SEARCHED (0, 2) FIND-ALL [(0, 2)] | machine same | libpcre2 same
+/a$\n?/ & /(?s:.)+/            on 'a\n'   WHOLE HOLDS SEARCHED (0, 2) FIND-ALL [(0, 2)] | machine same | libpcre2 same
+/(?s:.)+/ & /a$\n/             on 'a\n'   WHOLE HOLDS SEARCHED (0, 2) FIND-ALL [(0, 2)] | machine same | libpcre2 same
+/a\z\n/ & /(?s:.)+/            on 'a\n'   WHOLE FAILS SEARCHED None FIND-ALL [] | machine same | libpcre2 same
+bare ~foo, longest first       on 'foobar' WHOLE HOLDS SEARCHED (0, 6) FIND-ALL [(0, 6), (6, 6)] | machine same | libpcre2 same
+bare ~foo, longest first       on 'foo'   WHOLE FAILS SEARCHED (0, 2) FIND-ALL [(0, 2), (2, 3), (3, 3)] | machine same | libpcre2 same
+bare ~foo, shortest first      on 'foobar' WHOLE HOLDS SEARCHED (0, 0) FIND-ALL [(0, 0), (0, 1), (1, 1), (1, 2), (2, 2), (2, 3), (3, 3), (3, 4), (4, 4), (4, 5), (5, 5), (5, 6), (6, 6)] | machine same | libpcre2 same

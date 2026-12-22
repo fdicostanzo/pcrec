@@ -1,0 +1,14 @@
+/^a|b/ & /./                   on b      WHOLE HOLDS SEARCHED (0, 1) FIND-ALL [(0, 1)] | machine same | libpcre2 same
+(?:${/^a/ & /./})+             on aa     WHOLE HOLDS SEARCHED (0, 2) FIND-ALL [(0, 2)] | machine same | libpcre2 same
+(?:${/^a|b/ & /./}b)+ & /.+/   on abab   WHOLE HOLDS SEARCHED (0, 4) FIND-ALL [(0, 4)] | machine same | libpcre2 same
+/.+/ & /a.*/                   on bab    WHOLE FAILS SEARCHED (1, 3) FIND-ALL [(1, 3)] | machine same | libpcre2 same
+/[ab]+/ & ~/a.*/               on abb    WHOLE FAILS SEARCHED (1, 3) FIND-ALL [(1, 3)] | machine same | libpcre2 same
+/a|ab|abb/ & ~/a/              on abb    WHOLE HOLDS SEARCHED (0, 2) FIND-ALL [(0, 2)] | machine same | libpcre2 same
+/a+/ & /(?:aa)*/               on aaaaa  WHOLE FAILS SEARCHED (0, 4) FIND-ALL [(0, 4)] | machine same | libpcre2 same
+/a+?/ & /(?:aa)*/              on aaaaa  WHOLE FAILS SEARCHED (0, 2) FIND-ALL [(0, 2), (2, 4)] | machine same | libpcre2 same
+/a*/ & ~/a/                    on ab     WHOLE FAILS SEARCHED (0, 0) FIND-ALL [(0, 0), (1, 1), (2, 2)] | machine same | libpcre2 same
+x${/a$/ & /a/}y                on xay    WHOLE HOLDS SEARCHED (0, 3) FIND-ALL [(0, 3)] | machine same | libpcre2 same
+/\d+/ & /^\d$/                 on a12 1  WHOLE FAILS SEARCHED (1, 2) FIND-ALL [(1, 2), (2, 3), (4, 5)] | machine same | libpcre2 same
+/\d+/ & /^\d$/                 on 12 3   WHOLE FAILS SEARCHED (0, 1) FIND-ALL [(0, 1), (1, 2), (3, 4)] | machine same | libpcre2 same
+/\d+/ & ~/7\d*/                on a7 12  WHOLE FAILS SEARCHED (3, 5) FIND-ALL [(3, 5)] | machine same | libpcre2 same
+/\d+/ & ~/7\d*/                on 7 12 77 37 WHOLE FAILS SEARCHED (2, 4) FIND-ALL [(2, 4), (8, 10)] | machine same | libpcre2 same

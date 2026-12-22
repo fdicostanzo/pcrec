@@ -97,6 +97,9 @@ static long long lm_maxw(const Ast *a)
         return w;
     case A_REP:
         if (a->u.rep.rmax < 0) return -1;
+        /* A `{0}` body adds no NFA state, so no cap bounds the product of the
+         * counts nested in it: asking its width can overflow. */
+        if (a->u.rep.rmax == 0) return 0;
         l = lm_maxw(a->l);
         return l < 0 ? -1 : l * a->u.rep.rmax;
     case A_CAP:

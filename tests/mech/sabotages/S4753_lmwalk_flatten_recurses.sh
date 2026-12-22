@@ -5,7 +5,7 @@
 # Answers and emitted bytes are unchanged; only the compile's own cost sees it.
 #
 # WHERE IT IS SEEN. tests/thread/run_compile_stack.sh's row
-# "20000 zero-width assertions between two classes" (killed by signal).
+# "100000 zero-width assertions between two classes" (killed by signal).
 SAB_ID="S4753-lmwalk-flatten-recurses"
 SAB_FILE="src/gen/lmwalk.c"
 SAB_SUITES="compilestack"

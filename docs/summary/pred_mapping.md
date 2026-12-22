@@ -1,5 +1,5 @@
 # Predicate language <-> pcrec mechanism
-verified: 5e2be745d6d1f05436baaae2b6ae0003ed411111 2026-12-21
+verified: 40570f0543a16e6afa2c2525d0a697cec197e7a6 2026-12-21
 
 What each predicate concept costs pcrec, and who builds it. Rule: shared blocks are specified by the predicate
 session and BUILT by main; predicate-only blocks are the predicate lane's (docs/dev/pred/building_blocks.md §3,
@@ -9,8 +9,8 @@ builder column).
 guiding light", so the tree has no other record). 74 blocks: 33 category 1 (core, built together), 28 category 2 (later
 units), 13 category 3; 15 of the 33 core blocks are main's (building_blocks.md §3). §7 maps the owner's three phrases to blocks. In the
 phase table the checker product sits in phase 6 (§4); no predicate-language block is built, only the
-checker rows (checkers_lookaround.md). [CHECKERS] next is U4 toward U7 (intersection, `&`) AHEAD of further
-optimization (owner 2026-12-15, D212 add. 1: predicate-shaped patterns first).
+checker rows (checkers_lookaround.md). [CHECKERS] U7 (intersection) is designed; its
+build waits for [DFA-WIDE-STATES]. It goes AHEAD of further optimization (owner 2026-12-15, D212 add. 1).
 
 **One mechanism: the checker product.** Every DFA-hosted member of the conditions family is the main automaton
 run in product with a small checker, differing only in WHERE the checker starts and WHERE it is read: a declared
@@ -40,8 +40,8 @@ checker and its price/cap; the predicate session owns `h: S`'s meaning (which pa
 
 **`(?=A)B` is NOT exact span**: A may end past B (`(?=abc)ab` on "abc"). Only a provably CONTAINED lookahead
 equals `(AΣ*)&B` (cond_family.md §4's qualifier; quote it). So plain PCRE cannot reach the exact-span row in
-general. Owner LEANS to new syntax, probably an optional `&` (intersection), spelling TBD: a lean, not a ruling
-(M-21). Mechanism and syntax are untethered (D196 add. 2): the row is built for the mechanism regardless.
+general. New syntax: an optional package of `&`, `~` and family, off by default, operators "almost certain"
+(owner 2026-12-21, D214, M-24); asked of the predicate session: M-23 (flags around `&`), M-24. Mechanism and syntax are untethered (D196 add. 2): the row is built for the mechanism regardless.
 
 **When a block comes up:** say which part is pcrec mechanism (a checker row, a DFA expansion, tags) and which is
 predicate meaning; check any claimed lowering for an "A can run past B" gap.

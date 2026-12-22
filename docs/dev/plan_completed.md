@@ -6863,3 +6863,12 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   RULING growth-memcap (Frank 2026-11-20, his words): "yes. The point is to induce instability and make sure the exit is graceful." The runner also runs every cell under a LADDER of low memory caps (several caps, since the failing point moves with build and allocator); PASS = any clean refusal (the named limit or out-of-memory); FAIL = crash, abort, hang or timeout. The named-limit rule above still binds the uncapped column.
   RULING growth-stackcap (Frank 2026-11-20): "no but note as future direction". FUTURE DIRECTION: a ladder of threads smaller than the stack budget; today limits.md §3.10¶4 promises an overflow, not a refusal, below the budget, so every such cell fails by design until that promise changes.
   DIRECTION library-vs-process (Frank 2026-11-20, his words): "Also, library vs process. I want to see if a series of tests run in a single process using the library crashes. That will test if it cleans up". The runner gains a LIBRARY mode: one process calls pcrec_compile on the whole cell series (refusals and memory-cap failures included) and must not crash, must leave no leak (LeakSanitizer) and must still compile a control pattern correctly at the end; the CLI-per-cell mode stays.
+
+## Completed 2026-12-21 (manager)
+
+- [SWEEP-SELFTEST-PAR] STATE:completed — run emit_sweep.py.test's composition sweeps in parallel; it passes its 600 s bound
+  completed: 2026-12-21 manager: merged (lane sweeppar cbb3e348d)
+  filed: 2026-12-21 manager, from the first complete `make testscripts` run (the script Makefile had no rule for topic-named tests)
+  status (2026-12-21): DONE: a pool of 6 sweeps; 999 s serial before; 207 s on a quieter box and 299 s under load after; same 38 PASS lines
+  next: none
+  refs: scripts/tests/emit_sweep.py.test (csweep); D48; docs/dev/lanes/sweeppar_report.md
