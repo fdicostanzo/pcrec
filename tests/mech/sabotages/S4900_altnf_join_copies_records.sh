@@ -4,7 +4,7 @@
 # WHAT IT BREAKS. F7d: equal positions stop looking equal, so a fold is lost (never a wrong one: distinct records are unequal).
 #
 # WHERE IT IS SEEN. tests/altcls/run_altcls_tests.sh (the joinhash stamp).
-SAB_ID="S4900-altnf-join-drops-hashes"
+SAB_ID="S4900-altnf-join-copies-records"
 SAB_FILE="src/opt/altnf.c"
 SAB_SUITES="altcls"
 SAB_DESC='joining two element sequences copies the class records of the second instead of sharing them'

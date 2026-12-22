@@ -217,7 +217,9 @@ that live here because an error in them is silent (wrong answers, no warning).
   lists re-run; bound `PCREC_MAX_ALTNF_WORK`. Callers altcls, UTF-8 lowering.
   Branches are element windows (`AnfSeq`), trees built once at the end (K197); a
   merge pass reads its own width only, charged at 512 reads a unit (K198). Equal
-  classes share one record per call (`AnfCls`), so branches compare by pointer (K203).
+  classes share one record per call (`AnfCls`, a tree on the hash's bits), so
+  branches compare by pointer (K203); a branch a fold made equal to an earlier one
+  is dropped where they meet, or they would be compared whole in every sweep.
 - callgraph.c — [DD-14] THE CALL GRAPH: which groups are called, what they reach;
   sole writer of `.body`; one loop `cg_loop` (SCCs): `minw`, `cwmax`, the group
   table (`pcrec_group_table`); publishes `nonnullable` off `minw` ([K69],

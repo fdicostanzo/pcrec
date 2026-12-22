@@ -232,7 +232,7 @@ m "ac" 0 2
 m "a" 0 1
 m "c" 0 1
 
-# K203: two different classes with one hash are not duplicates (S4935)
+# K203: two different classes with one hash are not duplicates (S4935; the hash: tests/resource section 1g, altnf_hash_copy)
 # pcre2-only
 pattern [\x{4e6b}-\x{4e6d}\x{5fd4}]x|[\x{4e6b}-\x{4e6c}\x{5fd6}-\x{57abb}]x
 features all
@@ -242,12 +242,54 @@ m "\xe5\xbf\x94x" 0 4
 m "\xe4\xb9\xadx" 0 4
 n "\xe5\xbf\x95x"
 
-# K203: nor one prefix (S4935)
+# K203: nor one prefix; the rests differ in two positions, so only rule P compares the two (S4935, review r297 F6)
 # pcre2-only
-pattern [\x{4e6b}-\x{4e6d}\x{5fd4}]x|[\x{4e6b}-\x{4e6c}\x{5fd6}-\x{57abb}]y
+pattern [\x{4e6b}-\x{4e6d}\x{5fd4}]xq|[\x{4e6b}-\x{4e6c}\x{5fd6}-\x{57abb}]yr
 features all
 encoding utf8
-m "\xe6\x80\x80y" 0 4
-n "\xe5\xbf\x94y"
-m "\xe5\xbf\x94x" 0 4
-m "\xe4\xb9\xaby" 0 4
+m "\xe6\x80\x80yr" 0 5
+n "\xe5\xbf\x94yr"
+m "\xe5\xbf\x94xq" 0 5
+m "\xe4\xb9\xabyr" 0 5
+
+# a branch a fold made equal to an earlier one is dropped whatever lies between (r297 F2): a repeat
+pattern (?:bx|by|b*|b[xy])y
+m "bxy" 0 3
+m "byy" 0 3
+m "by" 0 2
+m "bby" 0 3
+n "bxz"
+
+# the same: a capture between
+pattern (?:bx|by|(b)*|b[xy])(?:y|$)
+m "bxy" 0 3
+g 1 -1 -1
+m "by" 0 2
+g 1 -1 -1
+m "bbb" 0 3
+g 1 2 3
+m "bxx" 3 3
+g 1 -1 -1
+
+# the same: \K between
+# pcre2-only
+pattern (?:bx|by|b\Kx?|b[xy])y
+features all
+m "bxy" 0 3
+m "byy" 0 3
+m "by" 1 2
+n "bxx"
+
+# the same: a call between
+# pcre2-only
+pattern (b?c)(?:bx|by|(?1)*|b[xy])y
+features all
+m "cbxy" 0 4
+g 1 0 1
+m "bcbcy" 0 5
+g 1 0 2
+m "cbyy" 0 4
+g 1 0 1
+n "cby"
+m "bcbcbxy" 2 7
+g 1 2 4

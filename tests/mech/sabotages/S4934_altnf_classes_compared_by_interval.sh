@@ -3,7 +3,7 @@
 #
 # WHAT IT BREAKS. K203: each comparison of two branches with one key walks every interval of every position, and no limit sees it.
 #
-# WHERE IT IS SEEN. tests/resource/run_resource_tests.sh section 1g (cube), a count of the intervals read. No answer moves.
+# WHERE IT IS SEEN. tests/resource/run_resource_tests.sh section 1g (cube), a count of the intervals read against a number computed from the pattern. No answer moves.
 SAB_ID="S4934-altnf-classes-compared-by-interval"
 SAB_FILE="src/opt/altnf.c"
 SAB_SUITES="resource"

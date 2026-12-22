@@ -28,9 +28,16 @@
  * form; Gate U1b pins its box counts on the widest classes.
  *
  * DUPLICATES. A mergeable branch identical at every position to an EARLIER
- * mergeable branch is dead whatever lies between (the same string meets the
- * same continuation and fails as the earlier copy did), so it is dropped with
- * no reach test (§3.3 step 1, r7 SIM-1).
+ * mergeable branch is dead whatever lies between, so it is dropped with no
+ * reach test (§3.3 step 1, r7 SIM-1). WHY: the later copy is tried only when
+ * the earlier one has failed at this start. A set sequence consumes the same
+ * characters every time and writes nothing, and backtracking puts back what
+ * the branches between wrote (a capture, `\K`, what a call left), so the
+ * later copy hands the same continuation the same state and fails too; a
+ * branch between that ends the attempt never lets it run. That holds of two
+ * copies in the list as it stands, so also of a copy that a fold made: folds
+ * keep the list's answers. Copies are looked for once before the sweeps, and
+ * in them wherever two branches meet (`anf_merge_pass`).
  *
  * P, PREFIX FACTORING. A maximal run of at least two CONSECUTIVE branches
  * whose first spine element is an equal class becomes `K(?:rests)`, `K` the
@@ -66,7 +73,7 @@
  * unit (`anf_tick_reads`): the branches a pass reads, the pass itself, the
  * count of the whole list per width, the heads a bucket chain walks past, and
  * the positions compared of two branches whose keys are equal by accident, and
- * a lookup of a class that walks past many others.
+ * the intervals compared of two classes whose hashes are.
  * Past it the call starts no new fold or run and leaves the rest of its lists
  * as they are (a decline, never a refusal). NOT CHARGED: what is linear in a
  * list's text and done once per round of it (describing it, its tables by
@@ -77,13 +84,29 @@
  *
  * EQUAL CLASSES. An interval is read twice when its class enters the call or is
  * made by a fold, to hash it and to confirm the class's record (`AnfCls`), and
- * never to compare two branches: that is one pointer a position (K203). It is
- * what bounds the comparison that confirms a fold: one pass makes at most two
- * per branch, and of `m` different branches one has a partner at `log2 m` of
- * its positions on average, so they step over at most `2 log2 m` positions for
- * each read charged. P still pays the interval count of the classes it
- * compares, more than a pointer test costs: that charge decides which lists are
- * finished, and it did not move with the test.
+ * never to compare two branches: that is one pointer a position (K203). Finding
+ * the record walks a tree on the hash's bits, at most 32 records and then those
+ * whose whole hash is the same, which are charged. P still pays the interval
+ * count of the classes it compares, more than a pointer test costs: that charge
+ * decides which lists are finished, and it did not move with the test.
+ *
+ * THE CONFIRMING COMPARISON steps over `w` positions and is not charged; the
+ * reach test after it costs one unit or more, whatever `w` is. What bounds it,
+ * for `m` branches of width `w`:
+ *   - A branch that stays makes at most ONE a pass: the first refusal ends its
+ *     walk. The head it met differs from it at `p`, because an equal one drops
+ *     it. So in a sweep that folds nothing, the branches compared at `p` are
+ *     neighbours with different classes in a group that agrees everywhere else;
+ *     their share of the list is at most the entropy of position `p` given the
+ *     others, and over all `p` those add up to at most `log2 m`. That is
+ *     `m log2 m` comparisons for the `m w` reads the sweep is charged: `log2 m`
+ *     positions a read, on average. WITHOUT the drop, two equal branches that
+ *     a refusal keeps apart meet at all `w` positions of every sweep.
+ *   - A branch that folds makes one for each head it passes, each paid by a
+ *     reach test, in one pass of the call: then it is dead.
+ *   - A fold in the middle of a sweep ends one branch and changes another; those
+ *     two can meet other branches at each position besides, at most
+ *     `3 min(m, w)` comparisons a fold, and a call makes fewer than `m` folds.
  *
  * SHAPE. A branch is an `AnfSeq`, a sequence of its elements, from the first
  * line of the procedure to the last; the rests P makes and the heads S makes
@@ -113,7 +136,8 @@ struct AnfCls {
     AnfKey              h;      /* the hash of the list (anf_cls_hash) */
     const PcrecCpRange *iv;
     int                 n;
-    AnfCls             *next;   /* the next record in its bucket */
+    AnfCls             *kid[4]; /* the records below it, by its level's two bits
+                                 * of the spread hash (`anf_cls_of`) */
 };
 
 /* A branch as the sequence of its spine elements. The arrays are SHARED: what
@@ -147,6 +171,16 @@ typedef struct {
     PdHead      hd;     /* NOT MERGEABLE: its adjacency head (§3.5) */
 } AnfBr;
 
+/* What one call did, for the growth witnesses of tests/resource
+ * (`pcrec_walk_trace`); no decision reads it. */
+typedef struct {
+    long long ivs, ivsteps;     /* intervals hashed; those read by the hash or
+                                 * by a comparison of two lists */
+    long long finds, walked;    /* class lookups; the records they walked past */
+    long long clashes;          /* records with the hash looked for, another list */
+    long long pairs, positions; /* branches compared; the positions stepped over */
+} AnfTrace;
+
 /* One call's state: the rules, the work spent against the bound, the split
  * depth of the list in hand, and the caller's counters. */
 typedef struct {
@@ -162,12 +196,8 @@ typedef struct {
                               * next merge: a pair per list and round is as
                               * large as the widest branch every time (K197) */
     int             widthcap;   /* the entries each of the two has */
-    AnfCls        **cls;     /* the distinct classes, by hash (`anf_cls_of`) */
-    unsigned        clscap;  /* its buckets: 0, or a power of two */
-    unsigned        ncls;    /* its records */
-    long long       ivs;     /* intervals hashed, and those read by the hash or */
-    long long       ivsteps; /* by a comparison: a count for the growth witness
-                              * (`pcrec_walk_trace`); no decision reads it */
+    AnfCls         *cls;     /* the distinct classes: a tree (`anf_cls_of`) */
+    AnfTrace        tr;
     PcrecAnfStats  *st;
 } AnfRun;
 
@@ -194,13 +224,10 @@ static bool anf_tick(AnfRun *r, long long n)
  * their times add up (K198 has the measurements, and the cure to build before
  * this number moves again). A pass costs `ANF_PASS_READS` more than the reads
  * it makes (clearing its buckets). A plain count over the list hashes nothing
- * and is charged one read for `ANF_COUNTS_PER_READ` branches. The lookup of a
- * class is charged only when it walks past more than `ANF_LOOKUP_FREE` records
- * or intervals: chance does not get there, so what is charged was built. */
+ * and is charged one read for `ANF_COUNTS_PER_READ` branches. */
 #define ANF_READS_PER_UNIT 512
 #define ANF_PASS_READS     3
 #define ANF_COUNTS_PER_READ 8
-#define ANF_LOOKUP_FREE     8
 
 /* Charges `n` reads; the remainder under a whole unit is carried. */
 static bool anf_tick_reads(AnfRun *r, long long n)
@@ -211,12 +238,18 @@ static bool anf_tick_reads(AnfRun *r, long long n)
     return anf_tick(r, units);
 }
 
+/* Key `k` with every bit of it carried to the top; two keys stay two. */
+static AnfKey anf_spread(AnfKey k)
+{
+    return (k ^ (k >> 32)) * 0x9e3779b97f4a7c15u;
+}
+
 /* The bucket of key `k` of `mask` + 1. A branch key is a SUM, and terms that
  * agree in their low bits are easy to find, so the bucket is not the low bits
- * of the key: the high half is folded in and multiplied through first. */
+ * of the key. */
 static unsigned anf_slot(AnfKey k, unsigned mask)
 {
-    return (unsigned)((k ^ (k >> 32)) * 0x9e3779b97f4a7c15u >> 32) & mask;
+    return (unsigned)(anf_spread(k) >> 32) & mask;
 }
 
 /* A hash of class `a`'s interval list, the key unit of the grouping. */
@@ -247,57 +280,42 @@ static bool anf_cls_eq(AnfRun *r, const Ast *a, const Ast *b)
     if (a == b) return true;
     if (a->u.cls.n != b->u.cls.n) return false;
     int d = anf_iv_diff(a->u.cls.iv, b->u.cls.iv, a->u.cls.n);
-    if (r) r->ivsteps += d;
+    if (r) r->tr.ivsteps += d;
     return d == a->u.cls.n;
 }
 
-/* Doubles the table of distinct classes. */
-static void anf_cls_grow(AnfRun *r)
-{
-    unsigned cap = r->clscap ? 2 * r->clscap : 16;
-    AnfCls **t = pcrec_arena_alloc(r->tmp, (size_t)cap * sizeof *t);
-    for (unsigned i = 0; i < r->clscap; i++)
-        for (AnfCls *e = r->cls[i], *next; e; e = next) {
-            next = e->next;
-            AnfCls **slot = &t[anf_slot(e->h, cap - 1)];
-            e->next = *slot;
-            *slot = e;
-        }
-    r->cls = t;
-    r->clscap = cap;
-}
-
-/* The record of class `a`'s set, made on its first use in this call. COST: two
- * reads of each interval of `a`, one to hash it and one to confirm the record
- * found. The records walked past, and the intervals compared of one whose hash
- * is equal by accident, are not bounded by `a` and are charged as reads. Past
- * the work bound nothing is looked up: the class then equals no other, and no
- * new fold or run would start. */
+/* The record of class `a`'s set, made on its first use in this call. The records
+ * are a tree: each level takes the next two bits of the spread hash, so two
+ * hashes part within 32 levels, and only records of ONE hash stand further
+ * down, in a chain. COST: two reads of each interval of `a`, one to hash it and
+ * one to confirm the record found, and at most 32 records walked past. A table
+ * of buckets has no such bound: classes that share a bucket are enumerated in a
+ * second, and to charge that walk took the bound from the merge (review r297
+ * F1). A record with the hash of `a` and another list is a false match; it
+ * takes a search to build, and like a branch's (`anf_key_confirm`) it is charged
+ * what its comparison read. Past the work bound nothing is looked up: the class
+ * then equals no other, and no new fold or run would start. */
 static AnfCls *anf_cls_of(AnfRun *r, const Ast *a)
 {
-    AnfKey h = anf_cls_hash(a);
+    AnfKey h = anf_cls_hash(a), bits = anf_spread(h);
     int n = a->u.cls.n;
-    long long past = 0;
-    r->ivs += n;
-    r->ivsteps += n;
-    if (r->ncls == r->clscap) anf_cls_grow(r);
-    AnfCls **slot = &r->cls[anf_slot(h, r->clscap - 1)], *found = NULL;
-    for (AnfCls *e = *slot; e && !anf_spent(r); e = e->next, past++) {
-        if (e->h != h || e->n != n) continue;
-        int d = anf_iv_diff(e->iv, a->u.cls.iv, n);
-        r->ivsteps += d;
-        if (d == n) {
-            found = e;
-            break;
-        }
-        past += d;
+    r->tr.ivs += n;
+    r->tr.ivsteps += n;
+    r->tr.finds++;
+    AnfCls **slot = &r->cls;
+    for (; *slot && !anf_spent(r); slot = &(*slot)->kid[bits >> 62], bits <<= 2) {
+        AnfCls *e = *slot;
+        r->tr.walked++;
+        if (e->h != h) continue;
+        int d = e->n == n ? anf_iv_diff(e->iv, a->u.cls.iv, n) : 0;
+        r->tr.ivsteps += d;
+        if (e->n == n && d == n) return e;
+        r->tr.clashes++;
+        anf_tick_reads(r, 1 + d);
     }
-    if (past > ANF_LOOKUP_FREE) anf_tick_reads(r, past);
-    if (found) return found;
     AnfCls *e = pcrec_arena_alloc(r->tmp, sizeof *e);
-    *e = (AnfCls){ h, a->u.cls.iv, n, *slot };
-    *slot = e;
-    r->ncls++;
+    *e = (AnfCls){ .h = h, .iv = a->u.cls.iv, .n = n };
+    if (!*slot) *slot = e;   /* else the bound stopped the walk half way */
     return e;
 }
 
@@ -533,6 +551,8 @@ static int anf_key_diff(const AnfBr *a, const AnfBr *b, int p)
 static bool anf_key_confirm(AnfRun *r, const AnfBr *a, const AnfBr *b, int p)
 {
     int d = a->w == b->w ? anf_key_diff(a, b, p) : 0;
+    r->tr.pairs++;
+    r->tr.positions += d;
     if (a->w == b->w && d == a->w) return true;
     anf_tick_reads(r, 1 + d);
     return false;
@@ -665,7 +685,9 @@ static const int *anf_others(AnfRun *r, AnfMerge *m, int w)
  * the live mergeable ones of width `w` in list order: each folds into the
  * EARLIEST head of its all-but-`p` group it can reach (heads tried from the
  * last backwards, stopping at the first refusal: reach is monotone), or
- * becomes a head. Returns the folds made. Past the work bound the rest of
+ * becomes a head. One EQUAL to the head it meets, which only a fold can have
+ * made, is dropped there with no reach test (the header's DUPLICATES).
+ * Returns the folds made. Past the work bound the rest of
  * `mem` is not looked at. */
 static int anf_merge_pass(AnfRun *r, AnfMerge *m, const int *mem, int nm, int w, int p)
 {
@@ -683,6 +705,7 @@ static int anf_merge_pass(AnfRun *r, AnfMerge *m, const int *mem, int nm, int w,
         for (int h = *slot; h >= 0 && !anf_spent(r); h = t->prev[h], steps++) {
             if (t->key[h] != k || !anf_key_confirm(r, &b[h], &b[j], p)) continue;
             m->met = true;
+            if (b[h].cl[p] == b[j].cl[p]) { into = h; break; }
             if (!anf_reach(r, b, anf_others(r, m, w), h, j)) break;
             into = h;
         }
@@ -941,6 +964,22 @@ static int anf_list(AnfRun *r, AnfSeq *br, int n)
     return n;
 }
 
+/* Prints the counts of a call on `n` branches (tests/resource section 1g). */
+static void anf_trace(const AnfRun *r, int n)
+{
+    if (!pcrec_walk_traced()) return;
+    const AnfTrace *t = &r->tr;
+    const struct { const char *walk; long long n, steps; } row[] = {
+        { "classeq", t->ivs, t->ivsteps },
+        { "classfind", t->finds, t->walked },
+        { "classclash", t->finds, t->clashes },
+        { "branchcmp", t->pairs, t->positions },
+        { "altnfwork", n, r->work },
+    };
+    for (size_t i = 0; i < sizeof row / sizeof *row; i++)
+        pcrec_walk_trace(row[i].walk, row[i].n < INT_MAX ? (int)row[i].n : INT_MAX, row[i].steps);
+}
+
 int pcrec_altnf(Ctx *cx, Ast **br, int n, PcrecAnfRules rules, PcrecAnfStats *st)
 {
     if (n < 2) return n;
@@ -953,8 +992,9 @@ int pcrec_altnf(Ctx *cx, Ast **br, int n, PcrecAnfRules rules, PcrecAnfStats *st
                  .pd = { &anf_pd_cls, 0, PCREC_MAX_REQ_RUN_SCAN } };
     AnfSeq *seq = pcrec_arena_alloc(&cx->arena, (size_t)n * sizeof *seq);
     for (int i = 0; i < n; i++) seq[i] = anf_seq_of(&r, br[i]);
-    n = anf_list(&r, seq, n);
-    pcrec_walk_trace("classeq", r.ivs < INT_MAX ? (int)r.ivs : INT_MAX, r.ivsteps);
+    int left = anf_list(&r, seq, n);
+    anf_trace(&r, n);
+    n = left;
     for (int i = 0; i < n; i++) br[i] = anf_seq_tree(cx, &seq[i]);
     pcrec_scope_close(&sc);
     return n;

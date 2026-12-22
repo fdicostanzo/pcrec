@@ -14,5 +14,5 @@ SAB_DESC='the bucket of a key is its low bits'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4855."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='((k ^ (k >> 32)) * 0x9e3779b97f4a7c15u >> 32)'
+SAB_BEFORE='(anf_spread(k) >> 32)'
 SAB_AFTER='(k /* SABOTAGE S4855 */)'

@@ -11,5 +11,5 @@ SAB_DESC='a class never finds its record, so no two classes are equal'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4936."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (e->h != h || e->n != n) continue;'
-SAB_AFTER='        if (e->h != h || e->n != n || h == e->h) continue;   /* SABOTAGE S4936 */'
+SAB_BEFORE='        if (e->h != h) continue;'
+SAB_AFTER='        if (e->h != h || h == e->h) continue;   /* SABOTAGE S4936 */'

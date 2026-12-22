@@ -1983,10 +1983,15 @@ bool pcrec_fit_table_row(int i, FbTabRow *out)
     return true;
 }
 
-void pcrec_walk_trace(const char *walk, int n, long long steps)
+bool pcrec_walk_traced(void)
 {
     const char *e = getenv("PCREC_WALK_TRACE");
-    if (!e || strcmp(e, "0") == 0) return;   /* `=0` disables, like unset */
+    return e && strcmp(e, "0") != 0;   /* `=0` disables, like unset */
+}
+
+void pcrec_walk_trace(const char *walk, int n, long long steps)
+{
+    if (!pcrec_walk_traced()) return;
     fprintf(stderr, "WALKWORK\t%s\tn=%d\tsteps=%lld\n", walk, n, steps);
 }
 

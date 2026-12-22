@@ -1430,19 +1430,41 @@ echo
 #            position: 550 million reads, over what PCREC_MAX_ALTNF_WORK buys.
 #            It must give up. The one slow line here, about 6 s of CPU: half a
 #            billion reads take 2.5 s whatever the witness.
-# EQUAL CLASSES (K203), a count and no clock: `cube` is 32 branches of N \p{Greek}
-# (36 intervals) but for the last five letters, all combinations of `a` and `c`,
-# with a blocker between every two, beside a cascade of 300 that keeps the sweeps
-# coming. Every pair of them that differs in one position is compared in every
-# sweep and never folds. Under PCREC_WALK_TRACE the merge prints one
-# `WALKWORK classeq n=<intervals hashed> steps=<intervals hashed or compared>`
-# line a call. 2 steps an interval (hashed, then confirmed against the class's
-# record), against thousands when two branches are compared interval by interval
-# (S4934). It counts what the comparisons of altnf.c add to `ivsteps`, so not a
-# comparison that does not count, nor the positions of a branch it steps over.
+#   bucket   8,190 classes that share one bucket of a hash table with the class
+#            `a`, then `|a` 62,000 times (altnf_bucket.c). It compiles; when the
+#            classes stood in such a table the walks spent the limit before one
+#            branch was compared (review r297 F1).
+#
+# COUNTS OF WORK, no clock. Under PCREC_WALK_TRACE each merge call prints
+# `WALKWORK <what> n=.. steps=..` lines (altnf.c anf_trace). EVERY BOUND BELOW IS
+# COMPUTED FROM THE PATTERN'S PARAMETERS, never from another count of the same
+# run: two counts of the code under test rise together (review r297 F4). Each
+# line has a floor, which shows that the merge reached the witness.
+#   cube     K203. 32 branches of N classes of 38 intervals but for the last five
+#            letters, all combinations of `a` and `c`, with a blocker between
+#            every two, beside a cascade of 300 that keeps the sweeps coming (two
+#            folds a sweep, so 150). In each sweep the 80 pairs that differ in
+#            one position are compared and none folds. `classeq`: 2 steps an
+#            interval (hashed, then confirmed against the class's record),
+#            thousands when branches are compared interval by interval (S4934) or
+#            ask for the record at each comparison (S4984). `branchcmp`: the
+#            positions stepped over, 80 x 150 x (N + 5). It counts what goes
+#            through anf_cls_eq, anf_cls_of and anf_key_confirm, so not a
+#            comparison written another way.
+#   dup      F2 of r297. A fold makes the last of four branches of N letters equal
+#            to the first and a blocker keeps the two apart. Dropped where they
+#            meet: about 2 N positions in all. Kept, they meet at every position
+#            of every sweep, over 50 N^2 beside this cascade (S4983).
+#   bucket   again: the records a lookup walks past, about 7 (S4981: a chain).
+#   clash    two classes with one 64-bit hash, the second N times over: each
+#            lookup of it reads the first one's list in vain and is charged for
+#            that. The work of two sizes is compared, which leaves out what does
+#            not depend on N (S4982).
 #
 # lowkey, clskey and samekey are built on a copy of altnf.c's hash; with another
-# hash they just fold, so altnf_hash_copy checks the copy first.
+# hash they just fold, so altnf_hash_copy checks the copy first. So are bucket,
+# clash, and the two K203 blocks of tests/altcls/altnf_rules.rxt, whose collision
+# is also counted below, in the compiler itself.
 #
 # STAMP: 200 branches of the stair, 40 KB, factored to the depth bound. A read
 # priced at a whole unit gives this one up (FACTORED 9 for 65, r283 F7).
@@ -1451,6 +1473,7 @@ ALTNF_CPU="${ALTNF_CPU:-4}"
 ALTNF_MEM="${ALTNF_MEM:-320m}"
 echo "== [K197]/[K198] THE ALTERNATION OWNER'S COST (CPU budget ${ALTNF_CPU}s, memory $ALTNF_MEM per compile) =="
 altnf_pat() {   # $1 kind, $2 N: the pattern on stdout
+    if [ "$1" = bucket ]; then "$WORKDIR/altnf_bucket" "$2" 62000; return; fi
     python3 -I - "$1" "$2" <<'PY'
 import itertools, sys
 kind, n = sys.argv[1], int(sys.argv[2])
@@ -1517,7 +1540,11 @@ elif kind == "samekey":   # n = 2^k: per block of four characters, two spellings
     ]
     b = product([["".join(map(chr, v)) for v in p] for p in pairs[:n.bit_length() - 1]])
 elif kind == "cube":
-    b = cascade(300) + [x for w in itertools.product("ac", repeat=5) for x in (r"\p{Greek}" * n + "".join(w), "[a-z]*")]
+    b = cascade(300) + [x for w in itertools.product("ac", repeat=5) for x in ("[02468:<>@BDFHJLNPRTVXZ`bdfhjlnprtvxz|~]" * n + "".join(w), "[a-z]*")]
+elif kind == "dup":
+    b = cascade(100) + ["Q" * n + "x", "Q" * n + "y", "Q*", "Q" * n + "[xy]"]
+elif kind == "clash":
+    b = ["[\u4e6b-\u4e6d\u5fd4]" + "[\u4e6b-\u4e6c\u5fd6-\U00057abb]" * n, "z"]
 elif kind == "front":
     b = ["qq" + x for x in cascade(n)]
 elif kind == "front60":
@@ -1567,17 +1594,19 @@ altnf_folds() {   # $1 kind, $2 N, $3 the branches a finished merge leaves (1: t
     if [ "$left" = "$3" ]; then ok "[ALTNF] $1 $2 folds to $3, inside the work limit"
     else bad "[ALTNF] $1 $2 leaves '$left' branches, expected $3 ('?' = it did not compile) — $4"; fi
 }
-# The generator's lowkey, clskey and samekey words are built for altnf.c's
-# hash; with another hash they fold and say nothing.
+# These witnesses are built for altnf.c's hash; with another hash they fold, or
+# share nothing, and say nothing.
 altnf_hash_copy() {
     local e
     for e in 'AnfKey h = 0xcbf29ce484222325u;' 'iv[i].lo) * 0x100000001b3u;' 'iv[i].hi) * 0x100000001b3u;' \
-             'h + ((AnfKey)i + 1) * 0x9e3779b97f4a7c15u;' '(x ^ (x >> 30)) * 0xbf58476d1ce4e5b9u;' '(x ^ (x >> 27)) * 0x94d049bb133111ebu;'; do
-        grep -qF -- "$e" "$ROOT_DIR/src/opt/altnf.c" || { bad "[ALTNF] src/opt/altnf.c no longer hashes with '$e': the lowkey, clskey and samekey words are stale, rebuild them in altnf_pat for the new hash (review r287 F7a)"; return; }
+             'h + ((AnfKey)i + 1) * 0x9e3779b97f4a7c15u;' '(x ^ (x >> 30)) * 0xbf58476d1ce4e5b9u;' '(x ^ (x >> 27)) * 0x94d049bb133111ebu;' \
+             '(k ^ (k >> 32)) * 0x9e3779b97f4a7c15u;' '(unsigned)(anf_spread(k) >> 32) & mask;'; do
+        grep -qF -- "$e" "$ROOT_DIR/src/opt/altnf.c" || { bad "[ALTNF] src/opt/altnf.c no longer hashes with '$e': these witnesses are stale, rebuild them for the new hash: lowkey, clskey, samekey and clash in altnf_pat, altnf_bucket.c, and the two K203 blocks of tests/altcls/altnf_rules.rxt (altnf_rules_gen.py) (reviews r287 F7a, r297 F7)"; return; }
     done
     ok "[ALTNF] the generator's copy of the branch hash is altnf.c's"
 }
 altnf_hash_copy
+$CC -O2 -Wall -Wextra -o "$WORKDIR/altnf_bucket" "$SCRIPT_DIR/altnf_bucket.c" || bad "[ALTNF] altnf_bucket.c does not build"
 altnf_cost stair 600 "each level of the factoring builds, copies or hashes every branch again (K197)"
 altnf_cost mstair 600 "each level of the suffix rule builds, copies or hashes every branch again (K197)"
 altnf_cost widths 60000 "a merge pass reads branches of other widths (K198)"
@@ -1591,22 +1620,48 @@ altnf_folds samekey 256 1 "a false match is charged more than its comparison rea
 altnf_folds lowkey 4096 1 "the key, or the bucket it picks, is decided by half its bits (review r283 F3)"
 altnf_folds clskey 2048 1 "two code points share a class hash and the merge spends its bound on them (review r283 F3)"
 altnf_folds nokey 8000 2 "a width that met no two equal keys stays in the sweeps (review r287 F7b)"
-altnf_classeq() {   # $1 N: "n steps" of the merge's record on `cube N`
-    local f="$WORKDIR/altnf.cube.$1"
-    altnf_rxt cube "$1" > "$f.rxt"
-    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "altnf cube $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 --engine=vm -p rx -o "$f.c" "$f.rxt" > "$f.log" 2>&1   # [K37]
-    awk -F'\t' '$1 == "WALKWORK" && $2 == "classeq" { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1; exit } END { if (!f) print "none 0" }' "$f.log"
+altnf_folds bucket 8190 1 "classes that share a bucket spend the work limit before a branch is read (review r297 F1)"
+altnf_walk() {   # $1 kind, $2 N (or $3, a .rxt file): compiles it and keeps the WALKWORK lines in altnf.$1.$2.log; the size limits stand, so most are refused after the merge
+    local f="$WORKDIR/altnf.$1.$2"
+    if [ -n "${3:-}" ]; then cp "$3" "$f.rxt"; else altnf_rxt "$1" "$2" > "$f.rxt"; fi
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "altnf $1 $2" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 --engine=vm -p rx -o "$f.c" "$f.rxt" > "$f.log" 2>&1   # [K37]
+}
+altnf_steps() {   # $1 kind, $2 N, $3 walk: the steps of the first record, which is the outermost alternation's; -1 when there is none
+    awk -F'\t' -v w="$3" '$1 == "WALKWORK" && $2 == w { sub(/^steps=/, "", $4); print $4; f = 1; exit } END { if (!f) print -1 }' "$WORKDIR/altnf.$1.$2.log"
+}
+altnf_within() {   # $1 kind, $2 N, $3 walk, $4 floor, $5 ceiling (both from the pattern), $6 what over the ceiling means
+    local s; s="$(altnf_steps "$1" "$2" "$3")"
+    if [ "$s" -lt "$4" ]; then bad "[ALTNF] $1 $2: $s steps of $3, expected at least $4 - the witness stopped reaching the merge"
+    elif [ "$s" -gt "$5" ]; then bad "[ALTNF] $1 $2: $s steps of $3, over $5 - $6"
+    else ok "[ALTNF] $1 $2: $s steps of $3, inside $4 to $5"; fi
 }
 for n in 30 60; do
-    read -r ivs steps <<< "$(altnf_classeq $n)"
-    if [ "$ivs" = none ] || [ "$ivs" -lt $((32 * 36 * n)) ]; then
-        bad "[ALTNF] cube $n: the merge's record counts '$ivs' intervals, expected at least $((32 * 36 * n)) - the witness stopped reaching the merge"
-    elif [ "$steps" -gt $((3 * ivs)) ]; then
-        bad "[ALTNF] cube $n: $steps steps over $ivs intervals (over 3 each) - equal classes are compared interval by interval again (K203)"
-    else
-        ok "[ALTNF] cube $n reads $steps intervals to compare the classes of $ivs"
-    fi
+    altnf_walk cube $n
+    ivs=$((32 * (38 * n + 5) + 32 + 2 * 300))   # the intervals the text holds
+    altnf_within cube $n classeq $((2 * 32 * 38 * n)) $((3 * ivs)) "equal classes are compared interval by interval again (K203)"
+    altnf_within cube $n branchcmp $((80 * 150 * (n + 5))) $((2 * 80 * 150 * (n + 5))) "branches that cannot fold are compared more than once a sweep"
 done
+for n in 2000 4000; do
+    altnf_walk dup $n
+    altnf_within dup $n branchcmp $((2 * n)) $((4 * n)) "a branch that a fold made equal to an earlier one is kept, and compared whole at every position (review r297 F2)"
+done
+altnf_walk bucket 8190
+altnf_within bucket 8190 classfind $((8190 + 62000)) $((16 * (8190 + 62000))) "a lookup walks past the records of other hashes (review r297 F5)"
+altnf_walk clash 1024; altnf_walk clash 4096
+lo="$(altnf_steps clash 1024 altnfwork)"; hi="$(altnf_steps clash 4096 altnfwork)"
+if [ "$lo" -lt 0 ] || [ "$hi" -lt 0 ]; then bad "[ALTNF] clash: no altnfwork record ('$lo', '$hi') - the witness stopped reaching the merge"
+elif [ $((hi - lo)) -ge $(((4096 - 1024) / 512)) ]; then ok "[ALTNF] clash: 3,072 more false matches of a class hash cost $((hi - lo)) more units"
+else bad "[ALTNF] clash: 3,072 more false matches of a class hash cost $((hi - lo)) more units, expected at least $(((4096 - 1024) / 512)) - they are not charged to PCREC_MAX_ALTNF_WORK (review r297 F5), or the two classes no longer share a hash"; fi
+awk '/^# K203:/ { k = 1 } k && /^pattern / { print; k = 0 }' "$ROOT_DIR/tests/altcls/altnf_rules.rxt" > "$WORKDIR/altnf.k203"
+n=0
+while IFS= read -r line; do
+    n=$((n + 1)); printf '%s\n' "$line" > "$WORKDIR/altnf.k203.one"
+    altnf_walk k203 $n "$WORKDIR/altnf.k203.one"
+    s="$(altnf_steps k203 $n classclash)"
+    if [ "$s" -ge 1 ]; then ok "[ALTNF] K203 block $n of altnf_rules.rxt: its two classes share a hash"
+    else bad "[ALTNF] K203 block $n of tests/altcls/altnf_rules.rxt: $s false matches of a class hash, expected at least 1 - its two classes no longer share a hash and the block tests nothing: rebuild it in altnf_rules_gen.py (review r297 F7)"; fi
+done < "$WORKDIR/altnf.k203"
+[ "$n" = 2 ] || bad "[ALTNF] tests/altcls/altnf_rules.rxt holds $n K203 blocks, expected 2"
 left="$(altnf_left drag 16000 30)"
 case "$left" in
     '?'|[0-9]) bad "[ALTNF] drag 16000 leaves '$left' branches, expected many: the merge's reads are not charged to PCREC_MAX_ALTNF_WORK (K198)" ;;

@@ -77,11 +77,18 @@ CELLS = [
  ("review r283 F2: a group opened at the front of a rest keeps what follows it (S4849)", "re", "a(?:bb)cab|ab", [b"abbcab", b"abb", b"xab"]),
  ("review r283 F2: a span is counted for the width in hand, not the last one asked (S4850)", "re", "ab|a|ad|c", [b"ad", b"ab", b"c"]),
  ("review r283 F2: the adjacency head reads every element of a branch (S4851)", "re", "c|ac?|a", [b"ac", b"a", b"c"]),
- # K203: the two classes differ and share one 64-bit `anf_cls_hash` (found by a birthday search; stale if that hash changes)
- ("K203: two different classes with one hash are not duplicates (S4935)", "utf8", "[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]x|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]x",
+ # K203: the two classes differ and share one 64-bit `anf_cls_hash` (found by a birthday search; stale if that hash changes,
+ # which altnf_hash_copy and the k203 lines of tests/resource/run_resource_tests.sh section 1g watch)
+ ("K203: two different classes with one hash are not duplicates (S4935; the hash: tests/resource section 1g, altnf_hash_copy)", "utf8", "[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]x|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]x",
   ["\u6000x".encode(), "\u5fd4x".encode(), "\u4e6dx".encode(), "\u5fd5x".encode()]),
- ("K203: nor one prefix (S4935)", "utf8", "[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]x|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]y",
-  ["\u6000y".encode(), "\u5fd4y".encode(), "\u5fd4x".encode(), "\u4e6by".encode()]),
+ ("K203: nor one prefix; the rests differ in two positions, so only rule P compares the two (S4935, review r297 F6)", "utf8",
+  "[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]xq|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]yr",
+  ["\u6000yr".encode(), "\u5fd4yr".encode(), "\u5fd4xq".encode(), "\u4e6byr".encode()]),
+ # review r297 F2: a fold makes the last branch equal to the first, and what lies between refuses the move
+ ("a branch a fold made equal to an earlier one is dropped whatever lies between (r297 F2): a repeat", "re", "(?:bx|by|b*|b[xy])y", [b"bxy", b"byy", b"by", b"bby", b"bxz"]),
+ ("the same: a capture between", "re", "(?:bx|by|(b)*|b[xy])(?:y|$)", [b"bxy", b"by", b"bbb", b"bxx"]),
+ ("the same: \\K between", "byte", "(?:bx|by|b\\Kx?|b[xy])y", [b"bxy", b"byy", b"by", b"bxx"]),
+ ("the same: a call between", "byte", "(b?c)(?:bx|by|(?1)*|b[xy])y", [b"cbxy", b"bcbcy", b"cbyy", b"cby", b"bcbcbxy"]),
 ]
 
 def main():
