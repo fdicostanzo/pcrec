@@ -87,7 +87,7 @@ MECHANISM (profiled on the `(?:..)*z` form): the DFA subset construction (`make_
 
 CLASS: the same cost as [SUBSET-WIDE] (wide literal alternations, about n^1.7); fix the two together, by cost, with a growth-section cell. `a?+` and `a{1,2}` repeated n times (3.0 s at 4,000) are not profiled and may be the same.
 
-## K192 — OPEN (found by review r268 looklocate, COORD-1, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: the engine loop's re-entry repeats an unbounded `memchr` for a necessary byte on every run hit, a LIVE QUADRATIC inside one search, default flags
+## K192 — FIXED (2026-12-21, branch lane/k192fix, pending merge: `req_gates_kept` / `emit_req_gates`, src/gen/emit_dfa.c; docs/dev/lanes/k192fix_report.md; review r273's corrections, lane k192fix2. Found by review r268 looklocate, COORD-1, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: the engine loop's re-entry repeats an unbounded `memchr` for a necessary byte on every run hit, a LIVE QUADRATIC inside one search, default flags
 
 Where the pre-check is a required run PLUS a necessary byte outside the run, the re-entry (`-freq-handoff`) asks both again at each re-entry, and the byte's `memchr` runs to wherever that byte next occurs, often the end of the text: O(run hits x n). Answers are unaffected; this is time only.
 
@@ -101,7 +101,8 @@ Where the pre-check is a required run PLUS a necessary byte outside the run, the
 
 `ab[a-z]*q`, `foo\d*bar.*q` and `user=[a-z]+;` stayed linear on the texts tried. r268 counts five corpus patterns that emit the shape in byte mode and three in utf8 (a count of the emitted text, not of slow cases). [FLIP-LOSSES] unit 4 neither causes nor moves it (same counts on its build). [LOOK-LOCATE] would widen it, so this is fixed first.
 **Class:** a gate asked again per hit with no memory of its last answer; sibling K101 (the folded-run gate per find-all call). House rule: superlinear work in a size the user controls (guide/critics.md, complexity). A fix remembers the byte's last found position and asks again only once the scan has passed it; count every re-asked gate by grep, K101's included, before choosing the shape.
-**Witness rows owed with the fix** (D203 add. 1): a growth check at n, 2n, 4n that goes red on today's code.
+**Fix:** the re-entry states its landmark alone and keeps every other byte part as a gate with its own last found position (`gate_<byte>_position`), asked again only where the scan has passed it: at most one read of the subject per byte per forward scan (the hybrid's repeated pre-scan is K195).
+**Witness rows:** `tests/litscan/gate_growth.py` (counted loads at n, 2n, 4n; red on the code before the fix; run by `make test-memfn-reach`), `tests/litscan/gates.rxt` (libpcre2 answers); sabotages S4765-S4768, S4770, S4771.
 
 ## K182 — FIXED (2026-12-09, branch lane/k182fix: `pf_emit_ofs_land`, src/gen/emit_dfa.c, the offset-set and run-pinned rows re-seed only where the skip moved; docs/dev/lanes/k182fix_report.md. Found by review r199 u3fixd, ANS-1 (soundB SOUNDB-1/1a/1b, slots SLOTS-10), 2026-12-09; reproduced by the manager on main; a bug, D203) — DEFAULT WRONG ANSWER: a scan restart drops an in-flight match on a seeded DFA machine
 
@@ -733,7 +734,7 @@ D158 (Frank): an optimization never reduces any pattern's ability to complete. P
 
 **Fix shape (class level; not built):** (re-checked 2026-11-24, lane bugclass) CLASS: two resolvers answering "which file does this name find" by two different probes. SIBLINGS: `git grep -n 'path_is_file(' -- src` = 6 sites, `git grep -n dir_has_exact -- src` = 3; every `path_is_file` that resolves a NAME (not a known path) is the same drift, and the fix lists them. FIX: one resolver (`ks_resolve`) with the exact-entry probe: flip the `lib` row's `entry_match` from `probe-exists` to `exact` once [KNOW-SRC] K1 moves it onto `ks_resolve` (K1 keeps `probe-exists` so it stays zero-mover). It is caller-observable on case-insensitive filesystems only, so it lands as its own change with its `rxt_format.md` hunk (D80). Owner: [KNOW-SRC]. Scheduled: unscheduled; Frank's call.
 
-## K101 — OPEN (filed 2026-10-09, manager, from lane walksurvey's class "K5" — docs/dev/walk_survey.md §K5, not to be confused with this file's own K5) — PERFORMANCE CLIFF: the caseless folded-run gate restarts every find-all call, a LATENT QUADRATIC
+## K101 — FIXED (confirmed 2026-12-21, lane k192fix; fixed earlier by lane s3fix's bounded two-stream look-ahead, e7b54ae53, D172 S3 review EMIT-1. Filed 2026-10-09, manager, from lane walksurvey's class "K5" — docs/dev/walk_survey.md §K5, not to be confused with this file's own K5) — PERFORMANCE CLIFF: the caseless folded-run gate restarts every find-all call, a LATENT QUADRATIC
 
 `[OPT-LITSCAN]` S4's two-stream folded required-run arm (`litscan_s4.md` §2.3.4; e.g. `RX_REQ_RUN "434154@0/dfdfdf"` for `(?i)cat`) keeps one pending hit per case variant but sets `fresh = 1` on every call, so both streams are searched from `search_from`. When one variant is ABSENT from the text (the uppercase variant in lowercase prose or logs), its `memchr` runs to `n` on EVERY call, making a find-all `O(n × matches)`. Answers are unaffected; this is time only.
 
@@ -747,6 +748,8 @@ D158 (Frank): an optimization never reduces any pattern's ability to complete. P
 **Population:** every folded required run on the pair arm: 11 of 343 bench patterns (3 trigger on the bench's own subjects, where both variants occur, so the fold still wins: `(?i)cat` on syntax t-1m is 552 µs against 741 µs with the deny), and 61 of 4,171 corpus patterns (32 trigger on synthesized subjects).
 
 **Fix shape (class level; not built):** bound each stream's `memchr` by the other stream's pending hit, so a stream is never searched past a position the gate has already accepted. That makes the find-all linear. It is a mover (abi event); the regression cell is the 1 MiB lowercase `(?i)cat` find-all against its `-fno-req-run-fold` arm. Owner: [OPT-LITSCAN] S4. Scheduled: unscheduled; Frank's call.
+
+**Confirmation:** each stream now looks ahead at most a doubling window past the other's hit. Counted loads of a find-all over lowercase text at 64/128/256 KiB: `(?i)cat[0-9]*` 834,970 / 1,670,503 / 3,341,722; `(?i)error[0-9]+` 382,992 / 766,290 / 1,532,886. The first is a `linear` cell of `tests/litscan/gate_growth.py`. The bare `(?i)cat` no longer emits the gate (`RX_REQ_WHY "dominated"`).
 
 ## K100 — FIXED 2026-10-09 (lane k100, commit 7e85d79f on lane/k100, pending merge; filed 2026-10-08, manager, from lane decfbB1's finding F1) — REFUSAL: the size term's restart leaks the ladder's K, so a restarted attempt never re-runs the ladder
 

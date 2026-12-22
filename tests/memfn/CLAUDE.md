@@ -15,7 +15,7 @@ editing here: read NOTES.md first (full per-check entries, the runner-plants rul
 - arch_blind_check.py / run_arch_blind.sh / c4_allowlist.tsv — C4, the architecture-vocabulary detector (`make test-memfn-arch`).
 - c4_populations/ — C4's committed compiler populations (macro dumps per flag set).
 - form_checks.py / run_form_checks.sh / c12_ceilings.tsv — C12, C13, C14 (`make test-memfn-forms`).
-- run_handoff_reach.sh — the VM routes' handoff reach floors (`make test-memfn-reach`).
+- run_handoff_reach.sh — the VM routes' handoff reach floors, and the kept gates' cost (`make test-memfn-reach`).
 - routing_shape.py — C18's routing leg: shape of every offset-skip / pre-check function in an artifact.
 - run_link_checks.sh — `make test-memfn-link`: C15, C16 and the kit stack-frame check.
 - c15_allowlist.txt — C15's exceptions, one symbol per line with its reason.
