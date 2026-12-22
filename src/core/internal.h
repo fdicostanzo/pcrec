@@ -3719,6 +3719,10 @@ typedef struct {
      * equal content). product_check's `collide` pass is its one reader;
      * quadratic intern, never set on a default build. */
     bool     hash_collide;
+    /* K193/K200 the construction's WORK: threads stepped (one per source
+     * thread per byte class) and NFA states its closures visited. Counted by
+     * the build, printed by `PCREC_DFA_BUILD_TRACE`; 0 on a declined build. */
+    long long stepped, walked;
     int     *tab;      /* hash table (heap) */
     size_t   tabcap;
 } Dfa;

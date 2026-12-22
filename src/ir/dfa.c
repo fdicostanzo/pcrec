@@ -2236,8 +2236,8 @@ typedef struct {
     Memo      tmemo, temit;
     /* the closure OUTPUT buffers, one per (position view, atom) */
     VBuf     *vb;
-    long long work;     /* K200 this build's work: threads stepped plus NFA
-                           states its closures visited (work_charge) */
+    long long stepped;  /* K200 this build's work, `Dfa.stepped`/`.walked` */
+    long long walked;   /* until the build is whole (work_charge) */
     long long charged0; /* `cx->subset_elems` when the build began */
     StepMemo  steps;    /* the pre-sets already closed (step_target) */
 } CloScratch;
@@ -2514,10 +2514,10 @@ static bool clo_accept(Clo *cl, int s, int pid)
  * `build_kinds`' `make`) and the build picks one once (`Mach.make`), so a
  * checker-free closure WALK carries no product test (r155 COST-1).
  *
- * `*work` grows by the NFA states this walk visited (K200), counted in a
+ * `*walked` grows by the NFA states this walk visited (K200), counted in a
  * local and stored at the three exits. */
 static inline __attribute__((always_inline))
-void clo_walk(Clo *cl, int s, int pid, long long *work, const bool prod)
+void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod)
 {
     int ctx = 0;   /* the empty open-loop stack */
     long long steps = 0;
@@ -2608,7 +2608,7 @@ void clo_walk(Clo *cl, int s, int pid, long long *work, const bool prod)
                 break;
             case N_ACCEPT:
                 if (prod) {
-                    if (clo_accept(cl, s, pid)) { *work += steps; return; }
+                    if (clo_accept(cl, s, pid)) { *walked += steps; return; }
                     break;
                 }
                 cl->accept |= (uint8_t)(1u << st->dist);
@@ -2618,7 +2618,7 @@ void clo_walk(Clo *cl, int s, int pid, long long *work, const bool prod)
                  * becomes true, and closure() will not start another walk, so
                  * dropping the deferred branches here is the whole of the
                  * pre-K18 "if (prune && accept) return" unwinding. */
-                if (cl->prune) { cl->ks->n = 0; *work += steps; return; }
+                if (cl->prune) { cl->ks->n = 0; *walked += steps; return; }
                 break;
             case N_EPS:
                 s = st->t1;
@@ -2731,7 +2731,7 @@ void clo_walk(Clo *cl, int s, int pid, long long *work, const bool prod)
         }
 
         /* Resume the highest-priority branch this walk deferred. */
-        if (cl->ks->n == 0) { *work += steps; return; }
+        if (cl->ks->n == 0) { *walked += steps; return; }
         Cont k = cl->ks->v[--cl->ks->n];
         s = k.s;
         ctx = k.ctx;
@@ -2803,7 +2803,7 @@ void closure(Nfa *nfa, const int *pre, const int *prepay, int npre,
          * the thread walks on */
         if (pid != 0 && sd.up_abs) pid = pay_end(sc->pr, pid);
         if (pid < 0) continue;
-        clo_walk(&cl, pre[i], pid, &sc->work, prod);
+        clo_walk(&cl, pre[i], pid, &sc->walked, prod);
     }
     vb->list = cl.out;
     *nout = cl.nout;
@@ -2827,7 +2827,7 @@ void closure(Nfa *nfa, const int *pre, const int *prepay, int npre,
  * `subset_elems` carry it. Called once per transition, after its closure. */
 static inline void work_charge(Ctx *cx, const Dfa *d, const CloScratch *sc)
 {
-    const long long owed = sc->work / PCREC_SUBSET_WORK_PER_ELEM -
+    const long long owed = (sc->stepped + sc->walked) / PCREC_SUBSET_WORK_PER_ELEM -
                            (cx->subset_elems - sc->charged0);
     if (owed > 0) subset_charge(cx, d, owed);
 }
@@ -3421,7 +3421,7 @@ static void island_cells(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m, int si,
             if (isl_consumes(d, &nfa->st[ns], wsi[ns], a))
                 pre[npre++] = nfa->st[ns].t1;
         }
-        sc->work += nsrc;
+        sc->stepped += nsrc;
         int tgt = step_target(cx, nfa, d, m, pre, NULL, npre, 0, cu, sc);
         work_charge(cx, d, sc);
         d->st[si].tr[d->ncls + a] = tgt;
@@ -3793,6 +3793,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     d->optional = optional;
     d->overflowed = false;
     d->prio_seen = 0;
+    d->stepped = d->walked = 0;
     /* [CHECKERS] U2c-3 the machine's own outputs, reset with the rest */
     d->facts = (PcrecDfaFacts){ .edge_read = NULL };
     d->nprime = 0;
@@ -4119,7 +4120,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
                 subset_charge(cx, d, d->st[si].up[cu].nlist > 0
                                      ? d->st[si].up[cu].nlist : 1);
             int g;
-            sc.work += d->st[si].up[cu].nlist;
+            sc.stepped += d->st[si].up[cu].nlist;
             int npre = bk->step(cx, nfa, &sc, &d->st[si], cu, b, &ps, &g);
             /* [M6.2 wave D] `gst_ok` is FALSE at every successor and there is
              * no case to consider: one transition means one byte consumed,
@@ -4135,6 +4136,8 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
         }
         if (d->island) island_cells(cx, nfa, d, &m, si, wsi, ps.pre, &sc);
     }
+    d->stepped = sc.stepped;
+    d->walked = sc.walked;
     /* [CHECKERS] U2c-3 THE MACHINE-FACT RECORD (checkers.md §3.10): one
      * fact of the checker list, one of the built accept column (which
      * minimization keeps: it merges only states of equal accept output);

@@ -211,8 +211,9 @@ static void dfa_copy(Dfa *dst, DState *st, const Dfa *src, Arena *ar)
  * (2): env-gated, writes nothing unless set, no public flag): one line per
  * build naming its site, the interned count before minimization, the
  * elements it charged to the subset counter (which BOTH element budgets
- * read, the auto route's first), the minimized count, and whether the memo
- * answered. The count pins of §3.11 read it. */
+ * read, the auto route's first), the minimized count, the work it did
+ * (`Dfa.stepped`, `Dfa.walked`; a memo hit prints the first build's), and
+ * whether the memo answered. The count pins of §3.11 read it. */
 static bool trace_on(void)
 {
     const char *e = getenv("PCREC_DFA_BUILD_TRACE");
@@ -264,10 +265,11 @@ static void build_trace(const Ctx *cx, const PcrecBuildSite *site, const Dfa *d,
     /* [CHECKERS] U3 step 3 (u3): the machine's cells per state, its kind
      * and the attempt's running site-B count, ahead of the outcome word */
     fprintf(stderr, "DFABUILD\tsite=%s\tinterned=%d\tcharged=%lld\t"
-            "minimized=%d%s\tncell=%d\topt=%d\tacells=%lld\t%s\n", site->name,
+            "minimized=%d%s\tncell=%d\topt=%d\tacells=%lld\t"
+            "stepped=%lld\twalked=%lld\t%s\n", site->name,
             built_n, charged, d->overflowed ? -1 : d->n, rs,
             d->ncls + (d->island ? d->nchr : 0), (int)site->optional,
-            cx->look_cells,
+            cx->look_cells, d->stepped, d->walked,
             hit ? "memo=hit" : d->overflowed ? "overflowed" : "built");
 }
 

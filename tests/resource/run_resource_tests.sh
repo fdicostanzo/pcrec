@@ -1321,6 +1321,92 @@ vlbgrow_case cg 12000
 echo
 
 # ---------------------------------------------------------------------------
+# Section 1f — K193 / [SUBSET-WIDE] / K200: THE WORK OF THE SUBSET CONSTRUCTION
+#
+# COUNTS, NOT A CLOCK: `PCREC_DFA_BUILD_TRACE` prints, per machine, the states
+# it interned, the elements it was charged, the threads it stepped and the NFA
+# states its closures walked. Nothing here depends on the box or its load.
+#
+#   walk   The closures may walk at most 3 NFA states per element charged. A
+#          wide alternation's machine steps to the same few pre-sets from
+#          almost every state, and closing each one again walked about 85 per
+#          element (K193: 15 s at 4,000 alternatives); asked once per pre-set
+#          (`step_target`, src/ir/dfa.c) it walks 2.0 to 2.2. `rep`, n copies
+#          of `a{1,2}`, never repeats a pre-set: it walks 2.5, and 5.0 when a
+#          `$` view is closed on a machine with no `$`.
+#   law    The charge covers the work (K200): stepped + walked is at most
+#          PCREC_SUBSET_WORK_PER_ELEM per element charged. `fan` (overlapping
+#          two-byte classes over 255 lead bytes) works far more than it stores,
+#          so the law is what sets its charge, and the charge must be the
+#          work's to within 1%: the check has a floor as well as a ceiling.
+#   budget `fan 4000 --engine=dfa` is refused by the ELEMENT budget. Charged by
+#          what it stores alone it ran 77 s and met the state cap instead.
+#
+# FLOORS ([MECH-REACH]): each witness interns at least the states named on its
+# row, and walks at least one NFA state per state interned (and per two
+# elements stored), so a trace that lost its counts, or a pattern that stopped
+# reaching the construction, is red.
+# ---------------------------------------------------------------------------
+echo "== [K193/K200] THE WORK OF THE SUBSET CONSTRUCTION (counts) =="
+subset_pat() {   # $1 cls|words|rep|fan, $2 n
+    python3 -I -c '
+import sys, random
+kind, n = sys.argv[1], int(sys.argv[2])
+if kind == "cls":      # distinct overlapping opening classes: K193
+    alts = ["[q%s]%d" % ("".join(c for k, c in enumerate("abcdefghijkl") if (i % 4095 + 1) >> k & 1), i) for i in range(n)]
+    out = "(?:" + "|".join(alts) + "){2}z"
+elif kind == "words":  # [SUBSET-WIDE]
+    r, s = random.Random(1), []
+    while len(s) < n:
+        w = "".join(r.choice("abcdefghijklmnopqrstuvwxyz") for _ in range(4 + len(s) % 7))
+        if w not in s: s.append(w)
+    out = "(?:" + "|".join(s) + ")"
+elif kind == "rep":
+    out = "a{1,2}" * n
+else:                  # fan: K200
+    r, h = random.Random(3), lambda b: "\\x%02x" % b
+    out = "(?:" + "|".join("[%s%s]%s%s" % (h(1 + i % 255), h(1 + (i * 37 + i // 255) % 255), h(r.randint(1, 255)), h(r.randint(1, 255))) for i in range(n)) + "){2}z"
+sys.stdout.write(out)' "$1" "$2"
+}
+subset_run() {   # $1 kind, $2 n: the build trace and the diagnostics, on stdout
+    PCREC_DFA_BUILD_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "subset $1 $2" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx --features all --engine=dfa -o "$WORKDIR/subset.c" --pattern "$(subset_pat "$1" "$2")" 2>&1   # [K37]: the wrapper IS the bound, on ONE line with the binary
+}
+SUBSET_WPE="$("$PCREC" --list-limits | awk -F'\t' '$1 == "PCREC_SUBSET_WORK_PER_ELEM" { print $2 }')"
+case "$SUBSET_WPE" in ''|*[!0-9]*) bad "[K200] --list-limits gives no number for PCREC_SUBSET_WORK_PER_ELEM (got '$SUBSET_WPE')"; SUBSET_WPE=1 ;; esac
+subset_case() {   # $1 kind, $2 n, $3 least states interned, $4 stored|work: what sets the charge
+    local got
+    got="$(subset_run "$1" "$2" | awk -F'\t' -v wpe="$SUBSET_WPE" -v least="$3" -v by="$4" '
+        /^DFABUILD\tsite=search\t/ && /\tbuilt$/ && !seen {
+            seen = 1
+            for (i = 3; i < NF; i++) { split($i, a, "="); v[a[1]] = a[2] }
+            c = v["charged"]; w = v["walked"]; t = v["stepped"] + w
+            r = sprintf("%d states, %d charged, %d stepped, %d walked", v["interned"], c, v["stepped"], w)
+            if (v["interned"] < least)      print "BAD under the floor of " least " states: " r
+            else if (w > 3 * c)             print "BAD the closures walk more than 3 NFA states per element: " r
+            else if (w < v["interned"] || (by == "stored" && 2 * w < c)) print "BAD too few states walked, the counter is not counting: " r
+            else if (t > wpe * (c + 1))     print "BAD more work than " wpe " per element charged: " r
+            else if (by == "work" && t * 1.01 < wpe * c) print "BAD charged for more than its work: " r
+            else if (by == "stored" && t * 1.05 > wpe * c) print "BAD the work sets this charge, not the stored elements: " r
+            else print "OK " r }
+        END { if (!seen) print "BAD no built search machine in the trace" }')"
+    case $got in
+        OK*) ok "[K193/K200] $1 $2: ${got#OK }" ;;
+        *)   bad "[K193/K200] $1 $2: ${got#BAD }" ;;
+    esac
+}
+subset_case cls   1000 1400 stored
+subset_case words  512 2300 stored
+subset_case rep   1000 2000 stored
+subset_case fan    300 1700 work
+SUBSET_LOG="$(subset_run fan 4000)"
+case $SUBSET_LOG in
+    *"subset construction exceeds "*" state-set elements"*) ok "[K200] fan 4000 --engine=dfa is refused by the element budget" ;;
+    *) bad "[K200] fan 4000 --engine=dfa is not refused by the element budget: $(printf '%s' "$SUBSET_LOG" | grep -v '^DFABUILD' | head -1 | cut -c1-200)" ;;
+esac
+
+echo
+
+# ---------------------------------------------------------------------------
 # Section 2 — a real allocation failure is DIAGNOSED, not aborted.
 #
 # This is K7's third and worst measured consequence: "under a 2 GB
