@@ -27,6 +27,7 @@ Seen outside this lane's scope, not edited:
   (c4a8b0d5d). It expires by the 21-day rule, not before.
 
 ## STATE AT HANDOFF
-Complete; nothing owed. Branch lane/sumfresh1222 (the brief named lane/sumfresh). Rulings file
+OWED: none
+Complete. Branch lane/sumfresh1222 (the brief named lane/sumfresh). Rulings file
 sumfresh1222_rulings.md: no entry applied (empty). The older docs/dev/lanes/sumfresh_report.md is an earlier lane's
 and is untouched.
