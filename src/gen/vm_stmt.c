@@ -16,8 +16,9 @@
 /* The body and its tiling clock. `clock` is the uncut length where the last
  * record (or the respell) left the body; `closed` is set by the respell,
  * after which nothing may be built. `gstack` holds the open GUARDs'
- * spellings, innermost last. The records are kept, in order, for a reader of
- * the body (none in stage (a) but the tiling diagnostics). */
+ * spellings, innermost last. Only the LAST record is kept, for the tiling
+ * diagnostic: nothing reads the others, and keeping them was half the memory
+ * of a program too large to ship (K196). */
 struct VmBody {
     Ctx        *cx;
     StrBuf     *b;
@@ -27,9 +28,10 @@ struct VmBody {
     bool        closed;
     VmGuardSpell gstack[16];
     int         gdepth;
-    VmStmt     *rec;
-    int         nrec, reccap;
-    size_t      floor;      /* `vm_code_floor_of` summed over the records */
+    VmStmt      last;       /* the last record built, once `nrec` > 0 */
+    int         nrec;       /* records built */
+    size_t      floor;      /* `vm_floor_add`'s code, summed over the records */
+    size_t      tfloor;     /* and its source: the code and the tables */
 };
 
 static const char *vm_kind_name(VmKind k);
@@ -756,40 +758,41 @@ static void vm_tile(VmBody *sb, const char *what)
     pcrec_ctx_fail(sb->cx, 0, "internal error: the VM body changed outside its "
                    "renderers (%zu bytes where the last record, %s #%d, left %zu) "
                    "before %s", pcrec_sb_len_uncut(sb->b),
-                   sb->nrec ? vm_kind_name(sb->rec[sb->nrec - 1].kind) : "none",
+                   sb->nrec ? vm_kind_name(sb->last.kind) : "none",
                    sb->nrec, sb->clock, what);
 }
 
 /* K151: how much of record `r`'s text is CERTAIN to count against the
- * emitted-code limit: the limit's own measure of it (`pcrec_emit_size_measure`:
- * no comment, no table), less the SIMD text the limit does not charge
+ * emitted-size limits, added to the body's two floors: the limits' own measure of it (`pcrec_emit_size_measure`:
+ * no comment; the code limit no table either), less the SIMD text the limit does not charge
  * (`simd0`: the body's guarded total before the record) and less every line
  * that reads a class bitmap, the one thing a later pass rewrites
- * (`pcrec_vm_stmt_respell`). 0 for a record that is not whole lines. */
-static size_t vm_code_floor_of(const VmBody *sb, const VmStmt *r,
-                               const PcrecEmitSize *simd0)
+ * (`pcrec_vm_stmt_respell`). Nothing for a record that is not whole lines. */
+static void vm_floor_add(VmBody *sb, const VmStmt *r, const PcrecEmitSize *simd0)
 {
     const StrBuf *b = sb->b;
     const size_t n = r->tend - r->tat;
     if (!n || b->simd_open || b->p[r->tend - 1] != '\n' ||
         (r->tat && b->p[r->tat - 1] != '\n'))
-        return 0;
+        return;
     const char *t = b->p + r->tat, *end = t + n;
     bool open = false;
     const PcrecEmitSize z = pcrec_emit_size_measure(t, n, &open);
-    if (open) return 0;
-    size_t less = z.prose + z.tables + (b->simd_size.total - simd0->total);
+    if (open) return;
+    size_t less = z.prose + (b->simd_size.total - simd0->total);
     for (const char *q = t; (q = strstr(q, VM_CLS_READ)) != NULL && q < end; ) {
         const char *a = q, *e = strchr(q, '\n') + 1;
         while (a > t && a[-1] != '\n') a--;
         less += (size_t)(e - a);
         q = e;
     }
-    return z.total > less ? z.total - less : 0;
+    const size_t total = z.total > less ? z.total - less : 0;
+    sb->tfloor += total;
+    if (total > z.tables) sb->floor += total - z.tables;
 }
 
 /* THE ONE BUILD STEP every builder ends in: the tiling check, the kind's row,
- * the record appended, and its render into the body, timed by the clock. */
+ * the record's render into the body, timed by the clock, and the size stop. */
 static void vm_build(VmBody *sb, VmStmt *s)
 {
     const VmKindRow *row = (unsigned)s->kind < VK__COUNT ? &vm_kind_rows[s->kind] : NULL;
@@ -800,14 +803,8 @@ static void vm_build(VmBody *sb, VmStmt *s)
         pcrec_ctx_fail(sb->cx, 0, "internal error: a VM %s record built after the "
                        "body was closed by the class re-spelling", row->name);
     vm_tile(sb, row->name);
-    if (sb->nrec == sb->reccap) {
-        int ncap = sb->reccap ? sb->reccap * 2 : 256;
-        VmStmt *nr = pcrec_arena_alloc(&sb->cx->arena, (size_t)ncap * sizeof *nr);
-        if (sb->nrec) memcpy(nr, sb->rec, (size_t)sb->nrec * sizeof *nr);
-        sb->rec = nr;
-        sb->reccap = ncap;
-    }
-    VmStmt *r = &sb->rec[sb->nrec++];
+    VmStmt *r = &sb->last;
+    sb->nrec++;
     *r = *s;
     r->at = pcrec_sb_len_uncut(sb->b);
     r->tat = sb->b->len;
@@ -816,8 +813,8 @@ static void vm_build(VmBody *sb, VmStmt *s)
     r->end = pcrec_sb_len_uncut(sb->b);
     r->tend = sb->b->len;
     sb->clock = r->end;
-    sb->floor += vm_code_floor_of(sb, r, &simd0);
-    pcrec_size_floor(sb->cx, sb->floor);
+    vm_floor_add(sb, r, &simd0);
+    pcrec_size_floor(sb->cx, sb->floor, sb->tfloor);
 }
 
 /* The bytes of finished code built so far (vm_stmt.h). */

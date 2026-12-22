@@ -314,7 +314,8 @@ void *pcrec_arena_alloc(Arena *a, size_t sz)
 
 /* The arena's TOP as a mark: its newest block and that block's fill (NULL
  * and 0 on an empty arena). Read by the recovery frame's `arena-top` row
- * (src/core/frame.c) when a DECLINE frame is armed.
+ * (src/core/frame.c) when a DECLINE frame is armed, and by `vm_isl_build`
+ * (src/gen/emit_vm.c) before an island analysis it may decline.
  *
  * [r163 R-1] THE POISON VARIANT (`-DPCREC_ARENA_POISON`, on in every
  * `make asan` tree): taking a mark FILLS the newest block (the mark keeps

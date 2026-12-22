@@ -728,7 +728,8 @@ enum {
  * answer for the same input. A `#define` for bit 32's reason. */
 #define PCREC_FORCE_STARTPOS_ALIGN PCREC_BIT(40)
 /* [PF-DROP] (D135) `--size-cap=refuse`: refuse an artifact over an emitted-size
- * cap rather than ship a SLOWER one that fits. Every rung of the size-cap
+ * cap, or a VM program over the node limit, rather than ship a SLOWER one
+ * that fits. Every rung of the size-cap
  * ladder (docs/spec/limits.md §8) is classified degrading or not, and this
  * bit denies every degrading rung at once — the prefilter collapse, the
  * anchored-machine and premultiplied-table drops, the prefilter drop and the

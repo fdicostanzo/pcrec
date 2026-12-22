@@ -58,7 +58,6 @@ def code_of(text):
 LIFECYCLE = re.compile(r'\s*(pcrec_sb_free\(&cx->job->vmsb\);'
                        r'|cx\.job->vmsb\.cx = .*;'
                        r'|pcrec_sb_comments\(&cx\.job->vmsb, \w+\);'
-                       r'|cx\.job->vmsb\.abort_over = \w+;'
                        r'|.*&cx\.job->vmsb, &cx\.job->\w+ \};)\s*')
 
 files, nlines = [], 0

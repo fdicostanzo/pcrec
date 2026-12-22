@@ -362,8 +362,8 @@ static void target_headers_render(Ctx *cx)
     PcrecEmitSize now = pcrec_emit_size_measure(text, strlen(text), NULL);
     PcrecEmitSize hm = pcrec_emit_size_measure(held, strlen(held), NULL);
     /* pass 2, rebuilt in a fresh buffer, never truncated and re-appended in
-     * place: the mark sits near the top, and a truncated csb under a ladder
-     * trial's scratch bound would read a length below its own guarded record.
+     * place: the mark sits near the top, and a truncated csb
+     * would read a length below its own guarded record.
      * The fresh buffer is a scope's STRBUF entry ([ARENA-SCOPES] S10, K155's
      * own site): csb adopts its storage (no copy), so the close below frees
      * nothing; compile_driver's handler-top unwind releases it if a refusal
