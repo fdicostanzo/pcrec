@@ -36,6 +36,10 @@
 # the filter, which is what "let `W` include slot 0" has to mean. Everything
 # else is untouched: every family stays in `W`, every offset stays
 # compile-time, the capacity is unchanged.
+# (r274 F7, 2026-12-21) THE THREE WITNESSES ABOVE put `\K` after or without a
+# recursive call; the wrong SPAN shows where it comes BEFORE one:
+# `^(a\K(?1)?b)$` on "aaabbb" is [3,6) in libpcre2 and [1,6) under this plant
+# (kreset.rxt).
 SAB_ID="S148-w-includes-slot0"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="harness recursion"

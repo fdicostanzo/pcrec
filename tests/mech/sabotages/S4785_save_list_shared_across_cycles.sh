@@ -3,7 +3,7 @@
 #
 # WHAT IT BREAKS. Two unrelated linked targets share one save set.
 #
-# WHERE IT IS SEEN. tests/recursion (the corpus and the differential against libpcre2).
+# WHERE IT IS SEEN. tests/recursion/bothlinkage.rxt, two linked callees in different cycles (`^(a(?1)?b)(c(?2)?d)(?1)(?2)\1\2$`).
 SAB_ID="S4785-save-list-shared-across-cycles"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="harness recursion"

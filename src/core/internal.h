@@ -2534,9 +2534,11 @@ struct Ast {
              * is §5.3b's axis-C miscompile arriving by a second route.
              * Counted PER EMITTED INSTANCE (§5.7).
              *
-             * WRITTEN by `src/opt/callgraph.c`'s `W` fixpoint (wave B+C).
-             * Arena-allocated, ascending. READ by `vm_emit`'s save/restore
-             * emission and charged by `vm_cost` as `2*nsave` of trail. */
+             * WRITTEN by the VM emitter (`vm_publish_saves`, emit_vm.c).
+             * Arena-allocated, ascending, shared by a cycle's regions. READ by
+             * `vm_emit`'s save/restore emission and charged by `vm_cost` as
+             * `2*nsave` of trail. NULL ON AN INLINED CALL (its target has no
+             * region): there only `nsave` is set, the splice's own block. */
             const int  *save;
             /* [DD-14 wave B+C] THE THREE DERIVED FACTS A BARE `const Ast *`
              * WALKER CANNOT COMPUTE, cached ON THE NODE rather than in a memo
@@ -2628,8 +2630,11 @@ struct Ast {
         /* [INLINE-C] A_CALLOUT: the payload is OUT OF LINE (`AstCallout`,
          * above), allocated with the node by `node` (src/parse/parse.c), so
          * the widest and rarest payload does not size every node (K154).
-         * A copied node shares it: every writer runs before any pass copies
-         * a callout node. */
+         * A copied node shares it, so no pass leaves TWO LIVE nodes on one
+         * payload: every writer runs before a pass that copies a callout node
+         * for good, and `co_seal_same`'s copies (src/opt/callout.c) go back to
+         * the nodes they came from. During that survey a check site is an
+         * A_EMPTY whose `u.callout` is NULL. */
         AstCallout *callout;
     } u;
 };

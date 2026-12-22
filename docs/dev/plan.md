@@ -586,6 +586,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-11-23): filed; nothing built. Axes double 500 up to the largest point under the limit n, so 65535/131069 are never points; five red-capped axes stop at 4000 where every point is under 0.25 s CPU and can never REPORT. Absent: memory cells, depth_families depths, cnt01/lazy/opt quantifiers, second/sole rows
   trigger: the first growth bug found outside the measured axes (the K160 class lives in alternation width), or the next growth-runner (tests/growth) axis review
   refs: tests/growth/run_growth.py doubling_axes; known_issues K160, K161, K162; [GROWTH-SWEEP]; add the limit n as the last point (a non-doubling step, ratio normalised by log2 of the size ratio)
+- [EARLY-REFUSE-CHECKS] STATE:not-started — checks the early size refusal still lacks (rest of review r274 F14)
+  filed: 2026-12-21 lane earlyrefuse2, from review r274 (docs/dev/reviews/2026-12-21-r274-earlyref.md F14)
+  status (2026-12-21): filed; the cheap half is built (memory caps on two accepted alternations, the lower bound held on every corpus pattern). Three left, below
+  trigger: a change to the call graph's storage, to the 3x stop (`size_stop_bound`), or to the inlining budget's drop order; else the next work on K196
+  refs: review r274 CHECKS-4, CHECKS-6 items 2 and 6; src/opt/callgraph.c; src/core/compile.c; K196
+  (1) No cell goes red if a targets-by-targets table comes back in the call graph. (2) The 3x margin is pinned from below only (run_fallback_table.sh seq-trialref has an attempt at 2.8x); a larger one moves memory and time and no check. (3) No witness has two equal contributors at the inlining budget's edge, so the tie rule (descending target number) is unchecked.
 - [K160-ALTNF-CUBIC] STATE:not-started — pcrec_altnf's class fold is about cubic in single-char alternatives; budget never binds
   filed: 2026-11-22 lane k159r81, from review r81 COMPLEXITY-2
   status (2026-11-22): filed; nothing built. N distinct 4-byte characters, -e utf8: 0.61/3.38/24.2 s at 2000/4000/8000; the budget misses its own dominant term (K35 shape, a population nobody counts)

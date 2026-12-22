@@ -143,6 +143,52 @@ else
     esac
 fi
 
+# A DROP ROW AFTER AN EARLY STOP (r274 F1, F6). Every row also restarts the
+# ladder, so a row that is not asked after a stop loses the K that fits only
+# without its bytes. The witness's code limit lies between the K=1 sizes with
+# and without the row's bytes; both are read here from two refusals, so the
+# window follows the emitted text. K=8 is far past three times that limit.
+# early_row LABEL COMPILER PATTERN NOTE CAP -- NOTE is the drop note's phrase.
+k1_code() {   # k1_code COMPILER PATTERN [flags]: the code size at K=1, read from its refusal
+    local b="$1" p="$2"; shift 2
+    pcrec_run "$b" -p rx --features all --engine=vm --size-cap=refuse --unroll=1 "$@" -o "$WORK/k1.c" --pattern "$p" 2>&1 \
+        | sed -n 's/.*pattern too large: \([0-9][0-9]*\) bytes of emitted code.*/\1/p' | head -1
+}
+early_row() {
+    local l="$1" b="$2" p="$3" note="$4" cap="$5"
+    pcrec_run "$b" -p rx --features all --engine=vm --unroll=8 --max-emit-code-bytes="$cap" -o "$WORK/er8.c" --pattern "$p" 2>"$WORK/er8.err"
+    grep -q 'too large: at least ' "$WORK/er8.err" \
+        || { bad "$l: the K=8 attempt is not stopped early at the limit $cap, so the cell tests nothing: $(head -c 160 "$WORK/er8.err")"; return; }
+    if ! pcrec_run "$b" -p rx --features all --engine=vm --max-emit-code-bytes="$cap" -o "$WORK/er.c" --pattern "$p" 2>"$WORK/er.err"; then
+        bad "$l: REFUSED at --max-emit-code-bytes=$cap, where K=1 fits once the row fires: $(grep -m1 'too large' "$WORK/er.err" | cut -c1-120)"
+    elif [ "$(stamp UNROLL_K "$WORK/er.c")" != 1 ] || [ "$(grep -c "dropped $note" "$WORK/er.err")" != 1 ]; then
+        bad "$l: shipped K=$(stamp UNROLL_K "$WORK/er.c") with $(grep -c "dropped $note" "$WORK/er.err") notes for '$note', expected K=1 and one"
+    else
+        ok "$l: the row fires after an early stop and K=1 ships (limit $cap)"
+    fi
+}
+handoff_row() {   # handoff_row LABEL COMPILER PATTERN
+    local with without
+    with="$(k1_code "$2" "$3")"; without="$(k1_code "$2" "$3" -fno-req-handoff)"
+    if [ -z "$with" ] || [ -z "$without" ] || [ $((with - without)) -lt 20 ]; then
+        bad "$1: no window: K=1 is '$with' code bytes with the handoff and '$without' without"
+    else
+        early_row "$1" "$2" "$3" "the VM's required-run handoff" $(( (with + without) / 2 ))
+    fi
+}
+handoff_row "early stop, handoff row" "$PCREC" "((((((a|b){17}){17}){17}){17}){17})$(printf '(?:a|bc)d%.0s' $(seq 600))needle"
+
+# r274 F2: the analysis note belongs to the compile, not to each of its two runs
+NOTE2='(((((a|b){17}){17}){17}){17}){17}'
+pcrec_run "$PCREC" -p rx --features all --engine=vm -e utf8 --unroll=8 -o "$WORK/n2.c" --pattern "$NOTE2" 2>"$WORK/n28.err"
+pcrec_run "$PCREC" -p rx --features all --engine=vm -e utf8 --analysis default -o "$WORK/n2.c" --pattern "$NOTE2" 2>"$WORK/n2.err"; n2rc=$?
+n2n="$(grep -c "analysis 'default' declares no query" "$WORK/n2.err")"
+if ! grep -q 'too large: at least ' "$WORK/n28.err"; then
+    bad "early stop: the two-run witness's K=8 attempt is not stopped early, so its note count tests nothing"
+elif [ "$n2rc" -eq 0 ] && [ "$n2n" = 1 ]; then ok "early stop: a compile that runs twice prints the analysis note once"
+else bad "early stop: the two-run witness ended rc $n2rc with $n2n analysis notes, expected rc 0 and one"
+fi
+
 # --- 4. the effective caps follow the flags --------------------------------
 pcrec_run "$PCREC" -p rx --features all -o "$WORK/c1.c" --pattern 'a(b|c)+d' 2>/dev/null
 [ "$(stamp MAX_EMIT_BYTES "$WORK/c1.c")" = "1000000" ] \
@@ -732,6 +778,94 @@ print("match %d %d" % m.span() if m else "nomatch")' "$subj")"
         fi
     else
         bad "[K100] '$K100W' REFUSED under the lowsize compiler ($(head -1 "$WORK/k100.err" | cut -c1-120)): a restarting row did not re-run the size term's ladder (known_issues.md K100)"
+    fi
+
+    # --- 10b. section 3c's drop rows, at limits a short pattern reaches -----
+    HOROW='(((((a|b){17}){17}){17}){17}){17}needle'
+    handoff_row "lowsize, handoff row" "$REF3" "$HOROW"
+    cp "$WORK/er.c" "$WORK/horow.c" 2>/dev/null; HOCAP="$(( ($(k1_code "$REF3" "$HOROW") + $(k1_code "$REF3" "$HOROW" -fno-req-handoff)) / 2 ))"
+    # 40 random words (seed 40): one alternation island. One byte under the
+    # K=1 size with islands and without the handoff, only the chain fits.
+    ISLROW="((((a|b){17}){17}){17}){17}(?:$(python3 -I -c '
+import random
+r = random.Random(40)
+print("|".join(sorted({"".join(r.choice("abcdefghijklmnopqrstuvwxyz") for _ in range(8)) for _ in range(40)})))'))Z"
+    ISLCAP="$(k1_code "$REF3" "$ISLROW" -fno-req-handoff)"
+    if [ -n "$ISLCAP" ]; then
+        ISLCAP=$((ISLCAP - 1))
+        early_row "lowsize, islands row" "$REF3" "$ISLROW" "the VM's alternation islands" "$ISLCAP"
+        cp "$WORK/er.c" "$WORK/islrow.c" 2>/dev/null
+    else
+        bad "lowsize, islands row: no K=1 size to set the limit from"
+    fi
+
+    # --- 10c. a pattern longer than a limit: refused by its text, at the edge -
+    text_edge() {   # text_edge WHAT LIMIT UNIT-TEXT [flags]
+        local w="$1" n="$2" u="$3" m e; shift 3
+        for m in "$n" $((n + 1)); do
+            pcrec_run "$REF3" -p rx "$@" -o "$WORK/te.c" --pattern "$(head -c "$m" /dev/zero | tr '\0' a)" 2>"$WORK/te.err"
+            e="$(head -1 "$WORK/te.err")"
+            case "$m:$e" in
+                "$n":*"its own text"*) bad "text refusal, $w: a pattern of exactly the limit ($n bytes) is refused by its text" ;;
+                "$n":*) ok "text refusal, $w: a pattern of exactly the limit ($n bytes) is not refused by its text" ;;
+                *": pattern too large: its own text is $m bytes of $u (limit $n)"*) ok "text refusal, $w: one byte more is refused by its text" ;;
+                *) bad "text refusal, $w: $m bytes against a limit of $n: '$(printf %s "$e" | cut -c1-140)'" ;;
+            esac
+        done
+    }
+    text_edge "code limit" 30000 "emitted code"
+    text_edge "total limit" 60000 "emitted C source" --max-emit-code-bytes=70000
+
+    # --- 11. THE EARLY STOP'S PREMISES (r274 F5; K151) -----------------------
+    # -DPCREC_SIZE_FLOOR_CHECK builds a compiler that never stops early and
+    # holds, on every attempt it measures, that the floor asked while the
+    # program was written never passes the finished code, and that the handoff
+    # answer a stop would give is what the emitter wrote. A broken premise is
+    # an internal error. (a) every corpus pattern under --engine=vm, in both
+    # encodings, byte with -fcomments (comments are the text the floor leaves
+    # out: without them S4790 stays under the finished size); (b) the patterns above that ship after a stop get the bytes
+    # of this compiler, which never stopped.
+    CHK="$WORK/pcrec_floorcheck"
+    # shellcheck disable=SC2086
+    if ! $CC -O1 -std=gnu11 -I"$ROOT_DIR/lib" -I"$ROOT_DIR/src" -DPCREC_SIZE_FLOOR_CHECK \
+           -DPCREC_MAX_VM_EMIT_CODE_BYTES=30000 -DPCREC_MAX_EMIT_BYTES=60000 -DPCREC_SIZE_TERM_THRESHOLD=10000 \
+           -o "$CHK" "$ROOT_DIR/cli/main.c" $srcs 2>"$WORK/chk.err"; then
+        bad "could not build the floor-check compiler: $(head -2 "$WORK/chk.err")"
+    else
+        NP="${PROCS:-$(bash "$ROOT_DIR/tests/lib/procs_default.sh")}"
+        npat="$(corpus_patterns | wc -l)"
+        for enc in byte utf8; do
+            com=-fno-comments; [ "$enc" = byte ] && com=-fcomments
+            corpus_patterns | tr '\n' '\0' | CHK="$CHK" ENC="$enc" COM="$com" WORK="$WORK" TB="$TIMEOUT_BIN" xargs -0 -P "$NP" -n 20 bash -c '
+                o="$WORK/fc.$$.c"
+                for p in "$@"; do
+                    e="$("$TB" 60 "$CHK" -p rx --features all --engine=vm -e "$ENC" "$COM" -o "$o" --pattern "$p" 2>&1)"; rc=$?
+                    case "$rc:$e" in
+                        *"internal error"*) r=PREMISE ;; 0:*) r=ok ;; 1:*) r=refused ;; *) r="RC$rc" ;;
+                    esac
+                    case "$r" in ok|refused) echo "$r" ;; *) printf "%s %s :: %s\n" "$r" "$p" "$(printf %s "$e" | grep -m1 -a "internal error" | cut -c1-160)" ;; esac
+                done; rm -f "$o" "${o%.c}.h"' _ > "$WORK/fc.$enc"
+            nok="$(grep -cx ok "$WORK/fc.$enc")"; nref="$(grep -cx refused "$WORK/fc.$enc")"; nbad="$(grep -cvxE 'ok|refused' "$WORK/fc.$enc")"
+            if [ $((nok + nref + nbad)) -ne "$npat" ]; then
+                bad "floor check [$enc]: $((nok + nref + nbad)) answers for $npat corpus patterns"
+            elif [ "$nok" -lt 3000 ]; then
+                bad "floor check [$enc]: only $nok of $npat corpus patterns compiled (floor 3000): the sweep does not reach what it measures"
+            elif [ "$nbad" -ne 0 ]; then
+                bad "floor check [$enc]: $nbad corpus patterns break a premise or die: $(grep -vxE 'ok|refused' "$WORK/fc.$enc" | head -3 | cut -c1-300)"
+            else
+                ok "floor check [$enc]: the early size is a lower bound and the early handoff answer is right on $nok compiled corpus patterns ($nref refused, $npat asked)"
+            fi
+        done
+        same_as_complete() {   # same_as_complete LABEL ARTIFACT PATTERN CAP
+            if pcrec_run "$CHK" -p rx --features all --engine=vm --max-emit-code-bytes="$4" -o "$WORK/er.c" --pattern "$3" 2>"$WORK/sc.err" \
+               && cmp -s "$WORK/er.c" "$2"; then
+                ok "early stop, $1: the artifact is the one of a compiler that never stops early"
+            else
+                bad "early stop, $1: the artifact differs from the one of a compiler that never stops early: $(head -c 160 "$WORK/sc.err")"
+            fi
+        }
+        same_as_complete "handoff row" "$WORK/horow.c" "$HOROW" "$HOCAP"
+        same_as_complete "islands row" "$WORK/islrow.c" "$ISLROW" "${ISLCAP:-0}"
     fi
 else
     bad "could not build the lowsize reference compiler: $(head -2 "$WORK/ref3.err")"

@@ -747,19 +747,19 @@ static void cg_follow(Ctx *cx, PcrecGroupTab *tab, Ast *root)
  * each "small" expands to a product nobody bounded. So:
  *
  *     exp(i) = nodes(body[i])
- *            + SUM over targets j != i of  site[i][j] * (splice(j) ? exp(j) - 1 : 0)
+ *            + SUM over i's call edges x, to target j:
+ *                                      emul[x] * (splice(j) ? exp(j) - 1 : 0)
  *     splice(i) = !cyc[i] && exp(i) <= PCREC_MAX_SPLICE_NODES
  *
  * `- 1` because the `A_CALL` node the expansion replaces is itself counted in
- * `nodes(body[i])`. The recurrence is WELL FOUNDED on the acyclic part: every
- * `j` a spliceable `i` reaches is settled before `i` is, which is what the
- * evaluation order below establishes, and a cyclic target is settled FIRST at
- * `exp = LLONG_MAX / 4` with `splice = false` — the same "settle the cycles,
- * then evaluate the DAG" shape `emit_vm.c`'s region-cost memo uses, and for
- * the same reason.
+ * `nodes(body[i])`; `emul[x]` is how many sites the edge stands for. The
+ * recurrence is WELL FOUNDED on the acyclic part: one pass in the
+ * condensation's callees-first order settles every `j` before the `i` that
+ * calls it. A cyclic target is skipped by that pass and keeps its start
+ * value, `exp = PCREC_MINW_MAX` and `splice = false`.
  *
  * THE SATURATING ADD IS NOT DECORATION. `nodes` is bounded by the pattern
- * length but `site[i][j]` multiplies, and a ten-deep chain of four-call
+ * length but `emul[x]` multiplies, and a ten-deep chain of four-call
  * bodies reaches 4^10 before any budget test would have fired. The
  * accumulator saturates at the same ceiling a cyclic target starts at, so
  * "too big to count" and "cannot be counted" answer the budget test the same

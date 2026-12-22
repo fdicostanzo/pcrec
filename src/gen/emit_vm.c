@@ -7910,20 +7910,16 @@ static VmSnap vm_snap(const Vm *v)
  *
  * [EP2-E0] THE CALLEE-BODY CAPTURE WALK, written ONCE.
  *
- * `vm_grp_set` and `vm_w_caps` were the same 28-line spine walker with one
- * arm's worth of difference, and the ONE rule that must not be got wrong —
- * **STOP AT `A_CALL`** — was spelled twice. `src/opt/callgraph.c`'s header
- * records that following `.body` from a bare walker "hangs the COMPILER" on
- * `(a(?1))`; what a nested call writes arrives instead through the
- * transitive union over the GRAPH, which terminates by construction. That
- * rule now has one home.
+ * The ONE rule that must not be got wrong is **STOP AT `A_CALL`**:
+ * `src/opt/callgraph.c`'s header records that following `.body` from a bare
+ * walker "hangs the COMPILER" on `(a(?1))`; what a nested call writes arrives
+ * instead through the closure walk over the GRAPH (`vm_reach`), which
+ * terminates by construction.
  *
- * THE TRAVERSAL MERGES, THE VERDICTS DO NOT (lens 1's X1 framing, and
- * `src/opt/atomic.c`'s warning against over-cutting). The two callers answer
- * in different index spaces — GROUP numbers before the slot layout exists,
- * SLOT indices after — which is exactly why they are two callbacks and not
- * one: a SPLICE has to know the SIZE of its save block before the counting
- * pass runs, and that size is a function of the GROUP SET alone.
+ * Its callback (`vm_own_group`) records GROUP numbers, once per region and
+ * before the slot layout exists: a SPLICE has to know the SIZE of its save
+ * block before the counting pass runs. Slot indices are made from those
+ * groups later (`vm_w_caps`), with no second walk of the tree.
  *
  * Spines are walked ITERATIVELY (D10/DD-10/K20) and recursion is only into
  * items hanging off them. */
@@ -8112,7 +8108,8 @@ static void vm_walk_calls(Vm *v, Ast *a,
     }
 }
 
-/* Publish `W` onto every `A_CALL` node: `u.call.save`/`nsave`, read by
+/* Publish `W` onto every `A_CALL` node (its size alone on an inlined call,
+ * whose list is built at the site): `u.call.save`/`nsave`, read by
  * `vm_call`'s save emission, by `vm_region`'s restore emission and by
  * `vm_cost`'s `2 * |W|` trail charge. Three readers, one write. */
 static void vm_publish_saves(Vm *v, Ast *a, void *u)

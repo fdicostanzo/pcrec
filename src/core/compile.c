@@ -2861,9 +2861,11 @@ static int compile_attempts(const char *pattern, const pcrec_options *opt,
          * an emitted form more comment-heavy than anything measured: a trial
          * aborted at 3 x cap would need its artifact to be TWO-THIRDS prose to
          * have been viable. */
+#ifndef PCREC_SIZE_FLOOR_CHECK   /* the check build completes every attempt, so it has a finished size to hold the floor to */
         if (early)
             cx.size_floor_bound = size_stop_bound(
                 pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES)));
+#endif
         if (st_phase == ST_LADDER) {
             defo.unroll_k = SIZE_TERM_LADDER[st_idx];
             const uint64_t st_cap =
@@ -4222,9 +4224,11 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
 {
     int rc = compile_attempts(pattern, opt, out, err, ir_out, defs, compose,
                               facts_hook, facts_ud, emit_in, describe_ncap, true);
-    if (rc == COMPILE_AGAIN)
+    if (rc == COMPILE_AGAIN) {
+        PCREC_CAND_TRACE_REC("rerun", "-", "complete", "driver");
         rc = compile_attempts(pattern, opt, out, err, ir_out, defs, compose,
                               facts_hook, facts_ud, emit_in, describe_ncap, false);
+    }
     return rc;
 }
 

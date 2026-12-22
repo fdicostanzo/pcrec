@@ -22,6 +22,9 @@
 # computed (its own `splice` flag is still false when its self-edge is read, so
 # the expansion looks small), it passes the size budget, and the guard turns
 # the resulting infinite descent into a NAMED internal error at compile time.
+# (r274 F7, 2026-12-21) TODAY the plant ends in a CRASH (exit 139), not in the
+# depth guard named above: another walk descends the cycle first. The row is
+# detected either way, since no recursive pattern compiles.
 SAB_ID="S175-eligibility-splices-a-cycle"
 SAB_FILE="src/opt/callgraph.c"
 SAB_SUITES="harness recursion"

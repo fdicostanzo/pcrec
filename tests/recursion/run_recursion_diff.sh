@@ -535,4 +535,15 @@ if [ "$AB_FAIL" -eq 0 ]; then
     ok "§5 A == B: $AB_COMPARED of $AB_TOTAL corpus patterns compiled on BOTH linkages ($AB_BOTHREFUSE refused on both), $AB_CELLS cells compared over $NSUBJ subjects x every startpos, span AND every group span, 0 disagreements between the SPLICE-linked and the LINKAGE-linked artifact"
 fi
 
+# --- §6 THE SAVE SET'S SIZE, one transitive case ----------------------------
+# Group 2 is spliced three times and calls the recursive group 1, so its save
+# list takes what group 1's region writes, two calls down. A closure cut at the
+# direct callee (S4784) keeps the answers of short subjects and loses slots:
+# 17 here. The count is the artifact's own; a deliberate layout change re-pins it.
+SL_PAT='^(?:(a(?1)?b)((?1)c)){0}(?2){1,3}$'
+"$PCREC" -p rx --features all -o "$WORKDIR/slots.c" --pattern "$SL_PAT" 2>"$WORKDIR/slots.err"
+SL_N="$(sed -n 's/^#define RX_NSLOTS \([0-9]*\)$/\1/p' "$WORKDIR/slots.c" 2>/dev/null)"
+if [ "$SL_N" = 26 ]; then ok "§6 '$SL_PAT' allocates 26 slots"
+else bad "[save set] '$SL_PAT' allocates '${SL_N}' slots, expected 26: $(head -1 "$WORKDIR/slots.err")"; fi
+
 finish

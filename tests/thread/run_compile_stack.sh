@@ -303,7 +303,7 @@ WIDTH_STACK=$ALT_STACK width_case "4000 unfactorable alternatives in an optional
 # RLIMIT_DATA (growth_driver.c `one CAP STACK RAISE FEATURES ENGINE PATFILE`).
 MEM_CAP=$((192 << 20)); MEM_CTL=$((32 << 20))
 rep '(?:a|b)' 4000 > "$WORKDIR/m1.pat"
-mem_run() { mout="$("$TIMEOUT_BIN" 300 "$GDRIVER" one "$1" "$COMPILE_STACK" 0 all 0 "$WORKDIR/m1.pat" 2>"$WORKDIR/mem.err")"; mrc=$?; }
+mem_run() { mout="$("$TIMEOUT_BIN" 300 "$GDRIVER" one "$1" "$COMPILE_STACK" 0 all 0 "$WORKDIR/${2:-m1}.pat" 2>"$WORKDIR/mem.err")"; mrc=$?; }
 if [ "$(uname -s)" = Darwin ]; then
     echo "SKIP: [K150] the MEMORY arm: macOS does not enforce RLIMIT_DATA (tests/lib/heapcap.h), so neither cap would bind"
 else
@@ -317,6 +317,20 @@ case "$mrc:$mout" in
     0:rc=-1\ *"out of memory"*) ok "control: the same compile under a $MEM_CTL-byte data cap is refused out of memory, so the cap binds" ;;
     *) bad "[K150] control: the same compile under a $MEM_CTL-byte data cap was not refused out of memory (exit $mrc: ${mout:-$(head -2 "$WORKDIR/mem.err")}): the cap bounds nothing" ;;
 esac
+# K194, K154: two ACCEPTED alternations, whose memory no size limit bounds.
+# Measured 2026-12-21, resident: 200 alternatives opening with ever longer
+# runs of one letter 121 MB (3.5 GB when every merge pass took a new bucket
+# table), 70,657 literal ones 113 MB (348 MB with a set per character).
+python3 -I -c 'print("|".join("a" * (i + 1) + "b" for i in range(200)), end="")' > "$WORKDIR/m6.pat"
+python3 -I -c 'print("|".join("%dx" % i for i in range(70657)), end="")' > "$WORKDIR/m7.pat"
+for m in "K194 m6 200 alternatives sharing ever longer prefixes" "K154 m7 70657 literal alternatives"; do
+    read -r mid mpat mwhat <<< "$m"
+    mem_run "$MEM_CAP" "$mpat"
+    case "$mrc:$mout" in
+        0:rc=0\ *) ok "$mwhat compile under a $MEM_CAP-byte data cap" ;;
+        *) bad "[$mid] $mwhat do not compile under a $MEM_CAP-byte data cap (exit $mrc: ${mout:-$(head -2 "$WORKDIR/mem.err")}): the alternation merge keeps scratch or sets per pass" ;;
+    esac
+done
 fi
 
 # K151, K165, K154: work that ends in the emitted-code refusal. Measured
@@ -324,10 +338,11 @@ fi
 # had a row of every slot), ring of 1,000 5 MB (99 MB when each round of the
 # possessify fixpoint kept its links), 1,000,000 alternatives 11 MB (5.6 GB
 # when the pattern was compiled before it was measured).
-early_case() {   # early_case ID WHAT CAP PATFILE — refused by size under CAP
+early_case() {   # early_case ID WHAT CAP PATFILE REFUSAL — refused by size under CAP, by the refusal named (the text of the pattern, or the program)
     mout="$("$TIMEOUT_BIN" 120 "$GDRIVER" one "$3" "$COMPILE_STACK" 0 all 0 "$4" 2>"$WORKDIR/mem.err")"; mrc=$?
     case "$mrc:$mout" in
-        0:rc=-1\ *"emitted code (limit "*) ok "$2 is refused by the emitted-code limit under a $3-byte data cap" ;;
+        0:rc=-1\ *"pattern too large: $5"*"emitted code (limit "*) ok "$2 is refused by the emitted-code limit ('$5 ..') under a $3-byte data cap" ;;
+        0:rc=-1\ *"emitted code (limit "*) bad "[$1] $2 is refused by the emitted-code limit, but not by the refusal '$5 ..' this case is about: ${mout##* msg=}" ;;
         *) bad "[$1] $2 is not refused by the emitted-code limit under a $3-byte data cap (exit $mrc: ${mout:-$(head -2 "$WORKDIR/mem.err")}): a pass does its whole work before the limit is asked" ;;
     esac
 }
@@ -336,12 +351,12 @@ python3 -I -c 'import sys; n=1000; sys.stdout.write("".join("(?<g%d>a(?&g%d)?)" 
 python3 -I -c 'import sys; sys.stdout.write("|".join("%dx" % i for i in range(1000000)))' > "$WORKDIR/m4.pat"
 python3 -I -c 'import sys; sys.stdout.write("a*b" * 160000)' > "$WORKDIR/m5.pat"
 EARLY_CAP=$((24 << 20))
-early_case K151 "a chain of 1000 calls" "$EARLY_CAP" "$WORKDIR/m2.pat"
-early_case K165 "a ring of 1000 calls" "$EARLY_CAP" "$WORKDIR/m3.pat"
-early_case K154 "a 1000000-way alternation" "$EARLY_CAP" "$WORKDIR/m4.pat"
+early_case K151 "a chain of 1000 calls" "$EARLY_CAP" "$WORKDIR/m2.pat" "at least"
+early_case K165 "a ring of 1000 calls" "$EARLY_CAP" "$WORKDIR/m3.pat" "at least"
+early_case K154 "a 1000000-way alternation" "$EARLY_CAP" "$WORKDIR/m4.pat" "its own text is 7888889 bytes"
 # The longest text the K154 test lets through: 238 MB resident, over 1.5 GB
 # when the program's text was written out before it was measured.
-early_case K151 "160000 starred elements (480,000 bytes)" $((384 << 20)) "$WORKDIR/m5.pat"
+early_case K151 "160000 starred elements (480,000 bytes)" $((384 << 20)) "$WORKDIR/m5.pat" "at least"
 mout="$("$TIMEOUT_BIN" 120 "$GDRIVER" one "$EARLY_CAP" "$COMPILE_STACK" 1 all 0 "$WORKDIR/m2.pat" 2>"$WORKDIR/mem.err")"; mrc=$?
 case "$mrc:$mout" in
     0:rc=-1\ *"out of memory"*) ok "control: with the size limits lifted the chain of 1000 calls runs out of memory under the same $EARLY_CAP-byte cap, so the limit is what stops it" ;;

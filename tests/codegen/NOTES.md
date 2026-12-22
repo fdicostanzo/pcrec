@@ -104,3 +104,7 @@ tests/codegen/run_opt_werror.sh` (docs/dev/lanes/k185_report.md).
 ## run_case_spelling_identity.sh (moved from CLAUDE.md for size, 2026-12-10)
 
 [CASESPELL] (2026-10-23): patterns differing ONLY in the letter case of their caseless text emit the same matcher (declared spelling groups, dfa/vm x byte/utf8; emitted C identical after a count-checked pattern-echo mask).
+
+## run_size_term.sh, the early size stop (K151; lane earlyrefuse2, r274, 2026-12-21)
+
+§3c, §10b: a drop row restarts the unroll ladder, so it must be asked after an attempt that was stopped early. The code limit of each cell is read from two refusals (the K=1 size with and without the row's bytes), so it follows the emitted text. §10c: the refusal by the pattern's own text, at each limit and one byte over. §11: a build with `-DPCREC_SIZE_FLOOR_CHECK` never stops early and holds the early bound and the early handoff answer against every attempt it finishes, over the whole corpus; `-fcomments` in the byte pass is what makes a bound that counts comments (S4790) go over.

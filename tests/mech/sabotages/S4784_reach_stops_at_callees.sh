@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # S4784 (lane earlyrefuse, 2026-12-21) -- the closure walk stops at a target's direct callees.
 #
-# WHAT IT BREAKS. A save set misses what a callee's callee writes, so the caller reads a clobbered capture.
+# WHAT IT BREAKS. A save set misses what a callee's callee writes. Answers move only through a cycle of two or more
+# targets; three acyclic shapes tried kept theirs (review r274 F7), so the slot count is held too.
 #
-# WHERE IT IS SEEN. tests/recursion (the corpus and the differential against libpcre2).
+# WHERE IT IS SEEN. tests/recursion (the corpus, the differential against libpcre2, and run_recursion_diff.sh section 6: 17
+# slots where 26 are due).
 SAB_ID="S4784-reach-stops-at-callees"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="harness recursion"
