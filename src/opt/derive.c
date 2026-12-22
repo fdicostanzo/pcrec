@@ -115,6 +115,10 @@ static void qf_walk(QFacts *f, const Ast *a, bool lb)
             for (; a->k == k; a = a->l) qf_walk(f, a->r, lb);
             continue;
         }
+        case A_BOOL:
+            PCREC_FILTER_EACH(e, a) qf_walk(f, e->body, lb);
+            a = a->l;
+            continue;
         }
         return;
     }
@@ -306,6 +310,12 @@ static QRes q_rewrite(QDer *q, Ast *a, bool lb)
         return b.keeps ? (QRes){ with_child(cx, a, b.a), false, true }
                        : (QRes){ pcrec_ast_node(cx, A_EMPTY), false, false };
     }
+    /* [CHECKERS] U7b the left operand only: after the resolver (span.c) no
+     * operand holds a `^`, `\A` or `\G`, so a filter has nothing to kill. */
+    case A_BOOL: {
+        QRes b = q_rewrite(q, a->l, lb);
+        return (QRes){ with_child(cx, a, b.a), q_never_body(cx, a, b), b.keeps };
+    }
     }
     /* No `default:` (mrl.c:18-24): a new kind must decide here. */
     pcrec_ctx_fail(cx, 0, "internal error: derive: unhandled node kind %d", (int)a->k);
@@ -356,6 +366,10 @@ static void qp_walk(QProps *p, const Ast *a, bool lb)
             for (; a->k == k; a = a->l) qp_walk(p, a->r, lb);
             continue;
         }
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a) qp_walk(p, f->body, lb);
+            a = a->l;
+            continue;
         }
         return;
     }

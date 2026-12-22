@@ -1279,6 +1279,11 @@ static Frag compile_ast(NB *b, const Ast *a)
                  "internal error: a LINKED subroutine call reached the machine "
                  "builder; a linked call is VM-only and carries no prefilter");
         break;
+    /* [CHECKERS] U7b the left operand alone, the filters erased: a superset,
+     * and recorded as one. The checker pair around it is U7c's. */
+    case A_BOOL:
+        nfa_erase_by_row(b, a);
+        return compile_ast(b, a->l);
     }
     pcrec_ctx_fail(b->cx, 0, "internal error: bad AST node");
 }

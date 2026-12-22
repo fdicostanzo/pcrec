@@ -279,7 +279,7 @@ long long pcrec_minw(const Ast *a)
          * body is a lower bound on the group — exact in this file's SOUND
          * direction (under-estimating prunes less; over-estimating deletes
          * real matches silently). It is `A_CAP`'s arm for `A_CAP`'s reason. */
-        case A_ATOMIC:
+        case A_BOOL: case A_ATOMIC:
             a = a->l;
             continue;
         case A_ALT: {
@@ -467,7 +467,7 @@ bool pcrec_nullable(const Ast *a)
          * matches empty (measured: (0,0) on "abc"), and `(?>a*)*b` must get the
          * empty-iteration guard for the same reason `(?:a*)*b` does — the star
          * above it is what iterates, and this answer is what tells it so. */
-        case A_ATOMIC: a = a->l; continue;
+        case A_BOOL: case A_ATOMIC: a = a->l; continue;
         case A_REP:   if (a->u.rep.rmin == 0) return true; a = a->l; continue;
         case A_CAT:
             /* nullable iff EVERY element is */
@@ -761,7 +761,7 @@ static long long cwmax_walk(const Ast *a, const WMode *m)
          * is an upper bound on the group's. It can be LOOSE — the cut may
          * have removed the widest match — and loose UP is this file's safe
          * direction. It is `A_CAP`'s arm for a slightly weaker reason. */
-        case A_ATOMIC:
+        case A_BOOL: case A_ATOMIC:
             a = a->l;
             continue;
         case A_ALT: {
@@ -880,7 +880,7 @@ static long long cwmin_walk(const Ast *a, const WMode *m)
         /* Transparent for `pcrec_minw`'s A_ATOMIC reason: the cut removes
          * MATCHES, never characters, so a lower bound on the body is a lower
          * bound on the group. */
-        case A_ATOMIC:
+        case A_BOOL: case A_ATOMIC:
             a = a->l;
             continue;
         case A_ALT: {

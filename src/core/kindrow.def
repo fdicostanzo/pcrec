@@ -102,3 +102,10 @@ KIND_ROW(A_WCLASS,  OWN,  TRANSPARENT, NONE,   0, NO)
  * reads EVERY group. A `consume` site's TEXT is ANY, picked per node by
  * `pcrec_ast_row` (internal.h). Lowered by its width class, a relaxation. */
 KIND_ROW(A_CALLOUT, ZERO, OPAQUE,      ALL,    NFA_ERASED_CALLOUT, NO)
+/* [CHECKERS] U7b an exact span `A & B & ~C` (docs/design/checkers/span_row.md).
+ * Every column answers for the LEFT operand alone, whose language contains
+ * the node's: TEXT and NEVER are its own, and a path reader looks into it.
+ * What the row cannot say is that a filter may REJECT the preferred path, so
+ * a path reader's arm must also treat what follows as able to fail. ERASE:
+ * lowered to the left operand, the filters are erased, a superset. */
+KIND_ROW(A_BOOL,    OWN,  TRANSPARENT, NONE,   NFA_ERASED_LOOK, BODY)

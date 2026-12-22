@@ -202,7 +202,7 @@ static PdHead anf_head(const AnfRun *r, const Ast *a)
         return pcrec_ph_node(r->cx, a, NULL, anf_head_pos, NULL);
     case A_LOOK:
     case A_CAP:
-    case A_ATOMIC:
+    case A_BOOL: case A_ATOMIC:
     case A_REP: {
         PdHead b = anf_head(r, a->l);
         return pcrec_ph_node(r->cx, a, &b, anf_head_pos, NULL);
@@ -505,7 +505,7 @@ static bool anf_node_same(AnfRun *r, const Ast *a, const Ast *b)
         case A_CALLOUT:
         case A_CALL:
         case A_CAP:
-        case A_ATOMIC:
+        case A_BOOL: case A_ATOMIC:
         case A_WCLASS:
             return false;
         }

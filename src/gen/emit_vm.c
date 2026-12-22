@@ -2003,7 +2003,7 @@ static int vm_det_seq(Ctx *cx, const Ast *a, uint8_t (*out)[32], int cap)
      * enumeration, so a kind added later is a `-Wswitch` alarm here rather
      * than a silent decline. `A_CAP` is unreachable (`bare` above). */
     case A_ALT: case A_EMPTY: case A_EOL:
-    case A_CTX: case A_GSTART: case A_KRESET: case A_CAP: case A_ATOMIC:
+    case A_CTX: case A_GSTART: case A_KRESET: case A_CAP: case A_BOOL: case A_ATOMIC:
     case A_LOOK: case A_BREF: case A_VAR: case A_CALL: case A_CALLOUT:
         /* A_ALT (choice), A_EMPTY (zero length), A_EOL/A_CTX (zero-width
          * assertions, which would make "scan ahead by stride" wrong).
@@ -2082,7 +2082,7 @@ static int vm_cap_offsets(const Ast *a, int base, CapOff *out, int *n, int cap)
     /* [CLS-TREE] S3 (D-6): the `default:` that stood here became this full
      * enumeration; the answer is unchanged. */
     case A_ALT: case A_EMPTY: case A_EOL:
-    case A_CTX: case A_GSTART: case A_KRESET: case A_ATOMIC: case A_LOOK:
+    case A_CTX: case A_GSTART: case A_KRESET: case A_BOOL: case A_ATOMIC: case A_LOOK:
     case A_BREF: case A_VAR: case A_CALL: case A_CALLOUT:
         /* [M6.6.2] RE-INSPECTED FOR `A_LOOK`, the third of design §11's four
          * `default:`-carrying sites. SOUND, and GATED by the row above: `-1`
@@ -2254,7 +2254,7 @@ static void vm_rev_caps(const Ast *a, int *out, int *n, int cap)
          * invented from inside a lookaround body would break exactly the
          * correspondence named above. */
         case A_LOOK:
-        case A_ATOMIC:
+        case A_BOOL: case A_ATOMIC:
             return;
         case A_CAP:
             if (*n < cap) out[(*n)++] = a->u.cap.no;
@@ -3066,6 +3066,14 @@ static PCREC_OWN_FRAME Cost vm_cost_call(Vm *v, const Ast *a)
  * kinds (classes, anchors, word boundaries, `\G`, backreference) stay ONE
  * shared zero-cost group rather than one function apiece — a function
  * returning zero for six kinds is ceremony. */
+/* [CHECKERS] U7b no `&` may reach this engine: the engine row `span`
+ * (src/opt/select_engine.c) admits only the DFA. Loud, never a program. */
+static void __attribute__((noreturn)) vm_no_bool(const Vm *v, const Ast *a)
+{
+    pcrec_ctx_fail(v->cx, a->u.span->at,
+                   "internal error: an '&' reached the VM emitter");
+}
+
 static Cost vm_cost(Vm *v, const Ast *a, bool under_atomic)
 {
     switch (a->k) {
@@ -3113,6 +3121,7 @@ static Cost vm_cost(Vm *v, const Ast *a, bool under_atomic)
     case A_ATOMIC: return vm_cost_atomic(v, a);
     case A_LOOK:   return vm_cost_look(v, a);
     case A_CALL:   return vm_cost_call(v, a);
+    case A_BOOL:   vm_no_bool(v, a);
     }
     Cost c = { 0, 0, 0, 0, false, false };
     return c;
@@ -3557,6 +3566,7 @@ static void vm_count_slots(Vm *v, const Ast *a, long long repl,
         return;
     }
     case A_REP: vm_count_slots_rep(v, a, repl, under_atomic); return;
+    case A_BOOL:   vm_no_bool(v, a);
     }
 }
 
@@ -4324,7 +4334,7 @@ static bool vm_isl_words(Vm *v, const Ast *a, VmIslWL *out, int depth,
      * rather than a silent lost island. Every one of these declines: a
      * repeat, a capture, an assertion or a runtime-width operand is not a
      * finite set of literal words this enumeration writes. */
-    case A_REP: case A_CAP: case A_ATOMIC: case A_LOOK:
+    case A_REP: case A_CAP: case A_BOOL: case A_ATOMIC: case A_LOOK:
     case A_EOL: case A_CTX: case A_GSTART:
     case A_KRESET: case A_BREF: case A_VAR: case A_CALL: case A_CALLOUT:
         return false;
@@ -5837,7 +5847,7 @@ static void vm_rev_emit(Vm *v, int entry, const Ast *a, int next, const Rev *R)
     /* [CLS-TREE] S3 (D-6): the `default:` that stood here became this full
      * enumeration, still falling to the hard error below. */
     case A_EMPTY: case A_EOL: case A_CTX:
-    case A_GSTART: case A_KRESET: case A_ATOMIC: case A_LOOK:
+    case A_GSTART: case A_KRESET: case A_BOOL: case A_ATOMIC: case A_LOOK:
     case A_BREF: case A_VAR: case A_CALL: case A_CALLOUT:
         /* [M6.6.2] RE-INSPECTED FOR `A_LOOK`, the fourth and last of design
          * §11's `default:`-carrying sites. SOUND AND LOUD: this falls to a
@@ -7949,6 +7959,10 @@ static void vm_walk_caps(Vm *v, const Ast *a,
             a = t;
             continue;
         }
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a) vm_walk_caps(v, f->body, on_cap, u);
+            a = a->l;
+            continue;
         }
         return;
     }
@@ -8103,6 +8117,10 @@ static void vm_walk_calls(Vm *v, Ast *a,
             a = t;
             continue;
         }
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a) vm_walk_calls(v, f->body, on_call, u);
+            a = a->l;
+            continue;
         }
         return;
     }
@@ -9606,6 +9624,7 @@ static void vm_emit_node(Vm *v, int entry, const Ast *a, int next)
     case A_CALLOUT:
         vm_callout(v, entry, a, next);
         return;
+    case A_BOOL:   vm_no_bool(v, a);
     }
     pcrec_ctx_fail(v->cx, 0, "internal error: bad AST node in VM emitter");
 }

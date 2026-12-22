@@ -27,7 +27,7 @@ SAB_REACH_POP='tests/codegen/run_prechecks.sh|^[.][{]3[}]cat%-e utf8%12%12%|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='        case A_CAP:
-        case A_ATOMIC:
+        case A_BOOL: case A_ATOMIC:
         /* [CLS-TREE] S3: TRANSPARENT to its byte child, which is exactly
          * what sat in this slot before the kind existed, so the walk
          * continues as it did then. */
@@ -37,5 +37,5 @@ SAB_AFTER='        case A_WCLASS:
             acc->runs = rr_cat(w, rr_none(1), acc->runs, NULL);  /* SABOTAGE S465 */
             return;
         case A_CAP:
-        case A_ATOMIC:
+        case A_BOOL: case A_ATOMIC:
             /* Transparent:'

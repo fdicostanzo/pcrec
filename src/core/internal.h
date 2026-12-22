@@ -1669,7 +1669,21 @@ typedef enum {
      * VM-ONLY, by its registry row's stamp; the hybrid's prefilter declines
      * a callout pattern outright at stage 1b (`pf_admits`). `l`/`r` are
      * unused. */
-    A_CALLOUT
+    A_CALLOUT,
+    /* [CHECKERS] U7b AN EXACT SPAN (docs/design/checkers/span_row.md; module
+     * `bool-ops`): `A & B & ~C`. `l` is the LEFT OPERAND A, which alone says
+     * what text is matched; the filters are `u.span->f[0..n)`, each a body
+     * that must (`&`) or must not (`& ~`) match exactly the stretch A took.
+     *
+     * WHAT IT IS TO EVERY PASS. A fact about the TEXT (widths, nullability,
+     * first and last sets, runs) is the left operand's: the node's language
+     * is a subset of A's. A fact about which constructs are PRESENT (the kind
+     * mask, group offsets, the marked set) reads every filter too. The first
+     * path through A is not enough: a filter may reject it, so whatever is
+     * proved from "the preferred path wins" must stop here. An `&`-bearing
+     * pattern runs on the DFA only, and in this build is refused (row 14 of
+     * the design's table, src/opt/span.c), so no emitter meets the kind. */
+    A_BOOL
 } AKind;
 
 /* [DD-14] HOW AN `A_CALL`'s CALLEE REACHES THE ARTIFACT (design §6.2/§6.3).
@@ -1847,6 +1861,27 @@ static inline bool ctxfn_reads_membership(uint16_t fn)
  * hi` a varying one (vlookbehind.md §5.2). */
 typedef struct { int lo, hi; } LookWidth;
 
+/* [CHECKERS] U7b one filter of an A_BOOL: `& body`, or `& ~body` when `neg`. */
+typedef struct {
+    struct Ast *body;
+    bool   neg;
+    size_t at;          /* the pattern offset of its `&`, or of a leading `~` */
+} AstFilter;
+
+/* [CHECKERS] U7b A_BOOL's payload (span_row.md "Tree"), out of line (K154).
+ * The parser's first form can be HEADLESS (`~B`, `~B & ~C`: `l` is then an
+ * A_EMPTY standing in for the missing operand); `pcrec_bool_finish`
+ * (src/parse/mod_boolops.c) flattens such a chain into the node it filters
+ * and refuses the rest, so no pass after the parse meets one. */
+typedef struct {
+    AstFilter *f;       /* the filters, in pattern order */
+    int        n;
+    size_t     at;      /* the first `&`, or the `~` of a lone complement */
+    bool       headless;/* no operand consumes text (parser's first form) */
+    size_t     flag_at; /* where an inline flag was found in force around the
+                         * chain (row 2), (size_t)-1 for none */
+} AstSpan;
+
 /* [INLINE-C] stage 1b A_CALLOUT (docs/design/inline_c/inline_c.md §1.1).
  *
  * `bind` picks the callee from the binding rows (§1.4): a NAMED
@@ -1989,6 +2024,13 @@ struct Ast {
      * at every group's `)`; and it is READ off an atom of ANY kind by
      * src/parse/parse.c's quantifier check. No union member could hold it. */
     bool     not_repeatable;
+
+    /* [CHECKERS] U7b the anchor resolver's summary of this node's text
+     * (`EDGE_*`, src/opt/span.c), for its two passes over an `&` program and
+     * nothing else. CROSS-KIND: it is stored on a node of every kind, because
+     * recomputing it per level is quadratic in the nesting. In the padding
+     * after `not_repeatable`, so no node grew. */
+    unsigned char edge;
 
     Ast     *l, *r;
 
@@ -2660,8 +2702,18 @@ struct Ast {
          * the nodes they came from. During that survey a check site is an
          * A_EMPTY whose `u.callout` is NULL. */
         AstCallout *callout;
+
+        /* [CHECKERS] U7b A_BOOL: the filters, out of line for K154's reason.
+         * A copied node shares them. */
+        AstSpan *span;
     } u;
 };
+
+/* [CHECKERS] U7b: `it` over every filter of the A_BOOL `node`, in pattern
+ * order. */
+#define PCREC_FILTER_EACH(it, node)                                           \
+    for (AstFilter *it = (node)->u.span->f, *it##_end_ = it + (node)->u.span->n; \
+         it < it##_end_; it++)
 
 /* [K154] ONE NODE PER PATTERN CHARACTER AND ONE PER CONCATENATION, so this
  * size is most of a long pattern's compile memory: a payload wider than the
@@ -5471,6 +5523,15 @@ struct Ctx {
      * the calls that reach it (inline_c.md §1.9). */
     const struct PcrecDefWrap *defwraps;
     int                  ndefwraps;
+    /* [CHECKERS] U7b the number of A_BOOL nodes the parse built, the target's
+     * and every inserted definition's: 0 skips the finishing pass, the tree
+     * check and the resolver, so a pattern without `&` pays one test each. */
+    int                  nbools;
+    /* [CHECKERS] U7b THE SPAN RECORD (span_row.md "Record"): the attempt's
+     * earliest A_BOOL by pattern offset, NULL when the tree has none. Written
+     * by the tree check (src/opt/span.c); every later question ("is there an
+     * `&`?", "at which offset?") reads this one field. */
+    const Ast           *span;
     Job                 *job;
 };
 
@@ -7184,6 +7245,11 @@ static inline void pcrec_ast_visit(const Ast *a, AstVisit f, void *ud)
         case A_WCLASS:
             a = a->l;
             continue;
+        /* [CHECKERS] U7b every operand: the filters, then the left operand. */
+        case A_BOOL:
+            PCREC_FILTER_EACH(e, a) pcrec_ast_visit(e->body, f, ud);
+            a = a->l;
+            continue;
         case A_CAT: case A_ALT: {
             const AKind k = a->k;
             const Ast *t = a;
@@ -7217,6 +7283,34 @@ Ast *pcrec_vars_atom(Ctx *cx, size_t at);
 /* Assign every `A_VAR` its internal slot and fill `Ctx.var_names`. Called
  * once at END OF PARSE, beside `pcrec_bref_resolve`. */
 void pcrec_vars_resolve(Ctx *cx, Ast *root);
+
+/* [CHECKERS] U7b module `bool-ops` (src/parse/mod_boolops.c). One `&` chain
+ * while `p_and` (parse.c) reads it: its operands in pattern order. */
+typedef struct {
+    AstFilter *op;
+    int        n, cap;
+    size_t     amp;       /* the first `&`, (size_t)-1 before one */
+    size_t     flag_at;   /* AstSpan.flag_at */
+} BoolChain;
+/* Whether `&` and `~` are operators in this parse. */
+bool pcrec_bool_on(const Ctx *cx);
+bool pcrec_bool_flags_moved(const Ctx *cx);
+void pcrec_bool_add(Ctx *cx, BoolChain *c, Ast *body, bool neg, size_t at);
+/* The A_BOOL of a finished chain (possibly headless). */
+Ast *pcrec_bool_node(Ctx *cx, const BoolChain *c);
+/* Flattens chains and refuses rows 1 and 2, at the end of the parse. */
+void pcrec_bool_finish(Ctx *cx, const Ast *root);
+
+/* [CHECKERS] U7b THE BUILD STATE of `A & B` (span_row.md row 14): 0 while no
+ * program with an `&` compiles. The refusal, the driver's invariant and the
+ * syntax dump's `built` column all read this one constant; U7d removes it. */
+enum { PCREC_BOOL_BUILT = 0 };
+/* The tree check (rows 3 to 7; writes `Ctx.span`) and the anchor resolver
+ * (row 8). A tree hook of `compile_driver` (src/opt/span.c). Returns `root`,
+ * rewritten in place. */
+Ast *pcrec_span_tree(Ctx *cx, Ast *root);
+/* The one-byte newline set of the convention in force (parse.c). */
+const unsigned char *pcrec_newline_set(const Ctx *cx);
 
 /* Does this tree contain an `A_VAR`? The third whole-tree predicate in
  * `prefilter_decision`'s hand-written set (`has_bref`/`has_call`'s shape). */
@@ -7649,7 +7743,8 @@ bool pcrec_has_live_capture(const Ast *a);
  * section 2.3): `GROUP` an `A_CAP` (live where reached); `DELIVERS` a
  * delivering call (its `deliver` slots are live); `PRUNE` an `A_REP{0,0}`
  * (nothing below emits code); `BODY` descend `l`; `SPINE` an `A_CAT`/`A_ALT`
- * spine, every element; `NONE` a leaf or a capture-transparent call. The
+ * spine, every element; `OPERANDS` an `A_BOOL`: `l` and every filter;
+ * `NONE` a leaf or a capture-transparent call. The
  * per-node arms both walkers share (`pcrec_has_live_capture`, the
  * `group_offsets` fact), so the fact's `dead` and the walk cannot disagree. */
 typedef enum {
@@ -7658,7 +7753,8 @@ typedef enum {
     PCREC_LIVE_DELIVERS,
     PCREC_LIVE_PRUNE,
     PCREC_LIVE_BODY,
-    PCREC_LIVE_SPINE
+    PCREC_LIVE_SPINE,
+    PCREC_LIVE_OPERANDS
 } PcrecLiveArm;
 PcrecLiveArm pcrec_live_arm(const Ast *a);
 

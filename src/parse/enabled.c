@@ -179,14 +179,14 @@ static unsigned find_module_bits(const char *name, size_t len)
  * not a per-row test, so a module with one unflagged row still fails closed
  * in `all`, a named set and an explicit list alike (review 2026-10-27-r1-ic2
  * F5); tests/registry/registry_check.c asserts that a module's rows agree. */
-static unsigned flag_mask(unsigned flag)
+static unsigned flag_mask(unsigned RF_bit)
 {
     unsigned m = 0;
     for (size_t k = 0; k < sizeof kinds / sizeof kinds[0]; k++) {
         size_t n;
         const RegRow *rows = pcrec_registry(kinds[k], &n);
         for (size_t i = 0; i < n; i++)
-            if (rows[i].flags & flag) m |= rows[i].feature;
+            if (rows[i].flags & RF_bit) m |= rows[i].feature;
     }
     return m;
 }

@@ -316,6 +316,10 @@ static Ast *rc_remap_caps(Ast *a, const int *map, int nmap)
                 t->l = rc_remap_caps(t->l, map, nmap);
             }
             return a;
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a) f->body = rc_remap_caps(f->body, map, nmap);
+            a->l = rc_remap_caps(a->l, map, nmap);
+            return a;
         }
         return a;
     }
@@ -458,6 +462,12 @@ static const Ast *rc_find_root_call(const Ast *a, const PendingRef *pend)
             if ((x = rc_find_root_call(e, pend)) != NULL) h = x;
         }
         return h;
+    }
+    case A_BOOL: {
+        const Ast *x;
+        PCREC_FILTER_EACH(f, a)
+            if ((x = rc_find_root_call(f->body, pend)) != NULL) return x;
+        return rc_find_root_call(a->l, pend);
     }
     }
     return NULL;
@@ -651,6 +661,10 @@ static void rc_view(Ast *a, const int *map, int n, const NamedGroup *names)
     }
     case A_CALL: case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX:
     case A_GSTART: case A_KRESET: case A_BREF: case A_VAR:
+        return;
+    case A_BOOL:
+        PCREC_FILTER_EACH(f, a) rc_view(f->body, map, n, names);
+        rc_view(a->l, map, n, names);
         return;
     }
 }
