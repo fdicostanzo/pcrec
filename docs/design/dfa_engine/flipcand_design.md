@@ -1,5 +1,10 @@
 # [FLIP-LOSSES] design: the landmark-context FILTER (b) and pcrec's side of the seed-state skip (E)
 
+AMENDED 2026-12-20 (lane unit4fix, review r258's manager rulings; marked `[r258 Fn]` inline, the rev number
+unchanged): (b)1's STAGED omissions recorded (H1 "STAGED IN (b)1"), the built exactness of a nested pair and the
+zero-vs-unit split (EXACTNESS), the fact-listing and listing-reason sabotage rows named as what they are, and the abi
+step's owner (Units 4.2).
+
 STATUS: PROPOSED, rev 2.4 (lane fliprev3, 2026-12-18): applies review r249's ruled findings
 (docs/dev/reviews/2026-12-18-r249-fliprev2-sound.md), each at sentence level, marked `[r249 Fn]` inline. F1: THE
 PLACEMENT RULE's branch choice, and THE ALIGNMENTS' width group, are per INSTANCE (per repeat COPY), never per IR node,
@@ -217,7 +222,7 @@ nothing of the walk). "Item" in this section means a lookbehind body's stated de
 LOOKBEHIND DESCRIPTIONS AND RM-7"), never the walk's item. WHICH lookbehinds an alignment places is the PLACEMENT
 rule below (rev 2.3); a lookbehind NESTED in a POSITIVE lookaround's body (the shapes of S3372 and S3378 in the walk)
 that the rule places goes at its own cursor inside the outer body's group; one LC cannot place at a known offset is
-not placed (it constrains nothing: sound). An alignment whose meet is EMPTY at some offset is IMPOSSIBLE (no match goes
+not placed (it constrains nothing: sound). [r258 F2] (b)1 places NO nested lookbehind: STAGED IN (b)1, below. An alignment whose meet is EMPTY at some offset is IMPOSSIBLE (no match goes
 through it) and is dropped; if every alignment of e is dropped, e is never, as today.
 
 THE PLACEMENT RULE (rev 2.3, r248 F2; the manager's ruling (i): the placement facts are IN THE FACT, LC reads them
@@ -245,19 +250,39 @@ guard):
   `{0}`) is NOT PLACED: a match may take zero iterations and assert nothing. Under repeats with `rmin >= 1` it is
   placed: at each copy's cursor where the alignment fixes the copy count (an exact repeat; a width-0 body, whose
   copies share one cursor, as `(?:(?<=ab))+cd`, held in r248), and nowhere where it does not (sound: constrains
-  nothing). Each placed copy is its own instance (THE ALIGNMENTS), with its own branch choices and width groups (rev
+  nothing). [r258 F2] (b)1 places the exact-repeat copies only; the width-0 body under a count the alignment does not
+  fix is STAGED IN (b)1, below. Each placed copy is its own instance (THE ALIGNMENTS), with its own branch choices and width groups (rev
   2.4, r249 F1); where the copies share one cursor (a width-0 body under a count the alignment does not fix), only
   the `rmin` mandatory copies are placed, each with its own choice. `(?:(?<=ab))?cd` and `(?:(?<=ab)){0}cd` have LC EMPTY.
 - NEVER UNDER AN ENCLOSING NEGATIVE LOOKAROUND. A positive lookbehind inside a negative lookahead's or a negative
   lookbehind's body (at any depth) is NOT PLACED: the outer negation inverts what it asserts. `(?!(?<=ab))cd`,
   `(?!(?<=ab)c)cd` and `(?<!b(?<=ab))cd` have LC EMPTY; placing them states the exact inverse (every true match lost).
-  Positive-in-positive nesting places normally (`(?<=(?<=a)b)cd`: LC (-1 {b}, -2 {a}), held in r248).
+  Positive-in-positive nesting places normally (`(?<=(?<=a)b)cd`: LC (-1 {b}, -2 {a}), held in r248). [r258 F2]
+  STAGED IN (b)1: (b)1 states (-1 {b}) only, below.
 How the fact carries it: a lookbehind failing the second or third condition is listed with `unplaced:<reason>`
-(`under-optional`, `under-negative`) and NO description, so the fact states a description only where every match
+(`under-optional`, `under-negative`; [r258 F2] and a STAGED one `in-lookaround`, `zero-width-repeat`) and NO
+description, so the fact states a description only where every match
 asserts it (the ruling's words); its branch path is listed with it ("THE LOOKBEHIND DESCRIPTIONS AND RM-7" (2),
 OUTPUT). The branch choices are alignment dimensions and are counted in THE BOUNDS, per instance. Each condition has
 its spliced witness (REV 2.3 table, F2 rows: 8 witnesses, 0 diffs under this rule, every rev 2.2 reading red; REV 2.4
 table: the per-copy and per-merged-branch witnesses, 0 diffs, every rev 2.3 reading red).
+
+STAGED IN (b)1 (review r258 F2, the manager's ruling 2026-12-20). Unit 4 ((b)1) builds THE PLACEMENT RULE's first
+three conditions and stages three placements this section promises; each is an UNDER-statement (a lookbehind not
+placed constrains nothing), so no answer moves, and the filter is weaker than promised on exactly these shapes:
+- A lookbehind NESTED in a lookaround's body (positive in positive) is not placed: LC reads a lookaround as width 0
+  and never walks its body. `(?=(?<=ab)c)cd` states `100=1:[99]!` (the promise: -2 {b}, -3 {a} as well);
+  `(?<=(?<=a)b)cd` states `100=2:[98][99]!` (the promise: -3 {a} as well).
+- A lookbehind in a WIDTH-0 BODY under a copy count the alignment does not fix (`rmin >= 1`, `rmin != rmax`) is not
+  placed: LC reads such copies as one described piece, and a width-0 body's description places nothing.
+  `(?:(?<=ab))+cd` states `100=1:[99]!` (the promise: the `rmin` mandatory copies placed, -2 {b}, -3 {a}).
+- Material RIGHT of the entry is read only for the lookbehinds it places; its consumed bytes never narrow an
+  alignment (a left-side meet only).
+The fact lists the first two `unplaced:in-lookaround` and `unplaced:zero-width-repeat` (THE LISTING VALUE), never
+placed; the third is not a placement and has no listing. Their values are PINNED as today's in the fixtures (a
+`landmark_ctx` row per witness above), so placing them is a visible move. Placing them is the plan row
+[LC-PLACE-STAGED] (trigger: H6's timing showing a nested-lookbehind cell UNDECIDED or LOSE, or a bench cell of that
+shape). A stated context may therefore be SHORTER than the true one, never wrong (`facts_listing.md` §4.1.2¶8e).
 
 WHERE A MAP ENDS (r244 F1). The rule enumerates widths only for BOUNDED pieces. Every other piece kind the description
 builder knows (src/facts/desc.c: the description's arms unit, zero, pos, cat, alt, pow, none, and the head's per-kind
@@ -307,6 +332,16 @@ SAME set there and that set is exact by the description's own exact bit (`PdGrou
 stated group and of the consumed pieces' description; rev 2.2: no item bit is read); every other position is HULL
 (a union: usable by a search filter, never by a proof). Both cross the seam with their mark. (One remaining alignment
 is the common case; `b?(?<=ab)c` has two that give the same exact sets, so it is EXACT.)
+THE ZERO-VS-UNIT SPLIT [r258 F3] (the manager's ruling: the BUILT value stands; unifying waits for the first reader of
+`exact`, [MATCH-KNOWN], parked). The exact bit is desc.c's: a zero-width node other than the empty string (an
+assertion, a lookaround, `\G`, `\K`) is the `zero` arm, NOT exact (its strings are a subset of the empty string's), and
+every group built through it is not exact; but the repeat decision reads ANY width-0 body as the `unit` (exact). So
+`(?<=\ba)c` lists `L1@=1:[97]` and the outer lookbehind of `(?<=(?<=a)b)c` lists `L1@=1:[98]` (the inner lookbehind is
+the outer body's `zero`; this text's earlier `1:[98]!` was the unbuilt reading), while `(?<=(?:\b){0,2}a)c`,
+`(?<=(?:\b){1,2}a)c` and `(?<=(?:\b){2}a)c` list `1:[97]!`. Under `{0,n}` the unit is right (zero copies assert
+nothing); under `rmin >= 1` it over-states exactness. Nothing reads `exact` today (the kit never renders it: review
+r258's soundpc lens read ofsskip.c and compose.c; S4703 moves 0 of 26 answer blocks), so the split moves no byte and
+no answer; the reader that first trusts `exact` unifies it first.
 THE SUPERSET P(e) CAN DEMOTE (rev 2.3, r248 F5). Because LC finds a SUPERSET of the walk's P(e) ("HOW LC FINDS P(e)"),
 an entry can carry extra alignments the walk's P(e) did not have, and those can turn an EXACT position HULL or end LC
 earlier: `(?<=ab)[dx]d` (member `d`, K 1) is EXACT to -3 under the walk's P(e) (-1 {d,x}, -2 {b}, -3 {a}) and is
@@ -342,7 +377,9 @@ the compile-time work is at most 16 x 8 set unions per entry, and the cut is app
 
 LC IS NOT STATED (each a counted omission in C-b1, by bucket): (i) on an entry any of whose positions lies BEFORE the
 match start (a BACK-displaced run, K < 0: `(?<=xyz)a+xyz` RUN `78797a61@2` K -3, where the run already begins at the
-lookbehind's first byte and LC would be empty anyway) (RULING-10); (ii) on an entry over the alignment cap; (iii) at
+lookbehind's first byte and LC would be empty anyway) (RULING-10) ([r258 F5] belt-and-braces: on the witness `(?<=foo)bar`
+`--engine=vm` THE EMPTY CLAUSE refuses the same run when (i) is removed, so (i) decides only the listed reason,
+`not:k-neg` before `empty`; S4709 is a listing-reason row); (ii) on an entry over the alignment cap; (iii) at
 UNIT (b)1 ONLY, on an entry with a GAP alignment (a bounded variable-width piece whose width moves a context byte
 relative to p, on either side: `(?<=ab)c?d`, `dx?(?<=ad|zdx)`); (b)2 states them (r244 F6). (`b?(?<=ab)c` has no gap
 in this sense, its `b?` moves no context byte, so (b)1 states it.) An EMPTY LC (a wall or an unbounded piece adjacent,
@@ -1104,8 +1141,10 @@ Sizes and gates: "Census and size of the build". This section holds each unit's 
    * `(?<=[ab])c` -> `L1@=1:[97,98]!`, and the same under `--harness=no-ctx-node`
    * `(?=[ab])c` -> `none` (`decline:no-lookbehind`; an `A_CTX` NEXT is not listed)
    * `(?m)^c` and `\bc` -> `none` (`decline:no-lookbehind`; MLINE_BOL and BOUNDARY are not the PREV row; r248 F12)
-   * `(?=(?<=ab)c)c` -> `L1@=2:[97][98]!` (nested in a positive lookahead)
-   * `(?<=(?<=a)b)c` -> `L1@=1:[98]!;L2@=1:[97]!` (pre-order: the outer first; the inner is the outer body's `zero`)
+   * `(?=(?<=ab)c)c` -> `L1@=unplaced:in-lookaround` (nested in a positive lookahead; [r258 F2] STAGED IN (b)1)
+   * `(?<=(?<=a)b)c` -> `L1@=1:[98];L2@=unplaced:in-lookaround` (pre-order: the outer first; the inner is the outer
+     body's `zero`, so the outer's group is not exact, [r258 F3] THE ZERO-VS-UNIT SPLIT; the inner is STAGED, F2)
+   * `(?:(?<=ab))+cd` -> `L1@=unplaced:zero-width-repeat` ([r258 F2] STAGED IN (b)1)
    * `(?:(?<=ab))?cd` -> `L1@=unplaced:under-optional`; `(?:(?<=ab)){0}cd` the same, or `none`
      (`decline:no-lookbehind`) if the lowered tree no longer holds the `{0}` group (the build reads which; either way
      no description is listed)
@@ -1145,7 +1184,9 @@ Sizes and gates: "Census and size of the build". This section holds each unit's 
    (H7 "PCREC'S OWN READERS") read through 2b's accessor; the MFWSTMT content move is named in the commit. Checks that
    bind: C26's rows (S1101, S1102, S3048, S3412, anchored in `req_pres_spans`), the (b)1 sabotage rows (tagged below).
    Program bytes move where the kit renders the check: D207 (B) re-pin at the same abi; an abi step only if a stamp,
-   interface or SCAFFOLDING byte moves (the kit's render states which, D207; READY-12). None planned (H10).
+   interface or SCAFFOLDING byte moves (the kit's render states which, D207; READY-12). [r258 F11 (b)] The step is
+   the KIT's render's: landctx_design.md ("What moves bytes, abi and spec") owns it, and unit 4 took it (116 -> 117:
+   the run comment's PC1 form, emitted under `-fcomments`).
    UNIT 4's GATE carries what rev 2.2 put on 2d's (r248 F14): the facts stream identical once BOTH new rows (the fact's
    and LC's) are filtered, the filter named in the gate command; `--emit-facts` under every restore arm identical but
    the two rows; the fact's value identical under `-fno-req-byte`, `-fno-req-run` and `-fno-req-run-fold` (fixture
@@ -1260,7 +1301,10 @@ row lands with the first unit that states its witness's LC.
   (3 4).
 - [(b)1] `lc-core-off`: pcrec states the context outside the CORE (a read outside the subject passes). A weaker filter cannot
   red an answer: REACH-only with a counting witness (`(?<=abc)z` on "bcz", the entry at index < w), planted on pcrec's
-  STATEMENT. The kit's render of the bounds test is the kit's own row; a render with none reads s[-1], which `make
+  STATEMENT. [r258 F8] UNPLANTED at unit 4: the statement site (the OPTIONAL need and the subject floor of the context
+  terms) has no row; its over-check direction is bound by landctx_answers.rxt's EDGES block (`(?<=abc)z` on "z",
+  "bcz", `ms 1..3 "abcz"`: a floor at the start offset would reject `ms 3`). The delivered S4710 plants a different
+  defect, the whole statement dropped (seen by run_deleg_sites check 7), renamed `lc-statement-dropped`. The kit's render of the bounds test is the kit's own row; a render with none reads s[-1], which `make
   asan` detects (KR-1 asks the kit to name its row).
 - Rev 1's `lc-union-into-set` is WITHDRAWN: LC's union lives in its own derivation, never in the walk's shared run
   state (`RbRuns`), so no union position can meet the run's sets and the row has no site.
@@ -1277,13 +1321,21 @@ row lands with the first unit that states its witness's LC.
 - [(b)1] (rev 2.3, r248 F1-F4, F12; witnesses and counts from the REV 2.3 table, each red there):
   - `lc-cons-empty-at-0` (F1): the EMPTY clause tests `cons_lo > 0` only. `z[ac]?(?=cde)` on "zacde" (0 2); red 797.
   - `lc-optional-lookbehind-placed` (F2): a lookbehind under a zero-admitting repeat placed. `(?:(?<=ab))?cd` on "cd"
-    (0 2); red 93,951.
+    (0 2); red 93,951. [r258 F4] STRUCTURAL at unit 4: LC reads a lookbehind only through the fact's placement and
+    description (an unplaced item carries none), so no plant on LC's derivation reaches this class; its binding is
+    the answer witness above (landctx_answers.rxt's T-LC23 placement blocks). The delivered S4701 is the FACT's row,
+    renamed `lbdesc-optional-placed` (the optional half of `lbdesc-placement-dropped`).
   - `lc-alt-lookbehind-intersected` (F2): the branches of a lookbehind-bearing alternation placed together, not as a
     choice. `(?:(?<=b)|(?<=x))cd` on "bcd" (1 3); red 40,137 (every match lost).
   - `lc-branch-path-ignored` (F2): a lookbehind placed in another branch's alignment. `(?:x(?<=ax)|y)cd` on "ycd"
-    (0 3); red 13,490.
+    (0 3); red 13,490. [r258 F4] STRUCTURAL at unit 4: LC finds a lookbehind's branch on its own line and never reads
+    the listed path; the line's branch choice is planted by S4699 (`lc-one-branch`), and the answer witness binds it.
+    The delivered S4707 (`lbdesc-branch-path-ignored`) is a fact-listing row.
   - `lc-pos-in-negative` (F2): a positive lookbehind under a negative lookaround placed. `(?!(?<=ab))cd` on "cd" (0
-    2), red 93,951; `(?<!b(?<=ab))cd` the lookbehind-side witness, red 93,951.
+    2), red 93,951; `(?<!b(?<=ab))cd` the lookbehind-side witness, red 93,951. [r258 F4] STRUCTURAL at unit 4: LC
+    never walks a lookaround body; the answer witnesses bind it. The delivered S4700 (`lbdesc-negative-skipped`) is the
+    negative half of `lbdesc-placement-dropped`, a fact-listing row; it gains an LC reader only when [LC-PLACE-STAGED]
+    places nested lookbehinds.
   - `lc-unbounded-interval-dropped` (F3): a position behind an unbounded piece left out of P(e). `(?<=ab)dq|x*dq` on
     "dq" (0 2); red 93,724.
   - `lc-char-grain` (F4): P(e) at character grain. `(?<=q)[aé]bc` `-e utf8` on "qébc" (1 5); red 1,084.

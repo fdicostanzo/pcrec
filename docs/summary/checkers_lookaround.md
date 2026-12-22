@@ -1,7 +1,7 @@
 # Checkers and lookaround on the DFA
-verified: 40570f0543a16e6afa2c2525d0a697cec197e7a6 2026-12-21
+verified: 48c4d434b3f8047d2698dba09aeb7ec1e120a779 2026-12-22
 
-**State.** [CHECKERS] (the checker mechanism shared with the predicate language) has landed U1-U3 step 4 (U4 onward unbuilt, next toward U7 AHEAD of further optimization: D212 add. 1; step 5, the pinned re-measure, still to do). U3 step 4, the lookaround DEFAULT FLIP, landed 2026-12-14
+**State.** [CHECKERS] (the checker mechanism shared with the predicate language) has landed U1-U3 step 4 (U4 onward unbuilt, next toward U7 AHEAD of further optimization: D212 add. 1; step 5, the pinned re-measure, owed). U3 step 4, the lookaround DEFAULT FLIP, landed 2026-12-14
 (merge 0ee804f35): a capture-free lookaround whose body is also assertion-free, cut-free and reference-free with
 every repeat bounded (docs/spec/tuning.md §2.32 row 2) now gets a DFA-hosted product artifact by default instead
 of the VM program. Atomic, nested, context-node and unbounded-lookahead bodies are not moved (checkers.md "In one page"; U6 or the VM). Design of record:
@@ -35,7 +35,7 @@ table loop where the VM used memchr, x1.5-x3.1); (2) early reject (x1.09). BUILD
 revisited with predicate patterns first); design flipcand_design.md rev 2.4 (D168 add. 5, item-home b; placement per copy);
 `flip-recovery-bar`: a losing regime is discussed with the owner before any narrowing (D186). (b) = reject-only seed-derived
 FILTER (proof half parked in [MATCH-KNOWN]); (E) = skip from every seed state, first consumer of [CLASS-RUN-SKIP]. Units: 2a-2d
-(byte-identical refactors) LANDED; 3 = kit R-55 (landmark context on PRE entries; landctx_design.md rev 3.1, merged, build go
-LC-0/LC-1a/LC-1b; LC-0, LC-1a, LC-1b LANDED (kit side done); S24 edits per flipcand_arch.md addendum 2026-12-19); 4 = main's lookbehind filter LC, next.
-Owner D212 add. 3 flip-deny-public: A, `--memfn=no-pres-ctx` a public row at LC-1b, outside the flag-bit budget. The public
-deny restores both losses today. Spike: docs/dev/lanes/flipspike_report.md; census fliploss1_report.md (pre rev 2.1).
+(byte-identical refactors) LANDED; 3 = kit R-55 (landmark context on PRE entries; landctx_design.md rev 3.1);
+LC-0/1a/1b LANDED (kit side; S24 edits per flipcand_arch.md addendum 2026-12-19); 4 = main's lookbehind filter LC, landing (abi 117; lever §2.58; its `(?<=é)x` utf8 loss permanent, D212 add. 6).
+Owner D212 add. 3 flip-deny-public: A, `--memfn=no-pres-ctx` a public row, outside the flag-bit budget;
+it restores both losses today. Spike: docs/dev/lanes/flipspike_report.md; census fliploss1_report.md (pre rev 2.1).

@@ -125,8 +125,15 @@ F5_WITNESSES = {("tests/utf8/wclass_illformed.rxt", r"x\p{Xwd}y", "noreqbyte/utf
 # population (--every 1) is held to the prototype's own counts' ~80%.
 FLOORS = {
     # measured 57 / 33 / 27 / 26 / 9 / 11 / 0 / 0 (e1build, 2026-10-17)
+    # noreq-pf/utf8 RE-PINNED 8 -> 5 (lane u4tri2, 2026-12-20): the slice is
+    # every 16th of the SORTED (file, pattern) list, so adding
+    # tests/lookaround/landctx_answers.rxt (35 new patterns, unit 4) re-dealt
+    # 214 of the 451 slice members. Power on the OLD slice under the new tree
+    # is unchanged (12, same as main 96f8bdae3); on the NEW slice it is 7
+    # (floor ~80% of measured, rounded down: 5). Other arms re-measured 85 /
+    # 43 / 48 / 26 / 33 / 7 and stay above their floors.
     16: {"default/byte": 45, "default/utf8": 26, "noreqbyte/byte": 21, "noreqbyte/utf8": 20,
-         "noreq-pf/byte": 7, "noreq-pf/utf8": 8, "noreq-vm/byte": 0, "noreq-vm/utf8": 0},
+         "noreq-pf/byte": 7, "noreq-pf/utf8": 5, "noreq-vm/byte": 0, "noreq-vm/utf8": 0},
     # measured 1,009 / 617 / 494 / 484 / 219 / 237 / 0 / 0 over 5,275 distinct
     # (file, pattern) pairs (the prototype's 1,161 / 707 / ... counted rows)
     1: {"default/byte": 807, "default/utf8": 493, "noreqbyte/byte": 395, "noreqbyte/utf8": 387,

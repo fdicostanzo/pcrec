@@ -255,4 +255,13 @@ PfWhyCode pcrec_land_char(Ctx *cx, const Nfa *nfa, const PcrecEnc *e, bool *wide
 PfNever   pcrec_never_matches(Ctx *cx);
                                                         /* src/facts/kset.c */
 
+/* [FLIP-LOSSES] unit 4 (src/facts/landctx.c): the positive lookbehinds'
+ * placements and descriptions over the lowered tree (`onebyte_max` the
+ * encoding descriptor's one-byte repertoire, carve-out (d)), and THE LANDMARK
+ * CONTEXT per presence entry of the necessary set `set` (its `maxoff` the
+ * members' windows) and the run `run`. */
+LbDescs pcrec_lookbehind_descs(Ctx *cx, const Ast *root, unsigned onebyte_max);
+LandCtx pcrec_landmark_ctx(Ctx *cx, const Ast *root, const LbDescs *lb, const ReqSet *set,
+                           const ReqRun *run);
+
 #endif /* PCREC_FACTS_DERIVE_H */

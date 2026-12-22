@@ -1506,6 +1506,17 @@ else
     ok "[facts-groups] $nrt composition routes: the delivered call keeps the VM, the {0}-call is a DFA with every slot"
 fi
 
+# [FLIP-LOSSES] unit 4 [facts-landctx]: the `lookbehind_descs` and
+# `landmark_ctx` facts against the fixtures written from the design
+# (tests/lookaround/landctx_fixtures.tsv; the runner's own floors and planted
+# control). Run on the pcrec-harness beside $PCREC, the build under test (a
+# plant reaches it here; the fixtures name --harness= levers).
+if PCREC_HARNESS="$BIN_DIR/pcrec-harness" bash "$TREE/tests/lookaround/run_landctx_fixtures.sh" > "$WORKDIR/landctx" 2>&1; then
+    ok "[facts-landctx] $(grep -c 'rows passed' "$WORKDIR/landctx") facts' fixtures: $(grep 'rows passed' "$WORKDIR/landctx" | tr '\n' ' ')"
+else
+    bad "[facts-landctx] $(grep -E '^FAIL' "$WORKDIR/landctx" | head -5 | tr '\n' ';')"
+fi
+
 echo "checks passed: $pass"
 echo "checks failed: $fail"
 [ "$fail" -eq 0 ]

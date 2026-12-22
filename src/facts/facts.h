@@ -203,6 +203,63 @@ typedef struct {
     PdGroup *g;
 } PdDesc;
 
+/* [FLIP-LOSSES] unit 4 THE LOOKBEHIND DESCRIPTIONS (src/facts/landctx.c;
+ * flipcand_design.md H1 "THE LOOKBEHIND DESCRIPTIONS AND RM-7" (2)): one item
+ * per POSITIVE lookbehind, in pre-order. PLACEMENT, first match: unplaced
+ * under a negative lookaround (any depth); under a zero-admitting repeat;
+ * and the two STAGED (b)1 omissions (review r258 F2; placing them is
+ * [LC-PLACE-STAGED]): inside another lookaround's body, and under a repeat
+ * of varying copy count whose body is width 0; else placed with its BRANCH
+ * PATH (the enclosing alternations' whole-tree pre-order key and branch, both
+ * from 1, outermost first). A placed item states its body's width groups
+ * (`desc`, `dwhy` LBD_DESCRIBED) or why none. */
+typedef enum {
+    LB_PLACED, LB_UNDER_NEGATIVE, LB_UNDER_OPTIONAL, LB_IN_LOOKAROUND, LB_ZERO_WIDTH_REPEAT
+} LbPlace;
+enum { LBD_DESCRIBED, LBD_NOT_FIXED, LBD_OVER, LBD_NOT_ONE_BYTE };
+typedef struct { int alt, branch; } LbPathStep;
+typedef struct {
+    const struct Ast *node;
+    unsigned char     place;     /* LbPlace */
+    unsigned char     dwhy;      /* LBD_* (a placed item) */
+    int               npath;
+    const LbPathStep *path;
+    PdDesc            desc;
+} LbItem;
+typedef struct {
+    int           n;
+    const LbItem *it;
+    long long     maxw;          /* the widest placed group, bytes */
+} LbDescs;
+
+/* [FLIP-LOSSES] unit 4 THE LANDMARK CONTEXT (src/facts/landctx.c;
+ * flipcand_design.md H1 "THE FACT"): per presence entry, the byte sets every
+ * match has at offsets -1..-w before the entry's hit. `set[i]` is offset
+ * -(i + 1)'s; `exact` bit i marks it EXACT (D168: a union position is not);
+ * `cut` the positions past PCREC_LC_MAX_BACK the statement drops. */
+#define PCREC_LC_MAX_BACK 8
+/* THE BOUNDS' cap on an entry's enumerated alignments (H1 "THE BOUNDS"):
+ * UNMEASURED (D149), allowlisted in tests/registry/limits_check.sh. */
+#define PCREC_LC_MAX_ALIGN_UNMEASURED 16
+typedef enum {
+    LC_UNSTATED = 0,  /* no entry / not derived */
+    LC_STATED,        /* w >= 1 positions */
+    LC_EMPTY,         /* no position constrains -1 (a wall, a free branch, no P(e)) */
+    LC_NOT_KNEG,      /* LC IS NOT STATED (i): a run beginning before the match */
+    LC_NOT_CAP,       /* (ii): over the alignment cap */
+    LC_NOT_GAP,       /* (iii): a gap alignment, unit (b)1 */
+    LC_NEVER          /* every alignment impossible */
+} LcState;
+typedef struct {
+    unsigned char st;            /* LcState */
+    unsigned char w, exact, cut;
+    unsigned char set[PCREC_LC_MAX_BACK][32];
+} LcEntry;
+typedef struct {
+    const LcEntry *member[256];  /* per necessary member byte, NULL elsewhere */
+    const LcEntry *run;          /* the run's, NULL where no run shipped */
+} LandCtx;
+
 /* [K65] THE WHOLE NECESSARY SET, as a 256-bit membership table: every byte
  * every match of the pattern must contain, of which the `req_byte` fact is the
  * one member the pick chose. Empty exactly when `req_byte` is -1.
@@ -565,7 +622,10 @@ typedef enum {
     /* span_arms L1 (§14.3 D-9): `req_whole_run`'s walk proved no attempt can
      * match (the never family's root bit). Status `derived`; listed `dead`,
      * ahead of every other token (facts_listing.md §4.1.3¶1). */
-    PF_WHY_DEAD
+    PF_WHY_DEAD,
+    /* [FLIP-LOSSES] unit 4 `lookbehind_descs`' decline: the pattern has no
+     * positive lookbehind (facts_listing.md §4.1.2). */
+    PF_WHY_NO_LOOKBEHIND
 } PfWhyCode;
 
 typedef struct {
@@ -650,6 +710,15 @@ typedef struct {
     /* [REQ-HANDOFF-L1] E2 derived: the landmark's K
      * (`pcrec_fact_req_landmark_maxoff`), none where there is no landmark. */
     PfBound   req_landmark_maxoff;
+    /* [FLIP-LOSSES] unit 4 E2 core: the positive lookbehinds' placements and
+     * descriptions (`lookbehind_descs`); no deny; one reader, LC's
+     * derivation, along its DEPENDS-ON edge. */
+    LbDescs   lookbehind_descs;
+    /* [FLIP-LOSSES] unit 4 E2 derived: THE LANDMARK CONTEXT per presence
+     * entry (`landmark_ctx`); empty under `--harness=no-landmark-ctx`. Read
+     * by `req_pres_spans` through the NON-PASS
+     * `pcrec_fact_landmark_ctx_stated`. */
+    LandCtx   landmark_ctx;
     /* [OPT-K] E3 core, sealed on the `ENG_UNANCH` branch only: the k-set walk
      * over the wrapped forward NFA from its anchored start. The offset-skip
      * window statement (src/gen/emit_dfa.c `window_reply_ask`) states it to the
@@ -750,6 +819,11 @@ const ReqSet  *pcrec_fact_req_set_maxoff(Ctx *cx);
  * shipped, else the `req_byte` member's; none where the gate has no needle,
  * unbounded where the offset has no static bound. */
 PfBound        pcrec_fact_req_landmark_maxoff(Ctx *cx);
+/* [FLIP-LOSSES] unit 4 THE LANDMARK CONTEXT, the NON-PASS read (facts.h's
+ * B3a pattern: a statement to the kit, never a pass's ask, so `used` stays
+ * `no`); its one reader is `req_pres_spans` (src/gen/emit_dfa.c) and the
+ * trace build's MFPRES record. */
+const LandCtx *pcrec_fact_landmark_ctx_stated(Ctx *cx);
 const KsetWalk *pcrec_fact_kset_walk(Ctx *cx);   /* E3 */
 const RunPin   *pcrec_fact_run_pin(Ctx *cx);     /* E3; its reader owes the kind gate */
 const LandChar *pcrec_fact_land_char(Ctx *cx);   /* E3 [START-LANDING] */

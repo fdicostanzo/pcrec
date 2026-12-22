@@ -532,7 +532,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   NOTE (2026-11-12, lane capspike, studies/dfacap_spike/): a priority-ordered tagged DFA matched PCRE2 capture offsets exactly: 70 hard cases (incl. re2c's lazy doubt (a*)|(a*?), K18 empty iterations, last-iteration restore) and 730 of the 815 captures-only census patterns over ~752k subjects, 0 mismatches; copy-free after fixed-offset tags + union-find register colouring (all 730 anchored; 695 unanchored). Chained to [COND-FAMILY]'s plan (Frank 2026-11-12). Proposed Stage 1 admission: copy-free after fixed offsets.
 - [FLIP-LOSSES] STATE:started — recover the two speed losses the lookaround default flip took vs the VM program
   filed: 2026-12-15 manager (owner "flip-losses: agree", 2026-12-15; bench O-128 / inbox I-190)
-  status (2026-12-19): 2a/2b/2c landed or built; design rev 2.4 landed db0678079; unit 3 (kit R-55, landctx rev 3.1) design READY after r251-r254, merged 2026-12-19; owner flip-deny-public: A (D212 add. 3); kit builds LC-0/1a/1b next
+  status (2026-12-21): unit 4 ((b)1) landing (lane/u4merge, abi 117, r258 fixed); its `(?<=é)x` utf8 loss is PERMANENT (D212 add. 6, cure = the user's --analysis); timing V2 2026-12-22, only the accepted loss (reach-dense about 4 % slower on dense text, inside the 4.4 % limit); owed: the cloud full suite
   trigger: STARTED 2026-12-15 as the OPTIMIZATION lane (owner: "run the optimization lanes like flip losses in their own lane as normal three lane dev"); step 1 = fail-fast census (D191 add. 1), lane fliploss1
   refs: pcrec-bench outbox O-128 (b159win), inbox I-190; docs/dev/reviews/2026-12-13-r232-u3flip.md; [CHECKERS]; tuning.md 2.57
   ruling: owner 2026-12-15 "flip-recovery-bar: confirm but discuss the narrowing when or if it occurs first": D186's per-regime bar governs (b) and (E); a regime that loses is DISCUSSED with the owner before any narrowing of a mechanism's condition
@@ -1383,7 +1383,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   One producer of subject sets at signed offsets (D168); the machine reading becomes its control (ctx_span.md's UL-8 shape).
 - [DESC-NODE-FACT] STATE:not-started — one per-node description fact, so LC is a pure reader and the walkers drop from three to two
   filed: 2026-12-18 manager (review r248 F19; flipcand_design.md rev 2.4 "Register and roadmap rows")
-  status (2026-12-18): PROPOSED, not built: desc.c's rule applied once per node and stored; LC reads both slices (lookbehind bodies and the consumed pieces around p); H1 "THE WALKERS, COUNTED" names three walkers today
+  status (2026-12-20): OPEN, NOT built now (review r258 ruling); architecture.md register row 57 also names `lc_pwalk`'s width interval as a sibling of the other width walkers (trigger: a second width-interval reader or a width bug fixed in one)
   trigger: (D77) unit 4's design of LC's consumed-position walk shows it re-walks more than the pieces between an entry and its context, or [CTX-SIDES-PRODUCER]'s start
   refs: docs/design/dfa_engine/flipcand_design.md H1; docs/dev/reviews/2026-12-18-r248-fliprev-design.md F19; docs/dev/lanes/fliprev2_report.md Open points 4; [FLIP-LOSSES]
 - [LA-DESC-BOTH-SIDES] STATE:not-started — the lookaround-descriptions fact per positive lookaround, both sides (lookahead groups left-aligned)
@@ -1391,6 +1391,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-18): PROPOSED, not built: the fact lists positive lookbehinds only; the lookahead half mirrors it; LC reads the lookbehind half; until then the lookahead side is a named gap
   trigger: (D77) [CTX-SIDES-PRODUCER]'s start (its `ctx_after`) or D172's builder restatement (post-span lookaheads)
   refs: docs/design/dfa_engine/flipcand_design.md H1; docs/dev/reviews/2026-12-18-r248-fliprev-design/fixind.md (FIXIND-3); r248 F20; docs/dev/lanes/fliprev3_report.md; [CTX-SIDES-PRODUCER]; D168; D172
+- [LC-PLACE-STAGED] STATE:not-started — the landmark context places the lookbehinds (b)1 staged unplaced
+  filed: 2026-12-20 manager (review r258 F2 ruling; lane unit4fix filed it)
+  status (2026-12-20): not started; (b)1 states them unplaced (`unplaced:in-lookaround`, `unplaced:zero-width-repeat`), an answer-safe under-check; fixtures pin today's values for the design's three witnesses `(?=(?<=ab)c)cd`, `(?<=(?<=a)b)cd`, `(?:(?<=ab))+cd`
+  trigger: (D77) the H6 timing showing a nested-lookbehind cell UNDECIDED or LOSE, or a bench cell of that shape
+  refs: docs/design/dfa_engine/flipcand_design.md H1 "STAGED IN (b)1"; docs/dev/reviews/2026-12-20-r258-flipcand-unit4.md F2; docs/spec/facts_listing.md §4.1.2¶8d; [FLIP-LOSSES]
 - [PRES-OMIN-TRUE] STATE:not-started — the kit's true positive presence omin, from the run's [omin, maxoff] interval
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN)
   status (2026-11-08): not started; pcrec states presence omin 0, a sound under-estimate (memfn.h: "the true omin is B5's")

@@ -127,6 +127,7 @@ static const char *fd_why(Ctx *cx, const PfWhy *w, const char *enc)
     case PF_WHY_PIECES_ONE:       return "decline:one-group";
     case PF_WHY_ISLAND:           return "decline:char-step";
     case PF_WHY_DEAD:             return "dead";
+    case PF_WHY_NO_LOOKBEHIND:    return "decline:no-lookbehind";
     }
     return "";
 }
