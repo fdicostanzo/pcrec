@@ -19,4 +19,5 @@ BLOCKS=[
  dict(c='The same as one branch of two.', p='(z)a+(?:(?=a)|b)a', f='assertions,lookaround', po=1, s=['zaaa','zaba','zaa','za']),
  dict(c='Two gates with one set and different functions: both are in the list.', p='(z)a+(?:\\B|\\b)a', f='assertions', po=1, s=['zaaa','zaa','za']),
  dict(c='A list of two gates joined with a list of one.', p='(z)a+(?:(\\b|(?<=[bx]))|\\B)a', f='assertions,lookaround', po=1, s=['zaaa','zaa','za']),
+ dict(c='Two lists of the same two gates, joined in the two orders: what the first join marked is not in the second list.', p='b+(?:\\B|(?<=x))b|(z)a+(?:(?<=x)|\\B)a', f='assertions,lookaround', po=1, s=['zaaa','zaa','za','bbb','bb']),
 ]

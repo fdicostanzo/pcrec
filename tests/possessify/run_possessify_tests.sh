@@ -808,6 +808,7 @@ cat >> "$r4_pop" <<'EOF'
 (z)a+(?:(?=a)|b)a
 (z)a+(?:\B|\b)a
 (z)a+(?:(\b|(?<=[bx]))|\B)a
+b+(?:\B|(?<=x))b|(z)a+(?:(?<=x)|\B)a
 (z)(?:a[^\s\S])+\ba
 EOF
 r4_synth="$(wc -l < "$r4_pop" | tr -d ' ')"
@@ -888,6 +889,13 @@ done <<'EOF'
 1/1 6 (a|)x+\1\b
 EOF
 [ "$n12bad" -eq 0 ] && ok "the bounded walk loses nothing: the exact mark count and arm stamp on $n12 patterns"
+# (d) again for the SURVEY, which asks its own verdict of an atomic body: the
+# mark above survives a leak there, the discharge (and so the engine) does not.
+if pcrec_run "$PCREC" -p rx --features all -o "$WORKDIR/k206d.c" --pattern 'b++c(?:a*a)*' 2>/dev/null; then
+    eng12="$(engine_of "$WORKDIR/k206d.c")"
+    if [ "$eng12" = dfa ]; then ok "an ambiguous loop does not keep the atomic group before it: 'b++c(?:a*a)*' is discharged"
+    else bad "'b++c(?:a*a)*' runs on '$eng12', wanted dfa: an ambiguous loop's verdict reached the atomic group before it"; fi
+else bad "'b++c(?:a*a)*' did not compile"; fi
 
 echo
 echo "checks passed: $pass"
