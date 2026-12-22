@@ -1,6 +1,6 @@
 # S4903 -- K193 (lane subsetwide2, 2026-12-22; review r289): stepping charged on every build.
 #
-# Drilled by hand on a scratch build: the five `subset_case` rows and the four `subset_keeps` rows of Section 1f red, and 2 sub-checks of core's product_check (not named: Section 1f is the net).
+# Drilled by hand on a scratch build: the five `subset_case` rows and the four `subset_keeps` rows of Section 1g red, and 2 sub-checks of core's product_check (not named: Section 1g is the net).
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4903
 SAB_ID="S4903-stepping-charged-on-every-build"

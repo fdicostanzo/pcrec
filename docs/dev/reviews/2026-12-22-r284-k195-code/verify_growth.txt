@@ -1,0 +1,25 @@
+## G1
+n=4121 b'abe'*40+b'x'*4000+b'c': base=4,303,624 ('0' rc0)  subject=46,564,142 ('0' rc0)
+n=8121 b'abe'*40+b'x'*8000+b'c': base=8,539,828 ('0' rc0)  subject=184,086,855 ('0' rc0)
+n=16121 b'abe'*40+b'x'*16000+b'c': base=17,011,821 ('0' rc0)  subject=732,131,881 ('0' rc0)
+n=16121 b'abe'*40+b'x'*16000+b'c': base=17,011,886 ('0' rc0)  subject=8,455,762 ('0' rc0)
+## G2
+n=61600 (b'foobarbaz'+b' lorem ipsum dolor'*8+b'\n')*400: base=132,137 ('0' rc0)  subject=2,731,711 ('0' rc0)
+n=123200 (b'foobarbaz'+b' lorem ipsum dolor'*8+b'\n')*800: base=263,681 ('0' rc0)  subject=5,590,994 ('0' rc0)
+n=40800 (b'abc'+b'x'*200+b'\n')*200: base=54,410 ('0' rc0)  subject=1,715,004 ('0' rc0)
+## G3
+n=4001 b'abex'*1000+b'c': base=72,890,853 ('0' rc0)  subject=243,836,482 ('0' rc0)
+n=8001 b'abex'*2000+b'c': base=290,781,648 ('0' rc0)  subject=986,175,875 ('0' rc0)
+## G4
+n=14601 (b'abe'+b'x'*70)*200+b'c': base=39,017,443 ('0' rc0)  subject=39,309,348 ('0' rc0)
+n=29201 (b'abe'+b'x'*70)*400+b'c': base=154,834,773 ('0' rc0)  subject=155,409,176 ('0' rc0)
+## COST1
+n=80 b'-'*80: base=538,633 ('0' rc0)  subject=685,457 ('0' rc0)
+n=200 b'-'*200: base=3,290,364 ('0' rc0)  subject=4,585,744 ('0' rc0)
+n=1000 b'-'*1000: base=81,251,208 ('0' rc0)  subject=118,291,394 ('0' rc0)
+## CT1
+n=5001 b'ab'*2500+b'c': base=175,615,815 ('0' rc0)  subject=369,049,655 ('0' rc0)
+n=10001 b'ab'*5000+b'c': base=701,231,392 ('0' rc0)  subject=1,479,758,592 ('0' rc0)
+n=20001 b'ab'*10000+b'c': base=2,802,462,744 ('0' rc0)  subject=5,926,176,789 ('0' rc0)
+## CK6b
+n=16387 b'x y y y y y y y '*1024+b' zc': base=282,382,784 ('0' rc0)  subject=379,921,766 ('0' rc0)

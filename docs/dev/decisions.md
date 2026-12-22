@@ -10568,3 +10568,55 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING (later).** `~` may be used more widely once its meaning there is clearly defined.
 - **What a wider `~` would have to define** (manager). A lone `~B` would be `(?s:.*)&~B`. It is useful where something bounds it (`/\*~(?s:.*\*/.*)\*/`; whole value `~(?:http:.*)|.*\.com`) and misleads in a bare search (`~foo` on `foo` finds `fo`). The refusal message should show the longer spelling.
 - **IDEA, his, low value: `~(?=B)` for `(?!B)`.** It does not follow from the meaning above: "any text that is not a match of `(?=B)`" also takes every non-empty text. The meaning that gives `(?!B)` is `(?:)&~(?=B)`, the empty text only. So it would be a rule of its own for zero-width operands. Hand-worked, not run.
+
+## D219 — `span-size-limit`, the lasting answer: `A & B` has no size limit of its own (Frank, 2026-12-22, session 163)
+
+- **His words.** > A&B should have no specific limit.
+- **The question he answered.** "Should `A & B` use only the general size limits, with no limit of its own?", asked after the study's figures (docs/design/checkers/span_limit_question.md; reviewed as r279).
+- **RULING.** `A & B` and `A & ~B` meet only the limits every pattern has: 32,000 states, 2,000,000 table entries, the emitted-size cap. No cell limit is added for them. This settles D213, whose general limits were provisional.
+- **What he was shown.** Worst measured cost within those limits: about 2 times slower on ordinary text, 3 times on text built to hurt. Those limits refuse 11 of the 33 example filters. The speeds come from the study's copy of pcrec's loop and leave out the reverse pass.
+- **Unchanged.** The lookaround budget of D206, which has a fallback engine.
+- **The manager's, not ruled.** A refusal names the limit that was hit and the option that raises it, where one does.
+- **Consequence.** The census's STOP (span_row.md) held until [DFA-WIDE-STATES] reported; it has. U7 now waits only for the build go, which this is not.
+
+## D220 — `pair-and-longer-compare`: three more kinds of search may get slower (Frank, 2026-12-22, session 163)
+
+- **His words.** > pair-and-longer-compare: yes all three
+- **The question he answered.** docs/design/memfn/look_locate.md, "`pair-and-longer-compare`", put to him in shorter words with the same figures, plus the lookbehind change's cost on a file of `key=value` lines (x1.04 on average, x37 at worst). All figures are counted work, not times.
+- **RULING.** Accepted as costs of the [LOOK-LOCATE] and [UTF8-RATE] units:
+  1. searching for a letter in both cases where one byte was searched before; such a pair is counted double in the choice (PAIR);
+  2. finding the same byte as today and then making a different or longer comparison (SPAN, TABLE);
+  3. one extra look for a needed byte before a search (KEEP). x1.023 on one JSON file against the x1.02 set beforehand is accepted with it.
+- **What it carries.** The third is also KEEP's exception to D186. A caller can switch each change off or supply their own rates.
+- **Not in it.** A build go, or the exception to D212 addendum 1's hold on new optimizations: question `search-choice-go`.
+
+## D221 — `search-choice-go`: build KEEP, PAIR, SPAN and TABLE, in that order (Frank, 2026-12-22, session 163)
+
+- **His words.** > search-choice-go: yes to all four. One could use a json freq table
+- **The question he answered.** Build the four search-choice changes of docs/design/memfn/look_locate.md in order, JSON losses included, or hold the lookbehind change? Put to him with an account of KEEP and of the JSON losses.
+- **RULING.** Build go for KEEP, PAIR, SPAN and TABLE, in that order, and the exception to D212 addendum 1's hold for these four. One at a time: recount on main's tip, full tests, a code round and timing before the next starts. A timing loss of a kind he has not accepted stops the work and goes back to him.
+- **JSON.** The losses of SPAN on JSON are accepted as shown: of eight JSON lookbehinds six are slower, x47 at worst (`(?<="engine": ")vm`), two about twice as fast. This extends D186 addendum 4, which was given on x12.
+- **OBSERVATION: a JSON frequency table.** A caller with JSON could name one, as `log` and `weblog` are named today with `--analysis`. Filed as [JSON-RATE-TABLE]; not a go for it.
+
+## D222 — `intersection-go`: build `A & B` and `A & ~B` (Frank, 2026-12-22, session 163)
+
+- **His words.** > intersection-go: go
+- **The question he answered.** "Shall I start building `A & B` and `A & ~B`, all five steps in order, once the wide-alternation fix lands?" Put to him with the counts: 23 of 38 example programs work, 15 are refused; too big to build are 3 of 20 programs with three filters and 8 of 13 with more.
+- **RULING.** Build go for U7a to U7e of docs/design/checkers/span_row.md, in that order, each with its code round before landing. The package is optional and off by default, and with it off today's patterns keep their C exactly (goal 2).
+- **Start.** U7a after lane subsetwide's fix lands (both change the DFA builder).
+
+## D223 — `three-tables`: of the tables with doubtful text, only Persian is built in (Frank, 2026-12-22, session 163)
+
+- **His words.** > three-tables: include only Persian.
+- **The question he answered.** "Shall I include the Persian table, and leave Spanish, German and Burmese out for now?" Asked with each table's gain over the coming general table (Persian about half the work, Burmese about 40%, Spanish 83%) and what is doubtful in its text.
+- **RULING.** `persian` is built in. `spanish`, `german` and `burmese` are not, for now; their counts stay on file.
+- **Reading, the manager's.** It settles the four he was asked about. The other tables that lane langtext2 found ready (`korean`, `russian`, `greek`, `tamil`, `thai`, `czech`) stand as before.
+- **When.** After TABLE, the general `-e utf8` table, which every language table is judged against.
+
+## D224 — `filter-positions`: the check before a jump keeps up to 8 positions, approximate ones included (Frank, 2026-12-22, session 163)
+
+- **His words.** > filter-positions: agree
+- **The question he answered.** "Shall I keep the check at up to 8 bytes, approximate ones included?" It is Q-8 of docs/design/memfn/landctx_design.md: does his N of D198 (a) ("if the span exceeds N positions, the hull is not needed") apply to the landmark context check?
+- **RULING.** No. The check reads every stated position up to `MF_MAX_BACK` (8), exact and hull alike. D198 (a) stands for choosing what to search for; this is a filter after a hit.
+- **What he was shown.** The check stops at the first position that fails; a skipped position lets through more false starts; 10 census entries reach past 8; no measurement points at a lower number.
+- **Revisit when:** a timing shows the check costing more than it saves.

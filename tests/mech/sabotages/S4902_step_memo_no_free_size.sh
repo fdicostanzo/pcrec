@@ -1,6 +1,6 @@
 # S4902 -- K193 (lane subsetwide2, 2026-12-22; review r289): step memo no free size.
 #
-# Drilled by hand on a scratch build: the `nest` row of Section 1f red (5,185 NFA states walked per element, bound 250); nothing else.
+# Drilled by hand on a scratch build: the `nest` row of Section 1g red (5,185 NFA states walked per element, bound 250); nothing else.
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4902
 SAB_ID="S4902-step-memo-no-free-size"

@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# S3541 (K159, lane k159r81; review r81 CHECK-1, coordinator plant V1) -- the width walk's repeated-frontier test made a SUBSET test: the walk stops (unbounded) as soon as the checkpoint is non-empty, not only when the frontier EQUALS it.
-# Detector: run_facts_checks.sh [facts-width-bounded] (`(?:a|bb)c` [2,3], `a{0,30}b` [1,31], `(?:ab){2,5}c` [5,11] go to [x,inf)). NOT [facts-sl1] (its 15 rows held under the plant) and NOT [facts-width-cpu] (an unbounded witness lists [1,inf) either way): [facts-width-bounded] is the only catcher. Same emitted C on most probes: no codegen gate sees it.
+# S3541 (K159, lane k159r81; review r81 CHECK-1, coordinator plant V1) -- a bounded width's maximum is wrong while the unbounded witnesses still read [lo,inf).
+# RE-AIMED 2026-12-22 (lane quadwalk, [KSET-QUAD]): the repeat test it widened is gone; the same detector now guards the longest-path maximum. The plant keeps the FIRST accepting path of a component, not the longest: `(?:a|bb)c` [2,3] lists [2,2].
+# Detector: run_facts_checks.sh [facts-width-bounded].
 SAB_ID='S3541-width-walk-subset-stop'
 SAB_FILE='src/facts/kset.c'
 SAB_SUITES='facts'
-SAB_DESC='pcrec_width_walk stops at any frontier whose checkpoint exists (nck >= 0) instead of one equal to it, so bounded widths with shared states across depths list [lo,inf) (answer-silent in emitted C)'
-SAB_DOC_FIGURE='validated by plant at lane k159r81 ([facts-width-bounded] FAILS on 3 of 3 witnesses; [facts-sl1] and [facts-width-cpu] stay green); exact re-run: bash tests/mech/run_sabotage_matrix.sh S3541.'
+SAB_DESC='width_max keeps the first accepting path out of a component instead of the longest, so bounded widths over arms of unequal length list a short maximum'
+SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3541.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (w.ncur == nck) {'
-SAB_AFTER='        if (nck >= 0) {   /* SABOTAGE S3541 */'
+SAB_BEFORE='                } else if (best[t] >= 0 && best[t] + eats > best[c]) {'
+SAB_AFTER='                } else if (best[t] >= 0 && best[c] < 0) {   /* SABOTAGE S3541 */'

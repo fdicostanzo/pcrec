@@ -1,6 +1,6 @@
 # S4828 -- K193/K200 (lane subsetwide, 2026-12-22): eol view always closed.
 #
-# Drilled by hand on a scratch build (lane subsetwide2): all five `subset_case` rows of Section 1f red (3.9 to 5.0 NFA states walked per element where the bound is 3; 399 for `nest`, bound 250).
+# Drilled by hand on a scratch build (lane subsetwide2): all five `subset_case` rows of Section 1g red (3.9 to 5.0 NFA states walked per element where the bound is 3; 399 for `nest`, bound 250).
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4828
 SAB_ID="S4828-eol-view-always-closed"

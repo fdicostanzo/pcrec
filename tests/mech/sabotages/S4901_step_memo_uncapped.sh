@@ -1,6 +1,6 @@
 # S4901 -- K193 (lane subsetwide2, 2026-12-22; review r289): step memo uncapped.
 #
-# Drilled by hand on a scratch build: `rep 5500` of Section 1f red: it passes 512 MB before the element budget refuses it (r289 measured a 944 MB peak); every other line stays green.
+# Drilled by hand on a scratch build: `rep 5500` of Section 1g red: it passes 512 MB before the element budget refuses it (r289 measured a 944 MB peak); every other line stays green.
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4901
 SAB_ID="S4901-step-memo-uncapped"

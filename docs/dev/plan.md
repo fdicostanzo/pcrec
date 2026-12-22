@@ -40,7 +40,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [LOOK-LOCATE] STATE:started — a positive lookaround's fixed part as a LOCATE window span at its signed offset.
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)
-  status (2026-12-22): RM landed (71e5379cc; r281 fixed). Design rev 5 final (docs/design/memfn/look_locate.md). KEEP, PAIR, SPAN, TABLE, in that order, wait on the owner: pair-and-longer-compare, then search-choice-go
+  status (2026-12-22): RM landed (71e5379cc; r281 fixed). Design rev 5 final (docs/design/memfn/look_locate.md). pair-and-longer-compare: yes to all three (D220). BUILD GO for KEEP, PAIR, SPAN, TABLE, in that order (D221); KEEP building, lane keepbyte
   trigger: FIRED 2026-12-21: span_arms unit L3 has landed, and bench utf8 `asr-lb-fixed` (`(?<=é)x`) is a cell whose rarest bytes sit in a lookbehind
   refs: docs/design/span_arms.md §5.3, §10; docs/dev/reviews/2026-11-08-r1-spanarms.md; D168; D172; [REQ-LOOKAROUND]
   Architecture note ACCEPTED (docs/design/memfn/look_locate_arch.md); reads the lookaround item (docs/design/span_arms.md §5.3, D168's producer), not U-G1.
@@ -48,7 +48,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [DFA-WIDE-STATES] STATE:started — study: where a table DFA slows down (cache or other), and the options that shrink it or widen it
   filed: 2026-12-01 Frank, UNSCHEDULED: "We might need to be able to support more than 32000 states. Do we currently allow one to specify higher and widen the state int type? Also, I'd be curious what the speed penalty is for such an engine and when the cpu cache drop off might occur as well as remedies (eg organizing state tables around common paths for cache)"
   status (2026-12-22): study DONE (studies/dfa_cost, r279; page docs/design/checkers/span_limit_question.md): worst x2.0 on ordinary text, x2.9 on hostile text within today's limits, much of it our own loop change on big tables. Today's ceiling of 32,000 states is a 16-bit cell (src/core/limits.def)
-  next: the owner's span-size-limit; then the study's options: 32-bit offsets above 65,535 cells, first-visit state order from a sample, lockstep machines for a whole-line `&`
+  next: span-size-limit ANSWERED (D219: `&` has no limit of its own); the study's options, by cost: 32-bit offsets above 65,535 cells, first-visit state order from a sample, lockstep machines for a whole-line `&`
   refs: src/core/limits.def PCREC_MAX_DFA_STATES_TABLE; src/gen/emit_dfa.c; [DFA-MIN-FAST]; [CHECKERS] (lookaround products meet the cap); vm-fallback-regex-text (owner confirm 2026-12-01); owner 2026-12-12 (opinion: "we might need >16k states for complex patterns"): predicate-generated patterns (E-JSONL k-fold &, docs/dev/pred/graph_form_findings.md §6) and [ENG-TDFA] tag splits are the likely trigger; he clarified: "Meaning 32bit state" (a 32-bit state number; manager's lean: per machine, 16-bit kept below the ceiling); owner: wide states "should be considered among different options. The multi machines in parallel is precisely the pre compiled secret weapons were optimized for" (i.e. the building block lockstep-or-lazy, docs/dev/pred/building_blocks.md, main's); lane fixcap R7 counts the predicate population against both ceilings
   NOTE (owner 2026-12-12, no action now): table cache layout. First pass over a table DFA misses on every new line; hits come only when later steps land near earlier ones (his framing: HP Dynamo/DynamoRIO, code laid out in executed order beat native). Manager's candidates (hand-reasoned, unmeasured): number states in TRACE order (structure: start state's likeliest exits first; or a training sample, gcc-PGO style) so a walk's rows share 64-byte lines (4 classes = 8-byte rows = 8 states per line); a hot/cold split of the state range (same permutation as the scan-edge sentinel renumbering); 8-bit cells under 256 states; default-plus-exceptions row compression. Matters only for large machines (capture census cells: median 16, p90 104, p99 1,803). First instrument when scheduled: distinct 64-byte lines touched per match from a state trace (deterministic, no timing window).
   OBSERVATIONS (owner 2026-12-12, "No solutions there. Just observations"): (1) a known byte subrange (e.g. all bytes < 128) could drop or high-bit-test the rest, shrinking table data; (2) premultiplied cells are arbitrary offsets, so rows can sit anywhere ("jump around like a mad man"). Manager's links (hand-reasoned): (1) the byte-class table already compresses columns, so the gain is fewer classes and, under UTF-8, far fewer multibyte states; the knowledge could come from a caller option or a cheap vector high-bit pre-scan dispatching to an ASCII-only twin machine; (2) offset freedom is what makes trace-order layout, hot/cold placement and identical-row sharing free of renumbering, apart from the sentinel range the scan-edge test needs.
@@ -60,7 +60,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 proposals (then called the graph form) and the findings delivered by the predicate session (P-48)
   status (2026-12-14): U3 step 4 (lookaround default flip) LANDED at merge 0ee804f35 (r232 READY WITH LISTED FIXES, FIX-NOW done; make test, mech, cloud axes green). Next: [U3-REBENCH] with r232 F19-F21 cells, and [ENG-TDFA] U2.
-  next: U7 (`A & B`, `A & ~B`): design rev 3 merged (docs/design/checkers/span_row.md; r266, r270, r272); its size census says STOP (8 of 13 programs of 4-6 filters over) until [DFA-WIDE-STATES] reports, then the owner's go. U4 needs re-sizing. Order: D212 add. 1
+  next: U7 (`A & B`, `A & ~B`): design rev 3 (docs/design/checkers/span_row.md); no size limit of its own (D219). BUILD GO for U7a to U7e (D222); U7a starts after lane subsetwide lands. U4 needs re-sizing. Order: D212 add. 1
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
   2026-12-07 record: U2e-2 complete; U2f CLOSED 34a4e4412 (tests/checkers_d27: 142,586 D27 cells, 0 wrong vs libpcre2 in both modes; found K177, K178, both fixed; review r187). Lever-only, default byte-identical. U3 steps 1-3d landed; step 4 (the flip) STARTED 2026-12-13, lane u3flip.
   NOTE (2026-12-05, r175 GENERAL-4): U3 prerequisites (the default flip): r161 rep 10's moved fallback artifact + its instructions:u figure; a size policy (product artifacts x3-x13 the VM's on heavy rows); the island refusal wording (D174); rev-end vs unanchored cost with a `-fno-rev-end` arm; LANDING-DELETE-OR-PROVE (CLOSED 2026-12-07, lane landproof: decline kept, theorem refuted on primed machines); r188 F7 the `pinned` assert (CLOSED 2026-12-07, lane pinproof: decline kept, premise refuted on primed machines, the assert reads the primed fact) and cover-entry settled first; a public deny + its spec section; the carried rows naming the flip. Record: docs/dev/reviews/2026-12-05-r175-u2e2b6.md
@@ -550,7 +550,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   ruling: owner 2026-12-15 utf8-table-form: "fixed table 30%. Since its almost a config change, perhaps we get bench to run the utf with a variety of fixed utf freq tables. I'm curious if there are unintended changes" (the pattern rule is not built)
 - [UTF8-LANG-TABLES] STATE:started — built-in byte-rate tables per language or script, chosen by name (`--analysis`)
   filed: 2026-12-21 owner ("if someone is using chinese, they need a different freq table. i believe it is an item to create special tables like that"); no earlier row was found
-  status (2026-12-21): GO (D215: public-domain text only, committed, deterministic counting); lane langtext collects the text and measures the tables; Common Voice (CC0) is the main source, Tatoeba's CC0 part covers few languages
+  status (2026-12-22): lane langtext2 delivered at fd91b8a7f (r276 answered), no sentence text stored (D215 add. 3). Built in: korean, russian, greek, tamil, thai, czech, and persian (D223); spanish, german, burmese stay out for now. Lands after TABLE
   trigger: the [UTF8-RATE] default has landed (it sets what a language table must beat) and the owner's word
   refs: [UTF8-RATE]; [BENCH-WITHDATA]; docs/spec/findings.md §6; docs/design/findings/design.md
   Settle first: which languages; text sources with a license that allows counts (Unicode's own data gives characters, not how often they are used); held-out text per language to judge each table; the default stays general.
@@ -589,11 +589,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-11-24): omission confirmed (lane b152attr); no test covers RX_DFA_SCAN values; draft row in the report; not built
   next: a small lane lists char-step on the locate axis (order 1, the others 2..5), re-pins registry expectations and registry.md §6 by grep, and adds a check that every RX_DFA_SCAN value is a row or a named non-choice (empty, attempt)
   refs: docs/dev/lanes/b152attr_report.md "char-step locate row"; src/gen/emit_dfa.c cand_rows[]; src/dump/axes_dump.c; tests/registry/axes_registry_check.sh; docs/spec/registry.md §6
-- [WIDTH-PATH-BOUND] STATE:not-started — the width walk is still quadratic on acyclic and late-cycle patterns (path form is O(n+edges))
-  filed: 2026-11-22 lane k159r81, from review r81 COMPLEXITY-1 (docs/dev/reviews/2026-11-22-r81-k159fix.md)
-  status (2026-11-22): filed; nothing built. `q(?:a|bc){N}` walk 0.089/0.333/1.338 s at N=2000/4000/8000 (x4 per doubling), same on BASE. The path form is TIGHTER where a live cycle cannot reach accept: an ANSWER CHANGE for the width fact
-  trigger: a measured pattern where the walk's share of compile time matters (D77); a [GROWTH-SWEEP] row with the walk >= ~10% of an accepted compile
-  refs: known_issues K159; src/facts/kset.c; [K159-PLUS-SUPERLINEAR]; [GROWTH-SWEEP]; review r81 COMPLEXITY-3 (unlocks: a shared memoized frontier sequence for the kset + width walks, an emitted-size pre-check before E3 facts)
 - [WATCHDOG-CPU-CLOCK] STATE:not-started — the growth CPU bound is sampled by a bash /proc poller that costs about 45% of a core per run
   filed: 2026-11-23 grow9fix, from review r89 CPU-7 / CPU-4 (docs/dev/reviews/2026-11-23-r89-grow9code.md)
   status (2026-11-23): filed; nothing built. watchdog -i 0.1 on `sleep 5` burned 1.29 s user + 0.95 s sys, nproc/2 runs at once; the CPU it reports for a gcc build is a peak sampled sum (true tree CPU 0.66 s vs 0.58 s read)
@@ -2147,6 +2142,18 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   note (Frank 2026-11-09): UTF-8 needs its OWN rate data, never the byte table borrowed; a default is tricky because UTF-8 text is used in many different ways. Seen at R1's rate tie (`\Gcat\Kdog`: byte picks dog by rate, utf8 has no rate so the next decider picks cat; one rule, different data, no encoding branch).
   ruling (Frank 2026-11-09): the DEFAULT -e utf8 rate set is a labelled BEST GUESS built from (1) the ASCII half of the byte default table and (2) structural knowledge of the upper bytes: continuation bytes 0x80-0xBF, 2/3/4-byte lead bytes 0xC2-0xDF / 0xE0-0xEF / 0xF0-0xF4 increasingly rare, 0xC0 0xC1 0xF5-0xFF zero (never in valid UTF-8; exact under a UTF check). It is a declared default with its provenance stated (UNMEASURED label, no presumed precision), replacing today's NONE. LANGUAGE-SPECIFIC sets (letters, scripts) are a SEPARATE item, not this row. Still filed, not scheduled; supersedes the cpfreq-only framing above where they conflict. Effect to expect when built: utf8 rate ties among ASCII runs then break like the byte build's (`\Gcat\Kdog` both dog; K50 UNDECLARED row retires).
   ruling (Frank 2026-11-09, 2): NO TWO BYTES SHARE A FREQUENCY unless both are zero: every nonzero byte gets a distinct rate, so a rate tie between different bytes never reaches the next decider (a deterministic, declared order within the guess).
+- [JSON-RATE-TABLE] STATE:not-started — a built-in byte-rate table for JSON text, chosen by name (`--analysis`)
+  filed: 2026-12-22 owner, an OBSERVATION answering search-choice-go (D221): "One could use a json freq table"
+  status (2026-12-22): not designed, not counted. SPAN makes 6 of 8 JSON lookbehinds slower (x47 at worst): the default table rates `"` rare, and it is 12.8% of the JSON file measured
+  next: after SPAN lands: a source by D215's rules, counts, then the eight JSON lookbehinds with and without it
+  refs: src/findings/log.rxt and weblog.rxt (the two built-in tables today); [UTF8-LANG-TABLES]; docs/dev/lanes/looklocdes5_evidence/results5.txt; JSON structure mixed with a language's letters is the per-kind `include` question
+- [ANALYSIS-SPAN] STATE:not-started — an analysis that holds for one part of a pattern: pattern syntax plus an option flag
+  filed: 2026-12-22 owner, unscheduled: "I may have mentioned this. A pattern syntax and option flag that allows an analysis that is true for a span. (Illustrative:)  (?&persian)blah"
+  status (2026-12-22): an idea, not designed; no earlier record found. The spelling is illustrative: PCRE2 already reads `(?&name)` as a call to the group of that name
+  next: the owner's word
+  refs: [FIND-MIX] (rates of one mixed text); [UTF8-LANG-TABLES]; [JSON-RATE-TABLE]; docs/design/memfn/look_locate.md (the per-position score, 2026-12-21, notes only)
+  Meaning (owner, 2026-12-22): "Persian relates to the subject. The idea is so you can have json contain Persian subject." The analysis describes the subject's text at that part, inside a file of another kind.
+  To settle in a design: how a byte of the tagged part is compared with a byte outside it when one search runs over the whole file.
 - [FIND-MIX] STATE:not-started — WEIGHTED MIXTURE of findings data
   filed: 2026-09-28 Frank
   status (2026-09-28): not started; FILED by Frank 2026-09-28, eighty-fourth session, D125: filed, UNSCHEDULED; pairs with [FIND-UTF8-DEFAULT]
@@ -2669,11 +2676,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-01): measured, not designed: a x4096 1.4 s (n^1.5); (?<=a{16384})x 0.75 s (46 us/char); witness a x2048 0.56 s
   next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
   refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
-- [COVER-WALK-QUAD] STATE:not-started — cc_width/kn_walk in known.c quadratic on repeated .*a
-  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-  status (2026-12-01): measured, not designed: witnesses .*a x2048 2.1 s (p ~ 1.95), a*b x2048 1.4 s; r269 (2026-12-21): `[0-9]*[a-z]` x 1000/2000/4000 0.19/0.70/2.58 s, `kn_step` under `pcrec_cover`
-  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
-  refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [CLASS-UTF8-FLOOR] STATE:not-started — utf8 property classes cost a 0.2 s compile floor
   filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
   status (2026-12-01): measured, not designed: [^\p{L}]{2,3} 0.2 s; 53 corpus classes rows 0.17-0.24 s; \p{L}{n} n^1.3
@@ -2701,11 +2703,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: by cost; a tests/resource compile-cost witness with the fix
   refs: docs/dev/reviews/2026-12-22-r282-quadwalk-code.md; [CLASS-UTF8-FLOOR]
 
-- [KSET-QUAD] STATE:not-started — kset.c's wdrain/wclose quadratic on counted word alternations
-  filed: 2026-12-01 manager, from lane minfast (found after the minimization prototype removed the larger cost)
-  status (2026-12-01): measured, not designed: (?:get|post|...){1,k} 7.25 s at k=2000; also non-merging (?:[^"]|\\")\{1,n\} (r128 COMPLEXITY-4)
-  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
-  refs: docs/dev/lanes/minfast_report.md; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [VLB-PERR-PIN] STATE:not-started — a `perr` block pins no refusal shape or offset (rxt_format.md §1.5¶6)
   filed: 2026-12-02 manager (review r146, spec gap 1 of lane vlbbuild's report; ruled PLAN)
   status (2026-12-02): filed; today only `vlb2_gen.py` (outside `make test`) checks the shape and offset the d27 refusal cells promise in their `# tag` lines; the 7 DISPUTED cells of r146 are what that hid
@@ -3105,8 +3102,15 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-12-07 Frank ("La trim row: go")
   status (2026-12-07): not started. `a{1,32}(?=a+)` stays on the VM under the product lever (RX_ENGINE_WHY "(\?=...) at pattern offset 7": the unbounded body refuses), while `a{1,32}(?=a)`, the same language, folds to a DFA and answers as python re on the original (a: none; aa: 0,1; aaaa: 0,3; 40 a: 0,32; baaab: 1,3).
   next: PARKED (owner 2026-12-07: "save all this lookaround optimization information and then park these items"); trigger: a measured need, or the owner's word
-  refs: [CHECKERS] U3; [LB-START]
+  refs: [CHECKERS] U3; [LB-START]; [LAZY-TAIL-TRIM] (the same rule for atomic groups: build as one)
   The fact, for the design step to test (counterexamples first): a lookahead asks only whether its body can match HERE, so at the END of a lookahead body a quantifier `X{n,m}` may be cut to `X{n}` (`X+` -> `X`, `X*` -> nothing), positive and negative alike; conditions to check: no capture inside the lookahead (a capture set inside a positive lookahead is observable), no backreference to it, and the cut piece is the body's last element. A rewrite row in the existing simplification table, not a new mechanism.
+- [LAZY-TAIL-TRIM] STATE:not-started — a lazy repeat that ends an atomic group is cut to its minimum count
+  filed: 2026-12-22 owner, unscheduled: "Atomic lazy: yes but add as unscheduled item and do an investigation then on all potential applicable patterns"
+  status (2026-12-22): not started. `(?>a*?)b` gets the VM and a pre-scan today, `b` a plain DFA. RUN on libpcre2, all texts of a, b, c up to 8 bytes (19,681 questions each, 0 differ): `(?>a*?)b` = `b`; `(?>a+?)b` = `ab`; `(?>a{2,5}?)b` = `aab`; `(?>(?:ab|a)*?)b` = `b`
+  next: the owner's word; the FIRST step is then the investigation below, before any build
+  refs: K195 (its witness; this cures the witness, not the class); [LA-TRIM] (the same cut at the end of a lookahead, greedy too); [ENG-CUT]
+  THE INVESTIGATION (owner): every pattern the rule could apply to, in the test corpus and the bench patterns. Count the direct shape (a rough search finds 9 lines of the test corpus, all written to test atomic groups), and the shapes that reach it: possessive spellings, a lazy repeat last in a branch or a nested group, a group whose body has captures, the end of a lookahead or lookbehind. Per shape: is the cut exact (PCRE2), and what does it buy?
+  One rule with [LA-TRIM]: nothing after the repeat can ask it for more, so it runs its minimum. In an atomic group that holds for a LAZY repeat only (a greedy one takes its maximum); in a lookahead for both. A row in the existing simplification table, not a new mechanism.
 - [LB-START] STATE:not-started — a fixed-text lookbehind finds the match start without a reverse machine
   filed: 2026-12-07 Frank ("File it. But reverse pass: scan back for the \"a\"?")
   status (2026-12-07): STUDIED (lbstudy, docs/dev/lookaround_census/lbstudy/report.md): four fact-level classes FA/LIT, STOP, ENDDROP (0 wrong vs libpcre2, each clause shown necessary), SPLIT (thin), FLOAT (none); none built.

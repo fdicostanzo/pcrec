@@ -1,0 +1,15 @@
+dota auto 512 rc 0 Minstr 607 - user 0.03 make_state_plain:42 pcrec_find_pos_mass:14 pcrec_mf_kit_mass:8 step_plain:4 pcrec_memfn_wpos_table:3 rr_cat:3 dhash:3 
+dota auto 1024 rc 0 Minstr 1706 x2.81 user 0.09 make_state_plain:50 step_plain:7 cont_push:7 pcrec_req_cube:7 dhash:5 pcrec_find_pos_mass:4 pcrec_mf_kit_mass:2 
+dota auto 2048 rc 0 Minstr 5735 x3.36 user 0.29 make_state_plain:64 cont_push:8 step_plain:6 dhash:4 pcrec_req_cube:3 pcrec_find_pos_mass:2 cc_anchored:2 
+astarb auto 512 rc 0 Minstr 401 - user 0.02 make_state_plain:23 __popcountdi2:15 pcrec_req_cube:11 pcrec_mf_kit_mass:11 pcrec_find_pos_mass:11 pcrec_memfn_wpos_table:8 rb_union:3 
+astarb auto 1024 rc 0 Minstr 907 x2.26 user 0.05 make_state_plain:30 pcrec_find_pos_mass:19 cont_push:8 pcrec_req_cube:7 pcrec_mf_kit_mass:4 refine_by:4 pcrec_mf_gate_check:3 
+astarb auto 2048 rc 0 Minstr 2513 x2.77 user 0.14 make_state_plain:46 pcrec_find_pos_mass:10 pcrec_req_cube:8 cont_push:6 cc_anchored:4 dhash:4 step_plain:3 
+digaz auto 1000 rc 0 Minstr 848 - user 0.04 make_state_plain:34 pcrec_find_pos_mass:17 pcrec_req_cube:11 step_plain:4 pcrec_mf_gate_check:3 __popcountdi2:3 cc_anchored:3 
+digaz auto 2000 rc 0 Minstr 2379 x2.81 user 0.12 make_state_plain:47 pcrec_find_pos_mass:15 step_plain:6 pcrec_req_cube:6 cc_anchored:4 cont_push:3 __popcountdi2:3 
+digaz auto 4000 rc 0 Minstr 7671 x3.22 user 0.40 make_state_plain:55 cont_push:7 step_plain:7 pcrec_find_pos_mass:7 cc_anchored:6 pcrec_req_cube:4 dhash:4 
+words auto 500 rc 0 Minstr 735 - user 0.04 refine_by:15 make_state_plain:13 pcrec_sb_vprintf:9 __strstr_generic:8 unanch_start:6 __vsnprintf_internal:6 __printf_buffer_write:5 
+words auto 1000 rc 0 Minstr 2347 x3.19 user 0.13 refine_by:12 __strstr_generic:11 pcrec_sb_vprintf:10 make_state_plain:9 __printf_buffer_write:8 __printf_buffer:8 unanch_start:8 
+words auto 2000 rc 0 Minstr 4510 x1.92 user 0.24 refine_by:13 __strstr_generic:12 pcrec_sb_vprintf:12 make_state_plain:8 __printf_buffer_write:7 unanch_start:7 __memmove_avx512_unaligned_erms:7 
+quote auto 1000 rc 0 Minstr 150 - user 0.01 refine_by:24 pcrec_mf_gate_check:16 _itoa_word:11 unanch_start:10 __strstr_generic:6 build_dfa_body:5 cc_anchored:5 
+quote auto 2000 rc 0 Minstr 284 x1.89 user 0.01 refine_by:30 cc_anchored:13 pcrec_mf_gate_check:11 make_state_plain:9 unanch_start:6 pcrec_sb_vprintf:5 __printf_buffer:4 
+quote auto 4000 rc 0 Minstr 600 x2.12 user 0.03 refine_by:25 cc_anchored:22 unanch_start:7 __printf_buffer_write:6 make_state_plain:5 __strstr_generic:5 pcrec_cls_bits:4 

@@ -1,6 +1,6 @@
 # S4827 -- K193/K200 (lane subsetwide, 2026-12-22): step memo never hits.
 #
-# Drilled by hand on a scratch build (lane subsetwide2): the `cls`, `words`, `fan` and `nest` rows of Section 1f red (52 to 66 NFA states walked per element where the bound is 3, and 5,185 where it is 250); `rep` stays green, no pre-set of it recurs.
+# Drilled by hand on a scratch build (lane subsetwide2): the `cls`, `words`, `fan` and `nest` rows of Section 1g red (52 to 66 NFA states walked per element where the bound is 3, and 5,185 where it is 250); `rep` stays green, no pre-set of it recurs.
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4827
 SAB_ID="S4827-step-memo-never-hits"
