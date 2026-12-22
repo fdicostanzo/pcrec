@@ -38,17 +38,27 @@ REPRO (re-run by the manager on main 400d989d6's compiler): `(?<=key=)[a-z]+[^#]
 
 CLASS: the attempt scan (used when `^`, `\A` or `\G` can be reached inside the pattern) starts again at every position, so it stays linear only while a test ends the search early. The search-code kit drops the test for a needed byte (`d`) when the lookbehind's byte is rated rarer, because the site states the needed bytes as facts, not as required. The rule is only sound for the ordinary scan, which reads the text once. **Fix shape (class level):** `req_pres_spans` (src/gen/emit_dfa.c) states the needed bytes as REQUIRED on the attempt scan; its comment "a DFA scan proves absence itself" is false there. Then ask the same of every other site that leaves absence to the scan: grep `req_pres_spans`' callers and every reader of `PCREC_ENG_ATTEMPT`. Siblings: K192 (quadratic search, another cause). SAME CLASS (review r278 F1, F2, F10): the kit's "dominated" rule drops the pre-check on the ordinary scan too, linear but up to x36 to x211; the general cure is prototyped in look_locate.md rev 4. RESULT (lane looklocdes4, 2026-12-22, unit KEEP): keeping the test makes this text linear, but with one `d` at the END of the text the search is quadratic again (47.8, 766.6, 12,270 million instructions at 4, 16, 64 KiB), and the fix shape above has the same hole. The real cause is the attempt scan starting again at every position; a cure must bound that, not only test for the byte first. A second needed byte that is missing (`(?<=key=)[a-z]+[^#]*d[^#]*;(?:$|^)` on `key=ab ;`) stays quadratic under KEEP and is cured by the fix shape. The lookbehind change of docs/design/memfn/look_locate.md avoids the class by its own condition, and does not cure this.
 
-## K198 — OPEN (found by review r274 earlyref, F12, 2026-12-21; no plan row: a bug, D203) — the alternation merge's passes are outside its own work limit
+## K198 — FIXED 2026-12-22 (lane altbound; found by review r274 earlyref, F12, 2026-12-21; no plan row: a bug, D203) — the alternation merge's passes are outside its own work limit
 
-REPRO (the critic's, the first figure re-run by its coordinator): 20,000 branches with 400 extra widths take 15 s of compile CPU, 4 s with the merge denied; a 474,939-byte pattern 100 s (docs/dev/reviews/2026-12-21-r274-earlyref.md, GROWTH-2).
+REPRO (re-run by the lane; default options, CPU seconds): four-letter words beside runs of `z` of 400 widths, 5,000 / 10,000 / 20,000 words: 7.9 / 8.7 / 11.8 s; 48,000 words and 680 widths (474,939 bytes, the critic's 100 s): 66 s and 1,726 MB.
 
-CLASS: a pass with a declared work limit (PCREC_MAX_ALTNF_WORK) that charges only part of its work. **Fix shape (class level):** charge a pass when it starts, by the branches it visits; then ask every other `PCREC_MAX_*_WORK` limit which loops it leaves out (grep limits.def). Siblings: K160, K194.
+CLASS: a pass with a declared work limit (PCREC_MAX_ALTNF_WORK) that charges only part of its work. Siblings: K160, K194.
 
-## K197 — OPEN (found by review r274 earlyref, F11, 2026-12-21; no plan row: a bug, D203) — prefix factoring rebuilds every branch tail at every level: 2.5 GB before a refusal
+**Fixed (src/opt/altnf.c).** Two causes, two parts. (1) A pass for one width read every branch of the list twice; it now reads the branches of its own width, in one step each (the hash of "all but one position" comes from the branch's sum), and a width with one branch gets no pass. The same patterns: 2.5 / 2.5 / 2.6 s, and 9.0 s and 239 MB, the rest being other passes. (2) Folds that enable folds ask for a sweep per two folds, so from a list's third sweep on each pass is charged, as it starts, the branches it reads. The first two sweeps read the list's text once each and stay free: charging them from the first, the shape this entry first proposed, made an ordinary-looking 90 KB alternation give up its merge at once (300 branches of one width sharing prefixes), and saved nothing. Witness for (2): a cascade of 500 rectangles `[a-b][c-d]` beside 300 KB of unmergeable pairs, 153 s before, 16 s after; without the charge the cascade itself is unbounded in sweeps.
 
-REPRO (the critic's, re-run by its coordinator): a 359,998-byte alternation is refused after 2,506 MB and 34 s; 125 MB and 1 s with factoring denied (docs/dev/reviews/2026-12-21-r274-earlyref.md, GROWTH-3).
+GIVES UP EARLIER: only a pattern whose third and later sweeps read over 1,000,000 branches. None in the corpus or pcrec-bench (3,515 alternations; not one has a third sweep). Built ones: a cascade of 1,416 or more rectangles (about 22.6 KB), which folded whole before; at 2,000 (32 KB) what is left is refused by the emitted-code limit where it compiled before.
 
-CLASS: arena-backed builders that copy what they could share (coding guide), the family of K154 and K194. **Fix shape (class level):** share the tail between levels, or build it once at the last level; an arena byte budget per attempt (K196's ledger) bounds the whole class.
+Checks: tests/resource section 1f; sabotage S4816, S4817.
+
+## K197 — FIXED 2026-12-22 (lane altbound; found by review r274 earlyref, F11, 2026-12-21; no plan row: a bug, D203) — prefix factoring rebuilds every branch tail at every level: 2.5 GB before a refusal
+
+REPRO (re-run by the lane): `a`*i `xy` `b`*(L-i-2), i = 0..L-2, L = 150 / 300 / 600 (22 / 90 / 360 KB): 132 / 648 / 2,506 MB; the last is refused after 27 s, 0.7 s and 125 MB with factoring denied. The suffix rule had the same shape (2,677 MB, 27 s).
+
+CLASS: arena-backed builders that copy what they could share (coding guide), the family of K154 and K194. An arena byte budget per attempt (K196's ledger) would bound the whole class.
+
+**Fixed (src/opt/altnf.c).** A branch is a sequence of elements through the whole procedure; what P leaves of it and what S leaves of it are windows on the same arrays, and a tree is built only for the finished list. The trees are the same. 34 / 142 / 216 MB, the last refused in about 1 s. K194's shape gains too (400 alternatives: 544 to 62 MB).
+
+Checks: tests/resource section 1f (360 KB, both rules, under 512 MB and 4 s); sabotage S4813, S4814, S4815, and S4793 re-aimed here.
 
 ## K196 — OPEN (found by review r274 earlyref, F10 and F13, 2026-12-21; no plan row: a bug, D203) — a compile rescued by a retry, and one refused after it, still builds whole over-limit artifacts
 
@@ -79,7 +89,7 @@ MECHANISM (the critic's heap profile; the code read, the attribution not re-run)
 
 CLASS: scratch memory of a repeated pass taken from an arena that lives for the whole compile (coding guide: arena-backed builders). Sibling in the same file: K160 (time, not memory). Fix shape: one head map per compile that grows and is reused, or a scratch mark released after each pass; then grep the other passes under src/opt for a per-round `pcrec_arena_alloc(&cx->arena, ..)`. A growth-section cell with the fix.
 
-**Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 192 MiB cap; sabotage S4793. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197.
+**Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 192 MiB cap; sabotage S4793. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22; S4793 is now seen in tests/resource section 1f).
 
 ## K193 — OPEN (found by lane lmspine's whole-compiler probe, 2026-12-21; no plan row: a bug, D203) — alternatives that nothing factors compile quadratically, 15 s of CPU at 4,000
 
