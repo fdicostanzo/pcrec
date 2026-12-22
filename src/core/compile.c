@@ -84,7 +84,18 @@ static void refuse_code_size(Ctx *cx, bool atleast, unsigned long long n,
 
 void pcrec_size_floor(Ctx *cx, unsigned long long code)
 {
+#ifdef PCREC_SIZE_FLOOR_CHECK
+    if (!cx->size_floor_asked) {
+        cx->size_floor_asked = true;
+        cx->size_floor_handoff = pcrec_req_handoff_in_vm(cx);
+    }
+    if (code > cx->size_floor_max) cx->size_floor_max = code;
+#endif
     if (!cx->size_floor_bound || code <= cx->size_floor_bound) return;
+    /* the `drop-handoff` row's input, which a complete attempt sets at the
+     * text it writes after the program: asked here, so the row fires after a
+     * stop exactly where it would have fired without one */
+    cx->job->req_handoff_vm = pcrec_req_handoff_in_vm(cx);
     cx->size_floor_refused = true;
     refuse_code_size(cx, true, code,
                      pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES)));
@@ -1263,7 +1274,8 @@ static bool fit_islands_applies(const FitSel *s)
 {
     /* K151: an attempt stopped early never stamped its islands, and they are
      * IN the program that was too large, so the row is asked as if it had
-     * some: at worst one more attempt, itself stopped early. */
+     * some. Where it had none the drop changes nothing, and no row follows
+     * this one: at worst one more run of the ladder. */
     if (s->cx->size_floor_refused)
         return !pcrec_xset_has(s->xdeny, PCREC_XKEY(ALT_ISLAND));
     return s->cx->job && s->cx->job->vm_islands;
@@ -1350,9 +1362,10 @@ static bool fit_premul_applies(const FitSel *s)
  * drop refused, and a later VM-only attempt is no hybrid. */
 static bool fit_handoff_applies(const FitSel *s)
 {
-    /* K151: after an early stop this reads false (the rows were not reached),
-     * and rightly: they lie outside the VM program, so dropping them cannot
-     * bring that program under its bound. */
+    /* K151: true after an early stop too (`pcrec_size_floor` asks for it).
+     * Dropping the rows cannot bring the stopped program under its bound, but
+     * the row also restarts the size term, and a smaller `K` may fit without
+     * them where it did not fit with them. */
     return s->cx->job && s->cx->job->req_handoff_vm;
 }
 
@@ -2274,6 +2287,10 @@ static bool size_term_applies(const Ctx *cx, const pcrec_options *o)
            (cx->job->vm_rungs & 0x10u) != 0;
 }
 
+/* `compile_attempts`' third answer: some attempt was refused early and the
+ * compile would then have succeeded, so it must run again, complete. */
+#define COMPILE_AGAIN 1
+
 /* THE PIPELINE, and the compile's FAIL `setjmp`: parse -> altcls -> discharge
  * atomic -> compose (`--source` only) -> call graph -> select engine ->
  * postresolve -> NFA -> DFA(s) -> emit, wrapped in a BOUNDED ONE-SHOT
@@ -2318,10 +2335,6 @@ static bool size_term_applies(const Ctx *cx, const pcrec_options *o)
  *   - `pcrec_postresolve` judges deferred lookbehinds, and there are none.
  * A pass added between parse and `pcrec_postresolve` that can refuse a
  * pattern under these inputs moves this stop or its condition. */
-/* `compile_attempts`' third answer: some attempt was refused early and the
- * compile would then have succeeded, so it must run again, complete. */
-#define COMPILE_AGAIN 1
-
 static int compile_attempts(const char *pattern, const pcrec_options *opt,
                             pcrec_output *out, pcrec_error *err, char **ir_out,
                             const RxtDefs *defs, PcrecComposeFn compose,
@@ -2656,7 +2669,12 @@ static int compile_attempts(const char *pattern, const pcrec_options *opt,
     const bool st_rescue_ok =
         !fit_rung_denied(fit_rung_of(FIT_UNROLL_RESCUE), defo.flags);
 
-    volatile bool stopped_early = false;   /* K151: some attempt was cut short */
+    /* K151 some attempt was cut short. The run then only asks whether ANY
+     * attempt fits, and the complete run decides; so it must accept whatever
+     * that one accepts. Hence the two `st_rescue_ok || !st_ok[0]` below: with
+     * no measured default the size term's choice is not the one the complete
+     * run makes, and a fitting `K` it passed over still counts. */
+    volatile bool stopped_early = false;
     volatile SizeTermPhase st_phase = ST_DEFAULT;
     volatile int  st_idx = 0;          /* next ladder rung to try */
     volatile int  st_final_k = 0;      /* the K the FINAL attempt re-emits */
@@ -2977,7 +2995,7 @@ static int compile_attempts(const char *pattern, const pcrec_options *opt,
                                      st_fc, st_sc, SIZE_TERM_LADDER_N + 1,
                                      pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES)),
                                      pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES)),
-                                     size_term_bar, st_rescue_ok,
+                                     size_term_bar, st_rescue_ok || !st_ok[0],
                                      &final_k, &rescue, &capexcl);
                     st_final_k = final_k; st_rescue = rescue; st_capexcl = capexcl;
                     st_phase = ST_FINAL;
@@ -3173,10 +3191,11 @@ static int compile_attempts(const char *pattern, const pcrec_options *opt,
          * parse, so a bad analysis name refuses even a pattern that would
          * never ask a query (design §4.3's "eager"), and after the encoding
          * gate, whose name the no-query note quotes. Per attempt because the
-         * chain lives in this attempt's arena; its notes print on the first
-         * attempt only, since every attempt resolves the same inputs to the
-         * same chain. */
-        pcrec_find_resolve(&cx, attempt == 0);
+         * chain lives in this attempt's arena; its notes print on the
+         * COMPILE's first attempt only (`early`: not on the first attempt of
+         * the complete re-run, K151), since every attempt resolves the same
+         * inputs to the same chain. */
+        pcrec_find_resolve(&cx, early && attempt == 0);
         /* [MEASURE-SET] M0 THE MEASUREMENT SET, resolved beside the analysis
          * and for the same reason (a bad `--measures` refuses before the
          * parse): the named set, else the build's default (the LATEST set,
@@ -3863,6 +3882,19 @@ static int compile_attempts(const char *pattern, const pcrec_options *opt,
             emit_tot = emit_size_total(&zc);
             emit_code = emit_size_code(&zc);
         }
+#ifdef PCREC_SIZE_FLOOR_CHECK
+        /* K151 THE EARLY STOP's TWO PREMISES, held on every complete attempt
+         * (tests/codegen/run_size_term.sh section 11 builds this): the floor
+         * never passes the finished code, and the handoff answer asked at the
+         * first floor is what the emitter then wrote. */
+        if (cx.size_floor_max > emit_code)
+            pcrec_ctx_fail(&cx, 0, "internal error: early size floor %llu is past "
+                           "the finished code, %zu bytes", cx.size_floor_max, emit_code);
+        if (cx.size_floor_asked && cx.size_floor_handoff != cx.job->req_handoff_vm)
+            pcrec_ctx_fail(&cx, 0, "internal error: the early handoff answer is %d "
+                           "and the emitter wrote %d", (int)cx.size_floor_handoff,
+                           (int)cx.job->req_handoff_vm);
+#endif
         const unsigned long long cap_code =
             pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES));
         const unsigned long long cap_tot  =
@@ -3931,7 +3963,7 @@ static int compile_attempts(const char *pattern, const pcrec_options *opt,
                 size_term_choose(st_k, st_ok, st_nodes, st_code, st_total,
                                  st_fc, st_sc, SIZE_TERM_LADDER_N + 1,
                                  cap_code, cap_tot, size_term_bar,
-                                 st_rescue_ok, &fk, &rescue, &capexcl);
+                                 st_rescue_ok || !st_ok[0], &fk, &rescue, &capexcl);
                 st_final_k = fk; st_rescue = rescue; st_capexcl = capexcl;
             }
             st_phase = ST_FINAL;

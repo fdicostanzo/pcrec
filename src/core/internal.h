@@ -4368,7 +4368,8 @@ typedef struct {
     /* [REQRUN-VM] Did this attempt EMIT a VM-side handoff row: the attempt
      * loop's (`handoff-attempts[-entry]`, `handoff-attempts-unbounded`) or the
      * hybrid prefilter's re-entry?
-     * Written by the emitter at the text it writes; the size-cap ladder's
+     * Written by the emitter at the text it writes, or by `pcrec_size_floor`
+     * for an attempt it stops before that text; the size-cap ladder's
      * `drop-handoff` row applies only where it is true. */
     bool   req_handoff_vm;
     /* [RUN-POS-SET] K139: did this attempt EMIT an alternation island? Written
@@ -5090,6 +5091,10 @@ struct Ctx {
      * its end, and whether this attempt stopped there. */
     unsigned long long   size_floor_bound;
     bool                 size_floor_refused;
+#ifdef PCREC_SIZE_FLOOR_CHECK   /* a test build's record (compile_attempts) */
+    bool                 size_floor_asked, size_floor_handoff;
+    unsigned long long   size_floor_max;
+#endif
 
     /* [K53-SELRETRY] WHICH RUNG OF THE OPTIONAL-CONTRIBUTOR DROP LADDER THIS
      * ATTEMPT IS (`SDR_*` below), and the retry's own INPUT in exactly
@@ -8854,6 +8859,9 @@ void pcrec_emit_req_run_blocks(Ctx *cx, StrBuf *c);
  * Then its blocks are defined above the prefilter (the DFA emitter's call)
  * and the VM's search loop does not define them again. */
 bool pcrec_req_site_in_prefilter(Ctx *cx);
+/* Does this VM artifact carry a VM-side handoff row (`Job.req_handoff_vm`)?
+ * Answered from the selections, so it may be asked before the text exists. */
+bool pcrec_req_handoff_in_vm(Ctx *cx);
 /* [REQRUN-VM] The VM attempt loop's re-entered handoff, written after a
  * failed attempt's advance and before the start-set seek, at `indent` plus
  * one level: the whole run re-found from `attempt_position` where the kept

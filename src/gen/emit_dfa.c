@@ -10462,6 +10462,16 @@ bool pcrec_req_site_in_prefilter(Ctx *cx)
     return cand_finish_of(cx) == CAND_ROUTE_VM && req_scan_reentered(cx);
 }
 
+/* Whether the VM artifact's text will set `Job.req_handoff_vm`, from the two
+ * selections whose text sets it: the attempt loop's rows (the whole run is
+ * the landmark, `emit_req_handoff_rest`) and the hybrid prefilter's re-entry
+ * (`pf_emit_handoff`). The early size stop asks it before that text exists. */
+bool pcrec_req_handoff_in_vm(Ctx *cx)
+{
+    return cand_finish_of(cx) == CAND_ROUTE_VM &&
+           (req_use_whole(cx) || req_scan_reentered(cx));
+}
+
 /* [K82] `<PREFIX>_REQ_HANDOFF`'s value: the decimal K the emitted
  * subtraction carries, or "none" where the scan starts at the startpos. */
 static const char *req_handoff_stamp(Ctx *cx)
