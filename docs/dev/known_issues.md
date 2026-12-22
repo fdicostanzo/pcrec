@@ -88,13 +88,15 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 192 MiB cap; sabotage S4793. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197.
 
-## K204 — OPEN (found by review r289, F6, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: a DFA build scans every open loop at each loop state
+## K204 — OPEN, fix built on lane/loopctx, gate owed (found by review r289, F6, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: a DFA build scans every open loop at each loop state
 
 REPRO: a 2,801-character pattern of nested nullable loops: 44 to 52 s of compile inside both element budgets on lane/subsetwide, more on main 3a55181cf (the generator is in docs/dev/reviews/2026-12-22-r289-subsetwide-code/complexity.md, COMPLEXITY-1).
 
 MECHANISM: `lctx_find` (src/ir/dfa.c) walks the whole chain of open loops for each loop state of a closure, and no budget counts that walk.
 
 CLASS: K198's and K200's (work a limit does not see). FIX SHAPE: the invariant written beside the call says a hit is always the top of the chain, so asking only the top is enough; tried in the review: 134.8 to 43.4 G instructions, the same bytes over the corpus in two encodings. After lane/subsetwide lands (same file).
+
+**Fix (lane loopctx, src/ir/dfa.c `lctx_top`):** the redirect reads the stack top, one cell; the search (`lctx_find`) is gone. The proof that no other open loop can be arrived at is `lctx_top`'s comment; `clo_open` checks its premise (the stack's state indices increase) in one read. Instructions of one `--engine=dfa` compile, 50 loops inside D nested ones, D = 50 / 100 / 200: 0.70 / 2.77 / 14.73 G before, 0.44 / 1.54 / 8.33 G after; the filed witness (200 inside 200) 110.7 to 43.7 G; the same bytes on all four. What is left is per (state, context) pair walked, which grows with the depth: `memo_add` 44%, `make_state_plain` 34% (half of it the cache misses of the one top read), `lctx_intern` 20%. Check: tests/resource Section 1g (`links` in `PCREC_DFA_BUILD_TRACE`); sabotages S4930, S4931.
 
 ## K203 — OPEN (found by review r287, F5, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: comparing two large equal classes while merging alternatives is not charged to any limit
 

@@ -6,13 +6,13 @@
 # kills the caller's process (docs/spec/match_api.md §8.1's caller-survives
 # promise; r61 finding F1).
 #
-# `lctx_find(cl->ctxs, ctx, s) < 0` (true exactly when `s` is NOT already
-# open on this path -- the ordinary, expected case) becomes `>= 0` (true
+# [K204] the check now reads the stack top only: `lctx_top(cl->ctxs, ctx) < s`
+# (true in the ordinary, expected case) becomes `>= s` (true
 # only in the "cannot happen" case), which is the same inversion shape as
 # every other DFA_INVARIANT sabotage in this family: the CONDITION the
 # macro tests is flipped, not the macro's own response to it. Since
-# `lctx_find` returns -1 on essentially every real closure (a fresh loop
-# is not yet on the open-loop stack), the invariant now fires on the FIRST
+# the top of an opening stack is always a smaller state index, the
+# invariant now fires on the FIRST
 # loop any DFA build opens -- which is any pattern containing a repeated
 # non-trivial subpattern (`a+`, `\d*`, `(?:ab){2,5}`, ...), a huge and
 # ordinary fraction of the corpus.
@@ -37,12 +37,8 @@
 SAB_ID="S262-dfa-invariant-loop-open-inverted"
 SAB_FILE="src/ir/dfa.c"
 SAB_SUITES="harness"
-SAB_DESC="clo_open's DFA_INVARIANT condition is inverted (lctx_find(...) < 0 becomes >= 0), so the 'loop not already open' check fires on the first loop any DFA build opens instead of only on a genuine open-loop-context conflict -- K61's regression guard: post-fix this refuses cleanly (pcrec_ctx_fail, an ordinary -1-with-diagnostic) on every reached pattern rather than abort()ing the caller's process the way the pre-K61 macro would have"
+SAB_DESC="clo_open's DFA_INVARIANT condition is inverted (lctx_top(...) < s becomes >= s), so the loop-nesting check fires on the first loop any DFA build opens instead of only on a genuine open-loop-context conflict -- K61's regression guard: post-fix this refuses cleanly (pcrec_ctx_fail, an ordinary -1-with-diagnostic) on every reached pattern rather than abort()ing the caller's process the way the pre-K61 macro would have"
 SAB_DOC_FIGURE="tests/harness/run.sh over the full .rxt corpus is the detector: essentially every pattern with a repeated non-trivial subpattern refuses to compile under this plant, so 'cases failed' moves from 0 to a large count and the run completes cleanly (no crash, no early termination) -- the harness's own survival through the whole corpus is itself part of what this row certifies, not only the failure count. Exact re-run command: bash tests/mech/run_sabotage_matrix.sh S262."
 SAB_COUNT=1
-SAB_BEFORE='    DFA_INVARIANT(cl->cx, lctx_find(cl->ctxs, ctx, s) < 0,
-                  "DFA closure tried to open an already-open loop "
-                  "(open-loop-context no-repeats premise violated)");'
-SAB_AFTER='    DFA_INVARIANT(cl->cx, lctx_find(cl->ctxs, ctx, s) >= 0,   /* SABOTAGE S262: fires on every loop-open instead of only a real conflict */
-                  "DFA closure tried to open an already-open loop "
-                  "(open-loop-context no-repeats premise violated)");'
+SAB_BEFORE='    DFA_INVARIANT(cl->cx, lctx_top(cl->ctxs, ctx) < s,'
+SAB_AFTER='    DFA_INVARIANT(cl->cx, lctx_top(cl->ctxs, ctx) >= s,   /* SABOTAGE S262: fires on every loop-open instead of only a real conflict */'

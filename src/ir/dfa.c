@@ -881,13 +881,14 @@ static void marks_next(Marks *mk)
  * representation: ctx 0 is the empty stack, every other ctx is (parent ctx,
  * loop-entry state). Two consequences the design note calls load-bearing:
  *
- *  - the SET is the invariant ("is this loop open on the path that reached
- *    it?"); the ORDERED chain is the implementation, chosen because the
- *    redirect must truncate to the re-arrived loop's POSITION. They coincide
- *    exactly while loop nesting is proper, which it is today -- and
- *    DFA_INVARIANT below is the standing check on that coincidence, the only
- *    thing that would notice a future construct breaking it (note §2a,
- *    R23 S13).
+ *  - the SET is what the rule asks ("is this loop open on the path that
+ *    reached it?"); the ORDERED chain is the implementation, because the
+ *    redirect pops to the loop's parent. While loop nesting is proper the
+ *    only open loop a walk can arrive at is the last one opened, so the
+ *    question is one read of the top (`lctx_top`, which proves it), never a
+ *    search (K204). `clo_open`'s DFA_INVARIANT is the standing check on the
+ *    nesting, the only thing that would notice a future construct breaking
+ *    it (note §2a, R23 S13).
  *  - the chain is IMMUTABLE, so a walk carries its whole open-loop stack in
  *    one int, and so does a deferred branch. The design's hardest prototype
  *    bug (R23 S3: a redirect crossing a frame boundary rewrote an ANCESTOR
@@ -895,9 +896,8 @@ static void marks_next(Marks *mk)
  *    EXPRESSIBLE here: there is no entry to overwrite. */
 
 /* Invariant checks that stay in the SHIPPED build. Each is a premise of a
- * TERMINATION argument (note §3) rather than a performance hint, and all
- * three are O(open-loop depth) or better, which the corpus measures at
- * <= 4 for the two that scale with it.
+ * TERMINATION argument (note §3) rather than a performance hint, and each
+ * is O(1).
  *
  * K61 (2026-09-20): this used to be `abort()`, "this file's existing idiom
  * for a condition that cannot happen (tab_grow, intern)" -- STALE since K7
@@ -983,6 +983,7 @@ typedef struct {
     int        n, offcap;
     int       *tab;      /* open-addressed id table (hash_slot), -1 empty */
     size_t     tabcap;
+    long long reads;     /* cells `lctx_cell` read (`Dfa.links`) */
 } IdTab;
 
 /* Tuple `id`'s first cell. */
@@ -1140,23 +1141,42 @@ static int lctx_intern(IdTab *t, int parent, int loop)
     return idtab_intern2(t, parent, loop);
 }
 
-/* The context `ctx` was opened on top of. */
-static inline int lctx_parent(const IdTab *t, int ctx)
+/* One cell of context `ctx`, counted: the walk's one read of the chain, so
+ * `Dfa.links` is the work the open-loop stack costs a build (K204). */
+static inline int lctx_cell(IdTab *t, int ctx, int which)
 {
-    return idtab_at(t, ctx)[LCTX_PARENT];
+    t->reads++;
+    return idtab_at(t, ctx)[which];
 }
 
-/* The nearest enclosing context that opened `s`, or -1. Walking the parent
- * chain IS the open-loop stack scan, and it visits entries innermost-first --
- * the order the redirect's truncate-to-this-loop's-position needs. */
-static int lctx_find(const IdTab *t, int ctx, int s)
+/* The context `ctx` was opened on top of. */
+static inline int lctx_parent(IdTab *t, int ctx)
 {
-    while (ctx > 0) {
-        const int *v = idtab_at(t, ctx);
-        if (v[LCTX_LOOP] == s) return ctx;
-        ctx = v[LCTX_PARENT];
-    }
-    return -1;
+    return lctx_cell(t, ctx, LCTX_PARENT);
+}
+
+/* The loop `ctx` opened last, its stack top, or -1 for the empty stack.
+ *
+ * THE TOP IS THE ONLY OPEN LOOP A WALK CAN ARRIVE AT (K204), so this one
+ * cell answers "is this loop open here" and nothing searches the chain.
+ * THE PROOF rests on the NFA's shape (`frag_star`, src/ir/nfa.c): a loop
+ * head L is a fresh state made before its body B(L); every dangling edge of
+ * the body is patched to L and no other edge enters or leaves it, so from
+ * B(L) the walk can only stay in B(L) or arrive at L; and every state is
+ * made once, so two bodies are nested or disjoint and no body holds its own
+ * head. By induction over the walk, the state it stands on lies in the body
+ * of the loop on top of its stack, or is that head: true of the empty stack
+ * a walk starts with (wherever the thread is); kept by opening a loop inside
+ * that body (the walk moves into the new body); kept by the redirect (the
+ * head popped lies in the next body down, or is its head); kept by a
+ * deferred branch, which resumes one edge with the context that edge's
+ * source held. An open loop below the top is in no body above its own, so
+ * it cannot be arrived at without first arriving at the heads above it,
+ * each of which pops itself. The assertion in `clo_open` checks the premise
+ * at every open. */
+static inline int lctx_top(IdTab *t, int ctx)
+{
+    return ctx > 0 ? lctx_cell(t, ctx, LCTX_LOOP) : -1;
 }
 
 /* THE GENERATION MEMO, keyed (NFA state, open-loop context, payload)
@@ -2381,19 +2401,17 @@ static inline int ctx_bit(uint32_t vec, int k)
 
 /* Open loop `s` on top of `ctx`.
  *
- * §3 SETUP (ii), the termination argument's load-bearing premise, enforced
- * here: THE SET OF CONTEXTS IS FINITE, because a context is an open-loop
- * stack, the stack contains no repeats, and there are finitely many loop
- * states. "No repeats" is not a property of the NFA -- it is a property of
- * the WALK, and it holds only because a re-arrival at an already-open loop
- * REDIRECTS instead of pushing (clo_walk's first block). The invariant below
- * is that premise as a check rather than a parenthesis: with the open-set
- * test removed, the design's own half-prototype pushed a fresh copy of the
- * loop at every fresh context and did not terminate even with the stack
- * oversized 20,000x (R23 S5). It is NOT covered by the stack-top invariant at
- * the redirect, and vice versa: on the design lane's broken prototype the
- * stack-top check fired 358 times in 4,369 patterns while this one stayed
- * silent, and §3's proof rests on the one that stayed silent (R23 S9/S10).
+ * §3 SETUP (ii), the termination argument's load-bearing premise: THE SET OF
+ * CONTEXTS IS FINITE, because a context is an open-loop stack with no
+ * repeats and there are finitely many loop states. A re-arrival at an open
+ * loop REDIRECTS instead of pushing (clo_walk's first block), and only the
+ * stack top can be re-arrived at (`lctx_top`).
+ *
+ * THE INVARIANT checks that premise in one read: a loop opened inside
+ * another's body has the larger state index (its head is made after the
+ * enclosing head, `frag_star`), so the stack is strictly increasing from
+ * the bottom up. That excludes a repeat, and a walk that reached an open
+ * loop below the top would open it here and fail.
  *
  * Always inlined (r154 CHECKER-FREE-COST): an out-of-line call takes the
  * walk's `Clo` address and keeps the whole record in memory, measured as
@@ -2401,9 +2419,9 @@ static inline int ctx_bit(uint32_t vec, int k)
 static inline __attribute__((always_inline))
 int clo_open(Clo *cl, int ctx, int s)
 {
-    DFA_INVARIANT(cl->cx, lctx_find(cl->ctxs, ctx, s) < 0,
-                  "DFA closure tried to open an already-open loop "
-                  "(open-loop-context no-repeats premise violated)");
+    DFA_INVARIANT(cl->cx, lctx_top(cl->ctxs, ctx) < s,
+                  "DFA closure opened a loop outside the body of the loop on "
+                  "top of its open-loop stack (loop nesting is not proper)");
     return lctx_intern(cl->ctxs, ctx, s);
 }
 
@@ -2519,10 +2537,10 @@ static bool clo_accept(Clo *cl, int s, int pid)
  * caring how big that thread's stack is (TS-3).
  *
  * Carrying `ctx` in the deferred branch is also what discharges the design's
- * hardest obligation for free: a redirect truncates the open-loop stack to a
+ * hardest obligation for free: a redirect pops the open-loop stack to a
  * depth that may be BELOW the point the deferred branch was created at, and
  * in a frame-based implementation the continuation then pushes over the
- * ancestor's entries and the ancestor's redirect scan reads the wrong loops
+ * ancestor's entries and the ancestor's redirect reads the wrong loop
  * (R23 S3 -- a silently MISSED empty-iteration redirect, verbatim the defect
  * this code exists to repair). Here the branch's context is an immutable
  * interned chain that nothing can rewrite.
@@ -2559,33 +2577,15 @@ void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod)
              * (K18): "seen anywhere in this closure" is the same predicate
              * only when the closure's walk is a single path.
              *
-             * The truncation is what bounds the walk (note §3): a redirect
-             * pops the loop AND everything above it, so the open-loop depth
-             * strictly decreases at every redirect, and an infinite walk
-             * would have to be an infinite suffix of redirects. */
-            if (st->loop && ctx != 0 && cl->lcyc[s]) {
-                int at = lctx_find(cl->ctxs, ctx, s);
-                if (at >= 0) {
-                    /* THE OPEN LOOP IS THE STACK TOP. Correctness only asks
-                     * for SET membership, and this code only relies on set
-                     * membership -- but the chain that implements the set
-                     * also carries an ORDER, and the two coincide only while
-                     * loop nesting is proper. A construct that broke proper
-                     * nesting would over-distinguish contexts (a cost bug)
-                     * and truncate to the wrong position (a correctness bug),
-                     * and this is the only thing that would notice. It is
-                     * also the assertion the design note asked for on
-                     * evidence that could not have failed: it read 0 across
-                     * the lane's own corpora and fired on 358 of the panel's
-                     * 4,369 patterns (R23 S10). */
-                    DFA_INVARIANT(cl->cx, at == ctx,
-                                  "DFA closure found an open loop that is "
-                                  "not the walk's open-loop-context stack "
-                                  "top (loop nesting is not proper)");
-                    ctx = lctx_parent(cl->ctxs, at);
-                    s = st->exit_is_t2 ? st->t2 : st->t1;
-                    continue;
-                }
+             * The pop is what bounds the walk (note §3): a redirect pops the
+             * loop, which is the stack top (`lctx_top`), so the open-loop
+             * depth strictly decreases at every redirect, and an infinite
+             * walk would have to be an infinite suffix of redirects. */
+            if (st->loop && ctx != 0 && cl->lcyc[s] &&
+                lctx_top(cl->ctxs, ctx) == s) {
+                ctx = lctx_parent(cl->ctxs, ctx);
+                s = st->exit_is_t2 ? st->t2 : st->t1;
+                continue;
             }
 
             /* The memo. An empty open-loop stack makes (state, 0) and `state`
@@ -3818,7 +3818,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     d->optional = optional;
     d->overflowed = false;
     d->prio_seen = 0;
-    d->stored = d->walked = 0;
+    d->stored = d->walked = d->links = 0;
     /* [CHECKERS] U2c-3 the machine's own outputs, reset with the rest */
     d->facts = (PcrecDfaFacts){ .edge_read = NULL };
     d->nprime = 0;
@@ -4159,6 +4159,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
         if (d->island) island_cells(cx, nfa, d, &m, si, wsi, ps.pre, &sc);
     }
     d->walked = sc.walked;
+    d->links = sc.ctxs.reads;
     /* [CHECKERS] U2c-3 THE MACHINE-FACT RECORD (checkers.md §3.10): one
      * fact of the checker list, one of the built accept column (which
      * minimization keeps: it merges only states of equal accept output);

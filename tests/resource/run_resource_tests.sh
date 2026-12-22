@@ -1390,6 +1390,10 @@ echo
 #          closed on a machine with no `$`. `nest` (50 loops inside 25 nested
 #          ones) has 51 states and long closures: 200, and over 5,000 when the
 #          step memo may only be as large as so small a machine's own lists.
+#   links  The closures may read at most 3 cells of the open-loop chain per
+#          NFA state walked (K204): only the stack top is asked, so `nest`
+#          reads 1.3; searching the chain at each loop state reads 7.8 there
+#          and more with every level of nesting.
 #   charge What the search machine is charged is PINNED at what it was before
 #          the memo (3a55181cf): the budgets count what is stored, so a cheaper
 #          or dearer walk may not move which patterns are refused.
@@ -1440,17 +1444,20 @@ subset_run() {   # $1 kind, $2 n, $3.. flags: the build trace and the diagnostic
     local kind="$1" n="$2"; shift 2
     PCREC_DFA_BUILD_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "subset $kind $n" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx --features all "$@" -o "$WORKDIR/subset.c" --pattern "$(subset_pat "$kind" "$n")" 2>&1   # [K37]: the wrapper IS the bound, on ONE line with the binary
 }
-subset_case() {   # $1 kind, $2 n, $3 least states interned, $4 most NFA states walked per element, $5 the charge
+subset_case() {   # $1 kind, $2 n, $3 least states interned, $4 most NFA states walked per element, $5 the charge, $6 least chain cells read (0)
     local got
-    got="$(subset_run "$1" "$2" --engine=dfa | awk -F'\t' -v least="$3" -v most="$4" -v pin="$5" '
+    got="$(subset_run "$1" "$2" --engine=dfa | awk -F'\t' -v least="$3" -v most="$4" -v pin="$5" -v chain="${6:-0}" '
         /^DFABUILD\tsite=search\t/ && /\tbuilt$/ && !seen {
             seen = 1
             for (i = 3; i < NF; i++) { split($i, a, "="); v[a[1]] = a[2] }
             c = v["charged"]; w = v["walked"]
-            r = sprintf("%d states, %d charged, %d walked", v["interned"], c, w)
+            l = v["links"]
+            r = sprintf("%d states, %d charged, %d walked, %d links", v["interned"], c, w, l)
             if (v["interned"] < least) print "BAD under the floor of " least " states: " r
             else if (w > most * c)     print "BAD the closures walk more than " most " NFA states per element: " r
             else if (w < v["interned"] || 2 * w < c) print "BAD too few states walked, the counter is not counting: " r
+            else if (l > 3 * w)        print "BAD the closures read more than 3 open-loop chain cells per NFA state walked: " r
+            else if (l < chain)        print "BAD under " chain " chain cells read, the counter is not counting: " r
             else if (c != pin)         print "BAD the charge was " pin ": " r
             else print "OK " r }
         END { if (!seen) print "BAD no built search machine in the trace" }')"
@@ -1463,7 +1470,7 @@ subset_case cls   1000 1400   3 2156916
 subset_case words  512 2300   3 950491
 subset_case rep   1000 2000   3 1501500
 subset_case fan    300 1700   3 652598
-subset_case nest    25   50 250 2600
+subset_case nest    25   50 250 2600 500000
 SUBSET_LOG="$(subset_run rep 5500 --engine=dfa)"
 case $SUBSET_LOG in
     *"subset construction exceeds "*" state-set elements"*) ok "[K193] rep 5500 --engine=dfa is refused by the element budget, under $K7_MEM" ;;
