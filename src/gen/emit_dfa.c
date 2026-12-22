@@ -1697,27 +1697,21 @@ static bool req_run_tested_cx(Ctx *cx)
  * asks the pre-check again on every landmark hit rescans, for a part the
  * landmark does not hold, to wherever that byte next occurs: O(hits x n) in
  * one search when it occurs only at the end. True where the forward scan
- * re-enters the handoff and some part is such a byte: each part then becomes
- * a KEPT GATE, a one-byte site of its own whose last found position the
- * re-entry reads, asking again only once the scan has passed it, so each
- * gate reads the subject once per search. A byte the landmark HOLDS needs
- * none: its search stops by the next landmark hit (the rule the VM attempt
- * loop's `req_parts_in_whole` states for the whole run; here the run is held
- * only as far as the kit VERIFIES it). `gate` is the head byte or -1, `nrun`
- * whether the run is tested (else the head IS the landmark). */
-static bool req_gates_kept(Ctx *cx, const mf_class *cls, bool nrun, int gate,
-                           const unsigned char *rest, int nrest)
+ * re-enters the handoff and the pre-check has any part beside its landmark:
+ * each such part then becomes a KEPT GATE, a one-byte site of its own whose
+ * last found position the re-entry reads, asking again only once the scan has
+ * passed it, so one forward scan reads the subject at most once per gate.
+ * No part is asked whether the run already holds it (its search would then
+ * stop by the next landmark hit and need no memory), because the kit never
+ * hands such a part back: the rest drops each member the verified extent
+ * holds (memfn/src/finder.c, the coverage rule), and a head beside a tested
+ * run is strictly rarer than the run's rarest findable position (P4), so it is
+ * none of the run's bytes. `gate` is the head byte or -1, `nrun` whether the
+ * run is tested (else the head IS the landmark). */
+static bool req_gates_kept(Ctx *cx, bool nrun, int gate, int nrest)
 {
-    const ReqRun *r = pcrec_fact_req_whole_run_stated(cx);
-    bool out = !nrun && nrest > 0;
-    for (int i = nrun && gate >= 0 ? -1 : 0; nrun && i < nrest; i++) {
-        int b = i < 0 ? gate : rest[i];
-        bool held = false;
-        for (int j = cls->run.ver_lo; j < cls->run.ver_lo + cls->run.ver_len; j++)
-            held |= pcrec_run_byte(r, j) == b;
-        out |= !held;
-    }
-    return out && req_scan_reentered(cx);
+    bool beside = nrest > 0 || (nrun && gate >= 0);
+    return beside && req_scan_reentered(cx);
 }
 
 /* [K192] The statement `all` cut to its presence entry `i`: the same site
@@ -1785,7 +1779,7 @@ static void emit_req_gates(Ctx *cx, StrBuf *c, const char *indent, const char *p
     if (!decl && pre->ngate) {
         pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
         pcrec_sb_printf(c, "%s/* [K192] each byte's last hit is kept: asked again only once\n"
-                           "%s * the scan has passed it, so a search reads the text once. */\n",
+                           "%s * the scan has passed it, so one forward scan reads it once. */\n",
                         indent, indent);
         pcrec_sb_cmt_close(c);
     }
@@ -1844,7 +1838,8 @@ static void emit_req_gates(Ctx *cx, StrBuf *c, const char *indent, const char *p
  * landmark, whose K the handoff subtracts), so the head must BE `req_byte`
  * where no run ships: a difference is an internal error, never a silent
  * pick. [K192] Where a re-entry would rescan a part (`req_gates_kept`), the
- * landmark is stated alone and each other part is a kept gate of its own. */
+ * landmark is stated alone and each other part is a kept gate of its own,
+ * asked AHEAD of it at the entry and at the re-entry (`emit_req_gates`). */
 static const struct MemfnPre *req_site_define(Ctx *cx, StrBuf *c)
 {
     int b = pcrec_fact_req_byte(cx), gate = -1, nrest = 0, np = 0, run, head;
@@ -1917,7 +1912,7 @@ static const struct MemfnPre *req_site_define(Ctx *cx, StrBuf *c)
 #ifdef PCREC_CAND_TRACE
     const mf_site *stated = s;      /* the whole statement, which the shadow reads */
 #endif
-    if (handoff && req_gates_kept(cx, cls, nrun, gate, rest, nrest)) {
+    if (handoff && req_gates_kept(cx, nrun, gate, nrest)) {
         /* [K192] every part but the landmark becomes a site of its own */
         const mf_site *all = s;
         kept = pcrec_arena_alloc(&cx->arena, (size_t)(nrest + 1) * sizeof *kept);
@@ -15782,9 +15777,8 @@ static void emit_unanchored(Ctx *cx, const char *fn, PcrecEntry ent)
                                   "site at a negative K");
         pcrec_sb_puts(c, "    size_t landmark_position = search_from;\n");
         /* [K192] the kept gates' too: behind every re-ask's position, so the
-         * first re-ask of a call asks each once. The prefilter's caller drops
-         * them between calls; a call that finds a match reads a gate no
-         * further than that match's end, which its scan reads too */
+         * first re-ask of a call asks each once. The memory is one CALL's:
+         * the hybrid's next prefilter call starts it again (K195) */
         for (int i = 0; i < cx->job->mf_pre->ngate; i++)
             pcrec_sb_printf(c, "    size_t %s = search_from;\n",
                             req_gate_local(cx, &cx->job->mf_pre->gate[i]));
