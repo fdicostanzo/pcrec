@@ -1323,19 +1323,22 @@ walkwork_case width '(?:[^"]|\\"){1,N}' 1000 '(?:[^"]|\\"){1,1000}' '(?:[^"]|\\"
 #
 # Each case is one way to do a node's work again for every loop or call around
 # it. A cap is the steps a node costs, MEASURED in the second column, rounded
-# up; the third is the same cell with the named row planted (or, where no row
-# is named, on 7de1957d7, before the fix), at N.
+# up; the third is the same cell at N with the first named row planted (for `two
+# lists`, on 7de1957d7, before the fix).
 #
-#   nest       3.2    a body is built once per loop around it (S4971): 2,300
-#   atomic     3.6    the same through `(?>...)`, whose arm hands the answer on
-#   chain      6.4    one context walk per link of a chain of calls (S4977),
-#                     or every edge read once per component
-#   gates      4.8    a gate list is summed once per loop around it (S5034)
-#   two lists  29-38  two lists are JOINED at every level: levels x gates,
-#                     and never gates x gates (7de1957d7: 2,480 and 6,620)
-#   refs       4.0    FIRST is folded once per loop around it (S5035)
-#   no-width   70-73  an item with no position pays for the 240 behind it
-#                     (S5033); 50 levels of building it are the 50 of the 70
+#   nest       3.2    2,300  a body is built once per loop around it (S4971)
+#   atomic     3.6      600  the same through `(?>...)`, whose arm hands the
+#                            answer on (S4971)
+#   chain      6.4       33  one context walk per link of a chain of calls
+#                            (S4977), or every edge read once per component
+#   gates      4.8       92  a gate list is summed once per loop around it
+#                            (S5034)
+#   two lists  29-38  2,480  two lists are JOINED at every level: levels x
+#                            gates, never gates x gates (S5034, S5040)
+#   refs       4.0      127  FIRST is folded once per loop around it (S5035)
+#   no-width   70-73  1,238  an item with no position pays for the 240 behind
+#                            it (S5033); 50 levels of building it are 50 of
+#                            the 70
 #
 # THE LIMIT, PCREC_MAX_POSS_GATES (4,096): every quantifier reads every gate
 # after it, up to the limit. 32 quantifiers before N gates read them all at N =

@@ -5580,3 +5580,5 @@ tests/recursion/k210.rxt:133	--features recursion	28612b296228283f31292964283f3a
 tests/recursion/k210.rxt:145	--features recursion	28612b29622828283f3129292964283f322961
 tests/recursion/k210.rxt:159	--features recursion,atomic-groups	28612b296228283f31297c283f3e78292964283f322961
 tests/recursion/k210.rxt:174	--features recursion	28612b29627c63283f31297c64283f522961
+# pinregen (2026-12-22): +1 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/possessify/k206.rxt:112	--features assertions,lookaround	622b283f3a5c427c283f3c3d782929627c287a29612b283f3a283f3c3d78297c5c422961

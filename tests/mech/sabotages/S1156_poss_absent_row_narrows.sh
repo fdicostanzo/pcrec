@@ -6,10 +6,11 @@
 # tests/possessify/ctx_admits_check.c (every absent-reading row of the 512 must
 # answer no-narrowing; run_possessify_tests.sh section 10). The answer-level
 # witnesses are the A4 cells ctx_span.md §4.2.5 names (`a{0,3}(?m)$`,
-# `(?m)^a+b`, `[a\n]+(?m)$\n`), owed to tests/possessify/.
+# `(?m)^a+b`, `[a\n]+(?m)$\n`), owed to tests/possessify/. The corpus was green
+# on this plant (71,245 pass), so it is not named.
 SAB_ID="S1156-poss-absent-row-narrows"
 SAB_FILE="src/opt/possessify.c"
-SAB_SUITES="possdiff harness"
+SAB_SUITES="possessify possdiff"
 SAB_DESC='pcrec_poss_ctx_admits narrows a context row that reads an absent side, so (?m)^/(?m)$ gates are valued from membership alone'
 SAB_DOC_FIGURE='MEASURED 2026-10-20 (lane ctxbuild validation, solo mech row on the Linux dev box): possdiff:1fail/294pass,corpus:0fail/71245pass -- DETECTED'
 SAB_EXPECT='DETECTED'
