@@ -34,15 +34,14 @@
 #                   (completed, any conclusion); a run still pending/absent keeps its branch, and so does a branch
 #                   that is not at the ledger's commit (re-pushed: that commit has no verdict here). Deletions go in
 #                   one push per 100 branches (env PRUNE_BATCH; one pre-push gate run each); only a branch git reports
-#                   deleted is recorded, a refusal is named and exits 1. A branch the remote no longer has is recorded
-#                   too and counted apart; but a remote that lists NO cloud/ branch while some wait is refused (exit 1,
-#                   nothing recorded): it is more likely the wrong remote than a clean one
+#                   deleted is recorded, a refusal is named and exits 1. A branch the remote does not have is counted and
+#                   not recorded (wrong remote?); a remote that lists NO cloud/ branch while some wait is refused (exit 1)
 #   scripts/cloudrun --list                 the ledger, one line per run, with the branch's current state
 #   scripts/cloudrun --verdict BRANCH SHA   `GREEN|RED|INFRA|INFRA-RERUN|PENDING|NONE RUNID CONCLUSION URL` for the run of
 #                   that branch at that commit, from `gh run list` (what queuewatch and --prune ask). A failed run whose
 #                   every failed shard job passed its test step and failed only the artifact UPLOAD (GitHub 5xx;
 #                   tests/ci/cloud_infra.py) is INFRA, not RED: INFRA-RERUN on its first attempt (queuewatch reruns it
-#                   once, below), INFRA once the rerun was infrastructure too.
+#                   once, below), INFRA once the rerun was infrastructure too, NONE when that question got no answer.
 #   scripts/cloudrun --rerun-infra RUNID    `gh run rerun --failed` ONCE: only if the run's latest attempt is 1 and the
 #                   failure is INFRA-shaped; prints RERAN | NOT-RERUN (reason). queuewatch calls it on INFRA-RERUN, so the
 #                   rerun costs no model tokens and no watcher.
@@ -90,6 +89,8 @@ print("%s %s %s %s" % ("GREEN" if r["conclusion"] == "success" else "RED", r["da
         case $cls in
             "infra 1") v=INFRA-RERUN ;;
             "infra "*) v=INFRA ;;
+            "red "*|"ok "*) ;;
+            *) echo "NONE - infra-unreadable -"; return 1 ;;
         esac
     fi
     echo "$v $rest"
@@ -144,7 +145,6 @@ prune)
     [ -f "$ledger" ] || { echo "cloudrun: DONE rc=0 pruned 0 (no ledger)"; exit 0; }
     case $PRUNE_BATCH in ''|0*|*[!0-9]*) die "PRUNE_BATCH must be a positive number (got '$PRUNE_BATCH')" ;; esac
     n=0 kept=0 rc=0 away=0 moved=0 judged=()
-    record() { printf 'P\t%s\t%s\n' "$(date +%s)" "$1" >> "$ledger"; }
     # the newest run row of each branch not yet pruned
     while IFS=$'\t' read -r _ _ _ _ _ br sha; do
         read -r v id concl _ < <(verdict "$br" "$sha")
@@ -156,13 +156,12 @@ prune)
     if [ ${#judged[@]} -gt 0 ]; then
         # what the remote has NOW, `sha<TAB>refs/heads/..`. An empty answer is not permission to call every branch gone.
         have=$("$TO" 60 git -C "$root" ls-remote --heads "$remote" 'refs/heads/cloud/*') || die "cannot list the branches of $remote" 1
-        [ -n "$have" ] || die "$remote lists no cloud/ branch but ${#judged[@]} wait to be pruned: wrong remote? nothing deleted or recorded" 1
+        [ -n "$have" ] || die "$remote lists no cloud/ branch but ${#judged[@]} wait to be pruned: wrong remote? nothing deleted" 1
         del=()    # git arguments, two per branch: the lease and the delete
         for j in "${judged[@]}"; do
             IFS=$'\t' read -r br sha what <<<"$j"
             at=$(awk -v r="refs/heads/$br" '$2 == r { print $1 }' <<<"$have")
-            if [ -z "$at" ]; then
-                away=$((away+1)); [ $dry = 1 ] || record "$br"
+            if [ -z "$at" ]; then away=$((away+1))
             elif [ "$at" != "$sha" ]; then
                 moved=$((moved+1)); echo "cloudrun: keeping $br: it is at ${at:0:9}, the verdict is for ${sha:0:9}"
             elif [ $dry = 1 ]; then
@@ -177,7 +176,7 @@ prune)
             batch=("${del[@]:i:2*PRUNE_BATCH}"); i=$((i+2*PRUNE_BATCH)); went=0
             # 600 s: the gate's own bound, as for a run's push below
             out=$("$TO" 600 git -C "$root" push --porcelain "$remote" "${batch[@]}" 2>&1); prc=$?
-            while IFS= read -r br; do record "$br"; n=$((n+1)); went=$((went+1))
+            while IFS= read -r br; do printf 'P\t%s\t%s\n' "$(date +%s)" "$br" >> "$ledger"; n=$((n+1)); went=$((went+1))
             done < <(sed -n $'s|^-\t:refs/heads/\\(.*\\)\t\\[deleted\\]$|\\1|p' <<<"$out")
             if [ $prc != 0 ] || [ $((2*went)) != ${#batch[@]} ]; then
                 # why: the first refused ref, else git's fatal line, else its last line (a red pre-push gate)
@@ -186,7 +185,7 @@ prune)
             fi
         done
     fi
-    echo "cloudrun: DONE rc=$rc pruned $n, kept $kept (no verdict yet), $moved moved (not at the ledger's commit), $away already gone"; exit $rc ;;
+    echo "cloudrun: DONE rc=$rc pruned $n, kept $kept (no verdict yet), $moved moved (not at the ledger's commit), $away not on $remote (not recorded)"; exit $rc ;;
 esac
 
 if [ $mode = suite ]; then

@@ -13,7 +13,7 @@ chk() { if [ "$2" = 0 ]; then ok "$1"; else bad "$1"; fi; }
 
 R=$T/repo; mkdir -p "$R/scripts" "$T/bin"
 cp "$here/cloudrun" "$R/scripts/cloudrun"
-mkdir -p "$R/tests/ci"; cp "$here/../tests/ci/cloud_kinds.sh" "$here/../tests/ci/cloud_kinds.tsv" "$R/tests/ci/"   # the kinds table cloudrun reads
+mkdir -p "$R/tests/ci"; cp "$here/../tests/ci/cloud_kinds.sh" "$here/../tests/ci/cloud_kinds.tsv" "$here/../tests/ci/cloud_infra.py" "$R/tests/ci/"   # what cloudrun reads
 git init -q --bare "$T/remote.git"
 git -C "$R" init -q; git -C "$R" config user.email t@t; git -C "$R" config user.name t
 echo x > "$R/f"; git -C "$R" add -A; git -C "$R" commit -q -m one
@@ -23,12 +23,19 @@ export CLOUDRUN_LEDGER=$T/ledger.tsv
 CR="timeout 60 bash $R/scripts/cloudrun"
 cat > "$T/bin/gh" <<SH
 #!/usr/bin/env bash
-case "\$1 \$2" in "run list") ;; *) echo "shim gh: unexpected \$*" >&2; exit 9 ;; esac
+case "\$1 \$2" in "run list") ;;
+"api "*) [ -f "$T/api.fail" ] && { echo "gh: HTTP 502" >&2; exit 1; }    # cloud_infra.py: the run, and its jobs
+    case "\$2" in */jobs*) cat "$T/jobs.json" ;; *) echo '{"run_attempt":1}' ;; esac; exit ;;
+*) echo "shim gh: unexpected \$*" >&2; exit 9 ;; esac
 echo "\$*" >> "$T/gh.calls"
 [ -f "$T/gh.fail" ] && { echo "gh: boom" >&2; exit 4; }
 cat "$T/answer.json"
 SH
 chmod +x "$T/bin/gh"; export PATH="$T/bin:$PATH"
+# the jobs of a failed run: its one shard failed at step `shard` (a real red) or `upload` (infrastructure)
+jobs() { local t=success u=failure; [ "$1" = shard ] && t=failure u=skipped
+    printf '{"jobs":[{"name":"shard (1/2)","conclusion":"failure","steps":[{"name":"Run the shard","conclusion":"%s"},{"name":"Upload the shard result and log","conclusion":"%s"}]}]}' $t $u > "$T/jobs.json"; }
+jobs shard
 # run JSON for the run at SHA: status conclusion
 ans() { printf '[{"databaseId":77,"headSha":"%s","status":"%s","conclusion":"%s","url":"http://run/77"}]' "$1" "$2" "$3" > "$T/answer.json"; }
 branches() { git -C "$T/remote.git" for-each-ref --format='%(refname:short)' refs/heads/cloud | tr '\n' ' '; }
@@ -103,6 +110,7 @@ ans "$SHA" completed failure; [ "$(v "$SHA" | cut -d' ' -f1,3)" = "RED failure" 
 ans "$SHA" completed cancelled; [ "$(v "$SHA" | cut -d' ' -f1,3)" = "RED cancelled" ]; chk "verdict: cancelled -> RED (a cancelled run is not green)" $?
 ans "$SHA2" completed success; [ "$(v "$SHA" | cut -d' ' -f1)" = NONE ]; chk "verdict: another commit's run -> NONE" $?
 touch "$T/gh.fail"; [ "$(v "$SHA" | cut -d' ' -f1)" = NONE ]; chk "verdict: gh failing -> NONE (never green)" $?; rm -f "$T/gh.fail"
+ans "$SHA" completed failure; touch "$T/api.fail"; [ "$(v "$SHA")" = "NONE - infra-unreadable -" ]; chk "verdict: a failed run whose infra question fails -> NONE (not RED)" $?; rm -f "$T/api.fail"
 
 # --- queuewatch: CLOUD-DONE once, to its owner; pending and NONE silent
 Q=$T/q; mkdir -p "$Q/pending" "$Q/running" "$Q/done" "$Q/failed"
@@ -130,11 +138,6 @@ grep -c '^P' "$T/ledger.tsv" | grep -qx 2; chk "ledger records 2 P rows" $?
 out=$($CR --prune 2>&1); grep -q 'pruned 0, kept 1' <<<"$out"; chk "a second --prune is a no-op" $?
 ans "$SHA2" completed failure; out=$($CR --prune 2>&1); [ -z "$(branches)" ] && grep -q 'pruned 1, kept 0' <<<"$out"; chk "a RED verdict also prunes (a verdict is a verdict)" $?
 $CR --list | grep -q ' pruned$'; chk "--list marks them pruned" $?
-$CR --owner main --kind test --name gone >/dev/null 2>&1; git -C "$T/remote.git" update-ref -d refs/heads/cloud/main/test/gone
-$CR --owner main --kind test --name stays >/dev/null 2>&1    # (an empty listing would be refused, below)
-ans "$(git -C "$R" rev-parse HEAD)" completed success; out=$($CR --prune 2>&1); rc=$?
-[ $rc = 0 ] && grep -q 'pruned 1, kept 0 .* 1 already gone$' <<<"$out"; chk "a branch already gone from the remote is recorded, counted apart from the deleted one, not an error" $?
-
 # --- --prune, review r285's drills: each on its own remote and ledger. Every run has a GREEN verdict at $A; $B is a later commit.
 A=$SHA B=$SHA2; ans "$A" completed success
 fresh() { D=$T/r285.$1; mkdir -p "$D"; git init -q --bare "$D/r.git"; export CLOUDRUN_REMOTE=$D/r.git CLOUDRUN_LEDGER=$D/ledger.tsv; shift
@@ -174,8 +177,21 @@ rm -f "$R/.git/hooks/pre-push"
 unset PRUNE_BATCH
 fresh prefix a a.b    # a is gone from the remote, a.b, xa and x/cloud/.. are look-alikes
 git -C "$D/r.git" update-ref -d refs/heads/cloud/main/test/a; put "$A" refs/heads/cloud/main/test/xa; put "$A" refs/heads/x/cloud/main/test/a
-prune; want "names are compared whole: a missing branch that is part of a live one is only recorded" 0 "xa refs/heads/x/cloud/main/test/a " "a a.b " "pruned 1, kept 0 .* 1 already gone"
+prune; want "names are compared whole: a missing branch that is part of a live one is only counted" 0 "xa refs/heads/x/cloud/main/test/a " "a.b " "pruned 1, kept 0 .* 1 not on .* .not recorded.$"
 fresh badbatch a; PRUNE_BATCH=0 $CR --prune >/dev/null 2>&1; [ $? = 64 ] && [ "$(left)" = "a " ]; chk "PRUNE_BATCH=0 is refused (64), not an endless loop" $?
+# review r288's drills
+fresh infra one two; ans "$A" completed failure; jobs upload
+prune; want "an infrastructure failure waiting for its rerun keeps its branch" 0 "one two " "" "pruned 0, kept 2 "
+touch "$T/api.fail"; prune; want "a failed run whose infra question fails keeps its branch" 0 "one two " "" "pruned 0, kept 2 "
+rm -f "$T/api.fail"; jobs shard; prune; want "the same run answered as a real red is pruned" 0 "" "one two " "pruned 2, "
+ans "$A" completed success
+fresh wrong one two; mine=$CLOUDRUN_REMOTE; git init -q --bare "$D/other.git"; git -C "$R" push -q "$D/other.git" "$A:refs/heads/cloud/x/test/z"; export CLOUDRUN_REMOTE=$D/other.git
+prune; want "a wrong remote with a cloud/ branch of its own: nothing recorded" 0 "one two " "" "pruned 0, .* 2 not on "
+export CLOUDRUN_REMOTE=$mine; prune; want "and the right remote then prunes both (r288)" 0 "" "one two " "pruned 2, "
+fresh drygone one two; git -C "$D/r.git" update-ref -d refs/heads/cloud/main/test/one
+prune --dry-run; want "--dry-run records nothing, a missing branch included" 0 "two " "" "would delete cloud/main/test/two"
+fresh newest one; printf 'R\t2\tmain\ttest\tone\tcloud/main/test/one\t%s\n' "$B" >> "$CLOUDRUN_LEDGER"
+prune; want "the newest ledger row of a branch decides: its commit has no verdict, kept" 0 "one " "" "pruned 0, kept 1 "
 unset CLOUDRUN_REMOTE; export CLOUDRUN_LEDGER=$T/ledger.tsv
 
 echo "cloudrun.test: $pass passed, $fail failed"; [ $fail = 0 ]
