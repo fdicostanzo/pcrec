@@ -132,6 +132,7 @@ Machines:
 - **READY-7** A design that LOWERS a budget: re-time EVERY cell under it, not only the calibration cases.
 - **READY-8** A design that predates a ride-along register row naming it as its event: run the register question (REG-1) on the re-check.
 - **READY-9** Sabotage rows the subject cites are this lens's to check; other lenses report only a false premise sentence. The per-FUNCTION anchor map (`scripts/anchor_map.py`, row -> enclosing function) is a standard kit item.
+- **READY-10** A timing or verdict table for a NEW unit is named in one lens's brief as its own sub-part.
 
 ## mode closure
 

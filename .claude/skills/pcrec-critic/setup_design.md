@@ -31,3 +31,4 @@ Read by the coordinator before re-running evidence or briefing. SKILL.md section
 - **SD-24** Re-check with `src/` unchanged since the previous round's review tree: REUSE that round's kit and trace compiler, repointed, and sanity-run one known row before briefing; if its tree was pruned, rebuild the tree once.
 - **SD-25** A subject that is a timing harness or writes measurement sets: HARN-4 to HARN-6.
 - **SD-26** Count the classes, regimes and arms in each evidence LOG against those in the document's table; one the document leaves out is a finding.
+- **SD-27** The subject proposes a table row but its evidence comes from a flag or another stand-in: build the row from the text at setup and compare the two over the corpus in every setting before briefing.
