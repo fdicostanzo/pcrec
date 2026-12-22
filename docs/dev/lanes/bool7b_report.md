@@ -6,7 +6,7 @@ Lane bool7b (opus), 2026-12-22, branch lane/bool7b, cut from lane/bool7a at bb4b
 
 The optional package `bool-ops` exists and is off by default. With it on, `&` and `~` parse, make an `A_BOOL` node, and every program that
 holds one is refused: by one of the design's rows 1 to 13, or by row 14, `'&' is not built yet`. With it off no byte moved over the corpus.
-Nothing of U7c or U7d is built. The cloud test and the sabotage rows' run in the real mech runner are owed.
+Nothing of U7c or U7d is built. The review fixes of the groundwork (ruling R-3) are merged in. The cloud test and the sabotage rows' run in the real mech runner are owed.
 
 ## What was built
 
@@ -112,7 +112,7 @@ stands. They were read, not run. U7c and U7d must test them.
 
 ## Checks run
 
-Base: a build of bb4b4b479. New: the binary of the delivered code. Exit code, stdout and stderr compared, from direct runs.
+Base: a build of bb4b4b479. New: the binary of the delivered code, after the merge of lane/bool7afix (the cost figures are from just before it). Exit code, stdout and stderr compared, from direct runs.
 
 | encoding | engine | patterns | compiled | moved |
 |---|---|---:|---:|---:|
@@ -133,7 +133,7 @@ seeds were run again after the fix and were clean.
 
 | check | result |
 |---|---|
-| `make strict` | rc 0. One earlier run failed with no compiler message; the four after it were clean. Not explained |
+| `make strict` | rc 0 after a `make`. It refuses while `build/` is older than its sources (seen after the merge); an earlier run that failed with no compiler message was probably the same |
 | core, registry, cli, reject, bool_ops suites | rc 0 each |
 | cloud population, cloud-check, test-ci-shards, sabotage anchors, reach-arm lint, spec history | green |
 | the 17 sabotage rows, planted in scratch copies | each red in the bool_ops suite. Not run in the mech runner |
@@ -145,9 +145,13 @@ seeds were run again after the fix and were clean.
 
 Branch lane/bool7b, main not merged. Nothing is queued on the box.
 
-OWED:
+**Ruling R-3**: lane/bool7afix 55732f402 is merged. One conflict, the text count in run_core_tests.sh (11 against 13); its side taken. This unit adds no
+refusal through `decline_kinds[]`, so the 13 texts stand. `pcrec_checker_bearing` does not name the span yet: no program with an `&` gets that far. U7c adds it, there only.
 
-- the cloud `test` run named bool7b, dispatched on the code commit before this report's; codegen, rxtsource, callouts, lookaround and the corpus were not run here.
-- a mech run of S4927 to S4929, S4941 to S4954, and of the re-anchored S1154, S1676, S210, S3357, S3704, S465, S94.
+OWED, both dispatched on the merge commit, owner main:
+
+- cloud `test`, branch cloud/main/test/bool7b-r3. codegen, rxtsource, callouts, lookaround and the corpus were not run here. The earlier
+  cloud/main/test/bool7b is the commit before the merge; it is superseded.
+- cloud `mechrows`, name bool7b: S4927 to S4929, S4941 to S4954; the re-anchored S1154, S1676, S210, S3357, S3704, S465, S94; and S3789, S4414, S4926, which R-3's merge edits.
 
 **For U7c and U7d.** Row 14 and the `built` column hang on `PCREC_BOOL_BUILT`. S4951 (row 14 gone) must be re-aimed when it goes.
