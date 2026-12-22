@@ -1,0 +1,198 @@
+--- a/memfn/include/memfn.h
++++ b/memfn/include/memfn.h
+@@ -1396,6 +1396,7 @@
+        pres_led[i] 1 + that index of the ORDER row (P4) that put the member
+        at the head. 0: no row (no link; no order row) */
+     uint8_t  pres_row[MF_MAX_PRES];
++    uint8_t  pres_lone;
+     uint8_t  pres_led[MF_MAX_PRES];
+     /* (MF_CLASS_V 5, R-26.4; kit_proof.md §4.2; carried since MF_CLASS_V
+        11 by the counted `proof` below) THE PER-OFFSET PROOF: the row for
+--- a/memfn/src/finder.c
++++ b/memfn/src/finder.c
+@@ -110,6 +110,7 @@
+                                    >= 0 (span_pick 1e: Table D's predicate)   */
+     SF_HORS_DENSE   = 1u << 17, /* the stop set's mass under the handed rates
+                                    is at least HORS_MIN (plan_cost.def)       */
++    SF_LONE         = 1u << 19,
+     SF_RUN_NOSCAN   = 1u << 18, /* the RUN span, where the run has no position
+                                    the kit finds (part_d.md §2.4 item 2)      */
+ };
+@@ -236,6 +237,7 @@
+ FD_CT_T(ct_r7w, "R7w", use_kind,  KD_STOP,           NEED_ALL,        MF_ANY,      LY_OFF, CM(REF),
+         MF_ANY)
+ FD_CT(ct_p0,  "P0",  use_none,    KD_ALL,            CM(N_REQUIRED),  MF_ANY,      LY_ALL)
++FD_CT(ct_pl,  "PL",  use_none,    KD_ALL,            CM(N_OPTIONAL),  MF_ANY,      LY_ALL)
+ FD_CT(ct_p2,  "P2",  use_none,    KD_ALL,            CM(N_OPTIONAL),  MF_ANY,      LY_ALL)
+ FD_CT(ct_pd,  "PD",  use_none,    KD_ALL,            CM(N_OPTIONAL),  MF_ANY,      LY_ALL)
+ FD_CT(ct_p3,  "P3",  use_none,    KD_ALL,            CM(N_OPTIONAL),  MF_ANY,      LY_ALL)
+@@ -319,6 +321,9 @@
+       "a REQUIRED span: every member and the whole run verified before the first element "
+       "(K65, K66; G-1, G-2); undeniable (D158)",
+       "none: derived from the answer contract", &ct_p0 },
++    { "PL", FD_PRES, KN_P | KN_E, SF_LONE, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
++      FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, "lone-byte", FB_UNMEASURED_DEFAULT, "KEEP",
++      "the set's pick, implied by nothing: tested", "none", &ct_pl },
+     { "P2", FD_PRES, KN_P | KN_E, SF_PROVEN, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
+       FF_UNSTATED, FF_UNSTATED, { 0, 1, 0, 0 }, "fd-pres-g1", FB_UNMEASURED_DEFAULT, "B3b",
+       "G1, ported: span 0's proof covers the span (identity, run_verified, or the density "
+@@ -799,6 +804,22 @@
+     return -1;
+ }
+ 
++#include <stdlib.h>
++/* does a test already made (the start scan's proof, the run's tested extent) hold byte q? */
++static int fd_implied(const mf_site *s, const mf_class *cls, int run, const mf_wspan *rs, int trun, int q)
++{
++    if (s->pres_proof.stated && s->pres_proof.byte == q) return 1;
++    if (run < 0) return 0;
++    unsigned a = 0, e = rs->len;
++    const char *w = getenv("WHOLE");
++    if (!(w && *w) && !cls->pres[run].proven_by) {
++        if (!trun) return 0;
++        a = cls->run.ver_lo; e = a + cls->run.ver_len;
++    }
++    for (unsigned j = a; j < e; j++)
++        if (kit_pos_count(rs->set[j]) == 1 && kit_pos_first(rs->set[j]) == q) return 1;
++    return 0;
++}
+ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
+             mf_class *cls, const char **why)
+ {
+@@ -832,7 +853,10 @@
+     /* THE RUN SPAN FIRST (part_d.md §2.4 item 4): each span's row is its
+        own, but P3's member rule reads whether the run is TESTED (`trun`),
+        so the run's link is known before any member's */
+-    int trun = 0;
++    int trun = 0, lone = -1;
++    size_t p2 = 0;
++    while (p2 < FD_NROWS && strcmp(fd_rows[p2].id, "P2")) p2++;
++    cls->pres_lone = 0;
+     for (unsigned o = 0; o < s->npspan; o++) {
+         unsigned i = run < 0 ? o : o == 0 ? (unsigned)run : o - 1 + (o - 1 >= (unsigned)run);
+         const mf_pred *sp = &s->pspans[i];
+@@ -854,6 +878,9 @@
+         if (member) {
+             q.members = kit_pos_count(kit_pres_member_term(sp)->set);
+             if (pk.set_leads == 1 && (int)i == pk.set_pick) q.facts |= SF_SET_RARER;
++            if ((int)i == pk.set_pick &&
++                !fd_implied(s, cls, run, rs, trun, kit_pos_first(kit_pres_member_term(sp)->set)))
++                q.facts |= SF_LONE;
+         } else if (noscan) {
+             q.facts |= SF_RUN_NOSCAN;
+         }
+@@ -872,6 +899,11 @@
+             k.member = (uint8_t)(pk.set_pick + 1);
+             k.verify = !trun && (int)i == pk.set_pick;
+         }
++        if (!strcmp(t->id, "PL")) {
++            k.member = (uint8_t)(pk.set_pick + 1);
++            lone = (int)i;
++            cls->pres_lone = p2 < FD_NROWS && kit_ask(&fd_table, p2, &in, MF_PH_DEFINE, 0, &q, &tc, NULL);
++        }
+         if (!member) k.member = 0;  /* the run span's `member` is 0 and UNREAD (memfn.h
+                                        mf_link; F13): its stretch is `cls->run`'s */
+         if (!member && k.verify) {  /* the run's reply, the route its row names */
+@@ -913,7 +945,7 @@
+        the head, as on a run-less site: part_d.md §2.4 item 4 [r1pd F2]) */
+     int head = -1;
+     for (unsigned i = 0; i < s->npspan; i++)
+-        if (led[i] && trun) head = (int)i;
++        if ((led[i] || (int)i == lone) && trun) head = (int)i;
+     if (head < 0 && !trun && pk.set_pick >= 0 && cls->pres[pk.set_pick].verify)
+         head = pk.set_pick;
+     /* the coverage rule reads the reply's VERIFIED EXTENT, its exact
+--- a/memfn/src/options.def
++++ b/memfn/src/options.def
+@@ -83,6 +83,8 @@
+ MF_OPT("fd-pres-pick", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
+        "the finder table's PRES row P3 (the pick, ported): one necessary-set member, or the "
+        "run's window, verified; denied, every member and the whole run are verified")
++MF_OPT("lone-byte", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
++       "a needed byte nothing implies is tested; denied, today")
+ MF_OPT("pres-set-lead", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
+        "the finder table's PRES row P4 (set-leads, ported; deny with --memfn=no-pres-set-lead): "
+        "a set member strictly rarer than the run's scan member is tested first; denied, "
+--- a/src/gen/emit_dfa.c
++++ b/src/gen/emit_dfa.c
+@@ -326,6 +326,7 @@
+     REQ_ADMIT_ONE_ATTEMPT,  /* G2: the route answers in ONE attempt */
+     REQ_ADMIT_DOMINATED,    /* G1: an equally rare byte is already scanned */
+     REQ_ADMIT_UNTESTABLE,   /* the kit declines the run and verifies no member */
++    REQ_ADMIT_GATE,
+     REQ_ADMIT_SET_LEADS     /* [K82] emitted, the set pick's memchr first */
+ } ReqAdmit;
+ static ReqAdmit req_admit(Ctx *cx);
+@@ -334,7 +335,7 @@
+  * readers above, so a shape row cannot be read as a decline. */
+ static bool req_admit_emits(ReqAdmit a)
+ {
+-    return a == REQ_ADMIT_EMITTED || a == REQ_ADMIT_SET_LEADS;
++    return a == REQ_ADMIT_GATE || a == REQ_ADMIT_EMITTED || a == REQ_ADMIT_SET_LEADS;
+ }
+ /* [MEMFN] R17-b' B3b THE PRESENCE LINKS, the kit's routed decision
+  * (r17b_prime.md §1.4; memfn.h mf_link): the pre-check's site as the kit
+@@ -10054,6 +10055,15 @@
+  * no part to emit. Read off the quiet presence ask, the builder's own
+  * (`req_site_define`, whose "verifies nothing" stop this row keeps from
+  * being reached). */
++static bool req_gate_applies(const CandSel *s)
++{
++    CandScan cs;
++    dfa_cand_scan(s->cx, CAND_SLOT_PRESENCE, &cs);
++    mf_pres_proof pf = req_pres_proof_of(&cs);
++    mf_class *cls = pcrec_arena_alloc(&s->cx->arena, sizeof *cls);
++    req_pres_ask(s->cx, &pf, cls);
++    return cls->npres && cls->pres_lone;
++}
+ static bool req_untestable_applies(const CandSel *s)
+ {
+     Ctx *cx = s->cx;
+@@ -10193,6 +10203,7 @@
+ {
+     switch (a) {
+     case REQ_ADMIT_EMITTED:     return "emitted";
++    case REQ_ADMIT_GATE:        return "emitted";
+     case REQ_ADMIT_NONE:        return "none";
+     case REQ_ADMIT_ONE_ATTEMPT: return "one-attempt";
+     case REQ_ADMIT_DOMINATED:   return "dominated";
+@@ -10246,7 +10257,8 @@
+ {
+     Ctx *cx = s->cx;
+     PfBound k;
+-    if (!req_admit_emits(req_admit_read(cx, CAND_SLOT_FIRST)))
++    ReqAdmit adm = req_admit_read(cx, CAND_SLOT_FIRST);
++    if (!req_admit_emits(adm) || adm == REQ_ADMIT_GATE)
+         return false;
+     if (!(cand_path_members(cx) & (CAND_MF | CAND_MATT)))
+         return false;
+@@ -12049,21 +12061,26 @@
+       .list = { [CAND_ROUTE_DFA] = { "req-admit", 3, "dominated" } },
+       .desc = "the body's LOCATE row answers presence itself (a LOCATE row with `whole`: rev-end, the cover window search, the landmark walk, the empty engine); or G1, the memfn kit's PRES row P2 (`--memfn=no-fd-pres-g1`): the candidate-start scan already tests the same byte (and, for a run, verifies the run), or under a byte-rate a one-byte memchr scan of a byte no commoner than the necessary byte",
+       .u.admit = { REQ_ADMIT_DOMINATED } },
++    { .c = { "lone-test", 0, req_gate_applies }, .slot = CAND_SLOT_PRESENCE,
++      .routes = CAND_ALL_ROUTES, .tok = "emitted", .map = CM_PRESENCE, .hands = CT_VERDICT | CT_HIT,
++      .list = { [CAND_ROUTE_DFA] = { "req-admit", 4, "lone-test" } },
++      .desc = "one needed byte alone, and no start handed over",
++      .u.admit = { REQ_ADMIT_GATE } },
+     { .c = { "untestable", 0, req_untestable_applies }, .slot = CAND_SLOT_PRESENCE,
+       .routes = CAND_ALL_ROUTES, .tok = "untestable", .map = CM_NONE, .hands = CT_VERDICT,
+-      .list = { [CAND_ROUTE_DFA] = { "req-admit", 4, "untestable" } },
++      .list = { [CAND_ROUTE_DFA] = { "req-admit", 5, "untestable" } },
+       .desc = "a run is stated, the memfn kit's run decision declines it on the pre-check (its presence link untested), and no necessary-set member leads: the pre-check would test nothing",
+       .u.admit = { REQ_ADMIT_UNTESTABLE } },
+     { .c = { "set-leads", 0, req_set_leads_applies },
+       .slot = CAND_SLOT_PRESENCE, .routes = CAND_ALL_ROUTES, .tok = "set-leads",
+       .map = CM_PRESENCE, .hands = CT_VERDICT | CT_HIT,
+-      .list = { [CAND_ROUTE_DFA] = { "req-admit", 5, "set-leads" } },
++      .list = { [CAND_ROUTE_DFA] = { "req-admit", 6, "set-leads" } },
+       .desc = "a run pre-check is admitted and the memfn kit's PRES row P4 (`--memfn=no-pres-set-lead`) leads with the necessary set's pick: it is strictly rarer than the run's scan member (one PICK over the two guards, the run first, so a tie keeps the run alone; under no byte-rate a byte against a two-member pair): the set pick's memchr first, then the run search",
+       .u.admit = { REQ_ADMIT_SET_LEADS } },
+     { .c = { "emitted", 0, cand_always }, .slot = CAND_SLOT_PRESENCE,
+       .routes = CAND_ALL_ROUTES, .tok = "emitted", .map = CM_PRESENCE,
+       .hands = CT_VERDICT | CT_HIT,
+-      .list = { [CAND_ROUTE_DFA] = { "req-admit", 6, "emitted",
++      .list = { [CAND_ROUTE_DFA] = { "req-admit", 7, "emitted",
+                                      .fact_xdeny = PCREC_XKEY(LANDMARK_CTX) } },
+       .desc = "always (fallback): the pre-check on the req_byte fact, or the run search where a run shipped; each presence entry states its landmark context (fact landmark_ctx)",
+       .u.admit = { REQ_ADMIT_EMITTED } },

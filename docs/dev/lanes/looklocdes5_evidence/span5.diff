@@ -1,0 +1,118 @@
+--- a/memfn/include/memfn.h
++++ b/memfn/include/memfn.h
+@@ -2090,6 +2090,11 @@
+  * unchanged, D26). */
+ int mf_opts_check(const char *str, char *err, size_t n);
+ 
++/* 1 iff the kit's byte searches can look for this position: one byte, or two
++ * that differ in one bit. A host that estimates the kit's pick asks this. */
++#define mf_pos_findable MF_NS(pos_findable)
++int mf_pos_findable(const uint8_t set[32]);
++
+ /* ---- the kit's ISA levels (R4e' batch 1; memfn/src/levels.def) ---------
+  *
+  * The levels a SIMD row's text may sit under, in levels.def's order
+--- a/memfn/src/kit_pos.c
++++ b/memfn/src/kit_pos.c
+@@ -51,6 +51,8 @@
+     return kit_pos_class_of(set) != KIT_POS_WIDE;
+ }
+ 
++int mf_pos_findable(const uint8_t set[32]) { return kit_pos_spelled(set); }
++
+ /* The two members of a two-byte set, ascending (any two: PAIR's stop). */
+ void kit_pos_two(const uint8_t s[32], int m[2])
+ {
+--- a/src/core/internal.h
++++ b/src/core/internal.h
+@@ -8868,6 +8868,8 @@
+ /* [MEMFN] RQ-1: validates `opt->memfn` (the `--memfn=` string) with the
+  * kit's `mf_opts_check` and refuses the compile with the kit's own text. */
+ void pcrec_memfn_opts_check(Ctx *cx);
++/* The kit's answer (mf_pos_findable), for the layers that do not include memfn.h. */
++bool pcrec_memfn_pos_findable(const uint8_t set[32]);
+ /* [WINDOW-E1] Builds this attempt's analysis object into `Job.analysis`
+  * (src/gen/memfn_sites.c): every findings query's offer mapped onto the
+  * kit's `mf_analysis`, its invariant checked. Called by `compile_driver`
+--- a/src/facts/facts.c
++++ b/src/facts/facts.c
+@@ -367,38 +367,25 @@
+         if (q->bits[b >> 3] >> (b & 7) & 1 && q->maxoff[b] < PCREC_W_UNBOUNDED) return false;
+     return true;
+ }
+-static int rs_members(const uint8_t *p)
+-{
+-    int n = 0;
+-    for (int i = 0; i < 32; i++) n += __builtin_popcount(p[i]);
+-    return n;
+-}
+-/* PROTO: the least price over the positions a byte search can find: one byte, or two differing in one bit; the last on a tie */
++/* The cheapest position, at pcrec_find_pos_mass's price, among those the kit
++ * says a byte search can find; the last on a tie; -1 if there is none. */
+ static int rs_findable_pick(const uint32_t *rate, const ReqRun *r)
+ {
+-    int best = -1; uint32_t bm = 0;
+-    for (int i = r->whole_len - 1; i >= 0; i--) {
+-        int n = rs_members(r->pos[i]), m[2] = { 0, 0 }, k = 0;
+-        if (n > 2 || n < 1) continue;
+-        for (int b = 0; b < 256; b++) if (r->pos[i][b >> 3] >> (b & 7) & 1) m[k++] = b;
+-        if (n == 2 && __builtin_popcount((unsigned)(m[0] ^ m[1])) != 1) continue;
+-        uint32_t c = pcrec_find_pos_mass(rate, r->pos[i]);
+-        if (best < 0 || c < bm) { best = i; bm = c; }
+-    }
+-    return best;
++    const unsigned char *cand[PCREC_MAX_REQ_RUN_SCAN];
++    int at[PCREC_MAX_REQ_RUN_SCAN], n = 0;
++    for (int i = r->whole_len - 1; i >= 0; i--)
++        if (pcrec_memfn_pos_findable(r->pos[i])) { at[n] = i; cand[n++] = r->pos[i]; }
++    return n ? at[pcrec_find_pos_pick(rate, cand, n, 0)] : -1;
+ }
+-static bool rs_nothing_rarer(const RunSel *s)
++static bool rs_nothing_better(const RunSel *s)
+ {
+     int lo, hi;
+     pcrec_run_cons(s->wide, &lo, &hi);
+     const uint32_t *rate = pcrec_find_byte_rate(s->cx);
+-    int w = pcrec_run_scan_index(rate, s->wide, 0, s->wide->whole_len), c = -1;
+-    if (w >= lo && !(getenv("PROTO_R8") && *getenv("PROTO_R8") == '2')) return true;
+-    /* a set costs one search per member: never trade a byte for a wider set */
+-    if (s->cons->whole_len) c = pcrec_run_scan_index(rate, s->cons, 0, s->cons->whole_len);
+-    if (getenv("PROTO_R8") && *getenv("PROTO_R8") == '2') { w = rs_findable_pick(rate, s->wide); return w < 0 || w >= lo; }
+-    if (getenv("PROTO_R8")) return false;
+-    return rs_members(s->wide->pos[w]) > (c < 0 ? 1 : rs_members(s->cons->pos[c]));
++    const char *r8 = getenv("PROTO_R8");      /* 1: rev 4's text, no condition */
++    int w = r8 && *r8 == '1' ? pcrec_run_scan_index(rate, s->wide, 0, s->wide->whole_len)
++                             : rs_findable_pick(rate, s->wide);
++    return w < 0 || w >= lo;
+ }
+ static bool rs_one(const RunSel *s) { return memcmp(s->cons, s->wide, sizeof(ReqRun)) == 0; }
+ static bool rs_holds(const RunSel *s)
+@@ -427,7 +414,7 @@
+     { "no-rate",       rs_no_rate,              0 },
+     { "no-landmark",   rs_no_landmark,          1 },
+     { "no-restart",    rs_no_restart,           0 },
+-    { "nothing-rarer", rs_nothing_rarer,        0 },
++    { "nothing-better", rs_nothing_better,      0 },
+     { "holds",         rs_holds,                1 },
+     { "landmark-out",  NULL,                    0 },
+ };
+--- a/src/gen/emit_dfa.c
++++ b/src/gen/emit_dfa.c
+@@ -13050,6 +13050,7 @@
+             int pd = req_byte_dominated_by(cx, &cs, pcrec_fact_req_byte_stated(cx));
+             int kd = rc->npres > 0;
+             for (unsigned i = 0; i < rc->npres; i++) kd &= rc->pres[i].proven_by;
++            kd |= rc->pres_lone;       /* a lone test: P2 would have dropped the pick */
+             if (pick_plant("rdom")) kd = !kd;
+             if (!req_run_wide(cx)) pick_rec("rdom", pd, kd, cs.byte >= 0, pd, kind);
+             if (!pd && !kd) {
+--- a/src/gen/memfn_sites.c
++++ b/src/gen/memfn_sites.c
+@@ -486,6 +486,7 @@
+ /* ---- building a site ------------------------------------------------------ */
+ 
+ /* RQ-1: the kit validates the string, pcrec shows its refusal unchanged (D26). */
++bool pcrec_memfn_pos_findable(const uint8_t set[32]) { return mf_pos_findable(set) != 0; }
+ void pcrec_memfn_opts_check(Ctx *cx)
+ {
+     char err[256];
