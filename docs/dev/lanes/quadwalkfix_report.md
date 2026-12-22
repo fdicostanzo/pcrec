@@ -35,6 +35,7 @@ the ids are read by the shard table and the review's ruling was text only.
 `git merge --no-ff main` (966242d7a). One conflict, in docs/dev/plan.md: main still carried the old
 [KSET-QUAD] row beside its two new rows, while this branch had moved it. Kept the two new rows and
 the branch's row. No generated pin was made stale (main's side moved docs and a skill only).
+Main was merged once more before the cloud dispatch (5dda845f5, docs only, no conflict, nothing to regenerate).
 
 ## Checks run
 
