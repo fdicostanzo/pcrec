@@ -32,6 +32,12 @@ SIBLINGS (same class, no shared writer, so reported and not fixed): four other r
 
 
 
+## K199 — OPEN (found by review r277 looklocdes2, F1, 2026-12-22; no plan row: a bug, D203) — a lookbehind before a pattern with a reachable `^` can search quadratically
+
+REPRO (re-run by the manager on main 400d989d6's compiler): `(?<=key=)[a-z]+[^#]*d(?:$|^)`, default options, on `key=ab ` repeated (no `d`, so no match): 48.0, 191.8, 767.0, 3,067.8 million instructions at 4, 8, 16, 32 KiB, x4.0 per doubling. Linear controls: `--engine=vm`; the same pattern without the lookbehind, or with `(?:key=)`; with `(?m)...$` for the `(?:$|^)`. No answer moves.
+
+CLASS: the attempt scan (used when `^`, `\A` or `\G` can be reached inside the pattern) starts again at every position, so it stays linear only while a test ends the search early. The search-code kit drops the test for a needed byte (`d`) when the lookbehind's byte is rated rarer, because the site states the needed bytes as facts, not as required. The rule is only sound for the ordinary scan, which reads the text once. **Fix shape (class level):** `req_pres_spans` (src/gen/emit_dfa.c) states the needed bytes as REQUIRED on the attempt scan; its comment "a DFA scan proves absence itself" is false there. Then ask the same of every other site that leaves absence to the scan: grep `req_pres_spans`' callers and every reader of `PCREC_ENG_ATTEMPT`. Siblings: K192 (quadratic search, another cause). The lookbehind change of docs/design/memfn/look_locate.md avoids the class by its own condition, and does not cure this.
+
 ## K198 — OPEN (found by review r274 earlyref, F12, 2026-12-21; no plan row: a bug, D203) — the alternation merge's passes are outside its own work limit
 
 REPRO (the critic's, the first figure re-run by its coordinator): 20,000 branches with 400 extra widths take 15 s of compile CPU, 4 s with the merge denied; a 474,939-byte pattern 100 s (docs/dev/reviews/2026-12-21-r274-earlyref.md, GROWTH-2).
