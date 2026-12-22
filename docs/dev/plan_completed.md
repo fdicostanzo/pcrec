@@ -6916,3 +6916,17 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   status (2026-12-22): DONE with [KSET-QUAD] (lane quadwalk), no separate build
   next: none
   refs: known_issues K159; src/facts/kset.c; [K159-PLUS-SUPERLINEAR]; [GROWTH-SWEEP]; review r81 COMPLEXITY-3 (unlocks: a shared memoized frontier sequence for the kset + width walks, an emitted-size pre-check before E3 facts)
+
+- [CPSET-ADD-QUAD] STATE:completed — pcrec_cpset_add is quadratic or worse on large utf8 alternations of single letters
+  filed: 2026-12-22 manager, review r282 F11
+  status (2026-12-22): BUILT on lane/cpset: one search and one splice for every set operation, a copy into an empty set; 1000/2000/4000 letters 1.43/10.9/86.1 G -> 0.05/0.07/0.12 G instructions; witness tests/resource 1f, S4881-S4886
+  status (2026-12-22): DONE, landed with lane/cpset2; reviews r292 and its fixes
+  next: none
+  refs: docs/dev/lanes/cpset_report.md; docs/dev/reviews/2026-12-22-r282-quadwalk-code.md; [K160-ALTNF-CUBIC]
+
+- [K160-ALTNF-CUBIC] STATE:completed — pcrec_altnf's class fold is about cubic in single-char alternatives; budget never binds
+  filed: 2026-11-22 lane k159r81, from review r81 COMPLEXITY-2
+  status (2026-11-22): filed; nothing built. N distinct 4-byte characters, -e utf8: 0.61/3.38/24.2 s at 2000/4000/8000; the budget misses its own dominant term (K35 shape, a population nobody counts)
+  status (2026-12-22): DONE with [CPSET-ADD-QUAD], no separate build: 24.2 s to 0.22 s at 8,000 letters; the memory left is K211
+  next: none
+  refs: known_issues K160; src/gen/altnf.c; [GROWTH-SWEEP]; docs/dev/reviews/2026-11-22-r81-k159fix.md
