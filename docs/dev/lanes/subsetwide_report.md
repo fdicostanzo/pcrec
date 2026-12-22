@@ -1,6 +1,6 @@
 # Lane subsetwide: the compile cost of DFA subset construction (K193, [SUBSET-WIDE], K200)
 
-STATE: built; three checks owed (STATE AT HANDOFF)
+STATE: built; checks owed (STATE AT HANDOFF)
 
 ## Summary
 
@@ -118,9 +118,10 @@ census, in 4 modes each: its `nice` refuses the argument. The sweeps cover them.
 ## STATE AT HANDOFF
 
 Rulings file: empty of rulings at every read. For main to rule: the weight of 32 (table above).
-OWED: three jobs, each waits for the one before it:
-`subsetwide-b20261222085109270300.suites` (strict, codegen, core, registry, rxtsource, startset, resource,
-cloud-population, doc lints), `subsetwide-b20261222085109270300.mech` (S4827 to S4834, and S44 and S3785, the two older rows
-anchored in the changed lines), `subsetwide-b20261222085109270300.sweep-dfa`.
+OWED: four jobs, each waits for the one before it:
+`subsetwide-b202612221002072009140.redthree` (codegen, registry, cloud-population, the three that were red),
+`subsetwide-b202612221002072009140.rest` (strict, core, rxtsource, startset, resource, doc lints),
+`subsetwide-b202612221002072009140.mech` (S4827 to S4834, and S44 and S3785, the two older rows anchored in the
+changed lines), `subsetwide-b202612221002072009140.sweep-dfa`.
 Expected in the last sweep: "REACH FLOOR VIOLATION: 4818 < floor 4920"; that floor belongs to the default engine. Read its movers
 and that both sides reach the same count.
