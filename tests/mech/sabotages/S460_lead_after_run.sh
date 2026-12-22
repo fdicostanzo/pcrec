@@ -13,7 +13,8 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES="prechecks"
 SAB_DESC="the set-leads row's one-byte check is emitted after the run search instead of before it, so the run search's cost is paid on every call the rare byte would have rejected"
 SAB_DOC_FIGURE="Validated by plant at landing (docs/dev/lanes/k82fix_report.md); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S460."
-SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "(?:user|USER)[ \\t]*=" && grep -q "^#define RX_REQ_RUN \"55534552@0/dfdfdfdf\"" "$REACH_TMP/o.c" && grep -q "!memchr(subject + search_from, 61," "$REACH_TMP/o.c" && echo REACH-SET-LEADS'
+# [K192] the witness is the VM route: a DFA re-entry keeps the lead as its own gate.
+SAB_REACH='"$PCREC" --features all -p rx --engine=vm -o "$REACH_TMP/o.c" --pattern "(?:user|USER)[ \\t]*=" && grep -q "^#define RX_REQ_RUN \"55534552@0/dfdfdfdf\"" "$REACH_TMP/o.c" && grep -q "!memchr(subject + search_from, 61," "$REACH_TMP/o.c" && echo REACH-SET-LEADS'
 SAB_REACH_EXPECT="REACH-SET-LEADS"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

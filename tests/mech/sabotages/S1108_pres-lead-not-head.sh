@@ -10,7 +10,8 @@ SAB_ID="S1108-pres-lead-not-head"
 SAB_FILE="memfn/src/finder.c"
 SAB_SUITES="memfnfinder prechecks"
 SAB_DESC="the PRES row P4 verifies the set's pick without putting it at the head of the chain, so the leading memchr in front of the run becomes a rest member tested after it"
-SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "(?:user|USER)[ \\t]*=" && grep -q "!memchr(subject + search_from, 61," "$REACH_TMP/o.c" && echo REACH-SET-LEADS'
+# [K192] the witness is the VM route: a DFA re-entry keeps the lead as its own gate.
+SAB_REACH='"$PCREC" --features all -p rx --engine=vm -o "$REACH_TMP/o.c" --pattern "(?:user|USER)[ \\t]*=" && grep -q "!memchr(subject + search_from, 61," "$REACH_TMP/o.c" && echo REACH-SET-LEADS'
 SAB_REACH_EXPECT="REACH-SET-LEADS"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

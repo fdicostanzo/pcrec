@@ -34,8 +34,9 @@
 #   7. the PRESENCE fixtures (tests/memfn/c10_presence.tsv, Q-R17P-18):
 #      through check 5's trace build, each fixture's MFPRES record holds
 #      exactly the presence spans the file states (members, run length,
-#      need, head_max) for its kind, and the file covers the four PRE kinds
-#      (C10_PRES_KINDS below).
+#      need, head_max) for its kind (a pattern with several PRE sites has one
+#      row per site, compared as a list in definition order), and the file
+#      covers the four PRE kinds (C10_PRES_KINDS below).
 # CONTROLS: checks 1 and 4 run again over a planted copy (a row moved to the
 # other budget; one by-value `mf_pred`) and must flag exactly those; check 5
 # runs over two planted fixture files (a kind swapped; a kind dropped);
@@ -198,15 +199,19 @@ if "$TIMEOUT_BIN" 900 make -s -C "$ROOT_DIR" -j4 BUILD_DIR="$TRB" \
     # 7: the presence fixtures (R17-b' B3a, Q-R17P-18)
     PFIX="$ROOT_DIR/tests/memfn/c10_presence.tsv"
     c10_pres() {   # $1 = fixture file; prints one problem per line
-        while IFS=$'\t' read -r fl pat kind mem run need hm cw cc ce om; do
+        local fx="$1"   # `set --` below takes the positionals
+        while IFS=$'\t' read -r fl pat _; do
             case "$fl" in '#'*|'') continue ;; esac
             set --
             [ "$fl" = - ] || set -- $fl
             PCREC_MF_ROUTE_TRACE=1 "$TRB/pcrec-harness" --features all "$@" -p rx -o "$T/p.c" \
                 --pattern "$pat" > /dev/null 2> "$T/p.err" || { echo "$pat: does not compile"; continue; }
-            got="$(awk -F'\t' '$1 == "MFPRES" && $2 == "PRE" { print $3, $4, $5, $6, $7, $8, $9, $10, $11 }' "$T/p.err")"
-            [ "$got" = "$kind $mem $run $need $hm $cw $cc $ce $om" ] ||
-                echo "$pat: stated presence [${got:-none}], the fixture states [$kind $mem $run $need $hm $cw $cc $ce $om]"
+            got="$(awk -F'\t' '$1 == "MFPRES" && $2 == "PRE" { print $3, $4, $5, $6, $7, $8, $9, $10, $11 }' "$T/p.err" | paste -sd ';' -)"
+            # every row of this (flags, pattern): one per PRE site, in order
+            want="$(PAT="$pat" awk -F'\t' -v fl="$fl" '$1 == fl && $2 == ENVIRON["PAT"] {
+                        print $3, $4, $5, $6, $7, $8, $9, $10, $11 }' "$fx" | paste -sd ';' -)"
+            [ "$got" = "$want" ] ||
+                echo "$pat: stated presence [${got:-none}], the fixture states [$want]"
         done < "$1"
     }
     c10_pres "$PFIX" > "$T/c10p"
@@ -226,6 +231,11 @@ if "$TIMEOUT_BIN" 900 make -s -C "$ROOT_DIR" -j4 BUILD_DIR="$TRB" \
     c10_pres "$T/pctx.tsv" > "$T/c10pctx"
     if ! cmp -s "$PFIX" "$T/pctx.tsv" && [ "$(wc -l < "$T/c10pctx" | tr -d ' ')" -eq 1 ]; then ok
     else bad "C10 presence: the planted context width was not flagged exactly once"; fi
+    # [K192] a site's row dropped from a two-site pattern must red that pattern
+    awk -F'\t' '!d && $2 == "x.{3}abcde" { d = 1; next } { print }' "$PFIX" > "$T/pdrop.tsv"
+    c10_pres "$T/pdrop.tsv" > "$T/c10pdrop"
+    if ! cmp -s "$PFIX" "$T/pdrop.tsv" && [ "$(wc -l < "$T/c10pdrop" | tr -d ' ')" -eq 1 ]; then ok
+    else bad "C10 presence: a dropped second-site row was not flagged exactly once"; fi
     # the population: fixtures stating a context, one cut, one union, one negative omin
     if awk -F'\t' '$0 !~ /^#/ && NF >= 11 { w += $8 > 0; c += $9 > 0; u += $8 > $10; o += $11 < 0 }
             END { exit !(w >= 8 && c >= 1 && u >= 1 && o >= 1) }' "$PFIX"; then ok

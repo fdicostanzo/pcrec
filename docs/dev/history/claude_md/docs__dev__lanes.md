@@ -4820,3 +4820,5 @@ never edited afterwards.
 - `unit4fix_report.md` — review r258 FIX-NOW items on [FLIP-LOSSES] unit 4: F1 (a full LC line stack ends the line, never drops the next item; S4715), F2 staged omissions listed unplaced ([LC-PLACE-STAGED] filed), F3-F12 docs/rows/specs, F13-F21 the H6 timing instrument computes its verdict; unit 4's five red make-test sections triaged (stale pins + the kit's P4 decline in simd_floor_check).
 - `u4merge_report.md` — landing preparation for [FLIP-LOSSES] unit 4 (merge of lane/u4verdict, identity pins to faca4d8bb, cloud test + recidentity dispatched).
 - `landu4_report.md` — landing branch for [FLIP-LOSSES] unit 4: merge of lane/u4merge into main as e6b866f10, pins regenerated, cloud test + recidentity dispatched.
+- `k192fix_report.md` — K192: the kept gates (a re-entry's byte gate remembers its last hit); K101 confirmed fixed; K195 filed.
+- `k192fix2_report.md` — review r273's corrections to the K192 fix: held-byte loop dropped, S4769 out, S4770 and S4771 in, every gates.rxt block red under S4766.

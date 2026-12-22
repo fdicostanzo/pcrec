@@ -26,8 +26,8 @@
 #     handoff sites, and argued their soundness in its header. The harness runs
 #     tests/litscan/presence_deny.rxt (the argument's witnesses, oracle-written
 #     by gen_presence_deny.py) and K65/K66's files under each of the three new
-#     denies, and handoff.rxt under P9, the one that moves handoff sites; all
-#     must pass. Its REACH (K35): at least 8 of presence_deny.rxt's patterns
+#     denies, and handoff.rxt and gates.rxt ([K192]) under P9, the one that
+#     moves handoff sites; all must pass. Its REACH (K35): at least 8 of presence_deny.rxt's patterns
 #     must MOVE under P9 (9 at the lane), or the file stops witnessing the
 #     parts it is about.
 #  D. R-38 K38-2 (lane k382; R-30's section and its lever `pres-window`
@@ -193,7 +193,8 @@ harness = os.path.join(tree, "tests", "harness", "run.sh")
 base = [os.path.join(tree, "tests", f) for f in
         ("litscan/presence_deny.rxt", "base/k65_precheck_whole_set.rxt", "base/k66_precheck_whole_run.rxt")]
 for deny in ("no-fd-pres-pick", "no-fd-pres-g1", "no-pres-set-lead"):
-    files = base + ([os.path.join(tree, "tests", "litscan", "handoff.rxt")] if deny == "no-fd-pres-pick" else [])
+    files = base + ([os.path.join(tree, "tests", "litscan", f) for f in ("handoff.rxt", "gates.rxt")]
+                    if deny == "no-fd-pres-pick" else [])
     r = subprocess.run(["bash", harness] + files, capture_output=True, text=True, timeout=1800,
                        env=dict(os.environ, PCREC=pcrec, RXTFLAGS="--memfn=" + deny))
     out = r.stdout + r.stderr

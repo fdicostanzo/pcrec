@@ -147,5 +147,7 @@ candidate, so the S4 L-sweep carries a forced-VM copy of each run.)
   exponentially; its no-match is derived, reason on the line). Never adjust
   an expectation to pcrec: a disagreement is a finding. The design's
   `(a|bc)[a-z]{8}.q` became `(a|bc|de)` / `(a|bd)` since {a,c} is now a cube.
+- **gates.rxt** / **gates.gen.py** — [K192] the re-entered handoff's kept gates: answers, mid-subject starts, find-all.
+- **gate_growth.py** — [K192] their cost: counted loads at n/2n/4n (run by `make test-memfn-reach`; `--fuzz N SEED` opt-in).
 
 Maintenance: update this file when files are added/removed or change roles.
