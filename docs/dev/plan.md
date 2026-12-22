@@ -2809,12 +2809,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: the next MF_SITE_ABI layout event
   refs: docs/dev/reviews/2026-11-03-r5-memfn-sp1g.md; [KN-CARRIERLESS] (a member with no carrier is the same smell)
   1g's own "the kit never reads the digest" check reached no reader until its fix; a census of members against readers would catch the general case.
-- [LM-SPINE-DEPTH] STATE:not-started — lm_flatten / lm_maxw recurse on the CAT spine: a compile crash on a long zero-width run (K148)
-  filed: 2026-11-01 manager (noted by lane p1build)
-  status (2026-11-20): REACHABLE on main (the earlier "unreachable today" is stale): `x` + `\b` x 30,000 + `y` and `(?=a)` x 12,000 + `a` die with SIGSEGV on the budget thread; filed as K148 by lane growfile; limits.md §3.10¶1 is false until it is fixed
-  next: a small lane: iterative spine descent in lm_flatten/lm_maxw (the house rule, coding.md), a limits.md §3.10 hunk, and the length family in [GROWTH-SWEEP]
-  refs: known_issues K148; docs/dev/lanes/growsurv_report.md C1; [LANDWALK]; docs/dev/guide/coding.md (iterative spine descent)
-  Against the house rule on recursion: descend the spine iteratively and recurse only into items hanging off it. The same fix applies to both.
 - [K154-ALT-1M-MEM] STATE:not-started — a 1,000,000-way literal alternation spends over 3 GB before any size refusal (K154)
   filed: 2026-11-21 lane grow2, from grow1's first full run (NEW-1)
   status (2026-11-21): filed; nothing built. 500,000 alternatives spend 2.8 GB then refuse; 1,000,000 are killed at the 3 GB watchdog
@@ -2836,11 +2830,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-11-21): filed; nothing built. group.star.last.lit starts giving up (exit 3) at depth 45 on 'abc'; stamped capacity 2048 resume / 3072 trail frames, .subject_ceiling 4; libpcre2 10.46 answers; four growth cells carry K157:MATCHER
   trigger: the next change to the VM's backtracking frames (resume-stack or trail sizing, per-iteration frame need of a nested `*`, or the stamped subject ceiling); the compatibility defect is the give-up where PCRE2 answers
   refs: known_issues K157; docs/dev/lanes/grow6_report.md; tests/growth/run_growth.py (K157_CELLS); docs/spec/limits.md §8a, match_api.md §4¶3
-- [K150-LMCAT-QUADRATIC] STATE:not-started — the landmark walk's lm_cat rebuilds a CAT spine per candidate: quadratic compile memory (K150)
-  filed: 2026-11-20 lane growfile, from growsurv KR-D
-  status (2026-11-20): filed; nothing built. `(?:a|b)` x 5,000 spends 3.46 GB with no refusal; the size cap fires only past about 8,000
-  next: build the candidate prefix once or walk the original spine, or bound the work with a named refusal; add a memory family to [GROWTH-SWEEP]
-  refs: known_issues K150; docs/dev/lanes/growsurv_report.md L1/C9; src/gen/lmwalk.c:70
 - [K151-CALLCHAIN-MEM] STATE:not-started — a call-target chain spends gigabytes in vm_build_region_saves before any refusal (K151)
   filed: 2026-11-20 lane growfile, from growsurv KR-E
   status (2026-11-20): filed; nothing built. `(?<g0>a(?&g1)?)...` at N=200 passes 2 GB; N=160 refuses by size

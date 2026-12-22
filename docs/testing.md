@@ -5814,8 +5814,8 @@ recorded per shard and stack-depth headroom is read per compiler.
   cells (a `stability` row names its limit's diagnostic in `refuse:`; a `limit` row is `compile` and names the limit it sits just before).
 - **Matcher run.** A `limit` cell's uncapped run also builds the emitted C (`gcc -O0`) and runs it on
   three subjects (exit 0 or 1). The exception is a NAMED one (owner ruling limit-cell-matcher-cost,
-  2026-11-21): the NFA-state / VM-node edge cells (13 in cells.tsv, 92 matrix `+` edges, the `cnt` and
-  `cnt_nest` count edges: 107) are `compile:norun=limit-cell-matcher-cost`: at those
+  2026-11-21): the NFA-state / VM-node edge cells (14 in cells.tsv, 92 matrix `+` edges, the `cnt` and
+  `cnt_nest` count edges: 108) are `compile:norun=limit-cell-matcher-cost`: at those
   sizes (the size limits lifted, `raise 1`) the emitted C is tens of MB (25 MB on z_cls; 22 to 119 MB on the
   `+` edges) and gcc needs about 10 minutes and 3.4 GB per cell, so they are
   compile-only; an unnamed `compile:norun` is a table error and every run prints the count per name.
@@ -5828,8 +5828,9 @@ recorded per shard and stack-depth headroom is read per compiler.
   growth lane's addition, not part of the ruling, which names only the generated-code size limit; the
   `cnt`, `cnt_nest` and `calls` pairs likewise: count-limit edges 9,362/9,363 NFA states, 10/11 nested
   `{2,3}` (NFA states) and 14/15 chained calls (emitted-code cap)). No shipped-cap edge cell exists for the other NFA/VM
-  families: z_b, z_look, z_nlook, z_lookb and z_cilook crash (K148) between 8,000 and 16,000 units, before
-  the emit cap refuses; z_cls, cat_ncgrp and uni run away in memory (K150) near 8,000. PCREC_MAX_EMIT_BYTES
+  families: z_b, z_look, z_nlook, z_lookb, z_cilook and z_mid compile up to the NFA edge at the shipped caps too, but
+  one unit past it the emit cap refuses (a pair names one limit); `(?:a|b)`, `[ab]` and `(?:a|b)(?:c|d)` have
+  emit-cap pairs in the memory family (`lm_cat` 7743, `lm_cls` 7743, `lm_alt2` 5474; K150 fixed 2026-12-21). PCREC_MAX_EMIT_BYTES
   (the whole artifact) was not reached by any family tried: the code cap binds first.
 - **`+` pairs.** Nested `+` replicates its body per level, so PCREC_MAX_NFA_STATES or PCREC_MAX_VM_NODES
   refuses it near depth 12 to 16, not at the depth limit. `plus_edges.tsv` holds each of the 92 cells'
@@ -5881,11 +5882,13 @@ recorded per shard and stack-depth headroom is read per compiler.
   the `depth_families` depths, the cnt01/lazy/opt quantifiers (plan row [GROWTH-AXES]).
   Measured 2026-11-23 on the dev box: nested `+` is ~x2 per level after K159; the possessive/star depth nests are about
   x12-15 per doubling (group.poss.last.lit 0.33 s at depth 64, 5.2 s at 128, 45 s at 250 under -j8); the character spines
-  (`lit`, `[ab]`, `(?:a|b)`, `\p{L}` classes) are quadratic from n=1000 to 4000, then drop at 8000.
+  (`lit`, `[ab]`, `(?:a|b)`, `\p{L}` classes) were quadratic from n=1000 to 4000, then dropped at 8000. Since the
+  K150 fix (2026-12-21) the landmark walk's part is linear; `spine/uni` still steps x3.1 to x3.3 from 4000 to 8000
+  (a REPORT line in each of three runs), and that step is another pass's (K162).
 - **Tiers.** The default tier is every cell but the OCCASIONAL ones, the cells MEASURED costly by nature
   (`OCCASIONAL_COSTLY` in run_growth.py; owner ruling growth-time-bound (3): "edge cells that stay costly by nature after the fix").
-  The tier is EMPTY today: the 107 named compile-only cells (`limit-cell-matcher-cost`) measured at most 25 s CPU after K159, so
-  they run in the default tier (r89 R89-11; dropping them lost the K148 ratchet and the edge pairs' limit halves). Only the default
+  The tier is EMPTY today: the 108 named compile-only cells (`limit-cell-matcher-cost`) measured at most 25 s CPU after K159, so
+  they run in the default tier (r89 R89-11; dropping them lost the edge pairs' limit halves). Only the default
   tier is sharded to the cloud. `GROWTH_TIER=occasional bash tests/growth/run_growth.sh` (or `run_growth.py --tier occasional`) would run
   the tier with CPU 3600 s / wall 14400 s, CLI stage only. `tests/growth/gate_check.sh` runs a stubbed copy of run_growth.sh over the
   stage gates (unset, 1/1, K<N, N/N shard): the doubling report runs unsharded and on the LAST shard only.

@@ -4375,7 +4375,7 @@ typedef struct {
     /* [LANDWALK] THE LANDMARK MACHINE ML (docs/dev/lanes/p1build_report.md,
      * design rev 3): the reverse machine of the CONCAT-PREFIX CUT P·L of the
      * pattern's top-level concatenation at the walk's chosen landmark L,
-     * built (`lmnfa`, reused for the candidates' prefix NFAs while the
+     * built (`lmnfa`, reused for the prefix elements' NFAs while the
      * admission runs) by the driver where every PRE row of `lmwalk_conj[]`
      * holds, after the forward, reverse and anchored machines are final.
      * OPTIONAL: an overflow is the `machine` row's decline (`lm_built`

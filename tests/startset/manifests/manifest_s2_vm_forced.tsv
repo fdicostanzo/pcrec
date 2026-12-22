@@ -5509,3 +5509,5 @@ tests/litscan/spanarms.rxt:962	--features all	5c772a283f3d61295c77
 tests/litscan/spanarms.rxt:970	--features all --engine=vm	5c772a283f3d61295c77
 tests/litscan/spanarms.rxt:992	--features all	78283f3d61627c616329612e
 tests/litscan/spanarms.rxt:999	--features all --engine=vm	78283f3d61627c616329612e
+# pinregen r269 COMPLEX-1 (2026-12-21): +1 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/base/bounded_repeats.rxt:137		7a283f3a283f3a283f3a283f3a617b36353533357d297b36353533357d297b36353533357d297b36353533357d297b307d717178
