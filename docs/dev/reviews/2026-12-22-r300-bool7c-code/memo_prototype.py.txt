@@ -1,0 +1,59 @@
+import subprocess
+R='/var/tmp/pcrec-pcrec/scratch/crit-bool7c'
+s=open(R+'/trees/open/src/ir/dfa.c').read()
+E=[]
+def e(b,a):
+    assert s.count(b)==1,(s.count(b),b); E.extend(['--edit','src/ir/dfa.c',b.replace('\\','\\\\').replace('\n','\\n'),a.replace('\\','\\\\').replace('\n','\\n')])
+tail='''    int own = below;
+    for (; own < nobl && o[2 * own] < c + k; own++) n = obl_insert(tmp, n, o[2 * own], o[2 * own + 1]);
+    memcpy(tmp + 2 * n, o + 2 * own, (size_t)(nobl - own) * 2 * sizeof(int));
+    n += nobl - own;'''
+old='    for (int i = below; i < nobl; i++) n = obl_insert(tmp, n, o[2 * i], o[2 * i + 1]);'
+import sys
+if sys.argv[1]=='tail': e(old,tail)
+else:
+    e(old,tail)
+    e('    IdTab          gchk;       /* the `gchk` tuple table (SPARSE, below) */','    IdTab          gchk;       /* the `gchk` tuple table (SPARSE, below) */\n    IdTab edits; int *eres; int erescap;')
+    e('static int pay_resolve(Prod *pr, int pid, unsigned b, bool end, int ages)\n{','''static int pay_resolve0(Prod *pr, int pid, unsigned b, bool end, int ages);
+static int edit_find(Prod *pr, int pid, int op, int arg, bool *isnew)
+{
+    if (pr->edits.tabcap == 0) { int z[3] = { -1, -1, -1 }; idtab_open(&pr->edits, pr->cx, pr->d, false, 0, z, 3); }
+    int v[3] = { pid, op, arg }, was = pr->edits.n, id = idtab_intern(&pr->edits, v, 3);
+    *isnew = pr->edits.n > was;
+    if (id >= pr->erescap) {
+        int nc = pr->erescap ? pr->erescap * 2 : 256;
+        pr->eres = arena_regrow(&pr->cx->arena, pr->eres, (size_t)pr->erescap * sizeof(int), (size_t)nc * sizeof(int));
+        pr->erescap = nc;
+    }
+    return id;
+}
+static int pay_resolve(Prod *pr, int pid, unsigned b, bool end, int ages)
+{
+    if (pay_nobl(pr, pid) < 8) return pay_resolve0(pr, pid, b, end, ages);
+    bool nw; int e = edit_find(pr, pid, end ? 1 : 2 + ages, (int)b, &nw);
+    if (nw) { int r = pay_resolve0(pr, pid, b, end, ages); pr->eres[e] = r; }
+    return pr->eres[e];
+}
+static int pay_resolve0(Prod *pr, int pid, unsigned b, bool end, int ages)
+{''')
+    e('static int pay_add(Prod *pr, int pid, int c, int k, bool end)\n{','''static int pay_add0(Prod *pr, int pid, int c, int k, bool end);
+static int pay_add(Prod *pr, int pid, int c, int k, bool end)
+{
+    if (pay_nobl(pr, pid) + k < 8) return pay_add0(pr, pid, c, k, end);
+    bool nw; int e = edit_find(pr, pid, end ? 5 : 4, c, &nw);
+    if (nw) { int r = pay_add0(pr, pid, c, k, end); pr->eres[e] = r; }
+    return pr->eres[e];
+}
+static int pay_add0(Prod *pr, int pid, int c, int k, bool end)
+{''')
+    e('static int pay_test(Prod *pr, int pid, int c, int k)\n{','''static int pay_test0(Prod *pr, int pid, int c, int k);
+static int pay_test(Prod *pr, int pid, int c, int k)
+{
+    if (pay_nobl(pr, pid) + k < 8) return pay_test0(pr, pid, c, k);
+    bool nw; int e = edit_find(pr, pid, 6, c, &nw);
+    if (nw) { int r = pay_test0(pr, pid, c, k); pr->eres[e] = r; }
+    return pr->eres[e];
+}
+static int pay_test0(Prod *pr, int pid, int c, int k)
+{''')
+r=subprocess.run([R+'/kit/slot','python3',R+'/kit/mkplant.py',sys.argv[2],*E,'--from',sys.argv[3]],capture_output=True,text=True); print(r.stdout,r.stderr)

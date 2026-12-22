@@ -15,7 +15,7 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 
 ## Jobs the coordinator runs itself at setup
 
-- **SC-10** Any sweep that waits on `scripts/boxlock` is the coordinator's, launched at setup: a critic's turn ends first and the sweep dies with it. A SUBJECT-vs-BASE movers sweep of about a minute stays unlocked. `scripts/emit_sweep.py` re-execs under the box lock by itself: for a short sweep set `PCREC_BOXLOCK=0` and a small `--jobs`. Run it in the BACKGROUND, self-check included: a sweep without it is no evidence.
+- **SC-10** Any sweep that waits on `scripts/boxlock` is the coordinator's, launched at setup: a critic's turn ends first and the sweep dies with it. A SUBJECT-vs-BASE movers sweep of about a minute stays unlocked. `scripts/emit_sweep.py` re-execs under the box lock by itself: for a short sweep set `PCREC_BOXLOCK=0` and a small `--jobs`. Run it in the BACKGROUND, self-check included: a sweep without it is no evidence. A sweep of a SECOND or later tree of one round may pass `--no-self-check`; the first may not.
 - **SC-11** A subject that REPLACES an algorithm under an identity claim: build a DUAL tree (old beside new, abort on disagreement) and run the corpus through it.
 - **SC-12** An INPUT-SWAP refactor (a walk now reads a shared rule where it decided inline, test-lever overrides kept): run the dual tree under EVERY test-lever arm, sweep an override-removed plant per arm, and give any arm with 0 corpus movers a hand witness that adds a second reader of the overridden value.
 - **SC-13** A DEFAULT-FLIP whose design says "the deny restores the old bytes": run the DUAL identity sweep (SUBJECT default vs BASE lever, SUBJECT deny vs BASE default, every encoding). The check-adequacy brief then asks CHECK-15.
