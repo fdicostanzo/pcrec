@@ -6777,6 +6777,13 @@ static void vm_counter_rep(Vm *v, int entry, const Ast *a, int next,
     }
     if (nopt == 0) {
         vm_lbl(v, cur, "counter: exact count complete");
+        /* K214: the mark is read on EVERY exit of this function: here, at the
+         * unbounded tail's exit above (K29), and in both optional phases
+         * below. An exact count has no optional iteration whose cut would
+         * discard the mandatory bodies' frames, so it cuts for itself. */
+        if (cuts)
+            vm_cut(v, mark, "cut: the loop is complete and owns no live "
+                            "choice point");
         vm_goto(v, next);
         return;
     }
