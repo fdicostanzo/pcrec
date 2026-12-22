@@ -106,6 +106,12 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K212 — OPEN (found by review r297, F10, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: several hundred different large classes
+
+REPRO: 500 alternatives of the form `[\p{L}<c>]`, `--features all -e utf8 --engine=vm`, size limits lifted: 18.3 s; 1,000 take 48 s, over half of it in `pcrec_clskit_partition` by the critic's profile. The same before and after lane eqclass.
+
+CLASS: K198's (work no limit sees); the default size limits stop most such patterns, but only after the work. FIX SHAPE: not looked at.
+
 ## K210 — OPEN (found by review r294, F15, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: a chain of n subroutine calls costs n squared in the first-set fold
 
 REPRO: `(?(DEFINE)(b(?2))(b(?3))...(zz|y))(?1)` with n groups: 0.28 / 1.14 / 4.62 s at n = 1,000 / 2,000 / 4,000 on main 522dc893d, 95 s at 16,000. Memory stays linear; no limit stops it earlier.
