@@ -139,8 +139,8 @@ static void kn_liveness(Ctx *cx, KnWalk *w)
 static bool kn_live(const KnWalk *w, KnVs v) { return v.s >= 0 && w->live[v.s]; }
 
 /* The per-state first virtual index, the per-class byte sets and the walk's
- * row arrays: a chain head of span m stands for m virtual states (s, 0..m-1), any other state
- * for one. */
+ * row arrays: a chain head of span m stands for m virtual states
+ * (s, 0..m-1), any other state for one. */
 static void kn_rows_alloc(Ctx *cx, KnWalk *w)
 {
     const Dfa *d = w->d;
