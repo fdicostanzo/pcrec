@@ -9,6 +9,8 @@
 - `sweep.sh` — trace / short / count over every point. `analyze.py` — applies RULE.md to the outputs.
 - `caps.py` — which default limit binds first (emitted size, states, cells) on word lists and `[ab]*a[ab]{n}`.
 - `time.sh`, `job.sh`, `time_rows.expected` — the wall-time run and its box-queue job (queued by the manager).
-- `results/` — the committed outputs the report quotes; `smoke_ROUGH.txt` is one launch on a loaded box, not evidence.
+- `timed.py` — what `analyze.py` leaves out of the timed run: exact doublings, cold calls under rule 6, option scores, lockstep.
+- `lift.py`, `census_limits.py` — span_row.md's size census counted past 32,000 states, and re-scored under each candidate `&` limit.
+- `results/` — the committed outputs the report quotes: `time_all.tsv.gz` (the timed run, 9 launches, 2026-12-22), `analysis_timed.txt` (the verdict), `timed_extra.txt`, `census_lift.txt`, `census_limits.txt`; `analysis_predicted.txt` is the simulation, `smoke_ROUGH.txt` one launch on a loaded box, not evidence.
 
 Run: `gcc -O2 -o walk walk.c`; `machines.py build/pcrec M`; `sweep.sh trace ./walk M > trace.tsv`; `analyze.py M trace.tsv count.tsv`.
