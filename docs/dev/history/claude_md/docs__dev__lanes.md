@@ -4822,3 +4822,4 @@ never edited afterwards.
 - `landu4_report.md` — landing branch for [FLIP-LOSSES] unit 4: merge of lane/u4merge into main as e6b866f10, pins regenerated, cloud test + recidentity dispatched.
 - `k192fix_report.md` — K192: the kept gates (a re-entry's byte gate remembers its last hit); K101 confirmed fixed; K195 filed.
 - `k192fix2_report.md` — review r273's corrections to the K192 fix: held-byte loop dropped, S4769 out, S4770 and S4771 in, every gates.rxt block red under S4766.
+- `landstack_report.md` — landing stack: K192 (merge 01ced3599) then the early size refusals (merge fc26015de), pins regenerated, cloud runs landk192 and landearly dispatched.
