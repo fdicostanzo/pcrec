@@ -34,5 +34,7 @@ Dispatched after this report's commit, on the branch's final sha: `test` and `re
 ## STATE AT HANDOFF
 
 - Committed; the final sha is in the handback. Rulings file read: empty.
-- Owed to the manager: the three cloud verdicts.
+- The manager reads the three cloud verdicts.
+
+OWED: none
 - Scratch: /var/tmp/pcrec-pcrec/scratch/landrm/.
