@@ -164,6 +164,54 @@ pcrec_run "$PCREC" -p rx --features all --engine=vm --unroll=1 -o "$WORK/cr.c" -
     && ok "capacity floor: the same pattern compiles at an explicit --unroll=1, so only the floor refuses it" \
     || bad "capacity floor: the witness does not compile at --unroll=1 either, so the cell above tests nothing"
 
+# UNDER --size-cap=refuse (limits.md 8.4p3) a default attempt past the VM-node
+# limit is refused, though a byte limit would stop it first; one that is over on
+# bytes alone keeps the size term's choice (r294 F3).
+NEST41='((((((a|b){41}){41}){41}){41}){41}){41}'
+if pcrec_run "$PCREC" -p rx --features all --size-cap=refuse -o "$WORK/nr.c" --pattern "$NEST41" 2>"$WORK/nr.err"; then
+    bad "refuse, nodes: six nested {41} ship K=$(stamp UNROLL_K "$WORK/nr.c") under --size-cap=refuse, though the default factor passes the VM-node limit"
+elif grep -q 'too large (VM exceeds' "$WORK/nr.err"; then
+    ok "refuse, nodes: six nested {41} are refused for the VM-node limit under --size-cap=refuse"
+else
+    bad "refuse, nodes: six nested {41} are refused under --size-cap=refuse, but not for the VM-node limit: $(head -c 200 "$WORK/nr.err")"
+fi
+stop_k "refuse, nodes: without the switch the same pattern ships" 1 "$NEST41"
+pcrec_run "$PCREC" -p rx --features all --engine=vm --unroll=8 --max-emit-code-bytes=4000000000 --max-emit-bytes=4000000000 -o "$WORK/e8.c" --pattern "$EARLY_OK" 2>"$WORK/e8.err" \
+    && ok "refuse, bytes: the witness's K=8 program is within the VM-node limit" \
+    || bad "refuse, bytes: the witness's K=8 program does not compile with the byte limits lifted, so the next cell tests nothing: $(head -c 200 "$WORK/e8.err")"
+stop_k "refuse, bytes: the size term's choice stands under --size-cap=refuse" 1 "$EARLY_OK" --size-cap=refuse
+
+# CAPACITIES THAT STOP INSTEAD OF WRAPPING (r294 F1). The counts of these nests
+# multiply past 2^63; a wrapped product declared one frame, and the matcher
+# gave up on the shortest subjects. Spans: libpcre2 on the equivalent
+# `(?:a|bc)(?:x?(?:a|bc))*x?z`, since it refuses these counts itself.
+for w in '4096 6' '65535 4' '60000 5'; do
+    read -r n d <<< "$w"; p='(?:(?:a|bc)x?)'
+    for ((i = 1; i < d; i++)); do p="(?:$p{1,$n})"; done
+    p="$p{1,$n}z"; got=""
+    if pcrec_run "$PCREC" -p rx --features all --engine=vm --emit-main -o "$WORK/wrap.c" --pattern "$p" 2>"$WORK/wrap.err" \
+        && $CC -O0 -w -o "$WORK/wrap" "$WORK/wrap.c" 2>>"$WORK/wrap.err"; then
+        for s in abcz aaaxbcbcz aaaaaaaaaaaaaaaaaaaaaaaaz aab; do got="$got$("$TIMEOUT_BIN" 20 "$WORK/wrap" "$s");"; done
+    fi
+    [ "$got" = "match 0 4;match 0 9;match 0 25;nomatch;" ] && ok "capacities: $d nested {1,$n} match short subjects" \
+        || bad "capacities: $d nested {1,$n}: '$got' (frame_capacity $(sed -n 's/^ *\.frame_capacity = \([0-9]*\),$/\1/p' "$WORK/wrap.c")), expected four answers and no give-up: $(head -c 200 "$WORK/wrap.err")"
+done
+
+# THE ISLANDS OF A REPEATED BODY are weighed once a copy, their chains too (r294
+# F12). An artifact gives up its islands only where the chains would fit the
+# code limit instead; with the chains weighed once in all, this one gave them up
+# for chains that do not fit, and shipped at 1.7 times the size.
+ISLREP="(?:(?:$(python3 -I -c 'import random,string
+random.seed(12)
+print("|".join("".join(random.choice(string.ascii_lowercase) for _ in range(8)) for _ in range(150)))'))Z|y(q)){30}"
+if pcrec_run "$PCREC" -p rx --features all --engine=vm -o "$WORK/ir.c" --pattern "$ISLREP" 2>"$WORK/ir.err"; then
+    n="$(sed -n 's/^#define RX_VM_ALT_ISLANDS \([0-9]*\)$/\1/p' "$WORK/ir.c")"
+    [ "${n:-0}" = 1 ] && ok "islands: a repeated body's chains are weighed once a copy, so its island is kept" \
+        || bad "islands: a repeated body stamps ${n:-0} islands, expected 1 ($(wc -c < "$WORK/ir.c") bytes): its copies were not all weighed"
+else
+    bad "islands: the repeated body does not compile: $(head -c 200 "$WORK/ir.err")"
+fi
+
 # A DROP ROW AFTER AN EARLY STOP (r274 F1, F6). Every row also restarts the
 # ladder, so a row that is not asked after a stop loses the K that fits only
 # without its bytes. The witness's code limit lies between the K=1 sizes with
@@ -178,7 +226,7 @@ k1_code() {   # k1_code COMPILER PATTERN [flags]: the code size at K=1, read fro
 early_row() {
     local l="$1" b="$2" p="$3" note="$4" cap="$5"
     pcrec_run "$b" -p rx --features all --engine=vm --unroll=8 --max-emit-code-bytes="$cap" -o "$WORK/er8.c" --pattern "$p" 2>"$WORK/er8.err"
-    grep -q 'too large: at least ' "$WORK/er8.err" \
+    grep -qE 'too large(: at least | \(VM exceeds)' "$WORK/er8.err" \
         || { bad "$l: the K=8 attempt is not stopped early at the limit $cap, so the cell tests nothing: $(head -c 160 "$WORK/er8.err")"; return; }
     if ! pcrec_run "$b" -p rx --features all --engine=vm --max-emit-code-bytes="$cap" -o "$WORK/er.c" --pattern "$p" 2>"$WORK/er.err"; then
         bad "$l: REFUSED at --max-emit-code-bytes=$cap, where K=1 fits once the row fires: $(grep -m1 'too large' "$WORK/er.err" | cut -c1-120)"
@@ -198,6 +246,10 @@ handoff_row() {   # handoff_row LABEL COMPILER-VARIABLE PATTERN
     fi
 }
 handoff_row "early stop, handoff row" PCREC "((((((a|b){17}){17}){17}){17}){17})$(printf '(?:a|bc)d%.0s' $(seq 600))needle"
+# ...and after a stop at the NODE limit, when a smaller K got past it and failed
+# on bytes: the row still helps there, and only there (r294 F2, F10;
+# run_fallback_table.sh `seq-nodes` is the other half).
+handoff_row "node stop, handoff row" PCREC "(((((((((a|b){17}){17}){17}){17}){17}){17}){17}){17})$(printf '(?:a|bc)d%.0s' $(seq 600))needle"
 
 # r274 F2: the analysis note belongs to the compile, not to each of its attempts
 NOTE2='(((((a|b){17}){17}){17}){17}){17}'

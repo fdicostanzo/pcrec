@@ -499,6 +499,16 @@ W_ISLSIZE='(?:bckwnzmr|bgkkxcjd|daqfpxov|euekpgvt|hvtzepji|jpcvyitf|jxyaooxu|lje
 fseq seq-isldrop  trlowsize ok 'drop-handoff@size > drop-islands@size'          "$W_ISLSIZE" --engine=vm
 fseq seq-islref   trlowsize refused 'refuse@size'                               "$W_ISLSIZE" --engine=vm --size-cap=refuse
 fseq seq-islnone  trlowsize ok '(none)'                                         "$W_ISLSIZE" --engine=vm --harness=no-alt-island
+# r294 F2: where EVERY factor is stopped at the VM-node limit, `drop-handoff`
+# changes nothing the limit counts, so it is not asked: it cost a whole ladder,
+# six more VM attempts (one per factor), up to 43 s on a 400 KB pattern. The
+# islands row does change the count, and restarts the ladder once.
+W_NODES="$(python3 -I -c 'b="(?:a|bc)defghijklmnopqrstuvwxyzabcdefghijkl"
+for _ in range(12): b="(?:%s|y)+" % b
+print("(?:a|ab){9}needle" + b)')"
+T5='size-term-trial@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > size-term-trial@size'
+fseq seq-nodes    trplain refused "$T5 > drop-islands@size > $T5 > refuse@size" "$W_NODES" --engine=vm \
+    --max-emit-code-bytes=4000000000 --max-emit-bytes=4000000000
 # [RUN-POS-SET] K139 at the SHIPPED caps, the rung's place (review r5 altcode
 # EMIT-2, lane altfix): `drop-islands` is the LAST VM rung before `refuse`,
 # since an island is worth ~140x on a wide alternation against the prefilter's

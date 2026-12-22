@@ -477,6 +477,9 @@ done <<< "$anchored"
 #     K151 adds one: VM_RESTORE_MIN_CODE (emit_vm.c) is the shortest length of one emitted
 #     line, a fact of the emitter that `vm_region` checks where it writes the
 #     line. The bound it feeds is the emitted-code limit's own row.
+#     r294 F1 adds one: VM_COST_MOST (emit_vm.c) is where the arithmetic of a
+#     capacity stops instead of wrapping; every capacity an artifact declares
+#     is clamped far below it, so no pattern is refused or changed by it.
 #   A NINTH KIND — A TERM OF A COST MODEL BETWEEN ANSWER-IDENTICAL FORMS:
 #     LMWALK_K_HIT_UNMEASURED (src/gen/lmwalk.c, [LANDWALK] stage 1): the
 #     constant cost the landmark walk's rarity row charges each landmark hit
@@ -663,6 +666,7 @@ PCREC_PART_ROLE_MAX
 PCREC_COMP_MAXPARTS
 COMP_LEVER_ATTEMPTS
 VM_RESTORE_MIN_CODE
+VM_COST_MOST
 LMWALK_K_HIT_UNMEASURED
 KS_MEAS_MAX
 PCREC_UCD_NS_BARE

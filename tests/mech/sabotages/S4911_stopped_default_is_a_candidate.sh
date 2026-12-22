@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # S4911 (lane ledgerbuild, 2026-12-22, K196) -- a stopped default attempt stands as a candidate of size zero.
 #
-# WHAT IT BREAKS. No smaller factor beats it, so a pattern that fits is refused.
+# WHAT IT BREAKS. Factors that cannot beat a size of zero are passed over, so the pattern ships at a larger K
+# than the smallest artifact needs.
 #
 # WHERE IT IS SEEN. tests/codegen/run_size_term.sh section 3c, "a stopped default is no candidate".
 SAB_ID="S4911-stopped-default-is-a-candidate"

@@ -3,7 +3,7 @@
 #
 # WHAT IT BREAKS. The slot layout is too small; the count check after emission refuses it.
 #
-# WHERE IT IS SEEN. any VM pattern with a replicated body that owns a slot.
+# WHERE IT IS SEEN. tests/vm, any replicated body that owns a slot: `(a+b){3}` is refused for the count.
 SAB_ID="S4908-repeat-counts-not-multiplied"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="vm"

@@ -384,6 +384,8 @@ P = {
  "n4": nest("(?:a|bc)d" * 300, 4, "(?:", "|0){17}"),
  "n5": nest("a|b", 12, "(?:", "){41}"),
  "n6": "(x(?2))(" + "(a)?" * 2200 + ")" + nest("(?1)", 5, "(?:", "){8}"),
+ "n7": "(?:" + "".join("(%s(?%d)?)" % (nest("(?>a|bc)", 7, "(?:", "){41}"), (j + 1) % 12 + 1)
+       for j in range(12)) + "){0}x(?1)",
 }
 for k, p in P.items(): open("%s/%s.pat" % (sys.argv[1], k), "w").write(p)
 PYEOF
@@ -404,13 +406,18 @@ case "$mrc:$mout" in
 esac
 
 # Slot counts that already prove the VM-node limit is passed refuse before the
-# program is begun: 4 MB, against over 2 GB when it is built up to the limit.
-nout="$( (ulimit -d $((STOP_CAP / 1024)); exec "$TIMEOUT_BIN" 30 "$PCREC" -p rx --features all --engine=vm --unroll=8 \
-    --max-emit-code-bytes=4000000000 --max-emit-bytes=4000000000 -o "$WORKDIR/n5.c" --pattern "$(cat "$WORKDIR/n5.pat")") 2>&1 )"
-case "$nout" in
-    *"VM exceeds"*) ok "twelve nested {41} at --unroll=8 are refused by the VM-node limit under a $STOP_CAP-byte data cap, with the byte limits lifted" ;;
-    *) bad "[K196] twelve nested {41} at --unroll=8 are not refused by the VM-node limit under a $STOP_CAP-byte data cap: $(printf %s "$nout" | head -c 200)" ;;
-esac
+# program is begun: 4 MB, against over 2 GB when it is built up to the limit. In
+# a ring of calls they also leave the save lists unbuilt (r294 F9): 9 MB, against
+# 1,330 when the lists are written for a refusal already certain.
+for m in "n5 twelve nested {41}" "n7 a ring of twelve calls, each over seven nested {41},"; do
+    read -r mpat mwhat <<< "$m"
+    nout="$( (ulimit -d $((STOP_CAP / 1024)); exec "$TIMEOUT_BIN" 30 "$PCREC" -p rx --features all --engine=vm --unroll=8 \
+        --max-emit-code-bytes=4000000000 --max-emit-bytes=4000000000 -o "$WORKDIR/$mpat.c" --pattern "$(cat "$WORKDIR/$mpat.pat")") 2>&1 )"
+    case "$nout" in
+        *"VM exceeds"*) ok "$mwhat at --unroll=8: refused by the VM-node limit under a $STOP_CAP-byte data cap, with the byte limits lifted" ;;
+        *) bad "[K196] $mwhat at --unroll=8: not refused by the VM-node limit under a $STOP_CAP-byte data cap: $(printf %s "$nout" | head -c 200)" ;;
+    esac
+done
 
 # ---- CONTROL --------------------------------------------------------------
 # The depth-250 pattern on a CONTROL_STACK thread, through growth_driver (the

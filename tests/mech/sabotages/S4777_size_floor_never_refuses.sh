@@ -12,4 +12,4 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='#ifndef PCREC_SIZE_FLOOR_CHECK   /* the check build completes'
-SAB_AFTER='#if 0   /* SABOTAGE S4777: no stop is armed. the check build completes'
+SAB_AFTER='#if 0   /* the check build completes'
