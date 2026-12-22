@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""cloud_red -- ONE line naming the failed cloud runs of an owner that nobody has dealt with (gestalt's cloud-red row).
+  scripts/cloud_red --owner O                 (gestalt calls it under `timeout`; writes nothing)
+  scripts/cloud_red --ack RUN_ID REASON..     (`scripts/gestalt --cloud-ack` is the spelling; appends to the ack file)
+Red = the LATEST run of a branch cloud/O/KIND/NAME is completed and not `success`/`skipped` (cancelled and timed out are
+red), unless: the branch is gone from origin (`cloudrun --prune` deletes finished branches, so a prune clears it too); or a
+LATER run of the same kind is named NAME with a re-run suffix (-b..-z, -2..-9, -rN); or the run id is in the ack file
+(<main tree>/worktrees/.mgr/cloud_ack.tsv, gitignored: `id<TAB>epoch<TAB>reason`).
+Line:  cloud-red: N failed cloud run(s), oldest Xh: KIND/NAME (RUNID), ..[, +M more]      [newest named first]
+Silent when there is none; `cloud-red: unavailable ..` when gh fails. The last line is always `cloud_red: DONE rc=0`
+(gestalt reads a missing one as unavailable). Only the newest LIMIT runs of the workflow are seen. If origin cannot be
+listed, no run is hidden as gone.
+Test hooks: CLOUD_RED_NOW (epoch), CLOUD_RED_ACK (ack file), CLOUD_RED_HEADS (a file holding `git ls-remote` output).
+"""
+import json, os, re, subprocess, sys, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NOW = float(os.environ.get("CLOUD_RED_NOW") or time.time())
+LIMIT, NAMED = 200, 3
+RERUN = re.compile(r"-(?:[b-z]|[2-9]|r\d+)$")
+
+def run(argv, seconds):
+    try:
+        r = subprocess.run(argv, capture_output=True, text=True, timeout=seconds, cwd=ROOT)
+        return r.stdout if r.returncode == 0 else None
+    except Exception:
+        return None
+
+def ack_path():
+    if os.environ.get("CLOUD_RED_ACK"):
+        return os.environ["CLOUD_RED_ACK"]
+    common = run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], 5)
+    main = os.path.dirname(common.strip()) if common else ROOT
+    return os.path.join(main, "worktrees/.mgr/cloud_ack.tsv")
+
+def acked():
+    try:
+        with open(ack_path()) as f:
+            return {ln.split("\t")[0] for ln in f if ln.strip()}
+    except FileNotFoundError:
+        return set()
+
+def stem(name):
+    """The lane name of a run: without a `.rows.IDS` tail and without a re-run suffix."""
+    return RERUN.sub("", name.split(".rows.")[0])
+
+def rerun_of(later, failed):
+    """Is run `later` named as a re-run of run `failed`?"""
+    a, b = later.split(".rows.")[0], failed.split(".rows.")[0]
+    return a != b and RERUN.search(a) is not None and stem(a) == stem(b)
+
+def age(s):
+    return "%dm" % (s // 60) if s < 7200 else ("%dh" % (s // 3600) if s < 172800 else "%dd" % (s // 86400))
+
+def unhandled(owner):
+    """[(created-epoch, kind, name, run id)] or None when gh cannot say."""
+    out = run(["gh", "run", "list", "--workflow", "cloud-test.yml", "--limit", str(LIMIT), "--json",
+               "databaseId,headBranch,conclusion,status,createdAt"], 15)
+    try:
+        rows = json.loads(out)
+        runs = []
+        for r in rows:
+            f = r["headBranch"].split("/")
+            if len(f) == 4 and f[0] == "cloud" and f[1] == owner:
+                t = time.strptime(r["createdAt"], "%Y-%m-%dT%H:%M:%SZ")
+                runs.append((__import__("calendar").timegm(t), f[2], f[3], str(r["databaseId"]),
+                             r["status"], r["conclusion"], r["headBranch"]))
+    except Exception:
+        return None
+    runs.sort()
+    latest = {x[6]: x for x in runs}
+    done = acked()
+    red = [x for x in latest.values()
+           if x[4] == "completed" and x[5] not in ("success", "skipped") and x[3] not in done
+           and not any(y[1] == x[1] and y[0] > x[0] and rerun_of(y[2], x[2]) for y in runs)]
+    if red:   # ask origin only when there is something to hide
+        if os.environ.get("CLOUD_RED_HEADS"):
+            with open(os.environ["CLOUD_RED_HEADS"]) as f:
+                heads = f.read()
+        else:
+            heads = run(["git", "ls-remote", "--heads", "origin", "refs/heads/cloud/*"], 10)
+        if heads is not None:
+            there = {ln.split("\trefs/heads/")[1] for ln in heads.splitlines() if "\trefs/heads/" in ln}
+            red = [x for x in red if x[6] in there]
+    return sorted(((x[0], x[1], x[2], x[3]) for x in red), reverse=True)   # newest first: a new failure is named
+
+def main(argv):
+    if len(argv) >= 1 and argv[0] == "--ack":
+        rid = argv[1] if len(argv) > 1 else ""
+        reason = " ".join(" ".join(argv[2:]).split())
+        if not re.fullmatch(r"[0-9]+", rid) or not reason:
+            print("cloud_red: usage: --ack RUN_ID REASON (a numeric run id and a non-empty reason)", file=sys.stderr)
+            return 64
+        p = ack_path()
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "a") as f:
+            f.write("%s\t%d\t%s\n" % (rid, int(NOW), reason))
+        print("cloud_red: acknowledged run %s" % rid)
+        return 0
+    if len(argv) != 2 or argv[0] != "--owner":
+        print("cloud_red: usage: --owner O | --ack RUN_ID REASON", file=sys.stderr)
+        return 64
+    red = unhandled(argv[1])
+    if red is None:
+        print("cloud-red: unavailable (gh run list failed)")
+    elif red:
+        names = ", ".join("%s/%s (%s)" % (k, n.split(".rows.")[0], i) for _, k, n, i in red[:NAMED])
+        more = ", +%d more" % (len(red) - NAMED) if len(red) > NAMED else ""
+        print("cloud-red: %d failed cloud run(s), oldest %s: %s%s" % (len(red), age(int(NOW - red[-1][0])), names, more))
+    print("cloud_red: DONE rc=0")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
