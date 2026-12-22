@@ -608,9 +608,10 @@ DIFFER_PINS = {
     ("utf8", "--memfn=no-pres-set-lead", "c-vm"): (3, 0, b"(?i:select)\\d+x"),    # SAR1/R1 re-pin (was 8, b"a{3}(?i:cat)"): R1 takes 5 patterns; flr_report.md
     # [KEEP] row PL (R-58; tuning.md 2.59), the needed byte nothing implies: the
     # movers of the row, MEASURED by lane keepbyte 2026-12-22 (6,262 patterns).
-    # c-vm an exact 0: every span there is REQUIRED (P0 decides first).
-    ("byte", "--memfn=no-lone-byte", "c-default"): (29, 0, b"foo\\d*,"),
-    ("utf8", "--memfn=no-lone-byte", "c-default"): (51, 0, b"foo\\d*,"),
+    # c-vm an exact 0: every span there is REQUIRED (P0 decides first). The
+    # witness is a corpus pattern in both lists of movers (`foo\\d*,` is none).
+    ("byte", "--memfn=no-lone-byte", "c-default"): (29, 0, b"(?:alpha|alps|alp)x"),
+    ("utf8", "--memfn=no-lone-byte", "c-default"): (51, 0, b"(?:alpha|alps|alp)x"),
     ("byte", "--memfn=no-lone-byte", "c-vm"): (0, 0, None),
     ("utf8", "--memfn=no-lone-byte", "c-vm"): (0, 0, None),
     ("byte", "--memfn=no-fd-pres-g1", "c-default"): (859, 859, b"a+"),    # S3 re-pin (was 1271/1271, b"ab"); U3 flip re-pin 2026-12-15 (was 944/944): 278 movers, deny restores 278/278 (u3fdp_report.md)

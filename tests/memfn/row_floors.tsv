@@ -88,6 +88,11 @@
 # sp1e: window.c's Table D row, which printed no REACH line, moved to `fd`;
 # tests/memfn/row_map.tsv) is PLACEHOLDER in both columns until the next N2
 # census and a G2 rows run measure it (no number invented).
+# PL (R-58, KEEP, 2026-12-22) is PLACEHOLDER in both columns. Its pcrec floor is
+# filled from the full N2 census above, floor(0.9 x chosen), run on a tree that has
+# the row. The same census re-reads P3 and P4, whose floors date from before PL,
+# which now decides picks that were theirs (review r293 C11). Its g2 floor waits
+# with P0's to P9's.
 #
 # The landmark-context table's rows (table `pc`, R-55 LC-1b, lane lc1b): reach
 # `pending-site:[FLIP-LOSSES]-unit-4` (rows.tsv), so pcrec_floor `-` (pcrec states
