@@ -10604,3 +10604,11 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **The question he answered.** "Shall I start building `A & B` and `A & ~B`, all five steps in order, once the wide-alternation fix lands?" Put to him with the counts: 23 of 38 example programs work, 15 are refused; too big to build are 3 of 20 programs with three filters and 8 of 13 with more.
 - **RULING.** Build go for U7a to U7e of docs/design/checkers/span_row.md, in that order, each with its code round before landing. The package is optional and off by default, and with it off today's patterns keep their C exactly (goal 2).
 - **Start.** U7a after lane subsetwide's fix lands (both change the DFA builder).
+
+## D223 — `three-tables`: of the tables with doubtful text, only Persian is built in (Frank, 2026-12-22, session 163)
+
+- **His words.** > three-tables: include only Persian.
+- **The question he answered.** "Shall I include the Persian table, and leave Spanish, German and Burmese out for now?" Asked with each table's gain over the coming general table (Persian about half the work, Burmese about 40%, Spanish 83%) and what is doubtful in its text.
+- **RULING.** `persian` is built in. `spanish`, `german` and `burmese` are not, for now; their counts stay on file.
+- **Reading, the manager's.** It settles the four he was asked about. The other tables that lane langtext2 found ready (`korean`, `russian`, `greek`, `tamil`, `thai`, `czech`) stand as before.
+- **When.** After TABLE, the general `-e utf8` table, which every language table is judged against.

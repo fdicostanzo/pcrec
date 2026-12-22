@@ -550,7 +550,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   ruling: owner 2026-12-15 utf8-table-form: "fixed table 30%. Since its almost a config change, perhaps we get bench to run the utf with a variety of fixed utf freq tables. I'm curious if there are unintended changes" (the pattern rule is not built)
 - [UTF8-LANG-TABLES] STATE:started — built-in byte-rate tables per language or script, chosen by name (`--analysis`)
   filed: 2026-12-21 owner ("if someone is using chinese, they need a different freq table. i believe it is an item to create special tables like that"); no earlier row was found
-  status (2026-12-21): GO (D215: public-domain text only, committed, deterministic counting); lane langtext collects the text and measures the tables; Common Voice (CC0) is the main source, Tatoeba's CC0 part covers few languages
+  status (2026-12-22): lane langtext2 delivered at fd91b8a7f (r276 answered), no sentence text stored (D215 add. 3). Built in: korean, russian, greek, tamil, thai, czech, and persian (D223); spanish, german, burmese stay out for now. Lands after TABLE
   trigger: the [UTF8-RATE] default has landed (it sets what a language table must beat) and the owner's word
   refs: [UTF8-RATE]; [BENCH-WITHDATA]; docs/spec/findings.md §6; docs/design/findings/design.md
   Settle first: which languages; text sources with a license that allows counts (Unicode's own data gives characters, not how often they are used); held-out text per language to judge each table; the default stays general.
