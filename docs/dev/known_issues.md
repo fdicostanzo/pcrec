@@ -17,6 +17,12 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K205 — OPEN (found by review r292 cpset, F5, 2026-12-22; no plan row: a bug, D203) — the callout refusal's witness search scans a class's intervals pairwise
+
+REPRO (lane landfix, `pcrec -p rx --features all -e utf8`, instructions:u of the whole refusal): `(?:[S]|[T]x)(?C"x,once")c`, S and T of n single code points each, disjoint and interleaved: n = 2000 / 4000 / 8000: 46 M / 180 M / 712 M (x3.9 to x4.0 a doubling; `co_char_min` is 99% of the samples at 8000). S = T gives the same figures. Control, `(?:a|ab)(?C"x,once")[S]`: 1.4 M / 2.3 M / 4.2 M. Refusal path only; no artifact and no answer.
+
+CLASS: a sorted interval list scanned from its start per lookup, where the shared search exists (`cpset_first`, src/core/cpset.c). 2 sites, both src/opt/callout.c: `co_char_min` (quadratic, measured) and `co_char_has` (linear per lookup, not measured separately), 0 in memfn/src. **Fix shape (class level):** export the search and use it at both sites, with a work count on the refusal path so a test can see the cost; more than a few lines, so not taken with r292's fixes.
+
 ## K191 — FIXED (2026-12-21, branch lane/adm1221; found by lane flipref3x, 2026-12-18, r250 F6; seen twice) — TOOLING DEFECT: `regen_pins.py` d3 re-pin overwrote every `d3_floor.tsv` row's provenance, dropping hand-written notes
 
 REPRO (twice observed on main's pins; the mechanism read in the code, not re-run here): edit a `d3_floor.tsv` data row's last column to carry a note (the `[CHECKERS] U3 flip: 101 -> 89 ...` text on `byte/c-default`), then `scripts/boxlock run -- python3 -I scripts/regen_pins.py --only d3` after any corpus change that moves a count. The row comes back as `repin pinregen <describe> <date>` alone: the note is gone (first seen at the [CHECKERS] U3 flip's pin, again at unit 2d's, r250 F6; both needed a hand restore).
@@ -509,6 +515,7 @@ The Warshall closure and `cg_eligibility`'s rounds cost O(T^3): 5.7 s at T=2000 
 **Cause (r287 F6):** the union over a growing interval list, alone. The per-fold hash re-read first suspected beside it went with K198's fix and the growth is the same without it: `a|c|e|...` over 5,000 code points takes 177 G instructions before and after, x7.9 per doubling. When this is fixed, keep a branch's adjacency head on its sequence, so that a round does not compute it again (r287 F8d).
 **Owner ruling that applies:** growth-time-bound ("fix first" for superlinear compile steps); the fix waits for the owner's go. [GROWTH-SWEEP] gains a char-list alternation cell.
 **Second door (r283 F10, 2026-12-22):** the head of an alternation joining a growing class is uncharged and about cubic too (x7.8 per doubling in the owner alone, the critic's figure; whole compiles forced to the VM at 500 / 1,000 / 2,000 branches: 0.70 / 2.4 / 12.9 G instructions, the same before and after lane altbound). Named cause: `pcrec_cpset_add_set` scans from the start for each interval ([CPSET-ADD-QUAD]). A fix placed only in the fold misses it.
+**Addendum (lane cpset, 2026-12-22): the cause is one function, and it is fixed on lane/cpset, not landed yet.** Profiled: 98% in `pcrec_cpset_add` (2,000 letters), which compared the whole set from its start on every add; the hash re-read is not a visible share. With the search ([CPSET-ADD-QUAD]) the first door costs 0.40 / 0.78 / 1.56 G instructions at N = 2000 / 4000 / 8000 (was 11.2 / 86.7 / 687 G), the second 1.3 / 2.7 / 11.0 G at 500 / 1,000 / 2,000 branches (was 1.6 / 5.3 / 53.4 G; the rest is the required-byte facts). The budget still does not count the unions. Each fold still copies the set: memory is quadratic, 104 MB at 4,000 letters (was 184 MB).
 
 ## K159 — FIXED (fix 1ffad2f2c on lane/k159fix, landed on main d912756d1 from lane/k159r81, 2026-11-22; found by the manager's growth sweep 2026-11-21, profiled by lane plusprof 2026-11-22; plan row [K159-PLUS-SUPERLINEAR]) — the width fact's frontier walk runs n+1 steps over an unbounded pattern: compile time is about quadratic in NFA states, so nested `+` compiles about x4.5 slower per level
 

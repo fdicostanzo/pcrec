@@ -3268,6 +3268,7 @@ static int compile_attempts(const char *pattern, const pcrec_options *opt,
         pcrec_callout_sites(&cx, root);
 
         root = pcrec_altcls(&cx, root);
+        pcrec_cpset_work(&cx);   /* the sets built so far in this compile */
 
         /* [M6.4.2] THE FREE DISCHARGE: delete every `A_ATOMIC` whose cut
          * possessify's §2.2 verdict proves is a no-op (src/opt/atomic.c). It is a

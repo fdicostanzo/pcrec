@@ -227,3 +227,25 @@ encoding utf8
 features unicode-props
 flags i
 m "a" 0 1
+
+# THE FOLD WALKS EVERY RANGE OF A CLASS (sabotage S4886): no block above holds
+# a caseless class of two or more separate ranges.
+# Three separate letters, one of them above ASCII: each one folds.
+# pcre2-only
+pattern [aàx]+
+encoding utf8
+flags i
+m "A\xc3\x80Xx" 0 5
+m "\xc3\xa0" 0 2
+m "X" 0 1
+n "b"
+
+# The same over ranges, with a partner outside the class (U+212A), negated.
+# pcre2-only
+pattern [^c-eω-ώk]
+encoding utf8
+flags i
+n "D"
+n "\xce\x8f"
+n "\xe2\x84\xaa"
+m "z" 0 1
