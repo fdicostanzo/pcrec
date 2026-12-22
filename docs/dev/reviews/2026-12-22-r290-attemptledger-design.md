@@ -37,3 +37,4 @@ BUILD GO for K196 on this design: a memory bug, first in the order the owner set
 - **F6:** a saturated count refuses directly, splice slots included, with a sabotage row.
 - **`accept-rescued`: YES** (F7 read first). Such a pattern compiles today with `--unroll=1`, and its near neighbours are accepted today; a matcher that runs out of frames says so by its error code, and no span was wrong. The spec says that acceptance does not promise a match within the default limits.
 - **`quoted-bound`: YES:** two WHY stamps may say "at least N"; spec hunk in the same change. Is it an abi event? D207: only if it changes interface or scaffolding; the lane reads D94 and says which, before the build.
+- **`quoted-bound`, REPLACED 10:45:** the lane read D207 and match_api.md section 6: a new form of a WHY stamp is an abi event. The stamps keep `N > CAP` with no abi event; the spec says when N is a lower bound and when it counts nodes; "at least" and the unit wait for [IFACE-PUSH].
