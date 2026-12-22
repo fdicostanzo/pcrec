@@ -5429,16 +5429,6 @@ static inline PcrecDenies pcrec_cx_denies(const Ctx *cx)
 }
 /* FLAG-ACCESS-END */
 
-/* Does this attempt carry a FORWARD SCAN: is the DFA the engine, or does the
- * VM get a prefilter? The one spelling of the driver's build condition for
- * the forward machine (`Job.dfa`), so where it is true the machine is built
- * and where it is false it never will be. Meaningful once `Job.fit` is
- * written. */
-static inline bool pcrec_job_has_forward_scan(const Job *j)
-{
-    return j->fit.chosen == ENGM_DFA || j->fit.prefilter;
-}
-
 /* [CHECKERS] U2e-2 R3: the compile's harness levers (NULL on every shipped
  * compile: `PcrecEmitIn.harness` is the harness entry's alone). */
 static inline const PcrecHarnessOptions *pcrec_harness_of(const Ctx *cx)
@@ -5795,6 +5785,16 @@ enum {
     ENGM_DFA = 1u << 0,   /* the shipped DFA engines (ENG_UNANCH, ENG_ATTEMPT) */
     ENGM_VM  = 1u << 1    /* the backtracking VM (M4, not built) */
 };
+
+/* Does this attempt carry a FORWARD SCAN: is the DFA the engine, or does the
+ * VM get a prefilter? The one spelling of the driver's build condition for
+ * the forward machine (`Job.dfa`), so where it is true the machine is built
+ * and where it is false it never will be. Meaningful once `Job.fit` is
+ * written. */
+static inline bool pcrec_job_has_forward_scan(const Job *j)
+{
+    return j->fit.chosen == ENGM_DFA || j->fit.prefilter;
+}
 
 typedef enum {
     RS_BASE,      /* implemented today, by the base grammar */
