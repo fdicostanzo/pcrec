@@ -35,7 +35,7 @@ Nothing was found wrong at TREE, so no finding was left out.
 
 - Two counts rest on r271, not on this pass: the re-entering split of the 11 patterns (8 / 4 / 8) and the utf8 shape
   counts with the table (4, and 8 with the wide run). Re-running them is a corpus sweep.
-- A third test of the same fact sits at the hybrid prefilter's kept site in src/gen/emit_dfa.c (an internal error on
+- A third test of the same fact sits at the hybrid prefilter's kept site in `emit_unanchored` (src/gen/emit_dfa.c; an internal error on
   `pcrec_bound_negative(req_handoff_k(cx))`, the never-primed case). F4 does not name it and it is not in the note;
   the span unit's design should decide whether it folds too.
 - The span unit's list says the 3 sabotage rows in `pf_handoff_applies` are "checked against the moved predicate";
@@ -44,4 +44,6 @@ Nothing was found wrong at TREE, so no finding was left out.
 
 ## STATE AT HANDOFF
 
-Done. Last ruling applied: R-4. Committed on lane/looklocarch3, not pushed, not merged. Nothing owed, no run pending.
+Done. Last ruling applied: R-4. Committed on lane/looklocarch3, not pushed, not merged.
+
+OWED: none
