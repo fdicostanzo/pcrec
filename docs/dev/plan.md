@@ -1348,7 +1348,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/design/vlookbehind.md §5.6; tests/codegen/enc_entry_list.c
 - [LOOK-LOCATE] STATE:not-started — a positive lookaround's fixed part as a LOCATE window span at its signed offset
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)
-  status (2026-12-21): scheduled by the owner after [FLIP-LOSSES] unit 4, together with the [UTF8-RATE] table (D212 add. 5); architecture note in lane looklocarch; a reader of the lookaround item (docs/design/span_arms.md §5.3: the first member of D168's producer), not of U-G1
+  status (2026-12-21): after [FLIP-LOSSES] unit 4, with the [UTF8-RATE] table (D212 add. 5); architecture note ACCEPTED (docs/design/memfn/look_locate_arch.md); design in lane looklocdes, no build go; reads the lookaround item (docs/design/span_arms.md §5.3, D168's producer), not U-G1
   trigger: FIRED 2026-12-21: span_arms unit L3 has landed, and bench utf8 `asr-lb-fixed` (`(?<=é)x`) is a cell whose rarest bytes sit in a lookbehind
   refs: docs/design/span_arms.md §5.3, §10; docs/dev/reviews/2026-11-08-r1-spanarms.md; D168; D172; [REQ-LOOKAROUND]
   The item, placed at its negative offset, joins the one find-the-span choice set as a window span (Frank 2026-11-06: `(?<=\x00\x01)[a-z]+` locates on the lookbehind's bytes). The kit honours the span's verify flag (D172); no new kit mechanism.
