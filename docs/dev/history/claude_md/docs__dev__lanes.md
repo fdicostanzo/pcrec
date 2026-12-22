@@ -4827,3 +4827,4 @@ never edited afterwards.
 - `quadwalk_report.md` — [COVER-WALK-QUAD]/[KSET-QUAD]: the cover walk and the byte-width walk expand each state once; `pcrec_scc` shared.
 - `quadwalkfix_report.md` — review r282's fixes to the two compile walks and the landing (rows S4825, S4826; [WIDTH-PATH-BOUND] closed).
 - `bool7a_report.md` — [CHECKERS] U7a: the five answer-identical refactors before the exact-span row, and a check of every decline refusal text (S4924-S4926).
+- `bool7b_report.md` — [CHECKERS] U7b: the optional package `bool-ops`, the node `A_BOOL`, every non-size refusal of `A & B` / `A & ~B`; no program with an `&` compiles yet (S4927-S4929, S4941-S4954).
