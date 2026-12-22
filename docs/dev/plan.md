@@ -52,6 +52,16 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: src/core/limits.def PCREC_MAX_DFA_STATES_TABLE; src/gen/emit_dfa.c; [DFA-MIN-FAST]; [CHECKERS] (lookaround products meet the cap); vm-fallback-regex-text (owner confirm 2026-12-01); owner 2026-12-12 (opinion: "we might need >16k states for complex patterns"): predicate-generated patterns (E-JSONL k-fold &, docs/dev/pred/graph_form_findings.md §6) and [ENG-TDFA] tag splits are the likely trigger; he clarified: "Meaning 32bit state" (a 32-bit state number; manager's lean: per machine, 16-bit kept below the ceiling); owner: wide states "should be considered among different options. The multi machines in parallel is precisely the pre compiled secret weapons were optimized for" (i.e. the building block lockstep-or-lazy, docs/dev/pred/building_blocks.md, main's); lane fixcap R7 counts the predicate population against both ceilings
   NOTE (owner 2026-12-12, no action now): table cache layout. First pass over a table DFA misses on every new line; hits come only when later steps land near earlier ones (his framing: HP Dynamo/DynamoRIO, code laid out in executed order beat native). Manager's candidates (hand-reasoned, unmeasured): number states in TRACE order (structure: start state's likeliest exits first; or a training sample, gcc-PGO style) so a walk's rows share 64-byte lines (4 classes = 8-byte rows = 8 states per line); a hot/cold split of the state range (same permutation as the scan-edge sentinel renumbering); 8-bit cells under 256 states; default-plus-exceptions row compression. Matters only for large machines (capture census cells: median 16, p90 104, p99 1,803). First instrument when scheduled: distinct 64-byte lines touched per match from a state trace (deterministic, no timing window).
   OBSERVATIONS (owner 2026-12-12, "No solutions there. Just observations"): (1) a known byte subrange (e.g. all bytes < 128) could drop or high-bit-test the rest, shrinking table data; (2) premultiplied cells are arbitrary offsets, so rows can sit anywhere ("jump around like a mad man"). Manager's links (hand-reasoned): (1) the byte-class table already compresses columns, so the gain is fewer classes and, under UTF-8, far fewer multibyte states; the knowledge could come from a caller option or a cheap vector high-bit pre-scan dispatching to an ASCII-only twin machine; (2) offset freedom is what makes trace-order layout, hot/cold placement and identical-row sharing free of renumbering, apart from the sentinel range the scan-edge test needs.
+- [COVER-WALK-QUAD] STATE:started — cc_width/kn_walk in known.c quadratic on repeated .*a
+  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+  status (2026-12-22): BUILT on lane/quadwalk: rows that stay are expanded once, a class steps as one byte; whole compile x4.0-5.6 fewer instructions (`.*a` x2048 1.03 s -> 0.29 s, `a*b` x2048 0.52 -> 0.14, `[0-9]*[a-z]` x4000 1.94 -> 0.40); witness tests/resource 1f, S4821
+  next: the code review of lane/quadwalk, then landing; the row closes with it
+  refs: docs/dev/lanes/quadwalk_report.md; docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
+- [KSET-QUAD] STATE:started — kset.c's wdrain/wclose quadratic on counted word alternations
+  filed: 2026-12-01 manager, from lane minfast (found after the minimization prototype removed the larger cost)
+  status (2026-12-22): BUILT on lane/quadwalk: width = shortest and longest path, each state once; whole compile x4.3-4.4 fewer instructions (words k=2000 1.41 s -> 0.24 s; `(?:[^"]|\\"){1,4000}` 0.15 -> 0.03 s); witness tests/resource 1f, S3505
+  next: the code review of lane/quadwalk, then landing; the row closes with it
+  refs: docs/dev/lanes/quadwalk_report.md; docs/dev/lanes/minfast_report.md; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [DESIGN-DIRS] STATE:started — docs/design gets family subdirectories; a reference-rewriting move tool, pilot then batches
   filed: 2026-12-06 owner (design-dirs: "the directory is a bit too flat. We should at least start to put related docs into subdirectories."; design-map: "ok")
   status (2026-12-21): batch B1 complete: kit_notes + literal_scan moved too (8688d7872, decisions census --check in test-doc-lint); code-dir map code_map_2026-12-11.md
@@ -2669,11 +2679,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-01): measured, not designed: a x4096 1.4 s (n^1.5); (?<=a{16384})x 0.75 s (46 us/char); witness a x2048 0.56 s
   next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
   refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
-- [COVER-WALK-QUAD] STATE:not-started — cc_width/kn_walk in known.c quadratic on repeated .*a
-  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-  status (2026-12-01): measured, not designed: witnesses .*a x2048 2.1 s (p ~ 1.95), a*b x2048 1.4 s; r269 (2026-12-21): `[0-9]*[a-z]` x 1000/2000/4000 0.19/0.70/2.58 s, `kn_step` under `pcrec_cover`
-  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
-  refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [CLASS-UTF8-FLOOR] STATE:not-started — utf8 property classes cost a 0.2 s compile floor
   filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
   status (2026-12-01): measured, not designed: [^\p{L}]{2,3} 0.2 s; 53 corpus classes rows 0.17-0.24 s; \p{L}{n} n^1.3
@@ -2689,11 +2694,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-01): designed as min_fast.md B3; split off by r128's ruling: needs the dedupe of repeated sets ([^a]{0,31000} +26% without it) and the island fix
   next: B1+B2 landed 8abd4fb73, so startable: its own design check (dedupe of repeated sets; isl_na readers; a sweep that sees island machines)
   refs: docs/design/dfa_engine/min_fast.md (B3); docs/dev/reviews/2026-12-01-r128-minfast.md (COMPLEXITY-2, SOUNDNESS-1/-2, READINESS-5); [DFA-MIN-FAST] (closed parent, plan_completed.md)
-- [KSET-QUAD] STATE:not-started — kset.c's wdrain/wclose quadratic on counted word alternations
-  filed: 2026-12-01 manager, from lane minfast (found after the minimization prototype removed the larger cost)
-  status (2026-12-01): measured, not designed: (?:get|post|...){1,k} 7.25 s at k=2000; also non-merging (?:[^"]|\\")\{1,n\} (r128 COMPLEXITY-4)
-  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
-  refs: docs/dev/lanes/minfast_report.md; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [VLB-PERR-PIN] STATE:not-started — a `perr` block pins no refusal shape or offset (rxt_format.md §1.5¶6)
   filed: 2026-12-02 manager (review r146, spec gap 1 of lane vlbbuild's report; ruled PLAN)
   status (2026-12-02): filed; today only `vlb2_gen.py` (outside `make test`) checks the shape and offset the d27 refusal cells promise in their `# tag` lines; the 7 DISPUTED cells of r146 are what that hid
