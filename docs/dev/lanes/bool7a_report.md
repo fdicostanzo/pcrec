@@ -74,7 +74,12 @@ S3861 was not planted by hand; its suite is `anchoredmatch`, and it is in the qu
 
 Branch lane/bool7a, main not merged. Rulings file: empty at each read.
 
-OWED_BLOCK
+OWED, three independent queue jobs, each on its own snapshot of 4ade18669 (code and tests as delivered; only docs/dev/lanes/ changed after it):
+
+- `bool7a-b2026122212441656511.suites`: strict, core (with product_check), codegen, registry, cloud population, reject, lookaround.
+- `bool7a-b2026122212441656885.mech`: S4924 to S4926, S3789, S3861, S3897, S3995, S3996, S4414, S746, S3790, S3796, S3893, S3896, S4006,
+  S4436, S4437, S4480.
+- `bool7a-b2026122212441657240.test`: the whole `make test`.
 
 **For U7b, U7c and U7d:**
 
