@@ -46,3 +46,5 @@ built or run by `make`. Run the Python with `python3 -I` and
 - `results/` — `diff_all_len5.txt` (3,527 patterns, 28,237,887 cells, 0
   differences), `diff_plants.txt`, `twin_k16000.txt`, `twin_plants.txt`,
   `census.txt` (at `885eccff`), `b3cost.txt` (at `0e8849125`).
+
+**Probes that include `core/internal.h` (K170):** each such `.c` here and in b3meas/, b3rev/ is a record of a measurement at the revision that last changed it (`git log -1 -- FILE`); compiler internals have moved since and it does not build. The recorded figures stand for that revision; re-port to re-run.

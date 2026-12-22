@@ -66,3 +66,5 @@ written.
   compiler, which regenerated `tests/startset/manifests/` when the DFA-hat
   fixtures (`dfahat.rxt`, `reseed.rxt`, `hybrid.rxt`, `dfahat_paths.rxt`)
   joined the corpus. Own CLAUDE.md.
+
+**Probes that include `core/internal.h` (K170):** each such `.c` here and in edge/, rev2/ is a record of a measurement at the revision that last changed it (`git log -1 -- FILE`); compiler internals have moved since and it does not build. The recorded figures stand for that revision; re-port to re-run.
