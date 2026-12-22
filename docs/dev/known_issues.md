@@ -73,6 +73,12 @@ CLASS: a check that is only a filter is asked again with no memory of what it ha
 
 **Fix shape (class level):** the pre-scan is a filter, so skipping a call never moves an answer: bound the total it may read by the progress made (an accept already in hand stays valid as "a wider match may start here"; or stop asking after its re-runs have read more than the subject once, and go on attempt by attempt). Which one is a design choice to be measured on patterns where the re-run pays. With the fix: cells in the counted-loads growth check (tests/litscan/gate_growth.py). Until then `-fno-prefilter` avoids it.
 
+**TRIED AND CLOSED (2026-12-22, reviews r284 and r286, lanes k195fix, k195fix2, k195fix3; nothing landed).** The second shape above, "stop asking once the re-runs have read too much, then attempt the starts one by one", was built three times and missed the frozen cost line (no cell over x1.10 of today) each time. What any new design has to answer:
+- Attempts cannot be priced by the step and work counters. A repeat that stops short of its minimum reads forward and charges nothing (x23 on `x[^q]{30000,}z`), and exempting wide repeats one at a time misses an attempt that holds many small ones (sixteen `[^q]{60}x`, utf8: x1.83).
+- Leaving the pre-scan disturbs the `adaptive` rows' jump measurement, and a call that answered can then give up (r286 F1). Forbidding new step blocks cures that and makes `(?>a*?)b` x1.49 dearer at 2 KB.
+- Not tried: the first shape, keeping the accept already in hand as "a wider match may start here", which prices nothing.
+The code is on lane/k195fix2 (0832f402b; its own K195 entry says FIXED: never merge it). Report and trial: docs/dev/lanes/k195fix3_report.md.
+
 ## K194 — FIXED 2026-12-21 (lane earlyrefuse, merged fc26015de; marked by lane earlyrefuse2) (found by review r269 lmspine, GENFORM-1, 2026-12-21; no plan row: a bug, D203) — alternatives sharing ever longer prefixes cost gigabytes in `pcrec_altnf`, and the pattern is ACCEPTED
 
 REPRO (RUN, main): `ab|aab|aaab|...`, n alternatives. n = 50 / 100 / 200 peaks at 31 / 312 / 3,515 MB (x10 per doubling) on a pattern of 20 KB; rc 0.
@@ -82,6 +88,30 @@ MECHANISM (the critic's heap profile; the code read, the attribution not re-run)
 CLASS: scratch memory of a repeated pass taken from an arena that lives for the whole compile (coding guide: arena-backed builders). Sibling in the same file: K160 (time, not memory). Fix shape: one head map per compile that grows and is reused, or a scratch mark released after each pass; then grep the other passes under src/opt for a per-round `pcrec_arena_alloc(&cx->arena, ..)`. A growth-section cell with the fix.
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 192 MiB cap; sabotage S4793. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197.
+
+## K204 — OPEN (found by review r289, F6, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: a DFA build scans every open loop at each loop state
+
+REPRO: a 2,801-character pattern of nested nullable loops: 44 to 52 s of compile inside both element budgets on lane/subsetwide, more on main 3a55181cf (the generator is in docs/dev/reviews/2026-12-22-r289-subsetwide-code/complexity.md, COMPLEXITY-1).
+
+MECHANISM: `lctx_find` (src/ir/dfa.c) walks the whole chain of open loops for each loop state of a closure, and no budget counts that walk.
+
+CLASS: K198's and K200's (work a limit does not see). FIX SHAPE: the invariant written beside the call says a hit is always the top of the chain, so asking only the top is enough; tried in the review: 134.8 to 43.4 G instructions, the same bytes over the corpus in two encodings. After lane/subsetwide lands (same file).
+
+## K203 — OPEN (found by review r287, F5, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: comparing two large equal classes while merging alternatives is not charged to any limit
+
+REPRO: 32 branches of 120 `\p{L}` with a blocker between every two, beside a cascade of 3,000 (67 KB of pattern), `-e utf8`: 25.6 s of compile on main 080fdb9b5; 14.8 s in one merge call on lane/altboundfix with half its limit charged (docs/dev/reviews/2026-12-22-r287-altboundfix-code.md, F5).
+
+MECHANISM: the merge confirms that two branches are equal by walking their classes interval by interval, and that walk is counted as one read however many intervals it has.
+
+CLASS: K198's (work the limit does not see). FIX SHAPE: one node per equal class within a call, so equality is a pointer test; it refuses nothing, and it relies on nodes never being written in place (confirmed by r287's identity critic).
+
+## K202 — OPEN (found by review r286, FORM-2, 2026-12-22; no plan row: a bug, D203) — PERFORMANCE CLIFF: a line-anchored pattern whose body crosses lines reads the rest of the subject once per line, in one call
+
+REPRO: `(?m)^a[^q]*q$` on `a\n` * k + `qx`: the instructions of one search grow x3.99 and x4.00 a doubling, on main 5dda845f5 and on lane/k195fix2 alike (docs/dev/reviews/2026-12-22-r286-k195fix2-code/FORM.md).
+
+MECHANISM: every line start is an attempt, and each attempt reads `[^q]*` to the end of the subject before it fails; nothing carries that read to the next line.
+
+CLASS: K195's class (the same text read again with no memory of it), inside one call and with no pre-scan in the loop. K199 and K201 are its neighbours; neither covers this shape. FIX SHAPE: open.
 
 ## K201 — OPEN (found by review r284, GROWTH-5 and GROWTH-6, 2026-12-22; no plan row: a bug, D203) — PERFORMANCE CLIFF: a find-all loop repeats the pre-scan with no memory between calls, quadratic in the subject
 

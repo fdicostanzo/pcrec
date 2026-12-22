@@ -10612,3 +10612,11 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING.** `persian` is built in. `spanish`, `german` and `burmese` are not, for now; their counts stay on file.
 - **Reading, the manager's.** It settles the four he was asked about. The other tables that lane langtext2 found ready (`korean`, `russian`, `greek`, `tamil`, `thai`, `czech`) stand as before.
 - **When.** After TABLE, the general `-e utf8` table, which every language table is judged against.
+
+## D224 — `filter-positions`: the check before a jump keeps up to 8 positions, approximate ones included (Frank, 2026-12-22, session 163)
+
+- **His words.** > filter-positions: agree
+- **The question he answered.** "Shall I keep the check at up to 8 bytes, approximate ones included?" It is Q-8 of docs/design/memfn/landctx_design.md: does his N of D198 (a) ("if the span exceeds N positions, the hull is not needed") apply to the landmark context check?
+- **RULING.** No. The check reads every stated position up to `MF_MAX_BACK` (8), exact and hull alike. D198 (a) stands for choosing what to search for; this is a filter after a hit.
+- **What he was shown.** The check stops at the first position that fails; a skipped position lets through more false starts; 10 census entries reach past 8; no measurement points at a lower number.
+- **Revisit when:** a timing shows the check costing more than it saves.

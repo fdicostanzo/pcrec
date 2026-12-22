@@ -1228,4 +1228,4 @@ Design: docs/design/memfn/look_locate.md, "KEEP" (accepted by main, review r280)
 - one reply field, `pres_lone` in `mf_class`; `MF_CLASS_V` 11 to 12; the text at `mf_link` in memfn.h;
 - one deny row, `--memfn=no-lone-byte` (caller-facing, D195); denied, the C is today's exactly.
 
-No kit session is open: a main lane builds both sides in one commit with their pins, in the kit's rules (memfn/NOTES.md), once K195's fix has landed. If your session starts first, say so here and take the kit half. PAIR's request follows with its own unit.
+No kit session is open: a main lane builds both sides in one commit with their pins, in the kit's rules (memfn/NOTES.md): lane keepbyte, started 2026-12-22. PAIR's request follows with its own unit.
