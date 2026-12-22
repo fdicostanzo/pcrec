@@ -1363,6 +1363,17 @@ else
     fi
 fi
 
+# [facts-tie-min] [FACTS-POSMASS] the rarity a run is judged by is its RAREST
+# position's, the one a scan is placed on, not its commonest: `ze.th` holds two
+# required 2-byte runs, `ze` with the rarest byte of the four and the
+# commonest one, so the least-mass rule stamps `ze` and a most-mass rule `th`
+# (`abcd.efgh` above reads the same either way). Reach proof: S4892.
+mpc="$("$TIMEOUT_BIN" 120 "$PCREC" --features all -p rx -o - --pattern 'ze.th' 2>/dev/null | grep -E 'define RX_REQ_RUN ')"
+case "$mpc" in
+    *'"7a65'[@\"]*) ok "[facts-tie-min] ze.th stamps the run holding the rarest byte (ze)" ;;
+    *) bad "[facts-tie-min] ze.th stamps [$mpc], expected the run 7a65 (ze), whose z is the rarest byte" ;;
+esac
+
 # [facts-ahead] [RUN-POS-SET] stage 3 (DEFAULT since the S2 joint landing,
 # lane s2land) and stage 2a rule (1) (DEFAULT since lane r1on, abi 107, the
 # manager's ON ruling on the s2r1b census). The default walk is the stage-3
