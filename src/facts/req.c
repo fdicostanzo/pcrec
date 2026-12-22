@@ -425,36 +425,34 @@ static RbRun rn_pre(RbRun a, RbRun b)
     return o;
 }
 
-/* THE FIRST-MATCH ROW SCAN, shared by every `{row, arm}` restore table in this
- * file (`rn_choice_rows`, `rr_alt_rows`, `rb_rep_rows`, `rb_zero_rows`; reviews
- * 2026-11-15 r1 posts2 CONTRACT-1, r3 fixposts2 CONTRACT-1/3, r4 fixposts2c
- * RESPELL-2/3). A table holds no CATCH-ALL row: its catch-all is a separate
- * default, taken when the scan runs off the end, so it is reached by
- * construction and carries no arm to be wrong (an arm on a last catch-all row
- * would run the scan off the end; tables without an arm column keep their
- * always-true row). `RB_ROW_SCAN(i, w, TAB, TEST)` leaves in `i` the index of
- * the first row of `TAB` that the walk does not restore and for which `TEST`
- * (which reads the row as `TAB[i]`) holds, or the row count when none does.
- * `TEST` runs at most once per row, so a row that builds its answer (an
- * out-parameter, an arena set) is CAPTURED by the test, never called again. */
-#define RB_ROWS(tab) (sizeof (tab) / sizeof (tab)[0])
-#define RB_ROW_SCAN(i, w, tab, test)                                        \
-    do {                                                                    \
-        for ((i) = 0; (i) < RB_ROWS(tab); (i)++)                            \
-            if (!((tab)[i].arm & (w)->restored) && (test))                  \
-                break;                                                      \
-    } while (0)
+/* THE RESTORE TABLES of this file (`rn_choice_rows`, `rr_alt_rows`,
+ * `rb_rep_rows`, `rb_zero_rows`) are `{row, arm}` first-match tables walked by
+ * `PCREC_FIRST_ROW_OR_NONE` (core/internal.h; reviews 2026-11-15 r1 posts2
+ * CONTRACT-1, r3 fixposts2 CONTRACT-1/3, r4 fixposts2c RESPELL-2/3). None
+ * holds a CATCH-ALL row: its catch-all is a separate default, taken where the
+ * walk answers NULL, so it is reached by construction and carries no arm to
+ * be wrong. Each walk's test asks `rb_arm_on` FIRST, so the test of a row the
+ * walk restores never runs; and it runs at most once per row, so a row that
+ * builds its answer (an out-parameter, an arena set) is CAPTURED by the test,
+ * never called again. */
 
-/* THE ALL-ROWS SCAN, `RB_ROW_SCAN`'s sibling for a COMBINING table (span_arms
- * L1, §14.3 D-4, review r51 CONFORM-2: TOP): `BODY` runs, with the row as
- * `TAB[i]`, for EVERY row of `TAB` the walk does not restore and for which
- * `TEST` holds, in table order; no row stops the scan. (`!=`, not `<`: a
- * table may have no rows yet, TOP at L1, and `< 0` on a `size_t` is a
- * -Wtype-limits warning.) */
+/* Is a row whose restored-arm mask is `arm` in force on this walk (none of
+ * its arms is restored)? */
+static bool rb_arm_on(const RbWalk *w, unsigned arm)
+{
+    return !(arm & w->restored);
+}
+
+/* THE ALL-ROWS SCAN, the first-row walk's sibling for a COMBINING table
+ * (span_arms L1, §14.3 D-4, review r51 CONFORM-2: TOP): `RB_ROW_EACH(i, w,
+ * TAB, TEST, BODY)` runs `BODY`, with the row as `TAB[i]`, for EVERY row of
+ * `TAB` the walk does not restore and for which `TEST` holds, in table order;
+ * no row stops the scan. (`!=`, not `<`: a table may have no rows yet, TOP at
+ * L1, and `< 0` on a `size_t` is a -Wtype-limits warning.) */
 #define RB_ROW_EACH(i, w, tab, test, body)                                  \
     do {                                                                    \
-        for ((i) = 0; (i) != RB_ROWS(tab); (i)++)                           \
-            if (!((tab)[i].arm & (w)->restored) && (test)) { body; }        \
+        for ((i) = 0; (i) != PCREC_NROWS(tab); (i)++)                       \
+            if (rb_arm_on((w), (tab)[i].arm) && (test)) { body; }           \
     } while (0)
 
 /* THE RUN CHOICE: which of two candidate runs a subtree keeps as its best.
@@ -551,11 +549,10 @@ static const struct {
  * beside its run) asks the same choice, and the two cannot drift. */
 static int rn_cmp(const RbWalk *w, const RbRun *a, const RbRun *b)
 {
-    size_t i;
-    int c;
-    RB_ROW_SCAN(i, w, rn_choice_rows,
-                (c = rn_choice_rows[i].row(w, a, b)) != 0);
-    if (i == RB_ROWS(rn_choice_rows)) c = rn_first(w, a, b);
+    int c = 0;
+    if (!PCREC_FIRST_ROW_OR_NONE(rn_choice_rows, r,
+                                 rb_arm_on(w, r->arm) && (c = r->row(w, a, b)) != 0))
+        c = rn_first(w, a, b);
     return c;
 }
 
@@ -854,7 +851,7 @@ static RbRuns rr_cat(const RbWalk *w, RbRuns l, RbRuns r, RbSet *set)
  * declared first-match table (`rr_alt_rows`, alt_normal_form.md §6); each row
  * answers whether it applies and, if so, fills `*o`; a row that does not
  * apply leaves `*o` untouched, so the scan hands `*o` to every row and the
- * applying row's answer is the outcome (RB_ROW_SCAN's capture). An applying
+ * applying row's answer is the outcome (the walk's test captures it). An applying
  * row writes a COMPLETE value, from `rr_unit` (RM-1). */
 typedef bool (*RrAltRow)(const RbWalk *w, const RbRuns *l, const RbRuns *r,
                          RbRuns *o);
@@ -908,10 +905,10 @@ static const struct {
  * default. */
 static RbRuns rr_alt(const RbWalk *w, RbRuns l, RbRuns r)
 {
-    size_t i;
     RbRuns o = rr_unit();
-    RB_ROW_SCAN(i, w, rr_alt_rows, rr_alt_rows[i].row(w, &l, &r, &o));
-    if (i == RB_ROWS(rr_alt_rows)) rr_alt_affix(w, &l, &r, &o);
+    if (!PCREC_FIRST_ROW_OR_NONE(rr_alt_rows, x,
+                                 rb_arm_on(w, x->arm) && x->row(w, &l, &r, &o)))
+        rr_alt_affix(w, &l, &r, &o);
     /* span_arms L1 (§14.3 D-3) ALT's guard post-step, whatever row answered
      * the consumed part: the guards both branches imply, by the common-head
      * and common-tail rules the consumed part uses (a branch with no guard
@@ -1295,7 +1292,7 @@ static bool rb_rep_any(const RbWalk *w, const RbRep *q)
     return true;
 }
 
-static const struct {
+static const struct RbRepRule {
     bool (*when)(const RbWalk *w, const RbRep *q);
     RbRepRow row;
     unsigned arm;   /* the restored arm (walk_arms.def) that passes it over */
@@ -1313,9 +1310,9 @@ static const struct {
  * not restore; none, the default: a gap. */
 static RbRepRow rb_rep_row(const RbWalk *w, const RbRep *q)
 {
-    size_t i;
-    RB_ROW_SCAN(i, w, rb_rep_rows, rb_rep_rows[i].when(w, q));
-    return i < RB_ROWS(rb_rep_rows) ? rb_rep_rows[i].row : RB_REP_GAP;
+    const struct RbRepRule *x = PCREC_FIRST_ROW_OR_NONE(rb_rep_rows, r,
+                                    rb_arm_on(w, r->arm) && r->when(w, q));
+    return x ? x->row : RB_REP_GAP;
 }
 
 /* The description rows 1-3 write for the repeat `q`: the rule's, from its
@@ -1398,7 +1395,7 @@ static bool rb_zero_any(const Ast *a)
     return true;
 }
 
-static const struct {
+static const struct RbZeroRule {
     bool (*when)(const Ast *a);
     RbZeroRow row;
     unsigned arm;   /* the restored arm (walk_arms.def) that passes it over */
@@ -1519,11 +1516,9 @@ static void rb_zero_item_into(RbWalk *w, RbVal *acc, const Ast *a, RbVal *t)
  * and E-5 restored): a cut. `t` the level's child slots (E-5i walks a body). */
 static void rb_zero_into(RbWalk *w, RbVal *acc, const Ast *a, RbVal *t)
 {
-    size_t i;
-    RbZeroRow row = RB_ZERO_CUT;
-    RB_ROW_SCAN(i, w, rb_zero_rows, rb_zero_rows[i].when(a));
-    if (i < RB_ROWS(rb_zero_rows)) row = rb_zero_rows[i].row;
-    switch (row) {
+    const struct RbZeroRule *x = PCREC_FIRST_ROW_OR_NONE(rb_zero_rows, r,
+                                     rb_arm_on(w, r->arm) && r->when(a));
+    switch (x ? x->row : RB_ZERO_CUT) {
     case RB_ZERO_EMPTY: rb_zero_unit_into(w, acc, a);              return;
     case RB_ZERO_ITEM:  rb_zero_item_into(w, acc, a, t);           return;
     case RB_ZERO_UNIT:  rb_zero_unit_into(w, acc, a);              return;

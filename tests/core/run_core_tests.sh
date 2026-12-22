@@ -738,6 +738,18 @@ else
     done <<<"$hlout"
 fi
 
+# Register row 19 (lane lookrm): THE FALLBACK-ROW CHECK. `PCREC_FIRST_ROW` takes
+# a table's last row without asking it, so every table walked that way ends in
+# a row no option denies and whose test always holds; its own self-test plants
+# go red first (sabotage S4800, S4801).
+if frout="$(python3 -I "$SCRIPT_DIR/first_row_check.py" "$ROOT_DIR" 2>&1)"; then
+    while IFS= read -r l; do ok "${l#PASS: }"; done <<<"$frout"
+else
+    while IFS= read -r l; do
+        case "$l" in PASS:*) ok "${l#PASS: }" ;; *) bad "${l#FAIL: }" ;; esac
+    done <<<"$frout"
+fi
+
 # [GITFREE2] R-1: the HISTORY-FREE WITNESS for the marked set (sabotage S1656,
 # formerly scored only by the pinned-commit backref identity gate, which cannot
 # run in a plant tree and is retired in a real one). Under --no-captures a

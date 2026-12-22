@@ -533,25 +533,42 @@ void  pcrec_arena_release_to(Arena *a, ABlock *blk, size_t used);
          e##_at_ && (e = e##_at_->k == (kind) ? e##_at_->r : e##_at_, 1);       \
          e##_at_ = e##_at_->k == (kind) ? e##_at_->l : NULL)
 
-/* The row a declared FIRST-MATCH table answers: a pointer to the first row of
- * the array `tab` for which `test` holds, `row` naming the row under test (a
- * pointer to it), or the LAST row, taken without asking, when no earlier row
- * holds. So every table it walks ends in a row that always applies (its
- * fallback), and `test` runs at most once per row, in table order, so a test
- * that fills an out-parameter leaves it filled for the row returned (the
- * fallback's test never runs). THE FIRST-ROW WALKER (architecture.md's
- * register row 19): a new declared first-match table is walked by it, never
- * by a hand-written loop; the older hand walkers that remain move onto it as
- * ride-alongs (row 19 lists them). An all-rows (COMBINING) walk
- * and a table with no fallback row are other shapes (src/facts/req.c's
- * `RB_ROW_EACH`/`RB_ROW_SCAN`). `tab` must be an array, not a pointer. */
-#define PCREC_FIRST_ROW(tab, row, test)                                        \
+/* THE FIRST-ROW WALKER (architecture.md's register row 19): which row of the
+ * array `tab` a declared FIRST-MATCH table answers, `test` being asked with
+ * `row` naming the row under test (a pointer to it). `test` runs at most once
+ * per row, in table order, and stops at the first row it holds for, so a test
+ * that fills an out-parameter leaves it filled for the row returned. A new
+ * first-match table is walked by one of the two spellings below, never by a
+ * hand-written loop; the older hand walkers that remain move onto them as
+ * ride-alongs (row 19 lists them). They differ in the FALLBACK POLICY, what
+ * the walk answers when no row holds:
+ *
+ *   PCREC_FIRST_ROW          LAST-ROW-UNTESTED: the table's last row, taken
+ *                            without asking it. So the last row must always
+ *                            apply (no deny, a test that is always true or
+ *                            NULL); tests/core/first_row_check.py holds
+ *                            every table walked this way to that.
+ *   PCREC_FIRST_ROW_OR_NONE  NONE: every row is tested, the last too, and the
+ *                            answer is NULL when none holds; the caller takes
+ *                            its own default there.
+ *
+ * An all-rows (COMBINING) walk is another shape (src/facts/req.c's
+ * `RB_ROW_EACH`). `tab` must be an array, not a pointer. */
+#define PCREC_NROWS(tab) (sizeof (tab) / sizeof (tab)[0])
+/* The walk both spellings share: the index of the first of `tab`'s first
+ * `ntest` rows for which `test` holds, `ntest` when none does. */
+#define PCREC_ROW_INDEX_(tab, row, test, ntest)                                \
     ({  size_t pfr_i_ = 0;                                                      \
-        for (; pfr_i_ + 1 < sizeof (tab) / sizeof (tab)[0]; pfr_i_++) {          \
+        for (; pfr_i_ < (ntest); pfr_i_++) {                                    \
             __typeof__(&(tab)[0]) row = &(tab)[pfr_i_];                         \
             if (test) break;                                                    \
         }                                                                       \
-        &(tab)[pfr_i_]; })
+        pfr_i_; })
+#define PCREC_FIRST_ROW(tab, row, test)                                        \
+    (&(tab)[PCREC_ROW_INDEX_(tab, row, test, PCREC_NROWS(tab) - 1)])
+#define PCREC_FIRST_ROW_OR_NONE(tab, row, test)                                \
+    ({  const size_t pfr_n_ = PCREC_ROW_INDEX_(tab, row, test, PCREC_NROWS(tab)); \
+        pfr_n_ < PCREC_NROWS(tab) ? &(tab)[pfr_n_] : NULL; })
 
 /* ---- growable string buffer (codegen output) ---- */
 
