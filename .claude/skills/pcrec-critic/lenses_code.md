@@ -121,6 +121,8 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-26** A witness for "reads only its own X" has at least TWO members per X, or a skip for single members hides the pass (r287 F3).
 - **CHECK-27** A constant that turns one budget's unit into another is attacked on the shape with the largest ratio that still COMPILES, not only on refused shapes (r289 F1).
 - **CHECK-28** A sabotage header names the red LINES, and the critic compares them with the block the header credits (r289 F3).
+- **CHECK-29** Open the mech arm each new row's SAB_SUITES names and find the detecting script in it: a row whose detector no arm runs comes out UNDETECTED (r299 F5).
+- **CHECK-30** A new EDGE KIND or table cell needs a witness per edge: list the cells, plant each (r299 F6: one of three call-context cells had none).
 
 ## house rules
 
