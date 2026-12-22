@@ -29347,3 +29347,5 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 2026-12-22 09:42 Owner idea, unscheduled: an analysis named for one part of a pattern, by syntax and an option flag; filed as [ANALYSIS-SPAN].
 - 2026-12-22 09:46 toolrowsfix DELIVERED 7e7b76a87 (r285's 15 ids; both prunes keep what they cannot check); one-critic check r288 launched, 4 box jobs owed. Lane sumfresh launched (four drifting summary pages).
 - 2026-12-22 09:46 Owner on [ANALYSIS-SPAN]: "Persian relates to the subject. The idea is so you can have json contain Persian subject."
+- 2026-12-22 09:50 lane sumfresh1222 merged (four summary pages); checkers/CLAUDE.md and the FRESH entry on unit 4 brought up to date. `filter-positions` put to the owner (lean: keep 8, approximate positions included).
+- 2026-12-22 09:50 Owner: `filter-positions: agree` (D224): the check before a jump keeps up to 8 positions, approximate ones included. No owner question is open.
