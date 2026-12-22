@@ -45,6 +45,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/design/span_arms.md §5.3, §10; docs/dev/reviews/2026-11-08-r1-spanarms.md; D168; D172; [REQ-LOOKAROUND]
   Architecture note ACCEPTED (docs/design/memfn/look_locate_arch.md); reads the lookaround item (docs/design/span_arms.md §5.3, D168's producer), not U-G1.
   The item, placed at its negative offset, joins the one find-the-span choice set as a window span (Frank 2026-11-06: `(?<=\x00\x01)[a-z]+` locates on the lookbehind's bytes). The kit honours the span's verify flag (D172); no new kit mechanism.
+
 - [DFA-WIDE-STATES] STATE:started — study: where a table DFA slows down (cache or other), and the options that shrink it or widen it
   filed: 2026-12-01 Frank, UNSCHEDULED: "We might need to be able to support more than 32000 states. Do we currently allow one to specify higher and widen the state int type? Also, I'd be curious what the speed penalty is for such an engine and when the cpu cache drop off might occur as well as remedies (eg organizing state tables around common paths for cache)"
   status (2026-12-22): study DONE (studies/dfa_cost, r279; page docs/design/checkers/span_limit_question.md): worst x2.0 on ordinary text, x2.9 on hostile text within today's limits, much of it our own loop change on big tables. Today's ceiling of 32,000 states is a 16-bit cell (src/core/limits.def)
@@ -273,7 +274,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: stage 4 (verify; needs a census brief), then stage 5 (PCRE2 wrapper).
   refs: [M4-CALLOUTS]; [M4-SUBST]; D36 D38 D163; docs/design/backtracking_vm/design_callout_abi.md; notes and rulings: docs/design/plan_row_bodies/INLINE-C.md
   A new capability: its gate is Frank's word, not a measured need (no existing pattern can carry the feature). Pattern side rides PCRE2's legal brace callout string and forces the VM unless a post-match mode applies; the template side runs after the match and needs no VM.
-
 
 - [IR-FORM] STATE:ongoing — MASTER TRACKER: every pcrec and kit emitter plans into a record form, then renders C
   filed: 2026-11-07 Frank ("create a master tracking item for all pcrec/kit planning to intermediary and add dfa to that"); manager wrote the row
@@ -555,7 +555,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: [UTF8-RATE]; [BENCH-WITHDATA]; docs/spec/findings.md §6; docs/design/findings/design.md
   Settle first: which languages; text sources with a license that allows counts (Unicode's own data gives characters, not how often they are used); held-out text per language to judge each table; the default stays general.
 
-
 - [CLASS-RUN-SKIP] STATE:started — one stay-set skip for every walker, a kit site (R-54)
   filed: 2026-12-15 manager (owner "negspan-design: let's start kit on spans. Write it up and I'll start kit to take it on"; generalisation agreed in discussion)
   status (2026-12-15): kit request R-54 filed (memfn/docs/requests.md); pcrec half not started
@@ -600,11 +599,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: a change to the call graph's storage, to the 3x stop (`size_stop_bound`), or to the inlining budget's drop order; else the next work on K196
   refs: review r274 CHECKS-4, CHECKS-6 items 2 and 6; src/opt/callgraph.c; src/core/compile.c; K196
   (1) No cell goes red if a targets-by-targets table comes back in the call graph. (2) The 3x margin is pinned from below only (run_fallback_table.sh seq-trialref has an attempt at 2.8x); a larger one moves memory and time and no check. (3) No witness has two equal contributors at the inlining budget's edge, so the tie rule (descending target number) is unchecked. (4) Four retry rows were never reached after an early stop (decline-product, drop-compound, drop-end-mark, drop-landmark-walk; 0 in 12,000 generated patterns): for them only the reading in docs/dev/lanes/earlyrefuse2_report.md says that a stopped attempt is safe; a witness for each is wanted.
-- [K160-ALTNF-CUBIC] STATE:not-started — pcrec_altnf's class fold is about cubic in single-char alternatives; budget never binds
-  filed: 2026-11-22 lane k159r81, from review r81 COMPLEXITY-2
-  status (2026-11-22): filed; nothing built. N distinct 4-byte characters, -e utf8: 0.61/3.38/24.2 s at 2000/4000/8000; the budget misses its own dominant term (K35 shape, a population nobody counts)
-  next: owner's fix go (growth-time-bound "fix first" applies), then profile (SUSPECTED: altnf.c:401-403 hash re-read inside the sweep :421-430; anf_cls_union over a growing list), count the dominant term in the budget; add a [GROWTH-SWEEP] cell (char-list alternation, -e utf8)
-  refs: known_issues K160; src/gen/altnf.c; [GROWTH-SWEEP]; docs/dev/reviews/2026-11-22-r81-k159fix.md
 - [FIT-RUNG-ORDER] STATE:not-started — the size ladder drops the run handoff before the islands even when the artifact would fit with it
   filed: 2026-11-13 manager (finding of lane s2tri on the S2 landing; test-island N=300/340, RETRY)
   status (2026-11-13): filed, unscheduled; speed cost only, under the size cap (answers unchanged); measured instance: the island-free artifact WITH the handoff is 412,797 B and fits, yet the handoff is dropped
@@ -2678,8 +2672,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [CLASS-UTF8-FLOOR] STATE:not-started — utf8 property classes cost a 0.2 s compile floor
   filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-  status (2026-12-01): measured, not designed: [^\p{L}]{2,3} 0.2 s; 53 corpus classes rows 0.17-0.24 s; \p{L}{n} n^1.3
-  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
+  status (2026-12-22): re-measured (lane cpset): not the code point sets; `[^\p{L}]{2,3}` 2.64 G instructions, over half in subset construction; 1.47 G on lane/subsetwide, then flat: no function over 16%
+  next: re-measure after [SUBSET-WIDE] lands; what is left there is `cc_anchored`, the required-byte facts, emission, and for `(\p{Lu}+)y` the class kit's partition (33%)
   refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [REFINE-BY-PRIM] STATE:not-started — refine_by onto the shared partition primitive (min_fast.md B3)
   filed: 2026-12-01 manager, ruling on review r128
@@ -2691,12 +2685,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-22): prototypes built and measured: `(?:bc)*ac` x 1360, 2,881M instructions -> 2,514M (depths merged by union-find) and -> 2,656M (reverse edges); the 4,096-state ceiling bounds the loss
   next: by cost; the depths form replaces the kept/fresh pair, so it is also the simpler code
   refs: docs/dev/reviews/2026-12-22-r282-quadwalk-code.md; [COVER-WALK-QUAD]
-
-- [CPSET-ADD-QUAD] STATE:not-started — pcrec_cpset_add is quadratic or worse on large utf8 alternations of single letters
-  filed: 2026-12-22 manager, review r282 F11
-  status (2026-12-22): measured: 500/1000/2000 CJK letters under `-e utf8`, 0.22/1.44/10.9 G instructions of compile
-  next: by cost; a tests/resource compile-cost witness with the fix
-  refs: docs/dev/reviews/2026-12-22-r282-quadwalk-code.md; [CLASS-UTF8-FLOOR]
 
 - [VLB-PERR-PIN] STATE:not-started — a `perr` block pins no refusal shape or offset (rxt_format.md §1.5¶6)
   filed: 2026-12-02 manager (review r146, spec gap 1 of lane vlbbuild's report; ruled PLAN)

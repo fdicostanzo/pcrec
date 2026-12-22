@@ -1277,17 +1277,30 @@ minfast_case '(?:a|b){1,31000}'
 # half of the change, or a rescan that does not count. MEASURED: 1 (cover) and 2 (width) expansions per state, x2.00.
 # Restored rescans: S4821 (`.*a` x 1024: 524,800 rows for 1,025 states) and
 # S3505 (the width walk).
+#
+# THE `cpset` CASES ([CPSET-ADD-QUAD]) count the code-point sets' builders
+# (src/core/cpset.c): n = builder operations, steps = intervals compared plus
+# one per operation, under `-e utf8`. Every add compared the whole list from
+# its start, so a one-letter alternation (which copies its set at each fold)
+# was cubic: 2,000 CJK letters 10.9 G instructions of compile, 0.07 G after.
+# Members in order cost at most 3 steps each (the last interval is asked
+# first); reversed and shuffled members a binary search, so their ceiling is
+# 16. Only the shuffled cases go red when the search is a scan (S4881): on
+# reversed members a scan stops at the first interval. Copied and moved
+# intervals are NOT counted. The Unicode fold walk adds one step per fold link
+# it looks at: the caseless word holds it under 8 per operation (probing the
+# whole table per character was thousands). Reach proofs S4881-S4883, S4922.
 # ---------------------------------------------------------------------------
 echo "== [COVER-WALK-QUAD]/[KSET-QUAD] WALK WORK WITNESSES (states expanded, no clock) =="
-walkwork_steps() {   # $1 walk, $2 pattern -> "n steps" of its first record
+walkwork_steps() {   # $1 walk, $2 pattern, $3 encoding (default byte) -> "n steps" of its first record
     local wlog="$WORKDIR/walkwork.log"
-    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "walkwork $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -o "$WORKDIR/walkwork.c" --pattern "$2" > "$wlog" 2>&1 || { echo "rc$? 0"; return; }   # [K37]: the wrapper IS the bound, on ONE line with the binary
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "walkwork $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -e "${3:-byte}" -o "$WORKDIR/walkwork.c" --pattern "$2" > "$wlog" 2>&1 || { echo "rc$? 0"; return; }   # [K37]: the wrapper IS the bound, on ONE line with the binary
     awk -F'\t' -v w="$1" '$1 == "WALKWORK" && $2 == w { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1; exit } END { if (!f) print "none 0" }' "$wlog"
 }
-walkwork_case() {   # $1 walk, $2 label, $3 N, $4 pattern at N, $5 pattern at 2N
-    local n1 s1 n2 s2
-    read -r n1 s1 <<< "$(walkwork_steps "$1" "$4")"
-    read -r n2 s2 <<< "$(walkwork_steps "$1" "$5")"
+walkwork_case() {   # $1 walk, $2 label, $3 N, $4 pattern at N, $5 pattern at 2N, $6 steps allowed per state (default 3), $7 encoding
+    local n1 s1 n2 s2 per="${6:-3}"
+    read -r n1 s1 <<< "$(walkwork_steps "$1" "$4" "${7:-byte}")"
+    read -r n2 s2 <<< "$(walkwork_steps "$1" "$5" "${7:-byte}")"
     case "$n1$n2" in
         *[!0-9]*) bad "[WALKWORK] $1 '$2': no $1 record at N=$3 or 2N (got '$n1', '$n2') — the witness stopped reaching the walk it counts"; return ;;
     esac
@@ -1295,8 +1308,8 @@ walkwork_case() {   # $1 walk, $2 label, $3 N, $4 pattern at N, $5 pattern at 2N
         bad "[WALKWORK] $1 '$2': the walk ran on $n1/$n2 states, under N=$3/2N — the witness shrank"
     elif [ "$s1" -lt "$n1" ] || [ "$s2" -lt "$n2" ]; then
         bad "[WALKWORK] $1 '$2': $s1 steps for $n1 states, $s2 for $n2 (under 1 per state) — the walk stopped early, so the witness counts nothing"
-    elif [ "$s1" -gt $((3 * n1)) ] || [ "$s2" -gt $((3 * n2)) ]; then
-        bad "[WALKWORK] $1 '$2': $s1 steps for $n1 states, $s2 for $n2 (over 3 per state) — the walk expands states again at every depth"
+    elif [ "$s1" -gt $((per * n1)) ] || [ "$s2" -gt $((per * n2)) ]; then
+        bad "[WALKWORK] $1 '$2': $s1 steps for $n1 states, $s2 for $n2 (over $per per state) — the walk expands states again at every depth"
     elif [ $((2 * s2)) -gt $((5 * s1)) ]; then
         bad "[WALKWORK] $1 '$2': steps grew $s1 -> $s2 at twice the size (over x2.5) — the walk is super-linear again"
     else
@@ -1309,6 +1322,23 @@ walkwork_case cover 'a*b x N' 512 "$(walkwork_rep 'a*b' 512)" "$(walkwork_rep 'a
 walkwork_case cover '[0-9]*[a-z] x N' 512 "$(walkwork_rep '[0-9]*[a-z]' 512)" "$(walkwork_rep '[0-9]*[a-z]' 1024)"
 walkwork_case width '(?:get|post|put|delete|patch){1,N}' 250 '(?:get|post|put|delete|patch){1,250}' '(?:get|post|put|delete|patch){1,500}'
 walkwork_case width '(?:[^"]|\\"){1,N}' 1000 '(?:[^"]|\\"){1,1000}' '(?:[^"]|\\"){1,2000}'
+# N CJK letters two code points apart, so no two of them join into one range.
+cpset_letters() {   # $1 N, $2 order (up, down, mixed), $3 separator
+    python3 -I -c '
+import sys
+n, order, sep = int(sys.argv[1]), sys.argv[2], sys.argv[3]
+at = {"up": lambda i: i, "down": lambda i: n - 1 - i, "mixed": lambda i: i * 617 % n}[order]
+sys.stdout.buffer.write(sep.join(chr(0x4e00 + 2 * at(i)) for i in range(n)).encode())' "$1" "$2" "$3"
+}
+cpset_case() {   # $1 label, $2 order, $3 separator, $4 opener, $5 closer, $6 steps allowed per operation
+    walkwork_case cpset "$1" 1000 "$4$(cpset_letters 1000 "$2" "$3")$5" "$4$(cpset_letters 2000 "$2" "$3")$5" "$6" utf8
+}
+cpset_case 'N letters alternated, in order' up    '|' '(?:' ')' 3
+cpset_case 'N letters alternated, reversed' down  '|' '(?:' ')' 16
+cpset_case 'N letters alternated, shuffled' mixed '|' '(?:' ')' 16
+cpset_case 'N letters in one class, in order' up    '' '[' ']' 3
+cpset_case 'N letters in one class, shuffled' mixed '' '[' ']' 16
+walkwork_case cpset 'N caseless letters in a word' 1000 "(?i)$(walkwork_rep k 1000)" "(?i)$(walkwork_rep k 2000)" 8 utf8
 
 # ---------------------------------------------------------------------------
 # Section 1e — [VLOOKBEHIND] stage 2's two compile-time growth witnesses
