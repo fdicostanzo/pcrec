@@ -1256,7 +1256,7 @@ minfast_case '[a-z]{0,30000}'
 minfast_case '(?:a|b){1,31000}'
 
 # ---------------------------------------------------------------------------
-# Section 1f — [COVER-WALK-QUAD]/[KSET-QUAD]: TWO WALKS EXPAND EACH STATE ONCE
+# Section 1f — [COVER-WALK-QUAD]/[KSET-QUAD]/[FACTS-POSMASS]: FOUR WALKS, EACH ITEM ONCE
 # (the cover walk only on loops ONE byte long, see [COVER-WALK-DEPTHS])
 #
 # The cover walk (src/gen/known.c kn_walk) re-expanded every row it held at
@@ -1273,6 +1273,13 @@ minfast_case '(?:a|b){1,31000}'
 # most 3 expansions per state, (c) at most 2.5 times the steps at twice the
 # size. It counts hand-placed `steps++`, so it cannot see the step-by-class
 # half of the change, or a rescan that does not count. MEASURED: 1 (cover) and 2 (width) expansions per state, x2.00.
+# [FACTS-POSMASS] adds two: `runpos` (src/facts/req.c), n = positions the
+# necessary-run walk put into runs, steps = position sets its run comparison
+# scanned (once per distinct set; the witnesses give every position its own
+# set, so the floor holds), and `live` (src/gen/known.c kn_liveness), n = DFA
+# states, steps = states plus edges followed backward. MEASURED: 1 and 2 per
+# item. Restored rescans: S4889 (every ask scans), S4890 (equal positions
+# scanned by the content row), S4891 (every edge read for every state).
 # Restored rescans: S4821 (`.*a` x 1024: 524,800 rows for 1,025 states) and
 # S3505 (the width walk).
 # ---------------------------------------------------------------------------
@@ -1305,6 +1312,9 @@ walkwork_rep() { local i o=""; for ((i = 0; i < $2; i++)); do o="$o$1"; done; pr
 walkwork_case cover '.*a x N' 512 "$(walkwork_rep '.*a' 512)" "$(walkwork_rep '.*a' 1024)"
 walkwork_case cover 'a*b x N' 512 "$(walkwork_rep 'a*b' 512)" "$(walkwork_rep 'a*b' 1024)"
 walkwork_case cover '[0-9]*[a-z] x N' 512 "$(walkwork_rep '[0-9]*[a-z]' 512)" "$(walkwork_rep '[0-9]*[a-z]' 1024)"
+walkwork_case runpos '[ab] x N' 512 "$(walkwork_rep '[ab]' 512)" "$(walkwork_rep '[ab]' 1024)"
+walkwork_case runpos '(?i) literal of N' 500 "(?i)$(walkwork_rep 'qwertyuiop' 50)" "(?i)$(walkwork_rep 'qwertyuiop' 100)"
+walkwork_case live 'literal of N' 500 "$(walkwork_rep 'qwertyuiop' 50)" "$(walkwork_rep 'qwertyuiop' 100)"
 walkwork_case width '(?:get|post|put|delete|patch){1,N}' 250 '(?:get|post|put|delete|patch){1,250}' '(?:get|post|put|delete|patch){1,500}'
 walkwork_case width '(?:[^"]|\\"){1,N}' 1000 '(?:[^"]|\\"){1,1000}' '(?:[^"]|\\"){1,2000}'
 
