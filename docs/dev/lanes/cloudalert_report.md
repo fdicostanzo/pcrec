@@ -16,7 +16,7 @@ Limits: only `cloud/<main|kit|pred>/` (a lane-named owner segment shows to nobod
 A re-run is recognised as `-b`..`-z`, `-2`..`-9` or `-rN`; `-merged`, `-pins` and similar names are not.
 
 ## Identity run
-Times from the job logs (run 50940288385 passed; run 50909159985 hit the 60 min wall in the fourth arm's successor, linkage):
+Times from the job logs (run 50940288385 passed; run 50909159985 finished all four arms and hit the 60 min wall during `linkage`):
 
 | unit | passed run | failed run |
 |---|---|---|
@@ -51,4 +51,5 @@ gate was run on this box (the cloud run is it). Whole `make test` not run (by br
 Summary drift `checkers_lookaround.md` ([UTF8-RATE]) is not from this lane.
 
 ## STATE AT HANDOFF
-Last rulings applied: R-2. Committed. OWED: the verdict of run `cloud/main/recidentity/cloudalert` (CLOUD-DONE to main).
+OWED: none
+Last rulings applied: R-2. Committed. This lane waits on nothing; the verdict of run `cloud/main/recidentity/cloudalert` goes to main (CLOUD-DONE) and is not yet known.
