@@ -92,6 +92,7 @@ On this box, by this lane, on the final sources:
 
 ## STATE AT HANDOFF
 
-- Rulings applied through R-6.
+- Rulings applied through R-7.
 - OWED: none.
+- The differential's last line: `== ladderdiff COMPLETE: 12000 patterns, 0 differences`.
 - For the manager: the second run costs a rescued pattern twice the compile time (the shipped F1 witness 0.9 s before, 1.6 s now). That is K196's subject.
