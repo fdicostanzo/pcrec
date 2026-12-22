@@ -1334,7 +1334,7 @@ echo
 #           rule splits: 2,677 MB and 27 s, then 216 MB and 0.4 s.
 #   widths  30,000 four-letter words beside 700 longer branches of 700 widths:
 #           a merge pass per width and position that read the whole list took
-#           8.6 s or more; a pass that reads its own width only, 0.2 s.
+#           26 s; a pass that reads its own width only, 0.2 s.
 #   cascade N rectangles `[a-b][c-d]`, each folding only after the one before
 #           it did: a sweep per two folds. The passes are inside
 #           PCREC_MAX_ALTNF_WORK, so 1,400 fold into one branch and 1,500 are
