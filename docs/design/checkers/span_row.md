@@ -4,8 +4,8 @@ Rev 3, 2026-12-21, lane u7rev3, after reviews r266, r270 and r272 (`docs/dev/rev
 `2026-12-21-r272-u7span3.md`; findings cited as [F1]..[F39], [G1]..[G17] and [H1]..[H13]). PROPOSED; design and model only, no build go. The base design is
 checkers.md §1.3, §2.1, §3.1-3.4 and its U7 row; where they differ, this file wins. Code facts were read at 2656721e7.
 
-**Where it stands.** The census was run and says STOP: 8 of its 13 programs with many filters do not fit the limits. No unit starts until [DFA-WIDE-STATES]
-reports ("The fail-fast census").
+**Where it stands** (2026-12-22). The census said STOP until [DFA-WIDE-STATES] reported: 8 of its 13 programs with many filters do not fit the limits. The
+study has reported and the owner ruled that `&` keeps the general limits, with none of its own (D219). U7a waits for the owner's build go.
 
 `A_BOOL`, `CHK_SPAN` and the module name `bool-ops` are placeholders. Words used here: the **left operand** consumes the text; a **filter** is
 anything to its right, which only judges; the **stretch** is the text the left operand matched; the **checker** is a filter's DFA; the **package**
@@ -544,7 +544,7 @@ groups of a program the compile refuses. U7b either asks those rows there or sta
 - **bare-complement**: ANSWERED, stays refused (D218); the message shows `(?s:.*)&~B`.
 - **package-members**: ANSWERED, as proposed: `A&B` and `A&~B` only, `~` covers its whole operand (D218).
 - **left-operand lookarounds** and **case flag around `&`** (predicate manager, M-23). Refused by name until settled; the second is also the condition of the census's reach half, which the owner can lift.
-- **span-size-limit** (owner, D213): general limits for now; the lasting number after the study.
+- **span-size-limit**: ANSWERED, no limit of its own; the general limits only (D219).
 - **search-without-the-wide-machine** (this design, after the study): can SEARCHED run without the leftmost-search machine when only that one is too large? See the census's observation.
 
 ## Standing questions (docs/design/CLAUDE.md)
