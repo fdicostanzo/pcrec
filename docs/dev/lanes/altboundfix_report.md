@@ -75,7 +75,7 @@ The last row was measured at the same price before the final edits. There giving
 
 ## Checks run
 
-- `make strict`: clean. limits_check.sh: 45 passed, 0 failed. cloud_population.sh, check_sab_reach_arms.py --selftest, m6read_check_sab_anchors.py: green. These ran before the last small edits (the pass price, comments); the queue runs strict, registry and cloud-population again.
+- On the final source: `make strict` clean; limits_check.sh 45 passed, 0 failed; run_compile_stack.sh 90 passed, 0 failed (the 64 MB cap included); cloud_population.sh and m6read_check_sab_anchors.py green. The queue runs them again inside `suites`.
 - Section 1g alone, final source: 9 of 9 pass. altnf_rules.rxt and altnf_lowering.rxt through the harness: 126 cases pass, 0 fail.
 - Plants, built by hand and run on the section or file they name: S4817 and S4852 to S4856 on the final source, S4849 to S4851, S4813 to S4816, S4793 and S1880 before the pass price was added: all red where their headers say. The matrix run is OWED.
 
