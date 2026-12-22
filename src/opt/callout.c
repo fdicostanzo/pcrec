@@ -485,20 +485,25 @@ static bool co_ways(Ctx *cx, Ast *root, const Ast *c, CoWays *w)
 
 /* The witness search's work, for its test (`pcrec_walk_trace`): interval-list
  * lookups and the intervals they compared, for the smallest-member search and
- * for the membership test. No decision reads it. */
+ * for the membership test; the ways after the first and the subjects judged.
+ * No decision reads it. */
 typedef struct {
-    int       min_n, has_n;
-    long long min_steps, has_steps;
+    int       min_n, has_n, ways;
+    long long min_steps, has_steps, judged;
 } CoWork;
 
 /* The index of the first interval of `a` that reaches `c`, or `a->n`;
  * counts one lookup into `*lookups` and its comparisons into `*steps`. */
 static int co_first(const CoChar *a, unsigned c, int *lookups, long long *steps)
 {
+    ++*lookups;
+    if (a->n == 1) {            /* a literal: most lookups of a keyword list */
+        ++*steps;
+        return a->iv[0].hi < c;
+    }
     int s = 0;
     int i = pcrec_cpset_first(a->iv, a->n, c, &s);
     if (i < a->n && a->iv[i].hi < c) i++;       /* it only touches `c` */
-    ++*lookups;
     *steps += s;
     return i;
 }
@@ -507,6 +512,18 @@ static int co_first(const CoChar *a, unsigned c, int *lookups, long long *steps)
 static bool co_char_min(CoWork *k, const CoChar *a, const CoChar *b,
                         unsigned lo, unsigned hi, unsigned *out)
 {
+    if (a->n == 1 && (!b || b->n == 1)) {
+        /* Two literals, nearly every call of a keyword list: one lookup each. */
+        k->min_n += b ? 2 : 1;
+        k->min_steps += b ? 2 : 1;
+        if (a->iv[0].lo > lo) lo = a->iv[0].lo;
+        if (a->iv[0].hi < hi) hi = a->iv[0].hi;
+        if (b && b->iv[0].lo > lo) lo = b->iv[0].lo;
+        if (b && b->iv[0].hi < hi) hi = b->iv[0].hi;
+        if (lo > hi) return false;
+        *out = lo;
+        return true;
+    }
     for (int i = co_first(a, lo, &k->min_n, &k->min_steps);
          i < a->n && a->iv[i].lo <= hi; i++) {
         unsigned alo = a->iv[i].lo > lo ? a->iv[i].lo : lo;
@@ -572,20 +589,29 @@ static int co_seal_len(CoWork *k, const CoWays *w, const unsigned *t, int nt)
 
 /* Tries one subject: the way `W` (n characters, W[q] the class at q) then R,
  * each character preferring `S` (the way it competes with; S[q] for q < ns).
- * Returns the witness text when the sealed attempt fails, else NULL. */
+ * Returns the witness text when the sealed attempt fails, else NULL. `t`
+ * holds the subject, L->n + n long; when `again`, it holds the one the last
+ * try of this same `W` failed on. The subject alone decides the answer, so
+ * the same one is not judged twice: a way of literals gives one subject
+ * whatever it competes with. */
 static const char *co_try(Ctx *cx, CoWork *wk, const CoLine *L,
                           const CoWays *w, const CoChar *const *W, int n,
-                          const CoChar *const *S, int ns)
+                          const CoChar *const *S, int ns, unsigned *t,
+                          bool again)
 {
     const int np = L->at, k = L->n - L->at, nt = n + k;
-    unsigned *t = pcrec_arena_alloc(&cx->arena,
-                                    (size_t)(np + nt + 1) * sizeof *t);
-    for (int q = 0; q < np; q++) t[q] = co_pick(wk, &L->v[q], NULL);
+    if (!again)
+        for (int q = 0; q < np; q++) t[q] = co_pick(wk, &L->v[q], NULL);
     unsigned *u = t + np;
+    bool same = again;
     for (int q = 0; q < nt; q++) {
         const CoChar *wq = q < n ? W[q] : &L->v[np + q - n];
-        u[q] = co_pick(wk, wq, q < ns ? S[q] : NULL);
+        unsigned c = co_pick(wk, wq, q < ns ? S[q] : NULL);
+        same = same && u[q] == c;
+        u[q] = c;
     }
+    if (same) return NULL;
+    wk->judged++;
     const int sl = co_seal_len(wk, w, u, nt);
     if (sl >= 0) {
         CoLine R = { L->v + np, k, k, NULL, -1, L->pin_end };
@@ -620,19 +646,26 @@ static const char *co_seal_search(Ctx *cx, CoWork *wk, Ast *root,
         const CoChar **S = pcrec_arena_alloc(&cx->arena, (size_t)ns * sizeof *S);
         for (int q = 0; q < n; q++)  W[q] = &w.body.v[q % bl];
         for (int q = 0; q < ns; q++) S[q] = &w.body.v[q % bl];
-        return co_try(cx, wk, &L, &w, W, n, S, ns);
+        return co_try(cx, wk, &L, &w, W, n, S, ns,
+                      pcrec_arena_alloc(&cx->arena, (size_t)(L.n + n + 1) * sizeof(unsigned)),
+                      false);
     }
     /* A later branch as written, against each earlier one it competes with. */
+    int nmax = 0;
+    wk->ways = w.nway - 1;
+    for (int i = 0; i < w.nway; i++)
+        if (w.way[i].n > nmax) nmax = w.way[i].n;
+    const CoChar **S = pcrec_arena_alloc(&cx->arena, (size_t)(nmax + 1) * sizeof *S);
     for (int j = 1; j < w.nway; j++) {
         const CoChar **W = pcrec_arena_alloc(&cx->arena,
                                              (size_t)(w.way[j].n + 1) * sizeof *W);
         for (int q = 0; q < w.way[j].n; q++) W[q] = &w.way[j].v[q];
+        unsigned *t = pcrec_arena_alloc(&cx->arena,
+                                        (size_t)(L.n + w.way[j].n + 1) * sizeof *t);
         for (int i = 0; i < j; i++) {
-            const CoChar **S = pcrec_arena_alloc(&cx->arena,
-                                                 (size_t)(w.way[i].n + 1) * sizeof *S);
             for (int q = 0; q < w.way[i].n; q++) S[q] = &w.way[i].v[q];
             const char *why = co_try(cx, wk, &L, &w, W, w.way[j].n, S,
-                                     w.way[i].n);
+                                     w.way[i].n, t, i > 0);
             if (why) return why;
         }
     }
@@ -642,10 +675,11 @@ static const char *co_seal_search(Ctx *cx, CoWork *wk, Ast *root,
 /* A witness subject for sealing culprit `c` in `root`, or NULL. */
 static const char *co_seal_witness(Ctx *cx, Ast *root, const Ast *c)
 {
-    CoWork wk = { 0, 0, 0, 0 };
+    CoWork wk = { 0, 0, 0, 0, 0, 0 };
     const char *why = co_seal_search(cx, &wk, root, c);
     pcrec_walk_trace("comin", wk.min_n, wk.min_steps);
     pcrec_walk_trace("cohas", wk.has_n, wk.has_steps);
+    pcrec_walk_trace("cotry", wk.ways, wk.judged);
     return why;
 }
 

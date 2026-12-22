@@ -104,9 +104,10 @@ void pcrec_cpset_visit(const PcrecCpSet *s)
     if (s->ar->cx) s->ar->cx->cpset_steps++;
 }
 
-/* THE ONE SEARCH, of any sorted interval list (the builder's or a published
- * node's): the index of the first interval that contains, touches or follows
- * `lo` (`hi + 1 >= lo`), or `n`; adds the intervals it compared to `*steps`.
+/* The search of a sorted interval list (the builder's or a published node's;
+ * strictly ascending, every `hi` below UINT_MAX): the index of the first
+ * interval that contains, touches or follows `lo` (`hi + 1 >= lo`), or `n`;
+ * adds the intervals it compared to `*steps`.
  * Members mostly arrive in ascending order, so the last interval is asked
  * first and an append costs one comparison; anything else is a binary
  * search. */

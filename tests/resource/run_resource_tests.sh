@@ -1297,6 +1297,9 @@ echo "== [COVER-WALK-QUAD]/[KSET-QUAD] WALK WORK WITNESSES (states expanded, no 
 # intervals compared; `comin` is the smallest-member search over two
 # interleaved classes of N, `cohas` the membership test (a handful of lookups,
 # each into a class of N). Scanning the list from its start was quadratic.
+# `cotry`: n = the alternation's ways after the first, steps = the subjects judged; each is
+# judged against every way, so judging one per PAIR of ways was cubic. Ways of
+# literals give one subject each (reach proof S5055).
 walkwork_steps() {   # $1 walk, $2 pattern, $3 encoding (default byte) -> "n steps" of its first record
     # WALK_ARGS: more options. WALK_RC: the exit status the compile must have (a refusal is 1).
     local wlog="$WORKDIR/walkwork.log" rc=0
@@ -1355,6 +1358,12 @@ sys.stdout.buffer.write(("(?:[%s]|[%s]x)(?C\"x,once\")c" % (s, t)).encode())' "$
 }
 WALK_RC=1 WALK_ARGS='--features all' walkwork_case comin 'callout witness, smallest member' 1000 "$(callout_pair 1000)" "$(callout_pair 2000)" 16 utf8
 WALK_RC=1 WALK_ARGS='--features all' walkwork_case cohas 'callout witness, membership' 1 "$(callout_pair 1000)" "$(callout_pair 2000)" 16 utf8
+callout_words() {   # $1 N: (?:<c1>q|<c2>q|...)(?C"x,once")c, N ways of two literals
+    python3 -I -c '
+import sys
+sys.stdout.buffer.write(("(?:%s)(?C\"x,once\")c" % "|".join(chr(0x4e00 + 7 * i) + "q" for i in range(int(sys.argv[1])))).encode())' "$1"
+}
+WALK_RC=1 WALK_ARGS='--features all' walkwork_case cotry 'callout witness, subjects judged' 199 "$(callout_words 200)" "$(callout_words 400)" 2 utf8
 
 # ---------------------------------------------------------------------------
 # Section 1e — [VLOOKBEHIND] stage 2's two compile-time growth witnesses
