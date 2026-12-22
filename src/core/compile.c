@@ -57,6 +57,16 @@ void pcrec_ctx_nomem(Ctx *cx)
                     "not allocate; shrink the pattern or raise the limit)");
 }
 
+/* Can a retry row that leaves the VM program's node count as it is still help?
+ * Not after a stop at the node limit, unless the program has a repeat to unroll
+ * less: each row restarts the ladder, and a smaller `K` that failed on bytes
+ * may fit without what the row drops. Otherwise the retry fails the same way,
+ * at a whole compile's cost. */
+static bool size_same_nodes_can_help(const Ctx *cx)
+{
+    return !cx->size_stopped_nodes || (cx->job && (cx->job->vm_rungs & 0x10u) != 0);
+}
+
 /* Records a SIZE refusal for the retry rows, before the diagnostic that ends
  * the attempt: `n` against `cap`, in the unit of the limit crossed (bytes, or
  * nodes for the VM node limit). Labelled first ([OPT-4]): this compiler has one
@@ -76,8 +86,9 @@ static void size_refusal(Ctx *cx, bool stopped, unsigned long long n,
     cx->size_stopped = true;
     /* the `drop-handoff` row's input, which a complete attempt sets at the
      * text it writes after the program: asked here, so the row fires after a
-     * stop exactly where it would have fired without one */
-    cx->job->req_handoff_vm = pcrec_req_handoff_in_vm(cx);
+     * stop exactly where it would have fired without one. The question costs a
+     * walk of the whole pattern, so it is not put where the row cannot help. */
+    cx->job->req_handoff_vm = size_same_nodes_can_help(cx) && pcrec_req_handoff_in_vm(cx);
 }
 
 /* The emitted-code limit's one refusal. No `.o` figure: the ~17 %
@@ -139,6 +150,7 @@ void pcrec_size_floor(Ctx *cx, unsigned long long code, unsigned long long total
  * smaller form may fit where this attempt did not. */
 void pcrec_size_stop_nodes(Ctx *cx, long long nodes)
 {
+    cx->size_stopped_nodes = true;
     size_refusal(cx, true, (unsigned long long)nodes, PCREC_MAX_VM_NODES);
     pcrec_ctx_fail(cx, 0, "pattern too large (VM exceeds %d emitted nodes)",
                    PCREC_MAX_VM_NODES);
@@ -1246,7 +1258,7 @@ static bool fit_collapse_can_help(const FitSel *s)
 static bool fit_collapse_applies(const FitSel *s)
 {
     const Job *j = s->cx->job;
-    return s->collapse_reason != CR_SIZECAP &&
+    return s->collapse_reason != CR_SIZECAP && size_same_nodes_can_help(s->cx) &&
            j && j->fit.chosen != ENGM_DFA &&
            j->fit.prefilter &&
            !j->fit.prefilter_collapsed &&
@@ -1435,6 +1447,7 @@ static bool fit_handoff_applies(const FitSel *s)
 static bool fit_prefilter_applies(const FitSel *s)
 {
     return s->size_drop_rung < SDR_NO_PREFILTER && !s->dfa_disabled &&
+           size_same_nodes_can_help(s->cx) &&
            s->cx->job && s->cx->job->fit.chosen != ENGM_DFA &&
            s->cx->job->fit.prefilter &&
            !pcrec_flags_has(s->flags, PCREC_FORCE_PREFILTER);

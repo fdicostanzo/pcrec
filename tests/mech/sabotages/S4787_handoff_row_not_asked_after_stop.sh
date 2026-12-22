@@ -11,5 +11,5 @@ SAB_DESC='an attempt stopped early does not say whether it would have carried th
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4787."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    cx->job->req_handoff_vm = pcrec_req_handoff_in_vm(cx);'
+SAB_BEFORE='    cx->job->req_handoff_vm = size_same_nodes_can_help(cx) && pcrec_req_handoff_in_vm(cx);'
 SAB_AFTER='    /* SABOTAGE S4787 */'
