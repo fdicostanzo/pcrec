@@ -307,3 +307,4 @@ old text is `git show d376f300c:.claude/skills/pcrec-critic/SKILL.md`; the map f
 - SD-26: r275 F6: two of five measured text classes were missing from the design's cost table, one of them with a median x128 loss
 - SD-27: r280: the row found the one blocker and two wrong counts; the flag hid them
 - READY-10: r280: KEEP's timing table went unread by every lens
+- SC-53: r281: a paused source sweep reported one false mover
