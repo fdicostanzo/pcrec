@@ -44,7 +44,7 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 
 ## The run kit
 
-- **SC-40** Write ONE shared kit into `R` before briefing: a driver that builds and runs a pattern on BASE and SUBJECT side by side, a libpcre2 oracle call, and a tree selector that takes base / subject / trace / `plant:<ROW>`. Name it in COMMON.
+- **SC-40** Write ONE shared kit into `R` before briefing: a driver that builds and runs a pattern on BASE and SUBJECT side by side, a libpcre2 oracle call, and a tree selector that takes base / subject / trace / `plant:<ROW>`. Name it in COMMON. The oracle call maps `-e utf8` to PCRE2_UTF alone and adds PCRE2_UCP only with `--ucp` (r293).
 - **SC-41** The kit has a `source` command for `.rxt` files and a route for `--emit-facts` and `--emit-ir`, and maps pcrec's `-i` to PCRE2's flag in the oracle call. A corpus run that compiled PATTERNS only is not described as covering definitions.
 - **SC-42** The subject bumps abi: normalize the abi number ONLY on lines that name the abi (the provenance comment, `PCREC_RX_ABI_H`, `.abi =`); the identity sweep uses that normalization or does not run; check it with one pattern whose DATA holds the old number.
 - **SC-43** Derive a normalizer's line set from every OUTPUT SURFACE that prints the stamp (facts, emit-ir, dumps), not from the producing field's readers.

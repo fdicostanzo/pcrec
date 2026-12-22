@@ -396,3 +396,5 @@ Rounds r266 and r268 to r274 (2026-12-21; accepted 2026-12-21, manager). The rul
 - **A comparison of states says where the compared stretch begins** (SIM-8).
 - **A generated answer file is checked against its defect's plant block by block** (CHECK-17).
 - **Make the rare path cheap to reach:** limits compiled down, the rule forced open, a throwaway prototype (SC-8, AR-4, FIRST-5).
+
+2026-12-22, r293 keep-code (manager): **a plant that is green on every suite gets a corpus sweep, subject against plant**: if no byte moves, the planted branch is dead or covered, and the finding is about the branch, not the check. **A new row in a first-match table that asks a priced question: count how often the table is walked, and whether the row before it asked the same.** A design that rejects a form because of one of its parts says which part cost it.
