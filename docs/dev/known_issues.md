@@ -17,11 +17,15 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
-## K205 — OPEN (found by review r292 cpset, F5, 2026-12-22; no plan row: a bug, D203) — the callout refusal's witness search scans a class's intervals pairwise
+## K205 — FIXED 2026-12-22 (lane smallfix; found by review r292 cpset, F5; no plan row: a bug, D203) — the callout refusal's witness search scans a class's intervals pairwise
 
 REPRO (lane landfix, `pcrec -p rx --features all -e utf8`, instructions:u of the whole refusal): `(?:[S]|[T]x)(?C"x,once")c`, S and T of n single code points each, disjoint and interleaved: n = 2000 / 4000 / 8000: 46 M / 180 M / 712 M (x3.9 to x4.0 a doubling; `co_char_min` is 99% of the samples at 8000). S = T gives the same figures. Control, `(?:a|ab)(?C"x,once")[S]`: 1.4 M / 2.3 M / 4.2 M. Refusal path only; no artifact and no answer.
 
 CLASS: a sorted interval list scanned from its start per lookup, where the shared search exists (`cpset_first`, src/core/cpset.c). 2 sites, both src/opt/callout.c: `co_char_min` (quadratic, measured) and `co_char_has` (linear per lookup, not measured separately), 0 in memfn/src. **Fix shape (class level):** export the search and use it at both sites, with a work count on the refusal path so a test can see the cost; more than a few lines, so not taken with r292's fixes.
+
+**Fixed (lane smallfix).** `pcrec_cpset_first` (src/core/cpset.c) is the one search, now over any sorted interval list; `co_char_min` searches both lists with it and `co_char_has` asks it. Instructions of the whole refusal at n = 2,000 / 4,000 / 8,000: 46 / 180 / 712 M before, 2.7 / 5.1 / 9.8 M after; the messages are the same. Work witness: tests/resource section 1f, `comin` (11,012 to 23,991 compared intervals at N = 1,000 / 2,000, ceiling 16 per lookup) and `cohas` (24 to 26); sabotage S5030, S5031.
+
+SIBLINGS. Fixed: `cls_polarity` (src/opt/possessify.c) walked the context set from its start per class; it now starts at the search. Left, each a whole-list read or bounded: `nonascii_part` (src/ir/dfa.c, at most 64 intervals below U+0080), `nonascii_all`/`nonascii_same` (src/ir/dfa.c, need the whole set), the "any member above X" loops (src/parse/definitions.c, src/opt/lower_enc.c, src/enc/enc.c), and `cp_in` (src/ir/dfa.c), which is already a binary search but a second copy of it. None in memfn/src.
 
 ## K191 — FIXED (2026-12-21, branch lane/adm1221; found by lane flipref3x, 2026-12-18, r250 F6; seen twice) — TOOLING DEFECT: `regen_pins.py` d3 re-pin overwrote every `d3_floor.tsv` row's provenance, dropping hand-written notes
 
