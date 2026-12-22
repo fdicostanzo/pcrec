@@ -308,3 +308,4 @@ old text is `git show d376f300c:.claude/skills/pcrec-critic/SKILL.md`; the map f
 - SD-27: r280: the row found the one blocker and two wrong counts; the flag hid them
 - READY-10: r280: KEEP's timing table went unread by every lens
 - SC-53: r281: a paused source sweep reported one false mover
+- CHECK-20: r282 F1, F3: a stopped walk passed; only one-byte loops were witnessed
