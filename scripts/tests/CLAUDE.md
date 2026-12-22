@@ -40,6 +40,7 @@ report (`.DELETE_ON_ERROR`) — a red run must not leave a green artifact.
 
 - **tmpdir.sh.test** — tmpdir.sh root + prune cases.
 - **design_move.test** — design_move, scratch repo (102 checks). Refusal drills + `design_move_adequacy.py` (mutation drill, opt-in): NOTES.md.
+- **regen_pins.py.test** — K191: a d3 re-pin keeps, and marks, a hand note in d3_floor.tsv.
 - **branchprune.test** — branchprune's 59 checks; see NOTES.md here.
 
 - **wtprune.test** — scripts/wtprune's 61-check self-test against a
@@ -126,6 +127,8 @@ script's test coverage changes meaningfully.
   B0's base; an arm lost in `emit-ir-auto`'s plumbing, design S-I3, turns
   three lines red) and the variant plumbing control in both directions on
   the default build: 14 checks.
+  Sweeps run 6 at once (`--jobs 4`), judged in file order;
+  `EMIT_SWEEP_TEST_SERIAL=1` is the control.
 
 - **trace_diff.py.test** — [START-TABLE] C0's failing-direction control for
   `trace_diff.py`: synthetic trace streams with a planted swap, a reorder, a
