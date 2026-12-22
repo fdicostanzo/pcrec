@@ -3171,6 +3171,50 @@ static void vm_count_slots_look(Vm *v, const Ast *a, long long repl)
     vm_count_slots(v, a->l, repl, false);
 }
 
+/* The value of a counter after `copies` equal steps, given that one step took
+ * it from `was` to `now`; it stops at `most`. */
+static long long vm_copied(long long was, long long now, int copies,
+                           long long most)
+{
+    const long long one = now - was;
+    if (one <= 0) return now;
+    if (copies > (most - was) / one) return was > most ? was : most;
+    return was + one * copies;
+}
+
+/* Counts `copies` emitted copies of the repeated body `b` by walking it ONCE:
+ * the emitter writes every copy from the same tree, so each copy adds what the
+ * first one added. Walking every copy instead costs the product of the nested
+ * counts, in time and in the island analysis' memory (K196).
+ *
+ * THE STOPS ARE COUNTS NO ARTIFACT REACHES, so a stopped counter never numbers
+ * a slot. A node owns at most one slot of each family but the splice block, so
+ * a family past `PCREC_MAX_VM_NODES` is a program past it; the splice block's
+ * is the `int` slot number `vm_count_slots`'s call arm refuses at. The maxima
+ * (`maxcopies`, `nrevcaps`) are the same for one copy and for many.
+ *
+ * A new counter `vm_count_slots` adds to gets a row here. `vm_plan` holds
+ * every slot family's total to what the emitter then assigned. */
+static void vm_count_copies(Vm *v, const Ast *b, long long repl, int copies)
+{
+    if (copies < 1) return;
+    int *const fam[] = { &v->nguard, &v->nlow, &v->nlblow, &v->nmark, &v->nrev,
+                         &v->nctr, &v->nlookmark, &v->nlookpos, &v->nsplice };
+    long long *const sum[] = { &v->npush, &v->isl_est_sum, &v->isl_chain_sum };
+    enum { NFAM = sizeof fam / sizeof *fam, NSUM = sizeof sum / sizeof *sum };
+    int fam0[NFAM];
+    long long sum0[NSUM];
+    for (int i = 0; i < NFAM; i++) fam0[i] = *fam[i];
+    for (int i = 0; i < NSUM; i++) sum0[i] = *sum[i];
+    vm_count_slots(v, b, repl, false);
+    for (int i = 0; i < NFAM; i++)
+        *fam[i] = (int)vm_copied(fam0[i], *fam[i], copies,
+                                 fam[i] == &v->nsplice ? INT_MAX / 2
+                                                       : PCREC_MAX_VM_NODES + 1);
+    for (int i = 0; i < NSUM; i++)
+        *sum[i] = vm_copied(sum0[i], *sum[i], copies, LLONG_MAX / 2);
+}
+
 /* Counts the slot demand of one `A_REP` quantifier node -- which rung it will take and what that rung allocates -- the slot-counting dispatcher's `A_REP` arm.
  *
  * [ENG-BREP] The A_REP arm of `vm_count_slots`: which RUNG this quantifier
@@ -3226,8 +3270,7 @@ static void vm_count_slots_rep(Vm *v, const Ast *a, long long repl,
         if (ng > v->nrevcaps) v->nrevcaps = ng;
         v->nrev++;
         v->npush += 1 + (move ? 1 : 0);
-        vm_count_slots(v, a->l, repl, false);
-        if (move && !a->u.rep.greedy) vm_count_slots(v, a->l, repl, false);
+        vm_count_copies(v, a->l, repl, move && !a->u.rep.greedy ? 2 : 1);
         return;
     }
     /* [ENG-BREP counter-K] the COUNTER rung, and like the revdet arm above
@@ -3275,7 +3318,7 @@ static void vm_count_slots_rep(Vm *v, const Ast *a, long long repl,
                   : cuts ? (nopt >= K ? 1 : nopt)
                          : (nopt >= K ? K + nopt % K : nopt);
         if (copies > v->maxcopies) v->maxcopies = copies;
-        for (int i = 0; i < copies; i++) vm_count_slots(v, a->l, repl, false);
+        vm_count_copies(v, a->l, repl, copies);
         /* The unbounded tail is vm_star's, and a nullable body's star owns a
          * guard here exactly as on the frames rung. Uncounted, that guard
          * shared its slot with the counter (K128 found it: the last
@@ -3320,8 +3363,7 @@ static void vm_count_slots_rep(Vm *v, const Ast *a, long long repl,
                          "depth costs far more than any one count suggests "
                          "-- lower a count, or reduce the nesting",
                          total, PCREC_MAX_VM_REPLICATION_PRODUCT);
-            for (int i = 0; i < copies; i++)
-                vm_count_slots(v, a->l, total, false);
+            vm_count_copies(v, a->l, total, copies);
         }
         if (a->u.rep.rmax < 0 && pcrec_nullable(a->l)) v->nguard++;
     }
@@ -11053,14 +11095,26 @@ static void vm_plan(Vm *v, Ast *root, VmPlan *pl)
          * totals agreeing site for site. */
         for (int i = 0; i < v->nregion; i++)
             if (v->rgn_emit[i]) vm_region(v, i);
-        /* `vm_take_lblow`'s sibling: the count pass sized the lookbehind low
-         * sub-block for exactly the varying branches emitted (review r4 F15;
-         * an over-count is a slot nothing writes, an under-count the overflow
-         * the take refuses). */
-        if (v->nlblow != v->nlblow_total)
-            pcrec_ctx_fail(v->cx, 0, "internal error: the lookbehind low "
-                               "sub-block was sized for %d branches and %d "
-                               "were emitted", v->nlblow_total, v->nlblow);
+        /* THE COUNT'S CONTROL: emission numbered every slot one by one, and
+         * each family must have come out at the size the count pass gave it
+         * (an over-count is a slot nothing writes, an under-count a write into
+         * the next family; review r4 F15). */
+        const struct { const char *name; int counted, emitted; } fam[] = {
+            { "guard",             nguard_total,             v->nguard },
+            { "low-water",         nlow_total - nlblow_total, v->nlow },
+            { "lookbehind low",    nlblow_total,             v->nlblow },
+            { "cut mark",          nmark_total,              v->nmark },
+            { "reverse walk",      nrev_total,               v->nrev },
+            { "counter",           nctr_total,               v->nctr },
+            { "lookaround mark",   nlookmark_total,          v->nlookmark },
+            { "lookaround cursor", nlookpos_total,           v->nlookpos },
+            { "splice save",       nsplice_total,            v->nsplice },
+        };
+        for (size_t i = 0; i < sizeof fam / sizeof *fam; i++)
+            if (fam[i].counted != fam[i].emitted)
+                pcrec_ctx_fail(v->cx, 0, "internal error: the %s slots were "
+                               "counted as %d and %d were emitted",
+                               fam[i].name, fam[i].counted, fam[i].emitted);
     }
 
     /* [DD-14.FB] The caller-buffer sizing surface, computed HERE — after the
