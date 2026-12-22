@@ -243,6 +243,14 @@ typedef struct VmBody VmBody;
  * spellings and the --trace axis. */
 VmBody *pcrec_vm_stmt_open(Ctx *cx, const char *p, const char *up, bool tracing);
 
+/* What every class-bitmap read in the body contains, after its prefix: the
+ * text `pcrec_vm_stmt_respell` searches for. */
+#define VM_CLS_READ "_class_bitmap"
+
+/* The bytes of code built so far that the emitted-code limit is certain to
+ * charge (K151): a lower bound, summed record by record. */
+size_t  pcrec_vm_b_code_floor(const VmBody *sb);
+
 /* ---- fragments ---------------------------------------------------------- */
 VmFrag  pcrec_vm_frag(void);
 void    pcrec_vm_frag_text(VmBody *sb, VmFrag *f, const char *text);

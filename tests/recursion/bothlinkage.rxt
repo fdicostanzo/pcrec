@@ -151,3 +151,21 @@ g 2 -1 -1
 g 3 -1 -1
 n "ab"
 n "aababbc"
+
+# ====================================================================
+# TWO LINKED CALLEES IN DIFFERENT CYCLES, both referenced after both calls: each region saves its OWN slots, so one list shared between them loses a capture (review r274 F4, sabotage row S4785).
+# ====================================================================
+
+pattern ^(a(?1)?b)(c(?2)?d)(?1)(?2)\1\2$
+features recursion,backrefs
+m "abcdabcdabcd" 0 12
+g 1 0 2
+g 2 2 4
+m "abcdaabbccddabcd" 0 16
+g 1 0 2
+g 2 2 4
+m "aabbcdabcdaabbcd" 0 16
+g 1 0 4
+g 2 4 6
+n "abcdabcdabab"
+n "aabbcdabcdabcd"

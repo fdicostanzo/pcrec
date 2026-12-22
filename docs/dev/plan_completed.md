@@ -6748,6 +6748,19 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   refs: docs/dev/flag_audit_2026-11-12.md; D195; [IFACE-PUSH] (hard trigger <= 4 free bits; 5 free at bc98f6507 (bit 58 went to U3; r226 RULING-2)); memory pcrec-flag-follows-caller-effect
   First step: an internal deny word, so the size-cap ladder and the tune dial stop setting public bits; then each demotion moves its spelling to --harness=, the axes table gets a harness-spelling column, spec hunks, rx_info KEPT-set change (abi event), a pcrec-bench inbox item (configs.toml pins -fno-cls-fold, -fno-alt-island).
   NOTE (2026-11-12, manager): build map docs/design/flag_demote_map.md (lane flagprep); its rulings R1-R5 (§5) ACCEPTED as recommended (axis-derived --harness=no-<axis> allowed in tests/scripts/cli by the lever fence; tuning headings name internal keys; rx_info kept set drops 12 and 50; emit_sweep resolves spellings per side; freed bits reserved in lib/pcrec.h). Commit order §6, proving pair premul + alt-island first.
+- [K151-CALLCHAIN-MEM] STATE:completed — a call-target chain spends gigabytes in vm_build_region_saves before any refusal (K151)
+  filed: 2026-11-20 lane growfile, from growsurv KR-E
+  status (2026-12-21): FIXED by lane earlyrefuse: reach walked on demand instead of a targets-by-slots table, early refusal from a lower bound by the existing emitted-code limit; no new limit; N=1,000 over 3 GB -> 6 MB
+  next: none
+  refs: known_issues K151; docs/dev/lanes/growsurv_report.md L2/C10; src/gen/emit_vm.c (vm_build_region_saves); docs/dev/lanes/earlyrefuse_report.md
+
+- [K154-ALT-1M-MEM] STATE:completed — a 1,000,000-way literal alternation spends over 3 GB before any size refusal (K154)
+  filed: 2026-11-21 lane grow2, from grow1's first full run (NEW-1)
+  status (2026-12-21): FIXED by lane earlyrefuse: a pattern longer than the emitted-code limit is refused on entry (its text is in the artifact), Ast 264 -> 96 bytes; no new limit; 1,000,000 alternatives over 3 GB -> 11 MB
+  next: none
+  refs: known_issues K154; docs/dev/lanes/grow2_report.md; tests/growth/cells.tsv; docs/dev/lanes/earlyrefuse_report.md
+  NOTE (2026-11-21, r73): memory/alt_past@500000 (not red) peaks at 2.77 GB, 88 % of the 3 GB runaway kill, the same linear-memory shape; a refusal before the work fixes both, and until then a loaded box or an allocator change can flip it red.
+
 - [LM-SPINE-DEPTH] STATE:completed — lm_flatten / lm_maxw recurse on the CAT spine: a compile crash on a long zero-width run (K148)
   filed: 2026-11-01 manager (noted by lane p1build)
   status (2026-12-21): FIXED by lane lmspine: both spines walked with PCREC_SPINE_EACH; the zero-width families compile to the NFA-state limit on the budget thread; limits.md §3.10 hunk; S4753-S4755

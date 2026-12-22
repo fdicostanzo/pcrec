@@ -58,17 +58,14 @@ SAB_DOC_FIGURE="ARGUED, not measured (design 5.3b). counterk_design.md's OWN rea
 # -> `before`/`after`) instead of as locals. The plant and its intent are
 # UNCHANGED; the row was re-driven solo after the re-aim rather than assumed.
 SAB_COUNT=1
-SAB_BEFORE='        vm_w_range(base[i], nstate,
-                   vm_slot_low(v, before[i].low),
-                   vm_slot_low(v, after[i].low));'
+SAB_BEFORE='                vm_w_range(v, &w, vm_slot_low(v, before[j].low),
+                                  vm_slot_low(v, after[j].low));'
 SAB_AFTER='        /* SABOTAGE S152: the SPAN_LOW family leaves W (and so do
          * REVDET and COUNTER, at the second site) */'
 SAB_FILE2="src/gen/emit_vm.c"
 SAB_COUNT2=1
-SAB_BEFORE2='        vm_w_range(base[i], nstate,
-                   vm_slot_rev(v, before[i].rev, 0),
-                   vm_slot_rev(v, after[i].rev, 0));
-        vm_w_range(base[i], nstate,
-                   vm_slot_ctr(v, before[i].ctr),
-                   vm_slot_ctr(v, after[i].ctr));'
+SAB_BEFORE2='                vm_w_range(v, &w, vm_slot_rev(v, before[j].rev, 0),
+                                  vm_slot_rev(v, after[j].rev, 0));
+                vm_w_range(v, &w, vm_slot_ctr(v, before[j].ctr),
+                                  vm_slot_ctr(v, after[j].ctr));'
 SAB_AFTER2='        /* SABOTAGE S152 (second site): REVDET and COUNTER too */'

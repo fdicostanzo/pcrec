@@ -14,5 +14,5 @@ SAB_REACH_EXPECT='define rx_VALID_LB 1'
 SAB_DOC_FIGURE='PREDICTED (design §6.2.7 SV14): (\2)(\3)(a)(?<=\1)x refused (row 1 reads rows 2 and 3 at the top). Detector: gate 3, gate 7. HAND-MEASURED by lane vlbbuild 2026-12-01 (tools/review/plant.sh, the SAB_REACH witnesses on the planted compiler): the witness is refused unbounded @11. Canonical figure owed from run_sabotage_matrix.sh S3705.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    for (int c = 0; c < ncomp; c++) {'
-SAB_AFTER='    for (int c = ncomp - 1; c >= 0; c--) {   /* SABOTAGE S3705: callers first */'
+SAB_BEFORE='    for (int c = 0; c < l->ncomp; c++) {'
+SAB_AFTER='    for (int c = l->ncomp - 1; c >= 0; c--) {   /* SABOTAGE S3705: callers first */'

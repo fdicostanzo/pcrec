@@ -57,6 +57,75 @@ void pcrec_ctx_nomem(Ctx *cx)
                     "not allocate; shrink the pattern or raise the limit)");
 }
 
+/* The emitted-code limit's one refusal: `n` bytes of code (`atleast`: a lower
+ * bound, from an attempt that stopped early) against `cap`. No `.o` figure:
+ * the ~17 % source-to-object ratio is measured against TOTAL source, and this
+ * cap is about compile TIME; the shipped-size number belongs on the total cap.
+ * Labelled first ([OPT-4]): this compiler has one FAIL recovery point, so a
+ * rung that acts on a particular failure has to be told it here. */
+__attribute__((noreturn))
+static void refuse_code_size(Ctx *cx, bool atleast, unsigned long long n,
+                             unsigned long long cap)
+{
+    cx->size_cap_refused = true;
+    /* [COMPOUND] the refused text is an ASSEMBLED compound: the
+     * `drop-compound` row's arrival label (§A.8). */
+    cx->comp_assembled = cx->job->comp_shell != NULL;
+    cx->size_cap_bytes = n;
+    cx->size_cap_limit = cap;
+    pcrec_ctx_fail(cx, 0,
+             "pattern too large: %s%llu bytes of emitted code (limit "
+             "%llu), which gcc cannot compile in reasonable time. "
+             "A repeat's body is replicated and counts MULTIPLY "
+             "through nesting -- lower a count, try --unroll=1, or "
+             "raise --max-emit-code-bytes",
+             atleast ? "at least " : "", n, cap);
+}
+
+void pcrec_size_floor(Ctx *cx, unsigned long long code)
+{
+#ifdef PCREC_SIZE_FLOOR_CHECK
+    if (!cx->size_floor_asked) {
+        cx->size_floor_asked = true;
+        cx->size_floor_handoff = pcrec_req_handoff_in_vm(cx);
+    }
+    if (code > cx->size_floor_max) cx->size_floor_max = code;
+#endif
+    if (!cx->size_floor_bound || code <= cx->size_floor_bound) return;
+    /* the `drop-handoff` row's input, which a complete attempt sets at the
+     * text it writes after the program: asked here, so the row fires after a
+     * stop exactly where it would have fired without one */
+    cx->job->req_handoff_vm = pcrec_req_handoff_in_vm(cx);
+    cx->size_floor_refused = true;
+    refuse_code_size(cx, true, code,
+                     pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES)));
+}
+
+/* K154 REFUSES a pattern whose own text is past an emitted-size cap, before
+ * it is parsed. EXACT, not an estimate: an artifact with an `rx_info` carries
+ * the pattern as a string literal (`emit_info_def`, at least one byte of code
+ * per pattern byte), whatever the engine, the unroll factor or the rung, so
+ * no attempt could have fitted. Parsing first cost ~700 bytes of memory per
+ * byte of a pattern the size of the caller's input file. */
+static void refuse_long_text(Ctx *cx)
+{
+    if (!pcrec_entry_requested(cx, PCREC_ENTRY_INFO)) return;
+    const unsigned long long code =
+        pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES));
+    const unsigned long long tot =
+        pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES));
+    if (cx->patlen > code)
+        pcrec_ctx_fail(cx, 0, "pattern too large: its own text is %zu bytes of "
+                       "emitted code (limit %llu), since the artifact carries it "
+                       "(rx_info.pattern). Shorten it, or raise "
+                       "--max-emit-code-bytes", cx->patlen, code);
+    if (cx->patlen > tot)
+        pcrec_ctx_fail(cx, 0, "pattern too large: its own text is %zu bytes of "
+                       "emitted C source (limit %llu), since the artifact carries "
+                       "it (rx_info.pattern). Shorten it, or raise "
+                       "--max-emit-bytes", cx->patlen, tot);
+}
+
 /* Zero-fills `*opt` and lays down the shipped defaults (prefix "rx", byte
  * encoding, no companion header, the size-warning on) so a caller's own field
  * writes are the only thing that can override them. */
@@ -1203,6 +1272,12 @@ static bool fit_lmwalk_applies(const FitSel *s)
  * produces. The retry ORs that deny in, so the row never re-applies. */
 static bool fit_islands_applies(const FitSel *s)
 {
+    /* K151: an attempt stopped early never stamped its islands, and they are
+     * IN the program that was too large, so the row is asked as if it had
+     * some. Where it had none the drop changes nothing, and no row follows
+     * this one: at worst one more run of the ladder. */
+    if (s->cx->size_floor_refused)
+        return !pcrec_xset_has(s->xdeny, PCREC_XKEY(ALT_ISLAND));
     return s->cx->job && s->cx->job->vm_islands;
 }
 
@@ -1287,6 +1362,10 @@ static bool fit_premul_applies(const FitSel *s)
  * drop refused, and a later VM-only attempt is no hybrid. */
 static bool fit_handoff_applies(const FitSel *s)
 {
+    /* K151: true after an early stop too (`pcrec_size_floor` asks for it).
+     * Dropping the rows cannot bring the stopped program under its bound, but
+     * the row also restarts the size term, and a smaller `K` may fit without
+     * them where it did not fit with them. */
     return s->cx->job && s->cx->job->req_handoff_vm;
 }
 
@@ -2185,6 +2264,33 @@ static const char *look_decline_site(const Ctx *cx)
     return cx->dfa_overflowed ? pcrec_decline_site(cx) : NULL;
 }
 
+/* [ART-SIZE] Three times an emitted-size cap: how far past it an attempt that
+ * cannot ship may write before it stops. SATURATING, because this is a RAISE
+ * and a raise must never make a build fail that would have succeeded
+ * (`limits.md` §8's promise; r42 critic-sem S1). Unsaturated, `3 * cap` wraps
+ * in uint64 for any `--max-emit-bytes` above ULLONG_MAX/3: the bound became 2,
+ * every ladder trial aborted at its first append, and the term fell through
+ * to the default K where the CODE cap refused a pattern that compiles with no
+ * flag at all. */
+static uint64_t size_stop_bound(uint64_t cap)
+{
+    return cap > UINT64_MAX / 3u ? UINT64_MAX : 3u * cap;
+}
+
+/* [ART-SIZE] Can the unroll ladder help this attempt at all? A VM program
+ * with a counter loop, whose unroll factor the caller left alone and did not
+ * deny. (The size threshold is the caller's own test.) */
+static bool size_term_applies(const Ctx *cx, const pcrec_options *o)
+{
+    return cx->job->fit.chosen == ENGM_VM && o->unroll_k == 0 &&
+           !pcrec_flags_has(o->flags, PCREC_NO_SIZE_TERM) &&
+           (cx->job->vm_rungs & 0x10u) != 0;
+}
+
+/* `compile_attempts`' third answer: some attempt was refused early and the
+ * compile would then have succeeded, so it must run again, complete. */
+#define COMPILE_AGAIN 1
+
 /* THE PIPELINE, and the compile's FAIL `setjmp`: parse -> altcls -> discharge
  * atomic -> compose (`--source` only) -> call graph -> select engine ->
  * postresolve -> NFA -> DFA(s) -> emit, wrapped in a BOUNDED ONE-SHOT
@@ -2229,11 +2335,12 @@ static const char *look_decline_site(const Ctx *cx)
  *   - `pcrec_postresolve` judges deferred lookbehinds, and there are none.
  * A pass added between parse and `pcrec_postresolve` that can refuse a
  * pattern under these inputs moves this stop or its condition. */
-static int compile_driver(const char *pattern, const pcrec_options *opt,
-                          pcrec_output *out, pcrec_error *err, char **ir_out,
-                          const RxtDefs *defs, PcrecComposeFn compose,
-                          PcrecFactsHook facts_hook, void *facts_ud,
-                          const PcrecEmitIn *emit_in, int *describe_ncap)
+static int compile_attempts(const char *pattern, const pcrec_options *opt,
+                            pcrec_output *out, pcrec_error *err, char **ir_out,
+                            const RxtDefs *defs, PcrecComposeFn compose,
+                            PcrecFactsHook facts_hook, void *facts_ud,
+                            const PcrecEmitIn *emit_in, int *describe_ncap,
+                            bool early)
 {
     pcrec_options defo;
     pcrec_default_options(&defo);
@@ -2562,6 +2669,12 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     const bool st_rescue_ok =
         !fit_rung_denied(fit_rung_of(FIT_UNROLL_RESCUE), defo.flags);
 
+    /* K151 some attempt was cut short. The run then only asks whether ANY
+     * attempt fits, and the complete run decides; so it must accept whatever
+     * that one accepts. Hence the two `st_rescue_ok || !st_ok[0]` below: with
+     * no measured default the size term's choice is not the one the complete
+     * run makes, and a fitting `K` it passed over still counts. */
+    volatile bool stopped_early = false;
     volatile SizeTermPhase st_phase = ST_DEFAULT;
     volatile int  st_idx = 0;          /* next ladder rung to try */
     volatile int  st_final_k = 0;      /* the K the FINAL attempt re-emits */
@@ -2748,21 +2861,16 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * an emitted form more comment-heavy than anything measured: a trial
          * aborted at 3 x cap would need its artifact to be TWO-THIRDS prose to
          * have been viable. */
+#ifndef PCREC_SIZE_FLOOR_CHECK   /* the check build completes every attempt, so it has a finished size to hold the floor to */
+        if (early)
+            cx.size_floor_bound = size_stop_bound(
+                pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES)));
+#endif
         if (st_phase == ST_LADDER) {
             defo.unroll_k = SIZE_TERM_LADDER[st_idx];
-            /* SATURATING, because this is a RAISE and a raise must never make
-             * a build fail that would have succeeded (`limits.md` §8's
-             * promise; r42 critic-sem S1). Unsaturated, `3 * cap` wraps in
-             * uint64 for any `--max-emit-bytes` above ULLONG_MAX/3: the bound
-             * became 2, every ladder trial aborted at its first append, and
-             * the term fell through to the default K where the CODE cap
-             * refused a pattern that compiles with no flag at all. The
-             * failure was invisible below the threshold and total below the
-             * wrap, which is why nothing caught it. */
             const uint64_t st_cap =
                 pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES));
-            const uint64_t st_bound = st_cap > UINT64_MAX / 3u
-                                    ? UINT64_MAX : 3u * st_cap;
+            const uint64_t st_bound = size_stop_bound(st_cap);
             /* BOTH buffers, not just the C one (r42 critic-sem S3). The VM
              * emitter builds its whole program into `job->vmsb` and splices
              * it into `csb` with a single `pcrec_sb_puts`, so arming `csb` alone
@@ -2803,6 +2911,24 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * first (r163 R-7). No Ctx or Job field points into a scope
              * (L4), so nothing read below moves. */
             pcrec_frame_land(&cx, &top);
+            if (cx.size_floor_refused) {
+                stopped_early = true;
+                /* The DEFAULT attempt's size is past every cap and its unroll
+                 * ladder applies: run it with the default already out. Its
+                 * sizes read as the largest and its capacity as the smallest,
+                 * so any rung that fits is taken; the compile then runs again
+                 * and the ladder decides on measured figures. */
+                if (st_phase == ST_DEFAULT && size_term_applies(&cx, &defo)) {
+                    st_k[0] = PCREC_DEFAULT_UNROLL_K;
+                    st_ok[0] = false;
+                    st_nodes[0] = st_code[0] = st_total[0] = SIZE_MAX / 100;
+                    st_fc[0] = st_sc[0] = 1;
+                    st_phase = ST_LADDER; st_idx = 0;
+                    job_cleanup(&cx);
+                    if (err) { err->msg[0] = 0; err->pos = 0; err->input = PCREC_ERR_INPUT_PATTERN; }
+                    continue;
+                }
+            }
             /* [DEC-FALLBACK] B3 THE ONE DISPATCH (docs/design/dec_fallback.md
              * §1.3, §4.2 B3): an arrival takes the first row of `fit_rungs[]`
              * that is asked on its label set (`fit_labels`, §1.1), applies, and
@@ -2871,7 +2997,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                                      st_fc, st_sc, SIZE_TERM_LADDER_N + 1,
                                      pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES)),
                                      pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES)),
-                                     size_term_bar, st_rescue_ok,
+                                     size_term_bar, st_rescue_ok || !st_ok[0],
                                      &final_k, &rescue, &capexcl);
                     st_final_k = final_k; st_rescue = rescue; st_capexcl = capexcl;
                     st_phase = ST_FINAL;
@@ -3004,6 +3130,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             if (!pcrec_prefix_acceptable(user_prefix, why, sizeof why))
                 pcrec_ctx_fail(&cx, 0, "%s", why);
         }
+        if (!describe_ncap) refuse_long_text(&cx);
         /* K14's shape on the ENCODING gate (R20, the D27 writer's divergence 5;
          * fixed MOD-0.8c slice 3). This said "requires module 'utf8' (milestone
          * M5)" — and there is no module 'utf8'. `--features` is the only surface
@@ -3066,10 +3193,11 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * parse, so a bad analysis name refuses even a pattern that would
          * never ask a query (design §4.3's "eager"), and after the encoding
          * gate, whose name the no-query note quotes. Per attempt because the
-         * chain lives in this attempt's arena; its notes print on the first
-         * attempt only, since every attempt resolves the same inputs to the
-         * same chain. */
-        pcrec_find_resolve(&cx, attempt == 0);
+         * chain lives in this attempt's arena; its notes print on the
+         * COMPILE's first attempt only (`early`: not on the first attempt of
+         * the complete re-run, K151), since every attempt resolves the same
+         * inputs to the same chain. */
+        pcrec_find_resolve(&cx, early && attempt == 0);
         /* [MEASURE-SET] M0 THE MEASUREMENT SET, resolved beside the analysis
          * and for the same reason (a bad `--measures` refuses before the
          * parse): the named set, else the build's default (the LATEST set,
@@ -3756,6 +3884,19 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             emit_tot = emit_size_total(&zc);
             emit_code = emit_size_code(&zc);
         }
+#ifdef PCREC_SIZE_FLOOR_CHECK
+        /* K151 THE EARLY STOP's TWO PREMISES, held on every complete attempt
+         * (tests/codegen/run_size_term.sh section 11 builds this): the floor
+         * never passes the finished code, and the handoff answer asked at the
+         * first floor is what the emitter then wrote. */
+        if (cx.size_floor_max > emit_code)
+            pcrec_ctx_fail(&cx, 0, "internal error: early size floor %llu is past "
+                           "the finished code, %zu bytes", cx.size_floor_max, emit_code);
+        if (cx.size_floor_asked && cx.size_floor_handoff != cx.job->req_handoff_vm)
+            pcrec_ctx_fail(&cx, 0, "internal error: the early handoff answer is %d "
+                           "and the emitter wrote %d", (int)cx.size_floor_handoff,
+                           (int)cx.job->req_handoff_vm);
+#endif
         const unsigned long long cap_code =
             pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES));
         const unsigned long long cap_tot  =
@@ -3801,10 +3942,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * CPU ceilings. Gating on code skips all of them and still runs
              * the ladder on every pattern it can help (nested N=8: 283,212
              * code bytes; K41 witness 1: 1,718,425). */
-            bool run = cx.job->fit.chosen == ENGM_VM &&
-                       defo.unroll_k == 0 &&
-                       !pcrec_flags_has(defo.flags, PCREC_NO_SIZE_TERM) &&
-                       (cx.job->vm_rungs & 0x10u) != 0 &&
+            bool run = size_term_applies(&cx, &defo) &&
                        emit_code > (size_t)size_term_threshold;
             if (run) {
                 st_phase = ST_LADDER; st_idx = 0;
@@ -3827,7 +3965,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 size_term_choose(st_k, st_ok, st_nodes, st_code, st_total,
                                  st_fc, st_sc, SIZE_TERM_LADDER_N + 1,
                                  cap_code, cap_tot, size_term_bar,
-                                 st_rescue_ok, &fk, &rescue, &capexcl);
+                                 st_rescue_ok || !st_ok[0], &fk, &rescue, &capexcl);
                 st_final_k = fk; st_rescue = rescue; st_capexcl = capexcl;
             }
             st_phase = ST_FINAL;
@@ -3875,44 +4013,27 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * term did not run, or on the FINAL attempt once the ladder has taken
          * its best shot. Nothing is written past a cap (D84 addendum) and the
          * figures quoted are the ones the caller's own artifact has. */
-        /* [OPT-4] LABEL THE FAILURE WHERE IT HAPPENS, so `compile_driver`'s
-         * size rung can tell a cap refusal from every other `pcrec_ctx_fail` that
-         * arrives at the same `setjmp`. `dfa_overflowed`'s shape exactly; this
-         * compiler has ONE FAIL recovery point, so a rung that wants to act on a
-         * particular failure has to say so here. Set unconditionally before
-         * both caps: the refusal that follows is the one being labelled, and
-         * the fields are read only when the longjmp actually arrives. */
-        if (emit_code > cap_code || emit_tot > cap_tot) {
+        if (emit_code > cap_code) refuse_code_size(&cx, false, emit_code, cap_code);
+        if (emit_tot > cap_tot) {
+            /* labelled as `refuse_code_size` labels the code cap's */
             cx.size_cap_refused = true;
-            /* [COMPOUND] the refused text is an ASSEMBLED compound: the
-             * `drop-compound` row's arrival label (§A.8). */
             cx.comp_assembled = cx.job->comp_shell != NULL;
-            cx.size_cap_bytes = emit_code > cap_code
-                              ? (unsigned long long)emit_code
-                              : (unsigned long long)emit_tot;
-            cx.size_cap_limit = emit_code > cap_code ? cap_code : cap_tot;
-        }
-        if (emit_code > cap_code)
-            pcrec_ctx_fail(&cx, 0,
-                     /* NO `.o` figure: the ~17 % source-to-object ratio is
-                      * measured against TOTAL source, and quoting it against
-                      * CODE bytes would be a size derived for one role reused
-                      * in another — r39 finding S1 in miniature. This cap is
-                      * about compile TIME; the shipped-size number belongs on
-                      * the total cap below. */
-                     "pattern too large: %zu bytes of emitted code (limit "
-                     "%llu), which gcc cannot compile in reasonable time. "
-                     "A repeat's body is replicated and counts MULTIPLY "
-                     "through nesting -- lower a count, try --unroll=1, or "
-                     "raise --max-emit-code-bytes",
-                     emit_code, cap_code);
-        if (emit_tot > cap_tot)
+            cx.size_cap_bytes = emit_tot;
+            cx.size_cap_limit = cap_tot;
             pcrec_ctx_fail(&cx, 0,
                      "pattern too large: %zu bytes of emitted C source "
                      "(limit %llu, ~%zu KB .o). Lower a repeat count, try "
                      "--unroll=1, or raise --max-emit-bytes; see "
                      "limits.md \"Handling an oversized artifact\"",
                      emit_tot, cap_tot, emit_tot * 17 / 100 / 1024);
+        }
+
+        /* K151: it fits, but an attempt before it was cut short. */
+        if (stopped_early) {
+            job_cleanup(&cx);
+            pcrec_dfa_memo_free(&dmemo);
+            return COMPILE_AGAIN;
+        }
 
         /* [COMPOUND] THE HARNESS LEVER (compound.md §A.11): the complete
          * admission ran -- the walk, the parts, the caps on the assembled
@@ -4086,6 +4207,29 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                  COMPILE_MAX_ATTEMPTS);
     pcrec_dfa_memo_free(&dmemo);
     return -1;
+}
+
+/* THE COMPILE, for every entry point. The first run may refuse an attempt
+ * early, on a lower bound of its emitted code (`pcrec_size_floor`), so what
+ * the limit refuses is refused in memory the limit bounds. A run that cut an
+ * attempt short and then SUCCEEDED is discarded and made again with no early
+ * refusal: a smaller artifact may quote the figures of the one it replaced
+ * (`<PREFIX>_VM_PREFILTER_WHY`), and the size term chooses among measured
+ * sizes, so only complete attempts may decide what ships. */
+static int compile_driver(const char *pattern, const pcrec_options *opt,
+                          pcrec_output *out, pcrec_error *err, char **ir_out,
+                          const RxtDefs *defs, PcrecComposeFn compose,
+                          PcrecFactsHook facts_hook, void *facts_ud,
+                          const PcrecEmitIn *emit_in, int *describe_ncap)
+{
+    int rc = compile_attempts(pattern, opt, out, err, ir_out, defs, compose,
+                              facts_hook, facts_ud, emit_in, describe_ncap, true);
+    if (rc == COMPILE_AGAIN) {
+        PCREC_CAND_TRACE_REC("rerun", "-", "complete", "driver");
+        rc = compile_attempts(pattern, opt, out, err, ir_out, defs, compose,
+                              facts_hook, facts_ud, emit_in, describe_ncap, false);
+    }
+    return rc;
 }
 
 /* The public one-shot compile entry: forwards to compile_driver with no IR

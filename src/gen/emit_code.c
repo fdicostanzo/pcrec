@@ -136,14 +136,14 @@ void pcrec_emit_span_helpers(StrBuf *sb)
 static const char *code_fn(Ctx *cx, const Ast *a)
 {
     return pcrec_sb_fragf(&cx->arena, "%s__code%d", cx->opt->prefix,
-                          a->u.callout.seg);
+                          a->u.callout->seg);
 }
 
 void pcrec_emit_code_protos(Ctx *cx, StrBuf *c)
 {
     for (int i = 1; i <= cx->ncallouts; i++) {
         const Ast *a = cx->callout_nodes[i];
-        if (a->u.callout.bind != CO_CODE) continue;
+        if (a->u.callout->bind != CO_CODE) continue;
         const char *fn = code_fn(cx, a);
         const PcrecCalloutBinding b = pcrec_callout_binding(cx, a);
         pcrec_sb_printf(c, "static ptrdiff_t %s(const rx_ctx *ctx);\n"
@@ -360,39 +360,39 @@ const char *pcrec_code_source_pos(const Ast *a, size_t *line, size_t *col)
 {
     /* F38: the source is the NODE's (a definition's own text and file
      * inside a definition), never the target's. */
-    const bool esc = a->u.callout.esc;
-    const char *src = a->u.callout.src;
-    const size_t at = a->u.callout.code_at;
+    const bool esc = a->u.callout->esc;
+    const char *src = a->u.callout->src;
+    const size_t at = a->u.callout->code_at;
 
     /* The segment's first byte, as a source position: the pattern's own
      * lines below its first (a `pattern-esc` value is ONE source line). */
-    *line = a->u.callout.line ? a->u.callout.line : 1;
-    size_t c = a->u.callout.file ? a->u.callout.col : 1;
+    *line = a->u.callout->line ? a->u.callout->line : 1;
+    size_t c = a->u.callout->file ? a->u.callout->col : 1;
     size_t bol = 0;
     if (!esc)
         for (size_t i = 0; i < at; i++)
             if (src[i] == '\n') { (*line)++; bol = i + 1; }
     if (bol > 0) c = 1;
-    bool pad = !esc && a->u.callout.code_exact && c > 0;
+    bool pad = !esc && a->u.callout->code_exact && c > 0;
     for (size_t i = bol; pad && i < at; i++)
         if (src[i] == '\t' || (unsigned char)src[i] >= 0x80) pad = false;
     *col = pad ? c + (at - bol) : 0;
-    return a->u.callout.file ? a->u.callout.file : "<pattern>";
+    return a->u.callout->file ? a->u.callout->file : "<pattern>";
 }
 
 /* One segment: its comment and its function, the user's text under its
  * `#line`. */
 static void code_segment(Ctx *cx, StrBuf *c, const Ast *a)
 {
-    const bool esc = a->u.callout.esc;
+    const bool esc = a->u.callout->esc;
     size_t line, col;
     const char *file = pcrec_code_source_pos(a, &line, &col);
     const bool pad = col > 0;
 
     pcrec_sb_putc(c, '\n');
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
-    pcrec_sb_printf(c, "/* code segment %d (%s): ", a->u.callout.seg,
-                    a->u.callout.lang);
+    pcrec_sb_printf(c, "/* code segment %d (%s): ", a->u.callout->seg,
+                    a->u.callout->lang);
     pcrec_sb_ctext(c, (const unsigned char *)file, strlen(file),
                    PCREC_CTEXT_COMMENT);
     if (pad) pcrec_sb_printf(c, " line %zu, column %zu */\n", line, col);
@@ -401,16 +401,16 @@ static void code_segment(Ctx *cx, StrBuf *c, const Ast *a)
     /* [INLINE-C] stage 3 a site inside a definition names the
      * DEFINITION's groups (§1.9): its `RX_G_` set replaces the caller's
      * around its function. */
-    const bool view = a->u.callout.view_n > 0;
+    const bool view = a->u.callout->view_n > 0;
     if (view) {
         code_gnames(cx, c, cx->named_groups, false);
-        code_gnames(cx, c, a->u.callout.view_names, true);
+        code_gnames(cx, c, a->u.callout->view_names, true);
     }
     pcrec_sb_printf(c, "static ptrdiff_t %s(const rx_ctx *ctx)\n{\n(void)ctx;\n",
                     code_fn(cx, a));
 
-    const char *t = a->u.callout.text;
-    const size_t tn = a->u.callout.textlen;
+    const char *t = a->u.callout->text;
+    const size_t tn = a->u.callout->textlen;
     if (!esc) {
         code_line_dir(c, line, file);
         for (size_t i = 1; pad && i < col; i++) pcrec_sb_putc(c, ' ');
@@ -428,7 +428,7 @@ static void code_segment(Ctx *cx, StrBuf *c, const Ast *a)
     }
     pcrec_sb_puts(c, "\n__builtin_trap(); }\n");
     if (view) {
-        code_gnames(cx, c, a->u.callout.view_names, false);
+        code_gnames(cx, c, a->u.callout->view_names, false);
         code_gnames(cx, c, cx->named_groups, true);
     }
 }
@@ -474,7 +474,7 @@ void pcrec_emit_code_block(Ctx *cx, StrBuf *c)
      * as its code (the segment that brings them in passed it). */
     int nall = nh;
     for (int i = 1; i <= cx->ncallouts; i++)
-        nall += cx->callout_nodes[i]->u.callout.nheaders;
+        nall += cx->callout_nodes[i]->u.callout->nheaders;
     const PcrecCodeHeader **seen =
         pcrec_arena_alloc(&cx->arena, (size_t)(nall + 1) * sizeof *seen);
     int nseen = 0;
@@ -483,16 +483,16 @@ void pcrec_emit_code_block(Ctx *cx, StrBuf *c)
     for (int s = 1; s <= cx->ncodesegs; s++)
         for (int i = 1; i <= cx->ncallouts; i++) {
             const Ast *a = cx->callout_nodes[i];
-            if (a->u.callout.bind != CO_CODE || a->u.callout.seg != s)
+            if (a->u.callout->bind != CO_CODE || a->u.callout->seg != s)
                 continue;
-            for (int h = 0; h < a->u.callout.nheaders; h++)
-                code_header(c, &a->u.callout.headers[h], a->u.callout.file,
+            for (int h = 0; h < a->u.callout->nheaders; h++)
+                code_header(c, &a->u.callout->headers[h], a->u.callout->file,
                             seen, &nseen);
         }
     for (int s = 1; s <= cx->ncodesegs; s++)
         for (int i = 1; i <= cx->ncallouts; i++) {
             const Ast *a = cx->callout_nodes[i];
-            if (a->u.callout.bind == CO_CODE && a->u.callout.seg == s)
+            if (a->u.callout->bind == CO_CODE && a->u.callout->seg == s)
                 code_segment(cx, c, a);
         }
     if (cx->ncodesegs) code_macros(cx, c, false);

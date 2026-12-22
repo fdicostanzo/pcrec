@@ -312,7 +312,7 @@ static bool co_seal_same(CoWalk *w, Ast *c)
                                   (size_t)w->nsites * sizeof *site);
     for (int i = 0; i < w->nsites; i++) {
         site[i] = *w->sites[i];
-        if (!site[i].u.callout.consume) {
+        if (!site[i].u.callout->consume) {
             memset(w->sites[i], 0, sizeof *w->sites[i]);
             w->sites[i]->k = A_EMPTY;
         }
@@ -402,7 +402,7 @@ static bool co_line(Ctx *cx, CoLine *L, const Ast *a, bool inner)
     case A_EMPTY:
         return true;
     case A_CALLOUT:
-        return !a->u.callout.consume;
+        return !a->u.callout->consume;
     case A_CAT: {
         int n;
         Ast **v = co_items(cx, (Ast *)a, A_CAT, &n);
@@ -693,10 +693,10 @@ static void co_site(CoWalk *w, Ast *a, const Ast *rep, const Ast *live,
                     bool tail, bool behind, bool called)
 {
     Ctx *cx = w->cx;
-    size_t at = a->u.callout.at;
-    if (a->u.callout.site == 0) {
-        a->u.callout.site = w->next++;
-        cx->callout_nodes[a->u.callout.site] = a;
+    size_t at = a->u.callout->at;
+    if (a->u.callout->site == 0) {
+        a->u.callout->site = w->next++;
+        cx->callout_nodes[a->u.callout->site] = a;
     }
     if (behind)
         pcrec_ctx_fail(cx, at, "a callout inside a lookbehind is not "
@@ -709,36 +709,36 @@ static void co_site(CoWalk *w, Ast *a, const Ast *rep, const Ast *live,
     CalloutClass c;
     if (w->again) {
         c = CO_CLASS_REPEATED;
-        a->u.callout.why = "inside a definition reached by more than one "
+        a->u.callout->why = "inside a definition reached by more than one "
                            "call";
     } else if (rep) {
         c = CO_CLASS_REPEATED;
-        a->u.callout.why = pcrec_sb_fragf(&cx->arena, "inside the repeat "
+        a->u.callout->why = pcrec_sb_fragf(&cx->arena, "inside the repeat "
             "whose quantifier%s has a maximum of 2 or more", co_at(cx, rep));
     } else if (live) {
         c = CO_CLASS_REPEATED;
         /* The verdict only when a message is wanted: the refusal itself, or
          * the `--emit-ir` note; `room` is what the refusal's head leaves of
          * `pcrec_error.msg`. */
-        const bool wanted = a->u.callout.once || cx->want_ir;
+        const bool wanted = a->u.callout->once || cx->want_ir;
         const size_t head = strlen(pcrec_sb_fragf(&cx->arena, CO_ONCE_HEAD, at));
         const size_t msg = sizeof ((pcrec_error *)0)->msg - 1;
         const size_t room = msg > head ? msg - head : 0;
-        a->u.callout.why = co_culprit(w, live, wanted, room);   /* same text as the refusal */
+        a->u.callout->why = co_culprit(w, live, wanted, room);   /* same text as the refusal */
     } else if (tail) {
         c = CO_CLASS_ONCE_PER_MATCH;
-        a->u.callout.why = "no repeat and no live choice point before it; "
+        a->u.callout->why = "no repeat and no live choice point before it; "
                            "tail";
     } else {
         c = CO_CLASS_ONCE_PER_START;
-        a->u.callout.why = "no repeat and no live choice point before it";
+        a->u.callout->why = "no repeat and no live choice point before it";
     }
-    a->u.callout.fclass = (int)c;
-    a->u.callout.tail = tail;
-    if (a->u.callout.once && c == CO_CLASS_REPEATED)
+    a->u.callout->fclass = (int)c;
+    a->u.callout->tail = tail;
+    if (a->u.callout->once && c == CO_CLASS_REPEATED)
         pcrec_ctx_fail(cx, at, rep
             ? CO_ONCE_HEAD "%s; a site in such a repeat cannot be marked once"
-            : CO_ONCE_HEAD "%s", at, a->u.callout.why);
+            : CO_ONCE_HEAD "%s", at, a->u.callout->why);
 }
 
 /* The index in Ctx.defwraps of the definition whose wrapper is group `no`,
@@ -933,13 +933,13 @@ void pcrec_callout_sites(Ctx *cx, Ast *root)
         bool used = false;
         for (int k = 0; k < w.nsites; k++) {
             Ast *a = w.sites[k];
-            if (a->u.callout.bind != CO_NUM || a->u.callout.num != d->num)
+            if (a->u.callout->bind != CO_NUM || a->u.callout->num != d->num)
                 continue;
             used = true;
             const char *msg = pcrec_callout_attrs(cx, a, d->attrs,
                                                   strlen(d->attrs), ',');
             if (msg)
-                pcrec_ctx_fail(cx, a->u.callout.at, "callout %d's "
+                pcrec_ctx_fail(cx, a->u.callout->at, "callout %d's "
                                "declaration: %s", d->num, msg);
         }
         if (!used)
@@ -965,7 +965,7 @@ void pcrec_callout_sites(Ctx *cx, Ast *root)
             const Ast *a = cx->callout_nodes[i];
             const PcrecCalloutBinding b = pcrec_callout_binding(cx, a);
             if (b.is_extern)
-                pcrec_ctx_fail(cx, a->u.callout.at, "--emit-main cannot "
+                pcrec_ctx_fail(cx, a->u.callout->at, "--emit-main cannot "
                                "define the binding %s; link your own",
                                b.symbol);
         }

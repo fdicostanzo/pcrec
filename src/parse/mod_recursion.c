@@ -147,7 +147,7 @@ static Ast *rc_node(Ctx *cx, const RegRow *rw, size_t at, bool root,
      * unsound direction is exactly this value, so relying on the zero would
      * make a forgotten write indistinguishable from a plain call. */
     a->u.call.delivers = false;
-    a->u.call.deliver_site = NULL;
+    a->u.call.deliver = NULL;
     if (root) {
         a->u.call.target = 0;
         return a;
@@ -373,7 +373,10 @@ static ExtResult rc_name_call(Ctx *cx, const RegRow *rw, ExtWant want, size_t at
      * is the unsound direction: a missed write reads "not delivering", which
      * is delivery that quietly does not happen. */
     node->u.call.delivers = (site != NULL);
-    node->u.call.deliver_site = site;
+    if (site) {
+        node->u.call.deliver = pcrec_arena_alloc(&cx->arena, sizeof(AstDeliver));
+        node->u.call.deliver->site = site;
+    }
     return rc_result_node(node, at, end, want);
 }
 

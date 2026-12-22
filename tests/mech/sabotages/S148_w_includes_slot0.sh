@@ -36,6 +36,10 @@
 # the filter, which is what "let `W` include slot 0" has to mean. Everything
 # else is untouched: every family stays in `W`, every offset stays
 # compile-time, the capacity is unchanged.
+# (r274 F7, 2026-12-21) THE THREE WITNESSES ABOVE put `\K` after or without a
+# recursive call; the wrong SPAN shows where it comes BEFORE one:
+# `^(a\K(?1)?b)$` on "aaabbb" is [3,6) in libpcre2 and [1,6) under this plant
+# (kreset.rxt).
 SAB_ID="S148-w-includes-slot0"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="harness recursion"
@@ -50,14 +54,10 @@ SAB_DOC_FIGURE="PREDICTED (design 9.3 S-SR6): ^(a\\Kb)(?1)\$ on \"abab\" answers
 # -> `before`/`after`) instead of as locals. The plant and its intent are
 # UNCHANGED; the row was re-driven solo after the re-aim rather than assumed.
 SAB_COUNT=1
-SAB_BEFORE='        int n = 0;
-        for (int k = 2; k < nstate; k++) if (w[k]) n++;
-        int *lst = pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1) * sizeof *lst);
-        int q = 0;
-        for (int k = 2; k < nstate; k++) if (w[k]) lst[q++] = k;'
-SAB_AFTER='        w[0] = true;   /* SABOTAGE S148: slot 0 joins W */
-        int n = 0;
-        for (int k = 0; k < nstate; k++) if (w[k]) n++;
-        int *lst = pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1) * sizeof *lst);
-        int q = 0;
-        for (int k = 0; k < nstate; k++) if (w[k]) lst[q++] = k;'
+SAB_BEFORE='    for (int k = 0; k < v->reach_ng; k++) {
+        const int g = v->reach_grp[k];
+        vm_ints_push(v, w, 2 * g);'
+SAB_AFTER='    vm_ints_push(v, w, 0);   /* SABOTAGE S148: slot 0 joins W */
+    for (int k = 0; k < v->reach_ng; k++) {
+        const int g = v->reach_grp[k];
+        vm_ints_push(v, w, 2 * g);'

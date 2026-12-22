@@ -328,7 +328,15 @@ typedef struct {
     unsigned  mask;
 } AnfHeads;
 
-/* An empty head map for a list of `n` branches. */
+/* Empties `t` for its next pass. */
+static void anf_heads_clear(AnfHeads *t)
+{
+    for (unsigned i = 0; i <= t->mask; i++) t->bucket[i] = -1;
+}
+
+/* An empty head map for a list of `n` branches: ONE per merge, cleared per
+ * pass. There are (widths x positions x sweeps) passes, and a map each was a
+ * third of a wide alternation's memory (K154). */
 static void anf_heads_init(Ctx *cx, AnfHeads *t, int n)
 {
     unsigned sz = 16;
@@ -337,26 +345,25 @@ static void anf_heads_init(Ctx *cx, AnfHeads *t, int n)
     t->bucket = pcrec_arena_alloc(&cx->arena, sz * sizeof *t->bucket);
     t->prev   = pcrec_arena_alloc(&cx->arena, (size_t)n * sizeof *t->prev);
     t->key    = pcrec_arena_alloc(&cx->arena, (size_t)n * sizeof *t->key);
-    for (unsigned i = 0; i < sz; i++) t->bucket[i] = -1;
+    anf_heads_clear(t);
 }
 
 /* Drops every mergeable branch identical to an earlier live mergeable one;
  * returns how many. */
-static int anf_drop_dups(Ctx *cx, AnfBr *b, int n)
+static int anf_drop_dups(AnfHeads *t, AnfBr *b, int n)
 {
     int drops = 0;
-    AnfHeads t;
-    anf_heads_init(cx, &t, n);
+    anf_heads_clear(t);
     for (int j = 0; j < n; j++) {
         if (b[j].dead || !b[j].merge) continue;
         unsigned k = anf_key(&b[j], -1);
-        int *slot = &t.bucket[k & t.mask];
+        int *slot = &t->bucket[k & t->mask];
         bool dup = false;
-        for (int h = *slot; h >= 0 && !dup; h = t.prev[h])
-            dup = t.key[h] == k && anf_key_eq(&b[h], &b[j], -1);
+        for (int h = *slot; h >= 0 && !dup; h = t->prev[h])
+            dup = t->key[h] == k && anf_key_eq(&b[h], &b[j], -1);
         if (dup) { b[j].dead = true; drops++; continue; }
-        t.key[j] = k;
-        t.prev[j] = *slot;
+        t->key[j] = k;
+        t->prev[j] = *slot;
         *slot = j;
     }
     return drops;
@@ -366,23 +373,23 @@ static int anf_drop_dups(Ctx *cx, AnfBr *b, int n)
  * branch, in list order, folds into the EARLIEST head of its all-but-`p` group
  * it can reach (heads tried from the last backwards, stopping at the first
  * refusal: reach is monotone), or becomes a head. Returns the folds made. */
-static int anf_merge_pass(AnfRun *r, AnfBr *b, int n, int w, int p, int *other)
+static int anf_merge_pass(AnfRun *r, AnfHeads *t, AnfBr *b, int n, int w, int p,
+                          int *other)
 {
     Ctx *cx = r->cx;
     other[0] = 0;
     for (int i = 0; i < n; i++)
         other[i + 1] = other[i] + (!b[i].dead && !(b[i].merge && b[i].w == w));
 
-    AnfHeads t;
-    anf_heads_init(cx, &t, n);
+    anf_heads_clear(t);
     int folds = 0;
     for (int j = 0; j < n; j++) {
         if (b[j].dead || !b[j].merge || b[j].w != w) continue;
         unsigned k = anf_key(&b[j], p);
-        int *slot = &t.bucket[k & t.mask];
+        int *slot = &t->bucket[k & t->mask];
         int into = -1;
-        for (int h = *slot; h >= 0; h = t.prev[h]) {
-            if (t.key[h] != k || !anf_key_eq(&b[h], &b[j], p)) continue;
+        for (int h = *slot; h >= 0; h = t->prev[h]) {
+            if (t->key[h] != k || !anf_key_eq(&b[h], &b[j], p)) continue;
             if (!anf_reach(r, b, other, h, j)) break;
             into = h;
         }
@@ -393,8 +400,8 @@ static int anf_merge_pass(AnfRun *r, AnfBr *b, int n, int w, int p, int *other)
             folds++;
             continue;
         }
-        t.key[j] = k;
-        t.prev[j] = *slot;
+        t->key[j] = k;
+        t->prev[j] = *slot;
         *slot = j;
     }
     /* A fold widened a head at `p`; its hash there is re-read once, here. */
@@ -417,13 +424,15 @@ static int anf_merge(AnfRun *r, AnfBr *b, int n)
     for (int i = 0; i < n; i++)
         if (b[i].merge) has[b[i].w] = true;
 
-    folds = anf_drop_dups(cx, b, n);
+    AnfHeads t;
+    anf_heads_init(cx, &t, n);
+    folds = anf_drop_dups(&t, b, n);
     for (;;) {
         int swept = 0;
         for (int w = 1; w <= maxw; w++) {
             if (!has[w]) continue;
             for (int p = w - 1; p >= 0; p--)
-                swept += anf_merge_pass(r, b, n, w, p, other);
+                swept += anf_merge_pass(r, &t, b, n, w, p, other);
         }
         if (swept == 0) break;
         folds += swept;

@@ -206,8 +206,7 @@ GROWTH_DEFAULT_S = {"matrix/limit": 30.0, "matrix/stability": 3.0, "depth/limit"
                     "spine/limit": 90.0, "spine/stability": 1.0, "memory/stability": 26.0, "memory/limit": 26.0}
 GROWTH_FALLBACK_S = 10.0
 # cells known slow from earlier local sweeps (the slowest single CLI run, x about 4 for the cell's runs and its library compile)
-GROWTH_KNOWN_S = {"memory/calls_big@1000": 300.0, "memory/calls_big@320": 70.0, "spine/named_past@100000": 250.0,
-                  "spine/named@65535": 110.0, "spine/named_past@65536": 100.0}
+GROWTH_KNOWN_S = {"spine/named_past@100000": 250.0, "spine/named@65535": 110.0, "spine/named_past@65536": 100.0}
 GROWTH_BUILD_S = 120.0   # the per-shard ASan+LSan build of build-asan/ (-jN on a 4-core runner), read from run 44931033374's step times roughly; `@build` in the measured file replaces it
 GROWTH_TARGET_S = 600    # [CLOUD-SUITE] requirement 9: ~10 min of wall per shard
 

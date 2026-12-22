@@ -3145,8 +3145,8 @@ static void emit_callout_surface(StrBuf *sb, Ctx *cx, const char *upper)
         const char *langs = "";
         for (size_t k = 0; k < nl; k++)
             for (int i = 1; i <= cx->ncallouts; i++)
-                if (cx->callout_nodes[i]->u.callout.bind == CO_CODE &&
-                    !strcmp(cx->callout_nodes[i]->u.callout.lang, L[k].tag)) {
+                if (cx->callout_nodes[i]->u.callout->bind == CO_CODE &&
+                    !strcmp(cx->callout_nodes[i]->u.callout->lang, L[k].tag)) {
                     langs = *langs ? pcrec_sb_fragf(&cx->arena, "%s,%s", langs,
                                                     L[k].tag)
                                    : L[k].tag;
@@ -10651,6 +10651,16 @@ static bool req_reentered(Ctx *cx)
 bool pcrec_req_site_in_prefilter(Ctx *cx)
 {
     return cand_finish_of(cx) == CAND_ROUTE_VM && req_scan_reentered(cx);
+}
+
+/* Whether the VM artifact's text will set `Job.req_handoff_vm`, from the two
+ * selections whose text sets it: the attempt loop's rows (the whole run is
+ * the landmark, `emit_req_handoff_rest`) and the hybrid prefilter's re-entry
+ * (`pf_emit_handoff`). The early size stop asks it before that text exists. */
+bool pcrec_req_handoff_in_vm(Ctx *cx)
+{
+    return cand_finish_of(cx) == CAND_ROUTE_VM &&
+           (req_use_whole(cx) || req_scan_reentered(cx));
 }
 
 /* [K82] `<PREFIX>_REQ_HANDOFF`'s value: the decimal K the emitted

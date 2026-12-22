@@ -58,6 +58,12 @@ features recursion,assertions,match-start-reset
 m "aabb" 3 4
 g 1 0 4
 
+# `\K` BEFORE the call: the innermost level's is the last one crossed, so a return that restored slot 0 would answer the outermost level's (sabotage row S148).
+pattern ^(a\K(?1)?b)$
+features recursion,assertions,match-start-reset
+m "aaabbb" 3 6
+g 1 0 6
+
 # ====================================================================
 # `\K` REACHED THROUGH A CALL, INSIDE A LOOKAROUND -- ACCEPTED, and the measurement is what settles it. `mod_lookaround.c`'s SS2.7 check runs in the PARSE HOOK (the only place with an offset to refuse at) and cannot see through a call, because `u.call.body` is filled at end of parse and a FORWARD call's target is not parsed yet. Wave A2 left three answers: re-check after resolution, refuse the combination, or MEASURE what 10.46 does. **PCRE2's RULE IS LEXICAL**: `(?=(a\Kb))x` is error 199 and every cell below COMPILES -- so the first two answers would have refused patterns 10.46 accepts. pcrec reproduces all of them, for design SS3.4(b)'s own structural reason (W excludes slots 0 and 1, so the `\K` survives the RETURN; `vm_look` restores the CURSOR from SLOT_LOOK_POS rather than slot 0, so it survives the ASSERTION).
 # ====================================================================

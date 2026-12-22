@@ -57,8 +57,5 @@ SAB_DOC_FIGURE="MEASURED (design 5.3b axis P): W as first written gives 11 agree
 # stay -- and the row was re-driven solo after the re-aim rather than assumed
 # (see the lane report).
 SAB_COUNT=1
-SAB_BEFORE='        if (vm_marked(v, g)) {
-            int ps = vm_slot_pend(v, g);
-            if (ps >= 0 && ps < c->nstate) c->w[ps] = true;
-        }'
+SAB_BEFORE='        if (vm_marked(v, g)) vm_ints_push(v, w, vm_slot_pend(v, g));'
 SAB_AFTER='        /* SABOTAGE S149: the PENDING family leaves W */'
