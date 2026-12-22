@@ -32,6 +32,24 @@ SIBLINGS (same class, no shared writer, so reported and not fixed): four other r
 
 
 
+## K198 — OPEN (found by review r274 earlyref, F12, 2026-12-21; no plan row: a bug, D203) — the alternation merge's passes are outside its own work limit
+
+REPRO (the critic's, the first figure re-run by its coordinator): 20,000 branches with 400 extra widths take 15 s of compile CPU, 4 s with the merge denied; a 474,939-byte pattern 100 s (docs/dev/reviews/2026-12-21-r274-earlyref.md, GROWTH-2).
+
+CLASS: a pass with a declared work limit (PCREC_MAX_ALTNF_WORK) that charges only part of its work. **Fix shape (class level):** charge a pass when it starts, by the branches it visits; then ask every other `PCREC_MAX_*_WORK` limit which loops it leaves out (grep limits.def). Siblings: K160, K194.
+
+## K197 — OPEN (found by review r274 earlyref, F11, 2026-12-21; no plan row: a bug, D203) — prefix factoring rebuilds every branch tail at every level: 2.5 GB before a refusal
+
+REPRO (the critic's, re-run by its coordinator): a 359,998-byte alternation is refused after 2,506 MB and 34 s; 125 MB and 1 s with factoring denied (docs/dev/reviews/2026-12-21-r274-earlyref.md, GROWTH-3).
+
+CLASS: arena-backed builders that copy what they could share (coding guide), the family of K154 and K194. **Fix shape (class level):** share the tail between levels, or build it once at the last level; an arena byte budget per attempt (K196's ledger) bounds the whole class.
+
+## K196 — OPEN (found by review r274 earlyref, F10 and F13, 2026-12-21; no plan row: a bug, D203) — a compile rescued by a retry, and one refused after it, still builds whole over-limit artifacts
+
+REPRO (the critic's, re-run by its coordinator): six nested `{41}` are refused at 2,975 MB although `--unroll=1` compiles in about 11 MB; a 242-byte ring of calls is refused at 597 MB. The same before and after K151's fix: the second, complete run is not stopped early (docs/dev/reviews/2026-12-21-r274-earlyref.md, GROWTH-1, RETRY-2).
+
+CLASS: work done before a size refusal (K151, K154). **Fix shape (class level):** one ledger per attempt (code bytes, total bytes, nodes, arena bytes) with two answers past a bound, stop or count only; the complete run needs an over-limit attempt's figures, not its text, so it counts and discards, and the second run goes away.
+
 ## K195 — OPEN (found by lane k192fix's sibling survey, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: a VM artifact with a DFA pre-scan runs that scan again after every failed attempt, quadratic in the subject
 
 REPRO (RUN on main 78630e9f0, `--features all --emit-main`, gcc -O2, `perf stat -e instructions:u`, whole process). Answers are the same with and without the pre-scan.
