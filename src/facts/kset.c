@@ -230,15 +230,6 @@ static void wvisit(Walk *w, int *next)
     wdrain(w, true, NULL);
 }
 
-/* The work record of one finished walk, under `PCREC_WALK_TRACE` (stderr):
- * the walk's name, its machine's states and the states it expanded. A count,
- * so the growth witness that reads it (tests/resource) needs no clock. */
-static void walk_trace(const char *walk, int n, long long steps)
-{
-    if (getenv("PCREC_WALK_TRACE"))
-        fprintf(stderr, "WALKWORK\t%s\tn=%d\tsteps=%lld\n", walk, n, steps);
-}
-
 /* The union of the classes the frontier's consuming states read — i.e. the
  * bytes a thread from the candidate start may consume next. Returns how many. */
 static int frontier_union(const Walk *w, uint8_t set[256])
@@ -542,7 +533,7 @@ void pcrec_width_walk(Ctx *cx, const Nfa *nfa, long long *bmin, long long *bmax)
         wvisit(&w, next);
     }
     *bmax = width_max(cx, &w);
-    walk_trace("width", nfa->n, w.steps);
+    pcrec_walk_trace("width", nfa->n, w.steps);
 }
 
 /* ---- [START-LANDING] THE ONE-CHARACTER FACT, Λ ----------------------------

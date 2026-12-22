@@ -587,6 +587,9 @@ fi
 # except `dead-start` (a start closure with no consumer, no accept and no
 # assertion, which no pattern this parser builds produces; the decline is the
 # safe answer for a malformed machine) has a witness.
+# `(?:a\B\B)+` is unbounded through two assertions between the consuming state
+# and the loop, so only the component pass's low-link propagation (S4825) finds
+# the cycle.
 printf '%s\n' \
     'byte	\w+	one-char	[1,inf)' \
     'byte	ab	decline:alive-not-accept	[2,2]' \
@@ -598,6 +601,7 @@ printf '%s\n' \
     'byte	(?s).+	one-char	[1,inf)' \
     'byte	a*	decline:nullable	[0,inf)' \
     'byte	a|bc	decline:alive-not-accept	[1,2]' \
+    'byte	(?:a\B\B)+	decline:assert-after	[1,inf)' \
     'utf8	.	one-char+guard	[1,4]' \
     'utf8	é	one-char+guard	[2,2]' \
     'utf8	.{3,8}	decline:alive-not-accept	[3,32]' \
@@ -638,9 +642,10 @@ fi
 # times as `(?:X|b)+`; the NFA doubles per level, about 65,000 states) once
 # cost n frontier closures of an n-state frontier in `pcrec_width_walk`:
 # 20.2 s CPU at main 715b90b5f (lane plusprof) and the same at 92f5e77b6.
-# The repeated-frontier stop (src/facts/kset.c) brings the WHOLE compile to
+# The first fix (a repeated-frontier stop) brought the WHOLE compile to
 # 0.04 to 0.09 s CPU on the Linux dev box (lane k159r81, 2026-11-22, 6 runs,
-# 52 MB RSS; loadshame never read QUIET: busy-cores 0.28 to 5.8, some of the
+# 52 MB RSS; [KSET-QUAD] replaced the stop with a longest-path walk over
+# components, src/facts/kset.c `width_max`; loadshame never read QUIET: busy-cores 0.28 to 5.8, some of the
 # load phantom iowait; review r81 measured 0.28 s CPU under load).
 # BOUND 5 s CPU, DERIVED: 18x the worst fixed cost measured (0.28 s; 50x
 # the lightest) so a slower box or a sanitized build stays far under it,
@@ -659,7 +664,7 @@ done
 wrc=$?
 wbv="$(sect "$WORKDIR/wb.l" facts | grep -F "$(printf 'fact=width\t')" | col value)"
 if [ "$wrc" -eq 123 ]; then
-    bad "[facts-width-cpu] nested + 14 deep spent more than 5 CPU seconds (K159: the width walk lost its repeated-frontier stop)"
+    bad "[facts-width-cpu] nested + 14 deep spent more than 5 CPU seconds (K159: the width walk expands states again at every depth)"
 elif [ "$wrc" -ne 0 ]; then
     bad "[facts-width-cpu] nested + 14 deep: rc $wrc ($(head -1 "$WORKDIR/wb.err"))"
 elif [ "$wbv" != '[1,inf)' ]; then
@@ -669,10 +674,10 @@ else
 fi
 
 # 9c. [K159] BOUNDED WIDTH WITNESSES beside the cost guard (review r81
-# CHECK-1). The guard's witness is unbounded, so an over-eager stop (the
-# repeat test as a SUBSET test) also lists [1,inf) there and passes. These
-# bounded patterns have frontiers that share states across depths; an
-# over-eager stop turns their finite bmax into inf. Values by hand (shortest
+# CHECK-1). The guard's witness is unbounded, so a walk that calls too much
+# unbounded also lists [1,inf) there and passes. These bounded patterns have
+# frontiers that share states across depths; such a walk turns their finite
+# bmax into inf. Values by hand (shortest
 # and longest match in bytes) and identical on main 92f5e77b6 and this build:
 #   (?:a|bb)c      a|bb is 1 or 2 bytes, then c: [2,3]
 #   a{0,30}b       0 to 30 a's then b: [1,31]

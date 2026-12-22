@@ -178,13 +178,13 @@ fi
 
 # K35: the populations are counted, never assumed. Stage 2 B7 (lane covs2g,
 # cover_cap.md §11.6.2 FLOORS): verdict 48 default + 1 N + 11 W; facts 19 +
-# 2 W, and 3 kept-row ones ([COVER-WALK-QUAD]); answer 108 without W + 32 with W (29 W + 3 Wu; end-at-k rows included;
+# 2 W, and 6 kept-row ones ([COVER-WALK-QUAD]); answer 108 without W + 32 with W (29 W + 3 Wu; end-at-k rows included;
 # the 3 Wu are the a{5} §11.6.3 P3/P4 witness; the P1/P2 witness is the W
 # [0-9a-f]{40} '0' x 40 row). The ARMS are floored too (review r32 F5): a
 # re-generation that swaps W rows for default ones keeps the kind totals and
 # drops every long-span witness.
 [ "$nv" -ge 60 ] && ok || bad "only $nv verdict rows (floor 60)"
-[ "$nf" -ge 24 ] && ok || bad "only $nf facts rows (floor 24)"
+[ "$nf" -ge 27 ] && ok || bad "only $nf facts rows (floor 27)"
 [ "$na" -ge 140 ] && ok || bad "only $na answer rows (floor 140)"
 [ "$nvW" -ge 11 ] && ok || bad "only $nvW W-arm verdict rows (floor 11)"
 [ "$nfW" -ge 2 ] && ok || bad "only $nfW W-arm facts rows (floor 2)"

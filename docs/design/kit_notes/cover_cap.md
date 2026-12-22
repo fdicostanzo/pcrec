@@ -343,6 +343,11 @@ now steps a row once per byte CLASS, and once every row of a depth is a row of t
 (from then on each depth's rows contain the last one's) it expands new rows only, comparing
 each with the old rows' agreed set: `.*a` x 2048 expands 2,049 rows, not 2.1 M. The rules
 1-3 and every output are unchanged. tests/resource Section 1f counts the rows.
+Only a loop ONE byte long is kept: a loop of two or more bytes (`(?:bc)*ac`...) alternates
+its rows and re-expands them depth by depth, still quadratic ([COVER-WALK-DEPTHS]).
+The paragraph below is older: `kn_walk` now steps a row once per byte class, not per byte,
+and the witnesses with many rows and a long stretch that it says were not constructed are
+the repeated `.*a` above.
 
 **TERMINATION AND COST (C-1, C-7; R-2).** Every row is live, so the shortest path from
 `r0` to an accept is at most `V - 1` and the walk ends by that depth (or earlier at `L`).

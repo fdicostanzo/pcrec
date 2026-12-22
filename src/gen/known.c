@@ -43,7 +43,11 @@ typedef struct { int s, c; } KnVs;   /* a state and its count inside s's chain *
  * depth it arrives (`fresh` on), and an old row's set is the last depth's
  * agreed set, so a new row that differs from it is the same branch the full
  * scan finds. An old row's accept, eol view and view-gated newline were read
- * when it arrived (the first and the last would have ended the walk). */
+ * when it arrived (the first and the last would have ended the walk).
+ *
+ * This needs a loop ONE byte long. A loop of two or more (`(?:bc)*ac`...)
+ * alternates its rows, is never kept and re-expands them depth by depth
+ * ([COVER-WALK-DEPTHS]; the ceiling above bounds it). */
 typedef struct {
     const Dfa *d;
     uint8_t   *live;                 /* per state: can reach an accept      */
@@ -259,8 +263,7 @@ static void kn_walk(Ctx *cx, KnWalk *w, int r0)
         w->nrow = w->nnext;
     }
     w->k = j;
-    if (getenv("PCREC_WALK_TRACE"))
-        fprintf(stderr, "WALKWORK\tcover\tn=%d\tsteps=%lld\n", w->nv, w->steps);
+    pcrec_walk_trace("cover", w->nv, w->steps);
 }
 
 /* ---- the conjuncts ---------------------------------------------------- */

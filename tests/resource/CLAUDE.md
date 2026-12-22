@@ -12,7 +12,7 @@ could see.
 
 ## Env
 
-`PCREC` (default `build/pcrec`), `K7_MEM`, `K7_SECS`, `K7_CPU` (section 1's
+`PCREC_WALK_TRACE` (read by the compiler; section 1f sets it to 1; unset or `0` prints nothing). `PCREC` (default `build/pcrec`), `K7_MEM`, `K7_SECS`, `K7_CPU` (section 1's
 own bound; see the script's own header for its current defaults, which have
 moved since this paragraph was written and are not re-copied here per this
 file's own K35 lesson). `MINFAST_CPU` is section 1d's bound. `SIZECAP_CPU`/

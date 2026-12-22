@@ -1257,6 +1257,7 @@ minfast_case '(?:a|b){1,31000}'
 
 # ---------------------------------------------------------------------------
 # Section 1f — [COVER-WALK-QUAD]/[KSET-QUAD]: TWO WALKS EXPAND EACH STATE ONCE
+# (the cover walk only on loops ONE byte long, see [COVER-WALK-DEPTHS])
 #
 # The cover walk (src/gen/known.c kn_walk) re-expanded every row it held at
 # every depth, and the byte-width walk (src/facts/kset.c pcrec_width_walk) its
@@ -1266,10 +1267,12 @@ minfast_case '(?:a|b){1,31000}'
 # line per finished walk, so no clock, budget or load guard is involved.
 #
 # Each case compiles at N and 2N copies and asserts (a) the walk ran on a
-# machine of at least N states (the reach half: a witness that stopped
-# reaching its walk prints no line, which is a failure, never a pass), (b) at
+# machine of at least N states and expanded at least as many states as that
+# (the reach half: a witness that stopped reaching its walk prints no line, and
+# one whose walk stops at once expands next to none; both are failures), (b) at
 # most 3 expansions per state, (c) at most 2.5 times the steps at twice the
-# size. MEASURED: 1 (cover) and 2 (width) expansions per state, x2.00.
+# size. It counts hand-placed `steps++`, so it cannot see the step-by-class
+# half of the change, or a rescan that does not count. MEASURED: 1 (cover) and 2 (width) expansions per state, x2.00.
 # Restored rescans: S4821 (`.*a` x 1024: 524,800 rows for 1,025 states) and
 # S3505 (the width walk).
 # ---------------------------------------------------------------------------
@@ -1288,6 +1291,8 @@ walkwork_case() {   # $1 walk, $2 label, $3 N, $4 pattern at N, $5 pattern at 2N
     esac
     if [ "$n1" -lt "$3" ] || [ "$n2" -lt $((2 * $3)) ]; then
         bad "[WALKWORK] $1 '$2': the walk ran on $n1/$n2 states, under N=$3/2N — the witness shrank"
+    elif [ "$s1" -lt "$n1" ] || [ "$s2" -lt "$n2" ]; then
+        bad "[WALKWORK] $1 '$2': $s1 steps for $n1 states, $s2 for $n2 (under 1 per state) — the walk stopped early, so the witness counts nothing"
     elif [ "$s1" -gt $((3 * n1)) ] || [ "$s2" -gt $((3 * n2)) ]; then
         bad "[WALKWORK] $1 '$2': $s1 steps for $n1 states, $s2 for $n2 (over 3 per state) — the walk expands states again at every depth"
     elif [ $((2 * s2)) -gt $((5 * s1)) ]; then
