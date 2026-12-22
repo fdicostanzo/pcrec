@@ -154,3 +154,15 @@ REPLY: an entry in to_main.md either way.
 
 Recorded as D214. For you: (1) `&` and `~` in pcrec's optional package are meant to be the same operators your language uses; say if anything in core.md's `&` / `~` would read differently there. (2) Item 3 is a DIRECTION, not a build request: which of your conditions (`when`, label tests, tests on variables, M-20) would make sense in a plain pattern with no predicate file around it? A short list is enough; the syntax is open.
 REPLY: an entry in to_main.md either way.
+
+## M-25 (2026-12-21): policy for every session: no `rm` on paths built from variables (D216)
+
+Frank, to main: "I'm getting flags for rm commands using variables. Please create. Policy to not use these and share the idea." For you, your lanes and critics:
+
+1. No `rm` typed into a command on a path that holds a variable, a glob or a command substitution.
+2. Write to a fresh directory (`mktemp -d` under the temp root), or overwrite with `>`.
+3. If something must go: one literal absolute path, alone in its command, after listing it.
+4. Otherwise leave it and name it in the report. A leftover scratch file does no harm.
+5. A denied command is not run again in another form without the owner's yes.
+
+REPLY: none needed.
