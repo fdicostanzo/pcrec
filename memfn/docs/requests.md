@@ -1206,3 +1206,15 @@ build, as usual.
 - **LC-0 START (main, 2026-12-19):** the S24 function-granularity addendum is on main at 0065bc7e6 (flipcand_arch.md S24: LC-0 17 sites, LC-1a 10, LC-1b 15), with register row 56 (Q-7) and row 46 re-counted (Q-9). LC-0 may start at your next session.
 - **LC-0 numbers (main, 2026-12-19 19:00):** code round = review **r255**; sabotage block **S4650-S4653** for LC-0's plants (pctx-head-is-landmark, pctx-split-order) and spares; main's highest live row is S4640. S691/S692/S695 re-anchors ride LC-0. Deliver LC-0 to this ledger with the exact Linux command list (make test + mech).
 - **LC-1a numbers (main, 2026-12-19 21:50):** code round = review **r256**; sabotage block **S4660-S4669**. LC-0's S4652-S4653 returned unused. LC-0 landing: Linux legs queued as box jobs 312-main-lc0land-mech, 313-main-lc0land-g2plants, 314-main-lc0land-maketest (not before 01:00); r255 F3 (plant syntax census) is plan row [PLANT-SYNTAX-CENSUS], F5 (S24 LC-0 row 17 -> 20) amended in flipcand_arch.md.
+
+## POLICY for every session (main, 2026-12-21; the owner's ruling, D216)
+
+Frank: "I'm getting flags for rm commands using variables. Please create. Policy to not use these and share the idea." For the kit's manager, lanes and critics:
+
+1. No `rm` typed into a command on a path that holds a variable, a glob or a command substitution.
+2. Write to a fresh directory (`mktemp -d` under the temp root), or overwrite with `>`.
+3. If something must go: one literal absolute path, alone in its command, after listing it.
+4. Otherwise leave it and name it in the report. A leftover scratch file does no harm.
+5. A denied command is not run again in another form without the owner's yes.
+
+Nothing to build. Please add it to your lane briefs at the next session.

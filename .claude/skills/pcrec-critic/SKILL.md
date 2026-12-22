@@ -26,6 +26,7 @@ the id in a brief, a draft or a process note.
 | you want the incident behind a rule, or mean to change or drop one | `provenance.md` | editing the rule |
 
 `R` below is the round dir, `$PCREC_TMPDIR/scratch/crit-<topic>/`.
+No `rm` on a path holding a variable, a glob or `$(...)`, `$R` included (D216): use fresh directories. The coordinator puts this line in every critic's and verifier's brief.
 
 ## 1. Roles
 

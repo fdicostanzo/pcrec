@@ -10536,3 +10536,16 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 **D215 addendum 3 — `known-works`: the sentences are not stored; the sources are named by durable address (Frank, 2026-12-21).** Frank: "can we get at the sources using canonical urls with some sense of durability? then we don't need to store them as such." This replaces item 1's committed text. The repository holds the byte counts per language, the SHA-256 of each source and sample, the drop list as hashes, and the recipe. Tested the same day: Common Voice by commit (`bc5d2c4cc31f`, `server/data/`), with a second copy in the Software Heritage archive under the file's own checksum; Tatoeba's weekly CC0 file by an Internet Archive snapshot (2026-09-19). Open: whether the Spanish, Ukrainian and Persian tables ship.
 
 **D186 addendum 4 — `dense-in-new-byte`: a default byte choice may lose on text full of the byte it picks (Frank, 2026-12-21).** Frank: "absolutely. We are only providing defaults. Users have the tools to analyze their subjects." Asked for both halves of docs/design/memfn/look_locate.md rev 2: the lookbehind change (SPAN) and the UTF-8 table (b) (TABLE). He was shown: 25 of 255 pattern-and-file pairs and 27 of 1,280 word searches slower, x12 on indented JSON, about x400 at worst, growth still linear, answers unmoved, an off switch for each. The exception covers a loss explained by the density of the newly chosen byte in the subject. It does not cover superlinear growth, a loss with another cause, or a moved answer. It is no build go.
+
+## D216 — No ad-hoc `rm` on paths built from variables or globs (Frank, 2026-12-21, session 163)
+
+- **Ruling.** Frank: "I'm getting flags for rm commands using variables. Please create. Policy to not use these and share the idea."
+- **Why.** Each one stops him with a danger prompt, and an empty variable deletes the wrong files (r115 deleted the main tree's root CLAUDE.md).
+- **The policy**, for every session, lane, critic and helper agent:
+  1. No `rm` typed into a command on a path that holds a variable, a glob or a command substitution.
+  2. Write to a fresh directory (`mktemp -d` under the temp root), or overwrite with `>`.
+  3. If something must go: one literal absolute path, alone in its command, after listing it.
+  4. Otherwise leave it and name it in the report. A leftover scratch file does no harm.
+  5. A denied command is not run again in another form without the owner's yes.
+- **Scope.** Commands an agent types. Committed scripts that clean up a directory they made themselves (`mktemp` and a trap) are not changed by it. Worktrees go through `scripts/wtprune` as before.
+- **Shared with** the kit (memfn/docs/requests.md), the predicate language (docs/dev/pred/from_main.md M-25) and the bench (inbox I-196).
