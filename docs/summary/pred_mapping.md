@@ -1,5 +1,5 @@
 # Predicate language <-> pcrec mechanism
-verified: 40570f0543a16e6afa2c2525d0a697cec197e7a6 2026-12-21
+verified: bbe2319ef418ac902ed6d89a026142a3a367a5d4 2026-12-22
 
 What each predicate concept costs pcrec, and who builds it. Rule: shared blocks are specified by the predicate
 session and BUILT by main; predicate-only blocks are the predicate lane's (docs/dev/pred/building_blocks.md §3,
@@ -7,10 +7,10 @@ builder column).
 
 **Block order is main's guiding light** (owner, 2026-12-10; D208 cites it as "memory: predicate blocks are main's
 guiding light", so the tree has no other record). 74 blocks: 33 category 1 (core, built together), 28 category 2 (later
-units), 13 category 3; 15 of the 33 core blocks are main's (building_blocks.md §3). §7 maps the owner's three phrases to blocks. In the
-phase table the checker product sits in phase 6 (§4); no predicate-language block is built, only the
-checker rows (checkers_lookaround.md). [CHECKERS] U7 (intersection) is designed; its
-build waits for [DFA-WIDE-STATES]. It goes AHEAD of further optimization (owner 2026-12-15, D212 add. 1).
+units), 13 category 3; 15 of the 33 core blocks are main's (building_blocks.md §3). §7 maps the owner's three phrases to blocks. The
+checker product is phase 6 (§4); no predicate-language block is built, only the
+checker rows (checkers_lookaround.md). [CHECKERS] U7 (intersection) has the BUILD GO
+(D222), not started. It goes AHEAD of further optimization (owner 2026-12-15, D212 add. 1).
 
 **One mechanism: the checker product.** Every DFA-hosted member of the conditions family is the main automaton
 run in product with a small checker, differing only in WHERE the checker starts and WHERE it is read: a declared
@@ -23,7 +23,7 @@ checker automaton.
   and capture-bodied lookarounds are not built, unit U6).
 - NOT BUILT: the EXACT-SPAN row (start at a group/label open, accept exactly at its close): the consuming kind
   `A_BOOL`, "a second kind, added with its first writer" (docs/design/checkers/checkers.md §1.1, §1.3, unit U7).
-  Its writers: the predicate front end and [POSTFACT]; whichever builds first builds it for both.
+  First writer: pcrec's optional `&`/`~` package (D214, D218, D219; checkers_lookaround.md); the predicate front end later builds the same node (span_row.md).
 
 **Labels are not captures** (owner, docs/dev/pred/from_main.md M-21). A label lets a backreference use a group's
 text without recording a capture. pcrec spelling `(?<:name>...)`, an extension on a PCRE2 error (D208).
@@ -40,8 +40,8 @@ checker and its price/cap; the predicate session owns `h: S`'s meaning (which pa
 
 **`(?=A)B` is NOT exact span**: A may end past B (`(?=abc)ab` on "abc"). Only a provably CONTAINED lookahead
 equals `(AΣ*)&B` (cond_family.md §4's qualifier; quote it). So plain PCRE cannot reach the exact-span row in
-general. New syntax: an optional package of `&`, `~` and family, off by default, operators "almost certain"
-(owner 2026-12-21, D214, M-24); asked of the predicate session: M-23 (flags around `&`), M-24. Mechanism and syntax are untethered (D196 add. 2): the row is built for the mechanism regardless.
+general. The owner is "almost certain" of the operators `&`, `~`
+(D214). A flag around `&` is refused, meaning open (D217; M-26). No reply yet in docs/dev/pred/to_main.md to M-23 point 1, M-24, M-26. Mechanism and syntax are untethered (D196 add. 2): the row is built for the mechanism regardless.
 
 **When a block comes up:** say which part is pcrec mechanism (a checker row, a DFA expansion, tags) and which is
 predicate meaning; check any claimed lowering for an "A can run past B" gap.
