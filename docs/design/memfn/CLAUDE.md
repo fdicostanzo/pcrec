@@ -50,4 +50,5 @@ Editing here: read NOTES.md first (standing rules, the full index lines, history
 - `neon_v_d27_extract.md` — the G2-N D27 blinded author's cut extract of `neon_v.md` (re-cut, never edited alone).
 - `walk_vs_v1_record.md` — the CLOSED record of the set-FIND form question (read before proposing a non-walk default).
 - `landctx_design.md` — R-55 landmark context on PRE presence entries: the kit design (rev 3.1, r254 text fixes applied).
-- `look_locate_arch.md` — architecture note (DRAFT rev 3, after reviews r268 and r271): [LOOK-LOCATE] searching a lookbehind span by its rarest byte, and the [UTF8-RATE] table.
+- `look_locate_arch.md` — architecture note (ACCEPTED rev 3): [LOOK-LOCATE] searching a lookbehind span by its rarest byte, and the [UTF8-RATE] table.
+- `look_locate.md` — its design (PROPOSED rev 1): units RM, TABLE, SPAN; the note's twelve items.

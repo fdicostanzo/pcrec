@@ -1,0 +1,64 @@
+diff -ru -x '*.inc' RM/src/facts/facts.c S2/src/facts/facts.c
+--- RM/src/facts/facts.c	2026-12-21 19:18:30.178827321 -0500
++++ S2/src/facts/facts.c	2026-12-21 19:57:58.634171733 -0500
+@@ -347,10 +347,59 @@
+             !pcrec_opt_has(s->cx->opt, PCREC_FORCE_PREFILTER));
+ }
+ static bool rs_landmark_free(const RunSel *s) { return !s->keeps; }
++static bool rs_denied(const RunSel *s) { (void)s; return getenv("PROTO_DENY") != NULL; }
++static bool rs_no_rate(const RunSel *s) { return !pcrec_find_byte_rate(s->cx); }
++static bool rs_no_scan(const RunSel *s)
++{ const Job *j = s->cx->job; return !(j->fit.chosen == ENGM_DFA || j->fit.prefilter); }
++static bool rs_no_restart(const RunSel *s) { return pcrec_bound_negative(pcrec_bound_of(s->wide->whole_maxoff)) && !pcrec_dfa_primed(&s->cx->job->dfa); }
++static bool rs_no_landmark(const RunSel *s)
++{
++    int lo, hi;
++    if (s->cons->whole_len) {
++        pcrec_run_cons(s->wide, &lo, &hi);
++        return lo < hi && !pcrec_bound_bounded(pcrec_bound_of(s->cons->whole_maxoff));
++    }
++    pf_ask(s->cx, PF_REQ_SET_MAXOFF, false);
++    const ReqSet *q = &s->cx->job->pf.req_set;
++    for (int b = 0; b < 256; b++)
++        if (q->bits[b >> 3] >> (b & 7) & 1 && q->maxoff[b] < PCREC_W_UNBOUNDED) return false;
++    return true;
++}
++static bool rs_nothing_rarer(const RunSel *s)
++{
++    int lo, hi;
++    pcrec_run_cons(s->wide, &lo, &hi);
++    return pcrec_run_scan_index(pcrec_find_byte_rate(s->cx), s->wide, 0, s->wide->whole_len) >= lo;
++}
++static bool rs_one(const RunSel *s) { return memcmp(s->cons, s->wide, sizeof(ReqRun)) == 0; }
++static bool rs_holds(const RunSel *s)
++{
++    const ReqRun *c = s->cons, *w = s->wide;
++    if (c->whole_len) {
++        for (int i = 0; i + c->whole_len <= w->whole_len; i++) {
++            int k = 0;
++            while (k < c->whole_len && !memcmp(c->pos[k], w->pos[i + k], 32)) k++;
++            if (k == c->whole_len) return true;
++        }
++        return false;
++    }
++    const ReqSet *q = &s->cx->job->pf.req_set;
++    int b = pcrec_find_set_pick(pcrec_find_byte_rate(s->cx), q->bits, q->rightmost);
++    for (int i = 0; i < w->whole_len; i++) if (pcrec_run_byte(w, i) == b) return true;
++    return b < 0;
++}
+ static const struct { const char *name; bool (*when)(const RunSel *); int cand; } run_choice_rows[] = {
++    { "one-run",       rs_one,                  0 },
+     { "no-reentry",    rs_no_reentry_predicted, 1 },
+     { "landmark-free", rs_landmark_free,        1 },
+-    { "consumed",      NULL,                    0 },
++    { "denied",        rs_denied,               0 },
++    { "no-rate",       rs_no_rate,              0 },
++    { "no-scan",       rs_no_scan,              1 },
++    { "no-landmark",   rs_no_landmark,          1 },
++    { "no-restart",    rs_no_restart,           0 },
++    { "nothing-rarer", rs_nothing_rarer,        0 },
++    { "holds",         rs_holds,                1 },
++    { "landmark-out",  NULL,                    0 },
+ };
+ 
+ static void pf_choose_req_run(Ctx *cx)

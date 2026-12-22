@@ -1,0 +1,21 @@
+FAIL: §4 [utf8, DFA] RX_FINDINGS x1 "byte-rate=default:dfd200e9f5675d8f" / rx_info.findings "byte-rate=default:dfd200e9f5675d8f", expected "byte-rate=none" on both
+FAIL: §4 [utf8, VM] RX_FINDINGS x1 "byte-rate=default:dfd200e9f5675d8f" / rx_info.findings "byte-rate=default:dfd200e9f5675d8f", expected "byte-rate=none" on both
+FAIL: §6 [note] no 'declares no query' note, or a wrong stamp: 
+FAIL: §14 C-E1-1 none/byte: byte-rate digest 1822fb973b95a4da, findings_ref.py computes 7b8260b3c3259a41
+FAIL: §14 C-E1-1 none/utf8: byte-rate is ('authored', 'PRESENT', 'PRIOR_AUTHORED', 'default', '0', '-'), the table says ('prior-none', 'PRESENT', 'PRIOR_NONE', '-', '0', '-')
+FAIL: §14 C-E1-1 copy/byte: byte-rate digest 1822fb973b95a4da, findings_ref.py computes 7b8260b3c3259a41
+FAIL: §14 C-E1-1 copy/utf8: byte-rate is ('authored', 'PRESENT', 'PRIOR_AUTHORED', 'default', '0', '-'), the table says ('prior-none', 'PRESENT', 'PRIOR_NONE', '-', '0', '-')
+FAIL: §14 C-E1-1 mdef/utf8: byte-rate is ('authored', 'PRESENT', 'PRIOR_AUTHORED', 'default', '0', '-'), the table says ('prior-none', 'PRESENT', 'PRIOR_NONE', '-', '0', '-')
+FAIL: §14 C-E1-1 auth/utf8: byte-rate is ('authored', 'PRESENT', 'PRIOR_AUTHORED', 'default', '0', '-'), the table says ('prior-none', 'PRESENT', 'PRIOR_NONE', '-', '0', '-')
+FAIL: §14 C-E1-1 inc/byte: byte-rate digest 1822fb973b95a4da, findings_ref.py computes 7b8260b3c3259a41
+FAIL: §14 C-E1-1 l1none/byte: byte-rate digest 1822fb973b95a4da, findings_ref.py computes 7b8260b3c3259a41
+FAIL: §14 C-E1-1 reach: T-KIND row(s) ['prior-none'] never fired
+FAIL: [3.6] -e utf8: x(é|è)y: RX_REQ_BYTE is "120", expected "121"
+FAIL: [3.6r] -e utf8: x(é|è)y: RX_REQ_RUN is "78c3a879@0/fffffeff", expected "78c3a879@3/fffffeff"
+FAIL: [3.7c] -e utf8: RX_REQ_BYTE is "120", expected the rightmost member 101 — the prior is being read under an encoding it is not keyed to
+FAIL: [5.3] Q[0-9]+x (utf8): RX_REQ_WHY is "dominated", expected "emitted" (under utf8 the pick is the RIGHTMOST member (x), which is not the prefilter's byte — identity only)
+FAIL: [5.8] (x?)([a-z]+)+Z.@\1 [-e utf8]: rq_set is { 64 }, expected { 90 } (the same under utf8: the rightmost fallback picks @ (64), so Z (90) is the rest)
+FAIL: [5.11] (?i:elect).+= [-e utf8]: lead 61, REQ_RUN "454c454354@3/dfdfdfdfdf", REQ_WHY "emitted"; expected lead 61, REQ_RUN "454c454354@4/dfdfdfdfdf", "emitted" (NONE: a byte against a two-member pair, so the byte leads (S is not a pair under utf8: it folds with U+017F too; [RUN-POS-SET] S2 re-ai
+FAIL: [5.11] é@ [-e utf8]: lead -, REQ_RUN "c3a940@2", REQ_WHY "dominated"; expected lead -, REQ_RUN "c3a940@2", "emitted" (NONE: a byte against an exact byte ties, and a tie keeps the run alone)
+FAIL: [5.11] 日本|日曜|日付 [-e utf8]: lead -, REQ_RUN "e697a5[e4e6][9b9cbb][989cac]@1", REQ_WHY "emitted"; expected lead -, REQ_RUN "e697a5[e4e6][9b9cbb][989cac]@2", "emitted" ((C) alt-shared: NONE scans the exact continuation byte 0xA5, not the lead-byte pair {E4,E6} at 3 ([RUN-POS-SET] S2: the run now 
+FAIL: [5.11] (?i:elect) [-e utf8]: lead -, REQ_RUN "454c454354@3/dfdfdfdfdf", REQ_WHY "emitted"; expected lead -, REQ_RUN "454c454354@4/dfdfdfdfdf", "emitted" ((C) all pairs tie, so the rightmost, as before)
