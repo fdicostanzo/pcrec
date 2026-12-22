@@ -99,7 +99,10 @@ const unsigned char pcrec_ascii_fold[256] = {
  * (`(?i)[\x{0}-\x{10FFFF}]` is a legal pattern), while the relation's domain
  * is 52 entries here and 2,938 there whatever the pattern says. It is also
  * what the pre-stage-4 spelling of `cls_casefold` already did, so the byte
- * arm below is that loop moved, not rewritten. */
+ * arm below is that loop moved, not rewritten. The two walks over the Unicode
+ * links visit only the links inside the set's intervals (`fold_link_in`): a
+ * caseless literal is a set of one, and probing all 2,938 for each was most
+ * of what a caseless word cost to parse. */
 
 static void ascii_partners(const PcrecCpSet *in, PcrecCpSet *out)
 {
@@ -108,18 +111,43 @@ static void ascii_partners(const PcrecCpSet *in, PcrecCpSet *out)
             pcrec_cpset_add(out, pcrec_ascii_fold[c], pcrec_ascii_fold[c]);
 }
 
-/* `cp`'s next fold-class member, or `cp` when it has none. Binary search: the
- * generator emits the links sorted by `cp` and nothing else may write them. */
-static unsigned ucd_fold_next(unsigned cp)
+#define FOLD_NLINKS (sizeof pcrec_ucd_fold_links / sizeof *pcrec_ucd_fold_links)
+
+/* The index of the first fold link at or above `cp`, or FOLD_NLINKS. Binary
+ * search: the generator emits the links sorted by `cp` and nothing else may
+ * write them. */
+static size_t fold_link_first(unsigned cp)
 {
-    size_t lo = 0, hi = sizeof pcrec_ucd_fold_links / sizeof *pcrec_ucd_fold_links;
+    size_t lo = 0, hi = FOLD_NLINKS;
     while (lo < hi) {
         size_t mid = lo + (hi - lo) / 2;
         if (pcrec_ucd_fold_links[mid].cp < cp) lo = mid + 1;
-        else if (pcrec_ucd_fold_links[mid].cp > cp) hi = mid;
-        else return pcrec_ucd_fold_links[mid].next;
+        else hi = mid;
     }
-    return cp;
+    return lo;
+}
+
+/* `cp`'s next fold-class member, or `cp` when it has none. */
+static unsigned ucd_fold_next(unsigned cp)
+{
+    size_t i = fold_link_first(cp);
+    return i < FOLD_NLINKS && pcrec_ucd_fold_links[i].cp == cp
+               ? pcrec_ucd_fold_links[i].next : cp;
+}
+
+/* The first link at or after `i` whose code point is in `in`, or FOLD_NLINKS.
+ * `*k` is the caller's interval cursor, 0 to start. Both lists are sorted, so
+ * a walk by this function visits the members' links in ascending order and
+ * searches once per interval: a one-letter set costs one search, not a probe
+ * of every link. */
+static size_t fold_link_in(const PcrecCpSet *in, int *k, size_t i)
+{
+    for (; *k < in->n && i < FOLD_NLINKS; ++*k) {
+        if (pcrec_ucd_fold_links[i].cp < in->iv[*k].lo)
+            i = fold_link_first(in->iv[*k].lo);
+        if (i < FOLD_NLINKS && pcrec_ucd_fold_links[i].cp <= in->iv[*k].hi) return i;
+    }
+    return FOLD_NLINKS;
 }
 
 /* The Unicode fold relation's partner function: for each fold-link table entry
@@ -129,11 +157,10 @@ static unsigned ucd_fold_next(unsigned cp)
  * rather than the set's members. */
 static void ucd_partners(const PcrecCpSet *in, PcrecCpSet *out)
 {
-    size_t n = sizeof pcrec_ucd_fold_links / sizeof *pcrec_ucd_fold_links;
-    for (size_t i = 0; i < n; i++) {
+    int k = 0;
+    for (size_t i = 0; (i = fold_link_in(in, &k, i)) < FOLD_NLINKS; i++) {
         unsigned cp = pcrec_ucd_fold_links[i].cp, m;
         int guard = 0;
-        if (!pcrec_cpset_has(in, cp)) continue;
         /* Walk the cycle back to `cp`, adding every OTHER member. The bound is
          * belt to the generator's braces: it asserts no class exceeds
          * PCREC_FOLD_MAX_ORBIT, and a cycle that did not close would otherwise
@@ -153,11 +180,11 @@ static void ucd_partners(const PcrecCpSet *in, PcrecCpSet *out)
  * whose only partners are outside Latin-1 (µ, ÿ, ß) folds to nothing. */
 static void latin1_partners(const PcrecCpSet *in, PcrecCpSet *out)
 {
-    size_t n = sizeof pcrec_ucd_fold_links / sizeof *pcrec_ucd_fold_links;
-    for (size_t i = 0; i < n; i++) {
+    int k = 0;
+    for (size_t i = 0; (i = fold_link_in(in, &k, i)) < FOLD_NLINKS; i++) {
         unsigned cp = pcrec_ucd_fold_links[i].cp, m;
         int guard = 0;
-        if (cp > 0xFFu || !pcrec_cpset_has(in, cp)) continue;
+        if (cp > 0xFFu) break;
         for (m = pcrec_ucd_fold_links[i].next;
              m != cp && guard < PCREC_FOLD_MAX_ORBIT;
              m = ucd_fold_next(m), guard++)

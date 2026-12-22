@@ -25,7 +25,10 @@ def one(b, t, tag):
 
 def pair(it):
     i, t = it
-    return t, one(ref, t, "a%d" % i), one(new, t, "b%d" % i)
+    a, b = one(ref, t, "a%d" % i), one(new, t, "b%d" % i)
+    if a[0] != b[0]:      # `perf stat` now and then loses the child's exit code: ask again without it
+        a, b = ((subprocess.run(ci.argv_for(x, t), capture_output=True).returncode,) + r[1:] for x, r in ((ref, a), (new, b)))
+    return t, a, b
 
 mv = dg = slow = ok = refused = 0
 ta = tb = 0
