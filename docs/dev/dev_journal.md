@@ -29340,3 +29340,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 2026-12-22 09:17 Owner: `pair-and-longer-compare` yes to all three (D220). `search-choice-go` asked next.
 - 2026-12-22 09:28 k195fix2 DELIVERED feef0c094: K195 criterion met in one version (growth, price worst x1.051, gain 31x to 116x at 16 KB); review r286 launched, 6 box jobs owed. Lane toolrowsfix launched on r285's rulings.
 - 2026-12-22 09:32 Owner: BUILD GO for KEEP, PAIR, SPAN, TABLE in that order, JSON losses accepted (D221); a JSON frequency table filed as [JSON-RATE-TABLE] from their remark. Kit request R-58 filed for KEEP. Corrected: 6 of 8 JSON lookbehinds are slower by rev 5's count, not 7.
+- 2026-12-22 09:35 Owner: BUILD GO for `A & B` and `A & ~B`, U7a to U7e (D222); U7a starts after subsetwide lands. subsetwide `.suites` RED: test-codegen (K37, one compiler call with no bound), test-registry (limits manifest), test-cloud-population (mech shards).

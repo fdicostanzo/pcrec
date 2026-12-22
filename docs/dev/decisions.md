@@ -10597,3 +10597,10 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING.** Build go for KEEP, PAIR, SPAN and TABLE, in that order, and the exception to D212 addendum 1's hold for these four. One at a time: recount on main's tip, full tests, a code round and timing before the next starts. A timing loss of a kind he has not accepted stops the work and goes back to him.
 - **JSON.** The losses of SPAN on JSON are accepted as shown: of eight JSON lookbehinds six are slower, x47 at worst (`(?<="engine": ")vm`), two about twice as fast. This extends D186 addendum 4, which was given on x12.
 - **OBSERVATION: a JSON frequency table.** A caller with JSON could name one, as `log` and `weblog` are named today with `--analysis`. Filed as [JSON-RATE-TABLE]; not a go for it.
+
+## D222 — `intersection-go`: build `A & B` and `A & ~B` (Frank, 2026-12-22, session 163)
+
+- **His words.** > intersection-go: go
+- **The question he answered.** "Shall I start building `A & B` and `A & ~B`, all five steps in order, once the wide-alternation fix lands?" Put to him with the counts: 23 of 38 example programs work, 15 are refused; too big to build are 3 of 20 programs with three filters and 8 of 13 with more.
+- **RULING.** Build go for U7a to U7e of docs/design/checkers/span_row.md, in that order, each with its code round before landing. The package is optional and off by default, and with it off today's patterns keep their C exactly (goal 2).
+- **Start.** U7a after lane subsetwide's fix lands (both change the DFA builder).
