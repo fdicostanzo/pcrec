@@ -81,6 +81,14 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 192 MiB cap; sabotage S4793. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197.
 
+## K200 — OPEN (found by lane altbound, 2026-12-22; no plan row: a bug, D203) — the DFA element budgets charge the states kept, not the work of computing them
+
+REPRO: n alternatives `[subset of a-j, z]` + the decimal i, inside `(?:..){2}z`, `--engine=dfa`: at n = 1,000 / 2,000 / 4,000 the charge is 2.5 / 9.9 / 39.2 M elements while the closure takes 89 / 350 / 1,392 M steps, 0.7 / 2.7 / 12.4 s of CPU (counted with a counter in a scratch build; docs/dev/lanes/altbound_report.md on lane/altbound).
+
+MECHANISM: `PCREC_MAX_SUBSET_ELEMS` and `PCREC_MAX_AUTO_DFA_ELEMS` share `subset_charge` (src/ir/dfa.c), which counts a state's elements when the state is stored. About 35 closure steps go into one charged element here, so the 48 M cap allows about 1,700 M steps, 15 s.
+
+CLASS: a budget on what is stored, read as a budget on work (K198 was the same class in altnf.c; K166 is the known memory leak of this same charge). Why K193 is slow inside its budget. A charge on the work moves which patterns fall back to the VM, so the limit's value must be measured again.
+
 ## K193 — OPEN (found by lane lmspine's whole-compiler probe, 2026-12-21; no plan row: a bug, D203) — alternatives that nothing factors compile quadratically, 15 s of CPU at 4,000
 
 REPRO: n alternatives opening with distinct overlapping classes (`[qa]0|[qb]1|[qab]2|...`) inside `(?:..){2}z`: 0.82 / 3.1 / 15.1 s at n = 1,000 / 2,000 / 4,000 and 31 / 76 / 283 MB (docs/dev/lanes/lmspine_evidence/sib.py on lane/lmspine).
