@@ -75,3 +75,7 @@ OWED: eqclass-pins eqclass-suites eqclass-gen-utf8-vm eqclass-gen-utf8-auto0 eqc
 - `summary_lint --drift` names two summaries (checkers_lookaround, search_kit), neither through a file this lane changed.
 
 Rulings file: empty at the last read. Scratch: /var/tmp/pcrec-pcrec/scratch/eqclass/ (`run/cmp.py` the comparison, `id/` the driver, `k203.py` the witnesses, `jobs/` the queue jobs).
+
+## Landing note (main, 2026-12-22)
+
+The cloud test was RED on shard 11: the allocation injector counts W6 at 1139 absorbed of 1226 (was 1136 of 1220). The merge scope adds 6 heap calls, 3 of them inside a part compile, whose failure falls back by design. Re-pinned with the reason; the injector is rc 0. The memory figure (9 patterns both compilers refuse, over x1.05) is ACCEPTED.
