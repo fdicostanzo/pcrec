@@ -753,10 +753,18 @@ int fd_find(const mf_art *art, const mf_site *s, const mf_hooks *def, const fd_s
  * first-match order decide the span's chain LINK (§1.2 [rev3 D3]):
  *   P0  a REQUIRED span (the route with no DFA scan in front, K65/K66):
  *       verified, every member and the WHOLE run (`member` 0);
+ *   PL  the lone byte (R-58): the set's pick, where neither the start
+ *       search's byte nor a compared position of the run proves it, is
+ *       verified, ahead of a tested run. `pres_lone` where P2 would have
+ *       dropped it;
  *   P2  G1, ported: the start search's proof (`pres_proof`, the kit's own
  *       proven0 restated by the host) stands for the site's leading check,
- *       so EVERY span is `proven_by` and none is verified (the verdict is a
- *       site's, its port answers once);
+ *       so every span that PL did not take is `proven_by` and not verified
+ *       (the verdict is a site's, its port answers once). That is a verdict
+ *       on the check, not a proof of each byte: a needed byte other than the
+ *       pick may then be tested nowhere;
+ *   PD  the decline (R-38 Part D): a stated run with no position the kit
+ *       finds is not verified, on an OPTIONAL route;
  *   P3  the pick, ported: of the set, its pick (`member` 1 + its index in
  *       `pspans`) is the one member verified, and only where no run is
  *       stated (a run's window is then the site's one check); of the run,
@@ -868,9 +876,11 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
        own, but P3's member rule reads whether the run is TESTED (`trun`),
        so the run's link is known before any member's; and row PL and the
        coverage rule below read `held`, the bytes the run proves where it is
-       compared: the whole run where the start search proves it, the reply's
-       VERIFIED EXTENT where it is tested (a run longer than the extent is
-       compared nowhere else), nothing where it is declined */
+       TESTED: the reply's VERIFIED EXTENT (a run longer than the extent is
+       compared nowhere else). Nothing where it is declined. Nothing is
+       added where the start search proves the run either: P2 takes a run
+       only where that search runs on the run's own scan byte, and that byte
+       is what PL's `scanned` reads */
     int trun = 0, lone = -1;
     uint8_t held[32];
     memset(held, 0, sizeof held);
@@ -949,8 +959,6 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
             }
             trun = 1;
             fd_run_bytes(rs, cls->run.ver_lo, cls->run.ver_len, held);
-        } else if (!member && k.proven_by) {
-            fd_run_bytes(rs, 0, rs->len, held);
         }
         /* P4, the order row, asked on its own (deny, gate, predicate); a pick
            PL decided leads a tested run without it */

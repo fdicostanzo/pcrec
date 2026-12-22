@@ -5368,3 +5368,9 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - G2 presence: 69 of the 354 rendered sites move, the same in every pass; the seven site hashes are re-pinned. The same kit with PL's fact never set writes the old files.
 - G2 landmark context: PL puts a byte test in front of a run, and vrun serves a site with one predicate only, so five sites left its rungs. Odd run sites now deny PL (`no-lone-byte`); four of the five are back and no floor moved. New floors `g.run_nolone`, `g.run_led` (the second goes red with PL dead).
 - `fd_pres`: PL's question to P2 is asked quietly. It was counted as an ask of P2 with no record behind it (test-memfn-rows red in the cloud).
+
+## 2026-12-22 — R-58 (KEEP), the kit's part of review r293 (lane keepbyte3)
+- `fd_pres`: the branch "the start search proves the run: all its positions count" is gone; no corpus artifact moved without it (C9).
+- Texts: finder.c's header on the presence decision names PL and PD and no longer says that a proven site tests nothing; memfn.h's `pres_lone` no longer says that the search finds the same landmark; the switch text of `pres-set-lead` says what is left when it is denied.
+- rows.tsv: P3's witness denies PL, so its line shows P3 testing the pick again (C10).
+- Owed: the N2 census fills PL's floor and re-reads P3's and P4's (C11).
