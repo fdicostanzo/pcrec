@@ -1,0 +1,583 @@
+id	old_line	old_rule_head	new_home
+1	1	--- name: pcrec-critic description: Run an adversarial critic round on a pcrec (or memfn kit)	SKILL.md head
+2	1	DESIGN document, CODE change, or both, or on an ARCHITECTURE note (the pcrec-architect skill's output)	SKILL.md head
+3	1	The manager launches one opus COORDINATOR agent that freezes the subject, picks lenses from the declared lens 	SKILL.md head; SKILL.md §9.2
+4	1	the manager then rules the dispositions and launches the fixes.	SKILL.md head
+5	1	Use before the design step (architecture), before a build go (design) or before landing (code)	SKILL.md head
+6	1	Args: arch|design|code|both, the subject (doc path, branch or commit), a topic name. --- # pcrec critic round	SKILL.md head
+7	8	A critic round reviews a DESIGN document, a CODE change, or both, or an ARCHITECTURE note (mode `arch`, writte	SKILL.md head
+8	8	The guide holds the rules critics review against;	SKILL.md head
+9	8	this skill holds the procedure.	SKILL.md head
+10	8	When the two disagree, the guide wins and you fix the skill.	SKILL.md head
+11	14	Lenses are chosen per subject from the table in section 4.	SKILL.md §4
+12	14	No lens set is standard because an earlier round used it (Frank, 2026-10-23). ## 1. Roles	SKILL.md §4
+13	19	| role | who | does | never |	SKILL.md §1
+14	21	| **launcher** | the manager | names subject, mode and topic;	SKILL.md §1
+15	21	launches the coordinator; rules every disposition;	SKILL.md §1
+16	21	launches fix lanes; accepts or declines proposed skill/guide changes | tells the coordinator any known finding	SKILL.md §1
+17	22	| **coordinator** | ONE opus agent, background | sections 2-7: freeze, profile, lenses, briefs, launch, monito	SKILL.md §1
+18	22	edits code; commits; merges |	SKILL.md §1
+19	23	| **critics** | 2-5 agents launched BY the coordinator | one narrow question each, read-only, findings to a fi	SKILL.md §1
+20	24	| **verifier** | one agent launched by the coordinator | re-runs every CONFIRMED finding that would change cod	SKILL.md §1
+21	26	Why a coordinator (Frank, 2026-10-23): every critic report woke the manager's large context (about a dozen tur	SKILL.md §1
+22	26	A fresh coordinator is cheaper per turn and is blind by construction.	SKILL.md §1
+23	26	Subagents can launch subagents (tested 2026-10-23), but a nested agent's final reply may NOT reach its parent:	SKILL.md §1
+24	35	Topic names are unique per DAY across main and the kit (prefix the kit's with `memfn-`; 2026-11-12 the kit's c	SKILL.md §2.1
+25	35	A design round's topic differs from its arch round's: `<topic>-design` (r242 reused r237's dir)	SKILL.md §2.1
+26	35	The LAUNCHER assigns the review number N in the launch prompt;	SKILL.md §2.2
+27	35	a coordinator never negotiates it, and never SendMessages an ended agent for a non-essential question (it resu	SKILL.md §2.2
+28	35	[pilot 2026-11-18, r49 C-1, r50 4]	SKILL.md §2.2
+29	35	Launch one agent: `model: opus`, background, name `crit-<topic>`, prompt = "COORDINATOR critic round <topic> (	SKILL.md §2.4
+30	35	Read /home/pcrec/projects/pcrec/.claude/skills/pcrec-critic/SKILL.md sections 3-8 and follow them as the coord	SKILL.md §2.4
+31	35	When the denylist covers a file the subject cites as a REQUIREMENT, say so and QUOTE the cited lines in the la	SKILL.md §2.5
+32	35	An architect lane's `NAME_rulings.md` is the manager's ruling TO the lane, not its output: leave it off the de	SKILL.md §2.5
+33	35	Say NOTHING about known results.	SKILL.md §2.6
+34	35	Then go about other work; the coordinator hands back one message when the draft is ready. ## 3.	SKILL.md §2.6
+35	46	Freeze and profile (coordinator) 1. Subject:	SKILL.md §3.2
+36	49	- code: `git rev-parse` the branch yourself (never a hash from prose);	SKILL.md §3.2
+37	49	record When the subject branch carries commits beyond the lane (an earlier unit, a merge of main), BASE is the	SKILL.md §3.2
+38	49	`SUBJECT` and `BASE=$(git merge-base main SUBJECT)`.	SKILL.md §3.2
+39	52	- design: the document path AND the commit that holds it (`git log -1 --format=%H -- <doc>` on its branch); cr	SKILL.md §3.2
+40	52	ALSO record the commit a BUILD would land on (normally main HEAD), build the review tree THERE and tell critic	SKILL.md §3.2
+41	52	any cited code that moved between them is a finding (2026-10-29 r4 p48).	SKILL.md §3.2
+42	56	- arch: the note path AND its commit (as design), plus the TREE commit `T` in the note's header: critics read 	SKILL.md §3.2; arch_mode.md AR-1; arch_mode.md AR-2
+43	56	Diff the note's cited sites between `T` and main HEAD; a moved site is a finding.	arch_mode.md AR-1
+44	56	The subject stays frozen until the round compiles (learnings §6, R30)	SKILL.md §3.3
+45	56	When the subject has CLIENT design docs (designs it serves or is served by), check each client's ancestry agai	setup_design.md SD-1
+46	56	At hand-back (design mode), also diff the BUILD tree's code (`git diff --stat <build commit> main -- src cli l	SKILL.md §8.2; setup_design.md SD-2
+47	56	a family member landing mid-round is FREEZE DRIFT (r103 C20)	setup_design.md SD-2
+48	56	Copy plan rows and rulings with `git show <freeze>:path`, never `scripts/entry` (it reads the live tree);	SKILL.md §3.3
+49	56	re-check main HEAD at the end of setup and record the commits landed during it [pilot 2026-11-18, r50 3]	SKILL.md §3.3
+50	56	Freeze the RULINGS too: record main's decisions.md/plan.md commit at the freeze, diff them against main at han	SKILL.md §3.4
+51	56	Locate each in-force ruling's RECORD (file:line at the freeze);	SKILL.md §3.4
+52	56	a ruling relied on with no record is a FREEZE NOTE in the draft (2026-11-06 r5: DEFAULTS (B) was ruled by mess	SKILL.md §3.4
+53	56	RE-DIFF the rulings at EACH critic return, not only at hand-back;	SKILL.md §3.4
+54	56	a ruling whose Home is the subject that lands mid-round gets a FRESH critic on its section (2026-11-06 r4 span	SKILL.md §3.4
+55	56	A mid-round ruling NOT yet homed in the subject gets a HAND MAPPING under FREEZE DRIFT (what it settles, what 	SKILL.md §3.4
+56	72	Code mode: make a clean review tree, `git worktree add --detach worktrees/crit-<topic> SUBJECT`, and build it 	SKILL.md §3.5
+57	72	NEVER under `scripts/boxlock`: a waiter yields to every ready queue job, often the subject's own validation, a	SKILL.md §3.5
+58	72	Launch the probe lenses only once `build/pcrec` exists;	SKILL.md §3.5
+59	72	a critic without a binary waits for it (poll every 10 min, up to 4 h) rather than ending source-only.	SKILL.md §3.5
+60	72	When the promise includes trace records, build BASE and SUBJECT `-DPCREC_KS_TRACE` binaries ONCE into the roun	setup_code.md SC-6; setup_code.md SC-7
+61	72	(r5 sp1g: saved three per-critic builds)	setup_code.md SC-6
+62	72	When a touched trace sits behind a guard (`PCREC_KS_TRACE`, `PCREC_CAND_TRACE`, whatever the `#if` names), gre	setup_code.md SC-6
+63	72	For MFTRACE REACH equality, build the BASE and SUBJECT MF_TRACE pairs via `tests/memfn/mk_mftrace_lib.sh` + on	setup_code.md SC-6
+64	72	a BASE tree may be a `git archive` export in the round dir (r1 sp1b)	setup_code.md SC-1
+65	72	When the subject adds or moves sabotage rows, also prebuild ONE planted compiler per moved row into the round 	setup_code.md SC-30
+66	72	BASE trees and per-commit trees build CLEAN (a `build/` seeded from the review tree outlives the archive's mti	setup_code.md SC-1
+67	72	only SUBJECT-derived plant trees are seeded.	setup_code.md SC-1
+68	72	Copy the SUBJECT `git archive` plus the review tree's `build/` into `plants/<ROW>/tree`: the archive's commit-	setup_code.md SC-30
+69	72	Apply EVERY edit the row declares (`SAB_FILE`/`SAB_BEFORE`/`SAB_AFTER` and each numbered `SAB_FILEn`/`SAB_BEFO	setup_code.md SC-31
+70	72	For a RE-AIMED row, also plant the faithful OLD shape of the class it names, and run every plant through every	setup_code.md SC-34
+71	72	For a row whose only net is an opt-in LEVERED gate (memgate with MG_ENC/MG_ENG and a --bound), run the plant t	setup_code.md SC-35
+72	72	On a FIX-UP round (the subject fixes a reviewed tree), also build the previously REVIEWED tree clean and give 	setup_code.md SC-4
+73	72	Build each plant with `build/pcrec build/pcrec-harness` (a REACH-using row needs the harness; r18 covs2a: REAC	setup_code.md SC-31
+74	72	When `src/`, `lib/` and `cli/` are byte-identical BASE vs SUBJECT (a harness-only subject), reuse the previous	setup_code.md SC-3
+75	72	When the subject ADDS a sabotage row, run the cloud population checks (`make test-cloud-population` or its scr	setup_code.md SC-16
+76	72	When the subject CLAIMS a site is unreachable (a retirement, a "witnessless guard"), prebuild an abort-on-reac	setup_code.md SC-14
+77	72	Count its hits as an rc CENSUS (one compile per pattern, the trap's own exit code), never as an emit_sweep str	setup_code.md SC-14
+78	72	After building a plant, run its row's SAB_REACH against BOTH the plant and the unplanted compiler and flag a R	setup_code.md SC-32
+79	72	A DEFAULT-FLIP subject whose design says "the deny restores the old bytes": at setup the coordinator runs the 	setup_code.md SC-13
+80	72	it frees every critic from re-proving identity (r232: ~3 min, 6,227 x 4 compiles x 2 encodings)	setup_code.md SC-13
+81	72	The check-adequacy brief then asks for the two shapes a flip leaves: suite arms that "ran the lever" now colla	setup_code.md SC-13; lenses_code.md CHECK-15
+82	72	A subject that MERGES several sites into one switch or one parameterised writer: prebuild ONE plant PER ARM of	setup_code.md SC-36
+83	72	an arm no existing row plants is where the gap hides (r233 F1: the retry writers' GUARD_FILL fill was bound by	setup_code.md SC-36
+84	72	A row that plants a PRIMITIVE shared by several readers: also prebuild one plant PER READER at setup (r246: th	setup_code.md SC-37
+85	72	A TEST-ONLY subject whose tested behaviour main has CHANGED since BASE: also build a main-HEAD tree with the s	setup_code.md SC-5
+86	72	Check that every commit hash the subject ADDS (pins, K entries, comments) is reachable from a ref and holds th	setup_code.md SC-19
+87	72	COMMON tells every critic that its deliver/lanes files are INPUTS, never written (r97: a critic emptied its ow	briefs.md BR-21
+88	72	Plant and BASE trees made from a SUBJECT `git archive` carry the denylisted lane reports: delete every denylis	SKILL.md §3.5
+89	94	Denylist (D27 applied to review): the lane's reports (`docs/dev/lanes/<lane>*`), review files on this subject,	SKILL.md §3.6
+90	94	To deny a plan.md row, locate it by `grep -n '^- \[TAG\]'` only;	briefs.md BR-10
+91	94	never print its neighbours (a `sed -n` around the tag line leaked the denied rulings, 2026-10-26 inline-c)	briefs.md BR-10
+92	94	State denied files as PATHS EXCLUDED from EVERY git diff and grep in COMMON (for PLAIN grep, `--exclude=` per 	briefs.md BR-9
+93	94	(`':!memfn/docs/journal.md'`), not only in one example command (r5 sp1g: a per-directory diff showed a denied 	briefs.md BR-9
+94	94	Remove denied files from a scratch clone with `git -C <clone> rm` or `find <clone>/<dir> ... -delete` on ABSOL	briefs.md BR-11
+95	94	never `rm` over `$(ls glob)` (r115 deleted the main tree's root CLAUDE.md, 2026-11-28)	briefs.md BR-11
+96	94	When a ruling the critics need has its ONLY record in a denied ledger (a journal, a responses file), COMMON QU	briefs.md BR-12
+97	94	Design mode, COMMITTED EVIDENCE (models, drills, lint): the coordinator RE-RUNS every evidence script of the s	setup_design.md SD-10; lenses_design.md SIM-44
+98	94	The splice battery's DECLINE lines get a REASON census: a parser limit that prints as a decline hides a whole 	lenses_design.md SIM-44
+99	94	A design whose decisions come from a committed decide script gets one lens that implements the rules from the 	lenses_design.md SIM-1
+100	94	A fix that is answer-equivalent by design (a bound, a complexity claim) ships with a non-answer detector (read	lenses_design.md SOUND-13
+101	94	A drill's CONTROL is checked for reach before briefing: compare its subject and control output per row;	setup_design.md SD-18
+102	94	a row where they are identical is unreachable for that control, and a PASS resting on it is a finding (r207: F	setup_design.md SD-18
+103	94	A DECLARED MOVER LIST is checked on the whole artifact: diff each mover's full emitted text BASE vs SUBJECT an	lenses_design.md SIM-6
+104	94	a stamp-only list misses a second axis (r208: the forward scan edge vanished on movers, x1.63)	lenses_design.md SIM-6
+105	94	A design that ADDS A ROW to a table that checks enumerate (levels, targets, sites) gets ONE lens that runs eve	lenses_design.md SIM-7
+106	94	Design mode: when the design declares new rows or REACH witnesses, build their PROTOTYPES from the design text	setup_design.md SD-20
+107	94	COMMON gives lanecheck --deliver an ABSOLUTE path (kit r212)	briefs.md BR-27
+108	94	On the Mac, the COORDINATOR takes the suite lock for a critic's long run (a critic cannot write the lock path;	briefs.md BR-20
+109	94	Design mode, evidence whose home is INSIDE the launcher's denylist (docs/dev/lanes/<lane>*): record a FREEZE N	setup_design.md SD-17
+110	94	Code mode, a subject that REPLACES an algorithm under an identity claim: build a DUAL tree (old beside new, ab	setup_code.md SC-11
+111	94	any sweep that waits on `scripts/boxlock` is the coordinator's too, launched at setup, since a critic's turn e	setup_code.md SC-10
+112	94	The BUILD itself stays unlocked, and so does a SUBJECT-vs-BASE movers sweep of about a minute (r200: one waite	setup_code.md SC-10
+113	94	`scripts/emit_sweep.py` takes the box lock ITSELF (it re-execs under scripts/boxlock): a coordinator's short s	setup_code.md SC-10
+114	94	Code mode asks the REGISTER question too: which carried plan rows' triggers does the subject fire (r197: RAISE	setup_code.md SC-22; setup_design.md SD-10
+115	94	A normalizer's line set is derived from every OUTPUT SURFACE that prints the stamp (facts, emit-ir, dumps), no	setup_code.md SC-43
+116	94	A READINESS round's first act: compile one small mover under the lever in EVERY pinned arm (r193: `-fprefilter	lenses_design.md READY-3
+117	94	A re-run checks FIDELITY as well as reproduction: one lens diffs each formula the subject states against the s	setup_design.md SD-14
+118	94	When a revision re-ran only a SUBSET of its evidence population, re-run the FULL population at the revision an	setup_design.md SD-15
+119	94	An evidence driver whose counts end in no verdict is not a check: the check-adequacy lens asks for one (r202 R	setup_design.md SD-16
+120	94	A re-run's verdict is the model's LAST LINE; an exit code is not evidence (r82 predfold1122: the first summary	setup_design.md SD-11
+121	94	A red committed evidence at the freeze is a finding even if no critic reports it (r77 predfold1121)	setup_design.md SD-11
+122	94	When an evidence script `git show`s older commits, tell critics that the round's tree copy is a shared no-chec	setup_design.md SD-13
+123	94	Before a design-mode evidence re-run, grep the successor chain's models for branch refs read by name and creat	setup_design.md SD-13
+124	94	a ref read by name is a finding (models pin commits, not branch names)	setup_design.md SD-13
+125	94	(predicate manager P-34/P-35, reviews r111/r112). 4.	setup_design.md SD-13
+126	118	Profile: what does the subject touch? Several can apply:	SKILL.md §3.8
+127	119	- design: a new mechanism or table; a measured quantity, check or data file;	SKILL.md §3.8
+128	119	a caller-facing contract; a build proposal (cost, scope); rulings it rests on	SKILL.md §3.8
+129	121	- code: emitted C; a decision table/selector/row;	SKILL.md §3.8
+130	121	a caller-facing contract; a performance claim, floor or re-pin;	SKILL.md §3.8
+131	121	checks/pins/sabotage rows; plain C structure; rulings relied on	SKILL.md §3.8
+132	124	- arch: every note has a site map, register rows and remodels-first units;	SKILL.md §3.8
+133	124	also: a planner / kit / back-end seam; rulings relied on	SKILL.md §3.8
+134	126	- merge (a commit uniting two lanes' branches; r156 vlbmerge): build BOTH parents and the merge;	setup_code.md "Merge subjects"
+135	126	the kit gets a `tri` command (parent A / parent B / merged, one pattern, three answers);	setup_code.md SC-50
+136	126	plant each row's pre-merge shape from EACH parent onto the merged tree;	setup_code.md SC-51
+137	126	the structure lens lists every parameter of a function whose caller set the merge changed and checks each stil	setup_code.md SC-52
+138	126	where two rows now plant one line, check the rows are DISJOINT, each plant against the other row's witness (F3	setup_code.md SC-51
+139	126	the prose sweep also greps the design docs for every symbol the merge deletes (F2). ## 4.	setup_code.md SC-52
+140	128	Pick lenses (coordinator)	dropped because: section heading only
+141	130	First match per profile item, union the results;	SKILL.md §4
+142	130	2-5 critics; never a lens with nothing in scope.	SKILL.md §4
+143	130	Each lens is ONE question (narrow briefs beat wide ones, measured twice)	SKILL.md §4
+144	130	Subject column: D = design document, C = code diff, A = architecture note.	SKILL.md §4
+145	134	| subject | profile item | lens | its one question | model |	SKILL.md §4
+146	136	| D C A | always | **goals** (fold into another lens if needed) | Does the design state ranked, checkable goal	SKILL.md §4 row goals
+147	136	Does the subject serve them in that order?	SKILL.md §4 row goals; lenses_design.md GOAL-1
+148	136	No goals = a DOC finding; review against the goals the design implies, saying so.	lenses_design.md GOAL-1
+149	136	In A: apply each architecture.md tier-1 high-level rule's (goal's)	arch_mode.md GOAL-A1
+150	136	CHECK line to the note, raise a FINDING against tiers 1-3 and a NOTE against tier 4 (considerations; one not f	arch_mode.md GOAL-A1
+151	137	| D | the subject is a THEORY over a family of emitted sites | **site census** | BEFORE reading the case analy	SKILL.md §4 row site census; lenses_design.md CEN-1
+152	137	a site in no case is a finding; plant "same token, other order" forms where a model classifies emitted text by	lenses_design.md CEN-2
+153	138	| A | always | **aggregation** | Read today's code at EACH site the note names, AND grep for sites it does not	SKILL.md §4 row aggregation; arch_mode.md AGG-1
+154	138	Each such site the note classes AS-IS or omits is a finding (architecture.md goal 1 and its usual technique, r	arch_mode.md AGG-1
+155	138	A deviation that HAS a register noted-deviation row and is small (architecture.md tier 1 "Judgement": one site	arch_mode.md AGG-2
+156	138	it is a finding only when it has no row or is not small.	arch_mode.md AGG-2
+157	138	Survey the declared tables before reading the note: census every declared table in src (`^static const T name[	arch_mode.md AGG-3
+158	138	the regex covers SIZED arrays (`name[N]`, `name[] =` without `static`) and ROW-PREFIX families (structs sharin	arch_mode.md AGG-4
+159	138	names match `[A-Za-z_]` (uppercase too), element types may be multi-word (`unsigned char`, `unsigned long long	arch_mode.md AGG-4
+160	138	before classing an array TEXT, grep its readers for a gating strcmp or loop: a by-name copy of another table's	arch_mode.md AGG-5
+161	139	| A | always | **site-map completeness** | BEFORE opening the note's site map, re-derive the site list by `git	SKILL.md §4 row site-map completeness; arch_mode.md SITE-1
+162	139	A plan STATE tag is not evidence: for every row the note calls PLANNED or not-started, grep its names in code 	arch_mode.md SITE-2
+163	139	Re-run every C-n grep over ALL of `src/` (not the file the note scoped it to), and grep each reader both as a 	arch_mode.md SITE-3
+164	140	| D C | a tool or change that MOVES or RENAMES files | **enumerators** | Besides every SPELLING of a moved pat	SKILL.md §4 row enumerators; lenses_code.md ENUM-1
+165	140	for each, does it fail loudly or lose the file quietly?	lenses_code.md ENUM-1
+166	140	Also: does the verify pass read a record a ruling forbids rewriting (provenance, ruled-literal tables)?	lenses_code.md ENUM-2
+167	140	(r221: ~9 script globs; r223: a variable-rooted kit glob dropping ~183 functions from a census) | sonnet |	lenses_code.md ENUM-1
+168	141	| A | always | **register** | Grep architecture.md's ride-along register (at `T`) for every file, function and	SKILL.md §4 row register; arch_mode.md REG-1
+169	141	Which touched sites show a tiers 2-3 rule's shape with no row, so the note should have PROPOSED one?	arch_mode.md REG-2
+170	141	Are proposed rows in the register's columns, each with an event?	arch_mode.md REG-2
+171	141	Are the noted-deviation rows on touched sites cited (corrected first, or not carried with a reason), and does 	arch_mode.md REG-3
+172	141	A deviation with a row and judged small is reported NOTED;	arch_mode.md REG-3
+173	141	one with no row, or not small, is a finding.	arch_mode.md REG-3
+174	141	Quote each roadmap area's "Ride-along triggers" line and dispose against IT, not its Prerequisites;	arch_mode.md REG-4
+175	141	check that each PROPOSED row's event can fire for the shapes the note foresees [pilot 2026-11-18, r49 C-4]. | 	arch_mode.md REG-2
+176	142	| A | remodels listed to land first | **first-unit identity** | Per remodel unit: is it really answer-identica	SKILL.md §4 row first-unit identity; arch_mode.md FIRST-1
+177	142	Does any unit smuggle a mover or a piece of the feature?	arch_mode.md FIRST-1
+178	142	Is a remodel the feature does not need yet listed as a unit instead of a register row with its trigger?	arch_mode.md FIRST-2
+179	142	Does each unit name the checks that bind the code it moves and every generic writer of a shape it changes (202	arch_mode.md FIRST-3
+180	142	Find binding checks by anchor LOCATION: run the anchor map (`scripts/anchor_map.py FILE:FUNC...`) over EVERY f	arch_mode.md FIRST-3
+181	142	an identifier grep is a floor; the output goes in the critics' kit [pilot 2026-11-18, r50 2, r51 1: S453..S195	arch_mode.md FIRST-3
+182	142	For a row that MOVES A WALK between passes, list every pass in the window that rewrites or DELETES what the wa	arch_mode.md FIRST-4
+183	142	For a row that MOVES A WALK between passes, list every pass in the window that rewrites or deletes what the wa	arch_mode.md FIRST-4
+184	142	For each remodel unit, name the EVENT that carries it (goal 4): "if the owner adopts the shape" is not an even	arch_mode.md FIRST-2
+185	143	| D | the owner has stated benefit criteria for this subject | **owner criteria** | Grade the subject on the o	SKILL.md §4 row owner criteria; lenses_design.md OWN-1
+186	144	| D | a new mechanism or table | **premise** | Name every assumption the design rests on and test each (grep, 	SKILL.md §4 row premise; lenses_design.md PREM-1
+187	144	When the design picks between named shapes by a COUNT, re-score the rival using the ACCEPTED note's definition	lenses_design.md PREM-3
+188	144	When a COST decides between two shapes, ask whether it is a property of the shape or of where today's code hap	lenses_design.md PREM-3
+189	144	Read the subject's own definition of each term a tested sentence uses before building a counter-model [pilot 2	lenses_design.md PREM-4
+190	144	("do we really need this?", "is this really constant?" are this lens; so is every sentence of the form "the ex	lenses_design.md PREM-1
+191	144	A replay against a part map reads type/enum/table hunks in full, never classifying by hunk-header function nam	lenses_design.md PREM-5
+192	144	Every "today the tree does X" number re-runs from the command the design must cite beside it (a number with no	lenses_design.md PREM-2
+193	144	For each new LIMIT, find the existing limits on the same object (grep `limits.def` for its producer: construct	lenses_design.md PREM-6
+194	144	(2026-11-15 covcap-r3: a new span limit sat behind the machine's own 4096-state ceiling and could never bind)	lenses_design.md PREM-6
+195	144	A builder or walk REUSED on a sub-machine (body, checker, part) is grepped for reads of compile-global facts a	lenses_design.md PREM-7
+196	145	| D C | a trust boundary (opt-in, gate, untrusted input becomes code or a file read) | **adversary** | As the 	SKILL.md §4 row adversary; lenses_code.md ADV-1
+197	145	and what an ADMITTED input can do to the rest of the output | strong |	lenses_code.md ADV-1
+198	146	| D | a table, rule or selection | **simulate** | Run the proposed rule over the real corpus or data: does it 	SKILL.md §4 row simulate; lenses_design.md SIM-1
+199	146	A registry whose marks are record pointers and whose records are reused gets a STALE-HANDLE drill (close, reop	lenses_design.md SIM-10
+200	146	When a fix guards some entry points of a handle-taking API, list EVERY function taking the handle and check ea	lenses_design.md SIM-11
+201	146	a drill whose witness needs allocator address reuse asserts that precondition and is also run under ASan quara	lenses_design.md SIM-11
+202	146	Where the output is a verdict table over measured outcomes, drill it first-match on CONSTRUCTED outcomes, the 	lenses_design.md SIM-2
+203	146	Where the design ships its own drill script, implement the rule from the design TEXT before reading the script	lenses_design.md SIM-1
+204	146	and recompute every outcome the design QUOTES from its OWN formula: a number borrowed from an evidence study's	lenses_design.md SIM-1
+205	146	and run two standing drills: ADD A NEVER-PICKED CANDIDATE (a normaliser over the candidate set, such as a rati	lenses_design.md SIM-3
+206	146	(2026-11-03 spanpick4); a rewrite run to a fixpoint and called a NORMAL FORM gets a confluence drill: every me	lenses_design.md SIM-5
+207	146	apply each ACCEPTANCE CASE AND every worked table the revision adds in the program's REAL MODE, searched vs wh	lenses_design.md SIM-20
+208	146	on a re-check that FOLDS a ruling, re-apply EVERY SAME look-alike row under each ruling folded in that revisio	lenses_design.md SIM-20
+209	146	on a ruling stated by POSITION ("the filter side of X"), test its trigger against the operator's symmetry and 	lenses_design.md SIM-21
+210	146	(2026-11-15 r14 predspec12 F1/F2); for a diagnostic whose message makes a semantic claim ('adds nothing', 'nev	lenses_design.md SIM-22
+211	146	an evidence row that shows a refusal or an error names the MECHANISM that refuses;	lenses_design.md SIM-31
+212	146	an emulator's own `raise` is not evidence (2026-11-15 r17 predspec17 F6);	lenses_design.md SIM-31
+213	146	for a design whose values are SETS, two spellings of the same set (the empty set above all) must give the same	lenses_design.md SIM-24
+214	146	DOMAIN drill: for any existential "some value" reading, run it against a complement set, a dead branch, and a 	lenses_design.md SIM-25
+215	146	where the evidence engine implements a rule by TRAPPING a poisoned value (a DOM "consulted"), swap the operand	lenses_design.md SIM-32
+216	146	when a fold introduces a NESTED program (a complemented pattern, a named program under an operator), drill eve	lenses_design.md SIM-26
+217	146	recompute every worked count with the DOCUMENT's own set-membership rules (literal domains, canonical numerals	lenses_design.md SIM-23
+218	146	read the evidence engine's HEADER for the readings IT implements: each must be a sentence of the subject, and 	lenses_design.md SIM-30
+219	146	where the design claims a regex model or an independent PCRE2 control for an operator that matches an operand 	lenses_design.md SIM-33
+220	146	when the evidence prints '(labels compared)', check each MODE's comparison key: a WHOLE key that is a bool com	lenses_design.md SIM-34
+221	146	a callout model of a TEMPORAL rule is drilled with a group set by a lookaround inside a pass (r42 predspec242 	lenses_design.md SIM-35
+222	146	diff the evidence's tokenizer/parser predicates (what begins an operand, what ends a statement) against the su	lenses_design.md SIM-30
+223	146	a rule proved on one witness whose FIRST item is already the edge case cannot separate the rule from its rival	lenses_design.md SIM-27
+224	146	for each CHECK cited as support, mutate one arm: a check no mutation of its arm can move shares its source (r4	lenses_design.md SIM-36
+225	146	A design claiming SYMMETRY under direction gets the reverse machine simulated as its own case (accept value, s	lenses_design.md SIM-40
+226	146	Assign each gap the evidence declares it does NOT model to one lens as its drill (a 0-wrong run says nothing a	lenses_design.md SIM-37; lenses_design.md SIM-38
+227	146	List every site where the design ENTERS a machine and every mode the model's case generator drives;	lenses_design.md SIM-41
+228	146	one lens drives each site the generator misses (r133 SEEDS-1/-2)	lenses_design.md SIM-41
+229	146	For a retry-only or seed site reached after a caller event, drive the caller's find-all LOOP to completion bes	lenses_design.md SIM-42
+230	146	for a decline row claiming today's stamps, put a moving construct BEFORE the declined node and a capture befor	lenses_design.md SIM-42
+231	146	On a COMBINING table (every row offers, a running best), drill "two rows offer at once, the first displaces" (	lenses_design.md SIM-4
+232	146	A unit check that simulates a machine is a second reader of the design: one lens drills its reading of EVERY v	lenses_design.md SIM-43
+233	146	the drill brief names every view (r153 REV-EDGE, r154 EDGES-1). | sonnet+ |	lenses_design.md SIM-43
+234	147	| D | a grammar or notation | **census** | For each mark and key word, classify every occurrence's meaning ove	SKILL.md §4 row census; lenses_design.md GRAM-1
+235	147	report any with two (2026-11-15 r8 predspec6: found the most items, quantified the comma claim 200/200) | opus	lenses_design.md GRAM-1
+236	148	| D | a claim of answer identity BY PROOF (a rewrite, an elision, a dropped record) | **soundness** | Build th	SKILL.md §4 row soundness; lenses_design.md SOUND-1
+237	148	(2026-10-29 r3 vmtrail: produced every answer-level repro)	lenses_design.md SOUND-1
+238	148	When the design reads a RECORD of the program (an event stream, a listing), also enumerate every statement the	lenses_design.md SOUND-2
+239	148	and build one MIS-TYPED record per kind class (a conditional fail typed FAIL, a guarded write typed SET) and c	lenses_design.md SOUND-2
+240	148	and list every post-render rewrite of the text and each check's domain, and ask whether each analysed operand 	lenses_design.md SOUND-2
+241	148	and when a design REMOVES a frame push, list every path that frame's pop reaches (later branches, the next row	lenses_design.md SOUND-3; lenses_design.md SOUND-4; lenses_design.md SOUND-5
+242	148	(2026-11-05 r3 vlookbehind: a 570M-case simulation of the rule's intent was 0-diff while the sketch's retry fr	lenses_design.md SOUND-5
+243	148	and compile every emitted-shape claim at default flags, at `-march=native` and under the second supported comp	lenses_design.md SOUND-6
+244	148	For a memo or visited mark, list every way two walked NODES share the mark's KEY (duplicate numbers, names, ca	lenses_design.md SOUND-7
+245	148	run a "why not the mutant" mutant through the design's own later checks, since a mutant caught downstream does	lenses_design.md SOUND-7
+246	148	When a design DEFERS a write (a canon once at the end), one lens greps every in-function reader of the deferre	lenses_design.md SOUND-8
+247	148	When the subject DEFERS a question about the DEFAULT population as a census or trace (a fact asked of a siblin	lenses_design.md SOUND-9
+248	148	When the subject's rule lives in a SHARED emitted body (one reseed/landing body called by several rows), the p	lenses_design.md SOUND-10
+249	149	| D | a RE-CHECK of a revised design | **fix-induced** | For each claimed fix: does it add a read, a hand, a r	SKILL.md §4 row fix-induced; lenses_design.md FIX-1
+250	149	Trace each addition in today's code (read cycles, new take cells, checks that now fire)	lenses_design.md FIX-1
+251	149	(2026-10-29 r5 landwalk2: rev 1's D3 fix closed a LOCATE->NEXT read cycle)	lenses_design.md FIX-1
+252	149	When a fix adds or changes a field, list the SIBLING fields it leaves unstated and trace every reader of them 	lenses_design.md FIX-2
+253	149	For every PAIR of fixes touching one check or one directory, recompute that check's population at the build tr	lenses_design.md FIX-3
+254	149	Trace every NEW slot write, trail entry and frame to the pass that SIZES its storage (`vm_cost_*`): a literal 	lenses_design.md FIX-4
+255	149	Quote the DEFINITION, and trace every reader, of any existing record a fix names as a fact's home (2026-11-01 	lenses_design.md FIX-5
+256	149	When a revision RESTRUCTURES a walk into numbered per-depth rules, map every conjunct it absorbs to the depth 	lenses_design.md FIX-6
+257	149	A claim that witnesses 'move with X by construction' is drilled per row KIND (verdict, facts, answer, mech REA	lenses_design.md FIX-7
+258	149	When a revision RESTATES an earlier revision's decision, diff the two sentences;	lenses_design.md FIX-8
+259	149	a dropped exclusion is a finding (2026-11-15 r16 predspec14 FIXIND-8: rev 13's 'not inside a hole' lost in rev	lenses_design.md FIX-8
+260	149	When a revision moves a fact's PRODUCER from library text to the author's input (labels, fields, separators), 	lenses_design.md FIX-9
+261	149	When a revision RE-ALLOWS an operator (here NOT on conditions), list every SAME row, warning predicate and com	lenses_design.md FIX-10
+262	149	on a re-check, diff every count the PREVIOUS ROUND'S VERIFIER printed against the number the revision publishe	lenses_design.md FIX-11
+263	149	on a re-check that WITHDRAWS rules, grep every term of each withdrawn rule over the WHOLE subject and list the	lenses_design.md FIX-12
+264	149	when a revision REPLACES prose or a table with a new table that is 'the statement', map every fact of the repl	lenses_design.md FIX-13
+265	149	For a fix that names a PREDICATE's readers, grep the predicate's NAME over src/ and classify every hit;	lenses_design.md FIX-14
+266	149	a reader list built from call sites misses a guard inside a callee (r201 FIXIND-1: `pf_emit_ofs_land`'s own `p	lenses_design.md FIX-14
+267	150	| A | a RE-CHECK of a revised arch note with no first-unit lens | **binding rows (coordinator)** | Not a criti	arch_mode.md AR-14
+268	151	| D | the LAST re-check before a build go | **readiness** | Per build unit: do its cites hold at the build tre	SKILL.md §4 row readiness; lenses_design.md READY-2
+269	151	Run the build tree's LOADER refusal paths over every new data-row shape the design writes, and list every chec	lenses_design.md READY-4
+270	151	A new record is traced through BOTH the check's own feed and the production collector the census reads (kit pa	lenses_design.md READY-4
+271	151	Run a census on the unit's BASE: which population does its STOP read (model vs observed)	lenses_design.md READY-5
+272	151	[pilot 2026-11-18, r51 3]	lenses_design.md READY-5
+273	151	A per-unit verdict, and the round's overall verdict "ready / ready with listed text fixes / not ready" (2026-1	lenses_design.md READY-1
+274	151	staff ONE readiness critic PER BUILD UNIT (2026-11-07 r13 planframe2: two 11-minute critics gave clean per-uni	lenses_design.md READY-1
+275	151	for each new legal range coupled to an existing BUILD_D/FLAG_D row, grep every `-D<row>=` reference build in t	lenses_design.md READY-6
+276	151	re-run the design's own reader-finding greps and diff their output against the design's hit lists (2026-11-15 	lenses_design.md READY-2
+277	151	when the check plan spans units, give the sabotage/witness rows to ONE readiness critic and the code items to 	lenses_design.md READY-1
+278	151	Re-derive readers by ROLE as well as by symbol: grep the sentences that name the changed function's role ("con	lenses_design.md READY-2
+279	151	When the design LOWERS a budget, re-time EVERY cell under it, not only the calibration cases (r128 READINESS-2	lenses_design.md READY-7
+280	151	When a design predates a ride-along register row that names it as its event, the register question (arch-mode 	lenses_design.md READY-8
+281	151	A sabotage row the subject cites is this lens's to check;	lenses_design.md READY-9
+282	151	other lenses report only a false premise sentence (r126 PREMISE-7)	lenses_design.md READY-9
+283	151	The per-FUNCTION anchor map (row -> enclosing function) is a standard kit item (r126 READINESS-1/6). | opus |	lenses_design.md READY-9
+284	152	| D | a definition or model replacing a foundation | **mode closure** | Run every operator of the definition i	SKILL.md §4 row mode closure; lenses_design.md MODE-1
+285	152	a property stated without its mode is a finding (2026-11-16 r31 condkind finding A: the evidence was whole-val	lenses_design.md MODE-1
+286	152	name FIND-ALL places (a `contains`/`occurrences` argument, a `records` item) as a mode of their own beside WHO	lenses_design.md MODE-1
+287	152	add a CAPTURE-STATE drill to every regex-model claim: an OPTIONAL label inside a looped place, a label looped 	lenses_design.md MODE-2
+288	152	top-level models whose items set every label on every path cannot see carry-over (2026-11-17 r40 predspec24 A1	lenses_design.md MODE-2
+289	152	the drill also covers a NULLABLE loop body (PCRE runs and keeps a final empty iteration) and the PASS FORMS at	lenses_design.md MODE-3
+290	152	the same two sentences as the simulate row (edge case in second place at `min >= 2`; mutate one arm of each ci	lenses_design.md MODE-4
+291	153	| D | a revision that changes how names resolve (a name table, a scope or export rule) | **name grid** | One l	SKILL.md §4 row name grid; lenses_design.md NAME-1
+292	153	every cell gets its deciding sentence and a run, and an undecided cell is printed, never skipped (r82: two mai	lenses_design.md NAME-1
+293	153	Name the ROOT CONCEPT the revision changes and give its definition-completeness question to ONE lens (r83) | o	lenses_design.md NAME-2
+294	154	| D | a change table against a client design doc (a fold) | **change-table completeness** | Re-derive the clie	SKILL.md §4 row change-table completeness; lenses_design.md CHTAB-1
+295	154	every hit in a site no row covers is AFFECTED or UNAFFECTED with a reason;	lenses_design.md CHTAB-1
+296	154	every row's cite lands on its WHOLE item (2026-11-16 r26 jointcond: a sonnet critic found 10 gaps, about 45 dr	lenses_design.md CHTAB-1
+297	155	| D C | a table / slot / mechanism | **slot tracing** | Trace every slot to the table or mechanism the design 	SKILL.md §4 row slot tracing; lenses_code.md SLOT-1
+298	155	Is it the third member of a family?	lenses_code.md SLOT-1
+299	155	When the design's build units list readers that move, this lens re-greps every named reader at SUBJECT and rep	lenses_code.md SLOT-2
+300	155	For a table CONVERSION, ONE lens owns the row-by-row BASE comparison and the others do not repeat it (r147). |	lenses_code.md SLOT-3
+301	156	| D C A | rulings relied on | **ruling check** | For each ruling, does it agree with the design and the guide,	SKILL.md §4 row ruling check
+302	156	Fold into slot tracing when that runs.	SKILL.md §4 row ruling check
+303	156	A wording the record hands to the round ("the wording is the manager's, to be checked") is diffed verbatim aga	lenses_code.md RULE-2
+304	156	Sub-part: READINGS WRITTEN AFTER THE SUBJECT'S COMMIT (the manager's later readings in the record) get a HAND 	lenses_code.md RULE-3
+305	156	When a revision WITHDRAWS a reading, re-check every KEPT reading whose stated equivalence rested on it (2026-1	lenses_code.md RULE-4
+306	156	Grep every "CF hh:mm" citation of an owner quote: each must resolve to a record entry (2026-11-16 r30 RULING-1	lenses_code.md RULE-5
+307	156	On a re-check the coordinator may add this lens whenever the record hands the manager's readings to the round,	lenses_code.md RULE-3
+308	156	When the record closes with a summary of the ruled state, the lens builds the NEXT REVISION'S RULING TABLE (st	lenses_code.md RULE-2; lenses_code.md RULE-6
+309	156	a ruling stated as a DERIVATION ("X behaves like any failing piece") is read literally in every other place it	lenses_code.md RULE-7
+310	156	diff each RECORD restatement against the question the owner AGREED TO, list by list: an item dropped or added 	lenses_code.md RULE-2
+311	156	For each ruling in force, grep the record for EARLIER rulings tagged with the same pieces and check each pair 	lenses_code.md RULE-1
+312	157	| D | a FINDINGS document handed to main (input to an architecture step) | **main's reader** | Grep decisions.	SKILL.md §4 row main's reader; lenses_design.md READER-1
+313	157	(r118, 2026-11-30) | opus |	lenses_design.md READER-1
+314	158	| D C | a measured quantity, check or data file (C: a subject that carries a written-before-data rule record, 	SKILL.md §4 row measurement; lenses_code.md MEAS-1
+315	158	For a comparison, list PER ARM every axis it changes against its reference;	lenses_code.md MEAS-1
+316	158	an arm that moves two axes cannot be read on either alone (memory `pcrec-speed-compare-apples-to-apples`; kit 	lenses_code.md MEAS-1
+317	158	A named ESTIMATOR or gate is drilled like a selection rule, on constructed outcomes: clean, one outlier launch	lenses_code.md MEAS-2
+318	159	| D | a build proposal | **cost and overlap** | What does it cost, what does it buy, what measurement triggers	SKILL.md §4 row cost and overlap
+319	159	Costlier must prove more. | sonnet+ |	lenses_design.md COST-1
+320	160	| D C | a loop, walk, fixpoint or search over a size the USER controls (pattern length, NFA/DFA states, nodes,	SKILL.md §4 row complexity; lenses_code.md CPLX-1
+321	160	For each new or changed loop nest, walk or fixpoint, state its bound in that size (O(n), O(n log n), O(n^2), .	lenses_code.md CPLX-1
+322	160	A superlinear bound in a user-controlled size is a FINDING unless the subject names a cap that binds first AND	lenses_code.md CPLX-1
+323	160	Measure, never estimate: run the path at sizes n, 2n, 4n (a nested-`+` or growth-sweep family reaches NFA-stat	lenses_code.md CPLX-2
+324	160	A loop whose only exit is a size bound (`j > n`) where a repeat or fixpoint test would end it sooner is the K1	lenses_code.md CPLX-3
+325	160	On a C subject, also run the touched compile stage over the growth sweep's largest compiling cells and report 	lenses_code.md CPLX-4; lenses_code.md CPLX-5
+326	160	a DFS that enters a shared node per reference with no visited mark is exponential in the DAG, so name the memo	lenses_code.md CPLX-3
+327	160	When the design states a worst case and asks for a witness, the brief quotes that sentence as a sub-question;	lenses_code.md CPLX-6
+328	160	for a fixpoint over a graph the user writes, ask whether a nontrivial component can ever reach a NON-refused v	lenses_code.md CPLX-6
+329	161	| C | a test runner, check, sweep or gate that runs REPEATEDLY or LONG (minutes or more) | **parallelism** | T	SKILL.md §4 row parallelism; lenses_code.md PAR-1
+330	161	Does it use the box's cores (a process pool sized to nproc/-j over independent rows, cells or shards)?	lenses_code.md PAR-1
+331	161	Is the parallel run's output identical to the serial run (the control)?	lenses_code.md PAR-1
+332	161	A long serial runner over independent units is a FINDING;	lenses_code.md PAR-1
+333	161	name the unit and the expected speed-up. | sonnet |	lenses_code.md PAR-1
+334	162	| C | emitted C | **emitted vs replaced** | Generate C and asm of the new path AND the path it replaces, and d	SKILL.md §4 row emitted vs replaced; lenses_code.md EMIT-1
+335	162	For a deletion of fields no kit `.c` reads (grep), cap identity probes at a few hundred and spend the budget o	lenses_code.md EMIT-3
+336	162	When a row moves between tables, compare the gate INPUT each walk hands gate_check;	lenses_code.md EMIT-2
+337	162	plant the contract's opposite and require a refusal.	lenses_code.md EMIT-2
+338	162	For a zero-mover unit, cap this lens's probes at ~800 compiles and spend the rest READING the equivalence argu	lenses_code.md EMIT-3
+339	162	A RULED loss or decline is re-measured against BASE on its own population AND on the population BASE optimised	lenses_code.md EMIT-4
+340	162	a with-vs-without census cannot see a regression vs BASE (r65 l3feat A: x10 on `(?<=qz)x?a:`). | strong |	lenses_code.md EMIT-4
+341	163	| D C | a caller-facing contract | **contract** | Does the code (or the design) do exactly what the spec says 	SKILL.md §4 row contract
+342	163	do names describe behaviour (D174, D80)?	lenses_code.md CONTR-1
+343	163	Code mode probes edges with the built compiler.	lenses_code.md CONTR-1
+344	163	For a new legal range, run the range's TOP (and the default) through EVERY `compile budget` cap in limits.def,	lenses_code.md CONTR-2
+345	163	When the subject restates a spec paragraph of MEASURED figures, re-run every figure AND re-read every margin/r	lenses_code.md CONTR-3
+346	163	Depth/stack families are probed at the worst POSITION, not only at the pattern's end: add a trailing element a	lenses_code.md CONTR-4
+347	164	| C | a performance claim / re-pin | **trade audit** | Every pin, floor or count moved: what speed, size or co	SKILL.md §4 row trade audit; lenses_code.md TRADE-1
+348	165	| C | checks / pins / sabotage / flags | **check adequacy** | Per new or changed check: what input makes it fa	SKILL.md §4 row check adequacy; lenses_code.md CHECK-1
+349	165	For an INVARIANCE check ("the kit never reads X"), plant the reader where the containing object is CONSUMED, n	lenses_code.md CHECK-2
+350	165	Code mode: when the subject deletes, respells or MOVES (re-indents) kit or src text, this lens runs `python3 -	lenses_code.md CHECK-3
+351	165	Classify every plant compare as SAME, SILENT-MOVE (rc 0, bytes differ) or LOUD (rc != 0), deleting old outputs	lenses_code.md CHECK-4
+352	165	For a census or backstop, plant a BYPASS whose text contains none of the conforming call's tokens;	lenses_code.md CHECK-5
+353	165	for an invariance harness demand a per-row reach table (each covered row, dropped, moves some reply or is decl	lenses_code.md CHECK-2
+354	165	For a declared map or list read by a check, plant a DELETED line and an INVENTED line;	lenses_code.md CHECK-6
+355	165	both must go red (2026-11-05 sp1e)	lenses_code.md CHECK-6
+356	165	For a WAIVER list (known findings), also plant a FLIP of each waived disagreement (the oracle or the cell move	lenses_code.md CHECK-7
+357	165	a waiver keyed on the name alone stays green (2026-11-21 r70 specfix: `\A` flip, rc 0)	lenses_code.md CHECK-7
+358	165	Name which site fields a generator family holds constant, and which kit rows that hides (2026-11-11 K38-2 revi	lenses_code.md CHECK-8
+359	165	For a LINT or CHECKER subject, run a per-clause MUTATION harness (delete or invert each rule clause and each e	lenses_code.md CHECK-9
+360	165	For a mask or scope rule over a FILE FORMAT, DIFF it against the format's own reader (e.g.	lenses_code.md CHECK-10
+361	165	`pcrec --list-source`) over the whole corpus: every line the reader calls data is masked and nothing else is, 	lenses_code.md CHECK-10
+362	165	A loud-failure guard sits at the FIRST reader in pass order: ask "which reader runs first?" for every loud-fai	lenses_code.md CHECK-11
+363	165	a "single source" claim needs a DELETION plant (remove the row / make its test false), not only the "row answe	lenses_code.md CHECK-11
+364	165	An "equivalent mutant" claim in a plant header gets a coordinator-built plant (r153 S3787)	lenses_code.md CHECK-12
+365	165	A row that plants one member of a compare+hash pair on an interned key also gets a prebuilt plant of BOTH: a c	lenses_code.md CHECK-12
+366	165	On a NEW test section OR a new test SCRIPT, run every tree-wide test-enumerating audit read-only (the TT-9 san	lenses_code.md CHECK-19
+367	165	(r187 F5); a SIZED one-critic round runs them too: the launcher runs `make test-codegen` (TT-9) on the subject	SKILL.md §2.8; lenses_code.md CHECK-19
+368	166	| D C A | a planner / kit / back-end seam | **seam round trip** (manifesto principle 9) | Could what crosses t	SKILL.md §4 row seam round trip
+369	166	Name every pointer, callback, shared state or target-language assumption that crosses.	lenses_code.md SEAM-1
+370	166	For a trace or record added for the seam, construct two inputs with EQUAL records and DIFFERENT picks (2026-11	lenses_code.md SEAM-2
+371	166	Any NEW state a seam change introduces is traced into trace shadows and emitted comments too, not only the sea	lenses_code.md SEAM-1
+372	166	For a key the subject declares, check every member is printed in the record (2026-11-05 sp1e)	lenses_code.md SEAM-2
+373	166	Plant a wrong value in EVERY neighbouring field of the struct a witness record describes, not only the field t	lenses_code.md SEAM-3
+374	167	| D C | a measurement harness (timed loops, cells, a run record) | **harness fidelity** | Is the thing TIMED t	SKILL.md §4 row harness fidelity
+375	167	Trace one cell end to end: the entry the timer calls vs the entry the answer gate calls, the population each c	lenses_code.md HARN-1
+376	167	Plant: halve the timed loop only; swap an arm's key;	lenses_code.md HARN-2
+377	167	give two identical records different cells (2026-11-06 r9 s2c: all four answer-level findings were this shape)	lenses_code.md HARN-2
+378	168	| C D | a bug fix (the subject fixes a K entry, a wrong answer, a leak, a crash or a red) | **general form (bu	SKILL.md §4 row general form (bug fix)
+379	168	Where else does the same defect occur (grep count)?	lenses_code.md GEN-1
+380	168	For a JOINER census (a primitive replacing inline tests), grep the local-variable spelling too (`x = ..tr[..];	lenses_code.md GEN-2
+381	168	Does the fix rely on a mechanism that actually exists on this path? (D203; K155.	lenses_code.md GEN-1
+382	168	Grep docs/spec and live comments for every emitted string the fix removes (r218 EMIT-1/2: a spec quote and thr	lenses_code.md GEN-3
+383	168	Runs even when the round is sized down to one critic. | sonnet |	SKILL.md §2.8
+384	169	| C | plain C structure | **house rules** | coding.md + style.md: duplication (name the shared abstraction), a	SKILL.md §4 row house rules; lenses_code.md HOUSE-1
+385	171	When a revision REPLACES a reader's input with another producer, the soundness brief lists every property the 	lenses_design.md SOUND-11
+386	171	A ruling that MOVES a piece between units gets its "what moves" sweep from ONE lens (r248 F6: three lenses, on	lenses_design.md FIX-18
+387	173	A design that names ONE writer or source shared by N render paths ("both landmarks call it"): the premise lens	lenses_design.md PREM-8
+388	173	other lenses cite its answer (r251: three lenses found the member landmark off both named functions; the gate 	lenses_design.md PREM-8
+389	175	A design that renders a filter or check into emitted text: the run kit ships a SPLICE helper and a two-sided g	setup_design.md SD-23
+390	177	A fix that introduces an ACCESSOR and substitutes it into an existing reader under a byte-identity claim: the 	lenses_design.md FIX-15
+391	177	(r252 F1: the landmark accessor replaced a head reader; `a.*z` failed the define in one compile).	lenses_design.md FIX-15
+392	179	A FILTER (reject-only) design: COMMON states that an under-checking plant returns a superset the end-to-end or	lenses_code.md CHECK-16
+393	179	the checks lens names the existing family check's direction (one-sided or exact) first (r252 F6: 4 of 17 rows 	lenses_code.md CHECK-16
+394	181	A design whose render READS a recorded decision: the fix-induced lens lists the emission ORDER of every writer	lenses_design.md FIX-16
+395	183	A revision that SPLITS or moves a function: grep the tests/mech SAB_BEFORE anchors on the split lines and name	lenses_design.md FIX-17
+396	185	A ruled fix of the form "the composer refuses X before any reader asks": at setup list every public API entry 	setup_code.md SC-20
+397	185	a refusal table driven through ONE entry cannot see a reader that runs earlier on another (r256 F1)	setup_code.md SC-20
+398	185	The coordinator posts each long job's verdict into the critics' STATUS file AS IT LANDS, from the job script (	SKILL.md §6.1
+399	185	Freeze `origin/main` beside main and re-diff it at hand-back;	SKILL.md §3.3
+400	185	the LAUNCHER runs `git fetch origin` before launch (r256 R1: an unfetched main commit read as nonexistent).	SKILL.md §2.3
+401	187	A design that lists its plants "ids at the go": the check lens's brief carries a by-row DELIVERED / RUNNER-ONL	setup_code.md SC-38; lenses_code.md CHECK-14
+402	187	Evidence files COMMON promises are in place BEFORE launch (r257 CHECKS-2/CHECKS-4; two promised files arrived 	SKILL.md §5.3
+403	189	A new walk with a BOUNDED WORK STACK or queue: the soundness brief drills its OVERFLOW at cap-1, cap, cap+1 ag	lenses_design.md SOUND-12
+404	189	a subject whose code declares its own limits/omissions list is diffed against the design's staged list at setu	setup_code.md SC-21
+405	189	the by-row plant table records WHICH LAYER each plant edits (r258 F1, F2, F4)	setup_code.md SC-38
+406	189	A timing instrument queued to decide a landing: the LAUNCHER holds its job until the round's FIX-NOW items lan	SKILL.md §2.7
+407	191	A code subject that ADDS a kit table or row: at setup the coordinator runs the full `make test-memfn-g2` (its 	setup_code.md SC-17
+408	191	"families unchanged" is no excuse (r257 landing: pc/PC1 never chosen, found only on Linux).	setup_code.md SC-17
+409	193	A subject that changes a DECLARATION (return type, signature) or SPLITS a function: at setup the coordinator r	setup_code.md SC-18
+410	193	A row declared UNDETECTED whose only detector is a unit's ONE-TIME gate gets the question: which standing chec	lenses_code.md CHECK-13
+411	195	A row the subject declares REACH-ONLY or UNDETECTED: at setup, run the tree-local censuses (start_readers_chec	setup_code.md SC-15
+412	195	IN THE PLANT TREE and a plant-vs-SUBJECT byte sweep;	setup_code.md SC-15
+413	195	either can refute the declaration in minutes (r247 CHECKS-1/3: a REACH-ONLY plant reddened a census and moved 	setup_code.md SC-15
+414	197	A rule KEYED BY NODE (a branch choice, a width group) is drilled under an EXACT repeat (each copy chooses on i	lenses_design.md SIM-45
+415	199	An INPUT-SWAP refactor (a walk now reads a shared rule where it decided inline, with test-lever overrides kept	setup_code.md SC-12
+416	201	When a subject re-adopts a shape the owner once REJECTED, the ruling lens runs the rejection's stated reason u	lenses_code.md RULE-8
+417	203	PREDICATE DOCUMENTS (subject under docs/design/predicates/ or docs/dev/pred/), design mode: read `.claude/skil	SKILL.md head
+418	205	Always add the two standing questions to one lens (say which): **sibling of a family** and **general form + un	SKILL.md §4
+419	205	In A, aggregation carries them, checked against the note's own "general form and its siblings" section.	arch_mode.md AR-12
+420	209	In arch mode, the question "does a producer or home of this new fact already exist (a ruled producer, a plan r	arch_mode.md AR-11
+421	209	other lenses cite its answer (r235: five lenses found the same ruled producer, D168 add. 4).	arch_mode.md AR-11
+422	211	An arch RE-CHECK: COMMON hands each lens the prior round's finding ids and requires a per-id status line (FIXE	arch_mode.md AR-13
+423	211	the ruling lens greps ALL addenda of every cited D-row and finds plan rows with an indent-tolerant grep (`^\s*	arch_mode.md AR-13
+424	213	ARCHITECTURE MODE (A): runs after the requirements are stable and BEFORE the design step;	arch_mode.md "ARCHITECTURE mode (A)"
+425	213	the design round later checks the design against the ACCEPTED note (a design that leaves the note's site map o	arch_mode.md "ARCHITECTURE mode (A)"
+426	213	It does NOT review the algorithm, the code, the measurements or the build cost: those belong to the design and	arch_mode.md "ARCHITECTURE mode (A)"
+427	213	Usual staffing: aggregation, site-map completeness, register (always), plus first-unit identity when the note 	arch_mode.md AR-10
+428	213	The RULING lens is STANDARD staffing whenever the note cites rulings, revisions, deliveries or owner questions	arch_mode.md AR-10
+429	213	its brief adds: grep decisions.md for every D-row citing the feature [pilot 2026-11-18, r49 C-2, r50 1: D191.3	arch_mode.md AR-10
+430	213	In design-mode setup terms (section 5), copy the note and its requirements read-only into `R/subject/`, give t	arch_mode.md AR-3
+431	213	Arch mode states section 5's R/subject copy and findings-file pre-create explicitly, and builds no review work	arch_mode.md AR-3
+432	213	On a SECTION review (a note reviewing existing sections, not a feature), each suggestion's SIZE and GATE go to	arch_mode.md AR-15
+433	213	the other lenses do not re-derive them (r91: ARV-9's ranges were derived by 3 lenses, ARV-12's writers by 3)	arch_mode.md AR-15
+434	213	On a RE-CHECK of a section review, a NEW unit's claimed effect also goes to first-unit identity (beside its si	arch_mode.md AR-15
+435	213	the row-kind checks (state, trigger, register columns) go to ONE lens;	arch_mode.md AR-15
+436	213	every sentence of the note's owner-questions section goes to the ruling lens only [r92 memfn-archrev2: G1, G9,	arch_mode.md AR-15
+437	213	For a MOVE design (a file split, a code relocation): the run kit carries a CUT ASSEMBLER that builds each prop	arch_mode.md AR-20
+438	213	the gates lens asks which gate EXECUTES each re-pointed binder (a plant no gate runs certifies nothing) and ch	arch_mode.md AR-20
+439	213	Every gate a design lists FOR A BOX is checked GREEN at the base ON THAT BOX before the design is called ready	arch_mode.md AR-21
+440	213	a gate that cannot be green there (a Linux-only target on the Mac) is a finding [r98 memfn-winsplit2: G1's mak	arch_mode.md AR-21
+441	213	Arch-mode tree: build the review tree as a `git archive <T>` export under the round dir with the denylisted fi	arch_mode.md AR-2
+442	213	The coordinator builds `build/pcrec` ONCE in that export (`timeout 900 nice make -j2`, outside the repo) befor	arch_mode.md AR-2
+443	213	critics probe with it and never build (r120: about 1 min)	arch_mode.md AR-2
+444	213	COMMON notes that `--emit-facts` prints to stdout and takes no `-o`;	arch_mode.md AR-6
+445	213	compile separately for RX_ENGINE (r120: two critics quoted a refused spelling).	arch_mode.md AR-6
+446	226	Staffing: a "strong" lens gets opus; with both in scope, at least one strong critic on behaviour (emitted code	SKILL.md §4
+447	226	A subject that moves more than ~5 sabotage rows gets an opus check-adequacy critic, one row per sabotage (2026	SKILL.md §4
+448	229	A D27 spec-first test author (tests written from the promise, denied src/ and tests/, in a `scripts/mk_d27_cel	SKILL.md §4
+449	233	Brief and launch the critics (coordinator)	SKILL.md §5.1
+450	235	First check the round dir `$PCREC_TMPDIR/scratch/crit-<topic>/` is EMPTY or absent;	SKILL.md §3.1
+451	235	if not, stop and ask the launcher for a new topic (2026-11-12 collision)	SKILL.md §3.1
+452	235	In code mode, write ONE shared run kit into the round dir BEFORE briefing (a driver that builds/runs a pattern	SKILL.md §5.3; setup_code.md SC-40
+453	235	Under a box hold, check-adequacy plants become mutations of the EMITTED C, not rebuilds.	setup_code.md SC-39
+454	235	In design mode, when the subject changes a walk over a built machine, the run kit also holds a script that app	setup_design.md SD-22
+455	235	On a re-check where `src/` is unchanged since the previous round's review tree, REUSE that round's kit and tra	setup_design.md SD-24
+456	235	if its review worktree was pruned (§6.4 prunes it), reuse the kit scripts and rebuild the tree once: 3 minutes	setup_design.md SD-24
+457	235	When the subject is a timing harness or writes measurement sets: the fidelity lens compiles the timed file as 	setup_design.md SD-25; lenses_code.md HARN-4; lenses_code.md HARN-5; lenses_code.md HARN-6
+458	235	In design mode, copy the frozen subject and its rulings record READ-ONLY into the round dir (`R/subject/`) and	setup_design.md SD-3
+459	235	When the lane's scripts read the draft or each other by RELATIVE path, also build a read-only runnable copy (`	setup_design.md SD-3
+460	235	Check the result of EVERY setup command (pre-created files, copies) before launching a critic: a hook-blocked 	SKILL.md §3.7
+461	237	For a STAGED subject, COMMON quotes every interim wrongness the design accepts for this stage (e.g.	briefs.md BR-3
+462	237	"wrong there until B") beside the no-abi/no-stamp rulings (r18 covs2a: the contract critic spent its top findi	briefs.md BR-3
+463	237	When the subject's evidence includes a sweep with committed or scratch RAW data, copy it read-only into the ro	setup_design.md SD-19
+464	237	COMMON has critics read every ruling file (decisions.md, plan.md) via `git show <freeze>:path`, never the live	briefs.md BR-12
+465	237	For a rate-sensitive subject COMMON names each rate regime and how to reach it (default prior; `-e utf8` = NON	briefs.md BR-17
+466	237	Check every regime spelling with one compile before briefing (2026-11-05 r1 sp1d: the documented spelling was 	briefs.md BR-17
+467	237	a BASE/SUBJECT compare pair counts as 2 compiles in the budget.	briefs.md BR-14
+468	237	Budgets: the TOTAL compile cap is stated ONCE and every per-tool cap (sweeps, matrices) is shown as a product 	briefs.md BR-14
+469	237	a sweep cap above the total is a brief defect (r65 l3feat: a 3,200-compile sweep cap under a 1,000 total)	briefs.md BR-14
+470	237	When the subject bumps abi, the run kit's BASE/SUBJECT compare normalizes the abi number ONLY on lines that na	setup_code.md SC-42
+471	237	A brief that sets a probe matrix states the PRODUCT next to the cap (e.g.	briefs.md BR-14
+472	237	`25 patterns x 9 arm sets x 2 encodings x 2 trees = 900 compiles; cap 600`)	briefs.md BR-14
+473	237	(2026-11-15 r4 fixposts2c: a critic miscounted its matrix and ran 900+ compiles against a ~600 cap)	briefs.md BR-14
+474	237	Write one COMMON brief file under `$PCREC_TMPDIR/scratch/crit-<topic>/` (scope When the subject's evidence inc	SKILL.md §5.1; setup_design.md SD-19
+475	237	COMMON has critics read every ruling file (decisions.md, plan.md) via `git show <freeze>:path`, never the live	briefs.md BR-12
+476	237	COMMON names which ONE lens verifies the owner's quotes word for word against the record;	briefs.md BR-6
+477	237	the others cite them without re-checking (2026-11-16 r26 jointcond: two lenses re-checked the same ~19 quotes,	briefs.md BR-6
+478	237	A lens is briefed from the SUBJECT's text, never from the record's paraphrase of what the subject should say (	briefs.md BR-2
+479	237	For a rate-sensitive subject COMMON names each rate regime and how to reach it (default prior; `-e utf8` = NON	briefs.md BR-17
+480	237	Check every regime spelling with one compile before briefing (2026-11-05 r1 sp1d: the documented spelling was 	briefs.md BR-17
+481	237	a BASE/SUBJECT compare pair counts as 2 compiles in the budget.	briefs.md BR-14
+482	237	A brief that sets a probe matrix states the PRODUCT next to the cap (e.g.	briefs.md BR-14
+483	237	`25 patterns x 9 arm sets x 2 encodings x 2 trees = 900 compiles; cap 600`)	briefs.md BR-14
+484	237	(2026-11-15 r4 fixposts2c: a critic miscounted its matrix and ran 900+ compiles against a ~600 cap)	briefs.md BR-14
+485	237	Write one COMMON brief file under `$PCREC_TMPDIR/scratch/crit-<topic>/` (scope COMMON assigns the round's PLAN	SKILL.md §5.1; briefs.md BR-6
+486	237	The plant applier demands an EXACT SAB_COUNT match per pair, so a row whose anchor occurs twice fails loudly r	setup_code.md SC-31
+487	237	COMMON: a claim that a row IS or IS NOT admitted on a cell cites the admission function's inputs from the code	briefs.md BR-4
+488	237	COMMON quotes the exact re-run command of every evidence script whose README says some rows need an extra argu	briefs.md BR-18
+489	237	COMMON: any pcrec compile of a GENERATED or growth family runs under `scripts/watchdog -s 120 -m 4g -S <lens>`	briefs.md BR-15
+490	237	Kit wrappers that run in-process blow-up checks set `ulimit -v` themselves and never detach (`setsid`, `&`, a 	briefs.md BR-15
+491	237	`exec timeout` itself is tracked (measured 2026-12-03, r153: a critic's family reached 25 GB)	briefs.md BR-15
+492	237	Before briefing, compile ONE row of each population column class (an encoding, a flag, an engine) through the 	briefs.md BR-16
+493	237	a sweep whose ERR-BOTH count exceeds the known error-row count is a kit failure (r140 KIT-1: 22% of a required	briefs.md BR-16
+494	237	When a sibling unit grew a column or field in a table this unit adds a row to, COMMON names that column and gi	lenses_code.md SLOT-4
+495	237	When a design DEFERS a write, COMMON names every in-function reader of the deferred value for one lens (r128)	lenses_design.md SOUND-8
+496	237	Design mode, a small unit (one table row, one cell): build a PROTOTYPE from the design TEXT in a `git archive`	setup_design.md SD-21
+497	237	every plant the text names is built and run there;	setup_design.md SD-21
+498	237	a choice the text leaves open is a finding (r132: 33M cells, and a detector that could not fail)	setup_design.md SD-21
+499	237	For a single-file algorithm subject the kit carries `relink.sh` (a modified source linked against the review t	setup_code.md SC-44
+500	237	In a pre-created findings file the `CRITIC COMPLETE` marker goes under its own `## End` heading: an empty PROB	briefs.md BR-22
+501	237	When the subject changes text that a function EMITS (a witness, a listing, a rendered form), COMMON lists ever	briefs.md BR-8
+502	237	a second consumer is a reader the subject moves (2026-11-20 kit R-46 round: the DFA's second consumer was near	briefs.md BR-8
+503	237	In design mode COMMON states each evidence model's re-run verdict (its last line) from `.coord/` and tells cri	setup_design.md SD-11
+504	237	When a critic or the subject reads a lane gate, COMMON states that `scripts/lanecheck` PASSES only on "laneche	briefs.md BR-27
+505	237	it prints "DONE rc=1" on a failure (r80 process)	briefs.md BR-27
+506	237	When the subject runs work in PARALLEL (a pool, workers, -j), the parallelism lens drills a worker that DIES (	SKILL.md §5.2; lenses_code.md PAR-2
+507	256	COMMON tells critics to pass patterns in single quotes or via a file and to check the `Pattern:` header of eve	briefs.md BR-13
+508	256	Where COMMON states a rule of the subject (a domain, a numeral form, a scope), it QUOTES the subject's sentenc	briefs.md BR-2
+509	256	A brief carries ONE question with at most two sub-parts and itself requires "append each finding to your file 	SKILL.md §5.2; briefs.md BR-1; briefs.md BR-23
+510	256	a critic still without findings 20 min after its one resend is replaced by a fresh, narrower critic at once (2	SKILL.md §6.1
+511	256	The COMMON template names the evidence's ORDER/SWAP switch and asks whether it can fail: a switch that reverse	briefs.md BR-5
+512	256	For a MULTI-REVISION re-check (the last reviewed revision is not the previous one) the coordinator ships the d	setup_design.md SD-4
+513	256	COMMON's output-format text tells critics that a failed final reply is EXPECTED for a nested agent and needs n	briefs.md BR-25
+514	256	COMMON asks each critic to STATE THE MINIMUM WITNESS LENGTH ITS POOL REACHED: a 0/0/0 below the witness's leng	briefs.md BR-19
+515	256	Design mode COMMON: where the design gives emitted-text pseudo-code and keeps caller guards, ONE lens hand-exe	lenses_design.md SOUND-5
+516	256	when the subject introduces a STATUS table, COMMON lists its printed RULED worked examples and ONE lens runs a	briefs.md BR-7
+517	256	the anchor map runs over every function the design moves or splits, its output in the kit [pilot, r51 1]	lenses_design.md READY-9
+518	256	In the briefs, assign each named drill topic to ONE lens, by ROOT CONCEPT as well as drill name [pilot, r48 3]	SKILL.md §4; briefs.md BR-6
+519	256	(r47: hit-carry/nullable was named in three briefs and three lenses spent effort on one finding).	briefs.md BR-6
+520	258	Output format (in COMMON): the critic CREATES its file (say it does not exist yet: critics took a named file f	briefs.md BR-22; briefs.md BR-23
+521	258	each finding has an id `<LENS>-n`, CONFIRMED (with a repro: input, command, observed vs expected) or SUSPECTED	briefs.md BR-23
+522	258	a finding against a ruled D-row cites it and argues, or drops;	briefs.md BR-23
+523	258	the file ends with PROBED-AND-HELD (with case counts);	briefs.md BR-24
+524	258	findings go under `## Findings`, ABOVE `## PROBED-AND-HELD`, never under the held heading (r102)	briefs.md BR-24
+525	258	Final reply at most 150 words.	briefs.md BR-24
+526	258	A critic whose findings-file Write is REFUSED SendMessages its findings to the coordinator AT ONCE, marked rel	briefs.md BR-26
+527	258	If a harness rule REFUSES the critic's findings-file Write, it does not route around the refusal: it returns t	briefs.md BR-26
+528	266	Each critic gets a DELIVER file beside its output (`report:` its findings file (a colon: lanecheck reads `repo	briefs.md BR-27
+529	266	the coordinator runs `scripts/lanewatch --dir $PCREC_TMPDIR/scratch/crit-<topic> NAME...` instead of waiting f	SKILL.md §6.1
+530	271	Coordinator-only notes (process.md, planted checks, suspicions) live in a `.coord/` subdirectory of the round 	briefs.md BR-21
+531	271	Each critic writes its scratch ONLY under its own `<round>/<lens>/` subdirectory, and nobody copies a revision	briefs.md BR-21
+532	271	Before briefing, check where every evidence script the critics will run writes, and redirect writes out of den	setup_design.md SD-12
+533	280	In design mode the coordinator ALWAYS PRE-CREATES each critic's findings file (cheap; it also matters when the	briefs.md BR-22
+534	280	COMMON tells every critic to APPEND to the pre-created file (Edit, or a shell append) and never to overwrite i	briefs.md BR-22
+535	282	Launch all critics in one message, background, UNNAMED (a teammate cannot name agents)	SKILL.md §5.4
+536	282	No addenda to a running critic; a missed input goes to a fresh critic. ## 6.	SKILL.md §5.5
+537	285	Monitor, verify, draft (coordinator) 1.	SKILL.md §6.1
+538	287	Critics may return in the launch turn even when backgrounded; then read the files at once.	SKILL.md §6.1
+539	287	Read each critic's FILE when it idles; a critic without its file gets ONE SendMessage asking for it.	SKILL.md §6.1
+540	287	A critic idle on its own background probes gets one nudge to resume.	SKILL.md §6.1
+541	287	Stop each critic (TaskStop) once its file is complete. 2.	SKILL.md §6.1
+542	291	Launch ONE verifier (sonnet unless a finding needs opus judgment) over all CONFIRMED findings that would chang	SKILL.md §6.2
+543	291	Give it a DELIVER block like a critic's (its file `verify.md`, one section per finding id, a closing `VERIFY C	SKILL.md §6.2
+544	291	Per plant claim the verifier records the plant compiler's exit code beside the byte verdict (r2 sp1c)	SKILL.md §6.2
+545	291	A REFUTED verdict quotes the exact call it ran;	SKILL.md §6.2
+546	291	the coordinator re-runs every REFUTED that rests on a crafted input before drafting (2026-11-03 sp1f: a verifi	SKILL.md §6.2
+547	291	The coordinator may instead verify inline, recording the calls, when every CONFIRMED finding is a quote claim 	SKILL.md §6.2
+548	291	Two critic findings that CONTRADICT each other go to the verifier as ONE item (kit round partd2, 2026-11-12)	SKILL.md §6.2
+549	291	It writes `verify.md` INCREMENTALLY, one finding at a time (a nested agent's final reply is often lost: 2026-1	SKILL.md §6.2
+550	291	A SUSPECTED coverage claim (an unplanted decision point) is settled by a coordinator-built plant from the same	SKILL.md §6.2
+551	291	A plant suspected UNDETECTED is verified against EVERY net (suite, mech, memgate levers, alloc) before it is d	SKILL.md §6.2
+552	291	Use an opus verifier when the CONFIRMED findings are interlocking semantic claims, and group same-root finding	SKILL.md §6.2
+553	302	Draft `$PCREC_TMPDIR/scratch/crit-<topic>/review.md` in the `docs/dev/reviews/` shape: subject;	SKILL.md §6.3
+554	302	lenses as run (lens, model, question, why chosen);	SKILL.md §6.3
+555	302	which lens caught what; findings by id with a PROPOSED disposition (FIX-NOW | PLAN | DOC | REJECTED | NOTED) a	SKILL.md §6.3
+556	302	PROBED-AND-HELD; by-id completeness; lessons for the guide.	SKILL.md §6.3
+557	302	Consolidate overlapping findings (name every lens that found it)	SKILL.md §6.3
+558	302	Copy critic texts and `verify.md` beside it in `review/`. 4.	SKILL.md §6.3
+559	309	Remove the review worktree (code and design modes; arch mode builds none)	SKILL.md §6.4
+560	309	(`scripts/wtprune --apply --force --quiet-min 1 crit-<topic>`: the default 120-minute quiet gate keeps a fresh	SKILL.md §6.4
+561	312	Meta-monitor the round (coordinator)	SKILL.md §7
+562	314	Keep `$PCREC_TMPDIR/scratch/crit-<topic>/.coord/process.md` AS YOU GO: per agent, launch and end time, model, 	SKILL.md §7
+563	314	brief confusions; delivery failures; blinding leaks you noticed;	SKILL.md §7
+564	314	per lens, findings raised / verified / severity / overlaps; time to draft. At the end add:	SKILL.md §7
+565	319	- **Process observations:** what slowed or confused the round, what the lens table missed or over-staffed.	SKILL.md §7
+566	321	- **Proposed changes:** concrete text for this skill, `docs/dev/guide/critics.md` or the COMMON template, each	SKILL.md §7
+567	323	- **Framework notes:** what this round says about the coordinator pattern itself (a manager launches one coord	SKILL.md §7
+568	329	Never go idle waiting on your OWN background job before hand-back (2026-11-19 r53: the coordinator idled at 09	SKILL.md §8.1
+569	329	The launcher reads the round dir at each heartbeat while a round is open.	SKILL.md §8.1
+570	331	One SendMessage to the launcher, at most 15 lines: the draft path, the answer-level and speed-level findings, 	SKILL.md §8.3
+571	337	Read the draft and `process.md`; rule each disposition (overrule with a reason);	SKILL.md §9.1
+572	337	commit the review as `docs/dev/reviews/YYYY-MM-DD-rN-<topic>.md` (+ sibling dir of critic texts), indexed in `	SKILL.md §9.2
+573	337	Before that commit, `grep -rnE 'plan\.md:[0-9]' <review>.md <review dir>` must find nothing: plan_lint PL14 re	SKILL.md §9.2
+574	337	cite a row by its tag instead.	SKILL.md §9.2
+575	337	A review must not cite a spec by LINE either (the pre-commit hook rejects it): cite the section (2026-11-15 r1	SKILL.md §9.2
+576	337	The hook did not catch it on 2026-12-19 (r251/r252 filed with match_api line cites, red only at `make test-spe	SKILL.md §9.2
+577	342	FIX-NOW items go to fix lanes on the subject branch (fresh agents, the review as brief source);	SKILL.md §9.3
+578	342	the round closes when every finding has a disposition and every FIX-NOW is landed or ruled.	SKILL.md §9.3
+579	342	In arch mode the fix lane is a FRESH architect (`pcrec-architect`, never the note's writer), and at close the 	SKILL.md §9.3
+580	346	Accept or decline each proposed process change: accepted ones go into this skill, `docs/dev/guide/critics.md` 	SKILL.md §9.4
+581	346	Framework notes go to `docs/dev/meta/coordinator_framework.md` (append, dated, with evidence). 4.	SKILL.md §9.4
+582	350	Report to the owner in plain words: what was reviewed, which lenses ran and why, what each found, what is bein	SKILL.md §9.5

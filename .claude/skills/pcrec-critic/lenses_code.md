@@ -1,0 +1,116 @@
+# Lens rules: CODE lenses, and lenses shared by design and code
+
+One heading per lens of SKILL.md section 4's file **C**. Read the headings you picked. Each rule names the shape that
+triggers it: brief the triggered ones; the rest are not in scope.
+
+## adversary
+
+- **ADV-1** As the author of an untrusted input, find every path from your bytes to code, a file read or a terminal escape that bypasses the gate, the test harness and tooling included as entry points. What can an ADMITTED input do to the rest of the output?
+
+## enumerators
+
+- **ENUM-1** Besides every SPELLING of a moved path, census every ENUMERATOR: globs (`dir/*.c`), listdir/find walks, flat copies, section lists, sabotage rows anchored in UNMOVED files that name the moved path, and globs ROOTED in a variable, a `cd` or a module name (`"$KITDIR"/src/*.c`, python sys.path imports, `"../lib"` depth idioms). For each: does it fail loudly or lose the file quietly?
+- **ENUM-2** Does the verify pass read a record a ruling forbids rewriting (provenance, ruled-literal tables)?
+
+## slot tracing
+
+- **SLOT-1** Trace every slot to the table or mechanism the design names for it ("one table per slot"). Is it the third member of a family?
+- **SLOT-2** Build units that list readers that move: re-grep every named reader at SUBJECT and report each unmoved one.
+- **SLOT-3** A table CONVERSION: ONE lens owns the row-by-row BASE comparison.
+- **SLOT-4** A sibling unit grew a column or field in a table this unit adds a row to: COMMON names that column and ONE lens answers which cell the text implies.
+
+## ruling check
+
+- **RULE-1** For each ruling in force, grep the record for EARLIER rulings tagged with the same pieces and check each pair still agrees.
+- **RULE-2** Wording the record hands to the round ("the wording is the manager's, to be checked"): diff it verbatim against every quoted copy. Diff each RECORD restatement against the question the owner AGREED TO, list by list: an item dropped or added is a finding. Test every manager restatement against every LOCKED rule.
+- **RULE-3** READINGS WRITTEN AFTER THE SUBJECT'S COMMIT get a HAND MAPPING, one per reading, onto the subject's sentences, and each is attacked. On a re-check, add this lens whenever the record hands the manager's readings to the round.
+- **RULE-4** A revision WITHDRAWS a reading: re-check every KEPT reading whose stated equivalence rested on it.
+- **RULE-5** Grep every "CF hh:mm" citation of an owner quote: each must resolve to a record entry.
+- **RULE-6** The record closes with a summary of the ruled state: build the NEXT REVISION'S RULING TABLE (stands / retired / reversed / open, by entry), not a check of the summary alone.
+- **RULE-7** A ruling stated as a DERIVATION ("X behaves like any failing piece"): read it literally in every other place its premise applies, and check that against the rulings it must keep.
+- **RULE-8** A subject that re-adopts a shape the owner once REJECTED: run the rejection's stated reason under the new rule.
+
+## measurement
+
+- **MEAS-1** Ask the docs/design/CLAUDE.md standing questions. For a comparison, list PER ARM every axis it changes against its reference: an arm that moves two axes cannot be read on either alone.
+- **MEAS-2** Drill a named ESTIMATOR or gate like a selection rule, on constructed outcomes: clean, one outlier launch, bimodal, A/A above spread, an equal-effect sweep.
+- **MEAS-3** A FROZEN verdict rule: for each verdict row, name an outcome that reaches it AND say whether known data already decides it; extend the committed series one step before calling an outcome open.
+- **MEAS-4** A stop rule stated as a share needs its denominator, unit and mode frozen, and a floor.
+
+## complexity
+
+- **CPLX-1** For each new or changed loop nest, walk or fixpoint, state its bound (O(n), O(n log n), O(n^2), ...) in pattern length, NFA/DFA states, nodes, subject bytes or corpus size, from the code by file:line, never from intent. A superlinear bound is a FINDING unless the subject names a cap that binds first AND the time at that cap is measured.
+- **CPLX-2** Measure, never estimate: run the path at n, 2n, 4n (a nested-`+` or growth-sweep family reaches NFA-state sizes cheaply) and quote the ratio per doubling (x2 linear, x4 quadratic). One size cannot tell a constant from a slope; a loop that now re-asks a gate always gets three.
+- **CPLX-3** A loop whose only exit is a size bound (`j > n`) where a repeat or fixpoint test would end it sooner is a finding. A DFS that enters a shared node per reference with no visited mark is exponential in the DAG: name the memo or the cap.
+- **CPLX-4** On a C subject, also run the touched compile stage over the growth sweep's largest compiling cells and report CPU seconds.
+- **CPLX-5** Staff this lens on a RE-CHECK whose last round predates 2026-11-22, whatever earlier rounds ran: a walk reviewed only for answers is unreviewed for cost.
+- **CPLX-6** The design states a worst case and asks for a witness: the brief quotes that sentence as a sub-question. A fixpoint over a graph the user writes: can a nontrivial component ever reach a NON-refused verdict? If not, the iteration is dead work.
+- **CPLX-7** A memory arm with one cap shows only a floor on the regression it catches: ask for the smallest quadratic term that still passes.
+
+## contract
+
+- **CONTR-1** Do names describe behaviour (D174, D80)? In code mode probe edges with the built compiler.
+- **CONTR-2** A new legal range: run its TOP (and the default) through EVERY `compile budget` cap in `src/core/limits.def`, not only the cap the design names, and check each cap's fallback sentence in the spec.
+- **CONTR-3** A restated spec paragraph of MEASURED figures: re-run every figure AND re-read every margin or ratio sentence in the sibling paragraphs and the `limits.def` row text against the new worst.
+- **CONTR-4** Probe depth and stack families at the worst POSITION: add a trailing element and a prefix.
+
+## seam round trip
+
+- **SEAM-1** Name every pointer, callback, shared state or target-language assumption that crosses. Trace any NEW state into trace shadows and emitted comments too.
+- **SEAM-2** A trace or record added for the seam: construct two inputs with EQUAL records and DIFFERENT picks. Every member of a declared key is printed in the record.
+- **SEAM-3** Plant a wrong value in EVERY neighbouring field of the struct a witness record describes, not only the field the design names.
+
+## harness fidelity
+
+- **HARN-1** Trace one cell end to end: the entry the timer calls vs the entry the answer gate calls, the population each counts, the key and hash the cell carries vs the code that ran, and whether the verdict reads the record or a live recomputation.
+- **HARN-2** Plant: halve the timed loop only; swap an arm's key; give two identical records different cells.
+- **HARN-4** Compile the timed file as the harness does and check the timed site has ONE caller.
+- **HARN-5** Readiness LOADS every measurement set the subject writes with the tree's loader.
+- **HARN-6** Plant a guard that compares two tables with the CONSISTENT edit of both, not one.
+
+## general form (bug fix)
+
+- **GEN-1** Is the defect a special case of a house rule, a mechanism or a declared table? Give a grep count of sibling sites. Does the fix rely on a mechanism that actually exists on this path (D203)?
+- **GEN-2** A JOINER census (a primitive replacing inline tests): grep the local-variable spelling too (`x = ..tr[..]; if (x == s)`) and the question's words in comments.
+- **GEN-3** Grep docs/spec and live comments for every emitted string the fix removes.
+
+## parallelism
+
+- **PAR-1** Does a repeated or minutes-long runner use a pool sized to nproc/-j over independent rows, cells or shards? The control is output identical to the serial run. A long serial runner over independent units is a FINDING; name the unit and the expected speed-up.
+- **PAR-2** Drill a worker that DIES (os._exit, OOM kill): the run fails promptly and names the unit, never hangs.
+
+## emitted vs replaced
+
+- **EMIT-1** Generate C and asm of the new path AND the path it replaces, and diff every PRE-EXISTING entry BASE vs SUBJECT.
+- **EMIT-2** A row moves between tables: compare the gate INPUT each walk hands gate_check; plant the contract's opposite and require a refusal.
+- **EMIT-3** A zero-mover unit: cap probes at about 800 compiles and spend the rest READING the equivalence argument. A deletion of fields no kit `.c` reads: a few hundred identity probes, the budget to the check lens's plants.
+- **EMIT-4** A RULED loss or decline is re-measured against BASE, on its own population AND on the one BASE optimised; a with-vs-without census cannot see a regression vs BASE.
+
+## trade audit
+
+- **TRADE-1** Cover speed, size and coverage for every pin, floor or count moved.
+
+## check adequacy
+
+- **CHECK-1** Per new or changed check: what input makes it fail, who chose it, does a witness reach the site, is the population counted (learnings §3)?
+- **CHECK-2** INVARIANCE check ("the kit never reads X"): plant the reader where the containing object is CONSUMED, and demand a reach control (the varied render differs from the absent-object render on at least one site) and a per-row reach table.
+- **CHECK-3** The subject deletes, respells, MOVES or re-indents kit or src text: run `python3 -I scripts/m6read_check_sab_anchors.py` against the review tree (SC-2); a plant may quote a body, not a name.
+- **CHECK-4** Classify every plant compare as SAME, SILENT-MOVE (rc 0, bytes differ) or LOUD (rc != 0), deleting old outputs first; a LOUD plant is caught by every corpus compile.
+- **CHECK-5** Census or backstop: plant a BYPASS whose text contains none of the conforming call's tokens.
+- **CHECK-6** Declared map or list read by a check: plant a DELETED line and an INVENTED line; both must go red.
+- **CHECK-7** WAIVER list: also plant a FLIP of each waived disagreement; a waiver keyed on the name alone stays green.
+- **CHECK-8** Name which site fields a generator family holds constant, and which kit rows that hides.
+- **CHECK-9** LINT or CHECKER subject: run a per-clause MUTATION harness (delete or invert each rule clause and each exit path); a mutant the selftest survives is a finding, and the harness becomes the fix lane's acceptance gate.
+- **CHECK-10** Mask or scope rule over a FILE FORMAT: DIFF it against the format's own reader (`pcrec --list-source`) over the whole corpus, both directions, counts reported.
+- **CHECK-11** A loud-failure guard sits at the FIRST reader in pass order: ask "which reader runs first?" A "single source" claim needs a DELETION plant (remove the row, or make its test false), not only a wrong-answer plant.
+- **CHECK-12** An "equivalent mutant" claim in a plant header gets a plant built by the coordinator. A row that plants one member of a compare+hash pair on an interned key also gets a plant of BOTH: a compare-only plant is hash-masked.
+- **CHECK-13** A row declared UNDETECTED whose only detector is a unit's ONE-TIME gate: which standing check reads this invariant until the flip, and does it target THIS defect?
+- **CHECK-14** Every RE-ANCHORED row: did its class gain a sibling site in the same change? Plant the anchor's shape there too.
+- **CHECK-15** After a default flip: which suite arms that "ran the lever" now collapse onto the default, and which witnesses' REFERENCE was the old default?
+- **CHECK-16** FILTER (reject-only) design: an under-checking plant returns a superset the end-to-end oracle cannot see (the engine re-verifies), so its checker is an EXACT kit-level comparison; COMMON says so. First name the family check's direction (one-sided or exact).
+- **CHECK-17** A generated answer file whose header says every subject shows a defect: run it through that defect's plant BLOCK BY BLOCK.
+- **CHECK-19** A NEW test section OR script: run every tree-wide test-enumerating audit read-only (the TT-9 san manifest, check_shards, the .PHONY and TEST_SECTIONS lists).
+
+## house rules
+
+- **HOUSE-1** Look for duplication (name the shared abstraction), wrong altitude, tables used as if-chains, side effects in predicates.
