@@ -1,5 +1,7 @@
 # Question `span-size-limit`: what size limit should `A & B` have, if any?
 
+**ANSWERED 2026-12-22 (D219): no limit of its own.** The page below is the question as it was put.
+
 For the owner, 2026-12-22. This follows D213: "can we study at which point a dfa starts to stutter due to cache problems or other problems?" The study is
 `docs/dev/lanes/dfacost_report.md`, reviewed as r279.
 

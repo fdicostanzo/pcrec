@@ -336,6 +336,19 @@ machine is exact (no undecided case, no root or cycle rule: C-1..C-3, C-5 (i) go
 deletion); it compares byte SETS, not rows, so `-fno-altcls-*` and `-fno-scan-edge` cannot
 move `L` or `k` (C-4); it loses no cover and keeps Z2 ruling 1 (§2, §9).
 
+**COST SINCE [COVER-WALK-QUAD] (2026-12-22, lane quadwalk; amends the paragraph below).**
+A repeated star at the entry (`.*a` x n) is the witness with many rows AND a long stretch
+that the paragraph below did not find: its rows only accumulate, n(n+1)/2 of them. `kn_walk`
+now steps a row once per byte CLASS, and once every row of a depth is a row of the next one
+(from then on each depth's rows contain the last one's) it expands new rows only, comparing
+each with the old rows' agreed set: `.*a` x 2048 expands 2,049 rows, not 2.1 M. The rules
+1-3 and every output are unchanged. tests/resource Section 1f counts the rows.
+Only a loop ONE byte long is kept: a loop of two or more bytes (`(?:bc)*ac`...) alternates
+its rows and re-expands them depth by depth, still quadratic ([COVER-WALK-DEPTHS]).
+The paragraph below is older: `kn_walk` now steps a row once per byte class, not per byte,
+and the witnesses with many rows and a long stretch that it says were not constructed are
+the repeated `.*a` above.
+
 **TERMINATION AND COST (C-1, C-7; R-2).** Every row is live, so the shortest path from
 `r0` to an accept is at most `V - 1` and the walk ends by that depth (or earlier at `L`).
 `kn_walk` steps 256 BYTES per row (`known.c`), so the walk costs 256 x (rows summed over

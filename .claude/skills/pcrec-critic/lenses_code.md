@@ -46,6 +46,8 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CPLX-5** Staff this lens on a RE-CHECK whose last round predates 2026-11-22, whatever earlier rounds ran: a walk reviewed only for answers is unreviewed for cost.
 - **CPLX-6** The design states a worst case and asks for a witness: the brief quotes that sentence as a sub-question. A fixpoint over a graph the user writes: can a nontrivial component ever reach a NON-refused verdict? If not, the iteration is dead work.
 - **CPLX-7** A memory arm with one cap shows only a floor on the regression it catches: ask for the smallest quadratic term that still passes.
+- **CPLX-8** A claim that a cost is NEW in the subject is tested with an attack built against BASE's algorithm too.
+- **CPLX-9** A fix that gives up earlier is measured on the WHOLE compile, not on the pass: giving up can cost more than finishing.
 
 ## contract
 

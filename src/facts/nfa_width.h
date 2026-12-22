@@ -1,9 +1,9 @@
 /* src/facts/nfa_width.h — the NFA-grain BYTE WIDTH WALK, public surface.
  *
  * `pcrec_width_walk` gives the byte width interval `[bmin, bmax]` of the NFA
- * it is handed, from its `anch_start`, assertions passed: `bmin` the first
- * accept's depth, `bmax` the last live depth (`PCREC_W_UNBOUNDED` when the
- * frontier never empties), both -1 for an NFA with no start. It reads the
+ * it is handed, from its `anch_start`, assertions passed: `bmin` the shortest
+ * path to accept, `bmax` the longest (`PCREC_W_UNBOUNDED` where a reachable
+ * cycle consumes), both -1 for an NFA with no start. It reads the
  * NFA and nothing else: no sealed fact, no option, no `Job` (the NFA-grain
  * shape of src/facts/CLAUDE.md's node-grain carve-out, desc.h's sibling).
  *

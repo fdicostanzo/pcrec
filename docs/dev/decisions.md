@@ -10568,3 +10568,24 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING (later).** `~` may be used more widely once its meaning there is clearly defined.
 - **What a wider `~` would have to define** (manager). A lone `~B` would be `(?s:.*)&~B`. It is useful where something bounds it (`/\*~(?s:.*\*/.*)\*/`; whole value `~(?:http:.*)|.*\.com`) and misleads in a bare search (`~foo` on `foo` finds `fo`). The refusal message should show the longer spelling.
 - **IDEA, his, low value: `~(?=B)` for `(?!B)`.** It does not follow from the meaning above: "any text that is not a match of `(?=B)`" also takes every non-empty text. The meaning that gives `(?!B)` is `(?:)&~(?=B)`, the empty text only. So it would be a rule of its own for zero-width operands. Hand-worked, not run.
+
+## D219 — `span-size-limit`, the lasting answer: `A & B` has no size limit of its own (Frank, 2026-12-22, session 163)
+
+- **His words.** > A&B should have no specific limit.
+- **The question he answered.** "Should `A & B` use only the general size limits, with no limit of its own?", asked after the study's figures (docs/design/checkers/span_limit_question.md; reviewed as r279).
+- **RULING.** `A & B` and `A & ~B` meet only the limits every pattern has: 32,000 states, 2,000,000 table entries, the emitted-size cap. No cell limit is added for them. This settles D213, whose general limits were provisional.
+- **What he was shown.** Worst measured cost within those limits: about 2 times slower on ordinary text, 3 times on text built to hurt. Those limits refuse 11 of the 33 example filters. The speeds come from the study's copy of pcrec's loop and leave out the reverse pass.
+- **Unchanged.** The lookaround budget of D206, which has a fallback engine.
+- **The manager's, not ruled.** A refusal names the limit that was hit and the option that raises it, where one does.
+- **Consequence.** The census's STOP (span_row.md) held until [DFA-WIDE-STATES] reported; it has. U7 now waits only for the build go, which this is not.
+
+## D220 — `pair-and-longer-compare`: three more kinds of search may get slower (Frank, 2026-12-22, session 163)
+
+- **His words.** > pair-and-longer-compare: yes all three
+- **The question he answered.** docs/design/memfn/look_locate.md, "`pair-and-longer-compare`", put to him in shorter words with the same figures, plus the lookbehind change's cost on a file of `key=value` lines (x1.04 on average, x37 at worst). All figures are counted work, not times.
+- **RULING.** Accepted as costs of the [LOOK-LOCATE] and [UTF8-RATE] units:
+  1. searching for a letter in both cases where one byte was searched before; such a pair is counted double in the choice (PAIR);
+  2. finding the same byte as today and then making a different or longer comparison (SPAN, TABLE);
+  3. one extra look for a needed byte before a search (KEEP). x1.023 on one JSON file against the x1.02 set beforehand is accepted with it.
+- **What it carries.** The third is also KEEP's exception to D186. A caller can switch each change off or supply their own rates.
+- **Not in it.** A build go, or the exception to D212 addendum 1's hold on new optimizations: question `search-choice-go`.

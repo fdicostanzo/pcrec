@@ -1,0 +1,30 @@
+dota auto 512 rc 0 Minstr 1849 - user 0.10 cc_width:66 make_state_plain:12 pcrec_find_pos_mass:3 pcrec_mf_kit_mass:2 pcrec_req_cube:2 step_plain:2 __popcountdi2:1 
+dota auto 1024 rc 0 Minstr 6666 x3.61 user 0.26 cc_width:73 make_state_plain:13 step_plain:2 cont_push:2 pcrec_find_pos_mass:2 dhash:1 pcrec_req_cube:1 
+dota auto 2048 rc 0 Minstr 25567 x3.84 user 1.03 cc_width:76 make_state_plain:13 cont_push:2 step_plain:2 dhash:1 wdrain:1 pcrec_find_pos_mass:1 
+dota dfa 512 rc 0 Minstr 1849 - user 0.07 cc_width:65 make_state_plain:13 pcrec_find_pos_mass:3 pcrec_mf_kit_mass:2 pcrec_req_cube:2 step_plain:2 pcrec_mf_gate_check:1 
+dota dfa 1024 rc 0 Minstr 6666 x3.61 user 0.27 cc_width:73 make_state_plain:14 step_plain:2 pcrec_find_pos_mass:2 cont_push:1 dhash:1 wdrain:1 
+dota dfa 2048 rc 0 Minstr 25566 x3.84 user 1.03 cc_width:76 make_state_plain:15 step_plain:2 cont_push:1 wdrain:1 pcrec_find_pos_mass:1 dhash:1 
+astarb auto 512 rc 0 Minstr 878 - user 0.04 cc_width:51 make_state_plain:8 __popcountdi2:6 pcrec_req_cube:5 pcrec_mf_kit_mass:4 rb_union:3 wdrain:2 
+astarb auto 1024 rc 0 Minstr 2814 x3.21 user 0.14 cc_width:63 make_state_plain:10 pcrec_req_cube:5 pcrec_find_pos_mass:4 wclose:2 cont_push:1 pcrec_mf_kit_mass:1 
+astarb auto 2048 rc 0 Minstr 10135 x3.60 user 0.52 cc_width:71 make_state_plain:11 pcrec_find_pos_mass:3 wdrain:2 pcrec_req_cube:2 cont_push:1 step_plain:1 
+astarb dfa 512 rc 0 Minstr 878 - user 0.07 cc_width:51 make_state_plain:8 pcrec_find_pos_mass:7 pcrec_req_cube:6 pcrec_mf_gate_check:5 pcrec_mf_kit_mass:4 __popcountdi2:2 
+astarb dfa 1024 rc 0 Minstr 2814 x3.21 user 0.15 cc_width:64 make_state_plain:10 pcrec_find_pos_mass:4 wclose:3 pcrec_req_cube:3 step_plain:2 cont_push:1 
+astarb dfa 2048 rc 0 Minstr 10134 x3.60 user 0.52 cc_width:70 make_state_plain:12 pcrec_find_pos_mass:3 pcrec_req_cube:2 wdrain:2 kn_acc_any.isra.0:1 wclose:1 
+digaz auto 1000 rc 0 Minstr 3061 - user 0.17 cc_width:69 make_state_plain:11 pcrec_find_pos_mass:6 wclose:2 pcrec_mf_gate_check:2 pcrec_req_cube:2 __popcountdi2:1 
+digaz auto 2000 rc 0 Minstr 11227 x3.67 user 0.51 cc_width:75 make_state_plain:10 pcrec_find_pos_mass:3 wdrain:2 pcrec_req_cube:1 cc_anchored:1 step_plain:1 
+digaz auto 4000 rc 0 Minstr 43057 x3.84 user 1.94 cc_width:78 make_state_plain:10 wdrain:2 pcrec_find_pos_mass:1 step_plain:1 cc_anchored:1 pcrec_req_cube:1 
+digaz dfa 1000 rc 0 Minstr 3061 - user 0.14 cc_width:70 make_state_plain:9 pcrec_find_pos_mass:5 pcrec_req_cube:3 __popcountdi2:2 wdrain:2 step_plain:1 
+digaz dfa 2000 rc 0 Minstr 11227 x3.67 user 0.52 cc_width:75 make_state_plain:10 pcrec_req_cube:2 wdrain:2 pcrec_find_pos_mass:1 step_plain:1 cc_anchored:1 
+digaz dfa 4000 rc 0 Minstr 43057 x3.84 user 1.98 cc_width:78 make_state_plain:10 wdrain:2 pcrec_find_pos_mass:1 step_plain:1 cc_anchored:1 pcrec_req_cube:1 
+words auto 500 rc 0 Minstr 1193 - user 0.07 wdrain:20 wclose:13 refine_by:9 make_state_plain:8 __strstr_generic:6 __printf_buffer:6 pcrec_width_walk:5 
+words auto 1000 rc 0 Minstr 6022 x5.05 user 0.39 wdrain:38 wclose:19 pcrec_width_walk:5 __strstr_generic:5 refine_by:5 __printf_buffer:4 pcrec_sb_vprintf:4 
+words auto 2000 rc 0 Minstr 19234 x3.19 user 1.41 wdrain:47 wclose:22 pcrec_width_walk:7 pcrec_sb_vprintf:3 refine_by:3 __strstr_generic:3 unanch_start:2 
+words dfa 500 rc 0 Minstr 1193 - user 0.08 wdrain:22 wclose:13 refine_by:9 make_state_plain:8 __strstr_generic:6 __printf_buffer_write:5 __printf_buffer:5 
+words dfa 1000 rc 1 Minstr 5993 x5.02 user 0.38 wdrain:37 wclose:19 pcrec_width_walk:6 refine_by:5 __strstr_generic:5 pcrec_sb_vprintf:4 __printf_buffer:4 pcrec: pattern too large: 1705449 bytes of emitted C source (limit 1000000, ~283 KB .o). L
+words dfa 2000 rc 1 Minstr 19205 x3.20 user 1.37 wdrain:47 wclose:22 pcrec_width_walk:8 refine_by:3 __strstr_generic:3 pcrec_sb_vprintf:2 __printf_buffer:2 pcrec: pattern too large: 3419449 bytes of emitted C source (limit 1000000, ~567 KB .o). L
+quote auto 1000 rc 0 Minstr 276 - user 0.01 wdrain:28 cl_verify:13 refine_by:11 __vsnprintf_internal:10 __strstr_generic:8 pcrec_width_walk:6 build_dfa_body:4 
+quote auto 2000 rc 0 Minstr 792 x2.86 user 0.05 wdrain:45 wclose:13 refine_by:9 pcrec_width_walk:7 cc_anchored:4 pcrec_sb_vprintf:3 make_state_plain:2 
+quote auto 4000 rc 0 Minstr 2636 x3.33 user 0.15 wdrain:57 wclose:13 pcrec_width_walk:8 refine_by:5 cc_anchored:5 pcrec_cls_bits:1 unanch_start:1 
+quote dfa 1000 rc 0 Minstr 276 - user 0.02 wdrain:35 wclose:13 refine_by:12 make_state_plain:6 unanch_start:6 cc_anchored:5 pcrec_mf_cands:3 
+quote dfa 2000 rc 0 Minstr 792 x2.86 user 0.04 wdrain:52 wclose:11 refine_by:8 cc_anchored:4 pcrec_width_walk:3 make_state_plain:2 _itoa_word:2 
+quote dfa 4000 rc 0 Minstr 2636 x3.33 user 0.14 wdrain:55 wclose:17 pcrec_width_walk:7 refine_by:5 cc_anchored:5 pcrec_sb_vprintf:1 make_state_plain:1 
