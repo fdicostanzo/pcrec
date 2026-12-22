@@ -116,7 +116,7 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
-## K214 — OPEN (found by lane unrollfit, 2026-12-22; no plan row: a bug, D203) — WRONG ANSWER: an atomic or possessive exact count gives characters back
+## K214 — FIXED 2026-12-22 (lane unrollfit, S5041: the exact-count exit cuts; 602 of 4,112 generated patterns were wrong before, 0 after, against libpcre2; found by the same lane, no plan row: a bug, D203) — WRONG ANSWER: an atomic or possessive exact count gives characters back
 
 REPRO, with module `atomic-groups` enabled (`--features all`; without it the pattern is refused), default options otherwise: `(?>(a|ab){9})c` on `abababababababababc` matches (0,19); libpcre2 has no match. The same for `(a|ab){9}+c`, and for `(?>(?:a|ab){9})c` with `--engine=vm`. `{9,}` and `{9,12}` are right. With `--unroll=1` the counts start at 2: `(?>(a|ab){2}){2}` on `ababaa`.
 
