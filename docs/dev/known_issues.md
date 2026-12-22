@@ -88,6 +88,32 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 192 MiB cap; sabotage S4793. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197.
 
+## K210 — OPEN (found by review r294, F15, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: a chain of n subroutine calls costs n squared in the first-set fold
+
+REPRO: `(?(DEFINE)(b(?2))(b(?3))...(zz|y))(?1)` with n groups: 0.28 / 1.14 / 4.62 s at n = 1,000 / 2,000 / 4,000 on main 522dc893d, 95 s at 16,000. Memory stays linear; no limit stops it earlier.
+
+MECHANISM: the first-set fold of src/opt/possessify.c (`first_eval`, `fst_leaf`), by profile. CLASS: K198's (work no limit sees). SIBLING: K206, the same pass.
+
+## K209 — OPEN (found by review r294, F14, 2026-12-22; no plan row: a bug, D203) — STAMP: `subject_ceiling` 0 means both "no limit" and "less than one byte"
+
+REPRO: three nested `{1,1000}`: the artifact stamps 0; 1,000 `a` match and 5,000 give up. The size term reads the 0 as unlimited.
+
+FIX SHAPE: a floor of 1, or a separate value for "no limit". It moves stamps, so it needs an abi event.
+
+## K208 — OPEN (found by review r294, F6, 2026-12-22; no plan row: a bug, D203) — MEMORY: the island analysis keeps about 4 MB per emitted copy until the attempt ends
+
+REPRO: `(?:(?:(?:(?:[a-t][a-t][a-t]|z)){41}){41}){41}` (45 characters), default limits: 3,009 MB on lane/attemptledger, over 4 GB on main. Without a repeat: a 60-character alternation of class sequences written 320 times, 1,323 MB in both.
+
+MECHANISM: `vm_isl_build` (src/gen/emit_vm.c) leaves up to 8,192 words and a trie in the attempt's arena at every call, declined islands included. CLASS: K196's (scratch of a per-node analysis lives as long as the attempt). FIX: ruled onto lane/attemptledger's fix lane, a scope per call or one cached verdict per node.
+
+## K207 — OPEN (found by review r294, F5, 2026-12-22; no plan row: a bug, D203) — REFUSED, although a smaller unroll factor fits: counts 2 to 7, and the replication-product limit, never reach the size ladder
+
+REPRO: `ab|c` in five nested `{7}` is refused by default ("at least 1500032 bytes"); the larger `{8}` compiles, and `--unroll=1` compiles both. Seven nested `{7}`: "would replicate a body 823543 times", and `--unroll=1` compiles it.
+
+MECHANISM: `size_term_applies` (src/core/compile.c) asks whether a counter loop is live at the default K = 8, which needs a count of 8 or more. `PCREC_MAX_VM_REPLICATION_PRODUCT`, an alias of the VM node limit, ends in a plain refusal with no size label.
+
+FIX SHAPE, to be checked: ask "would some ladder K make a counter live", only after a refusal, and give the product refusal the size label. The capacities are not published at that point. After lane/attemptledger lands (same code).
+
 ## K206 — OPEN (found by review r295, L4, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: the possessify pass wires the same follow pairs once per enclosing loop
 
 REPRO: `'(z)' + '(?:a*'*n + 'b' + 'c?)*'*n + '\1'` with `--features all`, main 45f3ce76c: n = 30 / 60 / 120 (276 / 546 / 1,086 characters) costs 0.20 / 2.52 / 38.3 G instructions, x12 and x15 per doubling; the review measured 342 G, 20 s, at n = 240. No DFA is built and no limit sees the walk.
