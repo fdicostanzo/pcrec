@@ -45,6 +45,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/design/span_arms.md §5.3, §10; docs/dev/reviews/2026-11-08-r1-spanarms.md; D168; D172; [REQ-LOOKAROUND]
   Architecture note ACCEPTED (docs/design/memfn/look_locate_arch.md); reads the lookaround item (docs/design/span_arms.md §5.3, D168's producer), not U-G1.
   The item, placed at its negative offset, joins the one find-the-span choice set as a window span (Frank 2026-11-06: `(?<=\x00\x01)[a-z]+` locates on the lookbehind's bytes). The kit honours the span's verify flag (D172); no new kit mechanism.
+- [CPSET-ADD-QUAD] STATE:started — pcrec_cpset_add is quadratic or worse on large utf8 alternations of single letters
+  filed: 2026-12-22 manager, review r282 F11
+  status (2026-12-22): BUILT on lane/cpset: one search and one splice for every set operation, a copy into an empty set; 1000/2000/4000 letters 1.43/10.9/86.1 G -> 0.05/0.07/0.12 G instructions; witness tests/resource 1f, S4881-S4885
+  next: code review, then landing; it also removes the cost K160 names (both doors)
+  refs: docs/dev/lanes/cpset_report.md; docs/dev/reviews/2026-12-22-r282-quadwalk-code.md; [K160-ALTNF-CUBIC]
+
 - [DFA-WIDE-STATES] STATE:started — study: where a table DFA slows down (cache or other), and the options that shrink it or widen it
   filed: 2026-12-01 Frank, UNSCHEDULED: "We might need to be able to support more than 32000 states. Do we currently allow one to specify higher and widen the state int type? Also, I'd be curious what the speed penalty is for such an engine and when the cpu cache drop off might occur as well as remedies (eg organizing state tables around common paths for cache)"
   status (2026-12-22): study DONE (studies/dfa_cost, r279; page docs/design/checkers/span_limit_question.md): worst x2.0 on ordinary text, x2.9 on hostile text within today's limits, much of it our own loop change on big tables. Today's ceiling of 32,000 states is a 16-bit cell (src/core/limits.def)
@@ -2678,8 +2684,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [CLASS-UTF8-FLOOR] STATE:not-started — utf8 property classes cost a 0.2 s compile floor
   filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-  status (2026-12-01): measured, not designed: [^\p{L}]{2,3} 0.2 s; 53 corpus classes rows 0.17-0.24 s; \p{L}{n} n^1.3
-  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
+  status (2026-12-22): re-measured (lane cpset): not the code point sets; `[^\p{L}]{2,3}` 2.64 G instructions, over half in subset construction; 1.47 G on lane/subsetwide, then flat: no function over 16%
+  next: re-measure after [SUBSET-WIDE] lands; what is left there is `cc_anchored`, the required-byte facts, emission, and for `(\p{Lu}+)y` the class kit's partition (33%)
   refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [CENSUS-BENCH-ROOT] STATE:not-started — cls_identity.py BENCH_ROOT is the Mac path: the census skips bench here
   filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
@@ -2696,12 +2702,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-22): prototypes built and measured: `(?:bc)*ac` x 1360, 2,881M instructions -> 2,514M (depths merged by union-find) and -> 2,656M (reverse edges); the 4,096-state ceiling bounds the loss
   next: by cost; the depths form replaces the kept/fresh pair, so it is also the simpler code
   refs: docs/dev/reviews/2026-12-22-r282-quadwalk-code.md; [COVER-WALK-QUAD]
-
-- [CPSET-ADD-QUAD] STATE:not-started — pcrec_cpset_add is quadratic or worse on large utf8 alternations of single letters
-  filed: 2026-12-22 manager, review r282 F11
-  status (2026-12-22): measured: 500/1000/2000 CJK letters under `-e utf8`, 0.22/1.44/10.9 G instructions of compile
-  next: by cost; a tests/resource compile-cost witness with the fix
-  refs: docs/dev/reviews/2026-12-22-r282-quadwalk-code.md; [CLASS-UTF8-FLOOR]
 
 - [VLB-PERR-PIN] STATE:not-started — a `perr` block pins no refusal shape or offset (rxt_format.md §1.5¶6)
   filed: 2026-12-02 manager (review r146, spec gap 1 of lane vlbbuild's report; ruled PLAN)
