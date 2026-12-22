@@ -954,11 +954,13 @@ static char ra_first[160];
 enum { RA_WIDER_MIN = 4 };   /* measured 5 (u2e2b1) */
 static void reach_agree(Ctx *cx, const Nfa *nfa, const char *pat)
 {
-    int fold[2] = { 0, 0 };
+    static const struct { ChkSide side; const char *name; } sides[] =
+        { { CHK_CONSUMED, "consumed" }, { CHK_UPCOMING, "upcoming" } };
+    enum { NSIDES = sizeof sides / sizeof sides[0] };
+    int fold[NSIDES] = { 0 };
     for (int c = 0; c < nfa->nchk; c++) {
         const PcrecChk *k = &nfa->chks[c];
-        const int b = k->m->reach, ch = pcrec_look_reach_chars(cx, k->look);
-        const int sd = k->side == CHK_UPCOMING;
+        const int b = k->m->reach, ch = pcrec_look_reach_chars(cx, k->owner);
         ra_chk++;
         if (ch > 0 && b > ch) ra_wider++;   /* a lookbehind wider in bytes */
         if (b < -1 || (b >= 0 && b < ch)) {
@@ -966,13 +968,15 @@ static void reach_agree(Ctx *cx, const Nfa *nfa, const char *pat)
                 snprintf(ra_first, sizeof ra_first, "%s: checker %d bytes %d < chars %d",
                          pat, c, b, ch);
         }
-        if (fold[sd] >= 0) fold[sd] = b < 0 ? -1 : b > fold[sd] ? b : fold[sd];
+        for (int sd = 0; sd < NSIDES; sd++)
+            if ((ChkSide)k->side == sides[sd].side && fold[sd] >= 0)
+                fold[sd] = b < 0 ? -1 : b > fold[sd] ? b : fold[sd];
     }
-    for (int sd = 0; sd < 2; sd++) {
-        const int got = pcrec_nfa_side_reach(nfa, sd ? CHK_UPCOMING : CHK_CONSUMED);
+    for (int sd = 0; sd < NSIDES; sd++) {
+        const int got = pcrec_nfa_side_reach(nfa, sides[sd].side);
         if (got != fold[sd] && !ra_bad++)
             snprintf(ra_first, sizeof ra_first, "%s: %s side reach %d, fold %d", pat,
-                     sd ? "upcoming" : "consumed", got, fold[sd]);
+                     sides[sd].name, got, fold[sd]);
     }
 }
 

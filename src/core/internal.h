@@ -2873,6 +2873,13 @@ typedef enum {
 typedef enum { CHK_CONSUMED, CHK_UPCOMING } ChkSide;
 typedef enum { CHK_HOLDS_IN, CHK_HOLDS_OUT } ChkPol;
 
+/* [CHECKERS] U7a an `N_CHK`'s ROLE (span_row.md "The mechanism"): the one
+ * node a lookaround lowers to, where its checker is read or its obligation
+ * added (CROSS, zero), or one end of an exact span: START adds the checkers
+ * of one owning node, TEST judges them. The span roles have no writer before
+ * U7c; `pcrec_build_dfa`'s entry scan refuses them. */
+typedef enum { CHK_CROSS, CHK_START, CHK_TEST } ChkRole;
+
 /* [CHECKERS] U2 the CASE MARK of a class edge (checkers.md §5.1): where
  * its case behaviour came from. The first value (zero) is UNRECORDED, never
  * OPEN: no writer exists before U8, so every edge carries it today, and its
@@ -2955,17 +2962,23 @@ typedef enum { PCREC_PRIME_FOLD, PCREC_PRIME_SYNC, PCREC_PRIME_WALK,
                PCREC_PRIME_NSHAPES } PcrecPrimeWalk;
 
 /* [CHECKERS] U2b one entry of a build's CHECKER LIST (checkers.md §3.1):
- * the lookaround it hosts (its body is `look->l`), its side and polarity
- * (the ONE home of both: an `N_CHK` carries only its index, r153
- * SIDE-POL-TWO-HOMES), and the checker machine, filled by the build site
- * before the subset construction reads it (`pcrec_build_min_dfa`), once
- * per entry. `look` is a CONSTRUCTION back-pointer: an obligation or `gchk`
- * component names its entry, so during construction its lookaround (and
- * its `reg_at`) is reachable. It is not a source-origin record that
+ * the body its machine recognizes, its side and polarity (the ONE home of
+ * both: an `N_CHK` carries only its index, r153 SIDE-POL-TWO-HOMES), and the
+ * checker machine, filled by the build site before the subset construction
+ * reads it (`pcrec_build_min_dfa`), once per entry.
+ * [CHECKERS] U7a its IDENTITY is the pair (`owner`, `operand`): the AST node
+ * that owns the body and the body's place among that node's operands
+ * (span_row.md "Checker identity"; a lookaround owns one body, operand 0).
+ * Never the body: one body under two polarities is two entries. `owner` is
+ * also a CONSTRUCTION back-pointer: an obligation or `gchk` component names
+ * its entry, so during construction its construct (and its `reg_at`) is
+ * reachable. It is not a source-origin record that
  * survives minimization: that is answered by on-demand replay
  * (checkers.md's carried-items table, ORIGIN-LOST, trigger U7/S24). */
 typedef struct {
-    const struct Ast      *look;
+    const struct Ast      *owner;
+    int                    operand;
+    struct Ast            *body;
     uint8_t                side, pol;    /* `ChkSide`, `ChkPol` */
     const PcrecChkMachine *m;
 } PcrecChk;
@@ -3026,6 +3039,7 @@ typedef struct {
      * were written by one writer and read beside the entry's, unchecked);
      * zero on every other kind. */
     uint8_t mark;       /* a `CaseMark`; readers switch on `(CaseMark)st->mark` */
+    uint8_t role;       /* an N_CHK's `ChkRole`; zero on every other kind */
     int     chk;
     /* [UCP] U3 an island machine's NON-ASCII set: the code points an
      * `N_WCHAR` consumes as whole characters, or the set an `N_CTX` reads
@@ -3086,8 +3100,8 @@ typedef struct {
     int nchk;
     PcrecChk *chks;
     int chkcap;
-    /* [CHECKERS] r195 R1-1: the node -> entry index over `chks[]`, a
-     * pointer-keyed open-addressing table (arena; `chkmapcap` slots, a power
+    /* [CHECKERS] r195 R1-1: the (owner, operand) -> entry index over
+     * `chks[]`, an open-addressing table (arena; `chkmapcap` slots, a power
      * of two, each 0 or entry index + 1), so the per-copy lookup of a hosted
      * node is O(1) rather than a scan of the list. Written by nfa.c's
      * checker arm alone; reset with `nchk`. */
@@ -6512,12 +6526,22 @@ bool pcrec_look_is_product(Ctx *cx, const Ast *a);
  * none; the record `look_build_look` writes (`Ctx.product`). */
 static inline const Ast *pcrec_look_product_first(const Ctx *cx) { return cx->product.first; }
 static inline const Ast *pcrec_look_product_first_lb(const Ctx *cx) { return cx->product.first_lb; }
-/* [CHECKERS] U3 step 3 THE PRODUCT-BEARING BIT (checkers.md U3, the size
- * policy's one meaning): a product node is recorded AND the attempt's latched
- * engine choice is the DFA. Sites A, B and C and `decline-product` read it. */
-static inline bool pcrec_look_product_bearing(const Ctx *cx)
+/* [CHECKERS] U7a DOES THE ATTEMPT BEAR ANY CHECKER: a construct the DFA hosts
+ * as checker components is recorded AND the attempt's latched engine choice
+ * is the DFA. Lookarounds are the only such construct today. */
+static inline bool pcrec_checker_bearing(const Ctx *cx)
 {
     return cx->product.first && cx->product.dfa;
+}
+/* [CHECKERS] U3 step 3 THE PRODUCT-BEARING BIT (checkers.md U3, the size
+ * policy's one meaning): the attempt bears a BUDGETED lookaround product, one
+ * with an older artifact to fall back to. Sites A, B and C and
+ * `decline-product` read it. Equal to `pcrec_checker_bearing` today; an
+ * exact span bears checkers and has no fallback, so it will answer no here
+ * (span_row.md "Size and limits"). */
+static inline bool pcrec_look_product_bearing(const Ctx *cx)
+{
+    return pcrec_checker_bearing(cx);
 }
 /* The CHARACTERS reach of an A_LOOK, read through its row's column. */
 int pcrec_look_reach_chars(Ctx *cx, const Ast *look);

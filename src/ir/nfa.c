@@ -847,31 +847,25 @@ static PCREC_OWN_FRAME void nfa_erase_by_row(NB *b, const Ast *a)
     b->nfa->erased |= pcrec_ast_row(a).erase;
 }
 
-/* [CHECKERS] U2b a lookaround hosted as CHECKER COMPONENTS under a
- * PRODUCT record (checkers.md §3.1): one `N_CHK` and one entry of the
- * build's checker list PER NODE. The SIDE is relative to THIS build's
- * direction (a lookbehind forward and a lookahead reverse read text already
- * consumed), the polarity is the node's. The checker machine itself is
- * built by the build site before the subset construction
- * (`pcrec_build_min_dfa`).
- * [CHECKERS] U3 step 1 NESTED-LOOP-GROWTH R1 (r167 D1, r190 F25): a node
- * this build already hosts (a counted repeat lowers its body once per
- * copy) reuses its entry, keyed on the node: side and polarity are the
- * node's and the build's, so a copy's checker IS the first copy's, and the
- * checker list holds one entry per hosted node (the size policy's lower
- * bound reads `chks[]`, so it counts nodes with no formula change). */
-static unsigned chk_slot(const Nfa *nfa, const Ast *a)
+/* The index-table slot where the search for checker (`owner`, `operand`)
+ * begins (the table's capacity is a power of two). */
+static unsigned chk_slot(const Nfa *nfa, const Ast *owner, int operand)
 {
-    return (unsigned)(((uintptr_t)a >> 4) * 0x9E3779B1u) & (nfa->chkmapcap - 1);
+    return (unsigned)((((uintptr_t)owner >> 4) + (unsigned)operand) * 0x9E3779B1u) &
+           (nfa->chkmapcap - 1);
 }
 
-/* The entry index of the node `a` (r195 R1-1: the node-indexed lookup), or -1.
- * Linear probing; the table is kept under half full by `chk_map_add`. */
-static int chk_find(const Nfa *nfa, const Ast *a)
+/* The entry index of checker (`owner`, `operand`) (r195 R1-1: the indexed
+ * lookup), or -1. Linear probing; the table is kept under half full by
+ * `chk_map_add`. */
+static int chk_find(const Nfa *nfa, const Ast *owner, int operand)
 {
     if (!nfa->chkmapcap) return -1;
-    for (unsigned s = chk_slot(nfa, a); nfa->chkmap[s]; s = (s + 1) & (nfa->chkmapcap - 1))
-        if (nfa->chks[nfa->chkmap[s] - 1].look == a) return nfa->chkmap[s] - 1;
+    for (unsigned s = chk_slot(nfa, owner, operand); nfa->chkmap[s];
+         s = (s + 1) & (nfa->chkmapcap - 1)) {
+        const PcrecChk *c = &nfa->chks[nfa->chkmap[s] - 1];
+        if (c->owner == owner && c->operand == operand) return nfa->chkmap[s] - 1;
+    }
     return -1;
 }
 
@@ -886,25 +880,32 @@ static void chk_map_add(NB *b, int k)
         nfa->chkmap = pcrec_arena_alloc(&b->cx->arena, (size_t)ncap * sizeof *nfa->chkmap);
         nfa->chkmapcap = ncap;
         for (int j = 0; j < k; j++) {
-            unsigned s = chk_slot(nfa, nfa->chks[j].look);
+            unsigned s = chk_slot(nfa, nfa->chks[j].owner, nfa->chks[j].operand);
             while (nfa->chkmap[s]) s = (s + 1) & (ncap - 1);
             nfa->chkmap[s] = j + 1;
         }
     }
-    unsigned s = chk_slot(nfa, nfa->chks[k].look);
+    unsigned s = chk_slot(nfa, nfa->chks[k].owner, nfa->chks[k].operand);
     while (nfa->chkmap[s]) s = (s + 1) & (nfa->chkmapcap - 1);
     nfa->chkmap[s] = k + 1;
 }
 
-static Frag nfa_chk(NB *b, const Ast *a)
+/* The checker-list entry of operand `operand` of node `owner`, made on the
+ * first ask: its body, its side in THIS build's direction and its polarity
+ * are the caller's; its machine is built by the build site before the subset
+ * construction (`pcrec_build_min_dfa`).
+ * [CHECKERS] U3 step 1 NESTED-LOOP-GROWTH R1 (r167 D1, r190 F25): an operand
+ * this build already hosts (a counted repeat lowers its body once per
+ * copy) reuses its entry: side and polarity are the node's and the build's,
+ * so a copy's checker IS the first copy's, and the checker list holds one
+ * entry per hosted operand (the size policy's lower bound reads `chks[]`, so
+ * it counts them with no formula change). */
+static int chk_entry(NB *b, const Ast *owner, int operand, Ast *body,
+                     ChkSide side, ChkPol pol)
 {
     Nfa *nfa = b->nfa;
-    int hit = chk_find(nfa, a);
-    if (hit >= 0) {
-        Frag f = frag_single(b, N_CHK);
-        nfa->st[f.start].chk = hit;
-        return f;
-    }
+    int hit = chk_find(nfa, owner, operand);
+    if (hit >= 0) return hit;
     if (nfa->nchk == nfa->chkcap) {
         int ncap = nfa->chkcap ? nfa->chkcap * 2 : 4;
         PcrecChk *nc = pcrec_arena_alloc(&b->cx->arena, (size_t)ncap * sizeof *nc);
@@ -912,15 +913,20 @@ static Frag nfa_chk(NB *b, const Ast *a)
         nfa->chks = nc;
         nfa->chkcap = ncap;
     }
-    PcrecChk *c = &nfa->chks[nfa->nchk];
-    c->look = a;
-    c->side = (uint8_t)(a->u.look.behind != b->rev ? CHK_CONSUMED : CHK_UPCOMING);
-    c->pol  = (uint8_t)(a->u.look.neg ? CHK_HOLDS_OUT : CHK_HOLDS_IN);
-    c->m = NULL;
+    const int k = nfa->nchk++;
+    nfa->chks[k] = (PcrecChk){ .owner = owner, .operand = operand, .body = body,
+                               .side = (uint8_t)side, .pol = (uint8_t)pol };
+    chk_map_add(b, k);
+    return k;
+}
+
+/* An `N_CHK` of role `role` naming checker-list entry `chk`. */
+static Frag nfa_chk(NB *b, int chk, ChkRole role)
+{
     Frag f = frag_single(b, N_CHK);
-    NState *st = &nfa->st[f.start];
-    st->chk = nfa->nchk++;
-    chk_map_add(b, st->chk);
+    NState *st = &b->nfa->st[f.start];
+    st->chk = chk;
+    st->role = (uint8_t)role;
     return f;
 }
 
@@ -929,15 +935,22 @@ static Frag nfa_chk(NB *b, const Ast *a)
  * row's DFA-host column (`pcrec_look_erased`), not from the kind row; no row
  * number is tested and nothing is re-decided here. The row comes through
  * `pcrec_look_row_of`, loud on a node with none (the reach raise and engine
- * selection read it first). A leaf, marked for the mark's second use (kept
- * out of the dispatcher's frame). */
+ * selection read it first). Not erased, it is hosted as a CHECKER COMPONENT
+ * (checkers.md §3.1): one crossing node over the checker of its one body. The
+ * SIDE is relative to this build's direction (a lookbehind forward and a
+ * lookahead reverse read text already consumed), the polarity the node's. A
+ * leaf, marked for the mark's second use (kept out of the dispatcher's
+ * frame). */
 static PCREC_OWN_FRAME Frag nfa_look(NB *b, const Ast *a)
 {
     const PcrecLookRow *row = pcrec_look_row_of(b->cx, a);
     unsigned er = pcrec_look_erased(row, b->lower);
     b->nfa->erased |= er;
     if (er) return frag_single(b, N_EPS);
-    return nfa_chk(b, a);
+    const int chk = chk_entry(b, a, 0, a->l,
+                              a->u.look.behind != b->rev ? CHK_CONSUMED : CHK_UPCOMING,
+                              a->u.look.neg ? CHK_HOLDS_OUT : CHK_HOLDS_IN);
+    return nfa_chk(b, chk, CHK_CROSS);
 }
 
 static PCREC_OWN_FRAME Frag nfa_class(NB *b, const Ast *a)

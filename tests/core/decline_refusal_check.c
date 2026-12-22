@@ -1,0 +1,119 @@
+/* tests/core/decline_refusal_check.c -- [CHECKERS] U7a (docs/design/checkers/span_row.md "Build units"): THE
+ * REFUSAL TEXT OF EVERY ROW OF src/ir/dfa.c's `decline_kinds[]`, whole and byte for byte.
+ *
+ * Byte identity over the corpus reads artifacts, and a refusal is not one, so moving a refusal's words between
+ * the table and its render function would pass every identity gate. Each case crosses one row's limit and
+ * compares the caller's whole message; a row whose text depends on the route has a case per route. The
+ * literals were taken from the revision before the advice became a column (63f2633c1), where this file runs
+ * green unchanged. `run_core_tests.sh` compares the case names with the table's own rows, so a row added
+ * without a case is red.
+ *
+ * The limits are raise-only for a caller, so the cases of the two element budgets start the attempt's running
+ * count at the limit from a compose hook. The lookaround budget's refusal is reachable from no pattern
+ * (`decline-product` takes the arrival first, compile.c), so its case makes the arrival from the hook, over a
+ * pattern with no lookaround. Sabotage S4924, S4926. */
+#include <stdio.h>
+#include <string.h>
+
+#include "core/internal.h"
+
+typedef enum { AT_NONE, AT_SUBSET, AT_AUTO, AT_LOOK_LB } Start;
+
+typedef struct {
+    const char *row;      /* the `decline_kinds[]` row's name */
+    const char *route;    /* what else could run the pattern: "vm", "island", or "any" (one text) */
+    int         engine;
+    int         utf8;
+    uint64_t    flags;
+    Start       start;
+    const char *pat;
+    const char *want;
+} Case;
+
+#define ISL(p) "(*UCP)\\b" p "\\b"
+static const Case cases[] = {
+    { "context-sets", "vm", PCREC_ENGINE_DFA, 0, 0, AT_NONE,
+      "(?=a)x|(?=b)x|(?=c)x|(?=d)x|(?=e)x|(?=f)x|(?=g)x|(?=h)x|(?=i)x|(?=j)x|(?=k)x|(?=l)x|(?=m)x|(?=n)x|"
+      "(?=o)x|(?=p)x|(?=q)x|(?=r)x|(?=s)x|(?=t)x|(?=u)x|(?=v)x|(?=w)x|(?=y)x|(?=z)x|(?=A)x|(?=B)x|(?=C)x|"
+      "(?=D)x|(?=E)x|(?=F)x|(?=G)x|(?=H)x",
+      "pattern too complex for the DFA engine (more than 32 context sets on one machine; try --engine=vm)" },
+    { "context-atoms", "vm", PCREC_ENGINE_DFA, 0, 0, AT_NONE,
+      "(?=[bdfhjlnprt])x|(?=[cdghklopst])x|(?=[efghmnop])x|(?=[ijklmnop])x|(?=[qrst])x",
+      "pattern too complex for the DFA engine (more than 16 context atoms on one machine; try --engine=vm)" },
+    { "island-sets", "island", PCREC_ENGINE_AUTO, 1, 0, AT_NONE,
+      ISL("\\p{Greek}\\p{Cyrillic}\\p{Han}\\p{Arabic}\\p{Hebrew}\\p{Thai}\\p{Armenian}\\p{Georgian}"),
+      "pattern too complex for the DFA engine (more than 8 non-ASCII character sets on one machine; "
+      "restrict the word set with (?aW))" },
+    { "island-atoms", "island", PCREC_ENGINE_AUTO, 1, 0, AT_NONE,
+      ISL("[\\x{101}\\x{103}\\x{105}\\x{107}\\x{109}\\x{10b}\\x{10d}\\x{10f}\\x{111}\\x{113}\\x{115}\\x{117}"
+          "\\x{119}\\x{11b}\\x{11d}]"
+          "[\\x{102}\\x{103}\\x{106}\\x{107}\\x{10a}\\x{10b}\\x{10e}\\x{10f}\\x{112}\\x{113}\\x{116}\\x{117}"
+          "\\x{11a}\\x{11b}]"
+          "[\\x{104}\\x{105}\\x{106}\\x{107}\\x{10c}\\x{10d}\\x{10e}\\x{10f}\\x{114}\\x{115}\\x{116}\\x{117}"
+          "\\x{11c}\\x{11d}]"
+          "[\\x{108}\\x{109}\\x{10a}\\x{10b}\\x{10c}\\x{10d}\\x{10e}\\x{10f}\\x{118}\\x{119}\\x{11a}\\x{11b}"
+          "\\x{11c}\\x{11d}]"
+          "[\\x{110}\\x{111}\\x{112}\\x{113}\\x{114}\\x{115}\\x{116}\\x{117}\\x{118}\\x{119}\\x{11a}\\x{11b}"
+          "\\x{11c}\\x{11d}]"),
+      "pattern too complex for the DFA engine (more than 32 non-ASCII character atoms on one machine; "
+      "restrict the word set with (?aW))" },
+    { "states", "vm", PCREC_ENGINE_DFA, 0, 0, AT_NONE, "(?:a|b)*a(?:a|b){15}",
+      "pattern too complex for the DFA engine (>32000 states; try --engine=vm)" },
+    { "states", "island", PCREC_ENGINE_AUTO, 1, 0, AT_NONE, ISL("\\w*a\\w{14}"),
+      "pattern too complex for the DFA engine (>32000 states; restrict the word set with (?aW))" },
+    { "k7", "vm", PCREC_ENGINE_DFA, 0, 0, AT_SUBSET, "abc",
+      "pattern too complex for the DFA engine (subset construction exceeds 48000000 state-set elements; "
+      "try --engine=vm, or raise with --max-subset-elems)" },
+    { "k7", "island", PCREC_ENGINE_DFA, 1, 0, AT_SUBSET, ISL("\\w+"),
+      "pattern too complex for the DFA engine (subset construction exceeds 48000000 state-set elements; "
+      "restrict the word set with (?aW), or raise with --max-subset-elems)" },
+    /* a forced prefilter keeps the retry on the VM away, so the caller reads the row's own text */
+    { "auto-budget", "any", PCREC_ENGINE_AUTO, 0, PCREC_FORCE_PREFILTER, AT_AUTO, "(a)bc",
+      "auto-route DFA attempt exceeds the work budget (30000000 state-set elements; raise with "
+      "--max-auto-dfa-elems, or use --engine=dfa for the full 48000000-element cap)" },
+    { "nfa-states", "any", PCREC_ENGINE_DFA, 0, 0, AT_NONE, "(?:a{50000}){3}",
+      "pattern too large (NFA exceeds 131072 states; raise with --max-nfa-states)" },
+    { "lookaround-cells", "any", PCREC_ENGINE_DFA, 0, 0, AT_LOOK_LB, "abc",
+      "the lookaround DFA exceeds its cells budget (lower bound 12345 cells > 678; raise with "
+      "--max-lookaround-dfa-cells, or deny it with -fno-long-lookaround-dfa)" },
+};
+
+static const Case *cur;
+
+/* Puts the attempt where the case's limit is crossed next (the header). */
+static Ast *at_limit(Ctx *cx, Ast *root)
+{
+    switch (cur->start) {
+    case AT_NONE:    break;
+    case AT_SUBSET:  cx->subset_elems = (long long)pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_SUBSET_ELEMS)); break;
+    case AT_AUTO:    cx->subset_elems = (long long)pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_AUTO_DFA_ELEMS)); break;
+    case AT_LOOK_LB: pcrec_look_lb_decline(cx, 678, 12345);
+    }
+    return root;
+}
+
+int main(void)
+{
+    int bad = 0;
+    for (size_t i = 0; i < sizeof cases / sizeof *cases; i++) {
+        pcrec_options o;
+        pcrec_output out;
+        pcrec_error err;
+        cur = &cases[i];
+        pcrec_default_options(&o);
+        o.features = "all";
+        o.engine = cur->engine;
+        o.flags |= cur->flags;
+        if (cur->utf8) o.encoding = PCREC_ENC_UTF8;
+        memset(&out, 0, sizeof out);
+        memset(&err, 0, sizeof err);
+        int rc = pcrec_compile_driver(cur->pat, &o, &out, &err, NULL, NULL, at_limit, NULL, NULL, NULL);
+        if (rc == 0) pcrec_output_free(&out);
+        const char *got = rc ? err.msg : "compiled";
+        const int ok = strcmp(got, cur->want) == 0;
+        if (!ok) bad++;
+        printf("%s: decline_refusal: row=%s route=%s: %s\n", ok ? "PASS" : "FAIL", cur->row, cur->route, got);
+        if (!ok) printf("      want: %s\n", cur->want);
+    }
+    return bad != 0;
+}

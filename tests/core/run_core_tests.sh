@@ -367,6 +367,28 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# [CHECKERS] U7a the refusal text of every row of src/ir/dfa.c's
+# `decline_kinds[]`, whole (decline_refusal_check.c's header). The rows are
+# read from the table's own source, so a row with no case is red. Sabotage
+# S4924, S4926.
+# ---------------------------------------------------------------------------
+BINDR="$WORKDIR/decline_refusal_check"
+if ! unit_build "$BINDR" "$SCRIPT_DIR/decline_refusal_check.c"; then
+    echo "core: FAILED TO BUILD decline_refusal_check.c" >&2
+    exit 1
+fi
+OUTDR="$WORKDIR/decline_refusal_check.out"
+"$TIMEOUT_BIN" 900 "$BINDR" | tee "$OUTDR"
+bindr_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BINDR's
+dr_rows="$(sed -n 's/^    \[DK_[A-Z0-9_]*\] *= *{ *"\([^"]*\)".*/\1/p' "$ROOT_DIR/src/ir/dfa.c" | sort -u)"
+dr_cases="$(sed -n 's/^PASS: decline_refusal: row=\([^ ]*\) .*/\1/p' "$OUTDR" | sort -u)"
+if [ "$bindr_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTDR")" -eq 11 ] && [ "$(grep -c . <<<"$dr_rows")" -ge 9 ] && [ "$dr_rows" = "$dr_cases" ]; then
+    ok "decline_refusal_check: 11 texts, every one of the $(grep -c . <<<"$dr_rows") decline rows"
+else
+    bad "decline_refusal_check: rc $bindr_rc, $(grep -c '^PASS' "$OUTDR") of 11 texts as expected; rows in dfa.c: $(echo $dr_rows); rows with a passing case: $(echo $dr_cases)"
+fi
+
+# ---------------------------------------------------------------------------
 # [VAR] M1 — the expansion grammar (src/core/varexp.c), checked below any
 # artifact and below any match. See varexp_check.c's own header for what is
 # and is NOT covered here: the grammar is, and the EVALUATOR is not, because
