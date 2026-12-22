@@ -107,3 +107,4 @@ ALL ACCEPTED as text fixes to the report, in one short lane (dfacost3); no re-ru
 - F2: the sentence becomes "a cell count does not predict the cache cost; against small tables as shipped it does roughly, because of our own loop change at 65,536 cells", with the measure named as made after the data.
 - F4: the census stays 8 of 13 over by its frozen text. Raising the source cap is an option for the owner, not a verdict.
 - F5 to F7: as proposed.
+- CORRECTIONS found by lane dfacost3 and accepted: F1 nine timed machines are refused by default, not seven, so "3 of 108" reads 3 of 102 (worst still 2.12); the 518,577-byte object is a raised-cap build (default 372,893); "1.2 MB and 2.5 MB" is the low end (1.6 and 3.4 MB at the highest rate).

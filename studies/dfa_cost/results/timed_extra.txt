@@ -1,0 +1,109 @@
+points 1353; void by rule 6: ns per byte 0, cold call 104
+
+footprint = table, P32
+  syn_64_64          1.117 ns/B  step -  over first 1.00
+  syn_128_128        1.116 ns/B  step 1.000  over first 1.00
+  syn_256_256        1.125 ns/B  step 1.008  over first 1.01
+  syn_512_512        1.618 ns/B  step 1.439  over first 1.45
+  syn_1024_1024      2.394 ns/B  step 1.479  over first 2.14
+  syn_2048_2048      2.715 ns/B  step 1.134  over first 2.43
+  syn_4096_4096      3.088 ns/B  step 1.137  over first 2.77
+  syn_8192_8192      4.089 ns/B  step 1.324  over first 3.66
+  syn_16384_16384    6.101 ns/B  step 1.492  over first 5.46
+  syn_32768_32768    8.708 ns/B  step 1.427  over first 7.80
+  syn_65536_65536    10.089 ns/B  step 1.159  over first 9.04
+  syn_131072_131072  10.994 ns/B  step 1.090  over first 9.85
+  rule 2: KNEE at syn_512_512
+
+footprint = table, P32A
+  syn_64_64          1.152 ns/B  step -  over first 1.00
+  syn_128_128        1.152 ns/B  step 1.000  over first 1.00
+  syn_256_256        1.158 ns/B  step 1.005  over first 1.01
+  syn_512_512        1.278 ns/B  step 1.104  over first 1.11
+  syn_1024_1024      2.089 ns/B  step 1.634  over first 1.81
+  syn_2048_2048      2.533 ns/B  step 1.213  over first 2.20
+  syn_4096_4096      2.763 ns/B  step 1.091  over first 2.40
+  syn_8192_8192      3.599 ns/B  step 1.302  over first 3.13
+  syn_16384_16384    4.930 ns/B  step 1.370  over first 4.28
+  syn_32768_32768    7.705 ns/B  step 1.563  over first 6.69
+  syn_65536_65536    9.486 ns/B  step 1.231  over first 8.24
+  syn_131072_131072  11.572 ns/B  step 1.220  over first 10.05
+  rule 2: SLOPE
+
+touched fixed at 8192 bytes, table grows (rule 3a)
+  syn_128_128        1.152 ns/B  step -  over first 1.00
+  syn_128_512        1.155 ns/B  step 1.003  over first 1.00
+  syn_128_2048       1.155 ns/B  step 1.000  over first 1.00
+  syn_128_8192       1.272 ns/B  step 1.101  over first 1.10
+  syn_128_32768      1.602 ns/B  step 1.259  over first 1.39
+  syn_128_131072     1.679 ns/B  step 1.049  over first 1.46
+
+touched fixed at 262144 bytes, table grows (rule 3a)
+  syn_4096_4096      2.763 ns/B  step -  over first 1.00
+  syn_4096_8192      3.395 ns/B  step 1.229  over first 1.23
+  syn_4096_32768     3.974 ns/B  step 1.170  over first 1.44
+  syn_4096_131072    4.119 ns/B  step 1.037  over first 1.49
+
+table fixed at 8 MB, touched grows (rule 3a)
+  syn_128_131072     1.679 ns/B  step -  over first 1.00
+  syn_512_131072     2.551 ns/B  step 1.519  over first 1.52
+  syn_2048_131072    3.843 ns/B  step 1.506  over first 2.29
+  syn_4096_131072    4.119 ns/B  step 1.072  over first 2.45
+  syn_8192_131072    4.346 ns/B  step 1.055  over first 2.59
+  syn_32768_131072   9.014 ns/B  step 2.074  over first 5.37
+  syn_131072_131072  11.572 ns/B  step 1.284  over first 6.89
+
+cold call, rule 1: 94 usable points of 129; stutter 52, badly 40; best cut on cells > 1656, wrong 22
+  smallest stuttering: [('nth7', 'adversarial', 1152, 1.92), ('pwS2_20', 'hot', 1672, 3.42), ('pwS2_20', 'adversarial', 1672, 4.09)]
+
+options over today, machines of 20000 cells up to 65535, typical and adversarial: pays/ties/loses (min median max)
+  I32   asis        per byte 0/0/12 (1.23 1.40 1.64)      cold call 0/3/8 (1.01 1.17 1.38)
+  P32   asis        per byte 0/7/5 (1.00 1.08 1.15)       cold call 0/4/7 (0.97 1.17 1.36)
+  P16A  asis        per byte 3/9/0 (0.77 0.96 1.04)       cold call 0/11/0 (0.94 0.99 1.02)
+  P32A  asis        per byte 0/12/0 (0.98 1.02 1.08)      cold call 0/4/7 (0.96 1.15 1.37)
+  COMB  asis        per byte 0/0/4 (1.72 2.26 2.67)       cold call 4/0/0 (0.39 0.44 0.44)
+  RD16  asis        per byte 0/0/4 (1.19 1.31 1.45)       cold call 3/0/0 (0.76 0.79 0.84)
+  RD32  asis        per byte 0/0/4 (1.37 1.43 1.50)       cold call 0/3/0 (0.97 1.00 1.06)
+  today shuffled    per byte 0/4/0 (1.00 1.02 1.07)       cold call 0/2/1 (1.04 1.09 1.78)
+  today structure   per byte 0/4/0 (1.00 1.00 1.00)       cold call 0/2/0 (0.99 1.00 1.00)
+  today trained     per byte 0/12/0 (0.97 1.00 1.00)      cold call 5/6/0 (0.49 0.99 1.03)
+  today firstvisit  per byte 3/9/0 (0.82 0.99 1.02)       cold call 4/4/2 (0.47 1.01 1.17)
+  P32A  trained     per byte 0/12/0 (0.98 1.02 1.08)      cold call 1/5/5 (0.64 1.09 1.37)
+
+options over today, machines of 65536 cells or more, typical and adversarial: pays/ties/loses (min median max)
+  I32   asis        per byte 2/12/10 (0.86 1.09 1.29)     cold call 0/20/4 (0.95 1.03 1.16)
+  P32   asis        per byte 7/15/2 (0.63 1.00 1.25)      cold call 1/18/5 (0.82 1.02 1.16)
+  P16A  asis        per byte -                            cold call -
+  P32A  asis        per byte 18/6/0 (0.66 0.84 1.01)      cold call 3/18/3 (0.59 1.02 1.16)
+  COMB  asis        per byte 0/0/6 (1.27 1.53 1.76)       cold call 5/1/0 (0.40 0.62 0.93)
+  RD16  asis        per byte 1/3/0 (0.86 0.93 0.95)       cold call 2/2/0 (0.84 0.88 0.93)
+  RD32  asis        per byte 0/6/0 (0.97 1.02 1.04)       cold call 0/4/2 (1.01 1.09 1.14)
+  today shuffled    per byte 0/11/3 (1.00 1.04 1.22)      cold call 0/11/3 (0.99 1.07 1.66)
+  today structure   per byte 0/14/0 (0.97 1.00 1.00)      cold call 0/14/0 (0.92 1.00 1.03)
+  today trained     per byte 3/21/0 (0.66 0.97 1.00)      cold call 13/8/0 (0.48 0.88 1.01)
+  today firstvisit  per byte 6/18/0 (0.64 0.94 1.02)      cold call 13/7/0 (0.42 0.86 1.10)
+  P32A  trained     per byte 20/4/0 (0.66 0.81 1.01)      cold call 9/11/3 (0.48 0.98 1.14)
+
+options over today, machines of 20000 cells or more, typical and adversarial: pays/ties/loses (min median max)
+  I32   asis        per byte 2/12/22 (0.86 1.13 1.64)     cold call 0/23/12 (0.95 1.05 1.38)
+  P32   asis        per byte 7/22/7 (0.63 1.00 1.25)      cold call 1/22/12 (0.82 1.06 1.36)
+  P16A  asis        per byte 3/9/0 (0.77 0.96 1.04)       cold call 0/11/0 (0.94 0.99 1.02)
+  P32A  asis        per byte 18/18/0 (0.66 0.90 1.08)     cold call 3/22/10 (0.59 1.05 1.37)
+  COMB  asis        per byte 0/0/10 (1.27 1.65 2.67)      cold call 9/1/0 (0.39 0.46 0.93)
+  RD16  asis        per byte 1/3/4 (0.86 1.07 1.45)       cold call 5/2/0 (0.76 0.84 0.93)
+  RD32  asis        per byte 0/6/4 (0.97 1.04 1.50)       cold call 0/7/2 (0.97 1.06 1.14)
+  today shuffled    per byte 0/15/3 (1.00 1.04 1.22)      cold call 0/13/4 (0.99 1.07 1.78)
+  today structure   per byte 0/18/0 (0.97 1.00 1.00)      cold call 0/16/0 (0.92 1.00 1.03)
+  today trained     per byte 3/33/0 (0.66 0.99 1.00)      cold call 18/14/0 (0.48 0.88 1.03)
+  today firstvisit  per byte 9/27/0 (0.64 0.96 1.02)      cold call 17/11/2 (0.42 0.86 1.17)
+  P32A  trained     per byte 20/16/0 (0.66 0.87 1.08)     cold call 10/16/8 (0.48 1.01 1.37)
+
+lockstep over product, ns per byte / cold call (hot, typical, adversarial; v = a void cold point)
+ 	1	0.92 / 1.19v	0.95 / 1.05	0.97 / 1.03
+ 	2	1.00 / 0.88v	1.00 / 0.88v	1.01 / 1.19v
+ 	3	1.15 / 0.67	1.08 / 0.75v	1.07 / 0.85v
+ 	4	1.26 / 0.65	0.91 / 0.61	1.01 / 0.73
+ 	5	1.56 / 0.55	0.92 / 0.50	1.12 / 0.64v
+ 	6	1.20 / 0.42	0.83 / 0.41	1.03 / 0.52
+ 	7	1.18 / 0.31	0.90 / 0.35	1.25 / 0.41
+ 	8	1.39 / 0.28	0.97 / 0.34	1.40 / 0.39

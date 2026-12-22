@@ -1,0 +1,65 @@
+## all timed 43 machines 129 points
+   same loop form >=1.5: 10 >=3: 0 [(2.66, 'pwS3_70', 'adversarial', 3.31), (2.56, 'pwS3_60', 'adversarial', 3.19), (2.12, 'nth12', 'adversarial', 2.36), (2.01, 'words3000', 'adversarial', 4.26)] typical: [(1.97, 'json8', 'typical', 4.16), (1.67, 'json5', 'typical', 1.83), (1.62, 'json7', 'typical', 3.42)]
+   as shipped >=1.5: 29 >=3: 3 [(3.87, 'words3000', 'adversarial', 4.26), (3.79, 'json8', 'typical', 4.16), (3.12, 'json7', 'typical', 3.42), (2.93, 'nth13', 'adversarial', 3.25)] typical: [(3.79, 'json8', 'typical', 4.16), (3.12, 'json7', 'typical', 3.42), (2.76, 'words3000', 'typical', 3.04)]
+   as shipped, best cut on cells 63381 wrong 11
+   32-bit folded offsets above 65,535 cells: 24 points, pays 18 loses 0 median 0.84 range 0.66 1.01
+## within limits 34 machines 102 points
+   same loop form >=1.5: 3 >=3: 0 [(2.12, 'nth12', 'adversarial', 2.36), (1.85, 'nth13', 'adversarial', 3.25), (1.67, 'json5', 'typical', 1.83), (1.38, 'words400', 'adversarial', 1.52)] typical: [(1.67, 'json5', 'typical', 1.83), (1.35, 'json4', 'typical', 1.48), (1.3, 'json6', 'typical', 2.73)]
+   as shipped >=1.5: 13 >=3: 0 [(2.93, 'nth13', 'adversarial', 3.25), (2.49, 'json6', 'typical', 2.73), (2.41, 'words800', 'adversarial', 2.65), (2.12, 'nth12', 'adversarial', 2.36)] typical: [(2.49, 'json6', 'typical', 2.73), (2.01, 'words800', 'typical', 2.21), (1.67, 'json5', 'typical', 1.83)]
+   as shipped, best cut on cells 63381 wrong 3
+   32-bit folded offsets above 65,535 cells: 8 points, pays 8 loses 0 median 0.78 range 0.66 0.86
+## within limits, searched 23 machines 69 points
+   same loop form >=1.5: 2 >=3: 0 [(2.12, 'nth12', 'adversarial', 2.36), (1.85, 'nth13', 'adversarial', 3.25), (1.38, 'words400', 'adversarial', 1.52), (1.34, 'nth11', 'adversarial', 1.49)] typical: [(1.16, 'words400', 'typical', 1.28), (1.05, 'words200', 'typical', 1.16), (1.04, 'words800', 'typical', 2.21)]
+   as shipped >=1.5: 9 >=3: 0 [(2.93, 'nth13', 'adversarial', 3.25), (2.41, 'words800', 'adversarial', 2.65), (2.12, 'nth12', 'adversarial', 2.36), (2.01, 'words800', 'typical', 2.21)] typical: [(2.01, 'words800', 'typical', 2.21), (1.57, 'nth13', 'typical', 1.75), (1.36, 'pwS3_30', 'typical', 1.9)]
+   as shipped, best cut on cells 45144 wrong 2
+   32-bit folded offsets above 65,535 cells: 6 points, pays 6 loses 0 median 0.76 range 0.66 0.86
+## each machine: cells, form, ns per byte typical / adversarial, as shipped typical / adversarial
+words12	1188	P16	1.1	1.1	1.0	1.0		
+words25	2860	P16	1.11	1.11	1.0	1.01		
+words50	6318	P16	1.12	1.12	1.01	1.02		
+words100	11232	P16	1.13	1.14	1.03	1.03		
+words200	23220	P16	1.16	1.23	1.05	1.11		
+words400	45144	P16	1.28	1.52	1.16	1.38		
+words800	88182	I16	2.21	2.65	2.01	2.41		
+words1200	126144	I16	2.42	3.01	2.19	2.73	REFUSED	
+words3000	291924	I16	3.04	4.26	2.76	3.87	REFUSED	
+nth5	288	P16	1.11	1.11	1.0	1.0		
+nth6	576	P16	1.11	1.12	1.0	1.0		
+nth7	1152	P16	1.11	1.11	1.0	1.0		
+nth8	2304	P16	1.11	1.11	1.0	1.0		
+nth9	4608	P16	1.11	1.11	1.0	1.0		
+nth10	9216	P16	1.11	1.12	1.0	1.01		
+nth11	18432	P16	1.11	1.49	1.0	1.34		
+nth12	36864	P16	1.11	2.36	1.0	2.12		
+nth13	73728	I16	1.75	3.25	1.57	2.93		
+json1	1612	P16	1.1	1.11	1.0	1.0		whole-line
+json2	4172	P16	1.11	1.12	1.02	1.01		whole-line
+json3	10819	P16	1.15	1.15	1.05	1.03		whole-line
+json4	26690	P16	1.48	1.32	1.35	1.18		whole-line
+json5	63381	P16	1.83	1.51	1.67	1.36		whole-line
+json6	133829	I16	2.73	2.35	2.49	2.11		whole-line
+json7	305509	I16	3.42	2.67	3.12	2.39	REFUSED	whole-line
+json8	646501	I16	4.16	3.07	3.79	2.76	REFUSED	whole-line
+pwW20	1632	P16	1.03	1.12	1.0	1.0		whole-line
+pwW40	3552	P16	0.98	1.09	0.95	0.97		whole-line
+pwW80	7392	P16	0.98	1.1	0.95	0.98		whole-line
+pwS1_20	120	P16	1.39	1.24	1.0	1.0		
+pwS2_20	1672	P16	1.23	1.21	0.88	0.97		
+pwS3_20	36945	P16	1.26	1.29	0.9	1.04		
+pwS4_20	771324	P32	1.78	2.04	1.28	1.64	REFUSED	
+pwS3_30	128170	I16	1.9	2.14	1.36	1.72		
+pwS3_40	307895	P32	1.29	2.41	0.92	1.94	REFUSED	
+pwS3_60	1052845	P32	1.3	3.19	0.93	2.56	REFUSED	
+pwS3_70	1678070	P32	1.29	3.31	0.92	2.66	REFUSED	
+logW20	1656	P16	0.87	1.23	1.0	1.0		whole-line
+logW80	9216	P16	1.12	1.38	1.28	1.12		whole-line
+logS10	495	P16	1.15	1.32	1.0	1.0		
+logS20	1755	P16	1.15	1.29	1.0	0.98		
+logS40	4275	P16	1.15	1.25	1.0	0.95		
+logS80	9315	P16	1.16	1.26	1.0	0.95	REFUSED	
+## loop change, 16-bit indexed over premultiplied
+nth11 1.58 1.22
+nth12 1.58 1.15
+json5 1.32 1.44
+## cold: noisy themselves 14 dropped for a noisy baseline 21
+## option-1 form, typical, above 128,170 cells: [('json6', 2.06), ('json7', 2.52), ('json8', 3.4), ('pwS3_40', 0.88), ('pwS3_60', 0.88), ('pwS3_70', 0.88), ('pwS4_20', 1.0), ('words3000', 2.35)]

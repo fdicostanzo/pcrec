@@ -1,0 +1,18 @@
+# r279_srch.py
+3 match-here 349 31 10819 search 891 31 27621 built 927
+4 match-here 785 34 26690 search 1907 34 64838 built 1943
+5 match-here 1713 37 63381 search 3995 37 147815 built 4031
+6 match-here 3617 37 133829 search 8219 37 304103 built 8255
+# walk trace, 16-bit indexed form, typical JSON text: distinct table lines, distinct accept lines (x 64 = bytes)
+TRACE	json4	json.typical.test	I16	asis	54165	698	685	15	0.0637	0.0000	0.0000	0.0000	0.0000	0.0001	1048664
+TRACE	jsonS4	json.typical.test	I16	asis	131583	768	738	32	0.1024	0.0000	0.0000	0.0000	0.0000	0.0001	1048664
+TRACE	json5	json.typical.test	I16	asis	128475	1596	1569	32	0.2789	0.0000	0.0000	0.0000	0.0000	0.0004	1048664
+TRACE	jsonS5	json.typical.test	I16	asis	299625	1740	1678	73	0.3152	0.0000	0.0000	0.0100	0.0000	0.0008	1048664
+TRACE	json6	json.typical.test	I16	asis	271275	3182	3125	67	0.4336	0.0001	0.0001	0.0000	0.0000	0.0041	1048664
+TRACE	jsonS6	json.typical.test	I16	asis	616425	3428	3300	150	0.4612	0.0001	0.0001	0.2335	0.0000	0.0196	1048664
+# object text (gcc -O2) and gcc instructions of the word lists; w1000 is the default artifact, 'w1000 raised' has the source cap lifted, so it keeps its optional third machine
+w800 default (775414 bytes of C): text 314002
+w1000 default: 929017 bytes of C, text 372893, 2.53 billion instructions, 47016 KB
+w1000 raised: 1269123 bytes of C, text 518577, 3.51 billion instructions
+w3000 raised: 2497443 bytes of C, text 961036, 5.88 billion instructions, 69680 KB; pcrec itself 160624 KB
+w1100, w1200 default: DFA refused at 1009923 and 1095142 bytes; the automatic route falls to the VM

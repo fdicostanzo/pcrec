@@ -1,0 +1,28 @@
+16,384 cells as built (how the lookaround budget counts)                                         three 16/20  many 1/13
+16,384 cells in the final tables                                                                 three 16/20  many 4/13
+65,535 final cells per machine, source cap as today                                              three 17/20  many 5/13
+general limits today (32,000 built states, 1,000,000 bytes)                                      three 17/20  many 5/13
+about 300,000 final cells, source cap raised to match                                            three 17/20  many 6/13
+general, source cap off                                                                          three 17/20  many 7/13
+built states unlimited up to 2,000,000 built cells, 32,000 FINAL states, source cap as today     three 18/20  many 5/13
+the same with built cells to the lifted run's cap                                                three 18/20  many 5/13
+the same, source cap off                                                                         three 18/20  many 7/13
+16,384 FINAL cells, built states lifted                                                          three 17/20  many 4/13
+
+three | [a-z0-9.-]+ & (?s:.)*\.(?:com|org|net) & ~(?s:.)*\.\.(?s:.)* & (?s:.){4,63} | past32k | built states | 45140 | built cells | 496540 | final search cells | 10450 | final | 11825
+three | [0-9a-f]+ & (?s:.){32}|(?s:.){40} & (?s:.)*[a-f](?s:.)* & ~0(?s:.)* | past32k | built states | None | built cells | None | final search cells | None | final | None
+three | [!-~]+ & (?s:.){12,64} & (?s:.)*\d(?s:.)* & (?s:.)*[^a-zA-Z0-9](?s:.)* |  | built states | 4718 | built cells | 20448 | final search cells | 16632 | final | 17640
+three | [^\n]+ & #(?s:.)* & (?s:.)*TODO(?s:.)* & (?s:.){1,100} | past32k | built states | None | built cells | None | final search cells | None | final | None
+many | [!-~]+ & (?s:.){10,64} & (?s:.)*[A-Z](?s:.)* & (?s:.)*[a-z](?s:.)* & (?s:.)*\d(?s:.)* | past32k | built states | None | built cells | None | final search cells | None | final | None
+many | [!-~]+ & (?s:.){8,32} & (?s:.)*[A-Z](?s:.)* & (?s:.)*[a-z](?s:.)* & (?s:.)*\d(?s:.)* & (?s | past32k | built states | None | built cells | None | final search cells | None | final | None
+many | .+ & \d\d\d\d-\d\d-\d\d (?s:.)* & (?s:.)*ERROR(?s:.)* & (?s:.)*payment(?s:.)* & ~(?s:.)*te |  | built states | 7135 | built cells | 143526 | final search cells | 1349 | final | 2660
+many | .+ & (?s:.)*GET(?s:.)* & (?s:.)* 5\d\d (?s:.)* & (?s:.)*api(?s:.)* & ~(?s:.)*healthz(?s:.) |  | built states | 5099 | built cells | 97920 | final search cells | 1728 | final | 3600
+many | .+ & (?s:.)*user=\w+(?s:.)* & (?s:.)*ip=[0-9.]+(?s:.)* & (?s:.)*login(?s:.)* & (?s:.)*fail |  | built states | 2931 | built cells | 63042 | final search cells | 3800 | final | 8968
+many | .+ & ~#(?s:.)* & (?s:.)*TODO(?s:.)* & (?s:.)*\d(?s:.)* & (?s:.){1,100} | past32k | built states | None | built cells | None | final search cells | None | final | None
+many | [^" ]+ & https?://(?s:.)* & (?s:.)*\.(?:jpg|png|gif) & ~(?s:.)*\.\.(?s:.)* & ~(?s:.)*inter | past32k | built states | None | built cells | None | final search cells | None | final | None
+many | [a-z0-9.-]+ & (?s:.)*\.(?:com|org|net) & ~-(?s:.)* & ~(?s:.)*\.\.(?s:.)* & ~(?s:.)*--(?s:. | past32k | built states | None | built cells | None | final search cells | None | final | None
+many | [a-z0-9_]+ & [a-z](?s:.)* & (?s:.){3,30} & ~(?s:.)*__(?s:.)* & ~(?s:.)*_ & ~admin|root|gue | past32k | built states | None | built cells | None | final search cells | None | final | None
+many | JSONL & 4 |  | built states | 1943 | built cells | 114580 | final search cells | 64838 | final | 96254
+many | JSONL & 5 |  | built states | 4031 | built cells | 246827 | final search cells | 147815 | final | 222629
+many | JSONL & 6 |  | built states | 8255 | built cells | 491360 | final search cells | 304103 | final | 463129
+report | JSONL & 8 | past32k | built states | None | built cells | None | final search cells | None | final | None

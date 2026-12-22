@@ -1,0 +1,11 @@
+population: 9 programs of span_row.md census refused for search states (JSONL 8, report-only, left out), cap 150000 built states
+three: [0-9a-f]+ & (?s:.){32}|(?s:.){40} & (?s:.)*[a-f](?s:.)* & ~0(?s:.)*	classes 4	search past 150000	reverse 160/81	match-here 160/80	built cells None	mandatory None	search cells None	28 s
+three: [a-z0-9.-]+ & (?s:.)*\.(?:com|org|net) & ~(?s:.)*\.\.(?s:.)* & (?s:.){4,63}	classes 11	search 45140/950	reverse 185/125	match-here 1101/527	built cells 500247	mandatory 11825	search cells 10450	47 s
+three: [^\n]+ & #(?s:.)* & (?s:.)*TODO(?s:.)* & (?s:.){1,100}	classes 6	search past 150000	reverse 691/576	match-here 491/481	built cells None	mandatory None	search cells None	23 s
+many: [!-~]+ & (?s:.){10,64} & (?s:.)*[A-Z](?s:.)* & (?s:.)*[a-z](?s:.)* & (?s:.)*\d(?s:.)*	classes 5	search past 150000	reverse 508/496	match-here 508/496	built cells None	mandatory None	search cells None	72 s
+many: [!-~]+ & (?s:.){8,32} & (?s:.)*[A-Z](?s:.)* & (?s:.)*[a-z](?s:.)* & (?s:.)*\d(?s:.)* & (?s:.)*[^a-zA-Z0-9](?s:.)* & ~(?s:.)*password(?s:.)*	classes 12	search past 150000	reverse 2192/1668	match-here 2192/1668	built cells None	mandatory None	search cells None	97 s
+many: .+ & ~#(?s:.)* & (?s:.)*TODO(?s:.)* & (?s:.)*\d(?s:.)* & (?s:.){1,100}	classes 7	search past 150000	reverse 1375/1054	match-here 1960/960	built cells None	mandatory None	search cells None	34 s
+many: [^" ]+ & https?://(?s:.)* & (?s:.)*\.(?:jpg|png|gif) & ~(?s:.)*\.\.(?s:.)* & ~(?s:.)*internal(?s:.)* & (?s:.){1,200}	classes 18	search past 150000	reverse 9887/3155	match-here 8649/2793	built cells None	mandatory None	search cells None	45 s
+many: [a-z0-9.-]+ & (?s:.)*\.(?:com|org|net) & ~-(?s:.)* & ~(?s:.)*\.\.(?s:.)* & ~(?s:.)*--(?s:.)* & (?s:.){4,63}	classes 12	search past 150000	reverse 587/183	match-here 4542/584	built cells None	mandatory None	search cells None	64 s
+many: [a-z0-9_]+ & [a-z](?s:.)* & (?s:.){3,30} & ~(?s:.)*__(?s:.)* & ~(?s:.)*_ & ~admin|root|guest & ~(?s:.)*test(?s:.)*	classes 16	search past 150000	reverse 881/173	match-here 396/154	built cells None	mandatory None	search cells None	47 s
+DONE
