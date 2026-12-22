@@ -1,12 +1,12 @@
 # Lane subsetwide: the compile cost of DFA subset construction (K193, [SUBSET-WIDE], K200)
 
-STATE: built; heavy checks queued (STATE AT HANDOFF)
+STATE: built; three checks owed (STATE AT HANDOFF)
 
 ## Summary
 
 - The time was repeated work, not the size of the answer: at 4,000 alternatives the closures walked about 85 NFA states
   for each element stored. Each distinct pre-set is now closed once per build, and the `$` view only where the machine
-  has a `$`. No machine is meant to move.
+  has a `$`. 0 moved artifacts so far; one sweep is still queued.
 - The element budgets now bound the work: a machine is charged at least one element per 32 units of work. The two limits
   keep their values (48 M, 30 M). The worst shape found ran 77 s inside the limit and is refused after 1.1 s.
 - The first version had a real miscompile (Movers). It is fixed and has its own corpus rows and sabotage.
@@ -63,8 +63,8 @@ sixteenth of the charged elements, so a counted repeat, whose pre-sets are as lo
 memory (`a{0,9700}`: 218 to 252 MB). The `$` view is copied from the interior view on a machine with no `N_EOL`, the guard
 `has_end` already had.
 
-Class (D203): the same closure recomputed per transition. Siblings: `make_state(` is called at 6 sites in src/ir/dfa.c; 2 are
-transitions (the class loop and `island_cells`) and both go through the memo; the other 4 build start states, a few each.
+Class (D203): the same closure recomputed per transition. Siblings: `make_state(` is called at 7 sites in the base; 2 are
+transitions (the class loop and `island_cells`) and both go through the memo; the other 5 build start states, a few each.
 
 ## K200
 
@@ -81,10 +81,11 @@ The weight, measured at the 48 M cap with `--engine=dfa`:
 | 32 | 1.03 / 1.13 / 1.40 s | compiles |
 | 64 | 1.84 (state cap) / 2.06 / 2.35 s | compiles |
 
-32 is in the tree, as the limits row `PCREC_SUBSET_WORK_PER_ELEM`. Over 26,556 compiles (6,264 corpus and 375 pcrec-bench
-patterns, byte and utf8, default and `--engine=dfa`) the work sets some part of the charge in 2,247; the largest such total is
-8.8 M, and the largest total of all is 24.8 M, which the work does not touch, against 30 M. That census ran on the build with
-the miscompile below; it is queued again on the final one.
+32 is in the tree, as the limits row `PCREC_SUBSET_WORK_PER_ELEM`. Over 26,588 compiles (6,272 corpus and 375 pcrec-bench
+patterns, byte and utf8, default and `--engine=dfa`) the work sets some part of the charge in 2,323; the largest such total is
+8.8 M, and the largest total of all is 24.8 M, which the work does not touch, against 30 M. So no
+pattern of either set crosses a limit because of the weight. (Two patterns that are not valid UTF-8 could not be passed to the
+census, in 4 modes each: its `nice` refuses the argument. The sweeps cover them.)
 
 ## Movers
 
@@ -94,7 +95,9 @@ the miscompile below; it is queued again on the final one.
   872/106, and the 4 movers I re-ran by hand are byte-identical to the base.
 - No older `.rxt` row could see a key without the context atom: a small machine keeps no pre-set. tests/assertions/step_memo.rxt
   adds 8 wide patterns (97 cases, libpcre2 expectations); the first version fails 2 of them.
-- On the final build the full sweeps are OWED (below).
+- Final build against 3a55181cf, 0 movers in each: the corpus at default, `--engine=vm`, stderr, compositions and dumps (one
+  declared new line, the limits row); the corpus at `-e utf8`, default and VM; the 375 bench patterns plus 135 generated wide ones
+  at default, VM, stderr, `--engine=dfa` and `-e utf8`. The corpus at `--engine=dfa` is OWED (below).
 - Diagnostics can move by design: a pattern refused by the state cap after a long run may now be refused by the element budget
   first (`fan` 2,000 and 4,000).
 - Corpus pins re-derived for the new file: 0 lost (rxtsource counts, one start-set manifest, D3-FLOOR: 1 census member gained
@@ -102,15 +105,22 @@ the miscompile below; it is queued again on the final one.
 
 ## Checks run
 
+- The suites job's first run had 3 reds, all missing upkeep of this change and fixed: an unbounded `--list-limits` call in
+  Section 1f (test-codegen), the limits row counts 83 to 84 and 45 to 46 (test-registry), the eight new rows in no cloud mech
+  shard (test-cloud-population; table regenerated). Core, rxtsource, startset, resource and the doc lints were green. Registry
+  and cloud population are green after the fix; the whole job is queued again (OWED below).
 - `make strict` clean; every sabotage anchor resolves; cloud population and reach-arm lints green; the new rows validate (8).
 - tests/resource Section 1f on its own: 5 of 5. Counts, with a ceiling and a floor.
 - product_check and its collide pass at their pins; tests/assertions and tests/lookaround: 32,728 cases, 0 failed.
 - Sabotages drilled by hand on scratch builds: S4827, S4828, S4829 (Section 1f), S4830, S4831, S4832, S4834 (step_memo.rxt),
-  S4833 (product_check) all detected. The mech run is queued.
+  S4833 (product_check) all detected. The mech run is owed.
 
 ## STATE AT HANDOFF
 
 Rulings file: empty of rulings at every read. For main to rule: the weight of 32 (table above).
-OWED: @OWED@
+OWED: three jobs, each waits for the one before it:
+`subsetwide-b20261222085109270300.suites` (strict, codegen, core, registry, rxtsource, startset, resource,
+cloud-population, doc lints), `subsetwide-b20261222085109270300.mech` (S4827 to S4834, and S44 and S3785, the two older rows
+anchored in the changed lines), `subsetwide-b20261222085109270300.sweep-dfa`.
 Expected in the last sweep: "REACH FLOOR VIOLATION: 4818 < floor 4920"; that floor belongs to the default engine. Read its movers
 and that both sides reach the same count.

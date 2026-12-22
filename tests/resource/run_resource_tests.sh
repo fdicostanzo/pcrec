@@ -1371,7 +1371,7 @@ sys.stdout.write(out)' "$1" "$2"
 subset_run() {   # $1 kind, $2 n: the build trace and the diagnostics, on stdout
     PCREC_DFA_BUILD_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "subset $1 $2" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx --features all --engine=dfa -o "$WORKDIR/subset.c" --pattern "$(subset_pat "$1" "$2")" 2>&1   # [K37]: the wrapper IS the bound, on ONE line with the binary
 }
-SUBSET_WPE="$("$PCREC" --list-limits | awk -F'\t' '$1 == "PCREC_SUBSET_WORK_PER_ELEM" { print $2 }')"
+SUBSET_WPE="$("$TIMEOUT_BIN" 30 "$PCREC" --list-limits | awk -F'\t' '$1 == "PCREC_SUBSET_WORK_PER_ELEM" { print $2 }')"
 case "$SUBSET_WPE" in ''|*[!0-9]*) bad "[K200] --list-limits gives no number for PCREC_SUBSET_WORK_PER_ELEM (got '$SUBSET_WPE')"; SUBSET_WPE=1 ;; esac
 subset_case() {   # $1 kind, $2 n, $3 least states interned, $4 stored|work: what sets the charge
     local got
