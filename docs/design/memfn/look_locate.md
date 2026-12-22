@@ -177,11 +177,11 @@ So it is one class and **not one line of code**: three places, one wrong questio
 | C: the rule, with unit 4's context | 29 | price: 21% of cells slower, x9.1 at worst |
 | M: the rule, for the rarest byte that nothing implies | 110 | 28 to 41 patterns refused by an internal check |
 | B: C with a bare test | 29 | dense matches: mean x1.107 and x1.128, bar x1.10 |
-| **G: B, and the proven run is not searched again: this section** | 29 | nothing as I read the bars; see below |
+| **G: B, and the proven run is not searched again: this section** | 29 | nothing by the lenient reading, two price bars by the strict one; see below |
 
 B and G were thought of after C's counts, and G after B's. The bars did not move. G's dense bar was judged on a fresh draw of patterns.
 
-**One bar depends on how it is read.** The mean had to be at most x1.02 on every file. On the JSON file G reads x1.023 in byte mode and x1.027 in utf8. The criterion also says that a slower cell under 0.05 instructions a byte counts as even. I read that as the difference, which gives x1.008 and x1.010. Without `(?<=\x00\xff)z` (0.094 to 0.118) the raw mean is under the bar too.
+**Two bars depend on how one sentence is read.** The mean had to be at most x1.02 on every file and x1.00 over all. Over all byte-mode files it is x1.005 raw, and x0.997 by the sentence below. On the JSON file G reads x1.023 in byte mode and x1.027 in utf8. The criterion also says that a slower cell under 0.05 instructions a byte counts as even. I read that as the difference, which gives x1.008 and x1.010. Without `(?<=\x00\xff)z` (0.094 to 0.118) the raw mean is under the bar too.
 
 ### What moves, and what it costs
 

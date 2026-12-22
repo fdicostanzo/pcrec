@@ -56,7 +56,7 @@ G against the bars, which did not move:
 | 5 dense matches | x1.076 and x1.0995 in byte, x1.088 and x1.073 in utf8; worst x1.20. The second figure is just under the bar |
 | 6 SPAN without its kept test | reads as with the round's fix |
 
-If main reads bar 4 the strict way, KEEP fails it by 0.005 to 0.007 on one file, from one pattern, `(?<=\x00\xff)z`. I judge that no reason to refuse it.
+If main reads bar 4 the strict way, KEEP fails it twice: by 0.003 to 0.007 on the JSON file, which one pattern, `(?<=\x00\xff)z`, decides, and by 0.005 on the mean over all byte-mode files (x1.005, bar x1.00). I judge that no reason to refuse it, but it is main's to say.
 
 **A constraint found on the way.** "The test stands alone, hand no start over" has to be a row of the start table. My first prototype asked the kit again from the handoff's rule, and the trace build aborted. As a row it gives the same C on all 6,262 corpus patterns in three settings.
 
