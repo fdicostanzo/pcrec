@@ -106,11 +106,17 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
-## K210 — OPEN (found by review r294, F15, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: a chain of n subroutine calls costs n squared in the first-set fold
+## K210 — FIXED 2026-12-22 (lane possquad) (found by review r294, F15, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: a chain of n subroutine calls costs n squared in the first-set fold
 
 REPRO: `(?(DEFINE)(b(?2))(b(?3))...(zz|y))(?1)` with n groups: 0.28 / 1.14 / 4.62 s at n = 1,000 / 2,000 / 4,000 on main 522dc893d, 95 s at 16,000. Memory stays linear; no limit stops it earlier.
 
 MECHANISM: the first-set fold of src/opt/possessify.c (`first_eval`, `fst_leaf`), by profile. CLASS: K198's (work no limit sees). SIBLING: K206, the same pass.
+
+**Fixed (src/opt/possessify.c, lane possquad).** The mechanism above names where the time was spent, not why. The fold itself is linear. `pss_run` walked the whole pattern again until no call site's context grew, and a context moves one link of the chain per walk: n walks of n nodes. One walk now records what each site sees by itself and which contexts that depends on (`CcDep`, `cc_edge`); `cc_solve` settles them over the strongly connected components (`pcrec_scc`). Each rule is a union, so this is the same least solution, for mutual and self recursion too: a component's contexts all read each other and get one value.
+
+Instructions, n = 500 / 1,000 / 2,000 / 4,000: 162 / 314 / 628 / 1,281 M, x1.94 to x2.04 per doubling (base 62eb9066f: 1,181 / 4,388 / 16,926 M at the first three). The pass is 4% of that.
+
+Checks: tests/resource section 1h (steps, no clock), tests/recursion/k210.rxt, tests/possessify section 12; sabotage S4973-S4977, S4980, and S587 re-aimed.
 
 ## K209 — OPEN (found by review r294, F14, 2026-12-22; no plan row: a bug, D203) — STAMP: `subject_ceiling` 0 means both "no limit" and "less than one byte"
 
@@ -132,13 +138,24 @@ MECHANISM: `size_term_applies` (src/core/compile.c) asks whether a counter loop 
 
 FIX SHAPE, to be checked: ask "would some ladder K make a counter live", only after a refusal, and give the product refusal the size label. The capacities are not published at that point. After lane/attemptledger lands (same code).
 
-## K206 — OPEN (found by review r295, L4, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: the possessify pass wires the same follow pairs once per enclosing loop
+## K206 — FIXED 2026-12-22 (lane possquad) (found by review r295, L4, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: the possessify pass wires the same follow pairs once per enclosing loop
 
 REPRO: `'(z)' + '(?:a*'*n + 'b' + 'c?)*'*n + '\1'` with `--features all`, main 45f3ce76c: n = 30 / 60 / 120 (276 / 546 / 1,086 characters) costs 0.20 / 2.52 / 38.3 G instructions, x12 and x15 per doubling; the review measured 342 G, 20 s, at n = 240. No DFA is built and no limit sees the walk.
 
 MECHANISM: `gk_link` (src/opt/possessify.c) visits every (last, first) pair of a loop's body, and each enclosing nullable loop visits the pairs of the loops inside it again: depth times positions squared.
 
 CLASS: K198's, K200's and K204's (work a limit does not see). FIX SHAPE, to be checked: wire a pair once (what a second visit adds is only the conflict mark, which is monotone; read `fconflict`'s readers before relying on that), or keep each node's first set as one union and test against the union; charge what is left. SIBLINGS: `gk_link` has two callers, sequence and repeat; the sequence arm repeats the work through nullable parts.
+
+**Fixed (src/opt/possessify.c, lane possquad).** Three repeats, not one:
+- `gk_link` tested the successors pair by pair. It reads them once, as one union, with one flag for "two of them overlap". The only reader asks whether there is any conflict, so `fconflict[]` became one bool.
+- The automaton was built again for the body of every enclosing loop. A nest is now settled from the inside out: a body no build can settle (two ends, over 256 positions, a kind it cannot model) makes every body around it one too, because positions and pairs are only ever added (`P->hard`).
+- The continuation summary folded each inner loop again at every level. An item with no zero-width gate in it is its FIRST, which the walk already has.
+
+Same class, found on the way: `a+` before n DIFFERENT gates that can all be skipped (`(?:(?<=[xy])|)`...) cost n cubed, because every link copied the next one's gate list. The links share it now, and `PCREC_MAX_POSS_GATES` (4,096) bounds it. Past the bound the quantifier keeps its backtracking; an artifact within the default size limits holds about 1,800 gates, so only raised size limits reach it. n = 200 / 400 / 800, the pass alone: 178 / 1,557 / 12,698 M before.
+
+Instructions, n = 30 / 60 / 120 / 240: 38 / 70 / 138 / 296 M, x1.84, x1.97, x2.14 per doubling (base 62eb9066f: 202 / 2,516 / 38,329 M at the first three). What is left in the pass is nodes times nesting depth, and PCREC_MAX_GROUP_DEPTH (250) bounds the depth.
+
+Checks: tests/resource section 1h, tests/possessify/k206.rxt, tests/possessify section 12; sabotage S4971, S4972, S4978, S4979.
 
 ## K204 — OPEN (found by review r289, F6, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: a DFA build scans every open loop at each loop state
 

@@ -104,7 +104,7 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
 ## Files entry: possessify.c
 
 - possessify.c — [ENG-BREP] POSSESSIFICATION (eng_brep_design.md §2, D47.1): marks
-  `A_REP` needing no resume frames; monotone; returns newly-marked count. Verdict is
+  `A_REP` needing no resume frames; one call settles it (no verdict reads a mark). Verdict is
   FIRST/FOLLOW disjoint + non-nullable + unique iteration (U1)/(U2) + lazy-only
   conjunct (every conjunct is a paid refutation: read the header). `pcrec_poss_survey`
   is the SAME verdict as a query. `A_ATOMIC` is transparent in `first_of`/`gk_build`,
@@ -114,8 +114,13 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
   and B (`A_BREF` FIRST via `first_eval`'s `text` reading); `Ctx.poss_arms` stamp
   `<PREFIX>_VM_POSS_ARMS`; deny bits `-fno-poss-ctx-follow`/`-fno-poss-bref-first`;
   [DD-11.5] `pcrec_poss_ctx_admits` never narrows a row reading an absent side.
+  COST (K206, K210): nodes times nesting depth. A nest is settled inside out
+  (`P->hard`), call contexts are one walk plus `cc_solve` over their dependency graph,
+  gate lists are shared and bounded (`PCREC_MAX_POSS_GATES`). A new arm that makes a
+  context must say what of it still reads the enclosing one (`P->dep`, saved and
+  restored); a new kind `ps_node` treats as a gate must be counted in `P->gates`.
   Exports `pcrec_uniq_scratch`/`pcrec_uniq_iteration`. Tests tests/possessify/;
-  sabotage S45-S49, S84, S560-S565, S586-S588, S601-S604, S612.
+  sabotage S45-S49, S84, S560-S565, S586-S588, S601-S604, S612, S4971-S4980.
 
 ## minimize.c (moved from CLAUDE.md at [DFA-MIN-FAST] B2, lane minbuild, 2026-12-01)
 

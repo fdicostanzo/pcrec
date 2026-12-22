@@ -49,6 +49,7 @@ the CELLS changed, only what pcrec answers them with.
 - **`run_lookbehind_call_sweep.py`** — [DD-14.LB], ON-DEMAND, not part of `make test`.
 - **`prefilter.rxt`** — **[DD-14 wave E]** design §8.2's own counterexample: `a(?1)b` with group 1 = `x` matches `"axb"`, and the call-ERASED pattern `ab` does not — so ...
 - **`k69.rxt`** — K69 (lane k69fix, 2026-09-27): a call's nullability is the LEAST call-graph fixpoint.
+- **`k210.rxt`** (from `k210.gen.py`) — K210: a follow that reaches a called group only through another group's context (chains, branches, lazy ends, mutual recursion).
 - **`k93.rxt`** — K93 (lane k93fix, 2026-10-07): a quantifier inside a call TARGET must hold its possessify verdict under every call site's follow, not only the group's ...
 - **`cscan.rxt`** (+ **`gen_cscan.py`**) — [SCANNER-DOGFOOD], lane scandog, 2026-10-27: the C `(?{ ... })` segment scanner (inline_c.md 2.3 rules 1-5) as ONE `(?x)` pattern with a `(?&items)` DEFINE recursion, anchored `\G`, body in group 1; 76 cases (every 2.3 scanner-table row, the refusals, splices, digraphs, digit separators, realistic bodies). Lives here because the construct is recursion (balanced braces). `gen_cscan.py` writes it and aborts unless libpcre2 and the hand-written rule expectation agree; no python arm.
 - **`nocaptures.rxt`** — design §4.3's marked-set cells (one-hop, two-hop), written on the ORDINARY (captures-on) axis.
