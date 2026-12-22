@@ -143,6 +143,7 @@ static unsigned ucd_fold_next(unsigned cp)
 static size_t fold_link_in(const PcrecCpSet *in, int *k, size_t i)
 {
     for (; *k < in->n && i < FOLD_NLINKS; ++*k) {
+        pcrec_cpset_visit(in);              /* one link looked at */
         if (pcrec_ucd_fold_links[i].cp < in->iv[*k].lo)
             i = fold_link_first(in->iv[*k].lo);
         if (i < FOLD_NLINKS && pcrec_ucd_fold_links[i].cp <= in->iv[*k].hi) return i;

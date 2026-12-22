@@ -1283,7 +1283,11 @@ minfast_case '(?:a|b){1,31000}'
 # was cubic: 2,000 CJK letters 10.9 G instructions of compile, 0.07 G after.
 # Members in order cost at most 3 steps each (the last interval is asked
 # first); reversed and shuffled members a binary search, so their ceiling is
-# 16. Copied and moved intervals are NOT counted. Reach proofs S4881-S4883.
+# 16. Only the shuffled cases go red when the search is a scan (S4881): on
+# reversed members a scan stops at the first interval. Copied and moved
+# intervals are NOT counted. The Unicode fold walk adds one step per fold link
+# it looks at: the caseless word holds it under 8 per operation (probing the
+# whole table per character was thousands). Reach proofs S4881-S4883, S4922.
 # ---------------------------------------------------------------------------
 echo "== [COVER-WALK-QUAD]/[KSET-QUAD] WALK WORK WITNESSES (states expanded, no clock) =="
 walkwork_steps() {   # $1 walk, $2 pattern, $3 encoding (default byte) -> "n steps" of its first record
@@ -1332,6 +1336,7 @@ cpset_case 'N letters alternated, reversed' down  '|' '(?:' ')' 16
 cpset_case 'N letters alternated, shuffled' mixed '|' '(?:' ')' 16
 cpset_case 'N letters in one class, in order' up    '' '[' ']' 3
 cpset_case 'N letters in one class, shuffled' mixed '' '[' ']' 16
+walkwork_case cpset 'N caseless letters in a word' 1000 "(?i)$(walkwork_rep k 1000)" "(?i)$(walkwork_rep k 2000)" 8 utf8
 
 # ---------------------------------------------------------------------------
 # Section 1e — [VLOOKBEHIND] stage 2's two compile-time growth witnesses

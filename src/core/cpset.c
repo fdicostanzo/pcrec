@@ -97,6 +97,13 @@ static void cpset_tick(const PcrecCpSet *s, int steps)
     cx->cpset_steps += steps + 1;
 }
 
+/* One fold-table link the fold walk looked at, in `s`'s compile: a step in the
+ * work record, not a builder operation. */
+void pcrec_cpset_visit(const PcrecCpSet *s)
+{
+    if (s->ar->cx) s->ar->cx->cpset_steps++;
+}
+
 /* THE ONE SEARCH: the index of the first interval that contains, touches or
  * follows `lo` (`hi + 1 >= lo`), or `n`; adds the intervals it compared to
  * `*steps`. Members mostly arrive in ascending order, so the last interval is
@@ -188,7 +195,8 @@ void pcrec_cpset_add_set(PcrecCpSet *s, const PcrecCpRange *iv, int n)
 }
 
 /* Writes the work record of the sets built so far in this compile: `n` the
- * builder operations, `steps` the intervals they compared plus one each
+ * builder operations, `steps` the intervals they compared plus one each, plus
+ * one for each fold link the fold walk looked at
  * (`pcrec_walk_trace`, silent unless PCREC_WALK_TRACE is set). Copied and
  * moved intervals are not counted. */
 void pcrec_cpset_work(const Ctx *cx)

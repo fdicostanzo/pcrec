@@ -2734,6 +2734,8 @@ void pcrec_cpset_add(PcrecCpSet *s, unsigned lo, unsigned hi);
 void pcrec_cpset_remove(PcrecCpSet *s, unsigned lo, unsigned hi);
 /* `iv` must itself be sorted, disjoint and non-adjacent. */
 void pcrec_cpset_add_set(PcrecCpSet *s, const PcrecCpRange *iv, int n);
+/* Counts one fold link the fold walk looked at into the work record. */
+void pcrec_cpset_visit(const PcrecCpSet *s);
 /* The builders' work record, under `PCREC_WALK_TRACE` (`pcrec_walk_trace`). */
 void pcrec_cpset_work(const Ctx *cx);
 /* The bridge from the byte-tier `pcrec_cls_*[32]` tables (§2.2.2): those
@@ -5367,7 +5369,8 @@ struct Ctx {
     uint64_t             chan_uses;
     uint64_t             lent_base;
     /* The interval sets' work this attempt (src/core/cpset.c): builder
-     * operations, and the intervals they compared plus one each. A count for the growth
+     * operations, and the intervals they compared plus one each, plus one per fold
+     * link looked at. A count for the growth
      * witness (`pcrec_cpset_work`); no decision reads it. */
     int                  cpset_ops;
     long long            cpset_steps;

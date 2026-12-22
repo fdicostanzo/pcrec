@@ -707,7 +707,8 @@ static void cls_casefold(Ctx *cx, PcrecCpSet *s, const PcrecFold *f)
      * The bound is gone with the array: a code-point set has no 52.
      *
      * `partners` walks the RELATION and never the SET's members (internal.h),
-     * so this costs at most the fold table's size and not the class's:
+     * so this costs at most the fold table's size plus one step per
+     * interval, not the class's code points:
      * `(?i)[\x{0}-\x{10FFFF}]` is a legal pattern and visits 2,938 links, not
      * 1.1M code points. */
     PcrecCpSet out;
