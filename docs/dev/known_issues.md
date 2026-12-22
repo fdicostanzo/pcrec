@@ -88,6 +88,14 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 192 MiB cap; sabotage S4793. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197.
 
+## K206 — OPEN (found by review r295, L4, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: the possessify pass wires the same follow pairs once per enclosing loop
+
+REPRO: `'(z)' + '(?:a*'*n + 'b' + 'c?)*'*n + '\1'` with `--features all`, main 45f3ce76c: n = 30 / 60 / 120 (276 / 546 / 1,086 characters) costs 0.20 / 2.52 / 38.3 G instructions, x12 and x15 per doubling; the review measured 342 G, 20 s, at n = 240. No DFA is built and no limit sees the walk.
+
+MECHANISM: `gk_link` (src/opt/possessify.c) visits every (last, first) pair of a loop's body, and each enclosing nullable loop visits the pairs of the loops inside it again: depth times positions squared.
+
+CLASS: K198's, K200's and K204's (work a limit does not see). FIX SHAPE, to be checked: wire a pair once (what a second visit adds is only the conflict mark, which is monotone; read `fconflict`'s readers before relying on that), or keep each node's first set as one union and test against the union; charge what is left. SIBLINGS: `gk_link` has two callers, sequence and repeat; the sequence arm repeats the work through nullable parts.
+
 ## K204 — OPEN (found by review r289, F6, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: a DFA build scans every open loop at each loop state
 
 REPRO: a 2,801-character pattern of nested nullable loops: 44 to 52 s of compile inside both element budgets on lane/subsetwide, more on main 3a55181cf (the generator is in docs/dev/reviews/2026-12-22-r289-subsetwide-code/complexity.md, COMPLEXITY-1).
