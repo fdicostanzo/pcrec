@@ -4826,3 +4826,4 @@ never edited afterwards.
 - `lookrm_report.md`, `lookrmfix_report.md`, `landrm_report.md` — [LOOK-LOCATE] unit RM (the necessary run is chosen where the machine is known), review r281's fixes, and its landing (71e5379cc).
 - `quadwalk_report.md` — [COVER-WALK-QUAD]/[KSET-QUAD]: the cover walk and the byte-width walk expand each state once; `pcrec_scc` shared.
 - `quadwalkfix_report.md` — review r282's fixes to the two compile walks and the landing (rows S4825, S4826; [WIDTH-PATH-BOUND] closed).
+- `bool7a_report.md` — [CHECKERS] U7a: the five answer-identical refactors before the exact-span row, and a check of every decline refusal text (S4924-S4926).
