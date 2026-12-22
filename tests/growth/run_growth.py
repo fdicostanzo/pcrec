@@ -127,7 +127,7 @@ NORUN_EXCEPTIONS = {
 # A cell with no twin of the other kind across its limit is UNPAIRED; a cells.tsv row declares WHY
 # (`none=NAME` in its pair column), so --pairs and the run report list only the unexplained ones.
 UNPAIRED_REASONS = {
-    "runaway-before-limit": "a memory runaway (K150/K151) starts before any size limit: no just-before cell exists",
+    "runaway-before-limit": "a memory runaway (K151) starts before any size limit: no just-before cell exists",
     "stability-only-by-ruling": "owner-manager ruling (K156 revision): an ordinary stability test at the shipped limit, no limit half asked",
     "no-depth-half-for-plus": "no `+` cell compiles at depth 250 (a lower limit binds near 12-16): the depth limit has no limit half for `+`",
     "far-limit-differs": "the matrix `+`@250 cell is refused by the replication product, not the edge pair's VM-node limit (a pair names ONE limit)",
@@ -649,7 +649,7 @@ def lib_mode(rn, cells, ladder):
           % (cpus_path(), sum(1 for c in cells if c.id in cpus), len(cells), LIB_FLOOR_S))
     with open(series, "w") as f:
         for c in cells:
-            # a known-red cell's UNCAPPED run is a known runaway (K150/K151, NEW-n):
+            # a known-red cell's UNCAPPED run is a known runaway (K151, NEW-n):
             # it would take the one process down with it; its capped runs stay
             for cap in ([] if c.red else [0]) + ladder:
                 bound = max(LIB_FLOOR_S, int(LIB_MARGIN * cpus.get(c.id, 0)) + 1)
@@ -775,7 +775,7 @@ def write_units(path, rn):
 # neighbour is the previous depth; the spine and depth axes double n.
 DOUBLING_RATIO, DOUBLING_MIN_CPU = 3.0, 0.25
 DOUBLING_START = 500             # the first n of a spine axis (n, 2n, 4n ... up to the limit cell's n)
-DOUBLING_RED_TOP = 4000          # an axis whose cells.tsv row carries a `red` stops here: K148/K150 start near n=8000
+DOUBLING_RED_TOP = 4000          # an axis whose cells.tsv row carries a `red` stops here (none does today; K148/K150 did, near n=8000)
 DOUBLING_DEPTHS = (16, 32, 64, 128)    # + the depth limit: the matrix depth axes
 DOUBLING_PLUS_FIRST = 5          # the first nest depth of a nested-`+` axis, up to its edge E (the pattern doubles per level)
 DOUBLING_QUANTS = ("none", "star", "plus", "poss")   # the matrix quantifiers whose depth axis is reported (every construct kind each)

@@ -43,54 +43,63 @@ typedef struct {
     int          nel;
     int          at;            /* the candidate's position, -1 for none    */
     uint8_t      set[32];       /* its byte set L                           */
-    Ast         *p;             /* the prefix P = el[0..at)                 */
-    bool         nfa_done;      /* P's NFA built (g1, exclusion read it)    */
-    unsigned     erased;
+    /* the facts of the prefix P = el[0..at), folded over el[0..folded) by
+     * `lm_prefix_facts` alone: they grow with `at` and are never reset */
+    int          folded;
+    unsigned     erased;        /* the erasures P's NFA records             */
     uint8_t      alpha[32];     /* the bytes P's NFA can consume            */
+    long long    maxw;          /* the most bytes P can consume, -1: no bound */
+    /* R's `\G`/`\K` read (g1), a fact of the root: asked once */
+    bool         mover_asked;
+    const char  *mover;
     long long    margin;
     const char  *detail;
 } LmSt;
 
 static bool lm_has(const uint8_t s[32], int b) { return s[b >> 3] >> (b & 7) & 1; }
 
-/* Flattens R's top-level concatenation into `el` (counted first, `el` NULL). */
-static int lm_flatten(Ast *a, Ast **el, int n)
+/* Stores R's top-level elements into `el[..end)`, right to left, and returns
+ * the index of the first (`el` NULL: only counts, so from `end` 0 the count is
+ * the negated result). Unlike `pcrec_spine_flatten` it opens an element that is
+ * itself a concatenation (`a(?:bc)d`). The spine is walked iteratively, being
+ * as long as the pattern; the recursion is into such an element only, so its
+ * depth is the group nesting ([DD-10], K148). */
+static int lm_flatten(const Ast *a, Ast **el, int end)
 {
-    if (a->k == A_CAT) return lm_flatten(a->r, el, lm_flatten(a->l, el, n));
-    if (el) el[n] = a;
-    return n + 1;
-}
-
-/* The left-nested A_CAT over `el[0..n)`: a fresh spine over shared
- * children, so the cut is a tree the NFA builder walks like any other. */
-static Ast *lm_cat(Ctx *cx, Ast **el, int n)
-{
-    Ast *t = el[0];
-    for (int i = 1; i < n; i++) {
-        Ast *c = pcrec_ast_node(cx, A_CAT);
-        c->l = t;
-        c->r = el[i];
-        t = c;
+    PCREC_SPINE_EACH(e, a, A_CAT) {
+        if (e->k == A_CAT) { end = lm_flatten(e, el, end); continue; }
+        end--;
+        if (el) el[end] = (Ast *)e;
     }
-    return t;
+    return end;
 }
 
 /* The most bytes `a` can consume, or -1 for unbounded (a construct the
- * walk's rows decline elsewhere answers -1, the declining direction). */
+ * walk's rows decline elsewhere answers -1, the declining direction). Both
+ * spines are walked iteratively, as long as the pattern may be (K148). */
 static long long lm_maxw(const Ast *a)
 {
-    long long l, r;
+    long long l, w = 0;
     switch (a->k) {
     case A_CLASS:  return 1;
     case A_WCLASS: return a->l ? lm_maxw(a->l) : -1;
     case A_CAT:
-        l = lm_maxw(a->l); r = lm_maxw(a->r);
-        return l < 0 || r < 0 ? -1 : l + r;
+        PCREC_SPINE_EACH(e, a, A_CAT) {
+            if ((l = lm_maxw(e)) < 0) return -1;
+            w += l;
+        }
+        return w;
     case A_ALT:
-        l = lm_maxw(a->l); r = lm_maxw(a->r);
-        return l < 0 || r < 0 ? -1 : l > r ? l : r;
+        PCREC_SPINE_EACH(e, a, A_ALT) {
+            if ((l = lm_maxw(e)) < 0) return -1;
+            if (l > w) w = l;
+        }
+        return w;
     case A_REP:
         if (a->u.rep.rmax < 0) return -1;
+        /* A `{0}` body adds no NFA state, so no cap bounds the product of the
+         * counts nested in it: asking its width can overflow. */
+        if (a->u.rep.rmax == 0) return 0;
         l = lm_maxw(a->l);
         return l < 0 ? -1 : l * a->u.rep.rmax;
     case A_CAP:
@@ -104,22 +113,30 @@ static long long lm_maxw(const Ast *a)
     return -1;
 }
 
-/* P's forward NFA (into `Job.lmnfa`, rebuilt per candidate): its erasures
- * and the bytes it can consume. */
-static void lm_prefix_nfa(LmSt *st)
+/* Brings the prefix facts (`erased`, `alpha`, `maxw`) up to P = el[0..at) by
+ * folding in the elements not folded yet, each lowered ALONE into
+ * `Job.lmnfa`. Exact: a concatenation's NFA is its elements' fragments joined
+ * (src/ir/nfa.c `nfa_cat`), so P's erasures and consumed bytes are the unions
+ * of its elements' and its width their sum. The candidates are walked in
+ * rising `at`, so every element is lowered once however many candidates there
+ * are; rebuilding P per candidate was quadratic in the pattern (K150). No
+ * element can cross the NFA-state cap: R, which holds it, was built under it. */
+static void lm_prefix_facts(LmSt *st)
 {
     Nfa *nfa = &st->cx->job->lmnfa;
-    if (st->nfa_done) return;
-    /* checkers.md §3.1: the landmark is optional and DECLINED through
-     * `erased`, so its machines lower ERASE. */
-    pcrec_build_nfa(st->cx, st->p, nfa, false, false, &pcrec_nfa_lower_erase,
-                    true);
-    st->erased = nfa->erased;
-    memset(st->alpha, 0, 32);
-    for (int i = 0; i < nfa->n; i++)
-        if (nfa->st[i].k == N_CLASS)
-            for (int k = 0; k < 32; k++) st->alpha[k] |= nfa->st[i].cls[k];
-    st->nfa_done = true;
+    for (; st->folded < st->at; st->folded++) {
+        Ast *e = st->el[st->folded];
+        /* checkers.md §3.1: the landmark is optional and DECLINED through
+         * `erased`, so its machines lower ERASE. */
+        pcrec_build_nfa(st->cx, e, nfa, false, false, &pcrec_nfa_lower_erase,
+                        true);
+        st->erased |= nfa->erased;
+        for (int i = 0; i < nfa->n; i++)
+            if (nfa->st[i].k == N_CLASS)
+                for (int k = 0; k < 32; k++) st->alpha[k] |= nfa->st[i].cls[k];
+        long long w = lm_maxw(e);
+        st->maxw = w < 0 || st->maxw < 0 ? -1 : st->maxw + w;
+    }
 }
 
 /* ---- the conjuncts ---------------------------------------------------- */
@@ -173,6 +190,20 @@ static bool lm_has_kind(const Ast *a, AKind k)
     return q.seen;
 }
 
+/* The node of R that moves a position the walk reads, by `detail` name, or
+ * NULL. A fact of the root, so the tree is visited once per decision and not
+ * once per candidate. */
+static const char *lm_start_mover(LmSt *st)
+{
+    if (!st->mover_asked) {
+        const Ast *root = st->cx->job->lm_root;
+        st->mover = lm_has_kind(root, A_GSTART) ? "gstart"
+                  : lm_has_kind(root, A_KRESET) ? "kreset" : NULL;
+        st->mover_asked = true;
+    }
+    return st->mover;
+}
+
 /* 5 `g1`: P is regular-faithful, its NFA records no erasure (an atomic
  * group made transparent, a lookaround made epsilon, a counted repeat
  * collapsed): the reverse machine of P·L then states P exactly. And R reads
@@ -180,9 +211,8 @@ static bool lm_has_kind(const Ast *a, AKind k)
  * relocate moves `search_from`) and no `\K` (the answer's start is s*). */
 static bool lc_g1(LmSt *st)
 {
-    lm_prefix_nfa(st);
-    if (lm_has_kind(st->cx->job->lm_root, A_GSTART)) { st->detail = "gstart"; return false; }
-    if (lm_has_kind(st->cx->job->lm_root, A_KRESET)) { st->detail = "kreset"; return false; }
+    lm_prefix_facts(st);
+    if ((st->detail = lm_start_mover(st))) return false;
     return st->erased == 0;
 }
 
@@ -203,7 +233,7 @@ static bool lc_utf8(LmSt *st)
  * `plain-shared` are held, unbuilt). */
 static bool lc_exclusion(LmSt *st)
 {
-    lm_prefix_nfa(st);
+    lm_prefix_facts(st);
     for (int k = 0; k < 32; k++)
         if (st->alpha[k] & st->set[k]) return false;
     return true;
@@ -245,7 +275,7 @@ static bool lc_rarity(LmSt *st)
     unsigned long long m = lw->cf_has_set ? pcrec_find_set_mass(rate, lw->cf_set) : 1000000u;
     unsigned long long pa = pcrec_find_set_mass(rate, alpha);
     long long w = pa >= 1000000u ? -1 : (long long)((1000000u + (1000000u - pa) - 1) / (1000000u - pa));
-    long long mw = lm_maxw(st->p);
+    long long mw = st->maxw;
     if (w < 0 || (mw >= 0 && mw < w)) w = mw;
     if (w < 0) w = 1000000;   /* unbounded and certain: never admits */
     st->margin = pcrec_landmark_margin(h, m, w + LMWALK_K_HIT_UNMEASURED);
@@ -304,13 +334,9 @@ bool pcrec_lmwalk_conj_row(int i, const char **id, const char **phase, const cha
 static int lm_walk_pre(LmSt *st, int at)
 {
     st->at = at;
-    st->nfa_done = false;
     st->detail = NULL;
     st->margin = 0;
-    if (at >= 1) {
-        pcrec_cls_bits(st->cx, st->el[at], st->set);
-        st->p = lm_cat(st->cx, st->el, at);
-    }
+    if (at >= 1) pcrec_cls_bits(st->cx, st->el[at], st->set);
     for (int i = 0; i < LM_NCONJ; i++) {
         if (lmwalk_conj[i].phase != CC_PRE) continue;
         if (!lmwalk_conj[i].holds(st)) return i;
@@ -352,9 +378,9 @@ const PcrecLmwalk *pcrec_lmwalk(Ctx *cx)
     memset(&st, 0, sizeof st);
     st.cx = cx;
     st.lw = lw;
-    st.nel = lm_flatten(job->lm_root, NULL, 0);
+    st.nel = -lm_flatten(job->lm_root, NULL, 0);
     st.el = pcrec_arena_alloc(&cx->arena, (size_t)st.nel * sizeof *st.el);
-    lm_flatten(job->lm_root, st.el, 0);
+    lm_flatten(job->lm_root, st.el, st.nel);
 
     /* THE CHOICE RULE: every candidate through the PRE rows; the passing one
      * with the largest margin, then the leftmost; else the latest failure
@@ -370,10 +396,6 @@ const PcrecLmwalk *pcrec_lmwalk(Ctx *cx)
                 lw->at = at;
                 lw->margin = st.margin;
                 memcpy(lw->set, st.set, 32);
-                Ast *pl = pcrec_ast_node(cx, A_CAT);
-                pl->l = st.p;
-                pl->r = st.el[at];
-                lw->pl = pl;
             }
             continue;
         }
@@ -384,7 +406,10 @@ const PcrecLmwalk *pcrec_lmwalk(Ctx *cx)
         worst_detail = st.detail;
     }
     (void)worst_at;
-    if (lw->at < 0)
+    /* the cut P·L of the ONE chosen candidate: a fresh spine over R's own
+     * elements, a tree the NFA builder walks like any other */
+    if (lw->at >= 0) lw->pl = pcrec_spine_build(cx, A_CAT, st.el, lw->at + 1);
+    else
         lw->why = worst_detail ? pcrec_sb_fragf(&cx->arena, "%s/%s", lmwalk_conj[worst].id,
                                                 worst_detail)
                                : lmwalk_conj[worst].id;

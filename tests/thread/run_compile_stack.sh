@@ -24,10 +24,18 @@
 #          branch reset) is refused by name at depth 250. When one lands this
 #          arm fails, and the family moves to DEPTH and is measured.
 #   WIDTH  each long-chain family COMPILES on the same thread, at a length
-#          (2,000-40,000 elements) where a walk that recursed once per element
+#          (2,000-100,000 elements) where a walk that recursed once per element
 #          would need more than COMPILE_STACK even at a 48-byte frame — the
 #          [DD-10] crash was 48 bytes per alternative in pcrec_minw. A refusal
 #          is a failure: it would stop the compile before the walks it loads.
+#          One row runs on a smaller thread (ALT_STACK): its walk is reached
+#          only while the DFA is built, a few thousand alternatives at most.
+#   MEMORY a chain's compile memory is about linear in its length, not its
+#          square (K150: the landmark walk copied the prefix once per candidate,
+#          2.5 GB at 4,000 elements). The chain compiles under a data cap
+#          several times what it needs and far below what a copy per element
+#          needs; the same compile under a cap below its need is refused "out
+#          of memory", or the cap bounds nothing.
 #   CONTROL the same depth-250 pattern on a CONTROL_STACK-byte thread, below
 #          the compiler's baseline, MUST die by signal. Without it a green run
 #          is consistent with a driver that never ran the compile on the
@@ -249,13 +257,13 @@ nest '(?(1)' a ')' "$DEPTH" '(a)' > "$WORKDIR/u1.pat"; unbuilt_case "conditional
 nest '(?|' a ')' "$DEPTH" > "$WORKDIR/u2.pat";        unbuilt_case "branch resets nested $DEPTH deep" "$WORKDIR/u2.pat"
 
 # ---- WIDTH ----------------------------------------------------------------
-width_case() {   # <name> <pattern-file> [features [engine]]
-    local name="$1" pf="$2"; shift 2
-    run "$name" "$COMPILE_STACK" "$pf" "$@"
+width_case() {   # <name> <pattern-file> [features [engine]]; WIDTH_STACK overrides the thread
+    local name="$1" pf="$2" stack="${WIDTH_STACK:-$COMPILE_STACK}"; shift 2
+    run "$name" "$stack" "$pf" "$@"
     case "$HOW:$RC_LINE" in
-        ran:rc=0\ *) ok "$name compiles on a $COMPILE_STACK-byte thread" ;;
+        ran:rc=0\ *) ok "$name compiles on a $stack-byte thread" ;;
         ran:*) bad "[DD-10] $name was REFUSED (${RC_LINE#* msg=}): the case no longer reaches the walks it was chosen to load" ;;
-        died:*) bad "[DD-10] $name KILLED pcrec_compile ($RC_LINE) on a $COMPILE_STACK-byte thread: some walk recurses once per element of a chain" ;;
+        died:*) bad "[DD-10] $name KILLED pcrec_compile ($RC_LINE) on a $stack-byte thread: some walk recurses once per element of a chain" ;;
         *) bad "[DD-10] $name: the driver did not run to completion ($RC_LINE)" ;;
     esac
 }
@@ -268,6 +276,44 @@ rep 'a' 20000           > "$WORKDIR/w3.pat";   width_case "a 20000-byte literal"
 { rep '\A' 40000; printf 'a'; } > "$WORKDIR/w5.pat"; width_case "40000 leading zero-width assertions" "$WORKDIR/w5.pat"
 { printf '(?:'; rep 'ab' 10000; printf ')+'; } > "$WORKDIR/w6.pat"; width_case "a quantified 20000-byte literal on the VM" "$WORKDIR/w6.pat" all 2
 { printf '(?<='; chain '%dx' 2000 '|'; printf ')y'; } > "$WORKDIR/w7.pat"; width_case "a lookbehind of 2000 alternatives" "$WORKDIR/w7.pat"
+# K148: the run sits BETWEEN two byte classes, so it is in the prefix of a
+# landmark candidate (src/gen/lmwalk.c), which w4 and w5 never are; and inside
+# an element, where only the element's own width walk meets it. 100,000: a
+# recursive walk is caught from about 5 bytes a frame (20,000 needed 20).
+{ printf '[ab]'; rep '\b' 100000; printf '[cd]@'; } > "$WORKDIR/w8.pat"; width_case "100000 zero-width assertions between two classes" "$WORKDIR/w8.pat"
+{ printf 'x(?:'; rep '\b' 100000; printf 'z)?y'; } > "$WORKDIR/w9.pat"; width_case "100000 zero-width assertions inside an optional group" "$WORKDIR/w9.pat"
+# Its alternation twin. The alternatives open with distinct overlapping classes
+# (nothing folds or factors them); 4,000 and not more: a longer one passes the
+# DFA's budget and the walk is not reached. 4,000 frames is about 105 KB over
+# the 40 KB baseline, so the thread is 96 KB.
+ALT_STACK=98304
+python3 -I -c '
+L = "abcdefghijklmnop"
+print("x(?:" + "|".join("[q" + "".join(c for k, c in enumerate(L) if (i + 1) >> k & 1) + "]%d" % i
+                         for i in range(4000)) + ")?y", end="")' > "$WORKDIR/w10.pat"
+WIDTH_STACK=$ALT_STACK width_case "4000 unfactorable alternatives in an optional group" "$WORKDIR/w10.pat"
+
+# ---- MEMORY ---------------------------------------------------------------
+# K150. `(?:a|b)` x 4,000 has 4,000 landmark candidates. Measured 2026-12-21:
+# 90 MB resident, 2.5 GB when each candidate copied its prefix; the caps are
+# RLIMIT_DATA (growth_driver.c `one CAP STACK RAISE FEATURES ENGINE PATFILE`).
+MEM_CAP=$((192 << 20)); MEM_CTL=$((32 << 20))
+rep '(?:a|b)' 4000 > "$WORKDIR/m1.pat"
+mem_run() { mout="$("$TIMEOUT_BIN" 300 "$GDRIVER" one "$1" "$COMPILE_STACK" 0 all 0 "$WORKDIR/m1.pat" 2>"$WORKDIR/mem.err")"; mrc=$?; }
+if [ "$(uname -s)" = Darwin ]; then
+    echo "SKIP: [K150] the MEMORY arm: macOS does not enforce RLIMIT_DATA (tests/lib/heapcap.h), so neither cap would bind"
+else
+mem_run "$MEM_CAP"
+case "$mrc:$mout" in
+    0:rc=0\ *) ok "4000 class elements compile under a $MEM_CAP-byte data cap" ;;
+    *) bad "[K150] 4000 class elements do not compile under a $MEM_CAP-byte data cap (exit $mrc: ${mout:-$(head -2 "$WORKDIR/mem.err")}): some pass keeps a copy per element of a chain" ;;
+esac
+mem_run "$MEM_CTL"
+case "$mrc:$mout" in
+    0:rc=-1\ *"out of memory"*) ok "control: the same compile under a $MEM_CTL-byte data cap is refused out of memory, so the cap binds" ;;
+    *) bad "[K150] control: the same compile under a $MEM_CTL-byte data cap was not refused out of memory (exit $mrc: ${mout:-$(head -2 "$WORKDIR/mem.err")}): the cap bounds nothing" ;;
+esac
+fi
 
 # ---- CONTROL --------------------------------------------------------------
 # The depth-250 pattern on a CONTROL_STACK thread, through growth_driver (the

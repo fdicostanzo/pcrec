@@ -1109,11 +1109,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   (1) `a(?:\b|$)b`: an alternation whose every branch consumes nothing still cuts the run. (2) A long required run's handoff can displace a cheaper memchr scan; the fix is pricing the handoff against the scan it displaces, not a run-walk special case.
 
 ## Backlog
-- [SWEEP-SELFTEST-PAR] STATE:not-started — run emit_sweep.py.test's composition sweeps in parallel; it passes its 600 s bound
-  filed: 2026-12-21 manager, from the first complete `make testscripts` run (the script Makefile had no rule for topic-named tests)
-  status (2026-12-21): lane sweeppar built, awaiting merge: a pool of 6 sweeps; 999 s serial before; 207 s on a quieter box and 299 s under load after; same 38 PASS lines
-  next: merge and close
-  refs: scripts/tests/emit_sweep.py.test (csweep); D48; docs/dev/lanes/sweeppar_report.md
 - [ARCH-VOCAB-ROWTOKEN] STATE:not-started — arch-vocabulary detector has no rule for a mech row's family/REACH token
   filed: 2026-12-20 main admin (lane sabfile)
   status (2026-12-20): not started. tests/memfn/arch_blind_check.py scans mech-row prose; a row's declared SAB_FAMILY / SAB_REACH token is a required literal but the detector has no rule for it, so each new row needs an allowlist row: 26 rows added to tests/memfn/c4_allowlist.tsv in 14 days, 23 of them for that one cause.
@@ -1353,7 +1348,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/design/vlookbehind.md §5.6; tests/codegen/enc_entry_list.c
 - [LOOK-LOCATE] STATE:not-started — a positive lookaround's fixed part as a LOCATE window span at its signed offset
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)
-  status (2026-12-21): scheduled by the owner after [FLIP-LOSSES] unit 4, together with the [UTF8-RATE] table (D212 add. 5); architecture note in lane looklocarch; a reader of the lookaround item (docs/design/span_arms.md §5.3: the first member of D168's producer), not of U-G1
+  status (2026-12-21): after [FLIP-LOSSES] unit 4, with the [UTF8-RATE] table (D212 add. 5); architecture note ACCEPTED (docs/design/memfn/look_locate_arch.md); design in lane looklocdes, no build go; reads the lookaround item (docs/design/span_arms.md §5.3, D168's producer), not U-G1
   trigger: FIRED 2026-12-21: span_arms unit L3 has landed, and bench utf8 `asr-lb-fixed` (`(?<=é)x`) is a cell whose rarest bytes sit in a lookbehind
   refs: docs/design/span_arms.md §5.3, §10; docs/dev/reviews/2026-11-08-r1-spanarms.md; D168; D172; [REQ-LOOKAROUND]
   The item, placed at its negative offset, joins the one find-the-span choice set as a window span (Frank 2026-11-06: `(?<=\x00\x01)[a-z]+` locates on the lookbehind's bytes). The kit honours the span's verify flag (D172); no new kit mechanism.
@@ -2814,12 +2809,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: the next MF_SITE_ABI layout event
   refs: docs/dev/reviews/2026-11-03-r5-memfn-sp1g.md; [KN-CARRIERLESS] (a member with no carrier is the same smell)
   1g's own "the kit never reads the digest" check reached no reader until its fix; a census of members against readers would catch the general case.
-- [LM-SPINE-DEPTH] STATE:not-started — lm_flatten / lm_maxw recurse on the CAT spine: a compile crash on a long zero-width run (K148)
-  filed: 2026-11-01 manager (noted by lane p1build)
-  status (2026-11-20): REACHABLE on main (the earlier "unreachable today" is stale): `x` + `\b` x 30,000 + `y` and `(?=a)` x 12,000 + `a` die with SIGSEGV on the budget thread; filed as K148 by lane growfile; limits.md §3.10¶1 is false until it is fixed
-  next: a small lane: iterative spine descent in lm_flatten/lm_maxw (the house rule, coding.md), a limits.md §3.10 hunk, and the length family in [GROWTH-SWEEP]
-  refs: known_issues K148; docs/dev/lanes/growsurv_report.md C1; [LANDWALK]; docs/dev/guide/coding.md (iterative spine descent)
-  Against the house rule on recursion: descend the spine iteratively and recurse only into items hanging off it. The same fix applies to both.
 - [K154-ALT-1M-MEM] STATE:not-started — a 1,000,000-way literal alternation spends over 3 GB before any size refusal (K154)
   filed: 2026-11-21 lane grow2, from grow1's first full run (NEW-1)
   status (2026-11-21): filed; nothing built. 500,000 alternatives spend 2.8 GB then refuse; 1,000,000 are killed at the 3 GB watchdog
@@ -2841,11 +2830,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-11-21): filed; nothing built. group.star.last.lit starts giving up (exit 3) at depth 45 on 'abc'; stamped capacity 2048 resume / 3072 trail frames, .subject_ceiling 4; libpcre2 10.46 answers; four growth cells carry K157:MATCHER
   trigger: the next change to the VM's backtracking frames (resume-stack or trail sizing, per-iteration frame need of a nested `*`, or the stamped subject ceiling); the compatibility defect is the give-up where PCRE2 answers
   refs: known_issues K157; docs/dev/lanes/grow6_report.md; tests/growth/run_growth.py (K157_CELLS); docs/spec/limits.md §8a, match_api.md §4¶3
-- [K150-LMCAT-QUADRATIC] STATE:not-started — the landmark walk's lm_cat rebuilds a CAT spine per candidate: quadratic compile memory (K150)
-  filed: 2026-11-20 lane growfile, from growsurv KR-D
-  status (2026-11-20): filed; nothing built. `(?:a|b)` x 5,000 spends 3.46 GB with no refusal; the size cap fires only past about 8,000
-  next: build the candidate prefix once or walk the original spine, or bound the work with a named refusal; add a memory family to [GROWTH-SWEEP]
-  refs: known_issues K150; docs/dev/lanes/growsurv_report.md L1/C9; src/gen/lmwalk.c:70
 - [K151-CALLCHAIN-MEM] STATE:not-started — a call-target chain spends gigabytes in vm_build_region_saves before any refusal (K151)
   filed: 2026-11-20 lane growfile, from growsurv KR-E
   status (2026-11-20): filed; nothing built. `(?<g0>a(?&g1)?)...` at N=200 passes 2 GB; N=160 refuses by size
