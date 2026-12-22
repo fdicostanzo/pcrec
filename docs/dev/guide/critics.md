@@ -6,6 +6,7 @@ The procedure for running a round (freeze, blind, pick lenses, verify, compile)
 is the `pcrec-critic` skill (`.claude/skills/pcrec-critic/SKILL.md`; design, code or both, or an architecture note, run by a coordinator agent);
 this page holds the rules it reviews against. Lenses are chosen per change from
 the skill's lens table; no lens set is standard because an earlier round used it.
+Each lens's drills are in the skill's `lenses_design.md`, `lenses_code.md` and `arch_mode.md`, by rule id.
 
 A critic reviews a diff against the guide (`coding.md`, `architecture.md`,
 `style.md`, the area's `addenda/`). Critics are read-only and never run `make`
@@ -175,7 +176,7 @@ Round 2026-10-23 r1, kit S3 (D172's REPORT routing), four blinded critics
 3. **A lowered performance-form floor is a trade to judge,** not a pin (the
    rule above).
 4. **Blinding leaks** through report headers and git log. Give each blinded
-   critic a clean worktree at the subject sha plus a denylist.
+   critic a clean `git archive` export of the subject sha with the denied files deleted, plus a denylist.
 5. **The manager's rulings are review subjects too.** The defect entered
    through a ruling.
 6. **Staffing:** at least one strong-model critic on emitted behaviour and one
@@ -385,3 +386,13 @@ Round 2026-11-20 r65, l3feat code round (`docs/dev/reviews/2026-11-20-r65-l3feat
 - (r257 memfn-lc1b, 2026-12-20) A design that lists N plants "ids at the go" gets a by-row DELIVERED / RUNNER-ONLY / MISSING table in the check lens's brief (CHECKS-2: 17 of 27 rows were runner-only and uncommitted). A re-anchored mech row is asked whether its class gained a SIBLING site in the same change; plant the anchor's shape there too (CHECKS-4: S801's empty test reappeared in the new PC1 loop, unguarded). A coordinator places the evidence files COMMON promises before launching critics.
 - (r257 memfn-lc1b landing, 2026-12-20) A subject that adds a kit TABLE or ROW changes every census that enumerates rows (G2's rows tier (b)/(e), run_rows), even when no generator family changed: "the other families are unchanged" does not excuse the full `make test-memfn-g2`. The lane, the fix lane and the round all skipped it; Linux leg 1 found pc/PC1 never chosen. The coordinator runs it at setup and diffs the failure list against BASE's.
 - (r258 flipcand-unit4, 2026-12-20) A new walk with a BOUNDED WORK STACK or queue gets one soundness drill of its OVERFLOW at cap-1, cap, cap+1, with an answer witness whose material NEAREST the entry differs from the farthest (F1: `lc_push` dropped the nearest item; three lenses found it unprompted). A subject whose code declares its own limits/omissions list is diffed against the design's staged list at setup, each extra to ONE lens (F2). The setup's by-row plant table records WHICH LAYER each plant edits; a fact-layer plant named for a derivation-layer class is a setup finding (F4). A timing instrument queued to decide a landing is reviewed BEFORE its queue slot, and the launcher holds the job until its FIX-NOW items land (F13-F21).
+
+Rounds r266 and r268 to r274 (2026-12-21; accepted 2026-12-21, manager). The rules, by id, are in the `pcrec-critic` skill's files:
+- **A premise is run, not read:** "A contains B", "these halves are independent", "this construct goes there", "after the tree hooks", "every fact comes from X" (AGG-6, AGG-7, PREM-9, PREM-10, SOUND-14).
+- **A model needs an arm its author did not write:** a real engine, over every loop shape, counted loops with empty bodies included (SIM-39); list what the model lacks before trusting it (SIM-37).
+- **A stop rule or frozen verdict states denominator, unit, mode and floor,** and says per verdict whether known data already decides it (MEAS-3, MEAS-4).
+- **One size cannot show a slope:** measure at n, 2n, 4n, and ask a capped memory arm for the smallest quadratic term it passes (CPLX-2, CPLX-7).
+- **Something moved earlier, or ending earlier, loses what its old place protected** (FIX-19, SOUND-15).
+- **A comparison of states says where the compared stretch begins** (SIM-8).
+- **A generated answer file is checked against its defect's plant block by block** (CHECK-17).
+- **Make the rare path cheap to reach:** limits compiled down, the rule forced open, a throwaway prototype (SC-8, AR-4, FIRST-5).

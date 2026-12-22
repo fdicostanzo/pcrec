@@ -1,0 +1,59 @@
+# Setup of a CODE-mode round
+
+Read by the coordinator before building anything. SKILL.md section 3 comes first. `R` = the round dir.
+
+## Trees
+
+- **SC-1** Export SUBJECT, BASE and any per-commit tree with `git archive` under `R`, delete every denylisted path from each, and build each CLEAN: a `build/` seeded from another tree outlives the archive's mtimes and silently yields that tree's binary. Only plant trees made from the SUBJECT are seeded.
+- **SC-2** Before running a checker that asks git for the tree's files (`scripts/m6read_check_sab_anchors.py`), run `git init -q` and `git add -A` in the export: without that it reports runner rows as NOT READ.
+- **SC-3** Harness-only subject (`src/`, `lib/`, `cli/` byte-identical BASE vs SUBJECT): share the build tree and reuse the previous round's plants instead of rebuilding.
+- **SC-4** Fix-up round (the subject fixes a reviewed tree): also build the previously REVIEWED tree clean and give the kit a `reviewed` selector, so a fix's move is told from the original change's.
+- **SC-5** Test-only subject whose tested behaviour main has CHANGED since BASE: also build a main-HEAD tree with the subject's tests overlaid and run them there.
+- **SC-6** The promise includes trace records, or a touched trace sits behind a guard: grep the guard (`PCREC_KS_TRACE`, `PCREC_CAND_TRACE`, whatever the `#if` names) and build BASE and SUBJECT trace binaries for it ONCE, before briefing. For MFTRACE REACH equality build the MF_TRACE pair with `tests/memfn/mk_mftrace_lib.sh` plus one gcc link.
+- **SC-7** Allocation-injector subject (alloc_check, mg-peak, a fail-at-N harness): build the BASE and SUBJECT injected libs with the SUBJECT's injector header, so both count the same sites.
+- **SC-8** The subject touches a limit or a retry ladder: also build BASE and SUBJECT with the limits compiled down, and a third with the new margin at its tightest.
+
+## Jobs the coordinator runs itself at setup
+
+- **SC-10** Any sweep that waits on `scripts/boxlock` is the coordinator's, launched at setup: a critic's turn ends first and the sweep dies with it. A SUBJECT-vs-BASE movers sweep of about a minute stays unlocked. `scripts/emit_sweep.py` re-execs under the box lock by itself: for a short sweep set `PCREC_BOXLOCK=0` and a small `--jobs`. Run it in the BACKGROUND; `--no-self-check` keeps it inside a tool call's time limit.
+- **SC-11** A subject that REPLACES an algorithm under an identity claim: build a DUAL tree (old beside new, abort on disagreement) and run the corpus through it.
+- **SC-12** An INPUT-SWAP refactor (a walk now reads a shared rule where it decided inline, test-lever overrides kept): run the dual tree under EVERY test-lever arm, sweep an override-removed plant per arm, and give any arm with 0 corpus movers a hand witness that adds a second reader of the overridden value.
+- **SC-13** A DEFAULT-FLIP whose design says "the deny restores the old bytes": run the DUAL identity sweep (SUBJECT default vs BASE lever, SUBJECT deny vs BASE default, every encoding). The check-adequacy brief then asks CHECK-15.
+- **SC-14** The subject CLAIMS a site is unreachable: prebuild an abort-on-reach TRIPWIRE plant there and run the corpus through it. Count hits as an rc CENSUS (one compile per pattern, the trap's own exit code), never as an emit_sweep stream, which files every nonzero rc as both_refuse and so hides a trap on `--engine=dfa` arms.
+- **SC-15** A row declared REACH-ONLY or UNDETECTED: run the tree-local censuses (`tests/core/start_readers_check.py` and the like) IN THE PLANT TREE, and a plant-vs-SUBJECT byte sweep; either can refute the declaration in minutes.
+- **SC-16** The subject ADDS a sabotage row: run the cloud population checks (`make test-cloud-population` or its script); a row in no cloud shard turns make test red.
+- **SC-17** The subject ADDS a kit table or row: run the full `make test-memfn-g2` and diff its failure list against BASE's; "families unchanged" is no excuse.
+- **SC-18** The subject changes a DECLARATION (return type, signature) or SPLITS a function: run a whole-ledger plant COMPILE census (apply each row's edits, `gcc -fsyntax-only` the edited file, BASE and SUBJECT). An anchor map sees BEFORE texts only; an AFTER text can read the old shape.
+- **SC-19** Every commit hash the subject ADDS (pins, K entries, comments) is reachable from a ref and holds the source it claims.
+- **SC-20** A ruled fix of the form "X is refused before any reader asks": list every public API entry taking the object and, per entry, its first reader vs the refusal. A refusal table driven through ONE entry cannot see an earlier reader on another.
+- **SC-21** The subject's code declares its own limits or omissions list: diff it against the design's staged list; each extra goes to ONE lens.
+- **SC-22** Ask the REGISTER question in code mode too: which carried plan rows' triggers does the subject fire?
+
+## Plants
+
+- **SC-30** The subject adds or moves sabotage rows: prebuild ONE planted compiler per row at `R/plants/<ROW>/tree`, from the row's own BEFORE/AFTER, so critics test witnesses without make. Copy the SUBJECT archive plus the review tree's `build/`: the archive's commit-time mtimes make each plant an incremental build.
+- **SC-31** Apply EVERY edit the row declares (`SAB_FILE`/`SAB_BEFORE`/`SAB_AFTER` and each numbered set), demanding an EXACT `SAB_COUNT` match per pair. DELETE the copied `build/pcrec` and `build/pcrec-harness` before `make`, so an edit that did not take cannot pass as a plant. Build both targets: `build/pcrec build/pcrec-harness` (a REACH-using row needs the harness).
+- **SC-32** Run each row's SAB_REACH against BOTH the plant and the unplanted compiler; a REACH that prints on both is flagged.
+- **SC-33** Diff the evidence of every pair of NEW rows: equal output means one row adds no detection.
+- **SC-34** RE-AIMED row: also plant the faithful OLD shape of the class it names, and run every plant through every net, an exact allocation pin included.
+- **SC-35** Row whose only net is an opt-in LEVERED gate (memgate with MG_ENC/MG_ENG and a --bound): run the plant through that gate exactly as the row's command says and read the EXIT CODE.
+- **SC-36** The subject MERGES several sites into one switch or parameterised writer: prebuild one plant PER ARM (remove or invert its distinct statement) and run the suites that bind each arm. The gap hides in an arm no existing row plants.
+- **SC-37** A row plants a PRIMITIVE shared by several readers: also prebuild one plant PER READER.
+- **SC-38** The design lists its plants "ids at the go": give the check lens a by-row table DELIVERED / RUNNER-ONLY / MISSING, with WHICH LAYER each plant edits.
+- **SC-39** Under a box hold, plants become mutations of the EMITTED C, not rebuilds.
+
+## The run kit
+
+- **SC-40** Write ONE shared kit into `R` before briefing: a driver that builds and runs a pattern on BASE and SUBJECT side by side, a libpcre2 oracle call, and a tree selector that takes base / subject / trace / `plant:<ROW>`. Name it in COMMON.
+- **SC-41** The kit has a `source` command for `.rxt` files and a route for `--emit-facts` and `--emit-ir`, and maps pcrec's `-i` to PCRE2's flag in the oracle call. A corpus run that compiled PATTERNS only is not described as covering definitions.
+- **SC-42** The subject bumps abi: normalize the abi number ONLY on lines that name the abi (the provenance comment, `PCREC_RX_ABI_H`, `.abi =`); the identity sweep uses that normalization or does not run; check it with one pattern whose DATA holds the old number.
+- **SC-43** Derive a normalizer's line set from every OUTPUT SURFACE that prints the stamp (facts, emit-ir, dumps), not from the producing field's readers.
+- **SC-44** For a single-file algorithm subject the kit carries a `relink.sh` (the modified source linked against the review tree's objects) so critics build variants in seconds.
+- **SC-45** Enforce per-lens compile caps and serialisation IN the kit, not in brief text.
+
+## Merge subjects
+
+A commit uniting two lanes' branches.
+- **SC-50** Build BOTH parents and the merge; the kit gets a `tri` command (parent A / parent B / merged, one pattern, three answers).
+- **SC-51** Plant each row's pre-merge shape from EACH parent onto the merged tree. Where two rows now plant one line, check the rows are DISJOINT: each plant against the other row's witness.
+- **SC-52** The structure lens lists every parameter of a function whose caller set the merge changed and checks each still carries a non-constant value. The prose sweep also greps the design docs for every symbol the merge deletes.

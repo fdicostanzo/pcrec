@@ -1,0 +1,305 @@
+# Provenance of the critic skill's rules
+
+The incident behind each rule, by the file and rule id (or SKILL.md section) that holds the rule now. Nothing here is an
+instruction. Read a line before changing or dropping its rule; add one when a round adds or changes a rule. The full
+old text is `git show d376f300c:.claude/skills/pcrec-critic/SKILL.md`; the map from it is docs/dev/lanes/criticskill_rules.tsv.
+
+## SKILL.md
+
+- §1: Frank, 2026-10-23; tested 2026-10-23
+- §2.1: prefix the kit's with `memfn-`; 2026-11-12 the kit's crit-s1 collided with main's; r242 reused r237's dir
+- §2.2: pilot 2026-11-18, r49 C-1, r50 4
+- §2.3: r256 R1: an unfetched main commit read as nonexistent
+- §2.5: r100: three lenses could not verify claims cited from a denied lane report; r120: R-1 was untestable against its record; r271: a denylist glob also covered the note's own evidence directory
+- §2.7: r258 F13-F21
+- §2.8: r187 F5; r234: a new tests/axes script missed the san manifest, main CI red at 999d834f0
+- §3.1: 2026-11-12 collision
+- §3.2: r94 memfn-plantcheck; 2026-10-29 r4 p48; r273: the launch prompt's merge premise was stale; the other branch was already an ancestor
+- §3.3: pilot 2026-11-18, r50 3
+- §3.4: 2026-11-02 r2 spanpick2: the owner amended D186 add. 1 mid-round; caught by chance; 2026-11-06 r5: DEFAULTS (B) was ruled by message only; 2026-11-06 r4 span-cards: D188, homed in rev 1, was seen only at hand-back; 2026-11-15 r10 predspec9: two owner entries settled half of CENSUS-2 and reopened the anchors
+- §3.5: round 2026-10-27 r1 ic2; r105 arenaclients: plant trees held the f2f6 reports; r266: an archive export with the denied files deleted replaced the review worktree; nothing to prune; r269: a review worktree held the denied lane report and was replaced by archive trees
+- §3.6: r268: the session's git-status header showed a later ruling commit's subject to every critic
+- §3.7: 2026-11-17 r34 predspec231: a trailing `cd` blocked the verify.md pre-create; the verifier made its own
+- §4: Frank, 2026-10-23; 2026-11-11 K38-2 review: the sonnet critic was thin; pilot, r48 3; r270: per-id ownership gave a complete by-id table with no gaps
+- §4 row complexity: Frank 2026-11-22: "An item for code review is o(n2) algorithms"
+- §4 row measurement: C: a subject that carries a written-before-data rule record, a card or a gate; r79
+- §4 row parallelism: Frank 2026-11-23: "if its a test to be run repeatedly or it takes a long time it should be reviewed for parallelism"; the kit's cards.py selftest ran ~90 min on ONE core of 16, four times in a day
+- §5.1: 2026-11-02 spanpick: three lenses counted populations the report alone would not show; 2026-11-20 r62 k146fix: DEPTH-5 and CHECK-1
+- §5.2: r87: both critics found the hang
+- §5.3: r257 CHECKS-2/CHECKS-4; two promised files arrived late; r32 covs2code: every check-adequacy probe used it; 2026-11-12
+- §5.4: r271, r274: the Agent call blocked until every critic had ended
+- §6.1: r256: a critic waited ~45 min on a stale RUNNING; 2026-11-07 r1 xarch: two wide opus briefs wrote nothing in 45 min, their narrow replacements delivered in 7-9 min
+- §6.2: its file `verify.md`, one section per finding id, a closing `VERIFY COMPLETE` line; 2026-10-29 landwalk: without one the verifier improvised its own shape; r2 sp1c; 2026-11-03 sp1f: a verifier refuted with a malformed key; 2026-11-15 r14 predspec12: a verifier agent would have cost more than the checks; kit round partd2, 2026-11-12; a nested agent's final reply is often lost: 2026-10-26 ic1b-code; r64 k147fix: 3 plants, ~3 min, decided 3 claims; r110: V1 read invisible to the suite and was caught by W6's exact pin; 2026-11-16 r29 predspec20: 16 items, 5 PARTLY corrections, one unification; r268 COORD-1: a critic's 100 M instructions became 44,478 M on another text, x3.9 per doubling
+- §8.1: 2026-11-19 r53: the coordinator idled at 09:20 on a verify run that had finished, and the draft sat unseen for three hours
+- §9.2: in the round dir `$PCREC_TMPDIR/scratch/crit-<topic>/review.md`; the manager files it as docs/dev/reviews/YYYY-MM-DD-rN-<topic>.md, since a hook blocks subagent writes there, r188; the filer runs `make -s test-plan-lint` (NOT bare `scripts/plan_lint.sh`, whose staged mode skips PL14's tree scan, r210) before committing: critic texts citing `plan.md:N` trip PL14, r190/r191; 2026-11-15 r13/r14; r251/r252 filed with match_api line cites, red only at `make test-spec-history`
+
+## setup_code.md
+
+- "Merge subjects": a commit uniting two lanes' branches; r156 vlbmerge
+- SC-1: r1 sp1b; a `build/` seeded from the review tree outlives the archive's mtimes and silently builds the SUBJECT binary: r63 l3remodel
+- SC-2: 2026-12-21, lane criticskill: measured on an export of d376f300c
+- SC-3: r74 growth2: plants reused from r73, a harness-only BASE, a ~1 minute review build
+- SC-4: 2026-11-21 r66 l3fix: EMIT-1's reviewed-vs-subject stamps
+- SC-5: r219 F9: 3d-B landed mid-life of its own restart corpus
+- SC-6: r96 k155code; r5 sp1g: saved three per-critic builds; r11 covs1f: a COMMON named a trace switch that never printed
+- SC-7: r96 k155code
+- SC-8: r274: 30-byte patterns reached the retry ladder; r274 F1 was found there in minutes
+- SC-10: r139; r200: one waited 2+ h on boxlock while a critic polled for it; r246; r269: 430 s at 2 jobs without the self-check; a foreground call with it was cut off at 580 s
+- SC-12: r250 F1: the `zero`/`rep` overrides were load-bearing only on such witnesses
+- SC-13: r232: ~3 min, 6,227 x 4 compiles x 2 encodings; r232 F1, F2
+- SC-14: r198 WITNESS-1; r231
+- SC-15: r247 CHECKS-1/3: a REACH-ONLY plant reddened a census and moved bytes on 7 patterns
+- SC-16: k182tri, r204 CHECK-5
+- SC-17: r257 landing: pc/PC1 never chosen, found only on Linux
+- SC-18: r255 F1/F2: S687, S3064 + its G2 twin; ~1 min for 239 kit rows
+- SC-19: r218 CHECK-1: a pre-rebase hash
+- SC-20: r256 F1
+- SC-22: r197: RAISE-ONLY-FAMILY's fired unnamed
+- SC-30: r9 covs1: 9 plants took about 10 minutes; r32 covs2code: 17 plants + BASE + 2 trace builds in ~72 s at -j2
+- SC-31: 2026-11-19 r55 CHECK-5: two-edit rows S3382/S1653 were built with their first edit only; a REACH-using row needs the harness; r18 covs2a: REACH-FAILED on every plant built with the compiler alone; r64 k147fix S48: the first applier ignored SAB_COUNT=2
+- SC-32: r144 GATE-1
+- SC-33: r273: S4769 and S4768 gave equal evidence, visible at setup
+- SC-34: r107 arenaf3: a re-aimed plant leaked on the normal path, so its "scanner only" text was false
+- SC-35: r108 arenaemit: bare peak exits 0 on the plant
+- SC-36: r233 F1: the retry writers' GUARD_FILL fill was bound by no row and no suite
+- SC-37: r246: three single-reader plants, ~1 min, settled two check findings without a verifier
+- SC-38: r258 F1, F2, F4
+- SC-40: r32 covs2code: every check-adequacy probe used it; 2026-11-12
+- SC-41: r274: COMMON said the corpus run covered definitions, but it compiled their patterns only; r273: a serialising kit with per-lens caps kept four critics inside a one-core rule; its `ans` dropped `-i`, which cost one lens 7 runs
+- SC-42: r65 l3feat: `(?i)group_concat`'s table value 110
+- SC-43: r194
+- SC-44: r128
+- SC-45: r273: a serialising kit with per-lens caps kept four critics inside a one-core rule; its `ans` dropped `-i`, which cost one lens 7 runs
+
+## setup_design.md
+
+- SD-1: 2026-11-05 r5 arev: the subject predated its client's rev 1
+- SD-2: r103 C20
+- SD-3: 2026-11-15 r12 predspec10: no grep-leak or denylist exposure, no repo access needed; 2026-11-16 r30 predspec22: the evidence re-ran in 4 s, no setup per critic
+- SD-4: 2026-11-17 r43 predspec25: a 1,542-line diff over an 8,000-line draft; five opus critics all complete in 9-15 min
+- SD-10: r216 memfn-classjump F1-F3: an untested-hole window missed 6,421/36,994 matches only in the real artifact; r197: RAISE-ONLY-FAMILY's fired unnamed; r270: the subject's calib script failed first on an undocumented variable
+- SD-11: r82 predfold1122: the first summary read rc=0 as green and one model was red; r77 predfold1121; r82
+- SD-12: 2026-10-31 bakeoff3
+- SD-13: r83 preddef1122; predicate manager P-34/P-35, reviews r111/r112
+- SD-14: r191: a cells budget scored on emitted minimized cells, counted at intern time pre-minimization
+- SD-15: r202 RS-11
+- SD-16: r202 RS-12
+- SD-17: r124 vlb5
+- SD-18: r207: F-8 SKIP equal to KEEP on half its rows
+- SD-19: 2026-11-02 spanpick: three lenses counted populations the report alone would not show
+- SD-20: kit r212
+- SD-21: r132: 33M cells, and a detector that could not fail
+- SD-22: 2026-11-15 covcap-r3: three lenses found the unreachable limit in minutes with `machine.py` and the KITPROOF record
+- SD-23: r251: the sound lens built both itself, and they decided the answer question in one lens
+- SD-24: 2026-11-15 covcap-r4: no build time spent; 2026-11-15 r15 covs2e
+- SD-25: 2026-11-15 kit round memfn-mfindcomb
+
+## arch_mode.md
+
+- AR-2: r91: 0 leaks, 5 critics in 3-10 min; r120: about 1 min
+- AR-3: pilot 2026-11-18, r49 C-7, r50 6
+- AR-4: r268: the forced-open compiler was the most used kit item (F1, F3, F8, COORD-1); r268 lesson: a census stand-in flag switched more than the rule under test
+- AR-5: r268 COORD-1: a live quadratic on main, seen only by scaling; r271: a driver whose text ended the re-entry early read as linear
+- AR-6: r120: two critics quoted a refused spelling
+- AR-10: the most productive lens in r49, r50 and r51; pilot 2026-11-18, r49 C-2, r50 1: D191.3 was missed by all
+- AR-11: r235: five lenses found the same ruled producer, D168 add. 4
+- AR-13: r237
+- AR-14: r227 COORD-1: RF-3 missed S190
+- AR-15: r91: ARV-9's ranges were derived by 3 lenses, ARV-12's writers by 3; r92 memfn-archrev2: G1, G9, G12c each found twice
+- AGG-3: r210 lesson 1
+- AGG-4: r211: six homes missed by the narrow regex; r213: ~30 tables missed; r213 fix lane: 37 more
+- AGG-5: r215
+- AGG-6: r271 F1: a hazard listed for one half broke the other half alone; r271 lesson: "independent" is a premise
+- AGG-7: r268 lesson: the "contains" claim, found by three lenses
+- SITE-2: pilot 2026-11-18, r49 C-3: LANDWALK was built while the row read not-started
+- SITE-3: r226: sibling spellings in emit_comb.c/emit_compound.c and 22 test-form node-kind readers were missed
+- REG-2: pilot 2026-11-18, r49 C-4
+- FIRST-2: r210 lesson 2
+- FIRST-3: 2026-11-17 retro test: D70's 13 re-homed anchors and its `rd_node` clobber; pilot 2026-11-18, r50 2, r51 1: S453..S1957, S474, S1925, S3075 were outside the listed ranges
+- FIRST-4: r122 FIRSTUNIT-2: `br_strip_caps` was listed AGREE and differs; r122 FIRSTUNIT
+- FIRST-5: r271: the prototype sweep was the best evidence of the round, run against a 200-compile brief; r271 lesson: one throwaway prototype settled identity, call order and separability
+- AR-20: r95 memfn-winsplit: the cut did not compile, no gate ran a re-aimed G2 plant, the sweep never reached the V w32 block
+- AR-21: r98 memfn-winsplit2: G1's make strict and G3 could not be green on the Mac
+
+## lenses_design.md
+
+- CEN-2: r202 RS-1, RS-7
+- PREM-2: 2026-11-15 covcap-r2: a false "lists 24" and a kept helper missing cross-depth identity
+- PREM-3: r102 B9; r103 C1
+- PREM-4: pilot 2026-11-18, r48 1
+- PREM-5: 2026-11-01 r3 stream3: a hand-schema change was filed under the planner because it sat beside a planner function
+- PREM-6: 2026-11-15 covcap-r3: a new span limit sat behind the machine's own 4096-state ceiling and could never bind
+- PREM-7: r126 PREMISE-9/15
+- PREM-8: r251: three lenses found the member landmark off both named functions; the gate contracts were found by one
+- PREM-9: r270 G1, G8: "a call needs the VM" was false, and row 7's advice never worked; r270 lesson: a refusal row's premise and advice, each run once
+- PREM-10: r272 lesson: some facts list constructs, not text
+- PREM-11: r266 lesson: engine selection was traced, the retry ladder was not
+- SIM-1: r217: a floor term in two texts and not in the code; 2026-11-02 spanpick: smp20's 8.6 % was R-33's doubled hits
+- SIM-2: 2026-10-31 bakeoff: the predicted tie read INCONCLUSIVE
+- SIM-4: r140 MOVERS-1
+- SIM-5: 2026-11-03 spanpick4; 2026-11-05 alt-nf SIM-2: 23% of grids, \\p{Lu} 76 vs 66
+- SIM-6: r208: the forward scan edge vanished on movers, x1.63
+- SIM-7: r209 memfn-neonvd: 7 of 30 findings had that shape
+- SIM-8: r272 lesson: a reset inside the compared stretch hid the difference
+- SIM-10: r102 B1
+- SIM-11: r103 C4; r103 C5
+- SIM-20: 2026-11-15 r10 SIM-6: a searched case expected an anchored answer since rev 7; 2026-11-16 r29 SIMULATE-1/6: two new tables stated whole-value answers that move when searched; 2026-11-15 r12 SIMULATE-1: four SAME rows contradicted the anchoring ruling folded in the same revision
+- SIM-22: 2026-11-15 r14 predspec12 F1/F2; 2026-11-15 r16 predspec14 SIMULATE-1
+- SIM-23: r30 SIMULATE-2: `int()` against §2.4's canonical rule
+- SIM-24: 2026-11-16 r26 jointcond ZERO-EMPTY: found by three lenses
+- SIM-25: 2026-11-16 r28 absfold MARK-DOMAIN: three lenses reached the domain from different sides, one drill reaches all; 2026-11-16 r29 FIXIND-7, AND-DEAD
+- SIM-26: r30 SIMULATE-6, FIXIND-2: two lenses, two sides
+- SIM-27: 2026-11-18 r47 predspec26 A1: the nullable argument's meaning was false, three lenses; the only witness `a1b` has an empty first hit
+- SIM-30: 2026-11-17 r33 predspec23 F2/F4: fallthrough over filtered `|`, find-all hits of a filtered argument; 2026-11-17 r43 predspec25 F/J: the engine's `starts_operand` restored a clause the draft dropped, so the evidence passed on what the code supplied and the text lost
+- SIM-31: 2026-11-15 r17 predspec17 F6
+- SIM-32: 2026-11-16 r30 SIMULATE-9: 30 of 355 by fn order alone
+- SIM-33: 2026-11-17 r40 predspec24 A3: the LAW failed inside the engine, 1,344 of 1,365
+- SIM-34: r40 predspec24 A5: 0 printed, 117 real
+- SIM-35: r42 predspec242 A5: a positional construction passed 16 of 16
+- SIM-36: r47 N3, CS3
+- SIM-37: r129 A1, A2, D1; r266: host lookaround, nested operand, `\G` and `(?i)` were missing from the model and found by four lenses from four sides
+- SIM-38: r129 A1, A2, D1
+- SIM-39: r266 lesson: one author wrote both arms of the model
+- SIM-40: r126 SIMULATE-1/2
+- SIM-41: r133 SEEDS-1/-2
+- SIM-42: r135 FIXCHECK-1/-3/-4
+- SIM-43: r153 REV-EDGE, r154 EDGES-1
+- SIM-44: r216 memfn-classjump F1-F3: an untested-hole window missed 6,421/36,994 matches only in the real artifact; r217 F19
+- SIM-45: r249 F1/F2: both answer-level
+- GRAM-1: 2026-11-15 r8 predspec6: found the most items, quantified the comma claim 200/200
+- SOUND-1: 2026-10-29 r3 vmtrail: produced every answer-level repro
+- SOUND-2: r6 vmcons: 4 of 5 answer holes were unrecorded statements; r8 vmcons2: a token-list signature passed a mis-typed fail; r9 vmcons3: a respell after rendering and non-printing operands broke rendered-from-the-record
+- SOUND-3: 2026-11-05 alt-nf: S-c out of domain, S-f under the floor, S-d named none
+- SOUND-4: 2026-11-05 alt-nf: S-c out of domain, S-f under the floor, S-d named none
+- SOUND-5: 2026-11-05 alt-nf: S-c out of domain, S-f under the floor, S-d named none; 2026-11-05 r3 vlookbehind: a 570M-case simulation of the rule's intent was 0-diff while the sketch's retry frame restarted the next branch from the wrong place; pilot 2026-11-18, r51 2: the round's only answer-level bug
+- SOUND-6: 2026-11-07 r1 xarch: only non-default consumer flags exposed the build failures
+- SOUND-7: r127 S-1, S-2
+- SOUND-8: r128 isl_na; r128
+- SOUND-9: r199: the deferred seeded census was a shipped default wrong answer, found by two lenses
+- SOUND-10: r201 SOUNDB-1
+- SOUND-11: r248 F2: a fact-derived replacement for the walk's item lost path, polarity and optionality; four answer-level shapes
+- SOUND-13: r217 F21
+- SOUND-14: r270 G2: a hook in the list was an optimization; r270 lesson: "after the tree hooks" is not a place until each hook is read
+- SOUND-15: r274 RETRY-1: a retry row also restarted the ladder; r274 lesson: "first attempt" tests change meaning under an outer run
+- FIX-1: 2026-10-29 r5 landwalk2: rev 1's D3 fix closed a LOCATE->NEXT read cycle
+- FIX-2: r7 landwalk3: a new LOCATE row stated no RECOVER; its readers dereferenced NULL
+- FIX-3: 2026-11-06 r5 CHECKC: two sound fixes left a check over zero keys
+- FIX-4: 2026-11-05 r6 vlb2: `(?<=a{1,2})x` would return PCREC_ERR_FRAMES
+- FIX-5: 2026-11-01 r2 stream2: `Nfa.erased` gaining `\K`/`\G` flipped exact windows
+- FIX-6: 2026-11-15 covcap-r4: an inclusive `j <= k` loop became a rule run only below `k`, an answer move; a kept guard ahead of an existing conjunct also duplicated it: grep each guard's test against the conjunct table
+- FIX-7: 2026-11-15 r15 covs2e FIND-2
+- FIX-8: 2026-11-15 r16 predspec14 FIXIND-8: rev 13's 'not inside a hole' lost in rev 14
+- FIX-9: 2026-11-15 r17 predspec17 F1
+- FIX-10: 2026-11-17 r33 predspec23: NOT on conditions broke L83, the default.unused (b) warning and the §5.2 empty-intersection error, F1/F7/F8
+- FIX-11: 2026-11-17 r34 predspec231 A1: r33's verifier printed 281 for L83 searched, rev 23.1 published the engine's 371
+- FIX-12: 2026-11-17 r43 predspec25: eight or more unmarked readers beyond the lane's marked list: L57, section 8, section 12.12 five times, 2.7, 2.2, 5.4, R.5 F2, L18
+- FIX-13: 2026-11-18 r47 predspec26 RESTRUCTURE: 7 of 8 findings; an unsourced cell, a dropped default, a missing row
+- FIX-14: r201 FIXIND-1: `pf_emit_ofs_land`'s own `pcrec_dfa_needs_seed`
+- FIX-15: r252 F1: the landmark accessor replaced a head reader; `a.*z` failed the define in one compile
+- FIX-16: r253 PFX-1: a comment printed before the define that decides it
+- FIX-17: r254 FIXIND-4: S691, S692, S695 sat on fn_define's split line, unnamed
+- FIX-18: r248 F6: three lenses, one list
+- FIX-19: r269 COMPLEX-1: inputs that earlier rows used to stop reached the moved computation; r269 lesson, the same finding
+- READY-1: 2026-11-03 r2 spanpick5: the most productive lens of the round; 2026-11-07 r13 planframe2: two 11-minute critics gave clean per-unit verdicts; r13: 4 of 19 readiness findings duplicated
+- READY-2: 2026-11-15 r15 covs2e: the subject's own greps printed S526, S3223 and three span writers its lists dropped; r124 V12-1
+- READY-3: r193: `-fprefilter` refused every mover; three rounds never ran it
+- READY-4: 2026-11-06 r6 span-cards: a measured row's `inputs` shape the loader refuses; a cell-less embed reddening three STORE checks; kit partd3, 2026-11-12
+- READY-5: pilot 2026-11-18, r51 3
+- READY-6: 2026-11-15 r13 covs2d F14
+- READY-7: r128 READINESS-2
+- READY-8: r124 AGG-1
+- READY-9: r126 PREMISE-7; r126 READINESS-1/6; pilot, r51 1
+- MODE-1: 2026-11-16 r31 condkind finding A: the evidence was whole-value only and three lenses found three searched-mode splits by three routes; 2026-11-17 r34 predspec231 A3: hold-equality true at the top, false in a find-all argument
+- MODE-2: 2026-11-17 r40 predspec24 A1/A2: 5/34, 300, 693 differ
+- MODE-3: 2026-11-17 r42 predspec242 A1/A2
+- MODE-4: 2026-11-18 r47 predspec26: A1, C1, C3
+- NAME-1: r82: two main findings each reached by three lenses from three sides; r83: every answer-level finding sat in a cell no printed-line check reaches
+- NAME-2: r83
+- CHTAB-1: 2026-11-16 r26 jointcond: a sonnet critic found 10 gaps, about 45 draft lines, in 3.3 min
+- READER-1: r118, 2026-11-30
+
+## lenses_code.md
+
+- ENUM-1: r221: ~9 script globs; r223: a variable-rooted kit glob dropping ~183 functions from a census
+- SLOT-2: r146 structure: 12 stale readers that lanecheck and make test cannot see
+- SLOT-3: r147
+- SLOT-4: r131
+- RULE-1: r77 predfold1121: the main finding was two owner rulings colliding, found only by the verifier
+- RULE-2: 2026-11-16 r26 jointcond RULING-1: an inserted clause created the contradiction the round was asked to check; 2026-11-16 r31 condkind RULING: the table was the round's most usable output; RULING-2: a restatement answered two causes of absence oppositely against a locked rule; 2026-11-17 r43 predspec25 B: 'the right side of `&`' existed only in the manager's record restatement; the agreed question and the locked rule say an `&` operand
+- RULE-3: 2026-11-16 r28 absfold: 7 of 9 RULING findings; r30: 4 of 10 answer/design findings
+- RULE-4: 2026-11-16 r29 predspec20 V4: 14:50 (b) 'same as satisfied' held only under (c) 'any text', withdrawn in the same revision
+- RULE-5: 2026-11-16 r30 RULING-1/-3: two remarks quoted with no entry, one quoted differently in a parked-list file
+- RULE-6: 2026-11-16 r31 condkind RULING: the table was the round's most usable output; RULING-2: a restatement answered two causes of absence oppositely against a locked rule
+- RULE-7: 2026-11-17 r34 predspec231 MODECLOSURE-4: the literal reading reversed a kept ruling, so the adopted rule was a scope rule
+- RULE-8: r116, 2026-11-30
+- MEAS-1: C: a subject that carries a written-before-data rule record, a card or a gate; r79; memory `pcrec-speed-compare-apples-to-apples`; kit checkorder round 2026-11-20: the arms moved the check order AND the resume jump
+- MEAS-2: 2026-11-06 r4 span-cards: these drills found every gate defect, MEAS-2/4/7/8/10
+- MEAS-3: r270 G10: known data had already decided some verdict rows; r270 lesson: list, per verdict, whether it is still reachable; r272 lesson: four committed sizes already decided the fifth
+- MEAS-4: r266 lesson: a stop rule's share had no frozen denominator
+- CPLX-1: Frank 2026-11-22: "An item for code review is o(n2) algorithms"
+- CPLX-2: r268 lesson: one size showed x6, or a large number that read as a constant
+- CPLX-3: pcrec_width_walk, 2026-11-22: n steps x n states, x4.5 per level; r124
+- CPLX-4: 2026-11-22
+- CPLX-5: 2026-11-22
+- CPLX-6: r127 C-2
+- CPLX-7: r269 CHECKS-3: the smallest quadratic term that still passed was not stated
+- CONTR-2: r32 covs2code F1: the design priced PCREC_MAX_EMIT_BYTES and missed PCREC_MAX_VM_EMIT_CODE_BYTES
+- CONTR-3: r64 k147fix F1: ¶2/¶5's 20% and limits.def's 1.25x survived a 0.5%-margin family
+- CONTR-4: r64 k147fix DEPTH-3: one trailing literal, +123 KB
+- SEAM-1: kit partd2, 2026-11-12
+- SEAM-2: 2026-11-05 sp1d; 2026-11-05 sp1e
+- SEAM-3: 2026-11-06 r8 s2a: a noise digest that skipped the handed value passed a value+1 fill
+- HARN-2: 2026-11-06 r9 s2c: all four answer-level findings were this shape
+- HARN-4: 2026-11-15 kit round memfn-mfindcomb
+- HARN-5: 2026-11-15 kit round memfn-mfindcomb
+- HARN-6: 2026-11-15 kit round memfn-mfindcomb
+- GEN-2: r246 GENFORM-1: three scanedge.c spellings a shape grep missed
+- GEN-3: r218 EMIT-1/2: a spec quote and three comments kept the old test
+- PAR-1: Frank 2026-11-23: "if its a test to be run repeatedly or it takes a long time it should be reviewed for parallelism"; the kit's cards.py selftest ran ~90 min on ONE core of 16, four times in a day
+- PAR-2: r87: both critics found the hang
+- EMIT-3: r5 sp1g; 2026-11-05 sp1e: F1 was found by reading
+- EMIT-4: r65 l3feat A: x10 on `(?<=qz)x?a:`
+- CHECK-2: 2026-11-03 r5 sp1g; 2026-11-05 sp1d
+- CHECK-3: a plant may quote a body, not a name; 2026-11-04 r1 sp1b; a moved body re-indents, so its quoting rows go stale: 2026-11-21 r67 k152 F1
+- CHECK-4: r2 sp1c
+- CHECK-6: 2026-11-05 sp1e
+- CHECK-7: 2026-11-21 r70 specfix: `\A` flip, rc 0
+- CHECK-8: 2026-11-11 K38-2 review: F1 hid behind G2's on_miss_leaves=1 everywhere
+- CHECK-9: 2026-11-19 r56 predlint: about 50 of 130 mutants survived; a `main` that always returned 0 passed the .test
+- CHECK-10: 2026-11-19 r58 l1tail
+- CHECK-11: r143 F1, F4
+- CHECK-12: r153 S3787; r155 ACCEPT-1
+- CHECK-13: r255 F4
+- CHECK-15: r232 F1, F2
+- CHECK-16: r252 F6: 4 of 17 rows stayed green one-sided
+- CHECK-17: r273 lesson: one blind block hid behind eight that saw the defect
+- CHECK-19: r187 F5; r234: a new tests/axes script missed the san manifest, main CI red at 999d834f0
+
+## briefs.md
+
+- BR-2: 2026-11-16 r29 predspec20: a wrong list in the simulate brief, caught by the critic; 2026-11-17 r42 predspec242 B1: a brief's 'unless spelled padded' produced a refuted answer claim; section 2.4 says 'unless the literal has them'
+- BR-3: r18 covs2a: the contract critic spent its top finding rediscovering one
+- BR-4: r201 READY-6/7
+- BR-5: 2026-11-17 r40 predspec24 C1
+- BR-6: 2026-11-16 r26 jointcond: two lenses re-checked the same ~19 quotes, both 0 drift; 2026-11-20 r62 k146fix: DEPTH-5 and CHECK-1; pilot, r48 3; r47: hit-carry/nullable was named in three briefs and three lenses spent effort on one finding
+- BR-7: pilot, r48 2
+- BR-8: 2026-11-20 kit R-46 round: the DFA's second consumer was nearly missed
+- BR-9: for PLAIN grep, `--exclude=` per denied file: plain `grep -r` ignores git pathspecs; r2 sp1c; r5 sp1g: a per-directory diff showed a denied journal hunk
+- BR-10: a `sed -n` around the tag line leaked the denied rulings, 2026-10-26 inline-c
+- BR-11: r115 deleted the main tree's root CLAUDE.md, 2026-11-28
+- BR-12: 2026-11-07 r12 planframe1: a plain grep leaked one denied journal line while a critic looked for the ruling; 2026-11-03 r2: a ruling landed mid-round
+- BR-13: 2026-11-15 r13 covs2d MEASURE-4: shell quoting ate a `\b`, a refuted finding
+- BR-14: r65 l3feat: a 3,200-compile sweep cap under a 1,000 total; 2026-11-15 r4 fixposts2c: a critic miscounted its matrix and ran 900+ compiles against a ~600 cap; r266: a critic ran about 8,500 in-process prototype compiles under a 600 cap that counted processes
+- BR-15: r127; measured 2026-12-03, r153: a critic's family reached 25 GB
+- BR-16: r140 KIT-1: 22% of a required population silently dropped
+- BR-17: the C names its basename; r1 sp1b; 2026-11-05 r1 sp1d: the documented spelling was refused
+- BR-18: r199 F-1
+- BR-19: 2026-11-18 r47 predspec26 A4 needed length 7
+- BR-20: a critic cannot write the lock path; kit r214
+- BR-21: r97: a critic emptied its own deliver file; 2026-10-31 pricing-split: a critic read the coordinator's planted-check note; 2026-11-15 covcap-r2: three denied revisions sat in the round dir beside every lens's files
+- BR-22: r125, r126; 2026-11-05 r7: a critic that wrote last wrote nothing; 2026-11-16 r19 predspec19: both fix-induced critics produced no file, and a missing file cannot be told from a critic still working; 2026-11-16 r28 absfold: made unconditional, every critic wrote into it cleanly; 2026-11-19 r56 predlint
+- BR-23: 2026-11-05 r7: a critic that wrote last wrote nothing
+- BR-24: r102
+- BR-25: 2026-11-17 r43 predspec25: all six final replies were undeliverable; one critic relayed a stopped coordinator that had not stopped
+- BR-26: 2026-11-06 r2 vlb3: 38 minutes of results were invisible; 2026-11-05 r4 altnf2
+- BR-27: kit r212; r80 process; a colon: lanecheck reads `report:`, r81 k159fix; r3 vlb4: lanecheck passed an empty template; without `--dir` its pass record lands in the repo root, 2026-11-03 sp1a
