@@ -1,5 +1,5 @@
 # Checkers and lookaround on the DFA
-verified: e6b866f10e08c086b739a8ade14343bd2c0ccb1e 2026-12-22
+verified: 48c4d434b3f8047d2698dba09aeb7ec1e120a779 2026-12-22
 
 **State.** [CHECKERS] (the checker mechanism shared with the predicate language) has landed U1-U3 step 4 (U4 onward unbuilt, next toward U7 AHEAD of further optimization: D212 add. 1; step 5, the pinned re-measure, owed). U3 step 4, the lookaround DEFAULT FLIP, landed 2026-12-14
 (merge 0ee804f35): a capture-free lookaround whose body is also assertion-free, cut-free and reference-free with
