@@ -37,4 +37,5 @@ for k in axes ubsan asan; do bash "$K" get "$k" command >/dev/null 2>&1 || bad "
 printf '# shards=2\nunit\tshard\tweight_s\tweight_source\na b\t1\t1\tx\nc\t2\t1\tx\n' > "$T/t.tsv"
 [ "$(bash "$here/cloud_table.sh" count "$T/t.tsv")" = 2 ] && [ "$(bash "$here/cloud_table.sh" rows "$T/t.tsv" 1/2)" = "a b" ] \
     && [ "$(bash "$here/cloud_table.sh" rows "$T/t.tsv" | wc -l)" = 2 ] && ok "cloud_table.sh: count, one shard's rows, all rows" || bad "cloud_table.sh"
+bash "$here/cloud_recid_check.sh" --selftest >"$T/recid.log" 2>&1 && ok "cloud_recid_check.sh selftest (the identity gate's units)" || bad "cloud_recid_check.sh: $(cat "$T/recid.log")"
 echo "cloud_kinds.test: $pass passed, $fail failed"; [ $fail = 0 ]

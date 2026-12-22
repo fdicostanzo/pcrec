@@ -285,6 +285,27 @@ POSS_PATTERNS='(\b\w+\b)
 
 set -u
 
+# [CLOUD-WALL] DISPATCH ONLY: which of the gate's units run. No comparison, floor or control depends on it,
+# and each unit builds every reference and counts the whole corpus itself. Unset = all of them.
+#   --list-units                the units (under RECURSION_IDENTITY_SHARD: that shard's), one per line
+#   RECURSION_IDENTITY_SHARD=K/N  run unit K only; N must be the number of units, so a unit added here without
+#                               a shard for it (tests/ci/cloud_kinds.tsv) is a red run, never a unit nobody runs
+# The `linkage` unit is linkage_axis plus elision_control.
+UNITS="default vm noprefilter nocaptures linkage"
+list=0; [ "${1:-}" != --list-units ] || list=1
+if [ -n "${RECURSION_IDENTITY_SHARD:-}" ]; then
+    k=${RECURSION_IDENTITY_SHARD%/*}; n=${RECURSION_IDENTITY_SHARD#*/}
+    set -- $UNITS
+    case $k in ''|*[!0-9]*) k=0 ;; esac
+    if [ "$n" != "$#" ] || [ "$k" -lt 1 ] || [ "$k" -gt "$#" ]; then
+        echo "FAIL: RECURSION_IDENTITY_SHARD='$RECURSION_IDENTITY_SHARD' but this gate has $# units ($UNITS): want K/$# with K in 1..$#" >&2
+        exit 1
+    fi
+    shift $((k - 1)); UNITS=$1; set --
+    [ "$list" = 1 ] || echo "recursion-identity: shard $RECURSION_IDENTITY_SHARD runs unit '$UNITS' only"
+fi
+if [ "$list" = 1 ]; then printf '%s\n' $UNITS; exit 0; fi
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
@@ -2444,15 +2465,18 @@ CEOF
     fi
 }
 
-for axis in "default:" "vm:--engine=vm" "noprefilter:-fno-prefilter" \
-            "nocaptures:--no-captures"; do
-    label="${axis%%:*}"; flags="${axis#*:}"
-    control "$label" "$flags"
-    sweep   "$label" "$flags"
+for unit in $UNITS; do
+    case $unit in
+        default)     flags="" ;;
+        vm)          flags="--engine=vm" ;;
+        noprefilter) flags="-fno-prefilter" ;;
+        nocaptures)  flags="--no-captures" ;;
+        linkage)     linkage_axis; elision_control; continue ;;
+        *)           bad "unit '$unit' is listed in UNITS and has no dispatch arm"; continue ;;
+    esac
+    control "$unit" "$flags"
+    sweep   "$unit" "$flags"
 done
-
-linkage_axis
-elision_control
 
 echo
 echo "checks passed: $pass"
