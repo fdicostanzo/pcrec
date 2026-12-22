@@ -3750,6 +3750,18 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                         'stderr-default': 158,
                                                         'stderr-vm': 1}}}}
 
+# The `--extra-base=--engine=dfa` arm's own reach floors: the default engine's
+# floors do not fit it, since a pattern with no DFA form refuses (measured
+# 4,818 on both c-default and c-vm, one binary, 8,140 patterns, 2026-12-22;
+# the same ~1% margin as PINS' reach floors). Outside the pasted literal above
+# on purpose: a re-paste of an --emit-pins measurement keeps it. Reach only;
+# under this base emit-ir-vm compiles nothing (two --engine values) and the
+# DELIVER fixtures do not build, so run it without those two streams.
+VARIANT_PINS[("plain", "dfa")] = {"reach": {"c-default": 4770, "c-vm": 4770},
+                                  "tags": {}, "manifest": {}}
+# run options that name a reach-only cell above
+REACH_BASES = {("--engine=dfa",): "dfa"}
+
 
 # ---------------------------------------------------------------------------
 # THE DATA MODE ([KNOW-SRC] K0, docs/design/measure_sets.md rev 3 §9.3):
@@ -4655,10 +4667,14 @@ def main():
                     fh.write(f"{name}\tdecline\t{key}\n")
                 for row in s.asymmetric:
                     fh.write(f"{name}\tasymmetric\t{row[0]}\n")
+    reach_base = REACH_BASES.get(tuple(run_extra))
     for name, s in res.items():
         fl, ident = stream_checks.get(name) or stream_check(name, identity_required_default)
         if cell and name in cell["reach"] and name not in stream_checks:
             fl = cell["reach"][name] if full_population else None
+        own = VARIANT_PINS[("plain", reach_base)]["reach"] if reach_base else {}
+        if name in own:
+            fl = own[name] if full_population else None
         ok, text = report_stream(s, floor=fl, identity_required=ident)
         print(text)
         run_ok = run_ok and ok
