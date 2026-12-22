@@ -50,7 +50,26 @@ every class for every class":
 
 ## Checks run
 
-@@
+On the final source (71b35b4dd; what follows it changes this report only):
+
+- Identity against 56836f8f3, both encodings, engines auto, VM and DFA, bytes,
+  status and messages: corpus 6,339 patterns (38,034 compiles), 3,000 generated
+  alternations of classes and letters (18,000 compiles). 0 moved. The exception
+  for patterns refused before was not needed.
+- Compile cost in instructions, whole corpus per mode: x0.9998 to x1.0000 on
+  bytes, x0.83 to x0.9997 on UTF-8; the generated lists x0.62 to x1.0000. Of the
+  30,357 compiles above 2 M instructions the worst is x1.0011. 739 refusals of
+  under 1 M instructions pass x1.002 (at most x1.013, about 5,000 instructions).
+- `make strict`, test-core, test-alloc, test-altcls, test-resource,
+  test-doc-lint: rc 0, direct exit codes. The injector's W6 pin did not move (1,139 of 1,226).
+- tests/axes on altnf_rules.rxt with the DFA and VM engines: 0 mismatches. That
+  script exits 1 on one file, because its floors count the whole corpus.
+- Sabotage: S5022 to S5028, S66, S4853, S4935, S4937 and S4983 planted by hand,
+  each red for its stated reason, and each run once through the matrix (R-1): DETECTED.
+  S5024 needed a built witness: 5,000 random lists did not reach it.
+- Anchor, AFTER-text, reach-arm and cloud population checks: rc 0. Corpus pins:
+  regen_pins, +2 patterns, lost 0. It ran without the box lock, one worker a
+  generator, because the queue had seven jobs ready.
 
 ## STATE AT HANDOFF
 
