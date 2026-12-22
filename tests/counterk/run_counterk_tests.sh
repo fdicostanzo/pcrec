@@ -333,6 +333,38 @@ fi
 #    misreport contention as a regression.
 # ---------------------------------------------------------------------------
 echo
+echo "== [K214] an atomic or possessive EXACT count cuts when it completes =="
+# `(?>(a|ab){n})c` on "ab" x n + "c" never matches: the last iteration takes
+# `a`, and what is inside the group is not tried again once it has matched. The
+# counter rung recorded the cut mark for an exact count and never cut, so it
+# matched 0-(2n+1) for every n >= K (libpcre2 10.46: no match, each row below).
+ans() {   # ans PATTERN SUBJECT [flags]: what the artifact's own main prints
+    local p="$1" s="$2"; shift 2
+    pcrec_run "$PCREC" -p rx --engine=vm --features all --emit-main "$@" -o "$WORKDIR/cut.c" --pattern "$p" >/dev/null 2>"$WORKDIR/cut.err" \
+        && gcc -O0 -w -o "$WORKDIR/cut" "$WORKDIR/cut.c" 2>>"$WORKDIR/cut.err" \
+        || { echo "no artifact: $(head -c 200 "$WORKDIR/cut.err")"; return; }
+    "$TIMEOUT_BIN" 20 "$WORKDIR/cut" "$s"
+}
+abn() { local o="" i; for ((i = 0; i < $1; i++)); do o="${o}ab"; done; printf '%s' "$o"; }
+cut_row() {   # cut_row WANT PATTERN SUBJECT [flags]
+    local want="$1" p="$2" s="$3" got; shift 3
+    got="$(ans "$p" "$s" "$@")"
+    [ "$got" = "$want" ] && ok "cut: '$p' $*: $got" || bad "cut: '$p' $* on '$s': '$got', expected '$want' (libpcre2)"
+}
+for k in 1 2 4 8; do
+    for n in $((k - 1)) "$k" $((k + 1)); do
+        [ "$n" -gt 0 ] || continue
+        cut_row nomatch "(?>(a|ab){$n})c" "$(abn "$n")c" --unroll="$k"
+    done
+done
+for p in '(a|ab){9}+c' '(?>(?:a|ab){9})c' '(?>(a|ab){9,})c' '(?>(a|ab){9,12})c' '(?>(a|ab){9,20})c'; do
+    cut_row nomatch "$p" "$(abn 9)c"
+done
+cut_row nomatch      '(?>(a|ab){9}){2}+' "$(abn 17)aa"
+cut_row "match 0 19" '(a|ab){9}c'        "$(abn 9)c"            # not atomic: the retry is right
+cut_row "match 0 18" '(?>(a|ab){9})c'    "$(abn 8)ac"           # atomic, and its first answer fits
+cut_row "match 1 19" '(?>(a|ab){9})c'    "b$(abn 8)ac"
+
 echo "== [K32] the compile-cost regression pin, LOAD-AWARE =="
 K32_CPU="${K32_CPU:-20}"     # ~5x the measured 4.02s quiet cost
 K32_SECS="${K32_SECS:-60}"
