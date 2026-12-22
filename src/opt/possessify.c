@@ -164,6 +164,18 @@ static bool bs_intersects(const uint8_t *a, const uint8_t *b)
     return false;
 }
 
+/* The smallest member of `s` that is >= `i`, or 256: a walk over the members
+ * of a position set costs its bytes and its members, not every position. */
+static int bs_next(const uint8_t *s, int i)
+{
+    while (i < 256) {
+        const unsigned m = (unsigned)s[i >> 3] >> (i & 7);
+        if (m) return i + __builtin_ctz(m);
+        i = (i | 7) + 1;
+    }
+    return 256;
+}
+
 /* ---- FIRST and NULLABLE (§2.2's first half) ------------------------------
  *
  * FIRST(a) is the set of bytes that can begin `a`; nullable says whether `a`
@@ -942,10 +954,18 @@ static First first_of(Fq *q, const Ast *a)
  *
  * PAIRWISE DISJOINTNESS IS CHECKED INCREMENTALLY. A family of sets is pairwise
  * disjoint iff each member is disjoint from the union of those before it, so
- * `funion` accumulates and `fconflict` records the first overlap. That also
+ * `funion` accumulates and `conflict` records the first overlap. That also
  * reproduces the reference probe's treatment of a DUPLICATED edge (the same
  * successor linked twice reads as an overlap and declines), which is
  * conservative and deliberate.
+ *
+ * THE COST (K206). A link reads the successors once, as one union, never pair
+ * by pair, so a build reads at most 2 x PSS_MAX_POS position sets for each
+ * node of the body. The conflict is one flag: no reader asks WHERE. A nest is
+ * built from the inside out and stops at the first body that fails
+ * (`pss_rep`), so a node is built again only for each quantifier around it
+ * whose body is still unambiguous, and those hold PSS_MAX_POS positions at
+ * most.
  *
  * ASSERTIONS INSIDE THE BODY ARE TRANSPARENT here, and that is sound in the
  * direction it needs to be [R24 H4, 1,512 pairs, 0 diverging]. Dropping an
@@ -966,13 +986,15 @@ typedef struct {
     bool    ok;                       /* cleared by anything unmodellable */
     uint8_t set[PSS_MAX_POS][32];     /* position -> its byte set */
     uint8_t funion[PSS_MAX_POS][32];  /* position -> union of its successors' */
-    bool    fconflict[PSS_MAX_POS];   /* ... and whether two of them overlapped */
+    bool    conflict;                 /* two successors of one position overlap */
     bool    hasfollow[PSS_MAX_POS];   /* (U2): does it have any successor */
     /* [ART-POSS-ARMS] A1 reads the classes at the body's LAST positions:
      * each position's A_CLASS (code points, folded at parse time) and the
      * LAST set of the body `body_admits_unique_iteration` last built. */
     const Ast *cls[PSS_MAX_POS];
     uint8_t    last[32];
+    long long  steps;                 /* nodes built and positions read, over
+                                       * every build (PCREC_WALK_TRACE) */
 } Gk;
 
 /* first/last as POSITION sets, sharing the 256-bit representation. Keeping
@@ -995,7 +1017,7 @@ static GkParts gk_parts_empty(bool nullable)
 
 /* Interns a new Glushkov position for byte-set `bytes` (the class `cls`) in `g`, or fails
  * (`g->ok = false`) past PSS_MAX_POS; initializes its
- * follow-union/conflict/hasfollow slots empty. */
+ * follow-union/hasfollow slots empty. */
 static int gk_newpos(Gk *g, const uint8_t *bytes, const Ast *cls)
 {
     if (g->npos >= PSS_MAX_POS) { g->ok = false; return -1; }
@@ -1003,24 +1025,32 @@ static int gk_newpos(Gk *g, const uint8_t *bytes, const Ast *cls)
     g->cls[p] = cls;
     memcpy(g->set[p], bytes, 32);
     bs_clear(g->funion[p]);
-    g->fconflict[p] = false;
     g->hasfollow[p] = false;
     return p;
 }
 
-/* Wires FOLLOW for every position pair (p in `lasts`, q in `firsts`): unions
- * q's byte set into p's follow-union and marks a conflict if it already
- * intersected. */
+/* Makes every position of `firsts` a successor of every position of `lasts`:
+ * adds their bytes to each follow-union and records a conflict when two
+ * successors of one position overlap. The successors are read once, as one
+ * union: a position's sets overlap iff two of `firsts` do or the union meets
+ * what the position already had. */
 static void gk_link(Gk *g, const uint8_t *lasts, const uint8_t *firsts)
 {
-    for (int p = 0; p < g->npos; p++) {
-        if (!cls_has(lasts, (unsigned)p)) continue;
-        for (int q = 0; q < g->npos; q++) {
-            if (!cls_has(firsts, (unsigned)q)) continue;
-            g->hasfollow[p] = true;
-            if (bs_intersects(g->set[q], g->funion[p])) g->fconflict[p] = true;
-            bs_or(g->funion[p], g->set[q]);
-        }
+    uint8_t u[32];
+    bool any = false, overlap = false;
+    bs_clear(u);
+    for (int q = bs_next(firsts, 0); q < 256; q = bs_next(firsts, q + 1)) {
+        any = true;
+        g->steps++;
+        if (bs_intersects(g->set[q], u)) overlap = true;
+        bs_or(u, g->set[q]);
+    }
+    if (!any) return;
+    for (int p = bs_next(lasts, 0); p < 256; p = bs_next(lasts, p + 1)) {
+        g->hasfollow[p] = true;
+        g->steps++;
+        if (overlap || bs_intersects(u, g->funion[p])) g->conflict = true;
+        bs_or(g->funion[p], u);
     }
 }
 
@@ -1083,6 +1113,7 @@ static PCREC_OWN_FRAME GkParts gk_class(Gk *g, const Ast *a)
 static void gk_build(Gk *g, const Ast *a, GkParts *out)
 {
 again:
+    g->steps++;
     if (!g->ok) { *out = gk_parts_empty(true); return; }
 
     switch (a->k) {
@@ -1231,6 +1262,7 @@ static bool body_admits_unique_iteration(Gk *g, const Ast *body,
 {
     g->npos = 0;
     g->ok = true;
+    g->conflict = false;
 
     GkParts p;
     gk_build(g, body, &p);
@@ -1248,8 +1280,7 @@ static bool body_admits_unique_iteration(Gk *g, const Ast *body,
         bs_or(seen, g->set[i]);
     }
     /* (U1b) every position's follow set is pairwise byte-disjoint */
-    for (int i = 0; i < g->npos; i++)
-        if (g->fconflict[i]) { *why = "ambiguous-body"; return false; }
+    if (g->conflict) { *why = "ambiguous-body"; return false; }
 
     /* (U2) prefix-free: no accepting position may continue */
     for (int i = 0; i < g->npos; i++) {
@@ -1319,11 +1350,40 @@ typedef struct {
     bool    may_end;
 } CallCtx;
 
+/* [K93, K210] WHAT A CONTEXT READS FROM ANOTHER ONE. A site inside a called
+ * group sees a context that depends on that group's own joined one, which is
+ * not known during the context walk. But the dependence is only ever "union
+ * it in": so the walk runs ONCE, joins what each site sees by itself, and
+ * records the rest as edges, and `cc_solve` settles them along the graph's
+ * components. Walking again until nothing grew gave the same least solution
+ * at one walk of the whole pattern per link of a call chain.
+ *
+ * A context is three CELLS (`CC_*`), and cell `k` of context `v` is node
+ * `CC_CELLS * v + k`. Contexts 0..ncc-1 are the groups'; each A_CAP the walk
+ * enters adds one, the context its body runs in there. */
+enum { CC_FOLLOW, CC_ENCL, CC_END, CC_CELLS };
+
+/* The part of the walk's current context that is still an unknown: do its
+ * follow and its may_end read those of context `src`? Its `encl` always reads
+ * `src`'s. The rest of the context is `pss_walk`'s own parameters. A loop
+ * body's follow holds its `encl` too, which is not recorded: every reader
+ * joins the two (`pss_verdict`'s effective follow, the chain summaries). */
+typedef struct {
+    int  src;
+    bool follow, end;
+} CcDep;
+
+/* `from` reads `to`: from's value holds all of to's. */
+typedef struct { int from, to; } CcEdge;
+
 typedef struct {
     Ctx  *cx;
     Gk   *g;
-    int   marked;      /* newly marked on THIS call — the fixpoint's signal */
     int   seen;        /* A_REP nodes walked */
+    int   gates;       /* gates walked (`ps_node`'s, the arm A leaves) */
+    int   nodes;       /* nodes the marking walk visited, and all the work: */
+    long long steps;   /* visits, the context walk's too, nodes summarized
+                        * (`ps_node`) and gates read */
     int   possessive;  /* A_REP nodes possessive AFTER this call */
     /* [M6.4.2] THE SURVEY CHANNEL. When `fn` is non-NULL this walk does NOT
      * write `Ast.u.rep.possessive` at all — it reports every positive verdict
@@ -1337,8 +1397,11 @@ typedef struct {
      * `(?R)`'s target). NULL for a call-free pattern. See `pss_run`. */
     CallCtx *cc;
     int      ncc;
-    bool     collect;     /* a context-only walk: no verdict, no counters */
-    bool     cc_grew;     /* a context-only walk widened some `cc[t]` */
+    bool     collect;     /* the context-only walk: no verdict, no counters */
+    CcDep    dep;         /* ... and what it records: the unknown part of the */
+    CcEdge  *edge;        /*     current context, the edges so far (arena, */
+    int      nedge, capedge;   /* grown by doubling) and the contexts so far */
+    int      nctx;
     /* [ART-POSS-ARMS] the arms' per-walk facts, `first_of`'s argument. */
     Fq       fq;
     /* [ART-POSS-ARMS] A1's continuation summaries (below): the scratch
@@ -1351,6 +1414,10 @@ typedef struct {
     /* [ART-POSS-ARMS] the stamp's evidence: positive verdicts from rows 1-3
      * and from A1 alone. A SHADOW walk (`pss_shadow`) only counts them. */
     int      n_rows, n_a1;
+    /* The subtree walked since `pss_rep` last cleared it holds a quantifier
+     * whose body has no position automaton, or an ambiguous one. Any body
+     * around it has the same defect: positions and edges are only added. */
+    bool     hard;
     bool     shadow;
 } Pss;
 
@@ -1371,24 +1438,41 @@ typedef struct {
  * every gate is non-nullable whatever P is (a gate is an A_CTX row valued
  * by P; `\z`, the one nullable A_CTX, is never one). So each chain link
  * carries, once, a `PSum`: the bytes of every reached item that is not a
- * left-dependent gate, the reached gates grouped by their set C with S(P)
+ * left-dependent gate, the DISTINCT left-dependent gates reached with S(P)
  * precomputed for the three non-empty P, and whether the match can end.
- * Per Q only the groups are evaluated: O(distinct gate sets x |LAST|).
+ * Per Q only those gates are evaluated: O(distinct gates x |LAST|).
+ *
+ * THE LIST OF DISTINCT GATES IS BOUNDED (PCREC_MAX_POSS_GATES, K206's class):
+ * a pattern can write any number of them, and every link and every quantifier
+ * reads them all. Past the bound A1 widens, the sound direction, and rows 1-3
+ * still answer; no artifact within the default size limits holds that many.
+ * A link SHARES the next one's cells (copying them made a chain of n cost
+ * n^3): a gate is its function and its set, so joining two lists never
+ * changes a cell, only adds one.
  *
  * The same summary valued A0 IS the walk's FOLLOW (and its may_end), which
  * `pss_verdict` asserts at every verdict (R-5); under `--emit-ir` it is also
  * checked against the plain per-Q fold it replaces (`cont_fold`, R4SUM). */
-typedef struct PGate {
+typedef struct {
     const PcrecCpRange *iv;     /* the gate set C */
     int                 n;
+    uint16_t            fn;     /* the gate's function (`ctxfn_cell`) */
     uint8_t             s[4][32];   /* S(P) for pmask 1..3 */
     bool                nar[4];     /* ctx_admits narrowed for that pmask */
-    struct PGate       *next;
 } PGate;
+
+typedef struct PGates {
+    const PGate         *g;
+    const struct PGates *next;
+    int                  len;   /* cells from here to the end */
+} PGates;
 
 typedef struct PSum {
     uint8_t u[32];      /* bytes of the reached items that are not gates */
-    PGate  *g;          /* the reached gates, grouped by C */
+    uint8_t gu[32];     /* bytes of the reached gates that no P moves */
+    uint8_t a0[32];     /* both, and every other reached gate valued A0 */
+    const PGates *g;    /* the reached gates that P moves, distinct */
+    bool    wide;       /* there are more than PCREC_MAX_POSS_GATES of them */
     bool    nullable;   /* (node summary) the item can match empty */
     bool    ends;       /* (chain summary) the match can end from here at
                          * zero consumption: lexically, or through a crossed
@@ -1401,15 +1485,16 @@ typedef struct PCont {
     bool          atomic_end;   /* a marker: an atomic body's END */
     struct PCont *next;
     PSum         *sum;      /* the chain summary from here, once computed */
+    bool          flat;     /* `node` holds no gate, so its own summary is */
+    First         first;    /*   this, its FIRST (`pss_cat_step`) */
 } PCont;
 
 static void pss_walk(Pss *P, Ast *a, const uint8_t *follow, bool may_end,
                      const uint8_t *encl, PCont *k);
 
 /* A new chain link for item `node` (or the marker `capend`) before `next`.
- * NONE on a context-only walk (`P->collect`), where no verdict is asked and
- * so nothing reads the chain: those walks repeat up to once per call target,
- * and a link per item per walk was a gigabyte on a 60 KB pattern (K165). */
+ * NONE on the context-only walk (`P->collect`), where no verdict is asked and
+ * so nothing reads the chain (K165). */
 static PCont *pc_new(Pss *P, const Ast *node, int capend, PCont *next)
 {
     if (P->collect) return next;
@@ -1426,50 +1511,84 @@ static bool iv_eq(const PcrecCpRange *a, int na, const PcrecCpRange *b, int nb)
     return na == nb && (na == 0 || memcmp(a, b, (size_t)na * sizeof *a) == 0);
 }
 
-/* ORs the gate group `x` into the list `*l`, merging with the group of the
- * same C (a pmask that does not narrow in either stays not narrowed). */
-static void pg_add(Ctx *cx, PGate **l, const PGate *x)
+/* Adds the gate `x` to `s`'s list unless an equal one is there. */
+static void pg_add(Pss *P, PSum *s, const PGate *x)
 {
-    for (PGate *y = *l; y; y = y->next)
-        if (iv_eq(y->iv, y->n, x->iv, x->n)) {
-            for (int pm = 1; pm < 4; pm++) {
-                y->nar[pm] = y->nar[pm] && x->nar[pm];
-                if (y->nar[pm]) bs_or(y->s[pm], x->s[pm]);
-            }
+    if (s->wide) return;
+    for (const PGates *y = s->g; y; y = y->next) {
+        P->steps++;
+        if (y->g == x ||
+            (y->g->fn == x->fn && iv_eq(y->g->iv, y->g->n, x->iv, x->n)))
             return;
-        }
-    PGate *c = pcrec_arena_alloc(&cx->arena, sizeof *c);
-    *c = *x;
-    c->next = *l;
-    *l = c;
+    }
+    const int len = s->g ? s->g->len + 1 : 1;
+    if (len > PCREC_MAX_POSS_GATES) { s->wide = true; s->g = NULL; return; }
+    PGates *c = pcrec_arena_alloc(&P->cx->arena, sizeof *c);
+    c->g    = x;
+    c->next = s->g;
+    c->len  = len;
+    s->g = c;
 }
 
-/* ORs every group of the list `x` into `*l`. */
-static void pg_union(Ctx *cx, PGate **l, const PGate *x)
+/* `d` |= `s`, the bytes and the gates: what is reached through either. The
+ * longer list is kept and the shorter one's gates are added to it. */
+static void ps_or(Pss *P, PSum *d, const PSum *s)
 {
-    for (; x; x = x->next) pg_add(cx, l, x);
+    bs_or(d->u, s->u);
+    bs_or(d->gu, s->gu);
+    bs_or(d->a0, s->a0);
+    if (s->wide) { d->wide = true; d->g = NULL; }
+    const PGates *a = d->g, *b = s->g;
+    if (!a || (b && b->len > a->len)) { d->g = b; b = a; }
+    if (d->wide) { d->g = NULL; return; }
+    for (; b; b = b->next) pg_add(P, d, b->g);
+}
+
+/* Adds the bytes `f` of an item that is not a gate to `s`. */
+static void ps_bytes(PSum *s, const uint8_t *f)
+{
+    bs_or(s->u, f);
+    bs_or(s->a0, f);
+}
+
+/* The gate `a` as a summary: its A0 value, and the gate itself when what is
+ * known on its left can change that value. */
+static void ps_gate(Pss *P, const Ast *a, PSum *r)
+{
+    PGate x;
+    memset(&x, 0, sizeof x);
+    x.iv = a->u.ctx.iv;
+    x.n  = a->u.ctx.n;
+    x.fn = a->u.ctx.fn;
+    for (unsigned pm = 1; pm < 4; pm++) {
+        x.nar[pm] = ctx_admits(a, pm, x.s[pm]);
+        if (!x.nar[pm]) bs_all(x.s[pm]);
+    }
+    memcpy(r->a0, x.s[3], 32);
+    if (memcmp(x.s[1], x.s[3], 32) == 0 && memcmp(x.s[2], x.s[3], 32) == 0) {
+        memcpy(r->gu, x.s[3], 32);
+        return;
+    }
+    PGate *g = pcrec_arena_alloc(&P->cx->arena, sizeof *g);
+    *g = x;
+    pg_add(P, r, g);
 }
 
 /* The summary of ONE item: `first_of`'s fold with every A_CTX recorded as a
- * gate group instead of valued (when arm A is on; denied, `first_of`'s
+ * gate instead of valued (when arm A is on; denied, `first_of`'s
  * widen goes into the bytes, so the summary is built either way). */
 static PSum ps_node(Pss *P, const Ast *a)
 {
     PSum r;
     memset(&r, 0, sizeof r);
+    P->steps++;
     switch (a->k) {
     case A_CTX:
         if (P->fq.arm_a && ctx_valued(a)) {
-            PGate x;
-            memset(&x, 0, sizeof x);
-            x.iv = a->u.ctx.iv;
-            x.n  = a->u.ctx.n;
-            for (unsigned pm = 1; pm < 4; pm++)
-                x.nar[pm] = ctx_admits(a, pm, x.s[pm]);
-            pg_add(P->cx, &r.g, &x);
+            ps_gate(P, a, &r);
         } else {
             First f = first_of(&P->fq, a);
-            memcpy(r.u, f.f, 32);
+            ps_bytes(&r, f.f);
             /* `first_of`'s own nullability: every gate is non-nullable, and
              * `\z` ([DD-11.5] P2e, the end pin, never a gate) is transparent. */
             r.nullable = f.nullable;
@@ -1484,8 +1603,7 @@ static PSum ps_node(Pss *P, const Ast *a)
         for (;;) {
             PSum x = ps_node(P, t->k == A_CAT ? t->r : t);
             if (x.nullable) {
-                bs_or(x.u, r.u);
-                pg_union(P->cx, &x.g, r.g);
+                ps_or(P, &x, &r);
                 x.nullable = r.nullable;
             }
             r = x;
@@ -1498,8 +1616,7 @@ static PSum ps_node(Pss *P, const Ast *a)
         const Ast *t = a;
         for (;;) {
             PSum x = ps_node(P, t->k == A_ALT ? t->r : t);
-            bs_or(r.u, x.u);
-            pg_union(P->cx, &r.g, x.g);
+            ps_or(P, &r, &x);
             r.nullable = r.nullable || x.nullable;
             if (t->k != A_ALT) break;
             t = t->l;
@@ -1521,7 +1638,7 @@ static PSum ps_node(Pss *P, const Ast *a)
         break;
     }
     First f = first_of(&P->fq, a);
-    memcpy(r.u, f.f, 32);
+    ps_bytes(&r, f.f);
     r.nullable = f.nullable;
     return r;
 }
@@ -1533,8 +1650,8 @@ static const PSum *ps_root(Pss *P)
     if (!P->root_sum) {
         PSum *r = pcrec_arena_alloc(&P->cx->arena, sizeof *r);
         if (P->cc) {
-            bs_or(r->u, P->cc[0].follow);
-            bs_or(r->u, P->cc[0].encl);
+            ps_bytes(r, P->cc[0].follow);
+            ps_bytes(r, P->cc[0].encl);
         }
         r->ends = true;
         P->root_sum = r;
@@ -1573,13 +1690,18 @@ static const PSum *ps_chain(Pss *P, PCont *k)
         c->sum = pcrec_arena_alloc(&P->cx->arena, sizeof *c->sum);
         if (c->capend) {
             if (P->cc && c->capend < P->ncc) {
-                bs_or(c->sum->u, P->cc[c->capend].follow);
-                bs_or(c->sum->u, P->cc[c->capend].encl);
+                ps_bytes(c->sum, P->cc[c->capend].follow);
+                ps_bytes(c->sum, P->cc[c->capend].encl);
                 c->sum->ends = P->cc[c->capend].may_end;
             }
             continue;
         }
-        *c->sum = ps_node(P, c->node);
+        if (c->flat) {
+            ps_bytes(c->sum, c->first.f);
+            c->sum->nullable = c->first.nullable;
+        } else {
+            *c->sum = ps_node(P, c->node);
+        }
         if (!c->sum->nullable) break;
     }
     for (int i = P->nstk - 1; i >= 0; i--) {
@@ -1587,8 +1709,7 @@ static const PSum *ps_chain(Pss *P, PCont *k)
         const PSum *nx = i == P->nstk - 1 ? tail : P->stk[i + 1]->sum;
         if (!nx) continue;              /* a non-nullable last item */
         if (!P->stk[i]->capend && !r->nullable) { r->ends = false; continue; }
-        bs_or(r->u, nx->u);
-        pg_union(P->cx, &r->g, nx->g);
+        ps_or(P, r, nx);
         r->ends = r->ends || nx->ends;
     }
     return k->sum;
@@ -1630,16 +1751,22 @@ static unsigned a1_pmask(const Gk *g, const PcrecCpRange *C, int n)
 }
 
 /* Values the chain summary `sm`: every gate A0 (`a0`, P = {0,1}) or A1
- * (Q's LAST polarities, read from `P->g`). `nullable` is the summary's
- * `ends`. */
+ * (Q's LAST polarities, read from `P->g`), all bytes where the summary holds
+ * too many gates to say. `nullable` is the summary's `ends`. */
 static First ps_eval(const Pss *P, const PSum *sm, bool a0)
 {
     First acc;
-    memcpy(acc.f, sm->u, 32);
     acc.nullable = sm->ends;
-    for (const PGate *x = sm->g; x; x = x->next) {
-        unsigned pm = a0 ? 3u : a1_pmask(P->g, x->iv, x->n);
-        if (pm == 0) continue;          /* LAST empty: not under base_ok */
+    memcpy(acc.f, a0 ? sm->a0 : sm->u, 32);
+    if (a0) return acc;
+    /* No polarity at all, for any set: every LAST class is empty (`[^\s\S]`),
+     * so no iteration ends and no gate is ever asked. */
+    if (a1_pmask(P->g, NULL, 0) == 0) return acc;
+    bs_or(acc.f, sm->gu);
+    if (sm->wide) bs_all(acc.f);
+    for (const PGates *y = sm->g; y; y = y->next) {
+        const PGate *x = y->g;
+        unsigned pm = a1_pmask(P->g, x->iv, x->n);
         if (!x->nar[pm]) { bs_all(acc.f); return acc; }
         bs_or(acc.f, x->s[pm]);
     }
@@ -1732,10 +1859,10 @@ static bool fst_eq(const First *x, const First *y)
     return memcmp(x->f, y->f, 32) == 0 && x->nullable == y->nullable;
 }
 
-/* [K93] Joins one call site's context into `cc[t]`, noting whether it grew —
- * the fixpoint's signal. A target with no slot would be a call whose body
- * never receives this context, so the verdicts inside it would be computed
- * without it: unsound, hence an internal error rather than a quiet return. */
+/* [K93] Joins what one call site sees by itself into `cc[t]`. A target with
+ * no slot would be a call whose body never receives this context, so the
+ * verdicts inside it would be computed without it: unsound, hence an internal
+ * error rather than a quiet return. */
 static void cc_join(Pss *P, int t, const uint8_t *follow, bool may_end,
                     const uint8_t *encl)
 {
@@ -1743,13 +1870,103 @@ static void cc_join(Pss *P, int t, const uint8_t *follow, bool may_end,
         pcrec_ctx_fail(P->cx, 0, "internal error: possessify: call target %d "
                        "has no context slot (ncc %d)", t, P->ncc);
     CallCtx *c = &P->cc[t];
-    for (int i = 0; i < 32; i++) {
-        uint8_t f = c->follow[i] | follow[i], e = c->encl[i] | encl[i];
-        if (f != c->follow[i] || e != c->encl[i]) P->cc_grew = true;
-        c->follow[i] = f;
-        c->encl[i]   = e;
+    bs_or(c->follow, follow);
+    bs_or(c->encl, encl);
+    c->may_end = c->may_end || may_end;
+}
+
+/* Records that cell `k` of context `v` reads cell `j` of context `w`. */
+static void cc_edge(Pss *P, int v, int k, int w, int j)
+{
+    if (P->nedge == P->capedge) {
+        int ncap = P->capedge ? 2 * P->capedge : 64;
+        CcEdge *ne = pcrec_arena_alloc(&P->cx->arena,
+                                       (size_t)ncap * sizeof *ne);
+        if (P->nedge) memcpy(ne, P->edge, (size_t)P->nedge * sizeof *ne);
+        P->edge    = ne;
+        P->capedge = ncap;
     }
-    if (may_end && !c->may_end) { c->may_end = true; P->cc_grew = true; }
+    P->edge[P->nedge++] = (CcEdge){ CC_CELLS * v + k, CC_CELLS * w + j };
+}
+
+/* Records what context `v` reads when it holds the walk's current one: the
+ * unknown part (`P->dep`) of a call site, or of an A_CAP being entered. */
+static void cc_reads_here(Pss *P, int v)
+{
+    const CcDep d = P->dep;
+    if (d.follow) cc_edge(P, v, CC_FOLLOW, d.src, CC_FOLLOW);
+    if (d.end)    cc_edge(P, v, CC_END, d.src, CC_END);
+    cc_edge(P, v, CC_ENCL, d.src, CC_ENCL);
+}
+
+/* The context walk enters an A_CAP numbered `no`: its body runs in a new
+ * context, the current one joined with every call site's of `no`, which
+ * becomes the unknown part from here on (the caller restores `P->dep`). A
+ * number no call can name has no joined context. */
+static void cc_enter(Pss *P, int no)
+{
+    const int v = P->nctx++;
+    cc_reads_here(P, v);
+    if (no >= 0 && no < P->ncc)
+        for (int k = 0; k < CC_CELLS; k++) cc_edge(P, v, k, no, k);
+    P->dep = (CcDep){ v, true, true };
+}
+
+/* The bytes of node `n` in the contexts `v`, their count in `*len`. */
+static uint8_t *cc_cell(CallCtx *v, int n, int *len)
+{
+    CallCtx *c = &v[n / CC_CELLS];
+    *len = 32;
+    switch (n % CC_CELLS) {
+    case CC_FOLLOW: return c->follow;
+    case CC_ENCL:   return c->encl;
+    }
+    *len = sizeof c->may_end;
+    return (uint8_t *)&c->may_end;
+}
+
+/* Settles `cc[]` after the context walk: every cell takes the union of what
+ * it reads, transitively. Cells that read each other (recursion) are one
+ * component and share one value; components come successors first
+ * (`pcrec_scc`), so one pass in O(cells + edges) is the least solution. A
+ * cell only reads cells of its own kind. */
+static void cc_solve(Pss *P)
+{
+    Arena *ar = &P->cx->arena;
+    const int n = CC_CELLS * P->nctx;
+    const size_t nz = (size_t)n + 1;
+    int *eoff = pcrec_arena_alloc(ar, (nz + 1) * sizeof *eoff);
+    int *edst = pcrec_arena_alloc(ar, ((size_t)P->nedge + 1) * sizeof *edst);
+    /* counted two places up, so filling leaves `eoff[v]` at v's first edge */
+    for (int i = 0; i < P->nedge; i++) eoff[P->edge[i].from + 2]++;
+    for (int v = 0; v < n; v++) eoff[v + 2] += eoff[v + 1];
+    for (int i = 0; i < P->nedge; i++)
+        edst[eoff[P->edge[i].from + 1]++] = P->edge[i].to;
+
+    int *comp = pcrec_arena_alloc(ar, nz * sizeof *comp);
+    int *coff = pcrec_arena_alloc(ar, nz * sizeof *coff);
+    const int nc = pcrec_scc(P->cx, n, eoff, edst, comp, coff);
+    CallCtx *val = pcrec_arena_alloc(ar, (size_t)P->nctx * sizeof *val);
+    memcpy(val, P->cc, (size_t)P->ncc * sizeof *val);
+    for (int c = 0; c < nc; c++) {
+        uint8_t acc[32];
+        int len;
+        bs_clear(acc);
+        for (int i = coff[c]; i < coff[c + 1]; i++) {
+            const int v = comp[i];
+            const uint8_t *x = cc_cell(val, v, &len);
+            for (int b = 0; b < len; b++) acc[b] |= x[b];
+            for (int e = eoff[v]; e < eoff[v + 1]; e++) {
+                x = cc_cell(val, edst[e], &len);
+                for (int b = 0; b < len; b++) acc[b] |= x[b];
+            }
+        }
+        for (int i = coff[c]; i < coff[c + 1]; i++) {
+            uint8_t *x = cc_cell(val, comp[i], &len);
+            memcpy(x, acc, (size_t)len);
+        }
+    }
+    memcpy(P->cc, val, (size_t)P->ncc * sizeof *val);
 }
 
 /* [K93] Widens a lexical context (`follow`/`*may_end`/`encl`, the caller's
@@ -1802,16 +2019,16 @@ static void cont_check(Pss *P, const PSum *ks, const PCont *k,
                        "continuation disagrees with FOLLOW");
 }
 
-/* §2.2's verdict on ONE A_REP, side-effect-free, given the context its caller
- * computed and the continuation chain `k` after it. Factored out of
+/* §2.2's verdict on ONE A_REP, given its body's FIRST (`body`), the context
+ * its caller computed and the continuation chain `k` after it. Factored out of
  * `pss_rep` at [M6.4.2] so the free discharge can ask the SAME question the
  * marking walk asks, from the same lines. `*by_a1` is set when only arm A1
- * made it positive (the stamp's evidence). */
-static bool pss_verdict(Pss *P, const Ast *a, const uint8_t *follow,
-                        bool may_end, const uint8_t *encl, PCont *k,
-                        bool *by_a1)
+ * made it positive (the stamp's evidence). It writes nothing but `P->hard`,
+ * which it reads as the answer for the quantifiers inside the body. */
+static bool pss_verdict(Pss *P, const Ast *a, const First *body,
+                        const uint8_t *follow, bool may_end,
+                        const uint8_t *encl, PCont *k, bool *by_a1)
 {
-    First body = first_of(&P->fq, a->l);
     const PSum *ks = ps_chain(P, k);
     cont_check(P, ks, k, follow, may_end, encl);
     *by_a1 = false;
@@ -1823,11 +2040,15 @@ static bool pss_verdict(Pss *P, const Ast *a, const uint8_t *follow,
     bs_or(eff, encl);
 
     const char *uwhy = NULL;
-    bool uniq     = body_admits_unique_iteration(P->g, a->l, &uwhy);
-    bool disjoint = !bs_intersects(body.f, eff);
+    bool uniq     = false;
+    if (!P->hard) {
+        uniq    = body_admits_unique_iteration(P->g, a->l, &uwhy);
+        P->hard = !P->g->ok || P->g->conflict;
+    }
+    bool disjoint = !bs_intersects(body->f, eff);
     bool exact    = a->u.rep.rmax >= 0 && a->u.rep.rmin == a->u.rep.rmax;
     bool lazy     = !a->u.rep.greedy;
-    bool base_ok  = uniq && !body.nullable;
+    bool base_ok  = uniq && !body->nullable;
 
     /* §2.2's ladder, in the order the arms are stated. The EXACT-COUNT arm is
      * tested FIRST and is preference-independent: with a unique-iteration body
@@ -1849,70 +2070,72 @@ static bool pss_verdict(Pss *P, const Ast *a, const uint8_t *follow,
     uint8_t all[32];
     bs_all(all);
     if (P->fq.arm_a && base_ok && !lazy && a->u.rep.rmin >= 1 &&
-        memcmp(body.f, all, 32) != 0) {
+        memcmp(body->f, all, 32) != 0) {
+        if (ks->g) P->steps += ks->g->len;
         First cf = ps_eval(P, ks, false);
-        if (P->cx->want_ir) {
+        if (P->cx->want_ir && !ks->wide) {
             First ff = cont_fold(P, k, false);
             if (!fst_eq(&cf, &ff))
                 pcrec_ctx_fail(P->cx, 0, "internal error: possessify: A1 "
                                "continuation summary disagrees with its fold");
         }
         bs_or(cf.f, encl);
-        if (!bs_intersects(body.f, cf.f)) { *by_a1 = true; return true; }
+        if (!bs_intersects(body->f, cf.f)) { *by_a1 = true; return true; }
     }
     return false;
 }
 
-static void pss_mark(Pss *P, Ast *a, const uint8_t *follow, bool may_end,
-                     const uint8_t *encl, bool survey_this, PCont *k);
+static void pss_mark(Pss *P, Ast *a, const First *body, const uint8_t *follow,
+                     bool may_end, const uint8_t *encl, bool survey_this,
+                     PCont *k);
 
-/* `pss_rep`'s two contexts for its body, into `eff` and `inner`. ITS OWN
- * FRAME ([DD-10], K147): the body's FIRST is dead before `pss_rep` descends.
- * It is asked BEFORE the verdict, as it always was: arm B's memo is
- * order-dependent (`first_eval`). */
-static PCREC_OWN_FRAME void pss_rep_ctx(Pss *P, const Ast *a,
-                                        const uint8_t *follow,
-                                        const uint8_t *encl, uint8_t *eff,
-                                        uint8_t *inner)
+/* The two contexts `a`'s body is walked in, into `eff` and `inner`: `eff` is
+ * what comes after Q here, plus what every enclosing loop could restart with,
+ * and `inner` adds this loop's own FIRST (`body`) to those. */
+static void pss_rep_ctx(const First *body, const uint8_t *follow,
+                        const uint8_t *encl, uint8_t *eff, uint8_t *inner)
 {
-    First body = first_of(&P->fq, a->l);
-
-    /* The effective follow: what comes after Q here, plus what every
-     * enclosing loop could restart with. */
     memcpy(eff, follow, 32);
     bs_or(eff, encl);
-
-    /* The body's own quantifiers see this loop's follow AND this loop's
-     * FIRST as part of theirs. */
     memcpy(inner, encl, 32);
-    bs_or(inner, body.f);
+    bs_or(inner, body->f);
 }
 
-/* `survey_this` is false at exactly one caller — the `A_ATOMIC` arm below,
- * which has already asked this node's verdict in a DIFFERENT context. */
+/* Walks one A_REP: its body, then its own verdict. THE BODY FIRST (K206):
+ * a body holding a quantifier whose own body no build could settle is
+ * settled with it (`P->hard`), so a nest is built from the inside out and
+ * stops at the first level that fails, not once per level. No verdict reads
+ * another one, and arm B's memo is filled by the FIRST asked here, before
+ * the descent, as it always was (`first_eval`). `survey_this` is false at
+ * exactly one caller — the `A_ATOMIC` arm below, which has already asked
+ * this node's verdict in a DIFFERENT context. */
 static void pss_rep(Pss *P, Ast *a, const uint8_t *follow, bool may_end,
                     const uint8_t *encl, bool survey_this, PCont *k)
 {
+    const First body = first_of(&P->fq, a->l);
+    const bool hard = P->hard;
     uint8_t eff[32], inner[32];
-    pss_rep_ctx(P, a, follow, encl, eff, inner);
+    pss_rep_ctx(&body, follow, encl, eff, inner);
 
-    if (!P->collect) pss_mark(P, a, follow, may_end, encl, survey_this, k);
-
-    /* Descend into the body under those contexts. */
+    P->hard = false;
     pss_walk(P, a->l, eff, may_end, inner, k);
+
+    if (!P->collect) pss_mark(P, a, &body, follow, may_end, encl, survey_this, k);
+    P->hard = P->hard || hard;
 }
 
 /* `pss_rep`'s verdict half: asks §2.2 of `a` in the context given and acts on
  * the answer — marks it, or reports it in survey mode — and keeps the census.
- * Never reached on a context-only walk (`P->collect`), which must neither
- * mark on a context still being widened nor count a node twice. */
-static void pss_mark(Pss *P, Ast *a, const uint8_t *follow, bool may_end,
-                     const uint8_t *encl, bool survey_this, PCont *k)
+ * Never reached on the context-only walk (`P->collect`), which must neither
+ * mark on a context not yet settled nor count a node twice. */
+static void pss_mark(Pss *P, Ast *a, const First *body, const uint8_t *follow,
+                     bool may_end, const uint8_t *encl, bool survey_this,
+                     PCont *k)
 {
     P->seen++;
 
     bool by_a1;
-    bool verdict = pss_verdict(P, a, follow, may_end, encl, k, &by_a1);
+    bool verdict = pss_verdict(P, a, body, follow, may_end, encl, k, &by_a1);
     if (verdict) {
         if (by_a1) P->n_a1++;
         else       P->n_rows++;
@@ -1925,25 +2148,38 @@ static void pss_mark(Pss *P, Ast *a, const uint8_t *follow, bool may_end,
          * The census counters below are still maintained so a survey cannot
          * silently corrupt `cx->poss_*`; `pcrec_poss_survey` restores them. */
         if (verdict && survey_this) P->fn(P->user, a);
-    } else if (verdict && !a->u.rep.possessive) {
+    } else if (verdict) {
         a->u.rep.possessive = true;
-        P->marked++;
     }
     if (a->u.rep.possessive) P->possessive++;
 }
 
 /* One step of `pss_cat`'s spine: `cur` (the follow of the suffix passed)
- * becomes the follow of `item` followed by that suffix. ITS OWN FRAME
+ * becomes the follow of `item` followed by that suffix, which past an item
+ * that must match reads nothing of the enclosing context. Returns the chain
+ * from `item` on; an item with no `gate` in it is summarized here, by its
+ * FIRST, and not folded again at every level of a nest (K206). ITS OWN FRAME
  * ([DD-10]): the item's FIRST is dead before the spine's next descent. */
-static PCREC_OWN_FRAME void pss_cat_step(Pss *P, const Ast *item, uint8_t *cur,
-                                         bool *cur_end)
+static PCREC_OWN_FRAME PCont *pss_cat_step(Pss *P, const Ast *item, bool gate,
+                                           uint8_t *cur, bool *cur_end,
+                                           PCont *k)
 {
     First x = first_of(&P->fq, item);
     uint8_t nf[32];
     memcpy(nf, x.f, 32);
-    if (x.nullable) bs_or(nf, cur);
-    else            *cur_end = false;
+    if (x.nullable) {
+        bs_or(nf, cur);
+    } else {
+        *cur_end = false;
+        P->dep.follow = P->dep.end = false;
+    }
     memcpy(cur, nf, 32);
+    k = pc_new(P, item, 0, k);
+    if (!P->collect && !gate) {
+        k->flat  = true;
+        k->first = x;
+    }
+    return k;
 }
 
 /* `pss_walk`'s arms that hold a context of their own across the descent.
@@ -1963,10 +2199,13 @@ static PCREC_OWN_FRAME void pss_cap(Pss *P, Ast *a, const uint8_t *follow,
     bool    me = may_end;
     memcpy(f, follow, 32);
     memcpy(e, encl, 32);
-    cc_widen(P, a->u.cap.no, f, &me, e);
+    const CcDep dep = P->dep;
+    if (P->collect) cc_enter(P, a->u.cap.no);
+    else            cc_widen(P, a->u.cap.no, f, &me, e);
     /* [ART-POSS-ARMS] and A1's continuation crosses the group's END,
      * where it meets the same join (§2.3a). */
     pss_walk(P, a->l, f, me, e, pc_new(P, NULL, a->u.cap.no, k));
+    P->dep = dep;
 }
 
 /* The `A_ATOMIC` arm: the body walked as a self-contained pattern, with an
@@ -1979,6 +2218,8 @@ static PCREC_OWN_FRAME void pss_atomic(Pss *P, Ast *a, const uint8_t *follow,
     Ast *body = a->l;
     uint8_t none[32];
     bs_clear(none);
+    const CcDep dep = P->dep;
+    P->dep.follow = P->dep.end = false;
     if (body->k == A_REP) {
         /* THE SURVEY REPORTS THE `A_ATOMIC`, NOT ITS CHILD, and that is a
          * MEASURED requirement rather than a naming choice. The discharge's
@@ -2017,17 +2258,23 @@ static PCREC_OWN_FRAME void pss_atomic(Pss *P, Ast *a, const uint8_t *follow,
          * where there is one exit and the preferences coincide) would be
          * safe and is declined anyway — declining is always safe, and a
          * second condition here would need its own evidence. */
-        bool by_a1;
-        if (P->fn && !P->collect && body->u.rep.greedy &&
-            pss_verdict(P, body, follow, may_end, encl, k, &by_a1))
-            P->fn(P->user, a);
+        const bool hard = P->hard;
+        P->hard = false;
         pss_rep(P, body, none, true, encl, false, P->atomic_end);
+        if (P->fn && !P->collect && body->u.rep.greedy) {
+            bool by_a1;
+            const First bf = first_of(&P->fq, body->l);
+            if (pss_verdict(P, body, &bf, follow, may_end, encl, k, &by_a1))
+                P->fn(P->user, a);
+        }
+        P->hard = P->hard || hard;
     } else {
         /* [ART-POSS-ARMS] the continuation stops at the body's END, as
          * the follow does (§8.7 R-5's one disagreement before it
          * agreed: it used to run on to the root's (?R) join). */
         pss_walk(P, body, none, true, encl, P->atomic_end);
     }
+    P->dep = dep;
 }
 
 /* The `A_CAT` arm: right-to-left along the spine, carrying the follow of the
@@ -2041,14 +2288,16 @@ static PCREC_OWN_FRAME void pss_cat(Pss *P, Ast *a, const uint8_t *follow,
     memcpy(cur, follow, 32);
     bool cur_end = may_end;
     PCont *ck = k;
+    const CcDep dep = P->dep;
     Ast *t = a;
     while (t->k == A_CAT) {
+        const int gates = P->gates;
         pss_walk(P, t->r, cur, cur_end, encl, ck);
-        ck = pc_new(P, t->r, 0, ck);
-        pss_cat_step(P, t->r, cur, &cur_end);
+        ck = pss_cat_step(P, t->r, P->gates != gates, cur, &cur_end, ck);
         t = t->l;
     }
     pss_walk(P, t, cur, cur_end, encl, ck);   /* the spine's head */
+    P->dep = dep;
 }
 
 /* Descends `a` computing §2.2's possessification verdict for every A_REP it
@@ -2062,9 +2311,15 @@ static PCREC_OWN_FRAME void pss_cat(Pss *P, Ast *a, const uint8_t *follow,
 static void pss_walk(Pss *P, Ast *a, const uint8_t *follow, bool may_end,
                      const uint8_t *encl, PCont *k)
 {
+    P->steps++;
+    if (!P->collect) P->nodes++;
     switch (a->k) {
     /* [CLS-TREE] S3: made by the encoding lowering, below this pass. */
     case A_WCLASS:
+        return;
+    /* A leaf too; counted, so `pss_cat` knows which items hold a gate. */
+    case A_CTX:
+        if (P->fq.arm_a && ctx_valued(a)) P->gates++;
         return;
     case A_CLASS: case A_EMPTY: case A_EOL:
     /* [M6.2 wave E] `\K` joins them with no caveat: this walk only HUNTS
@@ -2073,7 +2328,7 @@ static void pss_walk(Pss *P, Ast *a, const uint8_t *follow, bool may_end,
     /* [M6.5.2] a leaf: this walk only HUNTS for A_REP nodes to offer the
      * verdict to, and a backreference hosts none. What it MEANS to the
      * analysis is `first_of`'s answer above (every byte, nullable). */
-    case A_CTX: case A_GSTART: case A_KRESET: case A_BREF:
+    case A_GSTART: case A_KRESET: case A_BREF:
     case A_VAR:
     case A_CALLOUT:
         return;
@@ -2141,7 +2396,7 @@ static void pss_walk(Pss *P, Ast *a, const uint8_t *follow, bool may_end,
      * lexical position, and this arm's comment used to say that was where
      * "the enclosing follow is the real one". It is not the only real one:
      * `(a+)b(?1)a` possessified `a+` against `{b}` and the call re-ran it
-     * against `{a}`, NOMATCH on "abaa" where 10.46 answers (0,4). So on a
+     * against `{a}`, NOMATCH on "abaa" where 10.46 answers (0,4). So on the
      * context-only walk this site joins its context into `cc[target]`, and
      * the `A_CAP` arm (or `pss_run`, for `(?R)`'s root) walks the group under
      * the join — one verdict per node, holding at every site. See `CallCtx`.
@@ -2157,7 +2412,10 @@ static void pss_walk(Pss *P, Ast *a, const uint8_t *follow, bool may_end,
      * artifact HANGS. Design §2.6's RULED rung decline is what this arm and
      * `rd_shape`'s implement between them. */
     case A_CALL:
-        if (P->collect) cc_join(P, a->u.call.target, follow, may_end, encl);
+        if (P->collect) {
+            cc_join(P, a->u.call.target, follow, may_end, encl);
+            cc_reads_here(P, a->u.call.target);
+        }
         return;
 
     case A_CAP:
@@ -2238,7 +2496,8 @@ static void pss_root(Pss *P, Ast *root)
     bool    me = true;
     bs_clear(f);
     bs_clear(e);
-    cc_widen(P, 0, f, &me, e);
+    if (P->collect) P->dep = (CcDep){ 0, true, true };
+    else            cc_widen(P, 0, f, &me, e);
     pss_walk(P, root, f, me, e, NULL);
 }
 
@@ -2278,29 +2537,28 @@ static int pss_shadow(Ctx *cx, Ast *root, Gk *g, bool arm_a, bool arm_b)
  * needed iff the walk without it counts fewer positives — A0 against rows
  * 1-3 with A1 off too (A1's summary values a lookahead gate as A0 does),
  * B against everything. A shadow walk runs only when its arm narrowed
- * something, so an arm-free compile pays nothing. A denied arm never
+ * something and there is a positive to lose, so an arm-free compile pays
+ * nothing. A denied arm never
  * narrows, so its bits are 0 by construction — D47.3's do-or-die, read off
  * the artifact. */
 static unsigned poss_arms_fired(Ctx *cx, Ast *root, const Pss *R)
 {
     unsigned bits = 0;
     if (R->n_a1) bits |= PCREC_POSS_ARM_A1;
-    if (R->fq.a0_used &&
+    if (R->fq.a0_used && R->n_rows > 0 &&
         pss_shadow(cx, root, R->g, false, R->fq.arm_b) < R->n_rows)
         bits |= PCREC_POSS_ARM_A0;
-    if (R->fq.b_used &&
+    if (R->fq.b_used && R->n_rows + R->n_a1 > 0 &&
         pss_shadow(cx, root, R->g, R->fq.arm_a, false) < R->n_rows + R->n_a1)
         bits |= PCREC_POSS_ARM_B;
     return bits;
 }
 
-/* [K93] Both entries' walk. On a call-bearing pattern the call-site contexts
- * are first driven to their FIXPOINT by context-only walks: a site inside a
- * called group sees a context that depends on its group's own join, so one
- * walk is not enough for nested calls and none is final for recursion. Every
- * join only widens a finite set, so it terminates; the marking walk then runs
- * once, under contexts no further walk would change. A call-free pattern
- * allocates nothing and walks once, exactly as before. */
+/* [K93] Both entries' walk. On a call-bearing pattern ONE context-only walk
+ * collects what every call site sees and which contexts that depends on, and
+ * `cc_solve` settles them, nested calls and recursion included (`CcDep`); the
+ * marking walk then runs once, under contexts no further walk would change.
+ * A call-free pattern allocates nothing and walks once. */
 static void pss_run(Pss *P, Ast *root)
 {
     /* [ART-POSS-ARMS] this run's capture fact (arm B; a group-free pattern
@@ -2319,12 +2577,11 @@ static void pss_run(Pss *P, Ast *root)
         P->cc  = pcrec_arena_alloc(&P->cx->arena,
                                    (size_t)P->ncc * sizeof *P->cc);
         memset(P->cc, 0, (size_t)P->ncc * sizeof *P->cc);
+        P->nctx = P->ncc;
         P->collect = true;
-        do {
-            P->cc_grew = false;
-            pss_root(P, root);
-        } while (P->cc_grew);
+        pss_root(P, root);
         P->collect = false;
+        cc_solve(P);
     }
     pss_root(P, root);
 }
@@ -2359,14 +2616,13 @@ void pcrec_poss_survey(Ctx *cx, Ast *root,
 
 /* Runs the possessify walk over `root`, marking every quantifier it proves
  * admits unique iteration as possessive; publishes cx->poss_total/poss_marked
- * from the walk's own counts and returns the number marked. */
-int pcrec_possessify(Ctx *cx, Ast *root)
+ * from the walk's own counts. */
+void pcrec_possessify(Ctx *cx, Ast *root)
 {
     Pss P;
     memset(&P, 0, sizeof P);
     P.cx = cx;
     fq_init(&P.fq, cx);
-    P.marked = 0;
 
     /* One Gk for the whole pass, reset per quantifier: it is 16 KB of position
      * state and the corpus analyses up to a few thousand quantifiers per
@@ -2377,6 +2633,6 @@ int pcrec_possessify(Ctx *cx, Ast *root)
 
     cx->poss_total  = P.seen;
     cx->poss_marked = P.possessive;
+    pcrec_walk_trace("possess", P.nodes, P.steps + P.g->steps);
     cx->poss_arms   = poss_arms_fired(cx, root, &P);
-    return P.marked;
 }

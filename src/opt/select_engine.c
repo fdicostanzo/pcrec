@@ -95,14 +95,6 @@ typedef struct {
     bool        why_from_walk;
 } EngineAnalysis;
 
-/* The round bound for an iterated rewrite driven from this file. §5.2 asked
- * for one "from day one so a later rewrite pair cannot loop"; since [TOUR-5]
- * deleted the analysis fixpoint its ONE reader is `run_possessify` below,
- * whose own monotonicity already terminates it — this is the belt that does
- * not depend on an argument in a comment. src/core/compile.c's retry-ladder
- * comment cites it by name for the same reasoning. */
-enum { SELECT_MAX_ROUNDS = 8 };
-
 /* ---- the one registered analysis: captures ---- */
 
 /* engine_m4.md §5.3 row 1. Note what this does NOT look at: it does not walk
@@ -699,18 +691,13 @@ static const char *why_text(Ctx *cx, const char *what, size_t pos)
  * gate held the way §7 predicts (613 of 756 corpus patterns never reach this
  * line).
  *
- * THE ITERATION TERMINATES ON POSSESSIFICATION'S OWN MONOTONICITY:
- * `pcrec_possessify` returns how many quantifiers it NEWLY marked, a marked
- * quantifier is never unmarked, and a second pass over a fully-marked tree
- * returns 0 — so it runs twice on any pattern with a positive verdict and
- * once otherwise. SELECT_MAX_ROUNDS bounds it anyway, because a bound that
- * depends on an argument in a comment is not a bound. */
+ * ONE WALK IS EXACT: no verdict reads a mark (`pcrec_poss_survey`'s
+ * contract), so a second walk could mark nothing. */
 static void run_possessify(Ctx *cx, Ast *root, const EngineFit *fit)
 {
     if (fit->chosen != ENGM_VM) return;
     if (pcrec_cx_xhas(cx, PCREC_XKEY(POSSESSIFY))) return;
-    for (int round = 0; round < SELECT_MAX_ROUNDS; round++)
-        if (pcrec_possessify(cx, root) == 0) break;
+    pcrec_possessify(cx, root);
 }
 
 /* [ENG-BREP] The ladder's SECOND rung, driven from the same place and under the
@@ -718,10 +705,8 @@ static void run_possessify(Ctx *cx, Ast *root, const EngineFit *fit)
  * (the honest driver is the CHOSEN ENGINE, not the `discharge` socket) applies
  * to it unchanged.
  *
- * It is NOT a fixpoint and does not need to be. Possessification is monotone
- * and iterated because marking one quantifier can change another's FOLLOW;
- * reverse-determinism is a property of the body's own shape and its nesting
- * alone, so one walk decides every quantifier and a second would mark nothing.
+ * One walk decides every quantifier here too: reverse-determinism is a
+ * property of the body's own shape and its nesting alone.
  *
  * ORDER: after possessification, not before. The two are independent — the
  * emitter treats possessification as a modifier at every rung — but running the

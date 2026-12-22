@@ -817,7 +817,7 @@ function flush() { if (p != "") print p "\t" o; p = ""; o = "" }
 /^flags /    { if ($2 ~ /i/) o = o " -i"; if ($2 ~ /u/) o = o " --ucp"; next }
 /^$/         { flush() }
 END          { flush() }
-' "$ROOT_DIR/tests/possessify/possessify.rxt" "$ROOT_DIR/tests/recursion/k93.rxt" >> "$r4_pop"
+' "$ROOT_DIR/tests/possessify/possessify.rxt" "$ROOT_DIR/tests/possessify/k206.rxt" "$ROOT_DIR/tests/recursion/k93.rxt" "$ROOT_DIR/tests/recursion/k210.rxt" >> "$r4_pop"
 LC_ALL=C sort -u -o "$r4_pop" "$r4_pop"
 r4_total="$(wc -l < "$r4_pop" | tr -d ' ')"
 if [ "$r4_total" -lt 150 ]; then
@@ -838,6 +838,24 @@ while IFS=$'\t' read -r r4p r4o; do
     done
 done < "$r4_pop"
 [ "$r4_bad" -eq 0 ] && ok "R4SUM/R-5: $r4_total patterns x 3 compiles (--emit-ir summary-vs-fold, plain, --engine=vm) exit 0 with no internal error"
+
+# ---------------------------------------------------------------------------
+# 12. K206, K210: WHAT THE BOUNDED WALK MUST NOT LOSE. Each plant below only
+#     DECLINES a loop it should mark, so no answer moves and the stamp is the
+#     only witness. (a) An ambiguous nest settles the loops around it and no
+#     other: `x+` beside one keeps its verdict (S4972). (b) A follow that a
+#     literal cuts off does not reach the call before it: `(?1)` in group 2 is
+#     followed by `c`, whatever follows group 2 (S4974).
+# ---------------------------------------------------------------------------
+for k206p in '(x+)y(?:a*a)*' '(a+)b((?1)c)d(?2)a'; do
+    if ! gen k206 "$k206p" --features recursion; then
+        bad "'$k206p' did not compile"
+    elif has_possessive "$WORKDIR/k206.c"; then
+        ok "'$k206p' keeps its possessive loop"
+    else
+        bad "'$k206p' lost its possessive loop: a neighbour's ambiguity, or a follow a literal cuts off, reached it"
+    fi
+done
 
 echo
 echo "checks passed: $pass"

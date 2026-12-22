@@ -1,0 +1,41 @@
+# tests/possessify/k206.rxt -- K206 (lane possquad): a link of the position
+# automaton reads the successors as one union (`gk_link`,
+# src/opt/possessify.c), so two successors that overlap EACH OTHER must still
+# be seen as a conflict. In each block `b` is followed by `a` and by `[ab]b`,
+# one iteration has two ends, and a possessive loop loses the match.
+#
+# EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
+# p2probe).
+
+# Two overlapping successors of `b`, both new in one link.
+# pcre2-only
+pattern (z)(?:b(?:[ac]|[ab]b))+d
+m "zbabd" 0 5
+g 1 0 1
+m "zbad" 0 4
+g 1 0 1
+m "zbabbabd" 0 8
+g 1 0 1
+n "zbab"
+
+# The same under a counted loop.
+# pcre2-only
+pattern (z)(?:b(?:[ac]|[ab]b)){1,3}d
+m "zbabd" 0 5
+g 1 0 1
+m "zbcbabd" 0 7
+g 1 0 1
+m "zbabbabbabd" 0 11
+g 1 0 1
+n "zbabbabbabbabd"
+
+# A nest: the ambiguity is in the inner loop, so the outer one is ambiguous too.
+# pcre2-only
+pattern (z)(?:x(?:b(?:[ac]|[ab]b))+)+d
+m "zxbabd" 0 6
+g 1 0 1
+m "zxbabxbabd" 0 10
+g 1 0 1
+m "zxbad" 0 5
+g 1 0 1
+

@@ -1279,9 +1279,10 @@ minfast_case '(?:a|b){1,31000}'
 # S3505 (the width walk).
 # ---------------------------------------------------------------------------
 echo "== [COVER-WALK-QUAD]/[KSET-QUAD] WALK WORK WITNESSES (states expanded, no clock) =="
+WALKWORK_ARGS=()   # options of the cases that follow
 walkwork_steps() {   # $1 walk, $2 pattern -> "n steps" of its first record
     local wlog="$WORKDIR/walkwork.log"
-    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "walkwork $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -o "$WORKDIR/walkwork.c" --pattern "$2" > "$wlog" 2>&1 || { echo "rc$? 0"; return; }   # [K37]: the wrapper IS the bound, on ONE line with the binary
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "walkwork $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" ${WALKWORK_ARGS[@]+"${WALKWORK_ARGS[@]}"} -p rx -o "$WORKDIR/walkwork.c" --pattern "$2" > "$wlog" 2>&1 || { echo "rc$? 0"; return; }   # [K37]: the wrapper IS the bound, on ONE line with the binary
     awk -F'\t' -v w="$1" '$1 == "WALKWORK" && $2 == w { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1; exit } END { if (!f) print "none 0" }' "$wlog"
 }
 walkwork_case() {   # $1 walk, $2 label, $3 N, $4 pattern at N, $5 pattern at 2N
@@ -1309,6 +1310,45 @@ walkwork_case cover 'a*b x N' 512 "$(walkwork_rep 'a*b' 512)" "$(walkwork_rep 'a
 walkwork_case cover '[0-9]*[a-z] x N' 512 "$(walkwork_rep '[0-9]*[a-z]' 512)" "$(walkwork_rep '[0-9]*[a-z]' 1024)"
 walkwork_case width '(?:get|post|put|delete|patch){1,N}' 250 '(?:get|post|put|delete|patch){1,250}' '(?:get|post|put|delete|patch){1,500}'
 walkwork_case width '(?:[^"]|\\"){1,N}' 1000 '(?:[^"]|\\"){1,1000}' '(?:[^"]|\\"){1,2000}'
+
+# Section 1h — K206, K210: THE POSSESSIFY PASS READS THE PATTERN ONCE
+#
+# The same counter and the same three assertions, over src/opt/possessify.c:
+# n is the nodes the marking walk visits, and a step is a node visited (by the
+# context walk too), a node built into a position automaton, a position a link
+# reads, or a gate read off a continuation. Shapes: a nest of ambiguous
+# nullable loops (K206; the built nests stop at the first level that fails), a
+# chain of calls (K210; one context walk, not one per link). It does not count
+# FIRST (`first_eval`), which reads a node once per group around it. MEASURED:
+# 1.4 and 2.8 steps a node; without the fixes (S4971, S4977) 34 and 28.
+#
+# The third shape is `a+` before N DIFFERENT lookbehind gates that may all be
+# skipped. Comparing them is quadratic up to PCREC_MAX_POSS_GATES (4,096) and
+# must stop there: both sizes are over the limit, so both cost the same steps
+# (S4978 removes the limit: x1.7).
+echo "== [K206]/[K210] POSSESSIFY WORK WITNESSES (steps, no clock) =="
+WALKWORK_ARGS=(--features all --engine=vm)
+possnest() { printf '(z)%sb%s\\1' "$(walkwork_rep '(?:a*' "$1")" "$(walkwork_rep 'c?)*' "$1")"; }
+posschain() { local i o="(?(DEFINE)"; for ((i = 2; i <= $1; i++)); do o="$o(b(?$i))"; done; printf '%s(zz|y))(?1)' "$o"; }
+possgates() {   # N different sets of two bytes (200 bytes: 19,900 pairs), one lookbehind each
+    local i o="" c; for ((i = 0; i < $1; i++)); do printf -v c '(?<=[\\x%02x\\x%02x])|' $((40 + i % 200)) $((40 + (i % 200 + 1 + i / 200) % 200)); o="$o$c"; done; printf '%s' "$o"
+}
+walkwork_case possess 'nested (?:a*..c?)* x N' 100 "$(possnest 100)" "$(possnest 200)"
+walkwork_case possess 'chain of N calls' 16 "$(posschain 16)" "$(posschain 32)"
+WALKWORK_ARGS+=(--max-emit-code-bytes=9000000 --max-emit-bytes=9000000)   # over the default limits: see the row
+read -r pgn1 pgs1 <<< "$(walkwork_steps possess "(z)a+(?:$(possgates 4200))b")"
+read -r pgn2 pgs2 <<< "$(walkwork_steps possess "(z)a+(?:$(possgates 5500))b")"
+case "${pgn1:-none}${pgn2:-none}${pgs1:-none}${pgs2:-none}" in
+    *[!0-9]*) bad "[WALKWORK] possess 'a+ before N gates': no possess record at N=4200 or 5500 (got '$pgn1', '$pgn2')" ;;
+    *) if [ "$pgn1" -lt 4200 ] || [ "$pgn2" -lt 5500 ] || [ "$pgs1" -lt 8000000 ]; then
+           bad "[WALKWORK] possess 'a+ before N gates': $pgn1/$pgn2 nodes, $pgs1 steps: under N nodes or 8,000,000 steps, so the gates are not all different or not all read — the witness shrank"
+       elif [ $((pgs2 * 10)) -gt $((pgs1 * 11)) ]; then
+           bad "[WALKWORK] possess 'a+ before N gates': $pgs1 steps at 4,200 gates, $pgs2 at 5,500 (over x1.1) — PCREC_MAX_POSS_GATES does not bound the list"
+       else
+           ok "[WALKWORK] possess 'a+ before N gates': $pgs1 steps at 4,200 gates, $pgs2 at 5,500"
+       fi ;;
+esac
+WALKWORK_ARGS=()
 
 # ---------------------------------------------------------------------------
 # Section 1e — [VLOOKBEHIND] stage 2's two compile-time growth witnesses
