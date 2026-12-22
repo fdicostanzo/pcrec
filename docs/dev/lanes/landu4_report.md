@@ -45,6 +45,8 @@ sabotage-anchor and start-reader checks were clean on the merge before it was co
 - Rulings file landu4_rulings.md: empty; none applied.
 - `summary_lint.py --drift`: one line left, pred_mapping.md on docs/dev/pred/from_main.md (main's M-25 to M-27),
   not caused by this landing.
+- lanecheck ends rc=1, not 0: the DELIVER file's `owed:` line is a sentence ("cloud runs, by name and commit"), and
+  lanecheck reads each word as a box-queue key. Those are its only issues. The file is the manager's and was not edited.
 - Manager owes: read the two cloud verdicts, then merge to main and start the full cloud suite on it.
 
 OWED: cloud runs on the commit carrying this report: `cloud/main/test/landu4` (make test) and
