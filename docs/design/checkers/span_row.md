@@ -541,8 +541,8 @@ groups of a program the compile refuses. U7b either asks those rows there or sta
 
 ## Questions open
 
-- **bare-complement** (owner): should `~B` with nothing to its left stay refused, or mean "any text that is not B"? Example above: `~foo` on `foo` would find `fo`. Leaning: stay refused.
-- **package-members** (owner): the family table above; and whether `~` covers the whole operand (`a&~bc` rejects `bc`), as proposed. Leaning: as proposed.
+- **bare-complement**: ANSWERED, stays refused (D218); the message shows `(?s:.*)&~B`.
+- **package-members**: ANSWERED, as proposed: `A&B` and `A&~B` only, `~` covers its whole operand (D218).
 - **left-operand lookarounds** and **case flag around `&`** (predicate manager, M-23). Refused by name until settled; the second is also the condition of the census's reach half, which the owner can lift.
 - **span-size-limit** (owner, D213): general limits for now; the lasting number after the study.
 - **search-without-the-wide-machine** (this design, after the study): can SEARCHED run without the leftmost-search machine when only that one is too large? See the census's observation.

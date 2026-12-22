@@ -10559,3 +10559,12 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **OBSERVATION (his account of the predicate rule).** `/(?i)${A & B}/` is about WHEN the flag acts: the intersection is resolved first and its result is then placed in the literal. `A` and `B` were never part of that literal.
 - **Manager's reading, not ruled:** so the two languages need not conflict. Operands written directly inside `(?i)(?:A&B)` ARE part of the surrounding text, and the flag would reach each letter as written.
 - **Correction.** The question's example `(?i)(?:[ab]{2}&~ab)` does not separate the two meanings: both reject `ab` (run over all 16 two-letter words). `(?i)(?:[abAB]{2}&~ab)` does: resolve-first accepts `ab`, each-side rejects it. His spelling `(?i:[ab]{2})&~ab` is a third result: only lower-case `ab` is left out.
+
+## D218 — `package-members`: the first `&` package has only `A & B` and `A & ~B` (Frank, 2026-12-22, session 163)
+
+- **His words.**
+> package-members: yes, start with those forms. if we can clearly define the meaning outside them then we can expand ~ usage. low value usage: perhaps turning a positive lookaround into a negative.
+- **RULING.** The first version has `A&B` and `A&~B`. `~` covers its whole operand, up to the next `&`, `|` or the end of the group. A lone `~` (nothing to its left) stays refused, which also answers `bare-complement`. Left out: `&!`, or-not, exclusive or. It is not the build go.
+- **RULING (later).** `~` may be used more widely once its meaning there is clearly defined.
+- **What a wider `~` would have to define** (manager). A lone `~B` would be `(?s:.*)&~B`. It is useful where something bounds it (`/\*~(?s:.*\*/.*)\*/`; whole value `~(?:http:.*)|.*\.com`) and misleads in a bare search (`~foo` on `foo` finds `fo`). The refusal message should show the longer spelling.
+- **IDEA, his, low value: `~(?=B)` for `(?!B)`.** It does not follow from the meaning above: "any text that is not a match of `(?=B)`" also takes every non-empty text. The meaning that gives `(?!B)` is `(?:)&~(?=B)`, the empty text only. So it would be a rule of its own for zero-width operands. Hand-worked, not run.
