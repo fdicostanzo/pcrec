@@ -83,7 +83,7 @@ No artifact byte, refusal or spec text is meant to change, so there is no abi ev
 
 ## STATE AT HANDOFF
 
-- STATE: done, with queued runs owed.
+- STATE: stopped (the work is complete; only the queued runs below are left)
 OWED: four queue jobs, each independent
   - `300-cpset-b202612221056222737150.sweep2-default`
   - `300-cpset-b202612221056232740985.sweep2-utf8`
