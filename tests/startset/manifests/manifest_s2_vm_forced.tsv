@@ -5560,3 +5560,11 @@ tests/recursion/kreset.rxt:94	--features recursion,assertions,lookaround,match-s
 tests/altcls/altnf_rules.rxt:218		61283f3a6262296361627c6162
 tests/altcls/altnf_rules.rxt:224		61627c617c61647c63
 tests/altcls/altnf_rules.rxt:230		637c61633f7c61
+# pinregen (2026-12-22): +7 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/possessify/k206.rxt:12		287a29283f3a62283f3a5b61635d7c5b61625d6229292b64
+tests/possessify/k206.rxt:23		287a29283f3a62283f3a5b61635d7c5b61625d6229297b312c337d64
+tests/possessify/k206.rxt:34		287a29283f3a78283f3a62283f3a5b61635d7c5b61625d6229292b292b64
+tests/recursion/k210.rxt:13	--features recursion	28612b296228283f31292964283f322961
+tests/recursion/k210.rxt:29	--features recursion	28612b296228283f31297c63622964283f322961
+tests/recursion/k210.rxt:45	--features recursion	28612b3f296228283f31292964283f3229
+tests/recursion/k210.rxt:58	--features recursion	28612b29622863283f33297c283f3129292864283f32297c7829283f322961
