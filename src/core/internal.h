@@ -9679,6 +9679,8 @@ int pcrec_scc(Ctx *cx, int n, const int *eoff, const int *edst, int *comp, int *
  * `WALKWORK <walk> n=<states> steps=<states expanded>` line. A count, so the
  * growth witness that reads it (tests/resource) needs no clock. */
 void pcrec_walk_trace(const char *walk, int n, long long steps);
+/* Is that trace on? For a caller with several lines to print. */
+bool pcrec_walk_traced(void);
 
 
 /* ---- opt -- defined under src/opt/ ----------------------------------*/

@@ -4831,3 +4831,4 @@ never edited afterwards.
 - `ledgerfix_report.md` — K196 landing fixes (review r294): capacities clamped, no useless ladder after a node stop, `--size-cap=refuse` past the node limit, a declined island analysis gives its memory back (K208); rows S4957 to S4966, S701.
 - `bool7a_report.md` — [CHECKERS] U7a: the five answer-identical refactors before the exact-span row, and a check of every decline refusal text (S4924-S4926).
 - `bool7b_report.md` — [CHECKERS] U7b: the optional package `bool-ops`, the node `A_BOOL`, every non-size refusal of `A & B` / `A & ~B`; no program with an `&` compiles yet (S4927-S4929, S4941-S4954).
+- `eqclass_report.md`, `eqclassfix_report.md` — K203: equal classes of a merge call share one record, and review r297's fixes: the records in a tree, a branch a fold made equal is dropped, counts against the pattern (S4934-S4937, S4981-S4984).

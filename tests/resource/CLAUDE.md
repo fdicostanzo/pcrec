@@ -8,11 +8,12 @@ could see.
 
 ## Files
 
-- **run_resource_tests.sh** — the [M4.7b] K7 pin, now TWELVE sections (this list itself was stale — missing 1b — until [SIZECAP-CPU]; 1c is [K67]'s; 1d is [DFA-MIN-FAST]'s minimization witnesses, 1 s of CPU each, reach proof S3664; 1e is [VLOOKBEHIND] stage 2's two compile-time growth witnesses, review r146, budget `VLBGROW_CPU` default 1 s; 1f counts the work four walks do and the intervals the code-point set builders compare, no clock, reach proofs S4821/S3505/S4881-S4883/S4889-S4891; 1g is K197/K198's, the alternation owner's memory, CPU and work limit, budgets `ALTNF_CPU` default 4 s and `ALTNF_MEM` default 320 MB, sabotage S4813-S4817, S4793, S4852-S4856 and S4897-S4899; 1h is K193/K200's, the subset construction's work as COUNTS from `PCREC_DFA_BUILD_TRACE` and the patterns that must keep their DFA, reach proofs S4827, S4828, S4901-S4903): 0. **[REVW.U** ...
+- **altnf_bucket.c** — prints 1g's `bucket` witness: classes built to share one bucket of a hash table.
+- **run_resource_tests.sh** — the [M4.7b] K7 pin, now TWELVE sections (this list itself was stale — missing 1b — until [SIZECAP-CPU]; 1c is [K67]'s; 1d is [DFA-MIN-FAST]'s minimization witnesses, 1 s of CPU each, reach proof S3664; 1e is [VLOOKBEHIND] stage 2's two compile-time growth witnesses, review r146, budget `VLBGROW_CPU` default 1 s; 1f counts the work four walks do and the intervals the code-point set builders compare, no clock, reach proofs S4821/S3505/S4881-S4883/S4889-S4891; 1g is K197/K198's, the alternation owner's memory, CPU and work limit, budgets `ALTNF_CPU` default 4 s and `ALTNF_MEM` default 320 MB, sabotage S4813-S4817, S4793, S4852-S4856, S4897-S4899, and the counts of K203: S4934, S4981-S4984; 1h is K193/K200's, the subset construction's work as COUNTS from `PCREC_DFA_BUILD_TRACE` and the patterns that must keep their DFA, reach proofs S4827, S4828, S4901-S4903): 0. **[REVW.U** ...
 
 ## Env
 
-`PCREC_WALK_TRACE` (read by the compiler; section 1f sets it to 1; unset or `0` prints nothing). `PCREC` (default `build/pcrec`), `K7_MEM`, `K7_SECS`, `K7_CPU` (section 1's
+`PCREC_WALK_TRACE` (read by the compiler; sections 1f and 1g set it to 1; unset or `0` prints nothing). `PCREC` (default `build/pcrec`), `K7_MEM`, `K7_SECS`, `K7_CPU` (section 1's
 own bound; see the script's own header for its current defaults, which have
 moved since this paragraph was written and are not re-copied here per this
 file's own K35 lesson). `MINFAST_CPU` is section 1d's bound. `SIZECAP_CPU`/
