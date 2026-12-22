@@ -131,7 +131,51 @@ out=$($CR --prune 2>&1); grep -q 'pruned 0, kept 1' <<<"$out"; chk "a second --p
 ans "$SHA2" completed failure; out=$($CR --prune 2>&1); [ -z "$(branches)" ] && grep -q 'pruned 1, kept 0' <<<"$out"; chk "a RED verdict also prunes (a verdict is a verdict)" $?
 $CR --list | grep -q ' pruned$'; chk "--list marks them pruned" $?
 $CR --owner main --kind test --name gone >/dev/null 2>&1; git -C "$T/remote.git" update-ref -d refs/heads/cloud/main/test/gone
+$CR --owner main --kind test --name stays >/dev/null 2>&1    # (an empty listing would be refused, below)
 ans "$(git -C "$R" rev-parse HEAD)" completed success; out=$($CR --prune 2>&1); rc=$?
-[ $rc = 0 ] && grep -q 'pruned 1, kept' <<<"$out"; chk "a branch already gone from the remote is recorded pruned, not an error" $?
+[ $rc = 0 ] && grep -q 'pruned 1, kept 0 .* 1 already gone$' <<<"$out"; chk "a branch already gone from the remote is recorded, counted apart from the deleted one, not an error" $?
+
+# --- --prune, review r285's drills: each on its own remote and ledger. Every run has a GREEN verdict at $A; $B is a later commit.
+A=$SHA B=$SHA2; ans "$A" completed success
+fresh() { D=$T/r285.$1; mkdir -p "$D"; git init -q --bare "$D/r.git"; export CLOUDRUN_REMOTE=$D/r.git CLOUDRUN_LEDGER=$D/ledger.tsv; shift
+    local n; for n in "$@"; do $CR --owner main --kind test --name "$n" --ref "$A" >/dev/null 2>&1; done; }
+put() { git -C "$R" push -q -f "$D/r.git" "$1:$2" 2>/dev/null; }    # put COMMIT REF
+left() { git -C "$D/r.git" for-each-ref --format='%(refname)' refs/heads | sed 's|refs/heads/cloud/main/test/||' | tr '\n' ' '; }
+prows() { awk -F'\t' '$1 == "P" { sub(/.*\//, "", $3); print $3 }' "$CLOUDRUN_LEDGER" | sort | tr '\n' ' '; }
+prune() { out=$($CR --prune "$@" 2>&1); rc=$?; }
+want() { [ "$rc" = "$2" ] && [ "$(left)" = "$3" ] && [ "$(prows)" = "$4" ] && grep -qE -- "$5" <<<"$out" && ok "$1" || bad "$1: rc=$rc left='$(left)' P='$(prows)' out=$out"; }
+
+fresh tag a b; put "$A" refs/tags/cloud/main/test/a
+prune; want "a tag of a branch's name does not block its batch (full ref names)" 0 "" "a b " "pruned 2, "
+fresh repush one two; put "$B" refs/heads/cloud/main/test/one
+prune --dry-run; want "--dry-run does not name a re-pushed branch as deletable" 0 "one two " "" "keeping cloud/main/test/one: "
+[ "$(grep -c 'would delete' <<<"$out")" = 1 ]; chk "--dry-run names only the other one" $?
+prune; want "a branch re-pushed at a commit with no verdict is kept, said, not recorded" 0 "one " "two " "pruned 1, kept 0 .* 1 moved "
+fresh lease one two; put "$B" refs/heads/keep    # moved AFTER the listing: a git shim moves it as the push starts
+mkdir -p "$T/shim"; printf '#!/bin/sh\ncase "$*" in *" push --porcelain "*) %s --git-dir="%s" update-ref refs/heads/cloud/main/test/one %s ;; esac\nexec %s "$@"\n' \
+    "$(command -v git)" "$D/r.git" "$B" "$(command -v git)" > "$T/shim/git"; chmod +x "$T/shim/git"
+out=$(PATH="$T/shim:$PATH" $CR --prune 2>&1); rc=$?
+want "a branch moved between the listing and the push is refused by the lease" 1 "one refs/heads/keep " "two " "could not delete 1 of 2 .*cloud/main/test/one .rejected. .stale info"
+fresh empty one two; mine=$CLOUDRUN_REMOTE; git init -q --bare "$D/other.git"; export CLOUDRUN_REMOTE=$D/other.git
+prune; want "a remote with no cloud/ branch while two wait is refused, nothing recorded" 1 "one two " "" "lists no cloud/ branch but 2 wait"
+export CLOUDRUN_REMOTE=$mine; prune; want "and the right remote then prunes both" 0 "" "one two " "pruned 2, "
+fresh nolist one; export CLOUDRUN_REMOTE=$D/absent.git
+prune; want "a remote that cannot be listed deletes and records nothing" 1 "one " "" "cannot list the branches"
+export PRUNE_BATCH=2
+fresh batches n1 n2 n3 n4 n5
+prune; want "five branches at two per push all go and are all recorded" 0 "" "n1 n2 n3 n4 n5 " "pruned 5, "
+fresh refuse n1 n2 n3 n4 n5
+printf '#!/bin/sh\n[ "$1" = refs/heads/cloud/main/test/n2 ] && exit 1\nexit 0\n' > "$D/r.git/hooks/update"; chmod +x "$D/r.git/hooks/update"
+prune; want "one refused delete: the other four go and are recorded, it is named, rc 1" 1 "n2 " "n1 n3 n4 n5 " "could not delete 1 of [12] .*cloud/main/test/n2 .remote rejected"
+fresh gate n1 n2 n3
+printf '#!/bin/sh\necho gate is red >&2; exit 1\n' > "$R/.git/hooks/pre-push"; chmod +x "$R/.git/hooks/pre-push"
+prune; want "a red pre-push gate: nothing deleted, nothing recorded, its line shown" 1 "n1 n2 n3 " "" "could not delete 2 of 2 .*gate is red"
+rm -f "$R/.git/hooks/pre-push"
+unset PRUNE_BATCH
+fresh prefix a a.b    # a is gone from the remote, a.b, xa and x/cloud/.. are look-alikes
+git -C "$D/r.git" update-ref -d refs/heads/cloud/main/test/a; put "$A" refs/heads/cloud/main/test/xa; put "$A" refs/heads/x/cloud/main/test/a
+prune; want "names are compared whole: a missing branch that is part of a live one is only recorded" 0 "xa refs/heads/x/cloud/main/test/a " "a a.b " "pruned 1, kept 0 .* 1 already gone"
+fresh badbatch a; PRUNE_BATCH=0 $CR --prune >/dev/null 2>&1; [ $? = 64 ] && [ "$(left)" = "a " ]; chk "PRUNE_BATCH=0 is refused (64), not an endless loop" $?
+unset CLOUDRUN_REMOTE; export CLOUDRUN_LEDGER=$T/ledger.tsv
 
 echo "cloudrun.test: $pass passed, $fail failed"; [ $fail = 0 ]
