@@ -2931,6 +2931,9 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES)));
 #endif
         cx.size_rung_past_nodes = st_past_nodes;
+        cx.size_ask_nodes = !st_rescue_ok && st_phase == ST_DEFAULT &&
+                            defo.unroll_k == 0 &&
+                            !pcrec_flags_has(defo.flags, PCREC_NO_SIZE_TERM);
         if (st_phase == ST_LADDER) defo.unroll_k = SIZE_TERM_LADDER[st_idx];
         else if (st_phase == ST_FINAL) defo.unroll_k = st_final_k;
 
@@ -2955,8 +2958,12 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             pcrec_frame_land(&cx, &top);
             /* K196: a DEFAULT attempt stopped for its size cannot ship, so
              * where the unroll ladder applies it runs, whatever the size
-             * term's threshold. */
+             * term's threshold. EXCEPT past the NODE limit under
+             * `--size-cap=refuse`: a smaller factor only makes that program
+             * fit, which is what the switch refuses; past a byte limit the
+             * size term's choice stands (r294 F3). */
             if (cx.size_stopped && st_phase == ST_DEFAULT &&
+                (st_rescue_ok || !cx.size_stopped_nodes) &&
                 size_term_applies(&cx, &defo)) {
                 st_k[0] = PCREC_DEFAULT_UNROLL_K;
                 st_ok[0] = false;

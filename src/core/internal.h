@@ -5111,9 +5111,13 @@ struct Ctx {
      * completes every attempt), and whether this attempt stopped, there or at
      * the VM node limit (`size_stopped_nodes`). `size_rung_past_nodes`: a rung
      * of the unroll ladder run this attempt belongs to was within the node
-     * limit, whatever else refused it (`compile_driver` keeps it). */
+     * limit, whatever else refused it (`compile_driver` keeps it).
+     * `size_ask_nodes`: a default attempt under `--size-cap=refuse`, which is
+     * refused past the node limit instead of being answered by the ladder, so
+     * the count pass says so before a byte limit can stop the attempt. */
     unsigned long long   size_stop_code, size_stop_total;
     bool                 size_stopped, size_stopped_nodes, size_rung_past_nodes;
+    bool                 size_ask_nodes;
 #ifdef PCREC_SIZE_FLOOR_CHECK   /* a test build's record (compile_driver) */
     bool                 size_floor_asked, size_floor_handoff;
     unsigned long long   size_floor_max, size_floor_total_max;
