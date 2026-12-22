@@ -65,8 +65,33 @@ Gives up earlier: a list whose third and later sweeps read over 1,000,000 branch
 
 ## Checks run
 
-OWED_CHECKS
+Identity, base (7c51a1388) against the branch, 0 movers everywhere:
+
+- `scripts/emit_sweep.py`: 8,140 corpus patterns at the default engine, `--engine=vm` and `--emit-ir`, 491 composition files; again at `-e utf8`, default and VM. rc 0 both. The dumps stream was not run: `--list-limits` changes one description by design.
+- In one process per set: corpus and bench, 8,542 patterns at their own encoding and case flag, default and VM, and the byte ones at utf8 too; 6,200 generated alternations (shared prefixes and suffixes, groups, repeats, captures, `\K`) in six modes (default, VM, case-insensitive, utf8, merge denied, factoring denied); 1,500 utf8 ones in two; 17 lists of 1,500 to 10,000 words on both sides of the work limit, size caps lifted, VM, with and without case.
+
+`make strict`, test-registry, test-rxtsource, test-startset, test-codegen, test-resource (with the allocation-failure population), test-altcls, test-stackdepth, test-cloud-population, test-doc-lint, test-plan-lint, test-claudemd-size, test-spec-history: all rc 0.
+
+Sabotage rows AS ROWS: OWED, queued as `300-altbound-mech2` (S4813 to S4817, S4793, S1880, S1889, S66, S1881, S1888, S1890 to S1893; 15 rows; done when its log prints `== mech run COMPLETE: 15`). The box lock was held by another lane for the last 53 minutes of this one. What I did run: the six cost plants, each built into a library by hand and measured on its witness (the check's bounds are 512 MB and 4 s):
+
+| row | plant measured | unplanted |
+|---|---|---|
+| S4813 | 2,388 MB | 216 MB |
+| S4814 | 2,391 MB | 216 MB |
+| S4815 | 25.2 s | 1.4 s |
+| S4816 | 8.6 s | 0.2 s |
+| S4817 | the cascade of 1,500 folds whole | 495 branches left |
+| S4793 | 677 MB | 216 MB |
+
+The other nine rows were not run. Of these S1880 and S1889 have new plant text; all anchors apply (`scripts/m6read_check_sab_anchors.py`).
+
+Rows re-anchored with their intent kept: S1880, S1889, S4793. S4793 moved from the compilestack arm to the resource arm: K194's own shape has one branch per width, which gets no pass now, so its old witness no longer reaches the site. cloud_mech_shards.tsv regenerated.
 
 ## STATE AT HANDOFF
 
-OWED_STATE
+Code, tests and records complete. OWED: the verdict of queue job `300-altbound-mech2`; the tree must not change until it has run. Rulings file read last before this commit: empty of rulings. Scratch, with the generators and the identity driver: /var/tmp/pcrec-pcrec/scratch/altbound/ (gen.py, gen2.py, d.c, ident.sh).
+
+For main:
+1. Accept the free first two sweeps, or ask for the charge from the first (the deviation under K198).
+2. Accept that a cascade of 2,000 rectangles, 32 KB, is refused where it compiled in 0.02 s; the other choice is a higher `PCREC_MAX_ALTNF_WORK`, which moves patterns that are over the limit today.
+3. Number the proposed K entry.
