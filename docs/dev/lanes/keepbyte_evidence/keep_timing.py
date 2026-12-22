@@ -17,10 +17,12 @@ from keepverdict import verdict
 PIN = "98e1a5253"
 FILES = {"english": (56203, "fa4a4750e6e8857c"), "csource": (1045268, "334b032c754f4f1a"), "apache": (1000000, "43cfdc461a4ccecd"), "synthlog": (999960, "a91f736b7e118a4c"),
          "json": (1048576, "316ba42d5b2b9096"), "keyvalue": (1048576, "014ac184ad45959e"), "randprint": (262144, "5091150c35849018")}   # cells3.txt
-CRAFT = {"c-keyon": (b"key=on ", 1 << 20), "c-keyab16k": (b"key=ab ", 1 << 14), "c-foo12": (b"foo12,", 1 << 20), "c-foo12sp": (b"foo12," + b"mnopr uvw 3\n" * 4, 1 << 20)}
+CRAFT = {"c-keyon": (b"key=on ", 1 << 20), "c-keyab16k": (b"key=ab ", 1 << 14), "c-foo12": (b"foo12,", 1 << 20), "c-foo12sp": (b"foo12," + b"mnopr uvw 3\n" * 4, 1 << 20),
+         "c-late4k": (b" " * 4096 + b"\na", 1 << 20)}   # r293 C7: 4 KiB without the needed byte, then one match
 KEY = r"(?<=key=)[a-z ]*,"
 NAMED = [("cure", KEY, "c-keyon"), ("cure", KEY, "keyvalue"), ("cure", r"(?<=key=)[a-z]+[^#]*d(?:$|^)", "c-keyab16k"), ("real", r"q=[^&]*&", "english"), ("real", KEY, "english"),
-         ("real", r"foo\d*,", "english"), ("real", r"(?<=ab|b)\d*e", "csource"), ("real", r"(?<=ab|b)a", "json"), ("dense", r"foo\d*,", "c-foo12"), ("dense", r"foo\d*,", "c-foo12sp")]
+         ("real", r"foo\d*,", "english"), ("real", r"(?<=ab|b)\d*e", "csource"), ("real", r"(?<=ab|b)a", "json"), ("dense", r"foo\d*,", "c-foo12"), ("dense", r"foo\d*,", "c-foo12sp"),
+         ("real", r"(?m)^a", "c-late4k")]   # named by main at r293, before any timing: the known worst shape; above x1.65 the owner decides (D221)
 DRV = r"""
 #include <stdio.h>
 #include <stdlib.h>
