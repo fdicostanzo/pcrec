@@ -1,0 +1,113 @@
+drill: 13 outcomes, 8 verdicts, 0 wrong
+| SPAN byte | `(?<=status=)failed` | english | 1.52 | 0.06 | rarer | 0.17 |
+| SPAN byte | `(?<=status=)failed` | apache | 0.64 | 0.26 | rarer | 0.49 |
+| SPAN byte | `(?<=status=)failed` | keyvalue | 0.70 | 8.75 | new-dense | 3.41 |
+| SPAN byte | `(?<=status=)failed` | keyvalue/L | 0.70 | 8.75 | new-dense | 1.94 |
+| SPAN byte | `(?<=status=)failed` | c-status | 0.00 | 12.50 | new-dense | 50.69 |
+| SPAN byte | `(?<=user=)\w+` | english | 2.19 | 0.06 | rarer | 0.07 |
+| SPAN byte | `(?<=user=)\w+` | keyvalue | 3.22 | 8.75 | new-dense | 1.12 |
+| SPAN byte | `(?<=key=)[a-z]+` | csource | 0.46 | 0.49 | commoner | 0.62 |
+| SPAN byte | `(?<=key=)[a-z]+` | keyvalue | 0.36 | 8.75 | new-dense | 7.58 |
+| SPAN byte | `(?<=item )done` | english | 2.73 | 1.93 | rarer | 0.80 |
+| SPAN byte | `(?<=item )done` | apache | 0.75 | 1.62 | commoner | 1.77 |
+| SPAN byte | `(?<=ab)(?i:cdef)` | english | 1.61 | 0.95 | rarer | 0.45 |
+| SPAN byte | `(?<=ab)(?i:cdef)` | keyvalue | 0.70 | 1.55 | commoner | 1.15 |
+| SPAN byte | `(?<=ab)(?i:cdef)` | c-sentence | 0.00 | 1.43 | commoner | 4.09 |
+| SPAN byte | `(?<=ab)c` | english | 3.35 | 0.95 | rarer | 0.43 |
+| SPAN byte | `(?<=ab)c` | english/L | 3.35 | 0.95 | rarer | 0.81 |
+| SPAN byte | `(?<=ab)c` | randprint | 1.05 | 1.05 | commoner | 1.06 |
+| SPAN byte | `(?<=\xc3\xa9a)bc` | random | 0.37 | 0.40 | commoner | 1.08 |
+| SPAN byte | `(?<=abc)\d` | english | 5.53 | 0.95 | rarer | 0.16 |
+| SPAN byte | `(?<=abc)\d` | csource | 4.20 | 0.88 | rarer | 0.19 |
+| SPAN byte | `((?<=qz)e)\1` | english | 8.67 | 0.11 | old-dense | 0.02 |
+| SPAN byte | `((?<=qz)e)\1` | c-e | 50.00 | 0.00 | old-dense | 0.00 |
+| SPAN byte | `((?<=qz)e)\1` | c-q | 0.00 | 0.00 | rarer | 1.00 |
+| SPAN byte | `((?<=qz)e)\1` | c-z | 0.00 | 50.00 | new-dense | 197.38 |
+| SPAN byte | `(?<=Content-Length: )\d` | csource | 0.60 | 0.60 | same | 0.73 |
+| SPAN byte | `(?<=Content-Length: )\d` | c-nearmiss | 5.88 | 5.88 | same | 1.14 |
+=> SPAN byte: population 255 cells, geomean 0.40, loses 25; named cells and population: OWNER dense-in-new-byte; answers equal True
+| SPAN uflat | `(?<=status=)failed` | keyvalue | 0.70 | 8.75 | new-dense | 3.38 |
+| SPAN uflat | `(?<=status=)failed` | cv-de | 1.21 | 0.00 | rarer | 0.14 |
+| SPAN uflat | `(?<=é)e` | cv-fr | 2.44 | 1.48 | rarer | 0.47 |
+| SPAN uflat | `(?<=é)e` | cv-ja | 0.00 | 0.44 | commoner | 3.64 |
+| SPAN uflat | `(?<=é)e` | c-e-acute | 33.33 | 33.33 | rarer | 0.51 |
+| SPAN uflat | `(?<=item )done` | english | 2.73 | 1.93 | rarer | 0.76 |
+| SPAN uflat | `(?<=item )done` | apache | 0.75 | 1.62 | commoner | 1.71 |
+| SPAN uflat | `((?<=qz)e)\1` | c-e | 50.00 | 0.00 | old-dense | 0.00 |
+| SPAN uflat | `((?<=qz)e)\1` | c-z | 0.00 | 50.00 | new-dense | 197.35 |
+| SPAN uflat | `(?<=ab)c` | randprint | 1.05 | 1.05 | commoner | 1.06 |
+=> SPAN uflat: population 343 cells, geomean 0.48, loses 61; named cells and population: OWNER dense-in-new-byte; answers equal True
+| TABLE (a) | `(?<=é)e` | cv-fr | 11.31 | 2.44 | rarer | 0.50 |
+| TABLE (a) | `(?<=é)e` | cv-de | 12.50 | 1.27 | rarer | 0.23 |
+| TABLE (a) | `(?<=é)e` | cv-ja | 0.00 | 0.00 | rarer | 1.00 |
+| TABLE (a) | `(?<=é)e` | c-e | 50.00 | 0.00 | old-dense | 0.01 |
+| TABLE (a) | `(?<=é)e` | c-e-acute | 0.00 | 33.33 | new-dense | 277.19 |
+| TABLE (a) | `café` | cv-fr | 1.48 | 0.67 | rarer | 0.59 |
+| TABLE (a) | `café` | english | 0.00 | 1.52 | commoner | 8.41 |
+| TABLE (a) | `Straße` | cv-de | 12.50 | 0.46 | old-dense | 0.07 |
+| TABLE (a) | `porzuć` | cv-pl | 0.47 | 4.49 | commoner | 5.26 |
+| TABLE (a) | `Москва` | cv-ru | 3.39 | 4.60 | commoner | 1.36 |
+| TABLE (a) | `(?i)москва` | cv-ru | 31.86 | 1.24 | old-dense | 0.09 |
+| TABLE (a) | `(?i)москва` | cv-ja | 0.00 | 1.41 | commoner | 13.88 |
+| TABLE (a) | `ילדים` | cv-he | 1.07 | 3.77 | commoner | 2.63 |
+| TABLE (a) | `ตลาด` | cv-th | 0.79 | 27.35 | new-dense | 19.78 |
+| TABLE (a) | `日本語` | cv-ja | 0.15 | 0.57 | commoner | 2.09 |
+| TABLE (a) | `テレビ` | cv-ja | 0.95 | 1.66 | commoner | 1.35 |
+| TABLE (a) | `🎉` | emoji | 0.03 | 0.03 | same | 1.00 |
+| TABLE (a) | `x86_64` | english | 0.02 | 0.51 | commoner | 3.38 |
+| TABLE (a) | `x86_64` | keyvalue | 2.00 | 0.00 | rarer | 0.10 |
+| TABLE (a) | `second` | english | 2.73 | 3.35 | commoner | 1.21 |
+| TABLE (a) | `error` | keyvalue | 3.72 | 3.72 | same | 1.00 |
+| TABLE (a) | `error` | randprint | 1.06 | 1.06 | same | 1.00 |
+| TABLE (a) | `foo[a-z]+bar` | english | 4.27 | 2.47 | rarer | 0.33 |
+| TABLE (a) | `foo[a-z]+bar` | english/L | 4.27 | 2.47 | rarer | 0.69 |
+=> TABLE (a): population 1280 cells, geomean 0.88, loses 445; named cells and population: OWNER dense-in-new-byte; answers equal True
+| TABLE (b) | `(?<=é)e` | cv-fr | 11.31 | 2.44 | rarer | 0.50 |
+| TABLE (b) | `(?<=é)e` | cv-de | 12.50 | 1.27 | rarer | 0.23 |
+| TABLE (b) | `(?<=é)e` | cv-ja | 0.00 | 0.00 | rarer | 1.00 |
+| TABLE (b) | `(?<=é)e` | c-e | 50.00 | 0.00 | old-dense | 0.01 |
+| TABLE (b) | `(?<=é)e` | c-e-acute | 0.00 | 33.33 | new-dense | 277.19 |
+| TABLE (b) | `café` | cv-fr | 1.48 | 0.67 | rarer | 0.59 |
+| TABLE (b) | `café` | english | 0.00 | 1.52 | commoner | 8.41 |
+| TABLE (b) | `Straße` | cv-de | 12.50 | 0.46 | old-dense | 0.07 |
+| TABLE (b) | `porzuć` | cv-pl | 0.47 | 4.49 | commoner | 5.26 |
+| TABLE (b) | `Москва` | cv-ru | 3.39 | 3.39 | same | 1.00 |
+| TABLE (b) | `(?i)москва` | cv-ru | 31.86 | 31.86 | same | 1.00 |
+| TABLE (b) | `(?i)москва` | cv-ja | 0.00 | 0.00 | same | 1.00 |
+| TABLE (b) | `ילדים` | cv-he | 1.07 | 1.07 | same | 1.00 |
+| TABLE (b) | `ตลาด` | cv-th | 0.79 | 0.79 | same | 1.00 |
+| TABLE (b) | `日本語` | cv-ja | 0.15 | 0.15 | same | 1.00 |
+| TABLE (b) | `テレビ` | cv-ja | 0.95 | 0.95 | same | 1.00 |
+| TABLE (b) | `🎉` | emoji | 0.03 | 0.03 | same | 1.00 |
+| TABLE (b) | `x86_64` | english | 0.02 | 0.51 | commoner | 3.38 |
+| TABLE (b) | `x86_64` | keyvalue | 2.00 | 0.00 | rarer | 0.10 |
+| TABLE (b) | `second` | english | 2.73 | 3.35 | commoner | 1.21 |
+| TABLE (b) | `error` | keyvalue | 3.72 | 3.72 | same | 1.00 |
+| TABLE (b) | `error` | randprint | 1.06 | 1.06 | same | 1.00 |
+| TABLE (b) | `foo[a-z]+bar` | english | 4.27 | 2.47 | rarer | 0.33 |
+| TABLE (b) | `foo[a-z]+bar` | english/L | 4.27 | 2.47 | rarer | 0.69 |
+=> TABLE (b): population 1280 cells, geomean 0.74, loses 27; named cells and population: OWNER dense-in-new-byte; answers equal True
+FILE english 56203 fa4a4750e6e8857c
+FILE csource 1048576 98723138ccc6bb3c
+FILE apache 1000000 43cfdc461a4ccecd
+FILE synthlog 999960 a91f736b7e118a4c
+FILE keyvalue 1048576 014ac184ad45959e
+FILE random 262144 e9de5018003be9b6
+FILE randprint 262144 5091150c35849018
+FILE cv-fr 262144 0c27ecbfb911ec03
+FILE cv-de 262144 f1d55ae171d85ac0
+FILE cv-pl 262144 cc078a29cc49dd6b
+FILE cv-ru 262144 b061c1e5dbb5e4d6
+FILE cv-he 50626 125c8c7ee4de121a
+FILE cv-ar 262143 cce93d0319db101c
+FILE cv-th 262143 5a04a12b4ffbd103
+FILE cv-ja 262142 979c88508377cbc7
+FILE cv-ko 244318 44bde2a2c1254340
+FILE emoji 66536 7c2e8e72bd75604e
+FILE c-sentence 1048530 0e63c5b6190f5fa3
+FILE c-q 1048576 aca0a966fa90c07e
+FILE c-z 1048576 339d0c8d4d6ce42a
+FILE c-e 1048576 1c67f237ec389208
+FILE c-e-acute 1048575 2aa08ff2f4a43de4
+FILE c-nearmiss 1048560 c3b1df7cc8123dac
+FILE c-status 1048576 3f3ee91666326914

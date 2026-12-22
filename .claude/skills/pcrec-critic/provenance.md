@@ -305,3 +305,6 @@ old text is `git show d376f300c:.claude/skills/pcrec-critic/SKILL.md`; the map f
 - BR-27: kit r212; r80 process; a colon: lanecheck reads `report:`, r81 k159fix; r3 vlb4: lanecheck passed an empty template; without `--dir` its pass record lands in the repo root, 2026-11-03 sp1a
 - SIM-46: r275 F1: "0 growing" held over every corpus mover, while a hand-made text took a linear VM search from 0.06 M to 637 M instructions
 - SD-26: r275 F6: two of five measured text classes were missing from the design's cost table, one of them with a median x128 loss
+- SD-27: r280: the row found the one blocker and two wrong counts; the flag hid them
+- READY-10: r280: KEEP's timing table went unread by every lens
+- SC-53: r281: a paused source sweep reported one false mover

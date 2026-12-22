@@ -1,0 +1,43 @@
+diff -ru -x '*.inc' -x default.rxt N/src/core/findings.c TBa/src/core/findings.c
+--- N/src/core/findings.c	2026-12-21 20:24:04.000000000 -0500
++++ TBa/src/core/findings.c	2026-12-21 20:44:39.350925818 -0500
+@@ -301,6 +301,9 @@
+         chain = &one;
+     }
+     fb = pcrec_find_chain_answer(chain, "byte-rate", enc, &link, &sv);
++    if (fb && getenv("PROTO_NODEF") && 
++        (chain->links[link].stop == PCREC_FIND_STOP_DEFAULT ||
++         (chain->links[link].stop == PCREC_FIND_STOP_STORE && !strcmp(chain->links[link].bundle, "default")))) fb = NULL;
+     if (!fb) return fr->byte_rate_status = PCREC_FIND_ST_NONE;
+     fr->byte_rate_block = fb;
+     fr->byte_rate_via = sv->via;
+diff -ru -x '*.inc' -x default.rxt N/src/parse/rxt_find.c TBa/src/parse/rxt_find.c
+--- N/src/parse/rxt_find.c	2026-12-21 20:24:04.000000000 -0500
++++ TBa/src/parse/rxt_find.c	2026-12-21 20:44:39.351091821 -0500
+@@ -294,8 +294,13 @@
+ {
+     const PcrecFindQuery *q;
+     for (size_t i = 0; (q = pcrec_find_query(i)); i++)
+-        if (pcrec_find_chain_answer(chain, q->tag, enc, NULL, NULL))
++    {
++        size_t l = 0;
++        if (pcrec_find_chain_answer(chain, q->tag, enc, &l, NULL) &&
++            !(chain->links[l].stop == PCREC_FIND_STOP_DEFAULT ||
++              (chain->links[l].stop == PCREC_FIND_STOP_STORE && !strcmp(chain->links[l].bundle, "default"))))
+             return true;
++    }
+     return false;
+ }
+ 
+diff -ru -x '*.inc' -x default.rxt N/src/parse/rxt_schema.def TBa/src/parse/rxt_schema.def
+--- N/src/parse/rxt_schema.def	2026-12-21 20:24:04.000000000 -0500
++++ TBa/src/parse/rxt_schema.def	2026-12-21 20:44:30.752141851 -0500
+@@ -325,7 +325,7 @@
+ 
+ PCREC_RXT_SCHEMA(BUNDLE, "include",     TOKEN, 0, NONE,  AT_MOST_ONE, "", FORMAT, PCREC, 23)
+ PCREC_RXT_SCHEMA(BUNDLE, "description", PROSE, 0, PROSE, AT_MOST_ONE, "", FORMAT, PCREC, 23)
+-PCREC_RXT_SCHEMA(BUNDLE, "freq",        NONE,  0, DATA,  AT_MOST_ONE, "", FORMAT, PCREC, 23)
++PCREC_RXT_SCHEMA(BUNDLE, "freq",        NONE,  0, DATA,  REPEAT, "", FORMAT, PCREC, 23)
+ PCREC_RXT_SCHEMA(BUNDLE, "cpfreq",      NONE,  0, DATA,  AT_MOST_ONE, "", FORMAT, PCREC, 23)
+ 
+ /* ---- DATA scope — a kind block's body (§2.10; findings design §2.3-§2.4)

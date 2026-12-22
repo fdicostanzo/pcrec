@@ -1,0 +1,34 @@
+Tue Dec 22 01:44:39 AM EST 2026
+THE CURE'S CRITERION, written before any count of any form (lane looklocdes4).
+
+Premise test (done before this file, no cost counted): NOT one line of code.
+  main  (?<=key=)[a-z ]*,           P2, the density line   (rate[proof] <= rate[lead])
+  PAIR  (?i:t)e +y                  P2, the identity line  (proof byte == run's scan byte), although the set's pick is rarer
+  main  K199; SPAN (?<=id=)[a-z ]*, P3/P4: a tested run leaves every member untested unless the pick is STRICTLY rarer than the run's scan
+What is common: a necessary byte's absence test is dropped by comparing two rates, not because another test implies it.
+
+FORMS (all in the kit: presence.c picks, finder.c rows; pcrec states nothing new)
+  T  today (with PAIR and SPAN on where the arm says so; SPAN without its kept test)
+  A  the brief's words: P2 does not dominate while the set's pick is strictly rarer than the scan's byte, or on the attempt scan
+  C  cover: the set's pick is tested unless the run's compared bytes or the scan's own byte imply it
+  M  cover, over the rarest member that nothing implies (not only the set's pick)
+FALLBACK  the round's fix (pcrec states one member REQUIRED for rows 6 and 9), and K199's own shape (REQUIRED on the attempt scan).
+
+A form HOLDS when ALL are true. Smallest form that holds wins (A before C before M).
+ 1 answers: 0 differences from libpcre2 on every moved pattern sampled, every start offset.
+ 2 growth: no cell on any kind of scan grows newly; K199's own text is linear (x2.2 a doubling).
+ 3 cure: each of the four patterns, on its crafted text, within x1.1 of the test-kept build; K199 included.
+ 4 price, moved corpus patterns, find-all on the real files, against T:
+     a  geometric mean over cells at most x1.02 on every file, and at most x1.00 over all;
+     b  cells slower than x1.05 at most 5% of cells, none worse than x1.5.
+ 5 price, dense matches (a match every few bytes, the needed byte always near): geometric mean at most x1.10, none worse than x1.5.
+ 6 with it on, SPAN needs no kept test: SPAN's own witnesses (id=, key=, ref=[;#]up) read as with the round's fix.
+A form that fails only on 4 or 5 is reported with its price and is not proposed as the unit.
+A slower cell under x0.05 instructions a byte in absolute terms counts as even (perf's own floor).
+Tue Dec 22 01:58:48 AM EST 2026
+AMENDMENT, after C and B were counted (what was seen is stated so the reader can weigh it):
+  C failed 4 (21% of corpus cells slower, x9.1): the kept test carried unit 4's context and walked every hit.
+  B = C with a bare test. Passes 1-4 and 6. FAILS 5 by the letter: dense matches x1.107 and x1.128 on the mean (bar x1.10), worst x1.25 (bar x1.5).
+  Cause read in the C: B re-emits the whole pre-check, so the run the scan already proves is searched twice, and hands a start over.
+  G (gate only) = where today's rule drops the pre-check, keep ONLY the bare test of the byte nothing implies: the run stays proven, no handoff.
+  G is judged by the SAME bars, unchanged; 5 on a FRESH draw of patterns (gen2: other heads, middles, tails), written before G is counted.

@@ -1,0 +1,151 @@
+日本語|日本国                bench a/none 1.14  counts a/none 1.12  (texts agreeing 7/7)  b/none 1.00
+日本|日曜|日付               bench a/none 1.01  counts a/none 1.02  (texts agreeing 6/7)  b/none 1.00
+\bcat\b                bench a/none 0.64  counts a/none 0.66  (texts agreeing 7/7)  b/none 0.66
+\bМосква\b             bench a/none 1.50  counts a/none 1.45  (texts agreeing 7/7)  b/none 1.00
+(?m)^日                 bench a/none 0.99  counts a/none 1.00  (texts agreeing 7/7)  b/none 1.00
+(?<=é)x                bench a/none 0.36  counts a/none 1.00 DISAGREES (texts agreeing 2/7)  b/none 1.00
+(?<!日)本                bench a/none 1.22  counts a/none 1.19  (texts agreeing 7/7)  b/none 1.00
+(?i)abc                bench a/none 0.60  counts a/none 0.66  (texts agreeing 7/7)  b/none 0.66
+(?i)москва             bench a/none 0.60  counts a/none 0.84  (texts agreeing 7/7)  b/none 1.00
+(?i)straße             bench a/none 0.94  counts a/none 0.96 DISAGREES (texts agreeing 7/7)  b/none 0.96
+日                      bench a/none 1.00  counts a/none 1.00  (texts agreeing 7/7)  b/none 1.00
+Москва                 bench a/none 1.46  counts a/none 1.44  (texts agreeing 7/7)  b/none 1.00
+user@例え.jp             bench a/none 0.47  counts a/none 0.48  (texts agreeing 7/7)  b/none 0.48
+日本語                    bench a/none 1.71  counts a/none 1.64  (texts agreeing 7/7)  b/none 1.00
+café                   bench a/none 0.75  counts a/none 0.79  (texts agreeing 7/7)  b/none 0.79
+@é                     bench a/none 0.20  counts a/none 0.23  (texts agreeing 7/7)  b/none 0.23
+Straße                 bench a/none 0.12  counts a/none 0.16  (texts agreeing 7/7)  b/none 0.16
+😀{2,4}                 bench a/none 1.00  counts a/none 1.00  (texts agreeing 7/7)  b/none 1.00
+(?:日本){2,}             bench a/none 1.22  counts a/none 1.19  (texts agreeing 7/7)  b/none 1.00
+step 0: 17 of 19 distinct patterns agree
+bench     a cells 133 byte moves 133 | loses 25 (+13 small) even 59 gains 35 (+1 small) | median 1.00 geomean 0.83 worst x19.26 best x0.05 
+            worst: (?i)москва [64k-cjk] x19.26 D0:0.00%->9A:0.61%,BA:1.44%; café [64k-asc] x7.78 A9:0.00%->66:1.34%; (?i)москва [64k-lat] x3.45 D0:0.00%->9A:0.00%,BA:0.13%; 日本語 [64k-cjk] x2.98 9E:0.31%->9C:1.68%; 日本語 [64k] x2.27 9E:0.06%->9C:0.38%; (?i)москва [64k-asc] x2.19 D0:0.00%->9A:0.00%,BA:0.00%; 日本語 [1m] x2.18 9E:0.06%->9C:0.38%; 日本語 [256k] x2.14 9E:0.06%->9C:0.36%
+bench     b cells 133 byte moves  56 | loses  7 (+1 small) even 93 gains 31 (+1 small) | median 1.00 geomean 0.76 worst x7.78 best x0.05 
+            worst: café [64k-asc] x7.78 A9:0.00%->66:1.34%; (?i)abc [64k-cjk] x1.48 43:0.00%,63:0.00%->42:0.11%,62:0.00%; (?i)straße [64k-lat] x1.44 41:0.09%,61:4.42%->52:0.03%,72:7.09%; Straße [64k-cjk] x1.35 65:0.11%->53:0.21%; (?i)straße [256k] x1.17 41:0.05%,61:2.66%->52:0.03%,72:3.29%; (?i)straße [1m] x1.16 41:0.04%,61:2.68%->52:0.03%,72:3.30%; (?i)straße [64k] x1.16 41:0.05%,61:2.64%->52:0.03%,72:3.26%; (?i)straße [64k-asc] x1.11 41:0.10%,61:6.26%->52:0.08%,72:7.19%
+bench     c cells 133 byte moves  63 | loses 10 (+1 small) even 83 gains 37 (+2 small) | median 1.00 geomean 0.74 worst x7.78 best x0.05 
+            worst: café [64k-asc] x7.78 A9:0.00%->66:1.34%; (?i)москва [64k-cjk] x6.25 D0:0.00%->92:0.08%,B2:0.38%; (?i)москва [64k-asc] x2.19 D0:0.00%->92:0.00%,B2:0.00%; (?i)москва [64k-lat] x2.19 D0:0.00%->92:0.00%,B2:0.00%; (?i)abc [64k-cjk] x1.48 43:0.00%,63:0.00%->42:0.11%,62:0.00%; (?i)straße [64k-lat] x1.44 41:0.09%,61:4.42%->52:0.03%,72:7.09%; Straße [64k-cjk] x1.35 65:0.11%->53:0.21%; (?i)straße [256k] x1.17 41:0.05%,61:2.66%->52:0.03%,72:3.29%
+            between a and b: b
+v15       a cells  15 byte moves  13 | loses  8 (+2 small) even  3 gains  2 (+0 small) | median 1.22 geomean 2.00 worst x16.16 best x0.49 
+            worst: ตลาด [th] x16.16 94:0.95%->B8:25.17%; น้ำ [th] x11.83 B3:0.24%->B9:7.08%; テレビ [ja] x7.08 93:0.57%->83:7.75%; โรงเรียน [th] x4.06 99:1.34%->B9:7.08%
+v15       b cells  15 byte moves   0 | loses  0 (+0 small) even 15 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+v15       c cells  15 byte moves   0 | loses  0 (+0 small) even 15 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+            between a and b: b
+th        a cells  20 byte moves  20 | loses 18 (+0 small) even  0 gains  2 (+0 small) | median 4.72 geomean 4.80 worst x20.21 best x0.42 HARMS
+            worst: เศษ [th] x20.21 A9:0.06%->B9:7.08%; หาบ [th] x19.96 9A:0.66%->B8:25.17%; บัญชี [th] x18.91 B5:0.74%->B8:25.17%; จำลอง [th] x13.08 87:1.29%->B8:25.17%
+th        b cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+th        c cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+            between a and b: b
+he        a cells  20 byte moves  18 | loses 18 (+0 small) even  2 gains  0 (+0 small) | median 2.10 geomean 2.07 worst x5.42 best x1.00 HARMS
+            worst: פשוט [he] x5.42 98:0.40%->95:4.09%; לייקרידג [he] x4.71 92:0.57%->99:4.42%; מהחלון [he] x4.61 9F:0.50%->95:4.09%; מיוחד [he] x3.32 93:0.93%->99:4.42%
+he        b cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+he        c cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+            between a and b: b
+ru        a cells  20 byte moves  18 | loses 12 (+0 small) even  2 gains  5 (+1 small) | median 1.31 geomean 1.46 worst x5.71 best x0.56 HARMS
+            worst: мог [ru] x5.71 B3:0.34%->BE:4.34%; Сбой [ru] x3.91 B9:0.69%->BE:4.34%; работы [ru] x3.50 8B:0.82%->BE:4.34%; функцию [ru] x3.06 8E:0.25%->BA:1.47%
+ru        b cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+ru        c cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+            between a and b: b
+el        a cells  20 byte moves  18 | loses  7 (+2 small) even  3 gains  8 (+0 small) | median 1.00 geomean 0.94 worst x4.73 best x0.14 HARMS
+            worst: κουμπιού [el] x4.73 8D:0.39%->BF:3.36%; προτροπή [el] x2.79 AE:0.86%->BF:3.36%; ποιες [el] x2.46 82:1.06%->BF:3.36%; οριστεί [el] x2.20 AF:1.15%->BF:3.36%
+el        b cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+el        c cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+            between a and b: mixed
+ar        a cells  20 byte moves  18 | loses  5 (+1 small) even  2 gains 10 (+2 small) | median 0.84 geomean 0.68 worst x2.21 best x0.09 
+            worst: متاح [ar] x2.21 AD:0.98%->85:3.05%; يبدأ [ar] x1.95 A3:0.88%->8A:2.33%; الأبوية [ar] x1.71 A9:1.14%->8A:2.33%; بين [ar] x1.38 86:1.56%->8A:2.33%
+ar        b cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+ar        c cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+            between a and b: mixed
+hi        a cells  20 byte moves  17 | loses 11 (+1 small) even  4 gains  3 (+1 small) | median 1.29 geomean 1.17 worst x2.60 best x0.29 HARMS
+            worst: बनाएँ [hi] x2.60 81:0.55%->BE:2.14%; चाहिएँ [hi] x1.93 81:0.55%->BF:1.37%; बिंदु [hi] x1.89 81:0.55%->BF:1.37%; स्टायकॉस [hi] x1.56 B8:1.19%->BE:2.14%
+hi        b cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+hi        c cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+            between a and b: b
+ja        a cells  20 byte moves  16 | loses  2 (+0 small) even  6 gains  8 (+4 small) | median 0.91 geomean 0.73 worst x1.92 best x0.13 
+            worst: フルネーム [ja] x1.92 A0:0.51%->BC:1.36%; エラーレポート [ja] x1.23 88:1.01%->BC:1.36%
+ja        b cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+ja        c cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+            between a and b: mixed
+ko        a cells  20 byte moves  17 | loses  2 (+0 small) even  3 gains 15 (+0 small) | median 0.42 geomean 0.53 worst x1.31 best x0.26 
+            worst: 들어있지 [ko] x1.31 80:1.49%->B4:2.09%; 실행하십시오 [ko] x1.11 A4:2.27%->95:2.51%
+ko        b cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+ko        c cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+            between a and b: mixed
+emoji     a cells  20 byte moves   7 | loses  4 (+3 small) even 13 gains  0 (+0 small) | median 1.00 geomean 1.52 worst x7.91 best x1.00 
+            worst: 🫨 [emoji] x7.91 A8:0.03%->9F:1.90%; 📬 [emoji] x7.71 AC:0.03%->9F:1.90%; 🫓 [emoji] x4.77 93:0.14%->9F:1.90%; 🪓 [emoji] x4.77 93:0.14%->9F:1.90%
+emoji     b cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+emoji     c cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+            between a and b: b
+ruci      a cells  20 byte moves   5 | loses  1 (+0 small) even 14 gains  5 (+0 small) | median 1.00 geomean 0.61 worst x1.05 best x0.04 
+            worst: (?i)удаления [ru] x1.05 D0:30.76%->D0:30.76%
+ruci      b cells  20 byte moves   0 | loses  0 (+0 small) even 20 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            worst: 
+ruci      c cells  20 byte moves  20 | loses  0 (+0 small) even  0 gains 20 (+0 small) | median 0.18 geomean 0.20 worst x0.93 best x0.02 
+            worst: 
+            between a and b: mixed
+elci      a cells  20 byte moves   1 | loses  2 (+0 small) even 16 gains  2 (+0 small) | median 1.00 geomean 0.87 worst x1.86 best x0.04 
+            worst: (?i)Εξέταση [el] x1.86 CE:29.02%,CE:29.02%->CE:29.02%,CE:29.02%; (?i)Υπήρξαν [el] x1.22 CE:29.02%,CE:29.02%->CE:29.02%,CE:29.02%
+elci      b cells  20 byte moves   1 | loses  0 (+0 small) even 19 gains  1 (+0 small) | median 1.00 geomean 0.86 worst x1.00 best x0.04 
+            worst: 
+elci      c cells  20 byte moves  18 | loses  2 (+0 small) even  4 gains 14 (+0 small) | median 0.25 geomean 0.34 worst x1.81 best x0.04 
+            worst: (?i)Εξέταση [el] x1.81 CE:29.02%,CE:29.02%->CE:29.02%,97:0.06%,B7:1.69%; (?i)ψάξετε [el] x1.59 CE:29.02%,CE:29.02%->CE:29.02%,95:0.17%,B5:3.47%
+            between a and b: b
+corpus cells under 0.01 instructions a byte in every arm, left out: 9 one arm above: 0
+asc words a cells  60 byte moves  48 | loses  3 (+0 small) even 12 gains 41 (+4 small) | median 0.49 geomean 0.42 worst x1.95 best x0.05 
+            worst: second [apache] x1.95 64:0.77%->63:1.86%; second [csource] x1.34 64:2.11%->63:3.00%; second [english] x1.21 64:2.75%->63:3.38%
+asc words b cells  60 byte moves  48 | loses  3 (+0 small) even 12 gains 41 (+4 small) | median 0.49 geomean 0.42 worst x1.95 best x0.05 
+            worst: second [apache] x1.95 64:0.77%->63:1.86%; second [csource] x1.34 64:2.11%->63:3.00%; second [english] x1.21 64:2.75%->63:3.38%
+asc words c cells  60 byte moves  48 | loses  3 (+0 small) even 12 gains 41 (+4 small) | median 0.49 geomean 0.42 worst x1.95 best x0.05 
+            worst: second [apache] x1.95 64:0.77%->63:1.86%; second [csource] x1.34 64:2.11%->63:3.00%; second [english] x1.21 64:2.75%->63:3.38%
+            between a and b: same
+asc corpus a cells 111 byte moves 111 | loses 14 (+3 small) even 12 gains 78 (+4 small) | median 0.47 geomean 0.48 worst x7.08 best x0.08 
+            worst: (?<=(?:a{1,300}){0}x|b{1,2})y [apache] x7.08 79:0.70%,79:0.70%->79:0.70%; (?<=(?:a{1,300}){0}x|b{1,2})y [csource] x5.88 79:0.66%,79:0.66%->79:0.66%; (?<=(?:a{1,300}){0}x|b{1,2})y [english] x4.86 79:0.99%,79:0.99%->79:0.99%; -+(?:(?=a)|)A [english] x2.97 41:0.23%,2D:1.31%->2D:1.31%,2D:1.31%
+asc corpus b cells 111 byte moves 108 | loses 14 (+3 small) even 12 gains 78 (+4 small) | median 0.47 geomean 0.48 worst x7.08 best x0.08 
+            worst: (?<=(?:a{1,300}){0}x|b{1,2})y [apache] x7.08 79:0.70%,79:0.70%->79:0.70%; (?<=(?:a{1,300}){0}x|b{1,2})y [csource] x5.88 79:0.66%,79:0.66%->79:0.66%; (?<=(?:a{1,300}){0}x|b{1,2})y [english] x4.86 79:0.99%,79:0.99%->79:0.99%; -+(?:(?=a)|)A [english] x2.97 41:0.23%,2D:1.31%->2D:1.31%,2D:1.31%
+asc corpus c cells 111 byte moves 108 | loses 14 (+3 small) even 12 gains 78 (+4 small) | median 0.47 geomean 0.48 worst x7.08 best x0.08 
+            worst: (?<=(?:a{1,300}){0}x|b{1,2})y [apache] x7.08 79:0.70%,79:0.70%->79:0.70%; (?<=(?:a{1,300}){0}x|b{1,2})y [csource] x5.88 79:0.66%,79:0.66%->79:0.66%; (?<=(?:a{1,300}){0}x|b{1,2})y [english] x4.86 79:0.99%,79:0.99%->79:0.99%; -+(?:(?=a)|)A [english] x2.97 41:0.23%,2D:1.31%->2D:1.31%,2D:1.31%
+            between a and b: same
+english   a cells  57 byte moves  53 | loses  6 (+1 small) even  8 gains 39 (+3 small) | median 0.40 geomean 0.39 worst x4.86 best x0.05 
+            worst: (?<=(?:a{1,300}){0}x|b{1,2})y [english] x4.86 79:0.99%,79:0.99%->79:0.99%; -+(?:(?=a)|)A [english] x2.97 41:0.23%,2D:1.31%->2D:1.31%,2D:1.31%; second [english] x1.21 64:2.75%->63:3.38%
+english   b cells  57 byte moves  52 | loses  6 (+1 small) even  8 gains 39 (+3 small) | median 0.40 geomean 0.39 worst x4.86 best x0.05 
+            worst: (?<=(?:a{1,300}){0}x|b{1,2})y [english] x4.86 79:0.99%,79:0.99%->79:0.99%; -+(?:(?=a)|)A [english] x2.97 41:0.23%,2D:1.31%->2D:1.31%,2D:1.31%; second [english] x1.21 64:2.75%->63:3.38%
+english   c cells  57 byte moves  52 | loses  6 (+1 small) even  8 gains 39 (+3 small) | median 0.40 geomean 0.39 worst x4.86 best x0.05 
+            worst: (?<=(?:a{1,300}){0}x|b{1,2})y [english] x4.86 79:0.99%,79:0.99%->79:0.99%; -+(?:(?=a)|)A [english] x2.97 41:0.23%,2D:1.31%->2D:1.31%,2D:1.31%; second [english] x1.21 64:2.75%->63:3.38%
+            between a and b: same
+apache    a cells  57 byte moves  53 | loses  6 (+1 small) even  8 gains 38 (+4 small) | median 0.61 geomean 0.58 worst x7.08 best x0.11 
+            worst: (?<=(?:a{1,300}){0}x|b{1,2})y [apache] x7.08 79:0.70%,79:0.70%->79:0.70%; second [apache] x1.95 64:0.77%->63:1.86%; [-a]{3}-b [apache] x1.61 62:0.91%->2D:1.89%
+apache    b cells  57 byte moves  52 | loses  6 (+1 small) even  8 gains 38 (+4 small) | median 0.61 geomean 0.58 worst x7.08 best x0.11 
+            worst: (?<=(?:a{1,300}){0}x|b{1,2})y [apache] x7.08 79:0.70%,79:0.70%->79:0.70%; second [apache] x1.95 64:0.77%->63:1.86%; [-a]{3}-b [apache] x1.61 62:0.91%->2D:1.89%
+apache    c cells  57 byte moves  52 | loses  6 (+1 small) even  8 gains 38 (+4 small) | median 0.61 geomean 0.58 worst x7.08 best x0.11 
+            worst: (?<=(?:a{1,300}){0}x|b{1,2})y [apache] x7.08 79:0.70%,79:0.70%->79:0.70%; second [apache] x1.95 64:0.77%->63:1.86%; [-a]{3}-b [apache] x1.61 62:0.91%->2D:1.89%
+            between a and b: same
+csource   a cells  57 byte moves  53 | loses  5 (+1 small) even  8 gains 42 (+1 small) | median 0.43 geomean 0.42 worst x5.88 best x0.08 
+            worst: (?<=(?:a{1,300}){0}x|b{1,2})y [csource] x5.88 79:0.66%,79:0.66%->79:0.66%; second [csource] x1.34 64:2.11%->63:3.00%; (?:[ab]{0,2}c)+d [csource] x1.31 64:2.11%,63:3.00%->63:3.00%,63:3.00%
+csource   b cells  57 byte moves  52 | loses  5 (+1 small) even  8 gains 42 (+1 small) | median 0.43 geomean 0.42 worst x5.88 best x0.08 
+            worst: (?<=(?:a{1,300}){0}x|b{1,2})y [csource] x5.88 79:0.66%,79:0.66%->79:0.66%; second [csource] x1.34 64:2.11%->63:3.00%; (?:[ab]{0,2}c)+d [csource] x1.31 64:2.11%,63:3.00%->63:3.00%,63:3.00%
+csource   c cells  57 byte moves  52 | loses  5 (+1 small) even  8 gains 42 (+1 small) | median 0.43 geomean 0.42 worst x5.88 best x0.08 
+            worst: (?<=(?:a{1,300}){0}x|b{1,2})y [csource] x5.88 79:0.66%,79:0.66%->79:0.66%; second [csource] x1.34 64:2.11%->63:3.00%; (?:[ab]{0,2}c)+d [csource] x1.31 64:2.11%,63:3.00%->63:3.00%,63:3.00%
+            between a and b: same
+nine scripts a cells 180 byte moves 149 | loses 79 (+7 small) even 35 gains 51 (+8 small) | median 1.00 geomean 1.23 worst x20.21 best x0.09 
+nine scripts b cells 180 byte moves   0 | loses  0 (+0 small) even 180 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+nine scripts c cells 180 byte moves   0 | loses  0 (+0 small) even 180 gains  0 (+0 small) | median 1.00 geomean 1.00 worst x1.00 best x1.00 
+            between a and b: b

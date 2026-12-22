@@ -1,0 +1,218 @@
+diff -ru /var/tmp/pcrec-pcrec/scratch/crit-looklocdes3-design/srcP4/memfn/src/finder.c /var/tmp/pcrec-pcrec/scratch/looklocdes4/PG/memfn/src/finder.c
+--- /var/tmp/pcrec-pcrec/scratch/crit-looklocdes3-design/srcP4/memfn/src/finder.c	2026-12-22 01:33:20.738920268 -0500
++++ /var/tmp/pcrec-pcrec/scratch/looklocdes4/PG/memfn/src/finder.c	2026-12-22 02:07:54.548888389 -0500
+@@ -832,6 +832,8 @@
+     /* THE RUN SPAN FIRST (part_d.md §2.4 item 4): each span's row is its
+        own, but P3's member rule reads whether the run is TESTED (`trun`),
+        so the run's link is known before any member's */
++    extern int proto_gate_only;
++    int go = proto_gate_only;
+     int trun = 0;
+     for (unsigned o = 0; o < s->npspan; o++) {
+         unsigned i = run < 0 ? o : o == 0 ? (unsigned)run : o - 1 + (o - 1 >= (unsigned)run);
+@@ -874,6 +876,7 @@
+         }
+         if (!member) k.member = 0;  /* the run span's `member` is 0 and UNREAD (memfn.h
+                                        mf_link; F13): its stretch is `cls->run`'s */
++        if (!member && go) { k.verify = 0; k.proven_by = 1; }
+         if (!member && k.verify) {  /* the run's reply, the route its row names */
+             kit_run_stretch st;
+             fd_noscan ns;
+diff -ru /var/tmp/pcrec-pcrec/scratch/crit-looklocdes3-design/srcP4/memfn/src/presence.c /var/tmp/pcrec-pcrec/scratch/looklocdes4/PG/memfn/src/presence.c
+--- /var/tmp/pcrec-pcrec/scratch/crit-looklocdes3-design/srcP4/memfn/src/presence.c	2026-12-22 01:33:20.739666525 -0500
++++ /var/tmp/pcrec-pcrec/scratch/looklocdes4/PG/memfn/src/presence.c	2026-12-22 02:07:54.549404442 -0500
+@@ -36,8 +36,12 @@
+  * census, re-run at B3b on the kit-sourced proof).
+  */
+ #include <string.h>
++#include <stdlib.h>
+ 
+ #include "kit.h"
++/* PROTO: the cure form: 0 today, A, C, M */
++int proto_gate_only;
++static int cure(void) { const char *e = getenv("CURE"); return e && *e ? *e : 0; }
+ 
+ /* ---- the frequency kind ---------------------------------------------------- */
+ 
+@@ -326,6 +330,14 @@
+     return 0;
+ }
+ 
++/* PROTO: does the run compare byte b exactly at some position? */
++static int run_holds(const mf_wspan *rs, int b)
++{
++    for (unsigned j = 0; j < rs->len; j++)
++        if (kit_pos_count(rs->set[j]) == 1 && kit_pos_first(rs->set[j]) == b) return 1;
++    return 0;
++}
++
+ void kit_pres_picks(const mf_art *art, const mf_site *s, const mf_pres_proof *proof,
+                     const uint8_t *start_set, const mf_run_reply *ext, mf_pres_picks *out,
+                     int *run_noscan)
+@@ -342,6 +354,7 @@
+         rv = kit_pres_run_span(s, run);
+         rs = &rv;
+     }
++    proto_gate_only = 0;
+     kit_pick bs = KIT_PICK_NONE;
+ 
+     /* P3: the set's pick */
+@@ -352,6 +365,21 @@
+         if (kit_pick_takes(&bs, m, T_PRES_MEMBER, member_key(p)))
+             bs = (kit_pick){ (int)i, member_key(p), m };
+     }
++    int cv = cure();
++    #define IMPLIED(b) ((proof && proof->byte == (b)) || (rs && run_holds(rs, (b))))
++    if (cv == 'M' && (!proof || proof->byte != -9)) {
++        kit_pick mb = KIT_PICK_NONE;
++        for (unsigned i = 0; i < s->npspan; i++) {
++            const mf_pred *p = &s->pspans[i];
++            if ((int)i == run) continue;
++            const mf_term *mt = kit_pres_member_term(p);
++            if (IMPLIED(one_byte(mt))) continue;
++            uint32_t m = kit_mass(rate, mt->set, 1, KIT_MASS_SUM);
++            if (kit_pick_takes(&mb, m, T_PRES_MEMBER, member_key(p)))
++                mb = (kit_pick){ (int)i, member_key(p), m };
++        }
++        if (mb.pos >= 0) bs = mb;
++    }
+     int best = bs.pos;
+     out->set_pick = (int16_t)best;
+     int q = best >= 0 ? one_byte(kit_pres_member_term(&s->pspans[best])) : -1;
+@@ -374,6 +402,7 @@
+     if (rsc && q >= 0)
+         out->set_leads = kit_find_cost(rate, kit_pres_member_term(&s->pspans[best])->set) < scan_mass;
+ 
++    if (((cv == 'C' || cv == 'B' || cv == 'G') || cv == 'M') && rsc && q >= 0 && !IMPLIED(q)) out->set_leads = 1;
+     /* P2 (G1): the proof against the leading check (an exact scan position's
+        byte, else the set's pick); a run with no scan is RUN-LESS here (the
+        set's pick leads, the proof's `run` not required: part_d.md §2.4
+@@ -387,6 +416,11 @@
+         else if (rsc) dom = 0;
+         else if (!proof->stop) dom = 0;
+         else dom = rate && lead >= 0 && rate[proof->byte] <= rate[lead];
++        if (dom && cv == 'A' && q >= 0 && (s->site_kind == MF_SK_DFA_ATTEMPT ||
++            (rate && rate[q] < rate[proof->byte]))) dom = 0;
++        proto_gate_only = cv == 'G' && dom && q >= 0 && !IMPLIED(q);
++        if (proto_gate_only) out->set_leads = 0;
++        if (dom && ((cv == 'C' || cv == 'B' || cv == 'G') || cv == 'M') && q >= 0 && !IMPLIED(q)) dom = 0;
+         out->dominated = (int8_t)dom;
+     }
+ 
+@@ -566,6 +600,12 @@
+     gate_tctx tc = { art, "pc", handle, MF_PH_DEFINE, &in, 0, 0, 0, NULL };
+     gate_verdict why = { 0, 0 };
+     size_t i = kit_walk(&pc_table, 0, &in, MF_PH_DEFINE, art->denies, &x, &tc, &why);
++    int bare = 0;
++    if ((cure() == 'B' || cure() == 'G') && i == PC_ROW_CHECK && lm != kit_pres_run(s) && s->pres_proof.stated && s->pres_proof.byte >= 0) {
++        const uint32_t *rt = kit_byte_rate(art);
++        int lb = one_byte(kit_pres_member_term(&s->pspans[lm]));
++        if (s->pres_proof.stop && rt && rt[s->pres_proof.byte] <= rt[lb]) { i = PC_ROW_SKIP; bare = 1; }
++    }
+     if (i >= NPC) return kit_fail(art, "presence: no `pc` row serves the site");
+     r->pc.decided = 1;
+     r->pc.row = i == PC_ROW_CHECK ? KIT_PC1 : KIT_PC2;
+@@ -577,7 +617,7 @@
+         if (fn_row_contract(k) == body) r->pc.body = (uint8_t)(k + 1);
+     if (r->pc.row == KIT_PC2) {
+         r->pc.why = kit_row_denied(&pc_table, PC_ROW_CHECK, &in, art->denies) ? KIT_PCW_DENY
+-                                                                              : pc1_why(&x);
++                                                                              : bare ? KIT_PCW_RENDER : pc1_why(&x);
+         return 0;
+     }
+     /* PC1: the context, copied once into the art's arena; the renders read
+diff -ru /var/tmp/pcrec-pcrec/scratch/crit-looklocdes3-design/srcP4/src/gen/emit_dfa.c /var/tmp/pcrec-pcrec/scratch/looklocdes4/PG/src/gen/emit_dfa.c
+--- /var/tmp/pcrec-pcrec/scratch/crit-looklocdes3-design/srcP4/src/gen/emit_dfa.c	2026-12-22 01:33:20.766052959 -0500
++++ /var/tmp/pcrec-pcrec/scratch/looklocdes4/PG/src/gen/emit_dfa.c	2026-12-22 02:08:02.677027469 -0500
+@@ -326,7 +326,8 @@
+     REQ_ADMIT_ONE_ATTEMPT,  /* G2: the route answers in ONE attempt */
+     REQ_ADMIT_DOMINATED,    /* G1: an equally rare byte is already scanned */
+     REQ_ADMIT_UNTESTABLE,   /* the kit declines the run and verifies no member */
+-    REQ_ADMIT_SET_LEADS     /* [K82] emitted, the set pick's memchr first */
++    REQ_ADMIT_SET_LEADS,    /* [K82] emitted, the set pick's memchr first */
++    REQ_ADMIT_GATE          /* emitted: one byte's memchr alone, no start handed over */
+ } ReqAdmit;
+ static ReqAdmit req_admit(Ctx *cx);
+ static const char *req_why_name(ReqAdmit a);
+@@ -334,7 +335,7 @@
+  * readers above, so a shape row cannot be read as a decline. */
+ static bool req_admit_emits(ReqAdmit a)
+ {
+-    return a == REQ_ADMIT_EMITTED || a == REQ_ADMIT_SET_LEADS;
++    return a == REQ_ADMIT_EMITTED || a == REQ_ADMIT_SET_LEADS || a == REQ_ADMIT_GATE;
+ }
+ /* [MEMFN] R17-b' B3b THE PRESENCE LINKS, the kit's routed decision
+  * (r17b_prime.md §1.4; memfn.h mf_link): the pre-check's site as the kit
+@@ -1603,6 +1604,7 @@
+     const ReqRun *run = pcrec_fact_req_whole_run_stated(cx);
+     const LandCtx *lc = pcrec_fact_landmark_ctx_stated(cx);
+     mf_need need = site_kind_of(cx, SKS_PRE) == MF_SK_VM_ATTEMPT ? MF_REQUIRED : MF_OPTIONAL;
++    if (getenv("PROTO_K199") && pcrec_artifact_has_dfa_scan(cx) && cx->job->engine == PCREC_ENG_ATTEMPT) need = MF_REQUIRED;
+     int nm = 0, k = 0, keep_i = -1;
+     for (int b = 0; b < 256; b++) nm += (set->bits[b >> 3] >> (b & 7)) & 1;
+     int np = nm + (run->whole_len >= 2);
+@@ -10055,6 +10057,16 @@
+  * no part to emit. Read off the quiet presence ask, the builder's own
+  * (`req_site_define`, whose "verifies nothing" stop this row keeps from
+  * being reached). */
++static bool req_gate_applies(const CandSel *s)
++{
++    extern int proto_gate_only;
++    CandScan cs;
++    dfa_cand_scan(s->cx, CAND_SLOT_PRESENCE, &cs);
++    mf_pres_proof pf = req_pres_proof_of(&cs);
++    mf_class *cls = pcrec_arena_alloc(&s->cx->arena, sizeof *cls);
++    req_pres_ask(s->cx, &pf, cls);
++    return proto_gate_only;
++}
+ static bool req_untestable_applies(const CandSel *s)
+ {
+     Ctx *cx = s->cx;
+@@ -10194,6 +10206,7 @@
+ {
+     switch (a) {
+     case REQ_ADMIT_EMITTED:     return "emitted";
++    case REQ_ADMIT_GATE:        return "emitted";
+     case REQ_ADMIT_NONE:        return "none";
+     case REQ_ADMIT_ONE_ATTEMPT: return "one-attempt";
+     case REQ_ADMIT_DOMINATED:   return "dominated";
+@@ -10247,7 +10260,8 @@
+ {
+     Ctx *cx = s->cx;
+     PfBound k;
+-    if (!req_admit_emits(req_admit_read(cx, CAND_SLOT_FIRST)))
++    ReqAdmit adm = req_admit_read(cx, CAND_SLOT_FIRST);
++    if (!req_admit_emits(adm) || adm == REQ_ADMIT_GATE)
+         return false;
+     if (!(cand_path_members(cx) & (CAND_MF | CAND_MATT)))
+         return false;
+@@ -12040,21 +12054,26 @@
+       .list = { [CAND_ROUTE_DFA] = { "req-admit", 3, "dominated" } },
+       .desc = "the body's LOCATE row answers presence itself (a LOCATE row with `whole`: rev-end, the cover window search, the landmark walk, the empty engine); or G1, the memfn kit's PRES row P2 (`--memfn=no-fd-pres-g1`): the candidate-start scan already tests the same byte (and, for a run, verifies the run), or under a byte-rate a one-byte memchr scan of a byte no commoner than the necessary byte",
+       .u.admit = { REQ_ADMIT_DOMINATED } },
++    { .c = { "lone-test", 0, req_gate_applies }, .slot = CAND_SLOT_PRESENCE,
++      .routes = CAND_ALL_ROUTES, .tok = "emitted", .map = CM_PRESENCE, .hands = CT_VERDICT | CT_HIT,
++      .list = { [CAND_ROUTE_DFA] = { "req-admit", 4, "lone-test" } },
++      .desc = "the start scan proves the pre-check's lead, and one needed byte that neither it nor the run implies is still untested: that byte's memchr alone, and no start handed over",
++      .u.admit = { REQ_ADMIT_GATE } },
+     { .c = { "untestable", 0, req_untestable_applies }, .slot = CAND_SLOT_PRESENCE,
+       .routes = CAND_ALL_ROUTES, .tok = "untestable", .map = CM_NONE, .hands = CT_VERDICT,
+-      .list = { [CAND_ROUTE_DFA] = { "req-admit", 4, "untestable" } },
++      .list = { [CAND_ROUTE_DFA] = { "req-admit", 5, "untestable" } },
+       .desc = "a run is stated, the memfn kit's run decision declines it on the pre-check (its presence link untested), and no necessary-set member leads: the pre-check would test nothing",
+       .u.admit = { REQ_ADMIT_UNTESTABLE } },
+     { .c = { "set-leads", 0, req_set_leads_applies },
+       .slot = CAND_SLOT_PRESENCE, .routes = CAND_ALL_ROUTES, .tok = "set-leads",
+       .map = CM_PRESENCE, .hands = CT_VERDICT | CT_HIT,
+-      .list = { [CAND_ROUTE_DFA] = { "req-admit", 5, "set-leads" } },
++      .list = { [CAND_ROUTE_DFA] = { "req-admit", 6, "set-leads" } },
+       .desc = "a run pre-check is admitted and the memfn kit's PRES row P4 (`--memfn=no-pres-set-lead`) leads with the necessary set's pick: it is strictly rarer than the run's scan member (one PICK over the two guards, the run first, so a tie keeps the run alone; under no byte-rate a byte against a two-member pair): the set pick's memchr first, then the run search",
+       .u.admit = { REQ_ADMIT_SET_LEADS } },
+     { .c = { "emitted", 0, cand_always }, .slot = CAND_SLOT_PRESENCE,
+       .routes = CAND_ALL_ROUTES, .tok = "emitted", .map = CM_PRESENCE,
+       .hands = CT_VERDICT | CT_HIT,
+-      .list = { [CAND_ROUTE_DFA] = { "req-admit", 6, "emitted",
++      .list = { [CAND_ROUTE_DFA] = { "req-admit", 7, "emitted",
+                                      .fact_xdeny = PCREC_XKEY(LANDMARK_CTX) } },
+       .desc = "always (fallback): the pre-check on the req_byte fact, or the run search where a run shipped; each presence entry states its landmark context (fact landmark_ctx)",
+       .u.admit = { REQ_ADMIT_EMITTED } },

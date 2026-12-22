@@ -1,0 +1,6 @@
+byte patterns 6262 | switch set: differ 0 | default: verdict moves 0 C moves 42 internal errors 0
+   verdict: []
+   movers without a lookaround: []
+utf8 patterns 6262 | switch set: differ 0 | default: verdict moves 0 C moves 0 internal errors 0
+   verdict: []
+   movers without a lookaround: []

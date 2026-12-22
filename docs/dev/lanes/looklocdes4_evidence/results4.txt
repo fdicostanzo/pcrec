@@ -1,0 +1,408 @@
+== movg.log
+byte N -> N:G 29 refused 0
+byte PAIR -> PAIR:G 29 refused 0
+byte PAIR:G -> SPANNK:G 44 refused 0
+byte N -> U 7 refused 0
+utf8 N -> N:G 63 refused 0
+utf8 N -> U 4 refused 0
+ub N -> N:G 25 refused 0
+ub PAIR -> PAIR:G 25 refused 0
+ub PAIR:G -> SPANNK:G 41 refused 0
+ub N -> U 8 refused 0
+== priceG.log
+byte N -> N:G patterns 29 cells 203 no reading {}
+  english    cells    29 mean x1.012 slower    0 (0.0%) faster    0 worst x1.04 best x1.000
+  json       cells    29 mean x1.023 slower    4 (13.8%) faster    0 worst x1.26 best x1.000
+  ALL        cells   203 mean x1.005 slower    4 (2.0%) faster    1 worst x1.26 best x0.404
+  no match   cells   160 mean x1.001 slower    4 (2.5%) faster    1 worst x1.26 best x0.404
+   x1.05 1.018->1.069 m=0 json b'(?<=(?:a{30000}b{35536}){0}x)y'
+   x1.05 1.018->1.069 m=0 json b'(?<=(?:a{30000}b{35535}){0}x)y'
+   x1.05 1.018->1.069 m=0 json b'(?<=(?:a{0,2}){0}x)y'
+   x1.05 1.018->1.069 m=0 json b'(?<=(?:a{30000}){0}(?:b{30000}){0}(?:c{30000}){0}x)y'
+utf8 N -> N:G patterns 63 cells 441 no reading {}
+  english    cells    63 mean x1.002 slower    0 (0.0%) faster    0 worst x1.03 best x0.994
+  json       cells    63 mean x0.984 slower    0 (0.0%) faster    2 worst x1.05 best x0.340
+  ALL        cells   441 mean x0.942 slower    1 (0.2%) faster   15 worst x1.07 best x0.068
+ub N -> N:G patterns 25 cells 225 no reading {}
+  english    cells    25 mean x1.012 slower    0 (0.0%) faster    0 worst x1.04 best x1.000
+  json       cells    25 mean x1.027 slower    4 (16.0%) faster    0 worst x1.26 best x1.000
+  ALL        cells   225 mean x0.941 slower    4 (1.8%) faster    9 worst x1.26 best x0.124
+  no match   cells   173 mean x0.918 slower    4 (2.3%) faster    9 worst x1.26 best x0.124
+   x1.05 1.018->1.069 m=0 json b'(?<=(?:a{30000}b{35535}){0}x)y'
+   x1.05 1.018->1.069 m=0 json b'(?<=(?:a{0,2}){0}x)y'
+   x1.05 1.018->1.069 m=0 json b'(?<=(?:a{30000}b{35536}){0}x)y'
+   x1.05 1.018->1.069 m=0 json b'(?<=(?:a{30000}){0}(?:b{30000}){0}(?:c{30000}){0}x)y'
+byte SPANNK -> SPANNK:G patterns 19 cells 133 no reading {}
+  english    cells    19 mean x1.008 slower    0 (0.0%) faster    0 worst x1.02 best x1.000
+  json       cells    19 mean x1.008 slower    0 (0.0%) faster    0 worst x1.04 best x1.000
+  ALL        cells   133 mean x0.997 slower    0 (0.0%) faster    1 worst x1.04 best x0.404
+ub PAIR -> PAIR:G patterns 25 cells 225 no reading {}
+  english    cells    25 mean x1.012 slower    0 (0.0%) faster    0 worst x1.04 best x1.000
+  json       cells    25 mean x1.027 slower    4 (16.0%) faster    0 worst x1.26 best x1.000
+  ALL        cells   225 mean x0.941 slower    4 (1.8%) faster    9 worst x1.26 best x0.124
+  no match   cells   173 mean x0.918 slower    4 (2.3%) faster    9 worst x1.26 best x0.124
+   x1.05 1.018->1.069 m=0 json b'(?<=(?:a{30000}b{35535}){0}x)y'
+   x1.05 1.018->1.069 m=0 json b'(?<=(?:a{0,2}){0}x)y'
+   x1.05 1.018->1.069 m=0 json b'(?<=(?:a{30000}b{35536}){0}x)y'
+   x1.05 1.018->1.069 m=0 json b'(?<=(?:a{30000}){0}(?:b{30000}){0}(?:c{30000}){0}x)y'
+== exact.log
+byte_N_NG csource 29 raw x1.0074 as written (small = even) x1.0000 
+byte_N_NG english 29 raw x1.0118 as written (small = even) x1.0000 
+byte_N_NG json 29 raw x1.0231 as written (small = even) x1.0083   <-- raw over 1.02
+byte_N_NG keyvalue 29 raw x0.9709 as written (small = even) x0.9684 
+byte_N_NG randprint 29 raw x1.0080 as written (small = even) x0.9997 
+byte_N_NG synthlog 29 raw x1.0025 as written (small = even) x0.9999 
+byte_N_NG weblog 29 raw x1.0126 as written (small = even) x1.0000 
+byte_N_NG ALL 203 raw x1.0051 as written (small = even) x0.9965 
+  json worst [(1.26, 0.094, 0.118, b'(?<=\\x00\\xff)z'), (1.05, 1.018, 1.069, b'(?<=(?:a{0,2}){0}x)y'), (1.05, 1.018, 1.069, b'(?<=(?:a{30000}){0}(?:b{30000}){0}(?:c{30000}){0}x)y'), (1.05, 1.018, 1.069, b'(?<=(?:a{30000}b{35535}){0}x)y'), (1.05, 1.018, 1.069, b'(?<=(?:a{30000}b{35536}){0}x)y'), (1.04, 1.393, 1.456, b'(?<=ab|b)a'), (1.04, 0.981, 1.019, b'(?<=b)a+(?<=ba)c')]
+utf8_N_NG csource 63 raw x1.0013 as written (small = even) x1.0004 
+utf8_N_NG english 63 raw x1.0021 as written (small = even) x1.0002 
+utf8_N_NG json 63 raw x0.9841 as written (small = even) x0.9804 
+utf8_N_NG keyvalue 63 raw x0.6864 as written (small = even) x0.6859 
+utf8_N_NG randprint 63 raw x1.0008 as written (small = even) x0.9998 
+utf8_N_NG synthlog 63 raw x0.9657 as written (small = even) x0.9652 
+utf8_N_NG weblog 63 raw x1.0029 as written (small = even) x1.0010 
+utf8_N_NG ALL 441 raw x0.9417 as written (small = even) x0.9403 
+  json worst [(1.05, 0.832, 0.875, b'(?<=ab)ab[a-z]*q'), (1.04, 0.685, 0.709, b'(ab)x\\1*y'), (1.04, 0.685, 0.709, b'(ab)x\\1y'), (1.03, 0.832, 0.858, b'(?<=ab)ab[a-z]*q(\\w*)\\1'), (1.03, 2.367, 2.449, b'x(?>a|ab)c'), (1.03, 0.765, 0.789, b'x(?:1[\xc3\xa9\xc3\xa0]|q2|r3)y'), (1.01, 1.277, 1.291, b'(?<!xc)x(?!ab)a[bc](?:xcx(?!ab)a[bc])*w')]
+ub_N_NG csource 25 raw x1.0079 as written (small = even) x1.0000 
+ub_N_NG de 25 raw x1.0079 as written (small = even) x1.0000 
+ub_N_NG english 25 raw x1.0117 as written (small = even) x1.0000 
+ub_N_NG json 25 raw x1.0267 as written (small = even) x1.0096   <-- raw over 1.02
+ub_N_NG keyvalue 25 raw x0.9666 as written (small = even) x0.9635 
+ub_N_NG randprint 25 raw x1.0085 as written (small = even) x0.9997 
+ub_N_NG ru 25 raw x0.5530 as written (small = even) x0.5530 
+ub_N_NG synthlog 25 raw x1.0031 as written (small = even) x0.9998 
+ub_N_NG weblog 25 raw x1.0099 as written (small = even) x1.0000 
+ub_N_NG ALL 225 raw x0.9406 as written (small = even) x0.9334 
+  json worst [(1.26, 0.094, 0.118, b'(?<=\\x00\\xff)z'), (1.05, 1.018, 1.069, b'(?<=(?:a{0,2}){0}x)y'), (1.05, 1.018, 1.069, b'(?<=(?:a{30000}){0}(?:b{30000}){0}(?:c{30000}){0}x)y'), (1.05, 1.018, 1.069, b'(?<=(?:a{30000}b{35535}){0}x)y'), (1.05, 1.018, 1.069, b'(?<=(?:a{30000}b{35536}){0}x)y'), (1.04, 1.403, 1.464, b'(?<=ab|b)a'), (1.04, 0.685, 0.709, b'xy(?:ab|abc)zw')]
+== gen2G.log
+dense byte N -> N:G patterns 1470 moved 167 Counter({'unanchored': 124, 'attempt': 43})
+  tight   cells 150 mean x1.076 over x1.05 150 over x1.5 0 worst x1.15 best x1.05; extra instructions a match, median 27 max 35
+     x1.15 23.63->27.26 'port= +"(?:\\s|^)'
+     x1.14 44.57->50.98 '(?i:k)i +m(?:\\s|^)'
+     x1.14 44.57->50.98 '(?i:k)i +:(?:\\s|^)'
+     x1.14 20.41->23.31 'port=.{0,9}"(?:\\s|^)'
+     x1.14 20.81->23.71 'port=[0-9a-f ]*"(?:\\s|^)'
+     x1.14 20.81->23.71 'port=\\w*"(?:\\s|^)'
+  spaced  cells 150 mean x1.100 over x1.05 149 over x1.5 0 worst x1.20 best x1.05; extra instructions a match, median 40 max 48
+     x1.20 3.59->4.33 'port= +"(?:\\s|^)'
+     x1.19 3.73->4.45 'port=.{0,9}"(?:\\s|^)'
+     x1.19 3.80->4.52 'port=[0-9a-f ]*"(?:\\s|^)'
+     x1.19 3.80->4.52 'port=\\w*"(?:\\s|^)'
+     x1.19 3.81->4.54 'port=(?:[a-z]+-)*"(?:\\s|^)'
+     x1.17 5.00->5.84 '(?i:k)i +:(?:\\s|^)'
+real byte N -> N:G patterns 1470 moved 167 Counter({'unanchored': 124, 'attempt': 43})
+  english   cells 150 mean x1.025 slower 27 faster 0 worst x1.15 best x1.000 answers differ 0 [(1.15, '(?<=ü) +"', 0.1, 0.11), (1.15, '(?<=ü).{0,9}"', 0.1, 0.11), (1.15, '(?<=ü)[^;]*"', 0.1, 0.11)]
+  csource   cells 150 mean x1.004 slower 1 faster 0 worst x1.16 best x0.993 answers differ 0 [(1.16, '(?<=xy|y) +t', 0.77, 0.9), (1.04, '(?<=xy|y).{0,9}t', 2.4, 2.51), (1.04, '(?<=xy|y)[0-9a-f ]*t', 0.91, 0.95)]
+  weblog    cells 150 mean x1.001 slower 0 faster 0 worst x1.02 best x0.988 answers differ 0 [(1.02, '(?<=xy|y).{0,9}m', 1.8, 1.84), (1.02, '(?<=xy|y)\\w*m', 0.84, 0.86), (1.02, '(?<=xy|y)[^;]*m', 10.83, 11.04)]
+  keyvalue  cells 150 mean x0.413 slower 0 faster 58 worst x1.00 best x0.027 answers differ 0 [(1.0, '(?<=ü).{0,9}k', 0.09, 0.09), (1.0, '(?<=ü) +k', 0.09, 0.09), (1.0, '(?<=ü)\\w*k', 0.09, 0.09)]
+grow byte N -> N:G patterns 1470 moved 167 Counter({'unanchored': 124, 'attempt': 43})
+  growth texts 668 quadratic with the cure 1 new 0 []
+  by scan [patterns, new] {'attempt': [43, 0], 'unanchored': [124, 0]}
+ans byte N -> N:G patterns 1470 moved 167 Counter({'unanchored': 124, 'attempt': 43})
+  answers ok 120 of 120 cells 321909 hits 10474 Counter()
+dense ub N -> N:G patterns 1470 moved 120 Counter({'unanchored': 89, 'attempt': 31})
+  tight   cells 107 mean x1.069 over x1.05 92 over x1.5 0 worst x1.16 best x1.04; extra instructions a match, median 27 max 39
+     x1.16 25.01->28.89 'port= +"(?:\\s|^)'
+     x1.14 22.01->25.01 'port=(?:[a-z]+-)*"(?:\\s|^)'
+     x1.12 22.11->24.81 'port=[0-9a-f ]*"(?:\\s|^)'
+     x1.12 22.11->24.81 'port=\\w*"(?:\\s|^)'
+     x1.12 67.61->75.42 '(?<=ü) +t'
+     x1.11 56.81->63.22 '(?<=xy|y) +t'
+  spaced  cells 107 mean x1.091 over x1.05 104 over x1.5 0 worst x1.20 best x1.04; extra instructions a match, median 40 max 52
+     x1.20 3.90->4.66 'port= +"(?:\\s|^)'
+     x1.18 4.11->4.85 'port=(?:[a-z]+-)*"(?:\\s|^)'
+     x1.17 4.12->4.81 'port=\\w*"(?:\\s|^)'
+     x1.17 4.12->4.81 'port=[0-9a-f ]*"(?:\\s|^)'
+     x1.15 4.00->4.61 'port=.{0,9}"(?:\\s|^)'
+     x1.15 5.60->6.44 '(?<=xy|y) +t'
+real ub N -> N:G patterns 1470 moved 120 Counter({'unanchored': 89, 'attempt': 31})
+  english   cells 120 mean x1.024 slower 24 faster 0 worst x1.16 best x1.000 answers differ 0 [(1.16, '(?<=xy|y) +m', 0.99, 1.14), (1.14, '(?<=xy|y) +t', 1.05, 1.2), (1.11, 'port= +"(?:\\s|^)', 0.13, 0.15)]
+  csource   cells 120 mean x1.005 slower 2 faster 0 worst x1.18 best x0.998 answers differ 0 [(1.18, '(?<=xy|y) +m', 0.77, 0.91), (1.15, '(?<=xy|y) +t', 0.8, 0.92), (1.04, '(?<=xy|y)[0-9a-f ]*t', 0.92, 0.96)]
+  weblog    cells 120 mean x1.001 slower 0 faster 0 worst x1.02 best x0.997 answers differ 0 [(1.02, '(?<=xy|y)\\w*m', 0.84, 0.86), (1.01, 'port= +"(?:\\s|^)', 0.25, 0.25), (1.01, '(?<=xy|y)[^;]*m', 24.47, 24.65)]
+  keyvalue  cells 120 mean x0.311 slower 0 faster 58 worst x1.00 best x0.027 answers differ 0 [(1.0, '(?<=ü) +t', 0.09, 0.09), (1.0, '(?<=xy|y)[0-9a-f ]*t', 0.09, 0.09), (1.0, '(?<=ü)([a-z])\\d*t(?:\\s|^)', 0.09, 0.09)]
+grow ub N -> N:G patterns 1470 moved 120 Counter({'unanchored': 89, 'attempt': 31})
+  growth texts 480 quadratic with the cure 1 new 0 []
+  by scan [patterns, new] {'attempt': [31, 0], 'unanchored': [89, 0]}
+ans ub N -> N:G patterns 1470 moved 120 Counter({'unanchored': 89, 'attempt': 31})
+  answers ok 120 of 120 cells 344611 hits 15352 Counter()
+dense byte N -> N:G patterns 1365 moved 229 Counter({'unanchored': 219, 'attempt': 10})
+  tight   cells 183 mean x1.072 over x1.05 175 over x1.5 0 worst x1.11 best x1.04; extra instructions a match, median 27 max 30
+     x1.11 43.84->48.68 'q.*;'
+     x1.11 49.21->54.42 'q\\d*;'
+     x1.11 49.21->54.42 'q[a-z]{1,3};'
+     x1.10 52.01->57.02 'q\\d*;(?=\\s)'
+     x1.10 45.68->50.02 'q[a-z ]*;'
+     x1.09 45.34->49.52 'q.*;(?=\\s)'
+  spaced  cells 183 mean x1.099 over x1.05 183 over x1.5 0 worst x1.15 best x1.06; extra instructions a match, median 40 max 43
+     x1.15 5.10->5.87 'q.*;'
+     x1.15 4.87->5.60 'q\\d*;'
+     x1.15 4.87->5.60 'q[a-z]{1,3};'
+     x1.14 5.14->5.85 'q\\d*;(?=\\s)'
+     x1.14 5.30->6.02 'q[a-z ]*;'
+     x1.13 5.27->5.97 'q.*;(?=\\s)'
+== agG.log
+byte N:G answers: patterns 29 ok 28 cells 86730 hits 4730 other Counter({'pcre2 refuses': 1}) []
+   growth: texts 116 quadratic under N:G 0 of them new 0 []
+utf8 N:G answers: patterns 63 ok 62 cells 225879 hits 6688 other Counter({'pcre2 refuses': 1}) []
+   growth: texts 252 quadratic under N:G 1 of them new 0 []
+ub N:G answers: patterns 25 ok 24 cells 71344 hits 5489 other Counter({'pcre2 refuses': 1}) []
+   growth: texts 100 quadratic under N:G 0 of them new 0 []
+== last.log
+one search of 1 MiB, instructions a byte
+byte (?<=key=)[a-z ]*, {'N': 15.000099659346235, 'N:G': 0.0938409570349008, 'FIX': 0.0938400033569464, 'SPANNK': 20.000106335091914, 'SPANNK:G': 0.0938400033569464}
+byte (?<=id=)[a-z ]*, {'N': 0.0938409570349008, 'N:G': 0.0938409570349008, 'FIX': 0.093841433873878, 'SPANNK': 20.000108242447823, 'SPANNK:G': 0.093841433873878}
+byte (?<=ref=)[;#]up[a-z ]*, {'N': 0.093841552734375, 'N:G': 0.093841552734375, 'FIX': 0.0938410758972168, 'SPANNK': 20.00011682510376, 'SPANNK:G': 0.0938410758972168}
+byte (?<=key=)on[a-z ]*, {'N': 0.09384286439080959, 'N:G': 0.09384286439080959, 'FIX': 0.0938423875518324, 'SPANNK': 20.000114441354526, 'SPANNK:G': 0.0938423875518324}
+byte (?i:t)e +y {'N': 0.09384116539112605, 'PAIR': 17.000117302052786, 'PAIR:G': 0.0938406885535131}
+ub (?<=id=)[a-z ]*, {'N': 0.0938433412297868, 'N:G': 0.0938433412297868, 'FIX': 0.0938433412297868, 'SPANNK': 18.000120163422253, 'SPANNK:G': 0.0938433412297868}
+ub (?<=key=)on[a-z ]*, {'N': 0.0938471559416044, 'FIX': 0.09384620226365, 'SPANNK': 18.000124931812028, 'SPANNK:G': 0.09384620226365}
+ub (?i:t)e +y {'N': 0.09384307274157785, 'PAIR': 17.000116825215173, 'PAIR:G': 0.09384307274157785}
+growth, 4/16/64 KiB, million instructions
+byte (?<=key=)[a-z]+[^#]*d(?:$|^) b'' {'N': [47.89, 766.5, 12270.26], 'N:G': [0.0, 0.0, 0.01], 'SPANNK:G': [0.0, 0.0, 0.01]}
+byte (?<=key=)[a-z]+[^#]*d(?:$|^) b'#d' {'N': [47.75, 766.57, 12270.54], 'N:G': [47.75, 766.57, 12270.55], 'SPANNK:G': [47.75, 766.57, 12270.55]}
+byte ,[^#]*d(?:$|^) b'' {'N': [0.03, 0.13, 0.52], 'N:G': [0.03, 0.13, 0.52], 'SPANNK:G': [0.03, 0.13, 0.52]}
+byte (?<=key=)[a-z]+[^#]*d[^#]*;(?:$|^) b'' {'N': [41.93, 671.04, 10737.24], 'N:G': [41.93, 671.04, 10737.24], 'SPANNK:G': [41.93, 671.04, 10737.24]}
+byte (?<=key=)[a-z]+[^#]*d b'#d' {'N': [0.03, 0.11, 0.46], 'N:G': [0.03, 0.12, 0.47], 'SPANNK:G': [0.03, 0.12, 0.47]}
+utf8 (?<=key=)[a-z]+[^#]*d(?:$|^) b'' {'N': [53.87, 862.29, 13803.96], 'N:G': [0.0, 0.0, 0.01], 'SPANNK:G': [0.0, 0.0, 0.01]}
+ub (?<=key=)[a-z]+[^#]*d(?:$|^) b'' {'N': [53.87, 862.29, 13803.96], 'N:G': [0.0, 0.0, 0.01], 'SPANNK:G': [0.0, 0.0, 0.01]}
+byte Counter({('lone byte in front of a scan that proved the rest', 'unanchored'): 21, ('lone byte in front of a scan that proved the rest', 'attempt'): 7, ('needed byte put in front of the run', 'unanchored'): 1})
+utf8 Counter({('needed byte put in front of the run', 'unanchored'): 29, ('lone byte in front of a scan that proved the rest', 'unanchored'): 21, ('needed byte put in front of the run', 'no DFA scan'): 13})
+ub Counter({('lone byte in front of a scan that proved the rest', 'unanchored'): 17, ('lone byte in front of a scan that proved the rest', 'attempt'): 7, ('needed byte put in front of the run', 'unanchored'): 1})
+vm movers 7 [b'(?<=ab)\\d{4,8}c', b'(?<=ab)c?d', b'(?<=ab)x*cd', b'(?<=b)a+(?<=ba)c']
+fpf movers 23 [b'(?:(?<=xa)b|(?<=b)[bc]){1,2}d', b'(?:alpha|alps|alp)x', b'(?<=a)?(?<=b)c', b'(?<=ab)(?<=b)c']
+== k2.log
+(?<=key=)[a-z]+[^#]*d(?:$|^) b'' {'U': [47.89, 766.5, 12270.26], 'UK': [0.0, 0.0, 0.01], 'N:G': [0.0, 0.0, 0.01]}
+(?<=key=)[a-z]+[^#]*d(?:$|^) b'#d' {'U': [47.75, 766.57, 12270.54], 'UK': [47.75, 766.57, 12270.55], 'N:G': [47.75, 766.57, 12270.55]}
+(?<=key=)[a-z]+[^#]*d[^#]*;(?:$|^) b'' {'U': [41.93, 671.04, 10737.24], 'UK': [0.0, 0.0, 0.01], 'N:G': [41.93, 671.04, 10737.24]}
+(?<=key=)[a-z]+[^#]*;[^#]*d(?:$|^) b'' {'U': [41.93, 671.04, 10737.24], 'UK': [0.0, 0.0, 0.01], 'N:G': [41.93, 671.04, 10737.24]}
+== nm.log
+foo\d*, b'foo12,' 1048576 53.173 -> 57.680 x1.0848
+foo\d*, b'foo12,\nmnopr uvw 3\nm' 1048576 6.167 -> 6.890 x1.1173
+(?<=key=)[a-z ]*, b'key=on ' 1048576 15.000 -> 0.094 x0.0063
+(?<=key=)[a-z]+[^#]*d(?:$|^) b'key=ab ' 16384 46795.011 -> 0.101 x0.0000
+== spank.log
+byte compiled 2340 SPAN moves 1042 kept test fires 408 | of those, G gives the same C 408 G has no test 0 []
+   SPAN movers where G differs from the kept-test build 136 ['(?<=key=)on(\\w)\\1,', '(?<=key=)on(\\w)\\1d', '(?<=key=)on(\\w)\\1"', '(?<=key=)[;#]up(\\w)\\1,', '(?<=key=)[;#]up(\\w)\\1"', '(?<=key=)(?i:t)e(\\w)\\1,']
+   english   G over kept test x1.007 worst x1.11 | SPAN+G over today+PAIR x0.097 slower 2 worst x1.24 | answers differ 0
+   csource   G over kept test x1.000 worst x1.01 | SPAN+G over today+PAIR x0.150 slower 0 worst x0.79 | answers differ 0
+   weblog    G over kept test x1.000 worst x1.01 | SPAN+G over today+PAIR x0.258 slower 8 worst x2.52 | answers differ 0
+   json      G over kept test x1.000 worst x1.00 | SPAN+G over today+PAIR x0.231 slower 12 worst x16.51 | answers differ 0
+   synthlog  G over kept test x0.977 worst x1.00 | SPAN+G over today+PAIR x0.256 slower 6 worst x2.16 | answers differ 0
+   keyvalue  G over kept test x0.782 worst x1.03 | SPAN+G over today+PAIR x0.810 slower 18 worst x14.57 | answers differ 0
+ub compiled 2340 SPAN moves 1002 kept test fires 360 | of those, G gives the same C 360 G has no test 0 []
+   SPAN movers where G differs from the kept-test build 119 ['(?<=key=)on(\\w)\\1,', '(?<=key=)on(\\w)\\1d', '(?<=key=)on(\\w)\\1"', '(?<=key=)[;#]up(\\w)\\1,', '(?<=key=)[;#]up(\\w)\\1"', '(?<=key=)(?i:t)e(\\w)\\1,']
+   english   G over kept test x1.002 worst x1.09 | SPAN+G over today+PAIR x0.122 slower 4 worst x1.17 | answers differ 0
+   csource   G over kept test x1.001 worst x1.01 | SPAN+G over today+PAIR x0.212 slower 0 worst x1.01 | answers differ 0
+   weblog    G over kept test x1.001 worst x1.01 | SPAN+G over today+PAIR x0.340 slower 9 worst x2.63 | answers differ 0
+   json      G over kept test x1.000 worst x1.00 | SPAN+G over today+PAIR x0.408 slower 14 worst x4.18 | answers differ 0
+   synthlog  G over kept test x0.977 worst x1.00 | SPAN+G over today+PAIR x0.496 slower 5 worst x2.03 | answers differ 0
+   keyvalue  G over kept test x0.782 worst x1.03 | SPAN+G over today+PAIR x0.695 slower 9 worst x14.57 | answers differ 0
+== r8.log
+corpus byte asked 1404 differ 0 [] 
+corpus ub asked 1404 differ 0 [] 
+generated byte asked 144 differ 9 ['(?<=[=:] )host', '(?<=[=:] )host[a-z ]*,', '(?<=[=:] )host\\d+', '(?<=[=:] )on', '(?<=[=:] )on[a-z ]*,'] plain pick over findable: mean x1.058 worst x1.12 best x0.98 slower 24 faster 0 of 36
+generated ub asked 144 differ 9 ['(?<=[=:] )host', '(?<=[=:] )host[a-z ]*,', '(?<=[=:] )host\\d+', '(?<=[=:] )on', '(?<=[=:] )on[a-z ]*,'] plain pick over findable: mean x1.057 worst x1.14 best x0.96 slower 20 faster 0 of 36
+== final2.log
+660 caseless searches 660 answers differ 0 cure moves C (utf8 no rates; table; table+PAIR) [15, 22, 12]
+   table alone over none                          slower 207 faster 200 mean x0.949 worst x8.49
+   table+PAIR over none                           slower 80 faster 146 mean x0.866 worst x8.49
+   the same, cure on both sides: table            slower 207 faster 200 mean x0.949 worst x8.49
+     table+PAIR                                   slower 80 faster 146 mean x0.866 worst x8.49
+   table+PAIR+cure over none (all units)          slower 80 faster 146 mean x0.866 worst x8.49
+cure off [(1.059, '(?i)pouštíme', '/cs', 2.02, 2.14, 'dfdfdf', 'dfdfdf', ['80', '112'], ['195'], 'none', 'none'), (1.073, '(?i)belasısın', '/tr', 2.74, 2.94, '3c5]@0', '3c5]@0', ['66', '98'], ['66', '98', '177', '177'], 'handoff', 'handoff'), (1.093, '(?i)seguiré', '/es', 0.85, 0.93, '9a9]@2', '9a9]@6', ['71', '103'], ['195'], 'handoff', 'handoff'), (1.081, '(?i)thúc', '/vi', 2.26, 2.44, 'ffdfdf', 'ffdfdf', ['67', '99'], ['195'], 'none', 'none')]
+cure on [(1.059, '(?i)pouštíme', '/cs', 2.02, 2.14, 'dfdfdf', 'dfdfdf', ['80', '112'], ['195'], 'none', 'none'), (1.093, '(?i)seguiré', '/es', 0.85, 0.93, '9a9]@2', '9a9]@6', ['71', '103'], ['195'], 'handoff', 'handoff'), (1.081, '(?i)thúc', '/vi', 2.26, 2.44, 'ffdfdf', 'ffdfdf', ['67', '99'], ['195'], 'none', 'none')]
+SPAN corpus movers byte 44
+SPAN, cure and PAIR on both sides byte patterns 59 answers differ 0
+   english                                        slower 0 faster 47 mean x0.437 worst x1.00
+   csource                                        slower 0 faster 47 mean x0.473 worst x1.00
+   weblog                                         slower 3 faster 44 mean x0.588 worst x2.30
+   synthlog                                       slower 2 faster 45 mean x0.318 worst x1.55
+   json                                           slower 3 faster 43 mean x0.554 worst x3.05
+   keyvalue                                       slower 19 faster 20 mean x0.605 worst x7.58
+   randprint                                      slower 7 faster 23 mean x0.738 worst x1.07
+   ALL                                            slower 34 faster 269 mean x0.515 worst x7.58
+cure+PAIR+SPAN over N, corpus movers byte 76
+SPAN corpus movers ub 41
+SPAN, cure and PAIR on both sides ub patterns 56 answers differ 0
+   english                                        slower 0 faster 46 mean x0.430 worst x1.00
+   csource                                        slower 0 faster 46 mean x0.466 worst x1.00
+   weblog                                         slower 3 faster 43 mean x0.587 worst x2.30
+   synthlog                                       slower 2 faster 44 mean x0.302 worst x1.52
+   json                                           slower 3 faster 42 mean x0.558 worst x3.00
+   keyvalue                                       slower 19 faster 19 mean x0.609 worst x7.46
+   randprint                                      slower 6 faster 22 mean x0.748 worst x1.09
+   ALL                                            slower 33 faster 262 mean x0.510 worst x7.46
+cure+PAIR+SPAN over N, corpus movers ub 70
+named cells of the cure
+byte (?<=key=)[a-z ]*, keyvalue 0.410 -> 0.094 x0.23 ['107'] ['44', '107'] matches 0 0
+byte (?<=key=)[a-z ]*, english 0.443 -> 0.445 x1.00 ['107'] ['44', '107'] matches 0 0
+byte (?<=key=)[a-z]+[^#]*d(?:$|^) english 0.134 -> 0.135 x1.01 ['61'] ['61', '100'] matches 0 0
+byte foo\d*, english 0.798 -> 0.800 x1.00 ['102'] ['102', '44'] matches 0 0
+byte foo\d*, csource 0.769 -> 0.769 x1.00 ['102'] ['102', '44'] matches 0 0
+byte (?<=[ab]c)\d*; csource 7.133 -> 7.133 x1.00 ['59'] ['59'] matches 0 0
+byte (?<=ab|b)a json 1.393 -> 1.456 x1.04 ['98'] ['97', '98'] matches 1134 3200718305589522328
+byte (?<=\x00\xff)z json 0.094 -> 0.118 x1.26 ['0'] ['122', '0'] matches 0 0
+byte (?<=foo)\d*x weblog 0.631 -> 0.631 x1.00 ['120', '102'] ['120', '102'] matches 0 0
+byte (?<=ab|b)\d*e csource 1.090 -> 1.140 x1.05 ['98'] ['101', '98'] matches 460 312533023921809128
+ub (?<=key=)[a-z ]*, keyvalue 0.410 -> 0.094 x0.23 ['107'] ['44', '107'] matches 0 0
+ub (?<=ü) +t english 0.096 -> 0.096 x1.01 ['188'] ['188', '116', '116'] matches 0 0
+== pairk.log
+660 searches cells that move 225 {'commoner': 108, 'new-dense': 23, 'rarer': 88, 'same': 6} mean x0.763 lose {'new-dense': 20, 'commoner': 40}
+  row 4 candidates []
+byte movers cells that move 39 {'same': 6, 'new-dense': 6, 'commoner': 22, 'rarer': 5} mean x0.684 lose {'commoner': 6}
+  row 4 candidates []
+b'a[\\18]b' byte a_csource ('commoner', 'O 0.05 N 0.94 x2.44')
+b'(?:x(?<=ax)|y)cd' byte a_english ('commoner', 'O 1.50 N 3.38 x1.10')
+(ab|cd)e byte a_english ('rarer', 'O 8.96 N 8.75 x0.96')
+(ab|cd)e byte a_csource ('rarer', 'O 7.16 N 7.05 x0.98')
+[st]op byte a_english None
+[st]op byte a_csource None
+(?i)ab(?-i:c) byte a_english ('commoner', 'O 1.02 N 3.38 x1.50')
+(?i)ab(?-i:c) byte a_csource ('commoner', 'O 1.10 N 3.00 x1.29')
+(?i:t)he byte a_english None
+(?i:t)he byte a_csource None
+(ab|cd)e byte s_byte_randprint ('rarer', 'O 2.07 N 1.04 x0.34')
+(?:x|y)op byte s_byte_randprint None
+(ab|cd)e byte cr_657e ('new-dense', 'O 0.00 N 50.00 x105.72')
+(ab|cd)e byte cr_637e ('old-dense', 'O 50.00 N 0.00 x0.00')
+(ab|cd)e byte cr_6143634120 ('old-dense', 'O 40.00 N 0.00 x0.00')
+movers [b'(?:(?<=b)|(?<=x))cd', b'(?:ab\\b|ad\\b)', b'(?:cat|bat)(?<=[cb]at|a{1,3}t)s', b'(?:x(?<=ax)|y)cd', b'(a(?i)b)c', b'(a(b|c)(d|e))', b'(ab|ac){2,4}', b'(ab|ac){2,4}?', b'(dog|cat|bird|fish)', b'a[\\18]b', b'ab|abc|ad', b'a{2,4}(?:bb|c)', b'x[\\x{e0}-\\x{ff}]y']
+verdict with the named cells: 8 GO
+== mov.log
+byte compiled 5683
+   U -> U:A 11 {('dominated', 'emitted', 'attempt', 'dfa'): 6, ('dominated', 'emitted', 'unanchored', 'dfa'): 4, ('dominated', 'emitted', 'unanchored', 'vm'): 1}
+   U -> U:C 29 {('dominated', 'emitted', 'unanchored', 'dfa'): 20, ('dominated', 'emitted', 'attempt', 'dfa'): 6, ('emitted', 'emitted', 'unanchored', 'dfa'): 1, ('dominated', 'emitted', 'attempt', 'vm'): 1, ('dominated', 'emitted', 'unanchored', 'vm'): 1}
+   U -> U:M 110 {('dominated', 'emitted', 'unanchored', 'dfa'): 29, ('dominated', 'REFUSED', 'unanchored', 'vm'): 25, ('emitted', 'emitted', 'unanchored', 'dfa'): 18, ('emitted', 'emitted', '', 'vm'): 12, ('emitted', 'emitted', 'unanchored', 'vm'): 10, ('dominated', 'emitted', 'unanchored', 'vm'): 6, ('dominated', 'emitted', 'attempt', 'dfa'): 6}
+   U:C -> U:M 81 {('dominated', 'REFUSED', 'unanchored', 'vm'): 25, ('emitted', 'emitted', 'unanchored', 'dfa'): 17, ('emitted', 'emitted', '', 'vm'): 12, ('emitted', 'emitted', 'unanchored', 'vm'): 10, ('dominated', 'emitted', 'unanchored', 'dfa'): 9, ('dominated', 'emitted', 'unanchored', 'vm'): 5, ('dominated', 'REFUSED', 'unanchored', 'dfa'): 3}
+   PAIR -> PAIR:C 29 {('dominated', 'emitted', 'unanchored', 'dfa'): 20, ('dominated', 'emitted', 'attempt', 'dfa'): 6, ('emitted', 'emitted', 'unanchored', 'dfa'): 1, ('dominated', 'emitted', 'attempt', 'vm'): 1, ('dominated', 'emitted', 'unanchored', 'vm'): 1}
+   PAIR -> PAIR:M 110 {('dominated', 'emitted', 'unanchored', 'dfa'): 29, ('dominated', 'REFUSED', 'unanchored', 'vm'): 25, ('emitted', 'emitted', 'unanchored', 'dfa'): 18, ('emitted', 'emitted', '', 'vm'): 12, ('emitted', 'emitted', 'unanchored', 'vm'): 10, ('dominated', 'emitted', 'unanchored', 'vm'): 6, ('dominated', 'emitted', 'attempt', 'dfa'): 6}
+   SPANNK -> FIX 0 {}
+   SPANNK:C -> FIX 19 {('emitted', 'dominated', 'unanchored', 'dfa'): 10, ('emitted', 'dominated', 'attempt', 'dfa'): 6, ('emitted', 'emitted', 'unanchored', 'dfa'): 1, ('emitted', 'dominated', 'attempt', 'vm'): 1, ('emitted', 'dominated', 'unanchored', 'vm'): 1}
+   PAIR -> SPANNK 44 {('emitted', 'emitted', 'unanchored', 'dfa'): 21, ('dominated', 'emitted', 'unanchored', 'dfa'): 11, ('emitted', 'emitted', '', 'vm'): 4, ('none', 'emitted', 'unanchored', 'dfa'): 4, ('dominated', 'dominated', 'empty', 'dfa'): 3, ('none', 'dominated', 'empty', 'dfa'): 1}
+   PAIR:C -> SPANNK:C 44 {('emitted', 'emitted', 'unanchored', 'dfa'): 31, ('emitted', 'emitted', '', 'vm'): 4, ('none', 'emitted', 'unanchored', 'dfa'): 4, ('dominated', 'dominated', 'empty', 'dfa'): 3, ('dominated', 'emitted', 'unanchored', 'dfa'): 1, ('none', 'dominated', 'empty', 'dfa'): 1}
+   rc differs 28 [b'((a)|b){0,3}c(?:(p)q|(r)){0,3}d', b'(?:ab\\K|a)b', b'(?>ab|a)b']
+utf8 compiled 5755
+   U -> U:A 0 {}
+   U -> U:C 63 {('emitted', 'emitted', 'unanchored', 'dfa'): 21, ('emitted', 'emitted', '', 'vm'): 13, ('dominated', 'emitted', 'unanchored', 'vm'): 11, ('dominated', 'emitted', 'unanchored', 'dfa'): 10, ('emitted', 'emitted', 'unanchored', 'vm'): 8}
+   U -> U:M 83 {('emitted', 'emitted', 'unanchored', 'dfa'): 24, ('emitted', 'emitted', '', 'vm'): 21, ('emitted', 'emitted', 'unanchored', 'vm'): 11, ('dominated', 'emitted', 'unanchored', 'vm'): 11, ('dominated', 'emitted', 'unanchored', 'dfa'): 10, ('dominated', 'REFUSED', 'unanchored', 'vm'): 6}
+   U:C -> U:M 20 {('emitted', 'emitted', '', 'vm'): 8, ('dominated', 'REFUSED', 'unanchored', 'vm'): 6, ('emitted', 'emitted', 'unanchored', 'vm'): 3, ('emitted', 'emitted', 'unanchored', 'dfa'): 3}
+   rc differs 6 [b'(?:ab\\K|a)b', b'(?>ab|a)b', b'(?>ab|a)b|abcd']
+ub compiled 5755
+   U -> U:A 11 {('dominated', 'emitted', 'attempt', 'dfa'): 6, ('dominated', 'emitted', 'unanchored', 'dfa'): 4, ('dominated', 'emitted', 'unanchored', 'vm'): 1}
+   U -> U:C 25 {('dominated', 'emitted', 'unanchored', 'dfa'): 16, ('dominated', 'emitted', 'attempt', 'dfa'): 6, ('emitted', 'emitted', 'unanchored', 'dfa'): 1, ('dominated', 'emitted', 'attempt', 'vm'): 1, ('dominated', 'emitted', 'unanchored', 'vm'): 1}
+   U -> U:M 118 {('dominated', 'REFUSED', 'unanchored', 'vm'): 28, ('dominated', 'emitted', 'unanchored', 'dfa'): 24, ('emitted', 'emitted', 'unanchored', 'dfa'): 19, ('dominated', 'REFUSED', 'unanchored', 'dfa'): 13, ('emitted', 'emitted', '', 'vm'): 12, ('emitted', 'emitted', 'unanchored', 'vm'): 9, ('dominated', 'emitted', 'unanchored', 'vm'): 6}
+   U:C -> U:M 93 {('dominated', 'REFUSED', 'unanchored', 'vm'): 28, ('emitted', 'emitted', 'unanchored', 'dfa'): 18, ('dominated', 'REFUSED', 'unanchored', 'dfa'): 13, ('emitted', 'emitted', '', 'vm'): 12, ('emitted', 'emitted', 'unanchored', 'vm'): 9, ('dominated', 'emitted', 'unanchored', 'dfa'): 8, ('dominated', 'emitted', 'unanchored', 'vm'): 5}
+   PAIR -> PAIR:C 25 {('dominated', 'emitted', 'unanchored', 'dfa'): 16, ('dominated', 'emitted', 'attempt', 'dfa'): 6, ('emitted', 'emitted', 'unanchored', 'dfa'): 1, ('dominated', 'emitted', 'attempt', 'vm'): 1, ('dominated', 'emitted', 'unanchored', 'vm'): 1}
+   PAIR -> PAIR:M 118 {('dominated', 'REFUSED', 'unanchored', 'vm'): 28, ('dominated', 'emitted', 'unanchored', 'dfa'): 24, ('emitted', 'emitted', 'unanchored', 'dfa'): 19, ('dominated', 'REFUSED', 'unanchored', 'dfa'): 13, ('emitted', 'emitted', '', 'vm'): 12, ('emitted', 'emitted', 'unanchored', 'vm'): 9, ('dominated', 'emitted', 'unanchored', 'vm'): 6}
+   SPANNK -> FIX 0 {}
+   SPANNK:C -> FIX 17 {('emitted', 'dominated', 'unanchored', 'dfa'): 8, ('emitted', 'dominated', 'attempt', 'dfa'): 6, ('emitted', 'emitted', 'unanchored', 'dfa'): 1, ('emitted', 'dominated', 'attempt', 'vm'): 1, ('emitted', 'dominated', 'unanchored', 'vm'): 1}
+   PAIR -> SPANNK 41 {('emitted', 'emitted', 'unanchored', 'dfa'): 20, ('dominated', 'emitted', 'unanchored', 'dfa'): 9, ('emitted', 'emitted', '', 'vm'): 4, ('none', 'emitted', 'unanchored', 'dfa'): 4, ('dominated', 'dominated', 'empty', 'dfa'): 3, ('none', 'dominated', 'empty', 'dfa'): 1}
+   PAIR:C -> SPANNK:C 41 {('emitted', 'emitted', 'unanchored', 'dfa'): 28, ('emitted', 'emitted', '', 'vm'): 4, ('none', 'emitted', 'unanchored', 'dfa'): 4, ('dominated', 'dominated', 'empty', 'dfa'): 3, ('dominated', 'emitted', 'unanchored', 'dfa'): 1, ('none', 'dominated', 'empty', 'dfa'): 1}
+   rc differs 41 [b'((a)|b){0,3}c(?:(p)q|(r)){0,3}d', b'(?:ab\\K|a)b', b'(?>ab|a)b']
+== priceB.log
+byte N -> N:B patterns 29 cells 203 no reading {}
+  english    cells    29 mean x1.006 slower    1 (3.4%) faster    0 worst x1.05 best x0.981
+  csource    cells    29 mean x1.002 slower    1 (3.4%) faster    0 worst x1.05 best x0.987
+  weblog     cells    29 mean x1.002 slower    0 (0.0%) faster    0 worst x1.05 best x0.983
+  json       cells    29 mean x1.005 slower    1 (3.4%) faster    0 worst x1.05 best x0.990
+  synthlog   cells    29 mean x1.002 slower    0 (0.0%) faster    0 worst x1.04 best x0.988
+  keyvalue   cells    29 mean x0.971 slower    0 (0.0%) faster    1 worst x1.05 best x0.404
+  randprint  cells    29 mean x0.998 slower    0 (0.0%) faster    0 worst x1.02 best x0.983
+  ALL        cells   203 mean x0.998 slower    3 (1.5%) faster    1 worst x1.05 best x0.404
+  no match   cells   160 mean x0.996 slower    3 (1.9%) faster    1 worst x1.05 best x0.404
+   x1.05 2.110->2.222 m=0 english b'a{2,2}b{0,4}c'
+   x1.05 1.637->1.720 m=0 csource b'a{2,2}b{0,4}c'
+   x1.05 1.541->1.618 m=0 json b'a{2,2}b{0,4}c'
+utf8 N -> N:B patterns 63 cells 441 no reading {}
+  english    cells    63 mean x1.004 slower    1 (1.6%) faster    0 worst x1.05 best x0.994
+  csource    cells    63 mean x1.003 slower    1 (1.6%) faster    0 worst x1.05 best x0.995
+  weblog     cells    63 mean x1.004 slower    1 (1.6%) faster    0 worst x1.07 best x0.995
+  json       cells    63 mean x0.986 slower    2 (3.2%) faster    2 worst x1.08 best x0.340
+  synthlog   cells    63 mean x0.967 slower    0 (0.0%) faster    3 worst x1.05 best x0.470
+  keyvalue   cells    63 mean x0.689 slower    1 (1.6%) faster   10 worst x1.05 best x0.068
+  randprint  cells    63 mean x1.002 slower    0 (0.0%) faster    0 worst x1.03 best x0.992
+  ALL        cells   441 mean x0.944 slower    6 (1.4%) faster   15 worst x1.08 best x0.068
+  no match   cells   429 mean x0.942 slower    5 (1.2%) faster   15 worst x1.07 best x0.068
+   x1.08 2.367->2.548 m=2742 json b'x(?>a|ab)c'
+   x1.07 2.064->2.211 m=0 weblog b'(?<=te)\\d*(?:z.|.z)'
+   x1.05 2.110->2.222 m=0 english b'a{2,2}b{0,4}c'
+   x1.05 1.514->1.592 m=0 keyvalue b'mi+d'
+   x1.05 1.637->1.720 m=0 csource b'a{2,2}b{0,4}c'
+   x1.05 1.541->1.618 m=0 json b'a{2,2}b{0,4}c'
+ub N -> N:B patterns 25 cells 225 no reading {}
+  english    cells    25 mean x1.001 slower    1 (4.0%) faster    1 worst x1.05 best x0.914
+  csource    cells    25 mean x0.999 slower    1 (4.0%) faster    1 worst x1.05 best x0.919
+  weblog     cells    25 mean x1.000 slower    0 (0.0%) faster    1 worst x1.05 best x0.948
+  json       cells    25 mean x1.005 slower    1 (4.0%) faster    0 worst x1.05 best x0.990
+  synthlog   cells    25 mean x0.998 slower    0 (0.0%) faster    1 worst x1.04 best x0.934
+  keyvalue   cells    25 mean x0.963 slower    0 (0.0%) faster    2 worst x1.05 best x0.404
+  randprint  cells    25 mean x0.998 slower    0 (0.0%) faster    0 worst x1.02 best x0.983
+  de         cells    25 mean x1.000 slower    0 (0.0%) faster    1 worst x1.02 best x0.919
+  ru         cells    25 mean x0.553 slower    0 (0.0%) faster    8 worst x1.00 best x0.124
+  ALL        cells   225 mean x0.933 slower    3 (1.3%) faster   15 worst x1.05 best x0.124
+  no match   cells   173 mean x0.912 slower    3 (1.7%) faster   15 worst x1.05 best x0.124
+   x1.05 2.110->2.222 m=0 english b'a{2,2}b{0,4}c'
+   x1.05 1.637->1.720 m=0 csource b'a{2,2}b{0,4}c'
+   x1.05 1.541->1.618 m=0 json b'a{2,2}b{0,4}c'
+byte SPANNK -> SPANNK:B patterns 19 cells 133 no reading {}
+  english    cells    19 mean x1.005 slower    1 (5.3%) faster    0 worst x1.05 best x0.981
+  csource    cells    19 mean x1.002 slower    1 (5.3%) faster    0 worst x1.05 best x0.987
+  weblog     cells    19 mean x1.002 slower    0 (0.0%) faster    0 worst x1.05 best x0.983
+  json       cells    19 mean x1.008 slower    1 (5.3%) faster    0 worst x1.05 best x0.991
+  synthlog   cells    19 mean x1.001 slower    0 (0.0%) faster    0 worst x1.04 best x0.988
+  keyvalue   cells    19 mean x0.955 slower    0 (0.0%) faster    1 worst x1.05 best x0.404
+  randprint  cells    19 mean x0.998 slower    0 (0.0%) faster    0 worst x1.01 best x0.983
+  ALL        cells   133 mean x0.996 slower    3 (2.3%) faster    1 worst x1.05 best x0.404
+  no match   cells   112 mean x0.994 slower    3 (2.7%) faster    1 worst x1.05 best x0.404
+   x1.05 2.110->2.222 m=0 english b'a{2,2}b{0,4}c'
+   x1.05 1.637->1.720 m=0 csource b'a{2,2}b{0,4}c'
+   x1.05 1.541->1.618 m=0 json b'a{2,2}b{0,4}c'
+ub PAIR -> PAIR:B patterns 25 cells 225 no reading {}
+  english    cells    25 mean x1.001 slower    1 (4.0%) faster    1 worst x1.05 best x0.914
+  csource    cells    25 mean x0.999 slower    1 (4.0%) faster    1 worst x1.05 best x0.919
+  weblog     cells    25 mean x1.000 slower    0 (0.0%) faster    1 worst x1.05 best x0.948
+  json       cells    25 mean x1.005 slower    1 (4.0%) faster    0 worst x1.05 best x0.990
+  synthlog   cells    25 mean x0.998 slower    0 (0.0%) faster    1 worst x1.04 best x0.934
+  keyvalue   cells    25 mean x0.963 slower    0 (0.0%) faster    2 worst x1.05 best x0.404
+  randprint  cells    25 mean x0.998 slower    0 (0.0%) faster    0 worst x1.02 best x0.983
+  de         cells    25 mean x1.000 slower    0 (0.0%) faster    1 worst x1.02 best x0.919
+  ru         cells    25 mean x0.553 slower    0 (0.0%) faster    8 worst x1.00 best x0.124
+  ALL        cells   225 mean x0.933 slower    3 (1.3%) faster   15 worst x1.05 best x0.124
+  no match   cells   173 mean x0.912 slower    3 (1.7%) faster   15 worst x1.05 best x0.124
+   x1.05 2.110->2.222 m=0 english b'a{2,2}b{0,4}c'
+   x1.05 1.637->1.720 m=0 csource b'a{2,2}b{0,4}c'
+   x1.05 1.541->1.618 m=0 json b'a{2,2}b{0,4}c'
+== agB.log
+byte N:B answers: patterns 29 ok 28 cells 87518 hits 4932 other Counter({'pcre2 refuses': 1}) []
+   growth: texts 116 quadratic under N:B 0 of them new 0 []
+utf8 N:B answers: patterns 63 ok 62 cells 236680 hits 8920 other Counter({'pcre2 refuses': 1}) []
+   growth: texts 252 quadratic under N:B 1 of them new 0 []
+ub N:B answers: patterns 25 ok 24 cells 72488 hits 5737 other Counter({'pcre2 refuses': 1}) []
+   growth: texts 100 quadratic under N:B 0 of them new 0 []
+== gen_byte.log
+dense byte N -> N:B patterns 1365 moved 229 Counter({'unanchored': 219, 'attempt': 10})
+  tight   cells 183 mean x1.107 over x1.05 175 over x1.5 0 worst x1.22 best x0.92; extra instructions a match, median 29 max 76
+     x1.22 46.72->56.88 'foo\\d*,'
+     x1.22 46.72->56.88 'foo\\d*;'
+     x1.22 46.72->56.88 'foo\\d*z'
+     x1.22 43.76->53.27 'foo.*z'
+     x1.22 43.76->53.27 'foo.*,'
+     x1.22 43.76->53.27 'foo.*;'
+  spaced  cells 183 mean x1.128 over x1.05 173 over x1.5 0 worst x1.25 best x0.93; extra instructions a match, median 42 max 89
+     x1.25 6.17->7.69 'foo\\d*,'
+     x1.25 6.17->7.69 'foo\\d*z'
+     x1.25 6.17->7.69 'foo\\d*;'
+     x1.25 6.49->8.08 'foo.*;'
+     x1.25 6.49->8.08 'foo.*z'
+     x1.25 6.49->8.08 'foo.*,'
+real byte N -> N:B patterns 1365 moved 229 Counter({'unanchored': 219, 'attempt': 10})
+  english   cells 150 mean x1.010 slower 8 faster 0 worst x1.06 best x0.974 answers differ 0 [(1.06, '(?<=é)[^#]*;(?=\\s)', 0.1, 0.1), (1.06, '(?<=é).*;(?=\\s)', 0.1, 0.1), (1.06, '(?<=é)[a-z ]*;', 0.1, 0.1)]
+  csource   cells 150 mean x1.003 slower 0 faster 0 worst x1.05 best x0.981 answers differ 0 [(1.05, '(?<=ab|b)\\d*e', 1.09, 1.14), (1.04, 'q.*;', 0.56, 0.59), (1.04, '(?<=ab|b).*d', 4.48, 4.65)]
+  weblog    cells 150 mean x1.001 slower 0 faster 0 worst x1.04 best x0.986 answers differ 0 [(1.04, '(?<=ab|b)[a-z ]*e', 1.58, 1.65), (1.02, '(?<=ab|b).*d', 6.16, 6.31), (1.02, 'q.*;', 1.21, 1.23)]
+  keyvalue  cells 150 mean x0.503 slower 0 faster 44 worst x1.04 best x0.002 answers differ 0 [(1.04, '(?<=ab|b).*d', 10.98, 11.44), (1.03, '(?<=ab|b)[a-z ]*d', 1.89, 1.94), (1.02, '(?<=id=).*e', 16.15, 16.51)]
+grow byte N -> N:B patterns 1365 moved 229 Counter({'unanchored': 219, 'attempt': 10})
+  growth texts 800 quadratic with the cure 0 new 0 []
+  by scan [patterns, new] {'unanchored': [193, 0], 'attempt': [7, 0]}
+ans byte N -> N:B patterns 1365 moved 229 Counter({'unanchored': 219, 'attempt': 10})
+  answers ok 120 of 120 cells 285772 hits 14268 Counter()

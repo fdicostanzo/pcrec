@@ -1,0 +1,85 @@
+drill: 12 outcomes, 8 verdicts, 0 wrong
+
+SPAN byte, mover: 266 cells
+   same       {'loses': 0, 'even': 6, 'gains': 57}
+   rarer      {'loses': 0, 'even': 32, 'gains': 112}
+   old-dense  {'loses': 0, 'even': 0, 'gains': 4}
+   commoner   {'loses': 24, 'even': 13, 'gains': 18}
+   new-dense  {'loses': 0, 'even': 0, 'gains': 0}
+     x1.77  0.75% -> 1.62% real b'(?<=item )done' apache
+     x1.37  1.09% -> 1.55% real b'(?<=ab)(?:cd|ce)' keyvalue
+     x1.34  1.09% -> 1.55% real b'(?<*ab)c' keyvalue
+     x1.34  1.09% -> 1.55% real b'(?<=ab)(?<!xb)c' keyvalue
+     x1.34  1.09% -> 1.55% real b'(?<=ab)(?<=b)c' keyvalue
+     x1.34  1.09% -> 1.55% real b'(?<=ab)c' keyvalue
+   losses the byte does not explain: 0 []
+
+SPAN byte, everyday: 91 cells
+   same       {'loses': 0, 'even': 2, 'gains': 12}
+   rarer      {'loses': 0, 'even': 3, 'gains': 51}
+   old-dense  {'loses': 0, 'even': 0, 'gains': 1}
+   commoner   {'loses': 5, 'even': 6, 'gains': 5}
+   new-dense  {'loses': 6, 'even': 0, 'gains': 0}
+     x7.58  0.36% -> 8.75% real (?<=key=)[a-z]+ keyvalue
+     x3.41  0.70% -> 8.75% real (?<=status=)failed keyvalue
+     x1.77  0.75% -> 1.62% real (?<=item )done apache
+     x1.68  3.72% -> 8.75% real (?<=level=)error keyvalue
+     x1.55  0.44% -> 1.51% real (?<=price: )\d+ synthlog
+     x1.42  1.72% -> 8.75% real (?<=host=)\w+ keyvalue
+   losses the byte does not explain: 0 []
+
+SPAN uflat, mover: 245 cells
+   same       {'loses': 0, 'even': 19, 'gains': 51}
+   rarer      {'loses': 0, 'even': 0, 'gains': 112}
+   old-dense  {'loses': 0, 'even': 0, 'gains': 4}
+   commoner   {'loses': 45, 'even': 1, 'gains': 13}
+   new-dense  {'loses': 0, 'even': 0, 'gains': 0}
+     x1.71  0.75% -> 1.62% real b'(?<=item )done' apache
+     x1.43  0.04% -> 0.14% real b'(?<=ab)(?:cd|ce)' russian
+     x1.41  0.04% -> 0.14% real b'(?<=ab)(?<!xb)c' russian
+     x1.41  0.04% -> 0.14% real b'(?<*ab)c' russian
+     x1.41  0.04% -> 0.14% real b'(?<=ab)c' russian
+     x1.41  0.04% -> 0.14% real b'(?<=ab)c(?<=bc)' russian
+   losses the byte does not explain: 0 []
+
+SPAN uflat, everyday: 98 cells
+   same       {'loses': 0, 'even': 3, 'gains': 11}
+   rarer      {'loses': 0, 'even': 6, 'gains': 54}
+   old-dense  {'loses': 0, 'even': 0, 'gains': 1}
+   commoner   {'loses': 10, 'even': 3, 'gains': 4}
+   new-dense  {'loses': 6, 'even': 0, 'gains': 0}
+     x7.46  0.36% -> 8.75% real (?<=key=)[a-z]+ keyvalue
+     x3.81  0.00% -> 0.47% real (?<=é)e japanese
+     x3.38  0.70% -> 8.75% real (?<=status=)failed keyvalue
+     x1.71  0.75% -> 1.62% real (?<=item )done apache
+     x1.68  3.72% -> 8.75% real (?<=level=)error keyvalue
+     x1.52  0.44% -> 1.51% real (?<=price: )\d+ synthlog
+   losses the byte does not explain: 0 []
+
+TABLE (a): 1280 cells
+   same       {'loses': 0, 'even': 205, 'gains': 0}
+   rarer      {'loses': 0, 'even': 18, 'gains': 524}
+   old-dense  {'loses': 0, 'even': 0, 'gains': 72}
+   commoner   {'loses': 308, 'even': 16, 'gains': 0}
+   new-dense  {'loses': 137, 'even': 0, 'gains': 0}
+     x33.39  0.35% -> 27.35% real คุณพ cv_th
+     x32.60  0.35% -> 27.35% real ญช cv_th
+     x31.35  0.48% -> 31.30% real დოგებმაც cv_ka
+     x30.82  0.48% -> 31.30% real სამიც cv_ka
+     x30.76  0.48% -> 31.30% real აქაც cv_ka
+     x26.05  0.16% -> 14.80% real සිදුවූ cv_si
+   losses the byte does not explain: 0 []
+
+TABLE (b): 1280 cells
+   same       {'loses': 0, 'even': 951, 'gains': 0}
+   rarer      {'loses': 0, 'even': 4, 'gains': 225}
+   old-dense  {'loses': 0, 'even': 0, 'gains': 67}
+   commoner   {'loses': 26, 'even': 6, 'gains': 0}
+   new-dense  {'loses': 1, 'even': 0, 'gains': 0}
+     x5.26  0.47% -> 4.49% real porzuć cv_pl
+     x5.20  0.47% -> 4.49% real uwzględnić cv_pl
+     x5.19  0.47% -> 4.49% real usłyszeć cv_pl
+     x4.13  0.64% -> 4.49% real zbadałeś cv_pl
+     x2.27  0.54% -> 1.75% real nějaký cv_cs
+     x2.27  1.53% -> 4.49% real sznurku cv_pl
+   losses the byte does not explain: 0 []
