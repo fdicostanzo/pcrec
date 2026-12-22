@@ -77,6 +77,11 @@ CELLS = [
  ("review r283 F2: a group opened at the front of a rest keeps what follows it (S4849)", "re", "a(?:bb)cab|ab", [b"abbcab", b"abb", b"xab"]),
  ("review r283 F2: a span is counted for the width in hand, not the last one asked (S4850)", "re", "ab|a|ad|c", [b"ad", b"ab", b"c"]),
  ("review r283 F2: the adjacency head reads every element of a branch (S4851)", "re", "c|ac?|a", [b"ac", b"a", b"c"]),
+ # K203: the two classes differ and share one 64-bit `anf_cls_hash` (found by a birthday search; stale if that hash changes)
+ ("K203: two different classes with one hash are not duplicates (S4935)", "utf8", "[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]x|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]x",
+  ["\u6000x".encode(), "\u5fd4x".encode(), "\u4e6dx".encode(), "\u5fd5x".encode()]),
+ ("K203: nor one prefix (S4935)", "utf8", "[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]x|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]y",
+  ["\u6000y".encode(), "\u5fd4y".encode(), "\u5fd4x".encode(), "\u4e6by".encode()]),
 ]
 
 def main():

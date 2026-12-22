@@ -12,5 +12,5 @@ SAB_DESC='a group opened at the front of a branch drops what follows it'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4849."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return n == 1 ? in : anf_seq_join(cx, &in, in.n, &v, 1);'
+SAB_BEFORE='    return n == 1 ? in : anf_seq_join(r, &in, in.n, &v, 1);'
 SAB_AFTER='    return in;   /* SABOTAGE S4849 */'

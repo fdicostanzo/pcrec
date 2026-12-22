@@ -65,15 +65,25 @@
  * the length of the list once per round of each. CHARGED AS READS, many to a
  * unit (`anf_tick_reads`): the branches a pass reads, the pass itself, the
  * count of the whole list per width, the heads a bucket chain walks past, and
- * the positions compared of two branches whose keys are equal by accident.
+ * the positions compared of two branches whose keys are equal by accident, and
+ * a lookup of a class that walks past many others.
  * Past it the call starts no new fold or run and leaves the rest of its lists
  * as they are (a decline, never a refusal). NOT CHARGED: what is linear in a
  * list's text and done once per round of it (describing it, its tables by
  * branch and by width); the comparison that confirms a fold, or a pair the
- * reach test then refuses: at most two per branch read, but each as long as
- * the branch and its classes' interval lists (K203); the branches a span walk
- * skips, or passes on row 2 without a comparison (linear per fold); and the
- * unions a fold builds, or a head over an alternation (K160).
+ * reach test then refuses; the branches a span walk skips, or passes on row 2
+ * without a comparison (linear per fold); and the unions a fold builds, or a
+ * head over an alternation (K160).
+ *
+ * EQUAL CLASSES. An interval is read twice when its class enters the call or is
+ * made by a fold, to hash it and to confirm the class's record (`AnfCls`), and
+ * never to compare two branches: that is one pointer a position (K203). It is
+ * what bounds the comparison that confirms a fold: one pass makes at most two
+ * per branch, and of `m` different branches one has a partner at `log2 m` of
+ * its positions on average, so they step over at most `2 log2 m` positions for
+ * each read charged. P still pays the interval count of the classes it
+ * compares, more than a pointer test costs: that charge decides which lists are
+ * finished, and it did not move with the test.
  *
  * SHAPE. A branch is an `AnfSeq`, a sequence of its elements, from the first
  * line of the procedure to the last; the rests P makes and the heads S makes
@@ -82,6 +92,7 @@
 #include "../core/internal.h"
 #include "facts/desc.h"
 
+#include <limits.h>
 #include <string.h>
 
 /* A hash: of one class, or (a sum of them) of a branch or of all of it but one
@@ -89,6 +100,21 @@
  * enumeration, and so are two code points with one class hash. 64-bit pairs
  * can still be searched for, so a false match is charged (`anf_key_confirm`). */
 typedef uint64_t AnfKey;
+
+/* A DISTINCT CLASS of one call: every element that holds this set points at
+ * this one record, so two elements are equal exactly when their pointers are
+ * and no comparison of branches reads an interval (K203). It holds the interval
+ * list and not a node: nodes of one set differ in what else they carry (their
+ * branch count), so a branch keeps its own node and the record never reaches
+ * the tree. A published list is never written (cpset.c `pcrec_cpset_publish`),
+ * which is all the record relies on. */
+typedef struct AnfCls AnfCls;
+struct AnfCls {
+    AnfKey              h;      /* the hash of the list (anf_cls_hash) */
+    const PcrecCpRange *iv;
+    int                 n;
+    AnfCls             *next;   /* the next record in its bucket */
+};
 
 /* A branch as the sequence of its spine elements. The arrays are SHARED: what
  * is left of a branch after its prefix is a window on the same arrays, so a
@@ -102,7 +128,8 @@ typedef uint64_t AnfKey;
 typedef struct {
     Ast     **el;       /* the elements, left to right; an empty branch holds
                          * one `A_EMPTY` */
-    AnfKey   *ph;       /* each class element's hash (anf_cls_hash) */
+    AnfCls  **cl;       /* each class element's record (anf_cls_of); other
+                         * elements have none */
     int       n;
     Ast      *node;     /* the tree this sequence is, or NULL: not built */
 } AnfSeq;
@@ -111,7 +138,7 @@ typedef struct {
 typedef struct {
     AnfSeq     *seq;    /* the branch; a fold rewrites it in place */
     const Ast **pos;    /* MERGEABLE: its `w` class nodes, left to right (`seq->el`) */
-    AnfKey     *ph;     /* MERGEABLE: one hash per position (`seq->ph`) */
+    AnfCls    **cl;     /* MERGEABLE: one record per position (`seq->cl`) */
     AnfKey      sum;    /* MERGEABLE: `anf_mix` over every position */
     int         w;      /* MERGEABLE: its width in positions */
     bool        merge;  /* a fixed-position set sequence */
@@ -124,6 +151,8 @@ typedef struct {
  * depth of the list in hand, and the caller's counters. */
 typedef struct {
     Ctx            *cx;
+    Arena          *tmp;     /* what dies with the call: the class records and
+                              * every sequence's array of them */
     PcrecAnfRules   rules;
     PdCfg           pd;
     long long       work;
@@ -133,6 +162,12 @@ typedef struct {
                               * next merge: a pair per list and round is as
                               * large as the widest branch every time (K197) */
     int             widthcap;   /* the entries each of the two has */
+    AnfCls        **cls;     /* the distinct classes, by hash (`anf_cls_of`) */
+    unsigned        clscap;  /* its buckets: 0, or a power of two */
+    unsigned        ncls;    /* its records */
+    long long       ivs;     /* intervals hashed, and those read by the hash or */
+    long long       ivsteps; /* by a comparison: a count for the growth witness
+                              * (`pcrec_walk_trace`); no decision reads it */
     PcrecAnfStats  *st;
 } AnfRun;
 
@@ -159,10 +194,13 @@ static bool anf_tick(AnfRun *r, long long n)
  * their times add up (K198 has the measurements, and the cure to build before
  * this number moves again). A pass costs `ANF_PASS_READS` more than the reads
  * it makes (clearing its buckets). A plain count over the list hashes nothing
- * and is charged one read for `ANF_COUNTS_PER_READ` branches. */
+ * and is charged one read for `ANF_COUNTS_PER_READ` branches. The lookup of a
+ * class is charged only when it walks past more than `ANF_LOOKUP_FREE` records
+ * or intervals: chance does not get there, so what is charged was built. */
 #define ANF_READS_PER_UNIT 512
 #define ANF_PASS_READS     3
 #define ANF_COUNTS_PER_READ 8
+#define ANF_LOOKUP_FREE     8
 
 /* Charges `n` reads; the remainder under a whole unit is carried. */
 static bool anf_tick_reads(AnfRun *r, long long n)
@@ -171,6 +209,14 @@ static bool anf_tick_reads(AnfRun *r, long long n)
     long long units = r->reads / ANF_READS_PER_UNIT;
     r->reads -= units * ANF_READS_PER_UNIT;
     return anf_tick(r, units);
+}
+
+/* The bucket of key `k` of `mask` + 1. A branch key is a SUM, and terms that
+ * agree in their low bits are easy to find, so the bucket is not the low bits
+ * of the key: the high half is folded in and multiplied through first. */
+static unsigned anf_slot(AnfKey k, unsigned mask)
+{
+    return (unsigned)((k ^ (k >> 32)) * 0x9e3779b97f4a7c15u >> 32) & mask;
 }
 
 /* A hash of class `a`'s interval list, the key unit of the grouping. */
@@ -184,16 +230,75 @@ static AnfKey anf_cls_hash(const Ast *a)
     return h ^ (AnfKey)a->u.cls.n;
 }
 
+/* The first of the `n` intervals at which lists `x` and `y` differ, or `n`. */
+static int anf_iv_diff(const PcrecCpRange *x, const PcrecCpRange *y, int n)
+{
+    int i = 0;
+    while (i < n && x[i].lo == y[i].lo && x[i].hi == y[i].hi) i++;
+    return i;
+}
+
 /* Do classes `a` and `b` hold the same set? Published lists are normalized
- * (sorted, disjoint, non-adjacent), so equal sets are equal lists. */
-static bool anf_cls_eq(const Ast *a, const Ast *b)
+ * (sorted, disjoint, non-adjacent), so equal sets are equal lists. It READS the
+ * lists, and counts that in `r` (NULL: the head column's callbacks, which have
+ * no call): two elements of branches compare their records instead. */
+static bool anf_cls_eq(AnfRun *r, const Ast *a, const Ast *b)
 {
     if (a == b) return true;
     if (a->u.cls.n != b->u.cls.n) return false;
-    for (int i = 0; i < a->u.cls.n; i++)
-        if (a->u.cls.iv[i].lo != b->u.cls.iv[i].lo ||
-            a->u.cls.iv[i].hi != b->u.cls.iv[i].hi) return false;
-    return true;
+    int d = anf_iv_diff(a->u.cls.iv, b->u.cls.iv, a->u.cls.n);
+    if (r) r->ivsteps += d;
+    return d == a->u.cls.n;
+}
+
+/* Doubles the table of distinct classes. */
+static void anf_cls_grow(AnfRun *r)
+{
+    unsigned cap = r->clscap ? 2 * r->clscap : 16;
+    AnfCls **t = pcrec_arena_alloc(r->tmp, (size_t)cap * sizeof *t);
+    for (unsigned i = 0; i < r->clscap; i++)
+        for (AnfCls *e = r->cls[i], *next; e; e = next) {
+            next = e->next;
+            AnfCls **slot = &t[anf_slot(e->h, cap - 1)];
+            e->next = *slot;
+            *slot = e;
+        }
+    r->cls = t;
+    r->clscap = cap;
+}
+
+/* The record of class `a`'s set, made on its first use in this call. COST: two
+ * reads of each interval of `a`, one to hash it and one to confirm the record
+ * found. The records walked past, and the intervals compared of one whose hash
+ * is equal by accident, are not bounded by `a` and are charged as reads. Past
+ * the work bound nothing is looked up: the class then equals no other, and no
+ * new fold or run would start. */
+static AnfCls *anf_cls_of(AnfRun *r, const Ast *a)
+{
+    AnfKey h = anf_cls_hash(a);
+    int n = a->u.cls.n;
+    long long past = 0;
+    r->ivs += n;
+    r->ivsteps += n;
+    if (r->ncls == r->clscap) anf_cls_grow(r);
+    AnfCls **slot = &r->cls[anf_slot(h, r->clscap - 1)], *found = NULL;
+    for (AnfCls *e = *slot; e && !anf_spent(r); e = e->next, past++) {
+        if (e->h != h || e->n != n) continue;
+        int d = anf_iv_diff(e->iv, a->u.cls.iv, n);
+        r->ivsteps += d;
+        if (d == n) {
+            found = e;
+            break;
+        }
+        past += d;
+    }
+    if (past > ANF_LOOKUP_FREE) anf_tick_reads(r, past);
+    if (found) return found;
+    AnfCls *e = pcrec_arena_alloc(r->tmp, sizeof *e);
+    *e = (AnfCls){ h, a->u.cls.iv, n, *slot };
+    *slot = e;
+    r->ncls++;
+    return e;
 }
 
 /* Do classes `a` and `b` share no member? A merge walk over two sorted lists. */
@@ -210,9 +315,8 @@ static bool anf_cls_disjoint(const Ast *a, const Ast *b)
 }
 
 /* A new class node holding the union of `a` and `b`. */
-static const Ast *anf_cls_union(Ctx *cx, const Ast *a, const Ast *b)
+static Ast *anf_cls_union(Ctx *cx, const Ast *a, const Ast *b)
 {
-    if (anf_cls_eq(a, b)) return a;
     Ast *u = pcrec_ast_node(cx, A_CLASS);
     PcrecCpSet s;
     pcrec_cpset_init(&s, &cx->arena);
@@ -222,28 +326,25 @@ static const Ast *anf_cls_union(Ctx *cx, const Ast *a, const Ast *b)
     return u;
 }
 
-/* The class rule M leaves at a folded position: the union of `a` and `b`,
- * recording the branches it stands for (`pcrec_cls_branches`), so a reader
- * can count the chain the fold replaced. Equal sets are a duplicate, kept
- * as `a`. */
+/* The class rule M leaves at a folded position: the union of the unequal `a`
+ * and `b`, recording the branches it stands for (`pcrec_cls_branches`), so a
+ * reader can count the chain the fold replaced. */
 static const Ast *anf_cls_fold(Ctx *cx, const Ast *a, const Ast *b)
 {
-    const Ast *u = anf_cls_union(cx, a, b);
-    if (u != a)
-        pcrec_cls_set_branches(cx, (Ast *)u, pcrec_cls_branches(cx, a) +
-                                             pcrec_cls_branches(cx, b));
+    Ast *u = anf_cls_union(cx, a, b);
+    pcrec_cls_set_branches(cx, u, pcrec_cls_branches(cx, a) + pcrec_cls_branches(cx, b));
     return u;
 }
 
 /* The code-point alphabet of the head column: a position is a class node. */
 static const void *anf_pd_join(Ctx *cx, const void *a, const void *b)
 {
-    return anf_cls_union(cx, a, b);
+    return anf_cls_eq(NULL, a, b) ? a : anf_cls_union(cx, a, b);
 }
 
 static bool anf_pd_same(const void *a, const void *b)
 {
-    return anf_cls_eq(a, b);
+    return anf_cls_eq(NULL, a, b);
 }
 
 static const PdAlpha anf_pd_cls = { anf_pd_join, anf_pd_same };
@@ -329,50 +430,50 @@ static AnfKey anf_mix(AnfKey h, int i)
 /* ---- branches as element sequences ------------------------------------- */
 
 /* Fresh arrays for a sequence of `n` elements. */
-static AnfSeq anf_seq_new(Ctx *cx, int n)
+static AnfSeq anf_seq_new(AnfRun *r, int n)
 {
     AnfSeq s = { .n = n };
-    s.el = pcrec_arena_alloc(&cx->arena, (size_t)n * sizeof *s.el);
-    s.ph = pcrec_arena_alloc(&cx->arena, (size_t)n * sizeof *s.ph);
+    s.el = pcrec_arena_alloc(&r->cx->arena, (size_t)n * sizeof *s.el);
+    s.cl = pcrec_arena_alloc(r->tmp, (size_t)n * sizeof *s.cl);
     return s;
 }
 
 /* The sequence of tree `a`. */
-static AnfSeq anf_seq_of(Ctx *cx, Ast *a)
+static AnfSeq anf_seq_of(AnfRun *r, Ast *a)
 {
     AnfSeq s = { .node = a };
-    s.n = pcrec_spine_flatten(cx, a, A_CAT, &s.el);
-    s.ph = pcrec_arena_alloc(&cx->arena, (size_t)s.n * sizeof *s.ph);
+    s.n = pcrec_spine_flatten(r->cx, a, A_CAT, &s.el);
+    s.cl = pcrec_arena_alloc(r->tmp, (size_t)s.n * sizeof *s.cl);
     for (int i = 0; i < s.n; i++)
-        if (s.el[i]->k == A_CLASS) s.ph[i] = anf_cls_hash(s.el[i]);
+        if (s.el[i]->k == A_CLASS) s.cl[i] = anf_cls_of(r, s.el[i]);
     return s;
 }
 
 /* `a`'s first `an` elements followed by `b`'s from `from` on, in arrays of
  * their own. What stands behind another element is kept as it is, an `A_CAT`
  * included: only the front is opened, and `a`'s front is open. */
-static AnfSeq anf_seq_join(Ctx *cx, const AnfSeq *a, int an, const AnfSeq *b, int from)
+static AnfSeq anf_seq_join(AnfRun *r, const AnfSeq *a, int an, const AnfSeq *b, int from)
 {
     int bn = b->n - from;
-    AnfSeq s = anf_seq_new(cx, an + bn);
+    AnfSeq s = anf_seq_new(r, an + bn);
     memcpy(s.el, a->el, (size_t)an * sizeof *s.el);
-    memcpy(s.ph, a->ph, (size_t)an * sizeof *s.ph);
+    memcpy(s.cl, a->cl, (size_t)an * sizeof *s.cl);
     if (bn) {
         memcpy(s.el + an, b->el + from, (size_t)bn * sizeof *s.el);
-        memcpy(s.ph + an, b->ph + from, (size_t)bn * sizeof *s.ph);
+        memcpy(s.cl + an, b->cl + from, (size_t)bn * sizeof *s.cl);
     }
     return s;
 }
 
 /* The `n` elements of `s` from `from` on: a window on `s`'s arrays, an EMPTY
  * branch when `n` is 0. An `A_CAT` in front is opened, which copies. */
-static AnfSeq anf_seq_part(Ctx *cx, const AnfSeq *s, int from, int n)
+static AnfSeq anf_seq_part(AnfRun *r, const AnfSeq *s, int from, int n)
 {
-    if (n == 0) return anf_seq_of(cx, pcrec_ast_node(cx, A_EMPTY));
-    AnfSeq v = { s->el + from, s->ph + from, n, n == 1 ? s->el[from] : NULL };
+    if (n == 0) return anf_seq_of(r, pcrec_ast_node(r->cx, A_EMPTY));
+    AnfSeq v = { s->el + from, s->cl + from, n, n == 1 ? s->el[from] : NULL };
     if (v.el[0]->k != A_CAT) return v;
-    AnfSeq in = anf_seq_of(cx, v.el[0]);
-    return n == 1 ? in : anf_seq_join(cx, &in, in.n, &v, 1);
+    AnfSeq in = anf_seq_of(r, v.el[0]);
+    return n == 1 ? in : anf_seq_join(r, &in, in.n, &v, 1);
 }
 
 /* The tree of `s`, built on the first ask. */
@@ -398,10 +499,10 @@ static void anf_describe(AnfBr *b, AnfSeq *s)
     int w = s->n;
     for (int i = 0; i < w; i++) {
         if (s->el[i]->k != A_CLASS) return;
-        b->sum += anf_mix(s->ph[i], i);
+        b->sum += anf_mix(s->cl[i]->h, i);
     }
     b->pos = (const Ast **)s->el;
-    b->ph = s->ph;
+    b->cl = s->cl;
     b->w = w;
     b->merge = true;
 }
@@ -411,7 +512,7 @@ static void anf_describe(AnfBr *b, AnfSeq *s)
  * step per branch and not its width. It only proposes; `anf_key_diff` decides. */
 static AnfKey anf_key(const AnfBr *b, int p)
 {
-    return p < 0 ? b->sum : b->sum - anf_mix(b->ph[p], p);
+    return p < 0 ? b->sum : b->sum - anf_mix(b->cl[p]->h, p);
 }
 
 /* The first position other than `p` at which mergeable branches `a` and `b` of
@@ -420,7 +521,7 @@ static AnfKey anf_key(const AnfBr *b, int p)
 static int anf_key_diff(const AnfBr *a, const AnfBr *b, int p)
 {
     int i = 0;
-    while (i < a->w && (i == p || anf_cls_eq(a->pos[i], b->pos[i]))) i++;
+    while (i < a->w && (i == p || a->cl[i] == b->cl[i])) i++;
     return i;
 }
 
@@ -506,12 +607,10 @@ static void anf_heads_init(Ctx *cx, AnfHeads *t, int n)
     anf_heads_clear(t, n);
 }
 
-/* The bucket of key `k`. A key is a SUM, and terms that agree in their low bits
- * are easy to find, so the bucket is not the low bits of the key: the high
- * half is folded in and multiplied through first. */
+/* The bucket of key `k`. */
 static int *anf_bucket(const AnfHeads *t, AnfKey k)
 {
-    return &t->bucket[((k ^ (k >> 32)) * 0x9e3779b97f4a7c15u >> 32) & t->mask];
+    return &t->bucket[anf_slot(k, t->mask)];
 }
 
 /* Drops every mergeable branch identical to an earlier live mergeable one;
@@ -589,10 +688,12 @@ static int anf_merge_pass(AnfRun *r, AnfMerge *m, const int *mem, int nm, int w,
         }
         anf_tick_reads(r, steps);
         if (into >= 0) {
-            b[into].sum -= anf_mix(b[into].ph[p], p);
-            b[into].pos[p] = anf_cls_fold(cx, b[into].pos[p], b[j].pos[p]);
-            b[into].ph[p] = anf_cls_hash(b[into].pos[p]);
-            b[into].sum += anf_mix(b[into].ph[p], p);
+            if (b[into].cl[p] != b[j].cl[p]) {   /* equal: a duplicate a fold made */
+                b[into].sum -= anf_mix(b[into].cl[p]->h, p);
+                b[into].pos[p] = anf_cls_fold(cx, b[into].pos[p], b[j].pos[p]);
+                b[into].cl[p] = anf_cls_of(r, b[into].pos[p]);
+                b[into].sum += anf_mix(b[into].cl[p]->h, p);
+            }
             b[into].seq->node = NULL;
             b[j].dead = true;
             folds++;
@@ -694,7 +795,7 @@ static bool anf_node_same(AnfRun *r, const Ast *a, const Ast *b)
         switch (a->k) {
         case A_CLASS:
             if (!anf_tick(r, a->u.cls.n)) return false;
-            return anf_cls_eq(a, b);
+            return anf_cls_eq(r, a, b);
         case A_EMPTY:
             return true;
         case A_CTX:
@@ -752,7 +853,7 @@ static AnfSeq anf_sublist(AnfRun *r, AnfSeq *sub, int m)
     if (m == 1) return sub[0];
     Ast **node = pcrec_arena_alloc(&r->cx->arena, (size_t)m * sizeof *node);
     for (int i = 0; i < m; i++) node[i] = anf_seq_tree(r->cx, &sub[i]);
-    return anf_seq_of(r->cx, pcrec_spine_build(r->cx, A_ALT, node, m));
+    return anf_seq_of(r, pcrec_spine_build(r->cx, A_ALT, node, m));
 }
 
 /* Rule P over `br[0..*n)`; true when it factored a run. */
@@ -765,7 +866,7 @@ static bool anf_prefix(AnfRun *r, AnfSeq *br, int *n)
         int j = i + 1;
         if (br[i].el[0]->k == A_CLASS)
             while (j < *n && br[j].el[0]->k == A_CLASS && anf_tick(r, 1 + br[j].el[0]->u.cls.n) &&
-                   anf_cls_eq(br[i].el[0], br[j].el[0])) j++;
+                   br[i].cl[0] == br[j].cl[0]) j++;
         if (j - i < 2) { br[out++] = br[i++]; continue; }
         int k = 1;
         for (;;) {
@@ -773,15 +874,15 @@ static bool anf_prefix(AnfRun *r, AnfSeq *br, int *n)
             for (int x = i; x < j && all; x++)
                 all = br[x].n > k && br[x].el[k]->k == A_CLASS && br[i].n > k &&
                       br[i].el[k]->k == A_CLASS && anf_tick(r, 1 + br[x].el[k]->u.cls.n) &&
-                      anf_cls_eq(br[i].el[k], br[x].el[k]);
+                      br[i].cl[k] == br[x].cl[k];
             if (!all) break;
             k++;
         }
         AnfSeq *rest = pcrec_arena_alloc(&cx->arena, (size_t)(j - i) * sizeof *rest);
-        for (int x = i; x < j; x++) rest[x - i] = anf_seq_part(cx, &br[x], k, br[x].n - k);
+        for (int x = i; x < j; x++) rest[x - i] = anf_seq_part(r, &br[x], k, br[x].n - k);
         AnfSeq tail = anf_sublist(r, rest, j - i);
-        br[out++] = tail.n ? anf_seq_join(cx, &br[i], k, &tail, 0)
-                           : anf_seq_part(cx, &br[i], 0, k);
+        br[out++] = tail.n ? anf_seq_join(r, &br[i], k, &tail, 0)
+                           : anf_seq_part(r, &br[i], 0, k);
         if (r->st) r->st->factored++;
         changed = true;
         i = j;
@@ -811,10 +912,10 @@ static bool anf_suffix(AnfRun *r, AnfSeq *br, int *n)
             s++;
         }
         AnfSeq *head = pcrec_arena_alloc(&cx->arena, (size_t)(j - i) * sizeof *head);
-        for (int x = i; x < j; x++) head[x - i] = anf_seq_part(cx, &br[x], 0, br[x].n - s);
+        for (int x = i; x < j; x++) head[x - i] = anf_seq_part(r, &br[x], 0, br[x].n - s);
         AnfSeq lead = anf_sublist(r, head, j - i);
-        br[out++] = lead.n ? anf_seq_join(cx, &lead, lead.n, &br[i], len - s)
-                           : anf_seq_part(cx, &br[i], len - s, s);
+        br[out++] = lead.n ? anf_seq_join(r, &lead, lead.n, &br[i], len - s)
+                           : anf_seq_part(r, &br[i], len - s, s);
         if (r->st) r->st->factored++;
         changed = true;
         i = j;
@@ -842,15 +943,19 @@ static int anf_list(AnfRun *r, AnfSeq *br, int n)
 
 int pcrec_altnf(Ctx *cx, Ast **br, int n, PcrecAnfRules rules, PcrecAnfStats *st)
 {
+    if (n < 2) return n;
+    Scope sc = pcrec_scope_open(&cx->arena);
+    Arena *tmp = pcrec_scope_arena(&sc);
     /* `max_pos` reuses the req walk's run bound in CHARACTER POSITIONS, not
      * bytes: limits.def states this second reader and its unit (review r5
      * altcode SLOT-6). */
-    AnfRun r = { .cx = cx, .rules = rules, .st = st,
+    AnfRun r = { .cx = cx, .tmp = tmp, .rules = rules, .st = st,
                  .pd = { &anf_pd_cls, 0, PCREC_MAX_REQ_RUN_SCAN } };
-    if (n < 2) return n;
     AnfSeq *seq = pcrec_arena_alloc(&cx->arena, (size_t)n * sizeof *seq);
-    for (int i = 0; i < n; i++) seq[i] = anf_seq_of(cx, br[i]);
+    for (int i = 0; i < n; i++) seq[i] = anf_seq_of(&r, br[i]);
     n = anf_list(&r, seq, n);
+    pcrec_walk_trace("classeq", r.ivs < INT_MAX ? (int)r.ivs : INT_MAX, r.ivsteps);
     for (int i = 0; i < n; i++) br[i] = anf_seq_tree(cx, &seq[i]);
+    pcrec_scope_close(&sc);
     return n;
 }

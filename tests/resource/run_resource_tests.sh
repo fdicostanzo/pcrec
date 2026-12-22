@@ -1430,6 +1430,17 @@ echo
 #            position: 550 million reads, over what PCREC_MAX_ALTNF_WORK buys.
 #            It must give up. The one slow line here, about 6 s of CPU: half a
 #            billion reads take 2.5 s whatever the witness.
+# EQUAL CLASSES (K203), a count and no clock: `cube` is 32 branches of N \p{Greek}
+# (36 intervals) but for the last five letters, all combinations of `a` and `c`,
+# with a blocker between every two, beside a cascade of 300 that keeps the sweeps
+# coming. Every pair of them that differs in one position is compared in every
+# sweep and never folds. Under PCREC_WALK_TRACE the merge prints one
+# `WALKWORK classeq n=<intervals hashed> steps=<intervals hashed or compared>`
+# line a call. 2 steps an interval (hashed, then confirmed against the class's
+# record), against thousands when two branches are compared interval by interval
+# (S4934). It counts what the comparisons of altnf.c add to `ivsteps`, so not a
+# comparison that does not count, nor the positions of a branch it steps over.
+#
 # lowkey, clskey and samekey are built on a copy of altnf.c's hash; with another
 # hash they just fold, so altnf_hash_copy checks the copy first.
 #
@@ -1505,6 +1516,8 @@ elif kind == "samekey":   # n = 2^k: per block of four characters, two spellings
         ((0x202a0, 0x28104, 0x32faa, 0x21d88), (0x37085, 0x27525, 0x38866, 0x3ff46)),
     ]
     b = product([["".join(map(chr, v)) for v in p] for p in pairs[:n.bit_length() - 1]])
+elif kind == "cube":
+    b = cascade(300) + [x for w in itertools.product("ac", repeat=5) for x in (r"\p{Greek}" * n + "".join(w), "[a-z]*")]
 elif kind == "front":
     b = ["qq" + x for x in cascade(n)]
 elif kind == "front60":
@@ -1578,6 +1591,22 @@ altnf_folds samekey 256 1 "a false match is charged more than its comparison rea
 altnf_folds lowkey 4096 1 "the key, or the bucket it picks, is decided by half its bits (review r283 F3)"
 altnf_folds clskey 2048 1 "two code points share a class hash and the merge spends its bound on them (review r283 F3)"
 altnf_folds nokey 8000 2 "a width that met no two equal keys stays in the sweeps (review r287 F7b)"
+altnf_classeq() {   # $1 N: "n steps" of the merge's record on `cube N`
+    local f="$WORKDIR/altnf.cube.$1"
+    altnf_rxt cube "$1" > "$f.rxt"
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "altnf cube $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 --engine=vm -p rx -o "$f.c" "$f.rxt" > "$f.log" 2>&1   # [K37]
+    awk -F'\t' '$1 == "WALKWORK" && $2 == "classeq" { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1; exit } END { if (!f) print "none 0" }' "$f.log"
+}
+for n in 30 60; do
+    read -r ivs steps <<< "$(altnf_classeq $n)"
+    if [ "$ivs" = none ] || [ "$ivs" -lt $((32 * 36 * n)) ]; then
+        bad "[ALTNF] cube $n: the merge's record counts '$ivs' intervals, expected at least $((32 * 36 * n)) - the witness stopped reaching the merge"
+    elif [ "$steps" -gt $((3 * ivs)) ]; then
+        bad "[ALTNF] cube $n: $steps steps over $ivs intervals (over 3 each) - equal classes are compared interval by interval again (K203)"
+    else
+        ok "[ALTNF] cube $n reads $steps intervals to compare the classes of $ivs"
+    fi
+done
 left="$(altnf_left drag 16000 30)"
 case "$left" in
     '?'|[0-9]) bad "[ALTNF] drag 16000 leaves '$left' branches, expected many: the merge's reads are not charged to PCREC_MAX_ALTNF_WORK (K198)" ;;

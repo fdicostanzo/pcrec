@@ -60,7 +60,7 @@ here because it is worth reading before adding to any of the three:
   rules (M's adjacency rows, P, S, the re-run, the writes and head cases),
   every cell read from libpcre2 10.46 by
   `docs/dev/lanes/altbuild_evidence/altnf_rules_gen.py` (`# pcre2-only`, but
-  for the last three blocks). Target of S1888-S1891 and S4849-S4851; S1892/S1893/S4900 hit `run_altcls_tests.sh`'s counts.
+  for the three r283 blocks). Target of S1888-S1891, S4849-S4851 and S4935; S1892/S1893/S4900 hit `run_altcls_tests.sh`'s counts.
 - **`altnf_lookbehind.rxt`** (+ its SPEC `altnf_lookbehind.gen.py`,
   regenerate with `tests/lib/p2gen.py`) — [RUN-POS-SET] x [VLOOKBEHIND]:
   alternations of rule M/P/S shape inside a variable-width lookbehind (the

@@ -231,3 +231,23 @@ pattern c|ac?|a
 m "ac" 0 2
 m "a" 0 1
 m "c" 0 1
+
+# K203: two different classes with one hash are not duplicates (S4935)
+# pcre2-only
+pattern [\x{4e6b}-\x{4e6d}\x{5fd4}]x|[\x{4e6b}-\x{4e6c}\x{5fd6}-\x{57abb}]x
+features all
+encoding utf8
+m "\xe6\x80\x80x" 0 4
+m "\xe5\xbf\x94x" 0 4
+m "\xe4\xb9\xadx" 0 4
+n "\xe5\xbf\x95x"
+
+# K203: nor one prefix (S4935)
+# pcre2-only
+pattern [\x{4e6b}-\x{4e6d}\x{5fd4}]x|[\x{4e6b}-\x{4e6c}\x{5fd6}-\x{57abb}]y
+features all
+encoding utf8
+m "\xe6\x80\x80y" 0 4
+n "\xe5\xbf\x94y"
+m "\xe5\xbf\x94x" 0 4
+m "\xe4\xb9\xaby" 0 4

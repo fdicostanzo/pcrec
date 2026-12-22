@@ -12,5 +12,5 @@ SAB_DESC='prefix factoring builds the tree of every rest at every level'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4813."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='rest[x - i] = anf_seq_part(cx, &br[x], k, br[x].n - k);'
-SAB_AFTER='rest[x - i] = anf_seq_of(cx, pcrec_spine_build(cx, A_CAT, br[x].el + k, br[x].n - k));   /* SABOTAGE S4813 */'
+SAB_BEFORE='rest[x - i] = anf_seq_part(r, &br[x], k, br[x].n - k);'
+SAB_AFTER='rest[x - i] = anf_seq_of(r, pcrec_spine_build(cx, A_CAT, br[x].el + k, br[x].n - k));   /* SABOTAGE S4813 */'

@@ -11,8 +11,8 @@ SAB_DESC='a merge pass hashes every position of every branch again'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4815."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return p < 0 ? b->sum : b->sum - anf_mix(b->ph[p], p);'
+SAB_BEFORE='    return p < 0 ? b->sum : b->sum - anf_mix(b->cl[p]->h, p);'
 SAB_AFTER='    AnfKey h = 0;   /* SABOTAGE S4815 */
     for (int i = 0; i < b->w; i++)
-        if (i != p) h += anf_mix(b->ph[i], i);
+        if (i != p) h += anf_mix(b->cl[i]->h, i);
     return h;'

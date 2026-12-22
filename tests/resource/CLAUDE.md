@@ -8,7 +8,7 @@ could see.
 
 ## Files
 
-- **run_resource_tests.sh** — the [M4.7b] K7 pin, now ELEVEN sections (this list itself was stale — missing 1b — until [SIZECAP-CPU]; 1c is [K67]'s; 1d is [DFA-MIN-FAST]'s minimization witnesses, 1 s of CPU each, reach proof S3664; 1e is [VLOOKBEHIND] stage 2's two compile-time growth witnesses, review r146, budget `VLBGROW_CPU` default 1 s; 1f counts the states two walks expand, no clock, reach proofs S4821/S3505; 1g is K197/K198's, the alternation owner's memory, CPU and work limit, budgets `ALTNF_CPU` default 4 s and `ALTNF_MEM` default 320 MB, sabotage S4813-S4817, S4793, S4852-S4856 and S4897-S4899): 0. **[REVW.U** ...
+- **run_resource_tests.sh** — the [M4.7b] K7 pin, now ELEVEN sections (this list itself was stale — missing 1b — until [SIZECAP-CPU]; 1c is [K67]'s; 1d is [DFA-MIN-FAST]'s minimization witnesses, 1 s of CPU each, reach proof S3664; 1e is [VLOOKBEHIND] stage 2's two compile-time growth witnesses, review r146, budget `VLBGROW_CPU` default 1 s; 1f counts the states two walks expand, no clock, reach proofs S4821/S3505; 1g is K197/K198's, the alternation owner's memory, CPU and work limit, budgets `ALTNF_CPU` default 4 s and `ALTNF_MEM` default 320 MB, sabotage S4813-S4817, S4793, S4852-S4856, S4897-S4899 and S4934 (K203, a count)): 0. **[REVW.U** ...
 
 ## Env
 

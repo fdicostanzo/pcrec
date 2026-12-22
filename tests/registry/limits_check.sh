@@ -363,7 +363,8 @@ done <<< "$anchored"
 #     is the row a pattern is measured against; derived at the constant. With
 #     it ANF_PASS_READS, a pass's own cost in the same coin, and
 #     ANF_COUNTS_PER_READ, how many branches a plain count steps over
-#     for the price of one such read
+#     for the price of one such read, and ANF_LOOKUP_FREE, the length up to
+#     which the lookup of a class is not charged
 #   (C_MEMCHR, C_BITMAP, C_VERIFY, C_ENTER, C_MISPRED, MATERIAL_NUM and
 #     MATERIAL_DEN, src/opt/prefix_k.c's cost model, left this list with that
 #     file at D172 S2 commit 6: the selection is the memfn kit's, its
@@ -618,7 +619,8 @@ PCREC_LC_MAX_ALIGN_UNMEASURED
 LC_STACK
 ANF_READS_PER_UNIT
 ANF_PASS_READS
-ANF_COUNTS_PER_READ"
+ANF_COUNTS_PER_READ
+ANF_LOOKUP_FREE"
 
 NONLIMIT_ALLOWLIST="PREMUL_DEAD
 REG_SEL_ANY

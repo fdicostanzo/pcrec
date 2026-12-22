@@ -11,5 +11,5 @@ SAB_DESC='a branch key has 32 bits'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4854."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return p < 0 ? b->sum : b->sum - anf_mix(b->ph[p], p);'
-SAB_AFTER='    return (p < 0 ? b->sum : b->sum - anf_mix(b->ph[p], p)) & 0xffffffffu;   /* SABOTAGE S4854 */'
+SAB_BEFORE='    return p < 0 ? b->sum : b->sum - anf_mix(b->cl[p]->h, p);'
+SAB_AFTER='    return (p < 0 ? b->sum : b->sum - anf_mix(b->cl[p]->h, p)) & 0xffffffffu;   /* SABOTAGE S4854 */'
