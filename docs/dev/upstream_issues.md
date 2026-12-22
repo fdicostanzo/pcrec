@@ -1236,3 +1236,22 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
   where match position minus the lookbehind's reach equals the start offset
   (none in the committed corpora today, which pass); such cells need a
   `# pcre2-only`-style exclusion or an offset skip when they appear.
+
+## U30 — PCRE2 10.46: auto-possessification makes `e+` possessive before an atomic group that can match the empty string, so a match is lost (lane k195fix, 2026-12-22)
+
+- **Status**: suspected-bug (candidate upstream report; NOT filed: filing is
+  the owner's call). Interpreter only (no JIT probed); 10.49 not tested.
+- **Repro**: `e+(?>(?:ab)*?)e` on `eee`: NO MATCH; expected (0,3). The same
+  with `(?>(?:ab)*)` and `(?>(?:ab)??)` in the middle.
+- **Isolation**: under `(*NO_AUTO_POSSESS)` the first pattern matches (0,3);
+  under `(*NO_START_OPT)` it still does not. The group can match the empty
+  string, so the `e` after it must be able to take back a letter from `e+`.
+- **Control**: python 3.14 `re` (which has atomic groups) gives (0,3) for
+  the lazy and the greedy form.
+- **Documented behaviour**: pcre2api, `PCRE2_NO_AUTO_POSSESS`: the
+  optimization "turns a+b into a++b in order to avoid backtracks into a+
+  that can never be successful". Here the backtrack is successful.
+- **Impact on pcrec**: none on correctness; pcrec gives (0,3) for all three
+  (`--features all`, main at 966242d7a). A
+  differential against libpcre2's default options shows a spurious DIFF on
+  this shape; confirm such a cell under `(*NO_AUTO_POSSESS)`. See also U18.

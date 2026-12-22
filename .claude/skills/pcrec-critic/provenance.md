@@ -309,3 +309,4 @@ old text is `git show d376f300c:.claude/skills/pcrec-critic/SKILL.md`; the map f
 - READY-10: r280: KEEP's timing table went unread by every lens
 - SC-53: r281: a paused source sweep reported one false mover
 - CHECK-20: r282 F1, F3: a stopped walk passed; only one-byte loops were witnessed
+- CHECK-21: r284 F1, F2: linear searches became quadratic beside a table of repaired cells
