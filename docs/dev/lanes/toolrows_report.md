@@ -29,4 +29,4 @@ Items 1-4 are fixed and shown red before, green after. Item 5 is closed. Of item
 
 ## STATE AT HANDOFF
 
-Rulings file: empty at the last read. OWED, queued behind one another: `toolrows-b202612220840101813954.codegen` (running at handback), `.sweeptest` (`scripts/tests/emit_sweep.py.test`), `.mechval` (`VALIDATE_ONLY=1` over every sabotage row). Read each with `scripts/boxqueue state KEY`; a red one leaves the later two waiting.
+Rulings file: empty at the last read. OWED, queued behind one another: `toolrows-b202612220840101813954.codegen` (running at handback), `toolrows-b202612220840101813954.sweeptest` (`scripts/tests/emit_sweep.py.test`), `toolrows-b202612220840101813954.mechval` (`VALIDATE_ONLY=1` over every sabotage row). Read each with `scripts/boxqueue state KEY`; a red one leaves the later two waiting.
