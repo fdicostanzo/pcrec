@@ -112,6 +112,12 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K214 — OPEN (found by lane unrollfit, 2026-12-22; no plan row: a bug, D203) — WRONG ANSWER: an atomic or possessive exact count gives characters back
+
+REPRO, default options: `(?>(a|ab){9})c` on `abababababababababc` matches (0,19); libpcre2 has no match. The same for `(a|ab){9}+c`, and for `(?>(?:a|ab){9})c` with `--engine=vm`. `{9,}` and `{9,12}` are right. With `--unroll=1` the counts start at 2: `(?>(a|ab){2}){2}` on `ababaa`.
+
+MECHANISM: `vm_counter_rep` (src/gen/emit_vm.c) records the cut mark at the loop's entry and leaves through its `nopt == 0` exit without cutting, so the frames of the mandatory phase stay live and a later failure re-enters the group. CLASS: K29's (an exit of the counter rung that owns a mark and does not cut), fixed there for `X{m,}` only. FIX: one cut at that exit, by lane unrollfit as its own commit; it lands ahead of K207.
+
 ## K213 — OPEN (found by review r299, F12, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE, MEMORY: a chain of n definitions in a .rxt file
 
 REPRO: a `.rxt` source with n definitions, each naming the one before: n = 400 / 800 take 0.33 / 2.5 s and 175 / 1,338 MB; the critic read 28 s and 10.8 GB at 1,600 (47 KB of text). The same before and after lane possquad.
