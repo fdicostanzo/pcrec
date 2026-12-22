@@ -101,7 +101,7 @@ a known trap this house has hit before).
 
 REACH_FLOORS holds streams 1-3's floors by the run's extra options (the
 default, `--engine=vm`, `--engine=dfa`); options with no row there get no
-floor, a loud line with the measured reach, and red only on an empty stream.
+floor of their own: a loud line with the measured reach, red below half the corpus.
 
 PINS. Reach and composition-population expectations are FLOORS, not
 equality pins (D110's shape, `tests/core/alloc_check.c`'s own precedent for
@@ -334,12 +334,12 @@ PINS = {
     # behind it again. Same margins as C0's re-pin.
     "composition_files_floor": 365,       # measured 373 (was 360 / 369 at C0)
     # corpus pattern/pattern-esc rows found by --list-source over tests/**/*.rxt.
-    "argv_population_floor": 5370,        # measured 5,423 (was 4,550 / 4,606 at C0)
+    "argv_population_floor": 8060,        # measured 8,145 (was 5,423)
     # (The reach floors of streams 1-3 are REACH_FLOORS below, one row per
     # engine; the facts stream takes no --extra, so its floor is here.)
     # [START-TABLE] C0 stream 6 (--emit-facts=byte,utf8): fewer than stream 1
     # because both encodings must compile (a byte-only pattern refuses).
-    "reach_facts_floor": 4880,            # measured 4,932 (was 4,119)
+    "reach_facts_floor": 7410,            # measured 7,493 (was 4,932)
     # composition files that produce >=1 artifact on both sides. Measured
     # 32 producing / 96 artifacts, matching w2y_report.md's own recorded
     # figure EXACTLY (also claimed at --features all) -- resolved after an
@@ -388,16 +388,16 @@ PINS = {
 
 # THE REACH FLOORS OF STREAMS 1-3 (rows where BOTH sides compile), ONE TABLE
 # keyed by the run's extra options (--extra-base then --extra). A run whose
-# options have no row here has NO reach floor, is told so, and is still red on
-# a stream that compiled nothing; it never borrows another row's (a
+# options have no row here has no floor of its own, is told so, and is red below
+# half of argv_population_floor; it never borrows another row's (a
 # `--engine=dfa` run has no DFA form for some patterns and read RED against the
 # default's floor with 0 movers). Each floor is the measured value less ~1%.
 REACH_FLOORS = {
-    # measured 4,972 / 4,973 / 4,973
-    (): {"c-default": 4920, "c-vm": 4920, "emit-ir-vm": 4920},
+    # measured 7,475 / 7,475 / 7,499 (8,145 patterns, 2026-12-22; was 4,972)
+    (): {"c-default": 7400, "c-vm": 7400, "emit-ir-vm": 7420},
     # streams 1-3 all run the VM here (the flag given twice is accepted), the
-    # argv of the default row's c-vm stream: its measured 4,973
-    ("--engine=vm",): {"c-default": 4920, "c-vm": 4920, "emit-ir-vm": 4920},
+    # argv of the default row's c-vm stream: its measured 7,475
+    ("--engine=vm",): {"c-default": 7400, "c-vm": 7400, "emit-ir-vm": 7420},
     # measured 4,818 and 4,826 (one binary, two corpora, 2026-12-22)
     ("--engine=dfa",): {"c-default": 4770},
 }
@@ -4715,9 +4715,9 @@ def main():
             if reach_floors and name in reach_floors:
                 fl = reach_floors[name]
             else:
-                fl = 1
+                fl = PINS["argv_population_floor"] // 2
                 print(f"REACH FLOOR: NONE DECLARED for stream {name} at "
-                      f"{' '.join(run_extra)!r} (REACH_FLOORS); only an empty stream is red. "
+                      f"{' '.join(run_extra)!r} (REACH_FLOORS); held to half the corpus, {fl}. "
                       f"Measured here: {s.both_ok}")
         ok, text = report_stream(s, floor=fl, identity_required=ident)
         print(text)
