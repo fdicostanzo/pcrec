@@ -1,11 +1,11 @@
 # The exact-span row: `A & B` and `A & ~B` ([CHECKERS] unit U7): design
 
 Rev 3, 2026-12-21, lane u7rev3, after reviews r266, r270 and r272 (`docs/dev/reviews/2026-12-21-r266-u7span.md`, `2026-12-21-r270-u7span2.md`,
-`2026-12-21-r272-u7span3.md`; findings cited as [F1]..[F39], [G1]..[G17] and [H1]..[H13]). PROPOSED; design and model only, no build go. The base design is
+`2026-12-21-r272-u7span3.md`; findings cited as [F1]..[F39], [G1]..[G17] and [H1]..[H13]). Build go: D222. The base design is
 checkers.md §1.3, §2.1, §3.1-3.4 and its U7 row; where they differ, this file wins. Code facts were read at 2656721e7.
 
 **Where it stands** (2026-12-22). The census said STOP until [DFA-WIDE-STATES] reported: 8 of its 13 programs with many filters do not fit the limits. The
-study has reported and the owner ruled that `&` keeps the general limits, with none of its own (D219). U7a waits for the owner's build go.
+study has reported and the owner ruled that `&` keeps the general limits, with none of its own (D219). The owner gave the build go for U7a to U7e on 2026-12-22 (D222). U7a starts once the wide-alternation fix (lane subsetwide) has landed.
 
 `A_BOOL`, `CHK_SPAN` and the module name `bool-ops` are placeholders. Words used here: the **left operand** consumes the text; a **filter** is
 anything to its right, which only judges; the **stretch** is the text the left operand matched; the **checker** is a filter's DFA; the **package**
@@ -411,8 +411,8 @@ The **predicate front end** comes later and builds the same node.
 
 ## Build units, in landing order
 
-Through U7d every artifact stays byte-identical while the package is off. Each unit gets a code round before landing. **None starts now**: the census says
-STOP until [DFA-WIDE-STATES] reports, and its reach half has a condition of its own.
+Through U7d every artifact stays byte-identical while the package is off. Each unit gets a code round before landing. Build go: D222. The census's
+STOP and the condition of its reach half are both met (D219, D217).
 
 | unit | content | gate and tests | plants (each must go red) |
 |---|---|---|---|

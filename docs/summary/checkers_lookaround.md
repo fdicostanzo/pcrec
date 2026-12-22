@@ -1,14 +1,15 @@
 # Checkers and lookaround on the DFA
-verified: 9d9031b1b4e6153146c2d6838ac642d6ff11bfe6 2026-12-22
+verified: bbe2319ef418ac902ed6d89a026142a3a367a5d4 2026-12-22
 
-**State.** [CHECKERS] (the checker mechanism shared with the predicate language) has landed U1-U3 step 4 (U4 onward unbuilt, next toward U7 AHEAD of further optimization: D212 add. 1; step 5, the pinned re-measure, owed). U3 step 4, the lookaround DEFAULT FLIP, landed 2026-12-14
+**State.** [CHECKERS] (the checker mechanism shared with the predicate language) has landed U1-U3 step 4; step 5, the pinned re-measure, is owed. Next is U7, AHEAD of further optimization (D212 add. 1).
+
+U3 step 4, the lookaround DEFAULT FLIP, landed 2026-12-14
 (merge 0ee804f35): a capture-free lookaround whose body is also assertion-free, cut-free and reference-free with
 every repeat bounded (docs/spec/tuning.md §2.32 row 2) now gets a DFA-hosted product artifact by default instead
-of the VM program. Atomic, nested, context-node and unbounded-lookahead bodies are not moved (checkers.md "In one page"; U6 or the VM). Design of record:
-docs/design/checkers/checkers.md ("U3: the default flip"); architecture docs/design/checkers/checkers_arch.md.
+of the VM program. Atomic, nested, context-node and unbounded-lookahead bodies are not moved (checkers.md "In one page"; U6 or the VM). Design: docs/design/checkers/checkers.md ("U3: the default flip"), checkers_arch.md.
 Umbrella [COND-FAMILY]; first client [ENG-LOOK].
-U7 (`A & B`, `A & ~B`): design docs/design/checkers/span_row.md rev 3; writer: `&`/`~` package (D214, off);
-limits D213; no VM. Census STOP (8 of 13 large over); awaits [DFA-WIDE-STATES].
+
+**U7 (`A & B`, `A & ~B`): BUILD GO for U7a-U7e** (D222; design docs/design/checkers/span_row.md rev 3), in order, each with a code round: U7a byte-identical refactors, U7b the optional package (D214, off; `&` off means today's C exactly) and refusals, U7c span rows, U7d emission, U7e public. U7a waits on lane subsetwide. No VM. First build: `A&B` and `A&~B` only (D218), an inline flag around `&` refused (D217), no size limit of its own (D219; study [DFA-WIDE-STATES]). Census: 23 of 38 example programs work; over the general limits are 3 of 20 three-filter programs, 8 of 13 larger (span_row.md, "The fail-fast census").
 
 **Mechanism** (checkers.md "In one page"): a checker reads text already consumed (a global component of the DFA
 state, primed from the bytes before the scan: lookbehind forward) or text about to be consumed (a per-thread
@@ -26,7 +27,7 @@ counted-run lookarounds (`(?<=a{300})c+` x3.1 instr); F20 assertion-only dense f
 `(?<=ab)c+`; F22 superlinear compile before a long lookbehind declines (capped). K190: see plan.
 
 **Open around it.** [U3-REBENCH] (window b159win: 48 faster / 13 slower of 64 moved, bench O-128 / I-190; open for the
-end-alt-z-lb arm decision and the step-5 re-read); [UTF8-RATE] (K189 `(?<=é)x` -e utf8 x4.1; owner ruled a FIXED table at 30%, validated over all 331 Unicode blocks; TABLE in look_locate.md); [UCP-LOOKBUDGET] (D206 add. 3).
+end-alt-z-lb arm decision and the step-5 re-read); [UCP-LOOKBUDGET] (D206 add. 3).
 
 **[FLIP-LOSSES]** (opt lane, bench O-128): two losses vs the VM program: (1) single-byte skip (a two-byte begin set runs a
 table loop where the VM used memchr, x1.5-x3.1); (2) early reject (x1.09). BUILD GO D212 add. 1 (census C-b1 PROCEED; a STOP is
@@ -35,7 +36,6 @@ revisited with predicate patterns first); design flipcand_design.md rev 2.4 (D16
 FILTER (proof half parked in [MATCH-KNOWN]); (E) = skip from every seed state, first consumer of [CLASS-RUN-SKIP]. Units: 2a-2d
 (byte-identical refactors) LANDED; 3 = kit R-55 (landmark context on PRE entries; landctx_design.md rev 3.1);
 LC-0/1a/1b LANDED (kit side; S24 edits per flipcand_arch.md addendum 2026-12-19); 4 = main's lookbehind filter LC, LANDED (abi 117; lever §2.58; its `(?<=é)x` utf8 loss permanent, D212 add. 6).
-Owner D212 add. 3 flip-deny-public: A, `--memfn=no-pres-ctx` a public row, outside the flag-bit budget;
-it restores both losses today.
+Unit 4's public off switch is `--memfn=no-pres-ctx`, outside the flag-bit budget (D212 add. 3); the flip deny `-fno-long-lookaround-dfa` avoids both losses.
 
-**Landed 2026-12-22.** K192 (a re-entry's byte gate keeps its last hit: one read per gated byte); K151/K154/K194 (a pattern whose artifact cannot fit is refused before the work); [LOOK-LOCATE] unit RM (the necessary run is chosen where the machine is known; byte-identical). Next units wait on the owner: docs/design/memfn/look_locate.md.
+**Lookbehind search choice** ([LOOK-LOCATE], [UTF8-RATE]; K189): search_kit.md.
