@@ -87,84 +87,113 @@ static void cpset_grow(PcrecCpSet *s, int want)
     s->cap = cap;
 }
 
+/* Counts one builder operation: the `steps` intervals it compared, plus one
+ * for its own write, for the work witness (`pcrec_cpset_work`). An arena with no compile counts nothing. */
+static void cpset_tick(const PcrecCpSet *s, int steps)
+{
+    Ctx *cx = s->ar->cx;
+    if (!cx) return;
+    cx->cpset_ops++;
+    cx->cpset_steps += steps + 1;
+}
+
+/* THE ONE SEARCH: the index of the first interval that contains, touches or
+ * follows `lo` (`hi + 1 >= lo`), or `n`; adds the intervals it compared to
+ * `*steps`. Members mostly arrive in ascending order, so the last interval is
+ * asked first and an append costs one comparison; anything else is a binary
+ * search. */
+static int cpset_first(const PcrecCpSet *s, unsigned lo, int *steps)
+{
+    if (s->n == 0) return 0;
+    ++*steps;
+    if (s->iv[s->n - 1].hi + 1 < lo) return s->n;
+    int a = 0, b = s->n - 1;            /* the answer is in [a, b] */
+    while (a < b) {
+        int m = a + (b - a) / 2;
+        ++*steps;
+        if (s->iv[m].hi + 1 < lo) a = m + 1;
+        else b = m;
+    }
+    return a;
+}
+
+/* THE ONE SPLICE: replaces the intervals `[i, j)` with the `nr` at `r`, which
+ * must not point into the set. The tail moves once, by one `memmove`. */
+static void cpset_splice(PcrecCpSet *s, int i, int j, const PcrecCpRange *r, int nr)
+{
+    int n = s->n - (j - i) + nr;
+    cpset_grow(s, n);
+    if (n != s->n && j < s->n)
+        memmove(s->iv + i + nr, s->iv + j, (size_t)(s->n - j) * sizeof *s->iv);
+    for (int k = 0; k < nr; k++) s->iv[i + k] = r[k];
+    s->n = n;
+}
+
 /* Union one closed interval into the set, restoring the invariant.
  *
- * O(n) per call and deliberately not a sorted-merge batch API: the parser adds
- * members ONE AT A TIME in whatever order the pattern wrote them (`[z-ax]`
- * refuses, but `[zax]` does not), the counts are small — a byte class cannot
- * exceed 128 disjoint non-adjacent intervals, and the measured corpus maximum
- * is far below that — and a batch path would be a second, rarer, less-tested
- * spelling of the same merge. */
+ * COST: O(log n) comparisons, plus one per interval absorbed (each absorbed
+ * interval is gone, so that is constant per add over a set's life), plus the
+ * splice's `memmove` of the intervals above it. An append compares once and
+ * moves nothing. The set is normalised after EVERY add rather than sorted
+ * once at the end, because its readers (`pcrec_cpset_has`, the fold, a direct
+ * `iv` walk) may look between two adds. */
 void pcrec_cpset_add(PcrecCpSet *s, unsigned lo, unsigned hi)
 {
     if (lo > hi) return;
-
-    /* First interval that could touch or follow [lo,hi]. `lo` may be 0, so the
-     * comparison is written to avoid `lo - 1` underflowing. */
-    int i = 0;
-    while (i < s->n && s->iv[i].hi + 1 < lo) i++;
-
-    /* Absorb every interval that touches or is adjacent to the new one, and
-     * widen [lo,hi] to their union. */
-    int j = i;
-    while (j < s->n && s->iv[j].lo <= hi + 1) {
-        if (s->iv[j].lo < lo) lo = s->iv[j].lo;
-        if (s->iv[j].hi > hi) hi = s->iv[j].hi;
+    int steps = 0;
+    int i = cpset_first(s, lo, &steps), j = i;
+    PcrecCpRange u = { lo, hi };
+    /* Absorb every interval that touches or is adjacent to the new one. */
+    while (j < s->n && s->iv[j].lo <= u.hi + 1) {
+        if (s->iv[j].lo < u.lo) u.lo = s->iv[j].lo;
+        if (s->iv[j].hi > u.hi) u.hi = s->iv[j].hi;
         j++;
     }
-
-    if (j - i == 1) {                       /* in place, no shift */
-        s->iv[i].lo = lo; s->iv[i].hi = hi;
-        return;
-    }
-    if (j > i) {                            /* absorbed >1: close the gap */
-        memmove(s->iv + i + 1, s->iv + j, (size_t)(s->n - j) * sizeof *s->iv);
-        s->n -= (j - i - 1);
-        s->iv[i].lo = lo; s->iv[i].hi = hi;
-        return;
-    }
-    cpset_grow(s, s->n + 1);                /* absorbed none: insert */
-    memmove(s->iv + i + 1, s->iv + i, (size_t)(s->n - i) * sizeof *s->iv);
-    s->iv[i].lo = lo; s->iv[i].hi = hi;
-    s->n++;
+    cpset_tick(s, steps + (j - i));
+    cpset_splice(s, i, j, &u, 1);
 }
 
-/* Remove one closed interval. `.`'s "every code point but `\n`" is the only
- * caller today; §2.3's surrogate excision is the next one. */
+/* Remove one closed interval: `.`'s `\n`, and a Unicode set's part above the
+ * encoding's universe. One search, one splice, like the add. */
 void pcrec_cpset_remove(PcrecCpSet *s, unsigned lo, unsigned hi)
 {
     if (lo > hi) return;
-    for (int i = 0; i < s->n; ) {
-        PcrecCpRange r = s->iv[i];
-        if (r.hi < lo || r.lo > hi) { i++; continue; }
-        if (r.lo >= lo && r.hi <= hi) {     /* wholly removed */
-            memmove(s->iv + i, s->iv + i + 1,
-                    (size_t)(s->n - i - 1) * sizeof *s->iv);
-            s->n--;
-            continue;
-        }
-        if (r.lo < lo && r.hi > hi) {       /* split in two */
-            cpset_grow(s, s->n + 1);
-            memmove(s->iv + i + 1, s->iv + i,
-                    (size_t)(s->n - i) * sizeof *s->iv);
-            s->n++;
-            s->iv[i].lo = r.lo;     s->iv[i].hi     = lo - 1;
-            s->iv[i + 1].lo = hi + 1; s->iv[i + 1].hi = r.hi;
-            i += 2;
-            continue;
-        }
-        if (r.lo < lo) s->iv[i].hi = lo - 1;   /* trimmed on the right */
-        else           s->iv[i].lo = hi + 1;   /* trimmed on the left */
-        i++;
-    }
+    int steps = 0;
+    int i = cpset_first(s, lo, &steps), j = i;
+    while (j < s->n && s->iv[j].lo <= hi) j++;
+    cpset_tick(s, steps + (j - i));
+    if (i == j) return;
+    /* An interval that only touches `lo` is kept whole by `left`. */
+    PcrecCpRange left = { s->iv[i].lo, lo - 1 }, right = { hi + 1, s->iv[j - 1].hi };
+    PcrecCpRange keep[2];
+    int nk = 0;
+    if (s->iv[i].lo < lo) keep[nk++] = left;
+    if (s->iv[j - 1].hi > hi) keep[nk++] = right;
+    cpset_splice(s, i, j, keep, nk);
 }
 
-/* Unions every interval of `iv` into `s`, one pcrec_cpset_add call per member
- * -- the batch form used when transplanting an already-normalised interval
- * list rather than accumulating parsed ranges one at a time. */
+/* Unions the `n` intervals at `iv` into `s`. `iv` MUST hold this file's
+ * invariant (a published list, another builder's, a generated Unicode list):
+ * into an empty set it is copied whole, with no comparison. */
 void pcrec_cpset_add_set(PcrecCpSet *s, const PcrecCpRange *iv, int n)
 {
+    if (s->n == 0 && n > 0) {
+        cpset_tick(s, 0);
+        cpset_grow(s, n);
+        memcpy(s->iv, iv, (size_t)n * sizeof *iv);
+        s->n = n;
+        return;
+    }
     for (int i = 0; i < n; i++) pcrec_cpset_add(s, iv[i].lo, iv[i].hi);
+}
+
+/* Writes the work record of the sets built so far in this compile: `n` the
+ * builder operations, `steps` the intervals they compared plus one each
+ * (`pcrec_walk_trace`, silent unless PCREC_WALK_TRACE is set). Copied and
+ * moved intervals are not counted. */
+void pcrec_cpset_work(const Ctx *cx)
+{
+    pcrec_walk_trace("cpset", cx->cpset_ops, cx->cpset_steps);
 }
 
 /* THE BRIDGE FROM THE BYTE-TIER TABLES (§2.2.2). `src/parse/cls_bits.inc`'s
@@ -207,15 +236,13 @@ void pcrec_cpset_complement(PcrecCpSet *s, unsigned max_cp)
     *s = out;
 }
 
-/* Linear membership test over the sorted interval list: true iff `c` falls in
- * some [lo,hi] run. */
+/* Is `c` a member? One search over the sorted list. */
 bool pcrec_cpset_has(const PcrecCpSet *s, unsigned c)
 {
-    for (int i = 0; i < s->n; i++) {
-        if (c < s->iv[i].lo) return false;
-        if (c <= s->iv[i].hi) return true;
-    }
-    return false;
+    int steps = 0;
+    int i = cpset_first(s, c, &steps);
+    if (i < s->n && s->iv[i].hi < c) i++;       /* it only touches `c` */
+    return i < s->n && s->iv[i].lo <= c;
 }
 
 /* PUBLISH: hand the accumulated list to a node.
