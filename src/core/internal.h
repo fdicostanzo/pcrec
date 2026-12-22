@@ -9476,6 +9476,12 @@ typedef struct {
 } PcrecRefineIn;
 int pcrec_refine_coarsest(Scope *sc, const PcrecRefineIn *in, int *block_of);
 
+/* The one strongly-connected-components primitive (src/ir/scc.c): fills
+ * `comp[]` (n cells) component by component, successors first, and
+ * `coff[0..count]` (n + 1 cells) with each component's start, over the CSR
+ * edges `eoff[0..n]`/`edst`; returns the count. */
+int pcrec_scc(Ctx *cx, int n, const int *eoff, const int *edst, int *comp, int *coff);
+
 
 /* ---- opt -- defined under src/opt/ ----------------------------------*/
 

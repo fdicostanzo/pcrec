@@ -5,6 +5,7 @@
 # RE-ANCHORED 2026-11-15 (lane covs1, [COVER-CAP] stage 1, cover_cap.md §5.4 R-12/FI-3):
 # C9 is checked by the walk as it passes each depth (`kn_eol_rows`), the rows at k included;
 # the plant clears the mark at every depth, so only the LAST depth's rows (k) count.
+# RE-ANCHORED 2026-12-22 (lane quadwalk, [COVER-WALK-QUAD]): the loop starts at the depth's first new row; the witness never keeps its rows (`fresh` is 0), so the intent holds.
 SAB_ID='S1136-cover_c9_depth_k_only'
 SAB_FILE='src/gen/known.c'
 SAB_SUITES='kitproof'
@@ -15,8 +16,8 @@ SAB_REACH_EXPECT='REACH-DECLINE
 REACH-WHY=[no-eol-view]'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    for (int i = 0; i < w->nrow; i++) {
+SAB_BEFORE='    for (int i = w->fresh; i < w->nrow; i++) {
         int s = w->row[i].s, e = w->d->st[s].eolvar;'
 SAB_AFTER='    w->eolview = false;   /* SABOTAGE S1136 */
-    for (int i = 0; i < w->nrow; i++) {
+    for (int i = w->fresh; i < w->nrow; i++) {
         int s = w->row[i].s, e = w->d->st[s].eolvar;'

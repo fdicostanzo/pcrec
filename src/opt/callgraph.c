@@ -360,63 +360,6 @@ struct CgLoop {
     void       *ud;
 };
 
-/* TARJAN'S STRONGLY CONNECTED COMPONENTS over the row graph `eoff`/`edst`, ITERATIVE on an
- * explicit stack (the row graph's paths are as long as the pattern's group
- * count, which nothing bounds, §6.2.1). Fills `comp[]` with the rows
- * component by component and `coff[0..ncomp]` with each component's start,
- * in the order Tarjan emits them: REVERSE topological, callees first.
- * Returns the component count. O(rows + edges). */
-static int cg_tarjan(Ctx *cx, int n, const int *eoff, const int *edst,
-                     int *comp, int *coff)
-{
-    const size_t nz = (size_t)n + 1;
-    int *index = pcrec_arena_alloc(&cx->arena, nz * sizeof *index);
-    int *low   = pcrec_arena_alloc(&cx->arena, nz * sizeof *low);
-    unsigned char *on = pcrec_arena_alloc(&cx->arena, nz);
-    int *stk   = pcrec_arena_alloc(&cx->arena, nz * sizeof *stk);   /* Tarjan's S */
-    int *fv    = pcrec_arena_alloc(&cx->arena, nz * sizeof *fv);    /* DFS frames: row */
-    int *fe    = pcrec_arena_alloc(&cx->arena, nz * sizeof *fe);    /*   next edge */
-    for (int v = 0; v < n; v++) index[v] = -1;
-    int next = 0, sp = 0, ncomp = 0, out = 0;
-    coff[0] = 0;
-    for (int s0 = 0; s0 < n; s0++) {
-        if (index[s0] >= 0) continue;
-        int fp = 0;
-        fv[fp] = s0; fe[fp] = eoff[s0]; fp++;
-        index[s0] = low[s0] = next++;
-        stk[sp++] = s0; on[s0] = 1;
-        while (fp > 0) {
-            const int v = fv[fp - 1];
-            if (fe[fp - 1] < eoff[v + 1]) {
-                const int w = edst[fe[fp - 1]++];
-                if (index[w] < 0) {
-                    index[w] = low[w] = next++;
-                    stk[sp++] = w; on[w] = 1;
-                    fv[fp] = w; fe[fp] = eoff[w]; fp++;
-                } else if (on[w] && index[w] < low[v]) {
-                    low[v] = index[w];
-                }
-                continue;
-            }
-            fp--;
-            if (low[v] == index[v]) {
-                int w;
-                do {
-                    w = stk[--sp];
-                    on[w] = 0;
-                    comp[out++] = w;
-                } while (w != v);
-                coff[++ncomp] = out;
-            }
-            if (fp > 0) {
-                const int u = fv[fp - 1];
-                if (low[v] < low[u]) low[u] = low[v];
-            }
-        }
-    }
-    return ncomp;
-}
-
 /* Is the one-row component `r` its own successor (a self-edge)? */
 static bool cg_self_edge(const CgLoop *l, int r)
 {
@@ -431,7 +374,7 @@ static void cg_condense(CgLoop *l)
     const size_t nz = (size_t)l->nrow + 1;
     int *comp = pcrec_arena_alloc(&l->cx->arena, nz * sizeof *comp);
     int *coff = pcrec_arena_alloc(&l->cx->arena, (nz + 1) * sizeof *coff);
-    l->ncomp = cg_tarjan(l->cx, l->nrow, l->eoff, l->edst, comp, coff);
+    l->ncomp = pcrec_scc(l->cx, l->nrow, l->eoff, l->edst, comp, coff);
     l->comp = comp;
     l->coff = coff;
 }

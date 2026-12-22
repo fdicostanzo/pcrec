@@ -34,14 +34,30 @@ typedef struct { int s, c; } KnVs;   /* a state and its count inside s's chain *
  * Every row it holds is live, so it ends by the shortest path to an accept,
  * and A exists only under PCREC_ANCHORED_MAX_STATES: that ceiling is its
  * bound. Rows are deduplicated by a per-virtual-state stamp (`vbase[s] + c`
- * is (s, c)'s index), so a depth holds at most `nv` rows. */
+ * is (s, c)'s index), so a depth holds at most `nv` rows.
+ *
+ * THE KEPT ROWS ([COVER-WALK-QUAD]). Once every row of a depth is a row of the
+ * next one too (a loop at the entry: `.*a.*a...`), every later depth keeps
+ * them as well: the step is monotone, so F(j) inside F(j+1) gives F(j+1)
+ * inside F(j+2). From there `row` only GROWS, a row is expanded once, at the
+ * depth it arrives (`fresh` on), and an old row's set is the last depth's
+ * agreed set, so a new row that differs from it is the same branch the full
+ * scan finds. An old row's accept, eol view and view-gated newline were read
+ * when it arrived (the first and the last would have ended the walk). */
 typedef struct {
     const Dfa *d;
     uint8_t   *live;                 /* per state: can reach an accept      */
     int       *vbase, nv;            /* per state: its first virtual index  */
-    int       *stamp;                /* per virtual state: depth + 1 added  */
-    KnVs      *row, *next;           /* the rows at this depth, the next's  */
+    uint8_t  (*cbytes)[32];          /* per byte class: its bytes           */
+    int       *stamp;                /* per virtual state: the `mark` that
+                                        added it last                       */
+    int        mark;                 /* depth + 1; fixed once `kept`        */
+    KnVs      *row, *next;           /* the rows at this depth, the next's
+                                        (one array once `kept`)             */
     int        nrow, nnext;
+    bool       kept;                 /* every row stays from here on        */
+    int        fresh;                /* the first row new at this depth     */
+    long long  steps;                /* rows expanded (PCREC_WALK_TRACE)    */
     int        k;                    /* the depth the walk ended at         */
     uint8_t    stop;                 /* PcrecCoverStop                      */
     bool       eolview;              /* C9: a row at depth 0..k has a non-
@@ -122,8 +138,8 @@ static void kn_liveness(Ctx *cx, KnWalk *w)
 
 static bool kn_live(const KnWalk *w, KnVs v) { return v.s >= 0 && w->live[v.s]; }
 
-/* The per-state first virtual index and the walk's row arrays: a chain
- * head of span m stands for m virtual states (s, 0..m-1), any other state
+/* The per-state first virtual index, the per-class byte sets and the walk's
+ * row arrays: a chain head of span m stands for m virtual states (s, 0..m-1), any other state
  * for one. */
 static void kn_rows_alloc(Ctx *cx, KnWalk *w)
 {
@@ -135,6 +151,8 @@ static void kn_rows_alloc(Ctx *cx, KnWalk *w)
         nv += d->st[s].scan_span > 0 ? d->st[s].scan_span : 1;
     }
     w->nv = nv;
+    w->cbytes = pcrec_arena_alloc(&cx->arena, 32 * (size_t)(d->ncls ? d->ncls : 1));
+    for (int b = 0; b < 256; b++) kn_add(w->cbytes[d->clsmap[b]], b);
     w->stamp = pcrec_arena_alloc(&cx->arena, sizeof(int) * (size_t)(nv ? nv : 1));
     w->row = pcrec_arena_alloc(&cx->arena, sizeof(KnVs) * (size_t)(nv ? nv : 1));
     w->next = pcrec_arena_alloc(&cx->arena, sizeof(KnVs) * (size_t)(nv ? nv : 1));
@@ -154,21 +172,29 @@ static uint8_t *kn_set_at(Ctx *cx, KnWalk *w, int j)
     return w->set[j];
 }
 
-/* C9 as the walk passes a depth: a row carrying a non-identity eol view. */
+/* C9 as the walk passes a depth: a (new) row with a non-identity eol view. */
 static void kn_eol_rows(KnWalk *w)
 {
-    for (int i = 0; i < w->nrow; i++) {
+    for (int i = w->fresh; i < w->nrow; i++) {
         int s = w->row[i].s, e = w->d->st[s].eolvar;
         if (e >= 0 && e != s) w->eolview = true;
     }
 }
 
-/* Does some row of this depth accept in any form? */
+/* Does some (new) row of this depth accept in any form? */
 static bool kn_rows_accept(const KnWalk *w)
 {
-    for (int i = 0; i < w->nrow; i++)
+    for (int i = w->fresh; i < w->nrow; i++)
         if (kn_acc_any(w->d, w->row[i].s)) return true;
     return false;
+}
+
+/* Is every row of this depth a row of the next one, just built? */
+static bool kn_rows_kept(const KnWalk *w)
+{
+    for (int i = 0; i < w->nrow; i++)
+        if (w->stamp[w->vbase[w->row[i].s] + w->row[i].c] != w->mark) return false;
+    return true;
 }
 
 /* THE EXACT STRETCH, read off A (cover_cap.md §3.1; kvdfa.py's `lang` on the
@@ -180,7 +206,8 @@ static bool kn_rows_accept(const KnWalk *w)
  * all rows allow one set `S_j` the depth is exact and the walk goes on, and
  * the first depth where two differ is `L` (BRANCH): the walk ends there,
  * since past it nothing it decides is read (C8 declines). The rows at the
- * last depth stay in `row` for C10/C11. */
+ * last depth stay in `row` for C10/C11. Once the rows are `kept` (KnWalk) a
+ * depth expands its new rows only. */
 static void kn_walk(Ctx *cx, KnWalk *w, int r0)
 {
     const Dfa *d = w->d;
@@ -196,18 +223,23 @@ static void kn_walk(Ctx *cx, KnWalk *w, int r0)
         if (w->nrow == 0) { w->stop = COVER_STOP_EMPTY; break; }
         if (kn_rows_accept(w)) { w->stop = COVER_STOP_ACCEPT; break; }
         set = kn_set_at(cx, w, j);
-        w->nnext = 0;
-        for (int i = 0; i < w->nrow && w->stop != COVER_STOP_BRANCH; i++) {
+        if (w->fresh > 0) {                  /* the old rows' one set */
+            memcpy(first, w->set[j - 1], 32);
+            memcpy(set, first, 32);
+        }
+        if (!w->kept) { w->nnext = 0; w->mark = j + 1; }
+        for (int i = w->fresh; i < w->nrow && w->stop != COVER_STOP_BRANCH; i++) {
             KnVs q = w->row[i];
+            w->steps++;
             uint8_t b32[32];
             memset(b32, 0, 32);
-            for (int b = 0; b < 256; b++) {
-                KnVs t = kn_step(d, q, d->clsmap[b]);
+            for (int c = 0; c < d->ncls; c++) {   /* a class steps as one byte */
+                KnVs t = kn_step(d, q, c);
                 if (!kn_live(w, t)) continue;
-                kn_add(b32, b);
+                for (int x = 0; x < 32; x++) b32[x] |= w->cbytes[c][x];
                 int vi = w->vbase[t.s] + t.c;
-                if (w->stamp[vi] == j + 1) continue;
-                w->stamp[vi] = j + 1;
+                if (w->stamp[vi] == w->mark) continue;
+                w->stamp[vi] = w->mark;
                 w->next[w->nnext++] = t;
             }
             if (kn_vnl(d, q.s)) { kn_add(b32, '\n'); viewed = true; }
@@ -216,12 +248,19 @@ static void kn_walk(Ctx *cx, KnWalk *w, int r0)
             for (int x = 0; x < 32; x++) set[x] |= b32[x];
         }
         if (w->stop == COVER_STOP_BRANCH) break;
-        KnVs *t = w->row;
-        w->row = w->next;
-        w->next = t;
+        if (w->kept) {
+            w->fresh = w->nrow;
+        } else {
+            w->kept = kn_rows_kept(w);
+            KnVs *t = w->row;
+            w->row = w->next;
+            w->next = w->kept ? w->row : t;
+        }
         w->nrow = w->nnext;
     }
     w->k = j;
+    if (getenv("PCREC_WALK_TRACE"))
+        fprintf(stderr, "WALKWORK\tcover\tn=%d\tsteps=%lld\n", w->nv, w->steps);
 }
 
 /* ---- the conjuncts ---------------------------------------------------- */
