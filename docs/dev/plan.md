@@ -38,6 +38,13 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 **Rules.** Update the STATE tag and the `status` line in place when a step changes state; expand a milestone into substeps only when work on it begins. Process policy (lanes, boxes, closing a session) lives in decisions.md (D86), the root CLAUDE.md and the pcrec-manager skill, not here.
 
 ## Active
+- [LOOK-LOCATE] STATE:started — a positive lookaround's fixed part as a LOCATE window span at its signed offset
+  filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)
+  status (2026-12-22): unit RM (answer-identical) BUILDING, lane lookrm, owner's go 12-22; PAIR, SPAN and TABLE wait on a one-critic re-check and a go (docs/design/memfn/look_locate.md rev 3 on lane/looklocdes3)
+  trigger: FIRED 2026-12-21: span_arms unit L3 has landed, and bench utf8 `asr-lb-fixed` (`(?<=é)x`) is a cell whose rarest bytes sit in a lookbehind
+  refs: docs/design/span_arms.md §5.3, §10; docs/dev/reviews/2026-11-08-r1-spanarms.md; D168; D172; [REQ-LOOKAROUND]
+  Architecture note ACCEPTED (docs/design/memfn/look_locate_arch.md); reads the lookaround item (docs/design/span_arms.md §5.3, D168's producer), not U-G1.
+  The item, placed at its negative offset, joins the one find-the-span choice set as a window span (Frank 2026-11-06: `(?<=\x00\x01)[a-z]+` locates on the lookbehind's bytes). The kit honours the span's verify flag (D172); no new kit mechanism.
 - [DFA-WIDE-STATES] STATE:started — study: where a table DFA slows down (cache or other), and the options that shrink it or widen it
   filed: 2026-12-01 Frank, UNSCHEDULED: "We might need to be able to support more than 32000 states. Do we currently allow one to specify higher and widen the state int type? Also, I'd be curious what the speed penalty is for such an engine and when the cpu cache drop off might occur as well as remedies (eg organizing state tables around common paths for cache)"
   status (2026-12-21): study asked for by the owner (D213), lane dfacost. Today's ceiling of 32,000 states is not raisable (16-bit table cell, src/core/limits.def); the goto engine's 10000 and the NFA cap are raisable by flag. Nothing measured yet on speed or the cache cliff
@@ -1352,12 +1359,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-11-07): not started; UNSCHEDULED
   trigger: a THIRD encoding
   refs: docs/design/vlookbehind.md §5.6; tests/codegen/enc_entry_list.c
-- [LOOK-LOCATE] STATE:not-started — a positive lookaround's fixed part as a LOCATE window span at its signed offset
-  filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)
-  status (2026-12-21): after [FLIP-LOSSES] unit 4, with the [UTF8-RATE] table (D212 add. 5); architecture note ACCEPTED (docs/design/memfn/look_locate_arch.md); design in lane looklocdes, no build go; reads the lookaround item (docs/design/span_arms.md §5.3, D168's producer), not U-G1
-  trigger: FIRED 2026-12-21: span_arms unit L3 has landed, and bench utf8 `asr-lb-fixed` (`(?<=é)x`) is a cell whose rarest bytes sit in a lookbehind
-  refs: docs/design/span_arms.md §5.3, §10; docs/dev/reviews/2026-11-08-r1-spanarms.md; D168; D172; [REQ-LOOKAROUND]
-  The item, placed at its negative offset, joins the one find-the-span choice set as a window span (Frank 2026-11-06: `(?<=\x00\x01)[a-z]+` locates on the lookbehind's bytes). The kit honours the span's verify flag (D172); no new kit mechanism.
 - [LOOK-STARTSET] STATE:not-started — start_set and the k-set walk read a positive lookaround's item
   filed: 2026-11-19 lane l1ffix (review r55 J, UNLOCK 1, ruled PLAN: filed, not scheduled)
   status (2026-11-19): not started; UNSCHEDULED. `(?=a)[ab]c` lists `start_set {a,b}` where `{a}` is sound: the start set and the k-set walk pass a lookaround over as a unit while the run walk narrows through its item
