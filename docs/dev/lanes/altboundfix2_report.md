@@ -88,6 +88,7 @@ F4a: 4.2 s of merging over 12 calls, so the limit stays per call.
 
 OWED: altboundfix2-b202612221105124185755.suites altboundfix2-b202612221105124186235.sweep-default altboundfix2-b202612221105134186714.sweep-utf8 altboundfix2-b202612221105134187163.sweep-dfa altboundfix2-b202612221105134187612.mech-cost altboundfix2-b202612221105134188125.mech-price altboundfix2-b202612221105134188611.mech-answer
 
+- `scripts/lanecheck` ends at rc=1 on one issue: the deliver file says `owed: none`, and these seven runs are owed. That file is main's to change; with the keys above in its `owed:` line the check can pass.
 - Seven independent jobs. I edited their `--ready` so that none starts between 18:00 and 01:00: a two-hour cap then ends by 20:00.
 - `sweep-dfa` can report the known "4818 < floor 4920"; then read its movers and that both sides reach the same count.
 - K198 says no corpus or pcrec-bench pattern gives up. For the corpus that rests on the sweeps; for pcrec-bench on the earlier lane's peak (831,549 units), not measured again.
