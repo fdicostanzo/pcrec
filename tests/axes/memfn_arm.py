@@ -178,9 +178,15 @@ MEMFN_CLASS = {
     **{("fd-pres-pick", ly): ("DIFFER",
         {("byte", "c-default"): 87, ("byte", "c-vm"): 0, ("utf8", "c-default"): 140, ("utf8", "c-vm"): 0},
         [("byte", "c-default", b"a.{1,5}z"), ("utf8", "c-default", b"a.{1,5}z")]) for ly in ("default", "simd")},
+    # lone-byte ([KEEP], R-58; tuning.md 2.59; lane keepbyte, 2026-12-22): row PL is asked
+    # before P4 and leads with the same byte on most of P4's patterns, so pres-set-lead's
+    # c-default floors fall (6/3 before) and its witness moves; c-vm is P0's and unchanged.
     **{("pres-set-lead", ly): ("DIFFER",
-        {("byte", "c-default"): 6, ("byte", "c-vm"): 11, ("utf8", "c-default"): 3, ("utf8", "c-vm"): 3},
-        [("byte", "c-default", b"(?i:select)\\d+x"), ("utf8", "c-default", b"(?i:select)\\d+x")]) for ly in ("default", "simd")},
+        {("byte", "c-default"): 1, ("byte", "c-vm"): 11, ("utf8", "c-default"): 1, ("utf8", "c-vm"): 3},
+        [(e, "c-default", b"(?:\xc3\xa9.|\xc3\xbc.){2,5}((?i:cat))") for e in ("byte", "utf8")]) for ly in ("default", "simd")},
+    **{("lone-byte", ly): ("DIFFER",
+        {("byte", "c-default"): 29, ("byte", "c-vm"): 0, ("utf8", "c-default"): 51, ("utf8", "c-vm"): 0},
+        [(e, "c-default", b"foo\\d*,") for e in ("byte", "utf8")]) for ly in ("default", "simd")},
     # D172 S3's two window-search denies (window-search: the search itself, so `cover` declines;
     # window-skip: its skip for a common byte set), absent from this table since S3 while
     # `--list-axes` listed them (code review r2 R2-4: the population check above could only

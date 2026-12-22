@@ -5357,3 +5357,9 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - The kit is idle: nothing in flight, the wait list empty, the delivered lanes pruned, and the Mac main tree fast-forwarded to feb75f7a4 (main's go).
 - wake.md was rewritten at bfa5866d3. The kit skill gains the 12-20 brief rule: a lane adding a kit table or row runs the full make test-memfn-g2. It is a shared file, proposed to main.
 - NEXT: main's unit 4 requests through the ledger, or main names the next kit priority (R-53/R-54 spans, R-52 class-jump rev 3, the cards defect).
+
+## 2026-12-22 — R-58 (KEEP) built by main's lane keepbyte (no kit session open)
+- `fd` gains PRES row PL (`--memfn=no-lone-byte`); `mf_class` gains `pres_lone` as its last field, MF_CLASS_V 11 -> 12; the text at `mf_link` (proven_by, member, order) is corrected with it. MF_SITE_ABI does not move: nothing in the request changed.
+- `fd_pres` now has ONE statement of what a run proves (`held`), read by PL and by the coverage rule; the run's own link is decided first, as before.
+- The P3, P4, P9 and PD fixtures deny PL, which decides their member otherwise; new fixtures fd-PL, fd-PL-run and site `pre-two` (two members, the rates decide). ROWS_FLOOR 38 -> 39.
+- Checks: tests/litscan/lone_byte.py (loads and emitted tests, run by test-memfn-reach); plants S4857-S4865.

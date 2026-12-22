@@ -124,7 +124,7 @@ def main():
         "# for a `byte` block, libpcre2 alone for a `utf8` block or one python cannot",
         "# compile). Cells at every character-boundary start position. The default route",
         "# runs it in the corpus; tests/memfn/run_presence.sh [deny-answers] runs it under",
-        "# --memfn=no-fd-pres-pick / no-fd-pres-g1 / no-pres-set-lead.",
+        "# --memfn=no-fd-pres-pick / no-fd-pres-g1 / no-pres-set-lead / no-lone-byte.",
         ""]
     for case in CASES:
         pat, enc, subjects, why = case[:4]
@@ -181,7 +181,8 @@ def check_with(pcrec, text):
     open(path, "w", encoding="utf-8", errors="surrogateescape").write(text)
     import subprocess
     n = 0
-    for fl in ("", "--memfn=no-fd-pres-pick", "--memfn=no-fd-pres-g1", "--memfn=no-pres-set-lead"):
+    for fl in ("", "--memfn=no-fd-pres-pick", "--memfn=no-fd-pres-g1", "--memfn=no-pres-set-lead",
+               "--memfn=no-lone-byte"):
         r = subprocess.run(["bash", os.path.join(gh.ROOT, "tests/harness/run.sh"), path],
                            env=dict(os.environ, PCREC=pcrec, SKIP_ORACLE="1", RXTFLAGS=fl),
                            capture_output=True, text=True)

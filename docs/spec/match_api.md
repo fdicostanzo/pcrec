@@ -2519,15 +2519,16 @@ not; a closed token set (`tuning.md` §2.29).
 <!-- value-set: RX_REQ_WHY -->
 | value | what it says |
 |---|---|
-| `"emitted"` | the artifact emits a pre-check on the byte or run its siblings name — possibly led by a rarer necessary-set byte's one-byte check (`tuning.md` §2.40), possibly handing off (`<PREFIX>_REQ_HANDOFF`) |
+| `"emitted"` | the artifact emits a pre-check on the byte or run its siblings name — possibly led by another necessary-set byte's one-byte check (`tuning.md` §2.40, §2.59), possibly handing off (`<PREFIX>_REQ_HANDOFF`); or on that byte alone, where the start scan already proves what the siblings name (`tuning.md` §2.59: `foo\d*,` tests `,`) |
 | `"none"` | nothing is necessary: no byte and no run (none found, or `-fno-req-byte`) |
 | `"one-attempt"` | declined: the search route tries ONE start position, so a whole-window pass in front of it only adds work |
-| `"dominated"` | declined: the artifact's own candidate-start `memchr` (or run-pinned test) already scans a byte at least as rare, or its locator decides presence itself (`<PREFIX>_DFA_SCAN "rev-end"`, `"cover"`, `"landmark-walk"` or `"empty"`): a `"cover"` window search finds the match or proves there is none, whatever form its jump takes (`memchr`, two streams, a byte walk, a skip table) |
+| `"dominated"` | declined: the artifact's own candidate-start `memchr` (or run-pinned test) already scans that byte and nothing else necessary is left to test (under `--memfn=no-lone-byte`, a byte at least as rare is enough), or its locator decides presence itself (`<PREFIX>_DFA_SCAN "rev-end"`, `"cover"`, `"landmark-walk"` or `"empty"`): a `"cover"` window search finds the match or proves there is none, whatever form its jump takes (`memchr`, two streams, a byte walk, a skip table) |
 | `"untestable"` | declined: a run is stated, the memfn kit's run decision declines it on the pre-check, and no necessary-set member leads, so the pre-check would test nothing |
 
 <a id="s6-3-7-p9"></a>[6.3.7¶9] `"none"` holds if and only if `<PREFIX>_REQ_BYTE` and `<PREFIX>_REQ_RUN` are
 both `"none"`. Any other value asserts that a byte or run was derived, and only
-`"emitted"` asserts that the artifact tests it: a consumer asking "does this
+`"emitted"` asserts that the artifact tests it, or another byte every match
+needs (`tuning.md` §2.59): a consumer asking "does this
 artifact reject a subject in one pass" reads this stamp, then its siblings for
 the value.
 
