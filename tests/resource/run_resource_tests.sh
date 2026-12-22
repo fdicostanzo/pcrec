@@ -1292,9 +1292,16 @@ minfast_case '(?:a|b){1,31000}'
 # whole table per character was thousands). Reach proofs S4881-S4883, S4922.
 # ---------------------------------------------------------------------------
 echo "== [COVER-WALK-QUAD]/[KSET-QUAD] WALK WORK WITNESSES (states expanded, no clock) =="
+# THE `comin`/`cohas` CASES (K205) are on a REFUSAL: the callout pass's
+# witness search (src/opt/callout.c). n = interval-list lookups, steps =
+# intervals compared; `comin` is the smallest-member search over two
+# interleaved classes of N, `cohas` the membership test (a handful of lookups,
+# each into a class of N). Scanning the list from its start was quadratic.
 walkwork_steps() {   # $1 walk, $2 pattern, $3 encoding (default byte) -> "n steps" of its first record
-    local wlog="$WORKDIR/walkwork.log"
-    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "walkwork $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -e "${3:-byte}" -o "$WORKDIR/walkwork.c" --pattern "$2" > "$wlog" 2>&1 || { echo "rc$? 0"; return; }   # [K37]: the wrapper IS the bound, on ONE line with the binary
+    # WALK_ARGS: more options. WALK_RC: the exit status the compile must have (a refusal is 1).
+    local wlog="$WORKDIR/walkwork.log" rc=0
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "walkwork $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -e "${3:-byte}" ${WALK_ARGS:-} -o "$WORKDIR/walkwork.c" --pattern "$2" > "$wlog" 2>&1 || rc=$?   # [K37]: the wrapper IS the bound, on ONE line with the binary
+    [ "$rc" = "${WALK_RC:-0}" ] || { echo "rc$rc 0"; return; }
     awk -F'\t' -v w="$1" '$1 == "WALKWORK" && $2 == w { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1; exit } END { if (!f) print "none 0" }' "$wlog"
 }
 walkwork_case() {   # $1 walk, $2 label, $3 N, $4 pattern at N, $5 pattern at 2N, $6 steps allowed per state (default 3), $7 encoding
@@ -1339,6 +1346,15 @@ cpset_case 'N letters alternated, shuffled' mixed '|' '(?:' ')' 16
 cpset_case 'N letters in one class, in order' up    '' '[' ']' 3
 cpset_case 'N letters in one class, shuffled' mixed '' '[' ']' 16
 walkwork_case cpset 'N caseless letters in a word' 1000 "(?i)$(walkwork_rep k 1000)" "(?i)$(walkwork_rep k 2000)" 8 utf8
+callout_pair() {   # $1 N: (?:[S]|[T]x)(?C"x,once")c, S and T N letters each, interleaved and disjoint
+    python3 -I -c '
+import sys
+n = int(sys.argv[1])
+s, t = ("".join(chr(0x4e00 + 4 * i + d) for i in range(n)) for d in (0, 2))
+sys.stdout.buffer.write(("(?:[%s]|[%s]x)(?C\"x,once\")c" % (s, t)).encode())' "$1"
+}
+WALK_RC=1 WALK_ARGS='--features all' walkwork_case comin 'callout witness, smallest member' 1000 "$(callout_pair 1000)" "$(callout_pair 2000)" 16 utf8
+WALK_RC=1 WALK_ARGS='--features all' walkwork_case cohas 'callout witness, membership' 1 "$(callout_pair 1000)" "$(callout_pair 2000)" 16 utf8
 
 # ---------------------------------------------------------------------------
 # Section 1e — [VLOOKBEHIND] stage 2's two compile-time growth witnesses

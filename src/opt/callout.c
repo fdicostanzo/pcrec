@@ -483,93 +483,113 @@ static bool co_ways(Ctx *cx, Ast *root, const Ast *c, CoWays *w)
     return false;
 }
 
-/* The smallest code point in a, also in b (NULL: any) and in [lo, hi]. */
-static bool co_char_min(const CoChar *a, const CoChar *b, unsigned lo,
-                        unsigned hi, unsigned *out)
+/* The witness search's work, for its test (`pcrec_walk_trace`): interval-list
+ * lookups and the intervals they compared, for the smallest-member search and
+ * for the membership test. No decision reads it. */
+typedef struct {
+    int       min_n, has_n;
+    long long min_steps, has_steps;
+} CoWork;
+
+/* The index of the first interval of `a` that reaches `c`, or `a->n`;
+ * counts one lookup into `*lookups` and its comparisons into `*steps`. */
+static int co_first(const CoChar *a, unsigned c, int *lookups, long long *steps)
 {
-    bool found = false;
-    for (int i = 0; i < a->n; i++) {
+    int s = 0;
+    int i = pcrec_cpset_first(a->iv, a->n, c, &s);
+    if (i < a->n && a->iv[i].hi < c) i++;       /* it only touches `c` */
+    ++*lookups;
+    *steps += s;
+    return i;
+}
+
+/* The smallest code point in a, also in b (NULL: any) and in [lo, hi]. */
+static bool co_char_min(CoWork *k, const CoChar *a, const CoChar *b,
+                        unsigned lo, unsigned hi, unsigned *out)
+{
+    for (int i = co_first(a, lo, &k->min_n, &k->min_steps);
+         i < a->n && a->iv[i].lo <= hi; i++) {
         unsigned alo = a->iv[i].lo > lo ? a->iv[i].lo : lo;
         unsigned ahi = a->iv[i].hi < hi ? a->iv[i].hi : hi;
-        if (alo > ahi) continue;
         if (!b) {
-            if (!found || alo < *out) *out = alo;
-            found = true;
-            continue;
+            *out = alo;         /* `a` is sorted: the first is the smallest */
+            return true;
         }
-        for (int j = 0; j < b->n; j++) {
-            unsigned x = b->iv[j].lo > alo ? b->iv[j].lo : alo;
-            unsigned y = b->iv[j].hi < ahi ? b->iv[j].hi : ahi;
-            if (x <= y && (!found || x < *out)) { *out = x; found = true; }
+        int j = co_first(b, alo, &k->min_n, &k->min_steps);
+        if (j == b->n) break;   /* nothing of `b` is left above */
+        unsigned x = b->iv[j].lo > alo ? b->iv[j].lo : alo;
+        if (x <= ahi) {
+            *out = x;
+            return true;
         }
     }
-    return found;
+    return false;
 }
 
 /* A member of `w`, preferring one also in `s` (NULL: no preference), and a
  * printable one: the witness is printed in the refusal. */
-static unsigned co_pick(const CoChar *w, const CoChar *s)
+static unsigned co_pick(CoWork *k, const CoChar *w, const CoChar *s)
 {
     unsigned c = 0;
-    if (s && co_char_min(w, s, 0x21, 0x7e, &c)) return c;
-    if (s && co_char_min(w, s, 0, ~0u, &c))     return c;
-    if (co_char_min(w, NULL, 0x21, 0x7e, &c))   return c;
-    co_char_min(w, NULL, 0, ~0u, &c);
+    if (s && co_char_min(k, w, s, 0x21, 0x7e, &c)) return c;
+    if (s && co_char_min(k, w, s, 0, ~0u, &c))     return c;
+    if (co_char_min(k, w, NULL, 0x21, 0x7e, &c))   return c;
+    co_char_min(k, w, NULL, 0, ~0u, &c);
     return c;
 }
 
 /* True iff code point `c` is in the class. */
-static bool co_char_has(const CoChar *a, unsigned c)
+static bool co_char_has(CoWork *k, const CoChar *a, unsigned c)
 {
-    for (int i = 0; i < a->n; i++)
-        if (c >= a->iv[i].lo && c <= a->iv[i].hi) return true;
-    return false;
+    int i = co_first(a, c, &k->has_n, &k->has_steps);
+    return i < a->n && a->iv[i].lo <= c;
 }
 
 /* True iff line `L` matches t[off..off+L->n). */
-static bool co_line_at(const CoLine *L, const unsigned *t, int nt, int off)
+static bool co_line_at(CoWork *k, const CoLine *L, const unsigned *t, int nt,
+                       int off)
 {
     if (off + L->n > nt) return false;
     for (int i = 0; i < L->n; i++)
-        if (!co_char_has(&L->v[i], t[off + i])) return false;
+        if (!co_char_has(k, &L->v[i], t[off + i])) return false;
     return true;
 }
 
 /* The length the SEALED culprit takes at t[0..], or -1 when no way matches. */
-static int co_seal_len(const CoWays *w, const unsigned *t, int nt)
+static int co_seal_len(CoWork *k, const CoWays *w, const unsigned *t, int nt)
 {
     if (w->rep) {
         int c = 0;
         while ((w->rmax < 0 || c < w->rmax) &&
-               co_line_at(&w->body, t, nt, c * w->body.n))
+               co_line_at(k, &w->body, t, nt, c * w->body.n))
             c++;
         return c >= w->rmin ? c * w->body.n : -1;
     }
     for (int i = 0; i < w->nway; i++)
-        if (co_line_at(&w->way[i], t, nt, 0)) return w->way[i].n;
+        if (co_line_at(k, &w->way[i], t, nt, 0)) return w->way[i].n;
     return -1;
 }
 
 /* Tries one subject: the way `W` (n characters, W[q] the class at q) then R,
  * each character preferring `S` (the way it competes with; S[q] for q < ns).
  * Returns the witness text when the sealed attempt fails, else NULL. */
-static const char *co_try(Ctx *cx, const CoLine *L, const CoWays *w,
-                          const CoChar *const *W, int n,
+static const char *co_try(Ctx *cx, CoWork *wk, const CoLine *L,
+                          const CoWays *w, const CoChar *const *W, int n,
                           const CoChar *const *S, int ns)
 {
     const int np = L->at, k = L->n - L->at, nt = n + k;
     unsigned *t = pcrec_arena_alloc(&cx->arena,
                                     (size_t)(np + nt + 1) * sizeof *t);
-    for (int q = 0; q < np; q++) t[q] = co_pick(&L->v[q], NULL);
+    for (int q = 0; q < np; q++) t[q] = co_pick(wk, &L->v[q], NULL);
     unsigned *u = t + np;
     for (int q = 0; q < nt; q++) {
         const CoChar *wq = q < n ? W[q] : &L->v[np + q - n];
-        u[q] = co_pick(wq, q < ns ? S[q] : NULL);
+        u[q] = co_pick(wk, wq, q < ns ? S[q] : NULL);
     }
-    const int sl = co_seal_len(w, u, nt);
+    const int sl = co_seal_len(wk, w, u, nt);
     if (sl >= 0) {
         CoLine R = { L->v + np, k, k, NULL, -1, L->pin_end };
-        if (co_line_at(&R, u, nt, sl) && (!L->pin_end || sl + k == nt))
+        if (co_line_at(wk, &R, u, nt, sl) && (!L->pin_end || sl + k == nt))
             return NULL;   /* the sealed attempt matches too */
     }
     /* Rendered for the refusal: printable ASCII as is, the rest escaped. */
@@ -584,8 +604,9 @@ static const char *co_try(Ctx *cx, const CoLine *L, const CoWays *w,
     return pcrec_sb_fragf(&cx->arena, " (offset 0 of \"%s\")", out);
 }
 
-/* A witness subject for sealing culprit `c` in `root`, or NULL. */
-static const char *co_seal_witness(Ctx *cx, Ast *root, const Ast *c)
+/* The search of `co_seal_witness`, counting its work into `wk`. */
+static const char *co_seal_search(Ctx *cx, CoWork *wk, Ast *root,
+                                  const Ast *c)
 {
     CoLine L = { NULL, 0, 0, c, -1, false };
     CoWays w;
@@ -599,7 +620,7 @@ static const char *co_seal_witness(Ctx *cx, Ast *root, const Ast *c)
         const CoChar **S = pcrec_arena_alloc(&cx->arena, (size_t)ns * sizeof *S);
         for (int q = 0; q < n; q++)  W[q] = &w.body.v[q % bl];
         for (int q = 0; q < ns; q++) S[q] = &w.body.v[q % bl];
-        return co_try(cx, &L, &w, W, n, S, ns);
+        return co_try(cx, wk, &L, &w, W, n, S, ns);
     }
     /* A later branch as written, against each earlier one it competes with. */
     for (int j = 1; j < w.nway; j++) {
@@ -610,11 +631,22 @@ static const char *co_seal_witness(Ctx *cx, Ast *root, const Ast *c)
             const CoChar **S = pcrec_arena_alloc(&cx->arena,
                                                  (size_t)(w.way[i].n + 1) * sizeof *S);
             for (int q = 0; q < w.way[i].n; q++) S[q] = &w.way[i].v[q];
-            const char *why = co_try(cx, &L, &w, W, w.way[j].n, S, w.way[i].n);
+            const char *why = co_try(cx, wk, &L, &w, W, w.way[j].n, S,
+                                     w.way[i].n);
             if (why) return why;
         }
     }
     return NULL;
+}
+
+/* A witness subject for sealing culprit `c` in `root`, or NULL. */
+static const char *co_seal_witness(Ctx *cx, Ast *root, const Ast *c)
+{
+    CoWork wk = { 0, 0, 0, 0 };
+    const char *why = co_seal_search(cx, &wk, root, c);
+    pcrec_walk_trace("comin", wk.min_n, wk.min_steps);
+    pcrec_walk_trace("cohas", wk.has_n, wk.has_steps);
+    return why;
 }
 
 /* The verdict on sealing culprit `c` (see the banner above); *why is the

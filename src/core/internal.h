@@ -2745,6 +2745,7 @@ void pcrec_cpset_add_bits(PcrecCpSet *s, const unsigned char bits[32]);
 /* `negate(S) = [0, max_cp] \ S`, the universe read from the ENCODING. */
 void pcrec_cpset_complement(PcrecCpSet *s, unsigned max_cp);
 bool pcrec_cpset_has(const PcrecCpSet *s, unsigned c);
+int pcrec_cpset_first(const PcrecCpRange *iv, int n, unsigned lo, int *steps);
 void pcrec_cpset_publish(PcrecCpSet *s, Ast *a);
 
 /* THE RENDER HELPER (§2.1.4) — the SOLE path from a class node to a 32-byte

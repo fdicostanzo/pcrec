@@ -1599,7 +1599,8 @@ static const PSum *ps_chain(Pss *P, PCont *k)
 static unsigned cls_polarity(const Ast *x, const PcrecCpRange *C, int n)
 {
     unsigned m = 0;
-    int j = 0;
+    int steps = 0;
+    int j = x->u.cls.n ? pcrec_cpset_first(C, n, x->u.cls.iv[0].lo, &steps) : 0;
     for (int i = 0; i < x->u.cls.n && m != 3u; i++) {
         unsigned c = x->u.cls.iv[i].lo, hi = x->u.cls.iv[i].hi;
         for (;;) {

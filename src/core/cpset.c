@@ -104,21 +104,22 @@ void pcrec_cpset_visit(const PcrecCpSet *s)
     if (s->ar->cx) s->ar->cx->cpset_steps++;
 }
 
-/* THE ONE SEARCH: the index of the first interval that contains, touches or
- * follows `lo` (`hi + 1 >= lo`), or `n`; adds the intervals it compared to
- * `*steps`. Members mostly arrive in ascending order, so the last interval is
- * asked first and an append costs one comparison; anything else is a binary
+/* THE ONE SEARCH, of any sorted interval list (the builder's or a published
+ * node's): the index of the first interval that contains, touches or follows
+ * `lo` (`hi + 1 >= lo`), or `n`; adds the intervals it compared to `*steps`.
+ * Members mostly arrive in ascending order, so the last interval is asked
+ * first and an append costs one comparison; anything else is a binary
  * search. */
-static int cpset_first(const PcrecCpSet *s, unsigned lo, int *steps)
+int pcrec_cpset_first(const PcrecCpRange *iv, int n, unsigned lo, int *steps)
 {
-    if (s->n == 0) return 0;
+    if (n == 0) return 0;
     ++*steps;
-    if (s->iv[s->n - 1].hi + 1 < lo) return s->n;
-    int a = 0, b = s->n - 1;            /* the answer is in [a, b] */
+    if (iv[n - 1].hi + 1 < lo) return n;
+    int a = 0, b = n - 1;               /* the answer is in [a, b] */
     while (a < b) {
         int m = a + (b - a) / 2;
         ++*steps;
-        if (s->iv[m].hi + 1 < lo) a = m + 1;
+        if (iv[m].hi + 1 < lo) a = m + 1;
         else b = m;
     }
     return a;
@@ -148,7 +149,7 @@ void pcrec_cpset_add(PcrecCpSet *s, unsigned lo, unsigned hi)
 {
     if (lo > hi) return;
     int steps = 0;
-    int i = cpset_first(s, lo, &steps), j = i;
+    int i = pcrec_cpset_first(s->iv, s->n, lo, &steps), j = i;
     PcrecCpRange u = { lo, hi };
     /* Absorb every interval that touches or is adjacent to the new one. */
     while (j < s->n && s->iv[j].lo <= u.hi + 1) {
@@ -166,7 +167,7 @@ void pcrec_cpset_remove(PcrecCpSet *s, unsigned lo, unsigned hi)
 {
     if (lo > hi) return;
     int steps = 0;
-    int i = cpset_first(s, lo, &steps), j = i;
+    int i = pcrec_cpset_first(s->iv, s->n, lo, &steps), j = i;
     while (j < s->n && s->iv[j].lo <= hi) j++;
     cpset_tick(s, steps + (j - i));
     if (i == j) return;
@@ -248,7 +249,7 @@ void pcrec_cpset_complement(PcrecCpSet *s, unsigned max_cp)
 bool pcrec_cpset_has(const PcrecCpSet *s, unsigned c)
 {
     int steps = 0;
-    int i = cpset_first(s, c, &steps);
+    int i = pcrec_cpset_first(s->iv, s->n, c, &steps);
     if (i < s->n && s->iv[i].hi < c) i++;       /* it only touches `c` */
     return i < s->n && s->iv[i].lo <= c;
 }
