@@ -386,6 +386,29 @@ static const void *anf_head_pos(void *env, const Ast *a)
     return a->k == A_CLASS ? a : NULL;
 }
 
+static PdHead anf_head(const AnfRun *r, const Ast *a);
+
+/* The adjacency head of the alternation `a`: its branches' heads united as a
+ * binary counter unites them, a group of `2^i` branches only with one as large.
+ * A union copies both classes, so taking the branches one by one kept a copy of
+ * the growing class for each (K211's shape); this way a member is copied once a
+ * level. */
+static PdHead anf_alt_head(const AnfRun *r, const Ast *a)
+{
+    PdHead *part = pcrec_arena_alloc(r->tmp, 32 * sizeof *part);
+    unsigned n = 0;
+    int top = 0;
+    PCREC_SPINE_EACH(e, a, A_ALT) {
+        PdHead h = anf_head(r, e);
+        for (unsigned c = n; c & 1; c >>= 1) h = pcrec_ph_alt(r->cx, &r->pd, h, part[--top]);
+        part[top++] = h;
+        n++;
+    }
+    PdHead acc = part[--top];
+    while (top) acc = pcrec_ph_alt(r->cx, &r->pd, acc, part[--top]);
+    return acc;
+}
+
 /* THE ADJACENCY HEAD of `a` (§3.5 FIX-2's column; desc.h `PdHead`), one walk:
  * spines iterative, recursion on nesting only. Each node's head is the
  * head's per-kind rule (desc.c `pcrec_ph_node`, its one spelling, read at
@@ -420,16 +443,8 @@ static PdHead anf_head(const AnfRun *r, const Ast *a)
             acc = pcrec_ph_cat(r->cx, &r->pd, anf_head(r, e), acc);
         return acc;
     }
-    case A_ALT: {
-        PdHead acc = { 0 };
-        bool first = true;
-        PCREC_SPINE_EACH(e, a, A_ALT) {
-            PdHead b = anf_head(r, e);
-            acc = first ? b : pcrec_ph_alt(r->cx, &r->pd, b, acc);
-            first = false;
-        }
-        return acc;
-    }
+    case A_ALT:
+        return anf_alt_head(r, a);
     }
     return pcrec_ph_wall(0, false, 0, true);   /* unreachable under -Wswitch */
 }
