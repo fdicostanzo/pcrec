@@ -747,15 +747,6 @@ static void co_site(CoWalk *w, Ast *a, const Ast *rep, const Ast *live,
             : CO_ONCE_HEAD "%s", at, a->u.callout->why);
 }
 
-/* The index in Ctx.defwraps of the definition whose wrapper is group `no`,
- * or -1. */
-static int co_wrap(const Ctx *cx, int no)
-{
-    for (int i = 0; i < cx->ndefwraps; i++)
-        if (cx->defwraps[i].no == no) return i;
-    return -1;
-}
-
 static void co_walk(CoWalk *w, Ast *a, const Ast *rep, const Ast *live,
                     bool tail, bool behind, bool called);
 
@@ -769,7 +760,7 @@ static void co_call(CoWalk *w, const Ast *call, const Ast *rep,
                     const Ast *live, bool tail, bool behind, bool called)
 {
     Ctx *cx = w->cx;
-    const int d = co_wrap(cx, call->u.call.target);
+    const int d = pcrec_defwrap_of(cx, call->u.call.target);
     if (d < 0) return;
     const PcrecDefWrap *wr = &cx->defwraps[d];
     if (w->cyclic[d] && wr->ncallouts > 0)
@@ -795,7 +786,7 @@ static bool co_reaches(const Ctx *cx, const Ast *a, int d, unsigned char *seen)
     if (!a) return false;
     switch (a->k) {
     case A_CALL: {
-        const int t = co_wrap(cx, a->u.call.target);
+        const int t = pcrec_defwrap_of(cx, a->u.call.target);
         if (t < 0) return false;
         if (t == d) return true;
         if (seen[t]) return false;
@@ -859,7 +850,7 @@ static void co_walk(CoWalk *w, Ast *a, const Ast *rep, const Ast *live,
     }
     case A_CAP: {
         const int no = a->u.cap.no;
-        if (co_wrap(w->cx, no) >= 0) return;   /* visited through its calls */
+        if (pcrec_defwrap_of(w->cx, no) >= 0) return;   /* visited through its calls */
         const bool c = called ||
             (no >= 0 && (unsigned)no <= w->cx->ncap && w->called[no]);
         co_walk(w, a->l, rep, live, tail, behind, c);

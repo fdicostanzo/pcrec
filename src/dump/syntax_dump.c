@@ -1858,9 +1858,11 @@ char *pcrec_syntax_explain(const char *query, unsigned flavours, int *ndissent,
                     pcrec_sb_puts(&body, "  status       known, outside pcrec's scope "
                                    "— no module will implement it\n");
                 else if (r->flags & RF_OFF_PLAIN)
-                    pcrec_sb_printf(&body, "  status       known, an operator only "
+                    pcrec_sb_printf(&body, "  status       known, %san operator only "
                                      "with module '%s'; ordinary characters "
-                                     "without it\n", r->module);
+                                     "without it\n",
+                                     r->feature == FEAT_BOOL_OPS && !PCREC_BOOL_BUILT
+                                         ? "unimplemented — " : "", r->module);
                 else
                     pcrec_sb_printf(&body, "  status       known, unimplemented — "
                                      "requires module '%s'\n", r->module);

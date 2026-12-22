@@ -95,11 +95,11 @@ grep -v '^#' "$SCRIPT_DIR/refusals.tsv" | tr '\n' '\0' | xargs -0 -P "$JOBS" -I{
 want_n="$(grep -vc '^#' "$SCRIPT_DIR/refusals.tsv")"
 got_n="$(grep -c '^OK ' "$RES")"
 rows="$(sed -n 's/^OK //p' "$RES" | LC_ALL=C sort -u | tr '\n' ' ')"
-if [ "$got_n" = "$want_n" ] && [ "$want_n" -eq 91 ] && [ "$rows" = "1 10 11 12 13 14 2 3 4 5 6 7 8 9 empty tilde " ]; then
+if [ "$got_n" = "$want_n" ] && [ "$want_n" -eq 114 ] && [ "$rows" = "1 10 11 12 13 14 2 3 4 5 6 7 8 9 empty tilde " ]; then
     ok "refusals: $got_n texts, whole, over all 14 rows and the two of the grammar"
 else
     grep '^BAD' "$RES" >&2
-    bad "refusals: $got_n of $want_n texts (pinned 91); rows with a passing case: $rows"
+    bad "refusals: $got_n of $want_n texts (pinned 114); rows with a passing case: $rows"
 fi
 # No refusal of an `&` program may offer the VM; row 12 names the option the caller gave.
 if grep -v '^#' "$SCRIPT_DIR/refusals.tsv" | awk -F'\t' '$1 != 12 && $5 ~ /--engine=vm/ { f = 1 } END { exit !f }'; then
@@ -115,21 +115,47 @@ def_one() {   # $1 name, $2 caller, $3 definition, $4 the text after "target 'ca
     if [ "$rc" != 0 ] && [ "$got" = "pcrec: $1.rxt:3: target 'caller': $4" ]; then ok "definition: $1"
     else bad "definition: $1: rc $rc: $got"; fi
 }
+# The caller's features come from the command line ($2), the definition's from its own line ($3, "-": it has none).
+def_features() {   # $1 name, $2 features, $3 the definition's line, $4 the pattern, $5 text wanted, or "match N" on the subject a&~b
+    local d="$WORKDIR/def" got rc line=""
+    mkdir -p "$d"
+    [ "$3" = "-" ] || line="$3"$'\n'
+    printf 'target = caller\n\npattern (?&two)\nname caller\n\npattern %s\nname two\n%s' "$4" "$line" >"$d/$1.rxt"
+    got="$(cd "$d" && "$TIMEOUT_BIN" 60 "$PCREC" --features "$2" --emit-main "$1.rxt" -o "$1.c" 2>&1)"; rc=$?
+    if [ "$rc" = 0 ]; then
+        # shellcheck disable=SC2086
+        "$CC" -O1 ${GENCFLAGS:-} ${SANFLAGS:-} -o "$d/$1" "$d/$1.c" && got="$("$TIMEOUT_BIN" 60 "$d/$1" 'a&~b')"
+    fi
+    if [ "$got" = "$5" ]; then ok "definition: $1"
+    else bad "definition: $1: rc $rc: $got"; fi
+}
 CALL="a subroutine call into or inside '&' is not supported yet"
 def_one called      'x(?&two)'     'a&b'            "$CALL; write the group out where it is called (pattern offset 1)"
 def_one in_operand  'x&(?&two)'    'ab'             "$CALL; write the group out where it is called (pattern offset 2)"
 def_one recursive   'x(?&two)'     '(?:a&b)(?&two)?' "$CALL (pattern offset 1)"
 def_one nested      'x(?&two)'     'a&~(?:b&c)'     "definition 'two' (nested.rxt:6): '&' inside a filter of another '&' is not supported yet (pattern offset 7)"
+def_one both_nested '(?&two)x&~(?:b&c)' 'a&~(?:b&c)' "'&' inside a filter of another '&' is not supported yet (pattern offset 14)"
+clash() { echo "pcrec: $1.rxt:3: target 'caller': definition 'two' disagrees with this artifact on module 'bool-ops': its \`features\` line $2 it and the artifact's list $3 ($1.rxt:6); one artifact, one list (pattern offset 0)"; }
+def_features off_in_def   all,bool-ops 'features all'          'a&~b' "$(clash off_in_def 'does not name' 'does')"
+def_features only_in_def  all,bool-ops 'features only classes' 'ab'   "$(clash only_in_def 'does not name' 'does')"
+def_features on_in_def    all          'features all,bool-ops' 'a&~b' "$(clash on_in_def 'names' 'does not')"
+def_features both_on      all,bool-ops 'features bool-ops'     'a&~b' "pcrec: both_on.rxt:3: target 'caller': $CALL; write the group out where it is called (pattern offset 0)"
+def_features both_off     all          'features classes'      'a&~b' "match 0 4"
+def_features no_line      all          -                       'a&~b' "match 0 4"
 
 # ---- 5. the resolver ----
-if ! unit_build "$WORKDIR/resolver_check" "$SCRIPT_DIR/resolver_check.c"; then
+# span.c again, calling the check's counter at every basic block; it stands in front of the library's own.
+# shellcheck disable=SC2086
+if ! "$CC" -O1 -g -std=gnu11 -I"$ROOT_DIR/lib" -I"$ROOT_DIR/src" $SANFLAGS -fsanitize-coverage=trace-pc \
+        -c -o "$WORKDIR/span_count.o" "$ROOT_DIR/src/opt/span.c" ||
+   ! unit_build "$WORKDIR/resolver_check" "$SCRIPT_DIR/resolver_check.c" "$WORKDIR/span_count.o"; then
     echo "bool-ops: FAILED TO BUILD resolver_check.c" >&2; exit 1
 fi
 "$TIMEOUT_BIN" 300 "$WORKDIR/resolver_check" >"$WORKDIR/resolver.out"; rc=$?
 grep -A1 '^FAIL' "$WORKDIR/resolver.out" >&2
 np="$(grep -c '^PASS' "$WORKDIR/resolver.out")"
-if [ "$rc" -eq 0 ] && [ "$np" -eq 33 ]; then ok "resolver: 24 trees, 8 refusals at their anchor, linear in the nesting"
-else bad "resolver: rc $rc, $np of 33 cases"; fi
+if [ "$rc" -eq 0 ] && [ "$np" -eq 48 ]; then ok "resolver: 32 trees, 9 refusals at their anchor, 5 records after the derivation, 2 counted costs"
+else bad "resolver: rc $rc, $np of 48 cases"; fi
 
 echo "checks passed: $pass"
 echo "checks failed: $fail"

@@ -311,7 +311,13 @@ static QRes q_rewrite(QDer *q, Ast *a, bool lb)
                        : (QRes){ pcrec_ast_node(cx, A_EMPTY), false, false };
     }
     /* [CHECKERS] U7b the left operand only: after the resolver (span.c) no
-     * operand holds a `^`, `\A` or `\G`, so a filter has nothing to kill. */
+     * operand holds a `^`, `\A` or `\G`, so a filter has nothing to kill.
+     * A group KEPT inside a filter is not reported in `keeps`, so an arm
+     * holding one could be dropped and G5 would refuse. No program gets
+     * here with one: a call into an operand is refused by the tree check
+     * (row 4), a backreference beside an `&` by engine selection of the
+     * whole pattern, which compiles before its parts (row 10). The unit
+     * that lifts either row reports the filters' groups here. */
     case A_BOOL: {
         QRes b = q_rewrite(q, a->l, lb);
         return (QRes){ with_child(cx, a, b.a), q_never_body(cx, a, b), b.keeps };
@@ -415,6 +421,8 @@ Ast *pcrec_derive_split_q(Ctx *cx, Ast *root)
     }
     if (q.decline)
         pcrec_ctx_fail(cx, 0, "compound part: the derivation declines: %s", q.decline);
+    /* `with_child` copied the A_BOOLs it rewrote and `q_alt` dropped arms. */
+    pcrec_span_record(cx, r.a);
     return r.a;
 }
 

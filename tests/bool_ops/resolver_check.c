@@ -3,13 +3,22 @@
  *
  * No program with an `&` compiles yet, so nothing downstream shows a wrong rewrite. Each case's expected text was
  * written from docs/design/checkers/span_row.md "Anchors" and the meaning of the pattern, not from a run. Rendering:
- * `_` empty (a quantified bare anchor stands beside a second one), `!` the empty class (never), `^` `$` `\A`-kin anchors as they stand, `{L&F&~G}` an exact span.
+ * `_` empty (a quantified bare anchor stands beside a second one), `!` the empty class (never), `^` `$` `\A`-kin anchors as they stand, `{L&F&~G}` an exact span,
+ * `(1:..)` capture group 1, `(>..)` an atomic group.
  *
- * The last line times the resolver on nested loops around one long body: a walk that asks a subtree again at every
- * level is quadratic in the nesting. */
+ * WHY TREES. While row 14 refuses every program, its text is the same whether the tree is right or wrong, so a case
+ * about what the parser or the resolver BUILT compares the tree here, never a refusal's text in refusals.tsv.
+ *
+ * The record cases read `Ctx.span` and `Ctx.nbools` after the derivation has copied or dropped nodes, and let the
+ * driver compile the derived tree.
+ *
+ * The cost cases COUNT, they do not time: run_bool_ops_tests.sh links a second build of span.c with
+ * -fsanitize-coverage=trace-pc, which calls `__sanitizer_cov_trace_pc` once per basic block entered. One asks for
+ * nested loops around one long body (a walk that asks a subtree again at every level is quadratic in the nesting),
+ * one for dots under utf8 (a walk over a class's code points is a million steps a dot). */
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include <time.h>
 
 #include "core/internal.h"
 
@@ -48,13 +57,36 @@ static const Case cases[] = {
     { "a&(?:b&~c)",         "{a&b&~c}", false },
     { "a&(?:~b&~c)&d",      "{a&~b&~c&d}", false },
     { "~b&a",               "{a&~b}", false },
+    /* two anchors on one edge: the second's empty text counts, the rewrite of it does not (it reads the summary first) */
+    { "a$\\Z&a",             "{((a_)_)&a}", false },
+    { "\\A^a&a",             "{((__)a)&a}", false },
+    /* an anchor inside a capture group, an atomic group */
+    { "(^a)&.",             "{(1:(_a))&[]}", false },
+    { "(?>^a)&.",           "{(>(_a))&[]}", false },
+    /* a chain longer than the parser's first array */
+    { "a&b&c&d&e&f",        "{a&b&c&d&e&f}", false },
+    { "a&~b&(?:c&d&~e)&f&g&h", "{a&~b&c&d&~e&f&g&h}", false },
+    /* a flag written in an operand lasts to the end of the group, past the `|` (H3) */
+    { "a&(?i)b|c",          "({a&[]}|[])", false },
+    { "a&b|c",              "({a&b}|c)", false },
+};
+
+/* The record after the derivation: how many `&` the derived tree holds, the offset of the earliest (`count` 0: none),
+ * and whether the driver then refuses it (a later part with no `&` left is an ordinary program). */
+typedef struct { const char *pat; int count; size_t at; } Rec;
+static const Rec recs[] = {
+    { "^(?:a&.)|b$", 0, 0 },              /* dropped with its arm */
+    { "^a(?:b&.)|b$", 0, 0 },
+    { "^x|(?:^a&.)b$", 1, 8 },            /* kept, in a rebuilt concatenation */
+    { "^x|(?:(?:cd&..)b&...)", 2, 11 },   /* one inside the left operand of another; both nodes are copies */
+    { "^(?:a&.)|c(?:d&.)$", 1, 14 },      /* the earliest is dropped, a later one stays */
 };
 
 /* The programs refused by row 8, with the anchor's offset. */
 typedef struct { const char *pat; size_t at; } Some;
 static const Some some[] = {
     { "(?:^a|b)+&..", 3 }, { "(?:a|)^b&..", 6 }, { "(?:a^|)^b&..", 7 }, { "a\\z\\n?&..", 1 },
-    { "a$[\\nx]&..", 1 }, { "(?:^a){2}&aa", 3 }, { "a&(?:a$)*", 6 }, { "a?^b|(?:a?^b&.)", 10 },
+    { "a$[\\nx]&..", 1 }, { "a$\\n{1,2}&...", 1 }, { "(?:^a){2}&aa", 3 }, { "a&(?:a$)*", 6 }, { "a?^b|(?:a?^b&.)", 10 },
 };
 static const char SOME[] = "this anchor is at the edge of the matched text on only some paths, which is not "
                            "supported inside '&'";
@@ -89,6 +121,11 @@ static void render(const Ast *a)
         else if (a->u.rep.rmin == 0 && a->u.rep.rmax == 1) put("?");
         else { snprintf(t, sizeof t, "{%d}", a->u.rep.rmin); put(t); }
         return;
+    case A_CAP:
+        snprintf(t, sizeof t, "(%d:", a->u.cap.no);
+        put(t); render(a->l); put(")");
+        return;
+    case A_ATOMIC: put("(>"); render(a->l); put(")"); return;
     case A_BOOL:
         put("{"); render(a->l);
         PCREC_FILTER_EACH(f, a) { put(f->neg ? "&~" : "&"); render(f->body); }
@@ -99,28 +136,55 @@ static void render(const Ast *a)
 }
 
 static bool then_derive;
-/* The derivation's place in the driver's hook list. */
+/* The derivation's place in the driver's hook list. The driver goes on with the tree it returns. */
 static Ast *see(Ctx *cx, Ast *root)
 {
     len = 0;
     buf[0] = 0;
-    render(then_derive ? pcrec_derive_split_q(cx, root) : root);
+    if (then_derive) root = pcrec_derive_split_q(cx, root);
+    render(root);
     return root;
 }
 
-static double best;
-/* The composer's place, before the driver's own call: times one resolution. */
-static Ast *timed(Ctx *cx, Ast *root)
+typedef struct { const Ast *want; int n; bool in; size_t first; } Held;
+static Held held;
+static const Ast *rec_span;
+static int rec_n;
+static void hold(void *ud, const Ast *a)
 {
-    struct timespec a, b;
-    clock_gettime(CLOCK_MONOTONIC, &a);
-    pcrec_span_tree(cx, root);
-    clock_gettime(CLOCK_MONOTONIC, &b);
-    const double t = (double)(b.tv_sec - a.tv_sec) * 1e6 + (double)(b.tv_nsec - a.tv_nsec) / 1e3;
-    if (t < best) best = t;
+    Held *h = ud;
+    if (a->k != A_BOOL) return;
+    if (!h->n++ || a->reg_at < h->first) h->first = a->reg_at;
+    h->in |= a == h->want;
+}
+/* Derives, then sets the record beside what a walk of the derived tree finds. */
+static Ast *see_record(Ctx *cx, Ast *root)
+{
+    root = pcrec_derive_split_q(cx, root);
+    rec_span = cx->span;
+    rec_n = cx->nbools;
+    held = (Held){ .want = cx->span };
+    pcrec_ast_visit(root, hold, &held);
     return root;
 }
 
+/* Basic blocks of span.c entered while `counting`. */
+static uint64_t blocks;
+static bool counting;
+void __sanitizer_cov_trace_pc(void);
+void __sanitizer_cov_trace_pc(void) { if (counting) blocks++; }
+
+/* The composer's place, before the driver's own call: counts one resolution. */
+static Ast *counted(Ctx *cx, Ast *root)
+{
+    blocks = 0;
+    counting = true;
+    pcrec_span_tree(cx, root);
+    counting = false;
+    return root;
+}
+
+static int encoding;
 static int compile(const char *pat, PcrecComposeFn compose, PcrecComposeFn derive, pcrec_error *err)
 {
     pcrec_options o;
@@ -128,6 +192,7 @@ static int compile(const char *pat, PcrecComposeFn compose, PcrecComposeFn deriv
     PcrecEmitIn in;
     pcrec_default_options(&o);
     o.features = "all,bool-ops";
+    o.encoding = encoding;
     memset(&out, 0, sizeof out);
     memset(err, 0, sizeof *err);
     memset(&in, 0, sizeof in);
@@ -137,8 +202,31 @@ static int compile(const char *pat, PcrecComposeFn compose, PcrecComposeFn deriv
     return rc;
 }
 
-/* Microseconds, best of nine, for `depth` loops around 20,000 letters. */
-static double nested(int depth)
+static uint64_t cost(const char *pat)
+{
+    pcrec_error err;
+    blocks = 0;
+    compile(pat, counted, NULL, &err);
+    if (!strcmp(err.msg, "'&' is not built yet") && blocks) return blocks;
+    printf("FAIL: resolver: cost of %.20s: %s, %llu blocks\n", pat, err.msg, (unsigned long long)blocks);
+    return 0;
+}
+
+/* `n` dots as a filter, in encoding `enc`. */
+static uint64_t dots(int n, int enc)
+{
+    static char pat[1024];
+    strcpy(pat, "a&");
+    memset(pat + 2, '.', (size_t)n);
+    pat[2 + n] = 0;
+    encoding = enc;
+    const uint64_t c = cost(pat);
+    encoding = PCREC_ENC_BYTE;
+    return c;
+}
+
+/* `depth` loops around 20,000 letters. */
+static uint64_t nested(int depth)
 {
     static char pat[32768];
     size_t n = 0;
@@ -147,13 +235,7 @@ static double nested(int depth)
     n += 20000;
     for (int i = 0; i < depth; i++) n += (size_t)sprintf(pat + n, "b)+");
     sprintf(pat + n, "&.*");
-    best = 1e30;
-    for (int i = 0; i < 9; i++) {
-        pcrec_error err;
-        compile(pat, timed, NULL, &err);
-        if (strcmp(err.msg, "'&' is not built yet")) { printf("FAIL: resolver: depth %d: %s\n", depth, err.msg); return -1; }
-    }
-    return best;
+    return cost(pat);
 }
 
 int main(void)
@@ -177,10 +259,32 @@ int main(void)
         printf("%s: resolver: %s -> row 8 at %zu\n", ok ? "PASS" : "FAIL", some[i].pat, some[i].at);
         if (!ok) printf("      got: %s at %zu\n", rc ? err.msg : "compiled", (size_t)err.pos);
     }
-    const double few = nested(50), many = nested(250);
-    const bool ok = few > 0 && many > 0 && many < 2.5 * few;
-    if (!ok) bad++;
-    printf("%s: resolver: 250 nested loops cost under 2.5 times 50\n", ok ? "PASS" : "FAIL");
-    fprintf(stderr, "resolver: %.0f us at 50 loops, %.0f us at 250\n", few, many);
+    for (size_t i = 0; i < sizeof recs / sizeof *recs; i++) {
+        const Rec *r = &recs[i];
+        pcrec_error err;
+        held = (Held){ .n = -1 };
+        const int rc = compile(r->pat, NULL, see_record, &err);
+        const bool ok = held.n == r->count && rec_n == r->count && (r->count ? held.in : !rec_span) &&
+                        (!r->count || (rec_span->reg_at == r->at && held.first == r->at)) &&
+                        (r->count ? rc != 0 && !strcmp(err.msg, "'&' is not built yet") && err.pos == r->at : rc == 0);
+        if (!ok) bad++;
+        printf("%s: resolver: record after the derivation of %s: %d\n", ok ? "PASS" : "FAIL", r->pat, r->count);
+        if (!ok) printf("      got: the tree holds %d, nbools %d, span %s; rc %d, %s\n", held.n, rec_n,
+                        !rec_span ? "none" : held.in ? "in the tree" : "NOT in the tree", rc, rc ? err.msg : "compiled");
+    }
+    const uint64_t few = nested(50), many = nested(250);
+    const bool lin = few && many && many < few + few / 4;
+    if (!lin) bad++;
+    printf("%s: resolver: 250 nested loops cost under 1.25 times 50\n", lin ? "PASS" : "FAIL");
+    if (!lin) printf("      got: %llu blocks at 50, %llu at 250\n", (unsigned long long)few, (unsigned long long)many);
+    const uint64_t byte = dots(100, PCREC_ENC_BYTE), utf8 = dots(100, PCREC_ENC_UTF8), utf8x4 = dots(400, PCREC_ENC_UTF8);
+    const bool wide = byte && utf8 && utf8x4 && utf8 < 2 * byte && utf8x4 < 5 * utf8;
+    if (!wide) bad++;
+    printf("%s: resolver: 100 dots cost under twice as much in utf8 as in byte, 400 under 5 times 100\n", wide ? "PASS" : "FAIL");
+    if (!wide) printf("      got: %llu blocks in byte, %llu in utf8, %llu for 400\n", (unsigned long long)byte,
+                      (unsigned long long)utf8, (unsigned long long)utf8x4);
+    fprintf(stderr, "resolver: blocks: 50 loops %llu, 250 loops %llu; 100 dots byte %llu, utf8 %llu, 400 dots utf8 %llu\n",
+            (unsigned long long)few, (unsigned long long)many, (unsigned long long)byte, (unsigned long long)utf8,
+            (unsigned long long)utf8x4);
     return bad != 0;
 }

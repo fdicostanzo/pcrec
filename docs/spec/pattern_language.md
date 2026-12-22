@@ -407,7 +407,7 @@ group        = "(" alternation ")"                            (* capturing, §5.
 <a id="s7"></a>
 ## 7. Opt-in modules
 
-<a id="s7-p1"></a>[7¶1] Each module in this section has producers and is enabled by naming it in `--features` (or by `all`); `ucp` and `unicode-props` are also enabled by `-e utf8` (§2.3).
+<a id="s7-p1"></a>[7¶1] Each module in this section has producers and is enabled by naming it in `--features` (or by `all`, except `bool-ops`, which only its own name enables and whose patterns this build refuses, §7.13); `ucp` and `unicode-props` are also enabled by `-e utf8` (§2.3).
 
 <a id="s7-1"></a>
 ### 7.1 Module `assertions`
@@ -582,7 +582,7 @@ group        = "(" alternation ")"                            (* capturing, §5.
 
 <a id="s7-13-p1"></a>[7.13¶1] PROVISIONAL: the spelling and the rules of this module may change without notice, and in this build every pattern that uses one of its operators is refused. With the module enabled, `A&B` means the text `A` matches, accepted only where `B` matches exactly the same stretch, and `A&~B` the text `A` matches, accepted only where `B` does not match exactly that stretch. Only the module's own name enables it (`--features all,bool-ops`); `all` and the named sets do not contain it. Without the module `&` and `~` are ordinary characters, as in PCRE2.
 
-<a id="s7-13-p2"></a>[7.13¶2] Structure. A branch (§3.1) becomes `operand { "&" operand }` with `operand = [ "~" ] item { item }`: `&` binds looser than concatenation and tighter than `|`, so `ab&cd|e` is `(?:(?:ab)&(?:cd))|e`, and `~` covers its whole operand. `(?:…)` groups. `~` may stand only at the start of an operand, and an operand may not be empty or hold nothing but an option setting; `(?:)` spells the empty text. `\&`, `\~`, `[&~]` and `\Q&~\E` are the plain characters. The first operand without `~` is the one that takes the text, wherever it stands (`~B&A` is `A&~B`), and at least one operand must be without `~`: `(?s:.*)&~B` spells "any text except `B`".
+<a id="s7-13-p2"></a>[7.13¶2] Structure. A branch (§3.1) becomes `operand { "&" operand }` with `operand = [ "~" ] item { item }`: `&` binds looser than concatenation and tighter than `|`, so `ab&cd|e` is `(?:(?:ab)&(?:cd))|e`, and `~` covers its whole operand. `(?:…)` groups. `~` may stand only at the very start of an operand, before an option setting too (`~(?i)B`, not `(?i)~B`), and an operand may not be empty or hold nothing but an option setting; `(?:)` spells the empty text. `\&`, `\~`, `[&~]` and `\Q&~\E` are the plain characters. The first operand without `~` is the one that takes the text, wherever it stands (`~B&A` is `A&~B`), and at least one operand must be without `~`: `(?s:.*)&~B` spells "any text except `B`".
 
 <a id="s7-13-p3"></a>[7.13¶3] Meaning. Every operand is tested against the same stretch, and that stretch is all the operand sees: inside an operand `^` and `\A` hold at its first character, and `$`, `\Z` and `\z` at its end (`$` and `\Z` also before one final newline). An operand starts under the pattern's own options (`-i`, a leading `(*UCP)`), not under an inline option set outside it. An inline option set inside an operand lasts to the end of the enclosing group, as in PCRE2, not to the end of the operand.
 
@@ -591,7 +591,7 @@ group        = "(" alternation ")"                            (* capturing, §5.
 | the pattern has | message |
 |---|---|
 | an operand with nothing in it | `'&' has an empty operand; write (?:) for the empty text` (`'~'` where the operand has one) |
-| a `~` elsewhere | `'~' stands only at the start of an operand of '&'; write \~ for the character` |
+| a `~` elsewhere | `'~' stands only at the very start of an operand of '&', before any option setting; write \~ for the character` |
 | only complements | `'&' needs a part that matches text; every part here is a complement; for any text except B, write (?s:.*)&~B` |
 | an inline option in force at the first operand or at an `&` | `an inline flag is in force around '&', which is not supported yet; write it on each part that needs it, operands included, as (?i:...)` |
 | an `&` inside a filter of another, other than `A&(?:B&C)` | `'&' inside a filter of another '&' is not supported yet` |
@@ -600,14 +600,14 @@ group        = "(" alternation ")"                            (* capturing, §5.
 | `(?m)^` or `(?m)$` in an operand | `a multiline anchor inside '&' is not supported yet` |
 | a lookaround, `\b` or `\B` in an operand | `a lookaround or word boundary inside '&' is not supported yet` |
 | an anchor that is at the edge on some paths only, as in `(?:a\|)^b&..` | `this anchor is at the edge of the matched text on only some paths, which is not supported inside '&'` |
-| an atomic group or possessive quantifier whose cut can matter | `this atomic group needs the VM engine, which cannot run '&'` |
+| an atomic group or possessive quantifier that pcrec could not remove (it removes one around a repeat whose cut changes nothing) | `this atomic group needs the VM engine, which cannot run '&'`, or `this possessive quantifier ...` |
 | another construct that needs the VM (`--list-syntax`, column `engines`) | `X needs the VM engine, which cannot run '&'`, `X` the construct |
 | a capture group a match can set | `captures need the VM engine, which cannot run '&'; pass --no-captures` |
 | `--engine=vm`, `-fprefilter` or `--emit-ir` | `OPTION needs the VM engine, which cannot run '&'` |
 | `\b` or `\B` beside the `&` over the Unicode word set, under `-e utf8` | `'&' beside a word boundary over the Unicode word set is not supported yet; restrict the boundary's word set, as (?aW:\b)` |
 | none of these | `'&' is not built yet` |
 
-<a id="s7-13-p5"></a>[7.13¶5] A `.rxt` definition that holds an operator is subject to the same refusals, and a pattern that calls it is refused as a call into an `&`. A message about text inside a definition begins `definition 'NAME' (FILE:LINE): `.
+<a id="s7-13-p5"></a>[7.13¶5] A `.rxt` definition that holds an operator is subject to the same refusals, and a pattern that calls it is refused as a call into an `&`. The artifact's features list decides how a definition is read; a definition whose own `features` line disagrees with it on this module is refused (`rxt_format.md` §1.5¶5). The two messages about an `&` inside a filter and about a call begin `definition 'NAME' (FILE:LINE): ` when the construct stands in a definition's text. Every other message gives its offset alone, which then counts from the start of the definition's text.
 
 <a id="s8"></a>
 ## 8. Recognised constructs without a producer, and excluded ones

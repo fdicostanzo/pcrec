@@ -4677,6 +4677,7 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
         d->pattern = r->value;
         d->flags = f;
         d->encoding = r->encoding;
+        d->features = r->features;
         d->exports = r->exports;
         d->file = s->path;
         d->line = r->line;

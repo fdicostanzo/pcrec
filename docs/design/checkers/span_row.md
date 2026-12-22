@@ -74,7 +74,7 @@ row 2's advice and row 4's recursive case, lane report u7rev3).
 | 6 | `(?m)^` or `(?m)$` in either operand | the tree check | `a multiline anchor inside '&' is not supported yet` | the partial-anchor unit |
 | 7 | a lookaround, `\b` or `\B` in either operand | the tree check | `a lookaround or word boundary inside '&' is not supported yet` | after M-23 |
 | 8 | an anchor at the edge on only some paths | the resolver | `this anchor is at the edge of the matched text on only some paths, which is not supported inside '&'` | the partial-anchor unit |
-| 9 | a cut (`(?>..)`, `a++`) the discharge could not remove, in or beside the `&` | engine selection | `this atomic group needs the VM engine, which cannot run '&'` | the VM route |
+| 9 | a cut (`(?>..)`, `a++`) the discharge could not remove, in or beside the `&` | engine selection | `this atomic group needs the VM engine, which cannot run '&'`; for `a++`, `this possessive quantifier ...` | the VM route |
 | 10 | anything else that needs the VM: a backreference, a variable, a callout, `\K`, a recursive call beside the `&`, a lookaround beside it that the DFA cannot host, a lookaround that holds the `&` | engine selection | `X needs the VM engine, which cannot run '&'` | the VM route |
 | 11 | a live capture | engine selection | `captures need the VM engine, which cannot run '&'; pass --no-captures` | tags, or the VM route |
 | 12 | an option that asks for the VM: `--engine=vm`, `-fprefilter`, `--emit-ir` | engine selection; the listing | `OPTION needs the VM engine, which cannot run '&' (pattern offset N)` | the VM route |
@@ -83,7 +83,7 @@ row 2's advice and row 4's recursive case, lane report u7rev3).
 | 15 | a general size limit crossed | the build or the emitter | see "Size and limits" | [DFA-WIDE-STATES] |
 
 - **Two refusals of the grammar** [U7b] come before the table: `'&' has an empty operand; write (?:) for the empty text` (or `'~'`), also for an operand that
-  holds nothing but an inline flag, and `'~' stands only at the start of an operand of '&'; write \~ for the character`.
+  holds nothing but an inline flag (`a&(?i)(?:)` holds an empty text and is accepted), and `'~' stands only at the very start of an operand of '&', before any option setting; write \~ for the character`.
 - **Complement first.** `~B & A` means `A & ~B`. The parser reorders, so the tree always has a real left operand [F8].
 - **Flattening** [G11]. A filter that is itself a whole chain joins its parent: `A & (~B & ~C)` is `A & ~B & ~C`, `A & (B & C)` is `A & B & C`. That is
   exact (`run_span.py flat`: 0 differences on 68,448 cases). `A & ~(B & C)` has no such form and takes row 3.
@@ -124,8 +124,10 @@ row 2's advice and row 4's recursive case, lane report u7rev3).
 **Tree.** `A_BOOL`: `l` is the left operand; `u.span` is a list of (polarity, body). `A & B & ~C` is one node with two filters.
 Kind row: `KIND_ROW(A_BOOL, OWN, TRANSPARENT, NONE, NFA_ERASED_LOOK, BODY)` in `src/core/kindrow.def`.
 
-**Record.** The tree check writes the compile attempt's earliest `A_BOOL` into the attempt's record (`Ctx.span`, NULL when there is none). Every
-later question, "is there an `&`?" and "at which offset?", reads that one field [G7].
+**Record.** The tree check writes the compile attempt's earliest `A_BOOL` into the attempt's record (`Ctx.span`, NULL when there is none), with their
+number (`Ctx.nbools`). Every later question, "is there an `&`?" and "at which offset?", reads that one field [G7]. The record names a node of the tree in hand, so a
+pass that copies or drops nodes writes it again when it is done (`pcrec_span_record`, r298 F4). The derivation is the only one today: for `^(?:a&.)|b$` the later part is
+plain `b$` and has no record. `pcrec_span_verify` compares record and tree behind the atomic discharge, on every compile with the package on.
 
 **NFA.** The left operand's fragment between one START node and one TEST node per `A_BOOL`, each handling the whole filter list in one
 payload edit [F14]. A pair per filter would intern up to k payloads at each crossing, about k² cells for k filters. A reverse build
@@ -391,7 +393,7 @@ operators". The manager's choice under his item 4: this package is the ONLY writ
 **What it means.** With the package on, `&` and `~` are operators in a pattern:
 
 - `L & F & ~G`, tightest first: sequence, then `&`, then `|` (D196 item 2). `ab&cd|e` is `((ab)&(cd))|e`. Grouping is `(?:..)`.
-- `~` stands only at the start of an operand and covers the whole operand: `\d+&~7\d*`. An unescaped `~` anywhere else, and an empty operand (`a&`, `&b`), are refused,
+- `~` stands only at the very start of an operand, before any flag written in it, and covers the whole operand: `\d+&~7\d*`. An unescaped `~` anywhere else, and an empty operand (`a&`, `&b`), are refused,
   which keeps both meanings open. `\&`, `\~`, `[&~]` and `\Q&~\E` are the plain characters, as today.
 - An operand starts under the pattern's default flags; row 2 covers the rest. A bare flag written in an operand lasts to the end of the enclosing group, as in PCRE, not to the end of
   the operand [H3]: `a&(?i)b|c` finds `C`, and `a&(?i)b&c` meets row 2 at its second `&`. The bracketed form above shows grouping only, not flags. Spaces are characters; a `(?x)` around an `&` meets row 2 like any other flag.
@@ -470,6 +472,11 @@ the `ix_product` exclusion; in U7c also `chk_resolve`, `resolve_into` and the ma
 
 **Register rows** (docs/dev/guide/architecture.md) [F24, F34]: row 5 (kind defaults) is TAKEN in U7b, per pass, wherever the new arm would restate a leaf list, `pcrec_ph_node` switching on TEXT
 included; row 4 (measure library) and row 23 (run builders) are DECLINED: facts from the left operand add no width rule and no run builder. They join when a reader asks for intersected facts.
+The other rows U7b's code meets (r298 F12):
+- row 3 (refusal table): its event, the next force flag, did not fire. `tree_rows[]` (span.c) and `span_refusals[]` (select_engine.c) are the first-match shape it wants for `prefilter_decision`, to copy when it does.
+- row 19 (one first-row walker): TAKEN, `span_refusals[]` walks on `PCREC_FIRST_ROW_OR_NONE`. `tree_rows[]` is asked per node and answered per program, so it has no walk of that form.
+- row 46 (REACH from the declared tables): NOT TAKEN; both tables are reached through `refusals.tsv`, which has a case for every row, and none of its three events fired.
+- row 55 (one per-group record): its event is [GROUP-DEMAND]'s build. The tree check's `group[]` and `spanned[]` are two more private per-group arrays for its list.
 
 ### The partial-anchor unit (later) [F39]
 

@@ -114,7 +114,12 @@ static Ast **chain_slot(AstFilter *f)
  * positive filter of `a` that is a whole chain is replaced by the chain's
  * operands. Its groups stay, around the chain's first operand, so a live
  * capture is still there for row 11 to name. An inner chain is flat already
- * (`pcrec_bool_finish`'s order), so one pass is enough. */
+ * (`pcrec_bool_finish`'s order), so one pass is enough.
+ *
+ * SO A FLATTENED GROUP'S BODY IS NOT THE GROUP'S TEXT: `x&(a&b(?1)?)` leaves
+ * group 1 around `a` alone, its other operands beside it. A later reader of
+ * "what does group N hold" (row 4's advice, a copy of a callee) must not
+ * take the A_CAP's child for the answer inside an operand. */
 static void flatten(Ctx *cx, Ast *a)
 {
     AstSpan *s = a->u.span;
@@ -137,7 +142,7 @@ static void flatten(Ctx *cx, Ast *a)
         else             *in = chain->l;
         v[n++] = (AstFilter){ f->body, t->headless && t->f[0].neg, f->at };
         for (int i = t->headless ? 1 : 0; i < t->n; i++) v[n++] = t->f[i];
-        if (s->flag_at == NO_POS) s->flag_at = t->flag_at;
+        if (t->flag_at < s->flag_at) s->flag_at = t->flag_at;   /* NO_POS is the largest */
         if (first == 0)
             pcrec_ast_stamp(a, bool_row(v[0].neg ? '~' : '&'), a->reg_at);
         chain->u.span = NULL;   /* gone from the tree: `finish` skips it */

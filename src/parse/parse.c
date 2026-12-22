@@ -1868,8 +1868,9 @@ static Ast *p_atom(Ctx *cx)
     case '~':
         /* [CHECKERS] U7b an operand's leading `~` was taken by `p_and`. */
         if (pcrec_bool_on(cx))
-            pcrec_ctx_fail(cx, apos, "'~' stands only at the start of an "
-                           "operand of '&'; write \\~ for the character");
+            pcrec_ctx_fail(cx, apos, "'~' stands only at the very start of an "
+                           "operand of '&', before any option setting; write "
+                           "\\~ for the character");
         return char_node(cx, (unsigned)c);
     default:
         /* [M5.0 stage 2] a byte >= 0x80 is never a metacharacter, but under a
@@ -2212,8 +2213,10 @@ static bool empty_carries_nothing(const Ast *a)
  * every producer of such an empty (a bare option run, `(*UTF)`, an empty
  * group, a group whose body is one), applied after p_rep, so a quantifier
  * has already been checked against the element (`a(?i)*` stays error 109).
- * A branch made only of such empties keeps its first one. Captures, calls,
- * verbs and assertions are other kinds and are never dropped. */
+ * A branch made only of such empties keeps its first one, repeatable if any
+ * of them was: `(?i)(?:)` holds a written empty text, not an option run alone
+ * (`p_and` asks). Captures, calls, verbs and assertions are other kinds and
+ * are never dropped. */
 static Ast *p_cat(Ctx *cx)
 {
     xskip(cx);   /* leading ws/comments in this branch ((?x) ^ a, ( a )) */
@@ -2221,7 +2224,10 @@ static Ast *p_cat(Ctx *cx)
     Ast *a = p_rep(cx);
     while (!cat_ends(cx)) {
         Ast *b = p_rep(cx);
-        if (empty_carries_nothing(b)) continue;
+        if (empty_carries_nothing(b)) {
+            if (empty_carries_nothing(a)) a->not_repeatable &= b->not_repeatable;
+            continue;
+        }
         if (empty_carries_nothing(a)) { a = b; continue; }
         Ast *cat = node(cx, A_CAT);
         cat->l = a;

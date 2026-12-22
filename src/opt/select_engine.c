@@ -680,6 +680,7 @@ static void earliest_atomic_visit(void *ud, const Ast *a)
     const Ast **best = ud;
     if (a->k == A_ATOMIC && (!*best || a->reg_at < (*best)->reg_at)) *best = a;
 }
+/* Named as the pattern writes it: a possessive quantifier is no group. */
 static const char *sr_atomic(Ctx *cx, const Ast *root, size_t *at)
 {
     (void)cx;
@@ -687,7 +688,8 @@ static const char *sr_atomic(Ctx *cx, const Ast *root, size_t *at)
     pcrec_ast_visit(root, earliest_atomic_visit, &n);
     if (!n) return NULL;
     *at = n->reg_at;
-    return "this atomic group";
+    return n->reg && n->reg->kind == RK_QUANTSUFFIX
+         ? "this possessive quantifier" : "this atomic group";
 }
 static const char *sr_vm_only(Ctx *cx, const Ast *root, size_t *at)
 {

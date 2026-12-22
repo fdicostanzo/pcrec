@@ -3288,6 +3288,9 @@ static int compile_attempts(const char *pattern, const pcrec_options *opt,
          * now PUBLISHES the rewritten root — inside select_engine the assignment
          * was to a local, so a discharge at the very root was discarded. */
         root = pcrec_discharge_atomic(&cx, root);
+        /* [CHECKERS] U7b the `&` record against the tree, behind the last
+         * pass that may copy or drop a node and before its readers. */
+        if (pcrec_bool_on(&cx)) pcrec_span_verify(&cx, root);
 
         /* [DD-14 wave B+C] THE CALL GRAPH, and its POSITION IS THE DESIGN rather
          * than a convenience (src/opt/callgraph.c's header, and wave A2's finding
@@ -3394,8 +3397,8 @@ static int compile_attempts(const char *pattern, const pcrec_options *opt,
         }
 
         /* [CHECKERS] U7b THE INVARIANT behind row 14: no program with an `&`
-         * reaches a machine build or an emitter. It counts the parse's own
-         * nodes, not `cx.span`, which is what the refusal reads. */
+         * reaches a machine build or an emitter. It reads the count, the
+         * refusal reads `cx.span`; `pcrec_span_verify` held both to the tree. */
         if (cx.nbools && !PCREC_BOOL_BUILT)
             pcrec_ctx_fail(&cx, 0, "internal error: a program with '&' passed "
                            "engine selection");

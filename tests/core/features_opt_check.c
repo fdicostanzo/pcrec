@@ -226,7 +226,8 @@ int main(void)
     /* ==================================================================
      * 7. [CHECKERS] U7b: A SET IS A LIST MEMBER. `all` and `std1` combine
      *    with module names; `none` does not; and `all` leaves the by-name
-     *    module `bool-ops` out, so `a&b` is text under it.
+     *    module `bool-ops` out, read from the module stamp of WITNESS, which
+     *    holds no `&`. That `a&b` is then text is tests/bool_ops' off test.
      * ================================================================== */
     {
         static const struct { const char *features; int compiles; const char *stamp; } LISTS[] = {

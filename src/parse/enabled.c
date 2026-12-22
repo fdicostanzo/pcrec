@@ -203,6 +203,28 @@ static unsigned outside_sets_mask(void)
 
 unsigned pcrec_by_name_mask(void) { return flag_mask(RF_BY_NAME); }
 
+const char *pcrec_by_name_differs(const char *spec, unsigned mask, bool *named)
+{
+    unsigned own = 0;
+    for (const char *p = spec;;) {
+        const char *comma = strchr(p, ',');
+        own |= find_module_bits(p, comma ? (size_t)(comma - p) : strlen(p));
+        if (!comma) break;
+        p = comma + 1;
+    }
+    for (size_t k = 0; k < sizeof kinds / sizeof kinds[0]; k++) {
+        size_t n;
+        const RegRow *rows = pcrec_registry(kinds[k], &n);
+        for (size_t i = 0; i < n; i++) {
+            const unsigned f = rows[i].feature;
+            if (!(rows[i].flags & RF_BY_NAME) || (own & f) == (mask & f)) continue;
+            *named = (own & f) != 0;
+            return rows[i].module;
+        }
+    }
+    return NULL;
+}
+
 /* The refusal every `features` text gets for an invoker-only module, one
  * sentence wherever the text arrived from (§2.4's row: "code is enabled by
  * --allow-code, not by a features list or a file"). */

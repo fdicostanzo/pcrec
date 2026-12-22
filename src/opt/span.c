@@ -11,9 +11,19 @@
  * stretch's). After this pass no operand holds an anchor, a `\G`, a
  * lookaround, a `\b` or a call.
  *
- * Three walks, each linear in the tree: the tree check, the resolver's
- * summaries (bottom-up, kept on the nodes), the resolver's rewrite (top-down).
- * The spines of CAT and ALT are walked iteratively (D10). */
+ * Three walks: the tree check, the resolver's summaries (bottom-up, kept on
+ * the nodes), the resolver's rewrite (top-down). Each is linear in the tree,
+ * but for two lookups: the tree check scans the list of inserted definitions
+ * once per group numbered above the pattern's own (`pcrec_defwrap_of`), and a
+ * class costs at most 256 steps per range (`edge_class`), never one per code
+ * point.
+ * The spines of CAT and ALT are walked iteratively (D10).
+ *
+ * THE RECORD (`Ctx.span`, `Ctx.nbools`) NAMES NODES OF THE TREE IN HAND, so a
+ * later pass that copies or drops an A_BOOL writes it again
+ * (`pcrec_span_record`). Today that is the derivation (derive.c) alone;
+ * `pcrec_span_verify` compares the record with the tree behind the last pass
+ * before its readers, so a pass that forgets is an internal error. */
 
 #include "core/internal.h"
 
@@ -63,6 +73,7 @@ typedef struct {
     Ctx           *cx;
     SpanHit        hit[SPT_N];
     SpanHit        first;      /* the earliest A_BOOL */
+    int            nbools;     /* how many there are */
     const Ast    **group;      /* by number: the group's body, NULL if absent */
     bool          *spanned;    /* by number: it holds an `&` or lies in an operand */
     SpanHit       *call;       /* the calls outside every operand */
@@ -92,15 +103,6 @@ static void note_call(SpanWalk *w, const Ast *a)
     w->call[w->ncall++] = (SpanHit){ a, w->def };
 }
 
-/* The inserted definition whose wrapper is group `no`, or -1. */
-static int def_of(const Ctx *cx, int no)
-{
-    if (no > (int)cx->ncap_primary)
-        for (int i = 0; i < cx->ndefwraps; i++)
-            if (cx->defwraps[i].no == no) return i;
-    return -1;
-}
-
 /* Fills the walk's record from `a`, which stands at `place`; returns whether
  * `a` holds an `&`. */
 static bool check(SpanWalk *w, const Ast *a, SpanPlace place)
@@ -120,7 +122,7 @@ static bool check(SpanWalk *w, const Ast *a, SpanPlace place)
     case A_REP: case A_ATOMIC: case A_LOOK: case A_WCLASS:
         return check(w, a->l, place);
     case A_CAP: {
-        const int no = a->u.cap.no, up = w->def, d = def_of(w->cx, no);
+        const int no = a->u.cap.no, up = w->def, d = pcrec_defwrap_of(w->cx, no);
         if (d >= 0) w->def = d;
         const bool holds = check(w, a->l, place);
         w->def = up;
@@ -129,12 +131,12 @@ static bool check(SpanWalk *w, const Ast *a, SpanPlace place)
         return holds;
     }
     case A_CAT: case A_ALT: {
-        const Ast *t = a;
         bool holds = false;
-        for (; t->k == a->k; t = t->l) holds |= check(w, t->r, place);
-        return check(w, t, place) || holds;
+        PCREC_SPINE_EACH(e, a, a->k) holds |= check(w, e, place);
+        return holds;
     }
     case A_BOOL:
+        w->nbools++;
         hit_min(&w->first, a, w->def);
         PCREC_FILTER_EACH(f, a) check(w, f->body, AT_FILTER);
         check(w, a->l, place == AT_FILTER ? AT_FILTER : AT_LEFT);
@@ -199,7 +201,8 @@ static _Noreturn void refuse(Ctx *cx, SpanHit h, const char *msg, const char *mo
     pcrec_ctx_fail(cx, h.a->reg_at, "%s%s", msg, more);
 }
 
-static void tree_check(Ctx *cx, const Ast *root)
+/* The walk over the whole program `root`; writes the record from it. */
+static SpanWalk survey(Ctx *cx, const Ast *root)
 {
     const size_t ng = (size_t)cx->ncap + 1;
     SpanWalk w = { .cx = cx, .def = -1 };
@@ -208,6 +211,41 @@ static void tree_check(Ctx *cx, const Ast *root)
     w.group[0] = root;
     w.spanned[0] = check(&w, root, AT_OUTSIDE);
     cx->span = w.first.a;
+    cx->nbools = w.nbools;
+    return w;
+}
+
+void pcrec_span_record(Ctx *cx, const Ast *root)
+{
+    if (cx->nbools) (void)survey(cx, root);
+}
+
+typedef struct { const Ast *span; int n; bool found; } SpanSeen;
+static void seen_visit(void *ud, const Ast *a)
+{
+    SpanSeen *s = ud;
+    if (a->k != A_BOOL) return;
+    s->n++;
+    s->found |= a == s->span;
+}
+
+void pcrec_span_verify(Ctx *cx, const Ast *root)
+{
+    SpanSeen s = { .span = cx->span };
+    pcrec_ast_visit(root, seen_visit, &s);
+    if (s.n != cx->nbools || s.found != (s.n > 0))
+        pcrec_ctx_fail(cx, 0, "internal error: the '&' record is stale: it "
+                       "counts %d, the tree holds %d%s", cx->nbools, s.n,
+                       cx->span && !s.found ? ", not the recorded one" : "");
+}
+
+static void tree_check(Ctx *cx, const Ast *root)
+{
+    const int parsed = cx->nbools;
+    SpanWalk w = survey(cx, root);
+    if (!cx->nbools)
+        pcrec_ctx_fail(cx, 0, "internal error: %d '&' parsed, none in the tree",
+                       parsed);
     /* row 4's other half: a call from outside, to a group with an `&`. */
     for (size_t i = 0; i < w.ncall; i++)
         if (w.spanned[w.call[i].a->u.call.target])
@@ -267,9 +305,12 @@ static unsigned edge_class(const Ctx *cx, const Ast *a)
     unsigned r = 0;
     for (int i = 0; i < a->u.cls.n; i++) {
         const PcrecCpRange iv = a->u.cls.iv[i];
-        /* A range of more than 256 characters holds one that is no newline. */
-        for (unsigned c = iv.lo; c <= iv.hi && r != (EDGE_NL | EDGE_OTHER); c++)
-            r |= c < 256 && cls_has(nl, c) ? EDGE_NL : EDGE_OTHER;
+        /* No character past 255 is a newline: they are one answer, not a
+         * million steps (`.` under utf8 ends at 0x10FFFF). */
+        const unsigned top = iv.hi < 256 ? iv.hi : 255;
+        if (iv.hi > 255) r |= EDGE_OTHER;
+        for (unsigned c = iv.lo; c <= top && r != (EDGE_NL | EDGE_OTHER); c++)
+            r |= cls_has(nl, c) ? EDGE_NL : EDGE_OTHER;
     }
     return r;
 }
@@ -389,9 +430,7 @@ static void resolve(Ast *a, EdgeView v, const Ast **some)
         return;
     }
     case A_ALT: {
-        Ast *t = a;
-        for (; t->k == A_ALT; t = t->l) resolve(t->r, v, some);
-        resolve(t, v, some);
+        PCREC_SPINE_EACH(e, a, A_ALT) resolve((Ast *)e, v, some);
         return;
     }
     case A_BOOL: {

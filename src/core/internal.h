@@ -5523,17 +5523,30 @@ struct Ctx {
      * the calls that reach it (inline_c.md §1.9). */
     const struct PcrecDefWrap *defwraps;
     int                  ndefwraps;
-    /* [CHECKERS] U7b the number of A_BOOL nodes the parse built, the target's
-     * and every inserted definition's: 0 skips the finishing pass, the tree
-     * check and the resolver, so a pattern without `&` pays one test each. */
+    /* [CHECKERS] U7b the number of A_BOOL nodes. The parse counts the ones it
+     * builds, the target's and every inserted definition's; from the tree
+     * check on it is the number in the tree, written with `span` below. 0
+     * skips the finishing pass, the tree check and the resolver, so a pattern
+     * without `&` pays one test each. */
     int                  nbools;
     /* [CHECKERS] U7b THE SPAN RECORD (span_row.md "Record"): the attempt's
      * earliest A_BOOL by pattern offset, NULL when the tree has none. Written
-     * by the tree check (src/opt/span.c); every later question ("is there an
-     * `&`?", "at which offset?") reads this one field. */
+     * by the tree check (src/opt/span.c), and again by a pass that copies or
+     * drops such a node (`pcrec_span_record`); every later question ("is
+     * there an `&`?", "at which offset?") reads this one field. */
     const Ast           *span;
     Job                 *job;
 };
+
+/* The index in `cx->defwraps` of the inserted definition whose wrapper is
+ * group `no`, or -1. Wrappers are numbered above the pattern's own groups. */
+static inline int pcrec_defwrap_of(const Ctx *cx, int no)
+{
+    if (no > (int)cx->ncap_primary)
+        for (int i = 0; i < cx->ndefwraps; i++)
+            if (cx->defwraps[i].no == no) return i;
+    return -1;
+}
 
 /* FLAG-ACCESS-BEGIN ([FLAG-DEMOTE] the attempt's key set, read off `Ctx`) */
 /* Does the attempt deny internal key `k`? The direct reader (map 1.2 B). */
@@ -7309,6 +7322,11 @@ enum { PCREC_BOOL_BUILT = 0 };
  * (row 8). A tree hook of `compile_driver` (src/opt/span.c). Returns `root`,
  * rewritten in place. */
 Ast *pcrec_span_tree(Ctx *cx, Ast *root);
+/* Writes `Ctx.span` and `Ctx.nbools` from tree `root`: what a pass that
+ * copied or dropped an A_BOOL calls when it is done. */
+void pcrec_span_record(Ctx *cx, const Ast *root);
+/* Internal error unless the record describes tree `root`. */
+void pcrec_span_verify(Ctx *cx, const Ast *root);
 /* The one-byte newline set of the convention in force (parse.c). */
 const unsigned char *pcrec_newline_set(const Ctx *cx);
 
@@ -8229,6 +8247,10 @@ int      pcrec_enabled_set_spec(const char *spec, char *err, size_t errsz);
 /* The modules only their own name enables (RF_BY_NAME); "all" lacks them, so
  * a caller that forces every gate open adds this mask. */
 unsigned pcrec_by_name_mask(void);
+/* The first by-name module on which features list `spec` and the enabled set
+ * `mask` disagree, or NULL; `*named` says that `spec` is the one naming it. A
+ * member of `spec` that is no such module is skipped, an unknown name too. */
+const char *pcrec_by_name_differs(const char *spec, unsigned mask, bool *named);
 /* [REL-1.11] THE PURE RESOLVER: parses `spec` into a mask/label/rendered
  * module list with NO global write at all — `pcrec_enabled_set_spec`
  * above is now a two-line caller of this plus the global install, so
@@ -8744,6 +8766,11 @@ typedef struct RxtDef {
      * the format CANNOT honour. It is REFUSED at bind time rather than
      * ignored: a silent ignore is a population nobody counts. */
     const char        *encoding;
+    /* [CHECKERS] U7b the block's own `features` list AS WRITTEN, or NULL. The
+     * artifact's list decides how a definition is read; one that disagrees
+     * on a by-name module is REFUSED at bind time, as `encoding` is, since
+     * such a module off gives a character a plain meaning in silence. */
+    const char        *features;
     /* [DD-13b.W1.3, D89 addendum point 2] the definition's DECLARED
      * INTERFACE — its `export` list as written, or NULL for none, which is
      * the default. The list says what MAY be delivered; a DELIVERING CALL

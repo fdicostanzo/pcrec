@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# S4949 (lane bool7b, 2026-12-22; docs/design/checkers/span_row.md, unit U7b) -- A PATH READER SEES NOTHING WHERE THE `&` STANDS: `(?>a+)(?:a&a)b` takes `b` as the follow and drops the cut.
+# S4949 (lane bool7b, 2026-12-22; docs/design/checkers/span_row.md, unit U7b) -- ONE PATH READER OF THREE SEES NOTHING WHERE THE `&` STANDS (`ps_node`; `item_first` and `first_eval` still answer).
+# The cut is not dropped: the readers' tie answers with an internal error, so this row tests that tie.
 #
-# Detector: tests/bool_ops/run_bool_ops_tests.sh, that case.
+# Detector: tests/bool_ops/run_bool_ops_tests.sh, `(?>a+)(?:a&a)b` and `(a)a++(?:a&a)`: an internal error instead of row 9.
 SAB_ID="S4949-path-reader-sees-no-span"
 SAB_FILE="src/opt/possessify.c"
 SAB_SUITES="boolops"

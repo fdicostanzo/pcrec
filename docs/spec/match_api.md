@@ -3069,8 +3069,9 @@ artifacts.
 
 <a id="s6-3-11-p1"></a>[6.3.11¶1] **`PCREC_FEATURE_SET`** and **`PCREC_FEATURE_MODULES`** — the feature-module
 set the artifact was built with (D37; §1): the named set, and the
-comma-separated modules. Under `--features all` every module's name is listed,
-whether or not the pattern uses it. `PCREC_*`-named but per-artifact, in the `.c`.
+comma-separated modules. Every enabled module's name is listed, whether or not
+the pattern uses it; under `--features all` that is every module `all` holds,
+which leaves out `bool-ops` and the embedded-code modules (`cli.md` §1.17¶3). `PCREC_*`-named but per-artifact, in the `.c`.
 
 <a id="s6-3-11-p2"></a>[6.3.11¶2] **`<PREFIX>_TUNE`** — the `--tune` position, a closed five-token string
 (`tuning.md` §5.3). At the default `"balanced"` nothing else differs from a
@@ -3475,8 +3476,9 @@ language refuses the compile through `pcrec_error`.
 <a id="s8-2-p7f"></a>[8.2¶7f] **`max_lookaround_dfa_cells`** is `--max-lookaround-dfa-cells=N`: the cells budget of a compile attempt whose lookaround the DFA hosts, over which the lookaround DFA is declined (`limits.md` §3.3.4a). Raise-only (¶2); 0 is the built-in `PCREC_MAX_LOOKAROUND_DFA_CELLS`. It is not a flag bit and does not move `rx_info.flags`.
 
 <a id="s8-2-p8"></a>[8.2¶8] **`features`** applies the CLI's `--features` lever per `pcrec_compile()` call:
-a comma-separated module-name list spelled as `pcrec --list-syntax`'s `module`
-column, the frozen named set `"std1"` (D37), `"all"`, or `"none"`. An unknown
+`"none"`, or a comma-separated list whose members are module names spelled as
+`pcrec --list-syntax`'s `module` column, the frozen named set `"std1"` (D37) and
+`"all"` (`"all,bool-ops"`; `cli.md` §1.17). An unknown
 name is refused by name, through `pcrec_error`, with the wording the CLI's
 `--features: <text>` line quotes minus that prefix.
 
