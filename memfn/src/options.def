@@ -95,8 +95,8 @@ MF_OPT("lone-byte", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
        "redundant or a run is tested")
 MF_OPT("pres-set-lead", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
        "the finder table's PRES row P4 (set-leads, ported; deny with --memfn=no-pres-set-lead): "
-       "a set member strictly rarer than the run's scan member is tested first; denied, "
-       "the run pre-check alone")
+       "a set member strictly rarer than the run's scan member is tested before the run; "
+       "denied, a member is tested before the run only where row PL (lone-byte) keeps it")
 /* D172 S3 (window_site.md §5.2's deny rows): the window family's two
  * byte-moving rows, each its change's alpha OFF arm. `window-search` denies
  * Table E's E-find row: the family declines a REPORT site (the floor serves

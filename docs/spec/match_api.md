@@ -2519,10 +2519,10 @@ not; a closed token set (`tuning.md` §2.29).
 <!-- value-set: RX_REQ_WHY -->
 | value | what it says |
 |---|---|
-| `"emitted"` | the artifact emits a pre-check on the byte or run its siblings name — possibly led by another necessary-set byte's one-byte check (`tuning.md` §2.40, §2.59), possibly handing off (`<PREFIX>_REQ_HANDOFF`); or on that byte alone, where the start scan already proves what the siblings name (`tuning.md` §2.59: `foo\d*,` tests `,`) |
+| `"emitted"` | the artifact emits a pre-check on the byte or run its siblings name — possibly led by another necessary-set byte's one-byte check (`tuning.md` §2.40, §2.59), possibly handing off (`<PREFIX>_REQ_HANDOFF`); or on one needed byte alone, where the pre-check would otherwise be declined as `"dominated"` (`tuning.md` §2.59: `foo\d*,` tests `,`) |
 | `"none"` | nothing is necessary: no byte and no run (none found, or `-fno-req-byte`) |
 | `"one-attempt"` | declined: the search route tries ONE start position, so a whole-window pass in front of it only adds work |
-| `"dominated"` | declined: the artifact's own candidate-start `memchr` (or run-pinned test) already scans that byte and nothing else necessary is left to test (under `--memfn=no-lone-byte`, a byte at least as rare is enough), or its locator decides presence itself (`<PREFIX>_DFA_SCAN "rev-end"`, `"cover"`, `"landmark-walk"` or `"empty"`): a `"cover"` window search finds the match or proves there is none, whatever form its jump takes (`memchr`, two streams, a byte walk, a skip table) |
+| `"dominated"` | declined: the artifact's own candidate-start `memchr` (or run-pinned test) already scans that byte, and the scan's byte or its run test proves the necessary set's pick (`tuning.md` §2.29¶5; under `--memfn=no-lone-byte`, a byte at least as rare is enough), or its locator decides presence itself (`<PREFIX>_DFA_SCAN "rev-end"`, `"cover"`, `"landmark-walk"` or `"empty"`): a `"cover"` window search finds the match or proves there is none, whatever form its jump takes (`memchr`, two streams, a byte walk, a skip table). A necessary byte other than the pick may then be tested nowhere: `z\d*e` needs `e`, scans for `z` and reads this value |
 | `"untestable"` | declined: a run is stated, the memfn kit's run decision declines it on the pre-check, and no necessary-set member leads, so the pre-check would test nothing |
 
 <a id="s6-3-7-p9"></a>[6.3.7¶9] `"none"` holds if and only if `<PREFIX>_REQ_BYTE` and `<PREFIX>_REQ_RUN` are
@@ -2548,7 +2548,8 @@ the value.
 ```
 
 <a id="s6-3-7-p11"></a>[6.3.7¶11] A decimal `K` where the `req-use` table's `handoff` row applies
-(`tuning.md` §2.41): an emitted pre-check (`_REQ_WHY "emitted"`), a DFA scan
+(`tuning.md` §2.41): an emitted pre-check (`_REQ_WHY "emitted"`) in a shape
+other than the lone test (`tuning.md` §2.59: `foo\d*,` reads `"none"`), a DFA scan
 in front of the body (a DFA artifact, or a hybrid's prefilter), a finite `K` of either sign,
 a prefilter that is not count-collapsed, and not a hybrid with a `\G` start
 family whose prefilter window is its match ceiling; or where one of its

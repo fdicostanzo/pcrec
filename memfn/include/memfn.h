@@ -1453,10 +1453,11 @@ typedef struct {
     const uint8_t (*proof)[32];
     /* (MF_CLASS_V 12, R-58) 1 iff the row PL decided the set's pick AND P2,
        asked with its own deny in force, would have dropped it: the pick is
-       tested ALONE, in front of a start search whose proof stands for every
-       other span. A host that hands the pre-check's hit to the search as its
-       start reads this: here that search finds the same landmark itself. 0 on
-       every other site, a one-member pre-check P2 would have kept included */
+       tested ALONE, and every other span reads `proven_by` as P2 left it. A
+       host that hands the pre-check's hit to the search as its start reads
+       this: the one hit there is the pick's, a byte that search does not run
+       on, and whether to hand it over is the host's choice. 0 on every other
+       site, a one-member pre-check P2 would have kept included */
     uint8_t        pres_lone;
 } mf_class;
 
