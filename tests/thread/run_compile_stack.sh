@@ -352,6 +352,8 @@ python3 -I -c 'import sys; sys.stdout.write("|".join("%dx" % i for i in range(10
 python3 -I -c 'import sys; sys.stdout.write("a*b" * 160000)' > "$WORKDIR/m5.pat"
 EARLY_CAP=$((24 << 20))
 early_case K151 "a chain of 1000 calls" "$EARLY_CAP" "$WORKDIR/m2.pat" "at least"
+python3 -I -c 'import sys; n=3000; sys.stdout.write("".join("(?<g%d>a(?&g%d)?)" % (i, i + 1) for i in range(n)) + "(?<g%d>b)" % n)' > "$WORKDIR/m8.pat"
+early_case K196 "a chain of 3000 calls" "$EARLY_CAP" "$WORKDIR/m8.pat" "at least"   # 11 MB; 144 when every save list is built
 early_case K165 "a ring of 1000 calls" "$EARLY_CAP" "$WORKDIR/m3.pat" "at least"
 early_case K154 "a 1000000-way alternation" "$EARLY_CAP" "$WORKDIR/m4.pat" "its own text is 7888889 bytes"
 # The longest text the K154 test lets through: 238 MB resident, over 1.5 GB

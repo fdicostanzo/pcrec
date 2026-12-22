@@ -4826,3 +4826,4 @@ never edited afterwards.
 - `lookrm_report.md`, `lookrmfix_report.md`, `landrm_report.md` — [LOOK-LOCATE] unit RM (the necessary run is chosen where the machine is known), review r281's fixes, and its landing (71e5379cc).
 - `quadwalk_report.md` — [COVER-WALK-QUAD]/[KSET-QUAD]: the cover walk and the byte-width walk expand each state once; `pcrec_scc` shared.
 - `quadwalkfix_report.md` — review r282's fixes to the two compile walks and the landing (rows S4825, S4826; [WIDTH-PATH-BOUND] closed).
+- `ledgerbuild_report.md` — K196: one compile run, every VM attempt stopped at the size limits, the VM-node limit a size refusal; rows S4907 to S4913.

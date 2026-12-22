@@ -3,7 +3,7 @@
 #
 # WHAT IT BREAKS. The memory of a call chain grows with the square of its length before it is refused.
 #
-# WHERE IT IS SEEN. tests/thread/run_compile_stack.sh, the MEMORY arm, "a chain of 1000 calls".
+# WHERE IT IS SEEN. tests/thread/run_compile_stack.sh, the MEMORY arm, "a chain of 3000 calls".
 SAB_ID="S4910-save-lists-built-past-the-stop"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="compilestack"

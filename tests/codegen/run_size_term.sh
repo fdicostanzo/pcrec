@@ -132,21 +132,23 @@ if pcrec_run "$PCREC" -p rx --features all -o "$WORK/eok.c" --pattern "$EARLY_OK
 else
     bad "early stop: a pattern the unroll ladder fits is refused: $(head -c 200 "$WORK/eok.err")"
 fi
-# stop_k LABEL WANT-K PATTERN: --engine=vm ships K by the size term
+# stop_k LABEL WANT-K PATTERN [flags]: --engine=vm ships K by the size term
 stop_k() {
-    if ! pcrec_run "$PCREC" -p rx --features all --engine=vm -o "$WORK/sk.c" --pattern "$3" 2>"$WORK/sk.err"; then
-        bad "$1: refused: $(head -c 200 "$WORK/sk.err")"; return
+    local l="$1" want="$2" p="$3"; shift 3
+    if ! pcrec_run "$PCREC" -p rx --features all --engine=vm "$@" -o "$WORK/sk.c" --pattern "$p" 2>"$WORK/sk.err"; then
+        bad "$l: refused: $(head -c 200 "$WORK/sk.err")"; return
     fi
     local k w; k="$(stamp UNROLL_K "$WORK/sk.c")"; w="$(stamp UNROLL_K_WHY "$WORK/sk.c" | tr -d '"')"
-    [ "$k/$w" = "$2/size-model" ] && ok "$1: ships K=$k, size-model" || bad "$1: ships K=$k, $w, expected K=$2, size-model"
+    [ "$k/$w" = "$want/size-model" ] && ok "$l: ships K=$k, size-model" || bad "$l: ships K=$k, $w, expected K=$want, size-model"
 }
 pcrec_run "$PCREC" -p rx --features all --engine=vm --unroll=8 --max-emit-code-bytes=4000000000 --max-emit-bytes=4000000000 -o "$WORK/e8.c" --pattern "$EARLY_NO" 2>"$WORK/e8.err"
 grep -q 'VM exceeds' "$WORK/e8.err" && ok "node stop: the witness's K=8 attempt passes the VM-node limit, whatever the byte limits" \
     || bad "node stop: the witness's K=8 attempt does not pass the VM-node limit, so the next cell tests nothing: $(head -c 200 "$WORK/e8.err")"
-stop_k "node stop: the unroll ladder answers it" 1 "$EARLY_NO"
+stop_k "node stop: the unroll ladder answers it" 1 "$EARLY_NO" --max-emit-code-bytes=4000000000 --max-emit-bytes=4000000000
+stop_k "early stop: the ladder answers the same pattern at the default limits" 1 "$EARLY_NO"
 # THE DECLARED CAPACITY OF A STOPPED DEFAULT still holds every smaller K to it
-# (r290 F5, F1). It is published before the attempt can stop. Taken as zero or
-# unknown, the first ships K=1, which declares less than K=8 does. The ring's
+# (r290 F5, F1). It is published before the attempt can stop. Taken as one, the
+# first ships K=1, which declares less than K=8 does. The ring's
 # default attempt has no sizes: read as sizes of zero it would never lose.
 stop_k "a stopped default's capacity is the floor" 2 '(?:(?:(?:(a)|abc){26}c){14}+|y){15}'
 stop_k "a stopped default is no candidate" 1 '(?:((?:(?:(?:(?:a(?>b|cb)d|e){12}f){3}g){20}h){0,14}i(?2)?)(a(?3)?)(a(?4)?)(a(?5)?)(a(?1)?)){0}x(?1)'
