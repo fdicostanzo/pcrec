@@ -1,0 +1,109 @@
+--- a/src/gen/known.c
++++ b/src/gen/known.c
+@@ -208,56 +208,84 @@
+  * since past it nothing it decides is read (C8 declines). The rows at the
+  * last depth stay in `row` for C10/C11. Once the rows are `kept` (KnWalk) a
+  * depth expands its new rows only. */
++static int kn_root(int *up, int i)
++{
++    while (up[i] != i) { up[i] = up[up[i]]; i = up[i]; }
++    return i;
++}
++
++/* Depths, not rows, are merged: a row met again at depth j, first met at i,
++ * makes S_j == S_i and (i + 1, j + 1) the next such pair. */
+ static void kn_walk(Ctx *cx, KnWalk *w, int r0)
+ {
+     const Dfa *d = w->d;
+     bool viewed = false;
+     int j = 0;
+     kn_rows_alloc(cx, w);
++    const size_t nz = (size_t)w->nv + 3;
++    int *up = pcrec_arena_alloc(&cx->arena, nz * sizeof *up);
++    int *mk = pcrec_arena_alloc(&cx->arena, nz * sizeof *mk);
++    int *pend = pcrec_arena_alloc(&cx->arena, nz * sizeof *pend), npend = 0;
++    int *pn = pcrec_arena_alloc(&cx->arena, nz * sizeof *pn), npn = 0;
++    KnVs old = { -1, 0 };                    /* one row met again, if any */
+     w->nrow = 0;
+-    if (kn_live(w, (KnVs){ r0, 0 })) w->row[w->nrow++] = (KnVs){ r0, 0 };
++    if (kn_live(w, (KnVs){ r0, 0 })) {
++        w->row[w->nrow++] = (KnVs){ r0, 0 };
++        w->stamp[w->vbase[r0]] = 1;
++    }
+     for (;; j++) {
+         uint8_t first[32], *set;
+-        kn_eol_rows(w);                      /* C9, the rows at k included */
+-        if (viewed) { w->stop = COVER_STOP_VIEW; break; }   /* VIEW wins: k */
+-        if (w->nrow == 0) { w->stop = COVER_STOP_EMPTY; break; }
++        bool have = false;
++        kn_eol_rows(w);
++        if (viewed) { w->stop = COVER_STOP_VIEW; break; }
++        if (w->nrow == 0 && old.s < 0) { w->stop = COVER_STOP_EMPTY; break; }
+         if (kn_rows_accept(w)) { w->stop = COVER_STOP_ACCEPT; break; }
+         set = kn_set_at(cx, w, j);
+-        if (w->fresh > 0) {                  /* the old rows' one set */
+-            memcpy(first, w->set[j - 1], 32);
+-            memcpy(set, first, 32);
++        up[j] = j;
++        w->nnext = 0;
++        npn = 0;
++        KnVs oldn = { -1, 0 };
++        for (int p = 0; p < npend; p++) {
++            int i = pend[p];
++            w->steps++;
++            if (!have) { memcpy(first, w->set[i], 32); memcpy(set, first, 32); have = true; }
++            else if (memcmp(first, w->set[i], 32)) { w->stop = COVER_STOP_BRANCH; break; }
++            int a = kn_root(up, i), b = kn_root(up, j);
++            if (a == b) continue;
++            up[b > a ? b : a] = b > a ? a : b;
++            if (mk[i + 1] != j + 1) { mk[i + 1] = j + 1; pn[npn++] = i + 1; }
+         }
+-        if (!w->kept) { w->nnext = 0; w->mark = j + 1; }
+-        for (int i = w->fresh; i < w->nrow && w->stop != COVER_STOP_BRANCH; i++) {
++        for (int i = 0; i < w->nrow && w->stop != COVER_STOP_BRANCH; i++) {
+             KnVs q = w->row[i];
+             w->steps++;
+             uint8_t b32[32];
+             memset(b32, 0, 32);
+-            for (int c = 0; c < d->ncls; c++) {   /* a class steps as one byte */
++            for (int c = 0; c < d->ncls; c++) {
+                 KnVs t = kn_step(d, q, c);
+                 if (!kn_live(w, t)) continue;
+                 for (int x = 0; x < 32; x++) b32[x] |= w->cbytes[c][x];
+-                int vi = w->vbase[t.s] + t.c;
+-                if (w->stamp[vi] == w->mark) continue;
+-                w->stamp[vi] = w->mark;
+-                w->next[w->nnext++] = t;
++                int vi = w->vbase[t.s] + t.c, at = w->stamp[vi] - 1;
++                if (at == j + 1) continue;
++                if (at < 0) { w->stamp[vi] = j + 2; w->next[w->nnext++] = t; continue; }
++                oldn = t;
++                if (mk[at] != j + 1) { mk[at] = j + 1; pn[npn++] = at; }
+             }
+             if (kn_vnl(d, q.s)) { kn_add(b32, '\n'); viewed = true; }
+-            if (i == 0) memcpy(first, b32, 32);
++            if (!have) { memcpy(first, b32, 32); have = true; }
+             else if (memcmp(first, b32, 32)) w->stop = COVER_STOP_BRANCH;
+             for (int x = 0; x < 32; x++) set[x] |= b32[x];
+         }
+         if (w->stop == COVER_STOP_BRANCH) break;
+-        if (w->kept) {
+-            w->fresh = w->nrow;
+-        } else {
+-            w->kept = kn_rows_kept(w);
+-            KnVs *t = w->row;
+-            w->row = w->next;
+-            w->next = w->kept ? w->row : t;
++        for (int c = 0; old.s >= 0 && oldn.s < 0 && c < d->ncls; c++) {
++            KnVs t = kn_step(d, old, c);
++            if (kn_live(w, t)) oldn = t;
+         }
++        old = oldn;
++        int *tp = pend; pend = pn; pn = tp; npend = npn;
++        KnVs *t = w->row; w->row = w->next; w->next = t;
+         w->nrow = w->nnext;
+     }
++    if (old.s >= 0) w->row[w->nrow++] = old;  /* no accept: C10 declines */
+     w->k = j;
+     if (getenv("PCREC_WALK_TRACE"))
+         fprintf(stderr, "WALKWORK\tcover\tn=%d\tsteps=%lld\n", w->nv, w->steps);

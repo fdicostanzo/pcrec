@@ -110,6 +110,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-16** FILTER (reject-only) design: an under-checking plant returns a superset the end-to-end oracle cannot see (the engine re-verifies), so its checker is an EXACT kit-level comparison; COMMON says so. First name the family check's direction (one-sided or exact).
 - **CHECK-17** A generated answer file whose header says every subject shows a defect: run it through that defect's plant BLOCK BY BLOCK.
 - **CHECK-19** A NEW test section OR script: run every tree-wide test-enumerating audit read-only (the TT-9 san manifest, check_shards, the .PHONY and TEST_SECTIONS lists).
+- **CHECK-20** A witness that COUNTS WORK needs a floor beside its ceiling ("few steps" also describes a walk that stopped early) and, for a walk over a machine, a loop of period 2.
 
 ## house rules
 

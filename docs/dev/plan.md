@@ -2689,6 +2689,18 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-01): designed as min_fast.md B3; split off by r128's ruling: needs the dedupe of repeated sets ([^a]{0,31000} +26% without it) and the island fix
   next: B1+B2 landed 8abd4fb73, so startable: its own design check (dedupe of repeated sets; isl_na readers; a sweep that sees island machines)
   refs: docs/design/dfa_engine/min_fast.md (B3); docs/dev/reviews/2026-12-01-r128-minfast.md (COMPLEXITY-2, SOUNDNESS-1/-2, READINESS-5); [DFA-MIN-FAST] (closed parent, plan_completed.md)
+- [COVER-WALK-DEPTHS] STATE:not-started — the cover walk is still quadratic on loops of two or more bytes; kn_liveness beside it too
+  filed: 2026-12-22 manager, review r282 F1 and F2 (after lane quadwalk made the one-byte-loop case linear)
+  status (2026-12-22): prototypes built and measured: `(?:bc)*ac` x 1360, 2,881M instructions -> 2,514M (depths merged by union-find) and -> 2,656M (reverse edges); the 4,096-state ceiling bounds the loss
+  next: by cost; the depths form replaces the kept/fresh pair, so it is also the simpler code
+  refs: docs/dev/reviews/2026-12-22-r282-quadwalk-code.md; [COVER-WALK-QUAD]
+
+- [CPSET-ADD-QUAD] STATE:not-started — pcrec_cpset_add is quadratic or worse on large utf8 alternations of single letters
+  filed: 2026-12-22 manager, review r282 F11
+  status (2026-12-22): measured: 500/1000/2000 CJK letters under `-e utf8`, 0.22/1.44/10.9 G instructions of compile
+  next: by cost; a tests/resource compile-cost witness with the fix
+  refs: docs/dev/reviews/2026-12-22-r282-quadwalk-code.md; [CLASS-UTF8-FLOOR]
+
 - [KSET-QUAD] STATE:not-started — kset.c's wdrain/wclose quadratic on counted word alternations
   filed: 2026-12-01 manager, from lane minfast (found after the minimization prototype removed the larger cost)
   status (2026-12-01): measured, not designed: (?:get|post|...){1,k} 7.25 s at k=2000; also non-merging (?:[^"]|\\")\{1,n\} (r128 COMPLEXITY-4)
