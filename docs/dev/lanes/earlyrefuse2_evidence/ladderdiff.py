@@ -81,7 +81,7 @@ def one(i):
 if __name__=='__main__':
     os.makedirs(WORK,exist_ok=True); acc=collections.Counter(); cnt={'3x':collections.Counter(),'1x':collections.Counter()}; resc=collections.Counter(); bad=0
     with ThreadPoolExecutor(PROCS) as ex:
-        for rc,rows,out in ex.map(one,range(N)):
+        for n,(rc,rows,out) in enumerate(ex.map(one,range(N)),1):
             acc[rc]+=1
             for nm,rs in zip(('3x','1x'),rows):
                 seen=False
@@ -89,6 +89,7 @@ if __name__=='__main__':
                     if st=='1' and early=='1': cnt[nm][row]+=1; seen=True
                 if seen and rc==0: resc[nm]+=1
             for l in out: bad+=1; print(l,flush=True)
+            if n%500==0: print(f'-- {n} patterns, {bad} differences, accepted after a stop {dict(resc)}, rows 3x {dict(cnt["3x"])} 1x {dict(cnt["1x"])}',flush=True)
     print('patterns',N,'base rc',dict(acc),'accepted after an early stop',dict(resc))
     for nm in cnt: print('rows after a stop',nm,dict(cnt[nm]))
     print(f'== ladderdiff COMPLETE: {N} patterns, {bad} differences')
