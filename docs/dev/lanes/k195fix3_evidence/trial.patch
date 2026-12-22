@@ -1,0 +1,47 @@
+diff --git a/src/gen/emit_vm.c b/src/gen/emit_vm.c
+index 697c4046d..df8f5e4d5 100644
+--- a/src/gen/emit_vm.c
++++ b/src/gen/emit_vm.c
+@@ -9348,6 +9348,7 @@ static void vm_emit(Vm *v, int entry, const Ast *a, int next)
+     if ((a->k == A_REP || a->k == A_ATOMIC || a->k == A_LOOK) && !ends &&
+         v->ngiveback > scans && v->ncut > cuts)
+         v->uncounted = true;
++    if (a->k == A_REP && a->u.rep.rmin > 1 && pcrec_minw(a) > 64) v->uncounted = true;
+ }
+ 
+ /* [INLINE-C] 1b THE CALLOUT SITE: `VE_CALLOUT`'s producer, the ONE emitter
+@@ -11538,7 +11539,7 @@ typedef struct {
+  * units of the subject's length or of one step (`vm_emit_pass_starts`; the
+  * measurements are in docs/dev/lanes/k195fix2_report.md). */
+ enum {
+-    VM_REREAD_LENGTHS = 16,   /* the calls read this much, then starts are
++    VM_REREAD_LENGTHS = 12,   /* the calls read this much, then starts are
+                                * attempted without asking */
+     VM_REREAD_BACKOFF = 64,   /* the same, after attempts that did not pay */
+     VM_REREAD_SHORT = 32,     /* a pattern no wider than this is not bounded:
+@@ -13920,10 +13921,10 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
+     if (rs->bounded) {
+         reread_decl = vm_rolef(v,
+             "    size_t allowance = subject_length / %d;\n"
+-            "    long long unread = %dLL * (long long)subject_length;\n",
++            "    long long unread = %dLL * (long long)subject_length;\n    int passed = 0; (void)passed;\n",
+             VM_PASS_SHARE, VM_REREAD_LENGTHS);
+         reread_pass = vm_rolef(v,
+-            "            if (unread < 0) {\n"
++            "            if (unread < 0) { passed = 1;\n"
+             "                attempt_position = %s_pass_starts(subject, subject_length, attempt_position, &allowance%s);\n"
+             "                unread = (allowance > subject_length / %d ? %dLL : %dLL) * (long long)subject_length;\n"
+             "            }\n",
+@@ -13998,10 +13999,10 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
+             "%s"
+             "            if ((size_t)window[0][0] - attempt_position >= %u) reseed_block = 0;\n"
+             "            else if (!reseed_block) reseed_block = %u;\n"
+-            "            else { reseed_steps = reseed_block; if (reseed_block < %u) reseed_block *= 2; }\n"
++            "            else %s{ reseed_steps = reseed_block; if (reseed_block < %u) reseed_block *= 2; }\n"
+             "            attempt_position = (size_t)window[0][0];\n"
+             "        }\n",
+-            spans, reread_pass, prefn, reread_add, rs->cal.gap, rs->cal.block, rs->cal.cap);
++            spans, reread_pass, prefn, reread_add, rs->cal.gap, rs->cal.block, rs->bounded ? "if (!passed) " : "", rs->cal.cap);
+     }
+ 
+     /* [M4.6d] THE MRL CEILING, and D51 ruling 2's three obligations, all

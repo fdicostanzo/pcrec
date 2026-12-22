@@ -117,6 +117,10 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-22** A change behind a SELECTION TABLE gets one generated family PER ROW of the table, with reach counted per row (r286 F1: a lost answer on `adaptive` rows was missed by 370,000 comparisons, mostly `clamped`).
 - **CHECK-23** A counter used as a PRICE is checked against a list of every forward read of the metered path and its charge site, repeats that stop short of their minimum included (r286 F2).
 - **CHECK-24** A plant that turns off a whole flag is no evidence for ONE clause of it: build the clause's own plant (r286 CHECK-3, refuted).
+- **CHECK-25** Before accepting a PRICE or limit, vary each constant of its witness, one at a time (r287 F1: two fixed letters in front of the cured cascade were refused again).
+- **CHECK-26** A witness for "reads only its own X" has at least TWO members per X, or a skip for single members hides the pass (r287 F3).
+- **CHECK-27** A constant that turns one budget's unit into another is attacked on the shape with the largest ratio that still COMPILES, not only on refused shapes (r289 F1).
+- **CHECK-28** A sabotage header names the red LINES, and the critic compares them with the block the header credits (r289 F3).
 
 ## house rules
 
