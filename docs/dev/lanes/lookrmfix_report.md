@@ -42,5 +42,7 @@ None. The landing runs the cloud suites on the merged tree.
 
 ## STATE AT HANDOFF
 
-- Committed; nothing owed. Rulings file read: empty.
+- Committed. Rulings file read: empty.
+
+OWED: none
 - Scratch: /var/tmp/pcrec-pcrec/scratch/lookrmfix/.
