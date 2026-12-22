@@ -50,7 +50,7 @@ THE PRICE (review r287, ruled 2026-12-22: 512, and this is its last change). It 
 
 STILL REFUSED, only with the emitted-size limits lifted (`--engine=vm --max-emit-code-bytes=4000000 --max-emit-bytes=8000000`): the plain cascade from 29,500 rectangles (main: 60 G, 8 s), with 7 letters in front from 14,250 (93 G, 18 s), with 30 from 8,125 (217 G, 35 s), five widths beside 20,000 duplicates from 7,875 (160 G, 21 s). If the price ever has to move again, the cure to build instead is structural: skip a pass at a position where no two branches share a key, as a width is skipped today (r287 F8f).
 
-THE LIMIT IS PER CALL, not per compile: one call per alternation and attempt, and their times add up. Three alternations of 110 KB each: 12 calls, 4.2 s of merging in all (main 12.8 s), below the 10 s at which the calls of one attempt would have had to share it. One call that spends the limit takes 2.5 to 3.4 s when it goes on hashed reads, and 7.5 s when it goes on counting a list of 316,000 branches (1.2 MB, size limits lifted; main's default limits refuse a pattern over 500,000 bytes before the merge). What is not charged comes on top (K203).
+THE LIMIT IS PER CALL, not per compile: one call per alternation and attempt, and their times add up. Three alternations of 110 KB each: 12 calls, 4.2 s of merging in all (main 12.8 s), below the 10 s at which the calls of one attempt would have had to share it. One call that spends the limit takes 2.5 to 3.4 s when it goes on hashed reads, and 7.5 s when it goes on counting a list of 316,000 branches (1.2 MB, size limits lifted; main's default limits refuse a pattern over 500,000 bytes before the merge). What is not charged comes on top (the unions, K160).
 
 GIVES UP EARLIER: a list whose adjacency work plus a 512th of its reads goes over 1,000,000. Its matcher is then larger, and slower than the one main emits: a trade, on built patterns only. None in the corpus or pcrec-bench.
 
@@ -114,15 +114,23 @@ MECHANISM: `lctx_find` (src/ir/dfa.c) walks the whole chain of open loops for ea
 
 CLASS: K198's and K200's (work a limit does not see). FIX SHAPE: the invariant written beside the call says a hit is always the top of the chain, so asking only the top is enough; tried in the review: 134.8 to 43.4 G instructions, the same bytes over the corpus in two encodings. After lane/subsetwide lands (same file).
 
-## K203 — OPEN (found by review r287, F5, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: comparing two large equal classes while merging alternatives is not charged to any limit
+## K203 — FIXED 2026-12-22 (lane eqclass; found by review r287, F5, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: comparing two large equal classes while merging alternatives was not charged to any limit
 
-REPRO: 32 branches of 120 `\p{L}` with a blocker between every two, beside a cascade of 3,000 (67 KB of pattern), `-e utf8`: 25.6 s of compile on main 080fdb9b5; 14.8 s in one merge call on lane/altboundfix with half its limit charged (docs/dev/reviews/2026-12-22-r287-altboundfix-code.md, F5).
+REPRO: 32 branches of 120 `\p{L}` whose last five letters are `a` or `c` in every combination, `[a-z]*` between every two, beside a cascade of 3,000 (67 KB of pattern), `-e utf8`: 25.6 s of compile on main 080fdb9b5; 14.8 s in one merge call on lane/altboundfix with half its limit charged (docs/dev/reviews/2026-12-22-r287-altboundfix-code.md, F5). The last five letters matter: 32 equal branches are dropped as duplicates.
 
-REPRO 2, one-interval classes (lane altboundfix2): a cascade of 3,000 beside 300 branches of 1,500 letters that differ in the last one, a blocker between every two (500 KB, size limits lifted): 9.4 s in one merge call that ends at the limit, of which its reads explain about 2.5 s; main does not finish it in 120 s. So the length of the branches counts, not only their intervals.
+REPRO 2, one-interval classes (lane altboundfix2): a cascade of 3,000 beside 300 branches of 1,500 letters that differ in the last one, a blocker between every two (500 KB, size limits lifted): 9.4 s in one merge call that ends at the limit; main does not finish it in 120 s.
 
-MECHANISM: the merge confirms that two branches are equal by walking their classes interval by interval, and that walk is counted as one read however many intervals it has.
+MECHANISM: the merge confirms that two branches are equal at every position but one, in every sweep, and walked each class interval by interval to do it.
 
-CLASS: K198's (work the limit does not see). FIX SHAPE: one node per equal class within a call, so equality is a pointer test; it refuses nothing, and it relies on nodes never being written in place (confirmed by r287's identity critic). It takes REPRO 2 only a constant factor down, since each position is still visited.
+CLASS: K198's (work the limit does not see). What still reads intervals without a charge in src/opt/altnf.c (`grep -nE 'u\.cls\.(n|iv)|anf_(cls|iv)_'`): `anf_cls_of`, two reads per interval when a class enters the call or a fold makes it; `anf_cls_union` in a fold, and `anf_pd_join`/`anf_pd_same` in a head over an alternation, both K160's.
+
+**Fixed (src/opt/altnf.c).** Each distinct set has one record per call (`AnfCls`, a hash table), and two elements are equal when they point at the same one. The records and the arrays that point at them live in a scope's arena and die with the call. A branch keeps its own node, so the trees are the same and nothing depends on nodes staying unwritten after the call, only on a published interval list, which nothing writes (cpset.c). The merge's charges did not move: the same units are spent in every call compared.
+
+Seconds in the first merge call, before / after: 60, 120, 240 `\p{L}` beside 3,000: 2.5 / 0.04, 11.9 / 0.06, 29.1 / 0.10; doubling both sizes (60 and 1,500; 120 and 3,000; 240 and 6,000): 3.4 / 0.02, 20.5 / 0.08, 82.0 / 0.42. REPRO 2: 9.9 / 4.0, and it ends at the limit. There the length of the branches is what is left: one pointer a position, at most `2 log2 m` positions for each read charged on a list of `m` branches, so the limit bounds it.
+
+Cost elsewhere: the emitted C of the corpus (6,269 patterns; byte and utf8, default and VM) does not move by a byte and its compile costs x1.0000 to x1.0003 in instructions. A call takes a 64 KB block for its records and returns it, which adds half to the peak heap (120 KB) of nine corpus patterns that are refused right after the merge; no pattern that compiles goes over x1.05.
+
+Checks: tests/resource section 1g (`cube`, intervals read, no clock), tests/altcls/altnf_rules.rxt (two different classes built to share one 64-bit hash); sabotage S4934 to S4937.
 
 ## K202 — OPEN (found by review r286, FORM-2, 2026-12-22; no plan row: a bug, D203) — PERFORMANCE CLIFF: a line-anchored pattern whose body crosses lines reads the rest of the subject once per line, in one call
 
