@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # S4854 (lane altboundfix, 2026-12-22, review r283) -- a branch key has 32 bits.
 #
-# WHAT IT BREAKS. F3: 2,048 words with one key are left unmerged.
+# WHAT IT BREAKS. F3: 4,096 words with one key are left unmerged.
 #
 # WHERE IT IS SEEN. tests/resource/run_resource_tests.sh section 1g (lowkey).
 SAB_ID="S4854-altnf-branch-key-32-bits"

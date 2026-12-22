@@ -3,7 +3,7 @@
 #
 # WHAT IT BREAKS. K194's shape: gigabytes for 200 alternatives of 20 KB.
 #
-# WHERE IT IS SEEN. tests/resource/run_resource_tests.sh section 1g (the stair witness: 677 MB against 222 MB). Re-aimed by lane
+# WHERE IT IS SEEN. tests/resource/run_resource_tests.sh section 1g (the stair witness: 800 MB against 222 MB). Re-aimed by lane
 # altbound, 2026-12-22, from tests/thread/run_compile_stack.sh: a width with one branch gets no pass any more, so K194's own shape
 # asks for no map.
 SAB_ID="S4793-altnf-head-map-per-pass"

@@ -51,38 +51,43 @@
  *
  * COST. Grouping is by a hash of the all-but-`p` key, taken in one step from
  * the branch's hash sum, and a pass reads the branches of its own width only,
- * so a sweep is linear in the list's text plus the adjacency checks of each
- * attempted fold. A span whose every live branch is mergeable of width `w`
- * passes row 2 whole, read in O(1) from a prefix count; only a span holding
- * another width or a non-mergeable branch walks its branches. The lowering's
+ * so a sweep costs the list's text, one count of the whole list for each width
+ * in which two branches meet on one key (`anf_others`), and the adjacency
+ * checks of each attempted fold. A span whose every live branch is mergeable
+ * of width `w` passes row 2 whole, read in O(1) from a prefix count; only a
+ * span holding another width or a non-mergeable branch walks its branches. The lowering's
  * boxes come in ascending code point, so their widths are contiguous and
  * every span takes the O(1) path. A mixed-width user list walks (§3.3 SIM-3),
  * and folds that enable folds ask for sweep after sweep, so the WORK of one
- * call is bounded by `PCREC_MAX_ALTNF_WORK`: adjacency tests, interval
- * comparisons and the comparison of two branches whose keys are equal by
- * accident (`anf_tick`), and at a lower price the branches a pass or a prefix
- * count reads and the heads a bucket chain walks past (`anf_tick_reads`). Past
- * it the call starts no new fold or run and leaves the rest of its lists as
- * they are (a decline, never a refusal). NOT CHARGED: what is linear in a
+ * call (one alternation, in one attempt of the compile) is bounded by
+ * `PCREC_MAX_ALTNF_WORK`. CHARGED IN UNITS (`anf_tick`): adjacency tests and
+ * their interval comparisons, the class and node comparisons of P and S, and
+ * the length of the list once per round of each. CHARGED AS READS, many to a
+ * unit (`anf_tick_reads`): the branches a pass reads, the pass itself, the
+ * count of the whole list per width, the heads a bucket chain walks past, and
+ * the positions compared of two branches whose keys are equal by accident.
+ * Past it the call starts no new fold or run and leaves the rest of its lists
+ * as they are (a decline, never a refusal). NOT CHARGED: what is linear in a
  * list's text and done once per round of it (describing it, its tables by
  * branch and by width); the comparison that confirms a fold, or a pair the
- * reach test then refuses, at most two per branch read; the branches a span
- * walk skips, or passes on row 2 without a comparison (linear per fold); and
- * the unions a fold builds, or a head over an alternation (K160).
+ * reach test then refuses: at most two per branch read, but each as long as
+ * the branch and its classes' interval lists (K203); the branches a span walk
+ * skips, or passes on row 2 without a comparison (linear per fold); and the
+ * unions a fold builds, or a head over an alternation (K160).
  *
  * SHAPE. A branch is an `AnfSeq`, a sequence of its elements, from the first
  * line of the procedure to the last; the rests P makes and the heads S makes
  * are windows on it, and a tree is built only for a branch the finished list
- * keeps (K197: a spine per level was 6 KB per pattern byte). */
+ * keeps: a spine per level copies the text once per level (K197). */
 #include "../core/internal.h"
 #include "facts/desc.h"
 
 #include <string.h>
 
 /* A hash: of one class, or (a sum of them) of a branch or of all of it but one
- * position. 64 bits, both: 32-bit terms could be made to agree, 4,096 words on
- * one sum (review r283 F3) and two code points on one class hash. Whoever
- * finds a 64-bit pair pays for it (`anf_key_confirm`). */
+ * position. 64 bits, both: with 32, unequal branches that agree are found by
+ * enumeration, and so are two code points with one class hash. 64-bit pairs
+ * can still be searched for, so a false match is charged (`anf_key_confirm`). */
 typedef uint64_t AnfKey;
 
 /* A branch as the sequence of its spine elements. The arrays are SHARED: what
@@ -125,8 +130,8 @@ typedef struct {
     long long       reads;   /* reads charged and not yet a whole unit of `work` */
     int             depth;
     int            *widths;  /* `anf_merge`'s two tables by width, kept for the
-                              * next merge: one per list and round was 317 MB
-                              * for 200 rounds beside a long branch (r283 F4) */
+                              * next merge: a pair per list and round is as
+                              * large as the widest branch every time (K197) */
     int             widthcap;   /* the entries each of the two has */
     PcrecAnfStats  *st;
 } AnfRun;
@@ -144,17 +149,20 @@ static bool anf_tick(AnfRun *r, long long n)
     return !anf_spent(r);
 }
 
-/* THE PRICE OF A READ. A merge pass takes one step per branch it reads, and a
- * bucket chain one per head it walks past; `ANF_READS_PER_UNIT` of them make
- * one unit. A read costs about what a unit does (4 to 7 ns against 4 to 5,
- * measured 2026-12-22, docs/dev/lanes/altboundfix_report.md), but at par the
- * whole bound is 5 ms of reads, and a merge given up costs the rest of the
- * compile seconds. So the price is the TIME reads may take: 2 s in one
- * compile, which runs this pass up to five times (the size ladder's retries),
- * is 0.4 s a call, 64 reads of 6 ns for each of a million units. A pass costs
- * `ANF_PASS_READS` more than the reads it makes (clearing its buckets). */
-#define ANF_READS_PER_UNIT 64
+/* THE PRICE OF A READ. A merge pass takes one step per branch it reads, and
+ * `ANF_READS_PER_UNIT` of them make one unit. A step costs about what a unit
+ * does, so this is no ratio of costs: at par the whole bound is a few
+ * milliseconds of reads. The price is set by what a give-up costs, which is the
+ * rest of the compile on an unmerged list, and most often a refusal: it is
+ * high enough that a list the merge finishes in a few seconds is finished. The
+ * bound is per CALL. A compile makes one call per alternation and attempt, and
+ * their times add up (K198 has the measurements, and the cure to build before
+ * this number moves again). A pass costs `ANF_PASS_READS` more than the reads
+ * it makes (clearing its buckets). A plain count over the list hashes nothing
+ * and is charged one read for `ANF_COUNTS_PER_READ` branches. */
+#define ANF_READS_PER_UNIT 512
 #define ANF_PASS_READS     3
+#define ANF_COUNTS_PER_READ 8
 
 /* Charges `n` reads; the remainder under a whole unit is carried. */
 static bool anf_tick_reads(AnfRun *r, long long n)
@@ -400,29 +408,32 @@ static void anf_describe(AnfBr *b, AnfSeq *s)
 
 /* The hash of the all-but-`p` key of mergeable branch `b` (`p` = -1: every
  * position): the branch's sum less position `p`'s term, so a pass costs one
- * step per branch and not its width. It only proposes; `anf_key_eq` decides. */
+ * step per branch and not its width. It only proposes; `anf_key_diff` decides. */
 static AnfKey anf_key(const AnfBr *b, int p)
 {
     return p < 0 ? b->sum : b->sum - anf_mix(b->ph[p], p);
 }
 
-/* Are mergeable branches `a` and `b` (one width) equal at every position but
- * `p` (`p` = -1: at every position)? */
-static bool anf_key_eq(const AnfBr *a, const AnfBr *b, int p)
+/* The first position other than `p` at which mergeable branches `a` and `b` of
+ * one width differ, or that width when there is none (`p` = -1: no position
+ * is left out). */
+static int anf_key_diff(const AnfBr *a, const AnfBr *b, int p)
 {
-    if (a->w != b->w) return false;
-    for (int i = 0; i < a->w; i++)
-        if (i != p && !anf_cls_eq(a->pos[i], b->pos[i])) return false;
-    return true;
+    int i = 0;
+    while (i < a->w && (i == p || anf_cls_eq(a->pos[i], b->pos[i]))) i++;
+    return i;
 }
 
-/* `anf_key_eq` for two branches whose key hashes are equal. A different pair is
- * a false match, which can be built on purpose, so its comparison is charged:
- * no loop over a chain is bounded by the hash alone (review r283 F3). */
+/* Are `a` and `b`, whose key hashes are equal, equal at every position but `p`?
+ * A different pair is a false match, which can be built on purpose, so the
+ * positions its comparison read are charged: no loop over a chain is bounded
+ * by the hash alone. The whole width would be too much: such pairs mostly
+ * differ early. */
 static bool anf_key_confirm(AnfRun *r, const AnfBr *a, const AnfBr *b, int p)
 {
-    if (anf_key_eq(a, b, p)) return true;
-    anf_tick(r, 1 + b->w);
+    int d = a->w == b->w ? anf_key_diff(a, b, p) : 0;
+    if (a->w == b->w && d == a->w) return true;
+    anf_tick_reads(r, 1 + d);
     return false;
 }
 
@@ -544,7 +555,7 @@ typedef struct {
 static const int *anf_others(AnfRun *r, AnfMerge *m, int w)
 {
     if (m->counted == w) return m->other;
-    anf_tick_reads(r, m->n);
+    anf_tick_reads(r, 1 + m->n / ANF_COUNTS_PER_READ);
     for (int i = 0; i < m->n; i++)
         m->other[i + 1] = m->other[i] + (!m->b[i].dead && !(m->b[i].merge && m->b[i].w == w));
     m->counted = w;

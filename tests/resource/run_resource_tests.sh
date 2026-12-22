@@ -1387,9 +1387,10 @@ echo
 #           windows on one array 222 MB and 1.1 s for the whole compile.
 #   mstair  its mirror behind alternating first letters, which only the SUFFIX
 #           rule splits: 2,677 MB and 27 s, then 222 MB and 0.5 s.
-#   widths  30,000 four-letter words beside 700 longer branches of 700 widths:
-#           a merge pass per width and position that read the whole list took
-#           26 s; a pass that reads its own width only, 0.2 s.
+#   widths  60,000 four-letter words beside 600 longer widths of TWO branches
+#           each (a width with one branch gets no pass, so it would hide the
+#           defect): 2.6 G instructions with a pass that reads its own width,
+#           117 G with one that reads the whole list.
 #   rounds  200 forced rounds of the procedure beside one branch of 200,000
 #           letters: 724 MB when every merge took new tables by width, 97 MB
 #           with one pair kept.
@@ -1398,20 +1399,39 @@ echo
 # it ([MECH-REACH]). The ceiling is this section's own: at K7_MEM's 512 MB a
 # build that copies the arrays at every split (464 MB) passed (r283 F6).
 #
-# COUNT, no clock: the branches the merge LEFT, read off the listing.
-#   cascade N rectangles `[a-b][c-d]`, each folding only after the one before
-#           it did: a sweep per two folds. 8,000 fold into one (128 KB, about
-#           the longest one argument string carries).
-#   drag    a cascade of 4,000 beside two branches of N letters that share a
-#           key and can never fold, so every sweep reads them at every
-#           position: 85 million reads, over what PCREC_MAX_ALTNF_WORK buys.
-#   lowkey  2,048 words whose key hashes agree in their low 32 bits (the
-#           generator holds a copy of altnf.c's hash): a 32-bit key, or a
-#           bucket that is the key's low bits, spends the bound on them.
-#   clskey  1,024 words over two code points whose class hashes agree in their
-#           low 32 bits: the same, one level down.
-# The last two go stale SILENTLY when a hash changes (the words then just
-# fold); S4853-S4855 are what says so.
+# These four lines bound COST only: a merge that gives up at once passes them,
+# and so does one that compiles. The fold lines below must stay beside them.
+#
+# COUNT, no clock: the branches the merge LEFT, read off the frame stamp. The
+# first five are patterns main compiled before the merge's reads were charged;
+# they vary each constant of the cascade, because a price fitted to one of them
+# refused the next (review r287 F1). Units spent, of 1,000,000:
+#   cascade  N rectangles `[a-b][c-d]`, each folding only after the one before
+#            it did: a sweep per two folds. 82,000.
+#   front    the same with two fixed letters in front. 142,000.
+#   front60  the same with 60: the dearest of them, 667,000. It is what holds
+#            the price; at 256 reads a unit it is given up.
+#   wcascade 450 rectangles at each of 30 widths; one branch per width is left.
+#            96,000.
+#   dead     5,000 rectangles beside 100,000 duplicates and a pair of another
+#            width that cannot fold: the whole list is counted twice a sweep.
+#            197,000; over the bound if that count is priced as reads.
+#   samekey  256 words with ONE 64-bit key, found by search: 32,000 false
+#            matches, which differ early.
+#   lowkey   4,096 words whose key hashes agree in their low 32 bits: a 32-bit
+#            key, or a bucket that is the key's low bits, spends the bound on
+#            them.
+#   clskey   2,048 words over two code points whose class hashes agree in their
+#            low 32 bits: the same, one level down.
+#   nokey    a cascade of 8,000 beside 150 long branches of one width, no two of
+#            them with one key: read again in every sweep they spend the bound.
+#   drag     a cascade of 12,000 beside two branches of N letters that share a
+#            key and can never fold, so every sweep reads them at every
+#            position: 550 million reads, over what PCREC_MAX_ALTNF_WORK buys.
+#            It must give up. The one slow line here, about 6 s of CPU: half a
+#            billion reads take 2.5 s whatever the witness.
+# lowkey, clskey and samekey are built on a copy of altnf.c's hash; with another
+# hash they just fold, so altnf_hash_copy checks the copy first.
 #
 # STAMP: 200 branches of the stair, 40 KB, factored to the depth bound. A read
 # priced at a whole unit gives this one up (FACTORED 9 for 65, r283 F7).
@@ -1449,7 +1469,7 @@ elif kind == "mstair":
     b = ["cd"[i % 2] + "b" * (n - i - 2) + "xy" + "a" * i for i in range(n - 1)]
 elif kind == "widths":
     b = [az[i % 26] + az[i // 26 % 26] + az[i // 676 % 26] + az[i // 17576 % 26] for i in range(n)]
-    b += ["yz"[j % 2] * (5 + j) for j in range(700)]
+    b += [c * (5 + j) for j in range(600) for c in "yz"]
 elif kind == "rounds":   # each round's suffix run enables the next round's prefix run
     c = lambda i: chr(0x20000 + i)
     t, b = ["p+"], [c(0) + "p+", c(1) + "p+"]
@@ -1459,7 +1479,7 @@ elif kind == "rounds":   # each round's suffix run enables the next round's pref
         b += ["[%s-%s]%s" % (c(0), c(k), u), c(k + 1) + "(?:" + "|".join(t) + ")"]
     b.append("z" * 200000)
 elif kind == "drag":
-    b = cascade(4000) + ["Q" * n + "y", "Q*", "Q" * n + "x"]
+    b = cascade(12000) + ["Q" * n + "y", "Q*", "Q" * n + "x"]
 elif kind == "clskey":   # n = 2^k
     b = ["q" * 300 + w for w in product(["\U00020124\U000202da"] * (n.bit_length() - 1))]
 elif kind == "lowkey":   # n = 2^k: per block of four letters, two spellings of one low half
@@ -1473,6 +1493,28 @@ elif kind == "lowkey":   # n = 2^k: per block of four letters, two spellings of 
         else: sys.exit("no pair")
         blocks.append(["".join(az[x] for x in v) for v in (o, w)])
     b = product(blocks)
+elif kind == "samekey":   # n = 2^k: per block of four characters, two spellings with ONE 64-bit sum
+    pairs = [   # found by a birthday search over 0x20000..0x3ffff, about 0.3 s a block
+        ((0x223ad, 0x3caec, 0x3ed5b, 0x36da0), (0x274dd, 0x37137, 0x3b0cc, 0x2e91f)),
+        ((0x212b3, 0x2ef6b, 0x36e51, 0x36992), (0x2d85c, 0x38472, 0x326fd, 0x35c34)),
+        ((0x20e33, 0x31ef2, 0x2e655, 0x327c1), (0x22fef, 0x3086a, 0x3fc63, 0x33d03)),
+        ((0x20233, 0x3b310, 0x2dc24, 0x220e6), (0x34f66, 0x2c92d, 0x2ba34, 0x2f44d)),
+        ((0x21ecf, 0x3197a, 0x2a0cd, 0x31977), (0x3e96a, 0x2fd39, 0x3a937, 0x207b4)),
+        ((0x28db9, 0x3dfd6, 0x232c0, 0x32ee6), (0x3dd5b, 0x26609, 0x2d244, 0x38e81)),
+        ((0x212f6, 0x3ab12, 0x25d38, 0x3ae64), (0x3c6b3, 0x3ecd3, 0x36bcc, 0x283d2)),
+        ((0x202a0, 0x28104, 0x32faa, 0x21d88), (0x37085, 0x27525, 0x38866, 0x3ff46)),
+    ]
+    b = product([["".join(map(chr, v)) for v in p] for p in pairs[:n.bit_length() - 1]])
+elif kind == "front":
+    b = ["qq" + x for x in cascade(n)]
+elif kind == "front60":
+    b = ["q" * 60 + x for x in cascade(n)]
+elif kind == "dead":
+    b = cascade(5000) + ["abcy", "acby"] + ["ZZ"] * n + ["[a-w]*", "abcz", "acbz"]
+elif kind == "wcascade":
+    b = ["q" * w + x for w in range(30) for x in cascade(n)]
+elif kind == "nokey":
+    b = cascade(n) + ["Q" * 1000 + chr(0x30000 + i) + chr(0x31000 + i) for i in range(150)]
 else:
     b = cascade(n)
 sys.stdout.buffer.write("|".join(b).encode())
@@ -1482,7 +1524,7 @@ altnf_rxt() { printf 'pattern '; altnf_pat "$1" "$2"; printf '\n'; }   # the sam
 altnf_cost() {   # $1 kind, $2 N, $3 what a red means
     local f="$WORKDIR/altnf.$1.$2" log rc
     altnf_rxt "$1" "$2" > "$f.rxt"
-    log="$("$ROOT_DIR/scripts/watchdog" -l "altnf $1 $2" -s "$K7_SECS" -c "$ALTNF_CPU" -m "$ALTNF_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 --engine=vm -p rx -o "$f.c" "$f.rxt" 2>&1)"   # [K37]: the wrapper IS the bound, on ONE line with the binary
+    log="$("$ROOT_DIR/scripts/watchdog" -l "altnf $1 $2" -s "$K7_SECS" -c "$ALTNF_CPU" -m "$ALTNF_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 --engine=vm --max-emit-code-bytes=4000000 -p rx -o "$f.c" "$f.rxt" 2>&1)"   # [K37]: the wrapper IS the bound, on ONE line with the binary
     rc=$?
     [ "$rc" -eq 1 ] && case "$log" in *"pattern too large (VM exceeds "*" emitted nodes)"*) rc=0 ;; esac
     case $rc in
@@ -1501,33 +1543,46 @@ altnf_cost() {   # $1 kind, $2 N, $3 what a red means
         *)   bad "[ALTNF] $1 $2 is no longer refused by the VM's node limit (rc $rc): $(printf '%s' "$log" | head -1 | cut -c1-300)" ;;
     esac
 }
-altnf_left() {   # $1 kind, $2 N: the branches the merge left (0 = no alternation), or "?" for no listing; the emitted-size limits are lifted, so what is left is counted however much it is
-    local out rc
-    out="$("$ROOT_DIR/scripts/watchdog" -l "altnf $1 $2" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 --engine=vm --max-emit-code-bytes=4000000 --max-emit-bytes=8000000 -p rx --emit-ir --pattern "$(altnf_pat "$1" "$2")" 2>/dev/null)"   # [K37]
-    rc=$?
-    [ "$rc" -eq 0 ] || { echo "?"; return; }
-    printf '%s\n' "$out" | LC_ALL=C sed -n 's/.*alternation entry (\([0-9]*\) branches).*/\1/p' | head -1 | grep . || echo 0
+altnf_left() {   # $1 kind, $2 N, $3 the CPU budget (default K7_CPU): the branches the merge left, read off the frame stamp (one frame a branch, capped at 2,048; 0 = no alternation), or "?" when it did not compile; the emitted-size limits are lifted, so what is left is counted however much it is
+    local f="$WORKDIR/altnf.$1.$2"
+    altnf_rxt "$1" "$2" > "$f.rxt"
+    "$ROOT_DIR/scripts/watchdog" -l "altnf $1 $2" -s "$K7_SECS" -c "${3:-$K7_CPU}" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 --engine=vm --max-emit-code-bytes=4000000 --max-emit-bytes=8000000 -p rx -o "$f.c" "$f.rxt" >/dev/null 2>&1 || { echo "?"; return; }   # [K37]
+    sed -n 's/^#define RX_FAST_FRAMES \([0-9]*\)$/\1/p' "$f.c" | grep . || echo "?"
 }
-altnf_folds() {   # $1 kind, $2 N, $3 what a red means: the list must fold into one branch
+altnf_folds() {   # $1 kind, $2 N, $3 the branches a finished merge leaves (1: the list is one branch), $4 what a red means
     local left; left="$(altnf_left "$1" "$2")"
-    if [ "$left" = 0 ]; then ok "[ALTNF] $1 $2 folds into one branch, inside the work limit"
-    else bad "[ALTNF] $1 $2 leaves '$left' branches, expected none ('?' = it did not compile) — $3"; fi
+    if [ "$left" = "$3" ]; then ok "[ALTNF] $1 $2 folds to $3, inside the work limit"
+    else bad "[ALTNF] $1 $2 leaves '$left' branches, expected $3 ('?' = it did not compile) — $4"; fi
 }
+# The generator's lowkey, clskey and samekey words are built for altnf.c's
+# hash; with another hash they fold and say nothing.
+altnf_hash_copy() {
+    local e
+    for e in 'AnfKey h = 0xcbf29ce484222325u;' 'iv[i].lo) * 0x100000001b3u;' 'iv[i].hi) * 0x100000001b3u;' \
+             'h + ((AnfKey)i + 1) * 0x9e3779b97f4a7c15u;' '(x ^ (x >> 30)) * 0xbf58476d1ce4e5b9u;' '(x ^ (x >> 27)) * 0x94d049bb133111ebu;'; do
+        grep -qF -- "$e" "$ROOT_DIR/src/opt/altnf.c" || { bad "[ALTNF] src/opt/altnf.c no longer hashes with '$e': the lowkey, clskey and samekey words are stale, rebuild them in altnf_pat for the new hash (review r287 F7a)"; return; }
+    done
+    ok "[ALTNF] the generator's copy of the branch hash is altnf.c's"
+}
+altnf_hash_copy
 altnf_cost stair 600 "each level of the factoring builds, copies or hashes every branch again (K197)"
 altnf_cost mstair 600 "each level of the suffix rule builds, copies or hashes every branch again (K197)"
-altnf_cost widths 30000 "a merge pass reads branches of other widths (K198)"
+altnf_cost widths 60000 "a merge pass reads branches of other widths (K198)"
 altnf_cost rounds 200 "each round's merge takes new tables by width (review r283 F4)"
-altnf_folds cascade 8000 "the price of a read (ANF_READS_PER_UNIT) gives up a pattern that compiles in 0.2 s (review r283 F1)"
-altnf_folds lowkey 2048 "the key, or the bucket it picks, is decided by half its bits (review r283 F3)"
-left="$(altnf_left drag 7500)"
+altnf_folds cascade 8000 1 "the price of a read (ANF_READS_PER_UNIT) gives up a pattern that compiles in 0.5 s (review r283 F1)"
+altnf_folds front 7600 1 "the price of a read gives up a cascade with two letters in front that compiles in 0.8 s (review r287 F1)"
+altnf_folds wcascade 450 30 "the price of a read gives up a cascade spread over 30 widths (review r287 F1)"
+altnf_folds front60 4288 1 "the price of a read gives up a cascade with 60 letters in front that compiles in 3 s (review r287 F1)"
+altnf_folds dead 100000 5 "the count of the whole list per width is priced as hashed reads (review r287 F1)"
+altnf_folds samekey 256 1 "a false match is charged more than its comparison read (review r287 F2)"
+altnf_folds lowkey 4096 1 "the key, or the bucket it picks, is decided by half its bits (review r283 F3)"
+altnf_folds clskey 2048 1 "two code points share a class hash and the merge spends its bound on them (review r283 F3)"
+altnf_folds nokey 8000 2 "a width that met no two equal keys stays in the sweeps (review r287 F7b)"
+left="$(altnf_left drag 16000 30)"
 case "$left" in
-    '?'|[0-9]) bad "[ALTNF] drag 7500 leaves '$left' branches, expected many: the merge's reads are not charged to PCREC_MAX_ALTNF_WORK (K198)" ;;
-    *)       ok "[ALTNF] drag 7500 stops at the work limit with $left branches left" ;;
+    '?'|[0-9]) bad "[ALTNF] drag 16000 leaves '$left' branches, expected many: the merge's reads are not charged to PCREC_MAX_ALTNF_WORK (K198)" ;;
+    *)       ok "[ALTNF] drag 16000 stops at the work limit with $left branches left" ;;
 esac
-altnf_rxt clskey 1024 > "$WORKDIR/altnf.clskey.rxt"
-if "$ROOT_DIR/scripts/watchdog" -l "altnf clskey" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 --engine=vm -p rx -o "$WORKDIR/altnf.clskey.c" "$WORKDIR/altnf.clskey.rxt" >/dev/null 2>&1; then   # [K37]
-    ok "[ALTNF] clskey 1024 folds and compiles"
-else bad "[ALTNF] clskey 1024 no longer compiles — two code points share a class hash and the merge spends its bound on them (review r283 F3)"; fi
 altnf_rxt stair 200 > "$WORKDIR/altnf.stair200.rxt"
 "$ROOT_DIR/scripts/watchdog" -l "altnf stair 200" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" --engine=vm -p rx -o "$WORKDIR/altnf.stair200.c" "$WORKDIR/altnf.stair200.rxt" >/dev/null 2>&1   # [K37]
 left="$(sed -n 's/^#define RX_ALTCLS_FACTORED \([0-9]*\)$/\1/p' "$WORKDIR/altnf.stair200.c" 2>/dev/null)"

@@ -125,6 +125,13 @@ f="$(stamp "$WORKDIR/catgroup.c" ALTCLS_FACTORED)"
 [ "${f:-}" = "1" ] && ok "a shared group suffix '(?:ab)' stays one element: FACTORED 1" \
                     || bad "a shared group suffix '(?:ab)': expected FACTORED 1, got '${f:-<none>}'"
 
+# A group in front of what a prefix left is opened, and a joined branch keeps its elements' hashes: `c(?:cc)c` and
+# `ccac` then meet as `cc[ac]c`, MERGES 1. Either slip leaves them apart, MERGES 0 (S4900; review r287 F7d).
+gen joinhash 'c(?:cc)c|ccb|ccac|acaba|cb'
+m="$(stamp "$WORKDIR/joinhash.c" ALTCLS_MERGES)"
+[ "${m:-}" = "1" ] && ok "'c(?:cc)c|ccb|ccac|acaba|cb' stamps MERGES 1 (a group opened after its prefix, with its hashes)" \
+                    || bad "'c(?:cc)c|ccb|ccac|acaba|cb' ALTCLS_MERGES: expected 1, got '${m:-<none>}'"
+
 # ---------------------------------------------------------------------------
 # 2b. THE EMPTY-ALTERNATIVE BARRIER ([M4.7g], Frank's design question).
 # count3 above pins that a MULTI-CHAR branch blocks a merge across it. An

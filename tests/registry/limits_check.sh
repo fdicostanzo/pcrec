@@ -361,7 +361,9 @@ done <<< "$anchored"
 #   ANF_READS_PER_UNIT (src/opt/altnf.c) -- a PRICE, not a bound: how many
 #     branches a merge pass reads for one unit of PCREC_MAX_ALTNF_WORK, which
 #     is the row a pattern is measured against; derived at the constant. With
-#     it ANF_PASS_READS, a pass's own cost in the same coin
+#     it ANF_PASS_READS, a pass's own cost in the same coin, and
+#     ANF_COUNTS_PER_READ, how many branches a plain count steps over
+#     for the price of one such read
 #   (C_MEMCHR, C_BITMAP, C_VERIFY, C_ENTER, C_MISPRED, MATERIAL_NUM and
 #     MATERIAL_DEN, src/opt/prefix_k.c's cost model, left this list with that
 #     file at D172 S2 commit 6: the selection is the memfn kit's, its
@@ -615,7 +617,8 @@ PCREC_LC_MAX_BACK
 PCREC_LC_MAX_ALIGN_UNMEASURED
 LC_STACK
 ANF_READS_PER_UNIT
-ANF_PASS_READS"
+ANF_PASS_READS
+ANF_COUNTS_PER_READ"
 
 NONLIMIT_ALLOWLIST="PREMUL_DEAD
 REG_SEL_ANY

@@ -4,6 +4,9 @@
 # WHAT IT BREAKS. F3: keys that differ only in the high half share one chain, and each pass walks it from every branch.
 #
 # WHERE IT IS SEEN. tests/resource/run_resource_tests.sh section 1g (lowkey).
+#
+# IT IS RED BECAUSE ANOTHER CHARGE WORKS: the steps along a bucket's chain spend the bound (`anf_tick_reads(r, steps)`). UNDETECTED here means that charge is
+# lost (or the witness is too small for the price of a read); mend that, do not re-aim the row.
 SAB_ID="S4855-altnf-bucket-is-the-low-bits"
 SAB_FILE="src/opt/altnf.c"
 SAB_SUITES="resource"

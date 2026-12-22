@@ -3,7 +3,7 @@
 # POSITIONS.
 #
 # Rule M folds two branches equal at every position but `p`. The plant widens
-# the key in both places that spell it (`anf_key`, the hash, and `anf_key_eq`,
+# the key in both places that spell it (`anf_key`, the hash, and `anf_key_diff`,
 # the equality test) to drop position `p - 1` too, so `(?i)β`'s boxes `ce 92`, `ce b2`,
 # `cf 90` fold into `ce [92 b2 90]`: a superset at one position and a lost
 # member at the other. Answer witness (tests/utf8/altnf_lowering.rxt block
@@ -24,20 +24,20 @@ SAB_COUNT=1
 SAB_BEFORE='    return p < 0 ? b->sum : b->sum - anf_mix(b->ph[p], p);
 }
 
-/* Are mergeable branches `a` and `b` (one width) equal at every position but
- * `p` (`p` = -1: at every position)? */
-static bool anf_key_eq(const AnfBr *a, const AnfBr *b, int p)
+/* The first position other than `p` at which mergeable branches `a` and `b` of
+ * one width differ, or that width when there is none (`p` = -1: no position
+ * is left out). */
+static int anf_key_diff(const AnfBr *a, const AnfBr *b, int p)
 {
-    if (a->w != b->w) return false;
-    for (int i = 0; i < a->w; i++)
-        if (i != p && '
+    int i = 0;
+    while (i < a->w && (i == p || '
 SAB_AFTER='    return p < 0 ? b->sum : b->sum - anf_mix(b->ph[p], p) - (p > 0 ? anf_mix(b->ph[p - 1], p - 1) : 0);   /* SABOTAGE S1880: two positions left out of the key */
 }
 
-/* Are mergeable branches `a` and `b` (one width) equal at every position but
- * `p` (`p` = -1: at every position)? */
-static bool anf_key_eq(const AnfBr *a, const AnfBr *b, int p)
+/* The first position other than `p` at which mergeable branches `a` and `b` of
+ * one width differ, or that width when there is none (`p` = -1: no position
+ * is left out). */
+static int anf_key_diff(const AnfBr *a, const AnfBr *b, int p)
 {
-    if (a->w != b->w) return false;
-    for (int i = 0; i < a->w; i++)
-        if (i != p && i + 1 != p && '
+    int i = 0;
+    while (i < a->w && (i == p || i + 1 == p || '
