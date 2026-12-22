@@ -60,7 +60,7 @@ Peak resident memory and compile CPU, shipped limits, library compile.
 | call chain | 100 | 606 MB, 0.8 s | 35 MB, 0.05 s |
 | | 200 | 2,424 MB, 5.1 s | 4 MB, 0.01 s |
 | | 1,000 / 2,000 | over 4 GB, killed | 6 / 7 MB, 0.02 / 0.07 s |
-| | 4,000 / 8,000 / 16,000 | not run | 10 / 18 / 31 MB; 0.3 / 1.2 / 4.7 s |
+| | 4,000 / 8,000 / 16,000 | not run | 11 / 18 / 31 MB; 0.2 / 0.7 / 2.8 s |
 | call ring | 100 / 200 | 142 / 551 MB | 4 / 4 MB |
 | | 1,000 | over 4 GB, killed | 5 MB, 0.45 s |
 | alternatives, compile | 10,000 / 20,000 / 40,000 | 46 / 98 / 198 MB | 19 / 35 / 67 MB |
@@ -98,8 +98,8 @@ Clean tree through the same scripts: 0 fail.
 - `emit_sweep.py` against 0a1546290, at byte and at `-e utf8`: 0 movers in every C, IR, facts, composition and dump stream over 8,091 patterns; 0 patterns changed between accepted and refused. The run exits 1 on 5 movers in the message streams, all in `tests/known_fail/vlb2_chain_emit_size.rxt`: the same refusal, now "at least 1500192 bytes" where it gave the exact figure.
 - Differential around the size limits, base against fixed, 11 flag sets: 1,680 random patterns, 0 differ in acceptance or in one output byte. 69 differ in the refusal's text only. No "at least" figure was above the exact one. 1,460 of these ran on the first version of the early stop, 220 on the final one.
 - `make strict` clean. Green: `test-codegen`, `test-stackdepth`, `test-rxtsource`, `test-spec`, `test-plan-lint`, `test-doc-lint`.
-- `test-resource`: 1 red on the first run (the 512 KB witness above), green after its fix. `test-registry`: 2 reds, the two new constants not listed; I listed them and ran `limits_check.sh` alone (45 pass, 0 fail), not the whole section again.
-- Growth sweep, memory family: 166 pass, 0 fail. The spine family passed (224) before the last change to the early stop and was not run again.
+- `test-resource`: 1 red on the first run (the 512 KB witness above), green after its fix. `test-registry`: 2 reds, the two new constants not listed; listed with the reason, and the whole section is green after.
+- Growth sweep, memory and spine families on the final build: 166 and 224 pass, 0 fail.
 - valgrind on a rescued, a re-refused and an early-refused compile: no leak in the library.
 - Not run: ASan and UBSan suites, `make test` as a whole (cloud).
 
