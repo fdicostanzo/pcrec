@@ -293,15 +293,19 @@ set -u
 # The `linkage` unit is linkage_axis plus elision_control.
 UNITS="default vm noprefilter nocaptures linkage"
 list=0; [ "${1:-}" != --list-units ] || list=1
-if [ -n "${RECURSION_IDENTITY_SHARD:-}" ]; then
+partial=""   # set on a shard run: appended to both verdict lines
+[ -n "$UNITS" ] || { echo "FAIL: the gate has no unit: it would run nothing" >&2; exit 1; }
+if [ -n "${RECURSION_IDENTITY_SHARD+set}" ]; then   # set but empty is refused, not "all"
     k=${RECURSION_IDENTITY_SHARD%/*}; n=${RECURSION_IDENTITY_SHARD#*/}
     set -- $UNITS
+    total=$#
     case $k in ''|*[!0-9]*) k=0 ;; esac
     if [ "$n" != "$#" ] || [ "$k" -lt 1 ] || [ "$k" -gt "$#" ]; then
         echo "FAIL: RECURSION_IDENTITY_SHARD='$RECURSION_IDENTITY_SHARD' but this gate has $# units ($UNITS): want K/$# with K in 1..$#" >&2
         exit 1
     fi
     shift $((k - 1)); UNITS=$1; set --
+    partial=" (PARTIAL RUN: unit '$UNITS' only, 1 of $total -- not the whole gate)"
     [ "$list" = 1 ] || echo "recursion-identity: shard $RECURSION_IDENTITY_SHARD runs unit '$UNITS' only"
 fi
 if [ "$list" = 1 ]; then printf '%s\n' $UNITS; exit 0; fi
@@ -2479,6 +2483,6 @@ for unit in $UNITS; do
 done
 
 echo
-echo "checks passed: $pass"
-echo "checks failed: $fail"
+echo "checks passed: $pass$partial"
+echo "checks failed: $fail$partial"
 [ "$fail" -eq 0 ] || exit 1

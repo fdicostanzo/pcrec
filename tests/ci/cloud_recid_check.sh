@@ -30,6 +30,12 @@ if [ "${1:-}" = --selftest ]; then
     plant "a unit dropped from the list and the shard count" "arm 'vm' is not a unit" "$T/both.tsv" "$T/arm.sh"
     sed 's/shift \$((k - 1)); UNITS=\$1/UNITS=$1/' "$runner" > "$T/first.sh"
     plant "every shard runs the first unit" "are not the units" "$tsv" "$T/first.sh"
+    for v in "" 0/5 6/5 1/4 vm; do
+        if out=$(RECURSION_IDENTITY_SHARD=$v bash "$runner" --list-units 2>&1); then echo "FAIL: shard '$v' was accepted: $out"; fail=$((fail+1))
+        else echo "PASS: shard '$v' is refused"; pass=$((pass+1)); fi
+    done
+    sed 's/^UNITS="default .*/UNITS=""/' "$runner" > "$T/none.sh"
+    plant "a runner with no unit" "the gate has no unit" "$tsv" "$T/none.sh"
     echo "cloud_recid_check selftest: $pass passed, $fail failed"; [ "$fail" = 0 ]; exit
 fi
 
