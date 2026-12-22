@@ -55,7 +55,9 @@ $ git ls-remote origin 'refs/heads/cloud/main/*/k192fix2*'
 
 ## STATE AT HANDOFF
 
-OWED: the cloud verdicts above.
+OWED: none
+
+That line counts box-queue jobs only: the three cloud verdicts above are still to be read.
 
 - Last ruling applied: R-4.
 - For the landing: re-pin (A) and (B) in `tests/codegen/run_recursion_identity.sh` to the landing merge. They are self-pinned to 13a73e135, this lane's last source commit, so a green there says only that later commits moved nothing.
