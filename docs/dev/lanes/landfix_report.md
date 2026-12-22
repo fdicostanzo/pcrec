@@ -15,8 +15,8 @@ Both trees: make strict rc 0; test-cloud-population checks (tests/ci/cloud_popul
 
 ## STATE AT HANDOFF
 Rulings applied: none (file empty). Owed, queued at prio 295, each chain waits job on job:
-- cpset2 batch b20261222115719742589: build, registry, codegen, resource, mech (S4922 S4881 S4884).
-- posmass2 batch b20261222115720744362: build, registry, codegen, mech (S4917).
+- cpset2 (in order): landfix-b20261222115719742589.build, landfix-b20261222115719742589.registry, landfix-b20261222115719742589.codegen, landfix-b20261222115719742589.resource, landfix-b20261222115719742589.mech (rows S4922 S4881 S4884).
+- posmass2 (in order): landfix-b20261222115720744362.build, landfix-b20261222115720744362.registry, landfix-b20261222115720744362.codegen, landfix-b20261222115720744362.mech (row S4917).
 
 ---
 
