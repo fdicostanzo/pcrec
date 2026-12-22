@@ -2336,8 +2336,11 @@ static bool size_term_applies(const Ctx *cx, const pcrec_options *o)
  *   - `pcrec_callgraph_build` refuses only a DELIVERING call, which names an
  *     `.rxt` definition (`(?&=n)` naming a group is refused at parse);
  *   - `pcrec_select_engine` refuses only an engine override, a prefilter
- *     flag, or the `island` row, whose context set exceeds the encoding's
- *     one-byte range (impossible under `byte`);
+ *     flag, the `island` row, whose context set exceeds the encoding's
+ *     one-byte range (impossible under `byte`), or a program with an `&`
+ *     ([CHECKERS] U7b, `span_refuse`), which is why one takes the later stop.
+ *     THE EXCEPTION there is the live capture: captures are off on this
+ *     route, so `(a)&b` is judged as under `--no-captures` (cli.md §2.13);
  *   - the facts seal, possessify, revdet and mrl raise internal errors only;
  *   - `pcrec_postresolve` judges deferred lookbehinds, and there are none.
  * A pass added between parse and `pcrec_postresolve` that can refuse a
@@ -3251,10 +3254,11 @@ static int compile_attempts(const char *pattern, const pcrec_options *opt,
         /* [COMPOUND] THE TREE-HOOK LIST, in order: the composer, then the
          * derivation (compound.md §B.1). One position for both, for the
          * composer's reasons above: the group numbers are the parse's and
-         * the rewritten tree gets every pass after. */
+         * the rewritten tree gets every pass after. [CHECKERS] U7b: the `&`
+         * checks stand between them (src/opt/span.c's header says why). */
         {
             const PcrecComposeFn hooks[] = {
-                cx.compose, emit_in ? emit_in->derive : NULL,
+                cx.compose, pcrec_span_tree, emit_in ? emit_in->derive : NULL,
             };
             for (size_t h = 0; h < sizeof hooks / sizeof *hooks; h++)
                 if (hooks[h]) root = hooks[h](&cx, root);
@@ -3308,8 +3312,10 @@ static int compile_attempts(const char *pattern, const pcrec_options *opt,
         /* THE DESCRIBE STOP, EARLY (r146 COMPLEXITY-4, header): with no
          * deferred lookbehind, no pass from here to `pcrec_postresolve` can
          * refuse a pattern on the describe route, so the route stops before
-         * the call graph's quadratic arrays (K164) instead of after them. */
-        if (describe_ncap && !pcrec_lookaround_any_pending(root)) {
+         * the call graph's quadratic arrays (K164) instead of after them.
+         * [CHECKERS] U7b: engine selection refuses a program with an `&`
+         * (`span_refuse`), so one takes the later stop. */
+        if (describe_ncap && !cx.span && !pcrec_lookaround_any_pending(root)) {
             *describe_ncap = (int)cx.ncap;
             job_cleanup(&cx);
             pcrec_dfa_memo_free(&dmemo);
@@ -3386,6 +3392,13 @@ static int compile_attempts(const char *pattern, const pcrec_options *opt,
             pcrec_dfa_memo_free(&dmemo);
             return 0;
         }
+
+        /* [CHECKERS] U7b THE INVARIANT behind row 14: no program with an `&`
+         * reaches a machine build or an emitter. It counts the parse's own
+         * nodes, not `cx.span`, which is what the refusal reads. */
+        if (cx.nbools && !PCREC_BOOL_BUILT)
+            pcrec_ctx_fail(&cx, 0, "internal error: a program with '&' passed "
+                           "engine selection");
 
         /* [M5.0] THE ENCODING LOWERING, and its POSITION IS THE DESIGN rather
          * than a convenience (docs/design/utf8_design.md §2.1.2; the full

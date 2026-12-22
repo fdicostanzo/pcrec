@@ -981,12 +981,13 @@ static PcrecBuiltStatus built_status_probe(const RegRow *r, int enc)
      * stamped a node. */
     if (r->kind == RK_BARE) {
         Ast *root = pcrec_parse(&cx);
-        /* [CHECKERS] U7b: an off-plain row's syntax is ordinary text to a
-         * parser that has no producer for it, so "parsed, stamped nothing"
-         * is that row's UNBUILT answer. */
-        PcrecBuiltStatus st = pcrec_ast_stamped_by(root, r) ? PCREC_BUILT_YES
-                            : (r->flags & RF_OFF_PLAIN)     ? PCREC_BUILT_NO
-                                                            : PCREC_BUILT_DEFECT;
+        /* [CHECKERS] U7b: module `bool-ops` parses, and every program with
+         * its node is refused after the parse, which this probe does not
+         * reach. "Built" means it compiles. */
+        PcrecBuiltStatus st = !pcrec_ast_stamped_by(root, r) ? PCREC_BUILT_DEFECT
+                            : r->feature == FEAT_BOOL_OPS && !PCREC_BOOL_BUILT
+                                                             ? PCREC_BUILT_NO
+                                                             : PCREC_BUILT_YES;
         pcrec_arena_free(&cx.arena);
         return st;
     }

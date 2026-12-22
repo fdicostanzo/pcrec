@@ -11,6 +11,7 @@ editing here: read NOTES.md first (standing rules: soundness direction, no `defa
 - atomic.c — [M6.4.2] the free atomic discharge, the no-`default:` whole-tree predicates (`pcrec_has_*`, `pcrec_bref_mark`).
 - callgraph.c — [DD-14] the call graph: reachability, `minw`/`cwmax`, group table, splice eligibility; sole writer of `.body`.
 - callout.c — [INLINE-C] module `callouts` pass: site numbering, firing classes, position refusals.
+- span.c — [CHECKERS] U7b an `&` program's tree check (refusal rows 3 to 7, `Ctx.span`) and anchor resolver (row 8); a tree hook of the driver.
 - derive.c — [COMPOUND] B2 derivations: `pcrec_derive_split_q` and `pcrec_ast_crosses_attempts`.
 - dfamemo.c — [OPT-RETRY-REUSE] machine memo: `pcrec_build_min_dfa` per build-site row, memoized by content key.
 - lower_enc.c — [M5.0] encoding lowering: code-point classes to byte-sequence ASTs, one `LowerOps` row per encoding.

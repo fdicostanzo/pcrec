@@ -477,7 +477,7 @@ TEST_SECTIONS := test-corpus test-cli test-reject test-registry test-parse \
       test-tune-dial test-prechecks \
       test-prefilter-collapse test-rxtsource test-definitions \
       test-entry-shape-identity test-cpset-structure test-startbnd \
-      test-uprops test-core test-vars test-callouts test-code test-examples test-findings test-knowledge test-ucp \
+      test-uprops test-core test-vars test-callouts test-bool-ops test-code test-examples test-findings test-knowledge test-ucp \
       test-clskit test-encoding-checks test-utfcheck test-startset test-memfn-link \
       test-memfn-manifest test-memfn-g2 test-memfn-g2n test-memfn-stamps test-memfn-arms \
       test-memfn-deleg test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets \
@@ -1191,6 +1191,12 @@ test-vars: all
 test-callouts: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-callouts.ran"; fi
 	bash tests/callouts/run_callouts_tests.sh
+
+# [CHECKERS] U7b module `bool-ops` (`A & B`, `A & ~B`): off it touches nothing,
+# on every program with an `&` is refused, whole texts compared.
+test-bool-ops: all
+	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-bool-ops.ran"; fi
+	bash tests/bool_ops/run_bool_ops_tests.sh
 
 # [INLINE-C] stage 2 — module `code-c`, embedded C: the corpus (the grant and
 # the user source through tests/code/harness.manifest), its libpcre2 oracle
@@ -2483,7 +2489,7 @@ clean:
         test-prechecks \
         test-prefilter-collapse test-rxtsource test-definitions \
       test-entry-shape-identity test-cpset-structure \
-        test-encoding-checks test-startbnd test-utfcheck test-memfn-link test-core test-examples test-clskit \
+        test-encoding-checks test-startbnd test-utfcheck test-memfn-link test-core test-bool-ops test-examples test-clskit \
         test-memfn-manifest test-memfn-g2 test-memfn-g2-full test-memfn-g2n test-memfn-stamps test-memfn-guarded test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame test-memfn-d27frame-full test-memfn-rank test-memfn-finder \
         test-memfn-arms test-memfn-deleg \
         test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets test-memfn-rows \

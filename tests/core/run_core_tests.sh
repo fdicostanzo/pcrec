@@ -380,8 +380,8 @@ fi
 OUTDR="$WORKDIR/decline_refusal_check.out"
 "$TIMEOUT_BIN" 900 "$BINDR" | tee "$OUTDR"
 bindr_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BINDR's
-dr_rows="$(sed -n 's/^    \[DK_[A-Z0-9_]*\] *= *{ *"\([^"]*\)".*/\1/p' "$ROOT_DIR/src/ir/dfa.c" | sort -u)"
-dr_cases="$(sed -n 's/^PASS: decline_refusal: row=\([^ ]*\) .*/\1/p' "$OUTDR" | sort -u)"
+dr_rows="$(sed -n 's/^    \[DK_[A-Z0-9_]*\] *= *{ *"\([^"]*\)".*/\1/p' "$ROOT_DIR/src/ir/dfa.c" | LC_ALL=C sort -u)"
+dr_cases="$(sed -n 's/^PASS: decline_refusal: row=\([^ ]*\) .*/\1/p' "$OUTDR" | LC_ALL=C sort -u)"
 if [ "$bindr_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTDR")" -eq 11 ] && [ "$(grep -c . <<<"$dr_rows")" -ge 9 ] && [ "$dr_rows" = "$dr_cases" ]; then
     ok "decline_refusal_check: 11 texts, every one of the $(grep -c . <<<"$dr_rows") decline rows"
 else
