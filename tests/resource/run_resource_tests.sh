@@ -1392,7 +1392,7 @@ echo
 #          step memo may only be as large as so small a machine's own lists.
 #   links  The closures may read at most 3 cells of the open-loop chain per
 #          NFA state walked (K204): only the stack top is asked, so `nest`
-#          reads 1.3; searching the chain at each loop state reads 7.8 there
+#          reads 1.1; searching the chain at each loop state reads 8.3 there
 #          and more with every level of nesting.
 #   charge What the search machine is charged is PINNED at what it was before
 #          the memo (3a55181cf): the budgets count what is stored, so a cheaper

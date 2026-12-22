@@ -20,4 +20,4 @@ SAB_FILE2="src/ir/dfa.c"
 SAB_COUNT2=1
 SAB_BEFORE2='        if (t->off[id + 1] - t->off[id] == 2 && e[0] == a && e[1] == b) return i;'
 SAB_AFTER2='        if (t->off[id + 1] - t->off[id] == 2 && e[0] == a) return i;   /* SABOTAGE S3826 */'
-# [K204] (2026-12-22): the diagnostic is now `clo_open`'s "opened a loop outside the body of the loop on top"; the stack-top invariant quoted below is gone. Drilled by hand on lane loopctx: still refused.
+# [K204] (2026-12-22): the diagnostic is now `clo_walk`'s "arrived at a loop outside the body of the loop on top"; the stack-top invariant quoted above is gone. Drilled by hand on lane loopctx2: still refused.

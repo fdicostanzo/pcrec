@@ -16,4 +16,4 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    return lctx_cell(t, ctx, LCTX_PARENT);'
 SAB_AFTER='    return lctx_cell(t, ctx, LCTX_LOOP);   /* SABOTAGE S3815 */'
-# [K204] (2026-12-22): the diagnostic is now `clo_open`'s "opened a loop outside the body of the loop on top"; the stack-top invariant quoted below is gone. Drilled by hand on lane loopctx: still refused.
+# [K204] (2026-12-22): the diagnostic is now `clo_walk`'s "arrived at a loop outside the body of the loop on top"; the stack-top invariant quoted above is gone. Drilled by hand on lane loopctx2: still refused.

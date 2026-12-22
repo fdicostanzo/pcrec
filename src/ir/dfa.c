@@ -886,9 +886,9 @@ static void marks_next(Marks *mk)
  *    redirect pops to the loop's parent. While loop nesting is proper the
  *    only open loop a walk can arrive at is the last one opened, so the
  *    question is one read of the top (`lctx_top`, which proves it), never a
- *    search (K204). `clo_open`'s DFA_INVARIANT is the standing check on the
- *    nesting, the only thing that would notice a future construct breaking
- *    it (note §2a, R23 S13).
+ *    search (K204). The DFA_INVARIANT at `clo_walk`'s loop arrival is the
+ *    standing check on the nesting, the only thing that would notice a
+ *    future construct breaking it (note §2a, R23 S13).
  *  - the chain is IMMUTABLE, so a walk carries its whole open-loop stack in
  *    one int, and so does a deferred branch. The design's hardest prototype
  *    bug (R23 S3: a redirect crossing a frame boundary rewrote an ANCESTOR
@@ -1172,8 +1172,25 @@ static inline int lctx_parent(IdTab *t, int ctx)
  * deferred branch, which resumes one edge with the context that edge's
  * source held. An open loop below the top is in no body above its own, so
  * it cannot be arrived at without first arriving at the heads above it,
- * each of which pops itself. The assertion in `clo_open` checks the premise
- * at every open. */
+ * each of which pops itself.
+ *
+ * THE CHECK of that premise is an ORDER: a head inside another loop's body
+ * has the larger state index, so a loop arrived at is the top or lies above
+ * it, and `clo_walk` asserts that at every arrival. The order holds for each
+ * pass that numbers NFA states, and there are two:
+ *  - the builder (`pcrec_build_nfa`; `frag_star` makes a head before its
+ *    body). The unanchored wrap only appends states, none of them a loop.
+ *  - `pcrec_nfa_mark_distances`, which renumbers EVERY state as a (state,
+ *    distance) pair, in the order a worklist reaches them from the start. A
+ *    body is entered only through its head, so the head's pair is numbered
+ *    before any pair of its body with the same distance; and a body's pairs
+ *    do have its head's distance, because only a tail byte changes it and no
+ *    tail lies inside a repeat (`em_tails`, src/facts/endwin.c). With a tail
+ *    in there, the inner head could be numbered at the new distance before
+ *    the outer one. (Such a machine is declined today, before any closure:
+ *    each turn of the loop can add a tail byte, so its distance passes `maxd`.)
+ * A new pass that numbers NFA states has to keep the order, and joins this
+ * list. */
 static inline int lctx_top(IdTab *t, int ctx)
 {
     return ctx > 0 ? lctx_cell(t, ctx, LCTX_LOOP) : -1;
@@ -2399,32 +2416,6 @@ static inline int ctx_bit(uint32_t vec, int k)
     return k >= 0 ? (int)((vec >> k) & 1u) : 0;
 }
 
-/* Open loop `s` on top of `ctx`.
- *
- * §3 SETUP (ii), the termination argument's load-bearing premise: THE SET OF
- * CONTEXTS IS FINITE, because a context is an open-loop stack with no
- * repeats and there are finitely many loop states. A re-arrival at an open
- * loop REDIRECTS instead of pushing (clo_walk's first block), and only the
- * stack top can be re-arrived at (`lctx_top`).
- *
- * THE INVARIANT checks that premise in one read: a loop opened inside
- * another's body has the larger state index (its head is made after the
- * enclosing head, `frag_star`), so the stack is strictly increasing from
- * the bottom up. That excludes a repeat, and a walk that reached an open
- * loop below the top would open it here and fail.
- *
- * Always inlined (r154 CHECKER-FREE-COST): an out-of-line call takes the
- * walk's `Clo` address and keeps the whole record in memory, measured as
- * ~30 extra stores per closure. */
-static inline __attribute__((always_inline))
-int clo_open(Clo *cl, int ctx, int s)
-{
-    DFA_INVARIANT(cl->cx, lctx_top(cl->ctxs, ctx) < s,
-                  "DFA closure opened a loop outside the body of the loop on "
-                  "top of its open-loop stack (loop nesting is not proper)");
-    return lctx_intern(cl->ctxs, ctx, s);
-}
-
 /* [CHECKERS] U2b emits thread (s, pid) into a product closure's output
  * once per closure (dedup on (NFA state, payload), §3.2 item 1's site
  * (ii)), growing the buffer with its growth charged first. */
@@ -2580,12 +2571,28 @@ void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod)
              * The pop is what bounds the walk (note §3): a redirect pops the
              * loop, which is the stack top (`lctx_top`), so the open-loop
              * depth strictly decreases at every redirect, and an infinite
-             * walk would have to be an infinite suffix of redirects. */
-            if (st->loop && ctx != 0 && cl->lcyc[s] &&
-                lctx_top(cl->ctxs, ctx) == s) {
-                ctx = lctx_parent(cl->ctxs, ctx);
-                s = st->exit_is_t2 ? st->t2 : st->t1;
-                continue;
+             * walk would have to be an infinite suffix of redirects.
+             *
+             * THE INVARIANT is the same argument's other premise (§3 SETUP
+             * (ii)): THE SET OF CONTEXTS IS FINITE, because a context is a
+             * stack with no repeats. Every loop opened below was arrived at
+             * here with the context it is opened on, so `top < s` keeps each
+             * stack strictly increasing. It is asked at the ARRIVAL, not at
+             * the open: a lazy loop walks its exit first, and with pruning
+             * an exit that accepts ends the walk before the loop is ever
+             * opened, so a check there would let a broken order through.
+             * (On the empty stack `top` would be -1: nothing to ask.) */
+            if (st->loop && ctx != 0 && cl->lcyc[s]) {
+                const int top = lctx_top(cl->ctxs, ctx);
+                if (top == s) {
+                    ctx = lctx_parent(cl->ctxs, ctx);
+                    s = st->exit_is_t2 ? st->t2 : st->t1;
+                    continue;
+                }
+                DFA_INVARIANT(cl->cx, top < s,
+                              "DFA closure arrived at a loop outside the body "
+                              "of the loop on top of its open-loop stack "
+                              "(loop nesting is not proper)");
             }
 
             /* The memo. An empty open-loop stack makes (state, 0) and `state`
@@ -2653,7 +2660,7 @@ void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod)
                      * no epsilon path re-enters opens nothing: it can never
                      * redirect (see eps_edge). */
                     cont_push(cl->ks, st->t2, ctx, -1, pid);
-                    if (cl->lcyc[s]) ctx = clo_open(cl, ctx, s);
+                    if (cl->lcyc[s]) ctx = lctx_intern(cl->ctxs, ctx, s);
                     s = st->t1;
                     continue;
                 }
@@ -2754,7 +2761,7 @@ void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod)
         s = k.s;
         ctx = k.ctx;
         if (prod) pid = k.pid;
-        if (k.push >= 0) ctx = clo_open(cl, ctx, k.push);
+        if (k.push >= 0) ctx = lctx_intern(cl->ctxs, ctx, k.push);
     }
 }
 

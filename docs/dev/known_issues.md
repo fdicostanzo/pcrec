@@ -88,15 +88,35 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 192 MiB cap; sabotage S4793. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197.
 
-## K204 — OPEN, fix built on lane/loopctx, gate owed (found by review r289, F6, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: a DFA build scans every open loop at each loop state
+## K204 — OPEN for what is left; the open-loop search is FIXED (lane/loopctx + loopctx2, review r295) (found by review r289, F6, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: a DFA build scans every open loop at each loop state
 
 REPRO: a 2,801-character pattern of nested nullable loops: 44 to 52 s of compile inside both element budgets on lane/subsetwide, more on main 3a55181cf (the generator is in docs/dev/reviews/2026-12-22-r289-subsetwide-code/complexity.md, COMPLEXITY-1).
 
-MECHANISM: `lctx_find` (src/ir/dfa.c) walks the whole chain of open loops for each loop state of a closure, and no budget counts that walk.
+MECHANISM (as filed): `lctx_find` (src/ir/dfa.c) walked the whole chain of open loops for each loop state of a closure, and no budget counted that walk.
 
 CLASS: K198's and K200's (work a limit does not see). FIX SHAPE: the invariant written beside the call says a hit is always the top of the chain, so asking only the top is enough; tried in the review: 134.8 to 43.4 G instructions, the same bytes over the corpus in two encodings. After lane/subsetwide lands (same file).
 
-**Fix (lane loopctx, src/ir/dfa.c `lctx_top`):** the redirect reads the stack top, one cell; the search (`lctx_find`) is gone. The proof that no other open loop can be arrived at is `lctx_top`'s comment; `clo_open` checks its premise (the stack's state indices increase) in one read. Instructions of one `--engine=dfa` compile, 50 loops inside D nested ones, D = 50 / 100 / 200: 0.70 / 2.77 / 14.73 G before, 0.44 / 1.54 / 8.33 G after; the filed witness (200 inside 200) 110.7 to 43.7 G; the same bytes on all four. What is left is per (state, context) pair walked, which grows with the depth: `memo_add` 44%, `make_state_plain` 34% (half of it the cache misses of the one top read), `lctx_intern` 20%. Check: tests/resource Section 1g (`links` in `PCREC_DFA_BUILD_TRACE`); sabotages S4930, S4931.
+**FIXED: the search (lanes loopctx and loopctx2).** `clo_walk` reads the top of the open loops once when it arrives at a loop: equal is the redirect, and otherwise the arrival's `DFA_INVARIANT` asserts that the top is the smaller state index. The search (`lctx_find`) is gone. Why no other open loop can be arrived at, and which passes number the states so that the order holds, is `lctx_top`'s comment. Instructions of one `--engine=dfa` compile, the same bytes before and after:
+
+| 50 loops inside D nested ones, or as named | before | after |
+|---|---:|---:|
+| D = 50 | 0.70 G | 0.43 G |
+| D = 100 | 2.77 G | 1.53 G |
+| D = 200 | 14.73 G | 8.30 G |
+| 200 loops inside 200 | 110.7 G | 43.4 G |
+
+Check: tests/resource Section 1g (`links` in `PCREC_DFA_BUILD_TRACE`: 595,317 cells read for 519,301 states walked at D = 25; 4,317,566 with the search put back); sabotages S262, S4930, S4931.
+
+**LEFT, the reason this entry is OPEN: the walk itself is still superlinear.** D loops inside D nested ones (review r295, L3, measured on the first fix; the second moves these by less than 1%):
+
+| D | characters | instructions | (state, open loops) steps of the search machine |
+|---:|---:|---:|---:|
+| 25 | 301 | 0.088 G | 0.18 M |
+| 50 | 601 | 0.438 G (x5.0) | 1.94 M (x10.8) |
+| 100 | 1,201 | 3.93 G (x9.0) | 23.7 M (x12.3) |
+| 200 | 2,401 | 43.7 G (x11.1) | 323 M (x13.6) |
+
+240 inside 240 (2,881 characters) takes 84.2 G, 20.7 s of CPU (223 G and 71.8 s before the fix). A thread can start at any depth, so there are about D*D/2 stacks of open loops, and the memo walks a state once per stack. No limit sees it: the search machines above are charged 675 to 40,400 elements. This is K200's class (work the budgets do not count). FIX SHAPE: open.
 
 ## K203 — OPEN (found by review r287, F5, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: comparing two large equal classes while merging alternatives is not charged to any limit
 
@@ -1873,10 +1893,16 @@ it runs outside a compile with no `Ctx`/`pcrec_error` to report through).
 This lane left that sentence untouched per its brief; a follow-up
 edit to correct "two" to "one" there is owed.
 
+**Since K204 (2026-12-22)** the first two sites are one: `clo_open` and
+`lctx_find` are gone, and `clo_walk` asserts at each arrival at a loop
+that the top of the open loops has the smaller state index. `closure()`'s
+lockstep check is unchanged; later work added other `DFA_INVARIANT`
+sites, which a grep lists.
+
 **Regression guard**: `tests/mech/sabotages/S262_dfa_invariant_loop_open_
-inverted.sh` inverts `clo_open`'s condition (`lctx_find(...) < 0` to
-`>= 0`), which fires the invariant on the first loop essentially any
-DFA build opens rather than only on a real open-loop-context conflict —
+inverted.sh` inverts that arrival check (`top < s` to `top >= s`), which
+fires the invariant on the first loop a DFA build arrives at inside an
+open one rather than only on a real open-loop-context conflict —
 `tests/harness/run.sh` over the full corpus is the detector (a large,
 ordinary, non-crashing wave of compile failures where the pre-fix
 `abort()` shape would instead have killed the harness process on the
