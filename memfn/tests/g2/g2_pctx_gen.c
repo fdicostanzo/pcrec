@@ -401,7 +401,7 @@ static int class_eq(const mf_class *a, const mf_class *b)
     if (a->v != b->v || a->exists != b->exists || a->libc_free != b->libc_free ||
         memcmp(a->proven0, b->proven0, 32) || a->includes != b->includes || a->npres != b->npres ||
         memcmp(a->proven_prev, b->proven_prev, 32) || memcmp(&a->run, &b->run, sizeof a->run) ||
-        a->proof_n != b->proof_n)
+        a->proof_n != b->proof_n || a->pres_lone != b->pres_lone)
         return 0;
     for (unsigned i = 0; i < a->npres; i++)
         if (memcmp(&a->pres[i], &b->pres[i], sizeof a->pres[i]) || a->pres_row[i] != b->pres_row[i] ||

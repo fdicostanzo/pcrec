@@ -1254,7 +1254,7 @@ extern const char mf_miss_n[];
  * the OFF (SIMD-off) variant, which every layer inherits (§1.5 rule 1): a
  * SIMD rendering is the SIMD-off one plus guarded text, so it proves the
  * same. */
-#define MF_CLASS_V 11  /* 2 (MF_SITE_ABI 13): proven_prev, appended LAST.
+#define MF_CLASS_V 12  /* 2 (MF_SITE_ABI 13): proven_prev, appended LAST.
                           3 (MF_SITE_ABI 16, B3a): npres uint16_t over
                           MF_MAX_PRES 257. 4 (inside MF_SITE_ABI 17, B3b,
                           unreleased; b3brev U5): pres_row and pres_led,
@@ -1289,7 +1289,11 @@ extern const char mf_miss_n[];
                           proof_n/proof, the per-offset proof as a COUNTED
                           list in the caller's (an ask) or the art's (a
                           define) storage, appended LAST; mf_run_reply's
-                          four fields widen to uint16_t */
+                          four fields widen to uint16_t. 12 (no MF_SITE_ABI
+                          move: nothing in the request changed; R-58):
+                          pres_lone, appended LAST; the row PL joins the
+                          PRES slot between P0 and P2, so pres_row/pres_led's
+                          indices move for P2, PD, P3, P4 and P9 */
 /* Presence spans one site states (npspan) and one class answers (npres). A
  * SHAPE BOUND, not a tuning constant, DERIVED at B3a (PR-5's unpicked
  * spans): a necessary set has at most 256 members, each its own span, and a
@@ -1300,16 +1304,19 @@ extern const char mf_miss_n[];
  * is pspans[i]'s link, decided by the routed PRES rows (finder.c fd_pres):
  *   verify     1: the span is TESTED over [start + omin, n)
  *   proven_by  1: the start search's proof stands for the site's leading
- *              check (P2: every span of the site, or none)
- *   member     on a SET member span: 0, or (P3) 1 + the index in pspans of
- *              the set's chosen member, the same on every member span (a
- *              member is tested iff it is chosen and no run is TESTED, or
- *              it leads, P4); on the RUN span: 0 and UNREAD (MF_CLASS_V 9:
- *              the run's extent is mf_class.run's)
+ *              check (P2: every span of the site, or none, or, MF_CLASS_V
+ *              12, every span but the one PL tests)
+ *   member     on a SET member span: 0, or (P3, PL) 1 + the index in pspans
+ *              of the set's chosen member, the same on every member span P3
+ *              or PL decides (a member is tested iff it is chosen and no run
+ *              is TESTED, or it leads, P4, or it is chosen and nothing else
+ *              proves its byte, PL); on the RUN span: 0 and UNREAD
+ *              (MF_CLASS_V 9: the run's extent is mf_class.run's)
  *   order      the chain-order key over the TESTED spans, lower first: 0 the
- *              head (P4's lead in front of a run; the chosen member where no
- *              run is TESTED), 1 the run, 2 the rest (ascending byte among
- *              themselves); 0 on an untested span, read by no one
+ *              head (PL's byte or P4's lead in front of a tested run; the
+ *              chosen member where no run is TESTED), 1 the run, 2 the rest
+ *              (ascending byte among themselves); 0 on an untested span, read
+ *              by no one
  * A member a WHOLE run test already proves (one of its exact positions) is
  * not tested again. THE RUN SPAN's link (MF_CLASS_V 10, part_d.md §2.4): a
  * stated run is TESTED (verify 1) only where the kit can render its test;
@@ -1444,6 +1451,13 @@ typedef struct {
        before the statement's following offset" */
     uint32_t       proof_n;
     const uint8_t (*proof)[32];
+    /* (MF_CLASS_V 12, R-58) 1 iff the row PL decided the set's pick AND P2,
+       asked with its own deny in force, would have dropped it: the pick is
+       tested ALONE, in front of a start search whose proof stands for every
+       other span. A host that hands the pre-check's hit to the search as its
+       start reads this: here that search finds the same landmark itself. 0 on
+       every other site, a one-member pre-check P2 would have kept included */
+    uint8_t        pres_lone;
 } mf_class;
 
 /* ---- the result and the per-artifact state (§14.0, §14.8) ---------------- */

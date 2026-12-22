@@ -112,6 +112,9 @@ enum {
                                    is at least HORS_MIN (plan_cost.def)       */
     SF_RUN_NOSCAN   = 1u << 18, /* the RUN span, where the run has no position
                                    the kit finds (part_d.md §2.4 item 2)      */
+    SF_LONE_BYTE    = 1u << 19, /* the set's pick, and nothing else proves its
+                                   byte: not the start search, not the run
+                                   where it is compared (slot PRES, row PL)   */
 };
 
 /* ONE comparator (§1.2 [rev3 D2]): lhs OP key, every threshold a set key. */
@@ -236,6 +239,7 @@ FD_CT(ct_pair, "PAIR", use_kind,  KD_STOP,           NEED_ALL,        MF_ANY,   
 FD_CT_T(ct_r7w, "R7w", use_kind,  KD_STOP,           NEED_ALL,        MF_ANY,      LY_OFF, CM(REF),
         MF_ANY)
 FD_CT(ct_p0,  "P0",  use_none,    KD_ALL,            CM(N_REQUIRED),  MF_ANY,      LY_ALL)
+FD_CT(ct_pl,  "PL",  use_none,    KD_ALL,            CM(N_OPTIONAL),  MF_ANY,      LY_ALL)
 FD_CT(ct_p2,  "P2",  use_none,    KD_ALL,            CM(N_OPTIONAL),  MF_ANY,      LY_ALL)
 FD_CT(ct_pd,  "PD",  use_none,    KD_ALL,            CM(N_OPTIONAL),  MF_ANY,      LY_ALL)
 FD_CT(ct_p3,  "P3",  use_none,    KD_ALL,            CM(N_OPTIONAL),  MF_ANY,      LY_ALL)
@@ -245,7 +249,7 @@ FD_CT(ct_p9,  "P9",  use_none,    KD_ALL,            NEED_ALL,        MF_ANY,   
 /* ---- THE TABLE (r17b_prime.md rev 3 §1.3, §1.4) ---------------------------
  *
  * Slot FIND in first-match order (§1.3's #4-#17; F0/F1/F2, #1-#3, at B5),
- * then slot PRES (§1.4's P0, P2, P3, P4, P9; P1 at B5). LOCKDOWN (B4'): every
+ * then slot PRES (§1.4's P0, P2, P3, P4, P9; P1 at B5; PL, R-58; PD, R-38). LOCKDOWN (B4'): every
  * row decides, so the per-row `routed` bit is gone (since D172 S3, when RPT
  * and its preview step retired, with no exception). An edit to a row is logged in
  * memfn/docs/finder_history.md in the commit that makes it (§1.8). */
@@ -319,6 +323,21 @@ static const fd_row fd_rows[] = {
       "a REQUIRED span: every member and the whole run verified before the first element "
       "(K65, K66; G-1, G-2); undeniable (D158)",
       "none: derived from the answer contract", &ct_p0 },
+    /* PL (R-58; docs/design/memfn/look_locate.md "KEEP"): THE LONE BYTE. The
+       set's pick is tested unless something already proves its byte: the
+       start search runs on it, or the run holds it at a position that is
+       compared. Rates choose the pick; they do not decide whether it is
+       tested. P2 and P3 drop it by a comparison of rates or because a run is
+       tested, and a text without the byte is then searched to its end, from
+       every start on an attempt scan. Before P2, and asked per span, so where
+       the start search proves the run the run keeps P2 and is not searched
+       twice. A caller-facing deny: the extra memchr can be slower */
+    { "PL", FD_PRES, KN_P | KN_E, SF_LONE_BYTE, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
+      FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, "lone-byte", FB_UNMEASURED_DEFAULT, "R-58",
+      "the set's pick, its byte proven by nothing else (the start search's byte, the run's "
+      "compared positions): tested",
+      "measured cells where the extra memchr loses more than the owner accepted (D220)",
+      &ct_pl },
     { "P2", FD_PRES, KN_P | KN_E, SF_PROVEN, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
       FF_UNSTATED, FF_UNSTATED, { 0, 1, 0, 0 }, "fd-pres-g1", FB_UNMEASURED_DEFAULT, "B3b",
       "G1, ported: span 0's proof covers the span (identity, run_verified, or the density "
@@ -787,6 +806,24 @@ static const struct { const char *row; kit_run_stretch st; fd_noscan no_scan; } 
     { "P9", KIT_RUN_WHOLE,  FD_NOSCAN_REFUSE }, /* the total default: the whole run */
 };
 
+/* The index of the row named `id`, or FD_NROWS (every asker's bound). */
+static size_t fd_index(const char *id)
+{
+    size_t i = 0;
+    while (i < FD_NROWS && strcmp(fd_rows[i].id, id)) i++;
+    return i;
+}
+
+/* The bytes a compare of the run's positions [lo, lo + len) proves present:
+ * its one-member positions' bytes, into `out`. */
+static void fd_run_bytes(const mf_wspan *rs, unsigned lo, unsigned len, uint8_t out[32])
+{
+    memset(out, 0, 32);
+    for (unsigned j = lo; j < lo + len; j++)
+        if (kit_pos_count(rs->set[j]) == 1)
+            for (unsigned x = 0; x < 32; x++) out[x] |= rs->set[j][x];
+}
+
 /* 0 and *st, *ns set, or -1: `row` names no listed mode */
 static int fd_run_mode(const char *row, kit_run_stretch *st, fd_noscan *ns)
 {
@@ -818,9 +855,7 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
         rv = kit_pres_run_span(s, run);
         rs = &rv;
     }
-    size_t p4 = FD_NROWS;
-    for (size_t i = 0; i < FD_NROWS; i++)
-        if (!strcmp(fd_rows[i].id, "P4")) p4 = i;
+    size_t p2 = fd_index("P2"), p4 = fd_index("P4");
     const fd_row *rows[MF_MAX_PRES];
     int led[MF_MAX_PRES];
     /* `member` is 1 + an index (uint8_t): a set pick past 254 has no
@@ -831,8 +866,15 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
     }
     /* THE RUN SPAN FIRST (part_d.md §2.4 item 4): each span's row is its
        own, but P3's member rule reads whether the run is TESTED (`trun`),
-       so the run's link is known before any member's */
-    int trun = 0;
+       so the run's link is known before any member's; and row PL and the
+       coverage rule below read `held`, the bytes the run proves where it is
+       compared: the whole run where the start search proves it, the reply's
+       VERIFIED EXTENT where it is tested (a run longer than the extent is
+       compared nowhere else), nothing where it is declined */
+    int trun = 0, lone = -1;
+    uint8_t held[32];
+    memset(held, 0, sizeof held);
+    cls->pres_lone = 0;
     for (unsigned o = 0; o < s->npspan; o++) {
         unsigned i = run < 0 ? o : o == 0 ? (unsigned)run : o - 1 + (o - 1 >= (unsigned)run);
         const mf_pred *sp = &s->pspans[i];
@@ -854,6 +896,12 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
         if (member) {
             q.members = kit_pos_count(kit_pres_member_term(sp)->set);
             if (pk.set_leads == 1 && (int)i == pk.set_pick) q.facts |= SF_SET_RARER;
+            if ((int)i == pk.set_pick) {
+                int b = q.members == 1 ? kit_pos_first(kit_pres_member_term(sp)->set) : -1;
+                int scanned = s->pres_proof.stated && b >= 0 && s->pres_proof.byte == b;
+                if (!scanned && !(b >= 0 && kit_pos_in(held, (unsigned)b)))
+                    q.facts |= SF_LONE_BYTE;
+            }
         } else if (noscan) {
             q.facts |= SF_RUN_NOSCAN;
         }
@@ -871,6 +919,12 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
         if (!strcmp(t->id, "P3") && member) {
             k.member = (uint8_t)(pk.set_pick + 1);
             k.verify = !trun && (int)i == pk.set_pick;
+        }
+        if (!strcmp(t->id, "PL")) { /* the pick's own span; would P2 have dropped it? */
+            k.member = (uint8_t)(pk.set_pick + 1);
+            lone = (int)i;
+            cls->pres_lone = p2 < FD_NROWS &&
+                             kit_ask(&fd_table, p2, &in, MF_PH_DEFINE, 0, &q, &tc, NULL);
         }
         if (!member) k.member = 0;  /* the run span's `member` is 0 and UNREAD (memfn.h
                                        mf_link; F13): its stretch is `cls->run`'s */
@@ -892,10 +946,14 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
                 cls->run = (kit_run_reply){ 0, 0, 0, rs->len };
             }
             trun = 1;
+            fd_run_bytes(rs, cls->run.ver_lo, cls->run.ver_len, held);
+        } else if (!member && k.proven_by) {
+            fd_run_bytes(rs, 0, rs->len, held);
         }
-        /* P4, the order row, asked on its own (deny, gate, predicate) */
+        /* P4, the order row, asked on its own (deny, gate, predicate); a pick
+           PL decided leads a tested run without it */
         led[i] = 0;
-        if (member && !k.proven_by && p4 < FD_NROWS &&
+        if (member && !k.proven_by && (int)i != lone && p4 < FD_NROWS &&
             kit_ask(&fd_table, p4, &in, MF_PH_DEFINE, 0, &q, &tc, NULL)) {
             k.verify = 1;
             led[i] = 1;
@@ -913,19 +971,11 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
        the head, as on a run-less site: part_d.md §2.4 item 4 [r1pd F2]) */
     int head = -1;
     for (unsigned i = 0; i < s->npspan; i++)
-        if (led[i] && trun) head = (int)i;
+        if ((led[i] || (int)i == lone) && trun) head = (int)i;
     if (head < 0 && !trun && pk.set_pick >= 0 && cls->pres[pk.set_pick].verify)
         head = pk.set_pick;
     /* the coverage rule reads the reply's VERIFIED EXTENT, its exact
-       (one-member) positions */
-    uint8_t covered[32];
-    memset(covered, 0, sizeof covered);
-    if (run >= 0 && cls->pres[run].verify)
-        for (unsigned j = cls->run.ver_lo; j < (unsigned)cls->run.ver_lo + cls->run.ver_len; j++) {
-            unsigned m = kit_pos_count(rs->set[j]);
-            if (m == 1)
-                for (unsigned x = 0; x < 32; x++) covered[x] |= rs->set[j][x];
-        }
+       (one-member) positions: `held` where the run is tested */
     for (unsigned i = 0; i < s->npspan; i++) {
         mf_link *k = &cls->pres[i];
         k->order = FD_ORDER_HEAD;
@@ -933,7 +983,7 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
         if ((int)i == run) { k->order = FD_ORDER_RUN; continue; }
         if ((int)i == head) continue;
         int b = kit_pos_first(kit_pres_member_term(&s->pspans[i])->set);
-        if (b >= 0 && kit_pos_in(covered, (unsigned)b)) { k->verify = 0; continue; }
+        if (trun && b >= 0 && kit_pos_in(held, (unsigned)b)) { k->verify = 0; continue; }
         k->order = FD_ORDER_REST;
     }
 #ifdef MF_TRACE

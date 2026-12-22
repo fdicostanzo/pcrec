@@ -83,6 +83,16 @@ MF_OPT("fd-pres-g1", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
 MF_OPT("fd-pres-pick", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
        "the finder table's PRES row P3 (the pick, ported): one necessary-set member, or the "
        "run's window, verified; denied, every member and the whole run are verified")
+/* R-58 (docs/design/memfn/look_locate.md "KEEP"; D220 item 3, the owner's
+ * exception to the no-loser rule; D212 addendum 3's place for a CALLER-FACING
+ * deny, D195's caller-effect rule: one more memchr a search can be slower):
+ * the PRES row PL, between P0 and P2. Denied, the row is not asked and the
+ * links are P2's, P3's and P4's as before it. */
+MF_OPT("lone-byte", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
+       "the finder table's PRES row PL (the lone byte): the rarest byte every match needs is "
+       "looked for before the search, unless the search itself runs on that byte or compares it "
+       "in the run; denied, that check is left out where a comparison of byte rates calls it "
+       "redundant or a run is tested")
 MF_OPT("pres-set-lead", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
        "the finder table's PRES row P4 (set-leads, ported; deny with --memfn=no-pres-set-lead): "
        "a set member strictly rarer than the run's scan member is tested first; denied, "
