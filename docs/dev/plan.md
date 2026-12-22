@@ -3102,8 +3102,15 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-12-07 Frank ("La trim row: go")
   status (2026-12-07): not started. `a{1,32}(?=a+)` stays on the VM under the product lever (RX_ENGINE_WHY "(\?=...) at pattern offset 7": the unbounded body refuses), while `a{1,32}(?=a)`, the same language, folds to a DFA and answers as python re on the original (a: none; aa: 0,1; aaaa: 0,3; 40 a: 0,32; baaab: 1,3).
   next: PARKED (owner 2026-12-07: "save all this lookaround optimization information and then park these items"); trigger: a measured need, or the owner's word
-  refs: [CHECKERS] U3; [LB-START]
+  refs: [CHECKERS] U3; [LB-START]; [LAZY-TAIL-TRIM] (the same rule for atomic groups: build as one)
   The fact, for the design step to test (counterexamples first): a lookahead asks only whether its body can match HERE, so at the END of a lookahead body a quantifier `X{n,m}` may be cut to `X{n}` (`X+` -> `X`, `X*` -> nothing), positive and negative alike; conditions to check: no capture inside the lookahead (a capture set inside a positive lookahead is observable), no backreference to it, and the cut piece is the body's last element. A rewrite row in the existing simplification table, not a new mechanism.
+- [LAZY-TAIL-TRIM] STATE:not-started — a lazy repeat that ends an atomic group is cut to its minimum count
+  filed: 2026-12-22 owner, unscheduled: "Atomic lazy: yes but add as unscheduled item and do an investigation then on all potential applicable patterns"
+  status (2026-12-22): not started. `(?>a*?)b` gets the VM and a pre-scan today, `b` a plain DFA. RUN on libpcre2, all texts of a, b, c up to 8 bytes (19,681 questions each, 0 differ): `(?>a*?)b` = `b`; `(?>a+?)b` = `ab`; `(?>a{2,5}?)b` = `aab`; `(?>(?:ab|a)*?)b` = `b`
+  next: the owner's word; the FIRST step is then the investigation below, before any build
+  refs: K195 (its witness; this cures the witness, not the class); [LA-TRIM] (the same cut at the end of a lookahead, greedy too); [ENG-CUT]
+  THE INVESTIGATION (owner): every pattern the rule could apply to, in the test corpus and the bench patterns. Count the direct shape (a rough search finds 9 lines of the test corpus, all written to test atomic groups), and the shapes that reach it: possessive spellings, a lazy repeat last in a branch or a nested group, a group whose body has captures, the end of a lookahead or lookbehind. Per shape: is the cut exact (PCRE2), and what does it buy?
+  One rule with [LA-TRIM]: nothing after the repeat can ask it for more, so it runs its minimum. In an atomic group that holds for a LAZY repeat only (a greedy one takes its maximum); in a lookahead for both. A row in the existing simplification table, not a new mechanism.
 - [LB-START] STATE:not-started — a fixed-text lookbehind finds the match start without a reverse machine
   filed: 2026-12-07 Frank ("File it. But reverse pass: scan back for the \"a\"?")
   status (2026-12-07): STUDIED (lbstudy, docs/dev/lookaround_census/lbstudy/report.md): four fact-level classes FA/LIT, STOP, ENDDROP (0 wrong vs libpcre2, each clause shown necessary), SPLIT (thin), FLOAT (none); none built.
