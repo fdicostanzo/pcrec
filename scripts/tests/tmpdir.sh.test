@@ -3,13 +3,14 @@
 # (a caller's TMPDIR=/tmp must not win), and the prune: an old idle entry goes;
 # a recent entry, an old entry holding a recent file, an old entry some process
 # has as cwd, and an old entry a process holds open all stay; nothing outside the
-# root is touched; an empty / relative / "/" root prunes nothing.
+# root is touched; an empty / relative / "/" root prunes nothing. Then review
+# r285's drills: a guard that cannot look keeps the entry, whichever guard it is.
 set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
 R=$(mktemp -d "${TMPDIR:-/var/tmp}/tmpdir.test.XXXXXX")
-trap 'kill $P1 $P2 2>/dev/null; chmod -R u+rwx "$R" 2>/dev/null; rm -rf "$R"' EXIT
-P1= P2=
+trap 'kill $P1 $P2 $BUSY 2>/dev/null; chmod -R u+rwx "$R" 2>/dev/null; rm -rf "$R"' EXIT
+P1= P2= BUSY=
 pass=0 fail=0
 ok()  { echo "PASS: $*"; pass=$((pass+1)); }
 bad() { echo "FAIL: $*"; fail=$((fail+1)); }
@@ -54,6 +55,72 @@ for bogus in "" rel /; do
     PCREC_TMPDIR=$bogus bash -c ". '$here/tmpdir.sh' 2>/dev/null; PCREC_TMPDIR='$bogus'; pcrec_tmp_prune" 2>/dev/null
 done
 [ -e "$R/outside" ] && [ -d "$root" ] && ok "bad roots prune nothing" || bad "bad root pruned"
+
+# --- review r285: what the prune must KEEP because it cannot rule it out
+prune() { PCREC_TMPDIR=$1 bash -c ". '$here/tmpdir.sh'; pcrec_tmp_prune" 2>&1; }
+kept() { [ -e "$2" ] && ok "$1" || bad "$1: deleted"; }
+modes() { find "$1" -printf '%m ' 2>/dev/null; }
+# a file written NOW under old directories the first look cannot read (TOOL-1); young, busy and ref trees made read-only (TOOL-11)
+root=$R/k; mkdir -p "$root/scratch"
+for d in young000 young311 youngro busyro ref; do mkdir -p "$root/$d/d"; echo a > "$root/$d/d/f"; done
+old "$root/busyro/d/f" "$root/ref/d/f"
+for d in young000 young311 youngro busyro ref; do old "$root/$d/d" "$root/$d"; done
+chmod 000 "$root/young000/d"; chmod 311 "$root/young311/d"; chmod 555 "$root"/{youngro,busyro,ref}{/d,}
+sleep 60 < "$root/busyro/d/f" & BUSY="$BUSY $!"
+sleep 0.3
+m1=$(modes "$root/youngro") m2=$(modes "$root/busyro") m3=$(modes "$root/ref")
+noise=$(prune "$root")
+kept "a new file in an unreadable (000) old directory is kept" "$root/young000/d/f"
+kept "a new file in an unlistable (311) old directory is kept" "$root/young311/d/f"
+eq "a young read-only tree keeps its modes" "$(modes "$root/youngro")" "$m1"
+eq "a busy read-only tree keeps its modes" "$(modes "$root/busyro")" "$m2"
+eq "a read-only ref keeps its modes" "$(modes "$root/ref")" "$m3"
+eq "entries in use are not reported" "$noise" ""
+
+# the busy guard, however the root is spelled (TOOL-9): a held file, a held name with a backslash, a running program; and an
+# idle old entry that must still go (the prune did run)
+mkfifo "$R/fifo"
+for how in plain slash link; do
+    root=$R/b_$how; mkdir -p "$root/scratch" "$root/held" "$root/bs\\tb" "$root/exe" "$root/idle"
+    echo a > "$root/held/f"; echo a > "$root/bs\\tb/f"; cp "$(command -v bash)" "$root/exe/b"
+    old "$root/held/f" "$root/bs\\tb/f" "$root/exe/b" "$root/held" "$root/bs\\tb" "$root/exe" "$root/idle"
+    sleep 60 < "$root/held/f" & BUSY="$BUSY $!"
+    sleep 60 < "$root/bs\\tb/f" & BUSY="$BUSY $!"
+    ( cd / && exec "$root/exe/b" -c 'read -t 60 <>"$1"' b "$R/fifo" ) & BUSY="$BUSY $!"
+    sleep 0.3
+    case $how in plain) as=$root ;; slash) as=$root/ ;; link) ln -s "$root" "$R/ln"; as=$R/ln ;; esac
+    prune "$as" > /dev/null
+    kept "$how root: an entry held open" "$root/held"
+    kept "$how root: a held entry with a backslash in its name" "$root/bs\\tb"
+    kept "$how root: an entry whose program is running" "$root/exe"
+    [ -e "$root/idle" ] && bad "$how root: the idle entry survived" || ok "$how root: the idle entry is pruned"
+done
+# scratch/ that is a link out of the root: its children are not ours
+root=$R/sl; mkdir -p "$root" "$R/elsewhere/x"; old "$R/elsewhere/x"; ln -s "$R/elsewhere" "$root/scratch"
+prune "$root" > /dev/null; kept "a scratch/ linked out of the root is not walked" "$R/elsewhere/x"
+
+# a guard made BLIND keeps everything and says so in one line. Each shim breaks one tool the prune uses.
+blind() {   # blind NAME SHIM-NAME SHIM-BODY: two expired entries, each holding an unreadable directory
+    local root=$R/blind_$1 out
+    mkdir -p "$root/one/d" "$root/two/d" "$R/bin_$1"; old "$root/one/d" "$root/two/d" "$root/one" "$root/two"; chmod 000 "$root/one/d" "$root/two/d"
+    printf '#!/bin/sh\n%s\n' "$3" > "$R/bin_$1/$2"; chmod +x "$R/bin_$1/$2"
+    out=$(PATH="$R/bin_$1:$PATH" prune "$root")
+    [ -d "$root/one" ] && [ -d "$root/two" ] && ok "blind ($1): both entries kept" || bad "blind ($1): deleted, left: $(ls "$root")"
+    [ "$(grep -c . <<<"$out")" = 1 ] && grep -q '^tmpdir.sh: prune: 2 expired entries kept .*, first: .*/one$' <<<"$out" \
+        && ok "blind ($1): said in one line" || bad "blind ($1): said '$out'"
+}
+F=$(command -v find)
+blind closed_directories chmod 'exit 1'
+blind no_process_list find "case \"\$*\" in */proc/*) exit 1 ;; esac; exec $F \"\$@\""
+blind no_awk awk 'exit 127'
+blind failed_removal rm 'exit 1'
+root=$R/nl; mkdir -p "$root/"$'n\nx'; old "$root/"$'n\nx'
+out=$(prune "$root")
+[ -d "$root/"$'n\nx' ] && [ "$(wc -l <<<"$out")" = 1 ] && grep -q 'first: .*/n?x$' <<<"$out" \
+    && ok "a name the process list cannot spell (a newline) is kept, said in one line" || bad "newline name: '$out'"
+root=$R/days; mkdir -p "$root/e"; old "$root/e"
+PCREC_TMPDIR=$root sh "$here/tmpdir.sh" --prune 3x 2>/dev/null; kept "an unreadable day count prunes nothing" "$root/e"
+PCREC_TMPDIR=$root sh "$here/tmpdir.sh" --prune 3; [ -e "$root/e" ] && bad "--prune 3 under sh kept an expired entry" || ok "--prune 3 under sh prunes"
 
 echo "tmpdir.sh.test: $pass passed, $fail failed"
 [ "$fail" = 0 ]
