@@ -5363,3 +5363,8 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - `fd_pres` now has ONE statement of what a run proves (`held`), read by PL and by the coverage rule; the run's own link is decided first, as before.
 - The P3, P4, P9 and PD fixtures deny PL, which decides their member otherwise; new fixtures fd-PL, fd-PL-run and site `pre-two` (two members, the rates decide). ROWS_FLOOR 38 -> 39.
 - Checks: tests/litscan/lone_byte.py (loads and emitted tests, run by test-memfn-reach); plants S4857-S4865.
+
+## 2026-12-22 — R-58 (KEEP), G2 after the row PL (lane keepbyte2)
+- G2 presence: 69 of the 354 rendered sites move, the same in every pass; the seven site hashes are re-pinned. The same kit with PL's fact never set writes the old files.
+- G2 landmark context: PL puts a byte test in front of a run, and vrun serves a site with one predicate only, so five sites left its rungs. Odd run sites now deny PL (`no-lone-byte`); four of the five are back and no floor moved. New floors `g.run_nolone`, `g.run_led` (the second goes red with PL dead).
+- `fd_pres`: PL's question to P2 is asked quietly. It was counted as an ask of P2 with no record behind it (test-memfn-rows red in the cloud).
