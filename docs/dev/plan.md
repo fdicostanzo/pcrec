@@ -40,7 +40,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [LOOK-LOCATE] STATE:started — a positive lookaround's fixed part as a LOCATE window span at its signed offset.
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)
-  status (2026-12-22): RM landed (71e5379cc; r281 fixed). Design rev 5 final (docs/design/memfn/look_locate.md). pair-and-longer-compare: yes to all three (D220). KEEP, PAIR, SPAN, TABLE, in that order, wait on the build go (search-choice-go)
+  status (2026-12-22): RM landed (71e5379cc; r281 fixed). Design rev 5 final (docs/design/memfn/look_locate.md). pair-and-longer-compare: yes to all three (D220). BUILD GO for KEEP, PAIR, SPAN, TABLE, in that order (D221); KEEP starts after k195fix2 lands
   trigger: FIRED 2026-12-21: span_arms unit L3 has landed, and bench utf8 `asr-lb-fixed` (`(?<=é)x`) is a cell whose rarest bytes sit in a lookbehind
   refs: docs/design/span_arms.md §5.3, §10; docs/dev/reviews/2026-11-08-r1-spanarms.md; D168; D172; [REQ-LOOKAROUND]
   Architecture note ACCEPTED (docs/design/memfn/look_locate_arch.md); reads the lookaround item (docs/design/span_arms.md §5.3, D168's producer), not U-G1.
@@ -2137,6 +2137,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   note (Frank 2026-11-09): UTF-8 needs its OWN rate data, never the byte table borrowed; a default is tricky because UTF-8 text is used in many different ways. Seen at R1's rate tie (`\Gcat\Kdog`: byte picks dog by rate, utf8 has no rate so the next decider picks cat; one rule, different data, no encoding branch).
   ruling (Frank 2026-11-09): the DEFAULT -e utf8 rate set is a labelled BEST GUESS built from (1) the ASCII half of the byte default table and (2) structural knowledge of the upper bytes: continuation bytes 0x80-0xBF, 2/3/4-byte lead bytes 0xC2-0xDF / 0xE0-0xEF / 0xF0-0xF4 increasingly rare, 0xC0 0xC1 0xF5-0xFF zero (never in valid UTF-8; exact under a UTF check). It is a declared default with its provenance stated (UNMEASURED label, no presumed precision), replacing today's NONE. LANGUAGE-SPECIFIC sets (letters, scripts) are a SEPARATE item, not this row. Still filed, not scheduled; supersedes the cpfreq-only framing above where they conflict. Effect to expect when built: utf8 rate ties among ASCII runs then break like the byte build's (`\Gcat\Kdog` both dog; K50 UNDECLARED row retires).
   ruling (Frank 2026-11-09, 2): NO TWO BYTES SHARE A FREQUENCY unless both are zero: every nonzero byte gets a distinct rate, so a rate tie between different bytes never reaches the next decider (a deterministic, declared order within the guess).
+- [JSON-RATE-TABLE] STATE:not-started — a built-in byte-rate table for JSON text, chosen by name (`--analysis`)
+  filed: 2026-12-22 owner, an OBSERVATION answering search-choice-go (D221): "One could use a json freq table"
+  status (2026-12-22): not designed, not counted. SPAN makes 6 of 8 JSON lookbehinds slower (x47 at worst): the default table rates `"` rare, and it is 12.8% of the JSON file measured
+  next: after SPAN lands: a source by D215's rules, counts, then the eight JSON lookbehinds with and without it
+  refs: src/findings/log.rxt and weblog.rxt (the two built-in tables today); [UTF8-LANG-TABLES]; docs/dev/lanes/looklocdes5_evidence/results5.txt; JSON structure mixed with a language's letters is the per-kind `include` question
 - [FIND-MIX] STATE:not-started — WEIGHTED MIXTURE of findings data
   filed: 2026-09-28 Frank
   status (2026-09-28): not started; FILED by Frank 2026-09-28, eighty-fourth session, D125: filed, UNSCHEDULED; pairs with [FIND-UTF8-DEFAULT]

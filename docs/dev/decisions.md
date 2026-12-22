@@ -10589,3 +10589,11 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
   3. one extra look for a needed byte before a search (KEEP). x1.023 on one JSON file against the x1.02 set beforehand is accepted with it.
 - **What it carries.** The third is also KEEP's exception to D186. A caller can switch each change off or supply their own rates.
 - **Not in it.** A build go, or the exception to D212 addendum 1's hold on new optimizations: question `search-choice-go`.
+
+## D221 — `search-choice-go`: build KEEP, PAIR, SPAN and TABLE, in that order (Frank, 2026-12-22, session 163)
+
+- **His words.** > search-choice-go: yes to all four. One could use a json freq table
+- **The question he answered.** Build the four search-choice changes of docs/design/memfn/look_locate.md in order, JSON losses included, or hold the lookbehind change? Put to him with an account of KEEP and of the JSON losses.
+- **RULING.** Build go for KEEP, PAIR, SPAN and TABLE, in that order, and the exception to D212 addendum 1's hold for these four. One at a time: recount on main's tip, full tests, a code round and timing before the next starts. A timing loss of a kind he has not accepted stops the work and goes back to him.
+- **JSON.** The losses of SPAN on JSON are accepted as shown: of eight JSON lookbehinds six are slower, x47 at worst (`(?<="engine": ")vm`), two about twice as fast. This extends D186 addendum 4, which was given on x12.
+- **OBSERVATION: a JSON frequency table.** A caller with JSON could name one, as `log` and `weblog` are named today with `--analysis`. Filed as [JSON-RATE-TABLE]; not a go for it.

@@ -1,10 +1,10 @@
 # [LOOK-LOCATE] + [UTF8-RATE]: search a lookbehind by its rarest byte, and a UTF-8 rate table: the design
 
-STATUS: PROPOSED rev 5, 2026-12-22 (lane looklocdes5, opus), after reviews r275, r277, r278 and r280. The design steps are done. RM has landed (71e5379cc, r281); no other unit has a build go.
+STATUS: PROPOSED rev 5, 2026-12-22 (lane looklocdes5, opus), after reviews r275, r277, r278 and r280. The design steps are done. RM has landed (71e5379cc, r281). KEEP, PAIR, SPAN and TABLE have the build go, in that order (D221).
 ARCHITECTURE: `look_locate_arch.md` rev 3 (ACCEPTED); site names S1-S14 and findings F-1 are its own. Two departures: the price of a pair (PAIR, site S8; accepted by main at 2, 2026-12-22) and the needed byte's test (KEEP, site S8 and the start table's PRESENCE slot; accepted by main, r280).
 UNITS: RM (the answer-identical remodel; LANDED), KEEP (a needed byte's early test stays), PAIR (a pair of bytes priced as two searches), SPAN (the lookbehind span), TABLE (the rate table).
 OWNER ANSWERS IN: `table-order`, table (b) (D215 addendum 2); `dense-in-new-byte`, yes (D186 addendum 4). Neither is a build go. `pair-and-longer-compare`, yes to all three (D220).
-WAITS ON: KEEP on the owner (the K192 fix has landed). PAIR, SPAN and TABLE on KEEP and on the owner. No unit waits on another design round.
+WAITS ON: KEEP on lane k195fix2's landing (the same part of the search). PAIR, SPAN and TABLE each on the unit before it.
 TREE: **N** = main eeedb8a06 plus the `src`, `cli`, `lib`, `memfn` and test changes of lane/k192fix2 56e4670f8, which contains
 lane/u4merge bdb3c77eb. **M** is rev 1's older tree (no 56e4670f8). A number is from N unless it says M.
 Counts are `instructions:u`, gcc -O2, the dev box: signs, not times and not verdicts. "x0.5" is after over before; under 1 is faster.
@@ -795,7 +795,7 @@ The generated patterns add 118 movers in byte mode: 1.2 million cells, 0 differe
 
 Searched line by line, the same patterns: x0.74 in the mean in both encodings, 30 of 413 and 31 of 392 slower, x2.7 at worst (`(?<=price: )\d+` on JSON).
 
-These everyday patterns are not JSON lookbehinds. Of eight that are, seven run slower on such a file, x47 at worst (review r277 F2): `"` is 12.8% of it. `(?<="engine": ")vm` is a named timing cell for that reason (x46.9).
+These everyday patterns are not JSON lookbehinds. Of eight that are, six run slower on such a file, x47 at worst (rev 5's count; review r277 F2 had seven): `"` is 12.8% of it. `(?<="engine": ")vm` is a named timing cell for that reason (x46.9).
 
 The tables below were counted on rev 2's prototype. The corpus movers added since are the two named above.
 
@@ -1071,7 +1071,7 @@ Main holds unit 4 and the K192 fix first. Each unit is its own go.
 
 - **KEEP:** the departure (accepted) and the kit request; the reply field `pres_lone` and `MF_CLASS_V` 12; "implied" by the tested stretch; no clause in the `pc` table; a row id that is not `P1`; 29, 51 and 25 movers (byte, utf8, utf8 with (b)) and 0 in the forced VM; the reds come from another form, so all suites run first on the row; one more `memchr` a search, x1.62 at worst on real files, x2 the limit, about x1.1 on dense text; the record on bar 4a; the owner's exception (D186) and the exception to D212's hold; K199 stays open; the switch, and that it makes P4's dead on two witnesses.
 - **PAIR:** it needs KEEP; the departure (accepted) and the kit request; 13 byte-mode movers, 6 of 39 runs slower, x2.44 at worst; that no written criterion chose the price; its lead example still loses x1.6; the switch; the timing cells.
-- **SPAN:** a row that reads the machine owes the swap argument (r281 F5: the guard proves the forward machine was built once, not that it is final); the condition in row 8 and `mf_pos_findable`, with its two witnesses; the move of `req_k_reentry_sound` (answer-identical, D191 addendum 2, with RM's two commits); about x400 on text of only the new byte; on JSON 7 of 8 JSON lookbehinds slower, x47 at worst; four blinded contract rows change first; byte mode only until TABLE; the switch.
+- **SPAN:** a row that reads the machine owes the swap argument (r281 F5: the guard proves the forward machine was built once, not that it is final); the condition in row 8 and `mf_pos_findable`, with its two witnesses; the move of `req_k_reentry_sound` (answer-identical, D191 addendum 2, with RM's two commits); about x400 on text of only the new byte; on JSON 6 of 8 JSON lookbehinds slower, x47 at worst (accepted, D221); four blinded contract rows change first; byte mode only until TABLE; the switch.
 - **TABLE:** it needs KEEP, with `(?<=key=)[a-z ]*,` under `-e utf8` as the witness; the five "same byte" losses are its own; about 900 utf8 movers; the switch also changes `-e byte`; the note's new words and the new note; `pcrec-analyze` changes; D160 superseded; the prior's log; Polish loses; (b) was never timed; the switch.
 - **All:** no full suite has run on any prototype. It is each build's first step.
 
@@ -1090,8 +1090,8 @@ Main holds unit 4 and the K192 fix first. Each unit is its own go.
 - **`table-order`** (2026-12-21, D215 addendum 2): "lets go with b".
 - **`dense-in-new-byte`** (2026-12-21, D186 addendum 4): "absolutely. We are only providing defaults. Users have the tools to analyze their subjects." It covers a loss explained by how common the new byte is in the text. It does not cover growth, another cause, or a moved answer.
 
-What was asked was short in three places, and the record should have the right figures. On text of nothing but the new byte, either half is about **400 times** slower (rev 2 said 200 and 280, measured on text that was half that byte). On a real JSON file 7 of 8 everyday JSON lookbehinds run slower, the worst x47 (x46.9).
-How often, for what rev 2 did not give: lookbehinds under `-e utf8`, 61 of 343 slower, mean x0.48; the table, 27 of 1,280 words slower, mean x0.74. The owner was told about the 400 on 2026-12-21. For JSON the record says he was shown x12, on indented JSON; the x47 is a later count, and he has not been given it as an answer to anything.
+What was asked was short in three places, and the record should have the right figures. On text of nothing but the new byte, either half is about **400 times** slower (rev 2 said 200 and 280, measured on text that was half that byte). On a real JSON file 6 of 8 everyday JSON lookbehinds run slower, the worst x47 (x46.9), and 2 about twice as fast (rev 5's count, results5.txt; r277 had 7 of 8).
+How often, for what rev 2 did not give: lookbehinds under `-e utf8`, 61 of 343 slower, mean x0.48; the table, 27 of 1,280 words slower, mean x0.74. The owner was told about the 400 on 2026-12-21. For JSON the record says he was shown x12, on indented JSON; the x47 is a later count, and he accepted it on 2026-12-22 (D221).
 
 ### `pair-and-longer-compare`: ANSWERED 2026-12-22, yes to all three (D220)
 
