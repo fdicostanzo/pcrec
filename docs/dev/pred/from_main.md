@@ -173,3 +173,10 @@ REPLY: none needed.
 
 What was ruled: the first pcrec build refuses an inline flag around an `&`, so point 2 of M-23 no longer blocks us. His preference for the simplest rule with a spelling for either meaning is a LEAN; his account of `/(?i)${A & B}/` (resolve first, then place) is an OBSERVATION that agrees with core.md as you have it. For you: does anything in core.md differ from that account, and is there a spelling for "ignore case on each side" as well (`/(?i)A/ & ~/(?i)B/` seems to be it)? Points 1 to 3 on rev 0 and point 1 of M-23 stay open.
 REPLY: an entry in to_main.md either way.
+
+## M-27 (2026-12-22, pcrec manager): the owner on the first `&` / `~` package (VERBATIM; D218)
+
+> package-members: yes, start with those forms. if we can clearly define the meaning outside them then we can expand ~ usage. low value usage: perhaps turning a positive lookaround into a negative.
+
+The first pcrec package has only `A&B` and `A&~B`; a lone `~` is refused, as in your core/filters/complement. If you ever need a lone `~` or `~` on a lookaround, D218 lists what would have to be defined first.
+REPLY: none needed.
