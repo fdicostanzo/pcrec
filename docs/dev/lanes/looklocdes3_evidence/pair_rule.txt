@@ -1,0 +1,40 @@
+THE PAIR RULE: forms and criterion, written 2026-12-22 before any count (lane looklocdes3).
+
+A position of a run is one byte or a pair of bytes (a caseless letter). Today both sides compare positions by summed rate only.
+Forms, each one change of the compared value, in the kit's pick and in pcrec's estimate of it alike:
+  F0  today: the summed rate.
+  F1  refuse: fewest members first, then the summed rate (a byte is never traded for a pair).
+  F2  price: the summed rate times the number of members (a pair is two searches).
+With no rates all three order the positions alike, so no-rate C must not move (checked).
+
+Arms: `none` (-e utf8, no table), and F0, F1, F2 with table (b). One binary, S5 + the forms behind an environment variable.
+Unit: instructions:u of a find-all over the whole text, per byte; loses > x1.05, gains < x0.95, against `none`.
+UNEXPLAINED loss: loses, and the bytes now searched first are together no commoner in the text than those searched before.
+
+Populations. MAIN: caseless words, 40 a language, 4 to 9 letters, at least one letter not ASCII, seed 1222, odd lines of the CC0 sentences,
+searched in the even lines (256 KiB): cs pl tr pt de fr es vi ru el uk. ASCII: 40 English caseless words, 4 to 9 letters, on English text, C source
+and a web log, under -e utf8 with (b) and under -e byte; and the byte-mode corpus patterns each form moves against F0, on the same three texts.
+
+CRITERION, in this order:
+ 1. A form that changes an answer (match count or span hash) is out.
+ 2. A form qualifies when it leaves at most a tenth of F0's unexplained losses in MAIN.
+ 3. Among the qualifying, a form is out if on the ASCII population its geometric mean against F0 is above x1.02.
+ 4. Of those left: the lower geometric mean over MAIN against `none`; within 2% of each other, the fewer losing cells.
+ 5. None left: report it, choose nothing.
+
+AMENDED after MAIN was read and before any other count: MAIN holds no space. A caseless phrase has one byte that is not a pair, the space, and it is
+the commonest byte of a text. So two populations are added, PHRASE (two neighbouring words, caseless, 20 a language, the same 11 languages, seed 1224) and ASCII
+phrases (20 English ones, on the three ASCII texts, utf8 and byte). They join the ASCII test of point 3 and the mean of point 4 (MAIN and PHRASE together).
+
+RESULT OF THE CRITERION, 2026-12-22 00:15: F1 fails point 3 (ASCII caseless phrases: x1.00 for F0's x0.197 under utf8, and x5.4 against F0 in byte
+mode: it searches for the space). F2 fails point 2 (it leaves 44 of F0's 94 unexplained losses). So point 5: by this criterion no form is chosen.
+What the criterion got wrong: "unexplained" counts a pair as one search, and F2's whole premise is that it is two.
+
+SECOND CRITERION, written before the counts it is applied to:
+ - a loss is EXPLAINED when members x share (in the text) is higher after than before; else unexplained.
+ - F1 stays out. Candidates: F0, F2, and F2 with the pair priced at 3 and at 4 instead of 2 (P3, P4: is 2 a lucky or a safe number?).
+ - Fresh words, seed 1231, and fresh languages beside the old ones; MAIN and PHRASE populations as before, plus ASCII phrases.
+ - Choose F2 if it leaves at most a tenth of F0's unexplained losses by this definition, gains against F0 on MAIN and PHRASE together
+   (mean under x0.98 of F0's) and is within x1.02 of F0 on ASCII words, ASCII phrases and byte-mode movers. A factor of 3 or 4 replaces 2 only
+   if it is better than 2 by more than 5% on the mean over MAIN and PHRASE and passes the same tests: 2 is a count of searches, 3 or 4 a tuned number.
+NOTE before the run: no fresh language with letter case is left in the CC0 set (en, cs, pl, tr, pt, de, fr, es, vi, ru, el, uk are all); fresh words only.

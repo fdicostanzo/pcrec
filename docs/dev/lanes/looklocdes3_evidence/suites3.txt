@@ -1,0 +1,80 @@
+Suites run by lane looklocdes3, 2026-12-22, 00:28 to 00:44. 'tableb' = the stand-in for table (b); 'price*' = PAIR's price, SPAN off; 'span3' = the final SPAN prototype. fails = lines holding FAIL (test-registry's one line is not a failure: rc=0).
+tableb tests/codegen/run_encoding_checks.sh rc=1 53s fails=11
+tableb tests/registry/run_registry_tests.sh rc=0 115s fails=1
+DONE tableb
+tableb tests/rxtsource/run_rxtsource_tests.sh rc=1 98s fails=1
+tableb tests/findings/run_findings_tests.sh rc=1 157s fails=1567
+DONE tableb
+price test-memfn-rank rc=0 19s fails=0
+price test-memfn-finder rc=0 74s fails=1
+price test-cand-oracle rc=0 11s fails=0
+price test-memfn-stamps rc=0 32s fails=0
+price test-memfn-forms rc=0 0s fails=0
+price test-memfn-rows rc=2 8s fails=1
+price tests/codegen/run_prechecks.sh rc=1 22s fails=1
+price tests/codegen/run_offset_skip.sh rc=0 0s fails=0
+price tests/codegen/run_facts_checks.sh rc=0 9s fails=0
+DONE price
+span3 tests/codegen/run_facts_checks.sh rc=1 9s fails=2
+span3 tests/codegen/run_prechecks.sh rc=1 20s fails=2
+span3 test-memfn-deleg rc=2 10s fails=3
+span3 tests/codegen/run_dfa_stamps.sh rc=0 150s fails=0
+DONE span3
+price2 test-memfn-deleg rc=0 10s fails=0
+price2 tests/codegen/run_landmark_walk.sh rc=0 2s fails=0
+price2 tests/startset/run_startset_checks.sh rc=0 61s fails=0
+price2 tests/codegen/run_dfa_stamps.sh rc=0 150s fails=0
+price2 tests/registry/run_registry_tests.sh rc=0 109s fails=1
+DONE price2
+price3 tests/codegen/run_encoding_checks.sh rc=1 53s fails=4
+price3 test-prefilter-collapse rc=0 161s fails=0
+price3 test-fallback-table rc=0 49s fails=0
+price3 test-possessify rc=0 214s fails=0
+price3 test-search-pinned NOT RUN (clock)
+DONE price3
+price listing  rc=0 fails=0
+price listing tests/lookaround/d27_l3 rc=0 fails=0
+span3 listing  rc=1 fails=1
+span3 listing tests/lookaround/d27_l3 rc=1 fails=25
+
+== red lines, price and span3
+price3.run_encoding_checks.log:FAIL: DD12a(i) the run-pick-position admission's negative control failed (ran=0, admitted=0): the same-shape divergence WITHOUT a byte-only prior stamp must be refused — the admission stopped reading the byte-rate stamp, or has no pair to build the control from
+price3.run_encoding_checks.log:FAIL: DD12a(i) only 0 pair(s) reached the prior-keyed run-pick-position admission, floor 2 — (?:cat|bat)s / (?:cat|bat)(?<=[cb]at|a{1,3}t)s no longer move only REQ_RUN's @ under the byte-only prior; re-aim the floor
+price3.run_encoding_checks.log:FAIL: DD12a(i) [K50] the undeclared-form exception list does NOT match: of the manifest's 13 pattern(s), 6 were reached this run and this run diverged on 4. This list is EXACT over the REACHED subset, not a floor — a new member is a form change nobody has looked at, and a missing reached one is a c
+price3.run_encoding_checks.log:FAIL: DD12a(i) 5 of 253 strict-identity pairs differ OUTSIDE the named encoding-owned regions — an encoding conditional reached the hot path (see dd12ai.out FINDING lines)
+price.run_prechecks.log:FAIL: [3.1r] (ab|cd)e: RX_REQ_RUN is "[6163][6264]65@2", expected "[6163][6264]65@0"
+price.test-memfn-finder.log:absent cells: SATISFIES yielded before span 0 0, after it 0; FAILS refused before 354988, after 0
+price.test-memfn-rows.log:FAIL: plant `kit_pick_takes(&best, p->mass`: its anchor is not in exactly one kit file
+span3.listingd27_l3.log:FAIL: A06 `(?<=ab)cd` (byte, def) lists 61626364@-2 [rate:builtin-prior] set 99:0,100:1, recorded 6364@0 [rate:builtin-prior] set 99:0,100:1: re-judge against `run:6364:0`, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A09 `(?<=foo)(?i)bar` (byte, def) lists 666f6f424152/ffffffdfdfdf@-3 [rate:builtin-prior] set none, recorded 424152/dfdfdf@0 [rate:builtin-prior] set none: re-judge against `nojoin`, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A10 `(?<=é)x` (byte, def) lists c3a978@-2 [rate:builtin-prior] set 120:0, recorded none@0 [] set 120:0: re-judge against `nojoin`, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A12 `(?<=é)x` (byte, def) lists c3a958/ffffdf@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against `nojoin`, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A12 `(?<=é)x` (byte, vmpf) lists c3a958/ffffdf@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A14 `(?<=ab)(?<=b)cd` (byte, def) lists 61626364@-2 [rate:builtin-prior] set 99:0,100:1, recorded 6364@0 [rate:builtin-prior] set 99:0,100:1: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A15 `(?<=.b)(?<=a.)cd` (byte, def) lists 626364@-1 [rate:builtin-prior] set 99:0,100:1, recorded 6364@0 [rate:builtin-prior] set 99:0,100:1: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A33 `(?<=abc)\d` (byte, def) lists 616263[30-39]@-3 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A33 `(?<=abc)\d` (byte, vmpf) lists 616263[30-39]@-3 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A34 `(?<=\x00\xff)z` (byte, def) lists 00ff7a@-2 [rate:builtin-prior] set 122:0, recorded none@0 [] set 122:0: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A36 `(?<=ab)c{3}` (byte, def) lists 6162636363@-2 [rate:builtin-prior] set 99:0, recorded 636363@0 [rate:builtin-prior] set 99:0: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A39 `(?<=ab)(?:cd|ce)` (byte, def) lists 61626364/fffffffe@-2 [rate:builtin-prior] set 99:0, recorded none@0 [] set 99:0: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A43 `(?<=ab)c(?<=bc)d` (byte, def) lists 61626364@-2 [rate:builtin-prior] set 99:0,100:1, recorded 6364@0 [rate:builtin-prior] set 99:0,100:1: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A48 `(?<=ab)(?<!xb)c` (byte, def) lists 616263@-2 [rate:builtin-prior] set 99:0, recorded none@0 [] set 99:0: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A54 `(?<=xy)\w+` (byte, def) lists 7879[30-3941-5a5f61-7a]@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A54 `(?<=xy)\w+` (byte, vmpf) lists 7879[30-3941-5a5f61-7a]@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A68 `(?<=ab)c|(?<=ca)b` (byte, def) lists [6163][6162][6263]@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A68 `(?<=ab)c|(?<=ca)b` (byte, vmpf) lists [6163][6162][6263]@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A71 `(?<=ab)b` (byte, def) lists 414242/dfdfdf@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A71 `(?<=ab)b` (byte, vmpf) lists 414242/dfdfdf@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A76 `(?<=ab)c(?<=bc)` (byte, def) lists 616263@-2 [rate:builtin-prior] set 99:0, recorded none@0 [] set 99:0: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A77 `(?<=ab)ab` (byte, def) lists 41424142/dfdfdfdf@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A77 `(?<=ab)ab` (byte, vmpf) lists 41424142/dfdfdfdf@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A81 `(?<=ab)cd` (byte, def) lists 61626364@-2 [rate:builtin-prior] set 99:0,100:1, recorded 6364@0 [rate:builtin-prior] set 99:0,100:1: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listingd27_l3.log:FAIL: A83 `(?<=é)x` (byte, def) lists c3a978@-2 [rate:builtin-prior] set 120:0, recorded none@0 [] set 120:0: re-judge against ``, re-pin, and drop its limit if lifted
+span3.listing.log:FAIL: A22 `(?<=nop)st` (byte) lists 6e6f707374 [rate:builtin-prior], recorded 7374 [rate:builtin-prior]: re-judge against `run contains 7374; sound in every match; not dead`, re-pin, and drop its limit if lifted
+span3.run_facts_checks.log:FAIL: [facts-look] the lookaround item's listing is wrong: '(?<=foobar)\d*x' req_whole_run value [666f6f626172], want [none]; '(?<=foobar)\d*x' req_whole_run why [rate:builtin-prior], want [];
+span3.run_facts_checks.log:FAIL: [facts-landctx] FAIL: (?<=ab)c+ [-]: got [99=2:[97]![98]!;run=not:k-neg	], the fixture states [99=2:[97]![98]!	];FAIL: cd(?<=bcd) [-]: got [100=2:[98]![99]!;99=1:[98]!;run=not:k-neg	], the fixture states [100=2:[98]![99]!;99=1:[98]!;run=1:[98]!	];FAIL: (?:(?<=ab))+cd [-]: got [100=1:[99]!;99=empt
+span3.run_prechecks.log:FAIL: [3.1r] (ab|cd)e: RX_REQ_RUN is "[6163][6264]65@2", expected "[6163][6264]65@0"
+span3.run_prechecks.log:FAIL: [5.12l] (?<=ab)(?i:cdef): the restart block does not re-ask the gate from scan_position, or does not move by the stamp's K -2:
+span3.test-memfn-deleg.log:FAIL: C10 presence: (?<=xy)abc+: stated presence [DFA_SCAN 3 5 OPTIONAL -2 9 0 9 -2], the fixture states [DFA_SCAN 3 3 OPTIONAL 0 11 0 11 0]
+span3.test-memfn-deleg.log:FAIL: C10 presence: the planted context width was not flagged exactly once
+span3.test-memfn-deleg.log:FAIL: C10 presence: a dropped second-site row was not flagged exactly once

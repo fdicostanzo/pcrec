@@ -1,0 +1,512 @@
+diff -ruN -x '*.o' /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/src/core/findings.c /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/src/core/findings.c
+--- /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/src/core/findings.c	2026-12-21 21:43:10.000000000 -0500
++++ /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/src/core/findings.c	2026-12-22 00:15:15.426847556 -0500
+@@ -652,13 +652,21 @@
+     return best;
+ }
+ 
++
++/* PROTO pair rule: PROTO_PAIR unset/0 = the mass; 1 = refuse; 2 = price */
++static uint32_t proto_cost(uint32_t m, unsigned k)
++{
++    const char *e = getenv("PROTO_PAIR");
++    if (!e || *e == '0' || !k) return m;
++    return *e == '1' ? (k - 1) * (1u << 23) + m : k == 1 ? m : m * (k * (unsigned)(*e - '0') / 2);
++}
+ uint32_t pcrec_find_pos_mass(const uint32_t *rate, const unsigned char *pos)
+ {
+     unsigned long long m = 0;
+     int k = 0;
+     for (int b = 0; b < 256; b++)
+         if ((pos[b >> 3] >> (b & 7)) & 1) { k++; if (rate) m += rate[b]; }
+-    return rate ? (uint32_t)m : uniform_mass(k);
++    return proto_cost(rate ? (uint32_t)m : uniform_mass(k), (unsigned)k);
+ }
+ 
+ int pcrec_find_pos_pick(const uint32_t *rate, const unsigned char *const *cand,
+diff -ruN -x '*.o' /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/src/facts/facts.c /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/src/facts/facts.c
+--- /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/src/facts/facts.c	2026-12-21 21:43:10.000000000 -0500
++++ /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/src/facts/facts.c	2026-12-22 00:23:38.045157804 -0500
+@@ -1,3 +1,5 @@
++#include <stdlib.h>
++#include <stdio.h>
+ /* src/facts/facts.c — THE PATTERN-FACTS RECORD: the memo, the epoch guard,
+  * the deny, and each accessor's call into its owner's derivation
+  * ([PATFACTS], D120/D126; docs/design/patfacts/design.md §2, §7).
+@@ -263,6 +265,20 @@
+  * §6.4 rule 1): the run choice breaks its equal-information ties by it
+  * (req.c `rn_choice_rows`), which makes `req_whole_run` a DERIVED fact
+  * whose `why` names the rate rule. */
++static ReqRun pf_run_stated(const RbCand *c)
++{
++    ReqRun r = pf_req_run_none();
++    int bits = 0;
++    for (int i = 0; i < c->run.n; i++) bits += pcrec_req_info(c->run.pos[i]);
++    if (bits < PCREC_MIN_REQ_RUN_BITS) return r;
++    memcpy(r.pos, c->run.pos, (size_t)c->run.n * sizeof c->run.pos[0]);
++    r.whole_len = c->run.n;
++    r.whole_maxoff = c->run.off;
++    r.cons_lo = c->lo;
++    r.cons_hi = c->hi;
++    return r;
++}
++
+ static void pf_derive_req_walk(Ctx *cx)
+ {
+     PatFacts *pf = &cx->job->pf;
+@@ -280,23 +296,14 @@
+          * (RM-5's accessor), in the encoding's widest-character bytes */
+         .lb_bytes    = (long long)pcrec_lb_max(cx) *
+                        pcrec_enc_by_id(cx->opt->encoding)->max_char_bytes,
+-        /* review r65 A, r66 EMIT-2: a forward scan's re-entry can exist
+-         * (the handoff row is not denied, and the engine is not the forced
+-         * VM or `-fprefilter` forces that VM a hybrid prefilter) */
+-        .fwd_reentry = !pcrec_opt_has(cx->opt, PCREC_NO_REQ_HANDOFF) &&
+-                       (cx->opt->engine != PCREC_ENGINE_VM ||
+-                        pcrec_opt_has(cx->opt, PCREC_FORCE_PREFILTER)),
+         /* l2fix R-3: a handoff row exists to take a run past the match end */
+         .handoff     = !pcrec_opt_has(cx->opt, PCREC_NO_REQ_HANDOFF),
+     };
+     RbSet set;
+-    RbCand top;
++    RbTops tops;
+     PdDesc pieces;
+     bool never;
+-    int bits = 0;
+-    pcrec_req_walk(cx, pf->root, &p, &set, &top, &pieces, &never);
+-    const RbRun run = top.run;
+-    for (int i = 0; i < run.n; i++) bits += pcrec_req_info(run.pos[i]);
++    pcrec_req_walk(cx, pf->root, &p, &set, &tops, &pieces, &never);
+     if (pf_enter(cx, PF_REQ_SET, false)) {
+         memcpy(pf->req_set.bits, set.bits, sizeof set.bits);
+         pf->req_set.rightmost = set.pick;
+@@ -315,25 +322,10 @@
+         pf_done(pf, PF_REQ_SET_MAXOFF);
+         pf->why[PF_REQ_SET_MAXOFF].arms = pf_walk_arms_of(p.restored, PF_REQ_SET_MAXOFF);
+     }
+-    if (pf_enter(cx, PF_REQ_WHOLE_RUN, false)) {
+-        pf->req_run = pf_req_run_none();
+-        if (bits >= PCREC_MIN_REQ_RUN_BITS) {
+-            memcpy(pf->req_run.pos, run.pos, (size_t)run.n * sizeof run.pos[0]);
+-            pf->req_run.whole_len = run.n;
+-            /* [K82] the walk's bound on where this run begins (negative
+-             * where it begins inside a lookbehind, span_arms L3) */
+-            pf->req_run.whole_maxoff = run.off;
+-            /* span_arms L3 (D-5): the positions every match consumes */
+-            pf->req_run.cons_lo = top.lo;
+-            pf->req_run.cons_hi = top.hi;
+-        }
+-        /* span_arms L1 (D-9): the walk's root NEVER bit is this fact's why
+-         * `dead`, ahead of the rate rule (facts_listing.md §4.1.3¶1) */
+-        pf_done_why(pf, PF_REQ_WHOLE_RUN, never ? PF_WHY_DEAD
+-                                          : pf->req_run.whole_len
+-                                          ? pcrec_req_rate_why(cx) : PF_WHY_NONE);
+-        pf->why[PF_REQ_WHOLE_RUN].arms = pf_walk_arms_of(p.restored, PF_REQ_WHOLE_RUN);
+-    }
++    pf->req_top[0] = pf_run_stated(&tops.cand[0]);
++    pf->req_top[1] = pf_run_stated(&tops.cand[1]);
++    pf->req_keeps = tops.keeps; pf->req_never = never; pf->req_restored = p.restored;
++    pf->req_walked = true;
+     if (pf_enter(cx, PF_REQ_PIECES, false)) {
+         /* [RUN-POS-SET] stage 2p: inert, no pass reads it. A piece SET is
+          * two or more groups; one group is the single run's. */
+@@ -346,6 +338,132 @@
+     }
+ }
+ 
++
++typedef struct { Ctx *cx; const ReqRun *cons, *wide; bool keeps; } RunSel;
++static bool rs_no_reentry_predicted(const RunSel *s)
++{
++    return pcrec_opt_has(s->cx->opt, PCREC_NO_REQ_HANDOFF) ||
++           (s->cx->opt->engine == PCREC_ENGINE_VM &&
++            !pcrec_opt_has(s->cx->opt, PCREC_FORCE_PREFILTER));
++}
++static bool rs_landmark_free(const RunSel *s) { return !s->keeps; }
++static bool rs_denied(const RunSel *s) { (void)s; return getenv("PROTO_DENY") != NULL; }
++static bool rs_no_rate(const RunSel *s) { return !pcrec_find_byte_rate(s->cx); }
++static bool rs_has_scan(const RunSel *s)
++{ const Job *j = s->cx->job; return j->fit.chosen == ENGM_DFA || j->fit.prefilter; }
++static bool rs_no_restart(const RunSel *s) { return rs_has_scan(s) && pcrec_bound_negative(pcrec_bound_of(s->wide->whole_maxoff)) && !pcrec_dfa_primed(&s->cx->job->dfa); }
++static bool rs_no_landmark(const RunSel *s)
++{
++    int lo, hi;
++    if (rs_has_scan(s) && s->cx->job->engine == PCREC_ENG_ATTEMPT) return false;
++    if (s->cons->whole_len) {
++        pcrec_run_cons(s->wide, &lo, &hi);
++        if (lo < hi && !pcrec_bound_bounded(pcrec_bound_of(s->cons->whole_maxoff))) fprintf(stderr, "PROTO TRAP second half\n");
++        return false;
++    }
++    pf_ask(s->cx, PF_REQ_SET_MAXOFF, false);
++    const ReqSet *q = &s->cx->job->pf.req_set;
++    for (int b = 0; b < 256; b++)
++        if (q->bits[b >> 3] >> (b & 7) & 1 && q->maxoff[b] < PCREC_W_UNBOUNDED) return false;
++    return true;
++}
++static int rs_members(const uint8_t *p)
++{
++    int n = 0;
++    for (int i = 0; i < 32; i++) n += __builtin_popcount(p[i]);
++    return n;
++}
++/* PROTO: the least price over the positions a byte search can find: one byte, or two differing in one bit; the last on a tie */
++static int rs_findable_pick(const uint32_t *rate, const ReqRun *r)
++{
++    int best = -1; uint32_t bm = 0;
++    for (int i = r->whole_len - 1; i >= 0; i--) {
++        int n = rs_members(r->pos[i]), m[2] = { 0, 0 }, k = 0;
++        if (n > 2 || n < 1) continue;
++        for (int b = 0; b < 256; b++) if (r->pos[i][b >> 3] >> (b & 7) & 1) m[k++] = b;
++        if (n == 2 && __builtin_popcount((unsigned)(m[0] ^ m[1])) != 1) continue;
++        uint32_t c = pcrec_find_pos_mass(rate, r->pos[i]);
++        if (best < 0 || c < bm) { best = i; bm = c; }
++    }
++    return best;
++}
++static bool rs_nothing_rarer(const RunSel *s)
++{
++    int lo, hi;
++    pcrec_run_cons(s->wide, &lo, &hi);
++    const uint32_t *rate = pcrec_find_byte_rate(s->cx);
++    int w = pcrec_run_scan_index(rate, s->wide, 0, s->wide->whole_len), c = -1;
++    if (w >= lo && !(getenv("PROTO_R8") && *getenv("PROTO_R8") == '2')) return true;
++    /* a set costs one search per member: never trade a byte for a wider set */
++    if (s->cons->whole_len) c = pcrec_run_scan_index(rate, s->cons, 0, s->cons->whole_len);
++    if (getenv("PROTO_R8") && *getenv("PROTO_R8") == '2') { w = rs_findable_pick(rate, s->wide); return w < 0 || w >= lo; }
++    if (getenv("PROTO_R8")) return false;
++    return rs_members(s->wide->pos[w]) > (c < 0 ? 1 : rs_members(s->cons->pos[c]));
++}
++static bool rs_one(const RunSel *s) { return memcmp(s->cons, s->wide, sizeof(ReqRun)) == 0; }
++static bool rs_holds(const RunSel *s)
++{
++    const ReqRun *c = s->cons, *w = s->wide;
++    int lo, hi;
++    pcrec_run_cons(w, &lo, &hi);
++    if (c->whole_len) {
++        for (int i = lo; i + c->whole_len <= w->whole_len; i++) {
++            int k = 0;
++            while (k < c->whole_len && !memcmp(c->pos[k], w->pos[i + k], 32)) k++;
++            if (k == c->whole_len) return true;
++        }
++        return false;
++    }
++    const ReqSet *q = &s->cx->job->pf.req_set;
++    int b = pcrec_find_set_pick(pcrec_find_byte_rate(s->cx), q->bits, q->rightmost);
++    for (int i = lo; i < w->whole_len; i++) if (pcrec_run_byte(w, i) == b) return true;
++    return b < 0;
++}
++static const struct { const char *name; bool (*when)(const RunSel *); int cand; } run_choice_rows[] = {
++    { "one-run",       rs_one,                  0 },
++    { "no-reentry",    rs_no_reentry_predicted, 1 },
++    { "landmark-free", rs_landmark_free,        1 },
++    { "denied",        rs_denied,               0 },
++    { "no-rate",       rs_no_rate,              0 },
++    { "no-landmark",   rs_no_landmark,          1 },
++    { "no-restart",    rs_no_restart,           0 },
++    { "nothing-rarer", rs_nothing_rarer,        0 },
++    { "holds",         rs_holds,                1 },
++    { "landmark-out",  NULL,                    0 },
++};
++
++static void pf_choose_req_run(Ctx *cx)
++{
++    PatFacts *pf = &cx->job->pf;
++    const Job *j = cx->job;
++    if (!pf->req_walked) pf_derive_req_walk(cx);
++    if (!pf_enter(cx, PF_REQ_WHOLE_RUN, false)) return;
++    if ((j->fit.chosen == ENGM_DFA || j->fit.prefilter) && j->dfa.n <= 0 && !j->machines_final)
++        pcrec_ctx_fail(cx, 0, "internal error: PROTO the run was asked before the forward machine");
++    const RunSel sel = { cx, &pf->req_top[0], &pf->req_top[1], pf->req_keeps };
++    size_t i = 0;
++    while (run_choice_rows[i].when && !run_choice_rows[i].when(&sel)) i++;
++    if (getenv("PROTO_ROW")) fprintf(stderr, "PROTO row %s two=%d\n", run_choice_rows[i].name, memcmp(&pf->req_top[0], &pf->req_top[1], sizeof(ReqRun)) != 0);
++    pf->req_run = pf->req_top[run_choice_rows[i].cand];
++    pf->req_keep1 = 0;
++    if (getenv("PROTO_KEEP") && !strcmp(run_choice_rows[i].name, "holds") && sel.cons->whole_len) {
++        const uint32_t *rate = pcrec_find_byte_rate(cx);
++        const ReqSet *q = &pf->req_set;
++        int b = pcrec_find_set_pick(rate, q->bits, q->rightmost);
++        if (b >= 0) {
++            uint8_t one[32] = { 0 };
++            one[b >> 3] = (uint8_t)(1u << (b & 7));
++            uint32_t mb = pcrec_find_pos_mass(rate, one);
++            uint32_t mc = pcrec_find_pos_mass(rate, sel.cons->pos[pcrec_run_scan_index(rate, sel.cons, 0, sel.cons->whole_len)]);
++            uint32_t mw = pcrec_find_pos_mass(rate, sel.wide->pos[pcrec_run_scan_index(rate, sel.wide, 0, sel.wide->whole_len)]);
++            if (mb < mc && mb >= mw) { pf->req_keep1 = 1 + b; if (getenv("PROTO_ROW")) fprintf(stderr, "PROTO keep %d\n", b); }
++        }
++    }
++    pf_done_why(pf, PF_REQ_WHOLE_RUN, pf->req_never ? PF_WHY_DEAD
++                                      : pf->req_run.whole_len ? pcrec_req_rate_why(cx) : PF_WHY_NONE);
++    pf->why[PF_REQ_WHOLE_RUN].arms = pf_walk_arms_of(pf->req_restored, PF_REQ_WHOLE_RUN);
++}
++
+ /* Step 4: fact `f`'s derivation, reading other facts only through `pf_ask`
+  * along the DEPENDS-ON edges `facts.def` declares. No `default:`, so a new
+  * row is a compile error here. */
+@@ -411,9 +529,12 @@
+         }
+         why = pcrec_end_mark(cx, pf->root, &pf->end_mark);
+         break;
++    case PF_REQ_WHOLE_RUN:
++        pf_choose_req_run(cx);
++        pf->arms_seen = seen;
++        return;
+     case PF_REQ_SET:
+     case PF_REQ_SET_MAXOFF:
+-    case PF_REQ_WHOLE_RUN:
+     case PF_REQ_PIECES:
+         pf_derive_req_walk(cx);
+         pf->arms_seen = seen;
+diff -ruN -x '*.o' /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/src/facts/facts_derive.h /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/src/facts/facts_derive.h
+--- /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/src/facts/facts_derive.h	2026-12-21 21:43:10.000000000 -0500
++++ /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/src/facts/facts_derive.h	2026-12-22 00:10:38.569886989 -0500
+@@ -135,6 +135,8 @@
+     int lo, hi;
+ } RbCand;
+ 
++typedef struct { RbCand cand[2]; bool keeps; } RbTops;
++
+ static inline bool rb_has(const RbSet *s, int b)
+ {
+     return b >= 0 && (s->bits[b >> 3] & (unsigned char)(1u << (b & 7))) != 0;
+@@ -175,14 +177,6 @@
+      * max over nesting, the walk's guard a sum), and is then declined
+      * (review r65 I). A cost cap, not a soundness bound (§5.5). */
+     long long lb_bytes;
+-    /* review r65 A (span_arms §14.4 L3, REV 3.3 addendum): may this compile
+-     * RE-ENTER A FORWARD SCAN on the run (the `handoff` row, declined at
+-     * K < 0)? False only where no forward scan's re-entry can exist whatever
+-     * route is chosen: `--engine=vm` without `-fprefilter` (no hybrid
+-     * prefilter; `-fprefilter` forces one, review r66 EMIT-2) or
+-     * `-fno-req-handoff` (no handoff row). Read only by TOP's BACK row's
+-     * `displaces`. */
+-    bool fwd_reentry;
+     /* l2fix R-3 (span_arms §14.4 L2): are the `handoff` rows not denied
+      * (`-fno-req-handoff` absent)? The route flag, not a per-artifact fact:
+      * TOP joins the right guard only where this holds (`rb_top_rg`). */
+@@ -204,7 +198,7 @@
+  * a TOP row chose a run that begins inside a lookbehind or ends inside a
+  * lookahead; possibly empty). */
+ void pcrec_req_walk(Ctx *cx, const Ast *root, const ReqWalkParams *p,
+-                    RbSet *set, RbCand *run, PdDesc *pieces, bool *never);
++                    RbSet *set, RbTops *top, PdDesc *pieces, bool *never);
+                                                         /* src/facts/req.c */
+ 
+ /* THE DERIVED FACTS, speed choices over the core ones, composed in
+diff -ruN -x '*.o' /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/src/facts/facts.h /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/src/facts/facts.h
+--- /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/src/facts/facts.h	2026-12-21 21:43:10.000000000 -0500
++++ /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/src/facts/facts.h	2026-12-22 00:19:30.102462974 -0500
+@@ -699,6 +699,7 @@
+      * denies the run with it — there is no run check without a byte to
+      * `memchr`. One struct, two facts: `req_whole_run` and `req_run`. */
+     ReqRun    req_run;
++    int req_keep1; /* PROTO: 1 + the byte whose test the wide run would drop; 0 none */ ReqRun    req_top[2]; bool req_keeps, req_never, req_walked; unsigned req_restored;
+     /* [RUN-POS-SET] stage 2p E2 core: the req walk's byte-level piece
+      * description of the whole pattern (`req_pieces`); inert, no reader
+      * but `--emit-facts`. Empty (`ng < 0`) under `-fno-req-run`/`-byte`. */
+diff -ruN -x '*.o' /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/src/facts/req.c /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/src/facts/req.c
+--- /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/src/facts/req.c	2026-12-21 21:43:10.000000000 -0500
++++ /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/src/facts/req.c	2026-12-22 00:10:38.570039616 -0500
+@@ -314,8 +314,6 @@
+     int ahead;
+     /* span_arms L3 (D-11): TOP's BACK row's cap, `ReqWalkParams.lb_bytes` */
+     long long lb_bytes;
+-    /* review r65 A: `ReqWalkParams.fwd_reentry`, read by BACK's `displaces` */
+-    bool fwd_reentry;
+     /* l2fix R-3: `ReqWalkParams.handoff`, read by `rb_top_rg` only */
+     bool handoff;
+ } RbWalk;
+@@ -1800,25 +1798,6 @@
+         || (c->lo < c->hi && best->off >= PCREC_W_UNBOUNDED);
+ }
+ 
+-/* BACK's displacement condition (span_arms §14.4 L3, REV 3.3 addendum, review
+- * r65 A): a forward scan declines its re-entry at K < 0
+- * (`req_k_reentry_sound`, src/gen/emit_dfa.c) unless the forward machine is
+- * PRIMED and its `s0-fresh` holds (U3 3d-B), which this stage cannot know
+- * (the run choice is made before the machine is built), so the rule keeps
+- * the landmark: a cost choice, never an answer; trigger to read the primed
+- * half (D77): a primed fact-HOLDS bench cell whose BACK run was refused and
+- * that loses for want of it. So on a compile that may
+- * re-enter a forward scan (`fwd_reentry`) a BACK run that displaced the
+- * LANDMARK the re-entry keeps traded that re-entry for a start-byte scan, up
+- * to x10 slower than what it displaced. There BACK displaces only where no
+- * such landmark exists (`rb_top_landmark_free`). Where no forward re-entry
+- * exists the run choice decides. */
+-static bool rb_top_back_displaces(const RbWalk *w, const RbRun *best, const RbSet *set,
+-                                  const RbCand *c)
+-{
+-    return !w->fwd_reentry || rb_top_landmark_free(best, set, c);
+-}
+-
+ /* AHEAD's displacement condition (span_arms §14.3 D-4, L2; review r131
+  * DISPLACES-1, R-1): a candidate whose K is BOUNDED keeps every re-entry the
+  * best so far had (K >= 0: the forward scan re-enters on it, span_arms
+@@ -1836,7 +1815,7 @@
+ }
+ 
+ static const RbTopRow rb_top_rows[] = {
+-    { rb_top_back_when, rb_top_back, rb_top_back_displaces, PCREC_WALK_ARM(LOOK) },
++    { rb_top_back_when, rb_top_back, NULL, PCREC_WALK_ARM(LOOK) },
+     { rb_top_ahead_when, rb_top_ahead, rb_top_ahead_displaces, PCREC_WALK_ARM(LOOK) },
+ };
+ 
+@@ -1856,14 +1835,17 @@
+  * candidate row displaces the best so far and wins the run choice; each
+  * row's `displaces` cell reads that running best where it is stated
+  * (`rb_top_judged`; review r140 MOVERS-1). */
+-static RbCand rb_top(const RbWalk *w, const RbRuns *root, const RbSet *set)
++static RbCand rb_top(const RbWalk *w, const RbRuns *root, const RbSet *set, bool admit, bool *keeps)
+ {
+     size_t i;
+     RbCand best = { root->best, 0, root->best.n };
+     RbCand cand;   /* outside the body: a macro argument */
+     RB_ROW_EACH(i, w, rb_top_rows, rb_top_rows[i].when(w, root), {
+         cand = rb_top_rows[i].cand(w, root);
+-        if (rb_top_rows[i].displaces(w, rb_top_judged(root, &best.run), set, &cand) &&
++        const RbRun *jd = rb_top_judged(root, &best.run);
++        bool may = rb_top_rows[i].displaces ? rb_top_rows[i].displaces(w, jd, set, &cand) : admit;
++        if (!rb_top_rows[i].displaces) *keeps = !rb_top_landmark_free(jd, set, &cand);
++        if (may &&
+             rn_cmp(w, &best.run, &cand.run) < 0)
+             best = cand;
+     });
+@@ -1880,7 +1862,7 @@
+  * the harness lever (span_arms §3.7) and the byte-rate the run choice's tie
+  * rows read. */
+ void pcrec_req_walk(Ctx *cx, const Ast *root, const ReqWalkParams *p,
+-                    RbSet *set, RbCand *run, PdDesc *pieces, bool *never)
++                    RbSet *set, RbTops *top, PdDesc *pieces, bool *never)
+ {
+     RbWalk *w = pcrec_arena_alloc(&cx->arena, sizeof *w);
+     w->cx = cx;
+@@ -1891,12 +1873,13 @@
+     w->onebyte_max = p->onebyte_max;
+     w->ahead = 0;
+     w->lb_bytes = p->lb_bytes;
+-    w->fwd_reentry = p->fwd_reentry;
+     w->handoff = p->handoff;
+     RbVal *v = pcrec_arena_alloc(&cx->arena, sizeof *v);
+     rb_walk(w, root, v);
+     *set = v->set;
+-    *run = rb_top(w, &v->runs, &v->set);
++    top->keeps = false;
++    top->cand[0] = rb_top(w, &v->runs, &v->set, false, &top->keeps);
++    top->cand[1] = rb_top(w, &v->runs, &v->set, true, &top->keeps);
+     *pieces = v->desc;
+     *never = v->runs.never;
+ }
+diff -ruN -x '*.o' /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/src/gen/emit_dfa.c /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/src/gen/emit_dfa.c
+--- /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/src/gen/emit_dfa.c	2026-12-21 21:43:10.000000000 -0500
++++ /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/src/gen/emit_dfa.c	2026-12-22 00:19:43.376909808 -0500
+@@ -1603,7 +1603,7 @@
+     const ReqRun *run = pcrec_fact_req_whole_run_stated(cx);
+     const LandCtx *lc = pcrec_fact_landmark_ctx_stated(cx);
+     mf_need need = site_kind_of(cx, SKS_PRE) == MF_SK_VM_ATTEMPT ? MF_REQUIRED : MF_OPTIONAL;
+-    int nm = 0, k = 0;
++    int nm = 0, k = 0, keep_i = -1;
+     for (int b = 0; b < 256; b++) nm += (set->bits[b >> 3] >> (b & 7)) & 1;
+     int np = nm + (run->whole_len >= 2);
+     *n = (uint16_t)np;
+@@ -1618,6 +1618,7 @@
+             pcrec_memfn_term_bits(&p[k].term[i], i - w, lc->member[b]->set[w - 1 - i],
+                                   MF_OPTIONAL);
+         pcrec_memfn_term_byte(&p[k].term[w], 0, b, need);
++        if (cx->job->pf.req_keep1 == b + 1) keep_i = k;
+         p[k].member_order = b == set->rightmost ? (uint16_t)nm : (uint16_t)MF_ORDER_UNKNOWN;
+         p[k].nterm = (uint8_t)(w + 1);
+         k++;
+@@ -1638,6 +1639,7 @@
+     }
+     for (int i = 0; i < np; i++) {
+         p[i].need = need;
++        if (i == keep_i) { p[i].need = MF_REQUIRED; p[i].term[p[i].nterm - 1].need = MF_REQUIRED; }
+         p[i].plan_hint = MF_NO_PRED;
+         p[i].span_class = MF_SPAN_PRESENCE;
+         /* one writer per entry (review r65 H): the run's entry (stated
+diff -ruN -x '*.o' /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/memfn/src/kit.h /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/memfn/src/kit.h
+--- /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/memfn/src/kit.h	2026-12-21 21:43:10.000000000 -0500
++++ /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/memfn/src/kit.h	2026-12-22 00:11:05.374352504 -0500
+@@ -536,6 +536,8 @@
+  * two-member cube (kit_pos_spelled). "Findable" is the kit's PRIVATE rule:
+  * no host reads it (D157). */
+ typedef enum { KIT_CAND_EXACT, KIT_CAND_FINDABLE } kit_cand;
++#define kit_find_cost MF_NS(kit_find_cost)
++uint32_t kit_find_cost(const uint32_t *rate, const uint8_t *set);
+ #define kit_run_member MF_NS(kit_run_member)
+ kit_member kit_run_member(const uint32_t *rate, kit_pos_at *at, const void *src, unsigned n,
+                           kit_cand cand, const kit_member *after, int tie);
+diff -ruN -x '*.o' /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/memfn/src/kit_pos.c /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/memfn/src/kit_pos.c
+--- /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/memfn/src/kit_pos.c	2026-12-21 21:43:10.000000000 -0500
++++ /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/memfn/src/kit_pos.c	2026-12-22 00:15:15.423124995 -0500
+@@ -82,6 +82,16 @@
+  * (translate's ranking does). Positions are keyed by their index j in the
+  * run, a translation of a_mass_choose's offsets; the answers agree because
+  * the row is such an order. */
++
++/* PROTO pair rule: PROTO_PAIR unset/0 = the mass; 1 = refuse; 2 = price */
++static uint32_t proto_cost(uint32_t m, unsigned k)
++{
++    const char *e = getenv("PROTO_PAIR");
++    if (!e || *e == '0' || !k) return m;
++    return *e == '1' ? (k - 1) * (1u << 23) + m : k == 1 ? m : m * (k * (unsigned)(*e - '0') / 2);
++}
++uint32_t kit_find_cost(const uint32_t *rate, const uint8_t *set)
++{ return proto_cost(kit_mass(rate, set, 1, KIT_MASS_SUM), kit_pos_count(set)); }
+ kit_member kit_run_member(const uint32_t *rate, kit_pos_at *at, const void *src, unsigned n,
+                           kit_cand cand, const kit_member *after, int tie)
+ {
+@@ -90,7 +100,7 @@
+         uint8_t buf[32];
+         const uint8_t *set = at(src, j, buf);
+         if (cand == KIT_CAND_EXACT ? kit_pos_count(set) != 1 : !kit_pos_spelled(set)) continue;
+-        kit_pick c = { (int)j, (int32_t)j, kit_mass(rate, set, 1, KIT_MASS_SUM) };
++        kit_pick c = { (int)j, (int32_t)j, kit_find_cost(rate, set) };
+         if (after && !kit_pick_takes(&c, after->mass, tie, after->pos))
+             continue;                   /* ranked at or before `after` */
+         if (kit_pick_takes(&b, c.v, tie, (int32_t)j)) b = c;
+diff -ruN -x '*.o' /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/memfn/src/presence.c /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/memfn/src/presence.c
+--- /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/memfn/src/presence.c	2026-12-21 21:43:10.000000000 -0500
++++ /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/memfn/src/presence.c	2026-12-22 00:11:05.374527453 -0500
+@@ -284,7 +284,7 @@
+     kit_member prev = { -1, 0 };
+     if (after) {
+         uint8_t buf[32];
+-        prev = (kit_member){ after->scan, kit_mass(rate, at(src, after->scan, buf), 1, KIT_MASS_SUM) };
++        prev = (kit_member){ after->scan, kit_find_cost(rate, at(src, after->scan, buf)) };
+     }
+     kit_member sc = kit_run_member(rate, at, src, n, run_modes[m].cand, after ? &prev : NULL, o.tie);
+     kit_run_reply r = KIT_RUN_NONE;
+@@ -365,15 +365,14 @@
+     if (rs) {
+         rr = kit_run_decide(rate, kit_run_opts_of(art, s, KIT_RUN_WHOLE), kit_wspan_at, rs,
+                             rs->len, NULL);
+-        if (rr.has_scan) scan_mass = kit_mass(rate, rs->set[rr.scan], 1, KIT_MASS_SUM);
++        if (rr.has_scan) scan_mass = kit_find_cost(rate, rs->set[rr.scan]);
+         else if (run_noscan) *run_noscan = 1;
+     }
+     int rsc = rs && rr.has_scan;
+ 
+     /* P4: set-leads, the set's pick against the run's scan member */
+     if (rsc && q >= 0)
+-        out->set_leads = kit_mass(rate, kit_pres_member_term(&s->pspans[best])->set, 1,
+-                                  KIT_MASS_SUM) < scan_mass;
++        out->set_leads = kit_find_cost(rate, kit_pres_member_term(&s->pspans[best])->set) < scan_mass;
+ 
+     /* P2 (G1): the proof against the leading check (an exact scan position's
+        byte, else the set's pick); a run with no scan is RUN-LESS here (the
+diff -ruN -x '*.o' /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/memfn/src/window_stop.c /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/memfn/src/window_stop.c
+--- /var/tmp/pcrec-pcrec/scratch/crit-looklocdes2-design/tree/memfn/src/window_stop.c	2026-12-21 21:43:10.000000000 -0500
++++ /var/tmp/pcrec-pcrec/scratch/looklocdes3/P/memfn/src/window_stop.c	2026-12-22 00:11:05.374603657 -0500
+@@ -169,8 +169,9 @@
+         if (r && p->stretch && o >= r->start && o < r->start + r->len && o != rs)
+             continue;                   /* inside R: the run decision's one */
+         int row = p->stretch ? T_MASS_STRETCH : T_MASS_SET;
+-        if (kit_pick_takes(&best, p->mass, row, (int32_t)k + WF_LO))
+-            best = (kit_pick){ (int)k, (int32_t)k + WF_LO, p->mass };
++        unsigned long long pc = kit_find_cost(x->d->rate, p->set);
++        if (kit_pick_takes(&best, pc, row, (int32_t)k + WF_LO))
++            best = (kit_pick){ (int)k, (int32_t)k + WF_LO, pc };
+     }
+     m->has_stop = 1;
+     m->stop = best.key;
