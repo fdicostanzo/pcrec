@@ -439,7 +439,9 @@ maintained at a fold, never recomputed per attempt, and the prefix counts
 survive slot shifts (the structure is the lane's choice, the property is
 stated); (b) a WORK BOUND, a `limits.def` row (tier "compile budget", value set
 by the 2b census over corpus and bench, no presumed value) counting adjacency
-calls plus interval comparisons per alternation, over which the owner leaves
+calls plus interval comparisons per alternation (since K198 also what the merge
+passes read, at a price of its own; `src/opt/altnf.c`'s header lists what is
+charged and what is not), over which the owner leaves
 the REST of that list as it is (sound, today's form; a decline, never a
 refusal); (c) the lane's measured worst case, as above.
 

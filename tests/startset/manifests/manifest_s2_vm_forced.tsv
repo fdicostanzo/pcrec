@@ -5556,3 +5556,7 @@ tests/recursion/kreset.rxt:72	--features recursion,assertions,lookaround,match-s
 tests/recursion/kreset.rxt:82	--features recursion,assertions,lookaround,match-start-reset	283f3d283f31292928615c4b622963
 tests/recursion/kreset.rxt:88	--features recursion,assertions,lookaround,match-start-reset	78283f3d283f31292928615c4b6229
 tests/recursion/kreset.rxt:94	--features recursion,assertions,lookaround,match-start-reset	283f21283f31292928615c4b622963
+# pinregen (2026-12-22): +3 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/altcls/altnf_rules.rxt:218		61283f3a6262296361627c6162
+tests/altcls/altnf_rules.rxt:224		61627c617c61647c63
+tests/altcls/altnf_rules.rxt:230		637c61633f7c61

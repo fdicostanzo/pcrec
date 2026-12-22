@@ -3,8 +3,8 @@
 # POSITIONS.
 #
 # Rule M folds two branches equal at every position but `p`. The plant widens
-# the one key predicate (`anf_in_key`, read by the hash and the equality test
-# alike) to drop position `p - 1` too, so `(?i)β`'s boxes `ce 92`, `ce b2`,
+# the key in both places that spell it (`anf_key`, the hash, and `anf_key_diff`,
+# the equality test) to drop position `p - 1` too, so `(?i)β`'s boxes `ce 92`, `ce b2`,
 # `cf 90` fold into `ce [92 b2 90]`: a superset at one position and a lost
 # member at the other. Answer witness (tests/utf8/altnf_lowering.rxt block
 # 1): `ΐ` (`ce 90`) must not match and `ϐ` (`cf 90`) must; libpcre2 is the
@@ -21,5 +21,23 @@ SAB_REACH_EXPECT='alternation entry (2 branches)'
 SAB_REACH_POP='tests/utf8/altnf_lowering.rxt|^pattern \(\?i\)β|2'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return i != p;'
-SAB_AFTER='    return i != p && i + 1 != p;   /* SABOTAGE S1880: two positions left out of the key */'
+SAB_BEFORE='    return p < 0 ? b->sum : b->sum - anf_mix(b->ph[p], p);
+}
+
+/* The first position other than `p` at which mergeable branches `a` and `b` of
+ * one width differ, or that width when there is none (`p` = -1: no position
+ * is left out). */
+static int anf_key_diff(const AnfBr *a, const AnfBr *b, int p)
+{
+    int i = 0;
+    while (i < a->w && (i == p || '
+SAB_AFTER='    return p < 0 ? b->sum : b->sum - anf_mix(b->ph[p], p) - (p > 0 ? anf_mix(b->ph[p - 1], p - 1) : 0);   /* SABOTAGE S1880: two positions left out of the key */
+}
+
+/* The first position other than `p` at which mergeable branches `a` and `b` of
+ * one width differ, or that width when there is none (`p` = -1: no position
+ * is left out). */
+static int anf_key_diff(const AnfBr *a, const AnfBr *b, int p)
+{
+    int i = 0;
+    while (i < a->w && (i == p || i + 1 == p || '

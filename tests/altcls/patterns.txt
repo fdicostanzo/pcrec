@@ -121,3 +121,7 @@ frank|fr(?:x*)ed
 (?:a\Kc|bc)
 (?:x(?:y)*z|w(?:y)*z)
 (?:a(x)|b(x))
+# review r283 F2: an opened front group, a span counted for one width, a head of two elements
+a(?:bb)cab|ab
+ab|a|ad|c
+c|ac?|a
