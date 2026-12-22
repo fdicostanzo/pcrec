@@ -117,3 +117,5 @@ b7be96dee30ba8bc140bf750158dfface749fe04	refs/heads/cloud/main/test/earlyrefuse-
 - Last ruling applied: R-1 (no box work 20:00 to 03:00).
 - K151 and K154 marked FIXED, their plan rows moved to plan_completed.md; K164 and K165 have addenda and stay open.
 - Files also in lane k192fix's area: `src/gen/emit_vm.c`. I changed only the call, splice and region functions, the slot counting of a spliced call, and the class re-spelling's search text.
+OWED: none
+(The two cloud verdicts above are still to come and reach main as CLOUD-DONE.)
