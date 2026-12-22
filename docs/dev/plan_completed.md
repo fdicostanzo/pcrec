@@ -6882,6 +6882,14 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   next: none
   refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 
+- [SWEEP-HASH-PATTERNS] STATE:completed — emit_sweep drops pattern lines starting with `#`: a population nobody counts
+  completed: 2026-12-22 lanes toolrows and toolrowsfix: the writer escapes a leading `#` or space, the reader says how many lines it skipped
+  filed: 2026-12-21 lane rowclose, split from [REQ-EMPTYCAT] (lane identfix 2026-11-09)
+  status (2026-12-22): DONE. The refusal on a differing skipped count is dropped (ruling on review r285): no patterns file declares a count to differ from, and the reader says it
+  next: none
+  refs: scripts/emit_sweep.py; docs/dev/reviews/2026-12-22-r285-toolrows-code.md; docs/dev/learnings.md §3; [REQ-EMPTYCAT] (closed parent, plan_completed.md)
+  Known remainder (r285 TOOL-13): an EMPTY pattern still cannot be written to a patterns file; it reads back as a blank line, which is counted. 9,743 of 9,744 patterns round-trip; the vocabulary has no spelling for the empty one.
+
 ## Completed 2026-12-22 (lane quadwalkfix)
 
 - [COVER-WALK-QUAD] STATE:completed — cc_width/kn_walk in known.c quadratic on repeated .*a

@@ -2724,21 +2724,17 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: the next counterfactual reader (stage 2's VM walk, a second deep `under` read) or the next toggle site
   refs: docs/dev/reviews/2026-10-29-r7-landwalk3.md; docs/dev/lanes/p1build_report.md; src/gen/emit_dfa.c (pcrec_cand_lmwalk_next_cf); [LANDWALK] (closed parent, plan_completed.md)
   Reentrant and longjmp-safe, lets `under` propagate as the static walk assumes, and unifies the ladder's shrink test, the memo and the facts hook (forest-for-trees: the family's third member, so proposed, not built).
-- [SWEEP-HASH-PATTERNS] STATE:not-started — emit_sweep drops pattern lines starting with `#`: a population nobody counts
-  filed: 2026-12-21 lane rowclose, split from [REQ-EMPTYCAT] (lane identfix 2026-11-09)
-  status (2026-12-22): lane toolrows: fixed: the writer escapes a leading `#` or space and the reader says how many lines it skipped; NOT built: the refusal on a differing skipped count (no file declares a count to differ from; needs a ruling)
-  next: at the next emit_sweep change: the writer escapes a leading `#`, and emit_sweep refuses a file whose skipped count differs
-  refs: scripts/emit_sweep.py; docs/dev/learnings.md §3; [REQ-EMPTYCAT] (closed parent, plan_completed.md)
-- [CLOUD-SKIP-VERDICT] STATE:not-started — cloud verdict names skipped rows and SIMD rows declare the CPU feature they need
+- [CLOUD-SKIP-VERDICT] STATE:not-started — SIMD rows declare the CPU feature they need (the verdict already names skipped lines)
   filed: 2026-12-21 lane rowclose, unmet [CLOUD-SUITE] requirement 1
-  status (2026-12-22): lane toolrows: half done: the verdict names the skipped lines; open: the per-row CPU-feature declaration (needs a design: which rows, what field)
-  next: list the SKIP lines in the verdict; declare the needed feature on SIMD-needing rows
-  refs: tests/ci/cloud_gather.sh; [CLOUD-SUITE] (closed parent, plan_completed.md)
+  status (2026-12-22): first half done (lanes toolrows, toolrowsfix; r285 TOOL-6): the verdict names the skipped lines, real SKIP lines first. Open: the per-row CPU-feature declaration
+  next: design which rows declare a CPU feature and in what field
+  refs: tests/ci/cloud_gather.sh; docs/dev/reviews/2026-12-22-r285-toolrows-code.md; [CLOUD-SUITE] (closed parent, plan_completed.md)
 - [CLOUD-PRUNE] STATE:not-started — cloud/ branches are deleted after their run, without a hand step
   filed: 2026-12-21 lane rowclose, unmet [CLOUD-SUITE] requirement 4
-  status (2026-12-22): lane toolrows: half done: --prune pushes one delete per 100 branches; open: the call from the watcher path (it would delete on origin unattended: owner go), and only ledger branches are pruned
-  next: make --prune delete without the per-branch hook run, and call it from the watcher path
-  refs: scripts/cloudrun; scripts/hooks/pre-push; [CLOUD-SUITE] (closed parent, plan_completed.md)
+  status (2026-12-22): first half done (lanes toolrows, toolrowsfix; r285 TOOL-2..5): one push per 100 branches, only at the ledger's commit, only what git reports deleted is recorded. Open: the watcher call, a reused name (below); only ledger branches are pruned
+  next: a run row clears an older prune row of its name; then call --prune from the watcher path (it deletes on origin unattended: owner go)
+  refs: scripts/cloudrun; scripts/hooks/pre-push; docs/dev/reviews/2026-12-22-r285-toolrows-code.md; [CLOUD-SUITE] (closed parent, plan_completed.md)
+  A reused name (r285 TOOL-15): the ledger's P row is keyed by branch name with no order, so a branch pushed again under a pruned name is skipped by --prune and called pruned by --list and --status. The three readers of the P rows are all in scripts/cloudrun.
 - [CLOUD-SUITE-BUDGET] STATE:not-started — the cloud full suite stays within 20 runners by default, override to 40
   filed: 2026-12-21 lane rowclose, unmet [CLOUD-SUITE] requirement 10
   status (2026-12-22): lane toolrows: not built: needs a ruling on how a suite-wide budget is split over the kinds and how an override reaches the workflow (today it gets only the branch name)

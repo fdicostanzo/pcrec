@@ -1102,7 +1102,7 @@ sab_files=()
 matched_ids=" "
 for f in "$SAB_DIR"/S*.sh; do
     [ -e "$f" ] || continue
-    base=${f##*/}    # no fork: one per definition per id cost 46 s on 15 ids
+    base=${f##*/}    # no fork, as in the per-id loop above
     if [ "${#IDS[@]}" -gt 0 ]; then
         hit=""
         for id in "${IDS[@]}"; do
