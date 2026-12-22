@@ -186,13 +186,20 @@ CELL_FLOORS="amd64/w16:163:75:158 amd64/w32:100:72:455"   # family/level:U:L:A  
 # sites), one literal per pass tag; the plant "the rate rule on cubes too"
 # moves the main rng's draws and reds it. A change that legitimately moves
 # today's site file re-pins these with its own named run, as a floor re-pin.
-SITE_HASHES="x86-64-v3.0.1:991f06252c6c74704e30076ae144c911e5757622ec935cd5b54964bd92296ca7
-x86-64-v3.1.1:bce52ce0346c152c028b4982005387cac605df5f2688e2b34fddbcd17bffea0b
-x86-64.0.1:7e3cfc6cffd0753967e1a2fda1d7aa2d5f0d982b20cde570478587a912306cfc
-x86-64.1.1:7346e225fb723d93cdeda5ccd33eb8272b20ab84df1fc68012ac54affdbb0696
-generic.0.1:c38f81972d41c9bd32557d4a786ed6c9d9b24f76ee30534aae751b4f431598c8
-generic.1.1:c95e82f9cfc3462ca6c92a803f603fb961d30b6411d113e6cdca53ae483ce3ec
-generic.0.0:21cde5415e8e8c159577afdc778e31d184de8a97b804996b32c33e098e6d8040"
+# RE-PINNED 2026-12-22 (lane keepbyte2, R-58): the PRES row PL tests the set's
+# pick unless something proves its byte. 69 of the 354 sites moved, the same 69
+# in every pass: 26 test a byte of the REST list first instead, 43 test one
+# more byte, never one the run's verified extent holds. Site 286 loses its vrun
+# rungs with it, and so does one wide-stream site: vrun serves a site with one
+# predicate only. Cause shown by a build of this kit with PL's fact never
+# set: it writes the seven files pinned before, byte for byte.
+SITE_HASHES="x86-64-v3.0.1:5cbff1bfb75c163d0fa729546c6a2d5833d2db85eb92e8db80db23530cceda4c
+x86-64-v3.1.1:3bf9a8f80ae6070c2a8b5f0a38826c125bad1760fa8009382ddeaa19054c6d86
+x86-64.0.1:eafefd7fa87b61f8637bed2bd085356d39dca51ad4e6cb57b737ed0568aab2b8
+x86-64.1.1:13c180c2bc85d99909d60b14076fc8b883651bc0fafd2ca85ae0d4cbcb6dd33f
+generic.0.1:bc08e5bba24393415c4c9b41e0ec1d8e55d79162902c049f83b738690d5ffcd7
+generic.1.1:0d6f13275288166d171d38d9fae0d9748975437b80cd25997fd2f2af7897b08a
+generic.0.0:4283a834d750eae3e7a075fd438dc8a28836ef924bffd807a3ef8a5e24e94655"
 # THE WIDE STREAM's populations, per pass (the generator's G2PWIDE census
 # and the driver's `G2P partd` line). MEASURED 2026-11-13 by lane partd on the
 # Linux dev box (seed 20261110, 400 + 300 wide sites): each floor is the

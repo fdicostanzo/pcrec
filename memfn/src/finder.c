@@ -923,8 +923,10 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
         if (!strcmp(t->id, "PL")) { /* the pick's own span; would P2 have dropped it? */
             k.member = (uint8_t)(pk.set_pick + 1);
             lone = (int)i;
+            gate_tctx hush = tc;        /* P2 decides nothing here: no record, no count */
+            hush.quiet = 1;
             cls->pres_lone = p2 < FD_NROWS &&
-                             kit_ask(&fd_table, p2, &in, MF_PH_DEFINE, 0, &q, &tc, NULL);
+                             kit_ask(&fd_table, p2, &in, MF_PH_DEFINE, 0, &q, &hush, NULL);
         }
         if (!member) k.member = 0;  /* the run span's `member` is 0 and UNREAD (memfn.h
                                        mf_link; F13): its stretch is `cls->run`'s */

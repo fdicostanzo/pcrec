@@ -25,6 +25,8 @@ import os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib"))
+import pcrec_tmproot  # noqa: F401  (roots tempfile under the pcrec temp root)
 import gate_growth as gg
 
 OFF = "no-lone-byte"
