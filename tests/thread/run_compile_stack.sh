@@ -369,7 +369,9 @@ esac
 # cap: every attempt stops at the size limits, the smallest factor ships.
 # Measured 2026-12-22, resident, before and after: six nested {41} 2,975 and
 # 39 MB, the ring of 20 calls 597 and 15, the optional nest 1,605 and 127, the
-# sequence over 4,096 and 26, twelve nested {41} over 120 s and 0.1 s.
+# sequence over 4,096 and 26, twelve nested {41} over 120 s and 0.1 s. The two
+# class alternations are 8,001 words each to the island analysis, which declines
+# them at every emitted copy: 3,082 and 24 MB, 1,106 and 40 (K208).
 STOP_CAP=$((200 << 20))
 python3 -I - "$WORKDIR" <<'PYEOF'
 import sys
@@ -386,10 +388,13 @@ P = {
  "n6": "(x(?2))(" + "(a)?" * 2200 + ")" + nest("(?1)", 5, "(?:", "){8}"),
  "n7": "(?:" + "".join("(%s(?%d)?)" % (nest("(?>a|bc)", 7, "(?:", "){41}"), (j + 1) % 12 + 1)
        for j in range(12)) + "){0}x(?1)",
+ "n8": nest("(?:[a-t][a-t][a-t]|z)", 3, "(?:", "){41}"),
+ "n9": "(?:[a-t][a-t][a-t]|z)" * 160,
 }
 for k, p in P.items(): open("%s/%s.pat" % (sys.argv[1], k), "w").write(p)
 PYEOF
-for m in "n1 six nested {41}" "n2 a ring of 20 calls" "n3 an optional nest of repeats" "n4 a sequence in four repeats" "n5 twelve nested {41}"; do
+for m in "n1 six nested {41}" "n2 a ring of 20 calls" "n3 an optional nest of repeats" "n4 a sequence in four repeats" "n5 twelve nested {41}" \
+         "n8 a class alternation in three nested {41}" "n9 160 class alternations in a row"; do
     read -r mpat mwhat <<< "$m"
     mout="$("$TIMEOUT_BIN" 10 "$GDRIVER" one "$STOP_CAP" "$COMPILE_STACK" 0 all 2 "$WORKDIR/$mpat.pat" 2>"$WORKDIR/mem.err")"; mrc=$?
     case "$mrc:$mout" in

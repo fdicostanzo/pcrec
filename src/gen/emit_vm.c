@@ -4564,7 +4564,7 @@ static void vm_isl_insert(Vm *v, VmIsl *t, const uint8_t *w, int len, int idx)
  * calls it to learn `pushes` before emission, which is the only honest way to
  * mirror an emission whose push count is a property of the trie rather than of
  * the branch count. */
-static bool vm_isl_build(Vm *v, VmIsl *t, const Ast *a)
+static bool vm_isl_try(Vm *v, VmIsl *t, const Ast *a)
 {
     memset(t, 0, sizeof *t);
     if (pcrec_cx_xhas(v->cx, PCREC_XKEY(ALT_ISLAND))) return false;
@@ -4769,6 +4769,21 @@ static bool vm_isl_build(Vm *v, VmIsl *t, const Ast *a)
     {
     }
     return true;
+}
+
+/* `vm_isl_try`, giving back the arena of a DECLINED analysis: the word list and
+ * the trie of an alternation that stays a chain, up to `VM_ISL_MAX_WORDS`
+ * words, are asked for again at every emitted copy, and kept they were
+ * gigabytes (K208). Nothing the analysis allocates outlives it but the trie of
+ * an accepted island, which its caller emits from, in text of its size. */
+static bool vm_isl_build(Vm *v, VmIsl *t, const Ast *a)
+{
+    ABlock *blk;
+    size_t used;
+    pcrec_arena_top(&v->cx->arena, &blk, &used);
+    const bool island = vm_isl_try(v, t, a);
+    if (!island) pcrec_arena_release_to(&v->cx->arena, blk, used);
+    return island;
 }
 
 /* The candidate list at node `x`: every accept on the root..x path, ASCENDING

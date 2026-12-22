@@ -501,7 +501,8 @@ void *pcrec_arena_alloc(Arena *a, size_t sz);   /* zeroed, 16-aligned */
 void  pcrec_arena_free(Arena *a);
 /* The arena's top as a mark (its newest block and that block's fill), and
  * the release of every byte allocated since one: the recovery frame's
- * `arena-top` row (src/core/frame.c, a DECLINE landing). */
+ * `arena-top` row (src/core/frame.c, a DECLINE landing), and a declined island
+ * analysis (`vm_isl_build`, src/gen/emit_vm.c). */
 void  pcrec_arena_top(Arena *a, ABlock **blk, size_t *used);
 /* True in the POISON variant (`-DPCREC_ARENA_POISON`, `make asan`'s trees):
  * a mark fills the newest block, so a release FREES every byte allocated
