@@ -1,0 +1,9 @@
+== RECOUNT: main 5e979a56d (N) against main + keep_row.diff (P), 6,262 corpus patterns
+byte asked 6262 moved 29 newly refused 0 exit codes differ 0 Counter({'lone test': 28, 'in front of the run': 1}) [b'(?:alpha|alps|alp)x', b'(?<=(?:a{0,2}){0}x)y', b'(?<=(?:a{30000}){0}(?:b{30000}){0}(?:c{30000}){0}x)y']
+ub asked 6262 moved 25 newly refused 0 exit codes differ 0 Counter({'lone test': 24, 'in front of the run': 1}) [b'(?:alpha|alps|alp)x', b'(?<=(?:a{0,2}){0}x)y', b'(?<=(?:a{30000}){0}(?:b{30000}){0}(?:c{30000}){0}x)y']
+utf8 asked 6262 moved 51 newly refused 0 exit codes differ 0 Counter({'in front of the run': 30, 'lone test': 21}) [b'((a{2,3})){2,3}c', b'(?+1)a(a+)b', b'(?1)a(a+)b']
+vm asked 6262 moved 0 newly refused 0 exit codes differ 0 Counter() []
+ubvm asked 6262 moved 0 newly refused 0 exit codes differ 0 Counter() []
+nohand asked 6262 moved 23 newly refused 0 exit codes differ 0 Counter({'lone test': 17, 'in front of the run': 6}) [b'(?:alpha|alps|alp)x', b'(?<=\xc3\xa9a|\xc3\xa9b|\xc3\xa7{1,2})x', b'(?<=\xc3\xa9{2,3}|\xc3\xa9)x']
+fpf asked 6262 moved 23 newly refused 0 exit codes differ 0 Counter({'lone test': 22, 'in front of the run': 1}) [b'(?:(?<=xa)b|(?<=b)[bc]){1,2}d', b'(?:alpha|alps|alp)x', b'(?<=a)?(?<=b)c']
+ubfpf asked 6262 moved 22 newly refused 0 exit codes differ 0 Counter({'lone test': 21, 'in front of the run': 1}) [b'(?:(?<=xa)b|(?<=b)[bc]){1,2}d', b'(?:alpha|alps|alp)x', b'(?<=a)?(?<=b)c']
