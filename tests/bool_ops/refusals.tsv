@@ -91,3 +91,4 @@ tilde	-	a&b~	3	'~' stands only at the start of an operand of '&'; write \~ for t
 14	--count-groups	a&b	1	'&' is not built yet
 10	--emit-facts	a\Kb&..	1	\K needs the VM engine, which cannot run '&'
 14	--emit-facts	a&b	1	'&' is not built yet
+10	--no-captures --callout 1:once	(?:a+&b)x(?C1)	9	callout at offset 9 is marked once but can fire again: the '&' at offset 5 can be backtracked into; a callout needs the VM engine, which cannot run '&'

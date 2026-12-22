@@ -447,7 +447,7 @@ pcrec --pattern-esc -o out.c --pattern '"a\tb\x41"'   # compiles a<TAB>bA
 <a id="s2-13"></a>
 ### 2.13 `--count-groups --pattern PATTERN`
 
-<a id="s2-13-p1"></a>[2.13¶1] Runs the real parser and the compile's checks that follow it, up to (not including) building and emitting the matcher, and prints the capturing-group count (`--count-groups --pattern 'a(b)(c(d))'` prints `3`). A pattern pcrec refuses is refused with the diagnostic a compile would give. Its cost is the parse's, linear in the pattern, unless the pattern holds a lookbehind whose length reads a backreference or a call; such a pattern also builds the call graph, as a compile does.
+<a id="s2-13-p1"></a>[2.13¶1] Runs the real parser and the compile's checks that follow it, up to (not including) building and emitting the matcher, and prints the capturing-group count (`--count-groups --pattern 'a(b)(c(d))'` prints `3`). A pattern pcrec refuses is refused with the diagnostic a compile would give. Its cost is the parse's, linear in the pattern, unless the pattern holds a lookbehind whose length reads a backreference or a call; such a pattern also builds the call graph, as a compile does. Captures are off for this query, so the one refusal a compile can give that it does not is module `bool-ops`' about a live capture (`pattern_language.md` §7.13¶4): `--features all,bool-ops --count-groups` judges `(a)&b` as a compile under `--no-captures` would.
 
 <a id="s2-14"></a>
 ### 2.14 `--probe-ask WANT CONSTRUCT`
