@@ -3,7 +3,8 @@
 ## Summary
 
 - `pcrec_cpset_add` compared the whole set from its start on every add. An alternation of single letters also rebuilds its set at each fold, so its compile was cubic: 86.1 G instructions at 4,000 CJK letters. It is 0.12 G now.
-- The fix is in `src/core/cpset.c` only, so every caller gets it. No other lane's file is touched.
+- The fix is in `src/core/cpset.c`, so every caller gets it, plus the Unicode fold walk in `src/core/fold.c`. No other lane's file is touched.
+- Same output: 27,282 compiles compared (corpus and bench), 0 movers, 0 diagnostic changes, none over x1.05.
 - The second row ([CLASS-UTF8-FLOOR]) has a different cause, in `src/ir/dfa.c`, which is lane subsetwide's. Nothing was built for it; its plan row is rewritten.
 - K160 (alternation owner, both doors) had this same cause. Its entry carries the measurements; main closes it at landing.
 
@@ -38,6 +39,8 @@ The two rows share no cause: no code point set function is in the top nine of an
 - `cpset_splice`: replaces a run of intervals with one `memmove` of the tail. `add` and `remove` are both search + splice; `has` is the search.
 - `pcrec_cpset_add_set` into an empty set is a copy. Its input must be normalised; the callers pass published lists, other builders' lists and the generated Unicode lists.
 
+`src/core/fold.c`: the Unicode fold visits only the links inside the set's intervals (`fold_link_in`), one search per interval. It used to probe all 2,938 links for every caseless letter. The first build kept that loop, and its search cost more than the old early exit: 6 corpus and bench rows went over the x1.05 stop number (worst x1.126, evidence in the red `idcost` job of 10:43). With the new walk no row does.
+
 Not built as "collect, sort, merge once": readers look at the set between two adds, so a deferred sort would add a step a caller could forget.
 
 Bounds, n intervals: a search is at most 1 + log2(n) comparisons; absorbed intervals are paid once; a splice moves at most 8n bytes. So N adds in arbitrary order are N log N comparisons and still up to 4N^2 bytes of `memmove`: in the noise at 16,000 letters (reversed 533 M whole compile, in order 482 M).
@@ -49,7 +52,7 @@ Bounds, n intervals: a search is at most 1 + log2(n) comparisons; absorbed inter
 | one class, in order | 39 | 49 | 68 | 106 |
 | ranges in one class | 48 | 66 | 103 | 175 |
 
-- Caseless alternation of 4,000: 86,337 -> 734. K160's first door at 8,000 four-byte letters under the VM: 686,669 -> 1,559; second door at 2,000 branches: 53,425 -> 11,033.
+- Caseless alternation of 4,000: 86,337 -> 121. K160's first door at 8,000 four-byte letters under the VM: 686,669 -> 1,559; second door at 2,000 branches: 53,425 -> 11,033.
 - On top of lane/altboundfix (scratch build): 202 at 4,000 letters; that branch alone is 86,152.
 - `[^\p{L}]{2,3}` 2,639 -> 2,632, `(\p{Lu}+)y` 431 -> 429: the floor did not move.
 
@@ -60,26 +63,32 @@ What remains, not built:
 
 ## Movers
 
-OWED, by the queued runs: `idcost` compares output, exit code, messages and instructions over the `cls_identity` population with the bench patterns; `sweep-default` and `sweep-utf8` are the standard sweeps (default and VM engines). Until they are read, "identical output" is a claim, not a result. No artifact byte, refusal or spec text is meant to change, so there is no abi event (D207) and no spec hunk.
+None. `idcost.py` compares output, exit code, messages and instructions over the `cls_identity` population with the bench patterns (default engine and VM, byte and utf8):
+
+- Final build: 27,282 triples (24,401 compile, 2,881 refused), 0 movers, 0 diagnostic changes, 0 over x1.05 (worst x1.014). Total 3,070.5 G -> 3,064.2 G instructions.
+- First build, before the fold change: 0 movers; `sweep-default` and `sweep-utf8` green. Both sweeps are queued again on the final build.
+- The first run also printed 9 exit-code differences. They were `perf stat` losing the child's exit code: 720 direct runs of those patterns all exit 1 on both binaries. The script now asks again without perf.
+
+No artifact byte, refusal or spec text is meant to change, so there is no abi event (D207) and no spec hunk.
 
 ## Checks run
 
 - `make strict`: clean.
 - `tests/resource`: 58 passed, 0 failed, with five new work-count cases in section 1f (N and 2N, floor and ceiling, no clock).
 - `tests/codegen/run_cpset_structure.sh`: 29 passed, 0 failed. Its model check now also draws lists of 300 intervals and more, and set unions.
-- Five sabotage rows, each planted by hand in a scratch copy and seen red for its own defect: S4881 (search is a scan), S4882 (append not asked first), S4883 (copy by adds) in section 1f; S4884 (`has` takes a touching interval) in caseless.rxt; S4885 (`remove` drops the right piece) in dot.rxt. The last two are also caught by the model check.
-- `make test-cloud-population`'s script, the sabotage anchor check and the reach-arm self-test: green. The mech shard table is regenerated with the five rows.
-- Harness on `caseless.rxt` and `dot.rxt`: green.
+- Six sabotage rows, each planted by hand in a scratch copy and seen red for its own defect: S4881 (search is a scan), S4882 (append not asked first), S4883 (copy by adds) in section 1f; S4884 (`has` takes a touching interval) in caseless.rxt; S4885 (`remove` drops the right piece) in dot.rxt (both also caught by the model check); S4886 (the fold stops at the first interval) in fold.rxt.
+- Found on the way: S4886 first survived all of `tests/utf8` and `tests/ucp` (14,199 cases). No block there told a caseless utf8 class of several ranges from one of a single range. Two blocks added to `tests/utf8/fold.rxt`, expectations from libpcre2 (`tests/lib/p2gen.py`). Pins regenerated: +2 blocks, nothing lost.
+- `make test-cloud-population`'s script, the sabotage anchor check and the reach-arm self-test: green. The mech shard table is regenerated with the six rows.
+- Harness on `caseless.rxt`, `dot.rxt` and `fold.rxt`: green; `fold.rxt` under `--engine=dfa`: no undocumented refusal. The backreference differential was run on the S4886 plant only, not on this tree.
 
 ## STATE AT HANDOFF
 
 - STATE: done, with queued runs owed.
-OWED: the five queue jobs below, each independent, none started when this was written
-  - `300-cpset-b202612221033353305102.idcost`: read its `== idcost COMPLETE` line; it exits 1 on any mover, diagnostic change or row over x1.05
-  - `300-cpset-b202612221033483350863.sweep-default`
-  - `300-cpset-b202612221033503354441.sweep-utf8`
-  - `300-cpset-b202612221033513358099.mech`: S4881-S4885, S08, S10
-  - `300-cpset-b202612221033523362050.test`: `make strict test`, PROCS=4
-- The sweeps read the binaries in `/var/tmp/pcrec-pcrec/scratch/cpset/bin/` (`pcrec-main`, `pcrec-new`); keep that directory until they end.
+OWED: four queue jobs, each independent
+  - `300-cpset-b202612221056222737150.sweep2-default`
+  - `300-cpset-b202612221056232740985.sweep2-utf8`
+  - `300-cpset-b202612221056242745029.mech`: S4881-S4886, S08, S10, S-U2, S-U3
+  - `300-cpset-b20261222110936936005.test`: `make strict test`, PROCS=4, on the final commit
+- The sweeps read the binaries in `/var/tmp/pcrec-pcrec/scratch/cpset/bin2/` (`pcrec-main`, `pcrec-new`); keep that directory until they end.
 - Rulings file: no entry at the last read; last applied: none.
 - ARCHITECTURE NOTE: none.

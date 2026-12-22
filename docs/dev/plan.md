@@ -47,7 +47,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   The item, placed at its negative offset, joins the one find-the-span choice set as a window span (Frank 2026-11-06: `(?<=\x00\x01)[a-z]+` locates on the lookbehind's bytes). The kit honours the span's verify flag (D172); no new kit mechanism.
 - [CPSET-ADD-QUAD] STATE:started — pcrec_cpset_add is quadratic or worse on large utf8 alternations of single letters
   filed: 2026-12-22 manager, review r282 F11
-  status (2026-12-22): BUILT on lane/cpset: one search and one splice for every set operation, a copy into an empty set; 1000/2000/4000 letters 1.43/10.9/86.1 G -> 0.05/0.07/0.12 G instructions; witness tests/resource 1f, S4881-S4885
+  status (2026-12-22): BUILT on lane/cpset: one search and one splice for every set operation, a copy into an empty set; 1000/2000/4000 letters 1.43/10.9/86.1 G -> 0.05/0.07/0.12 G instructions; witness tests/resource 1f, S4881-S4886
   next: code review, then landing; it also removes the cost K160 names (both doors)
   refs: docs/dev/lanes/cpset_report.md; docs/dev/reviews/2026-12-22-r282-quadwalk-code.md; [K160-ALTNF-CUBIC]
 
