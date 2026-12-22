@@ -1677,16 +1677,18 @@ ROWS
 # hand from the pattern and `--list-analysis default`'s ppm (or "-": no
 # one-byte check precedes the run call). Read off the TEXT: the first
 # `!memchr(…, B, …)` line, or [K192] kept gate `gate_B_position`, above the
-# first `rx_reqrun(` call. (C) Under NONE
+# first `rx_reqrun(` call, a hybrid's pre-scan function skipped (its gate
+# locals start at `search_from`, which asks nothing; r273 F11). (C) Under NONE
 # PICK takes the candidate with the fewest members, ties to the rightmost, so
 # a NONE run scans an exact position before a pair: the `run` column is
 # `<PREFIX>_REQ_RUN` as it must read ("*" = not asserted).
 lead_of() {
-    awk '/rx_reqrun\(subject/ { exit }
+    awk '/^static int rx_prefilter\(/ { pre = 1 } pre { if (/^}/) pre = 0; next }
+         /rx_reqrun\(subject/ { exit }
          match($0, /!memchr\([a-z_]+ \+ [a-z_]+, [0-9]+,/) {
              t = substr($0, RSTART, RLENGTH); sub(/,$/, "", t); sub(/.*, /, "", t); print t; exit }
          match($0, /size_t gate_[0-9]+_position = .*memchr\(/) {
-             t = substr($0, RSTART, RLENGTH); gsub(/[^0-9]/, "", t); print t; exit }' "$1"
+             t = substr($0, RSTART, RLENGTH); sub(/_position.*/, "", t); sub(/.*gate_/, "", t); print t; exit }' "$1"
 }
 while IFS='%' read -r pat flags wantlead wantrun why; do
     [ -n "$pat" ] || continue
@@ -1704,6 +1706,7 @@ done <<'ROWS'
 (?:user|USER)[ \t]*=%%61%55534552@0/dfdfdfdf%userpass's shape: '=' (3323 ppm) is rarer than the scan pair u/U, so it leads (k82diag twin T1)
 (?:user|USER)[ \t]*=%--engine=vm%61%55534552@0/dfdfdfdf%the same on the VM route
 (?:user|USER)[ \t]*=%--memfn=no-pres-set-lead%-%55534552@0/dfdfdfdf%the deny: the run search alone, the abi-59 program
+(a|bc)[a-z]{8}.q%%113%*%[K192] a VM hybrid with a kept gate: the entry asks q ahead of the run; the pre-scan's own locals are not a lead
 cat.+sate%%99%73617465@0%an EXACT run under the byte-rate: c (18442) is rarer than the scan byte s (42034), so the row is not caseless-only (cat\s+sat no longer serves: its two 3-byte runs tie, and the run choice takes the rarer cat, review r5; [RUN-POS-SET] S2 re-aim from cat\s+sate, whose \s became a run position, [09-0d20]sate)
 (?i:xqz).+e%%-%58515a@2/dfdfdf%the rate decides, not the shape: e (84235) is commoner than the z/Z pair (548), so the run stays alone ([RUN-POS-SET] S2 re-aim from \d+, now a run position)
 (?i)union.*?select%%-%*%an empty necessary set: nothing can lead (union-select keeps its win)
