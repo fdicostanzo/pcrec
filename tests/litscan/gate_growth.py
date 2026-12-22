@@ -167,6 +167,7 @@ int main(int argc, char **argv)
         }
         free(s);
     }
+    pcre2_match_data_free(md); pcre2_code_free(re);   /* LeakSanitizer is on too */
     printf("%llu %llu\n", cells, hits);
     return 0;
 }
