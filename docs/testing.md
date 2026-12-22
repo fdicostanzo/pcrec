@@ -1315,7 +1315,7 @@ runs more than the kind's `reweight_margin` (UNMEASURED default 25 %) over the p
 
 **[CLOUD-SUITE] D (2026-11-11, lane `cloudmech`): the cloud FULL SUITE, `scripts/cloudrun --suite`.** `scripts/cloudrun --suite --owner O
 [--ref R]` dispatches every kind whose `suite` column is 1 in `tests/ci/cloud_kinds.tsv` (today `test`, `axes`, `ubsan`, `asan`, `mech`,
-`recidentity`) on ONE resolved commit, one run each, branches `cloud/O/KIND/suite-<sha7>`; each kind's verdict arrives as its own
+`recidentity`, and since 2026-12-22 `growth`) on ONE resolved commit, one run each, branches `cloud/O/KIND/suite-<sha7>`; each kind's verdict arrives as its own
 CLOUD-DONE. It is the replacement for the correctness stages of the local battery (`scripts/fullsuite_job.sh` -> `scripts/battery.sh`:
 test, strict, axes, san, alloc, lint, mech, recidentity), which is NOT deleted: it stays the local, box-bound run (timing and bench
 stages never go to the cloud) and the cross-check while the cloud kinds are young. Stage -> cloud mapping: `test` = the `test` kind
