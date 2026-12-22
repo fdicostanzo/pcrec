@@ -1,10 +1,10 @@
 # [LOOK-LOCATE] + [UTF8-RATE]: search a lookbehind by its rarest byte, and a UTF-8 rate table: the design
 
-STATUS: PROPOSED rev 5, 2026-12-22 (lane looklocdes5, opus), after reviews r275, r277, r278 and r280. The design steps are done. No build go but RM's.
+STATUS: PROPOSED rev 5, 2026-12-22 (lane looklocdes5, opus), after reviews r275, r277, r278 and r280. The design steps are done. RM has landed (71e5379cc, r281); no other unit has a build go.
 ARCHITECTURE: `look_locate_arch.md` rev 3 (ACCEPTED); site names S1-S14 and findings F-1 are its own. Two departures: the price of a pair (PAIR, site S8; accepted by main at 2, 2026-12-22) and the needed byte's test (KEEP, site S8 and the start table's PRESENCE slot; accepted by main, r280).
-UNITS: RM (the answer-identical remodel; being built), KEEP (a needed byte's early test stays), PAIR (a pair of bytes priced as two searches), SPAN (the lookbehind span), TABLE (the rate table).
+UNITS: RM (the answer-identical remodel; LANDED), KEEP (a needed byte's early test stays), PAIR (a pair of bytes priced as two searches), SPAN (the lookbehind span), TABLE (the rate table).
 OWNER ANSWERS IN: `table-order`, table (b) (D215 addendum 2); `dense-in-new-byte`, yes (D186 addendum 4). Neither is a build go. One question is written for all units and not yet asked: `pair-and-longer-compare`, at the end.
-WAITS ON: KEEP on the K192 fix's landing and on the owner. PAIR, SPAN and TABLE on KEEP and on the owner. No unit waits on another design round.
+WAITS ON: KEEP on the owner (the K192 fix has landed). PAIR, SPAN and TABLE on KEEP and on the owner. No unit waits on another design round.
 TREE: **N** = main eeedb8a06 plus the `src`, `cli`, `lib`, `memfn` and test changes of lane/k192fix2 56e4670f8, which contains
 lane/u4merge bdb3c77eb. **M** is rev 1's older tree (no 56e4670f8). A number is from N unless it says M.
 Counts are `instructions:u`, gcc -O2, the dev box: signs, not times and not verdicts. "x0.5" is after over before; under 1 is faster.
@@ -80,8 +80,9 @@ typedef struct {            /* facts_derive.h; the walk's TOP answer */
 | `landmark-free` | `!req_keeps` | wide |
 | `consumed` | always | consumed |
 
-**The guard.** If the attempt has a forward scan (chosen engine DFA, or a prefilter), its forward machine has no states **and
-`Job.machines_final` is not set**, the choice stops the compile with an internal error of its own wording. The last condition matters:
+**The guard.** While no engine is chosen (`fit.chosen` unset, r281 F2), the choice stops the compile with an internal error of its own
+wording. It also stops it if the attempt has a forward scan (chosen engine DFA, or a prefilter), its forward machine has no states **and
+`Job.machines_final` is not set**. That last condition matters:
 a finished machine can have no states, when the pattern can match nothing. Without it `^\B\b` and `^\B\bx`, which compile
 today, were refused, and so were 154 of 2,799 generated patterns made of contradicting assertions. "Has a forward scan" becomes one inline accessor beside
 `Job.fit`, `pcrec_job_has_forward_scan`; `pcrec_artifact_has_dfa_scan` (src/gen) and `pcrec_never_matches` (src/facts/kset.c) call it.
@@ -112,7 +113,7 @@ the comment above `[facts-look]` in tests/codegen/run_facts_checks.sh, the heade
   prints one line `RUNCHOICE` and the row's name to stderr. The model is `kit_proof` and its `KITPROOF` line (`src/gen/known.c`). tests/core/harness_levers_check.py already holds every lever to one row and a reader. It is not on the public command line and moves no byte of C.
   run_facts_checks.sh asks for each row by name on one pattern: `no-reentry` on `(?<=nop)st --engine=vm`, `landmark-free` on `(?<=key=)[a-z]+[^#]*d(?:$|^)`, `consumed` on `(?<=ab)cd`.
 - *The guard.* A core test in tests/core/product_check.c's style. No core test calls `pcrec_facts_seal_e2` today, so this one does, and it must build the state the guard is for: seal both, set `fit.chosen` to `ENGM_DFA`, leave the forward machine empty and `machines_final` unset, ask for `req_whole_run`, and expect the guard's own words.
-  Two controls: with `fit.chosen` not set the same ask answers; with `machines_final` set it answers. Without the first line of that setup the guard never fires and the test would pass on nothing.
+  With `fit.chosen` not set the same ask is refused too (r281 F2). Two controls: with the VM chosen it answers; with `machines_final` set it answers. Without the first line of that setup the guard never fires and the test would pass on nothing.
 
 | plant | must be caught by |
 |---|---|
@@ -1057,7 +1058,7 @@ Closest to a STOP: row 4, on a rarer cell that a noisy reading puts above 1.05.
 
 Main holds unit 4 and the K192 fix first. Each unit is its own go.
 
-1. **RM**, two commits. Being built. It waits on nothing in this list below it, and nothing below but SPAN needs it.
+1. **RM**, two commits. LANDED (71e5379cc). Nothing below but SPAN needs it.
 2. **Recount gate** (r275 F19), before each later unit, on main's own tip: the census, and rev 5's `mv.py` (movers of every unit), `k5.py` (KEEP: price, dense texts, growth, answers), `span5cost.py` and `grow5.py` (SPAN: price, answers, growth, give-ups), with `last.py` and `gen.py` of rev 4, on the prototypes. A mover count that differs from this text is explained before the build goes on.
 3. **KEEP**, after the K192 fix has landed (without it two utf8 patterns turn quadratic), after the owner's yes to point 3 and to the exception to D212's hold, and after main files the kit request. The kit's row, pcrec's PRESENCE row and the pins land in one commit.
 4. **PAIR**, after KEEP (without it `(?i:t)e +y` loses its test). The kit's change and pcrec's estimate land in one commit with their pins.
@@ -1070,7 +1071,7 @@ Main holds unit 4 and the K192 fix first. Each unit is its own go.
 
 - **KEEP:** the departure (accepted) and the kit request; the reply field `pres_lone` and `MF_CLASS_V` 12; "implied" by the tested stretch; no clause in the `pc` table; a row id that is not `P1`; 29, 51 and 25 movers (byte, utf8, utf8 with (b)) and 0 in the forced VM; the reds come from another form, so all suites run first on the row; one more `memchr` a search, x1.62 at worst on real files, x2 the limit, about x1.1 on dense text; the record on bar 4a; the owner's exception (D186) and the exception to D212's hold; K199 stays open; the switch, and that it makes P4's dead on two witnesses.
 - **PAIR:** it needs KEEP; the departure (accepted) and the kit request; 13 byte-mode movers, 6 of 39 runs slower, x2.44 at worst; that no written criterion chose the price; its lead example still loses x1.6; the switch; the timing cells.
-- **SPAN:** the condition in row 8 and `mf_pos_findable`, with its two witnesses; the move of `req_k_reentry_sound` (answer-identical, D191 addendum 2, with RM's two commits); about x400 on text of only the new byte; on JSON 7 of 8 JSON lookbehinds slower, x47 at worst; four blinded contract rows change first; byte mode only until TABLE; the switch.
+- **SPAN:** a row that reads the machine owes the swap argument (r281 F5: the guard proves the forward machine was built once, not that it is final); the condition in row 8 and `mf_pos_findable`, with its two witnesses; the move of `req_k_reentry_sound` (answer-identical, D191 addendum 2, with RM's two commits); about x400 on text of only the new byte; on JSON 7 of 8 JSON lookbehinds slower, x47 at worst; four blinded contract rows change first; byte mode only until TABLE; the switch.
 - **TABLE:** it needs KEEP, with `(?<=key=)[a-z ]*,` under `-e utf8` as the witness; the five "same byte" losses are its own; about 900 utf8 movers; the switch also changes `-e byte`; the note's new words and the new note; `pcrec-analyze` changes; D160 superseded; the prior's log; Polish loses; (b) was never timed; the switch.
 - **All:** no full suite has run on any prototype. It is each build's first step.
 
