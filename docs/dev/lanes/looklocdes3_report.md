@@ -73,7 +73,7 @@ What is left with price, 80 of 660:
 - **The owner's check for (b):** `ตลาด`, `日本語`, `Москва` search 0x94, 0x9E, 0xB0, with PAIR's price too.
 - **Row witnesses:** each named SPAN witness was compiled and reached the row beside it, but for `denied` (one pattern), `no-rate` and the switch's own, which rev 2 checked.
 - **Suites on (b)'s stand-in:** test-findings 1,566 fail lines, all four causes known; its §15 with the cure passes; pair check 11; test-rxtsource 1; test-registry green.
-- **Suites with PAIR alone:** red run_prechecks (1), pair check (4), test-memfn-rows (a plant's anchor). Green: 13 others, listed in the design.
+- **Suites with PAIR alone:** red run_prechecks (1), pair check (4), test-memfn-rows (a plant's anchor). Green: 15 others and both blinded listings, named in the design.
 - **Suites on the final SPAN prototype:** red run_facts_checks (2), run_prechecks (2, one of them PAIR's), test-memfn-deleg (3), blinded listings (1 and 25). Green: run_dfa_stamps.
 - **Timing table:** 22 outcomes, all eight rows reached, each as written beside it. Run on the counts it gives GO for SPAN in byte and in utf8.
 
@@ -88,7 +88,9 @@ What is left with price, 80 of 660:
 
 ## STATE AT HANDOFF
 
-- Branch lane/looklocdes3, committed. Nothing outside `docs/` changed. No run is owed and none is going.
+OWED: none
+
+- Branch lane/looklocdes3, committed. Nothing outside `docs/` changed. No run is going.
 - Rulings file: empty at launch and at the last look, so no entry applied.
 - All counting ended before 00:45.
 - Scratch: `/var/tmp/pcrec-pcrec/scratch/looklocdes3/`; what the design cites is copied to the evidence directory.
