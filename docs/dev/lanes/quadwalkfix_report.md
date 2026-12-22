@@ -70,6 +70,7 @@ Kinds `test` and `recidentity`, name quadwalkfix, dispatched on the final sha af
 
 ## STATE AT HANDOFF
 
-- STATE: done. Owed: none (cloud verdicts reach main as CLOUD-DONE).
+- STATE: done (cloud verdicts reach main as CLOUD-DONE).
+OWED: none
 - Rulings file: empty at every read; last entry applied: none.
 - ARCHITECTURE NOTE: none: fixes to a reviewed change.
