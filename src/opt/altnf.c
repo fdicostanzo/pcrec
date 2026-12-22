@@ -153,6 +153,7 @@ static bool anf_tick(AnfRun *r, long long n)
  * compile, which runs this pass up to five times (the size ladder's retries),
  * is 0.4 s a call, 64 reads of 6 ns for each of a million units. */
 #define ANF_READS_PER_UNIT 64
+#define ANF_PASS_READS 3   /* what a merge pass costs beside its reads, in reads */
 
 /* Charges `n` reads; the remainder under a whole unit is carried. */
 static bool anf_tick_reads(AnfRun *r, long long n)
@@ -641,7 +642,7 @@ static int anf_merge(AnfRun *r, AnfBr *b, int n)
             cnt[w] = live;
             if (live < 2) continue;
             m.met = false;
-            for (int p = w - 1; p >= 0 && anf_tick_reads(r, live); p--)
+            for (int p = w - 1; p >= 0 && anf_tick_reads(r, ANF_PASS_READS + live); p--)
                 swept += anf_merge_pass(r, &m, mw, live, w, p);
             if (m.met) ws[kept++] = w;
         }

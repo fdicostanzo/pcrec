@@ -1404,7 +1404,7 @@ echo
 #           the longest one argument string carries).
 #   drag    a cascade of 4,000 beside two branches of N letters that share a
 #           key and can never fold, so every sweep reads them at every
-#           position: 74 million reads, over what PCREC_MAX_ALTNF_WORK buys.
+#           position: 85 million reads, over what PCREC_MAX_ALTNF_WORK buys.
 #   lowkey  2,048 words whose key hashes agree in their low 32 bits (the
 #           generator holds a copy of altnf.c's hash): a 32-bit key, or a
 #           bucket that is the key's low bits, spends the bound on them.
@@ -1519,10 +1519,10 @@ altnf_cost widths 30000 "a merge pass reads branches of other widths (K198)"
 altnf_cost rounds 200 "each round's merge takes new tables by width (review r283 F4)"
 altnf_folds cascade 8000 "the price of a read (ANF_READS_PER_UNIT) gives up a pattern that compiles in 0.2 s (review r283 F1)"
 altnf_folds lowkey 2048 "the key, or the bucket it picks, is decided by half its bits (review r283 F3)"
-left="$(altnf_left drag 15500)"
+left="$(altnf_left drag 7500)"
 case "$left" in
-    '?'|[0-9]) bad "[ALTNF] drag 15500 leaves '$left' branches, expected many: the merge's reads are not charged to PCREC_MAX_ALTNF_WORK (K198)" ;;
-    *)       ok "[ALTNF] drag 15500 stops at the work limit with $left branches left" ;;
+    '?'|[0-9]) bad "[ALTNF] drag 7500 leaves '$left' branches, expected many: the merge's reads are not charged to PCREC_MAX_ALTNF_WORK (K198)" ;;
+    *)       ok "[ALTNF] drag 7500 stops at the work limit with $left branches left" ;;
 esac
 altnf_rxt clskey 1024 > "$WORKDIR/altnf.clskey.rxt"
 if "$ROOT_DIR/scripts/watchdog" -l "altnf clskey" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 --engine=vm -p rx -o "$WORKDIR/altnf.clskey.c" "$WORKDIR/altnf.clskey.rxt" >/dev/null 2>&1; then   # [K37]

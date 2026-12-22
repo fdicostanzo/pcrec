@@ -11,5 +11,5 @@ SAB_DESC='the merge passes are not charged'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4817."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='anf_tick_reads(r, live)'
+SAB_BEFORE='anf_tick_reads(r, ANF_PASS_READS + live)'
 SAB_AFTER='anf_tick_reads(r, 0)   /* SABOTAGE S4817 */'
