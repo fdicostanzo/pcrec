@@ -303,17 +303,18 @@ static AnfSeq anf_seq_of(Ctx *cx, Ast *a)
     return s;
 }
 
-/* `a`'s first `an` elements followed by `b`'s, in arrays of their own. */
-static AnfSeq anf_seq_join(Ctx *cx, const AnfSeq *a, int an, const AnfSeq *b)
+/* `a`'s first `an` elements followed by `b`'s from `from` on, in arrays of
+ * their own. What stands behind another element is kept as it is, an `A_CAT`
+ * included: only the front is opened, and `a`'s front is open. */
+static AnfSeq anf_seq_join(Ctx *cx, const AnfSeq *a, int an, const AnfSeq *b, int from)
 {
-    AnfSeq s = anf_seq_new(cx, an + b->n);
-    if (an) {
-        memcpy(s.el, a->el, (size_t)an * sizeof *s.el);
-        memcpy(s.ph, a->ph, (size_t)an * sizeof *s.ph);
-    }
-    if (b->n) {
-        memcpy(s.el + an, b->el, (size_t)b->n * sizeof *s.el);
-        memcpy(s.ph + an, b->ph, (size_t)b->n * sizeof *s.ph);
+    int bn = b->n - from;
+    AnfSeq s = anf_seq_new(cx, an + bn);
+    memcpy(s.el, a->el, (size_t)an * sizeof *s.el);
+    memcpy(s.ph, a->ph, (size_t)an * sizeof *s.ph);
+    if (bn) {
+        memcpy(s.el + an, b->el + from, (size_t)bn * sizeof *s.el);
+        memcpy(s.ph + an, b->ph + from, (size_t)bn * sizeof *s.ph);
     }
     return s;
 }
@@ -326,11 +327,7 @@ static AnfSeq anf_seq_part(Ctx *cx, const AnfSeq *s, int from, int n)
     AnfSeq v = { s->el + from, s->ph + from, n, n == 1 ? s->el[from] : NULL };
     if (v.el[0]->k != A_CAT) return v;
     AnfSeq in = anf_seq_of(cx, v.el[0]);
-    if (n == 1) return in;
-    v.el++;
-    v.ph++;
-    v.n--;
-    return anf_seq_join(cx, &in, in.n, &v);
+    return n == 1 ? in : anf_seq_join(cx, &in, in.n, &v, 1);
 }
 
 /* The tree of `s`, built on the first ask. */
@@ -368,7 +365,7 @@ static void anf_describe(AnfBr *b, const AnfSeq *s)
 static void anf_own(Ctx *cx, AnfBr *b)
 {
     if (b->dirty) return;
-    AnfSeq own = anf_seq_join(cx, b->seq, b->w, &(AnfSeq){ 0 });
+    AnfSeq own = anf_seq_join(cx, b->seq, b->w, b->seq, b->w);
     b->pos = (const Ast **)own.el;
     b->ph = own.ph;
     b->dirty = true;
@@ -715,7 +712,7 @@ static bool anf_prefix(AnfRun *r, AnfSeq *br, int *n)
         AnfSeq *rest = pcrec_arena_alloc(&cx->arena, (size_t)(j - i) * sizeof *rest);
         for (int x = i; x < j; x++) rest[x - i] = anf_seq_part(cx, &br[x], k, br[x].n - k);
         AnfSeq tail = anf_sublist(r, rest, j - i);
-        br[out++] = tail.n ? anf_seq_join(cx, &br[i], k, &tail)
+        br[out++] = tail.n ? anf_seq_join(cx, &br[i], k, &tail, 0)
                            : anf_seq_part(cx, &br[i], 0, k);
         if (r->st) r->st->factored++;
         changed = true;
@@ -748,8 +745,8 @@ static bool anf_suffix(AnfRun *r, AnfSeq *br, int *n)
         AnfSeq *head = pcrec_arena_alloc(&cx->arena, (size_t)(j - i) * sizeof *head);
         for (int x = i; x < j; x++) head[x - i] = anf_seq_part(cx, &br[x], 0, br[x].n - s);
         AnfSeq lead = anf_sublist(r, head, j - i);
-        AnfSeq same = anf_seq_part(cx, &br[i], len - s, s);
-        br[out++] = lead.n ? anf_seq_join(cx, &lead, lead.n, &same) : same;
+        br[out++] = lead.n ? anf_seq_join(cx, &lead, lead.n, &br[i], len - s)
+                           : anf_seq_part(cx, &br[i], len - s, s);
         if (r->st) r->st->factored++;
         changed = true;
         i = j;

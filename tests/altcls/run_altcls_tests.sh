@@ -117,6 +117,13 @@ gen suffix '(?:xyr|zr)'
 f="$(stamp "$WORKDIR/suffix.c" ALTCLS_FACTORED)"
 [ "${f:-}" = "1" ] && ok "'(?:xyr|zr)' stamps FACTORED 1 (suffix factoring)" \
                     || bad "'(?:xyr|zr)' ALTCLS_FACTORED: expected 1 (suffix rule), got '${f:-<none>}'"
+# A group kept whole behind a factored head stays ONE element: opened, its last
+# letter would factor once more (FACTORED 4). A slip of lane altbound, 2026-12-22,
+# that only generated alternations showed.
+gen catgroup '(?:bbb(?:|a|baa|b)(?:ab)|b(?=a)[ab](?:ba)(?:ab))y' --features all
+f="$(stamp "$WORKDIR/catgroup.c" ALTCLS_FACTORED)"
+[ "${f:-}" = "3" ] && ok "a shared group suffix '(?:ab)' stays one element: FACTORED 3" \
+                    || bad "a shared group suffix '(?:ab)': expected FACTORED 3, got '${f:-<none>}'"
 
 # ---------------------------------------------------------------------------
 # 2b. THE EMPTY-ALTERNATIVE BARRIER ([M4.7g], Frank's design question).
