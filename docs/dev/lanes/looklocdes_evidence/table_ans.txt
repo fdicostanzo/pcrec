@@ -1,0 +1,1 @@
+['utf8', '/var/tmp/pcrec-pcrec/scratch/looklocdes/M/build/pcrec', 'u30'] movers 936 Counter({'ok': 775, 'ok-nohit': 153, 'pcre2-refuses': 5, 'nobuild': 2, 'timeout': 1}) cells 7407520 growing 3 growing only-new 1

@@ -3,7 +3,7 @@
 #
 # WHAT IT BREAKS. K198: folds that enable folds ask for a sweep per two folds, outside PCREC_MAX_ALTNF_WORK; 150 s of CPU for a 309 KB pattern.
 #
-# WHERE IT IS SEEN. tests/resource/run_resource_tests.sh section 1f (the cascade of 1500, which then folds whole).
+# WHERE IT IS SEEN. tests/resource/run_resource_tests.sh section 1g (the cascade of 1500, which then folds whole).
 SAB_ID="S4817-altnf-late-sweeps-uncharged"
 SAB_FILE="src/opt/altnf.c"
 SAB_SUITES="resource"

@@ -66,6 +66,7 @@
  *     (design §4.5): src/gen/emit_dfa.c reads it through `us_run_pin`,
  *     which applies it. */
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -96,6 +97,7 @@ typedef struct {
      * one-character fact reads these two as its declines. */
     bool       accept_free;
     bool       asrt;
+    long long  steps;     /* states expanded so far (`walk_trace`) */
 } Walk;
 
 /* Pushes NFA state `s` onto the frontier walk's stack if in range and not
@@ -115,6 +117,7 @@ static void wdrain(Walk *w, bool pass, int *ndefer)
     while (w->nstack > 0) {
         int s = w->stack[--w->nstack];
         const NState *st = &w->nfa->st[s];
+        w->steps++;
         switch (st->k) {
         case N_CLASS:
         /* [UCP] U3 unreachable: every entry below declines an island NFA,
@@ -196,6 +199,7 @@ static void wstart(Ctx *cx, Walk *w, const Nfa *nfa)
      * only skips less). */
     w->nfa = nfa;
     w->gen = 0;
+    w->steps = 0;
     w->seen  = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n);
     w->stack = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n * sizeof(int));
     w->defer = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n * sizeof(int));
@@ -211,6 +215,19 @@ static void wadvance(Walk *w, int *next)
     int nnext = 0;
     for (int i = 0; i < w->ncur; i++) next[nnext++] = w->nfa->st[w->cur[i]].t1;
     wclose(w, next, nnext);
+}
+
+/* THE VISIT'S STEP: like `wadvance`, but the marks of every earlier depth are
+ * kept, so the frontier holds only the states no shallower depth reached and
+ * a visit to the end expands each state once. */
+static void wvisit(Walk *w, int *next)
+{
+    int nnext = 0;
+    for (int i = 0; i < w->ncur; i++) next[nnext++] = w->nfa->st[w->cur[i]].t1;
+    w->ncur = 0;
+    w->accept = false;
+    for (int i = 0; i < nnext; i++) wpush(w, next[i]);
+    wdrain(w, true, NULL);
 }
 
 /* The union of the classes the frontier's consuming states read — i.e. the
@@ -393,7 +410,7 @@ void pcrec_run_pin(const KsetWalk *o, const ReqRun *r, const uint32_t *rate,
  *
  * Fact `width` (E3, docs/design/start_landing.md §3.1): the interval
  * `[bmin, bmax]` of the BYTE lengths of the pattern's matches, from the same
- * union frontier the k-set walk steps, assertions PASSED (they consume
+ * graph the k-set walk steps, assertions PASSED (they consume
  * nothing, so passing them yields a superset of paths, and a bound proved on
  * a superset holds on the set). `bmin` is the first depth whose frontier
  * reaches accept; `bmax` the last such depth where the frontier empties, or
@@ -402,25 +419,98 @@ void pcrec_run_pin(const KsetWalk *o, const ReqRun *r, const uint32_t *rate,
  * a state, which is a cycle. `bmin` is -1 where no depth accepts. BYTES, from
  * the NFA, never `pcrec_cwmax`/`pcrec_lbw_*` (characters, §3.1's table).
  *
- * [K159] THE REPEATED-FRONTIER STOP. The walk's carried state is the closed
- * frontier's consuming SET `w.cur` alone: `wadvance` reads nothing else (the
- * successors of `cur`, closed), and the step's `accept` is computed by that
- * same closure, so both `cur[j+1]` and `accept[j+1]` are pure functions of
- * the SET `cur[j]` (its order is irrelevant: the closure of a seed set is a
- * set). So once `cur[j]` equals an earlier `cur[c]` (c < j), the sequence from
- * j repeats the one from c forever: every later frontier is one of
- * `cur[c+1..j]`, all live, so the frontier never empties — the docstring's
- * own "live past n" case, hence `PCREC_W_UNBOUNDED`, what the loop returns
- * past `nfa->n` — and every later `accept` is one already met at a depth
- * <= j, so no new FIRST accept (`bmin`) can appear. The answer is the one
- * the walk to `nfa->n` reaches, only sooner (nested `+` was n steps of an
- * n-state closure). The repeat is found by Brent's checkpoint: the set at
- * depths 0, 1, 2, 4, 8, … is kept (exactly, as membership stamps) and each
- * later frontier is compared with it exactly (`w.cur` is duplicate-free: `wpush`
- * admits a state once per generation across both closure phases, so equal size
- * plus every member stamped IS set equality), so a cycle of period λ that
- * begins by depth μ is seen by depth 4·max(μ, λ); memory one set. The
- * `j > nfa->n` exit stays as the backstop: no walk is longer than before. */
+ * NO STATE IS STEPPED TWICE ([KSET-QUAD]; the frontier-per-depth form cost
+ * the SUM of the frontiers, quadratic on a counted word alternation, whose
+ * frontier grows with the depth). Both bounds are path lengths in the graph
+ * the frontier walk steps (edge length 1 out of a consuming state, 0 out of
+ * any other), and each is read in time linear in the NFA:
+ *   - `bmin` is the SHORTEST path to accept: a depth-by-depth visit that
+ *     keeps its visited marks across depths, since a state met again deeper
+ *     cannot lie on a shorter path. The visit ends with every reachable
+ *     state marked, which is the graph `width_max` reads;
+ *   - `bmax` is the LONGEST path to accept (`width_max`). A frontier is still
+ *     live past the state count exactly where a reachable cycle holds a
+ *     consuming state, whether or not that cycle can reach accept: the same
+ *     condition gives `PCREC_W_UNBOUNDED`. (K159's nested `+` is that case:
+ *     its cycles are one component, met once.) */
+
+/* State `st`'s successors into `to[2]`; returns how many. Assertions passed,
+ * as `wdrain` passes them. */
+static int width_succ(const NState *st, int to[2])
+{
+    switch (st->k) {
+    case N_ACCEPT:
+        return 0;
+    case N_SPLIT:
+        to[0] = st->t1;
+        to[1] = st->t2;
+        return 2;
+    case N_CLASS:
+    case N_WCHAR:
+    case N_EPS:
+    case N_EOL:
+    case N_CTX:
+    case N_GSTART:
+    case N_CSTART:
+    case N_CHK:
+        to[0] = st->t1;
+        return 1;
+    }
+    return 0;   /* unreachable: every kind returns above */
+}
+
+/* Does a step out of `st` consume a byte? */
+static bool width_eats(const NState *st)
+{
+    return st->k == N_CLASS || st->k == N_WCHAR;
+}
+
+/* The longest match in bytes over the states the visit `w` marked: -1 where
+ * none accepts, `PCREC_W_UNBOUNDED` where a cycle consumes. The components
+ * come successors first (`pcrec_scc`), so each one's longest path is read off
+ * settled values; inside a component that consumes nothing every state shares
+ * one value. Adds the states it reads to `w->steps`. */
+static long long width_max(Ctx *cx, Walk *w)
+{
+    const Nfa *nfa = w->nfa;
+    const size_t nz = (size_t)nfa->n + 1;
+    int *eoff = pcrec_arena_alloc(&cx->arena, nz * sizeof *eoff);
+    int *edst = pcrec_arena_alloc(&cx->arena, 2 * nz * sizeof *edst);
+    int *comp = pcrec_arena_alloc(&cx->arena, nz * sizeof *comp);
+    int *coff = pcrec_arena_alloc(&cx->arena, nz * sizeof *coff);
+    int *of   = pcrec_arena_alloc(&cx->arena, nz * sizeof *of);     /* state -> component */
+    int *best = pcrec_arena_alloc(&cx->arena, nz * sizeof *best);   /* component -> longest */
+    int ne = 0;
+    for (int s = 0; s < nfa->n; s++) {
+        int to[2], k = w->seen[s] == w->gen ? width_succ(&nfa->st[s], to) : 0;
+        eoff[s] = ne;
+        for (int i = 0; i < k; i++)
+            if (to[i] >= 0 && to[i] < nfa->n) edst[ne++] = to[i];
+    }
+    eoff[nfa->n] = ne;
+    int nc = pcrec_scc(cx, nfa->n, eoff, edst, comp, coff);
+    for (int c = 0; c < nc; c++)
+        for (int i = coff[c]; i < coff[c + 1]; i++) of[comp[i]] = c;
+    for (int c = 0; c < nc; c++) {
+        best[c] = -1;
+        for (int i = coff[c]; i < coff[c + 1]; i++) {
+            const int s = comp[i], eats = width_eats(&nfa->st[s]);
+            if (w->seen[s] != w->gen) continue;
+            w->steps++;
+            if (nfa->st[s].k == N_ACCEPT && best[c] < 0) best[c] = 0;
+            for (int e = eoff[s]; e < eoff[s + 1]; e++) {
+                const int t = of[edst[e]];
+                if (t == c) {
+                    if (eats) return PCREC_W_UNBOUNDED;
+                } else if (best[t] >= 0 && best[t] + eats > best[c]) {
+                    best[c] = best[t] + eats;
+                }
+            }
+        }
+    }
+    return best[of[nfa->anch_start]];
+}
+
 void pcrec_width_walk(Ctx *cx, const Nfa *nfa, long long *bmin, long long *bmax)
 {
     *bmin = -1;
@@ -437,32 +527,13 @@ void pcrec_width_walk(Ctx *cx, const Nfa *nfa, long long *bmin, long long *bmax)
     Walk w;
     wstart(cx, &w, nfa);
     int *next = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n * sizeof(int));
-    /* the checkpoint: `ck[s] == ckid` marks state s a member, `nck` its size */
-    int *ck = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n * sizeof(int));
-    long long ckat = 0;
-    int ckid = 0;
-    int nck = -1;
-    long long last = -1;
     for (long long j = 0;; j++) {
-        if (w.accept) {
-            if (*bmin < 0) *bmin = j;
-            last = j;
-        }
-        if (w.ncur == 0) { *bmax = last; return; }
-        if (w.ncur == nck) {
-            int i = 0;
-            while (i < w.ncur && ck[w.cur[i]] == ckid) i++;
-            if (i == w.ncur) { *bmax = PCREC_W_UNBOUNDED; return; }
-        }
-        if (j == ckat) {
-            ckid++;
-            for (int i = 0; i < w.ncur; i++) ck[w.cur[i]] = ckid;
-            nck = w.ncur;
-            ckat = j ? 2 * j : 1;
-        }
-        if (j > nfa->n) { *bmax = PCREC_W_UNBOUNDED; return; }
-        wadvance(&w, next);
+        if (w.accept && *bmin < 0) *bmin = j;
+        if (w.ncur == 0) break;
+        wvisit(&w, next);
     }
+    *bmax = width_max(cx, &w);
+    pcrec_walk_trace("width", nfa->n, w.steps);
 }
 
 /* ---- [START-LANDING] THE ONE-CHARACTER FACT, Λ ----------------------------
@@ -633,7 +704,7 @@ PfNever pcrec_never_matches(Ctx *cx)
     if (!j->machines_final)
         pcrec_ctx_fail(cx, 0, "internal error: the never_matches fact was "
                        "asked before the machines were final");
-    if (j->fit.chosen != ENGM_DFA && !j->fit.prefilter) return PF_NEVER_NO;
+    if (!pcrec_job_has_forward_scan(j)) return PF_NEVER_NO;
     bool none = j->engine == PCREC_ENG_ATTEMPT
               ? pcrec_dfa_accepts_nowhere(&j->dfa)
               : pcrec_dfa_pair_matches_nothing(&j->dfa, &j->rdfa);

@@ -1,0 +1,118 @@
+## SPAN byte
+| `(?<=status=)failed` | english | 1.52 to 0.06 | rarer | 0.17 |
+| `(?<=status=)failed` | apache | 0.64 to 0.26 | rarer | 0.49 |
+| `(?<=status=)failed` | keyvalue | 0.70 to 8.75 | new-dense | 3.41 |
+| `(?<=status=)failed` | keyvalue/L | 0.70 to 8.75 | new-dense | 1.94 |
+| `(?<=status=)failed` | c-status | 0.00 to 12.50 | new-dense | 50.69 |
+| `(?<=key=)[a-z]+` | csource | 0.46 to 0.49 | commoner | 0.62 |
+| `(?<=key=)[a-z]+` | keyvalue | 0.36 to 8.75 | new-dense | 7.58 |
+| `(?<=item )done` | english | 2.73 to 1.93 | rarer | 0.80 |
+| `(?<=item )done` | apache | 0.75 to 1.62 | commoner | 1.77 |
+| `(?<=ab)c` | english | 3.35 to 0.95 | rarer | 0.43 |
+| `(?<=ab)c` | english/L | 3.35 to 0.95 | rarer | 0.81 |
+| `(?<=ab)c` | randprint | 1.05 to 1.05 | commoner | 1.06 |
+| `(?<=\xc3\xa9a)bc` | random | 0.37 to 0.40 | commoner | 1.08 |
+| `(?<=abc)\d` | english | 5.53 to 0.95 | rarer | 0.16 |
+| `(?<=abc)\d` | csource | 4.20 to 0.88 | rarer | 0.19 |
+| `((?<=qz)e)\1` | english | 8.67 to 0.11 | old-dense | 0.02 |
+| `((?<=qz)e)\1` | c-e | 50.00 to 0.00 | old-dense | 0.00 |
+| `((?<=qz)e)\1` | c-z | 0.00 to 50.00 | new-dense | 197.38 |
+| `(?<=Content-Length: )\d` | csource | 0.60 to 0.60 | same | 0.73 |
+| `(?<=Content-Length: )\d` | c-nearmiss | 5.88 to 5.88 | same | 1.14 |
+| `(?<="kind": ")compile` | json | 0.40 to 13.05 | new-dense | 14.78 |
+| `(?<="engine": ")vm` | json | 0.02 to 13.05 | new-dense | 46.87 |
+| `(?<=: )true` | json | 0.96 to 3.63 | commoner | 2.62 |
+| `(?<=: )true` | apache | 0.54 to 1.77 | commoner | 2.34 |
+| `(?<=key=)on[a-z ]*,` | english | 4.69 to 0.06 | rarer | 0.07 |
+| `(?<=key=)on[a-z ]*,` | keyvalue | 1.57 to 8.75 | new-dense | 1.00 |
+| `(?<=key=)on[a-z ]*,` | c-keyon | 14.29 to 14.29 | rarer | 1.00 |
+| `(?<=foo)(?i)bar` | english | 1.01 to 1.52 | commoner | 0.86 |
+| `(?<=(?i:ab))done` | apache | 0.75 to 0.92 | pair | 1.92 |
+| `(?<=(?i:ab))done` | randprint | 1.07 to 2.11 | pair | 3.06 |
+| `(?<=abc)\d` | english | 100.00 to 0.95 | old-dense | 0.08 |
+| `(?<=abc)\d` | csource | 100.00 to 0.88 | old-dense | 0.07 |
+=> SPAN byte: population 318 cells, gain 262, lose 26, mean x0.41; verdict by counts: 8 GO
+## SPAN utf8
+| `(?<=status=)failed` | keyvalue | 0.70 to 8.75 | new-dense | 3.38 |
+| `(?<=status=)failed` | cv-de | 1.21 to 0.00 | rarer | 0.14 |
+| `(?<=é)e` | cv-fr | 2.44 to 1.48 | rarer | 0.47 |
+| `(?<=é)e` | cv-ja | 0.00 to 0.44 | commoner | 3.64 |
+| `(?<=é)e` | c-e-acute | 33.33 to 33.33 | rarer | 0.51 |
+| `(?<=item )done` | english | 2.73 to 1.93 | rarer | 0.76 |
+| `(?<=item )done` | apache | 0.75 to 1.62 | commoner | 1.71 |
+| `((?<=qz)e)\1` | c-e | 50.00 to 0.00 | old-dense | 0.00 |
+| `((?<=qz)e)\1` | c-z | 0.00 to 50.00 | new-dense | 197.35 |
+| `(?<=ab)c` | randprint | 1.05 to 1.05 | commoner | 1.06 |
+=> SPAN utf8: population 400 cells, gain 264, lose 27, mean x0.49; verdict by counts: 8 GO
+## TABLE
+| `(?<=é)e` | cv-fr | 11.31 to 2.44 | rarer | 0.50 |
+| `(?<=é)e` | cv-de | 12.50 to 1.27 | rarer | 0.23 |
+| `(?<=é)e` | c-e | 50.00 to 0.00 | old-dense | 0.01 |
+| `(?<=é)e` | c-e-acute | 0.00 to 33.33 | new-dense | 277.19 |
+| `café` | cv-fr | 1.48 to 0.67 | rarer | 0.59 |
+| `café` | english | 0.00 to 1.52 | commoner | 8.41 |
+| `Straße` | cv-de | 12.50 to 0.46 | old-dense | 0.07 |
+| `porzuć` | cv-pl | 0.47 to 4.49 | commoner | 5.26 |
+| `Москва` | cv-ru | 3.39 to 3.39 | same | 1.00 |
+| `ตลาด` | cv-th | 0.79 to 0.79 | same | 1.00 |
+| `日本語` | cv-ja | 0.15 to 0.15 | same | 1.00 |
+| `x86_64` | english | 0.02 to 0.51 | commoner | 3.39 |
+| `x86_64` | keyvalue | 2.00 to 0.00 | rarer | 0.10 |
+| `second` | english | 2.73 to 3.35 | commoner | 1.21 |
+| `error` | keyvalue | 3.72 to 3.72 | same | 1.00 |
+| `error` | randprint | 1.06 to 1.06 | same | 1.00 |
+| `foo[a-z]+bar` | english | 4.27 to 0.95 | rarer | 0.33 |
+| `foo[a-z]+bar` | english/L | 4.27 to 0.95 | rarer | 0.69 |
+| `\b[a-z]{8}\b` | english | 68.82 to 68.82 | same | 0.34 |
+| `(?i)hallábamo` | cv-es | 1.73 to 1.45 | pair | 1.61 |
+| `(?i)Beğendiği` | cv-tr | 4.30 to 3.66 | pair | 1.70 |
+| `(?i)pójdzie` | cv-pl | 0.54 to 4.50 | pair | 8.11 |
+| `(?i)panną` | cv-pl | 2.48 to 2.48 | same | 1.00 |
+| `(?i)récupère` | cv-fr | 2.44 to 2.44 | same | 1.00 |
+FILE english 56203 fa4a4750e6e8857c9219cd318b5081d45cd079a34dec280c36d631479f6462b7 git: README.md CONTRIBUTING.md docs/guide/*.md
+FILE csource 1045268 334b032c754f4f1a64ff380cea39f02473b107a691d06c347c2685399a07b039 git: src/gen/emit_dfa.c, first 1 MiB
+FILE apache 1000000 43cfdc461a4ccecd3e93bbe0e30fd022a416e6fbe0ad2e613b1a13b85bee0e47 git: third_party/elastic-examples-apache-logs-bc53b584/apache_logs.txt, first 1,000,000
+FILE synthlog 999960 a91f736b7e118a4cb004e36dbd172fc27b3bbc44f098d84eece027a6352b0617 git: third_party/synth-log-lines-v1/synthetic_log_lines.txt
+FILE json 1048576 316ba42d5b2b9096bc5ebff7eef5053c017a99b87b01ced5d956f4339f1a3069 git: docs/dev/optloop/wf/wf_census.json, first 1 MiB
+FILE keyvalue 1048576 014ac184ad45959ecdf1cb4728b08d18a54b73eab67b484387603719f2d1f567 spanreg.py texts(), seed 1221
+FILE random 262144 e9de5018003be9b6ede2febb3578fd1f1a1ba489fe251e898142871b7ada5d54 spanreg.py texts(), seed 1221
+FILE randprint 262144 5091150c358490181c5a788b8a4a7aea6c2fc142875fd1c31a02fe7e1193462b spanreg.py texts(), seed 1221
+FILE cv-am 136902 0145432f54bbf8c38920b2860e2953ad134ddbbf97e8987410943eac12a81c83 Common Voice 7a8ddd6eb server/data/am, even lines, 256 KiB
+FILE cv-ar 262143 cce93d0319db101cf8571117d8998bb0b8bc9f018d80073c52dc9ff6e7022e25 Common Voice 7a8ddd6eb server/data/ar, even lines, 256 KiB
+FILE cv-cs 202000 9c70361b22970925b406476f1f22041bf440531649b11282dcc184c7141a00aa Common Voice 7a8ddd6eb server/data/cs, even lines, 256 KiB
+FILE cv-de 262144 f1d55ae171d85ac072277cc0a4d084471b3a5951718d314c85082a22436ea4bc Common Voice 7a8ddd6eb server/data/de, even lines, 256 KiB
+FILE cv-el 229253 bd26334b1b09eb3fc452465f65208aaae875901b53057ca3e7e84753716731b9 Common Voice 7a8ddd6eb server/data/el, even lines, 256 KiB
+FILE cv-en 262144 f3141437982f58177d072de019608698e81c34306af71222dd63d6d81ac7e56a Common Voice 7a8ddd6eb server/data/en, even lines, 256 KiB
+FILE cv-es 258055 e26d99e776dae1a90fa7f96f6d4324982a6c53d9c274dc30b10cac8ee678669b Common Voice 7a8ddd6eb server/data/es, even lines, 256 KiB
+FILE cv-fa 262144 7c18937269cdd3c33560691893df335a1fde8768e5eb1ad7c778eb2ee477f01f Common Voice 7a8ddd6eb server/data/fa, even lines, 256 KiB
+FILE cv-fr 262144 0c27ecbfb911ec03983d7a6294039050420cb7cc06bedbee209d29a002f3400e Common Voice 7a8ddd6eb server/data/fr, even lines, 256 KiB
+FILE cv-he 50626 125c8c7ee4de121afed4f1f0087fcf953d99c9b3d0fc26a782ea7bf2b875d48a Common Voice 7a8ddd6eb server/data/he, even lines, 256 KiB
+FILE cv-hi 262144 fdd45787606b0eb12326f9bd6c6ddab97af640e43b6b0c439ad91a53e31a207d Common Voice 7a8ddd6eb server/data/hi, even lines, 256 KiB
+FILE cv-ja 262142 979c88508377cbc7750ebe77891480efdc2ea6879a39ea24a917bf18883d71c5 Common Voice 7a8ddd6eb server/data/ja, even lines, 256 KiB
+FILE cv-ka 180873 160335844525aeb4fb7cfba9d93b4d765da0c9b6cf9f50805d148315ffe72701 Common Voice 7a8ddd6eb server/data/ka, even lines, 256 KiB
+FILE cv-km 9537 3be520eddff3bfe2df02e9675cddf969a41e928eace88909c28f65fa95b152be Common Voice 7a8ddd6eb server/data/km, even lines, 256 KiB
+FILE cv-ko 244318 44bde2a2c1254340b4c08f1e99cd5a8ed2ab8a18bef182a0f00d1d9898275326 Common Voice 7a8ddd6eb server/data/ko, even lines, 256 KiB
+FILE cv-lo 262142 ef7cd5a183462de7051dadae2948bd0dd74952d3b50f1ea81459f9d59726cd92 Common Voice 7a8ddd6eb server/data/lo, even lines, 256 KiB
+FILE cv-mr 262144 2d30de92d7314d9d4ef730f27f196b00ee773ebc2b243c3666772e774659a610 Common Voice 7a8ddd6eb server/data/mr, even lines, 256 KiB
+FILE cv-my 82836 aa8002fca0286f17e568e87cc7b14a720aeed31fa8c2a69781cfcc09f9d0b058 Common Voice 7a8ddd6eb server/data/my, even lines, 256 KiB
+FILE cv-pl 262144 cc078a29cc49dd6bc7ffb04b2cbd62fd7a2c821d066126583fc70c09249043f3 Common Voice 7a8ddd6eb server/data/pl, even lines, 256 KiB
+FILE cv-pt 262144 096ed14dd2c0717b204f87faeede8abe532f6b2d875842d638ce4f0e95d4ae88 Common Voice 7a8ddd6eb server/data/pt, even lines, 256 KiB
+FILE cv-ru 262144 b061c1e5dbb5e4d625156a6821fe81eb617ca91e5b645c7dcbe39887b45931e0 Common Voice 7a8ddd6eb server/data/ru, even lines, 256 KiB
+FILE cv-si 6803 808999845e299857127716fa98c60463217acd95e9312e6e51f82aee55d402b1 Common Voice 7a8ddd6eb server/data/si, even lines, 256 KiB
+FILE cv-ta 262144 f4d2f6c877f82bc848266d1833f9edc89cf5a41b9cbab704b60ac43027f5806b Common Voice 7a8ddd6eb server/data/ta, even lines, 256 KiB
+FILE cv-te 10992 2b815b72006e80d763c8ed8628708f81ed12ab168e82e166ab1ae84818a0dbad Common Voice 7a8ddd6eb server/data/te, even lines, 256 KiB
+FILE cv-th 262143 5a04a12b4ffbd1033a28f755540c53159bc0a916f5742d078b939fec02c12b2c Common Voice 7a8ddd6eb server/data/th, even lines, 256 KiB
+FILE cv-tr 262144 3f42797846da1798aed1afce1e67b6cf30f816613f22d90ee547c6a2a54a55db Common Voice 7a8ddd6eb server/data/tr, even lines, 256 KiB
+FILE cv-uk 262144 f50d1e12fd24a422c8b61a7a871e13a8ab03fdeaf461ed985d8dd536f8639e3d Common Voice 7a8ddd6eb server/data/uk, even lines, 256 KiB
+FILE cv-ur 262144 772df407c420d312016b2f455e6c0da72ea03fa2df4aa645dcbafe1fb9d8dc2d Common Voice 7a8ddd6eb server/data/ur, even lines, 256 KiB
+FILE cv-vi 121798 ef42aa90cb6a9ceaff0011439047083ea37e25fbcee2b3be0841f7c7b7c6cbfa Common Voice 7a8ddd6eb server/data/vi, even lines, 256 KiB
+FILE cv-zh-CN 20784 e9c0ac9faa07234a19ec83df33a300683bbdd3039807b18eb8f2f0752719e7ee Common Voice 7a8ddd6eb server/data/zh-CN, even lines, 256 KiB
+FILE cv-zh-HK 262144 f0771b7551c71f25d492f4a986b8a3423e6181991807e93629e59421070d5198 Common Voice 7a8ddd6eb server/data/zh-HK, even lines, 256 KiB
+FILE cv-zh-TW 189183 9c248d1c60985ff0e3ae3a0f1841dc453eb6f3b991e67de8af6f221061b101cf Common Voice 7a8ddd6eb server/data/zh-TW, even lines, 256 KiB
+FILE c-q 1048576 aca0a966fa90c07e24fd069eff73bddfa8000d770dbf7caf145ac93ca41cb646 b'q~' repeated to 1 MiB
+FILE c-z 1048576 339d0c8d4d6ce42af9e9599344bb06364eba98878dda4435dc99f48c5daa992b b'z~' repeated to 1 MiB
+FILE c-e 1048576 1c67f237ec38920818de3944ed9c222f14e0df22fb680e9109a9e5f2717ff441 b'e~' repeated to 1 MiB
+FILE c-e-acute 1048575 2aa08ff2f4a43de46ff4f28039df71ab48c516fbcd618a3060c62c8819fcc24f b'\xc3\xa9~' repeated to 1 MiB
+FILE c-nearmiss 1048560 c3b1df7cc8123dacdd64daaa07691480376d1a42d6db72cab08012878e4bd32c b'Content-Length: ~' repeated to 1 MiB
+FILE c-status 1048576 3f3ee9166632691402c55e7946bd40381f55dad7dd85afad5988502692dda728 b'status=~' repeated to 1 MiB
+FILE c-keyon 1048572 818c7df626452a2789d638b016d54977ea73503e714b4d59a7380c4f5b876789 b'key=on ' repeated to 1 MiB

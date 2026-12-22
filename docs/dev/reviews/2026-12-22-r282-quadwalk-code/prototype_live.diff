@@ -1,0 +1,35 @@
+--- a/src/gen/known.c
++++ b/src/gen/known.c
+@@ -124,16 +124,26 @@
+     w->live = pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1));
+     for (int s = 0; s < n; s++)
+         if (kn_acc_any(d, s) || kn_vnl(d, s)) { w->live[s] = 1; stack[ns++] = s; }
+-    while (ns > 0) {
+-        int t = stack[--ns];
++    int *off = pcrec_arena_alloc(&cx->arena, sizeof(int) * ((size_t)n + 2)), *src = NULL;
++    for (int pass = 0; pass < 2; pass++) {   /* the edges reversed: count, fill */
+         for (int s = 0; s < n; s++) {
+-            if (w->live[s]) continue;
+             const DState *st = &d->st[s];
+-            bool to = st->scan_span != 0 && st->scan_next == t;
+-            for (int c = 0; c < d->ncls && !to; c++) to = st->tr[c] == t;
+-            if (to) { w->live[s] = 1; stack[ns++] = s; }
++            for (int c = -1; c < d->ncls; c++) {
++                int t = c >= 0 ? st->tr[c] : st->scan_span != 0 ? st->scan_next : -1;
++                if (t < 0 || (c > 0 && t == st->tr[c - 1])) continue;
++                if (pass) src[off[t + 1]++] = s; else off[t + 2 <= n ? t + 2 : n + 1]++;
++            }
++        }
++        if (!pass) {
++            for (int t = 0; t <= n; t++) off[t + 1] += off[t];
++            src = pcrec_arena_alloc(&cx->arena, sizeof(int) * (size_t)(off[n + 1] ? off[n + 1] : 1));
+         }
+     }
++    while (ns > 0) {
++        int t = stack[--ns];
++        for (int e = off[t]; e < off[t + 1]; e++)
++            if (!w->live[src[e]]) { w->live[src[e]] = 1; stack[ns++] = src[e]; }
++    }
+ }
+ 
+ static bool kn_live(const KnWalk *w, KnVs v) { return v.s >= 0 && w->live[v.s]; }

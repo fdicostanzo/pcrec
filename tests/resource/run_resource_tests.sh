@@ -51,7 +51,7 @@
 #        K7_CPU   CPU budget per compile, Section 1's own bound (default 10)
 #        MINFAST_CPU  CPU budget per compile of Section 1d's minimization
 #                  witnesses (default 1)
-#        ALTNF_CPU  CPU budget per compile of Section 1f's alternation
+#        ALTNF_CPU  CPU budget per compile of Section 1g's alternation
 #                  witnesses (default 4)
 #        LOAD_GUARD_RATIO  [TT-10] 1-min-load/nproc threshold above which a
 #                  123/124 kill is reported INCONCLUSIVE instead of FAIL
@@ -1258,6 +1258,59 @@ minfast_case '[a-z]{0,30000}'
 minfast_case '(?:a|b){1,31000}'
 
 # ---------------------------------------------------------------------------
+# Section 1f — [COVER-WALK-QUAD]/[KSET-QUAD]: TWO WALKS EXPAND EACH STATE ONCE
+# (the cover walk only on loops ONE byte long, see [COVER-WALK-DEPTHS])
+#
+# The cover walk (src/gen/known.c kn_walk) re-expanded every row it held at
+# every depth, and the byte-width walk (src/facts/kset.c pcrec_width_walk) its
+# whole frontier: 71-78% of the whole compile on these shapes (dev box 7700X,
+# 2026-12-22). This section counts WORK, not time: under PCREC_WALK_TRACE the
+# compiler prints one `WALKWORK <walk> n=<states> steps=<states expanded>`
+# line per finished walk, so no clock, budget or load guard is involved.
+#
+# Each case compiles at N and 2N copies and asserts (a) the walk ran on a
+# machine of at least N states and expanded at least as many states as that
+# (the reach half: a witness that stopped reaching its walk prints no line, and
+# one whose walk stops at once expands next to none; both are failures), (b) at
+# most 3 expansions per state, (c) at most 2.5 times the steps at twice the
+# size. It counts hand-placed `steps++`, so it cannot see the step-by-class
+# half of the change, or a rescan that does not count. MEASURED: 1 (cover) and 2 (width) expansions per state, x2.00.
+# Restored rescans: S4821 (`.*a` x 1024: 524,800 rows for 1,025 states) and
+# S3505 (the width walk).
+# ---------------------------------------------------------------------------
+echo "== [COVER-WALK-QUAD]/[KSET-QUAD] WALK WORK WITNESSES (states expanded, no clock) =="
+walkwork_steps() {   # $1 walk, $2 pattern -> "n steps" of its first record
+    local wlog="$WORKDIR/walkwork.log"
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "walkwork $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -o "$WORKDIR/walkwork.c" --pattern "$2" > "$wlog" 2>&1 || { echo "rc$? 0"; return; }   # [K37]: the wrapper IS the bound, on ONE line with the binary
+    awk -F'\t' -v w="$1" '$1 == "WALKWORK" && $2 == w { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1; exit } END { if (!f) print "none 0" }' "$wlog"
+}
+walkwork_case() {   # $1 walk, $2 label, $3 N, $4 pattern at N, $5 pattern at 2N
+    local n1 s1 n2 s2
+    read -r n1 s1 <<< "$(walkwork_steps "$1" "$4")"
+    read -r n2 s2 <<< "$(walkwork_steps "$1" "$5")"
+    case "$n1$n2" in
+        *[!0-9]*) bad "[WALKWORK] $1 '$2': no $1 record at N=$3 or 2N (got '$n1', '$n2') — the witness stopped reaching the walk it counts"; return ;;
+    esac
+    if [ "$n1" -lt "$3" ] || [ "$n2" -lt $((2 * $3)) ]; then
+        bad "[WALKWORK] $1 '$2': the walk ran on $n1/$n2 states, under N=$3/2N — the witness shrank"
+    elif [ "$s1" -lt "$n1" ] || [ "$s2" -lt "$n2" ]; then
+        bad "[WALKWORK] $1 '$2': $s1 steps for $n1 states, $s2 for $n2 (under 1 per state) — the walk stopped early, so the witness counts nothing"
+    elif [ "$s1" -gt $((3 * n1)) ] || [ "$s2" -gt $((3 * n2)) ]; then
+        bad "[WALKWORK] $1 '$2': $s1 steps for $n1 states, $s2 for $n2 (over 3 per state) — the walk expands states again at every depth"
+    elif [ $((2 * s2)) -gt $((5 * s1)) ]; then
+        bad "[WALKWORK] $1 '$2': steps grew $s1 -> $s2 at twice the size (over x2.5) — the walk is super-linear again"
+    else
+        ok "[WALKWORK] $1 '$2' at N=$3 and 2N: $s1 -> $s2 steps over $n1 -> $n2 states"
+    fi
+}
+walkwork_rep() { local i o=""; for ((i = 0; i < $2; i++)); do o="$o$1"; done; printf '%s' "$o"; }
+walkwork_case cover '.*a x N' 512 "$(walkwork_rep '.*a' 512)" "$(walkwork_rep '.*a' 1024)"
+walkwork_case cover 'a*b x N' 512 "$(walkwork_rep 'a*b' 512)" "$(walkwork_rep 'a*b' 1024)"
+walkwork_case cover '[0-9]*[a-z] x N' 512 "$(walkwork_rep '[0-9]*[a-z]' 512)" "$(walkwork_rep '[0-9]*[a-z]' 1024)"
+walkwork_case width '(?:get|post|put|delete|patch){1,N}' 250 '(?:get|post|put|delete|patch){1,250}' '(?:get|post|put|delete|patch){1,500}'
+walkwork_case width '(?:[^"]|\\"){1,N}' 1000 '(?:[^"]|\\"){1,1000}' '(?:[^"]|\\"){1,2000}'
+
+# ---------------------------------------------------------------------------
 # Section 1e — [VLOOKBEHIND] stage 2's two compile-time growth witnesses
 # (review r146 COMPLEXITY-6 and COMPLEXITY-4, lane vlbfix 2026-12-02; the
 # owner's standard, 2026-11-13: "It should be microseconds or at least under a
@@ -1323,7 +1376,7 @@ vlbgrow_case cg 12000
 echo
 
 # ---------------------------------------------------------------------------
-# Section 1f — K197, K198: THE ALTERNATION OWNER'S OWN COST (src/opt/altnf.c;
+# Section 1g — K197, K198: THE ALTERNATION OWNER'S OWN COST (src/opt/altnf.c;
 # review r274 GROWTH-2 and GROWTH-3, lane altbound 2026-12-22).
 #
 #   stair   `a`*i `xy` `b`*(600-i-2), i = 0..598 (359,998 bytes): prefix

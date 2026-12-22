@@ -6872,3 +6872,30 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   status (2026-12-21): DONE: a pool of 6 sweeps; 999 s serial before; 207 s on a quieter box and 299 s under load after; same 38 PASS lines
   next: none
   refs: scripts/tests/emit_sweep.py.test (csweep); D48; docs/dev/lanes/sweeppar_report.md
+
+## Completed 2026-12-22 (lane quadwalkfix)
+
+- [COVER-WALK-QUAD] STATE:completed — cc_width/kn_walk in known.c quadratic on repeated .*a
+  completed: 2026-12-22 lane quadwalkfix: built by lane/quadwalk, fixed per review r282, landed with it; loops of two or more bytes are [COVER-WALK-DEPTHS]
+  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+  status (2026-12-22): BUILT on lane/quadwalk: rows that stay are expanded once, a class steps as one byte; whole compile x4.0-5.6 fewer instructions (`.*a` x2048 1.03 s -> 0.29 s, `a*b` x2048 0.52 -> 0.14, `[0-9]*[a-z]` x4000 1.94 -> 0.40); witness tests/resource 1f, S4821
+  status (2026-12-22): DONE: a loop one byte long expands each row once; loops of two or more bytes stay quadratic and are [COVER-WALK-DEPTHS]
+  next: none
+  refs: docs/dev/lanes/quadwalk_report.md; docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
+
+- [KSET-QUAD] STATE:completed — kset.c's wdrain/wclose quadratic on counted word alternations
+  completed: 2026-12-22 lane quadwalkfix: built by lane/quadwalk, fixed per review r282, landed with it
+  filed: 2026-12-01 manager, from lane minfast (found after the minimization prototype removed the larger cost)
+  status (2026-12-22): BUILT on lane/quadwalk: width = shortest and longest path, each state once; whole compile x4.3-4.4 fewer instructions (words k=2000 1.41 s -> 0.24 s; `(?:[^"]|\\"){1,4000}` 0.15 -> 0.03 s); witness tests/resource 1f, S3505
+  status (2026-12-22): DONE: width is a shortest and a longest path, each state once
+  next: none
+  refs: docs/dev/lanes/quadwalk_report.md; docs/dev/lanes/minfast_report.md; [DFA-MIN-FAST] (closed parent, plan_completed.md)
+
+- [WIDTH-PATH-BOUND] STATE:completed — the width walk is still quadratic on acyclic and late-cycle patterns (path form is O(n+edges))
+  completed: 2026-12-22 lane quadwalkfix: the path form it asked for is what [KSET-QUAD] built
+  filed: 2026-11-22 lane k159r81, from review r81 COMPLEXITY-1 (docs/dev/reviews/2026-11-22-r81-k159fix.md)
+  status (2026-11-22): filed; nothing built. `q(?:a|bc){N}` walk 0.089/0.333/1.338 s at N=2000/4000/8000 (x4 per doubling), same on BASE. The path form is TIGHTER where a live cycle cannot reach accept: an ANSWER CHANGE for the width fact
+  trigger: a measured pattern where the walk's share of compile time matters (D77); a [GROWTH-SWEEP] row with the walk >= ~10% of an accepted compile
+  status (2026-12-22): DONE with [KSET-QUAD] (lane quadwalk), no separate build
+  next: none
+  refs: known_issues K159; src/facts/kset.c; [K159-PLUS-SUPERLINEAR]; [GROWTH-SWEEP]; review r81 COMPLEXITY-3 (unlocks: a shared memoized frontier sequence for the kset + width walks, an emitted-size pre-check before E3 facts)

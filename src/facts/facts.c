@@ -25,8 +25,10 @@
  * structural tree, and `pcrec_facts_seal_e2` re-derives them on the lowered
  * one as the invariance cross-check (design §2-§3). After the seal their accessors are memo reads.
  *
- * The necessary SET and WHOLE RUN are core facts from ONE walk
+ * The necessary SET and the pieces are core facts from ONE walk
  * (`src/facts/req.c`); asking either derives both, each under its own deny.
+ * The WHOLE RUN is a choice between the two candidates that walk leaves,
+ * made here on the run's own first ask (`pf_choose_req_run`).
  * The WINDOW and the BYTE are derived facts, speed choices over them
  * (`src/facts/req.c`, through the rate readers in `src/core/findings.c`),
  * reading their core facts through `pf_ask`, which is
@@ -239,9 +241,33 @@ static unsigned char pf_walk_arms_of(unsigned restored, PfFactId f)
     return a;
 }
 
-/* The two CORE necessary-byte facts from their one walk. Each is stored only
- * if it is still unasked and not denied (`pf_enter` caches a denied one), so
- * the walk runs once per attempt whichever of the two is asked first.
+_Static_assert(sizeof ((PatFacts *)0)->req_top / sizeof (ReqRun) == RB_TOP_NCAND,
+               "PatFacts.req_top holds one run per RB_TOP_* candidate");
+
+/* The run candidate `c` as the record states it: `pf_req_run_none`'s value
+ * where the run is under the admission floor below. */
+static ReqRun pf_run_stated(const RbCand *c)
+{
+    ReqRun r = pf_req_run_none();
+    int bits = 0;
+    for (int i = 0; i < c->run.n; i++) bits += pcrec_req_info(c->run.pos[i]);
+    if (bits < PCREC_MIN_REQ_RUN_BITS) return r;
+    memcpy(r.pos, c->run.pos, (size_t)c->run.n * sizeof c->run.pos[0]);
+    r.whole_len = c->run.n;
+    /* [K82] the walk's bound on where this run begins (negative where it
+     * begins inside a lookbehind, span_arms L3) */
+    r.whole_maxoff = c->run.off;
+    /* span_arms L3 (D-5): the positions every match consumes */
+    r.cons_lo = c->lo;
+    r.cons_hi = c->hi;
+    return r;
+}
+
+/* The CORE necessary-byte facts from their one walk, and the run's two
+ * candidates, kept in the record's private group for `pf_choose_req_run`.
+ * Each fact is stored only if it is still unasked and not denied (`pf_enter`
+ * caches a denied one), so the walk runs once per attempt whichever of them,
+ * or the run, is asked first.
  *
  * THE RUN'S ADMISSION FLOOR IS IN BITS ([OPT-LITSCAN] S4 C3): a run ships
  * only where its information, `Σ popcount(K)`, reaches
@@ -260,7 +286,7 @@ static unsigned char pf_walk_arms_of(unsigned restored, PfFactId f)
  * walk, and `facts.def`'s deny column keeps its one meaning (it EMPTIES a
  * fact, `pf_enter`); a parameter changes how the walk derives it. The
  * byte-rate is asked here, FIRST and whatever the pattern (findings design
- * §6.4 rule 1): the run choice breaks its equal-information ties by it
+ * §6.4 rule 1): the run comparison breaks its equal-information ties by it
  * (req.c `rn_choice_rows`), which makes `req_whole_run` a DERIVED fact
  * whose `why` names the rate rule. */
 static void pf_derive_req_walk(Ctx *cx)
@@ -280,23 +306,20 @@ static void pf_derive_req_walk(Ctx *cx)
          * (RM-5's accessor), in the encoding's widest-character bytes */
         .lb_bytes    = (long long)pcrec_lb_max(cx) *
                        pcrec_enc_by_id(cx->opt->encoding)->max_char_bytes,
-        /* review r65 A, r66 EMIT-2: a forward scan's re-entry can exist
-         * (the handoff row is not denied, and the engine is not the forced
-         * VM or `-fprefilter` forces that VM a hybrid prefilter) */
-        .fwd_reentry = !pcrec_opt_has(cx->opt, PCREC_NO_REQ_HANDOFF) &&
-                       (cx->opt->engine != PCREC_ENGINE_VM ||
-                        pcrec_opt_has(cx->opt, PCREC_FORCE_PREFILTER)),
         /* l2fix R-3: a handoff row exists to take a run past the match end */
         .handoff     = !pcrec_opt_has(cx->opt, PCREC_NO_REQ_HANDOFF),
     };
     RbSet set;
-    RbCand top;
+    RbTops top;
     PdDesc pieces;
     bool never;
-    int bits = 0;
     pcrec_req_walk(cx, pf->root, &p, &set, &top, &pieces, &never);
-    const RbRun run = top.run;
-    for (int i = 0; i < run.n; i++) bits += pcrec_req_info(run.pos[i]);
+    for (int i = 0; i < RB_TOP_NCAND; i++)
+        pf->req_top[i] = pf_run_stated(&top.cand[i]);
+    pf->req_keeps = top.keeps;
+    pf->req_never = never;
+    pf->req_restored = p.restored;
+    pf->req_walked = true;
     if (pf_enter(cx, PF_REQ_SET, false)) {
         memcpy(pf->req_set.bits, set.bits, sizeof set.bits);
         pf->req_set.rightmost = set.pick;
@@ -315,25 +338,6 @@ static void pf_derive_req_walk(Ctx *cx)
         pf_done(pf, PF_REQ_SET_MAXOFF);
         pf->why[PF_REQ_SET_MAXOFF].arms = pf_walk_arms_of(p.restored, PF_REQ_SET_MAXOFF);
     }
-    if (pf_enter(cx, PF_REQ_WHOLE_RUN, false)) {
-        pf->req_run = pf_req_run_none();
-        if (bits >= PCREC_MIN_REQ_RUN_BITS) {
-            memcpy(pf->req_run.pos, run.pos, (size_t)run.n * sizeof run.pos[0]);
-            pf->req_run.whole_len = run.n;
-            /* [K82] the walk's bound on where this run begins (negative
-             * where it begins inside a lookbehind, span_arms L3) */
-            pf->req_run.whole_maxoff = run.off;
-            /* span_arms L3 (D-5): the positions every match consumes */
-            pf->req_run.cons_lo = top.lo;
-            pf->req_run.cons_hi = top.hi;
-        }
-        /* span_arms L1 (D-9): the walk's root NEVER bit is this fact's why
-         * `dead`, ahead of the rate rule (facts_listing.md §4.1.3¶1) */
-        pf_done_why(pf, PF_REQ_WHOLE_RUN, never ? PF_WHY_DEAD
-                                          : pf->req_run.whole_len
-                                          ? pcrec_req_rate_why(cx) : PF_WHY_NONE);
-        pf->why[PF_REQ_WHOLE_RUN].arms = pf_walk_arms_of(p.restored, PF_REQ_WHOLE_RUN);
-    }
     if (pf_enter(cx, PF_REQ_PIECES, false)) {
         /* [RUN-POS-SET] stage 2p: inert, no pass reads it. A piece SET is
          * two or more groups; one group is the single run's. */
@@ -344,6 +348,81 @@ static void pf_derive_req_walk(Ctx *cx)
                     : pieces.ng == 1 ? PF_WHY_PIECES_ONE : PF_WHY_NONE);
         pf->why[PF_REQ_PIECES].arms = pf_walk_arms_of(p.restored, PF_REQ_PIECES);
     }
+}
+
+/* THE CHOICE OF THE NECESSARY RUN: which of the walk's two candidates the
+ * artifact states ([LOOK-LOCATE] RM, docs/design/memfn/look_locate.md). A
+ * COST choice, never an answer: both runs are necessary. The wide run may
+ * begin inside a lookbehind, at K < 0, where a forward scan declines its
+ * re-entry (`req_k_reentry_sound`, src/gen/emit_dfa.c); taking it over a
+ * landmark the re-entry keeps traded that re-entry for a start-byte scan, up
+ * to x10 slower (review r65 A). A PRIMED forward machine whose `s0-fresh`
+ * holds (U3 3d-B) does re-enter at K < 0; no row reads that yet (D77).
+ * Trigger: a bench cell with that fact whose wide run was refused and that
+ * loses for want of it. */
+typedef struct {
+    const Ctx *cx;
+    bool       keeps;   /* the record's `req_keeps` */
+} RunSel;
+
+/* The OPTIONS rule a forward re-entry out whatever is built: no handoff row
+ * (`-fno-req-handoff`), or the forced VM without the hybrid prefilter that
+ * `-fprefilter` forces on it (review r66 EMIT-2). */
+static bool rs_no_reentry(const RunSel *s)
+{
+    return pcrec_opt_has(s->cx->opt, PCREC_NO_REQ_HANDOFF) ||
+           (s->cx->opt->engine == PCREC_ENGINE_VM &&
+            !pcrec_opt_has(s->cx->opt, PCREC_FORCE_PREFILTER));
+}
+
+/* The consumed side states no landmark the wide run would take away. */
+static bool rs_landmark_free(const RunSel *s)
+{
+    return !s->keeps;
+}
+
+/* First match (`PCREC_FIRST_ROW`); the last row is the fallback, never asked. */
+static const struct RunChoiceRow {
+    const char *name;
+    bool      (*when)(const RunSel *s);
+    int         takes;   /* RB_TOP_* */
+} run_choice_rows[] = {
+    { "no-reentry",    rs_no_reentry,    RB_TOP_WIDE },
+    { "landmark-free", rs_landmark_free, RB_TOP_WIDE },
+    { "consumed",      NULL,             RB_TOP_CONSUMED },
+};
+
+/* `req_whole_run` := the candidate the first row of `run_choice_rows` takes;
+ * answers the fact's why: `dead` where the walk's root never bit is set
+ * (span_arms L1, D-9; facts_listing.md §4.1.3¶1), ahead of the rate rule.
+ *
+ * ASKED ONLY WHERE THE MACHINE IS KNOWN, and that is checked: an attempt with
+ * no engine chosen yet, or with a forward scan whose forward machine is not
+ * built yet, refuses. A finished machine can have NO states (a pattern that
+ * can match nothing, `^\B\b`), so "not built" is no states before the driver
+ * marked the machines final. What passing proves is that the forward machine
+ * was BUILT once, not that it is final: the anchored and tagged machines may
+ * not exist yet, and `revend_choose_form` may later swap `Job.dfa`. No row
+ * reads the machine today; a row that does owes the swap argument. */
+static PfWhyCode pf_choose_req_run(Ctx *cx)
+{
+    PatFacts *pf = &cx->job->pf;
+    const Job *j = cx->job;
+    if (j->fit.chosen == 0 ||
+        (pcrec_job_has_forward_scan(j) && j->dfa.n <= 0 && !j->machines_final))
+        pcrec_ctx_fail(cx, 0, "internal error: the necessary run was asked "
+                       "before the forward machine it is chosen for was built");
+    if (!pf->req_walked) pf_derive_req_walk(cx);
+    const RunSel sel = { cx, pf->req_keeps };
+    const struct RunChoiceRow *row = PCREC_FIRST_ROW(run_choice_rows, r, r->when(&sel));
+    if (pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_RUN_CHOICE))
+        fprintf(stderr, "RUNCHOICE\t%s\n", row->name);
+    pf->req_run = pf->req_top[row->takes];
+    /* the walk's restored arms that can change the run, listed as its own */
+    pf->arms_seen |= pf_walk_arms_of(pf->req_restored, PF_REQ_WHOLE_RUN);
+    return pf->req_never          ? PF_WHY_DEAD
+         : pf->req_run.whole_len  ? pcrec_req_rate_why(cx)
+                                  : PF_WHY_NONE;
 }
 
 /* Step 4: fact `f`'s derivation, reading other facts only through `pf_ask`
@@ -411,9 +490,11 @@ static void pf_derive(Ctx *cx, PfFactId f)
         }
         why = pcrec_end_mark(cx, pf->root, &pf->end_mark);
         break;
+    case PF_REQ_WHOLE_RUN:
+        why = pf_choose_req_run(cx);
+        break;
     case PF_REQ_SET:
     case PF_REQ_SET_MAXOFF:
-    case PF_REQ_WHOLE_RUN:
     case PF_REQ_PIECES:
         pf_derive_req_walk(cx);
         pf->arms_seen = seen;

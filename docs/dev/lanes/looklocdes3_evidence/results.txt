@@ -1,0 +1,503 @@
+The printed results of rev 3's count scripts, as they came out on 2026-12-22 between 00:11 and 00:33 (some blocks also hold the shell's own lines).
+
+=== psum bymov
+Tue Dec 22 12:11:47 AM EST 2026
+MAIN 440 refused/error 0 set()
+== MAIN cells 440 answers differ 0 base none
+cs       | F0 lose 15 (unexpl 8) gain 11 mean x1.030 worst x2.36 | F1 lose 1 (unexpl 1) gain 1 mean x0.965 worst x1.07 | F2 lose 6 (unexpl 4) gain 8 mean x0.935 worst x2.36
+pl       | F0 lose 29 (unexpl 10) gain 8 mean x1.335 worst x4.53 | F1 lose 2 (unexpl 1) gain 0 mean x1.008 worst x1.29 | F2 lose 16 (unexpl 2) gain 2 mean x1.249 worst x3.23
+tr       | F0 lose 21 (unexpl 10) gain 11 mean x1.242 worst x8.70 | F1 lose 2 (unexpl 2) gain 3 mean x0.979 worst x1.09 | F2 lose 6 (unexpl 4) gain 5 mean x1.065 worst x4.54
+pt       | F0 lose 14 (unexpl 3) gain 22 mean x0.943 worst x2.21 | F1 lose 0 (unexpl 0) gain 2 mean x0.956 worst x1.00 | F2 lose 0 (unexpl 0) gain 16 mean x0.830 worst x1.00
+de       | F0 lose 30 (unexpl 8) gain 5 mean x1.458 worst x2.75 | F1 lose 0 (unexpl 0) gain 5 mean x0.879 worst x1.04 | F2 lose 16 (unexpl 6) gain 5 mean x1.129 worst x2.61
+fr       | F0 lose 16 (unexpl 9) gain 19 mean x0.978 worst x2.79 | F1 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | F2 lose 1 (unexpl 1) gain 7 mean x0.888 worst x1.13
+es       | F0 lose 22 (unexpl 8) gain 4 mean x1.315 worst x2.80 | F1 lose 1 (unexpl 1) gain 1 mean x0.965 worst x1.06 | F2 lose 8 (unexpl 8) gain 1 mean x1.019 worst x1.61
+vi       | F0 lose 11 (unexpl 10) gain 15 mean x0.884 worst x3.12 | F1 lose 0 (unexpl 0) gain 0 mean x1.001 worst x1.05 | F2 lose 0 (unexpl 0) gain 3 mean x0.926 worst x1.05
+ru       | F0 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | F1 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | F2 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00
+el       | F0 lose 0 (unexpl 0) gain 5 mean x0.711 worst x1.00 | F1 lose 0 (unexpl 0) gain 5 mean x0.711 worst x1.00 | F2 lose 0 (unexpl 0) gain 5 mean x0.711 worst x1.00
+uk       | F0 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | F1 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | F2 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00
+ALL      | F0 lose 158 (unexpl 66) gain 100 mean x1.060 worst x8.70 | F1 lose 6 (unexpl 5) gain 17 mean x0.947 worst x1.29 | F2 lose 53 (unexpl 25) gain 52 mean x0.967 worst x4.54
+Tue Dec 22 12:12:14 AM EST 2026
+=== psum bymov
+Tue Dec 22 12:12:24 AM EST 2026
+corpus 6262 byte movers F1,F2 [23, 15] utf8+(b) movers [24, 14] no-rate movers [0, 0]
+Tue Dec 22 12:14:00 AM EST 2026
+PHRASE 220 refused/error 0 set()
+ASCII 120 refused/error 0 set()
+APH 60 refused/error 0 set()
+BYTEW 120 refused/error 0 set()
+APHB 60 refused/error 0 set()
+BYTE 69 refused/error 0 set()
+PLAIN 220 refused/error 0 set()
+== PHRASE cells 220 answers differ 0 base none
+cs       | F0 lose 2 (unexpl 1) gain 16 mean x0.612 worst x1.79 | F1 lose 2 (unexpl 2) gain 7 mean x0.724 worst x1.07 | F2 lose 2 (unexpl 2) gain 15 mean x0.591 worst x1.62
+pl       | F0 lose 8 (unexpl 2) gain 9 mean x1.035 worst x7.43 | F1 lose 0 (unexpl 0) gain 6 mean x0.745 worst x1.05 | F2 lose 6 (unexpl 1) gain 9 mean x0.958 worst x7.43
+tr       | F0 lose 7 (unexpl 4) gain 9 mean x1.033 worst x4.12 | F1 lose 1 (unexpl 0) gain 5 mean x0.838 worst x2.18 | F2 lose 1 (unexpl 1) gain 9 mean x0.763 worst x1.34
+pt       | F0 lose 7 (unexpl 4) gain 9 mean x0.682 worst x2.22 | F1 lose 0 (unexpl 0) gain 4 mean x0.782 worst x1.02 | F2 lose 0 (unexpl 0) gain 9 mean x0.571 worst x1.02
+de       | F0 lose 4 (unexpl 0) gain 14 mean x0.601 worst x2.52 | F1 lose 1 (unexpl 1) gain 8 mean x0.506 worst x1.06 | F2 lose 2 (unexpl 0) gain 14 mean x0.469 worst x2.52
+fr       | F0 lose 4 (unexpl 3) gain 12 mean x0.557 worst x2.64 | F1 lose 0 (unexpl 0) gain 6 mean x0.651 worst x1.02 | F2 lose 2 (unexpl 2) gain 11 mean x0.504 worst x1.15
+es       | F0 lose 10 (unexpl 8) gain 8 mean x0.700 worst x2.49 | F1 lose 2 (unexpl 2) gain 6 mean x0.628 worst x1.06 | F2 lose 8 (unexpl 8) gain 6 mean x0.679 worst x1.65
+vi       | F0 lose 3 (unexpl 2) gain 9 mean x0.728 worst x2.59 | F1 lose 1 (unexpl 0) gain 7 mean x0.800 worst x2.26 | F2 lose 1 (unexpl 1) gain 7 mean x0.770 worst x1.06
+ru       | F0 lose 5 (unexpl 1) gain 1 mean x1.345 worst x5.12 | F1 lose 5 (unexpl 1) gain 1 mean x1.345 worst x5.12 | F2 lose 5 (unexpl 1) gain 1 mean x1.345 worst x5.12
+el       | F0 lose 1 (unexpl 1) gain 2 mean x0.843 worst x1.62 | F1 lose 1 (unexpl 1) gain 1 mean x0.855 worst x1.62 | F2 lose 1 (unexpl 1) gain 2 mean x0.843 worst x1.62
+uk       | F0 lose 3 (unexpl 2) gain 1 mean x0.979 worst x3.58 | F1 lose 3 (unexpl 2) gain 0 mean x1.075 worst x3.58 | F2 lose 3 (unexpl 2) gain 1 mean x0.979 worst x3.58
+ALL      | F0 lose 54 (unexpl 28) gain 90 mean x0.799 worst x7.43 | F1 lose 16 (unexpl 9) gain 51 mean x0.787 worst x5.12 | F2 lose 31 (unexpl 19) gain 84 mean x0.735 worst x7.43
+== ASCII cells 120 answers differ 0 base none
+a_english | F0 lose 1 (unexpl 0) gain 24 mean x0.530 worst x1.48 | F1 lose 1 (unexpl 0) gain 24 mean x0.530 worst x1.48 | F2 lose 1 (unexpl 0) gain 24 mean x0.530 worst x1.48
+a_apache | F0 lose 6 (unexpl 0) gain 19 mean x0.704 worst x2.15 | F1 lose 6 (unexpl 0) gain 19 mean x0.704 worst x2.15 | F2 lose 6 (unexpl 0) gain 19 mean x0.704 worst x2.15
+a_csource | F0 lose 2 (unexpl 0) gain 21 mean x0.535 worst x1.94 | F1 lose 2 (unexpl 0) gain 21 mean x0.535 worst x1.94 | F2 lose 2 (unexpl 0) gain 21 mean x0.535 worst x1.94
+ALL      | F0 lose 9 (unexpl 0) gain 64 mean x0.585 worst x2.15 | F1 lose 9 (unexpl 0) gain 64 mean x0.585 worst x2.15 | F2 lose 9 (unexpl 0) gain 64 mean x0.585 worst x2.15
+== APH cells 60 answers differ 0 base none
+a_english | F0 lose 0 (unexpl 0) gain 20 mean x0.196 worst x0.91 | F1 lose 1 (unexpl 1) gain 0 mean x1.001 worst x1.08 | F2 lose 0 (unexpl 0) gain 20 mean x0.196 worst x0.91
+a_apache | F0 lose 0 (unexpl 0) gain 20 mean x0.331 worst x0.70 | F1 lose 1 (unexpl 1) gain 0 mean x1.001 worst x1.07 | F2 lose 0 (unexpl 0) gain 20 mean x0.331 worst x0.70
+a_csource | F0 lose 0 (unexpl 0) gain 19 mean x0.117 worst x0.97 | F1 lose 1 (unexpl 1) gain 0 mean x1.001 worst x1.08 | F2 lose 0 (unexpl 0) gain 19 mean x0.117 worst x0.97
+ALL      | F0 lose 0 (unexpl 0) gain 59 mean x0.197 worst x0.97 | F1 lose 3 (unexpl 3) gain 0 mean x1.001 worst x1.08 | F2 lose 0 (unexpl 0) gain 59 mean x0.197 worst x0.97
+== BYTEW cells 120 answers differ 0 base F0
+a_english | F1 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | F2 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00
+a_apache | F1 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | F2 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00
+a_csource | F1 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | F2 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00
+ALL      | F1 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | F2 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00
+== APHB cells 60 answers differ 0 base F0
+a_english | F1 lose 20 (unexpl 0) gain 0 mean x5.630 worst x18.63 | F2 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00
+a_apache | F1 lose 20 (unexpl 0) gain 0 mean x2.874 worst x5.98 | F2 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00
+a_csource | F1 lose 20 (unexpl 0) gain 0 mean x9.828 worst x35.60 | F2 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00
+ALL      | F1 lose 60 (unexpl 0) gain 0 mean x5.418 worst x35.60 | F2 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00
+== BYTE cells 69 answers differ 0 base F0
+a_english | F1 lose 7 (unexpl 0) gain 13 mean x0.874 worst x2.31 | F2 lose 3 (unexpl 0) gain 10 mean x0.811 worst x2.25
+a_apache | F1 lose 4 (unexpl 0) gain 15 mean x0.706 worst x2.69 | F2 lose 0 (unexpl 0) gain 12 mean x0.705 worst x1.00
+a_csource | F1 lose 7 (unexpl 0) gain 14 mean x0.778 worst x2.44 | F2 lose 3 (unexpl 0) gain 10 mean x0.778 worst x2.44
+ALL      | F1 lose 18 (unexpl 0) gain 42 mean x0.783 worst x2.69 | F2 lose 6 (unexpl 0) gain 32 mean x0.763 worst x2.44
+== PLAIN cells 220 answers differ 0 base none
+cs       | F0 lose 3 (unexpl 0) gain 13 mean x0.623 worst x1.55 | F1 lose 3 (unexpl 0) gain 13 mean x0.623 worst x1.55 | F2 lose 3 (unexpl 0) gain 13 mean x0.623 worst x1.55
+pl       | F0 lose 6 (unexpl 0) gain 12 mean x0.649 worst x2.63 | F1 lose 6 (unexpl 0) gain 12 mean x0.649 worst x2.63 | F2 lose 6 (unexpl 0) gain 12 mean x0.649 worst x2.63
+tr       | F0 lose 0 (unexpl 0) gain 15 mean x0.519 worst x1.00 | F1 lose 0 (unexpl 0) gain 15 mean x0.519 worst x1.00 | F2 lose 0 (unexpl 0) gain 15 mean x0.519 worst x1.00
+pt       | F0 lose 1 (unexpl 0) gain 15 mean x0.293 worst x1.44 | F1 lose 1 (unexpl 0) gain 15 mean x0.293 worst x1.44 | F2 lose 1 (unexpl 0) gain 15 mean x0.293 worst x1.44
+de       | F0 lose 1 (unexpl 0) gain 16 mean x0.247 worst x2.61 | F1 lose 1 (unexpl 0) gain 16 mean x0.247 worst x2.61 | F2 lose 1 (unexpl 0) gain 16 mean x0.247 worst x2.61
+fr       | F0 lose 0 (unexpl 0) gain 19 mean x0.250 worst x1.00 | F1 lose 0 (unexpl 0) gain 19 mean x0.250 worst x1.00 | F2 lose 0 (unexpl 0) gain 19 mean x0.250 worst x1.00
+es       | F0 lose 0 (unexpl 0) gain 19 mean x0.180 worst x1.00 | F1 lose 0 (unexpl 0) gain 19 mean x0.180 worst x1.00 | F2 lose 0 (unexpl 0) gain 19 mean x0.180 worst x1.00
+vi       | F0 lose 0 (unexpl 0) gain 14 mean x0.297 worst x1.00 | F1 lose 0 (unexpl 0) gain 14 mean x0.297 worst x1.00 | F2 lose 0 (unexpl 0) gain 14 mean x0.297 worst x1.00
+ru       | F0 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | F1 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | F2 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00
+el       | F0 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | F1 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | F2 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00
+uk       | F0 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | F1 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | F2 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00
+ALL      | F0 lose 11 (unexpl 0) gain 123 mean x0.462 worst x2.63 | F1 lose 11 (unexpl 0) gain 123 mean x0.462 worst x2.63 | F2 lose 11 (unexpl 0) gain 123 mean x0.462 worst x2.63
+Tue Dec 22 12:14:51 AM EST 2026
+=== psum psumb bymov bymovb
+Tue Dec 22 12:15:27 AM EST 2026
+MAIN 440 refused/error 0 set()
+PHRASE 220 refused/error 0 set()
+ASCII 120 refused/error 0 set()
+APH 60 refused/error 0 set()
+corpus 6262 byte movers F2,P3,P4 [15, 18, 19] utf8+(b) movers [14, 18, 19] no-rate movers [0, 0, 0]
+BYTEW 120 refused/error 0 set()
+APHB 60 refused/error 0 set()
+BYTE 57 refused/error 0 set()
+== MAIN cells 440 answers differ 0 base none
+ALL      | F0 lose 155 (unexpl 1) gain 92 mean x1.108 worst x8.11 | F2 lose 49 (unexpl 2) gain 46 mean x0.998 worst x8.11 | P3 lose 39 (unexpl 2) gain 40 mean x0.988 worst x8.11 | P4 lose 28 (unexpl 2) gain 33 mean x0.985 worst x8.11
+== PHRASE cells 220 answers differ 0 base none
+ALL      | F0 lose 52 (unexpl 5) gain 108 mean x0.696 worst x8.49 | F2 lose 31 (unexpl 5) gain 100 mean x0.652 worst x8.49 | P3 lose 24 (unexpl 5) gain 98 mean x0.631 worst x8.49 | P4 lose 21 (unexpl 6) gain 96 mean x0.633 worst x8.49
+== ASCII cells 120 answers differ 0 base none
+ALL      | F0 lose 22 (unexpl 0) gain 78 mean x0.645 worst x3.16 | F2 lose 22 (unexpl 0) gain 78 mean x0.645 worst x3.16 | P3 lose 22 (unexpl 0) gain 78 mean x0.645 worst x3.16 | P4 lose 22 (unexpl 0) gain 78 mean x0.645 worst x3.16
+== APH cells 60 answers differ 0 base none
+ALL      | F0 lose 0 (unexpl 0) gain 60 mean x0.213 worst x0.69 | F2 lose 0 (unexpl 0) gain 60 mean x0.213 worst x0.69 | P3 lose 0 (unexpl 0) gain 57 mean x0.225 worst x1.00 | P4 lose 0 (unexpl 0) gain 57 mean x0.225 worst x1.00
+== BYTEW cells 120 answers differ 0 base F0
+ALL      | F2 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | P3 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | P4 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00
+== APHB cells 60 answers differ 0 base F0
+ALL      | F2 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | P3 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | P4 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00
+== BYTE cells 57 answers differ 0 base F0
+ALL      | F2 lose 6 (unexpl 0) gain 32 mean x0.721 worst x2.44 | P3 lose 6 (unexpl 0) gain 39 mean x0.674 worst x2.44 | P4 lose 7 (unexpl 0) gain 41 mean x0.671 worst x2.69
+== MAIN cells 440 answers differ 0 base none
+cs       | F0 lose 12 (unexpl 0) gain 15 mean x1.019 worst x2.01 | F2 lose 6 (unexpl 0) gain 9 mean x0.961 worst x1.72 | P3 lose 6 (unexpl 0) gain 8 mean x0.972 worst x1.72 | P4 lose 1 (unexpl 0) gain 6 mean x0.940 worst x1.22
+pl       | F0 lose 26 (unexpl 0) gain 7 mean x1.508 worst x8.11 | F2 lose 17 (unexpl 0) gain 2 mean x1.413 worst x8.11 | P3 lose 17 (unexpl 0) gain 1 mean x1.421 worst x8.11 | P4 lose 17 (unexpl 0) gain 1 mean x1.421 worst x8.11
+tr       | F0 lose 19 (unexpl 1) gain 10 mean x1.247 worst x4.52 | F2 lose 5 (unexpl 1) gain 8 mean x1.011 worst x4.52 | P3 lose 3 (unexpl 1) gain 8 mean x0.961 worst x2.15 | P4 lose 3 (unexpl 1) gain 7 mean x0.973 worst x2.15
+pt       | F0 lose 15 (unexpl 0) gain 16 mean x1.035 worst x2.25 | F2 lose 0 (unexpl 0) gain 9 mean x0.900 worst x1.00 | P3 lose 0 (unexpl 0) gain 6 mean x0.921 worst x1.00 | P4 lose 0 (unexpl 0) gain 3 mean x0.933 worst x1.00
+de       | F0 lose 31 (unexpl 0) gain 2 mean x1.592 worst x2.91 | F2 lose 9 (unexpl 1) gain 2 mean x1.043 worst x2.44 | P3 lose 6 (unexpl 1) gain 2 mean x0.979 worst x1.24 | P4 lose 6 (unexpl 1) gain 2 mean x0.980 worst x1.24
+fr       | F0 lose 19 (unexpl 0) gain 17 mean x0.979 worst x2.73 | F2 lose 3 (unexpl 0) gain 9 mean x0.846 worst x1.10 | P3 lose 3 (unexpl 0) gain 8 mean x0.858 worst x1.10 | P4 lose 0 (unexpl 0) gain 7 mean x0.853 worst x1.00
+es       | F0 lose 19 (unexpl 0) gain 10 mean x1.067 worst x2.65 | F2 lose 9 (unexpl 0) gain 6 mean x0.929 worst x1.61 | P3 lose 4 (unexpl 0) gain 6 mean x0.882 worst x1.46 | P4 lose 1 (unexpl 0) gain 6 mean x0.864 worst x1.12
+vi       | F0 lose 14 (unexpl 0) gain 15 mean x0.940 worst x2.86 | F2 lose 0 (unexpl 0) gain 1 mean x0.965 worst x1.05 | P3 lose 0 (unexpl 0) gain 1 mean x0.965 worst x1.05 | P4 lose 0 (unexpl 0) gain 1 mean x0.965 worst x1.05
+ru       | F0 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | F2 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | P3 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | P4 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00
+el       | F0 lose 0 (unexpl 0) gain 0 mean x0.999 worst x1.00 | F2 lose 0 (unexpl 0) gain 0 mean x0.999 worst x1.00 | P3 lose 0 (unexpl 0) gain 0 mean x0.999 worst x1.00 | P4 lose 0 (unexpl 0) gain 0 mean x0.999 worst x1.00
+uk       | F0 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | F2 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | P3 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00 | P4 lose 0 (unexpl 0) gain 0 mean x1.000 worst x1.00
+ALL      | F0 lose 155 (unexpl 1) gain 92 mean x1.108 worst x8.11 | F2 lose 49 (unexpl 2) gain 46 mean x0.998 worst x8.11 | P3 lose 39 (unexpl 2) gain 40 mean x0.988 worst x8.11 | P4 lose 28 (unexpl 2) gain 33 mean x0.985 worst x8.11
+== PHRASE cells 220 answers differ 0 base none
+cs       | F0 lose 5 (unexpl 0) gain 14 mean x0.833 worst x2.32 | F2 lose 4 (unexpl 0) gain 11 mean x0.830 worst x2.32 | P3 lose 4 (unexpl 0) gain 11 mean x0.826 worst x2.32 | P4 lose 2 (unexpl 0) gain 11 mean x0.761 worst x1.60
+pl       | F0 lose 5 (unexpl 1) gain 15 mean x0.736 worst x8.49 | F2 lose 3 (unexpl 1) gain 15 mean x0.669 worst x8.49 | P3 lose 3 (unexpl 1) gain 14 mean x0.671 worst x8.49 | P4 lose 3 (unexpl 1) gain 14 mean x0.671 worst x8.49
+tr       | F0 lose 8 (unexpl 0) gain 12 mean x0.685 worst x3.98 | F2 lose 2 (unexpl 0) gain 12 mean x0.588 worst x3.98 | P3 lose 1 (unexpl 0) gain 11 mean x0.570 worst x1.36 | P4 lose 1 (unexpl 0) gain 11 mean x0.570 worst x1.36
+pt       | F0 lose 2 (unexpl 0) gain 13 mean x0.484 worst x1.98 | F2 lose 0 (unexpl 0) gain 13 mean x0.433 worst x1.02 | P3 lose 0 (unexpl 0) gain 13 mean x0.433 worst x1.02 | P4 lose 0 (unexpl 0) gain 12 mean x0.440 worst x1.04
+de       | F0 lose 5 (unexpl 0) gain 14 mean x0.481 worst x2.47 | F2 lose 2 (unexpl 0) gain 14 mean x0.386 worst x2.47 | P3 lose 1 (unexpl 0) gain 14 mean x0.298 worst x1.11 | P4 lose 1 (unexpl 0) gain 14 mean x0.298 worst x1.11
+fr       | F0 lose 3 (unexpl 0) gain 14 mean x0.471 worst x2.49 | F2 lose 1 (unexpl 0) gain 10 mean x0.467 worst x1.10 | P3 lose 1 (unexpl 0) gain 10 mean x0.467 worst x1.10 | P4 lose 1 (unexpl 1) gain 10 mean x0.464 worst x1.07
+es       | F0 lose 8 (unexpl 0) gain 12 mean x0.527 worst x2.05 | F2 lose 6 (unexpl 0) gain 12 mean x0.430 worst x1.62 | P3 lose 1 (unexpl 0) gain 13 mean x0.387 worst x1.42 | P4 lose 0 (unexpl 0) gain 13 mean x0.380 worst x1.02
+vi       | F0 lose 4 (unexpl 0) gain 11 mean x0.577 worst x2.82 | F2 lose 1 (unexpl 0) gain 10 mean x0.618 worst x2.67 | P3 lose 1 (unexpl 0) gain 9 mean x0.641 worst x2.67 | P4 lose 1 (unexpl 0) gain 9 mean x0.676 worst x2.67
+ru       | F0 lose 6 (unexpl 1) gain 0 mean x1.288 worst x5.21 | F2 lose 6 (unexpl 1) gain 0 mean x1.288 worst x5.21 | P3 lose 6 (unexpl 1) gain 0 mean x1.288 worst x5.21 | P4 lose 6 (unexpl 1) gain 0 mean x1.288 worst x5.21
+el       | F0 lose 3 (unexpl 2) gain 2 mean x0.957 worst x3.90 | F2 lose 3 (unexpl 2) gain 2 mean x0.957 worst x3.90 | P3 lose 3 (unexpl 2) gain 2 mean x0.957 worst x3.90 | P4 lose 3 (unexpl 2) gain 2 mean x0.957 worst x3.90
+uk       | F0 lose 3 (unexpl 1) gain 1 mean x1.078 worst x4.46 | F2 lose 3 (unexpl 1) gain 1 mean x1.078 worst x4.46 | P3 lose 3 (unexpl 1) gain 1 mean x1.078 worst x4.46 | P4 lose 3 (unexpl 1) gain 0 mean x1.163 worst x4.46
+ALL      | F0 lose 52 (unexpl 5) gain 108 mean x0.696 worst x8.49 | F2 lose 31 (unexpl 5) gain 100 mean x0.652 worst x8.49 | P3 lose 24 (unexpl 5) gain 98 mean x0.631 worst x8.49 | P4 lose 21 (unexpl 6) gain 96 mean x0.633 worst x8.49
+F0 over none mean x0.949 lose 207 gain 200 worst x8.49
+F2 over none mean x0.866 lose 80 gain 146 worst x8.49
+P3 over none mean x0.850 lose 63 gain 138 worst x8.49
+P4 over none mean x0.850 lose 49 gain 129 worst x8.49
+F0 over F0 mean x1.000 lose 0 gain 0 worst x1.00
+F2 over F0 mean x0.912 lose 61 gain 145 worst x4.05
+P3 over F0 mean x0.896 lose 70 gain 168 worst x4.05
+P4 over F0 mean x0.895 lose 83 gain 185 worst x4.54
+F0 over F2 mean x1.096 lose 145 gain 61 worst x4.73
+F2 over F2 mean x1.000 lose 0 gain 0 worst x1.00
+P3 over F2 mean x0.982 lose 9 gain 23 worst x2.14
+P4 over F2 mean x0.981 lose 22 gain 40 worst x4.54
+Tue Dec 22 12:18:44 AM EST 2026
+=== keep.py growk
+Tue Dec 22 12:20:09 AM EST 2026
+corpus byte compiled 3193 SPAN moves 42 keep fires 0 keep changes C 0
+[]
+corpus ub compiled 3205 SPAN moves 39 keep fires 0 keep changes C 0
+[]
+generated byte compiled 2240 SPAN moves 1295 keep fires 550 keep changes C 525
+generated ub compiled 2240 SPAN moves 1295 keep fires 550 keep changes C 525
+Tue Dec 22 12:21:03 AM EST 2026
+PREMISE (?<=key=).*d(?:$|^) on key=ab : main N ('-', 'vm', 'attempt') [[2044, 4095, 8190]]
+ S4 ('no-landmark', 'vm', 'attempt') [[2081825, 8370191, 33509396]]
+ S5 ('no-restart', 'vm', 'attempt') [[2044, 4095, 8190]]
+N (?<=key=)on[a-z ]*, ('denied', 'dfa', 'unanchored') [[2044, 4095, 8190], [4115, 8217, 16407], [2048, 4096, 8192]]
+SPAN (?<=key=)on[a-z ]*, ('holds', 'dfa', 'unanchored') [[2058, 4109, 8204], [2068, 4119, 8214], [6133, 12277, 24565]]
+SPAN+keep (?<=key=)on[a-z ]*, ('holds', 'dfa', 'unanchored') [[2044, 4095, 8190], [4113, 8215, 16405], [2048, 4096, 8192]]
+Tue Dec 22 12:21:04 AM EST 2026
+=== keepcost r8.py
+Tue Dec 22 12:21:34 AM EST 2026
+answers differ 0
+s_byte_english S over N lose 0 gain 60 mean x0.102 worst x0.17
+s_byte_english K over N lose 0 gain 60 mean x0.105 worst x0.17
+s_byte_english K over S lose 12 gain 0 mean x1.030 worst x1.11
+s_byte_csource S over N lose 0 gain 60 mean x0.227 worst x0.46
+s_byte_csource K over N lose 0 gain 60 mean x0.227 worst x0.46
+s_byte_csource K over S lose 0 gain 0 mean x1.000 worst x1.00
+s_byte_apache S over N lose 2 gain 58 mean x0.281 worst x1.19
+s_byte_apache K over N lose 2 gain 58 mean x0.281 worst x1.19
+s_byte_apache K over S lose 0 gain 0 mean x1.001 worst x1.02
+s_byte_keyvalue S over N lose 40 gain 5 mean x6.628 worst x36.68
+s_byte_keyvalue K over N lose 0 gain 5 mean x0.814 worst x1.00
+s_byte_keyvalue K over S lose 0 gain 40 mean x0.123 worst x1.00
+d_synthlog   S over N lose 12 gain 18 mean x0.602 worst x8.44
+d_synthlog   K over N lose 0 gain 18 mean x0.500 worst x1.00
+d_synthlog   K over S lose 0 gain 12 mean x0.831 worst x1.00
+json         S over N lose 2 gain 46 mean x0.259 worst x1.36
+json         K over N lose 2 gain 46 mean x0.263 worst x1.36
+json         K over S lose 5 gain 0 mean x1.015 worst x1.26
+lookbehind+head, byte absent N worst growth 4n x4.0 median loads at 8 KiB 8190 max 8192
+lookbehind+head, byte absent S worst growth 4n x4.0 median loads at 8 KiB 8204 max 30027
+lookbehind+head, byte absent K worst growth 4n x4.0 median loads at 8 KiB 8190 max 8192
+lookbehind alone N worst growth 4n x4.0 median loads at 8 KiB 8192 max 8192
+lookbehind alone S worst growth 4n x4.0 median loads at 8 KiB 20474 max 24565
+lookbehind alone K worst growth 4n x4.0 median loads at 8 KiB 8192 max 8192
+lookbehind+head, byte at the end N worst growth 4n x4.0 median loads at 8 KiB 24583 max 36865
+lookbehind+head, byte at the end S worst growth 4n x4.0 median loads at 8 KiB 16390 max 30027
+lookbehind+head, byte at the end K worst growth 4n x4.0 median loads at 8 KiB 24581 max 38218
+Tue Dec 22 12:21:47 AM EST 2026
+byte corpus SPAN movers with both halves 44 price only 44 differ 0
+byte chosen SPAN movers with both halves 144 price only 194 differ 50
+    (?<=(?i:ab))host [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.98', '1.38', '1.42', '3.00']
+    (?<=(?i:ab))host\w* [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.98', '1.38', '1.42', '3.00']
+    (?<=(?i:ab))host\w*; [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.81', '0.95', '1.36', '1.00', '2.94']
+    (?<=(?i:ab))host\w*(?=x) [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.81', '0.96', '1.37', '1.41', '2.95']
+    (?<=(?i:ab))host(\w)\1 [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.80', '0.95', '1.36', '1.39', '2.95']
+    (?<=(?i:ab))host(\w)\1; [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.98', '1.38', '1.00', '3.00']
+    (?<=(?i:ab))host(\w)\1(?=x) [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.80', '0.95', '1.36', '1.39', '2.95']
+    (?<=(?i:ab))e [['0x65'], ['0x42', '0x62']] price/today on 5 files ['0.29', '0.38', '0.53', '0.40', '3.04']
+    (?<=(?i:ab))e\w* [['0x65'], ['0x42', '0x62']] price/today on 5 files ['0.29', '0.38', '0.53', '0.40', '3.04']
+    (?<=(?i:ab))e\w*(?=x) [['0x65'], ['0x42', '0x62']] price/today on 5 files ['0.29', '0.13', '0.25', '0.40', '1.91']
+    (?<=(?i:ab))e(\w)\1 [['0x65'], ['0x42', '0x62']] price/today on 5 files ['0.10', '0.11', '0.12', '0.14', '0.29']
+    (?<=(?i:ab))e(\w)\1(?=x) [['0x65'], ['0x42', '0x62']] price/today on 5 files ['0.10', '0.11', '0.12', '0.14', '0.29']
+    (?<=(?i:ab))done [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.92', '1.92', '1.00', '3.06']
+    (?<=(?i:ab))done\w* [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.92', '1.92', '1.00', '3.06']
+    (?<=(?i:ab))done\w*; [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.80', '0.90', '1.89', '1.00', '3.01']
+    (?<=(?i:ab))done\w*(?=x) [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.81', '0.91', '1.91', '0.99', '3.02']
+    (?<=(?i:ab))done(\w)\1 [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.80', '0.90', '1.89', '0.98', '3.01']
+    (?<=(?i:ab))done(\w)\1; [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.92', '1.92', '1.00', '3.06']
+    (?<=(?i:ab))done(\w)\1(?=x) [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.80', '0.90', '1.89', '0.98', '3.01']
+    (?<=[=:] )host [['0x68'], ['0x68']] price/today on 5 files ['1.09', '1.09', '1.07', '0.98', '1.07']
+    (?<=[=:] )host\w* [['0x68'], ['0x68']] price/today on 5 files ['1.11', '1.11', '1.09', '1.00', '1.09']
+    (?<=[=:] )host\w*; [['0x68'], ['0x68']] price/today on 5 files ['1.09', '1.09', '1.07', '1.00', '1.07']
+    (?<=[=:] )host\w*(?=x) [['0x68'], ['0x68']] price/today on 5 files ['1.07', '1.07', '1.05', '0.96', '1.05']
+    (?<=[=:] )host(\w)\1 [['0x68'], ['0x68']] price/today on 5 files ['1.07', '1.07', '1.05', '0.97', '1.05']
+    (?<=[=:] )host(\w)\1; [['0x68'], ['0x68']] price/today on 5 files ['1.09', '1.09', '1.07', '1.00', '1.07']
+    (?<=[=:] )host(\w)\1(?=x) [['0x68'], ['0x68']] price/today on 5 files ['1.07', '1.07', '1.05', '0.97', '1.05']
+    (?<=[=:] )e [['0x65'], ['0x65']] price/today on 5 files ['1.08', '1.08', '1.07', '1.08', '1.05']
+    (?<=[=:] )e\w* [['0x65'], ['0x65']] price/today on 5 files ['1.05', '1.05', '1.05', '1.05', '1.03']
+    (?<=[=:] )e\w*(?=x) [['0x65'], ['0x65']] price/today on 5 files ['0.65', '0.40', '1.07', '1.08', '0.15']
+    (?<=[=:] )e(\w)\1 [['0x65'], ['0x65']] price/today on 5 files ['0.37', '0.32', '0.24', '0.36', '0.10']
+    (?<=[=:] )e(\w)\1(?=x) [['0x65'], ['0x65']] price/today on 5 files ['0.37', '0.32', '0.24', '0.36', '0.10']
+    (?<=[=:] )done [['0x64'], ['0x64']] price/today on 5 files ['1.09', '1.09', '1.06', '1.08', '1.07']
+    (?<=[=:] )done\w* [['0x64'], ['0x64']] price/today on 5 files ['1.11', '1.11', '1.08', '1.10', '1.09']
+    (?<=[=:] )done\w*; [['0x64'], ['0x64']] price/today on 5 files ['1.09', '1.09', '1.06', '1.00', '1.07']
+    (?<=[=:] )done\w*(?=x) [['0x64'], ['0x64']] price/today on 5 files ['1.07', '1.07', '1.05', '1.06', '1.05']
+    (?<=[=:] )done(\w)\1 [['0x64'], ['0x64']] price/today on 5 files ['1.07', '1.07', '1.05', '1.06', '1.05']
+    (?<=[=:] )done(\w)\1; [['0x64'], ['0x64']] price/today on 5 files ['1.09', '1.09', '1.06', '1.00', '1.07']
+    (?<=[=:] )done(\w)\1(?=x) [['0x64'], ['0x64']] price/today on 5 files ['1.07', '1.07', '1.05', '1.06', '1.05']
+    (?<=[éè])host(\w)\1 [['0x68'], ['0x68']] price/today on 5 files ['1.07', '1.07', '1.05', '0.97', '1.05']
+    (?<=[éè])host(\w)\1; [['0x68'], ['0x68']] price/today on 5 files ['1.09', '1.09', '1.07', '1.00', '1.07']
+    (?<=[éè])host(\w)\1(?=x) [['0x68'], ['0x68']] price/today on 5 files ['1.09', '1.09', '1.07', '0.99', '1.07']
+    (?<=[éè])e(\w)\1 [['0x65'], ['0x65']] price/today on 5 files ['0.52', '0.43', '0.29', '0.51', '0.11']
+    (?<=[éè])e(\w)\1(?=x) [['0x65'], ['0x65']] price/today on 5 files ['0.52', '0.43', '0.29', '0.51', '0.11']
+    (?<=[éè])(?i:key)(\w)\1 [['0x4b', '0x6b'], ['0x4b', '0x6b']] price/today on 5 files ['1.02', '1.03', '1.03', '1.03', '1.05']
+    (?<=[éè])(?i:key)(\w)\1; [['0x4b', '0x6b'], ['0x4b', '0x6b']] price/today on 5 files ['1.02', '1.03', '1.03', '1.00', '1.05']
+    (?<=[éè])(?i:key)(\w)\1(?=x) [['0x4b', '0x6b'], ['0x4b', '0x6b']] price/today on 5 files ['1.02', '1.03', '1.03', '1.03', '1.05']
+    (?<=[éè])done(\w)\1 [['0x64'], ['0x64']] price/today on 5 files ['1.07', '1.07', '1.05', '1.06', '1.05']
+    (?<=[éè])done(\w)\1; [['0x64'], ['0x64']] price/today on 5 files ['1.09', '1.09', '1.06', '1.00', '1.07']
+    (?<=[éè])done(\w)\1(?=x) [['0x64'], ['0x64']] price/today on 5 files ['1.09', '1.09', '1.06', '1.08', '1.07']
+    (?<=[àé]z)e [['0x65'], ['0x7a']] price/today on 5 files ['0.05', '0.05', '0.21', '0.22', '1.06']
+ub corpus SPAN movers with both halves 41 price only 41 differ 0
+ub chosen SPAN movers with both halves 139 price only 177 differ 38
+    (?<=(?i:ab))host [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.80', '0.95', '1.36', '1.39', '2.94']
+    (?<=(?i:ab))host\w* [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.83', '0.98', '1.39', '1.44', '3.01']
+    (?<=(?i:ab))host\w*; [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.98', '1.38', '1.00', '3.00']
+    (?<=(?i:ab))host\w*(?=x) [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.83', '0.98', '1.39', '1.44', '3.01']
+    (?<=(?i:ab))host(\w)\1 [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.98', '1.38', '1.42', '3.00']
+    (?<=(?i:ab))host(\w)\1; [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.98', '1.38', '1.00', '3.00']
+    (?<=(?i:ab))host(\w)\1(?=x) [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.98', '1.38', '1.42', '3.00']
+    (?<=(?i:ab))e [['0x65'], ['0x42', '0x62']] price/today on 5 files ['0.29', '0.38', '0.53', '0.40', '3.03']
+    (?<=(?i:ab))e\w* [['0x65'], ['0x42', '0x62']] price/today on 5 files ['0.29', '0.38', '0.53', '0.40', '3.04']
+    (?<=(?i:ab))e\w*(?=x) [['0x65'], ['0x42', '0x62']] price/today on 5 files ['0.29', '0.13', '0.25', '0.40', '1.91']
+    (?<=(?i:ab))e(\w)\1 [['0x65'], ['0x42', '0x62']] price/today on 5 files ['0.07', '0.08', '0.09', '0.09', '0.27']
+    (?<=(?i:ab))e(\w)\1(?=x) [['0x65'], ['0x42', '0x62']] price/today on 5 files ['0.07', '0.08', '0.09', '0.09', '0.27']
+    (?<=(?i:ab))done [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.80', '0.90', '1.89', '0.98', '3.01']
+    (?<=(?i:ab))done\w* [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.93', '1.94', '1.01', '3.07']
+    (?<=(?i:ab))done\w*; [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.92', '1.92', '1.00', '3.06']
+    (?<=(?i:ab))done\w*(?=x) [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.93', '1.94', '1.01', '3.07']
+    (?<=(?i:ab))done(\w)\1 [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.92', '1.92', '1.00', '3.06']
+    (?<=(?i:ab))done(\w)\1; [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.92', '1.92', '1.00', '3.06']
+    (?<=(?i:ab))done(\w)\1(?=x) [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.92', '1.92', '1.00', '3.06']
+    (?<=[=:] )host [['0x68'], ['0x68']] price/today on 5 files ['1.07', '1.07', '1.05', '0.96', '1.05']
+    (?<=[=:] )host\w* [['0x68'], ['0x68']] price/today on 5 files ['1.11', '1.11', '1.09', '1.00', '1.09']
+    (?<=[=:] )host\w*; [['0x68'], ['0x68']] price/today on 5 files ['1.14', '1.13', '1.11', '1.00', '1.11']
+    (?<=[=:] )host\w*(?=x) [['0x68'], ['0x68']] price/today on 5 files ['1.09', '1.09', '1.07', '0.98', '1.07']
+    (?<=[=:] )host(\w)\1 [['0x68'], ['0x68']] price/today on 5 files ['1.09', '1.09', '1.07', '0.99', '1.07']
+    (?<=[=:] )host(\w)\1; [['0x68'], ['0x68']] price/today on 5 files ['1.09', '1.09', '1.07', '1.00', '1.07']
+    (?<=[=:] )host(\w)\1(?=x) [['0x68'], ['0x68']] price/today on 5 files ['1.09', '1.09', '1.07', '0.99', '1.07']
+    (?<=[=:] )e [['0x65'], ['0x65']] price/today on 5 files ['1.08', '1.08', '1.07', '1.08', '1.05']
+    (?<=[=:] )e\w* [['0x65'], ['0x65']] price/today on 5 files ['1.05', '1.05', '1.05', '1.05', '1.03']
+    (?<=[=:] )e\w*(?=x) [['0x65'], ['0x65']] price/today on 5 files ['0.65', '0.40', '1.07', '1.08', '0.15']
+    (?<=[=:] )e(\w)\1 [['0x65'], ['0x65']] price/today on 5 files ['0.25', '0.23', '0.19', '0.25', '0.09']
+    (?<=[=:] )e(\w)\1(?=x) [['0x65'], ['0x65']] price/today on 5 files ['0.25', '0.23', '0.18', '0.25', '0.09']
+    (?<=[=:] )done [['0x64'], ['0x64']] price/today on 5 files ['1.07', '1.07', '1.05', '1.06', '1.05']
+    (?<=[=:] )done\w* [['0x64'], ['0x64']] price/today on 5 files ['1.11', '1.11', '1.08', '1.10', '1.09']
+    (?<=[=:] )done\w*; [['0x64'], ['0x64']] price/today on 5 files ['1.14', '1.13', '1.10', '1.00', '1.11']
+    (?<=[=:] )done\w*(?=x) [['0x64'], ['0x64']] price/today on 5 files ['1.09', '1.09', '1.06', '1.08', '1.07']
+    (?<=[=:] )done(\w)\1 [['0x64'], ['0x64']] price/today on 5 files ['1.09', '1.09', '1.06', '1.09', '1.07']
+    (?<=[=:] )done(\w)\1; [['0x64'], ['0x64']] price/today on 5 files ['1.09', '1.09', '1.06', '1.00', '1.07']
+    (?<=[=:] )done(\w)\1(?=x) [['0x64'], ['0x64']] price/today on 5 files ['1.09', '1.09', '1.06', '1.09', '1.07']
+Tue Dec 22 12:23:17 AM EST 2026
+=== r8.py r8b
+make: Leaving directory '/var/tmp/pcrec-pcrec/scratch/looklocdes3/P'
+    (?<=[àé]z)e [['0x65'], ['0x7a']] price/today on 5 files ['0.05', '0.05', '0.21', '0.22', '1.06']
+    (?<=(?i:ab))done [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.80', '0.90', '1.89', '0.98', '3.01']
+    (?<=(?i:ab))done [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.92', '1.92', '1.00', '3.06']
+    (?<=(?i:ab))done\w*(?=x) [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.81', '0.91', '1.91', '0.99', '3.02']
+    (?<=(?i:ab))done\w*(?=x) [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.93', '1.94', '1.01', '3.07']
+    (?<=(?i:ab))done\w*; [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.80', '0.90', '1.89', '1.00', '3.01']
+    (?<=(?i:ab))done\w* [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.92', '1.92', '1.00', '3.06']
+    (?<=(?i:ab))done\w*; [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.92', '1.92', '1.00', '3.06']
+    (?<=(?i:ab))done\w* [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.93', '1.94', '1.01', '3.07']
+    (?<=(?i:ab))done(\w)\1(?=x) [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.80', '0.90', '1.89', '0.98', '3.01']
+    (?<=(?i:ab))done(\w)\1(?=x) [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.92', '1.92', '1.00', '3.06']
+    (?<=(?i:ab))done(\w)\1 [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.80', '0.90', '1.89', '0.98', '3.01']
+    (?<=(?i:ab))done(\w)\1 [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.92', '1.92', '1.00', '3.06']
+    (?<=(?i:ab))done(\w)\1; [['0x64'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.92', '1.92', '1.00', '3.06']
+    (?<=(?i:ab))e [['0x65'], ['0x42', '0x62']] price/today on 5 files ['0.29', '0.38', '0.53', '0.40', '3.03']
+    (?<=(?i:ab))e [['0x65'], ['0x42', '0x62']] price/today on 5 files ['0.29', '0.38', '0.53', '0.40', '3.04']
+    (?<=(?i:ab))e\w*(?=x) [['0x65'], ['0x42', '0x62']] price/today on 5 files ['0.29', '0.13', '0.25', '0.40', '1.91']
+    (?<=(?i:ab))e\w* [['0x65'], ['0x42', '0x62']] price/today on 5 files ['0.29', '0.38', '0.53', '0.40', '3.04']
+    (?<=(?i:ab))e(\w)\1(?=x) [['0x65'], ['0x42', '0x62']] price/today on 5 files ['0.07', '0.08', '0.09', '0.09', '0.27']
+    (?<=(?i:ab))e(\w)\1(?=x) [['0x65'], ['0x42', '0x62']] price/today on 5 files ['0.10', '0.11', '0.12', '0.14', '0.29']
+    (?<=(?i:ab))e(\w)\1 [['0x65'], ['0x42', '0x62']] price/today on 5 files ['0.07', '0.08', '0.09', '0.09', '0.27']
+    (?<=(?i:ab))e(\w)\1 [['0x65'], ['0x42', '0x62']] price/today on 5 files ['0.10', '0.11', '0.12', '0.14', '0.29']
+    (?<=(?i:ab))host [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.80', '0.95', '1.36', '1.39', '2.94']
+    (?<=(?i:ab))host [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.98', '1.38', '1.42', '3.00']
+    (?<=(?i:ab))host\w*(?=x) [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.81', '0.96', '1.37', '1.41', '2.95']
+    (?<=(?i:ab))host\w*(?=x) [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.83', '0.98', '1.39', '1.44', '3.01']
+    (?<=(?i:ab))host\w*; [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.81', '0.95', '1.36', '1.00', '2.94']
+    (?<=(?i:ab))host\w*; [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.98', '1.38', '1.00', '3.00']
+    (?<=(?i:ab))host\w* [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.98', '1.38', '1.42', '3.00']
+    (?<=(?i:ab))host\w* [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.83', '0.98', '1.39', '1.44', '3.01']
+    (?<=(?i:ab))host(\w)\1(?=x) [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.80', '0.95', '1.36', '1.39', '2.95']
+    (?<=(?i:ab))host(\w)\1(?=x) [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.98', '1.38', '1.42', '3.00']
+    (?<=(?i:ab))host(\w)\1 [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.80', '0.95', '1.36', '1.39', '2.94']
+    (?<=(?i:ab))host(\w)\1; [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.98', '1.38', '1.00', '3.00']
+    (?<=(?i:ab))host(\w)\1 [['0x68'], ['0x42', '0x62']] price/today on 5 files ['0.82', '0.98', '1.38', '1.42', '3.00']
+byte chosen SPAN movers with both halves 144 price only 164 differ 20
+byte corpus SPAN movers with both halves 44 price only 44 differ 0
+ub chosen SPAN movers with both halves 139 price only 158 differ 19
+ub corpus SPAN movers with both halves 41 price only 41 differ 0
+== R8= (?<=[éè])host(\w)\1
+PROTO row nothing-rarer two=1
+define RX_REQ_RUN "686f7374[30-3941-5a5f61-7a]@0"
+define RX_REQ_HANDOFF "0"
+memchr(subject + pos, 104,
+== R8=1 (?<=[éè])host(\w)\1
+PROTO row holds two=1
+define RX_REQ_RUN "[a8a9c3]686f7374[30-3941-5a5f61-7a]@1"
+define RX_REQ_HANDOFF "-1"
+memchr(subject + pos + 1, 104,
+== R8=2 (?<=[éè])host(\w)\1
+PROTO row nothing-rarer two=1
+define RX_REQ_RUN "686f7374[30-3941-5a5f61-7a]@0"
+define RX_REQ_HANDOFF "0"
+memchr(subject + pos, 104,
+== R8= (?<=[=:] )host
+PROTO row nothing-rarer two=1
+define RX_REQ_RUN "686f7374@0"
+define RX_REQ_HANDOFF "0"
+memchr(subject + pos, 104,
+== R8=1 (?<=[=:] )host
+PROTO row holds two=1
+define RX_REQ_RUN "[3a3d]20686f7374@2"
+define RX_REQ_HANDOFF "-2"
+memchr(subject + pos + 2, 104,
+== R8=2 (?<=[=:] )host
+PROTO row nothing-rarer two=1
+define RX_REQ_RUN "686f7374@0"
+define RX_REQ_HANDOFF "0"
+memchr(subject + pos, 104,
+== R8= (?:(?<=xw)a|(?<=yw)b)cd
+PROTO row holds two=1
+define RX_REQ_RUN "[7879]77[6162]6364@1"
+define RX_REQ_HANDOFF "-2"
+memchr(subject + pos + 1, 119,
+== R8=1 (?:(?<=xw)a|(?<=yw)b)cd
+PROTO row holds two=1
+define RX_REQ_RUN "[7879]77[6162]6364@1"
+define RX_REQ_HANDOFF "-2"
+memchr(subject + pos + 1, 119,
+== R8=2 (?:(?<=xw)a|(?<=yw)b)cd
+PROTO row holds two=1
+define RX_REQ_RUN "[7879]77[6162]6364@1"
+define RX_REQ_HANDOFF "-2"
+memchr(subject + pos + 1, 119,
+Tue Dec 22 12:24:26 AM EST 2026
+=== fin.py growk
+18:R='/var/tmp/pcrec-pcrec/scratch/looklocdes3/k/'; K=R+'kit/'
+byte corpus movers 44 Counter({'holds': 38, 'no-landmark': 6}) rev2 movers 42 gained [b'(?:(?<=xw)a|(?<=yw)b)cd', b'(?<=foo)(?i)bar'] lost [] kept test 0
+ answers differ 0
+  s_byte_english   n 50 gain 47 lose 0 mean x0.38 worst [(0.995367367738349, b'(?<=\\x00\\xff)z')]
+  s_byte_csource   n 50 gain 47 lose 0 mean x0.42 worst [(0.9998475981467935, b'(?<=\\xc3\\xa9)x')]
+  s_byte_apache    n 50 gain 44 lose 3 mean x0.53 worst [(2.3366659064994297, '(?<=: )true')]
+  s_byte_keyvalue  n 50 gain 20 lose 19 mean x0.55 worst [(7.584847580274671, '(?<=key=)[a-z]+')]
+  s_byte_randprint n 50 gain 23 lose 7 mean x0.70 worst [(1.0744319734498415, b'(?<=ab)(?:cd|ce)')]
+  s_byte_random    n 50 gain 25 lose 3 mean x0.70 worst [(1.0813527086492802, b'(?<=\xc3\xa9a)bc')]
+  d_synthlog       n 50 gain 45 lose 2 mean x0.26 worst [(1.549414954170432, '(?<=price: )\\d+')]
+  json             n 50 gain 42 lose 3 mean x0.50 worst [(3.0483675522876585, '(?<=price: )\\d+')]
+ub corpus movers 41 Counter({'holds': 35, 'no-landmark': 6}) rev2 movers 39 gained [b'(?:(?<=xw)a|(?<=yw)b)cd', b'(?<=foo)(?i)bar'] lost [] kept test 0
+Traceback (most recent call last):
+  File "/var/tmp/pcrec-pcrec/scratch/looklocdes3/fin.py", line 25, in <module>
+    with ThreadPoolExecutor(4) as ex: O=list(ex.map(cost,m))
+                                        ~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 639, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 311, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 443, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 395, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/var/tmp/pcrec-pcrec/scratch/looklocdes3/fin.py", line 22, in cost
+    for e in E: z=pair.ins(e,f,0)[0]; x,t=pair.ins(e,f,2); v.append(((x-z)/2/n,t))
+                                          ~~~~~~~~^^^^^^^
+  File "/var/tmp/pcrec-pcrec/scratch/looklocdes3/pair.py", line 34, in ins
+    if r.returncode: raise RuntimeError(r.stdout[:80]+r.stderr[:80])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: rc-7
+147646,,instructions:u,405960,100.00,,
+
+Tue Dec 22 12:25:35 AM EST 2026
+=== fin.py growk rowshape
+Tue Dec 22 12:27:03 AM EST 2026
+  json             n 50 gain 42 lose 3 mean x0.50 worst [(3.0483744986071604, '(?<=price: )\\d+')]
+ub corpus movers 41 Counter({'holds': 35, 'no-landmark': 6}) rev2 movers 39 gained [b'(?:(?<=xw)a|(?<=yw)b)cd', b'(?<=foo)(?i)bar'] lost [] kept test 0
+ answers differ 0
+  s_byte_english   n 47 gain 46 lose 0 mean x0.37 worst [(0.9958321756043346, b'(?<=\\x00\\xff)z')]
+  s_byte_csource   n 47 gain 46 lose 0 mean x0.41 worst [(0.9997612625654623, b'(?<=\\x00\\xff)z')]
+  s_byte_apache    n 47 gain 43 lose 3 mean x0.52 worst [(2.3366467591802267, '(?<=: )true')]
+  s_byte_keyvalue  n 47 gain 19 lose 19 mean x0.55 worst [(7.464072726439378, '(?<=key=)[a-z]+')]
+  s_byte_randprint n 47 gain 22 lose 6 mean x0.71 worst [(1.0929221608947084, b'(?<=ab)(?:cd|ce)')]
+  d_synthlog       n 47 gain 44 lose 2 mean x0.24 worst [(1.523172179731854, '(?<=price: )\\d+')]
+  json             n 47 gain 41 lose 3 mean x0.50 worst [(2.9995463682006998, '(?<=price: )\\d+')]
+patterns x settings 672 texts each 3
+row             setting/scan                 patterns  new growth now  with rev 2
+holds           default utf8/-               2  0  0
+holds           default utf8/unanchored      4  0  0
+holds           default/-                    21  0  0
+holds           default/unanchored           24  0  0
+landmark-free   default utf8/-               6  0  0
+landmark-free   default utf8/attempt         9  0  0
+landmark-free   default utf8/unanchored      10  0  0
+landmark-free   default/-                    28  0  0
+landmark-free   default/attempt              28  0  0
+landmark-free   default/unanchored           18  0  0
+landmark-free   hybrid/attempt               26  0  0
+landmark-free   hybrid/unanchored            26  0  0
+landmark-out    default utf8/-               1  0  0
+landmark-out    default/-                    2  0  0
+no-landmark     default utf8/-               3  0  0
+no-landmark     default utf8/unanchored      3  0  0
+no-landmark     default/-                    6  0  0
+no-landmark     default/unanchored           13  0  0
+no-landmark     hybrid/unanchored            9  0  0
+no-reentry      forced VM/-                  202  0  0
+no-restart      default utf8/attempt         15  0  6
+no-restart      default utf8/unanchored      1  0  0
+no-restart      default/attempt              57  0  10
+no-restart      default/compound             2  0  0
+no-restart      default/unanchored           13  0  0
+no-restart      hybrid/attempt               55  0  10
+no-restart      hybrid/unanchored            36  0  0
+nothing-rarer   default utf8/-               2  0  0
+nothing-rarer   default utf8/unanchored      2  0  0
+nothing-rarer   default/-                    4  0  0
+nothing-rarer   default/unanchored           1  0  0
+one-run         default utf8/-               1  0  0
+one-run         default utf8/unanchored      2  0  0
+one-run         default/-                    5  0  0
+one-run         default/attempt              1  0  0
+one-run         default/compound             1  0  0
+one-run         default/unanchored           10  0  0
+one-run         forced VM/-                  14  0  0
+one-run         hybrid/attempt               4  0  0
+one-run         hybrid/unanchored            5  0  0
+Tue Dec 22 12:28:19 AM EST 2026
+=== tabmov
+{'refused': 506, 'compiled': 5756}
+b [('C', 898), ('FINDINGS', 898), ('memchr byte', 740), ('REQ_BYTE', 607), ('REQ_RUN', 502), ('DFA_PREFILTER', 236), ('REQ_WHY', 156), ('DFA_PREFILTER_OFFSETS', 138), ('REQ_HANDOFF', 131), ('MEMFN_LIBC', 59), ('DFA_SCAN', 24), ('RUN_WORDS', 15), ('VM_RESEED', 10), ('ENGINE_WHY', 2), ('DFA_TABLE', 2), ('DFA_START', 2), ('_Q_REQ_BYTE', 2), ('DFA_UNIFORM_FOLDS', 1), ('DFA_SCAN_EDGE', 1)]
+b+price [('C', 890), ('FINDINGS', 890), ('memchr byte', 731), ('REQ_BYTE', 607), ('REQ_RUN', 496), ('DFA_PREFILTER', 235), ('REQ_WHY', 155), ('DFA_PREFILTER_OFFSETS', 137), ('REQ_HANDOFF', 130), ('MEMFN_LIBC', 59), ('DFA_SCAN', 23), ('RUN_WORDS', 15), ('VM_RESEED', 10), ('ENGINE_WHY', 2), ('_Q_REQ_BYTE', 2), ('DFA_UNIFORM_FOLDS', 1), ('DFA_TABLE', 1), ('DFA_START', 1), ('DFA_SCAN_EDGE', 1)]
+Tue Dec 22 12:32:38 AM EST 2026
+tableb tests/codegen/run_encoding_checks.sh rc=1 53s fails=11
+tableb tests/registry/run_registry_tests.sh rc=0 115s fails=1
+DONE tableb
+tableb tests/rxtsource/run_rxtsource_tests.sh rc=1 98s fails=1
+price test-memfn-rank rc=0 19s fails=0
+price test-memfn-finder rc=0 74s fails=1
+price test-cand-oracle rc=0 11s fails=0
+price test-memfn-stamps rc=0 32s fails=0
+price test-memfn-forms rc=0 0s fails=0
+price test-memfn-rows rc=2 8s fails=1
+price tests/codegen/run_prechecks.sh rc=1 22s fails=1
+price tests/codegen/run_offset_skip.sh rc=0 0s fails=0
+price tests/codegen/run_facts_checks.sh rc=0 9s fails=0
+DONE price
+FAIL: DD12a(i) 263 pair(s) carry an encoding-keyed selection ([OPT-ENDWIN] clamp / [OPT-FREQPICK] member pick / [OPT-PRECHECK-ADMIT] dominance) that disagrees with its own stamp, or an END_WINDOW asymmetry that is not the utf8 decline: FINDING pat=[a(b|c)+d]: encoding-keyed selection incoherent with its stamp: FINDINGS byte "byt
+FAIL: DD12a(i) the prior-keyed prefilter-form bucket is EMPTY — [FINDINGS] B1's byte-keyed prior no longer moves any DFA prefilter form under utf8, or the bucket's stamps read stopped matching; every pair it existed for is now classified elsewhere
+FAIL: DD12a(i) region 'cover_pick' was never excised across the whole run — dead code, certifying nothing about it
+FAIL: DD12a(i) no pair reached the presence-order normalization — the witness ab(c)\1x no longer has a run beside a presence test; re-aim the floor
+FAIL: DD12a(i) only 1 pair(s) reached the one-sided-run arm, floor 2 — (?<=a)(b)\1x / (?i)(?<=ab)(b)\1x no longer state a run on one encoding only; re-aim the floor
+FAIL: DD12a(i) the run-pick-position admission's negative control failed (ran=0, admitted=0): the same-shape divergence WITHOUT a byte-only prior stamp must be refused — the admission stopped reading the byte-rate stamp, or has no pair to build the control from
+FAIL: DD12a(i) only 0 pair(s) reached the prior-keyed run-pick-position admission, floor 2 — (?:cat|bat)s / (?:cat|bat)(?<=[cb]at|a{1,3}t)s no longer move only REQ_RUN's @ under the byte-only prior; re-aim the floor
+FAIL: DD12a(i) [K50] 1 manifest row(s) are STALE — reached this run (their pattern was among the compiled blocks) but not swept into the gate-refinement class. Either the pattern stopped diverging (which is [K50-NULLGATE] landing, or the gate silently ceasing to be built) — this is NEVER a truncation artifact, since only rows th
+FAIL: DD12a(i) [K50] 4 pair(s) entered the gate-refinement class WITHOUT a manifest row — the named exclusion cannot grow silently. First: (frank)|fred
+FAIL: DD12a(i) [K50] the undeclared-form exception list does NOT match: of the manifest's 13 pattern(s), 6 were reached this run and this run diverged on 2. This list is EXACT over the REACHED subset, not a floor — a new member is a form change nobody has looked at, and a missing reached one is a claim that has expired. First di
+FAIL: DD12a(i) 3 of 253 strict-identity pairs differ OUTSIDE the named encoding-owned regions — an encoding conditional reached the hot path (see dd12ai.out FINDING lines)
+FAIL: findings/B0/freq-two: ACCEPTED; it must be refused
+FAIL: [3.1r] (ab|cd)e: RX_REQ_RUN is "[6163][6264]65@2", expected "[6163][6264]65@0"
+absent cells: SATISFIES yielded before span 0 0, after it 0; FAILS refused before 354988, after 0
+FAIL: plant `kit_pick_takes(&best, p->mass`: its anchor is not in exactly one kit file

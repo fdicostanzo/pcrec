@@ -4823,3 +4823,6 @@ never edited afterwards.
 - `k192fix_report.md` — K192: the kept gates (a re-entry's byte gate remembers its last hit); K101 confirmed fixed; K195 filed.
 - `k192fix2_report.md` — review r273's corrections to the K192 fix: held-byte loop dropped, S4769 out, S4770 and S4771 in, every gates.rxt block red under S4766.
 - `landstack_report.md` — landing stack: K192 (merge 01ced3599) then the early size refusals (merge fc26015de), pins regenerated, cloud runs landk192 and landearly dispatched.
+- `lookrm_report.md`, `lookrmfix_report.md`, `landrm_report.md` — [LOOK-LOCATE] unit RM (the necessary run is chosen where the machine is known), review r281's fixes, and its landing (71e5379cc).
+- `quadwalk_report.md` — [COVER-WALK-QUAD]/[KSET-QUAD]: the cover walk and the byte-width walk expand each state once; `pcrec_scc` shared.
+- `quadwalkfix_report.md` — review r282's fixes to the two compile walks and the landing (rows S4825, S4826; [WIDTH-PATH-BOUND] closed).

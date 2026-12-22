@@ -3,7 +3,7 @@
 #
 # WHAT IT BREAKS. K197 in time: width times width steps per branch and level, 25 s for the stair witness.
 #
-# WHERE IT IS SEEN. tests/resource/run_resource_tests.sh section 1f (the stair and mstair witnesses, over the CPU budget).
+# WHERE IT IS SEEN. tests/resource/run_resource_tests.sh section 1g (the stair and mstair witnesses, over the CPU budget).
 SAB_ID="S4815-altnf-key-hashed-per-pass"
 SAB_FILE="src/opt/altnf.c"
 SAB_SUITES="resource"

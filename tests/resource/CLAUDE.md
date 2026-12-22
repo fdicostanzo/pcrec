@@ -8,11 +8,11 @@ could see.
 
 ## Files
 
-- **run_resource_tests.sh** — the [M4.7b] K7 pin, now TEN sections (this list itself was stale — missing 1b — until [SIZECAP-CPU]; 1c is [K67]'s; 1d is [DFA-MIN-FAST]'s minimization witnesses, 1 s of CPU each, reach proof S3664; 1e is [VLOOKBEHIND] stage 2's two compile-time growth witnesses, review r146, budget `VLBGROW_CPU` default 1 s; 1f is K197/K198's, the alternation owner's memory, CPU and work limit, budget `ALTNF_CPU` default 4 s, sabotage S4813-S4817 and S4793): 0. **[REVW.U** ...
+- **run_resource_tests.sh** — the [M4.7b] K7 pin, now ELEVEN sections (this list itself was stale — missing 1b — until [SIZECAP-CPU]; 1c is [K67]'s; 1d is [DFA-MIN-FAST]'s minimization witnesses, 1 s of CPU each, reach proof S3664; 1e is [VLOOKBEHIND] stage 2's two compile-time growth witnesses, review r146, budget `VLBGROW_CPU` default 1 s; 1f counts the states two walks expand, no clock, reach proofs S4821/S3505; 1g is K197/K198's, the alternation owner's memory, CPU and work limit, budget `ALTNF_CPU` default 4 s, sabotage S4813-S4817 and S4793): 0. **[REVW.U** ...
 
 ## Env
 
-`PCREC` (default `build/pcrec`), `K7_MEM`, `K7_SECS`, `K7_CPU` (section 1's
+`PCREC_WALK_TRACE` (read by the compiler; section 1f sets it to 1; unset or `0` prints nothing). `PCREC` (default `build/pcrec`), `K7_MEM`, `K7_SECS`, `K7_CPU` (section 1's
 own bound; see the script's own header for its current defaults, which have
 moved since this paragraph was written and are not re-copied here per this
 file's own K35 lesson). `MINFAST_CPU` is section 1d's bound. `SIZECAP_CPU`/

@@ -1,0 +1,12 @@
+TBa switch, utf8: patterns 6262 differ from N 0
+   plain | no switch: byte-rate=default:dfd200e9f5675d8f | switch: byte-rate=none
+   own default.rxt | no switch: byte-rate=default:6811cc0157aee659 | switch: byte-rate=default:6811cc0157aee659
+   store default by name | no switch: byte-rate=default:dfd200e9f5675d8f NOTE pcrec: note: analysis 'default' declares no query under -e utf8; every rate reader takes its no-information an | switch: byte-rate=none NOTE pcrec: note: analysis 'default' declares no query under -e utf8; every rate reader takes its no-information an
+   weblog | no switch: byte-rate=weblog:6b85ed6b33993164 | switch: byte-rate=weblog:6b85ed6b33993164
+   byte-only bundle | no switch: byte-rate=default:dfd200e9f5675d8f NOTE pcrec: note: analysis 'byteonly' declares no query under -e utf8; every rate reader takes its no-information a | switch: byte-rate=none NOTE pcrec: note: analysis 'byteonly' declares no query under -e utf8; every rate reader takes its no-information a
+TBb switch, utf8: patterns 6262 differ from N 0
+   plain | no switch: byte-rate=default:6811cc0157aee659 | switch: byte-rate=none
+   own default.rxt | no switch: byte-rate=default:6811cc0157aee659 | switch: byte-rate=default:6811cc0157aee659
+   store default by name | no switch: byte-rate=default:6811cc0157aee659 NOTE pcrec: note: analysis 'default' declares no query under -e utf8; every rate reader takes its no-information an | switch: byte-rate=none NOTE pcrec: note: analysis 'default' declares no query under -e utf8; every rate reader takes its no-information an
+   weblog | no switch: byte-rate=weblog:6b85ed6b33993164 | switch: byte-rate=weblog:6b85ed6b33993164
+   byte-only bundle | no switch: byte-rate=default:6811cc0157aee659 NOTE pcrec: note: analysis 'byteonly' declares no query under -e utf8; every rate reader takes its no-information a | switch: byte-rate=none NOTE pcrec: note: analysis 'byteonly' declares no query under -e utf8; every rate reader takes its no-information a

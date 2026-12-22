@@ -48,7 +48,7 @@ CLASS: a pass with a declared work limit (PCREC_MAX_ALTNF_WORK) that charges onl
 
 GIVES UP EARLIER: only a pattern whose third and later sweeps read over 1,000,000 branches. None in the corpus or pcrec-bench (3,515 alternations; not one has a third sweep). Built ones: a cascade of 1,416 or more rectangles (about 22.6 KB), which folded whole before; at 2,000 (32 KB) what is left is refused by the emitted-code limit where it compiled before.
 
-Checks: tests/resource section 1f; sabotage S4816, S4817.
+Checks: tests/resource section 1g; sabotage S4816, S4817.
 
 ## K197 — FIXED 2026-12-22 (lane altbound; found by review r274 earlyref, F11, 2026-12-21; no plan row: a bug, D203) — prefix factoring rebuilds every branch tail at every level: 2.5 GB before a refusal
 
@@ -58,7 +58,7 @@ CLASS: arena-backed builders that copy what they could share (coding guide), the
 
 **Fixed (src/opt/altnf.c).** A branch is a sequence of elements through the whole procedure; what P leaves of it and what S leaves of it are windows on the same arrays, and a tree is built only for the finished list. The trees are the same. 34 / 142 / 216 MB, the last refused in about 1 s. K194's shape gains too (400 alternatives: 544 to 62 MB).
 
-Checks: tests/resource section 1f (360 KB, both rules, under 512 MB and 4 s); sabotage S4813, S4814, S4815, and S4793 re-aimed here.
+Checks: tests/resource section 1g (360 KB, both rules, under 512 MB and 4 s); sabotage S4813, S4814, S4815, and S4793 re-aimed here.
 
 ## K196 — OPEN (found by review r274 earlyref, F10 and F13, 2026-12-21; no plan row: a bug, D203) — a compile rescued by a retry, and one refused after it, still builds whole over-limit artifacts
 
@@ -90,6 +90,22 @@ MECHANISM (the critic's heap profile; the code read, the attribution not re-run)
 CLASS: scratch memory of a repeated pass taken from an arena that lives for the whole compile (coding guide: arena-backed builders). Sibling in the same file: K160 (time, not memory). Fix shape: one head map per compile that grows and is reused, or a scratch mark released after each pass; then grep the other passes under src/opt for a per-round `pcrec_arena_alloc(&cx->arena, ..)`. A growth-section cell with the fix.
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 192 MiB cap; sabotage S4793. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22; S4793 is now seen in tests/resource section 1f).
+
+## K201 — OPEN (found by review r284, GROWTH-5 and GROWTH-6, 2026-12-22; no plan row: a bug, D203) — PERFORMANCE CLIFF: a find-all loop repeats the pre-scan with no memory between calls, quadratic in the subject
+
+REPRO: `a(?:(?>b|bc)d[^q]*)?` on `abcd` * N, find-all, instructions of the whole run: 12.4 / 48.8 / 193.5 M at N = 1,000 / 2,000 / 4,000, on 7c51a1388 and on lane/k195fix alike, with no failed attempt at all (docs/dev/reviews/2026-12-22-r284-k195-code/GROWTH.md).
+
+MECHANISM: each call of the search starts the pre-scan (or the DFA's own scan) again at the end of the last match, and that scan reads past the match it finds, to the end of the wider one. Nothing carries what was read to the next call.
+
+CLASS: K195's class (a check asked again with no memory of what it read), one level up: between calls, where the caller's loop is the repeat. Review r284 also measured it on DFA find-all, on the DFA line-start walk and on `--fno-step-budget` artifacts. Not examined: compound artifacts, checker products, the kit's loops. FIX SHAPE: open; the search functions keep no state between calls, so a fix needs either a place for that state or a bound on how far a scan reads past its answer.
+
+## K200 — OPEN (found by lane altbound, 2026-12-22; no plan row: a bug, D203) — the DFA element budgets charge the states kept, not the work of computing them
+
+REPRO: n alternatives `[subset of a-j, z]` + the decimal i, inside `(?:..){2}z`, `--engine=dfa`: at n = 1,000 / 2,000 / 4,000 the charge is 2.5 / 9.9 / 39.2 M elements while the closure takes 89 / 350 / 1,392 M steps, 0.7 / 2.7 / 12.4 s of CPU (counted with a counter in a scratch build; docs/dev/lanes/altbound_report.md on lane/altbound).
+
+MECHANISM: `PCREC_MAX_SUBSET_ELEMS` and `PCREC_MAX_AUTO_DFA_ELEMS` share `subset_charge` (src/ir/dfa.c), which counts a state's elements when the state is stored. About 35 closure steps go into one charged element here, so the 48 M cap allows about 1,700 M steps, 15 s.
+
+CLASS: a budget on what is stored, read as a budget on work (K198 was the same class in altnf.c; K166 is the known memory leak of this same charge). Why K193 is slow inside its budget. A charge on the work moves which patterns fall back to the VM, so the limit's value must be measured again.
 
 ## K193 — OPEN (found by lane lmspine's whole-compiler probe, 2026-12-21; no plan row: a bug, D203) — alternatives that nothing factors compile quadratically, 15 s of CPU at 4,000
 
@@ -424,6 +440,7 @@ The Warshall closure and `cg_eligibility`'s rounds cost O(T^3): 5.7 s at T=2000 
 **Premise note:** the manager's 41 MB of emitted C at d=15 was not reproduced with this pattern in the shipped default (16 KB at d=9..14); it comes from the sweep's own cell configuration (limits lifted), not measured here.
 **Fixed (lane/k159fix, 2026-11-22, not landed):** `pcrec_width_walk` stops when the closed frontier's consuming SET repeats one seen earlier. That set is all the walk carries (`wadvance` reads nothing else, and each step's `accept` comes from the same closure), so from a repeat the sequence cycles: the frontier never empties (bmax `PCREC_W_UNBOUNDED`, what the walk returned past n) and no new first accept appears (bmin as found). The repeat is found by Brent's checkpoint (the set at depths 0, 1, 2, 4, …, compared exactly, membership stamps, memory one set); the `j > nfa->n` exit stays as the backstop. Same answers, by construction and by measurement (the `width` fact over the corpus and 400 bench patterns, and emit_sweep's zero movers: docs/dev/lanes/k159fix_report.md). Witness CPU: d=13 4.74 to 0.02-0.03 s, d=14 20.2 to 0.07 s, d=15 0.2 s. Guard: run_facts_checks.sh `[facts-width-cpu]` (d=14 under a 5 CPU-second watchdog bound), sabotage S3505. The k-set walk is bounded by `PCREC_PREFIX_K_MAX` and `pcrec_land_char` already memoizes its mid-character frontiers, so neither shares the defect.
 **Still quadratic (review r81 COMPLEXITY-1, 2026-11-22):** the stop cannot fire on ACYCLIC or LATE-cycle families (e.g. `q(?:a|bc){N}`: walk 0.089 / 0.333 / 1.338 s at N=2000 / 4000 / 8000, x4 per doubling, identical on BASE): the walk is linear only where the frontier cycles early. Plan row [WIDTH-PATH-BOUND].
+**Amended (2026-12-22, lanes quadwalk and quadwalkfix):** the repeated-frontier stop and the quadratic above are gone. The width is now a shortest path and a longest path over components, each state once ([KSET-QUAD], [WIDTH-PATH-BOUND] closed; src/facts/kset.c `width_max`).
 
 ## K153 — OPEN (found 2026-11-21 by lane specfix, the repaired spec-first suite tests/spec_mod0 check10; plan row [K153-QUANT-REGISTRY]) — 13 registry rows say a construct cannot be quantified where libpcre2 quantifies it
 

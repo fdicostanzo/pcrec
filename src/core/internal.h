@@ -286,6 +286,13 @@ typedef struct {
      * mfind-w32 helpers) instead of fn-memchr, an unpicked measuring
      * instrument (D197). Off on every shipped compile. */
     unsigned mfind : 1;
+    /* [LOOK-LOCATE] RM: `--harness=run-choice`, a trace that changes no byte:
+     * the choice of the necessary run (src/facts/facts.c
+     * `pf_choose_req_run`) prints `RUNCHOICE` and the name of the row that
+     * answered to stderr, once per derivation
+     * (the fact is memoised: once per attempt), so a check can ask for each row by
+     * name. Off on every shipped compile. */
+    unsigned run_choice : 1;
     /* [MEMFN] R-45 (r45_reply rev 6 §3 "The head lever"): the twelfth,
      * `--harness=span-head=N`, the kit's VALUED test-only lever
      * (mf_lever(art, "span-head=N")): the span forms' inline head h on the
@@ -533,25 +540,42 @@ void  pcrec_arena_release_to(Arena *a, ABlock *blk, size_t used);
          e##_at_ && (e = e##_at_->k == (kind) ? e##_at_->r : e##_at_, 1);       \
          e##_at_ = e##_at_->k == (kind) ? e##_at_->l : NULL)
 
-/* The row a declared FIRST-MATCH table answers: a pointer to the first row of
- * the array `tab` for which `test` holds, `row` naming the row under test (a
- * pointer to it), or the LAST row, taken without asking, when no earlier row
- * holds. So every table it walks ends in a row that always applies (its
- * fallback), and `test` runs at most once per row, in table order, so a test
- * that fills an out-parameter leaves it filled for the row returned (the
- * fallback's test never runs). THE FIRST-ROW WALKER (architecture.md's
- * register row 19): a new declared first-match table is walked by it, never
- * by a hand-written loop; the older hand walkers that remain move onto it as
- * ride-alongs (row 19 lists them). An all-rows (COMBINING) walk
- * and a table with no fallback row are other shapes (src/facts/req.c's
- * `RB_ROW_EACH`/`RB_ROW_SCAN`). `tab` must be an array, not a pointer. */
-#define PCREC_FIRST_ROW(tab, row, test)                                        \
+/* THE FIRST-ROW WALKER (architecture.md's register row 19): which row of the
+ * array `tab` a declared FIRST-MATCH table answers, `test` being asked with
+ * `row` naming the row under test (a pointer to it). `test` runs at most once
+ * per row, in table order, and stops at the first row it holds for, so a test
+ * that fills an out-parameter leaves it filled for the row returned. A new
+ * first-match table is walked by one of the two spellings below, never by a
+ * hand-written loop; the older hand walkers that remain move onto them as
+ * ride-alongs (row 19 lists them). They differ in the FALLBACK POLICY, what
+ * the walk answers when no row holds:
+ *
+ *   PCREC_FIRST_ROW          LAST-ROW-UNTESTED: the table's last row, taken
+ *                            without asking it. So the last row must always
+ *                            apply (no deny, a test that is always true or
+ *                            NULL); tests/core/first_row_check.py holds
+ *                            every table walked this way to that.
+ *   PCREC_FIRST_ROW_OR_NONE  NONE: every row is tested, the last too, and the
+ *                            answer is NULL when none holds; the caller takes
+ *                            its own default there.
+ *
+ * An all-rows (COMBINING) walk is another shape (src/facts/req.c's
+ * `RB_ROW_EACH`). `tab` must be an array, not a pointer. */
+#define PCREC_NROWS(tab) (sizeof (tab) / sizeof (tab)[0])
+/* The walk both spellings share: the index of the first of `tab`'s first
+ * `ntest` rows for which `test` holds, `ntest` when none does. */
+#define PCREC_ROW_INDEX_(tab, row, test, ntest)                                \
     ({  size_t pfr_i_ = 0;                                                      \
-        for (; pfr_i_ + 1 < sizeof (tab) / sizeof (tab)[0]; pfr_i_++) {          \
+        for (; pfr_i_ < (ntest); pfr_i_++) {                                    \
             __typeof__(&(tab)[0]) row = &(tab)[pfr_i_];                         \
             if (test) break;                                                    \
         }                                                                       \
-        &(tab)[pfr_i_]; })
+        pfr_i_; })
+#define PCREC_FIRST_ROW(tab, row, test)                                        \
+    (&(tab)[PCREC_ROW_INDEX_(tab, row, test, PCREC_NROWS(tab) - 1)])
+#define PCREC_FIRST_ROW_OR_NONE(tab, row, test)                                \
+    ({  const size_t pfr_n_ = PCREC_ROW_INDEX_(tab, row, test, PCREC_NROWS(tab)); \
+        pfr_n_ < PCREC_NROWS(tab) ? &(tab)[pfr_n_] : NULL; })
 
 /* ---- growable string buffer (codegen output) ---- */
 
@@ -5813,6 +5837,16 @@ enum {
     ENGM_VM  = 1u << 1    /* the backtracking VM (M4, not built) */
 };
 
+/* Does this attempt carry a FORWARD SCAN: is the DFA the engine, or does the
+ * VM get a prefilter? The one spelling of the driver's build condition for
+ * the forward machine (`Job.dfa`), so where it is true the machine is built
+ * and where it is false it never will be. Meaningful once `Job.fit` is
+ * written. */
+static inline bool pcrec_job_has_forward_scan(const Job *j)
+{
+    return j->fit.chosen == ENGM_DFA || j->fit.prefilter;
+}
+
 typedef enum {
     RS_BASE,      /* implemented today, by the base grammar */
     RS_MODULE,    /* known and unimplemented; `module` names what would implement
@@ -9442,6 +9476,18 @@ typedef struct {
 } PcrecRefineIn;
 int pcrec_refine_coarsest(Scope *sc, const PcrecRefineIn *in, int *block_of);
 
+/* The one strongly-connected-components primitive (src/ir/scc.c): fills
+ * `comp[]` (n cells) component by component, successors first, and
+ * `coff[0..count]` (n + 1 cells) with each component's start, over the CSR
+ * edges `eoff[0..n]`/`edst`; returns the count. */
+int pcrec_scc(Ctx *cx, int n, const int *eoff, const int *edst, int *comp, int *coff);
+
+/* The work record of one finished walk (src/core/compile.c): under
+ * `PCREC_WALK_TRACE` (stderr; unset or `0` writes nothing) one
+ * `WALKWORK <walk> n=<states> steps=<states expanded>` line. A count, so the
+ * growth witness that reads it (tests/resource) needs no clock. */
+void pcrec_walk_trace(const char *walk, int n, long long steps);
+
 
 /* ---- opt -- defined under src/opt/ ----------------------------------*/
 
@@ -10246,7 +10292,7 @@ const char *pcrec_engine_sel_name(Ctx *cx);
 void pcrec_emit_dfa_scan_stamps(Ctx *cx, StrBuf *sb, const char *upper);
 
 /* [DD-13c] Does this artifact CONTAIN a DFA scan? src/core/compile.c's own
- * `fit.chosen == ENGM_DFA || fit.prefilter` condition, spelled once: it is what
+ * build condition, `pcrec_job_has_forward_scan` (above) on `cx->job`: it is what
  * makes `job->dfa`/`job->engine` exist, so it is the guard every reader of them
  * outside the DFA emitter must ask. True on a DFA artifact and on a VM HYBRID,
  * false on a non-hybrid VM artifact. */

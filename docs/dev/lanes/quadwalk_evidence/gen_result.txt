@@ -1,0 +1,7 @@
+patterns 2015 distinct 1898 movers 0
+default pairs 2015 compiled 1173 refused 842 timeout 0 nonempty 1173
+vm pairs 2015 compiled 1166 refused 849 timeout 0 nonempty 1166
+utf8 pairs 2015 compiled 1177 refused 838 timeout 0 nonempty 1177
+dfa pairs 2015 compiled 1011 refused 1004 timeout 0 nonempty 1011
+facts pairs 2015 compiled 1173 refused 842 timeout 0 nonempty 1173
+facts8 pairs 2015 compiled 1177 refused 838 timeout 0 nonempty 1177

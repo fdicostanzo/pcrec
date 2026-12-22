@@ -135,6 +135,22 @@ typedef struct {
     int lo, hi;
 } RbCand;
 
+/* THE WALK's TOP ANSWER: the run of the whole pattern, chosen twice. Which of
+ * the two the artifact states depends on the machine the driver builds, so
+ * the walk returns both and `pf_choose_req_run` (src/facts/facts.c) takes one. */
+enum {
+    RB_TOP_CONSUMED,   /* TOP's BACK row refused: the run begins in the match */
+    RB_TOP_WIDE,       /* BACK admitted: it may begin inside a lookbehind */
+    RB_TOP_NCAND
+};
+typedef struct {
+    RbCand cand[RB_TOP_NCAND];
+    /* does the consumed side state a landmark a forward scan's re-entry keeps
+     * and BACK's candidate would take away (`rb_top_landmark_free`, negated)?
+     * False where BACK offers none: the two candidates are then the same */
+    bool   keeps;
+} RbTops;
+
 static inline bool rb_has(const RbSet *s, int b)
 {
     return b >= 0 && (s->bits[b >> 3] & (unsigned char)(1u << (b & 7))) != 0;
@@ -175,14 +191,6 @@ typedef struct {
      * max over nesting, the walk's guard a sum), and is then declined
      * (review r65 I). A cost cap, not a soundness bound (§5.5). */
     long long lb_bytes;
-    /* review r65 A (span_arms §14.4 L3, REV 3.3 addendum): may this compile
-     * RE-ENTER A FORWARD SCAN on the run (the `handoff` row, declined at
-     * K < 0)? False only where no forward scan's re-entry can exist whatever
-     * route is chosen: `--engine=vm` without `-fprefilter` (no hybrid
-     * prefilter; `-fprefilter` forces one, review r66 EMIT-2) or
-     * `-fno-req-handoff` (no handoff row). Read only by TOP's BACK row's
-     * `displaces`. */
-    bool fwd_reentry;
     /* l2fix R-3 (span_arms §14.4 L2): are the `handoff` rows not denied
      * (`-fno-req-handoff` absent)? The route flag, not a per-artifact fact:
      * TOP joins the right guard only where this holds (`rb_top_rg`). */
@@ -199,12 +207,13 @@ typedef struct {
  * `p->max_pieces` width groups. span_arms L1: `*never` is the root's NEVER
  * bit (§14.3 D-9), true where the walk proved no attempt can match (an empty
  * meet of two necessary conditions, or an empty class), listed as
- * `req_whole_run`'s why `dead`. span_arms L3 (§14.3 D-5): `*run` carries
- * the run's CONSUMED EXTENT beside it (`RbCand`: `[0, run.n)` but where
- * a TOP row chose a run that begins inside a lookbehind or ends inside a
- * lookahead; possibly empty). */
+ * `req_whole_run`'s why `dead`. The run is `*top`, both of its candidates
+ * (`RbTops`), the choice between them left to the caller. span_arms L3
+ * (§14.3 D-5): each carries its CONSUMED EXTENT beside it (`RbCand`:
+ * `[0, run.n)` but where a TOP row chose a run that begins inside a
+ * lookbehind or ends inside a lookahead; possibly empty). */
 void pcrec_req_walk(Ctx *cx, const Ast *root, const ReqWalkParams *p,
-                    RbSet *set, RbCand *run, PdDesc *pieces, bool *never);
+                    RbSet *set, RbTops *top, PdDesc *pieces, bool *never);
                                                         /* src/facts/req.c */
 
 /* THE DERIVED FACTS, speed choices over the core ones, composed in

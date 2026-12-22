@@ -33,7 +33,7 @@ Read by the coordinator before section 5. COMMON is one file, `R/COMMON.md`; `R`
 
 ## Findings files and delivery
 
-- **BR-21** Each critic writes scratch ONLY under its own `R/<lens>/`; nobody copies a revision a lens is denied into `R`. The coordinator's notes (process.md, planted checks, suspicions) live in `R/.coord/`, which the denylist names. Files under deliver/ and lanes are INPUTS, never written.
+- **BR-21** Each critic writes scratch ONLY under its own `R/<lens>/`; nobody copies a revision a lens is denied into `R`. The coordinator's notes (process.md, planted checks, suspicions) live in `R/.coord/`, which the denylist names. Files under deliver/ and lanes are INPUTS, never written. A tool the coordinator built is described by what it does; what was learned building it stays in `.coord/`.
 - **BR-22** In every mode the coordinator PRE-CREATES each findings file with its headings; the critic's last act is a `CRITIC COMPLETE` line under its own `## End` heading (else an empty held section passes lanecheck). Critics APPEND to it (Edit, or a shell append), never overwrite it with Write.
 - **BR-23** Write findings as they come, one append each. Each has an id `<LENS>-n`; CONFIRMED (with a repro: input, command, observed vs expected) or SUSPECTED (what would confirm it); severity (answer / speed / size / maintenance / doc / design); effort; blast radius; file:line or §. A finding against a ruled D-row cites it and argues, or drops.
 - **BR-24** Findings go under `## Findings`, ABOVE `## PROBED-AND-HELD` (which carries case counts) and never under it. Final reply at most 150 words.

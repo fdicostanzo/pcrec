@@ -699,6 +699,15 @@ typedef struct {
      * denies the run with it — there is no run check without a byte to
      * `memchr`. One struct, two facts: `req_whole_run` and `req_run`. */
     ReqRun    req_run;
+    /* PRIVATE to src/facts/facts.c, no fact and no reader outside it: what
+     * the one walk (`pf_derive_req_walk`) leaves for the choice of
+     * `req_whole_run` (`pf_choose_req_run`), which is made later, where the
+     * machine is known. The two whole candidates by `RB_TOP_*`, each with the
+     * listing floor applied; `RbTops.keeps`; the root's never bit; the
+     * walk's restored arms; and whether the walk has run. */
+    ReqRun    req_top[2];
+    bool      req_keeps, req_never, req_walked;
+    unsigned  req_restored;
     /* [RUN-POS-SET] stage 2p E2 core: the req walk's byte-level piece
      * description of the whole pattern (`req_pieces`); inert, no reader
      * but `--emit-facts`. Empty (`ng < 0`) under `-fno-req-run`/`-byte`. */

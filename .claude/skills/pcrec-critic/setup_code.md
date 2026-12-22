@@ -57,3 +57,4 @@ A commit uniting two lanes' branches.
 - **SC-50** Build BOTH parents and the merge; the kit gets a `tri` command (parent A / parent B / merged, one pattern, three answers).
 - **SC-51** Plant each row's pre-merge shape from EACH parent onto the merged tree. Where two rows now plant one line, check the rows are DISJOINT: each plant against the other row's witness.
 - **SC-52** The structure lens lists every parameter of a function whose caller set the merge changed and checks each still carries a non-constant value. The prose sweep also greps the design docs for every symbol the merge deletes.
+- **SC-53** A sweep counts TIMEOUTS in their own column, never as movers, and a paused sweep re-runs whatever timed out.

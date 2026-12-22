@@ -3,7 +3,7 @@
 #
 # WHAT IT BREAKS. K197 on the mirror rule: 2.4 GB for an alternation of 360 KB that is then refused.
 #
-# WHERE IT IS SEEN. tests/resource/run_resource_tests.sh section 1f (the mstair witness, over the memory ceiling).
+# WHERE IT IS SEEN. tests/resource/run_resource_tests.sh section 1g (the mstair witness, over the memory ceiling).
 SAB_ID="S4814-altnf-suffix-heads-built-per-level"
 SAB_FILE="src/opt/altnf.c"
 SAB_SUITES="resource"
