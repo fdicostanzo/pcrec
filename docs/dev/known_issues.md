@@ -146,7 +146,7 @@ REPRO: three nested `{1,1000}`: the artifact stamps 0; 1,000 `a` match and 5,000
 
 FIX SHAPE: a floor of 1, or a separate value for "no limit". It moves stamps, so it needs an abi event.
 
-## K208 — OPEN (found by review r294, F6, 2026-12-22; no plan row: a bug, D203) — MEMORY: the island analysis keeps about 4 MB per emitted copy until the attempt ends
+## K208 — FIXED 2026-12-22 (lane ledgerfix: a declined island analysis gives its memory back, S4966; the 45-character witness 3,082 to 24 MB; found by review r294, F6, 2026-12-22; no plan row: a bug, D203) — MEMORY: the island analysis keeps about 4 MB per emitted copy until the attempt ends
 
 REPRO: `(?:(?:(?:(?:[a-t][a-t][a-t]|z)){41}){41}){41}` (45 characters), default limits: 3,009 MB on lane/attemptledger, over 4 GB on main. Without a repeat: a 60-character alternation of class sequences written 320 times, 1,323 MB in both.
 
