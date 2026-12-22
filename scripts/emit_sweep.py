@@ -2146,7 +2146,8 @@ def sweep_dumps(bin_a, bin_b, timeout, declared_rows=(), gone_rows=(), new_rows=
 def encode_escape(b):
     """decode_escape's inverse (the --list-source vocabulary), for writing a
     patterns file: \\t \\n \\r \\\\ literally, every other byte outside
-    printable ASCII as \\xNN."""
+    printable ASCII as \\xNN. A leading `#` or space is written as \\xNN too:
+    read_patterns_file would skip the line as a comment or a blank."""
     out = []
     for c in b:
         if c == 0x5C:
@@ -2161,22 +2162,33 @@ def encode_escape(b):
             out.append(chr(c))
         else:
             out.append(f"\\x{c:02x}")
+    if out and out[0] in ("#", " "):
+        out[0] = f"\\x{ord(out[0]):02x}"
     return "".join(out)
 
 
 def read_patterns_file(path):
     """One pattern per line in --list-source escapes; `#` lines and blank
-    lines skipped. An EMPTY file is an error, never an empty population."""
+    lines skipped, and the skipped count is SAID (a hand-written pattern that
+    starts `#` must be spelled \\x23). An EMPTY file is an error, never an empty
+    population."""
     rows = []
+    comments = blank = 0
     with open(path, encoding="utf-8", errors="surrogateescape") as fh:
         for line in fh:
             line = line.rstrip("\n")
-            if not line.strip() or line.startswith("#"):
+            if not line.strip():
+                blank += 1
+                continue
+            if line.startswith("#"):
+                comments += 1
                 continue
             rows.append((f"patterns-file:{os.path.basename(path)}", "pattern",
                          decode_escape(line)))
     if not rows:
         raise SystemExit(f"[emit_sweep] --patterns-file {path}: no patterns (K35)")
+    log(f"[emit_sweep] --patterns-file {path}: {len(rows)} patterns, "
+        f"{comments} `#` lines and {blank} blank lines skipped")
     return rows
 
 

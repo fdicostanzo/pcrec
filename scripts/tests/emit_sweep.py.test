@@ -352,6 +352,13 @@ python3 - "$here" <<'PY' && ok "encode_escape/decode_escape round-trip" || bad "
 import sys; sys.path.insert(0, sys.argv[1]); import emit_sweep as es
 for b in (b"a\\b", b"\t\n\r", "é{2}".encode(), bytes(range(256))):
     assert es.decode_escape(es.encode_escape(b)) == b, b
+# written to a patterns file and read back: nothing is taken for a comment or blank
+import tempfile
+pats = [b"#", b"#a+", b" ", b"  x", b"a#"]
+with tempfile.NamedTemporaryFile("w", suffix=".txt") as fh:
+    fh.write("# a real comment\n" + "".join(es.encode_escape(p) + "\n" for p in pats))
+    fh.flush()
+    assert [r[2] for r in es.read_patterns_file(fh.name)] == pats
 PY
 
 # --facts-declared-moves, judged BOTH ways (the declared-delta check): the
