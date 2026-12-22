@@ -1481,7 +1481,9 @@ int main(int argc, char **argv)
          * [K203] re-pinned UP 1136 -> 1139 (of 1226, BASE 1220; sustained
          * still 0): the alternation merge opens a scope for its class
          * records, which adds 6 heap calls here, 3 absorbed by the same
-         * fallback and 3 diagnosed. Lane eqclass, 2026-12-22. */
+         * fallback and 3 diagnosed. Lane eqclass, 2026-12-22. Re-taken
+         * by lane eqclassfix with the records in a tree and no bucket table:
+         * the same, since the table too lived in the scope's one block. */
         { "W6 (compound split)",   "^abc|x+$",   PCREC_ENC_BYTE, 0, 0,
           504, 1139, 0,
           "the compound row's by-design fallback: a refused part compile "
