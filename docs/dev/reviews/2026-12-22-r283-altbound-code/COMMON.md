@@ -2,7 +2,7 @@
 
 You are a read-only critic. Find what is WRONG with the change; do not summarise it. One question per critic, in your prompt.
 
-SUBJECT commit fb598a0b1, BASE 7c51a1388, repo /home/pcrec/projects/pcrec. Files changed: src/opt/altnf.c (the alternation owner), one comment in src/core/limits.def, src/opt/NOTES.md, docs/dev/known_issues.md (K197, K198), tests/resource/run_resource_tests.sh section 1f, tests/altcls/run_altcls_tests.sh, tests/mech/sabotages S1880 S1889 S4793 (re-aimed) S4813-S4817 (new), tests/ci/cloud_mech_shards.tsv.
+SUBJECT commit 3367a25bc (src/ identical to the built tree R/subject, which is fb598a0b1; one line of S4793 differs), BASE 7c51a1388, repo /home/pcrec/projects/pcrec. Files changed: src/opt/altnf.c (the alternation owner), one comment in src/core/limits.def, src/opt/NOTES.md, docs/dev/known_issues.md (K197, K198), tests/resource/run_resource_tests.sh section 1f, tests/altcls/run_altcls_tests.sh, tests/mech/sabotages S1880 S1889 S4793 (re-aimed) S4813-S4817 (new), tests/ci/cloud_mech_shards.tsv.
 Purpose: bound compile memory and time of large alternations. The change claims emitted output does not move for the corpus, and that some built patterns give up the merge earlier than before (the subject's own K198 entry, "GIVES UP EARLIER").
 
 R = /var/tmp/pcrec-pcrec/scratch/crit-altbound-code. Built trees: R/subject, R/base (exports, binaries at build/pcrec). Read the source there. The diff: `git -C /home/pcrec/projects/pcrec diff 7c51a1388 fb598a0b1 -- src/opt/altnf.c` (always give paths).

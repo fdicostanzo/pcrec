@@ -298,7 +298,7 @@ old text is `git show d376f300c:.claude/skills/pcrec-critic/SKILL.md`; the map f
 - BR-20: a critic cannot write the lock path; kit r214
 - BR-21: r97: a critic emptied its own deliver file; 2026-10-31 pricing-split: a critic read the coordinator's planted-check note; 2026-11-15 covcap-r2: three denied revisions sat in the round dir beside every lens's files
 - BR-22: r125, r126; 2026-11-05 r7: a critic that wrote last wrote nothing; 2026-11-16 r19 predspec19: both fix-induced critics produced no file, and a missing file cannot be told from a critic still working; 2026-11-16 r28 absfold: made unconditional, every critic wrote into it cleanly; 2026-11-19 r56 predlint
-- BR-23: 2026-11-05 r7: a critic that wrote last wrote nothing
+- BR-23: 2026-11-05 r7: a critic that wrote last wrote nothing; r283: a critic cut off after 21 calls left an empty file
 - BR-24: r102
 - BR-25: 2026-11-17 r43 predspec25: all six final replies were undeliverable; one critic relayed a stopped coordinator that had not stopped
 - BR-26: 2026-11-06 r2 vlb3: 38 minutes of results were invisible; 2026-11-05 r4 altnf2
@@ -310,3 +310,5 @@ old text is `git show d376f300c:.claude/skills/pcrec-critic/SKILL.md`; the map f
 - SC-53: r281: a paused source sweep reported one false mover
 - CHECK-20: r282 F1, F3: a stopped walk passed; only one-byte loops were witnessed
 - CHECK-21: r284 F1, F2: linear searches became quadratic beside a table of repaired cells
+- CPLX-8: r283 F3: a hash collision called new; base's hash collides the same way
+- CPLX-9: r283 F1, F3: refusal cost 68 G instructions where finishing cost 0.46 G; charging false matches alone made it worse
