@@ -445,8 +445,10 @@ def dump():
     # be the first to see it.
     # 143 -> 144 ([INLINE-C] stage 2, 2026-10-27): module `code-c`'s tagged
     # row ``(?C`c: ...`)``.
-    if len(rows) != 144:
-        sys.exit(f"compliance_section: dump has {len(rows)} rows, expected 144. "
+    # 144 -> 146 ([CHECKERS] U7b, 2026-12-22): module `bool-ops`' `a&b` and
+    # `a&~b`, operators only while the module is on (the `off-plain` flag).
+    if len(rows) != 146:
+        sys.exit(f"compliance_section: dump has {len(rows)} rows, expected 146. "
                  "If you added or removed a construct deliberately, update this "
                  "number in the same commit; if not, coverage was lost")
     return rows
@@ -524,6 +526,10 @@ def render(rows):
         r = next((m for m in members if m["syntax"] == key), members[0])
         status = {"base": "`OK`", "module": "`REJECTED`",
                   "rejected": "`AGREES-REJECT`"}.get(r["status"], r["status"])
+        # [CHECKERS] U7b: an `off-plain` row's syntax is ordinary text unless
+        # its module is on, which is what PCRE2 reads too.
+        if "off-plain" in r["flags"]:
+            status = "`OK` (as plain text)"
         # D65: `built` is orthogonal to `status`/`roadmap` (a THIRD axis —
         # has the owning module's producer landed for THIS construct,
         # derived live by pcrec_construct_built_status rather than a

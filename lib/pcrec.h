@@ -1234,8 +1234,9 @@ typedef struct {
      * library channel later if a real caller wants one" — this is that).
      * Same spec vocabulary `--features` accepts: a comma-separated list of
      * module names exactly as `pcrec --list-syntax`'s `module` column
-     * spells them, the frozen named set `"std1"` (D37), `"all"`, or
-     * `"none"`. An unknown name is refused BY NAME (the `--flavour` rule),
+     * spells them, in which the frozen named set `"std1"` (D37) and `"all"`
+     * may also stand, or `"none"` alone. `"all"` leaves out the modules
+     * marked `by-name` in that listing (`"all,bool-ops"` adds one). An unknown name is refused BY NAME (the `--flavour` rule),
      * surfaced through `pcrec_error` exactly as any other compile-time
      * refusal — the CLI's own `--features: <text>` stderr line quotes this
      * SAME wording, just prefixed.

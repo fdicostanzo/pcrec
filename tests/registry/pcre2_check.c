@@ -453,7 +453,13 @@ static void check_rows(void)
             if (r->status == RS_BASE && pcrec_rejected)
                 bad("%s: the row is RS_BASE — pcrec implements it — but pcrec "
                     "REJECTED its own syntax: \"%s\"", label, cmsg);
-            else if (r->status != RS_BASE && !pcrec_rejected)
+            else if ((r->flags & RF_OFF_PLAIN) && pcrec_rejected)
+                /* [CHECKERS] U7b: with its module off (this binary's state)
+                 * the row's syntax is ordinary text, as it is to PCRE2. */
+                bad("%s: the row says its syntax is ordinary text without its "
+                    "module, but pcrec REJECTED it: \"%s\"", label, cmsg);
+            else if (r->status != RS_BASE && !(r->flags & RF_OFF_PLAIN) &&
+                     !pcrec_rejected)
                 bad("%s: the row is %s, so pcrec must not compile it, and pcrec "
                     "COMPILED '%s'. That is the miscompile the mandate forbids.",
                     label, r->status == RS_MODULE ? "RS_MODULE" : "RS_REJECTED",

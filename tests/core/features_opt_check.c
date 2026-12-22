@@ -223,6 +223,50 @@ int main(void)
                sizeof PAT / sizeof *PAT);
     }
 
+    /* ==================================================================
+     * 7. [CHECKERS] U7b: A SET IS A LIST MEMBER. `all` and `std1` combine
+     *    with module names; `none` does not; and `all` leaves the by-name
+     *    module `bool-ops` out, so `a&b` is text under it.
+     * ================================================================== */
+    {
+        static const struct { const char *features; int compiles; const char *stamp; } LISTS[] = {
+            { "all,bool-ops",    1, "PCREC_FEATURE_SET \"explicit\"" },
+            { "std1,lookaround", 1, "PCREC_FEATURE_MODULES \"classes,lookaround,modifiers\"" },
+            { "lookaround,all",  1, "PCREC_FEATURE_SET \"explicit\"" },
+            { "all",             1, "PCREC_FEATURE_SET \"all\"" },
+            { "std1,none",       0, "unknown module 'none'" },
+            { "all,",            0, "unknown module ''" },
+            { "all,code-c",      0, "module 'code-c' is code" },
+        };
+        int wrong = 0;
+        for (size_t i = 0; i < sizeof LISTS / sizeof *LISTS; i++) {
+            pcrec_options o; pcrec_output out; pcrec_error err;
+            pcrec_default_options(&o);
+            o.features = LISTS[i].features;
+            memset(&out, 0, sizeof out); memset(&err, 0, sizeof err);
+            int rc = pcrec_compile(WITNESS, &o, &out, &err);
+            const char *text = rc == 0 ? out.c_src : err.msg;
+            if ((rc == 0) != LISTS[i].compiles || !strstr(text, LISTS[i].stamp)) {
+                bad("features=\"%s\": rc=%d, wanted %s with '%s'%s%s", LISTS[i].features, rc,
+                    LISTS[i].compiles ? "a compile" : "a refusal", LISTS[i].stamp,
+                    rc ? "; got: " : "", rc ? err.msg : "");
+                wrong++;
+            }
+            if (rc == 0) {
+                if ((strstr(out.c_src, "bool-ops") != NULL) !=
+                    (strstr(LISTS[i].features, "bool-ops") != NULL)) {
+                    bad("features=\"%s\": module bool-ops is enabled exactly when it is "
+                        "not named", LISTS[i].features);
+                    wrong++;
+                }
+                pcrec_output_free(&out);
+            }
+        }
+        if (!wrong)
+            ok("sets as list members: %zu lists, `none` refused in one, bool-ops "
+               "only by its name", sizeof LISTS / sizeof *LISTS);
+    }
+
     printf("\nchecks passed: %d\n", pass_n);
     printf("checks failed: %d\n", fail_n);
     return fail_n ? 1 : 0;

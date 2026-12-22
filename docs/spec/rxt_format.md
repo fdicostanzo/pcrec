@@ -227,7 +227,8 @@ this:
   `rx_info.name` (`docs/spec/match_api.md` §6).
 - <a id="s1-3-p11"></a>[1.3¶11] **`features` composes as a UNION** of the target's configs and the
   block's own line, unless the block wrote `features only`, in which case
-  the block's list stands alone. `flags`, `encoding`, `engine` and each
+  the block's list stands alone. The union is the two lists joined, so
+  `none` on either side is refused where the other names anything. `flags`, `encoding`, `engine` and each
   `budget` field are more-specific-wins: the block's value beats the
   configs'. A config-only line (`tune`, `analysis`) composes across
   `from`/`with` by later-wins, and the `pcrec` lines of the composed configs
@@ -481,8 +482,8 @@ off.
   error, not a silent no-op.
 - <a id="s1-5-p5"></a>[1.5¶5] `features <list>` — enabled feature modules for the current block,
   block-scoped: a comma-separated list of module names exactly as
-  `--list-syntax`'s module column spells them, passed to pcrec as
-  `--features <list>`. The harness validates each distinct list once against
+  `--list-syntax`'s module column spells them, or `std1` or `all`
+  (`cli.md` §1.17), passed to pcrec as `--features <list>`. The harness validates each distinct list once against
   a trivially-valid pattern (`pcrec` refuses an unknown module name with
   exit 1, and a `perr` block would otherwise read the typo as its expected
   rejection).

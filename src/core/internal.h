@@ -5836,7 +5836,12 @@ enum {
      * frozen member's accepted language can lose `\K` to a later split.
      * Every other `assertions` construct asks a question of the position;
      * `\K` writes the reported start and is VM-only. */
-    FEAT_MATCH_START_RESET = 1u << 20
+    FEAT_MATCH_START_RESET = 1u << 20,
+    /* [CHECKERS] U7b module `bool-ops` (docs/design/checkers/span_row.md,
+     * D214): `A&B` and `A&~B` over one stretch of text. Its rows carry
+     * RF_BY_NAME (only its own name enables it) and RF_OFF_PLAIN (off, `&`
+     * and `~` are ordinary characters). */
+    FEAT_BOOL_OPS          = 1u << 21
 };
 
 /* Flavour: which construct a byte MEANS. Exactly one today, by design — D18's
@@ -6103,7 +6108,23 @@ enum {
      * through a separate mask the feature resolver cannot set
      * (src/parse/enabled.c). Every row of one module carries the same value
      * (registry_check asserts it). The `code-<lang>` rows carry it. */
-    RF_INVOKER_ONLY = 1u << 8
+    RF_INVOKER_ONLY = 1u << 8,
+
+    /* [CHECKERS] U7b BY NAME ONLY (span_row.md, "How it is enabled"): the
+     * row's module is outside `all` and every named set, and any `features`
+     * text may still enable it by its own name (`all,bool-ops`). The one
+     * difference from RF_INVOKER_ONLY, whose name a features text refuses;
+     * both are read by the one mask that `all` and the named sets subtract
+     * (`outside_sets_mask`, src/parse/enabled.c). A MODULE fact: every row of
+     * one module carries the same value (registry_check asserts it). */
+    RF_BY_NAME = 1u << 9,
+
+    /* [CHECKERS] U7b OFF MEANS PLAIN: with the row's module off, `syntax` is
+     * ordinary text (each character matches itself) and is not refused. Every
+     * other RS_MODULE row refuses by name when its module is off. Such a row
+     * has no refusal to word: its `diag` is RD_NONE and its `expect` cell is
+     * empty. */
+    RF_OFF_PLAIN = 1u << 10
 };
 
 #define REG_SEL_ANY (-1)      /* catch-all row; last row for its kind */
@@ -8109,6 +8130,9 @@ bool   pcrec_code_tagged_recognise(const char *at, size_t avail,
 bool     pcrec_feature_enabled(unsigned enabled_mask, unsigned featmask);
 unsigned pcrec_enabled_mask(void);
 int      pcrec_enabled_set_spec(const char *spec, char *err, size_t errsz);
+/* The modules only their own name enables (RF_BY_NAME); "all" lacks them, so
+ * a caller that forces every gate open adds this mask. */
+unsigned pcrec_by_name_mask(void);
 /* [REL-1.11] THE PURE RESOLVER: parses `spec` into a mask/label/rendered
  * module list with NO global write at all — `pcrec_enabled_set_spec`
  * above is now a two-line caller of this plus the global install, so

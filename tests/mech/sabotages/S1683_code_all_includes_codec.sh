@@ -11,7 +11,7 @@ SAB_DESC="the features set 'all' includes the invoker-only code-c module, so --f
 SAB_REACH='"$PCREC" --features all -o "$REACH_TMP/o.c" --pattern '\''a(?C`c: return RX_PASS;`)b'\'' 2>&1; true'
 SAB_REACH_EXPECT="which only the command-line option --allow-code=c"
 SAB_COUNT=1
-SAB_BEFORE='        mask &= ~invoker_only_mask();
-        label = "all";'
-SAB_AFTER='        /* SABOTAGE S1683: no invoker-only mask */
-        label = "all";'
+SAB_BEFORE='    mask &= ~outside_sets_mask();
+    *bits = mask;'
+SAB_AFTER='    mask &= ~flag_mask(RF_BY_NAME);   /* SABOTAGE S1683: invoker-only modules stay in */
+    *bits = mask;'

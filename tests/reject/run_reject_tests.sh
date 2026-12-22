@@ -2409,7 +2409,7 @@ else
     # a header this suite cannot resolve fails the section instead of
     # quietly iterating nothing (or the wrong columns).
     resolved=1
-    AWKVARS="$(table_awk_map "$WORKDIR/syntax.tsv" status syntax module expect)" || resolved=0
+    AWKVARS="$(table_awk_map "$WORKDIR/syntax.tsv" status syntax module expect flags)" || resolved=0
     NHDR="$(table_header_ncols "$WORKDIR/syntax.tsv")" || resolved=0
     if [ "$resolved" -ne 1 ]; then
         bad "could not resolve --list-syntax's columns by name (tests/lib/table.sh) — the dump's header is not what this suite expects"
@@ -2417,7 +2417,7 @@ else
         : > "$WORKDIR/badrows.txt"
     else
     awk -F'\t' $AWKVARS -v nhdr="$NHDR" '
-        /^#/ || NF != nhdr || $status == "base" { next }
+        /^#/ || NF != nhdr || $status == "base" || $flags ~ /off-plain/ { next }
         $syntax == "" || $expect == "" { print "BADROW\t" $0 > "/dev/stderr"; next }
         { print $syntax "\t" $expect "\t" $module }
     ' "$WORKDIR/syntax.tsv" 2>"$WORKDIR/badrows.txt" > "$WORKDIR/probe.tsv"
@@ -2444,7 +2444,7 @@ else
     # column resolution itself failed above (never a legitimate count), so
     # this can never coincidentally agree with `niter` and mask that failure.
     if [ "$resolved" -eq 1 ]; then
-        nexpected=$(awk -F'\t' $AWKVARS -v nhdr="$NHDR" '!/^#/ && NF == nhdr && $status != "base"' "$WORKDIR/syntax.tsv" | wc -l)
+        nexpected=$(awk -F'\t' $AWKVARS -v nhdr="$NHDR" '!/^#/ && NF == nhdr && $status != "base" && $flags !~ /off-plain/' "$WORKDIR/syntax.tsv" | wc -l)
     else
         nexpected=-1
     fi
@@ -2519,6 +2519,10 @@ else
         # 132 -> 133 at [INLINE-C] stage 2: module `code-c`'s tagged row,
         # whose `syntax` prints "requires module 'code-c'" (and the one door,
         # `--allow-code=c`) when no grant is given. NOTHING RETIRED.
+        #
+        # Unmoved at [CHECKERS] U7b: module `bool-ops`' two rows are
+        # `off-plain`: with the module off their syntax is ordinary text, so
+        # there is no refusal to probe (tests/bool_ops/ has their off test).
         if [ "$niter" -eq "$nexpected" ] && [ "$niter" -eq 133 ]; then
             ok "iterated every non-base row in the dump ($niter)"
         else

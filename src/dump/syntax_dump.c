@@ -55,6 +55,10 @@ static const MaskName flag_names[] = {
     /* [INLINE-C] stage 2 the GRANT column (inline_c.md §5.1): the row's
      * module is enabled only by the invoker (`--allow-code`). */
     {RF_INVOKER_ONLY, "invoker-only"},
+    /* [CHECKERS] U7b: only the module's own name enables it (`all` does
+     * not), and with the module off the syntax is ordinary text. */
+    {RF_BY_NAME, "by-name"},
+    {RF_OFF_PLAIN, "off-plain"},
 };
 
 #define NELEMS(a) (sizeof (a) / sizeof (a)[0])
@@ -229,6 +233,8 @@ static void put_expect(StrBuf *sb, const RegRow *r)
      * the template-free core both doorway templates share. */
     else if (r->status == RS_MODULE && r->roadmap == ROADMAP_NEVER)
         pcrec_sb_puts(sb, "is outside pcrec's scope and no module will implement it");
+    /* Module off, an off-plain row is ordinary text: nothing refuses it. */
+    else if (r->flags & RF_OFF_PLAIN) return;
     else if (r->status == RS_MODULE) pcrec_sb_printf(sb, "requires module '%s'", r->module);
 }
 
@@ -843,6 +849,8 @@ static PcrecBuiltStatus built_status_probe(const RegRow *r, int enc)
      * row's syntax and writes no C), so it opens them as every describe
      * entry does (`pcrec_code_describe_grant`'s rule). */
     cx.enabled_features |= pcrec_code_describe_mask();
+    /* [CHECKERS] U7b: nor does "all" hold the by-name modules. */
+    cx.enabled_features |= pcrec_by_name_mask();
     cx.pat = r->syntax;
     cx.patlen = strlen(r->syntax);
     cx.arena.cx = &cx;
@@ -973,7 +981,11 @@ static PcrecBuiltStatus built_status_probe(const RegRow *r, int enc)
      * stamped a node. */
     if (r->kind == RK_BARE) {
         Ast *root = pcrec_parse(&cx);
+        /* [CHECKERS] U7b: an off-plain row's syntax is ordinary text to a
+         * parser that has no producer for it, so "parsed, stamped nothing"
+         * is that row's UNBUILT answer. */
         PcrecBuiltStatus st = pcrec_ast_stamped_by(root, r) ? PCREC_BUILT_YES
+                            : (r->flags & RF_OFF_PLAIN)     ? PCREC_BUILT_NO
                                                             : PCREC_BUILT_DEFECT;
         pcrec_arena_free(&cx.arena);
         return st;
@@ -1844,6 +1856,10 @@ char *pcrec_syntax_explain(const char *query, unsigned flavours, int *ndissent,
                 if (r->roadmap == ROADMAP_NEVER)
                     pcrec_sb_puts(&body, "  status       known, outside pcrec's scope "
                                    "— no module will implement it\n");
+                else if (r->flags & RF_OFF_PLAIN)
+                    pcrec_sb_printf(&body, "  status       known, an operator only "
+                                     "with module '%s'; ordinary characters "
+                                     "without it\n", r->module);
                 else
                     pcrec_sb_printf(&body, "  status       known, unimplemented — "
                                      "requires module '%s'\n", r->module);
