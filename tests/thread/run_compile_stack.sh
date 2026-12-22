@@ -318,17 +318,19 @@ case "$mrc:$mout" in
     *) bad "[K150] control: the same compile under a $MEM_CTL-byte data cap was not refused out of memory (exit $mrc: ${mout:-$(head -2 "$WORKDIR/mem.err")}): the cap bounds nothing" ;;
 esac
 # K194, K154: two ACCEPTED alternations, whose memory no size limit bounds.
-# Measured 2026-12-21, resident: 200 alternatives opening with ever longer
-# runs of one letter 121 MB (3.5 GB when every merge pass took a new bucket
-# table), 70,657 literal ones 113 MB (348 MB with a set per character).
+# Resident: 200 alternatives opening with ever longer runs of one letter 19 MB
+# since K197 (2026-12-22; 113 MB when a level of the prefix factoring builds
+# every rest as a tree, S4813, and 3.5 GB with a bucket table per pass, before
+# K194), so its cap is 64 MB; 70,657 literal ones 113 MB (348 MB with a set per
+# character, 2026-12-21).
 python3 -I -c 'print("|".join("a" * (i + 1) + "b" for i in range(200)), end="")' > "$WORKDIR/m6.pat"
 python3 -I -c 'print("|".join("%dx" % i for i in range(70657)), end="")' > "$WORKDIR/m7.pat"
-for m in "K194 m6 200 alternatives sharing ever longer prefixes" "K154 m7 70657 literal alternatives"; do
-    read -r mid mpat mwhat <<< "$m"
-    mem_run "$MEM_CAP" "$mpat"
+for m in "K194 m6 $((64 << 20)) 200 alternatives sharing ever longer prefixes" "K154 m7 $MEM_CAP 70657 literal alternatives"; do
+    read -r mid mpat mcap mwhat <<< "$m"
+    mem_run "$mcap" "$mpat"
     case "$mrc:$mout" in
-        0:rc=0\ *) ok "$mwhat compile under a $MEM_CAP-byte data cap" ;;
-        *) bad "[$mid] $mwhat do not compile under a $MEM_CAP-byte data cap (exit $mrc: ${mout:-$(head -2 "$WORKDIR/mem.err")}): the alternation merge keeps scratch or sets per pass" ;;
+        0:rc=0\ *) ok "$mwhat compile under a $mcap-byte data cap" ;;
+        *) bad "[$mid] $mwhat do not compile under a $mcap-byte data cap (exit $mrc: ${mout:-$(head -2 "$WORKDIR/mem.err")}): the alternation merge keeps scratch or sets per pass" ;;
     esac
 done
 fi

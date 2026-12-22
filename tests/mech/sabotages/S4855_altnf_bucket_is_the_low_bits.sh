@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# S4855 (lane altboundfix, 2026-12-22, review r283) -- the bucket of a key is its low bits.
+#
+# WHAT IT BREAKS. F3: keys that differ only in the high half share one chain, and each pass walks it from every branch.
+#
+# WHERE IT IS SEEN. tests/resource/run_resource_tests.sh section 1g (lowkey).
+SAB_ID="S4855-altnf-bucket-is-the-low-bits"
+SAB_FILE="src/opt/altnf.c"
+SAB_SUITES="resource"
+SAB_DESC='the bucket of a key is its low bits'
+SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4855."
+SAB_EXPECT=DETECTED
+SAB_COUNT=1
+SAB_BEFORE='((k ^ (k >> 32)) * 0x9e3779b97f4a7c15u >> 32)'
+SAB_AFTER='(k /* SABOTAGE S4855 */)'

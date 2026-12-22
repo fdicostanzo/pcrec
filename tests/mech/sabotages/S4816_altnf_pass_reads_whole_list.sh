@@ -11,8 +11,11 @@ SAB_DESC='a merge pass reads the whole list, not the branches of its own width'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4816."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='            if (live < 2) continue;
+SAB_BEFORE='        if (cnt[w] > 1) ws[nw++] = w;
 '
-SAB_AFTER='            for (int p = w - 1; p >= 0 && live; p--) { m.counted = 0; anf_others(r, &m, w); }   /* SABOTAGE S4816 */
-            if (live < 2) continue;
+SAB_AFTER='    {   /* SABOTAGE S4816 */
+        for (int p = w; p-- > 0 && cnt[w]; )
+            for (int i = 0; i < n; i++) m.other[i + 1] = m.other[i] + b[i].dead;
+        if (cnt[w] > 1) ws[nw++] = w;
+    }
 '

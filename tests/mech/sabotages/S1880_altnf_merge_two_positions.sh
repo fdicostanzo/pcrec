@@ -3,8 +3,8 @@
 # POSITIONS.
 #
 # Rule M folds two branches equal at every position but `p`. The plant widens
-# the one key predicate (`anf_in_key`, read by the hash and the equality test
-# alike) to drop position `p - 1` too, so `(?i)β`'s boxes `ce 92`, `ce b2`,
+# the key in both places that spell it (`anf_key`, the hash, and `anf_key_eq`,
+# the equality test) to drop position `p - 1` too, so `(?i)β`'s boxes `ce 92`, `ce b2`,
 # `cf 90` fold into `ce [92 b2 90]`: a superset at one position and a lost
 # member at the other. Answer witness (tests/utf8/altnf_lowering.rxt block
 # 1): `ΐ` (`ce 90`) must not match and `ϐ` (`cf 90`) must; libpcre2 is the
