@@ -71,6 +71,12 @@ CLASS: a check that is only a filter is asked again with no memory of what it ha
 
 **Fix shape (class level):** the pre-scan is a filter, so skipping a call never moves an answer: bound the total it may read by the progress made (an accept already in hand stays valid as "a wider match may start here"; or stop asking after its re-runs have read more than the subject once, and go on attempt by attempt). Which one is a design choice to be measured on patterns where the re-run pays. With the fix: cells in the counted-loads growth check (tests/litscan/gate_growth.py). Until then `-fno-prefilter` avoids it.
 
+**TRIED AND CLOSED (2026-12-22, reviews r284 and r286, lanes k195fix, k195fix2, k195fix3; nothing landed).** The second shape above, "stop asking once the re-runs have read too much, then attempt the starts one by one", was built three times and missed the frozen cost line (no cell over x1.10 of today) each time. What any new design has to answer:
+- Attempts cannot be priced by the step and work counters. A repeat that stops short of its minimum reads forward and charges nothing (x23 on `x[^q]{30000,}z`), and exempting wide repeats one at a time misses an attempt that holds many small ones (sixteen `[^q]{60}x`, utf8: x1.83).
+- Leaving the pre-scan disturbs the `adaptive` rows' jump measurement, and a call that answered can then give up (r286 F1). Forbidding new step blocks cures that and makes `(?>a*?)b` x1.49 dearer at 2 KB.
+- Not tried: the first shape, keeping the accept already in hand as "a wider match may start here", which prices nothing.
+The code is on lane/k195fix2 (0832f402b; its own K195 entry says FIXED: never merge it). Report and trial: docs/dev/lanes/k195fix3_report.md.
+
 ## K194 — FIXED 2026-12-21 (lane earlyrefuse, merged fc26015de; marked by lane earlyrefuse2) (found by review r269 lmspine, GENFORM-1, 2026-12-21; no plan row: a bug, D203) — alternatives sharing ever longer prefixes cost gigabytes in `pcrec_altnf`, and the pattern is ACCEPTED
 
 REPRO (RUN, main): `ab|aab|aaab|...`, n alternatives. n = 50 / 100 / 200 peaks at 31 / 312 / 3,515 MB (x10 per doubling) on a pattern of 20 KB; rc 0.
