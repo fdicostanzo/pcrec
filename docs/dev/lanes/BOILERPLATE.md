@@ -89,6 +89,7 @@ Read-only critics work in the main tree and never run make.
   Never hand-write a waiter, a chain.sh or a watcher. NOTHING WILL NOTIFY YOU: run in the foreground or poll your own artifact; never end a turn waiting for an event (predfold1130 stalled 100 min, 2026-11-28; scope4fix idled 1h45m, 2026-11-27).
 - `timeout` (sized generously) on every command of uncertain length; a
   firing timeout is a FINDING.
+- No `rm` in an ad-hoc command on a path built from variables or globs: each one raises a permission prompt for the owner (Frank, 2026-12-21). Write to a fresh directory (`mktemp -d` under your scratch) or overwrite. A needed delete is one literal absolute path under your scratch, alone in its command, after listing it.
 - Never `rm` over a glob or `$(ls glob)`: a glob that matches a directory yields bare names that resolve against the cwd (r115 deleted the main tree's root CLAUDE.md, 2026-11-28); use `git -C <dir> rm` or `find <ABSOLUTE dir> ... -delete`.
 - Kill only by `scripts/safekill PID`; wrap hang/allocation risks in
   `scripts/watchdog -s WALL -m MEM -c CPU -S label -- cmd` (MEM takes a k/m/g suffix; a BARE number is BYTES). Never detach the watched
