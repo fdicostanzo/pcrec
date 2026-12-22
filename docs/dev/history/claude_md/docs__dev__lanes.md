@@ -4829,3 +4829,5 @@ never edited afterwards.
 - `altbound_report.md`, `altboundfix_report.md` — K197 and K198 (the alternation owner's memory and uncharged passes), and review r283's fixes: a read priced at 1/64 unit, 64-bit hashes, one pair of width tables, rows S4849-S4856.
 - `ledgerbuild_report.md` — K196: one compile run, every VM attempt stopped at the size limits, the VM-node limit a size refusal; rows S4907 to S4913.
 - `ledgerfix_report.md` — K196 landing fixes (review r294): capacities clamped, no useless ladder after a node stop, `--size-cap=refuse` past the node limit, a declined island analysis gives its memory back (K208); rows S4957 to S4966, S701.
+- `bool7a_report.md` — [CHECKERS] U7a: the five answer-identical refactors before the exact-span row, and a check of every decline refusal text (S4924-S4926).
+- `bool7b_report.md` — [CHECKERS] U7b: the optional package `bool-ops`, the node `A_BOOL`, every non-size refusal of `A & B` / `A & ~B`; no program with an `&` compiles yet (S4927-S4929, S4941-S4954).

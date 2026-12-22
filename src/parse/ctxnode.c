@@ -16,8 +16,8 @@
  * asked HERE, by the lookaround port at construction, rather than by a
  * separate pass over the finished tree: the body is complete when the port
  * builds the node, and a node born as A_CTX is never stamped with the
- * lookaround rows' VM_ONLY mask, so no `Ast.reg_at` is ever recorded for
- * a construct the tree no longer carries.
+ * lookaround rows' VM_ONLY mask: it carries its offset (`Ast.reg_at`) and no
+ * row, so it is never named as a reason for the VM.
  *
  * THE TABLE (§0.1's rule): an ordered first-match list of rows, each a name,
  * a deny flag, a one-line predicate and its test, walked by `pcrec_look_lower`
@@ -85,7 +85,7 @@ static bool lang_charset(const Ast *a, PcrecCpSet *acc)
         /* [CLS-TREE] S3: made below the lowering, never at parse time.
          * Declining is the sound answer: its child is BYTES, not the
          * characters this set is made of. */
-        case A_WCLASS:
+        case A_BOOL: case A_WCLASS:
             return false;
         }
         return false;   /* unreachable under -Wswitch (make strict) */
@@ -149,7 +149,7 @@ bool pcrec_look_product_body_ok(const Ast *a)
         case A_ATOMIC: case A_CAP:
         case A_EOL: case A_CTX: case A_GSTART: case A_LOOK:
         case A_KRESET: case A_BREF: case A_CALL: case A_VAR: case A_CALLOUT:
-        case A_WCLASS:
+        case A_BOOL: case A_WCLASS:
             return false;
         }
         return false;   /* unreachable under -Wswitch (make strict) */
@@ -276,6 +276,7 @@ static Ast *look_build_ctx(Ctx *cx, const PcrecLookRow *r, const PcrecLookIn *in
                            const PcrecLookEvidence *ev)
 {
     Ast *cn = pcrec_ast_ctx(cx, ev->set.iv, ev->set.n, look_fn(in->behind, in->neg));
+    cn->reg_at = in->at;   /* no row: only a refusal inside an `&` names it */
     pcrec_lb_raise(cx, look_reach(r, in->behind, NULL, in->nbranch));
     if (!in->atomic) {
         Ast *w = pcrec_ast_node(cx, A_LOOK);

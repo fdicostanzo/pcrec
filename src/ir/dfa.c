@@ -236,15 +236,6 @@ static bool ctx_same(const PcrecCtxSet *cs, const uint8_t bits[32],
            nonascii_same(cs->iv, cs->niv, iv, niv);
 }
 
-/* The way out a DFA over-limit refusal names: the VM, except for a
- * character-stepped machine, which the VM cannot read yet (`Ctx.island_route`
- * offers no [SEL-1] retry either): there the ASCII word set, `(?aW)`, which
- * is byte-expressible. */
-static const char *dfa_way_out(bool island)
-{
-    return island ? "restrict the word set with (?aW)" : "try --engine=vm";
-}
-
 /* ---- [CHECKERS] U2c-2 THE ONE DECLINE EXIT (checkers.md §3.11, r159 U-6) ----
  *
  * Every cap a DFA-side build can overflow is a row of `decline_kinds[]`, and
@@ -269,7 +260,8 @@ static const char *dfa_way_out(bool island)
  * `nfa_cap` records the limit crossed in `dfa_overflow_nfa_cap` (the K179
  * arrival's retry builds the collapsed NFA directly, src/core/compile.c);
  * `unframed` marks a cap crossed outside every decline frame (an NFA build):
- * an optional machine's crossing there stays a plain refusal, no record.
+ * an optional machine's crossing there stays a plain refusal, no record;
+ * `advice[route]` is the way out the refusal names on each `DfaRoute`.
  *
  * [CHECKERS] U3 step 3: a mandatory arrival is also RECORDED as data
  * (`Ctx.decline`: its row and argument), and every row's `why` takes the
@@ -285,6 +277,17 @@ typedef struct {
                            * "lower bound" at site A, NULL at site B */
 } DeclineArg;
 
+/* What else could run the pattern of an over-limit machine, the column of
+ * `DeclineKind.advice`: the VM; or nothing, for a character-stepped machine,
+ * which the VM cannot read yet (`Ctx.island_route` offers no [SEL-1] retry
+ * either). */
+typedef enum { ROUTE_VM, ROUTE_ISLAND, ROUTE_N } DfaRoute;
+
+/* The common advice cells: the other engine where there is one; on the
+ * island the ASCII word set, which is byte-expressible. */
+#define ADVICE_VM     "try --engine=vm"
+#define ADVICE_ISLAND "restrict the word set with (?aW)"
+
 typedef struct {
     const char *name;
     bool        budget;
@@ -292,8 +295,10 @@ typedef struct {
     bool        nfa_cap;
     bool        unframed;
     void      (*why)(char *buf, size_t n, const char *prefix, const DeclineArg *a);
-    void      (*refuse)(Ctx *cx, bool island, const DeclineArg *a)
+    void      (*refuse)(Ctx *cx, const char *advice, const DeclineArg *a)
                   __attribute__((noreturn));
+    const char *advice[ROUTE_N];   /* NULL: the row's text names its options
+                                    * itself, the same on every route */
 } DeclineKind;
 
 /* The count caps: context sets/atoms, island sets/atoms, states. */
@@ -302,18 +307,18 @@ static void why_count(char *buf, size_t n, const char *prefix, const DeclineArg 
     snprintf(buf, n, "%s>%lld %s", prefix, a->limit, a->what);
 }
 
-static __attribute__((noreturn)) void refuse_list(Ctx *cx, bool island,
+static __attribute__((noreturn)) void refuse_list(Ctx *cx, const char *advice,
                                                   const DeclineArg *a)
 {
     pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (more than %lld "
-                   "%s on one machine; %s)", a->limit, a->what, dfa_way_out(island));
+                   "%s on one machine; %s)", a->limit, a->what, advice);
 }
 
-static __attribute__((noreturn)) void refuse_states(Ctx *cx, bool island,
+static __attribute__((noreturn)) void refuse_states(Ctx *cx, const char *advice,
                                                     const DeclineArg *a)
 {
     pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (>%lld states; "
-             "%s)", a->limit, dfa_way_out(island));
+             "%s)", a->limit, advice);
 }
 
 /* K7, the subset construction's element cap. */
@@ -323,12 +328,12 @@ static void why_k7(char *buf, size_t n, const char *prefix, const DeclineArg *a)
              "state-set elements (K7)", prefix, a->limit);
 }
 
-static __attribute__((noreturn)) void refuse_k7(Ctx *cx, bool island,
+static __attribute__((noreturn)) void refuse_k7(Ctx *cx, const char *advice,
                                                 const DeclineArg *a)
 {
     pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (subset "
              "construction exceeds %lld state-set elements; "
-             "%s, or raise with --max-subset-elems)", a->limit, dfa_way_out(island));
+             "%s)", a->limit, advice);
 }
 
 /* [LIM-2] N1, the auto route's work budget (mandatory machines only). */
@@ -338,10 +343,10 @@ static void why_auto(char *buf, size_t n, const char *prefix, const DeclineArg *
              "elements (N1 auto budget)", prefix, a->limit);
 }
 
-static __attribute__((noreturn)) void refuse_auto(Ctx *cx, bool island,
+static __attribute__((noreturn)) void refuse_auto(Ctx *cx, const char *advice,
                                                   const DeclineArg *a)
 {
-    (void)island;
+    (void)advice;
     pcrec_ctx_fail(cx, 0, "auto-route DFA attempt exceeds the work budget "
              "(%lld state-set elements; raise with "
              "--max-auto-dfa-elems, or use --engine=dfa for the "
@@ -350,10 +355,10 @@ static __attribute__((noreturn)) void refuse_auto(Ctx *cx, bool island,
 
 /* K179 the NFA state cap (`--max-nfa-states`): the count rows' record text
  * (noun "NFA states"); the refusal is the one the cap always gave (D26). */
-static __attribute__((noreturn)) void refuse_nfa(Ctx *cx, bool island,
+static __attribute__((noreturn)) void refuse_nfa(Ctx *cx, const char *advice,
                                                  const DeclineArg *a)
 {
-    (void)island;
+    (void)advice;
     pcrec_ctx_fail(cx, 0, "pattern too large (NFA exceeds %lld states; "
                    "raise with --max-nfa-states)", a->limit);
 }
@@ -371,10 +376,10 @@ static void why_look_cells(char *buf, size_t n, const char *prefix,
              a->what ? "lower bound " : "", a->limit2, a->limit);
 }
 
-static __attribute__((noreturn)) void refuse_look_cells(Ctx *cx, bool island,
+static __attribute__((noreturn)) void refuse_look_cells(Ctx *cx, const char *advice,
                                                         const DeclineArg *a)
 {
-    (void)island;
+    (void)advice;
     pcrec_ctx_fail(cx, 0, "the lookaround DFA exceeds its cells budget (%s%lld "
                    "cells > %lld; raise with --max-lookaround-dfa-cells, or "
                    "deny it with -fno-long-lookaround-dfa)",
@@ -386,17 +391,22 @@ typedef enum {
     DK_AUTO, DK_NFA, DK_LOOK_CELLS, DK_N
 } DeclineKindId;
 
+#define ADVICE { [ROUTE_VM] = ADVICE_VM, [ROUTE_ISLAND] = ADVICE_ISLAND }
 static const DeclineKind decline_kinds[DK_N] = {
-    [DK_CTX_SETS]  = { "context-sets",  false, false, false, false, why_count, refuse_list   },
-    [DK_CTX_ATOMS] = { "context-atoms", false, false, false, false, why_count, refuse_list   },
-    [DK_ISL_SETS]  = { "island-sets",   false, false, false, false, why_count, refuse_list   },
-    [DK_ISL_ATOMS] = { "island-atoms",  false, false, false, false, why_count, refuse_list   },
-    [DK_STATES]    = { "states",        false, false, false, false, why_count, refuse_states },
-    [DK_K7]        = { "k7",            false, false, false, false, why_k7,    refuse_k7     },
-    [DK_AUTO]      = { "auto-budget",   true,  true,  false, false, why_auto,  refuse_auto   },
-    [DK_NFA]       = { "nfa-states",    false, false, true,  true,  why_count,  refuse_nfa    },
-    [DK_LOOK_CELLS] = { "lookaround-cells", false, true, false, false, why_look_cells, refuse_look_cells },
+    [DK_CTX_SETS]  = { "context-sets",  false, false, false, false, why_count, refuse_list,   ADVICE },
+    [DK_CTX_ATOMS] = { "context-atoms", false, false, false, false, why_count, refuse_list,   ADVICE },
+    [DK_ISL_SETS]  = { "island-sets",   false, false, false, false, why_count, refuse_list,   ADVICE },
+    [DK_ISL_ATOMS] = { "island-atoms",  false, false, false, false, why_count, refuse_list,   ADVICE },
+    [DK_STATES]    = { "states",        false, false, false, false, why_count, refuse_states, ADVICE },
+    [DK_K7]        = { "k7",            false, false, false, false, why_k7,    refuse_k7,
+                       { [ROUTE_VM]     = ADVICE_VM ", or raise with --max-subset-elems",
+                         [ROUTE_ISLAND] = ADVICE_ISLAND ", or raise with --max-subset-elems" } },
+    [DK_AUTO]      = { "auto-budget",   true,  true,  false, false, why_auto,  refuse_auto,   { NULL } },
+    [DK_NFA]       = { "nfa-states",    false, false, true,  true,  why_count, refuse_nfa,    { NULL } },
+    [DK_LOOK_CELLS] = { "lookaround-cells", false, true, false, false, why_look_cells,
+                        refuse_look_cells, { NULL } },
 };
+#undef ADVICE
 
 /* THE decline function (above). Never returns. `optional`/`island` are the
  * machine's own facts (`Dfa.optional`, `Dfa.island`), passed by value so an
@@ -405,12 +415,13 @@ static __attribute__((noreturn)) void decline_arrival(Ctx *cx, bool optional,
         bool island, DeclineKindId k, DeclineArg a)
 {
     const DeclineKind *r = &decline_kinds[k];
+    const char *advice = r->advice[island ? ROUTE_ISLAND : ROUTE_VM];
     if (optional) {
         if (r->mandatory_only)
             pcrec_ctx_fail(cx, 0, "internal error: an optional machine met a "
                            "mandatory-only cap (%s)", r->name);
         if (r->unframed)    /* no decline frame is armed here: refuse, no record */
-            r->refuse(cx, island, &a);
+            r->refuse(cx, advice, &a);
         pcrec_frame_decline(cx);
     }
     cx->dfa_overflowed = true;
@@ -424,7 +435,7 @@ static __attribute__((noreturn)) void decline_arrival(Ctx *cx, bool optional,
     r->why(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why, "dfa overflowed: ", &a);
     if (!r->unframed)   /* an NFA build is no machine build: no site to name */
         pcrec_build_trace_refused(cx);
-    r->refuse(cx, island, &a);
+    r->refuse(cx, advice, &a);
 }
 
 static __attribute__((noreturn)) void dfa_decline(Ctx *cx, const Dfa *d,
@@ -1344,7 +1355,7 @@ static void subset_charge(Ctx *cx, const Dfa *d, long long n)
  * Every new payload's and tuple's cells are charged to `cx->subset_elems`
  * AT INTERNING (§3.2 items 3-4), so the element budgets `intern` tests
  * bound them like the state lists. An obligation's and a component's checker
- * index names `Nfa.chks[c].look`, the lookaround it came from, during
+ * index names `Nfa.chks[c].owner`, the construct it came from, during
  * construction (a back-pointer; minimization keeps no payload, so a
  * minimized state's sources are recovered by replay, checkers.md
  * ORIGIN-LOST). */
@@ -1705,9 +1716,9 @@ static Prod *prod_open(Ctx *cx, const Nfa *nfa, const Dfa *d)
         DFA_INVARIANT(cx, nfa->chks[c].m != NULL,
                       "a checker-bearing DFA build whose checker was not "
                       "built (the build site's checker_build was bypassed)");
-        bool cons = (ChkSide)nfa->chks[c].side == CHK_CONSUMED;
-        pr->slot[c] = cons ? pr->ncons++ : -1;
-        pr->upcoming |= !cons;
+        const ChkSide side = (ChkSide)nfa->chks[c].side;
+        pr->slot[c] = side == CHK_CONSUMED ? pr->ncons++ : -1;
+        pr->upcoming |= side == CHK_UPCOMING;
     }
     prod_tmp(pr, 2 * pr->ncons > PAY_OBL ? 2 * pr->ncons : PAY_OBL);
     pr->tmp[PAY_DIST] = 0;
@@ -3875,6 +3886,9 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
             DFA_INVARIANT(cx, nfa->st[i].chk >= 0 && nfa->st[i].chk < nfa->nchk,
                           "a checker node (N_CHK) names no entry of its "
                           "build's checker list");
+            DFA_INVARIANT(cx, (ChkRole)nfa->st[i].role == CHK_CROSS,
+                          "a checker node (N_CHK) has a span role, which no "
+                          "closure row reads yet");
             if (!reverse &&
                 (ChkSide)nfa->chks[nfa->st[i].chk].side == CHK_UPCOMING)
                 has_end = true;

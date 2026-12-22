@@ -1661,7 +1661,21 @@ typedef enum {
      * VM-ONLY, by its registry row's stamp; the hybrid's prefilter declines
      * a callout pattern outright at stage 1b (`pf_admits`). `l`/`r` are
      * unused. */
-    A_CALLOUT
+    A_CALLOUT,
+    /* [CHECKERS] U7b AN EXACT SPAN (docs/design/checkers/span_row.md; module
+     * `bool-ops`): `A & B & ~C`. `l` is the LEFT OPERAND A, which alone says
+     * what text is matched; the filters are `u.span->f[0..n)`, each a body
+     * that must (`&`) or must not (`& ~`) match exactly the stretch A took.
+     *
+     * WHAT IT IS TO EVERY PASS. A fact about the TEXT (widths, nullability,
+     * first and last sets, runs) is the left operand's: the node's language
+     * is a subset of A's. A fact about which constructs are PRESENT (the kind
+     * mask, group offsets, the marked set) reads every filter too. The first
+     * path through A is not enough: a filter may reject it, so whatever is
+     * proved from "the preferred path wins" must stop here. An `&`-bearing
+     * pattern runs on the DFA only, and in this build is refused (row 14 of
+     * the design's table, src/opt/span.c), so no emitter meets the kind. */
+    A_BOOL
 } AKind;
 
 /* [DD-14] HOW AN `A_CALL`'s CALLEE REACHES THE ARTIFACT (design §6.2/§6.3).
@@ -1839,6 +1853,27 @@ static inline bool ctxfn_reads_membership(uint16_t fn)
  * hi` a varying one (vlookbehind.md §5.2). */
 typedef struct { int lo, hi; } LookWidth;
 
+/* [CHECKERS] U7b one filter of an A_BOOL: `& body`, or `& ~body` when `neg`. */
+typedef struct {
+    struct Ast *body;
+    bool   neg;
+    size_t at;          /* the pattern offset of its `&`, or of a leading `~` */
+} AstFilter;
+
+/* [CHECKERS] U7b A_BOOL's payload (span_row.md "Tree"), out of line (K154).
+ * The parser's first form can be HEADLESS (`~B`, `~B & ~C`: `l` is then an
+ * A_EMPTY standing in for the missing operand); `pcrec_bool_finish`
+ * (src/parse/mod_boolops.c) flattens such a chain into the node it filters
+ * and refuses the rest, so no pass after the parse meets one. */
+typedef struct {
+    AstFilter *f;       /* the filters, in pattern order */
+    int        n;
+    size_t     at;      /* the first `&`, or the `~` of a lone complement */
+    bool       headless;/* no operand consumes text (parser's first form) */
+    size_t     flag_at; /* where an inline flag was found in force around the
+                         * chain (row 2), (size_t)-1 for none */
+} AstSpan;
+
 /* [INLINE-C] stage 1b A_CALLOUT (docs/design/inline_c/inline_c.md §1.1).
  *
  * `bind` picks the callee from the binding rows (§1.4): a NAMED
@@ -1981,6 +2016,13 @@ struct Ast {
      * at every group's `)`; and it is READ off an atom of ANY kind by
      * src/parse/parse.c's quantifier check. No union member could hold it. */
     bool     not_repeatable;
+
+    /* [CHECKERS] U7b the anchor resolver's summary of this node's text
+     * (`EDGE_*`, src/opt/span.c), for its two passes over an `&` program and
+     * nothing else. CROSS-KIND: it is stored on a node of every kind, because
+     * recomputing it per level is quadratic in the nesting. In the padding
+     * after `not_repeatable`, so no node grew. */
+    unsigned char edge;
 
     Ast     *l, *r;
 
@@ -2652,8 +2694,18 @@ struct Ast {
          * the nodes they came from. During that survey a check site is an
          * A_EMPTY whose `u.callout` is NULL. */
         AstCallout *callout;
+
+        /* [CHECKERS] U7b A_BOOL: the filters, out of line for K154's reason.
+         * A copied node shares them. */
+        AstSpan *span;
     } u;
 };
+
+/* [CHECKERS] U7b: `it` over every filter of the A_BOOL `node`, in pattern
+ * order. */
+#define PCREC_FILTER_EACH(it, node)                                           \
+    for (AstFilter *it = (node)->u.span->f, *it##_end_ = it + (node)->u.span->n; \
+         it < it##_end_; it++)
 
 /* [K154] ONE NODE PER PATTERN CHARACTER AND ONE PER CONCATENATION, so this
  * size is most of a long pattern's compile memory: a payload wider than the
@@ -2870,6 +2922,13 @@ typedef enum {
 typedef enum { CHK_CONSUMED, CHK_UPCOMING } ChkSide;
 typedef enum { CHK_HOLDS_IN, CHK_HOLDS_OUT } ChkPol;
 
+/* [CHECKERS] U7a an `N_CHK`'s ROLE (span_row.md "The mechanism"): the one
+ * node a lookaround lowers to, where its checker is read or its obligation
+ * added (CROSS, zero), or one end of an exact span: START adds the checkers
+ * of one owning node, TEST judges them. The span roles have no writer before
+ * U7c; `pcrec_build_dfa`'s entry scan refuses them. */
+typedef enum { CHK_CROSS, CHK_START, CHK_TEST } ChkRole;
+
 /* [CHECKERS] U2 the CASE MARK of a class edge (checkers.md §5.1): where
  * its case behaviour came from. The first value (zero) is UNRECORDED, never
  * OPEN: no writer exists before U8, so every edge carries it today, and its
@@ -2952,17 +3011,23 @@ typedef enum { PCREC_PRIME_FOLD, PCREC_PRIME_SYNC, PCREC_PRIME_WALK,
                PCREC_PRIME_NSHAPES } PcrecPrimeWalk;
 
 /* [CHECKERS] U2b one entry of a build's CHECKER LIST (checkers.md §3.1):
- * the lookaround it hosts (its body is `look->l`), its side and polarity
- * (the ONE home of both: an `N_CHK` carries only its index, r153
- * SIDE-POL-TWO-HOMES), and the checker machine, filled by the build site
- * before the subset construction reads it (`pcrec_build_min_dfa`), once
- * per entry. `look` is a CONSTRUCTION back-pointer: an obligation or `gchk`
- * component names its entry, so during construction its lookaround (and
- * its `reg_at`) is reachable. It is not a source-origin record that
+ * the body its machine recognizes, its side and polarity (the ONE home of
+ * both: an `N_CHK` carries its index and role, r153 SIDE-POL-TWO-HOMES), and the
+ * checker machine, filled by the build site before the subset construction
+ * reads it (`pcrec_build_min_dfa`), once per entry.
+ * [CHECKERS] U7a its IDENTITY is the pair (`owner`, `operand`): the AST node
+ * that owns the body and the body's place among that node's operands
+ * (span_row.md "Checker identity"; a lookaround owns one body, operand 0).
+ * Never the body: one body under two polarities is two entries. `owner` is
+ * also a CONSTRUCTION back-pointer: an obligation or `gchk` component names
+ * its entry, so during construction its construct (and its `reg_at`) is
+ * reachable. It is not a source-origin record that
  * survives minimization: that is answered by on-demand replay
  * (checkers.md's carried-items table, ORIGIN-LOST, trigger U7/S24). */
 typedef struct {
-    const struct Ast      *look;
+    const struct Ast      *owner;
+    int                    operand;
+    struct Ast            *body;
     uint8_t                side, pol;    /* `ChkSide`, `ChkPol` */
     const PcrecChkMachine *m;
 } PcrecChk;
@@ -3023,6 +3088,7 @@ typedef struct {
      * were written by one writer and read beside the entry's, unchecked);
      * zero on every other kind. */
     uint8_t mark;       /* a `CaseMark`; readers switch on `(CaseMark)st->mark` */
+    uint8_t role;       /* an N_CHK's `ChkRole`; zero on every other kind */
     int     chk;
     /* [UCP] U3 an island machine's NON-ASCII set: the code points an
      * `N_WCHAR` consumes as whole characters, or the set an `N_CTX` reads
@@ -3083,8 +3149,8 @@ typedef struct {
     int nchk;
     PcrecChk *chks;
     int chkcap;
-    /* [CHECKERS] r195 R1-1: the node -> entry index over `chks[]`, a
-     * pointer-keyed open-addressing table (arena; `chkmapcap` slots, a power
+    /* [CHECKERS] r195 R1-1: the (owner, operand) -> entry index over
+     * `chks[]`, an open-addressing table (arena; `chkmapcap` slots, a power
      * of two, each 0 or entry index + 1), so the per-copy lookup of a hosted
      * node is O(1) rather than a scan of the list. Written by nfa.c's
      * checker arm alone; reset with `nchk`. */
@@ -5467,8 +5533,30 @@ struct Ctx {
      * the calls that reach it (inline_c.md §1.9). */
     const struct PcrecDefWrap *defwraps;
     int                  ndefwraps;
+    /* [CHECKERS] U7b the number of A_BOOL nodes. The parse counts the ones it
+     * builds, the target's and every inserted definition's; from the tree
+     * check on it is the number in the tree, written with `span` below. 0
+     * skips the finishing pass, the tree check and the resolver, so a pattern
+     * without `&` pays one test each. */
+    int                  nbools;
+    /* [CHECKERS] U7b THE SPAN RECORD (span_row.md "Record"): the attempt's
+     * earliest A_BOOL by pattern offset, NULL when the tree has none. Written
+     * by the tree check (src/opt/span.c), and again by a pass that copies or
+     * drops such a node (`pcrec_span_record`); every later question ("is
+     * there an `&`?", "at which offset?") reads this one field. */
+    const Ast           *span;
     Job                 *job;
 };
+
+/* The index in `cx->defwraps` of the inserted definition whose wrapper is
+ * group `no`, or -1. Wrappers are numbered above the pattern's own groups. */
+static inline int pcrec_defwrap_of(const Ctx *cx, int no)
+{
+    if (no > (int)cx->ncap_primary)
+        for (int i = 0; i < cx->ndefwraps; i++)
+            if (cx->defwraps[i].no == no) return i;
+    return -1;
+}
 
 /* FLAG-ACCESS-BEGIN ([FLAG-DEMOTE] the attempt's key set, read off `Ctx`) */
 /* Does the attempt deny internal key `k`? The direct reader (map 1.2 B). */
@@ -5839,7 +5927,12 @@ enum {
      * frozen member's accepted language can lose `\K` to a later split.
      * Every other `assertions` construct asks a question of the position;
      * `\K` writes the reported start and is VM-only. */
-    FEAT_MATCH_START_RESET = 1u << 20
+    FEAT_MATCH_START_RESET = 1u << 20,
+    /* [CHECKERS] U7b module `bool-ops` (docs/design/checkers/span_row.md,
+     * D214): `A&B` and `A&~B` over one stretch of text. Its rows carry
+     * RF_BY_NAME (only its own name enables it) and RF_OFF_PLAIN (off, `&`
+     * and `~` are ordinary characters). */
+    FEAT_BOOL_OPS          = 1u << 21
 };
 
 /* Flavour: which construct a byte MEANS. Exactly one today, by design — D18's
@@ -6106,7 +6199,23 @@ enum {
      * through a separate mask the feature resolver cannot set
      * (src/parse/enabled.c). Every row of one module carries the same value
      * (registry_check asserts it). The `code-<lang>` rows carry it. */
-    RF_INVOKER_ONLY = 1u << 8
+    RF_INVOKER_ONLY = 1u << 8,
+
+    /* [CHECKERS] U7b BY NAME ONLY (span_row.md, "How it is enabled"): the
+     * row's module is outside `all` and every named set, and any `features`
+     * text may still enable it by its own name (`all,bool-ops`). The one
+     * difference from RF_INVOKER_ONLY, whose name a features text refuses;
+     * both are read by the one mask that `all` and the named sets subtract
+     * (`outside_sets_mask`, src/parse/enabled.c). A MODULE fact: every row of
+     * one module carries the same value (registry_check asserts it). */
+    RF_BY_NAME = 1u << 9,
+
+    /* [CHECKERS] U7b OFF MEANS PLAIN: with the row's module off, `syntax` is
+     * ordinary text (each character matches itself) and is not refused. Every
+     * other RS_MODULE row refuses by name when its module is off. Such a row
+     * has no refusal to word: its `diag` is RD_NONE and its `expect` cell is
+     * empty. */
+    RF_OFF_PLAIN = 1u << 10
 };
 
 #define REG_SEL_ANY (-1)      /* catch-all row; last row for its kind */
@@ -6530,11 +6639,21 @@ bool pcrec_look_is_product(Ctx *cx, const Ast *a);
 static inline const Ast *pcrec_look_product_first(const Ctx *cx) { return cx->product.first; }
 static inline const Ast *pcrec_look_product_first_lb(const Ctx *cx) { return cx->product.first_lb; }
 /* [CHECKERS] U3 step 3 THE PRODUCT-BEARING BIT (checkers.md U3, the size
- * policy's one meaning): a product node is recorded AND the attempt's latched
- * engine choice is the DFA. Sites A, B and C and `decline-product` read it. */
+ * policy's one meaning): the attempt bears a BUDGETED lookaround product, one
+ * with an older artifact to fall back to: a lookaround the DFA hosts is
+ * recorded AND the attempt's latched engine choice is the DFA. Sites A, B and
+ * C and `decline-product` read it. An exact span bears checkers and has no
+ * fallback, so it never answers yes here (span_row.md "Size and limits"). */
 static inline bool pcrec_look_product_bearing(const Ctx *cx)
 {
     return cx->product.first && cx->product.dfa;
+}
+/* [CHECKERS] U7a DOES THE ATTEMPT BEAR ANY CHECKER: the WIDER question, built
+ * on the budgeted one so that a construct added here (the exact span) leaves
+ * the budget alone. Lookarounds are the only such construct today. */
+static inline bool pcrec_checker_bearing(const Ctx *cx)
+{
+    return pcrec_look_product_bearing(cx);
 }
 /* The CHARACTERS reach of an A_LOOK, read through its row's column. */
 int pcrec_look_reach_chars(Ctx *cx, const Ast *look);
@@ -7156,6 +7275,11 @@ static inline void pcrec_ast_visit(const Ast *a, AstVisit f, void *ud)
         case A_WCLASS:
             a = a->l;
             continue;
+        /* [CHECKERS] U7b every operand: the filters, then the left operand. */
+        case A_BOOL:
+            PCREC_FILTER_EACH(e, a) pcrec_ast_visit(e->body, f, ud);
+            a = a->l;
+            continue;
         case A_CAT: case A_ALT: {
             const AKind k = a->k;
             const Ast *t = a;
@@ -7189,6 +7313,39 @@ Ast *pcrec_vars_atom(Ctx *cx, size_t at);
 /* Assign every `A_VAR` its internal slot and fill `Ctx.var_names`. Called
  * once at END OF PARSE, beside `pcrec_bref_resolve`. */
 void pcrec_vars_resolve(Ctx *cx, Ast *root);
+
+/* [CHECKERS] U7b module `bool-ops` (src/parse/mod_boolops.c). One `&` chain
+ * while `p_and` (parse.c) reads it: its operands in pattern order. */
+typedef struct {
+    AstFilter *op;
+    int        n, cap;
+    size_t     amp;       /* the first `&`, (size_t)-1 before one */
+    size_t     flag_at;   /* AstSpan.flag_at */
+} BoolChain;
+/* Whether `&` and `~` are operators in this parse. */
+bool pcrec_bool_on(const Ctx *cx);
+bool pcrec_bool_flags_moved(const Ctx *cx);
+void pcrec_bool_add(Ctx *cx, BoolChain *c, Ast *body, bool neg, size_t at);
+/* The A_BOOL of a finished chain (possibly headless). */
+Ast *pcrec_bool_node(Ctx *cx, const BoolChain *c);
+/* Flattens chains and refuses rows 1 and 2, at the end of the parse. */
+void pcrec_bool_finish(Ctx *cx, const Ast *root);
+
+/* [CHECKERS] U7b THE BUILD STATE of `A & B` (span_row.md row 14): 0 while no
+ * program with an `&` compiles. The refusal, the driver's invariant and the
+ * syntax dump's `built` column all read this one constant; U7d removes it. */
+enum { PCREC_BOOL_BUILT = 0 };
+/* The tree check (rows 3 to 7; writes `Ctx.span`) and the anchor resolver
+ * (row 8). A tree hook of `compile_driver` (src/opt/span.c). Returns `root`,
+ * rewritten in place. */
+Ast *pcrec_span_tree(Ctx *cx, Ast *root);
+/* Writes `Ctx.span` and `Ctx.nbools` from tree `root`: what a pass that
+ * copied or dropped an A_BOOL calls when it is done. */
+void pcrec_span_record(Ctx *cx, const Ast *root);
+/* Internal error unless the record describes tree `root`. */
+void pcrec_span_verify(Ctx *cx, const Ast *root);
+/* The one-byte newline set of the convention in force (parse.c). */
+const unsigned char *pcrec_newline_set(const Ctx *cx);
 
 /* Does this tree contain an `A_VAR`? The third whole-tree predicate in
  * `prefilter_decision`'s hand-written set (`has_bref`/`has_call`'s shape). */
@@ -7621,7 +7778,8 @@ bool pcrec_has_live_capture(const Ast *a);
  * section 2.3): `GROUP` an `A_CAP` (live where reached); `DELIVERS` a
  * delivering call (its `deliver` slots are live); `PRUNE` an `A_REP{0,0}`
  * (nothing below emits code); `BODY` descend `l`; `SPINE` an `A_CAT`/`A_ALT`
- * spine, every element; `NONE` a leaf or a capture-transparent call. The
+ * spine, every element; `OPERANDS` an `A_BOOL`: `l` and every filter;
+ * `NONE` a leaf or a capture-transparent call. The
  * per-node arms both walkers share (`pcrec_has_live_capture`, the
  * `group_offsets` fact), so the fact's `dead` and the walk cannot disagree. */
 typedef enum {
@@ -7630,7 +7788,8 @@ typedef enum {
     PCREC_LIVE_DELIVERS,
     PCREC_LIVE_PRUNE,
     PCREC_LIVE_BODY,
-    PCREC_LIVE_SPINE
+    PCREC_LIVE_SPINE,
+    PCREC_LIVE_OPERANDS
 } PcrecLiveArm;
 PcrecLiveArm pcrec_live_arm(const Ast *a);
 
@@ -8102,6 +8261,13 @@ bool   pcrec_code_tagged_recognise(const char *at, size_t avail,
 bool     pcrec_feature_enabled(unsigned enabled_mask, unsigned featmask);
 unsigned pcrec_enabled_mask(void);
 int      pcrec_enabled_set_spec(const char *spec, char *err, size_t errsz);
+/* The modules only their own name enables (RF_BY_NAME); "all" lacks them, so
+ * a caller that forces every gate open adds this mask. */
+unsigned pcrec_by_name_mask(void);
+/* The first by-name module on which features list `spec` and the enabled set
+ * `mask` disagree, or NULL; `*named` says that `spec` is the one naming it. A
+ * member of `spec` that is no such module is skipped, an unknown name too. */
+const char *pcrec_by_name_differs(const char *spec, unsigned mask, bool *named);
 /* [REL-1.11] THE PURE RESOLVER: parses `spec` into a mask/label/rendered
  * module list with NO global write at all — `pcrec_enabled_set_spec`
  * above is now a two-line caller of this plus the global install, so
@@ -8617,6 +8783,11 @@ typedef struct RxtDef {
      * the format CANNOT honour. It is REFUSED at bind time rather than
      * ignored: a silent ignore is a population nobody counts. */
     const char        *encoding;
+    /* [CHECKERS] U7b the block's own `features` list AS WRITTEN, or NULL. The
+     * artifact's list decides how a definition is read; one that disagrees
+     * on a by-name module is REFUSED at bind time, as `encoding` is, since
+     * such a module off gives a character a plain meaning in silence. */
+    const char        *features;
     /* [DD-13b.W1.3, D89 addendum point 2] the definition's DECLARED
      * INTERFACE — its `export` list as written, or NULL for none, which is
      * the default. The list says what MAY be delivered; a DELIVERING CALL

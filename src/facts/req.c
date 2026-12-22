@@ -1647,7 +1647,7 @@ static void rb_walk_at(RbWalk *w, const Ast *a, RbVal *acc, RbVal *t)
             a = a->l;
             continue;
         case A_CAP:
-        case A_ATOMIC:
+        case A_BOOL: case A_ATOMIC:
         /* [CLS-TREE] S3: TRANSPARENT to its byte child, which is exactly
          * what sat in this slot before the kind existed, so the walk
          * continues as it did then. */

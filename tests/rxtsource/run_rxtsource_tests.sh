@@ -3650,7 +3650,7 @@ fi
 #
 # MEASURED against the shipped binary before this check was written: a
 # two-member list is accepted and stamps `"classes,named-groups"`, while a
-# WHOLE-SPEC word inside a list (`all,classes`) is refused by
+# WHOLE-SPEC word inside a list (`none,classes`) is refused by
 # `pcrec_enabled_set_spec` in its own words — which is why the resolver
 # restates no vocabulary of its own.
 w12_un_bad=""

@@ -54,6 +54,8 @@ static Ast *node(Ctx *cx, AKind k)
     a->k = k;
     if (k == A_CALLOUT)
         a->u.callout = pcrec_arena_alloc(&cx->arena, sizeof(AstCallout));
+    if (k == A_BOOL)
+        a->u.span = pcrec_arena_alloc(&cx->arena, sizeof(AstSpan));
     return a;
 }
 
@@ -142,6 +144,8 @@ static const NlConv *nl_conv_active(const Ctx *cx)
     (void)cx;
     return &nl_convs[0];
 }
+
+const unsigned char *pcrec_newline_set(const Ctx *cx) { return nl_conv_active(cx)->set; }
 
 /* A `(?m)^`/`(?m)$` anchor as the context node (`fn` is `CTXFN_MLINE_BOL`
  * or `_EOL`) over the active convention's newline. Spelled as an anchor
@@ -268,7 +272,7 @@ bool pcrec_is_bare_anchor(const Ast *a)
      * applies unchanged; `(?>a)*` is an ordinary quantified group. Measured
      * against libpcre2 10.46: `(?>^)*` and `(?>a)*` both compile, matching the
      * `(^)*` / `(a)*` cells this predicate exists to reproduce. */
-    case A_ATOMIC:
+    case A_BOOL: case A_ATOMIC:
     /* [M6.6.2] NOT a bare anchor, and it is `A_ATOMIC`'s answer for
      * `A_ATOMIC`'s reason with a measurement of its own behind it.
      *
@@ -1555,7 +1559,8 @@ static Ast *p_class(Ctx *cx)
     return a;
 }
 
-/* ---- grammar: alt -> cat ('|' cat)* ; cat -> rep* ; rep -> atom quant? ---- */
+/* ---- grammar: alt -> and ('|' and)* ; and -> cat, or with module `bool-ops`
+ *      '~'? cat ('&' '~'? cat)* ; cat -> rep* ; rep -> atom quant? ---- */
 
 static Ast *p_alt(Ctx *cx);
 static Ast *p_alt_info(Ctx *cx, AltInfo *info);
@@ -1830,8 +1835,10 @@ static Ast *p_atom(Ctx *cx)
          * only on a `$`. A lone `$` still falls through to `A_EOL` below,
          * byte for byte. */
         if (pcrec_vars_is_doorway(cx)) return pcrec_vars_atom(cx, apos);
-        if (cx->mods->multiline) return mline_ctx(cx, CTXFN_MLINE_EOL, apos);
-        return node(cx, A_EOL); }
+        Ast *a = cx->mods->multiline ? mline_ctx(cx, CTXFN_MLINE_EOL, apos)
+                                     : node(cx, A_EOL);
+        a->reg_at = apos;   /* no row, as `^` above; src/opt/span.c names it */
+        return a; }
     case '\\': return esc_atom(cx);
     case '*': case '+': case '?':
         pcrec_ctx_fail(cx, apos, "quantifier does not follow a repeatable item");
@@ -1860,6 +1867,13 @@ static Ast *p_atom(Ctx *cx)
         cx->pos = apos + 1;
         return char_node(cx, (unsigned)c);
     }
+    case '~':
+        /* [CHECKERS] U7b an operand's leading `~` was taken by `p_and`. */
+        if (pcrec_bool_on(cx))
+            pcrec_ctx_fail(cx, apos, "'~' stands only at the very start of an "
+                           "operand of '&', before any option setting; write "
+                           "\\~ for the character");
+        return char_node(cx, (unsigned)c);
     default:
         /* [M5.0 stage 2] a byte >= 0x80 is never a metacharacter, but under a
          * multi-byte encoding it STARTS a character rather than being one:
@@ -2179,7 +2193,7 @@ static bool cat_ends(Ctx *cx)
         }
     }
     int c = peekc(cx);
-    return c < 0 || c == '|' || c == ')';
+    return c < 0 || c == '|' || c == ')' || (c == '&' && pcrec_bool_on(cx));
 }
 
 /* True for an A_EMPTY that carries nothing: no registry stamp (D67), so
@@ -2201,8 +2215,10 @@ static bool empty_carries_nothing(const Ast *a)
  * every producer of such an empty (a bare option run, `(*UTF)`, an empty
  * group, a group whose body is one), applied after p_rep, so a quantifier
  * has already been checked against the element (`a(?i)*` stays error 109).
- * A branch made only of such empties keeps its first one. Captures, calls,
- * verbs and assertions are other kinds and are never dropped. */
+ * A branch made only of such empties keeps its first one, repeatable if any
+ * of them was: `(?i)(?:)` holds a written empty text, not an option run alone
+ * (`p_and` asks). Captures, calls, verbs and assertions are other kinds and
+ * are never dropped. */
 static Ast *p_cat(Ctx *cx)
 {
     xskip(cx);   /* leading ws/comments in this branch ((?x) ^ a, ( a )) */
@@ -2210,7 +2226,10 @@ static Ast *p_cat(Ctx *cx)
     Ast *a = p_rep(cx);
     while (!cat_ends(cx)) {
         Ast *b = p_rep(cx);
-        if (empty_carries_nothing(b)) continue;
+        if (empty_carries_nothing(b)) {
+            if (empty_carries_nothing(a)) a->not_repeatable &= b->not_repeatable;
+            continue;
+        }
         if (empty_carries_nothing(a)) { a = b; continue; }
         Ast *cat = node(cx, A_CAT);
         cat->l = a;
@@ -2218,6 +2237,42 @@ static Ast *p_cat(Ctx *cx)
         a = cat;
     }
     return a;
+}
+
+/* [CHECKERS] U7b one alternative with module `bool-ops` on: operands joined by
+ * `&`, each a concatenation with an optional `~` in front that covers all of
+ * it. Without the module, or without either operator, it is `p_cat`'s tree.
+ *
+ * AN EMPTY OPERAND IS REFUSED, and so is one holding nothing but inline flags:
+ * `a&` could mean "and empty" or a mistake, and refusing keeps both open
+ * (span_row.md, "What it means"). Row 2's two comparisons are made here, at
+ * the start of the first operand and at each `&`, and only recorded: whether
+ * an `&` follows, and whether row 1 applies first, is not known yet. */
+static Ast *p_and(Ctx *cx)
+{
+    if (!pcrec_bool_on(cx)) return p_cat(cx);
+    BoolChain ch = { .amp = (size_t)-1, .flag_at = (size_t)-1 };
+    if (pcrec_bool_flags_moved(cx)) ch.flag_at = cx->pos;
+    size_t at = (size_t)-1;          /* the `&` before this operand */
+    for (;;) {
+        xskip(cx);
+        const size_t start = cx->pos;
+        const bool neg = !cx->in_quote && peekc(cx) == '~';
+        if (neg) { cx->pos++; xskip(cx); }
+        const bool none = cat_ends(cx);
+        Ast *b = p_cat(cx);
+        const bool more = peekc(cx) == '&';
+        if (!ch.n && !neg && !more) return b;
+        if (none || (empty_carries_nothing(b) && b->not_repeatable))
+            pcrec_ctx_fail(cx, start, "'%c' has an empty operand; write (?:) "
+                           "for the empty text", neg ? '~' : '&');
+        pcrec_bool_add(cx, &ch, b, neg, at != (size_t)-1 ? at : start);
+        if (!more) return pcrec_bool_node(cx, &ch);
+        at = cx->pos;
+        if (ch.amp == (size_t)-1) ch.amp = at;
+        if (ch.flag_at == (size_t)-1 && pcrec_bool_flags_moved(cx)) ch.flag_at = at;
+        cx->pos++;
+    }
 }
 
 /* PARSE-1. `p_alt` always knew its top-level branch count and threw it away;
@@ -2237,12 +2292,12 @@ static Ast *p_cat(Ctx *cx)
 static Ast *p_alt_info(Ctx *cx, AltInfo *info)
 {
     AltInfo mine = { 1, SIZE_MAX };
-    Ast *a = p_cat(cx);
+    Ast *a = p_and(cx);
     while (peekc(cx) == '|') {
         mine.last_bar = cx->pos;
         cx->pos++;
         mine.nbr++;
-        Ast *b = p_cat(cx);
+        Ast *b = p_and(cx);
         Ast *alt = node(cx, A_ALT);
         alt->l = a;
         alt->r = b;
@@ -2311,6 +2366,16 @@ Ast *pcrec_parse(Ctx *cx)
  * about who ATTRIBUTES a construct to a module, and every one of these
  * raises its OWN refusal at its OWN offset; they just happen to agree on
  * what to say. */
+/* The state `pcrec_parse_mods_init` seeds: the API's options, every other flag
+ * off. Asked again by module `bool-ops`, for "does a flag differ from the
+ * pattern's start". */
+ParseMods pcrec_parse_mods_default(const Ctx *cx)
+{
+    return (ParseMods){ .caseless = cx->opt &&
+                                    pcrec_opt_has(cx->opt, PCREC_CASELESS),
+                        .ucp = cx->opt && pcrec_opt_has(cx->opt, PCREC_UCP) };
+}
+
 /* [M6.2 wave A] SEED THE SCOPED PARSE STATE (§8.6). This replaces the two
  * `cx.mods = (ModState){...}` assignments src/core/compile.c used to make: the
  * state is now behind an incomplete type, so the only code that CAN build one
@@ -2330,9 +2395,7 @@ Ast *pcrec_parse(Ctx *cx)
 void pcrec_parse_mods_init(Ctx *cx)
 {
     ParseMods *m = pcrec_arena_alloc(&cx->arena, sizeof *m);
-    *m = (ParseMods){ .caseless = cx->opt &&
-                                  pcrec_opt_has(cx->opt, PCREC_CASELESS),
-                      .ucp = cx->opt && pcrec_opt_has(cx->opt, PCREC_UCP) };
+    *m = pcrec_parse_mods_default(cx);
     cx->mods = m;
     /* [UCP] `--ucp` asks for module `ucp`'s semantics, so it is refused by
      * the module's name when the module is not enabled — `(*UCP)`'s own gate,
@@ -2398,6 +2461,9 @@ Ast *pcrec_parse_info(Ctx *cx, AltInfo *info)
             pcrec_ctx_fail(cx, cx->pos, "unmatched closing parenthesis");
         pcrec_ctx_fail(cx, cx->pos, "unexpected character in pattern");
     }
+    /* [CHECKERS] U7b first, so that no later pass meets a chain without a left
+     * operand (mod_boolops.c). */
+    pcrec_bool_finish(cx, a);
     /* [M6.5.2] §5.3's DEFERRED RESOLUTION, at the one place that has the
      * whole-pattern count and every name declaration in hand. It is a no-op —
      * one NULL test — for every pattern with no backreference, and this is the

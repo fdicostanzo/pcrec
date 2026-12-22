@@ -260,6 +260,18 @@ PdDesc pcrec_pd_of_rep(Ctx *cx, const PdCfg *c, const Ast *a, PdRepForm f,
     return pcrec_pd_none();   /* unreachable under -Wswitch */
 }
 
+/* `d` as the description of a node whose strings are some of `d`'s: the same
+ * groups, none exact (`zero`'s argument). */
+static PdDesc pd_inexact(Ctx *cx, PdDesc d)
+{
+    if (d.ng <= 0) return d;
+    PdGroup *g = pcrec_arena_alloc(&cx->arena, (size_t)d.ng * sizeof *g);
+    memcpy(g, d.g, (size_t)d.ng * sizeof *g);
+    for (int i = 0; i < d.ng; i++) g[i].exact = false;
+    d.g = g;
+    return d;
+}
+
 /* THE DESCRIPTION'S PER-KIND RULE (desc.h): node `a`'s description from its
  * body's `body` (NULL for a leaf) and the caller's position `pos` for a leaf
  * that consumes one symbol. Which leaf is a position is the ALPHABET's fact,
@@ -301,6 +313,8 @@ PdDesc pcrec_pd_node(Ctx *cx, const PdCfg *c, const Ast *a, const PdDesc *body,
         pcrec_ctx_fail(cx, 0, "internal error: a %s spine reached the description's "
                        "per-kind rule; its walker folds it with pcrec_pd_%s",
                        a->k == A_CAT ? "CAT" : "ALT", a->k == A_CAT ? "cat" : "alt");
+    case A_BOOL:         /* the left operand's strings, less some: never exact */
+        return pd_inexact(cx, *pd_body(cx, a, body));
     }
     return pcrec_pd_none();   /* unreachable under -Wswitch */
 }
@@ -407,34 +421,33 @@ static PdHead ph_leaf(Ctx *cx, const Ast *a, PhLeafPos pos, void *env)
 PdHead pcrec_ph_node(Ctx *cx, const Ast *a, const PdHead *body,
                      PhLeafPos pos, void *env)
 {
+    /* [CHECKERS] U7b the kind-level half is the row's TEXT column (register
+     * row 5): a kind that adds no text is read THROUGH, one of unknown text
+     * is a wall. Only what the node itself WRITES is asked here. */
+    switch (pcrec_ast_row(a).text) {
+    case KTEXT_ZERO: {
+        PdHead u = pcrec_ph_unit();
+        if (a->k == A_KRESET) u.writes = true;   /* moves the match's reported start */
+        if (a->k == A_LOOK) u.writes = ph_body(cx, a, body)->writes;
+        return u;
+    }
+    case KTEXT_ANY:
+        return pcrec_ph_wall(0, false, 0, true);
+    case KTEXT_OWN:
+        break;
+    }
     switch (a->k) {
     case A_CLASS:
         return ph_leaf(cx, a, pos, env);
     case A_WCLASS:    /* its own arm: never shares A_CLASS's (wclass census [5b]) */
         return ph_leaf(cx, a, pos, env);
-    case A_EMPTY:
-    case A_EOL:
-    case A_CTX:
-    case A_GSTART:
-        return pcrec_ph_unit();
-    case A_KRESET: {
-        PdHead u = pcrec_ph_unit();
-        u.writes = true;
-        return u;
-    }
-    case A_CALLOUT:
-        if (pcrec_ast_row(a).text == KTEXT_ANY)
-            return pcrec_ph_wall(0, false, 0, true);
-        return pcrec_ph_unit();
-    case A_LOOK: {
-        PdHead u = pcrec_ph_unit();
-        u.writes = ph_body(cx, a, body)->writes;
-        return u;
-    }
-    case A_BREF:
-    case A_VAR:
+    case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART: case A_KRESET:
+    case A_LOOK: case A_CALLOUT: case A_BREF: case A_VAR:
+        break;        /* answered by the row above */
     case A_CALL:
         return pcrec_ph_wall(0, false, 0, true);
+    /* the left operand's head; a filter may hold a group, unseen here */
+    case A_BOOL:
     case A_CAP: {
         PdHead b = *ph_body(cx, a, body);
         b.writes = true;

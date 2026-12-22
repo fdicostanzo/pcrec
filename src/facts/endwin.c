@@ -121,7 +121,7 @@ static int ew_walk_marked(const Ast *a, const EndMark *em)
             return m;
         }
         case A_CAP:
-        case A_ATOMIC:
+        case A_BOOL: case A_ATOMIC:
         /* [CLS-TREE] S3: TRANSPARENT to its byte child, which is exactly
          * what sat in this slot before the kind existed, so the walk
          * continues as it did then. */
@@ -323,7 +323,7 @@ static void em_tails(const Ast *a, EmWalk *w)
         case A_CTX:
         case A_GSTART:
         case A_KRESET:
-        case A_LOOK:
+        case A_BOOL: case A_LOOK:
         case A_BREF:
         case A_VAR:
         case A_CALLOUT:

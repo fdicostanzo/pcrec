@@ -115,7 +115,7 @@ static void ss_walk(Ctx *cx, const Ast *a, StartSet *acc)
             continue;
         }
         case A_CAP:
-        case A_ATOMIC:
+        case A_BOOL: case A_ATOMIC:
         case A_WCLASS:
             /* Transparent: a group matches what its body matches, a cut
              * removes matches rather than bytes, and a wide class's child is

@@ -186,12 +186,15 @@ fi
 # registry since the base-tier anchor/group rows and the `vars` module (D-VAR,
 # d755a9445, 2026-09-23) were added; --probe-ask (cli.md 2.14) drives a
 # DOORWAY, so it has none to drive for them, exactly as for the possessive
-# suffixes. The set is now (?:...) + the 4 quant-suffix rows + the 4 bare rows.
+# suffixes. The set is now (?:...) + the 4 quant-suffix rows + the 6 bare rows
+# (section 9 p3 counts them): module `bool-ops`' `a&b` and `a&~b` are the last two.
 EXPECT_BASE_ANSWERED='$
 ${name}
 (?:...)
 (a)
 ^
+a&b
+a&~b
 a*+
 a++
 a?+

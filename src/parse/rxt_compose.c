@@ -316,6 +316,10 @@ static Ast *rc_remap_caps(Ast *a, const int *map, int nmap)
                 t->l = rc_remap_caps(t->l, map, nmap);
             }
             return a;
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a) f->body = rc_remap_caps(f->body, map, nmap);
+            a->l = rc_remap_caps(a->l, map, nmap);
+            return a;
         }
         return a;
     }
@@ -459,6 +463,12 @@ static const Ast *rc_find_root_call(const Ast *a, const PendingRef *pend)
         }
         return h;
     }
+    case A_BOOL: {
+        const Ast *x;
+        PCREC_FILTER_EACH(f, a)
+            if ((x = rc_find_root_call(f->body, pend)) != NULL) return x;
+        return rc_find_root_call(a->l, pend);
+    }
     }
     return NULL;
 }
@@ -514,6 +524,24 @@ static void rc_bind(Composer *co, const RxtDef *def)
                      "artifact is '%s' (%s:%zu); one artifact, one encoding",
                      def->name, def->encoding, hn, def->file, def->line);
     }
+
+    /* [CHECKERS] U7b (review r298 F5) A DEFINITION'S OWN `features` LINE MUST
+     * AGREE WITH THE ARTIFACT'S LIST ON EVERY BY-NAME MODULE, for the reason
+     * above: the artifact's list decides how the text is read, and with
+     * `bool-ops` off `&` is a character, so the ignored line would change what
+     * the definition matches without a word. Any other module that is off
+     * refuses its construct by name, so the line is not asked about those. A
+     * definition without the line follows the artifact. */
+    bool named = false;
+    const char *mod = def->features
+        ? pcrec_by_name_differs(def->features, cx->enabled_features, &named) : NULL;
+    if (mod)
+        pcrec_ctx_fail(cx, 0,
+                 "definition '%s' disagrees with this artifact on module '%s': "
+                 "its `features` line %s it and the artifact's list %s "
+                 "(%s:%zu); one artifact, one list",
+                 def->name, mod, named ? "names" : "does not name",
+                 named ? "does not" : "does", def->file, def->line);
 
     /* `mods` is SEEDED FROM THE DEFINITION BLOCK'S OWN `flags`, not restored
      * and not inherited (r45sem M2): format_design §2.6 makes `flags`
@@ -651,6 +679,10 @@ static void rc_view(Ast *a, const int *map, int n, const NamedGroup *names)
     }
     case A_CALL: case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX:
     case A_GSTART: case A_KRESET: case A_BREF: case A_VAR:
+        return;
+    case A_BOOL:
+        PCREC_FILTER_EACH(f, a) rc_view(f->body, map, n, names);
+        rc_view(a->l, map, n, names);
         return;
     }
 }

@@ -248,6 +248,10 @@ static void vars_assign(Ctx *cx, Ast *a)
             a = t;
             continue;
         }
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a) vars_assign(cx, f->body);
+            a = a->l;
+            continue;
         }
         /* No `default:` — mrl.c's rule; the switch above is exhaustive. */
         return;

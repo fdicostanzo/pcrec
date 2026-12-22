@@ -49,11 +49,11 @@ SAB_BEFORE='static bool cat_ends(Ctx *cx)
         }
     }
     int c = peekc(cx);
-    return c < 0 || c == '\''|'\'' || c == '\'')'\'';
+    return c < 0 || c == '\''|'\'' || c == '\'')'\'' || (c == '\''&'\'' && pcrec_bool_on(cx));
 }'
 SAB_AFTER='static bool cat_ends(Ctx *cx)
 {
     /* SABOTAGE S210: the in_quote guard is gone */
     int c = peekc(cx);
-    return c < 0 || c == '\''|'\'' || c == '\'')'\'';
+    return c < 0 || c == '\''|'\'' || c == '\'')'\'' || (c == '\''&'\'' && pcrec_bool_on(cx));
 }'

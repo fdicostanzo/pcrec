@@ -131,7 +131,7 @@ static const unsigned char D2_ALPHA[] = {
 static const unsigned char D2_EXTRA[] = { 0x07, 0x1b, 0x0c, 0x0d, 'b' };
 #define D2_NALPHA ((int)(sizeof D2_ALPHA))
 #define D2_MAXLEN 5
-#define D2_UNMEASURED_CEILING 12
+#define D2_UNMEASURED_CEILING 14
 
 /* THE PROBE MUST BE A PATTERN. The registry's `syntax` column is "a valid probe
  * pattern for the construct" (registry.md section 2) but a reference row
@@ -363,19 +363,21 @@ int main(int argc, char **argv)
         /* A CEILING, not a floor. floors.txt pins minima, which is the right
          * shape for a population — more comparing is better. This number is
          * the opposite: it is the size of the blind spot, and it must not grow
-         * quietly. The twelve rows at the ceiling today are `(?<=...)`,
+         * quietly. The fourteen rows at the ceiling today are `(?<=...)`,
          * `(?<*a)`, `(?R)` and `(?0)`, whose languages are empty for
          * structural reasons (unbounded recursion, and a lookbehind that
          * cannot be satisfied after `^Z`) rather than because the search bound
          * is too small — widening the alphabet or the length will not reach
-         * them — plus eight rows the registry has added since, each the same
+         * them — plus ten rows the registry has added since, eight of the same
          * structural class: the other spellings of (?0)/(?R) (`(?00)`,
          * `\g<0>`, `\g'0'`), the four lookbehind spellings of
          * pattern_language.md 7.4 (`(*plb:a)`, `(*positive_lookbehind:a)`,
          * `(*naplb:a)`, `(*non_atomic_positive_lookbehind:a)`: `a` cannot
          * precede after `^Z`), and `${name}`, which libpcre2 reads as `$`
          * then the literal `{name}` (an end anchor, so no subject continues
-         * past it). The reference rows (`\1`, `(?1)`, ...) are NOT here:
+         * past it). The last two are `a&b` and `a&~b`, plain text to
+         * libpcre2, whose `&` and `~` this search's alphabet does not hold.
+         * The reference rows (`\1`, `(?1)`, ...) are NOT here:
          * probe_prelude() gives them a group, and D2 measures them. */
         if (at_risk > D2_UNMEASURED_CEILING)
             spec_fail("D2 could not be measured for %ld rows whose quantified "

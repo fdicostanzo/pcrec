@@ -254,6 +254,11 @@ static bool la_has_kreset(const Ast *a)
             a = t;
             continue;
         }
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a)
+                if (la_has_kreset(f->body)) return true;
+            a = a->l;
+            continue;
         }
         return false;
     }
@@ -601,28 +606,6 @@ static bool lj_contains(const struct LbJudge *j, int outer, int inner)
     return outer >= 0 && inner >= 0 && outer <= inner && inner < j->end[outer];
 }
 
-/* The children of `a` the numbering and the lookahead search descend into,
- * in written order: none for a leaf (and for a call: `u.call.body` is the
- * back edge), the body for a single-child kind, both for a spine node.
- * Returns the count. */
-static int lj_kids(const Ast *a, const Ast *out[2])
-{
-    switch (a->k) {
-    case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
-    case A_KRESET: case A_BREF: case A_VAR: case A_CALLOUT: case A_CALL:
-        return 0;
-    case A_CAP: case A_REP: case A_ATOMIC: case A_LOOK: case A_WCLASS:
-        out[0] = a->l;
-        return 1;
-    case A_CAT: case A_ALT:
-        out[0] = a->l;
-        out[1] = a->r;
-        return 2;
-    }
-    /* No `default:` — coding_guide §1.3. */
-    return 0;
-}
-
 /* A growable arena array of node pointers (the numbering's and the search's
  * explicit stacks). */
 static void lj_vpush(Ctx *cx, const Ast ***v, int *n, int *cap, const Ast *a)
@@ -635,6 +618,32 @@ static void lj_vpush(Ctx *cx, const Ast ***v, int *n, int *cap, const Ast *a)
         *cap = nc;
     }
     (*v)[(*n)++] = a;
+}
+
+/* Pushes the children of `a` the numbering and the lookahead search descend
+ * into, last first, so they pop in written order: none for a leaf (and for a
+ * call: `u.call.body` is the back edge), the body for a single-child kind,
+ * both for a spine node, every operand for an `&`. */
+static void lj_push_kids(Ctx *cx, const Ast ***v, int *n, int *cap, const Ast *a)
+{
+    switch (a->k) {
+    case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
+    case A_KRESET: case A_BREF: case A_VAR: case A_CALLOUT: case A_CALL:
+        return;
+    case A_CAP: case A_REP: case A_ATOMIC: case A_LOOK: case A_WCLASS:
+        lj_vpush(cx, v, n, cap, a->l);
+        return;
+    case A_CAT: case A_ALT:
+        lj_vpush(cx, v, n, cap, a->r);
+        lj_vpush(cx, v, n, cap, a->l);
+        return;
+    case A_BOOL:
+        for (int i = a->u.span->n - 1; i >= 0; i--)
+            lj_vpush(cx, v, n, cap, a->u.span->f[i].body);
+        lj_vpush(cx, v, n, cap, a->l);
+        return;
+    }
+    /* No `default:` — coding_guide §1.3. */
 }
 
 /* Numbers the final tree in pre-order and fills the subtree ends, on an
@@ -650,9 +659,7 @@ static void lj_number(struct LbJudge *j, const Ast *root)
     while (ns) {
         const Ast *a = stk[--ns];
         count++;
-        const Ast *k[2];
-        const int nk = lj_kids(a, k);
-        for (int i = nk - 1; i >= 0; i--) lj_vpush(cx, &stk, &ns, &cs, k[i]);
+        lj_push_kids(cx, &stk, &ns, &cs, a);
     }
     size_t hc = 16;
     while (hc < 2 * (size_t)count) hc <<= 1;
@@ -684,9 +691,7 @@ static void lj_number(struct LbJudge *j, const Ast *root)
         j->hval[s] = id;
         ids[ni++] = id;
         lj_vpush(cx, &stk, &ns, &cs, NULL);
-        const Ast *k[2];
-        const int nk = lj_kids(a, k);
-        for (int i = nk - 1; i >= 0; i--) lj_vpush(cx, &stk, &ns, &cs, k[i]);
+        lj_push_kids(cx, &stk, &ns, &cs, a);
     }
 }
 
@@ -770,15 +775,13 @@ static bool lj_dupname(struct LbJudge *j, const Ast *x)
             if (a->u.rep.rmax == 0) continue;   /* width 0: off the path */
             break;
         case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
-        case A_KRESET: case A_VAR: case A_CALLOUT: case A_CAP: case A_ATOMIC:
+        case A_KRESET: case A_VAR: case A_CALLOUT: case A_CAP: case A_BOOL: case A_ATOMIC:
         case A_CAT: case A_ALT:
             break;
         case A_WCLASS:      /* its byte child is walked below, like any kid */
             break;
         }
-        const Ast *k[2];
-        const int nk = lj_kids(a, k);
-        for (int i = 0; i < nk; i++) lj_vpush(cx, &stk, &ns, &cs, k[i]);
+        lj_push_kids(cx, &stk, &ns, &cs, a);
     }
     return false;
 }
@@ -974,9 +977,7 @@ static LbRefusal lj_walk(struct LbJudge *j, Ast *l)
                 if (pcrec_lookaround_width_pending(a)) lj_push_look(j, (Ast *)a);
                 continue;
             }
-            const Ast *k[2];
-            const int nk = lj_kids(a, k);
-            for (int i = nk - 1; i >= 0; i--) lj_vpush(j->cx, &f->v, &f->n, &f->cap, k[i]);
+            lj_push_kids(j->cx, &f->v, &f->n, &f->cap, a);
             continue;
         }
         case JF_SEQ:
@@ -1041,6 +1042,14 @@ static LbRefusal lj_walk(struct LbJudge *j, Ast *l)
             break;
         case A_WCLASS:      /* one character; its width is the item's check below */
             break;
+        /* [CHECKERS] U7b the text is the left operand's; a filter is searched
+         * for lookbehinds of its own, as a lookahead's body is. */
+        case A_BOOL: {
+            lj_push_alt(j, it->l, blame)->item = it;
+            JFrame *s = lj_push(j, JF_SEARCH, blame);
+            PCREC_FILTER_EACH(e, it) lj_vpush(j->cx, &s->v, &s->n, &s->cap, e->body);
+            continue;
+        }
         }
         /* A leaf or a CLEAN group: the item's checks. */
         if (lj_check(j, &j->fr[j->nfr - 1], it)) return lj_stop(j, blame, JS_FAULT, -1);

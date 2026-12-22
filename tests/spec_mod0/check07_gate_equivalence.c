@@ -194,13 +194,31 @@ static int name_lookup(const char *m)
  * name -- only --allow-code enables it, and `all` does not contain it. A
  * features list naming one is refused whole, so it cannot take part in the
  * all-on / inverted-M configurations this check builds from feature lists. */
-static int name_invoker_only(int idx)
+static int name_has_flag(int idx, const char *flag)
 {
     for (int i = 0; i < spec_nrows; i++) {
         if (strcmp(spec_col(&spec_rows[i], SPEC_COL_MODULE), names[idx])) continue;
-        if (strstr(spec_col(&spec_rows[i], SPEC_COL_FLAGS), "invoker-only")) return 1;
+        if (strstr(spec_col(&spec_rows[i], SPEC_COL_FLAGS), flag)) return 1;
     }
     return 0;
+}
+
+/* A module `all` does not contain: `invoker-only` as above, or `by-name`,
+ * which a features list enables only by naming it (registry.md section 2).
+ * The configurations here are all inverted FROM `all`, so neither has a
+ * toggle in them. */
+static int name_outside_all(int idx)
+{
+    return name_has_flag(idx, "invoker-only") || name_has_flag(idx, "by-name");
+}
+
+/* `off-plain` (registry.md section 2): with its module off the row's syntax
+ * is ordinary text, so the disabled-module transition (a refusal naming the
+ * module) does not apply to it; it must answer as at the baseline, where
+ * its module is off too. */
+static int row_off_plain(int i)
+{
+    return strstr(spec_col(&spec_rows[i], SPEC_COL_FLAGS), "off-plain") != NULL;
 }
 
 /* ------------------------------------------------------------------------
@@ -512,7 +530,7 @@ static void build_inverted_list(char *buf, size_t bufsz, int skip)
     buf[0] = 0;
     int first = 1;
     for (int i = 0; i < nnames; i++) {
-        if (i == skip || name_invoker_only(i)) continue;
+        if (i == skip || name_outside_all(i)) continue;
         if (!first) strncat(buf, ",", bufsz - strlen(buf) - 1);
         strncat(buf, names[i], bufsz - strlen(buf) - 1);
         first = 0;
@@ -722,10 +740,11 @@ int main(int argc, char **argv)
                 /* all-off disables EVERY module, so any module-owned row is
                  * a disabled-module row here (the transition rule's first
                  * arm); no-module rows take the equality arm. */
-                transition_ok(S, (m && *m) ? m : "", m && *m, "all-off",
+                transition_ok(S, (m && *m) ? m : "", m && *m && !row_off_plain(i), "all-off",
                               vc_base[i], vc, named, !member_ok[i]);
                 int midx = name_lookup(m);
-                if (midx >= 0 && member_ok[i] && vc_base[i] == VC_ACCEPTED) {
+                if (midx >= 0 && member_ok[i] && !row_off_plain(i) &&
+                    vc_base[i] == VC_ACCEPTED) {
                     pairs[midx]++;
                     eligible_rows++;
                 }
@@ -734,7 +753,7 @@ int main(int argc, char **argv)
 
         int m_exception_fired = 0;
         for (int mi = 0; mi < nnames; mi++) {
-            if (name_invoker_only(mi)) continue;   /* no features-list toggle exists */
+            if (name_outside_all(mi)) continue;   /* no features-list toggle exists */
             char inv[1024];
             build_inverted_list(inv, sizeof inv, mi);
             for (int i = 0; i < spec_nrows; i++) {

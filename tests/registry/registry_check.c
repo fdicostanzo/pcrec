@@ -415,7 +415,12 @@ static void check_wellformed(void)
             case RS_MODULE:
                 if (!r->module) bad("%s (%s): RS_MODULE must name the module that would implement it", kn, r->syntax);
                 if (!r->feature) bad("%s (%s): RS_MODULE must carry a feature bit", kn, r->syntax);
-                if (r->diag == RD_NONE) bad("%s (%s): RS_MODULE must produce a diagnostic", kn, r->syntax);
+                /* [CHECKERS] U7b: every module row refuses by name while its
+                 * module is off, except an OFF-PLAIN one, whose syntax is
+                 * then ordinary text: it has no diagnostic to declare. */
+                if ((r->diag == RD_NONE) != ((r->flags & RF_OFF_PLAIN) != 0))
+                    bad("%s (%s): an RS_MODULE row must produce a diagnostic, unless it is "
+                        "RF_OFF_PLAIN, which must not", kn, r->syntax);
                 if (!r->engines) bad("%s (%s): no engine can lower it, yet it is not RS_REJECTED", kn, r->syntax);
                 break;
             case RS_REJECTED:
@@ -639,8 +644,10 @@ static void check_wellformed(void)
      * row, REJECTED in every module state beside module `callouts`' row. */
     /* 143 -> 144 ([INLINE-C] stage 2, 2026-10-27): module `code-c`'s tagged
      * row, generated from src/parse/codelang.def (one per language). */
-    if (total != 144) {
-        bad("registry ROW COUNT CHANGED: %zu rows, expected 144. If you added or "
+    /* 144 -> 146 ([CHECKERS] U7b, 2026-12-22): module `bool-ops`' two bare
+     * rows, `a&b` and `a&~b`. */
+    if (total != 146) {
+        bad("registry ROW COUNT CHANGED: %zu rows, expected 146. If you added or "
             "removed a construct deliberately, update this number in the same "
             "commit; if not, coverage was removed", total);
     } else {
@@ -675,7 +682,7 @@ static void check_feature_module_bijection(void)
      * that is exactly what this was. */
     const RegRow *all[RK_COUNT];
     size_t counts[RK_COUNT], nkinds = 0, total = 0;
-    char label[128];
+    char label[192];
     int bad_pairs = 0;
 
     for (int k = 0; k < RK_COUNT; k++) {
@@ -709,6 +716,13 @@ static void check_feature_module_bijection(void)
                         bad("grant mismatch: %s and %s both print '%s' but only one is "
                             "RF_INVOKER_ONLY", a->syntax, b->syntax, a->module);
                         bad_pairs++;
+                    } else if (strcmp(a->module, b->module) == 0 &&
+                               ((a->flags ^ b->flags) & (RF_BY_NAME | RF_OFF_PLAIN))) {
+                        /* [CHECKERS] U7b: how a module is enabled, and what
+                         * its syntax means while it is off, are MODULE facts. */
+                        bad("grant mismatch: %s and %s both print '%s' but differ in "
+                            "RF_BY_NAME or RF_OFF_PLAIN", a->syntax, b->syntax, a->module);
+                        bad_pairs++;
                     }
                 }
         }
@@ -716,7 +730,7 @@ static void check_feature_module_bijection(void)
     if (bad_pairs == 0) {
         snprintf(label, sizeof label,
                  "feature bit <-> module name is a bijection, and a module's rows agree on "
-                 "RF_INVOKER_ONLY, across all %zu rows", total);
+                 "RF_INVOKER_ONLY, RF_BY_NAME and RF_OFF_PLAIN, across all %zu rows", total);
         ok(label);
     }
 }
@@ -1317,6 +1331,17 @@ static void check_table_to_parser(void)
     rows = pcrec_registry(RK_BARE, &n);
     for (size_t i = 0; i < n; i++) {
         const RegRow *r = &rows[i];
+        /* [CHECKERS] U7b: an off-plain row's claim is that its characters are
+         * ordinary text while the module is off, which is this binary's
+         * state. That they match THEMSELVES is the off test's
+         * (tests/bool_ops/). */
+        if (r->flags & RF_OFF_PLAIN) {
+            snprintf(label, sizeof label,
+                     "bare %s: ordinary text without module '%s', as the row claims",
+                     r->syntax, r->module);
+            expect_compiles(label, r->syntax);
+            continue;
+        }
         if (r->status == RS_MODULE) {
             snprintf(want, sizeof want, "${...} requires module '%s'", r->module);
             snprintf(label, sizeof label,
@@ -3216,9 +3241,11 @@ static void check_built_status_defects(void)
      * REJECTED malformed `(?Cx)` row is n/a. */
     /* 143 = 115 + 11 + 17 -> 144 = 116 + 11 + 17 ([INLINE-C] stage 2): the
      * code-c row is built (its probe opens the describe grant). */
-    else if (checked != 144 || built != 116 || unbuilt != 11 || na != 17)
+    /* 144 = 116 + 11 + 17 -> 146 = 116 + 13 + 17 ([CHECKERS] U7b): module
+     * `bool-ops`' two rows, unbuilt: every `&` program is still refused. */
+    else if (checked != 146 || built != 116 || unbuilt != 13 || na != 17)
         bad("built-status POPULATION MOVED: %d rows = %d built + %d unbuilt + "
-            "%d n/a, expected 144 = 116 + 11 + 17. Zero defects does NOT imply "
+            "%d n/a, expected 146 = 116 + 13 + 17. Zero defects does NOT imply "
             "nothing changed — a construct that silently stopped being built "
             "moves `built` down and `unbuilt` up with the sum unchanged, and "
             "the generated compliance index renders this column. If the move "
@@ -3438,9 +3465,11 @@ static void check_families(void)
      * family of one (family == NULL). */
     /* 104 -> 105 ([INLINE-C] stage 2): module `code-c`'s row is a family of
      * one. */
-    if (families != 105 || multi != 13 || members_in_multi != 52)
+    /* 105 -> 107 ([CHECKERS] U7b): module `bool-ops`' two rows, each a family
+     * of one. */
+    if (families != 107 || multi != 13 || members_in_multi != 52)
         bad("family POPULATION MOVED: %d families, %d with more than one "
-            "member, %d members in those -- expected 105 / 13 / 52. The index "
+            "member, %d members in those -- expected 107 / 13 / 52. The index "
             "layer's grouping changed; if deliberately, update these numbers "
             "in the same commit", families, multi, members_in_multi);
     else if (bads == 0) {

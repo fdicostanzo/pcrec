@@ -132,6 +132,8 @@ static const Ast *co_choice(Ctx *cx, Ast *a)
     case A_CLASS: case A_EMPTY: case A_EOL: case A_GSTART:
     case A_KRESET: case A_BREF: case A_VAR: case A_CALLOUT:
         return NULL;
+    case A_BOOL:         /* a filter can send the match back in */
+        return a;
     }
     return a;   /* unreachable: -Wswitch makes a new kind a build error */
 }
@@ -154,6 +156,7 @@ static const char *co_at(Ctx *cx, const Ast *c)
     case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
     case A_KRESET: case A_BREF: case A_VAR: case A_CALLOUT:
         break;   /* never a culprit: co_choice and co_walk name none */
+    case A_BOOL: at = c->u.span->at; known = true; break;
     }
     return known ? pcrec_sb_fragf(&cx->arena, " at offset %zu", at) : "";
 }
@@ -214,6 +217,9 @@ static const CoCulpritRow co_culprit_rows[] = {
       "keeps %s%s live after it completes",
       "use (?<=...) or wrap it: (?>(?<*...))",
       CO_SAME, CO_CHANGES, CO_UNPROVEN },
+    /* No rewrite helps: a cut and a callout both need the VM. */
+    { A_BOOL, -1, "the '&'", "can be backtracked into",
+      "a callout needs the VM engine, which cannot run '&'", NULL, NULL, NULL },
 };
 
 /* The table row naming culprit `c`: the first whose kind and sub-kind match.
@@ -276,7 +282,7 @@ static bool co_look_retry_inert(const Ast *a)
         case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
         case A_BREF: case A_VAR:
             return true;
-        case A_KRESET: case A_CALLOUT: case A_CALL:
+        case A_BOOL: case A_KRESET: case A_CALLOUT: case A_CALL:
         case A_WCLASS:   /* below the encoding lowering: never met here */
             return false;
         case A_CAP: case A_REP: case A_ATOMIC: case A_LOOK:
@@ -420,7 +426,7 @@ static bool co_line(Ctx *cx, CoLine *L, const Ast *a, bool inner)
         return true;
     case A_REP:
         return co_inert(a) || co_line_mark(L, a, inner);
-    case A_ALT: case A_CALL: case A_LOOK:
+    case A_ALT: case A_CALL: case A_BOOL: case A_LOOK:
         return co_line_mark(L, a, inner);
     case A_EOL: case A_GSTART: case A_KRESET: case A_BREF: case A_VAR:
     case A_WCLASS:
@@ -741,15 +747,6 @@ static void co_site(CoWalk *w, Ast *a, const Ast *rep, const Ast *live,
             : CO_ONCE_HEAD "%s", at, a->u.callout->why);
 }
 
-/* The index in Ctx.defwraps of the definition whose wrapper is group `no`,
- * or -1. */
-static int co_wrap(const Ctx *cx, int no)
-{
-    for (int i = 0; i < cx->ndefwraps; i++)
-        if (cx->defwraps[i].no == no) return i;
-    return -1;
-}
-
 static void co_walk(CoWalk *w, Ast *a, const Ast *rep, const Ast *live,
                     bool tail, bool behind, bool called);
 
@@ -763,7 +760,7 @@ static void co_call(CoWalk *w, const Ast *call, const Ast *rep,
                     const Ast *live, bool tail, bool behind, bool called)
 {
     Ctx *cx = w->cx;
-    const int d = co_wrap(cx, call->u.call.target);
+    const int d = pcrec_defwrap_of(cx, call->u.call.target);
     if (d < 0) return;
     const PcrecDefWrap *wr = &cx->defwraps[d];
     if (w->cyclic[d] && wr->ncallouts > 0)
@@ -789,7 +786,7 @@ static bool co_reaches(const Ctx *cx, const Ast *a, int d, unsigned char *seen)
     if (!a) return false;
     switch (a->k) {
     case A_CALL: {
-        const int t = co_wrap(cx, a->u.call.target);
+        const int t = pcrec_defwrap_of(cx, a->u.call.target);
         if (t < 0) return false;
         if (t == d) return true;
         if (seen[t]) return false;
@@ -807,6 +804,10 @@ static bool co_reaches(const Ctx *cx, const Ast *a, int d, unsigned char *seen)
     case A_CALLOUT: case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX:
     case A_GSTART: case A_KRESET: case A_BREF: case A_VAR:
         return false;
+    case A_BOOL:
+        PCREC_FILTER_EACH(f, a)
+            if (co_reaches(cx, f->body, d, seen)) return true;
+        return co_reaches(cx, a->l, d, seen);
     }
     return false;
 }
@@ -849,7 +850,7 @@ static void co_walk(CoWalk *w, Ast *a, const Ast *rep, const Ast *live,
     }
     case A_CAP: {
         const int no = a->u.cap.no;
-        if (co_wrap(w->cx, no) >= 0) return;   /* visited through its calls */
+        if (pcrec_defwrap_of(w->cx, no) >= 0) return;   /* visited through its calls */
         const bool c = called ||
             (no >= 0 && (unsigned)no <= w->cx->ncap && w->called[no]);
         co_walk(w, a->l, rep, live, tail, behind, c);
@@ -871,6 +872,10 @@ static void co_walk(CoWalk *w, Ast *a, const Ast *rep, const Ast *live,
         return;
     case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
     case A_KRESET: case A_BREF: case A_VAR:
+        return;
+    case A_BOOL:         /* the filters decide after the left operand */
+        PCREC_FILTER_EACH(f, a) co_walk(w, f->body, rep, live, false, behind, called);
+        co_walk(w, a->l, rep, live, false, behind, called);
         return;
     }
 }

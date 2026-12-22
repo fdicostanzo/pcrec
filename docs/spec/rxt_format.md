@@ -227,7 +227,8 @@ this:
   `rx_info.name` (`docs/spec/match_api.md` §6).
 - <a id="s1-3-p11"></a>[1.3¶11] **`features` composes as a UNION** of the target's configs and the
   block's own line, unless the block wrote `features only`, in which case
-  the block's list stands alone. `flags`, `encoding`, `engine` and each
+  the block's list stands alone. The union is the two lists joined, so
+  `none` on either side is refused whenever both sides have a line. `flags`, `encoding`, `engine` and each
   `budget` field are more-specific-wins: the block's value beats the
   configs'. A config-only line (`tune`, `analysis`) composes across
   `from`/`with` by later-wins, and the `pcrec` lines of the composed configs
@@ -481,11 +482,23 @@ off.
   error, not a silent no-op.
 - <a id="s1-5-p5"></a>[1.5¶5] `features <list>` — enabled feature modules for the current block,
   block-scoped: a comma-separated list of module names exactly as
-  `--list-syntax`'s module column spells them, passed to pcrec as
-  `--features <list>`. The harness validates each distinct list once against
+  `--list-syntax`'s module column spells them, or `std1` or `all`
+  (`cli.md` §1.17), passed to pcrec as `--features <list>`. The harness validates each distinct list once against
   a trivially-valid pattern (`pcrec` refuses an unknown module name with
   exit 1, and a `perr` block would otherwise read the typo as its expected
   rejection).
+
+  **ON A BLOCK USED AS A DEFINITION** the line does not choose the modules
+  the definition is read under: the artifact's own list does, for every
+  definition in it. A line that disagrees with that list on a module only
+  its own name enables (`bool-ops`, `pattern_language.md` §7.13) is
+  REFUSED, naming the module, the definition and the definition's own line,
+  whichever of the two names the module, because with that module off its
+  operators are ordinary characters and the definition would match something
+  else in silence. The comparison is with the line alone, `features only`
+  included. A definition without a `features` line, or one that agrees on
+  such modules, composes normally; a module of any other kind that the
+  artifact's list leaves out refuses its construct by name.
 - <a id="s1-5-p6"></a>[1.5¶6] `perr` — asserts that the current pattern fails to compile. A `perr` block
   has no `m`/`n`/etc. lines; the pattern text is the entire test. **`pcrec`
   must exit exactly `1`** — `0` (accepted)
