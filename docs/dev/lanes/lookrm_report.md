@@ -63,3 +63,5 @@ One local run on 2b446957b, 16 rows, all DETECTED, 0 unreached.
 - Code complete and committed; the last code commit is 2b446957b, and only this report follows it.
 - Owed to the cloud, both at 2b446957b: `cloud/main/test/lookrm` (`make test`) and `cloud/main/mechrows/lookrm.rows.*` (the 16 rows above). Not waited for.
 - Scratch (sweep script, logs, three builds): /var/tmp/pcrec-pcrec/scratch/lookrm/.
+- Rulings read: R-1 (box free) and R-2 (last; `PROCS=4` on every suite make), both followed.
+- `scripts/lanecheck` ends rc=1. All nine issues come from the deliver file's `owed:` line, a sentence where the tool wants `none` or box-queue keys (cloud runs are not in that queue). The file is main's, so I left it as it is.
