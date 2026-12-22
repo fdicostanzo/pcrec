@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S4414 -- [CHECKERS] U3 step 1 NESTED-LOOP-GROWTH R1 (lane u3s1, 2026-12-08): `nfa_chk`'s node-keyed lookup
+# S4414 -- [CHECKERS] U3 step 1 NESTED-LOOP-GROWTH R1 (lane u3s1, 2026-12-08): `chk_entry`'s node-keyed lookup
 # skipped, so a counted repeat's copies of one lookaround each get their own checker-list entry again (one checker
 # build per COPY, the pre-R1 shape). Answer-free by construction (a copy's checker is the first copy's machine), so
 # the only witness is the count: tests/lookaround/run_product_emit.sh's CHKBUILDS leg (checker builds per NFA ==

@@ -92,3 +92,7 @@ OWED, three independent queue jobs, each on its own snapshot of 4ade18669 (code 
 4. **The role guard** in `build_dfa_body` goes when `clo_walk` reads roles; S4925 goes with it.
 5. **U7d's advice column.** A third route gives the span its own cells, chosen in `decline_arrival`. Three things do not fit a constant cell: the states message has different words
    before the advice as well, the attempt machine's advice differs from the table machines', and the NFA cap calls the exit with no machine.
+
+## Review fixes (main, 2026-12-22, r296)
+
+F1 and F5: two island cases added (13 texts), and the offset must be 0. F2: the budgeted accessor states its own condition and "any checker" is built on it. F8, F9: words. The two sorts run under LC_ALL=C (K35). The machine code of `build/pcrec` is identical to bb4b4b479; the check is green on 63f2633c1; both broken island cells turn it red; test-core and `make strict` rc 0.

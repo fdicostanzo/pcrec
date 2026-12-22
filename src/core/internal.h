@@ -3015,7 +3015,7 @@ typedef enum { PCREC_PRIME_FOLD, PCREC_PRIME_SYNC, PCREC_PRIME_WALK,
 
 /* [CHECKERS] U2b one entry of a build's CHECKER LIST (checkers.md §3.1):
  * the body its machine recognizes, its side and polarity (the ONE home of
- * both: an `N_CHK` carries only its index, r153 SIDE-POL-TWO-HOMES), and the
+ * both: an `N_CHK` carries its index and role, r153 SIDE-POL-TWO-HOMES), and the
  * checker machine, filled by the build site before the subset construction
  * reads it (`pcrec_build_min_dfa`), once per entry.
  * [CHECKERS] U7a its IDENTITY is the pair (`owner`, `operand`): the AST node
@@ -6608,22 +6608,22 @@ bool pcrec_look_is_product(Ctx *cx, const Ast *a);
  * none; the record `look_build_look` writes (`Ctx.product`). */
 static inline const Ast *pcrec_look_product_first(const Ctx *cx) { return cx->product.first; }
 static inline const Ast *pcrec_look_product_first_lb(const Ctx *cx) { return cx->product.first_lb; }
-/* [CHECKERS] U7a DOES THE ATTEMPT BEAR ANY CHECKER: a construct the DFA hosts
- * as checker components is recorded AND the attempt's latched engine choice
- * is the DFA. Lookarounds are the only such construct today. */
-static inline bool pcrec_checker_bearing(const Ctx *cx)
+/* [CHECKERS] U3 step 3 THE PRODUCT-BEARING BIT (checkers.md U3, the size
+ * policy's one meaning): the attempt bears a BUDGETED lookaround product, one
+ * with an older artifact to fall back to: a lookaround the DFA hosts is
+ * recorded AND the attempt's latched engine choice is the DFA. Sites A, B and
+ * C and `decline-product` read it. An exact span bears checkers and has no
+ * fallback, so it never answers yes here (span_row.md "Size and limits"). */
+static inline bool pcrec_look_product_bearing(const Ctx *cx)
 {
     return cx->product.first && cx->product.dfa;
 }
-/* [CHECKERS] U3 step 3 THE PRODUCT-BEARING BIT (checkers.md U3, the size
- * policy's one meaning): the attempt bears a BUDGETED lookaround product, one
- * with an older artifact to fall back to. Sites A, B and C and
- * `decline-product` read it. Equal to `pcrec_checker_bearing` today; an
- * exact span bears checkers and has no fallback, so it will answer no here
- * (span_row.md "Size and limits"). */
-static inline bool pcrec_look_product_bearing(const Ctx *cx)
+/* [CHECKERS] U7a DOES THE ATTEMPT BEAR ANY CHECKER: the WIDER question, built
+ * on the budgeted one so that a construct added here (the exact span) leaves
+ * the budget alone. Lookarounds are the only such construct today. */
+static inline bool pcrec_checker_bearing(const Ctx *cx)
 {
-    return pcrec_checker_bearing(cx);
+    return pcrec_look_product_bearing(cx);
 }
 /* The CHARACTERS reach of an A_LOOK, read through its row's column. */
 int pcrec_look_reach_chars(Ctx *cx, const Ast *look);
