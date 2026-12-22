@@ -7,6 +7,7 @@ checkers.md §1.3, §2.1, §3.1-3.4 and its U7 row; where they differ, this file
 **Where it stands** (2026-12-22). The census said STOP until [DFA-WIDE-STATES] reported: 8 of its 13 programs with many filters do not fit the limits. The
 study has reported and the owner ruled that `&` keeps the general limits, with none of its own (D219). The owner gave the build go for U7a to U7e on 2026-12-22 (D222). U7a starts once the wide-alternation fix (lane subsetwide) has landed.
 U7b is built (lane bool7b, 2026-12-22); where its code corrected a sentence below, the place is marked [U7b], and the list is in the lane report.
+U7c is built (lane bool7c, 2026-12-22): the machines run, tests build them in process, and row 14 still stops every compile. Marks: [U7c].
 
 `A_BOOL`, `CHK_SPAN` and the module name `bool-ops` are placeholders. Words used here: the **left operand** consumes the text; a **filter** is
 anything to its right, which only judges; the **stretch** is the text the left operand matched; the **checker** is a filter's DFA; the **package**
@@ -162,10 +163,15 @@ different members stay distinct, in priority order. That is what lets a rejected
   Leaving the member alone gives the same answers. On r266's C prototype, re-run here, `(?:[ab]+ & ~/.*ab/)\z` is 15 states built and
   4 minimized with the row, 10 and 8 without (match-here 7 against 5 built). It runs only where something else (`\z`, `$`, a lookahead) has asked for
   that view [G5]. The row is kept: one walk, a smaller emitted table there.
-- The ACCEPT assertion is part of U7c. Without it, a TEST that keeps its member is invisible unless text follows the span [F17].
+- The ACCEPT assertion is part of U7c. Without it, the model does not see a TEST that keeps its member unless text follows the span [F17]. The C does [U7c]: its
+  closure takes an accept with a member pending for a tentative one, which nothing resolves, so even `a&a` finds no match.
 
 **What is not needed.** Every span member is gone before ACCEPT, so a machine with only span checkers has no tentative accept, no accept
-distance, no priming row and no reverse phase switch. After minimization it is an ordinary DFA. I expect no `abi` event; U7c's gate checks.
+distance, no priming row and no reverse phase switch. After minimization it is an ordinary DFA. No `abi` event: U7c moved no emitted byte.
+
+**Cost of the payload edits** [U7c]. A START or a TEST rebuilds its thread's payload in one walk, linear in the members pending plus the node's filters. One node with k filters is
+linear in k (measured to 240). Loops nested d deep, each with an `&`, keep up to d members pending on up to d threads in each of up to d states: cubic in d. The nesting limit of 250
+binds first; there the five builds of one `span_check` program take 0.8 s together.
 
 **Which code asks the wrong question** [F3, F4]:
 
@@ -188,7 +194,8 @@ landmark. There is no whole-match build; WHOLE is tested as `(?:P)\z`.
 | attempt (a `^` or `\G` outside the span) | the same pair, forward only; its state limit is 10,000 |
 | end-marked and landmark builds | lower to the left operand alone, record `erased`, and decline, as they do for a lookaround; `(A & B)$` takes the unmarked route |
 
-The model runs the first row's four and WHOLE. It has no attempt machine; U7c's families cover that.
+The model runs the first row's four and WHOLE. It has no attempt machine; U7c's families cover that. `span_check` builds search, reverse, match-here and attempt; the retry
+machine is the same lowering and has no family of its own [U7c].
 
 ### Anchors
 
@@ -455,6 +462,8 @@ the resolver.
   **definition** arm judges, in Python: ends by position, filters by `re.fullmatch`. `span_check` reads both arms' answers from a file the model writes.
 - U7c runs the machines against these answers; U7d runs the emitted C against the same ones.
 - WHOLE is asked as `(?:P)\z`.
+- As built [U7c]: 11 families, 26,781 programs, 1,064,926 cases in the full run, 0 wrong; the counts of the model's six families equal the model's. The end-of-subject row has a pin of its
+  own, `(?:[ab]+&~.*ab)\z`, 15/4 (10/8 without the row), since no answer shows it.
 
 **Named cells carried from checkers.md's U7 row**: the `^` lines of the semantics table; `/(?<=ab)c${/^x/ & /x/}/` SEARCHED `abcx` = (2,4), written `(?<=ab)c(?:^x&x)`; `^x|(?:^a&.)b$` on `cab` = (1,3) [G2]. The resolver runs before engine
 selection, so the `attempt-look` helper meets no inner `^`; its arm skips the node and the cell pins that.

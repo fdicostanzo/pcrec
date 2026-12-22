@@ -243,10 +243,12 @@ static const char *compile(const char *pat, PcrecComposeFn derive)
     return err.msg;
 }
 
+enum { LINE_CAP = 8192 };   /* the longest answers line, so the longest pattern */
+
 /* Fills `whole` and `ans` for `pat` from the machines; false where a build stopped, `why` saying how. */
 static bool run_machines(const char *pat)
 {
-    char wp[2048];
+    static char wp[LINE_CAP + 8];
     const char *msg = compile(pat, hook_search);
     machines_free();
     if (strcmp(msg, DONE)) { WRONG("%s", msg); return false; }
@@ -274,7 +276,7 @@ static int unescape(uint8_t *s, const char *t)
 static int answers(const char *path)
 {
     long programs = 0, refused = 0, cases = 0, matches = 0, wrong = 0, attempt = 0, span_only = 0;
-    static char line[8192], pat[8192];
+    static char line[LINE_CAP], pat[LINE_CAP];
     FILE *f = fopen(path, "r");
     if (!f) { perror(path); return 2; }
     int at = -1;                             /* the next subject of the program in hand; -1 none */

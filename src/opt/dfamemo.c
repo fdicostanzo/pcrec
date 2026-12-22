@@ -330,7 +330,8 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
     lo.look = NFA_LOOK_ERASE;
     /* [CHECKERS] U2e ADMISSION-COPY: the admission was decided ONCE, by the
      * row recorded on the node (a node reaches an `N_CHK` only through a row
-     * whose DFA host is the checker); assert it, never re-decide it */
+     * whose DFA host is the checker); assert it, never re-decide it. A span's
+     * filter ([CHECKERS] U7c) has no such row: its tree check admitted it */
     if ((ChkSide)c->side != CHK_SPAN && !pcrec_look_is_product(cx, c->owner))
         pcrec_ctx_fail(cx, 0, "internal error: a checker built for a "
                        "lookaround whose lowering row does not host it "
