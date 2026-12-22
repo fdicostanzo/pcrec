@@ -2379,6 +2379,22 @@ struct Cost {
 
 static Cost vm_cost(Vm *v, const Ast *a, bool under_atomic);
 
+/* Where every number of a `Cost` stops. Counts multiply down a nest and pass
+ * 2^63 at four levels of `{65535}` (r294 F1: a wrapped product declared a
+ * capacity of ONE frame), so each is held here at every node: far past any
+ * capacity an artifact can declare (an `int`), and so far under 2^63 that one
+ * node's own arithmetic, two products by a repeat count (at most 65535) and a
+ * few small terms, cannot overflow. */
+#define VM_COST_MOST (1LL << 40)
+
+static void cost_clamp(Cost *c)
+{
+    if (c->frames > VM_COST_MOST) c->frames = VM_COST_MOST;
+    if (c->trail  > VM_COST_MOST) c->trail  = VM_COST_MOST;
+    if (c->pf     > VM_COST_MOST) c->pf     = VM_COST_MOST;
+    if (c->pt     > VM_COST_MOST) c->pt     = VM_COST_MOST;
+}
+
 /* Adds `r` into `*acc`, field by field -- the SUM a concatenation's cost
  * takes, since every element's frames/trail/steps are simultaneously live
  * or sequentially charged. `unbounded`/`growable` OR, since either
@@ -2391,6 +2407,7 @@ static void cost_add(Cost *acc, Cost r)
     acc->trail  += r.trail;
     acc->pf     += r.pf;
     acc->pt     += r.pt;
+    cost_clamp(acc);
     acc->unbounded = acc->unbounded || r.unbounded;
     acc->growable  = acc->growable  || r.growable;
 }
@@ -3064,7 +3081,7 @@ static PCREC_OWN_FRAME Cost vm_cost_call(Vm *v, const Ast *a)
  * kinds (classes, anchors, word boundaries, `\G`, backreference) stay ONE
  * shared zero-cost group rather than one function apiece — a function
  * returning zero for six kinds is ceremony. */
-static Cost vm_cost(Vm *v, const Ast *a, bool under_atomic)
+static Cost vm_cost_node(Vm *v, const Ast *a, bool under_atomic)
 {
     switch (a->k) {
     /* [M6.2 wave B] one emitted test, no frame, no slot, no trail entry --
@@ -3113,6 +3130,15 @@ static Cost vm_cost(Vm *v, const Ast *a, bool under_atomic)
     case A_CALL:   return vm_cost_call(v, a);
     }
     Cost c = { 0, 0, 0, 0, false, false };
+    return c;
+}
+
+/* The cost of emitting `a`, each number held at `VM_COST_MOST`: the one entry
+ * every arm above recurses through, so no arm multiplies an unclamped number. */
+static Cost vm_cost(Vm *v, const Ast *a, bool under_atomic)
+{
+    Cost c = vm_cost_node(v, a, under_atomic);
+    cost_clamp(&c);
     return c;
 }
 
