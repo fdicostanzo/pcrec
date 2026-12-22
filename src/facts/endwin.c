@@ -311,7 +311,10 @@ static void em_tails(const Ast *a, EmWalk *w)
             a = a->l;
             continue;
         case A_REP:
-            if (a->u.rep.rmax != 1) return;   /* the body re-enters at the mark */
+            /* The body re-enters at the mark. A tail admitted inside a repeat
+             * also breaks the numbering of loop heads that the DFA closure
+             * asserts (`lctx_top`, src/ir/dfa.c). */
+            if (a->u.rep.rmax != 1) return;
             a = a->l;
             continue;
         case A_EOL:

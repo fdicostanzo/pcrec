@@ -8,11 +8,12 @@
 SAB_ID="S3815-idtab-lctx-parent-cell"
 SAB_FILE="src/ir/dfa.c"
 SAB_SUITES="harness"
-SAB_DESC='the open-loop context table (an IdTab of (parent, loop) tuples) answers a context'\''s parent with its loop cell: a redirect pops to an unrelated context and the closure refuses on its stack-top invariant'
+SAB_DESC='the open-loop context table (an IdTab of (parent, loop) tuples) answers a context'\''s parent with its loop cell: a redirect pops to an unrelated context and the closure refuses on its loop-nesting invariant'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3815."
 SAB_REACH='"$PCREC" -p rx --features all -o "$REACH_TMP/o.c" --pattern "(?:(?:a*)*)*b" && echo REACH-NESTED-REDIRECT'
 SAB_REACH_EXPECT='REACH-NESTED-REDIRECT'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return idtab_at(t, ctx)[LCTX_PARENT];'
-SAB_AFTER='    return idtab_at(t, ctx)[LCTX_LOOP];   /* SABOTAGE S3815 */'
+SAB_BEFORE='    return lctx_cell(t, ctx, LCTX_PARENT);'
+SAB_AFTER='    return lctx_cell(t, ctx, LCTX_LOOP);   /* SABOTAGE S3815 */'
+# [K204] (2026-12-22): the diagnostic is now `clo_walk`'s "arrived at a loop outside the body of the loop on top"; the stack-top invariant quoted above is gone. Drilled by hand on lane loopctx2: still refused.
