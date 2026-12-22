@@ -1,0 +1,8 @@
+core plant=- programs=6728 mixed-refused=0 cases=289304 matching=189729 machine-wrong=0 libpcre2-differs=0
+ctx plant=- programs=1920 mixed-refused=0 cases=82560 matching=52163 machine-wrong=0 libpcre2-differs=0
+anch plant=- programs=5120 mixed-refused=1176 cases=169592 matching=72698 machine-wrong=0 libpcre2-differs=0
+loop plant=- programs=3888 mixed-refused=0 cases=167184 matching=152030 machine-wrong=0 libpcre2-differs=0
+nest plant=- programs=2000 mixed-refused=0 cases=86000 matching=58368 machine-wrong=0 libpcre2-differs=0
+nl plant=- programs=1280 mixed-refused=200 cases=130680 matching=43223 machine-wrong=0 libpcre2-differs=0
+call plant=- programs=4050 mixed-refused=960 cases=132870 matching=66811 machine-wrong=0 libpcre2-differs=0
+split plant=- programs=1428 mixed-refused=0 cases=61404 matching=45390 machine-wrong=0 libpcre2-differs=0

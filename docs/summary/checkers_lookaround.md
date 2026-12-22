@@ -1,5 +1,5 @@
 # Checkers and lookaround on the DFA
-verified: 5e2be745d6d1f05436baaae2b6ae0003ed411111 2026-12-21
+verified: 691b1eb5bd82d09a296c203a1586929664fac9e4 2026-12-21
 
 **State.** [CHECKERS] (the checker mechanism shared with the predicate language) has landed U1-U3 step 4 (U4 onward unbuilt, next toward U7 AHEAD of further optimization: D212 add. 1; step 5, the pinned re-measure, still to do). U3 step 4, the lookaround DEFAULT FLIP, landed 2026-12-14
 (merge 0ee804f35): a capture-free lookaround whose body is also assertion-free, cut-free and reference-free with
@@ -7,6 +7,8 @@ every repeat bounded (docs/spec/tuning.md §2.32 row 2) now gets a DFA-hosted pr
 of the VM program. Atomic, nested, context-node and unbounded-lookahead bodies are not moved (checkers.md "In one page"; U6 or the VM). Design of record:
 docs/design/checkers/checkers.md ("U3: the default flip"); architecture docs/design/checkers/checkers_arch.md.
 Family umbrella [COND-FAMILY]; first client [ENG-LOOK]'s form.
+U7 (`A & B`, `A & ~B`): design docs/design/checkers/span_row.md rev 3; writer: `&`/`~` package (D214, off);
+limits D213; no VM. Census STOP (8 of 13 large over); awaits [DFA-WIDE-STATES].
 
 **Mechanism** (checkers.md "In one page"): a checker reads text already consumed (a global component of the DFA
 state, primed from the bytes before the scan: lookbehind forward) or text about to be consumed (a per-thread

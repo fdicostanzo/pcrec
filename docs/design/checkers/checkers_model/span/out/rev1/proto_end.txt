@@ -1,0 +1,34 @@
+# SPAN_END=unset (r266 fit critic's C prototype; re-run by u7rev)
+(\d+)(?C1)                         fwd 4->2 (endvar 0) rev 3->2 here 3 retry 3  cases=21324 pos=8093 bad=0 facts=clean
+([a-z]+)(?C1)(?C2)                 fwd 4->4 (endvar 0) rev 6->5 here 4 retry 4  cases=23211 pos=6555 bad=0 facts=clean
+(a+)(?C1)                          fwd 4->4 (endvar 0) rev 3->3 here 3 retry 3  cases=5379 pos=1274 bad=0 facts=clean
+(a+?)(?C1)                         fwd 3->3 (endvar 0) rev 3->3 here 3 retry 3  cases=5379 pos=1274 bad=0 facts=clean
+(a|b)(?C1)                         fwd 2->2 (endvar 0) rev 2->2 here 2 retry 2  cases=2307 pos=1926 bad=0 facts=clean
+x([ab]+)(?C1)y                     fwd 6->5 (endvar 0) rev 6->6 here 5 retry 5  cases=23211 pos=557 bad=0 facts=clean
+([ab]+)(?C1)$                      fwd 10->8 (endvar 0) rev 5->5 here 5 retry 5  cases=21324 pos=9390 bad=0 facts=clean
+([ab]+)(?C1)\z                     fwd 10->8 (endvar 4) rev 5->5 here 5 retry 5  cases=21324 pos=7272 bad=0 facts=clean
+(?m)([ab]+)(?C1)$                  fwd 10->8 (endvar 4) rev 5->5 here 5 retry 5  cases=21324 pos=12398 bad=0 facts=clean
+^([ab]+)(?C1)                      fwd 0->3 (endvar 0) rev 0->0 here 3 retry 3 ATTEMPT cases=21324 pos=2184 bad=0 facts=clean
+(?:([ab]+)(?C1)c)+                 fwd 8->6 (endvar 0) rev 9->5 here 4 retry 4  cases=21324 pos=6358 bad=0 facts=clean
+(?:([ab]*)(?C1))+                  fwd 5->3 (endvar 0) rev 5->3 here 3 retry 3  cases=21324 pos=9187 bad=0 facts=clean
+\b([ab]+)(?C1)\b                   fwd 4->4 (endvar 0) rev 4->4 here 4 retry 4  cases=21324 pos=587 bad=0 facts=clean
+(a+)(?C1)(?C2)                     fwd 12->12 (endvar 0) rev 7->7 here 7 retry 7  cases=12291 pos=58 bad=0 facts=clean
+([ab]+)(?C1)                       fwd 769->768 (endvar 0) rev 10->10 here 512 retry 512  cases=61443 pos=4608 bad=0 facts=clean
+TOTAL programs=15 cases=303813 positive=71721 bad=0
+# SPAN_END=1 (r266 fit critic's C prototype; re-run by u7rev)
+(\d+)(?C1)                         fwd 4->2 (endvar 0) rev 3->2 here 3 retry 3  cases=21324 pos=8093 bad=0 facts=clean
+([a-z]+)(?C1)(?C2)                 fwd 4->4 (endvar 0) rev 6->5 here 4 retry 4  cases=23211 pos=6555 bad=0 facts=clean
+(a+)(?C1)                          fwd 4->4 (endvar 0) rev 3->3 here 3 retry 3  cases=5379 pos=1274 bad=0 facts=clean
+(a+?)(?C1)                         fwd 3->3 (endvar 0) rev 3->3 here 3 retry 3  cases=5379 pos=1274 bad=0 facts=clean
+(a|b)(?C1)                         fwd 2->2 (endvar 0) rev 2->2 here 2 retry 2  cases=2307 pos=1926 bad=0 facts=clean
+x([ab]+)(?C1)y                     fwd 6->5 (endvar 0) rev 6->6 here 5 retry 5  cases=23211 pos=557 bad=0 facts=clean
+([ab]+)(?C1)$                      fwd 10->8 (endvar 0) rev 5->5 here 5 retry 5  cases=21324 pos=9390 bad=0 facts=clean
+([ab]+)(?C1)\z                     fwd 15->4 (endvar 2) rev 5->5 here 7 retry 7  cases=21324 pos=7272 bad=0 facts=clean
+(?m)([ab]+)(?C1)$                  fwd 15->4 (endvar 2) rev 5->5 here 7 retry 7  cases=21324 pos=12398 bad=0 facts=clean
+^([ab]+)(?C1)                      fwd 0->3 (endvar 0) rev 0->0 here 3 retry 3 ATTEMPT cases=21324 pos=2184 bad=0 facts=clean
+(?:([ab]+)(?C1)c)+                 fwd 8->6 (endvar 0) rev 9->5 here 4 retry 4  cases=21324 pos=6358 bad=0 facts=clean
+(?:([ab]*)(?C1))+                  fwd 5->3 (endvar 0) rev 5->3 here 3 retry 3  cases=21324 pos=9187 bad=0 facts=clean
+\b([ab]+)(?C1)\b                   fwd 4->4 (endvar 0) rev 4->4 here 4 retry 4  cases=21324 pos=587 bad=0 facts=clean
+(a+)(?C1)(?C2)                     fwd 12->12 (endvar 0) rev 7->7 here 7 retry 7  cases=12291 pos=58 bad=0 facts=clean
+([ab]+)(?C1)                       fwd 769->768 (endvar 0) rev 10->10 here 512 retry 512  cases=61443 pos=4608 bad=0 facts=clean
+TOTAL programs=15 cases=303813 positive=71721 bad=0

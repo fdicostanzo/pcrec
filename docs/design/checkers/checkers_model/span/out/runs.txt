@@ -1,0 +1,31 @@
+ctx plant=- programs=1920 mixed-refused=0 cases=82560 machine-wrong=0 libpcre2-differs=0
+core plant=- programs=6728 mixed-refused=0 cases=289304 machine-wrong=0 libpcre2-differs=0
+anch plant=- programs=5120 mixed-refused=1176 cases=169592 machine-wrong=0 libpcre2-differs=0
+ctx plant=dead-in programs=1920 mixed-refused=0 cases=82560 machine-wrong=30503 libpcre2-differs=not run
+  first machine: c|${(?:[ab])+ & (?:a)*} on 'b': definition (False, None, []), got (True, (0, 1), [(0, 1)])
+ctx plant=revnotest programs=1920 mixed-refused=0 cases=82560 machine-wrong=5318 libpcre2-differs=not run
+  first machine: ${a|ab & ~a|ab}|b on 'ab': definition (False, (1, 2), [(1, 2)]), got (False, (0, 2), [(0, 2)])
+counts are built/minimized
+/\d+/ & ~/7\d*/                                      operands 2          host 2/2      search 4/2        reverse 3/2
+/\d+/ & /[1-9]\d{0,2}/ (1..999)                      operands 4          host 2/2      search 4/4        reverse 6/6
+/\d+/ & /1?\d?\d|2[01]\d|22[01]/ (0..221)            operands 6          host 2/2      search 6/6        reverse 6/6
+/[a-z]+/ & /b.*/ & ~/.*ab/                           operands 2,3        host 2/2      search 4/4        reverse 6/4
+/(?:[a-z]+,)+/ & /a[a-z,]*/                          operands 2          host 4/4      search 4/4        reverse 7/4
+(?:${/[a-z]+/ & ~/ab/},)+                            operands 3          host -        search 10/6       reverse 9/5
+
+/[ab]+/ & /[ab]*a[ab]{2}/                            operands 8          host 2/2      search 13/8       reverse 4/4
+/[ab]+/ & /[ab]*a[ab]{4}/                            operands 32         host 2/2      search 49/32      reverse 6/6
+/[ab]+/ & /[ab]*a[ab]{6}/                            operands 128        host 2/2      search 193/128    reverse 8/8
+/[ab]+/ & /[ab]*a[ab]{8}/                            operands 512        host 2/2      search 769/512    reverse 10/10
+/[ab]{2,}/ & ~/a{2}/                                 operands 3          host 3/3      search 5/4        reverse 5/4
+/[ab]{4,}/ & ~/a{4}/                                 operands 5          host 5/5      search 12/8       reverse 9/8
+/[ab]{6,}/ & ~/a{6}/                                 operands 7          host 7/7      search 23/12      reverse 13/12
+/[ab]{8,}/ & ~/a{8}/                                 operands 9          host 9/9      search 38/16      reverse 17/16
+/.*/ & /a.{2}/                                       operands 4          host 1/1      search 5/4        reverse 4/4
+/.*/ & /a.{4}/                                       operands 6          host 1/1      search 17/6       reverse 6/6
+/.*/ & /a.{8}/                                       operands 10         host 1/1      search 257/10     reverse 10/10
+/.*/ & /a.{16}/                                      operands 18         host 1/1      search past 4000  reverse 18/18
+/a+/ & /(?:a{2})*/                                   operands 2          host 2/2      search 4/4        reverse 3/3
+/a+/ & /(?:a{2})*/ & /(?:a{3})*/                     operands 2,3        host 2/2      search 12/12      reverse 7/7
+/a+/ & /(?:a{2})*/ & /(?:a{3})*/ & /(?:a{5})*/       operands 2,3,5      host 2/2      search 60/60      reverse 31/31
+/a+/ & /(?:a{2})*/ & /(?:a{3})*/ & /(?:a{5})*/ & /(?:a{7})*/ operands 2,3,5,7    host 2/2      search 420/420    reverse 211/211

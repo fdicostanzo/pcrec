@@ -1,0 +1,18 @@
+number: 1..999, not 7.., even                              classes 5   search 30/8          reverse 8/6         match-here 12/6        built cells 280     emitted cells 100     ok
+word: starts a, not ending ing, not containing foo         classes 8   search 11/7          reverse 15/7        match-here 11/7        built cells 368     emitted cells 168     ok
+same, UTF-8, host [^ ]+                                    classes 19  search 43/14         reverse 40/12       match-here 43/14       built cells 2869    emitted cells 760     ok
+password: length 8..20, digit, upper                       classes 4   search 566/418       reverse 80/76       match-here 80/76       built cells 2784    emitted cells 2280    ok
+the same and a lower                                       classes 5   search 9064/7389     reverse 156/144     match-here 156/144     built cells 46370   emitted cells 38385   ok, over 16384
+line: error, timeout, not debug                            classes 12  search 192/36        reverse 65/40       match-here 65/40       built cells 3564    emitted cells 1392    ok
+the same, UTF-8                                            classes 23  search 448/57        reverse 110/60      match-here 209/68      built cells 15410   emitted cells 4255    ok
+the same (byte), starts 2026, ends ms                      classes 16  search 875/52        reverse 98/46       match-here 84/46       built cells 16464   emitted cells 2304    ok, over 16384
+line: length <= 20, error, not debug                       classes 9   search 1425/195      reverse 320/184     match-here 320/184     built cells 16299   emitted cells 5067    ok
+line: length <= 40, error, not debug                       classes 9   search 8375/475      reverse 720/464     match-here 720/464     built cells 82809   emitted cells 12627   ok, over 16384
+line: length <= 80, error, not debug                       classes 9   search past 32000    reverse 1520/1024   match-here 1520/1024   built cells -       emitted cells -       REFUSED: search
+.* & a.{13}                                                classes 3   search 8193/15       reverse 15/15       match-here 15/15       built cells 24714   emitted cells 135     ok, over 16384
+.* & a.{14}                                                classes 3   search 16385/16      reverse 16/16       match-here 16/16       built cells 49299   emitted cells 144     ok, over 16384
+.* & a.{15}                                                classes 3   search past 32000    reverse 17/17       match-here 17/17       built cells -       emitted cells -       REFUSED: search
+JSONL line, 1 rows                                         classes 26  search 204/168       reverse 70/70       match-here 62/62       built cells 10556   emitted cells 7800    ok
+JSONL line, 2 rows                                         classes 28  search 435/399       reverse 169/169     match-here 149/149     built cells 24080   emitted cells 20076   ok, over 16384
+JSONL line, 3 rows                                         classes 31  search 927/891       reverse 412/412     match-here 349/349     built cells 53382   emitted cells 51212   ok, over 16384
+JSONL line, 4 rows                                         classes 34  search 1943/1907     reverse 924/924     match-here 785/785     built cells 114580  emitted cells 122944  ok, over 16384

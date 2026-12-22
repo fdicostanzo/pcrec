@@ -1,0 +1,6 @@
+refused  1          1
+refused  10         1
+refused  2          11
+refused  9          2
+works    -          23
+38 programs; 18 working ones run against the printed answer, 0 wrong

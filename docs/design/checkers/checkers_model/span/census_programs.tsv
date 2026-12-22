@@ -1,0 +1,44 @@
+# census_programs.tsv: the reach half of span_row.md's census. Every `&`/`~` program of core.md and library.md with no label, capture, group
+# question or count, at commit fa1bd61f6 (line numbers are that commit's). Unit: one distinct (program, definitions, file options). Lane u7rev2, 2026-12-21;
+# from r266/extract.py + trial.py and prose_core.txt; three lines added by hand by lane u7rev3 (r272 H10). Left out: 565, 2196, 2257, 2571, 2974, 3449, being
+# core.md's own compile errors (r270 G11, r272 H10), and 1841, which tests a constant. `row` = the
+# refusal row of span_row.md that decides. `pattern` = the hand translation into the package's syntax (structure and flags kept; span_row.md). Check: `cells.py programs census_programs.tsv`.
+#source	program	definitions and options	verdict	row	pattern	flags	subject	printed SEARCHED
+core.md 233	/\d+/ & /^\d$/	-	works	-	\d+&^\d$	-	a12 1	1@1
+core.md 2050	/\d/ .. (/\d/ & ($0: /\d/))	-	works	-	\d(?:\d&\d)	-	x12	12@1
+core.md 2052	/a/ .. A(($0: /x/), /\w/)	A(c, B) := B & c	works	-	a(?:\w&x)	-	ay ax	ax@3
+core.md 2069	(($0: ~contains("7")) .. /\d/ .. ";")+	-	refused	1	-	-	-	-
+core.md 2154	/\d+/ & ~/7\d*/	-	works	-	\d+&~7\d*	-	a7 12	12@3
+core.md 2173	/\d+/ & neither	neither := ~/7\d*/ & ~/8\d*/; a filter that is itself a chain is flattened	works	-	\d+&~7\d*&~8\d*	-	7 8 12	12@4
+core.md 2339	/\d+/ & <20	-	works	-	\d+&1?\d	-	x25	2@1
+core.md 2567	/(?i)${/[abAB]{2}/ & ~/ab/}/	-	refused	2	-	-	-	-
+core.md 2568	/(?i)${/[abAB]{2}/ & ~/(?i)ab/}/	-	refused	2	-	-	-	-
+core.md 2570	/(?i)${A & A}/	A := /(?-i)ab/	refused	2	-	-	-	-
+core.md 2808	/(?i)id-${/[a-z]+/ & /b.*/}/	-	refused	2	-	-	-	-
+core.md 2809	/(?i)${C}/	C := /[a-z]x/ & /[A-Z]x/	refused	2	-	-	-	-
+core.md 2810	/id-${C}/	program file sets case-insensitive; C := /[a-z]+/ & /b.*/ in a library that sets nothing	works	-	[iI][dD]-(?:[a-z]+&b.*)	-	x id-BLAH id-blah	id-blah@10
+core.md 2811	/id-${/[a-z]+/ & /b.*/}/	file sets case-insensitive: the default of every piece, not a flag around the `&`	works	-	id-(?:[a-z]+&b.*)	i	x id-BLAH id-blah	id-BLAH@2
+core.md 2812	/id-${C}/	file sets case-insensitive; C := /[a-z]+/ & /b.*/ bound below it	works	-	id-(?:[a-z]+&b.*)	i	x id-BLAH id-blah	id-BLAH@2
+core.md 2813	/(?i)${/ab/ & /(?-i)a./}/	-	refused	2	-	-	-	-
+core.md 2814	/(?i)${/(?-i)a./ & /ab/}/	-	refused	2	-	-	-	-
+core.md 2965	/\d/ & ($0: 5)	-	works	-	\d&5	-	x5	5@1
+core.md 2967	/.${A & ($0: 5)}/	A := /\d/	works	-	.(?:\d&5)	-	a7 b5	b5@3
+core.md 2975	/\d+/ & /${/[1-5]+/}/	-	works	-	\d+&[1-5]+	-	x9 34	34@3
+core.md 2983	/999${/\d+/ & <100}999/	-	works	-	999(?:\d+&[1-9]?\d)999	-	x99945999	99945999@1
+library.md 427	any_case(/[abAB]{2}/ & ~/ab/)	a call that widens the result by case	refused	2	-	-	-	-
+library.md 428	any_case(/[a-z]x/ & /[A-Z]x/)	a call that widens the result by case	refused	2	-	-	-	-
+library.md 687	/\d\d/ & range(1, 12)	-	works	-	\d\d&(?:[1-9]|1[0-2])	-	x05 11	11@4
+library.md 688	/\d+/ & range(2, 10, 2)	-	works	-	\d+&(?:[2468]|10)	-	x13 6	6@4
+core.md 2031	/\d${/\d/ & ($0: /\d/)}/	in prose	works	-	\d(?:\d&\d)	-	x12	12@1
+core.md 2123	(/\w\w/ :: /c?/) & "bb"	in a table; `::` is a cut	refused	9	-	-	-	-
+core.md 2124	"bb" & (/\w\w/ :: /c?/)	in a table; `::` is a cut	refused	9	-	-	-	-
+core.md 2125	/\w\w/ .. /c?/ & "bb"	in a table	works	-	\w\wc?&bb	-	abbc	bb@1
+core.md 2151	/[abAB]{2}/ & ~/ab/	in prose; no answer printed	works	-	[abAB]{2}&~ab	-	-	-
+core.md 2554	/[a-z]+/ & /b.*/	in prose; no answer printed	works	-	[a-z]+&b.*	-	-	-
+core.md 2556	/[a-z]x/ & /[A-Z]x/	in prose: "nothing"; SEARCHED is inferred, only WHOLE answers are printed	works	-	[a-z]x&[A-Z]x	-	ax AX	FAILS
+core.md 2560	/(?i)${/x(?!ab)../ & /x.*/}/	in prose; also a lookaround	refused	2	-	-	-	-
+core.md 2565	/<${/([a-z]+)\1/ & /[a-z]+/}>/	in prose; the document leaves its answer open	refused	10	-	-	-	-
+core.md 2802	/[a-z]+/ & ~/[A-Z]+/	in prose, under `(?i)`: "holds on `BLAH`"	refused	2	-	-	-	-
+library.md 684	/\d\d/ & text.padded(range(1, 12))	in prose; no answer printed	works	-	\d\d&(?:0[1-9]|1[0-2])	-	-	-
+library.md 684	/\d{1,2}/ & range(1, 12)	in prose; no answer printed	works	-	\d{1,2}&(?:[1-9]|1[0-2])	-	-	-
+core.md 2852	/\d/ & ($0: rx.digit)	in prose; no answer printed	works	-	\d&\d	-	-	-
