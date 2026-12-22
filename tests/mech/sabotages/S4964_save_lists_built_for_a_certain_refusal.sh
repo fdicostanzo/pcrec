@@ -11,5 +11,5 @@ SAB_DESC='the save lists are built though the slot counts already prove the VM-n
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4964."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                                         node_floor > PCREC_MAX_VM_NODES);'
+SAB_BEFORE='                                         node_floor > PCREC_MAX_VM_NODES || v->repl_over);'
 SAB_AFTER='                                         false);   /* SABOTAGE S4964 */'

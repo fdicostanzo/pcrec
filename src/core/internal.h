@@ -4524,6 +4524,12 @@ typedef struct {
      * work. Bit 4 (0x10) — kept in step with emit_vm.c's `vm_rung_bit[]` by
      * the same contract `<PREFIX>_VM_RUNGS`'s own block states. */
     unsigned vm_rungs;
+    /* K207 what a size refusal of this VM attempt asks of the count pass, set
+     * by `vm_plan` before its first refusal. `vm_unroll_helps`: some repeat
+     * would be written in fewer copies at `K` = 1, the fewest any factor gives.
+     * `vm_nodes_fit`: no limit but the two byte limits is known to be crossed,
+     * so raising those would let this attempt ship. */
+    bool vm_unroll_helps, vm_nodes_fit;
     /* [ART-SIZE] THE ARTIFACT'S DECLARED CAPACITY, published for the size
      * term's ladder the same way and for a sharper reason than the two above.
      * These are the exact values `rx_info`'s `.frame_capacity` and
@@ -4807,6 +4813,26 @@ typedef struct PendingRef {
 } PendingRef;
 
 typedef struct PcrecFrame PcrecFrame;
+
+/* K207 WHICH LIMIT refused an attempt for its size, and by how much: the facts
+ * of the one diagnostic, kept so that `compile_driver` can write it again at
+ * the end of the compile with the advice that is then known to help. EVERY
+ * refusal a smaller unroll factor could avoid records one. */
+typedef enum {
+    SIZE_REF_NONE = 0,
+    SIZE_REF_CODE,       /* PCREC_MAX_VM_EMIT_CODE_BYTES */
+    SIZE_REF_SOURCE,     /* PCREC_MAX_EMIT_BYTES */
+    SIZE_REF_NODES,      /* PCREC_MAX_VM_NODES */
+    SIZE_REF_PRODUCT,    /* PCREC_MAX_VM_REPLICATION_PRODUCT */
+    SIZE_REF_COPIES,     /* PCREC_MAX_VM_REPEAT_COPIES */
+    SIZE_REF_SLOTS       /* the save slots of inlined calls, `VM_SLOTS_MOST` */
+} SizeRefKind;
+typedef struct {
+    SizeRefKind        kind;
+    bool               stopped;      /* `n` is a lower bound */
+    bool               code, source; /* the byte limits to raise, for the first two kinds */
+    unsigned long long n, cap;
+} SizeRefusal;
 
 struct Ctx {
     Arena                arena;
@@ -5119,6 +5145,7 @@ struct Ctx {
     unsigned long long   size_stop_code, size_stop_total;
     bool                 size_stopped, size_stopped_nodes, size_rung_past_nodes;
     bool                 size_ask_nodes;
+    SizeRefusal          size_ref;          /* K207: what the final diagnostic says */
 #ifdef PCREC_SIZE_FLOOR_CHECK   /* a test build's record (compile_driver) */
     bool                 size_floor_asked, size_floor_handoff;
     unsigned long long   size_floor_max, size_floor_total_max;
@@ -5616,6 +5643,13 @@ bool pcrec_size_past_stop(const Ctx *cx, unsigned long long code);
  * `PCREC_MAX_VM_NODES`: a SIZE refusal, so the unroll ladder and the size rows
  * answer it (docs/spec/limits.md §8.4). */
 void pcrec_size_stop_nodes(Ctx *cx, long long nodes) __attribute__((noreturn));
+
+/* Refuses this attempt because its plan already counts `n` of what `kind`
+ * names (`SIZE_REF_PRODUCT`, `_COPIES`, `_SLOTS`), past that kind's limit. A
+ * smaller unroll factor may still fit, so the ladder is asked (K207). `pos` is
+ * the diagnostic's pattern offset. */
+void pcrec_size_stop_count(Ctx *cx, SizeRefKind kind, long long n, size_t pos)
+    __attribute__((noreturn));
 
 /* [CHECKERS] U2c-2 THE RECOVERY FRAME (docs/design/checkers/checkers.md §3.11, "The
  * ONE decline exit"; decisions.md D109 addendum, which quotes the owner's
