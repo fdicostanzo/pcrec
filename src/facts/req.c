@@ -369,7 +369,6 @@ struct RnPosTab {
     int built;         /* positions put into a run */
     long long scans;   /* sets scanned by the run comparison */
 };
-#define RN_POSTAB_CAP0 64
 
 /* The row of set `p` in `t`, or the free row it belongs in. */
 static RnPosRow *rn_postab_slot(const RnPosTab *t, const unsigned char *p)
@@ -383,7 +382,7 @@ static RnPosRow *rn_postab_slot(const RnPosTab *t, const unsigned char *p)
 static RnPosTab *rn_postab_new(Ctx *cx)
 {
     RnPosTab *t = pcrec_arena_alloc(&cx->arena, sizeof *t);
-    t->cap = RN_POSTAB_CAP0;
+    t->cap = 64;   /* doubles as it fills (`rn_pos_row`) */
     t->row = pcrec_arena_alloc(&cx->arena, t->cap * sizeof *t->row);
     return t;
 }
