@@ -105,7 +105,12 @@ Clean tree through the same scripts: 0 fail.
 
 ## Cloud runs
 
-@CLOUD@
+Both on commit b7be96dee (this report's cloud section is the only later change). Dispatched, not waited for; no verdict is known here.
+
+```
+b7be96dee30ba8bc140bf750158dfface749fe04	refs/heads/cloud/main/mechrows/earlyrefuse-rows.rows.S4777_S4778_S4779_S4780_S4781_S4782_S4783_S4784_S4785_S4786_S148_S149_S150_S151_S152_S153_S175_S177_S3705_S1843_S1844_S1649_S1659_S1665_S1672
+b7be96dee30ba8bc140bf750158dfface749fe04	refs/heads/cloud/main/test/earlyrefuse-test
+```
 
 ## STATE AT HANDOFF
 
