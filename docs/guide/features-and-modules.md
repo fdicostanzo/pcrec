@@ -14,12 +14,15 @@ cleanly, naming the module that would add it, and never miscompiles.
 build/pcrec -o out.c --pattern '(?<=a)b' --features lookaround
 ```
 
-`--features` takes a comma-separated list of module names, or one of
-three special values:
+`--features` takes a comma-separated list of module names. Two sets can
+stand in the list beside them (`--features std1,lookaround`), and `none`
+stands alone:
 
 - `std1` — a small, frozen default set (this is what a bare `pcrec`
   invocation with no `--features` flag uses).
-- `all` — every module this build ships.
+- `all` — every module except the ones you must ask for by name:
+  `bool-ops` (`--features all,bool-ops`; provisional, nothing it adds
+  compiles yet) and embedded code (`--allow-code`).
 - `none` — base grammar only.
 
 If a pattern needs a module you haven't enabled, pcrec refuses with
@@ -30,7 +33,7 @@ built yet (in which case adding it to `--features` won't help — check
 whether it's shipped, next).
 
 **In your own program, via the library**, this is `pcrec_options.features`
-— same vocabulary, same three special values, but with a NULL default
+— same vocabulary, but with a NULL default
 that means something different from the CLI's bare default. See
 [using the library](using-the-library.md) for that trap.
 

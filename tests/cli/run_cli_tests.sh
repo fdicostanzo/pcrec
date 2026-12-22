@@ -812,7 +812,7 @@ case10() {
     # (src/parse/registry.c's own comment on the row: "WHICH MEANS THE
     # `tail` COLUMN DOES NOT ARBITRATE THIS ROW" — `p_atom` recognises it
     # directly, exactly as `$` itself is, so it reaches no doorway either).
-    noroute_expect="$(printf '%s\n' '(?:...)' 'a*+' 'a++' 'a?+' 'a{1,2}+' '^' '$' '(a)' '${name}' | LC_ALL=C sort | tr '\n' ' ')"
+    noroute_expect="$(printf '%s\n' '(?:...)' 'a*+' 'a++' 'a?+' 'a{1,2}+' '^' '$' '(a)' '${name}' 'a&b' 'a&~b' | LC_ALL=C sort | tr '\n' ' ')"
     while IFS= read -r syn; do
         for w in claim verdict; do
             if line="$(pcrec_run "$PCREC" --probe-ask "$w" "$syn" 2>/dev/null)"; then
@@ -840,9 +840,10 @@ case10() {
     # TWO probes per row (claim and verdict), so the count is 2x the set.
     # 10 -> 16 at [DD-11.1]/[manager ruling, 2026-08-29]: RK_BARE's three
     # new no-doorway rows, 2 probes each. 16 -> 18 at [VAR] (2026-09-23):
-    # `${name}` joined RK_BARE as a fourth no-doorway row.
+    # `${name}` joined RK_BARE as a fourth no-doorway row. 18 -> 22 at
+    # [CHECKERS] U7b: module `bool-ops`' `a&b` and `a&~b`.
     assert_eq "case10: ...and each of them was probed at both want levels" \
-        "18" "$noroute"
+        "22" "$noroute"
     # channel-cannot-run is exit 1 and distinct from a measured refusal
     pcrec_run "$PCREC" --probe-ask verdict 'abc' >/dev/null 2>"$d/ep2.txt"; rc=$?
     assert_eq "case10: --probe-ask on non-doorway text exits 1" "1" "$rc"

@@ -11,5 +11,7 @@ SAB_DESC='a false match is charged its whole width in units, not the positions i
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4898."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='anf_tick_reads(r, 1 + d);'
-SAB_AFTER='anf_tick(r, 1 + b->w);   /* SABOTAGE S4898 */'
+SAB_BEFORE='    anf_tick_reads(r, 1 + d);
+    return false;'
+SAB_AFTER='    anf_tick(r, 1 + b->w);   /* SABOTAGE S4898 */
+    return false;'

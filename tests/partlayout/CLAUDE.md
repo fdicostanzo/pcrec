@@ -80,11 +80,10 @@ witness is needed today.
   written under `#if __has_attribute(noipa)` with `noinline` under `#else`
   (K24's guard shape), so clang's `-Werror` builds it; only P4/P8 write it.
   P2 writes nothing (review r1 F1).
-- Sabotage rows S1111-S1121 and S1124-S1127 name the arm; each was
+- Sabotage rows S1111-S1121, S1124, S1125 and S1127 name the arm; each was
   hand-validated against a rebuilt copy (`docs/dev/lanes/e1_report.md` §4,
   §10). S1119 (K24's noclone dropped) is UNDETECTED by measurement: gcc
-  clones no part of the witness set either way. S1126 (the decision length
-  counting the marks) is UNREACHED, argued in its header.
+  clones no part of the witness set either way.
 
 Maintenance: update this file when files are added/removed or their roles
 change.

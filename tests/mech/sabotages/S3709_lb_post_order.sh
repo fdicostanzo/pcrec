@@ -30,9 +30,7 @@ SAB_AFTER='    const LbRefusal pass = { NULL, NULL };
                 if (r.x) return r;
                 continue;
             }
-            const Ast *k[2];
-            const int nk = lj_kids(q, k);
-            for (int i = 0; i < nk; i++) lj_vpush(j->cx, &s, &sn, &sc, k[i]);
+            lj_push_kids(j->cx, &s, &sn, &sc, q);
         }
     }
     const int base = j->nfr;'

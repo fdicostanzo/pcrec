@@ -348,6 +348,10 @@ static void cap_index(PossCap *F, const Ast *a, bool fill)
          * own lexical position */
         case A_CALL:
             return;
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a) cap_index(F, f->body, fill);
+            a = a->l;
+            continue;
         }
         return;
     }
@@ -714,7 +718,7 @@ static First fst_leaf(Fq *q, const Ast *a)
             return r;
         }
     /* The machine's own arms (`first_eval`), never asked here. */
-    case A_WCLASS: case A_CAP: case A_ATOMIC: case A_CAT: case A_ALT:
+    case A_BOOL: case A_WCLASS: case A_CAP: case A_ATOMIC: case A_CAT: case A_ALT:
     case A_REP:
         break;
     }
@@ -761,7 +765,7 @@ descend:
          * defect, and [M6.4.2] deliberately does not take it — the
          * transparency is what §6.4a's 776,160-cell sweep was measured
          * over. */
-        case A_CAP: case A_ATOMIC:
+        case A_CAP: case A_BOOL: case A_ATOMIC:
             a = a->l;
             continue;
         case A_REP:
@@ -1219,6 +1223,11 @@ again:
         r->nullable = r->nullable || a->u.rep.rmin == 0;
         return;
     }
+    /* [CHECKERS] U7b DECLINES: an iteration's filters may reject the only path
+     * the positions describe. */
+    case A_BOOL:
+        *out = gk_row(g, a);
+        return;
     }
     g->ok = false;
     *out = gk_parts_empty(true);
@@ -1348,6 +1357,7 @@ typedef struct {
     int            nstk, capstk;
     struct PSum   *root_sum;
     struct PCont  *atomic_end;
+    struct PCont  *test_end;     /* an `&` operand's END; NULL without an `&` */
     /* [ART-POSS-ARMS] the stamp's evidence: positive verdicts from rows 1-3
      * and from A1 alone. A SHADOW walk (`pss_shadow`) only counts them. */
     int      n_rows, n_a1;
@@ -1399,6 +1409,7 @@ typedef struct PCont {
     const Ast    *node;     /* the next item; NULL on a marker */
     int           capend;   /* > 0: a marker, the END of that group */
     bool          atomic_end;   /* a marker: an atomic body's END */
+    bool          test_end;     /* a marker: an `&` operand's END */
     struct PCont *next;
     PSum         *sum;      /* the chain summary from here, once computed */
 } PCont;
@@ -1475,7 +1486,7 @@ static PSum ps_node(Pss *P, const Ast *a)
             r.nullable = f.nullable;
         }
         return r;
-    case A_CAP: case A_ATOMIC:
+    case A_CAP: case A_BOOL: case A_ATOMIC:
         return ps_node(P, a->l);
     case A_CAT: {
         /* right to left, as `first_of`: seq(x, rest) */
@@ -1660,7 +1671,7 @@ static First item_first(Pss *P, const Ast *a, bool a0)
             return r;
         return first_of(&P->fq, a);
     }
-    case A_CAP: case A_ATOMIC:
+    case A_CAP: case A_BOOL: case A_ATOMIC:
         return item_first(P, a->l, false);
     case A_CAT: {
         First acc = fst_empty(true);
@@ -1710,6 +1721,7 @@ static First cont_fold(Pss *P, const PCont *k, bool a0)
     bool cc_end = false;
     for (; k; k = k->next) {
         if (k->atomic_end) return acc;
+        if (k->test_end) { bs_all(acc.f); return acc; }
         if (k->capend) {
             if (P->cc && k->capend < P->ncc) {
                 bs_or(acc.f, P->cc[k->capend].follow);
@@ -2030,6 +2042,21 @@ static PCREC_OWN_FRAME void pss_atomic(Pss *P, Ast *a, const uint8_t *follow,
     }
 }
 
+/* The `A_BOOL` arm ([CHECKERS] U7b, span_row.md "The first path is not
+ * enough"): each operand walked as a self-contained pattern whose END is
+ * followed by a TEST. The test may reject the stretch the preferred path took
+ * and accept a shorter one, so the follow there is "unknown, may fail": every
+ * byte, and the match may end. `(?>\d+)&^\d$` on "12" is (1,2) and
+ * `\d+&^\d$` is (0,1), so the cut must not be found harmless. A quantifier
+ * that is not last in its operand still sees its real follow. */
+static PCREC_OWN_FRAME void pss_bool(Pss *P, Ast *a, const uint8_t *encl)
+{
+    uint8_t all[32];
+    bs_all(all);
+    PCREC_FILTER_EACH(f, a) pss_walk(P, f->body, all, true, encl, P->test_end);
+    pss_walk(P, a->l, all, true, encl, P->test_end);
+}
+
 /* The `A_CAT` arm: right-to-left along the spine, carrying the follow of the
  * suffix already passed. Each item is visited with what follows IT, which is
  * the whole reason this walk cannot be a plain recursive descent. */
@@ -2226,6 +2253,9 @@ static void pss_walk(Pss *P, Ast *a, const uint8_t *follow, bool may_end,
         pss_walk(P, t, follow, may_end, encl, k);
         return;
     }
+    case A_BOOL:
+        pss_bool(P, a, encl);
+        return;
     }
 }
 
@@ -2313,6 +2343,14 @@ static void pss_run(Pss *P, Ast *root)
     P->atomic_end->sum = pcrec_arena_alloc(&P->cx->arena,
                                            sizeof *P->atomic_end->sum);
     P->atomic_end->sum->ends = true;
+    if (P->cx->nbools) {
+        P->test_end = pc_new(P, NULL, 0, NULL);
+        P->test_end->test_end = true;
+        P->test_end->sum = pcrec_arena_alloc(&P->cx->arena,
+                                             sizeof *P->test_end->sum);
+        P->test_end->sum->ends = true;
+        bs_all(P->test_end->sum->u);
+    }
     P->root_sum = NULL;
     if (pcrec_has_call(root)) {
         P->ncc = (int)P->cx->ncap + 1;

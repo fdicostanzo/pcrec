@@ -239,6 +239,8 @@ bool pcrec_ast_is_core(AKind k)
     case A_EOL:      /* $/\Z's shipped alias — replaced away under full
                       * reduction (definitions_table.md §2) */
         return false;
+    case A_BOOL:
+        return true;
     }
     return false; /* unreachable */
 }
@@ -445,7 +447,7 @@ static bool eol_tail_plain(const Ast *a)
             return false;
         }
         return false;   /* unreachable: -Wswitch makes a new class a build error */
-    case A_EOL: case A_LOOK: case A_GSTART:
+    case A_BOOL: case A_EOL: case A_LOOK: case A_GSTART:
     case A_KRESET: case A_BREF: case A_VAR: case A_CALL: case A_CALLOUT:
         return false;
     }

@@ -192,6 +192,7 @@
 #   possdiff                           — added 2026-08-16 ([ENG-BREP])
 #   rungdiff                           — added 2026-08-16 ([ENG-BREP] rung-select)
 #   counterkdiff                       — added 2026-08-17 ([ENG-BREP] counter-K)
+#   counterk                           — added 2026-12-22 (K214: the counter rung's own checks)
 #   mrldiff  mrl                       — added 2026-08-17 ([M4.6d] MRL pruning)
 #   prefilter                          — added 2026-08-17 ([M4.6f] D46 prefilter close-out)
 #   altdiff  altcls                    — added 2026-08-17 ([OPT-ALTCLS] alternation->class normalization)
@@ -752,6 +753,12 @@
 #     Its own arm because it reads spec TEXT, which no other suite reads for
 #     this property. Row: S748. Verdict: the script's
 #     `checks passed:`/`checks failed:` summary.
+#   boolops — added 2026-12-22 ([CHECKERS] U7b, lane bool7b); runs
+#     tests/bool_ops/run_bool_ops_tests.sh (`make test-bool-ops`) from the
+#     SABOTAGED tree: module `bool-ops` off and on, every refusal's whole text,
+#     the anchor resolver. Its own arm because no other suite names the module
+#     (`all` leaves it out). Rows: S4927-S4929, S4941-S4954. Verdict: the
+#     script's `checks passed:`/`checks failed:` trailer.
 #   callouts — added 2026-10-26 ([INLINE-C] stage 1b, lane ic1b); runs
 #     tests/callouts/run_callouts_tests.sh (`make test-callouts`) from the
 #     SABOTAGED tree with its generated population cut to 300 (floor 250):
@@ -2243,6 +2250,14 @@ run_one() {
                 f="$(grep -m1 '^checks failed:' "$work/vars.log" | grep -oE '[0-9]+')"
                 score_arm "$work/vars.log" "$f" "vars:${f:-ERR}fail/${p:-?}pass"
                 ;;
+            boolops)
+                # [CHECKERS] U7b — tests/bool_ops/run_bool_ops_tests.sh.
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/bool_ops/run_bool_ops_tests.sh" \
+                    > "$work/boolops.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/boolops.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/boolops.log" | grep -oE '[0-9]+')"
+                score_arm "$work/boolops.log" "$f" "boolops:${f:-ERR}fail/${p:-?}pass"
+                ;;
             callouts)
                 # [INLINE-C] stage 1b — module `callouts`' own arm:
                 # tests/callouts/run_callouts_tests.sh (the corpus, its
@@ -2966,6 +2981,18 @@ run_one() {
                 p="$(grep -m1 '^rungdiff: [0-9]* patterns agreed' "$work/rungdiff.log" | grep -oE '[0-9]+' | head -1)"
                 f="$(grep -m1 '^rungdiff: [0-9]* patterns agreed' "$work/rungdiff.log" | grep -oE '[0-9]+' | sed -n 2p)"
                 score_arm "$work/rungdiff.log" "$f" "rungdiff:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            counterk)
+                # [K214] the counter rung's own checks: boundary counts by hand,
+                # the cut of an atomic or possessive count, the K32 cost pin.
+                # A cut missing from every rung alike is invisible to the
+                # differential below, whose reference build has it missing too.
+                PCREC="$pcrec" CC="$CC" \
+                    "${ARMT[@]}" bash "$tree/tests/counterk/run_counterk_tests.sh" \
+                    > "$work/counterk.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/counterk.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/counterk.log" | grep -oE '[0-9]+')"
+                score_arm "$work/counterk.log" "$f" "counterk:${f:-ERR}fail/${p:-?}pass"
                 ;;
             counterkdiff)
                 # [ENG-BREP] the COUNTER rung's differential, the third arm of

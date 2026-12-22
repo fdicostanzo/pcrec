@@ -114,6 +114,11 @@ bool pcrec_has_atomic(const Ast *a)
                 a = a->l;
             }
             continue;
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a)
+                if (pcrec_has_atomic(f->body)) return true;
+            a = a->l;
+            continue;
         }
         return false;
     }
@@ -185,6 +190,11 @@ bool pcrec_has_lookaround(const Ast *a)
                 if (pcrec_has_lookaround(a->r)) return true;
                 a = a->l;
             }
+            continue;
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a)
+                if (pcrec_has_lookaround(f->body)) return true;
+            a = a->l;
             continue;
         }
         /* No default arm — this file's header rule. A kind added later must be
@@ -260,6 +270,11 @@ bool pcrec_has_collapsible_rep(const Ast *a)
                 if (pcrec_has_collapsible_rep(a->r)) return true;
                 a = a->l;
             }
+            continue;
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a)
+                if (pcrec_has_collapsible_rep(f->body)) return true;
+            a = a->l;
             continue;
         }
         /* No default arm — this file's header rule. A kind added later must be
@@ -337,6 +352,11 @@ bool pcrec_ast_stamped_by(const Ast *a, const RegRow *row)
                 if (pcrec_ast_stamped_by(a->r, row)) return true;
                 a = a->l;
             }
+            continue;
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a)
+                if (pcrec_ast_stamped_by(f->body, row)) return true;
+            a = a->l;
             continue;
         }
         return false;
@@ -524,6 +544,10 @@ static Ast *dis_walk(DischargeSet *d, Ast *a)
          * otherwise splice something unexamined. */
         if (ds_has(d, a) && a->l->k == A_REP) return a->l;
         return a;
+    case A_BOOL:
+        PCREC_FILTER_EACH(f, a) f->body = dis_walk(d, f->body);
+        a->l = dis_walk(d, a->l);
+        return a;
     }
     return a;
 }
@@ -639,6 +663,11 @@ bool pcrec_has_bref(const Ast *a)
                 if (pcrec_has_bref(a->r)) return true;
                 a = a->l;
             }
+            continue;
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a)
+                if (pcrec_has_bref(f->body)) return true;
+            a = a->l;
             continue;
         }
         return false;
@@ -758,6 +787,10 @@ void pcrec_bref_mark(const Ast *a, bool *mark, int nmark)
                 pcrec_bref_mark(a->r, mark, nmark);
                 a = a->l;
             }
+            continue;
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a) pcrec_bref_mark(f->body, mark, nmark);
+            a = a->l;
             continue;
         }
         return;
@@ -920,6 +953,8 @@ PcrecLiveArm pcrec_live_arm(const Ast *a)
     case A_CAT:
     case A_ALT:
         return PCREC_LIVE_SPINE;
+    case A_BOOL:         /* a filter's groups are live too: every operand */
+        return PCREC_LIVE_OPERANDS;
     }
     /* No default arm — this file's header rule. */
     return PCREC_LIVE_NONE;
@@ -941,6 +976,11 @@ bool pcrec_has_live_capture(const Ast *a)
         case PCREC_LIVE_PRUNE:
             return false;
         case PCREC_LIVE_BODY:
+            a = a->l;
+            continue;
+        case PCREC_LIVE_OPERANDS:
+            PCREC_FILTER_EACH(f, a)
+                if (pcrec_has_live_capture(f->body)) return true;
             a = a->l;
             continue;
         case PCREC_LIVE_SPINE: {
@@ -1017,6 +1057,11 @@ bool pcrec_has_linked_call(const Ast *a)
                 a = a->l;
             }
             continue;
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a)
+                if (pcrec_has_linked_call(f->body)) return true;
+            a = a->l;
+            continue;
         }
         /* No default arm — this file's header rule. */
         return false;
@@ -1054,6 +1099,11 @@ bool pcrec_has_call(const Ast *a)
                 if (pcrec_has_call(a->r)) return true;
                 a = a->l;
             }
+            continue;
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a)
+                if (pcrec_has_call(f->body)) return true;
+            a = a->l;
             continue;
         }
         /* No default arm — this file's header rule. */

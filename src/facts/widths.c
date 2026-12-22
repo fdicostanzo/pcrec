@@ -136,7 +136,7 @@ static unsigned em_set(const Ast *a)
             return acc;   /* unreachable: -Wswitch makes a new class a build error */
         case A_EOL:
             return em_cat(acc, 1u << EM_E);
-        case A_CAP: case A_ATOMIC:
+        case A_CAP: case A_BOOL: case A_ATOMIC:
             a = a->l;
             continue;
         case A_CAT:
@@ -259,7 +259,7 @@ static RepW rw_node(const Ast *a, bool has_k)
                        has_k ? RW_ZERO : RW_INF };
             return rw_cat(x, acc);
         }
-        case A_CAP: case A_ATOMIC:
+        case A_CAP: case A_BOOL: case A_ATOMIC:
             a = a->l;
             continue;
         case A_CAT:

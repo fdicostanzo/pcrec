@@ -99,6 +99,10 @@ struct ParseMods {
                          * parser owns every letter */
 };
 
+/* The flag state a pattern starts in (parse.c): the seed of
+ * `pcrec_parse_mods_init`, and what module `bool-ops` compares with. */
+ParseMods pcrec_parse_mods_default(const Ctx *cx);
+
 /* [UCP] `ParseMods.arestrict`'s bits, one per PCRE2 restriction letter. */
 enum {
     PARSE_ARESTRICT_D = 1u << 0,

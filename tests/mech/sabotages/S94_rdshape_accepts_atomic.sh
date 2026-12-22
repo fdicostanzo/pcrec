@@ -28,10 +28,10 @@ SAB_COUNT=1
 # declining arm (`case A_BREF:`) directly after this one, so the anchor's old
 # `case A_CAP:` tail no longer follows it. Narrowed to the arm itself, which
 # is what the row is about; intent unchanged.
-SAB_BEFORE='        case A_ATOMIC:
+SAB_BEFORE='        case A_BOOL: case A_ATOMIC:
             S->ok = false;
             return;
         /* [M6.5.2] DECLINE, and it is an EXPLICIT arm rather than the'
-SAB_AFTER='        case A_ATOMIC:
+SAB_AFTER='        case A_BOOL: case A_ATOMIC:
             a = a->l; continue;   /* SABOTAGE S94: accept instead of decline */
         /* [M6.5.2] DECLINE, and it is an EXPLICIT arm rather than the'

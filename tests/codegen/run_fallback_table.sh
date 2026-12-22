@@ -237,8 +237,7 @@ fi
 # fseq ID TRACE-KEY RC EXPECTED PATTERN [args...]
 # EXPECTED is the hand-written `row@labels > row@labels ...` sequence of the
 # compile's `CANDTRACE fallback` records ("(none)": no arrival at all), RC
-# `ok` or `refused`. `||` stands where the driver began its second, complete
-# run (the `rerun` record, K151): a compile that stopped an attempt early. A trace compiler that prints NO fallback record on a
+# `ok` or `refused`. A trace compiler that prints NO fallback record on a
 # witness expected to arrive is a FAIL like any other mismatch: a record
 # site that stopped printing reads as "(none)" and never as a pass.
 fseq() {
@@ -249,9 +248,8 @@ fseq() {
         >/dev/null 2>"$WORK/$id.trace"
     rc=$?
     trace_sane "sequence $id [$key $* '$pat']" "$rc" "$WORK/$id.trace" || return
-    got="$(awk -F'\t' '$1 == "CANDTRACE" && $2 == "rerun" { s = s " ||"; again = 1 }
-            $1 == "CANDTRACE" && $2 == "fallback" { split($4, w, " ");
-            s = s (s == "" ? "" : again ? " " : " > ") w[1] "@" $3; again = 0 } END { print (s == "" ? "(none)" : s) }' \
+    got="$(awk -F'\t' '$1 == "CANDTRACE" && $2 == "fallback" { split($4, w, " ");
+            s = s (s == "" ? "" : " > ") w[1] "@" $3 } END { print (s == "" ? "(none)" : s) }' \
             "$WORK/$id.trace")"
     if [ "$erc" = ok ] && [ "$rc" -ne 0 ]; then
         bad "sequence $id [$key $* '$pat']: refused (rc $rc), expected to compile; rows: $got"; return
@@ -501,6 +499,16 @@ W_ISLSIZE='(?:bckwnzmr|bgkkxcjd|daqfpxov|euekpgvt|hvtzepji|jpcvyitf|jxyaooxu|lje
 fseq seq-isldrop  trlowsize ok 'drop-handoff@size > drop-islands@size'          "$W_ISLSIZE" --engine=vm
 fseq seq-islref   trlowsize refused 'refuse@size'                               "$W_ISLSIZE" --engine=vm --size-cap=refuse
 fseq seq-islnone  trlowsize ok '(none)'                                         "$W_ISLSIZE" --engine=vm --harness=no-alt-island
+# r294 F2: where EVERY factor is stopped at the VM-node limit, `drop-handoff`
+# changes nothing the limit counts, so it is not asked: it cost a whole ladder,
+# six more VM attempts (one per factor), up to 43 s on a 400 KB pattern. The
+# islands row does change the count, and restarts the ladder once.
+W_NODES="$(python3 -I -c 'b="(?:a|bc)defghijklmnopqrstuvwxyzabcdefghijkl"
+for _ in range(12): b="(?:%s|y)+" % b
+print("(?:a|ab){9}needle" + b)')"
+T5='size-term-trial@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > size-term-trial@size'
+fseq seq-nodes    trplain refused "$T5 > drop-islands@size > $T5 > refuse@size" "$W_NODES" --engine=vm \
+    --max-emit-code-bytes=4000000000 --max-emit-bytes=4000000000
 # [RUN-POS-SET] K139 at the SHIPPED caps, the rung's place (review r5 altcode
 # EMIT-2, lane altfix): `drop-islands` is the LAST VM rung before `refuse`,
 # since an island is worth ~140x on a wide alternation against the prefilter's
@@ -517,19 +525,22 @@ fseq seq-isl400   trplain ok 'drop-prefilter@size'                             "
 # [RUN-POS-SET] S2 landing (s2tri h3, abi 106): the union then `\d` is a set-form run, so the
 # VM-only attempt loop carries handoff rows and 4a fires after the prefilter drop (sizes +58 B).
 fseq seq-isl1000  trplain ok 'drop-prefilter@size > drop-handoff@size > drop-islands@size' "$(W_KWORDS 1000)"
-# T1 row 2 (the size term's trial catch), label `other`: a trial refused by a
-# limit other than the two size caps (the VM-node limit here; the ladder's own
-# total-size bound in seq-trialref). At the shipped code cap the early stop
-# (limits.md 8.1p5b) answers these trials first, label `size` (seq-early,
-# seq-earlyref), so the code cap is raised until no attempt passes 3x of it.
-fseq seq-trial    trplain ok 'size-term-trial@other > size-term-trial@other > size-term-trial@other' \
+# T1 row 2 (the size term's trial catch), label `size`: a trial stopped by a size
+# limit. The VM-node limit is one (K196), so with the code cap raised until no
+# attempt passes 3x of it the same three trials are caught under the same label.
+# The label `other` on this row has no cheap witness: the ladder runs on a VM
+# attempt alone, where the limits a smaller K can still pass are size limits, but
+# for the refusal of inlined calls with too many save slots (limits.md 8.1p5b),
+# which only raised limits reach.
+fseq seq-trial    trplain ok 'size-term-trial@size > size-term-trial@size > size-term-trial@size' \
                   "$W_TOWER" --engine=vm --max-emit-code-bytes=400000000
-fseq seq-early    trplain ok 'size-term-trial@size > size-term-trial@size > size-term-trial@size || size-term-trial@other > size-term-trial@other > size-term-trial@other' \
+fseq seq-early    trplain ok 'size-term-trial@size > size-term-trial@size > size-term-trial@size' \
                   "$W_TOWER" --engine=vm
-# K=8 is 358,311 code bytes, under 3 x 130,000; K=6/4/3 pass the ladder's 3 x 60,000 total bound; K=1 is over the
-# total cap. The backreferences keep the prefilter, the handoff and the islands (three rungs) out of the program.
+# K=8 is 358,311 code bytes, under 3 x 130,000, but it and K=6 pass 3 x 60,000 of source, so both stop; K=4 to 1
+# finish and are over the total cap. The backreferences keep the prefilter and the handoff out of the program; the
+# stopped final attempt has drop-islands asked as seq-earlyref's does.
 W_NEST8R="$W_NEST8$(printf '(?:.\\1)%.0s' 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20)"
-fseq seq-trialref trlowsize refused 'size-term-trial@other > size-term-trial@other > size-term-trial@other > refuse@size' \
+fseq seq-trialref trlowsize refused 'size-term-trial@size > drop-islands@size > size-term-trial@size > refuse@size' \
                   "$W_NEST8R" --max-emit-code-bytes=130000
 # the same stop on a compile that ends refused: `drop-islands` is asked as if the stopped program had islands (it is IN
 # the program, and the attempt never stamped it), which costs one more run of the ladder and no answer

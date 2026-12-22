@@ -10,5 +10,5 @@ SAB_DESC='the lookaround retry proof reads a callout site in the body as inert'
 SAB_REACH='"$PCREC" -p rx --features all -o /dev/null --pattern '\''(?*a+)(?C"x,once")a+c'\'' 2>&1 | grep -qF '\''that does not change what it matches'\'' && echo REACH-ADVICE-LOOK-SITE'
 SAB_REACH_EXPECT='REACH-ADVICE-LOOK-SITE'
 SAB_COUNT=1
-SAB_BEFORE='        case A_KRESET: case A_CALLOUT: case A_CALL:'
-SAB_AFTER='        case A_KRESET: case A_CALL: break; case A_CALLOUT: return true; /* [SABOTAGE S1676] */'
+SAB_BEFORE='        case A_BOOL: case A_KRESET: case A_CALLOUT: case A_CALL:'
+SAB_AFTER='        case A_BOOL: case A_KRESET: case A_CALL: break; case A_CALLOUT: return true; /* [SABOTAGE S1676] */'

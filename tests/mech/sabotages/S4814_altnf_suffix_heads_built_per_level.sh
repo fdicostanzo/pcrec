@@ -11,5 +11,5 @@ SAB_DESC='suffix factoring builds the tree of every head at every level'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4814."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='head[x - i] = anf_seq_part(cx, &br[x], 0, br[x].n - s);'
-SAB_AFTER='head[x - i] = anf_seq_of(cx, pcrec_spine_build(cx, A_CAT, br[x].el, br[x].n - s));   /* SABOTAGE S4814 */'
+SAB_BEFORE='head[x - i] = anf_seq_part(r, &br[x], 0, br[x].n - s);'
+SAB_AFTER='head[x - i] = anf_seq_of(r, pcrec_spine_build(cx, A_CAT, br[x].el, br[x].n - s));   /* SABOTAGE S4814 */'

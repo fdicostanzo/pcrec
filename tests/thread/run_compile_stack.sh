@@ -354,6 +354,8 @@ python3 -I -c 'import sys; sys.stdout.write("|".join("%dx" % i for i in range(10
 python3 -I -c 'import sys; sys.stdout.write("a*b" * 160000)' > "$WORKDIR/m5.pat"
 EARLY_CAP=$((24 << 20))
 early_case K151 "a chain of 1000 calls" "$EARLY_CAP" "$WORKDIR/m2.pat" "at least"
+python3 -I -c 'import sys; n=3000; sys.stdout.write("".join("(?<g%d>a(?&g%d)?)" % (i, i + 1) for i in range(n)) + "(?<g%d>b)" % n)' > "$WORKDIR/m8.pat"
+early_case K196 "a chain of 3000 calls" "$EARLY_CAP" "$WORKDIR/m8.pat" "at least"   # 11 MB; 144 when every save list is built
 early_case K165 "a ring of 1000 calls" "$EARLY_CAP" "$WORKDIR/m3.pat" "at least"
 early_case K154 "a 1000000-way alternation" "$EARLY_CAP" "$WORKDIR/m4.pat" "its own text is 7888889 bytes"
 # The longest text the K154 test lets through: 238 MB resident, over 1.5 GB
@@ -364,6 +366,65 @@ case "$mrc:$mout" in
     0:rc=-1\ *"out of memory"*) ok "control: with the size limits lifted the chain of 1000 calls runs out of memory under the same $EARLY_CAP-byte cap, so the limit is what stops it" ;;
     *) bad "[K151] control: with the size limits lifted the chain of 1000 calls was not refused out of memory under a $EARLY_CAP-byte data cap (exit $mrc: ${mout:-$(head -2 "$WORKDIR/mem.err")}): the cap bounds nothing" ;;
 esac
+
+# K196: patterns whose larger unroll factors no limit admits, under one 200 MB
+# cap: every attempt stops at the size limits, the smallest factor ships.
+# Measured 2026-12-22, resident, before and after: six nested {41} 2,975 and
+# 39 MB, the ring of 20 calls 597 and 15, the optional nest 1,605 and 127, the
+# sequence over 4,096 and 26, twelve nested {41} over 120 s and 0.1 s. The two
+# class alternations are 8,001 words each to the island analysis, which declines
+# them at every emitted copy: 3,082 and 24 MB, 1,106 and 40 (K208).
+STOP_CAP=$((200 << 20))
+python3 -I - "$WORKDIR" <<'PYEOF'
+import sys
+def nest(b, d, o, c):
+    for _ in range(d): b = o + b + c
+    return b
+P = {
+ "n1": nest("a|b", 6, "(", "){41}"),
+ "n2": "(?:((?:(?:(?:(?:(?:a(?>b|cb)d|e){1,20}f){1,20}g){1,20}h){1,20}i)(?2)?)"
+       + "".join("(a(?%d)?)" % (j % 20 + 1) for j in range(2, 21)) + "){0}x(?1)",
+ "n3": "(?:(?:(?:(?:[^x]y|y){20}|y){1,20}|y){20}){0,9}needle",
+ "n4": nest("(?:a|bc)d" * 300, 4, "(?:", "|0){17}"),
+ "n5": nest("a|b", 12, "(?:", "){41}"),
+ "n6": "(x(?2))(" + "(a)?" * 2200 + ")" + nest("(?1)", 5, "(?:", "){8}"),
+ "n7": "(?:" + "".join("(%s(?%d)?)" % (nest("(?>a|bc)", 7, "(?:", "){41}"), (j + 1) % 12 + 1)
+       for j in range(12)) + "){0}x(?1)",
+ "n8": nest("(?:[a-t][a-t][a-t]|z)", 3, "(?:", "){41}"),
+ "n9": "(?:[a-t][a-t][a-t]|z)" * 160,
+}
+for k, p in P.items(): open("%s/%s.pat" % (sys.argv[1], k), "w").write(p)
+PYEOF
+for m in "n1 six nested {41}" "n2 a ring of 20 calls" "n3 an optional nest of repeats" "n4 a sequence in four repeats" "n5 twelve nested {41}" \
+         "n8 a class alternation in three nested {41}" "n9 160 class alternations in a row"; do
+    read -r mpat mwhat <<< "$m"
+    mout="$("$TIMEOUT_BIN" 10 "$GDRIVER" one "$STOP_CAP" "$COMPILE_STACK" 0 all 2 "$WORKDIR/$mpat.pat" 2>"$WORKDIR/mem.err")"; mrc=$?
+    case "$mrc:$mout" in
+        0:rc=0\ *) ok "$mwhat compile on the VM under a $STOP_CAP-byte data cap, in 10 s" ;;
+        *) bad "[K196] $mwhat: not compiled on the VM under a $STOP_CAP-byte data cap in 10 s (exit $mrc: ${mout:-$(head -2 "$WORKDIR/mem.err")}): an attempt does work its size limit should have stopped" ;;
+    esac
+done
+# A count that reached its stop is refused, never used: 32,768 inlined calls
+# that each save 4,400 slots, with the size limits lifted.
+mout="$("$TIMEOUT_BIN" 30 "$GDRIVER" one "$STOP_CAP" "$COMPILE_STACK" 1 all 2 "$WORKDIR/n6.pat" 2>"$WORKDIR/mem.err")"; mrc=$?
+case "$mrc:$mout" in
+    0:rc=-1\ *"more save slots than can be numbered"*) ok "a save-slot count past its stop is refused under a $STOP_CAP-byte data cap, with the size limits lifted" ;;
+    *) bad "[K196] a save-slot count past its stop is not refused for it (exit $mrc: ${mout:-$(head -2 "$WORKDIR/mem.err")})" ;;
+esac
+
+# Slot counts that already prove the VM-node limit is passed refuse before the
+# program is begun: 4 MB, against over 2 GB when it is built up to the limit. In
+# a ring of calls they also leave the save lists unbuilt (r294 F9): 9 MB, against
+# 1,330 when the lists are written for a refusal already certain.
+for m in "n5 twelve nested {41}" "n7 a ring of twelve calls, each over seven nested {41},"; do
+    read -r mpat mwhat <<< "$m"
+    nout="$( (ulimit -d $((STOP_CAP / 1024)); exec "$TIMEOUT_BIN" 30 "$PCREC" -p rx --features all --engine=vm --unroll=8 \
+        --max-emit-code-bytes=4000000000 --max-emit-bytes=4000000000 -o "$WORKDIR/$mpat.c" --pattern "$(cat "$WORKDIR/$mpat.pat")") 2>&1 )"
+    case "$nout" in
+        *"VM exceeds"*) ok "$mwhat at --unroll=8: refused by the VM-node limit under a $STOP_CAP-byte data cap, with the byte limits lifted" ;;
+        *) bad "[K196] $mwhat at --unroll=8: not refused by the VM-node limit under a $STOP_CAP-byte data cap: $(printf %s "$nout" | head -c 200)" ;;
+    esac
+done
 
 # ---- CONTROL --------------------------------------------------------------
 # The depth-250 pattern on a CONTROL_STACK thread, through growth_driver (the

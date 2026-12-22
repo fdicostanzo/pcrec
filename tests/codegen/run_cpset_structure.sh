@@ -416,6 +416,12 @@ fi
 #                    `u.cls`, which the check reached on its first run over
 #                    the B3 tree)
 #
+#   opt/span.c      [CHECKERS] U7b's anchor resolver: `edge_class` asks whether
+#                    a class holds the newline and whether it holds anything
+#                    else, over code points and ABOVE the lowering, where a
+#                    byte bitmap is wrong for a class past the byte range. No
+#                    set is rendered. FUNCTION-scoped (ALLOW_FN below).
+#
 #   opt/callout.c   [INLINE-C] stage 1b's once-advice witness: `co_line_push`
 #                    and `co_line` read a class's interval list onto the line
 #                    of single characters around a culprit callout, to pick
@@ -436,7 +442,9 @@ fi
 #                    callers: altcls ABOVE the lowering, where a byte bitmap
 #                    is wrong for a class past the byte range, and the UTF-8
 #                    lowering's byte boxes, whose positions are A_CLASS nodes
-#                    the lowering itself just built. FUNCTION-scoped (ALLOW_FN
+#                    the lowering itself just built. `anf_cls_of` (K203, lane
+#                    eqclass) finds the record of an equal interval list, the
+#                    same question as `anf_cls_eq`. FUNCTION-scoped (ALLOW_FN
 #                    below), so the rest of altnf.c stays policed. Added by
 #                    lane altbuild (the owner's own population: its first
 #                    run over the tree reached the check)
@@ -468,7 +476,7 @@ ALLOW='src/core/internal.h|src/core/cpset.c|src/parse/parse.c|src/opt/altcls.c|s
 # silently cover the next read to land in a same-named function). The first
 # entry is [ART-POSS-ARMS]'s (lane posstri): possessify.c's one reader is the
 # function `cls_polarity`, so that file is NOT on ALLOW.
-ALLOW_FN='src/opt/possessify.c:cls_polarity src/opt/derive.c:is_never_leaf src/parse/definitions.c:eol_tail_plain src/opt/callout.c:co_line_push src/opt/callout.c:co_line src/opt/altnf.c:anf_cls_hash src/opt/altnf.c:anf_cls_eq src/opt/altnf.c:anf_cls_disjoint src/opt/altnf.c:anf_cls_union src/opt/altnf.c:anf_passes src/opt/altnf.c:anf_node_same src/opt/altnf.c:anf_prefix src/facts/groups.c:go_class_width'
+ALLOW_FN='src/opt/possessify.c:cls_polarity src/opt/derive.c:is_never_leaf src/parse/definitions.c:eol_tail_plain src/opt/callout.c:co_line_push src/opt/callout.c:co_line src/opt/altnf.c:anf_cls_hash src/opt/altnf.c:anf_cls_eq src/opt/altnf.c:anf_cls_disjoint src/opt/altnf.c:anf_cls_union src/opt/altnf.c:anf_passes src/opt/altnf.c:anf_node_same src/opt/altnf.c:anf_prefix src/facts/groups.c:go_class_width src/opt/span.c:edge_class src/opt/altnf.c:anf_cls_of'
 
 # fn_span FILE FUNCTION -> "START END" (1-based, inclusive) or nothing.
 fn_span() {

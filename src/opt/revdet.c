@@ -183,7 +183,7 @@ static void rd_shape(Shape *S, const Ast *a)
          * costs those patterns the rung and is always correct
          * (`revdet.c`'s own invariant: declining is always available and
          * always safe). Sabotage row S94 makes this arm ACCEPT instead. */
-        case A_ATOMIC:
+        case A_BOOL: case A_ATOMIC:
             S->ok = false;
             return;
         /* [M6.5.2] DECLINE, and it is an EXPLICIT arm rather than the
@@ -467,6 +467,10 @@ static Ast *rd_reverse(Ctx *cx, const Ast *a)
         }
         return acc;
     }
+    case A_BOOL:
+        pcrec_ctx_fail(cx, 0, "internal error: an '&' reached the "
+                        "reverse-deterministic body reversal, which its shape "
+                        "scan must decline");
     }
     return rd_node(cx, a);
 }
@@ -557,7 +561,7 @@ void pcrec_revdet_first(Ctx *cx, const Ast *a, uint8_t *out)
          * rather than a silent widening. The answer is unchanged. */
         case A_EMPTY: case A_EOL:
         case A_CTX: case A_GSTART: case A_KRESET:
-        case A_ATOMIC: case A_LOOK: case A_BREF: case A_VAR:
+        case A_BOOL: case A_ATOMIC: case A_LOOK: case A_BREF: case A_VAR:
         case A_CALLOUT:
             /* Unreachable on a shape-scanned body; widening to ALL BYTES is
              * the sound direction, because it makes the disjointness test
@@ -646,7 +650,7 @@ static bool rd_alt_disjoint(Ctx *cx, const Ast *a)
          * the forward cut. Unreachable (rd_shape rejects the body long
          * before), and written out rather than left to the switch's tail
          * because this file's two fallthroughs disagree about what is safe. */
-        case A_ATOMIC:
+        case A_BOOL: case A_ATOMIC:
         /* [M6.6.2] DECLINES, A_ATOMIC's arm for A_ATOMIC's reason: `false` is
          * the sound direction here in the way `true` is not. A decline keeps
          * the quantifier's machinery, which is always correct; an approval
@@ -784,7 +788,7 @@ static void rd_walk(Rd *R, Ast *a, bool in_rep)
      *
      * The verdict ABOUT a call is `rd_shape`'s, one level down, and it is a
      * decline: a quantifier whose body CONTAINS a call gets no rung. */
-    case A_CALL:
+    case A_BOOL: case A_CALL:
         return;
     case A_CAP:
     /* [M6.4.2] TRANSPARENT, and NOT the same question the three arms above

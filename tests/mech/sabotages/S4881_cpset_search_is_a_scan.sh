@@ -3,7 +3,7 @@
 SAB_ID='S4881-cpset_search_is_a_scan'
 SAB_FILE='src/core/cpset.c'
 SAB_SUITES='resource'
-SAB_DESC='cpset_first steps one interval at a time instead of halving: same answers, a linear search per add; tests/resource Section 1f counts it on shuffled letters'
+SAB_DESC='pcrec_cpset_first steps one interval at a time instead of halving: same answers, a linear search per add; tests/resource Section 1f counts it on shuffled letters'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4881.'
 SAB_REACH_POP='tests/resource/run_resource_tests.sh|^cpset_case |5'
 SAB_EXPECT=DETECTED

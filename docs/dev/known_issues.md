@@ -17,11 +17,17 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
-## K205 — OPEN (found by review r292 cpset, F5, 2026-12-22; no plan row: a bug, D203) — the callout refusal's witness search scans a class's intervals pairwise
+## K205 — FIXED 2026-12-22 (lane smallfix; found by review r292 cpset, F5; no plan row: a bug, D203) — the callout refusal's witness search scans a class's intervals pairwise
 
 REPRO (lane landfix, `pcrec -p rx --features all -e utf8`, instructions:u of the whole refusal): `(?:[S]|[T]x)(?C"x,once")c`, S and T of n single code points each, disjoint and interleaved: n = 2000 / 4000 / 8000: 46 M / 180 M / 712 M (x3.9 to x4.0 a doubling; `co_char_min` is 99% of the samples at 8000). S = T gives the same figures. Control, `(?:a|ab)(?C"x,once")[S]`: 1.4 M / 2.3 M / 4.2 M. Refusal path only; no artifact and no answer.
 
 CLASS: a sorted interval list scanned from its start per lookup, where the shared search exists (`cpset_first`, src/core/cpset.c). 2 sites, both src/opt/callout.c: `co_char_min` (quadratic, measured) and `co_char_has` (linear per lookup, not measured separately), 0 in memfn/src. **Fix shape (class level):** export the search and use it at both sites, with a work count on the refusal path so a test can see the cost; more than a few lines, so not taken with r292's fixes.
+
+**Fixed (lane smallfix).** `pcrec_cpset_first` (src/core/cpset.c) is the one search, now over any sorted interval list; `co_char_min` searches both lists with it and `co_char_has` asks it. Instructions of the whole refusal at n = 2,000 / 4,000 / 8,000: 46 / 180 / 712 M before, 2.7 / 5.1 / 9.8 M after; the messages are the same. Work witness: tests/resource section 1f, `comin` (11,012 to 23,991 compared intervals at N = 1,000 / 2,000, ceiling 16 per lookup) and `cohas` (24 to 26); sabotage S5030, S5031.
+
+**Review r301** (the manager's changes on the same branch): a class of one interval, a literal, goes through neither call nor search, since the search made keyword lists up to 2.1x slower to refuse. And a subject the last try of the same way failed on is not judged again: the search judged one per PAIR of ways, each against every way, so the refusal was CUBIC in the ways before this change too. Instructions, before K205 / now: 400 keywords 213 / 52 M, 1,000 ways of one CJK letter and `q` 14,961 / 330 M (0.9 s to under 0.1 s), peak memory 26 / 4 MB. Witness `cotry`, sabotage S5055. The search stays quadratic in the ways.
+
+SIBLINGS. `cls_polarity` (src/opt/possessify.c) walks the context set from its start per class: at most about 128 intervals on every input found, left as it is (r301 SMALL-6; lane possquadfix edits it). Left, each a whole-list read or bounded: `nonascii_part` (src/ir/dfa.c, at most 64 intervals below U+0080), `nonascii_all`/`nonascii_same` (src/ir/dfa.c, need the whole set), the "any member above X" loops (src/parse/definitions.c, src/opt/lower_enc.c, src/enc/enc.c), and `cp_in` (src/ir/dfa.c), which is already a binary search but a second copy of it. None in memfn/src.
 
 ## K191 — FIXED (2026-12-21, branch lane/adm1221; found by lane flipref3x, 2026-12-18, r250 F6; seen twice) — TOOLING DEFECT: `regen_pins.py` d3 re-pin overwrote every `d3_floor.tsv` row's provenance, dropping hand-written notes
 
@@ -48,7 +54,7 @@ CLASS: the attempt scan (used when `^`, `\A` or `\G` can be reached inside the p
 
 REPRO (re-run by the lane; default options, CPU seconds): four-letter words beside runs of `z` of 400 widths, 5,000 / 10,000 / 20,000 words: 7.9 / 8.7 / 11.8 s; 48,000 words and 680 widths (474,939 bytes, the critic's 100 s): 66 s and 1,726 MB.
 
-CLASS: a pass with a declared work limit that charges only part of its work. Siblings by grep: `PCREC_MAX_[A-Z_]*WORK` in src/core/limits.def is one row, this one, so no second pass has the shape by name; inside this pass the class is still open in two places, K203 (the comparison that confirms a fold) and K160 (the union a fold builds). K194 and K200 are the same reading of a limit elsewhere.
+CLASS: a pass with a declared work limit that charges only part of its work. Siblings by grep: `PCREC_MAX_[A-Z_]*WORK` in src/core/limits.def is one row, this one, so no second pass has the shape by name; inside this pass the class is still open in one place, K160 (the union a fold builds); the comparison that confirms a fold was the other (K203, fixed). K194 and K200 are the same reading of a limit elsewhere.
 
 **Fixed (src/opt/altnf.c).** (1) A pass for one width read every branch of the list twice; it now reads the branches of its own width, in one step each (the hash of "all but one position" comes from the branch's sum), a width with one branch gets no pass, and a width in which a whole sweep met no two branches with one key leaves the later sweeps. The whole list is still counted once per width in which two keys meet. Default options, instructions of the whole compile: 20,000 words and 400 widths 216 G before, 69 G after, the merge 11.5 and 0.02 s of CPU; 48,000 words and 680 widths 240 G and 247 MB after, the merge 0.12 s. With the VM forced, 30,000 words and 700 widths (399 KB, refused by the node limit): 26 s before, 0.13 s after. (2) Folds that enable folds ask for a sweep per two folds, so what the passes read is charged too, at one unit per 512 reads (`ANF_READS_PER_UNIT`); a count over the list costs an eighth of a read per branch, and two branches whose keys are equal by accident cost the positions their comparison read.
 
@@ -56,7 +62,7 @@ THE PRICE (review r287, ruled 2026-12-22: 512, and this is its last change). It 
 
 STILL REFUSED, only with the emitted-size limits lifted (`--engine=vm --max-emit-code-bytes=4000000 --max-emit-bytes=8000000`): the plain cascade from 29,500 rectangles (main: 60 G, 8 s), with 7 letters in front from 14,250 (93 G, 18 s), with 30 from 8,125 (217 G, 35 s), five widths beside 20,000 duplicates from 7,875 (160 G, 21 s). If the price ever has to move again, the cure to build instead is structural: skip a pass at a position where no two branches share a key, as a width is skipped today (r287 F8f).
 
-THE LIMIT IS PER CALL, not per compile: one call per alternation and attempt, and their times add up. Three alternations of 110 KB each: 12 calls, 4.2 s of merging in all (main 12.8 s), below the 10 s at which the calls of one attempt would have had to share it. One call that spends the limit takes 2.5 to 3.4 s when it goes on hashed reads, and 7.5 s when it goes on counting a list of 316,000 branches (1.2 MB, size limits lifted; main's default limits refuse a pattern over 500,000 bytes before the merge). What is not charged comes on top (K203).
+THE LIMIT IS PER CALL, not per compile: one call per alternation and attempt, and their times add up. Three alternations of 110 KB each: 12 calls, 4.2 s of merging in all (main 12.8 s), below the 10 s at which the calls of one attempt would have had to share it. One call that spends the limit takes 2.5 to 3.4 s when it goes on hashed reads, and 7.5 s when it goes on counting a list of 316,000 branches (1.2 MB, size limits lifted; main's default limits refuse a pattern over 500,000 bytes before the merge). What is not charged comes on top (the unions, K160).
 
 GIVES UP EARLIER: a list whose adjacency work plus a 512th of its reads goes over 1,000,000. Its matcher is then larger, and slower than the one main emits: a trade, on built patterns only. None in the corpus or pcrec-bench.
 
@@ -74,11 +80,15 @@ Review r283 found the two tables by width taken again for every list and round (
 
 Checks: tests/resource section 1g (360 KB, both rules, and the 200 rounds, under 320 MB and 4 s), tests/thread/run_compile_stack.sh (K194's shape under 64 MB); sabotage S4813, S4814, S4815, S4856, and S4793 re-aimed here.
 
-## K196 — OPEN (found by review r274 earlyref, F10 and F13, 2026-12-21; no plan row: a bug, D203) — a compile rescued by a retry, and one refused after it, still builds whole over-limit artifacts
+## K196 — FIXED (lane ledgerbuild, 2026-12-22; found by review r274 earlyref, F10 and F13, 2026-12-21; no plan row: a bug, D203) — a compile rescued by a retry, and one refused after it, still builds whole over-limit artifacts
 
-REPRO (the critic's, re-run by its coordinator): six nested `{41}` are refused at 2,975 MB although `--unroll=1` compiles in about 11 MB; a 242-byte ring of calls is refused at 597 MB. The same before and after K151's fix: the second, complete run is not stopped early (docs/dev/reviews/2026-12-21-r274-earlyref.md, GROWTH-1, RETRY-2).
+REPRO (the critic's, re-run by its coordinator): six nested `{41}` are refused at 2,975 MB although `--unroll=1` compiles in 17 MB; a 242-byte ring of calls is refused at 597 MB. The same before and after K151's fix: the second, complete run is not stopped early (docs/dev/reviews/2026-12-21-r274-earlyref.md, GROWTH-1, RETRY-2).
 
-CLASS: work done before a size refusal (K151, K154). **Fix shape (class level):** one ledger per attempt (code bytes, total bytes, nodes, arena bytes) with two answers past a bound, stop or count only; the complete run needs an over-limit attempt's figures, not its text, so it counts and discards, and the second run goes away.
+**Measured (lane attemptledger, 2026-12-22, at 8179f33e4; docs/dev/lanes/attemptledger_report.md):** both witnesses hold. The memory is the arena's per-node records, not the program text (2,893 of 2,976 MB on the nested `{41}`), so counting and discarding the text still takes 1,387 MB there. There is a SECOND cause, in the first run too: `vm_count_slots` walks every copy of a repeated body before the program is written. `(?:(?:(?:(?:[^x]y|y){20}|y){1,20}|y){20}){0,9}needle` compiles at 1,605 MB, a 2,740-byte pattern passes 4 GB, and twelve nested `{41}` pass 120 s.
+
+CLASS: work done before a size refusal (K151, K154).
+
+**Fixed (lane ledgerbuild, 2026-12-22; design review r290).** One run, in which every VM attempt stops at three times a size limit or at the VM-node limit, which is now a size refusal too, so the unroll ladder answers it (limits.md §8.1¶5, ¶6, §8.4¶1c). The slot count walks a repeated body once and multiplies (`vm_count_copies`), and an attempt's declared capacity is published before it can stop. Resident memory, before and after: six nested `{41}` 2,975 and 39 MB, the ring 597 and 15, the optional nest 1,605 and 127, the 2,740-byte pattern over 4 GB and 26, twelve nested `{41}` over 120 s and 0.1 s; each compiles at K=1. With the byte limits raised to 4e9 the node limit alone bounds an attempt, at several GB (twelve nested `{41}`; a ring of twelve calls over nested `{41}` 2.7 GB); `docs/dev/reviews/2026-12-22-r290-attemptledger-design.md` says 102 MB there, because the prototype reset its own peak counter at each attempt. Checks: tests/thread/run_compile_stack.sh MEMORY arm, tests/codegen/run_size_term.sh section 3c; rows S4907 to S4913. The passes before emission (K197, K198) stay outside it.
 
 ## K195 — OPEN (found by lane k192fix's sibling survey, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: a VM artifact with a DFA pre-scan runs that scan again after every failed attempt, quadratic in the subject
 
@@ -112,7 +122,7 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
-## K214 — OPEN (found by lane unrollfit, 2026-12-22; no plan row: a bug, D203) — WRONG ANSWER: an atomic or possessive exact count gives characters back
+## K214 — FIXED 2026-12-22 (lane unrollfit, S5041: the exact-count exit cuts; 602 of 4,112 generated patterns were wrong before, 0 after, against libpcre2; found by the same lane, no plan row: a bug, D203) — WRONG ANSWER: an atomic or possessive exact count gives characters back
 
 REPRO, with module `atomic-groups` enabled (`--features all`; without it the pattern is refused), default options otherwise: `(?>(a|ab){9})c` on `abababababababababc` matches (0,19); libpcre2 has no match. The same for `(a|ab){9}+c`, and for `(?>(?:a|ab){9})c` with `--engine=vm`. `{9,}` and `{9,12}` are right. With `--unroll=1` the counts start at 2: `(?>(a|ab){2}){2}` on `ababaa`.
 
@@ -148,7 +158,7 @@ REPRO: three nested `{1,1000}`: the artifact stamps 0; 1,000 `a` match and 5,000
 
 FIX SHAPE: a floor of 1, or a separate value for "no limit". It moves stamps, so it needs an abi event.
 
-## K208 — OPEN (found by review r294, F6, 2026-12-22; no plan row: a bug, D203) — MEMORY: the island analysis keeps about 4 MB per emitted copy until the attempt ends
+## K208 — FIXED 2026-12-22 (lane ledgerfix: a declined island analysis gives its memory back, S4966; the 45-character witness 3,082 to 24 MB; found by review r294, F6, 2026-12-22; no plan row: a bug, D203) — MEMORY: the island analysis keeps about 4 MB per emitted copy until the attempt ends
 
 REPRO: `(?:(?:(?:(?:[a-t][a-t][a-t]|z)){41}){41}){41}` (45 characters), default limits: 3,009 MB on lane/attemptledger, over 4 GB on main. Without a repeat: a 60-character alternation of class sequences written 320 times, 1,323 MB in both.
 
@@ -178,15 +188,27 @@ MECHANISM: `lctx_find` (src/ir/dfa.c) walks the whole chain of open loops for ea
 
 CLASS: K198's and K200's (work a limit does not see). FIX SHAPE: the invariant written beside the call says a hit is always the top of the chain, so asking only the top is enough; tried in the review: 134.8 to 43.4 G instructions, the same bytes over the corpus in two encodings. After lane/subsetwide lands (same file).
 
-## K203 — OPEN (found by review r287, F5, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: comparing two large equal classes while merging alternatives is not charged to any limit
+## K203 — FIXED 2026-12-22 (lane eqclass; found by review r287, F5, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: comparing two large equal classes while merging alternatives was not charged to any limit
 
-REPRO: 32 branches of 120 `\p{L}` with a blocker between every two, beside a cascade of 3,000 (67 KB of pattern), `-e utf8`: 25.6 s of compile on main 080fdb9b5; 14.8 s in one merge call on lane/altboundfix with half its limit charged (docs/dev/reviews/2026-12-22-r287-altboundfix-code.md, F5).
+REPRO: 32 branches of 120 `\p{L}` whose last five letters are `a` or `c` in every combination, `[a-z]*` between every two, beside a cascade of 3,000 (67 KB of pattern), `-e utf8`: 25.6 s of compile on main 080fdb9b5; 14.8 s in one merge call on lane/altboundfix with half its limit charged (docs/dev/reviews/2026-12-22-r287-altboundfix-code.md, F5). The last five letters matter: 32 equal branches are dropped as duplicates.
 
-REPRO 2, one-interval classes (lane altboundfix2): a cascade of 3,000 beside 300 branches of 1,500 letters that differ in the last one, a blocker between every two (500 KB, size limits lifted): 9.4 s in one merge call that ends at the limit, of which its reads explain about 2.5 s; main does not finish it in 120 s. So the length of the branches counts, not only their intervals.
+REPRO 2, one-interval classes (lane altboundfix2): a cascade of 3,000 beside 300 branches of 1,500 letters that differ in the last one, a blocker between every two (500 KB, size limits lifted): 9.4 s in one merge call that ends at the limit; main does not finish it in 120 s.
 
-MECHANISM: the merge confirms that two branches are equal by walking their classes interval by interval, and that walk is counted as one read however many intervals it has.
+MECHANISM: the merge confirms that two branches are equal at every position but one, in every sweep, and walked each class interval by interval to do it.
 
-CLASS: K198's (work the limit does not see). FIX SHAPE: one node per equal class within a call, so equality is a pointer test; it refuses nothing, and it relies on nodes never being written in place (confirmed by r287's identity critic). It takes REPRO 2 only a constant factor down, since each position is still visited.
+CLASS: K198's (work the limit does not see). What still reads intervals without a charge in src/opt/altnf.c (`grep -nE 'u\.cls\.(n|iv)|anf_(cls|iv)_'`): `anf_cls_of`, two reads per interval when a class enters the call or a fold makes it; `anf_cls_union` in a fold, and `anf_pd_join`/`anf_pd_same` in a head over an alternation, both K160's.
+
+REPRO 3 (review r297 F2): a fold can MAKE two branches equal. In `qx|qy|q*|q[xy]` the first two fold to the fourth and `q*` keeps it apart, and equal branches meet at every position, not at a few. Two such pairs of 15,000 letters beside a cascade of 100 (62 KB, default limits): 118 s of compile, 2.2 s now.
+
+**Fixed (src/opt/altnf.c), lanes eqclass and eqclassfix.** Each distinct set has one record per call (`AnfCls`), and two elements are equal when they point at the same one. The records are a tree on the bits of the class hash, so a lookup passes at most 32 of them and then only those with the same 64-bit hash, which are charged. (In the table of buckets first built, 8,190 classes chosen to share a bucket spent the merge's limit before a branch was compared, and a pattern that compiled was refused: r297 F1, never on main.) A branch equal to the head it meets is dropped there, whatever lies between. The records and the arrays that point at them live in a scope's arena and die with the call. A branch keeps its own node, so the trees are the same and nothing depends on nodes staying unwritten after the call, only on a published interval list, which nothing writes (cpset.c). The merge's other charges did not move.
+
+WHAT BOUNDS THE COMPARISON NOW (altnf.c's header has the argument; checked on 4,000 random lists, 2,082 sweeps, 0 over it). It is still not charged beyond the unit of the reach test after it. In a sweep that folds nothing, `m` branches of width `w` make at most `m log2 m` comparisons of `w` positions for `m w` reads charged: `log2 m` positions a read on average. The premises: a branch that stays makes at most one comparison a pass, and the branch it meets is a different one. A fold adds at most `3 min(m, w)` comparisons. A branch that folds makes one for each head it passes, once in the call, each paid by a reach test.
+
+Seconds in the first merge call, before / after: 60, 120, 240 `\p{L}` beside 3,000: 2.5 / 0.04, 11.9 / 0.06, 29.1 / 0.10; doubling both sizes (60 and 1,500; 120 and 3,000; 240 and 6,000): 3.4 / 0.02, 20.5 / 0.08, 82.0 / 0.42. REPRO 2: 9.9 / 4.0, and it ends at the limit. There the length of the branches is what is left, one pointer a position.
+
+Cost elsewhere: the emitted C of the corpus (6,269 patterns; byte and utf8, default and VM) does not move by a byte and its compile costs x1.0000 to x1.0003 in instructions. A call takes a 64 KB block for its records and returns it, which adds half to the peak heap (120 KB) of nine corpus patterns that are refused right after the merge; no pattern that compiles goes over x1.05.
+
+Checks: tests/resource section 1g (`cube`, `dup`, `bucket`, `clash`: counts against numbers computed from the pattern, no clock), tests/altcls/altnf_rules.rxt (two different classes built to share one 64-bit hash; four lists with a branch a fold makes equal to another), docs/dev/lanes/altbuild_evidence/fold_dup_diff.py (generated lists of that shape against libpcre2); sabotage S4934 to S4937, S4981 to S4984.
 
 ## K202 — OPEN (found by review r286, FORM-2, 2026-12-22; no plan row: a bug, D203) — PERFORMANCE CLIFF: a line-anchored pattern whose body crosses lines reads the rest of the subject once per line, in one call
 

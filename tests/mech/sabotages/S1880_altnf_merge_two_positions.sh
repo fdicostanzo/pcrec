@@ -21,7 +21,7 @@ SAB_REACH_EXPECT='alternation entry (2 branches)'
 SAB_REACH_POP='tests/utf8/altnf_lowering.rxt|^pattern \(\?i\)β|2'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return p < 0 ? b->sum : b->sum - anf_mix(b->ph[p], p);
+SAB_BEFORE='    return p < 0 ? b->sum : b->sum - anf_mix(b->cl[p]->h, p);
 }
 
 /* The first position other than `p` at which mergeable branches `a` and `b` of
@@ -31,7 +31,7 @@ static int anf_key_diff(const AnfBr *a, const AnfBr *b, int p)
 {
     int i = 0;
     while (i < a->w && (i == p || '
-SAB_AFTER='    return p < 0 ? b->sum : b->sum - anf_mix(b->ph[p], p) - (p > 0 ? anf_mix(b->ph[p - 1], p - 1) : 0);   /* SABOTAGE S1880: two positions left out of the key */
+SAB_AFTER='    return p < 0 ? b->sum : b->sum - anf_mix(b->cl[p]->h, p) - (p > 0 ? anf_mix(b->cl[p - 1]->h, p - 1) : 0);   /* SABOTAGE S1880: two positions left out of the key */
 }
 
 /* The first position other than `p` at which mergeable branches `a` and `b` of

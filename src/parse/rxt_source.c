@@ -4677,6 +4677,7 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
         d->pattern = r->value;
         d->flags = f;
         d->encoding = r->encoding;
+        d->features = r->features;
         d->exports = r->exports;
         d->file = s->path;
         d->line = r->line;
@@ -4962,8 +4963,8 @@ int pcrec_rxt_source_resolve(RxtSource *src,
         } else {
             /* UNION, spelled as the comma-join `--features` already reads.
              * No vocabulary is restated here: a join that is not a legal
-             * spec (`all`, `none` and the frozen set names are whole-spec
-             * words, not list members) is refused by
+             * spec (`none` is a whole-spec word, not a list member; `all`
+             * and the frozen set names are both) is refused by
              * `pcrec_enabled_set_spec` in its own words, and the CLI adds
              * the one sentence that names the way forward — `features
              * only` on the block. Duplicating that vocabulary here to

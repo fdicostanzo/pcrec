@@ -535,6 +535,10 @@ static void cg_wedges(const Ast *a, CgW *w)
             a = t;
             continue;
         }
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a) cg_wedges(f->body, w);
+            a = a->l;
+            continue;
         }
         /* No `default:` — coding_guide §1.3. */
         return;

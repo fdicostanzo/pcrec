@@ -49,6 +49,7 @@
   - [§7.10](#s7-10) Module `vars`
   - [§7.11](#s7-11) Module `callouts`
   - [§7.12](#s7-12) Module `code-c`
+  - [§7.13](#s7-13) Module `bool-ops` (PROVISIONAL)
 - [§8](#s8) Recognised constructs without a producer, and excluded ones
   - [§8.1](#s8-1) Not built
   - [§8.2](#s8-2) Excluded
@@ -128,7 +129,7 @@
 
 <a id="s2-3-p1"></a>[2.3¶1] Every construct outside the base tier (§5) belongs to exactly one module, named in `--list-syntax`'s `module` column. A compile enables a set of modules; a construct whose module is not enabled is refused with `requires module 'X'`.
 
-- <a id="s2-3-p2"></a>[2.3¶2] The set is chosen by `--features LIST` (`cli.md` §1.17) or `pcrec_options.features` (`match_api.md` §8.2). `LIST` is either a comma-separated list of module names, or exactly one of `std1`, `all` or `none`; a named set does not combine with module names (`--features std1,quoting` is refused as an unknown module `std1`).
+- <a id="s2-3-p2"></a>[2.3¶2] The set is chosen by `--features LIST` (`cli.md` §1.17) or `pcrec_options.features` (`match_api.md` §8.2). `LIST` is `none`, or a comma-separated list whose members are module names, `std1` and `all` (`--features std1,quoting` enables three modules). `all` does not contain module `bool-ops` (§7.13) or module `code-c` (§7.12).
 - <a id="s2-3-p3"></a>[2.3¶3] With no `--features`, the set is `std1` = {`classes`, `modifiers`}. An explicit list REPLACES `std1`; it does not add to it: `--features named-groups` compiles `(?<n>a)` and refuses `\d` and `(?i)`.
 - <a id="s2-3-p4"></a>[2.3¶4] `-e utf8` enables `unicode-props` and `ucp` in addition to whatever the list names.
 - <a id="s2-3-p5"></a>[2.3¶5] `--features none` enables nothing: `\d`, `[[:digit:]]`, `[\d]` and `(?i)` are refused, naming `classes` and `modifiers`.
@@ -143,7 +144,7 @@
 
 | shape | marker in the diagnostic | means |
 |---|---|---|
-| 1 gated | `requires module 'X'` | the construct is real and owned by module `X`, which this compile did not enable (module `verbs` uses this shape at every gate state, §8.1) |
+| 1 gated | `requires module 'X'` | the construct is real and owned by module `X`, which this compile did not enable (module `bool-ops` has no such refusal: without it `&` and `~` are ordinary characters, §7.13; module `verbs` uses this shape at every gate state, §8.1) |
 | 2 unbuilt | `module 'X' is enabled but ... is not implemented yet` | `X` is enabled and has no producer for this construct |
 | 3 out of scope | `is outside pcrec's scope and no module will implement it` | real PCRE2 syntax pcrec excludes permanently (§8.2) |
 | 4 engine | `requires the VM engine, which --engine=dfa excludes` | the construct (as rewritten, §4.5) needs the VM and `--engine=dfa` was requested |
@@ -175,7 +176,7 @@
 <a id="s3-1"></a>
 ### 3.1 Structure
 
-<a id="s3-1-p1"></a>[3.1¶1] The grammar below fixes structure and precedence; each terminal is defined by the section named beside it. Quantifiers bind tighter than concatenation, which binds tighter than `|`.
+<a id="s3-1-p1"></a>[3.1¶1] The grammar below fixes structure and precedence; each terminal is defined by the section named beside it. Quantifiers bind tighter than concatenation, which binds tighter than `|`. Module `bool-ops`, where enabled, puts one more level between concatenation and `|` (§7.13¶2).
 
 ```
 pattern      = { start-option } alternation ;                (* §7.8, §8.1 *)
@@ -406,7 +407,7 @@ group        = "(" alternation ")"                            (* capturing, §5.
 <a id="s7"></a>
 ## 7. Opt-in modules
 
-<a id="s7-p1"></a>[7¶1] Each module in this section has producers and is enabled by naming it in `--features` (or by `all`); `ucp` and `unicode-props` are also enabled by `-e utf8` (§2.3).
+<a id="s7-p1"></a>[7¶1] Each module in this section has producers and is enabled by naming it in `--features` (or by `all`, except `bool-ops`, which only its own name enables and whose patterns this build refuses, §7.13); `ucp` and `unicode-props` are also enabled by `-e utf8` (§2.3).
 
 <a id="s7-1"></a>
 ### 7.1 Module `assertions`
@@ -576,6 +577,38 @@ group        = "(" alternation ")"                            (* capturing, §5.
 
 <a id="s7-12-p3"></a>[7.12¶3] Refused: a segment with no grant; an unknown, empty or repeated attribute; a segment containing a character that makes the code a reviewer reads differ from the code gcc compiles (a `Bidi_Control` or `Default_Ignorable_Code_Point` character, U+0085, U+2028, U+2029, a carriage return not followed by a line feed, a vertical tab, a form feed, any other C0 control character, or DEL; `match_api.md` §11.9¶3), named with its code point; a segment in a definition read from another file through a `lib` line (`rxt_format.md` §1.1); and every placement module `callouts` refuses (§7.11¶3).
 
+<a id="s7-13"></a>
+### 7.13 Module `bool-ops` (PROVISIONAL)
+
+<a id="s7-13-p1"></a>[7.13¶1] PROVISIONAL: the spelling and the rules of this module may change without notice, and in this build every pattern that uses one of its operators is refused. With the module enabled, `A&B` means the text `A` matches, accepted only where `B` matches exactly the same stretch, and `A&~B` the text `A` matches, accepted only where `B` does not match exactly that stretch. Only the module's own name enables it (`--features all,bool-ops`); `all` and the named sets do not contain it. Without the module `&` and `~` are ordinary characters, as in PCRE2.
+
+<a id="s7-13-p2"></a>[7.13¶2] Structure. A branch (§3.1) becomes `operand { "&" operand }` with `operand = [ "~" ] item { item }`: `&` binds looser than concatenation and tighter than `|`, so `ab&cd|e` is `(?:(?:ab)&(?:cd))|e`, and `~` covers its whole operand. `(?:…)` groups. `~` may stand only at the very start of an operand, before an option setting too (`~(?i)B`, not `(?i)~B`), and an operand may not be empty or hold nothing but an option setting; `(?:)` spells the empty text. `\&`, `\~`, `[&~]` and `\Q&~\E` are the plain characters. The first operand without `~` is the one that takes the text, wherever it stands (`~B&A` is `A&~B`), and at least one operand must be without `~`: `(?s:.*)&~B` spells "any text except `B`".
+
+<a id="s7-13-p3"></a>[7.13¶3] Meaning. Every operand is tested against the same stretch, and that stretch is all the operand sees: inside an operand `^` and `\A` hold at its first character, and `$`, `\Z` and `\z` at its end (`$` and `\Z` also before one final newline). An operand starts under the pattern's own options (`-i`, a leading `(*UCP)`), not under an inline option set outside it. An inline option set inside an operand lasts to the end of the enclosing group, as in PCRE2, not to the end of the operand.
+
+<a id="s7-13-p4"></a>[7.13¶4] Refusals. A pattern with an operator of this module is refused with the first of these messages that applies, and the offset of the construct it is about.
+
+| the pattern has | message |
+|---|---|
+| an operand with nothing in it | `'&' has an empty operand; write (?:) for the empty text` (`'~'` where the operand has one) |
+| a `~` elsewhere | `'~' stands only at the very start of an operand of '&', before any option setting; write \~ for the character` |
+| only complements | `'&' needs a part that matches text; every part here is a complement; for any text except B, write (?s:.*)&~B` |
+| an inline option in force at the first operand or at an `&` | `an inline flag is in force around '&', which is not supported yet; write it on each part that needs it, operands included, as (?i:...)` |
+| an `&` inside a filter of another, other than `A&(?:B&C)` | `'&' inside a filter of another '&' is not supported yet` |
+| a subroutine call in an operand, or to a group that holds an `&` or lies in an operand | `a subroutine call into or inside '&' is not supported yet`, and for a group that can be written out `; write the group out where it is called` |
+| `\G` in an operand | `\G cannot be used inside '&': it reads the search start, not the matched text` |
+| `(?m)^` or `(?m)$` in an operand | `a multiline anchor inside '&' is not supported yet` |
+| a lookaround, `\b` or `\B` in an operand | `a lookaround or word boundary inside '&' is not supported yet` |
+| an anchor that is at the edge on some paths only, as in `(?:a\|)^b&..` | `this anchor is at the edge of the matched text on only some paths, which is not supported inside '&'` |
+| an atomic group or possessive quantifier that pcrec could not remove (it removes one around a repeat whose cut changes nothing) | `this atomic group needs the VM engine, which cannot run '&'`, or `this possessive quantifier ...` |
+| another construct that needs the VM (`--list-syntax`, column `engines`) | `X needs the VM engine, which cannot run '&'`, `X` the construct |
+| a capture group a match can set | `captures need the VM engine, which cannot run '&'; pass --no-captures` |
+| `--engine=vm`, `-fprefilter` or `--emit-ir` | `OPTION needs the VM engine, which cannot run '&'` |
+| `\b` or `\B` beside the `&` over the Unicode word set, under `-e utf8` | `'&' beside a word boundary over the Unicode word set is not supported yet; restrict the boundary's word set, as (?aW:\b)` |
+| none of these | `'&' is not built yet` |
+
+<a id="s7-13-p5"></a>[7.13¶5] A `.rxt` definition that holds an operator is subject to the same refusals, and a pattern that calls it is refused as a call into an `&`. The artifact's features list decides how a definition is read; a definition whose own `features` line disagrees with it on this module is refused (`rxt_format.md` §1.5¶5). The two messages about an `&` inside a filter and about a call begin `definition 'NAME' (FILE:LINE): ` when the construct stands in a definition's text. Every other message gives its offset alone, which then counts from the start of the definition's text.
+
 <a id="s8"></a>
 ## 8. Recognised constructs without a producer, and excluded ones
 
@@ -637,6 +670,7 @@ group        = "(" alternation ")"                            (* capturing, §5.
 7. <a id="s9-p8"></a>[9¶8] — retired (the difference is gone; §3.2¶2).
 8. <a id="s9-p9"></a>[9¶9] Module `callouts`. pcrec's answer for a callout pattern is the backtracking-order answer; libpcre2's moves with its optimizations, so the two agree where libpcre2's answer does not depend on them (`match_api.md` §11.6). A `consume` callout and the binding by symbol have no PCRE2 form.
 9. <a id="s9-p10"></a>[9¶10] Module `code-c`. PCRE2 reads ``(?C`c: ...`)`` as a string callout and passes its text to the application's callout function; pcrec compiles the text as C. The two read the same bytes as the same pattern, so a PCRE2 callout function that runs the same code gives the same answers under §9¶9's rule.
+10. <a id="s9-p11"></a>[9¶11] Module `bool-ops` (provisional). With the module enabled, an unescaped `&` or `~` outside a class is pcrec syntax with no PCRE2 meaning (§7.13).
 
 <a id="s10"></a>
 ## 10. Construct index
@@ -789,3 +823,5 @@ group        = "(" alternation ")"                            (* capturing, §5.
 | `$` |  | §5.8 |
 | `${name}` | `vars` | §7.10 |
 | `(a)` |  | §5.7 |
+| `a&b` | `bool-ops` | §7.13 |
+| `a&~b` | `bool-ops` | §7.13 |

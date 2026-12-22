@@ -1476,9 +1476,16 @@ int main(int argc, char **argv)
          * D110): W1 2605 -> 2623 -> 2623; W2 31 -> 49 -> 49; W3 2729 -> 4063
          * -> 2748 (the spine pairs were 1,316 of W3's points, `\p{L}`'s
          * lowered utf8 tree); W4 457 -> 639 -> 583; W5's loop calls 411 ->
-         * 429 -> 429. `make test-alloc`, 2026-12-15. */
+         * 429 -> 429. `make test-alloc`, 2026-12-15.
+         *
+         * [K203] re-pinned UP 1136 -> 1139 (of 1226, BASE 1220; sustained
+         * still 0): the alternation merge opens a scope for its class
+         * records, which adds 6 heap calls here, 3 absorbed by the same
+         * fallback and 3 diagnosed. Lane eqclass, 2026-12-22. Re-taken
+         * by lane eqclassfix with the records in a tree and no bucket table:
+         * the same, since the table too lived in the scope's one block. */
         { "W6 (compound split)",   "^abc|x+$",   PCREC_ENC_BYTE, 0, 0,
-          504, 1136, 0,
+          504, 1139, 0,
           "the compound row's by-design fallback: a refused part compile "
           "leaves the plain artifact (compound.c)", NULL, 0, 0, 0 },
     };

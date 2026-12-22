@@ -69,6 +69,7 @@ editing here: read NOTES.md first (binding rules: every test expectation is orac
 - checkers_d27/ — [CHECKERS] D27 cells (`make test-checkers-d27`).
 - subst/ — [M4-SUBST] `make test-subst`: the subst artifact against `pcre2_substitute`.
 - subst-extended/ — module `subst-extended` cells ([M4-SUBST]).
+- bool_ops/ — module `bool-ops` ([CHECKERS] U7b, `A & B`): `make test-bool-ops`.
 - callouts/ — module `callouts` ([INLINE-C] 1b): `make test-callouts`.
 - code/ — module `code-c` ([INLINE-C] 2): `make test-code`.
 - partlayout/ — [ENTRY-TABLE] E1 `make test-partlayout`.

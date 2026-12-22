@@ -143,6 +143,10 @@ static PCREC_OWN_FRAME PdDesc lc_desc_of(LcMemo *m, const Ast *a)
     case A_VAR:
     case A_CALL:
         return pcrec_pd_node(cx, &m->pd, a, NULL, NULL);
+    case A_BOOL: {     /* the left operand's strings, less some: never exact */
+        PdDesc b = lc_desc(m, a->l);
+        return pcrec_pd_node(cx, &m->pd, a, &b, NULL);
+    }
     }
     return pcrec_pd_none();   /* unreachable under -Wswitch */
 }
@@ -172,7 +176,7 @@ static bool lc_bearing(LcMemo *m, const Ast *a)
         PCREC_SPINE_EACH(e, a, a->k) if (lc_bearing(m, e)) { b = true; break; }
         break;
     case A_CAP:
-    case A_ATOMIC:
+    case A_BOOL: case A_ATOMIC:     /* no lookbehind stands in an operand (span.c, row 7) */
     case A_WCLASS:
     case A_REP:
         b = lc_bearing(m, a->l);
@@ -314,7 +318,7 @@ static PCREC_OWN_FRAME void lb_walk(LbWalk *w, const Ast *a, LbAt at, const LbSt
             return;
         }
         case A_CAP:
-        case A_ATOMIC:
+        case A_BOOL: case A_ATOMIC:
         case A_WCLASS:
             a = a->l;
             continue;
@@ -469,7 +473,7 @@ static PCREC_OWN_FRAME LcIv lc_pwalk(LcPWalk *w, const Ast *a, const LcEdge *e, 
         return r;
     }
     case A_CAP:
-    case A_ATOMIC:
+    case A_BOOL: case A_ATOMIC:
     case A_WCLASS:
         return lc_pwalk(w, a->l, e, off);
     case A_CLASS:
@@ -787,7 +791,7 @@ static void lc_line_run(LcEnum *x, LcLine *l, int depth)
             lc_piece(x, l, depth, lc_desc(x->m, a), &stop);
             break;
         case A_CAP:
-        case A_ATOMIC:
+        case A_BOOL: case A_ATOMIC:
         case A_WCLASS:
             lc_push(l, LI_NODE, a->l, 0, 0);
             continue;

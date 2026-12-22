@@ -9,5 +9,6 @@ SAB_DESC='`(?m)$` is built as A_EOL instead of the MLINE_EOL context node, so it
 SAB_DOC_FIGURE='MEASURED 2026-10-20 (lane ctxbuild validation, solo mech row on the Linux dev box): corpus:509fail/70736pass,asrt:1fail/56pass -- DETECTED'
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'
-SAB_BEFORE='        if (cx->mods->multiline) return mline_ctx(cx, CTXFN_MLINE_EOL, apos);'
-SAB_AFTER='        (void)0;   /* SABOTAGE S1154: (?m)$ builds A_EOL */'
+SAB_BEFORE='        Ast *a = cx->mods->multiline ? mline_ctx(cx, CTXFN_MLINE_EOL, apos)
+                                     : node(cx, A_EOL);'
+SAB_AFTER='        Ast *a = node(cx, A_EOL);   /* SABOTAGE S1154: (?m)$ builds A_EOL */'

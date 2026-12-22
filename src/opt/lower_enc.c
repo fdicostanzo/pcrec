@@ -524,6 +524,11 @@ static bool subtree_is_identity(const LowerCtx *lc, const Ast *a)
             }
             continue;
         }
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a)
+                if (!subtree_is_identity(lc, f->body)) return false;
+            a = a->l;
+            continue;
         }
         /* No `default:` — mrl.c:18-24's rule; see lower_walk's twin comment. */
         return true;
@@ -595,6 +600,10 @@ static void lower_walk(LowerCtx *lc, Ast **slot)
             slot = s;
             continue;
         }
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a) lower_walk(lc, &f->body);
+            slot = &a->l;
+            continue;
         }
         /* No `default:` — mrl.c:18-24's rule, and `postresolve.c`'s. A node
          * kind added after this file is written must be a COMPILE ERROR here,
@@ -649,6 +658,10 @@ static void cap_sig(const Ast *a, int *n, uintptr_t *sig)
             }
             continue;
         }
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a) cap_sig(f->body, n, sig);
+            a = a->l;
+            continue;
         }
         return;
     }

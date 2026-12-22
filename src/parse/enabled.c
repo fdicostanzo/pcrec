@@ -179,16 +179,50 @@ static unsigned find_module_bits(const char *name, size_t len)
  * not a per-row test, so a module with one unflagged row still fails closed
  * in `all`, a named set and an explicit list alike (review 2026-10-27-r1-ic2
  * F5); tests/registry/registry_check.c asserts that a module's rows agree. */
-static unsigned invoker_only_mask(void)
+static unsigned flag_mask(unsigned RF_bit)
 {
     unsigned m = 0;
     for (size_t k = 0; k < sizeof kinds / sizeof kinds[0]; k++) {
         size_t n;
         const RegRow *rows = pcrec_registry(kinds[k], &n);
         for (size_t i = 0; i < n; i++)
-            if (rows[i].flags & RF_INVOKER_ONLY) m |= rows[i].feature;
+            if (rows[i].flags & RF_bit) m |= rows[i].feature;
     }
     return m;
+}
+
+static unsigned invoker_only_mask(void) { return flag_mask(RF_INVOKER_ONLY); }
+
+/* [CHECKERS] U7b: what `all` and the named sets leave out: the invoker-only
+ * modules, and the BY-NAME ones (RF_BY_NAME, `bool-ops`), which a features
+ * text enables by their own name only. The one home of that subtraction. */
+static unsigned outside_sets_mask(void)
+{
+    return invoker_only_mask() | flag_mask(RF_BY_NAME);
+}
+
+unsigned pcrec_by_name_mask(void) { return flag_mask(RF_BY_NAME); }
+
+const char *pcrec_by_name_differs(const char *spec, unsigned mask, bool *named)
+{
+    unsigned own = 0;
+    for (const char *p = spec;;) {
+        const char *comma = strchr(p, ',');
+        own |= find_module_bits(p, comma ? (size_t)(comma - p) : strlen(p));
+        if (!comma) break;
+        p = comma + 1;
+    }
+    for (size_t k = 0; k < sizeof kinds / sizeof kinds[0]; k++) {
+        size_t n;
+        const RegRow *rows = pcrec_registry(kinds[k], &n);
+        for (size_t i = 0; i < n; i++) {
+            const unsigned f = rows[i].feature;
+            if (!(rows[i].flags & RF_BY_NAME) || (own & f) == (mask & f)) continue;
+            *named = (own & f) != 0;
+            return rows[i].module;
+        }
+    }
+    return NULL;
 }
 
 /* The refusal every `features` text gets for an invoker-only module, one
@@ -268,6 +302,34 @@ static void install(unsigned mask, const char *label)
     render_modules(mask, g_enabled_modules, sizeof g_enabled_modules);
 }
 
+/* THE SETS a features text can name, alone or as a list member: `all`, and
+ * every D37 frozen set. True when `name` is one, with its modules in *bits.
+ * Checked before the module names, so "std1" resolves as a set. No set holds
+ * a module of `outside_sets_mask()`: `all` is every module a set may hold. */
+static bool set_bits(const char *name, size_t len, unsigned *bits)
+{
+    unsigned mask = 0;
+    if (len == 3 && !memcmp(name, "all", 3)) {
+        for (size_t k = 0; k < sizeof kinds / sizeof kinds[0]; k++) {
+            size_t n;
+            const RegRow *rows = pcrec_registry(kinds[k], &n);
+            for (size_t i = 0; i < n; i++) mask |= rows[i].feature;
+        }
+    } else {
+        const NamedFeatureSet *set = NULL;
+        for (size_t s = 0; s < sizeof g_named_sets / sizeof g_named_sets[0]; s++)
+            if (strlen(g_named_sets[s].name) == len &&
+                !memcmp(g_named_sets[s].name, name, len))
+                set = &g_named_sets[s];
+        if (!set) return false;
+        for (size_t i = 0; i < set->nmodules; i++)
+            mask |= find_module_bits(set->modules[i], strlen(set->modules[i]));
+    }
+    mask &= ~outside_sets_mask();
+    *bits = mask;
+    return true;
+}
+
 /* [REL-1.11] THE PURE RESOLVER: `pcrec_enabled_set_spec`'s own validation
  * and expansion logic, factored out to write NOTHING — no global, no
  * static buffer — so `compile_driver` can call it once per
@@ -287,64 +349,37 @@ int pcrec_enabled_resolve_spec(const char *spec, unsigned *mask_out,
     unsigned mask = 0;
     const char *label;
 
-    if (!strcmp(spec, "all")) {
-        /* [INLINE-C] stage 2: `all` is every module a features text may
-         * name, so an invoker-only module (the GRANT column) is not in it. */
-        for (size_t k = 0; k < sizeof kinds / sizeof kinds[0]; k++) {
-            size_t n;
-            const RegRow *rows = pcrec_registry(kinds[k], &n);
-            for (size_t i = 0; i < n; i++) mask |= rows[i].feature;
-        }
-        mask &= ~invoker_only_mask();
-        label = "all";
-    } else if (!*spec || !strcmp(spec, "none")) {
-        mask = 0;
+    if (!*spec || !strcmp(spec, "none")) {
         label = "none";
+    } else if (set_bits(spec, strlen(spec), &mask)) {
+        label = spec;               /* the whole spec is one set's name */
     } else {
-        /* D37 named-set resolution: a spec that is EXACTLY one known frozen
-         * set's name (no comma, nothing composed with it) expands to that
-         * set's module list. Checked before the explicit-list parse below,
-         * so "std1" resolves as a SET rather than being looked up as a
-         * (nonexistent) module name. */
-        const char *named = NULL;
-        for (size_t s = 0; s < sizeof g_named_sets / sizeof g_named_sets[0]; s++) {
-            if (strcmp(spec, g_named_sets[s].name) != 0) continue;
-            for (size_t i = 0; i < g_named_sets[s].nmodules; i++) {
-                const char *m = g_named_sets[s].modules[i];
-                mask |= find_module_bits(m, strlen(m));
+        /* Every comma separates two names, so an empty name anywhere --
+         * leading, doubled or TRAILING (`classes,`) -- is looked up and
+         * refused; a `while (*p)` loop used to drop the trailing one. A list
+         * member is a module or a set (`all,bool-ops`, [CHECKERS] U7b);
+         * `none` is a whole spec only, since in a list it could add nothing. */
+        const char *p = spec;
+        for (;;) {
+            const char *comma = strchr(p, ',');
+            size_t len = comma ? (size_t)(comma - p) : strlen(p);
+            unsigned bits = 0;
+            if (!set_bits(p, len, &bits)) bits = find_module_bits(p, len);
+            if (bits & invoker_only_mask()) {
+                snprintf(err, errsz, INVOKER_ONLY_MSG, (int)len, p);
+                return -1;
             }
-            /* A named set is a features text too: no invoker-only module. */
-            mask &= ~invoker_only_mask();
-            named = g_named_sets[s].name;
-            break;
-        }
-        if (named) {
-            label = named;
-        } else {
-            /* Every comma separates two names, so an empty name anywhere --
-             * leading, doubled or TRAILING (`classes,`) -- is looked up and
-             * refused; a `while (*p)` loop used to drop the trailing one. */
-            const char *p = spec;
-            for (;;) {
-                const char *comma = strchr(p, ',');
-                size_t len = comma ? (size_t)(comma - p) : strlen(p);
-                unsigned bits = find_module_bits(p, len);
-                if (bits & invoker_only_mask()) {
-                    snprintf(err, errsz, INVOKER_ONLY_MSG, (int)len, p);
-                    return -1;
-                }
-                if (!bits) {
-                    snprintf(err, errsz, "unknown module '%.*s' (names are "
-                             "--list-syntax's module column; also 'all', "
-                             "'none', or a named set: std1)", (int)len, p);
-                    return -1;
-                }
-                mask |= bits;
-                if (!comma) break;
-                p = comma + 1;
+            if (!bits) {
+                snprintf(err, errsz, "unknown module '%.*s' (names are "
+                         "--list-syntax's module column; also 'all', "
+                         "'none', or a named set: std1)", (int)len, p);
+                return -1;
             }
-            label = "explicit";
+            mask |= bits;
+            if (!comma) break;
+            p = comma + 1;
         }
+        label = "explicit";
     }
 
     *mask_out = mask;
@@ -354,8 +389,9 @@ int pcrec_enabled_resolve_spec(const char *spec, unsigned *mask_out,
 }
 
 /* Parse an enabled-set spec: a comma-separated list of module names exactly
- * as `--list-syntax`'s module column spells them, "all", "none" / the empty
- * string, or (D37) a frozen named set's own name ("std1" today). Unknown
+ * as `--list-syntax`'s module column spells them, "all" or (D37) a frozen
+ * named set's own name ("std1" today), each alone or as a list member, or
+ * "none" / the empty string alone. Unknown
  * names are refused BY NAME — a typo must not silently enable nothing (the
  * --flavour rule, applied here). Returns 0 and installs the set, or -1 with
  * `err` filled and the set UNCHANGED. [REL-1.11]: now a thin caller of the

@@ -2100,7 +2100,7 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
 | `"overflowed-prefilter"` | `auto`, the VM was already chosen for another reason, and only its auto-selected prefilter's DFA overflowed, so the prefilter was dropped |
 | `"collapsed-prefilter"` | `auto`, a DFA build or its NFA overflowed a STATE cap, and the retry kept a prefilter by rebuilding it from the count-collapsed language (`tuning.md` §2.5, §2.17) |
 | `"declined-nullable"` | `auto`, a retry offered the count-collapsed prefilter and it was declined because the collapsed language is nullable; no prefilter survives, and the artifact is the one this compile produced without that retry (`tuning.md` §2.17) |
-| `"size-cap-retry"` | an emitted-SIZE cap (not a DFA state cap) refused the exact artifact and a retry rebuilt a smaller one that shipped (`limits.md` §8). The artifact's own stamps say which rung: on a VM hybrid, the count-collapsed prefilter survived (`RX_VM_PREFILTER_LANG "count-collapsed"`) or the ladder's last rung DROPPED the prefilter (`RX_VM_PREFILTER "none"` with `RX_VM_PREFILTER_WHY`); on a DFA artifact, the anchored match-here machine was dropped (`RX_DFA_MATCH "search-filter"`) or the premultiplied table was (`RX_DFA_TABLE` off `"premultiplied"`); on a VM artifact whose `RX_ENGINE_WHY` reads `"dfa over the emitted-size cap: …"`, the DFA itself was declined (`limits.md` §8.4 rung 4b): that artifact reads `RX_ENGINE "vm"`, `RX_VM_PREFILTER "none"` and carries NO `RX_VM_PREFILTER_WHY` (no prefilter was built and then dropped; the declined VM ships without one), so a consumer keys that rung on `RX_ENGINE_WHY`, never on `RX_VM_PREFILTER_WHY` |
+| `"size-cap-retry"` | an emitted-SIZE cap or the VM-node limit (not a DFA state cap) refused the exact artifact and a retry rebuilt a smaller one that shipped (`limits.md` §8). The artifact's own stamps say which rung: on a VM hybrid, the count-collapsed prefilter survived (`RX_VM_PREFILTER_LANG "count-collapsed"`) or the ladder's last rung DROPPED the prefilter (`RX_VM_PREFILTER "none"` with `RX_VM_PREFILTER_WHY`); on a DFA artifact, the anchored match-here machine was dropped (`RX_DFA_MATCH "search-filter"`) or the premultiplied table was (`RX_DFA_TABLE` off `"premultiplied"`); on a VM artifact whose `RX_ENGINE_WHY` reads `"dfa over the emitted-size cap: …"`, the DFA itself was declined (`limits.md` §8.4 rung 4b): that artifact reads `RX_ENGINE "vm"`, `RX_VM_PREFILTER "none"` and carries NO `RX_VM_PREFILTER_WHY` (no prefilter was built and then dropped; the declined VM ships without one), so a consumer keys that rung on `RX_ENGINE_WHY`, never on `RX_VM_PREFILTER_WHY` |
 
 - <a id="s6-3-3-p4"></a>[6.3.3¶4] **The last five are all "fell back"**, which `_ENGINE_WHY` cannot express (one exception: a `"size-cap-retry"` VM artifact whose DFA was declined, `limits.md` §8.4 rung 4b, carries `"dfa over the emitted-size cap: …"` in `_ENGINE_WHY`):
   the four overflow values share one prose string (`"dfa overflowed: …"`) and
@@ -2347,7 +2347,9 @@ it; `rx_info.scan != NULL` is its run-time reading.
 rung dropped the prefilter, and then beside `RX_VM_PREFILTER "none"` (the only
 `"none"` it accompanies), reading `"size cap retry, hybrid N > CAP"`: the
 refused exact artifact's bytes (not a discarded intermediate retry's) and the
-cap it exceeded (`limits.md` §8; D135). The figure includes the
+cap it exceeded (`limits.md` §8; D135). Where the refused attempt was stopped
+before its text was complete `N` is a lower bound, and where `CAP` is the
+VM-node limit both count nodes (`limits.md` §8.1¶5). The figure includes the
 `<PREFIX>_MEMFN_*` stamp lines, which render before the size is measured.
 
 <a id="s6-3-5-p4"></a>[6.3.5¶4] **`<PREFIX>_VM_PREFILTER_LANG`** and **`_VM_PREFILTER_LANG_WHY`** — on exactly
@@ -3069,8 +3071,9 @@ artifacts.
 
 <a id="s6-3-11-p1"></a>[6.3.11¶1] **`PCREC_FEATURE_SET`** and **`PCREC_FEATURE_MODULES`** — the feature-module
 set the artifact was built with (D37; §1): the named set, and the
-comma-separated modules. Under `--features all` every module's name is listed,
-whether or not the pattern uses it. `PCREC_*`-named but per-artifact, in the `.c`.
+comma-separated modules. Every enabled module's name is listed, whether or not
+the pattern uses it; under `--features all` that is every module `all` holds,
+which leaves out `bool-ops` and the embedded-code modules (`cli.md` §1.17¶3). `PCREC_*`-named but per-artifact, in the `.c`.
 
 <a id="s6-3-11-p2"></a>[6.3.11¶2] **`<PREFIX>_TUNE`** — the `--tune` position, a closed five-token string
 (`tuning.md` §5.3). At the default `"balanced"` nothing else differs from a
@@ -3475,8 +3478,9 @@ language refuses the compile through `pcrec_error`.
 <a id="s8-2-p7f"></a>[8.2¶7f] **`max_lookaround_dfa_cells`** is `--max-lookaround-dfa-cells=N`: the cells budget of a compile attempt whose lookaround the DFA hosts, over which the lookaround DFA is declined (`limits.md` §3.3.4a). Raise-only (¶2); 0 is the built-in `PCREC_MAX_LOOKAROUND_DFA_CELLS`. It is not a flag bit and does not move `rx_info.flags`.
 
 <a id="s8-2-p8"></a>[8.2¶8] **`features`** applies the CLI's `--features` lever per `pcrec_compile()` call:
-a comma-separated module-name list spelled as `pcrec --list-syntax`'s `module`
-column, the frozen named set `"std1"` (D37), `"all"`, or `"none"`. An unknown
+`"none"`, or a comma-separated list whose members are module names spelled as
+`pcrec --list-syntax`'s `module` column, the frozen named set `"std1"` (D37) and
+`"all"` (`"all,bool-ops"`; `cli.md` §1.17). An unknown
 name is refused by name, through `pcrec_error`, with the wording the CLI's
 `--features: <text>` line quotes minus that prefix.
 
