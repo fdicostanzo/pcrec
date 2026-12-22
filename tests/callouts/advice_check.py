@@ -86,6 +86,15 @@ ROWS = [
      [("^(?>ab|a)@bc\\z", "differs")]),
     ("(?:a|ab)@b*c", "the alternation", "unproven", "abc",
      [("(?>a|ab)@b*c", "same")]),
+    # the witness's characters (TEXT below): ways that share one character,
+    # the last of an interval; a printable one inside an interval that starts
+    # below 0x21; an interval that starts at the last printable one
+    ("(?:[bc]|[ab]c)@a", "the alternation", "changes", "abc",
+     [("(?>[bc]|[ab]c)@a", "differs")]),
+    ("(?:[\\x01-b]|[\\x01-b]c)@a", "the alternation", "changes", "abc",
+     [("(?>[\\x01-b]|[\\x01-b]c)@a", "differs")]),
+    ("(?:[\\x01~]|[\\x01~]c)@a", "the alternation", "changes", "a~c",
+     [("(?>[\\x01~]|[\\x01~]c)@a", "differs")]),
     # the subroutine call: the survey does not model a call, so never SAME
     (DEF + "(?&w)@ab", "the subroutine call", "changes", "ab",
      [(DEF + "(?>(?&w))@ab", "differs")]),
@@ -109,6 +118,14 @@ ROWS = [
     (DEF + "(?*(?&w))@a+c", "the non-atomic lookaround", "unproven", "ac",
      [(DEF + "(?=(?&w))@a+c", "same")]),
 ]
+
+# The witness text of the rows whose characters are chosen (another
+# choice may be a true witness too, but not a shared, printable one).
+TEXT = {
+    "(?:[bc]|[ab]c)@a": "bca",
+    "(?:[\\x01-b]|[\\x01-b]c)@a": "!ca",
+    "(?:[\\x01~]|[\\x01~]c)@a": "~ca",
+}
 
 # Every (construct, verdict) the rows must reach: each verdict for each row
 # kind that can reach it. A call is never PROVEN SAME and a lookaround is
@@ -233,6 +250,8 @@ def main():
                 bad("%s: PROVEN CHANGES with no witness subject: %s" % (pat, msg))
                 continue
             wit = unwit(m.group(1))
+            if TEXT.get(pat, wit) != wit:
+                bad("%s: the witness is %r, want %r" % (pat, wit, TEXT[pat]))
         subs = list(subjects(alpha)) + ([wit] if wit is not None else [])
         try:
             base = searches(oracle, site(pat, "none"), subs)
@@ -290,6 +309,8 @@ def main():
         bad("the rows reach %s, the declared set is %s" % (
             sorted(seen - REACH) or "nothing extra", sorted(REACH - seen) or "all"))
     print("advice checks passed: %d, failed: %d" % (npass, nfail))
+    if set(TEXT) - {r[0] for r in ROWS}:
+        bad("TEXT names no row: %s" % sorted(set(TEXT) - {r[0] for r in ROWS}))
     if npass == 0:
         print("FAIL: advice_check: nothing was checked")
         return 1
