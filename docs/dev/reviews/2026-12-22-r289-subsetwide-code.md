@@ -79,3 +79,4 @@ FREEZE DRIFT: see verify.md and process.md; no ruling or source change on main d
 - After the fix main reads the diff and re-runs F1 and the dual census; no further critic round.
 
 Process changes accepted: a constant that turns one budget's unit into another is attacked on the compiling shape with the largest ratio; a sabotage header names the red lines; the dual ignores the size cap of a new cache.
+- **F1, REPLACED 10:52 (`drop-the-charge`):** at weight 64 lane subsetwide2 found compiles of 2.3 to 4.4 s on main that are still refused or moved to the VM (`a{0,N}b` beside eight two-byte alternatives, 128 and 256 byte classes). The memo alone ends `fan 4000` in 5.0 s against 2.9 s with the charge. So the charge is REMOVED, not tuned a third time; F4 falls with it; K200 stays open with its measured remainder.
