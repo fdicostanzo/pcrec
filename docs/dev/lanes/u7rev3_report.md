@@ -37,7 +37,7 @@
 - `cells.py tally out/rev3/census.txt`: three 3 of 20, many 8 of 13, report 2 of 6.
 - `make -s test-plan-lint`, `test-doc-lint`, `test-spec-history`, `test-claudemd-size`: all green ("checks failed: 0", or 29 passed for the size check).
 - `python3 -I scripts/summary_lint.py --drift`: one drift left, `pred_mapping.md` on from_main.md, not this lane's ("drift 1 summaries, 0 fresh expired, 0 red"). `checkers_lookaround.md` updated and re-verified.
-- NOT run: the size half again (its committed output is the manager's run; the edited `census` command's own tally call was exercised only through `tally`); `run_all.sh`, since the model did not change.
+- NOT run: the size half again (its committed output is the manager's run; the edited `census` command ran on three small lines only, and prints its tally); `run_all.sh`, since the model did not change.
 
 ## Open points
 
