@@ -5109,9 +5109,11 @@ struct Ctx {
     /* K151, K196 THE SIZE STOP: the lower bounds of code and of source past
      * which an attempt stops emitting (0 only in the check build, which
      * completes every attempt), and whether this attempt stopped, there or at
-     * the VM node limit (`size_stopped_nodes`). */
+     * the VM node limit (`size_stopped_nodes`). `size_rung_past_nodes`: a rung
+     * of the unroll ladder run this attempt belongs to was within the node
+     * limit, whatever else refused it (`compile_driver` keeps it). */
     unsigned long long   size_stop_code, size_stop_total;
-    bool                 size_stopped, size_stopped_nodes;
+    bool                 size_stopped, size_stopped_nodes, size_rung_past_nodes;
 #ifdef PCREC_SIZE_FLOOR_CHECK   /* a test build's record (compile_driver) */
     bool                 size_floor_asked, size_floor_handoff;
     unsigned long long   size_floor_max, size_floor_total_max;

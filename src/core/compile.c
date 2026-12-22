@@ -58,13 +58,14 @@ void pcrec_ctx_nomem(Ctx *cx)
 }
 
 /* Can a retry row that leaves the VM program's node count as it is still help?
- * Not after a stop at the node limit, unless the program has a repeat to unroll
- * less: each row restarts the ladder, and a smaller `K` that failed on bytes
- * may fit without what the row drops. Otherwise the retry fails the same way,
- * at a whole compile's cost. */
+ * Not after a stop at the node limit, unless a rung of the ladder run that led
+ * here got past that limit and failed on something else: the row restarts the
+ * ladder, and that smaller `K` may fit without what the row drops. Where every
+ * rung stopped on nodes too, or no ladder ran, the retry fails the same way, at
+ * the cost of a whole ladder (r294 F2). */
 static bool size_same_nodes_can_help(const Ctx *cx)
 {
-    return !cx->size_stopped_nodes || (cx->job && (cx->job->vm_rungs & 0x10u) != 0);
+    return !cx->size_stopped_nodes || cx->size_rung_past_nodes;
 }
 
 /* Records a SIZE refusal for the retry rows, before the diagnostic that ends
@@ -2747,6 +2748,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     volatile SizeTermPhase st_phase = ST_DEFAULT;
     volatile int  st_idx = 0;          /* next ladder rung to try */
     volatile int  st_final_k = 0;      /* the K the FINAL attempt re-emits */
+    /* a rung of this ladder run completed, or failed on anything but nodes */
+    volatile bool st_past_nodes = false;
     volatile bool st_rescue = false;   /* the bar declined it; a cap took it */
     /* [ART-SIZE] at least one rung was EXCLUDED BY THE CAPACITY FLOOR (§3.3a).
      * Read only when the term ended on the default K, to tell "the bar said
@@ -2927,6 +2930,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         cx.size_stop_total = size_stop_bound(
             pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES)));
 #endif
+        cx.size_rung_past_nodes = st_past_nodes;
         if (st_phase == ST_LADDER) defo.unroll_k = SIZE_TERM_LADDER[st_idx];
         else if (st_phase == ST_FINAL) defo.unroll_k = st_final_k;
 
@@ -3022,6 +3026,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                  * escape would break a pattern that compiles today. */
                 int final_k = 0; bool rescue = false, capexcl = false;
                 st_ok[st_idx + 1] = false;
+                if (!cx.size_stopped_nodes) st_past_nodes = true;
                 st_k[st_idx + 1] = SIZE_TERM_LADDER[st_idx];
                 st_idx++;
                 job_cleanup(&cx);
@@ -3120,7 +3125,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                  * term read `option` and the ladder never ran again. */
                 defo.unroll_k = user_unroll_k;
                 st_phase = ST_DEFAULT; st_idx = 0; st_final_k = 0;
-                st_rescue = false; st_capexcl = false;
+                st_rescue = false; st_capexcl = false; st_past_nodes = false;
                 memset(st_k, 0, sizeof st_k);
                 memset(st_ok, 0, sizeof st_ok);
                 memset(st_code, 0, sizeof st_code);
@@ -3987,6 +3992,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         } else if (st_phase == ST_LADDER) {
             st_k[st_idx + 1] = SIZE_TERM_LADDER[st_idx];
             st_ok[st_idx + 1] = true;
+            st_past_nodes = true;
             st_code[st_idx + 1] = emit_code; st_total[st_idx + 1] = emit_tot;
             st_nodes[st_idx + 1] = cx.job->vm_emitted_nodes;
             st_fc[st_idx + 1] = cx.job->vm_frame_capacity;
