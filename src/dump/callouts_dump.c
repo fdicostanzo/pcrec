@@ -61,10 +61,10 @@ static const char *lc_escape(Arena *a, const char *s, size_t n)
  * ` > `. */
 static const char *lc_chain(Ctx *cx, const Ast *a)
 {
-    const RxtReach *g = a->u.callout.reach;
+    const RxtReach *g = a->u.callout->reach;
     if (!g) return "-";
     const RxtReachEdge *path[64];
-    const size_t n = pcrec_rxt_reach_chain(g, a->u.callout.reach_real, path,
+    const size_t n = pcrec_rxt_reach_chain(g, a->u.callout->reach_real, path,
                                            sizeof path / sizeof *path);
     StrBuf sb = { 0 };
     for (size_t i = 0; i < n; i++)
@@ -90,7 +90,7 @@ static void lc_hook(Ctx *cx, const char *artifact, size_t len, void *ud)
     LcRows *r = ud;
     for (int i = 1; i <= cx->ncallouts; i++) {
         const Ast *a = cx->callout_nodes[i];
-        const bool code = a->u.callout.bind == CO_CODE;
+        const bool code = a->u.callout->bind == CO_CODE;
         const char *src = "-";
         if (code) {
             size_t line, col;
@@ -100,19 +100,19 @@ static void lc_hook(Ctx *cx, const char *artifact, size_t len, void *ud)
         }
         const char *cells[LC_NCOLS] = {
             r->target,
-            pcrec_sb_fragf(&cx->arena, "%d", a->u.callout.site),
+            pcrec_sb_fragf(&cx->arena, "%d", a->u.callout->site),
             src,
-            lc_bind_name(a->u.callout.bind),
+            lc_bind_name(a->u.callout->bind),
             pcrec_callout_binding(cx, a).symbol,
-            code ? a->u.callout.lang : "-",
-            a->u.callout.consume ? "consume" : "check",
-            pcrec_callout_class_name(a->u.callout.fclass),
-            a->u.callout.why ? a->u.callout.why : "-",
-            code ? a->u.callout.trust : "-",
+            code ? a->u.callout->lang : "-",
+            a->u.callout->consume ? "consume" : "check",
+            pcrec_callout_class_name(a->u.callout->fclass),
+            a->u.callout->why ? a->u.callout->why : "-",
+            code ? a->u.callout->trust : "-",
             code ? lc_chain(cx, a) : "-",
-            a->u.callout.flag ? a->u.callout.flag : "-",
-            code ? lc_escape(&cx->arena, a->u.callout.text,
-                             a->u.callout.textlen)
+            a->u.callout->flag ? a->u.callout->flag : "-",
+            code ? lc_escape(&cx->arena, a->u.callout->text,
+                             a->u.callout->textlen)
                  : "-",
         };
         pcrec_sb_row(&r->rows, cells, LC_NCOLS);

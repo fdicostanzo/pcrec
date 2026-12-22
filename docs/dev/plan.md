@@ -599,6 +599,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-11-23): filed; nothing built. Axes double 500 up to the largest point under the limit n, so 65535/131069 are never points; five red-capped axes stop at 4000 where every point is under 0.25 s CPU and can never REPORT. Absent: memory cells, depth_families depths, cnt01/lazy/opt quantifiers, second/sole rows
   trigger: the first growth bug found outside the measured axes (the K160 class lives in alternation width), or the next growth-runner (tests/growth) axis review
   refs: tests/growth/run_growth.py doubling_axes; known_issues K160, K161, K162; [GROWTH-SWEEP]; add the limit n as the last point (a non-doubling step, ratio normalised by log2 of the size ratio)
+- [EARLY-REFUSE-CHECKS] STATE:not-started — checks the early size refusal still lacks (rest of review r274 F14)
+  filed: 2026-12-21 lane earlyrefuse2, from review r274 (docs/dev/reviews/2026-12-21-r274-earlyref.md F14)
+  status (2026-12-21): filed; the cheap half is built (memory caps on two accepted alternations, the lower bound held on every corpus pattern). Four left, below
+  trigger: a change to the call graph's storage, to the 3x stop (`size_stop_bound`), or to the inlining budget's drop order; else the next work on K196
+  refs: review r274 CHECKS-4, CHECKS-6 items 2 and 6; src/opt/callgraph.c; src/core/compile.c; K196
+  (1) No cell goes red if a targets-by-targets table comes back in the call graph. (2) The 3x margin is pinned from below only (run_fallback_table.sh seq-trialref has an attempt at 2.8x); a larger one moves memory and time and no check. (3) No witness has two equal contributors at the inlining budget's edge, so the tie rule (descending target number) is unchecked. (4) Four retry rows were never reached after an early stop (decline-product, drop-compound, drop-end-mark, drop-landmark-walk; 0 in 12,000 generated patterns): for them only the reading in docs/dev/lanes/earlyrefuse2_report.md says that a stopped attempt is safe; a witness for each is wanted.
 - [K160-ALTNF-CUBIC] STATE:not-started — pcrec_altnf's class fold is about cubic in single-char alternatives; budget never binds
   filed: 2026-11-22 lane k159r81, from review r81 COMPLEXITY-2
   status (2026-11-22): filed; nothing built. N distinct 4-byte characters, -e utf8: 0.61/3.38/24.2 s at 2000/4000/8000; the budget misses its own dominant term (K35 shape, a population nobody counts)
@@ -2822,12 +2828,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: the next MF_SITE_ABI layout event
   refs: docs/dev/reviews/2026-11-03-r5-memfn-sp1g.md; [KN-CARRIERLESS] (a member with no carrier is the same smell)
   1g's own "the kit never reads the digest" check reached no reader until its fix; a census of members against readers would catch the general case.
-- [K154-ALT-1M-MEM] STATE:not-started — a 1,000,000-way literal alternation spends over 3 GB before any size refusal (K154)
-  filed: 2026-11-21 lane grow2, from grow1's first full run (NEW-1)
-  status (2026-11-21): filed; nothing built. 500,000 alternatives spend 2.8 GB then refuse; 1,000,000 are killed at the 3 GB watchdog
-  next: trigger the next crash-family lane (K150/K151's); refuse before the work: an alternative-count or pattern-size estimate against the emitted-code limit on entry, with a limits.md row; the growth cell memory/alt_1m loses its `red`
-  refs: known_issues K154; docs/dev/lanes/grow2_report.md; tests/growth/cells.tsv
-  NOTE (2026-11-21, r73): memory/alt_past@500000 (not red) peaks at 2.77 GB, 88 % of the 3 GB runaway kill, the same linear-memory shape; a refusal before the work fixes both, and until then a loaded box or an allocator change can flip it red.
 - [GROWTH-DRIVER-UNIFY] STATE:not-started — one painted-thread driver and one pattern expander in the growth harness (r73 HOUSE-1/2)
   filed: 2026-11-21 manager, from review r73 (growth, code) rulings
   status (2026-11-21): the control already runs on growth_driver (r73 FIX-NOW); tests/thread/compile_stack_driver.c is a second copy of growth_driver.c still serving the width and unbuilt arms, and three expansion dialects remain (shell nest/rep/chain, Python nest() and spine())
@@ -2843,11 +2843,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-11-21): filed; nothing built. group.star.last.lit starts giving up (exit 3) at depth 45 on 'abc'; stamped capacity 2048 resume / 3072 trail frames, .subject_ceiling 4; libpcre2 10.46 answers; four growth cells carry K157:MATCHER
   trigger: the next change to the VM's backtracking frames (resume-stack or trail sizing, per-iteration frame need of a nested `*`, or the stamped subject ceiling); the compatibility defect is the give-up where PCRE2 answers
   refs: known_issues K157; docs/dev/lanes/grow6_report.md; tests/growth/run_growth.py (K157_CELLS); docs/spec/limits.md §8a, match_api.md §4¶3
-- [K151-CALLCHAIN-MEM] STATE:not-started — a call-target chain spends gigabytes in vm_build_region_saves before any refusal (K151)
-  filed: 2026-11-20 lane growfile, from growsurv KR-E
-  status (2026-11-20): filed; nothing built. `(?<g0>a(?&g1)?)...` at N=200 passes 2 GB; N=160 refuses by size
-  next: a refusal ceiling on targets x slots before the table is built, with a limits.md row; add the cell to [GROWTH-SWEEP]
-  refs: known_issues K151; docs/dev/lanes/growsurv_report.md L2/C10; src/gen/emit_vm.c (vm_build_region_saves)
 - [VM-SAFEPOINT] STATE:not-started — A BACK-EDGE SAFEPOINT PRIMITIVE IN THE VM (the trail checkpoint's general form)
   filed: 2026-10-29 manager, from review 2026-10-29-r2 SLOT-6 (lane trailgc3)
   status (2026-10-29): BOONIES, unscheduled. The K134 trail checkpoint is its only member; tests/vm/trail_checkpoints.py would become the generic "every weighted cycle passes a safepoint" check.

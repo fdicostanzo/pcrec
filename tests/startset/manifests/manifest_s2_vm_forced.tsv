@@ -3414,10 +3414,6 @@ tests/recursion/k93.rxt:54	--features recursion	283f3a28612b29627c7829283f312961
 tests/recursion/k93.rxt:63	--features recursion,atomic-groups	28283f3e612b292962283f312961
 tests/recursion/k93.rxt:70	--features recursion,named-groups	283f503c6e3e612b2962283f503e6e2961
 tests/recursion/k93.rxt:78	--features recursion	28612b2962283f2d312961
-tests/recursion/kreset.rxt:66	--features recursion,assertions,lookaround,match-start-reset	283f3d283f31292928615c4b6229
-tests/recursion/kreset.rxt:76	--features recursion,assertions,lookaround,match-start-reset	283f3d283f31292928615c4b622963
-tests/recursion/kreset.rxt:82	--features recursion,assertions,lookaround,match-start-reset	78283f3d283f31292928615c4b6229
-tests/recursion/kreset.rxt:88	--features recursion,assertions,lookaround,match-start-reset	283f21283f31292928615c4b622963
 tests/recursion/prefilter.rxt:44	--features recursion	283f3a287829297b307d61283f312962
 tests/recursion/prefilter.rxt:54	--features recursion	283f3a287829297b307d615c673c313e62
 tests/recursion/prefilter.rxt:61	--features recursion,named-groups	283f3a283f3c773e7829297b307d61283f26772962
@@ -5555,3 +5551,8 @@ tests/litscan/gates.rxt:372	--features all --encoding=byte	283f3a61627c63647c617
 tests/litscan/gates.rxt:500	--features all --encoding=byte	28617c6263295b612d7a5d7b387d2e71
 tests/litscan/gates.rxt:655	--features all --encoding=utf8	28617c6263295b612d7a5d7b387d2e71
 tests/litscan/gates.rxt:69	--features all --encoding=byte	283f3c3d7465295c642a283f3a7a2e7c2e7a29
+# pinregen landing of lane/earlyrefuse2 on main (2026-12-22): +4 rows (corpus, census_s1.py NO_BENCH=1), -4 gone (4 re-keyed same options and hex, 0 lost)
+tests/recursion/kreset.rxt:72	--features recursion,assertions,lookaround,match-start-reset	283f3d283f31292928615c4b6229
+tests/recursion/kreset.rxt:82	--features recursion,assertions,lookaround,match-start-reset	283f3d283f31292928615c4b622963
+tests/recursion/kreset.rxt:88	--features recursion,assertions,lookaround,match-start-reset	78283f3d283f31292928615c4b6229
+tests/recursion/kreset.rxt:94	--features recursion,assertions,lookaround,match-start-reset	283f21283f31292928615c4b622963

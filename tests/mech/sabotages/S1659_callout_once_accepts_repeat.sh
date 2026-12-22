@@ -9,5 +9,5 @@ SAB_DESC='the once check accepts a site inside a repeat (it refuses only a live 
 SAB_REACH='"$PCREC" -p rx --features all -o "$REACH_TMP/o.c" --pattern '\''(?:(?C1)(a))+'\'' && grep -qF '\''rx_callout_1.fn(&'\'' "$REACH_TMP/o.c" && echo REACH-CALLOUT-ONCE'
 SAB_REACH_EXPECT='REACH-CALLOUT-ONCE'
 SAB_COUNT=1
-SAB_BEFORE='    if (a->u.callout.once && c == CO_CLASS_REPEATED)'
-SAB_AFTER='    if (a->u.callout.once && c == CO_CLASS_REPEATED && !rep) /* [SABOTAGE S1659] */'
+SAB_BEFORE='    if (a->u.callout->once && c == CO_CLASS_REPEATED)'
+SAB_AFTER='    if (a->u.callout->once && c == CO_CLASS_REPEATED && !rep) /* [SABOTAGE S1659] */'

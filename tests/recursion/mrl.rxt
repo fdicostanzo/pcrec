@@ -44,9 +44,17 @@
 pattern ^(?:(?<g>(?&h)b)){0}(?:(?<h>x|(?&g))){0}(?&g)$
 features recursion,named-groups
 m "xb" 0 2
+g 1 -1 -1
+g 2 -1 -1
 m "xbb" 0 3
+g 1 -1 -1
+g 2 -1 -1
 m "xbbb" 0 4
+g 1 -1 -1
+g 2 -1 -1
 m "xbbbb" 0 5
+g 1 -1 -1
+g 2 -1 -1
 
 # ====================================================================
 # THE CONTROL CELL (design SS4.4b): a DIFFERENT recursive callee where infinity IS the correct fixpoint -- the pair together are the specification, not either alone.

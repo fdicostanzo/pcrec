@@ -1083,6 +1083,10 @@ KRESET = [
           note="the {0}-callee form of the same fact."),
         B(r"^(a(?1)?\Kb)$", [('m', "aabb")], RCK, groups=1,
           note="`\\K` inside a body that ALSO recurses."),
+        B(r"^(a\K(?1)?b)$", [('m', "aaabbb")], RCK, groups=1,
+          note="`\\K` BEFORE the call: the innermost level's is the last "
+               "one crossed, so a return that restored slot 0 would answer "
+               "the outermost level's (sabotage row S148)."),
     ]),
     # [DD-14 wave B+C, code lane] WAVE A2's SECOND OBLIGATION, DISCHARGED BY
     # MEASUREMENT rather than by a refusal.
@@ -1268,6 +1272,14 @@ BOTHLINKAGE = [
                "the linked region's per-copy families. \"aabc\" forces the "
                "alternation's second branch, so the cell fails if the capture "
                "half is dropped too."),
+    ]),
+    ("TWO LINKED CALLEES IN DIFFERENT CYCLES, both referenced after both "
+     "calls: each region saves its OWN slots, so one list shared between "
+     "them loses a capture (review r274 F4, sabotage row S4785).", [
+        B(r"^(a(?1)?b)(c(?2)?d)(?1)(?2)\1\2$",
+          [('m', "abcdabcdabcd"), ('m', "abcdaabbccddabcd"),
+           ('m', "aabbcdabcdaabbcd"), ('n', "abcdabcdabab"),
+           ('n', "aabbcdabcdabcd")], "recursion,backrefs", groups=2),
     ]),
 ]
 
@@ -1594,7 +1606,7 @@ MRL = [
      "right and the pattern MATCHES.", [
         B(r"^(?:(?<g>(?&h)b)){0}(?:(?<h>x|(?&g))){0}(?&g)$",
           [('m', "xb"), ('m', "xbb"), ('m', "xbbb"), ('m', "xbbbb")],
-          RCN, groups=0,
+          RCN, groups=2,
           note="mutual recursion, g calls h calls g -- MUST MATCH at "
                "every length in this sweep."),
     ]),
@@ -1992,7 +2004,7 @@ INLOOKAROUND = [
              note="THE CALLEE IS NOT IN A CYCLE AND STILL HAS NO WIDTH: `g` "
                   "is acyclic and calls `h`, which is recursive. Refused by "
                   "both, at the same offset (44). This is the cell that "
-                  "rules out `pcrec_callgraph_reaches(i, i)` as the maxw "
+                  "rules out `pcrec_callgraph_cyclic(i)` as the maxw "
                   "rule -- `g` is not in a cycle, so a cycle TEST answers "
                   "\"finite\" here, while the fixpoint's SATURATION "
                   "propagates the callee's UNBOUNDED into `g` for free. One "

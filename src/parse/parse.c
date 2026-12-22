@@ -46,11 +46,14 @@ static int  peekc2(Ctx *cx)      { return cx->pos + 1 >= cx->patlen ? -1 : (unsi
 /* The byte at the cursor, advancing past it (or -1 at end, unadvanced). */
 static int  nextc(Ctx *cx)       { return at_end(cx) ? -1 : (unsigned char)cx->pat[cx->pos++]; }
 
-/* Arena-allocates a bare Ast node of kind `k` with no fields set beyond `.k`. */
+/* Arena-allocates a bare Ast node of kind `k` with no fields set beyond `.k`,
+ * and an A_CALLOUT's out-of-line payload with it. */
 static Ast *node(Ctx *cx, AKind k)
 {
     Ast *a = pcrec_arena_alloc(&cx->arena, sizeof(Ast));
     a->k = k;
+    if (k == A_CALLOUT)
+        a->u.callout = pcrec_arena_alloc(&cx->arena, sizeof(AstCallout));
     return a;
 }
 

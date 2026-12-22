@@ -237,7 +237,8 @@ fi
 # fseq ID TRACE-KEY RC EXPECTED PATTERN [args...]
 # EXPECTED is the hand-written `row@labels > row@labels ...` sequence of the
 # compile's `CANDTRACE fallback` records ("(none)": no arrival at all), RC
-# `ok` or `refused`. A trace compiler that prints NO fallback record on a
+# `ok` or `refused`. `||` stands where the driver began its second, complete
+# run (the `rerun` record, K151): a compile that stopped an attempt early. A trace compiler that prints NO fallback record on a
 # witness expected to arrive is a FAIL like any other mismatch: a record
 # site that stopped printing reads as "(none)" and never as a pass.
 fseq() {
@@ -248,8 +249,9 @@ fseq() {
         >/dev/null 2>"$WORK/$id.trace"
     rc=$?
     trace_sane "sequence $id [$key $* '$pat']" "$rc" "$WORK/$id.trace" || return
-    got="$(awk -F'\t' '$1 == "CANDTRACE" && $2 == "fallback" { split($4, w, " ");
-            s = s (s == "" ? "" : " > ") w[1] "@" $3 } END { print (s == "" ? "(none)" : s) }' \
+    got="$(awk -F'\t' '$1 == "CANDTRACE" && $2 == "rerun" { s = s " ||"; again = 1 }
+            $1 == "CANDTRACE" && $2 == "fallback" { split($4, w, " ");
+            s = s (s == "" ? "" : again ? " " : " > ") w[1] "@" $3; again = 0 } END { print (s == "" ? "(none)" : s) }' \
             "$WORK/$id.trace")"
     if [ "$erc" = ok ] && [ "$rc" -ne 0 ]; then
         bad "sequence $id [$key $* '$pat']: refused (rc $rc), expected to compile; rows: $got"; return
@@ -469,12 +471,14 @@ nfa_pf nfapf-deny overflowed-dfa      none   -fno-prefilter-collapse
 # [K179] the refusal text after a decline is the VM's own when the VM is over a
 # cap too (a 40,000-word alternation: more than 131,072 NFA states AND VM
 # nodes), never the NFA's: the pattern is an .rxt (over one argv string's size).
+# Its 599,999 bytes are over the shipped code limit by themselves (K154), and an
+# entry refusal reaches neither cap: both size limits are raised out of the way.
 python3 -I -c '
 import random
 random.seed(1)
 ws = ["".join(random.choice("abcdefghijklmnop") for _ in range(14)) for _ in range(40000)]
 print("target rx = t\npattern " + "|".join(ws) + "\nname t")' > "$WORK/nfaboth.rxt"
-pcrec_run "$REF_trplain" --features all -o "$WORK/nfaboth.c" "$WORK/nfaboth.rxt" >/dev/null 2>"$WORK/nfaboth.trace"
+pcrec_run "$REF_trplain" --features all --max-emit-code-bytes=1000000000 --max-emit-bytes=1000000000 -o "$WORK/nfaboth.c" "$WORK/nfaboth.rxt" >/dev/null 2>"$WORK/nfaboth.trace"
 nb_rc=$?
 if [ "$nb_rc" -ne 0 ] && grep -q 'VM exceeds 131072 emitted nodes' "$WORK/nfaboth.trace" \
    && ! grep -q 'NFA exceeds' "$WORK/nfaboth.trace"; then
@@ -513,10 +517,23 @@ fseq seq-isl400   trplain ok 'drop-prefilter@size'                             "
 # [RUN-POS-SET] S2 landing (s2tri h3, abi 106): the union then `\d` is a set-form run, so the
 # VM-only attempt loop carries handoff rows and 4a fires after the prefilter drop (sizes +58 B).
 fseq seq-isl1000  trplain ok 'drop-prefilter@size > drop-handoff@size > drop-islands@size' "$(W_KWORDS 1000)"
-# T1 row 2 (the size term's trial catch), label `other`
+# T1 row 2 (the size term's trial catch), label `other`: a trial refused by a
+# limit other than the two size caps (the VM-node limit here; the ladder's own
+# total-size bound in seq-trialref). At the shipped code cap the early stop
+# (limits.md 8.1p5b) answers these trials first, label `size` (seq-early,
+# seq-earlyref), so the code cap is raised until no attempt passes 3x of it.
 fseq seq-trial    trplain ok 'size-term-trial@other > size-term-trial@other > size-term-trial@other' \
+                  "$W_TOWER" --engine=vm --max-emit-code-bytes=400000000
+fseq seq-early    trplain ok 'size-term-trial@size > size-term-trial@size > size-term-trial@size || size-term-trial@other > size-term-trial@other > size-term-trial@other' \
                   "$W_TOWER" --engine=vm
-fseq seq-trialref trlowsize refused 'size-term-trial@other > size-term-trial@other > refuse@size' "$W_NEST8"
+# K=8 is 358,311 code bytes, under 3 x 130,000; K=6/4/3 pass the ladder's 3 x 60,000 total bound; K=1 is over the
+# total cap. The backreferences keep the prefilter, the handoff and the islands (three rungs) out of the program.
+W_NEST8R="$W_NEST8$(printf '(?:.\\1)%.0s' 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20)"
+fseq seq-trialref trlowsize refused 'size-term-trial@other > size-term-trial@other > size-term-trial@other > refuse@size' \
+                  "$W_NEST8R" --max-emit-code-bytes=130000
+# the same stop on a compile that ends refused: `drop-islands` is asked as if the stopped program had islands (it is IN
+# the program, and the attempt never stamped it), which costs one more run of the ladder and no answer
+fseq seq-earlyref trlowsize refused 'size-term-trial@size > size-term-trial@size > size-term-trial@size > drop-islands@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > refuse@size' "$W_NEST8"
 # T1 row 10 (refuse) under every label it is asked on
 fseq seq-refovf   trplain refused 'refuse@overflow'                            '(?:ab){0,16000}' --engine=dfa
 fseq seq-refsize  trplain refused 'refuse@size'                                '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --size-cap=refuse --harness=no-start-landing

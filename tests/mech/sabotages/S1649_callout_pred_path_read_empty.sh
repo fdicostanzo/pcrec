@@ -17,4 +17,4 @@ SAB_AFTER='static First fst_row(const Ast *a)
 {
     const KindRow row = pcrec_ast_row(a);
     First r;
-    if (a->k == A_CALLOUT && !a->u.callout.consume) return fst_empty(true); /* [SABOTAGE S1649] */'
+    if (a->k == A_CALLOUT && !a->u.callout->consume) return fst_empty(true); /* [SABOTAGE S1649] */'

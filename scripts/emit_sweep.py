@@ -31,7 +31,7 @@ optional families ([START-TABLE] C0, docs/design/start_table.md §3.2-§3.3):
      .c streams' own engine choice for stream 1)
   4. composition: `--source FILE` over every `.rxt`/`.rxtin` under
      <tree>/tests/ (304 files at this writing) -- the ONLY route that
-     reaches vm_splice's DELIVER block (gated on a->u.call.deliver_n,
+     reaches vm_splice's DELIVER block (gated on a->u.call.deliver,
      written exclusively by src/parse/rxt_compose.c; no corpus .rxt file
      declares an `export`, and no argv pattern can express one -- w2a S2).
   5. registry dumps: the seven `--list-*` surfaces, whole-file byte
@@ -387,7 +387,7 @@ PINS = {
 DELIVER_FIXTURES = ("compose_delivers.rxtin", "deliver_forms.rxtin")
 
 # The DELIVER-block witness. vm_splice's DELIVER loop (src/gen/emit_vm.c,
-# the `for (j = 0; j < a->u.call.deliver_n; j++)` block) carries its own
+# the `for (int j = 0; j < dl.n; j++)` block) carries its own
 # "DELIVER: keep the callee's exported span..." role text ONLY into the
 # vm_ev() event stream that backs --emit-ir's listing -- and --emit-ir
 # cannot be combined with --source (the CLI refuses composing any query

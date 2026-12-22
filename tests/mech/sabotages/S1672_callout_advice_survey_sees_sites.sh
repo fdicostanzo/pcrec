@@ -10,5 +10,5 @@ SAB_DESC='the survey reads the check sites as written, so a site in the follow b
 SAB_REACH='"$PCREC" -p rx --features all -o /dev/null --pattern '\''a+(?C"x,once")b'\'' 2>&1 | grep -qF '\''that does not change what it matches'\'' && echo REACH-ADVICE-SAME'
 SAB_REACH_EXPECT='REACH-ADVICE-SAME'
 SAB_COUNT=1
-SAB_BEFORE='        if (!site[i].u.callout.consume) {'
-SAB_AFTER='        if (0 && !site[i].u.callout.consume) { /* [SABOTAGE S1672] */'
+SAB_BEFORE='        if (!site[i].u.callout->consume) {'
+SAB_AFTER='        if (0 && !site[i].u.callout->consume) { /* [SABOTAGE S1672] */'

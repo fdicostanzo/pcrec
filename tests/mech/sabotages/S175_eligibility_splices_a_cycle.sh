@@ -22,6 +22,9 @@
 # computed (its own `splice` flag is still false when its self-edge is read, so
 # the expansion looks small), it passes the size budget, and the guard turns
 # the resulting infinite descent into a NAMED internal error at compile time.
+# (r274 F7, 2026-12-21) TODAY the plant ends in a CRASH (exit 139), not in the
+# depth guard named above: another walk descends the cycle first. The row is
+# detected either way, since no recursive pattern compiles.
 SAB_ID="S175-eligibility-splices-a-cycle"
 SAB_FILE="src/opt/callgraph.c"
 SAB_SUITES="harness recursion"
@@ -29,5 +32,5 @@ SAB_HARNESS_TARGET="tests/recursion/leftrec.rxt"
 SAB_DESC="cg_eligibility stops settling cyclic targets first, so reaches(i,i) never disqualifies anyone and a RECURSIVE callee is marked CALL_SPLICE. Its expansion looks small (its own splice flag is still false when the self-edge is read), it passes the size budget, and the emitter is then asked to inline a callee that contains itself."
 SAB_DOC_FIGURE="PREDICTED: every recursive pattern in tests/recursion/ REFUSES TO COMPILE with 'a spliced subroutine call nested more than N deep, so the splice eligibility rule admitted a cycle' -- leftrec.rxt, whole.rxt's (?R) cells, mrl.rxt, slotfamilies.rxt and quantified.rxt all red as pattern-compile failures rather than as wrong answers. WITHOUT the splice-depth guard the same sabotage HANGS instead, which is the reading this row exists to make impossible; the guard is the product-side line that turns it into a diagnostic. The NON-recursive corpus stays green, which is the pair that names the failure. Canonical figure owed from run_sabotage_matrix.sh S175. MEASURED BY HAND at the wave: '(a(?1)?b)' refuses with 'a spliced subroutine call nested more than 1 deep while building the machine, so the splice eligibility rule admitted a cycle'; '(a)(?1)' and '(x)(?1)' still COMPILE, which is the green half. WITHOUT src/ir/nfa.c's splice-depth counter the same probe SEGFAULTED (stack overflow in compile_ast) -- that counter was added because this row could not otherwise be scored."
 SAB_COUNT=1
-SAB_BEFORE='        done[i] = pcrec_callgraph_reaches(cg, i, i);   /* cyclic: exp stays INF */'
-SAB_AFTER='        done[i] = false;   /* SABOTAGE S175 */'
+SAB_BEFORE='        if (cg->cyc[i]) continue;'
+SAB_AFTER='        /* SABOTAGE S175 */'

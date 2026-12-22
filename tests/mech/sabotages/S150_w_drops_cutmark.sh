@@ -58,7 +58,6 @@ SAB_DOC_FIGURE="MEASURED (design 5.3b axis C): W as first written gives 4 agree 
 # -> `before`/`after`) instead of as locals. The plant and its intent are
 # UNCHANGED; the row was re-driven solo after the re-aim rather than assumed.
 SAB_COUNT=1
-SAB_BEFORE='        vm_w_range(base[i], nstate,
-                   vm_slot_mark(v, before[i].mark),
-                   vm_slot_mark(v, after[i].mark));'
+SAB_BEFORE='                vm_w_range(v, &w, vm_slot_mark(v, before[j].mark),
+                                  vm_slot_mark(v, after[j].mark));'
 SAB_AFTER='        /* SABOTAGE S150: the CUT_MARK family leaves W */'

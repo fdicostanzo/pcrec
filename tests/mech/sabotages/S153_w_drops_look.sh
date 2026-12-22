@@ -62,10 +62,8 @@ SAB_DOC_FIGURE="ARGUED (design 5.3b), and the design's OWN FIRST VERSION PREDICT
 # -> `before`/`after`) instead of as locals. The plant and its intent are
 # UNCHANGED; the row was re-driven solo after the re-aim rather than assumed.
 SAB_COUNT=1
-SAB_BEFORE='        vm_w_range(base[i], nstate,
-                   vm_slot_lookmark(v, before[i].lookmark),
-                   vm_slot_lookmark(v, after[i].lookmark));
-        vm_w_range(base[i], nstate,
-                   vm_slot_lookpos(v, before[i].lookpos),
-                   vm_slot_lookpos(v, after[i].lookpos));'
+SAB_BEFORE='                vm_w_range(v, &w, vm_slot_lookmark(v, before[j].lookmark),
+                                  vm_slot_lookmark(v, after[j].lookmark));
+                vm_w_range(v, &w, vm_slot_lookpos(v, before[j].lookpos),
+                                  vm_slot_lookpos(v, after[j].lookpos));'
 SAB_AFTER='        /* SABOTAGE S153: the two LOOKAROUND families leave W */'

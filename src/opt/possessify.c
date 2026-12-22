@@ -1406,9 +1406,13 @@ typedef struct PCont {
 static void pss_walk(Pss *P, Ast *a, const uint8_t *follow, bool may_end,
                      const uint8_t *encl, PCont *k);
 
-/* A new chain link for item `node` (or the marker `capend`) before `next`. */
+/* A new chain link for item `node` (or the marker `capend`) before `next`.
+ * NONE on a context-only walk (`P->collect`), where no verdict is asked and
+ * so nothing reads the chain: those walks repeat up to once per call target,
+ * and a link per item per walk was a gigabyte on a 60 KB pattern (K165). */
 static PCont *pc_new(Pss *P, const Ast *node, int capend, PCont *next)
 {
+    if (P->collect) return next;
     PCont *c = pcrec_arena_alloc(&P->cx->arena, sizeof *c);
     c->node   = node;
     c->capend = capend;

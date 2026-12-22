@@ -29,6 +29,7 @@ struct VmBody {
     int         gdepth;
     VmStmt     *rec;
     int         nrec, reccap;
+    size_t      floor;      /* `vm_code_floor_of` summed over the records */
 };
 
 static const char *vm_kind_name(VmKind k);
@@ -759,6 +760,34 @@ static void vm_tile(VmBody *sb, const char *what)
                    sb->nrec, sb->clock, what);
 }
 
+/* K151: how much of record `r`'s text is CERTAIN to count against the
+ * emitted-code limit: the limit's own measure of it (`pcrec_emit_size_measure`:
+ * no comment, no table), less the SIMD text the limit does not charge
+ * (`simd0`: the body's guarded total before the record) and less every line
+ * that reads a class bitmap, the one thing a later pass rewrites
+ * (`pcrec_vm_stmt_respell`). 0 for a record that is not whole lines. */
+static size_t vm_code_floor_of(const VmBody *sb, const VmStmt *r,
+                               const PcrecEmitSize *simd0)
+{
+    const StrBuf *b = sb->b;
+    const size_t n = r->tend - r->tat;
+    if (!n || b->simd_open || b->p[r->tend - 1] != '\n' ||
+        (r->tat && b->p[r->tat - 1] != '\n'))
+        return 0;
+    const char *t = b->p + r->tat, *end = t + n;
+    bool open = false;
+    const PcrecEmitSize z = pcrec_emit_size_measure(t, n, &open);
+    if (open) return 0;
+    size_t less = z.prose + z.tables + (b->simd_size.total - simd0->total);
+    for (const char *q = t; (q = strstr(q, VM_CLS_READ)) != NULL && q < end; ) {
+        const char *a = q, *e = strchr(q, '\n') + 1;
+        while (a > t && a[-1] != '\n') a--;
+        less += (size_t)(e - a);
+        q = e;
+    }
+    return z.total > less ? z.total - less : 0;
+}
+
 /* THE ONE BUILD STEP every builder ends in: the tiling check, the kind's row,
  * the record appended, and its render into the body, timed by the clock. */
 static void vm_build(VmBody *sb, VmStmt *s)
@@ -782,11 +811,17 @@ static void vm_build(VmBody *sb, VmStmt *s)
     *r = *s;
     r->at = pcrec_sb_len_uncut(sb->b);
     r->tat = sb->b->len;
+    const PcrecEmitSize simd0 = sb->b->simd_size;
     row->render(sb, r);
     r->end = pcrec_sb_len_uncut(sb->b);
     r->tend = sb->b->len;
     sb->clock = r->end;
+    sb->floor += vm_code_floor_of(sb, r, &simd0);
+    pcrec_size_floor(sb->cx, sb->floor);
 }
+
+/* The bytes of finished code built so far (vm_stmt.h). */
+size_t pcrec_vm_b_code_floor(const VmBody *sb) { return sb->floor; }
 
 /* A zeroed record of kind `k`. */
 static VmStmt vm_rec(VmKind k)

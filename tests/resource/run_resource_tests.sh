@@ -1277,6 +1277,8 @@ minfast_case '(?:a|b){1,31000}'
 # Both must also still REFUSE / COUNT as before (the answer is checked, so a
 # witness that stopped reaching its site is red, [MECH-REACH]). The pattern
 # goes through a file: lb 64000 is 512 KB, past one argv string's limit.
+# It is past the emitted-code limit too, which refuses it unparsed (limits.md
+# 8.1p5), so the lb arm lifts the size limits to reach the site it times.
 # ---------------------------------------------------------------------------
 VLBGROW_CPU="${VLBGROW_CPU:-1}"
 echo "== [VLOOKBEHIND] r146 COMPILE-TIME GROWTH WITNESSES (CPU budget ${VLBGROW_CPU}s per compile) =="
@@ -1285,7 +1287,7 @@ vlbgrow_case() {   # $1 lb|cg, $2 N
     if [ "$kind" = lb ]; then
         python3 -I -c 'import sys; n=int(sys.argv[1]); sys.stdout.write("pattern (a)" + "(?<=\\1)y" * n + "(?<=\\1+)z\nfeatures all\n")' "$n" > "$f.rxt"
         want="every alternative of a lookbehind must have a bounded length (this one is unbounded) (pattern offset $((3 + 8 * n)))"
-        log="$("$ROOT_DIR/scripts/watchdog" -l "vlbgrow lb $n" -s "$K7_SECS" -c "$VLBGROW_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -o "$WORKDIR/vlbgrow.c" "$f.rxt" 2>&1)"   # [K37]: the wrapper IS the bound, on ONE line with the binary
+        log="$("$ROOT_DIR/scripts/watchdog" -l "vlbgrow lb $n" -s "$K7_SECS" -c "$VLBGROW_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx --max-emit-code-bytes=4000000 --max-emit-bytes=4000000 -o "$WORKDIR/vlbgrow.c" "$f.rxt" 2>&1)"   # [K37]: the wrapper IS the bound, on ONE line with the binary
         rc=$?
         [ "$rc" -eq 1 ] && case "$log" in *"$want"*) rc=0 ;; esac
     else

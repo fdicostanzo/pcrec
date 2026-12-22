@@ -61,7 +61,6 @@ SAB_DOC_FIGURE="ARGUED, not measured (design 5.3b). PREDICTED: an admitted empty
 # -> `before`/`after`) instead of as locals. The plant and its intent are
 # UNCHANGED; the row was re-driven solo after the re-aim rather than assumed.
 SAB_COUNT=1
-SAB_BEFORE='        vm_w_range(base[i], nstate,
-                   vm_slot_guard(v, before[i].guard),
-                   vm_slot_guard(v, after[i].guard));'
+SAB_BEFORE='                vm_w_range(v, &w, vm_slot_guard(v, before[j].guard),
+                                  vm_slot_guard(v, after[j].guard));'
 SAB_AFTER='        /* SABOTAGE S151: the EMPTY_GUARD family leaves W */'
