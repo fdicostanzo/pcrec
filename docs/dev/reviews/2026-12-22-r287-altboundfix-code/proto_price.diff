@@ -1,0 +1,58 @@
+--- a/src/opt/altnf.c
++++ b/src/opt/altnf.c
+@@ -153,7 +153,7 @@
+  * compile, which runs this pass up to five times (the size ladder's retries),
+  * is 0.4 s a call, 64 reads of 6 ns for each of a million units. A pass costs
+  * `ANF_PASS_READS` more than the reads it makes (clearing its buckets). */
+-#define ANF_READS_PER_UNIT 64
++#define ANF_READS_PER_UNIT 512
+ #define ANF_PASS_READS     3
+ 
+ /* Charges `n` reads; the remainder under a whole unit is carried. */
+@@ -406,23 +406,24 @@
+     return p < 0 ? b->sum : b->sum - anf_mix(b->ph[p], p);
+ }
+ 
+-/* Are mergeable branches `a` and `b` (one width) equal at every position but
+- * `p` (`p` = -1: at every position)? */
+-static bool anf_key_eq(const AnfBr *a, const AnfBr *b, int p)
+-{
+-    if (a->w != b->w) return false;
+-    for (int i = 0; i < a->w; i++)
+-        if (i != p && !anf_cls_eq(a->pos[i], b->pos[i])) return false;
+-    return true;
++/* The first position other than `p` at which mergeable branches `a` and `b` of
++ * one width differ, or that width when there is none (`p` = -1: no position
++ * is left out). */
++static int anf_key_diff(const AnfBr *a, const AnfBr *b, int p)
++{
++    int i = 0;
++    while (i < a->w && (i == p || anf_cls_eq(a->pos[i], b->pos[i]))) i++;
++    return i;
+ }
+ 
+-/* `anf_key_eq` for two branches whose key hashes are equal. A different pair is
+- * a false match, which can be built on purpose, so its comparison is charged:
+- * no loop over a chain is bounded by the hash alone (review r283 F3). */
++/* Are `a` and `b`, whose key hashes are equal, equal at every position but `p`?
++ * A different pair is a false match, which can be built on purpose, so the
++ * positions its comparison read are charged. */
+ static bool anf_key_confirm(AnfRun *r, const AnfBr *a, const AnfBr *b, int p)
+ {
+-    if (anf_key_eq(a, b, p)) return true;
+-    anf_tick(r, 1 + b->w);
++    int d = a->w == b->w ? anf_key_diff(a, b, p) : 0;
++    if (a->w == b->w && d == a->w) return true;
++    anf_tick_reads(r, 1 + d);
+     return false;
+ }
+ 
+@@ -544,7 +545,7 @@
+ static const int *anf_others(AnfRun *r, AnfMerge *m, int w)
+ {
+     if (m->counted == w) return m->other;
+-    anf_tick_reads(r, m->n);
++    anf_tick_reads(r, 1 + m->n / 8);
+     for (int i = 0; i < m->n; i++)
+         m->other[i + 1] = m->other[i] + (!m->b[i].dead && !(m->b[i].merge && m->b[i].w == w));
+     m->counted = w;
