@@ -1,0 +1,14 @@
+--- /var/tmp/pcrec-pcrec/scratch/crit-bool7c/trees/subject/src/ir/dfa.c	2026-12-22 15:29:31.000000000 -0500
++++ /var/tmp/pcrec-pcrec/scratch/crit-bool7c/plants/COORD-tail/tree/src/ir/dfa.c	2026-12-22 16:28:48.838408697 -0500
+@@ -1586,7 +1586,10 @@
+         n = resolve_into(pr, tmp, n, i, pr->nfa->chks[i].m->start, false);
+         if (n < 0) return -1;
+     }
+-    for (int i = below; i < nobl; i++) n = obl_insert(tmp, n, o[2 * i], o[2 * i + 1]);
++    int own = below;
++    for (; own < nobl && o[2 * own] < c + k; own++) n = obl_insert(tmp, n, o[2 * own], o[2 * own + 1]);
++    memcpy(tmp + 2 * n, o + 2 * own, (size_t)(nobl - own) * 2 * sizeof(int));
++    n += nobl - own;
+     int id = pay_make(pr, n, pay_dist(pr, pid));
+     return end ? pay_end(pr, id) : id;
+ }

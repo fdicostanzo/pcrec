@@ -48,6 +48,8 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CPLX-7** A memory arm with one cap shows only a floor on the regression it catches: ask for the smallest quadratic term that still passes.
 - **CPLX-8** A claim that a cost is NEW in the subject is tested with an attack built against BASE's algorithm too.
 - **CPLX-9** A fix that gives up earlier is measured on the WHOLE compile, not on the pass: giving up can cost more than finishing.
+- **CPLX-10** Vary the REPEAT around the unit as well as the unit's size: "linear in k" also needs how many times the step runs.
+- **CPLX-11** A function generalised from one item to k is measured on its OLD callers with many items pending, BASE against SUBJECT; a clean byte sweep says nothing about its speed.
 
 ## contract
 
