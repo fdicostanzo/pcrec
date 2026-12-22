@@ -865,7 +865,8 @@ static void reach_agree(Ctx *cx, const Nfa *nfa, const char *pat)
     }
 }
 
-/* ... from 0: no RESOLVE phase (nothing lies below `search_from`). */
+/* `rev_start_from` (product_sim.h) for a search from 0, which has no RESOLVE
+ * phase: nothing lies below `search_from`. */
 static int rev_start(Ctx *cx, const Dfa *d, const uint8_t *s, int n, int e,
                      int row, long *hits)
 {

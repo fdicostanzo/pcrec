@@ -9,8 +9,9 @@
  *                             and FIND-ALL. Prints one COUNT line. The expectation is libpcre2's and the Python
  *                             definition's, never pcrec's.
  *   span_check named          the lines printed in docs/design/checkers/span_row.md "Semantics", and its named cells.
- *   span_check pins           states built and minimized, per direction; the checker entries of one node; a filter body
- *                             that was not lowered exactly is refused by name; an ERASE record says it erased.
+ *   span_check pins           states built and minimized, per direction; what the payload edits of a search build walk and
+ *                             remember; the checker entries of one node; a filter body that was not lowered exactly is
+ *                             refused by name; an ERASE record says it erased.
  *
  * Machines, for a program with no `^` or `\G` outside its spans: the search, the reverse, match-here and the find-all
  * retry. Match-here is asked at every start up to the match. For the rest: the attempt machine and its retry, from
@@ -350,6 +351,13 @@ static const struct { const char *pat, *subject; char whole; const char *want; }
     { "\\d+&~7\\d*",                "7 12 77 37", '0', "2,4:2,4;8,10" },
     { "(?<=ab)c(?:^x&x)",           "abcx",       '0', "2,4:2,4" },
     { "^x|(?:^a&.)b$",              "cab",        '0', "1,3:1,3" },
+    /* Not the design's: cells a sabotage row needs, kept here because no stride drops them. The answers are
+     * span_answers.py's two oracles'. A lookahead pending when the loop comes round to START, above its member; one
+     * pending on each side of it (r300 F3); two filters on one node. */
+    { "(?:(?:[ab]&(?:[ab])+)(?!ba))+",                "aba",  '0', "1,3:1,3" },
+    { "(?=[ab]{1,3}c)(?:(?:[ab]&[ab])(?!ba))+c",      "abac", '0', "1,4:1,4" },
+    { "(?=[ab]{1,3}c)(?:(?:[ab]&~c)(?!ba))+c",        "abac", '0', "1,4:1,4" },
+    { "[ab]+&a.*&~.*b",                               "aab",  '0', "0,2:0,2" },
 };
 
 static int named_cells(void)
@@ -375,6 +383,10 @@ static const Pin pins[] = {              /* 0: not in the design, not compared *
     { "a+&~a",           { 3, 3, 3 }, { 3, 3, 3 } },
     /* the end-of-subject row: 10/8 without it, the answers the same */
     { "(?:[ab]+&~.*ab)\\z", { 15, 0, 7 }, { 4, 0, 0 } },
+    /* an `&` member whose checker dies while the left operand goes on ends the thread: 3/3 if it stays (r300 F4) */
+    { "a+&a",            { 2, 2, 2 }, { 2, 2, 2 } },
+    /* one lookahead pending twice in the same state is one member (r300 F8) */
+    { "(?:(?:[ab]{1,2}&~bb)(?!b{1,2}[bc][ab]))+", { 25, 14, 22 }, { 20, 6, 17 } },
 };
 static int got_built[3], got_min[3];
 
@@ -400,6 +412,31 @@ static Ast *hook_pins(Ctx *cx, Ast *root)
                         PCREC_MAX_TABLE_ENTRIES, b[i].root, false);
         got_built[i] = M.ne.n;
     }
+    pcrec_ctx_fail(cx, 0, DONE);
+}
+
+/* What the payload edits of a program's search build walk and remember (`Ctx.pay_cells`, `Ctx.pay_kept`): the pattern is
+ * `head`, `unit` k times, `tail`. The first two are r300's F2 at two repeats and the third its F1: without the memo they
+ * walk k * r * r members, with it the repeat does not count. The last repeats no edit; unbounded it would keep 48,047. */
+typedef struct { const char *head, *unit, *tail; int k; long long cells; int kept; } EditPin;
+static const EditPin edits[] = {
+    { "(?:a?",  "&a*",     "){100}",              200, 800, 3 },
+    { "(?:a?",  "&a*",     "){200}",              200, 800, 3 },
+    { "(?:",    "(?!aab)", "a?){50}",             40,  19100, 313 },
+    { "(?:a(?=", "a{1,160}b", "))*",              1,   2860166, 32768 },
+};
+static long long got_cells;
+static int got_kept;
+
+static Ast *hook_edits(Ctx *cx, Ast *root)
+{
+    root = lowered(cx, root);
+    pcrec_build_nfa(cx, root, &M.fn, false, false, &pcrec_nfa_lower_product, false);
+    pcrec_nfa_wrap_unanchored(cx, &M.fn, PCREC_WRAP_GATE_COMPILE);
+    const long long before = cx->pay_cells;
+    pcrec_build_min_dfa(cx, &pcrec_bs_search, &M.fn, &M.fd, M.fn.start);
+    got_cells = cx->pay_cells - before;
+    got_kept = cx->pay_kept;
     pcrec_ctx_fail(cx, 0, DONE);
 }
 
@@ -458,6 +495,18 @@ static int pins_all(void)
         for (int k = 0; k < 3; k++)
             same &= (!pins[i].built[k] || pins[i].built[k] == got_built[k]) && (!pins[i].min[k] || pins[i].min[k] == got_min[k]);
         bad += report(same, pins[i].pat, ran ? t : msg);
+    }
+    for (size_t i = 0; i < sizeof edits / sizeof *edits; i++) {
+        const EditPin *e = &edits[i];
+        char pat[2048], t[128];
+        size_t n = (size_t)snprintf(pat, sizeof pat, "%s", e->head);
+        for (int k = 0; k < e->k; k++) n += (size_t)snprintf(pat + n, sizeof pat - n, "%s", e->unit);
+        snprintf(pat + n, sizeof pat - n, "%s", e->tail);
+        const char *msg = compile(pat, hook_edits);
+        const bool ran = !strcmp(msg, DONE);
+        snprintf(t, sizeof t, "%lld members walked, %d edits kept, want %lld and %d", got_cells, got_kept, e->cells, e->kept);
+        snprintf(pat, sizeof pat, "edits: %s%s (%d times) %s", e->head, e->unit, e->k, e->tail);
+        bad += report(ran && got_cells == e->cells && got_kept == e->kept, pat, ran ? t : msg);
     }
     const char *msg = compile("(?:(?:.+&a.*&~a.*&b)c|x&~x){2}", hook_entries);
     bad += report(!strcmp(msg, DONE) && !why[0], "entries: four filters of two nodes, each lowered twice", msg);

@@ -381,6 +381,9 @@ done <<< "$anchored"
 #     machine's states hold, and STEP_MEMO_FREE, the size always allowed. They
 #     move compile time and memory; neither the machine nor what the element
 #     budgets are charged reads them, so no outcome does
+#   THE PAYLOAD-EDIT MEMO (dfa.c): PAY_EDIT_MIN, the members from which a step
+#     is remembered, and PAY_EDITS_MAX, the edits one machine remembers. The
+#     same kind: compile time and memory, no outcome
 #   SCHEMA VERSIONS: PCREC_RXT_WAVE_BUILT (internal.h),
 #     PCREC_ARTIFACT_ABI (emit_dfa.c, [EMIT-VERB] rider, D112 item 2 — the
 #     emitted artifact's abi digit, one value shared by the two sites that
@@ -618,6 +621,8 @@ LC_STACK"
 NONLIMIT_ALLOWLIST="PREMUL_DEAD
 STEP_MEMO_SHARE
 STEP_MEMO_FREE
+PAY_EDIT_MIN
+PAY_EDITS_MAX
 REG_SEL_ANY
 PCREC_DFA_DEAD
 ISL_SET_NONE

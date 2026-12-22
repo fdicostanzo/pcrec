@@ -10,5 +10,5 @@ SAB_DESC="the step memo is never asked, so every transition walks its closure ag
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4827."
 SAB_REACH_POP="tests/resource/run_resource_tests.sh|^subset_case |5"
 SAB_COUNT=1
-SAB_BEFORE='    int id = len <= sm->longest ? idtab_find(&sm->keys, key, len) : -1;'
-SAB_AFTER='    int id = -1;   /* SABOTAGE S4827: the step memo never answers */'
+SAB_BEFORE='    const int *hit = len <= sm->longest ? idmap_get(&sm->kept, key, len) : NULL;'
+SAB_AFTER='    const int *hit = NULL;   /* SABOTAGE S4827: the step memo never answers */'

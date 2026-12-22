@@ -5,7 +5,7 @@
 # the leaves, the tail-`$` and splice recursions, the atomic arm's row read
 # and `trie_key`) its own frame with `PCREC_OWN_FRAME`, and gave `nfa_cat` ONE
 # recursion site instead of four. This plant undoes both: every mark in
-# nfa.c becomes always_inline (site 1, the 10 marks) and nfa_cat gets its
+# nfa.c becomes always_inline (site 1, the 12 marks) and nfa_cat gets its
 # two loops back (site 2). That rebuilds the pre-fix frame exactly
 # (measured: `(?:abc|abd…abe)*` x250 440,176 B, as at base 2b4e56eab), and
 # the compound-route nest `^(?:abc|abd…abe)*…|b$` (tests/growth/depth_families.tsv

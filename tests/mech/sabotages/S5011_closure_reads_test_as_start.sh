@@ -11,5 +11,5 @@ SAB_DOC_FIGURE="Validated by plant at landing (docs/dev/lanes/bool7c_report.md);
 SAB_REACH_POP='tests/bool_ops/span_check.c|"[(][?]:a[+]&[(][?]:aa[)][*][)]b"|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                    pid = (ChkRole)st->role == CHK_START'
-SAB_AFTER='                    pid = (ChkRole)st->role != CHK_CROSS'
+SAB_BEFORE='                    const PayEdit at = (ChkRole)st->role != CHK_START ? PE_TEST'
+SAB_AFTER='                    const PayEdit at = (ChkRole)st->role == CHK_CROSS ? PE_TEST'

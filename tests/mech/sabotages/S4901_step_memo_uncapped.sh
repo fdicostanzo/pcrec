@@ -10,5 +10,5 @@ SAB_DESC="the step memo keeps every pre-set, so a counted repeat, whose pre-sets
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4901."
 SAB_REACH_POP="tests/resource/run_resource_tests.sh|rep 5500 --engine=dfa|1"
 SAB_COUNT=1
-SAB_BEFORE='    if (id < 0 && step_memo_room(d, sm, len)) {'
-SAB_AFTER='    if (id < 0) {   /* SABOTAGE S4901: the step memo has no size of its own */'
+SAB_BEFORE='    if (step_memo_room(d, sm, len)) {'
+SAB_AFTER='    {   /* SABOTAGE S4901: the step memo has no size of its own */'

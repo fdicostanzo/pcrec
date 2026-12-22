@@ -2,7 +2,8 @@
 # S4999 (lane bool7c, 2026-12-22; docs/design/checkers/span_row.md, unit U7c) -- TEST KEEPS ITS MEMBERS AND THE ACCEPT ASSERTION IS GONE.
 #
 # What S4998's assertion protects from. The closure keeps such an accept as a tentative one that nothing resolves, so even `a&a` finds no
-# match (the model's machine, which has no tentative accepts, needs text after the span). Detector: wrong answers in every family.
+# match (the model's machine, which has no tentative accepts, needs text after the span). Detector: wrong answers, `a&a` among
+# them, and for most other programs, both pins included, a refusal by a limit: the members kept make the machine grow without end.
 # Suite: tests/bool_ops/run_bool_ops_tests.sh, run_span_check.sh's slice.
 SAB_ID="S4999-test-keeps-its-member-unasserted"
 SAB_FILE="src/ir/dfa.c"

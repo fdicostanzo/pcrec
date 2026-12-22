@@ -2910,14 +2910,17 @@ typedef enum {
     N_ACCEPT,
     /* [CHECKERS] U2 a CHECKER ROW's node (docs/design/checkers/checkers.md §3.1),
      * goto t1: epsilon-like, it consumes nothing. `chk` indexes the build's
-     * checker list, `side` says which text the checker reads relative to
-     * THIS machine's direction (consumed: a lookbehind forward, a lookahead
-     * reverse; upcoming: the other two, the one place direction appears in
-     * the NFA, as `sides_of` is for N_CTX), `pol` whether the node holds
-     * when the checker accepts or when it does not. (U2 later stage:) built
-     * only by a lookaround whose lowering row hosts it as checker components,
-     * in a build whose record says `look = PRODUCT` (`NfaLower`); no writer
-     * exists at stage A, so every build holds none. Placed last so no earlier kind's value moves. */
+     * checker list; the entry's `side` says which text the checker reads
+     * relative to THIS machine's direction (consumed: a lookbehind forward, a
+     * lookahead reverse; upcoming: the other two, the one place direction
+     * appears in the NFA, as `sides_of` is for N_CTX; span: the stretch
+     * between two of these nodes, in either direction), its `pol` whether the
+     * node holds when the checker accepts or when it does not. `role` says
+     * which end of a span the node is (`ChkRole`). Built only in a build whose
+     * record says `look = PRODUCT` (`NfaLower`): one per lookaround whose
+     * lowering row hosts it as checker components, two per lowered copy of an
+     * `A_BOOL` ([CHECKERS] U7c, `nfa_span`). Placed last so no earlier kind's
+     * value moves. */
     N_CHK
 } NKind;
 
@@ -5057,6 +5060,12 @@ struct Ctx {
      * RATIO row (a deterministic operation count in place of a CPU ratio);
      * gates nothing. A read that bypassed `slot_live` would not count. */
     long long            chk_reads;
+    /* [CHECKERS] r300 F2 what the payload edits cost (src/ir/dfa.c `pay_edit`):
+     * the members walked by the edits made and not remembered, summed over the
+     * compile, and the most edits one machine remembered. Instruments, read by
+     * tests/bool_ops/span_check.c's `edits` pins; they gate nothing. */
+    long long            pay_cells;
+    int                  pay_kept;
     /* [OPT-RETRY-REUSE] The compile's machine memo (src/opt/dfamemo.c),
      * owned by `compile_driver` and lent to every attempt; NULL = none, and
      * `pcrec_build_min_dfa` then builds exactly as the two calls it wraps. */
@@ -6637,7 +6646,9 @@ static inline bool pcrec_look_product_bearing(const Ctx *cx)
 }
 /* [CHECKERS] U7a DOES THE ATTEMPT BEAR ANY CHECKER: the WIDER question, built
  * on the budgeted one so that a construct added here (the exact span) leaves
- * the budget alone: a lookaround product, or an `&` (`Ctx.span`). */
+ * the budget alone: a lookaround product, or an `&` (`Ctx.span`). It has NO
+ * READER yet (r300 F7), so nothing tests it: U7d brings the first one and
+ * plants the `&` clause (span_row.md, U7d's row). */
 static inline bool pcrec_checker_bearing(const Ctx *cx)
 {
     return pcrec_look_product_bearing(cx) || (cx->span && cx->product.dfa);

@@ -116,25 +116,6 @@ static inline int fwd_seed(Ctx *cx, const Dfa *d, const uint8_t *s, int from,
     return gst ? d->s1g[u] : pcrec_dfa_seed_of(cx, d, row, u);
 }
 
-/* The reverse scan from `e` down to 0: the least `pos + adist`. It starts in
- * the start state at `e` (the END state when e == n: the reverse INIT
- * boundary, where `\z`/`$` pass and no lookbehind obligation resolves), and
- * at EVERY position, as the emitter's reverse loop does (r154
- * EOL-VIEW-UNCHECKED), reads and steps from the state's POSITION view,
- * each accept under the atom of the byte BEFORE it; at subject position 0,
- * the termination, it reads the EDGE ACCEPT (checkers.md §3.4, r153
- * REV-EDGE). */
-/* The reverse scan from `e` for a search from `from`: the least
- * `pos + adist`. ADMIT from `e` down to `from` (recording there too), then
- * [CHECKERS] U2d the switch `SW` once (`pcrec_dfa_twin`, -1 = STOP) and
- * the RESOLVE phase, recording at every position, until the twin DIES or
- * the walk reaches subject position 0 (the EDGE ACCEPT is read only there).
- * Since lane u2e2b5 the emitted walk has NO resolve floor (the twin's own
- * bounded checker dies at most one byte below `search_from - before`, r173b
- * NETS-1), so this simulator walks the same way: down to 0 unless the twin
- * dies (r174 GENERAL-2: it used to model the deleted floor
- * `max(0, from - before)` and so ASSUMED NETS-1's argument instead of
- * controlling it). `from` 0 has no RESOLVE phase. */
 /* One reverse READ at `pos` from the (viewed) state `V`: its accept under
  * the atom of the byte before `pos`, or at subject position 0 the EDGE
  * accept; the least `pos + adist` kept in `*best`. */
@@ -153,6 +134,23 @@ static inline void rev_read(const Dfa *d, int V, int pos, const uint8_t *s, int 
     if (c >= 0 && (*best < 0 || pos + c < *best)) *best = pos + c;
 }
 
+/* The reverse scan from `e` for a search from `from`: the least
+ * `pos + adist`. It starts in the start state at `e` (the END state when
+ * e == n: the reverse INIT boundary, where `\z`/`$` pass and no lookbehind
+ * obligation resolves), and at EVERY position, as the emitter's reverse loop does (r154
+ * EOL-VIEW-UNCHECKED), reads and steps from the state's POSITION view,
+ * each accept under the atom of the byte BEFORE it; at subject position 0,
+ * the termination, it reads the EDGE ACCEPT (checkers.md §3.4, r153
+ * REV-EDGE). ADMIT from `e` down to `from` (recording there too), then
+ * [CHECKERS] U2d the switch `SW` once (`pcrec_dfa_twin`, -1 = STOP) and
+ * the RESOLVE phase, recording at every position, until the twin DIES or
+ * the walk reaches subject position 0 (the EDGE ACCEPT is read only there).
+ * Since lane u2e2b5 the emitted walk has NO resolve floor (the twin's own
+ * bounded checker dies at most one byte below `search_from - before`, r173b
+ * NETS-1), so this simulator walks the same way: down to 0 unless the twin
+ * dies (r174 GENERAL-2: it used to model the deleted floor
+ * `max(0, from - before)` and so ASSUMED NETS-1's argument instead of
+ * controlling it). `from` 0 has no RESOLVE phase. */
 static inline int rev_start_from(Ctx *cx, const Dfa *d, const uint8_t *s, int n, int e,
                           int row, int from, long *hits)
 {

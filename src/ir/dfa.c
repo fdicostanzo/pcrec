@@ -967,12 +967,12 @@ static inline size_t hash_slot(uint64_t k, size_t cap)
  * sight, so tuple equality is one integer compare everywhere its readers
  * look. Its users are the open-loop contexts (`lctx`), the checker
  * product's payloads and its `gchk` tuples (checkers.md §3.2 items 3-4), and
- * the step memo's keys (`StepMemo`); a new interned tuple is one more
- * `IdTab`, never a hand-written table.
+ * the memos' keys (`IdMap`: the step memo, the payload edits); a new interned
+ * tuple is one more `IdTab`, never a hand-written table.
  *
  * Id 0 is RESERVED in a table opened by `idtab_open`: it is the tuple that
  * interns first (the empty context, the empty payload, the start tuple). The
- * step memo is not opened so, and its id 0 is an ordinary key. Ids are
+ * memos are not opened so, and their id 0 is an ordinary key. Ids are
  * INSERTION ORDER; the hash picks only a probe sequence, so no id, and no
  * emitted byte, depends on it. A CHARGED table's every new tuple (its length plus the
  * table's per-entry `hdr` cells) is charged through the ONE charge hook,
@@ -1128,6 +1128,44 @@ static void idtab_open(IdTab *t, Ctx *cx, const Dfa *d, bool charged, int hdr,
     t->charged = charged;
     t->hdr = hdr;
     (void)idtab_intern(t, v0, len0);
+}
+
+/* A MEMO of tuples: `val[id]` is what was remembered for tuple `id` of `keys`.
+ * An uncharged table, so each memo states what bounds its size (the step
+ * memo's `step_memo_room`, the payload edits' `PAY_EDITS_MAX`). */
+typedef struct {
+    IdTab keys;
+    int  *val;
+    int   valcap;
+} IdMap;
+
+/* An empty memo for machine `d`; its first tuple is an ordinary key. */
+static void idmap_open(IdMap *m, Ctx *cx, const Dfa *d)
+{
+    memset(m, 0, sizeof *m);
+    m->keys.cx = cx;
+    m->keys.d = d;
+}
+
+/* What `m` remembers for tuple `v[0..len)`, or NULL; good until the next put. */
+static inline const int *idmap_get(const IdMap *m, const int *v, int len)
+{
+    const int id = idtab_find(&m->keys, v, len);
+    return id < 0 ? NULL : &m->val[id];
+}
+
+/* Remembers `val` for tuple `v[0..len)`. */
+static void idmap_put(IdMap *m, const int *v, int len, int val)
+{
+    const int id = idtab_intern(&m->keys, v, len);
+    if (id >= m->valcap) {
+        const int ncap = m->valcap ? m->valcap * 2 : 64;
+        m->val = arena_regrow(&m->keys.cx->arena, m->val,
+                              (size_t)m->valcap * sizeof(int),
+                              (size_t)ncap * sizeof(int));
+        m->valcap = ncap;
+    }
+    m->val[id] = val;
 }
 
 /* THE OPEN-LOOP CONTEXTS, an UNCHARGED `IdTab` of (parent, loop) pairs: the
@@ -1335,7 +1373,11 @@ static void subset_charge(Ctx *cx, const Dfa *d, long long n)
  *   member | meaning                                 | merge
  *   obl    | sorted SET of pending obligations        | set union by identity
  *          | (checker, checker state); the polarity  | (a duplicate collapses);
- *          | is the checker entry's                  | subsumption is U6's row
+ *          | is the checker entry's. [CHECKERS] U7c  | subsumption is U6's row
+ *          | also the members of an open span, one   | (a span has one member
+ *          | per filter: START adds them, TEST       | per filter, so none
+ *          | judges and drops them, none is there    | merge)
+ *          | at an ACCEPT                            |
  *   dist   | bytes read since a TENTATIVE accept      | none (another dist is
  *          | (0 on every non-accept thread)          | another payload)
  *
@@ -1403,6 +1445,7 @@ typedef struct {
     bool           spans;      /* [CHECKERS] U7c some checker is a span's */
     IdTab          pay;        /* the payload table */
     IdTab          gchk;       /* the `gchk` tuple table (SPARSE, below) */
+    IdMap          edits;      /* the payload edits already made (`pay_edit`) */
     /* scratch for one payload or tuple under construction */
     int           *tmp;
     int            tmpcap;
@@ -1491,7 +1534,8 @@ static int pay_make(Prod *pr, int nobl, int dist)
 /* Inserts (c, q) into the sorted pair list `tmp[0..2*n)` unless present;
  * returns the new count (the SET merge of the `obl` row). Searched from the
  * END: every caller inserts in checker order, so an insertion passes only
- * pairs of its own checker and a payload of k members is rebuilt in O(k). */
+ * pairs of its own checker: O(k) for the k members of k checkers, up to
+ * O(k * k) where one checker holds k states and a step reorders them. */
 static int obl_insert(int *tmp, int n, int c, int q)
 {
     int i = n;
@@ -1523,16 +1567,18 @@ static int resolve_into(const Prod *pr, int *tmp, int n, int c, int q, bool end)
                    "outside RS_KEEP/RS_DISCHARGE/RS_DIE");
 }
 
-/* Does payload `pid` hold a pending obligation? (A thread reaching ACCEPT
- * with one holds a TENTATIVE accept, §3.4.) */
+/* Does payload `pid` hold a pending member? (A thread reaching ACCEPT with an
+ * obligation holds a TENTATIVE accept, §3.4; one with a span's member is an
+ * internal error, `clo_accept`.) */
 static bool pay_pending(const Prod *pr, int pid)
 {
     return idtab_len(&pr->pay, pid) > PAY_OBL;
 }
 
-/* The payload `pid` becomes after its obligations resolve: each checker
- * stepped on byte `b` (or, `end`, at the END view, as if it died, §3.4),
- * `dist` grown by `ages`. -1 = the thread dies. */
+/* The payload `pid` becomes after its members resolve: each checker stepped on
+ * byte `b`, or, `end`, at the END view, where a live one counts as dead (§3.4)
+ * and a span's accepting one stays for its TEST; `dist` grown by `ages`. -1 =
+ * the thread dies. */
 static int pay_resolve(Prod *pr, int pid, unsigned b, bool end, int ages)
 {
     const int nobl = pay_nobl(pr, pid);
@@ -1548,47 +1594,32 @@ static int pay_resolve(Prod *pr, int pid, unsigned b, bool end, int ages)
     return pay_make(pr, n, pay_dist(pr, pid) + ages);
 }
 
-/* The payload `pid` becomes at the END view: every pending obligation
- * resolved as if its checker died (§3.4). -1 = the thread dies. */
-static int pay_end(Prod *pr, int pid)
-{
-    if (!pay_pending(pr, pid)) return pid;
-    return pay_resolve(pr, pid, 0, true, 0);
-}
-
-/* The payload `pid` becomes after one byte `b`: each obligation's checker
- * steps and is resolved (§3.4's table); `ages` adds one to `dist` (a
- * tentative accept's own entry). -1 = the thread dies. */
-static int pay_step(Prod *pr, int pid, unsigned b, bool ages)
-{
-    if (!pay_pending(pr, pid) && !ages) return pid;
-    return pay_resolve(pr, pid, b, false, ages ? 1 : 0);
-}
-
 /* The payload `pid` becomes when its thread crosses the UPCOMING `N_CHK` of
  * checker `c` (§3.4; `k` is 1), or ([CHECKERS] U7c) the START of a span whose
- * `k` filters' checkers begin at `c`: each obligation (c + i, start) added
- * and resolved at once (an empty body accepts at its start), and at the END
- * view every obligation then resolved as if its checker died. One payload for
- * the whole list. -1 = the thread dies. O(pending + k): the new members go in
- * between the pending ones below `c` and the rest, all in checker order. */
+ * `k` filters' checkers begin at `c`: each member (c + i, start) added and
+ * resolved at once (an empty body accepts at its start), and, `end`, the whole
+ * list then resolved at the END view. One payload for the whole list. -1 =
+ * the thread dies. O(pending + k): the pending members up to the new
+ * checkers' own and those above them are each copied in one block (r300 F1:
+ * one insertion per member above cost lookaround patterns x1.7). */
 static int pay_add(Prod *pr, int pid, int c, int k, bool end)
 {
     const int nobl = pay_nobl(pr, pid);
     prod_tmp(pr, PAY_OBL + 2 * (nobl + k));
     const int *o = idtab_at(&pr->pay, pid) + PAY_OBL;
     int *tmp = pr->tmp + PAY_OBL;
-    int below = 0;
-    while (below < nobl && o[2 * below] < c) below++;
-    if (below) memcpy(tmp, o, (size_t)below * 2 * sizeof(int));
-    int n = below;
+    int head = 0;
+    while (head < nobl && o[2 * head] < c + k) head++;
+    memcpy(tmp, o, (size_t)head * 2 * sizeof(int));
+    int n = head;
     for (int i = c; i < c + k; i++) {
         n = resolve_into(pr, tmp, n, i, pr->nfa->chks[i].m->start, false);
         if (n < 0) return -1;
     }
-    for (int i = below; i < nobl; i++) n = obl_insert(tmp, n, o[2 * i], o[2 * i + 1]);
-    int id = pay_make(pr, n, pay_dist(pr, pid));
-    return end ? pay_end(pr, id) : id;
+    memcpy(tmp + 2 * n, o + 2 * head, (size_t)(nobl - head) * 2 * sizeof(int));
+    n += nobl - head;
+    const int id = pay_make(pr, n, pay_dist(pr, pid));
+    return end && n > 0 ? pay_resolve(pr, id, 0, true, 0) : id;
 }
 
 /* [CHECKERS] U7c the payload `pid` becomes at the TEST of the span whose `k`
@@ -1619,6 +1650,83 @@ static int pay_test(Prod *pr, int pid, int c, int k)
     DFA_INVARIANT(pr->cx, need == 0,
                   "the TEST of an '&' met a thread without its member");
     return pay_make(pr, n, pay_dist(pr, pid));
+}
+
+/* What can happen to a payload. Each is a function of the payload, the edit
+ * and its argument: a byte (STEP, AGE: a tentative accept's own entry, whose
+ * `dist` grows), nothing (END), or the first checker of a node, which fixes
+ * how many it has (START, START_END: at the END view, TEST). */
+typedef enum {
+    PE_STEP, PE_AGE, PE_END, PE_START, PE_START_END, PE_TEST, PE_N
+} PayEdit;
+
+/* Which edits are remembered, and how many. The copies of a counted body
+ * share their checkers, so its r copies ask for the same few edits r * r
+ * times in all, while no budget sees one (r300 F2: `(?:a?` + `&a*` 200 times
+ * + `){400}` cost 21.9 G instructions, 0.3 G with this).
+ *  - An edit at a node, always: a closure repeats it once per copy.
+ *  - A STEP, AGE or END from PAY_EDIT_MIN members: remembering a short one
+ *    costs more than making it where nothing repeats. Instructions against
+ *    0a1ce4af2, which had no memo: `(?:a(?=(?:a{2}){0,10}b|(?:a{3}){0,10}c))*`
+ *    x1.06 at 1, x1.02 at 8, x1.00 at 16; `(?:` + `(?!aab)` 5 times +
+ *    `a?){100}` x0.34, x0.36, x0.48.
+ *  - At most PAY_EDITS_MAX in one machine, about 1.2 MB, 2.3 MB with the
+ *    outgrown copies the arena keeps; then the memo answers and takes no more.
+ *    Programs whose edits never repeat fill it for nothing; the largest one
+ *    measured whose edits do repeat (320 different lookaheads) keeps 33,521,
+ *    and at 16,384 costs six times as much. */
+#define PAY_EDIT_MIN  8
+#define PAY_EDITS_MAX 32768
+
+/* The payload `pid` becomes by edit `op` with argument `arg` at a node of `k`
+ * checkers (0: not at a node); -1 = the thread dies. The one way to edit a
+ * payload. Exact because an edit is a function of its key: `arg` fixes `k`. */
+static int pay_edit(Prod *pr, int pid, PayEdit op, int arg, int k)
+{
+    const int key[2] = { pid, arg * PE_N + (int)op };
+    const bool kept = k > 0 || pay_nobl(pr, pid) >= PAY_EDIT_MIN;
+    const int *hit = kept ? idmap_get(&pr->edits, key, 2) : NULL;
+    if (hit) return *hit;
+    pr->cx->pay_cells += pay_nobl(pr, pid) + k;
+    int to = -1;
+    switch (op) {
+    case PE_STEP:
+    case PE_AGE:
+        to = pay_resolve(pr, pid, (unsigned)arg, false, op == PE_AGE);
+        break;
+    case PE_END:
+        to = pay_resolve(pr, pid, 0, true, 0);
+        break;
+    case PE_START:
+    case PE_START_END:
+        to = pay_add(pr, pid, arg, k, op == PE_START_END);
+        break;
+    case PE_TEST:
+        to = pay_test(pr, pid, arg, k);
+        break;
+    case PE_N:
+        break;
+    }
+    if (kept && pr->edits.keys.n < PAY_EDITS_MAX) {
+        idmap_put(&pr->edits, key, 2, to);
+        if (pr->edits.keys.n > pr->cx->pay_kept) pr->cx->pay_kept = pr->edits.keys.n;
+    }
+    return to;
+}
+
+/* The payload `pid` becomes at the END view (§3.4). -1 = the thread dies. */
+static int pay_end(Prod *pr, int pid)
+{
+    return pay_pending(pr, pid) ? pay_edit(pr, pid, PE_END, 0, 0) : pid;
+}
+
+/* The payload `pid` becomes after one byte `b`: each member's checker steps
+ * and is resolved (§3.4's table); `ages` adds one to `dist` (a tentative
+ * accept's own entry). -1 = the thread dies. */
+static int pay_step(Prod *pr, int pid, unsigned b, bool ages)
+{
+    if (!pay_pending(pr, pid) && !ages) return pid;
+    return pay_edit(pr, pid, ages ? PE_AGE : PE_STEP, (int)b, 0);
 }
 
 /* [CHECKERS] U7c whether payload `pid` holds a member of a span. */
@@ -1785,6 +1893,7 @@ static Prod *prod_open(Ctx *cx, const Nfa *nfa, const Dfa *d)
     prod_tmp(pr, 2 * pr->ncons > PAY_OBL ? 2 * pr->ncons : PAY_OBL);
     pr->tmp[PAY_DIST] = 0;
     idtab_open(&pr->pay, cx, d, true, 2, pr->tmp, PAY_OBL);
+    idmap_open(&pr->edits, cx, d);
     /* [CHECKERS] U2c-3 the sparse tuple's per-slot facts; id 0 is the empty
      * tuple, every component at its start */
     const int ns = pr->ncons ? pr->ncons : 1;
@@ -2294,12 +2403,10 @@ typedef struct {
  * equal pre-set is not closed again. The work it removes: most classes of
  * most states step to the same few pre-sets (on an unanchored machine, "no
  * thread but the start loop"), and each closure of one walks the pattern's
- * whole width. `keys` holds the pre-sets kept, `tgt[id]` the state each
- * became, `key` the lookup tuple under construction. */
+ * whole width. `kept` maps the pre-sets kept to the state each became, `key`
+ * is the lookup tuple under construction. */
 typedef struct {
-    IdTab keys;
-    int  *tgt;
-    int   tgtcap;
+    IdMap kept;
     int  *key;
     int   keycap;
     int   longest;   /* the longest tuple kept: a longer one is not looked up
@@ -2818,15 +2925,16 @@ void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod)
                     continue;
                 }
                 case CHK_UPCOMING:
-                    pid = pay_add(cl->p->pr, pid, c, 1, cl->p->up_abs);
+                    pid = pay_edit(cl->p->pr, pid, cl->p->up_abs ? PE_START_END
+                                                                 : PE_START, c, 1);
                     if (pid < 0) break;
                     s = st->t1;
                     continue;
                 case CHK_SPAN: {
                     const int k = ce->owner->u.span->n;
-                    pid = (ChkRole)st->role == CHK_START
-                          ? pay_add(cl->p->pr, pid, c, k, cl->p->up_abs)
-                          : pay_test(cl->p->pr, pid, c, k);
+                    const PayEdit at = (ChkRole)st->role != CHK_START ? PE_TEST
+                                       : cl->p->up_abs ? PE_START_END : PE_START;
+                    pid = pay_edit(cl->p->pr, pid, at, c, k);
                     if (pid < 0) break;
                     s = st->t1;
                     continue;
@@ -3401,7 +3509,7 @@ static int make_state(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
 #define STEP_MEMO_FREE  65536
 static bool step_memo_room(const Dfa *d, const StepMemo *sm, int len)
 {
-    const long long cap = (long long)idtab_poolcap(&sm->keys, len);
+    const long long cap = (long long)idtab_poolcap(&sm->kept.keys, len);
     return cap <= STEP_MEMO_FREE || cap <= d->stored / STEP_MEMO_SHARE;
 }
 
@@ -3441,20 +3549,12 @@ static int step_target(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
         memcpy(key + K_HDR + npre, prepay, (size_t)npre * sizeof(int));
     if (npend)
         memcpy(key + len - npend, sc->pr->pend, (size_t)npend * sizeof(int));
-    int id = len <= sm->longest ? idtab_find(&sm->keys, key, len) : -1;
-    const int tgt = id >= 0 ? sm->tgt[id]
-        : make_state(cx, nfa, d, m, pre, prepay, npre, gchk, false, false,
-                     cons_atom, sc);
-    if (id < 0 && step_memo_room(d, sm, len)) {
-        id = idtab_intern(&sm->keys, key, len);
-        if (id >= sm->tgtcap) {
-            int ncap = sm->tgtcap ? sm->tgtcap * 2 : 64;
-            sm->tgt = arena_regrow(&cx->arena, sm->tgt,
-                                   (size_t)sm->tgtcap * sizeof(int),
-                                   (size_t)ncap * sizeof(int));
-            sm->tgtcap = ncap;
-        }
-        sm->tgt[id] = tgt;
+    const int *hit = len <= sm->longest ? idmap_get(&sm->kept, key, len) : NULL;
+    if (hit) return *hit;
+    const int tgt = make_state(cx, nfa, d, m, pre, prepay, npre, gchk, false,
+                               false, cons_atom, sc);
+    if (step_memo_room(d, sm, len)) {
+        idmap_put(&sm->kept, key, len, tgt);
         if (len > sm->longest) sm->longest = len;
     }
     return tgt;
@@ -4022,8 +4122,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     sc.emit.mark = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n * sizeof(uint32_t));
     sc.emit.n = nfa->n;
     sc.memo.ar = sc.ks.ar = &cx->arena;
-    sc.steps.keys.cx = cx;
-    sc.steps.keys.d = d;
+    idmap_open(&sc.steps.kept, cx, d);
     sc.ctxs.cx = cx;      /* opened on the first push (lctx_intern) */
     sc.ctxs.d = d;
     sc.lcyc = eps_cyclic(&cx->arena, nfa);

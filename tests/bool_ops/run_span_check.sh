@@ -9,7 +9,7 @@
 #
 # Every family is cut into parts; one job writes a part's answers and runs span_check on them. A job that fails, or a
 # part with no COUNT line, is a FAIL, so a dead worker cannot shorten a population. The counts of each family, summed
-# over its parts, are pinned in span_counts.tsv.
+# over its parts, are pinned in span_counts.tsv (`wrong=0` among them), whose families must be the ones run here.
 set -u
 
 . "$(dirname "$0")/../../scripts/tmpdir.sh"
@@ -17,6 +17,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"
 . "$ROOT_DIR/tests/lib/unit_cc.sh"
+. "$ROOT_DIR/tests/lib/resolve_pcre2.sh"   # [ORACLE-LINK] D98: PCREC_PCRE2_PATH, the library the C oracles use
+[ -n "${PCREC_PCRE2_PATH:-}" ] && export ANDSPIKE_PCRE2="${ANDSPIKE_PCRE2:-$PCREC_PCRE2_PATH}"
 MODE="${1:-slice}"
 JOBS="${JOBS:-$(nproc 2>/dev/null || echo 4)}"
 FAMILIES="core ctx anch loop nl split utf8 outer look alts chain"
@@ -41,7 +43,7 @@ if ! unit_build "$WORKDIR/span_check" "$SCRIPT_DIR/span_check.c"; then
 fi
 
 # The machines' shape and the design's own lines: no oracle needed.
-for what in pins:6 named:15; do
+for what in pins:12 named:19; do
     "$TIMEOUT_BIN" 60 "$WORKDIR/span_check" "${what%:*}" >"$WORKDIR/${what%:*}" 2>&1; rc=$?
     n="$(grep -c '^PASS' "$WORKDIR/${what%:*}")"
     if [ "$rc" = 0 ] && [ "$n" = "${what#*:}" ]; then ok "span_check ${what%:*}: $n"
@@ -62,16 +64,24 @@ sweep() {
         xargs -P "$1" -L 1 bash -c '
             d="$0/$5.$6"
             "$1" 900 python3 -I "$2/span_answers.py" "$5" "$6" "$3" "$4" >"$d.ans" 2>"$d.err" || { echo "rc $? (answers)" >"$d.bad"; exit 0; }
-            "$1" 900 "$0/../span_check" answers "$d.ans" >"$d.out" 2>>"$d.err" || echo "rc $? (machines)" >"$d.bad"
+            "$1" 900 "$0/../span_check" answers "$d.ans" >"$d.out" 2>>"$d.err"; rc=$?
+            # rc 1 with a COUNT line is wrong answers: the count says how many, and is not the pinned one
+            [ "$rc" = 0 ] || { [ "$rc" = 1 ] && grep -q "^COUNT " "$d.out"; } || echo "rc $rc (machines)" >"$d.bad"
         ' "$2" "$TIMEOUT_BIN" "$SCRIPT_DIR" "$PARTS" "$STRIDE"
     for f in $FAMILIES; do for ((p = 0; p < PARTS; p++)); do
         if [ -e "$2/$f.$p.bad" ]; then
             echo "$f $p FAILED $(cat "$2/$f.$p.bad")"
             head -c 3000 "$2/$f.$p.err" >&2
         elif [ "$(grep -c '^COUNT ' "$2/$f.$p.out" 2>/dev/null)" != 1 ]; then echo "$f $p NO COUNT LINE"
-        else echo "$f $p $(grep '^COUNT ' "$2/$f.$p.out")"; fi
+        else
+            grep -q ' wrong=0$' "$2/$f.$p.out" || head -c 3000 "$2/$f.$p.err" >&2
+            echo "$f $p $(grep '^COUNT ' "$2/$f.$p.out")"
+        fi
     done; done
 }
+listed="$(awk -F'\t' -v m="$MODE" '$1 == m { printf "%s%s", (n++ ? " " : ""), $2 }' "$SCRIPT_DIR/span_counts.tsv")"
+if [ "$listed" = "$FAMILIES" ]; then ok "span_check $MODE: the families run are the ones span_counts.tsv pins"
+else bad "span_check $MODE: runs '$FAMILIES', span_counts.tsv pins '$listed'"; fi
 sweep "$JOBS" "$WORKDIR/par" >"$WORKDIR/par.lines"
 if grep -v ' COUNT ' "$WORKDIR/par.lines" >&2; then bad "span_check $MODE: a part has no count (above)"; fi
 for f in $FAMILIES; do

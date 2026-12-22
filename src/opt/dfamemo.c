@@ -308,15 +308,17 @@ static bool checker_kind_ok(NKind k)
 }
 
 /* [CHECKERS] U2b `checker_build` (checkers.md §3.3): the minimized DFA
- * of one lookaround body, SUFFIX form (Σ*·X, the body wrapped by the
- * unanchored loop) for a CONSUMED side and ANCHORED (X) for an UPCOMING one,
- * X read in the host's direction; prune off (membership). Built in the Job's
+ * of one checker's body X, a lookaround's or a span's filter's: SUFFIX form
+ * (Σ*·X, the body wrapped by the unanchored loop) for a CONSUMED side and
+ * ANCHORED (X) for an UPCOMING one and for a SPAN's, X read in the host's
+ * direction; prune off (membership). Built in the Job's
  * scratch (`chknfa`/`chkdfa`, freed by job_cleanup on a refusal) through the
  * direction's `checker` row (mandatory, outside the memo), then copied into
  * the compile's arena, which is what the host build reads. A body outside
  * `product`'s admission (an erased construct, an assertion, a character
- * edge) is an INTERNAL ERROR: no row admits it, so
- * reaching here with one is a skipped admission, never a pattern's fault. */
+ * edge) is an INTERNAL ERROR: no row admits it for a lookaround, and no
+ * tree check for a filter (src/opt/span.c), so reaching here with one is a
+ * skipped admission, never a pattern's fault. */
 static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
                                             const PcrecChk *c, bool reverse)
 {
