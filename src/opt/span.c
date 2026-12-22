@@ -348,8 +348,10 @@ static void settle(Ast *a, unsigned gap, unsigned ok, const Ast **some)
 static void resolve(Ast *a, EdgeView v, const Ast **some)
 {
     switch (a->k) {
-    case A_CLASS: case A_WCLASS: case A_EMPTY: case A_GSTART: case A_KRESET:
+    case A_CLASS: case A_EMPTY: case A_GSTART: case A_KRESET:
     case A_BREF: case A_VAR: case A_CALL: case A_CALLOUT:
+        return;
+    case A_WCLASS:   /* its byte child spells one character: no anchor */
         return;
     case A_EOL:
         if (v.in) settle(a, v.r, EDGE_EMPTY | EDGE_NL, some);
