@@ -58,6 +58,8 @@ New or changed checks:
 
 ## STATE AT HANDOFF
 
+**Superseded (2026-12-22, lane quadwalkfix):** the owed queue runs below were cancelled. Lane quadwalkfix ran them on its merged tree; their results are in quadwalkfix_report.md.
+
 - STATE: stopped. The code, tests and docs are complete; nine queued runs are not finished, because two other lanes hold the box.
 - OWED, box queue, owner quadwalk, each waiting for the one before it: `quadwalk-b202612220510333230017.sweep-utf8`, `quadwalk-b202612220510333230017.sweep-dfa`, `quadwalk-b202612220510333230017.codegen`, `quadwalk-b202612220510333230017.core`, `quadwalk-b202612220510333230017.registry`, `quadwalk-b202612220510333230017.rxtsource`, `quadwalk-b202612220510333230017.startset`, `quadwalk-b202612220510333230017.resource`, `quadwalk-b202612220510333230017.mech`. Read them with `scripts/boxqueue status`; a red stops the chain (`scripts/boxqueue retry KEY`). Do not edit `src/` in this worktree while they are pending. When all are green: put the figures under Movers and Checks run, set STATE to done and owed to none, rerun `scripts/lanecheck`.
 - Rulings file: empty at launch and at every re-read; last entry applied: none.
