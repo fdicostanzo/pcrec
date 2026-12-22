@@ -91,7 +91,7 @@ row 2's advice and row 4's recursive case, lane report u7rev3).
   one after the leading `(*..)` options, so `(*UCP)` is a default like `--ucp`; it could not be written inside an operand anyway [H6].
   Every operand therefore starts under the **pattern's default flags**, and a flag it writes itself is its own. A whole-pattern option (`-i`) is a default, reaches every operand
   like a `(?i)` written inside each, and is admitted, as core.md's file-level option is. Meaning of the refused form: core.md widens the RESULT by case (`/(?i)${/[abAB]{2}/ & ~/ab/}/` holds on `ab`), and testing both operands
-  over the text rejects it. **Open** (M-23). The row covers the other inline flags too: dropping a surrounding `(?s)` in silence would change what `.` matches.
+  over the text rejects it. **Accepted as refused in the first build** (D217); the later meaning is open. The row covers the other inline flags too: dropping a surrounding `(?s)` in silence would change what `.` matches.
   **The advice** says "each part that needs it" because the flag may also cover text beside the `&` [H5]: `(?i)id-(?:[a-z]+&b.*)` with the flag moved into the operands only
   no longer matches `ID-blah`, and `(?m)^(?:\d+&~7\d*)$` becomes `(?m:^)(?:\d+&~7\d*)(?m:$)`. Written so, both operands are tested over the text, the second of the two meanings above.
 - **Row 4** [G1]. A call that is not recursive is copied into the DFA, so it does not need the VM. All copies come from the one tree of the callee, after
@@ -490,7 +490,7 @@ Its rule, and what it gave:
 |---|---|---|---|
 | fewer than 10 programs work | **STOP**: the client needs labels first | goal 3 needs a set the bench can draw on; below 10 one family of examples decides it | no: 23 |
 | more than half refused | **STOP**: lift the largest reason first | a feature that says no more often than yes is not the first build | no: 39%; it would take 5 more of the 38 |
-| otherwise | **GO, with this condition: U7a does not start until M-23 is answered or the owner accepts row 2 as refused in the first build** [G10] | row 2 is 11 of the 15 refusals | **yes** |
+| otherwise | **GO, with this condition: U7a does not start until M-23 is answered or the owner accepts row 2 as refused in the first build** [G10] (MET: D217, 2026-12-22) | row 2 is 11 of the 15 refusals | **yes** |
 
 ### The size half: run
 
