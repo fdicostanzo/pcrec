@@ -12,7 +12,7 @@ short brief, reads nothing else, and lets scripts do the waiting.
 
 ## 1. Modes
 
-FIRST (2026-11-16): the full suite's correctness stages run in the CLOUD, `scripts/cloudrun --suite --owner main --ref main` (six kinds, verdicts by `scripts/monread main`), with NO box window; only alloc + lint stay local (the job file docs/dev/lanes/alloclint_job, minutes). Read the tail of docs/dev/full_suite_ledger.md for how the last run was done before asking the owner for a window. The local `full` row below is the fallback.
+FIRST (2026-11-16): the full suite's correctness stages run in the CLOUD, `scripts/cloudrun --suite --owner main --ref main` (seven kinds, `growth` since 2026-12-22, verdicts by `scripts/monread main`), with NO box window; only alloc + lint stay local (the job file docs/dev/lanes/alloclint_job, minutes). Read the tail of docs/dev/full_suite_ledger.md for how the last run was done before asking the owner for a window. The local `full` row below is the fallback.
 
 | mode | job | target | runtime | when |
 |---|---|---|---|---|

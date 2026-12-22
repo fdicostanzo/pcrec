@@ -78,7 +78,7 @@ the exit, not the answer. Opt-in: `make test-growth` (long, NOT in
 - `plus_edges.tsv`: one row per matrix `+` cell (the lower limit that binds near depth 12-16); each
   row makes a limit cell at its edge E, a stability cell at E + 1, and the matrix@250 cell is the same
   pair's far-past member, when the limit that refuses @250 (`far_limit`, `far_text` columns, one text only) is the edge pair's own;
-  the 52 rows refused by the replication product are declared unpaired (`far-limit-differs`). The @251
+  the 76 rows refused by the replication product are declared unpaired (`far-limit-differs`). The @251
   `+` cells stay unpaired (`no-depth-half-for-plus`).
 - Red kind `compiled` (a stability cell that compiles): no cell carries it today (K156 closed: `spine/empty`,
   `spine/inl` are ordinary stability cells at the shipped emit cap). K157: the four matrix `*` cells at

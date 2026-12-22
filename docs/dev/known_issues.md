@@ -112,6 +112,12 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K213 — OPEN (found by review r299, F12, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE, MEMORY: a chain of n definitions in a .rxt file
+
+REPRO: a `.rxt` source with n definitions, each naming the one before: n = 400 / 800 take 0.33 / 2.5 s and 175 / 1,338 MB; the critic read 28 s and 10.8 GB at 1,600 (47 KB of text). The same before and after lane possquad.
+
+CLASS: K206's and K210's (work repeated for what was already known): `rc_derived_id` is called for every definition at every lookup (src/, rxt_compose.c). FIX SHAPE: not looked at; one name-to-definition map kept through the resolution is the first candidate.
+
 ## K212 — OPEN (found by review r297, F10, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: several hundred different large classes
 
 REPRO: 500 alternatives of the form `[\p{L}<c>]`, `--features all -e utf8 --engine=vm`, size limits lifted: 18.3 s; 1,000 take 48 s, over half of it in `pcrec_clskit_partition` by the critic's profile. The same before and after lane eqclass.

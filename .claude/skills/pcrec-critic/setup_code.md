@@ -59,3 +59,4 @@ A commit uniting two lanes' branches.
 - **SC-52** The structure lens lists every parameter of a function whose caller set the merge changed and checks each still carries a non-constant value. The prose sweep also greps the design docs for every symbol the merge deletes.
 - **SC-53** A sweep counts TIMEOUTS in their own column, never as movers, and a paused sweep re-runs whatever timed out.
 - **SC-54** A dual build for a new CACHE ignores the cache's size cap, so small corpus machines reach it (r289).
+- **SC-55** A STATUS file is appended by the jobs only; nobody edits it in place (r299).
