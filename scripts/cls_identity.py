@@ -82,7 +82,19 @@ sys.path.insert(0, SCRIPT_DIR)
 import emit_sweep as es  # noqa: E402  (build_from_rev, decode_escape, run, ...)
 
 DEFAULT_TREE = os.path.dirname(SCRIPT_DIR)
-BENCH_ROOT = "/Users/fdicostanzo/pcrec-bench/bench"
+
+
+def bench_root(tree=DEFAULT_TREE):
+    """The sibling pcrec-bench checkout's bench/ on whichever box this runs:
+    it sits beside the MAIN pcrec checkout (CLAUDE.md MANDATE), so a worktree
+    is resolved through git's common dir first."""
+    r = subprocess.run(["git", "-C", tree, "rev-parse", "--path-format=absolute",
+                        "--git-common-dir"], capture_output=True, text=True)
+    main = os.path.dirname(r.stdout.strip()) if r.returncode == 0 else tree
+    return os.path.join(os.path.dirname(main), "pcrec-bench", "bench")
+
+
+BENCH_ROOT = bench_root()
 
 # FLOORS, not equality pins (D110). Measured on main 2026-09-29 (report S3);
 # set at ~90% so a corpus edit does not redden the instrument, while a
