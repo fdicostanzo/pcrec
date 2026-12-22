@@ -1473,7 +1473,7 @@ ALTNF_CPU="${ALTNF_CPU:-4}"
 ALTNF_MEM="${ALTNF_MEM:-320m}"
 echo "== [K197]/[K198] THE ALTERNATION OWNER'S COST (CPU budget ${ALTNF_CPU}s, memory $ALTNF_MEM per compile) =="
 altnf_pat() {   # $1 kind, $2 N: the pattern on stdout
-    if [ "$1" = bucket ]; then "$WORKDIR/altnf_bucket" "$2" 62000; return; fi
+    if [ "$1" = bucket ]; then "$TIMEOUT_BIN" 60 "$WORKDIR/altnf_bucket" "$2" 62000; return; fi
     python3 -I - "$1" "$2" <<'PY'
 import itertools, sys
 kind, n = sys.argv[1], int(sys.argv[2])
