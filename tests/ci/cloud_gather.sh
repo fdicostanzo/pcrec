@@ -7,8 +7,9 @@
 #       SHARD  e.g. 2/3.   RC  the shard step's exit status, or `none` when it never wrote one (killed,
 #       timed out).   LOGFILE the shard's test log (may be absent).   OUTFILE the result file written:
 #       `key=value` lines: shard, rc, cpu_model, cpu_flags (the /proc/cpuinfo `flags` line, one line),
-#       skip_lines (log lines naming SKIP; the first 40 go to skips.txt beside it and the verdict prints them as
-#       `shard K/N: SKIP-LINE: ..`: a skipped row is listed, never green by absence), sha, runner,
+#       skip_lines (log lines naming SKIP; 40 of them go to skips.txt beside it and the verdict prints them as
+#       `shard K/N: SKIP-LINE: ..`: a skipped row is listed, never green by absence. Lines that START with SKIP come
+#       first; of the others, a passing check's line and a zero count name no skipped row and are left out), sha, runner,
 #       wall_s (the shard step's `time` trailer, seconds; `?` if the log has none -- what REWEIGHT-DUE reads).
 #       Beside it, units.tsv: the shard's per-unit seconds (tests/ci/cloud_units.py; $CLOUD_SECTIONS_TSV, if set,
 #       is the sectiontimes report to read the sections from) -- what tests/ci/cloud_measure.py reads.
@@ -50,7 +51,13 @@ record)
     skip_re='(^|[^A-Za-z])SKIP(S|PED)?([^A-Za-z]|$)'
     skips=$(grep -ciE "$skip_re" "$log" 2>/dev/null); skips=${skips:-0}
     mkdir -p "$(dirname "$out")"
-    grep -iE "$skip_re" "$log" 2>/dev/null | head -n "$SKIP_LIST_MAX" | cut -c1-200 > "$(dirname "$out")/skips.txt"
+    grep -aiE "$skip_re" "$log" 2>/dev/null | LC_ALL=C awk -v max="$SKIP_LIST_MAX" '
+        { u = toupper($0) }
+        u ~ /^[ \t]*SKIP/ { a[++n] = $0; next }
+        u ~ /^[ \t]*(PASS|OK)([^A-Z]|$)/ || u ~ /SKIP(S|PED)?[ :=]+0([^0-9]|$)/ || u ~ /(^|[^0-9.])0 SKIP/ { next }
+        { b[++m] = $0 }
+        END { for (i = 1; i <= n + m && i <= max; i++) print substr(i <= n ? a[i] : b[i - n], 1, 200)
+              if (n + m > max) printf "(+%d more in the shard log)\n", n + m - max }' > "$(dirname "$out")/skips.txt"
     wall=$(awk '/^real[[:space:]]/ {s=$2; m=s; sub(/m.*/,"",m); sec=s; sub(/^[0-9]+m/,"",sec); sub(/s$/,"",sec); w=m*60+sec} END {if (w != "") printf "%d", w}' "$log" 2>/dev/null)
     python3 -I "$here/cloud_units.py" record "$log" "$(dirname "$out")/units.tsv" "${CLOUD_SECTIONS_TSV:-}" >/dev/null 2>&1 || true
     # the failing lines of any kind of shard: the ONE extractor (tests/ci/cloud_failures.sh), shared with the early alert and --status
@@ -89,8 +96,6 @@ shard $s: cpu_flags=${flags:-?}"
         if [ -s "$d/skips.txt" ]; then
             while IFS= read -r l; do body="$body
 shard $s: SKIP-LINE: $l"; done < "$d/skips.txt"
-            case ${sk:-} in ''|*[!0-9]*) ;; *) [ "$sk" -le "$SKIP_LIST_MAX" ] || body="$body
-shard $s: SKIP-LINE: (+$((sk - SKIP_LIST_MAX)) more in the shard log)" ;; esac
         fi
         [ "$got" = "$s" ] || red="$red
 RED: shard $s result names shard '${got:-?}'"
