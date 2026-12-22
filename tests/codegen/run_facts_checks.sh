@@ -1030,7 +1030,8 @@ fi
 #   - W-D2 `(?<=ab)(?<=cb)c` is still `dead`, and its run is now BACK's `bc`
 #     at -1 (D-4's BACK row has no never conjunct; any run is sound for a
 #     pattern that never matches).
-# Review r65 A (the REV 3.3 addendum's pick rule, BACK's `displaces` column):
+# Review r65 A (the REV 3.3 addendum's pick rule, now src/facts/facts.c
+# `run_choice_rows`, which takes BACK's run or the consumed one):
 # where a forward scan may re-enter on the run (every compile but
 # `--engine=vm` / `-fno-req-handoff`), BACK displaces only a consumed run
 # that is empty or unbounded, and an empty consumed extent displaces none.
@@ -1065,11 +1066,11 @@ fi
 # libpcre2's (tests/litscan/spanarms.rxt):
 #   - `bar(?=baz)` `barbaz` at 0 on default and vm; `xyz(?=abc)` `xyzabc`;
 #     `[a-z]?[a-z]a(?=bc)` (W-L9) `[a-z]abc` at K 1; `(?<=foo)bar(?=baz)`
-#     AHEAD's `barbaz` at 0 where `fwd_reentry` holds (default, `--engine=vm
+#     AHEAD's `barbaz` at 0 where the options leave a forward re-entry (default, `--engine=vm
 #     -fprefilter`: BACK refused), `foobarbaz` at -3 elsewhere;
 #   - DISPLACES-1's witnesses `qz\w*x(?=yz)` and `xyz\d*(?=abcd)` keep today's
 #     run at K 0 on default AND `--engine=vm` (the unbounded `xyz` / `abcd`
-#     is refused; plants S3675 always-true, S3677 BACK's `!fwd_reentry`
+#     is refused; plants S3675 always-true, S3677 a no-re-entry
 #     disjunct given to AHEAD, the latter red on the vm cells); S3676 (the
 #     bounded disjunct dropped) is red on `bar(?=baz)`'s default cell;
 #   - EMPTY-4: `(?=abc)` `abc` at 0 with no consumed byte (`req_byte` none),
@@ -1255,6 +1256,45 @@ if [ "$nlk" -eq 0 ] || [ -n "$lbad" ]; then
     bad "[facts-look] the lookaround item's listing is wrong:${lbad:- no cell was read}"
 else
     ok "[facts-look] $nlk cells: a lookaround narrows the run and joins the set, --harness=restore=look restores the unit, dead is listed exactly where no attempt can match, and the run is the same under --harness=no-ctx-node"
+fi
+
+# [facts-choice] the run choice's rows ([LOOK-LOCATE] RM, src/facts/facts.c
+# `run_choice_rows`): which of the walk's two candidates the artifact states.
+# Each row is asked for BY NAME on one pattern, through the test-only trace
+# `--harness=run-choice` (one `RUNCHOICE<TAB>row` line per choice, on stderr;
+# it moves no byte, which the last arm holds: the artifact with the trace is
+# the artifact without it). By hand: `--engine=vm` leaves no forward re-entry;
+# the consumed run `d` of row 2's pattern is one byte, unstated, behind an
+# unbounded part, so nothing is kept; `(?<=ab)cd` keeps `cd` at 0.
+cbad=""; nch=0
+if [ ! -x "$HBIN" ]; then
+    cbad=" $HBIN is missing (make builds it);"
+else
+    mkdir -p "$WORKDIR/ch.on" "$WORKDIR/ch.off"
+    while IFS=$'\t' read -r want arm pat; do
+        nch=$((nch + 1))
+        [ "$arm" = - ] && arm=""
+        rm -f "$WORKDIR/ch.on/x.c" "$WORKDIR/ch.off/x.c"
+        # shellcheck disable=SC2086
+        "$TIMEOUT_BIN" 120 "$HBIN" --features all $arm --harness=run-choice -p rx -o "$WORKDIR/ch.on/x.c" --pattern "$pat" > /dev/null 2> "$WORKDIR/ch.err" ||
+            cbad="$cbad '$pat' ${arm:-default} refused under the trace;"
+        # shellcheck disable=SC2086
+        "$TIMEOUT_BIN" 120 "$HBIN" --features all $arm -p rx -o "$WORKDIR/ch.off/x.c" --pattern "$pat" > /dev/null 2>&1 ||
+            cbad="$cbad '$pat' ${arm:-default} refused;"
+        rows="$(sed -n 's/^RUNCHOICE\t//p' "$WORKDIR/ch.err" | LC_ALL=C sort -u | tr '\n' ' ')"
+        [ "$rows" = "$want " ] || cbad="$cbad '$pat' ${arm:-default} chose by row [${rows% }], want [$want];"
+        cmp -s "$WORKDIR/ch.on/x.c" "$WORKDIR/ch.off/x.c" || cbad="$cbad '$pat' ${arm:-default}: the trace moves the artifact;"
+    done <<'CHEOF'
+no-reentry	--engine=vm	(?<=nop)st
+landmark-free	-	(?<=key=)[a-z]+[^#]*d(?:$|^)
+consumed	-	(?<=ab)cd
+CHEOF
+fi
+echo "REACH: $nch [facts-choice] row(s) asked by name"
+if [ "$nch" -ne 3 ] || [ -n "$cbad" ]; then
+    bad "[facts-choice] the run choice's rows:${cbad:- $nch rows read, want 3}"
+else
+    ok "[facts-choice] each of the run choice's 3 rows answers its named pattern, and the trace that says so moves no byte"
 fi
 
 # [REPEAT-RUN] the lever's REACH on a `.rxt` FILE compile (sar1mrg pairb,

@@ -349,6 +349,24 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# [LOOK-LOCATE] RM the necessary run is asked only where the machine is known
+# (src/facts/facts.c `pf_choose_req_run`'s guard); run_asked_check.c's header.
+# ---------------------------------------------------------------------------
+BINRA="$WORKDIR/run_asked_check"
+if ! unit_build "$BINRA" "$SCRIPT_DIR/run_asked_check.c"; then
+    echo "core: FAILED TO BUILD run_asked_check.c" >&2
+    exit 1
+fi
+OUTRA="$WORKDIR/run_asked_check.out"
+"$TIMEOUT_BIN" 900 "$BINRA" | tee "$OUTRA"
+binra_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BINRA's
+if [ "$binra_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTRA")" -eq 5 ]; then
+    ok "run_asked_check: 5 sub-checks green"
+else
+    bad "run_asked_check: rc $binra_rc, $(grep -c '^PASS' "$OUTRA") of 5 sub-checks green — see above"
+fi
+
+# ---------------------------------------------------------------------------
 # [VAR] M1 — the expansion grammar (src/core/varexp.c), checked below any
 # artifact and below any match. See varexp_check.c's own header for what is
 # and is NOT covered here: the grammar is, and the EVALUATOR is not, because
@@ -736,6 +754,18 @@ else
     while IFS= read -r l; do
         case "$l" in PASS:*) ok "${l#PASS: }" ;; *) bad "${l#FAIL: }" ;; esac
     done <<<"$hlout"
+fi
+
+# Register row 19 (lane lookrm): THE FALLBACK-ROW CHECK. `PCREC_FIRST_ROW` takes
+# a table's last row without asking it, so every table walked that way ends in
+# a row no option denies and whose test always holds; its own self-test plants
+# go red first (sabotage S4800, S4801).
+if frout="$(python3 -I "$SCRIPT_DIR/first_row_check.py" "$ROOT_DIR" 2>&1)"; then
+    while IFS= read -r l; do ok "${l#PASS: }"; done <<<"$frout"
+else
+    while IFS= read -r l; do
+        case "$l" in PASS:*) ok "${l#PASS: }" ;; *) bad "${l#FAIL: }" ;; esac
+    done <<<"$frout"
 fi
 
 # [GITFREE2] R-1: the HISTORY-FREE WITNESS for the marked set (sabotage S1656,

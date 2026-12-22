@@ -175,7 +175,7 @@ else bad "(4) --harness=span-head=8 renders no '_j = 8; for (' loop on $SHPAT: t
 # WITNESS COUNT (r166 CHECKS-1): the rows arm-reach, no-min-width, mfind, run-tie-left and span-head=8
 # are the K172 witnesses (a sixth, product, retired with its lever, U3 step 4c) (they go red on the pre-fix shape: a hand list naming walk_arms only); the three
 # `restore=` rows are walk_arms guards, the one lever the old gate honoured, so they cannot detect K172.
-# NOT byte-witnessed here: kit-proof (changes no byte by design), measures= (a trace-build channel only), and
+# NOT byte-witnessed here: kit-proof and run-choice (each changes no byte by design), measures= (a trace-build channel only), and
 # no-compound: observable on a `.rxt` compile since K175 (a `.rxt` target now makes the compound choice
 # `--pattern` makes), and witnessed by section (6) below.
 mkdir -p "$W/k172/a" "$W/k172/b" "$W/k172/c" "$W/k172/d"

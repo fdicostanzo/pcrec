@@ -280,7 +280,7 @@ static RbSet rb_intersect(RbSet l, RbSet r)
 /* ---- THE RUN ACCUMULATOR -------------------------------------------------
  *
  * Seven operations, of which only the two append helpers have a precondition
- * and both state it. Only the run choice reads the prior, through the rate
+ * and both state it. Only the run comparison reads the prior, through the rate
  * primitives, to break an equal-information tie (`rn_choice_rows`); WHICH
  * member of the run pcrec's own pick tests is decided once, by
  * `pcrec_req_pick` below, through `src/core/findings.c`. */
@@ -289,7 +289,7 @@ static RbSet rb_intersect(RbSet l, RbSet r)
  * position constructor's refusal), and from the walk parameters
  * `pcrec_req_walk`'s caller hands in (`ReqWalkParams`, span_arms §3.7) the
  * largest member set one position may have, the restored arms and the
- * byte-rate the run choice breaks ties by (`rn_choice_rows`). The rest
+ * byte-rate the run comparison breaks ties by (`rn_choice_rows`). The rest
  * is `rb_walk`'s
  * own: its per-level result storage, `slot[d]` two `RbVal`s for the children
  * of the walk at recursion depth `d`, so a value never sits in a C frame
@@ -299,7 +299,7 @@ typedef struct {
     Ctx *cx;
     int pos_set;     /* the domain: a position's largest member count */
     unsigned restored;
-    const uint32_t *rate;   /* the byte-rate, for the run choice's tie row */
+    const uint32_t *rate;   /* the byte-rate, for the run comparison's tie row */
     int depth, nslot;
     RbVal **slot;
     /* [RUN-POS-SET] stage 2p: the description's bounds and byte alphabet,
@@ -314,8 +314,6 @@ typedef struct {
     int ahead;
     /* span_arms L3 (D-11): TOP's BACK row's cap, `ReqWalkParams.lb_bytes` */
     long long lb_bytes;
-    /* review r65 A: `ReqWalkParams.fwd_reentry`, read by BACK's `displaces` */
-    bool fwd_reentry;
     /* l2fix R-3: `ReqWalkParams.handoff`, read by `rb_top_rg` only */
     bool handoff;
 } RbWalk;
@@ -425,36 +423,34 @@ static RbRun rn_pre(RbRun a, RbRun b)
     return o;
 }
 
-/* THE FIRST-MATCH ROW SCAN, shared by every `{row, arm}` restore table in this
- * file (`rn_choice_rows`, `rr_alt_rows`, `rb_rep_rows`, `rb_zero_rows`; reviews
- * 2026-11-15 r1 posts2 CONTRACT-1, r3 fixposts2 CONTRACT-1/3, r4 fixposts2c
- * RESPELL-2/3). A table holds no CATCH-ALL row: its catch-all is a separate
- * default, taken when the scan runs off the end, so it is reached by
- * construction and carries no arm to be wrong (an arm on a last catch-all row
- * would run the scan off the end; tables without an arm column keep their
- * always-true row). `RB_ROW_SCAN(i, w, TAB, TEST)` leaves in `i` the index of
- * the first row of `TAB` that the walk does not restore and for which `TEST`
- * (which reads the row as `TAB[i]`) holds, or the row count when none does.
- * `TEST` runs at most once per row, so a row that builds its answer (an
- * out-parameter, an arena set) is CAPTURED by the test, never called again. */
-#define RB_ROWS(tab) (sizeof (tab) / sizeof (tab)[0])
-#define RB_ROW_SCAN(i, w, tab, test)                                        \
-    do {                                                                    \
-        for ((i) = 0; (i) < RB_ROWS(tab); (i)++)                            \
-            if (!((tab)[i].arm & (w)->restored) && (test))                  \
-                break;                                                      \
-    } while (0)
+/* THE RESTORE TABLES of this file (`rn_choice_rows`, `rr_alt_rows`,
+ * `rb_rep_rows`, `rb_zero_rows`) are `{row, arm}` first-match tables walked by
+ * `PCREC_FIRST_ROW_OR_NONE` (core/internal.h; reviews 2026-11-15 r1 posts2
+ * CONTRACT-1, r3 fixposts2 CONTRACT-1/3, r4 fixposts2c RESPELL-2/3). None
+ * holds a CATCH-ALL row: its catch-all is a separate default, taken where the
+ * walk answers NULL, so it is reached by construction and carries no arm to
+ * be wrong. Each walk's test asks `rb_arm_on` FIRST, so the test of a row the
+ * walk restores never runs; and it runs at most once per row, so a row that
+ * builds its answer (an out-parameter, an arena set) is CAPTURED by the test,
+ * never called again. */
 
-/* THE ALL-ROWS SCAN, `RB_ROW_SCAN`'s sibling for a COMBINING table (span_arms
- * L1, §14.3 D-4, review r51 CONFORM-2: TOP): `BODY` runs, with the row as
- * `TAB[i]`, for EVERY row of `TAB` the walk does not restore and for which
- * `TEST` holds, in table order; no row stops the scan. (`!=`, not `<`: a
- * table may have no rows yet, TOP at L1, and `< 0` on a `size_t` is a
- * -Wtype-limits warning.) */
+/* Is a row whose restored-arm mask is `arm` in force on this walk (none of
+ * its arms is restored)? */
+static bool rb_arm_on(const RbWalk *w, unsigned arm)
+{
+    return !(arm & w->restored);
+}
+
+/* THE ALL-ROWS SCAN, the first-row walk's sibling for a COMBINING table
+ * (span_arms L1, §14.3 D-4, review r51 CONFORM-2: TOP): `RB_ROW_EACH(i, w,
+ * TAB, TEST, BODY)` runs `BODY`, with the row as `TAB[i]`, for EVERY row of
+ * `TAB` the walk does not restore and for which `TEST` holds, in table order;
+ * no row stops the scan. (`!=`, not `<`: a table may have no rows yet, TOP at
+ * L1, and `< 0` on a `size_t` is a -Wtype-limits warning.) */
 #define RB_ROW_EACH(i, w, tab, test, body)                                  \
     do {                                                                    \
-        for ((i) = 0; (i) != RB_ROWS(tab); (i)++)                           \
-            if (!((tab)[i].arm & (w)->restored) && (test)) { body; }        \
+        for ((i) = 0; (i) != PCREC_NROWS(tab); (i)++)                       \
+            if (rb_arm_on((w), (tab)[i].arm) && (test)) { body; }           \
     } while (0)
 
 /* THE RUN CHOICE: which of two candidate runs a subtree keeps as its best.
@@ -546,20 +542,19 @@ static const struct {
 /* THE RUN CHOICE's SIGN for `a` against `b`: > 0 keeps `a`, < 0 keeps `b`,
  * from the first row of `rn_choice_rows` that decides and that the walk does
  * not restore; none deciding, the replaced form (`rn_first`, the default):
- * `a`. The one comparator of the run choice, split out of `rn_better` so a
+ * `a`. The one comparator of the run comparison, split out of `rn_better` so a
  * caller that keeps more than the run beside each candidate (an extent kept
  * beside its run) asks the same choice, and the two cannot drift. */
 static int rn_cmp(const RbWalk *w, const RbRun *a, const RbRun *b)
 {
-    size_t i;
-    int c;
-    RB_ROW_SCAN(i, w, rn_choice_rows,
-                (c = rn_choice_rows[i].row(w, a, b)) != 0);
-    if (i == RB_ROWS(rn_choice_rows)) c = rn_first(w, a, b);
+    int c = 0;
+    if (!PCREC_FIRST_ROW_OR_NONE(rn_choice_rows, r,
+                                 rb_arm_on(w, r->arm) && (c = r->row(w, a, b)) != 0))
+        c = rn_first(w, a, b);
     return c;
 }
 
-/* The better of two runs by the run choice (`rn_cmp`): `a` unless it keeps `b`. */
+/* The better of two runs by the run comparison (`rn_cmp`): `a` unless it keeps `b`. */
 static RbRun rn_better(const RbWalk *w, RbRun a, RbRun b)
 {
     return rn_cmp(w, &a, &b) >= 0 ? a : b;
@@ -854,7 +849,7 @@ static RbRuns rr_cat(const RbWalk *w, RbRuns l, RbRuns r, RbSet *set)
  * declared first-match table (`rr_alt_rows`, alt_normal_form.md §6); each row
  * answers whether it applies and, if so, fills `*o`; a row that does not
  * apply leaves `*o` untouched, so the scan hands `*o` to every row and the
- * applying row's answer is the outcome (RB_ROW_SCAN's capture). An applying
+ * applying row's answer is the outcome (the walk's test captures it). An applying
  * row writes a COMPLETE value, from `rr_unit` (RM-1). */
 typedef bool (*RrAltRow)(const RbWalk *w, const RbRuns *l, const RbRuns *r,
                          RbRuns *o);
@@ -908,10 +903,10 @@ static const struct {
  * default. */
 static RbRuns rr_alt(const RbWalk *w, RbRuns l, RbRuns r)
 {
-    size_t i;
     RbRuns o = rr_unit();
-    RB_ROW_SCAN(i, w, rr_alt_rows, rr_alt_rows[i].row(w, &l, &r, &o));
-    if (i == RB_ROWS(rr_alt_rows)) rr_alt_affix(w, &l, &r, &o);
+    if (!PCREC_FIRST_ROW_OR_NONE(rr_alt_rows, x,
+                                 rb_arm_on(w, x->arm) && x->row(w, &l, &r, &o)))
+        rr_alt_affix(w, &l, &r, &o);
     /* span_arms L1 (§14.3 D-3) ALT's guard post-step, whatever row answered
      * the consumed part: the guards both branches imply, by the common-head
      * and common-tail rules the consumed part uses (a branch with no guard
@@ -1295,7 +1290,7 @@ static bool rb_rep_any(const RbWalk *w, const RbRep *q)
     return true;
 }
 
-static const struct {
+static const struct RbRepRule {
     bool (*when)(const RbWalk *w, const RbRep *q);
     RbRepRow row;
     unsigned arm;   /* the restored arm (walk_arms.def) that passes it over */
@@ -1313,9 +1308,9 @@ static const struct {
  * not restore; none, the default: a gap. */
 static RbRepRow rb_rep_row(const RbWalk *w, const RbRep *q)
 {
-    size_t i;
-    RB_ROW_SCAN(i, w, rb_rep_rows, rb_rep_rows[i].when(w, q));
-    return i < RB_ROWS(rb_rep_rows) ? rb_rep_rows[i].row : RB_REP_GAP;
+    const struct RbRepRule *x = PCREC_FIRST_ROW_OR_NONE(rb_rep_rows, r,
+                                    rb_arm_on(w, r->arm) && r->when(w, q));
+    return x ? x->row : RB_REP_GAP;
 }
 
 /* The description rows 1-3 write for the repeat `q`: the rule's, from its
@@ -1398,7 +1393,7 @@ static bool rb_zero_any(const Ast *a)
     return true;
 }
 
-static const struct {
+static const struct RbZeroRule {
     bool (*when)(const Ast *a);
     RbZeroRow row;
     unsigned arm;   /* the restored arm (walk_arms.def) that passes it over */
@@ -1519,11 +1514,9 @@ static void rb_zero_item_into(RbWalk *w, RbVal *acc, const Ast *a, RbVal *t)
  * and E-5 restored): a cut. `t` the level's child slots (E-5i walks a body). */
 static void rb_zero_into(RbWalk *w, RbVal *acc, const Ast *a, RbVal *t)
 {
-    size_t i;
-    RbZeroRow row = RB_ZERO_CUT;
-    RB_ROW_SCAN(i, w, rb_zero_rows, rb_zero_rows[i].when(a));
-    if (i < RB_ROWS(rb_zero_rows)) row = rb_zero_rows[i].row;
-    switch (row) {
+    const struct RbZeroRule *x = PCREC_FIRST_ROW_OR_NONE(rb_zero_rows, r,
+                                     rb_arm_on(w, r->arm) && r->when(a));
+    switch (x ? x->row : RB_ZERO_CUT) {
     case RB_ZERO_EMPTY: rb_zero_unit_into(w, acc, a);              return;
     case RB_ZERO_ITEM:  rb_zero_item_into(w, acc, a, t);           return;
     case RB_ZERO_UNIT:  rb_zero_unit_into(w, acc, a);              return;
@@ -1676,7 +1669,7 @@ static void rb_walk_at(RbWalk *w, const Ast *a, RbVal *acc, RbVal *t)
  * offers a candidate (`RbCand`: a run built from the root's consumed runs
  * and its guards, with its CONSUMED EXTENT `[lo, hi)`, the positions every
  * match consumes), and the run is the best of the consumed `best` and every
- * candidate by the one run choice (`rn_cmp`), its extent kept beside it, but
+ * candidate by the one run comparison (`rn_cmp`), its extent kept beside it, but
  * only where the row's `displaces` cell lets the candidate displace the BEST
  * SO FAR at all (a run that would lose a re-entry the best so far keeps
  * never displaces it). The cell reads the RUNNING best where it clears the
@@ -1698,7 +1691,9 @@ typedef struct {
     /* may the candidate `c` displace `best`, the best run so far (the
      * consumed `best` or an earlier row's candidate), at all (before the run
      * choice compares them)? `set` is the root's necessary set, whose
-     * members are the byte landmarks where no run is stated */
+     * members are the byte landmarks where no run is stated. NULL on BACK's
+     * row: whether BACK may displace depends on the machine, so both answers
+     * are walked (`rb_top`) and the choice is `pf_choose_req_run`'s */
     bool (*displaces)(const RbWalk *w, const RbRun *best, const RbSet *set,
                       const RbCand *c);
     unsigned arm;   /* the restored arm (walk_arms.def) that passes it over */
@@ -1793,30 +1788,12 @@ static bool rb_set_bounded_landmark(const RbSet *s)
  * `a` sits at K 1), and for (2) a `best` that begins at no static bound,
  * against a candidate that keeps a consumed position. The landmark is `best`
  * where it states a run (an earlier row's candidate included), else a
- * necessary byte. Both rows' `displaces` cells read it. */
+ * necessary byte. Read for BACK's candidate as `RbTops.keeps` (negated), and
+ * by AHEAD's `displaces` cell. */
 static bool rb_top_landmark_free(const RbRun *best, const RbSet *set, const RbCand *c)
 {
     return (best->n == 0 && !rb_set_bounded_landmark(set))
         || (c->lo < c->hi && best->off >= PCREC_W_UNBOUNDED);
-}
-
-/* BACK's displacement condition (span_arms §14.4 L3, REV 3.3 addendum, review
- * r65 A): a forward scan declines its re-entry at K < 0
- * (`req_k_reentry_sound`, src/gen/emit_dfa.c) unless the forward machine is
- * PRIMED and its `s0-fresh` holds (U3 3d-B), which this stage cannot know
- * (the run choice is made before the machine is built), so the rule keeps
- * the landmark: a cost choice, never an answer; trigger to read the primed
- * half (D77): a primed fact-HOLDS bench cell whose BACK run was refused and
- * that loses for want of it. So on a compile that may
- * re-enter a forward scan (`fwd_reentry`) a BACK run that displaced the
- * LANDMARK the re-entry keeps traded that re-entry for a start-byte scan, up
- * to x10 slower than what it displaced. There BACK displaces only where no
- * such landmark exists (`rb_top_landmark_free`). Where no forward re-entry
- * exists the run choice decides. */
-static bool rb_top_back_displaces(const RbWalk *w, const RbRun *best, const RbSet *set,
-                                  const RbCand *c)
-{
-    return !w->fwd_reentry || rb_top_landmark_free(best, set, c);
 }
 
 /* AHEAD's displacement condition (span_arms §14.3 D-4, L2; review r131
@@ -1825,7 +1802,7 @@ static bool rb_top_back_displaces(const RbWalk *w, const RbRun *best, const RbSe
  * §14.4 L2 REENTRY-2), so it may displace; one at an UNBOUNDED K has no
  * `c - K` move on ANY route (neither the forward scan nor the VM attempt
  * loop), so it displaces only where no landmark exists to lose
- * (`rb_top_landmark_free`). No route flag is read: unlike BACK's loss, an
+ * (`rb_top_landmark_free`). No route is read: unlike BACK's loss, an
  * unbounded K's is not the forward scan's alone. "Bounded" is
  * `< PCREC_W_UNBOUNDED`, never `>= 0`: the unbounded value is positive. */
 static bool rb_top_ahead_displaces(const RbWalk *w, const RbRun *best, const RbSet *set,
@@ -1836,7 +1813,7 @@ static bool rb_top_ahead_displaces(const RbWalk *w, const RbRun *best, const RbS
 }
 
 static const RbTopRow rb_top_rows[] = {
-    { rb_top_back_when, rb_top_back, rb_top_back_displaces, PCREC_WALK_ARM(LOOK) },
+    { rb_top_back_when, rb_top_back, NULL, PCREC_WALK_ARM(LOOK) },
     { rb_top_ahead_when, rb_top_ahead, rb_top_ahead_displaces, PCREC_WALK_ARM(LOOK) },
 };
 
@@ -1851,23 +1828,32 @@ static const RbRun *rb_top_judged(const RbRuns *root, const RbRun *run)
     return rn_info(run) >= PCREC_MIN_REQ_RUN_BITS ? run : &root->best;
 }
 
-/* The run TOP chooses from the root's runs `root` and necessary set `set`,
- * with its consumed extent: the consumed `best` (extent `[0, n)`) unless a
- * candidate row displaces the best so far and wins the run choice; each
- * row's `displaces` cell reads that running best where it is stated
- * (`rb_top_judged`; review r140 MOVERS-1). */
-static RbCand rb_top(const RbWalk *w, const RbRuns *root, const RbSet *set)
+/* `top->cand[which]` := the run TOP chooses from the root's runs `root` and
+ * necessary set `set`, with its consumed extent: the consumed `best` (extent
+ * `[0, n)`) unless a candidate row displaces the best so far and wins the run
+ * choice; each row's `displaces` cell reads that running best where it is
+ * stated (`rb_top_judged`; review r140 MOVERS-1). BACK's row has no cell:
+ * `which` says whether it may displace (RB_TOP_WIDE) or not, and
+ * `top->keeps` is what it would take, the same on both calls because BACK is
+ * the first row and so is judged against the consumed best. AHEAD is judged
+ * inside each call, so each candidate is whole. */
+static void rb_top(const RbWalk *w, const RbRuns *root, const RbSet *set,
+                   int which, RbTops *top)
 {
     size_t i;
     RbCand best = { root->best, 0, root->best.n };
     RbCand cand;   /* outside the body: a macro argument */
     RB_ROW_EACH(i, w, rb_top_rows, rb_top_rows[i].when(w, root), {
+        const RbRun *judged = rb_top_judged(root, &best.run);
+        bool may = which == RB_TOP_WIDE;
         cand = rb_top_rows[i].cand(w, root);
-        if (rb_top_rows[i].displaces(w, rb_top_judged(root, &best.run), set, &cand) &&
-            rn_cmp(w, &best.run, &cand.run) < 0)
-            best = cand;
+        if (rb_top_rows[i].displaces)
+            may = rb_top_rows[i].displaces(w, judged, set, &cand);
+        else
+            top->keeps = !rb_top_landmark_free(judged, set, &cand);
+        if (may && rn_cmp(w, &best.run, &cand.run) < 0) best = cand;
     });
-    return best;
+    top->cand[which] = best;
 }
 
 /* THE WALK'S FACTS, from ONE walk: the whole necessary SET (with its threaded
@@ -1877,10 +1863,10 @@ static RbCand rb_top(const RbWalk *w, const RbRuns *root, const RbSet *set)
  * Both are the EMPTY answer where nothing is necessary, which disables every
  * check built on them and is always sound. Reads no option and asks for no
  * prior: the parameters `p` are its caller's reading of the fact-level deny,
- * the harness lever (span_arms §3.7) and the byte-rate the run choice's tie
+ * the harness lever (span_arms §3.7) and the byte-rate the run comparison's tie
  * rows read. */
 void pcrec_req_walk(Ctx *cx, const Ast *root, const ReqWalkParams *p,
-                    RbSet *set, RbCand *run, PdDesc *pieces, bool *never)
+                    RbSet *set, RbTops *top, PdDesc *pieces, bool *never)
 {
     RbWalk *w = pcrec_arena_alloc(&cx->arena, sizeof *w);
     w->cx = cx;
@@ -1891,12 +1877,13 @@ void pcrec_req_walk(Ctx *cx, const Ast *root, const ReqWalkParams *p,
     w->onebyte_max = p->onebyte_max;
     w->ahead = 0;
     w->lb_bytes = p->lb_bytes;
-    w->fwd_reentry = p->fwd_reentry;
     w->handoff = p->handoff;
     RbVal *v = pcrec_arena_alloc(&cx->arena, sizeof *v);
     rb_walk(w, root, v);
     *set = v->set;
-    *run = rb_top(w, &v->runs, &v->set);
+    top->keeps = false;
+    rb_top(w, &v->runs, &v->set, RB_TOP_CONSUMED, top);
+    rb_top(w, &v->runs, &v->set, RB_TOP_WIDE, top);
     *pieces = v->desc;
     *never = v->runs.never;
 }

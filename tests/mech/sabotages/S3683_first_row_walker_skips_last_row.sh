@@ -28,5 +28,7 @@ SAB_REACH='"$PCREC" -p rx --features all -o "$REACH_TMP/o.c" --pattern "(a)b" &&
 SAB_REACH_EXPECT="REACH-PFA-DEFAULT"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        for (; pfr_i_ + 1 < sizeof (tab) / sizeof (tab)[0]; pfr_i_++) {'
-SAB_AFTER='        for (; pfr_i_ + 2 < sizeof (tab) / sizeof (tab)[0]; pfr_i_++) {   /* SABOTAGE S3683 */'
+SAB_BEFORE='    (&(tab)[PCREC_ROW_INDEX_(tab, row, test, PCREC_NROWS(tab) - 1)])'
+SAB_AFTER='    (&(tab)[PCREC_ROW_INDEX_(tab, row, test, PCREC_NROWS(tab) - 2)])   /* SABOTAGE S3683 */'
+# RE-ANCHORED (lane lookrm, 2026-12-22, register row 19): the walk is shared by two spellings and takes
+# the number of rows to test; the plant shortens PCREC_FIRST_ROW's count alone. Intent unchanged.
