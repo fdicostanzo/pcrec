@@ -541,6 +541,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   ruling: owner 2026-12-15 (after u8rules partial): "Let's be careful we aren't basing that on what we happen to be currently testing. It should be based on all utf, whatever that means": the analysis checks every Unicode block/script with generated witnesses, per-block results
   ruling: owner 2026-12-15 utf8-weighting: not a bug but missing/bad data; the bench stays generic (accept some losses; users can analyze their own text, --analysis); structure goes to the kit only through the frequency table (no new interface); "We have the pattern, can we just use that to fudge the generic table? Use one of the optimization flags you freed up to turn it off but based on the pattern, fudge structural bytes"; "Go" (internal key first; a public deny bit if it ships as default)
   ruling: owner 2026-12-15 utf8-table-form: "fixed table 30%. Since its almost a config change, perhaps we get bench to run the utf with a variety of fixed utf freq tables. I'm curious if there are unintended changes" (the pattern rule is not built)
+- [UTF8-LANG-TABLES] STATE:started — built-in byte-rate tables per language or script, chosen by name (`--analysis`)
+  filed: 2026-12-21 owner ("if someone is using chinese, they need a different freq table. i believe it is an item to create special tables like that"); no earlier row was found
+  status (2026-12-21): GO (D215: public-domain text only, committed, deterministic counting); lane langtext collects the text and measures the tables; Common Voice (CC0) is the main source, Tatoeba's CC0 part covers few languages
+  trigger: the [UTF8-RATE] default has landed (it sets what a language table must beat) and the owner's word
+  refs: [UTF8-RATE]; [BENCH-WITHDATA]; docs/spec/findings.md §6; docs/design/findings/design.md
+  Settle first: which languages; text sources with a license that allows counts (Unicode's own data gives characters, not how often they are used); held-out text per language to judge each table; the default stays general.
 
 
 - [CLASS-RUN-SKIP] STATE:started — one stay-set skip for every walker, a kit site (R-54)
@@ -2495,12 +2501,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: span_pick stage 2 (measured per-method cards) lands; the census may run before it
   refs: D186 addendum 1 (smp20 the watched witness, read blind AND with a text-like bundle); analyze/ (pcrec-analyze, the shipped log/weblog bundles); `pcrec --analysis NAME`; docs/design/memfn/span_pick.md; [PILOT-SIMD] (the same re-time-only-movers economy)
   Charter: (1) compile-only census: every bench pattern compiled blind and under each matching bundle, listing the patterns whose bytes move. (2) The bench adds a second pcrec testee, "pcrec (with subject data)", timed only on the movers; the headline stays the blind pcrec (unknown subject), and other engines take no subject data. (3) No training on the timed bytes: each bundle comes from a HELD-OUT sample of the same subject kind (another file, or the other half of a split), with its name and digest recorded. (4) The bar: with-data pcrec MATCHES OR BEATS standard pcrec on every cell whose subject kind MATCHES the bundle's, beyond noise (Frank 2026-11-02; other kinds are bounded by the pick's robustness rule); any loss is a mechanism finding (data made the choice worse), never accepted as a trade. (5) Report the data-limited set: patterns where blind pcrec loses to another engine but with-data pcrec wins.
-- [UTF8-LANG-TABLES] STATE:not-started — built-in byte-rate tables per language or script, chosen by name (`--analysis`)
-  filed: 2026-12-21 owner ("if someone is using chinese, they need a different freq table. i believe it is an item to create special tables like that"); no earlier row was found
-  status (2026-12-21): owner leans to doing it now (discussion, no go yet); sources read: Tatoeba (CC BY 2.0 FR, part CC0), Common Voice sentences (mostly CC0), Wikipedia (CC BY-SA); Leipzig unreachable; downloads await the owner's yes (question language-text)
-  trigger: the [UTF8-RATE] default has landed (it sets what a language table must beat) and the owner's word
-  refs: [UTF8-RATE]; [BENCH-WITHDATA]; docs/spec/findings.md §6; docs/design/findings/design.md
-  Settle first: which languages; text sources with a license that allows counts (Unicode's own data gives characters, not how often they are used); held-out text per language to judge each table; the default stays general.
 - [PILOT-SIMD] STATE:not-started — the pilot's SIMD-on layer: re-time only sites whose arm bytes change under -fmemfn-simd
   filed: 2026-11-02 manager (Frank: the choice depends on whether SIMD is in the cards; the pilot is SIMD-off only)
   status (2026-11-02): filed; nothing built. The scalar pilot runs now (jobs 805-806).

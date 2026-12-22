@@ -10516,3 +10516,15 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - His reading of `A & ~B` as A intersected with the complement of B is the design's meaning (D196 item 1 adds which match is reported: the left side's first choice that passes).
 
 **The manager's choice under 4.** ONE writer, not two: the optional package itself is the first writer, built with U7's second unit, off by default and marked provisional until U7's last unit documents it. No separate test-only notation is built. Two conditions for the design to meet: with the package off, `&` and `~` stay literal and every artifact is byte-identical; and `--features all` must NOT turn it on, since `a&b` and `a~b` are literals in existing patterns.
+
+## D215 — Language byte-rate tables come from public-domain text stored in the repository, counted deterministically (Frank, 2026-12-21)
+
+**Context.** One general UTF-8 rate table cannot fit every language ([UTF8-LANG-TABLES]; the bench's six-table run: `日本語` x1.71, `Москва` x1.46 under the ruled general table).
+
+**Decision.** Frank: "go ahead and get them. i'd like the final choices to be part of the repo so the sources should be effectively public domain. the analysis should be run determinately".
+
+1. The chosen text is committed under `third_party/`, and only text that carries CC0 or is in the public domain qualifies. A source that needs attribution or share-alike is not stored, whatever its size.
+2. Counting is deterministic: the same committed text gives the same table, byte for byte, on any box, and a check holds it so.
+3. The general default stays a separate question ([UTF8-RATE], `table-order`): a language table reaches only a compile that names it.
+
+**Measured at the start (2026-12-21).** Tatoeba's CC0 export has 62 languages but no usable Chinese, Japanese, Korean, Thai, Greek or Arabic text; Common Voice's sentence text (tree 7a8ddd6eb, CC0 1.0 in `server/data/LICENSE`) has 100 KB to 6 MB for each of about 25 languages.
