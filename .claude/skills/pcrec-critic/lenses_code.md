@@ -114,6 +114,9 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-19** A NEW test section OR script: run every tree-wide test-enumerating audit read-only (the TT-9 san manifest, check_shards, the .PHONY and TEST_SECTIONS lists).
 - **CHECK-20** A witness that COUNTS WORK needs a floor beside its ceiling ("few steps" also describes a walk that stopped early) and, for a walk over a machine, a loop of period 2.
 - **CHECK-21** A fix that BOUNDS REPEATED WORK is measured on cells that were linear BEFORE it, and on the shapes it does not cure, not only on the repaired ones. A give-up budget is not a cost meter: list what it leaves uncharged before pricing work with it.
+- **CHECK-22** A change behind a SELECTION TABLE gets one generated family PER ROW of the table, with reach counted per row (r286 F1: a lost answer on `adaptive` rows was missed by 370,000 comparisons, mostly `clamped`).
+- **CHECK-23** A counter used as a PRICE is checked against a list of every forward read of the metered path and its charge site, repeats that stop short of their minimum included (r286 F2).
+- **CHECK-24** A plant that turns off a whole flag is no evidence for ONE clause of it: build the clause's own plant (r286 CHECK-3, refuted).
 
 ## house rules
 
