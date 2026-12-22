@@ -69,7 +69,7 @@ MECHANISM (read in the emitted `rx_search_run`): after a failed attempt the loop
 
 CLASS: a check that is only a filter is asked again with no memory of what it has already read. K192 is the same class at the scan's own re-entry (a kept hit bounds it); that memory does not help here, because the machine itself runs again. Reach: any VM pattern whose pre-scan accepts what the VM rejects (cuts, lookarounds, backreferences). The lane's survey flagged 12 corpus patterns; in some (`[^b]*+c`, `a+(?=(?<!a))`) the VM is quadratic by itself with or without the pre-scan, which is ordinary backtracking cost and not this bug.
 
-**Fix shape (class level):** the pre-scan is a filter, so skipping a call never moves an answer: bound the total it may read by the progress made (an accept already in hand stays valid as "a wider match may start here"; or stop asking after its re-runs have read more than the subject once, and go on attempt by attempt). Which one is a design choice to be measured on patterns where the re-run pays. With the fix: cells in the counted-loads growth check (tests/litscan/gate_growth.py on lane/k192fix). Until then `-fno-prefilter` avoids it.
+**Fix shape (class level):** the pre-scan is a filter, so skipping a call never moves an answer: bound the total it may read by the progress made (an accept already in hand stays valid as "a wider match may start here"; or stop asking after its re-runs have read more than the subject once, and go on attempt by attempt). Which one is a design choice to be measured on patterns where the re-run pays. With the fix: cells in the counted-loads growth check (tests/litscan/gate_growth.py). Until then `-fno-prefilter` avoids it.
 
 ## K194 — OPEN (found by review r269 lmspine, GENFORM-1, 2026-12-21; no plan row: a bug, D203) — alternatives sharing ever longer prefixes cost gigabytes in `pcrec_altnf`, and the pattern is ACCEPTED
 
@@ -87,7 +87,7 @@ MECHANISM (profiled on the `(?:..)*z` form): the DFA subset construction (`make_
 
 CLASS: the same cost as [SUBSET-WIDE] (wide literal alternations, about n^1.7); fix the two together, by cost, with a growth-section cell. `a?+` and `a{1,2}` repeated n times (3.0 s at 4,000) are not profiled and may be the same.
 
-## K192 — FIXED (2026-12-21, branch lane/k192fix, pending merge: `req_gates_kept` / `emit_req_gates`, src/gen/emit_dfa.c; docs/dev/lanes/k192fix_report.md; review r273's corrections, lane k192fix2. Found by review r268 looklocate, COORD-1, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: the engine loop's re-entry repeats an unbounded `memchr` for a necessary byte on every run hit, a LIVE QUADRATIC inside one search, default flags
+## K192 — FIXED (2026-12-21, lane/k192fix, merged 01ced3599: `req_gates_kept` / `emit_req_gates`, src/gen/emit_dfa.c; docs/dev/lanes/k192fix_report.md; review r273's corrections, lane k192fix2. Found by review r268 looklocate, COORD-1, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: the engine loop's re-entry repeats an unbounded `memchr` for a necessary byte on every run hit, a LIVE QUADRATIC inside one search, default flags
 
 Where the pre-check is a required run PLUS a necessary byte outside the run, the re-entry (`-freq-handoff`) asks both again at each re-entry, and the byte's `memchr` runs to wherever that byte next occurs, often the end of the text: O(run hits x n). Answers are unaffected; this is time only.
 
