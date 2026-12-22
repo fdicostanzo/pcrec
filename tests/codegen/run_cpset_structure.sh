@@ -1154,6 +1154,10 @@ fi
 # the four VM-only stamps (RUNGS, STRATS, ALT_ISLANDS, FRAMELESS) gone with the VM route, and
 # EMITTED_BYTES 39374 -> 34269. Under `-fno-long-lookaround-dfa` the old row is restored
 # (RX_ENGINE "vm"). The other eleven rows are unmoved. Diff read, not bumped.
+# RE-RECORDED 2026-12-20, lane unit4fix ([FLIP-LOSSES] unit 4, abi 116 -> 117): ONE row,
+# `(?<=foo)bar` EMITTED_BYTES 34269 -> 34368: +99 bytes, exactly the pre-check's stated context
+# check (kit PC1); under `--memfn=no-pres-ctx` the artifact is 99 bytes shorter, as before. The
+# other rows are unmoved (unit 4's make test went red here). Diff read, not bumped.
 MANIFEST="$ROOT_DIR/tests/codegen/manifests/m5_stage1_stamps.tsv"
 if [ -d "$(dirname "$MANIFEST")" ]; then
     if [ -f "$MANIFEST" ]; then

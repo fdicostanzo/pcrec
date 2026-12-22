@@ -159,6 +159,9 @@ mf_site *pcrec_memfn_site(Ctx *cx, DelegSite id);
 mf_pred *pcrec_memfn_preds(Ctx *cx, int n);
 /* Fills `t` as a SET term of the one byte `b` at `off`. */
 void pcrec_memfn_term_byte(mf_term *t, int off, int b, mf_need need);
+/* A SET term at `off` over the bitmap `bits` (bit b of byte b>>3), `table_ref`
+ * 0, density unknown: [FLIP-LOSSES] unit 4's context terms. */
+void pcrec_memfn_term_bits(mf_term *t, int off, const uint8_t bits[32], mf_need need);
 /* Fills `t` as a SET term over `set` (one byte per member, nonzero = in),
  * reached through pcrec's table `table_ref` where it holds more than one. */
 void pcrec_memfn_term_set(mf_term *t, int off, const uint8_t set[256],

@@ -753,7 +753,12 @@ axesn="$(grep -c '^PASS: ' "$AXESOUT" || true)"
 # no net count. Measured on 6ca31bc66's build: 311 PASS, 0 failed. (C2 went
 # red in the cloud at 269 because its 4 keys did not move the pin in the same
 # commit, flagtri report "Registry red".)
-AXES_PIN=311
+# 311 -> 317 at [FLIP-LOSSES] unit 4 (lane unit4, 2026-12-20): x20
+# `--harness=no-landmark-ctx`, one key on req-admit's `emitted` row, 6 checks
+# (named on a row; the row's key matches axes.def; pcrec-harness accepts the
+# lever; the shipped compiler refuses both spellings; the deny-wording
+# check's own row). Measured on the lane's build: 317 PASS, 0 failed.
+AXES_PIN=317
 if [ "$axesn" -ne "$AXES_PIN" ]; then
     if grep -q "^checks failed: 0" "$AXESOUT"; then
         echo "registry: axes_registry_check COVERAGE CHANGED — $axesn passing checks, expected $AXES_PIN." >&2

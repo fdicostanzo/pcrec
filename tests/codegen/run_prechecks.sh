@@ -2057,11 +2057,14 @@ s512_reentry() {
     [ "$nd" -eq 1 ] && [ "$st" != "none" ] \
         || { bad "[5.12l] $lbl: DFA_PREFILTER \"handoff\" with $nd landmark declarations / REQ_HANDOFF \"$st\""; return 0; }
     b="$(reentry_block "$a")"
+    # The kit's re-ask forms: the run's own scan, the window's `rx_mf1_lo`, the plain
+    # memchr, and ([FLIP-LOSSES] unit 4, kit PC1) the context-checked memchr loop whose
+    # cursor `rx_mf1_c` starts at scan_position (re-pinned by lane unit4fix).
     # K >= 0 only: the forward scan's `handoff` row is declined at K < 0
     # (span_arms §14.4 L3's REV 3.3 addendum; review r65 C), so no artifact
     # reaches a K < 0 restart block here; L2 brings its own arm and witness.
     printf '%s\n' "$b" | grep -qx ' *if (landmark_position < scan_position) {' \
-        && printf '%s\n' "$b" | grep -qE '(landmark_position = rx_reqrun\(subject, subject_length, scan_position\);|landmark_position = \(\{.*(size_t rx_mf1_lo = scan_position;|rx_mf1_q = subject_length > scan_position \? memchr\(subject \+ scan_position, ))' \
+        && printf '%s\n' "$b" | grep -qE '(landmark_position = rx_reqrun\(subject, subject_length, scan_position\);|landmark_position = \(\{.*(size_t rx_mf1_lo = scan_position;|size_t rx_mf1_c = scan_position;|rx_mf1_q = subject_length > scan_position \? memchr\(subject \+ scan_position, ))' \
         && printf '%s\n' "$b" | grep -qx " *if (landmark_position - scan_position > $st) {" \
         && { [ "$st" -eq 0 ] || printf '%s\n' "$b" | grep -qx " *scan_position = landmark_position - $st;"; } \
         || bad "[5.12l] $lbl: the restart block does not re-ask the gate from scan_position, or does not move by the stamp's K $st:

@@ -1,0 +1,79 @@
+# tests/lookaround/landctx_fixtures.tsv -- [FLIP-LOSSES] unit 4 FIXTURES for
+# the `lookbehind_descs` fact (4.1) and the `landmark_ctx` fact (4.2), read by
+# run_landctx_fixtures.sh off `build/pcrec-harness --emit-facts`. EVERY
+# expected value is written from docs/design/dfa_engine/flipcand_design.md
+# rev 2.4 ("Units" item 4.1's list; H1's worked examples; H7's check 7
+# fixtures), never from a recorded run (learnings §3). Columns:
+#   flags   compile flags (`-` none; space-separated)
+#   pattern
+#   fact    lookbehind_descs | landmark_ctx
+#   value   the `--emit-facts` value cell, exactly
+#   why     the `why` cell (`-` empty)
+# Spellings: facts_listing.md §4.1.2 (the two rows' value paragraphs).
+# EXCEPTIONS to "written from the design", each by a ruling of review r258:
+# F3 (the BUILT value stands): the outer lookbehind of a nested pair is `zero`
+# + `b`, and desc.c's `zero` group is NOT exact, so `L1@=1:[98]` carries no
+# `!` (the design text, amended, now says so). F2 (today's values PINNED): the
+# design's three witnesses of (b)1's STAGED omissions (H1 "STAGED IN (b)1")
+# carry the value the build states, not the placement H1 promises.
+-	(?<=ab|xyz)c	lookbehind_descs	L1@=2:[97][98]!|3:[120][121][122]!	-
+-	(?<=ab(?:c|de))x	lookbehind_descs	L1@=3:[97][98][99]!|4:[97][98][100][101]!	-
+-	(?<=ab|cd)x	lookbehind_descs	L1@=2:[97,99][98,100]	-
+-	(?<!ab)c	lookbehind_descs	none	decline:no-lookbehind
+-	(?<!x)(?<=ab)d	lookbehind_descs	L1@=2:[97][98]!	-
+-	(?<=[ab])c	lookbehind_descs	L1@=1:[97,98]!	-
+--harness=no-ctx-node	(?<=[ab])c	lookbehind_descs	L1@=1:[97,98]!	-
+-	(?=[ab])c	lookbehind_descs	none	decline:no-lookbehind
+-	(?m)^c	lookbehind_descs	none	decline:no-lookbehind
+-	\bc	lookbehind_descs	none	decline:no-lookbehind
+-	(?=(?<=ab)c)c	lookbehind_descs	L1@=unplaced:in-lookaround	-
+# r258 F3 (built value) + F2 (the nested one staged):
+-	(?<=(?<=a)b)c	lookbehind_descs	L1@=1:[98];L2@=unplaced:in-lookaround	-
+-	(?:(?<=ab))+cd	lookbehind_descs	L1@=unplaced:zero-width-repeat	-
+-	(?:(?<=ab)){2}cd	lookbehind_descs	L1@=2:[97][98]!	-
+-	(?:(?<=ab))?cd	lookbehind_descs	L1@=unplaced:under-optional	-
+-	(?:(?<=ab)){0}cd	lookbehind_descs	L1@=unplaced:under-optional	-
+-	(?!(?<=ab))cd	lookbehind_descs	L1@=unplaced:under-negative	-
+-	(?<!b(?<=ab))cd	lookbehind_descs	L1@=unplaced:under-negative	-
+-	(?:(?<=b)|(?<=x))cd	lookbehind_descs	L1@A1.1=1:[98]!;L2@A1.2=1:[120]!	-
+-	(?:x(?<=ax)|y)cd	lookbehind_descs	L1@A1.1=2:[97][120]!	-
+-	(?<=ab{1,2})c	lookbehind_descs	L1@=none:not-fixed-width	-
+-	(?<=ab)c	lookbehind_descs	L1@=2:[97][98]!	-
+-fno-req-byte	(?<=ab)c	lookbehind_descs	L1@=2:[97][98]!	-
+-fno-req-run	(?<=ab)c	lookbehind_descs	L1@=2:[97][98]!	-
+-fno-req-run-fold	(?<=ab)c	lookbehind_descs	L1@=2:[97][98]!	-
+# r250 F7: the description rule's caller-less arms, one each through the fact's walk
+-	(?<=(a)b)c	lookbehind_descs	L1@=2:[97][98]!	-
+-	(?<=(?>ab))c	lookbehind_descs	L1@=2:[97][98]!	-
+-	(?<=(?:ab){2})c	lookbehind_descs	L1@=4:[97][98][97][98]!	-
+-	(?<=(?:\b){0,2}a)c	lookbehind_descs	L1@=1:[97]!	-
+-e utf8	(?<=[aé])c	lookbehind_descs	L1@=1:[97]!|2:[195][169]!	-
+# landmark_ctx: H1's worked examples and H7's check 7 fixtures (design rev 2.4)
+-	(?<=ab)c+	landmark_ctx	99=2:[97]![98]!	-
+--harness=no-landmark-ctx	(?<=ab)c+	landmark_ctx	none	deny:--harness=no-landmark-ctx
+-	(?<=abc)z	landmark_ctx	122=3:[97]![98]![99]!	-
+-	(?<=abcdefghij)z	landmark_ctx	122=8:[99]![100]![101]![102]![103]![104]![105]![106]!+cut2	-
+-	(?<=ab)d|xd	landmark_ctx	100=1:[98,120]	-
+-	b?(?<=ab)c	landmark_ctx	99=2:[97]![98]!	-
+-	(?<=ab)c?d	landmark_ctx	100=not:gap	-
+-	(?<=ab|xyz)c	landmark_ctx	99=2:[97,121][98,122]	-
+-	(?<!ab)c	landmark_ctx	99=empty	-
+-	(?:(?<=ab))?cd	landmark_ctx	100=1:[99]!;99=empty;run=empty	-
+-	(?:(?<=b)|(?<=x))cd	landmark_ctx	100=2:[98,120][99]!;99=1:[98,120];run=1:[98,120]	-
+-	cd(?<=bcd)	landmark_ctx	100=2:[98]![99]!;99=1:[98]!;run=1:[98]!	-
+-	(?<=ab)x*dq	landmark_ctx	113=1:[100]!;100=empty;run=empty	-
+--engine=vm	(?<=foo)bar	landmark_ctx	114=5:[102]![111]![111]![98]![97]!;98=3:[102]![111]![111]!;97=4:[102]![111]![111]![98]!;run=not:k-neg	-
+# an empty class at a stated position: no alignment fills it, so NEVER and no context (the kit refuses an empty term; lane unit4 found it via regen_pins, 2026-12-20)
+-	x[^\x00-\xff]y	landmark_ctx	121=never;120=empty	-
+-	(?<=[^\x00-\xff])x	landmark_ctx	120=never	-
+# review r258 F1: the line walker's stack (LC_STACK 48) full at the next item ENDS the line there: 48 levels state
+# the nearest eight, 49 levels state nothing (the overflow once dropped the item and stated level 47's bytes, +cut39)
+-	(?n)[ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]())))))))))))))))))))))))))))))))))))))))))))))))Q	landmark_ctx	81=8:[97,98]![97,98]![97,98]![97,98]![97,98]![97,98]![97,98]![97,98]!+cut40;run=not:cap	-
+-	(?n)[ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]([ab]()))))))))))))))))))))))))))))))))))))))))))))))))Q	landmark_ctx	81=empty;run=not:cap	-
+# r258 F2: the design's three witnesses of the STAGED (b)1 omissions, TODAY's values pinned (H1 promises -2 {a}, and
+# a placed `ab` for the other two; [LC-PLACE-STAGED] places them)
+-	(?=(?<=ab)c)cd	landmark_ctx	100=1:[99]!;99=empty;run=empty	-
+-	(?<=(?<=a)b)cd	landmark_ctx	100=2:[98][99]!;99=1:[98];run=1:[98]	-
+-	(?:(?<=ab))+cd	landmark_ctx	100=1:[99]!;99=empty;run=empty	-
+# r258 F6: a wall (a backreference) ends the map: H1 "WHERE A MAP ENDS" gives `(ab)(?i:\1)dq` LC EMPTY at its landing entry `d`
+-	(ab)(?i:\1)dq	landmark_ctx	113=1:[100]!;100=empty;98=1:[97]!;97=empty;run=empty	-
