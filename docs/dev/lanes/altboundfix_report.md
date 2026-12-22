@@ -90,3 +90,7 @@ OWED: altboundfix-b202612220938151298736.suites altboundfix-b2026122209381512987
 - The corpus pins were regenerated for the three new blocks (0 lost).
 
 Rulings file: empty when last read. Scratch: /var/tmp/pcrec-pcrec/scratch/altboundfix/ (`k/` the measuring build and patterns, `dual/` the identity driver, `lowbits.py`).
+
+## Landing note (main, 2026-12-22)
+
+The queued `mech-answer` run read 11 of 12 rows as expected; S1881 was UNDETECTED. Its plant set the recorded width alone, which the whole-branch key now makes harmless (missed folds, no wrong answer). Re-aimed at the description itself (`int w = s->n;`), its original defect.
